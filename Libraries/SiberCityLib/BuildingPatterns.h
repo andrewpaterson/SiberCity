@@ -1,0 +1,159 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __BUILDING_PATTERNS_H__
+#define __BUILDING_PATTERNS_H__
+#include "CityGrid.h"
+#include "CityLayout.h"
+
+
+#define FLOOR_SURFACE_Z		1		//A storey's floor is at the pavement's height, over a slab.
+#define STAIR_LEVELS		2
+
+
+enum EWindowShape
+{
+	WS_None,
+	WS_Single,		//One to each game cell.
+	WS_Ribbon,		//A band all along.
+	WS_Curtain,		//The whole wall is glass.
+	WS_Slot,		//High up, along a works' wall.
+};
+
+
+struct SBuildingStyle
+{
+	const char*		szName;
+	uint16			uiWall;
+	uint16			uiFrame;	//Round the windows and between their panes.
+	uint16			uiGlass;
+	EWindowShape	eWindow;
+	uint16			uiFloor;
+	uint16			uiRoof;
+	uint16			uiParapet;
+};
+
+
+#define BUILDING_STYLES		8
+
+
+//What a game cell of a lot is.
+enum EBuildingPart
+{
+	BP_Storey,		//Some of a storey: floor, with walls on the outside.
+	BP_Roof,
+	BP_StairFoot,	//The lower half of a flight of stairs, going up away from its side.
+	BP_StairHead,
+	BP_StairWell,	//Over the lower half of the last flight.
+	BP_Lift,		//Its doors are on its side.
+	BP_Yard,		//Open ground.
+};
+
+
+//What is in a storey's outside wall, on one side.
+enum EWallOpening
+{
+	WO_Window,
+	WO_Door,
+	WO_Shop,		//Plate glass under a sign.
+	WO_Shutter,		//As wide as a lorry, with its neighbours.
+	WO_Blank,		//Another building is against it.
+};
+
+
+enum ERoofThing
+{
+	RT_None,
+	RT_AirConditioner,
+	RT_Vent,
+	RT_Antenna,		//With the red lamp a tall building needs.
+	RT_Dish,
+	RT_Billboard,	//Facing its side.
+	RT_Skylight,
+};
+
+
+enum EIndoorThing
+{
+	IT_None,
+	IT_Column,
+	IT_Desk,		//With a terminal.
+	IT_Mainframe,
+	IT_TapeDrive,
+	IT_Shelf,
+	IT_Bunk,
+	IT_Machine,
+	IT_Bench,
+	IT_Crate,
+};
+
+
+enum EYardKind
+{
+	YK_Earth,
+	YK_Grass,
+	YK_Path,
+	YK_Slab,		//Concrete, to drive on.
+	YK_Tarmac,
+	YK_Gravel,
+};
+
+
+enum EYardThing
+{
+	YT_None,
+	YT_Tree,
+	YT_Bench,
+	YT_CarNose,		//Half a car, its nose at its side.
+	YT_CarTail,
+	YT_BayLine,		//Painted along its side.
+	YT_Weeds,
+	YT_Rubbish,
+	YT_Drum,		//With a fire in it.
+};
+
+
+//All that a cell of a lot is made from: cells with the same features are the same pattern.  A mask has a bit for each
+//ECitySide.
+struct SBuildingFeatures
+{
+	uint8	uiPart;			//EBuildingPart.
+	uint8	uiStyle;
+	uint8	uiUpper;		//The upper of a storey's two levels.
+	uint8	uiWalls;		//The sides with an outside wall, or a roof's parapet, or a yard's fence.
+	uint8	uiBlank;		//Those of them another building is against.
+	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.
+	uint8	uiSide;
+	uint8	uiLit;			//Its windows are.
+	uint8	uiThing;		//ERoofThing, EIndoorThing or EYardThing by the part.
+	uint8	uiYard;			//EYardKind.
+	uint8	uiBottom;		//The ground is under it, for a stair or a lift.
+	uint8	uiPad;
+};
+
+
+void	MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern);
+
+
+extern const SBuildingStyle		gasBuildingStyles[];
+
+
+#endif // __BUILDING_PATTERNS_H__
+

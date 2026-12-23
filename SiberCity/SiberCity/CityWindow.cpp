@@ -48,7 +48,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_PICTURES			"../../Pictures"
 #define CITY_WINDOW_KEYS_TEXT			"Click the map, or the cursor keys: another area.   Page Up, Page Down: levels shown.   Z: size.   M: map's colours.   N: another city."
 
-#define CITY_WINDOW_ALL_LEVELS			40		//As many as the tallest building has.
+#define CITY_WINDOW_ALL_LEVELS			41		//The tallest building's storeys and its roof.
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
 #define CITY_WINDOW_MARK				14		//Half the width of the mark on the map.
 

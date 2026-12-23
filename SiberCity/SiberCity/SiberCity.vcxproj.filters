@@ -4,6 +4,9 @@
     <Filter Include="Source">
       <UniqueIdentifier>{1f2ce76f-141b-5b5e-a4a8-dbc70bd492e2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\App">
+      <UniqueIdentifier>{2a2be899-785d-52ba-a491-8253f13a4ce3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Window">
       <UniqueIdentifier>{c8b9c915-03db-5bbb-a29e-623279f3bf50}</UniqueIdentifier>
     </Filter>
@@ -16,13 +19,13 @@
       <Filter>Source\Window</Filter>
     </ClCompile>
     <ClCompile Include="SiberCityRef.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="SiberCity_Linux.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="SiberCity_Windows.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

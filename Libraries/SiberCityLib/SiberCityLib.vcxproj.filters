@@ -27,6 +27,12 @@
     <ClCompile Include="BoardPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="BuildingBuilder.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingPatterns.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="CityArea.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -76,6 +82,12 @@
   <ItemGroup>
     <ClInclude Include="BoardPicture.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingBuilder.h">
+      <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingPatterns.h">
+      <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="CityArea.h">
       <Filter>Source\Area</Filter>

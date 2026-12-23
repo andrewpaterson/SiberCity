@@ -1,5 +1,5 @@
-Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B7 done but for the trial of PixelLab
-Next: C1, buildings
+Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B7 done but for the trial of PixelLab; C1 done
+Next: C2, ground height
 Waiting on the user: the trial of PixelLab (question 3); nothing else waits
 
 SiberCity Initial Plan
@@ -130,7 +130,17 @@ Part B: the streets as fine cells and patterns
 Part C: what stands on the lots, each planned when reached
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- C1. Buildings: a lot's use and height made into walls, floors, doors and windows of fine cells.
+- C1 (done). Buildings: a lot's use and height made into walls, floors, doors and windows of fine cells
+  (`CBuildingBuilder`, `BuildingPatterns`). A table gives each use its styles (8: concrete, glass, bricks, panels, tile,
+  sheet steel, plate), its yards and fence, and what stands indoors and on its roof. Over 6 storeys a building is a
+  tower on a podium, over 14 it steps in once more. A storey is two levels with walls where the building ends, blank
+  against a neighbour, and no rooms: columns, rows of desks, bunks, shelves, machines or mainframes, and a stair and a
+  lift from the ground to the top, which a test walks up. The door is at the middle of the front with a way to the
+  pavement; shops have plate glass, works have shutters lorries fit. Parks, car parks and vacant lots are laid out on
+  the ground.
+- What buildings come to (seed 1): 408 patterns, 232 class blocks (59 KB), 1,189 pictures, 1.5 million game cells that
+  aren't air in 2.1 million runs, a file of about 10 MB, the largest region 37.5 KB. The streets alone were 29, 17 and
+  98.
 - C2. Ground height by corners, and cliffs.
 - C3. The layers a simulation reads and writes; the road graph.
 
@@ -219,6 +229,16 @@ Each has a default that has been built, so nothing waits for an answer.
 - 4. The colours of the pictures are the SFT65's and HCP65's direct colours, 8 levels of red and green and 4 of blue
   (built so), which makes dark greys tinted. (a) keep it; (b) on the HCP65, a palette of 256 chosen colours for the
   city, better greys and neon, the SFT65 keeping the direct colours, so pictures would be converted for one of the two.
+- 5. How many pictures there are to paint: 1,189 with buildings, against 98 for the streets. (a) keep them all, paint
+  the most used first, and let guides stand in for the rest (built so: the list is in that order); (b) fewer styles of
+  building, 4 in place of 8, and lit windows left to the animation in place of pictures of their own, about half as
+  many; (c) nothing indoors, so only outsides are painted, which gives up looking into buildings.
+- 6. How a building in front of what you want to see is cut away. (a) the view shows a number of levels, chosen with
+  Page Up and Page Down, and leaves off all above (built so); (b) only buildings between the viewer and the middle of
+  the area are cut down; (c) the city is only seen whole.
+- 7. Rooms. A storey is one open floor with a stair and a lift (built so). (a) leave it until the simulation says what
+  people do indoors; (b) divide flats, hotels and offices into rooms with doors and corridors now, for perhaps 100 more
+  patterns.
 
 Answered
 --------
@@ -227,7 +247,7 @@ Answered
   beside SFT65 and HCP65. Nothing is made until it exists.
 - For now the city is a square kilometre with buildings of up to 20 storeys; the size will change later, so it is a
   number in the file's header and nothing is built around it (you, 2026-12-23). At two game cells a storey, 20 storeys
-  are 40 levels, 70 m, a little over the 64 m first written.
+  are 40 levels and a roof, 70 m, a little over the 64 m first written.
 - On the hardware, game cells may be given other patterns and the patterns themselves are fixed; but that decision is a
   long way off and may change (you, 2026-12-23).
 - The work is a prototype on the PC for a while (you, 2026-12-23). The file and the runtime keep to what the W65C816
