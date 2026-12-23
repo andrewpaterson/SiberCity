@@ -1,11 +1,9 @@
-Status: not started 2026-12-23 — planned with the user that day; nothing built
-Next: step 0, the hand-made street corner and the trial of PixelLab, when the user says
-Waiting on the user: the word to start
+Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; A0 and A1 done
+Next: A2, the arterials
+Waiting on the user: the Questions section; nothing waits for an answer, each has a default that was built
 
 SiberCity Initial Plan
 ======================
-
-SiberCity, the cyberpunk city's data structures.
 
 What it is
 ----------
@@ -44,8 +42,9 @@ What that does to the budget
 - A square kilometre is about 576 by 576 game cells a level, and 20 storeys are 40 levels: 13 million game cells if
   stored flat, where fine cells would be 6.8 thousand million.
 - On the hardware a pattern's 512 fine cells are classes of a few bits each: 256 bytes at 4 bits, before packing.
-- The map's graphics and its fine cells are kept apart: the pictures are sprites in a SupportLib `CSpriteMap`, and the fine cells that are needed are kept sparsely, on their own. Most
-  of the city needs none: a game cell that is all air, or all one class, has no block of cells.
+- The map's graphics and its fine cells are kept apart: the pictures are sprites in a SupportLib `CSpriteMap`, and the
+  fine cells that are needed are kept sparsely, on their own. Most of the city needs none: a game cell that is all air,
+  or all one class, has no block of cells.
 - So two patterns of different kinds may share one block of classes and have two pictures.
 - Levels of game cells above the street are mostly empty or one pattern repeated: columns are stored as runs.
 - The file may be far larger than RAM: it is laid out in regions the runtime reads as the view and the simulation need
@@ -68,39 +67,62 @@ Two sides, one format
 - The runtime reaches the file through open, seek and read alone, and write where the city changes, which each machine
   supplies: the PC's files, the SFT65's FAT32, the HCP65's kernal.
 
-Steps
------
+Steps (reordered 2026-12-23: the streets first)
+-----------------------------------------------
 
-- 0. One street corner by hand on the PC as flat fine cells (road, kerbs, pavement, walls, a doorway, a second floor):
-  draw its guides at these sizes, cut it into patterns, count the distinct ones, and report the bytes. With it, a trial
-  of PixelLab on a few of those patterns: inpainting one 80 by 88 pattern among its finished neighbours, whether it
-  keeps to the guide's outline, and whether it can be driven without a hand on Aseprite for each one.
-- 1. The fine cell and the table of kinds.
-- 2. The pattern and the pattern table: get and set a fine cell, compare, find a duplicate, the same pattern turned.
-- 3. The game grid: what a game cell names (its picture, and its block of fine cells if it has one), columns as runs;
+The city's layout is made first, at the scale of game cells, where it needs no fine cells, patterns or pictures.
+Everything after cuts real streets into fine cells, in place of one corner made by hand.
+
+Part A: a flat city's streets, blocks and districts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- A0 (done). Where the work is done (question 1), and the solution: a generator library and its tests, laid out as
+  StarControlRedux, PC only.
+- A1 (done). The layout map: a square kilometre as 576 by 576 game cells, each saying what it is (arterial, street, alley,
+  pavement, lot), which lot, which district. Flat; ground height comes in Part C.
+- A2. Arterials: a few roads right across, 12 cells wide (21 m: four lanes and two pavements), cutting the square into
+  superblocks 250 to 400 m across.
+- A3. Streets: each superblock split again and again into blocks 60 to 120 m across, the splits placed at random within
+  limits so it is no chessboard; streets 6 cells wide (10.5 m).
+- A4. Alleys, 2 cells wide (3.5 m), through the larger blocks.
+- A5. Lots: each block divided along its long sides until every lot is of a size to build on and touches a street or an
+  alley.
+- A6. Districts, grown from seeds: a corporate core near the middle, commerce along the arterials and round the core,
+  factories at an edge, highrise housing between, its density falling outward.
+- A7. Each lot's use and height, up to 20 storeys, from its district, its size and what it fronts.
+- A8. What is seen and checked: a picture of the map from above, coloured by district and use, and the counts (blocks,
+  lots, area a district); the same seed makes the same city; tests that every lot touches a road, every road joins the
+  rest, and every road's edge is on a game cell's edge.
+
+Every road's edges are on game cells' edges, so kerbs fall at patterns' edges and a few road patterns repeat everywhere.
+Left for later, each a first cut made before the superblocks: a river or canal, a railway, a raised motorway.
+
+Part B: the streets as fine cells and patterns
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- B1. The fine cell and the table of kinds.
+- B2. The pattern and the pattern table: get and set a fine cell, compare, find a duplicate, the same pattern turned.
+- B3. The game grid: what a game cell names (its picture, and its block of fine cells if it has one), columns as runs;
   get, set, neighbours, the fine cell at a 3D position.
-- 4. The generator's tools over them: lay a kerb line, a road, a pavement, a wall, a floor; tests.
-- 5. Pictures: the generator writes each distinct pattern, in each turn used, as its fine description for PixelLab: a
-  guide picture (80 by 88, the board's palette) and words made from its cells (which kinds of thing are where). The
-  finished pictures are read back and cut to the pattern's outline; Aseprite limits them to the board's palette, so the
-  generator only refuses a picture with a colour outside it; a pattern with none yet is shown by its guide.
-- 5a. The file: header, pattern table with pictures, region index, regions of the game grid; written, read back and
+- B4. The roads of the layout laid as fine cells: each kind of road's section across (pavement, kerb, gutter, lanes,
+  lines), and the junctions; lots left as bare ground. Then the first real numbers: how many distinct patterns a city's
+  streets make, and the bytes.
+- B5. Pictures: the generator writes each distinct pattern, in each turn used, as its fine description for PixelLab: a
+  guide picture (80 by 88, the board's palette) and a sentence from its kinds. With it the trial of PixelLab, on one
+  junction of the real city: a pattern inpainted among its finished neighbours, whether it keeps to the guide's outline,
+  and whether it can be driven without a hand on Aseprite for each one. Finished pictures are read back, named by their
+  hash.
+- B6. The file: header, pattern table with pictures, region index, regions of the game grid; written, read back and
   compared.
-- 6. A prototype's window on the PC: an area of the city drawn once from its patterns' guides or finished pictures, and
-  another area chosen from a map. A plain WindowLib program, the PC's alone, drawing through the `CSpriteMap` the hardware will use. It is also where pictures are judged side by side: whether neighbours meet at their
-  edges and share a style.
-- 7. Then the layers over the game grid, each planned when reached: buildings, the road graph, districts, simulation
-  layers.
+- B7. The prototype's window: an area drawn once through the `CSpriteMap` from guides or finished pictures, another area
+  chosen on A8's map.
 
-Later, on your word
--------------------
+Part C: what stands on the lots, each planned when reached
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- The runtime's region cache: regions read on demand and dropped, sized by a board's RAM; tested native with a small
-  budget.
-- The runtime on the SFT65, reading the file from a card image in the emulator; tested in TestSFTLib on the same file,
-  byte for byte.
-- The same file and runtime on the HCP65.
-- Changed regions written back to the card.
+- C1. Buildings: a lot's use and height made into walls, floors, doors and windows of fine cells.
+- C2. Ground height by corners, and cliffs.
+- C3. The layers a simulation reads and writes; the road graph.
 
 PixelLab's map tools (read from its documentation 2026-12-23, none tried)
 -------------------------------------------------------------------------
@@ -167,7 +189,18 @@ over the map, not cells.
 Questions
 ---------
 
-- None open.
+Each has a default that has been built, so nothing waits for an answer.
+
+- 1. Where the work is done (built as (a), in `D:\SiberCityWork`). You said I probably need a directory of my own, with
+  the libraries I need copied there. (a) a folder of its own, say `D:\SiberCityWork`, holding git clones of
+  CommonLibraries and SiberCity side by side: other sessions' unfinished edits to the libraries can't break my builds,
+  and my commits go back by push and pull; the sources are a few GB before builds. (b) the same but plain copies of the
+  few libraries needed (BaseLib, StandardLib, SupportLib, WindowLib and what they need), smaller, but a change I make to
+  a library has to be carried back by hand. (c) work in `D:\gameengine\SiberCity` against the shared CommonLibraries, as
+  the other repositories do.
+- 2. The licence. The repository's LICENSE, made with it on GitHub, is the GPL; every other repository of yours is the
+  LGPL with the GPL beside it as COPYING. The sources' headers say GPL to match the file (built so). (a) change LICENSE
+  to the LGPL, add COPYING and change the headers, as the others are; (b) leave it GPL.
 
 Answered
 --------
@@ -191,11 +224,11 @@ Answered
   nothing of the grid: which game cell is at a pixel, and what stands in front of a person, are SiberCity's own code
   over the game grid. If that code turns out general it becomes an isometric map class in SupportLib, later.
 - Ground height is done as Transport Tycoon does it (you, 2026-12-23): each corner of a game cell's ground has a height,
-  neighbours sharing their corners, and a cell whose corners differ is a slope. So a game cell has a base height and a
-  slope shape, a few bits for which corners are raised; the ground's fine cells under a slope are wedges worked out from
-  the corners, not stored kind by kind; and each ground pattern has a picture for each slope shape it is used on. Wedge
-  kinds of their own are for short steep things: ramps, stairs, dropped kerbs. A building stands level, on a foundation
-  that fills the slope under it.
+  neighbours sharing their corners but at a cliff, and a cell whose corners differ is a slope. So a game cell has a base
+  height and a slope shape, a few bits for which corners are raised; the ground's fine cells under a slope are wedges
+  worked out from the corners, not stored kind by kind; and each ground pattern has a picture for each slope shape it is
+  used on. Wedge kinds of their own are for short steep things: ramps, stairs, dropped kerbs. A building stands level,
+  on a foundation that fills the slope under it.
 - A step of ground is one fine cell, 22 cm and 6 pixels, a slope of 1 in 8 (you, 2026-12-23); hilly ground isn't the aim
   but is bound to happen. Anything steeper is a cliff: neighbouring cells' corners don't meet there, and the drop
   between them is a face, a retaining wall or a rock face, with pictures of its own by its height.

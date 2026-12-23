@@ -1,0 +1,595 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/StdRandom.h"
+#include "CityLayout.h"
+
+
+const SRoadKind	gasRoadKinds[] =
+{
+	{"arterial",	12,	2},		//Four lanes of 3.5 m.
+	{"street",		6,	1},		//Two.
+	{"alley",		2,	0},
+};
+
+
+const char* const	gaszDistrictNames[] =
+{
+	"core",
+	"commerce",
+	"housing",
+	"factory",
+};
+
+
+const char* const	gaszLotUseNames[] =
+{
+	"vacant",
+	"park",
+	"car park",
+	"offices",
+	"data hall",
+	"hotel",
+	"shops",
+	"apartments",
+	"school",
+	"clinic",
+	"police",
+	"factory",
+	"warehouse",
+	"power station",
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 Lesser(int32 i1, int32 i2) { return (i1 < i2) ? i1 : i2; }
+int32 Greater(int32 i1, int32 i2) { return (i1 > i2) ? i1 : i2; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsCarriageway(ECityGround eGround)
+{
+	return eGround <= CG_Alley;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One cell out of a cell by that side.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 GetSideStep(ECitySide eSide)
+{
+	SInt32Vec2	sStep;
+
+	sStep.Init(0, 0);
+	switch (eSide)
+	{
+	case CS_North:	sStep.y = -1;	break;
+	case CS_East:	sStep.x = 1;	break;
+	case CS_South:	sStep.y = 1;	break;
+	case CS_West:	sStep.x = -1;	break;
+	default:		break;
+	}
+	return sStep;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The length of the first of iPieces that iLength is cut into, with
+// iGap between one and the next: at random, but within the limits and
+// leaving the others a length that is within theirs.  Where no such
+// length exists it is as near to the limits as the others allow.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetRandomCut(CRandom* pcRandom, int32 iLength, int32 iPieces, int32 iGap, int32 iMinimum, int32 iMaximum)
+{
+	int32	iOthers;
+	int32	iLeast;
+	int32	iMost;
+
+	if (iPieces <= 1)
+	{
+		return iLength;
+	}
+
+	iOthers = iPieces - 1;
+	iLeast = iLength - iOthers * (iGap + iMaximum);
+	iMost = iLength - iOthers * (iGap + iMinimum);
+	iLeast = (iLeast < iMinimum) ? iMinimum : iLeast;
+	iMost = (iMost > iMaximum) ? iMaximum : iMost;
+	return (iLeast < iMost) ? pcRandom->Next(iLeast, iMost) : iLeast;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of it one empty lot, belonging to nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayout::Init(int32 iWidth, int32 iDepth)
+{
+	SLayoutCell*	psCell;
+	size			ui;
+
+	msSize.Init(iWidth, iDepth);
+	masCells.Init();
+	masCells.AddNum((size)iWidth * iDepth);
+	for (ui = 0; ui < masCells.NumElements(); ui++)
+	{
+		psCell = masCells.Get(ui);
+		psCell->uiGround = CG_Lot;
+		psCell->uiMarks = 0;
+		psCell->uiRoad = CITY_NONE;
+		psCell->uiLot = CITY_NONE;
+		psCell->uiDistrict = CITY_NONE;
+	}
+	masRoads.Init();
+	masBlocks.Init();
+	masLots.Init();
+	masDistricts.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayout::Kill(void)
+{
+	masDistricts.Kill();
+	masLots.Kill();
+	masBlocks.Kill();
+	masRoads.Kill();
+	masCells.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityLayout::GetWidth(void) const { return msSize.x; }
+int32 CCityLayout::GetDepth(void) const { return msSize.y; }
+CArrayLayoutRoad* CCityLayout::GetRoads(void) { return &masRoads; }
+CArrayLayoutBlock* CCityLayout::GetBlocks(void) { return &masBlocks; }
+CArrayLayoutLot* CCityLayout::GetLots(void) { return &masLots; }
+CArrayLayoutDistrict* CCityLayout::GetDistricts(void) { return &masDistricts; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityLayout::IsInside(int32 x, int32 y) const
+{
+	return (x >= 0) && (y >= 0) && (x < msSize.x) && (y < msSize.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL outside the city.
+//
+//////////////////////////////////////////////////////////////////////////
+SLayoutCell* CCityLayout::GetCell(int32 x, int32 y)
+{
+	return IsInside(x, y) ? masCells.Get((size)y * msSize.x + x) : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// CG_Max outside the city.
+//
+//////////////////////////////////////////////////////////////////////////
+ECityGround CCityLayout::GetGround(int32 x, int32 y)
+{
+	SLayoutCell*	psCell;
+
+	psCell = GetCell(x, y);
+	return (psCell != NULL) ? (ECityGround)psCell->uiGround : CG_Max;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Adds a road that fills pcRect, which ends at the edges of roads added
+// before it (or crosses them), and marks its cells.  Returns its index.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityLayout::AddRoad(ECityGround eKind, bool bAlongX, CInt32Rect* pcRect)
+{
+	SLayoutRoad*	psRoad;
+	uint16			uiRoad;
+
+	uiRoad = (uint16)masRoads.NumElements();
+	psRoad = masRoads.Add();
+	psRoad->eKind = eKind;
+	psRoad->bAlongX = bAlongX;
+	psRoad->cRect.Init(pcRect->GetLeft(), pcRect->GetTop(), pcRect->GetRight(), pcRect->GetBottom());
+
+	StampPavement(uiRoad);
+	StampCarriageway(uiRoad);
+	return uiRoad;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Pavement never covers a road that is already there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayout::StampPavement(uint16 uiRoad)
+{
+	SLayoutRoad*	psRoad;
+	SLayoutCell*	psCell;
+	int32			iPavement;
+	int32			iAcross;
+	int32			iWidth;
+	int32			x;
+	int32			y;
+
+	psRoad = masRoads.Get(uiRoad);
+	iPavement = gasRoadKinds[psRoad->eKind].iPavement;
+	iWidth = psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth();
+	for (y = psRoad->cRect.GetTop(); y < psRoad->cRect.GetBottom(); y++)
+	{
+		for (x = psRoad->cRect.GetLeft(); x < psRoad->cRect.GetRight(); x++)
+		{
+			iAcross = psRoad->bAlongX ? (y - psRoad->cRect.GetTop()) : (x - psRoad->cRect.GetLeft());
+			psCell = GetCell(x, y);
+			if (((iAcross < iPavement) || (iAcross >= iWidth - iPavement)) && (psCell->uiGround == CG_Lot))
+			{
+				psCell->uiGround = CG_Pavement;
+				psCell->uiRoad = uiRoad;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The carriageway runs on through the pavement of the road it meets, so
+// the two join; an alley's stops at the pavement, which it's level with.
+// A cell two carriageways share stays the larger road's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayout::StampCarriageway(uint16 uiRoad)
+{
+	SLayoutRoad*	psRoad;
+	SLayoutCell*	psCell;
+	CInt32Rect		cRect;
+	int32			iPavement;
+	int32			iStart;
+	int32			iEnd;
+	int32			x;
+	int32			y;
+
+	psRoad = masRoads.Get(uiRoad);
+	iPavement = gasRoadKinds[psRoad->eKind].iPavement;
+	cRect.Init(psRoad->cRect.GetLeft(), psRoad->cRect.GetTop(), psRoad->cRect.GetRight(), psRoad->cRect.GetBottom());
+	if (psRoad->eKind == CG_Alley)
+	{
+		iStart = 0;
+		iEnd = 0;
+	}
+	else if (psRoad->bAlongX)
+	{
+		iStart = PavementBeyond(cRect.GetLeft() - 1, cRect.GetTop() + iPavement, -1, 0);
+		iEnd = PavementBeyond(cRect.GetRight(), cRect.GetTop() + iPavement, 1, 0);
+	}
+	else
+	{
+		iStart = PavementBeyond(cRect.GetLeft() + iPavement, cRect.GetTop() - 1, 0, -1);
+		iEnd = PavementBeyond(cRect.GetLeft() + iPavement, cRect.GetBottom(), 0, 1);
+	}
+
+	if (psRoad->bAlongX)
+	{
+		cRect.Init(cRect.GetLeft() - iStart, cRect.GetTop() + iPavement, cRect.GetRight() + iEnd, cRect.GetBottom() - iPavement);
+	}
+	else
+	{
+		cRect.Init(cRect.GetLeft() + iPavement, cRect.GetTop() - iStart, cRect.GetRight() - iPavement, cRect.GetBottom() + iEnd);
+	}
+
+	for (y = cRect.GetTop(); y < cRect.GetBottom(); y++)
+	{
+		for (x = cRect.GetLeft(); x < cRect.GetRight(); x++)
+		{
+			psCell = GetCell(x, y);
+			if (psCell->uiGround > psRoad->eKind)
+			{
+				psCell->uiGround = (uint8)psRoad->eKind;
+				psCell->uiRoad = uiRoad;
+			}
+			psCell->uiMarks |= psRoad->bAlongX ? LAYOUT_ALONG_X : LAYOUT_ALONG_Y;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many cells of pavement there are from (x, y) on in one direction.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityLayout::PavementBeyond(int32 x, int32 y, int32 iStepX, int32 iStepY)
+{
+	int32	iCells;
+
+	iCells = 0;
+	while (GetGround(x + iCells * iStepX, y + iCells * iStepY) == CG_Pavement)
+	{
+		iCells++;
+	}
+	return iCells;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether (x, y) is pavement of a road at right angles to one along x
+// (or y).
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityLayout::IsPavementOfCrossingRoad(int32 x, int32 y, bool bAlongX)
+{
+	SLayoutCell*	psCell;
+
+	psCell = GetCell(x, y);
+	return (psCell != NULL) && (psCell->uiGround == CG_Pavement) && (masRoads.Get(psCell->uiRoad)->bAlongX != bAlongX);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks where people cross: the cells of a carriageway in line with the
+// pavement of a road that meets or crosses it.  Once all the roads are
+// added.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayout::MarkCrossings(void)
+{
+	SLayoutCell*	psCell;
+	bool			bAlongX;
+	bool			bCrossing;
+	int32			iStepX;
+	int32			iStepY;
+	int32			iPavement;
+	int32			iBack;
+	int32			iOn;
+	int32			x;
+	int32			y;
+
+	for (y = 0; y < msSize.y; y++)
+	{
+		for (x = 0; x < msSize.x; x++)
+		{
+			psCell = GetCell(x, y);
+			if ((psCell->uiGround > CG_Street) || ((psCell->uiMarks != LAYOUT_ALONG_X) && (psCell->uiMarks != LAYOUT_ALONG_Y)))
+			{
+				continue;
+			}
+
+			//Out across the road both ways, to the first cell past its pavements.
+			bAlongX = psCell->uiMarks == LAYOUT_ALONG_X;
+			iStepX = bAlongX ? 0 : 1;
+			iStepY = bAlongX ? 1 : 0;
+			iPavement = gasRoadKinds[psCell->uiGround].iPavement;
+			for (iBack = 1; IsCarriageway(GetGround(x - iBack * iStepX, y - iBack * iStepY)); iBack++);
+			for (iOn = 1; IsCarriageway(GetGround(x + iOn * iStepX, y + iOn * iStepY)); iOn++);
+			iBack += iPavement;
+			iOn += iPavement;
+			bCrossing = IsPavementOfCrossingRoad(x - iBack * iStepX, y - iBack * iStepY, bAlongX);
+			bCrossing = bCrossing || IsPavementOfCrossingRoad(x + iOn * iStepX, y + iOn * iStepY, bAlongX);
+			if (bCrossing)
+			{
+				psCell->uiMarks |= LAYOUT_CROSSING;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The front is the side on the largest road, the longer of two alike.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
+{
+	SLayoutLot*		psLot;
+	SLayoutCell*	psCell;
+	ECityGround		eRoad;
+	uint16			uiLot;
+	int32			iSide;
+	int32			iLength;
+	int32			iLongest;
+	int32			x;
+	int32			y;
+
+	uiLot = (uint16)masLots.NumElements();
+	psLot = masLots.Add();
+	psLot->cRect.Init(pcRect->GetLeft(), pcRect->GetTop(), pcRect->GetRight(), pcRect->GetBottom());
+	psLot->uiBlock = uiBlock;
+	psLot->uiDistrict = masBlocks.Get(uiBlock)->uiDistrict;
+	psLot->eUse = LU_Vacant;
+	psLot->iStoreys = 0;
+	psLot->eFront = CS_North;
+	psLot->eFrontRoad = CG_Max;
+
+	iLongest = 0;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		x = (pcRect->GetLeft() + pcRect->GetRight()) / 2;
+		y = (pcRect->GetTop() + pcRect->GetBottom()) / 2;
+		switch (iSide)
+		{
+		case CS_North:	y = pcRect->GetTop() - 1;	break;
+		case CS_East:	x = pcRect->GetRight();		break;
+		case CS_South:	y = pcRect->GetBottom();	break;
+		case CS_West:	x = pcRect->GetLeft() - 1;	break;
+		}
+		iLength = ((iSide == CS_North) || (iSide == CS_South)) ? pcRect->GetWidth() : pcRect->GetHeight();
+
+		psCell = GetCell(x, y);
+		eRoad = ((psCell != NULL) && (psCell->uiRoad != CITY_NONE)) ? masRoads.Get(psCell->uiRoad)->eKind : CG_Max;
+		if ((eRoad < psLot->eFrontRoad) || ((eRoad == psLot->eFrontRoad) && (eRoad != CG_Max) && (iLength > iLongest)))
+		{
+			psLot->eFront = (ECitySide)iSide;
+			psLot->eFrontRoad = eRoad;
+			iLongest = iLength;
+		}
+	}
+
+	for (y = pcRect->GetTop(); y < pcRect->GetBottom(); y++)
+	{
+		for (x = pcRect->GetLeft(); x < pcRect->GetRight(); x++)
+		{
+			GetCell(x, y)->uiLot = uiLot;
+		}
+	}
+	return uiLot;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gives every cell of a block its block's district, and counts what each
+// district has.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayout::SetDistricts(void)
+{
+	SLayoutBlock*		psBlock;
+	SLayoutLot*			psLot;
+	SLayoutDistrict*	psDistrict;
+	size				ui;
+	int32				x;
+	int32				y;
+
+	for (ui = 0; ui < masDistricts.NumElements(); ui++)
+	{
+		psDistrict = masDistricts.Get(ui);
+		psDistrict->iBlocks = 0;
+		psDistrict->iLots = 0;
+		psDistrict->iLotCells = 0;
+		psDistrict->iStoreys = 0;
+	}
+
+	for (ui = 0; ui < masBlocks.NumElements(); ui++)
+	{
+		psBlock = masBlocks.Get(ui);
+		if (psBlock->uiDistrict == CITY_NONE)
+		{
+			continue;
+		}
+		masDistricts.Get(psBlock->uiDistrict)->iBlocks++;
+		for (y = psBlock->cRect.GetTop(); y < psBlock->cRect.GetBottom(); y++)
+		{
+			for (x = psBlock->cRect.GetLeft(); x < psBlock->cRect.GetRight(); x++)
+			{
+				GetCell(x, y)->uiDistrict = psBlock->uiDistrict;
+			}
+		}
+	}
+
+	for (ui = 0; ui < masLots.NumElements(); ui++)
+	{
+		psLot = masLots.Get(ui);
+		if (psLot->uiDistrict != CITY_NONE)
+		{
+			psDistrict = masDistricts.Get(psLot->uiDistrict);
+			psDistrict->iLots++;
+			psDistrict->iLotCells += (int32)psLot->cRect.GetArea();
+			psDistrict->iStoreys += psLot->iStoreys;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The counts as text: the ground by kind, the districts and the lots by
+// use.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayout::Report(CChars* pszDest)
+{
+	static const char* const	aszGround[] = {"arterial", "street", "alley", "pavement", "lot"};
+
+	int32				aiGround[CG_Max];
+	int32				aiLots[LU_Max];
+	int32				aiHighest[LU_Max];
+	SLayoutDistrict*	psDistrict;
+	SLayoutLot*			psLot;
+	size				ui;
+	int32				iTotal;
+
+	memset(aiGround, 0, sizeof(aiGround));
+	memset(aiLots, 0, sizeof(aiLots));
+	memset(aiHighest, 0, sizeof(aiHighest));
+	for (ui = 0; ui < masCells.NumElements(); ui++)
+	{
+		aiGround[masCells.Get(ui)->uiGround]++;
+	}
+	for (ui = 0; ui < masLots.NumElements(); ui++)
+	{
+		psLot = masLots.Get(ui);
+		aiLots[psLot->eUse]++;
+		aiHighest[psLot->eUse] = (psLot->iStoreys > aiHighest[psLot->eUse]) ? psLot->iStoreys : aiHighest[psLot->eUse];
+	}
+
+	iTotal = msSize.x * msSize.y;
+	pszDest->Append(msSize.x)->Append(" by ")->Append(msSize.y)->Append(" game cells: ");
+	pszDest->Append((uint32)masRoads.NumElements())->Append(" roads, ");
+	pszDest->Append((uint32)masBlocks.NumElements())->Append(" blocks, ");
+	pszDest->Append((uint32)masLots.NumElements())->Append(" lots, ");
+	pszDest->Append((uint32)masDistricts.NumElements())->Append(" districts\n");
+	for (ui = 0; ui < CG_Max; ui++)
+	{
+		pszDest->Append("  ")->Append(aszGround[ui])->Append(": ")->Append(aiGround[ui])->Append(" cells, ");
+		pszDest->Append((int32)((int64)aiGround[ui] * 100 / iTotal))->Append("%\n");
+	}
+	for (ui = 0; ui < masDistricts.NumElements(); ui++)
+	{
+		psDistrict = masDistricts.Get(ui);
+		pszDest->Append("  district ")->Append((uint32)ui)->Append(", ")->Append(gaszDistrictNames[psDistrict->eKind])->Append(": ");
+		pszDest->Append(psDistrict->iBlocks)->Append(" blocks, ")->Append(psDistrict->iLots)->Append(" lots, ");
+		pszDest->Append(psDistrict->iLotCells)->Append(" cells of lots, ")->Append(psDistrict->iStoreys)->Append(" storeys\n");
+	}
+	for (ui = 0; ui < LU_Max; ui++)
+	{
+		pszDest->Append("  ")->Append(gaszLotUseNames[ui])->Append(": ")->Append(aiLots[ui])->Append(" lots, up to ");
+		pszDest->Append(aiHighest[ui])->Append(" storeys\n");
+	}
+}
+

@@ -1,0 +1,234 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/StdRandom.h"
+#include "SiberCityLib/CityLayout.h"
+#include "TestLib/Assert.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLayoutEmpty(void)
+{
+	CCityLayout		cLayout;
+
+	cLayout.Init(20, 10);
+	AssertInt(20, cLayout.GetWidth());
+	AssertInt(10, cLayout.GetDepth());
+	AssertTrue(cLayout.IsInside(19, 9));
+	AssertFalse(cLayout.IsInside(20, 9));
+	AssertFalse(cLayout.IsInside(0, -1));
+	AssertInt(CG_Lot, cLayout.GetGround(19, 9));
+	AssertInt(CG_Max, cLayout.GetGround(-1, 0));
+	AssertNull(cLayout.GetCell(0, 10));
+	AssertInt(CITY_NONE, cLayout.GetCell(3, 3)->uiRoad);
+	AssertInt(CITY_NONE, cLayout.GetCell(3, 3)->uiLot);
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An arterial along x with a street meeting it from the south.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLayoutTJunction(void)
+{
+	CCityLayout		cLayout;
+	CInt32Rect		cRect;
+	int32			x;
+
+	cLayout.Init(40, 40);
+	cRect.Init(0, 10, 40, 22);
+	AssertInt(0, cLayout.AddRoad(CG_Arterial, true, &cRect));
+	cRect.Init(15, 22, 21, 40);
+	AssertInt(1, cLayout.AddRoad(CG_Street, false, &cRect));
+	cLayout.MarkCrossings();
+
+	//Across the arterial, away from the street.
+	AssertInt(CG_Lot, cLayout.GetGround(3, 9));
+	AssertInt(CG_Pavement, cLayout.GetGround(3, 10));
+	AssertInt(CG_Pavement, cLayout.GetGround(3, 11));
+	AssertInt(CG_Arterial, cLayout.GetGround(3, 12));
+	AssertInt(CG_Arterial, cLayout.GetGround(3, 19));
+	AssertInt(CG_Pavement, cLayout.GetGround(3, 20));
+	AssertInt(CG_Pavement, cLayout.GetGround(3, 21));
+	AssertInt(CG_Lot, cLayout.GetGround(3, 22));
+	AssertInt(LAYOUT_ALONG_X, cLayout.GetCell(3, 12)->uiMarks);
+
+	//The street's carriageway goes through the arterial's pavement, and people cross there.
+	AssertInt(CG_Pavement, cLayout.GetGround(15, 21));
+	AssertInt(CG_Street, cLayout.GetGround(16, 21));
+	AssertInt(CG_Street, cLayout.GetGround(19, 20));
+	AssertInt(CG_Pavement, cLayout.GetGround(20, 20));
+	AssertInt(LAYOUT_ALONG_Y | LAYOUT_CROSSING, cLayout.GetCell(16, 20)->uiMarks);
+	AssertInt(LAYOUT_ALONG_Y | LAYOUT_CROSSING, cLayout.GetCell(19, 21)->uiMarks);
+	AssertInt(LAYOUT_ALONG_Y, cLayout.GetCell(16, 22)->uiMarks);
+
+	//And they cross the arterial in line with each of the street's pavements.
+	for (x = 0; x < 40; x++)
+	{
+		AssertBool((x == 15) || (x == 20), (cLayout.GetCell(x, 14)->uiMarks & LAYOUT_CROSSING) != 0);
+	}
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLayoutCrossroads(void)
+{
+	CCityLayout		cLayout;
+	CInt32Rect		cRect;
+
+	cLayout.Init(40, 40);
+	cRect.Init(0, 10, 40, 22);
+	cLayout.AddRoad(CG_Arterial, true, &cRect);
+	cRect.Init(14, 0, 26, 40);
+	cLayout.AddRoad(CG_Arterial, false, &cRect);
+	cLayout.MarkCrossings();
+
+	AssertInt(LAYOUT_ALONG_X | LAYOUT_ALONG_Y, cLayout.GetCell(16, 12)->uiMarks);
+	AssertInt(LAYOUT_ALONG_X | LAYOUT_ALONG_Y, cLayout.GetCell(23, 19)->uiMarks);
+	AssertInt(LAYOUT_ALONG_X | LAYOUT_CROSSING, cLayout.GetCell(15, 12)->uiMarks);
+	AssertInt(LAYOUT_ALONG_Y | LAYOUT_CROSSING, cLayout.GetCell(16, 11)->uiMarks);
+	AssertInt(CG_Pavement, cLayout.GetGround(15, 11));
+	AssertInt(CG_Pavement, cLayout.GetGround(14, 10));
+	AssertInt(CG_Lot, cLayout.GetGround(13, 9));
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An alley stops at the pavement.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLayoutAlley(void)
+{
+	CCityLayout		cLayout;
+	CInt32Rect		cRect;
+
+	cLayout.Init(40, 40);
+	cRect.Init(0, 10, 40, 16);
+	cLayout.AddRoad(CG_Street, true, &cRect);
+	cRect.Init(20, 16, 22, 40);
+	cLayout.AddRoad(CG_Alley, false, &cRect);
+	cLayout.MarkCrossings();
+
+	AssertInt(CG_Alley, cLayout.GetGround(20, 16));
+	AssertInt(CG_Alley, cLayout.GetGround(21, 39));
+	AssertInt(CG_Pavement, cLayout.GetGround(20, 15));
+	AssertInt(CG_Lot, cLayout.GetGround(22, 16));
+	AssertInt(LAYOUT_ALONG_X, cLayout.GetCell(20, 14)->uiMarks);
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLayoutLotFront(void)
+{
+	CCityLayout		cLayout;
+	CInt32Rect		cRect;
+	SLayoutBlock*	psBlock;
+	SLayoutLot*		psLot;
+
+	cLayout.Init(60, 60);
+	cRect.Init(0, 0, 60, 6);
+	cLayout.AddRoad(CG_Street, true, &cRect);
+	cRect.Init(0, 6, 12, 60);
+	cLayout.AddRoad(CG_Arterial, false, &cRect);
+	psBlock = cLayout.GetBlocks()->Add();
+	psBlock->cRect.Init(12, 6, 60, 60);
+	psBlock->uiDistrict = CITY_NONE;
+
+	cRect.Init(12, 6, 40, 20);
+	AssertInt(0, cLayout.AddLot(&cRect, 0));
+	cRect.Init(40, 6, 60, 20);
+	AssertInt(1, cLayout.AddLot(&cRect, 0));
+	cRect.Init(40, 20, 60, 60);
+	AssertInt(2, cLayout.AddLot(&cRect, 0));
+
+	psLot = cLayout.GetLots()->Get(0);
+	AssertInt(CS_West, psLot->eFront);
+	AssertInt(CG_Arterial, psLot->eFrontRoad);
+	psLot = cLayout.GetLots()->Get(1);
+	AssertInt(CS_North, psLot->eFront);
+	AssertInt(CG_Street, psLot->eFrontRoad);
+	psLot = cLayout.GetLots()->Get(2);
+	AssertInt(CG_Max, psLot->eFrontRoad);
+	AssertInt(1, cLayout.GetCell(59, 19)->uiLot);
+	AssertInt(2, cLayout.GetCell(59, 20)->uiLot);
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLayoutRandomCut(void)
+{
+	CRandom		cRandom;
+	int32		iTry;
+	int32		iFirst;
+	int32		iSecond;
+	int32		iThird;
+
+	cRandom.Init(7);
+	for (iTry = 0; iTry < 200; iTry++)
+	{
+		iFirst = GetRandomCut(&cRandom, 124, 3, 6, 30, 45);
+		iSecond = GetRandomCut(&cRandom, 124 - iFirst - 6, 2, 6, 30, 45);
+		iThird = 124 - iFirst - iSecond - 12;
+		AssertTrue((iFirst >= 30) && (iFirst <= 45));
+		AssertTrue((iSecond >= 30) && (iSecond <= 45));
+		AssertTrue((iThird >= 30) && (iThird <= 45));
+	}
+	AssertInt(50, GetRandomCut(&cRandom, 50, 1, 6, 30, 45));
+	cRandom.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLayout(void)
+{
+	BeginTests();
+
+	TestCityLayoutEmpty();
+	TestCityLayoutTJunction();
+	TestCityLayoutCrossroads();
+	TestCityLayoutAlley();
+	TestCityLayoutLotFront();
+	TestCityLayoutRandomCut();
+
+	TestStatistics();
+}
+

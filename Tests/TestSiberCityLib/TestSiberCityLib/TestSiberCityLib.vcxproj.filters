@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{d87b960a-bb38-5682-96ca-8781bd8904be}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Layout">
+      <UniqueIdentifier>{d26fb201-0e29-5164-9e4f-1b8a5f821204}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output">
+      <UniqueIdentifier>{ee5f1732-36d0-5387-bfcd-99d7f70abfc6}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="TestCityLayout.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="TestSiberCityLib.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Log.txt">
+      <Filter>Output</Filter>
+    </None>
+  </ItemGroup>
+</Project>

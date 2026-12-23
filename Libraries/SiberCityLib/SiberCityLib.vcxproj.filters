@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{d8b9d8e1-65fd-519e-9199-314444470546}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Layout">
+      <UniqueIdentifier>{9fb19f1c-7d98-5305-a428-537afbd239dc}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CityLayout.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CityLayout.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
