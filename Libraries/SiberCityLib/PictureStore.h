@@ -1,0 +1,76 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __PICTURE_STORE_H__
+#define __PICTURE_STORE_H__
+#include "Guide.h"
+#include "PictureList.h"
+
+
+#define SHEET_WIDTH			240		//A tile and all that touches it.
+#define SHEET_HEIGHT		272
+#define SHEET_CORNER_X		120		//Where the tile's ground's northern corner is on it.
+#define SHEET_CORNER_Y		144
+
+
+struct SStoredPicture
+{
+	CBoardPicture	cPicture;
+	bool			bFinished;		//It's not a guide.
+};
+
+
+//The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.
+//
+//A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
+//whole sheet the tile was painted in, which the tile is cut out of by its guide's outline.  So what's made for painting
+//in Aseprite can be saved there as it is.
+class CPictureStore
+{
+protected:
+	CCityGrid*							mpcGrid;
+	CPictureList*						mpcList;
+	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them.
+	CChars								mszDirectory;
+	CChars								mszProblems;	//A line for each finished picture that something is wrong with.
+
+public:
+	void			Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory);
+	void			Kill(void);
+
+	CBoardPicture*	Get(size uiPicture);
+	CBoardPicture*	Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
+	bool			IsFinished(size uiPicture);
+	size			NumFinished(void);
+	const char*		GetProblems(void);
+
+	bool			WriteForPainting(size uiMost);
+	void			DrawCell(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
+	void			DrawSheet(CBoardPicture* pcDest, size uiPicture);
+
+protected:
+	bool			LoadFinished(size uiPicture);
+	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);
+	bool			WriteText(const char* szName, CChars* psz);
+};
+
+
+#endif // __PICTURE_STORE_H__
+

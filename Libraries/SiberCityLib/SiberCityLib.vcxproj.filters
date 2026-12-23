@@ -21,6 +21,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BoardPicture.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="CityFormat.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>
@@ -29,6 +32,9 @@
     </ClCompile>
     <ClCompile Include="CityLayout.cpp">
       <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="CityMaker.cpp">
+      <Filter>Source\Building</Filter>
     </ClCompile>
     <ClCompile Include="CityMap.cpp">
       <Filter>Source\Layout</Filter>
@@ -45,7 +51,13 @@
     <ClCompile Include="FinePattern.cpp">
       <Filter>Source\Cells</Filter>
     </ClCompile>
+    <ClCompile Include="Guide.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="PictureList.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="PictureStore.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
     <ClCompile Include="StreetBuilder.cpp">
@@ -53,6 +65,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BoardPicture.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
     <ClInclude Include="CityFormat.h">
       <Filter>Source\Grid</Filter>
     </ClInclude>
@@ -61,6 +76,9 @@
     </ClInclude>
     <ClInclude Include="CityLayout.h">
       <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="CityMaker.h">
+      <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="CityMap.h">
       <Filter>Source\Layout</Filter>
@@ -77,7 +95,13 @@
     <ClInclude Include="FinePattern.h">
       <Filter>Source\Cells</Filter>
     </ClInclude>
+    <ClInclude Include="Guide.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
     <ClInclude Include="PictureList.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PictureStore.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="StreetBuilder.h">

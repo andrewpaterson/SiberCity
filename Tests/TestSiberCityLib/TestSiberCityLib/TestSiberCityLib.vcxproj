@@ -75,6 +75,7 @@
     <ClCompile Include="TestCityMap.cpp" />
     <ClCompile Include="TestCityPlanner.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />
+    <ClCompile Include="TestPictures.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />
     <ClCompile Include="TestStreetBuilder.cpp" />
   </ItemGroup>

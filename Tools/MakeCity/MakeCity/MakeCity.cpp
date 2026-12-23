@@ -1,0 +1,157 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela MakeCity
+
+Codaphela MakeCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela MakeCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "BaseLib/GlobalDataTypesIO.h"
+#include "BaseLib/GlobalMemory.h"
+#include "BaseLib/LeakDetector.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/TypeConverter.h"
+#include "BaseLib/TypeNames.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityReport.h"
+#include "SiberCityLib/PictureStore.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
+
+
+//MakeCity [--seed <seed>] [--pictures <folder>] [--paint <most>]
+//
+//Makes a city from the seed (1 if it isn't given) and says how big it is.  With a folder of pictures, the finished ones
+//are read from its folder Finished and anything wrong with them is said; with --paint, the guides, sheets and masks of
+//the first so many pictures still to make are written into it, with Pictures.txt, the list of them all.
+#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--pictures <folder>] [--paint <most>]\n"
+
+
+struct SMakeCityOptions
+{
+	uint32		uiSeed;
+	const char*	szPictures;
+	size		uiPaint;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
+{
+	int	i;
+
+	psOptions->uiSeed = 1;
+	psOptions->szPictures = NULL;
+	psOptions->uiPaint = 0;
+	for (i = 1; i + 1 < argc; i += 2)
+	{
+		if (strcmp(argv[i], "--seed") == 0)
+		{
+			psOptions->uiSeed = (uint32)strtoul(argv[i + 1], NULL, 10);
+		}
+		else if (strcmp(argv[i], "--pictures") == 0)
+		{
+			psOptions->szPictures = argv[i + 1];
+		}
+		else if (strcmp(argv[i], "--paint") == 0)
+		{
+			psOptions->uiPaint = (size)strtoul(argv[i + 1], NULL, 10);
+		}
+		else
+		{
+			return false;
+		}
+	}
+	return (i == argc) && ((psOptions->uiPaint == 0) || (psOptions->szPictures != NULL));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool MakeCity(SMakeCityOptions* psOptions)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	CChars			szReport;
+	bool			bResult;
+
+	cMaker.Init();
+	cMaker.Make(psOptions->uiSeed);
+	szReport.Init();
+	ReportCity(&cMaker.mcGrid, &cMaker.mcPictures, &szReport);
+	printf("%s", szReport.Text());
+	szReport.Kill();
+
+	bResult = true;
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, psOptions->szPictures);
+	if (psOptions->szPictures != NULL)
+	{
+		printf("%d of %d pictures are finished\n%s", (int)cStore.NumFinished(), (int)cMaker.mcPictures.NumPictures(), cStore.GetProblems());
+	}
+	if (psOptions->uiPaint != 0)
+	{
+		bResult = cStore.WriteForPainting(psOptions->uiPaint);
+		printf(bResult ? "%s has what's needed to paint more\n" : "%s: can't be written\n", psOptions->szPictures);
+	}
+	cStore.Kill();
+	cMaker.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int __cdecl main(int argc, char* argv[])
+{
+	SMakeCityOptions	sOptions;
+	bool				bResult;
+
+	if (!ReadOptions(argc, argv, &sOptions))
+	{
+		printf(MAKE_CITY_USAGE);
+		return 1;
+	}
+
+	gcLogger.Init((const char*)NULL);
+	TypesInit();
+	TypeConverterInit();
+	MemoryInit();
+	DataIOInit();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+
+	bResult = MakeCity(&sOptions);
+
+	ImageChannelDescriptorKill();
+	ObjectsKill(false);
+	DataIOKill();
+	MemoryKill();
+	TypeConverterKill();
+	TypesKill();
+	LeakDetection();
+	gcLogger.Kill();
+	return bResult ? 0 : 1;
+}
+

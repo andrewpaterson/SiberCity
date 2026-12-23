@@ -19,6 +19,9 @@
     <Filter Include="Source\Building">
       <UniqueIdentifier>{418f46c7-decc-5d83-a7db-ea5ce37fe83e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Pictures">
+      <UniqueIdentifier>{8f925132-0b66-57fc-9982-904adb39e85a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestCityGrid.cpp">
@@ -35,6 +38,9 @@
     </ClCompile>
     <ClCompile Include="TestFinePattern.cpp">
       <Filter>Source\Cells</Filter>
+    </ClCompile>
+    <ClCompile Include="TestPictures.cpp">
+      <Filter>Source\Pictures</Filter>
     </ClCompile>
     <ClCompile Include="TestSiberCityLib.cpp">
       <Filter>Source</Filter>

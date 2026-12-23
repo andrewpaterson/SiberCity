@@ -1,0 +1,78 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "CityMaker.h"
+#include "CityPlanner.h"
+#include "StreetBuilder.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityMaker::Init(void)
+{
+	mcLayout.Init(0, 0);
+	mcPatterns.Init();
+	mcGrid.Init(0, 0, &mcPatterns);
+	mcPictures.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityMaker::Kill(void)
+{
+	mcPictures.Kill();
+	mcGrid.Kill();
+	mcPatterns.Kill();
+	mcLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In place of any city made before.  iWidth and iDepth are in game cells.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth)
+{
+	CCityPlanner	cPlanner;
+	CStreetBuilder	cStreets;
+
+	Kill();
+	mcLayout.Init(iWidth, iDepth);
+	mcPatterns.Init();
+	mcGrid.Init(iWidth, iDepth, &mcPatterns);
+	mcPictures.Init();
+
+	cPlanner.Init(&mcLayout, uiSeed);
+	cPlanner.Plan();
+	cPlanner.Kill();
+
+	cStreets.Init(&mcLayout, &mcGrid);
+	cStreets.Build();
+	cStreets.Kill();
+
+	mcPictures.Gather(&mcGrid);
+}
+

@@ -1,0 +1,47 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_MAKER_H__
+#define __CITY_MAKER_H__
+#include "CityGrid.h"
+#include "CityLayout.h"
+#include "PictureList.h"
+
+
+//Makes a whole city from a seed: its layout, what's on it as patterns of fine cells, and the list of pictures it needs.
+//The same seed and size always make the same city.
+class CCityMaker
+{
+public:
+	CCityLayout		mcLayout;
+	CPatternTable	mcPatterns;
+	CCityGrid		mcGrid;
+	CPictureList	mcPictures;
+
+public:
+	void	Init(void);
+	void	Kill(void);
+
+	void	Make(uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE);
+};
+
+
+#endif // __CITY_MAKER_H__
+

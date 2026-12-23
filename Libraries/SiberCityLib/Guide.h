@@ -1,0 +1,57 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __GUIDE_H__
+#define __GUIDE_H__
+#include "BoardPicture.h"
+#include "FinePattern.h"
+
+
+//How the city is on the screen.  A game cell's ground is a diamond, east to the lower right and south to the lower
+//left; a fine cell of it is 10 pixels by 5 and 6 high.
+#define CELL_HALF_WIDTH		40
+#define CELL_HALF_HEIGHT	20
+#define FINE_HEIGHT			6
+#define LEVEL_HEIGHT		48
+#define PICTURE_WIDTH		80
+#define PICTURE_HEIGHT		88
+#define PICTURE_SLOPE		6		//How much higher the picture of a pattern on a slope is.
+
+
+//What can be seen of one kind in a pattern's picture.
+struct SSeenKind
+{
+	uint16		uiKind;
+	uint16		uiPad;
+	uint32		uiPixels;
+	uint32		uiTops;		//How many of the pixels are of the tops of its cells.
+	SInt32Vec3	sLow;		//The first and last fine cells of it that are seen, as the pattern is turned.
+	SInt32Vec3	sHigh;
+};
+
+
+SInt32Vec2	GetScreenPlace(int32 x, int32 y, int32 iFineHeight);
+int32		GetPictureHeight(uint8 uiSlope);
+void		DrawGuide(CBoardPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen);
+void		DescribeSeen(CChars* pszDest, CArrayTemplate<SSeenKind>* pasSeen, uint8 uiSlope);
+
+
+#endif // __GUIDE_H__
+

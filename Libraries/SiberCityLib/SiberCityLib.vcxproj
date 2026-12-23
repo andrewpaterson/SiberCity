@@ -19,27 +19,35 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BoardPicture.cpp" />
     <ClCompile Include="CityFormat.cpp" />
     <ClCompile Include="CityGrid.cpp" />
     <ClCompile Include="CityLayout.cpp" />
+    <ClCompile Include="CityMaker.cpp" />
     <ClCompile Include="CityMap.cpp" />
     <ClCompile Include="CityPlanner.cpp" />
     <ClCompile Include="CityReport.cpp" />
     <ClCompile Include="FineKind.cpp" />
     <ClCompile Include="FinePattern.cpp" />
+    <ClCompile Include="Guide.cpp" />
     <ClCompile Include="PictureList.cpp" />
+    <ClCompile Include="PictureStore.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BoardPicture.h" />
     <ClInclude Include="CityFormat.h" />
     <ClInclude Include="CityGrid.h" />
     <ClInclude Include="CityLayout.h" />
+    <ClInclude Include="CityMaker.h" />
     <ClInclude Include="CityMap.h" />
     <ClInclude Include="CityPlanner.h" />
     <ClInclude Include="CityReport.h" />
     <ClInclude Include="FineKind.h" />
     <ClInclude Include="FinePattern.h" />
+    <ClInclude Include="Guide.h" />
     <ClInclude Include="PictureList.h" />
+    <ClInclude Include="PictureStore.h" />
     <ClInclude Include="StreetBuilder.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

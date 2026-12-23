@@ -1,6 +1,6 @@
-Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B4 done
-Next: B5, the pictures
-Waiting on the user: the Questions section; nothing waits for an answer, each has a default that was built
+Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B5 done but for the trial of PixelLab
+Next: B6, the file
+Waiting on the user: the trial of PixelLab (question 3); nothing else waits
 
 SiberCity Initial Plan
 ======================
@@ -109,11 +109,14 @@ Part B: the streets as fine cells and patterns
   lanes, lines), and the junctions; lots left as bare ground. Then the first real numbers: how many distinct patterns a
   city's streets make, and the bytes. A square kilometre's streets, measured on three seeds: 29 patterns, 17 different
   blocks of classes (4,352 bytes), 98 pictures, 1.3M of columns and 1.3M of runs; the largest region is 2,100 bytes.
-- B5. Pictures: the generator writes each distinct pattern, in each turn used, as its fine description for PixelLab: a
-  guide picture (80 by 88, the board's palette) and a sentence from its kinds. With it the trial of PixelLab, on one
-  junction of the real city: a pattern inpainted among its finished neighbours, whether it keeps to the guide's outline,
-  and whether it can be driven without a hand on Aseprite for each one. Finished pictures are read back, named by their
-  hash.
+- B5 (done but for the trial of PixelLab, question 3). Pictures: the generator writes each distinct pattern, in each
+  turn used, as its fine description for PixelLab: a guide picture (80 by 88, the board's palette) and a sentence from
+  its kinds. With it the trial of PixelLab, on one junction of the real city: a pattern inpainted among its finished
+  neighbours, whether it keeps to the guide's outline, and whether it can be driven without a hand on Aseprite for each
+  one. Finished pictures are read back, named by their hash. Built as the tool `MakeCity` and the folder `Pictures`,
+  whose README.md says how a sheet is painted; a finished file is either the tile or the whole sheet, the tile cut out
+  by its guide's outline. A guide's pixels are found by following each one's line of sight through the fine cells in
+  whole numbers.
 - B6. The file: header, pattern table with pictures, region index, regions of the game grid; written, read back and
   compared.
 - B7. The prototype's window: an area drawn once through the `CSpriteMap` from guides or finished pictures, another area
@@ -203,6 +206,14 @@ Each has a default that has been built, so nothing waits for an answer.
 - 2. The licence. The repository's LICENSE, made with it on GitHub, is the GPL; every other repository of yours is the
   LGPL with the GPL beside it as COPYING. The sources' headers say GPL to match the file (built so). (a) change LICENSE
   to the LGPL, add COPYING and change the headers, as the others are; (b) leave it GPL.
+- 3. The trial of PixelLab, which needs your Aseprite and your PixelLab account, so I haven't tried any of it. All that
+  it needs is written by MakeCity (`Pictures/README.md` has the steps). (a) you paint the first few sheets of one
+  junction by hand and say whether the results keep to the outline and join; (b) you give me a PixelLab API key in an
+  environment variable and I drive its API with the guides, which spends your credits and may do worse than the plugin,
+  as the API lists no inpainting among isometric tiles. Until then the city is drawn from its guides.
+- 4. The colours of the pictures are the SFT65's and HCP65's direct colours, 8 levels of red and green and 4 of blue
+  (built so), which makes dark greys tinted. (a) keep it; (b) on the HCP65, a palette of 256 chosen colours for the
+  city, better greys and neon, the SFT65 keeping the direct colours, so pictures would be converted for one of the two.
 
 Answered
 --------
