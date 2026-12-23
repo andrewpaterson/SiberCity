@@ -20,9 +20,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CityLayout.cpp" />
+    <ClCompile Include="CityMap.cpp" />
+    <ClCompile Include="CityPlanner.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CityLayout.h" />
+    <ClInclude Include="CityMap.h" />
+    <ClInclude Include="CityPlanner.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{5B0C2F64-8D17-4A3E-9C52-7E4B1D90A6F3}</ProjectGuid>

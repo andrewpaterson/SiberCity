@@ -1,0 +1,383 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "SiberCityLib/CityPlanner.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_PLANNER_SEEDS	12
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed)
+{
+	CCityPlanner	cPlanner;
+
+	pcLayout->Init(CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE);
+	cPlanner.Init(pcLayout, uiSeed);
+	cPlanner.Plan();
+	cPlanner.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many cells of road can be reached from the first without crossing
+// anything but road.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CountJoinedRoad(CCityLayout* pcLayout)
+{
+	CArrayTemplate<SInt32Vec2>	asWaiting;
+	CArrayTemplate<uint8>		auiSeen;
+	SInt32Vec2					sCell;
+	SInt32Vec2					sNext;
+	SInt32Vec2					sStep;
+	uint8*						puiSeen;
+	int32						iSide;
+	int32						iCount;
+	int32						i;
+
+	asWaiting.Init();
+	auiSeen.Init();
+	auiSeen.AddNum((size)pcLayout->GetWidth() * pcLayout->GetDepth());
+	auiSeen.Zero();
+
+	for (i = 0; pcLayout->GetGround(i % pcLayout->GetWidth(), i / pcLayout->GetWidth()) == CG_Lot; i++);
+	sCell.Init(i % pcLayout->GetWidth(), i / pcLayout->GetWidth());
+	*auiSeen.Get(i) = 1;
+	asWaiting.Push(&sCell);
+	iCount = 0;
+	while (asWaiting.Pop(&sCell))
+	{
+		iCount++;
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			sNext.Init(sCell.x + sStep.x, sCell.y + sStep.y);
+			if (pcLayout->GetGround(sNext.x, sNext.y) < CG_Lot)
+			{
+				puiSeen = auiSeen.Get((size)sNext.y * pcLayout->GetWidth() + sNext.x);
+				if (*puiSeen == 0)
+				{
+					*puiSeen = 1;
+					asWaiting.Push(&sNext);
+				}
+			}
+		}
+	}
+	auiSeen.Kill();
+	asWaiting.Kill();
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPlannerSameSeed(void)
+{
+	CCityLayout		cFirst;
+	CCityLayout		cSecond;
+	CCityLayout		cOther;
+	size			uiSize;
+
+	MakeTestCity(&cFirst, 3);
+	MakeTestCity(&cSecond, 3);
+	MakeTestCity(&cOther, 4);
+
+	uiSize = (size)cFirst.GetWidth() * cFirst.GetDepth() * sizeof(SLayoutCell);
+	AssertInt(0, memcmp(cFirst.GetCell(0, 0), cSecond.GetCell(0, 0), uiSize));
+	AssertTrue(memcmp(cFirst.GetCell(0, 0), cOther.GetCell(0, 0), uiSize) != 0);
+	AssertSize(cFirst.GetLots()->NumElements(), cSecond.GetLots()->NumElements());
+
+	cOther.Kill();
+	cSecond.Kill();
+	cFirst.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each kind of block and road is within its limits, and all of the road
+// is joined up.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPlannerRoads(void)
+{
+	CCityLayout		cLayout;
+	SCityLimits		sLimits;
+	SLayoutBlock*	psBlock;
+	SLayoutRoad*	psRoad;
+	uint32			uiSeed;
+	size			ui;
+	int32			iRoadCells;
+	int32			iAcross;
+	int32			i;
+
+	InitCityLimits(&sLimits);
+	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
+	{
+		MakeTestCity(&cLayout, uiSeed);
+		for (ui = 0; ui < cLayout.GetBlocks()->NumElements(); ui++)
+		{
+			psBlock = cLayout.GetBlocks()->Get(ui);
+			AssertTrue((psBlock->cRect.GetWidth() >= sLimits.iBlockMin - 6) && (psBlock->cRect.GetWidth() <= sLimits.iBlockMax));
+			AssertTrue((psBlock->cRect.GetHeight() >= sLimits.iBlockMin - 6) && (psBlock->cRect.GetHeight() <= sLimits.iBlockMax));
+		}
+		for (ui = 0; ui < cLayout.GetRoads()->NumElements(); ui++)
+		{
+			psRoad = cLayout.GetRoads()->Get(ui);
+			iAcross = psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth();
+			AssertInt(gasRoadKinds[psRoad->eKind].iWidth, iAcross);
+		}
+
+		iRoadCells = 0;
+		for (i = 0; i < cLayout.GetWidth() * cLayout.GetDepth(); i++)
+		{
+			iRoadCells += (cLayout.GetGround(i % cLayout.GetWidth(), i / cLayout.GetWidth()) != CG_Lot) ? 1 : 0;
+		}
+		AssertInt(iRoadCells, CountJoinedRoad(&cLayout));
+		cLayout.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two streets that meet a road from opposite sides do it in line or some
+// way apart: never overlapping, and seldom near.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPlannerStreetsMeetInLine(void)
+{
+	CCityLayout		cLayout;
+	SLayoutRoad*	psFirst;
+	SLayoutRoad*	psSecond;
+	uint32			uiSeed;
+	size			ui;
+	size			uj;
+	int32			iGap;
+	int32			iApart;
+	int32			iMeetings;
+	int32			iStaggered;
+	int32			iOverlapping;
+
+	iMeetings = 0;
+	iStaggered = 0;
+	iOverlapping = 0;
+	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
+	{
+		MakeTestCity(&cLayout, uiSeed);
+		for (ui = 0; ui < cLayout.GetRoads()->NumElements(); ui++)
+		{
+			for (uj = 0; uj < cLayout.GetRoads()->NumElements(); uj++)
+			{
+				psFirst = cLayout.GetRoads()->Get(ui);
+				psSecond = cLayout.GetRoads()->Get(uj);
+				if ((psFirst->eKind != CG_Street) || (psSecond->eKind != CG_Street) || (psFirst->bAlongX != psSecond->bAlongX))
+				{
+					continue;
+				}
+				iGap = psFirst->bAlongX ? (psSecond->cRect.GetLeft() - psFirst->cRect.GetRight()) : (psSecond->cRect.GetTop() - psFirst->cRect.GetBottom());
+				iApart = psFirst->bAlongX ? (psSecond->cRect.GetTop() - psFirst->cRect.GetTop()) : (psSecond->cRect.GetLeft() - psFirst->cRect.GetLeft());
+				iApart = (iApart < 0) ? -iApart : iApart;
+				if (((iGap == gasRoadKinds[CG_Street].iWidth) || (iGap == gasRoadKinds[CG_Arterial].iWidth)) && (iApart < 16))
+				{
+					iMeetings++;
+					iStaggered += (iApart != 0) ? 1 : 0;
+					iOverlapping += ((iApart != 0) && (iApart < gasRoadKinds[CG_Street].iWidth)) ? 1 : 0;
+				}
+			}
+		}
+		cLayout.Kill();
+	}
+	AssertTrue(iMeetings > 0);
+	AssertInt(0, iOverlapping);
+	AssertTrue(iStaggered * 10 < iMeetings);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lots cover all the ground that isn't road, each is big enough and
+// each has a road at its front.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPlannerLots(void)
+{
+	CCityLayout		cLayout;
+	SLayoutLot*		psLot;
+	uint32			uiSeed;
+	size			ui;
+	int32			i;
+	int32			iWithout;
+	int32			iSmall;
+	int32			iUncovered;
+	SLayoutCell*	psCell;
+
+	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
+	{
+		MakeTestCity(&cLayout, uiSeed);
+		iWithout = 0;
+		iSmall = 0;
+		iUncovered = 0;
+		for (ui = 0; ui < cLayout.GetLots()->NumElements(); ui++)
+		{
+			psLot = cLayout.GetLots()->Get(ui);
+			iWithout += (psLot->eFrontRoad == CG_Max) ? 1 : 0;
+			iSmall += ((psLot->cRect.GetWidth() < 10) || (psLot->cRect.GetHeight() < 10)) ? 1 : 0;
+		}
+		for (i = 0; i < cLayout.GetWidth() * cLayout.GetDepth(); i++)
+		{
+			psCell = cLayout.GetCell(i % cLayout.GetWidth(), i / cLayout.GetWidth());
+			iUncovered += ((psCell->uiGround == CG_Lot) == (psCell->uiLot == CITY_NONE)) ? 1 : 0;
+		}
+		AssertInt(0, iWithout);
+		AssertInt(0, iSmall);
+		AssertInt(0, iUncovered);
+		cLayout.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There is one core and one factory district, every kind is there, and
+// the housing gets lower outwards.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPlannerDistricts(void)
+{
+	CCityLayout			cLayout;
+	SLayoutLot*			psLot;
+	int32				aiDistricts[CD_Max];
+	int32				aiUses[LU_Max];
+	uint32				uiSeed;
+	size				ui;
+	int32				i;
+	int32				iX;
+	int32				iY;
+	int32				iNear;
+	int32				iNearStoreys;
+	int32				iFar;
+	int32				iFarStoreys;
+
+	iNear = 0;
+	iNearStoreys = 0;
+	iFar = 0;
+	iFarStoreys = 0;
+	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
+	{
+		MakeTestCity(&cLayout, uiSeed);
+		memset(aiDistricts, 0, sizeof(aiDistricts));
+		memset(aiUses, 0, sizeof(aiUses));
+		for (ui = 0; ui < cLayout.GetDistricts()->NumElements(); ui++)
+		{
+			aiDistricts[cLayout.GetDistricts()->Get(ui)->eKind]++;
+			AssertTrue(cLayout.GetDistricts()->Get(ui)->iLots > 0);
+		}
+		AssertInt(1, aiDistricts[CD_Core]);
+		AssertInt(1, aiDistricts[CD_Factory]);
+		AssertTrue(aiDistricts[CD_Commerce] > 0);
+		AssertTrue(aiDistricts[CD_Housing] > 0);
+
+		for (ui = 0; ui < cLayout.GetLots()->NumElements(); ui++)
+		{
+			psLot = cLayout.GetLots()->Get(ui);
+			aiUses[psLot->eUse]++;
+			AssertTrue(psLot->iStoreys <= 20);
+			AssertBool(gasLotUseKinds[psLot->eUse].iStoreysMax > 0, psLot->iStoreys > 0);
+			if (psLot->eUse == LU_Apartments)
+			{
+				iX = Absolute(psLot->cRect.GetLeft() + psLot->cRect.GetRight() - cLayout.GetWidth());
+				iY = Absolute(psLot->cRect.GetTop() + psLot->cRect.GetBottom() - cLayout.GetDepth());
+				if (Greater(iX, iY) < 250)
+				{
+					iNear++;
+					iNearStoreys += psLot->iStoreys;
+				}
+				else if (Greater(iX, iY) > 450)
+				{
+					iFar++;
+					iFarStoreys += psLot->iStoreys;
+				}
+			}
+		}
+		for (i = 0; i < LU_Max; i++)
+		{
+			AssertTrue(aiUses[i] >= gasLotUseKinds[i].iAtLeast);
+		}
+		cLayout.Kill();
+	}
+	AssertTrue((iNear > 0) && (iFar > 0));
+	AssertTrue(iNearStoreys * iFar > iFarStoreys * iNear * 5 / 4);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A small city, with no room for an arterial, is planned all the same.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPlannerSmall(void)
+{
+	CCityLayout		cLayout;
+	CCityPlanner	cPlanner;
+	CChars			szReport;
+
+	cLayout.Init(144, 100);
+	cPlanner.Init(&cLayout, 1);
+	cPlanner.Plan();
+	cPlanner.Kill();
+	AssertInt(CG_Street, cLayout.GetRoads()->Get(0)->eKind);
+	AssertTrue(cLayout.GetLots()->NumElements() > 8);
+
+	szReport.Init();
+	cLayout.Report(&szReport);
+	AssertTrue(szReport.StartsWith("144 by 100 game cells: "));
+	szReport.Kill();
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPlanner(void)
+{
+	BeginTests();
+
+	TestCityPlannerSameSeed();
+	TestCityPlannerRoads();
+	TestCityPlannerStreetsMeetInLine();
+	TestCityPlannerLots();
+	TestCityPlannerDistricts();
+	TestCityPlannerSmall();
+
+	TestStatistics();
+}
+

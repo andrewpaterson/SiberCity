@@ -12,9 +12,21 @@
     <ClCompile Include="CityLayout.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="CityMap.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPlanner.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CityLayout.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="CityMap.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPlanner.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
   </ItemGroup>

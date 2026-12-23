@@ -15,6 +15,12 @@
     <ClCompile Include="TestCityLayout.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityMap.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCityPlanner.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="TestSiberCityLib.cpp">
       <Filter>Source</Filter>
     </ClCompile>

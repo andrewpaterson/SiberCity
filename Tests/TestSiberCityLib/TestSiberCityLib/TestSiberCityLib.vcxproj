@@ -71,6 +71,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="TestCityLayout.cpp" />
+    <ClCompile Include="TestCityMap.cpp" />
+    <ClCompile Include="TestCityPlanner.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />
   </ItemGroup>
   <ItemGroup>
