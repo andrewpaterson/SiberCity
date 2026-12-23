@@ -139,8 +139,9 @@ Part C: what stands on the lots, each planned when reached
   pavement; shops have plate glass, works have shutters lorries fit. Parks, car parks and vacant lots are laid out on
   the ground.
 - What buildings come to (seed 1): 408 patterns, 232 class blocks (59 KB), 1,189 pictures, 1.5 million game cells that
-  aren't air in 2.1 million runs, a file of about 10 MB, the largest region 37.5 KB. The streets alone were 29, 17 and
-  98.
+  aren't air in 2.1 million runs, the largest region 37.5 KB. With the ground and all else the city's file is 15 MB:
+  10.1 of regions and 4.6 of pictures, which are packed but still more than either board's memory, so a view reads the
+  ones it needs. The streets alone were 29, 17 and 98.
 - C2 (done). Ground height by corners, and cliffs (`CGroundMaker`). The land rises and falls gently by a relief that is
   a number, 16 fine cells (3.5 m) unless another is asked for, and the roads are graded over it: a road goes up or down
   one step in a game cell's length, only where nothing stands and nobody crosses, and is level across every road that

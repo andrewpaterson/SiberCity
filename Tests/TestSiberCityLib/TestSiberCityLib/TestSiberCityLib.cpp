@@ -19,7 +19,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/LeakDetector.h"
-#include "BaseLib/Logger.h"
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
@@ -53,7 +52,6 @@ int __cdecl main(void)
 	BreakOnAllocation(0);
 	InitTotalStatistics();
 
-	gcLogger.Init();
 	TypesInit();
 	TypeConverterInit();
 	MemoryInit();
@@ -76,7 +74,6 @@ int __cdecl main(void)
 	MemoryKill();
 	TypeConverterKill();
 	TypesKill();
-	gcLogger.Kill();
 
 	iResult = TestTotalStatistics();
 	LeakDetection();

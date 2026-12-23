@@ -25,7 +25,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define FLOOR_SURFACE_Z		1		//A storey's floor is at the pavement's height, over a slab.
-#define STAIR_LEVELS		2
 
 
 enum EWindowShape
@@ -49,9 +48,6 @@ struct SBuildingStyle
 	uint16			uiRoof;
 	uint16			uiParapet;
 };
-
-
-#define BUILDING_STYLES		8
 
 
 //What a game cell of a lot is.
