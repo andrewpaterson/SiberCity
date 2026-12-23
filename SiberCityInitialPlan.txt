@@ -1,0 +1,227 @@
+Status: not started 2026-12-23 — planned with the user that day; nothing built
+Next: step 0, the hand-made street corner and the trial of PixelLab, when the user says
+Waiting on the user: question 1 (what a fine cell's description is); the word to start
+
+SiberCity Initial Plan
+======================
+
+SiberCity, the cyberpunk city's data structures.
+
+What it is
+----------
+
+- The internal data of an isometric cyberpunk city: the structures a simulation and a view are later built on.
+- The city is generated on this PC and written out as one file; W65C816 hardware reads that file from its SD card
+  (FAT32) and runs the city.
+- Hardware: the SFT65 first (12.5 MHz, 512K RAM0 and 512K RAM1, 320 by 200), then the HCP65 at 320 by 240.
+- No simulation rules, drawing, tools or interface in this plan; each is a plan of its own once the data stands.
+
+Two grids, both 3D
+------------------
+
+- The fine grid: 3D cells about a wall's width on every side. A kerb stone is one cell, the road beside it is one cell
+  lower and many cells across, a pavement is many cells wide, a wall one cell thick and many high.
+- A pattern: a small block of fine cells of a fixed size, stored once (a stretch of kerb with road and pavement, a wall
+  with a window, a corner).
+- The game grid: 3D too, each isometric cell of the game naming one pattern, so the city is patterns repeated.
+- The game grid is what the hardware holds and a simulation walks; the fine cells are reached through a cell's pattern.
+
+Sizes (from a person 48 pixels high; arithmetic, not yet tried on a picture)
+----------------------------------------------------------------------------
+
+- A fine cell is about 22 cm: a person is 8 cells high, 6 pixels a cell.
+- A pattern's ground is an 80 by 40 pixel diamond, true proportions for a cube 48 pixels high; 1.75 m a side.
+- A fine cell has no pixel size stored; a guide draws one as a 10 by 5 diamond 6 pixels high, and a person on one is
+  placed by the same sums.
+- A pattern is a cube, 8 fine cells high too: 48 pixels, a person's height, 80 by 88 on the screen. A storey is two game
+  cells.
+- The screen shows about 10 m across and 15 m deep at 240 lines (12 m at the SFT65's 200): 4 game cells by 6. It is a
+  street-level view, and most of the city a simulation runs is off screen.
+
+What that does to the budget
+----------------------------
+
+- A square kilometre is about 576 by 576 game cells a level, and 20 storeys are 40 levels: 13 million game cells if
+  stored flat, where fine cells would be 6.8 thousand million.
+- On the hardware a pattern's 512 fine cells are classes of a few bits each: 256 bytes at 4 bits, before packing.
+- The map's graphics and its fine cells are kept apart: the pictures are in a SupportLib map (`CSpriteMap`, cels at
+  positions, or `CTileMap`, layers of tiles), and the fine cells that are needed are kept sparsely, on their own. Most
+  of the city needs none: a game cell that is all air, or all one class, has no block of cells.
+- So two patterns of different kinds may share one block of classes and have two pictures.
+- Levels of game cells above the street are mostly empty or one pattern repeated: columns are stored as runs.
+- The file may be far larger than RAM: it is laid out in regions the runtime reads as the view and the simulation need
+  them, the pattern table and an index of regions first.
+- RAM, about 1M on the SFT65 less the program and two video pages, is what bounds the regions held at once, not the
+  city's size.
+- Every distinct pattern, in every turn used, is a picture PixelLab makes and someone checks, so the count of patterns
+  is still a budget of its own: the generator is built to reuse patterns hard, and reports the count.
+- A picture is 80 by 88, about 7K before packing; the pictures of the area shown are what the runtime holds.
+- Step 0 puts real numbers on all of this before anything is fixed.
+
+Two sides, one format
+---------------------
+
+- The generator (PC only) may be as rich as it likes: CommonLibraries' objects, collections, floats, ProceduralLib's
+  noise. It may build the city as flat fine cells and cut it into patterns, finding the repeats.
+- The runtime (W65C816 and PC) is plain C++ with no heap; narrow fields (`uint8`, `size`), 16-bit indices, no pointers,
+  no floats.
+- The file is the contract between them, described in one header both sides compile; nothing in it is the SFT65's alone.
+- The runtime reaches the file through open, seek and read alone, and write where the city changes, which each machine
+  supplies: the PC's files, the SFT65's FAT32, the HCP65's kernal.
+
+Steps
+-----
+
+- 0. One street corner by hand on the PC as flat fine cells (road, kerbs, pavement, walls, a doorway, a second floor):
+  draw its guides at these sizes, cut it into patterns, count the distinct ones, and report the bytes. With it, a trial
+  of PixelLab on a few of those patterns: inpainting one 80 by 88 pattern among its finished neighbours, whether it
+  keeps to the guide's outline, and whether it can be driven without a hand on Aseprite for each one.
+- 1. The fine cell and the table of kinds, as question 1's working assumption has them.
+- 2. The pattern and the pattern table: get and set a fine cell, compare, find a duplicate, the same pattern turned or
+  mirrored.
+- 3. The game grid: what a game cell names (its picture, and its block of fine cells if it has one), columns as runs;
+  get, set, neighbours, the fine cell at a 3D position.
+- 4. The generator's tools over them: lay a kerb line, a road, a pavement, a wall, a floor; tests.
+- 5. Pictures: the generator writes each distinct pattern, in each turn used, as its fine description for PixelLab: a
+  guide picture (80 by 88, the board's palette) and words made from its cells (which kinds of thing are where). The
+  finished pictures are read back and cut to the pattern's outline; Aseprite limits them to the board's palette, so the
+  generator only refuses a picture with a colour outside it; a pattern with none yet is shown by its guide.
+- 5a. The file: header, pattern table with pictures, region index, regions of the game grid; written, read back and
+  compared.
+- 6. A prototype's window on the PC: an area of the city drawn once from its patterns' guides or finished pictures, and
+  another area chosen from a map. A plain WindowLib program, the PC's alone, drawing through the `CSpriteMap` or
+  `CTileMap` the hardware will use. It is also where pictures are judged side by side: whether neighbours meet at their
+  edges and share a style.
+- 7. Then the layers over the game grid, each planned when reached: buildings, the road graph, districts, simulation
+  layers.
+
+Later, on your word
+-------------------
+
+- The runtime's region cache: regions read on demand and dropped, sized by a board's RAM; tested native with a small
+  budget.
+- The runtime on the SFT65, reading the file from a card image in the emulator; tested in TestSFTLib on the same file,
+  byte for byte.
+- The same file and runtime on the HCP65.
+- Changed regions written back to the card.
+
+PixelLab's map tools (read from its documentation 2026-12-23, none tried)
+-------------------------------------------------------------------------
+
+- Create map makes top-down or side-on maps only, not isometric; edges match because it inpaints beside pixels already
+  there. Its canvas is capped by area (400 by 400 at the top tier).
+- Extend map (v2) has an isometric option; it is experimental, needs Tier 2 and is capped at the area of 180 by 180,
+  less than one screen.
+- Create tiles (Pro) does isometric sets that join: a 16-tile corner set for two terrains meeting, an 18-tile road and
+  path set, and building walls 1 to 3 tiles high; tile sizes 16 to 128 pixels.
+- Create isometric tile makes single tiles (thin, thick or block) from words or a starting picture, with a target
+  palette.
+- The API has the isometric tile and Tiles (Pro) tools, both answered later by a job number; no map tool is listed in
+  it.
+- Not stated anywhere read: whether a tile can be an 80 by 40 diamond 48 high, and how long or how dear a single
+  isometric tile is.
+- How edges are made to join (you, 2026-12-23): the tiles already generated are laid out in Aseprite around the one
+  being made, and that one is inpainted whole, so it joins what is beside it. PixelLab's joining sets are not used.
+- What the generator does for that: for each pattern to make it writes a sheet, the finished pictures of patterns that
+  stand beside it in the city placed around its guide, with the area to inpaint marked; and it gives the order to make
+  them in, the most used first.
+- A pattern stands beside many different patterns across the city, and one sheet shows one set of them. The generator
+  knows from the fine cells which patterns share an edge, so it picks the neighbours seen most often, and the
+  prototype's window shows the joins that came out badly.
+
+A starting list of kinds
+------------------------
+
+The city's computers never got past mid-70s integrated circuits: computing is big, hot, wired and shared. A first list
+(2026-12-23, a brainstorm, to be cut and added to); some are one kind with variants, and vehicles may be things placed
+over the map, not cells.
+
+- Ground and street: asphalt, wet asphalt, painted road line, concrete kerb, paving slab, cobble, drain grate, manhole
+  cover, gutter, puddle, oil stain, steel road plate, cable trench cover, tram rail, tactile paving, rubbish, newspaper
+  pile, cardboard box, broken glass.
+- Walls and structure: brick, concrete, cinder block, corrugated steel, riveted plate, glazed tile, glass pane, wired
+  glass, glass block, window frame, boarded window, door, roller shutter, security grille, turnstile, revolving door,
+  steel girder, concrete column, fire escape step, ladder rung, railing, catwalk grating, stair step, ramp, escalator
+  tread, lift door, lift call panel.
+- Street furniture: pole, lamp post, traffic light, traffic stop sign, street name sign, bollard, bench, bin, bus
+  shelter, fire hydrant, post box, parking meter, chain-link fence, barbed wire, concrete barrier, bike rack.
+- Computing: computer terminal display (green or amber CRT), keyboard, terminal stand, teletype printer, line printer,
+  fan-fold paper stack, paper tape punch, punch card reader, card hopper, card sorter, mainframe cabinet, front panel
+  with toggle switches, reel-to-reel tape drive, disk pack drive, core memory frame, card cage, patch panel, wire-wrap
+  backplane, ribbon cable, cable tray, raised floor tile, machine room air conditioner, vent grille, cooling pipe, halon
+  cylinder.
+- Public machines: public terminal booth, coin slot, card slot, receipt printer, payphone, acoustic coupler, phone
+  booth, intercom grille, cash machine with keypad and one-line display, ticket machine, vending machine, jukebox,
+  arcade cabinet, pinball table, time clock, pneumatic tube station, microfiche reader.
+- Displays and signs: neon tube, neon sign, fluorescent tube, backlit sign box, seven-segment LED display, nixie tube
+  display, split-flap board, dot-bulb scrolling sign, CRT television, wall of CRTs, rooftop billboard, poster, graffiti,
+  indicator lamp, warning beacon, pilot light.
+- Surveillance and security: CCTV camera on a bracket, monitor bank, loudspeaker horn, keypad lock, card swipe lock,
+  guard booth, searchlight, alarm bell, radio antenna, microwave dish, relay mast, aerial.
+- Power and wiring: overhead cable, cable bundle, junction box, fuse box, transformer, substation fence, insulator,
+  generator, battery rack, knife switch, conduit, drainpipe, steam pipe, steam vent, valve wheel, gas meter.
+- Vehicles and transit: car body, wheel, headlight, windscreen, bus, tram, monorail beam, monorail pylon, platform edge,
+  petrol pump, charging post with cable, garage door.
+- Interiors: desk, swivel chair, filing cabinet, card index drawer, shelf, counter, bar stool, booth seat, noodle-stand
+  hotplate, fridge, bunk, locker, sink, toilet, shower tray, phone, reel tape recorder, radio set, desk fan, ashtray.
+- Decay and life: rust, peeling paint, cracked concrete, moss, weed, potted plant, tree trunk, leaves, planter box,
+  water, canal wall, smog vent, fire in an oil drum.
+
+Questions
+---------
+
+- 1. What a fine cell's "description" is; you haven't settled it (2026-12-23). The working assumption, built on until
+  you say otherwise: (a) a fine cell is a number naming a kind of thing, not only a material (you, 2026-12-23):
+  "asphalt" and "concrete kerb", but as well "pole", "traffic stop sign", "computer terminal display", "keyboard". The
+  table of kinds gives each its words for PixelLab, its colour in a guide, and what the simulation and the hardware need
+  of it: solid, walkable, see-through, and what can be done with it (a terminal is used, a sign is read). A pattern's
+  words for PixelLab are a sentence made from the kinds in it and where they are. The number is 16 bits on the PC, as
+  256 kinds may not be enough. (b) text held some other way, yet to be thought of. Step 0's trial shows whether the
+  sentence or the guide picture does more of the work.
+
+Answered
+--------
+
+- The name is SiberCity, in a repository of its own that you create (you, 2026-12-23); laid out as StarControlRedux,
+  beside SFT65 and HCP65. Nothing is made until it exists.
+- For now the city is a square kilometre with buildings of up to 20 storeys; the size will change later, so it is a
+  number in the file's header and nothing is built around it (you, 2026-12-23). At two game cells a storey, 20 storeys
+  are 40 levels, 70 m, a little over the 64 m first written.
+- On the hardware, game cells may be given other patterns and the patterns themselves are fixed; but that decision is a
+  long way off and may change (you, 2026-12-23).
+- The work is a prototype on the PC for a while (you, 2026-12-23). The file and the runtime keep to what the W65C816
+  needs from the start, so nothing is written twice, but the steps on the boards wait until you say.
+- For the W65C816 the fine cells' detail is reduced to a much smaller map: many kinds become one class, the various
+  walls just "wall" or "indestructible solid" (you, 2026-12-23). So each kind names its class in the table, the PC keeps
+  kinds, and the file for the hardware holds classes alone. Which classes there are is decided when the simulation is
+  planned; at 16 of them a fine cell is 4 bits and a pattern's cells 256 bytes.
+- The graphics are in a `CSpriteMap` or `CTileMap` and the fine cells needed are kept sparsely and separately (you,
+  2026-12-23). Both classes are `CBlockMap`s in SupportLib, which the 65 suites already compile for the W65C816; which
+  of the two suits pictures that stand in front of one another is found in step 6.
+- Targets: the SFT65 first, then the HCP65 at 320 by 240 (you, 2026-12-23).
+- A person is about 48 pixels high (you, 2026-12-23), which gives the sizes above.
+- A pattern is 8 fine cells high, a cube a person high (you, 2026-12-23).
+- A pattern's ground is an 80 by 40 diamond, the true proportions (you, 2026-12-23). Screen positions take a multiply by
+  5, a shift and an add.
+- A section of the city is drawn once and stays; people and the like are animated over it, and the whole screen is drawn
+  again only when another area is chosen on the map (you, 2026-12-23). So there is no scrolling, and the runtime holds
+  the regions of one area at a time plus whatever the simulation needs.
+- The screen is drawn from patterns' pictures, not from fine cells. The pictures are generated by the PixelLab plugin
+  for Aseprite, fed the patterns' fine descriptions (you, 2026-12-23).
+- A picture is named by a hash of its pattern's fine cells and its turn: an unchanged pattern keeps its picture, and a
+  changed one falls back to its guide and is listed as to make (you, 2026-12-23).
+- What follows from that for the data: something drawn over the static picture must pass behind walls, so the runtime
+  must answer, from the fine cells, what stands in front of a position; and an area is a fixed block of game cells the
+  file can store together.
+- The SFT65 will have a full FAT32 file system and a working SD card, the design being that of a 6502 board of Andre's
+  where it works (you, 2026-12-23). The city is a file on the card. The file system is taken as working, reading and
+  writing, and is not part of this plan.
+
+Answered by me from the facts; say if another is wanted
+-------------------------------------------------------
+
+- A game cell has a pattern and a turn (four turns, a mirror), so a kerb's fine cells are stored once. Each turn seen
+  from the fixed view is its own picture to make, but for a mirror across the view, which is the picture flipped.
+- The pattern index is 16 bits. 256 patterns would not hold a city, and 16 bits is what the W65C816 handles in one
+  register.
+- A pattern's sides are powers of two (8 each way), so a fine cell is found by shifts and masks.
