@@ -36,6 +36,66 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CLASS_BLOCK_BYTES	256
 
 
+#define CITY_NONE			0xffff	//No road, lot, block, district, node or edge.
+
+
+//What a game cell's ground is.  The three roads are in order of size, the largest first.
+enum ECityGround
+{
+	CG_Arterial,
+	CG_Street,
+	CG_Alley,
+	CG_Pavement,
+	CG_Lot,
+
+	CG_Max,
+};
+
+
+//North is towards y 0 and west towards x 0.  In the order a quarter turn takes one to the next.
+enum ECitySide
+{
+	CS_North,
+	CS_East,
+	CS_South,
+	CS_West,
+
+	CS_Max,
+};
+
+
+enum ECityDistrict
+{
+	CD_Core,		//Corporate towers.
+	CD_Commerce,
+	CD_Housing,
+	CD_Factory,
+
+	CD_Max,
+};
+
+
+enum ELotUse
+{
+	LU_Vacant,
+	LU_Park,
+	LU_CarPark,
+	LU_Offices,
+	LU_DataHall,	//A computer bureau: mainframes that the city's terminals share.
+	LU_Hotel,
+	LU_Shops,
+	LU_Apartments,
+	LU_School,
+	LU_Clinic,
+	LU_Police,
+	LU_Factory,
+	LU_Warehouse,
+	LU_PowerStation,
+
+	LU_Max,
+};
+
+
 #define SLOPE_FLAT			0
 #define SLOPE_NORTH_WEST	0x01	//The corners raised one step above the column's base, a step being a fine cell.
 #define SLOPE_NORTH_EAST	0x02
@@ -84,7 +144,7 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			1
+#define CITY_FILE_VERSION			2
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
 
@@ -94,6 +154,12 @@ struct SClassBlock
 #define CITY_SECTION_PIXELS			4	//Bytes: the pictures, packed.
 #define CITY_SECTION_REGION_INDEX	5	//SCityRegionEntry, by x + y * the header's uiRegionsAcross.
 #define CITY_SECTION_REGIONS		6	//Sectors: each region's SCityRegionColumns and then its runs.
+#define CITY_SECTION_LOTS			7	//SCityLot.  This and the rest from a sector's start, for a simulation to write in.
+#define CITY_SECTION_REGION_LOTS	8	//A uint16 for each region, and one more: where its lots start in the next section.
+#define CITY_SECTION_LOT_NUMBERS	9	//uint16: the lots that any of each region is on.
+#define CITY_SECTION_NODES			10	//SCityNode.
+#define CITY_SECTION_EDGES			11	//SCityEdge.
+#define CITY_SECTION_LAYERS			12	//Sectors: each layer's bytes, GetLayerSectors of them.
 
 
 struct SCitySection
@@ -158,11 +224,93 @@ struct SCityRegionEntry
 };
 
 
+//What a simulation reads and writes.  All are as many bytes as go into a sector, so that one can be changed on the card
+//by writing the sector it's in.  What the generator doesn't know is 0.
+
+//A lot, and the building on it.
+struct SCityLot
+{
+	uint16		uiX;			//Its north west game cell.
+	uint16		uiY;
+	uint8		uiWidth;
+	uint8		uiDepth;
+	uint8		uiUse;			//ELotUse.
+	uint8		uiStoreys;		//0 where nothing is built.
+	uint8		uiFront;		//ECitySide.
+	uint8		uiHeight;		//Its ground's, in fine cells.
+	uint16		uiDistrict;
+	uint16		uiDoorX;		//The pavement in front of its door.
+	uint16		uiDoorY;
+	uint16		uiEdge;			//The road that's on.
+	uint16		uiAlong;		//Game cells from the edge's first node.
+	uint16		uiHomes;		//How many people can live there, and work there.
+	uint16		uiJobs;
+	uint16		uiPeople;		//How many do: the simulation's, as is all after.
+	uint16		uiWorkers;
+	uint8		uiServices;		//CITY_SERVICE_... flags.
+	uint8		uiCondition;
+	uint16		uiPad;
+};
+
+
+#define CITY_SERVICE_POWER			0x01
+#define CITY_SERVICE_WATER			0x02
+#define CITY_SERVICE_DATA			0x04
+
+
+#define CITY_NODE_WAY_OUT			0x01	//The road leaves the city here.
+
+
+//Where roads meet.
+struct SCityNode
+{
+	uint16		uiX;			//The middle of both roads.
+	uint16		uiY;
+	uint16		auiEdges[4];	//By ECitySide, CITY_NONE where no road goes that way.
+	uint8		uiKinds;		//A bit for each ECityGround that's here.
+	uint8		uiFlags;		//CITY_NODE_...
+	uint16		uiState;		//The simulation's: its lights.
+};
+
+
+//A length of road from one node to another, southwards or eastwards.
+struct SCityEdge
+{
+	uint16		uiFrom;
+	uint16		uiTo;
+	uint16		uiLength;		//In game cells.
+	uint8		uiKind;			//ECityGround.
+	uint8		uiSide;			//The way it goes from uiFrom: CS_South or CS_East.
+	uint8		uiLanes;		//Each way.
+	uint8		uiCondition;	//The simulation's, as is all after.
+	uint16		auiTraffic[2];	//On it from uiFrom, and from uiTo.
+	uint16		uiPad;
+};
+
+
+//A layer has a byte for each square of game cells this many a side, x first.
+#define LAYER_SHIFT					3
+#define LAYER_CELLS					8
+
+#define CITY_LAYER_POWER			0
+#define CITY_LAYER_WATER			1
+#define CITY_LAYER_DATA				2	//The lines to the computer bureaus.
+#define CITY_LAYER_TRAFFIC			3
+#define CITY_LAYER_POLLUTION		4
+#define CITY_LAYER_CRIME			5
+#define CITY_LAYER_LAND_VALUE		6
+#define CITY_LAYER_POPULATION		7	//The generator's: as many as there are homes and jobs for.
+#define CITY_LAYER_JOBS				8
+#define CITY_LAYERS					9
+
+
 const SCityPictureEntry*	FindCityPicture(const SCityPattern* psPattern, const SCityPictureEntry* pasPictures, uint8 uiTurn, uint8 uiSlope);
 const SCityRun*	FindCityRun(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn, uint8 uiLevel);
 uint8			GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn);
 uint8			GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner);
 uint8			GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z);
+uint16			FindCityLot(const SCityLot* pasLots, const uint16* puiRegionLots, const uint16* puiLotNumbers, uint16 uiX, uint16 uiY);
+uint16			GetLayerSectors(uint16 uiWidth, uint16 uiDepth);
 uint8			GetGroundLevel(const SCityColumn* psColumn);
 uint8			GetGroundRise(uint8 uiSlope, uint8 uiHalfX, uint8 uiHalfY);
 

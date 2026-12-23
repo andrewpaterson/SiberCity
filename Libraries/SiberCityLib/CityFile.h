@@ -56,6 +56,7 @@ protected:
 	bool						AreSectionsGood(void);
 	bool						ArePicturesGood(void);
 	bool						AreRegionsGood(void);
+	bool						AreRecordsGood(void);
 };
 
 

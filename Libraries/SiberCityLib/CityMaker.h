@@ -22,8 +22,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_MAKER_H__
 #include "CityGrid.h"
 #include "CityLayout.h"
+#include "CityRecords.h"
 #include "GroundMaker.h"
 #include "PictureList.h"
+#include "RoadGraph.h"
 
 
 //Makes a whole city from a seed: its layout, what's on it as patterns of fine cells, and the list of pictures it needs.
@@ -35,6 +37,8 @@ public:
 	CPatternTable	mcPatterns;
 	CCityGrid		mcGrid;
 	CPictureList	mcPictures;
+	CRoadGraph		mcRoads;
+	CCityRecords	mcRecords;		//What a simulation starts from.
 	uint32			muiSeed;
 	int32			miRelief;	//How far its ground rises and falls, in fine cells.
 

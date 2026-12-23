@@ -167,3 +167,41 @@ const SCityPictureEntry* FindCityPicture(const SCityPattern* psPattern, const SC
 	return NULL;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lot a game cell is on, or CITY_NONE.  puiRegionLots is at the cell's
+// region.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 FindCityLot(const SCityLot* pasLots, const uint16* puiRegionLots, const uint16* puiLotNumbers, uint16 uiX, uint16 uiY)
+{
+	const SCityLot*	psLot;
+	uint16			ui;
+
+	for (ui = puiRegionLots[0]; ui < puiRegionLots[1]; ui++)
+	{
+		psLot = &pasLots[puiLotNumbers[ui]];
+		if ((uiX >= psLot->uiX) && (uiY >= psLot->uiY) && ((uint16)(uiX - psLot->uiX) < psLot->uiWidth) && ((uint16)(uiY - psLot->uiY) < psLot->uiDepth))
+		{
+			return puiLotNumbers[ui];
+		}
+	}
+	return CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many sectors a layer of a city that many game cells across and down
+// is.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetLayerSectors(uint16 uiWidth, uint16 uiDepth)
+{
+	uint32	uiBytes;
+
+	uiBytes = (uint32)(uiWidth >> LAYER_SHIFT) * (uiDepth >> LAYER_SHIFT);
+	return (uint16)((uiBytes + CITY_SECTOR_BYTES - 1) >> CITY_SECTOR_SHIFT);
+}
+

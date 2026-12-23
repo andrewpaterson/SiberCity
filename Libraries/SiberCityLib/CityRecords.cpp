@@ -1,0 +1,262 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "CityRecords.h"
+
+
+//A game cell is 3 square metres.
+const SLotPeople	gasLotPeople[] =
+{
+	{0,		0},		//Vacant.
+	{0,		0},		//Park.
+	{0,		0},		//Car park.
+	{0,		6},		//Offices.
+	{0,		20},	//Data hall.
+	{10,	40},	//Hotel.
+	{0,		12},	//Shops.
+	{10,	0},		//Apartments.
+	{0,		20},	//School.
+	{0,		12},	//Clinic.
+	{0,		10},	//Police.
+	{0,		14},	//Factory.
+	{0,		40},	//Warehouse.
+	{0,		30},	//Power station.
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRecords::Init(void)
+{
+	msLayerSize.Init(0, 0);
+	masLots.Init();
+	mauiRegionLots.Init();
+	mauiLotNumbers.Init();
+	mauiLayers.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRecords::Kill(void)
+{
+	mauiLayers.Kill();
+	mauiLotNumbers.Kill();
+	mauiRegionLots.Kill();
+	masLots.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRecords::Make(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CRoadGraph* pcRoads)
+{
+	size	ui;
+
+	for (ui = 0; ui < pcLayout->GetLots()->NumElements(); ui++)
+	{
+		masLots.Add();
+		MakeLot(ui, pcLayout, pcBuildings, pcGround, pcRoads);
+	}
+	MakeRegionLots(pcLayout);
+
+	msLayerSize.Init(pcLayout->GetWidth() >> LAYER_SHIFT, pcLayout->GetDepth() >> LAYER_SHIFT);
+	mauiLayers.AddNum((size)CITY_LAYERS * GetLayerSectors((uint16)pcLayout->GetWidth(), (uint16)pcLayout->GetDepth()) * CITY_SECTOR_BYTES);
+	memset(mauiLayers.GetData(), 0, mauiLayers.NumElements());
+	MakePeopleLayers(pcLayout, pcBuildings);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRecords::MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CRoadGraph* pcRoads)
+{
+	const SLotPeople*	psPeople;
+	SLayoutLot*			psLot;
+	SCityLot*			psDest;
+	SInt32Vec2			sStep;
+	int32				iFloor;
+	int32				x;
+	int32				y;
+
+	psLot = pcLayout->GetLots()->Get(uiLot);
+	psDest = masLots.Get(uiLot);
+	memset(psDest, 0, sizeof(SCityLot));
+	psDest->uiX = (uint16)psLot->cRect.GetLeft();
+	psDest->uiY = (uint16)psLot->cRect.GetTop();
+	psDest->uiWidth = (uint8)psLot->cRect.GetWidth();
+	psDest->uiDepth = (uint8)psLot->cRect.GetHeight();
+	psDest->uiUse = (uint8)psLot->eUse;
+	psDest->uiStoreys = (uint8)psLot->iStoreys;
+	psDest->uiFront = (uint8)psLot->eFront;
+	psDest->uiHeight = pcGround->GetLotHeight(uiLot);
+	psDest->uiDistrict = psLot->uiDistrict;
+
+	//The pavement in front of the door.
+	sStep = GetSideStep(psLot->eFront);
+	x = psLot->cRect.GetLeft() + ((sStep.x == 0) ? psLot->cRect.GetWidth() / 2 : ((sStep.x > 0) ? psLot->cRect.GetWidth() : -1));
+	y = psLot->cRect.GetTop() + ((sStep.y == 0) ? psLot->cRect.GetHeight() / 2 : ((sStep.y > 0) ? psLot->cRect.GetHeight() : -1));
+	psDest->uiDoorX = (uint16)x;
+	psDest->uiDoorY = (uint16)y;
+	psDest->uiEdge = pcRoads->FindEdge(x, y, &psDest->uiAlong);
+
+	iFloor = 0;
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			iFloor += pcBuildings->GetStoreys(x, y);
+		}
+	}
+	psPeople = &gasLotPeople[psLot->eUse];
+	psDest->uiHomes = (uint16)((psPeople->iCellsEachHome > 0) ? iFloor / psPeople->iCellsEachHome : 0);
+	psDest->uiJobs = (uint16)((psPeople->iCellsEachJob > 0) ? iFloor / psPeople->iCellsEachJob : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A lot is in the list of every region that any of it is in, so the one a
+// place is on is found from its region's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRecords::MakeRegionLots(CCityLayout* pcLayout)
+{
+	CInt32Rect*	pcRect;
+	uint16		uiNumber;
+	size		ui;
+	int32		iX;
+	int32		iY;
+
+	for (iY = 0; iY < pcLayout->GetDepth(); iY += REGION_SIZE)
+	{
+		for (iX = 0; iX < pcLayout->GetWidth(); iX += REGION_SIZE)
+		{
+			uiNumber = (uint16)mauiLotNumbers.NumElements();
+			mauiRegionLots.Add(&uiNumber);
+			for (ui = 0; ui < pcLayout->GetLots()->NumElements(); ui++)
+			{
+				pcRect = &pcLayout->GetLots()->Get(ui)->cRect;
+				if ((pcRect->GetLeft() < iX + REGION_SIZE) && (pcRect->GetRight() > iX) && (pcRect->GetTop() < iY + REGION_SIZE) && (pcRect->GetBottom() > iY))
+				{
+					uiNumber = (uint16)ui;
+					mauiLotNumbers.Add(&uiNumber);
+				}
+			}
+		}
+	}
+	uiNumber = (uint16)mauiLotNumbers.NumElements();
+	mauiRegionLots.Add(&uiNumber);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many live and work in each cell of the layers, if every home and job
+// is taken.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings)
+{
+	const SLotPeople*	psPeople;
+	uint16				uiLot;
+	size				uiLayerBytes;
+	int32				iHomes;		//In 256ths.
+	int32				iJobs;
+	int32				iX;
+	int32				iY;
+	int32				x;
+	int32				y;
+
+	uiLayerBytes = (size)GetLayerSectors((uint16)pcLayout->GetWidth(), (uint16)pcLayout->GetDepth()) * CITY_SECTOR_BYTES;
+	for (iY = 0; iY < msLayerSize.y; iY++)
+	{
+		for (iX = 0; iX < msLayerSize.x; iX++)
+		{
+			iHomes = 0;
+			iJobs = 0;
+			for (y = iY << LAYER_SHIFT; y < (iY + 1) << LAYER_SHIFT; y++)
+			{
+				for (x = iX << LAYER_SHIFT; x < (iX + 1) << LAYER_SHIFT; x++)
+				{
+					uiLot = pcLayout->GetCell(x, y)->uiLot;
+					if (uiLot != CITY_NONE)
+					{
+						psPeople = &gasLotPeople[pcLayout->GetLots()->Get(uiLot)->eUse];
+						iHomes += (psPeople->iCellsEachHome > 0) ? pcBuildings->GetStoreys(x, y) * 256 / psPeople->iCellsEachHome : 0;
+						iJobs += (psPeople->iCellsEachJob > 0) ? pcBuildings->GetStoreys(x, y) * 256 / psPeople->iCellsEachJob : 0;
+					}
+				}
+			}
+			*mauiLayers.Get(CITY_LAYER_POPULATION * uiLayerBytes + iY * msLayerSize.x + iX) = (uint8)Lesser(iHomes >> 8, 255);
+			*mauiLayers.Get(CITY_LAYER_JOBS * uiLayerBytes + iY * msLayerSize.x + iX) = (uint8)Lesser(iJobs >> 8, 255);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityRecords::NumLots(void) const { return masLots.NumElements(); }
+SCityLot* CCityRecords::GetLot(size uiLot) { return masLots.Get(uiLot); }
+CArrayTemplate<SCityLot>* CCityRecords::GetLots(void) { return &masLots; }
+CArrayTemplate<uint16>* CCityRecords::GetRegionLots(void) { return &mauiRegionLots; }
+CArrayTemplate<uint16>* CCityRecords::GetLotNumbers(void) { return &mauiLotNumbers; }
+CArrayTemplate<uint8>* CCityRecords::GetLayers(void) { return &mauiLayers; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lot a game cell inside the city is on, or CITY_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRecords::FindLot(int32 x, int32 y)
+{
+	size	uiRegion;
+
+	uiRegion = (size)(y >> REGION_SHIFT) * ((msLayerSize.x << LAYER_SHIFT) >> REGION_SHIFT) + (x >> REGION_SHIFT);
+	return FindCityLot(masLots.GetData(), mauiRegionLots.Get(uiRegion), mauiLotNumbers.GetData(), (uint16)x, (uint16)y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The layer's value for a game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityRecords::GetLayer(uint8 uiLayer, int32 x, int32 y)
+{
+	size	uiLayerBytes;
+
+	uiLayerBytes = (size)GetLayerSectors((uint16)(msLayerSize.x << LAYER_SHIFT), (uint16)(msLayerSize.y << LAYER_SHIFT)) * CITY_SECTOR_BYTES;
+	return *mauiLayers.Get(uiLayer * uiLayerBytes + (size)(y >> LAYER_SHIFT) * msLayerSize.x + (x >> LAYER_SHIFT));
+}
+

@@ -46,6 +46,9 @@ void TestCityFormatSizes(void)
 	AssertSize(8, sizeof(SCityPattern));
 	AssertSize(12, sizeof(SCityPictureEntry));
 	AssertSize(4, sizeof(SCityRegionEntry));
+	AssertSize(32, sizeof(SCityLot));
+	AssertSize(16, sizeof(SCityNode));
+	AssertSize(16, sizeof(SCityEdge));
 	AssertSize(8, offsetof(SCityPictureEntry, uiOffset));
 	AssertSize(26, offsetof(SCityHeader, uiLargestRegion));
 }
@@ -119,6 +122,24 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 			MakeClassBlock(pcMaker->mcPatterns.Get((uint16)ui), &sBlock);
 			uiWrong += (memcmp(&sBlock, (const SClassBlock*)cFile.GetItems(CITY_SECTION_CLASS_BLOCKS) + psPattern->uiClassBlock, sizeof(SClassBlock)) != 0) ? 1 : 0;
 		}
+	}
+	AssertSize(0, uiWrong);
+
+	//What the simulation has.  Each starts a sector.
+	AssertTrue(memcmp(pcMaker->mcRecords.GetLot(0), cFile.GetItems(CITY_SECTION_LOTS), pcMaker->mcRecords.NumLots() * sizeof(SCityLot)) == 0);
+	AssertTrue(memcmp(pcMaker->mcRoads.GetNode(0), cFile.GetItems(CITY_SECTION_NODES), pcMaker->mcRoads.NumNodes() * sizeof(SCityNode)) == 0);
+	AssertTrue(memcmp(pcMaker->mcRoads.GetEdge(0), cFile.GetItems(CITY_SECTION_EDGES), pcMaker->mcRoads.NumEdges() * sizeof(SCityEdge)) == 0);
+	AssertTrue(memcmp(pcMaker->mcRecords.GetLayers()->GetData(), cFile.GetItems(CITY_SECTION_LAYERS), pcMaker->mcRecords.GetLayers()->NumElements()) == 0);
+	for (i = CITY_SECTION_LOTS; i <= CITY_SECTION_LAYERS; i++)
+	{
+		AssertInt(0, cFile.FindSection((uint16)i)->uiOffset % CITY_SECTOR_BYTES);
+	}
+	for (i = 0; i < 4000; i++)
+	{
+		x = (i * 37) % 256;
+		y = (i * 53) % 192;
+		ui = (size)((y >> REGION_SHIFT) * cFile.GetHeader()->uiRegionsAcross + (x >> REGION_SHIFT));
+		uiWrong += (FindCityLot((const SCityLot*)cFile.GetItems(CITY_SECTION_LOTS), (const uint16*)cFile.GetItems(CITY_SECTION_REGION_LOTS) + ui, (const uint16*)cFile.GetItems(CITY_SECTION_LOT_NUMBERS), (uint16)x, (uint16)y) != pcMaker->mcLayout.GetCell(x, y)->uiLot) ? 1 : 0;
 	}
 	AssertSize(0, uiWrong);
 

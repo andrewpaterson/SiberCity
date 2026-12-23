@@ -25,6 +25,9 @@
     <Filter Include="Source\Ground">
       <UniqueIdentifier>{e886ba59-b808-5a83-b595-56142eca5f23}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Simulation">
+      <UniqueIdentifier>{027a3781-ef10-5453-94c5-25f770414957}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BoardPicture.cpp">
@@ -60,6 +63,9 @@
     <ClCompile Include="CityPlanner.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="CityRecords.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityReport.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>
@@ -80,6 +86,9 @@
     </ClCompile>
     <ClCompile Include="PictureStore.cpp">
       <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="RoadGraph.cpp">
+      <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="StreetBuilder.cpp">
       <Filter>Source\Building</Filter>
@@ -119,6 +128,9 @@
     <ClInclude Include="CityPlanner.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
+    <ClInclude Include="CityRecords.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="CityReport.h">
       <Filter>Source\Grid</Filter>
     </ClInclude>
@@ -139,6 +151,9 @@
     </ClInclude>
     <ClInclude Include="PictureStore.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="RoadGraph.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="StreetBuilder.h">
       <Filter>Source\Building</Filter>

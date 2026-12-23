@@ -34,6 +34,8 @@ void CCityMaker::Init(void)
 	mcPatterns.Init();
 	mcGrid.Init(0, 0, &mcPatterns);
 	mcPictures.Init();
+	mcRoads.Init();
+	mcRecords.Init();
 	muiSeed = 0;
 	miRelief = 0;
 }
@@ -45,6 +47,8 @@ void CCityMaker::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityMaker::Kill(void)
 {
+	mcRecords.Kill();
+	mcRoads.Kill();
 	mcPictures.Kill();
 	mcGrid.Kill();
 	mcPatterns.Kill();
@@ -70,6 +74,8 @@ void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief)
 	mcPatterns.Init();
 	mcGrid.Init(iWidth, iDepth, &mcPatterns);
 	mcPictures.Init();
+	mcRoads.Init();
+	mcRecords.Init();
 	muiSeed = uiSeed;
 
 	cPlanner.Init(&mcLayout, uiSeed);
@@ -81,7 +87,6 @@ void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief)
 
 	cBuildings.Init(&mcLayout, &mcGrid);
 	cBuildings.Build();
-	cBuildings.Kill();
 
 	cGround.Init(&mcLayout, &cStreets, &mcGrid, uiSeed, iRelief);
 	if (cGround.Plan())
@@ -89,7 +94,11 @@ void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief)
 		cGround.Make();
 	}
 	miRelief = cGround.GetRelief();
+
+	mcRoads.Make(&mcLayout);
+	mcRecords.Make(&mcLayout, &cBuildings, &cGround, &mcRoads);
 	cGround.Kill();
+	cBuildings.Kill();
 	cStreets.Kill();
 
 	mcPictures.Gather(&mcGrid);

@@ -28,6 +28,9 @@
     <Filter Include="Source\Ground">
       <UniqueIdentifier>{fc62ac10-2be4-50bc-89f3-0d2fdbf61b13}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Simulation">
+      <UniqueIdentifier>{284be81d-86dc-53ea-a626-1b4de6f8c01e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestBuildingBuilder.cpp">
@@ -50,6 +53,9 @@
     </ClCompile>
     <ClCompile Include="TestCityPlanner.cpp">
       <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCityRecords.cpp">
+      <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="TestFinePattern.cpp">
       <Filter>Source\Cells</Filter>

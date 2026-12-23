@@ -23,67 +23,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/Chars.h"
 #include "SupportLib/Int32Rect.h"
+#include "CityFormat.h"
 
 
 #define CITY_CELLS_IN_KILOMETRE		576		//A game cell is 1.75 m a side: 576 are 1,008 m.
-#define CITY_NONE					0xffff	//No road, lot, block or district.
-
-
-//What a game cell's ground is.  The three roads are in order of size, the largest first.
-enum ECityGround
-{
-	CG_Arterial,
-	CG_Street,
-	CG_Alley,
-	CG_Pavement,
-	CG_Lot,
-
-	CG_Max,
-};
-
-
-//North is towards y 0 and west towards x 0.  In the order a quarter turn takes one to the next.
-enum ECitySide
-{
-	CS_North,
-	CS_East,
-	CS_South,
-	CS_West,
-
-	CS_Max,
-};
-
-
-enum ECityDistrict
-{
-	CD_Core,		//Corporate towers.
-	CD_Commerce,
-	CD_Housing,
-	CD_Factory,
-
-	CD_Max,
-};
-
-
-enum ELotUse
-{
-	LU_Vacant,
-	LU_Park,
-	LU_CarPark,
-	LU_Offices,
-	LU_DataHall,	//A computer bureau: mainframes that the city's terminals share.
-	LU_Hotel,
-	LU_Shops,
-	LU_Apartments,
-	LU_School,
-	LU_Clinic,
-	LU_Police,
-	LU_Factory,
-	LU_Warehouse,
-	LU_PowerStation,
-
-	LU_Max,
-};
 
 
 //How wide a kind of road is, in game cells, its pavements included.

@@ -1,6 +1,6 @@
-Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B7 done but for the trial of PixelLab; C1 and C2 done
-Next: C3, what a simulation reads and writes, and the road graph
-Waiting on the user: the trial of PixelLab (question 3); nothing else waits
+Status: built 2026-12-23 — Parts A, B and C are done but for the trial of PixelLab, on the user's word that day; the steps after them wait for the user
+Next: the trial of PixelLab, then whichever of the later steps the user chooses
+Waiting on the user: the trial of PixelLab (question 3), the other questions, and the word to start any later step
 
 SiberCity Initial Plan
 ======================
@@ -151,7 +151,17 @@ Part C: what stands on the lots, each planned when reached
   lower one's ground. They are ordinary runs of ordinary patterns, so nothing new is stored, drawn or painted; a
   column's top four slope bits say how many of its levels are under its ground. What's buried is painted over by what is
   in front. A test draws the highest drop of a hilly city and finds no hole.
-- C3. The layers a simulation reads and writes; the road graph.
+- C3 (done). What a simulation reads and writes, as sections of the city's file, each from a sector's start and in items
+  that go evenly into a sector, so one can be changed on the card by writing the sector it's in (`CCityRecords`,
+  `CRoadGraph`; the structs are in CityFormat.h). What the generator doesn't know is 0, for the simulation to fill.
+- Layers: a byte for each 8 by 8 game cells (14 m), 72 by 72 of them, for power, water, data lines, traffic, pollution,
+  crime, land value, people and jobs. The generator fills in people and jobs, from the buildings' floors.
+- Lots: 32 bytes each: where it is, its use, storeys, front and ground, the pavement at its door and which length of
+  road that's on, how many can live and work there, then who does, its services and condition. A list for each region
+  says which lots are in it, so a place's lot is found without a map of them.
+- The road graph: a node of 16 bytes where roads meet or leave the city, with the road that goes each way, and an edge
+  of 16 bytes for the length between two, with its kind, lanes and the traffic each way. Alleys are in it. A test gets
+  to every node of a city from the first.
 
 PixelLab's map tools (read from its documentation 2026-12-23, none tried)
 -------------------------------------------------------------------------
@@ -253,6 +263,11 @@ Each has a default that has been built, so nothing waits for an answer.
   new. (a) keep that; (b) a picture for each height, so a low wall can be a different thing from a high one.
 - 9. How hilly the city is: (a) 3.5 m from lowest to highest (built so); (b) flat; (c) more, up to 14 m, where lots back
   onto walls of two metres or so.
+- 10. What the simulation keeps: the nine layers and the lots' and roads' fields above are my guess at it, before there
+  are any rules. (a) leave them until the simulation is planned, then change them (built so); (b) say now what's missing
+  or not wanted.
+- 11. The commit hook that analyses each commit and the sweep that runs every repository's tests don't know of SiberCity
+  yet, as both are in the other repositories. (a) I add it to both once this is merged; (b) leave it out.
 
 Answered
 --------

@@ -336,6 +336,25 @@ void AddRegions(SCityFileParts* psParts, CCityGrid* pcGrid)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a simulation reads and writes.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker)
+{
+	CCityRecords*	pcRecords;
+
+	pcRecords = &pcMaker->mcRecords;
+	AddSection(psParts, CITY_SECTION_LOTS, pcRecords->GetLots()->GetData(), sizeof(SCityLot), pcRecords->NumLots(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_REGION_LOTS, pcRecords->GetRegionLots()->GetData(), sizeof(uint16), pcRecords->GetRegionLots()->NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_LOT_NUMBERS, pcRecords->GetLotNumbers()->GetData(), sizeof(uint16), pcRecords->GetLotNumbers()->NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_NODES, (pcMaker->mcRoads.NumNodes() > 0) ? pcMaker->mcRoads.GetNode(0) : NULL, sizeof(SCityNode), pcMaker->mcRoads.NumNodes(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_EDGES, (pcMaker->mcRoads.NumEdges() > 0) ? pcMaker->mcRoads.GetEdge(0) : NULL, sizeof(SCityEdge), pcMaker->mcRoads.NumEdges(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_LAYERS, pcRecords->GetLayers()->GetData(), CITY_SECTOR_BYTES, pcRecords->GetLayers()->NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeHeader(SCityFileParts* psParts, CCityMaker* pcMaker)
@@ -384,6 +403,7 @@ bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, const char* szFileNa
 	MakeHeader(&sParts, pcMaker);
 	AddPatterns(&sParts, pcMaker, pcStore);
 	AddRegions(&sParts, &pcMaker->mcGrid);
+	AddRecords(&sParts, pcMaker);
 	PadItems(&sParts, CITY_SECTOR_BYTES);
 
 	sParts.sHeader.uiSections = (uint16)sParts.asSections.NumElements();
@@ -594,7 +614,7 @@ bool CCityFile::IsGood(void)
 	{
 		return false;
 	}
-	return AreSectionsGood() && ArePicturesGood() && AreRegionsGood();
+	return AreSectionsGood() && ArePicturesGood() && AreRegionsGood() && AreRecordsGood();
 }
 
 
@@ -607,7 +627,9 @@ bool CCityFile::IsGood(void)
 bool CCityFile::AreSectionsGood(void)
 {
 	static const uint16	aauiNeeded[][2] = {{CITY_SECTION_PATTERNS, sizeof(SCityPattern)}, {CITY_SECTION_CLASS_BLOCKS, sizeof(SClassBlock)}, {CITY_SECTION_PICTURES, sizeof(SCityPictureEntry)},
-		{CITY_SECTION_PIXELS, 1}, {CITY_SECTION_REGION_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_REGIONS, CITY_SECTOR_BYTES}};
+		{CITY_SECTION_PIXELS, 1}, {CITY_SECTION_REGION_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_REGIONS, CITY_SECTOR_BYTES},
+		{CITY_SECTION_LOTS, sizeof(SCityLot)}, {CITY_SECTION_REGION_LOTS, sizeof(uint16)}, {CITY_SECTION_LOT_NUMBERS, sizeof(uint16)}, {CITY_SECTION_NODES, sizeof(SCityNode)}, {CITY_SECTION_EDGES, sizeof(SCityEdge)},
+		{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES}};
 	const SCitySection*	psSection;
 	size				ui;
 
@@ -745,6 +767,89 @@ bool CCityFile::AreRegionsGood(void)
 			{
 				return false;
 			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every number of a lot, a node or an edge is of one there is, and the
+// lots are inside the city.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::AreRecordsGood(void)
+{
+	const SCityHeader*	psHeader;
+	const SCityLot*		psLot;
+	const SCityNode*	psNode;
+	const SCityEdge*	psEdge;
+	const uint16*		puiFirsts;
+	const uint16*		puiNumbers;
+	uint32				uiLots;
+	uint32				uiNumbers;
+	uint32				uiNodes;
+	uint32				uiEdges;
+	uint32				uiRegions;
+	uint32				ui;
+	int32				iSide;
+
+	psHeader = GetHeader();
+	uiLots = FindSection(CITY_SECTION_LOTS)->uiItems;
+	uiNumbers = FindSection(CITY_SECTION_LOT_NUMBERS)->uiItems;
+	uiNodes = FindSection(CITY_SECTION_NODES)->uiItems;
+	uiEdges = FindSection(CITY_SECTION_EDGES)->uiItems;
+	uiRegions = (uint32)psHeader->uiRegionsAcross * psHeader->uiRegionsDown;
+	if ((FindSection(CITY_SECTION_REGION_LOTS)->uiItems != uiRegions + 1) || (FindSection(CITY_SECTION_LAYERS)->uiItems != (uint32)CITY_LAYERS * GetLayerSectors(psHeader->uiWidth, psHeader->uiDepth)))
+	{
+		return false;
+	}
+
+	psLot = (const SCityLot*)GetItems(CITY_SECTION_LOTS);
+	for (ui = 0; ui < uiLots; ui++)
+	{
+		if ((psLot[ui].uiX + psLot[ui].uiWidth > psHeader->uiWidth) || (psLot[ui].uiY + psLot[ui].uiDepth > psHeader->uiDepth) || (psLot[ui].uiUse >= LU_Max) || (psLot[ui].uiFront >= CS_Max) ||
+			((psLot[ui].uiEdge != CITY_NONE) && (psLot[ui].uiEdge >= uiEdges)))
+		{
+			return false;
+		}
+	}
+
+	puiFirsts = (const uint16*)GetItems(CITY_SECTION_REGION_LOTS);
+	for (ui = 0; ui < uiRegions; ui++)
+	{
+		if ((puiFirsts[ui] > puiFirsts[ui + 1]) || (puiFirsts[ui + 1] > uiNumbers))
+		{
+			return false;
+		}
+	}
+	puiNumbers = (const uint16*)GetItems(CITY_SECTION_LOT_NUMBERS);
+	for (ui = 0; ui < uiNumbers; ui++)
+	{
+		if (puiNumbers[ui] >= uiLots)
+		{
+			return false;
+		}
+	}
+
+	psNode = (const SCityNode*)GetItems(CITY_SECTION_NODES);
+	for (ui = 0; ui < uiNodes; ui++)
+	{
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			if ((psNode[ui].auiEdges[iSide] != CITY_NONE) && (psNode[ui].auiEdges[iSide] >= uiEdges))
+			{
+				return false;
+			}
+		}
+	}
+	psEdge = (const SCityEdge*)GetItems(CITY_SECTION_EDGES);
+	for (ui = 0; ui < uiEdges; ui++)
+	{
+		if ((psEdge[ui].uiFrom >= uiNodes) || (psEdge[ui].uiTo >= uiNodes) || (psEdge[ui].uiKind > CG_Alley) || ((psEdge[ui].uiSide != CS_South) && (psEdge[ui].uiSide != CS_East)))
+		{
+			return false;
 		}
 	}
 	return true;
