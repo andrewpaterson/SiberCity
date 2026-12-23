@@ -7,8 +7,20 @@
     <Filter Include="Source\Layout">
       <UniqueIdentifier>{9fb19f1c-7d98-5305-a428-537afbd239dc}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Cells">
+      <UniqueIdentifier>{2ff3bb72-6820-5771-b8fb-132fbc27668e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Grid">
+      <UniqueIdentifier>{dddfa510-ba58-5981-8fa6-d29a3fdf93dc}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="CityFormat.cpp">
+      <Filter>Source\Grid</Filter>
+    </ClCompile>
+    <ClCompile Include="CityGrid.cpp">
+      <Filter>Source\Grid</Filter>
+    </ClCompile>
     <ClCompile Include="CityLayout.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
@@ -18,8 +30,20 @@
     <ClCompile Include="CityPlanner.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="FineKind.cpp">
+      <Filter>Source\Cells</Filter>
+    </ClCompile>
+    <ClCompile Include="FinePattern.cpp">
+      <Filter>Source\Cells</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CityFormat.h">
+      <Filter>Source\Grid</Filter>
+    </ClInclude>
+    <ClInclude Include="CityGrid.h">
+      <Filter>Source\Grid</Filter>
+    </ClInclude>
     <ClInclude Include="CityLayout.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
@@ -28,6 +52,12 @@
     </ClInclude>
     <ClInclude Include="CityPlanner.h">
       <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="FineKind.h">
+      <Filter>Source\Cells</Filter>
+    </ClInclude>
+    <ClInclude Include="FinePattern.h">
+      <Filter>Source\Cells</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

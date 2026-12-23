@@ -1,0 +1,120 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "CityFormat.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The run that a level of a column is in, NULL above its last.  uiColumn
+// is x + y * REGION_SIZE in the region.
+//
+//////////////////////////////////////////////////////////////////////////
+const SCityRun* FindCityRun(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn, uint8 uiLevel)
+{
+	const SCityRun*	psRun;
+	uint16			uiRuns;
+
+	uiRuns = pasColumns[uiColumn + 1].uiFirstRun - pasColumns[uiColumn].uiFirstRun;
+	psRun = &pasRuns[pasColumns[uiColumn].uiFirstRun];
+	while (uiRuns != 0)
+	{
+		if (uiLevel < psRun->uiLevels)
+		{
+			return psRun;
+		}
+		uiLevel -= psRun->uiLevels;
+		psRun++;
+		uiRuns--;
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many levels there are before there is only air.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn)
+{
+	uint16	uiRun;
+	uint8	uiLevels;
+
+	uiLevels = 0;
+	for (uiRun = pasColumns[uiColumn].uiFirstRun; uiRun != pasColumns[uiColumn + 1].uiFirstRun; uiRun++)
+	{
+		uiLevels += pasRuns[uiRun].uiLevels;
+	}
+	return uiLevels;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The height of one corner of a column's ground: 0 the north west, then
+// round by way of the north east, in the order of the SLOPE_ flags.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner)
+{
+	return psColumn->uiBase + ((psColumn->uiSlope >> uiCorner) & 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much higher than its base sloping ground is, in sixteenths of a
+// step, at a place in half fine cells (0 to 16) from the game cell's
+// north west corner.  The ground is two triangles, bent across the
+// diagonal whose ends are alike; it's worked out from the corners each
+// time and not stored.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetGroundRise(uint8 uiSlope, uint8 uiHalfX, uint8 uiHalfY)
+{
+	int16	iNorthWest;
+	int16	iNorthEast;
+	int16	iSouthEast;
+	int16	iSouthWest;
+	int16	iX;
+	int16	iY;
+
+	iNorthWest = uiSlope & 1;
+	iNorthEast = (uiSlope >> 1) & 1;
+	iSouthEast = (uiSlope >> 2) & 1;
+	iSouthWest = (uiSlope >> 3) & 1;
+	iX = uiHalfX;
+	iY = uiHalfY;
+	if (iNorthWest == iSouthEast)
+	{
+		if (iX >= iY)
+		{
+			return (uint8)(iNorthWest * 16 + (iNorthEast - iNorthWest) * iX + (iSouthEast - iNorthEast) * iY);
+		}
+		return (uint8)(iNorthWest * 16 + (iSouthWest - iNorthWest) * iY + (iSouthEast - iSouthWest) * iX);
+	}
+	if (iX + iY <= 16)
+	{
+		return (uint8)(iNorthWest * 16 + (iNorthEast - iNorthWest) * iX + (iSouthWest - iNorthWest) * iY);
+	}
+	return (uint8)(iSouthEast * 16 + (iSouthWest - iSouthEast) * (16 - iX) + (iNorthEast - iSouthEast) * (16 - iY));
+}
+

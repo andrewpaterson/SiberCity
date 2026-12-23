@@ -1,5 +1,5 @@
-Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A done
-Next: B1, the fine cell and the table of kinds
+Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B3 done
+Next: B4, the roads laid as fine cells
 Waiting on the user: the Questions section; nothing waits for an answer, each has a default that was built
 
 SiberCity Initial Plan
@@ -100,9 +100,9 @@ Left for later, each a first cut made before the superblocks: a river or canal, 
 Part B: the streets as fine cells and patterns
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- B1. The fine cell and the table of kinds.
-- B2. The pattern and the pattern table: get and set a fine cell, compare, find a duplicate, the same pattern turned.
-- B3. The game grid: what a game cell names (its picture, and its block of fine cells if it has one), columns as runs;
+- B1 (done). The fine cell and the table of kinds.
+- B2 (done). The pattern and the pattern table: get and set a fine cell, compare, find a duplicate, the same pattern turned.
+- B3 (done). The game grid: what a game cell names (its picture, and its block of fine cells if it has one), columns as runs;
   get, set, neighbours, the fine cell at a 3D position.
 - B4. The roads of the layout laid as fine cells: each kind of road's section across (pavement, kerb, gutter, lanes,
   lines), and the junctions; lots left as bare ground. Then the first real numbers: how many distinct patterns a city's

@@ -10,8 +10,17 @@
     <Filter Include="Output">
       <UniqueIdentifier>{ee5f1732-36d0-5387-bfcd-99d7f70abfc6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Cells">
+      <UniqueIdentifier>{726ee5e5-d44b-584a-813e-2705b1b9ffb9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Grid">
+      <UniqueIdentifier>{292297ec-3e1a-5d62-bd4e-ad52ff65c1de}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="TestCityGrid.cpp">
+      <Filter>Source\Grid</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityLayout.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
@@ -20,6 +29,9 @@
     </ClCompile>
     <ClCompile Include="TestCityPlanner.cpp">
       <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="TestFinePattern.cpp">
+      <Filter>Source\Cells</Filter>
     </ClCompile>
     <ClCompile Include="TestSiberCityLib.cpp">
       <Filter>Source</Filter>

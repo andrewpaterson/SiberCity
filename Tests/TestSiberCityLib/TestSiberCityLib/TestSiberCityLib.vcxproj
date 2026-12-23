@@ -70,9 +70,11 @@
     <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
   </PropertyGroup>
   <ItemGroup>
+    <ClCompile Include="TestCityGrid.cpp" />
     <ClCompile Include="TestCityLayout.cpp" />
     <ClCompile Include="TestCityMap.cpp" />
     <ClCompile Include="TestCityPlanner.cpp" />
+    <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />
   </ItemGroup>
   <ItemGroup>

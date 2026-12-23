@@ -1,0 +1,334 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __FINE_KIND_H__
+#define __FINE_KIND_H__
+#include "BaseLib/PrimitiveTypes.h"
+
+
+#define KIND_SOLID			0x01	//Nothing passes through it.
+#define KIND_WALKABLE		0x02	//Someone can stand on top of it.
+#define KIND_SEE_THROUGH	0x04
+#define KIND_USED			0x08	//It can be operated or read: a door, a terminal, a sign.
+#define KIND_LIT			0x10	//It gives light.
+
+
+//What a kind becomes on the W65C816: 16 of them, so a fine cell there is 4 bits.
+enum EFineClass
+{
+	FC_Air,
+	FC_Ground,
+	FC_Pavement,
+	FC_Road,
+	FC_Water,
+	FC_Wall,
+	FC_Glass,
+	FC_Door,
+	FC_Stair,
+	FC_Pole,
+	FC_Barrier,
+	FC_Machine,
+	FC_Display,
+	FC_Cable,
+	FC_Vehicle,
+	FC_Plant,
+
+	FC_Max,
+};
+
+
+//What a fine cell is, a kind of thing and not only a material.  A cell says nothing else of itself: something lit and
+//the same thing dark are two kinds.
+//
+//A new kind goes at the end of the list, whatever it's a kind of.  A finished picture is found by a hash of its cells'
+//kinds, so a kind whose number changed would lose every picture it's in.
+enum EFineKind
+{
+	//Nothing.
+	FK_Air,
+
+	//Ground and street.
+	FK_Earth,
+	FK_Asphalt,
+	FK_WetAsphalt,
+	FK_PaintedRoadLine,
+	FK_YellowRoadLine,
+	FK_CrossingStripe,
+	FK_ConcreteKerb,
+	FK_DroppedKerb,
+	FK_Gutter,
+	FK_PavingSlab,
+	FK_TactilePaving,
+	FK_Cobble,
+	FK_DrainGrate,
+	FK_ManholeCover,
+	FK_SteelRoadPlate,
+	FK_CableTrenchCover,
+	FK_TramRail,
+	FK_Puddle,
+	FK_OilStain,
+	FK_Gravel,
+	FK_Grass,
+	FK_Rubbish,
+	FK_NewspaperPile,
+	FK_CardboardBox,
+	FK_BrokenGlass,
+
+	//Walls and structure.
+	FK_Concrete,
+	FK_Brick,
+	FK_DarkBrick,
+	FK_CinderBlock,
+	FK_CorrugatedSteel,
+	FK_RustedCorrugatedSteel,
+	FK_RivetedPlate,
+	FK_GlazedTile,
+	FK_Plaster,
+	FK_SteelGirder,
+	FK_ConcreteColumn,
+	FK_RetainingWall,
+	FK_RockFace,
+	FK_GlassPane,
+	FK_LitGlassPane,
+	FK_WiredGlass,
+	FK_GlassBlock,
+	FK_MirroredGlass,
+	FK_WindowFrame,
+	FK_BoardedWindow,
+	FK_Door,
+	FK_SteelDoor,
+	FK_RevolvingDoor,
+	FK_Turnstile,
+	FK_RollerShutter,
+	FK_GarageDoor,
+	FK_SecurityGrille,
+	FK_LiftDoor,
+	FK_LiftCallPanel,
+	FK_FloorSlab,
+	FK_FloorTile,
+	FK_WoodenFloor,
+	FK_Carpet,
+	FK_RaisedFloorTile,
+	FK_RoofingFelt,
+	FK_RoofGravel,
+	FK_CopingStone,
+	FK_StairStep,
+	FK_Ramp,
+	FK_EscalatorTread,
+	FK_FireEscapeStep,
+	FK_LadderRung,
+	FK_Railing,
+	FK_CatwalkGrating,
+
+	//Street furniture.
+	FK_Pole,
+	FK_LampPost,
+	FK_StreetLamp,
+	FK_TrafficLight,
+	FK_LitTrafficLight,
+	FK_TrafficStopSign,
+	FK_StreetNameSign,
+	FK_Bollard,
+	FK_Bench,
+	FK_Bin,
+	FK_BusShelter,
+	FK_FireHydrant,
+	FK_PostBox,
+	FK_ParkingMeter,
+	FK_BikeRack,
+	FK_ChainLinkFence,
+	FK_BarbedWire,
+	FK_ConcreteBarrier,
+
+	//Computing.
+	FK_ComputerTerminalDisplay,
+	FK_AmberTerminalDisplay,
+	FK_Keyboard,
+	FK_TerminalStand,
+	FK_TeletypePrinter,
+	FK_LinePrinter,
+	FK_FanFoldPaperStack,
+	FK_PaperTapePunch,
+	FK_PunchCardReader,
+	FK_CardHopper,
+	FK_CardSorter,
+	FK_MainframeCabinet,
+	FK_FrontPanelWithToggleSwitches,
+	FK_ReelToReelTapeDrive,
+	FK_DiskPackDrive,
+	FK_CoreMemoryFrame,
+	FK_CardCage,
+	FK_PatchPanel,
+	FK_WireWrapBackplane,
+	FK_RibbonCable,
+	FK_CableTray,
+	FK_MachineRoomAirConditioner,
+	FK_VentGrille,
+	FK_CoolingPipe,
+	FK_HalonCylinder,
+
+	//Public machines.
+	FK_PublicTerminalBooth,
+	FK_CoinSlot,
+	FK_CardSlot,
+	FK_ReceiptPrinter,
+	FK_Payphone,
+	FK_AcousticCoupler,
+	FK_PhoneBooth,
+	FK_IntercomGrille,
+	FK_CashMachine,
+	FK_TicketMachine,
+	FK_VendingMachine,
+	FK_Jukebox,
+	FK_ArcadeCabinet,
+	FK_PinballTable,
+	FK_TimeClock,
+	FK_PneumaticTubeStation,
+	FK_MicroficheReader,
+
+	//Displays and signs.
+	FK_NeonTube,
+	FK_BlueNeonTube,
+	FK_NeonSign,
+	FK_FluorescentTube,
+	FK_BacklitSignBox,
+	FK_SevenSegmentLEDDisplay,
+	FK_NixieTubeDisplay,
+	FK_SplitFlapBoard,
+	FK_DotBulbScrollingSign,
+	FK_CRTTelevision,
+	FK_WallOfCRTs,
+	FK_RooftopBillboard,
+	FK_Poster,
+	FK_Graffiti,
+	FK_IndicatorLamp,
+	FK_WarningBeacon,
+	FK_PilotLight,
+
+	//Surveillance and security.
+	FK_CCTVCamera,
+	FK_MonitorBank,
+	FK_LoudspeakerHorn,
+	FK_KeypadLock,
+	FK_CardSwipeLock,
+	FK_GuardBooth,
+	FK_Searchlight,
+	FK_AlarmBell,
+	FK_RadioAntenna,
+	FK_MicrowaveDish,
+	FK_RelayMast,
+	FK_Aerial,
+
+	//Power and wiring.
+	FK_OverheadCable,
+	FK_CableBundle,
+	FK_JunctionBox,
+	FK_FuseBox,
+	FK_Transformer,
+	FK_SubstationFence,
+	FK_Insulator,
+	FK_Generator,
+	FK_BatteryRack,
+	FK_KnifeSwitch,
+	FK_Conduit,
+	FK_Drainpipe,
+	FK_SteamPipe,
+	FK_SteamVent,
+	FK_ValveWheel,
+	FK_GasMeter,
+
+	//Vehicles and transit.
+	FK_CarBody,
+	FK_TaxiBody,
+	FK_Wheel,
+	FK_Headlight,
+	FK_TailLight,
+	FK_Windscreen,
+	FK_Bus,
+	FK_Tram,
+	FK_MonorailBeam,
+	FK_MonorailPylon,
+	FK_PlatformEdge,
+	FK_PetrolPump,
+	FK_ChargingPost,
+
+	//Interiors.
+	FK_Desk,
+	FK_SwivelChair,
+	FK_FilingCabinet,
+	FK_CardIndexDrawer,
+	FK_Shelf,
+	FK_Counter,
+	FK_BarStool,
+	FK_BoothSeat,
+	FK_NoodleStandHotplate,
+	FK_Fridge,
+	FK_Bunk,
+	FK_Locker,
+	FK_Sink,
+	FK_Toilet,
+	FK_ShowerTray,
+	FK_Phone,
+	FK_ReelTapeRecorder,
+	FK_RadioSet,
+	FK_DeskFan,
+	FK_Ashtray,
+
+	//Decay and life.
+	FK_Rust,
+	FK_PeelingPaint,
+	FK_CrackedConcrete,
+	FK_Moss,
+	FK_Weed,
+	FK_PottedPlant,
+	FK_TreeTrunk,
+	FK_Leaves,
+	FK_PlanterBox,
+	FK_Water,
+	FK_CanalWall,
+	FK_SmogVent,
+	FK_FireInAnOilDrum,
+
+	FK_Max,
+};
+
+
+struct SFineKind
+{
+	EFineKind		eKind;
+	const char*		szWords;	//What PixelLab is told it is.
+	uint8			uiRed;		//Its colour in a guide.
+	uint8			uiGreen;
+	uint8			uiBlue;
+	EFineClass		eClass;
+	uint8			uiFlags;	//KIND_... flags.
+};
+
+
+const SFineKind*	GetFineKind(uint16 uiKind);
+bool				IsFineKindSolid(uint16 uiKind);
+const char*			GetFineClassName(EFineClass eClass);
+
+
+extern const SFineKind	gasFineKinds[];
+
+
+#endif // __FINE_KIND_H__
+

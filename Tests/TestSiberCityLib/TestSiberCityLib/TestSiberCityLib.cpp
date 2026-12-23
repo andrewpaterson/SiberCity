@@ -30,6 +30,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 void TestCityLayout(void);
 void TestCityPlanner(void);
 void TestCityMap(void);
+void TestFinePattern(void);
+void TestCityGrid(void);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -53,6 +55,8 @@ int __cdecl main(void)
 	TestCityLayout();
 	TestCityPlanner();
 	TestCityMap();
+	TestFinePattern();
+	TestCityGrid();
 
 	DataIOKill();
 	MemoryKill();

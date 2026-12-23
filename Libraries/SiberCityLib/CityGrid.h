@@ -1,0 +1,89 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_GRID_H__
+#define __CITY_GRID_H__
+#include "BaseLib/Int32Vec3.h"
+#include "CityFormat.h"
+#include "FinePattern.h"
+
+
+#define CITY_LEVELS_MAX		255		//A run's and a column's levels are 8 bits.
+#define LEVELS_IN_STOREY	2
+
+
+//A region in memory: as its file has it, but its runs are an array that can grow.
+struct SCityRegion
+{
+	SCityRegionColumns			sColumns;
+	CArrayTemplate<SCityRun>	asRuns;
+};
+
+
+//The city a game cell at a time: which pattern, in which turn, is at each square and level, and how high each square's
+//ground is.  It's kept as regions of columns of runs, which is how the file and the machines that run the city have it
+//(CityFormat.h), and read by the same functions.
+//
+//A place in it is a game cell, x eastwards, y southwards and a level, 0 the one the ground is in.  A fine place is in
+//fine cells from the city's north west corner, and its height is from height 0, not from the ground.
+class CCityGrid
+{
+protected:
+	SInt32Vec2					msSize;		//A whole number of regions each way.
+	SInt32Vec2					msRegions;
+	CArrayTemplate<SCityRegion>	masRegions;
+	CPatternTable*				mpcPatterns;
+
+public:
+	void				Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns);
+	void				Kill(void);
+
+	int32				GetWidth(void) const;
+	int32				GetDepth(void) const;
+	CPatternTable*		GetPatterns(void) const;
+	bool				IsInside(int32 x, int32 y) const;
+
+	size				NumRegions(void) const;
+	SInt32Vec2			GetRegionCounts(void) const;
+	SCityRegion*		GetRegion(size uiRegion);
+	SCityColumn*		GetColumn(int32 x, int32 y);
+
+	void				SetColumn(int32 x, int32 y, STurnedPattern* pasLevels, int32 iLevels);
+	void				SetPattern(int32 x, int32 y, int32 iLevel, STurnedPattern sPattern);
+	STurnedPattern		GetPattern(int32 x, int32 y, int32 iLevel);
+	STurnedPattern		GetNeighbour(int32 x, int32 y, int32 iLevel, ECitySide eSide);
+	int32				GetLevels(int32 x, int32 y);
+
+	void				SetGround(int32 x, int32 y, uint8 uiBase, uint8 uiSlope);
+	uint8				GetBase(int32 x, int32 y);
+	uint8				GetSlope(int32 x, int32 y);
+
+	uint16				GetKind(int32 iFineX, int32 iFineY, int32 iFineZ);
+	bool				GetInFront(SInt32Vec3 sFine, SInt32Vec3* psDest);
+
+	size				NumRuns(void);
+
+protected:
+	uint16				GetRegionAndColumn(int32 x, int32 y, SCityRegion** ppsRegion);
+};
+
+
+#endif // __CITY_GRID_H__
+
