@@ -1,0 +1,73 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_AREA_H__
+#define __CITY_AREA_H__
+#include "StandardLib/Array.h"
+#include "StandardLib/Object.h"
+#include "StandardLib/Pointer.h"
+#include "SupportLib/ImageCel.h"
+#include "SupportLib/Maps.h"
+#include "SupportLib/SpriteMap.h"
+#include "PictureStore.h"
+
+
+//One area of a city as it's seen, drawn once onto an image when it's chosen (Show).  Each game cell in it is a sprite in
+//a CSpriteMap, the farthest first so that the nearer ones cover them.
+//
+//The sprite map knows nothing of the city: where a game cell is on the image is worked out here (Guide.h's screen
+//places), and what stands in front of what is the grid's to say (CCityGrid::GetInFront).
+class CCityArea : public CObject
+{
+CONSTRUCTABLE(CCityArea);
+DESTRUCTABLE(CCityArea);
+protected:
+	CCityGrid*			mpcGrid;		//Neither is an object, and both outlive the area.
+	CPictureStore*		mpcStore;
+	Ptr<CImage>			mpImage;
+	Ptr<CSpriteMap>		mpSprites;
+	Ptr<CMaps>			mpMaps;
+	CArray<CImageCel>	maCels;			//By the store's pictures, NULL until one is first seen.
+	SInt32Vec2			msMiddle;		//The game cell in the middle of it.
+	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen.
+
+public:
+	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight);
+	void			Class(void) override;
+	void			Free(void) override;
+
+	bool			Save(CObjectWriter* pcFile) override;
+	bool			Load(CObjectReader* pcFile) override;
+
+	bool			Show(SInt32Vec2 sMiddle, int32 iLevels);
+	Ptr<CImage>		GetImage(void) const;
+	SInt32Vec2		GetMiddle(void) const;
+	int32			GetLevels(void) const;
+	size			NumSprites(void);
+	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
+
+protected:
+	void			AddColumn(int32 x, int32 y);
+	Ptr<CImageCel>	GetCel(size uiPicture);
+};
+
+
+#endif // __CITY_AREA_H__
+

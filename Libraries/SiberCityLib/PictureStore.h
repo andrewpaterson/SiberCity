@@ -57,6 +57,9 @@ public:
 
 	CBoardPicture*	Get(size uiPicture);
 	CBoardPicture*	Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
+	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
+	size			GetIndex(SCityPicture* psPicture);
+	size			NumPictures(void) const;
 	bool			IsFinished(size uiPicture);
 	size			NumFinished(void);
 	const char*		GetProblems(void);

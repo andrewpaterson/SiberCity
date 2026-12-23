@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BoardPicture.cpp" />
+    <ClCompile Include="CityArea.cpp" />
     <ClCompile Include="CityFile.cpp" />
     <ClCompile Include="CityFormat.cpp" />
     <ClCompile Include="CityGrid.cpp" />
@@ -37,6 +38,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BoardPicture.h" />
+    <ClInclude Include="CityArea.h" />
     <ClInclude Include="CityFile.h" />
     <ClInclude Include="CityFormat.h" />
     <ClInclude Include="CityGrid.h" />

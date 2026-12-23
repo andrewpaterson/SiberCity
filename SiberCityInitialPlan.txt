@@ -1,5 +1,5 @@
-Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B6 done but for the trial of PixelLab
-Next: B7, the window
+Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B7 done but for the trial of PixelLab
+Next: C1, buildings
 Waiting on the user: the trial of PixelLab (question 3); nothing else waits
 
 SiberCity Initial Plan
@@ -122,8 +122,10 @@ Part B: the streets as fine cells and patterns
   sectors; written, read back and compared, and a file that's cut short or damaged refused. `CityFormat.h` says all of
   it and is meant to compile on both sides, which only the PC's compiler has tried. The streets of a square kilometre
   are 3.6 MB, most of it the lots' bare ground.
-- B7. The prototype's window: an area drawn once through the `CSpriteMap` from guides or finished pictures, another area
-  chosen on A8's map.
+- B7 (done). The prototype's window (`SiberCity/SiberCity.sln`): an area drawn once through the `CSpriteMap` from guides
+  or finished pictures, another area chosen on A8's map or with the cursor keys. The number of the city's levels shown
+  can be cut down to see what's under the rest, and the area can be shown as the HCP65's 320 by 240 doubled. It has been
+  looked at off screen, with `SIBERCITY_SNAPSHOT`; nobody has clicked in it yet.
 
 Part C: what stands on the lots, each planned when reached
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

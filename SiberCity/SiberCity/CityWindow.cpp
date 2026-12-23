@@ -1,0 +1,562 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdio.h>
+#include <stdlib.h>
+#include "BaseLib/FileUtil.h"
+#include "BaseLib/GlobalDataTypesIO.h"
+#include "BaseLib/GlobalMemory.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "BaseLib/TypeConverter.h"
+#include "BaseLib/TypeNames.h"
+#include "SiberCityLib/CityMap.h"
+#include "SiberCityLib/CityReport.h"
+#include "StandardLib/ClassDefines.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageColourConverter.h"
+#include "SupportLib/PNGWriter.h"
+#include "SupportLib/TrueTypeFontFactory.h"
+#include "WindowLib/ClearCanvasDraw.h"
+#include "WindowLib/JewelTheme.h"
+#include "CityWindow.h"
+#include "CityWindowTick.h"
+
+
+#define CITY_WINDOW_SEED_VARIABLE		"SIBERCITY_SEED"
+#define CITY_WINDOW_PLACE_VARIABLE		"SIBERCITY_PLACE"
+#define CITY_WINDOW_SNAPSHOT_VARIABLE	"SIBERCITY_SNAPSHOT"
+#define CITY_WINDOW_EXIT_VARIABLE		"SIBERCITY_EXIT"
+
+#define CITY_WINDOW_PICTURES			"../../Pictures"
+#define CITY_WINDOW_KEYS_TEXT			"Click the map, or the cursor keys: another area.   Page Up, Page Down: levels shown.   Z: size.   M: map's colours.   N: another city."
+
+#define CITY_WINDOW_ALL_LEVELS			40		//As many as the tallest building has.
+#define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
+#define CITY_WINDOW_MARK				14		//Half the width of the mark on the map.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Before it is set up.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::Init(void)
+{
+	PreInit();
+
+	mcMaker.Init();
+	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, NULL);
+	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
+	miLevels = CITY_WINDOW_ALL_LEVELS;
+	muiSeed = 1;
+	mbUses = false;
+	mbBoard = false;
+	mbValid = false;
+	mbInputs = false;
+	mbExit = false;
+	miSnapshotTicks = -1;
+	ReadEnvironment();
+
+	PostInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ReadEnvironment(void)
+{
+	const char*	sz;
+	int			x;
+	int			y;
+	int			iLevels;
+	int			iRead;
+
+	sz = getenv(CITY_WINDOW_SEED_VARIABLE);
+	if (sz != NULL)
+	{
+		muiSeed = (uint32)strtoul(sz, NULL, 10);
+	}
+	sz = getenv(CITY_WINDOW_PLACE_VARIABLE);
+	if (sz != NULL)
+	{
+		iRead = sscanf(sz, "%d,%d,%d", &x, &y, &iLevels);
+		if (iRead >= 2)
+		{
+			msMiddle.Init(x, y);
+		}
+		if (iRead == 3)
+		{
+			miLevels = iLevels;
+		}
+	}
+	if (getenv(CITY_WINDOW_SNAPSHOT_VARIABLE) != NULL)
+	{
+		miSnapshotTicks = CITY_WINDOW_SNAPSHOT_TICKS;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The window, the city in it and its input, as the root holds the window.
+// Run fails if anything here did.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
+{
+	Ptr<CFont>				pWhite;
+	Ptr<CClearCanvasDraw>	pBackground;
+	Ptr<CGridContainer>		pMain;
+
+	pBackground = OTMalloc<CClearCanvasDraw>(0);  //Coloured once there is a theme.
+	mpWindow = OTMalloc<CWindow>("SiberCity", pcNativeFactory, OTMalloc<CCityWindowTick>(this), pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
+	mpWindow->SetContinuous(miSnapshotTicks >= 0);  //Otherwise nothing is drawn but when an area is chosen.
+
+	//The font is white and coloured as it is drawn.
+	pWhite = ReadTrueTypeFont("Resources/InterVariable.ttf", "Inter 13px", 13.0f, mpWindow->GetColourOrder());
+	mbValid = pWhite.IsNotNull();
+	if (mbValid)
+	{
+		mpFontColours = OTMalloc<CFontColours>(pWhite);
+		mpTheme = CJewelTheme::CreateDarkTheme(mpWindow, mpFontColours);
+		pBackground->SetColour(mpTheme->GetColour(TC_Panel));
+
+		mpMapDraw = OTMalloc<CImageCanvasDraw>((CImageCel*)NULL);
+		mpMap = OTMalloc<CCanvas>(mpWindow, mpMapDraw);
+		mpMap->SetDesiredSize(CITY_WINDOW_MAP_WIDTH, CITY_WINDOW_MAP_WIDTH);
+		mpMap->SetCanGetFocus(true);
+		mpMap->AddInputAction(CIC_ActivateComponent, this, &CCityWindow::MapPressed);
+		mpMap->AddInputAction(IAF_AnyKeyDown, NULL, this, &CCityWindow::KeyDown);
+
+		mpAreaDraw = OTMalloc<CImageCanvasDraw>((CImageCel*)NULL, true);
+		mpAreaCanvas = OTMalloc<CCanvas>(mpWindow, mpAreaDraw);
+		mpAreaCanvas->SetDesiredSize(CITY_WINDOW_AREA_WIDTH, CITY_WINDOW_AREA_HEIGHT);
+		mpStatus = OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Text)), "");
+
+		pMain = OTMalloc<CGridContainer>(mpWindow);
+		pMain->SetInsets(8, 8, 8, 8);
+		pMain->AddComponent(mpMap, 0, 0, 1, 1, 1, 1);
+		pMain->AddComponent(mpAreaCanvas, 1, 0, 1, 1, 1, 1);
+		pMain->AddComponent(mpStatus, 0, 1, 2, 1, 0, 0);
+		pMain->AddComponent(OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Icon)), CITY_WINDOW_KEYS_TEXT), 0, 2, 2, 1, 0, 0);
+		mpWindow->SetContainer(pMain);
+		MakeCity();
+
+		mpInput = OTMalloc<CInput>((CNativeInput*)NULL);
+		mbValid = mpInput->Read((char*)szInputDirectory);
+		mpInput->AddNativeInput(pcNativeInput);
+		mpInputSource = OTMalloc<CWindowInputSource>(mpInput);
+		mcComponentInput.Init(&mpInputSource, &mpWindow);
+		mbInputs = true;
+		mcComponentInput.AddKeyboards();
+		mcComponentInput.AddMice();
+		mpWindow->SetComponentInput(&mcComponentInput);
+
+		mpWindow->SetWindowSize(1280, 700);
+		mpWindow->GetFocus()->SetFocus(mpMap);
+	}
+	return mbValid;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::Class(void)
+{
+	U_Data(CCityMaker, mcMaker);
+	U_Data(CPictureStore, mcStore);
+	M_Pointer(mpWindow);
+	M_Pointer(mpFontColours);
+	M_Pointer(mpTheme);
+	M_Pointer(mpMap);
+	M_Pointer(mpMapDraw);
+	M_Pointer(mpAreaCanvas);
+	M_Pointer(mpAreaDraw);
+	M_Pointer(mpArea);
+	M_Pointer(mpStatus);
+	M_Pointer(mpInput);
+	M_Pointer(mpInputSource);
+	U_Data(CComponentInput, mcComponentInput);
+	U_Data(SInt32Vec2, msMiddle);
+	U_Int32(miLevels);
+	U_UInt32(muiSeed);
+	U_Bool(mbUses);
+	U_Bool(mbBoard);
+	U_Bool(mbValid);
+	U_Bool(mbInputs);
+	U_Bool(mbExit);
+	U_Int32(miSnapshotTicks);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only this object's own members: the window and the input may already
+// be freed.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::Free(void)
+{
+	if (mbInputs)
+	{
+		mcComponentInput.Kill();
+	}
+	mcStore.Kill();
+	mcMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWindow::Save(CObjectWriter* pcFile)
+{
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWindow::Load(CObjectReader* pcFile)
+{
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs the window until it is closed (if Setup worked), then takes the
+// component input out of the window.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWindow::Run(void)
+{
+	if (mbValid)
+	{
+		mpWindow->Show();
+	}
+	if (mbInputs)
+	{
+		mpWindow->SetComponentInput(NULL);
+	}
+	return mbValid;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::Tick(Ptr<CWindow> pWindow)
+{
+	if (miSnapshotTicks >= 0)
+	{
+		Snapshot(pWindow);
+	}
+	if (mbExit)
+	{
+		pWindow->Stop();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seed's city in place of the one there was, and the same place in it
+// shown.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::MakeCity(void)
+{
+	mpArea = NULL;
+	mcStore.Kill();
+	mcMaker.Make(muiSeed);
+	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
+	ShowArea();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Draws the area chosen, the one time it's drawn, and says where it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowArea(void)
+{
+	int32	iDivide;
+
+	msMiddle.Init(Greater(0, Lesser(msMiddle.x, mcMaker.mcGrid.GetWidth() - 1)), Greater(0, Lesser(msMiddle.y, mcMaker.mcGrid.GetDepth() - 1)));
+	miLevels = Greater(1, Lesser(miLevels, CITY_WINDOW_ALL_LEVELS));
+	iDivide = mbBoard ? 2 : 1;
+	if (mpArea.IsNull() || ((int32)mpArea->GetImage()->GetWidth() != CITY_WINDOW_AREA_WIDTH / iDivide))
+	{
+		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_AREA_WIDTH / iDivide, CITY_WINDOW_AREA_HEIGHT / iDivide);
+	}
+	mpArea->Show(msMiddle, miLevels);
+	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
+	MarkMap();
+	ShowStatus();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A canvas draws only images with their colours in the window's order.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage)
+{
+	pDraw->SetCel(OTMalloc<CImageCel>(CImageColourConverter::ConvertColour(LT_Transient, pImage, mpWindow->GetColourOrder())));
+	pCanvas->Invalidate();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The map with a white diamond, the shape a screen's ground is on it,
+// round where the area is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::MarkMap(void)
+{
+	Ptr<CImage>	pMarked;
+	ARGB32*		psPixels;
+	int32		iWidth;
+	int32		iHeight;
+	int32		x;
+	int32		y;
+
+	pMarked = DrawCityMap(&mcMaker.mcLayout, mbUses ? CMC_Use : CMC_District, 1, LT_Transient);
+	psPixels = (ARGB32*)pMarked->GetData();
+	iWidth = (int32)pMarked->GetWidth();
+	iHeight = (int32)pMarked->GetHeight();
+	for (y = Greater(0, msMiddle.y - CITY_WINDOW_MARK); y <= Lesser(iHeight - 1, msMiddle.y + CITY_WINDOW_MARK); y++)
+	{
+		for (x = Greater(0, msMiddle.x - CITY_WINDOW_MARK); x <= Lesser(iWidth - 1, msMiddle.x + CITY_WINDOW_MARK); x++)
+		{
+			if (abs(x - msMiddle.x) + abs(y - msMiddle.y) == CITY_WINDOW_MARK)
+			{
+				psPixels[y * iWidth + x] = Set32BitColour((uint32)255, (uint32)255, (uint32)255, (uint32)255);
+			}
+		}
+	}
+	pMarked->Changed();
+	SetCanvasImage(mpMap, mpMapDraw, pMarked);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowStatus(void)
+{
+	SLayoutCell*	psCell;
+	SLayoutLot*		psLot;
+	CChars			szStatus;
+
+	szStatus.Init("City ");
+	szStatus.Append(muiSeed)->Append("   at ")->Append(msMiddle.x)->Append(", ")->Append(msMiddle.y)->Append(": ");
+	psCell = mcMaker.mcLayout.GetCell(msMiddle.x, msMiddle.y);
+	if ((psCell != NULL) && (psCell->uiLot != CITY_NONE))
+	{
+		psLot = mcMaker.mcLayout.GetLots()->Get(psCell->uiLot);
+		szStatus.Append(gaszLotUseNames[psLot->eUse])->Append(", ")->Append(psLot->iStoreys)->Append(" storeys");
+	}
+	else
+	{
+		szStatus.Append("street");
+	}
+	szStatus.Append("   ")->Append(miLevels)->Append(" levels shown, ")->Append((uint64)mpArea->NumSprites())->Append(" sprites   ");
+	szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumPictures())->Append(" pictures finished");
+	if (mbBoard)
+	{
+		szStatus.Append("   320 by 240, doubled");
+	}
+	mpStatus->SetText(szStatus.Text());
+	szStatus.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The canvas may be larger than the map, which is at its top left.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::MapPressed(int x, int y)
+{
+	mpWindow->GetFocus()->SetFocus(mpMap);
+	msMiddle.Init(x, y);
+	ShowArea();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::KeyDown(SComponentInputEvent* psEvent)
+{
+	psEvent->bPass = (psEvent->szName == NULL) || !Key(psEvent->szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The cursor keys go the ways they point on the screen, which are along
+// the city's diagonals.  False if it isn't one of the window's keys.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWindow::Key(const char* szName)
+{
+	if (StringCompare(szName, "Cursor Left") == 0)
+	{
+		msMiddle.Init(msMiddle.x - CITY_WINDOW_STEP / 2, msMiddle.y + CITY_WINDOW_STEP / 2);
+	}
+	else if (StringCompare(szName, "Cursor Right") == 0)
+	{
+		msMiddle.Init(msMiddle.x + CITY_WINDOW_STEP / 2, msMiddle.y - CITY_WINDOW_STEP / 2);
+	}
+	else if (StringCompare(szName, "Cursor Up") == 0)
+	{
+		msMiddle.Init(msMiddle.x - CITY_WINDOW_STEP, msMiddle.y - CITY_WINDOW_STEP);
+	}
+	else if (StringCompare(szName, "Cursor Down") == 0)
+	{
+		msMiddle.Init(msMiddle.x + CITY_WINDOW_STEP, msMiddle.y + CITY_WINDOW_STEP);
+	}
+	else if (StringCompare(szName, "Page Up") == 0)
+	{
+		miLevels++;
+	}
+	else if (StringCompare(szName, "Page Down") == 0)
+	{
+		miLevels--;
+	}
+	else if (StringCompare(szName, "Z") == 0)
+	{
+		mbBoard = !mbBoard;
+	}
+	else if (StringCompare(szName, "M") == 0)
+	{
+		mbUses = !mbUses;
+	}
+	else if (StringCompare(szName, "N") == 0)
+	{
+		muiSeed++;
+		MakeCity();
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+	ShowArea();
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Counts the ticks down, then saves the window as SIBERCITY_SNAPSHOT's
+// file.  With SIBERCITY_EXIT the window then closes.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::Snapshot(Ptr<CWindow> pWindow)
+{
+	CFileUtil		cFileUtil;
+	const char*		szFilename;
+
+	if (miSnapshotTicks == 0)
+	{
+		szFilename = getenv(CITY_WINDOW_SNAPSHOT_VARIABLE);
+		cFileUtil.TouchDir(szFilename, true);
+		SavePNG(pWindow->GetCanvas()->ReadPixels(), (char*)szFilename);
+		mbExit = mbExit || (getenv(CITY_WINDOW_EXIT_VARIABLE) != NULL);
+	}
+	miSnapshotTicks--;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void InitCityWindowGlobals(void)
+{
+	gcLogger.Init();
+	TypesInit();
+	TypeConverterInit();
+	MemoryInit();
+	DataIOInit();
+	ObjectsInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void KillCityWindowGlobals(void)
+{
+	ObjectsFlush();
+	ObjectsKill();
+	DataIOKill();
+	MemoryKill();
+	TypeConverterKill();
+	TypesKill();
+	gcLogger.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The root holds the window while it runs on the host's window factory
+// and input.  szInputDirectory has WinInputLib's XML device descriptions.
+//
+//////////////////////////////////////////////////////////////////////////
+bool RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
+{
+	Ptr<CCityWindow>	pWindow;
+	bool				bResult;
+
+	//Validating every object each time one changes is too slow for the text's glyphs.  They are validated once at the end.
+	gcObjects.DisableValidation();
+
+	pWindow = OTMalloc<CCityWindow>();
+	ORoot()->Add(pWindow);
+	bResult = pWindow->Setup(pcNativeFactory, pcNativeInput, szInputDirectory);
+	bResult = bResult && pWindow->Run();
+	ORoot()->Remove(pWindow);
+	pWindow = NULL;
+
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	return bResult;
+}
+

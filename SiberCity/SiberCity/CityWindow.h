@@ -1,0 +1,119 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_WINDOW_H__
+#define __CITY_WINDOW_H__
+#include "InputLib/Input.h"
+#include "InputLib/NativeInput.h"
+#include "SiberCityLib/CityArea.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/PictureStore.h"
+#include "StandardLib/Object.h"
+#include "StandardLib/Pointer.h"
+#include "SupportLib/FontColours.h"
+#include "WindowLib/Canvas.h"
+#include "WindowLib/ComponentInput.h"
+#include "WindowLib/GridContainer.h"
+#include "WindowLib/ImageCanvasDraw.h"
+#include "WindowLib/Label.h"
+#include "WindowLib/NativeWindowFactory.h"
+#include "WindowLib/Window.h"
+#include "WindowLib/WindowInputSource.h"
+#include "WindowLib/WindowTheme.h"
+
+
+#define CITY_WINDOW_MAP_WIDTH		576		//A game cell a pixel.
+#define CITY_WINDOW_AREA_WIDTH		640
+#define CITY_WINDOW_AREA_HEIGHT		480
+#define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before SIBERCITY_SNAPSHOT's picture is saved, so everything has been drawn.
+
+
+//A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen.
+//
+//A press on the map chooses the area.  The cursor keys move it, Page Up and Page Down show more and fewer of the city's
+//levels, Z goes between the area at its own size and what the HCP65's screen shows of it, twice the size, M goes
+//between the map's colours (districts, and what the lots are for), and N makes the next seed's city.
+//
+//From the environment: SIBERCITY_SEED, the city's seed; SIBERCITY_PLACE, "x,y" or "x,y,levels", the area to begin with;
+//SIBERCITY_SNAPSHOT=file saves the window as a PNG there, and SIBERCITY_EXIT then closes it, which is how it's looked at
+//on the reference screen (SiberCityRef).  The finished pictures are read from Pictures in the repository.
+class CCityWindow : public CObject
+{
+CONSTRUCTABLE(CCityWindow);
+DESTRUCTABLE(CCityWindow);
+protected:
+	CCityMaker					mcMaker;		//These two aren't objects.
+	CPictureStore				mcStore;
+	Ptr<CWindow>				mpWindow;
+	Ptr<CFontColours>			mpFontColours;
+	Ptr<CWindowTheme>			mpTheme;
+	Ptr<CCanvas>				mpMap;
+	Ptr<CImageCanvasDraw>		mpMapDraw;
+	Ptr<CCanvas>				mpAreaCanvas;
+	Ptr<CImageCanvasDraw>		mpAreaDraw;
+	Ptr<CCityArea>				mpArea;
+	Ptr<CLabel>					mpStatus;
+	Ptr<CInput>					mpInput;
+	Ptr<CWindowInputSource>		mpInputSource;
+	CComponentInput				mcComponentInput;
+	SInt32Vec2					msMiddle;
+	int32						miLevels;
+	uint32						muiSeed;
+	bool						mbUses;			//The map's colours are the lots' uses.
+	bool						mbBoard;		//The area is the size of the HCP65's screen.
+	bool						mbValid;
+	bool						mbInputs;		//The component input is set up.
+	bool						mbExit;			//The window stops at the next tick.
+	int32						miSnapshotTicks;	//-1 if no snapshot is to be saved.
+
+public:
+	void	Init(void);
+	bool	Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
+	void	Class(void) override;
+	void	Free(void) override;
+
+	bool	Save(CObjectWriter* pcFile) override;
+	bool	Load(CObjectReader* pcFile) override;
+
+	bool	Run(void);
+	void	Tick(Ptr<CWindow> pWindow);
+
+	void	MapPressed(int x, int y);
+	void	KeyDown(SComponentInputEvent* psEvent);
+
+protected:
+	void	ReadEnvironment(void);
+	void	MakeCity(void);
+	void	ShowArea(void);
+	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);
+	void	MarkMap(void);
+	void	ShowStatus(void);
+	bool	Key(const char* szName);
+	void	Snapshot(Ptr<CWindow> pWindow);
+};
+
+
+void	InitCityWindowGlobals(void);
+void	KillCityWindowGlobals(void);
+bool	RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
+
+
+#endif // __CITY_WINDOW_H__
+

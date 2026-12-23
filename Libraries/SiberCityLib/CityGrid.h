@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CITY_LEVELS_MAX		255		//A run's and a column's levels are 8 bits.
 #define LEVELS_IN_STOREY	2
+#define CITY_HEIGHTS_MOST	64		//How far apart the highest and the lowest ground may be, in fine cells: 14 m.
 
 
 //A region in memory: as its file has it, but its runs are an array that can grow.

@@ -22,8 +22,14 @@
     <Filter Include="Source\Pictures">
       <UniqueIdentifier>{8f925132-0b66-57fc-9982-904adb39e85a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Area">
+      <UniqueIdentifier>{8c65c9c3-b213-5b30-ad61-efa75e893c7c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="TestCityArea.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityFile.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>

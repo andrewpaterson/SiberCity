@@ -19,10 +19,16 @@
     <Filter Include="Source\Pictures">
       <UniqueIdentifier>{47fee727-748e-51d5-9e4f-9d720c361272}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Area">
+      <UniqueIdentifier>{30032b60-0494-5d59-bb52-7b9b34a213e6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BoardPicture.cpp">
       <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="CityArea.cpp">
+      <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="CityFile.cpp">
       <Filter>Source\Grid</Filter>
@@ -70,6 +76,9 @@
   <ItemGroup>
     <ClInclude Include="BoardPicture.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="CityArea.h">
+      <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="CityFile.h">
       <Filter>Source\Grid</Filter>

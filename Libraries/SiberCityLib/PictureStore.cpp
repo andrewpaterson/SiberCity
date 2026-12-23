@@ -78,6 +78,9 @@ void CPictureStore::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 CBoardPicture* CPictureStore::Get(size uiPicture) { return &masPictures.Get(uiPicture)->cPicture; }
 bool CPictureStore::IsFinished(size uiPicture) { return masPictures.Get(uiPicture)->bFinished; }
+size CPictureStore::NumPictures(void) const { return masPictures.NumElements(); }
+SCityPicture* CPictureStore::FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope) { return mpcList->Find(uiPattern, uiTurn, uiSlope); }
+size CPictureStore::GetIndex(SCityPicture* psPicture) { return (size)(psPicture - mpcList->Get(0)); }
 const char* CPictureStore::GetProblems(void) { return mszProblems.Text(); }
 
 
@@ -90,8 +93,8 @@ CBoardPicture* CPictureStore::Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope)
 {
 	SCityPicture*	psPicture;
 
-	psPicture = mpcList->Find(uiPattern, uiTurn, uiSlope);
-	return (psPicture != NULL) ? Get((size)(psPicture - mpcList->Get(0))) : NULL;
+	psPicture = FindPicture(uiPattern, uiTurn, uiSlope);
+	return (psPicture != NULL) ? Get(GetIndex(psPicture)) : NULL;
 }
 
 
