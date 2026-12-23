@@ -183,6 +183,44 @@ bool IsPatternEmpty(const SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a pattern is reduced to for the W65C816.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeClassBlock(const SFinePattern* psPattern, SClassBlock* psDest)
+{
+	size	ui;
+
+	for (ui = 0; ui < CLASS_BLOCK_BYTES; ui++)
+	{
+		psDest->auiClasses[ui] = (uint8)(GetFineKind(psPattern->auiKinds[ui * 2])->eClass | (GetFineKind(psPattern->auiKinds[ui * 2 + 1])->eClass << 4));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The class every one of its cells is, FC_Max if they aren't all one.
+//
+//////////////////////////////////////////////////////////////////////////
+EFineClass GetOnlyClass(const SFinePattern* psPattern)
+{
+	EFineClass	eClass;
+	size		ui;
+
+	eClass = GetFineKind(psPattern->auiKinds[0])->eClass;
+	for (ui = 1; ui < PATTERN_CELLS; ui++)
+	{
+		if (GetFineKind(psPattern->auiKinds[ui])->eClass != eClass)
+		{
+			return FC_Max;
+		}
+	}
+	return eClass;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What a picture of the pattern in that turn, on ground of that slope, is
 // named by.  It's of the cells as turned, so a pattern that looks the
 // same in two turns has one picture for both.

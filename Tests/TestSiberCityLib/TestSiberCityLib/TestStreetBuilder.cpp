@@ -1,0 +1,276 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/FileUtil.h"
+#include "BaseLib/TextFile.h"
+#include "SiberCityLib/CityPlanner.h"
+#include "SiberCityLib/CityReport.h"
+#include "SiberCityLib/StreetBuilder.h"
+#include "TestLib/Assert.h"
+
+
+void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An arterial with a street and an alley meeting it from the south.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeTestJunction(CCityLayout* pcLayout)
+{
+	CInt32Rect	cRect;
+
+	pcLayout->Init(64, 64);
+	cRect.Init(0, 16, 64, 28);
+	pcLayout->AddRoad(CG_Arterial, true, &cRect);
+	cRect.Init(20, 28, 26, 64);
+	pcLayout->AddRoad(CG_Street, false, &cRect);
+	cRect.Init(40, 28, 42, 64);
+	pcLayout->AddRoad(CG_Alley, false, &cRect);
+	pcLayout->MarkCrossings();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestStreetFeatures(void)
+{
+	CCityLayout			cLayout;
+	CCityGrid			cGrid;
+	CPatternTable		cTable;
+	CStreetBuilder		cBuilder;
+	SStreetFeatures		sFeatures;
+
+	MakeTestJunction(&cLayout);
+	cTable.Init();
+	cGrid.Init(64, 64, &cTable);
+	cBuilder.Init(&cLayout, &cGrid);
+
+	//Across the arterial: pavements, a gutter, a lane line, the middle.
+	cBuilder.GetFeatures(5, 16, &sFeatures);
+	AssertInt(CG_Pavement, sFeatures.uiGround);
+	AssertInt(0, sFeatures.uiKerbs);
+	cBuilder.GetFeatures(5, 17, &sFeatures);
+	AssertInt(1 << CS_South, sFeatures.uiKerbs);
+	AssertInt(0, sFeatures.uiDropped);
+	cBuilder.GetFeatures(5, 18, &sFeatures);
+	AssertInt(CG_Arterial, sFeatures.uiGround);
+	AssertInt(1 << CS_North, sFeatures.uiKerbs);
+	AssertInt(SL_None, sFeatures.uiLine);
+	cBuilder.GetFeatures(5, 19, &sFeatures);
+	AssertInt(SL_Dashes, sFeatures.uiLine);
+	AssertInt(CS_South, sFeatures.uiLineSide);
+	cBuilder.GetFeatures(5, 21, &sFeatures);
+	AssertInt(SL_Centre, sFeatures.uiLine);
+	AssertInt(CS_South, sFeatures.uiLineSide);
+	cBuilder.GetFeatures(5, 22, &sFeatures);
+	AssertInt(SL_Centre, sFeatures.uiLine);
+	AssertInt(CS_North, sFeatures.uiLineSide);
+	cBuilder.GetFeatures(5, 24, &sFeatures);
+	AssertInt(SL_Dashes, sFeatures.uiLine);
+	AssertInt(CS_North, sFeatures.uiLineSide);
+
+	//The street's crossing, and the corner of its pavement: dropped both ways, with the lights.
+	cBuilder.GetFeatures(22, 26, &sFeatures);
+	AssertInt(SL_Crossing, sFeatures.uiLine);
+	AssertInt(CS_East, sFeatures.uiLineSide);
+	cBuilder.GetFeatures(20, 26, &sFeatures);
+	AssertInt((1 << CS_North) | (1 << CS_East), sFeatures.uiKerbs);
+	AssertInt((1 << CS_North) | (1 << CS_East), sFeatures.uiDropped);
+	AssertInt(ST_TrafficLight, sFeatures.uiThing);
+	AssertInt(CS_East, sFeatures.uiThingSide);
+
+	//Where the alley comes out, the kerb is dropped but there's no crossing.
+	cBuilder.GetFeatures(40, 26, &sFeatures);
+	AssertInt(1 << CS_North, sFeatures.uiDropped);
+	AssertInt(0, sFeatures.uiCrossings);
+	cBuilder.GetFeatures(40, 30, &sFeatures);
+	AssertInt(CG_Alley, sFeatures.uiGround);
+	AssertInt(CS_East, sFeatures.uiLineSide);
+
+	cBuilder.Kill();
+	cGrid.Kill();
+	cTable.Kill();
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A kerb is one cell above the road beside it, all along it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestStreetCells(void)
+{
+	CCityLayout			cLayout;
+	CCityGrid			cGrid;
+	CPatternTable		cTable;
+	CStreetBuilder		cBuilder;
+	STurnedPattern		sNorth;
+	STurnedPattern		sSouth;
+	int32				y;
+	int32				x;
+
+	MakeTestJunction(&cLayout);
+	cTable.Init();
+	cGrid.Init(64, 64, &cTable);
+	cBuilder.Init(&cLayout, &cGrid);
+	cBuilder.Build();
+
+	x = 6 * 8 + 6;
+	y = 18 * 8;	//The carriageway's first fine cell.
+	AssertInt(FK_ConcreteKerb, cGrid.GetKind(x, y - 1, PAVEMENT_SURFACE_Z));
+	AssertInt(FK_PavingSlab, cGrid.GetKind(x, y - 2, PAVEMENT_SURFACE_Z));
+	AssertInt(FK_Air, cGrid.GetKind(x, y - 1, PAVEMENT_SURFACE_Z + 1));
+	AssertInt(FK_Gutter, cGrid.GetKind(x, y, ROAD_SURFACE_Z));
+	AssertInt(FK_Air, cGrid.GetKind(x, y, PAVEMENT_SURFACE_Z));
+	AssertInt(FK_Asphalt, cGrid.GetKind(x, y + 1, ROAD_SURFACE_Z));
+	AssertInt(FK_YellowRoadLine, cGrid.GetKind(x, 22 * 8 - 1, ROAD_SURFACE_Z));
+	AssertInt(FK_YellowRoadLine, cGrid.GetKind(x, 22 * 8, ROAD_SURFACE_Z));
+	AssertInt(FK_Asphalt, cGrid.GetKind(x, 22 * 8 + 1, ROAD_SURFACE_Z));
+	AssertInt(FK_Earth, cGrid.GetKind(4, 4, PAVEMENT_SURFACE_Z));
+	AssertInt(FK_Cobble, cGrid.GetKind(40 * 8 + 1, 60 * 8, PAVEMENT_SURFACE_Z));
+	AssertInt(FK_Gutter, cGrid.GetKind(41 * 8, 60 * 8, PAVEMENT_SURFACE_Z));
+	AssertInt(FK_DroppedKerb, cGrid.GetKind(40 * 8 + 1, 26 * 8, PAVEMENT_SURFACE_Z));
+
+	//The two halves of the arterial are one pattern, turned half round.
+	sNorth = cGrid.GetPattern(6, 21, 0);
+	sSouth = cGrid.GetPattern(6, 22, 0);
+	AssertInt(sNorth.uiPattern, sSouth.uiPattern);
+	AssertInt(2, (sSouth.uiTurn - sNorth.uiTurn) & 3);
+
+	cBuilder.Kill();
+	cGrid.Kill();
+	cTable.Kill();
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestClassBlocks(void)
+{
+	SFinePattern	sPattern;
+	SClassBlock		sBlock;
+
+	ClearPattern(&sPattern);
+	AssertInt(FC_Air, GetOnlyClass(&sPattern));
+	FillPattern(&sPattern, 0, 0, 0, 8, 8, 8, FK_Brick);
+	sPattern.auiKinds[7] = FK_Concrete;
+	AssertInt(FC_Wall, GetOnlyClass(&sPattern));
+	sPattern.auiKinds[GetFineIndex(3, 5, 6)] = FK_GlassPane;
+	AssertInt(FC_Max, GetOnlyClass(&sPattern));
+	MakeClassBlock(&sPattern, &sBlock);
+	AssertInt(FC_Glass, GetBlockClass(&sBlock, 3, 5, 6));
+	AssertInt(FC_Wall, GetBlockClass(&sBlock, 2, 5, 6));
+	AssertInt(FC_Wall, GetBlockClass(&sBlock, 7, 7, 7));
+	AssertSize(256, sizeof(SClassBlock));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The streets of whole cities: how many patterns and pictures they need.
+// Another seed's streets need hardly any more.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestStreetSizes(void)
+{
+	char				szDirectory[] = "Output" _FS_ "Streets";
+	CFileUtil			cFileUtil;
+	CTextFile			cFile;
+	CCityLayout			cLayout;
+	CCityGrid			cGrid;
+	CPatternTable		cTable;
+	CStreetBuilder		cBuilder;
+	CPictureList		cPictures;
+	SCitySizes			sSizes;
+	CChars				szReport;
+	uint32				uiSeed;
+	size				ui;
+	size				uiUses;
+	size				uiFirst;
+
+	AssertTrue(cFileUtil.RemoveDir(szDirectory));
+	AssertTrue(cFileUtil.TouchDir(szDirectory));
+	szReport.Init();
+	cTable.Init();
+	uiFirst = 0;
+	for (uiSeed = 1; uiSeed <= 3; uiSeed++)
+	{
+		MakeTestCity(&cLayout, uiSeed);
+		cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
+		cBuilder.Init(&cLayout, &cGrid);
+		cBuilder.Build();
+		cPictures.Init();
+		cPictures.Gather(&cGrid);
+		GetCitySizes(&cGrid, &cPictures, &sSizes);
+		ReportCity(&cGrid, &cPictures, &szReport);
+
+		AssertTrue(sSizes.uiPatterns < 80);
+		AssertTrue(sSizes.uiPictures < 200);
+		uiFirst = (uiSeed == 1) ? sSizes.uiPatterns : uiFirst;
+		AssertTrue(sSizes.uiPatterns <= uiFirst + 8);
+		uiUses = 0;
+		for (ui = 0; ui < cPictures.NumPictures(); ui++)
+		{
+			uiUses += cPictures.Get(ui)->uiUses;
+			AssertTrue((ui == 0) || (cPictures.Get(ui)->uiUses <= cPictures.Get(ui - 1)->uiUses));
+			AssertTrue(cPictures.Find(cPictures.Get(ui)->uiHash) == cPictures.Get(ui));
+			AssertTrue(cPictures.Find(cPictures.Get(ui)->uiPattern, cPictures.Get(ui)->uiTurn, cPictures.Get(ui)->uiSlope) == cPictures.Get(ui));
+		}
+		AssertSize(sSizes.uiCells, uiUses);
+
+		cPictures.Kill();
+		cBuilder.Kill();
+		cGrid.Kill();
+		cLayout.Kill();
+	}
+	cTable.Kill();
+
+	cFile.Init(szReport.Text());
+	AssertTrue(cFile.Write("Output" _FS_ "Streets" _FS_ "Sizes.txt"));
+	cFile.Kill();
+	szReport.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestStreetBuilder(void)
+{
+	BeginTests();
+
+	TestClassBlocks();
+	TestStreetFeatures();
+	TestStreetCells();
+	TestStreetSizes();
+
+	TestStatistics();
+}
+

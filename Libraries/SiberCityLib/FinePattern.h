@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __FINE_PATTERN_H__
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/HashMapTemplate.h"
+#include "CityFormat.h"
 #include "CityLayout.h"
 #include "FineKind.h"
 
@@ -56,6 +57,8 @@ void		FillSide(SFinePattern* psPattern, ECitySide eSide, int32 iFrom, int32 iTo,
 void		TurnPattern(SFinePattern* psDest, const SFinePattern* psSource, uint8 uiTurn);
 uint16		GetTurnedKind(const SFinePattern* psPattern, uint8 uiTurn, int32 x, int32 y, int32 z);
 bool		IsPatternEmpty(const SFinePattern* psPattern);
+void		MakeClassBlock(const SFinePattern* psPattern, SClassBlock* psDest);
+EFineClass	GetOnlyClass(const SFinePattern* psPattern);
 uint64		GetPictureHash(const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope);
 
 

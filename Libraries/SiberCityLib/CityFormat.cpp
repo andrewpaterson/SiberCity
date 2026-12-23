@@ -118,3 +118,17 @@ uint8 GetGroundRise(uint8 uiSlope, uint8 uiHalfX, uint8 uiHalfY)
 	return (uint8)(iSouthEast * 16 + (iSouthWest - iSouthEast) * (16 - iX) + (iNorthEast - iSouthEast) * (16 - iY));
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The class of a fine cell of a pattern that isn't turned.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z)
+{
+	uint8	uiPair;
+
+	uiPair = psBlock->auiClasses[((uint16)z << 5) | (y << 2) | (x >> 1)];
+	return ((x & 1) != 0) ? (uiPair >> 4) : (uiPair & 15);
+}
+

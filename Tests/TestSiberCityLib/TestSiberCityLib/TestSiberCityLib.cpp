@@ -32,6 +32,7 @@ void TestCityPlanner(void);
 void TestCityMap(void);
 void TestFinePattern(void);
 void TestCityGrid(void);
+void TestStreetBuilder(void);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -57,6 +58,7 @@ int __cdecl main(void)
 	TestCityMap();
 	TestFinePattern();
 	TestCityGrid();
+	TestStreetBuilder();
 
 	DataIOKill();
 	MemoryKill();

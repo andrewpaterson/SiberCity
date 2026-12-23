@@ -33,6 +33,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define REGION_COLUMNS		256
 
 
+#define CLASS_BLOCK_BYTES	256
+
+
 #define SLOPE_FLAT			0
 #define SLOPE_NORTH_WEST	0x01	//The corners raised one step above the column's base, a step being a fine cell.
 #define SLOPE_NORTH_EAST	0x02
@@ -68,9 +71,17 @@ struct SCityRegionColumns
 };
 
 
+//A pattern's fine cells as their classes, two to a byte: x first, the even one in the low half, then y, then z.
+struct SClassBlock
+{
+	uint8		auiClasses[CLASS_BLOCK_BYTES];
+};
+
+
 const SCityRun*	FindCityRun(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn, uint8 uiLevel);
 uint8			GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn);
 uint8			GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner);
+uint8			GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z);
 uint8			GetGroundRise(uint8 uiSlope, uint8 uiHalfX, uint8 uiHalfY);
 
 

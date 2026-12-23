@@ -1,5 +1,5 @@
-Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B3 done
-Next: B4, the roads laid as fine cells
+Status: in progress 2026-12-23 — Parts A, B and C being built on the user's word that day; Part A and B1 to B4 done
+Next: B5, the pictures
 Waiting on the user: the Questions section; nothing waits for an answer, each has a default that was built
 
 SiberCity Initial Plan
@@ -78,21 +78,21 @@ Part A: a flat city's streets, blocks and districts
 
 - A0 (done). Where the work is done (question 1), and the solution: a generator library and its tests, laid out as
   StarControlRedux, PC only.
-- A1 (done). The layout map: a square kilometre as 576 by 576 game cells, each saying what it is (arterial, street, alley,
-  pavement, lot), which lot, which district. Flat; ground height comes in Part C.
-- A2 (done). Arterials: a few roads right across, 12 cells wide (21 m: four lanes and two pavements), cutting the square into
-  superblocks 250 to 400 m across.
-- A3 (done). Streets: each superblock split again and again into blocks 60 to 120 m across, the splits placed at random within
-  limits so it is no chessboard; streets 6 cells wide (10.5 m).
+- A1 (done). The layout map: a square kilometre as 576 by 576 game cells, each saying what it is (arterial, street,
+  alley, pavement, lot), which lot, which district. Flat; ground height comes in Part C.
+- A2 (done). Arterials: a few roads right across, 12 cells wide (21 m: four lanes and two pavements), cutting the square
+  into superblocks 250 to 400 m across.
+- A3 (done). Streets: each superblock split again and again into blocks 60 to 120 m across, the splits placed at random
+  within limits so it is no chessboard; streets 6 cells wide (10.5 m).
 - A4 (done). Alleys, 2 cells wide (3.5 m), through the larger blocks.
-- A5 (done). Lots: each block divided along its long sides until every lot is of a size to build on and touches a street or an
-  alley.
-- A6 (done). Districts, grown from seeds: a corporate core near the middle, commerce along the arterials and round the core,
-  factories at an edge, highrise housing between, its density falling outward.
+- A5 (done). Lots: each block divided along its long sides until every lot is of a size to build on and touches a street
+  or an alley.
+- A6 (done). Districts, grown from seeds: a corporate core near the middle, commerce along the arterials and round the
+  core, factories at an edge, highrise housing between, its density falling outward.
 - A7 (done). Each lot's use and height, up to 20 storeys, from its district, its size and what it fronts.
-- A8 (done). What is seen and checked: a picture of the map from above, coloured by district and use, and the counts (blocks,
-  lots, area a district); the same seed makes the same city; tests that every lot touches a road, every road joins the
-  rest, and every road's edge is on a game cell's edge.
+- A8 (done). What is seen and checked: a picture of the map from above, coloured by district and use, and the counts
+  (blocks, lots, area a district); the same seed makes the same city; tests that every lot touches a road, every road
+  joins the rest, and every road's edge is on a game cell's edge.
 
 Every road's edges are on game cells' edges, so kerbs fall at patterns' edges and a few road patterns repeat everywhere.
 Left for later, each a first cut made before the superblocks: a river or canal, a railway, a raised motorway.
@@ -101,12 +101,14 @@ Part B: the streets as fine cells and patterns
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 - B1 (done). The fine cell and the table of kinds.
-- B2 (done). The pattern and the pattern table: get and set a fine cell, compare, find a duplicate, the same pattern turned.
-- B3 (done). The game grid: what a game cell names (its picture, and its block of fine cells if it has one), columns as runs;
-  get, set, neighbours, the fine cell at a 3D position.
-- B4. The roads of the layout laid as fine cells: each kind of road's section across (pavement, kerb, gutter, lanes,
-  lines), and the junctions; lots left as bare ground. Then the first real numbers: how many distinct patterns a city's
-  streets make, and the bytes.
+- B2 (done). The pattern and the pattern table: get and set a fine cell, compare, find a duplicate, the same pattern
+  turned.
+- B3 (done). The game grid: what a game cell names (its picture, and its block of fine cells if it has one), columns as
+  runs; get, set, neighbours, the fine cell at a 3D position.
+- B4 (done). The roads of the layout laid as fine cells: each kind of road's section across (pavement, kerb, gutter,
+  lanes, lines), and the junctions; lots left as bare ground. Then the first real numbers: how many distinct patterns a
+  city's streets make, and the bytes. A square kilometre's streets, measured on three seeds: 29 patterns, 17 different
+  blocks of classes (4,352 bytes), 98 pictures, 1.3M of columns and 1.3M of runs; the largest region is 2,100 bytes.
 - B5. Pictures: the generator writes each distinct pattern, in each turn used, as its fine description for PixelLab: a
   guide picture (80 by 88, the board's palette) and a sentence from its kinds. With it the trial of PixelLab, on one
   junction of the real city: a pattern inpainted among its finished neighbours, whether it keeps to the guide's outline,

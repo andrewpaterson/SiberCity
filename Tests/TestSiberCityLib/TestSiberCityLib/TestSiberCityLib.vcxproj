@@ -76,6 +76,7 @@
     <ClCompile Include="TestCityPlanner.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />
+    <ClCompile Include="TestStreetBuilder.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Log.txt" />
