@@ -35,18 +35,19 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageChannel.h"
 
 
-//MakeCity [--seed <seed>] [--pictures <folder>] [--paint <most>] [--out <file>]
+//MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--out <file>]
 //
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  With a folder of pictures, the finished ones
 //are read from its folder Finished and anything wrong with them is said; with --paint, the guides, sheets and masks of
 //the first so many pictures still to make are written into it, with Pictures.txt, the list of them all.  With --out the
 //city is written as the file the boards run it from (CityFormat.h).
-#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--pictures <folder>] [--paint <most>] [--out <file>]\n"
+#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--out <file>]\n"
 
 
 struct SMakeCityOptions
 {
 	uint32		uiSeed;
+	int32		iRelief;
 	const char*	szPictures;
 	size		uiPaint;
 	const char*	szOut;
@@ -62,6 +63,7 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	int	i;
 
 	psOptions->uiSeed = 1;
+	psOptions->iRelief = CITY_RELIEF;
 	psOptions->szPictures = NULL;
 	psOptions->uiPaint = 0;
 	psOptions->szOut = NULL;
@@ -70,6 +72,10 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 		if (strcmp(argv[i], "--seed") == 0)
 		{
 			psOptions->uiSeed = (uint32)strtoul(argv[i + 1], NULL, 10);
+		}
+		else if (strcmp(argv[i], "--relief") == 0)
+		{
+			psOptions->iRelief = (int32)strtoul(argv[i + 1], NULL, 10);
 		}
 		else if (strcmp(argv[i], "--pictures") == 0)
 		{
@@ -104,10 +110,10 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	bool			bResult;
 
 	cMaker.Init();
-	cMaker.Make(psOptions->uiSeed);
+	cMaker.Make(psOptions->uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, psOptions->iRelief);
 	szReport.Init();
 	ReportCity(&cMaker.mcGrid, &cMaker.mcPictures, &szReport);
-	printf("%s", szReport.Text());
+	printf("%sthe ground rises %d fine cells at most\n", szReport.Text(), (int)cMaker.miRelief);
 	szReport.Kill();
 
 	bResult = true;

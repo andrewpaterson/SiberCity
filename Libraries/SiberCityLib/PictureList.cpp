@@ -213,7 +213,7 @@ void CPictureList::PickPlaces(CCityGrid* pcGrid)
 				{
 					x = sPlace.x + i % 3 - 1;
 					y = sPlace.y + (i / 3) % 3 - 1;
-					sPattern = pcGrid->GetPattern(x, y, sPlace.z + i / 9 - 1);
+					sPattern = pcGrid->GetPattern(x, y, sPlace.z + i / 9 - 1 - pcGrid->GetGroundLevel(sPlace.x, sPlace.y) + pcGrid->GetGroundLevel(x, y));
 					auiAround[i] = GetPictureKey(sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetSlope(x, y));
 				}
 				sKey.uiAround = HashBytes(auiAround, sizeof(auiAround));

@@ -31,7 +31,7 @@ struct SCitySizes
 	size	uiPatterns;			//Air is one.
 	size	uiClassBlocks;		//The different blocks of classes they come to, but those all one class, which need none.
 	size	uiPictures;
-	size	uiPictureGroundOnly;	//Those of level 0.
+	size	uiPictureGroundOnly;	//Those of the level the ground is in.
 	size	uiCells;			//Game cells that aren't air.
 	size	uiRuns;
 	size	uiColumnBytes;

@@ -1,0 +1,90 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __GROUND_MAKER_H__
+#define __GROUND_MAKER_H__
+#include "CityGrid.h"
+#include "CityLayout.h"
+#include "StreetBuilder.h"
+
+
+#define CITY_RELIEF			16				//From the lowest ground to the highest, in fine cells: 3.5 m.
+#define GROUND_LOWEST		PATTERN_SIZE	//Room for a foundation under the lowest ground.
+#define GROUND_NONE			0xff
+
+
+//How high a road is at each game cell's edge along it.  It's level from side to side.
+struct SRoadProfile
+{
+	int32					iFrom;		//The game cell it starts at.
+	CArrayTemplate<uint8>	auiHeights;	//One more than its cells.
+};
+
+
+typedef CArrayTemplate<SRoadProfile>	CArrayRoadProfile;
+
+
+//Gives the city's ground its height.  The land rises and falls gently, and the roads are graded over it: a road goes up
+//or down a step in the length of a game cell, only where it's plain, and it's level where another road meets it and
+//where people cross.  So of the slopes a cell can have, only the four that go up towards a side are used, and only on a
+//few of the streets' patterns.
+//
+//A lot is level, at the height of its door.  Where the ground drops from one cell to the next, the higher has foundation
+//levels under it that go down past the lower's ground: a retaining wall, or rock under a lot that's open ground.
+class CGroundMaker
+{
+protected:
+	CCityLayout*			mpcLayout;
+	CStreetBuilder*			mpcStreets;
+	CCityGrid*				mpcGrid;
+	int32					miRelief;
+	int32					miHillSize;		//Game cells between the places the land's height is chosen at.
+	int32					miHillsAcross;
+	CArrayTemplate<int32>	maiHills;		//In sixteenths of a fine cell.
+	CArrayRoadProfile		masRoads;
+	CArrayTemplate<uint8>	mauiCorners;	//The height of the ground at every corner of the roads' cells, or GROUND_NONE.
+	CArrayTemplate<uint8>	mauiLots;
+
+public:
+	void	Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityGrid* pcGrid, uint32 uiSeed, int32 iRelief);
+	void	Kill(void);
+
+	bool	Plan(void);
+	void	Make(void);
+
+	int32	GetLand(int32 x, int32 y);
+	int32	GetRelief(void) const;
+	uint8	GetRoadHeight(size uiRoad, int32 iAlong);
+	uint8	GetLotHeight(size uiLot);
+	size	NumMismatches(void);
+
+protected:
+	bool	PlanRoad(size uiRoad);
+	bool	IsPlain(SLayoutRoad* psRoad, int32 iAlong);
+	void	SetRoadCorners(size uiRoad);
+	void	PlanLot(size uiLot);
+	void	SetCell(int32 x, int32 y);
+	void	SetFoundation(int32 x, int32 y);
+	uint8	GetCorner(int32 x, int32 y);
+};
+
+
+#endif // __GROUND_MAKER_H__
+

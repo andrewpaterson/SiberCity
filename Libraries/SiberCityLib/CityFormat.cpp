@@ -69,13 +69,25 @@ uint8 GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, ui
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The level the ground is in.  Those under it are a foundation, which
+// shows only where the ground drops beside the column.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetGroundLevel(const SCityColumn* psColumn)
+{
+	return psColumn->uiSlope >> GROUND_LEVEL_SHIFT;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The height of one corner of a column's ground: 0 the north west, then
 // round by way of the north east, in the order of the SLOPE_ flags.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner)
 {
-	return psColumn->uiBase + ((psColumn->uiSlope >> uiCorner) & 1);
+	return psColumn->uiBase + GetGroundLevel(psColumn) * 8 + ((psColumn->uiSlope >> uiCorner) & 1);
 }
 
 

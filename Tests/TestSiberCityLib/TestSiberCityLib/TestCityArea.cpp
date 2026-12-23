@@ -18,12 +18,14 @@ You should have received a copy of the GNU General Public License
 along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageAccessor.h"
 #include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageChannel.h"
+#include "SupportLib/PNGWriter.h"
 #include "TestLib/Assert.h"
 
 
@@ -33,7 +35,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 // every column of the city in turn.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawExpectedArea(CCityMaker* pcMaker, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest)
+void DrawExpectedArea(CCityMaker* pcMaker, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, uint16 uiBehind)
 {
 	SInt32Vec2	sNorth;
 	int32		x;
@@ -41,13 +43,13 @@ void DrawExpectedArea(CCityMaker* pcMaker, CPictureStore* pcStore, Ptr<CCityArea
 	int32		z;
 
 	pcDest->Init((int32)pArea->GetImage()->GetWidth(), (int32)pArea->GetImage()->GetHeight());
-	pcDest->Fill(0);
+	pcDest->Fill(uiBehind);
 	sNorth = pArea->GetPlace(0, 0, 0);
 	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
 	{
 		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
 		{
-			for (z = 0; z < Lesser(pcMaker->mcGrid.GetLevels(x, y), pArea->GetLevels()); z++)
+			for (z = 0; z < Lesser(pcMaker->mcGrid.GetLevels(x, y), pcMaker->mcGrid.GetGroundLevel(x, y) + pArea->GetLevels()); z++)
 			{
 				pcStore->DrawCell(pcDest, sNorth.x, sNorth.y, x, y, z);
 			}
@@ -103,21 +105,85 @@ void TestCityAreaDrawn(void)
 	size				ui;
 
 	cMaker.Init();
-	cMaker.Make(4, 128, 96);
+	cMaker.Make(4, 128, 96, 40);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
 	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
 	{
 		sMiddle.Init(aaiPlaces[ui][0], aaiPlaces[ui][1]);
 		AssertTrue(pArea->Show(sMiddle, aaiPlaces[ui][2]));
-		sPlace = pArea->GetPlace(sMiddle.x, sMiddle.y, cMaker.mcGrid.GetBase(sMiddle.x, sMiddle.y));
+		sPlace = pArea->GetPlace(sMiddle.x, sMiddle.y, cMaker.mcGrid.GetGroundHeight(sMiddle.x, sMiddle.y));
 		AssertInt(160, sPlace.x);
 		AssertInt(100, sPlace.y);
 		AssertTrue(pArea->NumSprites() > 10);
-		DrawExpectedArea(&cMaker, &cStore, pArea, &cExpected);
+		DrawExpectedArea(&cMaker, &cStore, pArea, &cExpected, 0);
 		AssertInt(0, CountDifferentPixels(pArea->GetImage(), &cExpected));
 		cExpected.Kill();
 	}
+	pArea = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The highest drop there is in open ground of a hilly city, with all that
+// stands on it cut away: the wall under it and the ground below leave
+// nothing to be seen between them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityAreaDrop(void)
+{
+	CCityMaker			cMaker;
+	CPictureStore		cStore;
+	Ptr<CCityArea>		pArea;
+	CBoardPicture		cExpected;
+	CFileUtil			cFileUtil;
+	char				szDirectory[] = "Output" _FS_ "CityArea";
+	char				szDrop[] = "Output" _FS_ "CityArea" _FS_ "Drop.png";
+	SInt32Vec2			sMiddle;
+	int32				iHighest;
+	int32				iDrop;
+	int32				iHoles;
+	int32				x;
+	int32				y;
+
+	cMaker.Init();
+	cMaker.Make(6, 192, 192, 60);
+	iHighest = 0;
+	sMiddle.Init(0, 0);
+	for (y = 24; y < 168; y++)
+	{
+		for (x = 24; x < 168; x++)
+		{
+			iDrop = cMaker.mcGrid.GetGroundHeight(x, y) - cMaker.mcGrid.GetGroundHeight(x, y + 1);
+			if (iDrop > iHighest)
+			{
+				iHighest = iDrop;
+				sMiddle.Init(x, y + 1);
+			}
+		}
+	}
+	AssertTrue(iHighest > PATTERN_SIZE);
+
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
+	AssertTrue(pArea->Show(sMiddle, 1));
+	DrawExpectedArea(&cMaker, &cStore, pArea, &cExpected, 0x1000);
+	iHoles = 0;
+	for (y = 0; y < cExpected.GetHeight(); y++)
+	{
+		for (x = 0; x < cExpected.GetWidth(); x++)
+		{
+			iHoles += (cExpected.Get(x, y) == 0x1000) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iHoles);
+	cExpected.Kill();
+	cFileUtil.TouchDir(szDirectory);
+	AssertTrue(SavePNG(pArea->GetImage(), szDrop));
+
 	pArea = NULL;
 	cStore.Kill();
 	cMaker.Kill();
@@ -135,6 +201,7 @@ void TestCityArea(void)
 	ImageChannelDescriptorInit();
 
 	TestCityAreaDrawn();
+	TestCityAreaDrop();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

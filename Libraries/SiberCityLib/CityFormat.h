@@ -42,6 +42,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SLOPE_SOUTH_EAST	0x04
 #define SLOPE_SOUTH_WEST	0x08
 #define SLOPES				16
+#define SLOPE_MASK			0x0f
+#define GROUND_LEVEL_SHIFT	4		//The rest of a column's uiSlope: how many of its levels are under the ground.
+#define GROUND_LEVELS_MOST	15
 
 
 //The same pattern, in the same turn, for some levels of a column.
@@ -58,8 +61,8 @@ struct SCityRun
 struct SCityColumn
 {
 	uint16		uiFirstRun;
-	uint8		uiBase;			//How high its ground is, in fine cells.
-	uint8		uiSlope;		//SLOPE_... flags.
+	uint8		uiBase;			//How high the bottom of its first level is, in fine cells: its ground, but for a foundation.
+	uint8		uiSlope;		//SLOPE_... flags, and its foundation's levels (GetGroundLevel).
 };
 
 
@@ -160,6 +163,7 @@ const SCityRun*	FindCityRun(const SCityColumn* pasColumns, const SCityRun* pasRu
 uint8			GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn);
 uint8			GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner);
 uint8			GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z);
+uint8			GetGroundLevel(const SCityColumn* psColumn);
 uint8			GetGroundRise(uint8 uiSlope, uint8 uiHalfX, uint8 uiHalfY);
 
 

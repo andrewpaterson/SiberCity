@@ -734,7 +734,7 @@ bool CCityFile::AreRegionsGood(void)
 		}
 		for (uiItem = 0; uiItem < REGION_COLUMNS; uiItem++)
 		{
-			if ((pasColumns[uiItem].uiFirstRun > pasColumns[uiItem + 1].uiFirstRun) || (pasColumns[uiItem].uiSlope >= SLOPES))
+			if ((pasColumns[uiItem].uiFirstRun > pasColumns[uiItem + 1].uiFirstRun) || (GetGroundLevel(&pasColumns[uiItem]) > GetColumnLevels(pasColumns, pasRuns, (uint16)uiItem)))
 			{
 				return false;
 			}

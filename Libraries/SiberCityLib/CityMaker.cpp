@@ -35,6 +35,7 @@ void CCityMaker::Init(void)
 	mcGrid.Init(0, 0, &mcPatterns);
 	mcPictures.Init();
 	muiSeed = 0;
+	miRelief = 0;
 }
 
 
@@ -53,14 +54,16 @@ void CCityMaker::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In place of any city made before.  iWidth and iDepth are in game cells.
+// In place of any city made before.  iWidth and iDepth are in game cells,
+// and iRelief is as high as the ground may rise, in fine cells.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth)
+void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief)
 {
 	CCityPlanner		cPlanner;
 	CStreetBuilder		cStreets;
 	CBuildingBuilder	cBuildings;
+	CGroundMaker		cGround;
 
 	Kill();
 	mcLayout.Init(iWidth, iDepth);
@@ -75,11 +78,19 @@ void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth)
 
 	cStreets.Init(&mcLayout, &mcGrid);
 	cStreets.Build();
-	cStreets.Kill();
 
 	cBuildings.Init(&mcLayout, &mcGrid);
 	cBuildings.Build();
 	cBuildings.Kill();
+
+	cGround.Init(&mcLayout, &cStreets, &mcGrid, uiSeed, iRelief);
+	if (cGround.Plan())
+	{
+		cGround.Make();
+	}
+	miRelief = cGround.GetRelief();
+	cGround.Kill();
+	cStreets.Kill();
 
 	mcPictures.Gather(&mcGrid);
 }

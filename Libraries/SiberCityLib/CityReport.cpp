@@ -54,7 +54,7 @@ void GetCitySizes(CCityGrid* pcGrid, CPictureList* pcPictures, SCitySizes* psDes
 	psDest->uiPictureGroundOnly = 0;
 	for (ui = 0; ui < pcPictures->NumPictures(); ui++)
 	{
-		psDest->uiPictureGroundOnly += (pcPictures->Get(ui)->sPlace.z == 0) ? 1 : 0;
+		psDest->uiPictureGroundOnly += (pcPictures->Get(ui)->sPlace.z == pcGrid->GetGroundLevel(pcPictures->Get(ui)->sPlace.x, pcPictures->Get(ui)->sPlace.y)) ? 1 : 0;
 	}
 
 	psDest->uiCells = 0;

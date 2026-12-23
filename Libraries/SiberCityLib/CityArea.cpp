@@ -125,7 +125,7 @@ SInt32Vec2 CCityArea::GetPlace(int32 x, int32 y, int32 iFineHeight)
 	SInt32Vec2	sMiddle;
 
 	sPlace = GetScreenPlace(x, y, iFineHeight);
-	sMiddle = GetScreenPlace(msMiddle.x, msMiddle.y, mpcGrid->GetBase(msMiddle.x, msMiddle.y));
+	sMiddle = GetScreenPlace(msMiddle.x, msMiddle.y, mpcGrid->GetGroundHeight(msMiddle.x, msMiddle.y));
 	sPlace.x += (int32)mpImage->GetWidth() / 2 - sMiddle.x;
 	sPlace.y += (int32)mpImage->GetHeight() / 2 - CELL_HALF_HEIGHT - sMiddle.y;
 	return sPlace;
@@ -152,8 +152,8 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Sprites for the levels of a column that are on the image, from the
-// ground up.
+// Sprites for the levels of a column that are on the image, from its
+// foundation up.  The levels shown are those from the ground.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddColumn(int32 x, int32 y)
@@ -167,7 +167,7 @@ void CCityArea::AddColumn(int32 x, int32 y)
 	int32			iLevel;
 
 	sPlace = GetPlace(x, y, mpcGrid->GetBase(x, y));
-	iLevels = Lesser(miLevels, mpcGrid->GetLevels(x, y));
+	iLevels = Lesser(mpcGrid->GetGroundLevel(x, y) + miLevels, mpcGrid->GetLevels(x, y));
 	for (iLevel = 0; iLevel < iLevels; iLevel++)
 	{
 		sPattern = mpcGrid->GetPattern(x, y, iLevel);

@@ -37,6 +37,7 @@ void TestPictures(void);
 void TestCityFile(void);
 void TestCityArea(void);
 void TestBuildingBuilder(void);
+void TestGroundMaker(void);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -67,6 +68,7 @@ int __cdecl main(void)
 	TestCityFile();
 	TestCityArea();
 	TestBuildingBuilder();
+	TestGroundMaker();
 
 	DataIOKill();
 	MemoryKill();

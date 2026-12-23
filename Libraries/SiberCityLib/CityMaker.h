@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_MAKER_H__
 #include "CityGrid.h"
 #include "CityLayout.h"
+#include "GroundMaker.h"
 #include "PictureList.h"
 
 
@@ -35,12 +36,13 @@ public:
 	CCityGrid		mcGrid;
 	CPictureList	mcPictures;
 	uint32			muiSeed;
+	int32			miRelief;	//How far its ground rises and falls, in fine cells.
 
 public:
 	void	Init(void);
 	void	Kill(void);
 
-	void	Make(uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE);
+	void	Make(uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE, int32 iRelief = CITY_RELIEF);
 };
 
 

@@ -33,6 +33,7 @@
     <ClCompile Include="CityReport.cpp" />
     <ClCompile Include="FineKind.cpp" />
     <ClCompile Include="FinePattern.cpp" />
+    <ClCompile Include="GroundMaker.cpp" />
     <ClCompile Include="Guide.cpp" />
     <ClCompile Include="PictureList.cpp" />
     <ClCompile Include="PictureStore.cpp" />
@@ -53,6 +54,7 @@
     <ClInclude Include="CityReport.h" />
     <ClInclude Include="FineKind.h" />
     <ClInclude Include="FinePattern.h" />
+    <ClInclude Include="GroundMaker.h" />
     <ClInclude Include="Guide.h" />
     <ClInclude Include="PictureList.h" />
     <ClInclude Include="PictureStore.h" />

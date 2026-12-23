@@ -22,6 +22,9 @@
     <Filter Include="Source\Area">
       <UniqueIdentifier>{30032b60-0494-5d59-bb52-7b9b34a213e6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Ground">
+      <UniqueIdentifier>{e886ba59-b808-5a83-b595-56142eca5f23}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BoardPicture.cpp">
@@ -65,6 +68,9 @@
     </ClCompile>
     <ClCompile Include="FinePattern.cpp">
       <Filter>Source\Cells</Filter>
+    </ClCompile>
+    <ClCompile Include="GroundMaker.cpp">
+      <Filter>Source\Ground</Filter>
     </ClCompile>
     <ClCompile Include="Guide.cpp">
       <Filter>Source\Pictures</Filter>
@@ -121,6 +127,9 @@
     </ClInclude>
     <ClInclude Include="FinePattern.h">
       <Filter>Source\Cells</Filter>
+    </ClInclude>
+    <ClInclude Include="GroundMaker.h">
+      <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="Guide.h">
       <Filter>Source\Pictures</Filter>

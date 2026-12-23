@@ -42,7 +42,8 @@ struct SCityRegion
 //ground is.  It's kept as regions of columns of runs, which is how the file and the machines that run the city have it
 //(CityFormat.h), and read by the same functions.
 //
-//A place in it is a game cell, x eastwards, y southwards and a level, 0 the one the ground is in.  A fine place is in
+//A place in it is a game cell, x eastwards, y southwards and a level, 0 the lowest: the one the ground is in, but where
+//the column has a foundation.  A fine place is in
 //fine cells from the city's north west corner, and its height is from height 0, not from the ground.
 class CCityGrid
 {
@@ -75,6 +76,9 @@ public:
 	void				SetGround(int32 x, int32 y, uint8 uiBase, uint8 uiSlope);
 	uint8				GetBase(int32 x, int32 y);
 	uint8				GetSlope(int32 x, int32 y);
+	void				SetFoundation(int32 x, int32 y, int32 iLevels, STurnedPattern sPattern);
+	int32				GetGroundLevel(int32 x, int32 y);
+	int32				GetGroundHeight(int32 x, int32 y);
 
 	uint16				GetKind(int32 iFineX, int32 iFineY, int32 iFineZ);
 	bool				GetInFront(SInt32Vec3 sFine, SInt32Vec3* psDest);

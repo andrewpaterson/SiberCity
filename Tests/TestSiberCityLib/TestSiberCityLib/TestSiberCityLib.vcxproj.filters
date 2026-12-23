@@ -25,6 +25,9 @@
     <Filter Include="Source\Area">
       <UniqueIdentifier>{8c65c9c3-b213-5b30-ad61-efa75e893c7c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Ground">
+      <UniqueIdentifier>{fc62ac10-2be4-50bc-89f3-0d2fdbf61b13}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestBuildingBuilder.cpp">
@@ -50,6 +53,9 @@
     </ClCompile>
     <ClCompile Include="TestFinePattern.cpp">
       <Filter>Source\Cells</Filter>
+    </ClCompile>
+    <ClCompile Include="TestGroundMaker.cpp">
+      <Filter>Source\Ground</Filter>
     </ClCompile>
     <ClCompile Include="TestPictures.cpp">
       <Filter>Source\Pictures</Filter>
