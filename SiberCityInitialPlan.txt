@@ -1,6 +1,6 @@
 Status: not started 2026-12-23 — planned with the user that day; nothing built
 Next: step 0, the hand-made street corner and the trial of PixelLab, when the user says
-Waiting on the user: question 1 (what a fine cell's description is); the word to start
+Waiting on the user: the word to start
 
 SiberCity Initial Plan
 ======================
@@ -44,8 +44,7 @@ What that does to the budget
 - A square kilometre is about 576 by 576 game cells a level, and 20 storeys are 40 levels: 13 million game cells if
   stored flat, where fine cells would be 6.8 thousand million.
 - On the hardware a pattern's 512 fine cells are classes of a few bits each: 256 bytes at 4 bits, before packing.
-- The map's graphics and its fine cells are kept apart: the pictures are in a SupportLib map (`CSpriteMap`, cels at
-  positions, or `CTileMap`, layers of tiles), and the fine cells that are needed are kept sparsely, on their own. Most
+- The map's graphics and its fine cells are kept apart: the pictures are sprites in a SupportLib `CSpriteMap`, and the fine cells that are needed are kept sparsely, on their own. Most
   of the city needs none: a game cell that is all air, or all one class, has no block of cells.
 - So two patterns of different kinds may share one block of classes and have two pictures.
 - Levels of game cells above the street are mostly empty or one pattern repeated: columns are stored as runs.
@@ -76,9 +75,8 @@ Steps
   draw its guides at these sizes, cut it into patterns, count the distinct ones, and report the bytes. With it, a trial
   of PixelLab on a few of those patterns: inpainting one 80 by 88 pattern among its finished neighbours, whether it
   keeps to the guide's outline, and whether it can be driven without a hand on Aseprite for each one.
-- 1. The fine cell and the table of kinds, as question 1's working assumption has them.
-- 2. The pattern and the pattern table: get and set a fine cell, compare, find a duplicate, the same pattern turned or
-  mirrored.
+- 1. The fine cell and the table of kinds.
+- 2. The pattern and the pattern table: get and set a fine cell, compare, find a duplicate, the same pattern turned.
 - 3. The game grid: what a game cell names (its picture, and its block of fine cells if it has one), columns as runs;
   get, set, neighbours, the fine cell at a 3D position.
 - 4. The generator's tools over them: lay a kerb line, a road, a pavement, a wall, a floor; tests.
@@ -89,8 +87,7 @@ Steps
 - 5a. The file: header, pattern table with pictures, region index, regions of the game grid; written, read back and
   compared.
 - 6. A prototype's window on the PC: an area of the city drawn once from its patterns' guides or finished pictures, and
-  another area chosen from a map. A plain WindowLib program, the PC's alone, drawing through the `CSpriteMap` or
-  `CTileMap` the hardware will use. It is also where pictures are judged side by side: whether neighbours meet at their
+  another area chosen from a map. A plain WindowLib program, the PC's alone, drawing through the `CSpriteMap` the hardware will use. It is also where pictures are judged side by side: whether neighbours meet at their
   edges and share a style.
 - 7. Then the layers over the game grid, each planned when reached: buildings, the road graph, districts, simulation
   layers.
@@ -170,14 +167,7 @@ over the map, not cells.
 Questions
 ---------
 
-- 1. What a fine cell's "description" is; you haven't settled it (2026-12-23). The working assumption, built on until
-  you say otherwise: (a) a fine cell is a number naming a kind of thing, not only a material (you, 2026-12-23):
-  "asphalt" and "concrete kerb", but as well "pole", "traffic stop sign", "computer terminal display", "keyboard". The
-  table of kinds gives each its words for PixelLab, its colour in a guide, and what the simulation and the hardware need
-  of it: solid, walkable, see-through, and what can be done with it (a terminal is used, a sign is read). A pattern's
-  words for PixelLab are a sentence made from the kinds in it and where they are. The number is 16 bits on the PC, as
-  256 kinds may not be enough. (b) text held some other way, yet to be thought of. Step 0's trial shows whether the
-  sentence or the guide picture does more of the work.
+- None open.
 
 Answered
 --------
@@ -195,9 +185,11 @@ Answered
   walls just "wall" or "indestructible solid" (you, 2026-12-23). So each kind names its class in the table, the PC keeps
   kinds, and the file for the hardware holds classes alone. Which classes there are is decided when the simulation is
   planned; at 16 of them a fine cell is 4 bits and a pattern's cells 256 bytes.
-- The graphics are in a `CSpriteMap` or `CTileMap` and the fine cells needed are kept sparsely and separately (you,
-  2026-12-23). Both classes are `CBlockMap`s in SupportLib, which the 65 suites already compile for the W65C816; which
-  of the two suits pictures that stand in front of one another is found in step 6.
+- The fine cells needed are kept sparsely, and apart from the graphics (you, 2026-12-23).
+- The city's graphics are in a `CSpriteMap`: each game cell's picture is a sprite at the pixel position the generator or
+  the runtime works out for it, far ones added first so that near ones cover them (you, 2026-12-23). The map knows
+  nothing of the grid: which game cell is at a pixel, and what stands in front of a person, are SiberCity's own code
+  over the game grid. If that code turns out general it becomes an isometric map class in SupportLib, later.
 - Ground height is done as Transport Tycoon does it (you, 2026-12-23): each corner of a game cell's ground has a height,
   neighbours sharing their corners, and a cell whose corners differ is a slope. So a game cell has a base height and a
   slope shape, a few bits for which corners are raised; the ground's fine cells under a slope are wedges worked out from
@@ -207,6 +199,16 @@ Answered
 - A step of ground is one fine cell, 22 cm and 6 pixels, a slope of 1 in 8 (you, 2026-12-23); hilly ground isn't the aim
   but is bound to happen. Anything steeper is a cliff: neighbouring cells' corners don't meet there, and the drop
   between them is a face, a retaining wall or a rock face, with pictures of its own by its height.
+- A fine cell's description is a number naming a kind of thing, 16 bits on the PC, and everything else is in the table
+  of kinds: its words for PixelLab, its colour in a guide, what can be done with it, and the class it becomes on the
+  W65C816 (you, 2026-12-23). A pattern's words for PixelLab are a sentence made from the kinds in it and where they are.
+  A cell says nothing of its own: a state (lit, rusted, open) would be another kind, or a few bits added later.
+- A game cell has a pattern and a turn, four of them, so a kerb's fine cells are stored once and the generator finds the
+  same pattern turned. Every turn used has its own picture from PixelLab; none is another flipped, so light falls from
+  one side throughout and lettering reads the right way (you, 2026-12-23).
+- The prototype's window is kept (you, 2026-12-23): step 6, a plain WindowLib program on the PC that draws an area once
+  through the `CSpriteMap` and lets another be chosen from a map. It is how the city and its pictures are looked at; the
+  generator writes no pictures of whole areas to files.
 - Targets: the SFT65 first, then the HCP65 at 320 by 240 (you, 2026-12-23).
 - A person is about 48 pixels high (you, 2026-12-23), which gives the sizes above.
 - A pattern is 8 fine cells high, a cube a person high (you, 2026-12-23).
@@ -226,11 +228,9 @@ Answered
   where it works (you, 2026-12-23). The city is a file on the card. The file system is taken as working, reading and
   writing, and is not part of this plan.
 
-Answered by me from the facts; say if another is wanted
--------------------------------------------------------
+Answered by me from the facts, and agreed (you, 2026-12-23)
+-----------------------------------------------------------
 
-- A game cell has a pattern and a turn (four turns, a mirror), so a kerb's fine cells are stored once. Each turn seen
-  from the fixed view is its own picture to make, but for a mirror across the view, which is the picture flipped.
 - The pattern index is 16 bits. 256 patterns would not hold a city, and 16 bits is what the W65C816 handles in one
   register.
 - A pattern's sides are powers of two (8 each way), so a fine cell is found by shifts and masks.
