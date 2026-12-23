@@ -24,6 +24,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="TestCityFile.cpp">
+      <Filter>Source\Grid</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityGrid.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>

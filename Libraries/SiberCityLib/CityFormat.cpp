@@ -132,3 +132,26 @@ uint8 GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z)
 	return ((x & 1) != 0) ? (uiPair >> 4) : (uiPair & 15);
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL if the city has no picture of the pattern so.
+//
+//////////////////////////////////////////////////////////////////////////
+const SCityPictureEntry* FindCityPicture(const SCityPattern* psPattern, const SCityPictureEntry* pasPictures, uint8 uiTurn, uint8 uiSlope)
+{
+	const SCityPictureEntry*	psPicture;
+	uint8						uiPictures;
+
+	psPicture = &pasPictures[psPattern->uiFirstPicture];
+	for (uiPictures = psPattern->uiPictures; uiPictures != 0; uiPictures--)
+	{
+		if ((psPicture->uiTurn == uiTurn) && (psPicture->uiSlope == uiSlope))
+		{
+			return psPicture;
+		}
+		psPicture++;
+	}
+	return NULL;
+}
+

@@ -128,6 +128,30 @@ void AddSeen(CArrayTemplate<SSeenKind>* pasSeen, uint16 uiKind, bool bTop, int32
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many steps down the line of sight until it's in another fine cell.
+// Outside the pattern that's all of them to the last before it.  On a
+// slope the cells' tops aren't level, so it's one.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetStepsInCell(int32 iX, int32 iY, int32 iHigh, uint8 uiSlope)
+{
+	int32	iOutside;
+
+	iOutside = Greater(iX, iY) - PATTERN_SIZE * GUIDE_ACROSS;
+	if (iOutside > 2)
+	{
+		return iOutside / 2;
+	}
+	if (uiSlope != SLOPE_FLAT)
+	{
+		return 1;
+	}
+	return 1 + Lesser(Lesser(iX % GUIDE_ACROSS, iY % GUIDE_ACROSS), iHigh % (2 * GUIDE_HEIGHT_STEPS)) / 2;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The pattern's guide: its fine cells each as a block of its kind's
 // colour, lit from the upper left.  Every pixel's line of sight is
 // followed down through the cells in whole numbers, so a picture is the
@@ -174,7 +198,8 @@ void DrawGuide(CBoardPicture* pcDest, const SFinePattern* psPattern, uint8 uiTur
 			iLastX = PATTERN_SIZE * 2;
 			iLastY = PATTERN_SIZE * 2;
 			iLastZ = PATTERN_SIZE * 2;
-			for (iStep = iTop * GUIDE_HEIGHT_STEPS; iStep > 0; iStep--)
+			iStep = iTop * GUIDE_HEIGHT_STEPS;
+			while (iStep > 0)
 			{
 				//Half way down the step, so it's never on the edge of a cell.
 				iX = 2 * (2 * iScreenY + iScreenX) + 2 * iStep - 1;
@@ -182,9 +207,13 @@ void DrawGuide(CBoardPicture* pcDest, const SFinePattern* psPattern, uint8 uiTur
 				iHigh = 2 * iStep - 1;
 				x = (iX >= 0) ? iX / GUIDE_ACROSS : -1;
 				y = (iY >= 0) ? iY / GUIDE_ACROSS : -1;
+				if ((x < 0) || (y < 0))
+				{
+					break;
+				}
 				uiKind = FK_Air;
 				z = iHigh / (2 * GUIDE_HEIGHT_STEPS);
-				if ((x >= 0) && (y >= 0) && (x < PATTERN_SIZE) && (y < PATTERN_SIZE))
+				if ((x < PATTERN_SIZE) && (y < PATTERN_SIZE))
 				{
 					if (uiSlope != SLOPE_FLAT)
 					{
@@ -218,6 +247,7 @@ void DrawGuide(CBoardPicture* pcDest, const SFinePattern* psPattern, uint8 uiTur
 				iLastX = x;
 				iLastY = y;
 				iLastZ = z;
+				iStep -= GetStepsInCell(iX, iY, iHigh, uiSlope);
 			}
 		}
 	}

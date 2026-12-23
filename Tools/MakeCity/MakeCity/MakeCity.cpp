@@ -27,6 +27,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/TypeNames.h"
+#include "SiberCityLib/CityFile.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/PictureStore.h"
@@ -34,12 +35,13 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageChannel.h"
 
 
-//MakeCity [--seed <seed>] [--pictures <folder>] [--paint <most>]
+//MakeCity [--seed <seed>] [--pictures <folder>] [--paint <most>] [--out <file>]
 //
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  With a folder of pictures, the finished ones
 //are read from its folder Finished and anything wrong with them is said; with --paint, the guides, sheets and masks of
-//the first so many pictures still to make are written into it, with Pictures.txt, the list of them all.
-#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--pictures <folder>] [--paint <most>]\n"
+//the first so many pictures still to make are written into it, with Pictures.txt, the list of them all.  With --out the
+//city is written as the file the boards run it from (CityFormat.h).
+#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--pictures <folder>] [--paint <most>] [--out <file>]\n"
 
 
 struct SMakeCityOptions
@@ -47,6 +49,7 @@ struct SMakeCityOptions
 	uint32		uiSeed;
 	const char*	szPictures;
 	size		uiPaint;
+	const char*	szOut;
 };
 
 
@@ -61,6 +64,7 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	psOptions->uiSeed = 1;
 	psOptions->szPictures = NULL;
 	psOptions->uiPaint = 0;
+	psOptions->szOut = NULL;
 	for (i = 1; i + 1 < argc; i += 2)
 	{
 		if (strcmp(argv[i], "--seed") == 0)
@@ -74,6 +78,10 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 		else if (strcmp(argv[i], "--paint") == 0)
 		{
 			psOptions->uiPaint = (size)strtoul(argv[i + 1], NULL, 10);
+		}
+		else if (strcmp(argv[i], "--out") == 0)
+		{
+			psOptions->szOut = argv[i + 1];
 		}
 		else
 		{
@@ -112,6 +120,11 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	{
 		bResult = cStore.WriteForPainting(psOptions->uiPaint);
 		printf(bResult ? "%s has what's needed to paint more\n" : "%s: can't be written\n", psOptions->szPictures);
+	}
+	if (bResult && (psOptions->szOut != NULL))
+	{
+		bResult = WriteCity(&cMaker, &cStore, psOptions->szOut);
+		printf(bResult ? "%s is written\n" : "%s: can't be written\n", psOptions->szOut);
 	}
 	cStore.Kill();
 	cMaker.Kill();

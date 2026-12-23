@@ -78,6 +78,84 @@ struct SClassBlock
 };
 
 
+//The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
+//A program that doesn't know a section passes over it.
+#define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
+#define CITY_FILE_VERSION			1
+#define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
+#define CITY_SECTOR_BYTES			512
+
+#define CITY_SECTION_PATTERNS		1	//SCityPattern, by the numbers the runs have.
+#define CITY_SECTION_CLASS_BLOCKS	2	//SClassBlock.
+#define CITY_SECTION_PICTURES		3	//SCityPictureEntry, each pattern's together.
+#define CITY_SECTION_PIXELS			4	//Bytes: the pictures, packed.
+#define CITY_SECTION_REGION_INDEX	5	//SCityRegionEntry, by x + y * the header's uiRegionsAcross.
+#define CITY_SECTION_REGIONS		6	//Sectors: each region's SCityRegionColumns and then its runs.
+
+
+struct SCitySection
+{
+	uint16		uiSection;		//CITY_SECTION_...
+	uint16		uiItemBytes;
+	uint32		uiItems;
+	uint32		uiOffset;		//From the file's start.
+};
+
+
+struct SCityHeader
+{
+	uint32		uiMagic;
+	uint16		uiVersion;
+	uint16		uiSections;
+	uint32		uiSeed;
+	uint32		uiFileBytes;
+	uint16		uiWidth;			//In game cells.
+	uint16		uiDepth;
+	uint16		uiRegionsAcross;
+	uint16		uiRegionsDown;
+	uint8		uiLevels;			//The highest column's.
+	uint8		uiPad;
+	uint16		uiLargestRegion;	//The bytes of the longest region, so a place for any of them can be set aside.
+};
+
+
+#define CITY_CLASS_BLOCK_NONE		0xffff
+
+
+struct SCityPattern
+{
+	uint16		uiClassBlock;	//CITY_CLASS_BLOCK_NONE if all its fine cells are of uiOnlyClass.
+	uint8		uiOnlyClass;
+	uint8		uiPictures;
+	uint16		uiFirstPicture;
+	uint16		uiPad;
+};
+
+
+//A picture of a pattern, in one turn and on one slope.  It's PICTURE_WIDTH across.  Packed, each row that has anything in
+//it, from uiFirstRow, is the number of its spans and then for each how many clear pixels are before it, how many pixels it
+//has, and those, a colour of the board's a byte.
+struct SCityPictureEntry
+{
+	uint8		uiTurn;
+	uint8		uiSlope;
+	uint8		uiFirstRow;
+	uint8		uiRows;
+	uint8		uiHeight;		//The whole picture's, clear rows and all.
+	uint8		uiPad;
+	uint16		uiBytes;
+	uint32		uiOffset;		//From CITY_SECTION_PIXELS' start.  Two that look the same have one.
+};
+
+
+struct SCityRegionEntry
+{
+	uint16		uiSector;		//From CITY_SECTION_REGIONS' start.
+	uint16		uiRuns;
+};
+
+
+const SCityPictureEntry*	FindCityPicture(const SCityPattern* psPattern, const SCityPictureEntry* pasPictures, uint8 uiTurn, uint8 uiSlope);
 const SCityRun*	FindCityRun(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn, uint8 uiLevel);
 uint8			GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn);
 uint8			GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner);

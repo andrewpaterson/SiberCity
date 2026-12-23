@@ -274,7 +274,7 @@ void TestPictureStore(void)
 	AssertTrue(cView.Save("Output" _FS_ "Pictures" _FS_ "Junction.png"));
 	cView.Kill();
 
-	AssertTrue(cStore.WriteForPainting(1000));
+	AssertTrue(cStore.WriteForPainting(8));
 	AssertTrue(cFile.Init()->Read("Output" _FS_ "Pictures" _FS_ "Store" _FS_ "Pictures.txt"));
 	AssertTrue(cFile.Length() > 1000);
 	cFile.Kill();
@@ -323,7 +323,7 @@ void TestPictureStore(void)
 	AssertTrue(strstr(cStore.GetProblems(), "neither the tile's size") != NULL);
 
 	//What's finished needs no guide any more.
-	AssertTrue(cStore.WriteForPainting(1000));
+	AssertTrue(cStore.WriteForPainting(8));
 	szName.Init(szDirectory);
 	szName.Append(_FS_ "Guides" _FS_)->AppendHexLower(cList.Get(3)->uiHash, 16);
 	szName.Append(".png");

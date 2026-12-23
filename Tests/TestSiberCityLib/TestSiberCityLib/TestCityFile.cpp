@@ -1,0 +1,256 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/FileBasic.h"
+#include "BaseLib/FileUtil.h"
+#include "BaseLib/MemoryFile.h"
+#include "BaseLib/StdRandom.h"
+#include "SiberCityLib/CityFile.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_CITY_FILE		"Output" _FS_ "File" _FS_ "City.bin"
+#define TEST_SMALL_FILE		"Output" _FS_ "File" _FS_ "Small.bin"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The structs are what the boards' compiler lays out: nothing is where a
+// PC would pad it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityFormatSizes(void)
+{
+	AssertSize(12, sizeof(SCitySection));
+	AssertSize(28, sizeof(SCityHeader));
+	AssertSize(8, sizeof(SCityPattern));
+	AssertSize(12, sizeof(SCityPictureEntry));
+	AssertSize(4, sizeof(SCityRegionEntry));
+	AssertSize(8, offsetof(SCityPictureEntry, uiOffset));
+	AssertSize(26, offsetof(SCityHeader, uiLargestRegion));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everything read back is what was made.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
+{
+	CCityFile					cFile;
+	CBoardPicture				cPicture;
+	CBoardPicture*				pcExpected;
+	SCityRegion*				psRegion;
+	STurnedPattern				sPattern;
+	const SCityRun*				psRun;
+	const SCityPattern*			psPattern;
+	const SCityPictureEntry*	psPicture;
+	SClassBlock					sBlock;
+	size						ui;
+	size						uiWrong;
+	int32						x;
+	int32						y;
+	int32						z;
+	int32						i;
+
+	AssertTrue(WriteCity(pcMaker, pcStore, TEST_CITY_FILE));
+	cFile.Init();
+	AssertTrue(cFile.Load(TEST_CITY_FILE));
+	AssertInt(CITY_FILE_VERSION, cFile.GetHeader()->uiVersion);
+	AssertInt(3, cFile.GetHeader()->uiSeed);
+	AssertInt(256, cFile.GetHeader()->uiWidth);
+	AssertInt(192, cFile.GetHeader()->uiDepth);
+	AssertInt(16, cFile.GetHeader()->uiRegionsAcross);
+
+	uiWrong = 0;
+	for (ui = 0; ui < pcMaker->mcGrid.NumRegions(); ui++)
+	{
+		psRegion = pcMaker->mcGrid.GetRegion(ui);
+		uiWrong += (memcmp(&psRegion->sColumns, cFile.GetRegionColumns(ui), sizeof(SCityRegionColumns)) != 0) ? 1 : 0;
+		uiWrong += (memcmp(psRegion->asRuns.GetData(), cFile.GetRegionRuns(ui), psRegion->asRuns.NumElements() * sizeof(SCityRun)) != 0) ? 1 : 0;
+		AssertTrue(((const uint8*)cFile.GetRegionColumns(ui) - (const uint8*)cFile.GetHeader()) % CITY_SECTOR_BYTES == 0);
+		AssertTrue(sizeof(SCityRegionColumns) + psRegion->asRuns.NumElements() * sizeof(SCityRun) <= cFile.GetHeader()->uiLargestRegion);
+	}
+	AssertSize(0, uiWrong);
+
+	//As a board would find what's at a place, by the shared functions alone.
+	for (i = 0; i < 4000; i++)
+	{
+		x = (i * 37) % 256;
+		y = (i * 53) % 192;
+		z = i % 3;
+		ui = (size)((y >> REGION_SHIFT) * cFile.GetHeader()->uiRegionsAcross + (x >> REGION_SHIFT));
+		psRun = FindCityRun(cFile.GetRegionColumns(ui)->asColumns, cFile.GetRegionRuns(ui), (uint16)((x & 15) + (y & 15) * 16), (uint8)z);
+		sPattern = pcMaker->mcGrid.GetPattern(x, y, z);
+		uiWrong += (((psRun != NULL) ? psRun->uiPattern : PATTERN_AIR) != sPattern.uiPattern) ? 1 : 0;
+	}
+	AssertSize(0, uiWrong);
+
+	for (ui = 0; ui < pcMaker->mcPatterns.NumPatterns(); ui++)
+	{
+		psPattern = (const SCityPattern*)cFile.GetItems(CITY_SECTION_PATTERNS) + ui;
+		if (psPattern->uiClassBlock == CITY_CLASS_BLOCK_NONE)
+		{
+			uiWrong += (GetOnlyClass(pcMaker->mcPatterns.Get((uint16)ui)) != psPattern->uiOnlyClass) ? 1 : 0;
+		}
+		else
+		{
+			MakeClassBlock(pcMaker->mcPatterns.Get((uint16)ui), &sBlock);
+			uiWrong += (memcmp(&sBlock, (const SClassBlock*)cFile.GetItems(CITY_SECTION_CLASS_BLOCKS) + psPattern->uiClassBlock, sizeof(SClassBlock)) != 0) ? 1 : 0;
+		}
+	}
+	AssertSize(0, uiWrong);
+
+	cPicture.Init();
+	for (ui = 0; ui < pcMaker->mcPictures.NumPictures(); ui++)
+	{
+		psPicture = cFile.FindPicture(pcMaker->mcPictures.Get(ui)->uiPattern, pcMaker->mcPictures.Get(ui)->uiTurn, pcMaker->mcPictures.Get(ui)->uiSlope);
+		AssertNotNull((void*)psPicture);
+		cFile.Unpack(psPicture, &cPicture);
+		pcExpected = pcStore->Get(ui);
+		AssertInt(pcExpected->GetHeight(), cPicture.GetHeight());
+		uiWrong += (memcmp(pcExpected->GetRow(0), cPicture.GetRow(0), (size)cPicture.GetWidth() * cPicture.GetHeight() * sizeof(uint16)) != 0) ? 1 : 0;
+	}
+	AssertSize(0, uiWrong);
+	AssertNull((void*)cFile.FindPicture(1, 0, 7));
+	cPicture.Kill();
+	cFile.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool LoadBytes(CCityFile* pcFile, uint8* puiBytes, size uiBytes)
+{
+	CFileBasic	cFile;
+	bool		bResult;
+
+	cFile.Init(MemoryFile(puiBytes, (filePos)uiBytes));
+	bResult = pcFile->Load(&cFile);
+	cFile.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A file cut short, or with a byte of its tables changed, is refused or
+// is still good: nothing in it can lead outside it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityFileBroken(void)
+{
+	CCityMaker				cMaker;
+	CPictureStore			cStore;
+	CCityFile				cGood;
+	CCityFile				cBroken;
+	CArrayTemplate<uint8>	auiBytes;
+	CRandom					cRandom;
+	CBoardPicture			cPicture;
+	size					uiBytes;
+	size					uiTables;
+	size					uiAt;
+	size					ui;
+	size					uiRefused;
+	uint8					uiOld;
+
+	cMaker.Init();
+	cMaker.Make(2, 112, 96);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	AssertTrue(WriteCity(&cMaker, &cStore, TEST_SMALL_FILE));
+	cStore.Kill();
+	cMaker.Kill();
+	cGood.Init();
+	AssertTrue(cGood.Load(TEST_SMALL_FILE));
+	uiBytes = cGood.GetHeader()->uiFileBytes;
+	uiTables = cGood.FindSection(CITY_SECTION_CLASS_BLOCKS)->uiOffset;
+	auiBytes.Init();
+	auiBytes.AddNum(uiBytes);
+	memcpy(auiBytes.GetData(), cGood.GetHeader(), uiBytes);
+	cGood.Kill();
+
+	cBroken.Init();
+	AssertFalse(cBroken.Load("Output" _FS_ "File" _FS_ "None.bin"));
+	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes - 512));
+	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), 20));
+	AssertTrue(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+
+	cRandom.Init(5);
+	cPicture.Init();
+	uiRefused = 0;
+	for (ui = 0; ui < 400; ui++)
+	{
+		uiAt = (size)cRandom.Next(0, (ui < 200) ? 99 : (int32)uiTables - 1);
+		uiOld = *auiBytes.Get(uiAt);
+		*auiBytes.Get(uiAt) = (uint8)(uiOld ^ (1 << cRandom.Next(0, 7)));
+		if (LoadBytes(&cBroken, auiBytes.GetData(), uiBytes))
+		{
+			cBroken.Unpack((const SCityPictureEntry*)cBroken.GetItems(CITY_SECTION_PICTURES), &cPicture);
+		}
+		else
+		{
+			uiRefused++;
+		}
+		*auiBytes.Get(uiAt) = uiOld;
+	}
+	AssertTrue(uiRefused > 150);
+	cPicture.Kill();
+	cRandom.Kill();
+	cBroken.Kill();
+	auiBytes.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityFile(void)
+{
+	CFileUtil		cFileUtil;
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+
+	BeginTests();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+	AssertTrue(cFileUtil.RemoveDir("Output" _FS_ "File"));
+	AssertTrue(cFileUtil.TouchDir("Output" _FS_ "File"));
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 192);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	TestCityFormatSizes();
+	TestCityFileReadBack(&cMaker, &cStore);
+	TestCityFileBroken();
+	cStore.Kill();
+	cMaker.Kill();
+
+	ImageChannelDescriptorKill();
+	ObjectsKill(false);
+	TestStatistics();
+}
+

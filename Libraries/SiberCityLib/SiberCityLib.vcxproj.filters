@@ -24,6 +24,9 @@
     <ClCompile Include="BoardPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="CityFile.cpp">
+      <Filter>Source\Grid</Filter>
+    </ClCompile>
     <ClCompile Include="CityFormat.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>
@@ -67,6 +70,9 @@
   <ItemGroup>
     <ClInclude Include="BoardPicture.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFile.h">
+      <Filter>Source\Grid</Filter>
     </ClInclude>
     <ClInclude Include="CityFormat.h">
       <Filter>Source\Grid</Filter>

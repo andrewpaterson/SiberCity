@@ -34,6 +34,7 @@ public:
 	CPatternTable	mcPatterns;
 	CCityGrid		mcGrid;
 	CPictureList	mcPictures;
+	uint32			muiSeed;
 
 public:
 	void	Init(void);

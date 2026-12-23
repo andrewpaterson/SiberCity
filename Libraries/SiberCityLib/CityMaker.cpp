@@ -33,6 +33,7 @@ void CCityMaker::Init(void)
 	mcPatterns.Init();
 	mcGrid.Init(0, 0, &mcPatterns);
 	mcPictures.Init();
+	muiSeed = 0;
 }
 
 
@@ -64,6 +65,7 @@ void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth)
 	mcPatterns.Init();
 	mcGrid.Init(iWidth, iDepth, &mcPatterns);
 	mcPictures.Init();
+	muiSeed = uiSeed;
 
 	cPlanner.Init(&mcLayout, uiSeed);
 	cPlanner.Plan();
