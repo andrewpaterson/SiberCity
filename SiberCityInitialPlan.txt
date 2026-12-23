@@ -198,6 +198,15 @@ Answered
 - The graphics are in a `CSpriteMap` or `CTileMap` and the fine cells needed are kept sparsely and separately (you,
   2026-12-23). Both classes are `CBlockMap`s in SupportLib, which the 65 suites already compile for the W65C816; which
   of the two suits pictures that stand in front of one another is found in step 6.
+- Ground height is done as Transport Tycoon does it (you, 2026-12-23): each corner of a game cell's ground has a height,
+  neighbours sharing their corners, and a cell whose corners differ is a slope. So a game cell has a base height and a
+  slope shape, a few bits for which corners are raised; the ground's fine cells under a slope are wedges worked out from
+  the corners, not stored kind by kind; and each ground pattern has a picture for each slope shape it is used on. Wedge
+  kinds of their own are for short steep things: ramps, stairs, dropped kerbs. A building stands level, on a foundation
+  that fills the slope under it.
+- A step of ground is one fine cell, 22 cm and 6 pixels, a slope of 1 in 8 (you, 2026-12-23); hilly ground isn't the aim
+  but is bound to happen. Anything steeper is a cliff: neighbouring cells' corners don't meet there, and the drop
+  between them is a face, a retaining wall or a rock face, with pictures of its own by its height.
 - Targets: the SFT65 first, then the HCP65 at 320 by 240 (you, 2026-12-23).
 - A person is about 48 pixels high (you, 2026-12-23), which gives the sizes above.
 - A pattern is 8 fine cells high, a cube a person high (you, 2026-12-23).
