@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the night's work (N1 to N11: the layout, traffic, the road, then buildings, the other vehicles, roofs and streets), on the user's word; then the indoor props; then whichever of the later steps the user chooses
+Next: the night's work (N1 to N12: the layout, traffic, the road, then buildings, the other vehicles, roofs and streets), on the user's word; then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: the word to start the night's work; a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -374,12 +374,12 @@ Each step is finished and committed before the next, so it can stop anywhere. No
 - N10. Roofs. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with cables, a glowing
   skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not sprinkled. And a variety of
   dishes and antennas (you, 2026-12-24), beside the one of each there is now:
-  - Radar dishes: a small one on a post, a wide mesh one on a turntable, a flat bar that would turn, a large one in a
+  - Radar dishes: a small one on a post, a wide mesh one on a turntable, a flat bar that turns, a large one in a
     steel cradle, a white dome.
   - Antennas: whips in a cluster, a comb-shaped aerial, a lattice mast with guy wires and a red lamp, a drum-shaped
     relay, a ring of dipoles, a tangle of home-made aerials on flats.
   - Large ones also stand on the ground, fenced, in yards and industry. The core's are clean and large, the flats' small
-    and many. They stand still for now.
+    and many. The mesh dish and the bar turn (N12); the rest stand still.
 - N11. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
   roadworks barrier, and the weeds painted; and with them:
   - Clusters with a purpose: a bus shelter with a bench and a ticket machine, a newsstand, a noodle bar with stools, a
@@ -390,6 +390,16 @@ Each step is finished and committed before the next, so it can stop anywhere. No
   - Security: a guard booth, bollards, cameras on poles, loudspeaker horns.
   - Bulky 70s machines: a cash machine, a phone exchange cabinet, a substation behind a fence.
   - Posters, graffiti, puddles and steam, mostly where it's poorer.
+- N12. Animated props (you, 2026-12-24), drawn over the still area as people are. What draws them is made in N2, as the
+  traffic lights need it, and the first row below is done straight after N2; the others are done with what they belong
+  to.
+  - Nothing painted: neon that flickers or lights letter by letter, red beacons blinking on masts and towers, windows
+    going on and off through the night, terminal screens and rows of machine lamps, fans turning in air conditioners and
+    wall vents, steam from vents and pipes, flames in oil drums.
+  - Painted, 3 to 6 generations in all: a turning radar dish and the flat bar scanner, with the roofs (N10); a big
+    screen on a tower going through three or four pictures (N6).
+  - Each starts at its own moment, so they don't move together. They're small, and only so many are on one screen, as
+    the SFT65 and the HCP65 are to draw them later; blinking lights may be done on the HCP65 by changing its palette.
 - In N6, N10 and N11 each district has its own mix: clean and guarded in the core, crowded where the shops are, lived in
   where the housing is, heavy in industry, with trucks round industry and taxis in the dense commercial places. Some
   places are left empty, so that the busy ones show.
