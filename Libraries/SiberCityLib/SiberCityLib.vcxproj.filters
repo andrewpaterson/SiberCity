@@ -117,6 +117,9 @@
     <ClCompile Include="GroundMaker.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
+    <ClCompile Include="GroundSlabs.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="Guide.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -235,6 +238,9 @@
     </ClInclude>
     <ClInclude Include="GroundMaker.h">
       <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="GroundSlabs.h">
+      <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="Guide.h">
       <Filter>Source\Pictures</Filter>

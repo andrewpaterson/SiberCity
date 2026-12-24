@@ -159,6 +159,10 @@ SChangingPicture* CChangingPictures::Get(size uiPicture)
 	if (!psPicture->bLookedAt)
 	{
 		psPicture->bLookedAt = true;
+		if (mpcStore->HasSlab(uiPicture))
+		{
+			return NULL;
+		}
 		if (uiPicture >= mpcStore->NumPatternPictures())
 		{
 			LookAtProp(psPicture, mpcStore->GetPropPictures()->Get(uiPicture - mpcStore->NumPatternPictures()));

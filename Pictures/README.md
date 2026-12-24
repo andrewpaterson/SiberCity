@@ -50,6 +50,10 @@ is the flat picture with its columns slid up or down, so what's painted is seen 
 A tile of ground is 80 by 40, named by its kind's words, and fills the corners outside the diamond with what the next
 tiles have there. It's repeated everywhere, so it must be nearly plain.
 
+A slab, in `Grounds` too, is 240 by 120: 3 by 3 game cells of asphalt or of a yard's concrete painted together, with cracks,
+repairs, grates and puddles. `gasGroundSlabs` in `GroundSlabs.cpp` has their names and how often each is laid. Where a
+kind has slabs they're shown in place of its tile. Half are laid mirrored, so there can be no lettering on one.
+
 A prop is painted like a wall: have PixelLab's edit redraw its sheet from `PropGuides`, for 1 generation, and save it at
 the same size and under the same name in `Props`, with the background still clear. It may go a few pixels outside its
 guide. Several props' guides fit on one sheet of 256 by 256, on a dark plain background, and cost 1 generation together. The name ends in a hash of its fine cells, so a prop whose shape has changed is to paint again.

@@ -38,6 +38,7 @@ void TestStreetBuilder(void);
 void TestPictures(void);
 void TestPictureScreen(void);
 void TestFacades(void);
+void TestGroundSlabs(void);
 void TestCityFile(void);
 void TestCityArea(void);
 void TestAreaChanges(void);
@@ -69,6 +70,7 @@ static const STestSuite	gasSuites[] =
 	{"TestPictures",	TestPictures},
 	{"TestPictureScreen",	TestPictureScreen},
 	{"TestFacades",	TestFacades},
+	{"TestGroundSlabs",	TestGroundSlabs},
 	{"TestCityFile",	TestCityFile},
 	{"TestCityArea",	TestCityArea},
 	{"TestAreaChanges",	TestAreaChanges},

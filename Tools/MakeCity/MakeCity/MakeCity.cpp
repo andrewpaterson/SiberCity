@@ -304,7 +304,7 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, psOptions->szPictures);
 	if (psOptions->szPictures != NULL)
 	{
-		printf("%d of %d pictures are finished\n%s", (int)cStore.NumFinished(), (int)cStore.NumPictures(), cStore.GetProblems());
+		printf("%d of %d pictures are finished\n%s", (int)cStore.NumFinished(), (int)cStore.NumToPaint(), cStore.GetProblems());
 		cPeople.Init(psOptions->szPictures);
 		printf("%s", cPeople.GetProblems());
 		cPeople.Kill();

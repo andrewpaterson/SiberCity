@@ -492,7 +492,7 @@ void CCityWindow::ShowStatus(void)
 	mcSimulation.AppendTime(&szStatus);
 	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(miSpeed)->Append(": ");
 	szStatus.Append((uint64)(mcSimulation.NumDoing(PD_ToWork) + mcSimulation.NumDoing(PD_ToHome)))->Append(" of ")->Append((uint64)mcSimulation.NumPeople())->Append(" people out   ");
-	szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumPictures())->Append(" pictures finished");
+	szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumToPaint())->Append(" pictures finished");
 	if (mbBoard)
 	{
 		szStatus.Append("   320 by 240, doubled");

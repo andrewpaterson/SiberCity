@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __PICTURE_STORE_H__
 #define __PICTURE_STORE_H__
 #include "Facades.h"
+#include "GroundSlabs.h"
 #include "Guide.h"
 #include "PictureList.h"
 #include "PropPictures.h"
@@ -40,8 +41,19 @@ struct SStoredPicture
 };
 
 
+//A picture of the list's with its ground another's.
+struct SSlabPicture
+{
+	size	uiPicture;
+	size	uiPart;			//CGroundSlabs'.
+};
+
+
 //The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.  After those
 //are the props' (CPropPictures), whether or not the city has any of them.
+//
+//Last are the pictures of ground with a slab's part on it, one for each picture and part that come together in the city.
+//Only FindShownCell gives one of these; FindCell gives the list's.
 //
 //A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
 //whole sheet the tile was painted in, which the tile is cut out of by the sheet's mask, any more of it staying as its
@@ -53,10 +65,14 @@ protected:
 	CCityGrid*							mpcGrid;
 	CPictureList*						mpcList;
 	CPropPictures						mcProps;
-	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them, and then as mcProps has.
+	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them, as mcProps has, and then as masSlabPictures.
 	SBoardPalette						msPalette;		//The HCP65's, chosen from the pictures and the people's.
 	bool								mbPalette;		//It has been, and the pictures are in it.
 	CFacades							mcFacades;		//The guides' painted walls and ground.
+	CGroundSlabs						mcSlabs;
+	CArrayTemplate<SSlabPicture>		masSlabPictures;
+	CHashMapTemplate<uint64, uint32>	mcSlabIndices;	//By GetSlabKey.
+	CArrayTemplate<uint16>				mauiSlabKinds;	//Of each of the list's, the kind of its ground that has slabs, or air.
 	CChars								mszDirectory;
 	CChars								mszProblems;	//A line for each finished picture that something is wrong with.
 
@@ -76,16 +92,19 @@ public:
 	const SBoardPalette*	GetPalette(EBoard eBoard);
 	bool			IsFinished(size uiPicture);
 	bool			IsGround(size uiPicture);
+	bool			HasSlab(size uiPicture);
 	bool			HasWall(size uiPicture);
 	bool			HasFan(size uiPicture);
 	void			DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn);
 	size			NumFinished(void);
+	size			NumToPaint(void);
 	const char*		GetProblems(void);
 
 	void			AppendName(CChars* pszDest, size uiPicture);
 	bool			SaveFinished(size uiPicture, CColourPicture* pcColours);
 	bool			WriteForPainting(size uiMost);
 	bool			FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
+	bool			FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
 	void			FindProp(int32 x, int32 y, const SCityProp* psProp, size* puiPicture, SInt32Vec2* psPlace);
 	void			DrawProps(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
 	void			DrawProps(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
@@ -98,6 +117,11 @@ protected:
 	void			ChoosePalette(void);
 	void			MakeBoardPictures(EBoard eBoard);
 	bool			LoadFinished(size uiPicture);
+	void			MakeSlabPictures(void);
+	uint16			FindSlabKind(size uiPicture);
+	size			FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel);
+	uint64			GetSlabKey(size uiPicture, size uiPart);
+	size			GetFirstSlab(void);
 	void			GetSides(size uiPicture, uint16* puiEast, uint16* puiSouth);
 	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture);
 	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);

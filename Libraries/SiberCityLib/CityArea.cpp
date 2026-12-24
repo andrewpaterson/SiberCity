@@ -213,7 +213,7 @@ void CCityArea::AddColumn(int32 x, int32 y)
 	for (iLevel = 0; iLevel < iLevels; iLevel++)
 	{
 		sCell.Init(x, y, iLevel);
-		if (mpcStore->FindCell(x, y, iLevel, &uiPicture, &sPlace))
+		if (mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
 		{
 			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
 			AddPicture(uiPicture, sPlace, (x + y) * PATTERN_SIZE * DEPTH_UNITS, sCell);

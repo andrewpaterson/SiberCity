@@ -79,7 +79,7 @@ static const SFanPlace		gasFanPlaces[] =
 // A style's name is its sheet's, and a kind's its ground's.
 //
 //////////////////////////////////////////////////////////////////////////
-static void GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName)
+void GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName)
 {
 	pszDest->Init(szDirectory);
 	pszDest->Append(_FS_)->Append(szFolder)->Append(_FS_)->Append(szName)->Append(".png");
@@ -237,6 +237,8 @@ bool WriteFacadeSheets(const char* szPictures)
 void CFacades::Init(const char* szDirectory)
 {
 	masFacades.Init();
+	mpasLaid = NULL;
+	muiLaidKind = 0;
 	masGrounds.Init();
 	masFans.Init();
 	if (szDirectory != NULL)
@@ -556,6 +558,11 @@ bool CFacades::GetGround(uint16 uiKind, int32 x, int32 y, ARGB32* psDest)
 {
 	size	ui;
 
+	if ((mpasLaid != NULL) && (uiKind == muiLaidKind))
+	{
+		*psDest = mpasLaid[y * GROUND_WIDTH + x];
+		return true;
+	}
 	for (ui = 0; ui < masGrounds.NumElements(); ui++)
 	{
 		if (masGrounds.Get(ui)->uiKind == uiKind)
@@ -565,5 +572,18 @@ bool CFacades::GetGround(uint16 uiKind, int32 x, int32 y, ARGB32* psDest)
 		}
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Has a kind be other ground than its own, GROUND_WIDTH by GROUND_HEIGHT
+// pixels that outlive its use, until it's called with NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::LayGround(uint16 uiKind, const ARGB32* pasPixels)
+{
+	muiLaidKind = uiKind;
+	mpasLaid = pasPixels;
 }
 

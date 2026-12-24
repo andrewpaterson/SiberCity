@@ -60,9 +60,136 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 		psStored->cColours.Draw(pcProp, 0, 0);
 		psStored->bFinished = mcProps.Get(ui)->bFinished;
 	}
+	MakeSlabPictures();
 	mbPalette = false;
 	MakeBoardPictures(BD_SFT65);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every part of a slab there is on any of the list's pictures of ground.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::MakeSlabPictures(void)
+{
+	SStoredPicture*	psStored;
+	STurnedPattern	sPattern;
+	SSlabPicture	sSlab;
+	uint64			uiKey;
+	uint32			uiIndex;
+	size			ui;
+	int32			iLevel;
+	int32			x;
+	int32			y;
+
+	mcSlabs.Init(mszDirectory.Empty() ? NULL : mszDirectory.Text());
+	masSlabPictures.Init();
+	mcSlabIndices.Init();
+	mauiSlabKinds.Init();
+	for (ui = 0; ui < NumPatternPictures(); ui++)
+	{
+		*mauiSlabKinds.Add() = FindSlabKind(ui);
+	}
+
+	for (y = 0; (mcSlabs.NumParts() != 0) && (y < mpcGrid->GetDepth()); y++)
+	{
+		for (x = 0; x < mpcGrid->GetWidth(); x++)
+		{
+			iLevel = mpcGrid->GetGroundLevel(x, y);
+			sPattern = mpcGrid->GetPattern(x, y, iLevel);
+			if (sPattern.uiPattern != PATTERN_AIR)
+			{
+				sSlab.uiPicture = GetIndex(FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y)));
+				sSlab.uiPart = FindSlabPart(sSlab.uiPicture, x, y, iLevel);
+				uiKey = GetSlabKey(sSlab.uiPicture, sSlab.uiPart);
+				if ((sSlab.uiPart != SLAB_NONE) && (mcSlabIndices.Get(&uiKey) == NULL))
+				{
+					uiIndex = (uint32)masSlabPictures.NumElements();
+					mcSlabIndices.Put(&uiKey, &uiIndex);
+					masSlabPictures.Add(&sSlab);
+				}
+			}
+		}
+	}
+
+	for (ui = 0; ui < masSlabPictures.NumElements(); ui++)
+	{
+		sSlab = *masSlabPictures.Get(ui);
+		psStored = masPictures.Add();
+		psStored->cColours.Init();
+		mcFacades.LayGround(*mauiSlabKinds.Get(sSlab.uiPicture), mcSlabs.Get(sSlab.uiPart));
+		DrawGuideOf(&psStored->cColours, sSlab.uiPicture);
+		psStored->bFinished = true;
+	}
+	mcFacades.LayGround(FK_Air, NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of what can be seen from above in a picture of the list's, the kind that
+// has slabs.  A finished picture's ground stays as it was painted.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CPictureStore::FindSlabKind(size uiPicture)
+{
+	const SFinePattern*	psPattern;
+	uint16				uiKind;
+	int32				x;
+	int32				y;
+	int32				z;
+
+	if (!IsFinished(uiPicture))
+	{
+		psPattern = mpcGrid->GetPatterns()->Get(mpcList->Get(uiPicture)->uiPattern);
+		for (y = 0; y < PATTERN_SIZE; y++)
+		{
+			for (x = 0; x < PATTERN_SIZE; x++)
+			{
+				uiKind = FK_Air;
+				for (z = PATTERN_SIZE - 1; (z >= 0) && (uiKind == FK_Air); z--)
+				{
+					uiKind = psPattern->auiKinds[GetFineIndex(x, y, z)];
+				}
+				if (mcSlabs.HasSlabs(uiKind))
+				{
+					return uiKind;
+				}
+			}
+		}
+	}
+	return FK_Air;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// SLAB_NONE for what isn't open ground.
+//
+//////////////////////////////////////////////////////////////////////////
+size CPictureStore::FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel)
+{
+	uint16	uiKind;
+
+	uiKind = *mauiSlabKinds.Get(uiPicture);
+	if ((uiKind == FK_Air) || (iLevel != mpcGrid->GetGroundLevel(x, y)) || (mpcGrid->GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR))
+	{
+		return SLAB_NONE;
+	}
+	return mcSlabs.Find(uiKind, x, y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CPictureStore::GetSlabKey(size uiPicture, size uiPart) { return (uint64)uiPicture << 32 | (uint32)uiPart; }
+size CPictureStore::NumToPaint(void) { return GetFirstSlab(); }
+size CPictureStore::GetFirstSlab(void) { return masPictures.NumElements() - masSlabPictures.NumElements(); }
+bool CPictureStore::HasSlab(size uiPicture) { return uiPicture >= GetFirstSlab(); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -139,6 +266,10 @@ void CPictureStore::Kill(void)
 	}
 	masPictures.Kill();
 	mcProps.Kill();
+	mauiSlabKinds.Kill();
+	mcSlabIndices.Kill();
+	masSlabPictures.Kill();
+	mcSlabs.Kill();
 	mcFacades.Kill();
 	mszProblems.Kill();
 	mszDirectory.Kill();
@@ -210,6 +341,7 @@ CBoardPicture* CPictureStore::Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Ground with a slab on it isn't counted: it was never a guide to paint.
 //
 //////////////////////////////////////////////////////////////////////////
 size CPictureStore::NumFinished(void)
@@ -218,7 +350,7 @@ size CPictureStore::NumFinished(void)
 	size	uiFinished;
 
 	uiFinished = 0;
-	for (ui = 0; ui < masPictures.NumElements(); ui++)
+	for (ui = 0; ui < GetFirstSlab(); ui++)
 	{
 		uiFinished += IsFinished(ui) ? 1 : 0;
 	}
@@ -366,6 +498,31 @@ bool CPictureStore::FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, S
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same, but ground that has slabs is the picture of it with the part of
+// one that's laid there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace)
+{
+	uint64	uiKey;
+	size	uiPart;
+
+	if (!FindCell(x, y, iLevel, puiPicture, psPlace))
+	{
+		return false;
+	}
+	uiPart = FindSlabPart(*puiPicture, x, y, iLevel);
+	if (uiPart != SLAB_NONE)
+	{
+		uiKey = GetSlabKey(*puiPicture, uiPart);
+		*puiPicture = GetFirstSlab() + *mcSlabIndices.Get(&uiKey);
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The same of a prop that's in the column.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -442,7 +599,7 @@ void CPictureStore::DrawCell(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int
 	SInt32Vec2	sPlace;
 	size		uiPicture;
 
-	if (FindCell(x, y, iLevel, &uiPicture, &sPlace))
+	if (FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
 	{
 		pcDest->Draw(Get(uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
 	}
@@ -459,7 +616,7 @@ void CPictureStore::DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, in
 	SInt32Vec2	sPlace;
 	size		uiPicture;
 
-	if (FindCell(x, y, iLevel, &uiPicture, &sPlace))
+	if (FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
 	{
 		pcDest->Draw(GetColours(uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
 	}
@@ -566,6 +723,10 @@ void CPictureStore::DrawDepths(CDepthPicture* pcDest, size uiPicture)
 	CColourPicture	cGuide;
 	SCityPicture*	psPicture;
 
+	if (HasSlab(uiPicture))
+	{
+		uiPicture = masSlabPictures.Get(uiPicture - GetFirstSlab())->uiPicture;
+	}
 	if (uiPicture >= NumPatternPictures())
 	{
 		mcProps.DrawDepths(pcDest, uiPicture - NumPatternPictures());

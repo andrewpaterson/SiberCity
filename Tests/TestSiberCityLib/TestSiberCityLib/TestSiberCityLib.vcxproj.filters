@@ -75,6 +75,9 @@
     <ClCompile Include="TestFacades.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="TestGroundSlabs.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="TestFinePattern.cpp">
       <Filter>Source\Cells</Filter>
     </ClCompile>

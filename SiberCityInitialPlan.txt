@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the night's work, started 2026-12-24 on the user's word (N1, N2 and N12's first row done; then N3 to N11); then the indoor props; then whichever of the later steps the user chooses
+Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N3 and N12's first row done; then N4 to N11); then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -332,6 +332,9 @@ Each step is finished and committed before the next, so it can stop anywhere. No
   one asphalt tile is repeated in every game cell, so its few flecks make a pattern and the rest is flat grey. The
   concept art's road is the same grey but has slab joints, cracks, dark repairs, grates, hazard stripes and wet patches
   with neon in them.
+  - Done 2026-12-24, 5 generations: slabs 3 game cells across, four of asphalt and two of a yard's concrete, each also
+    laid mirrored. Which a cell shows is a sum on its place alone (`CGroundSlabs`), so the city has no more patterns
+    than it had and the board can do the same sum.
 - N4. Twelve directions, one every 30 degrees on the ground. The grid's in-between directions at 45 are straight up,
   down and across the screen, and a turning vehicle would line up with them; at 30 and 60 it never does. The saloon
   first, seen going round a corner, before the van, the truck and the first car. The 8 new views of each are 4 mirrored

@@ -82,6 +82,7 @@
     <ClCompile Include="TestCityPlanner.cpp" />
     <ClCompile Include="TestCityRecords.cpp" />
     <ClCompile Include="TestFacades.cpp" />
+    <ClCompile Include="TestGroundSlabs.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestGroundMaker.cpp" />
     <ClCompile Include="TestPeoplePictures.cpp" />

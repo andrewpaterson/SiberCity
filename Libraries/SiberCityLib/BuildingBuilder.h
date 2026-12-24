@@ -117,6 +117,9 @@ protected:
 };
 
 
+int32	GetChance(int32 x, int32 y, int32 iWhat);
+
+
 extern const SLotPlan	gasLotPlans[];
 
 

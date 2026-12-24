@@ -82,6 +82,8 @@ protected:
 	CArrayTemplate<SFacade>			masFacades;
 	CArrayTemplate<SPaintedGround>	masGrounds;
 	CArrayTemplate<SPaintedFan>		masFans;
+	const ARGB32*					mpasLaid;		//Ground that's laid over muiLaidKind's own, or NULL.
+	uint16							muiLaidKind;
 
 public:
 	void			Init(const char* szDirectory);
@@ -94,6 +96,7 @@ public:
 	bool			HasFan(const uint16* puiKinds);
 	void			TurnFans(int32 iTurn);
 	bool			GetGround(uint16 uiKind, int32 x, int32 y, ARGB32* psDest);
+	void			LayGround(uint16 uiKind, const ARGB32* pasPixels);
 
 protected:
 	void			AddSheets(const char* szDirectory);
@@ -103,6 +106,7 @@ protected:
 };
 
 
+void	GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName);
 size	NumBuildingStyles(void);
 void	GetFacadeKinds(const SFinePattern* psPattern, ECitySide eSide, uint16* puiDest);
 void	DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle);
