@@ -312,6 +312,13 @@ Each step is finished and committed before the next, so it can stop anywhere. No
 - N7. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
   roadworks barrier, and the weeds painted. More of them in the core and where the shops are.
 
+To look into as well:
+
+- The road's texture needs work (you, 2026-12-24); the faults and the cure are looked into when the work starts. Seen so
+  far: one asphalt tile is repeated in every game cell, so its few flecks make a pattern and the rest is flat grey. The
+  concept art's road is the same grey but has slab joints, cracks, dark repairs, grates, hazard stripes and wet patches
+  with neon in them.
+
 Settled for it (you, 2026-12-24):
 
 - Vehicles drive tonight, before anything else is done, and on the left.
