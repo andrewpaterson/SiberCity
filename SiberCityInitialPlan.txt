@@ -1,6 +1,6 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the night's work (N1 to N12: the layout, traffic, the road, then buildings, the other vehicles, roofs and streets), on the user's word; then the indoor props; then whichever of the later steps the user chooses
-Waiting on the user: the word to start the night's work; a verdict on the crowd and the vehicles; the other questions
+Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 and N2 done; then N12's unpainted things that change, N3 to N11); then the indoor props; then whichever of the later steps the user chooses
+Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
 ======================
@@ -292,7 +292,7 @@ The night's work (planned 2026-12-24, started that night)
 
 Each step is finished and committed before the next, so it can stop anywhere. Nothing starts until you say so.
 
-- N1. The layout, before anything else (you, 2026-12-24):
+- N1 (done 2026-12-24). The layout, before anything else (you, 2026-12-24):
   - Height. The tall buildings are great but hide the streets and the detail. At most 6 over 5 storeys, a number that's
     easily changed, right at the back; all the rest 1 to 5, mostly 2 to 4. Seed 1 has 337 over 5 storeys, of 580.
   - Back to front. The city is only ever seen from one angle, so what's dense goes to the back of the map, its north
@@ -321,10 +321,13 @@ Each step is finished and committed before the next, so it can stop anywhere. No
     and leads to one.
   - An alley is only seen where what's in front of it is low, set back or has a gap, and a yard is seen well, so most of
     the detail goes in the yards.
-- N2. Driving, with the vehicles there are and nothing painted. Lanes on the left, along the road graph's edges, in from
-  and out by the 69 roads that leave the city; queues; turns at junctions; the traffic lights working; stopping for
-  them, for people on crossings and for one another. Vehicles are drawn over the area as people are, and hidden by what
-  is in front of them.
+- N2 (done 2026-12-24). Driving, with the vehicles there are and nothing painted. Lanes on the left, along the road
+  graph's edges, in from and out by the roads that leave the city; queues; turns at junctions; the traffic lights
+  working; stopping for them, for people on crossings and for one another. Vehicles are drawn over the area as people
+  are, and hidden by what is in front of them. As built: 400 or so of them. Lights where a main road meets another: the
+  main road's green, the other's, then everyone stops and people cross all ways at once, as whoever turned was kept
+  waiting by the crowd when they shared a green. Without lights people go first, until a vehicle has waited 5 seconds.
+  A vehicle goes into a junction only once its way across is free, so none ever stops in one.
 - N3. The road's texture (you, 2026-12-24: it needs work). The faults and the cure are looked into then. Seen so far:
   one asphalt tile is repeated in every game cell, so its few flecks make a pattern and the rest is flat grey. The
   concept art's road is the same grey but has slab joints, cracks, dark repairs, grates, hazard stripes and wet patches

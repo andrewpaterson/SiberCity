@@ -19,7 +19,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
-#include "SiberCityLib/AreaPeople.h"
+#include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
@@ -405,13 +405,13 @@ int32 CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore
 // afterwards as it was.  Someone whose way is empty isn't out.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestAreaPeople(void)
+void TestAreaMovers(void)
 {
 	CCityMaker				cMaker;
 	CPictureStore			cStore;
 	CCitySimulation			cSimulation;
 	CPeoplePictures			cPictures;
-	CAreaPeople				cPeople;
+	CAreaMovers				cMovers;
 	CFootPaths				cPaths;
 	CArrayTemplate<uint32>	auiBefore;
 	Ptr<CCityArea>			pArea;
@@ -433,10 +433,10 @@ void TestAreaPeople(void)
 	cPaths.Init();
 	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
 	cSimulation.Init();
-	cSimulation.Make(&cMaker, 0, 1);
+	cSimulation.Make(&cMaker, 0, 1, 0);
 	psPerson = cSimulation.GetPerson(0);
 	cPictures.Init(NULL);
-	cPeople.Init(NULL);
+	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160, BD_Max);
 	sKeep.Init(4, 4);
 
@@ -445,8 +445,8 @@ void TestAreaPeople(void)
 	AssertTrue(pArea->Show(sCell, 40));
 	KeepColours(pArea->GetImage(), &auiBefore);
 	psPerson->sPlace.Init(64 * PATTERN_SIZE * WALK_UNITS, 48 * PATTERN_SIZE * WALK_UNITS, 0);
-	cPeople.Draw(pArea->GetImage(), pArea, &cSimulation);
-	AssertSize(0, cPeople.NumSeen());
+	cMovers.Draw(pArea->GetImage(), pArea, &cSimulation);
+	AssertSize(0, cMovers.NumSeen());
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	auiBefore.Kill();
 
@@ -465,16 +465,16 @@ void TestAreaPeople(void)
 				AssertTrue(pArea->Show(sCell, 40));
 				KeepColours(pArea->GetImage(), &auiBefore);
 				psPerson->sPlace = cPaths.GetSpot(sCell, sKeep);
-				sFeet = GetPersonPlace(pArea, psPerson->sPlace);
+				sFeet = GetMoverPlace(pArea, psPerson->sPlace);
 				AssertTrue((abs(sFeet.x - 80) <= CELL_HALF_WIDTH) && (abs(sFeet.y - 80) <= 2 * CELL_HALF_HEIGHT));
-				cPeople.Forget();
-				cPeople.Draw(pArea->GetImage(), pArea, &cSimulation);
-				AssertSize(1, cPeople.NumSeen());
+				cMovers.Forget();
+				cMovers.Draw(pArea->GetImage(), pArea, &cSimulation);
+				AssertSize(1, cMovers.NumSeen());
 				iChanged = CountChangedColours(pArea->GetImage(), &auiBefore);
 				AssertTrue(iChanged <= iDrawn);
 				iWhole += (iChanged > iDrawn * 9 / 10) ? 1 : 0;
 				iTried++;
-				cPeople.Erase(pArea->GetImage());
+				cMovers.Erase(pArea->GetImage());
 				AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 				auiBefore.Kill();
 			}
@@ -494,8 +494,8 @@ void TestAreaPeople(void)
 			AssertTrue(pArea->Show(sCell, 40));
 			KeepColours(pArea->GetImage(), &auiBefore);
 			psPerson->sPlace.Init((sCell.x * PATTERN_SIZE + 4) * WALK_UNITS, (sCell.y * PATTERN_SIZE + 4) * WALK_UNITS, (cMaker.mcGrid.GetGroundHeight(sCell.x, sCell.y) + 2) * WALK_UNITS);
-			cPeople.Forget();
-			cPeople.Draw(pArea->GetImage(), pArea, &cSimulation);
+			cMovers.Forget();
+			cMovers.Draw(pArea->GetImage(), pArea, &cSimulation);
 			AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 			auiBefore.Kill();
 			iInside++;
@@ -504,7 +504,7 @@ void TestAreaPeople(void)
 	AssertTrue(iInside > 3);
 
 	pArea = NULL;
-	cPeople.Kill();
+	cMovers.Kill();
 	cPictures.Kill();
 	cSimulation.Kill();
 	cPaths.Kill();
@@ -527,7 +527,7 @@ void TestCitySimulation(void)
 	TestFootPathsSpots();
 	TestSimulationDay();
 	TestSimulationSame();
-	TestAreaPeople();
+	TestAreaMovers();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

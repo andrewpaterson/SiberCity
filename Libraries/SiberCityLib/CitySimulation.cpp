@@ -46,6 +46,7 @@ void CCitySimulation::Init(void)
 
 	mpcCity = NULL;
 	mcPaths.Init();
+	mcTraffic.Init();
 	masPeople.Init();
 	mcRandom.Init(0);
 	miDay = 1;
@@ -72,6 +73,7 @@ void CCitySimulation::Kill(void)
 	}
 	mcRandom.Kill();
 	masPeople.Kill();
+	mcTraffic.Kill();
 	mcPaths.Kill();
 	mpcCity = NULL;
 }
@@ -83,7 +85,7 @@ void CCitySimulation::Kill(void)
 // begins on the first day at iMinute, with everyone where they'd be.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySimulation::Make(CCityMaker* pcCity, int32 iMinute, size uiMost)
+void CCitySimulation::Make(CCityMaker* pcCity, int32 iMinute, size uiMost, size uiVehiclesMost)
 {
 	size	ui;
 
@@ -94,6 +96,7 @@ void CCitySimulation::Make(CCityMaker* pcCity, int32 iMinute, size uiMost)
 	mcRandom.Kill();
 	mcRandom.Init(pcCity->muiSeed);
 	mcPaths.Make(&pcCity->mcLayout, &pcCity->mcGrid);
+	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost);
 	AddPeople(uiMost);
 	for (ui = 0; ui < masPeople.NumElements(); ui++)
 	{
@@ -108,6 +111,7 @@ void CCitySimulation::Make(CCityMaker* pcCity, int32 iMinute, size uiMost)
 //////////////////////////////////////////////////////////////////////////
 size CCitySimulation::NumPeople(void) const { return masPeople.NumElements(); }
 SCityPerson* CCitySimulation::GetPerson(size uiPerson) { return masPeople.Get(uiPerson); }
+CCityTraffic* CCitySimulation::GetTraffic(void) { return &mcTraffic; }
 size CCitySimulation::NumDoing(EPersonDoing eDoing) const { return auiDoing[eDoing]; }
 int32 CCitySimulation::GetDay(void) const { return miDay; }
 int32 CCitySimulation::GetMinute(void) const { return miMinute; }
@@ -347,6 +351,48 @@ void CCitySimulation::TakeStep(SCityPerson* psPerson)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they're at a kerb and can't cross the road yet.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCitySimulation::MustWait(SCityPerson* psPerson)
+{
+	return ((size)psPerson->uiStep + 1 < psPerson->asWay.NumElements()) && !mcTraffic.CanCross(*psPerson->asWay.Get(psPerson->uiStep), *psPerson->asWay.Get(psPerson->uiStep + 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who's on the crossings, and who has just been let onto one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySimulation::TellTraffic(void)
+{
+	SCityPerson*	psPerson;
+	SInt32Vec2		sCell;
+	SInt32Vec2		sGoing;
+	size			ui;
+
+	mcTraffic.ClearPeople();
+	for (ui = 0; ui < masPeople.NumElements(); ui++)
+	{
+		psPerson = masPeople.Get(ui);
+		if (!psPerson->asWay.IsEmpty())
+		{
+			//The next they're in, which is after the one they're stepping into if they're already there.
+			sCell.Init(psPerson->sPlace.x / TRAFFIC_CELL, psPerson->sPlace.y / TRAFFIC_CELL);
+			sGoing.Init(psPerson->sNext.x / TRAFFIC_CELL, psPerson->sNext.y / TRAFFIC_CELL);
+			if ((sCell.x == sGoing.x) && (sCell.y == sGoing.y) && (mcTraffic.IsOnCrossing(sCell)) && ((size)psPerson->uiStep + 1 < psPerson->asWay.NumElements()))
+			{
+				sGoing = *psPerson->asWay.Get(psPerson->uiStep + 1);
+			}
+			mcTraffic.AddPerson(sCell, sGoing);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Along the way by as much as iPace.  A step to one side is made with the
 // step on, so a distance is the longer of the two ways.
 //
@@ -365,6 +411,10 @@ void CCitySimulation::Walk(SCityPerson* psPerson, int32 iPace)
 			psPerson->sPlace = psPerson->sNext;
 			psPerson->uiWalked += (uint32)iFar;
 			iPace -= iFar;
+			if (MustWait(psPerson))
+			{
+				return;
+			}
 			TakeStep(psPerson);
 		}
 		else
@@ -379,7 +429,7 @@ void CCitySimulation::Walk(SCityPerson* psPerson, int32 iPace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A twentieth of a second of walking.
+// A twentieth of a second of walking and driving.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCitySimulation::Tick(void)
@@ -410,6 +460,9 @@ void CCitySimulation::Tick(void)
 			}
 		}
 	}
+
+	TellTraffic();
+	mcTraffic.Tick();
 
 	miTick++;
 	if (miTick == SIMULATION_TICKS_IN_MINUTE)

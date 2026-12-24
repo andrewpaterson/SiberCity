@@ -36,7 +36,7 @@
     <ClCompile Include="AreaDepths.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
-    <ClCompile Include="AreaPeople.cpp">
+    <ClCompile Include="AreaMovers.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="BoardPalette.cpp">
@@ -90,6 +90,9 @@
     <ClCompile Include="CitySimulation.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityTraffic.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="ColourPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -135,12 +138,15 @@
     <ClCompile Include="StreetBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="VehiclePictures.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaDepths.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
-    <ClInclude Include="AreaPeople.h">
+    <ClInclude Include="AreaMovers.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="BoardPalette.h">
@@ -194,6 +200,9 @@
     <ClInclude Include="CitySimulation.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="CityTraffic.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="ColourPicture.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
@@ -241,6 +250,9 @@
     </ClInclude>
     <ClInclude Include="StreetBuilder.h">
       <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="VehiclePictures.h">
+      <Filter>Source\Area</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

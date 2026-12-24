@@ -73,6 +73,7 @@
     <ClCompile Include="TestBuildingBuilder.cpp" />
     <ClCompile Include="TestCityArea.cpp" />
     <ClCompile Include="TestCitySimulation.cpp" />
+    <ClCompile Include="TestCityTraffic.cpp" />
     <ClCompile Include="TestCityFile.cpp" />
     <ClCompile Include="TestCityGrid.cpp" />
     <ClCompile Include="TestCityLayout.cpp" />

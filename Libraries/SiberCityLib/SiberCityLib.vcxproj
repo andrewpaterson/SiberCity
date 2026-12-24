@@ -20,7 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AreaDepths.cpp" />
-    <ClCompile Include="AreaPeople.cpp" />
+    <ClCompile Include="AreaMovers.cpp" />
     <ClCompile Include="BoardPalette.cpp" />
     <ClCompile Include="BoardPicture.cpp" />
     <ClCompile Include="BoardWeaver.cpp" />
@@ -38,6 +38,7 @@
     <ClCompile Include="CityRecords.cpp" />
     <ClCompile Include="CityReport.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
+    <ClCompile Include="CityTraffic.cpp" />
     <ClCompile Include="ColourPicture.cpp" />
     <ClCompile Include="Facades.cpp" />
     <ClCompile Include="FineKind.cpp" />
@@ -53,10 +54,11 @@
     <ClCompile Include="Props.cpp" />
     <ClCompile Include="RoadGraph.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
+    <ClCompile Include="VehiclePictures.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaDepths.h" />
-    <ClInclude Include="AreaPeople.h" />
+    <ClInclude Include="AreaMovers.h" />
     <ClInclude Include="BoardPalette.h" />
     <ClInclude Include="BoardPicture.h" />
     <ClInclude Include="BoardWeaver.h" />
@@ -74,6 +76,7 @@
     <ClInclude Include="CityRecords.h" />
     <ClInclude Include="CityReport.h" />
     <ClInclude Include="CitySimulation.h" />
+    <ClInclude Include="CityTraffic.h" />
     <ClInclude Include="ColourPicture.h" />
     <ClInclude Include="Facades.h" />
     <ClInclude Include="FineKind.h" />
@@ -90,6 +93,7 @@
     <ClInclude Include="Props.h" />
     <ClInclude Include="RoadGraph.h" />
     <ClInclude Include="StreetBuilder.h" />
+    <ClInclude Include="VehiclePictures.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{5B0C2F64-8D17-4A3E-9C52-7E4B1D90A6F3}</ProjectGuid>

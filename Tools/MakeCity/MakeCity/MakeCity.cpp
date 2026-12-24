@@ -28,7 +28,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/TypeNames.h"
-#include "SiberCityLib/AreaPeople.h"
+#include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityFile.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityReport.h"
@@ -241,7 +241,7 @@ static bool PaintScreen(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOp
 static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptions* psOptions)
 {
 	CCitySimulation		cSimulation;
-	CAreaPeople			cPeople;
+	CAreaMovers			cMovers;
 	Ptr<CCityArea>		pArea;
 	char				szFileName[1024];
 	int32				iFrame;
@@ -250,16 +250,16 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 
 	cSimulation.Init();
 	cSimulation.Make(pcMaker, psOptions->iMinute);
-	cPeople.Init(psOptions->szPictures);
+	cMovers.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y, BD_Max);
 	bResult = pArea->Show(psOptions->sView, CITY_LEVELS_MAX);
 	iFrame = 0;
 	do
 	{
-		cPeople.Draw(pArea->GetImage(), pArea, &cSimulation);
+		cMovers.Draw(pArea->GetImage(), pArea, &cSimulation);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
-		cPeople.Erase(pArea->GetImage());
+		cMovers.Erase(pArea->GetImage());
 		for (iTick = 0; iTick < MAKE_CITY_VIEW_TICKS; iTick++)
 		{
 			cSimulation.Tick();
@@ -269,7 +269,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	while (bResult && (iFrame < psOptions->iFrames));
 	printf(bResult ? "%s has the view\n" : "%s: can't be written\n", psOptions->szViewTo);
 	pArea = NULL;
-	cPeople.Kill();
+	cMovers.Kill();
 	cSimulation.Kill();
 	return bResult;
 }

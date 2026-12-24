@@ -1,0 +1,192 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "CityLayout.h"
+#include "VehiclePictures.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures)
+{
+	int32	iKind;
+	int32	i;
+
+	for (iKind = 0; iKind < VK_Max; iKind++)
+	{
+		for (i = 0; i < VEHICLE_HEADINGS; i++)
+		{
+			maasPictures[iKind][i].cColours.Init();
+			maasPictures[iKind][i].cDepths.Init();
+			maasPictures[iKind][i].sCorner.Init(0, 0);
+		}
+		for (i = 0; i < CS_Max; i++)
+		{
+			JoinHalves(pcProps, pcPictures, (uint8)iKind, (ECitySide)i);
+			DrawDepths(&maasPictures[iKind][i * 3], pcProps, (uint8)iKind, (uint8)(i * 3));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::Kill(void)
+{
+	int32	iKind;
+	int32	i;
+
+	for (iKind = 0; iKind < VK_Max; iKind++)
+	{
+		for (i = 0; i < VEHICLE_HEADINGS; i++)
+		{
+			maasPictures[iKind][i].cDepths.Kill();
+			maasPictures[iKind][i].cColours.Kill();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A heading there's no picture of is shown as the nearest there is.
+//
+//////////////////////////////////////////////////////////////////////////
+SVehiclePicture* CVehiclePictures::Get(uint8 uiKind, uint8 uiHeading)
+{
+	if (maasPictures[uiKind][uiHeading].cColours.GetWidth() == 0)
+	{
+		uiHeading = (uint8)((uiHeading + 1) / 3 * 3 % VEHICLE_HEADINGS);
+	}
+	return &maasPictures[uiKind][uiHeading];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nose is turned to the side it's going to, and the tail, in the game
+// cell behind, the other way.  The nearer of the two is drawn last.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, ECitySide eSide)
+{
+	const SPropShape*	psShape;
+	SPropPicture*		apsHalves[2];
+	SVehiclePicture*	psPicture;
+	SInt32Vec3			sFine;
+	SInt32Vec2			asPlaces[2];
+	SInt32Vec2			sStep;
+	SInt32Vec2			sHigh;
+	uint8				uiTurn;
+	int32				i;
+	int32				iFirst;
+
+	psPicture = &maasPictures[uiKind][eSide * 3];
+	sStep = GetSideStep(eSide);
+	for (i = 0; i < 2; i++)
+	{
+		uiTurn = (uint8)((eSide + i * 2) & 3);
+		psShape = pcProps->Get((uint16)(PR_CarNose + uiKind * 2 + i));
+		apsHalves[i] = pcPictures->Get(pcPictures->Find((uint16)(PR_CarNose + uiKind * 2 + i), uiTurn));
+
+		//The middle is where the two cells meet, half way along that side.
+		sFine.Init(psShape->asHomes[uiTurn].x - PATTERN_SIZE / 2, psShape->asHomes[uiTurn].y - PATTERN_SIZE / 2, 0);
+		sFine.x += ((i == 0) ? sStep.x : -sStep.x) * PATTERN_SIZE / 2;
+		sFine.y += ((i == 0) ? sStep.y : -sStep.y) * PATTERN_SIZE / 2;
+		asPlaces[i] = GetFineScreenPlace(sFine);
+		asPlaces[i].Init(asPlaces[i].x + apsHalves[i]->sCorner.x, asPlaces[i].y + apsHalves[i]->sCorner.y);
+	}
+
+	psPicture->sCorner.Init(Lesser(asPlaces[0].x, asPlaces[1].x), Lesser(asPlaces[0].y, asPlaces[1].y));
+	sHigh.x = Greater(asPlaces[0].x + apsHalves[0]->cColours.GetWidth(), asPlaces[1].x + apsHalves[1]->cColours.GetWidth());
+	sHigh.y = Greater(asPlaces[0].y + apsHalves[0]->cColours.GetHeight(), asPlaces[1].y + apsHalves[1]->cColours.GetHeight());
+	psPicture->cColours.Kill();
+	psPicture->cColours.Init(sHigh.x - psPicture->sCorner.x, sHigh.y - psPicture->sCorner.y);
+	iFirst = (sStep.x + sStep.y > 0) ? 1 : 0;
+	for (i = 0; i < 2; i++)
+	{
+		psPicture->cColours.Draw(&apsHalves[i ^ iFirst]->cColours, asPlaces[i ^ iFirst].x - psPicture->sCorner.x, asPlaces[i ^ iFirst].y - psPicture->sCorner.y);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near each pixel is, as if the vehicle were a plain box: the nearest
+// place in the box on that pixel's line of sight, or its middle's where
+// the picture is a little bigger than the box.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::DrawDepths(SVehiclePicture* psPicture, CPropTable* pcProps, uint8 uiKind, uint8 uiHeading)
+{
+	const SPropShape*	psShape;
+	float				fForwardX;
+	float				fForwardY;
+	float				fLength;
+	float				fWidth;
+	float				fAcross;
+	float				fDown;
+	float				fX;
+	float				fY;
+	float				fHigh;
+	int32				iNear;
+	int32				x;
+	int32				y;
+
+	psShape = pcProps->Get((uint16)(PR_CarNose + uiKind * 2));
+	fWidth = (float)Lesser(psShape->asSizes[0].x, psShape->asSizes[0].y) / 2.0f;
+	fLength = (float)PATTERN_SIZE;
+	fForwardX = sinf((float)uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS);
+	fForwardY = -cosf((float)uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS);
+	psPicture->cDepths.Kill();
+	psPicture->cDepths.Init(psPicture->cColours.GetWidth(), psPicture->cColours.GetHeight());
+	for (y = 0; y < psPicture->cColours.GetHeight(); y++)
+	{
+		for (x = 0; x < psPicture->cColours.GetWidth(); x++)
+		{
+			if (psPicture->cColours.Get(x, y) == COLOUR_CLEAR)
+			{
+				continue;
+			}
+
+			//In fine cells: what x - y is there, and what x + y would be on the road.
+			fAcross = (float)(psPicture->sCorner.x + x) * (float)PATTERN_SIZE / (float)CELL_HALF_WIDTH;
+			fDown = (float)(psPicture->sCorner.y + y) * (float)PATTERN_SIZE / (float)CELL_HALF_HEIGHT;
+			for (iNear = 2 * PATTERN_SIZE; iNear > -2 * PATTERN_SIZE; iNear--)
+			{
+				fX = ((float)iNear + fAcross) / 2.0f;
+				fY = ((float)iNear - fAcross) / 2.0f;
+				fHigh = ((float)iNear - fDown) * (float)CELL_HALF_HEIGHT / (float)(PATTERN_SIZE * FINE_HEIGHT);
+				if ((fabsf(fX * fForwardX + fY * fForwardY) <= fLength) && (fabsf(fX * fForwardY - fY * fForwardX) <= fWidth) && (fHigh >= 0.0f) && (fHigh <= (float)psShape->iHeight))
+				{
+					break;
+				}
+			}
+			iNear = (iNear == -2 * PATTERN_SIZE) ? 0 : iNear;
+			psPicture->cDepths.Set(x, y, (uint16)(VEHICLE_DEPTH_MIDDLE + iNear * DEPTH_UNITS));
+		}
+	}
+}
+

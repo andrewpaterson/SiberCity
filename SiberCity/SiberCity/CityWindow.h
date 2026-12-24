@@ -22,7 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_WINDOW_H__
 #include "InputLib/Input.h"
 #include "InputLib/NativeInput.h"
-#include "SiberCityLib/AreaPeople.h"
+#include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
@@ -52,7 +52,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen, with the people
-//who are walking there drawn over it each time they move (CAreaPeople).
+//who are walking there drawn over it each time they move (CAreaMovers).
 //
 //A press on the map chooses the area.  The cursor keys move it, Page Up and Page Down show more and fewer of the city's
 //levels, Z goes between the area at its own size and what the HCP65's screen shows of it, twice the size, M goes
@@ -72,7 +72,7 @@ protected:
 	CCityMaker					mcMaker;		//These four aren't objects.
 	CPictureStore				mcStore;
 	CCitySimulation				mcSimulation;
-	CAreaPeople					mcPeople;
+	CAreaMovers					mcMovers;
 	Ptr<CWindow>				mpWindow;
 	Ptr<CFontColours>			mpFontColours;
 	Ptr<CWindowTheme>			mpTheme;
@@ -121,7 +121,7 @@ protected:
 	void	MakeCity(void);
 	void	ShowArea(void);
 	void	Simulate(int64 iMilliseconds);
-	void	ShowPeople(void);
+	void	ShowMovers(void);
 	void	SetSpeed(int32 iSpeed);
 	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);
 	void	MarkMap(void);

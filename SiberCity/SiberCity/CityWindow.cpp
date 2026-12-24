@@ -69,7 +69,7 @@ void CCityWindow::Init(void)
 	mcMaker.Init();
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, NULL);
 	mcSimulation.Init();
-	mcPeople.Init(NULL);
+	mcMovers.Init(&mcMaker.mcGrid, &mcStore, NULL);
 	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
 	miLevels = CITY_WINDOW_ALL_LEVELS;
 	miStartMinute = CITY_WINDOW_START_MINUTE;
@@ -209,7 +209,7 @@ void CCityWindow::Class(void)
 	U_Data(CCityMaker, mcMaker);
 	U_Data(CPictureStore, mcStore);
 	U_Data(CCitySimulation, mcSimulation);
-	U_Data(CAreaPeople, mcPeople);
+	U_Data(CAreaMovers, mcMovers);
 	M_Pointer(mpWindow);
 	M_Pointer(mpFontColours);
 	M_Pointer(mpTheme);
@@ -252,7 +252,7 @@ void CCityWindow::Free(void)
 	{
 		mcComponentInput.Kill();
 	}
-	mcPeople.Kill();
+	mcMovers.Kill();
 	mcSimulation.Kill();
 	mcStore.Kill();
 	mcMaker.Kill();
@@ -344,7 +344,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 				mcSimulation.Tick();
 			}
 		}
-		ShowPeople();
+		ShowMovers();
 		if (mcSimulation.GetMinute() != iMinute)
 		{
 			ShowStatus();
@@ -358,10 +358,10 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 // The area itself isn't drawn again.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::ShowPeople(void)
+void CCityWindow::ShowMovers(void)
 {
-	mcPeople.Erase(mpShown);
-	mcPeople.Draw(mpShown, mpArea, &mcSimulation);
+	mcMovers.Erase(mpShown);
+	mcMovers.Draw(mpShown, mpArea, &mcSimulation);
 	mpShown->Changed();
 	mpAreaCanvas->Invalidate();
 }
@@ -376,14 +376,14 @@ void CCityWindow::ShowPeople(void)
 void CCityWindow::MakeCity(void)
 {
 	mpArea = NULL;
-	mcPeople.Kill();
+	mcMovers.Kill();
 	mcSimulation.Kill();
 	mcStore.Kill();
 	mcMaker.Make(muiSeed);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
 	mcSimulation.Init();
 	mcSimulation.Make(&mcMaker, miStartMinute);
-	mcPeople.Init(CITY_WINDOW_PICTURES);
+	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
 	ShowArea();
 }
 
@@ -407,8 +407,8 @@ void CCityWindow::ShowArea(void)
 	mpArea->Show(msMiddle, miLevels);
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
 	mpShown = mpAreaDraw->GetCel()->GetSourceImage();
-	mcPeople.Forget();
-	ShowPeople();
+	mcMovers.Forget();
+	ShowMovers();
 	MarkMap();
 	ShowStatus();
 }

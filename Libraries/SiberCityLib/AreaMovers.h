@@ -18,20 +18,24 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#ifndef __AREA_PEOPLE_H__
-#define __AREA_PEOPLE_H__
+#ifndef __AREA_MOVERS_H__
+#define __AREA_MOVERS_H__
 #include "CityArea.h"
 #include "PeoplePictures.h"
+#include "VehiclePictures.h"
 
 
-struct SAreaPerson
+//Someone or a vehicle in the area, as it's to be drawn.
+struct SAreaMover
 {
-	SCityPerson*	psPerson;
+	CColourPicture*	pcPicture;
+	CDepthPicture*	pcDepths;	//A vehicle's, or NULL: a person is all as near as their feet.
+	SInt32Vec2		sCorner;	//Where the picture's upper left is on the area.
 	int32			iDepth;		//As CAreaDepths'.
 };
 
 
-//A pixel of the area that someone is drawn over, as it was.
+//A pixel of the area that one is drawn over, as it was.
 struct SCoveredPixel
 {
 	uint16		uiX;
@@ -40,17 +44,19 @@ struct SCoveredPixel
 };
 
 
-//The people of a city drawn over a picture of an area of it, behind whatever is in front of them.  Only the pixels they
-//cover are kept, and put back before they're drawn again, so the area itself is still drawn only once.
-class CAreaPeople
+//What moves in a city, its people and its vehicles, drawn over a picture of an area of it, behind whatever is in front of
+//them.  Only the pixels they cover are kept, and put back before they're drawn again, so the area itself is still drawn
+//only once.
+class CAreaMovers
 {
 protected:
-	CPeoplePictures					mcPictures;
-	CArrayTemplate<SAreaPerson>		masSeen;		//The farthest first.
+	CPeoplePictures					mcPeople;
+	CVehiclePictures				mcVehicles;
+	CArrayTemplate<SAreaMover>		masSeen;		//The farthest first.
 	CArrayTemplate<SCoveredPixel>	masCovered;
 
 public:
-	void	Init(const char* szDirectory);
+	void	Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szDirectory);
 	void	Kill(void);
 
 	void	Forget(void);
@@ -59,12 +65,15 @@ public:
 	size	NumSeen(void) const;
 
 protected:
-	void	Find(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic);
+	void	AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover);
+	bool	IsNear(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 };
 
 
-SInt32Vec2	GetPersonPlace(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
+SInt32Vec2	GetMoverPlace(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 
 
-#endif // __AREA_PEOPLE_H__
+#endif // __AREA_MOVERS_H__
 

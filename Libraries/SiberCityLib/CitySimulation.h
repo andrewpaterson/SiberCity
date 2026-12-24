@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_SIMULATION_H__
 #include "BaseLib/StdRandom.h"
 #include "CityMaker.h"
+#include "CityTraffic.h"
 #include "FootPaths.h"
 
 
@@ -66,8 +67,8 @@ struct SCityPerson
 };
 
 
-//What goes on in a city: people live in its homes, walk to work in the morning and walk back.  The same city always goes
-//the same way.  It only reads the city.
+//What goes on in a city: people live in its homes, walk to work in the morning and walk back, and vehicles
+//drive about (CCityTraffic).  The same city always goes the same way.  It only reads the city.
 //
 //It's the PC's, to try the city with: how the machines with a W65C816 do it is still to be planned.
 class CCitySimulation
@@ -75,6 +76,7 @@ class CCitySimulation
 protected:
 	CCityMaker*						mpcCity;
 	CFootPaths						mcPaths;
+	CCityTraffic					mcTraffic;
 	CRandom							mcRandom;
 	CArrayTemplate<SCityPerson>		masPeople;
 	int32							miDay;			//From 1.
@@ -86,12 +88,13 @@ public:
 	void			Init(void);
 	void			Kill(void);
 
-	void			Make(CCityMaker* pcCity, int32 iMinute, size uiMost = SIMULATION_PEOPLE_MOST);
+	void			Make(CCityMaker* pcCity, int32 iMinute, size uiMost = SIMULATION_PEOPLE_MOST, size uiVehiclesMost = TRAFFIC_VEHICLES_MOST);
 	void			Tick(void);
 
 	size			NumPeople(void) const;
 	SCityPerson*	GetPerson(size uiPerson);
 	size			NumDoing(EPersonDoing eDoing) const;
+	CCityTraffic*	GetTraffic(void);
 	int32			GetDay(void) const;
 	int32			GetMinute(void) const;
 	void			AppendTime(CChars* pszDest) const;
@@ -104,6 +107,8 @@ protected:
 	bool			SetOff(SCityPerson* psPerson, EPersonDoing eDoing);
 	void			Walk(SCityPerson* psPerson, int32 iPace);
 	void			TakeStep(SCityPerson* psPerson);
+	bool			MustWait(SCityPerson* psPerson);
+	void			TellTraffic(void);
 };
 
 

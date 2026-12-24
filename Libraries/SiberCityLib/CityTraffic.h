@@ -1,0 +1,203 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_TRAFFIC_H__
+#define __CITY_TRAFFIC_H__
+#include "BaseLib/ArrayTemplate.h"
+#include "BaseLib/StdRandom.h"
+#include "BaseLib/Int32Vec2.h"
+#include "BaseLib/Int32Vec3.h"
+#include "CityFormat.h"
+#include "FootPaths.h"
+
+
+class CCityMaker;
+
+
+#define TRAFFIC_CELL				(PATTERN_SIZE * WALK_UNITS)		//A game cell, in the units everything here is in.
+#define TRAFFIC_VEHICLES_MOST		1000
+#define TRAFFIC_LANES				2		//Each way, at most.
+#define TRAFFIC_CROSSING_VEHICLES	8		//In a junction at once, at most.
+#define VEHICLE_HEADINGS			12		//Ways a vehicle may point, clockwise from north, 30 degrees apart.
+
+
+//In the order their props are.
+enum EVehicleKind
+{
+	VK_Car,
+	VK_Saloon,
+	VK_Van,
+	VK_Truck,
+
+	VK_Max,
+};
+
+
+struct SVehicleKind
+{
+	const char*	szName;
+	int32		iLength;		//The room it takes on the road.
+	int32		iPace;			//Of 100: how fast it goes, against the road's usual.
+	int32		iPick;			//Of 100 vehicles.
+};
+
+
+enum ETrafficLight
+{
+	TL_Green,
+	TL_Amber,
+	TL_Red,
+};
+
+
+//One lane from a junction, or the city's edge, to the next, along x or y.  Vehicles are on it in a line, by their
+//middles.
+struct STrafficLane
+{
+	uint16		uiFrom;			//Junctions.  CITY_NONE: it comes in from outside the city, or goes out of it.
+	uint16		uiTo;
+	uint8		uiSide;			//ECitySide: the way it goes.
+	uint8		uiKind;			//ECityGround.
+	uint8		uiLane;			//0 is by the kerb.
+	uint8		uiPad;
+	int32		iLength;
+	SInt32Vec2	sStart;
+	uint16		uiFirst;		//The vehicle furthest along it, and the last to come onto it.  CITY_NONE if there are none.
+	uint16		uiLast;
+};
+
+
+//Where roads meet: the square both cover, with the places people cross at its sides.
+struct STrafficJunction
+{
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sHalf;									//From its middle to its sides.
+	bool		bLights;
+	int32		iLightsAt;								//How far ahead of the others' its lights are, in ticks.
+	bool		bMainAlongX;							//Its larger road is, whose light is green for longer.
+	uint16		aauiIn[CS_Max][TRAFFIC_LANES];			//The lanes on each side of it that come in, and that go out.
+	uint16		aauiOut[CS_Max][TRAFFIC_LANES];
+	uint16		auiVehicles[TRAFFIC_CROSSING_VEHICLES];	//Those let in, until their backs are out of it.
+	int32		iVehicles;
+	int32		aaiPeople[CS_Max][2];					//How many people are on the crossing at each side, or have still to go
+														//over it: where vehicles come in, and where they go out.
+	int32		aiWaited[CS_Max];						//How long a vehicle has waited to go over it.
+};
+
+
+struct SCityVehicle
+{
+	uint8		uiKind;			//EVehicleKind.
+	uint8		uiColours;		//Which of its kind's colours.
+	uint8		uiHeading;		//Of VEHICLE_HEADINGS.
+	bool		bCrossing;		//It's in a junction, between uiLane and uiNext.
+	bool		bLetIn;			//It has the next junction's leave to cross it.
+	bool		bBraking;
+	uint16		uiLane;			//CITY_NONE: it isn't in the city.
+	uint16		uiNext;			//The lane it takes at the end of this one, CITY_NONE if it leaves the city there.
+	uint16		uiAhead;		//Who's in front of it and behind it in its lane.
+	uint16		uiBehind;
+	uint16		uiLeaving;		//The junction it's still partly in, or CITY_NONE.
+	int32		iAlong;			//How far its middle is along the lane, or the way across the junction.
+	int32		iSpeed;			//A tick.
+	int32		iPace;
+	SInt32Vec3	sPlace;			//Its middle, on the road's surface.
+};
+
+
+//The traffic of a city: vehicles that come in by the roads that leave it, drive about on the left and leave again.
+//
+//Each keeps behind the one ahead, and stops at a junction until it has leave to cross: its light is green, nobody is on
+//the crossings it goes over, no one else in the junction is in its way and there's room where it's going.  So nothing
+//ever stops in a junction.  People ask before they step onto a crossing (CanCross), and don't get leave while a vehicle
+//has it.
+//
+//It only reads the city, and the same city always has the same traffic.
+class CCityTraffic
+{
+protected:
+	CCityMaker*							mpcCity;
+	CFootPaths*							mpcPaths;
+	CRandom								mcRandom;
+	CArrayTemplate<STrafficLane>		masLanes;
+	CArrayTemplate<STrafficJunction>	masJunctions;
+	CArrayTemplate<SCityVehicle>		masVehicles;
+	CArrayTemplate<uint16>				mauiCrossings;	//By game cell: which junction's, and which of its sides, or CITY_NONE.
+	CArrayTemplate<uint16>				mauiNodes;		//Each road graph node's junction, or CITY_NONE.
+	int32								miTick;
+
+public:
+	void				Init(void);
+	void				Kill(void);
+
+	void				Make(CCityMaker* pcCity, CFootPaths* pcPaths, size uiMost);
+	void				Tick(void);
+
+	void				ClearPeople(void);
+	void				AddPerson(SInt32Vec2 sCell, SInt32Vec2 sGoing);
+	bool				IsOnCrossing(SInt32Vec2 sCell);
+	bool				CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+
+	size				NumVehicles(void) const;
+	SCityVehicle*		GetVehicle(size uiVehicle);
+	size				NumLanes(void) const;
+	STrafficLane*		GetLane(size uiLane);
+	size				NumJunctions(void) const;
+	STrafficJunction*	GetJunction(size uiJunction);
+	ETrafficLight		GetLight(STrafficJunction* psJunction, ECitySide eSide);
+	bool				FindLight(int32 x, int32 y, ECitySide eSide, ETrafficLight* peLight);
+
+protected:
+	void				AddJunctions(void);
+	void				AddLanes(size uiNode, ECitySide eSide);
+	void				MarkCrossings(size uiJunction);
+	uint16				GetCrossing(SInt32Vec2 sCell);
+	uint16				GetDrivableEdge(size uiNode, ECitySide eSide);
+	void				AddVehicles(size uiMost);
+	void				AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
+	void				RemoveVehicle(SCityVehicle* psVehicle);
+	void				ComeIn(SCityVehicle* psVehicle);
+	void				PickNext(SCityVehicle* psVehicle);
+
+	void				Drive(SCityVehicle* psVehicle);
+	int32				GetRoom(SCityVehicle* psVehicle);
+	bool				AskToCross(SCityVehicle* psVehicle);
+	bool				IsInTheWay(uint16 uiFrom, uint16 uiTo, uint16 uiOtherFrom, uint16 uiOtherTo);
+	bool				HasRoom(uint16 uiLane, int32 iLength);
+	void				LetIn(SCityVehicle* psVehicle);
+	void				MoveOn(SCityVehicle* psVehicle);
+	void				Leave(SCityVehicle* psVehicle);
+	void				SetPlace(SCityVehicle* psVehicle);
+
+	SInt32Vec2			GetLanePlace(uint16 uiLane, int32 iAlong);
+	int32				GetWayLength(uint16 uiFrom, uint16 uiTo);
+	SInt32Vec2			GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, int32 iLength, SInt32Vec2* psHeading);
+	uint16				GetIndex(SCityVehicle* psVehicle);
+};
+
+
+uint8	GetNearestHeading(int32 x, int32 y);
+
+
+extern const SVehicleKind	gasVehicleKinds[];
+
+
+#endif // __CITY_TRAFFIC_H__
+
