@@ -372,7 +372,14 @@ Each step is finished and committed before the next, so it can stop anywhere. No
   bus, an ambulance and a rubbish truck, in that order. The bus is longer than two game cells and needs a little more
   code.
 - N10. Roofs. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with cables, a glowing
-  skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not sprinkled.
+  skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not sprinkled. And a variety of
+  dishes and antennas (you, 2026-12-24), beside the one of each there is now:
+  - Radar dishes: a small one on a post, a wide mesh one on a turntable, a flat bar that would turn, a large one in a
+    steel cradle, a white dome.
+  - Antennas: whips in a cluster, a comb-shaped aerial, a lattice mast with guy wires and a red lamp, a drum-shaped
+    relay, a ring of dipoles, a tangle of home-made aerials on flats.
+  - Large ones also stand on the ground, fenced, in yards and industry. The core's are clean and large, the flats' small
+    and many. They stand still for now.
 - N11. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
   roadworks barrier, and the weeds painted; and with them:
   - Clusters with a purpose: a bus shelter with a bench and a ticket machine, a newsstand, a noodle bar with stools, a
