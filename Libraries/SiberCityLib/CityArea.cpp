@@ -158,35 +158,57 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A sprite, if any of it is on the image.  iDepth is that of the corner the
+// picture's depths are from.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::AddPicture(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth)
+{
+	CColourPicture*	pcColours;
+
+	pcColours = mpcStore->GetColours(uiPicture);
+	if ((iTop < (int32)mpImage->GetHeight()) && (iTop + pcColours->GetHeight() > 0) && (iLeft < (int32)mpImage->GetWidth()) && (iLeft + pcColours->GetWidth() > 0))
+	{
+		mpSprites->AddSprite(GetCel(uiPicture), iLeft, iTop);
+		mcDepths.Add(uiPicture, iLeft, iTop, iDepth);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Sprites for the levels of a column that are on the image, from its
-// foundation up.  The levels shown are those from the ground.
+// foundation up, and for what stands on each.  The levels shown are those
+// from the ground.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddColumn(int32 x, int32 y)
 {
-	SCityPicture*	psPicture;
-	STurnedPattern	sPattern;
-	SInt32Vec2		sPlace;
-	int32			iTop;
-	int32			iHeight;
-	int32			iLevels;
-	int32			iLevel;
+	SCityProp*	psProp;
+	SInt32Vec2	sCity;
+	SInt32Vec2	sPlace;
+	SInt32Vec3	sFine;
+	size		uiPicture;
+	size		uiProps;
+	int32		iLevels;
+	int32		iLevel;
 
-	sPlace = GetPlace(x, y, mpcGrid->GetBase(x, y));
+	sCity = GetPlace(0, 0, 0);
+	uiProps = mpcGrid->GetProps(x, y, &psProp);
 	iLevels = Lesser(mpcGrid->GetGroundLevel(x, y) + miLevels, mpcGrid->GetLevels(x, y));
 	for (iLevel = 0; iLevel < iLevels; iLevel++)
 	{
-		sPattern = mpcGrid->GetPattern(x, y, iLevel);
-		if (sPattern.uiPattern != PATTERN_AIR)
+		if (mpcStore->FindCell(x, y, iLevel, &uiPicture, &sPlace))
 		{
-			iHeight = GetPictureHeight(mpcGrid->GetSlope(x, y));
-			iTop = sPlace.y - iLevel * LEVEL_HEIGHT + 2 * CELL_HALF_HEIGHT - iHeight;
-			if ((iTop < (int32)mpImage->GetHeight()) && (iTop + iHeight > 0))
-			{
-				psPicture = mpcStore->FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y));
-				mpSprites->AddSprite(GetCel(mpcStore->GetIndex(psPicture)), sPlace.x - CELL_HALF_WIDTH, iTop);
-				mcDepths.Add(mpcStore->GetIndex(psPicture), sPlace.x - CELL_HALF_WIDTH, iTop, (x + y) * PATTERN_SIZE * DEPTH_UNITS);
-			}
+			AddPicture(uiPicture, sCity.x + sPlace.x, sCity.y + sPlace.y, (x + y) * PATTERN_SIZE * DEPTH_UNITS);
+		}
+		while ((uiProps > 0) && (psProp->uiLevel == iLevel))
+		{
+			mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
+			sFine = mpcGrid->GetPropPlace(x, y, psProp);
+			AddPicture(uiPicture, sCity.x + sPlace.x, sCity.y + sPlace.y, (sFine.x + sFine.y) * DEPTH_UNITS);
+			psProp++;
+			uiProps--;
 		}
 	}
 }
@@ -196,7 +218,8 @@ void CCityArea::AddColumn(int32 x, int32 y)
 //
 // Draws the area with a game cell in the middle of it, and iLevels of the
 // city's levels.  Every column that could be on the image is looked at:
-// those below its bottom edge are in it by as much as they're tall.
+// those below its bottom edge are in it by as much as they're tall, and
+// what stands on them is.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels)
@@ -213,7 +236,7 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels)
 	//How far x - y, and x + y to the back and to the front, can be from the middle's, in game cells.
 	iAcross = (int32)mpImage->GetWidth() / 2 / CELL_HALF_WIDTH + 2;
 	iUp = ((int32)mpImage->GetHeight() / 2 + CITY_HEIGHTS_MOST * FINE_HEIGHT) / CELL_HALF_HEIGHT + 3;
-	iDown = ((int32)mpImage->GetHeight() / 2 + CITY_HEIGHTS_MOST * FINE_HEIGHT + iLevels * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
+	iDown = ((int32)mpImage->GetHeight() / 2 + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iLevels + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
 
 	mcDepths.Clear();
 	mpSprites->Clear();

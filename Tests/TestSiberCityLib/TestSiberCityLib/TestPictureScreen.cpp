@@ -67,6 +67,7 @@ void TestPictureScreenDrawn(void)
 			for (z = 0; z < cMaker.mcGrid.GetLevels(x, y); z++)
 			{
 				cStore.DrawCell(&cExpected, sCorner.x, sCorner.y, x, y, z);
+				cStore.DrawProps(&cExpected, sCorner.x, sCorner.y, x, y, z);
 			}
 		}
 	}

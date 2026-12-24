@@ -35,7 +35,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 // every column of the city in turn.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawExpectedArea(CCityMaker* pcMaker, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, uint16 uiBehind)
+void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, uint16 uiBehind)
 {
 	SInt32Vec2	sNorth;
 	int32		x;
@@ -45,13 +45,14 @@ void DrawExpectedArea(CCityMaker* pcMaker, CPictureStore* pcStore, Ptr<CCityArea
 	pcDest->Init((int32)pArea->GetImage()->GetWidth(), (int32)pArea->GetImage()->GetHeight());
 	pcDest->Fill(uiBehind);
 	sNorth = pArea->GetPlace(0, 0, 0);
-	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	for (y = 0; y < pcGrid->GetDepth(); y++)
 	{
-		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		for (x = 0; x < pcGrid->GetWidth(); x++)
 		{
-			for (z = 0; z < Lesser(pcMaker->mcGrid.GetLevels(x, y), pcMaker->mcGrid.GetGroundLevel(x, y) + pArea->GetLevels()); z++)
+			for (z = 0; z < Lesser(pcGrid->GetLevels(x, y), pcGrid->GetGroundLevel(x, y) + pArea->GetLevels()); z++)
 			{
 				pcStore->DrawCell(pcDest, sNorth.x, sNorth.y, x, y, z);
+				pcStore->DrawProps(pcDest, sNorth.x, sNorth.y, x, y, z);
 			}
 		}
 	}
@@ -116,7 +117,7 @@ void TestCityAreaDrawn(void)
 		AssertInt(160, sPlace.x);
 		AssertInt(100, sPlace.y);
 		AssertTrue(pArea->NumSprites() > 10);
-		DrawExpectedArea(&cMaker, &cStore, pArea, &cExpected, 0);
+		DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected, 0);
 		AssertInt(0, CountDifferentPixels(pArea->GetImage(), &cExpected));
 		cExpected.Kill();
 	}
@@ -170,7 +171,7 @@ void TestCityAreaDrop(void)
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
 	AssertTrue(pArea->Show(sMiddle, 1));
-	DrawExpectedArea(&cMaker, &cStore, pArea, &cExpected, 0x1000);
+	DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected, 0x1000);
 	iHoles = 0;
 	for (y = 0; y < cExpected.GetHeight(); y++)
 	{

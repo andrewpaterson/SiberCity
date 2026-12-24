@@ -33,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory)
 {
 	SStoredPicture*	psStored;
+	CColourPicture*	pcProp;
 	size			ui;
 
 	mpcGrid = pcGrid;
@@ -48,6 +49,16 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 		psStored->cColours.Init();
 		DrawGuideOf(&psStored->cColours, ui);
 		psStored->bFinished = (szDirectory != NULL) && LoadFinished(ui);
+	}
+	mcProps.Init(pcGrid->GetPropTable(), szDirectory);
+	mszProblems.Append(mcProps.GetProblems());
+	for (ui = 0; ui < mcProps.NumPictures(); ui++)
+	{
+		psStored = masPictures.Add();
+		pcProp = &mcProps.Get(ui)->cColours;
+		psStored->cColours.Init(pcProp->GetWidth(), pcProp->GetHeight());
+		psStored->cColours.Draw(pcProp, 0, 0);
+		psStored->bFinished = mcProps.Get(ui)->bFinished;
 	}
 	mbPalette = false;
 	MakeBoardPictures(BD_SFT65);
@@ -127,6 +138,7 @@ void CPictureStore::Kill(void)
 		masPictures.Get(ui)->cColours.Kill();
 	}
 	masPictures.Kill();
+	mcProps.Kill();
 	mcFacades.Kill();
 	mszProblems.Kill();
 	mszDirectory.Kill();
@@ -142,6 +154,8 @@ void CPictureStore::Kill(void)
 CColourPicture* CPictureStore::GetColours(size uiPicture) { return &masPictures.Get(uiPicture)->cColours; }
 bool CPictureStore::IsFinished(size uiPicture) { return masPictures.Get(uiPicture)->bFinished; }
 size CPictureStore::NumPictures(void) const { return masPictures.NumElements(); }
+size CPictureStore::NumPatternPictures(void) const { return mpcList->NumPictures(); }
+CPropPictures* CPictureStore::GetPropPictures(void) { return &mcProps; }
 SCityPicture* CPictureStore::FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope) { return mpcList->Find(uiPattern, uiTurn, uiSlope); }
 size CPictureStore::GetIndex(SCityPicture* psPicture) { return (size)(psPicture - mpcList->Get(0)); }
 const char* CPictureStore::GetProblems(void) { return mszProblems.Text(); }
@@ -352,6 +366,72 @@ bool CPictureStore::FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, S
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same of a prop that's in the column.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::FindProp(int32 x, int32 y, const SCityProp* psProp, size* puiPicture, SInt32Vec2* psPlace)
+{
+	size	uiPicture;
+
+	uiPicture = mcProps.Find(psProp->uiProp, psProp->uiPlace >> PROP_TURN_SHIFT);
+	*puiPicture = NumPatternPictures() + uiPicture;
+	*psPlace = GetFineScreenPlace(mpcGrid->GetPropPlace(x, y, psProp));
+	psPlace->x += mcProps.Get(uiPicture)->sCorner.x;
+	psPlace->y += mcProps.Get(uiPicture)->sCorner.y;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The props that stand on one level of a column, once that level is
+// drawn, as DrawCell does it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawProps(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		if (psProp->uiLevel == iLevel)
+		{
+			FindProp(x, y, psProp, &uiPicture, &sPlace);
+			pcDest->Draw(Get(uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
+		}
+		psProp++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same in full colour.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawProps(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		if (psProp->uiLevel == iLevel)
+		{
+			FindProp(x, y, psProp, &uiPicture, &sPlace);
+			pcDest->Draw(GetColours(uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
+		}
+		psProp++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A game cell's picture onto one whose (iLeft, iTop) is where the city's
 // northern corner is.  Cells are drawn from the farthest to the nearest,
 // and each column from the ground up.
@@ -426,6 +506,11 @@ void CPictureStore::DrawDepths(CDepthPicture* pcDest, size uiPicture)
 	CColourPicture	cGuide;
 	SCityPicture*	psPicture;
 
+	if (uiPicture >= NumPatternPictures())
+	{
+		mcProps.DrawDepths(pcDest, uiPicture - NumPatternPictures());
+		return;
+	}
 	cGuide.Init();
 	psPicture = mpcList->Get(uiPicture);
 	DrawGuide(&cGuide, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL, pcDest);
@@ -552,8 +637,8 @@ bool CPictureStore::WriteText(const char* szName, CChars* psz)
 // first uiMost that aren't finished, in Guides the guide, in Sheets it
 // among its neighbours, and in Masks white where the sheet is to be
 // painted; Pictures.txt, every picture in the order to make them, with
-// what PixelLab is told; and Palette.gpl, the board's colours.  A
-// finished picture's guide, sheet and mask are taken away, and no other
+// what PixelLab is told, and every prop; the props' sheets in PropGuides;
+// and Palette.gpl, the board's colours.  A finished picture's guide, sheet and mask are taken away, and no other
 // file is, as someone may have work in the folders.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -634,7 +719,7 @@ bool CPictureStore::WriteForPainting(size uiMost)
 	cSheet.Kill();
 	cGuide.Kill();
 
-	bResult = bResult && WriteText("Pictures.txt", &szList);
+	bResult = bResult && mcProps.WriteForPainting(mpcGrid, &szList) && WriteText("Pictures.txt", &szList);
 	szList.Kill();
 	szPalette.Init();
 	WriteBoardPalette(&szPalette);

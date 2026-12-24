@@ -48,6 +48,7 @@
     <ClCompile Include="PictureList.cpp" />
     <ClCompile Include="PictureScreen.cpp" />
     <ClCompile Include="PictureStore.cpp" />
+    <ClCompile Include="PropPictures.cpp" />
     <ClCompile Include="Props.cpp" />
     <ClCompile Include="RoadGraph.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
@@ -83,6 +84,7 @@
     <ClInclude Include="PictureScreen.h" />
     <ClInclude Include="PictureStore.h" />
     <ClInclude Include="PixelPicture.h" />
+    <ClInclude Include="PropPictures.h" />
     <ClInclude Include="Props.h" />
     <ClInclude Include="RoadGraph.h" />
     <ClInclude Include="StreetBuilder.h" />

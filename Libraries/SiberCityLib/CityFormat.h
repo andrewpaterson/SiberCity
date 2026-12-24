@@ -150,9 +150,9 @@ struct SCityProp
 #define PROP_PLACE_MASK		0x07
 #define PROP_PLACE_Y_SHIFT	3
 #define PROP_TURN_SHIFT		6
-#define PROP_HEIGHT_MASK	0x07
-#define PROP_HEIGHT_LINKED	0x08	//It's one of two that are one thing, as a car is.  The other is in the next game cell,
-#define PROP_LINK_SHIFT		4		//on this side, an ECitySide.
+#define PROP_HEIGHT_MASK	0x0f
+#define PROP_HEIGHT_LINKED	0x10	//It's one of two that are one thing, as a car is.  The other is in the next game cell,
+#define PROP_LINK_SHIFT		5		//on this side, an ECitySide.
 
 
 //A pattern's fine cells as their classes, two to a byte: x first, the even one in the low half, then y, then z.
@@ -165,7 +165,7 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			2
+#define CITY_FILE_VERSION			3
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
 
@@ -181,6 +181,10 @@ struct SClassBlock
 #define CITY_SECTION_NODES			10	//SCityNode.
 #define CITY_SECTION_EDGES			11	//SCityEdge.
 #define CITY_SECTION_LAYERS			12	//Sectors: each layer's bytes, GetLayerSectors of them.
+#define CITY_SECTION_PROP_KINDS		13	//SCityPropKind, by the numbers the props have.
+#define CITY_SECTION_PROP_PICTURES	14	//SCityPropPicture.
+#define CITY_SECTION_PROP_INDEX		15	//SCityRegionEntry, as the regions': its uiRuns are how many props.
+#define CITY_SECTION_PROPS			16	//Sectors: each region's SCityProp, apart from the region for one to change without the other.
 
 
 struct SCitySection
@@ -206,6 +210,8 @@ struct SCityHeader
 	uint8		uiLevels;			//The highest column's.
 	uint8		uiPad;
 	uint16		uiLargestRegion;	//The bytes of the longest region, so a place for any of them can be set aside.
+	uint16		uiMostProps;		//In a region.
+	uint16		uiPad2;
 };
 
 
@@ -235,6 +241,34 @@ struct SCityPictureEntry
 	uint8		uiPad;
 	uint16		uiBytes;
 	uint32		uiOffset;		//From CITY_SECTION_PIXELS' start.  Two that look the same have one.
+};
+
+
+#define PROP_CLASS_BLOCKS			3		//As many levels as the highest prop has.
+
+
+//What a prop is.  Its fine cells are given not turned, by the north side of a game cell with its lowest at the bottom, and
+//its turn takes them to another side as a pattern's does.
+struct SCityPropKind
+{
+	uint16		auiClassBlocks[PROP_CLASS_BLOCKS];	//Its levels', CITY_CLASS_BLOCK_NONE over the last.
+	uint8		uiHeight;							//In fine cells.
+	uint8		uiPad;
+	uint8		auiHomes[4];						//By turn, where its corner is in the game cell its cells are given in, as uiPlace.
+	uint8		auiSizes[4];						//By turn, how many fine cells it's across and deep: x | y << 4.
+	uint16		auiPictures[4];						//By turn.
+};
+
+
+//A prop's picture, packed as a pattern's but for having all its rows.
+struct SCityPropPicture
+{
+	int16		iLeft;			//Where its upper left is on the screen from the north west and lowest corner of the prop.
+	int16		iTop;
+	uint8		uiWidth;
+	uint8		uiHeight;
+	uint16		uiBytes;
+	uint32		uiOffset;		//From CITY_SECTION_PIXELS' start.
 };
 
 

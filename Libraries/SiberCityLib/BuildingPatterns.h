@@ -68,7 +68,7 @@ enum EWallOpening
 {
 	WO_Window,
 	WO_Door,
-	WO_Shop,		//A shop's window under a small sign, or its shutter down.
+	WO_Shop,		//A shop's window, which has a small sign over it, or its shutter down.
 	WO_Shutter,		//As wide as a lorry, with its neighbours.
 	WO_Blank,		//Another building is against it.
 };
@@ -93,15 +93,15 @@ enum ERoofThing
 	RT_Antenna,		//With the red lamp a tall building needs.
 	RT_Dish,
 	RT_Billboard,	//Facing its side.
-	RT_Skylight,
+	RT_Skylight,	//In the roof's pattern.
 };
 
 
 enum EIndoorThing
 {
 	IT_None,
-	IT_Column,
-	IT_Desk,		//With a terminal.
+	IT_Column,		//In the storey's pattern.
+	IT_Desk,		//With a chair, and most with a terminal.
 	IT_Mainframe,
 	IT_TapeDrive,
 	IT_Shelf,
@@ -130,7 +130,7 @@ enum EYardThing
 	YT_Bench,
 	YT_CarNose,		//Half a car, its nose at its side.
 	YT_CarTail,
-	YT_BayLine,		//Painted along its side.
+	YT_BayLine,		//Painted along its side, in the ground's pattern.
 	YT_Weeds,
 	YT_Rubbish,
 	YT_Drum,		//With a fire in it.
@@ -157,6 +157,7 @@ struct SBuildingFeatures
 
 
 void	MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern);
+bool	GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiTurn);
 
 
 #define BUILDING_STYLES		8

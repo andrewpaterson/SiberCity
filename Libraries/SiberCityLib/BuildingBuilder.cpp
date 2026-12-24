@@ -29,6 +29,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STEP_BAY			4	//Game cells along a wall that step back together.
 #define STEP_STOREYS		3	//The least a tier has if its walls step back,
 #define STEP_BOTTOM			2	//and how many of them never do.
+#define SIGN_Z				4	//How high in a shop's upper level its sign is.
+#define SIGN_LOWEST			10	//Fine cells over the ground's bottom that a sign must be: a person and the ground.
 #define STEP_TWICE_WIDTH	8	//A tier as wide steps back twice.
 
 
@@ -432,7 +434,7 @@ int32 CBuildingBuilder::GetStoreys(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A roof is a level, over its storeys'.  Open ground is as high as a tree.
+// A roof is a level, over its storeys'.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CBuildingBuilder::GetLevels(int32 x, int32 y)
@@ -440,7 +442,7 @@ int32 CBuildingBuilder::GetLevels(int32 x, int32 y)
 	int32	iStoreys;
 
 	iStoreys = GetStoreys(x, y);
-	return (iStoreys > 0) ? iStoreys * LEVELS_IN_STOREY + 1 : LEVELS_IN_STOREY;
+	return iStoreys * LEVELS_IN_STOREY + 1;
 }
 
 
@@ -476,6 +478,8 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 	SBuildingFeatures	sFeatures;
 	SFinePattern		sPattern;
 	STurnedPattern*		psMade;
+	uint16				uiProp;
+	uint8				uiTurn;
 	int32				iLevels;
 	int32				iLevel;
 	bool				bAdded;
@@ -497,6 +501,139 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 		asLevels[iLevel] = *psMade;
 	}
 	mpcGrid->SetColumn(x, y, asLevels, iLevels);
+	for (iLevel = 0; iLevel < iLevels; iLevel++)
+	{
+		if (GetFeatures(x, y, iLevel, &sFeatures) && GetBuildingProp(&sFeatures, &uiProp, &uiTurn))
+		{
+			PutThing(x, y, iLevel, uiProp, uiTurn);
+		}
+		else if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiUpper == 0) && (sFeatures.uiWalls == 0) && (sFeatures.uiThing == IT_None))
+		{
+			PutLooseChair(x, y, iLevel);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A car's halves each know which way the other is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn)
+{
+	if (uiProp == PR_TerminalDesk)
+	{
+		PutDesk(x, y, iLevel);
+		return;
+	}
+	mpcGrid->PutProp(x, y, iLevel, uiProp, uiTurn);
+	if ((uiProp == PR_CarNose) || (uiProp == PR_CarTail))
+	{
+		mpcGrid->LinkProp(x, y, GetOppositeSide((ECitySide)uiTurn));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A desk and its chair, some with a mug, some without a terminal and some
+// the other way round.  The chair isn't always where it should be.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::PutDesk(int32 x, int32 y, int32 iLevel)
+{
+	const SPropShape*	psChair;
+	SInt32Vec3			sPlace;
+	int32				iChance;
+	uint8				uiTurn;
+
+	iChance = GetChance(x, y, 600 + iLevel);
+	uiTurn = (iChance % 4 == 3) ? CS_South : CS_North;
+	mpcGrid->PutProp(x, y, iLevel, (iChance < 80) ? PR_TerminalDesk : PR_Desk, uiTurn);
+
+	psChair = mpcGrid->GetPropTable()->Get(PR_SwivelChair);
+	sPlace.Init(psChair->asHomes[uiTurn].x + ((iChance % 5 == 1) ? 2 : ((iChance % 5 == 2) ? -2 : 0)), psChair->asHomes[uiTurn].y, psChair->iHomeHeight);
+	mpcGrid->AddProp(x, y, iLevel, sPlace, PR_SwivelChair, uiTurn);
+	if (iChance % 3 == 0)
+	{
+		sPlace.Init((uiTurn == CS_North) ? 2 : 5, (uiTurn == CS_North) ? 3 : 4, 5);
+		mpcGrid->AddProp(x, y, iLevel, sPlace, PR_Mug, 0);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One here and there where there are desks, in the rows that things are in,
+// turned any way.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::PutLooseChair(int32 x, int32 y, int32 iLevel)
+{
+	SLayoutLot*	psLot;
+	SInt32Vec3	sPlace;
+	int32		iChance;
+
+	psLot = GetLot(x, y);
+	iChance = GetChance(x, y, 600 + iLevel);
+	if ((iChance < 25) && (((y - psLot->cRect.GetTop()) & 1) != 0) && !IsNearCore(x, y) && ((gasLotPlans[psLot->eUse].auiIndoor[0] == IT_Desk) || (gasLotPlans[psLot->eUse].auiIndoor[1] == IT_Desk)))
+	{
+		sPlace.Init(1 + iChance % 5, 1 + (iChance / 5) % 5, mpcGrid->GetPropTable()->Get(PR_SwivelChair)->iHomeHeight);
+		mpcGrid->AddProp(x, y, iLevel, sPlace, PR_SwivelChair, (uint8)(iChance & 3));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A sign over each shop's window that's lit, on its outside: in the game
+// cell in front of the wall, as high up as the shop is whatever the
+// ground there is at.  Where that's too low to walk under, or too high,
+// there's none.  Once the ground is made.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::HangSigns(void)
+{
+	SBuildingFeatures	sFeatures;
+	SCityProp*			psProps;
+	SInt32Vec2			sStep;
+	SInt32Vec3			sPlace;
+	const SPropShape*	psShape;
+	uint8				uiTurn;
+	size				uiProps;
+	int32				iHeight;
+	int32				iRise;
+	int32				x;
+	int32				y;
+
+	psShape = mpcGrid->GetPropTable()->Get(PR_Sign);
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Shop) || (sFeatures.uiFront != WF_Lit))
+			{
+				continue;
+			}
+			sStep = GetSideStep((ECitySide)sFeatures.uiSide);
+			sStep.Init(x + sStep.x, y + sStep.y);
+			if (!mpcLayout->IsInside(sStep.x, sStep.y))
+			{
+				continue;
+			}
+			uiTurn = (uint8)GetOppositeSide((ECitySide)sFeatures.uiSide);
+			sPlace.Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, 0);
+			iRise = (GetGroundRise(mpcGrid->GetSlope(sStep.x, sStep.y), (uint8)(sPlace.x * 2 + psShape->asSizes[uiTurn].x), (uint8)(sPlace.y * 2 + psShape->asSizes[uiTurn].y)) + 8) >> 4;
+			iHeight = mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + SIGN_Z - mpcGrid->GetGroundHeight(sStep.x, sStep.y) - iRise;
+			uiProps = mpcGrid->GetProps(sStep.x, sStep.y, &psProps);
+			if ((iHeight >= SIGN_LOWEST) && (iHeight <= PROP_HEIGHT_MASK) && (uiProps < 2))
+			{
+				sPlace.z = iHeight;
+				mpcGrid->AddProp(sStep.x, sStep.y, mpcGrid->GetGroundLevel(sStep.x, sStep.y), sPlace, (uint16)(PR_Sign + GetChance(x, y, 800) % PROP_SIGNS), uiTurn);
+			}
+		}
+	}
 }
 
 
@@ -519,8 +656,7 @@ bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeat
 	if (iStoreys == 0)
 	{
 		GetYardFeatures(x, y, psDest);
-		psDest->uiUpper = (uint8)iLevel;
-		return (iLevel == 0) || (psDest->uiThing == YT_Tree);
+		return true;
 	}
 
 	psDest->uiStyle = masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot)->uiStyle;
@@ -737,20 +873,21 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	iAlong -= GetFrontLength(psLot) / 2;
 	if (psDest->uiFront != 0)
 	{
+		if ((psDest->uiWalls & ((1 << CS_East) | (1 << CS_South))) != 0)
+		{
+			return;		//What stood here would be drawn over the wall in front of it.
+		}
 		psDest->uiThing = (iChance < 12) ? RT_AirConditioner : ((iChance < 20) ? RT_Vent : RT_None);
 		return;
 	}
-	if (psDest->uiWalls == (1 << psLot->eFront))
+	if (psDest->uiWalls == 0)
 	{
-		if ((psLot->eUse == LU_Shops) && (iAlong >= -2) && (iAlong < 2) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), 2) < 50))
+		if ((psLot->eUse == LU_Shops) && (iBack == 1) && (iAlong >= -2) && (iAlong < 2) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), 2) < 50))
 		{
 			psDest->uiThing = RT_Billboard;
 			psDest->uiSide = (uint8)psLot->eFront;
 		}
-	}
-	else if (psDest->uiWalls == 0)
-	{
-		if ((iStoreys >= BEACON_STOREYS) && psBuilding->bCore && (x == psBuilding->sStair.x) && (y == psBuilding->sStair.y))
+		else if ((iStoreys >= BEACON_STOREYS) && psBuilding->bCore && (x == psBuilding->sStair.x) && (y == psBuilding->sStair.y))
 		{
 			psDest->uiThing = RT_Antenna;
 		}

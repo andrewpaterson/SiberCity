@@ -196,6 +196,94 @@ void PackPicture(CBoardPicture* pcPicture, SCityPictureEntry* psEntry, CArrayTem
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 AddClassBlock(SClassBlock* psBlock, CArrayTemplate<SClassBlock>* pasBlocks, CHashMapTemplate<SClassBlock, uint16>* pcBlocks)
+{
+	uint16*	puiBlock;
+	bool	bAdded;
+
+	puiBlock = pcBlocks->FindOrAdd(psBlock, &bAdded);
+	if (bAdded)
+	{
+		*puiBlock = (uint16)pasBlocks->NumElements();
+		pasBlocks->Add(psBlock);
+	}
+	return *puiBlock;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What each prop is and its pictures, their pixels and blocks among the
+// patterns'.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddPropKinds(SCityFileParts* psParts, CPictureStore* pcStore, CPropTable* pcProps, CArrayTemplate<SClassBlock>* pasBlocks, CHashMapTemplate<SClassBlock, uint16>* pcBlocks, CArrayTemplate<uint8>* pauiPixels)
+{
+	CArrayTemplate<SCityPropKind>		asKinds;
+	CArrayTemplate<SCityPropPicture>	asPictures;
+	const SPropShape*					psShape;
+	SPropPicture*						psColours;
+	SCityPropKind*						psKind;
+	SCityPropPicture*					psPicture;
+	CBoardPicture*						pcPicture;
+	SClassBlock							sBlock;
+	int32								iLevel;
+	int32								y;
+	size								ui;
+	uint8								uiTurn;
+
+	asKinds.Init();
+	asPictures.Init();
+	for (ui = 0; ui < pcProps->NumProps(); ui++)
+	{
+		psShape = pcProps->Get((uint16)ui);
+		psKind = asKinds.Add();
+		memset(psKind, 0, sizeof(SCityPropKind));
+		psKind->uiHeight = (uint8)psShape->iHeight;
+		for (iLevel = 0; iLevel < PROP_CLASS_BLOCKS; iLevel++)
+		{
+			psKind->auiClassBlocks[iLevel] = CITY_CLASS_BLOCK_NONE;
+			if (iLevel < psShape->iLevels)
+			{
+				MakeClassBlock(&psShape->asCells[iLevel], &sBlock);
+				psKind->auiClassBlocks[iLevel] = AddClassBlock(&sBlock, pasBlocks, pcBlocks);
+			}
+		}
+		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+		{
+			psKind->auiHomes[uiTurn] = (uint8)(psShape->asHomes[uiTurn].x | (psShape->asHomes[uiTurn].y << PROP_PLACE_Y_SHIFT));
+			psKind->auiSizes[uiTurn] = (uint8)(psShape->asSizes[uiTurn].x | (psShape->asSizes[uiTurn].y << 4));
+			psKind->auiPictures[uiTurn] = (uint16)pcStore->GetPropPictures()->Find((uint16)ui, uiTurn);
+		}
+	}
+
+	for (ui = 0; ui < pcStore->GetPropPictures()->NumPictures(); ui++)
+	{
+		psColours = pcStore->GetPropPictures()->Get(ui);
+		pcPicture = pcStore->Get(pcStore->NumPatternPictures() + ui);
+		psPicture = asPictures.Add();
+		psPicture->iLeft = (int16)psColours->sCorner.x;
+		psPicture->iTop = (int16)psColours->sCorner.y;
+		psPicture->uiWidth = (uint8)pcPicture->GetWidth();
+		psPicture->uiHeight = (uint8)pcPicture->GetHeight();
+		psPicture->uiOffset = (uint32)pauiPixels->NumElements();
+		for (y = 0; y < pcPicture->GetHeight(); y++)
+		{
+			PackPictureRow(pcPicture, y, pauiPixels);
+		}
+		psPicture->uiBytes = (uint16)(pauiPixels->NumElements() - psPicture->uiOffset);
+	}
+	AddSection(psParts, CITY_SECTION_PROP_KINDS, asKinds.GetData(), sizeof(SCityPropKind), asKinds.NumElements(), 4);
+	AddSection(psParts, CITY_SECTION_PROP_PICTURES, asPictures.GetData(), sizeof(SCityPropPicture), asPictures.NumElements(), 4);
+	asPictures.Kill();
+	asKinds.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The patterns, what their fine cells are to the W65C816, and a picture
 // for every turn and slope each is used in.
 //
@@ -214,7 +302,6 @@ void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureStore* pc
 	SCityPicture*							psPicture;
 	SClassBlock								sBlock;
 	EFineClass								eClass;
-	uint16*									puiBlock;
 	uint32*									puiPacked;
 	uint32									uiPicture;
 	bool									bAdded;
@@ -243,13 +330,7 @@ void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureStore* pc
 		else
 		{
 			MakeClassBlock(psFine, &sBlock);
-			puiBlock = cBlocks.FindOrAdd(&sBlock, &bAdded);
-			if (bAdded)
-			{
-				*puiBlock = (uint16)asBlocks.NumElements();
-				asBlocks.Add(&sBlock);
-			}
-			psPattern->uiClassBlock = *puiBlock;
+			psPattern->uiClassBlock = AddClassBlock(&sBlock, &asBlocks, &cBlocks);
 		}
 
 		for (uiSlope = 0; uiSlope < SLOPES; uiSlope++)
@@ -281,6 +362,7 @@ void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureStore* pc
 		}
 	}
 
+	AddPropKinds(psParts, pcStore, pcMaker->mcGrid.GetPropTable(), &asBlocks, &cBlocks, &auiPixels);
 	AddSection(psParts, CITY_SECTION_PATTERNS, asPatterns.GetData(), sizeof(SCityPattern), asPatterns.NumElements(), 4);
 	AddSection(psParts, CITY_SECTION_CLASS_BLOCKS, asBlocks.GetData(), sizeof(SClassBlock), asBlocks.NumElements(), 4);
 	AddSection(psParts, CITY_SECTION_PICTURES, asPictures.GetData(), sizeof(SCityPictureEntry), asPictures.NumElements(), 4);
@@ -330,6 +412,43 @@ void AddRegions(SCityFileParts* psParts, CCityGrid* pcGrid)
 	AddSection(psParts, CITY_SECTION_REGION_INDEX, asEntries.GetData(), sizeof(SCityRegionEntry), asEntries.NumElements(), 4);
 	AddSection(psParts, CITY_SECTION_REGIONS, auiRegions.GetData(), CITY_SECTOR_BYTES, auiRegions.NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
 	auiRegions.Kill();
+	asEntries.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each region's props from a sector's start, whether it has any or not.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddProps(SCityFileParts* psParts, CCityGrid* pcGrid)
+{
+	CArrayTemplate<SCityRegionEntry>	asEntries;
+	CArrayTemplate<uint8>				auiProps;
+	SCityRegionEntry*					psEntry;
+	SCityRegion*						psRegion;
+	uint8								uiZero;
+	size								ui;
+
+	asEntries.Init();
+	auiProps.Init();
+	uiZero = 0;
+	for (ui = 0; ui < pcGrid->NumRegions(); ui++)
+	{
+		psRegion = pcGrid->GetRegion(ui);
+		psEntry = asEntries.Add();
+		psEntry->uiSector = (uint16)(auiProps.NumElements() >> CITY_SECTOR_SHIFT);
+		psEntry->uiRuns = (uint16)psRegion->asProps.NumElements();
+		psParts->sHeader.uiMostProps = (psEntry->uiRuns > psParts->sHeader.uiMostProps) ? psEntry->uiRuns : psParts->sHeader.uiMostProps;
+		AddBytes(&auiProps, psRegion->asProps.GetData(), psRegion->asProps.NumElements() * sizeof(SCityProp));
+		while (auiProps.NumElements() % CITY_SECTOR_BYTES != 0)
+		{
+			auiProps.Add(&uiZero);
+		}
+	}
+	AddSection(psParts, CITY_SECTION_PROP_INDEX, asEntries.GetData(), sizeof(SCityRegionEntry), asEntries.NumElements(), 4);
+	AddSection(psParts, CITY_SECTION_PROPS, auiProps.GetData(), CITY_SECTOR_BYTES, auiProps.NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
+	auiProps.Kill();
 	asEntries.Kill();
 }
 
@@ -403,6 +522,7 @@ bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, const char* szFileNa
 	MakeHeader(&sParts, pcMaker);
 	AddPatterns(&sParts, pcMaker, pcStore);
 	AddRegions(&sParts, &pcMaker->mcGrid);
+	AddProps(&sParts, &pcMaker->mcGrid);
 	AddRecords(&sParts, pcMaker);
 	PadItems(&sParts, CITY_SECTOR_BYTES);
 
@@ -561,6 +681,21 @@ const SCityRun* CCityFile::GetRegionRuns(size uiRegion)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// puiProps is how many there are.
+//
+//////////////////////////////////////////////////////////////////////////
+const SCityProp* CCityFile::GetRegionProps(size uiRegion, uint16* puiProps)
+{
+	const SCityRegionEntry*	psEntry;
+
+	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_PROP_INDEX) + uiRegion;
+	*puiProps = psEntry->uiRuns;
+	return (const SCityProp*)((const uint8*)GetItems(CITY_SECTION_PROPS) + ((size)psEntry->uiSector << CITY_SECTOR_SHIFT));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 const SCityPictureEntry* CCityFile::FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope)
@@ -575,16 +710,36 @@ const SCityPictureEntry* CCityFile::FindPicture(uint16 uiPattern, uint8 uiTurn, 
 //////////////////////////////////////////////////////////////////////////
 void CCityFile::Unpack(const SCityPictureEntry* psPicture, CBoardPicture* pcDest)
 {
-	const uint8*	puiPacked;
-	int32			iSpans;
-	int32			iPixels;
-	int32			x;
-	int32			y;
-
 	pcDest->Kill();
 	pcDest->Init(PICTURE_WIDTH, psPicture->uiHeight);
-	puiPacked = (const uint8*)GetItems(CITY_SECTION_PIXELS) + psPicture->uiOffset;
-	for (y = psPicture->uiFirstRow; y < psPicture->uiFirstRow + psPicture->uiRows; y++)
+	UnpackRows((const uint8*)GetItems(CITY_SECTION_PIXELS) + psPicture->uiOffset, psPicture->uiFirstRow, psPicture->uiRows, pcDest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFile::Unpack(const SCityPropPicture* psPicture, CBoardPicture* pcDest)
+{
+	pcDest->Kill();
+	pcDest->Init(psPicture->uiWidth, psPicture->uiHeight);
+	UnpackRows((const uint8*)GetItems(CITY_SECTION_PIXELS) + psPicture->uiOffset, 0, psPicture->uiHeight, pcDest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFile::UnpackRows(const uint8* puiPacked, int32 iFirst, int32 iRows, CBoardPicture* pcDest)
+{
+	int32	iSpans;
+	int32	iPixels;
+	int32	x;
+	int32	y;
+
+	for (y = iFirst; y < iFirst + iRows; y++)
 	{
 		x = 0;
 		for (iSpans = *puiPacked++; iSpans > 0; iSpans--)
@@ -614,7 +769,7 @@ bool CCityFile::IsGood(void)
 	{
 		return false;
 	}
-	return AreSectionsGood() && ArePicturesGood() && AreRegionsGood() && AreRecordsGood();
+	return AreSectionsGood() && ArePicturesGood() && AreRegionsGood() && ArePropsGood() && AreRecordsGood();
 }
 
 
@@ -629,7 +784,7 @@ bool CCityFile::AreSectionsGood(void)
 	static const uint16	aauiNeeded[][2] = {{CITY_SECTION_PATTERNS, sizeof(SCityPattern)}, {CITY_SECTION_CLASS_BLOCKS, sizeof(SClassBlock)}, {CITY_SECTION_PICTURES, sizeof(SCityPictureEntry)},
 		{CITY_SECTION_PIXELS, 1}, {CITY_SECTION_REGION_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_REGIONS, CITY_SECTOR_BYTES},
 		{CITY_SECTION_LOTS, sizeof(SCityLot)}, {CITY_SECTION_REGION_LOTS, sizeof(uint16)}, {CITY_SECTION_LOT_NUMBERS, sizeof(uint16)}, {CITY_SECTION_NODES, sizeof(SCityNode)}, {CITY_SECTION_EDGES, sizeof(SCityEdge)},
-		{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES}};
+		{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES}, {CITY_SECTION_PROP_KINDS, sizeof(SCityPropKind)}, {CITY_SECTION_PROP_PICTURES, sizeof(SCityPropPicture)}, {CITY_SECTION_PROP_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_PROPS, CITY_SECTOR_BYTES}};
 	const SCitySection*	psSection;
 	size				ui;
 
@@ -655,23 +810,57 @@ bool CCityFile::AreSectionsGood(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a picture's spans keep within its bytes, its bytes within the
+// section and its rows within its width.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::ArePixelsGood(uint32 uiOffset, uint16 uiBytes, int32 iRows, int32 iWidth)
+{
+	const uint8*	puiPacked;
+	uint32			uiPixels;
+	int32			iAt;
+	int32			iSpans;
+	int32			iWide;
+
+	uiPixels = FindSection(CITY_SECTION_PIXELS)->uiItems;
+	if ((uiOffset > uiPixels) || (uiBytes > uiPixels - uiOffset))
+	{
+		return false;
+	}
+	puiPacked = (const uint8*)GetItems(CITY_SECTION_PIXELS) + uiOffset;
+	iAt = 0;
+	for (; iRows > 0; iRows--)
+	{
+		iWide = 0;
+		iSpans = (iAt < uiBytes) ? puiPacked[iAt] : 0;
+		iAt++;
+		while ((iSpans > 0) && (iAt + 2 <= uiBytes))
+		{
+			iWide += puiPacked[iAt] + puiPacked[iAt + 1];
+			iAt += 2 + puiPacked[iAt + 1];
+			iSpans--;
+		}
+		if ((iSpans > 0) || (iWide > iWidth))
+		{
+			return false;
+		}
+	}
+	return iAt == uiBytes;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityFile::ArePicturesGood(void)
 {
 	const SCityPattern*			psPattern;
 	const SCityPictureEntry*	psPicture;
-	const uint8*				puiPacked;
 	uint32						uiPictures;
-	uint32						uiPixels;
 	uint32						ui;
-	int32						iAt;
-	int32						iSpans;
-	int32						iWide;
-	int32						iRow;
 
 	uiPictures = FindSection(CITY_SECTION_PICTURES)->uiItems;
-	uiPixels = FindSection(CITY_SECTION_PIXELS)->uiItems;
 	psPattern = (const SCityPattern*)GetItems(CITY_SECTION_PATTERNS);
 	for (ui = 0; ui < FindSection(CITY_SECTION_PATTERNS)->uiItems; ui++)
 	{
@@ -685,31 +874,12 @@ bool CCityFile::ArePicturesGood(void)
 	psPicture = (const SCityPictureEntry*)GetItems(CITY_SECTION_PICTURES);
 	for (ui = 0; ui < uiPictures; ui++)
 	{
-		if ((psPicture[ui].uiOffset > uiPixels) || (psPicture[ui].uiBytes > uiPixels - psPicture[ui].uiOffset) || (psPicture[ui].uiFirstRow + psPicture[ui].uiRows > psPicture[ui].uiHeight))
+		if ((psPicture[ui].uiFirstRow + psPicture[ui].uiRows > psPicture[ui].uiHeight))
 		{
 			return false;
 		}
 
-		//The spans keep within its bytes and its width.
-		puiPacked = (const uint8*)GetItems(CITY_SECTION_PIXELS) + psPicture[ui].uiOffset;
-		iAt = 0;
-		for (iRow = 0; iRow < psPicture[ui].uiRows; iRow++)
-		{
-			iWide = 0;
-			iSpans = (iAt < psPicture[ui].uiBytes) ? puiPacked[iAt] : 0;
-			iAt++;
-			while ((iSpans > 0) && (iAt + 2 <= psPicture[ui].uiBytes))
-			{
-				iWide += puiPacked[iAt] + puiPacked[iAt + 1];
-				iAt += 2 + puiPacked[iAt + 1];
-				iSpans--;
-			}
-			if ((iSpans > 0) || (iWide > PICTURE_WIDTH))
-			{
-				return false;
-			}
-		}
-		if (iAt != psPicture[ui].uiBytes)
+		if (!ArePixelsGood(psPicture[ui].uiOffset, psPicture[ui].uiBytes, psPicture[ui].uiRows, PICTURE_WIDTH))
 		{
 			return false;
 		}
@@ -764,6 +934,83 @@ bool CCityFile::AreRegionsGood(void)
 		for (uiItem = 0; uiItem < psEntry[ui].uiRuns; uiItem++)
 		{
 			if ((pasRuns[uiItem].uiPattern >= uiPatterns) || (pasRuns[uiItem].uiTurn >= PATTERN_TURNS))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every prop is one there is, on a level its column has, and a region's are
+// in the order they're looked for in.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::ArePropsGood(void)
+{
+	const SCityPropKind*	psKind;
+	const SCityPropPicture*	psPicture;
+	const SCityRegionEntry*	psEntry;
+	const SCityProp*		pasProps;
+	uint64					uiBytes;
+	uint32					uiKinds;
+	uint32					uiPictures;
+	uint32					uiBlocks;
+	uint32					ui;
+	uint32					uiProp;
+	uint16					uiProps;
+	int32					i;
+
+	uiKinds = FindSection(CITY_SECTION_PROP_KINDS)->uiItems;
+	uiPictures = FindSection(CITY_SECTION_PROP_PICTURES)->uiItems;
+	uiBlocks = FindSection(CITY_SECTION_CLASS_BLOCKS)->uiItems;
+	psKind = (const SCityPropKind*)GetItems(CITY_SECTION_PROP_KINDS);
+	for (ui = 0; ui < uiKinds; ui++)
+	{
+		for (i = 0; i < PROP_CLASS_BLOCKS; i++)
+		{
+			if ((psKind[ui].auiClassBlocks[i] != CITY_CLASS_BLOCK_NONE) && (psKind[ui].auiClassBlocks[i] >= uiBlocks))
+			{
+				return false;
+			}
+		}
+		for (i = 0; i < PATTERN_TURNS; i++)
+		{
+			if (psKind[ui].auiPictures[i] >= uiPictures)
+			{
+				return false;
+			}
+		}
+	}
+	psPicture = (const SCityPropPicture*)GetItems(CITY_SECTION_PROP_PICTURES);
+	for (ui = 0; ui < uiPictures; ui++)
+	{
+		if (!ArePixelsGood(psPicture[ui].uiOffset, psPicture[ui].uiBytes, psPicture[ui].uiHeight, psPicture[ui].uiWidth))
+		{
+			return false;
+		}
+	}
+
+	if (FindSection(CITY_SECTION_PROP_INDEX)->uiItems != FindSection(CITY_SECTION_REGION_INDEX)->uiItems)
+	{
+		return false;
+	}
+	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_PROP_INDEX);
+	uiBytes = (uint64)FindSection(CITY_SECTION_PROPS)->uiItems << CITY_SECTOR_SHIFT;
+	for (ui = 0; ui < FindSection(CITY_SECTION_PROP_INDEX)->uiItems; ui++)
+	{
+		if ((((uint64)psEntry[ui].uiSector << CITY_SECTOR_SHIFT) + psEntry[ui].uiRuns * sizeof(SCityProp) > uiBytes) || (psEntry[ui].uiRuns > GetHeader()->uiMostProps))
+		{
+			return false;
+		}
+		pasProps = GetRegionProps(ui, &uiProps);
+		for (uiProp = 0; uiProp < uiProps; uiProp++)
+		{
+			if ((pasProps[uiProp].uiProp >= uiKinds) || ((uiProp > 0) && (pasProps[uiProp].uiColumn < pasProps[uiProp - 1].uiColumn)) ||
+				(pasProps[uiProp].uiLevel >= GetColumnLevels(GetRegionColumns(ui)->asColumns, GetRegionRuns(ui), pasProps[uiProp].uiColumn)))
 			{
 				return false;
 			}

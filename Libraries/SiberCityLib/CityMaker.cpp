@@ -94,6 +94,7 @@ void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief)
 		cGround.Make();
 	}
 	miRelief = cGround.GetRelief();
+	cBuildings.HangSigns();
 
 	mcRoads.Make(&mcLayout);
 	mcRecords.Make(&mcLayout, &cBuildings, &cGround, &mcRoads);

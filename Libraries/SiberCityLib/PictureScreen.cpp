@@ -109,28 +109,57 @@ uint32* CPictureScreen::GetOwner(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A column's cells, those on the screen or its margin, from the lowest.
-// sCorner is where the city's northern corner is.
+// If any of it is on the screen or its margin.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureScreen::AddCell(size uiPicture, SInt32Vec2 sPlace)
+{
+	SScreenCell		sCell;
+	CColourPicture*	pcColours;
+
+	pcColours = mpcStore->GetColours(uiPicture);
+	if ((sPlace.x < mcPicture.GetWidth() + SCREEN_MARGIN) && (sPlace.y < mcPicture.GetHeight() + SCREEN_MARGIN) &&
+		(sPlace.x + pcColours->GetWidth() > -SCREEN_MARGIN) && (sPlace.y + pcColours->GetHeight() > -SCREEN_MARGIN))
+	{
+		sCell.uiPicture = uiPicture;
+		sCell.sPlace = sPlace;
+		sCell.iSeen = 0;
+		sCell.iPast = 0;
+		*masCells.Add() = sCell;
+		DrawCell(&sCell);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A column's cells from the lowest, and what stands on each.  sCorner is
+// where the city's northern corner is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPictureScreen::AddColumn(int32 x, int32 y, SInt32Vec2 sCorner)
 {
-	SScreenCell			sCell;
-	int32				iLevel;
+	SCityProp*	psProp;
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+	size		uiProps;
+	int32		iLevel;
 
+	uiProps = mpcGrid->GetProps(x, y, &psProp);
 	for (iLevel = 0; iLevel < mpcGrid->GetLevels(x, y); iLevel++)
 	{
-		if (mpcStore->FindCell(x, y, iLevel, &sCell.uiPicture, &sCell.sPlace))
+		if (mpcStore->FindCell(x, y, iLevel, &uiPicture, &sPlace))
 		{
-			sCell.sPlace.Init(sCell.sPlace.x + sCorner.x, sCell.sPlace.y + sCorner.y);
-			if ((sCell.sPlace.x < mcPicture.GetWidth() + SCREEN_MARGIN) && (sCell.sPlace.y < mcPicture.GetHeight() + SCREEN_MARGIN) &&
-				(sCell.sPlace.x > -SCREEN_MARGIN - PICTURE_WIDTH) && (sCell.sPlace.y > -SCREEN_MARGIN - PICTURE_HEIGHT - PICTURE_SLOPE))
-			{
-				sCell.iSeen = 0;
-				sCell.iPast = 0;
-				*masCells.Add() = sCell;
-				DrawCell(&sCell);
-			}
+			sPlace.Init(sPlace.x + sCorner.x, sPlace.y + sCorner.y);
+			AddCell(uiPicture, sPlace);
+		}
+		while ((uiProps > 0) && (psProp->uiLevel == iLevel))
+		{
+			mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
+			sPlace.Init(sPlace.x + sCorner.x, sPlace.y + sCorner.y);
+			AddCell(uiPicture, sPlace);
+			psProp++;
+			uiProps--;
 		}
 	}
 }
@@ -281,7 +310,7 @@ size CPictureScreen::CutAll(CColourPicture* pcPainted)
 
 	uiCut = 0;
 	cTile.Init();
-	for (ui = 0; ui < mpcStore->NumPictures(); ui++)
+	for (ui = 0; ui < mpcStore->NumPatternPictures(); ui++)
 	{
 		if (!mpcStore->IsFinished(ui) && CutOut(&cTile, pcPainted, ui))
 		{
@@ -306,7 +335,7 @@ void CPictureScreen::Report(CChars* pszDest)
 	size			ui;
 	int32			iSeen;
 
-	for (uiPicture = 0; uiPicture < mpcStore->NumPictures(); uiPicture++)
+	for (uiPicture = 0; uiPicture < mpcStore->NumPatternPictures(); uiPicture++)
 	{
 		iSeen = 0;
 		for (ui = 0; ui < masCells.NumElements(); ui++)

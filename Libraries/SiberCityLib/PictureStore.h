@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Facades.h"
 #include "Guide.h"
 #include "PictureList.h"
+#include "PropPictures.h"
 
 
 #define SHEET_WIDTH			240		//A tile and all that touches it, and no more than PixelLab's 256 pixels each way.
@@ -39,7 +40,8 @@ struct SStoredPicture
 };
 
 
-//The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.
+//The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.  After those
+//are the props' (CPropPictures), whether or not the city has any of them.
 //
 //A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
 //whole sheet the tile was painted in, which the tile is cut out of by the sheet's mask, any more of it staying as its
@@ -50,7 +52,8 @@ class CPictureStore
 protected:
 	CCityGrid*							mpcGrid;
 	CPictureList*						mpcList;
-	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them.
+	CPropPictures						mcProps;
+	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them, and then as mcProps has.
 	SBoardPalette						msPalette;		//The HCP65's, chosen from the pictures and the people's.
 	bool								mbPalette;		//It has been, and the pictures are in it.
 	CFacades							mcFacades;		//The guides' painted walls and ground.
@@ -68,6 +71,8 @@ public:
 	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	size			GetIndex(SCityPicture* psPicture);
 	size			NumPictures(void) const;
+	size			NumPatternPictures(void) const;
+	CPropPictures*	GetPropPictures(void);
 	const SBoardPalette*	GetPalette(EBoard eBoard);
 	bool			IsFinished(size uiPicture);
 	size			NumFinished(void);
@@ -77,6 +82,9 @@ public:
 	bool			SaveFinished(size uiPicture, CColourPicture* pcColours);
 	bool			WriteForPainting(size uiMost);
 	bool			FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
+	void			FindProp(int32 x, int32 y, const SCityProp* psProp, size* puiPicture, SInt32Vec2* psPlace);
+	void			DrawProps(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
+	void			DrawProps(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
 	void			DrawCell(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
 	void			DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
 	void			DrawSheet(CColourPicture* pcDest, size uiPicture);

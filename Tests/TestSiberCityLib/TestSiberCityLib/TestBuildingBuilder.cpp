@@ -20,6 +20,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "SiberCityLib/BuildingBuilder.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlanner.h"
 #include "SiberCityLib/StreetBuilder.h"
 #include "TestLib/Assert.h"
@@ -412,6 +413,123 @@ void TestBuildingSteps(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A whole city's props: none has a fine cell that's in the ground, a wall or
+// another prop, a car's halves are each other's, a sign has a wall at its
+// back and room to walk under it, and the things of a storey aren't by the
+// walls they'd be drawn over.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPropsOfCity(void)
+{
+	CCityMaker			cMaker;
+	CCityGrid*			pcGrid;
+	CPropTable*			pcProps;
+	SCityProp*			psProp;
+	SCityProp*			psOther;
+	const SPropShape*	psShape;
+	SInt32Vec2			sStep;
+	SInt32Vec2			sBack;
+	SInt32Vec3			sPlace;
+	size				uiProps;
+	size				uiOthers;
+	size				ui;
+	size				uiOther;
+	uint8				uiTurn;
+	uint8				uiSide;
+	int32				aiProps[PR_Max];
+	int32				iInside;
+	int32				iUnlinked;
+	int32				iLoose;
+	int32				iLow;
+	int32				iSigns;
+	int32				iUsed;
+	int32				x;
+	int32				y;
+	int32				i;
+	int32				j;
+	int32				z;
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 192);
+	pcGrid = &cMaker.mcGrid;
+	pcProps = pcGrid->GetPropTable();
+	memset(aiProps, 0, sizeof(aiProps));
+	iInside = 0;
+	iUnlinked = 0;
+	iLoose = 0;
+	iLow = 0;
+	iSigns = 0;
+	for (y = 0; y < 192; y++)
+	{
+		for (x = 0; x < 256; x++)
+		{
+			uiProps = pcGrid->GetProps(x, y, &psProp);
+			for (ui = 0; ui < uiProps; ui++, psProp++)
+			{
+				psShape = pcProps->Get(psProp->uiProp);
+				uiTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
+				sPlace = pcGrid->GetPropPlace(x, y, psProp);
+				aiProps[psProp->uiProp]++;
+				for (z = 0; z < psShape->iHeight; z++)
+				{
+					for (j = 0; j < psShape->asSizes[uiTurn].y; j++)
+					{
+						for (i = 0; i < psShape->asSizes[uiTurn].x; i++)
+						{
+							if ((pcProps->GetKind(psProp->uiProp, uiTurn, i, j, z) != FK_Air) &&
+								((pcGrid->GetPatternKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != FK_Air) || (pcGrid->GetPropKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != pcProps->GetKind(psProp->uiProp, uiTurn, i, j, z))))
+							{
+								iInside++;
+							}
+						}
+					}
+				}
+
+				if ((psProp->uiProp == PR_CarNose) || (psProp->uiProp == PR_CarTail))
+				{
+					uiSide = psProp->uiHeight >> PROP_LINK_SHIFT;
+					sStep = GetSideStep((ECitySide)uiSide);
+					uiOthers = pcGrid->GetProps(x + sStep.x, y + sStep.y, &psOther);
+					for (uiOther = 0; uiOther < uiOthers; uiOther++)
+					{
+						if ((psOther[uiOther].uiProp == PR_CarNose + PR_CarTail - psProp->uiProp) && ((psOther[uiOther].uiHeight >> PROP_LINK_SHIFT) == ((uiSide + 2) & 3)))
+						{
+							break;
+						}
+					}
+					iUnlinked += (((psProp->uiHeight & PROP_HEIGHT_LINKED) == 0) || (uiOther == uiOthers)) ? 1 : 0;
+				}
+				else if (psProp->uiProp >= PR_Sign)
+				{
+					iSigns++;
+					sBack = GetSideStep((ECitySide)uiTurn);
+					for (i = 0; i < psShape->asSizes[uiTurn].x * psShape->asSizes[uiTurn].y; i++)
+					{
+						iLoose += (pcGrid->GetPatternKind(sPlace.x + ((sBack.x == 0) ? i : sBack.x), sPlace.y + ((sBack.y == 0) ? i : sBack.y), sPlace.z) == FK_Air) ? 1 : 0;
+					}
+					iLow += (pcGrid->GetPatternKind(sPlace.x, sPlace.y, sPlace.z - 8) == FK_Air) ? 0 : 1;
+				}
+			}
+		}
+	}
+	AssertInt(0, iInside);
+	AssertInt(0, iUnlinked);
+	AssertInt(0, iLoose);
+	AssertInt(0, iLow);
+	AssertTrue(iSigns > 20);
+	AssertInt(aiProps[PR_CarNose], aiProps[PR_CarTail]);
+	iUsed = 0;
+	for (i = 0; i < PR_Max; i++)
+	{
+		iUsed += (aiProps[i] > 0) ? 1 : 0;
+	}
+	AssertTrue(iUsed > PR_Max * 3 / 4);
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingBuilder(void)
@@ -422,6 +540,7 @@ void TestBuildingBuilder(void)
 	TestBuildingStair();
 	TestBuildingSteps();
 	TestBuildingsOfCity();
+	TestPropsOfCity();
 
 	TestStatistics();
 }

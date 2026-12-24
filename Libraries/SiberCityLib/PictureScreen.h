@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SCREEN_MARGIN			96		//More than a picture: what's in sight is known this far past the edges.
 
 
-//A game cell that's on the screen.
+//A game cell that's on the screen, or a prop.
 struct SScreenCell
 {
 	size		uiPicture;
@@ -39,7 +39,8 @@ struct SScreenCell
 
 
 //A place in the city as one picture in full colour, to be painted all at once and then cut into the pictures of the game
-//cells in it.  So what's in it matches, and one painting makes many pictures.
+//cells in it.  So what's in it matches, and one painting makes many pictures.  Props are on it but aren't cut out: they're
+//painted by themselves, and what one hides isn't seen here.
 class CPictureScreen
 {
 protected:
@@ -62,6 +63,7 @@ public:
 
 protected:
 	void				AddColumn(int32 x, int32 y, SInt32Vec2 sCorner);
+	void				AddCell(size uiPicture, SInt32Vec2 sPlace);
 	void				DrawCell(SScreenCell* psCell);
 	void				CountSeen(void);
 	uint32*				GetOwner(int32 x, int32 y);

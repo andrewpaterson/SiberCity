@@ -60,6 +60,8 @@ void GetCitySizes(CCityGrid* pcGrid, CPictureList* pcPictures, SCitySizes* psDes
 	psDest->uiCells = 0;
 	psDest->uiRuns = 0;
 	psDest->uiLargestRegion = 0;
+	psDest->uiProps = pcGrid->NumProps();
+	psDest->uiMostProps = 0;
 	for (ui = 0; ui < pcGrid->NumRegions(); ui++)
 	{
 		psRegion = pcGrid->GetRegion(ui);
@@ -68,6 +70,7 @@ void GetCitySizes(CCityGrid* pcGrid, CPictureList* pcPictures, SCitySizes* psDes
 		{
 			psDest->uiCells += (psRegion->asRuns.Get(uiRun)->uiPattern != PATTERN_AIR) ? psRegion->asRuns.Get(uiRun)->uiLevels : 0;
 		}
+		psDest->uiMostProps = (psRegion->asProps.NumElements() > psDest->uiMostProps) ? psRegion->asProps.NumElements() : psDest->uiMostProps;
 		uiBytes = sizeof(SCityRegionColumns) + psRegion->asRuns.NumElements() * sizeof(SCityRun);
 		psDest->uiLargestRegion = (uiBytes > psDest->uiLargestRegion) ? uiBytes : psDest->uiLargestRegion;
 	}
@@ -91,5 +94,6 @@ void ReportCity(CCityGrid* pcGrid, CPictureList* pcPictures, CChars* pszDest)
 	pszDest->Append((uint64)sSizes.uiCells)->Append(" game cells that aren't air, in ")->Append((uint64)sSizes.uiRuns)->Append(" runs\n");
 	pszDest->Append((uint64)sSizes.uiColumnBytes)->Append(" bytes of columns, ")->Append((uint64)sSizes.uiRunBytes)->Append(" of runs\n");
 	pszDest->Append((uint64)pcGrid->NumRegions())->Append(" regions, the largest ")->Append((uint64)sSizes.uiLargestRegion)->Append(" bytes\n");
+	pszDest->Append((uint64)sSizes.uiProps)->Append(" props: ")->Append((uint64)(sSizes.uiProps * sizeof(SCityProp)))->Append(" bytes, and ")->Append((uint64)(sSizes.uiMostProps * sizeof(SCityProp)))->Append(" in the fullest region\n");
 }
 

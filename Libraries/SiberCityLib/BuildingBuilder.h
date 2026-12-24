@@ -65,7 +65,7 @@ typedef CArrayTemplate<SLotBuilding>	CArrayLotBuilding;
 //rest: parks, car parks, yards and vacant lots.
 //
 //A storey is two levels, a floor and the walls round it, with no rooms: only a stair, a lift, columns and what the use
-//puts there.  The walls are where the building ends, so buildings side by side each have their own.
+//puts there as props.  The walls are where the building ends, so buildings side by side each have their own.
 //
 //The outsides of the highest tier step back as they go up, a bay lower than the next, and what's left at each step is a
 //terrace with a fence round it.
@@ -83,6 +83,7 @@ public:
 	void			Kill(void);
 
 	void			Build(void);
+	void			HangSigns(void);
 	SLotBuilding*	GetBuilding(size uiLot);
 	int32			GetStoreys(int32 x, int32 y);
 	int32			GetLevels(int32 x, int32 y);
@@ -94,6 +95,9 @@ protected:
 	void			StepBuilding(size uiLot);
 	int32			GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, ECitySide eSide, int32 iStoreys);
 	void			BuildColumn(int32 x, int32 y);
+	void			PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn);
+	void			PutDesk(int32 x, int32 y, int32 iLevel);
+	void			PutLooseChair(int32 x, int32 y, int32 iLevel);
 
 	void			GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
 	bool			GetCoreFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);

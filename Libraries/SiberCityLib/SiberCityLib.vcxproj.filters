@@ -120,6 +120,9 @@
     <ClCompile Include="PictureStore.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="PropPictures.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="Props.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -220,6 +223,9 @@
     </ClInclude>
     <ClInclude Include="PixelPicture.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PropPictures.h">
+      <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="Props.h">
       <Filter>Source\Props</Filter>

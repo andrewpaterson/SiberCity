@@ -37,6 +37,8 @@ struct SCitySizes
 	size	uiColumnBytes;
 	size	uiRunBytes;
 	size	uiLargestRegion;	//Its columns and runs, in bytes.
+	size	uiProps;
+	size	uiMostProps;		//In a region.
 };
 
 

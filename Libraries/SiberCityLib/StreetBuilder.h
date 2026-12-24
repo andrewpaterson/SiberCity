@@ -24,7 +24,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityLayout.h"
 
 
-#define STREET_LEVELS		3	//As high as a lamp post.
 #define ROAD_SURFACE_Z		0	//The fine cell a road's surface is.
 #define PAVEMENT_SURFACE_Z	1	//A pavement's, a kerb's height above it, and that of every floor.
 
@@ -40,6 +39,7 @@ enum EStreetLine
 };
 
 
+//The manhole and the drain are in the ground's pattern, and the rest are props.
 enum EStreetThing
 {
 	ST_None,
@@ -76,14 +76,8 @@ struct SStreetFeatures
 };
 
 
-struct SStreetPatterns
-{
-	STurnedPattern	asLevels[STREET_LEVELS];
-};
-
-
 //Lays the layout's roads on the grid as fine cells: pavements with kerbs, gutters, lanes and their lines, crossings,
-//lamps and what else stands on a pavement.  The lots are left as bare ground.
+//and as props the lamps and what else stands there.  The lots are left as bare ground.
 //
 //A road's surface is fine cell 0 and a pavement's 1, so a kerb is the one cell step between them.  An alley is level
 //with the pavement, which it meets at a dropped kerb.
@@ -92,7 +86,7 @@ class CStreetBuilder
 protected:
 	CCityLayout*									mpcLayout;
 	CCityGrid*										mpcGrid;
-	CHashMapTemplate<SStreetFeatures, SStreetPatterns>	mcMade;
+	CHashMapTemplate<SStreetFeatures, STurnedPattern>	mcMade;
 
 public:
 	void	Init(CCityLayout* pcLayout, CCityGrid* pcGrid);
@@ -112,7 +106,8 @@ protected:
 };
 
 
-void	MakeStreetPatterns(SStreetFeatures* psFeatures, SFinePattern* pasLevels);
+void	MakeStreetPattern(SStreetFeatures* psFeatures, SFinePattern* psPattern);
+bool	GetStreetProp(SStreetFeatures* psFeatures, uint16* puiProp, uint8* puiTurn);
 
 
 #endif // __STREET_BUILDER_H__

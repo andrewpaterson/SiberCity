@@ -48,15 +48,20 @@ public:
 
 	const SCityRegionColumns*	GetRegionColumns(size uiRegion);
 	const SCityRun*				GetRegionRuns(size uiRegion);
+	const SCityProp*			GetRegionProps(size uiRegion, uint16* puiProps);
 	const SCityPictureEntry*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	void						Unpack(const SCityPictureEntry* psPicture, CBoardPicture* pcDest);
+	void						Unpack(const SCityPropPicture* psPicture, CBoardPicture* pcDest);
 
 protected:
 	bool						IsGood(void);
 	bool						AreSectionsGood(void);
 	bool						ArePicturesGood(void);
 	bool						AreRegionsGood(void);
+	bool						ArePropsGood(void);
 	bool						AreRecordsGood(void);
+	bool						ArePixelsGood(uint32 uiOffset, uint16 uiBytes, int32 iRows, int32 iWidth);
+	void						UnpackRows(const uint8* puiPacked, int32 iFirst, int32 iRows, CBoardPicture* pcDest);
 };
 
 

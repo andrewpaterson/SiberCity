@@ -541,6 +541,7 @@ void TestPictureStore(void)
 			for (z = 0; z < cGrid.GetLevels(x, y); z++)
 			{
 				cStore.DrawCell(&cView, 480 - GetScreenPlace(sPlace.x, sPlace.y, 0).x, 360 - GetScreenPlace(sPlace.x, sPlace.y, 0).y, x, y, z);
+				cStore.DrawProps(&cView, 480 - GetScreenPlace(sPlace.x, sPlace.y, 0).x, 360 - GetScreenPlace(sPlace.x, sPlace.y, 0).y, x, y, z);
 			}
 		}
 	}

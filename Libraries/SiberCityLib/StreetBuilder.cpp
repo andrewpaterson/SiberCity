@@ -82,80 +82,14 @@ void MakeCarriageway(SStreetFeatures* psFeatures, SFinePattern* psGround)
 //////////////////////////////////////////////////////////////////////////
 //
 // Cobbles, falling to a gutter down the middle, which is the alley's side
-// of the line.  What stands in it is against the wall on the other.
+// of the line.
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeAlley(SStreetFeatures* psFeatures, SFinePattern* psGround)
 {
-	ECitySide	eWall;
-
 	FillPattern(psGround, 0, 0, 0, 8, 8, PAVEMENT_SURFACE_Z, FK_Asphalt);
 	FillPattern(psGround, 0, 0, PAVEMENT_SURFACE_Z, 8, 8, PAVEMENT_SURFACE_Z + 1, FK_Cobble);
 	FillSide(psGround, (ECitySide)psFeatures->uiLineSide, 0, 8, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_Gutter);
-
-	eWall = (ECitySide)((psFeatures->uiLineSide + 2) & 3);
-	if (psFeatures->uiThing == ST_Rubbish)
-	{
-		FillSide(psGround, eWall, 1, 4, 0, 3, 2, 4, FK_CardboardBox);
-		FillSide(psGround, eWall, 2, 4, 0, 2, 4, 5, FK_NewspaperPile);
-		FillSide(psGround, eWall, 4, 7, 0, 3, 2, 3, FK_Rubbish);
-		FillSide(psGround, eWall, 5, 7, 0, 2, 3, 4, FK_Rubbish);
-	}
-	else if (psFeatures->uiThing == ST_SteamVent)
-	{
-		FillSide(psGround, eWall, 2, 6, 0, 2, 2, 3, FK_Concrete);
-		FillSide(psGround, eWall, 3, 5, 0, 2, 3, 6, FK_SteamPipe);
-		FillSide(psGround, eWall, 3, 5, 0, 2, 6, 7, FK_SteamVent);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Something on a pavement, by the side its kerb is on: iIn 0 is the kerb.
-//
-//////////////////////////////////////////////////////////////////////////
-void MakePavementThing(uint8 uiThing, ECitySide eKerb, SFinePattern* pasLevels)
-{
-	switch (uiThing)
-	{
-	case ST_Lamp:
-		FillSide(&pasLevels[0], eKerb, 3, 5, 1, 3, 2, 3, FK_LampPost);
-		FillSide(&pasLevels[0], eKerb, 3, 4, 1, 2, 3, 8, FK_LampPost);
-		FillSide(&pasLevels[1], eKerb, 3, 4, 1, 2, 0, 8, FK_LampPost);
-		FillSide(&pasLevels[2], eKerb, 3, 4, 1, 2, 0, 6, FK_LampPost);
-		FillSide(&pasLevels[2], eKerb, 3, 4, 0, 4, 6, 7, FK_LampPost);
-		FillSide(&pasLevels[2], eKerb, 3, 4, 0, 1, 5, 6, FK_StreetLamp);
-		FillSide(&pasLevels[2], eKerb, 3, 4, 3, 4, 5, 6, FK_StreetLamp);
-		break;
-	case ST_Bin:
-		FillSide(&pasLevels[0], eKerb, 3, 5, 2, 4, 2, 6, FK_Bin);
-		break;
-	case ST_Hydrant:
-		FillSide(&pasLevels[0], eKerb, 3, 5, 2, 4, 2, 3, FK_FireHydrant);
-		FillSide(&pasLevels[0], eKerb, 3, 4, 2, 3, 3, 6, FK_FireHydrant);
-		break;
-	case ST_Meter:
-		FillSide(&pasLevels[0], eKerb, 4, 5, 1, 2, 2, 6, FK_Pole);
-		FillSide(&pasLevels[0], eKerb, 4, 5, 1, 2, 6, 8, FK_ParkingMeter);
-		break;
-	case ST_Terminal:
-		//A booth with its back to the road, used from the pavement: a hood over a screen and keyboard.
-		FillSide(&pasLevels[0], eKerb, 2, 6, 1, 3, 2, 8, FK_PublicTerminalBooth);
-		FillSide(&pasLevels[0], eKerb, 2, 6, 3, 4, 2, 5, FK_PublicTerminalBooth);
-		FillSide(&pasLevels[0], eKerb, 2, 6, 3, 4, 5, 6, FK_Keyboard);
-		FillSide(&pasLevels[0], eKerb, 5, 6, 3, 4, 5, 6, FK_CoinSlot);
-		FillSide(&pasLevels[0], eKerb, 3, 5, 2, 3, 6, 8, FK_ComputerTerminalDisplay);
-		FillSide(&pasLevels[1], eKerb, 2, 6, 1, 4, 0, 1, FK_PublicTerminalBooth);
-		FillSide(&pasLevels[1], eKerb, 2, 6, 3, 4, 1, 2, FK_BacklitSignBox);
-		break;
-	case ST_Bench:
-		FillSide(&pasLevels[0], eKerb, 1, 2, 2, 4, 2, 3, FK_SteelGirder);
-		FillSide(&pasLevels[0], eKerb, 6, 7, 2, 4, 2, 3, FK_SteelGirder);
-		FillSide(&pasLevels[0], eKerb, 1, 7, 2, 4, 3, 4, FK_Bench);
-		FillSide(&pasLevels[0], eKerb, 1, 7, 2, 3, 4, 6, FK_Bench);
-		break;
-	}
 }
 
 
@@ -163,21 +97,21 @@ void MakePavementThing(uint8 uiThing, ECitySide eKerb, SFinePattern* pasLevels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void MakePavement(SStreetFeatures* psFeatures, SFinePattern* pasLevels)
+void MakePavement(SStreetFeatures* psFeatures, SFinePattern* psGround)
 {
 	ECitySide	eSide;
 	int32		iSide;
 	int32		iMask;
 	uint16		uiKerb;
 
-	FillPattern(&pasLevels[0], 0, 0, 0, 8, 8, PAVEMENT_SURFACE_Z, FK_Concrete);
-	FillPattern(&pasLevels[0], 0, 0, PAVEMENT_SURFACE_Z, 8, 8, PAVEMENT_SURFACE_Z + 1, FK_PavingSlab);
+	FillPattern(psGround, 0, 0, 0, 8, 8, PAVEMENT_SURFACE_Z, FK_Concrete);
+	FillPattern(psGround, 0, 0, PAVEMENT_SURFACE_Z, 8, 8, PAVEMENT_SURFACE_Z + 1, FK_PavingSlab);
 
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		if ((psFeatures->uiCrossings & (1 << iSide)) != 0)
 		{
-			FillSide(&pasLevels[0], (ECitySide)iSide, 0, 8, 1, 3, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_TactilePaving);
+			FillSide(psGround, (ECitySide)iSide, 0, 8, 1, 3, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_TactilePaving);
 		}
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
@@ -187,60 +121,69 @@ void MakePavement(SStreetFeatures* psFeatures, SFinePattern* pasLevels)
 		if ((psFeatures->uiKerbs & iMask) != 0)
 		{
 			uiKerb = ((psFeatures->uiDropped & iMask) != 0) ? FK_DroppedKerb : FK_ConcreteKerb;
-			FillSide(&pasLevels[0], eSide, 0, 8, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, uiKerb);
+			FillSide(psGround, eSide, 0, 8, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, uiKerb);
 		}
 		if ((psFeatures->uiCorners & iMask) != 0)
 		{
-			FillSide(&pasLevels[0], eSide, 0, 1, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_ConcreteKerb);
+			FillSide(psGround, eSide, 0, 1, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_ConcreteKerb);
 		}
-	}
-
-	eSide = (ECitySide)psFeatures->uiThingSide;
-	if (psFeatures->uiThing == ST_TrafficLight)
-	{
-		//By the corner the thing's side starts at.
-		FillSide(&pasLevels[0], eSide, 1, 2, 1, 2, 2, 8, FK_Pole);
-		FillSide(&pasLevels[1], eSide, 1, 2, 1, 2, 0, 3, FK_Pole);
-		FillSide(&pasLevels[1], eSide, 1, 2, 1, 2, 3, 6, FK_TrafficLight);
-		FillSide(&pasLevels[1], eSide, 1, 2, 1, 2, 5, 6, FK_LitTrafficLight);
-	}
-	else
-	{
-		MakePavementThing(psFeatures->uiThing, eSide, pasLevels);
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The STREET_LEVELS patterns of a cell with these features.
+// The pattern of a cell with these features, but for what stands on it.
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeStreetPatterns(SStreetFeatures* psFeatures, SFinePattern* pasLevels)
+void MakeStreetPattern(SStreetFeatures* psFeatures, SFinePattern* psPattern)
 {
-	int32	i;
-
-	for (i = 0; i < STREET_LEVELS; i++)
-	{
-		ClearPattern(&pasLevels[i]);
-	}
-
+	ClearPattern(psPattern);
 	switch (psFeatures->uiGround)
 	{
 	case CG_Arterial:
 	case CG_Street:
-		MakeCarriageway(psFeatures, &pasLevels[0]);
+		MakeCarriageway(psFeatures, psPattern);
 		break;
 	case CG_Alley:
-		MakeAlley(psFeatures, &pasLevels[0]);
+		MakeAlley(psFeatures, psPattern);
 		break;
 	case CG_Pavement:
-		MakePavement(psFeatures, pasLevels);
+		MakePavement(psFeatures, psPattern);
 		break;
 	default:
-		FillPattern(&pasLevels[0], 0, 0, 0, 8, 8, PAVEMENT_SURFACE_Z + 1, FK_Earth);
+		FillPattern(psPattern, 0, 0, 0, 8, 8, PAVEMENT_SURFACE_Z + 1, FK_Earth);
 		break;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The prop a thing is, by the side it's turned to.  False if it's in the
+// ground's pattern, or there is none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool GetStreetProp(SStreetFeatures* psFeatures, uint16* puiProp, uint8* puiTurn)
+{
+	*puiTurn = psFeatures->uiThingSide;
+	switch (psFeatures->uiThing)
+	{
+	case ST_Lamp:			*puiProp = PR_LampPost;			return true;
+	case ST_TrafficLight:	*puiProp = PR_TrafficLight;		return true;
+	case ST_Bin:			*puiProp = PR_Bin;				return true;
+	case ST_Hydrant:		*puiProp = PR_Hydrant;			return true;
+	case ST_Meter:			*puiProp = PR_ParkingMeter;		return true;
+	case ST_Terminal:		*puiProp = PR_PublicTerminal;	return true;
+	case ST_Bench:			*puiProp = PR_StreetBench;		return true;
+	case ST_Rubbish:		*puiProp = PR_AlleyRubbish;		break;
+	case ST_SteamVent:		*puiProp = PR_SteamVent;		break;
+	default:				return false;
+	}
+
+	//In an alley it's against the wall, across from the gutter.
+	*puiTurn = (psFeatures->uiLineSide + 2) & 3;
+	return true;
 }
 
 
@@ -275,10 +218,11 @@ void CStreetBuilder::Kill(void)
 void CStreetBuilder::Build(void)
 {
 	SStreetFeatures		sFeatures;
-	SStreetPatterns*	psMade;
-	SFinePattern		asLevels[STREET_LEVELS];
+	SFinePattern		sPattern;
+	STurnedPattern*		psMade;
 	bool				bAdded;
-	int32				i;
+	uint16				uiProp;
+	uint8				uiTurn;
 	int32				x;
 	int32				y;
 
@@ -290,13 +234,14 @@ void CStreetBuilder::Build(void)
 			psMade = mcMade.FindOrAdd(&sFeatures, &bAdded);
 			if (bAdded)
 			{
-				MakeStreetPatterns(&sFeatures, asLevels);
-				for (i = 0; i < STREET_LEVELS; i++)
-				{
-					psMade->asLevels[i] = mpcGrid->GetPatterns()->Add(&asLevels[i]);
-				}
+				MakeStreetPattern(&sFeatures, &sPattern);
+				*psMade = mpcGrid->GetPatterns()->Add(&sPattern);
 			}
-			mpcGrid->SetColumn(x, y, psMade->asLevels, STREET_LEVELS);
+			mpcGrid->SetColumn(x, y, psMade, 1);
+			if (GetStreetProp(&sFeatures, &uiProp, &uiTurn))
+			{
+				mpcGrid->PutProp(x, y, 0, uiProp, uiTurn);
+			}
 		}
 	}
 }

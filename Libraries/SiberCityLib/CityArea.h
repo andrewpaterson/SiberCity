@@ -31,7 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //One area of a city as it's seen, drawn once onto an image when it's chosen (Show).  Each game cell in it is a sprite in
-//a CSpriteMap, the farthest first so that the nearer ones cover them.
+//a CSpriteMap, the farthest first so that the nearer ones cover them, and so is each prop, after what it stands on.
 //
 //The sprite map knows nothing of the city: where a game cell is on the image is worked out here (Guide.h's screen
 //places), and what stands in front of what is the grid's to say (CCityGrid::GetInFront).
@@ -69,6 +69,7 @@ public:
 
 protected:
 	void			AddColumn(int32 x, int32 y);
+	void			AddPicture(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth);
 	Ptr<CImageCel>	GetCel(size uiPicture);
 };
 

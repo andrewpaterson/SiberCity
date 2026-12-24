@@ -61,6 +61,8 @@ void TestStreetFeatures(void)
 	CPatternTable		cTable;
 	CStreetBuilder		cBuilder;
 	SStreetFeatures		sFeatures;
+	uint16				uiProp;
+	uint8				uiTurn;
 
 	MakeTestJunction(&cLayout);
 	cTable.Init();
@@ -100,6 +102,9 @@ void TestStreetFeatures(void)
 	AssertInt((1 << CS_North) | (1 << CS_East), sFeatures.uiDropped);
 	AssertInt(ST_TrafficLight, sFeatures.uiThing);
 	AssertInt(CS_East, sFeatures.uiThingSide);
+	AssertTrue(GetStreetProp(&sFeatures, &uiProp, &uiTurn));
+	AssertInt(PR_TrafficLight, uiProp);
+	AssertInt(CS_East, uiTurn);
 
 	//Where the alley comes out, the kerb is dropped but there's no crossing.
 	cBuilder.GetFeatures(40, 26, &sFeatures);
@@ -108,6 +113,14 @@ void TestStreetFeatures(void)
 	cBuilder.GetFeatures(40, 30, &sFeatures);
 	AssertInt(CG_Alley, sFeatures.uiGround);
 	AssertInt(CS_East, sFeatures.uiLineSide);
+
+	//In an alley it's against the wall, and a drain is part of the ground.
+	sFeatures.uiThing = ST_SteamVent;
+	AssertTrue(GetStreetProp(&sFeatures, &uiProp, &uiTurn));
+	AssertInt(PR_SteamVent, uiProp);
+	AssertInt(CS_West, uiTurn);
+	sFeatures.uiThing = ST_Drain;
+	AssertFalse(GetStreetProp(&sFeatures, &uiProp, &uiTurn));
 
 	cBuilder.Kill();
 	cGrid.Kill();
@@ -153,6 +166,11 @@ void TestStreetCells(void)
 	AssertInt(FK_Cobble, cGrid.GetKind(40 * 8 + 1, 60 * 8, PAVEMENT_SURFACE_Z));
 	AssertInt(FK_Gutter, cGrid.GetKind(41 * 8, 60 * 8, PAVEMENT_SURFACE_Z));
 	AssertInt(FK_DroppedKerb, cGrid.GetKind(40 * 8 + 1, 26 * 8, PAVEMENT_SURFACE_Z));
+
+	//The lights at the corner stand on the pavement and aren't in its pattern.
+	AssertInt(1, cGrid.GetLevels(20, 26));
+	AssertInt(FK_Pole, cGrid.GetKind(20 * 8 + 6, 26 * 8 + 1, PAVEMENT_SURFACE_Z + 1));
+	AssertInt(FK_Air, cGrid.GetPatternKind(20 * 8 + 6, 26 * 8 + 1, PAVEMENT_SURFACE_Z + 1));
 
 	//The two halves of the arterial are one pattern, turned half round.
 	sNorth = cGrid.GetPattern(6, 21, 0);

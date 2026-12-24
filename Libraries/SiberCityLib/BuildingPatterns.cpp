@@ -123,11 +123,6 @@ void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide
 			break;
 		}
 		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : 4, bUpper ? 2 : PATTERN_SIZE, FK_CyanLitGlassPane);
-		if (bUpper)
-		{
-			FillSide(psPattern, eSide, 1, 7, 0, 1, 4, 7, FK_BacklitSignBox);
-			FillSide(psPattern, eSide, 2, 6, 0, 1, 5, 6, FK_NeonSign);
-		}
 		break;
 	case WO_Shutter:
 		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, bUpper ? 5 : PATTERN_SIZE, FK_RollerShutter);
@@ -137,71 +132,6 @@ void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide
 		}
 		break;
 	default:
-		break;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Something on the floor of a storey, clear of the walls.
-//
-//////////////////////////////////////////////////////////////////////////
-void MakeIndoorThing(SFinePattern* psPattern, uint8 uiThing, bool bUpper)
-{
-	if (uiThing == IT_Column)
-	{
-		FillPattern(psPattern, 3, 3, bUpper ? 0 : 2, 5, 5, PATTERN_SIZE, FK_ConcreteColumn);
-		return;
-	}
-	if (bUpper)
-	{
-		if ((uiThing == IT_Mainframe) || (uiThing == IT_TapeDrive))
-		{
-			FillPattern(psPattern, 1, 3, 0, 7, 6, 1, FK_MainframeCabinet);
-		}
-		return;
-	}
-	switch (uiThing)
-	{
-	case IT_Desk:
-		FillPattern(psPattern, 1, 2, 4, 7, 5, 5, FK_Desk);
-		FillPattern(psPattern, 1, 2, 2, 2, 5, 4, FK_FilingCabinet);
-		FillPattern(psPattern, 6, 2, 2, 7, 5, 4, FK_Desk);
-		FillPattern(psPattern, 3, 2, 5, 5, 3, 7, FK_ComputerTerminalDisplay);
-		FillPattern(psPattern, 3, 3, 5, 5, 4, 6, FK_Keyboard);
-		FillPattern(psPattern, 3, 6, 2, 5, 7, 4, FK_SwivelChair);
-		break;
-	case IT_Mainframe:
-		FillPattern(psPattern, 1, 3, 2, 7, 6, 8, FK_MainframeCabinet);
-		FillPattern(psPattern, 2, 5, 5, 6, 6, 7, FK_FrontPanelWithToggleSwitches);
-		FillPattern(psPattern, 2, 5, 7, 6, 6, 8, FK_IndicatorLamp);
-		break;
-	case IT_TapeDrive:
-		FillPattern(psPattern, 1, 3, 2, 7, 6, 8, FK_MainframeCabinet);
-		FillPattern(psPattern, 1, 5, 5, 4, 6, 8, FK_ReelToReelTapeDrive);
-		FillPattern(psPattern, 4, 5, 5, 7, 6, 8, FK_ReelToReelTapeDrive);
-		FillPattern(psPattern, 1, 5, 3, 7, 6, 4, FK_DiskPackDrive);
-		break;
-	case IT_Shelf:
-		FillPattern(psPattern, 0, 3, 2, 8, 5, 7, FK_Shelf);
-		break;
-	case IT_Bunk:
-		FillPattern(psPattern, 1, 1, 2, 7, 4, 4, FK_Bunk);
-		FillPattern(psPattern, 1, 1, 6, 7, 4, 7, FK_Bunk);
-		FillPattern(psPattern, 1, 5, 2, 3, 7, 6, FK_Locker);
-		break;
-	case IT_Machine:
-		FillPattern(psPattern, 1, 1, 2, 7, 7, 5, FK_Generator);
-		FillPattern(psPattern, 2, 2, 5, 4, 4, 8, FK_CoolingPipe);
-		FillPattern(psPattern, 5, 6, 5, 7, 7, 6, FK_FrontPanelWithToggleSwitches);
-		break;
-	case IT_Bench:
-		FillPattern(psPattern, 1, 2, 2, 7, 4, 4, FK_Bench);
-		break;
-	case IT_Crate:
-		FillPattern(psPattern, 1, 1, 2, 5, 5, 6, FK_CardboardBox);
-		FillPattern(psPattern, 4, 4, 2, 7, 7, 4, FK_CardboardBox);
 		break;
 	}
 }
@@ -226,7 +156,10 @@ void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		FillPattern(psPattern, 0, 0, 0, 8, 8, FLOOR_SURFACE_Z, FK_FloorSlab);
 		FillPattern(psPattern, 0, 0, FLOOR_SURFACE_Z, 8, 8, FLOOR_SURFACE_Z + 1, psStyle->uiFloor);
 	}
-	MakeIndoorThing(psPattern, psFeatures->uiThing, bUpper);
+	if (psFeatures->uiThing == IT_Column)
+	{
+		FillPattern(psPattern, 3, 3, bUpper ? 0 : 2, 5, 5, PATTERN_SIZE, FK_ConcreteColumn);
+	}
 
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
@@ -267,12 +200,10 @@ void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	const SBuildingStyle*	psStyle;
-	ECitySide				eSide;
 	int32					iSide;
 	int32					iHigh;
 
 	psStyle = &gasBuildingStyles[psFeatures->uiStyle];
-	eSide = (ECitySide)psFeatures->uiSide;
 	FillPattern(psPattern, 0, 0, 0, 8, 8, 1, FK_FloorSlab);
 	FillPattern(psPattern, 0, 0, 1, 8, 8, 2, psStyle->uiRoof);
 	for (iSide = 0; iSide < CS_Max; iSide++)
@@ -289,40 +220,10 @@ void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		}
 	}
 
-	switch (psFeatures->uiThing)
+	if (psFeatures->uiThing == RT_Skylight)
 	{
-	case RT_AirConditioner:
-		FillPattern(psPattern, 1, 1, 2, 7, 7, 7, FK_MachineRoomAirConditioner);
-		for (iSide = 0; iSide < CS_Max; iSide++)
-		{
-			FillSide(psPattern, (ECitySide)iSide, 2, 6, 1, 2, 3, 4, FK_VentGrille);
-			FillSide(psPattern, (ECitySide)iSide, 2, 6, 1, 2, 5, 6, FK_VentGrille);
-		}
-		FillPattern(psPattern, 3, 3, 6, 5, 5, 7, FK_VentGrille);
-		break;
-	case RT_Vent:
-		FillPattern(psPattern, 3, 3, 2, 5, 5, 6, FK_CoolingPipe);
-		FillPattern(psPattern, 2, 2, 6, 6, 6, 7, FK_SmogVent);
-		break;
-	case RT_Antenna:
-		FillPattern(psPattern, 2, 2, 2, 6, 6, 3, FK_Concrete);
-		FillPattern(psPattern, 3, 3, 3, 5, 5, 7, FK_RadioAntenna);
-		FillPattern(psPattern, 3, 3, 7, 4, 4, 8, FK_WarningBeacon);
-		break;
-	case RT_Dish:
-		FillPattern(psPattern, 3, 3, 2, 5, 5, 4, FK_SteelGirder);
-		FillSide(psPattern, CS_South, 1, 7, 2, 3, 4, 8, FK_MicrowaveDish);
-		FillSide(psPattern, CS_South, 3, 5, 1, 2, 5, 7, FK_MicrowaveDish);
-		break;
-	case RT_Billboard:
-		FillSide(psPattern, eSide, 1, 2, 2, 3, 2, 8, FK_SteelGirder);
-		FillSide(psPattern, eSide, 6, 7, 2, 3, 2, 8, FK_SteelGirder);
-		FillSide(psPattern, eSide, 0, 8, 1, 2, 4, 8, FK_RooftopBillboard);
-		break;
-	case RT_Skylight:
 		FillPattern(psPattern, 1, 1, 2, 7, 7, 3, FK_SteelGirder);
 		FillPattern(psPattern, 2, 2, 3, 6, 6, 4, FK_WiredGlass);
-		break;
 	}
 }
 
@@ -411,35 +312,6 @@ void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A round of one kind about the middle of the pattern, iBottom up to
-// iHigh: the fine cells whose centres are within it.  iSquare is its
-// radius in half fine cells, squared.
-//
-//////////////////////////////////////////////////////////////////////////
-static void FillRound(SFinePattern* psPattern, int32 iBottom, int32 iHigh, int32 iSquare, uint16 uiKind)
-{
-	int32	x;
-	int32	y;
-	int32	iX;
-	int32	iY;
-
-	for (y = 0; y < PATTERN_SIZE; y++)
-	{
-		for (x = 0; x < PATTERN_SIZE; x++)
-		{
-			iX = x * 2 + 1 - PATTERN_SIZE;
-			iY = y * 2 + 1 - PATTERN_SIZE;
-			if (iX * iX + iY * iY <= iSquare)
-			{
-				FillPattern(psPattern, x, y, iBottom, x + 1, y + 1, iHigh, uiKind);
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
@@ -449,66 +321,15 @@ void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	int32				iSide;
 
 	eSide = (ECitySide)psFeatures->uiSide;
-	if (psFeatures->uiUpper != 0)
-	{
-		//Only a tree is more than a level high.
-		FillRound(psPattern, 0, 3, 58, FK_Leaves);
-		FillRound(psPattern, 3, 4, 50, FK_Leaves);
-		FillRound(psPattern, 4, 5, 34, FK_Leaves);
-		FillRound(psPattern, 5, 6, 18, FK_Leaves);
-		return;
-	}
-
 	FillPattern(psPattern, 0, 0, 0, 8, 8, 1, FK_Earth);
 	FillPattern(psPattern, 0, 0, 1, 8, 8, 2, auiGrounds[psFeatures->uiYard]);
-	switch (psFeatures->uiThing)
+	if (psFeatures->uiThing == YT_BayLine)
 	{
-	case YT_Tree:
-		FillPattern(psPattern, 3, 3, 2, 5, 5, 8, FK_TreeTrunk);
-		FillRound(psPattern, 6, 7, 18, FK_Leaves);
-		FillRound(psPattern, 7, 8, 34, FK_Leaves);
-		FillPattern(psPattern, 3, 3, 6, 5, 5, 7, FK_TreeTrunk);
-		break;
-	case YT_Bench:
-		FillSide(psPattern, eSide, 1, 7, 2, 4, 3, 4, FK_Bench);
-		FillSide(psPattern, eSide, 1, 7, 4, 5, 3, 6, FK_Bench);
-		FillSide(psPattern, eSide, 1, 2, 2, 5, 2, 3, FK_SteelGirder);
-		FillSide(psPattern, eSide, 6, 7, 2, 5, 2, 3, FK_SteelGirder);
-		break;
-	case YT_CarNose:
-		FillSide(psPattern, eSide, 0, 8, 0, 8, 3, 5, FK_CarBody);
-		FillSide(psPattern, eSide, 1, 7, 4, 8, 5, 7, FK_Windscreen);
-		FillSide(psPattern, eSide, 1, 7, 5, 8, 7, 8, FK_CarBody);
-		FillSide(psPattern, eSide, 0, 1, 2, 4, 2, 4, FK_Wheel);
-		FillSide(psPattern, eSide, 7, 8, 2, 4, 2, 4, FK_Wheel);
-		FillSide(psPattern, eSide, 1, 2, 0, 1, 4, 5, FK_Headlight);
-		FillSide(psPattern, eSide, 6, 7, 0, 1, 4, 5, FK_Headlight);
-		break;
-	case YT_CarTail:
-		FillSide(psPattern, eSide, 0, 8, 0, 8, 3, 5, FK_CarBody);
-		FillSide(psPattern, eSide, 1, 7, 2, 8, 5, 7, FK_Windscreen);
-		FillSide(psPattern, eSide, 1, 7, 3, 8, 7, 8, FK_CarBody);
-		FillSide(psPattern, eSide, 0, 1, 3, 5, 2, 4, FK_Wheel);
-		FillSide(psPattern, eSide, 7, 8, 3, 5, 2, 4, FK_Wheel);
-		FillSide(psPattern, eSide, 1, 2, 0, 1, 4, 5, FK_TailLight);
-		FillSide(psPattern, eSide, 6, 7, 0, 1, 4, 5, FK_TailLight);
-		break;
-	case YT_BayLine:
 		FillSide(psPattern, eSide, 0, 8, 0, 1, 1, 2, FK_PaintedRoadLine);
-		break;
-	case YT_Weeds:
-		FillPattern(psPattern, 1, 2, 2, 3, 4, 4, FK_Weed);
-		FillPattern(psPattern, 5, 5, 2, 7, 6, 3, FK_Weed);
+	}
+	else if (psFeatures->uiThing == YT_Weeds)
+	{
 		FillPattern(psPattern, 4, 1, 1, 7, 3, 2, FK_Moss);
-		break;
-	case YT_Rubbish:
-		FillPattern(psPattern, 1, 1, 2, 5, 4, 3, FK_Rubbish);
-		FillPattern(psPattern, 2, 1, 3, 4, 3, 4, FK_CardboardBox);
-		FillPattern(psPattern, 5, 5, 2, 7, 7, 3, FK_NewspaperPile);
-		break;
-	case YT_Drum:
-		FillPattern(psPattern, 3, 3, 2, 5, 5, 6, FK_FireInAnOilDrum);
-		break;
 	}
 
 	for (iSide = 0; iSide < CS_Max; iSide++)
@@ -549,5 +370,41 @@ void MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		MakeYard(psFeatures, psPattern);
 		break;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The prop a thing is, on the floor, the roof or the ground, and the side
+// it's turned to.  False if it's in the pattern, or there is none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiTurn)
+{
+	static const uint16	auiIndoors[] = {PR_Max, PR_Max, PR_TerminalDesk, PR_Mainframe, PR_TapeDrive, PR_Shelf, PR_Bunk, PR_Machine, PR_IndoorBench, PR_Crates};
+	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max};
+	static const uint16	auiYards[] = {PR_Max, PR_Tree, PR_ParkBench, PR_CarNose, PR_CarTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum};
+
+	*puiProp = PR_Max;
+	*puiTurn = 0;
+	if (psFeatures->uiUpper != 0)
+	{
+		return false;
+	}
+	switch (psFeatures->uiPart)
+	{
+	case BP_Storey:
+		*puiProp = auiIndoors[psFeatures->uiThing];
+		break;
+	case BP_Roof:
+		*puiProp = auiRoofs[psFeatures->uiThing];
+		*puiTurn = (psFeatures->uiThing == RT_Dish) ? CS_South : psFeatures->uiSide;
+		break;
+	case BP_Yard:
+		*puiProp = auiYards[psFeatures->uiThing];
+		*puiTurn = psFeatures->uiSide;
+		break;
+	}
+	return *puiProp != PR_Max;
 }
 

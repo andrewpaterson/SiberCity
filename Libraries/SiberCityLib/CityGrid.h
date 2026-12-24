@@ -93,6 +93,7 @@ public:
 	SInt32Vec3			GetPropPlace(int32 x, int32 y, const SCityProp* psProp);
 
 	uint16				GetKind(int32 iFineX, int32 iFineY, int32 iFineZ);
+	uint16				GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ);
 	uint16				GetPropKind(int32 iFineX, int32 iFineY, int32 iFineZ);
 	bool				GetInFront(SInt32Vec3 sFine, SInt32Vec3* psDest);
 
@@ -101,7 +102,6 @@ public:
 
 protected:
 	uint16				GetRegionAndColumn(int32 x, int32 y, SCityRegion** ppsRegion);
-	uint16				GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ);
 	bool				IsPropBehind(const SCityProp* psProp, const SCityProp* psOther);
 };
 
