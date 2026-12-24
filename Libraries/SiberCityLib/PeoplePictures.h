@@ -41,6 +41,9 @@ enum EPersonBody
 {
 	PB_ArmouredCoat,
 	PB_BomberJacket,
+	PB_CroppedJacket,
+	PB_Worker,
+	PB_ArmourSuit,
 
 	PB_Max,
 };
@@ -75,7 +78,7 @@ protected:
 
 EPersonBody	GetPersonBody(uint8 uiLook);
 void		GetPersonFileName(CChars* pszDest, const char* szDirectory, EPersonBody eBody);
-ARGB32		GetPersonPixel(ARGB32 sPixel, uint8 uiLook, bool bHead);
+ARGB32		GetPersonPixel(ARGB32 sPixel, uint8 uiLook, int32 iRow);
 
 
 #endif // __PEOPLE_PICTURES_H__

@@ -28,6 +28,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 #define TEST_PEOPLE_PICTURES	"Output" _FS_ "People"
 #define TEST_PERSON_PARTS		5
+#define TEST_HEAD_ROW			4
+#define TEST_BODY_ROW			30
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -214,6 +216,9 @@ void TestPeoplePicturesLooks(void)
 
 	AssertInt(PB_ArmouredCoat, GetPersonBody(0));
 	AssertInt(PB_BomberJacket, GetPersonBody(1));
+	AssertInt(PB_CroppedJacket, GetPersonBody(12));
+	AssertInt(PB_Worker, GetPersonBody(13));
+	AssertInt(PB_ArmourSuit, GetPersonBody(14));
 	asParts[0] = MakePersonColour(0x2f5154);
 	asParts[1] = MakePersonColour(0x3ce9cf);
 	asParts[2] = MakePersonColour(0xf1852a);
@@ -223,31 +228,77 @@ void TestPeoplePicturesLooks(void)
 
 	for (i = 0; i < TEST_PERSON_PARTS; i++)
 	{
-		AssertTrue(GetPersonPixel(asParts[i], 0, true) == asParts[i]);
+		AssertTrue(GetPersonPixel(asParts[i], 0, TEST_HEAD_ROW) == asParts[i]);
 	}
-	for (uiLook = 2; uiLook < PERSON_LOOKS; uiLook += 2)
+	for (uiLook = 2; uiLook < 12; uiLook += 2)
 	{
 		AssertInt(PB_ArmouredCoat, GetPersonBody(uiLook));
 		for (i = 0; i < TEST_PERSON_PARTS; i++)
 		{
-			sChanged = GetPersonPixel(asParts[i], uiLook, true);
+			sChanged = GetPersonPixel(asParts[i], uiLook, TEST_HEAD_ROW);
 			AssertTrue(sChanged != asParts[i]);
 			AssertInt(255, Get8BitAlphaColour(sChanged));
 		}
-		AssertTrue(GetPersonPixel(sGrey, uiLook, true) == sGrey);
-		AssertTrue(GetPersonPixel(asParts[4], uiLook, false) == asParts[4]);
-		AssertTrue(GetPersonPixel(COLOUR_CLEAR, uiLook, true) == COLOUR_CLEAR);
-		AssertTrue(GetPersonPixel(COLOUR_BLACK, uiLook, true) == COLOUR_BLACK);
+		AssertTrue(GetPersonPixel(sGrey, uiLook, TEST_HEAD_ROW) == sGrey);
+		AssertTrue(GetPersonPixel(asParts[4], uiLook, TEST_BODY_ROW) == asParts[4]);
+		AssertTrue(GetPersonPixel(COLOUR_CLEAR, uiLook, TEST_HEAD_ROW) == COLOUR_CLEAR);
+		AssertTrue(GetPersonPixel(COLOUR_BLACK, uiLook, TEST_HEAD_ROW) == COLOUR_BLACK);
 	}
 
 	//The commonest of the cloth is the look's own colour, and half as bright is half of it.
-	AssertTrue(GetPersonPixel(asParts[0], 2, false) == MakePersonColour(0x4a4d55));
-	AssertTrue(GetPersonPixel(MakePersonColour(0x17282a), 2, false) == MakePersonColour(0x25262a));
+	AssertTrue(GetPersonPixel(asParts[0], 2, TEST_BODY_ROW) == MakePersonColour(0x4a4d55));
+	AssertTrue(GetPersonPixel(MakePersonColour(0x17282a), 2, TEST_BODY_ROW) == MakePersonColour(0x25262a));
 
 	//The other's cloth is plum, and the coat's teal is nothing of theirs.
-	AssertTrue(GetPersonPixel(MakePersonColour(0x521b39), 5, false) == MakePersonColour(0x2c4668));
-	AssertTrue(GetPersonPixel(asParts[0], 5, false) == asParts[0]);
-	AssertTrue(GetPersonPixel(MakePersonColour(0x00f0e6), 5, false) == MakePersonColour(0xf060b0));
+	AssertTrue(GetPersonPixel(MakePersonColour(0x521b39), 5, TEST_BODY_ROW) == MakePersonColour(0x2c4668));
+	AssertTrue(GetPersonPixel(asParts[0], 5, TEST_BODY_ROW) == asParts[0]);
+	AssertTrue(GetPersonPixel(MakePersonColour(0x00f0e6), 5, TEST_BODY_ROW) == MakePersonColour(0xf060b0));
+
+	//The suit's red is lenses at the head and lights below it, whichever side of 0 its hue is.
+	AssertTrue(GetPersonPixel(MakePersonColour(0xe11000), 14, TEST_HEAD_ROW) == MakePersonColour(0xe11000));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xe11000), 17, TEST_HEAD_ROW) == MakePersonColour(0x40e8f0));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xe10010), 17, TEST_BODY_ROW) == MakePersonColour(0x40e8f0));
+
+	//The worker's hat is theirs only at the top, and the lamp on the other's back stays orange.
+	AssertTrue(GetPersonPixel(MakePersonColour(0xeb9614), 16, TEST_HEAD_ROW) == MakePersonColour(0xd8d4c4));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xeb9614), 16, TEST_BODY_ROW) == MakePersonColour(0xeb9614));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xfe8b11), 15, TEST_BODY_ROW) == MakePersonColour(0xfe8b11));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xcd8327), 15, TEST_BODY_ROW) == MakePersonColour(0x9c3038));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every body has a sheet of another name, somebody has it as it's painted,
+// and about as many look like it as like any other.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPeoplePicturesBodies(void)
+{
+	CChars	aszNames[PB_Max];
+	int32	aiLooks[PB_Max];
+	int32	i;
+	int32	j;
+	uint8	uiLook;
+
+	for (i = 0; i < PB_Max; i++)
+	{
+		aiLooks[i] = 0;
+		GetPersonFileName(&aszNames[i], TEST_PEOPLE_PICTURES, (EPersonBody)i);
+		for (j = 0; j < i; j++)
+		{
+			AssertFalse(aszNames[i].Equals(aszNames[j].Text()));
+		}
+	}
+	for (uiLook = 0; uiLook < PERSON_LOOKS; uiLook++)
+	{
+		aiLooks[GetPersonBody(uiLook)]++;
+	}
+	for (i = 0; i < PB_Max; i++)
+	{
+		AssertInt(PERSON_LOOKS / PB_Max, aiLooks[i]);
+		aszNames[i].Kill();
+	}
 }
 
 
@@ -263,6 +314,7 @@ void TestPeoplePictures(void)
 
 	TestPeoplePicturesSheets();
 	TestPeoplePicturesLooks();
+	TestPeoplePicturesBodies();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

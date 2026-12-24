@@ -29,12 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ANKLES_TOP		47
 #define PERSON_SHADE	72			//The brightness of the side away from the light, of 100.
 #define PLAIN_LOOKS		8
-
-#define HEAD_ROWS				11	//Of a painted person's picture, where what's brown is hair.
-#define LIGHTS_BRIGHTNESS		240	//What each part's colour is given at: its commonest or its brightest as they're painted.
-#define LENSES_BRIGHTNESS		246
-#define SKIN_BRIGHTNESS			225
-#define HAIR_BRIGHTNESS			84
+#define PERSON_DYES		5
 
 
 struct SPersonColours
@@ -61,52 +56,129 @@ static const SPersonColours	gasPersonColours[PLAIN_LOOKS] =
 };
 
 
-//Which of a painted person's colours are their clothes, all others being left as they are.  Hues are in degrees and
-//strengths of 100.
+//What of a painted person a look has its own colour for.
+enum EPersonPart
+{
+	PP_Cloth,
+	PP_Lights,
+	PP_Lenses,
+	PP_Head,		//Their hair or their hat.
+	PP_Skin,
+
+	PP_Max,
+};
+
+
+//Which of a sheet's colours are of a part.  A hue is in degrees, and goes on past 0 if it's from more than it's to; a
+//strength is of 100; and a brightness is the most of the red, the green and the blue.
+struct SPersonDye
+{
+	EPersonPart	ePart;
+	int32		iHueFrom;
+	int32		iHueTo;
+	int32		iStrengthFrom;
+	int32		iStrengthTo;
+	int32		iBrightnessFrom;
+	int32		iBrightnessTo;
+	int32		iRowFrom;		//Of the person's picture.
+	int32		iRowTo;
+	int32		iGiven;			//The brightness that becomes a look's own colour, any other being as much darker or lighter.  0 for
+								//no dye.
+};
+
+
+//A pixel is of the first dye it's in, and if it's in none it's left as it is.
 struct SPersonBody
 {
 	const char*	szName;
-	int32		iClothFrom;
-	int32		iClothTo;
-	int32		iClothStrength;		//And stronger.
-	int32		iClothBrightness;	//That of a look's uiCloth.
-	int32		iLightsBrightness;	//And brighter, if it's cyan: any darker is cloth.
+	SPersonDye	asDyes[PERSON_DYES];
 };
 
 
 static const SPersonBody	gasPersonBodies[PB_Max] =
 {
-	{"armoured coat, walking", 165, 200, 38, 84, 130},
-	{"bomber jacket, walking", 290, 340, 55, 82, 60},
+	{"armoured coat, walking",
+	{
+		{PP_Lights, 160, 200, 60, 100, 130, 255, 0, 53, 240},
+		{PP_Cloth, 165, 200, 38, 100, 0, 255, 0, 53, 84},
+		{PP_Lenses, 0, 30, 80, 100, 200, 255, 0, 53, 246},
+		{PP_Skin, 14, 30, 36, 55, 140, 255, 0, 53, 225},
+		{PP_Head, 0, 30, 20, 100, 24, 90, 0, 10, 84},
+	}},
+	{"bomber jacket, walking",
+	{
+		{PP_Lights, 160, 200, 60, 100, 60, 255, 0, 53, 240},
+		{PP_Cloth, 290, 340, 55, 100, 0, 255, 0, 53, 82},
+		{PP_Lenses, 0, 30, 80, 100, 200, 255, 0, 53, 246},
+		{PP_Skin, 14, 30, 36, 55, 140, 255, 0, 53, 225},
+		{PP_Head, 0, 30, 20, 100, 24, 90, 0, 10, 84},
+	}},
+	{"cropped jacket, walking",
+	{
+		{PP_Lights, 160, 185, 60, 100, 90, 255, 0, 53, 232},
+		{PP_Skin, 12, 32, 30, 56, 120, 255, 0, 53, 240},
+		{PP_Lenses, 20, 31, 90, 100, 230, 255, 0, 53, 254},
+		{PP_Cloth, 22, 62, 57, 100, 24, 255, 9, 53, 205},
+		{PP_Head, 225, 359, 3, 100, 14, 100, 0, 12, 52},
+	}},
+	{"worker, walking",
+	{
+		{PP_Lights, 160, 195, 40, 100, 110, 255, 0, 53, 250},
+		{PP_Head, 28, 50, 70, 100, 60, 255, 0, 9, 235},
+		{PP_Skin, 12, 32, 30, 58, 185, 255, 0, 53, 240},
+		{PP_Cloth, 0, 32, 50, 100, 30, 255, 9, 53, 176},
+	}},
+	{"armour suit, walking",
+	{
+		{PP_Lenses, 340, 12, 45, 100, 50, 255, 0, 11, 225},
+		{PP_Lights, 340, 12, 50, 100, 45, 255, 12, 53, 225},
+		{PP_Skin, 12, 32, 30, 60, 150, 255, 0, 53, 240},
+		{PP_Cloth, 195, 240, 24, 100, 20, 255, 11, 53, 92},
+		{PP_Head, 150, 260, 0, 23, 75, 255, 0, 12, 235},
+	}},
 };
 
 
-//As 0xRRGGBB, or 0 for as it's painted.
+//Each part's colour as 0xRRGGBB, or 0 for as it's painted.
 struct SPersonLook
 {
 	EPersonBody	eBody;
-	uint32		uiCloth;
-	uint32		uiLights;
-	uint32		uiLenses;
-	uint32		uiHair;
-	uint32		uiSkin;
+	uint32		auiColours[PP_Max];
 };
 
 
 static const SPersonLook	gasPersonLooks[PERSON_LOOKS] =
 {
-	{PB_ArmouredCoat, 0, 0, 0, 0, 0},
-	{PB_BomberJacket, 0, 0, 0, 0, 0},
-	{PB_ArmouredCoat, 0x4a4d55, 0xf0603c, 0xf0603c, 0x2a2624, 0xc48a68},
-	{PB_BomberJacket, 0x5a5a34, 0xf0b040, 0x40e0d0, 0x6a4a2c, 0x8a5a40},
-	{PB_ArmouredCoat, 0x6a4030, 0xf0b040, 0x58d8f0, 0x18181c, 0x7a4c38},
-	{PB_BomberJacket, 0x2c4668, 0xf060b0, 0xf060b0, 0x8c8478, 0xe8b894},
-	{PB_ArmouredCoat, 0x38466c, 0xf060b0, 0xf060b0, 0x7a3428, 0xeab892},
-	{PB_BomberJacket, 0x42464c, 0x60e070, 0x60e070, 0x1a181c, 0x6e4634},
-	{PB_ArmouredCoat, 0x6c6450, 0x60e070, 0xf0b040, 0x86603a, 0xd8a07c},
-	{PB_BomberJacket, 0x7a3c24, 0x0ff9f0, 0xf0d060, 0x2a2220, 0xc08a66},
-	{PB_ArmouredCoat, 0x4c3456, 0x58d8f0, 0x58d8f0, 0x9a948c, 0x9c6a4c},
-	{PB_BomberJacket, 0x7c7868, 0xf0603c, 0xf0603c, 0x4a2c1c, 0xdca884},
+	{PB_ArmouredCoat, {0, 0, 0, 0, 0}},
+	{PB_BomberJacket, {0, 0, 0, 0, 0}},
+	{PB_ArmouredCoat, {0x4a4d55, 0xf0603c, 0xf0603c, 0x2a2624, 0xc48a68}},
+	{PB_BomberJacket, {0x5a5a34, 0xf0b040, 0x40e0d0, 0x6a4a2c, 0x8a5a40}},
+	{PB_ArmouredCoat, {0x6a4030, 0xf0b040, 0x58d8f0, 0x18181c, 0x7a4c38}},
+	{PB_BomberJacket, {0x2c4668, 0xf060b0, 0xf060b0, 0x8c8478, 0xe8b894}},
+	{PB_ArmouredCoat, {0x38466c, 0xf060b0, 0xf060b0, 0x7a3428, 0xeab892}},
+	{PB_BomberJacket, {0x42464c, 0x60e070, 0x60e070, 0x1a181c, 0x6e4634}},
+	{PB_ArmouredCoat, {0x6c6450, 0x60e070, 0xf0b040, 0x86603a, 0xd8a07c}},
+	{PB_BomberJacket, {0x7a3c24, 0x0ff9f0, 0xf0d060, 0x2a2220, 0xc08a66}},
+	{PB_ArmouredCoat, {0x4c3456, 0x58d8f0, 0x58d8f0, 0x9a948c, 0x9c6a4c}},
+	{PB_BomberJacket, {0x7c7868, 0xf0603c, 0xf0603c, 0x4a2c1c, 0xdca884}},
+	{PB_CroppedJacket, {0, 0, 0, 0, 0}},
+	{PB_Worker, {0, 0, 0, 0, 0}},
+	{PB_ArmourSuit, {0, 0, 0, 0, 0}},
+	{PB_CroppedJacket, {0x9c3038, 0xf0d060, 0, 0x8a8894, 0xb07850}},
+	{PB_Worker, {0x6e7440, 0xf0b040, 0, 0xd8d4c4, 0x7a4c38}},
+	{PB_ArmourSuit, {0x54585e, 0x40e8f0, 0x40e8f0, 0x30282a, 0xc08860}},
+	{PB_CroppedJacket, {0x3c7c8c, 0xf060b0, 0, 0x7c3c24, 0xf0bc98}},
+	{PB_Worker, {0x3c5474, 0xf0e060, 0, 0xc84030, 0xe0a884}},
+	{PB_ArmourSuit, {0x6c3038, 0xdce6f0, 0xdce6f0, 0xb87840, 0xf0c0a0}},
+	{PB_CroppedJacket, {0xa8a498, 0xf0603c, 0, 0x4c3020, 0x7c4e38}},
+	{PB_Worker, {0x868478, 0xf0603c, 0, 0x3c80b0, 0xb07c58}},
+	{PB_ArmourSuit, {0x3c5c48, 0x90f060, 0x90f060, 0x5c4030, 0x8a5a40}},
+	{PB_CroppedJacket, {0x6c4c90, 0x70f080, 0, 0x346c74, 0xe0a884}},
+	{PB_Worker, {0x8c7030, 0x60e8a0, 0, 0x54883c, 0x8a5a40}},
+	{PB_ArmourSuit, {0x5e4a74, 0xf060c0, 0xf060c0, 0xf0e0a0, 0xd8a07c}},
+	{PB_CroppedJacket, {0x585c64, 0x40d0f0, 0, 0xb08c48, 0x8a5a40}},
+	{PB_Worker, {0x5c3c54, 0x58d8f0, 0, 0xe0a030, 0xd8a07c}},
+	{PB_ArmourSuit, {0x7c7c78, 0xf0603c, 0xf0603c, 0x984028, 0x704834}},
 };
 
 
@@ -164,14 +236,13 @@ static ARGB32 ShadePersonColour(uint32 uiRGB, int32 iBrightness, int32 iOf)
 //////////////////////////////////////////////////////////////////////////
 //
 // A painted pixel in a look's colours, its shading kept.  Which part of
-// them it is is told from its colour.
+// them it is is told from its colour and its row of the picture.
 //
 //////////////////////////////////////////////////////////////////////////
-ARGB32 GetPersonPixel(ARGB32 sPixel, uint8 uiLook, bool bHead)
+ARGB32 GetPersonPixel(ARGB32 sPixel, uint8 uiLook, int32 iRow)
 {
 	const SPersonLook*	psLook;
-	const SPersonBody*	psBody;
-	uint32				uiRGB;
+	const SPersonDye*	psDye;
 	int32				iRed;
 	int32				iGreen;
 	int32				iBlue;
@@ -179,10 +250,10 @@ ARGB32 GetPersonPixel(ARGB32 sPixel, uint8 uiLook, bool bHead)
 	int32				iRange;
 	int32				iHue;
 	int32				iStrength;
-	int32				iOf;
+	int32				i;
+	bool				bHue;
 
 	psLook = &gasPersonLooks[uiLook];
-	psBody = &gasPersonBodies[psLook->eBody];
 	iRed = Get8BitRedColour(sPixel);
 	iGreen = Get8BitGreenColour(sPixel);
 	iBlue = Get8BitBlueColour(sPixel);
@@ -206,34 +277,17 @@ ARGB32 GetPersonPixel(ARGB32 sPixel, uint8 uiLook, bool bHead)
 	}
 	iStrength = iRange * 100 / iMost;
 
-	uiRGB = 0;
-	iOf = 1;
-	if ((iHue >= 160) && (iHue <= 200) && (iStrength >= 60) && (iMost >= psBody->iLightsBrightness))
+	for (i = 0; i < PERSON_DYES; i++)
 	{
-		uiRGB = psLook->uiLights;
-		iOf = LIGHTS_BRIGHTNESS;
+		psDye = &gasPersonBodies[psLook->eBody].asDyes[i];
+		bHue = (psDye->iHueFrom <= psDye->iHueTo) ? ((iHue >= psDye->iHueFrom) && (iHue <= psDye->iHueTo)) : ((iHue >= psDye->iHueFrom) || (iHue <= psDye->iHueTo));
+		if ((psDye->iGiven != 0) && bHue && (iStrength >= psDye->iStrengthFrom) && (iStrength <= psDye->iStrengthTo) &&
+			(iMost >= psDye->iBrightnessFrom) && (iMost <= psDye->iBrightnessTo) && (iRow >= psDye->iRowFrom) && (iRow <= psDye->iRowTo))
+		{
+			return (psLook->auiColours[psDye->ePart] == 0) ? sPixel : ShadePersonColour(psLook->auiColours[psDye->ePart], iMost, psDye->iGiven);
+		}
 	}
-	else if ((iHue >= psBody->iClothFrom) && (iHue <= psBody->iClothTo) && (iStrength >= psBody->iClothStrength))
-	{
-		uiRGB = psLook->uiCloth;
-		iOf = psBody->iClothBrightness;
-	}
-	else if ((iHue <= 30) && (iStrength >= 80) && (iMost >= 200))
-	{
-		uiRGB = psLook->uiLenses;
-		iOf = LENSES_BRIGHTNESS;
-	}
-	else if ((iHue >= 14) && (iHue <= 30) && (iStrength >= 36) && (iStrength <= 55) && (iMost >= 140))
-	{
-		uiRGB = psLook->uiSkin;
-		iOf = SKIN_BRIGHTNESS;
-	}
-	else if (bHead && (iHue <= 30) && (iStrength >= 20) && (iMost >= 24) && (iMost <= 90))
-	{
-		uiRGB = psLook->uiHair;
-		iOf = HAIR_BRIGHTNESS;
-	}
-	return (uiRGB == 0) ? sPixel : ShadePersonColour(uiRGB, iMost, iOf);
+	return sPixel;
 }
 
 
@@ -365,7 +419,7 @@ void CPeoplePictures::CutPerson(CColourPicture* pcDest, CColourPicture* pcSheet,
 	{
 		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
 		{
-			pcDest->Set(bMirror ? PERSON_PICTURE_WIDTH - 1 - x : x, y, GetPersonPixel(pcSheet->Get(iLeft + x, iTop + y), uiLook, y < HEAD_ROWS));
+			pcDest->Set(bMirror ? PERSON_PICTURE_WIDTH - 1 - x : x, y, GetPersonPixel(pcSheet->Get(iLeft + x, iTop + y), uiLook, y));
 		}
 	}
 }

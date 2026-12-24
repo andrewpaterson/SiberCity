@@ -12,7 +12,8 @@ part of a pattern's picture: it's drawn over the level it stands on.
 `People` holds the people, 48 pixels high. A sheet whose name ends in `walking` is one the city reads: the 8 frames of a
 walk, 64 by 64 each, seen from the front walking to the lower right, and under those from behind walking to the upper
 left. The other two ways are these mirrored. All of a person has to be within columns 16 to 47 and rows 7 to 60 of a
-frame, with the ground at row 57. Each is recoloured for several people, by `gasPersonLooks` in `PeoplePictures.cpp`.
+frame, with the ground at row 57. Each is recoloured for several people, by `gasPersonLooks` in `PeoplePictures.cpp`;
+`gasPersonBodies` there says which of a sheet's colours are cloth, lights, lenses, hair or hat, and skin.
 The others are the same people standing, which their walks were animated from; the city doesn't read those.
 
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to

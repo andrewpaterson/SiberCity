@@ -1,6 +1,6 @@
-Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; two painted people walking in the city, 12 looks of them, built that day; the steps after it wait for the user
-Next: a verdict on the crowd, and one or two more bodies for it if the user wants them; then painting the indoor props; then whichever of the later steps the user chooses
-Waiting on the user: whether to paint more bodies (about 6 generations each), the other questions, and the word to start any later step
+Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; the steps after it wait for the user
+Next: painting the indoor props; then whichever of the later steps the user chooses
+Waiting on the user: a verdict on the crowd, the other questions, and the word to start any later step
 
 SiberCity Initial Plan
 ======================
@@ -140,7 +140,7 @@ The PC's viewer and simulator (done 2026-12-24)
 - People are drawn over the area, which is still drawn only once (`CAreaPeople`): the pixels they cover are kept and put
   back. What is in front of them hides them, from a depth kept for each pixel (`CAreaDepths`). A finished picture is
   taken to have its guide's shape, so where it was painted another shape someone can be hidden a few pixels wrongly.
-- They are painted, 12 looks, 4 ways, 8 frames (`CPeoplePictures`); one whose sheet isn't there is a plain figure drawn
+- They are painted, 30 looks, 4 ways, 8 frames (`CPeoplePictures`); one whose sheet isn't there is a plain figure drawn
   by the program.
 - Measured on seed 1 with 20,000 people: 0.5 s to start at 08:00 with 8,338 of them walking, then 0.7 ms a tick at
   the busiest hour, of 20 ticks a second. The worst single tick was 9 ms.
@@ -266,10 +266,12 @@ People (you, 2026-12-24)
 
 - Realistically proportioned, with a small head and long legs, but chunky and cyberpunk, and not too flat: folds, seams,
   straps and shading are to show. 48 pixels high.
-- Two are painted, standing and walking, in `Pictures/People`: one in an armoured coat with a radio pack, one in a
-  bomber jacket with a steel arm and a computer pack.
-- The crowd is 12 looks of those two. The program recolours the cloth, the lights, the lenses, the skin and the hair as
-  it reads a sheet, telling them apart by their colours and keeping the shading, so another look costs nothing to paint.
+- Five are painted, standing and walking, in `Pictures/People`: one in an armoured coat with a radio pack, one in a
+  bomber jacket with a steel arm and a computer pack, a woman in a cropped jacket with a speaker pack, a worker in
+  overalls and a hard hat with a tool pack, and a woman in a close-fitting armour suit.
+- The crowd is 30 looks, 6 of each of those. The program recolours the cloth, the lights, the lenses, the skin and the
+  hair or hat as it reads a sheet, telling them apart by their colours and keeping the shading, so another look costs
+  nothing to paint.
 - Two of the four ways are the others mirrored, so a steel arm changes sides as someone turns.
 - What worked: a plain figure of the right build, front and back on one picture, painted with PixelLab's edit, and then
   edited again for detail. Asked for a person from words alone, it made the head far too big; asked for a whole walk on
