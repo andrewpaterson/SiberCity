@@ -1,6 +1,6 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
 Next: the night's work (N1 to N7: traffic and vehicles, then roofs and streets), on the user's word; then the indoor props; then whichever of the later steps the user chooses
-Waiting on the user: the word to start the night's work and its questions 12 and 13; a verdict on the crowd and the vehicles; the other questions
+Waiting on the user: the word to start the night's work; a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
 ======================
@@ -304,7 +304,9 @@ Each step is finished and committed before the next, so it can stop anywhere. No
 - N3. Colours, nothing painted: about three dull ones each, and a taxi, the saloon in ochre with a lit roof sign.
 - N4. Parked at the kerb, nothing painted, where the road leaves room for the traffic; clear of crossings, corners,
   lamps and doors.
-- N5. New vehicles in all twelve directions, 2 to 4 generations each (question 12).
+- N5. New vehicles in all twelve directions, 2 to 4 generations each: a hover rover, a police car, a
+  bus, an ambulance and a rubbish truck, in that order. The bus is longer than two game cells and needs a little more
+  code.
 - N6. Roofs. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with cables, a glowing
   skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not sprinkled.
 - N7. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
@@ -314,7 +316,8 @@ Settled for it (you, 2026-12-24):
 
 - Vehicles drive tonight, before anything else is done, and on the left.
 - Traffic is steady on the main roads; some on the streets and hardly any in the alleys (my reading of it).
-- Up to 50 generations for vehicles; 15 to 30 expected.
+- Up to 50 generations for vehicles, 15 to 30 expected, and up to 15 more for the roofs and streets.
+- The new vehicles and their order, as in N5.
 - Twelve directions, not eight. This is the exception to no picture being another flipped: a mirrored one is lit again
   from the right side.
 
@@ -329,13 +332,6 @@ How it's done while you're away:
   the generations spent, and a list of what I wasn't sure of.
 - It needs the PC awake, with Aseprite open and the bridge connected.
 - Not tonight: indoor props, the SFT65's lighter pictures, the rest of the simulation's rules, rooms inside buildings.
-
-Questions left, (a) being what I'd do:
-
-- 12. Which new vehicles, in what order: (a) a hover rover, a police car, a bus, an ambulance, a rubbish truck; (b)
-  others you name. The bus is longer than two game cells and needs a little more code.
-- 13. Generations for N6 and N7: (a) up to 10 of their own; (b) out of the vehicles' 50; (c) leave both for another
-  night.
 
 PixelLab's map tools (read from its documentation 2026-12-23, none tried)
 -------------------------------------------------------------------------
