@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the night's work (N1 to N7: traffic and vehicles, then roofs and streets), on the user's word; then the indoor props; then whichever of the later steps the user chooses
+Next: the night's work (N1 to N8: traffic and vehicles, then buildings, roofs and streets), on the user's word; then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: the word to start the night's work; a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -307,10 +307,30 @@ Each step is finished and committed before the next, so it can stop anywhere. No
 - N5. New vehicles in all twelve directions, 2 to 4 generations each: a hover rover, a police car, a
   bus, an ambulance and a rubbish truck, in that order. The bus is longer than two game cells and needs a little more
   code.
-- N6. Roofs. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with cables, a glowing
+- N6. What stands out from the buildings, or crosses between them (you, 2026-12-24: the outdoors is still barren and
+  repetitive). Hung on a wall as the signs are, so that no wall is painted again:
+  - Balconies on flats, steel and a cell deep, with washing, plants, an air conditioner or a dish.
+  - Fire escapes down the alley and back walls.
+  - Walkways between buildings: open grating with railings across alleys, and a few covered bridges between towers.
+    Rare, as they hide what's under them, and nobody walks on them yet.
+  - Shopfronts: striped awnings, roller shutters, lit doorways, signs sticking out over the pavement.
+  - Pipes and bundles of cable along walls and across alleys.
+  - Neon signs several storeys high on corners, and big screens on a few towers.
+  - Loading docks on factories and warehouses, with tanks, ducts and chimneys.
+- N7. Roofs. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with cables, a glowing
   skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not sprinkled.
-- N7. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
-  roadworks barrier, and the weeds painted. More of them in the core and where the shops are.
+- N8. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
+  roadworks barrier, and the weeds painted; and with them:
+  - Clusters with a purpose: a bus shelter with a bench and a ticket machine, a newsstand, a noodle bar with stools, a
+    taxi rank.
+  - Overhead wires between poles, with hanging lamps.
+  - In the alleys: skips, crates, pallets, bikes, shelters of tarpaulin.
+  - Roadworks: a trench with its cables showing, barriers and a lamp.
+  - Security: a guard booth, bollards, cameras on poles, loudspeaker horns.
+  - Bulky 70s machines: a cash machine, a phone exchange cabinet, a substation behind a fence.
+  - Posters, graffiti, puddles and steam, mostly where it's poorer.
+- In N6 to N8 each district has its own mix: clean and guarded in the core, crowded where the shops are, lived in where
+  the housing is, heavy where the factories are. Some places are left empty, so that the busy ones show.
 
 To look into as well:
 
@@ -323,8 +343,11 @@ Settled for it (you, 2026-12-24):
 
 - Vehicles drive tonight, before anything else is done, and on the left.
 - Traffic is steady on the main roads; some on the streets and hardly any in the alleys (my reading of it).
-- Up to 50 generations for vehicles, 15 to 30 expected, and up to 15 more for the roofs and streets.
+- Up to 50 generations for vehicles, 15 to 30 expected, up to 15 for the roofs and streets, and
+  about 15 for what was added to them and for N6 (my guess: 10 to 15).
 - The new vehicles and their order, as in N5.
+- All that's in N6 and N8, and N6 before the roofs. It's probably more than one night's work; what isn't reached is
+  carried on with, in the same order.
 - Twelve directions, not eight. This is the exception to no picture being another flipped: a mirrored one is lit again
   from the right side.
 
