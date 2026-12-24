@@ -176,13 +176,16 @@ Night, and stepped walls (done 2026-12-24)
   wall, 1, 3 or 2 storeys lower by turns and more on a tower, twice where it's wide enough. What's left at each step is
   a terrace with a low wall and a fence, and some machinery on it. A wall against another building doesn't step, nor
   does one under 3 storeys or a hall's. The middle, with the stair and the lift, goes to the top as before.
-- A fence is drawn as posts, a rail and wire with what's behind seen between them (`GetFencePixel`); before it was solid.
+- A fence is drawn as posts, a rail and wire with what's behind seen between them (`GetFencePixel`); it was solid.
 - About a third of the windows are lit, in runs along a storey, half of those behind blinds. A fat pipe goes up some
   walls, from the ground or over the shops to the roof.
 - All 8 sheets of walls were painted again for these, for 10 generations. At a building's corner the end of a wall is
   the other wall's, so a painted side is also used when only its ends differ.
 - The road was 72 76 78 and is 62 74 78, a little bluer; the SFT65 has the same solid grey for both. Its walls are blue
   now and not brown, and only its darkest roofs still go olive.
+- The SFT65 is to have a lighter set of pictures of its own (you, 2026-12-24). A tool will make them from the full-colour
+  ones with nothing painted twice, once the city is going on the PC. Until then the pictures are made for full colour,
+  and the SFT65's olive roofs are left as they are.
 
 Part C: what stands on the lots, each planned when reached
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
