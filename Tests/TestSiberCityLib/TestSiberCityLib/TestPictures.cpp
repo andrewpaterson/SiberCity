@@ -33,6 +33,20 @@ void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A kind's colour in a guide, of 100 of its brightness.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 GetGuideColour(uint16 uiKind, int32 iPercent)
+{
+	const SFineKind*	psKind;
+
+	psKind = GetFineKind(uiKind);
+	return Set32BitColour((uint32)(psKind->uiRed * iPercent / 100), (uint32)(psKind->uiGreen * iPercent / 100), (uint32)(psKind->uiBlue * iPercent / 100), (uint32)255);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestBoardColours(void)
@@ -70,6 +84,10 @@ void TestBoardColours(void)
 	AssertInt(0x52, cWeaver.Get(Set32BitColour((uint32)0x48, (uint32)0x4c, (uint32)0x4e, (uint32)255))->uiMain);
 	AssertInt(0, cWeaver.Get(Set32BitColour((uint32)0x48, (uint32)0x4c, (uint32)0x4e, (uint32)255))->uiQuarters);
 	AssertInt(0, cWeaver.Get(Set32BitColour((uint32)0x32, (uint32)0x46, (uint32)0x4e, (uint32)255))->uiQuarters);
+
+	//The plain road, the most of any one thing on the screen, is solid.
+	AssertInt(0x52, cWeaver.Get(GetGuideColour(FK_Asphalt, 100))->uiMain);
+	AssertInt(0, cWeaver.Get(GetGuideColour(FK_Asphalt, 100))->uiQuarters);
 	AssertTrue(cWeaver.Get(Set32BitColour((uint32)0x1e, (uint32)0x21, (uint32)0x26, (uint32)255))->uiQuarters != 0);
 	AssertTrue(cWeaver.Get(Set32BitColour((uint32)0x84, (uint32)0xd5, (uint32)0xd9, (uint32)255))->uiQuarters != 0);
 	AssertTrue(cWeaver.Get(Set32BitColour((uint32)0xd6, (uint32)0x9e, (uint32)0xd0, (uint32)255))->uiQuarters != 0);
@@ -225,20 +243,6 @@ void TestBoardFromColours(void)
 
 	//Game cells are an even number of pixels apart on the screen, whichever way.
 	AssertInt(0, CELL_HALF_WIDTH % 2 + CELL_HALF_HEIGHT % 2 + FINE_HEIGHT % 2 + LEVEL_HEIGHT % 2 + PICTURE_HEIGHT % 2 + PICTURE_SLOPE % 2);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A kind's colour in a guide, of 100 of its brightness.
-//
-//////////////////////////////////////////////////////////////////////////
-ARGB32 GetGuideColour(uint16 uiKind, int32 iPercent)
-{
-	const SFineKind*	psKind;
-
-	psKind = GetFineKind(uiKind);
-	return Set32BitColour((uint32)(psKind->uiRed * iPercent / 100), (uint32)(psKind->uiGreen * iPercent / 100), (uint32)(psKind->uiBlue * iPercent / 100), (uint32)255);
 }
 
 

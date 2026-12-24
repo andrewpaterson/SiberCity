@@ -304,8 +304,9 @@ Answered
   `CBoardWeaver`). It replaces giving grey things only the eight colours nearest to grey, which left a tint of blue or
   olive. The pattern runs on from one picture to the next, as game cells are an even number of pixels apart; spreading
   the error from pixel to pixel is a little truer but would show every edge between pictures. The band of what's solid
-  was chosen from five by eye: wider, and the pavement goes lilac. A road the grey of the concept art's, 72, 76, 78, is
-  solid; the asphalt drawn and painted so far is darker, 62, 62, 66 and less, and is mostly woven.
+  was chosen from five by eye: wider, and the pavement goes lilac. Asphalt is the grey of the concept art's
+  road, 72, 76, 78, which is solid (you, 2026-12-24); it was a darker grey that was woven, and the three painted
+  pictures with road in them were lightened to match.
 - MakeCity draws the guides in true colours with the slabs' joints (you, 2026-12-24; question 3), and no more is painted
   until you say. The trial, through the plugin in your Aseprite driven by the scripts in `scripts`: inpainting one tile
   (10 to 25 generations) made a building of a piece of pavement, and editing the whole sheet (1 generation) kept every

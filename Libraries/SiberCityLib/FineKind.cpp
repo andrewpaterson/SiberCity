@@ -50,7 +50,7 @@ const SFineKind	gasFineKinds[] =
 
 	//Ground and street.
 	{FK_Earth,							"earth",							90,		70,		50,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
-	{FK_Asphalt,						"asphalt",							62,		62,		66,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_Asphalt,						"asphalt",							72,		76,		78,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_WetAsphalt,						"wet asphalt",						42,		46,		60,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_PaintedRoadLine,				"painted road line",				216,	212,	184,	FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_YellowRoadLine,					"yellow road line",					216,	168,	40,		FC_Road,		KIND_SOLID | KIND_WALKABLE, 0},
