@@ -37,7 +37,7 @@ void TestVehicleColoursPicked(void)
 	int32	iKind;
 	int32	i;
 
-	for (iKind = 0; iKind < VK_Max; iKind++)
+	for (iKind = 0; iKind < VEHICLE_KINDS; iKind++)
 	{
 		for (i = 0; i < VEHICLE_COLOURS; i++)
 		{
@@ -102,6 +102,59 @@ void TestVehicleColoursBody(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Only a police car's and an ambulance's lamps change, and never what isn't
+// a lamp.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestVehicleBeacons(void)
+{
+	CColourPicture	cPicture;
+	ARGB32			sRed;
+	ARGB32			sBlue;
+	ARGB32			sTail;
+	int32			iKind;
+
+	AssertInt(0, PickVehicleColour(VK_Police, 0));
+	AssertInt(BEACON_OUT, PickVehicleColour(VK_Police, 99));
+	AssertInt(BEACON_OUT, PickVehicleColour(VK_Ambulance, BEACON_CALLS));
+	AssertInt(0, PickVehicleColour(VK_Bus, 99));
+	AssertInt(0, PickVehicleColour(VK_RubbishTruck, 99));
+	AssertInt(BEACON_OUT, GetBeaconColour(BEACON_OUT, 5));
+	AssertInt(BEACON_RED, GetBeaconColour(0, 0));
+	AssertInt(BEACON_RED, GetBeaconColour(0, BEACON_TICKS - 1));
+	AssertInt(BEACON_BLUE, GetBeaconColour(0, BEACON_TICKS));
+	AssertInt(BEACON_RED, GetBeaconColour(0, BEACON_TICKS * 2));
+
+	sRed = Set32BitColour((uint32)224, (uint32)74, (uint32)60, (uint32)255);
+	sBlue = Set32BitColour((uint32)90, (uint32)176, (uint32)232, (uint32)255);
+	sTail = Set32BitColour((uint32)206, (uint32)74, (uint32)62, (uint32)255);
+	for (iKind = VEHICLE_KINDS; iKind < VK_Max; iKind++)
+	{
+		cPicture.Init(3, 1);
+		cPicture.Set(0, 0, sRed);
+		cPicture.Set(1, 0, sBlue);
+		cPicture.Set(2, 0, sTail);
+		ColourVehicle(&cPicture, (uint8)iKind, 0);
+		AssertIntHex(sRed, cPicture.Get(0, 0));
+		ColourVehicle(&cPicture, (uint8)iKind, BEACON_RED);
+		if (HasBeacons((uint8)iKind))
+		{
+			AssertTrue(Get8BitRedColour(cPicture.Get(0, 0)) == 255);
+			AssertTrue(Get8BitBlueColour(cPicture.Get(1, 0)) < 100);
+		}
+		else
+		{
+			AssertIntHex(sRed, cPicture.Get(0, 0));
+			AssertIntHex(sBlue, cPicture.Get(1, 0));
+		}
+		AssertIntHex(sTail, cPicture.Get(2, 0));
+		cPicture.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // All of it is over where it stands, and there's as much of it whichever
 // way the car goes.
 //
@@ -144,7 +197,7 @@ void TestVehicleColoursProps(void)
 	int32		iColour;
 
 	cProps.Init();
-	for (iKind = 0; iKind < VK_Max; iKind++)
+	for (iKind = 0; iKind < VEHICLE_KINDS; iKind++)
 	{
 		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
 		{
@@ -181,6 +234,7 @@ void TestVehicleColours(void)
 	TestVehicleColoursPicked();
 	TestVehicleColoursBody();
 	TestVehicleColoursSign();
+	TestVehicleBeacons();
 	TestVehicleColoursProps();
 
 	TestStatistics();

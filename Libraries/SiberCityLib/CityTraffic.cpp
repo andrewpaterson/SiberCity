@@ -56,10 +56,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 const SVehicleKind	gasVehicleKinds[] =
 {
-	{"car",				2 * TRAFFIC_CELL,	95,		24},
-	{"wedge saloon",	2 * TRAFFIC_CELL,	108,	38},
-	{"van",				2 * TRAFFIC_CELL,	94,		23},
-	{"truck",			2 * TRAFFIC_CELL,	82,		15},
+	{"car",				2 * TRAFFIC_CELL,	95,		22,	16, 8, 6},
+	{"wedge saloon",	2 * TRAFFIC_CELL,	108,	34,	16, 8, 5},
+	{"van",				2 * TRAFFIC_CELL,	94,		20,	16, 8, 8},
+	{"truck",			2 * TRAFFIC_CELL,	82,		13,	16, 8, 9},
+	{"police car",		2 * TRAFFIC_CELL,	108,	4,	16, 8, 7},
+	{"bus",				3 * TRAFFIC_CELL,	84,		4,	24, 8, 12},
+	{"ambulance",		2 * TRAFFIC_CELL,	106,	1,	16, 8, 11},
+	{"rubbish truck",	2 * TRAFFIC_CELL,	72,		2,	16, 8, 10},
 };
 
 
@@ -796,6 +800,7 @@ void CCityTraffic::PickNext(SCityVehicle* psVehicle)
 			}
 			aiWeights[iSide] = (masLanes.Get(uiNext)->uiKind == CG_Arterial) ? 10 : (bMain ? 2 : 5);
 			aiWeights[iSide] *= (iTurn == 0) ? 2 : 1;
+			aiWeights[iSide] = ((psVehicle->uiKind == VK_Bus) && (masLanes.Get(uiNext)->uiKind != CG_Arterial)) ? 1 : aiWeights[iSide];
 			iTotal += aiWeights[iSide];
 		}
 	}

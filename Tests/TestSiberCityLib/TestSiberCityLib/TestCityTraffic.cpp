@@ -388,8 +388,34 @@ void TestVehicleTurns(CCityMaker* pcMaker)
 	AssertTrue(cSheet.Save(TEST_TRAFFIC_PICTURES _FS_ "Vehicles" _FS_ "truck.png"));
 	cSheet.Kill();
 
+	//One that never parks has every way on its sheet, all but the first here.
+	cSheet.Init(VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX);
+	for (i = 1; i < VEHICLE_HEADINGS; i++)
+	{
+		for (y = 50; y < 130; y++)
+		{
+			for (x = 40; x < 100 + i; x++)
+			{
+				cSheet.Set(i % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + x, i / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + y, Set32BitColour((uint32)224, (uint32)74, (uint32)60, (uint32)255));
+			}
+		}
+	}
+	AssertTrue(cSheet.Save(TEST_TRAFFIC_PICTURES _FS_ "Vehicles" _FS_ "police car.png"));
+	cSheet.Kill();
+
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_TRAFFIC_PICTURES);
+	for (i = 1; i < VEHICLE_HEADINGS; i++)
+	{
+		psPicture = cPictures.Get(VK_Police, 0, (uint8)i);
+		AssertInt(60 + i, psPicture->cColours.GetWidth());
+		AssertInt(80, psPicture->cColours.GetHeight());
+		AssertInt(40 - VEHICLE_WHOLE_BOX_X, psPicture->sCorner.x);
+		AssertInt(50 - VEHICLE_WHOLE_BOX_Y, psPicture->sCorner.y);
+		AssertTrue(psPicture->cColours.Get(5, 5) != cPictures.Get(VK_Police, BEACON_RED, (uint8)i)->cColours.Get(5, 5));
+		AssertTrue(psPicture->cColours.Get(5, 5) != cPictures.Get(VK_Police, BEACON_OUT, (uint8)i)->cColours.Get(5, 5));
+	}
+	AssertInt(CELL_HALF_WIDTH * 3, (cPictures.Get(VK_Police, 0, 0)->cColours.GetWidth() + 5) / 10 * 10);
 	for (i = 0; i < 7; i++)
 	{
 		psPicture = cPictures.Get(VK_Van, 0, auiHeadings[i]);
@@ -444,7 +470,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 		for (iHeading = 0; iHeading < VEHICLE_HEADINGS; iHeading++)
 		{
 			psPicture = cPictures.Get((uint8)iKind, (uint8)(iHeading % VEHICLE_COLOURS), (uint8)iHeading);
-			AssertTrue((psPicture->cColours.GetWidth() > CELL_HALF_WIDTH * 2) && (psPicture->cColours.GetWidth() < CELL_HALF_WIDTH * 4));
+			AssertTrue((psPicture->cColours.GetWidth() > CELL_HALF_WIDTH * 2) && (psPicture->cColours.GetWidth() <= CELL_HALF_WIDTH * ((iKind == VK_Bus) ? 5 : 4)));
 			AssertTrue((psPicture->sCorner.x < 0) && (psPicture->sCorner.x + psPicture->cColours.GetWidth() > 0));
 			AssertTrue((psPicture->sCorner.y < 0) && (psPicture->sCorner.y + psPicture->cColours.GetHeight() > 0));
 			iUnlike = 0;
@@ -455,7 +481,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 				{
 					if (psPicture->cColours.Get(x, y) != COLOUR_CLEAR)
 					{
-						iUnlike += (Absolute(psPicture->cDepths.Get(x, y) - VEHICLE_DEPTH_MIDDLE) <= 2 * PATTERN_SIZE * DEPTH_UNITS) ? 0 : 1;
+						iUnlike += (Absolute(psPicture->cDepths.Get(x, y) - VEHICLE_DEPTH_MIDDLE) <= ((iKind == VK_Bus) ? 3 : 2) * PATTERN_SIZE * DEPTH_UNITS) ? 0 : 1;
 						iFar += (psPicture->cDepths.Get(x, y) != VEHICLE_DEPTH_MIDDLE) ? 1 : 0;
 					}
 				}

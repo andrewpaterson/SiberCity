@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __VEHICLE_PICTURES_H__
 #include "CityTraffic.h"
 #include "Guide.h"
+#include "SupportLib/Int32Rect.h"
 #include "PropPictures.h"
 
 
@@ -44,10 +45,17 @@ struct SVehiclePicture
 #define VEHICLE_SHEET_ACROSS	4
 #define VEHICLE_SHEET_DOWN		2
 
+//One of a vehicle that doesn't stand parked has all twelve ways, from north.
+#define VEHICLE_WHOLE_BOX		176
+#define VEHICLE_WHOLE_BOX_X		88
+#define VEHICLE_WHOLE_BOX_Y		112
+#define VEHICLE_WHOLE_DOWN		3
+
 
 //Pictures of whole vehicles, for those that are driving.  A vehicle that's parked is two props, its nose and its tail; the
 //pictures of those are put together here for the four ways along the roads.  The ways between, as it goes round a corner,
 //are on a sheet of its own, <vehicle>.png in the folder Vehicles.  Without the sheet it's shown the nearest of the four.
+//A kind that never parks isn't a prop, so all of its ways are on its sheet, and without one it's a plain box.
 class CVehiclePictures
 {
 protected:
@@ -64,8 +72,11 @@ protected:
 	void				LoadTurns(const char* szDirectory, uint8 uiKind);
 	void				AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading);
 	void				CopyDepths(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
-	void				CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, int32 iLeft, int32 iTop);
-	void				DrawDepths(SVehiclePicture* psPicture, CPropTable* pcProps, uint8 uiKind, uint8 uiHeading);
+	void				LoadWhole(const char* szDirectory, uint8 uiKind);
+	void				DrawBox(SVehiclePicture* psPicture, uint8 uiKind, uint8 uiHeading);
+	void				CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, CInt32Rect* pcBox, SInt32Vec2 sMiddle);
+	bool				FindNearest(uint8 uiKind, uint8 uiHeading, int32 iX, int32 iY, int32* piNear);
+	void				DrawDepths(SVehiclePicture* psPicture, uint8 uiKind, uint8 uiHeading);
 };
 
 

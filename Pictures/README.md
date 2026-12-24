@@ -28,6 +28,11 @@ A vehicle is painted in one colour and shown in four, by `gasVehicleColours` in 
 `gasVehicleBodies` there says which of a picture's hues are its body. A taxi is a car in ochre, with a sign on its roof
 that isn't painted either.
 
+The police car, the bus, the ambulance and the rubbish truck never park, so they aren't props and all twelve of their
+ways are on their sheets, 30 degrees apart from north: 704 by 528, 4 boxes by 3 of 176 by 176, with the middle of the
+vehicle at (88, 112) of each. The two lamps on a roof are exactly (224, 74, 60) and (90, 176, 232), which are the only
+pixels that flash.
+
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet
 of walls to be painted, for PixelLab to match. The sheets there are now were matched to a strip of another picture, a

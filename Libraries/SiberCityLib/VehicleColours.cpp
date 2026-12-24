@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "Guide.h"
 #include "CityTraffic.h"
+#include "Props.h"
 #include "VehicleColours.h"
 
 
@@ -44,7 +45,7 @@ struct SVehicleBody
 };
 
 
-static const SVehicleBody	gasVehicleBodies[VK_Max] =
+static const SVehicleBody	gasVehicleBodies[VEHICLE_KINDS] =
 {
 	{160, 205,	28, 64,	135,	84},
 	{325, 359,	18, 50,	135,	86},
@@ -53,7 +54,7 @@ static const SVehicleBody	gasVehicleBodies[VK_Max] =
 };
 
 
-static const SVehicleColour	gasVehicleColours[VK_Max][VEHICLE_COLOURS] =
+static const SVehicleColour	gasVehicleColours[VEHICLE_KINDS][VEHICLE_COLOURS] =
 {
 	{{0x000000, false, 26},		{0x5c5f68, false, 24},	{0x6e6654, false, 22},	{0x9c7230, false, 28}},
 	{{0x000000, false, 26},		{0x434f5e, true, 26},	{0x62645f, false, 26},	{0x33363d, true, 22}},
@@ -71,6 +72,10 @@ uint8 PickVehicleColour(uint8 uiKind, int32 iChance)
 {
 	uint8	uiColour;
 
+	if (uiKind >= VEHICLE_KINDS)
+	{
+		return (HasBeacons(uiKind) && (iChance >= BEACON_CALLS)) ? BEACON_OUT : 0;
+	}
 	for (uiColour = 0; (uiColour < VEHICLE_COLOURS - 1) && (iChance >= gasVehicleColours[uiKind][uiColour].iPick); uiColour++)
 	{
 		iChance -= gasVehicleColours[uiKind][uiColour].iPick;
@@ -95,6 +100,14 @@ void ColourVehicle(CColourPicture* pcPicture, uint8 uiKind, uint8 uiColour)
 	int32					x;
 	int32					y;
 
+	if (uiKind >= VEHICLE_KINDS)
+	{
+		if (HasBeacons(uiKind))
+		{
+			SetBeacons(pcPicture, uiColour);
+		}
+		return;
+	}
 	psBody = &gasVehicleBodies[uiKind];
 	psColour = &gasVehicleColours[uiKind][uiColour];
 	if (psColour->uiBody == 0)
@@ -118,6 +131,69 @@ void ColourVehicle(CColourPicture* pcPicture, uint8 uiKind, uint8 uiColour)
 			else if (psColour->bAmber && (sHue.iHue >= 170) && (sHue.iHue <= 195) && (sHue.iStrength >= 30) && (sHue.iBrightness > 135))
 			{
 				pcPicture->Set(x, y, ShadeColour(0xe0aa62, sHue.iBrightness, 212));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool HasBeacons(uint8 uiKind)
+{
+	return (uiKind == VK_Police) || (uiKind == VK_Ambulance);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The red and the blue by turns, for one that has them on.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetBeaconColour(uint8 uiColour, int32 iTick)
+{
+	if (uiColour == BEACON_OUT)
+	{
+		return BEACON_OUT;
+	}
+	return (iTick / BEACON_TICKS % 2 == 0) ? BEACON_RED : BEACON_BLUE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SetBeacons(CColourPicture* pcPicture, uint8 uiColour)
+{
+	ARGB32	sRed;
+	ARGB32	sBlue;
+	ARGB32	sPixel;
+	int32	x;
+	int32	y;
+
+	if (uiColour == 0)
+	{
+		return;
+	}
+	sRed = Set32BitColour((uint32)224, (uint32)74, (uint32)60, (uint32)255);
+	sBlue = Set32BitColour((uint32)90, (uint32)176, (uint32)232, (uint32)255);
+	for (y = 0; y < pcPicture->GetHeight(); y++)
+	{
+		for (x = 0; x < pcPicture->GetWidth(); x++)
+		{
+			sPixel = pcPicture->Get(x, y);
+			if (sPixel == sRed)
+			{
+				pcPicture->Set(x, y, (uiColour == BEACON_RED) ? Set32BitColour((uint32)255, (uint32)96, (uint32)74, (uint32)255) : Set32BitColour((uint32)84, (uint32)32, (uint32)34, (uint32)255));
+			}
+			else if (sPixel == sBlue)
+			{
+				pcPicture->Set(x, y, (uiColour == BEACON_BLUE) ? Set32BitColour((uint32)132, (uint32)214, (uint32)255, (uint32)255) : Set32BitColour((uint32)30, (uint32)56, (uint32)84, (uint32)255));
 			}
 		}
 	}

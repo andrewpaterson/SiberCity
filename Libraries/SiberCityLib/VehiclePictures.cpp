@@ -26,8 +26,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehiclePictures.h"
 
 
+#define VEHICLE_NEAREST		(3 * PATTERN_SIZE)	//Fine cells, more than any part of a vehicle is from its middle.
+
+
 //The sheets' names, by EVehicleKind.
-static const char*	gaszVehicleKinds[VK_Max] = {"car", "wedge saloon", "van", "truck"};
+static const char*	gaszVehicleKinds[VK_Max] = {"car", "wedge saloon", "van", "truck", "police car", "bus", "ambulance", "rubbish truck"};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -53,12 +56,16 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 				psPicture->cDepths.Init();
 				psPicture->sCorner.Init(0, 0);
 			}
-			for (i = 0; i < CS_Max; i++)
+			for (i = 0; (i < CS_Max) && (iKind < VEHICLE_KINDS); i++)
 			{
 				JoinHalves(pcProps, pcPictures, (uint8)iKind, (uint8)iColour, (ECitySide)i);
 			}
 		}
-		if (szDirectory != NULL)
+		if (iKind >= VEHICLE_KINDS)
+		{
+			LoadWhole(szDirectory, (uint8)iKind);
+		}
+		else if (szDirectory != NULL)
 		{
 			LoadTurns(szDirectory, (uint8)iKind);
 		}
@@ -77,7 +84,7 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 				}
 				else
 				{
-					DrawDepths(psPicture, pcProps, (uint8)iKind, (uint8)i);
+					DrawDepths(psPicture, (uint8)iKind, (uint8)i);
 				}
 			}
 		}
@@ -136,6 +143,8 @@ void CVehiclePictures::LoadTurns(const char* szDirectory, uint8 uiKind)
 	CColourPicture		cSheet;
 	CChars				szFileName;
 	SVehiclePicture*	psPicture;
+	CInt32Rect			cBox;
+	SInt32Vec2			sMiddle;
 	uint8				uiColour;
 	int32				i;
 
@@ -143,12 +152,14 @@ void CVehiclePictures::LoadTurns(const char* szDirectory, uint8 uiKind)
 	cSheet.Init();
 	if (cFileUtil.Exists(szFileName.Text()) && cSheet.Load(szFileName.Text()) && (cSheet.GetWidth() == VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH) && (cSheet.GetHeight() == VEHICLE_SHEET_DOWN * VEHICLE_BOX_HEIGHT))
 	{
+		sMiddle.Init(VEHICLE_BOX_X, VEHICLE_BOX_Y);
 		for (i = 0; i < VEHICLE_SHEET_ACROSS * VEHICLE_SHEET_DOWN; i++)
 		{
+			cBox.Init(i % VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH, i / VEHICLE_SHEET_ACROSS * VEHICLE_BOX_HEIGHT, (i % VEHICLE_SHEET_ACROSS + 1) * VEHICLE_BOX_WIDTH, (i / VEHICLE_SHEET_ACROSS + 1) * VEHICLE_BOX_HEIGHT);
 			for (uiColour = 0; uiColour < VEHICLE_COLOURS; uiColour++)
 			{
 				psPicture = &maaasPictures[uiKind][uiColour][auiHeadings[i]];
-				CutTurn(&cSheet, psPicture, i % VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH, i / VEHICLE_SHEET_ACROSS * VEHICLE_BOX_HEIGHT);
+				CutTurn(&cSheet, psPicture, &cBox, sMiddle);
 				ColourVehicle(&psPicture->cColours, uiKind, uiColour);
 				if ((uiKind == VK_Car) && (uiColour == TAXI_COLOUR))
 				{
@@ -159,6 +170,87 @@ void CVehiclePictures::LoadTurns(const char* szDirectory, uint8 uiKind)
 	}
 	cSheet.Kill();
 	szFileName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ways that aren't on a sheet are boxes.  szDirectory may be NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::LoadWhole(const char* szDirectory, uint8 uiKind)
+{
+	CFileUtil			cFileUtil;
+	CColourPicture		cSheet;
+	CChars				szFileName;
+	SVehiclePicture*	psPicture;
+	CInt32Rect			cBox;
+	SInt32Vec2			sMiddle;
+	uint8				uiColour;
+	bool				bSheet;
+	int32				i;
+
+	cSheet.Init();
+	bSheet = false;
+	if (szDirectory != NULL)
+	{
+		GetPaintedFileName(&szFileName, szDirectory, "Vehicles", gaszVehicleKinds[uiKind]);
+		bSheet = cFileUtil.Exists(szFileName.Text()) && cSheet.Load(szFileName.Text()) && (cSheet.GetWidth() == VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX) && (cSheet.GetHeight() == VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX);
+		szFileName.Kill();
+	}
+
+	sMiddle.Init(VEHICLE_WHOLE_BOX_X, VEHICLE_WHOLE_BOX_Y);
+	for (i = 0; i < VEHICLE_HEADINGS; i++)
+	{
+		cBox.Init(i % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, i / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, (i % VEHICLE_SHEET_ACROSS + 1) * VEHICLE_WHOLE_BOX, (i / VEHICLE_SHEET_ACROSS + 1) * VEHICLE_WHOLE_BOX);
+		for (uiColour = 0; uiColour < VEHICLE_COLOURS; uiColour++)
+		{
+			psPicture = &maaasPictures[uiKind][uiColour][i];
+			if (bSheet)
+			{
+				CutTurn(&cSheet, psPicture, &cBox, sMiddle);
+				ColourVehicle(&psPicture->cColours, uiKind, uiColour);
+			}
+			if (psPicture->cColours.GetWidth() == 0)
+			{
+				DrawBox(psPicture, uiKind, (uint8)i);
+			}
+		}
+	}
+	cSheet.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As big as the vehicle, and lighter where it's higher.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::DrawBox(SVehiclePicture* psPicture, uint8 uiKind, uint8 uiHeading)
+{
+	CColourPicture	cPicture;
+	CInt32Rect		cBox;
+	SInt32Vec2		sMiddle;
+	int32			iNear;
+	int32			x;
+	int32			y;
+
+	cPicture.Init(VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX);
+	cPicture.Fill(COLOUR_CLEAR);
+	sMiddle.Init(VEHICLE_WHOLE_BOX_X, VEHICLE_WHOLE_BOX_Y);
+	for (y = 0; y < VEHICLE_WHOLE_BOX; y++)
+	{
+		for (x = 0; x < VEHICLE_WHOLE_BOX; x++)
+		{
+			if (FindNearest(uiKind, uiHeading, x - sMiddle.x, y - sMiddle.y, &iNear))
+			{
+				cPicture.Set(x, y, ShadeColour(0x5c6f74, 200 - y, 160));
+			}
+		}
+	}
+	cBox.Init(0, 0, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX);
+	CutTurn(&cPicture, psPicture, &cBox, sMiddle);
+	cPicture.Kill();
 }
 
 
@@ -214,20 +306,20 @@ void CVehiclePictures::CopyDepths(uint8 uiKind, uint8 uiColour, uint8 uiHeading)
 // one stays no picture.
 //
 //////////////////////////////////////////////////////////////////////////
-void CVehiclePictures::CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, int32 iLeft, int32 iTop)
+void CVehiclePictures::CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, CInt32Rect* pcBox, SInt32Vec2 sMiddle)
 {
 	SInt32Vec2	sLow;
 	SInt32Vec2	sHigh;
 	int32		x;
 	int32		y;
 
-	sLow.Init(VEHICLE_BOX_WIDTH, VEHICLE_BOX_HEIGHT);
+	sLow.Init(pcBox->GetWidth(), pcBox->GetHeight());
 	sHigh.Init(0, 0);
-	for (y = 0; y < VEHICLE_BOX_HEIGHT; y++)
+	for (y = 0; y < pcBox->GetHeight(); y++)
 	{
-		for (x = 0; x < VEHICLE_BOX_WIDTH; x++)
+		for (x = 0; x < pcBox->GetWidth(); x++)
 		{
-			if (pcSheet->Get(iLeft + x, iTop + y) != COLOUR_CLEAR)
+			if (pcSheet->Get(pcBox->GetLeft() + x, pcBox->GetTop() + y) != COLOUR_CLEAR)
 			{
 				sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y));
 				sHigh.Init(Greater(sHigh.x, x + 1), Greater(sHigh.y, y + 1));
@@ -239,14 +331,14 @@ void CVehiclePictures::CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPictu
 		return;
 	}
 
-	psPicture->sCorner.Init(sLow.x - VEHICLE_BOX_X, sLow.y - VEHICLE_BOX_Y);
+	psPicture->sCorner.Init(sLow.x - sMiddle.x, sLow.y - sMiddle.y);
 	psPicture->cColours.Kill();
 	psPicture->cColours.Init(sHigh.x - sLow.x, sHigh.y - sLow.y);
 	for (y = sLow.y; y < sHigh.y; y++)
 	{
 		for (x = sLow.x; x < sHigh.x; x++)
 		{
-			psPicture->cColours.Set(x - sLow.x, y - sLow.y, pcSheet->Get(iLeft + x, iTop + y));
+			psPicture->cColours.Set(x - sLow.x, y - sLow.y, pcSheet->Get(pcBox->GetLeft() + x, pcBox->GetTop() + y));
 		}
 	}
 }
@@ -302,58 +394,69 @@ void CVehiclePictures::JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How near each pixel is, as if the vehicle were a plain box: the nearest
-// place in the box on that pixel's line of sight, or its middle's where
-// the picture is a little bigger than the box.
+// The nearest place in a plain box as big as the vehicle on that pixel's line
+// of sight, as what x + y is there in fine cells.  iX and iY are from the
+// vehicle's middle on the road.
 //
 //////////////////////////////////////////////////////////////////////////
-void CVehiclePictures::DrawDepths(SVehiclePicture* psPicture, CPropTable* pcProps, uint8 uiKind, uint8 uiHeading)
+bool CVehiclePictures::FindNearest(uint8 uiKind, uint8 uiHeading, int32 iX, int32 iY, int32* piNear)
 {
-	const SPropShape*	psShape;
+	const SVehicleKind*	psKind;
 	float				fForwardX;
 	float				fForwardY;
-	float				fLength;
-	float				fWidth;
 	float				fAcross;
 	float				fDown;
 	float				fX;
 	float				fY;
 	float				fHigh;
 	int32				iNear;
-	int32				x;
-	int32				y;
 
-	psShape = pcProps->Get(GetVehicleProp(uiKind, 0));
-	fWidth = (float)Lesser(psShape->asSizes[0].x, psShape->asSizes[0].y) / 2.0f;
-	fLength = (float)PATTERN_SIZE;
+	psKind = &gasVehicleKinds[uiKind];
 	fForwardX = sinf((float)uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS);
 	fForwardY = -cosf((float)uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS);
+
+	//In fine cells: what x - y is there, and what x + y would be on the road.
+	fAcross = (float)iX * (float)PATTERN_SIZE / (float)CELL_HALF_WIDTH;
+	fDown = (float)iY * (float)PATTERN_SIZE / (float)CELL_HALF_HEIGHT;
+	for (iNear = VEHICLE_NEAREST; iNear > -VEHICLE_NEAREST; iNear--)
+	{
+		fX = ((float)iNear + fAcross) / 2.0f;
+		fY = ((float)iNear - fAcross) / 2.0f;
+		fHigh = ((float)iNear - fDown) * (float)CELL_HALF_HEIGHT / (float)(PATTERN_SIZE * FINE_HEIGHT);
+		if ((fabsf(fX * fForwardX + fY * fForwardY) <= (float)psKind->iLong / 2.0f) && (fabsf(fX * fForwardY - fY * fForwardX) <= (float)psKind->iWide / 2.0f) && (fHigh >= 0.0f) && (fHigh <= (float)psKind->iHigh))
+		{
+			*piNear = iNear;
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near each pixel is, as if the vehicle were a plain box, or its middle's
+// where the picture is a little bigger than the box.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::DrawDepths(SVehiclePicture* psPicture, uint8 uiKind, uint8 uiHeading)
+{
+	int32	iNear;
+	int32	x;
+	int32	y;
+
 	psPicture->cDepths.Kill();
 	psPicture->cDepths.Init(psPicture->cColours.GetWidth(), psPicture->cColours.GetHeight());
 	for (y = 0; y < psPicture->cColours.GetHeight(); y++)
 	{
 		for (x = 0; x < psPicture->cColours.GetWidth(); x++)
 		{
-			if (psPicture->cColours.Get(x, y) == COLOUR_CLEAR)
+			if (psPicture->cColours.Get(x, y) != COLOUR_CLEAR)
 			{
-				continue;
+				iNear = 0;
+				FindNearest(uiKind, uiHeading, psPicture->sCorner.x + x, psPicture->sCorner.y + y, &iNear);
+				psPicture->cDepths.Set(x, y, (uint16)(VEHICLE_DEPTH_MIDDLE + iNear * DEPTH_UNITS));
 			}
-
-			//In fine cells: what x - y is there, and what x + y would be on the road.
-			fAcross = (float)(psPicture->sCorner.x + x) * (float)PATTERN_SIZE / (float)CELL_HALF_WIDTH;
-			fDown = (float)(psPicture->sCorner.y + y) * (float)PATTERN_SIZE / (float)CELL_HALF_HEIGHT;
-			for (iNear = 2 * PATTERN_SIZE; iNear > -2 * PATTERN_SIZE; iNear--)
-			{
-				fX = ((float)iNear + fAcross) / 2.0f;
-				fY = ((float)iNear - fAcross) / 2.0f;
-				fHigh = ((float)iNear - fDown) * (float)CELL_HALF_HEIGHT / (float)(PATTERN_SIZE * FINE_HEIGHT);
-				if ((fabsf(fX * fForwardX + fY * fForwardY) <= fLength) && (fabsf(fX * fForwardY - fY * fForwardX) <= fWidth) && (fHigh >= 0.0f) && (fHigh <= (float)psShape->iHeight))
-				{
-					break;
-				}
-			}
-			iNear = (iNear == -2 * PATTERN_SIZE) ? 0 : iNear;
-			psPicture->cDepths.Set(x, y, (uint16)(VEHICLE_DEPTH_MIDDLE + iNear * DEPTH_UNITS));
 		}
 	}
 }

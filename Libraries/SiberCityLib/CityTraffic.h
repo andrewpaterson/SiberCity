@@ -38,13 +38,17 @@ class CCityMaker;
 #define VEHICLE_HEADINGS			12		//Ways a vehicle may point, clockwise from north, 30 degrees apart.
 
 
-//In the order their props are.
+//Those that also stand parked are first, in the order their props are.
 enum EVehicleKind
 {
 	VK_Car,
 	VK_Saloon,
 	VK_Van,
 	VK_Truck,
+	VK_Police,
+	VK_Bus,
+	VK_Ambulance,
+	VK_RubbishTruck,
 
 	VK_Max,
 };
@@ -56,6 +60,9 @@ struct SVehicleKind
 	int32		iLength;		//The room it takes on the road.
 	int32		iPace;			//Of 100: how fast it goes, against the road's usual.
 	int32		iPick;			//Of 100 vehicles.
+	int32		iLong;			//Fine cells.
+	int32		iWide;
+	int32		iHigh;
 };
 
 

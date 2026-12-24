@@ -208,12 +208,13 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 // Every vehicle that's driving in the area.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic)
+void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, int32 iTick)
 {
 	SAreaMover			sMover;
 	SCityVehicle*		psVehicle;
 	SVehiclePicture*	psPicture;
 	SInt32Vec2			sMiddle;
+	uint8				uiColour;
 	size				ui;
 
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
@@ -222,7 +223,8 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic)
 		if ((psVehicle->uiLane != CITY_NONE) && IsNear(pArea, psVehicle->sPlace))
 		{
 			sMiddle = GetMoverPlace(pArea, psVehicle->sPlace);
-			psPicture = mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading);
+			uiColour = HasBeacons(psVehicle->uiKind) ? GetBeaconColour(psVehicle->uiColour, iTick + (int32)ui * 7) : psVehicle->uiColour;
+			psPicture = mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading);
 			sMover.pcPicture = &psPicture->cColours;
 			sMover.pcDepths = &psPicture->cDepths;
 			sMover.sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);
@@ -302,7 +304,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 
 	masSeen.ReInit();
 	FindPeople(pArea, pcSimulation);
-	FindVehicles(pArea, pcSimulation->GetTraffic());
+	FindVehicles(pArea, pcSimulation->GetTraffic(), pcSimulation->GetTicks());
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
 	sCovered.auiColour[3] = 0;

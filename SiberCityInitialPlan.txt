@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N8 and N12's first row done; then N9 to N11); then the indoor props; then whichever of the later steps the user chooses
+Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N9 and N12's first row done; then N10 and N11); then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -395,6 +395,10 @@ Each step is finished and committed before the next, so it can stop anywhere. No
 - N9. New vehicles in all twelve directions, 2 to 4 generations each: a police car, a bus, an ambulance and a rubbish
   truck, in that order. The bus is longer than two game cells and needs a little more code. No hover rover (you,
   2026-12-24): it doesn't fit the technology, so everything runs on wheels.
+  - Done 2026-12-25, 6 generations, one of them for an ambulance painted wrongly the first time. A smooth model of each
+    is seen from the four ways of the roads, painted, and laid back on the model for the other eight. The police car's
+    and the ambulance's lamps flash red and blue by turns while they're on a call, which half of them are. Buses keep
+    to the main roads mostly. None of the four is a prop, so none stands parked yet.
 - N10. Roofs. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with cables, a glowing
   skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not sprinkled. And a variety of
   dishes and antennas (you, 2026-12-24), beside the one of each there is now:
