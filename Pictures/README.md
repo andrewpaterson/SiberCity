@@ -6,6 +6,9 @@ them where it has them and its guides, plain blocks of colour, for the rest.
 `Facades` holds the outside walls, a sheet for each style of building, and `Grounds` the ground, a tile for each kind of
 it. The guides have them, so most of the city is painted by these few.
 
+`Props` holds what stands about on the map, from lamps and cars to desks and shops' signs, a sheet for each. A prop isn't
+part of a pattern's picture: it's drawn over the level it stands on.
+
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet
 of walls to be painted, for PixelLab to match. The sheets there are now were matched to a strip of another picture, a
@@ -24,6 +27,8 @@ which writes for the 20 most used pictures not yet made:
 - `Pictures.txt`: every picture the city needs, the most used first, with how often it is used and the words to give
   PixelLab.
 - `FacadeGuides`: every style's sheet of walls, 256 by 256.
+- `PropGuides`: every prop's sheet, on a clear background: one picture for each way it's turned that looks different, side
+  by side. A car is on one sheet, its two halves together, and is cut in two as it's read.
 - `Palette.gpl`: the 256 colours of the SFT65, for Aseprite's Load Palette. Pictures are not painted in it.
 
 Guides and sheets are in each thing's true colours, with the joints between slabs and along kerbs already drawn, and
@@ -37,6 +42,10 @@ is the flat picture with its columns slid up or down, so what's painted is seen 
 
 A tile of ground is 80 by 40, named by its kind's words, and fills the corners outside the diamond with what the next
 tiles have there. It's repeated everywhere, so it must be nearly plain.
+
+A prop is painted like a wall: have PixelLab's edit redraw its sheet from `PropGuides`, for 1 generation, and save it at
+the same size and under the same name in `Props`, with the background still clear. It may go a few pixels outside its
+guide. The name ends in a hash of its fine cells, so a prop whose shape has changed is to paint again.
 
 In Aseprite, with the PixelLab plugin (`scripts/README.md` says how Claude drives it):
 

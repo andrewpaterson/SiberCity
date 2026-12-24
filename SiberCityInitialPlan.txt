@@ -1,6 +1,6 @@
-Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D agreed that day and not started; the steps after them wait for the user
-Next: Part D, props placed over the map, when the user gives the word; then painting what is still plain (roofs' machinery, people, cars, rooms), as what is a prop would be painted twice; then whichever of the later steps the user chooses
-Waiting on the user: the word to start Part D, the word to paint, the other questions, and the word to start any later step
+Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; the steps after it wait for the user
+Next: painting the props, those that show most first (roofs' machinery, cars, benches, shops' terminals), after telling the user how many PixelLab generations it takes; then one walking person, realistically proportioned, for the user to approve; then whichever of the later steps the user chooses
+Waiting on the user: how many generations to spend on the props, the other questions, and the word to start any later step
 
 SiberCity Initial Plan
 ======================
@@ -158,7 +158,7 @@ The look of the concept art (done 2026-12-24)
   city, facing either way. A sheet is 256 by 256 with a strip of the concept art above the wall for PixelLab to match,
   which is what brought the paintings close to it.
 - What is walked and driven on (paving, asphalt, roofing felt, grass) is one painted tile a kind, on every top of it.
-- Seven pictures are finished ones, cut from painted screens: the bin, a bench, the street lamp's three and the tree's
+- Seven pictures were finished ones, cut from painted screens: the bin, a bench, the street lamp's three and the tree's
   two. All else that stands on something is still plain: roofs' machinery, benches facing other ways, cars, rooms.
 - 21 generations in all. The rust PixelLab adds to everything was asked away, and what was left turned to grey stains.
 - The HCP65's own colours (you, 2026-12-24): its Video Board has 128 palettes of 256 colours, each any colour at all, so
@@ -224,35 +224,39 @@ Part C: what stands on the lots, each planned when reached
   of 16 bytes for the length between two, with its kind, lanes and the traffic each way. Alleys are in it. A test gets
   to every node of a city from the first.
 
-Part D: props placed over the map (agreed 2026-12-24, not started: waits for the user's word)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Part D: props placed over the map (agreed and built 2026-12-24)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Things that stand in the city and are no part of it, furniture, street furniture, trees, cars and signs, are taken out
 of the patterns and placed from a list. No PixelLab generations are needed to build it.
 
-- D1. The table of props. A prop is a name, its fine cells, within one game cell's floor and up to three levels high,
-  and up to four turns, each with a picture. Something smaller than a fine cell, a mug, has only a picture.
-- D2. A list for each region of the props in it: which, where to the fine cell, and which way it faces, 6 bytes each.
-- D3. The generator puts desks, bins, lamp posts, trees, cars, rubbish, what is on the roofs and the signs in the lists
-  and no longer in patterns. A car is two halves, linked. A sign hangs one fine cell out from its wall, not set into it.
-  Doors, lifts, fences, railings, drains, manholes and road lines stay in patterns.
-- D4. The props' pictures. MakeCity writes their guides on a clear background, a prop's four turns on one sheet where
-  they fit; the finished ones are read back by their hash, as patterns' are.
-- D5. Drawing. A prop is drawn after the level it stands on, and those in one game cell from the back to the front.
-- D6. The file: a section of props, and the regions' lists apart from the regions, so that they can be read or written
-  by themselves. About 1.4 MB, and 7 KB for the fullest region, or some twice that with chairs apart from desks.
-- D7. What blocks a place, and what stands in front of a person, count the props' fine cells too.
-- D8. A little variety to try it with: a few layouts of desks, loose chairs, mugs.
-- D9. Tests on Windows and Linux, the numbers measured again, and Pictures/README.md. The five pictures already painted
-  have no props in them and must still be found by their names.
+- D1 (done). The table of props. A prop is a name, its fine cells, within one game cell's floor and up to three levels
+  high, and up to four turns, each with a picture. There are 48, of which 16 are shops' signs.
+- D2 (done). A list for each region of the props in it, 6 bytes each: which game cell, which prop, where to the fine
+  cell and which way it faces, which level, how high up and which way its other half is, and a byte for the simulation.
+- D3 (done). The generator puts desks, bins, lamp posts, trees, cars, rubbish, what is on the roofs and the signs in the
+  lists and no longer in patterns. A car is two halves, linked. A sign hangs one fine cell out from its wall, once the
+  ground is made; where the pavement comes too near it there is none. Doors, lifts, fences, railings, drains, manholes,
+  road lines, skylights and columns stay in patterns. A shop's billboard stands a game cell in from the roof's edge.
+- D4 (done). The props' pictures. MakeCity writes their guides on a clear background, a prop's four turns on one sheet,
+  a car's halves together; the finished ones are read back from `Pictures/Props`. The tree, the lamp, the bin and a
+  bench were cut out of the tiles they were painted on, and the 16 signs out of the walls' sheets, with nothing painted
+  again.
+- D5 (done). Drawing. A prop is drawn after the level it stands on, and those in one game cell from the back to the
+  front.
+- D6 (done). The file, now version 3: what each prop is and its pictures, and the regions' lists apart from the regions,
+  each from the start of a sector, so that they can be read or written by themselves.
+- D7 (done). What blocks a place, and what stands in front of a person, count the props' fine cells too.
+- D8 (done). Desks with and without a terminal, two ways round, the chair not always in its place, loose chairs, mugs.
+- D9 (done). Tests on Windows and Linux: in a whole city no prop is inside the ground, a wall or another prop, both
+  halves of each car know one another, and every sign has a wall at its back and room to walk under it.
 - Settled (you, 2026-12-24). Signs on walls are props. No prop goes in a game cell with a wall on a near side, as floor
-  and wall are one picture and it would be drawn over the wall (none does now); cutting such a picture into a back and a
-  front would allow it later, with nothing painted again. A desk and its terminal are one prop and the chair another. A
-  prop stands upright on a slope.
-- Measured on the city of seed 1 before any of it was built: about 234,000 game cells hold a loose prop, 1,216 in the
-  fullest region, and about 2,300 a sign. Without props the 1,243 pictures are 1,123, to which come the props' own,
-  about 100 at a guess. So it saves little painting at first: it is for variety without more walls and floors to paint,
-  and for things that can be moved, taken or changed.
+  and wall are one picture and it would be drawn over the wall; cutting such a picture into a back and a front would
+  allow it later, with nothing painted again. A desk and its terminal are one prop and the chair another. A prop stands
+  upright on a slope.
+- Measured (seed 1): 286,754 props, 1.7 MB, and 17 KB for the fullest region, a tower's, as chairs and mugs are props of
+  their own. Patterns went from 764 to 669, and pictures from 2,294 to 2,053 and 130 for the props. The city's file went
+  from 19.1 to 20.4 MB.
 
 PixelLab's map tools (read from its documentation 2026-12-23, none tried)
 -------------------------------------------------------------------------
@@ -348,8 +352,8 @@ Each has a default that has been built, so nothing waits for an answer.
 - 2. The licence. The repository's LICENSE, made with it on GitHub, is the GPL; every other repository of yours is the
   LGPL with the GPL beside it as COPYING. The sources' headers say GPL to match the file (built so). (a) change LICENSE
   to the LGPL, add COPYING and change the headers, as the others are; (b) leave it GPL.
-- 5. How many pictures there are to paint: 1,495 with buildings, but 12 painted pieces do the outside walls and the
-  ground of all of them. (a) keep them all, paint what is still plain by its pieces too, and let guides stand in for the
+- 5. How many pictures there are to paint: 2,183 with buildings and props, but 12 painted pieces do the outside walls and
+  the ground of all of them. (a) keep them all, paint what is still plain by its pieces too, and let guides stand in for the
   rest (built so); (b) nothing indoors, so only outsides are painted, which gives up looking into buildings.
 - 6. How a building in front of what you want to see is cut away. (a) the view shows a number of levels, chosen with
   Page Up and Page Down, and leaves off all above (built so); (b) only buildings between the viewer and the middle of
