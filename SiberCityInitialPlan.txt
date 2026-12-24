@@ -276,7 +276,8 @@ Answered
   until you say. The trial, through the plugin in your Aseprite driven by the scripts in `scripts`: inpainting one tile
   (10 to 25 generations) made a building of a piece of pavement, and editing the whole sheet (1 generation) kept every
   outline and edge and added only the texture. A kerb, a gutter, a pavement, asphalt and a dashed line, cut from three
-  sheets, join in the city. A tile used very often must be plain: cracks in the asphalt showed as a pattern.
+  sheets, join in the city, and are in `Pictures/Finished` (you, 2026-12-24). A tile used very often must be plain:
+  cracks in the asphalt showed as a pattern.
 - The name is SiberCity, in a repository of its own that you create (you, 2026-12-23); laid out as StarControlRedux,
   beside SFT65 and HCP65. Nothing is made until it exists.
 - For now the city is a square kilometre with buildings of up to 20 storeys; the size will change later, so it is a
