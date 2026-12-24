@@ -66,6 +66,9 @@ typedef CArrayTemplate<SLotBuilding>	CArrayLotBuilding;
 //
 //A storey is two levels, a floor and the walls round it, with no rooms: only a stair, a lift, columns and what the use
 //puts there.  The walls are where the building ends, so buildings side by side each have their own.
+//
+//The outsides of the highest tier step back as they go up, a bay lower than the next, and what's left at each step is a
+//terrace with a fence round it.
 class CBuildingBuilder
 {
 protected:
@@ -88,6 +91,8 @@ public:
 protected:
 	void			PlanBuilding(size uiLot);
 	void			PlaceCore(SLotBuilding* psBuilding);
+	void			StepBuilding(size uiLot);
+	int32			GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, ECitySide eSide, int32 iStoreys);
 	void			BuildColumn(int32 x, int32 y);
 
 	void			GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);

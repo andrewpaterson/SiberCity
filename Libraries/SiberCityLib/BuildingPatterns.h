@@ -80,6 +80,8 @@ enum EWallFront
 	WF_Dark,
 	WF_Lit,
 	WF_Fan,			//A cooling fan in its housing in place of the window.  A shop's is a shutter.
+	WF_Blind,		//Lit behind blinds.
+	WF_Pipe,		//No window, and a fat pipe going up.
 };
 
 
@@ -146,7 +148,7 @@ struct SBuildingFeatures
 	uint8	uiBlank;		//Those of them another building is against.
 	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.
 	uint8	uiSide;
-	uint8	uiFront;		//EWallFront of its windows, or its shop's.
+	uint8	uiFront;		//EWallFront of its windows, or its shop's.  1 for a roof that's a terrace, with a fence round it.
 	uint8	uiThing;		//ERoofThing, EIndoorThing or EYardThing by the part.
 	uint8	uiYard;			//EYardKind.
 	uint8	uiBottom;		//The ground is under it, for a stair or a lift.

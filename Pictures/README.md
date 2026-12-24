@@ -8,7 +8,8 @@ it. The guides have them, so most of the city is painted by these few.
 
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet
-of walls to be painted, for PixelLab to match.
+of walls to be painted, for PixelLab to match. The sheets there are now were matched to a strip of another picture, a
+darker city at night, which isn't kept here.
 
 To make more, build `Tools/MakeCity/MakeCity.sln` and, from the repository's folder, run
 
@@ -30,7 +31,8 @@ with the walls and the ground that are painted.
 
 Walls are painted first. Have PixelLab's edit redraw a sheet from `FacadeGuides`, for 1 generation, and save it under
 the same name in `Facades`. Say what each block is, ask for the style of the strip at the top, and say there's to be no
-rust, wires or stains, or it adds plenty. Where a storey is on the sheet twice the first is used. A wall on the screen
+rust, wires or stains, or it adds plenty. A pipe has to be the same at the top of its storey as at the bottom, and
+PixelLab ends it in a bend, so put that right by hand. Where a storey is on the sheet twice the first is used. A wall on the screen
 is the flat picture with its columns slid up or down, so what's painted is seen pixel for pixel.
 
 A tile of ground is 80 by 40, named by its kind's words, and fills the corners outside the diamond with what the next

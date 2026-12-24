@@ -36,9 +36,9 @@ struct SFacadeStorey
 static const SFacadeStorey	gasFacadeStoreys[FACADE_SHEET_ACROSS * FACADE_SHEET_DOWN] =
 {
 	{WO_Window,		WF_Dark},
-	{WO_Window,		WF_Dark},
 	{WO_Window,		WF_Lit},
-	{WO_Window,		WF_Dark},
+	{WO_Window,		WF_Blind},
+	{WO_Window,		WF_Pipe},
 	{WO_Window,		WF_Fan},
 	{WO_Blank,		WF_Dark},
 
@@ -347,7 +347,29 @@ size NumBuildingStyles(void) { return BUILDING_STYLES; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The painted side that's exactly this one, or NULL.
+// Whether two sides are the same but for their ends.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsSameBetweenEnds(const uint16* puiLeft, const uint16* puiRight)
+{
+	int32	z;
+
+	for (z = 0; z < PATTERN_SIZE; z++)
+	{
+		if (memcmp(&puiLeft[z * PATTERN_SIZE + 1], &puiRight[z * PATTERN_SIZE + 1], sizeof(uint16) * (PATTERN_SIZE - 2)) != 0)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The painted side that's this one, or NULL.  At a building's corner the
+// end of a side belongs to the wall round the corner, so one that's only
+// different there will do if none is exactly the same.
 //
 //////////////////////////////////////////////////////////////////////////
 const SFacade* CFacades::Find(const uint16* puiKinds)
@@ -357,6 +379,13 @@ const SFacade* CFacades::Find(const uint16* puiKinds)
 	for (ui = 0; ui < masFacades.NumElements(); ui++)
 	{
 		if (memcmp(masFacades.Get(ui)->auiKinds, puiKinds, sizeof(uint16) * PATTERN_SIZE * PATTERN_SIZE) == 0)
+		{
+			return masFacades.Get(ui);
+		}
+	}
+	for (ui = 0; ui < masFacades.NumElements(); ui++)
+	{
+		if (IsSameBetweenEnds(masFacades.Get(ui)->auiKinds, puiKinds))
 		{
 			return masFacades.Get(ui);
 		}

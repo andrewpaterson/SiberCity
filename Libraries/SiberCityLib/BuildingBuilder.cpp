@@ -26,6 +26,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STEPPED_STOREYS		14	//One higher than this is stepped in again.
 #define TOWER_INSET			2
 #define BEACON_STOREYS		12
+#define STEP_BAY			4	//Game cells along a wall that step back together.
+#define STEP_STOREYS		3	//The least a tier has if its walls step back,
+#define STEP_BOTTOM			2	//and how many of them never do.
+#define STEP_TWICE_WIDTH	8	//A tier as wide steps back twice.
 
 
 const SLotPlan	gasLotPlans[] =
@@ -186,6 +190,99 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid)
 			}
 		}
 	}
+	for (uiLot = 0; uiLot < masBuildings.NumElements(); uiLot++)
+	{
+		StepBuilding(uiLot);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Lowers the outer cells of the highest tier, once every building is
+// there.  Its middle, where the stair and the lift are, stays as it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::StepBuilding(size uiLot)
+{
+	SLotBuilding*	psBuilding;
+	CInt32Rect*		pcTier;
+	uint8*			puiStoreys;
+	int32			iStoreys;
+	int32			iDown;
+	int32			iSide;
+	int32			x;
+	int32			y;
+
+	psBuilding = masBuildings.Get(uiLot);
+	if ((psBuilding->iTiers == 0) || (gasBuildingStyles[psBuilding->uiStyle].eWindow == WS_Slot))
+	{
+		return;
+	}
+	iStoreys = psBuilding->aiStoreys[psBuilding->iTiers - 1] - ((psBuilding->iTiers > 1) ? psBuilding->aiStoreys[psBuilding->iTiers - 2] : 0);
+	if (iStoreys < STEP_STOREYS)
+	{
+		return;
+	}
+
+	pcTier = &psBuilding->acTiers[psBuilding->iTiers - 1];
+	for (y = pcTier->GetTop(); y < pcTier->GetBottom(); y++)
+	{
+		for (x = pcTier->GetLeft(); x < pcTier->GetRight(); x++)
+		{
+			iDown = 0;
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				iDown = Greater(iDown, GetStepDown(psBuilding, x, y, (ECitySide)iSide, iStoreys));
+			}
+			puiStoreys = mauiStoreys.Get((size)y * mpcLayout->GetWidth() + x);
+			*puiStoreys = (uint8)(*puiStoreys - iDown);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many storeys lower one side of the tier makes a cell: 1, 3 and 2 by
+// turns along it, more on a high one, and 2 less in the row behind.  0 if
+// it's further in, or another building is against that side.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingBuilder::GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, ECitySide eSide, int32 iStoreys)
+{
+	CInt32Rect*	pcTier;
+	SInt32Vec2	sStep;
+	SInt32Vec2	sNext;
+	int32		iIn;
+	int32		iAlong;
+	int32		iWide;
+	int32		iDown;
+
+	pcTier = &psBuilding->acTiers[psBuilding->iTiers - 1];
+	switch (eSide)
+	{
+	case CS_North:	iIn = y - pcTier->GetTop();				break;
+	case CS_East:	iIn = pcTier->GetRight() - 1 - x;		break;
+	case CS_South:	iIn = pcTier->GetBottom() - 1 - y;		break;
+	default:		iIn = x - pcTier->GetLeft();			break;
+	}
+	iAlong = ((eSide == CS_North) || (eSide == CS_South)) ? x - pcTier->GetLeft() : y - pcTier->GetTop();
+	iWide = ((eSide == CS_North) || (eSide == CS_South)) ? pcTier->GetHeight() : pcTier->GetWidth();
+	if ((iWide < BUILDING_NARROWEST) || (iIn >= ((iWide >= STEP_TWICE_WIDTH) ? 2 : 1)))
+	{
+		return 0;
+	}
+	sStep = GetSideStep(eSide);
+	sNext.Init(x + sStep.x * (iIn + 1), y + sStep.y * (iIn + 1));
+	if ((GetLot(sNext.x, sNext.y) != GetLot(x, y)) && (GetStoreys(sNext.x, sNext.y) > 0))
+	{
+		return 0;
+	}
+
+	iDown = 1 + (iAlong / STEP_BAY * 2 + GetChance(pcTier->GetLeft(), pcTier->GetTop(), 500 + eSide)) % 3;
+	iDown = Greater(0, iDown - iIn * 2) * Greater(1, iStoreys / 5);
+	return Lesser(iDown, iStoreys - STEP_BOTTOM);
 }
 
 
@@ -503,19 +600,32 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Most windows are dark, and half a street's shops are open.
+// Lit windows are together, about a third of all there are, and a pipe goes
+// up the whole of a wall.  Half a street's shops are open.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CBuildingBuilder::GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop)
 {
 	int32	iChance;
 
+	if (!bShop && (GetChance(x, y, 90) < 9))
+	{
+		return WF_Pipe;
+	}
 	iChance = GetChance(x, y, 100 + iStorey);
 	if (bShop)
 	{
 		return (iChance < 50) ? WF_Lit : WF_Dark;
 	}
-	return (iChance < 14) ? WF_Lit : ((iChance < 28) ? WF_Fan : WF_Dark);
+	if (iChance < 10)
+	{
+		return WF_Fan;
+	}
+	if ((iChance < 85) && (GetChance(x / 3, y / 3, 700 + iStorey) < 45))
+	{
+		return (iChance < 50) ? WF_Lit : WF_Blind;
+	}
+	return WF_Dark;
 }
 
 
@@ -612,6 +722,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	psBuilding = masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot);
 	iStoreys = GetStoreys(x, y);
 	psDest->uiPart = BP_Roof;
+	psDest->uiFront = (iStoreys < psBuilding->aiStoreys[psBuilding->iTiers - 1]) ? 1 : 0;
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
@@ -624,6 +735,11 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	iChance = GetChance(x, y, 300);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 	iAlong -= GetFrontLength(psLot) / 2;
+	if (psDest->uiFront != 0)
+	{
+		psDest->uiThing = (iChance < 12) ? RT_AirConditioner : ((iChance < 20) ? RT_Vent : RT_None);
+		return;
+	}
 	if (psDest->uiWalls == (1 << psLot->eFront))
 	{
 		if ((psLot->eUse == LU_Shops) && (iAlong >= -2) && (iAlong < 2) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), 2) < 50))

@@ -84,9 +84,9 @@ void TestBuildingTiers(void)
 	AssertInt(3, psBuilding->iTiers);
 	AssertInt(2, cBuilder.GetStoreys(4, 4));
 	AssertInt(13, cBuilder.GetStoreys(6, 6));
-	AssertInt(20, cBuilder.GetStoreys(7, 7));
+	AssertInt(20, cBuilder.GetStoreys(10, 10));
 	AssertInt(0, cBuilder.GetStoreys(4, 3));
-	AssertInt(41, cBuilder.GetLevels(7, 7));
+	AssertInt(41, cBuilder.GetLevels(10, 10));
 	AssertBool(true, psBuilding->bCore);
 	AssertInt(20, cBuilder.GetStoreys(psBuilding->sStair.x, psBuilding->sStair.y));
 
@@ -123,7 +123,7 @@ void TestBuildingTiers(void)
 	cBuilder.GetFeatures(23, 19, 1, &sFeatures);
 	AssertInt(WO_Shop, sFeatures.uiOpening);
 
-	AssertBool(false, cBuilder.GetFeatures(7, 7, 41, &sFeatures));
+	AssertBool(false, cBuilder.GetFeatures(10, 10, 41, &sFeatures));
 	AssertBool(false, cBuilder.GetFeatures(0, 0, 0, &sFeatures));
 
 	cBuilder.Kill();
@@ -318,6 +318,100 @@ void TestBuildingsOfCity(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The outsides of a city's buildings step back: only of the highest tier,
+// never next to another building or through the stair, and each step has a
+// terrace with a fence that can be seen through.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestBuildingSteps(void)
+{
+	CCityLayout			cLayout;
+	CCityGrid			cGrid;
+	CPatternTable		cTable;
+	CBuildingBuilder	cBuilder;
+	SBuildingFeatures	sFeatures;
+	SFinePattern		sPattern;
+	SLayoutLot*			psLot;
+	SLotBuilding*		psBuilding;
+	CInt32Rect*			pcTier;
+	SInt32Vec2			sNext;
+	size				uiLot;
+	int32				iBelow;
+	int32				iTop;
+	int32				iStoreys;
+	int32				iStepped;
+	int32				iWalls;
+	int32				iWrong;
+	int32				iSide;
+	int32				x;
+	int32				y;
+
+	MakeTestCity(&cLayout, 3);
+	cTable.Init();
+	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
+	cBuilder.Init(&cLayout, &cGrid);
+
+	iStepped = 0;
+	iWalls = 0;
+	iWrong = 0;
+	for (uiLot = 0; uiLot < cLayout.GetLots()->NumElements(); uiLot++)
+	{
+		psLot = cLayout.GetLots()->Get(uiLot);
+		psBuilding = cBuilder.GetBuilding(uiLot);
+		if (psBuilding->iTiers == 0)
+		{
+			continue;
+		}
+		pcTier = &psBuilding->acTiers[psBuilding->iTiers - 1];
+		iTop = psBuilding->aiStoreys[psBuilding->iTiers - 1];
+		iBelow = (psBuilding->iTiers > 1) ? psBuilding->aiStoreys[psBuilding->iTiers - 2] : 0;
+		for (y = pcTier->GetTop(); y < pcTier->GetBottom(); y++)
+		{
+			for (x = pcTier->GetLeft(); x < pcTier->GetRight(); x++)
+			{
+				iStoreys = cBuilder.GetStoreys(x, y);
+				cBuilder.GetFeatures(x, y, iStoreys * LEVELS_IN_STOREY, &sFeatures);
+				iWrong += ((sFeatures.uiPart == BP_Roof) && ((sFeatures.uiFront != 0) == (iStoreys < iTop))) ? 0 : 1;
+				if (iStoreys == iTop)
+				{
+					continue;
+				}
+				iStepped++;
+				iWrong += (iStoreys >= iBelow + 2) ? 0 : 1;
+				iWrong += ((x < pcTier->GetLeft() + 2) || (x >= pcTier->GetRight() - 2) || (y < pcTier->GetTop() + 2) || (y >= pcTier->GetBottom() - 2)) ? 0 : 1;
+
+				//The fence along an outer edge, and no wall where it's seen through.
+				MakeBuildingPattern(&sFeatures, &sPattern);
+				for (iSide = 0; iSide < CS_Max; iSide++)
+				{
+					sNext = GetSideStep((ECitySide)iSide);
+					if ((sFeatures.uiWalls & (1 << iSide)) != 0)
+					{
+						iWalls++;
+						iWrong += (sPattern.auiKinds[GetFineIndex((sNext.x == 0) ? 4 : ((sNext.x > 0) ? 7 : 0), (sNext.y == 0) ? 4 : ((sNext.y > 0) ? 7 : 0), 5)] == FK_ChainLinkFence) ? 0 : 1;
+					}
+				}
+			}
+		}
+		if (psBuilding->bCore)
+		{
+			iWrong += (cBuilder.GetStoreys(psBuilding->sStair.x, psBuilding->sStair.y) == iTop) ? 0 : 1;
+			iWrong += (cBuilder.GetStoreys(psBuilding->sLift.x, psBuilding->sLift.y) == iTop) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iStepped > 100);
+	AssertTrue(iWalls > 100);
+
+	cBuilder.Kill();
+	cGrid.Kill();
+	cTable.Kill();
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingBuilder(void)
@@ -326,6 +420,7 @@ void TestBuildingBuilder(void)
 
 	TestBuildingTiers();
 	TestBuildingStair();
+	TestBuildingSteps();
 	TestBuildingsOfCity();
 
 	TestStatistics();

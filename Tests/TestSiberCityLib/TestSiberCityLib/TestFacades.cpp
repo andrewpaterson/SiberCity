@@ -79,6 +79,7 @@ void TestFacadeWalls(void)
 	CColourPicture		cPainted;
 	SFinePattern		sPattern;
 	SBuildingFeatures	sFeatures;
+	const SFacade*		psFacade;
 	uint16				auiKinds[PATTERN_SIZE * PATTERN_SIZE];
 	bool				abSeen[FACADE_WIDTH * FACADE_HEIGHT];
 	ARGB32				sColour;
@@ -107,6 +108,14 @@ void TestFacadeWalls(void)
 	AssertNotNull((void*)cFacades.Find(auiKinds));
 	AssertNotNull((void*)cFacades.FindWall(gasBuildingStyles[0].uiWall));
 	AssertNull((void*)cFacades.FindWall(FK_Asphalt));
+
+	//At a corner the end is the other wall's, and it's the same picture; a difference further in is another side.
+	psFacade = cFacades.Find(auiKinds);
+	auiKinds[3 * PATTERN_SIZE] = FK_Asphalt;
+	auiKinds[5 * PATTERN_SIZE + 7] = FK_Asphalt;
+	AssertPointer((void*)psFacade, (void*)cFacades.Find(auiKinds));
+	auiKinds[3 * PATTERN_SIZE + 1] = FK_Asphalt;
+	AssertNull((void*)cFacades.Find(auiKinds));
 
 	//The first of the sheet's storeys, its lower level.
 	cPlain.Init();
@@ -217,6 +226,60 @@ void TestPaintedGround(void)
 	}
 	cPainted.Kill();
 	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A fence is rails and wire with what's behind it seen between them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFenceSeenThrough(void)
+{
+	CColourPicture	cWall;
+	CColourPicture	cFence;
+	SFinePattern	sPattern;
+	int32			iBehind;
+	int32			iFence;
+	int32			iClear;
+	int32			x;
+	int32			y;
+
+	memset(&sPattern, 0, sizeof(SFinePattern));
+	FillPattern(&sPattern, 0, 0, 0, PATTERN_SIZE, 1, PATTERN_SIZE, FK_Asphalt);
+	cWall.Init();
+	DrawGuide(&cWall, &sPattern, 0, 0, NULL);
+	FillPattern(&sPattern, 0, PATTERN_SIZE - 1, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_ChainLinkFence);
+	cFence.Init();
+	DrawGuide(&cFence, &sPattern, 0, 0, NULL);
+
+	iBehind = 0;
+	iFence = 0;
+	iClear = 0;
+	for (y = 0; y < cFence.GetHeight(); y++)
+	{
+		for (x = 0; x < cFence.GetWidth(); x++)
+		{
+			if (cFence.Get(x, y) == COLOUR_CLEAR)
+			{
+				iClear += (cWall.Get(x, y) != COLOUR_CLEAR) ? 1 : 0;
+			}
+			else if (cFence.Get(x, y) == cWall.Get(x, y))
+			{
+				iBehind++;
+			}
+			else
+			{
+				iFence++;
+			}
+		}
+	}
+	AssertInt(0, iClear);
+	AssertTrue(iFence > FACADE_WIDTH * FACADE_HEIGHT / 4);
+	AssertTrue(iFence < FACADE_WIDTH * FACADE_HEIGHT * 3 / 4);
+	AssertTrue(iBehind > FACADE_WIDTH * FACADE_HEIGHT / 4);
+	cFence.Kill();
+	cWall.Kill();
 }
 
 
@@ -396,6 +459,7 @@ void TestFacades(void)
 
 	TestFacadeWalls();
 	TestPaintedGround();
+	TestFenceSeenThrough();
 	TestFacadeSheets();
 	TestPaletteChosen();
 	TestBoardPalettes();

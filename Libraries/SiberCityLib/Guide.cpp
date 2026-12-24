@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GUIDE_JOINT_WIDTH	8		//Of these as well: a pixel's worth.
 #define GUIDE_JOINT_PERCENT	66		//The brightness of a joint, of 100 of the piece's.
 #define GUIDE_MOST_PIXELS	1000	//Of the 1600 of the tile's ground: a kind with as much is most of the tile.
+#define GUIDE_WIRE_PERCENT	50		//The brightness of a fence's wire, of 100 of its rails'.
 #define GUIDE_LIT_PERCENT	92		//The least brightness, of 100, of what gives light.
 
 
@@ -231,6 +232,67 @@ ARGB32 GetSideColour(uint16 uiKind, ECitySide eSide)
 }
 
 
+//How a pixel of a fence is.
+enum EFencePixel
+{
+	FP_Hole,
+	FP_Wire,
+	FP_Rail,
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsFence(uint16 uiKind)
+{
+	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || (uiKind == FK_Railing);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A fence is thinner than its fine cells: rails, posts and wire on the
+// side of them that it goes along, with what's behind seen through it.
+//
+//////////////////////////////////////////////////////////////////////////
+EFencePixel GetFencePixel(const SFinePattern* psPattern, uint16 uiKind, int32 iFace, int32 iX, int32 iY, int32 iHigh)
+{
+	int32	iAcross;
+	int32	iUp;
+	size	uiBeside;
+	int32	x;
+	int32	y;
+	int32	z;
+
+	x = iX / GUIDE_ACROSS;
+	y = iY / GUIDE_ACROSS;
+	z = iHigh / (2 * GUIDE_HEIGHT_STEPS);
+	if (iFace == 0)
+	{
+		return FP_Hole;
+	}
+	uiBeside = (iFace == 1) ? GetFineIndex(x, (y > 0) ? y - 1 : 1, z) : GetFineIndex((x > 0) ? x - 1 : 1, y, z);
+	if (psPattern->auiKinds[uiBeside] != uiKind)
+	{
+		return FP_Hole;
+	}
+
+	iAcross = ((iFace == 1) ? PATTERN_SIZE * GUIDE_ACROSS - 1 - iY : iX) * CELL_HALF_WIDTH / (PATTERN_SIZE * GUIDE_ACROSS);
+	iUp = iHigh * FINE_HEIGHT / (2 * GUIDE_HEIGHT_STEPS);
+	if ((iAcross % (CELL_HALF_WIDTH / 2) == 0) || ((iUp % FINE_HEIGHT == FINE_HEIGHT - 1) && ((z == PATTERN_SIZE - 1) || (psPattern->auiKinds[GetFineIndex(x, y, z + 1)] != uiKind))))
+	{
+		return FP_Rail;
+	}
+	if (uiKind == FK_Railing)
+	{
+		return (iAcross % 4 == 0) ? FP_Wire : FP_Hole;
+	}
+	return (((iAcross + iUp) % 4 == 0) || ((iAcross - iUp + PATTERN_SIZE * FINE_HEIGHT) % 4 == 0)) ? FP_Wire : FP_Hole;
+}
+
+
 //The painted sides of a pattern, by the guide's faces.  NULL for one that's not painted, and for its top.
 struct SGuideWalls
 {
@@ -344,6 +406,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 	int32				iFace;
 	int32				iBright;
 	ARGB32				sColour;
+	EFencePixel			eFence;
 	uint16				uiKind;
 
 	TurnPattern(&sTurned, psPattern, uiTurn);
@@ -396,10 +459,20 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 						uiKind = sTurned.auiKinds[GetFineIndex(x, y, z)];
 					}
 				}
+				iFace = (z != iLastZ) ? 0 : ((x != iLastX) ? 1 : 2);
+				eFence = FP_Hole;
+				if ((z >= 0) && IsFence(uiKind))
+				{
+					eFence = GetFencePixel(&sTurned, uiKind, iFace, iX, iY, (uiSlope != SLOPE_FLAT) ? iHigh / 20 : iHigh);
+					uiKind = (eFence == FP_Hole) ? FK_Air : uiKind;
+				}
 				if (uiKind != FK_Air)
 				{
-					iFace = (z != iLastZ) ? 0 : ((x != iLastX) ? 1 : 2);
-					if (!GetPaintedColour(&sWalls, pcFacades, uiKind, iFace, iX, iY, iHigh, x, y, z, &sColour))
+					if (eFence != FP_Hole)
+					{
+						sColour = GetBrightColour(uiKind, (eFence == FP_Rail) ? 100 : GUIDE_WIRE_PERCENT);
+					}
+					else if (!GetPaintedColour(&sWalls, pcFacades, uiKind, iFace, iX, iY, iHigh, x, y, z, &sColour))
 					{
 						iBright = GetBrightness(uiKind, iFace);
 						if ((z >= 0) && IsInJoint(&sTurned, uiKind, iX, iY, z, iFace))

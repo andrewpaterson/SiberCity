@@ -49,13 +49,18 @@ void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySid
 	int32	iBottom;
 	int32	iTop;
 
-	uiGlass = (eFront == WF_Lit) ? FK_LitGlassPane : psStyle->uiGlass;
+	uiGlass = (eFront == WF_Lit) ? FK_LitGlassPane : ((eFront == WF_Blind) ? FK_BlindLitGlassPane : psStyle->uiGlass);
 	iBottom = bUpper ? 0 : WINDOW_SILL_Z;
 	iTop = bUpper ? WINDOW_HEAD_Z : PATTERN_SIZE;
 	if ((eFront == WF_Fan) && (psStyle->eWindow != WS_Curtain) && (psStyle->eWindow != WS_None))
 	{
 		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : 5, iTop, FK_MachineRoomAirConditioner);
 		FillSide(psPattern, eSide, 2, 6, 0, 1, bUpper ? 0 : 6, bUpper ? 2 : PATTERN_SIZE, FK_VentGrille);
+		return;
+	}
+	if ((eFront == WF_Pipe) && (psStyle->eWindow != WS_Curtain))
+	{
+		FillSide(psPattern, eSide, 2, 5, 0, 1, 0, PATTERN_SIZE, FK_SteamPipe);
 		return;
 	}
 	switch (psStyle->eWindow)
@@ -264,6 +269,7 @@ void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	const SBuildingStyle*	psStyle;
 	ECitySide				eSide;
 	int32					iSide;
+	int32					iHigh;
 
 	psStyle = &gasBuildingStyles[psFeatures->uiStyle];
 	eSide = (ECitySide)psFeatures->uiSide;
@@ -273,16 +279,26 @@ void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	{
 		if ((psFeatures->uiWalls & (1 << iSide)) != 0)
 		{
-			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, 4, psStyle->uiWall);
-			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 4, 5, psStyle->uiParapet);
+			iHigh = (psFeatures->uiFront != 0) ? 2 : 4;
+			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, iHigh, psStyle->uiWall);
+			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, iHigh, iHigh + 1, psStyle->uiParapet);
+			if (psFeatures->uiFront != 0)
+			{
+				FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, iHigh + 1, 7, FK_ChainLinkFence);
+			}
 		}
 	}
 
 	switch (psFeatures->uiThing)
 	{
 	case RT_AirConditioner:
-		FillPattern(psPattern, 1, 1, 2, 7, 7, 6, FK_MachineRoomAirConditioner);
-		FillPattern(psPattern, 2, 2, 6, 6, 6, 7, FK_VentGrille);
+		FillPattern(psPattern, 1, 1, 2, 7, 7, 7, FK_MachineRoomAirConditioner);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			FillSide(psPattern, (ECitySide)iSide, 2, 6, 1, 2, 3, 4, FK_VentGrille);
+			FillSide(psPattern, (ECitySide)iSide, 2, 6, 1, 2, 5, 6, FK_VentGrille);
+		}
+		FillPattern(psPattern, 3, 3, 6, 5, 5, 7, FK_VentGrille);
 		break;
 	case RT_Vent:
 		FillPattern(psPattern, 3, 3, 2, 5, 5, 6, FK_CoolingPipe);
