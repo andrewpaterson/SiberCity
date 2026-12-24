@@ -18,18 +18,33 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include <string.h>
 #include "StandardLib/Objects.h"
-#include "SupportLib/ImageAccessor.h"
-#include "SupportLib/ImageAccessorCreator.h"
-#include "SupportLib/PNGReader.h"
 #include "SupportLib/PNGWriter.h"
 #include "BoardPicture.h"
-#include "CityLayout.h"
+
+
+#define BOARD_COLOURS_KEPT	256		//Of the colours lately turned into the board's.
+
+
+//A colour and what it was turned into.
+struct SKeptColour
+{
+	ARGB32	sColour;
+	uint8	uiBoard;
+	uint8	uiGrey;		//Whether only a grey would do.
+	uint16	uiPad;
+};
 
 
 //What the SFT65's resistors make of red's and green's three bits and blue's two, of 255.
 static const uint8	gauiBoardRedGreen[8] = {0, 36, 71, 107, 148, 184, 219, 255};
 static const uint8	gauiBoardBlue[4] = {0, 86, 169, 255};
+
+//The colour nearest to grey at each level of red and green.  Blue's levels fall between theirs, so they're a little blue or
+//a little olive.
+static const uint8	gauiBoardGreys[8] = {0x00, 0x09, 0x52, 0x5b, 0xa4, 0xad, 0xf6, 0xff};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -81,6 +96,34 @@ uint8 GetNearestBoardColour(int32 iRed, int32 iGreen, int32 iBlue)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nearest in brightness of the 8 that are nearly grey.  What's grey itself
+// is given these, as among all the colours greys come out pink and lilac.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetNearestBoardGrey(int32 iRed, int32 iGreen, int32 iBlue)
+{
+	int32	iOff;
+	int32	iLeast;
+	int32	iNearest;
+	int32	i;
+
+	iLeast = 0x7fffffff;
+	iNearest = 0;
+	for (i = 0; i < 8; i++)
+	{
+		iOff = abs((gauiBoardRedGreen[i] - iRed) * 5 + (gauiBoardRedGreen[i] - iGreen) * 9 + (gauiBoardBlue[gauiBoardGreys[i] >> 6] - iBlue) * 2);
+		if (iOff < iLeast)
+		{
+			iLeast = iOff;
+			iNearest = i;
+		}
+	}
+	return gauiBoardGreys[iNearest];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // As a GIMP palette (.gpl), which Aseprite loads.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -99,163 +142,47 @@ void WriteBoardPalette(CChars* pszDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A picture in full colour made into the board's colours.  Where pcKinds
+// has a kind that's grey only the greys are used; it may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardPicture::Init(void)
+void CBoardPicture::SetFromColours(CColourPicture* pcColours, CKindPicture* pcKinds)
 {
-	mauiPixels.Init();
-	miWidth = 0;
-	miHeight = 0;
-}
+	SKeptColour		asKept[BOARD_COLOURS_KEPT];
+	SKeptColour*	psKept;
+	ARGB32			sColour;
+	uint8			uiGrey;
+	int32			iRed;
+	int32			iGreen;
+	int32			iBlue;
+	int32			x;
+	int32			y;
 
-
-//////////////////////////////////////////////////////////////////////////
-//
-// All clear.
-//
-//////////////////////////////////////////////////////////////////////////
-void CBoardPicture::Init(int32 iWidth, int32 iHeight)
-{
-	mauiPixels.Init();
-	mauiPixels.AddNum((size)iWidth * iHeight);
-	miWidth = iWidth;
-	miHeight = iHeight;
-	Fill(PICTURE_CLEAR);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CBoardPicture::Kill(void)
-{
-	mauiPixels.Kill();
-	miWidth = 0;
-	miHeight = 0;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CBoardPicture::GetWidth(void) const { return miWidth; }
-int32 CBoardPicture::GetHeight(void) const { return miHeight; }
-uint16* CBoardPicture::GetRow(int32 y) { return mauiPixels.Get((size)y * miWidth); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Clear outside the picture.
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CBoardPicture::Get(int32 x, int32 y)
-{
-	if ((x < 0) || (y < 0) || (x >= miWidth) || (y >= miHeight))
+	Kill();
+	Init(pcColours->GetWidth(), pcColours->GetHeight());
+	memset(asKept, 0, sizeof(asKept));	//COLOUR_CLEAR, which is never looked for.
+	for (y = 0; y < miHeight; y++)
 	{
-		return PICTURE_CLEAR;
-	}
-	return *mauiPixels.Get((size)y * miWidth + x);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CBoardPicture::Set(int32 x, int32 y, uint16 uiPixel)
-{
-	if ((x >= 0) && (y >= 0) && (x < miWidth) && (y < miHeight))
-	{
-		*mauiPixels.Get((size)y * miWidth + x) = uiPixel;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CBoardPicture::Fill(uint16 uiPixel)
-{
-	uint16*	puiPixels;
-	size	ui;
-
-	puiPixels = mauiPixels.GetData();
-	for (ui = 0; ui < mauiPixels.NumElements(); ui++)
-	{
-		puiPixels[ui] = uiPixel;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Every pixel but the clear ones.
-//
-//////////////////////////////////////////////////////////////////////////
-void CBoardPicture::Recolour(uint16 uiPixel)
-{
-	size	ui;
-
-	for (ui = 0; ui < mauiPixels.NumElements(); ui++)
-	{
-		if (*mauiPixels.Get(ui) != PICTURE_CLEAR)
+		for (x = 0; x < miWidth; x++)
 		{
-			*mauiPixels.Get(ui) = uiPixel;
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Another picture over this one, its clear pixels leaving what's there.
-//
-//////////////////////////////////////////////////////////////////////////
-void CBoardPicture::Draw(CBoardPicture* pcSource, int32 iLeft, int32 iTop)
-{
-	uint16*	puiSource;
-	uint16*	puiDest;
-	int32	iFrom;
-	int32	iTo;
-	int32	x;
-	int32	y;
-
-	iFrom = Greater(0, -iLeft);
-	iTo = Lesser(pcSource->miWidth, miWidth - iLeft);
-	for (y = Greater(0, -iTop); y < Lesser(pcSource->miHeight, miHeight - iTop); y++)
-	{
-		puiSource = pcSource->GetRow(y);
-		puiDest = GetRow(y + iTop);
-		for (x = iFrom; x < iTo; x++)
-		{
-			if (puiSource[x] != PICTURE_CLEAR)
+			sColour = pcColours->Get(x, y);
+			if (sColour != COLOUR_CLEAR)
 			{
-				puiDest[x + iLeft] = puiSource[x];
+				uiGrey = ((pcKinds != NULL) && IsFineKindGrey(pcKinds->Get(x, y))) ? 1 : 0;
+				iRed = (int32)(sColour & 0xff);
+				iGreen = (int32)((sColour >> 8) & 0xff);
+				iBlue = (int32)((sColour >> 16) & 0xff);
+				psKept = &asKept[(iRed * 7 + iGreen * 31 + iBlue * 73 + uiGrey) % BOARD_COLOURS_KEPT];
+				if ((psKept->sColour != sColour) || (psKept->uiGrey != uiGrey))
+				{
+					psKept->sColour = sColour;
+					psKept->uiGrey = uiGrey;
+					psKept->uiBoard = (uiGrey != 0) ? GetNearestBoardGrey(iRed, iGreen, iBlue) : GetNearestBoardColour(iRed, iGreen, iBlue);
+				}
+				Set(x, y, psKept->uiBoard);
 			}
 		}
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How many of its pixels aren't clear.
-//
-//////////////////////////////////////////////////////////////////////////
-size CBoardPicture::NumDrawn(void)
-{
-	size	uiDrawn;
-	size	ui;
-
-	uiDrawn = 0;
-	for (ui = 0; ui < mauiPixels.NumElements(); ui++)
-	{
-		uiDrawn += (*mauiPixels.Get(ui) != PICTURE_CLEAR) ? 1 : 0;
-	}
-	return uiDrawn;
 }
 
 
@@ -273,75 +200,13 @@ Ptr<CImage> CBoardPicture::MakeImage(ELifetime eLifetime)
 
 	pImage = OLMalloc<CImage>(eLifetime, (uint32)miWidth, (uint32)miHeight, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
 	psPixels = (ARGB32*)pImage->GetData();
-	for (ui = 0; ui < mauiPixels.NumElements(); ui++)
+	for (ui = 0; ui < maPixels.NumElements(); ui++)
 	{
-		uiPixel = *mauiPixels.Get(ui);
+		uiPixel = *maPixels.Get(ui);
 		psPixels[ui] = (uiPixel == PICTURE_CLEAR) ? 0 : GetBoardColour((uint8)uiPixel);
 	}
 	pImage->Changed();
 	return pImage;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Takes the image's size and pixels, less than half opaque being clear.
-// How many of the others were not one of the board's colours: they are
-// given the nearest.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CBoardPicture::SetFromImage(Ptr<CImage> pImage)
-{
-	CImageAccessor*	pcColour;
-	CImageAccessor*	pcOpacity;
-	uint8*			puiColour;
-	uint8			uiColour;
-	ARGB32			sColour;
-	int32			iGreen;
-	int32			iBlue;
-	int32			iOthers;
-	int32			x;
-	int32			y;
-
-	Kill();
-	Init((int32)pImage->GetWidth(), (int32)pImage->GetHeight());
-	iGreen = 1;
-	iBlue = 2;
-	if (pImage->HasChannel(IMAGE_DIFFUSE_GREY))
-	{
-		pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_GREY, CHANNEL_STOP);
-		iGreen = 0;
-		iBlue = 0;
-	}
-	else
-	{
-		pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
-	}
-	pcOpacity = pImage->HasChannel(IMAGE_OPACITY) ? CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_OPACITY, CHANNEL_STOP) : NULL;
-
-	iOthers = 0;
-	for (y = 0; y < miHeight; y++)
-	{
-		for (x = 0; x < miWidth; x++)
-		{
-			if ((pcOpacity != NULL) && (*(uint8*)pcOpacity->Get(x, y) < 128))
-			{
-				continue;
-			}
-			puiColour = (uint8*)pcColour->Get(x, y);
-			sColour = Set32BitColour((uint32)puiColour[0], (uint32)puiColour[iGreen], (uint32)puiColour[iBlue], (uint32)255);
-			uiColour = GetNearestBoardColour(puiColour[0], puiColour[iGreen], puiColour[iBlue]);
-			iOthers += (GetBoardColour(uiColour) != sColour) ? 1 : 0;
-			Set(x, y, uiColour);
-		}
-	}
-
-	pcColour->Kill();
-	if (pcOpacity != NULL)
-	{
-		pcOpacity->Kill();
-	}
-	return iOthers;
 }
 
 
@@ -353,24 +218,5 @@ int32 CBoardPicture::SetFromImage(Ptr<CImage> pImage)
 bool CBoardPicture::Save(const char* szFileName)
 {
 	return SavePNG(MakeImage(LT_Transient), (char*)szFileName);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CBoardPicture::Load(const char* szFileName, int32* piOtherColours)
-{
-	Ptr<CImage>	pImage;
-
-	*piOtherColours = 0;
-	pImage = LoadPNG(LT_Transient, szFileName);
-	if (pImage.IsNull())
-	{
-		return false;
-	}
-	*piOtherColours = SetFromImage(pImage);
-	return true;
 }
 

@@ -32,6 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory)
 {
 	SStoredPicture*	psStored;
+	CKindPicture	cKinds;
 	size			ui;
 
 	mpcGrid = pcGrid;
@@ -40,13 +41,17 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	mszProblems.Init();
 	masPictures.Init();
 	masPictures.AddNum(pcList->NumPictures());
+	cKinds.Init();
 	for (ui = 0; ui < pcList->NumPictures(); ui++)
 	{
 		psStored = masPictures.Get(ui);
-		psStored->cPicture.Init();
-		DrawGuideOf(&psStored->cPicture, ui);
+		psStored->cColours.Init();
+		DrawGuideOf(&psStored->cColours, &cKinds, ui);
 		psStored->bFinished = (szDirectory != NULL) && LoadFinished(ui);
+		psStored->cPicture.Init();
+		psStored->cPicture.SetFromColours(&psStored->cColours, &cKinds);
 	}
+	cKinds.Kill();
 }
 
 
@@ -61,6 +66,7 @@ void CPictureStore::Kill(void)
 	for (ui = 0; ui < masPictures.NumElements(); ui++)
 	{
 		masPictures.Get(ui)->cPicture.Kill();
+		masPictures.Get(ui)->cColours.Kill();
 	}
 	masPictures.Kill();
 	mszProblems.Kill();
@@ -75,6 +81,7 @@ void CPictureStore::Kill(void)
 //
 //////////////////////////////////////////////////////////////////////////
 CBoardPicture* CPictureStore::Get(size uiPicture) { return &masPictures.Get(uiPicture)->cPicture; }
+CColourPicture* CPictureStore::GetColours(size uiPicture) { return &masPictures.Get(uiPicture)->cColours; }
 bool CPictureStore::IsFinished(size uiPicture) { return masPictures.Get(uiPicture)->bFinished; }
 size CPictureStore::NumPictures(void) const { return masPictures.NumElements(); }
 SCityPicture* CPictureStore::FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope) { return mpcList->Find(uiPattern, uiTurn, uiSlope); }
@@ -130,19 +137,18 @@ void CPictureStore::GetFileName(CChars* pszDest, const char* szFolder, size uiPi
 //////////////////////////////////////////////////////////////////////////
 //
 // Replaces the guide with the finished picture, if there is one and it's
-// good: of the tile's size or a sheet's, in the board's colours only.  Of
-// a sheet, only what its mask has white is taken.
+// the tile's size or a sheet's.  Of a sheet, only what its mask has white
+// is taken.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPictureStore::LoadFinished(size uiPicture)
 {
 	CFileUtil		cFileUtil;
-	CBoardPicture	cLoaded;
-	CBoardPicture	cMask;
-	CBoardPicture*	pcGuide;
+	CColourPicture	cLoaded;
+	CColourPicture	cMask;
+	CColourPicture*	pcGuide;
 	CChars			szFileName;
 	const char*		szProblem;
-	int32			iOthers;
 	int32			iLeft;
 	int32			iTop;
 	int32			x;
@@ -155,19 +161,15 @@ bool CPictureStore::LoadFinished(size uiPicture)
 		return false;
 	}
 
-	pcGuide = Get(uiPicture);
+	pcGuide = GetColours(uiPicture);
 	szProblem = NULL;
 	iLeft = 0;
 	iTop = 0;
 	cMask.Init();
 	cLoaded.Init();
-	if (!cLoaded.Load(szFileName.Text(), &iOthers))
+	if (!cLoaded.Load(szFileName.Text()))
 	{
 		szProblem = "can't be read";
-	}
-	else if (iOthers != 0)
-	{
-		szProblem = "has colours that aren't the board's";
 	}
 	else if ((cLoaded.GetWidth() == SHEET_WIDTH) && (cLoaded.GetHeight() == SHEET_HEIGHT))
 	{
@@ -190,7 +192,7 @@ bool CPictureStore::LoadFinished(size uiPicture)
 		{
 			for (x = 0; x < pcGuide->GetWidth(); x++)
 			{
-				if ((cMask.GetWidth() == 0) || (cMask.Get(x + iLeft, y + iTop) != 0))
+				if ((cMask.GetWidth() == 0) || (cMask.Get(x + iLeft, y + iTop) == COLOUR_WHITE))
 				{
 					pcGuide->Set(x, y, cLoaded.Get(x + iLeft, y + iTop));
 				}
@@ -206,6 +208,29 @@ bool CPictureStore::LoadFinished(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which picture a game cell has, and where its upper left corner is from
+// the city's northern corner.  False if nothing is there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace)
+{
+	STurnedPattern	sPattern;
+
+	sPattern = mpcGrid->GetPattern(x, y, iLevel);
+	if (sPattern.uiPattern == PATTERN_AIR)
+	{
+		return false;
+	}
+	*puiPicture = GetIndex(FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y)));
+	*psPlace = GetScreenPlace(x, y, mpcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE);
+	psPlace->x -= CELL_HALF_WIDTH;
+	psPlace->y += 2 * CELL_HALF_HEIGHT - GetPictureHeight(mpcGrid->GetSlope(x, y));
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A game cell's picture onto one whose (iLeft, iTop) is where the city's
 // northern corner is.  Cells are drawn from the farthest to the nearest,
 // and each column from the ground up.
@@ -213,16 +238,29 @@ bool CPictureStore::LoadFinished(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::DrawCell(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel)
 {
-	STurnedPattern	sPattern;
-	CBoardPicture*	pcPicture;
-	SInt32Vec2		sPlace;
+	SInt32Vec2	sPlace;
+	size		uiPicture;
 
-	sPattern = mpcGrid->GetPattern(x, y, iLevel);
-	if (sPattern.uiPattern != PATTERN_AIR)
+	if (FindCell(x, y, iLevel, &uiPicture, &sPlace))
 	{
-		pcPicture = Get(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y));
-		sPlace = GetScreenPlace(x, y, mpcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE);
-		pcDest->Draw(pcPicture, iLeft + sPlace.x - CELL_HALF_WIDTH, iTop + sPlace.y + 2 * CELL_HALF_HEIGHT - pcPicture->GetHeight());
+		pcDest->Draw(Get(uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same in full colour.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel)
+{
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+
+	if (FindCell(x, y, iLevel, &uiPicture, &sPlace))
+	{
+		pcDest->Draw(GetColours(uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
 	}
 }
 
@@ -244,15 +282,15 @@ bool CPictureStore::IsGround(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The guide, though the picture is finished.
+// The guide, though the picture is finished.  pcKinds may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureStore::DrawGuideOf(CBoardPicture* pcDest, size uiPicture)
+void CPictureStore::DrawGuideOf(CColourPicture* pcDest, CKindPicture* pcKinds, size uiPicture)
 {
 	SCityPicture*	psPicture;
 
 	psPicture = mpcList->Get(uiPicture);
-	DrawGuide(pcDest, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL);
+	DrawGuide(pcDest, pcKinds, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL);
 }
 
 
@@ -265,7 +303,7 @@ void CPictureStore::DrawGuideOf(CBoardPicture* pcDest, size uiPicture)
 // that the whole of it can be painted.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureStore::DrawSheet(CBoardPicture* pcDest, size uiPicture)
+void CPictureStore::DrawSheet(CColourPicture* pcDest, size uiPicture)
 {
 	SInt32Vec3	sPlace;
 	SInt32Vec2	sScreen;
@@ -308,13 +346,13 @@ void CPictureStore::DrawSheet(CBoardPicture* pcDest, size uiPicture)
 // pictures round it are finished.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureStore::DrawMask(CBoardPicture* pcDest, size uiPicture)
+void CPictureStore::DrawMask(CColourPicture* pcDest, size uiPicture)
 {
-	CBoardPicture	cGuide;
-	STurnedPattern	sPattern;
+	CColourPicture	cGuide;
 	SInt32Vec3		sPlace;
 	SInt32Vec2		sMiddle;
 	SInt32Vec2		sScreen;
+	size			uiFront;
 	int32			iLevel;
 	int32			i;
 	int32			x;
@@ -323,10 +361,10 @@ void CPictureStore::DrawMask(CBoardPicture* pcDest, size uiPicture)
 
 	pcDest->Kill();
 	pcDest->Init(SHEET_WIDTH, SHEET_HEIGHT);
-	pcDest->Fill(0);
+	pcDest->Fill(COLOUR_BLACK);
 	cGuide.Init();
-	DrawGuideOf(&cGuide, uiPicture);
-	cGuide.Recolour(BOARD_COLOURS - 1);
+	DrawGuideOf(&cGuide, NULL, uiPicture);
+	cGuide.Recolour(COLOUR_WHITE);
 	pcDest->Draw(&cGuide, SHEET_CORNER_X - CELL_HALF_WIDTH, SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - cGuide.GetHeight());
 
 	//The picture is the 14th of the 27 drawn, and those after it are in front of it.
@@ -338,14 +376,11 @@ void CPictureStore::DrawMask(CBoardPicture* pcDest, size uiPicture)
 		x = sPlace.x + (i / 3) % 3 - 1;
 		y = sPlace.y + i / 9 - 1;
 		iLevel = sPlace.z + i % 3 - 1;
-		sPattern = mpcGrid->GetPattern(x, y, iLevel);
-		if ((sPattern.uiPattern != PATTERN_AIR) && (iLevel <= mpcGrid->GetGroundLevel(x, y)))
+		if ((iLevel <= mpcGrid->GetGroundLevel(x, y)) && FindCell(x, y, iLevel, &uiFront, &sScreen))
 		{
-			DrawGuideOf(&cGuide, GetIndex(FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y))));
-			cGuide.Recolour(0);
-			sScreen = GetScreenPlace(x, y, mpcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE);
-			pcDest->Draw(&cGuide, SHEET_CORNER_X - CELL_HALF_WIDTH + sScreen.x - sMiddle.x,
-				SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - cGuide.GetHeight() + sScreen.y - sMiddle.y);
+			DrawGuideOf(&cGuide, NULL, uiFront);
+			cGuide.Recolour(COLOUR_BLACK);
+			pcDest->Draw(&cGuide, SHEET_CORNER_X + sScreen.x - sMiddle.x, SHEET_CORNER_Y + sScreen.y - sMiddle.y);
 		}
 	}
 	cGuide.Kill();
@@ -387,9 +422,9 @@ bool CPictureStore::WriteForPainting(size uiMost)
 {
 	CFileUtil					cFileUtil;
 	CArrayTemplate<SSeenKind>	asSeen;
-	CBoardPicture				cGuide;
-	CBoardPicture				cSheet;
-	CBoardPicture				cMask;
+	CColourPicture				cGuide;
+	CColourPicture				cSheet;
+	CColourPicture				cMask;
 	SCityPicture*				psPicture;
 	CChars						szFileName;
 	CChars						szList;
@@ -419,7 +454,7 @@ bool CPictureStore::WriteForPainting(size uiMost)
 	{
 		psPicture = mpcList->Get(ui);
 		asSeen.Init();
-		DrawGuide(&cGuide, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, &asSeen);
+		DrawGuide(&cGuide, NULL, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, &asSeen);
 		szList.AppendHexLower(psPicture->uiHash, 16);
 		szList.Append(IsFinished(ui) ? " finished " : " to make ")->Append(psPicture->uiUses)->Append(" times: ");
 		DescribeSeen(&szList, &asSeen, psPicture->uiSlope);

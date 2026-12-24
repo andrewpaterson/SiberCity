@@ -32,7 +32,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 struct SStoredPicture
 {
-	CBoardPicture	cPicture;
+	CColourPicture	cColours;		//As it was painted, or its guide.
+	CBoardPicture	cPicture;		//The same in the boards' colours.
 	bool			bFinished;		//It's not a guide.
 };
 
@@ -41,7 +42,8 @@ struct SStoredPicture
 //
 //A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
 //whole sheet the tile was painted in, which the tile is cut out of by the sheet's mask, any more of it staying as its
-//guide has it.  So what's made for painting in Aseprite can be saved there as it is.
+//guide has it.  So what's made for painting in Aseprite can be saved there as it is, in all its colours: they're turned
+//into the boards' here, and may be turned another way with nothing painted again.
 class CPictureStore
 {
 protected:
@@ -57,6 +59,7 @@ public:
 
 	CBoardPicture*	Get(size uiPicture);
 	CBoardPicture*	Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
+	CColourPicture*	GetColours(size uiPicture);
 	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	size			GetIndex(SCityPicture* psPicture);
 	size			NumPictures(void) const;
@@ -66,13 +69,15 @@ public:
 
 	bool			WriteForPainting(size uiMost);
 	void			DrawCell(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
-	void			DrawSheet(CBoardPicture* pcDest, size uiPicture);
-	void			DrawMask(CBoardPicture* pcDest, size uiPicture);
+	void			DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
+	void			DrawSheet(CColourPicture* pcDest, size uiPicture);
+	void			DrawMask(CColourPicture* pcDest, size uiPicture);
 
 protected:
 	bool			LoadFinished(size uiPicture);
 	bool			IsGround(size uiPicture);
-	void			DrawGuideOf(CBoardPicture* pcDest, size uiPicture);
+	bool			FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
+	void			DrawGuideOf(CColourPicture* pcDest, CKindPicture* pcKinds, size uiPicture);
 	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);
 	bool			WriteText(const char* szName, CChars* psz);
 };

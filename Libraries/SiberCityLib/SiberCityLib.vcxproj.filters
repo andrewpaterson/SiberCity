@@ -69,6 +69,9 @@
     <ClCompile Include="CityReport.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>
+    <ClCompile Include="ColourPicture.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="FineKind.cpp">
       <Filter>Source\Cells</Filter>
     </ClCompile>
@@ -134,6 +137,9 @@
     <ClInclude Include="CityReport.h">
       <Filter>Source\Grid</Filter>
     </ClInclude>
+    <ClInclude Include="ColourPicture.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
     <ClInclude Include="FineKind.h">
       <Filter>Source\Cells</Filter>
     </ClInclude>
@@ -150,6 +156,9 @@
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="PictureStore.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PixelPicture.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="RoadGraph.h">

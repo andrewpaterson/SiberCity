@@ -18,7 +18,11 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "CityLayout.h"
 #include "FineKind.h"
+
+
+#define KIND_GREY_TINT	20		//The most that a grey's red, green and blue are apart.
 
 
 static const char* const	gaszFineClassNames[] =
@@ -50,16 +54,16 @@ const SFineKind	gasFineKinds[] =
 
 	//Ground and street.
 	{FK_Earth,							"earth",							90,		70,		50,		FC_Ground,		KIND_SOLID | KIND_WALKABLE},
-	{FK_Asphalt,						"asphalt",							58,		58,		64,		FC_Road,		KIND_SOLID | KIND_WALKABLE},
+	{FK_Asphalt,						"asphalt",							62,		62,		66,		FC_Road,		KIND_SOLID | KIND_WALKABLE},
 	{FK_WetAsphalt,						"wet asphalt",						42,		46,		60,		FC_Road,		KIND_SOLID | KIND_WALKABLE},
 	{FK_PaintedRoadLine,				"painted road line",				216,	212,	184,	FC_Road,		KIND_SOLID | KIND_WALKABLE},
 	{FK_YellowRoadLine,					"yellow road line",					216,	168,	40,		FC_Road,		KIND_SOLID | KIND_WALKABLE},
 	{FK_CrossingStripe,					"crossing stripe",					232,	232,	224,	FC_Road,		KIND_SOLID | KIND_WALKABLE},
-	{FK_ConcreteKerb,					"concrete kerb",					168,	164,	156,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE},
-	{FK_DroppedKerb,					"dropped kerb",						152,	148,	140,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE},
+	{FK_ConcreteKerb,					"concrete kerb",					196,	194,	184,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 4},
+	{FK_DroppedKerb,					"dropped kerb",						178,	176,	167,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 4},
 	{FK_Gutter,							"gutter",							44,		44,		48,		FC_Road,		KIND_SOLID | KIND_WALKABLE},
-	{FK_PavingSlab,						"paving slab",						140,	136,	128,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE},
-	{FK_TactilePaving,					"tactile paving",					200,	160,	64,		FC_Pavement,	KIND_SOLID | KIND_WALKABLE},
+	{FK_PavingSlab,						"paving slab",						150,	149,	144,	FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 4},
+	{FK_TactilePaving,					"tactile paving",					200,	160,	64,		FC_Pavement,	KIND_SOLID | KIND_WALKABLE, 2},
 	{FK_Cobble,							"cobble",							92,		88,		80,		FC_Road,		KIND_SOLID | KIND_WALKABLE},
 	{FK_DrainGrate,						"drain grate",						28,		28,		32,		FC_Road,		KIND_SOLID | KIND_WALKABLE},
 	{FK_ManholeCover,					"manhole cover",					80,		72,		64,		FC_Road,		KIND_SOLID | KIND_WALKABLE},
@@ -311,6 +315,24 @@ const SFineKind* GetFineKind(uint16 uiKind)
 bool IsFineKindSolid(uint16 uiKind)
 {
 	return (GetFineKind(uiKind)->uiFlags & KIND_SOLID) != 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a grey: stone, concrete, road or bare metal.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsFineKindGrey(uint16 uiKind)
+{
+	const SFineKind*	psKind;
+	int32				iMost;
+	int32				iLeast;
+
+	psKind = GetFineKind(uiKind);
+	iMost = Greater(Greater(psKind->uiRed, psKind->uiGreen), psKind->uiBlue);
+	iLeast = Lesser(Lesser(psKind->uiRed, psKind->uiGreen), psKind->uiBlue);
+	return (uiKind != FK_Air) && (iMost - iLeast <= KIND_GREY_TINT);
 }
 
 

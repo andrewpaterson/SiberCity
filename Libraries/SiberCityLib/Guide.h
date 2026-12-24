@@ -49,7 +49,7 @@ struct SSeenKind
 
 SInt32Vec2	GetScreenPlace(int32 x, int32 y, int32 iFineHeight);
 int32		GetPictureHeight(uint8 uiSlope);
-void		DrawGuide(CBoardPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen);
+void		DrawGuide(CColourPicture* pcDest, CKindPicture* pcKinds, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen);
 void		DescribeSeen(CChars* pszDest, CArrayTemplate<SSeenKind>* pasSeen, uint8 uiSlope);
 
 

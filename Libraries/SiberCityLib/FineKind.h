@@ -319,11 +319,13 @@ struct SFineKind
 	uint8			uiBlue;
 	EFineClass		eClass;
 	uint8			uiFlags;	//KIND_... flags.
+	uint8			uiJoints;	//It's laid in pieces this many fine cells long, or is all one if 0.
 };
 
 
 const SFineKind*	GetFineKind(uint16 uiKind);
 bool				IsFineKindSolid(uint16 uiKind);
+bool				IsFineKindGrey(uint16 uiKind);
 const char*			GetFineClassName(EFineClass eClass);
 
 

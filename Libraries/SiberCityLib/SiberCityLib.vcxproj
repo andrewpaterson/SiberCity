@@ -32,6 +32,7 @@
     <ClCompile Include="CityPlanner.cpp" />
     <ClCompile Include="CityRecords.cpp" />
     <ClCompile Include="CityReport.cpp" />
+    <ClCompile Include="ColourPicture.cpp" />
     <ClCompile Include="FineKind.cpp" />
     <ClCompile Include="FinePattern.cpp" />
     <ClCompile Include="GroundMaker.cpp" />
@@ -55,12 +56,14 @@
     <ClInclude Include="CityPlanner.h" />
     <ClInclude Include="CityRecords.h" />
     <ClInclude Include="CityReport.h" />
+    <ClInclude Include="ColourPicture.h" />
     <ClInclude Include="FineKind.h" />
     <ClInclude Include="FinePattern.h" />
     <ClInclude Include="GroundMaker.h" />
     <ClInclude Include="Guide.h" />
     <ClInclude Include="PictureList.h" />
     <ClInclude Include="PictureStore.h" />
+    <ClInclude Include="PixelPicture.h" />
     <ClInclude Include="RoadGraph.h" />
     <ClInclude Include="StreetBuilder.h" />
   </ItemGroup>

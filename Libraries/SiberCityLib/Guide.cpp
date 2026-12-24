@@ -18,7 +18,6 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include <string.h>
 #include "CityLayout.h"
 #include "Guide.h"
 
@@ -26,6 +25,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GUIDE_FACES			3
 #define GUIDE_HEIGHT_STEPS	24		//Steps down the line of sight for each fine cell of height.
 #define GUIDE_ACROSS		40		//Of these in a fine cell, x and y go down two each step.
+#define GUIDE_JOINT_WIDTH	8		//Of these as well: a pixel's worth.
+#define GUIDE_JOINT_PERCENT	66		//The brightness of a joint, of 100 of the piece's.
 #define GUIDE_MOST_PIXELS	1000	//Of the 1600 of the tile's ground: a kind with as much is most of the tile.
 
 
@@ -152,16 +153,60 @@ int32 GetStepsInCell(int32 iX, int32 iY, int32 iHigh, uint8 uiSlope)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The pattern's guide: its fine cells each as a block of its kind's
-// colour, lit from the upper left.  Every pixel's line of sight is
-// followed down through the cells in whole numbers, so a picture is the
-// same on any machine.  On a slope the cells are as much higher as the
-// ground is and there's earth beneath them.
-//
-// pasSeen may be NULL; the kinds seen are added to it.
+// Whether a kind goes on past a joint at the low side of a cell, one way
+// along the ground.  At the pattern's edge what's beyond isn't known, and
+// it's taken to if it goes on the other way.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawGuide(CBoardPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen)
+bool GoesPastJoint(const SFinePattern* psPattern, uint16 uiKind, int32 x, int32 y, int32 z, int32 iAlongX, int32 iAlongY)
+{
+	int32	iBack;
+
+	iBack = (x * iAlongX + y * iAlongY > 0) ? -1 : 1;
+	return psPattern->auiKinds[GetFineIndex(x + iBack * iAlongX, y + iBack * iAlongY, z)] == uiKind;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a place on a fine cell's face is in a joint between two of the
+// pieces its kind is laid in: slabs both ways, and a kerb, one cell wide,
+// only across it.  The joints are on the city's lines, so they meet from
+// one tile to the next.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsInJoint(const SFinePattern* psPattern, uint16 uiKind, int32 iX, int32 iY, int32 z, int32 iFace)
+{
+	int32	iPiece;
+	int32	x;
+	int32	y;
+
+	iPiece = GetFineKind(uiKind)->uiJoints * GUIDE_ACROSS;
+	if (iPiece == 0)
+	{
+		return false;
+	}
+	x = iX / GUIDE_ACROSS;
+	y = iY / GUIDE_ACROSS;
+	return ((iFace != 1) && (iX % iPiece < GUIDE_JOINT_WIDTH) && GoesPastJoint(psPattern, uiKind, x, y, z, 1, 0)) ||
+		((iFace != 2) && (iY % iPiece < GUIDE_JOINT_WIDTH) && GoesPastJoint(psPattern, uiKind, x, y, z, 0, 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pattern's guide: its fine cells each as a block of its kind's
+// colour, lit from the upper left, with the joints of what's laid in
+// pieces.  Every pixel's line of sight is followed down through the cells
+// in whole numbers, so a picture is the same on any machine.  On a slope
+// the cells are as much higher as the ground is and there's earth beneath
+// them.
+//
+// pcKinds is given the kind seen at each pixel, and pasSeen has the kinds
+// seen added to it; either may be NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawGuide(CColourPicture* pcDest, CKindPicture* pcKinds, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen)
 {
 	SFinePattern		sTurned;
 	const SFineKind*	psKind;
@@ -181,13 +226,17 @@ void DrawGuide(CBoardPicture* pcDest, const SFinePattern* psPattern, uint8 uiTur
 	int32				iLastZ;
 	int32				iHigh;
 	int32				iFace;
+	int32				iBright;
 	uint16				uiKind;
-	uint16				auiColours[FK_Max][GUIDE_FACES];	//As each is first needed.
 
-	memset(auiColours, 0xff, sizeof(auiColours));
 	TurnPattern(&sTurned, psPattern, uiTurn);
 	pcDest->Kill();
 	pcDest->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
+	if (pcKinds != NULL)
+	{
+		pcKinds->Kill();
+		pcKinds->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
+	}
 	iTop = (GetPictureHeight(uiSlope) - PICTURE_HEIGHT) / FINE_HEIGHT + PATTERN_SIZE;
 	for (iPixelY = 0; iPixelY < pcDest->GetHeight(); iPixelY++)
 	{
@@ -232,12 +281,17 @@ void DrawGuide(CBoardPicture* pcDest, const SFinePattern* psPattern, uint8 uiTur
 				if (uiKind != FK_Air)
 				{
 					iFace = (z != iLastZ) ? 0 : ((x != iLastX) ? 1 : 2);
-					if (auiColours[uiKind][iFace] == 0xffff)
+					iBright = gaiFacePercents[iFace];
+					if ((z >= 0) && IsInJoint(&sTurned, uiKind, iX, iY, z, iFace))
 					{
-						psKind = GetFineKind(uiKind);
-						auiColours[uiKind][iFace] = GetNearestBoardColour(psKind->uiRed * gaiFacePercents[iFace] / 100, psKind->uiGreen * gaiFacePercents[iFace] / 100, psKind->uiBlue * gaiFacePercents[iFace] / 100);
+						iBright = iBright * GUIDE_JOINT_PERCENT / 100;
 					}
-					pcDest->Set(iPixelX, iPixelY, auiColours[uiKind][iFace]);
+					psKind = GetFineKind(uiKind);
+					pcDest->Set(iPixelX, iPixelY, Set32BitColour((uint32)(psKind->uiRed * iBright / 100), (uint32)(psKind->uiGreen * iBright / 100), (uint32)(psKind->uiBlue * iBright / 100), (uint32)255));
+					if (pcKinds != NULL)
+					{
+						pcKinds->Set(iPixelX, iPixelY, uiKind);
+					}
 					if (pasSeen != NULL)
 					{
 						AddSeen(pasSeen, uiKind, iFace == 0, x, y, Greater(z, 0));
