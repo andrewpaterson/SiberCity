@@ -9,21 +9,28 @@ To make more, build `Tools/MakeCity/MakeCity.sln` and, from the repository's fol
 
 which writes for the 20 most used pictures not yet made:
 
-- `Sheets`: the picture's guide among its neighbours, with the finished ones in place of theirs (240 by 256, which PixelLab
-  takes). Ground is shown as the city shows it, the ground in front over its sides and nothing standing on it.
+- `Sheets`: the picture's guide among its neighbours, with the finished ones in place of theirs (240 by 256, which
+  PixelLab takes). Ground is shown as the city shows it, the ground in front over its sides and nothing standing on it.
 - `Masks`: white where the sheet of the same name is to be painted and black where it is to be left.
 - `Guides`: the picture's guide alone (80 by 88, 6 taller on a slope).
 - `Pictures.txt`: every picture the city needs, the most used first, with how often it is used and the words to give
   PixelLab.
-- `Palette.gpl`: the 256 colours of the boards, for Aseprite's Load Palette.
+- `Palette.gpl`: the 256 colours of the boards, for Aseprite's Load Palette. Pictures are not painted in it.
 
-In Aseprite, with the PixelLab plugin:
+Guides and sheets are in each thing's true colours, with the joints between slabs and along kerbs already drawn.
 
-1. Open the sheet, load the palette, and select what the mask shows white.
-2. Inpaint the selection with the picture's words from `Pictures.txt`.
-3. Turn the sheet to the palette (Sprite, Color Mode, Indexed), so no other colour is left.
-4. Save it as a PNG of the same name in `Finished`, whole, or only the tile cut to the guide's size.
+In Aseprite, with the PixelLab plugin (`scripts/README.md` says how Claude drives it):
+
+1. Open the sheet and have PixelLab's edit redraw the whole of it, for 1 generation. It keeps the edges and joints and
+   adds the texture, so ask only for that, and for something plain where the tile is used very often: a crack or a stain
+   shows as a pattern. Inpainting the mask costs 10 to 25 and made up things that aren't there.
+2. Save the sheet, whole, as a PNG of the same name in `Finished`, in the colours it came in. The mask says which part of
+   it is the picture. A tile alone, of the guide's size, will do as well.
+
+A finished picture is kept in full colour and turned into the boards' colours as it's read. What's grey itself, such as
+paving and road, is given only the eight of them nearest to grey. So the way they are turned can change with nothing
+painted again.
 
 Run MakeCity again and the next sheets have it among their neighbours. It says of a finished picture if it's of the
-wrong size or has a colour that isn't the board's, and goes on with the guide. A picture whose pattern has changed since
+wrong size or can't be read, and goes on with the guide. A picture whose pattern has changed since
 has another name, so it's listed as to make again; its old file is never deleted.

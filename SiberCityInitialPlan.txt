@@ -1,6 +1,6 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; PixelLab tried on five street tiles on 2026-12-24; the steps after them wait for the user
-Next: painting the pictures, once the colours are settled (question 4), then whichever of the later steps the user chooses
-Waiting on the user: how to paint (questions 3 to 5), the other questions, and the word to start any later step
+Next: painting the rest of the 98 street pictures, when the user gives the word, then whichever of the later steps the user chooses
+Waiting on the user: the word to paint, how many pictures (question 5), the other questions, and the word to start any later step
 
 SiberCity Initial Plan
 ======================
@@ -109,14 +109,15 @@ Part B: the streets as fine cells and patterns
   lanes, lines), and the junctions; lots left as bare ground. Then the first real numbers: how many distinct patterns a
   city's streets make, and the bytes. A square kilometre's streets, measured on three seeds: 29 patterns, 17 different
   blocks of classes (4,352 bytes), 98 pictures, 1.3M of columns and 1.3M of runs; the largest region is 2,100 bytes.
-- B5 (done; what the trial of PixelLab showed is in question 3). Pictures: the generator writes each distinct pattern, in each
-  turn used, as its fine description for PixelLab: a guide picture (80 by 88, the board's palette) and a sentence from
-  its kinds. With it the trial of PixelLab, on one junction of the real city: a pattern inpainted among its finished
-  neighbours, whether it keeps to the guide's outline, and whether it can be driven without a hand on Aseprite for each
-  one. Finished pictures are read back, named by their hash. Built as the tool `MakeCity` and the folder `Pictures`,
-  whose README.md says how a sheet is painted; a finished file is either the tile or the whole sheet, the tile cut out
-  by the sheet's mask. A ground tile's sheet is as the city shows it, the ground in front over its sides. A guide's pixels are found by following each one's line of sight through the fine cells in
-  whole numbers.
+- B5 (done; what the trial of PixelLab showed is under Answered). Pictures: the generator writes each distinct pattern,
+  in each turn used, as its fine description for PixelLab: a guide picture (80 by 88, in true colours with the slabs'
+  joints) and a sentence from its kinds. With it the trial of PixelLab, on one junction of the real city: a pattern
+  inpainted among its finished neighbours, whether it keeps to the guide's outline, and whether it can be driven without
+  a hand on Aseprite for each one. Finished pictures are read back, named by their hash. Built as the tool `MakeCity`
+  and the folder `Pictures`, whose README.md says how a sheet is painted; a finished file is either the tile or the
+  whole sheet, the tile cut out by the sheet's mask. A ground tile's sheet is as the city shows it, the ground in front
+  over its sides. A guide's pixels are found by following each one's line of sight through the fine cells in whole
+  numbers.
 - B6 (done). The file: a header and a table of sections, then the pattern table, its blocks of classes, the pictures
   packed as spans, the region index and the regions of the game grid, each region from the start of one of the card's
   sectors; written, read back and compared, and a file that's cut short or damaged refused. `CityFormat.h` says all of
@@ -241,19 +242,6 @@ Each has a default that has been built, so nothing waits for an answer.
 - 2. The licence. The repository's LICENSE, made with it on GitHub, is the GPL; every other repository of yours is the
   LGPL with the GPL beside it as COPYING. The sources' headers say GPL to match the file (built so). (a) change LICENSE
   to the LGPL, add COPYING and change the headers, as the others are; (b) leave it GPL.
-- 3. How the pictures are painted. Tried on 2026-12-24 through the plugin in your Aseprite, driven by the scripts in
-  `scripts`. Inpainting one tile (10 to 25 generations) made a building of a piece of pavement. Editing the whole sheet
-  (1 generation) kept every outline and edge, and did best with the guides in true colours and the slabs' joints
-  already drawn, adding only the texture. A kerb, a gutter, a pavement, asphalt and a dashed line, cut from three
-  sheets, join in the city. A tile used very often must be plain: cracks in the asphalt showed as a pattern. (a) edit
-  whole sheets, I drive it, and MakeCity draws the guides in true colours with their joints; (b) inpaint, with other
-  words; (c) you paint by hand.
-- 4. The colours of the pictures are the SFT65's and HCP65's direct colours, 8 levels of red and green and 4 of blue
-  (built so). On the painted tiles they turn grey concrete lilac and pink and speckle the asphalt purple. (a) keep each
-  painted picture in full colour as well and convert it for a board, stone and road to the eight colours nearest to
-  grey, which takes away the pink and purple but leaves a blue or olive tint; the way of converting can then change with
-  nothing painted again; (b) the same, and on the HCP65 a palette of 256 colours chosen for the city; (c) keep it as
-  it is.
 - 5. How many pictures there are to paint: 1,243 with buildings, 98 of them for level streets. At a generation a sheet,
   and one sheet sometimes giving several tiles, that is about 1,250 generations and what is painted again. (a) keep them
   all, paint the most used first, and let guides stand in for the rest (built so: the list is in that order); (b) fewer
@@ -279,6 +267,16 @@ Each has a default that has been built, so nothing waits for an answer.
 Answered
 --------
 
+- Painted pictures are kept in full colour and turned into each board's colours, a grey thing into only the eight that
+  are nearest to grey (you, 2026-12-24; question 4). It's done where a finished picture is read. The two boards' 256
+  direct colours are the same, 8 levels of red and green and 4 of blue, so there is one way of turning them so far; a
+  palette of its own for the HCP65 is still possible. Among all 256, grey concrete came out pink and lilac; among the
+  eight there is still a tint of blue or olive.
+- MakeCity draws the guides in true colours with the slabs' joints (you, 2026-12-24; question 3), and no more is painted
+  until you say. The trial, through the plugin in your Aseprite driven by the scripts in `scripts`: inpainting one tile
+  (10 to 25 generations) made a building of a piece of pavement, and editing the whole sheet (1 generation) kept every
+  outline and edge and added only the texture. A kerb, a gutter, a pavement, asphalt and a dashed line, cut from three
+  sheets, join in the city. A tile used very often must be plain: cracks in the asphalt showed as a pattern.
 - The name is SiberCity, in a repository of its own that you create (you, 2026-12-23); laid out as StarControlRedux,
   beside SFT65 and HCP65. Nothing is made until it exists.
 - For now the city is a square kilometre with buildings of up to 20 storeys; the size will change later, so it is a
