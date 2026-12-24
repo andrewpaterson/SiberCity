@@ -16,6 +16,11 @@ frame, with the ground at row 57. Each is recoloured for several people, by `gas
 `gasPersonBodies` there says which of a sheet's colours are cloth, lights, lenses, hair or hat, and skin.
 The others are the same people standing, which their walks were animated from; the city doesn't read those.
 
+`Vehicles` holds each vehicle as it goes round a corner, the eight ways between the four its props are painted in, 30
+degrees apart: 544 by 272, 4 boxes by 2 of 136 by 136, with the middle of the vehicle on the road at (68, 92) of each.
+They're the props' own pictures laid on a smooth model of the vehicle and seen again from there, so when a vehicle's prop
+is painted again these are to be made again.
+
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet
 of walls to be painted, for PixelLab to match. The sheets there are now were matched to a strip of another picture, a

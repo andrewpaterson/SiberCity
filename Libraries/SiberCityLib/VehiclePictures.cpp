@@ -18,16 +18,24 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <math.h>
+#include "BaseLib/FileUtil.h"
 #include "BaseLib/IntegerHelper.h"
 #include "CityLayout.h"
+#include "Facades.h"
 #include "VehiclePictures.h"
 
 
+//The sheets' names, by EVehicleKind.
+static const char*	gaszVehicleKinds[VK_Max] = {"car", "wedge saloon", "van", "truck"};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
+// szDirectory may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures)
+void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory)
 {
 	int32	iKind;
 	int32	i;
@@ -44,6 +52,10 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures)
 		{
 			JoinHalves(pcProps, pcPictures, (uint8)iKind, (ECitySide)i);
 			DrawDepths(&maasPictures[iKind][i * 3], pcProps, (uint8)iKind, (uint8)(i * 3));
+		}
+		if (szDirectory != NULL)
+		{
+			LoadTurns(pcProps, szDirectory, (uint8)iKind);
 		}
 	}
 }
@@ -81,6 +93,78 @@ SVehiclePicture* CVehiclePictures::Get(uint8 uiKind, uint8 uiHeading)
 		uiHeading = (uint8)((uiHeading + 1) / 3 * 3 % VEHICLE_HEADINGS);
 	}
 	return &maasPictures[uiKind][uiHeading];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// None is if the sheet isn't there or isn't the right size.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::LoadTurns(CPropTable* pcProps, const char* szDirectory, uint8 uiKind)
+{
+	static const uint8	auiHeadings[VEHICLE_SHEET_ACROSS * VEHICLE_SHEET_DOWN] = {1, 2, 4, 5, 7, 8, 10, 11};
+	CFileUtil			cFileUtil;
+	CColourPicture		cSheet;
+	CChars				szFileName;
+	int32				i;
+
+	GetPaintedFileName(&szFileName, szDirectory, "Vehicles", gaszVehicleKinds[uiKind]);
+	cSheet.Init();
+	if (cFileUtil.Exists(szFileName.Text()) && cSheet.Load(szFileName.Text()) && (cSheet.GetWidth() == VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH) && (cSheet.GetHeight() == VEHICLE_SHEET_DOWN * VEHICLE_BOX_HEIGHT))
+	{
+		for (i = 0; i < VEHICLE_SHEET_ACROSS * VEHICLE_SHEET_DOWN; i++)
+		{
+			CutTurn(&cSheet, &maasPictures[uiKind][auiHeadings[i]], i % VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH, i / VEHICLE_SHEET_ACROSS * VEHICLE_BOX_HEIGHT);
+			DrawDepths(&maasPictures[uiKind][auiHeadings[i]], pcProps, uiKind, auiHeadings[i]);
+		}
+	}
+	cSheet.Kill();
+	szFileName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A box of the sheet without the clear edges round what's in it.  An empty
+// one stays no picture.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, int32 iLeft, int32 iTop)
+{
+	SInt32Vec2	sLow;
+	SInt32Vec2	sHigh;
+	int32		x;
+	int32		y;
+
+	sLow.Init(VEHICLE_BOX_WIDTH, VEHICLE_BOX_HEIGHT);
+	sHigh.Init(0, 0);
+	for (y = 0; y < VEHICLE_BOX_HEIGHT; y++)
+	{
+		for (x = 0; x < VEHICLE_BOX_WIDTH; x++)
+		{
+			if (pcSheet->Get(iLeft + x, iTop + y) != COLOUR_CLEAR)
+			{
+				sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y));
+				sHigh.Init(Greater(sHigh.x, x + 1), Greater(sHigh.y, y + 1));
+			}
+		}
+	}
+	if (sHigh.x == 0)
+	{
+		return;
+	}
+
+	psPicture->sCorner.Init(sLow.x - VEHICLE_BOX_X, sLow.y - VEHICLE_BOX_Y);
+	psPicture->cColours.Kill();
+	psPicture->cColours.Init(sHigh.x - sLow.x, sHigh.y - sLow.y);
+	for (y = sLow.y; y < sHigh.y; y++)
+	{
+		for (x = sLow.x; x < sHigh.x; x++)
+		{
+			psPicture->cColours.Set(x - sLow.x, y - sLow.y, pcSheet->Get(iLeft + x, iTop + y));
+		}
+	}
 }
 
 

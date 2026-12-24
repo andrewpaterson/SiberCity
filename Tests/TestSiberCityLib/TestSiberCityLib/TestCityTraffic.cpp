@@ -18,6 +18,7 @@ You should have received a copy of the GNU General Public License
 along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/FileUtil.h"
 #include "BaseLib/IntegerHelper.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityArea.h"
@@ -30,6 +31,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 
 #define TEST_TRAFFIC_TICKS	3000
+#define TEST_TRAFFIC_PICTURES	"Output" _FS_ "Traffic"
 
 
 void	KeepColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiDest);
@@ -349,6 +351,65 @@ void TestVehicleHeadings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A sheet of a vehicle's turns: each way is cut out of its own box with its
+// middle where it was, an empty box stays the nearest way there is, and a
+// sheet of the wrong size isn't read.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestVehicleTurns(CCityMaker* pcMaker)
+{
+	static const uint8	auiHeadings[] = {1, 2, 4, 5, 7, 8, 10, 11};
+	CFileUtil			cFileUtil;
+	CPictureStore		cStore;
+	CVehiclePictures	cPictures;
+	CColourPicture		cSheet;
+	SVehiclePicture*	psPicture;
+	int32				i;
+	int32				x;
+	int32				y;
+
+	cFileUtil.RemoveDir(TEST_TRAFFIC_PICTURES);
+	cFileUtil.TouchDir(TEST_TRAFFIC_PICTURES _FS_ "Vehicles");
+	cSheet.Init(VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH, VEHICLE_SHEET_DOWN * VEHICLE_BOX_HEIGHT);
+	for (i = 0; i < 7; i++)
+	{
+		for (y = 30; y < 100; y++)
+		{
+			for (x = 20 + i; x < 120; x++)
+			{
+				cSheet.Set(i % VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH + x, i / VEHICLE_SHEET_ACROSS * VEHICLE_BOX_HEIGHT + y, Set32BitColour((uint32)(i + 1), (uint32)x, (uint32)y, (uint32)255));
+			}
+		}
+	}
+	AssertTrue(cSheet.Save(TEST_TRAFFIC_PICTURES _FS_ "Vehicles" _FS_ "van.png"));
+	cSheet.Kill();
+	cSheet.Init(VEHICLE_BOX_WIDTH, VEHICLE_BOX_HEIGHT);
+	cSheet.Fill(COLOUR_WHITE);
+	AssertTrue(cSheet.Save(TEST_TRAFFIC_PICTURES _FS_ "Vehicles" _FS_ "truck.png"));
+	cSheet.Kill();
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_TRAFFIC_PICTURES);
+	for (i = 0; i < 7; i++)
+	{
+		psPicture = cPictures.Get(VK_Van, auiHeadings[i]);
+		AssertInt(100 - i, psPicture->cColours.GetWidth());
+		AssertInt(70, psPicture->cColours.GetHeight());
+		AssertInt(20 + i - VEHICLE_BOX_X, psPicture->sCorner.x);
+		AssertInt(30 - VEHICLE_BOX_Y, psPicture->sCorner.y);
+		AssertIntHex(Set32BitColour((uint32)(i + 1), (uint32)(20 + i + 5), (uint32)(30 + 9), (uint32)255), psPicture->cColours.Get(5, 9));
+		AssertTrue(psPicture->cDepths.Get(5, 9) != 0);
+		AssertTrue(cPictures.Get(VK_Truck, auiHeadings[i]) == cPictures.Get(VK_Truck, (uint8)((auiHeadings[i] + 1) / 3 * 3 % VEHICLE_HEADINGS)));
+	}
+	AssertTrue(cPictures.Get(VK_Van, 11) == cPictures.Get(VK_Van, 0));
+	AssertTrue(cPictures.Get(VK_Van, 1) != cPictures.Get(VK_Van, 0));
+	cPictures.Kill();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A whole vehicle for each way along the roads, longer than the props it's
 // put together from and near at the end that's nearer; and one that drives
 // through an area is drawn there, mostly all of it, and taken away again.
@@ -377,7 +438,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	int32					y;
 
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
-	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures());
+	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), NULL);
 	for (iKind = 0; iKind < VK_Max; iKind++)
 	{
 		for (iHeading = 0; iHeading < VEHICLE_HEADINGS; iHeading++)
@@ -461,6 +522,7 @@ void TestCityTraffic(void)
 	TestCityTrafficLanes(&cMaker);
 	TestCityTrafficSame(&cMaker);
 	TestVehiclePictures(&cMaker);
+	TestVehicleTurns(&cMaker);
 	TestCityTrafficDrive(&cMaker);
 	cMaker.Kill();
 

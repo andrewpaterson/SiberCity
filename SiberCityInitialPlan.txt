@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N3 and N12's first row done; then N4 to N11); then the indoor props; then whichever of the later steps the user chooses
+Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N4 and N12's first row done; then N5 to N11); then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -340,6 +340,8 @@ Each step is finished and committed before the next, so it can stop anywhere. No
   first, seen going round a corner, before the van, the truck and the first car. The 8 new views of each are 4 mirrored
   pairs: 4 are painted on one sheet and the others mirrored and lit again, but for anything with lettering or one side
   unlike the other. A corner is a curve, the picture changing at 15, 45 and 75 degrees.
+  - Done 2026-12-24 for all four vehicles, no generations: each one's painted views are laid on its smooth model and the
+    model is seen from the other eight ways, lit again. So it's the same vehicle all the way round, and none is mirrored.
 - N5. Procedures for shorter, more interesting buildings, 2 to 5 storeys (you, 2026-12-24). Now a building is its lot's
   rectangle carried straight up. Instead a lot gets a kind of building, and each kind is a procedure with its own
   numbers: how the lot is divided, how high each part is, its walls, what hangs on it, its roof.

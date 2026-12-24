@@ -36,22 +36,33 @@ struct SVehiclePicture
 
 #define VEHICLE_DEPTH_MIDDLE	0x4000
 
+//A sheet of the ways between the roads': 1, 2, 4 and 5, and under them 7, 8, 10 and 11.
+#define VEHICLE_BOX_WIDTH		136
+#define VEHICLE_BOX_HEIGHT		136
+#define VEHICLE_BOX_X			68		//Where the vehicle's middle on the road is in each.
+#define VEHICLE_BOX_Y			92
+#define VEHICLE_SHEET_ACROSS	4
+#define VEHICLE_SHEET_DOWN		2
+
 
 //Pictures of whole vehicles, for those that are driving.  A vehicle that's parked is two props, its nose and its tail; the
-//pictures of those are put together here for the four ways along the roads.
+//pictures of those are put together here for the four ways along the roads.  The ways between, as it goes round a corner,
+//are on a sheet of its own, <vehicle>.png in the folder Vehicles.  Without the sheet it's shown the nearest of the four.
 class CVehiclePictures
 {
 protected:
 	SVehiclePicture		maasPictures[VK_Max][VEHICLE_HEADINGS];
 
 public:
-	void				Init(CPropTable* pcProps, CPropPictures* pcPictures);
+	void				Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory);
 	void				Kill(void);
 
 	SVehiclePicture*	Get(uint8 uiKind, uint8 uiHeading);
 
 protected:
 	void				JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, ECitySide eSide);
+	void				LoadTurns(CPropTable* pcProps, const char* szDirectory, uint8 uiKind);
+	void				CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, int32 iLeft, int32 iTop);
 	void				DrawDepths(SVehiclePicture* psPicture, CPropTable* pcProps, uint8 uiKind, uint8 uiHeading);
 };
 

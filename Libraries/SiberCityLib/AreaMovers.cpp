@@ -38,7 +38,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szDirectory)
 {
 	mcPeople.Init(szDirectory);
-	mcVehicles.Init(pcGrid->GetPropTable(), pcStore->GetPropPictures());
+	mcVehicles.Init(pcGrid->GetPropTable(), pcStore->GetPropPictures(), szDirectory);
 	mcPlumes.Init();
 	mpcProps = pcStore->GetPropPictures();
 	mpcShapes = pcGrid->GetPropTable();
