@@ -201,7 +201,7 @@ ARGB32 MakePersonColour(uint32 uiRGB)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The first of each body is as it's painted.  In the others' colours the
+// The first two are as they're painted.  In the others' colours the
 // clothes, the lights, the lenses, the skin and the hair change, each as
 // bright beside its look's colour as it was, and nothing else does.
 //
@@ -246,31 +246,34 @@ void TestPeoplePicturesLooks(void)
 	}
 
 	//The commonest of the cloth is the look's own colour, and half as bright is half of it.
-	AssertTrue(GetPersonPixel(asParts[0], 2, TEST_BODY_ROW) == MakePersonColour(0x4a4d55));
-	AssertTrue(GetPersonPixel(MakePersonColour(0x17282a), 2, TEST_BODY_ROW) == MakePersonColour(0x25262a));
+	AssertTrue(GetPersonPixel(asParts[0], 2, TEST_BODY_ROW) == MakePersonColour(0x4a5058));
+	AssertTrue(GetPersonPixel(MakePersonColour(0x17282a), 2, TEST_BODY_ROW) == MakePersonColour(0x25282c));
 
 	//The other's cloth is plum, and the coat's teal is nothing of theirs.
-	AssertTrue(GetPersonPixel(MakePersonColour(0x521b39), 5, TEST_BODY_ROW) == MakePersonColour(0x2c4668));
+	AssertTrue(GetPersonPixel(MakePersonColour(0x521b39), 5, TEST_BODY_ROW) == MakePersonColour(0x3e5468));
 	AssertTrue(GetPersonPixel(asParts[0], 5, TEST_BODY_ROW) == asParts[0]);
-	AssertTrue(GetPersonPixel(MakePersonColour(0x00f0e6), 5, TEST_BODY_ROW) == MakePersonColour(0xf060b0));
+	AssertTrue(GetPersonPixel(MakePersonColour(0x00f0e6), 5, TEST_BODY_ROW) == MakePersonColour(0xe0aa62));
 
 	//The suit's red is lenses at the head and lights below it, whichever side of 0 its hue is.
-	AssertTrue(GetPersonPixel(MakePersonColour(0xe11000), 14, TEST_HEAD_ROW) == MakePersonColour(0xe11000));
-	AssertTrue(GetPersonPixel(MakePersonColour(0xe11000), 17, TEST_HEAD_ROW) == MakePersonColour(0x40e8f0));
-	AssertTrue(GetPersonPixel(MakePersonColour(0xe10010), 17, TEST_BODY_ROW) == MakePersonColour(0x40e8f0));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xe11000), 14, TEST_HEAD_ROW) == MakePersonColour(0xd0584c));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xe11000), 17, TEST_HEAD_ROW) == MakePersonColour(0x6fd0d4));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xe10010), 17, TEST_BODY_ROW) == MakePersonColour(0x6fd0d4));
+
+	//Their pack is painted far lighter than their suit, and isn't made as much lighter than a look's own colour.
+	AssertTrue(GetPersonPixel(MakePersonColour(0x3c4a5c), 17, TEST_BODY_ROW) == MakePersonColour(0x4a5056));
+	AssertTrue(GetPersonPixel(MakePersonColour(0x86a4e1), 17, TEST_BODY_ROW) == MakePersonColour(0x6f7881));
 
 	//The worker's hat is theirs only at the top, and the lamp on the other's back stays orange.
-	AssertTrue(GetPersonPixel(MakePersonColour(0xeb9614), 16, TEST_HEAD_ROW) == MakePersonColour(0xd8d4c4));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xeb9614), 16, TEST_HEAD_ROW) == MakePersonColour(0x9a9584));
 	AssertTrue(GetPersonPixel(MakePersonColour(0xeb9614), 16, TEST_BODY_ROW) == MakePersonColour(0xeb9614));
 	AssertTrue(GetPersonPixel(MakePersonColour(0xfe8b11), 15, TEST_BODY_ROW) == MakePersonColour(0xfe8b11));
-	AssertTrue(GetPersonPixel(MakePersonColour(0xcd8327), 15, TEST_BODY_ROW) == MakePersonColour(0x9c3038));
+	AssertTrue(GetPersonPixel(MakePersonColour(0xcd8327), 15, TEST_BODY_ROW) == MakePersonColour(0x8a4e48));
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every body has a sheet of another name, somebody has it as it's painted,
-// and about as many look like it as like any other.
+// Every body has a sheet of another name, and as many looks as any other.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPeoplePicturesBodies(void)

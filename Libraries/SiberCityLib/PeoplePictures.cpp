@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ANKLES_TOP		47
 #define PERSON_SHADE	72			//The brightness of the side away from the light, of 100.
 #define PLAIN_LOOKS		8
-#define PERSON_DYES		5
+#define PERSON_DYES		6
 
 
 struct SPersonColours
@@ -133,13 +133,17 @@ static const SPersonBody	gasPersonBodies[PB_Max] =
 		{PP_Lenses, 340, 12, 45, 100, 50, 255, 0, 11, 225},
 		{PP_Lights, 340, 12, 50, 100, 45, 255, 12, 53, 225},
 		{PP_Skin, 12, 32, 30, 60, 150, 255, 0, 53, 240},
-		{PP_Cloth, 195, 240, 24, 100, 20, 255, 11, 53, 92},
+		{PP_Cloth, 195, 240, 24, 100, 195, 255, 11, 53, 150},	//The pack, which is much lighter than the rest.
+		{PP_Cloth, 195, 240, 24, 100, 20, 194, 11, 53, 92},
 		{PP_Head, 150, 260, 0, 23, 75, 255, 0, 12, 235},
 	}},
 };
 
 
 //Each part's colour as 0xRRGGBB, or 0 for as it's painted.
+//
+//So that they go together and with the streets, their clothes are dull, about as strong as the concept art's colours, and
+//each has one bright colour, that isn't their clothes' own: cyan, amber or, on something purple, pink.
 struct SPersonLook
 {
 	EPersonBody	eBody;
@@ -151,34 +155,34 @@ static const SPersonLook	gasPersonLooks[PERSON_LOOKS] =
 {
 	{PB_ArmouredCoat, {0, 0, 0, 0, 0}},
 	{PB_BomberJacket, {0, 0, 0, 0, 0}},
-	{PB_ArmouredCoat, {0x4a4d55, 0xf0603c, 0xf0603c, 0x2a2624, 0xc48a68}},
-	{PB_BomberJacket, {0x5a5a34, 0xf0b040, 0x40e0d0, 0x6a4a2c, 0x8a5a40}},
-	{PB_ArmouredCoat, {0x6a4030, 0xf0b040, 0x58d8f0, 0x18181c, 0x7a4c38}},
-	{PB_BomberJacket, {0x2c4668, 0xf060b0, 0xf060b0, 0x8c8478, 0xe8b894}},
-	{PB_ArmouredCoat, {0x38466c, 0xf060b0, 0xf060b0, 0x7a3428, 0xeab892}},
-	{PB_BomberJacket, {0x42464c, 0x60e070, 0x60e070, 0x1a181c, 0x6e4634}},
-	{PB_ArmouredCoat, {0x6c6450, 0x60e070, 0xf0b040, 0x86603a, 0xd8a07c}},
-	{PB_BomberJacket, {0x7a3c24, 0x0ff9f0, 0xf0d060, 0x2a2220, 0xc08a66}},
-	{PB_ArmouredCoat, {0x4c3456, 0x58d8f0, 0x58d8f0, 0x9a948c, 0x9c6a4c}},
-	{PB_BomberJacket, {0x7c7868, 0xf0603c, 0xf0603c, 0x4a2c1c, 0xdca884}},
-	{PB_CroppedJacket, {0, 0, 0, 0, 0}},
-	{PB_Worker, {0, 0, 0, 0, 0}},
-	{PB_ArmourSuit, {0, 0, 0, 0, 0}},
-	{PB_CroppedJacket, {0x9c3038, 0xf0d060, 0, 0x8a8894, 0xb07850}},
-	{PB_Worker, {0x6e7440, 0xf0b040, 0, 0xd8d4c4, 0x7a4c38}},
-	{PB_ArmourSuit, {0x54585e, 0x40e8f0, 0x40e8f0, 0x30282a, 0xc08860}},
-	{PB_CroppedJacket, {0x3c7c8c, 0xf060b0, 0, 0x7c3c24, 0xf0bc98}},
-	{PB_Worker, {0x3c5474, 0xf0e060, 0, 0xc84030, 0xe0a884}},
-	{PB_ArmourSuit, {0x6c3038, 0xdce6f0, 0xdce6f0, 0xb87840, 0xf0c0a0}},
-	{PB_CroppedJacket, {0xa8a498, 0xf0603c, 0, 0x4c3020, 0x7c4e38}},
-	{PB_Worker, {0x868478, 0xf0603c, 0, 0x3c80b0, 0xb07c58}},
-	{PB_ArmourSuit, {0x3c5c48, 0x90f060, 0x90f060, 0x5c4030, 0x8a5a40}},
-	{PB_CroppedJacket, {0x6c4c90, 0x70f080, 0, 0x346c74, 0xe0a884}},
-	{PB_Worker, {0x8c7030, 0x60e8a0, 0, 0x54883c, 0x8a5a40}},
-	{PB_ArmourSuit, {0x5e4a74, 0xf060c0, 0xf060c0, 0xf0e0a0, 0xd8a07c}},
-	{PB_CroppedJacket, {0x585c64, 0x40d0f0, 0, 0xb08c48, 0x8a5a40}},
-	{PB_Worker, {0x5c3c54, 0x58d8f0, 0, 0xe0a030, 0xd8a07c}},
-	{PB_ArmourSuit, {0x7c7c78, 0xf0603c, 0xf0603c, 0x984028, 0x704834}},
+	{PB_ArmouredCoat, {0x4a5058, 0xe0aa62, 0xe0aa62, 0x2a2624, 0xc48a68}},
+	{PB_BomberJacket, {0x52543c, 0xe0aa62, 0xe0aa62, 0x4c3826, 0x8a5a40}},
+	{PB_ArmouredCoat, {0x5c4c41, 0x6fd0d4, 0x6fd0d4, 0x18181c, 0x7a4c38}},
+	{PB_BomberJacket, {0x3e5468, 0xe0aa62, 0xe0aa62, 0x7c766c, 0xe8b894}},
+	{PB_ArmouredCoat, {0x3d4f66, 0xe0aa62, 0xe0aa62, 0x4a3428, 0xeab892}},
+	{PB_BomberJacket, {0x3c4248, 0x6fd0d4, 0x6fd0d4, 0x1a181c, 0x6e4634}},
+	{PB_ArmouredCoat, {0x6a6252, 0x6fd0d4, 0x6fd0d4, 0x6a4c34, 0xd8a07c}},
+	{PB_BomberJacket, {0x6c4434, 0x6fd0d4, 0x6fd0d4, 0x2a2220, 0xc08a66}},
+	{PB_ArmouredCoat, {0x54475c, 0xcf90c8, 0xcf90c8, 0x8a8680, 0x9c6a4c}},
+	{PB_BomberJacket, {0x6e685a, 0xe0aa62, 0xe0aa62, 0x4a2c1c, 0xdca884}},
+	{PB_CroppedJacket, {0xa88248, 0x6fd0d4, 0, 0, 0}},
+	{PB_Worker, {0x985a3c, 0x6fd0d4, 0, 0xc89848, 0}},
+	{PB_ArmourSuit, {0x40506a, 0xd0584c, 0xd0584c, 0, 0}},
+	{PB_CroppedJacket, {0x8a4e48, 0x6fd0d4, 0, 0x3a3434, 0xb07850}},
+	{PB_Worker, {0x646850, 0xe0aa62, 0, 0x9a9584, 0x7a4c38}},
+	{PB_ArmourSuit, {0x4a5056, 0x6fd0d4, 0x6fd0d4, 0x30282a, 0xc08860}},
+	{PB_CroppedJacket, {0x4c7680, 0xe0aa62, 0, 0x5c3424, 0xf0bc98}},
+	{PB_Worker, {0x465c70, 0xe0aa62, 0, 0xc89848, 0xe0a884}},
+	{PB_ArmourSuit, {0x5c4046, 0xe0aa62, 0xe0aa62, 0x7a5638, 0xf0c0a0}},
+	{PB_CroppedJacket, {0x9a9584, 0xe0aa62, 0, 0x3c2a20, 0x7c4e38}},
+	{PB_Worker, {0x7c776a, 0x6fd0d4, 0, 0x5a8587, 0xb07c58}},
+	{PB_ArmourSuit, {0x42564e, 0x6fd0d4, 0x6fd0d4, 0x4a3428, 0x8a5a40}},
+	{PB_CroppedJacket, {0x72607c, 0xcf90c8, 0, 0x2e2a36, 0xe0a884}},
+	{PB_Worker, {0x80683e, 0x6fd0d4, 0, 0x9a9584, 0x8a5a40}},
+	{PB_ArmourSuit, {0x52465e, 0xcf90c8, 0xcf90c8, 0xc8b888, 0xd8a07c}},
+	{PB_CroppedJacket, {0x5c666c, 0x6fd0d4, 0, 0x80643e, 0x8a5a40}},
+	{PB_Worker, {0x5e4c5a, 0xe0aa62, 0, 0xa88a5c, 0xd8a07c}},
+	{PB_ArmourSuit, {0x74766f, 0xe0aa62, 0xe0aa62, 0x6a3828, 0x704834}},
 };
 
 

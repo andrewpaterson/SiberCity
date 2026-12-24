@@ -272,6 +272,9 @@ People (you, 2026-12-24)
 - The crowd is 30 looks, 6 of each of those. The program recolours the cloth, the lights, the lenses, the skin and the
   hair or hat as it reads a sheet, telling them apart by their colours and keeping the shading, so another look costs
   nothing to paint.
+- The first crowd's colours clashed (you, 2026-12-24): clothes twice as strong as anything in the concept art, and nine
+  neon colours. Now clothes are dull, as the concept art's are, and each person has one bright colour that isn't their
+  clothes' own: cyan, amber or, on something purple, pink. Hair is natural, and hats are plain.
 - Two of the four ways are the others mirrored, so a steel arm changes sides as someone turns.
 - What worked: a plain figure of the right build, front and back on one picture, painted with PixelLab's edit, and then
   edited again for detail. Asked for a person from words alone, it made the head far too big; asked for a whole walk on
