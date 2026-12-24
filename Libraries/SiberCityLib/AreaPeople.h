@@ -50,7 +50,7 @@ protected:
 	CArrayTemplate<SCoveredPixel>	masCovered;
 
 public:
-	void	Init(void);
+	void	Init(const char* szDirectory);
 	void	Kill(void);
 
 	void	Forget(void);

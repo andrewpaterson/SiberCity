@@ -29,11 +29,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The painted people are in szDirectory, which may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaPeople::Init(void)
+void CAreaPeople::Init(const char* szDirectory)
 {
-	mcPictures.Init();
+	mcPictures.Init(szDirectory);
 	masSeen.Init();
 	masCovered.Init();
 }

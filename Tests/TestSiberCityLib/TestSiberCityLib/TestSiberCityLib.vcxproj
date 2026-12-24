@@ -82,6 +82,7 @@
     <ClCompile Include="TestFacades.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestGroundMaker.cpp" />
+    <ClCompile Include="TestPeoplePictures.cpp" />
     <ClCompile Include="TestPictures.cpp" />
     <ClCompile Include="TestPictureScreen.cpp" />
     <ClCompile Include="TestPropPictures.cpp" />

@@ -84,7 +84,7 @@ void CPictureStore::ChoosePalette(void)
 	{
 		cChooser.Add(GetColours(ui));
 	}
-	cPeople.Init();
+	cPeople.Init(mszDirectory.Empty() ? NULL : mszDirectory.Text());
 	for (uiLook = 0; uiLook < PERSON_LOOKS; uiLook++)
 	{
 		for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)

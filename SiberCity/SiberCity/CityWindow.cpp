@@ -69,7 +69,7 @@ void CCityWindow::Init(void)
 	mcMaker.Init();
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, NULL);
 	mcSimulation.Init();
-	mcPeople.Init();
+	mcPeople.Init(NULL);
 	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
 	miLevels = CITY_WINDOW_ALL_LEVELS;
 	miStartMinute = CITY_WINDOW_START_MINUTE;
@@ -376,12 +376,14 @@ void CCityWindow::ShowPeople(void)
 void CCityWindow::MakeCity(void)
 {
 	mpArea = NULL;
+	mcPeople.Kill();
 	mcSimulation.Kill();
 	mcStore.Kill();
 	mcMaker.Make(muiSeed);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
 	mcSimulation.Init();
 	mcSimulation.Make(&mcMaker, miStartMinute);
+	mcPeople.Init(CITY_WINDOW_PICTURES);
 	ShowArea();
 }
 

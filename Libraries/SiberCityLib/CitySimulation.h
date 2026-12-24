@@ -32,7 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SIMULATION_PEOPLE_MOST		20000	//A city with homes for more has this many of them.
 #define SIMULATION_PATHS_EACH_TICK	32		//Whoever is left over sets off on the next.
 
-#define PERSON_LOOKS				8
+#define PERSON_LOOKS				12
 
 
 enum EPersonDoing

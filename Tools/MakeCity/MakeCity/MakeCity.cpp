@@ -31,6 +31,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityFile.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityReport.h"
+#include "SiberCityLib/PeoplePictures.h"
 #include "SiberCityLib/PictureScreen.h"
 #include "SiberCityLib/PictureStore.h"
 #include "StandardLib/Objects.h"
@@ -205,6 +206,7 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 {
 	CCityMaker		cMaker;
 	CPictureStore	cStore;
+	CPeoplePictures	cPeople;
 	CChars			szReport;
 	bool			bResult;
 
@@ -220,6 +222,9 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	if (psOptions->szPictures != NULL)
 	{
 		printf("%d of %d pictures are finished\n%s", (int)cStore.NumFinished(), (int)cStore.NumPictures(), cStore.GetProblems());
+		cPeople.Init(psOptions->szPictures);
+		printf("%s", cPeople.GetProblems());
+		cPeople.Kill();
 	}
 	if (psOptions->uiPaint != 0)
 	{

@@ -9,9 +9,11 @@ it. The guides have them, so most of the city is painted by these few.
 `Props` holds what stands about on the map, from lamps and cars to desks and shops' signs, a sheet for each. A prop isn't
 part of a pattern's picture: it's drawn over the level it stands on.
 
-`People` holds the people as they stand, each seen from the front and from behind, 64 by 64 a view and 48 pixels high.
-They don't walk yet and the city doesn't read them: it still draws its own plain ones. The other two ways to face are
-these the other way round.
+`People` holds the people, 48 pixels high. A sheet whose name ends in `walking` is one the city reads: the 8 frames of a
+walk, 64 by 64 each, seen from the front walking to the lower right, and under those from behind walking to the upper
+left. The other two ways are these mirrored. All of a person has to be within columns 16 to 47 and rows 7 to 60 of a
+frame, with the ground at row 57. Each is recoloured for several people, by `gasPersonLooks` in `PeoplePictures.cpp`.
+The others are the same people standing, which their walks were animated from; the city doesn't read those.
 
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet
