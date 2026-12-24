@@ -95,7 +95,7 @@ void TestBuildingTiers(void)
 	AssertInt(BP_Storey, sFeatures.uiPart);
 	AssertInt(1 << CS_East, sFeatures.uiWalls);
 	AssertInt(1 << CS_East, sFeatures.uiBlank);
-	AssertInt(0, sFeatures.uiLit);
+	AssertInt(0, sFeatures.uiFront);
 	cBuilder.GetFeatures(20, 10, 3, &sFeatures);
 	AssertInt(1 << CS_West, sFeatures.uiBlank);
 	AssertInt(1, sFeatures.uiUpper);

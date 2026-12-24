@@ -68,9 +68,18 @@ enum EWallOpening
 {
 	WO_Window,
 	WO_Door,
-	WO_Shop,		//Plate glass under a sign.
+	WO_Shop,		//A shop's window under a small sign, or its shutter down.
 	WO_Shutter,		//As wide as a lorry, with its neighbours.
 	WO_Blank,		//Another building is against it.
+};
+
+
+//What an outside wall shows where there's a window.
+enum EWallFront
+{
+	WF_Dark,
+	WF_Lit,
+	WF_Fan,			//A cooling fan in its housing in place of the window.  A shop's is a shutter.
 };
 
 
@@ -137,7 +146,7 @@ struct SBuildingFeatures
 	uint8	uiBlank;		//Those of them another building is against.
 	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.
 	uint8	uiSide;
-	uint8	uiLit;			//Its windows are.
+	uint8	uiFront;		//EWallFront of its windows, or its shop's.
 	uint8	uiThing;		//ERoofThing, EIndoorThing or EYardThing by the part.
 	uint8	uiYard;			//EYardKind.
 	uint8	uiBottom;		//The ground is under it, for a stair or a lift.
@@ -148,7 +157,10 @@ struct SBuildingFeatures
 void	MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern);
 
 
-extern const SBuildingStyle		gasBuildingStyles[];
+#define BUILDING_STYLES		8
+
+
+extern const SBuildingStyle		gasBuildingStyles[BUILDING_STYLES];
 
 
 #endif // __BUILDING_PATTERNS_H__

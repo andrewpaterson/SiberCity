@@ -49,10 +49,10 @@ protected:
 	CAreaDepths			mcDepths;		//Not an object.
 	SInt32Vec2			msMiddle;		//The game cell in the middle of it.
 	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen.
-	bool				mbFullColour;	//And not the boards' colours.
+	EBoard				meBoard;		//In whose colours it is, or BD_Max for full colour.
 
 public:
-	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, bool bFullColour = false);
+	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, EBoard eBoard = BD_SFT65);
 	void			Class(void) override;
 	void			Free(void) override;
 

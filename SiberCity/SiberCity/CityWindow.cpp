@@ -43,11 +43,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_SEED_VARIABLE		"SIBERCITY_SEED"
 #define CITY_WINDOW_PLACE_VARIABLE		"SIBERCITY_PLACE"
 #define CITY_WINDOW_TIME_VARIABLE		"SIBERCITY_TIME"
+#define CITY_WINDOW_BOARD_VARIABLE		"SIBERCITY_BOARD"
 #define CITY_WINDOW_SNAPSHOT_VARIABLE	"SIBERCITY_SNAPSHOT"
 #define CITY_WINDOW_EXIT_VARIABLE		"SIBERCITY_EXIT"
 
 #define CITY_WINDOW_PICTURES			"../../Pictures"
-#define CITY_WINDOW_KEYS_TEXT			"Click the map, or the cursor keys: another area.   Page Up, Page Down: levels shown.   Z: size.   M: map's colours.   C: boards' colours.   N: another city.   Space: stop.   + and -: speed."
+#define CITY_WINDOW_KEYS_TEXT			"Click the map, or the cursor keys: another area.   Page Up, Page Down: levels shown.   Z: size.   M: map's colours.   C: a board's colours.   N: another city.   Space: stop.   + and -: speed."
 
 #define CITY_WINDOW_ALL_LEVELS			41		//The tallest building's storeys and its roof.
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
@@ -77,7 +78,7 @@ void CCityWindow::Init(void)
 	muiSeed = 1;
 	mbUses = false;
 	mbBoard = false;
-	mbFullColour = true;
+	meColours = BD_Max;
 	mbStopped = false;
 	mbValid = false;
 	mbInputs = false;
@@ -123,6 +124,11 @@ void CCityWindow::ReadEnvironment(void)
 	if ((sz != NULL) && (sscanf(sz, "%d:%d", &x, &y) == 2))
 	{
 		miStartMinute = Greater(0, Lesser(x * 60 + y, SIMULATION_MINUTES_IN_DAY - 1));
+	}
+	sz = getenv(CITY_WINDOW_BOARD_VARIABLE);
+	if (sz != NULL)
+	{
+		meColours = (strcmp(sz, "SFT65") == 0) ? BD_SFT65 : ((strcmp(sz, "HCP65") == 0) ? BD_HCP65 : BD_Max);
 	}
 	if (getenv(CITY_WINDOW_SNAPSHOT_VARIABLE) != NULL)
 	{
@@ -225,7 +231,7 @@ void CCityWindow::Class(void)
 	U_UInt32(muiSeed);
 	U_Bool(mbUses);
 	U_Bool(mbBoard);
-	U_Bool(mbFullColour);
+	U_Enum(meColours);
 	U_Bool(mbStopped);
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
@@ -394,7 +400,7 @@ void CCityWindow::ShowArea(void)
 	iDivide = mbBoard ? 2 : 1;
 	if (mpArea.IsNull() || ((int32)mpArea->GetImage()->GetWidth() != CITY_WINDOW_AREA_WIDTH / iDivide))
 	{
-		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_AREA_WIDTH / iDivide, CITY_WINDOW_AREA_HEIGHT / iDivide, mbFullColour);
+		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_AREA_WIDTH / iDivide, CITY_WINDOW_AREA_HEIGHT / iDivide, meColours);
 	}
 	mpArea->Show(msMiddle, miLevels);
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
@@ -553,7 +559,7 @@ bool CCityWindow::Key(const char* szName)
 	}
 	else if (StringCompare(szName, "C") == 0)
 	{
-		mbFullColour = !mbFullColour;
+		meColours = (EBoard)((meColours + 1) % (BD_Max + 1));
 		mpArea = NULL;
 	}
 	else if (StringCompare(szName, "N") == 0)

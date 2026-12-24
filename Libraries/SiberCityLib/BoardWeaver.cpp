@@ -29,21 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WEAVE_MOST_SHOWS	2000000		//Of no use whatever it looks like: a solid colour is always nearer.
 
 
-//What the SFT65's resistors make of red's and green's three bits and blue's two, of 255.
-static const uint8	gauiBoardRedGreen[8] = {0, 36, 71, 107, 148, 184, 219, 255};
-static const uint8	gauiBoardBlue[4] = {0, 86, 169, 255};
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-ARGB32 GetBoardColour(uint8 uiColour)
-{
-	return Set32BitColour((uint32)gauiBoardRedGreen[uiColour & 7], (uint32)gauiBoardRedGreen[(uiColour >> 3) & 7], (uint32)gauiBoardBlue[uiColour >> 6], (uint32)255);
-}
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // How much light a level of 0 to 255 gives, of LIGHT_ONE.
@@ -148,11 +133,12 @@ bool IsWovenPixel(const SBoardWeave* psWeave, int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 //
 // Every weave that might be of use: any two colours, a quarter or half of
-// the second.
+// the second.  The colours are the SFT65's if psPalette is NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardWeaver::Init(void)
+void CBoardWeaver::Init(const SBoardPalette* psPalette)
 {
+	SBoardPalette	sSFT65;
 	SWeaveChoice	sChoice;
 	SEyeColour		sLightOnly;
 	int64			aaiLight[BOARD_COLOURS][3];
@@ -162,9 +148,14 @@ void CBoardWeaver::Init(void)
 	int32			j;
 	int32			iQuarters;
 
+	if (psPalette == NULL)
+	{
+		GetSFT65Palette(&sSFT65);
+		psPalette = &sSFT65;
+	}
 	for (i = 0; i < BOARD_COLOURS; i++)
 	{
-		sColour = GetBoardColour((uint8)i);
+		sColour = psPalette->asColours[i];
 		aaiLight[i][0] = GetLight((int32)(sColour & 0xff));
 		aaiLight[i][1] = GetLight((int32)((sColour >> 8) & 0xff));
 		aaiLight[i][2] = GetLight((int32)((sColour >> 16) & 0xff));

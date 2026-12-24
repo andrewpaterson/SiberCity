@@ -18,7 +18,9 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <string.h>
 #include "CityLayout.h"
+#include "Facades.h"
 #include "Guide.h"
 
 
@@ -28,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GUIDE_JOINT_WIDTH	8		//Of these as well: a pixel's worth.
 #define GUIDE_JOINT_PERCENT	66		//The brightness of a joint, of 100 of the piece's.
 #define GUIDE_MOST_PIXELS	1000	//Of the 1600 of the tile's ground: a kind with as much is most of the tile.
+#define GUIDE_LIT_PERCENT	92		//The least brightness, of 100, of what gives light.
 
 
 //The brightness of a fine cell's top, and of its sides towards the lower right and the lower left, of 100.
@@ -195,6 +198,118 @@ bool IsInJoint(const SFinePattern* psPattern, uint16 uiKind, int32 iX, int32 iY,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of 100.  What gives light is nearly as bright whichever way it faces.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetBrightness(uint16 uiKind, int32 iFace)
+{
+	return ((GetFineKind(uiKind)->uiFlags & KIND_LIT) != 0) ? Greater(gaiFacePercents[iFace], GUIDE_LIT_PERCENT) : gaiFacePercents[iFace];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 GetBrightColour(uint16 uiKind, int32 iPercent)
+{
+	const SFineKind*	psKind;
+
+	psKind = GetFineKind(uiKind);
+	return Set32BitColour((uint32)(psKind->uiRed * iPercent / 100), (uint32)(psKind->uiGreen * iPercent / 100), (uint32)(psKind->uiBlue * iPercent / 100), (uint32)255);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A kind's colour on the side of something that faces east or south.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 GetSideColour(uint16 uiKind, ECitySide eSide)
+{
+	return GetBrightColour(uiKind, GetBrightness(uiKind, (eSide == CS_East) ? 1 : 2));
+}
+
+
+//The painted sides of a pattern, by the guide's faces.  NULL for one that's not painted, and for its top.
+struct SGuideWalls
+{
+	const SFacade*	apsFacades[GUIDE_FACES];
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades* pcFacades)
+{
+	uint16	auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+
+	memset(psDest, 0, sizeof(SGuideWalls));
+	if ((pcFacades != NULL) && (pcFacades->NumFacades() != 0))
+	{
+		GetFacadeKinds(psPattern, CS_East, auiKinds);
+		psDest->apsFacades[1] = pcFacades->Find(auiKinds);
+		GetFacadeKinds(psPattern, CS_South, auiKinds);
+		psDest->apsFacades[2] = pcFacades->Find(auiKinds);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The painted colour of a place on the outside of a pattern or on top of
+// anything in it, darker on the side away from the light.  False if it
+// isn't painted.
+//
+//////////////////////////////////////////////////////////////////////////
+bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, uint16 uiKind, int32 iFace, int32 iX, int32 iY, int32 iHigh, int32 x, int32 y, int32 z, ARGB32* psDest)
+{
+	const SFacade*	psFacade;
+	ARGB32			sColour;
+	int32			iAcross;
+	int32			iDown;
+	int32			iPercent;
+
+	if ((pcFacades == NULL) || (z < 0))
+	{
+		return false;
+	}
+	if (iFace == 0)
+	{
+		iAcross = ((iX - iY) / 4 + PICTURE_WIDTH - 1) / 2;
+		iDown = (iX + iY) * GROUND_HEIGHT / (2 * PATTERN_SIZE * GUIDE_ACROSS);
+		return pcFacades->GetGround(uiKind, Lesser(Greater(iAcross, 0), GROUND_WIDTH - 1), Lesser(Greater(iDown, 0), GROUND_HEIGHT - 1), psDest);
+	}
+	if (((iFace == 1) ? x : y) != PATTERN_SIZE - 1)
+	{
+		return false;
+	}
+	psFacade = psWalls->apsFacades[iFace];
+	if (psFacade == NULL)
+	{
+		psFacade = pcFacades->FindWall(uiKind);
+	}
+	if (psFacade == NULL)
+	{
+		return false;
+	}
+	iAcross = ((iFace == 1) ? PATTERN_SIZE * GUIDE_ACROSS - 1 - iY : iX) * FACADE_WIDTH / (PATTERN_SIZE * GUIDE_ACROSS);
+	iDown = FACADE_HEIGHT - 1 - iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
+	if ((iAcross < 0) || (iAcross >= FACADE_WIDTH) || (iDown < 0) || (iDown >= FACADE_HEIGHT))
+	{
+		return false;
+	}
+	sColour = psFacade->asPixels[iDown * FACADE_WIDTH + iAcross];
+	iPercent = GetBrightness(uiKind, iFace) * 100 / GetBrightness(uiKind, 2);
+	*psDest = Set32BitColour((uint32)((sColour & 0xff) * iPercent / 100), (uint32)(((sColour >> 8) & 0xff) * iPercent / 100), (uint32)(((sColour >> 16) & 0xff) * iPercent / 100), (uint32)255);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The pattern's guide: its fine cells each as a block of its kind's
 // colour, lit from the upper left, with the joints of what's laid in
 // pieces.  Every pixel's line of sight is followed down through the cells
@@ -203,13 +318,14 @@ bool IsInJoint(const SFinePattern* psPattern, uint16 uiKind, int32 iX, int32 iY,
 // them.
 //
 // pasSeen may be NULL; the kinds seen are added to it.  pcDepths may be too,
-// and is made the picture's size.
+// and is made the picture's size.  If pcFacades isn't, its painted walls
+// and ground are used.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths)
+void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades)
 {
 	SFinePattern		sTurned;
-	const SFineKind*	psKind;
+	SGuideWalls			sWalls;
 	int32				iTop;
 	int32				iPixelX;
 	int32				iPixelY;
@@ -227,9 +343,11 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 	int32				iHigh;
 	int32				iFace;
 	int32				iBright;
+	ARGB32				sColour;
 	uint16				uiKind;
 
 	TurnPattern(&sTurned, psPattern, uiTurn);
+	FindGuideWalls(&sWalls, &sTurned, pcFacades);
 	pcDest->Kill();
 	pcDest->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
 	if (pcDepths != NULL)
@@ -281,13 +399,16 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 				if (uiKind != FK_Air)
 				{
 					iFace = (z != iLastZ) ? 0 : ((x != iLastX) ? 1 : 2);
-					iBright = gaiFacePercents[iFace];
-					if ((z >= 0) && IsInJoint(&sTurned, uiKind, iX, iY, z, iFace))
+					if (!GetPaintedColour(&sWalls, pcFacades, uiKind, iFace, iX, iY, iHigh, x, y, z, &sColour))
 					{
-						iBright = iBright * GUIDE_JOINT_PERCENT / 100;
+						iBright = GetBrightness(uiKind, iFace);
+						if ((z >= 0) && IsInJoint(&sTurned, uiKind, iX, iY, z, iFace))
+						{
+							iBright = iBright * GUIDE_JOINT_PERCENT / 100;
+						}
+						sColour = GetBrightColour(uiKind, iBright);
 					}
-					psKind = GetFineKind(uiKind);
-					pcDest->Set(iPixelX, iPixelY, Set32BitColour((uint32)(psKind->uiRed * iBright / 100), (uint32)(psKind->uiGreen * iBright / 100), (uint32)(psKind->uiBlue * iBright / 100), (uint32)255));
+					pcDest->Set(iPixelX, iPixelY, sColour);
 					if (pasSeen != NULL)
 					{
 						AddSeen(pasSeen, uiKind, iFace == 0, x, y, Greater(z, 0));

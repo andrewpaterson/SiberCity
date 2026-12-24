@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PixelPicture.h"
 
 
+class CFacades;
+
+
 //How the city is on the screen.  A game cell's ground is a diamond, east to the lower right and south to the lower
 //left; a fine cell of it is 10 pixels by 5 and 6 high.
 #define CELL_HALF_WIDTH		40
@@ -58,7 +61,8 @@ class CDepthPicture : public CPixelPicture<uint16, 0>
 
 SInt32Vec2	GetScreenPlace(int32 x, int32 y, int32 iFineHeight);
 int32		GetPictureHeight(uint8 uiSlope);
-void		DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths = NULL);
+void		DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths = NULL, CFacades* pcFacades = NULL);
+ARGB32		GetSideColour(uint16 uiKind, ECitySide eSide);
 void		DescribeSeen(CChars* pszDest, CArrayTemplate<SSeenKind>* pasSeen, uint8 uiSlope);
 
 

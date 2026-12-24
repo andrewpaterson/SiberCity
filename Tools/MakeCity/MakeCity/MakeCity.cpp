@@ -42,7 +42,8 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  With a folder of pictures, the finished ones
 //are read from its folder Finished and anything wrong with them is said; with --paint, the guides, sheets and masks of
-//the first so many pictures still to make are written into it, with Pictures.txt, the list of them all.  With --out the
+//the first so many pictures still to make are written into it, with Pictures.txt, the list of them all, and the sheets of
+//the buildings' walls.  With --out the
 //city is written as the file the boards run it from (CityFormat.h).
 //
 //--screen is for painting many pictures at once: the place round a game cell is written as one picture into the folder
@@ -222,7 +223,7 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	}
 	if (psOptions->uiPaint != 0)
 	{
-		bResult = cStore.WriteForPainting(psOptions->uiPaint);
+		bResult = cStore.WriteForPainting(psOptions->uiPaint) && WriteFacadeSheets(psOptions->szPictures);
 		printf(bResult ? "%s has what's needed to paint more\n" : "%s: can't be written\n", psOptions->szPictures);
 	}
 	if (bResult && psOptions->bScreen)

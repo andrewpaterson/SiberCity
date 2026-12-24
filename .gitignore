@@ -29,4 +29,6 @@ Log.txt
 /Pictures/*
 !/Pictures/Concept/
 !/Pictures/Finished/
+!/Pictures/Facades/
+!/Pictures/Grounds/
 !/Pictures/README.md

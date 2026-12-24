@@ -34,6 +34,7 @@ void TestCityGrid(void);
 void TestStreetBuilder(void);
 void TestPictures(void);
 void TestPictureScreen(void);
+void TestFacades(void);
 void TestCityFile(void);
 void TestCityArea(void);
 void TestCitySimulation(void);
@@ -67,6 +68,7 @@ int __cdecl main(void)
 	TestStreetBuilder();
 	TestPictures();
 	TestPictureScreen();
+	TestFacades();
 	TestCityFile();
 	TestCityArea();
 	TestCitySimulation();

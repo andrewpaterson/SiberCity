@@ -21,10 +21,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __BOARD_WEAVER_H__
 #define __BOARD_WEAVER_H__
 #include "BaseLib/ArrayTemplate.h"
-#include "SupportLib/ColourARGB32.h"
+#include "BoardPalette.h"
 
 
-#define BOARD_COLOURS			256
 #define WEAVES_KEPT				4096	//Of the colours lately asked for.
 
 
@@ -71,7 +70,7 @@ struct SKeptWeave
 };
 
 
-//Turns any colour into the board's.  One that the board nearly has is that colour, solid; another is a weave of two,
+//Turns any colour into a board's, the SFT65's or those of a palette.  One that the board nearly has is that colour, solid; another is a weave of two,
 //as near to it as any is, but for how much the weave shows.
 class CBoardWeaver
 {
@@ -81,7 +80,7 @@ protected:
 	CArrayTemplate<SKeptWeave>		masKept;
 
 public:
-	void				Init(void);
+	void				Init(const SBoardPalette* psPalette = NULL);
 	void				Kill(void);
 
 	const SBoardWeave*	Get(ARGB32 sColour);
@@ -91,8 +90,9 @@ protected:
 };
 
 
-//The colours of the SFT65's and the HCP65's screens, a byte each: red in bits 0 to 2, green in 3 to 5, blue in 6 and 7.
-ARGB32		GetBoardColour(uint8 uiColour);
+void		GetEyeColour(ARGB32 sColour, SEyeColour* psDest);
+int64		GetDifference(const SEyeColour* ps1, const SEyeColour* ps2, int32 iTintWeight);
+int64		GetCubeRoot(int64 i);
 bool		IsWovenPixel(const SBoardWeave* psWeave, int32 x, int32 y);
 
 

@@ -36,6 +36,9 @@
     <ClCompile Include="AreaPeople.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="BoardPalette.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="BoardPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -84,6 +87,9 @@
     <ClCompile Include="ColourPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="Facades.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="FineKind.cpp">
       <Filter>Source\Cells</Filter>
     </ClCompile>
@@ -124,6 +130,9 @@
     </ClInclude>
     <ClInclude Include="AreaPeople.h">
       <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="BoardPalette.h">
+      <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="BoardPicture.h">
       <Filter>Source\Pictures</Filter>
@@ -171,6 +180,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="ColourPicture.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="Facades.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="FineKind.h">

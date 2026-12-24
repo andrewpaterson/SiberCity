@@ -492,12 +492,30 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 
 	if (psDest->uiWalls != psDest->uiBlank)
 	{
-		psDest->uiLit = (GetChance(x, y, 100 + iStorey) < 35) ? 1 : 0;
+		psDest->uiFront = GetWallFront(x, y, iStorey, psDest->uiOpening == WO_Shop);
 	}
 	if (psDest->uiWalls == 0)
 	{
 		psDest->uiThing = GetIndoorThing(x, y, iStorey);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Most windows are dark, and half a street's shops are open.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingBuilder::GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop)
+{
+	int32	iChance;
+
+	iChance = GetChance(x, y, 100 + iStorey);
+	if (bShop)
+	{
+		return (iChance < 50) ? WF_Lit : WF_Dark;
+	}
+	return (iChance < 14) ? WF_Lit : ((iChance < 28) ? WF_Fan : WF_Dark);
 }
 
 

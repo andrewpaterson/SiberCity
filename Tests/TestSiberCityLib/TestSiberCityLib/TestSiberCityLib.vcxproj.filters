@@ -60,6 +60,9 @@
     <ClCompile Include="TestCityRecords.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="TestFacades.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="TestFinePattern.cpp">
       <Filter>Source\Cells</Filter>
     </ClCompile>

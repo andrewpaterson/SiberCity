@@ -56,12 +56,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //A press on the map chooses the area.  The cursor keys move it, Page Up and Page Down show more and fewer of the city's
 //levels, Z goes between the area at its own size and what the HCP65's screen shows of it, twice the size, M goes
-//between the map's colours (districts, and what the lots are for), C goes between full colour and the boards' colours,
-//and N makes the next seed's city.  Space stops the city's time and starts it again, and + and - make it faster and
-//slower.
+//between the map's colours (districts, and what the lots are for), C goes from full colour to the SFT65's
+//colours, the HCP65's and back, and N makes the next seed's city.  Space stops the city's time and starts it again, and
+//+ and - make it faster and slower.
 //
 //From the environment: SIBERCITY_SEED, the city's seed; SIBERCITY_PLACE, "x,y" or "x,y,levels", the area to begin with;
-//SIBERCITY_TIME, "hour:minute", when to begin;
+//SIBERCITY_TIME, "hour:minute", when to begin; SIBERCITY_BOARD, SFT65 or HCP65, whose colours to begin with;
 //SIBERCITY_SNAPSHOT=file saves the window as a PNG there, and SIBERCITY_EXIT then closes it, which is how it's looked at
 //on the reference screen (SiberCityRef).  The finished pictures are read from Pictures in the repository.
 class CCityWindow : public CObject
@@ -94,7 +94,7 @@ protected:
 	uint32						muiSeed;
 	bool						mbUses;			//The map's colours are the lots' uses.
 	bool						mbBoard;		//The area is the size of the HCP65's screen.
-	bool						mbFullColour;	//The area isn't in the boards' colours.
+	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.

@@ -97,6 +97,7 @@ protected:
 	void			GetParkFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	void			GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	uint8			GetFences(int32 x, int32 y);
+	uint8			GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop);
 	uint8			GetIndoorThing(int32 x, int32 y, int32 iStorey);
 
 	SLayoutLot*		GetLot(int32 x, int32 y);

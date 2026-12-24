@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/TextFile.h"
+#include "PeoplePictures.h"
 #include "PictureStore.h"
 
 
@@ -32,7 +33,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory)
 {
 	SStoredPicture*	psStored;
-	CBoardWeaver	cWeaver;
 	size			ui;
 
 	mpcGrid = pcGrid;
@@ -41,15 +41,69 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	mszProblems.Init();
 	masPictures.Init();
 	masPictures.AddNum(pcList->NumPictures());
-	cWeaver.Init();
+	mcFacades.Init(szDirectory);
 	for (ui = 0; ui < pcList->NumPictures(); ui++)
 	{
 		psStored = masPictures.Get(ui);
 		psStored->cColours.Init();
 		DrawGuideOf(&psStored->cColours, ui);
 		psStored->bFinished = (szDirectory != NULL) && LoadFinished(ui);
-		psStored->cPicture.Init();
-		psStored->cPicture.SetFromColours(&psStored->cColours, &cWeaver);
+	}
+	mbPalette = false;
+	MakeBoardPictures(BD_SFT65);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The HCP65 shows people too, who aren't in any of these pictures.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::ChoosePalette(void)
+{
+	CPaletteChooser	cChooser;
+	CPeoplePictures	cPeople;
+	size			ui;
+	uint8			uiLook;
+	uint8			uiFacing;
+	uint32			uiFrame;
+
+	cChooser.Init();
+	for (ui = 0; ui < masPictures.NumElements(); ui++)
+	{
+		cChooser.Add(GetColours(ui));
+	}
+	cPeople.Init();
+	for (uiLook = 0; uiLook < PERSON_LOOKS; uiLook++)
+	{
+		for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
+		{
+			for (uiFrame = 0; uiFrame < PERSON_FRAMES; uiFrame++)
+			{
+				cChooser.Add(cPeople.Get(uiLook, uiFacing, uiFrame));
+			}
+		}
+	}
+	cPeople.Kill();
+	cChooser.Choose(&msPalette);
+	cChooser.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::MakeBoardPictures(EBoard eBoard)
+{
+	CBoardWeaver	cWeaver;
+	size			ui;
+
+	cWeaver.Init(GetPalette(eBoard));
+	for (ui = 0; ui < masPictures.NumElements(); ui++)
+	{
+		Get(ui, eBoard)->Init();
+		Get(ui, eBoard)->SetFromColours(GetColours(ui), &cWeaver);
 	}
 	cWeaver.Kill();
 }
@@ -65,10 +119,15 @@ void CPictureStore::Kill(void)
 
 	for (ui = 0; ui < masPictures.NumElements(); ui++)
 	{
-		masPictures.Get(ui)->cPicture.Kill();
+		masPictures.Get(ui)->acPictures[BD_SFT65].Kill();
+		if (mbPalette)
+		{
+			masPictures.Get(ui)->acPictures[BD_HCP65].Kill();
+		}
 		masPictures.Get(ui)->cColours.Kill();
 	}
 	masPictures.Kill();
+	mcFacades.Kill();
 	mszProblems.Kill();
 	mszDirectory.Kill();
 	mpcList = NULL;
@@ -80,13 +139,45 @@ void CPictureStore::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CBoardPicture* CPictureStore::Get(size uiPicture) { return &masPictures.Get(uiPicture)->cPicture; }
 CColourPicture* CPictureStore::GetColours(size uiPicture) { return &masPictures.Get(uiPicture)->cColours; }
 bool CPictureStore::IsFinished(size uiPicture) { return masPictures.Get(uiPicture)->bFinished; }
 size CPictureStore::NumPictures(void) const { return masPictures.NumElements(); }
 SCityPicture* CPictureStore::FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope) { return mpcList->Find(uiPattern, uiTurn, uiSlope); }
 size CPictureStore::GetIndex(SCityPicture* psPicture) { return (size)(psPicture - mpcList->Get(0)); }
 const char* CPictureStore::GetProblems(void) { return mszProblems.Text(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The SFT65's colours need no palette, so it's NULL.  The HCP65's palette
+// and pictures aren't made until they're first asked for.
+//
+//////////////////////////////////////////////////////////////////////////
+const SBoardPalette* CPictureStore::GetPalette(EBoard eBoard)
+{
+	if (eBoard != BD_HCP65)
+	{
+		return NULL;
+	}
+	if (!mbPalette)
+	{
+		mbPalette = true;
+		ChoosePalette();
+		MakeBoardPictures(BD_HCP65);
+	}
+	return &msPalette;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CBoardPicture* CPictureStore::Get(size uiPicture, EBoard eBoard)
+{
+	GetPalette(eBoard);
+	return &masPictures.Get(uiPicture)->acPictures[eBoard];
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -320,7 +411,7 @@ void CPictureStore::DrawGuideOf(CColourPicture* pcDest, size uiPicture)
 	SCityPicture*	psPicture;
 
 	psPicture = mpcList->Get(uiPicture);
-	DrawGuide(pcDest, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL);
+	DrawGuide(pcDest, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL, NULL, &mcFacades);
 }
 
 
@@ -502,7 +593,7 @@ bool CPictureStore::WriteForPainting(size uiMost)
 	{
 		psPicture = mpcList->Get(ui);
 		asSeen.Init();
-		DrawGuide(&cGuide, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, &asSeen);
+		DrawGuide(&cGuide, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, &asSeen, NULL, &mcFacades);
 		szList.AppendHexLower(psPicture->uiHash, 16);
 		szList.Append(IsFinished(ui) ? " finished " : " to make ")->Append(psPicture->uiUses)->Append(" times: ");
 		DescribeSeen(&szList, &asSeen, psPicture->uiSlope);

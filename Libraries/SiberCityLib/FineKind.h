@@ -306,6 +306,9 @@ enum EFineKind
 	FK_SmogVent,
 	FK_FireInAnOilDrum,
 
+	//Added since, of any of these.
+	FK_CyanLitGlassPane,
+
 	FK_Max,
 };
 

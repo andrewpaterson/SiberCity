@@ -437,7 +437,7 @@ void TestAreaPeople(void)
 	psPerson = cSimulation.GetPerson(0);
 	cPictures.Init();
 	cPeople.Init();
-	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160, true);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160, BD_Max);
 	sKeep.Init(4, 4);
 
 	//Nobody's out.

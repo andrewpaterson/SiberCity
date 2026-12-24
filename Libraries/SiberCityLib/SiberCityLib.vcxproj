@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClCompile Include="AreaDepths.cpp" />
     <ClCompile Include="AreaPeople.cpp" />
+    <ClCompile Include="BoardPalette.cpp" />
     <ClCompile Include="BoardPicture.cpp" />
     <ClCompile Include="BoardWeaver.cpp" />
     <ClCompile Include="BuildingBuilder.cpp" />
@@ -37,6 +38,7 @@
     <ClCompile Include="CityReport.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
     <ClCompile Include="ColourPicture.cpp" />
+    <ClCompile Include="Facades.cpp" />
     <ClCompile Include="FineKind.cpp" />
     <ClCompile Include="FinePattern.cpp" />
     <ClCompile Include="FootPaths.cpp" />
@@ -52,6 +54,7 @@
   <ItemGroup>
     <ClInclude Include="AreaDepths.h" />
     <ClInclude Include="AreaPeople.h" />
+    <ClInclude Include="BoardPalette.h" />
     <ClInclude Include="BoardPicture.h" />
     <ClInclude Include="BoardWeaver.h" />
     <ClInclude Include="BuildingBuilder.h" />
@@ -68,6 +71,7 @@
     <ClInclude Include="CityReport.h" />
     <ClInclude Include="CitySimulation.h" />
     <ClInclude Include="ColourPicture.h" />
+    <ClInclude Include="Facades.h" />
     <ClInclude Include="FineKind.h" />
     <ClInclude Include="FinePattern.h" />
     <ClInclude Include="FootPaths.h" />

@@ -1,0 +1,407 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/FileUtil.h"
+#include "SiberCityLib/BoardWeaver.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/Facades.h"
+#include "SiberCityLib/Guide.h"
+#include "SiberCityLib/PictureStore.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_FACADE_PICTURES	"Output" _FS_ "Facades"
+#define TEST_FACADE_BLUE		77
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each pixel says where it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void SavePlacesPicture(int32 iWidth, int32 iHeight, const char* szFolder, const char* szName)
+{
+	CFileUtil		cFileUtil;
+	CColourPicture	cPicture;
+	CChars			szFileName;
+	int32			x;
+	int32			y;
+
+	cPicture.Init(iWidth, iHeight);
+	for (y = 0; y < iHeight; y++)
+	{
+		for (x = 0; x < iWidth; x++)
+		{
+			cPicture.Set(x, y, Set32BitColour((uint32)x, (uint32)y, (uint32)TEST_FACADE_BLUE, (uint32)255));
+		}
+	}
+	szFileName.Init(TEST_FACADE_PICTURES _FS_);
+	szFileName.Append(szFolder);
+	cFileUtil.TouchDir(szFileName.Text());
+	szFileName.Append(_FS_)->Append(szName)->Append(".png");
+	AssertTrue(cPicture.Save(szFileName.Text()));
+	szFileName.Kill();
+	cPicture.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every pixel of a flat wall is on the screen once and in its own column,
+// each column so much lower than the last, whichever way the wall faces.
+// The wall's end is painted too, in the shade, and nothing else changes.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFacadeWalls(void)
+{
+	CFacades			cFacades;
+	CColourPicture		cPlain;
+	CColourPicture		cPainted;
+	SFinePattern		sPattern;
+	SBuildingFeatures	sFeatures;
+	uint16				auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	bool				abSeen[FACADE_WIDTH * FACADE_HEIGHT];
+	ARGB32				sColour;
+	int32				iWall;
+	int32				iWrong;
+	int32				iAcross;
+	int32				iDown;
+	int32				x;
+	int32				y;
+
+	cFacades.Init(NULL);
+	AssertSize(0, cFacades.NumFacades());
+	AssertSize(0, cFacades.NumGrounds());
+	cFacades.Kill();
+
+	SavePlacesPicture(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE, "Facades", gasBuildingStyles[0].szName);
+	SavePlacesPicture(FACADE_SHEET_SIZE - 1, FACADE_SHEET_SIZE, "Facades", gasBuildingStyles[1].szName);
+	cFacades.Init(TEST_FACADE_PICTURES);
+
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_Storey;
+	sFeatures.uiWalls = 1 << CS_South;
+	sFeatures.uiSide = CS_South;
+	MakeBuildingPattern(&sFeatures, &sPattern);
+	GetFacadeKinds(&sPattern, CS_South, auiKinds);
+	AssertNotNull((void*)cFacades.Find(auiKinds));
+	AssertNotNull((void*)cFacades.FindWall(gasBuildingStyles[0].uiWall));
+	AssertNull((void*)cFacades.FindWall(FK_Asphalt));
+
+	//The first of the sheet's storeys, its lower level.
+	cPlain.Init();
+	cPainted.Init();
+	DrawGuide(&cPlain, &sPattern, 0, 0, NULL);
+	DrawGuide(&cPainted, &sPattern, 0, 0, NULL, NULL, &cFacades);
+	memset(abSeen, 0, sizeof(abSeen));
+	iWall = 0;
+	iWrong = 0;
+	for (y = 0; y < cPainted.GetHeight(); y++)
+	{
+		for (x = 0; x < cPainted.GetWidth(); x++)
+		{
+			sColour = cPainted.Get(x, y);
+			if ((sColour != COLOUR_CLEAR) && (((sColour >> 16) & 0xff) == TEST_FACADE_BLUE))
+			{
+				iAcross = (int32)(sColour & 0xff) - FACADE_SHEET_LEFT;
+				iDown = (int32)((sColour >> 8) & 0xff) - FACADE_SHEET_TOP - FACADE_HEIGHT;
+				if ((iAcross != x) || (iDown < 0) || (iDown >= FACADE_HEIGHT) || abSeen[iDown * FACADE_WIDTH + iAcross])
+				{
+					iWrong++;
+				}
+				else
+				{
+					abSeen[iDown * FACADE_WIDTH + iAcross] = true;
+				}
+				iWall++;
+			}
+			else if ((x < FACADE_WIDTH) || (((sColour >> 16) & 0xff) != TEST_FACADE_BLUE * 74 / 100))
+			{
+				iWrong += (sColour != cPlain.Get(x, y)) ? 1 : 0;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertInt(FACADE_WIDTH * FACADE_HEIGHT, iWall);
+
+	//A quarter turn from facing south it faces another way, and on one of them it's seen in the shade.
+	iWall = 0;
+	for (iAcross = 1; iAcross < 4; iAcross++)
+	{
+		DrawGuide(&cPainted, &sPattern, (uint8)iAcross, 0, NULL, NULL, &cFacades);
+		for (y = 0; y < cPainted.GetHeight(); y++)
+		{
+			for (x = 0; x < cPainted.GetWidth(); x++)
+			{
+				sColour = cPainted.Get(x, y);
+				if (((sColour >> 16) & 0xff) == TEST_FACADE_BLUE * 74 / 100)
+				{
+					iWall += ((x >= FACADE_WIDTH) && ((int32)(sColour & 0xff) == (x - FACADE_WIDTH + FACADE_SHEET_LEFT) * 74 / 100)) ? 1 : 0;
+				}
+			}
+		}
+	}
+	AssertInt(FACADE_WIDTH * FACADE_HEIGHT, iWall);
+	cPainted.Kill();
+	cPlain.Kill();
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A kind's ground is each pixel of the tile's, whatever the turn.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPaintedGround(void)
+{
+	CFacades		cFacades;
+	CColourPicture	cPainted;
+	SFinePattern	sPattern;
+	ARGB32			sColour;
+	int32			iGround;
+	int32			iWrong;
+	int32			iTurn;
+	int32			x;
+	int32			y;
+
+	SavePlacesPicture(GROUND_WIDTH, GROUND_HEIGHT, "Grounds", GetFineKind(FK_Asphalt)->szWords);
+	cFacades.Init(TEST_FACADE_PICTURES);
+	AssertSize(1, cFacades.NumGrounds());
+	AssertTrue(cFacades.GetGround(FK_Asphalt, 7, 9, &sColour));
+	AssertIntHex(Set32BitColour((uint32)7, (uint32)9, (uint32)TEST_FACADE_BLUE, (uint32)255), sColour);
+	AssertFalse(cFacades.GetGround(FK_Grass, 7, 9, &sColour));
+
+	memset(&sPattern, 0, sizeof(SFinePattern));
+	FillPattern(&sPattern, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, 2, FK_Asphalt);
+	cPainted.Init();
+	for (iTurn = 0; iTurn < 4; iTurn++)
+	{
+		DrawGuide(&cPainted, &sPattern, (uint8)iTurn, 0, NULL, NULL, &cFacades);
+		iGround = 0;
+		iWrong = 0;
+		for (y = 0; y < cPainted.GetHeight(); y++)
+		{
+			for (x = 0; x < cPainted.GetWidth(); x++)
+			{
+				sColour = cPainted.Get(x, y);
+				if (((sColour >> 16) & 0xff) == TEST_FACADE_BLUE)
+				{
+					iGround++;
+					iWrong += (((int32)(sColour & 0xff) != x) || ((int32)((sColour >> 8) & 0xff) != y - (PICTURE_HEIGHT - GROUND_HEIGHT - 2 * FINE_HEIGHT))) ? 1 : 0;
+				}
+			}
+		}
+		AssertInt(GROUND_WIDTH * GROUND_HEIGHT / 2, iGround);
+		AssertInt(0, iWrong);
+	}
+	cPainted.Kill();
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The sheets to be painted, one to a style, and what's on one.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFacadeSheets(void)
+{
+	CFileUtil		cFileUtil;
+	CColourPicture	cSheet;
+	CChars			szFileName;
+	size			ui;
+
+	AssertTrue(WriteFacadeSheets(TEST_FACADE_PICTURES));
+	for (ui = 0; ui < NumBuildingStyles(); ui++)
+	{
+		szFileName.Init(TEST_FACADE_PICTURES _FS_ "FacadeGuides" _FS_);
+		szFileName.Append(gasBuildingStyles[ui].szName)->Append(".png");
+		AssertTrue(cFileUtil.Exists(szFileName.Text()));
+		szFileName.Kill();
+	}
+
+	cSheet.Init();
+	DrawFacadeSheet(&cSheet, 0);
+	AssertInt(FACADE_SHEET_SIZE, cSheet.GetWidth());
+	AssertInt(FACADE_SHEET_SIZE, cSheet.GetHeight());
+	AssertIntHex(COLOUR_BLACK, cSheet.Get(0, 0));
+	AssertIntHex(GetSideColour(gasBuildingStyles[0].uiWall, CS_South), cSheet.Get(FACADE_SHEET_LEFT + 5 * FACADE_WIDTH + 2, FACADE_SHEET_TOP + 2));
+	cSheet.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The palette has every colour if there's room, the commonest first, and
+// otherwise colours that are all used.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPaletteChosen(void)
+{
+	CPaletteChooser	cChooser;
+	CColourPicture	cPicture;
+	SBoardPalette	sPalette;
+	CBoardWeaver	cWeaver;
+	ARGB32			sPink;
+	ARGB32			sGrey;
+	int32			iWrong;
+	int32			i;
+
+	sPink = Set32BitColour((uint32)214, (uint32)158, (uint32)208, (uint32)255);
+	sGrey = Set32BitColour((uint32)47, (uint32)53, (uint32)58, (uint32)255);
+	cPicture.Init(64, 64);
+	for (i = 0; i < 40; i++)
+	{
+		cPicture.Set(i, 0, sGrey);
+	}
+	cPicture.Set(3, 5, sPink);
+	cChooser.Init();
+	cChooser.Add(&cPicture);
+	cChooser.Choose(&sPalette);
+	AssertIntHex(sGrey, sPalette.asColours[0]);
+	AssertIntHex(sPink, sPalette.asColours[1]);
+	AssertIntHex(COLOUR_BLACK, sPalette.asColours[2]);
+	AssertIntHex(COLOUR_BLACK, sPalette.asColours[255]);
+	cChooser.Kill();
+
+	//4096 colours, all as common: all chosen are used, no two are the same, and none is far from one.
+	for (i = 0; i < 64 * 64; i++)
+	{
+		cPicture.Set(i % 64, i / 64, Set32BitColour((uint32)((i & 15) * 17), (uint32)((i >> 4 & 15) * 17), (uint32)((i >> 8 & 15) * 17), (uint32)255));
+	}
+	cChooser.Init();
+	cChooser.Add(&cPicture);
+	cChooser.Choose(&sPalette);
+	cChooser.Kill();
+	cWeaver.Init(&sPalette);
+	iWrong = 0;
+	for (i = 0; i < BOARD_COLOURS; i++)
+	{
+		iWrong += (((sPalette.asColours[i] & 0xff) % 17 != 0) || (((sPalette.asColours[i] >> 8) & 0xff) % 17 != 0)) ? 1 : 0;
+		iWrong += ((cWeaver.Get(sPalette.asColours[i])->uiMain != i) || (cWeaver.Get(sPalette.asColours[i])->uiQuarters != 0)) ? 1 : 0;
+	}
+	AssertInt(0, iWrong);
+	cWeaver.Kill();
+	cPicture.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far a picture's pixels are in a board's colours from what they were,
+// added up.
+//
+//////////////////////////////////////////////////////////////////////////
+int64 GetBoardError(CPictureStore* pcStore, size uiPicture, EBoard eBoard)
+{
+	SBoardPalette	sSFT65;
+	CColourPicture*	pcColours;
+	CBoardPicture*	pcBoard;
+	ARGB32			sWas;
+	ARGB32			sIs;
+	int64			iError;
+	int32			iShift;
+	int32			iOff;
+	int32			x;
+	int32			y;
+
+	GetSFT65Palette(&sSFT65);
+	pcColours = pcStore->GetColours(uiPicture);
+	pcBoard = pcStore->Get(uiPicture, eBoard);
+	iError = 0;
+	for (y = 0; y < pcColours->GetHeight(); y++)
+	{
+		for (x = 0; x < pcColours->GetWidth(); x++)
+		{
+			sWas = pcColours->Get(x, y);
+			if (sWas != COLOUR_CLEAR)
+			{
+				sIs = ((eBoard == BD_HCP65) ? pcStore->GetPalette(BD_HCP65) : &sSFT65)->asColours[pcBoard->Get(x, y)];
+				for (iShift = 0; iShift < 24; iShift += 8)
+				{
+					iOff = (int32)((sWas >> iShift) & 0xff) - (int32)((sIs >> iShift) & 0xff);
+					iError += iOff * iOff;
+				}
+			}
+		}
+	}
+	return iError;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The HCP65's own colours are far nearer the pictures' than the SFT65's.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestBoardPalettes(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	int64			iSFT65;
+	int64			iHCP65;
+	size			ui;
+
+	cMaker.Init();
+	cMaker.Make(6, 64, 64, 0);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	AssertNull((void*)cStore.GetPalette(BD_SFT65));
+	AssertNotNull((void*)cStore.GetPalette(BD_HCP65));
+	iSFT65 = 0;
+	iHCP65 = 0;
+	for (ui = 0; ui < cStore.NumPictures(); ui++)
+	{
+		iSFT65 += GetBoardError(&cStore, ui, BD_SFT65);
+		iHCP65 += GetBoardError(&cStore, ui, BD_HCP65);
+	}
+	AssertTrue(iHCP65 * 20 < iSFT65);
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFacades(void)
+{
+	CFileUtil	cFileUtil;
+
+	BeginTests();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+	cFileUtil.RemoveDir(TEST_FACADE_PICTURES);
+
+	TestFacadeWalls();
+	TestPaintedGround();
+	TestFacadeSheets();
+	TestPaletteChosen();
+	TestBoardPalettes();
+
+	ImageChannelDescriptorKill();
+	ObjectsKill(false);
+	TestStatistics();
+}
+

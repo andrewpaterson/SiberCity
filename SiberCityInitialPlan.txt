@@ -1,6 +1,6 @@
-Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, and one screen painted with PixelLab, built 2026-12-24 on the user's word; Part D agreed that day and not started; the steps after them wait for the user
-Next: Part D, props placed over the map, when the user gives the word; then painting more of the street pictures, as those with a prop in them would be painted twice; then whichever of the later steps the user chooses
-Waiting on the user: the word to start Part D, the word to paint, how many pictures (question 5), the other questions, and the word to start any later step
+Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D agreed that day and not started; the steps after them wait for the user
+Next: Part D, props placed over the map, when the user gives the word; then painting what is still plain (roofs' machinery, people, cars, rooms), as what is a prop would be painted twice; then whichever of the later steps the user chooses
+Waiting on the user: the word to start Part D, the word to paint, the other questions, and the word to start any later step
 
 SiberCity Initial Plan
 ======================
@@ -131,8 +131,8 @@ Part B: the streets as fine cells and patterns
 The PC's viewer and simulator (done 2026-12-24)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- B7's window grown, in full colour unless C is pressed. It is for trying the city out on the PC; how the SFT65 and the
-  HCP65 simulate it is still to be planned.
+- B7's window grown, in full colour, and with C in the SFT65's or the HCP65's. It is for trying the city out on the PC;
+  how the SFT65 and the HCP65 simulate it is still to be planned.
 - The simulation (`CCitySimulation`): people live in the lots' homes, 20,000 of them at most, leave for work in the
   morning and walk back later, along the pavements, alleys and crossings (`CFootPaths`, which finds a shortest way). The
   clock goes faster than they walk, a minute to a second, so a walk of a few streets takes an hour or more and the
@@ -143,9 +143,28 @@ The PC's viewer and simulator (done 2026-12-24)
 - They are plain figures drawn by the program (`CPeoplePictures`), 8 looks, 4 ways, 8 frames, until some are painted.
 - Measured on seed 1 with 20,000 people: 0.5 s to start at 08:00 with 8,338 of them walking, then 0.7 ms a tick at
   the busiest hour, of 20 ticks a second. The worst single tick was 9 ms.
-- One screen painted, at 553,493 of seed 1: 40 more pictures, 45 of the 1,233 in all, for 10 generations. The city is
-  painted a screen at a time (`MakeCity --screen` and `--cut`, `Pictures/README.md`), not a tile. Still guides there: a
-  bush, the garden's trees and a strip of roof. The first five tiles' rougher road shows as patches beside the new one.
+- A first screen, 40 pictures painted from a daylight guide, looked like 70s Tokyo and not like the concept art (you,
+  2026-12-24), and was taken out with the five tiles before it. What was wrong was in the guides: pale concrete, long
+  clean bands of glass, orange rooms and one long yellow sign over the shops.
+
+The look of the concept art (done 2026-12-24)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- The guides are at dusk: every kind's colour is dark and muted like the concept art's, and only signs, lamps and lit
+  rooms are bright. Windows are smaller and mostly dark; some are a fan in a housing; a shop is a cyan window under a
+  small violet sign, or a shut steel shutter; there is a steel beam along each storey. Trees are round.
+- Walls are painted flat (`CFacades`). A wall on the screen is its flat picture with the columns slid down or up, so no
+  pixel is lost, and one sheet for each of the 8 styles of building paints all of that style's outside walls in the
+  city, facing either way. A sheet is 256 by 256 with a strip of the concept art above the wall for PixelLab to match,
+  which is what brought the paintings close to it.
+- What is walked and driven on (paving, asphalt, roofing felt, grass) is one painted tile a kind, on every top of it.
+- Seven pictures are finished ones, cut from painted screens: the bin, a bench, the street lamp's three and the tree's
+  two. All else that stands on something is still plain: roofs' machinery, benches facing other ways, cars, rooms.
+- 21 generations in all. The rust PixelLab adds to everything was asked away, and what was left turned to grey stains.
+- The HCP65's own colours (you, 2026-12-24): its Video Board has 128 palettes of 256 colours, each any colour at all, so
+  one palette is chosen from everything the city shows (`CPaletteChooser`) and the picture is hardly different from full
+  colour. The SFT65 has no dark greys, so its dark walls and roofs go green or brown. The city file
+  (`MakeCity --out`) still has the SFT65's colours only.
 
 Part C: what stands on the lots, each planned when reached
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -308,11 +327,9 @@ Each has a default that has been built, so nothing waits for an answer.
 - 2. The licence. The repository's LICENSE, made with it on GitHub, is the GPL; every other repository of yours is the
   LGPL with the GPL beside it as COPYING. The sources' headers say GPL to match the file (built so). (a) change LICENSE
   to the LGPL, add COPYING and change the headers, as the others are; (b) leave it GPL.
-- 5. How many pictures there are to paint: 1,233 with buildings, 98 of them for level streets. At a generation a sheet,
-  and one sheet sometimes giving several tiles, that is about 1,250 generations and what is painted again. (a) keep them
-  all, paint the most used first, and let guides stand in for the rest (built so: the list is in that order); (b) fewer
-  styles of building, 4 in place of 8, and lit windows left to the animation in place of pictures of their own, which
-  I'd guess halves it; (c) nothing indoors, so only outsides are painted, which gives up looking into buildings.
+- 5. How many pictures there are to paint: 1,495 with buildings, but 12 painted pieces do the outside walls and the
+  ground of all of them. (a) keep them all, paint what is still plain by its pieces too, and let guides stand in for the
+  rest (built so); (b) nothing indoors, so only outsides are painted, which gives up looking into buildings.
 - 6. How a building in front of what you want to see is cut away. (a) the view shows a number of levels, chosen with
   Page Up and Page Down, and leaves off all above (built so); (b) only buildings between the viewer and the middle of
   the area are cut down; (c) the city is only seen whole.
@@ -334,9 +351,9 @@ Answered
 --------
 
 - Painted pictures are kept in full colour and turned into each board's colours (you, 2026-12-24; question 4). It's done
-  where a finished picture is read. The two boards' 256 direct colours are the same, 8 levels of red and green and 4 of
-  blue, so there is one way of turning them so far; a palette of its own for the HCP65 is still possible.
-- They are turned with a fixed 2 by 2 pattern, and a colour the boards nearly have is left solid (you, 2026-12-24;
+  where a finished picture is read. The SFT65's 256 colours are fixed, 8 levels of red and green and 4 of blue; the
+  HCP65 has a palette of its own (you, 2026-12-24), as its Video Board's colours are freely chosen.
+- They are turned with a fixed 2 by 2 pattern, and a colour the board nearly has is left solid (you, 2026-12-24;
   `CBoardWeaver`). It replaces giving grey things only the eight colours nearest to grey, which left a tint of blue or
   olive. The pattern runs on from one picture to the next, as game cells are an even number of pixels apart; spreading
   the error from pixel to pixel is a little truer but would show every edge between pictures. The band of what's solid
@@ -347,7 +364,7 @@ Answered
   until you say. The trial, through the plugin in your Aseprite driven by the scripts in `scripts`: inpainting one tile
   (10 to 25 generations) made a building of a piece of pavement, and editing the whole sheet (1 generation) kept every
   outline and edge and added only the texture. A kerb, a gutter, a pavement, asphalt and a dashed line, cut from three
-  sheets, join in the city, and are in `Pictures/Finished` (you, 2026-12-24). A tile used very often must be plain:
+  sheets, joined in the city (you, 2026-12-24); they went when the look changed. A tile used very often must be plain:
   cracks in the asphalt showed as a pattern.
 - The name is SiberCity, in a repository of its own that you create (you, 2026-12-23); laid out as StarControlRedux,
   beside SFT65 and HCP65. Nothing is made until it exists.

@@ -31,12 +31,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void	WriteBoardPalette(CChars* pszDest);
 
 
-//A picture in the boards' colours, each pixel one of them or clear.
+//A picture in a board's colours, each pixel one of them or clear.  It's shown in the SFT65's unless it's given the palette
+//it was made with.
 class CBoardPicture : public CPixelPicture<uint16, PICTURE_CLEAR>
 {
 public:
 	void			SetFromColours(CColourPicture* pcColours, CBoardWeaver* pcWeaver);
-	Ptr<CImage>		MakeImage(ELifetime eLifetime);
+	Ptr<CImage>		MakeImage(ELifetime eLifetime, const SBoardPalette* psPalette = NULL);
 	bool			Save(const char* szFileName);
 };
 

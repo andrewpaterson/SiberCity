@@ -128,7 +128,7 @@ void CBoardPicture::SetFromColours(CColourPicture* pcColours, CBoardWeaver* pcWe
 // With opacity, none where it's clear.
 //
 //////////////////////////////////////////////////////////////////////////
-Ptr<CImage> CBoardPicture::MakeImage(ELifetime eLifetime)
+Ptr<CImage> CBoardPicture::MakeImage(ELifetime eLifetime, const SBoardPalette* psPalette)
 {
 	Ptr<CImage>	pImage;
 	ARGB32*		psPixels;
@@ -140,7 +140,7 @@ Ptr<CImage> CBoardPicture::MakeImage(ELifetime eLifetime)
 	for (ui = 0; ui < maPixels.NumElements(); ui++)
 	{
 		uiPixel = *maPixels.Get(ui);
-		psPixels[ui] = (uiPixel == PICTURE_CLEAR) ? 0 : GetBoardColour((uint8)uiPixel);
+		psPixels[ui] = (uiPixel == PICTURE_CLEAR) ? 0 : ((psPalette != NULL) ? psPalette->asColours[uiPixel] : GetBoardColour((uint8)uiPixel));
 	}
 	pImage->Changed();
 	return pImage;

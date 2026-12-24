@@ -21,16 +21,16 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingPatterns.h"
 
 
-#define WINDOW_SILL_Z		5		//Of a storey's lower level, and
-#define WINDOW_HEAD_Z		5		//of its upper one: 1.8 m of window.
+#define WINDOW_SILL_Z		6		//Of a storey's lower level, and
+#define WINDOW_HEAD_Z		3		//of its upper one: 1.1 m of window.
 #define DOOR_HEAD_Z			3
 
 
-const SBuildingStyle	gasBuildingStyles[] =
+const SBuildingStyle	gasBuildingStyles[BUILDING_STYLES] =
 {
 	{"concrete slab",	FK_Concrete,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_Carpet,			FK_RoofGravel,		FK_CopingStone},
 	{"glass tower",		FK_MirroredGlass,			FK_SteelGirder,		FK_MirroredGlass,	WS_Curtain,	FK_Carpet,			FK_RoofGravel,		FK_SteelGirder},
-	{"rusted sheet",	FK_RustedCorrugatedSteel,	FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_WoodenFloor,		FK_RoofingFelt,		FK_CopingStone},
+	{"rusted sheet",	FK_RustedCorrugatedSteel,	FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_RoofingFelt,		FK_CopingStone},
 	{"riveted panels",	FK_RivetedPlate,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_WoodenFloor,		FK_RoofingFelt,		FK_CopingStone},
 	{"panel block",		FK_CinderBlock,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_RoofingFelt,		FK_Concrete},
 	{"glazed tile",		FK_GlazedTile,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofingFelt,		FK_GlazedTile},
@@ -43,15 +43,21 @@ const SBuildingStyle	gasBuildingStyles[] =
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySide eSide, bool bUpper, bool bLit)
+void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySide eSide, bool bUpper, EWallFront eFront)
 {
 	uint16	uiGlass;
 	int32	iBottom;
 	int32	iTop;
 
-	uiGlass = bLit ? FK_LitGlassPane : psStyle->uiGlass;
+	uiGlass = (eFront == WF_Lit) ? FK_LitGlassPane : psStyle->uiGlass;
 	iBottom = bUpper ? 0 : WINDOW_SILL_Z;
 	iTop = bUpper ? WINDOW_HEAD_Z : PATTERN_SIZE;
+	if ((eFront == WF_Fan) && (psStyle->eWindow != WS_Curtain) && (psStyle->eWindow != WS_None))
+	{
+		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : 5, iTop, FK_MachineRoomAirConditioner);
+		FillSide(psPattern, eSide, 2, 6, 0, 1, bUpper ? 0 : 6, bUpper ? 2 : PATTERN_SIZE, FK_VentGrille);
+		return;
+	}
 	switch (psStyle->eWindow)
 	{
 	case WS_Single:
@@ -59,8 +65,8 @@ void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySid
 		FillSide(psPattern, eSide, 2, 6, 0, 1, iBottom + (bUpper ? 0 : 1), iTop - (bUpper ? 1 : 0), uiGlass);
 		break;
 	case WS_Ribbon:
-		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, iTop, uiGlass);
-		FillSide(psPattern, eSide, 0, 1, 0, 1, iBottom, iTop, psStyle->uiFrame);
+		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, iTop, psStyle->uiFrame);
+		FillSide(psPattern, eSide, 1, 8, 0, 1, iBottom + (bUpper ? 0 : 1), iTop - (bUpper ? 1 : 0), uiGlass);
 		break;
 	case WS_Curtain:
 		FillSide(psPattern, eSide, 0, 8, 0, 1, bUpper ? 0 : 2, PATTERN_SIZE, uiGlass);
@@ -70,7 +76,7 @@ void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySid
 	case WS_Slot:
 		if (bUpper)
 		{
-			FillSide(psPattern, eSide, 1, 7, 0, 1, 2, WINDOW_HEAD_Z, uiGlass);
+			FillSide(psPattern, eSide, 1, 7, 0, 1, 2, 5, uiGlass);
 			FillSide(psPattern, eSide, 1, 7, 0, 1, 1, 2, psStyle->uiFrame);
 		}
 		break;
@@ -85,7 +91,7 @@ void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySid
 // The ground storey's way in, or its front, over the wall that's there.
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide, bool bUpper)
+void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide, bool bUpper, EWallFront eFront)
 {
 	int32	iBottom;
 
@@ -105,12 +111,17 @@ void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide
 		}
 		break;
 	case WO_Shop:
-		FillSide(psPattern, eSide, 0, 8, 0, 1, bUpper ? 0 : 3, bUpper ? 2 : PATTERN_SIZE, FK_LitGlassPane);
-		FillSide(psPattern, eSide, 0, 1, 0, 1, iBottom, bUpper ? 2 : PATTERN_SIZE, FK_SteelGirder);
+		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, bUpper ? 3 : PATTERN_SIZE, FK_SteelGirder);
+		if (eFront != WF_Lit)
+		{
+			FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, bUpper ? 2 : PATTERN_SIZE, FK_RollerShutter);
+			break;
+		}
+		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : 4, bUpper ? 2 : PATTERN_SIZE, FK_CyanLitGlassPane);
 		if (bUpper)
 		{
-			FillSide(psPattern, eSide, 0, 8, 0, 1, 3, 7, FK_BacklitSignBox);
-			FillSide(psPattern, eSide, 1, 7, 0, 1, 4, 6, FK_NeonSign);
+			FillSide(psPattern, eSide, 1, 7, 0, 1, 4, 7, FK_BacklitSignBox);
+			FillSide(psPattern, eSide, 2, 6, 0, 1, 5, 6, FK_NeonSign);
 		}
 		break;
 	case WO_Shutter:
@@ -217,6 +228,11 @@ void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		if ((psFeatures->uiWalls & (1 << iSide)) != 0)
 		{
 			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, PATTERN_SIZE, psStyle->uiWall);
+			if (!bUpper)
+			{
+				//The edge of the floor, a steel band round the building at every storey.
+				FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, FLOOR_SURFACE_Z, FK_SteelGirder);
+			}
 		}
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
@@ -229,11 +245,11 @@ void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		}
 		if ((psFeatures->uiOpening != WO_Window) && (iSide == psFeatures->uiSide))
 		{
-			MakeOpening(psPattern, (EWallOpening)psFeatures->uiOpening, eSide, bUpper);
+			MakeOpening(psPattern, (EWallOpening)psFeatures->uiOpening, eSide, bUpper, (EWallFront)psFeatures->uiFront);
 		}
 		else
 		{
-			MakeWindow(psPattern, psStyle, eSide, bUpper, psFeatures->uiLit != 0);
+			MakeWindow(psPattern, psStyle, eSide, bUpper, (EWallFront)psFeatures->uiFront);
 		}
 	}
 }
@@ -379,6 +395,35 @@ void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A round of one kind about the middle of the pattern, iBottom up to
+// iHigh: the fine cells whose centres are within it.  iSquare is its
+// radius in half fine cells, squared.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FillRound(SFinePattern* psPattern, int32 iBottom, int32 iHigh, int32 iSquare, uint16 uiKind)
+{
+	int32	x;
+	int32	y;
+	int32	iX;
+	int32	iY;
+
+	for (y = 0; y < PATTERN_SIZE; y++)
+	{
+		for (x = 0; x < PATTERN_SIZE; x++)
+		{
+			iX = x * 2 + 1 - PATTERN_SIZE;
+			iY = y * 2 + 1 - PATTERN_SIZE;
+			if (iX * iX + iY * iY <= iSquare)
+			{
+				FillPattern(psPattern, x, y, iBottom, x + 1, y + 1, iHigh, uiKind);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
@@ -391,10 +436,10 @@ void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	if (psFeatures->uiUpper != 0)
 	{
 		//Only a tree is more than a level high.
-		FillPattern(psPattern, 1, 1, 0, 7, 7, 4, FK_Leaves);
-		FillPattern(psPattern, 0, 2, 0, 8, 6, 3, FK_Leaves);
-		FillPattern(psPattern, 2, 0, 0, 6, 8, 3, FK_Leaves);
-		FillPattern(psPattern, 2, 2, 4, 6, 6, 6, FK_Leaves);
+		FillRound(psPattern, 0, 3, 58, FK_Leaves);
+		FillRound(psPattern, 3, 4, 50, FK_Leaves);
+		FillRound(psPattern, 4, 5, 34, FK_Leaves);
+		FillRound(psPattern, 5, 6, 18, FK_Leaves);
 		return;
 	}
 
@@ -404,7 +449,8 @@ void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	{
 	case YT_Tree:
 		FillPattern(psPattern, 3, 3, 2, 5, 5, 8, FK_TreeTrunk);
-		FillPattern(psPattern, 1, 1, 6, 7, 7, 8, FK_Leaves);
+		FillRound(psPattern, 6, 7, 18, FK_Leaves);
+		FillRound(psPattern, 7, 8, 34, FK_Leaves);
 		FillPattern(psPattern, 3, 3, 6, 5, 5, 7, FK_TreeTrunk);
 		break;
 	case YT_Bench:

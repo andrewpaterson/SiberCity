@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PICTURE_STORE_H__
 #define __PICTURE_STORE_H__
+#include "Facades.h"
 #include "Guide.h"
 #include "PictureList.h"
 
@@ -32,9 +33,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 struct SStoredPicture
 {
-	CColourPicture	cColours;		//As it was painted, or its guide.
-	CBoardPicture	cPicture;		//The same in the boards' colours.
-	bool			bFinished;		//It's not a guide.
+	CColourPicture	cColours;			//As it was painted, or its guide.
+	CBoardPicture	acPictures[BD_Max];	//The same in each board's colours.
+	bool			bFinished;			//It's not a guide.
 };
 
 
@@ -43,13 +44,16 @@ struct SStoredPicture
 //A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
 //whole sheet the tile was painted in, which the tile is cut out of by the sheet's mask, any more of it staying as its
 //guide has it.  So what's made for painting in Aseprite can be saved there as it is, in all its colours: they're turned
-//into the boards' here, and may be turned another way with nothing painted again.
+//into each board's here, and may be turned another way with nothing painted again.
 class CPictureStore
 {
 protected:
 	CCityGrid*							mpcGrid;
 	CPictureList*						mpcList;
 	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them.
+	SBoardPalette						msPalette;		//The HCP65's, chosen from the pictures and the people's.
+	bool								mbPalette;		//It has been, and the pictures are in it.
+	CFacades							mcFacades;		//The guides' painted walls and ground.
 	CChars								mszDirectory;
 	CChars								mszProblems;	//A line for each finished picture that something is wrong with.
 
@@ -57,13 +61,14 @@ public:
 	void			Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory);
 	void			Kill(void);
 
-	CBoardPicture*	Get(size uiPicture);
+	CBoardPicture*	Get(size uiPicture, EBoard eBoard = BD_SFT65);
 	CBoardPicture*	Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	CColourPicture*	GetColours(size uiPicture);
 	void			DrawDepths(CDepthPicture* pcDest, size uiPicture);
 	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	size			GetIndex(SCityPicture* psPicture);
 	size			NumPictures(void) const;
+	const SBoardPalette*	GetPalette(EBoard eBoard);
 	bool			IsFinished(size uiPicture);
 	size			NumFinished(void);
 	const char*		GetProblems(void);
@@ -78,6 +83,8 @@ public:
 	void			DrawMask(CColourPicture* pcDest, size uiPicture);
 
 protected:
+	void			ChoosePalette(void);
+	void			MakeBoardPictures(EBoard eBoard);
 	bool			LoadFinished(size uiPicture);
 	bool			IsGround(size uiPicture);
 	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture);

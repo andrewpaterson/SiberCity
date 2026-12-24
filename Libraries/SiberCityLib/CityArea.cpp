@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // Nothing is drawn until an area is shown.  iWidth is a multiple of 8.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, bool bFullColour)
+void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, EBoard eBoard)
 {
 	CInt32Rect	cRect;
 	size		ui;
@@ -39,7 +39,7 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	mpcStore = pcStore;
 	msMiddle.Init(0, 0);
 	miLevels = 0;
-	mbFullColour = bFullColour;
+	meBoard = eBoard;
 	mcDepths.Init(pcStore, iWidth, iHeight);
 	maCels.Init();
 	for (ui = 0; ui < pcStore->NumPictures(); ui++)
@@ -71,7 +71,7 @@ void CCityArea::Class(void)
 	M_Embedded(maCels);
 	U_Data(SInt32Vec2, msMiddle);
 	U_Int32(miLevels);
-	U_Bool(mbFullColour);
+	U_Enum(meBoard);
 	U_Data(CAreaDepths, mcDepths);
 }
 
@@ -149,7 +149,7 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 	pCel = maCels.Get(uiPicture);
 	if (pCel.IsNull())
 	{
-		pCel = OTMalloc<CImageCel>(mbFullColour ? mpcStore->GetColours(uiPicture)->MakeImage(LT_Transient) : mpcStore->Get(uiPicture)->MakeImage(LT_Transient));
+		pCel = OTMalloc<CImageCel>((meBoard == BD_Max) ? mpcStore->GetColours(uiPicture)->MakeImage(LT_Transient) : mpcStore->Get(uiPicture, meBoard)->MakeImage(LT_Transient, mpcStore->GetPalette(meBoard)));
 		maCels.Set(uiPicture, pCel);
 	}
 	return pCel;
