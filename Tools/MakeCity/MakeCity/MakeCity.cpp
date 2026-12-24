@@ -41,10 +41,11 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/PNGWriter.h"
 
 
-//MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>]
-//    [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]
+//MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>]
+//    [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]
 //
-//Makes a city from the seed (1 if it isn't given) and says how big it is.  With a folder of pictures, the finished ones
+//Makes a city from the seed (1 if it isn't given) and says how big it is.  Kinds are every kind of building side by side,
+//and not a city.  With a folder of pictures, the finished ones
 //are read from its folder Finished and anything wrong with them is said; with --paint, the guides, sheets and masks of
 //the first so many pictures still to make are written into it, with Pictures.txt, the list of them all, and the sheets of
 //the buildings' walls.  With --out the
@@ -57,11 +58,12 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //--view saves what's seen round a game cell, in full colour and with everyone who's out, as <files>.png.  With --frames
 //it's as many pictures, <files>-0000.png and on, each a little later than the last.
 #define MAKE_CITY_VIEW_TICKS	4		//Between two pictures: 15 a second.
-#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]\n"
+#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]\n"
 
 
 struct SMakeCityOptions
 {
+	bool		bKinds;
 	uint32		uiSeed;
 	int32		iRelief;
 	const char*	szPictures;
@@ -91,6 +93,7 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	int	iWidth;
 	int	iHeight;
 
+	psOptions->bKinds = false;
 	psOptions->uiSeed = 1;
 	psOptions->iRelief = CITY_RELIEF;
 	psOptions->szPictures = NULL;
@@ -107,6 +110,10 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 		if (strcmp(argv[i], "--seed") == 0)
 		{
 			psOptions->uiSeed = (uint32)strtoul(argv[i + 1], NULL, 10);
+		}
+		else if ((strcmp(argv[i], "--make") == 0) && ((strcmp(argv[i + 1], "city") == 0) || (strcmp(argv[i + 1], "kinds") == 0)))
+		{
+			psOptions->bKinds = strcmp(argv[i + 1], "kinds") == 0;
 		}
 		else if (strcmp(argv[i], "--relief") == 0)
 		{
@@ -294,7 +301,14 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	bool			bResult;
 
 	cMaker.Init();
-	cMaker.Make(psOptions->uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, psOptions->iRelief);
+	if (psOptions->bKinds)
+	{
+		cMaker.MakeKinds(psOptions->uiSeed);
+	}
+	else
+	{
+		cMaker.Make(psOptions->uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, psOptions->iRelief);
+	}
 	szReport.Init();
 	ReportCity(&cMaker.mcGrid, &cMaker.mcPictures, &szReport);
 	printf("%sthe ground rises %d fine cells at most\n", szReport.Text(), (int)cMaker.miRelief);

@@ -117,6 +117,7 @@ struct SCityVehicle
 	uint16		uiLeaving;		//The junction it's still partly in, or CITY_NONE.
 	int32		iAlong;			//How far its middle is along the lane, or the way across the junction.
 	int32		iSpeed;			//A tick.
+	int32		iWaited;		//How many ticks it has stood at a junction whose light it has.
 	int32		iPace;
 	SInt32Vec3	sPlace;			//Its middle, on the road's surface.
 };
@@ -126,7 +127,8 @@ struct SCityVehicle
 //
 //Each keeps behind the one ahead, and stops at a junction until it has leave to cross: its light is green, nobody is on
 //the crossings it goes over, no one else in the junction is in its way and there's room where it's going.  So nothing
-//ever stops in a junction.  People ask before they step onto a crossing (CanCross), and don't get leave while a vehicle
+//ever stops in a junction.  One that has waited long for a gap, as to turn right over the traffic coming the other way, is
+//let go first by those it's waiting for.  People ask before they step onto a crossing (CanCross), and don't get leave while a vehicle
 //has it.
 //
 //It only reads the city, and the same city always has the same traffic.
@@ -179,6 +181,7 @@ protected:
 	void				Drive(SCityVehicle* psVehicle);
 	int32				GetRoom(SCityVehicle* psVehicle);
 	bool				AskToCross(SCityVehicle* psVehicle);
+	bool				IsTurnOfAnother(SCityVehicle* psVehicle);
 	bool				IsInTheWay(uint16 uiFrom, uint16 uiTo, uint16 uiOtherFrom, uint16 uiOtherTo);
 	bool				HasRoom(uint16 uiLane, int32 iLength);
 	void				LetIn(SCityVehicle* psVehicle);

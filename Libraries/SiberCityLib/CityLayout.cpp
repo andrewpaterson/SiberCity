@@ -449,6 +449,7 @@ uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
 	psLot->uiBlock = uiBlock;
 	psLot->uiDistrict = masBlocks.Get(uiBlock)->uiDistrict;
 	psLot->eUse = LU_Vacant;
+	psLot->eKind = BK_Any;
 	psLot->iStoreys = 0;
 	psLot->eFront = CS_North;
 	psLot->eFrontRoad = CG_Max;

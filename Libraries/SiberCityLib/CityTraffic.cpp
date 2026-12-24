@@ -45,6 +45,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIGHTS_ROUND			(LIGHTS_MAIN + LIGHTS_OTHER + 2 * LIGHTS_CLEAR + LIGHTS_WALK + LIGHTS_WALK_CLEAR)
 
 #define PEOPLE_FORGET			5		//Ticks for each one of a wait that's lost again.
+#define VEHICLES_GIVE_WAY		160		//How long one stands at a green light before the others let it go first.
 #define PEOPLE_GIVE_WAY			100		//How long a vehicle that could go waits before they let it by.
 
 #define WAY_PLACES				8		//Two ways across a junction are held to be apart if as many places on each, and its end, are.
@@ -659,6 +660,7 @@ void CCityTraffic::AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlo
 	psVehicle->iAlong = iAlong;
 	psVehicle->bCrossing = false;
 	psVehicle->bLetIn = false;
+	psVehicle->iWaited = 0;
 	psVehicle->uiLeaving = CITY_NONE;
 	psVehicle->uiAhead = psLane->uiLast;
 	psVehicle->uiBehind = CITY_NONE;
@@ -1012,7 +1014,40 @@ bool CCityTraffic::AskToCross(SCityVehicle* psVehicle)
 			return false;
 		}
 	}
-	return HasRoom(psVehicle->uiNext, gasVehicleKinds[psVehicle->uiKind].iLength);
+	return HasRoom(psVehicle->uiNext, gasVehicleKinds[psVehicle->uiKind].iLength) && !IsTurnOfAnother(psVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one that has waited too long at the same junction, and longer
+// than it has, could go if it didn't.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsTurnOfAnother(SCityVehicle* psVehicle)
+{
+	STrafficJunction*	psJunction;
+	SCityVehicle*		psOther;
+	uint16				uiLane;
+	int32				i;
+
+	psJunction = masJunctions.Get(masLanes.Get(psVehicle->uiLane)->uiTo);
+	for (i = 0; i < CS_Max * TRAFFIC_LANES; i++)
+	{
+		uiLane = psJunction->aauiIn[i / TRAFFIC_LANES][i % TRAFFIC_LANES];
+		if ((uiLane == CITY_NONE) || (uiLane == psVehicle->uiLane) || (masLanes.Get(uiLane)->uiFirst == CITY_NONE))
+		{
+			continue;
+		}
+		psOther = masVehicles.Get(masLanes.Get(uiLane)->uiFirst);
+		if ((psOther->iWaited > VEHICLES_GIVE_WAY) && (psOther->iWaited > psVehicle->iWaited) && !psOther->bLetIn &&
+			(GetLight(psJunction, (ECitySide)masLanes.Get(uiLane)->uiSide) == TL_Green) && IsInTheWay(psVehicle->uiLane, psVehicle->uiNext, uiLane, psOther->uiNext) &&
+			HasRoom(psOther->uiNext, gasVehicleKinds[psOther->uiKind].iLength))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
@@ -1030,6 +1065,7 @@ void CCityTraffic::LetIn(SCityVehicle* psVehicle)
 	psJunction->aiWaited[(masLanes.Get(psVehicle->uiLane)->uiSide + 2) & 3] = 0;
 	psJunction->aiWaited[masLanes.Get(psVehicle->uiNext)->uiSide] = 0;
 	psVehicle->bLetIn = true;
+	psVehicle->iWaited = 0;
 }
 
 
@@ -1149,6 +1185,10 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 		else if (psVehicle->iSpeed == 0)
 		{
 			psJunction = masJunctions.Get(psLane->uiTo);
+			if ((psVehicle->uiNext != CITY_NONE) && (GetLight(psJunction, (ECitySide)psLane->uiSide) == TL_Green))
+			{
+				psVehicle->iWaited++;
+			}
 			if ((psVehicle->uiNext != CITY_NONE) && !psJunction->bLights)
 			{
 				iSide = (psLane->uiSide + 2) & 3;

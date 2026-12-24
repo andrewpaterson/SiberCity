@@ -37,6 +37,26 @@ enum EWindowShape
 };
 
 
+//By their places in gasBuildingStyles.
+enum EBuildingStyle
+{
+	BS_ConcreteSlab,
+	BS_GlassTower,
+	BS_RustedSheet,
+	BS_RivetedPanels,
+	BS_PanelBlock,
+	BS_GlazedTile,
+	BS_SheetSteel,
+	BS_ArmouredHall,
+	BS_CapsuleShell,
+	BS_RibbedConcrete,
+	BS_PatchedSheet,
+	BS_WorksPanels,
+
+	BS_Max,
+};
+
+
 struct SBuildingStyle
 {
 	const char*		szName;
@@ -60,6 +80,7 @@ enum EBuildingPart
 	BP_StairWell,	//Over the lower half of the last flight.
 	BP_Lift,		//Its doors are on its side.
 	BP_Yard,		//Open ground.
+	BP_Post,		//Under what's built with its ground storey open.
 };
 
 
@@ -94,6 +115,8 @@ enum ERoofThing
 	RT_Dish,
 	RT_Billboard,	//Facing its side.
 	RT_Skylight,	//In the roof's pattern.
+	RT_SawLow,		//Half a tooth of a works' roof, going up to the east, in the pattern too.
+	RT_SawHigh,		//The other half, with glass down its east side.
 };
 
 
@@ -140,6 +163,7 @@ enum EYardThing
 	YT_Weeds,
 	YT_Rubbish,
 	YT_Drum,		//With a fire in it.
+	YT_Post,		//The foot of one, in the ground's pattern.
 };
 
 
@@ -166,10 +190,7 @@ void	MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 bool	GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiTurn);
 
 
-#define BUILDING_STYLES		8
-
-
-extern const SBuildingStyle		gasBuildingStyles[BUILDING_STYLES];
+extern const SBuildingStyle		gasBuildingStyles[BS_Max];
 
 
 #endif // __BUILDING_PATTERNS_H__

@@ -20,6 +20,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BuildingBuilder.h"
 #include "CityMaker.h"
+
+
+#define KINDS_ACROSS		4
+#define KINDS_DOWN			3
+#define KINDS_WIDTH			16
+#define KINDS_LOT_DEPTH		14
+#define KINDS_DEPTH			(KINDS_LOT_DEPTH * 2 + 8)	//With a street between two lots, and an alley.
 #include "CityPlanner.h"
 #include "StreetBuilder.h"
 
@@ -64,23 +71,89 @@ void CCityMaker::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief)
 {
-	CCityPlanner		cPlanner;
+	CCityPlanner	cPlanner;
+
+	Kill();
+	mcLayout.Init(iWidth, iDepth);
+	cPlanner.Init(&mcLayout, uiSeed);
+	cPlanner.Plan();
+	cPlanner.Kill();
+	Build(uiSeed, iRelief);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every kind of building there is, on lots of one size, each twice: across
+// a street from itself, so that it's seen facing both ways.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityMaker::MakeKinds(uint32 uiSeed)
+{
+	SLayoutBlock	sBlock;
+	SLayoutLot*		psLot;
+	CInt32Rect		cRect;
+	int32			iKind;
+	int32			iUse;
+	int32			iBest;
+	int32			iSide;
+	int32			iTop;
+	int32			i;
+
+	Kill();
+	mcLayout.Init(KINDS_ACROSS * KINDS_WIDTH, KINDS_DOWN * KINDS_DEPTH);
+	for (i = 0; i < KINDS_DOWN; i++)
+	{
+		cRect.Init(0, i * KINDS_DEPTH + KINDS_LOT_DEPTH, KINDS_ACROSS * KINDS_WIDTH, i * KINDS_DEPTH + KINDS_LOT_DEPTH + gasRoadKinds[CG_Street].iWidth);
+		mcLayout.AddRoad(CG_Street, true, &cRect);
+		cRect.Init(0, (i + 1) * KINDS_DEPTH - gasRoadKinds[CG_Alley].iWidth, KINDS_ACROSS * KINDS_WIDTH, (i + 1) * KINDS_DEPTH);
+		mcLayout.AddRoad(CG_Alley, true, &cRect);
+	}
+	memset(&sBlock, 0, sizeof(SLayoutBlock));
+	sBlock.cRect.Init(0, 0, mcLayout.GetWidth(), mcLayout.GetDepth());
+	sBlock.eDistrict = CD_DenseCommerce;
+	mcLayout.GetBlocks()->Add(&sBlock);
+
+	for (iKind = BK_Any + 1; iKind < BK_Max; iKind++)
+	{
+		iBest = 0;
+		for (iUse = 0; iUse < LU_Max; iUse++)
+		{
+			iBest = (gasBuildingKinds[iKind].aiWeights[iUse] > gasBuildingKinds[iKind].aiWeights[iBest]) ? iUse : iBest;
+		}
+		i = iKind - BK_Any - 1;
+		for (iSide = 0; iSide < 2; iSide++)
+		{
+			iTop = i / KINDS_ACROSS * KINDS_DEPTH + iSide * (KINDS_LOT_DEPTH + gasRoadKinds[CG_Street].iWidth);
+			cRect.Init(i % KINDS_ACROSS * KINDS_WIDTH, iTop, (i % KINDS_ACROSS + 1) * KINDS_WIDTH, iTop + KINDS_LOT_DEPTH);
+			psLot = mcLayout.GetLots()->Get(mcLayout.AddLot(&cRect, 0));
+			psLot->eUse = (ELotUse)iBest;
+			psLot->eKind = (EBuildingKind)iKind;
+			psLot->iStoreys = 3;
+			psLot->eFront = (iSide == 0) ? CS_South : CS_North;
+		}
+	}
+	Build(uiSeed, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everything on the layout.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
+{
 	CStreetBuilder		cStreets;
 	CBuildingBuilder	cBuildings;
 	CGroundMaker		cGround;
 
-	Kill();
-	mcLayout.Init(iWidth, iDepth);
 	mcPatterns.Init();
-	mcGrid.Init(iWidth, iDepth, &mcPatterns);
+	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
 	mcPictures.Init();
 	mcRoads.Init();
 	mcRecords.Init();
 	muiSeed = uiSeed;
-
-	cPlanner.Init(&mcLayout, uiSeed);
-	cPlanner.Plan();
-	cPlanner.Kill();
 
 	cStreets.Init(&mcLayout, &mcGrid);
 	cStreets.Build();

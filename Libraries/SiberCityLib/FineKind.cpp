@@ -292,6 +292,10 @@ const SFineKind	gasFineKinds[] =
 	{FK_FireInAnOilDrum,				"fire in an oil drum",				201,	129,	72,		FC_Barrier,		KIND_SOLID | KIND_LIT, 0},
 	{FK_CyanLitGlassPane,				"cyan-lit glass pane",				84,	146,	146,	FC_Glass,		KIND_SOLID | KIND_SEE_THROUGH | KIND_LIT, 0},
 	{FK_BlindLitGlassPane,				"window with lit blinds",				206,	112,	54,	FC_Glass,		KIND_SOLID | KIND_SEE_THROUGH | KIND_LIT, 0},
+	{FK_CapsuleShell,					"capsule shell",					84,		90,		84,		FC_Wall,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_RibbedConcrete,					"ribbed concrete",					74,		78,		84,		FC_Wall,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_PatchedSheet,					"patched sheet",					70,		66,		58,		FC_Wall,		KIND_SOLID, 0},
+	{FK_WorksPanel,						"works panel",						46,		56,		68,		FC_Wall,		KIND_SOLID, 0},
 };
 
 

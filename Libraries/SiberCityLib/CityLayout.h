@@ -74,12 +74,34 @@ struct SLayoutBlock
 };
 
 
+//How a lot is built on.
+enum EBuildingKind
+{
+	BK_Any,			//CBuildingPlanner picks one that suits it.
+	BK_Block,
+	BK_ShopRow,
+	BK_Court,
+	BK_Terraces,
+	BK_Capsules,
+	BK_Stilts,
+	BK_Corner,
+	BK_Works,
+	BK_MachineHall,
+	BK_MarketHall,
+	BK_Grown,
+	BK_Small,
+
+	BK_Max,
+};
+
+
 struct SLayoutLot
 {
 	CInt32Rect		cRect;
 	uint16			uiBlock;
 	uint16			uiDistrict;
 	ELotUse			eUse;
+	EBuildingKind	eKind;
 	int32			iStoreys;	//0 where nothing is built.
 	ECitySide		eFront;		//The side its door is on.
 	ECityGround		eFrontRoad;

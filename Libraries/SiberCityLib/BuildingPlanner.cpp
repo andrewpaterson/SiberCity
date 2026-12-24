@@ -1,0 +1,836 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BuildingBuilder.h"
+#include "BuildingPlanner.h"
+
+
+#define TOWER_STOREYS		6	//A block higher than this is a tower on its podium, if there's room.
+#define STEPPED_STOREYS		14	//One higher than this is stepped in again.
+#define TOWER_INSET			2
+#define LOW_STOREYS			5	//The most of what isn't a tower,
+#define LOW_STOREYS_FRONT	3	//and with its street behind it.
+#define WING_DEPTH			4
+#define TERRACE_DEPTH		3
+#define POD_SIZE			2
+#define SHOP_WIDTH			5
+#define KIND_TRIES			6
+
+
+const SBuildingKind	gasBuildingKinds[BK_Max] =
+{
+	//							Front.	Deep.	Vacant,	park, car park.	Offices, data hall, hotel, shops, apartments, school, clinic, police, factory, warehouse, power station, yard.
+	{"any",						0,		0,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0}},
+	{"a plain block",			0,		0,		{1, 1, 1,				40, 30, 15, 12, 10,	50, 40, 60,	20, 35, 60,	1}},
+	{"a row of shops",			10,		8,		{0, 0, 0,				0, 0, 0, 42, 0,		0, 0, 0,	0, 0, 0,	0}},
+	{"flats round a court",		10,		10,		{0, 0, 0,				0, 0, 10, 0, 24,	50, 0, 0,	0, 0, 0,	0}},
+	{"terraces",				8,		10,		{0, 0, 0,				24, 0, 20, 4, 16,	0, 30, 0,	0, 0, 0,	0}},
+	{"capsules",				10,		10,		{0, 0, 0,				0, 0, 40, 0, 18,	0, 0, 0,	0, 0, 0,	0}},
+	{"on stilts",				10,		10,		{0, 0, 0,				22, 0, 0, 0, 15,	0, 30, 25,	0, 0, 0,	0}},
+	{"a corner tower",			12,		10,		{0, 0, 0,				24, 0, 25, 16, 0,	0, 0, 15,	0, 0, 0,	0}},
+	{"works",					12,		12,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	62, 30, 0,	0}},
+	{"a machine hall",			10,		11,		{0, 0, 0,				0, 70, 0, 0, 0,		0, 0, 0,	18, 35, 60,	0}},
+	{"a market hall",			12,		8,		{0, 0, 0,				0, 0, 0, 14, 0,		0, 0, 0,	0, 0, 0,	0}},
+	{"grown",					10,		10,		{0, 0, 0,				0, 0, 0, 14, 20,	0, 0, 0,	0, 0, 0,	0}},
+	{"a small one",				10,		10,		{0, 0, 0,				0, 0, 0, 10, 0,		0, 0, 15,	0, 8, 0,	0}},
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of these outlive it.  The cells are the layout's, row by row, with
+// nothing built on them yet, and there's a building for each of its lots.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayLotBuilding* pasBuildings)
+{
+	mpcLayout = pcLayout;
+	mpasCells = pasCells;
+	mpasBuildings = pasBuildings;
+	mpsLot = NULL;
+	mpsBuilding = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::Kill(void)
+{
+	mpasBuildings = NULL;
+	mpasCells = NULL;
+	mpcLayout = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lots are planned in turn, as a lot's kind is by what its neighbours
+// already are.  Its storeys become those of what's built.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::Plan(size uiLot)
+{
+	bool	bAlongX;
+	int32	i;
+
+	mpsLot = mpcLayout->GetLots()->Get(uiLot);
+	mpsBuilding = mpasBuildings->Get(uiLot);
+	memset(mpsBuilding, 0, sizeof(SLotBuilding));
+	mpsBuilding->eOpening = gasLotPlans[mpsLot->eUse].eFront;
+	if (mpsLot->iStoreys == 0)
+	{
+		return;
+	}
+
+	mcRandom.Init((uint32)(mpsLot->cRect.GetLeft() * 0x10001 + mpsLot->cRect.GetTop() * 769 + 5));
+	bAlongX = (mpsLot->eFront == CS_North) || (mpsLot->eFront == CS_South);
+	miLength = bAlongX ? mpsLot->cRect.GetWidth() : mpsLot->cRect.GetHeight();
+	miDepth = bAlongX ? mpsLot->cRect.GetHeight() : mpsLot->cRect.GetWidth();
+	mbStreetBehind = (mpsLot->eFront == CS_North) || (mpsLot->eFront == CS_West);
+	miStoreysMost = mbStreetBehind ? LOW_STOREYS_FRONT : LOW_STOREYS;
+	muiStyle = gasLotPlans[mpsLot->eUse].auiStyles[GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 1) & 3];
+
+	mpsBuilding->eKind = (mpsLot->eKind != BK_Any) ? mpsLot->eKind : PickKind(uiLot);
+	switch (mpsBuilding->eKind)
+	{
+	case BK_ShopRow:		PlanShopRow();		break;
+	case BK_Court:			PlanCourt();		break;
+	case BK_Terraces:		PlanTerraces();		break;
+	case BK_Capsules:		PlanCapsules();		break;
+	case BK_Stilts:			PlanStilts();		break;
+	case BK_Corner:			PlanCorner();		break;
+	case BK_Works:			PlanWorks();		break;
+	case BK_MachineHall:	PlanMachineHall();	break;
+	case BK_MarketHall:		PlanMarketHall();	break;
+	case BK_Grown:			PlanGrown();		break;
+	case BK_Small:			PlanSmall();		break;
+	default:				PlanBlock();		break;
+	}
+	PlaceCores();
+
+	mpsLot->iStoreys = 0;
+	for (i = 0; i < mpsBuilding->iUnits; i++)
+	{
+		mpsLot->iStoreys = Greater(mpsLot->iStoreys, mpsBuilding->asUnits[i].iStoreys);
+	}
+	mcRandom.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By its use's weights, again if a lot beside it is the same kind.
+//
+//////////////////////////////////////////////////////////////////////////
+EBuildingKind CBuildingPlanner::PickKind(size uiLot)
+{
+	int32	iKind;
+	int32	iTry;
+	int32	iSum;
+	int32	iPick;
+
+	iSum = 0;
+	for (iKind = 0; iKind < BK_Max; iKind++)
+	{
+		iSum += CanBe((EBuildingKind)iKind) ? gasBuildingKinds[iKind].aiWeights[mpsLot->eUse] : 0;
+	}
+
+	iKind = BK_Block;
+	for (iTry = 0; (iTry < KIND_TRIES) && (iSum > 0); iTry++)
+	{
+		iPick = mcRandom.Next(0, iSum - 1);
+		for (iKind = 0; iKind < BK_Max - 1; iKind++)
+		{
+			iPick -= CanBe((EBuildingKind)iKind) ? gasBuildingKinds[iKind].aiWeights[mpsLot->eUse] : 0;
+			if (iPick < 0)
+			{
+				break;
+			}
+		}
+		if (!HasNeighbourLike(uiLot, (EBuildingKind)iKind))
+		{
+			break;
+		}
+	}
+	return (EBuildingKind)iKind;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tower is always a block.  A corner building needs a corner of streets.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::CanBe(EBuildingKind eKind)
+{
+	if ((mpsLot->iStoreys > LOW_STOREYS) && (eKind != BK_Block))
+	{
+		return false;
+	}
+	if ((eKind == BK_Corner) && !IsRoadBeside(true) && !IsRoadBeside(false))
+	{
+		return false;
+	}
+	return (miLength >= gasBuildingKinds[eKind].iLengthLeast) && (miDepth >= gasBuildingKinds[eKind].iDepthLeast);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a lot no further than an alley's width from it is already the
+// same kind, with the same walls if it's a block.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::HasNeighbourLike(size uiLot, EBuildingKind eKind)
+{
+	SLayoutLot*	psOther;
+	SInt32Vec2	sPlace;
+	size		ui;
+
+	for (ui = 0; ui < uiLot; ui++)
+	{
+		psOther = mpcLayout->GetLots()->Get(ui);
+		if ((mpasBuildings->Get(ui)->iUnits > 0) && (mpasBuildings->Get(ui)->eKind == eKind) &&
+			(psOther->cRect.GetLeft() <= mpsLot->cRect.GetRight() + 3) && (psOther->cRect.GetRight() >= mpsLot->cRect.GetLeft() - 3) &&
+			(psOther->cRect.GetTop() <= mpsLot->cRect.GetBottom() + 3) && (psOther->cRect.GetBottom() >= mpsLot->cRect.GetTop() - 3))
+		{
+			sPlace.Init((psOther->cRect.GetLeft() + psOther->cRect.GetRight()) / 2, (psOther->cRect.GetTop() + psOther->cRect.GetBottom()) / 2);
+			if ((eKind != BK_Block) || (mpasCells->Get((size)sPlace.y * mpcLayout->GetWidth() + sPlace.x)->uiStyle == muiStyle))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the lot ends at a street, and not an alley, where its front
+// starts or, if bFar, where it ends.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::IsRoadBeside(bool bFar)
+{
+	SInt32Vec2	sPlace;
+
+	sPlace = GetPlace(bFar ? miLength : -1, 0);
+	return mpcLayout->IsInside(sPlace.x, sPlace.y) && (mpcLayout->GetGround(sPlace.x, sPlace.y) == CG_Pavement);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Any of them but iNot, which may be -1.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingPlanner::PickStyle(const uint8* puiStyles, int32 iStyles, int32 iNot)
+{
+	int32	i;
+
+	i = mcRandom.Next(0, iStyles - 1);
+	return puiStyles[(puiStyles[i] == iNot) ? (i + 1) % iStyles : i];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's set after this is of the new unit.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::AddUnit(int32 iDoorAlong)
+{
+	mpsBuilding->asUnits[mpsBuilding->iUnits].iDoorAlong = iDoorAlong;
+	mpsBuilding->iUnits++;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The city's cell so far along the lot's front and back from it.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CBuildingPlanner::GetPlace(int32 iAlong, int32 iBack)
+{
+	SInt32Vec2	sPlace;
+	CInt32Rect*	pcRect;
+
+	pcRect = &mpsLot->cRect;
+	switch (mpsLot->eFront)
+	{
+	case CS_North:	sPlace.Init(pcRect->GetLeft() + iAlong, pcRect->GetTop() + iBack);			break;
+	case CS_East:	sPlace.Init(pcRect->GetRight() - 1 - iBack, pcRect->GetTop() + iAlong);		break;
+	case CS_South:	sPlace.Init(pcRect->GetLeft() + iAlong, pcRect->GetBottom() - 1 - iBack);	break;
+	default:		sPlace.Init(pcRect->GetLeft() + iBack, pcRect->GetTop() + iAlong);			break;
+	}
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Builds on some of the lot, in place of what was there, as part of the
+// last unit.  What's outside the lot is left out.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::Set(int32 iAlong, int32 iBack, int32 iWide, int32 iDeep, int32 iLow, int32 iStoreys, uint8 uiStyle)
+{
+	SInt32Vec2	sPlace;
+	int32		iA;
+	int32		iB;
+
+	for (iB = Greater(iBack, 0); iB < Lesser(iBack + iDeep, miDepth); iB++)
+	{
+		for (iA = Greater(iAlong, 0); iA < Lesser(iAlong + iWide, miLength); iA++)
+		{
+			sPlace = GetPlace(iA, iB);
+			SetCell(sPlace.x, sPlace.y, iLow, iStoreys, uiStyle, mpsBuilding->iUnits - 1);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::SetCell(int32 x, int32 y, int32 iLow, int32 iStoreys, uint8 uiStyle, int32 iUnit)
+{
+	SBuiltCell*	psCell;
+
+	psCell = mpasCells->Get((size)y * mpcLayout->GetWidth() + x);
+	psCell->uiLow = (uint8)iLow;
+	psCell->uiStoreys = (uint8)iStoreys;
+	psCell->uiStyle = uiStyle;
+	psCell->uiUnit = (uint8)iUnit;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlaceCores(void)
+{
+	SBuiltCell*		psCell;
+	SBuildingUnit*	psUnit;
+	int32			x;
+	int32			y;
+	int32			i;
+
+	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+	{
+		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+		{
+			psCell = mpasCells->Get((size)y * mpcLayout->GetWidth() + x);
+			if (psCell->uiStoreys > 0)
+			{
+				psUnit = &mpsBuilding->asUnits[psCell->uiUnit];
+				psUnit->iStoreys = Greater(psUnit->iStoreys, (int32)psCell->uiStoreys);
+			}
+		}
+	}
+	for (i = 0; i < mpsBuilding->iUnits; i++)
+	{
+		if (mpsBuilding->asUnits[i].iStoreys > 1)
+		{
+			PlaceCore(i);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the unit is highest, in the middle of that as nearly as can be.
+// The flights run the way there's most room, with a floor at both ends,
+// and the lift is beside them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlaceCore(int32 iUnit)
+{
+	SBuildingUnit*	psUnit;
+	SInt32Vec2		sLow;
+	SInt32Vec2		sHigh;
+	SInt32Vec2		sBest;
+	int32			iBest;
+	int32			iFar;
+	int32			x;
+	int32			y;
+
+	psUnit = &mpsBuilding->asUnits[iUnit];
+	sLow.Init(mpcLayout->GetWidth(), mpcLayout->GetDepth());
+	sHigh.Init(0, 0);
+	for (y = mpsLot->cRect.GetTop(); y <= mpsLot->cRect.GetBottom() - UNIT_CORE; y++)
+	{
+		for (x = mpsLot->cRect.GetLeft(); x <= mpsLot->cRect.GetRight() - UNIT_CORE; x++)
+		{
+			if (IsCoreClear(x, y, iUnit))
+			{
+				sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y));
+				sHigh.Init(Greater(sHigh.x, x + UNIT_CORE), Greater(sHigh.y, y + UNIT_CORE));
+			}
+		}
+	}
+
+	iBest = INT32_MAX;
+	sBest.Init(0, 0);
+	for (y = sLow.y; y <= sHigh.y - UNIT_CORE; y++)
+	{
+		for (x = sLow.x; x <= sHigh.x - UNIT_CORE; x++)
+		{
+			iFar = Absolute(x + UNIT_CORE / 2 - (sLow.x + sHigh.x) / 2) + Absolute(y + UNIT_CORE / 2 - (sLow.y + sHigh.y) / 2);
+			if (IsCoreClear(x, y, iUnit) && (iFar < iBest))
+			{
+				iBest = iFar;
+				sBest.Init(x, y);
+			}
+		}
+	}
+	if (iBest == INT32_MAX)
+	{
+		return;
+	}
+
+	psUnit->bCore = true;
+	psUnit->sStair.Init(sBest.x + 1, sBest.y + 1);
+	if (sHigh.x - sLow.x >= sHigh.y - sLow.y)
+	{
+		psUnit->eStairSide = CS_West;
+		psUnit->sLift.Init(sBest.x + 1, sBest.y + 2);
+		psUnit->eLiftSide = CS_South;
+	}
+	else
+	{
+		psUnit->eStairSide = CS_North;
+		psUnit->sLift.Init(sBest.x + 2, sBest.y + 1);
+		psUnit->eLiftSide = CS_East;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the unit goes from the ground to its highest in every cell that
+// a core there has round it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::IsCoreClear(int32 x, int32 y, int32 iUnit)
+{
+	SBuiltCell*	psCell;
+	int32		i;
+
+	for (i = 0; i < UNIT_CORE * UNIT_CORE; i++)
+	{
+		psCell = mpasCells->Get((size)(y + i / UNIT_CORE) * mpcLayout->GetWidth() + x + i % UNIT_CORE);
+		if ((psCell->uiUnit != iUnit) || (psCell->uiLow != 0) || (psCell->uiStoreys != mpsBuilding->asUnits[iUnit].iStoreys))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Straight up from what its yards leave of the lot; a high one is a tower
+// on a podium, and the highest are stepped in again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanBlock(void)
+{
+	const SLotPlan*	psPlan;
+	CInt32Rect		cRect;
+	int32			iSide;
+	int32			iYard;
+	int32			iTier;
+	int32			x;
+	int32			y;
+
+	psPlan = &gasLotPlans[mpsLot->eUse];
+	AddUnit(miLength / 2);
+	cRect = mpsLot->cRect;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		iYard = psPlan->iSideYard;
+		iYard = (iSide == mpsLot->eFront) ? psPlan->iFrontYard : iYard;
+		iYard = (iSide == GetOppositeSide(mpsLot->eFront)) ? psPlan->iBackYard : iYard;
+		MoveSideIn(&cRect, (ECitySide)iSide, iYard);
+	}
+	mpsBuilding->acTiers[0] = cRect;
+	mpsBuilding->aiStoreys[0] = mpsLot->iStoreys;
+	mpsBuilding->iTiers = 1;
+
+	if ((psPlan->iPodium > 0) && (mpsLot->iStoreys > TOWER_STOREYS) && (cRect.GetWidth() >= BUILDING_NARROWEST + 2 * TOWER_INSET) && (cRect.GetHeight() >= BUILDING_NARROWEST + 2 * TOWER_INSET))
+	{
+		mpsBuilding->aiStoreys[0] = psPlan->iPodium;
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			MoveSideIn(&cRect, (ECitySide)iSide, TOWER_INSET);
+		}
+		mpsBuilding->acTiers[1] = cRect;
+		mpsBuilding->aiStoreys[1] = mpsLot->iStoreys;
+		mpsBuilding->iTiers = 2;
+		if ((mpsLot->iStoreys > STEPPED_STOREYS) && (cRect.GetWidth() >= BUILDING_NARROWEST + 2) && (cRect.GetHeight() >= BUILDING_NARROWEST + 2))
+		{
+			mpsBuilding->aiStoreys[1] = mpsLot->iStoreys * 2 / 3;
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				MoveSideIn(&cRect, (ECitySide)iSide, 1);
+			}
+			mpsBuilding->acTiers[2] = cRect;
+			mpsBuilding->aiStoreys[2] = mpsLot->iStoreys;
+			mpsBuilding->iTiers = 3;
+		}
+	}
+
+	for (iTier = 0; iTier < mpsBuilding->iTiers; iTier++)
+	{
+		for (y = mpsBuilding->acTiers[iTier].GetTop(); y < mpsBuilding->acTiers[iTier].GetBottom(); y++)
+		{
+			for (x = mpsBuilding->acTiers[iTier].GetLeft(); x < mpsBuilding->acTiers[iTier].GetRight(); x++)
+			{
+				SetCell(x, y, 0, mpsBuilding->aiStoreys[iTier], muiStyle, 0);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Narrow shops side by side, no two next to each other as high or with the
+// same walls.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanShopRow(void)
+{
+	static const uint8	auiStyles[] = {BS_RustedSheet, BS_RivetedPanels, BS_PanelBlock, BS_GlazedTile, BS_ConcreteSlab, BS_RibbedConcrete, BS_PatchedSheet, BS_CapsuleShell};
+	int32				iUnits;
+	int32				iUnit;
+	int32				iAlong;
+	int32				iWide;
+	int32				iStoreys;
+	int32				iLast;
+	uint8				uiStyle;
+
+	iUnits = Lesser(Greater(miLength / SHOP_WIDTH, 2), BUILDING_UNITS);
+	iAlong = 0;
+	iLast = 0;
+	uiStyle = 0;
+	for (iUnit = 0; iUnit < iUnits; iUnit++)
+	{
+		iWide = (miLength - iAlong) / (iUnits - iUnit);
+		if ((iUnit < iUnits - 1) && (iWide > UNIT_CORE) && (mcRandom.Next(0, 1) == 0))
+		{
+			iWide--;
+		}
+		iStoreys = Lesser(Greater(mpsLot->iStoreys + mcRandom.Next(-1, 1), 1), miStoreysMost);
+		if (iStoreys == iLast)
+		{
+			iStoreys = (iStoreys > 1) ? iStoreys - 1 : 2;
+		}
+		iLast = iStoreys;
+		uiStyle = PickStyle(auiStyles, sizeof(auiStyles), (iUnit == 0) ? -1 : uiStyle);
+		AddUnit(iAlong + iWide / 2);
+		Set(iAlong, 0, iWide, Greater(miDepth - mcRandom.Next(0, 3), UNIT_CORE), 0, iStoreys, uiStyle);
+		iAlong += iWide;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Wings round a court.  The court is on the side it's seen from: with the
+// street there it opens to it, and otherwise the wing on the street is in
+// front of the court and only one goes back from it, on the far side.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanCourt(void)
+{
+	static const uint8	auiStyles[] = {BS_PanelBlock, BS_RibbedConcrete, BS_RustedSheet, BS_ConcreteSlab};
+	uint8				uiStyle;
+	int32				iStoreys;
+
+	uiStyle = PickStyle(auiStyles, sizeof(auiStyles), -1);
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 2) + (mbStreetBehind ? 0 : mcRandom.Next(0, 1)), miStoreysMost);
+	AddUnit(miLength / 2);
+	if (mbStreetBehind)
+	{
+		Set(0, 0, miLength, WING_DEPTH, 0, Greater(iStoreys - 1, 1), uiStyle);
+		Set(0, 0, WING_DEPTH, miDepth, 0, iStoreys, uiStyle);
+		return;
+	}
+	Set(0, 0, WING_DEPTH, miDepth, 0, Greater(iStoreys - 1, 1), uiStyle);
+	if (miLength >= 2 * WING_DEPTH + BUILDING_NARROWEST)
+	{
+		Set(miLength - WING_DEPTH, 0, WING_DEPTH, miDepth, 0, Greater(iStoreys - 2, 1), uiStyle);
+	}
+	Set(0, miDepth - WING_DEPTH, miLength, WING_DEPTH, 0, iStoreys, uiStyle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each storey further back from the street than the one below it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanTerraces(void)
+{
+	static const uint8	auiStyles[] = {BS_ConcreteSlab, BS_RibbedConcrete, BS_GlazedTile, BS_PanelBlock};
+	uint8				uiStyle;
+	int32				iStoreys;
+	int32				iStep;
+
+	uiStyle = PickStyle(auiStyles, sizeof(auiStyles), -1);
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 3) + mcRandom.Next(0, 1), miStoreysMost);
+	AddUnit(miLength / 2);
+	for (iStep = 0; iStep < 3; iStep++)
+	{
+		Set(0, iStep * TERRACE_DEPTH, miLength, miDepth, 0, iStoreys - 2 + iStep, uiStyle);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Pods stacked round a plain tower for the stair, as high as they happen to
+// be, and some at the edges with nothing under them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanCapsules(void)
+{
+	int32	iStoreys;
+	int32	iHigh;
+	int32	iLow;
+	int32	iWide;
+	int32	iDeep;
+	int32	iAlong;
+	int32	iBack;
+	bool	bEdge;
+
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 3) + (mbStreetBehind ? 0 : mcRandom.Next(0, 1)), miStoreysMost);
+	AddUnit(miLength / 2);
+	for (iBack = 0; iBack < miDepth - 1; iBack += POD_SIZE)
+	{
+		iDeep = (iBack + POD_SIZE == miDepth - 1) ? POD_SIZE + 1 : POD_SIZE;
+		for (iAlong = 0; iAlong < miLength - 1; iAlong += POD_SIZE)
+		{
+			iWide = (iAlong + POD_SIZE == miLength - 1) ? POD_SIZE + 1 : POD_SIZE;
+			bEdge = (iAlong == 0) || (iBack == 0) || (iAlong + iWide >= miLength) || (iBack + iDeep >= miDepth);
+			iHigh = Greater(iStoreys - mcRandom.Next(0, 2), 2);
+			iLow = (bEdge && (mcRandom.Next(0, 99) < 35)) ? 1 : 0;
+			if ((iBack == 0) && (miLength / 2 >= iAlong - 1) && (miLength / 2 <= iAlong + iWide))
+			{
+				iLow = 0;	//The door is there.
+			}
+			Set(iAlong, iBack, iWide, iDeep, iLow, iHigh, BS_CapsuleShell);
+		}
+	}
+	Set(miLength / 2 - 2, miDepth / 2 - 2, UNIT_CORE, UNIT_CORE, 0, iStoreys, BS_RibbedConcrete);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ground storey is open but for the box the door and the stair are in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanStilts(void)
+{
+	static const uint8	auiStyles[] = {BS_RivetedPanels, BS_ConcreteSlab, BS_CapsuleShell, BS_RibbedConcrete};
+	uint8				uiStyle;
+	int32				iStoreys;
+
+	uiStyle = PickStyle(auiStyles, sizeof(auiStyles), -1);
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 2) + mcRandom.Next(0, 1), miStoreysMost);
+	mpsBuilding->eOpening = WO_Window;
+	AddUnit(miLength / 2);
+	Set(0, 0, miLength, miDepth, 1, iStoreys, uiStyle);
+	Set(miLength / 2 - 2, miDepth / 2 - 2, UNIT_CORE, UNIT_CORE, 0, iStoreys, uiStyle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Higher at the corner of the streets, with the very corner cut out at the
+// ground.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanCorner(void)
+{
+	static const uint8	auiStyles[] = {BS_GlazedTile, BS_ConcreteSlab, BS_RivetedPanels, BS_RibbedConcrete};
+	uint8				uiStyle;
+	int32				iStoreys;
+	bool				bFar;
+
+	uiStyle = PickStyle(auiStyles, sizeof(auiStyles), -1);
+	bFar = IsRoadBeside(true) && (!IsRoadBeside(false) || (mcRandom.Next(0, 1) == 0));
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 2), miStoreysMost - 1);
+	AddUnit(miLength / 2);
+	Set(0, 0, miLength, miDepth, 0, iStoreys, uiStyle);
+	iStoreys = Lesser(iStoreys + 2, miStoreysMost);
+	Set(bFar ? miLength - BUILDING_NARROWEST : 0, 0, BUILDING_NARROWEST, BUILDING_NARROWEST, 0, iStoreys, uiStyle);
+	Set(bFar ? miLength - 2 : 0, 0, 2, 2, 1, iStoreys, uiStyle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A long hall under a saw-toothed roof, with an office at one end of its
+// front and sheds against the side it's seen from.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanWorks(void)
+{
+	int32	iYard;
+	int32	iStoreys;
+
+	iYard = (miDepth >= BUILDING_NARROWEST * 2 + 1) ? 3 : 1;
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 1), miStoreysMost - 1);
+	mpsBuilding->eOpening = WO_Shutter;
+	AddUnit(miLength / 2);
+	Set(0, iYard, miLength - WING_DEPTH, miDepth - iYard, 0, iStoreys, BS_WorksPanels);
+	Set(miLength - WING_DEPTH, iYard + 1, WING_DEPTH, miDepth - iYard - 2 - mcRandom.Next(0, 2), 0, 1, BS_PatchedSheet);
+	Set(0, iYard, UNIT_CORE + 1, UNIT_CORE, 0, iStoreys + 1, BS_PanelBlock);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Low and nearly without windows, and higher down its middle where the
+// ducts are.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanMachineHall(void)
+{
+	static const uint8	auiStyles[] = {BS_ArmouredHall, BS_SheetSteel};
+	uint8				uiStyle;
+	int32				iYard;
+	int32				iStoreys;
+	int32				iMiddle;
+
+	uiStyle = PickStyle(auiStyles, sizeof(auiStyles), -1);
+	iYard = (miDepth >= BUILDING_NARROWEST * 2 + 1) ? 3 : 1;
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 1), 2);
+	iMiddle = Greater(miLength / 3, UNIT_CORE);
+	mpsBuilding->eOpening = WO_Shutter;
+	AddUnit(miLength / 2);
+	Set(0, iYard, miLength, miDepth - iYard, 0, iStoreys, uiStyle);
+	Set((miLength - iMiddle) / 2, iYard + 2, iMiddle, Greater(miDepth - iYard - 4, UNIT_CORE), 0, iStoreys + 1, BS_RivetedPanels);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A way right through it at the ground, with shops along both sides.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanMarketHall(void)
+{
+	static const uint8	auiStyles[] = {BS_WorksPanels, BS_RustedSheet, BS_GlazedTile};
+	uint8				uiStyle;
+	int32				iStoreys;
+
+	uiStyle = PickStyle(auiStyles, sizeof(auiStyles), -1);
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 2), miStoreysMost);
+	mpsBuilding->eOpening = WO_Shop;
+	AddUnit(miLength / 2);
+	Set(0, 0, miLength, miDepth, 0, iStoreys, uiStyle);
+	Set(miLength / 2 + 2, 0, 3, miDepth, 1, Greater(iStoreys - 1, 2), uiStyle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A plain old building that rooms and sheds have been added to, on its
+// roof and against its side.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanGrown(void)
+{
+	static const uint8	auiOld[] = {BS_ConcreteSlab, BS_PanelBlock, BS_RibbedConcrete};
+	static const uint8	auiNew[] = {BS_PatchedSheet, BS_RustedSheet, BS_CapsuleShell, BS_RivetedPanels};
+	int32				iStoreys;
+	int32				iTop;
+	int32				iWide;
+	int32				iDeep;
+	int32				i;
+
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 2), miStoreysMost - 1);
+	iTop = Lesser(iStoreys + 2, miStoreysMost);
+	iWide = miLength - 3;
+	iDeep = miDepth - 2;
+	AddUnit(miLength / 2);
+	Set(0, 0, iWide, iDeep, 0, iStoreys, PickStyle(auiOld, sizeof(auiOld), -1));
+	Set(iWide, 1, 3, 4, 0, 1, PickStyle(auiNew, sizeof(auiNew), -1));
+	Set(iWide, 5, 2, iDeep - 7, 0, Greater(iStoreys - 1, 1), PickStyle(auiNew, sizeof(auiNew), BS_PatchedSheet));
+	for (i = 0; i < 3; i++)
+	{
+		Set(mcRandom.Next(0, iWide - 3), mcRandom.Next(1, iDeep - 3), mcRandom.Next(2, 3), mcRandom.Next(2, 3), 0, iStoreys + 1, PickStyle(auiNew, sizeof(auiNew), -1));
+	}
+	Set(mcRandom.Next(1, iWide - UNIT_CORE - 1), iDeep - UNIT_CORE - 1, UNIT_CORE, UNIT_CORE, 0, iTop, BS_PatchedSheet);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A garage, a bar, a filling station or a pump house on its own in a yard.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanSmall(void)
+{
+	int32	iWide;
+	int32	iAlong;
+	int32	iWhich;
+
+	iWide = Lesser(mcRandom.Next(6, 8), miLength - 2);
+	iAlong = miLength / 2 - iWide / 2;
+	iWhich = mcRandom.Next(0, 3);
+	AddUnit(miLength / 2);
+	switch (iWhich)
+	{
+	case 0:
+		mpsBuilding->eOpening = WO_Shutter;
+		Set(iAlong, miDepth - 6, iWide, 5, 0, 1, BS_RivetedPanels);
+		Set(iAlong, miDepth - 6, UNIT_CORE, 5, 0, 2, BS_RivetedPanels);
+		break;
+	case 1:
+		mpsBuilding->eOpening = WO_Shop;
+		Set(iAlong, 1, iWide, 6, 0, 1, BS_GlazedTile);
+		Set(iAlong, 2, UNIT_CORE, 5, 0, 2, BS_PatchedSheet);
+		break;
+	case 2:
+		mpsBuilding->eOpening = WO_Shop;
+		Set(iAlong, miDepth - 5, iWide, 4, 0, 1, BS_CapsuleShell);
+		Set(1, 1, miLength - 2, Lesser(miDepth - 7, 5), 1, 1, BS_SheetSteel);
+		break;
+	default:
+		mpsBuilding->eOpening = WO_Window;
+		Set(iAlong, miDepth / 2 - 3, iWide, 6, 0, 1, BS_ArmouredHall);
+		Set(iAlong + 1, miDepth / 2 - 2, UNIT_CORE, UNIT_CORE, 0, 2, BS_ArmouredHall);
+		break;
+	}
+}

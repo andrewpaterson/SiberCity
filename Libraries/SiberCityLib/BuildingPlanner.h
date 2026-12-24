@@ -1,0 +1,144 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __BUILDING_PLANNER_H__
+#define __BUILDING_PLANNER_H__
+#include "BaseLib/StdRandom.h"
+#include "BuildingPatterns.h"
+
+
+#define BUILDING_TIERS		3
+#define BUILDING_NARROWEST	6	//Game cells.  Nothing is set back or stepped in to less than this.
+#define BUILDING_UNITS		6	//The most a building is divided into.
+#define UNIT_CORE			4	//Game cells each way that a stair and a lift need, with room round them.
+
+
+//What's built on a game cell of a lot.  Below uiLow there's only what holds the rest up.
+struct SBuiltCell
+{
+	uint8	uiStoreys;	//From the ground to its roof.  0 where nothing is.
+	uint8	uiLow;		//The first storey there is.  As many as uiStoreys is a roof and nothing under it.
+	uint8	uiStyle;
+	uint8	uiUnit;		//Of its building's units.
+};
+
+
+//Some of a building with walls between it and the rest, and a door of its own.
+struct SBuildingUnit
+{
+	int32		iDoorAlong;		//The place along the lot's front its door is in line with.
+	int32		iStoreys;		//The highest of its cells.
+	bool		bCore;			//It has a stair and a lift, from the ground to its top storey.
+	SInt32Vec2	sStair;			//The foot of the flights; the head is the next cell away from eStairSide.
+	ECitySide	eStairSide;
+	SInt32Vec2	sLift;
+	ECitySide	eLiftSide;
+};
+
+
+struct SLotBuilding
+{
+	EBuildingKind	eKind;
+	EWallOpening	eOpening;	//The ground storey's at the front, beside the door.
+	int32			iUnits;		//0 where nothing is built.
+	SBuildingUnit	asUnits[BUILDING_UNITS];
+
+	//A block's: each tier stands on the last and is within it.
+	int32			iTiers;
+	CInt32Rect		acTiers[BUILDING_TIERS];
+	int32			aiStoreys[BUILDING_TIERS];	//From the ground to each tier's top.
+};
+
+
+typedef CArrayTemplate<SLotBuilding>	CArrayLotBuilding;
+
+
+struct SBuildingKind
+{
+	const char*		szName;
+	int32			iLengthLeast;	//Of the lot's front, in game cells.
+	int32			iDepthLeast;
+	int32			aiWeights[LU_Max];
+};
+
+
+//Decides what's built on each lot: one of a number of kinds of building, each with a procedure of its own that says how the
+//lot is divided, how high each part of it is, its walls and what's left open.  CBuildingBuilder makes it.
+//
+//The city is only looked at from the south east.  A storey hides the 2.4 game cells behind it, so what a lot has in front
+//of its street, or of its own court, is kept low.
+class CBuildingPlanner
+{
+protected:
+	CCityLayout*				mpcLayout;
+	CArrayTemplate<SBuiltCell>*	mpasCells;		//The whole city's.
+	CArrayLotBuilding*			mpasBuildings;
+	CRandom						mcRandom;		//Each lot's is by its place.
+
+	//The lot being planned.
+	SLayoutLot*					mpsLot;
+	SLotBuilding*				mpsBuilding;
+	int32						miLength;		//Along its front, and
+	int32						miDepth;		//back from it.
+	int32						miStoreysMost;
+	bool						mbStreetBehind;	//Its street is on the far side of it, where the building would hide it.
+	uint8						muiStyle;		//One its use has.
+
+public:
+	void	Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayLotBuilding* pasBuildings);
+	void	Kill(void);
+
+	void	Plan(size uiLot);
+
+protected:
+	EBuildingKind	PickKind(size uiLot);
+	bool	CanBe(EBuildingKind eKind);
+	bool	HasNeighbourLike(size uiLot, EBuildingKind eKind);
+	bool	IsRoadBeside(bool bFar);
+	uint8	PickStyle(const uint8* puiStyles, int32 iStyles, int32 iNot);
+
+	void	AddUnit(int32 iDoorAlong);
+	void	Set(int32 iAlong, int32 iBack, int32 iWide, int32 iDeep, int32 iLow, int32 iStoreys, uint8 uiStyle);
+	void	SetCell(int32 x, int32 y, int32 iLow, int32 iStoreys, uint8 uiStyle, int32 iUnit);
+	SInt32Vec2	GetPlace(int32 iAlong, int32 iBack);
+	void	PlaceCores(void);
+	void	PlaceCore(int32 iUnit);
+	bool	IsCoreClear(int32 x, int32 y, int32 iUnit);
+
+	void	PlanBlock(void);
+	void	PlanShopRow(void);
+	void	PlanCourt(void);
+	void	PlanTerraces(void);
+	void	PlanCapsules(void);
+	void	PlanStilts(void);
+	void	PlanCorner(void);
+	void	PlanWorks(void);
+	void	PlanMachineHall(void);
+	void	PlanMarketHall(void);
+	void	PlanGrown(void);
+	void	PlanSmall(void);
+};
+
+
+extern const SBuildingKind	gasBuildingKinds[BK_Max];
+
+
+#endif // __BUILDING_PLANNER_H__
+

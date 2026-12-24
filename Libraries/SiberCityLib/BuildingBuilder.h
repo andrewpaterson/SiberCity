@@ -20,11 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __BUILDING_BUILDER_H__
 #define __BUILDING_BUILDER_H__
-#include "BuildingPatterns.h"
-
-
-#define BUILDING_TIERS		3
-#define BUILDING_NARROWEST	6	//Game cells.  Nothing is set back or stepped in to less than this.
+#include "BuildingPlanner.h"
 
 
 //How a use's lots are built on.
@@ -43,31 +39,15 @@ struct SLotPlan
 };
 
 
-//A lot's building: each tier stands on the last and is within it, so every cell of it is built from the ground up.
-struct SLotBuilding
-{
-	uint8			uiStyle;
-	bool			bCore;			//It has a stair and a lift, from the ground to its top storey.
-	int32			iTiers;			//0 where nothing is built.
-	CInt32Rect		acTiers[BUILDING_TIERS];
-	int32			aiStoreys[BUILDING_TIERS];	//From the ground to each tier's top.
-	SInt32Vec2		sStair;			//The foot of the flights; the head is the next cell away from eStairSide.
-	ECitySide		eStairSide;
-	SInt32Vec2		sLift;
-	ECitySide		eLiftSide;
-};
-
-
-typedef CArrayTemplate<SLotBuilding>	CArrayLotBuilding;
-
-
 //Puts a building on each lot from its use, its storeys and the side its front is on, and lays out the open ground of the
-//rest: parks, car parks, yards and vacant lots.
+//rest: parks, car parks, yards and vacant lots.  What kind of building it is, and where it's how high, is CBuildingPlanner's
+//to say.
 //
 //A storey is two levels, a floor and the walls round it, with no rooms: only a stair, a lift, columns and what the use
-//puts there as props.  The walls are where the building ends, so buildings side by side each have their own.
+//puts there as props.  The walls are where the building ends, so buildings side by side each have their own, and so do a
+//building's units.
 //
-//The outsides of the highest tier step back as they go up, a bay lower than the next, and what's left at each step is a
+//The outsides of a block's highest tier step back as they go up, a bay lower than the next, and what's left at each step is a
 //terrace with a fence round it.
 class CBuildingBuilder
 {
@@ -75,7 +55,7 @@ protected:
 	CCityLayout*										mpcLayout;
 	CCityGrid*											mpcGrid;
 	CArrayLotBuilding									masBuildings;	//One for each lot.
-	CArrayTemplate<uint8>								mauiStoreys;	//Built on each game cell.
+	CArrayTemplate<SBuiltCell>							masCells;		//What's on each game cell.
 	CHashMapTemplate<SBuildingFeatures, STurnedPattern>	mcMade;
 
 public:
@@ -86,12 +66,13 @@ public:
 	void			HangSigns(void);
 	SLotBuilding*	GetBuilding(size uiLot);
 	int32			GetStoreys(int32 x, int32 y);
+	int32			GetFloors(int32 x, int32 y);
+	bool			IsBuilt(int32 x, int32 y, int32 iStorey);
+	SBuildingUnit*	GetUnit(int32 x, int32 y);
 	int32			GetLevels(int32 x, int32 y);
 	bool			GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest);
 
 protected:
-	void			PlanBuilding(size uiLot);
-	void			PlaceCore(SLotBuilding* psBuilding);
 	void			StepBuilding(size uiLot);
 	int32			GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, ECitySide eSide, int32 iStoreys);
 	void			BuildColumn(int32 x, int32 y);
@@ -112,12 +93,18 @@ protected:
 	uint8			GetIndoorThing(int32 x, int32 y, int32 iStorey);
 
 	SLayoutLot*		GetLot(int32 x, int32 y);
+	SBuiltCell*		GetCell(int32 x, int32 y);
+	bool			IsSameUnit(int32 x, int32 y, int32 iOtherX, int32 iOtherY);
+	bool			IsAtFront(int32 x, int32 y);
+	bool			IsPost(int32 x, int32 y);
 	bool			IsNearCore(int32 x, int32 y);
 	bool			IsWay(int32 x, int32 y);
 };
 
 
-int32	GetChance(int32 x, int32 y, int32 iWhat);
+int32		GetChance(int32 x, int32 y, int32 iWhat);
+ECitySide	GetOppositeSide(ECitySide eSide);
+void		MoveSideIn(CInt32Rect* pcRect, ECitySide eSide, int32 iCells);
 
 
 extern const SLotPlan	gasLotPlans[];

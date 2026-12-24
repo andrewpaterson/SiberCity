@@ -309,6 +309,10 @@ enum EFineKind
 	//Added since, of any of these.
 	FK_CyanLitGlassPane,
 	FK_BlindLitGlassPane,
+	FK_CapsuleShell,
+	FK_RibbedConcrete,
+	FK_PatchedSheet,
+	FK_WorksPanel,
 
 	FK_Max,
 };

@@ -60,6 +60,9 @@
     <ClCompile Include="BuildingPatterns.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="BuildingPlanner.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="ChangingPictures.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -180,6 +183,9 @@
       <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="BuildingPatterns.h">
+      <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingPlanner.h">
       <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="ChangingPictures.h">

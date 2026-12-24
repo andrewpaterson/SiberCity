@@ -47,6 +47,10 @@ public:
 	void	Kill(void);
 
 	void	Make(uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE, int32 iRelief = CITY_RELIEF);
+	void	MakeKinds(uint32 uiSeed);
+
+protected:
+	void	Build(uint32 uiSeed, int32 iRelief);
 };
 
 

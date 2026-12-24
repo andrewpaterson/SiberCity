@@ -71,6 +71,9 @@ static const SFanPlace		gasFanPlaces[] =
 	{"glazed tile",		20.0f,	48.0f,	11.5f},
 	{"sheet steel",		18.5f,	49.0f,	14.0f},
 	{"armoured hall",	19.5f,	48.0f,	11.5f},
+	{"capsule shell",	19.7f,	47.7f,	12.5f},
+	{"ribbed concrete",	20.0f,	47.3f,	12.5f},
+	{"patched sheet",	20.7f,	48.0f,	14.0f},
 };
 
 
@@ -476,7 +479,7 @@ void CFacades::TurnFans(int32 iTurn)
 //////////////////////////////////////////////////////////////////////////
 size CFacades::NumFacades(void) const { return masFacades.NumElements(); }
 size CFacades::NumGrounds(void) const { return masGrounds.NumElements(); }
-size NumBuildingStyles(void) { return BUILDING_STYLES; }
+size NumBuildingStyles(void) { return BS_Max; }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOOR_HEAD_Z			3
 
 
-const SBuildingStyle	gasBuildingStyles[BUILDING_STYLES] =
+const SBuildingStyle	gasBuildingStyles[BS_Max] =
 {
 	{"concrete slab",	FK_Concrete,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_Carpet,			FK_RoofGravel,		FK_CopingStone},
 	{"glass tower",		FK_MirroredGlass,			FK_SteelGirder,		FK_MirroredGlass,	WS_Curtain,	FK_Carpet,			FK_RoofGravel,		FK_SteelGirder},
@@ -36,6 +36,10 @@ const SBuildingStyle	gasBuildingStyles[BUILDING_STYLES] =
 	{"glazed tile",		FK_GlazedTile,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofingFelt,		FK_GlazedTile},
 	{"sheet steel",		FK_CorrugatedSteel,			FK_SteelGirder,		FK_WiredGlass,		WS_Slot,	FK_Concrete,		FK_CorrugatedSteel,	FK_SteelGirder},
 	{"armoured hall",	FK_RivetedPlate,			FK_VentGrille,		FK_GlassBlock,		WS_Slot,	FK_RaisedFloorTile,	FK_RoofGravel,		FK_RivetedPlate},
+	{"capsule shell",	FK_CapsuleShell,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_CapsuleShell,	FK_CapsuleShell},
+	{"ribbed concrete",	FK_RibbedConcrete,			FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofGravel,		FK_RibbedConcrete},
+	{"patched sheet",	FK_PatchedSheet,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_WoodenFloor,		FK_CorrugatedSteel,	FK_SteelGirder},
+	{"works panels",	FK_WorksPanel,				FK_SteelGirder,		FK_WiredGlass,		WS_Curtain,	FK_Concrete,		FK_CorrugatedSteel,	FK_SteelGirder},
 };
 
 
@@ -195,6 +199,32 @@ void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A tooth is two game cells, going up a fine cell in every three to the
+// east, and then straight down in glass.  Its ends are the wall's.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeSawTooth(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const SBuildingStyle* psStyle)
+{
+	int32	i;
+	int32	iTop;
+
+	for (i = 0; i < PATTERN_SIZE; i++)
+	{
+		iTop = 2 + (i + ((psFeatures->uiThing == RT_SawHigh) ? PATTERN_SIZE : 0)) / 3;
+		FillPattern(psPattern, i, 0, 1, i + 1, 8, iTop, psStyle->uiWall);
+		FillPattern(psPattern, i, 0, iTop - 1, i + 1, 8, iTop, psStyle->uiRoof);
+	}
+	if (psFeatures->uiThing == RT_SawHigh)
+	{
+		FillPattern(psPattern, 7, 0, 2, 8, 8, 6, FK_WiredGlass);
+		FillPattern(psPattern, 7, 0, 2, 8, 1, 6, psStyle->uiFrame);
+		FillPattern(psPattern, 7, 0, 6, 8, 8, 7, psStyle->uiParapet);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
@@ -205,6 +235,11 @@ void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 
 	psStyle = &gasBuildingStyles[psFeatures->uiStyle];
 	FillPattern(psPattern, 0, 0, 0, 8, 8, 1, FK_FloorSlab);
+	if ((psFeatures->uiThing == RT_SawLow) || (psFeatures->uiThing == RT_SawHigh))
+	{
+		MakeSawTooth(psFeatures, psPattern, psStyle);
+		return;
+	}
 	FillPattern(psPattern, 0, 0, 1, 8, 8, 2, psStyle->uiRoof);
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
@@ -327,6 +362,10 @@ void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	{
 		FillSide(psPattern, eSide, 0, 8, 0, 1, 1, 2, FK_PaintedRoadLine);
 	}
+	else if (psFeatures->uiThing == YT_Post)
+	{
+		FillPattern(psPattern, 3, 3, 2, 5, 5, PATTERN_SIZE, FK_ConcreteColumn);
+	}
 	else if (psFeatures->uiThing == YT_Weeds)
 	{
 		FillPattern(psPattern, 4, 1, 1, 7, 3, 2, FK_Moss);
@@ -369,6 +408,9 @@ void MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	case BP_Yard:
 		MakeYard(psFeatures, psPattern);
 		break;
+	case BP_Post:
+		FillPattern(psPattern, 3, 3, 0, 5, 5, PATTERN_SIZE, FK_ConcreteColumn);
+		break;
 	}
 }
 
@@ -382,8 +424,8 @@ void MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 bool GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiTurn)
 {
 	static const uint16	auiIndoors[] = {PR_Max, PR_Max, PR_TerminalDesk, PR_Mainframe, PR_TapeDrive, PR_Shelf, PR_Bunk, PR_Machine, PR_IndoorBench, PR_Crates};
-	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max};
-	static const uint16	auiYards[] = {PR_Max, PR_Tree, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum};
+	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max, PR_Max, PR_Max};
+	static const uint16	auiYards[] = {PR_Max, PR_Tree, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum, PR_Max};
 
 	*puiProp = PR_Max;
 	*puiTurn = 0;

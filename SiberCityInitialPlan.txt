@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N4 and N12's first row done; then N5 to N11); then the indoor props; then whichever of the later steps the user chooses
+Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N5 and N12's first row done; then N6 to N11); then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -363,6 +363,10 @@ Each step is finished and committed before the next, so it can stop anywhere. No
     kinds. A sheet with every kind side by side is made to look at, before the city is filled with them.
   - Tested as buildings are now: a door that's reached, a stair to every storey, nothing in the air, and as few patterns
     as can be. Fewer homes mean fewer people than 20,000.
+  - Done 2026-12-24, 5 generations for four new walls (capsule shell, ribbed concrete, patched sheet, works panels).
+    `CBuildingPlanner` has a procedure for each kind, and `MakeCity --make kinds` draws every one of them, facing both
+    ways. The parts that N6 and N10 build aren't on them yet: galleries, sign towers, chimneys, tanks and ducts. 961
+    patterns where there were 652. A vehicle that waits long to turn right is now let go first.
 - N6. What stands out from the buildings, or crosses between them (you, 2026-12-24: the outdoors is still barren and
   repetitive). Hung on a wall as the signs are, so that no wall is painted again:
   - Balconies on flats, steel and a cell deep, with washing, plants, an air conditioner or a dish.

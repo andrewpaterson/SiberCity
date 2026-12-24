@@ -131,7 +131,7 @@ void CCityRecords::MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* 
 	{
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
 		{
-			iFloor += pcBuildings->GetStoreys(x, y);
+			iFloor += pcBuildings->GetFloors(x, y);
 		}
 	}
 	psPeople = &gasLotPeople[psLot->eUse];
@@ -209,8 +209,8 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 					if (uiLot != CITY_NONE)
 					{
 						psPeople = &gasLotPeople[pcLayout->GetLots()->Get(uiLot)->eUse];
-						iHomes += (psPeople->iCellsEachHome > 0) ? pcBuildings->GetStoreys(x, y) * 256 / psPeople->iCellsEachHome : 0;
-						iJobs += (psPeople->iCellsEachJob > 0) ? pcBuildings->GetStoreys(x, y) * 256 / psPeople->iCellsEachJob : 0;
+						iHomes += (psPeople->iCellsEachHome > 0) ? pcBuildings->GetFloors(x, y) * 256 / psPeople->iCellsEachHome : 0;
+						iJobs += (psPeople->iCellsEachJob > 0) ? pcBuildings->GetFloors(x, y) * 256 / psPeople->iCellsEachJob : 0;
 					}
 				}
 			}
