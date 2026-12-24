@@ -190,7 +190,8 @@ void CPropPictures::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A picture for each of its turns that doesn't look like one before it.
+// A picture for each of its turns that doesn't look like one before it,
+// and is ever seen.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPropPictures::AddProp(uint16 uiProp)
@@ -205,10 +206,15 @@ void CPropPictures::AddProp(uint16 uiProp)
 	psShape = mpcProps->Get(uiProp);
 	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 	{
+		if (IsHung(uiProp) && ((uiTurn == CS_East) || (uiTurn == CS_South)))
+		{
+			maauiPictures[uiProp][uiTurn] = maauiPictures[uiProp][CS_North];	//The wall would be in front of it.
+			continue;
+		}
 		bSame = false;
 		for (uiSame = 0; !bSame && (uiSame < uiTurn); uiSame++)
 		{
-			bSame = true;
+			bSame = !IsHung(uiProp) || (uiSame == CS_North);
 			for (i = 0; bSame && (i < (int32)PATTERN_CELLS * psShape->iLevels); i++)
 			{
 				bSame = mpcProps->GetKind(uiProp, uiTurn, i & (PATTERN_SIZE - 1), (i >> PATTERN_SHIFT) & (PATTERN_SIZE - 1), i >> (2 * PATTERN_SHIFT)) ==

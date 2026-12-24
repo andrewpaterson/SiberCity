@@ -70,6 +70,7 @@ public:
 	bool			IsBuilt(int32 x, int32 y, int32 iStorey);
 	SBuildingUnit*	GetUnit(int32 x, int32 y);
 	int32			GetLevels(int32 x, int32 y);
+	bool			IsWay(int32 x, int32 y);
 	bool			GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest);
 
 protected:
@@ -98,7 +99,6 @@ protected:
 	bool			IsAtFront(int32 x, int32 y);
 	bool			IsPost(int32 x, int32 y);
 	bool			IsNearCore(int32 x, int32 y);
-	bool			IsWay(int32 x, int32 y);
 };
 
 

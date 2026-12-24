@@ -121,6 +121,7 @@ void CChangingPictures::Init(CPictureStore* pcStore, CPropTable* pcProps)
 		psPicture->bLookedAt = false;
 		psPicture->eChange = PC_None;
 		psPicture->iFrames = 0;
+		psPicture->iLate = 0;
 		psPicture->asPixels.Init();
 		psPicture->asColours.Init();
 	}
@@ -263,12 +264,21 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PR_TrafficLight:	psPicture->eChange = PC_TrafficLight;	psPicture->iFrames = 1 + TL_Red + 1;		break;
 	case PR_Antenna:		psPicture->eChange = PC_Beacon;			psPicture->iFrames = 2;						break;
 	default:
-		if (psProp->uiProp < PR_Sign)
+		if ((psProp->uiProp >= PR_BigScreen) && (psProp->uiProp < PR_Walkway))
+		{
+			psPicture->eChange = PC_Show;
+			psPicture->iFrames = SCREEN_SHOWS + 1;
+			psPicture->iLate = (psProp->uiProp - PR_BigScreen) / 2 * SHOW_TICKS / SCREEN_SHOWS;
+		}
+		else if ((psProp->uiProp >= PR_Sign) || ((psProp->uiProp >= PR_BladeSign) && (psProp->uiProp < PR_BigScreen)))
+		{
+			psPicture->eChange = PC_Neon;
+			psPicture->iFrames = 1 + NEON_LETTERS;
+		}
+		else
 		{
 			return;
 		}
-		psPicture->eChange = PC_Neon;
-		psPicture->iFrames = 1 + NEON_LETTERS;
 		break;
 	}
 
@@ -282,6 +292,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Neon:			MakeNeon(acFrames);				break;
 	case PC_Fan:			TurnTopFan(acFrames, psProp);	break;
 	case PC_Screen:			MakeScreen(acFrames);			break;
+	case PC_Show:			MakeShow(acFrames, psProp);		break;
 	case PC_TrafficLight:	MakeTrafficLight(acFrames);		break;
 	default:				MakeBeacon(acFrames);			break;
 	}
@@ -345,7 +356,7 @@ void CChangingPictures::AddFrames(SChangingPicture* psPicture, CColourPicture* p
 //
 // The second frame is out: its letters are dark, and its board isn't lit
 // by them.  Each after it has one more part of its letters on, from the
-// left.
+// left, or from the top of a sign that hangs upright.
 //
 //////////////////////////////////////////////////////////////////////////
 void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
@@ -354,6 +365,8 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 	int32	iLetters;	//Brighter than this: the upper third of how bright it gets.
 	int32	iLeft;
 	int32	iRight;
+	int32	iTop;
+	int32	iBottom;
 	int32	iPart;
 	int32	i;
 	int32	x;
@@ -370,6 +383,8 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 	iLetters = iLetters * 7 / 10;
 	iLeft = pacFrames[0].GetWidth();
 	iRight = 0;
+	iTop = pacFrames[0].GetHeight();
+	iBottom = 0;
 	for (y = 0; y < pacFrames[0].GetHeight(); y++)
 	{
 		for (x = 0; x < pacFrames[0].GetWidth(); x++)
@@ -378,6 +393,8 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 			{
 				iLeft = Lesser(iLeft, x);
 				iRight = Greater(iRight, x + 1);
+				iTop = Lesser(iTop, y);
+				iBottom = Greater(iBottom, y + 1);
 			}
 		}
 	}
@@ -395,7 +412,7 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 				}
 				if (GetMost(sColour) > iLetters)
 				{
-					iPart = (x - iLeft) * NEON_LETTERS / Greater(iRight - iLeft, 1);
+					iPart = (iBottom - iTop > iRight - iLeft) ? (y - iTop) * NEON_LETTERS / (iBottom - iTop) : (x - iLeft) * NEON_LETTERS / Greater(iRight - iLeft, 1);
 					pacFrames[i].Set(x, y, (iPart < i - 1) ? sColour : DimColour(sColour, 38));
 				}
 				else if (GetMost(sColour) - GetLeast(sColour) > 25)
@@ -434,6 +451,50 @@ void CChangingPictures::MakeScreen(CColourPicture* pacFrames)
 				{
 					pacFrames[i].Set(x, y, DimColour(sColour, 32));
 				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The other pictures of the same half of a screen, and bars of them all but
+// dark.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeShow(CColourPicture* pacFrames, SPropPicture* psProp)
+{
+	CPropPictures*	pcProps;
+	SPropPicture*	psOther;
+	int32			iShow;
+	int32			i;
+	int32			x;
+	int32			y;
+
+	pcProps = mpcStore->GetPropPictures();
+	iShow = psProp->uiProp - PR_BigScreen;
+	for (i = 1; i < SCREEN_SHOWS; i++)
+	{
+		psOther = pcProps->Get(pcProps->Find((uint16)(PR_BigScreen + (iShow + i * 2) % (SCREEN_SHOWS * 2)), psProp->uiTurn));
+		for (y = 0; y < pacFrames[i].GetHeight(); y++)
+		{
+			for (x = 0; x < pacFrames[i].GetWidth(); x++)
+			{
+				if ((pacFrames[0].Get(x, y) != COLOUR_CLEAR) && (psOther->cColours.Get(x, y) != COLOUR_CLEAR))
+				{
+					pacFrames[i].Set(x, y, psOther->cColours.Get(x, y));
+				}
+			}
+		}
+	}
+	for (y = 0; y < pacFrames[SCREEN_SHOWS].GetHeight(); y++)
+	{
+		for (x = 0; x < pacFrames[SCREEN_SHOWS].GetWidth(); x++)
+		{
+			if ((pacFrames[0].Get(x, y) != COLOUR_CLEAR) && (GetMost(pacFrames[0].Get(x, y)) > 95))
+			{
+				pacFrames[SCREEN_SHOWS].Set(x, y, DimColour(pacFrames[0].Get(x, y), ((y / 5) & 1) ? 30 : 55));
 			}
 		}
 	}

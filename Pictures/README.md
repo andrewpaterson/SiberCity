@@ -16,6 +16,9 @@ frame, with the ground at row 57. Each is recoloured for several people, by `gas
 `gasPersonBodies` there says which of a sheet's colours are cloth, lights, lenses, hair or hat, and skin.
 The others are the same people standing, which their walks were animated from; the city doesn't read those.
 
+What hangs on a wall has only two turns on its sheet, for walls that face south and east, as no others are seen. A big
+screen is two props, its left half and its right, and each of its pictures is the next one's next.
+
 `Vehicles` holds each vehicle as it goes round a corner, the eight ways between the four its props are painted in, 30
 degrees apart: 544 by 272, 4 boxes by 2 of 136 by 136, with the middle of the vehicle on the road at (68, 92) of each.
 They're the props' own pictures laid on a smooth model of the vehicle and seen again from there, so when a vehicle's prop

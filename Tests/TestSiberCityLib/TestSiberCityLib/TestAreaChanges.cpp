@@ -77,7 +77,7 @@ void CheckChangingProp(CChangingPictures* pcPictures, CPictureStore* pcStore, ui
 		}
 		iStill += (iChanged > 0) ? 0 : 1;
 	}
-	AssertTrue(iStill <= ((eChange == PC_Fan) ? 3 : 0));		//A guide's fan is the same after some of a turn.
+	AssertTrue(iStill <= ((eChange == PC_Fan) ? 3 : ((eChange == PC_Show) ? SCREEN_SHOWS - 1 : 0)));		//A guide's fan is the same after some of a turn, and all its shows are.
 }
 
 
@@ -96,9 +96,14 @@ void TestChangingProps(CCityMaker* pcMaker)
 	CheckChangingProp(&cPictures, &cStore, PR_PublicTerminal, PC_Screen, 1 + SCREEN_FRAMES);
 	CheckChangingProp(&cPictures, &cStore, PR_Sign, PC_Neon, 1 + NEON_LETTERS);
 	CheckChangingProp(&cPictures, &cStore, PR_Sign + PROP_SIGNS - 1, PC_Neon, 1 + NEON_LETTERS);
+	CheckChangingProp(&cPictures, &cStore, PR_BladeSign, PC_Neon, 1 + NEON_LETTERS);
+	CheckChangingProp(&cPictures, &cStore, PR_TallSign + PROP_TALL_SIGNS - 1, PC_Neon, 1 + NEON_LETTERS);
+	CheckChangingProp(&cPictures, &cStore, PR_BigScreen, PC_Show, SCREEN_SHOWS + 1);
+	CheckChangingProp(&cPictures, &cStore, PR_BigScreen + 2 * SCREEN_SHOWS - 1, PC_Show, SCREEN_SHOWS + 1);
 	CheckChangingProp(&cPictures, &cStore, PR_AirConditioner, PC_Fan, FAN_TURNS);
 	AssertTrue(cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_Bin, 0)) == NULL);
 	AssertTrue(cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_Tree, 0)) == NULL);
+	AssertTrue(cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_Balcony, 0)) == NULL);
 	cPictures.Kill();
 	cStore.Kill();
 }

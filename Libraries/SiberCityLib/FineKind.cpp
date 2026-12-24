@@ -117,10 +117,10 @@ const SFineKind	gasFineKinds[] =
 	{FK_StairStep,						"stair step",						47,	64,	67,	FC_Stair,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_Ramp,							"ramp",								32,	45,	50,	FC_Stair,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_EscalatorTread,					"escalator tread",					30,	44,	50,	FC_Stair,		KIND_SOLID | KIND_WALKABLE, 0},
-	{FK_FireEscapeStep,					"fire escape step",					11,		16,		22,		FC_Stair,		KIND_SOLID | KIND_WALKABLE | KIND_SEE_THROUGH, 0},
+	{FK_FireEscapeStep,					"fire escape step",					52,		70,		72,		FC_Stair,		KIND_SOLID | KIND_WALKABLE | KIND_SEE_THROUGH, 0},
 	{FK_LadderRung,						"ladder rung",						16,		23,		29,		FC_Stair,		KIND_SOLID | KIND_SEE_THROUGH | KIND_USED, 0},
-	{FK_Railing,						"railing",							30,		44,		50,	FC_Barrier,		KIND_SOLID | KIND_SEE_THROUGH, 0},
-	{FK_CatwalkGrating,					"catwalk grating",					14,		21,		27,		FC_Stair,		KIND_SOLID | KIND_WALKABLE | KIND_SEE_THROUGH, 0},
+	{FK_Railing,						"railing",							66,		86,		84,	FC_Barrier,		KIND_SOLID | KIND_SEE_THROUGH, 0},
+	{FK_CatwalkGrating,					"catwalk grating",					40,		56,		60,		FC_Stair,		KIND_SOLID | KIND_WALKABLE | KIND_SEE_THROUGH, 0},
 
 	//Street furniture.
 	{FK_Pole,							"pole",								17,		25,		31,		FC_Pole,		KIND_SOLID, 0},

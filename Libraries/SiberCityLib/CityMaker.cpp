@@ -18,7 +18,7 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "BuildingBuilder.h"
+#include "BuildingFittings.h"
 #include "CityMaker.h"
 
 
@@ -147,6 +147,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	CStreetBuilder		cStreets;
 	CBuildingBuilder	cBuildings;
 	CGroundMaker		cGround;
+	CBuildingFittings	cFittings;
 
 	mcPatterns.Init();
 	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
@@ -168,6 +169,9 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	}
 	miRelief = cGround.GetRelief();
 	cBuildings.HangSigns();
+	cFittings.Init(&mcLayout, &cBuildings, &mcGrid);
+	cFittings.HangAll();
+	cFittings.Kill();
 
 	mcRoads.Make(&mcLayout);
 	mcRecords.Make(&mcLayout, &cBuildings, &cGround, &mcRoads);

@@ -26,6 +26,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define PROP_LEVELS		3		//As high as a lamp post.
 #define PROP_SIGNS		16		//Shops' signs: all one shape, each with its own picture.
+#define PROP_BLADE_SIGNS	4
+#define PROP_TALL_SIGNS		3
+#define SCREEN_SHOWS		6		//The pictures a big screen shows in turn.
 
 
 //What stands in the city and is no part of it.  The numbers are the city's file's: a new one goes before the signs only
@@ -74,6 +77,30 @@ enum EProp
 	PR_IndoorBench,
 	PR_Crates,
 
+	PR_Balcony,			//The first that's hung on a wall.
+	PR_BalconyPlants,
+	PR_BalconyWashing,
+	PR_BalconyCooler,
+	PR_Gallery,			//One in each game cell along a wall.
+	PR_GalleryCorner,
+	PR_FireEscape,		//A storey of it, that another goes on.
+	PR_WallCooler,
+	PR_AwningStriped,
+	PR_AwningCanvas,
+	PR_AwningSteel,
+	PR_WallDuct,
+	PR_WallCables,
+	PR_LoadingDock,
+	PR_BladeSign,		//The first of PROP_BLADE_SIGNS.
+	PR_TallSign = PR_BladeSign + PROP_BLADE_SIGNS,
+	PR_BigScreen = PR_TallSign + PROP_TALL_SIGNS,	//Left half and then right, of each of SCREEN_SHOWS.
+
+	PR_Walkway = PR_BigScreen + 2 * SCREEN_SHOWS,	//Its length of a game cell, as are the next two.
+	PR_CoveredBridge,
+	PR_CablesAcross,
+	PR_Chimney,			//One goes on another.
+	PR_Tank,
+
 	PR_Sign,			//The first of PROP_SIGNS.
 
 	PR_Max = PR_Sign + PROP_SIGNS,
@@ -115,6 +142,7 @@ protected:
 
 
 bool	IsVehicle(uint16 uiProp);
+bool	IsHung(uint16 uiProp);
 uint16	GetOtherHalf(uint16 uiVehicle);
 void	MakePropCells(uint16 uiProp, SFinePattern* pasLevels);
 

@@ -144,7 +144,7 @@ struct SCityProp
 	uint8		uiColumn;		//x + y * REGION_SIZE in the region.
 	uint8		uiProp;
 	uint8		uiPlace;		//Where in the game cell the north west of what it stands on is, and its turn: PROP_PLACE_...
-	uint8		uiLevel;		//Of the column, and
+	uint8		uiLevel;		//Of the column, or as if it had more where it hangs over it, and
 	uint8		uiHeight;		//how many fine cells up in it, and which way the rest of it is: PROP_HEIGHT_...
 	uint8		uiState;		//The simulation's.
 };
@@ -168,7 +168,8 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			5
+#define CITY_FILE_VERSION			6
+#define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
 

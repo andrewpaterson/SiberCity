@@ -63,6 +63,44 @@ static const char*	gaszPropNames[PR_Sign] =
 	"machine",
 	"indoor bench",
 	"crates",
+	"balcony",
+	"balcony plants",
+	"balcony washing",
+	"balcony cooler",
+	"gallery",
+	"gallery corner",
+	"fire escape",
+	"wall cooler",
+	"awning striped",
+	"awning canvas",
+	"awning steel",
+	"wall duct",
+	"wall cables",
+	"loading dock",
+	"blade sign one",
+	"blade sign two",
+	"blade sign three",
+	"blade sign four",
+	"tall sign one",
+	"tall sign two",
+	"tall sign three",
+	"screen one left",
+	"screen one right",
+	"screen two left",
+	"screen two right",
+	"screen three left",
+	"screen three right",
+	"screen four left",
+	"screen four right",
+	"screen five left",
+	"screen five right",
+	"screen six left",
+	"screen six right",
+	"walkway",
+	"covered bridge",
+	"cables across",
+	"chimney",
+	"tank",
 };
 
 
@@ -425,8 +463,207 @@ static void MakeIndoorProp(uint16 uiProp, SFinePattern* pasLevels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// FillPattern for what's higher than a level.
 //
 //////////////////////////////////////////////////////////////////////////
+static void FillLevels(SFinePattern* pasLevels, int32 iLeft, int32 iTop, int32 iBottom, int32 iRight, int32 iLow, int32 iHigh, uint16 uiKind)
+{
+	int32	i;
+
+	for (i = 0; i < PROP_LEVELS; i++)
+	{
+		if ((iBottom < (i + 1) * PATTERN_SIZE) && (iHigh > i * PATTERN_SIZE))
+		{
+			FillPattern(&pasLevels[i], iLeft, iTop, Greater(iBottom - i * PATTERN_SIZE, 0), iRight, iLow, Lesser(iHigh - i * PATTERN_SIZE, PATTERN_SIZE), uiKind);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A steel floor out from a storey's, with ribbed sheet round it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeBalcony(SFinePattern* psCells)
+{
+	FillPattern(psCells, 0, 0, 0, 8, 5, 1, FK_SteelGirder);
+	FillPattern(psCells, 0, 0, 1, 1, 5, 5, FK_CorrugatedSteel);
+	FillPattern(psCells, 7, 0, 1, 8, 5, 5, FK_CorrugatedSteel);
+	FillPattern(psCells, 0, 4, 1, 8, 5, 5, FK_CorrugatedSteel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What hangs on the wall that's to the north of its game cell, from the
+// bottom of a storey or wherever it's put.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeHungProp(uint16 uiProp, SFinePattern* pasLevels)
+{
+	SFinePattern*	psCells;
+	int32			i;
+
+	psCells = &pasLevels[0];
+	if (uiProp >= PR_BigScreen)
+	{
+		FillLevels(pasLevels, 0, 0, 0, 8, 1, 24, FK_SteelGirder);
+		if (((uiProp - PR_BigScreen) & 1) == 0)
+		{
+			FillLevels(pasLevels, 1, 0, 1, 8, 1, 23, FK_WallOfCRTs);
+		}
+		else
+		{
+			FillLevels(pasLevels, 0, 0, 1, 7, 1, 23, FK_WallOfCRTs);
+		}
+		return;
+	}
+	if (uiProp >= PR_TallSign)
+	{
+		FillLevels(pasLevels, 3, 0, 3, 5, 1, 5, FK_SteelGirder);
+		FillLevels(pasLevels, 3, 0, 19, 5, 1, 21, FK_SteelGirder);
+		FillLevels(pasLevels, 3, 1, 0, 5, 5, 24, FK_BacklitSignBox);
+		FillLevels(pasLevels, 3, 2, 1, 5, 4, 23, FK_NeonSign);
+		return;
+	}
+	if (uiProp >= PR_BladeSign)
+	{
+		FillLevels(pasLevels, 3, 0, 8, 4, 1, 9, FK_SteelGirder);
+		FillLevels(pasLevels, 3, 1, 0, 4, 5, 10, FK_BacklitSignBox);
+		FillLevels(pasLevels, 3, 2, 1, 4, 4, 9, FK_NeonSign);
+		return;
+	}
+
+	switch (uiProp)
+	{
+	case PR_Balcony:
+		MakeBalcony(psCells);
+		break;
+	case PR_BalconyPlants:
+		MakeBalcony(psCells);
+		FillPattern(psCells, 1, 2, 1, 4, 4, 5, FK_PlanterBox);
+		FillPattern(psCells, 1, 2, 5, 4, 4, 7, FK_Leaves);
+		FillPattern(psCells, 5, 3, 1, 7, 4, 6, FK_Leaves);
+		break;
+	case PR_BalconyWashing:
+		MakeBalcony(psCells);
+		FillLevels(pasLevels, 0, 4, 5, 1, 5, 11, FK_Pole);
+		FillLevels(pasLevels, 7, 4, 5, 8, 5, 11, FK_Pole);
+		FillLevels(pasLevels, 1, 4, 10, 7, 5, 11, FK_Pole);
+		FillLevels(pasLevels, 1, 4, 6, 3, 5, 10, FK_Plaster);
+		FillLevels(pasLevels, 4, 4, 7, 6, 5, 10, FK_PeelingPaint);
+		break;
+	case PR_BalconyCooler:
+		MakeBalcony(psCells);
+		FillPattern(psCells, 1, 1, 1, 5, 4, 6, FK_MachineRoomAirConditioner);
+		FillPattern(psCells, 6, 4, 5, 7, 5, 6, FK_SteelGirder);
+		FillLevels(pasLevels, 5, 4, 6, 8, 5, 9, FK_MicrowaveDish);
+		break;
+	case PR_Gallery:
+		FillPattern(psCells, 0, 0, 0, 8, 4, 1, FK_CatwalkGrating);
+		FillPattern(psCells, 0, 3, 1, 1, 4, 5, FK_Railing);
+		FillPattern(psCells, 4, 3, 1, 5, 4, 5, FK_Railing);
+		FillPattern(psCells, 0, 3, 4, 8, 4, 5, FK_Railing);
+		break;
+	case PR_GalleryCorner:
+		//The other wall is to the west.
+		FillPattern(psCells, 0, 0, 0, 8, 4, 1, FK_CatwalkGrating);
+		FillPattern(psCells, 0, 4, 0, 4, 8, 1, FK_CatwalkGrating);
+		FillPattern(psCells, 3, 3, 1, 4, 4, 5, FK_Railing);
+		FillPattern(psCells, 3, 3, 4, 8, 4, 5, FK_Railing);
+		FillPattern(psCells, 3, 3, 4, 4, 8, 5, FK_Railing);
+		break;
+	case PR_FireEscape:
+		FillPattern(psCells, 0, 0, 0, 8, 5, 1, FK_CatwalkGrating);
+		for (i = 0; i < 7; i++)
+		{
+			FillLevels(pasLevels, i + 1, 1, 1 + i * 2, i + 2 - i / 7, 3, 3 + i * 2, FK_FireEscapeStep);
+		}
+		FillPattern(psCells, 0, 4, 1, 1, 5, 5, FK_Railing);
+		FillPattern(psCells, 7, 4, 1, 8, 5, 5, FK_Railing);
+		FillPattern(psCells, 0, 4, 4, 8, 5, 5, FK_Railing);
+		break;
+	case PR_WallCooler:
+		FillPattern(psCells, 2, 0, 0, 6, 2, 4, FK_MachineRoomAirConditioner);
+		FillPattern(psCells, 3, 1, 1, 5, 2, 3, FK_VentGrille);
+		break;
+	case PR_AwningStriped:
+	case PR_AwningCanvas:
+	case PR_AwningSteel:
+		FillPattern(psCells, 0, 0, 1, 8, 2, 2, (uiProp == PR_AwningSteel) ? FK_CorrugatedSteel : FK_Leaves);
+		FillPattern(psCells, 0, 2, 0, 8, 4, 1, (uiProp == PR_AwningSteel) ? FK_CorrugatedSteel : FK_Leaves);
+		break;
+	case PR_WallDuct:
+		FillPattern(psCells, 0, 0, 0, 8, 3, 3, FK_CoolingPipe);
+		break;
+	case PR_WallCables:
+		FillPattern(psCells, 0, 0, 0, 8, 1, 1, FK_CableBundle);
+		break;
+	default:
+		//The dock: a platform with a lip.
+		FillPattern(psCells, 0, 0, 0, 8, 5, 3, FK_Concrete);
+		FillPattern(psCells, 0, 5, 1, 8, 6, 3, FK_SteelGirder);
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What goes from one building to another, a game cell of it along x, and
+// what's higher than others of its place.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCrossingProp(uint16 uiProp, SFinePattern* pasLevels)
+{
+	int32	i;
+
+	switch (uiProp)
+	{
+	case PR_Walkway:
+		FillPattern(&pasLevels[0], 0, 2, 0, 8, 6, 1, FK_CatwalkGrating);
+		for (i = 2; i <= 5; i += 3)
+		{
+			FillPattern(&pasLevels[0], 0, i, 1, 1, i + 1, 5, FK_Railing);
+			FillPattern(&pasLevels[0], 7, i, 1, 8, i + 1, 5, FK_Railing);
+			FillPattern(&pasLevels[0], 0, i, 4, 8, i + 1, 5, FK_Railing);
+		}
+		break;
+	case PR_CoveredBridge:
+		FillLevels(pasLevels, 0, 1, 0, 8, 7, 13, FK_RivetedPlate);
+		FillLevels(pasLevels, 1, 1, 5, 7, 7, 10, FK_LitGlassPane);
+		FillLevels(pasLevels, 0, 2, 5, 8, 6, 10, FK_RivetedPlate);
+		break;
+	case PR_CablesAcross:
+		FillPattern(&pasLevels[0], 0, 2, 0, 8, 3, 1, FK_OverheadCable);
+		FillPattern(&pasLevels[0], 0, 5, 0, 8, 6, 1, FK_OverheadCable);
+		break;
+	case PR_Chimney:
+		for (i = 0; i < PROP_LEVELS; i++)
+		{
+			FillRound(&pasLevels[i], 0, PATTERN_SIZE, 26, FK_CoolingPipe);
+		}
+		break;
+	default:
+		//The tank, on legs.
+		for (i = 0; i < 4; i++)
+		{
+			FillPattern(&pasLevels[0], 2 + (i & 1) * 3, 2 + (i >> 1) * 3, 0, 3 + (i & 1) * 3, 3 + (i >> 1) * 3, 3, FK_SteelGirder);
+		}
+		FillRound(&pasLevels[0], 3, PATTERN_SIZE, 50, FK_CoolingPipe);
+		FillRound(&pasLevels[1], 0, 4, 50, FK_CoolingPipe);
+		FillRound(&pasLevels[1], 4, 5, 34, FK_CoolingPipe);
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsHung(uint16 uiProp) { return (uiProp >= PR_Balcony) && (uiProp < PR_Walkway); }
 bool IsVehicle(uint16 uiProp) { return (uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail); }
 uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(PR_CarNose + ((uiVehicle - PR_CarNose) ^ 1)); }
 
@@ -450,6 +687,14 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 		//It hangs on the wall that's to the north of its game cell, and is lit on the other side.
 		FillPattern(&pasLevels[0], 1, 0, 4, 7, 1, 7, FK_BacklitSignBox);
 		FillPattern(&pasLevels[0], 2, 0, 5, 6, 1, 6, FK_NeonSign);
+	}
+	else if (uiProp >= PR_Walkway)
+	{
+		MakeCrossingProp(uiProp, pasLevels);
+	}
+	else if (uiProp >= PR_Balcony)
+	{
+		MakeHungProp(uiProp, pasLevels);
 	}
 	else if (uiProp >= PR_TerminalDesk)
 	{

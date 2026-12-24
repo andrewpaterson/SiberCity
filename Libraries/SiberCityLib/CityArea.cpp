@@ -192,7 +192,8 @@ void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt
 //
 // Sprites for the levels of a column that are on the image, from its
 // foundation up, and for what stands on each.  The levels shown are those
-// from the ground.
+// from the ground.  What hangs on a building's wall is over the top of a
+// lower column.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddColumn(int32 x, int32 y)
@@ -209,11 +210,11 @@ void CCityArea::AddColumn(int32 x, int32 y)
 
 	sCity = GetPlace(0, 0, 0);
 	uiProps = mpcGrid->GetProps(x, y, &psProp);
-	iLevels = Lesser(mpcGrid->GetGroundLevel(x, y) + miLevels, mpcGrid->GetLevels(x, y));
-	for (iLevel = 0; iLevel < iLevels; iLevel++)
+	iLevels = mpcGrid->GetGroundLevel(x, y) + miLevels;
+	for (iLevel = 0; (iLevel < iLevels) && ((uiProps > 0) || (iLevel < mpcGrid->GetLevels(x, y))); iLevel++)
 	{
 		sCell.Init(x, y, iLevel);
-		if (mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
+		if ((iLevel < mpcGrid->GetLevels(x, y)) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
 		{
 			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
 			AddPicture(uiPicture, sPlace, (x + y) * PATTERN_SIZE * DEPTH_UNITS, sCell);

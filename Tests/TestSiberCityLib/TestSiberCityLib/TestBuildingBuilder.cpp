@@ -565,15 +565,14 @@ void TestBuildingSteps(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A whole city's props: none has a fine cell that's in the ground, a wall or
-// another prop, a car's halves are each other's, a sign has a wall at its
-// back and room to walk under it, and the things of a storey aren't by the
-// walls they'd be drawn over.
+// A whole city's props, added to how many there are of each: none has a
+// fine cell that's in the ground, a wall or another prop, a car's halves are
+// each other's, and a sign or anything else that's hung has a wall at its back
+// and room to walk under it.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestPropsOfCity(void)
+void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 {
-	CCityMaker			cMaker;
 	CCityGrid*			pcGrid;
 	CPropTable*			pcProps;
 	SCityProp*			psProp;
@@ -588,32 +587,28 @@ void TestPropsOfCity(void)
 	size				uiOther;
 	uint8				uiTurn;
 	uint8				uiSide;
-	int32				aiProps[PR_Max];
 	int32				iInside;
 	int32				iUnlinked;
 	int32				iLoose;
 	int32				iLow;
-	int32				iSigns;
-	int32				iUsed;
+	int32				iBare;
+	int32				iBehind;
 	int32				x;
 	int32				y;
 	int32				i;
 	int32				j;
 	int32				z;
 
-	cMaker.Init();
-	cMaker.Make(3, 256, 192);
-	pcGrid = &cMaker.mcGrid;
+	pcGrid = &pcMaker->mcGrid;
 	pcProps = pcGrid->GetPropTable();
-	memset(aiProps, 0, sizeof(aiProps));
 	iInside = 0;
 	iUnlinked = 0;
 	iLoose = 0;
 	iLow = 0;
-	iSigns = 0;
-	for (y = 0; y < 192; y++)
+	iBare = 0;
+	for (y = 0; y < pcGrid->GetDepth(); y++)
 	{
-		for (x = 0; x < 256; x++)
+		for (x = 0; x < pcGrid->GetWidth(); x++)
 		{
 			uiProps = pcGrid->GetProps(x, y, &psProp);
 			for (ui = 0; ui < uiProps; ui++, psProp++)
@@ -651,9 +646,22 @@ void TestPropsOfCity(void)
 					}
 					iUnlinked += (((psProp->uiHeight & PROP_HEIGHT_LINKED) == 0) || (uiOther == uiOthers)) ? 1 : 0;
 				}
+				else if (IsHung(psProp->uiProp))
+				{
+					sBack = GetSideStep((ECitySide)uiTurn);
+					iBehind = 0;
+					for (i = 0; i < ((sBack.x == 0) ? psShape->asSizes[uiTurn].x : psShape->asSizes[uiTurn].y); i++)
+					{
+						for (z = 0; z < psShape->iHeight; z++)
+						{
+							iBehind += (pcGrid->GetPatternKind(sPlace.x + ((sBack.x == 0) ? i : sBack.x), sPlace.y + ((sBack.y == 0) ? i : sBack.y), sPlace.z + z) != FK_Air) ? 1 : 0;
+						}
+					}
+					iBare += (iBehind == 0) ? 1 : 0;
+					iLow += ((psProp->uiProp != PR_LoadingDock) && (sPlace.z < pcGrid->GetGroundHeight(x, y) + 10)) ? 1 : 0;
+				}
 				else if (psProp->uiProp >= PR_Sign)
 				{
-					iSigns++;
 					sBack = GetSideStep((ECitySide)uiTurn);
 					for (i = 0; i < psShape->asSizes[uiTurn].x * psShape->asSizes[uiTurn].y; i++)
 					{
@@ -667,12 +675,64 @@ void TestPropsOfCity(void)
 	AssertInt(0, iInside);
 	AssertInt(0, iUnlinked);
 	AssertInt(0, iLoose);
+	AssertInt(0, iBare);
 	AssertInt(0, iLow);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A city's, and those of one with every kind of building.  Between them they
+// have some of nearly everything.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPropsOfCity(void)
+{
+	CCityMaker	cMaker;
+	int32		aiProps[PR_Max];
+	int32		iSigns;
+	int32		iUsed;
+	int32		iHung;
+	int32		i;
+
+	memset(aiProps, 0, sizeof(aiProps));
+	cMaker.Init();
+	cMaker.Make(3, 256, 192);
+	CheckCityProps(&cMaker, aiProps);
+	cMaker.Kill();
+	for (i = 1; i <= 3; i++)
+	{
+		cMaker.Init();
+		cMaker.MakeKinds(i);
+		CheckCityProps(&cMaker, aiProps);
+		cMaker.Kill();
+	}
+
+	iSigns = 0;
+	for (i = PR_Sign; i < PR_Max; i++)
+	{
+		iSigns += aiProps[i];
+	}
 	AssertTrue(iSigns > 20);
 	for (i = PR_CarNose; i <= PR_TruckNose; i += 2)
 	{
 		AssertTrue(aiProps[i] > 0);
 		AssertInt(aiProps[i], aiProps[GetOtherHalf((uint16)i)]);
+	}
+	iHung = 0;
+	for (i = 0; i < SCREEN_SHOWS; i++)
+	{
+		AssertInt(aiProps[PR_BigScreen + i * 2], aiProps[PR_BigScreen + i * 2 + 1]);
+		iHung += aiProps[PR_BigScreen + i * 2];
+	}
+	AssertTrue(iHung > 2);
+	for (i = PR_Balcony; i <= PR_LoadingDock; i++)
+	{
+		AssertTrue(aiProps[i] > 0);
+	}
+	for (i = PR_Walkway; i <= PR_Tank; i++)
+	{
+		AssertTrue(aiProps[i] > 0);
 	}
 	iUsed = 0;
 	for (i = 0; i < PR_Max; i++)
@@ -680,7 +740,6 @@ void TestPropsOfCity(void)
 		iUsed += (aiProps[i] > 0) ? 1 : 0;
 	}
 	AssertTrue(iUsed > PR_Max * 3 / 4);
-	cMaker.Kill();
 }
 
 

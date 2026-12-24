@@ -49,9 +49,12 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 	{
 		for (x = 0; x < pcGrid->GetWidth(); x++)
 		{
-			for (z = 0; z < Lesser(pcGrid->GetLevels(x, y), pcGrid->GetGroundLevel(x, y) + pArea->GetLevels()); z++)
+			for (z = 0; z < pcGrid->GetGroundLevel(x, y) + pArea->GetLevels(); z++)
 			{
-				pcStore->DrawCell(pcDest, sNorth.x, sNorth.y, x, y, z);
+				if (z < pcGrid->GetLevels(x, y))
+				{
+					pcStore->DrawCell(pcDest, sNorth.x, sNorth.y, x, y, z);
+				}
 				pcStore->DrawProps(pcDest, sNorth.x, sNorth.y, x, y, z);
 			}
 		}

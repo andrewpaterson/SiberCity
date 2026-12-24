@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define NEON_LETTERS		4		//How many parts of a sign come on one after another.
 #define SCREEN_FRAMES		4
+#define SHOW_TICKS			160		//How long a big screen has a picture.
 
 
 //What a picture has in it that changes.
@@ -36,6 +37,7 @@ enum EPictureChange
 	PC_Fan,				//FAN_TURNS, a whole turn.
 	PC_Neon,			//As it is, out, and then with one more part of it lit in each.
 	PC_Screen,			//As it is, and then SCREEN_FRAMES of lines of text going up.
+	PC_Show,			//Each of a big screen's pictures from its own on, and then between two of them.
 	PC_Beacon,			//As it is, and out.
 	PC_TrafficLight,	//As it is, and then one for each ETrafficLight.
 };
@@ -54,6 +56,7 @@ struct SChangingPicture
 	bool							bLookedAt;
 	EPictureChange					eChange;
 	int32							iFrames;
+	int32							iLate;			//Ticks that every one of it is behind others that change like it.
 	CArrayTemplate<SChangingPixel>	asPixels;
 	CArrayTemplate<ARGB32>			asColours;		//A frame's after another's.
 };
@@ -80,6 +83,7 @@ protected:
 	void				AddFrames(SChangingPicture* psPicture, CColourPicture* pacFrames, int32 iFrames);
 	void				MakeNeon(CColourPicture* pacFrames);
 	void				MakeScreen(CColourPicture* pacFrames);
+	void				MakeShow(CColourPicture* pacFrames, SPropPicture* psProp);
 	void				MakeBeacon(CColourPicture* pacFrames);
 	void				MakeTrafficLight(CColourPicture* pacFrames);
 	void				TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp);

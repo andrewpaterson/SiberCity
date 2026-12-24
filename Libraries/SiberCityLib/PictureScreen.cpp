@@ -133,7 +133,8 @@ void CPictureScreen::AddCell(size uiPicture, SInt32Vec2 sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A column's cells from the lowest, and what stands on each.  sCorner is
+// A column's cells from the lowest, and what stands on each or hangs over
+// them.  sCorner is
 // where the city's northern corner is.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -146,9 +147,9 @@ void CPictureScreen::AddColumn(int32 x, int32 y, SInt32Vec2 sCorner)
 	int32		iLevel;
 
 	uiProps = mpcGrid->GetProps(x, y, &psProp);
-	for (iLevel = 0; iLevel < mpcGrid->GetLevels(x, y); iLevel++)
+	for (iLevel = 0; (uiProps > 0) || (iLevel < mpcGrid->GetLevels(x, y)); iLevel++)
 	{
-		if (mpcStore->FindCell(x, y, iLevel, &uiPicture, &sPlace))
+		if ((iLevel < mpcGrid->GetLevels(x, y)) && mpcStore->FindCell(x, y, iLevel, &uiPicture, &sPlace))
 		{
 			sPlace.Init(sPlace.x + sCorner.x, sPlace.y + sCorner.y);
 			AddCell(uiPicture, sPlace);

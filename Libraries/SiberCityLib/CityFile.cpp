@@ -1010,7 +1010,7 @@ bool CCityFile::ArePropsGood(void)
 		for (uiProp = 0; uiProp < uiProps; uiProp++)
 		{
 			if ((pasProps[uiProp].uiProp >= uiKinds) || ((uiProp > 0) && (pasProps[uiProp].uiColumn < pasProps[uiProp - 1].uiColumn)) ||
-				(pasProps[uiProp].uiLevel >= GetColumnLevels(GetRegionColumns(ui)->asColumns, GetRegionRuns(ui), pasProps[uiProp].uiColumn)))
+				(pasProps[uiProp].uiLevel >= GetHeader()->uiLevels + CITY_LEVELS_OVER))
 			{
 				return false;
 			}

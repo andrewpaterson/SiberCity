@@ -27,6 +27,7 @@
     <ClCompile Include="BoardWeaver.cpp" />
     <ClCompile Include="BlockDivider.cpp" />
     <ClCompile Include="BuildingBuilder.cpp" />
+    <ClCompile Include="BuildingFittings.cpp" />
     <ClCompile Include="BuildingPatterns.cpp" />
     <ClCompile Include="BuildingPlanner.cpp" />
     <ClCompile Include="ChangingPictures.cpp" />
@@ -70,6 +71,7 @@
     <ClInclude Include="BoardWeaver.h" />
     <ClInclude Include="BlockDivider.h" />
     <ClInclude Include="BuildingBuilder.h" />
+    <ClInclude Include="BuildingFittings.h" />
     <ClInclude Include="BuildingPatterns.h" />
     <ClInclude Include="BuildingPlanner.h" />
     <ClInclude Include="ChangingPictures.h" />

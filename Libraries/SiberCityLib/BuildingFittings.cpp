@@ -1,0 +1,734 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BuildingFittings.h"
+
+
+#define STOREY_HEIGHT		(PATTERN_SIZE * LEVELS_IN_STOREY)
+#define HEAD_ROOM			10	//Fine cells over the ground's bottom that anything hung is: a person and the ground.
+#define AWNING_UP			10	//How high in the ground storey.
+#define DUCT_UP				11
+#define CABLES_UP			14
+#define COOLER_UP			2
+#define SCREEN_STOREYS		4	//The least a building with a screen has.
+#define LOT_FITTINGS		900	//Added to what's asked of a lot, so that no answer is the same as the builder's.
+#define ALLEY_EVERY			6	//Game cells between the places something may cross an alley.
+#define STREET_ENDS			8	//How near to the end of a street nothing crosses it.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of these outlive it.  The ground has its heights and the shops their
+// signs.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid)
+{
+	mpcLayout = pcLayout;
+	mpcBuildings = pcBuildings;
+	mpcGrid = pcGrid;
+	mpsLot = NULL;
+	mpsBuilding = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::Kill(void)
+{
+	mpsBuilding = NULL;
+	mpsLot = NULL;
+	mpcGrid = NULL;
+	mpcBuildings = NULL;
+	mpcLayout = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The largest things first, as whatever comes after goes where there's
+// still room.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangAll(void)
+{
+	size	ui;
+	int32	iStorey;
+	int32	x;
+	int32	y;
+
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		mpsLot = mpcLayout->GetLots()->Get(ui);
+		mpsBuilding = mpcBuildings->GetBuilding(ui);
+		if (mpsBuilding->iUnits == 0)
+		{
+			continue;
+		}
+		HangScreen();
+		HangTallSign();
+		HangFireEscape(CS_South);
+		HangFireEscape(CS_East);
+		HangGalleries();
+		PutWorks();
+		for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+		{
+			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+			{
+				for (iStorey = 0; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+				{
+					FitWall(x, y, CS_South, iStorey);
+					FitWall(x, y, CS_East, iStorey);
+				}
+			}
+		}
+	}
+
+	for (ui = 0; ui < mpcLayout->GetRoads()->NumElements(); ui++)
+	{
+		Cross(ui);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingFittings::GetLotChance(int32 iWhat)
+{
+	return GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), LOT_FITTINGS + iWhat);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CBuildingFittings::GetBeside(int32 x, int32 y, ECitySide eSide)
+{
+	SInt32Vec2	sBeside;
+
+	sBeside = GetSideStep(eSide);
+	sBeside.Init(x + sBeside.x, y + sBeside.y);
+	return sBeside;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the cell's storey has a wall there with open air outside.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsWall(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+{
+	SInt32Vec2	sBeside;
+
+	sBeside = GetBeside(x, y, eSide);
+	return mpcBuildings->IsBuilt(x, y, iStorey) && mpcLayout->IsInside(sBeside.x, sBeside.y) && !mpcBuildings->IsBuilt(sBeside.x, sBeside.y, iStorey);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsHome(void) { return (mpsLot->eUse == LU_Apartments) || (mpsLot->eUse == LU_Hotel); }
+bool CBuildingFittings::IsIndustry(void) { return (mpsLot->eUse == LU_Factory) || (mpsLot->eUse == LU_Warehouse) || (mpsLot->eUse == LU_PowerStation) || (mpsLot->eUse == LU_DataHall); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the outside of the cell's wall on that side, iUp from the bottom of
+// the storey.  False if it can't be there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp)
+{
+	SInt32Vec2	sBeside;
+	SLayoutLot*	psOther;
+	int32		iHeight;
+	int32		iTop;
+
+	sBeside = GetBeside(x, y, eSide);
+	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) <= CG_Street))
+	{
+		return false;
+	}
+	if (mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Lot)
+	{
+		psOther = mpcLayout->GetLots()->Get(mpcLayout->GetCell(sBeside.x, sBeside.y)->uiLot);
+		if ((psOther != mpsLot) && (psOther->eUse != LU_Yard) && (psOther->eUse != LU_Park) && (psOther->eUse != LU_CarPark))
+		{
+			return false;
+		}
+	}
+
+	iTop = iStorey * STOREY_HEIGHT + iUp + mpcGrid->GetPropTable()->Get(uiProp)->iHeight;
+	if (iTop > mpcBuildings->GetStoreys(x, y) * STOREY_HEIGHT)
+	{
+		return false;
+	}
+	iHeight = mpcGrid->GetGroundHeight(x, y) + iStorey * STOREY_HEIGHT + iUp;
+	if ((iHeight < mpcGrid->GetGroundHeight(sBeside.x, sBeside.y) + HEAD_ROOM) && (uiProp != PR_LoadingDock))
+	{
+		return false;
+	}
+	return Put(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the game cell where it usually is, with its lowest at a height of the
+// city's.  False if something is there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn)
+{
+	const SPropShape*	psShape;
+	SInt32Vec3			sPlace;
+	int32				iUp;
+
+	psShape = mpcGrid->GetPropTable()->Get(uiProp);
+	sPlace.Init(x * PATTERN_SIZE + psShape->asHomes[uiTurn].x, y * PATTERN_SIZE + psShape->asHomes[uiTurn].y, iHeight);
+	iUp = iHeight - mpcGrid->GetBase(x, y);
+	if (mpcGrid->GetSlope(x, y) != SLOPE_FLAT)
+	{
+		iUp -= (GetGroundRise(mpcGrid->GetSlope(x, y), (uint8)(psShape->asHomes[uiTurn].x * 2 + psShape->asSizes[uiTurn].x), (uint8)(psShape->asHomes[uiTurn].y * 2 + psShape->asSizes[uiTurn].y)) + 8) >> 4;
+	}
+	if ((iUp < 0) || ((iUp >> PATTERN_SHIFT) + PROP_LEVELS >= CITY_LEVELS_MAX) || !HasRoom(x, y, sPlace, uiProp, uiTurn))
+	{
+		return false;
+	}
+	sPlace.Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, iUp & (PATTERN_SIZE - 1));
+	mpcGrid->AddProp(x, y, iUp >> PATTERN_SHIFT, sPlace, uiProp, uiTurn);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether none of its fine cells is in the city or in another prop.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::HasRoom(int32 x, int32 y, SInt32Vec3 sPlace, uint16 uiProp, uint8 uiTurn)
+{
+	const SPropShape*	psShape;
+	const SPropShape*	psOther;
+	SCityProp*			psProp;
+	SInt32Vec3			sOther;
+	size				uiProps;
+	uint8				uiOtherTurn;
+	bool				bNear;
+	int32				i;
+	int32				j;
+	int32				z;
+
+	psShape = mpcGrid->GetPropTable()->Get(uiProp);
+	bNear = false;
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		psOther = mpcGrid->GetPropTable()->Get(psProp->uiProp);
+		uiOtherTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
+		sOther = mpcGrid->GetPropPlace(x, y, psProp);
+		bNear = bNear || ((sPlace.x < sOther.x + psOther->asSizes[uiOtherTurn].x) && (sOther.x < sPlace.x + psShape->asSizes[uiTurn].x) &&
+			(sPlace.y < sOther.y + psOther->asSizes[uiOtherTurn].y) && (sOther.y < sPlace.y + psShape->asSizes[uiTurn].y) &&
+			(sPlace.z < sOther.z + psOther->iHeight) && (sOther.z < sPlace.z + psShape->iHeight));
+		psProp++;
+	}
+
+	for (z = 0; z < psShape->iHeight; z++)
+	{
+		for (j = 0; j < psShape->asSizes[uiTurn].y; j++)
+		{
+			for (i = 0; i < psShape->asSizes[uiTurn].x; i++)
+			{
+				if ((mpcGrid->GetPropTable()->GetKind(uiProp, uiTurn, i, j, z) != FK_Air) &&
+					((mpcGrid->GetPatternKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != FK_Air) || (bNear && (mpcGrid->GetPropKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != FK_Air))))
+				{
+					return false;
+				}
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a storey of a cell's wall has, by what the building is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+{
+	int32	iAlong;
+
+	if (!IsWall(x, y, eSide, iStorey))
+	{
+		return;
+	}
+	iAlong = (eSide == CS_South) ? x - mpsLot->cRect.GetLeft() : y - mpsLot->cRect.GetTop();
+	if (iStorey == 0)
+	{
+		FitShopFront(x, y, eSide);
+	}
+	else if (IsHome())
+	{
+		FitHomeWall(x, y, eSide, iStorey, iAlong);
+	}
+	FitPipes(x, y, eSide, iStorey, iAlong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Balconies one over another, as far apart all along the wall, and coolers
+// under some of the windows between them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::FitHomeWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong)
+{
+	int32	iEvery;
+	int32	iChance;
+	uint16	uiProp;
+
+	iEvery = 2 + GetLotChance(1) % 3;
+	iChance = GetChance(x, y, LOT_FITTINGS + 10 + iStorey);
+	if ((iAlong % iEvery == iEvery - 1) && (mpsBuilding->eKind != BK_Capsules) && (GetLotChance(2) < 80))
+	{
+		uiProp = PR_Balcony;
+		uiProp = (iChance < 60) ? PR_BalconyPlants : uiProp;
+		uiProp = (iChance < 38) ? PR_BalconyWashing : uiProp;
+		uiProp = (iChance < 18) ? PR_BalconyCooler : uiProp;
+		Hang(x, y, eSide, iStorey, 0, uiProp);
+	}
+	else if (iChance < 14)
+	{
+		Hang(x, y, eSide, iStorey, COOLER_UP, PR_WallCooler);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An awning over all of a shop's windows, or none, and a sign that stands
+// out over the pavement at one end.  Docks are at the doors of industry's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::FitShopFront(int32 x, int32 y, ECitySide eSide)
+{
+	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sNext;
+	int32				iUnit;
+	int32				iAwning;
+
+	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
+	if ((sFeatures.uiPart != BP_Storey) || (sFeatures.uiSide != eSide))
+	{
+		return;
+	}
+	if ((sFeatures.uiOpening == WO_Shutter) && IsIndustry())
+	{
+		if (GetChance(x >> 1, y >> 1, LOT_FITTINGS + 30) < 70)
+		{
+			Hang(x, y, eSide, 0, 2, PR_LoadingDock);
+		}
+		return;
+	}
+	if (sFeatures.uiOpening != WO_Shop)
+	{
+		return;
+	}
+
+	iUnit = (int32)(mpcBuildings->GetUnit(x, y) - mpsBuilding->asUnits);
+	iAwning = GetLotChance(40 + iUnit);
+	if (iAwning < 66)
+	{
+		Hang(x, y, eSide, 0, AWNING_UP, (uint16)(PR_AwningStriped + iAwning / 22));
+	}
+
+	//The end is where the next cell along isn't the same shop's.
+	sNext = GetBeside(x, y, (eSide == CS_South) ? CS_East : CS_South);
+	if ((!mpcBuildings->IsBuilt(sNext.x, sNext.y, 0) || (mpcBuildings->GetUnit(sNext.x, sNext.y) != mpcBuildings->GetUnit(x, y))) && IsWall(x, y, eSide, 1) && (GetLotChance(50 + iUnit) < 70))
+	{
+		Hang(x, y, eSide, 1, 1, (uint16)(PR_BladeSign + GetLotChance(60 + iUnit) % PROP_BLADE_SIGNS));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A duct along the whole of a wall of industry's, and cables along some of
+// a wall of plates or sheets.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::FitPipes(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong)
+{
+	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sBeside;
+
+	mpcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures);
+	if (IsIndustry() && (GetLotChance(70 + eSide) < 65) && (iStorey == GetLotChance(75 + eSide) % 2))
+	{
+		sBeside = GetBeside(x, y, eSide);
+		if ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Lot) && (mpsBuilding->eOpening != WO_Shop))
+		{
+			Hang(x, y, eSide, iStorey, DUCT_UP, PR_WallDuct);
+		}
+	}
+	else if (((sFeatures.uiStyle == BS_RustedSheet) || (sFeatures.uiStyle == BS_RivetedPanels) || (sFeatures.uiStyle == BS_PatchedSheet) || (sFeatures.uiStyle == BS_ArmouredHall)) &&
+		(GetChance(mpsLot->cRect.GetLeft() + iAlong / 6, mpsLot->cRect.GetTop(), LOT_FITTINGS + 80 + eSide + iStorey * 4) < 40))
+	{
+		Hang(x, y, eSide, iStorey, CABLES_UP, PR_WallCables);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Along every storey over the ground of the walls round a court.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangGalleries(void)
+{
+	SInt32Vec2	sBeside;
+	ECitySide	eSide;
+	int32		iStorey;
+	int32		iPass;
+	int32		x;
+	int32		y;
+
+	if (mpsBuilding->eKind != BK_Court)
+	{
+		return;
+	}
+
+	//Where two walls meet it goes round the corner.
+	for (iPass = 0; iPass < 3; iPass++)
+	{
+		eSide = (iPass == 2) ? CS_East : CS_South;
+		for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+		{
+			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+			{
+				sBeside = GetBeside(x, y, eSide);
+				if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetCell(sBeside.x, sBeside.y)->uiLot != mpcLayout->GetCell(x, y)->uiLot))
+				{
+					continue;
+				}
+				for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+				{
+					if (IsWall(x, y, eSide, iStorey) && ((iPass > 0) || (mpcBuildings->IsBuilt(sBeside.x - 1, sBeside.y, iStorey) && (mpcLayout->GetCell(sBeside.x - 1, sBeside.y)->uiLot == mpcLayout->GetCell(x, y)->uiLot))))
+					{
+						Hang(x, y, eSide, iStorey, 0, (iPass == 0) ? PR_GalleryCorner : PR_Gallery);
+					}
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One down the side walls of what's higher than a storey, from its top to
+// the one over the ground: at a place along the wall that's the same for
+// every storey.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangFireEscape(ECitySide eSide)
+{
+	int32	iPlaces;
+	int32	iPass;
+	int32	iPlace;
+	int32	iStorey;
+	int32	x;
+	int32	y;
+
+	if (((mpsLot->eFront == eSide) && (mpsBuilding->eKind != BK_Court)) || (GetLotChance(90 + eSide) >= 75) || (mpsBuilding->eKind == BK_Capsules) || (mpsBuilding->eKind == BK_MachineHall))
+	{
+		return;
+	}
+
+	iPlaces = 0;
+	iPlace = 0;
+	for (iPass = 0; iPass < 2; iPass++)
+	{
+		for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+		{
+			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+			{
+				for (iStorey = 1; (iStorey < mpcBuildings->GetStoreys(x, y)) && IsWall(x, y, eSide, iStorey); iStorey++)
+				{
+				}
+				if ((mpcBuildings->GetStoreys(x, y) < 2) || (iStorey < mpcBuildings->GetStoreys(x, y)))
+				{
+					continue;
+				}
+				if (iPass == 0)
+				{
+					iPlaces++;
+				}
+				else if (iPlace == iPlaces * (30 + GetLotChance(95) % 40) / 100)
+				{
+					for (iStorey = mpcBuildings->GetStoreys(x, y) - 1; iStorey > 0; iStorey--)
+					{
+						Hang(x, y, eSide, iStorey, 0, PR_FireEscape);
+					}
+					return;
+				}
+				else
+				{
+					iPlace++;
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A sign higher than a storey at the end of the front: a hotel's, a corner
+// building's, a market's, and a few others'.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangTallSign(void)
+{
+	SInt32Vec2	sNext;
+	ECitySide	eSide;
+	int32		x;
+	int32		y;
+
+	if ((mpsLot->eUse != LU_Hotel) && (mpsBuilding->eKind != BK_Corner) && (mpsBuilding->eKind != BK_MarketHall) && ((GetLotChance(100) >= 45) || ((mpsLot->eUse != LU_Offices) && (mpsLot->eUse != LU_Shops))))
+	{
+		return;
+	}
+	eSide = ((mpsLot->eFront == CS_East) || (mpsLot->eFront == CS_South)) ? mpsLot->eFront : ((GetLotChance(101) < 50) ? CS_East : CS_South);
+	for (y = mpsLot->cRect.GetBottom() - 1; y >= mpsLot->cRect.GetTop(); y--)
+	{
+		for (x = mpsLot->cRect.GetRight() - 1; x >= mpsLot->cRect.GetLeft(); x--)
+		{
+			sNext = GetBeside(x, y, (eSide == CS_South) ? CS_East : CS_South);
+			if (IsWall(x, y, eSide, 1) && IsWall(x, y, eSide, 2) && !mpcBuildings->IsBuilt(sNext.x, sNext.y, 1) && Hang(x, y, eSide, 1, 4, (uint16)(PR_TallSign + GetLotChance(102) % PROP_TALL_SIGNS)))
+			{
+				return;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two halves side by side, high on a wall that's flat for all of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangScreen(void)
+{
+	SInt32Vec2	sNext;
+	ECitySide	eSide;
+	uint16		uiProp;
+	int32		iStorey;
+	int32		iPass;
+	int32		x;
+	int32		y;
+
+	if ((mpsLot->iStoreys < SCREEN_STOREYS) || ((mpsLot->iStoreys < 6) && (GetLotChance(110) >= 55)) || (mpsBuilding->eKind == BK_Capsules) || (mpsLot->eUse == LU_School))
+	{
+		return;
+	}
+	uiProp = (uint16)(PR_BigScreen + GetLotChance(111) % SCREEN_SHOWS * 2);
+	for (iPass = 0; iPass < 2; iPass++)
+	{
+		eSide = ((iPass == 0) == (GetLotChance(112) < 50)) ? CS_East : CS_South;
+		for (y = mpsLot->cRect.GetTop() + 1; y < mpsLot->cRect.GetBottom(); y++)
+		{
+			for (x = mpsLot->cRect.GetLeft() + 1; x < mpsLot->cRect.GetRight(); x++)
+			{
+				//The half to the left, seen from outside, is this one's to the south and the next one's to the east.
+				sNext = GetBeside(x, y, (eSide == CS_South) ? CS_East : CS_South);
+				iStorey = Lesser(mpcBuildings->GetStoreys(x, y), mpcBuildings->GetStoreys(sNext.x, sNext.y)) - 2;
+				if ((iStorey > 0) && IsWall(x, y, eSide, iStorey) && IsWall(sNext.x, sNext.y, eSide, iStorey) && IsWall(x, y, eSide, iStorey + 1) && IsWall(sNext.x, sNext.y, eSide, iStorey + 1) &&
+					(mpcLayout->GetCell(sNext.x, sNext.y)->uiLot == mpcLayout->GetCell(x, y)->uiLot))
+				{
+					if (Hang(x, y, eSide, iStorey, 6, (uint16)(uiProp + ((eSide == CS_South) ? 0 : 1))) && Hang(sNext.x, sNext.y, eSide, iStorey, 6, (uint16)(uiProp + ((eSide == CS_South) ? 1 : 0))))
+					{
+						return;
+					}
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Industry's chimneys on its roofs, and tanks on its open ground.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::PutWorks(void)
+{
+	SBuildingFeatures	sFeatures;
+	int32				iChimneys;
+	int32				iTanks;
+	int32				iChance;
+	int32				iHeight;
+	int32				x;
+	int32				y;
+
+	if (!IsIndustry() || (mpsLot->eUse == LU_DataHall))
+	{
+		return;
+	}
+	iChimneys = (mpsLot->eUse == LU_PowerStation) ? 3 : ((mpsLot->eUse == LU_Factory) ? 1 + GetLotChance(120) % 2 : 0);
+	iTanks = 1 + GetLotChance(121) % 3;
+	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+	{
+		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+		{
+			iChance = GetChance(x, y, LOT_FITTINGS + 122);
+			if ((mpcBuildings->GetStoreys(x, y) > 0) && (iChimneys > 0) && (iChance < 8))
+			{
+				mpcBuildings->GetFeatures(x, y, mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY, &sFeatures);
+				iHeight = mpcGrid->GetGroundHeight(x, y) + mpcBuildings->GetStoreys(x, y) * STOREY_HEIGHT + 2;
+				if ((sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && Put(x, y, iHeight, PR_Chimney, CS_North))
+				{
+					Put(x, y, iHeight + mpcGrid->GetPropTable()->Get(PR_Chimney)->iHeight, PR_Chimney, CS_North);
+					iChimneys--;
+				}
+			}
+			else if ((mpcBuildings->GetStoreys(x, y) == 0) && (iTanks > 0) && (iChance < 12) && !mpcBuildings->IsWay(x, y))
+			{
+				iTanks -= Put(x, y, mpcGrid->GetGroundHeight(x, y) + 2, PR_Tank, CS_North) ? 1 : 0;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Cables over an alley, walkways fewer, and now and then a bridge that's
+// closed in, over an alley or a street.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::Cross(size uiRoad)
+{
+	SLayoutRoad*	psRoad;
+	int32			iLength;
+	int32			iAlong;
+	int32			iChance;
+
+	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
+	iLength = psRoad->bAlongX ? psRoad->cRect.GetWidth() : psRoad->cRect.GetHeight();
+	if (psRoad->eKind == CG_Alley)
+	{
+		for (iAlong = 2; iAlong < iLength - 2; iAlong += ALLEY_EVERY)
+		{
+			iChance = GetChance((int32)uiRoad, iAlong, LOT_FITTINGS + 130);
+			if ((iChance < 12) && CrossAt(psRoad, iAlong, 2, 0, PR_CoveredBridge))
+			{
+				continue;
+			}
+			if (iChance < 45)
+			{
+				CrossAt(psRoad, iAlong, 1, 0, PR_Walkway);
+			}
+			else if (iChance < 90)
+			{
+				CrossAt(psRoad, iAlong, 1, 8, PR_CablesAcross);
+				CrossAt(psRoad, iAlong + 1 + iChance % 3, 1, 2 + iChance % 4, PR_CablesAcross);
+			}
+		}
+	}
+	else if (psRoad->eKind == CG_Street)
+	{
+		for (iAlong = STREET_ENDS; iAlong < iLength - STREET_ENDS; iAlong++)
+		{
+			if ((GetChance((int32)uiRoad, iAlong, LOT_FITTINGS + 140) < 4) && CrossAt(psRoad, iAlong, 1, 0, PR_CoveredBridge))
+			{
+				return;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From the building on one side of a road to the one on the other, if both
+// have a wall there that high and nothing is between them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp)
+{
+	const SPropShape*	psShape;
+	SInt32Vec2			sPlace;
+	SInt32Vec3			sFine;
+	uint8				uiTurn;
+	int32				iWidth;
+	int32				iHeight;
+	int32				iAcross;
+	int32				iPass;
+
+	iWidth = psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth();
+	uiTurn = psRoad->bAlongX ? CS_East : CS_North;
+	psShape = mpcGrid->GetPropTable()->Get(uiProp);
+	iHeight = 0;
+	for (iPass = 0; iPass < 2; iPass++)
+	{
+		for (iAcross = -1; iAcross <= iWidth; iAcross++)
+		{
+			sPlace.Init(psRoad->cRect.GetLeft() + (psRoad->bAlongX ? iAlong : iAcross), psRoad->cRect.GetTop() + (psRoad->bAlongX ? iAcross : iAlong));
+			if ((iAcross < 0) || (iAcross == iWidth))
+			{
+				if (!mpcBuildings->IsBuilt(sPlace.x, sPlace.y, iStorey))
+				{
+					return false;
+				}
+				iHeight = (iAcross < 0) ? mpcGrid->GetGroundHeight(sPlace.x, sPlace.y) + iStorey * STOREY_HEIGHT + iUp : iHeight;
+				if (Absolute(mpcGrid->GetGroundHeight(sPlace.x, sPlace.y) + iStorey * STOREY_HEIGHT + iUp - iHeight) > 2)
+				{
+					return false;
+				}
+			}
+			else if (iPass == 0)
+			{
+				sFine.Init(sPlace.x * PATTERN_SIZE + psShape->asHomes[uiTurn].x, sPlace.y * PATTERN_SIZE + psShape->asHomes[uiTurn].y, iHeight);
+				if (!HasRoom(sPlace.x, sPlace.y, sFine, uiProp, uiTurn))
+				{
+					return false;
+				}
+			}
+			else
+			{
+				Put(sPlace.x, sPlace.y, iHeight, uiProp, uiTurn);
+			}
+		}
+	}
+	return true;
+}

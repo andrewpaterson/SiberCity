@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N5 and N12's first row done; then N6 to N11); then the indoor props; then whichever of the later steps the user chooses
+Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N6 and N12's first row done; then N7 to N11); then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -377,6 +377,11 @@ Each step is finished and committed before the next, so it can stop anywhere. No
   - Pipes and bundles of cable along walls and across alleys.
   - Neon signs several storeys high on corners, and big screens on a few towers.
   - Loading docks on factories and warehouses, with tanks, ducts and chimneys.
+  - Done 2026-12-24, 9 generations. `CBuildingFittings` hangs them, each only where it has a wall behind it, nothing in
+    its way and room to walk under it, and only on the two sides of a building that are seen. Galleries go round the
+    courts. What has to join from cell to cell (galleries, walkways, bridges, cables, awnings) is drawn exactly, not
+    painted. Six big screen pictures, each screen going through them all, and upright signs that light from the top.
+    The city's file is version 6: a prop may be over the top of its column.
 - N7. Colours, nothing painted: about three dull ones each, and a taxi, the saloon in ochre with a lit roof sign.
 - N8. Parked at the kerb, nothing painted, where the road leaves room for the traffic; clear of crossings, corners,
   lamps and doors.
