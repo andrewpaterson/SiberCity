@@ -1,6 +1,6 @@
-Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; PixelLab tried on five street tiles on 2026-12-24; the steps after them wait for the user
-Next: painting the rest of the 98 street pictures, when the user gives the word, then whichever of the later steps the user chooses
-Waiting on the user: the word to paint, how many pictures (question 5), the other questions, and the word to start any later step
+Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; PixelLab tried on five street tiles on 2026-12-24; Part D agreed that day and not started; the steps after them wait for the user
+Next: Part D, props placed over the map, when the user gives the word; then painting the rest of the street pictures, as those with a prop in them would be painted twice; then whichever of the later steps the user chooses
+Waiting on the user: the word to start Part D, the word to paint, how many pictures (question 5), the other questions, and the word to start any later step
 
 SiberCity Initial Plan
 ======================
@@ -164,6 +164,36 @@ Part C: what stands on the lots, each planned when reached
 - The road graph: a node of 16 bytes where roads meet or leave the city, with the road that goes each way, and an edge
   of 16 bytes for the length between two, with its kind, lanes and the traffic each way. Alleys are in it. A test gets
   to every node of a city from the first.
+
+Part D: props placed over the map (agreed 2026-12-24, not started: waits for the user's word)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Things that stand in the city and are no part of it, furniture, street furniture, trees, cars and signs, are taken out
+of the patterns and placed from a list. No PixelLab generations are needed to build it.
+
+- D1. The table of props. A prop is a name, its fine cells, within one game cell's floor and up to three levels high,
+  and up to four turns, each with a picture. Something smaller than a fine cell, a mug, has only a picture.
+- D2. A list for each region of the props in it: which, where to the fine cell, and which way it faces, 6 bytes each.
+- D3. The generator puts desks, bins, lamp posts, trees, cars, rubbish, what is on the roofs and the signs in the lists
+  and no longer in patterns. A car is two halves, linked. A sign hangs one fine cell out from its wall, not set into it.
+  Doors, lifts, fences, railings, drains, manholes and road lines stay in patterns.
+- D4. The props' pictures. MakeCity writes their guides on a clear background, a prop's four turns on one sheet where
+  they fit; the finished ones are read back by their hash, as patterns' are.
+- D5. Drawing. A prop is drawn after the level it stands on, and those in one game cell from the back to the front.
+- D6. The file: a section of props, and the regions' lists apart from the regions, so that they can be read or written
+  by themselves. About 1.4 MB, and 7 KB for the fullest region, or some twice that with chairs apart from desks.
+- D7. What blocks a place, and what stands in front of a person, count the props' fine cells too.
+- D8. A little variety to try it with: a few layouts of desks, loose chairs, mugs.
+- D9. Tests on Windows and Linux, the numbers measured again, and Pictures/README.md. The five pictures already painted
+  have no props in them and must still be found by their names.
+- Settled (you, 2026-12-24). Signs on walls are props. No prop goes in a game cell with a wall on a near side, as floor
+  and wall are one picture and it would be drawn over the wall (none does now); cutting such a picture into a back and a
+  front would allow it later, with nothing painted again. A desk and its terminal are one prop and the chair another. A
+  prop stands upright on a slope.
+- Measured on the city of seed 1 before any of it was built: about 234,000 game cells hold a loose prop, 1,216 in the
+  fullest region, and about 2,300 a sign. Without props the 1,243 pictures are 1,123, to which come the props' own,
+  about 100 at a guess. So it saves little painting at first: it is for variety without more walls and floors to paint,
+  and for things that can be moved, taken or changed.
 
 PixelLab's map tools (read from its documentation 2026-12-23, none tried)
 -------------------------------------------------------------------------
