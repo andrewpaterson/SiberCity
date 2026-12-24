@@ -390,6 +390,10 @@ Each step is finished and committed before the next, so it can stop anywhere. No
   - Security: a guard booth, bollards, cameras on poles, loudspeaker horns.
   - Bulky 70s machines: a cash machine, a phone exchange cabinet, a substation behind a fence.
   - Posters, graffiti, puddles and steam, mostly where it's poorer.
+  - In the yards (you, 2026-12-24): a workshop's clutter, an engine on a hoist, stacks of tyres and a welding bench;
+    market tables under lamps; a playground made of scrap; a basketball hoop; washing lines strung across courts; a
+    small shrine with candles.
+  - What's common, balconies, awnings, stalls and antennas, has two or three versions of each.
 - N12. Animated props (you, 2026-12-24), drawn over the still area as people are. What draws them is made in N2, as the
   traffic lights need it, and the first row below is done straight after N2; the others are done with what they belong
   to.
