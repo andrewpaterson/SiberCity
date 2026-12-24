@@ -1,6 +1,6 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the outdoor props (more colours of vehicle, roofs, streets); then the indoor ones; then whichever of the later steps the user chooses
-Waiting on the user: a verdict on the crowd and the vehicles, the other questions, and the word to start any later step
+Next: the night's work (N1 to N6: the rest of the outdoor props, then the indoor ones), on the user's word; then whichever of the later steps the user chooses
+Waiting on the user: the word to start the night's work and its questions 12 to 14; a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
 ======================
@@ -286,6 +286,44 @@ People (you, 2026-12-24)
   edited again for detail. Asked for a person from words alone, it made the head far too big; asked for a whole walk on
   one sheet, the frames didn't agree. A walk is animated from the standing pose, and again as a loop from a mid-stride
   frame of that: 4 generations for a person, as two of the four ways to face are the others mirrored.
+
+The night's work (planned 2026-12-24, not started)
+--------------------------------------------------
+
+Each is finished and committed before the next, so it can stop anywhere. Nothing starts until you say so.
+
+- N1. Vehicle colours, nothing to paint. About three dull colours each for the saloon, the van and the truck, and a
+  taxi: the saloon in ochre with a lit roof sign.
+- N2. Parked at the kerb, nothing to paint. The streets have no vehicles at all; some are put along them, clear of
+  crossings, corners, lamps and doors.
+- N3. A hover rover, 1 or 2 generations. Rare, with a cyan glow underneath.
+- N4. Roofs, 3 or 4 generations. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with
+  cables, a glowing skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not
+  sprinkled.
+- N5. Streets, 3 or 4 generations. A food stall with a lit awning, a vending machine, a phone booth, a cable junction
+  box, rubbish bags, a roadworks barrier, and the weeds painted. More of them in the core and where the shops are.
+- N6. Indoor props, 4 to 6 generations, if there's night left. The terminal desk, the mainframe and the tape drive
+  first, then the furniture.
+
+How it's done while you're away:
+
+- At most 25 generations for the whole night, 11 to 16 expected; one take at a time, and each sprite closed after its
+  run.
+- Dark cyberpunk, dull bodies and one accent each. New shapes are painted over smooth models, as the vehicles were.
+- Each group is looked at in the city and tested on Windows and Linux before it's committed. Nothing is pushed.
+- A picture still poor after two tries is left plain and noted. If Aseprite stops or shows a box, the work that needs no
+  painting goes on and the box is left for you.
+- In the morning: pictures from before and after each group in `D:\SiberCityWork\night`, the generations spent, and a
+  list of what I wasn't sure of.
+- It needs the PC awake, with Aseprite open and the bridge connected.
+- Not tonight: the SFT65's lighter pictures, simulation rules, rooms inside buildings.
+
+Questions for it, (a) being what I'd do:
+
+- 12. Vehicles on the roads: (a) only parked tonight; (b) driving too, which needs lanes, junctions and lights, and
+  takes the place of N5 and N6.
+- 13. Generations: (a) stop at 25; (b) another limit.
+- 14. The order: (a) as above; (b) the indoor props before the streets.
 
 PixelLab's map tools (read from its documentation 2026-12-23, none tried)
 -------------------------------------------------------------------------
