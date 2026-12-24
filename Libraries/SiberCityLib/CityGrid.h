@@ -22,7 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_GRID_H__
 #include "BaseLib/Int32Vec3.h"
 #include "CityFormat.h"
-#include "FinePattern.h"
+#include "Props.h"
 
 
 #define CITY_LEVELS_MAX		255		//A run's and a column's levels are 8 bits.
@@ -30,11 +30,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_HEIGHTS_MOST	64		//How far apart the highest and the lowest ground may be, in fine cells: 14 m.
 
 
-//A region in memory: as its file has it, but its runs are an array that can grow.
+//A region in memory: as its file has it, but its runs and its props are arrays that can grow.
 struct SCityRegion
 {
 	SCityRegionColumns			sColumns;
 	CArrayTemplate<SCityRun>	asRuns;
+	CArrayTemplate<SCityProp>	asProps;
 };
 
 
@@ -45,6 +46,9 @@ struct SCityRegion
 //A place in it is a game cell, x eastwards, y southwards and a level, 0 the lowest: the one the ground is in, but where
 //the column has a foundation.  A fine place is in
 //fine cells from the city's north west corner, and its height is from height 0, not from the ground.
+//
+//Props stand in the columns' air.  One is within a game cell's square but may be some levels high, and on a slope it
+//stands upright, at the height the ground is under its middle.
 class CCityGrid
 {
 protected:
@@ -52,6 +56,7 @@ protected:
 	SInt32Vec2					msRegions;
 	CArrayTemplate<SCityRegion>	masRegions;
 	CPatternTable*				mpcPatterns;
+	CPropTable					mcProps;
 
 public:
 	void				Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns);
@@ -60,6 +65,7 @@ public:
 	int32				GetWidth(void) const;
 	int32				GetDepth(void) const;
 	CPatternTable*		GetPatterns(void) const;
+	CPropTable*			GetPropTable(void);
 	bool				IsInside(int32 x, int32 y) const;
 
 	size				NumRegions(void) const;
@@ -80,13 +86,23 @@ public:
 	int32				GetGroundLevel(int32 x, int32 y);
 	int32				GetGroundHeight(int32 x, int32 y);
 
+	void				PutProp(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn);
+	void				AddProp(int32 x, int32 y, int32 iLevel, SInt32Vec3 sFine, uint16 uiProp, uint8 uiTurn);
+	void				LinkProp(int32 x, int32 y, ECitySide eSide);
+	size				GetProps(int32 x, int32 y, SCityProp** ppsProps);
+	SInt32Vec3			GetPropPlace(int32 x, int32 y, const SCityProp* psProp);
+
 	uint16				GetKind(int32 iFineX, int32 iFineY, int32 iFineZ);
+	uint16				GetPropKind(int32 iFineX, int32 iFineY, int32 iFineZ);
 	bool				GetInFront(SInt32Vec3 sFine, SInt32Vec3* psDest);
 
 	size				NumRuns(void);
+	size				NumProps(void);
 
 protected:
 	uint16				GetRegionAndColumn(int32 x, int32 y, SCityRegion** ppsRegion);
+	uint16				GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ);
+	bool				IsPropBehind(const SCityProp* psProp, const SCityProp* psOther);
 };
 
 

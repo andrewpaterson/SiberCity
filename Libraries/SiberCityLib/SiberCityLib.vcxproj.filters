@@ -25,6 +25,9 @@
     <Filter Include="Source\Ground">
       <UniqueIdentifier>{e886ba59-b808-5a83-b595-56142eca5f23}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Props">
+      <UniqueIdentifier>{bdf5f69a-164e-40ef-b9b4-4c3d7cb4734f}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Simulation">
       <UniqueIdentifier>{027a3781-ef10-5453-94c5-25f770414957}</UniqueIdentifier>
     </Filter>
@@ -116,6 +119,9 @@
     </ClCompile>
     <ClCompile Include="PictureStore.cpp">
       <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="Props.cpp">
+      <Filter>Source\Props</Filter>
     </ClCompile>
     <ClCompile Include="RoadGraph.cpp">
       <Filter>Source\Simulation</Filter>
@@ -214,6 +220,9 @@
     </ClInclude>
     <ClInclude Include="PixelPicture.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="Props.h">
+      <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="RoadGraph.h">
       <Filter>Source\Simulation</Filter>

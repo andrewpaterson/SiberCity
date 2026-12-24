@@ -31,6 +31,7 @@ void TestCityPlanner(void);
 void TestCityMap(void);
 void TestFinePattern(void);
 void TestCityGrid(void);
+void TestProps(void);
 void TestStreetBuilder(void);
 void TestPictures(void);
 void TestPictureScreen(void);
@@ -65,6 +66,7 @@ int __cdecl main(void)
 	TestCityMap();
 	TestFinePattern();
 	TestCityGrid();
+	TestProps();
 	TestStreetBuilder();
 	TestPictures();
 	TestPictureScreen();

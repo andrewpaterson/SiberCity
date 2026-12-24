@@ -134,6 +134,27 @@ struct SCityRegionColumns
 };
 
 
+//Something that stands on a column and is no part of its patterns.  A region's are in the order of their columns, those
+//of one column from its lowest level up, and those of one level as they're to be drawn, from the back to the front.
+struct SCityProp
+{
+	uint8		uiColumn;		//x + y * REGION_SIZE in the region.
+	uint8		uiProp;
+	uint8		uiPlace;		//Where in the game cell the north west of what it stands on is, and its turn: PROP_PLACE_...
+	uint8		uiLevel;		//Of the column, and
+	uint8		uiHeight;		//how many fine cells up in it, and which way the rest of it is: PROP_HEIGHT_...
+	uint8		uiState;		//The simulation's.
+};
+
+
+#define PROP_PLACE_MASK		0x07
+#define PROP_PLACE_Y_SHIFT	3
+#define PROP_TURN_SHIFT		6
+#define PROP_HEIGHT_MASK	0x07
+#define PROP_HEIGHT_LINKED	0x08	//It's one of two that are one thing, as a car is.  The other is in the next game cell,
+#define PROP_LINK_SHIFT		4		//on this side, an ECitySide.
+
+
 //A pattern's fine cells as their classes, two to a byte: x first, the even one in the low half, then y, then z.
 struct SClassBlock
 {
@@ -307,6 +328,7 @@ struct SCityEdge
 const SCityPictureEntry*	FindCityPicture(const SCityPattern* psPattern, const SCityPictureEntry* pasPictures, uint8 uiTurn, uint8 uiSlope);
 const SCityRun*	FindCityRun(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn, uint8 uiLevel);
 uint8			GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, uint16 uiColumn);
+uint16			FindColumnProp(const SCityProp* pasProps, uint16 uiProps, uint8 uiColumn);
 uint8			GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner);
 uint8			GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z);
 uint16			FindCityLot(const SCityLot* pasLots, const uint16* puiRegionLots, const uint16* puiLotNumbers, uint16 uiX, uint16 uiY);

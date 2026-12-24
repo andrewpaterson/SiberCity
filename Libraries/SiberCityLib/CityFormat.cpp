@@ -69,6 +69,34 @@ uint8 GetColumnLevels(const SCityColumn* pasColumns, const SCityRun* pasRuns, ui
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a column's props start in its region's: the first that isn't in a
+// column before it.  They're as many as have that column after it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 FindColumnProp(const SCityProp* pasProps, uint16 uiProps, uint8 uiColumn)
+{
+	uint16	uiFirst;
+	uint16	uiMiddle;
+
+	uiFirst = 0;
+	while (uiFirst != uiProps)
+	{
+		uiMiddle = (uint16)(uiFirst + ((uiProps - uiFirst) >> 1));
+		if (pasProps[uiMiddle].uiColumn < uiColumn)
+		{
+			uiFirst = uiMiddle + 1;
+		}
+		else
+		{
+			uiProps = uiMiddle;
+		}
+	}
+	return uiFirst;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The level the ground is in.  Those under it are a foundation, which
 // shows only where the ground drops beside the column.
 //

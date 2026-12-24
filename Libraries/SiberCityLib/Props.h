@@ -1,0 +1,115 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __PROPS_H__
+#define __PROPS_H__
+#include "BaseLib/Int32Vec3.h"
+#include "FinePattern.h"
+
+
+#define PROP_LEVELS		3		//As high as a lamp post.
+#define PROP_SIGNS		16		//Shops' signs: all one shape, each with its own picture.
+
+
+//What stands in the city and is no part of it.  The numbers are the city's file's: a new one goes before the signs only
+//with a new version of it.
+enum EProp
+{
+	PR_LampPost,
+	PR_TrafficLight,
+	PR_Bin,
+	PR_Hydrant,
+	PR_ParkingMeter,
+	PR_PublicTerminal,
+	PR_StreetBench,
+	PR_AlleyRubbish,
+	PR_SteamVent,
+
+	PR_Tree,
+	PR_ParkBench,
+	PR_CarNose,			//A car is two, end to end.
+	PR_CarTail,
+	PR_Weeds,
+	PR_Rubbish,
+	PR_OilDrum,
+
+	PR_AirConditioner,
+	PR_RoofVent,
+	PR_Antenna,
+	PR_Dish,
+	PR_Billboard,
+
+	PR_TerminalDesk,
+	PR_Desk,
+	PR_SwivelChair,
+	PR_Mug,				//Smaller than a fine cell: it has only a picture.
+	PR_Mainframe,
+	PR_TapeDrive,
+	PR_Shelf,
+	PR_Bunk,
+	PR_Machine,
+	PR_IndoorBench,
+	PR_Crates,
+
+	PR_Sign,			//The first of PROP_SIGNS.
+
+	PR_Max = PR_Sign + PROP_SIGNS,
+};
+
+
+//A prop's fine cells.  They're where it usually is in a game cell that it's by the north side of, but with its lowest at
+//the bottom: its home.  Turned, it's by the side it was turned to.  A prop is placed by the north west corner of the
+//cells it stands on.
+struct SPropShape
+{
+	char			szName[24];				//Its picture's file's.
+	int32			iLevels;
+	int32			iHeight;				//In fine cells.
+	int32			iHomeHeight;			//How high its lowest cell usually is.
+	SInt32Vec2		asHomes[PATTERN_TURNS];	//Its corner in the game cell, in each turn.
+	SInt32Vec2		asSizes[PATTERN_TURNS];	//How many fine cells it's across and deep.
+	SFinePattern	asCells[PROP_LEVELS];
+};
+
+
+class CPropTable
+{
+protected:
+	CArrayTemplate<SPropShape>	masShapes;		//By EProp.
+
+public:
+	void				Init(void);
+	void				Kill(void);
+
+	const SPropShape*	Get(uint16 uiProp);
+	size				NumProps(void) const;
+	uint16				GetKind(uint16 uiProp, uint8 uiTurn, int32 x, int32 y, int32 z);
+	bool				Find(const char* szName, uint16* puiProp);
+
+protected:
+	void				Add(uint16 uiProp);
+};
+
+
+void	MakePropCells(uint16 uiProp, SFinePattern* pasLevels);
+
+
+#endif // __PROPS_H__
+

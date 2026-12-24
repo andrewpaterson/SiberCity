@@ -38,6 +38,7 @@ void CCityGrid::Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns)
 	size			uiColumn;
 
 	mpcPatterns = pcPatterns;
+	mcProps.Init();
 	msRegions.Init((iWidth + REGION_SIZE - 1) >> REGION_SHIFT, (iDepth + REGION_SIZE - 1) >> REGION_SHIFT);
 	msSize.Init(msRegions.x << REGION_SHIFT, msRegions.y << REGION_SHIFT);
 	masRegions.Init();
@@ -46,6 +47,7 @@ void CCityGrid::Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns)
 	{
 		psRegion = masRegions.Get(ui);
 		psRegion->asRuns.Init();
+		psRegion->asProps.Init();
 		for (uiColumn = 0; uiColumn <= REGION_COLUMNS; uiColumn++)
 		{
 			psRegion->sColumns.asColumns[uiColumn].uiFirstRun = 0;
@@ -66,9 +68,11 @@ void CCityGrid::Kill(void)
 
 	for (ui = 0; ui < masRegions.NumElements(); ui++)
 	{
+		masRegions.Get(ui)->asProps.Kill();
 		masRegions.Get(ui)->asRuns.Kill();
 	}
 	masRegions.Kill();
+	mcProps.Kill();
 	mpcPatterns = NULL;
 }
 
@@ -80,6 +84,7 @@ void CCityGrid::Kill(void)
 int32 CCityGrid::GetWidth(void) const { return msSize.x; }
 int32 CCityGrid::GetDepth(void) const { return msSize.y; }
 CPatternTable* CCityGrid::GetPatterns(void) const { return mpcPatterns; }
+CPropTable* CCityGrid::GetPropTable(void) { return &mcProps; }
 size CCityGrid::NumRegions(void) const { return masRegions.NumElements(); }
 SInt32Vec2 CCityGrid::GetRegionCounts(void) const { return msRegions; }
 SCityRegion* CCityGrid::GetRegion(size uiRegion) { return masRegions.Get(uiRegion); }
@@ -301,6 +306,8 @@ void CCityGrid::SetFoundation(int32 x, int32 y, int32 iLevels, STurnedPattern sP
 {
 	STurnedPattern	asLevels[CITY_LEVELS_MAX];
 	SCityColumn*	psColumn;
+	SCityProp*		psProp;
+	size			uiProps;
 	int32			iAbove;
 	int32			i;
 
@@ -315,10 +322,211 @@ void CCityGrid::SetFoundation(int32 x, int32 y, int32 iLevels, STurnedPattern sP
 		asLevels[iLevels + i] = GetPattern(x, y, i);
 	}
 	SetColumn(x, y, asLevels, iLevels + iAbove);
+	for (uiProps = GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		psProp->uiLevel = (uint8)(psProp->uiLevel + iLevels);
+		psProp++;
+	}
 
 	psColumn = GetColumn(x, y);
 	psColumn->uiBase = (uint8)(psColumn->uiBase - iLevels * PATTERN_SIZE);
 	psColumn->uiSlope = (uint8)((psColumn->uiSlope & SLOPE_MASK) | (iLevels << GROUND_LEVEL_SHIFT));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where it usually is: by the side it's turned to, on the level's floor.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGrid::PutProp(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn)
+{
+	const SPropShape*	psShape;
+	SInt32Vec3			sFine;
+
+	psShape = mcProps.Get(uiProp);
+	sFine.Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, psShape->iHomeHeight);
+	AddProp(x, y, iLevel, sFine, uiProp, uiTurn);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// sFine is in the level's game cell.  It's put before the first of that
+// level's props that it's behind.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGrid::AddProp(int32 x, int32 y, int32 iLevel, SInt32Vec3 sFine, uint16 uiProp, uint8 uiTurn)
+{
+	SCityRegion*	psRegion;
+	SCityProp*		psOther;
+	SCityProp		sProp;
+	uint16			uiAt;
+
+	sProp.uiColumn = (uint8)GetRegionAndColumn(x, y, &psRegion);
+	sProp.uiProp = (uint8)uiProp;
+	sProp.uiPlace = (uint8)(sFine.x | (sFine.y << PROP_PLACE_Y_SHIFT) | (uiTurn << PROP_TURN_SHIFT));
+	sProp.uiLevel = (uint8)iLevel;
+	sProp.uiHeight = (uint8)sFine.z;
+	sProp.uiState = 0;
+
+	for (uiAt = FindColumnProp(psRegion->asProps.GetData(), (uint16)psRegion->asProps.NumElements(), sProp.uiColumn); uiAt < psRegion->asProps.NumElements(); uiAt++)
+	{
+		psOther = psRegion->asProps.Get(uiAt);
+		if ((psOther->uiColumn != sProp.uiColumn) || (psOther->uiLevel > sProp.uiLevel) || ((psOther->uiLevel == sProp.uiLevel) && IsPropBehind(&sProp, psOther)))
+		{
+			break;
+		}
+	}
+	if (uiAt == psRegion->asProps.NumElements())
+	{
+		psRegion->asProps.Add(&sProp);
+	}
+	else
+	{
+		psRegion->asProps.InsertBlockAt(&sProp, 1, uiAt);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether all of it is on the far side of the other, or under it, both
+// being in the same level.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityGrid::IsPropBehind(const SCityProp* psProp, const SCityProp* psOther)
+{
+	const SPropShape*	psShape;
+	SInt32Vec2			sSize;
+	int32				iTurn;
+
+	psShape = mcProps.Get(psProp->uiProp);
+	iTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
+	sSize = psShape->asSizes[iTurn];
+	return ((psProp->uiPlace & PROP_PLACE_MASK) + sSize.x <= (psOther->uiPlace & PROP_PLACE_MASK)) ||
+		(((psProp->uiPlace >> PROP_PLACE_Y_SHIFT) & PROP_PLACE_MASK) + sSize.y <= ((psOther->uiPlace >> PROP_PLACE_Y_SHIFT) & PROP_PLACE_MASK)) ||
+		((psProp->uiHeight & PROP_HEIGHT_MASK) + psShape->iHeight <= (psOther->uiHeight & PROP_HEIGHT_MASK));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rest of the column's one prop is in the next cell on that side.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGrid::LinkProp(int32 x, int32 y, ECitySide eSide)
+{
+	SCityProp*	psProp;
+
+	if (GetProps(x, y, &psProp) > 0)
+	{
+		psProp->uiHeight = (uint8)((psProp->uiHeight & PROP_HEIGHT_MASK) | PROP_HEIGHT_LINKED | (eSide << PROP_LINK_SHIFT));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many props the column has, the first of them at ppsProps.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityGrid::GetProps(int32 x, int32 y, SCityProp** ppsProps)
+{
+	SCityRegion*	psRegion;
+	SCityProp*		pasProps;
+	uint16			uiColumn;
+	uint16			uiProps;
+	uint16			uiFirst;
+	size			ui;
+
+	*ppsProps = NULL;
+	if (!IsInside(x, y))
+	{
+		return 0;
+	}
+	uiColumn = GetRegionAndColumn(x, y, &psRegion);
+	uiProps = (uint16)psRegion->asProps.NumElements();
+	pasProps = psRegion->asProps.GetData();
+	uiFirst = FindColumnProp(pasProps, uiProps, (uint8)uiColumn);
+	for (ui = uiFirst; (ui < uiProps) && (pasProps[ui].uiColumn == uiColumn); ui++);
+	if (ui > uiFirst)
+	{
+		*ppsProps = &pasProps[uiFirst];
+	}
+	return ui - uiFirst;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The fine place of the north west and lowest of a prop that's in the
+// column at (x, y).
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CCityGrid::GetPropPlace(int32 x, int32 y, const SCityProp* psProp)
+{
+	SInt32Vec3	sPlace;
+	SInt32Vec2	sSize;
+	int32		iX;
+	int32		iY;
+	uint8		uiSlope;
+
+	iX = psProp->uiPlace & PROP_PLACE_MASK;
+	iY = (psProp->uiPlace >> PROP_PLACE_Y_SHIFT) & PROP_PLACE_MASK;
+	sPlace.Init(x * PATTERN_SIZE + iX, y * PATTERN_SIZE + iY, GetBase(x, y) + psProp->uiLevel * PATTERN_SIZE + (psProp->uiHeight & PROP_HEIGHT_MASK));
+	uiSlope = GetSlope(x, y);
+	if (uiSlope != SLOPE_FLAT)
+	{
+		sSize = mcProps.Get(psProp->uiProp)->asSizes[psProp->uiPlace >> PROP_TURN_SHIFT];
+		sPlace.z += (GetGroundRise(uiSlope, (uint8)(iX * 2 + sSize.x), (uint8)(iY * 2 + sSize.y)) + 8) >> 4;
+	}
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's at a fine place, whether it's of the city or of something that
+// stands in it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityGrid::GetKind(int32 iFineX, int32 iFineY, int32 iFineZ)
+{
+	uint16	uiKind;
+
+	uiKind = GetPatternKind(iFineX, iFineY, iFineZ);
+	return (uiKind == FK_Air) ? GetPropKind(iFineX, iFineY, iFineZ) : uiKind;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kind of the prop at a fine place, air if there is none.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityGrid::GetPropKind(int32 iFineX, int32 iFineY, int32 iFineZ)
+{
+	SCityProp*	psProp;
+	SInt32Vec3	sPlace;
+	size		uiProps;
+	uint16		uiKind;
+	int32		x;
+	int32		y;
+
+	x = iFineX >> PATTERN_SHIFT;
+	y = iFineY >> PATTERN_SHIFT;
+	for (uiProps = GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		sPlace = GetPropPlace(x, y, psProp);
+		uiKind = mcProps.GetKind(psProp->uiProp, psProp->uiPlace >> PROP_TURN_SHIFT, iFineX - sPlace.x, iFineY - sPlace.y, iFineZ - sPlace.z);
+		if (uiKind != FK_Air)
+		{
+			return uiKind;
+		}
+		psProp++;
+	}
+	return FK_Air;
 }
 
 
@@ -329,7 +537,7 @@ void CCityGrid::SetFoundation(int32 x, int32 y, int32 iLevels, STurnedPattern sP
 // higher as the ground is at the middle of that cell, to the nearest one.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityGrid::GetKind(int32 iFineX, int32 iFineY, int32 iFineZ)
+uint16 CCityGrid::GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 {
 	STurnedPattern	sPattern;
 	SCityColumn*	psColumn;
@@ -424,5 +632,23 @@ size CCityGrid::NumRuns(void)
 		uiRuns += masRegions.Get(ui)->asRuns.NumElements();
 	}
 	return uiRuns;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityGrid::NumProps(void)
+{
+	size	ui;
+	size	uiProps;
+
+	uiProps = 0;
+	for (ui = 0; ui < masRegions.NumElements(); ui++)
+	{
+		uiProps += masRegions.Get(ui)->asProps.NumElements();
+	}
+	return uiProps;
 }
 

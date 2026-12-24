@@ -1,0 +1,514 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdio.h>
+#include <string.h>
+#include "Props.h"
+
+
+static const char*	gaszPropNames[PR_Sign] =
+{
+	"lamp post",
+	"traffic light",
+	"bin",
+	"hydrant",
+	"parking meter",
+	"public terminal",
+	"street bench",
+	"alley rubbish",
+	"steam vent",
+	"tree",
+	"park bench",
+	"car nose",
+	"car tail",
+	"weeds",
+	"rubbish",
+	"oil drum",
+	"air conditioner",
+	"roof vent",
+	"antenna",
+	"dish",
+	"billboard",
+	"terminal desk",
+	"desk",
+	"swivel chair",
+	"mug",
+	"mainframe",
+	"tape drive",
+	"shelf",
+	"bunk",
+	"machine",
+	"indoor bench",
+	"crates",
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A round of one kind about the middle of the pattern, iBottom up to
+// iHigh: the fine cells whose centres are within it.  iSquare is its
+// radius in half fine cells, squared.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FillRound(SFinePattern* psPattern, int32 iBottom, int32 iHigh, int32 iSquare, uint16 uiKind)
+{
+	int32	x;
+	int32	y;
+	int32	iX;
+	int32	iY;
+
+	for (y = 0; y < PATTERN_SIZE; y++)
+	{
+		for (x = 0; x < PATTERN_SIZE; x++)
+		{
+			iX = x * 2 + 1 - PATTERN_SIZE;
+			iY = y * 2 + 1 - PATTERN_SIZE;
+			if (iX * iX + iY * iY <= iSquare)
+			{
+				FillPattern(psPattern, x, y, iBottom, x + 1, y + 1, iHigh, uiKind);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What stands by a kerb to the north, or against an alley's wall.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeStreetProp(uint16 uiProp, SFinePattern* pasLevels)
+{
+	switch (uiProp)
+	{
+	case PR_LampPost:
+		FillPattern(&pasLevels[0], 3, 1, 2, 5, 3, 3, FK_LampPost);
+		FillPattern(&pasLevels[0], 3, 1, 3, 4, 2, 8, FK_LampPost);
+		FillPattern(&pasLevels[1], 3, 1, 0, 4, 2, 8, FK_LampPost);
+		FillPattern(&pasLevels[2], 3, 1, 0, 4, 2, 6, FK_LampPost);
+		FillPattern(&pasLevels[2], 3, 0, 6, 4, 4, 7, FK_LampPost);
+		FillPattern(&pasLevels[2], 3, 0, 5, 4, 1, 6, FK_StreetLamp);
+		FillPattern(&pasLevels[2], 3, 3, 5, 4, 4, 6, FK_StreetLamp);
+		break;
+	case PR_TrafficLight:
+		//By the corner its side starts at.
+		FillPattern(&pasLevels[0], 1, 1, 2, 2, 2, 8, FK_Pole);
+		FillPattern(&pasLevels[1], 1, 1, 0, 2, 2, 3, FK_Pole);
+		FillPattern(&pasLevels[1], 1, 1, 3, 2, 2, 6, FK_TrafficLight);
+		FillPattern(&pasLevels[1], 1, 1, 5, 2, 2, 6, FK_LitTrafficLight);
+		break;
+	case PR_Bin:
+		FillPattern(&pasLevels[0], 3, 2, 2, 5, 4, 6, FK_Bin);
+		break;
+	case PR_Hydrant:
+		FillPattern(&pasLevels[0], 3, 2, 2, 5, 4, 3, FK_FireHydrant);
+		FillPattern(&pasLevels[0], 3, 2, 3, 4, 3, 6, FK_FireHydrant);
+		break;
+	case PR_ParkingMeter:
+		FillPattern(&pasLevels[0], 4, 1, 2, 5, 2, 6, FK_Pole);
+		FillPattern(&pasLevels[0], 4, 1, 6, 5, 2, 8, FK_ParkingMeter);
+		break;
+	case PR_PublicTerminal:
+		//A booth with its back to the road, used from the pavement: a hood over a screen and keyboard.
+		FillPattern(&pasLevels[0], 2, 1, 2, 6, 3, 8, FK_PublicTerminalBooth);
+		FillPattern(&pasLevels[0], 2, 3, 2, 6, 4, 5, FK_PublicTerminalBooth);
+		FillPattern(&pasLevels[0], 2, 3, 5, 6, 4, 6, FK_Keyboard);
+		FillPattern(&pasLevels[0], 5, 3, 5, 6, 4, 6, FK_CoinSlot);
+		FillPattern(&pasLevels[0], 3, 2, 6, 5, 3, 8, FK_ComputerTerminalDisplay);
+		FillPattern(&pasLevels[1], 2, 1, 0, 6, 4, 1, FK_PublicTerminalBooth);
+		FillPattern(&pasLevels[1], 2, 3, 1, 6, 4, 2, FK_BacklitSignBox);
+		break;
+	case PR_StreetBench:
+		FillPattern(&pasLevels[0], 1, 2, 2, 2, 4, 3, FK_SteelGirder);
+		FillPattern(&pasLevels[0], 6, 2, 2, 7, 4, 3, FK_SteelGirder);
+		FillPattern(&pasLevels[0], 1, 2, 3, 7, 4, 4, FK_Bench);
+		FillPattern(&pasLevels[0], 1, 2, 4, 7, 3, 6, FK_Bench);
+		break;
+	case PR_AlleyRubbish:
+		FillPattern(&pasLevels[0], 1, 0, 2, 4, 3, 4, FK_CardboardBox);
+		FillPattern(&pasLevels[0], 2, 0, 4, 4, 2, 5, FK_NewspaperPile);
+		FillPattern(&pasLevels[0], 4, 0, 2, 7, 3, 3, FK_Rubbish);
+		FillPattern(&pasLevels[0], 5, 0, 3, 7, 2, 4, FK_Rubbish);
+		break;
+	case PR_SteamVent:
+		FillPattern(&pasLevels[0], 2, 0, 2, 6, 2, 3, FK_Concrete);
+		FillPattern(&pasLevels[0], 3, 0, 3, 5, 2, 6, FK_SteamPipe);
+		FillPattern(&pasLevels[0], 3, 0, 6, 5, 2, 7, FK_SteamVent);
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's on open ground.  A bench and a car face north.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeYardProp(uint16 uiProp, SFinePattern* pasLevels)
+{
+	SFinePattern*	psCells;
+
+	psCells = &pasLevels[0];
+	switch (uiProp)
+	{
+	case PR_Tree:
+		FillPattern(psCells, 3, 3, 2, 5, 5, 8, FK_TreeTrunk);
+		FillRound(psCells, 6, 7, 18, FK_Leaves);
+		FillRound(psCells, 7, 8, 34, FK_Leaves);
+		FillPattern(psCells, 3, 3, 6, 5, 5, 7, FK_TreeTrunk);
+		FillRound(&pasLevels[1], 0, 3, 58, FK_Leaves);
+		FillRound(&pasLevels[1], 3, 4, 50, FK_Leaves);
+		FillRound(&pasLevels[1], 4, 5, 34, FK_Leaves);
+		FillRound(&pasLevels[1], 5, 6, 18, FK_Leaves);
+		break;
+	case PR_ParkBench:
+		FillPattern(psCells, 1, 2, 3, 7, 4, 4, FK_Bench);
+		FillPattern(psCells, 1, 4, 3, 7, 5, 6, FK_Bench);
+		FillPattern(psCells, 1, 2, 2, 2, 5, 3, FK_SteelGirder);
+		FillPattern(psCells, 6, 2, 2, 7, 5, 3, FK_SteelGirder);
+		break;
+	case PR_CarNose:
+		FillPattern(psCells, 0, 0, 3, 8, 8, 5, FK_CarBody);
+		FillPattern(psCells, 1, 4, 5, 7, 8, 7, FK_Windscreen);
+		FillPattern(psCells, 1, 5, 7, 7, 8, 8, FK_CarBody);
+		FillPattern(psCells, 0, 2, 2, 1, 4, 4, FK_Wheel);
+		FillPattern(psCells, 7, 2, 2, 8, 4, 4, FK_Wheel);
+		FillPattern(psCells, 1, 0, 4, 2, 1, 5, FK_Headlight);
+		FillPattern(psCells, 6, 0, 4, 7, 1, 5, FK_Headlight);
+		break;
+	case PR_CarTail:
+		FillPattern(psCells, 0, 0, 3, 8, 8, 5, FK_CarBody);
+		FillPattern(psCells, 1, 2, 5, 7, 8, 7, FK_Windscreen);
+		FillPattern(psCells, 1, 3, 7, 7, 8, 8, FK_CarBody);
+		FillPattern(psCells, 0, 3, 2, 1, 5, 4, FK_Wheel);
+		FillPattern(psCells, 7, 3, 2, 8, 5, 4, FK_Wheel);
+		FillPattern(psCells, 1, 0, 4, 2, 1, 5, FK_TailLight);
+		FillPattern(psCells, 6, 0, 4, 7, 1, 5, FK_TailLight);
+		break;
+	case PR_Weeds:
+		FillPattern(psCells, 1, 2, 2, 3, 4, 4, FK_Weed);
+		FillPattern(psCells, 5, 5, 2, 7, 6, 3, FK_Weed);
+		break;
+	case PR_Rubbish:
+		FillPattern(psCells, 1, 1, 2, 5, 4, 3, FK_Rubbish);
+		FillPattern(psCells, 2, 1, 3, 4, 3, 4, FK_CardboardBox);
+		FillPattern(psCells, 5, 5, 2, 7, 7, 3, FK_NewspaperPile);
+		break;
+	case PR_OilDrum:
+		FillPattern(psCells, 3, 3, 2, 5, 5, 6, FK_FireInAnOilDrum);
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's on a roof.  A billboard faces north, from behind a parapet.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeRoofProp(uint16 uiProp, SFinePattern* psCells)
+{
+	int32	iSide;
+
+	switch (uiProp)
+	{
+	case PR_AirConditioner:
+		FillPattern(psCells, 1, 1, 2, 7, 7, 7, FK_MachineRoomAirConditioner);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			FillSide(psCells, (ECitySide)iSide, 2, 6, 1, 2, 3, 4, FK_VentGrille);
+			FillSide(psCells, (ECitySide)iSide, 2, 6, 1, 2, 5, 6, FK_VentGrille);
+		}
+		FillPattern(psCells, 3, 3, 6, 5, 5, 7, FK_VentGrille);
+		break;
+	case PR_RoofVent:
+		FillPattern(psCells, 3, 3, 2, 5, 5, 6, FK_CoolingPipe);
+		FillPattern(psCells, 2, 2, 6, 6, 6, 7, FK_SmogVent);
+		break;
+	case PR_Antenna:
+		FillPattern(psCells, 2, 2, 2, 6, 6, 3, FK_Concrete);
+		FillPattern(psCells, 3, 3, 3, 5, 5, 7, FK_RadioAntenna);
+		FillPattern(psCells, 3, 3, 7, 4, 4, 8, FK_WarningBeacon);
+		break;
+	case PR_Dish:
+		FillPattern(psCells, 3, 3, 2, 5, 5, 4, FK_SteelGirder);
+		FillPattern(psCells, 1, 2, 4, 7, 3, 8, FK_MicrowaveDish);
+		FillPattern(psCells, 3, 1, 5, 5, 2, 7, FK_MicrowaveDish);
+		break;
+	case PR_Billboard:
+		FillPattern(psCells, 1, 2, 2, 2, 3, 8, FK_SteelGirder);
+		FillPattern(psCells, 6, 2, 2, 7, 3, 8, FK_SteelGirder);
+		FillPattern(psCells, 0, 1, 4, 8, 2, 8, FK_RooftopBillboard);
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's on the floor of a storey.  A desk's chair is to its south, and
+// faces it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeIndoorProp(uint16 uiProp, SFinePattern* pasLevels)
+{
+	SFinePattern*	psCells;
+
+	psCells = &pasLevels[0];
+	switch (uiProp)
+	{
+	case PR_TerminalDesk:
+	case PR_Desk:
+		FillPattern(psCells, 1, 2, 4, 7, 5, 5, FK_Desk);
+		FillPattern(psCells, 1, 2, 2, 2, 5, 4, FK_FilingCabinet);
+		FillPattern(psCells, 6, 2, 2, 7, 5, 4, FK_Desk);
+		if (uiProp == PR_TerminalDesk)
+		{
+			FillPattern(psCells, 3, 2, 5, 5, 3, 7, FK_ComputerTerminalDisplay);
+			FillPattern(psCells, 3, 3, 5, 5, 4, 6, FK_Keyboard);
+		}
+		break;
+	case PR_SwivelChair:
+		FillPattern(psCells, 3, 6, 2, 5, 8, 4, FK_SwivelChair);
+		FillPattern(psCells, 3, 7, 4, 5, 8, 6, FK_SwivelChair);
+		break;
+	case PR_Mainframe:
+		FillPattern(psCells, 1, 3, 2, 7, 6, 8, FK_MainframeCabinet);
+		FillPattern(psCells, 2, 5, 5, 6, 6, 7, FK_FrontPanelWithToggleSwitches);
+		FillPattern(psCells, 2, 5, 7, 6, 6, 8, FK_IndicatorLamp);
+		FillPattern(&pasLevels[1], 1, 3, 0, 7, 6, 1, FK_MainframeCabinet);
+		break;
+	case PR_TapeDrive:
+		FillPattern(psCells, 1, 3, 2, 7, 6, 8, FK_MainframeCabinet);
+		FillPattern(psCells, 1, 5, 5, 7, 6, 8, FK_ReelToReelTapeDrive);
+		FillPattern(psCells, 1, 5, 3, 7, 6, 4, FK_DiskPackDrive);
+		FillPattern(&pasLevels[1], 1, 3, 0, 7, 6, 1, FK_MainframeCabinet);
+		break;
+	case PR_Shelf:
+		FillPattern(psCells, 0, 3, 2, 8, 5, 7, FK_Shelf);
+		break;
+	case PR_Bunk:
+		FillPattern(psCells, 1, 1, 2, 7, 4, 4, FK_Bunk);
+		FillPattern(psCells, 1, 1, 6, 7, 4, 7, FK_Bunk);
+		FillPattern(psCells, 1, 5, 2, 3, 7, 6, FK_Locker);
+		break;
+	case PR_Machine:
+		FillPattern(psCells, 1, 1, 2, 7, 7, 5, FK_Generator);
+		FillPattern(psCells, 2, 2, 5, 4, 4, 8, FK_CoolingPipe);
+		FillPattern(psCells, 5, 6, 5, 7, 7, 6, FK_FrontPanelWithToggleSwitches);
+		break;
+	case PR_IndoorBench:
+		FillPattern(psCells, 1, 2, 2, 7, 4, 4, FK_Bench);
+		break;
+	case PR_Crates:
+		FillPattern(psCells, 1, 1, 2, 5, 5, 6, FK_CardboardBox);
+		FillPattern(psCells, 4, 4, 2, 7, 7, 4, FK_CardboardBox);
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A prop's fine cells where they usually are, from the ground's bottom, in
+// a game cell that it's by the north side of.  The mug has none.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
+{
+	int32	i;
+
+	for (i = 0; i < PROP_LEVELS; i++)
+	{
+		ClearPattern(&pasLevels[i]);
+	}
+	if (uiProp >= PR_Sign)
+	{
+		//It hangs on the wall that's to the north of its game cell, and is lit on the other side.
+		FillPattern(&pasLevels[0], 1, 0, 4, 7, 1, 7, FK_BacklitSignBox);
+		FillPattern(&pasLevels[0], 2, 0, 5, 6, 1, 6, FK_NeonSign);
+	}
+	else if (uiProp >= PR_TerminalDesk)
+	{
+		MakeIndoorProp(uiProp, pasLevels);
+	}
+	else if (uiProp >= PR_AirConditioner)
+	{
+		MakeRoofProp(uiProp, &pasLevels[0]);
+	}
+	else if (uiProp >= PR_Tree)
+	{
+		MakeYardProp(uiProp, pasLevels);
+	}
+	else
+	{
+		MakeStreetProp(uiProp, pasLevels);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropTable::Init(void)
+{
+	uint16	ui;
+
+	masShapes.Init();
+	for (ui = 0; ui < PR_Max; ui++)
+	{
+		Add(ui);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropTable::Kill(void)
+{
+	masShapes.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropTable::Add(uint16 uiProp)
+{
+	SPropShape*		psShape;
+	SFinePattern	asLevels[PROP_LEVELS];
+	SInt32Vec3		sLow;
+	SInt32Vec3		sHigh;
+	uint16			uiKind;
+	int32			x;
+	int32			y;
+	int32			z;
+
+	psShape = masShapes.Add();
+	memset(psShape, 0, sizeof(SPropShape));
+	if (uiProp < PR_Sign)
+	{
+		snprintf(psShape->szName, sizeof(psShape->szName), "%s", gaszPropNames[uiProp]);
+	}
+	else
+	{
+		snprintf(psShape->szName, sizeof(psShape->szName), "sign %d", (int)(uiProp - PR_Sign + 1));
+	}
+
+	MakePropCells(uiProp, asLevels);
+	sLow.Init(PATTERN_SIZE, PATTERN_SIZE, PROP_LEVELS * PATTERN_SIZE);
+	sHigh.Init(0, 0, 0);
+	for (z = 0; z < PROP_LEVELS * PATTERN_SIZE; z++)
+	{
+		for (y = 0; y < PATTERN_SIZE; y++)
+		{
+			for (x = 0; x < PATTERN_SIZE; x++)
+			{
+				if (asLevels[z >> PATTERN_SHIFT].auiKinds[GetFineIndex(x, y, z & (PATTERN_SIZE - 1))] != FK_Air)
+				{
+					sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y), Lesser(sLow.z, z));
+					sHigh.Init(Greater(sHigh.x, x + 1), Greater(sHigh.y, y + 1), Greater(sHigh.z, z + 1));
+				}
+			}
+		}
+	}
+	if (sHigh.z == 0)
+	{
+		sLow.Init(0, 0, 0);
+		sHigh.Init(1, 1, 1);
+	}
+
+	psShape->iHomeHeight = sLow.z;
+	psShape->iHeight = sHigh.z - sLow.z;
+	psShape->iLevels = (sHigh.z - sLow.z + PATTERN_SIZE - 1) >> PATTERN_SHIFT;
+	for (z = sLow.z; z < sHigh.z; z++)
+	{
+		for (y = 0; y < PATTERN_SIZE; y++)
+		{
+			for (x = 0; x < PATTERN_SIZE; x++)
+			{
+				uiKind = asLevels[z >> PATTERN_SHIFT].auiKinds[GetFineIndex(x, y, z & (PATTERN_SIZE - 1))];
+				psShape->asCells[(z - sLow.z) >> PATTERN_SHIFT].auiKinds[GetFineIndex(x, y, (z - sLow.z) & (PATTERN_SIZE - 1))] = uiKind;
+			}
+		}
+	}
+
+	//Each turn takes the north side to the next: along it stays along it, and in from it in from it.
+	psShape->asHomes[CS_North].Init(sLow.x, sLow.y);
+	psShape->asHomes[CS_East].Init(PATTERN_SIZE - sHigh.y, sLow.x);
+	psShape->asHomes[CS_South].Init(PATTERN_SIZE - sHigh.x, PATTERN_SIZE - sHigh.y);
+	psShape->asHomes[CS_West].Init(sLow.y, PATTERN_SIZE - sHigh.x);
+	for (x = 0; x < PATTERN_TURNS; x++)
+	{
+		psShape->asSizes[x].Init(((x & 1) == 0) ? sHigh.x - sLow.x : sHigh.y - sLow.y, ((x & 1) == 0) ? sHigh.y - sLow.y : sHigh.x - sLow.x);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const SPropShape* CPropTable::Get(uint16 uiProp) { return masShapes.Get(uiProp); }
+size CPropTable::NumProps(void) const { return masShapes.NumElements(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kind of a prop's fine cell, from its corner once it's turned.  Air
+// anywhere else.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CPropTable::GetKind(uint16 uiProp, uint8 uiTurn, int32 x, int32 y, int32 z)
+{
+	SPropShape*	psShape;
+
+	psShape = masShapes.Get(uiProp);
+	if ((x < 0) || (y < 0) || (z < 0) || (x >= psShape->asSizes[uiTurn].x) || (y >= psShape->asSizes[uiTurn].y) || (z >= psShape->iLevels * PATTERN_SIZE))
+	{
+		return FK_Air;
+	}
+	return GetTurnedKind(&psShape->asCells[z >> PATTERN_SHIFT], uiTurn, psShape->asHomes[uiTurn].x + x, psShape->asHomes[uiTurn].y + y, z & (PATTERN_SIZE - 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropTable::Find(const char* szName, uint16* puiProp)
+{
+	uint16	ui;
+
+	for (ui = 0; ui < NumProps(); ui++)
+	{
+		if (strcmp(Get(ui)->szName, szName) == 0)
+		{
+			*puiProp = ui;
+			return true;
+		}
+	}
+	return false;
+}
+

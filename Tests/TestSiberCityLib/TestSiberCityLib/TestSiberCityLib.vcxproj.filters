@@ -31,6 +31,9 @@
     <Filter Include="Source\Simulation">
       <UniqueIdentifier>{284be81d-86dc-53ea-a626-1b4de6f8c01e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Props">
+      <UniqueIdentifier>{74719763-fab3-48c2-8ac7-2557dedcd0a9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestBuildingBuilder.cpp">
@@ -74,6 +77,9 @@
     </ClCompile>
     <ClCompile Include="TestPictureScreen.cpp">
       <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="TestProps.cpp">
+      <Filter>Source\Props</Filter>
     </ClCompile>
     <ClCompile Include="TestSiberCityLib.cpp">
       <Filter>Source</Filter>
