@@ -186,7 +186,7 @@ void TestCityLots(CCityMaker* pcMaker)
 		uiWrong += (pcMaker->mcGrid.GetGroundHeight(psLot->uiX, psLot->uiY) == psLot->uiHeight) ? 0 : 1;
 		if (psLot->uiEdge == CITY_NONE)
 		{
-			uiWrong++;
+			uiWrong += (psLot->uiUse == LU_Yard) ? 0 : 1;	//One behind the buildings has no road beside it.
 			continue;
 		}
 		psEdge = pcMaker->mcRoads.GetEdge(psLot->uiEdge);

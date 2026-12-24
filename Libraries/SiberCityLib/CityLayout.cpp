@@ -23,6 +23,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityLayout.h"
 
 
+#define LAYOUT_STOREY_HIDES		24	//Tenths of the game cells diagonally behind a storey that it hides: 96 pixels, at 40 to a cell.
+
+
 const SRoadKind	gasRoadKinds[] =
 {
 	{"arterial",	12,	2},		//Four lanes of 3.5 m.
@@ -33,10 +36,12 @@ const SRoadKind	gasRoadKinds[] =
 
 const char* const	gaszDistrictNames[] =
 {
-	"core",
-	"commerce",
-	"housing",
-	"factory",
+	"dense commerce",
+	"light commerce",
+	"dense housing",
+	"light housing",
+	"light industry",
+	"industry",
 };
 
 
@@ -56,6 +61,7 @@ const char* const	gaszLotUseNames[] =
 	"factory",
 	"warehouse",
 	"power station",
+	"yard",
 };
 
 
@@ -232,6 +238,7 @@ uint16 CCityLayout::AddRoad(ECityGround eKind, bool bAlongX, CInt32Rect* pcRect)
 	psRoad = masRoads.Add();
 	psRoad->eKind = eKind;
 	psRoad->bAlongX = bAlongX;
+	psRoad->bArcade = false;
 	psRoad->cRect.Init(pcRect->GetLeft(), pcRect->GetTop(), pcRect->GetRight(), pcRect->GetBottom());
 
 	StampPavement(uiRoad);
@@ -538,6 +545,63 @@ void CCityLayout::SetDistricts(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the ground there can be seen by someone looking at the city, from
+// the south east and above, over the storeys that are in front of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityLayout::IsSeen(int32 x, int32 y)
+{
+	SLayoutCell*	psCell;
+	int32			i;
+
+	for (i = 1;; i++)
+	{
+		psCell = GetCell(x + i, y + i);
+		if (psCell == NULL)
+		{
+			return true;
+		}
+		if ((psCell->uiLot != CITY_NONE) && (masLots.Get(psCell->uiLot)->iStoreys * LAYOUT_STOREY_HIDES > i * 10))
+		{
+			return false;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much of the roads, alleys and yards can be seen.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityLayout::GetSeenPercent(void)
+{
+	SLayoutCell*	psCell;
+	int32			iCells;
+	int32			iSeen;
+	int32			x;
+	int32			y;
+
+	iCells = 0;
+	iSeen = 0;
+	for (y = 0; y < msSize.y; y++)
+	{
+		for (x = 0; x < msSize.x; x++)
+		{
+			psCell = GetCell(x, y);
+			if ((psCell->uiLot == CITY_NONE) || (masLots.Get(psCell->uiLot)->eUse == LU_Yard))
+			{
+				iCells++;
+				iSeen += IsSeen(x, y) ? 1 : 0;
+			}
+		}
+	}
+	return (iCells > 0) ? iSeen * 100 / iCells : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The counts as text: the ground by kind, the districts and the lots by
 // use.
 //
@@ -579,6 +643,7 @@ void CCityLayout::Report(CChars* pszDest)
 		pszDest->Append("  ")->Append(aszGround[ui])->Append(": ")->Append(aiGround[ui])->Append(" cells, ");
 		pszDest->Append((int32)((int64)aiGround[ui] * 100 / iTotal))->Append("%\n");
 	}
+	pszDest->Append("  ")->Append(GetSeenPercent())->Append("% of the roads, alleys and yards can be seen\n");
 	for (ui = 0; ui < masDistricts.NumElements(); ui++)
 	{
 		psDistrict = masDistricts.Get(ui);

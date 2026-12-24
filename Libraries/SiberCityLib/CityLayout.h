@@ -33,7 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SRoadKind
 {
 	const char*		szName;
-	int32			iWidth;
+	int32			iWidth;		//An alley may be a cell wider.
 	int32			iPavement;	//Each side's.
 };
 
@@ -58,6 +58,7 @@ struct SLayoutRoad
 {
 	ECityGround		eKind;
 	bool			bAlongX;
+	bool			bArcade;	//An alley between shops, paved, with their windows along it.
 	CInt32Rect		cRect;
 };
 
@@ -137,6 +138,8 @@ public:
 	void					MarkCrossings(void);
 	void					SetDistricts(void);
 
+	bool					IsSeen(int32 x, int32 y);
+	int32					GetSeenPercent(void);
 	void					Report(CChars* pszDest);
 
 protected:

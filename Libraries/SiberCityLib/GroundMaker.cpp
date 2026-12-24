@@ -184,6 +184,13 @@ bool CGroundMaker::Plan(void)
 		mauiLots.Add();
 		PlanLot(ui);
 	}
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		if (mpcLayout->GetLots()->Get(ui)->eFrontRoad == CG_Max)
+		{
+			LevelYard(ui);
+		}
+	}
 	return true;
 }
 
@@ -477,6 +484,41 @@ void CGroundMaker::PlanLot(size uiLot)
 	}
 	uiHeight = GetCorner(x, y);
 	*mauiLots.Get(uiLot) = (uiHeight != GROUND_NONE) ? uiHeight : (uint8)(GetLand(x, y) / LAND_PARTS + GROUND_LOWEST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A yard with no road beside it is at the height of the one it's reached
+// from, so there's no step between them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundMaker::LevelYard(size uiLot)
+{
+	SLayoutLot*		psLot;
+	SLayoutLot*		psNext;
+	SLayoutCell*	psCell;
+	int32			x;
+	int32			y;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	for (y = psLot->cRect.GetTop() - 1; y <= psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft() - 1; x <= psLot->cRect.GetRight(); x++)
+		{
+			psCell = mpcLayout->GetCell(x, y);
+			if ((psCell == NULL) || (psCell->uiLot == CITY_NONE))
+			{
+				continue;
+			}
+			psNext = mpcLayout->GetLots()->Get(psCell->uiLot);
+			if ((psNext->eUse == LU_Yard) && (psNext->eFrontRoad != CG_Max))
+			{
+				*mauiLots.Get(uiLot) = *mauiLots.Get(psCell->uiLot);
+				return;
+			}
+		}
+	}
 }
 
 

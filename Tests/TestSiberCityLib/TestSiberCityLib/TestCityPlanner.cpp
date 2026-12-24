@@ -151,7 +151,8 @@ void TestCityPlannerRoads(void)
 		{
 			psRoad = cLayout.GetRoads()->Get(ui);
 			iAcross = psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth();
-			AssertInt(gasRoadKinds[psRoad->eKind].iWidth, iAcross);
+			AssertTrue((iAcross == gasRoadKinds[psRoad->eKind].iWidth) || ((psRoad->eKind == CG_Alley) && (iAcross == 3)));
+			AssertBool(false, psRoad->bArcade && (psRoad->eKind != CG_Alley));
 		}
 
 		iRoadCells = 0;
@@ -223,7 +224,7 @@ void TestCityPlannerStreetsMeetInLine(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The lots cover all the ground that isn't road, each is big enough and
-// each has a road at its front.
+// each but a yard has a road at its front.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityPlannerLots(void)
@@ -235,6 +236,7 @@ void TestCityPlannerLots(void)
 	int32			i;
 	int32			iWithout;
 	int32			iSmall;
+	int32			iLeast;
 	int32			iUncovered;
 	SLayoutCell*	psCell;
 
@@ -248,7 +250,9 @@ void TestCityPlannerLots(void)
 		{
 			psLot = cLayout.GetLots()->Get(ui);
 			iWithout += (psLot->eFrontRoad == CG_Max) ? 1 : 0;
-			iSmall += ((psLot->cRect.GetWidth() < 10) || (psLot->cRect.GetHeight() < 10)) ? 1 : 0;
+			iLeast = (psLot->eUse == LU_Yard) ? 3 : 10;
+			iSmall += ((psLot->cRect.GetWidth() < iLeast) || (psLot->cRect.GetHeight() < iLeast)) ? 1 : 0;
+			iWithout -= ((psLot->eUse == LU_Yard) && (psLot->eFrontRoad == CG_Max)) ? 1 : 0;
 		}
 		for (i = 0; i < cLayout.GetWidth() * cLayout.GetDepth(); i++)
 		{
@@ -265,30 +269,31 @@ void TestCityPlannerLots(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// There is one core and one factory district, every kind is there, and
-// the housing gets lower outwards.
+// There are one to three areas of industry and nothing dense is often
+// beside them, what's dense is at the back and what's light at the front,
+// only a few buildings are tall, and most of the ground people use can be
+// seen.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityPlannerDistricts(void)
 {
 	CCityLayout			cLayout;
+	SLayoutBlock*		psBlock;
 	SLayoutLot*			psLot;
 	int32				aiDistricts[CD_Max];
+	int32				aiDepths[CD_Max];
+	int32				aiBlocks[CD_Max];
 	int32				aiUses[LU_Max];
 	uint32				uiSeed;
 	size				ui;
 	int32				i;
-	int32				iX;
-	int32				iY;
-	int32				iNear;
-	int32				iNearStoreys;
-	int32				iFar;
-	int32				iFarStoreys;
+	int32				iTall;
+	int32				iTallDepth;
+	int32				iSeen;
 
-	iNear = 0;
-	iNearStoreys = 0;
-	iFar = 0;
-	iFarStoreys = 0;
+	memset(aiDepths, 0, sizeof(aiDepths));
+	memset(aiBlocks, 0, sizeof(aiBlocks));
+	iSeen = 0;
 	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
 	{
 		MakeTestCity(&cLayout, uiSeed);
@@ -299,41 +304,45 @@ void TestCityPlannerDistricts(void)
 			aiDistricts[cLayout.GetDistricts()->Get(ui)->eKind]++;
 			AssertTrue(cLayout.GetDistricts()->Get(ui)->iLots > 0);
 		}
-		AssertInt(1, aiDistricts[CD_Core]);
-		AssertInt(1, aiDistricts[CD_Factory]);
-		AssertTrue(aiDistricts[CD_Commerce] > 0);
-		AssertTrue(aiDistricts[CD_Housing] > 0);
+		AssertTrue((aiDistricts[CD_Industry] >= 1) && (aiDistricts[CD_Industry] <= 3));
+		for (ui = 0; ui < cLayout.GetBlocks()->NumElements(); ui++)
+		{
+			psBlock = cLayout.GetBlocks()->Get(ui);
+			aiBlocks[psBlock->eDistrict]++;
+			aiDepths[psBlock->eDistrict] += psBlock->cRect.GetLeft() + psBlock->cRect.GetTop();
+		}
 
+		iTall = 0;
+		iTallDepth = 0;
 		for (ui = 0; ui < cLayout.GetLots()->NumElements(); ui++)
 		{
 			psLot = cLayout.GetLots()->Get(ui);
 			aiUses[psLot->eUse]++;
 			AssertTrue(psLot->iStoreys <= 20);
 			AssertBool(gasLotUseKinds[psLot->eUse].iStoreysMax > 0, psLot->iStoreys > 0);
-			if (psLot->eUse == LU_Apartments)
+			if (psLot->iStoreys > 5)
 			{
-				iX = Absolute(psLot->cRect.GetLeft() + psLot->cRect.GetRight() - cLayout.GetWidth());
-				iY = Absolute(psLot->cRect.GetTop() + psLot->cRect.GetBottom() - cLayout.GetDepth());
-				if (Greater(iX, iY) < 250)
-				{
-					iNear++;
-					iNearStoreys += psLot->iStoreys;
-				}
-				else if (Greater(iX, iY) > 450)
-				{
-					iFar++;
-					iFarStoreys += psLot->iStoreys;
-				}
+				iTall++;
+				iTallDepth = Greater(iTallDepth, psLot->cRect.GetLeft() + psLot->cRect.GetTop());
 			}
 		}
+		AssertTrue((iTall >= 1) && (iTall <= 6));
+		AssertTrue(iTallDepth < (cLayout.GetWidth() + cLayout.GetDepth()) * 2 / 5);
 		for (i = 0; i < LU_Max; i++)
 		{
 			AssertTrue(aiUses[i] >= gasLotUseKinds[i].iAtLeast);
 		}
+		iSeen += cLayout.GetSeenPercent();
 		cLayout.Kill();
 	}
-	AssertTrue((iNear > 0) && (iFar > 0));
-	AssertTrue(iNearStoreys * iFar > iFarStoreys * iNear * 5 / 4);
+
+	for (i = 0; i < CD_Max; i++)
+	{
+		AssertTrue(aiBlocks[i] > TEST_PLANNER_SEEDS);
+	}
+	AssertTrue(aiDepths[CD_DenseCommerce] / aiBlocks[CD_DenseCommerce] + 200 < aiDepths[CD_LightHousing] / aiBlocks[CD_LightHousing]);
+	AssertTrue(aiDepths[CD_DenseHousing] / aiBlocks[CD_DenseHousing] + 100 < aiDepths[CD_LightHousing] / aiBlocks[CD_LightHousing]);
+	AssertTrue(iSeen / TEST_PLANNER_SEEDS >= 50);
 }
 
 

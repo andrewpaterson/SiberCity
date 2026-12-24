@@ -24,6 +24,7 @@
     <ClCompile Include="BoardPalette.cpp" />
     <ClCompile Include="BoardPicture.cpp" />
     <ClCompile Include="BoardWeaver.cpp" />
+    <ClCompile Include="BlockDivider.cpp" />
     <ClCompile Include="BuildingBuilder.cpp" />
     <ClCompile Include="BuildingPatterns.cpp" />
     <ClCompile Include="CityArea.cpp" />
@@ -59,6 +60,7 @@
     <ClInclude Include="BoardPalette.h" />
     <ClInclude Include="BoardPicture.h" />
     <ClInclude Include="BoardWeaver.h" />
+    <ClInclude Include="BlockDivider.h" />
     <ClInclude Include="BuildingBuilder.h" />
     <ClInclude Include="BuildingPatterns.h" />
     <ClInclude Include="CityArea.h" />

@@ -80,6 +80,7 @@ protected:
 	bool	IsPlain(SLayoutRoad* psRoad, int32 iAlong);
 	void	SetRoadCorners(size uiRoad);
 	void	PlanLot(size uiLot);
+	void	LevelYard(size uiLot);
 	void	SetCell(int32 x, int32 y);
 	void	SetFoundation(int32 x, int32 y);
 	uint8	GetCorner(int32 x, int32 y);

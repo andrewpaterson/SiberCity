@@ -41,10 +41,12 @@ static const SMapColour	gasGroundColours[] =
 
 static const SMapColour	gasDistrictColours[] =
 {
-	{196,	92,		236},	//Core.
-	{244,	176,	60},	//Commerce.
-	{64,	184,	196},	//Housing.
-	{216,	84,		60},	//Factory.
+	{196,	92,		236},	//Dense commerce.
+	{244,	176,	60},	//Light commerce.
+	{44,	132,	208},	//Dense housing.
+	{84,	204,	176},	//Light housing.
+	{212,	148,	124},	//Light industry.
+	{216,	64,		44},	//Industry.
 };
 
 
@@ -64,6 +66,7 @@ static const SMapColour	gasUseColours[] =
 	{212,	92,		52},	//Factory.
 	{156,	104,	68},	//Warehouse.
 	{244,	52,		52},	//Power station.
+	{176,	168,	148},	//Yard.
 };
 
 
@@ -108,7 +111,7 @@ ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours
 	}
 
 	psLot = pcLayout->GetLots()->Get(psCell->uiLot);
-	if ((eColours == CMC_District) && (psLot->uiDistrict != CITY_NONE))
+	if ((eColours == CMC_District) && (psLot->uiDistrict != CITY_NONE) && (psLot->eUse != LU_Yard))
 	{
 		psColour = &gasDistrictColours[pcLayout->GetDistricts()->Get(psLot->uiDistrict)->eKind];
 	}
@@ -117,7 +120,8 @@ ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours
 		psColour = &gasUseColours[psLot->eUse];
 	}
 
-	iPercent = 40 + psLot->iStoreys * 4;
+	iPercent = 34 + psLot->iStoreys * 11;
+	iPercent = (psLot->iStoreys > 5) ? 150 : iPercent;
 	psWest = pcLayout->GetCell(x - 1, y);
 	psNorth = pcLayout->GetCell(x, y - 1);
 	if (((psWest != NULL) && (psWest->uiLot != psCell->uiLot)) || ((psNorth != NULL) && (psNorth->uiLot != psCell->uiLot)))

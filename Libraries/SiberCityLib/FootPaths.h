@@ -55,6 +55,7 @@ public:
 protected:
 	int32		GetSurface(int32 iFineX, int32 iFineY);
 	bool		IsClear(int32 iFineX, int32 iFineY);
+	bool		CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
 };
 
 

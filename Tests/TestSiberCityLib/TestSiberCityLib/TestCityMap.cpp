@@ -19,6 +19,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/TextFile.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/PNGReader.h"
 #include "SupportLib/PNGWriter.h"
@@ -89,6 +90,61 @@ void TestCityMapPictures(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A dozen cities side by side, to see what chance makes of the districts,
+// and what each has as text.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityMapSheet(void)
+{
+	char			szSheet[] = "Output" _FS_ "CityMap" _FS_ "Sheet.png";
+	char			szReports[] = "Output" _FS_ "CityMap" _FS_ "Sheet.txt";
+	CCityLayout		cLayout;
+	CChars			szReport;
+	CTextFile		cFile;
+	int32			iSeed;
+	int32			iSize;
+	int32			x;
+	int32			y;
+
+	iSize = CITY_CELLS_IN_KILOMETRE;
+	szReport.Init();
+	ObjectsInit();
+	{
+		Ptr<CImage>		pImage;
+		ARGB32*			psPixels;
+
+		ImageChannelDescriptorInit();
+		pImage = OLMalloc<CImage>(LT_Transient, (uint32)(iSize * 4), (uint32)(iSize * 3), PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
+		psPixels = (ARGB32*)pImage->GetData();
+		for (iSeed = 0; iSeed < 12; iSeed++)
+		{
+			MakeTestCity(&cLayout, (uint32)iSeed);
+			for (y = 0; y < iSize; y++)
+			{
+				for (x = 0; x < iSize; x++)
+				{
+					psPixels[(size)(iSeed / 4 * iSize + y) * iSize * 4 + iSeed % 4 * iSize + x] = GetCityMapColour(&cLayout, x, y, CMC_District);
+				}
+			}
+			szReport.Append("Seed ")->Append(iSeed)->Append(": ");
+			cLayout.Report(&szReport);
+			cLayout.Kill();
+		}
+		pImage->Changed();
+		AssertTrue(SavePNG(pImage, szSheet));
+		pImage = NULL;
+		ImageChannelDescriptorKill();
+	}
+	ObjectsKill(false);
+	cFile.Init(szReport.Text());
+	AssertTrue(cFile.Write(szReports));
+	cFile.Kill();
+	szReport.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityMap(void)
@@ -96,6 +152,7 @@ void TestCityMap(void)
 	BeginTests();
 
 	TestCityMapPictures();
+	TestCityMapSheet();
 
 	TestStatistics();
 }

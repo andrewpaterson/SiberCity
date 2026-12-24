@@ -46,14 +46,48 @@ void TestGroundMaker(void);
 void TestCityRecords(void);
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-// Run from its own folder: it writes to Output there.
-//
-//////////////////////////////////////////////////////////////////////////
-int __cdecl main(void)
+struct STestSuite
 {
-	int iResult;
+	const char*	szName;
+	void		(*Func)(void);
+};
+
+
+static const STestSuite	gasSuites[] =
+{
+	{"TestCityLayout",	TestCityLayout},
+	{"TestCityPlanner",	TestCityPlanner},
+	{"TestCityMap",	TestCityMap},
+	{"TestFinePattern",	TestFinePattern},
+	{"TestCityGrid",	TestCityGrid},
+	{"TestPropPictures",	TestPropPictures},
+	{"TestPeoplePictures",	TestPeoplePictures},
+	{"TestProps",	TestProps},
+	{"TestStreetBuilder",	TestStreetBuilder},
+	{"TestPictures",	TestPictures},
+	{"TestPictureScreen",	TestPictureScreen},
+	{"TestFacades",	TestFacades},
+	{"TestCityFile",	TestCityFile},
+	{"TestCityArea",	TestCityArea},
+	{"TestCitySimulation",	TestCitySimulation},
+	{"TestBuildingBuilder",	TestBuildingBuilder},
+	{"TestGroundMaker",	TestGroundMaker},
+	{"TestCityRecords",	TestCityRecords},
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs all the suites, or those named.  Run from its own folder: it writes
+// to Output there, so two runs at once need a folder each.
+//
+//////////////////////////////////////////////////////////////////////////
+int __cdecl main(int argc, char* argv[])
+{
+	int		iResult;
+	size	ui;
+	int		i;
+	bool	bRun;
 
 	BreakOnAllocation(0);
 	InitTotalStatistics();
@@ -63,24 +97,18 @@ int __cdecl main(void)
 	MemoryInit();
 	DataIOInit();
 
-	TestCityLayout();
-	TestCityPlanner();
-	TestCityMap();
-	TestFinePattern();
-	TestCityGrid();
-	TestPropPictures();
-	TestPeoplePictures();
-	TestProps();
-	TestStreetBuilder();
-	TestPictures();
-	TestPictureScreen();
-	TestFacades();
-	TestCityFile();
-	TestCityArea();
-	TestCitySimulation();
-	TestBuildingBuilder();
-	TestGroundMaker();
-	TestCityRecords();
+	for (ui = 0; ui < sizeof(gasSuites) / sizeof(gasSuites[0]); ui++)
+	{
+		bRun = argc == 1;
+		for (i = 1; i < argc; i++)
+		{
+			bRun = bRun || (strcmp(argv[i], gasSuites[ui].szName) == 0);
+		}
+		if (bRun)
+		{
+			gasSuites[ui].Func();
+		}
+	}
 
 	DataIOKill();
 	MemoryKill();

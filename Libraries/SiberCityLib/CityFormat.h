@@ -66,10 +66,12 @@ enum ECitySide
 
 enum ECityDistrict
 {
-	CD_Core,		//Corporate towers.
-	CD_Commerce,
-	CD_Housing,
-	CD_Factory,
+	CD_DenseCommerce,	//Offices, hotels and big stores.
+	CD_LightCommerce,	//Rows of shops, markets and bars.
+	CD_DenseHousing,	//Blocks of flats.
+	CD_LightHousing,	//Small houses and low flats.
+	CD_LightIndustry,	//Workshops, warehouses, garages and loading yards.
+	CD_Industry,		//Factories, power and machine halls.
 
 	CD_Max,
 };
@@ -91,6 +93,7 @@ enum ELotUse
 	LU_Factory,
 	LU_Warehouse,
 	LU_PowerStation,
+	LU_Yard,		//Shared by the buildings round it, and walked through.
 
 	LU_Max,
 };
@@ -165,7 +168,7 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			4
+#define CITY_FILE_VERSION			5
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
 

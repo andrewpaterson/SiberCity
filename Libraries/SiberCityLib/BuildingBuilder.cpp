@@ -44,13 +44,14 @@ const SLotPlan	gasLotPlans[] =
 	{{7, 7, 0, 7},	1, 0, 2,	YK_Slab,		true,	0,		WO_Window,	{IT_Mainframe, IT_TapeDrive},	RT_AirConditioner},		//Data hall.
 	{{0, 5, 5, 2},	0, 0, 0,	YK_Slab,		false,	2,		WO_Shop,	{IT_Bunk, IT_Shelf},			RT_Vent},				//Hotel.
 	{{2, 5, 0, 3},	0, 0, 0,	YK_Slab,		false,	0,		WO_Shop,	{IT_Shelf, IT_Crate},			RT_Vent},				//Shops.
-	{{2, 3, 4, 4},	0, 0, 3,	YK_Grass,		false,	1,		WO_Window,	{IT_Bunk, IT_Shelf},			RT_Vent},				//Apartments.
+	{{2, 3, 4, 4},	0, 0, 0,	YK_Grass,		false,	1,		WO_Window,	{IT_Bunk, IT_Shelf},			RT_Vent},				//Apartments.
 	{{2, 4, 2, 4},	3, 1, 0,	YK_Slab,		true,	0,		WO_Window,	{IT_Desk, IT_Bench},			RT_Vent},				//School.
 	{{5, 5, 5, 5},	2, 0, 0,	YK_Tarmac,		false,	0,		WO_Window,	{IT_Bunk, IT_Desk},				RT_Vent},				//Clinic.
 	{{0, 0, 0, 0},	0, 0, 3,	YK_Tarmac,		true,	0,		WO_Window,	{IT_Desk, IT_Bench},			RT_Dish},				//Police.
 	{{6, 3, 6, 6},	3, 1, 0,	YK_Slab,		true,	0,		WO_Shutter,	{IT_Machine, IT_Crate},			RT_Skylight},			//Factory.
 	{{6, 4, 6, 4},	3, 0, 0,	YK_Slab,		true,	0,		WO_Shutter,	{IT_Crate, IT_Shelf},			RT_Skylight},			//Warehouse.
 	{{7, 7, 7, 7},	2, 2, 2,	YK_Gravel,		true,	0,		WO_Shutter,	{IT_Machine, IT_Machine},		RT_Vent},				//Power station.
+	{{0, 0, 0, 0},	0, 0, 0,	YK_Slab,		false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Yard.
 };
 
 
@@ -722,6 +723,10 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 		}
 		psDest->uiSide = (psDest->uiOpening != WO_Window) ? (uint8)psLot->eFront : 0;
 	}
+	if ((iStorey == 0) && (psDest->uiOpening == WO_Window))
+	{
+		GetBackOpening(x, y, psDest);
+	}
 
 	if (psDest->uiWalls != psDest->uiBlank)
 	{
@@ -730,6 +735,46 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 	if (psDest->uiWalls == 0)
 	{
 		psDest->uiThing = GetIndoorThing(x, y, iStorey);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a ground storey has on a side that isn't its front: a shop's window
+// all along an arcade, and a door in the middle on an alley or a yard.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDest)
+{
+	SLayoutCell*	psNext;
+	SLayoutLot*		psLot;
+	SInt32Vec2		sStep;
+	int32			iSide;
+	bool			bMiddle;
+
+	psLot = GetLot(x, y);
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		psNext = mpcLayout->GetCell(x + sStep.x, y + sStep.y);
+		if ((iSide == psLot->eFront) || ((psDest->uiWalls & (1 << iSide)) == 0) || ((psDest->uiBlank & (1 << iSide)) != 0) || (psNext == NULL))
+		{
+			continue;
+		}
+		if ((psNext->uiGround == CG_Alley) && mpcLayout->GetRoads()->Get(psNext->uiRoad)->bArcade)
+		{
+			psDest->uiOpening = WO_Shop;
+			psDest->uiSide = (uint8)iSide;
+			return;
+		}
+		bMiddle = (sStep.x == 0) ? (x == (psLot->cRect.GetLeft() + psLot->cRect.GetRight()) / 2) : (y == (psLot->cRect.GetTop() + psLot->cRect.GetBottom()) / 2);
+		if (bMiddle && ((psNext->uiGround == CG_Alley) || ((psNext->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psNext->uiLot)->eUse == LU_Yard))))
+		{
+			psDest->uiOpening = WO_Door;
+			psDest->uiSide = (uint8)iSide;
+			return;
+		}
 	}
 }
 
@@ -934,6 +979,9 @@ void CBuildingBuilder::GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	case LU_CarPark:
 		GetCarParkFeatures(x, y, psDest);
 		return;
+	case LU_Yard:
+		GetSharedYardFeatures(x, y, psDest);
+		return;
 	default:
 		break;
 	}
@@ -954,6 +1002,40 @@ void CBuildingBuilder::GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 			psDest->uiThing = (iChance < 8) ? YT_Rubbish : YT_None;
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A yard the buildings round it share: its ground and what's left lying in
+// it are by its district.  People walk through it, so most is clear.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures* psDest)
+{
+	ECityDistrict	eDistrict;
+	int32			iChance;
+
+	eDistrict = mpcLayout->GetBlocks()->Get(GetLot(x, y)->uiBlock)->eDistrict;
+	iChance = GetChance(x, y, 410);
+	switch (eDistrict)
+	{
+	case CD_DenseHousing:
+	case CD_LightHousing:
+		psDest->uiYard = (GetChance(GetLot(x, y)->cRect.GetLeft(), GetLot(x, y)->cRect.GetTop(), 411) < 50) ? YK_Slab : YK_Earth;
+		psDest->uiThing = (iChance < 4) ? YT_Tree : ((iChance < 9) ? YT_Weeds : ((iChance < 12) ? YT_Bench : ((iChance < 15) ? YT_Rubbish : YT_None)));
+		break;
+	case CD_LightIndustry:
+	case CD_Industry:
+		psDest->uiYard = YK_Tarmac;
+		psDest->uiThing = (iChance < 5) ? YT_Rubbish : ((iChance < 9) ? YT_Drum : YT_None);
+		break;
+	default:
+		psDest->uiYard = YK_Slab;
+		psDest->uiThing = (iChance < 6) ? YT_Rubbish : ((iChance < 7) ? YT_Drum : YT_None);
+		break;
+	}
+	psDest->uiSide = (psDest->uiThing == YT_Bench) ? (uint8)(GetChance(x, y, 412) & 3) : 0;
 }
 
 

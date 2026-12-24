@@ -22,6 +22,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FootPaths.h"
 
 
+#define WALK_STEP_HEIGHT	2	//Fine cells.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -56,7 +59,8 @@ void CFootPaths::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The layout and the grid outlive it.
+// Pavements, crossings, alleys, and yards where nothing's in the way.  The
+// layout and the grid outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
@@ -65,6 +69,7 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	size			uiCells;
 	int32			x;
 	int32			y;
+	bool			bWalkable;
 
 	mpcLayout = pcLayout;
 	mpcGrid = pcGrid;
@@ -79,7 +84,12 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 		for (x = 0; x < msSize.x; x++)
 		{
 			psCell = pcLayout->GetCell(x, y);
-			*mauiWalkable.Get((size)y * msSize.x + x) = ((psCell->uiGround == CG_Pavement) || (psCell->uiGround == CG_Alley) || ((psCell->uiMarks & LAYOUT_CROSSING) != 0)) ? 1 : 0;
+			bWalkable = (psCell->uiGround == CG_Pavement) || (psCell->uiGround == CG_Alley) || ((psCell->uiMarks & LAYOUT_CROSSING) != 0);
+			if ((psCell->uiLot != CITY_NONE) && (pcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Yard))
+			{
+				bWalkable = IsClear(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2);
+			}
+			*mauiWalkable.Get((size)y * msSize.x + x) = bWalkable ? 1 : 0;
 		}
 	}
 }
@@ -92,6 +102,18 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 bool CFootPaths::IsWalkable(int32 x, int32 y)
 {
 	return (x >= 0) && (y >= 0) && (x < msSize.x) && (y < msSize.y) && (*mauiWalkable.Get((size)y * msSize.x + x) != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the ground of two cells side by side is near enough in height to
+// step from one to the other: a yard's may not be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY)
+{
+	return abs(mpcGrid->GetGroundHeight(iFromX, iFromY) - mpcGrid->GetGroundHeight(iToX, iToY)) <= WALK_STEP_HEIGHT;
 }
 
 
@@ -162,7 +184,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			sStep = GetSideStep((ECitySide)iSide);
-			if (IsWalkable(x + sStep.x, y + sStep.y))
+			if (IsWalkable(x + sStep.x, y + sStep.y) && CanStep(x, y, x + sStep.x, y + sStep.y))
 			{
 				uiCell = (uint32)((y + sStep.y) * msSize.x + x + sStep.x);
 				if (*mauiSearch.Get(uiCell) != muiSearch)

@@ -151,8 +151,8 @@ void CRoadGraph::AddMeetings(uint16 uiRoad, CArrayTemplate<int32>* paiAlong)
 		}
 
 		iMiddle = psRoad->bAlongX ? (pcOther->GetLeft() + pcOther->GetRight()) / 2 : (pcOther->GetTop() + pcOther->GetBottom()) / 2;
-		bStart = bStart || (iMiddle <= iFrom);
-		bEnd = bEnd || (iMiddle >= iTo);
+		bStart = bStart || ((psRoad->bAlongX ? pcOther->GetLeft() : pcOther->GetTop()) <= iFrom);
+		bEnd = bEnd || ((psRoad->bAlongX ? pcOther->GetRight() : pcOther->GetBottom()) >= iTo);
 		for (uiAt = 0; (uiAt < paiAlong->NumElements()) && (*paiAlong->Get(uiAt) < iMiddle); uiAt++)
 		{
 		}

@@ -48,6 +48,9 @@
     <ClCompile Include="BoardWeaver.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="BlockDivider.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="BuildingBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -148,6 +151,9 @@
     </ClInclude>
     <ClInclude Include="BoardWeaver.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="BlockDivider.h">
+      <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="BuildingBuilder.h">
       <Filter>Source\Building</Filter>

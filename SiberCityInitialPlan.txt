@@ -287,7 +287,7 @@ People (you, 2026-12-24)
   one sheet, the frames didn't agree. A walk is animated from the standing pose, and again as a loop from a mid-stride
   frame of that: 4 generations for a person, as two of the four ways to face are the others mirrored.
 
-The night's work (planned 2026-12-24, not started)
+The night's work (planned 2026-12-24, started that night)
 --------------------------------------------------
 
 Each step is finished and committed before the next, so it can stop anywhere. Nothing starts until you say so.

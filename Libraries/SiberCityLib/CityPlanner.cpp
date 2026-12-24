@@ -28,33 +28,45 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLANNER_SHORT_CELLS		6	//How much shorter than its least a block may be, for streets not to overlap where they meet.
 
 
-//Offices and factories have the longest lots, shops the shortest.
-const SLotLengths	gasLotLengths[] =
+#define PLANNER_SWEEPS			6	//How many times each block picks its district again.
+#define PLANNER_INDUSTRY_APART	120	//Areas of industry are this far apart if they can be.
+#define PLANNER_TALL_APART		24	//So are tall buildings,
+#define PLANNER_TALL_LEAST		14	//and each is on a lot at least this wide and deep.
+#define PLANNER_TALL_DEPTH		35	//None is further to the front than this, of 100.
+#define PLANNER_LIGHT_STOREYS	3	//The most in the light districts,
+#define PLANNER_NEAR_STOREYS	3	//and on the lots right in front of a street, which they'd hide.
+
+
+//By depth, then by arterials, then by what's beside it, in the districts' order.
+const SDistrictKind	gasDistrictKinds[] =
 {
-	{16,	30},
-	{10,	20},
-	{12,	24},
-	{24,	44},
+	{{120,	60,		12,		2,		1},		130,	{240,	130,	140,	50,		25,		5}},	//Dense commerce.
+	{{25,	42,		55,		50,		42},	190,	{130,	160,	130,	130,	110,	90}},	//Light commerce.
+	{{60,	110,	70,		14,		3},		100,	{140,	130,	220,	90,		40,		5}},	//Dense housing.
+	{{3,	20,		60,		100,	110},	70,		{50,	130,	90,		210,	110,	80}},	//Light housing.
+	{{4,	18,		34,		42,		40},	100,	{25,	110,	40,		110,	170,	320}},	//Light industry.
+	{{1,	22,		60,		90,		80},	100,	{0,		0,		0,		0,		0,		0}},	//Industry, which is put down first.
 };
 
 
-//The storeys, then the weights in the core, commerce, housing and factories.
+//The storeys, then the weights in dense and light commerce, dense and light housing, light industry and industry.
 const SLotUseKind	gasLotUseKinds[] =
 {
-	{0,		0,	{0,		3,	6,	8},		0},		//Vacant.
-	{0,		0,	{6,		4,	8,	0},		2},		//Park.
-	{0,		0,	{2,		8,	5,	8},		0},		//Car park.
-	{4,		20,	{60,	14,	0,	3},		0},		//Offices.
-	{2,		8,	{14,	5,	0,	4},		2},		//Data hall.
-	{4,		18,	{10,	8,	1,	0},		1},		//Hotel.
-	{1,		4,	{4,		42,	9,	0},		0},		//Shops.
-	{5,		20,	{2,		12,	62,	0},		0},		//Apartments.
-	{1,		3,	{0,		0,	3,	0},		2},		//School.
-	{1,		5,	{1,		1,	2,	0},		1},		//Clinic.
-	{2,		5,	{1,		2,	1,	0},		1},		//Police.
-	{1,		3,	{0,		0,	0,	42},	0},		//Factory.
-	{1,		2,	{0,		1,	3,	32},	0},		//Warehouse.
-	{1,		2,	{0,		0,	0,	3},		1},		//Power station.
+	{0,		0,	{0,		3,	2,	7,	5,	6},		0},		//Vacant.
+	{0,		0,	{4,		3,	7,	9,	2,	0},		2},		//Park.
+	{0,		0,	{3,		7,	5,	4,	8,	6},		0},		//Car park.
+	{3,		5,	{52,	10,	0,	0,	4,	2},		0},		//Offices.
+	{2,		4,	{16,	3,	0,	0,	4,	4},		2},		//Data hall.
+	{3,		5,	{12,	6,	3,	0,	0,	0},		1},		//Hotel.
+	{1,		4,	{10,	52,	12,	10,	6,	0},		0},		//Shops.
+	{2,		5,	{4,		12,	64,	60,	0,	0},		0},		//Apartments.
+	{1,		2,	{0,		0,	4,	5,	0,	0},		2},		//School.
+	{1,		3,	{1,		3,	2,	2,	0,	0},		1},		//Clinic.
+	{2,		3,	{1,		2,	1,	1,	0,	0},		1},		//Police.
+	{1,		3,	{0,		0,	0,	0,	26,	50},	0},		//Factory.
+	{1,		2,	{0,		1,	0,	1,	45,	28},	0},		//Warehouse.
+	{1,		2,	{0,		0,	0,	0,	0,	4},		1},		//Power station.
+	{0,		0,	{0,		0,	0,	0,	0,	0},		0},		//Yard: put down by the block's divider.
 };
 
 
@@ -85,13 +97,13 @@ void InitCityLimits(SCityLimits* psLimits)
 {
 	psLimits->iSuperblockMin = 143;
 	psLimits->iSuperblockMax = 229;
-	psLimits->iBlockMin = 34;
-	psLimits->iBlockMax = 69;
-	psLimits->iAlleyDepth = 44;
-	psLimits->iRowDepth = 30;
-	psLimits->iCorePercent = 9;
-	psLimits->iCommercePercent = 20;
-	psLimits->iFactoryPercent = 20;
+	psLimits->iBlockMin = 44;
+	psLimits->iBlockMax = 92;
+	psLimits->iAlleyDepth = 40;
+	psLimits->iIndustryAreas = 3;
+	psLimits->iIndustryPercent = 14;
+	psLimits->iTallMost = 6;
+	psLimits->iStoreysUsual = 5;
 	psLimits->iStoreysMax = 20;
 }
 
@@ -143,10 +155,9 @@ void CCityPlanner::Plan(void)
 {
 	PlanArterials();
 	PlanStreets();
-	PlanAlleys();
-	mpcLayout->MarkCrossings();
 	PlanDistricts();
-	PlanLots();
+	PlanBlocks();
+	mpcLayout->MarkCrossings();
 	PlanUses();
 	mpcLayout->SetDistricts();
 }
@@ -476,82 +487,117 @@ bool CCityPlanner::RoadRunsBeside(CInt32Rect* pcRect, ECityGround eKind)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Along a block's longer side, near its middle.  A block on the city's
-// edge always has one: a row of lots along the edge has no other road.
+// Once their districts are known, as each kind's are divided differently.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityPlanner::PlanAlleys(void)
+void CCityPlanner::PlanBlocks(void)
 {
-	SLayoutBlock*	psBlock;
-	CInt32Rect		cRect;
-	CInt32Rect		cAlley;
+	CBlockDivider	cDivider;
 	size			ui;
-	bool			bAlongX;
-	int32			iDepth;
-	int32			iPlace;
-	int32			iWidth;
 
-	iWidth = gasRoadKinds[CG_Alley].iWidth;
+	cDivider.Init(mpcLayout, &mcRandom);
 	for (ui = 0; ui < mpcLayout->GetBlocks()->NumElements(); ui++)
 	{
-		psBlock = mpcLayout->GetBlocks()->Get(ui);
-		cRect.Init(psBlock->cRect.GetLeft(), psBlock->cRect.GetTop(), psBlock->cRect.GetRight(), psBlock->cRect.GetBottom());
-		bAlongX = cRect.GetWidth() >= cRect.GetHeight();
-		iDepth = bAlongX ? cRect.GetHeight() : cRect.GetWidth();
-		if ((iDepth < msLimits.iAlleyDepth) && !psBlock->bEdge)
-		{
-			continue;
-		}
-
-		iPlace = (iDepth - iWidth) / 2 + mcRandom.Next(-2, 2);
-		if (bAlongX)
-		{
-			cAlley.Init(cRect.GetLeft(), cRect.GetTop() + iPlace, cRect.GetRight(), cRect.GetTop() + iPlace + iWidth);
-		}
-		else
-		{
-			cAlley.Init(cRect.GetLeft() + iPlace, cRect.GetTop(), cRect.GetLeft() + iPlace + iWidth, cRect.GetBottom());
-		}
-		mpcLayout->AddRoad(CG_Alley, bAlongX, &cAlley);
+		cDivider.Divide((uint16)ui, msLimits.iAlleyDepth);
 	}
+	cDivider.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The block without a district whose middle is nearest to (x, y), of
-// those on the city's edge if bEdge.  -1 if there is none.
+// How far to the front the middle of it is: 0 at the city's back corner,
+// 100 at the one nearest to whoever looks at it.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityPlanner::PickBlock(int32 x, int32 y, bool bEdge)
+int32 CCityPlanner::GetDepthPercent(CInt32Rect* pcRect)
+{
+	return (pcRect->GetLeft() + pcRect->GetRight() + pcRect->GetTop() + pcRect->GetBottom()) * 50 / (mpcLayout->GetWidth() + mpcLayout->GetDepth());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Out of the lengths for each depth, the depth being between two of them.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetDepthWeight(ECityDistrict eDistrict, int32 iPercent)
+{
+	const int32*	piDepths;
+	int32			iStep;
+	int32			iPart;
+
+	piDepths = gasDistrictKinds[eDistrict].aiDepths;
+	iPercent = iPercent * (DISTRICT_DEPTHS - 1);
+	iStep = Lesser(iPercent / 100, DISTRICT_DEPTHS - 2);
+	iPart = iPercent - iStep * 100;
+	return (piDepths[iStep] * (100 - iPart) + piDepths[iStep + 1] * iPart) / 100;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the middles of it and a block of industry are nearer than iApart.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPlanner::IsNearIndustry(CInt32Rect* pcRect, int32 iApart)
 {
 	SLayoutBlock*	psBlock;
-	int32			iBest;
-	int32			iBestDistance;
-	int32			iDistance;
 	int32			iX;
 	int32			iY;
 	size			ui;
 
-	iBest = -1;
-	iBestDistance = 0;
 	for (ui = 0; ui < mpcLayout->GetBlocks()->NumElements(); ui++)
 	{
 		psBlock = mpcLayout->GetBlocks()->Get(ui);
-		if ((psBlock->eDistrict != CD_Max) || (bEdge && !psBlock->bEdge))
+		iX = Absolute(psBlock->cRect.GetLeft() + psBlock->cRect.GetRight() - pcRect->GetLeft() - pcRect->GetRight()) / 2;
+		iY = Absolute(psBlock->cRect.GetTop() + psBlock->cRect.GetBottom() - pcRect->GetTop() - pcRect->GetBottom()) / 2;
+		if ((psBlock->eDistrict == CD_Industry) && (iX + iY < iApart))
 		{
-			continue;
-		}
-		iX = (psBlock->cRect.GetLeft() + psBlock->cRect.GetRight()) / 2 - x;
-		iY = (psBlock->cRect.GetTop() + psBlock->cRect.GetBottom()) / 2 - y;
-		iDistance = iX * iX + iY * iY;
-		if ((iBest == -1) || (iDistance < iBestDistance))
-		{
-			iBest = (int32)ui;
-			iBestDistance = iDistance;
+			return true;
 		}
 	}
-	return iBest;
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A block for a new area of industry to grow from, by its weight, or -1 if
+// there's none that far from the areas there are.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityPlanner::PickIndustryBlock(int32 iApart)
+{
+	CArrayTemplate<int32>	aiWeights;
+	SLayoutBlock*			psBlock;
+	int32					iWeight;
+	int32					iTotal;
+	int32					iPicked;
+	int32					i;
+
+	aiWeights.Init();
+	iTotal = 0;
+	for (i = 0; i < (int32)mpcLayout->GetBlocks()->NumElements(); i++)
+	{
+		psBlock = mpcLayout->GetBlocks()->Get(i);
+		iWeight = GetDepthWeight(CD_Industry, GetDepthPercent(&psBlock->cRect));
+		iWeight = ((psBlock->eDistrict != CD_Max) || IsNearIndustry(&psBlock->cRect, iApart)) ? 0 : iWeight;
+		aiWeights.Add(&iWeight);
+		iTotal += iWeight;
+	}
+
+	i = -1;
+	if (iTotal > 0)
+	{
+		iPicked = mcRandom.Next(0, iTotal - 1);
+		for (i = 0; iPicked >= *aiWeights.Get(i); i++)
+		{
+			iPicked -= *aiWeights.Get(i);
+		}
+	}
+	aiWeights.Kill();
+	return i;
 }
 
 
@@ -580,13 +626,12 @@ bool CCityPlanner::AreNeighbours(size uiFirst, size uiSecond)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Gives blocks to a district, the cheapest to reach from its seeds first,
-// until it has iCells of ground.  A step between blocks costs their
-// distance apart, as much as 40% more or less by chance, times the cost
-// (in tenths) for a block on an arterial or another.
+// Gives blocks to industry, the nearest to its seed first, until it has
+// iCells of ground.  A step between blocks costs their distance apart, as
+// much as 40% more or less by chance.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityPlanner::GrowDistrict(ECityDistrict eDistrict, CArrayTemplate<size>* pauiSeeds, int64 iCells, int32 iArterialCost, int32 iOtherCost)
+void CCityPlanner::GrowIndustry(size uiSeed, int64 iCells)
 {
 	CArrayTemplate<SBlockCost>	asHeap;
 	CArrayLayoutBlock*			pasBlocks;
@@ -599,13 +644,9 @@ void CCityPlanner::GrowDistrict(ECityDistrict eDistrict, CArrayTemplate<size>* p
 
 	pasBlocks = mpcLayout->GetBlocks();
 	asHeap.Init();
-	for (ui = 0; ui < pauiSeeds->NumElements(); ui++)
-	{
-		sCost.iCost = 0;
-		sCost.uiBlock = *pauiSeeds->Get(ui);
-		BinaryHeapPush(&asHeap, &sCost, BlockCostLess);
-	}
-
+	sCost.iCost = 0;
+	sCost.uiBlock = uiSeed;
+	BinaryHeapPush(&asHeap, &sCost, BlockCostLess);
 	while ((iCells > 0) && (asHeap.NumElements() > 0))
 	{
 		BinaryHeapPop(&asHeap, &sCost, BlockCostLess);
@@ -614,7 +655,7 @@ void CCityPlanner::GrowDistrict(ECityDistrict eDistrict, CArrayTemplate<size>* p
 		{
 			continue;
 		}
-		psBlock->eDistrict = eDistrict;
+		psBlock->eDistrict = CD_Industry;
 		iCells -= psBlock->cRect.GetArea();
 
 		for (ui = 0; ui < pasBlocks->NumElements(); ui++)
@@ -624,7 +665,7 @@ void CCityPlanner::GrowDistrict(ECityDistrict eDistrict, CArrayTemplate<size>* p
 			{
 				iDistance = Absolute((psNext->cRect.GetLeft() + psNext->cRect.GetRight()) - (psBlock->cRect.GetLeft() + psBlock->cRect.GetRight()));
 				iDistance += Absolute((psNext->cRect.GetTop() + psNext->cRect.GetBottom()) - (psBlock->cRect.GetTop() + psBlock->cRect.GetBottom()));
-				sNext.iCost = sCost.iCost + iDistance * mcRandom.Next(6, 14) * (psNext->bArterial ? iArterialCost : iOtherCost);
+				sNext.iCost = sCost.iCost + iDistance * mcRandom.Next(6, 14);
 				sNext.uiBlock = ui;
 				BinaryHeapPush(&asHeap, &sNext, BlockCostLess);
 			}
@@ -636,22 +677,70 @@ void CCityPlanner::GrowDistrict(ECityDistrict eDistrict, CArrayTemplate<size>* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The core first, then the factories on one edge, then commerce from the
-// core's neighbours outwards, soonest along the arterials.
+// Any kind but industry, by the weights for where the block is and what its
+// neighbours are now.  One without a district yet counts for nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::PickDistrict(size uiBlock)
+{
+	CArrayLayoutBlock*	pasBlocks;
+	SLayoutBlock*		psBlock;
+	int64				aiWeights[CD_Industry];
+	int64				iTotal;
+	int64				iPicked;
+	int32				iKind;
+	int32				iPercent;
+	size				ui;
+
+	pasBlocks = mpcLayout->GetBlocks();
+	psBlock = pasBlocks->Get(uiBlock);
+	iPercent = GetDepthPercent(&psBlock->cRect);
+	for (iKind = 0; iKind < CD_Industry; iKind++)
+	{
+		aiWeights[iKind] = GetDepthWeight((ECityDistrict)iKind, iPercent) * 1000;
+		aiWeights[iKind] = psBlock->bArterial ? aiWeights[iKind] * gasDistrictKinds[iKind].iArterial / 100 : aiWeights[iKind];
+	}
+	for (ui = 0; ui < pasBlocks->NumElements(); ui++)
+	{
+		if ((ui != uiBlock) && (pasBlocks->Get(ui)->eDistrict != CD_Max) && AreNeighbours(uiBlock, ui))
+		{
+			for (iKind = 0; iKind < CD_Industry; iKind++)
+			{
+				aiWeights[iKind] = aiWeights[iKind] * gasDistrictKinds[iKind].aiBeside[pasBlocks->Get(ui)->eDistrict] / 100;
+			}
+		}
+	}
+
+	iTotal = 0;
+	for (iKind = 0; iKind < CD_Industry; iKind++)
+	{
+		aiWeights[iKind]++;
+		iTotal += aiWeights[iKind];
+	}
+	iPicked = iTotal * mcRandom.Next(0, 9999) / 10000;
+	for (iKind = 0; iPicked >= aiWeights[iKind]; iKind++)
+	{
+		iPicked -= aiWeights[iKind];
+	}
+	psBlock->eDistrict = (ECityDistrict)iKind;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Industry has a small city's place in it only if there's room for the
+// rest as well.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityPlanner::PlanDistricts(void)
 {
-	CArrayTemplate<size>	auiSeeds;
-	CArrayLayoutBlock*		pasBlocks;
-	SLayoutBlock*			psBlock;
-	int64					iCells;
-	int32					iPicked;
-	int32					x;
-	int32					y;
-	size					ui;
-	size					uj;
-	size					uiSeed;
+	CArrayLayoutBlock*	pasBlocks;
+	int64				iCells;
+	int32				iAreas;
+	int32				iArea;
+	int32				iPicked;
+	int32				iSweep;
+	size				ui;
 
 	pasBlocks = mpcLayout->GetBlocks();
 	iCells = 0;
@@ -660,51 +749,25 @@ void CCityPlanner::PlanDistricts(void)
 		iCells += pasBlocks->Get(ui)->cRect.GetArea();
 	}
 
-	auiSeeds.Init();
-	iPicked = PickBlock(mpcLayout->GetWidth() / 2, mpcLayout->GetDepth() / 2, false);
-	if (iPicked != -1)
+	iAreas = (pasBlocks->NumElements() > CD_Max) ? mcRandom.Next(1, msLimits.iIndustryAreas) : 0;
+	for (iArea = 0; iArea < iAreas; iArea++)
 	{
-		uiSeed = (size)iPicked;
-		auiSeeds.Add(&uiSeed);
-	}
-	GrowDistrict(CD_Core, &auiSeeds, iCells * msLimits.iCorePercent / 100, 10, 10);
-
-	auiSeeds.ReInit();
-	x = mcRandom.Next(0, mpcLayout->GetWidth() - 1);
-	y = mcRandom.Next(0, mpcLayout->GetDepth() - 1);
-	switch (mcRandom.Next(0, CS_Max - 1))
-	{
-	case CS_North:	y = 0;							break;
-	case CS_East:	x = mpcLayout->GetWidth() - 1;	break;
-	case CS_South:	y = mpcLayout->GetDepth() - 1;	break;
-	default:		x = 0;							break;
-	}
-	iPicked = PickBlock(x, y, true);
-	if (iPicked != -1)
-	{
-		uiSeed = (size)iPicked;
-		auiSeeds.Add(&uiSeed);
-	}
-	GrowDistrict(CD_Factory, &auiSeeds, iCells * msLimits.iFactoryPercent / 100, 10, 10);
-
-	auiSeeds.ReInit();
-	for (ui = 0; ui < pasBlocks->NumElements(); ui++)
-	{
-		for (uj = 0; (uj < pasBlocks->NumElements()) && (pasBlocks->Get(ui)->eDistrict == CD_Core); uj++)
+		iPicked = PickIndustryBlock(PLANNER_INDUSTRY_APART);
+		if (iPicked != -1)
 		{
-			if ((pasBlocks->Get(uj)->eDistrict == CD_Max) && AreNeighbours(ui, uj))
-			{
-				auiSeeds.Add(&uj);
-			}
+			GrowIndustry((size)iPicked, iCells * msLimits.iIndustryPercent / (100 * iAreas));
 		}
 	}
-	GrowDistrict(CD_Commerce, &auiSeeds, iCells * msLimits.iCommercePercent / 100, 4, 16);
-	auiSeeds.Kill();
 
-	for (ui = 0; ui < pasBlocks->NumElements(); ui++)
+	for (iSweep = 0; iSweep < PLANNER_SWEEPS; iSweep++)
 	{
-		psBlock = pasBlocks->Get(ui);
-		psBlock->eDistrict = (psBlock->eDistrict == CD_Max) ? CD_Housing : psBlock->eDistrict;
+		for (ui = 0; ui < pasBlocks->NumElements(); ui++)
+		{
+			if (pasBlocks->Get(ui)->eDistrict != CD_Industry)
+			{
+				PickDistrict(ui);
+			}
+		}
 	}
 	LabelDistricts();
 }
@@ -761,141 +824,6 @@ void CCityPlanner::LabelDistricts(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A block without an alley is one strip, one with an alley the two beside
-// it.  A strip runs along the alley, or the block's longer side.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityPlanner::PlanLots(void)
-{
-	CArrayLayoutBlock*	pasBlocks;
-	CInt32Rect			cBlock;
-	CInt32Rect			cStrip;
-	size				ui;
-	bool				bAlongX;
-	int32				iAlley;
-	int32				iMiddle;
-	int32				iWidth;
-
-	pasBlocks = mpcLayout->GetBlocks();
-	iWidth = gasRoadKinds[CG_Alley].iWidth;
-	for (ui = 0; ui < pasBlocks->NumElements(); ui++)
-	{
-		cBlock.Init(pasBlocks->Get(ui)->cRect.GetLeft(), pasBlocks->Get(ui)->cRect.GetTop(), pasBlocks->Get(ui)->cRect.GetRight(), pasBlocks->Get(ui)->cRect.GetBottom());
-		bAlongX = cBlock.GetWidth() >= cBlock.GetHeight();
-
-		if (bAlongX)
-		{
-			iMiddle = cBlock.GetLeft();
-			for (iAlley = cBlock.GetTop(); (iAlley < cBlock.GetBottom()) && (mpcLayout->GetGround(iMiddle, iAlley) != CG_Alley); iAlley++);
-			cStrip.Init(cBlock.GetLeft(), cBlock.GetTop(), cBlock.GetRight(), iAlley);
-			DivideStrip(&cStrip, (uint16)ui, bAlongX);
-			if (iAlley < cBlock.GetBottom())
-			{
-				cStrip.Init(cBlock.GetLeft(), iAlley + iWidth, cBlock.GetRight(), cBlock.GetBottom());
-				DivideStrip(&cStrip, (uint16)ui, bAlongX);
-			}
-		}
-		else
-		{
-			iMiddle = cBlock.GetTop();
-			for (iAlley = cBlock.GetLeft(); (iAlley < cBlock.GetRight()) && (mpcLayout->GetGround(iAlley, iMiddle) != CG_Alley); iAlley++);
-			cStrip.Init(cBlock.GetLeft(), cBlock.GetTop(), iAlley, cBlock.GetBottom());
-			DivideStrip(&cStrip, (uint16)ui, bAlongX);
-			if (iAlley < cBlock.GetRight())
-			{
-				cStrip.Init(iAlley + iWidth, cBlock.GetTop(), cBlock.GetRight(), cBlock.GetBottom());
-				DivideStrip(&cStrip, (uint16)ui, bAlongX);
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A strip between two roads that is too deep for one row is two, back to
-// back.  One beside an alley or the edge always has one road on a long
-// side, and may have only the one, so it stays a single row.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityPlanner::DivideStrip(CInt32Rect* pcRect, uint16 uiBlock, bool bAlongX)
-{
-	SLayoutBlock*	psBlock;
-	CInt32Rect		cRow;
-	int32			iDepth;
-	int32			iHalf;
-	bool			bWhole;
-
-	psBlock = mpcLayout->GetBlocks()->Get(uiBlock);
-	iDepth = bAlongX ? pcRect->GetHeight() : pcRect->GetWidth();
-	bWhole = iDepth == (bAlongX ? psBlock->cRect.GetHeight() : psBlock->cRect.GetWidth());
-	if (!bWhole || (iDepth <= msLimits.iRowDepth))
-	{
-		DivideRow(pcRect, uiBlock, bAlongX);
-		return;
-	}
-
-	iHalf = iDepth / 2;
-	if (bAlongX)
-	{
-		cRow.Init(pcRect->GetLeft(), pcRect->GetTop(), pcRect->GetRight(), pcRect->GetTop() + iHalf);
-		DivideRow(&cRow, uiBlock, bAlongX);
-		cRow.Init(pcRect->GetLeft(), pcRect->GetTop() + iHalf, pcRect->GetRight(), pcRect->GetBottom());
-		DivideRow(&cRow, uiBlock, bAlongX);
-	}
-	else
-	{
-		cRow.Init(pcRect->GetLeft(), pcRect->GetTop(), pcRect->GetLeft() + iHalf, pcRect->GetBottom());
-		DivideRow(&cRow, uiBlock, bAlongX);
-		cRow.Init(pcRect->GetLeft() + iHalf, pcRect->GetTop(), pcRect->GetRight(), pcRect->GetBottom());
-		DivideRow(&cRow, uiBlock, bAlongX);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Cut along its length into as many lots as chance gives, of those the
-// district's lengths allow.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityPlanner::DivideRow(CInt32Rect* pcRect, uint16 uiBlock, bool bAlongX)
-{
-	const SLotLengths*	psLengths;
-	CInt32Rect			cLot;
-	int32				iLength;
-	int32				iFewest;
-	int32				iMost;
-	int32				iLots;
-	int32				iPlace;
-	int32				iPiece;
-
-	psLengths = &gasLotLengths[mpcLayout->GetBlocks()->Get(uiBlock)->eDistrict];
-	iLength = bAlongX ? pcRect->GetWidth() : pcRect->GetHeight();
-	iFewest = (iLength + psLengths->iMax - 1) / psLengths->iMax;
-	iMost = Greater(iLength / psLengths->iMin, iFewest);
-
-	iPlace = bAlongX ? pcRect->GetLeft() : pcRect->GetTop();
-	for (iLots = mcRandom.Next(iFewest, iMost); iLots > 0; iLots--)
-	{
-		iPiece = GetRandomCut(&mcRandom, iLength, iLots, 0, psLengths->iMin, psLengths->iMax);
-		if (bAlongX)
-		{
-			cLot.Init(iPlace, pcRect->GetTop(), iPlace + iPiece, pcRect->GetBottom());
-		}
-		else
-		{
-			cLot.Init(pcRect->GetLeft(), iPlace, pcRect->GetRight(), iPlace + iPiece);
-		}
-		mpcLayout->AddLot(&cLot, uiBlock);
-		iPlace += iPiece;
-		iLength -= iPiece;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityPlanner::PlanUses(void)
@@ -908,35 +836,45 @@ void CCityPlanner::PlanUses(void)
 	for (ui = 0; ui < pasLots->NumElements(); ui++)
 	{
 		psLot = pasLots->Get(ui);
-		psLot->eUse = PickUse(mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict);
+		psLot->eUse = (psLot->eUse == LU_Yard) ? LU_Yard : PickUse(psLot);
 	}
 	AddMissingUses();
 	for (ui = 0; ui < pasLots->NumElements(); ui++)
 	{
 		SetStoreys(pasLots->Get(ui));
 	}
+	RaiseTall();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's open is likelier at the front of its block, where a building would
+// stand before the rest.
 //
 //////////////////////////////////////////////////////////////////////////
-ELotUse CCityPlanner::PickUse(ECityDistrict eDistrict)
+ELotUse CCityPlanner::PickUse(SLayoutLot* psLot)
 {
-	int32	iTotal;
-	int32	iPicked;
-	int32	iUse;
+	SLayoutBlock*	psBlock;
+	int32			aiWeights[LU_Max];
+	int32			iTotal;
+	int32			iPicked;
+	int32			iUse;
+	bool			bFront;
 
+	psBlock = mpcLayout->GetBlocks()->Get(psLot->uiBlock);
+	bFront = (psLot->cRect.GetRight() == psBlock->cRect.GetRight()) || (psLot->cRect.GetBottom() == psBlock->cRect.GetBottom());
 	iTotal = 0;
 	for (iUse = 0; iUse < LU_Max; iUse++)
 	{
-		iTotal += gasLotUseKinds[iUse].aiWeight[eDistrict];
+		aiWeights[iUse] = gasLotUseKinds[iUse].aiWeight[psBlock->eDistrict];
+		aiWeights[iUse] *= (bFront && (gasLotUseKinds[iUse].iStoreysMax == 0)) ? 2 : 1;
+		iTotal += aiWeights[iUse];
 	}
 	iPicked = mcRandom.Next(0, iTotal - 1);
-	for (iUse = 0; iPicked >= gasLotUseKinds[iUse].aiWeight[eDistrict]; iUse++)
+	for (iUse = 0; iPicked >= aiWeights[iUse]; iUse++)
 	{
-		iPicked -= gasLotUseKinds[iUse].aiWeight[eDistrict];
+		iPicked -= aiWeights[iUse];
 	}
 	return (ELotUse)iUse;
 }
@@ -983,7 +921,7 @@ void CCityPlanner::AddMissingUses(void)
 		for (ui = 0; (ui < pasLots->NumElements()) && (aiCount[iUse] < gasLotUseKinds[iUse].iAtLeast); ui++)
 		{
 			psLot = pasLots->Get(ui);
-			if ((mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict == iDistrict) && (gasLotUseKinds[psLot->eUse].iAtLeast == 0))
+			if ((mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict == iDistrict) && (gasLotUseKinds[psLot->eUse].iAtLeast == 0) && (psLot->eUse != LU_Yard))
 			{
 				auiLots.Add(&ui);
 			}
@@ -1002,20 +940,20 @@ void CCityPlanner::AddMissingUses(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Between the use's least and most by how near the middle the lot is,
-// a quarter more or less by chance.  An arterial's frontage adds a fifth,
-// and a narrow lot is kept low.
+// Between the use's least and most by how far back the lot is in the city
+// and in its block, a quarter more or less by chance.  The light districts
+// are kept low, and so is a lot right in front of a street.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityPlanner::SetStoreys(SLayoutLot* psLot)
 {
 	const SLotUseKind*	psUse;
-	int32				iX;
-	int32				iY;
-	int32				iAway;
-	int32				iHalf;
+	SLayoutBlock*		psBlock;
+	int32				iMost;
+	int32				iIn;
+	int32				iBack;
 	int32				iStoreys;
-	int32				iNarrow;
+	bool				bLight;
 
 	psUse = &gasLotUseKinds[psLot->eUse];
 	if (psUse->iStoreysMax == 0)
@@ -1024,19 +962,71 @@ void CCityPlanner::SetStoreys(SLayoutLot* psLot)
 		return;
 	}
 
-	iX = Absolute(psLot->cRect.GetLeft() + psLot->cRect.GetRight() - mpcLayout->GetWidth());
-	iY = Absolute(psLot->cRect.GetTop() + psLot->cRect.GetBottom() - mpcLayout->GetDepth());
-	iHalf = Greater(mpcLayout->GetWidth(), mpcLayout->GetDepth());
-	iAway = Lesser(Greater(iX, iY) * 100 / iHalf, 100);
+	psBlock = mpcLayout->GetBlocks()->Get(psLot->uiBlock);
+	iIn = (psLot->cRect.GetLeft() + psLot->cRect.GetRight() - 2 * psBlock->cRect.GetLeft()) * 25 / psBlock->cRect.GetWidth();
+	iIn += (psLot->cRect.GetTop() + psLot->cRect.GetBottom() - 2 * psBlock->cRect.GetTop()) * 25 / psBlock->cRect.GetHeight();
+	iBack = 100 - (GetDepthPercent(&psLot->cRect) * 60 + iIn * 40) / 100;
 
-	iStoreys = psUse->iStoreysMin * 100 + (psUse->iStoreysMax - psUse->iStoreysMin) * (100 - iAway);
-	iStoreys = iStoreys * mcRandom.Next(75, 125) / 100;
-	iStoreys = (psLot->eFrontRoad == CG_Arterial) ? iStoreys * 6 / 5 : iStoreys;
-	iStoreys = (iStoreys + 50) / 100;
+	bLight = (psBlock->eDistrict == CD_LightCommerce) || (psBlock->eDistrict == CD_LightHousing) || (psBlock->eDistrict == CD_LightIndustry);
+	iMost = Lesser(psUse->iStoreysMax, bLight ? PLANNER_LIGHT_STOREYS : msLimits.iStoreysUsual);
+	iMost = ((psLot->cRect.GetLeft() == psBlock->cRect.GetLeft()) || (psLot->cRect.GetTop() == psBlock->cRect.GetTop())) ? Lesser(iMost, PLANNER_NEAR_STOREYS) : iMost;
+	iStoreys = psUse->iStoreysMin * 100 + (psUse->iStoreysMax - psUse->iStoreysMin) * iBack;
+	iStoreys = (iStoreys * mcRandom.Next(75, 125) / 100 + 50) / 100;
+	psLot->iStoreys = Greater(Lesser(iStoreys, iMost), 1);
+}
 
-	iNarrow = Lesser(psLot->cRect.GetWidth(), psLot->cRect.GetHeight());
-	iStoreys = (iNarrow < 12) ? Lesser(iStoreys, 8) : iStoreys;
-	iStoreys = Lesser(iStoreys, Lesser(psUse->iStoreysMax, msLimits.iStoreysMax));
-	psLot->iStoreys = Greater(iStoreys, 1);
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The few tall buildings, on the lots furthest back of those that are big
+// enough, and each lower than the last.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::RaiseTall(void)
+{
+	CArrayTemplate<size>	auiTall;
+	CArrayLayoutLot*		pasLots;
+	SLayoutLot*				psLot;
+	SLayoutLot*				psTall;
+	size					uiBest;
+	size					ui;
+	size					uj;
+	int32					iTall;
+	int32					iBest;
+	int32					iBack;
+	bool					bFits;
+
+	pasLots = mpcLayout->GetLots();
+	auiTall.Init();
+	for (iTall = 0; iTall < msLimits.iTallMost; iTall++)
+	{
+		uiBest = pasLots->NumElements();
+		iBest = 0;
+		for (ui = 0; ui < pasLots->NumElements(); ui++)
+		{
+			psLot = pasLots->Get(ui);
+			iBack = psLot->cRect.GetLeft() + psLot->cRect.GetTop();
+			bFits = (psLot->eUse == LU_Offices) || (psLot->eUse == LU_Hotel) || (psLot->eUse == LU_Apartments);
+			bFits = bFits && (Lesser(psLot->cRect.GetWidth(), psLot->cRect.GetHeight()) >= PLANNER_TALL_LEAST);
+			bFits = bFits && (GetDepthPercent(&psLot->cRect) < PLANNER_TALL_DEPTH) && ((uiBest == pasLots->NumElements()) || (iBack < iBest));
+			for (uj = 0; bFits && (uj < auiTall.NumElements()); uj++)
+			{
+				psTall = pasLots->Get(*auiTall.Get(uj));
+				bFits = Absolute(psTall->cRect.GetLeft() - psLot->cRect.GetLeft()) + Absolute(psTall->cRect.GetTop() - psLot->cRect.GetTop()) >= PLANNER_TALL_APART;
+			}
+			if (bFits)
+			{
+				uiBest = ui;
+				iBest = iBack;
+			}
+		}
+		if (uiBest == pasLots->NumElements())
+		{
+			break;
+		}
+		auiTall.Add(&uiBest);
+		pasLots->Get(uiBest)->iStoreys = msLimits.iStoreysMax - (msLimits.iStoreysMax - msLimits.iStoreysUsual) * iTall / msLimits.iTallMost;
+	}
+	auiTall.Kill();
 }
 

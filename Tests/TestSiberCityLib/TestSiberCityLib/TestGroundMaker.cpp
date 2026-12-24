@@ -167,7 +167,7 @@ void TestGroundOfCity(uint32 uiSeed)
 
 		x = psLot->cRect.GetLeft() + ((sStep.x == 0) ? psLot->cRect.GetWidth() / 2 : ((sStep.x > 0) ? psLot->cRect.GetWidth() : -1));
 		y = psLot->cRect.GetTop() + ((sStep.y == 0) ? psLot->cRect.GetHeight() / 2 : ((sStep.y > 0) ? psLot->cRect.GetHeight() : -1));
-		if (cLayout.IsInside(x, y))
+		if (cLayout.IsInside(x, y) && (psLot->eFrontRoad != CG_Max))
 		{
 			iDrop = cGround.GetLotHeight(ui) - cGrid.GetGroundHeight(x, y);
 			iHoles += ((iDrop < 0) || (iDrop > 1)) ? 1 : 0;

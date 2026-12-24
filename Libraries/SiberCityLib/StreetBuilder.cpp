@@ -359,6 +359,7 @@ void CStreetBuilder::GetCarriagewayFeatures(int32 x, int32 y, SStreetFeatures* p
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An arcade is paved, and its own shops light it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStreetBuilder::GetAlleyFeatures(int32 x, int32 y, SStreetFeatures* psDest)
@@ -372,6 +373,11 @@ void CStreetBuilder::GetAlleyFeatures(int32 x, int32 y, SStreetFeatures* psDest)
 	psRoad = mpcLayout->GetRoads()->Get(psCell->uiRoad);
 	iAcross = psRoad->bAlongX ? (y - psRoad->cRect.GetTop()) : (x - psRoad->cRect.GetLeft());
 	iAlong = psRoad->bAlongX ? (x - psRoad->cRect.GetLeft()) : (y - psRoad->cRect.GetTop());
+	if (psRoad->bArcade)
+	{
+		psDest->uiGround = CG_Pavement;
+		return;
+	}
 	if (psRoad->bAlongX)
 	{
 		psDest->uiLineSide = (iAcross == 0) ? CS_South : CS_North;
@@ -379,6 +385,10 @@ void CStreetBuilder::GetAlleyFeatures(int32 x, int32 y, SStreetFeatures* psDest)
 	else
 	{
 		psDest->uiLineSide = (iAcross == 0) ? CS_East : CS_West;
+	}
+	if ((iAcross == 1) && ((psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth()) > 2))
+	{
+		return;		//In the middle, with no wall for anything to be against.
 	}
 
 	iAlong += psCell->uiRoad * 3 + iAcross * 5;
@@ -484,7 +494,8 @@ bool CStreetBuilder::IsAlleyBehind(int32 x, int32 y, ECitySide eKerb)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The district of the lot behind the pavement, housing if there is none.
+// The district of the lot behind the pavement, light housing if there's
+// none.
 //
 //////////////////////////////////////////////////////////////////////////
 ECityDistrict CStreetBuilder::GetDistrictBehind(int32 x, int32 y, ECitySide eKerb)
@@ -498,7 +509,7 @@ ECityDistrict CStreetBuilder::GetDistrictBehind(int32 x, int32 y, ECitySide eKer
 	psCell = mpcLayout->GetCell(x - i * sStep.x, y - i * sStep.y);
 	if ((psCell == NULL) || (psCell->uiDistrict == CITY_NONE))
 	{
-		return CD_Housing;
+		return CD_LightHousing;
 	}
 	return mpcLayout->GetDistricts()->Get(psCell->uiDistrict)->eKind;
 }
@@ -518,7 +529,7 @@ void CStreetBuilder::PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFea
 
 	iAlong = (((eKerb == CS_North) || (eKerb == CS_South)) ? x : y) + eKerb * 5;
 	eDistrict = GetDistrictBehind(x, y, eKerb);
-	bBusy = (eDistrict == CD_Core) || (eDistrict == CD_Commerce);
+	bBusy = (eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce);
 
 	psDest->uiThingSide = (uint8)eKerb;
 	if (iAlong % STREET_LAMP_EVERY == 0)

@@ -456,9 +456,9 @@ void TestAreaPeople(void)
 	*psPerson->asWay.Add() = sCell;
 	iWhole = 0;
 	iTried = 0;
-	for (sCell.y = 5; sCell.y < TEST_CITY_DEPTH - 5; sCell.y += 9)
+	for (sCell.y = 5; sCell.y < TEST_CITY_DEPTH - 5; sCell.y += 7)
 	{
-		for (sCell.x = 5; sCell.x < TEST_CITY_WIDTH - 5; sCell.x += 5)
+		for (sCell.x = 5; sCell.x < TEST_CITY_WIDTH - 5; sCell.x += 3)
 		{
 			if (cPaths.IsWalkable(sCell.x, sCell.y))
 			{

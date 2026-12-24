@@ -46,7 +46,7 @@ void MakeTestLots(CCityLayout* pcLayout)
 	pcLayout->AddRoad(CG_Street, true, &cRect);
 	memset(&sBlock, 0, sizeof(SLayoutBlock));
 	sBlock.cRect.Init(0, 0, 48, 20);
-	sBlock.eDistrict = CD_Core;
+	sBlock.eDistrict = CD_DenseCommerce;
 	pcLayout->GetBlocks()->Add(&sBlock);
 
 	cRect.Init(4, 4, 20, 20);
@@ -233,6 +233,7 @@ void TestBuildingsOfCity(void)
 	SLayoutLot*			psLot;
 	SLotBuilding*		psBuilding;
 	SInt32Vec2			sStep;
+	SInt32Vec2			sBack;
 	size				uiLot;
 	int32				iStoreys;
 	int32				iNoCore;
@@ -240,6 +241,7 @@ void TestBuildingsOfCity(void)
 	int32				iOpen;
 	int32				iNoDoor;
 	int32				iBlocked;
+	int32				iBackDoors;
 	int32				iDoors;
 	int32				iAlong;
 	int32				x;
@@ -259,6 +261,7 @@ void TestBuildingsOfCity(void)
 	iOpen = 0;
 	iNoDoor = 0;
 	iBlocked = 0;
+	iBackDoors = 0;
 	for (uiLot = 0; uiLot < cLayout.GetLots()->NumElements(); uiLot++)
 	{
 		psLot = cLayout.GetLots()->Get(uiLot);
@@ -288,7 +291,14 @@ void TestBuildingsOfCity(void)
 				iOpen += IsFineKindSolid(cGrid.GetKind(x * PATTERN_SIZE + 3, y * PATTERN_SIZE + 3, cBuilder.GetStoreys(x, y) * 16)) ? 0 : 1;
 
 				cBuilder.GetFeatures(x, y, 0, &sFeatures);
-				if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiOpening == WO_Door))
+				if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiOpening == WO_Door) && (sFeatures.uiSide != psLot->eFront))
+				{
+					//One at the back or side, on an alley or a yard.
+					sBack = GetSideStep((ECitySide)sFeatures.uiSide);
+					iBackDoors++;
+					iBlocked += (cBuilder.GetStoreys(x + sBack.x, y + sBack.y) == 0) ? 0 : 1;
+				}
+				else if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiOpening == WO_Door))
 				{
 					iDoors++;
 					for (iAlong = 1; cLayout.GetGround(x + sStep.x * iAlong, y + sStep.y * iAlong) == CG_Lot; iAlong++)
@@ -307,6 +317,7 @@ void TestBuildingsOfCity(void)
 	AssertInt(0, iNoCore);
 	AssertInt(0, iNoDoor);
 	AssertInt(0, iBlocked);
+	AssertTrue(iBackDoors > 100);
 	AssertBool(true, cTable.NumPatterns() < 1500);
 
 	cBuilder.Kill();

@@ -103,6 +103,8 @@ protected:
 	bool			GetCoreFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
 	void			GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	void			GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
+	void			GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDest);
+	void			GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	void			GetParkFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	void			GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	uint8			GetFences(int32 x, int32 y);

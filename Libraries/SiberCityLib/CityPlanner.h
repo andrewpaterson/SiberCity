@@ -21,7 +21,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_PLANNER_H__
 #define __CITY_PLANNER_H__
 #include "BaseLib/StdRandom.h"
-#include "CityLayout.h"
+#include "BlockDivider.h"
+
+
+#define DISTRICT_DEPTHS		5
 
 
 //The limits the planner keeps to, in game cells but where it says.  InitCityLimits gives them their usual values.
@@ -32,26 +35,27 @@ struct SCityLimits
 	int32	iBlockMin;			//The streets cut those into blocks: 60 to 120 m.
 	int32	iBlockMax;
 	int32	iAlleyDepth;		//A block at least this deep has an alley through it.
-	int32	iRowDepth;			//A strip of a block deeper than this is two rows of lots back to back.
-	int32	iCorePercent;		//How much of the blocks' ground each kind of district is given.  Housing has the rest.
-	int32	iCommercePercent;
-	int32	iFactoryPercent;
-	int32	iStoreysMax;
+	int32	iIndustryAreas;		//As many as this, by chance,
+	int32	iIndustryPercent;	//and how much of the blocks' ground they have between them.
+	int32	iTallMost;			//How many buildings are higher than iStoreysUsual, all at the back of the city,
+	int32	iStoreysUsual;
+	int32	iStoreysMax;		//and the highest of them.
 };
 
 
-//How long a lot may be along its road, by its district.
-struct SLotLengths
+//How likely a kind of district is at each depth of the city, and beside each kind.
+struct SDistrictKind
 {
-	int32	iMin;
-	int32	iMax;
+	int32	aiDepths[DISTRICT_DEPTHS];	//From the back of the city, where x and y are least, to the front.
+	int32	iArterial;					//Of 100: how much likelier along an arterial.
+	int32	aiBeside[CD_Max];			//Of 100: how much likelier for each neighbour of that kind.
 };
 
 
 struct SLotUseKind
 {
-	int32	iStoreysMin;				//At the city's edge.
-	int32	iStoreysMax;				//At its middle.
+	int32	iStoreysMin;				//At the front of the city and of its block.
+	int32	iStoreysMax;				//At the back of both.  A tall one has more.
 	int32	aiWeight[CD_Max];			//How often a lot of each district is used so, against the others.
 	int32	iAtLeast;					//The city has this many, whatever chance gives.
 };
@@ -64,11 +68,12 @@ struct SLotUseKind
 //	streets		Each superblock is split in two again and again, at a random place within the limits, until what's left
 //				is a block.  A split is put where its ends are clearest of the streets opposite, so roads meet in line
 //				or well apart wherever the blocks' limits leave room for it.
-//	alleys		Through the deeper blocks, and those on the city's edge, whose back row would have no road.
-//	districts	Grown block by block from the middle (the core), an edge (the factories) and round the core and along the
-//				arterials (commerce).  Housing is what's left.
-//	lots		Each side of a block or its alley, divided along the road by the district's lengths.
-//	uses		Each lot's use, by its district, and its storeys, falling from the middle outwards.
+//	districts	First one to three areas of industry, each grown block by block.  Every other block is then given the kind
+//				that chance picks by how far back it is and what's beside it, and picks again a few times more, so that
+//				like comes to stand by like without the city being in bands.
+//	blocks		Each is divided into alleys, arcades, yards and lots: CBlockDivider.
+//	uses		Each lot's use, by its district, and its storeys, more at the back of the city and of the block.  The city is
+//				only ever looked at from the south east, so what's low is put in front of what's high.
 class CCityPlanner
 {
 protected:
@@ -87,9 +92,8 @@ public:
 protected:
 	void	PlanArterials(void);
 	void	PlanStreets(void);
-	void	PlanAlleys(void);
 	void	PlanDistricts(void);
-	void	PlanLots(void);
+	void	PlanBlocks(void);
 	void	PlanUses(void);
 
 	void	CutAxis(int32 iLength, CArrayTemplate<SInt32Vec2>* pasPieces);
@@ -100,24 +104,25 @@ protected:
 	void	AddBlock(CInt32Rect* pcRect);
 	bool	RoadRunsBeside(CInt32Rect* pcRect, ECityGround eKind);
 
-	int32	PickBlock(int32 x, int32 y, bool bEdge);
+	int32	GetDepthPercent(CInt32Rect* pcRect);
+	int32	PickIndustryBlock(int32 iApart);
+	bool	IsNearIndustry(CInt32Rect* pcRect, int32 iApart);
 	bool	AreNeighbours(size uiFirst, size uiSecond);
-	void	GrowDistrict(ECityDistrict eDistrict, CArrayTemplate<size>* pauiSeeds, int64 iCells, int32 iArterialCost, int32 iOtherCost);
+	void	GrowIndustry(size uiSeed, int64 iCells);
+	void	PickDistrict(size uiBlock);
 	void	LabelDistricts(void);
 
-	void	DivideStrip(CInt32Rect* pcRect, uint16 uiBlock, bool bAlongX);
-	void	DivideRow(CInt32Rect* pcRect, uint16 uiBlock, bool bAlongX);
-
-	ELotUse	PickUse(ECityDistrict eDistrict);
-	void	SetStoreys(SLayoutLot* psLot);
+	ELotUse	PickUse(SLayoutLot* psLot);
 	void	AddMissingUses(void);
+	void	SetStoreys(SLayoutLot* psLot);
+	void	RaiseTall(void);
 };
 
 
 void	InitCityLimits(SCityLimits* psLimits);
 
 
-extern const SLotLengths	gasLotLengths[];
+extern const SDistrictKind	gasDistrictKinds[];
 extern const SLotUseKind	gasLotUseKinds[];
 
 

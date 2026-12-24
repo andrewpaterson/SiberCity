@@ -28,6 +28,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/TypeNames.h"
+#include "SiberCityLib/AreaPeople.h"
 #include "SiberCityLib/CityFile.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityReport.h"
@@ -36,10 +37,11 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PictureStore.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
+#include "SupportLib/PNGWriter.h"
 
 
 //MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>]
-//    [--out <file>]
+//    [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]
 //
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  With a folder of pictures, the finished ones
 //are read from its folder Finished and anything wrong with them is said; with --paint, the guides, sheets and masks of
@@ -50,7 +52,11 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //--screen is for painting many pictures at once: the place round a game cell is written as one picture into the folder
 //Screens, and what's in it is said.  With --cut as well, the file it names is that picture painted, and each picture
 //that isn't finished is cut out of it into the folder Finished.
-#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>]\n"
+//
+//--view saves what's seen round a game cell, in full colour and with everyone who's out, as <files>.png.  With --frames
+//it's as many pictures, <files>-0000.png and on, each a little later than the last.
+#define MAKE_CITY_VIEW_TICKS	4		//Between two pictures: 15 a second.
+#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]\n"
 
 
 struct SMakeCityOptions
@@ -63,6 +69,12 @@ struct SMakeCityOptions
 	SInt32Vec2	sScreen;
 	const char*	szCut;
 	const char*	szOut;
+	bool		bView;
+	SInt32Vec2	sView;
+	SInt32Vec2	sViewSize;
+	const char*	szViewTo;
+	int32		iFrames;		//0: one picture, without a number.
+	int32		iMinute;
 };
 
 
@@ -75,6 +87,8 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	int	i;
 	int	x;
 	int	y;
+	int	iWidth;
+	int	iHeight;
 
 	psOptions->uiSeed = 1;
 	psOptions->iRelief = CITY_RELIEF;
@@ -83,6 +97,10 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	psOptions->bScreen = false;
 	psOptions->szCut = NULL;
 	psOptions->szOut = NULL;
+	psOptions->bView = false;
+	psOptions->szViewTo = NULL;
+	psOptions->iFrames = 0;
+	psOptions->iMinute = 8 * 60;
 	for (i = 1; i + 1 < argc; i += 2)
 	{
 		if (strcmp(argv[i], "--seed") == 0)
@@ -114,12 +132,30 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 		{
 			psOptions->szOut = argv[i + 1];
 		}
+		else if ((strcmp(argv[i], "--view") == 0) && (sscanf(argv[i + 1], "%d,%d,%d,%d", &x, &y, &iWidth, &iHeight) == 4) && (iWidth > 0) && (iHeight > 0))
+		{
+			psOptions->bView = true;
+			psOptions->sView.Init(x, y);
+			psOptions->sViewSize.Init(iWidth, iHeight);
+		}
+		else if (strcmp(argv[i], "--to") == 0)
+		{
+			psOptions->szViewTo = argv[i + 1];
+		}
+		else if (strcmp(argv[i], "--frames") == 0)
+		{
+			psOptions->iFrames = (int32)strtoul(argv[i + 1], NULL, 10);
+		}
+		else if (strcmp(argv[i], "--minute") == 0)
+		{
+			psOptions->iMinute = (int32)strtoul(argv[i + 1], NULL, 10);
+		}
 		else
 		{
 			return false;
 		}
 	}
-	if ((psOptions->szCut != NULL) && !psOptions->bScreen)
+	if (((psOptions->szCut != NULL) && !psOptions->bScreen) || (psOptions->bView != (psOptions->szViewTo != NULL)))
 	{
 		return false;
 	}
@@ -202,6 +238,47 @@ static bool PaintScreen(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOp
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptions* psOptions)
+{
+	CCitySimulation		cSimulation;
+	CAreaPeople			cPeople;
+	Ptr<CCityArea>		pArea;
+	char				szFileName[1024];
+	int32				iFrame;
+	int32				iTick;
+	bool				bResult;
+
+	cSimulation.Init();
+	cSimulation.Make(pcMaker, psOptions->iMinute);
+	cPeople.Init(psOptions->szPictures);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y, BD_Max);
+	bResult = pArea->Show(psOptions->sView, CITY_LEVELS_MAX);
+	iFrame = 0;
+	do
+	{
+		cPeople.Draw(pArea->GetImage(), pArea, &cSimulation);
+		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
+		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
+		cPeople.Erase(pArea->GetImage());
+		for (iTick = 0; iTick < MAKE_CITY_VIEW_TICKS; iTick++)
+		{
+			cSimulation.Tick();
+		}
+		iFrame++;
+	}
+	while (bResult && (iFrame < psOptions->iFrames));
+	printf(bResult ? "%s has the view\n" : "%s: can't be written\n", psOptions->szViewTo);
+	pArea = NULL;
+	cPeople.Kill();
+	cSimulation.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 static bool MakeCity(SMakeCityOptions* psOptions)
 {
 	CCityMaker		cMaker;
@@ -234,6 +311,10 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	if (bResult && psOptions->bScreen)
 	{
 		bResult = PaintScreen(&cMaker, &cStore, psOptions);
+	}
+	if (bResult && psOptions->bView)
+	{
+		bResult = SaveView(&cMaker, &cStore, psOptions);
 	}
 	if (bResult && (psOptions->szOut != NULL))
 	{
