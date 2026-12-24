@@ -9,6 +9,10 @@ it. The guides have them, so most of the city is painted by these few.
 `Props` holds what stands about on the map, from lamps and cars to desks and shops' signs, a sheet for each. A prop isn't
 part of a pattern's picture: it's drawn over the level it stands on.
 
+`People` holds the people as they stand, each seen from the front and from behind, 64 by 64 a view and 48 pixels high.
+They don't walk yet and the city doesn't read them: it still draws its own plain ones. The other two ways to face are
+these the other way round.
+
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet
 of walls to be painted, for PixelLab to match. The sheets there are now were matched to a strip of another picture, a
