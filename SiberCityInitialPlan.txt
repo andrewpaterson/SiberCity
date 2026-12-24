@@ -297,11 +297,15 @@ Each has a default that has been built, so nothing waits for an answer.
 Answered
 --------
 
-- Painted pictures are kept in full colour and turned into each board's colours, a grey thing into only the eight that
-  are nearest to grey (you, 2026-12-24; question 4). It's done where a finished picture is read. The two boards' 256
-  direct colours are the same, 8 levels of red and green and 4 of blue, so there is one way of turning them so far; a
-  palette of its own for the HCP65 is still possible. Among all 256, grey concrete came out pink and lilac; among the
-  eight there is still a tint of blue or olive.
+- Painted pictures are kept in full colour and turned into each board's colours (you, 2026-12-24; question 4). It's done
+  where a finished picture is read. The two boards' 256 direct colours are the same, 8 levels of red and green and 4 of
+  blue, so there is one way of turning them so far; a palette of its own for the HCP65 is still possible.
+- They are turned with a fixed 2 by 2 pattern, and a colour the boards nearly have is left solid (you, 2026-12-24;
+  `CBoardWeaver`). It replaces giving grey things only the eight colours nearest to grey, which left a tint of blue or
+  olive. The pattern runs on from one picture to the next, as game cells are an even number of pixels apart; spreading
+  the error from pixel to pixel is a little truer but would show every edge between pictures. The band of what's solid
+  was chosen from five by eye: wider, and the pavement goes lilac. A road the grey of the concept art's, 72, 76, 78, is
+  solid; the asphalt drawn and painted so far is darker, 62, 62, 66 and less, and is mostly woven.
 - MakeCity draws the guides in true colours with the slabs' joints (you, 2026-12-24; question 3), and no more is painted
   until you say. The trial, through the plugin in your Aseprite driven by the scripts in `scripts`: inpainting one tile
   (10 to 25 generations) made a building of a piece of pavement, and editing the whole sheet (1 generation) kept every

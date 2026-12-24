@@ -18,108 +18,13 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include <stdlib.h>
-#include <string.h>
 #include "StandardLib/Objects.h"
 #include "SupportLib/PNGWriter.h"
 #include "BoardPicture.h"
 
 
-#define BOARD_COLOURS_KEPT	256		//Of the colours lately turned into the board's.
-
-
-//A colour and what it was turned into.
-struct SKeptColour
-{
-	ARGB32	sColour;
-	uint8	uiBoard;
-	uint8	uiGrey;		//Whether only a grey would do.
-	uint16	uiPad;
-};
-
-
-//What the SFT65's resistors make of red's and green's three bits and blue's two, of 255.
-static const uint8	gauiBoardRedGreen[8] = {0, 36, 71, 107, 148, 184, 219, 255};
-static const uint8	gauiBoardBlue[4] = {0, 86, 169, 255};
-
-//The colour nearest to grey at each level of red and green.  Blue's levels fall between theirs, so they're a little blue or
-//a little olive.
-static const uint8	gauiBoardGreys[8] = {0x00, 0x09, 0x52, 0x5b, 0xa4, 0xad, 0xf6, 0xff};
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-ARGB32 GetBoardColour(uint8 uiColour)
-{
-	return Set32BitColour((uint32)gauiBoardRedGreen[uiColour & 7], (uint32)gauiBoardRedGreen[(uiColour >> 3) & 7], (uint32)gauiBoardBlue[uiColour >> 6], (uint32)255);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Nearest in brightness and then in tint, so a dark grey stays grey: the
-// nearest red, green and blue each by itself may be a blue or a yellow,
-// blue having only four levels.
-//
-//////////////////////////////////////////////////////////////////////////
-uint8 GetNearestBoardColour(int32 iRed, int32 iGreen, int32 iBlue)
-{
-	int32	iBright;
-	int32	iReddish;
-	int32	iBluish;
-	int32	iOff;
-	int32	iLeast;
-	int32	iNearest;
-	int32	i;
-
-	iLeast = 0x7fffffff;
-	iNearest = 0;
-	for (i = 0; i < BOARD_COLOURS; i++)
-	{
-		iReddish = gauiBoardRedGreen[i & 7] - iRed;
-		iBluish = gauiBoardBlue[i >> 6] - iBlue;
-		iBright = (iReddish * 5 + (gauiBoardRedGreen[(i >> 3) & 7] - iGreen) * 9 + iBluish * 2) / 16;
-		iReddish -= iBright;
-		iBluish -= iBright;
-		iOff = iBright * iBright * 4 + iReddish * iReddish * 2 + iBluish * iBluish;
-		if (iOff < iLeast)
-		{
-			iLeast = iOff;
-			iNearest = i;
-		}
-	}
-	return (uint8)iNearest;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Nearest in brightness of the 8 that are nearly grey.  What's grey itself
-// is given these, as among all the colours greys come out pink and lilac.
-//
-//////////////////////////////////////////////////////////////////////////
-uint8 GetNearestBoardGrey(int32 iRed, int32 iGreen, int32 iBlue)
-{
-	int32	iOff;
-	int32	iLeast;
-	int32	iNearest;
-	int32	i;
-
-	iLeast = 0x7fffffff;
-	iNearest = 0;
-	for (i = 0; i < 8; i++)
-	{
-		iOff = abs((gauiBoardRedGreen[i] - iRed) * 5 + (gauiBoardRedGreen[i] - iGreen) * 9 + (gauiBoardBlue[gauiBoardGreys[i] >> 6] - iBlue) * 2);
-		if (iOff < iLeast)
-		{
-			iLeast = iOff;
-			iNearest = i;
-		}
-	}
-	return gauiBoardGreys[iNearest];
-}
+#define THIN_LIKE		3		//A pixel is solid with fewer than this like it, of itself and the 8 round it.
+#define THIN_LIGHT		410		//How near in lightness is like it, of WEAVE_LIGHTEST.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -129,12 +34,14 @@ uint8 GetNearestBoardGrey(int32 iRed, int32 iGreen, int32 iBlue)
 //////////////////////////////////////////////////////////////////////////
 void WriteBoardPalette(CChars* pszDest)
 {
+	ARGB32	sColour;
 	int32	i;
 
 	pszDest->Append("GIMP Palette\nName: SiberCity\nColumns: 16\n#\n");
 	for (i = 0; i < BOARD_COLOURS; i++)
 	{
-		pszDest->Append((int32)gauiBoardRedGreen[i & 7])->Append(" ")->Append((int32)gauiBoardRedGreen[(i >> 3) & 7])->Append(" ")->Append((int32)gauiBoardBlue[i >> 6]);
+		sColour = GetBoardColour((uint8)i);
+		pszDest->Append((int32)(sColour & 0xff))->Append(" ")->Append((int32)((sColour >> 8) & 0xff))->Append(" ")->Append((int32)((sColour >> 16) & 0xff));
 		pszDest->Append("\tColour ")->Append(i)->Append("\n");
 	}
 }
@@ -142,47 +49,77 @@ void WriteBoardPalette(CChars* pszDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A picture in full colour made into the board's colours.  Where pcKinds
-// has a kind that's grey only the greys are used; it may be NULL.
+// A picture in full colour made into the board's colours, woven where they
+// haven't got one near enough.  A thin line or a speck is solid, as there's
+// not enough of it to show a pattern.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBoardPicture::SetFromColours(CColourPicture* pcColours, CKindPicture* pcKinds)
+void CBoardPicture::SetFromColours(CColourPicture* pcColours, CBoardWeaver* pcWeaver)
 {
-	SKeptColour		asKept[BOARD_COLOURS_KEPT];
-	SKeptColour*	psKept;
-	ARGB32			sColour;
-	uint8			uiGrey;
-	int32			iRed;
-	int32			iGreen;
-	int32			iBlue;
-	int32			x;
-	int32			y;
+	CArrayTemplate<SBoardWeave>	asWeaves;
+	SBoardWeave*				psWeave;
+	SBoardWeave*				psNear;
+	bool						bThin;
+	int32						iLike;
+	int32						iLight;
+	int32						i;
+	int32						x;
+	int32						y;
+	int32						iX;
+	int32						iY;
 
 	Kill();
 	Init(pcColours->GetWidth(), pcColours->GetHeight());
-	memset(asKept, 0, sizeof(asKept));	//COLOUR_CLEAR, which is never looked for.
+	asWeaves.Init();
+	asWeaves.AddNum((size)miWidth * miHeight);
 	for (y = 0; y < miHeight; y++)
 	{
 		for (x = 0; x < miWidth; x++)
 		{
-			sColour = pcColours->Get(x, y);
-			if (sColour != COLOUR_CLEAR)
+			if (pcColours->Get(x, y) != COLOUR_CLEAR)
 			{
-				uiGrey = ((pcKinds != NULL) && IsFineKindGrey(pcKinds->Get(x, y))) ? 1 : 0;
-				iRed = (int32)(sColour & 0xff);
-				iGreen = (int32)((sColour >> 8) & 0xff);
-				iBlue = (int32)((sColour >> 16) & 0xff);
-				psKept = &asKept[(iRed * 7 + iGreen * 31 + iBlue * 73 + uiGrey) % BOARD_COLOURS_KEPT];
-				if ((psKept->sColour != sColour) || (psKept->uiGrey != uiGrey))
-				{
-					psKept->sColour = sColour;
-					psKept->uiGrey = uiGrey;
-					psKept->uiBoard = (uiGrey != 0) ? GetNearestBoardGrey(iRed, iGreen, iBlue) : GetNearestBoardColour(iRed, iGreen, iBlue);
-				}
-				Set(x, y, psKept->uiBoard);
+				*asWeaves.Get((size)y * miWidth + x) = *pcWeaver->Get(pcColours->Get(x, y));
 			}
 		}
 	}
+
+	for (y = 0; y < miHeight; y++)
+	{
+		for (x = 0; x < miWidth; x++)
+		{
+			if (pcColours->Get(x, y) == COLOUR_CLEAR)
+			{
+				continue;
+			}
+			psWeave = asWeaves.Get((size)y * miWidth + x);
+			bThin = false;
+			if (psWeave->uiQuarters != 0)
+			{
+				iLike = 0;
+				for (i = 0; i < 9; i++)
+				{
+					iX = x + i % 3 - 1;
+					iY = y + i / 3 - 1;
+					if (pcColours->Get(iX, iY) != COLOUR_CLEAR)
+					{
+						psNear = asWeaves.Get((size)iY * miWidth + iX);
+						iLight = psNear->iLight - psWeave->iLight;
+						iLike += ((iLight < THIN_LIGHT) && (iLight > -THIN_LIGHT)) ? 1 : 0;
+					}
+				}
+				bThin = iLike < THIN_LIKE;
+			}
+			if (bThin)
+			{
+				Set(x, y, psWeave->uiSolid);
+			}
+			else
+			{
+				Set(x, y, IsWovenPixel(psWeave, x, y) ? psWeave->uiOther : psWeave->uiMain);
+			}
+		}
+	}
+	asWeaves.Kill();
 }
 
 

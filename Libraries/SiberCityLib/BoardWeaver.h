@@ -1,0 +1,100 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __BOARD_WEAVER_H__
+#define __BOARD_WEAVER_H__
+#include "BaseLib/ArrayTemplate.h"
+#include "SupportLib/ColourARGB32.h"
+
+
+#define BOARD_COLOURS			256
+#define WEAVES_KEPT				4096	//Of the colours lately asked for.
+
+
+//How a colour is shown by the board's: a square of 2 by 2 pixels has uiQuarters of them, 2 at most, of one colour and the
+//rest of another.
+struct SBoardWeave
+{
+	uint8		uiMain;
+	uint8		uiOther;
+	uint8		uiQuarters;		//0 if it's solid.
+	uint8		uiSolid;		//The nearest of the board's by itself, for where there's no room for a pattern.
+	int32		iLight;			//How light the colour asked for looks, of WEAVE_LIGHTEST.
+};
+
+
+#define WEAVE_LIGHTEST			8192
+
+
+//How light a colour looks and its tint, as the eye tells colours apart (Oklab), in whole numbers so that a picture comes
+//out the same on any machine.
+struct SEyeColour
+{
+	int32		iLight;
+	int32		iRedGreen;
+	int32		iYellowBlue;
+};
+
+
+//A weave of two of the board's colours, and how much it shows as one.
+struct SWeaveChoice
+{
+	SEyeColour	sColour;		//What it looks like from far enough away.
+	int64		iShows;
+	uint8		uiMain;
+	uint8		uiOther;
+	uint8		uiQuarters;
+};
+
+
+struct SKeptWeave
+{
+	ARGB32		sColour;		//0, which is never asked for, if there's none.
+	SBoardWeave	sWeave;
+};
+
+
+//Turns any colour into the board's.  One that the board nearly has is that colour, solid; another is a weave of two,
+//as near to it as any is, but for how much the weave shows.
+class CBoardWeaver
+{
+protected:
+	SEyeColour						masBoard[BOARD_COLOURS];
+	CArrayTemplate<SWeaveChoice>	masChoices;
+	CArrayTemplate<SKeptWeave>		masKept;
+
+public:
+	void				Init(void);
+	void				Kill(void);
+
+	const SBoardWeave*	Get(ARGB32 sColour);
+
+protected:
+	void				Find(ARGB32 sColour, SBoardWeave* psDest);
+};
+
+
+//The colours of the SFT65's and the HCP65's screens, a byte each: red in bits 0 to 2, green in 3 to 5, blue in 6 and 7.
+ARGB32		GetBoardColour(uint8 uiColour);
+bool		IsWovenPixel(const SBoardWeave* psWeave, int32 x, int32 y);
+
+
+#endif // __BOARD_WEAVER_H__
+

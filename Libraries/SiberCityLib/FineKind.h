@@ -325,7 +325,6 @@ struct SFineKind
 
 const SFineKind*	GetFineKind(uint16 uiKind);
 bool				IsFineKindSolid(uint16 uiKind);
-bool				IsFineKindGrey(uint16 uiKind);
 const char*			GetFineClassName(EFineClass eClass);
 
 

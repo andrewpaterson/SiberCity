@@ -202,11 +202,10 @@ bool IsInJoint(const SFinePattern* psPattern, uint16 uiKind, int32 iX, int32 iY,
 // the cells are as much higher as the ground is and there's earth beneath
 // them.
 //
-// pcKinds is given the kind seen at each pixel, and pasSeen has the kinds
-// seen added to it; either may be NULL.
+// pasSeen may be NULL; the kinds seen are added to it.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawGuide(CColourPicture* pcDest, CKindPicture* pcKinds, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen)
+void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen)
 {
 	SFinePattern		sTurned;
 	const SFineKind*	psKind;
@@ -232,11 +231,6 @@ void DrawGuide(CColourPicture* pcDest, CKindPicture* pcKinds, const SFinePattern
 	TurnPattern(&sTurned, psPattern, uiTurn);
 	pcDest->Kill();
 	pcDest->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
-	if (pcKinds != NULL)
-	{
-		pcKinds->Kill();
-		pcKinds->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
-	}
 	iTop = (GetPictureHeight(uiSlope) - PICTURE_HEIGHT) / FINE_HEIGHT + PATTERN_SIZE;
 	for (iPixelY = 0; iPixelY < pcDest->GetHeight(); iPixelY++)
 	{
@@ -288,10 +282,6 @@ void DrawGuide(CColourPicture* pcDest, CKindPicture* pcKinds, const SFinePattern
 					}
 					psKind = GetFineKind(uiKind);
 					pcDest->Set(iPixelX, iPixelY, Set32BitColour((uint32)(psKind->uiRed * iBright / 100), (uint32)(psKind->uiGreen * iBright / 100), (uint32)(psKind->uiBlue * iBright / 100), (uint32)255));
-					if (pcKinds != NULL)
-					{
-						pcKinds->Set(iPixelX, iPixelY, uiKind);
-					}
 					if (pasSeen != NULL)
 					{
 						AddSeen(pasSeen, uiKind, iFace == 0, x, y, Greater(z, 0));

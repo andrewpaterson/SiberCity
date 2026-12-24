@@ -32,7 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory)
 {
 	SStoredPicture*	psStored;
-	CKindPicture	cKinds;
+	CBoardWeaver	cWeaver;
 	size			ui;
 
 	mpcGrid = pcGrid;
@@ -41,17 +41,17 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	mszProblems.Init();
 	masPictures.Init();
 	masPictures.AddNum(pcList->NumPictures());
-	cKinds.Init();
+	cWeaver.Init();
 	for (ui = 0; ui < pcList->NumPictures(); ui++)
 	{
 		psStored = masPictures.Get(ui);
 		psStored->cColours.Init();
-		DrawGuideOf(&psStored->cColours, &cKinds, ui);
+		DrawGuideOf(&psStored->cColours, ui);
 		psStored->bFinished = (szDirectory != NULL) && LoadFinished(ui);
 		psStored->cPicture.Init();
-		psStored->cPicture.SetFromColours(&psStored->cColours, &cKinds);
+		psStored->cPicture.SetFromColours(&psStored->cColours, &cWeaver);
 	}
-	cKinds.Kill();
+	cWeaver.Kill();
 }
 
 
@@ -282,15 +282,15 @@ bool CPictureStore::IsGround(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The guide, though the picture is finished.  pcKinds may be NULL.
+// The guide, though the picture is finished.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureStore::DrawGuideOf(CColourPicture* pcDest, CKindPicture* pcKinds, size uiPicture)
+void CPictureStore::DrawGuideOf(CColourPicture* pcDest, size uiPicture)
 {
 	SCityPicture*	psPicture;
 
 	psPicture = mpcList->Get(uiPicture);
-	DrawGuide(pcDest, pcKinds, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL);
+	DrawGuide(pcDest, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL);
 }
 
 
@@ -363,7 +363,7 @@ void CPictureStore::DrawMask(CColourPicture* pcDest, size uiPicture)
 	pcDest->Init(SHEET_WIDTH, SHEET_HEIGHT);
 	pcDest->Fill(COLOUR_BLACK);
 	cGuide.Init();
-	DrawGuideOf(&cGuide, NULL, uiPicture);
+	DrawGuideOf(&cGuide, uiPicture);
 	cGuide.Recolour(COLOUR_WHITE);
 	pcDest->Draw(&cGuide, SHEET_CORNER_X - CELL_HALF_WIDTH, SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - cGuide.GetHeight());
 
@@ -378,7 +378,7 @@ void CPictureStore::DrawMask(CColourPicture* pcDest, size uiPicture)
 		iLevel = sPlace.z + i % 3 - 1;
 		if ((iLevel <= mpcGrid->GetGroundLevel(x, y)) && FindCell(x, y, iLevel, &uiFront, &sScreen))
 		{
-			DrawGuideOf(&cGuide, NULL, uiFront);
+			DrawGuideOf(&cGuide, uiFront);
 			cGuide.Recolour(COLOUR_BLACK);
 			pcDest->Draw(&cGuide, SHEET_CORNER_X + sScreen.x - sMiddle.x, SHEET_CORNER_Y + sScreen.y - sMiddle.y);
 		}
@@ -454,7 +454,7 @@ bool CPictureStore::WriteForPainting(size uiMost)
 	{
 		psPicture = mpcList->Get(ui);
 		asSeen.Init();
-		DrawGuide(&cGuide, NULL, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, &asSeen);
+		DrawGuide(&cGuide, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, &asSeen);
 		szList.AppendHexLower(psPicture->uiHash, 16);
 		szList.Append(IsFinished(ui) ? " finished " : " to make ")->Append(psPicture->uiUses)->Append(" times: ");
 		DescribeSeen(&szList, &asSeen, psPicture->uiSlope);

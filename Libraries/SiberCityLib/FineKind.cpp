@@ -18,11 +18,7 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "CityLayout.h"
 #include "FineKind.h"
-
-
-#define KIND_GREY_TINT	20		//The most that a grey's red, green and blue are apart.
 
 
 static const char* const	gaszFineClassNames[] =
@@ -315,24 +311,6 @@ const SFineKind* GetFineKind(uint16 uiKind)
 bool IsFineKindSolid(uint16 uiKind)
 {
 	return (GetFineKind(uiKind)->uiFlags & KIND_SOLID) != 0;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether it's a grey: stone, concrete, road or bare metal.
-//
-//////////////////////////////////////////////////////////////////////////
-bool IsFineKindGrey(uint16 uiKind)
-{
-	const SFineKind*	psKind;
-	int32				iMost;
-	int32				iLeast;
-
-	psKind = GetFineKind(uiKind);
-	iMost = Greater(Greater(psKind->uiRed, psKind->uiGreen), psKind->uiBlue);
-	iLeast = Lesser(Lesser(psKind->uiRed, psKind->uiGreen), psKind->uiBlue);
-	return (uiKind != FK_Air) && (iMost - iLeast <= KIND_GREY_TINT);
 }
 
 

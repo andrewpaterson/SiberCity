@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BoardPicture.cpp" />
+    <ClCompile Include="BoardWeaver.cpp" />
     <ClCompile Include="BuildingBuilder.cpp" />
     <ClCompile Include="BuildingPatterns.cpp" />
     <ClCompile Include="CityArea.cpp" />
@@ -44,6 +45,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BoardPicture.h" />
+    <ClInclude Include="BoardWeaver.h" />
     <ClInclude Include="BuildingBuilder.h" />
     <ClInclude Include="BuildingPatterns.h" />
     <ClInclude Include="CityArea.h" />

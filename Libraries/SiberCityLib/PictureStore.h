@@ -77,7 +77,7 @@ protected:
 	bool			LoadFinished(size uiPicture);
 	bool			IsGround(size uiPicture);
 	bool			FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
-	void			DrawGuideOf(CColourPicture* pcDest, CKindPicture* pcKinds, size uiPicture);
+	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture);
 	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);
 	bool			WriteText(const char* szName, CChars* psz);
 };

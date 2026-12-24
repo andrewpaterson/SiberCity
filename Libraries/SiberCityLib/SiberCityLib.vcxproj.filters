@@ -33,6 +33,9 @@
     <ClCompile Include="BoardPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="BoardWeaver.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="BuildingBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -99,6 +102,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BoardPicture.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="BoardWeaver.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="BuildingBuilder.h">

@@ -37,31 +37,43 @@ void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
 //////////////////////////////////////////////////////////////////////////
 void TestBoardColours(void)
 {
-	ARGB32	sColour;
-	CChars	szPalette;
-	int32	i;
+	CBoardWeaver		cWeaver;
+	const SBoardWeave*	psWeave;
+	CChars				szPalette;
+	int32				i;
+	int32				iWoven;
 
+	//One of the board's own is itself.
+	cWeaver.Init();
 	for (i = 0; i < BOARD_COLOURS; i++)
 	{
-		sColour = GetBoardColour((uint8)i);
-		AssertInt(i, GetNearestBoardColour(sColour & 0xff, (sColour >> 8) & 0xff, (sColour >> 16) & 0xff));
+		psWeave = cWeaver.Get(GetBoardColour((uint8)i));
+		AssertInt(i, psWeave->uiMain);
+		AssertInt(0, psWeave->uiQuarters);
 	}
-	AssertInt(0xff, GetNearestBoardColour(250, 240, 230));
-	AssertInt(0x07, GetNearestBoardColour(255, 10, 20));
-	AssertInt(0x38, GetNearestBoardColour(10, 255, 20));
-	AssertInt(0xc0, GetNearestBoardColour(10, 0, 255));
 
-	//The greys are in order of brightness, and none is far from grey.
+	//Black and white are solid; most greys between the board's are woven of two, neither far from it in lightness.
+	AssertInt(0x00, cWeaver.Get(COLOUR_BLACK)->uiMain);
+	AssertInt(0, cWeaver.Get(COLOUR_BLACK)->iLight);
+	AssertInt(0xff, cWeaver.Get(COLOUR_WHITE)->uiMain);
+	iWoven = 0;
 	for (i = 0; i < 256; i++)
 	{
-		sColour = GetBoardColour(GetNearestBoardGrey(i, i, i));
-		AssertInt(sColour & 0xff, (sColour >> 8) & 0xff);
-		AssertTrue(abs((int32)(sColour & 0xff) - (int32)((sColour >> 16) & 0xff)) <= 36);
-		AssertTrue(abs((int32)(sColour & 0xff) - i) <= 24);
+		psWeave = cWeaver.Get(Set32BitColour((uint32)i, (uint32)i, (uint32)i, (uint32)255));
+		iWoven += (psWeave->uiQuarters != 0) ? 1 : 0;
+		AssertTrue(psWeave->uiQuarters <= 2);
+		AssertTrue((psWeave->uiQuarters == 0) == (psWeave->uiMain == psWeave->uiOther));
 	}
-	AssertInt(0x00, GetNearestBoardGrey(0, 0, 0));
-	AssertInt(0xa4, GetNearestBoardGrey(150, 149, 144));
-	AssertInt(0xff, GetNearestBoardGrey(255, 255, 255));
+	AssertTrue((iWoven > 64) && (iWoven < 256));
+
+	//The user's own trial: the wall and the road are solid, the darkest shadow and the signs' cyan and pink are not.
+	AssertInt(0x52, cWeaver.Get(Set32BitColour((uint32)0x48, (uint32)0x4c, (uint32)0x4e, (uint32)255))->uiMain);
+	AssertInt(0, cWeaver.Get(Set32BitColour((uint32)0x48, (uint32)0x4c, (uint32)0x4e, (uint32)255))->uiQuarters);
+	AssertInt(0, cWeaver.Get(Set32BitColour((uint32)0x32, (uint32)0x46, (uint32)0x4e, (uint32)255))->uiQuarters);
+	AssertTrue(cWeaver.Get(Set32BitColour((uint32)0x1e, (uint32)0x21, (uint32)0x26, (uint32)255))->uiQuarters != 0);
+	AssertTrue(cWeaver.Get(Set32BitColour((uint32)0x84, (uint32)0xd5, (uint32)0xd9, (uint32)255))->uiQuarters != 0);
+	AssertTrue(cWeaver.Get(Set32BitColour((uint32)0xd6, (uint32)0x9e, (uint32)0xd0, (uint32)255))->uiQuarters != 0);
+	cWeaver.Kill();
 
 	szPalette.Init();
 	WriteBoardPalette(&szPalette);
@@ -79,6 +91,7 @@ void TestBoardPictureFile(void)
 {
 	CBoardPicture	cPicture;
 	CBoardPicture	cAgain;
+	CBoardWeaver	cWeaver;
 	CColourPicture	cLoaded;
 	int32			i;
 	int32			iWrong;
@@ -95,7 +108,9 @@ void TestBoardPictureFile(void)
 	AssertInt(32, cLoaded.GetWidth());
 	AssertInt(9, cLoaded.GetHeight());
 	cAgain.Init();
-	cAgain.SetFromColours(&cLoaded, NULL);
+	cWeaver.Init();
+	cAgain.SetFromColours(&cLoaded, &cWeaver);
+	cWeaver.Kill();
 	iWrong = 0;
 	for (i = 0; i < 32 * 9; i++)
 	{
@@ -147,51 +162,69 @@ void TestColourPictureFile(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A grey is given only greys where its kind is grey, and the nearest of
-// all the colours elsewhere.
+// A woven colour is in a pattern of 2 by 2 that runs on from one picture to
+// another an even number of pixels away; a line of it and a speck are solid.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestBoardFromColours(void)
 {
-	CColourPicture	cColours;
-	CKindPicture	cKinds;
-	CBoardPicture	cBoard;
-	int32			i;
+	CColourPicture		cColours;
+	CBoardPicture		cBoard;
+	CBoardWeaver		cWeaver;
+	SBoardWeave			sWeave;
+	ARGB32				sDark;
+	int32				aiSeen[2];
+	int32				iWrong;
+	int32				x;
+	int32				y;
 
-	AssertTrue(IsFineKindGrey(FK_PavingSlab));
-	AssertTrue(IsFineKindGrey(FK_ConcreteKerb));
-	AssertTrue(IsFineKindGrey(FK_Asphalt));
-	AssertTrue(IsFineKindGrey(FK_WetAsphalt));
-	AssertTrue(IsFineKindGrey(FK_Concrete));
-	AssertFalse(IsFineKindGrey(FK_Air));
-	AssertFalse(IsFineKindGrey(FK_YellowRoadLine));
-	AssertFalse(IsFineKindGrey(FK_TactilePaving));
-	AssertFalse(IsFineKindGrey(FK_Brick));
-	AssertFalse(IsFineKindGrey(FK_Grass));
-
-	cColours.Init(4, 256);
-	cKinds.Init(4, 256);
-	for (i = 0; i < 256; i++)
+	cWeaver.Init();
+	sDark = Set32BitColour((uint32)0x1e, (uint32)0x21, (uint32)0x26, (uint32)255);
+	sWeave = *cWeaver.Get(sDark);
+	cColours.Init(40, 40);
+	for (y = 0; y < 16; y++)
 	{
-		cColours.Set(0, i, Set32BitColour((uint32)i, (uint32)i, (uint32)i, (uint32)255));
-		cColours.Set(1, i, Set32BitColour((uint32)i, (uint32)i, (uint32)i, (uint32)255));
-		cColours.Set(2, i, Set32BitColour((uint32)i, (uint32)40, (uint32)(255 - i), (uint32)255));
-		cKinds.Set(0, i, FK_Asphalt);
-		cKinds.Set(1, i, FK_Brick);
-		cKinds.Set(2, i, FK_Brick);
+		for (x = 0; x < 16; x++)
+		{
+			cColours.Set(x, y, sDark);
+		}
 	}
+	for (x = 0; x < 40; x++)
+	{
+		cColours.Set(x, 20, COLOUR_WHITE);
+		cColours.Set(x, 30, COLOUR_WHITE);
+		cColours.Set(x, 32, COLOUR_WHITE);
+	}
+	cColours.Set(20, 20, sDark);
+	cColours.Set(21, 31, sDark);
 	cBoard.Init();
-	cBoard.SetFromColours(&cColours, &cKinds);
-	for (i = 0; i < 256; i++)
+	cBoard.SetFromColours(&cColours, &cWeaver);
+
+	memset(aiSeen, 0, sizeof(aiSeen));
+	iWrong = 0;
+	for (y = 0; y < 16; y++)
 	{
-		AssertInt(GetNearestBoardGrey(i, i, i), cBoard.Get(0, i));
-		AssertInt(GetNearestBoardColour(i, i, i), cBoard.Get(1, i));
-		AssertInt(GetNearestBoardColour(i, 40, 255 - i), cBoard.Get(2, i));
-		AssertInt(PICTURE_CLEAR, cBoard.Get(3, i));
+		for (x = 0; x < 16; x++)
+		{
+			aiSeen[(cBoard.Get(x, y) == sWeave.uiOther) ? 1 : 0]++;
+			iWrong += ((cBoard.Get(x, y) != sWeave.uiMain) && (cBoard.Get(x, y) != sWeave.uiOther)) ? 1 : 0;
+			iWrong += (cBoard.Get(x, y) != cBoard.Get(x & 1, y & 1)) ? 1 : 0;
+		}
 	}
+	AssertInt(0, iWrong);
+	AssertInt(64 * sWeave.uiQuarters, aiSeen[1]);
+	AssertInt(256 - 64 * sWeave.uiQuarters, aiSeen[0]);
+	AssertInt(sWeave.uiSolid, cBoard.Get(20, 20));
+	AssertInt(sWeave.uiSolid, cBoard.Get(21, 31));
+	AssertInt(0xff, cBoard.Get(19, 20));
+	AssertInt(PICTURE_CLEAR, cBoard.Get(16, 0));
+	AssertInt(PICTURE_CLEAR, cBoard.Get(20, 31));
 	cBoard.Kill();
-	cKinds.Kill();
 	cColours.Kill();
+	cWeaver.Kill();
+
+	//Game cells are an even number of pixels apart on the screen, whichever way.
+	AssertInt(0, CELL_HALF_WIDTH % 2 + CELL_HALF_HEIGHT % 2 + FINE_HEIGHT % 2 + LEVEL_HEIGHT % 2 + PICTURE_HEIGHT % 2 + PICTURE_SLOPE % 2);
 }
 
 
@@ -224,14 +257,14 @@ void TestGuideShape(void)
 
 	cGuide.Init();
 	ClearPattern(&sPattern);
-	DrawGuide(&cGuide, NULL, &sPattern, 0, 0, NULL);
+	DrawGuide(&cGuide, &sPattern, 0, 0, NULL);
 	AssertInt(PICTURE_WIDTH, cGuide.GetWidth());
 	AssertInt(PICTURE_HEIGHT, cGuide.GetHeight());
 	AssertSize(0, cGuide.NumDrawn());
 
 	//A block fills the diamond's area and 48 rows more of its width.
 	FillPattern(&sPattern, 0, 0, 0, 8, 8, 8, FK_Brick);
-	DrawGuide(&cGuide, NULL, &sPattern, 0, 0, NULL);
+	DrawGuide(&cGuide, &sPattern, 0, 0, NULL);
 	AssertSize(80 * 40 / 2 + 80 * 48, cGuide.NumDrawn());
 	sTop = GetGuideColour(FK_Brick, 100);
 	sRight = GetGuideColour(FK_Brick, 58);
@@ -246,14 +279,14 @@ void TestGuideShape(void)
 	//One fine cell on the ground at the north: 10 by 5 and 6 high, to the nearest pixel, its top 42 pixels down.
 	ClearPattern(&sPattern);
 	sPattern.auiKinds[GetFineIndex(0, 0, 0)] = FK_Brick;
-	DrawGuide(&cGuide, NULL, &sPattern, 0, 0, NULL);
+	DrawGuide(&cGuide, &sPattern, 0, 0, NULL);
 	AssertSize(10 * 5 / 2 + 10 * 6 + 1, cGuide.NumDrawn());
 	AssertIntHex(sTop, cGuide.Get(40, 44));
 	AssertIntHex(COLOUR_CLEAR, cGuide.Get(40, 41));
 	AssertIntHex(COLOUR_CLEAR, cGuide.Get(40, 53));
 
 	//Turned once it's at the east, the right of the picture.
-	DrawGuide(&cGuide, NULL, &sPattern, 1, 0, NULL);
+	DrawGuide(&cGuide, &sPattern, 1, 0, NULL);
 	AssertIntHex(sTop, cGuide.Get(75, 62));
 	AssertIntHex(COLOUR_CLEAR, cGuide.Get(40, 44));
 	cGuide.Kill();
@@ -274,7 +307,7 @@ void TestGuideSlope(void)
 	cGuide.Init();
 	ClearPattern(&sPattern);
 	FillPattern(&sPattern, 0, 0, 0, 8, 8, 1, FK_PavingSlab);
-	DrawGuide(&cGuide, NULL, &sPattern, 0, SLOPE_NORTH_WEST | SLOPE_NORTH_EAST, NULL);
+	DrawGuide(&cGuide, &sPattern, 0, SLOPE_NORTH_WEST | SLOPE_NORTH_EAST, NULL);
 	AssertInt(PICTURE_HEIGHT + PICTURE_SLOPE, cGuide.GetHeight());
 
 	//Raised, the back corner's top is 42 down; level it would be 48.  The left corner isn't raised, the right one is.
@@ -292,30 +325,29 @@ void TestGuideSlope(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Slabs 4 fine cells long have joints on the city's lines, a kerb only
-// across it, and asphalt none.  What's seen at each pixel is what's drawn.
+// across it, and asphalt none.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestGuideJoints(void)
 {
 	SFinePattern	sPattern;
 	CColourPicture	cGuide;
-	CKindPicture	cKinds;
 	int32			aiJoints[2];
 	int32			iTurn;
 	int32			iWrong;
 	int32			i;
 	int32			x;
 	int32			y;
-	uint16			uiKind;
 	ARGB32			sColour;
+	bool			bKerb;
+	bool			bJoint;
 
 	//The top of the slabs, 6 pixels up from the ground, is the diamond from 42 down.  Joints run along its two upper edges,
 	//and through its middle at 62.
 	cGuide.Init();
-	cKinds.Init();
 	ClearPattern(&sPattern);
 	FillPattern(&sPattern, 0, 0, 0, 8, 8, 1, FK_PavingSlab);
-	DrawGuide(&cGuide, &cKinds, &sPattern, 0, 0, NULL);
+	DrawGuide(&cGuide, &sPattern, 0, 0, NULL);
 	AssertIntHex(GetGuideColour(FK_PavingSlab, 66), cGuide.Get(40, 42));
 	AssertIntHex(GetGuideColour(FK_PavingSlab, 66), cGuide.Get(40, 62));
 	AssertIntHex(GetGuideColour(FK_PavingSlab, 66), cGuide.Get(20, 52));
@@ -331,25 +363,24 @@ void TestGuideJoints(void)
 	FillSide(&sPattern, CS_North, 0, 8, 0, 1, 0, 1, FK_ConcreteKerb);
 	for (iTurn = 0; iTurn < 4; iTurn++)
 	{
-		DrawGuide(&cGuide, &cKinds, &sPattern, (uint8)iTurn, 0, NULL);
+		DrawGuide(&cGuide, &sPattern, (uint8)iTurn, 0, NULL);
 		memset(aiJoints, 0, sizeof(aiJoints));
 		iWrong = 0;
 		for (i = 0; i < PICTURE_WIDTH * PICTURE_HEIGHT; i++)
 		{
 			x = i % PICTURE_WIDTH;
 			y = i / PICTURE_WIDTH;
-			uiKind = cKinds.Get(x, y);
 			sColour = cGuide.Get(x, y);
-			iWrong += ((uiKind == FK_Air) != (sColour == COLOUR_CLEAR)) ? 1 : 0;
-			iWrong += ((uiKind == FK_Asphalt) && (sColour != GetGuideColour(uiKind, 100)) && (sColour != GetGuideColour(uiKind, 58)) && (sColour != GetGuideColour(uiKind, 78))) ? 1 : 0;
-			aiJoints[0] += (uiKind == FK_ConcreteKerb) ? 1 : 0;
-			aiJoints[1] += ((uiKind == FK_ConcreteKerb) && (sColour == GetGuideColour(uiKind, 66))) ? 1 : 0;
+			bKerb = (sColour == GetGuideColour(FK_ConcreteKerb, 100)) || (sColour == GetGuideColour(FK_ConcreteKerb, 78)) || (sColour == GetGuideColour(FK_ConcreteKerb, 58));
+			bJoint = (sColour == GetGuideColour(FK_ConcreteKerb, 66)) || (sColour == GetGuideColour(FK_ConcreteKerb, 78 * 66 / 100)) || (sColour == GetGuideColour(FK_ConcreteKerb, 58 * 66 / 100));
+			aiJoints[0] += bKerb ? 1 : 0;
+			aiJoints[1] += bJoint ? 1 : 0;
+			iWrong += (!bKerb && !bJoint && (sColour != COLOUR_CLEAR) && (sColour != GetGuideColour(FK_Asphalt, 100)) && (sColour != GetGuideColour(FK_Asphalt, 58)) && (sColour != GetGuideColour(FK_Asphalt, 78))) ? 1 : 0;
 		}
 		AssertInt(0, iWrong);
 		AssertTrue(aiJoints[1] > 0);
 		AssertTrue(aiJoints[1] < aiJoints[0] / 8);
 	}
-	cKinds.Kill();
 	cGuide.Kill();
 }
 
@@ -372,7 +403,7 @@ void TestGuideWords(void)
 	FillPattern(&sPattern, 0, 0, 1, 8, 8, 2, FK_PavingSlab);
 	FillSide(&sPattern, CS_North, 0, 8, 0, 1, 1, 2, FK_ConcreteKerb);
 	FillSide(&sPattern, CS_North, 1, 2, 1, 2, 2, 8, FK_Pole);
-	DrawGuide(&cGuide, NULL, &sPattern, 1, 0, &asSeen);
+	DrawGuide(&cGuide, &sPattern, 1, 0, &asSeen);
 	szWords.Init();
 	DescribeSeen(&szWords, &asSeen, 0);
 	AssertString("isometric pixel art game tile, city of the 1970s' future, lit from the upper left: paving slab over most of the tile, concrete along both lower edges, "
@@ -568,7 +599,7 @@ void TestPictureStore(void)
 	cSheet.Init();
 	cStore.DrawMask(&cSheet, 3);
 	cTile.Init();
-	DrawGuide(&cTile, NULL, cTable.Get(cList.Get(3)->uiPattern), cList.Get(3)->uiTurn, cList.Get(3)->uiSlope, NULL);
+	DrawGuide(&cTile, cTable.Get(cList.Get(3)->uiPattern), cList.Get(3)->uiTurn, cList.Get(3)->uiSlope, NULL);
 	iWrong = 0;
 	for (ui = 0; ui < PICTURE_WIDTH * PICTURE_HEIGHT; ui++)
 	{

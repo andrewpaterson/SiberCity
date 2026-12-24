@@ -27,9 +27,11 @@ In Aseprite, with the PixelLab plugin (`scripts/README.md` says how Claude drive
 2. Save the sheet, whole, as a PNG of the same name in `Finished`, in the colours it came in. The mask says which part of
    it is the picture. A tile alone, of the guide's size, will do as well.
 
-A finished picture is kept in full colour and turned into the boards' colours as it's read. What's grey itself, such as
-paving and road, is given only the eight of them nearest to grey. So the way they are turned can change with nothing
-painted again.
+A finished picture is kept in full colour and turned into the boards' colours as it's read. A colour the boards nearly
+have is solid; any other is woven of two of theirs in a fixed pattern of 2 by 2 pixels, which runs on from one picture to
+the next. A thin line or a speck is always solid. How near is near enough is one number, `WEAVE_BAND` in
+`BoardWeaver.cpp`: wider, more is solid and the colours are further off. So the way they are turned can change with
+nothing painted again.
 
 Run MakeCity again and the next sheets have it among their neighbours. It says of a finished picture if it's of the
 wrong size or can't be read, and goes on with the guide. A picture whose pattern has changed since
