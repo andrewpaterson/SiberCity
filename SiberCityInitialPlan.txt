@@ -294,8 +294,23 @@ Each step is finished and committed before the next, so it can stop anywhere. No
 
 - N1. The layout, before anything else (you, 2026-12-24):
   - Height. The tall buildings are great but hide the streets and the detail. At most 6 over 5 storeys, a number that's
-    easily changed, close together in the core; all the rest 1 to 5, mostly 2 to 4. Seed 1 has 337 over 5 storeys, of
-    580.
+    easily changed, right at the back; all the rest 1 to 5, mostly 2 to 4. Seed 1 has 337 over 5 storeys, of 580.
+  - Back to front. The city is only ever seen from one angle, so what's dense goes to the back of the map, its north
+    west corner, and what's low to the front, towards the camera. Back: the core and the tall ones, a 20 storey tower
+    hiding about 48 cells behind it, most of them off the map. Middle: dense flats and shops of 3 to 5 storeys. Front: 1
+    or 2 storeys, small shops, workshops, yards, garages, parks and markets.
+  - The same in each block, as what hides a street is the building right in front of it wherever that stands: a block's
+    tallest buildings at its back and its lowest at its front, with gaps and yards along the front.
+  - Districts say what they're for and how dense they are, in place of the four kinds there are now: industrial
+    (factories, power, machine halls); light industrial (workshops, warehouses, garages, loading yards); commercial,
+    light (rows of shops, markets, bars) or dense (offices, hotels, big stores); residential, light (small houses, low
+    flats) or dense (blocks of flats).
+  - They're placed at random by weights, not rules. By depth: dense to the back and light to the front, industrial with
+    only a mild pull to the front. By neighbours: industrial likes light industrial most, then light commercial and
+    light residential, and is very unlikely beside anything dense; light industrial can be beside almost anything,
+    rarely the core; dense commercial likes dense residential and light commercial; light commercial goes with all,
+    mostly along the main roads. By size: 1 to 3 industrial areas, each several blocks across.
+  - A dozen seeds are looked at as coloured maps side by side before the numbers are settled.
   - A third fewer of the smaller streets, all the main roads kept, and so larger blocks: not every building needs a road
     between it and the next. Inside a block, buildings are reached on foot.
   - Alleys 2 or 3 cells wide, some bent or with a dead end. Yards 6 to 12 cells across, shared by the buildings round
@@ -368,8 +383,9 @@ Each step is finished and committed before the next, so it can stop anywhere. No
   - Security: a guard booth, bollards, cameras on poles, loudspeaker horns.
   - Bulky 70s machines: a cash machine, a phone exchange cabinet, a substation behind a fence.
   - Posters, graffiti, puddles and steam, mostly where it's poorer.
-- In N6, N10 and N11 each district has its own mix: clean and guarded in the core, crowded where the shops are, lived in where
-  the housing is, heavy where the factories are. Some places are left empty, so that the busy ones show.
+- In N6, N10 and N11 each district has its own mix: clean and guarded in the core, crowded where the shops are, lived in
+  where the housing is, heavy in industry, with trucks round industry and taxis in the dense commercial places. Some
+  places are left empty, so that the busy ones show.
 
 Settled for it (you, 2026-12-24):
 
@@ -380,8 +396,10 @@ Settled for it (you, 2026-12-24):
   About 5 more for new walls in N5 (my guess).
 - The new vehicles and their order, as in N9, after the buildings.
 - The kinds of building in N5, all eleven.
-- All that's in N6 and N11, and N5 and N6 before the roofs. It's probably more than one night's work; what isn't reached is
-  carried on with, in the same order.
+- Dense at the back and light at the front, and industry beside light industry, light commerce and light housing, at
+  random but sensibly weighted and not just down one side.
+- All that's in N6 and N11, and N5 and N6 before the roofs. It's probably more than one night's work; what isn't reached
+  is carried on with, in the same order.
 - Twelve directions, not eight. This is the exception to no picture being another flipped: a mirrored one is lit again
   from the right side.
 
