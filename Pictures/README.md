@@ -24,6 +24,10 @@ degrees apart: 544 by 272, 4 boxes by 2 of 136 by 136, with the middle of the ve
 They're the props' own pictures laid on a smooth model of the vehicle and seen again from there, so when a vehicle's prop
 is painted again these are to be made again.
 
+A vehicle is painted in one colour and shown in four, by `gasVehicleColours` in `VehicleColours.cpp`;
+`gasVehicleBodies` there says which of a picture's hues are its body. A taxi is a car in ochre, with a sign on its roof
+that isn't painted either.
+
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet
 of walls to be painted, for PixelLab to match. The sheets there are now were matched to a strip of another picture, a

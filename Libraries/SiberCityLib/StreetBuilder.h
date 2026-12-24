@@ -94,8 +94,10 @@ public:
 
 	void	Build(void);
 	void	GetFeatures(int32 x, int32 y, SStreetFeatures* psDest);
+	void	Park(void);
 
 protected:
+	bool	IsParking(int32 x, int32 y, ECitySide eKerb);
 	void	GetCarriagewayFeatures(int32 x, int32 y, SStreetFeatures* psDest);
 	void	GetAlleyFeatures(int32 x, int32 y, SStreetFeatures* psDest);
 	void	GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDest);

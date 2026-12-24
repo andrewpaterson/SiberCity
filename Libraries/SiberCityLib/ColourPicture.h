@@ -41,5 +41,18 @@ public:
 };
 
 
+//What a colour is like, whatever its shade.
+struct SColourHue
+{
+	int32		iHue;			//0 to 359, from red.
+	int32		iStrength;		//0 to 100: 0 is grey, which has no hue.
+	int32		iBrightness;	//0 to 255.
+};
+
+
+SColourHue	GetColourHue(ARGB32 sColour);
+ARGB32		ShadeColour(uint32 uiRGB, int32 iBrightness, int32 iOf);
+
+
 #endif // __COLOUR_PICTURE_H__
 

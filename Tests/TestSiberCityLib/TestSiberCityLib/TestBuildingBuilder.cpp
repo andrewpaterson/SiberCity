@@ -690,6 +690,7 @@ void TestPropsOfCity(void)
 {
 	CCityMaker	cMaker;
 	int32		aiProps[PR_Max];
+	uint16		uiNose;
 	int32		iSigns;
 	int32		iUsed;
 	int32		iHung;
@@ -714,10 +715,11 @@ void TestPropsOfCity(void)
 		iSigns += aiProps[i];
 	}
 	AssertTrue(iSigns > 20);
-	for (i = PR_CarNose; i <= PR_TruckNose; i += 2)
+	for (i = 0; i < VEHICLE_KINDS * VEHICLE_COLOURS; i++)
 	{
-		AssertTrue(aiProps[i] > 0);
-		AssertInt(aiProps[i], aiProps[GetOtherHalf((uint16)i)]);
+		uiNose = GetVehicleProp((uint8)(i / VEHICLE_COLOURS), (uint8)(i % VEHICLE_COLOURS));
+		AssertTrue(aiProps[uiNose] > 0);
+		AssertInt(aiProps[uiNose], aiProps[GetOtherHalf(uiNose)]);
 	}
 	iHung = 0;
 	for (i = 0; i < SCREEN_SHOWS; i++)

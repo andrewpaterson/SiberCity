@@ -221,24 +221,6 @@ void GetPersonFileName(CChars* pszDest, const char* szDirectory, EPersonBody eBo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// uiRGB made darker or lighter by as much as iBrightness is than iOf.
-//
-//////////////////////////////////////////////////////////////////////////
-static ARGB32 ShadePersonColour(uint32 uiRGB, int32 iBrightness, int32 iOf)
-{
-	int32	iRed;
-	int32	iGreen;
-	int32	iBlue;
-
-	iRed = Lesser((int32)((uiRGB >> 16) & 0xff) * iBrightness / iOf, 255);
-	iGreen = Lesser((int32)((uiRGB >> 8) & 0xff) * iBrightness / iOf, 255);
-	iBlue = Lesser((int32)(uiRGB & 0xff) * iBrightness / iOf, 255);
-	return Set32BitColour((uint32)iRed, (uint32)iGreen, (uint32)iBlue, (uint32)255);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // A painted pixel in a look's colours, its shading kept.  Which part of
 // them it is is told from its colour and its row of the picture.
 //
@@ -247,48 +229,29 @@ ARGB32 GetPersonPixel(ARGB32 sPixel, uint8 uiLook, int32 iRow)
 {
 	const SPersonLook*	psLook;
 	const SPersonDye*	psDye;
-	int32				iRed;
-	int32				iGreen;
-	int32				iBlue;
-	int32				iMost;
-	int32				iRange;
-	int32				iHue;
-	int32				iStrength;
+	SColourHue			sHue;
 	int32				i;
 	bool				bHue;
 
 	psLook = &gasPersonLooks[uiLook];
-	iRed = Get8BitRedColour(sPixel);
-	iGreen = Get8BitGreenColour(sPixel);
-	iBlue = Get8BitBlueColour(sPixel);
-	iMost = Greater(iRed, Greater(iGreen, iBlue));
-	iRange = iMost - Lesser(iRed, Lesser(iGreen, iBlue));
-	if ((sPixel == COLOUR_CLEAR) || (iRange == 0))
+	if (sPixel == COLOUR_CLEAR)
 	{
 		return sPixel;
 	}
-	if (iMost == iRed)
+	sHue = GetColourHue(sPixel);
+	if (sHue.iStrength == 0)
 	{
-		iHue = (360 * iRange + 60 * (iGreen - iBlue)) / iRange % 360;
+		return sPixel;
 	}
-	else if (iMost == iGreen)
-	{
-		iHue = (120 * iRange + 60 * (iBlue - iRed)) / iRange;
-	}
-	else
-	{
-		iHue = (240 * iRange + 60 * (iRed - iGreen)) / iRange;
-	}
-	iStrength = iRange * 100 / iMost;
 
 	for (i = 0; i < PERSON_DYES; i++)
 	{
 		psDye = &gasPersonBodies[psLook->eBody].asDyes[i];
-		bHue = (psDye->iHueFrom <= psDye->iHueTo) ? ((iHue >= psDye->iHueFrom) && (iHue <= psDye->iHueTo)) : ((iHue >= psDye->iHueFrom) || (iHue <= psDye->iHueTo));
-		if ((psDye->iGiven != 0) && bHue && (iStrength >= psDye->iStrengthFrom) && (iStrength <= psDye->iStrengthTo) &&
-			(iMost >= psDye->iBrightnessFrom) && (iMost <= psDye->iBrightnessTo) && (iRow >= psDye->iRowFrom) && (iRow <= psDye->iRowTo))
+		bHue = (psDye->iHueFrom <= psDye->iHueTo) ? ((sHue.iHue >= psDye->iHueFrom) && (sHue.iHue <= psDye->iHueTo)) : ((sHue.iHue >= psDye->iHueFrom) || (sHue.iHue <= psDye->iHueTo));
+		if ((psDye->iGiven != 0) && bHue && (sHue.iStrength >= psDye->iStrengthFrom) && (sHue.iStrength <= psDye->iStrengthTo) &&
+			(sHue.iBrightness >= psDye->iBrightnessFrom) && (sHue.iBrightness <= psDye->iBrightnessTo) && (iRow >= psDye->iRowFrom) && (iRow <= psDye->iRowTo))
 		{
-			return (psLook->auiColours[psDye->ePart] == 0) ? sPixel : ShadePersonColour(psLook->auiColours[psDye->ePart], iMost, psDye->iGiven);
+			return (psLook->auiColours[psDye->ePart] == 0) ? sPixel : ShadeColour(psLook->auiColours[psDye->ePart], sHue.iBrightness, psDye->iGiven);
 		}
 	}
 	return sPixel;

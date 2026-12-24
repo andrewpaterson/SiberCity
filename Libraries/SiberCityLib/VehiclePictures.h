@@ -51,17 +51,19 @@ struct SVehiclePicture
 class CVehiclePictures
 {
 protected:
-	SVehiclePicture		maasPictures[VK_Max][VEHICLE_HEADINGS];
+	SVehiclePicture		maaasPictures[VK_Max][VEHICLE_COLOURS][VEHICLE_HEADINGS];
 
 public:
 	void				Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory);
 	void				Kill(void);
 
-	SVehiclePicture*	Get(uint8 uiKind, uint8 uiHeading);
+	SVehiclePicture*	Get(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
 
 protected:
-	void				JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, ECitySide eSide);
-	void				LoadTurns(CPropTable* pcProps, const char* szDirectory, uint8 uiKind);
+	void				JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, uint8 uiColour, ECitySide eSide);
+	void				LoadTurns(const char* szDirectory, uint8 uiKind);
+	void				AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading);
+	void				CopyDepths(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
 	void				CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, int32 iLeft, int32 iTop);
 	void				DrawDepths(SVehiclePicture* psPicture, CPropTable* pcProps, uint8 uiKind, uint8 uiHeading);
 };

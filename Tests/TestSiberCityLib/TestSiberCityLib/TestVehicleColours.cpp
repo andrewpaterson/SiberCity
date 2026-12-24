@@ -1,0 +1,187 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "SiberCityLib/CityTraffic.h"
+#include "SiberCityLib/Props.h"
+#include "SiberCityLib/VehicleColours.h"
+#include "TestLib/Assert.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each colour of a kind is picked by some of the chances, a taxi's by more
+// than one car in five.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestVehicleColoursPicked(void)
+{
+	int32	aiPicked[VEHICLE_COLOURS];
+	int32	iKind;
+	int32	i;
+
+	for (iKind = 0; iKind < VK_Max; iKind++)
+	{
+		for (i = 0; i < VEHICLE_COLOURS; i++)
+		{
+			aiPicked[i] = 0;
+		}
+		for (i = 0; i < 100; i++)
+		{
+			aiPicked[PickVehicleColour((uint8)iKind, i)]++;
+		}
+		for (i = 0; i < VEHICLE_COLOURS; i++)
+		{
+			AssertTrue(aiPicked[i] >= 20);
+		}
+	}
+	AssertInt(0, PickVehicleColour(VK_Car, 0));
+	AssertInt(TAXI_COLOUR, PickVehicleColour(VK_Car, 99));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The body changes, its shades still in order.  Grey glass, lamps and what
+// isn't there don't.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestVehicleColoursBody(void)
+{
+	CColourPicture	cPicture;
+	SColourHue		sLight;
+	SColourHue		sDark;
+	ARGB32			sBody;
+	ARGB32			sShade;
+	ARGB32			sGlass;
+	ARGB32			sLamp;
+
+	sBody = Set32BitColour((uint32)47, (uint32)78, (uint32)84, (uint32)255);
+	sShade = Set32BitColour((uint32)24, (uint32)39, (uint32)42, (uint32)255);
+	sGlass = Set32BitColour((uint32)40, (uint32)40, (uint32)40, (uint32)255);
+	sLamp = Set32BitColour((uint32)240, (uint32)90, (uint32)60, (uint32)255);
+	cPicture.Init(5, 1);
+	cPicture.Fill(COLOUR_CLEAR);
+	cPicture.Set(0, 0, sBody);
+	cPicture.Set(1, 0, sShade);
+	cPicture.Set(2, 0, sGlass);
+	cPicture.Set(3, 0, sLamp);
+
+	ColourVehicle(&cPicture, VK_Car, 0);
+	AssertIntHex(sBody, cPicture.Get(0, 0));
+
+	ColourVehicle(&cPicture, VK_Car, TAXI_COLOUR);
+	sLight = GetColourHue(cPicture.Get(0, 0));
+	sDark = GetColourHue(cPicture.Get(1, 0));
+	AssertTrue((sLight.iHue > 20) && (sLight.iHue < 50));
+	AssertTrue((sDark.iHue > 20) && (sDark.iHue < 50));
+	AssertTrue(sLight.iBrightness > sDark.iBrightness + 20);
+	AssertIntHex(sGlass, cPicture.Get(2, 0));
+	AssertIntHex(sLamp, cPicture.Get(3, 0));
+	AssertIntHex(COLOUR_CLEAR, cPicture.Get(4, 0));
+	cPicture.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of it is over where it stands, and there's as much of it whichever
+// way the car goes.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestVehicleColoursSign(void)
+{
+	CColourPicture	cAlongX;
+	CColourPicture	cAlongY;
+	SInt32Vec2		sFoot;
+
+	sFoot.Init(20, 30);
+	cAlongX.Init(41, 41);
+	cAlongX.Fill(COLOUR_CLEAR);
+	cAlongY.Init(41, 41);
+	cAlongY.Fill(COLOUR_CLEAR);
+	DrawTaxiSign(&cAlongX, sFoot, 1.0f, 0.0f);
+	DrawTaxiSign(&cAlongY, sFoot, 0.0f, 1.0f);
+	AssertTrue(cAlongX.NumDrawn() > 100);
+	AssertTrue(Absolute((int32)cAlongX.NumDrawn() - (int32)cAlongY.NumDrawn()) < 12);
+	AssertIntHex(COLOUR_CLEAR, cAlongX.Get(20, 38));
+	AssertIntHex(COLOUR_CLEAR, cAlongX.Get(20, 18));
+
+	//At a picture's edge there's only some of it.
+	sFoot.Init(0, 0);
+	DrawTaxiSign(&cAlongX, sFoot, 1.0f, 0.0f);
+	cAlongY.Kill();
+	cAlongX.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestVehicleColoursProps(void)
+{
+	CPropTable	cProps;
+	uint16		uiNose;
+	int32		iKind;
+	int32		iColour;
+
+	cProps.Init();
+	for (iKind = 0; iKind < VK_Max; iKind++)
+	{
+		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
+		{
+			uiNose = GetVehicleProp((uint8)iKind, (uint8)iColour);
+			AssertTrue(IsVehicle(uiNose));
+			AssertInt(iKind, GetVehicleKind(uiNose));
+			AssertInt(iColour, GetVehicleColour(uiNose));
+			AssertFalse(IsTail(uiNose));
+			AssertInt(uiNose + 1, GetOtherHalf(uiNose));
+			AssertTrue(IsVehicle(GetOtherHalf(uiNose)));
+			AssertTrue(IsTail(GetOtherHalf(uiNose)));
+			AssertInt(uiNose, GetOtherHalf(GetOtherHalf(uiNose)));
+			AssertInt(iColour, GetVehicleColour(GetOtherHalf(uiNose)));
+			AssertInt(cProps.Get(GetVehicleProp((uint8)iKind, 0))->asSizes[1].x, cProps.Get(uiNose)->asSizes[1].x);
+			AssertInt(cProps.Get(GetVehicleProp((uint8)iKind, 0))->iHeight, cProps.Get(uiNose)->iHeight);
+		}
+	}
+	AssertInt(PR_CarNose, GetVehicleProp(VK_Car, 0));
+	AssertInt(PR_TruckNose, GetVehicleProp(VK_Truck, 0));
+	AssertFalse(IsVehicle(PR_Tank));
+	AssertFalse(IsVehicle(PR_Sign));
+	cProps.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestVehicleColours(void)
+{
+	BeginTests();
+
+	TestVehicleColoursPicked();
+	TestVehicleColoursBody();
+	TestVehicleColoursSign();
+	TestVehicleColoursProps();
+
+	TestStatistics();
+}

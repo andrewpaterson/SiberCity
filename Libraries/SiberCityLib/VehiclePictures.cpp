@@ -37,25 +37,49 @@ static const char*	gaszVehicleKinds[VK_Max] = {"car", "wedge saloon", "van", "tr
 //////////////////////////////////////////////////////////////////////////
 void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory)
 {
-	int32	iKind;
-	int32	i;
+	SVehiclePicture*	psPicture;
+	int32				iKind;
+	int32				iColour;
+	int32				i;
 
 	for (iKind = 0; iKind < VK_Max; iKind++)
 	{
-		for (i = 0; i < VEHICLE_HEADINGS; i++)
+		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
 		{
-			maasPictures[iKind][i].cColours.Init();
-			maasPictures[iKind][i].cDepths.Init();
-			maasPictures[iKind][i].sCorner.Init(0, 0);
-		}
-		for (i = 0; i < CS_Max; i++)
-		{
-			JoinHalves(pcProps, pcPictures, (uint8)iKind, (ECitySide)i);
-			DrawDepths(&maasPictures[iKind][i * 3], pcProps, (uint8)iKind, (uint8)(i * 3));
+			for (i = 0; i < VEHICLE_HEADINGS; i++)
+			{
+				psPicture = &maaasPictures[iKind][iColour][i];
+				psPicture->cColours.Init();
+				psPicture->cDepths.Init();
+				psPicture->sCorner.Init(0, 0);
+			}
+			for (i = 0; i < CS_Max; i++)
+			{
+				JoinHalves(pcProps, pcPictures, (uint8)iKind, (uint8)iColour, (ECitySide)i);
+			}
 		}
 		if (szDirectory != NULL)
 		{
-			LoadTurns(pcProps, szDirectory, (uint8)iKind);
+			LoadTurns(szDirectory, (uint8)iKind);
+		}
+		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
+		{
+			for (i = 0; i < VEHICLE_HEADINGS; i++)
+			{
+				psPicture = &maaasPictures[iKind][iColour][i];
+				if (psPicture->cColours.GetWidth() == 0)
+				{
+					continue;
+				}
+				if ((iColour > 0) && ((iKind != VK_Car) || (iColour != TAXI_COLOUR)))
+				{
+					CopyDepths((uint8)iKind, (uint8)iColour, (uint8)i);
+				}
+				else
+				{
+					DrawDepths(psPicture, pcProps, (uint8)iKind, (uint8)i);
+				}
+			}
 		}
 	}
 }
@@ -68,14 +92,18 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 void CVehiclePictures::Kill(void)
 {
 	int32	iKind;
+	int32	iColour;
 	int32	i;
 
 	for (iKind = 0; iKind < VK_Max; iKind++)
 	{
-		for (i = 0; i < VEHICLE_HEADINGS; i++)
+		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
 		{
-			maasPictures[iKind][i].cDepths.Kill();
-			maasPictures[iKind][i].cColours.Kill();
+			for (i = 0; i < VEHICLE_HEADINGS; i++)
+			{
+				maaasPictures[iKind][iColour][i].cDepths.Kill();
+				maaasPictures[iKind][iColour][i].cColours.Kill();
+			}
 		}
 	}
 }
@@ -86,13 +114,13 @@ void CVehiclePictures::Kill(void)
 // A heading there's no picture of is shown as the nearest there is.
 //
 //////////////////////////////////////////////////////////////////////////
-SVehiclePicture* CVehiclePictures::Get(uint8 uiKind, uint8 uiHeading)
+SVehiclePicture* CVehiclePictures::Get(uint8 uiKind, uint8 uiColour, uint8 uiHeading)
 {
-	if (maasPictures[uiKind][uiHeading].cColours.GetWidth() == 0)
+	if (maaasPictures[uiKind][uiColour][uiHeading].cColours.GetWidth() == 0)
 	{
 		uiHeading = (uint8)((uiHeading + 1) / 3 * 3 % VEHICLE_HEADINGS);
 	}
-	return &maasPictures[uiKind][uiHeading];
+	return &maaasPictures[uiKind][uiColour][uiHeading];
 }
 
 
@@ -101,12 +129,14 @@ SVehiclePicture* CVehiclePictures::Get(uint8 uiKind, uint8 uiHeading)
 // None is if the sheet isn't there or isn't the right size.
 //
 //////////////////////////////////////////////////////////////////////////
-void CVehiclePictures::LoadTurns(CPropTable* pcProps, const char* szDirectory, uint8 uiKind)
+void CVehiclePictures::LoadTurns(const char* szDirectory, uint8 uiKind)
 {
 	static const uint8	auiHeadings[VEHICLE_SHEET_ACROSS * VEHICLE_SHEET_DOWN] = {1, 2, 4, 5, 7, 8, 10, 11};
 	CFileUtil			cFileUtil;
 	CColourPicture		cSheet;
 	CChars				szFileName;
+	SVehiclePicture*	psPicture;
+	uint8				uiColour;
 	int32				i;
 
 	GetPaintedFileName(&szFileName, szDirectory, "Vehicles", gaszVehicleKinds[uiKind]);
@@ -115,12 +145,66 @@ void CVehiclePictures::LoadTurns(CPropTable* pcProps, const char* szDirectory, u
 	{
 		for (i = 0; i < VEHICLE_SHEET_ACROSS * VEHICLE_SHEET_DOWN; i++)
 		{
-			CutTurn(&cSheet, &maasPictures[uiKind][auiHeadings[i]], i % VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH, i / VEHICLE_SHEET_ACROSS * VEHICLE_BOX_HEIGHT);
-			DrawDepths(&maasPictures[uiKind][auiHeadings[i]], pcProps, uiKind, auiHeadings[i]);
+			for (uiColour = 0; uiColour < VEHICLE_COLOURS; uiColour++)
+			{
+				psPicture = &maaasPictures[uiKind][uiColour][auiHeadings[i]];
+				CutTurn(&cSheet, psPicture, i % VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH, i / VEHICLE_SHEET_ACROSS * VEHICLE_BOX_HEIGHT);
+				ColourVehicle(&psPicture->cColours, uiKind, uiColour);
+				if ((uiKind == VK_Car) && (uiColour == TAXI_COLOUR))
+				{
+					AddTaxiSign(psPicture, auiHeadings[i]);
+				}
+			}
 		}
 	}
 	cSheet.Kill();
 	szFileName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On its roof, a little behind the middle of the car.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading)
+{
+	SInt32Vec2	sFoot;
+	float		fForwardX;
+	float		fForwardY;
+	float		fBack;
+
+	fForwardX = sinf((float)uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS);
+	fForwardY = -cosf((float)uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS);
+	fBack = (float)(PATTERN_SIZE / 2 - TAXI_SIGN_PLACE);
+	sFoot.x = (int32)floorf((fForwardY - fForwardX) * fBack * (float)CELL_HALF_WIDTH / (float)PATTERN_SIZE + 0.5f) - psPicture->sCorner.x;
+	sFoot.y = (int32)floorf((-fForwardX - fForwardY) * fBack * (float)CELL_HALF_HEIGHT / (float)PATTERN_SIZE + 0.5f) - TAXI_ROOF - psPicture->sCorner.y;
+	DrawTaxiSign(&psPicture->cColours, sFoot, fForwardX, fForwardY);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All the colours of a kind are as near as the painted one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::CopyDepths(uint8 uiKind, uint8 uiColour, uint8 uiHeading)
+{
+	CDepthPicture*	pcFrom;
+	CDepthPicture*	pcTo;
+	int32			x;
+	int32			y;
+
+	pcFrom = &maaasPictures[uiKind][0][uiHeading].cDepths;
+	pcTo = &maaasPictures[uiKind][uiColour][uiHeading].cDepths;
+	pcTo->Init(pcFrom->GetWidth(), pcFrom->GetHeight());
+	for (y = 0; y < pcFrom->GetHeight(); y++)
+	{
+		for (x = 0; x < pcFrom->GetWidth(); x++)
+		{
+			pcTo->Set(x, y, pcFrom->Get(x, y));
+		}
+	}
 }
 
 
@@ -174,7 +258,7 @@ void CVehiclePictures::CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPictu
 // cell behind, the other way.  The nearer of the two is drawn last.
 //
 //////////////////////////////////////////////////////////////////////////
-void CVehiclePictures::JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, ECitySide eSide)
+void CVehiclePictures::JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, uint8 uiColour, ECitySide eSide)
 {
 	const SPropShape*	psShape;
 	SPropPicture*		apsHalves[2];
@@ -187,13 +271,13 @@ void CVehiclePictures::JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures
 	int32				i;
 	int32				iFirst;
 
-	psPicture = &maasPictures[uiKind][eSide * 3];
+	psPicture = &maaasPictures[uiKind][uiColour][eSide * 3];
 	sStep = GetSideStep(eSide);
 	for (i = 0; i < 2; i++)
 	{
 		uiTurn = (uint8)((eSide + i * 2) & 3);
-		psShape = pcProps->Get((uint16)(PR_CarNose + uiKind * 2 + i));
-		apsHalves[i] = pcPictures->Get(pcPictures->Find((uint16)(PR_CarNose + uiKind * 2 + i), uiTurn));
+		psShape = pcProps->Get((uint16)(GetVehicleProp(uiKind, uiColour) + i));
+		apsHalves[i] = pcPictures->Get(pcPictures->Find((uint16)(GetVehicleProp(uiKind, uiColour) + i), uiTurn));
 
 		//The middle is where the two cells meet, half way along that side.
 		sFine.Init(psShape->asHomes[uiTurn].x - PATTERN_SIZE / 2, psShape->asHomes[uiTurn].y - PATTERN_SIZE / 2, 0);
@@ -239,7 +323,7 @@ void CVehiclePictures::DrawDepths(SVehiclePicture* psPicture, CPropTable* pcProp
 	int32				x;
 	int32				y;
 
-	psShape = pcProps->Get((uint16)(PR_CarNose + uiKind * 2));
+	psShape = pcProps->Get(GetVehicleProp(uiKind, 0));
 	fWidth = (float)Lesser(psShape->asSizes[0].x, psShape->asSizes[0].y) / 2.0f;
 	fLength = (float)PATTERN_SIZE;
 	fForwardX = sinf((float)uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS);

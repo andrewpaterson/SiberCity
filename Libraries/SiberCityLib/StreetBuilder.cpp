@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "BuildingBuilder.h"
 #include "StreetBuilder.h"
 
 
@@ -32,6 +33,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_MANHOLE_EVERY	37
 #define STREET_RUBBISH_EVERY	11
 #define STREET_VENT_EVERY		29
+#define PARKING_EVERY			3	//A vehicle's two game cells and some room.
+#define PARKING_CHANCES			1100
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -279,6 +282,89 @@ void CStreetBuilder::GetFeatures(int32 x, int32 y, SStreetFeatures* psDest)
 bool CStreetBuilder::IsRoadway(int32 x, int32 y)
 {
 	return mpcLayout->GetGround(x, y) <= CG_Street;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a vehicle may stand in this cell of a street, by its kerb on that
+// side: not by a crossing, an alley's mouth or a hydrant, and not on a slope.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetBuilder::IsParking(int32 x, int32 y, ECitySide eKerb)
+{
+	SStreetFeatures	sFeatures;
+	SInt32Vec2		sStep;
+
+	if (mpcLayout->GetGround(x, y) != CG_Street)
+	{
+		return false;
+	}
+	GetFeatures(x, y, &sFeatures);
+	if ((sFeatures.uiKerbs != (1 << eKerb)) || (sFeatures.uiLine == SL_Crossing) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT))
+	{
+		return false;
+	}
+	sStep = GetSideStep(eKerb);
+	GetFeatures(x + sStep.x, y + sStep.y, &sFeatures);
+	return (sFeatures.uiDropped == 0) && (sFeatures.uiThing != ST_Hydrant);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Vehicles along the kerbs of the streets, once the ground has its heights.
+// Traffic keeps to the left, so what's parked points the way that has the
+// kerb on its left.  Some streets have more than others.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetBuilder::Park(void)
+{
+	static const uint8	auiKinds[] = {0, 0, 0, 1, 1, 1, 2, 2, 3};
+	SInt32Vec2			sStep;
+	SInt32Vec2			sBefore;
+	ECitySide			eSide;
+	uint8				uiKind;
+	bool				bRoom;
+	int32				iKerb;
+	int32				iChance;
+	int32				i;
+	int32				x;
+	int32				y;
+
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			if (mpcLayout->GetGround(x, y) != CG_Street)
+			{
+				continue;
+			}
+			for (iKerb = 0; iKerb < CS_Max; iKerb++)
+			{
+				eSide = (ECitySide)((iKerb + 1) & 3);
+				sStep = GetSideStep(eSide);
+				iChance = GetChance(x, y, PARKING_CHANCES);
+				if ((((sStep.x != 0) ? x : y) % PARKING_EVERY != 0) || (iChance >= 15 + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, PARKING_CHANCES + 1) * 7 / 10))
+				{
+					continue;
+				}
+
+				//Room for it and to get out, and all of it on the level.
+				bRoom = true;
+				for (i = -3; bRoom && (i <= 2); i++)
+				{
+					bRoom = IsParking(x + i * sStep.x, y + i * sStep.y, (ECitySide)iKerb);
+				}
+				sBefore.Init(x - sStep.x, y - sStep.y);
+				if (bRoom && (mpcGrid->GetGroundHeight(x, y) == mpcGrid->GetGroundHeight(sBefore.x, sBefore.y)) && (mpcGrid->GetGroundLevel(x, y) == mpcGrid->GetGroundLevel(sBefore.x, sBefore.y)))
+				{
+					uiKind = auiKinds[GetChance(x, y, PARKING_CHANCES + 2) % (sizeof(auiKinds) / sizeof(auiKinds[0]))];
+					mpcGrid->PutVehicle(x, y, mpcGrid->GetGroundLevel(x, y), uiKind, PickVehicleColour(uiKind, GetChance(x, y, PARKING_CHANCES + 3) * 9 / 10), eSide);
+				}
+			}
+		}
+	}
 }
 
 

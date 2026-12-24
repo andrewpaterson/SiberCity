@@ -156,6 +156,9 @@
     <ClCompile Include="StreetBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="VehicleColours.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="VehiclePictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -286,6 +289,9 @@
     </ClInclude>
     <ClInclude Include="StreetBuilder.h">
       <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="VehicleColours.h">
+      <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="VehiclePictures.h">
       <Filter>Source\Area</Filter>

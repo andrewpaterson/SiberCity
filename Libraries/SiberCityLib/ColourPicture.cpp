@@ -123,3 +123,62 @@ bool CColourPicture::Load(const char* szFileName)
 	return true;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SColourHue GetColourHue(ARGB32 sColour)
+{
+	SColourHue	sHue;
+	int32		iRed;
+	int32		iGreen;
+	int32		iBlue;
+	int32		iRange;
+
+	iRed = Get8BitRedColour(sColour);
+	iGreen = Get8BitGreenColour(sColour);
+	iBlue = Get8BitBlueColour(sColour);
+	sHue.iHue = 0;
+	sHue.iStrength = 0;
+	sHue.iBrightness = Greater(iRed, Greater(iGreen, iBlue));
+	iRange = sHue.iBrightness - Lesser(iRed, Lesser(iGreen, iBlue));
+	if (iRange == 0)
+	{
+		return sHue;
+	}
+	if (sHue.iBrightness == iRed)
+	{
+		sHue.iHue = (360 * iRange + 60 * (iGreen - iBlue)) / iRange % 360;
+	}
+	else if (sHue.iBrightness == iGreen)
+	{
+		sHue.iHue = (120 * iRange + 60 * (iBlue - iRed)) / iRange;
+	}
+	else
+	{
+		sHue.iHue = (240 * iRange + 60 * (iRed - iGreen)) / iRange;
+	}
+	sHue.iStrength = iRange * 100 / sHue.iBrightness;
+	return sHue;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// uiRGB made darker or lighter by as much as iBrightness is than iOf.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 ShadeColour(uint32 uiRGB, int32 iBrightness, int32 iOf)
+{
+	int32	iRed;
+	int32	iGreen;
+	int32	iBlue;
+
+	iRed = Lesser((int32)((uiRGB >> 16) & 0xff) * iBrightness / iOf, 255);
+	iGreen = Lesser((int32)((uiRGB >> 8) & 0xff) * iBrightness / iOf, 255);
+	iBlue = Lesser((int32)(uiRGB & 0xff) * iBrightness / iOf, 255);
+	return Set32BitColour((uint32)iRed, (uint32)iGreen, (uint32)iBlue, (uint32)255);
+}
+

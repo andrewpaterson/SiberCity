@@ -151,9 +151,9 @@ void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 		AddProp(ui);
 		if (IsVehicle(ui))
 		{
-			if (ui < GetOtherHalf(ui))
+			if ((GetVehicleColour(ui) == 0) && !IsTail(ui))
 			{
-				AddThing(ui, GetOtherHalf(ui), aszVehicles[(ui - PR_CarNose) / 2]);
+				AddThing(ui, GetOtherHalf(ui), aszVehicles[GetVehicleKind(ui)]);
 			}
 		}
 		else
@@ -164,6 +164,10 @@ void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 	for (ui = 0; (szDirectory != NULL) && (ui < masThings.NumElements()); ui++)
 	{
 		LoadFinished(ui);
+	}
+	for (ui = PR_OtherColours; ui < PR_Sign; ui++)
+	{
+		ColourProp(ui);
 	}
 }
 
@@ -234,6 +238,55 @@ void CPropPictures::AddProp(uint16 uiProp)
 			psPicture->bFinished = false;
 			psPicture->cColours.Init();
 			DrawPropGuide(&psPicture->cColours, &psPicture->sCorner, psShape, uiTurn, NULL);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Half a vehicle in one of its other colours, from how it's painted.  A
+// taxi's sign is on its tail.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropPictures::ColourProp(uint16 uiProp)
+{
+	const SPropShape*	psShape;
+	SPropPicture*		psPicture;
+	SPropPicture*		psPainted;
+	SInt32Vec3			sFine;
+	SInt32Vec2			sFoot;
+	SInt32Vec2			sForward;
+	uint8				uiTurn;
+	int32				x;
+	int32				y;
+
+	psShape = mpcProps->Get(uiProp);
+	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+	{
+		psPicture = Get(Find(uiProp, uiTurn));
+		psPainted = Get(Find((uint16)(GetVehicleProp(GetVehicleKind(uiProp), 0) + (IsTail(uiProp) ? 1 : 0)), uiTurn));
+		if (!psPainted->bFinished || (psPicture->uiTurn != uiTurn))
+		{
+			continue;
+		}
+		psPicture->bFinished = true;
+		for (y = 0; y < psPicture->cColours.GetHeight(); y++)
+		{
+			for (x = 0; x < psPicture->cColours.GetWidth(); x++)
+			{
+				psPicture->cColours.Set(x, y, psPainted->cColours.Get(x, y));
+			}
+		}
+		ColourVehicle(&psPicture->cColours, GetVehicleKind(uiProp), GetVehicleColour(uiProp));
+		if (uiProp == GetOtherHalf(GetVehicleProp(0, TAXI_COLOUR)))
+		{
+			//Its end is to the side it's turned to.
+			sForward = GetSideStep((ECitySide)((uiTurn + 2) & 3));
+			sFine.Init(PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].x + sForward.x * TAXI_SIGN_PLACE, PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].y + sForward.y * TAXI_SIGN_PLACE, 0);
+			sFoot = GetFineScreenPlace(sFine);
+			sFoot.Init(sFoot.x - psPicture->sCorner.x, sFoot.y - TAXI_ROOF - psPicture->sCorner.y);
+			DrawTaxiSign(&psPicture->cColours, sFoot, (float)sForward.x, (float)sForward.y);
 		}
 	}
 }

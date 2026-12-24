@@ -94,6 +94,7 @@ public:
 
 protected:
 	void				AddProp(uint16 uiProp);
+	void				ColourProp(uint16 uiProp);
 	void				AddThing(uint16 uiProp, uint16 uiBehind, const char* szName);
 	int32				GetParts(size uiThing, uint8 uiTurn, SPropPicture** apsParts, SInt32Vec2* asPlaces);
 	void				LoadFinished(size uiThing);

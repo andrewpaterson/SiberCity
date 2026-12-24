@@ -1,0 +1,48 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __VEHICLE_COLOURS_H__
+#define __VEHICLE_COLOURS_H__
+#include "ColourPicture.h"
+
+
+#define VEHICLE_COLOURS		4		//How many each kind has: the one it's painted in is the first.
+#define TAXI_COLOUR			3		//A car's last.
+#define TAXI_SIGN_PLACE		2		//Fine cells in front of the middle of its tail.
+#define TAXI_ROOF			38		//Pixels over the road.
+
+
+//One of a kind's colours: its body's, as red, green and blue from the highest, or 0 as it's painted.  A cool one has amber
+//where the painted one has a line of cyan.
+struct SVehicleColour
+{
+	uint32		uiBody;
+	bool		bAmber;
+	int32		iPick;			//Of 100 of its kind that are driving.
+};
+
+
+uint8	PickVehicleColour(uint8 uiKind, int32 iChance);
+void	ColourVehicle(CColourPicture* pcPicture, uint8 uiKind, uint8 uiColour);
+void	DrawTaxiSign(CColourPicture* pcPicture, SInt32Vec2 sFoot, float fForwardX, float fForwardY);
+
+
+#endif // __VEHICLE_COLOURS_H__
+

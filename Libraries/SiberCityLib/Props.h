@@ -22,12 +22,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __PROPS_H__
 #include "BaseLib/Int32Vec3.h"
 #include "FinePattern.h"
+#include "VehicleColours.h"
 
 
 #define PROP_LEVELS		3		//As high as a lamp post.
 #define PROP_SIGNS		16		//Shops' signs: all one shape, each with its own picture.
 #define PROP_BLADE_SIGNS	4
 #define PROP_TALL_SIGNS		3
+#define VEHICLE_KINDS		4		//That stand parked, and so are props.
 #define SCREEN_SHOWS		6		//The pictures a big screen shows in turn.
 
 
@@ -101,7 +103,9 @@ enum EProp
 	PR_Chimney,			//One goes on another.
 	PR_Tank,
 
-	PR_Sign,			//The first of PROP_SIGNS.
+	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
+
+	PR_Sign = PR_OtherColours + VEHICLE_KINDS * 2 * (VEHICLE_COLOURS - 1),	//The first of PROP_SIGNS.
 
 	PR_Max = PR_Sign + PROP_SIGNS,
 };
@@ -144,6 +148,10 @@ protected:
 bool	IsVehicle(uint16 uiProp);
 bool	IsHung(uint16 uiProp);
 uint16	GetOtherHalf(uint16 uiVehicle);
+uint16	GetVehicleProp(uint8 uiKind, uint8 uiColour);
+uint8	GetVehicleKind(uint16 uiVehicle);
+uint8	GetVehicleColour(uint16 uiVehicle);
+bool	IsTail(uint16 uiVehicle);
 void	MakePropCells(uint16 uiProp, SFinePattern* pasLevels);
 
 

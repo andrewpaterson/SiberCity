@@ -222,7 +222,7 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic)
 		if ((psVehicle->uiLane != CITY_NONE) && IsNear(pArea, psVehicle->sPlace))
 		{
 			sMiddle = GetMoverPlace(pArea, psVehicle->sPlace);
-			psPicture = mcVehicles.Get(psVehicle->uiKind, psVehicle->uiHeading);
+			psPicture = mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading);
 			sMover.pcPicture = &psPicture->cColours;
 			sMover.pcDepths = &psPicture->cDepths;
 			sMover.sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);

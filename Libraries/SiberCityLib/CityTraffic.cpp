@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "CityMaker.h"
+#include "VehicleColours.h"
 #include "CityTraffic.h"
 
 
@@ -50,6 +51,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WAY_PLACES				8		//Two ways across a junction are held to be apart if as many places on each, and its end, are.
 #define WAY_APART				(TRAFFIC_CELL * 19 / 10)
+#define STREET_LANE				(TRAFFIC_CELL * 9 / 16)		//From the middle of a street to a lane's, which leaves room to park by the kerb.
 
 
 const SVehicleKind	gasVehicleKinds[] =
@@ -351,7 +353,7 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 	for (i = 0; i < psEdge->uiLanes; i++)
 	{
 		//Left of the road's middle: what's left of east is north.
-		iAcross = (2 * (psEdge->uiLanes - i) - 1) * TRAFFIC_CELL;
+		iAcross = (psEdge->uiKind == CG_Street) ? STREET_LANE : (2 * (psEdge->uiLanes - i) - 1) * TRAFFIC_CELL;
 		uiLane = (uint16)masLanes.NumElements();
 		psLane = masLanes.Add();
 		memset(psLane, 0, sizeof(STrafficLane));
@@ -634,7 +636,7 @@ void CCityTraffic::AddVehicles(size uiMost)
 				iPicked -= gasVehicleKinds[iKind].iPick;
 			}
 			psVehicle->uiKind = (uint8)iKind;
-			psVehicle->uiColours = (uint8)mcRandom.Next(0, 255);
+			psVehicle->uiColour = PickVehicleColour((uint8)iKind, mcRandom.Next(0, 99));
 			psVehicle->iPace = gasVehicleKinds[iKind].iPace * mcRandom.Next(92, 108) / 100;
 			AddVehicle(psVehicle, (uint16)ui, iAlong);
 			psVehicle->iSpeed = TRAFFIC_TURN_SPEED;

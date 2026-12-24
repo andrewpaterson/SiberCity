@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Props.h"
 
 
-static const char*	gaszPropNames[PR_Sign] =
+static const char*	gaszPropNames[PR_OtherColours] =
 {
 	"lamp post",
 	"traffic light",
@@ -664,8 +664,12 @@ static void MakeCrossingProp(uint16 uiProp, SFinePattern* pasLevels)
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsHung(uint16 uiProp) { return (uiProp >= PR_Balcony) && (uiProp < PR_Walkway); }
-bool IsVehicle(uint16 uiProp) { return (uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail); }
-uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(PR_CarNose + ((uiVehicle - PR_CarNose) ^ 1)); }
+bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail)) || ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign)); }
+uint16 GetVehicleProp(uint8 uiKind, uint8 uiColour) { return (uint16)(((uiColour == 0) ? PR_CarNose : PR_OtherColours + (uiColour - 1) * VEHICLE_KINDS * 2) + uiKind * 2); }
+uint8 GetVehicleKind(uint16 uiVehicle) { return (uint8)((uiVehicle < PR_OtherColours) ? (uiVehicle - PR_CarNose) / 2 : (uiVehicle - PR_OtherColours) / 2 % VEHICLE_KINDS); }
+uint8 GetVehicleColour(uint16 uiVehicle) { return (uint8)((uiVehicle < PR_OtherColours) ? 0 : 1 + (uiVehicle - PR_OtherColours) / (VEHICLE_KINDS * 2)); }
+bool IsTail(uint16 uiVehicle) { return uiVehicle != GetVehicleProp(GetVehicleKind(uiVehicle), GetVehicleColour(uiVehicle)); }
+uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(IsTail(uiVehicle) ? uiVehicle - 1 : uiVehicle + 1); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -688,6 +692,10 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(&pasLevels[0], 1, 0, 4, 7, 1, 7, FK_BacklitSignBox);
 		FillPattern(&pasLevels[0], 2, 0, 5, 6, 1, 6, FK_NeonSign);
 	}
+	else if (IsVehicle(uiProp))
+	{
+		MakeVehicleProp((uint16)(GetVehicleProp(GetVehicleKind(uiProp), 0) + (IsTail(uiProp) ? 1 : 0)), pasLevels);
+	}
 	else if (uiProp >= PR_Walkway)
 	{
 		MakeCrossingProp(uiProp, pasLevels);
@@ -703,10 +711,6 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 	else if (uiProp >= PR_AirConditioner)
 	{
 		MakeRoofProp(uiProp, &pasLevels[0]);
-	}
-	else if (IsVehicle(uiProp))
-	{
-		MakeVehicleProp(uiProp, pasLevels);
 	}
 	else if (uiProp >= PR_Tree)
 	{
@@ -762,7 +766,11 @@ void CPropTable::Add(uint16 uiProp)
 
 	psShape = masShapes.Add();
 	memset(psShape, 0, sizeof(SPropShape));
-	if (uiProp < PR_Sign)
+	if ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign))
+	{
+		snprintf(psShape->szName, sizeof(psShape->szName), "%s %d", gaszPropNames[GetVehicleProp(GetVehicleKind(uiProp), 0) + (IsTail(uiProp) ? 1 : 0)], (int)(GetVehicleColour(uiProp) + 1));
+	}
+	else if (uiProp < PR_Sign)
 	{
 		snprintf(psShape->szName, sizeof(psShape->szName), "%s", gaszPropNames[uiProp]);
 	}

@@ -21,6 +21,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/TextFile.h"
+#include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlanner.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/StreetBuilder.h"
@@ -278,6 +279,66 @@ void TestStreetSizes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// By the kerb on its left, both halves on the level and neither on a
+// crossing.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestStreetParking(void)
+{
+	CCityMaker		cMaker;
+	CCityLayout*	pcLayout;
+	CCityGrid*		pcGrid;
+	SCityProp*		psProp;
+	SCityProp*		psTail;
+	SInt32Vec2		sLeft;
+	SInt32Vec2		sBehind;
+	uint8			uiTurn;
+	size			uiProps;
+	int32			iParked;
+	int32			iWrong;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 192);
+	pcLayout = &cMaker.mcLayout;
+	pcGrid = &cMaker.mcGrid;
+	iParked = 0;
+	iWrong = 0;
+	for (y = 0; y < pcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < pcLayout->GetWidth(); x++)
+		{
+			uiProps = pcGrid->GetProps(x, y, &psProp);
+			if ((pcLayout->GetGround(x, y) > CG_Street) || (uiProps == 0) || !IsVehicle(psProp->uiProp))
+			{
+				continue;
+			}
+			iWrong += ((uiProps == 1) && (pcLayout->GetGround(x, y) == CG_Street) && ((pcLayout->GetCell(x, y)->uiMarks & LAYOUT_CROSSING) == 0)) ? 0 : 1;
+			iWrong += (pcGrid->GetSlope(x, y) == SLOPE_FLAT) ? 0 : 1;
+			if (IsTail(psProp->uiProp))
+			{
+				continue;
+			}
+
+			iParked++;
+			uiTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
+			sLeft = GetSideStep((ECitySide)((uiTurn + 3) & 3));
+			sBehind = GetSideStep((ECitySide)((uiTurn + 2) & 3));
+			iWrong += (pcLayout->GetGround(x + sLeft.x, y + sLeft.y) == CG_Pavement) ? 0 : 1;
+			iWrong += (pcLayout->GetGround(x + sLeft.x + sBehind.x, y + sLeft.y + sBehind.y) == CG_Pavement) ? 0 : 1;
+			iWrong += ((pcGrid->GetProps(x + sBehind.x, y + sBehind.y, &psTail) == 1) && (psTail->uiProp == GetOtherHalf(psProp->uiProp)) && (psTail->uiLevel == psProp->uiLevel)) ? 0 : 1;
+			iWrong += (pcGrid->GetGroundHeight(x, y) == pcGrid->GetGroundHeight(x + sBehind.x, y + sBehind.y)) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iParked > 20);
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestStreetBuilder(void)
@@ -288,6 +349,7 @@ void TestStreetBuilder(void)
 	TestStreetFeatures();
 	TestStreetCells();
 	TestStreetSizes();
+	TestStreetParking();
 
 	TestStatistics();
 }

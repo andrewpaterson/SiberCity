@@ -60,6 +60,7 @@
     <ClCompile Include="Props.cpp" />
     <ClCompile Include="RoadGraph.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
+    <ClCompile Include="VehicleColours.cpp" />
     <ClCompile Include="VehiclePictures.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -105,6 +106,7 @@
     <ClInclude Include="Props.h" />
     <ClInclude Include="RoadGraph.h" />
     <ClInclude Include="StreetBuilder.h" />
+    <ClInclude Include="VehicleColours.h" />
     <ClInclude Include="VehiclePictures.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N6 and N12's first row done; then N7 to N11); then the indoor props; then whichever of the later steps the user chooses
+Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N8 and N12's first row done; then N9 to N11); then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -383,8 +383,15 @@ Each step is finished and committed before the next, so it can stop anywhere. No
     painted. Six big screen pictures, each screen going through them all, and upright signs that light from the top.
     The city's file is version 6: a prop may be over the top of its column.
 - N7. Colours, nothing painted: about three dull ones each, and a taxi, the saloon in ochre with a lit roof sign.
+  - Done 2026-12-24, no generations. Four colours of each, the painted one among them, made as the pictures are read: the
+    body's hues are changed and its shading, glass and lamps kept, and a cool body has an amber line in place of the
+    cyan. The taxi is the boxy four-door. Each colour is a prop too, so what's parked has them as well.
 - N8. Parked at the kerb, nothing painted, where the road leaves room for the traffic; clear of crossings, corners,
   lamps and doors.
+  - Done 2026-12-24, no generations. On streets only, as an arterial's outer lane is driven in: a street's lanes are now
+    nearer its middle, which leaves a game cell by each kerb. What's parked has the kerb on its left, on level road, and
+    keeps off crossings, corners, alleys' mouths and hydrants. Some streets have more of it than others. The city's file
+    is version 7, for the new props.
 - N9. New vehicles in all twelve directions, 2 to 4 generations each: a police car, a bus, an ambulance and a rubbish
   truck, in that order. The bus is longer than two game cells and needs a little more code. No hover rover (you,
   2026-12-24): it doesn't fit the technology, so everything runs on wheels.

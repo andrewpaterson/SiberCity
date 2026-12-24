@@ -392,17 +392,17 @@ void TestVehicleTurns(CCityMaker* pcMaker)
 	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_TRAFFIC_PICTURES);
 	for (i = 0; i < 7; i++)
 	{
-		psPicture = cPictures.Get(VK_Van, auiHeadings[i]);
+		psPicture = cPictures.Get(VK_Van, 0, auiHeadings[i]);
 		AssertInt(100 - i, psPicture->cColours.GetWidth());
 		AssertInt(70, psPicture->cColours.GetHeight());
 		AssertInt(20 + i - VEHICLE_BOX_X, psPicture->sCorner.x);
 		AssertInt(30 - VEHICLE_BOX_Y, psPicture->sCorner.y);
 		AssertIntHex(Set32BitColour((uint32)(i + 1), (uint32)(20 + i + 5), (uint32)(30 + 9), (uint32)255), psPicture->cColours.Get(5, 9));
 		AssertTrue(psPicture->cDepths.Get(5, 9) != 0);
-		AssertTrue(cPictures.Get(VK_Truck, auiHeadings[i]) == cPictures.Get(VK_Truck, (uint8)((auiHeadings[i] + 1) / 3 * 3 % VEHICLE_HEADINGS)));
+		AssertTrue(cPictures.Get(VK_Truck, 0, auiHeadings[i]) == cPictures.Get(VK_Truck, 0, (uint8)((auiHeadings[i] + 1) / 3 * 3 % VEHICLE_HEADINGS)));
 	}
-	AssertTrue(cPictures.Get(VK_Van, 11) == cPictures.Get(VK_Van, 0));
-	AssertTrue(cPictures.Get(VK_Van, 1) != cPictures.Get(VK_Van, 0));
+	AssertTrue(cPictures.Get(VK_Van, 0, 11) == cPictures.Get(VK_Van, 0, 0));
+	AssertTrue(cPictures.Get(VK_Van, 0, 1) != cPictures.Get(VK_Van, 0, 0));
 	cPictures.Kill();
 	cStore.Kill();
 }
@@ -443,7 +443,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	{
 		for (iHeading = 0; iHeading < VEHICLE_HEADINGS; iHeading++)
 		{
-			psPicture = cPictures.Get((uint8)iKind, (uint8)iHeading);
+			psPicture = cPictures.Get((uint8)iKind, (uint8)(iHeading % VEHICLE_COLOURS), (uint8)iHeading);
 			AssertTrue((psPicture->cColours.GetWidth() > CELL_HALF_WIDTH * 2) && (psPicture->cColours.GetWidth() < CELL_HALF_WIDTH * 4));
 			AssertTrue((psPicture->sCorner.x < 0) && (psPicture->sCorner.x + psPicture->cColours.GetWidth() > 0));
 			AssertTrue((psPicture->sCorner.y < 0) && (psPicture->sCorner.y + psPicture->cColours.GetHeight() > 0));
@@ -488,7 +488,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 		cMovers.Draw(pArea->GetImage(), pArea, &cSimulation);
 		AssertSize(1, cMovers.NumSeen());
 		iChanged = CountChangedColours(pArea->GetImage(), &auiBefore);
-		iWhole += (iChanged > (int32)cPictures.Get(psVehicle->uiKind, psVehicle->uiHeading)->cColours.NumDrawn() * 8 / 10) ? 1 : 0;
+		iWhole += (iChanged > (int32)cPictures.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading)->cColours.NumDrawn() * 8 / 10) ? 1 : 0;
 		iTried++;
 		cMovers.Erase(pArea->GetImage());
 		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));

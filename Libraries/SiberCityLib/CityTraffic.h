@@ -105,7 +105,7 @@ struct STrafficJunction
 struct SCityVehicle
 {
 	uint8		uiKind;			//EVehicleKind.
-	uint8		uiColours;		//Which of its kind's colours.
+	uint8		uiColour;		//Which of its kind's.
 	uint8		uiHeading;		//Of VEHICLE_HEADINGS.
 	bool		bCrossing;		//It's in a junction, between uiLane and uiNext.
 	bool		bLetIn;			//It has the next junction's leave to cross it.

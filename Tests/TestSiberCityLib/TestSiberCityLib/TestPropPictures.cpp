@@ -134,7 +134,7 @@ void TestPropSheets(void)
 	AssertTrue(cFileUtil.TouchDir(TEST_PROP_PICTURES _FS_ "Props"));
 	cProps.Init();
 	cGuides.Init(&cProps, TEST_PROP_PICTURES);
-	AssertSize(PR_Max - 4, cGuides.NumThings());
+	AssertSize(PR_Max - VEHICLE_KINDS - VEHICLE_KINDS * 2 * (VEHICLE_COLOURS - 1), cGuides.NumThings());
 	AssertSize(1, cGuides.Find(PR_Tree, 3) - cGuides.Find(PR_Tree, 0) + 1);
 	AssertInt(PR_Tree, cGuides.Get(cGuides.Find(PR_Tree, 2))->uiProp);
 	AssertInt(3, cGuides.Get(cGuides.Find(PR_LampPost, 3))->uiTurn);
@@ -177,6 +177,10 @@ void TestPropSheets(void)
 		pcGuide = &cGuides.Get(ui)->cColours;
 		pcPicture = &cPictures.Get(ui)->cColours;
 		iWrong += cPictures.Get(ui)->bFinished ? 0 : 1;
+		if (IsVehicle(cGuides.Get(ui)->uiProp) && (GetVehicleColour(cGuides.Get(ui)->uiProp) != 0))
+		{
+			continue;
+		}
 		for (y = 0; y < pcGuide->GetHeight(); y++)
 		{
 			for (x = 0; x < pcGuide->GetWidth(); x++)
@@ -255,7 +259,7 @@ void TestPropsDrawn(void)
 	int32			i;
 
 	cPatterns.Init();
-	cGrid.Init(48, 48, &cPatterns);
+	cGrid.Init(64, 64, &cPatterns);
 	FillTestGround(&cGrid, &cPatterns);
 	cList.Init();
 	cList.Gather(&cGrid);

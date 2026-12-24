@@ -168,6 +168,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 		cGround.Make();
 	}
 	miRelief = cGround.GetRelief();
+	cStreets.Park();
 	cBuildings.HangSigns();
 	cFittings.Init(&mcLayout, &cBuildings, &mcGrid);
 	cFittings.HangAll();

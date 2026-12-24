@@ -412,6 +412,26 @@ bool CCityGrid::IsPropBehind(const SCityProp* psProp, const SCityProp* psOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Its nose in this cell, pointing to that side, and its tail in the next
+// behind.  Nothing else stands in either.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGrid::PutVehicle(int32 x, int32 y, int32 iLevel, uint8 uiKind, uint8 uiColour, ECitySide eSide)
+{
+	SInt32Vec2	sBehind;
+	uint16		uiNose;
+
+	sBehind = GetSideStep((ECitySide)((eSide + 2) & 3));
+	uiNose = GetVehicleProp(uiKind, uiColour);
+	PutProp(x, y, iLevel, uiNose, (uint8)eSide);
+	LinkProp(x, y, (ECitySide)((eSide + 2) & 3));
+	PutProp(x + sBehind.x, y + sBehind.y, iLevel, GetOtherHalf(uiNose), (uint8)((eSide + 2) & 3));
+	LinkProp(x + sBehind.x, y + sBehind.y, eSide);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The rest of the column's one prop is in the next cell on that side.
 //
 //////////////////////////////////////////////////////////////////////////
