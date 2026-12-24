@@ -32,7 +32,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory)
 {
 	SStoredPicture*	psStored;
-	SCityPicture*	psPicture;
 	size			ui;
 
 	mpcGrid = pcGrid;
@@ -43,10 +42,9 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	masPictures.AddNum(pcList->NumPictures());
 	for (ui = 0; ui < pcList->NumPictures(); ui++)
 	{
-		psPicture = pcList->Get(ui);
 		psStored = masPictures.Get(ui);
 		psStored->cPicture.Init();
-		DrawGuide(&psStored->cPicture, pcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL);
+		DrawGuideOf(&psStored->cPicture, ui);
 		psStored->bFinished = (szDirectory != NULL) && LoadFinished(ui);
 	}
 }
@@ -132,13 +130,15 @@ void CPictureStore::GetFileName(CChars* pszDest, const char* szFolder, size uiPi
 //////////////////////////////////////////////////////////////////////////
 //
 // Replaces the guide with the finished picture, if there is one and it's
-// good: of the tile's size or a sheet's, in the board's colours only.
+// good: of the tile's size or a sheet's, in the board's colours only.  Of
+// a sheet, only what its mask has white is taken.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPictureStore::LoadFinished(size uiPicture)
 {
 	CFileUtil		cFileUtil;
 	CBoardPicture	cLoaded;
+	CBoardPicture	cMask;
 	CBoardPicture*	pcGuide;
 	CChars			szFileName;
 	const char*		szProblem;
@@ -159,6 +159,7 @@ bool CPictureStore::LoadFinished(size uiPicture)
 	szProblem = NULL;
 	iLeft = 0;
 	iTop = 0;
+	cMask.Init();
 	cLoaded.Init();
 	if (!cLoaded.Load(szFileName.Text(), &iOthers))
 	{
@@ -172,6 +173,7 @@ bool CPictureStore::LoadFinished(size uiPicture)
 	{
 		iLeft = SHEET_CORNER_X - CELL_HALF_WIDTH;
 		iTop = SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - pcGuide->GetHeight();
+		DrawMask(&cMask, uiPicture);
 	}
 	else if ((cLoaded.GetWidth() != pcGuide->GetWidth()) || (cLoaded.GetHeight() != pcGuide->GetHeight()))
 	{
@@ -188,7 +190,7 @@ bool CPictureStore::LoadFinished(size uiPicture)
 		{
 			for (x = 0; x < pcGuide->GetWidth(); x++)
 			{
-				if ((cLoaded.GetWidth() != SHEET_WIDTH) || (pcGuide->Get(x, y) != PICTURE_CLEAR))
+				if ((cMask.GetWidth() == 0) || (cMask.Get(x + iLeft, y + iTop) != 0))
 				{
 					pcGuide->Set(x, y, cLoaded.Get(x + iLeft, y + iTop));
 				}
@@ -196,6 +198,7 @@ bool CPictureStore::LoadFinished(size uiPicture)
 		}
 	}
 	cLoaded.Kill();
+	cMask.Kill();
 	szFileName.Kill();
 	return szProblem == NULL;
 }
@@ -226,9 +229,40 @@ void CPictureStore::DrawCell(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a picture's place is on the ground, and not something that
+// stands on it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::IsGround(size uiPicture)
+{
+	SInt32Vec3	sPlace;
+
+	sPlace = mpcList->Get(uiPicture)->sPlace;
+	return sPlace.z == mpcGrid->GetGroundLevel(sPlace.x, sPlace.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The guide, though the picture is finished.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawGuideOf(CBoardPicture* pcDest, size uiPicture)
+{
+	SCityPicture*	psPicture;
+
+	psPicture = mpcList->Get(uiPicture);
+	DrawGuide(pcDest, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A picture with all that's round it at its place in the city, finished
-// where it is, and the picture itself on top of them all so that the
-// whole of it can be painted.
+// where it is.  Ground is as the city shows it, the ground in front over
+// its sides and nothing standing on it, as with its sides seen it would be
+// painted as a block.  Anything else is on top of all that's round it, so
+// that the whole of it can be painted.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::DrawSheet(CBoardPicture* pcDest, size uiPicture)
@@ -237,19 +271,84 @@ void CPictureStore::DrawSheet(CBoardPicture* pcDest, size uiPicture)
 	SInt32Vec2	sScreen;
 	int32		iLeft;
 	int32		iTop;
+	int32		iLevel;
 	int32		i;
+	int32		x;
+	int32		y;
+	bool		bGround;
 
 	pcDest->Kill();
 	pcDest->Init(SHEET_WIDTH, SHEET_HEIGHT);
+	bGround = IsGround(uiPicture);
 	sPlace = mpcList->Get(uiPicture)->sPlace;
 	sScreen = GetScreenPlace(sPlace.x, sPlace.y, mpcGrid->GetBase(sPlace.x, sPlace.y) + sPlace.z * PATTERN_SIZE);
 	iLeft = SHEET_CORNER_X - sScreen.x;
 	iTop = SHEET_CORNER_Y - sScreen.y;
 	for (i = 0; i < 27; i++)
 	{
-		DrawCell(pcDest, iLeft, iTop, sPlace.x + (i / 3) % 3 - 1, sPlace.y + i / 9 - 1, sPlace.z + i % 3 - 1);
+		x = sPlace.x + (i / 3) % 3 - 1;
+		y = sPlace.y + i / 9 - 1;
+		iLevel = sPlace.z + i % 3 - 1;
+		if (!bGround || (iLevel <= mpcGrid->GetGroundLevel(x, y)))
+		{
+			DrawCell(pcDest, iLeft, iTop, x, y, iLevel);
+		}
 	}
-	DrawCell(pcDest, iLeft, iTop, sPlace.x, sPlace.y, sPlace.z);
+	if (!bGround)
+	{
+		DrawCell(pcDest, iLeft, iTop, sPlace.x, sPlace.y, sPlace.z);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// White where a picture's sheet is to be painted: all that's seen of it
+// there.  It's made from guides, so it's the same whichever of the
+// pictures round it are finished.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawMask(CBoardPicture* pcDest, size uiPicture)
+{
+	CBoardPicture	cGuide;
+	STurnedPattern	sPattern;
+	SInt32Vec3		sPlace;
+	SInt32Vec2		sMiddle;
+	SInt32Vec2		sScreen;
+	int32			iLevel;
+	int32			i;
+	int32			x;
+	int32			y;
+	bool			bGround;
+
+	pcDest->Kill();
+	pcDest->Init(SHEET_WIDTH, SHEET_HEIGHT);
+	pcDest->Fill(0);
+	cGuide.Init();
+	DrawGuideOf(&cGuide, uiPicture);
+	cGuide.Recolour(BOARD_COLOURS - 1);
+	pcDest->Draw(&cGuide, SHEET_CORNER_X - CELL_HALF_WIDTH, SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - cGuide.GetHeight());
+
+	//The picture is the 14th of the 27 drawn, and those after it are in front of it.
+	bGround = IsGround(uiPicture);
+	sPlace = mpcList->Get(uiPicture)->sPlace;
+	sMiddle = GetScreenPlace(sPlace.x, sPlace.y, mpcGrid->GetBase(sPlace.x, sPlace.y) + sPlace.z * PATTERN_SIZE);
+	for (i = 14; bGround && (i < 27); i++)
+	{
+		x = sPlace.x + (i / 3) % 3 - 1;
+		y = sPlace.y + i / 9 - 1;
+		iLevel = sPlace.z + i % 3 - 1;
+		sPattern = mpcGrid->GetPattern(x, y, iLevel);
+		if ((sPattern.uiPattern != PATTERN_AIR) && (iLevel <= mpcGrid->GetGroundLevel(x, y)))
+		{
+			DrawGuideOf(&cGuide, GetIndex(FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y))));
+			cGuide.Recolour(0);
+			sScreen = GetScreenPlace(x, y, mpcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE);
+			pcDest->Draw(&cGuide, SHEET_CORNER_X - CELL_HALF_WIDTH + sScreen.x - sMiddle.x,
+				SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - cGuide.GetHeight() + sScreen.y - sMiddle.y);
+		}
+	}
+	cGuide.Kill();
 }
 
 
@@ -300,9 +399,6 @@ bool CPictureStore::WriteForPainting(size uiMost)
 	size						ui;
 	size						uiWritten;
 	int32						i;
-	int32						x;
-	int32						y;
-	int32						iTop;
 
 	bResult = true;
 	for (i = 0; i < 4; i++)
@@ -354,20 +450,7 @@ bool CPictureStore::WriteForPainting(size uiMost)
 			bResult = cSheet.Save(szFileName.Text()) && bResult;
 			szFileName.Kill();
 
-			cMask.Kill();
-			cMask.Init(SHEET_WIDTH, SHEET_HEIGHT);
-			cMask.Fill(0);
-			iTop = SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - cGuide.GetHeight();
-			for (y = 0; y < cGuide.GetHeight(); y++)
-			{
-				for (x = 0; x < cGuide.GetWidth(); x++)
-				{
-					if (cGuide.Get(x, y) != PICTURE_CLEAR)
-					{
-						cMask.Set(SHEET_CORNER_X - CELL_HALF_WIDTH + x, iTop + y, BOARD_COLOURS - 1);
-					}
-				}
-			}
+			DrawMask(&cMask, ui);
 			GetFileName(&szFileName, "Masks", ui, ".png");
 			bResult = cMask.Save(szFileName.Text()) && bResult;
 			szFileName.Kill();

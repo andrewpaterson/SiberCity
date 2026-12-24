@@ -208,6 +208,63 @@ void TestGuideWords(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Level ground among level ground is masked as a diamond, its sides being
+// behind the ground in front.  What's in the mask on the sheet is what the
+// tile's picture has there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CheckSheet(CPictureStore* pcStore, CCityGrid* pcGrid, SCityPicture* psPicture, int32* piLevel, int32* piWrong)
+{
+	CBoardPicture	cSheet;
+	CBoardPicture	cMask;
+	CBoardPicture*	pcTile;
+	SInt32Vec3		sPlace;
+	bool			bLevel;
+	int32			iWhite;
+	int32			iPixel;
+	int32			i;
+	int32			x;
+	int32			y;
+
+	cSheet.Init();
+	cMask.Init();
+	pcStore->DrawSheet(&cSheet, pcStore->GetIndex(psPicture));
+	pcStore->DrawMask(&cMask, pcStore->GetIndex(psPicture));
+	pcTile = pcStore->Get(pcStore->GetIndex(psPicture));
+	iWhite = 0;
+	for (y = 0; y < SHEET_HEIGHT; y++)
+	{
+		for (x = 0; x < SHEET_WIDTH; x++)
+		{
+			if (cMask.Get(x, y) != 0)
+			{
+				iWhite++;
+				iPixel = pcTile->Get(x - SHEET_CORNER_X + CELL_HALF_WIDTH, y - SHEET_CORNER_Y - 2 * CELL_HALF_HEIGHT + pcTile->GetHeight());
+				(*piWrong) += ((iPixel == PICTURE_CLEAR) || (iPixel != cSheet.Get(x, y))) ? 1 : 0;
+			}
+		}
+	}
+
+	sPlace = psPicture->sPlace;
+	bLevel = psPicture->uiSlope == SLOPE_FLAT;
+	for (i = 0; i < 9; i++)
+	{
+		x = sPlace.x + i % 3 - 1;
+		y = sPlace.y + i / 3 - 1;
+		bLevel = bLevel && (pcGrid->GetSlope(x, y) == SLOPE_FLAT) && (pcGrid->GetGroundHeight(x, y) == pcGrid->GetGroundHeight(sPlace.x, sPlace.y));
+	}
+	if (bLevel && (pcStore->Get(pcStore->GetIndex(psPicture))->NumDrawn() == 80 * 40 / 2 + 80 * 2 * FINE_HEIGHT))
+	{
+		(*piLevel)++;
+		(*piWrong) += ((iWhite < 80 * 40 / 2) || (iWhite >= 80 * 40 / 2 + 80 * 2 * FINE_HEIGHT)) ? 1 : 0;
+	}
+	cMask.Kill();
+	cSheet.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The streets round a junction, drawn from their pictures, to be looked
 // at; what's written for painting; and finished pictures read back.
 //
@@ -232,6 +289,7 @@ void TestPictureStore(void)
 	size				ui;
 	size				uiPicture;
 	int32				iWrong;
+	int32				iLevel;
 	int32				x;
 	int32				y;
 	int32				z;
@@ -274,6 +332,19 @@ void TestPictureStore(void)
 	AssertTrue(cView.Save("Output" _FS_ "Pictures" _FS_ "Junction.png"));
 	cView.Kill();
 
+	AssertTrue((SHEET_WIDTH <= 256) && (SHEET_HEIGHT <= 256) && (SHEET_WIDTH % 4 == 0) && (SHEET_HEIGHT % 4 == 0));
+	iWrong = 0;
+	iLevel = 0;
+	for (ui = 0; ui < cList.NumPictures(); ui++)
+	{
+		if (cList.Get(ui)->sPlace.z == cGrid.GetGroundLevel(cList.Get(ui)->sPlace.x, cList.Get(ui)->sPlace.y))
+		{
+			CheckSheet(&cStore, &cGrid, cList.Get(ui), &iLevel, &iWrong);
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iLevel > 10);
+
 	AssertTrue(cStore.WriteForPainting(8));
 	AssertTrue(cFile.Init()->Read("Output" _FS_ "Pictures" _FS_ "Store" _FS_ "Pictures.txt"));
 	AssertTrue(cFile.Length() > 1000);
@@ -311,13 +382,23 @@ void TestPictureStore(void)
 	AssertTrue(cStore.IsFinished(3));
 	AssertTrue(cStore.IsFinished(5));
 	AssertSize(uiPicture, cStore.Get(3)->NumDrawn());
+
+	//Where the sheet's mask is white it's as painted, and the rest is still the guide.
+	cSheet.Init();
+	cStore.DrawMask(&cSheet, 3);
+	cTile.Init();
+	DrawGuide(&cTile, cTable.Get(cList.Get(3)->uiPattern), cList.Get(3)->uiTurn, cList.Get(3)->uiSlope, NULL);
 	iWrong = 0;
 	for (ui = 0; ui < PICTURE_WIDTH * PICTURE_HEIGHT; ui++)
 	{
-		x = cStore.Get(3)->Get((int32)ui % PICTURE_WIDTH, (int32)ui / PICTURE_WIDTH);
-		iWrong += ((x != PICTURE_CLEAR) && (x != 255)) ? 1 : 0;
+		x = (int32)ui % PICTURE_WIDTH;
+		y = (int32)ui / PICTURE_WIDTH;
+		z = cSheet.Get(SHEET_CORNER_X - CELL_HALF_WIDTH + x, SHEET_CORNER_Y + 2 * CELL_HALF_HEIGHT - cStore.Get(3)->GetHeight() + y);
+		iWrong += (cStore.Get(3)->Get(x, y) != ((z != 0) ? 255 : cTile.Get(x, y))) ? 1 : 0;
 	}
 	AssertInt(0, iWrong);
+	cTile.Kill();
+	cSheet.Kill();
 	AssertSize(1, cStore.Get(5)->NumDrawn());
 	AssertInt(7, cStore.Get(5)->Get(40, 60));
 	AssertTrue(strstr(cStore.GetProblems(), "neither the tile's size") != NULL);

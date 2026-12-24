@@ -1,6 +1,6 @@
-Status: built 2026-12-23 — Parts A, B and C are done but for the trial of PixelLab, on the user's word that day; the steps after them wait for the user
-Next: the trial of PixelLab, then whichever of the later steps the user chooses
-Waiting on the user: the trial of PixelLab (question 3), the other questions, and the word to start any later step
+Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; PixelLab tried on five street tiles on 2026-12-24; the steps after them wait for the user
+Next: painting the pictures, once the colours are settled (question 4), then whichever of the later steps the user chooses
+Waiting on the user: how to paint (questions 3 to 5), the other questions, and the word to start any later step
 
 SiberCity Initial Plan
 ======================
@@ -109,13 +109,13 @@ Part B: the streets as fine cells and patterns
   lanes, lines), and the junctions; lots left as bare ground. Then the first real numbers: how many distinct patterns a
   city's streets make, and the bytes. A square kilometre's streets, measured on three seeds: 29 patterns, 17 different
   blocks of classes (4,352 bytes), 98 pictures, 1.3M of columns and 1.3M of runs; the largest region is 2,100 bytes.
-- B5 (done but for the trial of PixelLab, question 3). Pictures: the generator writes each distinct pattern, in each
+- B5 (done; what the trial of PixelLab showed is in question 3). Pictures: the generator writes each distinct pattern, in each
   turn used, as its fine description for PixelLab: a guide picture (80 by 88, the board's palette) and a sentence from
   its kinds. With it the trial of PixelLab, on one junction of the real city: a pattern inpainted among its finished
   neighbours, whether it keeps to the guide's outline, and whether it can be driven without a hand on Aseprite for each
   one. Finished pictures are read back, named by their hash. Built as the tool `MakeCity` and the folder `Pictures`,
   whose README.md says how a sheet is painted; a finished file is either the tile or the whole sheet, the tile cut out
-  by its guide's outline. A guide's pixels are found by following each one's line of sight through the fine cells in
+  by the sheet's mask. A ground tile's sheet is as the city shows it, the ground in front over its sides. A guide's pixels are found by following each one's line of sight through the fine cells in
   whole numbers.
 - B6 (done). The file: a header and a table of sections, then the pattern table, its blocks of classes, the pictures
   packed as spans, the region index and the regions of the game grid, each region from the start of one of the card's
@@ -241,18 +241,24 @@ Each has a default that has been built, so nothing waits for an answer.
 - 2. The licence. The repository's LICENSE, made with it on GitHub, is the GPL; every other repository of yours is the
   LGPL with the GPL beside it as COPYING. The sources' headers say GPL to match the file (built so). (a) change LICENSE
   to the LGPL, add COPYING and change the headers, as the others are; (b) leave it GPL.
-- 3. The trial of PixelLab, which needs your Aseprite and your PixelLab account, so I haven't tried any of it. All that
-  it needs is written by MakeCity (`Pictures/README.md` has the steps). (a) you paint the first few sheets of one
-  junction by hand and say whether the results keep to the outline and join; (b) you give me a PixelLab API key in an
-  environment variable and I drive its API with the guides, which spends your credits and may do worse than the plugin,
-  as the API lists no inpainting among isometric tiles. Until then the city is drawn from its guides.
+- 3. How the pictures are painted. Tried on 2026-12-24 through the plugin in your Aseprite, driven by the scripts in
+  `scripts`. Inpainting one tile (10 to 25 generations) made a building of a piece of pavement. Editing the whole sheet
+  (1 generation) kept every outline and edge, and did best with the guides in true colours and the slabs' joints
+  already drawn, adding only the texture. A kerb, a gutter, a pavement, asphalt and a dashed line, cut from three
+  sheets, join in the city. A tile used very often must be plain: cracks in the asphalt showed as a pattern. (a) edit
+  whole sheets, I drive it, and MakeCity draws the guides in true colours with their joints; (b) inpaint, with other
+  words; (c) you paint by hand.
 - 4. The colours of the pictures are the SFT65's and HCP65's direct colours, 8 levels of red and green and 4 of blue
-  (built so), which makes dark greys tinted. (a) keep it; (b) on the HCP65, a palette of 256 chosen colours for the
-  city, better greys and neon, the SFT65 keeping the direct colours, so pictures would be converted for one of the two.
-- 5. How many pictures there are to paint: 1,189 with buildings, against 98 for the streets. (a) keep them all, paint
-  the most used first, and let guides stand in for the rest (built so: the list is in that order); (b) fewer styles of
-  building, 4 in place of 8, and lit windows left to the animation in place of pictures of their own, which I'd guess
-  halves it; (c) nothing indoors, so only outsides are painted, which gives up looking into buildings.
+  (built so). On the painted tiles they turn grey concrete lilac and pink and speckle the asphalt purple. (a) keep each
+  painted picture in full colour as well and convert it for a board, stone and road to the eight colours nearest to
+  grey, which takes away the pink and purple but leaves a blue or olive tint; the way of converting can then change with
+  nothing painted again; (b) the same, and on the HCP65 a palette of 256 colours chosen for the city; (c) keep it as
+  it is.
+- 5. How many pictures there are to paint: 1,243 with buildings, 98 of them for level streets. At a generation a sheet,
+  and one sheet sometimes giving several tiles, that is about 1,250 generations and what is painted again. (a) keep them
+  all, paint the most used first, and let guides stand in for the rest (built so: the list is in that order); (b) fewer
+  styles of building, 4 in place of 8, and lit windows left to the animation in place of pictures of their own, which
+  I'd guess halves it; (c) nothing indoors, so only outsides are painted, which gives up looking into buildings.
 - 6. How a building in front of what you want to see is cut away. (a) the view shows a number of levels, chosen with
   Page Up and Page Down, and leaves off all above (built so); (b) only buildings between the viewer and the middle of
   the area are cut down; (c) the city is only seen whole.

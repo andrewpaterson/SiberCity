@@ -9,7 +9,8 @@ To make more, build `Tools/MakeCity/MakeCity.sln` and, from the repository's fol
 
 which writes for the 20 most used pictures not yet made:
 
-- `Sheets`: the picture's guide among its neighbours, with the finished ones in place of theirs (240 by 272).
+- `Sheets`: the picture's guide among its neighbours, with the finished ones in place of theirs (240 by 256, which PixelLab
+  takes). Ground is shown as the city shows it, the ground in front over its sides and nothing standing on it.
 - `Masks`: white where the sheet of the same name is to be painted and black where it is to be left.
 - `Guides`: the picture's guide alone (80 by 88, 6 taller on a slope).
 - `Pictures.txt`: every picture the city needs, the most used first, with how often it is used and the words to give

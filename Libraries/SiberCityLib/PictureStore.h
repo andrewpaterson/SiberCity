@@ -24,10 +24,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PictureList.h"
 
 
-#define SHEET_WIDTH			240		//A tile and all that touches it.
-#define SHEET_HEIGHT		272
+#define SHEET_WIDTH			240		//A tile and all that touches it, and no more than PixelLab's 256 pixels each way.
+#define SHEET_HEIGHT		256
 #define SHEET_CORNER_X		120		//Where the tile's ground's northern corner is on it.
-#define SHEET_CORNER_Y		144
+#define SHEET_CORNER_Y		128
 
 
 struct SStoredPicture
@@ -40,8 +40,8 @@ struct SStoredPicture
 //The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.
 //
 //A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
-//whole sheet the tile was painted in, which the tile is cut out of by its guide's outline.  So what's made for painting
-//in Aseprite can be saved there as it is.
+//whole sheet the tile was painted in, which the tile is cut out of by the sheet's mask, any more of it staying as its
+//guide has it.  So what's made for painting in Aseprite can be saved there as it is.
 class CPictureStore
 {
 protected:
@@ -67,9 +67,12 @@ public:
 	bool			WriteForPainting(size uiMost);
 	void			DrawCell(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
 	void			DrawSheet(CBoardPicture* pcDest, size uiPicture);
+	void			DrawMask(CBoardPicture* pcDest, size uiPicture);
 
 protected:
 	bool			LoadFinished(size uiPicture);
+	bool			IsGround(size uiPicture);
+	void			DrawGuideOf(CBoardPicture* pcDest, size uiPicture);
 	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);
 	bool			WriteText(const char* szName, CChars* psz);
 };

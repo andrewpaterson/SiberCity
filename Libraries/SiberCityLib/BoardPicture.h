@@ -55,6 +55,7 @@ public:
 	void			Set(int32 x, int32 y, uint16 uiPixel);
 	uint16*			GetRow(int32 y);
 	void			Fill(uint16 uiPixel);
+	void			Recolour(uint16 uiPixel);
 	void			Draw(CBoardPicture* pcSource, int32 iLeft, int32 iTop);
 	size			NumDrawn(void);
 
