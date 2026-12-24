@@ -408,9 +408,12 @@ Settled for it (you, 2026-12-24):
 
 - Vehicles drive tonight, before anything else but N1, and on the left.
 - Traffic is steady on the main roads; some on the streets and hardly any in the alleys (my reading of it).
-- Up to 50 generations for vehicles, 15 to 30 expected, up to 15 for the roofs and streets, and
-  about 15 for what was added to them and for N6 (my guess: 10 to 15).
-  About 5 more for new walls in N5 (my guess).
+- Generations: under 2,500 for everything in this first round, of about 4,500 left (you, 2026-12-24). It takes the place
+  of the smaller limits set before it, and the counts given with the steps are only what one good take of each would
+  cost.
+- What that's spent on: several takes of a thing and the best kept, more kinds of each thing, walls and ground of their
+  own for each kind of district, and inpainting, at 10 to 25, where one part of a good picture is wrong. Not on more of
+  the same: a few hundred are expected.
 - The new vehicles and their order, as in N9, after the buildings.
 - The kinds of building in N5, all eleven.
 - Dense at the back and light at the front, and industry beside light industry, light commerce and light housing, at
@@ -425,8 +428,9 @@ How it's done while you're away:
 - One take at a time, and each sprite closed after its run. Dark cyberpunk, dull bodies and one accent each. New shapes
   are painted over smooth models, as the vehicles were.
 - Each step is looked at in the city and tested on Windows and Linux before it's committed. Nothing is pushed.
-- A picture still poor after two tries is left as it was and noted. If Aseprite stops or shows a box, what needs no
-  painting goes on (N1, N2, N7, N8) and the box is left for you.
+- A picture that's poor is tried again, in other words or over a better model; after about six tries it's left as it was
+  and noted. If Aseprite stops or shows a box, what needs no painting goes on (N1, N2, N7, N8, most of N12) and the box
+  is left for you.
 - In the morning: a moving picture of the traffic, pictures from before and after each step in `D:\SiberCityWork\night`,
   the generations spent, and a list of what I wasn't sure of.
 - It needs the PC awake, with Aseprite open and the bridge connected.
