@@ -33,6 +33,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="AreaChanges.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="AreaDepths.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -56,6 +59,9 @@
     </ClCompile>
     <ClCompile Include="BuildingPatterns.cpp">
       <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="ChangingPictures.cpp">
+      <Filter>Source\Pictures</Filter>
     </ClCompile>
     <ClCompile Include="CityArea.cpp">
       <Filter>Source\Area</Filter>
@@ -126,6 +132,9 @@
     <ClCompile Include="PictureStore.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="PlumePictures.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="PropPictures.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -143,6 +152,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AreaChanges.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
     <ClInclude Include="AreaDepths.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
@@ -166,6 +178,9 @@
     </ClInclude>
     <ClInclude Include="BuildingPatterns.h">
       <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="ChangingPictures.h">
+      <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="CityArea.h">
       <Filter>Source\Area</Filter>
@@ -238,6 +253,9 @@
     </ClInclude>
     <ClInclude Include="PixelPicture.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PlumePictures.h">
+      <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="PropPictures.h">
       <Filter>Source\Props</Filter>

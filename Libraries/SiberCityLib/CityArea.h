@@ -30,6 +30,18 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PictureStore.h"
 
 
+//One picture that's on an area.
+struct SAreaPicture
+{
+	size			uiPicture;		//The store's.
+	SInt32Vec2		sPlace;			//Its upper left on the area.
+	int32			iDepth;			//Of the corner its depths are from.
+	uint16			uiX;			//The game cell it's in.
+	uint16			uiY;
+	uint16			uiLevel;		//From the ground's.
+};
+
+
 //One area of a city as it's seen, drawn once onto an image when it's chosen (Show).  Each game cell in it is a sprite in
 //a CSpriteMap, the farthest first so that the nearer ones cover them, and so is each prop, after what it stands on.
 //
@@ -47,6 +59,7 @@ protected:
 	Ptr<CMaps>			mpMaps;
 	CArray<CImageCel>	maCels;			//By the store's pictures, NULL until one is first seen.
 	CAreaDepths			mcDepths;		//Not an object.
+	CArrayTemplate<SAreaPicture>	masShown;	//The farthest first.
 	SInt32Vec2			msMiddle;		//The game cell in the middle of it.
 	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen.
 	EBoard				meBoard;		//In whose colours it is, or BD_Max for full colour.
@@ -65,11 +78,13 @@ public:
 	int32			GetLevels(void) const;
 	size			NumSprites(void);
 	CAreaDepths*	GetDepths(void);
+	size			NumShown(void) const;
+	SAreaPicture*	GetShown(size uiShown);
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
 
 protected:
 	void			AddColumn(int32 x, int32 y);
-	void			AddPicture(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth);
+	void			AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
 	Ptr<CImageCel>	GetCel(size uiPicture);
 };
 

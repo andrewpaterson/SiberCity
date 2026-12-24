@@ -1,0 +1,89 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CHANGING_PICTURES_H__
+#define __CHANGING_PICTURES_H__
+#include "PictureStore.h"
+
+
+#define NEON_LETTERS		4		//How many parts of a sign come on one after another.
+#define SCREEN_FRAMES		4
+
+
+//What a picture has in it that changes.
+enum EPictureChange
+{
+	PC_None,
+	PC_Window,			//Frames: as it is, and dark.
+	PC_Shop,			//As it is, a little dimmer, and nearly out.
+	PC_Fan,				//FAN_TURNS, a whole turn.
+	PC_Neon,			//As it is, out, and then with one more part of it lit in each.
+	PC_Screen,			//As it is, and then SCREEN_FRAMES of lines of text going up.
+	PC_Beacon,			//As it is, and out.
+	PC_TrafficLight,	//As it is, and then one for each ETrafficLight.
+};
+
+
+struct SChangingPixel
+{
+	uint8		uiX;
+	uint8		uiY;
+};
+
+
+//One picture's pixels that change, and what they are in each of its frames.  The first frame is always the picture itself.
+struct SChangingPicture
+{
+	bool							bLookedAt;
+	EPictureChange					eChange;
+	int32							iFrames;
+	CArrayTemplate<SChangingPixel>	asPixels;
+	CArrayTemplate<ARGB32>			asColours;		//A frame's after another's.
+};
+
+
+//What changes in each picture of a store, worked out from the pictures themselves when it's first asked for: a lit window's
+//orange, a sign's letters, a painted fan turned.  So nothing more is painted for them.
+class CChangingPictures
+{
+protected:
+	CPictureStore*						mpcStore;
+	CPropTable*							mpcProps;
+	CArrayTemplate<SChangingPicture>	masPictures;	//By the store's.
+
+public:
+	void				Init(CPictureStore* pcStore, CPropTable* pcProps);
+	void				Kill(void);
+
+	SChangingPicture*	Get(size uiPicture);
+
+protected:
+	void				LookAt(SChangingPicture* psPicture, size uiPicture);
+	void				LookAtProp(SChangingPicture* psPicture, SPropPicture* psProp);
+	void				AddFrames(SChangingPicture* psPicture, CColourPicture* pacFrames, int32 iFrames);
+	void				MakeNeon(CColourPicture* pacFrames);
+	void				MakeScreen(CColourPicture* pacFrames);
+	void				MakeBeacon(CColourPicture* pacFrames);
+	void				MakeTrafficLight(CColourPicture* pacFrames);
+	void				TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp);
+};
+
+
+#endif // __CHANGING_PICTURES_H__

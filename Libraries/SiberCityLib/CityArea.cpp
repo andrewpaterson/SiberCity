@@ -41,6 +41,7 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	miLevels = 0;
 	meBoard = eBoard;
 	mcDepths.Init(pcStore, iWidth, iHeight);
+	masShown.Init();
 	maCels.Init();
 	for (ui = 0; ui < pcStore->NumPictures(); ui++)
 	{
@@ -73,6 +74,7 @@ void CCityArea::Class(void)
 	U_Int32(miLevels);
 	U_Enum(meBoard);
 	U_Data(CAreaDepths, mcDepths);
+	U_Data(CArrayTemplate<SAreaPicture>, masShown);
 }
 
 
@@ -82,6 +84,7 @@ void CCityArea::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::Free(void)
 {
+	masShown.Kill();
 	mcDepths.Kill();
 	mpcStore = NULL;
 	mpcGrid = NULL;
@@ -117,6 +120,8 @@ SInt32Vec2 CCityArea::GetMiddle(void) const { return msMiddle; }
 int32 CCityArea::GetLevels(void) const { return miLevels; }
 size CCityArea::NumSprites(void) { return mpSprites->NumSprites(); }
 CAreaDepths* CCityArea::GetDepths(void) { return &mcDepths; }
+size CCityArea::NumShown(void) const { return masShown.NumElements(); }
+SAreaPicture* CCityArea::GetShown(size uiShown) { return masShown.Get(uiShown); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -158,19 +163,27 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A sprite, if any of it is on the image.  iDepth is that of the corner the
-// picture's depths are from.
+// A sprite, if any of it is on the image, for what's in a game cell.
+// iDepth is that of the corner the picture's depths are from.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::AddPicture(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth)
+void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell)
 {
 	CColourPicture*	pcColours;
+	SAreaPicture	sShown;
 
 	pcColours = mpcStore->GetColours(uiPicture);
-	if ((iTop < (int32)mpImage->GetHeight()) && (iTop + pcColours->GetHeight() > 0) && (iLeft < (int32)mpImage->GetWidth()) && (iLeft + pcColours->GetWidth() > 0))
+	if ((sPlace.y < (int32)mpImage->GetHeight()) && (sPlace.y + pcColours->GetHeight() > 0) && (sPlace.x < (int32)mpImage->GetWidth()) && (sPlace.x + pcColours->GetWidth() > 0))
 	{
-		mpSprites->AddSprite(GetCel(uiPicture), iLeft, iTop);
-		mcDepths.Add(uiPicture, iLeft, iTop, iDepth);
+		mpSprites->AddSprite(GetCel(uiPicture), sPlace.x, sPlace.y);
+		mcDepths.Add(uiPicture, sPlace.x, sPlace.y, iDepth);
+		sShown.uiPicture = uiPicture;
+		sShown.sPlace = sPlace;
+		sShown.iDepth = iDepth;
+		sShown.uiX = (uint16)sCell.x;
+		sShown.uiY = (uint16)sCell.y;
+		sShown.uiLevel = (uint16)Greater(0, sCell.z - mpcGrid->GetGroundLevel(sCell.x, sCell.y));
+		masShown.Add(&sShown);
 	}
 }
 
@@ -188,6 +201,7 @@ void CCityArea::AddColumn(int32 x, int32 y)
 	SInt32Vec2	sCity;
 	SInt32Vec2	sPlace;
 	SInt32Vec3	sFine;
+	SInt32Vec3	sCell;
 	size		uiPicture;
 	size		uiProps;
 	int32		iLevels;
@@ -198,15 +212,18 @@ void CCityArea::AddColumn(int32 x, int32 y)
 	iLevels = Lesser(mpcGrid->GetGroundLevel(x, y) + miLevels, mpcGrid->GetLevels(x, y));
 	for (iLevel = 0; iLevel < iLevels; iLevel++)
 	{
+		sCell.Init(x, y, iLevel);
 		if (mpcStore->FindCell(x, y, iLevel, &uiPicture, &sPlace))
 		{
-			AddPicture(uiPicture, sCity.x + sPlace.x, sCity.y + sPlace.y, (x + y) * PATTERN_SIZE * DEPTH_UNITS);
+			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
+			AddPicture(uiPicture, sPlace, (x + y) * PATTERN_SIZE * DEPTH_UNITS, sCell);
 		}
 		while ((uiProps > 0) && (psProp->uiLevel == iLevel))
 		{
 			mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
 			sFine = mpcGrid->GetPropPlace(x, y, psProp);
-			AddPicture(uiPicture, sCity.x + sPlace.x, sCity.y + sPlace.y, (sFine.x + sFine.y) * DEPTH_UNITS);
+			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
+			AddPicture(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sCell);
 			psProp++;
 			uiProps--;
 		}
@@ -239,6 +256,7 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels)
 	iDown = ((int32)mpImage->GetHeight() / 2 + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iLevels + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
 
 	mcDepths.Clear();
+	masShown.ReInit();
 	mpSprites->Clear();
 	mpSprites->BeginChange();
 	for (y = Greater(0, sMiddle.y - (iUp + iAcross) / 2); y <= Lesser(mpcGrid->GetDepth() - 1, sMiddle.y + (iDown + iAcross) / 2); y++)

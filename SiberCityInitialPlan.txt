@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 and N2 done; then N12's unpainted things that change, N3 to N11); then the indoor props; then whichever of the later steps the user chooses
+Next: the rest of the night's work, started 2026-12-24 on the user's word (N1, N2 and N12's first row done; then N3 to N11); then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -400,7 +400,7 @@ Each step is finished and committed before the next, so it can stop anywhere. No
 - N12. Animated props (you, 2026-12-24), drawn over the still area as people are. What draws them is made in N2, as the
   traffic lights need it, and the first row below is done straight after N2; the others are done with what they belong
   to.
-  - Nothing painted: neon that flickers or lights letter by letter, red beacons blinking on masts and towers, windows
+  - Done 2026-12-24, nothing painted: neon that flickers or lights letter by letter, red beacons blinking on masts and towers, windows
     going on and off through the night, terminal screens and rows of machine lamps, fans turning in air conditioners and
     wall vents, steam from vents and pipes, flames in oil drums.
   - Painted, 3 to 6 generations in all: a turning radar dish and the flat bar scanner, with the roofs (N10); a big

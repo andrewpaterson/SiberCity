@@ -407,6 +407,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	cSimulation.Init();
 	cSimulation.Make(pcMaker, 3 * 60, 1, 1);
 	cMovers.Init(&pcMaker->mcGrid, &cStore, NULL);
+	cMovers.SetPlumes(false);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 240, 200, BD_Max);
 	AssertSize(1, cSimulation.GetTraffic()->NumVehicles());
 	psVehicle = cSimulation.GetTraffic()->GetVehicle(0);

@@ -43,6 +43,7 @@ public:
 	int32	GetWidth(void) const;
 	int32	GetHeight(void) const;
 	int32	Get(int32 x, int32 y);
+	bool	IsSeen(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, int32 x, int32 y);
 };
 
 

@@ -42,6 +42,9 @@
     <ClCompile Include="TestCityArea.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestAreaChanges.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestCitySimulation.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

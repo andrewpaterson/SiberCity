@@ -46,6 +46,20 @@ struct SFacade
 };
 
 
+#define FAN_TURNS				16		//Pictures of a fan for one turn of it.
+
+
+//A painted fan, which is on both levels of its storey.
+struct SPaintedFan
+{
+	size		auiFacades[2];		//The lower and the upper.
+	float		fX;					//Its middle, from the upper left of the upper one.
+	float		fY;
+	float		fRadius;
+	ARGB32		aasPixels[2][FACADE_WIDTH * FACADE_HEIGHT];		//Both as they were painted.
+};
+
+
 //How the top of a kind is painted, over a whole game cell.  The corners outside the cell are the next cells', so that a
 //pixel is always there.
 struct SPaintedGround
@@ -67,6 +81,7 @@ class CFacades
 protected:
 	CArrayTemplate<SFacade>			masFacades;
 	CArrayTemplate<SPaintedGround>	masGrounds;
+	CArrayTemplate<SPaintedFan>		masFans;
 
 public:
 	void			Init(const char* szDirectory);
@@ -76,11 +91,14 @@ public:
 	const SFacade*	Find(const uint16* puiKinds);
 	const SFacade*	FindWall(uint16 uiKind);
 	size			NumGrounds(void) const;
+	bool			HasFan(const uint16* puiKinds);
+	void			TurnFans(int32 iTurn);
 	bool			GetGround(uint16 uiKind, int32 x, int32 y, ARGB32* psDest);
 
 protected:
 	void			AddSheets(const char* szDirectory);
 	void			AddSheet(uint8 uiStyle, CColourPicture* pcPainted);
+	void			AddFan(uint8 uiStyle, size uiLower, size uiUpper);
 	void			AddGrounds(const char* szDirectory);
 };
 

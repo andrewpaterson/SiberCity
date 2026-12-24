@@ -446,6 +446,61 @@ void TestBoardPalettes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A quarter of a turn takes what was above a fan's middle to its right, on
+// both of its levels, and nothing off its blades is touched.  Turned back
+// it's as it was painted.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPaintedFans(void)
+{
+	CFileUtil			cFileUtil;
+	CFacades			cFacades;
+	SFinePattern		sPattern;
+	SBuildingFeatures	sFeatures;
+	const SFacade*		psFacade;
+	SFacade				sBefore;
+	uint16				auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	int32				iChanged;
+	int32				i;
+
+	cFileUtil.RemoveDir(TEST_FACADE_PICTURES);
+	SavePlacesPicture(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE, "Facades", gasBuildingStyles[0].szName);
+	cFacades.Init(TEST_FACADE_PICTURES);
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_Storey;
+	sFeatures.uiWalls = 1 << CS_South;
+	sFeatures.uiSide = CS_South;
+	sFeatures.uiFront = WF_Dark;
+	MakeBuildingPattern(&sFeatures, &sPattern);
+	GetFacadeKinds(&sPattern, CS_South, auiKinds);
+	AssertFalse(cFacades.HasFan(auiKinds));
+
+	sFeatures.uiFront = WF_Fan;
+	MakeBuildingPattern(&sFeatures, &sPattern);
+	GetFacadeKinds(&sPattern, CS_South, auiKinds);
+	AssertTrue(cFacades.HasFan(auiKinds));
+	psFacade = cFacades.Find(auiKinds);
+	memcpy(&sBefore, psFacade, sizeof(SFacade));
+
+	//The lower level's upper row is the fan's middle: what's there was on the upper one, or straight below.
+	cFacades.TurnFans(FAN_TURNS / 4);
+	iChanged = 0;
+	for (i = 0; i < FACADE_WIDTH * FACADE_HEIGHT; i++)
+	{
+		iChanged += (psFacade->asPixels[i] != sBefore.asPixels[i]) ? 1 : 0;
+	}
+	AssertTrue((iChanged > 200) && (iChanged < 400));
+	AssertTrue(psFacade->asPixels[(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20] == sBefore.asPixels[(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20]);
+	AssertInt((int32)(sBefore.asPixels[23] & 0xff), (int32)(psFacade->asPixels[32] & 0xff));
+	AssertInt((int32)((sBefore.asPixels[23] >> 8) & 0xff) - 10, (int32)((psFacade->asPixels[32] >> 8) & 0xff));
+	cFacades.TurnFans(0);
+	AssertInt(0, memcmp(&sBefore, psFacade, sizeof(SFacade)));
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestFacades(void)
@@ -459,6 +514,7 @@ void TestFacades(void)
 
 	TestFacadeWalls();
 	TestPaintedGround();
+	TestPaintedFans();
 	TestFenceSeenThrough();
 	TestFacadeSheets();
 	TestPaletteChosen();

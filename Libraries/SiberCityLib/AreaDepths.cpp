@@ -116,3 +116,22 @@ int32 CAreaDepths::GetWidth(void) const { return miWidth; }
 int32 CAreaDepths::GetHeight(void) const { return miHeight; }
 int32 CAreaDepths::Get(int32 x, int32 y) { return *maiDepths.Get((size)y * miWidth + x); }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a pixel of a picture that was added there is what's seen, and not
+// something in front of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaDepths::IsSeen(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, int32 x, int32 y)
+{
+	uint16	uiDepth;
+
+	if ((iLeft + x < 0) || (iTop + y < 0) || (iLeft + x >= miWidth) || (iTop + y >= miHeight))
+	{
+		return false;
+	}
+	uiDepth = macPictures.Get(uiPicture)->Get(x, y);
+	return (uiDepth != 0) && (Get(iLeft + x, iTop + y) == iDepth + uiDepth - 1);
+}
+

@@ -22,14 +22,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __AREA_MOVERS_H__
 #include "CityArea.h"
 #include "PeoplePictures.h"
+#include "PlumePictures.h"
 #include "VehiclePictures.h"
 
 
-//Someone or a vehicle in the area, as it's to be drawn.
+//Someone, a vehicle or a plume in the area, as it's to be drawn.
 struct SAreaMover
 {
 	CColourPicture*	pcPicture;
-	CDepthPicture*	pcDepths;	//A vehicle's, or NULL: a person is all as near as their feet.
+	CDepthPicture*	pcDepths;	//A vehicle's, or NULL: anything else is all as near as what it stands on.
 	SInt32Vec2		sCorner;	//Where the picture's upper left is on the area.
 	int32			iDepth;		//As CAreaDepths'.
 };
@@ -44,7 +45,7 @@ struct SCoveredPixel
 };
 
 
-//What moves in a city, its people and its vehicles, drawn over a picture of an area of it, behind whatever is in front of
+//What moves in a city, its people, its vehicles, steam and flames, drawn over a picture of an area of it, behind whatever is in front of
 //them.  Only the pixels they cover are kept, and put back before they're drawn again, so the area itself is still drawn
 //only once.
 class CAreaMovers
@@ -52,12 +53,19 @@ class CAreaMovers
 protected:
 	CPeoplePictures					mcPeople;
 	CVehiclePictures				mcVehicles;
+	CPlumePictures					mcPlumes;
+	CPropPictures*					mpcProps;
+	CPropTable*						mpcShapes;
+	size							muiFirstProp;	//Of the store's pictures.
+	bool							mbPlumes;
 	CArrayTemplate<SAreaMover>		masSeen;		//The farthest first.
 	CArrayTemplate<SCoveredPixel>	masCovered;
 
 public:
 	void	Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szDirectory);
 	void	Kill(void);
+
+	void	SetPlumes(bool bPlumes);
 
 	void	Forget(void);
 	void	Erase(Ptr<CImage> pImage);
@@ -67,6 +75,7 @@ public:
 protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic);
+	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover);
 	bool	IsNear(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 };

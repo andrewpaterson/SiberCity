@@ -75,6 +75,10 @@ public:
 	CPropPictures*	GetPropPictures(void);
 	const SBoardPalette*	GetPalette(EBoard eBoard);
 	bool			IsFinished(size uiPicture);
+	bool			IsGround(size uiPicture);
+	bool			HasWall(size uiPicture);
+	bool			HasFan(size uiPicture);
+	void			DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn);
 	size			NumFinished(void);
 	const char*		GetProblems(void);
 
@@ -94,7 +98,7 @@ protected:
 	void			ChoosePalette(void);
 	void			MakeBoardPictures(EBoard eBoard);
 	bool			LoadFinished(size uiPicture);
-	bool			IsGround(size uiPicture);
+	void			GetSides(size uiPicture, uint16* puiEast, uint16* puiSouth);
 	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture);
 	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);
 	bool			WriteText(const char* szName, CChars* psz);

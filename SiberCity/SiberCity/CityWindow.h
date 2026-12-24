@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_WINDOW_H__
 #include "InputLib/Input.h"
 #include "InputLib/NativeInput.h"
+#include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
@@ -73,6 +74,7 @@ protected:
 	CPictureStore				mcStore;
 	CCitySimulation				mcSimulation;
 	CAreaMovers					mcMovers;
+	CAreaChanges					mcChanges;
 	Ptr<CWindow>				mpWindow;
 	Ptr<CFontColours>			mpFontColours;
 	Ptr<CWindowTheme>			mpTheme;

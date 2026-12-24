@@ -497,6 +497,66 @@ void CPictureStore::DrawGuideOf(CColourPicture* pcDest, size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a picture's two sides that can be seen are of.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::GetSides(size uiPicture, uint16* puiEast, uint16* puiSouth)
+{
+	SCityPicture*	psPicture;
+	SFinePattern	sTurned;
+
+	psPicture = mpcList->Get(uiPicture);
+	TurnPattern(&sTurned, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn);
+	GetFacadeKinds(&sTurned, CS_East, puiEast);
+	GetFacadeKinds(&sTurned, CS_South, puiSouth);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one of a building's painted walls can be seen in it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::HasWall(size uiPicture)
+{
+	uint16	auiEast[PATTERN_SIZE * PATTERN_SIZE];
+	uint16	auiSouth[PATTERN_SIZE * PATTERN_SIZE];
+
+	GetSides(uiPicture, auiEast, auiSouth);
+	return (mcFacades.Find(auiEast) != NULL) || (mcFacades.Find(auiSouth) != NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a painted fan can be seen in it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::HasFan(size uiPicture)
+{
+	uint16	auiEast[PATTERN_SIZE * PATTERN_SIZE];
+	uint16	auiSouth[PATTERN_SIZE * PATTERN_SIZE];
+
+	GetSides(uiPicture, auiEast, auiSouth);
+	return !masPictures.Get(uiPicture)->bFinished && (mcFacades.HasFan(auiEast) || mcFacades.HasFan(auiSouth));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The picture with its fan turned, iTurn of FAN_TURNS.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn)
+{
+	mcFacades.TurnFans(iTurn);
+	DrawGuideOf(pcDest, uiPicture);
+	mcFacades.TurnFans(0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How near what a picture shows is.  A finished one is taken to be of the
 // same shape as its guide.
 //

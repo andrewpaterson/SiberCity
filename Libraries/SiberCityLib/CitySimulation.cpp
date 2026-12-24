@@ -52,6 +52,7 @@ void CCitySimulation::Init(void)
 	miDay = 1;
 	miMinute = 0;
 	miTick = 0;
+	miTicks = 0;
 	for (i = 0; i < PD_Max; i++)
 	{
 		auiDoing[i] = 0;
@@ -112,6 +113,7 @@ void CCitySimulation::Make(CCityMaker* pcCity, int32 iMinute, size uiMost, size 
 size CCitySimulation::NumPeople(void) const { return masPeople.NumElements(); }
 SCityPerson* CCitySimulation::GetPerson(size uiPerson) { return masPeople.Get(uiPerson); }
 CCityTraffic* CCitySimulation::GetTraffic(void) { return &mcTraffic; }
+int32 CCitySimulation::GetTicks(void) const { return miTicks; }
 size CCitySimulation::NumDoing(EPersonDoing eDoing) const { return auiDoing[eDoing]; }
 int32 CCitySimulation::GetDay(void) const { return miDay; }
 int32 CCitySimulation::GetMinute(void) const { return miMinute; }
@@ -464,6 +466,7 @@ void CCitySimulation::Tick(void)
 	TellTraffic();
 	mcTraffic.Tick();
 
+	miTicks++;
 	miTick++;
 	if (miTick == SIMULATION_TICKS_IN_MINUTE)
 	{

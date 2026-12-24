@@ -82,6 +82,7 @@ protected:
 	int32							miDay;			//From 1.
 	int32							miMinute;		//Of the day.
 	int32							miTick;			//Of the minute.
+	int32							miTicks;		//Since it was made.
 	size							auiDoing[PD_Max];
 
 public:
@@ -95,6 +96,7 @@ public:
 	SCityPerson*	GetPerson(size uiPerson);
 	size			NumDoing(EPersonDoing eDoing) const;
 	CCityTraffic*	GetTraffic(void);
+	int32			GetTicks(void) const;
 	int32			GetDay(void) const;
 	int32			GetMinute(void) const;
 	void			AppendTime(CChars* pszDest) const;

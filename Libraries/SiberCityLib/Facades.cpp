@@ -18,6 +18,7 @@ You should have received a copy of the GNU General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <math.h>
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "Guide.h"
@@ -48,6 +49,28 @@ static const SFacadeStorey	gasFacadeStoreys[FACADE_SHEET_ACROSS * FACADE_SHEET_D
 	{WO_Door,		WF_Dark},
 	{WO_Shutter,	WF_Dark},
 	{WO_Shutter,	WF_Dark},
+};
+
+
+//Where each style's fan was painted: its middle from the upper left of the storey, and how far its blades reach.
+struct SFanPlace
+{
+	const char*		szStyle;
+	float			fX;
+	float			fY;
+	float			fRadius;
+};
+
+
+static const SFanPlace		gasFanPlaces[] =
+{
+	{"concrete slab",	22.5f,	48.0f,	14.0f},
+	{"rusted sheet",	20.5f,	47.5f,	12.5f},
+	{"riveted panels",	18.0f,	48.5f,	15.0f},
+	{"panel block",		21.5f,	47.5f,	16.0f},
+	{"glazed tile",		20.0f,	48.0f,	11.5f},
+	{"sheet steel",		18.5f,	49.0f,	14.0f},
+	{"armoured hall",	19.5f,	48.0f,	11.5f},
 };
 
 
@@ -215,6 +238,7 @@ void CFacades::Init(const char* szDirectory)
 {
 	masFacades.Init();
 	masGrounds.Init();
+	masFans.Init();
 	if (szDirectory != NULL)
 	{
 		AddSheets(szDirectory);
@@ -257,6 +281,7 @@ void CFacades::AddSheets(const char* szDirectory)
 //////////////////////////////////////////////////////////////////////////
 void CFacades::Kill(void)
 {
+	masFans.Kill();
 	masGrounds.Kill();
 	masFacades.Kill();
 }
@@ -309,12 +334,15 @@ void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pcPainted)
 	SFacade			sFacade;
 	SInt32Vec2		sPlace;
 	size			ui;
+	size			auiLevels[2];
 	int32			iLevel;
 	int32			x;
 	int32			y;
 
 	for (ui = 0; ui < FACADE_SHEET_ACROSS * FACADE_SHEET_DOWN; ui++)
 	{
+		auiLevels[0] = SIZE_MAX;
+		auiLevels[1] = SIZE_MAX;
 		for (iLevel = 0; iLevel < 2; iLevel++)
 		{
 			MakeFacadePattern(&sPattern, uiStyle, &gasFacadeStoreys[ui], iLevel == 1);
@@ -329,7 +357,111 @@ void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pcPainted)
 						sFacade.asPixels[y * FACADE_WIDTH + x] = pcPainted->Get(sPlace.x + x, sPlace.y + y) | COLOUR_BLACK;
 					}
 				}
+				auiLevels[iLevel] = masFacades.NumElements();
 				masFacades.Add(&sFacade);
+			}
+		}
+		if ((gasFacadeStoreys[ui].eFront == WF_Fan) && (auiLevels[0] != SIZE_MAX) && (auiLevels[1] != SIZE_MAX))
+		{
+			AddFan(uiStyle, auiLevels[0], auiLevels[1]);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// None is if it isn't known where the style's was painted.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::AddFan(uint8 uiStyle, size uiLower, size uiUpper)
+{
+	SPaintedFan	sFan;
+	size		ui;
+
+	for (ui = 0; ui < sizeof(gasFanPlaces) / sizeof(SFanPlace); ui++)
+	{
+		if (strcmp(gasFanPlaces[ui].szStyle, gasBuildingStyles[uiStyle].szName) == 0)
+		{
+			sFan.auiFacades[0] = uiLower;
+			sFan.auiFacades[1] = uiUpper;
+			sFan.fX = gasFanPlaces[ui].fX;
+			sFan.fY = gasFanPlaces[ui].fY;
+			sFan.fRadius = gasFanPlaces[ui].fRadius;
+			memcpy(sFan.aasPixels[0], masFacades.Get(uiLower)->asPixels, sizeof(sFan.aasPixels[0]));
+			memcpy(sFan.aasPixels[1], masFacades.Get(uiUpper)->asPixels, sizeof(sFan.aasPixels[1]));
+			masFans.Add(&sFan);
+			return;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a side is one that a painted fan is on.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFacades::HasFan(const uint16* puiKinds)
+{
+	const SFacade*	psFacade;
+	size			ui;
+
+	psFacade = Find(puiKinds);
+	for (ui = 0; (psFacade != NULL) && (ui < masFans.NumElements()); ui++)
+	{
+		if ((psFacade == masFacades.Get(masFans.Get(ui)->auiFacades[0])) || (psFacade == masFacades.Get(masFans.Get(ui)->auiFacades[1])))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Turns every fan's blades on the walls, clockwise and iTurn of FAN_TURNS
+// from how they were painted, for walls drawn after it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::TurnFans(int32 iTurn)
+{
+	SPaintedFan*	psFan;
+	SFacade*		psFacade;
+	float			fCos;
+	float			fSin;
+	float			fX;
+	float			fY;
+	size			ui;
+	int32			iLevel;
+	int32			iFromX;
+	int32			iFromY;
+	int32			x;
+	int32			y;
+
+	fCos = cosf((float)iTurn * 6.2831853f / (float)FAN_TURNS);
+	fSin = sinf((float)iTurn * 6.2831853f / (float)FAN_TURNS);
+	for (ui = 0; ui < masFans.NumElements(); ui++)
+	{
+		psFan = masFans.Get(ui);
+		for (iLevel = 0; iLevel < 2; iLevel++)
+		{
+			psFacade = masFacades.Get(psFan->auiFacades[iLevel]);
+			memcpy(psFacade->asPixels, psFan->aasPixels[iLevel], sizeof(psFacade->asPixels));
+			for (y = 0; (iTurn != 0) && (y < FACADE_HEIGHT); y++)
+			{
+				for (x = 0; x < FACADE_WIDTH; x++)
+				{
+					fX = (float)x + 0.5f - psFan->fX;
+					fY = (float)(y + ((iLevel == 0) ? FACADE_HEIGHT : 0)) + 0.5f - psFan->fY;
+					if (fX * fX + fY * fY < psFan->fRadius * psFan->fRadius)
+					{
+						iFromX = (int32)floorf(psFan->fX + fX * fCos + fY * fSin);
+						iFromY = (int32)floorf(psFan->fY + fY * fCos - fX * fSin);
+						psFacade->asPixels[y * FACADE_WIDTH + x] = psFan->aasPixels[(iFromY < FACADE_HEIGHT) ? 1 : 0][(iFromY % FACADE_HEIGHT) * FACADE_WIDTH + iFromX];
+					}
+				}
 			}
 		}
 	}

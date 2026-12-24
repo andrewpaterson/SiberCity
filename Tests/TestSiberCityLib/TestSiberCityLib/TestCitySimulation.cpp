@@ -437,6 +437,7 @@ void TestAreaMovers(void)
 	psPerson = cSimulation.GetPerson(0);
 	cPictures.Init(NULL);
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	cMovers.SetPlumes(false);
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160, BD_Max);
 	sKeep.Init(4, 4);
 

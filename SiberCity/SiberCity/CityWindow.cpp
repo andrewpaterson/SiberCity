@@ -70,6 +70,7 @@ void CCityWindow::Init(void)
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, NULL);
 	mcSimulation.Init();
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, NULL);
+	mcChanges.Init(&mcMaker.mcGrid, &mcStore);
 	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
 	miLevels = CITY_WINDOW_ALL_LEVELS;
 	miStartMinute = CITY_WINDOW_START_MINUTE;
@@ -252,6 +253,7 @@ void CCityWindow::Free(void)
 	{
 		mcComponentInput.Kill();
 	}
+	mcChanges.Kill();
 	mcMovers.Kill();
 	mcSimulation.Kill();
 	mcStore.Kill();
@@ -361,6 +363,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 void CCityWindow::ShowMovers(void)
 {
 	mcMovers.Erase(mpShown);
+	mcChanges.Draw(mpShown, mcSimulation.GetTraffic(), mcSimulation.GetTicks());
 	mcMovers.Draw(mpShown, mpArea, &mcSimulation);
 	mpShown->Changed();
 	mpAreaCanvas->Invalidate();
@@ -376,6 +379,7 @@ void CCityWindow::ShowMovers(void)
 void CCityWindow::MakeCity(void)
 {
 	mpArea = NULL;
+	mcChanges.Kill();
 	mcMovers.Kill();
 	mcSimulation.Kill();
 	mcStore.Kill();
@@ -384,6 +388,7 @@ void CCityWindow::MakeCity(void)
 	mcSimulation.Init();
 	mcSimulation.Make(&mcMaker, miStartMinute);
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
+	mcChanges.Init(&mcMaker.mcGrid, &mcStore);
 	ShowArea();
 }
 
@@ -408,6 +413,7 @@ void CCityWindow::ShowArea(void)
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
 	mpShown = mpAreaDraw->GetCel()->GetSourceImage();
 	mcMovers.Forget();
+	mcChanges.Find(mpArea);
 	ShowMovers();
 	MarkMap();
 	ShowStatus();

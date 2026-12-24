@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageAccessor.h"
 #include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageChannel.h"
+#include "AreaChanges.h"
 #include "AreaMovers.h"
 
 
@@ -38,6 +39,11 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 {
 	mcPeople.Init(szDirectory);
 	mcVehicles.Init(pcGrid->GetPropTable(), pcStore->GetPropPictures());
+	mcPlumes.Init();
+	mpcProps = pcStore->GetPropPictures();
+	mpcShapes = pcGrid->GetPropTable();
+	muiFirstProp = pcStore->NumPatternPictures();
+	mbPlumes = true;
 	masSeen.Init();
 	masCovered.Init();
 }
@@ -51,6 +57,7 @@ void CAreaMovers::Kill(void)
 {
 	masCovered.Kill();
 	masSeen.Kill();
+	mcPlumes.Kill();
 	mcVehicles.Kill();
 	mcPeople.Kill();
 }
@@ -58,11 +65,22 @@ void CAreaMovers::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many people and vehicles were in the area when they were last drawn,
+// How many people, vehicles and plumes were in the area when they were last drawn,
 // those behind something too.
 //
 //////////////////////////////////////////////////////////////////////////
 size CAreaMovers::NumSeen(void) const { return masSeen.NumElements(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether steam and flames are drawn: they are unless this says not.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::SetPlumes(bool bPlumes)
+{
+	mbPlumes = bPlumes;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -217,6 +235,51 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The steam of vents, but not of all of those on roofs, and the flames of
+// some of the oil drums.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
+{
+	const SPropShape*	psShape;
+	SAreaPicture*		psShown;
+	SPropPicture*		psProp;
+	SAreaMover			sMover;
+	SInt32Vec3			sTop;
+	SInt32Vec2			sPlace;
+	uint32				uiOwn;
+	size				ui;
+	bool				bFlame;
+
+	sMover.pcDepths = NULL;
+	for (ui = 0; mbPlumes && (ui < pArea->NumShown()); ui++)
+	{
+		psShown = pArea->GetShown(ui);
+		if (psShown->uiPicture < muiFirstProp)
+		{
+			continue;
+		}
+		psProp = mpcProps->Get(psShown->uiPicture - muiFirstProp);
+		uiOwn = GetOwnNumber(psShown);
+		bFlame = psProp->uiProp == PR_OilDrum;
+		if ((psProp->uiProp != PR_SteamVent) && ((psProp->uiProp != PR_RoofVent) || (uiOwn % 3 != 0)) && (!bFlame || (uiOwn % 3 != 0)))
+		{
+			continue;
+		}
+		psShape = mpcShapes->Get(psProp->uiProp);
+		sTop.Init(psShape->asSizes[psProp->uiTurn].x / 2, psShape->asSizes[psProp->uiTurn].y / 2, psShape->iHeight);
+		sPlace = GetFineScreenPlace(sTop);
+		sPlace.Init(psShown->sPlace.x + sPlace.x - psProp->sCorner.x, psShown->sPlace.y + sPlace.y - psProp->sCorner.y);
+		sMover.pcPicture = bFlame ? mcPlumes.GetFlame((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % FLAME_FRAMES) : mcPlumes.GetSteam((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % STEAM_FRAMES);
+		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + (bFlame ? 3 : 1));
+		sMover.iDepth = psShown->iDepth + (sTop.x + sTop.y) * DEPTH_UNITS;
+		AddMover(pArea, &sMover);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Onto the area's picture or a copy of it in another order of colours,
 // that nothing is drawn over.
 //
@@ -229,7 +292,9 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	ARGB32			sPixel;
 	uint8			auiColour[4];
 	size			ui;
+	uint32			uiThick;
 	int32			iDepth;
+	int32			i;
 	int32			iX;
 	int32			iY;
 	int32			x;
@@ -238,6 +303,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	masSeen.ReInit();
 	FindPeople(pArea, pcSimulation);
 	FindVehicles(pArea, pcSimulation->GetTraffic());
+	FindPlumes(pArea, pcSimulation->GetTicks());
 	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
 	sCovered.auiColour[3] = 0;
 	auiColour[3] = 0;
@@ -262,9 +328,11 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 					sCovered.uiY = (uint16)iY;
 					pcColour->Get(iX, iY, sCovered.auiColour);
 					masCovered.Add(&sCovered);
-					auiColour[0] = (uint8)(sPixel & 0xff);
-					auiColour[1] = (uint8)((sPixel >> 8) & 0xff);
-					auiColour[2] = (uint8)((sPixel >> 16) & 0xff);
+					uiThick = sPixel >> 24;
+					for (i = 0; i < 3; i++)
+					{
+						auiColour[i] = (uint8)((((sPixel >> (8 * i)) & 0xff) * uiThick + sCovered.auiColour[i] * (255 - uiThick)) / 255);
+					}
 					pcColour->Set(iX, iY, auiColour);
 				}
 			}
