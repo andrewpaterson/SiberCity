@@ -36,6 +36,20 @@ const SGroundSlab	gasGroundSlabs[] =
 	{FK_Asphalt,	"mended asphalt slab",	10},
 	{FK_Concrete,	"yard slab",			68},
 	{FK_Concrete,	"stained yard slab",	32},
+
+	{FK_Cobble,		"cobble slab",			70},
+	{FK_Cobble,		"wet cobble slab",		30},
+	{FK_Earth,		"waste ground slab",	60},
+	{FK_Earth,		"rubble ground slab",	40},
+
+	//Roofs'.
+	{FK_RoofingFelt,	"roofing felt slab",			80},
+	{FK_RoofingFelt,	"patched roofing felt slab",	20},
+	{FK_RoofGravel,		"roof gravel slab",				72},
+	{FK_RoofGravel,		"walked roof gravel slab",		28},
+	{FK_CorrugatedSteel,	"steel roof slab",			100},
+	{FK_CapsuleShell,	"plain shell roof slab",		80},
+	{FK_CapsuleShell,	"shell roof slab",				20},
 };
 
 
@@ -144,6 +158,17 @@ bool CGroundSlabs::HasSlabs(uint16 uiKind)
 		}
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's laid on buildings too, and not only on the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundSlabs::IsRoof(uint16 uiKind)
+{
+	return (uiKind == FK_RoofingFelt) || (uiKind == FK_RoofGravel) || (uiKind == FK_CorrugatedSteel) || (uiKind == FK_CapsuleShell);
 }
 
 

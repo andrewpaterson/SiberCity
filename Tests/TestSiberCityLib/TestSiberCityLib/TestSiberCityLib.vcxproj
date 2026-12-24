@@ -89,6 +89,7 @@
     <ClCompile Include="TestPictures.cpp" />
     <ClCompile Include="TestPictureScreen.cpp" />
     <ClCompile Include="TestPropPictures.cpp" />
+    <ClCompile Include="TestPropGroups.cpp" />
     <ClCompile Include="TestProps.cpp" />
     <ClCompile Include="TestVehicleColours.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />

@@ -951,7 +951,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 		{
 			return;		//What stood here would be drawn over the wall in front of it.
 		}
-		psDest->uiThing = (iChance < 12) ? RT_AirConditioner : ((iChance < 20) ? RT_Vent : RT_None);
+		psDest->uiThing = (iChance < 5) ? RT_AirConditioner : ((iChance < 10) ? RT_Vent : RT_None);
 		return;
 	}
 	if (psDest->uiWalls == 0)
@@ -965,15 +965,15 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 		{
 			psDest->uiThing = RT_Antenna;
 		}
-		else if (iChance < 12)
+		else if (iChance < 4)
 		{
 			psDest->uiThing = (uint8)gasLotPlans[psLot->eUse].eRoof;
 		}
-		else if (iChance < 18)
+		else if (iChance < 7)
 		{
 			psDest->uiThing = RT_AirConditioner;
 		}
-		else if (iChance < 20)
+		else if (iChance < 8)
 		{
 			psDest->uiThing = RT_Dish;
 		}

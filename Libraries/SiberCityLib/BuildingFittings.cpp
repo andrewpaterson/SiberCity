@@ -45,6 +45,7 @@ void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuilding
 	mpcLayout = pcLayout;
 	mpcBuildings = pcBuildings;
 	mpcGrid = pcGrid;
+	mcPlacer.Init(pcGrid);
 	mpsLot = NULL;
 	mpsBuilding = NULL;
 }
@@ -58,6 +59,7 @@ void CBuildingFittings::Kill(void)
 {
 	mpsBuilding = NULL;
 	mpsLot = NULL;
+	mcPlacer.Kill();
 	mpcGrid = NULL;
 	mpcBuildings = NULL;
 	mpcLayout = NULL;
@@ -194,85 +196,7 @@ bool CBuildingFittings::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, i
 	{
 		return false;
 	}
-	return Put(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// In the game cell where it usually is, with its lowest at a height of the
-// city's.  False if something is there.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn)
-{
-	const SPropShape*	psShape;
-	SInt32Vec3			sPlace;
-	int32				iUp;
-
-	psShape = mpcGrid->GetPropTable()->Get(uiProp);
-	sPlace.Init(x * PATTERN_SIZE + psShape->asHomes[uiTurn].x, y * PATTERN_SIZE + psShape->asHomes[uiTurn].y, iHeight);
-	iUp = iHeight - mpcGrid->GetBase(x, y);
-	if (mpcGrid->GetSlope(x, y) != SLOPE_FLAT)
-	{
-		iUp -= (GetGroundRise(mpcGrid->GetSlope(x, y), (uint8)(psShape->asHomes[uiTurn].x * 2 + psShape->asSizes[uiTurn].x), (uint8)(psShape->asHomes[uiTurn].y * 2 + psShape->asSizes[uiTurn].y)) + 8) >> 4;
-	}
-	if ((iUp < 0) || ((iUp >> PATTERN_SHIFT) + PROP_LEVELS >= CITY_LEVELS_MAX) || !HasRoom(x, y, sPlace, uiProp, uiTurn))
-	{
-		return false;
-	}
-	sPlace.Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, iUp & (PATTERN_SIZE - 1));
-	mpcGrid->AddProp(x, y, iUp >> PATTERN_SHIFT, sPlace, uiProp, uiTurn);
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether none of its fine cells is in the city or in another prop.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::HasRoom(int32 x, int32 y, SInt32Vec3 sPlace, uint16 uiProp, uint8 uiTurn)
-{
-	const SPropShape*	psShape;
-	const SPropShape*	psOther;
-	SCityProp*			psProp;
-	SInt32Vec3			sOther;
-	size				uiProps;
-	uint8				uiOtherTurn;
-	bool				bNear;
-	int32				i;
-	int32				j;
-	int32				z;
-
-	psShape = mpcGrid->GetPropTable()->Get(uiProp);
-	bNear = false;
-	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
-	{
-		psOther = mpcGrid->GetPropTable()->Get(psProp->uiProp);
-		uiOtherTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
-		sOther = mpcGrid->GetPropPlace(x, y, psProp);
-		bNear = bNear || ((sPlace.x < sOther.x + psOther->asSizes[uiOtherTurn].x) && (sOther.x < sPlace.x + psShape->asSizes[uiTurn].x) &&
-			(sPlace.y < sOther.y + psOther->asSizes[uiOtherTurn].y) && (sOther.y < sPlace.y + psShape->asSizes[uiTurn].y) &&
-			(sPlace.z < sOther.z + psOther->iHeight) && (sOther.z < sPlace.z + psShape->iHeight));
-		psProp++;
-	}
-
-	for (z = 0; z < psShape->iHeight; z++)
-	{
-		for (j = 0; j < psShape->asSizes[uiTurn].y; j++)
-		{
-			for (i = 0; i < psShape->asSizes[uiTurn].x; i++)
-			{
-				if ((mpcGrid->GetPropTable()->GetKind(uiProp, uiTurn, i, j, z) != FK_Air) &&
-					((mpcGrid->GetPatternKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != FK_Air) || (bNear && (mpcGrid->GetPropKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != FK_Air))))
-				{
-					return false;
-				}
-			}
-		}
-	}
-	return true;
+	return mcPlacer.Put(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide));
 }
 
 
@@ -615,15 +539,15 @@ void CBuildingFittings::PutWorks(void)
 			{
 				mpcBuildings->GetFeatures(x, y, mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY, &sFeatures);
 				iHeight = mpcGrid->GetGroundHeight(x, y) + mpcBuildings->GetStoreys(x, y) * STOREY_HEIGHT + 2;
-				if ((sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && Put(x, y, iHeight, PR_Chimney, CS_North))
+				if ((sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && mcPlacer.Put(x, y, iHeight, PR_Chimney, CS_North))
 				{
-					Put(x, y, iHeight + mpcGrid->GetPropTable()->Get(PR_Chimney)->iHeight, PR_Chimney, CS_North);
+					mcPlacer.Put(x, y, iHeight + mpcGrid->GetPropTable()->Get(PR_Chimney)->iHeight, PR_Chimney, CS_North);
 					iChimneys--;
 				}
 			}
 			else if ((mpcBuildings->GetStoreys(x, y) == 0) && (iTanks > 0) && (iChance < 12) && !mpcBuildings->IsWay(x, y))
 			{
-				iTanks -= Put(x, y, mpcGrid->GetGroundHeight(x, y) + 2, PR_Tank, CS_North) ? 1 : 0;
+				iTanks -= mcPlacer.Put(x, y, mpcGrid->GetGroundHeight(x, y) + 2, PR_Tank, CS_North) ? 1 : 0;
 			}
 		}
 	}
@@ -686,18 +610,15 @@ void CBuildingFittings::Cross(size uiRoad)
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp)
 {
-	const SPropShape*	psShape;
-	SInt32Vec2			sPlace;
-	SInt32Vec3			sFine;
-	uint8				uiTurn;
-	int32				iWidth;
-	int32				iHeight;
-	int32				iAcross;
-	int32				iPass;
+	SInt32Vec2	sPlace;
+	uint8		uiTurn;
+	int32		iWidth;
+	int32		iHeight;
+	int32		iAcross;
+	int32		iPass;
 
 	iWidth = psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth();
 	uiTurn = psRoad->bAlongX ? CS_East : CS_North;
-	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	iHeight = 0;
 	for (iPass = 0; iPass < 2; iPass++)
 	{
@@ -718,15 +639,14 @@ bool CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 			}
 			else if (iPass == 0)
 			{
-				sFine.Init(sPlace.x * PATTERN_SIZE + psShape->asHomes[uiTurn].x, sPlace.y * PATTERN_SIZE + psShape->asHomes[uiTurn].y, iHeight);
-				if (!HasRoom(sPlace.x, sPlace.y, sFine, uiProp, uiTurn))
+				if (!mcPlacer.CanPut(sPlace.x, sPlace.y, iHeight, uiProp, uiTurn))
 				{
 					return false;
 				}
 			}
 			else
 			{
-				Put(sPlace.x, sPlace.y, iHeight, uiProp, uiTurn);
+				mcPlacer.Put(sPlace.x, sPlace.y, iHeight, uiProp, uiTurn);
 			}
 		}
 	}

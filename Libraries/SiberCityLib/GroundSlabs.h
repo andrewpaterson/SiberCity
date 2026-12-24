@@ -46,7 +46,7 @@ struct SSlabPart
 };
 
 
-//Ground painted over 3 by 3 game cells at once, several ways for a kind, so that a road isn't one tile repeated.  Which a
+//Ground and roofs painted over 3 by 3 game cells at once, several ways for a kind, so that a road isn't one tile repeated.  Which a
 //game cell shows is by its place alone: the city's patterns say only what kind the ground is, and need be no more of them.
 //
 //A kind that not every one of its slabs is painted for has none, and is one tile as CFacades has it.
@@ -60,6 +60,7 @@ public:
 	void			Kill(void);
 
 	bool			HasSlabs(uint16 uiKind);
+	bool			IsRoof(uint16 uiKind);
 	size			Find(uint16 uiKind, int32 x, int32 y);
 	const ARGB32*	Get(size uiPart);
 	size			NumParts(void) const;

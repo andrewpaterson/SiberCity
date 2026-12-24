@@ -87,6 +87,7 @@ public:
 	const char*			GetProblems(void);
 
 	size				NumThings(void) const;
+	SPropThing*			GetThing(size uiThing);
 	void				GetFileName(CChars* pszDest, const char* szFolder, size uiThing);
 	void				PlanSheet(SPropSheet* psDest, size uiThing);
 	void				DrawSheet(CColourPicture* pcDest, size uiThing);

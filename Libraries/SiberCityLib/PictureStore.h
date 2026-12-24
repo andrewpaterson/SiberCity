@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __PICTURE_STORE_H__
 #define __PICTURE_STORE_H__
 #include "Facades.h"
+#include "BoardWeaver.h"
 #include "GroundSlabs.h"
 #include "Guide.h"
 #include "PictureList.h"
@@ -37,6 +38,7 @@ struct SStoredPicture
 {
 	CColourPicture	cColours;			//As it was painted, or its guide.
 	CBoardPicture	acPictures[BD_Max];	//The same in each board's colours.
+	bool			abWoven[BD_Max];	//Each of those has been made.
 	bool			bFinished;			//It's not a guide.
 };
 
@@ -50,9 +52,11 @@ struct SSlabPicture
 
 
 //The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.  After those
-//are the props' (CPropPictures), whether or not the city has any of them.
+//are the props' (CPropPictures), whether or not the city has any of them.  They're put into a board's colours when they're
+//first asked for in those.
 //
-//Last are the pictures of ground with a slab's part on it, one for each picture and part that come together in the city.
+//Last are the pictures of ground and roofs with a slab's part on them, one for each picture and part that come together in
+//the city.  There are thousands and few are ever seen, so each is drawn when it's first asked for.
 //Only FindShownCell gives one of these; FindCell gives the list's.
 //
 //A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
@@ -67,7 +71,9 @@ protected:
 	CPropPictures						mcProps;
 	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them, as mcProps has, and then as masSlabPictures.
 	SBoardPalette						msPalette;		//The HCP65's, chosen from the pictures and the people's.
-	bool								mbPalette;		//It has been, and the pictures are in it.
+	bool								mbPalette;		//It has been chosen.
+	CBoardWeaver						macWeavers[BD_Max];
+	bool								mabWeavers[BD_Max];	//Each of those has been started.
 	CFacades							mcFacades;		//The guides' painted walls and ground.
 	CGroundSlabs						mcSlabs;
 	CArrayTemplate<SSlabPicture>		masSlabPictures;
@@ -115,7 +121,9 @@ public:
 
 protected:
 	void			ChoosePalette(void);
-	void			MakeBoardPictures(EBoard eBoard);
+	void			InitStored(SStoredPicture* psStored);
+	void			WeavePicture(size uiPicture, EBoard eBoard);
+	void			DrawSlabPicture(size uiPicture);
 	bool			LoadFinished(size uiPicture);
 	void			MakeSlabPictures(void);
 	uint16			FindSlabKind(size uiPicture);

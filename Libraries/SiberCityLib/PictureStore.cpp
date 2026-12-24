@@ -46,6 +46,7 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	for (ui = 0; ui < pcList->NumPictures(); ui++)
 	{
 		psStored = masPictures.Get(ui);
+		InitStored(psStored);
 		psStored->cColours.Init();
 		DrawGuideOf(&psStored->cColours, ui);
 		psStored->bFinished = (szDirectory != NULL) && LoadFinished(ui);
@@ -55,6 +56,7 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	for (ui = 0; ui < mcProps.NumPictures(); ui++)
 	{
 		psStored = masPictures.Add();
+		InitStored(psStored);
 		pcProp = &mcProps.Get(ui)->cColours;
 		psStored->cColours.Init(pcProp->GetWidth(), pcProp->GetHeight());
 		psStored->cColours.Draw(pcProp, 0, 0);
@@ -62,7 +64,10 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	}
 	MakeSlabPictures();
 	mbPalette = false;
-	MakeBoardPictures(BD_SFT65);
+	for (ui = 0; ui < BD_Max; ui++)
+	{
+		mabWeavers[ui] = false;
+	}
 }
 
 
@@ -96,10 +101,13 @@ void CPictureStore::MakeSlabPictures(void)
 	{
 		for (x = 0; x < mpcGrid->GetWidth(); x++)
 		{
-			iLevel = mpcGrid->GetGroundLevel(x, y);
-			sPattern = mpcGrid->GetPattern(x, y, iLevel);
-			if (sPattern.uiPattern != PATTERN_AIR)
+			for (iLevel = mpcGrid->GetGroundLevel(x, y); iLevel < mpcGrid->GetLevels(x, y); iLevel++)
 			{
+				sPattern = mpcGrid->GetPattern(x, y, iLevel);
+				if (sPattern.uiPattern == PATTERN_AIR)
+				{
+					continue;
+				}
 				sSlab.uiPicture = GetIndex(FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y)));
 				sSlab.uiPart = FindSlabPart(sSlab.uiPicture, x, y, iLevel);
 				uiKey = GetSlabKey(sSlab.uiPicture, sSlab.uiPart);
@@ -115,13 +123,42 @@ void CPictureStore::MakeSlabPictures(void)
 
 	for (ui = 0; ui < masSlabPictures.NumElements(); ui++)
 	{
-		sSlab = *masSlabPictures.Get(ui);
 		psStored = masPictures.Add();
+		InitStored(psStored);
 		psStored->cColours.Init();
-		mcFacades.LayGround(*mauiSlabKinds.Get(sSlab.uiPicture), mcSlabs.Get(sSlab.uiPart));
-		DrawGuideOf(&psStored->cColours, sSlab.uiPicture);
 		psStored->bFinished = true;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::InitStored(SStoredPicture* psStored)
+{
+	int32	i;
+
+	for (i = 0; i < BD_Max; i++)
+	{
+		psStored->abWoven[i] = false;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawSlabPicture(size uiPicture)
+{
+	SSlabPicture*	psSlab;
+
+	psSlab = masSlabPictures.Get(uiPicture - GetFirstSlab());
+	mcFacades.LayGround(*mauiSlabKinds.Get(psSlab->uiPicture), mcSlabs.Get(psSlab->uiPart));
+	DrawGuideOf(&masPictures.Get(uiPicture)->cColours, psSlab->uiPicture);
 	mcFacades.LayGround(FK_Air, NULL);
 }
 
@@ -129,19 +166,24 @@ void CPictureStore::MakeSlabPictures(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Of what can be seen from above in a picture of the list's, the kind that
-// has slabs.  A finished picture's ground stays as it was painted.
+// has slabs, and the most of it if there are more.  A finished picture's
+// ground stays as it was painted.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CPictureStore::FindSlabKind(size uiPicture)
 {
 	const SFinePattern*	psPattern;
+	int32				aiSeen[FK_Max];
+	uint16				uiBest;
 	uint16				uiKind;
 	int32				x;
 	int32				y;
 	int32				z;
 
+	uiBest = FK_Air;
 	if (!IsFinished(uiPicture))
 	{
+		memset(aiSeen, 0, sizeof(aiSeen));
 		psPattern = mpcGrid->GetPatterns()->Get(mpcList->Get(uiPicture)->uiPattern);
 		for (y = 0; y < PATTERN_SIZE; y++)
 		{
@@ -154,18 +196,19 @@ uint16 CPictureStore::FindSlabKind(size uiPicture)
 				}
 				if (mcSlabs.HasSlabs(uiKind))
 				{
-					return uiKind;
+					aiSeen[uiKind]++;
+					uiBest = ((uiBest == FK_Air) || (aiSeen[uiKind] > aiSeen[uiBest])) ? uiKind : uiBest;
 				}
 			}
 		}
 	}
-	return FK_Air;
+	return uiBest;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// SLAB_NONE for what isn't open ground.
+// SLAB_NONE for what isn't open ground or a roof.
 //
 //////////////////////////////////////////////////////////////////////////
 size CPictureStore::FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel)
@@ -173,7 +216,7 @@ size CPictureStore::FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel)
 	uint16	uiKind;
 
 	uiKind = *mauiSlabKinds.Get(uiPicture);
-	if ((uiKind == FK_Air) || (iLevel != mpcGrid->GetGroundLevel(x, y)) || (mpcGrid->GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR))
+	if ((uiKind == FK_Air) || ((iLevel != mpcGrid->GetGroundLevel(x, y)) && !mcSlabs.IsRoof(uiKind)) || (mpcGrid->GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR))
 	{
 		return SLAB_NONE;
 	}
@@ -230,20 +273,22 @@ void CPictureStore::ChoosePalette(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Into a board's colours.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureStore::MakeBoardPictures(EBoard eBoard)
+void CPictureStore::WeavePicture(size uiPicture, EBoard eBoard)
 {
-	CBoardWeaver	cWeaver;
-	size			ui;
+	SStoredPicture*	psStored;
 
-	cWeaver.Init(GetPalette(eBoard));
-	for (ui = 0; ui < masPictures.NumElements(); ui++)
+	if (!mabWeavers[eBoard])
 	{
-		Get(ui, eBoard)->Init();
-		Get(ui, eBoard)->SetFromColours(GetColours(ui), &cWeaver);
+		mabWeavers[eBoard] = true;
+		macWeavers[eBoard].Init(GetPalette(eBoard));
 	}
-	cWeaver.Kill();
+	psStored = masPictures.Get(uiPicture);
+	psStored->abWoven[eBoard] = true;
+	psStored->acPictures[eBoard].Init();
+	psStored->acPictures[eBoard].SetFromColours(GetColours(uiPicture), &macWeavers[eBoard]);
 }
 
 
@@ -254,15 +299,25 @@ void CPictureStore::MakeBoardPictures(EBoard eBoard)
 void CPictureStore::Kill(void)
 {
 	size	ui;
+	int32	i;
 
 	for (ui = 0; ui < masPictures.NumElements(); ui++)
 	{
-		masPictures.Get(ui)->acPictures[BD_SFT65].Kill();
-		if (mbPalette)
+		for (i = 0; i < BD_Max; i++)
 		{
-			masPictures.Get(ui)->acPictures[BD_HCP65].Kill();
+			if (masPictures.Get(ui)->abWoven[i])
+			{
+				masPictures.Get(ui)->acPictures[i].Kill();
+			}
 		}
 		masPictures.Get(ui)->cColours.Kill();
+	}
+	for (i = 0; i < BD_Max; i++)
+	{
+		if (mabWeavers[i])
+		{
+			macWeavers[i].Kill();
+		}
 	}
 	masPictures.Kill();
 	mcProps.Kill();
@@ -282,7 +337,6 @@ void CPictureStore::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CColourPicture* CPictureStore::GetColours(size uiPicture) { return &masPictures.Get(uiPicture)->cColours; }
 bool CPictureStore::IsFinished(size uiPicture) { return masPictures.Get(uiPicture)->bFinished; }
 size CPictureStore::NumPictures(void) const { return masPictures.NumElements(); }
 size CPictureStore::NumPatternPictures(void) const { return mpcList->NumPictures(); }
@@ -294,8 +348,8 @@ const char* CPictureStore::GetProblems(void) { return mszProblems.Text(); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The SFT65's colours need no palette, so it's NULL.  The HCP65's palette
-// and pictures aren't made until they're first asked for.
+// The SFT65's colours need no palette, so it's NULL.  The HCP65's isn't
+// chosen until it's first asked for.
 //
 //////////////////////////////////////////////////////////////////////////
 const SBoardPalette* CPictureStore::GetPalette(EBoard eBoard)
@@ -308,7 +362,6 @@ const SBoardPalette* CPictureStore::GetPalette(EBoard eBoard)
 	{
 		mbPalette = true;
 		ChoosePalette();
-		MakeBoardPictures(BD_HCP65);
 	}
 	return &msPalette;
 }
@@ -320,8 +373,26 @@ const SBoardPalette* CPictureStore::GetPalette(EBoard eBoard)
 //////////////////////////////////////////////////////////////////////////
 CBoardPicture* CPictureStore::Get(size uiPicture, EBoard eBoard)
 {
-	GetPalette(eBoard);
+	if (!masPictures.Get(uiPicture)->abWoven[eBoard])
+	{
+		WeavePicture(uiPicture, eBoard);
+	}
 	return &masPictures.Get(uiPicture)->acPictures[eBoard];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CColourPicture* CPictureStore::GetColours(size uiPicture)
+{
+	if (HasSlab(uiPicture) && (masPictures.Get(uiPicture)->cColours.GetWidth() == 0))
+	{
+		DrawSlabPicture(uiPicture);
+	}
+	return &masPictures.Get(uiPicture)->cColours;
 }
 
 

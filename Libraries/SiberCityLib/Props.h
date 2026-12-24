@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PROP_LEVELS		3		//As high as a lamp post.
+#define PROP_FOOT		2		//The height of the ground's top, or a floor's or a roof's, in fine cells: what a prop stands on.
 #define PROP_SIGNS		16		//Shops' signs: all one shape, each with its own picture.
 #define PROP_BLADE_SIGNS	4
 #define PROP_TALL_SIGNS		3
@@ -102,6 +103,30 @@ enum EProp
 	PR_CablesAcross,
 	PR_Chimney,			//One goes on another.
 	PR_Tank,
+
+	PR_Boxed,			//The first that's made of the boxes in PropBoxes.cpp, some on more than one game cell.
+	PR_WaterTank = PR_Boxed,
+	PR_BigCooler = PR_WaterTank + 4,
+	PR_ComputerCabinet = PR_BigCooler + 4,
+	PR_Skylight,
+	PR_RoofNeon,
+	PR_RoofNeonCyan = PR_RoofNeon + 2,
+	PR_BigBillboard = PR_RoofNeonCyan + 2,
+	PR_MeshDish = PR_BigBillboard + 2,
+	PR_BarScanner,
+	PR_CradleDish,
+	PR_RadarDome = PR_CradleDish + 4,
+	PR_WhipAerials = PR_RadarDome + 4,
+	PR_CombAerial,
+	PR_LatticeMast,
+	PR_MastTop,
+	PR_DrumRelay,
+	PR_DipoleRing,
+	PR_HomeAerials,
+	PR_RoofHut,
+	PR_RoofPipes,
+	PR_RoofDuct,
+	PR_RoofCoolerRow,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 

@@ -20,10 +20,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include <string.h>
-#include "Props.h"
+#include "PropBoxes.h"
 
 
-static const char*	gaszPropNames[PR_OtherColours] =
+static const char*	gaszPropNames[PR_Boxed] =
 {
 	"lamp post",
 	"traffic light",
@@ -696,6 +696,10 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 	{
 		MakeVehicleProp((uint16)(GetVehicleProp(GetVehicleKind(uiProp), 0) + (IsTail(uiProp) ? 1 : 0)), pasLevels);
 	}
+	else if (IsBoxed(uiProp))
+	{
+		MakeBoxedProp(uiProp, pasLevels);
+	}
 	else if (uiProp >= PR_Walkway)
 	{
 		MakeCrossingProp(uiProp, pasLevels);
@@ -769,6 +773,10 @@ void CPropTable::Add(uint16 uiProp)
 	if ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign))
 	{
 		snprintf(psShape->szName, sizeof(psShape->szName), "%s %d", gaszPropNames[GetVehicleProp(GetVehicleKind(uiProp), 0) + (IsTail(uiProp) ? 1 : 0)], (int)(GetVehicleColour(uiProp) + 1));
+	}
+	else if (IsBoxed(uiProp))
+	{
+		GetBoxedName(psShape->szName, sizeof(psShape->szName), uiProp);
 	}
 	else if (uiProp < PR_Sign)
 	{

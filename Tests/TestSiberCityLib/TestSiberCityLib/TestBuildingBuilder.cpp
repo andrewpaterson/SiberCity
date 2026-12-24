@@ -736,6 +736,10 @@ void TestPropsOfCity(void)
 	{
 		AssertTrue(aiProps[i] > 0);
 	}
+	for (i = PR_Boxed; i < PR_OtherColours; i++)
+	{
+		AssertTrue(aiProps[i] > 0);
+	}
 	iUsed = 0;
 	for (i = 0; i < PR_Max; i++)
 	{

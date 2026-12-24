@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityArea.h"
 #include "PeoplePictures.h"
 #include "PlumePictures.h"
+#include "TurningPictures.h"
 #include "VehiclePictures.h"
 
 
@@ -45,7 +46,7 @@ struct SCoveredPixel
 };
 
 
-//What moves in a city, its people, its vehicles, steam and flames, drawn over a picture of an area of it, behind whatever is in front of
+//What moves in a city, its people, its vehicles, steam, flames and radar dishes that turn, drawn over a picture of an area of it, behind whatever is in front of
 //them.  Only the pixels they cover are kept, and put back before they're drawn again, so the area itself is still drawn
 //only once.
 class CAreaMovers
@@ -54,6 +55,7 @@ protected:
 	CPeoplePictures					mcPeople;
 	CVehiclePictures				mcVehicles;
 	CPlumePictures					mcPlumes;
+	CTurningPictures				mcTurning;
 	CPropPictures*					mpcProps;
 	CPropTable*						mpcShapes;
 	size							muiFirstProp;	//Of the store's pictures.
@@ -76,6 +78,7 @@ protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, int32 iTick);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
+	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
 	void	AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover);
 	bool	IsNear(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 };

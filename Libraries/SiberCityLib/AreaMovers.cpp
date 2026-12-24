@@ -40,6 +40,7 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 	mcPeople.Init(szDirectory);
 	mcVehicles.Init(pcGrid->GetPropTable(), pcStore->GetPropPictures(), szDirectory);
 	mcPlumes.Init();
+	mcTurning.Init(szDirectory);
 	mpcProps = pcStore->GetPropPictures();
 	mpcShapes = pcGrid->GetPropTable();
 	muiFirstProp = pcStore->NumPatternPictures();
@@ -57,6 +58,7 @@ void CAreaMovers::Kill(void)
 {
 	masCovered.Kill();
 	masSeen.Kill();
+	mcTurning.Kill();
 	mcPlumes.Kill();
 	mcVehicles.Kill();
 	mcPeople.Kill();
@@ -282,6 +284,45 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The dishes and bars of radars, each at its own place in going round.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::FindTurning(Ptr<CCityArea> pArea, int32 iTick)
+{
+	const SPropShape*	psShape;
+	SAreaPicture*		psShown;
+	SPropPicture*		psProp;
+	SAreaMover			sMover;
+	SInt32Vec3			sMiddle;
+	SInt32Vec2			sPlace;
+	size				ui;
+
+	sMover.pcDepths = NULL;
+	for (ui = 0; ui < pArea->NumShown(); ui++)
+	{
+		psShown = pArea->GetShown(ui);
+		if (psShown->uiPicture < muiFirstProp)
+		{
+			continue;
+		}
+		psProp = mpcProps->Get(psShown->uiPicture - muiFirstProp);
+		sMover.pcPicture = mcTurning.Get(psProp->uiProp, psProp->uiTurn, iTick + (int32)(GetOwnNumber(psShown) % 1000));
+		if (sMover.pcPicture == NULL)
+		{
+			continue;
+		}
+		psShape = mpcShapes->Get(psProp->uiProp);
+		sMiddle.Init(PATTERN_SIZE / 2 - psShape->asHomes[psProp->uiTurn].x, PATTERN_SIZE / 2 - psShape->asHomes[psProp->uiTurn].y, 0);
+		sPlace = GetFineScreenPlace(sMiddle);
+		sMover.sCorner.Init(psShown->sPlace.x - psProp->sCorner.x + sPlace.x - TURNING_MIDDLE_X, psShown->sPlace.y - psProp->sCorner.y + sPlace.y - TURNING_MIDDLE_Y);
+		sMover.iDepth = psShown->iDepth + (psShape->asSizes[psProp->uiTurn].x + psShape->asSizes[psProp->uiTurn].y) * DEPTH_UNITS;
+		AddMover(pArea, &sMover);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Onto the area's picture or a copy of it in another order of colours,
 // that nothing is drawn over.
 //
@@ -306,6 +347,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	FindPeople(pArea, pcSimulation);
 	FindVehicles(pArea, pcSimulation->GetTraffic(), pcSimulation->GetTicks());
 	FindPlumes(pArea, pcSimulation->GetTicks());
+	FindTurning(pArea, pcSimulation->GetTicks());
 	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
 	sCovered.auiColour[3] = 0;
 	auiColour[3] = 0;

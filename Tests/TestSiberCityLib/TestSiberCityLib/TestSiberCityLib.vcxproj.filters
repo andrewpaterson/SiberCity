@@ -93,6 +93,9 @@
     <ClCompile Include="TestPropPictures.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="TestPropGroups.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="TestProps.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>

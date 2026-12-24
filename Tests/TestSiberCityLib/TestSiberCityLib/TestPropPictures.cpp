@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/PictureStore.h"
+#include "SiberCityLib/PropBoxes.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
@@ -104,8 +105,9 @@ void TestPropGuides(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every sheet is of a size PixelLab takes, and one saved as it's painted
-// is each turn's picture when it's read back.
+// Every sheet is of a size PixelLab takes, but for those of boxes which
+// aren't painted as they are, and one saved as it's painted is each turn's
+// picture when it's read back.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPropSheets(void)
@@ -145,7 +147,8 @@ void TestPropSheets(void)
 	for (uiThing = 0; uiThing < cGuides.NumThings(); uiThing++)
 	{
 		cGuides.PlanSheet(&sSheet, uiThing);
-		iWrong += ((sSheet.sSize.x > PROP_SHEET_MOST) || (sSheet.sSize.y > PROP_SHEET_MOST) || (sSheet.sSize.x % 4 != 0) || (sSheet.sSize.y % 4 != 0)) ? 1 : 0;
+		iWrong += (((sSheet.sSize.x > PROP_SHEET_MOST) || (sSheet.sSize.y > PROP_SHEET_MOST)) && !IsBoxed(cGuides.GetThing(uiThing)->uiProp)) ? 1 : 0;
+		iWrong += ((sSheet.sSize.x % 4 != 0) || (sSheet.sSize.y % 4 != 0)) ? 1 : 0;
 		cGuides.GetFileName(&szFileName, "Props", uiThing);
 		uiCar = (strstr(szFileName.Text(), "car ") != NULL) ? uiThing : uiCar;
 		uiBin = (strstr(szFileName.Text(), "bin ") != NULL) ? uiThing : uiBin;

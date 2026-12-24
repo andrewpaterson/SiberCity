@@ -360,9 +360,10 @@ void TestCityFileBroken(void)
 		*auiBytes.Get(uiAt) = uiOld;
 	}
 	psProp = (SCityProp*)auiBytes.Get(auiPropTables[3][0]);
-	psProp->uiProp ^= 0x80;
+	uiOld = psProp->uiProp;
+	psProp->uiProp = 255;
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
-	psProp->uiProp ^= 0x80;
+	psProp->uiProp = uiOld;
 	psProp->uiLevel ^= 0x80;
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
 	psProp->uiLevel ^= 0x80;

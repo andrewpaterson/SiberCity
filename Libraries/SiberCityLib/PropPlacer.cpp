@@ -1,0 +1,178 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "PropPlacer.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The grid outlives it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropPlacer::Init(CCityGrid* pcGrid) { mpcGrid = pcGrid; }
+void CPropPlacer::Kill(void) { mpcGrid = NULL; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room for a prop in the game cell where it usually is,
+// with its lowest at a height of the city's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropPlacer::CanPut(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn)
+{
+	SInt32Vec3	sPlace;
+	int32		iLevel;
+
+	return FindPlace(x, y, iHeight, uiProp, uiTurn, &sPlace, &iLevel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// False if there isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropPlacer::Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn)
+{
+	SInt32Vec3	sPlace;
+	int32		iLevel;
+
+	if (!FindPlace(x, y, iHeight, uiProp, uiTurn, &sPlace, &iLevel))
+	{
+		return false;
+	}
+	mpcGrid->AddProp(x, y, iLevel, sPlace, uiProp, uiTurn);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of something that may stand on more than one game cell, x and y
+// being its north west one and iHeight of what it stands on or hangs over.
+// False if there isn't room for all of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropPlacer::PutThing(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn)
+{
+	SInt32Vec2	sSize;
+	uint16		uiPart;
+	bool		bPut;
+	int32		iPartHeight;
+	int32		i;
+
+	sSize = GetThingSize(uiProp, uiTurn);
+	bPut = true;
+	for (i = 0; bPut && (i < 2 * sSize.x * sSize.y); i++)
+	{
+		//All of it is tried before any is put.
+		uiPart = GetThingPart(uiProp, uiTurn, i % sSize.x, i / sSize.x % sSize.y);
+		iPartHeight = iHeight + mpcGrid->GetPropTable()->Get(uiPart)->iHomeHeight - PROP_FOOT;
+		if (i < sSize.x * sSize.y)
+		{
+			bPut = CanPut(x + i % sSize.x, y + i / sSize.x, iPartHeight, uiPart, uiTurn);
+		}
+		else
+		{
+			Put(x + i % sSize.x, y + i / sSize.x % sSize.y, iPartHeight, uiPart, uiTurn);
+		}
+	}
+	return bPut;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The level it's in, and where in that its corner is.  False if there
+// isn't room for it there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropPlacer::FindPlace(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn, SInt32Vec3* psPlace, int32* piLevel)
+{
+	const SPropShape*	psShape;
+	int32				iUp;
+
+	psShape = mpcGrid->GetPropTable()->Get(uiProp);
+	psPlace->Init(x * PATTERN_SIZE + psShape->asHomes[uiTurn].x, y * PATTERN_SIZE + psShape->asHomes[uiTurn].y, iHeight);
+	iUp = iHeight - mpcGrid->GetBase(x, y);
+	if (mpcGrid->GetSlope(x, y) != SLOPE_FLAT)
+	{
+		iUp -= (GetGroundRise(mpcGrid->GetSlope(x, y), (uint8)(psShape->asHomes[uiTurn].x * 2 + psShape->asSizes[uiTurn].x), (uint8)(psShape->asHomes[uiTurn].y * 2 + psShape->asSizes[uiTurn].y)) + 8) >> 4;
+	}
+	if ((iUp < 0) || ((iUp >> PATTERN_SHIFT) + PROP_LEVELS >= CITY_LEVELS_MAX) || !HasRoom(x, y, *psPlace, uiProp, uiTurn))
+	{
+		return false;
+	}
+	psPlace->Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, iUp & (PATTERN_SIZE - 1));
+	*piLevel = iUp >> PATTERN_SHIFT;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether none of its fine cells is in the city or in another prop.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropPlacer::HasRoom(int32 x, int32 y, SInt32Vec3 sPlace, uint16 uiProp, uint8 uiTurn)
+{
+	const SPropShape*	psShape;
+	const SPropShape*	psOther;
+	SCityProp*			psProp;
+	SInt32Vec3			sOther;
+	size				uiProps;
+	uint8				uiOtherTurn;
+	bool				bNear;
+	int32				i;
+	int32				j;
+	int32				z;
+
+	psShape = mpcGrid->GetPropTable()->Get(uiProp);
+	bNear = false;
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		psOther = mpcGrid->GetPropTable()->Get(psProp->uiProp);
+		uiOtherTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
+		sOther = mpcGrid->GetPropPlace(x, y, psProp);
+		bNear = bNear || ((sPlace.x < sOther.x + psOther->asSizes[uiOtherTurn].x) && (sOther.x < sPlace.x + psShape->asSizes[uiTurn].x) &&
+			(sPlace.y < sOther.y + psOther->asSizes[uiOtherTurn].y) && (sOther.y < sPlace.y + psShape->asSizes[uiTurn].y) &&
+			(sPlace.z < sOther.z + psOther->iHeight) && (sOther.z < sPlace.z + psShape->iHeight));
+		psProp++;
+	}
+
+	for (z = 0; z < psShape->iHeight; z++)
+	{
+		for (j = 0; j < psShape->asSizes[uiTurn].y; j++)
+		{
+			for (i = 0; i < psShape->asSizes[uiTurn].x; i++)
+			{
+				if ((mpcGrid->GetPropTable()->GetKind(uiProp, uiTurn, i, j, z) != FK_Air) &&
+					((mpcGrid->GetPatternKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != FK_Air) || (bNear && (mpcGrid->GetPropKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != FK_Air))))
+				{
+					return false;
+				}
+			}
+		}
+	}
+	return true;
+}
+

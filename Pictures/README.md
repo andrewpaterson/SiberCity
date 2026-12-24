@@ -33,6 +33,9 @@ ways are on their sheets, 30 degrees apart from north: 704 by 528, 4 boxes by 3 
 vehicle at (88, 112) of each. The two lamps on a roof are exactly (224, 74, 60) and (90, 176, 232), which are the only
 pixels that flash.
 
+`Turning` holds what turns on a roof, twelve ways round, 30 degrees apart: 384 by 288, 4 boxes by 3 of 96 by 96, with the
+middle of the game cell it stands on at (48, 88) of each. It's shown in place of the prop of that name.
+
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet
 of walls to be painted, for PixelLab to match. The sheets there are now were matched to a strip of another picture, a
@@ -67,8 +70,8 @@ is the flat picture with its columns slid up or down, so what's painted is seen 
 A tile of ground is 80 by 40, named by its kind's words, and fills the corners outside the diamond with what the next
 tiles have there. It's repeated everywhere, so it must be nearly plain.
 
-A slab, in `Grounds` too, is 240 by 120: 3 by 3 game cells of asphalt or of a yard's concrete painted together, with cracks,
-repairs, grates and puddles. `gasGroundSlabs` in `GroundSlabs.cpp` has their names and how often each is laid. Where a
+A slab, in `Grounds` too, is 240 by 120: 3 by 3 game cells of asphalt, a yard's concrete, an alley, waste ground or a
+roof painted together, with cracks, repairs, grates and puddles. `gasGroundSlabs` in `GroundSlabs.cpp` has their names and how often each is laid. Where a
 kind has slabs they're shown in place of its tile. Half are laid mirrored, so there can be no lettering on one.
 
 A prop is painted like a wall: have PixelLab's edit redraw its sheet from `PropGuides`, for 1 generation, and save it at

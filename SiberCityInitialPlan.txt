@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N9 and N12's first row done; then N10 and N11); then the indoor props; then whichever of the later steps the user chooses
+Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N10 done and N12 with them; then N11); then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -408,6 +408,11 @@ Each step is finished and committed before the next, so it can stop anywhere. No
     relay, a ring of dipoles, a tangle of home-made aerials on flats.
   - Large ones also stand on the ground, fenced, in yards and industry. The core's are clean and large, the flats' small
     and many. The mesh dish and the bar turn (N12); the rest stand still.
+  - Done 2026-12-24, 12 generations. 22 things, some on 2 or 4 game cells: they're smooth models, painted over. They
+    come in 16 groups, such as a water tank with a hut and pipes, and each use of a lot has its own mix of them. The
+    billboard has two pictures. Roofs are laid in painted slabs, as the ground is, and so are alleys and waste ground.
+    The mesh dish and the bar turn, 12 ways round each. The city's file is version 8, for the new props. The large
+    ones on the ground are done with N11.
 - N11. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
   roadworks barrier, and the weeds painted; and with them:
   - Clusters with a purpose: a bus shelter with a bench and a ticket machine, a newsstand, a noodle bar with stools, a

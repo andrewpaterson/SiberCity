@@ -144,7 +144,16 @@
     <ClCompile Include="PlumePictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="PropBoxes.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PropGroups.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="PropPictures.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PropPlacer.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
     <ClCompile Include="Props.cpp">
@@ -155,6 +164,9 @@
     </ClCompile>
     <ClCompile Include="StreetBuilder.cpp">
       <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="TurningPictures.cpp">
+      <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="VehicleColours.cpp">
       <Filter>Source\Area</Filter>
@@ -278,7 +290,16 @@
     <ClInclude Include="PlumePictures.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
+    <ClInclude Include="PropBoxes.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PropGroups.h">
+      <Filter>Source\Building</Filter>
+    </ClInclude>
     <ClInclude Include="PropPictures.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PropPlacer.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="Props.h">
@@ -289,6 +310,9 @@
     </ClInclude>
     <ClInclude Include="StreetBuilder.h">
       <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="TurningPictures.h">
+      <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="VehicleColours.h">
       <Filter>Source\Area</Filter>

@@ -316,6 +316,7 @@ SPropPicture* CPropPictures::Get(size uiPicture) { return masPictures.Get(uiPict
 size CPropPictures::Find(uint16 uiProp, uint8 uiTurn) { return maauiPictures[uiProp][uiTurn]; }
 const char* CPropPictures::GetProblems(void) { return mszProblems.Text(); }
 size CPropPictures::NumThings(void) const { return masThings.NumElements(); }
+SPropThing* CPropPictures::GetThing(size uiThing) { return masThings.Get(uiThing); }
 
 
 //////////////////////////////////////////////////////////////////////////

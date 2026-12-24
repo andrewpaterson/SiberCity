@@ -156,8 +156,8 @@ void TestGroundSlabParts(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A city's roads show slabs and what's under a building doesn't, and its
-// area is as the store draws them.  A slab is as near as the ground is.
+// A city's roads and roofs show slabs and what's under a building doesn't,
+// and its area is as the store draws them.  A slab is as near as the ground is.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestGroundSlabsInCity(void)
@@ -172,10 +172,12 @@ void TestGroundSlabsInCity(void)
 	size			uiPicture;
 	size			uiShown;
 	int32			iLevel;
+	int32			iTop;
 	int32			iSlabs;
 	int32			iCovered;
 	int32			iWrong;
 	int32			iRoads;
+	int32			iRoofs;
 	int32			x;
 	int32			y;
 
@@ -187,6 +189,7 @@ void TestGroundSlabsInCity(void)
 	iSlabs = 0;
 	iCovered = 0;
 	iRoads = 0;
+	iRoofs = 0;
 	iWrong = 0;
 	uiPicture = 0;
 	uiShown = 0;
@@ -201,6 +204,15 @@ void TestGroundSlabsInCity(void)
 			if (cMaker.mcGrid.GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR)
 			{
 				iCovered += cStore.HasSlab(uiShown) ? 1 : 0;
+			}
+			iTop = iLevel;
+			while (cMaker.mcGrid.GetPattern(x, y, iTop + 1).uiPattern != PATTERN_AIR)
+			{
+				iTop++;
+			}
+			if ((iTop > iLevel) && cStore.FindShownCell(x, y, iTop, &uiShown, &sPlace))
+			{
+				iRoofs += cStore.HasSlab(uiShown) ? 1 : 0;
 			}
 			if ((cMaker.mcLayout.GetGround(x, y) == CG_Arterial) || (cMaker.mcLayout.GetGround(x, y) == CG_Street))
 			{
@@ -224,6 +236,7 @@ void TestGroundSlabsInCity(void)
 	AssertInt(0, iCovered);
 	AssertTrue(iRoads > 500);
 	AssertInt(iRoads, iSlabs);
+	AssertTrue(iRoofs > 200);
 
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
 	sPlace.Init(48, 48);

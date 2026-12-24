@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __BUILDING_FITTINGS_H__
 #define __BUILDING_FITTINGS_H__
 #include "BuildingBuilder.h"
+#include "PropPlacer.h"
 
 
 //Hangs on the buildings what stands out from them or crosses between them: balconies, galleries, fire escapes, awnings,
@@ -35,6 +36,7 @@ protected:
 	CCityLayout*		mpcLayout;
 	CBuildingBuilder*	mpcBuildings;
 	CCityGrid*			mpcGrid;
+	CPropPlacer			mcPlacer;
 
 	//The lot being fitted.
 	SLayoutLot*			mpsLot;
@@ -54,8 +56,6 @@ protected:
 	SInt32Vec2	GetBeside(int32 x, int32 y, ECitySide eSide);
 
 	bool	Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
-	bool	Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn);
-	bool	HasRoom(int32 x, int32 y, SInt32Vec3 sPlace, uint16 uiProp, uint8 uiTurn);
 
 	void	FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	void	FitHomeWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong);

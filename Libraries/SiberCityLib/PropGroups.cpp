@@ -1,0 +1,260 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "PropGroups.h"
+
+
+#define GROUP_CHANCES	1000	//Added to what's asked of a place, so that no answer is the same as another's.
+#define GROUP_EVERY		4		//Game cells from one group's place to the next's.
+#define GROUP_TRIES		4
+
+
+//How many places in a hundred that could have a group have one.
+static const int32	gaiRoofChances[LU_Max] = {0, 0, 0, 62, 90, 66, 64, 72, 45, 55, 85, 62, 42, 80, 0};
+
+
+static const SPropGroup	gasRoofGroups[] =
+{
+	//                      Vacant	Park	Cars	Offices	Data	Hotel	Shops	Flats	School	Clinic	Police	Factory	Store	Power	Yard
+	{"cooling plant",		{0,		0,		0,		20,		30,		14,		10,		3,		10,		16,		8,		24,		12,		16,		0},
+		{{PR_BigCooler, 0, 0, CS_North, 0}, {PR_RoofDuct, 2, 0, CS_West, 0}, {PR_RoofDuct, 2, 1, CS_West, 0}, {PR_RoofPipes, 0, 2, CS_North, 0}, {PR_RoofPipes, 1, 2, CS_North, 0}, {PR_RoofCoolerRow, 2, 2, CS_North, 0}, {PR_Max}}},
+	{"coolers",				{0,		0,		0,		14,		30,		14,		10,		8,		12,		14,		8,		14,		12,		10,		0},
+		{{PR_RoofCoolerRow, 0, 0, CS_North, 0}, {PR_RoofCoolerRow, 1, 0, CS_North, 0}, {PR_RoofCoolerRow, 2, 0, CS_North, 0}, {PR_RoofPipes, 0, 1, CS_North, 0}, {PR_RoofPipes, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"water",				{0,		0,		0,		8,		0,		22,		16,		24,		16,		12,		6,		14,		12,		12,		0},
+		{{PR_WaterTank, 0, 0, CS_North, 0}, {PR_RoofHut, 2, 0, CS_North, 0}, {PR_RoofPipes, 1, 2, CS_West, 0}, {PR_Max}}},
+	{"cradle dish",			{0,		0,		0,		10,		20,		6,		0,		0,		0,		4,		16,		2,		0,		8,		0},
+		{{PR_CradleDish, 0, 0, CS_North, 0}, {PR_ComputerCabinet, 2, 0, CS_West, 0}, {PR_ComputerCabinet, 2, 1, CS_West, 0}, {PR_Max}}},
+	{"radar",				{0,		0,		0,		6,		10,		2,		0,		0,		0,		2,		26,		2,		4,		10,		0},
+		{{PR_RadarDome, 0, 0, CS_North, 0}, {PR_BarScanner, 2, 0, CS_North, 0}, {PR_ComputerCabinet, 0, 2, CS_North, 0}, {PR_MeshDish, 2, 2, CS_North, 0}, {PR_Max}}},
+	{"scanners",			{0,		0,		0,		6,		8,		4,		3,		0,		0,		2,		16,		6,		6,		12,		0},
+		{{PR_MeshDish, 0, 0, CS_North, 0}, {PR_RoofHut, 1, 0, CS_North, 0}, {PR_BarScanner, 2, 1, CS_West, 0}, {PR_Max}}},
+	{"mast",				{0,		0,		0,		14,		14,		8,		4,		2,		0,		4,		14,		8,		4,		12,		0},
+		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_MastTop, 0, 0, CS_North, 21}, {PR_ComputerCabinet, 1, 0, CS_North, 0}, {PR_DrumRelay, 0, 1, CS_North, 0}, {PR_Max}}},
+	{"relays",				{0,		0,		0,		12,		12,		8,		6,		2,		4,		8,		14,		6,		8,		10,		0},
+		{{PR_DrumRelay, 0, 0, CS_North, 0}, {PR_DipoleRing, 1, 0, CS_North, 0}, {PR_WhipAerials, 0, 1, CS_North, 0}, {PR_CombAerial, 2, 1, CS_North, 0}, {PR_Max}}},
+	{"aerials",				{0,		0,		0,		8,		6,		10,		10,		8,		6,		8,		14,		4,		6,		6,		0},
+		{{PR_WhipAerials, 0, 0, CS_North, 0}, {PR_CombAerial, 1, 0, CS_West, 0}, {PR_DipoleRing, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"home aerials",		{0,		0,		0,		0,		0,		10,		24,		44,		8,		2,		0,		2,		2,		0,		0},
+		{{PR_HomeAerials, 0, 0, CS_North, 0}, {PR_HomeAerials, 1, 1, CS_West, 0}, {PR_CombAerial, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"skylights",			{0,		0,		0,		8,		0,		6,		14,		8,		26,		14,		0,		18,		28,		0,		0},
+		{{PR_Skylight, 0, 0, CS_North, 0}, {PR_Skylight, 1, 0, CS_North, 0}, {PR_Skylight, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"computers",			{0,		0,		0,		12,		44,		0,		0,		0,		2,		6,		10,		2,		0,		14,		0},
+		{{PR_ComputerCabinet, 0, 0, CS_North, 0}, {PR_ComputerCabinet, 1, 0, CS_North, 0}, {PR_ComputerCabinet, 2, 0, CS_North, 0}, {PR_RoofCoolerRow, 0, 1, CS_North, 0}, {PR_RoofDuct, 1, 1, CS_North, 0}, {PR_RoofDuct, 2, 1, CS_North, 0}, {PR_Max}}},
+	{"stair head",			{0,		0,		0,		8,		6,		10,		12,		14,		12,		10,		6,		8,		8,		6,		0},
+		{{PR_RoofHut, 0, 0, CS_North, 0}, {PR_RoofPipes, 1, 0, CS_West, 0}, {PR_RoofPipes, 1, 1, CS_West, 0}, {PR_Max}}},
+	{"neon",				{0,		0,		0,		3,		0,		12,		14,		0,		0,		0,		0,		0,		0,		0,		0},
+		{{PR_RoofNeon, 0, 0, CS_North, 0}, {PR_Max}}},
+	{"cyan neon",			{0,		0,		0,		4,		2,		8,		12,		0,		0,		6,		0,		2,		0,		0,		0},
+		{{PR_RoofNeonCyan, 0, 0, CS_North, 0}, {PR_Max}}},
+	{"billboard",			{0,		0,		0,		6,		0,		6,		14,		2,		0,		0,		0,		2,		2,		0,		0},
+		{{PR_BigBillboard, 0, 0, CS_North, 0}, {PR_Max}}},
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of these outlive it.  The buildings have been built and fitted.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid)
+{
+	mpcLayout = pcLayout;
+	mpcBuildings = pcBuildings;
+	mpcGrid = pcGrid;
+	mcPlacer.Init(pcGrid);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::Kill(void)
+{
+	mcPlacer.Kill();
+	mpcGrid = NULL;
+	mpcBuildings = NULL;
+	mpcLayout = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size GetRoofGroups(const SPropGroup** ppasGroups)
+{
+	*ppasGroups = gasRoofGroups;
+	return sizeof(gasRoofGroups) / sizeof(SPropGroup);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iChance may be anything from 0 up.  NULL if a lot of that use has none.
+//
+//////////////////////////////////////////////////////////////////////////
+const SPropGroup* PickGroup(const SPropGroup* pasGroups, size uiGroups, ELotUse eUse, int32 iChance)
+{
+	size	ui;
+	int32	iAll;
+
+	iAll = 0;
+	for (ui = 0; ui < uiGroups; ui++)
+	{
+		iAll += pasGroups[ui].aiWeights[eUse];
+	}
+	if (iAll == 0)
+	{
+		return NULL;
+	}
+	iChance %= iAll;
+	ui = 0;
+	while (iChance >= pasGroups[ui].aiWeights[eUse])
+	{
+		iChance -= pasGroups[ui].aiWeights[eUse];
+		ui++;
+	}
+	return &pasGroups[ui];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::FitRoofs(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		if (mpcBuildings->GetBuilding(ui)->iUnits > 0)
+		{
+			FitRoof(mpcLayout->GetLots()->Get(ui));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The places for groups are in rows, but each is moved a little so that
+// they don't look it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::FitRoof(SLayoutLot* psLot)
+{
+	const SPropGroup*	psGroup;
+	int32				iPick;
+	int32				x;
+	int32				y;
+	int32				i;
+
+	for (y = psLot->cRect.GetTop() + 1; y < psLot->cRect.GetBottom() - 1; y += GROUP_EVERY)
+	{
+		for (x = psLot->cRect.GetLeft() + 1; x < psLot->cRect.GetRight() - 1; x += GROUP_EVERY)
+		{
+			if (GetChance(x, y, GROUP_CHANCES) >= gaiRoofChances[psLot->eUse])
+			{
+				continue;
+			}
+
+			//Where one doesn't fit another may.
+			for (i = 0; i < GROUP_TRIES; i++)
+			{
+				iPick = GetChance(x, y, GROUP_CHANCES + 10 + i) * 100 + GetChance(x, y, GROUP_CHANCES + 20 + i);
+				psGroup = PickGroup(gasRoofGroups, sizeof(gasRoofGroups) / sizeof(SPropGroup), psLot->eUse, iPick);
+				if ((psGroup == NULL) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, GROUP_CHANCES + 30) < 50))
+				{
+					break;
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a flat roof that many storeys up with no parapet at any
+// side.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
+{
+	SBuildingFeatures	sFeatures;
+
+	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (iStoreys == 0) || (mpcBuildings->GetStoreys(x, y) != iStoreys))
+	{
+		return false;
+	}
+	mpcBuildings->GetFeatures(x, y, iStoreys * LEVELS_IN_STOREY, &sFeatures);
+	return (sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Turned, what was to the east is to the south, and what faced south faces
+// east.  False if there's no room for its first.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned)
+{
+	const SGroupItem*	psItem;
+	SInt32Vec2			sSize;
+	uint8				uiTurn;
+	bool				bPut;
+	int32				iStoreys;
+	int32				iHeight;
+	int32				iX;
+	int32				iY;
+	int32				i;
+	int32				j;
+
+	iStoreys = mpcBuildings->GetStoreys(x, y);
+	if (!IsOpenRoof(x, y, iStoreys))
+	{
+		return false;
+	}
+	iHeight = mpcGrid->GetGroundHeight(x, y) + iStoreys * LEVELS_IN_STOREY * PATTERN_SIZE + PROP_FOOT;
+	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
+	{
+		psItem = &psGroup->asItems[i];
+		uiTurn = bTurned ? (uint8)(CS_West - psItem->uiTurn) : psItem->uiTurn;
+		iX = x + (bTurned ? psItem->uiY : psItem->uiX);
+		iY = y + (bTurned ? psItem->uiX : psItem->uiY);
+		sSize = GetThingSize(psItem->uiProp, uiTurn);
+		bPut = true;
+		for (j = 0; j < sSize.x * sSize.y; j++)
+		{
+			bPut = bPut && IsOpenRoof(iX + j % sSize.x, iY + j / sSize.x, iStoreys);
+		}
+		bPut = bPut && mcPlacer.PutThing(iX, iY, iHeight + psItem->uiUp, psItem->uiProp, uiTurn);
+		if ((i == 0) && !bPut)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+

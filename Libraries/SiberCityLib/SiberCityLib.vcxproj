@@ -56,10 +56,14 @@
     <ClCompile Include="PictureScreen.cpp" />
     <ClCompile Include="PictureStore.cpp" />
     <ClCompile Include="PlumePictures.cpp" />
+    <ClCompile Include="PropBoxes.cpp" />
+    <ClCompile Include="PropGroups.cpp" />
     <ClCompile Include="PropPictures.cpp" />
+    <ClCompile Include="PropPlacer.cpp" />
     <ClCompile Include="Props.cpp" />
     <ClCompile Include="RoadGraph.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
+    <ClCompile Include="TurningPictures.cpp" />
     <ClCompile Include="VehicleColours.cpp" />
     <ClCompile Include="VehiclePictures.cpp" />
   </ItemGroup>
@@ -102,10 +106,14 @@
     <ClInclude Include="PictureStore.h" />
     <ClInclude Include="PixelPicture.h" />
     <ClInclude Include="PlumePictures.h" />
+    <ClInclude Include="PropBoxes.h" />
+    <ClInclude Include="PropGroups.h" />
     <ClInclude Include="PropPictures.h" />
+    <ClInclude Include="PropPlacer.h" />
     <ClInclude Include="Props.h" />
     <ClInclude Include="RoadGraph.h" />
     <ClInclude Include="StreetBuilder.h" />
+    <ClInclude Include="TurningPictures.h" />
     <ClInclude Include="VehicleColours.h" />
     <ClInclude Include="VehiclePictures.h" />
   </ItemGroup>
