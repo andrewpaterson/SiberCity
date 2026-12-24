@@ -1,6 +1,6 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the night's work (N1 to N6: the rest of the outdoor props, then the indoor ones), on the user's word; then whichever of the later steps the user chooses
-Waiting on the user: the word to start the night's work and its questions 12 to 14; a verdict on the crowd and the vehicles; the other questions
+Next: the night's work (N1 to N7: traffic and vehicles, then roofs and streets), on the user's word; then the indoor props; then whichever of the later steps the user chooses
+Waiting on the user: the word to start the night's work and its questions 12 and 13; a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
 ======================
@@ -290,40 +290,52 @@ People (you, 2026-12-24)
 The night's work (planned 2026-12-24, not started)
 --------------------------------------------------
 
-Each is finished and committed before the next, so it can stop anywhere. Nothing starts until you say so.
+Each step is finished and committed before the next, so it can stop anywhere. Nothing starts until you say so.
 
-- N1. Vehicle colours, nothing to paint. About three dull colours each for the saloon, the van and the truck, and a
-  taxi: the saloon in ochre with a lit roof sign.
-- N2. Parked at the kerb, nothing to paint. The streets have no vehicles at all; some are put along them, clear of
-  crossings, corners, lamps and doors.
-- N3. A hover rover, 1 or 2 generations. Rare, with a cyan glow underneath.
-- N4. Roofs, 3 or 4 generations. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with
-  cables, a glowing skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not
-  sprinkled.
-- N5. Streets, 3 or 4 generations. A food stall with a lit awning, a vending machine, a phone booth, a cable junction
-  box, rubbish bags, a roadworks barrier, and the weeds painted. More of them in the core and where the shops are.
-- N6. Indoor props, 4 to 6 generations, if there's night left. The terminal desk, the mainframe and the tape drive
-  first, then the furniture.
+- N1. Driving, with the vehicles there are and nothing painted. Lanes on the left, along the road graph's edges, in from
+  and out by the 69 roads that leave the city; queues; turns at junctions; the traffic lights working; stopping for
+  them, for people on crossings and for one another. Vehicles are drawn over the area as people are, and hidden by what
+  is in front of them.
+- N2. Twelve directions, one every 30 degrees on the ground. The grid's in-between directions at 45 are straight up,
+  down and across the screen, and a turning vehicle would line up with them; at 30 and 60 it never does. The saloon
+  first, seen going round a corner, before the van, the truck and the first car. The 8 new views of each are 4 mirrored
+  pairs: 4 are painted on one sheet and the others mirrored and lit again, but for anything with lettering or one side
+  unlike the other. A corner is a curve, the picture changing at 15, 45 and 75 degrees.
+- N3. Colours, nothing painted: about three dull ones each, and a taxi, the saloon in ochre with a lit roof sign.
+- N4. Parked at the kerb, nothing painted, where the road leaves room for the traffic; clear of crossings, corners,
+  lamps and doors.
+- N5. New vehicles in all twelve directions, 2 to 4 generations each (question 12).
+- N6. Roofs. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with cables, a glowing
+  skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not sprinkled.
+- N7. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
+  roadworks barrier, and the weeds painted. More of them in the core and where the shops are.
+
+Settled for it (you, 2026-12-24):
+
+- Vehicles drive tonight, before anything else is done, and on the left.
+- Traffic is steady on the main roads; some on the streets and hardly any in the alleys (my reading of it).
+- Up to 50 generations for vehicles; 15 to 30 expected.
+- Twelve directions, not eight. This is the exception to no picture being another flipped: a mirrored one is lit again
+  from the right side.
 
 How it's done while you're away:
 
-- At most 25 generations for the whole night, 11 to 16 expected; one take at a time, and each sprite closed after its
-  run.
-- Dark cyberpunk, dull bodies and one accent each. New shapes are painted over smooth models, as the vehicles were.
-- Each group is looked at in the city and tested on Windows and Linux before it's committed. Nothing is pushed.
-- A picture still poor after two tries is left plain and noted. If Aseprite stops or shows a box, the work that needs no
-  painting goes on and the box is left for you.
-- In the morning: pictures from before and after each group in `D:\SiberCityWork\night`, the generations spent, and a
-  list of what I wasn't sure of.
+- One take at a time, and each sprite closed after its run. Dark cyberpunk, dull bodies and one accent each. New shapes
+  are painted over smooth models, as the vehicles were.
+- Each step is looked at in the city and tested on Windows and Linux before it's committed. Nothing is pushed.
+- A picture still poor after two tries is left as it was and noted. If Aseprite stops or shows a box, what needs no
+  painting goes on (N1, N3, N4) and the box is left for you.
+- In the morning: a moving picture of the traffic, pictures from before and after each step in `D:\SiberCityWork\night`,
+  the generations spent, and a list of what I wasn't sure of.
 - It needs the PC awake, with Aseprite open and the bridge connected.
-- Not tonight: the SFT65's lighter pictures, simulation rules, rooms inside buildings.
+- Not tonight: indoor props, the SFT65's lighter pictures, the rest of the simulation's rules, rooms inside buildings.
 
-Questions for it, (a) being what I'd do:
+Questions left, (a) being what I'd do:
 
-- 12. Vehicles on the roads: (a) only parked tonight; (b) driving too, which needs lanes, junctions and lights, and
-  takes the place of N5 and N6.
-- 13. Generations: (a) stop at 25; (b) another limit.
-- 14. The order: (a) as above; (b) the indoor props before the streets.
+- 12. Which new vehicles, in what order: (a) a hover rover, a police car, a bus, an ambulance, a rubbish truck; (b)
+  others you name. The bus is longer than two game cells and needs a little more code.
+- 13. Generations for N6 and N7: (a) up to 10 of their own; (b) out of the vehicles' 50; (c) leave both for another
+  night.
 
 PixelLab's map tools (read from its documentation 2026-12-23, none tried)
 -------------------------------------------------------------------------
