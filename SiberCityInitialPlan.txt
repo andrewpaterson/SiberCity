@@ -1,5 +1,5 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the night's work (N0 to N9: fewer tall buildings, traffic and vehicles, then buildings, roofs and streets), on the user's word; then the indoor props; then whichever of the later steps the user chooses
+Next: the night's work (N1 to N11: the layout, traffic, the road, then buildings, the other vehicles, roofs and streets), on the user's word; then the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: the word to start the night's work; a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -292,25 +292,34 @@ The night's work (planned 2026-12-24, not started)
 
 Each step is finished and committed before the next, so it can stop anywhere. Nothing starts until you say so.
 
-- N0. The limit on height, before anything else, as traffic can't be seen without it (you, 2026-12-24: the tall
-  buildings are great but hide the streets and the detail). At most 6 buildings over 5 storeys, a number that's easily
-  changed, close together in the core; all the rest 1 to 5, mostly 2 to 4. Seed 1 has 337 over 5 storeys, of 580.
-- N1. Driving, with the vehicles there are and nothing painted. Lanes on the left, along the road graph's edges, in from
+- N1. The layout, before anything else (you, 2026-12-24):
+  - Height. The tall buildings are great but hide the streets and the detail. At most 6 over 5 storeys, a number that's
+    easily changed, close together in the core; all the rest 1 to 5, mostly 2 to 4. Seed 1 has 337 over 5 storeys, of
+    580.
+  - A third fewer of the smaller streets, all the main roads kept, and so larger blocks: not every building needs a road
+    between it and the next. Inside a block, buildings are reached on foot.
+  - Alleys 2 or 3 cells wide, some bent or with a dead end. Yards 6 to 12 cells across, shared by the buildings round
+    them: a workshop's, a flats' court, a small market, loading bays. Arcades, passages through or between buildings
+    with small lit shops, their roofs open steel and glass or left open, so that the inside is seen.
+  - More buildings against one another, at different heights. A door may open on a yard, an alley or an arcade, and
+    people walk through all three as short cuts; so a lot no longer has to touch a road, only something that's walked on
+    and leads to one.
+  - An alley is only seen where what's in front of it is low, set back or has a gap, and a yard is seen well, so most of
+    the detail goes in the yards.
+- N2. Driving, with the vehicles there are and nothing painted. Lanes on the left, along the road graph's edges, in from
   and out by the 69 roads that leave the city; queues; turns at junctions; the traffic lights working; stopping for
   them, for people on crossings and for one another. Vehicles are drawn over the area as people are, and hidden by what
   is in front of them.
-- N2. Twelve directions, one every 30 degrees on the ground. The grid's in-between directions at 45 are straight up,
+- N3. The road's texture (you, 2026-12-24: it needs work). The faults and the cure are looked into then. Seen so far:
+  one asphalt tile is repeated in every game cell, so its few flecks make a pattern and the rest is flat grey. The
+  concept art's road is the same grey but has slab joints, cracks, dark repairs, grates, hazard stripes and wet patches
+  with neon in them.
+- N4. Twelve directions, one every 30 degrees on the ground. The grid's in-between directions at 45 are straight up,
   down and across the screen, and a turning vehicle would line up with them; at 30 and 60 it never does. The saloon
   first, seen going round a corner, before the van, the truck and the first car. The 8 new views of each are 4 mirrored
   pairs: 4 are painted on one sheet and the others mirrored and lit again, but for anything with lettering or one side
   unlike the other. A corner is a curve, the picture changing at 15, 45 and 75 degrees.
-- N3. Colours, nothing painted: about three dull ones each, and a taxi, the saloon in ochre with a lit roof sign.
-- N4. Parked at the kerb, nothing painted, where the road leaves room for the traffic; clear of crossings, corners,
-  lamps and doors.
-- N5. New vehicles in all twelve directions, 2 to 4 generations each: a hover rover, a police car, a
-  bus, an ambulance and a rubbish truck, in that order. The bus is longer than two game cells and needs a little more
-  code.
-- N6. Procedures for shorter, more interesting buildings, 2 to 5 storeys (you, 2026-12-24). Now a building is its lot's
+- N5. Procedures for shorter, more interesting buildings, 2 to 5 storeys (you, 2026-12-24). Now a building is its lot's
   rectangle carried straight up. Instead a lot gets a kind of building, and each kind is a procedure with its own
   numbers: how the lot is divided, how high each part is, its walls, what hangs on it, its roof.
   - A row of shops: 3 to 6 narrow units side by side, each with its own height, walls, front and roof.
@@ -331,7 +340,7 @@ Each step is finished and committed before the next, so it can stop anywhere. No
     kinds. A sheet with every kind side by side is made to look at, before the city is filled with them.
   - Tested as buildings are now: a door that's reached, a stair to every storey, nothing in the air, and as few patterns
     as can be. Fewer homes mean fewer people than 20,000.
-- N7. What stands out from the buildings, or crosses between them (you, 2026-12-24: the outdoors is still barren and
+- N6. What stands out from the buildings, or crosses between them (you, 2026-12-24: the outdoors is still barren and
   repetitive). Hung on a wall as the signs are, so that no wall is painted again:
   - Balconies on flats, steel and a cell deep, with washing, plants, an air conditioner or a dish.
   - Fire escapes down the alley and back walls.
@@ -341,9 +350,15 @@ Each step is finished and committed before the next, so it can stop anywhere. No
   - Pipes and bundles of cable along walls and across alleys.
   - Neon signs several storeys high on corners, and big screens on a few towers.
   - Loading docks on factories and warehouses, with tanks, ducts and chimneys.
-- N8. Roofs. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with cables, a glowing
+- N7. Colours, nothing painted: about three dull ones each, and a taxi, the saloon in ochre with a lit roof sign.
+- N8. Parked at the kerb, nothing painted, where the road leaves room for the traffic; clear of crossings, corners,
+  lamps and doors.
+- N9. New vehicles in all twelve directions, 2 to 4 generations each: a hover rover, a police car, a
+  bus, an ambulance and a rubbish truck, in that order. The bus is longer than two game cells and needs a little more
+  code.
+- N10. Roofs. A water tank on legs, a big cooling unit with pipes, a 70s computer cabinet with cables, a glowing
   skylight, a neon sign on a frame, and the billboard painted. Machines stand in groups, not sprinkled.
-- N9. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
+- N11. Streets. A food stall with a lit awning, a vending machine, a phone booth, a cable junction box, rubbish bags, a
   roadworks barrier, and the weeds painted; and with them:
   - Clusters with a purpose: a bus shelter with a bench and a ticket machine, a newsstand, a noodle bar with stools, a
     taxi rank.
@@ -353,25 +368,19 @@ Each step is finished and committed before the next, so it can stop anywhere. No
   - Security: a guard booth, bollards, cameras on poles, loudspeaker horns.
   - Bulky 70s machines: a cash machine, a phone exchange cabinet, a substation behind a fence.
   - Posters, graffiti, puddles and steam, mostly where it's poorer.
-- In N7 to N9 each district has its own mix: clean and guarded in the core, crowded where the shops are, lived in where
+- In N6, N10 and N11 each district has its own mix: clean and guarded in the core, crowded where the shops are, lived in where
   the housing is, heavy where the factories are. Some places are left empty, so that the busy ones show.
-
-To look into as well:
-
-- The road's texture needs work (you, 2026-12-24); the faults and the cure are looked into when the work starts. Seen so
-  far: one asphalt tile is repeated in every game cell, so its few flecks make a pattern and the rest is flat grey. The
-  concept art's road is the same grey but has slab joints, cracks, dark repairs, grates, hazard stripes and wet patches
-  with neon in them.
 
 Settled for it (you, 2026-12-24):
 
-- Vehicles drive tonight, before anything else but N0 is done, and on the left.
+- Vehicles drive tonight, before anything else but N1, and on the left.
 - Traffic is steady on the main roads; some on the streets and hardly any in the alleys (my reading of it).
 - Up to 50 generations for vehicles, 15 to 30 expected, up to 15 for the roofs and streets, and
-  about 15 for what was added to them and for N7 (my guess: 10 to 15).
-  About 5 more for new walls in N6 (my guess).
-- The new vehicles and their order, as in N5.
-- All that's in N7 and N9, and N6 and N7 before the roofs. It's probably more than one night's work; what isn't reached is
+  about 15 for what was added to them and for N6 (my guess: 10 to 15).
+  About 5 more for new walls in N5 (my guess).
+- The new vehicles and their order, as in N9, after the buildings.
+- The kinds of building in N5, all eleven.
+- All that's in N6 and N11, and N5 and N6 before the roofs. It's probably more than one night's work; what isn't reached is
   carried on with, in the same order.
 - Twelve directions, not eight. This is the exception to no picture being another flipped: a mirrored one is lit again
   from the right side.
@@ -382,7 +391,7 @@ How it's done while you're away:
   are painted over smooth models, as the vehicles were.
 - Each step is looked at in the city and tested on Windows and Linux before it's committed. Nothing is pushed.
 - A picture still poor after two tries is left as it was and noted. If Aseprite stops or shows a box, what needs no
-  painting goes on (N1, N3, N4) and the box is left for you.
+  painting goes on (N1, N2, N7, N8) and the box is left for you.
 - In the morning: a moving picture of the traffic, pictures from before and after each step in `D:\SiberCityWork\night`,
   the generations spent, and a list of what I wasn't sure of.
 - It needs the PC awake, with Aseprite open and the bridge connected.
