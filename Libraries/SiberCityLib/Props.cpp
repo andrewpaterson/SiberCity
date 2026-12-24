@@ -38,6 +38,12 @@ static const char*	gaszPropNames[PR_Sign] =
 	"park bench",
 	"car nose",
 	"car tail",
+	"saloon nose",
+	"saloon tail",
+	"van nose",
+	"van tail",
+	"truck nose",
+	"truck tail",
 	"weeds",
 	"rubbish",
 	"oil drum",
@@ -184,6 +190,51 @@ static void MakeYardProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(psCells, 1, 2, 2, 2, 5, 3, FK_SteelGirder);
 		FillPattern(psCells, 6, 2, 2, 7, 5, 3, FK_SteelGirder);
 		break;
+	case PR_Weeds:
+		FillPattern(psCells, 1, 2, 2, 3, 4, 4, FK_Weed);
+		FillPattern(psCells, 5, 5, 2, 7, 6, 3, FK_Weed);
+		break;
+	case PR_Rubbish:
+		FillPattern(psCells, 1, 1, 2, 5, 4, 3, FK_Rubbish);
+		FillPattern(psCells, 2, 1, 3, 4, 3, 4, FK_CardboardBox);
+		FillPattern(psCells, 5, 5, 2, 7, 7, 3, FK_NewspaperPile);
+		break;
+	case PR_OilDrum:
+		FillPattern(psCells, 3, 3, 2, 5, 5, 6, FK_FireInAnOilDrum);
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void FillRearWheels(SFinePattern* psCells)
+{
+	int32	y;
+
+	for (y = 1; y <= 4; y += 3)
+	{
+		FillPattern(psCells, 0, y, 2, 1, y + 2, 4, FK_Wheel);
+		FillPattern(psCells, 7, y, 2, 8, y + 2, 4, FK_Wheel);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Half a vehicle, its end to the north.  All but the car have two pairs of
+// wheels at the back.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeVehicleProp(uint16 uiProp, SFinePattern* pasLevels)
+{
+	SFinePattern*	psCells;
+
+	psCells = &pasLevels[0];
+	switch (uiProp)
+	{
 	case PR_CarNose:
 		FillPattern(psCells, 0, 0, 3, 8, 8, 5, FK_CarBody);
 		FillPattern(psCells, 1, 4, 5, 7, 8, 7, FK_Windscreen);
@@ -202,17 +253,64 @@ static void MakeYardProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(psCells, 1, 0, 4, 2, 1, 5, FK_TailLight);
 		FillPattern(psCells, 6, 0, 4, 7, 1, 5, FK_TailLight);
 		break;
-	case PR_Weeds:
-		FillPattern(psCells, 1, 2, 2, 3, 4, 4, FK_Weed);
-		FillPattern(psCells, 5, 5, 2, 7, 6, 3, FK_Weed);
+	case PR_SaloonNose:
+		//A wedge.
+		FillPattern(psCells, 0, 0, 3, 8, 8, 4, FK_CarBody);
+		FillPattern(psCells, 0, 3, 4, 8, 8, 5, FK_CarBody);
+		FillPattern(psCells, 1, 5, 5, 7, 8, 6, FK_Windscreen);
+		FillPattern(psCells, 1, 7, 6, 7, 8, 7, FK_CarBody);
+		FillPattern(psCells, 0, 2, 2, 1, 4, 4, FK_Wheel);
+		FillPattern(psCells, 7, 2, 2, 8, 4, 4, FK_Wheel);
+		FillPattern(psCells, 1, 0, 3, 2, 1, 4, FK_Headlight);
+		FillPattern(psCells, 6, 0, 3, 7, 1, 4, FK_Headlight);
 		break;
-	case PR_Rubbish:
-		FillPattern(psCells, 1, 1, 2, 5, 4, 3, FK_Rubbish);
-		FillPattern(psCells, 2, 1, 3, 4, 3, 4, FK_CardboardBox);
-		FillPattern(psCells, 5, 5, 2, 7, 7, 3, FK_NewspaperPile);
+	case PR_SaloonTail:
+		FillPattern(psCells, 0, 0, 3, 8, 8, 5, FK_CarBody);
+		FillPattern(psCells, 1, 2, 5, 7, 8, 6, FK_Windscreen);
+		FillPattern(psCells, 1, 4, 6, 7, 8, 7, FK_CarBody);
+		FillRearWheels(psCells);
+		FillPattern(psCells, 1, 0, 4, 7, 1, 5, FK_TailLight);
 		break;
-	case PR_OilDrum:
-		FillPattern(psCells, 3, 3, 2, 5, 5, 6, FK_FireInAnOilDrum);
+	case PR_VanNose:
+		FillPattern(psCells, 0, 0, 3, 8, 8, 5, FK_CarBody);
+		FillPattern(psCells, 0, 1, 5, 8, 5, 8, FK_Windscreen);
+		FillPattern(psCells, 0, 5, 5, 8, 8, 8, FK_CarBody);
+		FillPattern(&pasLevels[1], 0, 2, 0, 8, 8, 1, FK_CarBody);
+		FillPattern(&pasLevels[1], 2, 4, 1, 6, 7, 2, FK_VentGrille);
+		FillPattern(psCells, 0, 2, 2, 1, 4, 4, FK_Wheel);
+		FillPattern(psCells, 7, 2, 2, 8, 4, 4, FK_Wheel);
+		FillPattern(psCells, 0, 0, 4, 2, 1, 5, FK_Headlight);
+		FillPattern(psCells, 6, 0, 4, 8, 1, 5, FK_Headlight);
+		break;
+	case PR_VanTail:
+		FillPattern(psCells, 0, 0, 3, 8, 8, 8, FK_CarBody);
+		FillPattern(&pasLevels[1], 0, 1, 0, 8, 8, 1, FK_CarBody);
+		FillRearWheels(psCells);
+		FillPattern(psCells, 0, 0, 4, 1, 1, 6, FK_TailLight);
+		FillPattern(psCells, 7, 0, 4, 8, 1, 6, FK_TailLight);
+		break;
+	case PR_TruckNose:
+		//The cab, and the front of what it carries.
+		FillPattern(psCells, 0, 0, 3, 8, 6, 6, FK_CarBody);
+		FillPattern(psCells, 0, 0, 6, 8, 3, 8, FK_Windscreen);
+		FillPattern(psCells, 0, 3, 6, 8, 6, 8, FK_CarBody);
+		FillPattern(&pasLevels[1], 0, 0, 0, 8, 6, 2, FK_CarBody);
+		FillPattern(&pasLevels[1], 1, 2, 2, 7, 6, 3, FK_CarBody);
+		FillPattern(psCells, 0, 7, 4, 8, 8, 8, FK_CorrugatedSteel);
+		FillPattern(&pasLevels[1], 0, 7, 0, 8, 8, 3, FK_CorrugatedSteel);
+		FillPattern(psCells, 1, 6, 3, 7, 8, 4, FK_SteelGirder);
+		FillPattern(psCells, 0, 2, 2, 1, 4, 5, FK_Wheel);
+		FillPattern(psCells, 7, 2, 2, 8, 4, 5, FK_Wheel);
+		FillPattern(psCells, 0, 0, 4, 2, 1, 5, FK_Headlight);
+		FillPattern(psCells, 6, 0, 4, 8, 1, 5, FK_Headlight);
+		break;
+	case PR_TruckTail:
+		FillPattern(psCells, 0, 0, 4, 8, 8, 8, FK_CorrugatedSteel);
+		FillPattern(&pasLevels[1], 0, 0, 0, 8, 8, 3, FK_CorrugatedSteel);
+		FillPattern(psCells, 1, 0, 3, 7, 8, 4, FK_SteelGirder);
+		FillRearWheels(psCells);
+		FillPattern(psCells, 1, 0, 3, 2, 1, 4, FK_TailLight);
+		FillPattern(psCells, 6, 0, 3, 7, 1, 4, FK_TailLight);
 		break;
 	}
 }
@@ -327,6 +425,14 @@ static void MakeIndoorProp(uint16 uiProp, SFinePattern* pasLevels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsVehicle(uint16 uiProp) { return (uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail); }
+uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(PR_CarNose + ((uiVehicle - PR_CarNose) ^ 1)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A prop's fine cells where they usually are, from the ground's bottom, in
 // a game cell that it's by the north side of.  The mug has none.
 //
@@ -352,6 +458,10 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 	else if (uiProp >= PR_AirConditioner)
 	{
 		MakeRoofProp(uiProp, &pasLevels[0]);
+	}
+	else if (IsVehicle(uiProp))
+	{
+		MakeVehicleProp(uiProp, pasLevels);
 	}
 	else if (uiProp >= PR_Tree)
 	{

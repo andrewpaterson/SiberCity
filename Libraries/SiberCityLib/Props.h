@@ -44,8 +44,14 @@ enum EProp
 
 	PR_Tree,
 	PR_ParkBench,
-	PR_CarNose,			//A car is two, end to end.
+	PR_CarNose,			//A vehicle is two, end to end: its nose and then its tail.
 	PR_CarTail,
+	PR_SaloonNose,
+	PR_SaloonTail,
+	PR_VanNose,
+	PR_VanTail,
+	PR_TruckNose,
+	PR_TruckTail,
 	PR_Weeds,
 	PR_Rubbish,
 	PR_OilDrum,
@@ -108,6 +114,8 @@ protected:
 };
 
 
+bool	IsVehicle(uint16 uiProp);
+uint16	GetOtherHalf(uint16 uiVehicle);
 void	MakePropCells(uint16 uiProp, SFinePattern* pasLevels);
 
 

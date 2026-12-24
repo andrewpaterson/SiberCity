@@ -383,7 +383,7 @@ bool GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiT
 {
 	static const uint16	auiIndoors[] = {PR_Max, PR_Max, PR_TerminalDesk, PR_Mainframe, PR_TapeDrive, PR_Shelf, PR_Bunk, PR_Machine, PR_IndoorBench, PR_Crates};
 	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max};
-	static const uint16	auiYards[] = {PR_Max, PR_Tree, PR_ParkBench, PR_CarNose, PR_CarTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum};
+	static const uint16	auiYards[] = {PR_Max, PR_Tree, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum};
 
 	*puiProp = PR_Max;
 	*puiTurn = 0;

@@ -1,6 +1,6 @@
-Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; the steps after it wait for the user
-Next: painting the indoor props; then whichever of the later steps the user chooses
-Waiting on the user: a verdict on the crowd, the other questions, and the word to start any later step
+Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
+Next: the rest of the outdoor props (more colours of vehicle, roofs, streets); then the indoor ones; then whichever of the later steps the user chooses
+Waiting on the user: a verdict on the crowd and the vehicles, the other questions, and the word to start any later step
 
 SiberCity Initial Plan
 ======================
@@ -240,19 +240,25 @@ of the patterns and placed from a list. No PixelLab generations are needed to bu
   ground is made; where the pavement comes too near it there is none. Doors, lifts, fences, railings, drains, manholes,
   road lines, skylights and columns stay in patterns. A shop's billboard stands a game cell in from the roof's edge.
 - D4 (done). The props' pictures. MakeCity writes their guides on a clear background, a prop's four turns on one sheet,
-  a car's halves together; the finished ones are read back from `Pictures/Props`. The tree, the lamp, the bin and a
+  a vehicle's halves together; the finished ones are read back from `Pictures/Props`. The tree, the lamp, the bin and a
   bench were cut out of the tiles they were painted on, and the 16 signs out of the walls' sheets, with nothing painted
   again.
 - The other props that stand outdoors, all but the billboard and the weeds, were painted for 4 generations in all:
   several props' guides on one sheet of 256 by 256 with a strip of the look at the top, cut apart again afterwards.
+- The vehicles (you, 2026-12-24): Robotech's six wheels, wedges and one-box vans for their shapes, but darker and more
+  cyberpunk. A car park has the first car, a wedge saloon, a van and a truck, 25, 40, 22 and 13 in 100. Painted over
+  their guides' steps they came out as armoured buggies, so each was painted over a smooth model drawn where its guide
+  is, for 4 generations in all. Grey ones sank into the asphalt, so they have dull colours of their own and a dark
+  outline, put on by a script.
 - D5 (done). Drawing. A prop is drawn after the level it stands on, and those in one game cell from the back to the
   front.
-- D6 (done). The file, now version 3: what each prop is and its pictures, and the regions' lists apart from the regions,
-  each from the start of a sector, so that they can be read or written by themselves.
+- D6 (done). The file, now version 4 (3 until the vehicles were added): what each prop is and its pictures, and the
+  regions' lists apart from the regions, each from the start of a sector, so that they can be read or written by
+  themselves.
 - D7 (done). What blocks a place, and what stands in front of a person, count the props' fine cells too.
 - D8 (done). Desks with and without a terminal, two ways round, the chair not always in its place, loose chairs, mugs.
 - D9 (done). Tests on Windows and Linux: in a whole city no prop is inside the ground, a wall or another prop, both
-  halves of each car know one another, and every sign has a wall at its back and room to walk under it.
+  halves of each vehicle know one another, and every sign has a wall at its back and room to walk under it.
 - Settled (you, 2026-12-24). Signs on walls are props. No prop goes in a game cell with a wall on a near side, as floor
   and wall are one picture and it would be drawn over the wall; cutting such a picture into a back and a front would
   allow it later, with nothing painted again. A desk and its terminal are one prop and the chair another. A prop stands

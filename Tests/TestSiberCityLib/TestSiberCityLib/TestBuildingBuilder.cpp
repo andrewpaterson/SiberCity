@@ -485,14 +485,14 @@ void TestPropsOfCity(void)
 					}
 				}
 
-				if ((psProp->uiProp == PR_CarNose) || (psProp->uiProp == PR_CarTail))
+				if (IsVehicle(psProp->uiProp))
 				{
 					uiSide = psProp->uiHeight >> PROP_LINK_SHIFT;
 					sStep = GetSideStep((ECitySide)uiSide);
 					uiOthers = pcGrid->GetProps(x + sStep.x, y + sStep.y, &psOther);
 					for (uiOther = 0; uiOther < uiOthers; uiOther++)
 					{
-						if ((psOther[uiOther].uiProp == PR_CarNose + PR_CarTail - psProp->uiProp) && ((psOther[uiOther].uiHeight >> PROP_LINK_SHIFT) == ((uiSide + 2) & 3)))
+						if ((psOther[uiOther].uiProp == GetOtherHalf(psProp->uiProp)) && ((psOther[uiOther].uiHeight >> PROP_LINK_SHIFT) == ((uiSide + 2) & 3)))
 						{
 							break;
 						}
@@ -517,7 +517,11 @@ void TestPropsOfCity(void)
 	AssertInt(0, iLoose);
 	AssertInt(0, iLow);
 	AssertTrue(iSigns > 20);
-	AssertInt(aiProps[PR_CarNose], aiProps[PR_CarTail]);
+	for (i = PR_CarNose; i <= PR_TruckNose; i += 2)
+	{
+		AssertTrue(aiProps[i] > 0);
+		AssertInt(aiProps[i], aiProps[GetOtherHalf((uint16)i)]);
+	}
 	iUsed = 0;
 	for (i = 0; i < PR_Max; i++)
 	{

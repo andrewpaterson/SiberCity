@@ -134,7 +134,7 @@ void TestPropSheets(void)
 	AssertTrue(cFileUtil.TouchDir(TEST_PROP_PICTURES _FS_ "Props"));
 	cProps.Init();
 	cGuides.Init(&cProps, TEST_PROP_PICTURES);
-	AssertSize(PR_Max - 1, cGuides.NumThings());
+	AssertSize(PR_Max - 4, cGuides.NumThings());
 	AssertSize(1, cGuides.Find(PR_Tree, 3) - cGuides.Find(PR_Tree, 0) + 1);
 	AssertInt(PR_Tree, cGuides.Get(cGuides.Find(PR_Tree, 2))->uiProp);
 	AssertInt(3, cGuides.Get(cGuides.Find(PR_LampPost, 3))->uiTurn);
@@ -190,8 +190,8 @@ void TestPropSheets(void)
 				}
 				else if (sPixel != COLOUR_CLEAR)
 				{
-					//Only half a car has something in front of it.
-					iWrong += ((cGuides.Get(ui)->uiProp == PR_CarNose) || (cGuides.Get(ui)->uiProp == PR_CarTail)) ? 0 : 1;
+					//Only half a vehicle has something in front of it.
+					iWrong += IsVehicle(cGuides.Get(ui)->uiProp) ? 0 : 1;
 				}
 			}
 		}

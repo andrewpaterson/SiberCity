@@ -138,7 +138,8 @@ void DrawPropGuide(CColourPicture* pcDest, SInt32Vec2* psCorner, const SPropShap
 //////////////////////////////////////////////////////////////////////////
 void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 {
-	uint16	ui;
+	static const char*	aszVehicles[] = {"car", "wedge saloon", "van", "truck"};
+	uint16				ui;
 
 	mpcProps = pcProps;
 	mszDirectory.Init((szDirectory != NULL) ? szDirectory : "");
@@ -148,11 +149,14 @@ void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 	for (ui = 0; ui < PR_Max; ui++)
 	{
 		AddProp(ui);
-		if (ui == PR_CarNose)
+		if (IsVehicle(ui))
 		{
-			AddThing(PR_CarNose, PR_CarTail, "car");
+			if (ui < GetOtherHalf(ui))
+			{
+				AddThing(ui, GetOtherHalf(ui), aszVehicles[(ui - PR_CarNose) / 2]);
+			}
 		}
-		else if (ui != PR_CarTail)
+		else
 		{
 			AddThing(ui, PR_Max, mpcProps->Get(ui)->szName);
 		}

@@ -128,8 +128,14 @@ enum EYardThing
 	YT_None,
 	YT_Tree,
 	YT_Bench,
-	YT_CarNose,		//Half a car, its nose at its side.
+	YT_CarNose,		//Half a vehicle, its end at its side, in the order the props are.
 	YT_CarTail,
+	YT_SaloonNose,
+	YT_SaloonTail,
+	YT_VanNose,
+	YT_VanTail,
+	YT_TruckNose,
+	YT_TruckTail,
 	YT_BayLine,		//Painted along its side, in the ground's pattern.
 	YT_Weeds,
 	YT_Rubbish,

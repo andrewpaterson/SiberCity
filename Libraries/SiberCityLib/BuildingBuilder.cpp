@@ -517,7 +517,7 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A car's halves each know which way the other is.
+// A vehicle's halves each know which way the other is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingBuilder::PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn)
@@ -528,7 +528,7 @@ void CBuildingBuilder::PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, u
 		return;
 	}
 	mpcGrid->PutProp(x, y, iLevel, uiProp, uiTurn);
-	if ((uiProp == PR_CarNose) || (uiProp == PR_CarTail))
+	if (IsVehicle(uiProp))
 	{
 		mpcGrid->LinkProp(x, y, GetOppositeSide((ECitySide)uiTurn));
 	}
@@ -1006,6 +1006,8 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 	int32		iBack;
 	int32		iDeep;
 	int32		iRow;
+	int32		iChance;
+	int32		iKind;
 	bool		bCar;
 
 	psLot = GetLot(x, y);
@@ -1019,6 +1021,8 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 	}
 
 	bCar = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / 2 + psLot->cRect.GetTop(), 500) < 60;
+	iChance = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / 2 + psLot->cRect.GetTop(), 501);
+	iKind = (iChance < 25) ? 0 : ((iChance < 65) ? 1 : ((iChance < 87) ? 2 : 3));
 	if (!bCar)
 	{
 		psDest->uiThing = YT_BayLine;
@@ -1026,12 +1030,12 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 	}
 	else if ((iRow == 2) || (iRow == 5))
 	{
-		psDest->uiThing = YT_CarNose;
+		psDest->uiThing = (uint8)(YT_CarNose + iKind * 2);
 		psDest->uiSide = (uint8)((iRow == 2) ? psLot->eFront : eBack);
 	}
 	else
 	{
-		psDest->uiThing = YT_CarTail;
+		psDest->uiThing = (uint8)(YT_CarTail + iKind * 2);
 		psDest->uiSide = (uint8)((iRow == 4) ? psLot->eFront : eBack);
 	}
 }
