@@ -132,13 +132,13 @@ Part C: what stands on the lots, each planned when reached
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 - C1 (done). Buildings: a lot's use and height made into walls, floors, doors and windows of fine cells
-  (`CBuildingBuilder`, `BuildingPatterns`). A table gives each use its styles (8: concrete, glass, bricks, panels, tile,
-  sheet steel, plate), its yards and fence, and what stands indoors and on its roof. Over 6 storeys a building is a
-  tower on a podium, over 14 it steps in once more. A storey is two levels with walls where the building ends, blank
-  against a neighbour, and no rooms: columns, rows of desks, bunks, shelves, machines or mainframes, and a stair and a
-  lift from the ground to the top, which a test walks up. The door is at the middle of the front with a way to the
-  pavement; shops have plate glass, works have shutters lorries fit. Parks, car parks and vacant lots are laid out on
-  the ground.
+  (`CBuildingBuilder`, `BuildingPatterns`). A table gives each use its styles (8: concrete, glass, rusted sheet, riveted
+  panels, cinder block, tile, sheet steel, plate; the second pair were bricks until 2026-12-24), its yards and fence,
+  and what stands indoors and on its roof. Over 6 storeys a building is a tower on a podium, over 14 it steps in once
+  more. A storey is two levels with walls where the building ends, blank against a neighbour, and no rooms: columns,
+  rows of desks, bunks, shelves, machines or mainframes, and a stair and a lift from the ground to the top, which a test
+  walks up. The door is at the middle of the front with a way to the pavement; shops have plate glass, works have
+  shutters lorries fit. Parks, car parks and vacant lots are laid out on the ground.
 - What buildings come to (seed 1): 408 patterns, 232 class blocks (59 KB), 1,189 pictures, 1.5 million game cells that
   aren't air in 2.1 million runs, the largest region 37.5 KB. With the ground and all else the city's file is 15 MB:
   10.1 of regions and 4.6 of pictures, which are packed but still more than either board's memory, so a view reads the
@@ -219,6 +219,23 @@ PixelLab's map tools (read from its documentation 2026-12-23, none tried)
   knows from the fine cells which patterns share an edge, so it picks the neighbours seen most often, and the
   prototype's window shows the joins that came out badly.
 
+The theme and the look (you, 2026-12-24)
+----------------------------------------
+
+- Computing never got past bulky mid-70s electronics: it is big, hot, slow, wired and shared, a machine many people use
+  and not one each. The bulk of the electronics is really important to the theme.
+- All other technology kept moving into the future, so drones and the like belong, run by the big shared computers.
+- Buildings are metal and concrete, not brick.
+- The concept art in `Pictures/Concept` is fairly close to what is wanted: blue-green dusk, dark concrete and metal,
+  pipes, fans, cables and walkways, a little cyan, pink and orange light from signs and windows. Its nearest layer is
+  more dilapidated than wanted, but right for a slum.
+- It has 43 colours, all muted but the signs', here the darkest first:
+
+      131417 181a1d 1e2126 1c2931 2f2825 292e31 22323a 3b312e 31393f 2b3d46 3c3e40
+      493c36 32464e 463f4c 404548 4c4844 484c4e 3d5358 5c4c41 5b4f5a 4a595c 425e63
+      575653 67476f 575e5e 685d51 4c6882 506d6e 626664 725f6c 7d6e5d 6f7472 8f646b
+      5a8587 9764a0 80847d a07d60 66a1a6 9a9584 a2b498 d69ed0 84d5d9 dfb98b
+
 A starting list of kinds
 ------------------------
 
@@ -272,7 +289,7 @@ Each has a default that has been built, so nothing waits for an answer.
 - 2. The licence. The repository's LICENSE, made with it on GitHub, is the GPL; every other repository of yours is the
   LGPL with the GPL beside it as COPYING. The sources' headers say GPL to match the file (built so). (a) change LICENSE
   to the LGPL, add COPYING and change the headers, as the others are; (b) leave it GPL.
-- 5. How many pictures there are to paint: 1,243 with buildings, 98 of them for level streets. At a generation a sheet,
+- 5. How many pictures there are to paint: 1,233 with buildings, 98 of them for level streets. At a generation a sheet,
   and one sheet sometimes giving several tiles, that is about 1,250 generations and what is painted again. (a) keep them
   all, paint the most used first, and let guides stand in for the rest (built so: the list is in that order); (b) fewer
   styles of building, 4 in place of 8, and lit windows left to the animation in place of pictures of their own, which

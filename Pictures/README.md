@@ -3,6 +3,9 @@
 `Finished` holds the pictures that have been painted, each named by the hash of what it is a picture of. A city uses
 them where it has them and its guides, plain blocks of colour, for the rest.
 
+`Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
+the near shops, that share 43 colours. The city doesn't read it.
+
 To make more, build `Tools/MakeCity/MakeCity.sln` and, from the repository's folder, run
 
     Tools\MakeCity\x64\Release\MakeCity.exe --pictures Pictures --paint 20

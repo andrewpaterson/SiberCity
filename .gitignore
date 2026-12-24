@@ -25,7 +25,8 @@ Log.txt
 *.hcp65workspace
 *.hcp65user
 
-# What MakeCity writes to paint pictures from; the finished ones are kept.
+# What MakeCity writes to paint pictures from; the finished ones and the concept art are kept.
 /Pictures/*
+!/Pictures/Concept/
 !/Pictures/Finished/
 !/Pictures/README.md

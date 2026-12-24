@@ -1,0 +1,27 @@
+{
+  "width": 512,
+  "height": 216,
+  "note": "Layers back to front. factor = scroll speed as a share of the camera's (0 stands still, 1 moves with it). Every layer loops sideways.",
+  "layers": [
+    {
+      "file": "0-sky.png",
+      "name": "stormy clouds over dark sky",
+      "factor": 0
+    },
+    {
+      "file": "1-far.png",
+      "name": "skyline of towers and cranes",
+      "factor": 0.125
+    },
+    {
+      "file": "2-middle.png",
+      "name": "industrial pipes, machinery and a bridge",
+      "factor": 0.25
+    },
+    {
+      "file": "3-near.png",
+      "name": "street with shops, billboards and pipes",
+      "factor": 0.5
+    }
+  ]
+}
