@@ -45,7 +45,7 @@ tiles have there. It's repeated everywhere, so it must be nearly plain.
 
 A prop is painted like a wall: have PixelLab's edit redraw its sheet from `PropGuides`, for 1 generation, and save it at
 the same size and under the same name in `Props`, with the background still clear. It may go a few pixels outside its
-guide. The name ends in a hash of its fine cells, so a prop whose shape has changed is to paint again.
+guide. Several props' guides fit on one sheet of 256 by 256, on a dark plain background, and cost 1 generation together. The name ends in a hash of its fine cells, so a prop whose shape has changed is to paint again.
 
 In Aseprite, with the PixelLab plugin (`scripts/README.md` says how Claude drives it):
 

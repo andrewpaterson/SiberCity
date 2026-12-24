@@ -1,6 +1,6 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; the steps after it wait for the user
-Next: painting the props, those that show most first (roofs' machinery, cars, benches, shops' terminals), after telling the user how many PixelLab generations it takes; then one walking person, realistically proportioned, for the user to approve; then whichever of the later steps the user chooses
-Waiting on the user: how many generations to spend on the props, the other questions, and the word to start any later step
+Next: one walking person, realistically proportioned, for the user to approve, and then a crowd; then painting the indoor props; then whichever of the later steps the user chooses
+Waiting on the user: a verdict on the person, the other questions, and the word to start any later step
 
 SiberCity Initial Plan
 ======================
@@ -242,6 +242,8 @@ of the patterns and placed from a list. No PixelLab generations are needed to bu
   a car's halves together; the finished ones are read back from `Pictures/Props`. The tree, the lamp, the bin and a
   bench were cut out of the tiles they were painted on, and the 16 signs out of the walls' sheets, with nothing painted
   again.
+- The other props that stand outdoors, all but the billboard and the weeds, were painted for 4 generations in all: several
+  props' guides on one sheet of 256 by 256 with a strip of the look at the top, cut apart again afterwards.
 - D5 (done). Drawing. A prop is drawn after the level it stands on, and those in one game cell from the back to the
   front.
 - D6 (done). The file, now version 3: what each prop is and its pictures, and the regions' lists apart from the regions,
@@ -353,8 +355,8 @@ Each has a default that has been built, so nothing waits for an answer.
   LGPL with the GPL beside it as COPYING. The sources' headers say GPL to match the file (built so). (a) change LICENSE
   to the LGPL, add COPYING and change the headers, as the others are; (b) leave it GPL.
 - 5. How many pictures there are to paint: 2,183 with buildings and props, but 12 painted pieces do the outside walls and
-  the ground of all of them. (a) keep them all, paint what is still plain by its pieces too, and let guides stand in for the
-  rest (built so); (b) nothing indoors, so only outsides are painted, which gives up looking into buildings.
+  the ground of all of them. (a) keep them all, paint what is still plain by its pieces too, and let guides stand in for
+  the rest (built so); (b) nothing indoors, so only outsides are painted, which gives up looking into buildings.
 - 6. How a building in front of what you want to see is cut away. (a) the view shows a number of levels, chosen with
   Page Up and Page Down, and leaves off all above (built so); (b) only buildings between the viewer and the middle of
   the area are cut down; (c) the city is only seen whole.
