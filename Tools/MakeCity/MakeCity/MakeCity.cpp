@@ -57,7 +57,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //--view saves what's seen round a game cell, in full colour and with everyone who's out, as <files>.png.  With --frames
 //it's as many pictures, <files>-0000.png and on, each a little later than the last.
-#define MAKE_CITY_VIEW_TICKS	4		//Between two pictures: 15 a second.
+#define MAKE_CITY_VIEW_TICKS	2		//Between two pictures: 10 a second.
 #define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]\n"
 
 
