@@ -23,6 +23,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/BuildingBuilder.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlanner.h"
+#include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/StreetBuilder.h"
 #include "TestLib/Assert.h"
 
@@ -658,7 +659,7 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 						}
 					}
 					iBare += (iBehind == 0) ? 1 : 0;
-					iLow += ((psProp->uiProp != PR_LoadingDock) && (sPlace.z < pcGrid->GetGroundHeight(x, y) + 10)) ? 1 : 0;
+					iLow += ((psProp->uiProp != PR_LoadingDock) && (sPlace.z < pcGrid->GetGroundHeight(x, y) + (IsBoxed(psProp->uiProp) ? PROP_FOOT : 10))) ? 1 : 0;
 				}
 				else if (psProp->uiProp >= PR_Sign)
 				{
@@ -682,8 +683,8 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A city's, and those of one with every kind of building.  Between them they
-// have some of nearly everything.
+// Two cities', and those of ones with every kind of building.  Between them
+// they have some of nearly everything.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPropsOfCity(void)
@@ -697,10 +698,13 @@ void TestPropsOfCity(void)
 	int32		i;
 
 	memset(aiProps, 0, sizeof(aiProps));
-	cMaker.Init();
-	cMaker.Make(3, 256, 192);
-	CheckCityProps(&cMaker, aiProps);
-	cMaker.Kill();
+	for (i = 3; i <= 4; i++)
+	{
+		cMaker.Init();
+		cMaker.Make(i, 256, 192);
+		CheckCityProps(&cMaker, aiProps);
+		cMaker.Kill();
+	}
 	for (i = 1; i <= 3; i++)
 	{
 		cMaker.Init();

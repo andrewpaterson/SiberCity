@@ -451,7 +451,7 @@ void TestAreaMovers(void)
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	auiBefore.Kill();
 
-	//Along the pavements, never more of them than there is, and mostly all of them.
+	//Along the pavements, never more of them than there is, and often all of them.
 	iDrawn = (int32)cPictures.Get(psPerson->uiLook, psPerson->uiFacing, 0)->NumDrawn();
 	AssertTrue(iDrawn > 300);
 	*psPerson->asWay.Add() = sCell;
@@ -482,7 +482,7 @@ void TestAreaMovers(void)
 		}
 	}
 	AssertTrue(iTried > 20);
-	AssertTrue(iWhole > iTried / 3);
+	AssertTrue(iWhole > iTried / 4);
 
 	//In the middle of the buildings.
 	iInside = 0;

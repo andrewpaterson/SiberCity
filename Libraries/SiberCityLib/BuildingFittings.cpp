@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define AWNING_UP			10	//How high in the ground storey.
 #define DUCT_UP				11
 #define CABLES_UP			14
+#define POSTERS_UP		3
 #define COOLER_UP			2
 #define SCREEN_STOREYS		4	//The least a building with a screen has.
 #define LOT_FITTINGS		900	//Added to what's asked of a lot, so that no answer is the same as the builder's.
@@ -192,7 +193,7 @@ bool CBuildingFittings::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, i
 		return false;
 	}
 	iHeight = mpcGrid->GetGroundHeight(x, y) + iStorey * STOREY_HEIGHT + iUp;
-	if ((iHeight < mpcGrid->GetGroundHeight(sBeside.x, sBeside.y) + HEAD_ROOM) && (uiProp != PR_LoadingDock))
+	if ((iHeight < mpcGrid->GetGroundHeight(sBeside.x, sBeside.y) + HEAD_ROOM) && (uiProp != PR_LoadingDock) && ((uiProp < PR_Posters) || (uiProp > PR_GraffitiTwo)))
 	{
 		return false;
 	}
@@ -217,6 +218,7 @@ void CBuildingFittings::FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	if (iStorey == 0)
 	{
 		FitShopFront(x, y, eSide);
+		PasteWall(x, y, eSide);
 	}
 	else if (IsHome())
 	{
@@ -298,6 +300,35 @@ void CBuildingFittings::FitShopFront(int32 x, int32 y, ECitySide eSide)
 	if ((!mpcBuildings->IsBuilt(sNext.x, sNext.y, 0) || (mpcBuildings->GetUnit(sNext.x, sNext.y) != mpcBuildings->GetUnit(x, y))) && IsWall(x, y, eSide, 1) && (GetLotChance(50 + iUnit) < 70))
 	{
 		Hang(x, y, eSide, 1, 1, (uint16)(PR_BladeSign + GetLotChance(60 + iUnit) % PROP_BLADE_SIGNS));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Posters, or something sprayed on, where nobody cleans it off: over
+// windows and shutters at street level, but not a shop that's open.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::PasteWall(int32 x, int32 y, ECitySide eSide)
+{
+	static const int32	aiChances[CD_Max] = {3, 12, 12, 7, 12, 7};
+	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sBeside;
+	int32				iChance;
+	int32				iMost;
+
+	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
+	if ((sFeatures.uiSide == eSide) && ((sFeatures.uiOpening == WO_Door) || ((sFeatures.uiOpening == WO_Shop) && (sFeatures.uiFront != WF_Fan))))
+	{
+		return;
+	}
+	sBeside = GetBeside(x, y, eSide);
+	iMost = aiChances[mpcLayout->GetBlocks()->Get(mpsLot->uiBlock)->eDistrict] * ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Alley) ? 2 : 1);
+	iChance = GetChance(x, y, LOT_FITTINGS + 150 + eSide);
+	if (iChance < iMost)
+	{
+		Hang(x, y, eSide, 0, POSTERS_UP, (uint16)(PR_Posters + iChance % 4));
 	}
 }
 
@@ -585,7 +616,7 @@ void CBuildingFittings::Cross(size uiRoad)
 			else if (iChance < 90)
 			{
 				CrossAt(psRoad, iAlong, 1, 8, PR_CablesAcross);
-				CrossAt(psRoad, iAlong + 1 + iChance % 3, 1, 2 + iChance % 4, PR_CablesAcross);
+				CrossAt(psRoad, iAlong + 1 + iChance % 3, 1, 2 + iChance % 4, (iChance < 72) ? PR_LampsAcross : PR_CablesAcross);
 			}
 		}
 	}

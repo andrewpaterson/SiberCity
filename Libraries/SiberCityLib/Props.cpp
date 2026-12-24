@@ -663,7 +663,7 @@ static void MakeCrossingProp(uint16 uiProp, SFinePattern* pasLevels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsHung(uint16 uiProp) { return (uiProp >= PR_Balcony) && (uiProp < PR_Walkway); }
+bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walkway)) || ((uiProp >= PR_Posters) && (uiProp <= PR_GraffitiTwo)); }
 bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail)) || ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign)); }
 uint16 GetVehicleProp(uint8 uiKind, uint8 uiColour) { return (uint16)(((uiColour == 0) ? PR_CarNose : PR_OtherColours + (uiColour - 1) * VEHICLE_KINDS * 2) + uiKind * 2); }
 uint8 GetVehicleKind(uint16 uiVehicle) { return (uint8)((uiVehicle < PR_OtherColours) ? (uiVehicle - PR_CarNose) / 2 : (uiVehicle - PR_OtherColours) / 2 % VEHICLE_KINDS); }

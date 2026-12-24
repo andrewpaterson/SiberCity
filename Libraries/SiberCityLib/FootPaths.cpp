@@ -59,8 +59,9 @@ void CFootPaths::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Pavements, crossings, alleys, and yards where nothing's in the way.  The
-// layout and the grid outlive it.
+// Pavements and alleys but for where there's no way past what stands there,
+// crossings, and yards where nothing's in the way.  The layout and the grid
+// outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
@@ -84,7 +85,7 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 		for (x = 0; x < msSize.x; x++)
 		{
 			psCell = pcLayout->GetCell(x, y);
-			bWalkable = (psCell->uiGround == CG_Pavement) || (psCell->uiGround == CG_Alley) || ((psCell->uiMarks & LAYOUT_CROSSING) != 0);
+			bWalkable = (((psCell->uiGround == CG_Pavement) || (psCell->uiGround == CG_Alley)) && HasSpot(x, y)) || ((psCell->uiMarks & LAYOUT_CROSSING) != 0);
 			if ((psCell->uiLot != CITY_NONE) && (pcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Yard))
 			{
 				bWalkable = IsClear(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2);
@@ -262,6 +263,31 @@ bool CFootPaths::IsClear(int32 iFineX, int32 iFineY)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's anywhere in a game cell for someone to be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::HasSpot(int32 x, int32 y)
+{
+	SCityProp*	psProp;
+	int32		i;
+
+	if (mpcGrid->GetProps(x, y, &psProp) == 0)
+	{
+		return true;
+	}
+	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+	{
+		if (IsClear(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 

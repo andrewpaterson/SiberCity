@@ -276,7 +276,7 @@ void TestPropsDrawn(void)
 
 	for (i = 0; i < PR_Max * PATTERN_TURNS; i++)
 	{
-		cGrid.PutProp(17 + i % 14, 17 + i / 14, 0, (uint16)(i / PATTERN_TURNS), (uint8)(i % PATTERN_TURNS));
+		cGrid.PutProp(17 + i % 20, 17 + i / 20, 0, (uint16)(i / PATTERN_TURNS), (uint8)(i % PATTERN_TURNS));
 	}
 	AssertTrue(pArea->Show(sMiddle, 1));
 	AssertTrue(pArea->NumSprites() > uiSprites + 80);

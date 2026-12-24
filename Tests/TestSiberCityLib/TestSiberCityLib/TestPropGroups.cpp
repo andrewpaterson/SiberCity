@@ -168,7 +168,7 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 // Each group is picked as often as its weight.
 //
 //////////////////////////////////////////////////////////////////////////
-void CheckGroupsPicked(const SPropGroup* pasGroups, size uiGroups, ELotUse eUse)
+void CheckGroupsPicked(const SPropGroup* pasGroups, size uiGroups, int32 iWhere)
 {
 	size	ui;
 	int32	iAll;
@@ -178,20 +178,20 @@ void CheckGroupsPicked(const SPropGroup* pasGroups, size uiGroups, ELotUse eUse)
 	iAll = 0;
 	for (ui = 0; ui < uiGroups; ui++)
 	{
-		iAll += pasGroups[ui].aiWeights[eUse];
+		iAll += pasGroups[ui].aiWeights[iWhere];
 	}
 	for (ui = 0; (ui < uiGroups) && (iAll > 0); ui++)
 	{
 		iPicked = 0;
 		for (i = 0; i < 2 * iAll; i++)
 		{
-			iPicked += (PickGroup(pasGroups, uiGroups, eUse, i) == &pasGroups[ui]) ? 1 : 0;
+			iPicked += (PickGroup(pasGroups, uiGroups, iWhere, i) == &pasGroups[ui]) ? 1 : 0;
 		}
-		AssertInt(2 * pasGroups[ui].aiWeights[eUse], iPicked);
+		AssertInt(2 * pasGroups[ui].aiWeights[iWhere], iPicked);
 	}
 	if (iAll == 0)
 	{
-		AssertTrue(PickGroup(pasGroups, uiGroups, eUse, 5) == NULL);
+		AssertTrue(PickGroup(pasGroups, uiGroups, iWhere, 5) == NULL);
 	}
 }
 
@@ -200,7 +200,7 @@ void CheckGroupsPicked(const SPropGroup* pasGroups, size uiGroups, ELotUse eUse)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void TestRoofGroups(void)
+void TestGroups(void)
 {
 	const SPropGroup*	pasGroups;
 	size				uiGroups;
@@ -210,9 +210,17 @@ void TestRoofGroups(void)
 	CheckGroupsFit(pasGroups, uiGroups);
 	for (i = 0; i < LU_Max; i++)
 	{
-		CheckGroupsPicked(pasGroups, uiGroups, (ELotUse)i);
+		CheckGroupsPicked(pasGroups, uiGroups, i);
 	}
 	AssertTrue(PickGroup(pasGroups, uiGroups, LU_Vacant, 0) == NULL);
+
+	uiGroups = GetGroundGroups(&pasGroups);
+	CheckGroupsFit(pasGroups, uiGroups);
+	for (i = 0; i < GP_Max; i++)
+	{
+		CheckGroupsPicked(pasGroups, uiGroups, i);
+		AssertTrue(PickGroup(pasGroups, uiGroups, i, 0) != NULL);
+	}
 }
 
 
@@ -273,7 +281,7 @@ void TestPropGroups(void)
 
 	TestThingParts();
 	TestPutThing();
-	TestRoofGroups();
+	TestGroups();
 	TestTurningPictures();
 
 	ImageChannelDescriptorKill();

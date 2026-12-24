@@ -80,6 +80,9 @@ guide. Several props' guides fit on one sheet of 256 by 256, on a dark plain bac
 PixelLab keeps a guide's steps, so what should slope or be round is better painted over a smooth picture of it, drawn
 exactly where the guide is.
 
+The things on roofs, streets and yards were made that way, by `scripts/propmodels` (its README says how). To change one,
+change its model there and not its picture here, or the next one made writes over it.
+
 In Aseprite, with the PixelLab plugin (`scripts/README.md` says how Claude drives it):
 
 1. Open the sheet and have PixelLab's edit redraw the whole of it, for 1 generation. It keeps the edges and joints and

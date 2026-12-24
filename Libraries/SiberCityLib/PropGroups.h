@@ -40,10 +40,26 @@ struct SGroupItem
 
 //Things that belong together, the farthest from the viewer first.  The first is always there; any of the others is left out
 //where there isn't room.
+//The sorts of open ground that have groups.
+enum EGroundPlace
+{
+	GP_Vacant,
+	GP_Shops,
+	GP_Flats,
+	GP_Houses,
+	GP_Core,
+	GP_Workshops,
+	GP_Works,
+	GP_Park,
+
+	GP_Max,
+};
+
+
 struct SPropGroup
 {
 	const char*		szName;
-	int32			aiWeights[LU_Max];	//How often it's picked, by what the lot is used for.
+	int32			aiWeights[LU_Max];	//How often it's picked: on a roof by what the lot is used for, and on the ground by its EGroundPlace.
 	SGroupItem		asItems[PROP_GROUP_ITEMS];
 };
 
@@ -58,20 +74,25 @@ protected:
 	CPropPlacer			mcPlacer;
 
 public:
-	void	Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid);
-	void	Kill(void);
+	void			Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid);
+	void			Kill(void);
 
-	void	FitRoofs(void);
+	void			FitRoofs(void);
+	void			FitGrounds(void);
 
 protected:
-	void	FitRoof(SLayoutLot* psLot);
-	bool	IsOpenRoof(int32 x, int32 y, int32 iStoreys);
-	bool	PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned);
+	void			FitRoof(SLayoutLot* psLot);
+	bool			IsOpenRoof(int32 x, int32 y, int32 iStoreys);
+	bool			PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned);
+	EGroundPlace	GetGroundPlace(SLayoutLot* psLot);
+	bool			IsOpenGround(int32 x, int32 y, size uiLot);
+	bool			PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned);
 };
 
 
-const SPropGroup*	PickGroup(const SPropGroup* pasGroups, size uiGroups, ELotUse eUse, int32 iChance);
+const SPropGroup*	PickGroup(const SPropGroup* pasGroups, size uiGroups, int32 iWhere, int32 iChance);
 size				GetRoofGroups(const SPropGroup** ppasGroups);
+size				GetGroundGroups(const SPropGroup** ppasGroups);
 
 
 #endif // __PROP_GROUPS_H__

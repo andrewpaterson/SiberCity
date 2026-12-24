@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GROUP_CHANCES	1000	//Added to what's asked of a place, so that no answer is the same as another's.
 #define GROUP_EVERY		4		//Game cells from one group's place to the next's.
 #define GROUP_TRIES		4
+#define GROUND_CHANCES	1100
+#define GROUND_EVERY	5
+#define GROUND_TRIES	5
 
 
 //How many places in a hundred that could have a group have one.
@@ -69,6 +72,62 @@ static const SPropGroup	gasRoofGroups[] =
 };
 
 
+//How many places in a hundred on each sort of open ground have a group.
+static const int32	gaiGroundChances[GP_Max] = {62, 66, 58, 46, 46, 60, 60, 20};
+
+
+static const SPropGroup	gasGroundGroups[] =
+{
+	//                      Vacant	Shops	Flats	Houses	Core	Workshop Works	Park
+	{"workshop",			{4,		10,		4,		4,		0,		40,		20,		0},
+		{{PR_EngineHoist, 0, 0, CS_North, 0}, {PR_WeldingBench, 1, 0, CS_North, 0}, {PR_TyreStack, 2, 0, CS_North, 0}, {PR_CrateStack, 2, 1, CS_North, 0}, {PR_Max}}},
+	{"tyres",				{12,	4,		4,		4,		0,		24,		8,		0},
+		{{PR_TyreStack, 0, 0, CS_North, 0}, {PR_TyreStack, 1, 0, CS_North, 0}, {PR_Pallets, 0, 1, CS_North, 0}, {PR_Max}}},
+	{"stores",				{6,		16,		0,		0,		8,		26,		34,		0},
+		{{PR_CrateStack, 0, 0, CS_North, 0}, {PR_CrateStack, 1, 0, CS_North, 0}, {PR_Pallets, 2, 0, CS_North, 0}, {PR_Pallets, 0, 1, CS_West, 0}, {PR_Max}}},
+	{"skip",				{12,	14,		10,		8,		14,		20,		22,		0},
+		{{PR_Skip, 0, 0, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_Pallets, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"market",				{0,		28,		16,		0,		4,		0,		0,		0},
+		{{PR_MarketTable, 0, 0, CS_North, 0}, {PR_MarketElectronics, 1, 0, CS_North, 0}, {PR_MarketTable, 2, 0, CS_North, 0}, {PR_FoodStall, 0, 2, CS_North, 0}, {PR_Max}}},
+	{"small market",		{0,		30,		12,		4,		0,		4,		0,		0},
+		{{PR_MarketElectronics, 0, 0, CS_North, 0}, {PR_MarketTable, 0, 1, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_Max}}},
+	{"noodle bar",			{0,		18,		10,		0,		10,		6,		0,		4},
+		{{PR_NoodleBar, 0, 0, CS_North, 0}, {PR_VendingMachine, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"corner",				{0,		18,		14,		8,		14,		4,		0,		8},
+		{{PR_PhoneBooth, 0, 0, CS_North, 0}, {PR_Newsstand, 1, 0, CS_North, 0}, {PR_VendingMachine, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"bank",				{0,		10,		6,		4,		16,		0,		0,		0},
+		{{PR_CashMachine, 0, 0, CS_North, 0}, {PR_PhoneBooth, 1, 0, CS_North, 0}, {PR_CameraPole, 0, 1, CS_North, 0}, {PR_Max}}},
+	{"playground",			{6,		0,		26,		22,		0,		0,		0,		18},
+		{{PR_ScrapClimber, 0, 0, CS_North, 0}, {PR_ParkBench, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"hoop",				{12,	4,		24,		22,		0,		4,		0,		14},
+		{{PR_BasketballHoop, 0, 0, CS_North, 0}, {PR_Max}}},
+	{"washing",				{0,		4,		30,		36,		0,		0,		0,		0},
+		{{PR_WashingLine, 0, 0, CS_North, 0}, {PR_WashingLine, 1, 0, CS_North, 0}, {PR_WashingLine, 0, 2, CS_North, 0}, {PR_Max}}},
+	{"shrine",				{6,		8,		14,		20,		6,		0,		0,		28},
+		{{PR_Shrine, 0, 0, CS_North, 0}, {PR_ParkBench, 0, 2, CS_South, 0}, {PR_Max}}},
+	{"bicycles",			{0,		8,		20,		14,		10,		4,		4,		18},
+		{{PR_Bicycles, 0, 0, CS_North, 0}, {PR_Bicycles, 1, 0, CS_North, 0}, {PR_Bicycles, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"guards",				{0,		0,		0,		0,		26,		4,		16,		0},
+		{{PR_GuardBooth, 0, 0, CS_North, 0}, {PR_CameraPole, 1, 0, CS_North, 0}, {PR_Bollards, 0, 1, CS_North, 0}, {PR_Bollards, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"substation",			{4,		6,		8,		8,		12,		12,		20,		0},
+		{{PR_Substation, 0, 0, CS_North, 0}, {PR_JunctionBox, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"exchange",			{0,		6,		8,		4,		14,		4,		4,		0},
+		{{PR_ExchangeCabinet, 0, 0, CS_North, 0}, {PR_ExchangeCabinet, 1, 0, CS_North, 0}, {PR_JunctionBox, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"ground dish",			{0,		0,		0,		0,		24,		6,		18,		0},
+		{{PR_CradleDish, 0, 0, CS_North, 0}, {PR_ComputerCabinet, 2, 0, CS_North, 0}, {PR_Bollards, 0, 2, CS_South, 0}, {PR_Bollards, 1, 2, CS_South, 0}, {PR_Max}}},
+	{"ground mast",			{0,		0,		0,		0,		8,		6,		14,		0},
+		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_LatticeMast, 0, 0, CS_North, 22}, {PR_MastTop, 0, 0, CS_North, 43}, {PR_JunctionBox, 1, 0, CS_North, 0}, {PR_Max}}},
+	{"camp",				{34,	4,		6,		0,		0,		6,		4,		0},
+		{{PR_TarpShelter, 0, 0, CS_North, 0}, {PR_TarpShelter, 1, 0, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"dump",				{28,	0,		6,		4,		0,		8,		8,		0},
+		{{PR_BagPile, 0, 0, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_TyreStack, 0, 1, CS_North, 0}, {PR_Weeds, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"thicket",				{36,	0,		6,		10,		0,		2,		2,		0},
+		{{PR_Tree, 0, 0, CS_North, 0}, {PR_Weeds, 1, 0, CS_North, 0}, {PR_Weeds, 0, 1, CS_North, 0}, {PR_Weeds, 1, 1, CS_North, 0}, {PR_Weeds, 2, 1, CS_North, 0}, {PR_Max}}},
+	{"loudspeakers",		{0,		6,		8,		4,		6,		6,		10,		8},
+		{{PR_Loudspeakers, 0, 0, CS_North, 0}, {PR_Max}}},
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // All of these outlive it.  The buildings have been built and fitted.
@@ -109,10 +168,22 @@ size GetRoofGroups(const SPropGroup** ppasGroups)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// iChance may be anything from 0 up.  NULL if a lot of that use has none.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-const SPropGroup* PickGroup(const SPropGroup* pasGroups, size uiGroups, ELotUse eUse, int32 iChance)
+size GetGroundGroups(const SPropGroup** ppasGroups)
+{
+	*ppasGroups = gasGroundGroups;
+	return sizeof(gasGroundGroups) / sizeof(SPropGroup);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iChance may be anything from 0 up.  NULL if there's none for there.
+//
+//////////////////////////////////////////////////////////////////////////
+const SPropGroup* PickGroup(const SPropGroup* pasGroups, size uiGroups, int32 iWhere, int32 iChance)
 {
 	size	ui;
 	int32	iAll;
@@ -120,7 +191,7 @@ const SPropGroup* PickGroup(const SPropGroup* pasGroups, size uiGroups, ELotUse 
 	iAll = 0;
 	for (ui = 0; ui < uiGroups; ui++)
 	{
-		iAll += pasGroups[ui].aiWeights[eUse];
+		iAll += pasGroups[ui].aiWeights[iWhere];
 	}
 	if (iAll == 0)
 	{
@@ -128,9 +199,9 @@ const SPropGroup* PickGroup(const SPropGroup* pasGroups, size uiGroups, ELotUse 
 	}
 	iChance %= iAll;
 	ui = 0;
-	while (iChance >= pasGroups[ui].aiWeights[eUse])
+	while (iChance >= pasGroups[ui].aiWeights[iWhere])
 	{
-		iChance -= pasGroups[ui].aiWeights[eUse];
+		iChance -= pasGroups[ui].aiWeights[iWhere];
 		ui++;
 	}
 	return &pasGroups[ui];
@@ -250,6 +321,149 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 			bPut = bPut && IsOpenRoof(iX + j % sSize.x, iY + j / sSize.x, iStoreys);
 		}
 		bPut = bPut && mcPlacer.PutThing(iX, iY, iHeight + psItem->uiUp, psItem->uiProp, uiTurn);
+		if ((i == 0) && !bPut)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What sort of open ground a lot has, GP_Max if nothing's put on it.  A
+// yard that's shared is its district's.
+//
+//////////////////////////////////////////////////////////////////////////
+EGroundPlace CPropGroups::GetGroundPlace(SLayoutLot* psLot)
+{
+	static const EGroundPlace	aeUses[LU_Max] = {GP_Vacant, GP_Park, GP_Max, GP_Core, GP_Core, GP_Core, GP_Shops, GP_Flats, GP_Flats, GP_Core, GP_Core, GP_Works, GP_Workshops, GP_Works, GP_Max};
+	static const EGroundPlace	aeDistricts[CD_Max] = {GP_Core, GP_Shops, GP_Flats, GP_Houses, GP_Workshops, GP_Works};
+
+	if (psLot->eUse == LU_Yard)
+	{
+		return aeDistricts[mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict];
+	}
+	return aeUses[psLot->eUse];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same as on the roofs, on what isn't built on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::FitGrounds(void)
+{
+	const SPropGroup*	psGroup;
+	SLayoutLot*			psLot;
+	EGroundPlace		ePlace;
+	size				ui;
+	int32				iPick;
+	int32				x;
+	int32				y;
+	int32				i;
+
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		psLot = mpcLayout->GetLots()->Get(ui);
+		ePlace = GetGroundPlace(psLot);
+		for (y = psLot->cRect.GetTop(); (y < psLot->cRect.GetBottom()) && (ePlace != GP_Max); y += GROUND_EVERY)
+		{
+			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x += GROUND_EVERY)
+			{
+				for (i = 0; (i < GROUND_TRIES) && (GetChance(x, y, GROUND_CHANCES) < gaiGroundChances[ePlace]); i++)
+				{
+					iPick = GetChance(x, y, GROUND_CHANCES + 10 + i) * 100 + GetChance(x, y, GROUND_CHANCES + 20 + i);
+					psGroup = PickGroup(gasGroundGroups, sizeof(gasGroundGroups) / sizeof(SPropGroup), ePlace, iPick);
+					if (PutOnGround(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, GROUND_CHANCES + 30) < 50))
+					{
+						break;
+					}
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's level ground of that lot with nothing on it, where nobody
+// has to pass: not a path, and not before a door.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
+{
+	SBuildingFeatures	sFeatures;
+	SInt32Vec2			sStep;
+	SCityProp*			psProp;
+	int32				iSide;
+
+	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcBuildings->IsBuilt(x, y, 0) || mpcBuildings->IsWay(x, y))
+	{
+		return false;
+	}
+	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
+	if ((sFeatures.uiYard == YK_Path) || (sFeatures.uiThing == YT_Post) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || (mpcGrid->GetProps(x, y, &psProp) != 0))
+	{
+		return false;
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		if (mpcLayout->IsInside(x + sStep.x, y + sStep.y) && mpcBuildings->IsBuilt(x + sStep.x, y + sStep.y, 0))
+		{
+			mpcBuildings->GetFeatures(x + sStep.x, y + sStep.y, 0, &sFeatures);
+			if (((sFeatures.uiOpening == WO_Door) || (sFeatures.uiOpening == WO_Shutter)) && (sFeatures.uiSide == GetOppositeSide((ECitySide)iSide)))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Turned as on a roof.  False if there's no room for its first.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned)
+{
+	const SGroupItem*	psItem;
+	SInt32Vec2			sSize;
+	size				uiLot;
+	uint8				uiTurn;
+	bool				bPut;
+	int32				iHeight;
+	int32				iX;
+	int32				iY;
+	int32				i;
+	int32				j;
+
+	if (!mpcLayout->IsInside(x, y))
+	{
+		return false;
+	}
+	uiLot = mpcLayout->GetCell(x, y)->uiLot;
+	iHeight = mpcGrid->GetGroundHeight(x, y);
+	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
+	{
+		psItem = &psGroup->asItems[i];
+		uiTurn = bTurned ? (uint8)(CS_West - psItem->uiTurn) : psItem->uiTurn;
+		iX = x + (bTurned ? psItem->uiY : psItem->uiX);
+		iY = y + (bTurned ? psItem->uiX : psItem->uiY);
+		sSize = GetThingSize(psItem->uiProp, uiTurn);
+		bPut = true;
+		for (j = 0; j < sSize.x * sSize.y; j++)
+		{
+			//What's on another of the group is where that already is.
+			bPut = bPut && ((psItem->uiUp > 0) || IsOpenGround(iX + j % sSize.x, iY + j / sSize.x, uiLot)) && (mpcGrid->GetGroundHeight(iX + j % sSize.x, iY + j / sSize.x) == iHeight);
+		}
+		bPut = bPut && mcPlacer.PutThing(iX, iY, iHeight + PROP_FOOT + psItem->uiUp, psItem->uiProp, uiTurn);
 		if ((i == 0) && !bPut)
 		{
 			return false;

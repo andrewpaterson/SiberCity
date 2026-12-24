@@ -55,6 +55,7 @@ public:
 
 protected:
 	bool		IsClear(int32 iFineX, int32 iFineY);
+	bool		HasSpot(int32 x, int32 y);
 	bool		CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
 };
 

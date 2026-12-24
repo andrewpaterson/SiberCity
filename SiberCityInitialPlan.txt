@@ -1,5 +1,5 @@
-Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the steps after it wait for the user
-Next: the rest of the night's work, started 2026-12-24 on the user's word (N1 to N10 done and N12 with them; then N11); then the indoor props; then whichever of the later steps the user chooses
+Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the night's work, N1 to N12, built by 2026-12-25; the steps after it wait for the user
+Next: the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
 SiberCity Initial Plan
@@ -427,6 +427,12 @@ Each step is finished and committed before the next, so it can stop anywhere. No
     market tables under lamps; a playground made of scrap; a basketball hoop; washing lines strung across courts; a
     small shrine with candles.
   - What's common, balconies, awnings, stalls and antennas, has two or three versions of each.
+  - Done 2026-12-25, 9 generations. 37 things, made as N10's were. They come in 23 groups for yards, waste ground and
+    parks, and one at a time along pavements and alleys, each with its own mix for each kind of district. A stall or a
+    machine is put where its front is seen from the south east, there's always a way past, and nothing is at a crossing
+    or a door. Roadworks take four parking places at a kerb. The city's file is version 9.
+  - Not as written: lamps hang on wires across alleys, but there are no poles with wires along the streets; the weeds
+    are as they were; the large dishes on the ground stand behind bollards and not a fence; stalls have one version.
 - N12. Animated props (you, 2026-12-24), drawn over the still area as people are. What draws them is made in N2, as the
   traffic lights need it, and the first row below is done straight after N2; the others are done with what they belong
   to.

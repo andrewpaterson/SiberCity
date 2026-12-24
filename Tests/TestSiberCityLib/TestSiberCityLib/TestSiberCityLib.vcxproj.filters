@@ -108,6 +108,9 @@
     <ClCompile Include="TestStreetBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestStreetFittings.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Log.txt">

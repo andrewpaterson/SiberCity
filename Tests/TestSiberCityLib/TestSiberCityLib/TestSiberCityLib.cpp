@@ -37,6 +37,7 @@ void TestPeoplePictures(void);
 void TestProps(void);
 void TestVehicleColours(void);
 void TestStreetBuilder(void);
+void TestStreetFittings(void);
 void TestPictures(void);
 void TestPictureScreen(void);
 void TestFacades(void);
@@ -71,6 +72,7 @@ static const STestSuite	gasSuites[] =
 	{"TestProps",	TestProps},
 	{"TestVehicleColours",	TestVehicleColours},
 	{"TestStreetBuilder",	TestStreetBuilder},
+	{"TestStreetFittings",	TestStreetFittings},
 	{"TestPictures",	TestPictures},
 	{"TestPictureScreen",	TestPictureScreen},
 	{"TestFacades",	TestFacades},

@@ -1,0 +1,80 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __STREET_FITTINGS_H__
+#define __STREET_FITTINGS_H__
+#include "BuildingBuilder.h"
+#include "PropPlacer.h"
+#include "StreetBuilder.h"
+
+
+//What the back of something in a street is to.
+enum EFittingBack
+{
+	FB_Kerb,
+	FB_Wall,
+	FB_Either,		//Whichever lets its front be seen: the city's only looked at from the south east.
+};
+
+
+//What may be put along a pavement or an alley, and how often in each kind of district.
+struct SStreetFitting
+{
+	uint16			uiProp;
+	EFittingBack	eBack;
+	int32			aiWeights[CD_Max];
+};
+
+
+//Fills a city's streets once its buildings are up: stalls, booths, cabinets and machines along the pavements, skips and
+//crates in the alleys, and holes in the roads.  There's always a way past for those who walk.
+class CStreetFittings
+{
+protected:
+	CCityLayout*		mpcLayout;
+	CStreetBuilder*		mpcStreets;
+	CBuildingBuilder*	mpcBuildings;
+	CCityGrid*			mpcGrid;
+	CPropPlacer			mcPlacer;
+
+public:
+	void			Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid);
+	void			Kill(void);
+
+	void			FitAll(void);
+
+protected:
+	void			FitPavement(int32 x, int32 y);
+	void			FitAlley(int32 x, int32 y);
+	void			DigUp(size uiRoad);
+	bool			DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb);
+	bool			PutOnPavement(int32 x, int32 y, ECitySide eBack, const SStreetFitting* psFitting);
+	bool			IsFree(int32 x, int32 y);
+	bool			IsFaceSeen(ECitySide eBack);
+	bool			IsPlainWall(int32 x, int32 y, ECitySide eSide);
+	ECityDistrict	GetDistrict(int32 x, int32 y);
+};
+
+
+const SStreetFitting*	PickStreetFitting(const SStreetFitting* pasFittings, size uiFittings, ECityDistrict eDistrict, int32 iChance);
+
+
+#endif // __STREET_FITTINGS_H__
+

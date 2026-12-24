@@ -36,3 +36,6 @@ Log.txt
 !/Pictures/Turning/
 !/Pictures/Vehicles/
 !/Pictures/README.md
+scripts/propmodels/props.pickle
+scripts/propmodels/painted/* guide.png
+__pycache__/

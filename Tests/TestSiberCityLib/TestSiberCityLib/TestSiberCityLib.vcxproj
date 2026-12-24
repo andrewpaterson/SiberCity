@@ -94,6 +94,7 @@
     <ClCompile Include="TestVehicleColours.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />
     <ClCompile Include="TestStreetBuilder.cpp" />
+    <ClCompile Include="TestStreetFittings.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Log.txt" />

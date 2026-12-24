@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BuildingFittings.h"
 #include "PropGroups.h"
+#include "StreetFittings.h"
 #include "CityMaker.h"
 
 
@@ -150,6 +151,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	CGroundMaker		cGround;
 	CBuildingFittings	cFittings;
 	CPropGroups			cGroups;
+	CStreetFittings		cStreetFittings;
 
 	mcPatterns.Init();
 	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
@@ -177,7 +179,11 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	cFittings.Kill();
 	cGroups.Init(&mcLayout, &cBuildings, &mcGrid);
 	cGroups.FitRoofs();
+	cGroups.FitGrounds();
 	cGroups.Kill();
+	cStreetFittings.Init(&mcLayout, &cStreets, &cBuildings, &mcGrid);
+	cStreetFittings.FitAll();
+	cStreetFittings.Kill();
 
 	mcRoads.Make(&mcLayout);
 	mcRecords.Make(&mcLayout, &cBuildings, &cGround, &mcRoads);

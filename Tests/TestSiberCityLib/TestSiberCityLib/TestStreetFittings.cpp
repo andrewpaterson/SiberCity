@@ -1,0 +1,156 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/FootPaths.h"
+#include "SiberCityLib/StreetFittings.h"
+#include "TestLib/Assert.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPickStreetFitting(void)
+{
+	static const SStreetFitting	asFittings[] =
+	{
+		{PR_Skip,		FB_Wall,	{2, 0, 1, 0, 0, 0}},
+		{PR_Pallets,	FB_Wall,	{0, 0, 3, 0, 0, 0}},
+		{PR_BagPile,	FB_Kerb,	{1, 0, 1, 5, 0, 0}},
+	};
+
+	AssertInt(PR_Skip, PickStreetFitting(asFittings, 3, CD_DenseCommerce, 0)->uiProp);
+	AssertInt(PR_Skip, PickStreetFitting(asFittings, 3, CD_DenseCommerce, 1)->uiProp);
+	AssertInt(PR_BagPile, PickStreetFitting(asFittings, 3, CD_DenseCommerce, 2)->uiProp);
+	AssertInt(PR_Skip, PickStreetFitting(asFittings, 3, CD_DenseCommerce, 3)->uiProp);
+	AssertInt(PR_Pallets, PickStreetFitting(asFittings, 3, CD_DenseHousing, 1)->uiProp);
+	AssertInt(PR_Pallets, PickStreetFitting(asFittings, 3, CD_DenseHousing, 3)->uiProp);
+	AssertInt(PR_BagPile, PickStreetFitting(asFittings, 3, CD_DenseHousing, 9)->uiProp);
+	AssertInt(PR_BagPile, PickStreetFitting(asFittings, 3, CD_LightHousing, 4)->uiProp);
+	AssertTrue(PickStreetFitting(asFittings, 3, CD_LightCommerce, 0) == NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Something always has clear ground beside it for whoever's walking by,
+// nothing is at a crossing, and only a street's kerb is dug up, with a
+// barrier at each end of the hole.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestStreetsFitted(void)
+{
+	CCityMaker	cMaker;
+	CFootPaths	cPaths;
+	SCityProp*	psProp;
+	SInt32Vec2	sStep;
+	size		uiProps;
+	uint8		uiTurn;
+	ECityGround	eGround;
+	bool		bWay;
+	int32		aiProps[PR_Max];
+	int32		iPavement;
+	int32		iAlley;
+	int32		iBlocked;
+	int32		iAway;
+	int32		iCrossing;
+	int32		iStray;
+	int32		i;
+	int32		x;
+	int32		y;
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 192);
+	cPaths.Init();
+	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	memset(aiProps, 0, sizeof(aiProps));
+	iPavement = 0;
+	iAlley = 0;
+	iBlocked = 0;
+	iAway = 0;
+	iCrossing = 0;
+	iStray = 0;
+	for (y = 0; y < 192; y++)
+	{
+		for (x = 0; x < 256; x++)
+		{
+			eGround = cMaker.mcLayout.GetGround(x, y);
+			if (((eGround == CG_Pavement) || (eGround == CG_Alley)) && !cPaths.IsWalkable(x, y))
+			{
+				bWay = false;
+				for (i = 0; i < CS_Max; i++)
+				{
+					sStep = GetSideStep((ECitySide)i);
+					bWay = bWay || ((cMaker.mcLayout.GetGround(x + sStep.x, y + sStep.y) == eGround) && cPaths.IsWalkable(x + sStep.x, y + sStep.y));
+				}
+				iBlocked += bWay ? 0 : 1;
+			}
+			for (uiProps = cMaker.mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if (!IsBoxed(psProp->uiProp) || IsHung(psProp->uiProp) || (psProp->uiProp == PR_LampsAcross))
+				{
+					continue;
+				}
+				uiTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
+				aiProps[psProp->uiProp]++;
+				iPavement += (eGround == CG_Pavement) ? 1 : 0;
+				iAlley += (eGround == CG_Alley) ? 1 : 0;
+				if ((eGround != CG_Lot) && ((psProp->uiProp == PR_FoodStall) || (psProp->uiProp == PR_NoodleBar) || (psProp->uiProp == PR_VendingMachine) || (psProp->uiProp == PR_Shrine)))
+				{
+					iAway += ((uiTurn == CS_North) || (uiTurn == CS_West)) ? 0 : 1;
+				}
+				iCrossing += ((cMaker.mcLayout.GetCell(x, y)->uiMarks & LAYOUT_CROSSING) != 0) ? 1 : 0;
+				if ((eGround == CG_Arterial) || (eGround == CG_Street))
+				{
+					iStray += ((eGround == CG_Street) && ((psProp->uiProp == PR_RoadBarrier) || (psProp->uiProp == PR_CableTrench))) ? 0 : 1;
+				}
+			}
+		}
+	}
+	AssertInt(0, iBlocked);
+	AssertInt(0, iAway);
+	AssertInt(0, iCrossing);
+	AssertInt(0, iStray);
+	AssertTrue(iPavement > 100);
+	AssertTrue(iAlley > 30);
+	AssertTrue(aiProps[PR_CableTrench] > 0);
+	AssertInt(aiProps[PR_CableTrench], aiProps[PR_RoadBarrier]);
+	AssertInt(aiProps[PR_FoodStall], aiProps[PR_FoodStall + 1]);
+	AssertInt(aiProps[PR_Substation], aiProps[PR_Substation + 3]);
+	cPaths.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestStreetFittings(void)
+{
+	BeginTests();
+
+	TestPickStreetFitting();
+	TestStreetsFitted();
+
+	TestStatistics();
+}

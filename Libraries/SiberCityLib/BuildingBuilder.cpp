@@ -1000,7 +1000,7 @@ void CBuildingBuilder::GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	switch (psLot->eUse)
 	{
 	case LU_Vacant:
-		psDest->uiThing = (iChance < 25) ? YT_Weeds : ((iChance < 35) ? YT_Rubbish : ((iChance < 37) ? YT_Drum : YT_None));
+		psDest->uiThing = (iChance < 18) ? YT_Weeds : ((iChance < 20) ? YT_Rubbish : YT_None);
 		return;
 	case LU_Park:
 		GetParkFeatures(x, y, psDest);
@@ -1040,7 +1040,7 @@ void CBuildingBuilder::GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 		}
 		else
 		{
-			psDest->uiThing = (iChance < 8) ? YT_Rubbish : YT_None;
+			psDest->uiThing = (iChance < 2) ? YT_Rubbish : YT_None;
 		}
 	}
 }
@@ -1064,16 +1064,16 @@ void CBuildingBuilder::GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures
 	case CD_DenseHousing:
 	case CD_LightHousing:
 		psDest->uiYard = (GetChance(GetLot(x, y)->cRect.GetLeft(), GetLot(x, y)->cRect.GetTop(), 411) < 50) ? YK_Slab : YK_Earth;
-		psDest->uiThing = (iChance < 4) ? YT_Tree : ((iChance < 9) ? YT_Weeds : ((iChance < 12) ? YT_Bench : ((iChance < 15) ? YT_Rubbish : YT_None)));
+		psDest->uiThing = (iChance < 4) ? YT_Tree : ((iChance < 9) ? YT_Weeds : ((iChance < 11) ? YT_Bench : ((iChance < 12) ? YT_Rubbish : YT_None)));
 		break;
 	case CD_LightIndustry:
 	case CD_Industry:
 		psDest->uiYard = YK_Tarmac;
-		psDest->uiThing = (iChance < 5) ? YT_Rubbish : ((iChance < 9) ? YT_Drum : YT_None);
+		psDest->uiThing = (iChance < 2) ? YT_Rubbish : ((iChance < 3) ? YT_Drum : YT_None);
 		break;
 	default:
 		psDest->uiYard = YK_Slab;
-		psDest->uiThing = (iChance < 6) ? YT_Rubbish : ((iChance < 7) ? YT_Drum : YT_None);
+		psDest->uiThing = (iChance < 2) ? YT_Rubbish : YT_None;
 		break;
 	}
 	psDest->uiSide = (psDest->uiThing == YT_Bench) ? (uint8)(GetChance(x, y, 412) & 3) : 0;

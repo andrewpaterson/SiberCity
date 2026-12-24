@@ -60,6 +60,7 @@ protected:
 	void	FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	void	FitHomeWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong);
 	void	FitShopFront(int32 x, int32 y, ECitySide eSide);
+	void	PasteWall(int32 x, int32 y, ECitySide eSide);
 	void	FitPipes(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong);
 	void	HangGalleries(void);
 	void	HangFireEscape(ECitySide eSide);
