@@ -129,8 +129,38 @@ void CPictureStore::GetFileName(CChars* pszDest, const char* szFolder, size uiPi
 {
 	pszDest->Init(mszDirectory.Text());
 	pszDest->Append(_FS_)->Append(szFolder)->Append(_FS_);
-	pszDest->AppendHexLower(mpcList->Get(uiPicture)->uiHash, 16);
+	AppendName(pszDest, uiPicture);
 	pszDest->Append(szEnd);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The name of a picture's files, without the folder and the end.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::AppendName(CChars* pszDest, size uiPicture)
+{
+	pszDest->AppendHexLower(mpcList->Get(uiPicture)->uiHash, 16);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A picture into the folder of the finished ones, where the next store
+// finds it.  One that's there already isn't written over.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::SaveFinished(size uiPicture, CColourPicture* pcColours)
+{
+	CFileUtil	cFileUtil;
+	CChars		szFileName;
+	bool		bResult;
+
+	GetFileName(&szFileName, "Finished", uiPicture, ".png");
+	bResult = !cFileUtil.Exists(szFileName.Text()) && pcColours->Save(szFileName.Text());
+	szFileName.Kill();
+	return bResult;
 }
 
 
@@ -291,6 +321,24 @@ void CPictureStore::DrawGuideOf(CColourPicture* pcDest, size uiPicture)
 
 	psPicture = mpcList->Get(uiPicture);
 	DrawGuide(pcDest, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near what a picture shows is.  A finished one is taken to be of the
+// same shape as its guide.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawDepths(CDepthPicture* pcDest, size uiPicture)
+{
+	CColourPicture	cGuide;
+	SCityPicture*	psPicture;
+
+	cGuide.Init();
+	psPicture = mpcList->Get(uiPicture);
+	DrawGuide(&cGuide, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL, pcDest);
+	cGuide.Kill();
 }
 
 

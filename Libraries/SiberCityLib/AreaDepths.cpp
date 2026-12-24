@@ -1,0 +1,118 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "AreaDepths.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The store outlives it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDepths::Init(CPictureStore* pcStore, int32 iWidth, int32 iHeight)
+{
+	size	ui;
+
+	mpcStore = pcStore;
+	miWidth = iWidth;
+	miHeight = iHeight;
+	macPictures.Init();
+	macPictures.AddNum(pcStore->NumPictures());
+	for (ui = 0; ui < macPictures.NumElements(); ui++)
+	{
+		macPictures.Get(ui)->Init();
+	}
+	maiDepths.Init();
+	maiDepths.AddNum((size)iWidth * iHeight);
+	Clear();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDepths::Kill(void)
+{
+	size	ui;
+
+	maiDepths.Kill();
+	for (ui = 0; ui < macPictures.NumElements(); ui++)
+	{
+		macPictures.Get(ui)->Kill();
+	}
+	macPictures.Kill();
+	mpcStore = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDepths::Clear(void)
+{
+	memset(maiDepths.GetData(), 0xff, maiDepths.NumElements() * sizeof(int32));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A game cell's picture over those already there, as it's drawn.  iDepth
+// is its northern corner's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDepths::Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth)
+{
+	CDepthPicture*	pcPicture;
+	uint16*			puiSource;
+	int32*			piDest;
+	int32			x;
+	int32			y;
+
+	pcPicture = macPictures.Get(uiPicture);
+	if (pcPicture->GetWidth() == 0)
+	{
+		mpcStore->DrawDepths(pcPicture, uiPicture);
+	}
+	for (y = Greater(0, -iTop); y < Lesser(pcPicture->GetHeight(), miHeight - iTop); y++)
+	{
+		puiSource = pcPicture->GetRow(y);
+		piDest = maiDepths.GetData() + (size)(iTop + y) * miWidth;
+		for (x = Greater(0, -iLeft); x < Lesser(pcPicture->GetWidth(), miWidth - iLeft); x++)
+		{
+			if (puiSource[x] != 0)
+			{
+				piDest[iLeft + x] = iDepth + puiSource[x] - 1;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaDepths::GetWidth(void) const { return miWidth; }
+int32 CAreaDepths::GetHeight(void) const { return miHeight; }
+int32 CAreaDepths::Get(int32 x, int32 y) { return *maiDepths.Get((size)y * miWidth + x); }
+

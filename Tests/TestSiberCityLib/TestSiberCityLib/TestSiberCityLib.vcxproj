@@ -72,6 +72,7 @@
   <ItemGroup>
     <ClCompile Include="TestBuildingBuilder.cpp" />
     <ClCompile Include="TestCityArea.cpp" />
+    <ClCompile Include="TestCitySimulation.cpp" />
     <ClCompile Include="TestCityFile.cpp" />
     <ClCompile Include="TestCityGrid.cpp" />
     <ClCompile Include="TestCityLayout.cpp" />
@@ -81,6 +82,7 @@
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestGroundMaker.cpp" />
     <ClCompile Include="TestPictures.cpp" />
+    <ClCompile Include="TestPictureScreen.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />
     <ClCompile Include="TestStreetBuilder.cpp" />
   </ItemGroup>

@@ -22,8 +22,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_WINDOW_H__
 #include "InputLib/Input.h"
 #include "InputLib/NativeInput.h"
+#include "SiberCityLib/AreaPeople.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PictureStore.h"
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
@@ -45,13 +47,21 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before SIBERCITY_SNAPSHOT's picture is saved, so everything has been drawn.
 
 
-//A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen.
+#define CITY_WINDOW_FASTEST			16		//Times the speed people walk at.
+#define CITY_WINDOW_START_MINUTE	480		//Of the day: eight in the morning, with most people on their way to work.
+
+
+//A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen, with the people
+//who are walking there drawn over it each time they move (CAreaPeople).
 //
 //A press on the map chooses the area.  The cursor keys move it, Page Up and Page Down show more and fewer of the city's
 //levels, Z goes between the area at its own size and what the HCP65's screen shows of it, twice the size, M goes
-//between the map's colours (districts, and what the lots are for), and N makes the next seed's city.
+//between the map's colours (districts, and what the lots are for), C goes between full colour and the boards' colours,
+//and N makes the next seed's city.  Space stops the city's time and starts it again, and + and - make it faster and
+//slower.
 //
 //From the environment: SIBERCITY_SEED, the city's seed; SIBERCITY_PLACE, "x,y" or "x,y,levels", the area to begin with;
+//SIBERCITY_TIME, "hour:minute", when to begin;
 //SIBERCITY_SNAPSHOT=file saves the window as a PNG there, and SIBERCITY_EXIT then closes it, which is how it's looked at
 //on the reference screen (SiberCityRef).  The finished pictures are read from Pictures in the repository.
 class CCityWindow : public CObject
@@ -59,8 +69,10 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCityMaker					mcMaker;		//These two aren't objects.
+	CCityMaker					mcMaker;		//These four aren't objects.
 	CPictureStore				mcStore;
+	CCitySimulation				mcSimulation;
+	CAreaPeople					mcPeople;
 	Ptr<CWindow>				mpWindow;
 	Ptr<CFontColours>			mpFontColours;
 	Ptr<CWindowTheme>			mpTheme;
@@ -69,15 +81,21 @@ protected:
 	Ptr<CCanvas>				mpAreaCanvas;
 	Ptr<CImageCanvasDraw>		mpAreaDraw;
 	Ptr<CCityArea>				mpArea;
+	Ptr<CImage>					mpShown;		//The area with its colours in the window's order, and its people on it.
 	Ptr<CLabel>					mpStatus;
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
 	SInt32Vec2					msMiddle;
 	int32						miLevels;
+	int32						miStartMinute;	//Of the day.
+	int32						miSpeed;		//Times the speed people walk at.
+	int32						miBehind;		//Milliseconds the city's time is behind the window's.
 	uint32						muiSeed;
 	bool						mbUses;			//The map's colours are the lots' uses.
 	bool						mbBoard;		//The area is the size of the HCP65's screen.
+	bool						mbFullColour;	//The area isn't in the boards' colours.
+	bool						mbStopped;		//The city's time is.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
 	bool						mbExit;			//The window stops at the next tick.
@@ -93,7 +111,7 @@ public:
 	bool	Load(CObjectReader* pcFile) override;
 
 	bool	Run(void);
-	void	Tick(Ptr<CWindow> pWindow);
+	void	Tick(Ptr<CWindow> pWindow, int64 iMilliseconds);
 
 	void	MapPressed(int x, int y);
 	void	KeyDown(SComponentInputEvent* psEvent);
@@ -102,10 +120,14 @@ protected:
 	void	ReadEnvironment(void);
 	void	MakeCity(void);
 	void	ShowArea(void);
+	void	Simulate(int64 iMilliseconds);
+	void	ShowPeople(void);
+	void	SetSpeed(int32 iSpeed);
 	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);
 	void	MarkMap(void);
 	void	ShowStatus(void);
 	bool	Key(const char* szName);
+	bool	TimeKey(const char* szName);
 	void	Snapshot(Ptr<CWindow> pWindow);
 };
 

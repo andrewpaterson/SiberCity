@@ -123,5 +123,7 @@ same pose and body proportions".
 - If a take reports "nothing came back", Aseprite is showing an error: `./capture-dialogs.sh <folder>`.
 - The template animation tool isn't included: its "humanoid-1" template doesn't exist on the
   server, which lists bear, cat, dog, horse, lion and mannequin.
+- Don't end the name of a picture to open with a number (`take1.png`, `take2.png`): Aseprite asks whether to load them as
+  an animation, and nothing else runs until that's answered.
 - The plugin's `package.json` holds the PixelLab key. Don't print it.
 - The bridge runs any script it is sent by a program on this computer. Close its panel when done.

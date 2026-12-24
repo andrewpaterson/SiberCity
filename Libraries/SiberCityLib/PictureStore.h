@@ -60,6 +60,7 @@ public:
 	CBoardPicture*	Get(size uiPicture);
 	CBoardPicture*	Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	CColourPicture*	GetColours(size uiPicture);
+	void			DrawDepths(CDepthPicture* pcDest, size uiPicture);
 	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	size			GetIndex(SCityPicture* psPicture);
 	size			NumPictures(void) const;
@@ -67,7 +68,10 @@ public:
 	size			NumFinished(void);
 	const char*		GetProblems(void);
 
+	void			AppendName(CChars* pszDest, size uiPicture);
+	bool			SaveFinished(size uiPicture, CColourPicture* pcColours);
 	bool			WriteForPainting(size uiMost);
+	bool			FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
 	void			DrawCell(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
 	void			DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
 	void			DrawSheet(CColourPicture* pcDest, size uiPicture);
@@ -76,7 +80,6 @@ public:
 protected:
 	bool			LoadFinished(size uiPicture);
 	bool			IsGround(size uiPicture);
-	bool			FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
 	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture);
 	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);
 	bool			WriteText(const char* szName, CChars* psz);

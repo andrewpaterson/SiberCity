@@ -30,6 +30,16 @@ In Aseprite, with the PixelLab plugin (`scripts/README.md` says how Claude drive
 2. Save the sheet, whole, as a PNG of the same name in `Finished`, in the colours it came in. The mask says which part of
    it is the picture. A tile alone, of the guide's size, will do as well.
 
+Painting a whole place at once is cheaper, and what is in it matches:
+
+    Tools\MakeCity\x64\Release\MakeCity.exe --pictures Pictures --screen 553,493
+
+writes `Screens/553,493.png`, 256 by 256, the city as it is seen with that game cell in the middle, and says how much of
+each picture in it can be cut out. Have PixelLab's edit redraw it, for 1 generation, save what comes back as a PNG, and
+add `--cut <the PNG>` to the same command: each picture that isn't finished yet and can be seen whole there is cut out of
+it into `Finished`. Finished pictures are never written over. PixelLab may light other windows than the guide does and
+tint the concrete, so look at each one before cutting.
+
 A finished picture is kept in full colour and turned into the boards' colours as it's read. A colour the boards nearly
 have is solid; any other is woven of two of theirs in a fixed pattern of 2 by 2 pixels, which runs on from one picture to
 the next. A thin line or a speck is always solid. How near is near enough is one number, `WEAVE_BAND` in

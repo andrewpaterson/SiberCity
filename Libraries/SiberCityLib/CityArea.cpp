@@ -28,7 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 // Nothing is drawn until an area is shown.  iWidth is a multiple of 8.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight)
+void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, bool bFullColour)
 {
 	CInt32Rect	cRect;
 	size		ui;
@@ -39,6 +39,8 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	mpcStore = pcStore;
 	msMiddle.Init(0, 0);
 	miLevels = 0;
+	mbFullColour = bFullColour;
+	mcDepths.Init(pcStore, iWidth, iHeight);
 	maCels.Init();
 	for (ui = 0; ui < pcStore->NumPictures(); ui++)
 	{
@@ -69,6 +71,8 @@ void CCityArea::Class(void)
 	M_Embedded(maCels);
 	U_Data(SInt32Vec2, msMiddle);
 	U_Int32(miLevels);
+	U_Bool(mbFullColour);
+	U_Data(CAreaDepths, mcDepths);
 }
 
 
@@ -78,6 +82,7 @@ void CCityArea::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::Free(void)
 {
+	mcDepths.Kill();
 	mpcStore = NULL;
 	mpcGrid = NULL;
 }
@@ -111,6 +116,7 @@ Ptr<CImage> CCityArea::GetImage(void) const { return mpImage; }
 SInt32Vec2 CCityArea::GetMiddle(void) const { return msMiddle; }
 int32 CCityArea::GetLevels(void) const { return miLevels; }
 size CCityArea::NumSprites(void) { return mpSprites->NumSprites(); }
+CAreaDepths* CCityArea::GetDepths(void) { return &mcDepths; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -143,7 +149,7 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 	pCel = maCels.Get(uiPicture);
 	if (pCel.IsNull())
 	{
-		pCel = OTMalloc<CImageCel>(mpcStore->Get(uiPicture)->MakeImage(LT_Transient));
+		pCel = OTMalloc<CImageCel>(mbFullColour ? mpcStore->GetColours(uiPicture)->MakeImage(LT_Transient) : mpcStore->Get(uiPicture)->MakeImage(LT_Transient));
 		maCels.Set(uiPicture, pCel);
 	}
 	return pCel;
@@ -179,6 +185,7 @@ void CCityArea::AddColumn(int32 x, int32 y)
 			{
 				psPicture = mpcStore->FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y));
 				mpSprites->AddSprite(GetCel(mpcStore->GetIndex(psPicture)), sPlace.x - CELL_HALF_WIDTH, iTop);
+				mcDepths.Add(mpcStore->GetIndex(psPicture), sPlace.x - CELL_HALF_WIDTH, iTop, (x + y) * PATTERN_SIZE * DEPTH_UNITS);
 			}
 		}
 	}
@@ -208,6 +215,7 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels)
 	iUp = ((int32)mpImage->GetHeight() / 2 + CITY_HEIGHTS_MOST * FINE_HEIGHT) / CELL_HALF_HEIGHT + 3;
 	iDown = ((int32)mpImage->GetHeight() / 2 + CITY_HEIGHTS_MOST * FINE_HEIGHT + iLevels * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
 
+	mcDepths.Clear();
 	mpSprites->Clear();
 	mpSprites->BeginChange();
 	for (y = Greater(0, sMiddle.y - (iUp + iAcross) / 2); y <= Lesser(mpcGrid->GetDepth() - 1, sMiddle.y + (iDown + iAcross) / 2); y++)

@@ -42,15 +42,18 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CITY_WINDOW_SEED_VARIABLE		"SIBERCITY_SEED"
 #define CITY_WINDOW_PLACE_VARIABLE		"SIBERCITY_PLACE"
+#define CITY_WINDOW_TIME_VARIABLE		"SIBERCITY_TIME"
 #define CITY_WINDOW_SNAPSHOT_VARIABLE	"SIBERCITY_SNAPSHOT"
 #define CITY_WINDOW_EXIT_VARIABLE		"SIBERCITY_EXIT"
 
 #define CITY_WINDOW_PICTURES			"../../Pictures"
-#define CITY_WINDOW_KEYS_TEXT			"Click the map, or the cursor keys: another area.   Page Up, Page Down: levels shown.   Z: size.   M: map's colours.   N: another city."
+#define CITY_WINDOW_KEYS_TEXT			"Click the map, or the cursor keys: another area.   Page Up, Page Down: levels shown.   Z: size.   M: map's colours.   C: boards' colours.   N: another city.   Space: stop.   + and -: speed."
 
 #define CITY_WINDOW_ALL_LEVELS			41		//The tallest building's storeys and its roof.
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
 #define CITY_WINDOW_MARK				14		//Half the width of the mark on the map.
+#define CITY_WINDOW_TICK_MILLISECONDS	(1000 / SIMULATION_TICKS_IN_SECOND)
+#define CITY_WINDOW_MOST_BEHIND			250		//Milliseconds.  Further than this it doesn't try to catch up.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -64,11 +67,18 @@ void CCityWindow::Init(void)
 
 	mcMaker.Init();
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, NULL);
+	mcSimulation.Init();
+	mcPeople.Init();
 	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
 	miLevels = CITY_WINDOW_ALL_LEVELS;
+	miStartMinute = CITY_WINDOW_START_MINUTE;
+	miSpeed = 1;
+	miBehind = 0;
 	muiSeed = 1;
 	mbUses = false;
 	mbBoard = false;
+	mbFullColour = true;
+	mbStopped = false;
 	mbValid = false;
 	mbInputs = false;
 	mbExit = false;
@@ -109,6 +119,11 @@ void CCityWindow::ReadEnvironment(void)
 			miLevels = iLevels;
 		}
 	}
+	sz = getenv(CITY_WINDOW_TIME_VARIABLE);
+	if ((sz != NULL) && (sscanf(sz, "%d:%d", &x, &y) == 2))
+	{
+		miStartMinute = Greater(0, Lesser(x * 60 + y, SIMULATION_MINUTES_IN_DAY - 1));
+	}
 	if (getenv(CITY_WINDOW_SNAPSHOT_VARIABLE) != NULL)
 	{
 		miSnapshotTicks = CITY_WINDOW_SNAPSHOT_TICKS;
@@ -130,7 +145,7 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 
 	pBackground = OTMalloc<CClearCanvasDraw>(0);  //Coloured once there is a theme.
 	mpWindow = OTMalloc<CWindow>("SiberCity", pcNativeFactory, OTMalloc<CCityWindowTick>(this), pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
-	mpWindow->SetContinuous(miSnapshotTicks >= 0);  //Otherwise nothing is drawn but when an area is chosen.
+	mpWindow->SetContinuous(miSnapshotTicks >= 0);  //Otherwise nothing is drawn but when an area is chosen or its people move.
 
 	//The font is white and coloured as it is drawn.
 	pWhite = ReadTrueTypeFont("Resources/InterVariable.ttf", "Inter 13px", 13.0f, mpWindow->GetColourOrder());
@@ -187,6 +202,8 @@ void CCityWindow::Class(void)
 {
 	U_Data(CCityMaker, mcMaker);
 	U_Data(CPictureStore, mcStore);
+	U_Data(CCitySimulation, mcSimulation);
+	U_Data(CAreaPeople, mcPeople);
 	M_Pointer(mpWindow);
 	M_Pointer(mpFontColours);
 	M_Pointer(mpTheme);
@@ -195,15 +212,21 @@ void CCityWindow::Class(void)
 	M_Pointer(mpAreaCanvas);
 	M_Pointer(mpAreaDraw);
 	M_Pointer(mpArea);
+	M_Pointer(mpShown);
 	M_Pointer(mpStatus);
 	M_Pointer(mpInput);
 	M_Pointer(mpInputSource);
 	U_Data(CComponentInput, mcComponentInput);
 	U_Data(SInt32Vec2, msMiddle);
 	U_Int32(miLevels);
+	U_Int32(miStartMinute);
+	U_Int32(miSpeed);
+	U_Int32(miBehind);
 	U_UInt32(muiSeed);
 	U_Bool(mbUses);
 	U_Bool(mbBoard);
+	U_Bool(mbFullColour);
+	U_Bool(mbStopped);
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
 	U_Bool(mbExit);
@@ -223,6 +246,8 @@ void CCityWindow::Free(void)
 	{
 		mcComponentInput.Kill();
 	}
+	mcPeople.Kill();
+	mcSimulation.Kill();
 	mcStore.Kill();
 	mcMaker.Kill();
 }
@@ -272,8 +297,14 @@ bool CCityWindow::Run(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::Tick(Ptr<CWindow> pWindow)
+void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 {
+	if (!mbStopped)
+	{
+		//A snapshot is of the same moment however long it takes.
+		Simulate((miSnapshotTicks >= 0) ? CITY_WINDOW_TICK_MILLISECONDS : iMilliseconds);
+		pWindow->RequestTick((uint32)Greater(1, CITY_WINDOW_TICK_MILLISECONDS - miBehind));
+	}
 	if (miSnapshotTicks >= 0)
 	{
 		Snapshot(pWindow);
@@ -287,6 +318,51 @@ void CCityWindow::Tick(Ptr<CWindow> pWindow)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The city's time goes on by the window's, and if anything happened the
+// people are drawn where they are now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::Simulate(int64 iMilliseconds)
+{
+	int32	iMinute;
+	int32	i;
+
+	iMinute = mcSimulation.GetMinute();
+	miBehind = (iMilliseconds > CITY_WINDOW_MOST_BEHIND - miBehind) ? CITY_WINDOW_MOST_BEHIND : miBehind + (int32)iMilliseconds;
+	if (miBehind >= CITY_WINDOW_TICK_MILLISECONDS)
+	{
+		for (; miBehind >= CITY_WINDOW_TICK_MILLISECONDS; miBehind -= CITY_WINDOW_TICK_MILLISECONDS)
+		{
+			for (i = 0; i < miSpeed; i++)
+			{
+				mcSimulation.Tick();
+			}
+		}
+		ShowPeople();
+		if (mcSimulation.GetMinute() != iMinute)
+		{
+			ShowStatus();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The area itself isn't drawn again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowPeople(void)
+{
+	mcPeople.Erase(mpShown);
+	mcPeople.Draw(mpShown, mpArea, &mcSimulation);
+	mpShown->Changed();
+	mpAreaCanvas->Invalidate();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The seed's city in place of the one there was, and the same place in it
 // shown.
 //
@@ -294,9 +370,12 @@ void CCityWindow::Tick(Ptr<CWindow> pWindow)
 void CCityWindow::MakeCity(void)
 {
 	mpArea = NULL;
+	mcSimulation.Kill();
 	mcStore.Kill();
 	mcMaker.Make(muiSeed);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
+	mcSimulation.Init();
+	mcSimulation.Make(&mcMaker, miStartMinute);
 	ShowArea();
 }
 
@@ -315,10 +394,13 @@ void CCityWindow::ShowArea(void)
 	iDivide = mbBoard ? 2 : 1;
 	if (mpArea.IsNull() || ((int32)mpArea->GetImage()->GetWidth() != CITY_WINDOW_AREA_WIDTH / iDivide))
 	{
-		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_AREA_WIDTH / iDivide, CITY_WINDOW_AREA_HEIGHT / iDivide);
+		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_AREA_WIDTH / iDivide, CITY_WINDOW_AREA_HEIGHT / iDivide, mbFullColour);
 	}
 	mpArea->Show(msMiddle, miLevels);
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
+	mpShown = mpAreaDraw->GetCel()->GetSourceImage();
+	mcPeople.Forget();
+	ShowPeople();
 	MarkMap();
 	ShowStatus();
 }
@@ -392,7 +474,10 @@ void CCityWindow::ShowStatus(void)
 	{
 		szStatus.Append("street");
 	}
-	szStatus.Append("   ")->Append(miLevels)->Append(" levels shown, ")->Append((uint64)mpArea->NumSprites())->Append(" sprites   ");
+	szStatus.Append("   ")->Append(miLevels)->Append(" levels shown   ");
+	mcSimulation.AppendTime(&szStatus);
+	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(miSpeed)->Append(": ");
+	szStatus.Append((uint64)(mcSimulation.NumDoing(PD_ToWork) + mcSimulation.NumDoing(PD_ToHome)))->Append(" of ")->Append((uint64)mcSimulation.NumPeople())->Append(" people out   ");
 	szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumPictures())->Append(" pictures finished");
 	if (mbBoard)
 	{
@@ -466,6 +551,11 @@ bool CCityWindow::Key(const char* szName)
 	{
 		mbUses = !mbUses;
 	}
+	else if (StringCompare(szName, "C") == 0)
+	{
+		mbFullColour = !mbFullColour;
+		mpArea = NULL;
+	}
 	else if (StringCompare(szName, "N") == 0)
 	{
 		muiSeed++;
@@ -474,10 +564,50 @@ bool CCityWindow::Key(const char* szName)
 	}
 	else
 	{
-		return false;
+		return TimeKey(szName);
 	}
 	ShowArea();
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The keys for the city's time, which leave the area as it is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWindow::TimeKey(const char* szName)
+{
+	if (StringCompare(szName, "Space") == 0)
+	{
+		mbStopped = !mbStopped;
+		miBehind = 0;
+		SetSpeed(miSpeed);
+	}
+	else if ((StringCompare(szName, "=") == 0) || (StringCompare(szName, "Numpad +") == 0))
+	{
+		SetSpeed(miSpeed * 4);
+	}
+	else if ((StringCompare(szName, "-") == 0) || (StringCompare(szName, "Numpad -") == 0))
+	{
+		SetSpeed(miSpeed / 4);
+	}
+	else
+	{
+		return false;
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::SetSpeed(int32 iSpeed)
+{
+	miSpeed = Greater(1, Lesser(iSpeed, CITY_WINDOW_FASTEST));
+	ShowStatus();
 }
 
 

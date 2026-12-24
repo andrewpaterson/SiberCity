@@ -21,6 +21,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/FileUtil.h"
 #include "BaseLib/GlobalDataTypesIO.h"
 #include "BaseLib/GlobalMemory.h"
 #include "BaseLib/LeakDetector.h"
@@ -30,18 +31,24 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityFile.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityReport.h"
+#include "SiberCityLib/PictureScreen.h"
 #include "SiberCityLib/PictureStore.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 
 
-//MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--out <file>]
+//MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>]
+//    [--out <file>]
 //
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  With a folder of pictures, the finished ones
 //are read from its folder Finished and anything wrong with them is said; with --paint, the guides, sheets and masks of
 //the first so many pictures still to make are written into it, with Pictures.txt, the list of them all.  With --out the
 //city is written as the file the boards run it from (CityFormat.h).
-#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--out <file>]\n"
+//
+//--screen is for painting many pictures at once: the place round a game cell is written as one picture into the folder
+//Screens, and what's in it is said.  With --cut as well, the file it names is that picture painted, and each picture
+//that isn't finished is cut out of it into the folder Finished.
+#define MAKE_CITY_USAGE		"MakeCity [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>]\n"
 
 
 struct SMakeCityOptions
@@ -50,6 +57,9 @@ struct SMakeCityOptions
 	int32		iRelief;
 	const char*	szPictures;
 	size		uiPaint;
+	bool		bScreen;
+	SInt32Vec2	sScreen;
+	const char*	szCut;
 	const char*	szOut;
 };
 
@@ -61,11 +71,15 @@ struct SMakeCityOptions
 static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 {
 	int	i;
+	int	x;
+	int	y;
 
 	psOptions->uiSeed = 1;
 	psOptions->iRelief = CITY_RELIEF;
 	psOptions->szPictures = NULL;
 	psOptions->uiPaint = 0;
+	psOptions->bScreen = false;
+	psOptions->szCut = NULL;
 	psOptions->szOut = NULL;
 	for (i = 1; i + 1 < argc; i += 2)
 	{
@@ -85,6 +99,15 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 		{
 			psOptions->uiPaint = (size)strtoul(argv[i + 1], NULL, 10);
 		}
+		else if ((strcmp(argv[i], "--screen") == 0) && (sscanf(argv[i + 1], "%d,%d", &x, &y) == 2))
+		{
+			psOptions->bScreen = true;
+			psOptions->sScreen.Init(x, y);
+		}
+		else if (strcmp(argv[i], "--cut") == 0)
+		{
+			psOptions->szCut = argv[i + 1];
+		}
 		else if (strcmp(argv[i], "--out") == 0)
 		{
 			psOptions->szOut = argv[i + 1];
@@ -94,7 +117,82 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 			return false;
 		}
 	}
-	return (i == argc) && ((psOptions->uiPaint == 0) || (psOptions->szPictures != NULL));
+	if ((psOptions->szCut != NULL) && !psOptions->bScreen)
+	{
+		return false;
+	}
+	return (i == argc) && (((psOptions->uiPaint == 0) && !psOptions->bScreen) || (psOptions->szPictures != NULL));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool WriteScreen(CPictureScreen* pcScreen, SMakeCityOptions* psOptions)
+{
+	CFileUtil	cFileUtil;
+	CChars		szReport;
+	CChars		szFileName;
+	bool		bResult;
+
+	szReport.Init();
+	pcScreen->Report(&szReport);
+	szFileName.Init(psOptions->szPictures);
+	szFileName.Append(_FS_ "Screens");
+	cFileUtil.TouchDir(szFileName.Text());
+	szFileName.Append(_FS_)->Append(psOptions->sScreen.x)->Append(",")->Append(psOptions->sScreen.y)->Append(".png");
+	bResult = pcScreen->GetPicture()->Save(szFileName.Text());
+	printf(bResult ? "%s%s is to be painted\n" : "%s%s: can't be written\n", szReport.Text(), szFileName.Text());
+	szFileName.Kill();
+	szReport.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool CutScreen(CPictureScreen* pcScreen, SMakeCityOptions* psOptions)
+{
+	CColourPicture	cPainted;
+	bool			bResult;
+
+	cPainted.Init();
+	bResult = cPainted.Load(psOptions->szCut) && (cPainted.GetWidth() == PAINTED_SCREEN_SIZE) && (cPainted.GetHeight() == PAINTED_SCREEN_SIZE);
+	if (bResult)
+	{
+		printf("%d pictures are cut out of %s\n", (int)pcScreen->CutAll(&cPainted), psOptions->szCut);
+	}
+	else
+	{
+		printf("%s: can't be read, or isn't a screen's size\n", psOptions->szCut);
+	}
+	cPainted.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool PaintScreen(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptions* psOptions)
+{
+	CPictureScreen	cScreen;
+	bool			bResult;
+
+	if (!pcMaker->mcGrid.IsInside(psOptions->sScreen.x, psOptions->sScreen.y))
+	{
+		printf("%d,%d isn't in the city\n", (int)psOptions->sScreen.x, (int)psOptions->sScreen.y);
+		return false;
+	}
+
+	cScreen.Init(&pcMaker->mcGrid, pcStore, psOptions->sScreen, PAINTED_SCREEN_SIZE, PAINTED_SCREEN_SIZE);
+	bResult = (psOptions->szCut != NULL) ? CutScreen(&cScreen, psOptions) : WriteScreen(&cScreen, psOptions);
+	cScreen.Kill();
+	return bResult;
 }
 
 
@@ -126,6 +224,10 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	{
 		bResult = cStore.WriteForPainting(psOptions->uiPaint);
 		printf(bResult ? "%s has what's needed to paint more\n" : "%s: can't be written\n", psOptions->szPictures);
+	}
+	if (bResult && psOptions->bScreen)
+	{
+		bResult = PaintScreen(&cMaker, &cStore, psOptions);
 	}
 	if (bResult && (psOptions->szOut != NULL))
 	{

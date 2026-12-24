@@ -1,5 +1,5 @@
-Status: built 2026-12-23 â€” Parts A, B and C, on the user's word that day; PixelLab tried on five street tiles on 2026-12-24; Part D agreed that day and not started; the steps after them wait for the user
-Next: Part D, props placed over the map, when the user gives the word; then painting the rest of the street pictures, as those with a prop in them would be painted twice; then whichever of the later steps the user chooses
+Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, and one screen painted with PixelLab, built 2026-12-24 on the user's word; Part D agreed that day and not started; the steps after them wait for the user
+Next: Part D, props placed over the map, when the user gives the word; then painting more of the street pictures, as those with a prop in them would be painted twice; then whichever of the later steps the user chooses
 Waiting on the user: the word to start Part D, the word to paint, how many pictures (question 5), the other questions, and the word to start any later step
 
 SiberCity Initial Plan
@@ -127,6 +127,25 @@ Part B: the streets as fine cells and patterns
   or finished pictures, another area chosen on A8's map or with the cursor keys. The number of the city's levels shown
   can be cut down to see what's under the rest, and the area can be shown as the HCP65's 320 by 240 doubled. It has been
   looked at off screen, with `SIBERCITY_SNAPSHOT`; nobody has clicked in it yet.
+
+The PC's viewer and simulator (done 2026-12-24)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- B7's window grown, in full colour unless C is pressed. It is for trying the city out on the PC; how the SFT65 and the
+  HCP65 simulate it is still to be planned.
+- The simulation (`CCitySimulation`): people live in the lots' homes, 20,000 of them at most, leave for work in the
+  morning and walk back later, along the pavements, alleys and crossings (`CFootPaths`, which finds a shortest way). The
+  clock goes faster than they walk, a minute to a second, so a walk of a few streets takes an hour or more and the
+  streets stay busy. The same city always goes the same way. Space stops time; + and - change its speed, to 16 times.
+- People are drawn over the area, which is still drawn only once (`CAreaPeople`): the pixels they cover are kept and put
+  back. What is in front of them hides them, from a depth kept for each pixel (`CAreaDepths`). A finished picture is
+  taken to have its guide's shape, so where it was painted another shape someone can be hidden a few pixels wrongly.
+- They are plain figures drawn by the program (`CPeoplePictures`), 8 looks, 4 ways, 8 frames, until some are painted.
+- Measured on seed 1 with 20,000 people: 0.5 s to start at 08:00 with 8,338 of them walking, then 0.7 ms a tick at
+  the busiest hour, of 20 ticks a second. The worst single tick was 9 ms.
+- One screen painted, at 553,493 of seed 1: 40 more pictures, 45 of the 1,233 in all, for 10 generations. The city is
+  painted a screen at a time (`MakeCity --screen` and `--cut`, `Pictures/README.md`), not a tile. Still guides there: a
+  bush, the garden's trees and a strip of roof. The first five tiles' rougher road shows as patches beside the new one.
 
 Part C: what stands on the lots, each planned when reached
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

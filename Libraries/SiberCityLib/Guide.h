@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __GUIDE_H__
 #include "BoardPicture.h"
 #include "FinePattern.h"
+#include "PixelPicture.h"
 
 
 //How the city is on the screen.  A game cell's ground is a diamond, east to the lower right and south to the lower
@@ -33,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PICTURE_WIDTH		80
 #define PICTURE_HEIGHT		88
 #define PICTURE_SLOPE		6		//How much higher the picture of a pattern on a slope is.
+#define DEPTH_UNITS			64		//In a fine cell: how near what's seen is, as x + y.
 
 
 //What can be seen of one kind in a pattern's picture.
@@ -47,9 +49,16 @@ struct SSeenKind
 };
 
 
+//How near what each pixel shows is, from the tile's northern corner in DEPTH_UNITS, and one more so that 0 is clear.  Along a
+//line of sight what's nearer has more, whatever its height.
+class CDepthPicture : public CPixelPicture<uint16, 0>
+{
+};
+
+
 SInt32Vec2	GetScreenPlace(int32 x, int32 y, int32 iFineHeight);
 int32		GetPictureHeight(uint8 uiSlope);
-void		DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen);
+void		DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths = NULL);
 void		DescribeSeen(CChars* pszDest, CArrayTemplate<SSeenKind>* pasSeen, uint8 uiSlope);
 
 

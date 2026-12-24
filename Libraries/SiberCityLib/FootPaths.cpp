@@ -1,0 +1,282 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include "FootPaths.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::Init(void)
+{
+	mpcLayout = NULL;
+	mpcGrid = NULL;
+	msSize.Init(0, 0);
+	mauiWalkable.Init();
+	mauiSearch.Init();
+	mauiFrom.Init();
+	aauiFound[0].Init();
+	aauiFound[1].Init();
+	muiSearch = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::Kill(void)
+{
+	aauiFound[1].Kill();
+	aauiFound[0].Kill();
+	mauiFrom.Kill();
+	mauiSearch.Kill();
+	mauiWalkable.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The layout and the grid outlive it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
+{
+	SLayoutCell*	psCell;
+	size			uiCells;
+	int32			x;
+	int32			y;
+
+	mpcLayout = pcLayout;
+	mpcGrid = pcGrid;
+	msSize.Init(pcLayout->GetWidth(), pcLayout->GetDepth());
+	uiCells = (size)msSize.x * msSize.y;
+	mauiWalkable.AddNum(uiCells);
+	mauiSearch.AddNum(uiCells);
+	mauiSearch.Zero();
+	mauiFrom.AddNum(uiCells);
+	for (y = 0; y < msSize.y; y++)
+	{
+		for (x = 0; x < msSize.x; x++)
+		{
+			psCell = pcLayout->GetCell(x, y);
+			*mauiWalkable.Get((size)y * msSize.x + x) = ((psCell->uiGround == CG_Pavement) || (psCell->uiGround == CG_Alley) || ((psCell->uiMarks & LAYOUT_CROSSING) != 0)) ? 1 : 0;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsWalkable(int32 x, int32 y)
+{
+	return (x >= 0) && (y >= 0) && (x < msSize.x) && (y < msSize.y) && (*mauiWalkable.Get((size)y * msSize.x + x) != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game cells of a shortest way from one to another, both ends in it.
+// False if there's none.
+//
+// It's searched for from the end, so that following where each cell was
+// come from leads there.  How far a cell is from the end and how far it
+// is straight to the start, added, is never more than the way's length;
+// a step towards the start leaves that as it was and any other makes it
+// two more, so there are only two lots of cells to look at: those for
+// now and those for when it's two more.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sCell;
+	uint32		uiFound;	//A cell, and the side of it that it was come to from.
+	uint32		uiCell;
+	uint32		uiStart;
+	int32		iNow;
+	int32		iSide;
+	int32		x;
+	int32		y;
+	bool		bTowards;
+
+	if (!IsWalkable(sFrom.x, sFrom.y) || !IsWalkable(sTo.x, sTo.y))
+	{
+		return false;
+	}
+
+	//A cell is marked when it's looked at, not when it's found, as a shorter way to it may be found first.
+	muiSearch++;
+	uiStart = (uint32)(sFrom.y * msSize.x + sFrom.x);
+	uiFound = (uint32)(sTo.y * msSize.x + sTo.x) * CS_Max;
+	iNow = 0;
+	aauiFound[0].ReInit();
+	aauiFound[1].ReInit();
+	aauiFound[0].Push(&uiFound);
+	for (;;)
+	{
+		if (aauiFound[iNow].IsEmpty())
+		{
+			iNow = 1 - iNow;
+			if (aauiFound[iNow].IsEmpty())
+			{
+				return false;
+			}
+		}
+		aauiFound[iNow].Pop(&uiFound);
+		uiCell = uiFound / CS_Max;
+		if (*mauiSearch.Get(uiCell) == muiSearch)
+		{
+			continue;
+		}
+		*mauiSearch.Get(uiCell) = muiSearch;
+		*mauiFrom.Get(uiCell) = (uint8)(uiFound % CS_Max);
+		if (uiCell == uiStart)
+		{
+			break;
+		}
+
+		x = (int32)(uiCell % msSize.x);
+		y = (int32)(uiCell / msSize.x);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			if (IsWalkable(x + sStep.x, y + sStep.y))
+			{
+				uiCell = (uint32)((y + sStep.y) * msSize.x + x + sStep.x);
+				if (*mauiSearch.Get(uiCell) != muiSearch)
+				{
+					bTowards = abs(x + sStep.x - sFrom.x) + abs(y + sStep.y - sFrom.y) < abs(x - sFrom.x) + abs(y - sFrom.y);
+					uiFound = uiCell * CS_Max + (iSide + 2) % CS_Max;
+					aauiFound[bTowards ? iNow : 1 - iNow].Push(&uiFound);
+				}
+			}
+		}
+	}
+
+	pasDest->ReInit();
+	sCell = sFrom;
+	for (;;)
+	{
+		*pasDest->Add() = sCell;
+		if ((sCell.x == sTo.x) && (sCell.y == sTo.y))
+		{
+			return true;
+		}
+		sStep = GetSideStep((ECitySide)*mauiFrom.Get((size)sCell.y * msSize.x + sCell.x));
+		sCell.Init(sCell.x + sStep.x, sCell.y + sStep.y);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How high someone's feet are at a fine cell of the ground, in
+// WALK_UNITS: on a pavement or a road.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CFootPaths::GetSurface(int32 iFineX, int32 iFineY)
+{
+	int32	x;
+	int32	y;
+	int32	z;
+	int32	iMask;
+	int32	iRise;
+
+	x = iFineX >> PATTERN_SHIFT;
+	y = iFineY >> PATTERN_SHIFT;
+	iMask = PATTERN_SIZE - 1;
+	z = mpcGrid->GetGroundHeight(x, y) + 1;
+	iRise = GetGroundRise(mpcGrid->GetSlope(x, y), (uint8)((iFineX & iMask) * 2 + 1), (uint8)((iFineY & iMask) * 2 + 1));
+	z += (IsFineKindSolid(mpcGrid->GetKind(iFineX, iFineY, z + ((iRise + 8) >> 4)))) ? 1 : 0;
+	return z * WALK_UNITS + iRise * WALK_UNITS / 16;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone can stand there: nothing solid is where they'd be, nor
+// at any side of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsClear(int32 iFineX, int32 iFineY)
+{
+	static const int32	aaiPlaces[][2] = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+	size				ui;
+	int32				iFeet;
+	int32				z;
+
+	iFeet = (GetSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS;
+	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
+	{
+		//A kerb or a slope beside them is no higher than a step.
+		for (z = 1; z < PERSON_HEIGHT; z++)
+		{
+			if (IsFineKindSolid(mpcGrid->GetKind(iFineX + aaiPlaces[ui][0], iFineY + aaiPlaces[ui][1], iFeet + z)))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where someone passing through a game cell steps, in WALK_UNITS: the
+// middle of the fine cell they keep to, or the nearest to it that nothing
+// is in the way of.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CFootPaths::GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep)
+{
+	SInt32Vec3	sSpot;
+	SInt32Vec2	sBest;
+	int32		iBest;
+	int32		iFar;
+	int32		x;
+	int32		y;
+
+	//Hardly anywhere is anything in the way.
+	sBest = sKeep;
+	iBest = IsClear(sCell.x * PATTERN_SIZE + sKeep.x, sCell.y * PATTERN_SIZE + sKeep.y) ? 0 : 0x7fffffff;
+	for (y = 0; (iBest > 0) && (y < PATTERN_SIZE); y++)
+	{
+		for (x = 0; x < PATTERN_SIZE; x++)
+		{
+			iFar = (x - sKeep.x) * (x - sKeep.x) + (y - sKeep.y) * (y - sKeep.y);
+			if ((iFar < iBest) && IsClear(sCell.x * PATTERN_SIZE + x, sCell.y * PATTERN_SIZE + y))
+			{
+				sBest.Init(x, y);
+				iBest = iFar;
+			}
+		}
+	}
+	x = sCell.x * PATTERN_SIZE + sBest.x;
+	y = sCell.y * PATTERN_SIZE + sBest.y;
+	sSpot.Init(x * WALK_UNITS + WALK_UNITS / 2, y * WALK_UNITS + WALK_UNITS / 2, GetSurface(x, y));
+	return sSpot;
+}
+

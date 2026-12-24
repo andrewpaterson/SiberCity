@@ -1,0 +1,62 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __FOOT_PATHS_H__
+#define __FOOT_PATHS_H__
+#include "BaseLib/Int32Vec3.h"
+#include "CityGrid.h"
+#include "CityLayout.h"
+
+
+#define WALK_UNITS		64		//In a fine cell, each way.
+#define PERSON_HEIGHT	8		//Fine cells.
+
+
+//Where people can walk in a city: its pavements, its alleys and its crossings.
+class CFootPaths
+{
+protected:
+	CCityLayout*				mpcLayout;
+	CCityGrid*					mpcGrid;
+	SInt32Vec2					msSize;
+	CArrayTemplate<uint8>		mauiWalkable;	//For each game cell.
+	CArrayTemplate<uint32>		mauiSearch;		//The search that last came to each game cell.
+	CArrayTemplate<uint8>		mauiFrom;		//The ECitySide it came from.
+	CArrayTemplate<uint32>		aauiFound[2];	//Still to look at: those for now, and those on a longer way.
+	uint32						muiSearch;
+
+public:
+	void		Init(void);
+	void		Kill(void);
+
+	void		Make(CCityLayout* pcLayout, CCityGrid* pcGrid);
+
+	bool		IsWalkable(int32 x, int32 y);
+	bool		FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	SInt32Vec3	GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep);
+
+protected:
+	int32		GetSurface(int32 iFineX, int32 iFineY);
+	bool		IsClear(int32 iFineX, int32 iFineY);
+};
+
+
+#endif // __FOOT_PATHS_H__
+

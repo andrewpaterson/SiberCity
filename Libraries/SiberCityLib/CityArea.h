@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageCel.h"
 #include "SupportLib/Maps.h"
 #include "SupportLib/SpriteMap.h"
+#include "AreaDepths.h"
 #include "PictureStore.h"
 
 
@@ -45,11 +46,13 @@ protected:
 	Ptr<CSpriteMap>		mpSprites;
 	Ptr<CMaps>			mpMaps;
 	CArray<CImageCel>	maCels;			//By the store's pictures, NULL until one is first seen.
+	CAreaDepths			mcDepths;		//Not an object.
 	SInt32Vec2			msMiddle;		//The game cell in the middle of it.
 	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen.
+	bool				mbFullColour;	//And not the boards' colours.
 
 public:
-	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight);
+	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, bool bFullColour = false);
 	void			Class(void) override;
 	void			Free(void) override;
 
@@ -61,6 +64,7 @@ public:
 	SInt32Vec2		GetMiddle(void) const;
 	int32			GetLevels(void) const;
 	size			NumSprites(void);
+	CAreaDepths*	GetDepths(void);
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
 
 protected:
