@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 8
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 7
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -245,6 +245,9 @@ Tried 2026-12-25 with the five there are, cut straight across at the neck, waist
 Ages (you, 2026-12-25): babies, young children and teens are planned now, as they change how people behave and how the
 city works.
 
+Ages are fixed for now (you, 2026-12-25): nobody is born, grows up or dies. Each person's date of birth is kept, so that
+growing older can come later.
+
 How they're drawn (mine, to be agreed):
 
 - A baby isn't a person made of parts. It's a small picture that's carried in the arms, with the carer's hands forward;
@@ -376,6 +379,21 @@ What to borrow from what others have written (mine, to be agreed; the numbers ar
   (2) because, with hundreds of people, nobody could tell why they did what they did.
 - No planner that searches for its steps (8). (2) had one and gave it up for days written out by hand.
 
+Needs (mine, to be agreed). Six numbers that fall with time, and what answers each:
+
+- Hunger: a kitchen at home, a noodle bar, a canteen, a vending machine.
+- Tiredness: a bed, a bunk, a pod, or a nap at a desk.
+- The toilet: a toilet.
+- Dirt: a shower, a bath, a bathhouse.
+- Company: talk, a visit, a bar, a club.
+- Fun: television, an arcade, karaoke, and play for children.
+
+- Being ill or hurt isn't a number. It happens now and then and sends someone to a clinic.
+- Chores aren't needs either. They come from what a household has run out of: an empty fridge is shopping, a full basket
+  is the laundrette.
+- Age changes how fast each falls: play for a young child, company for a teen. A baby's are tasks for whoever looks
+  after it.
+
 Children in what people do (mine, to be agreed):
 
 - People live in households: those who share a home, its rent and its money. A household is a family, a couple,
@@ -467,6 +485,3 @@ The option recommended is (a).
 - 6. The order. (a) A, then B, C and D together, a kind of building at a time, homes first, so that each is finished and
   can be looked at; (b) a part at a time, in the order they're written.
 - 7. The limit on generations. (a) what's left of the first round's 2,500; (b) a limit of its own for this plan.
-- 8. Whether people grow older. (a) ages are fixed for now: nobody is born, grows up or dies, but each person's date of
-  birth is kept so that it can come later; (b) the calendar counts: people are born, grow up, grow old and die, slowly,
-  and most of it is never watched; (c) as (b), with time able to run fast enough to watch generations go by.
