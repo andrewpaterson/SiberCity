@@ -311,7 +311,8 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	}
 	szReport.Init();
 	ReportCity(&cMaker.mcGrid, &cMaker.mcPictures, &szReport);
-	printf("%sthe ground rises %d fine cells at most\n", szReport.Text(), (int)cMaker.miRelief);
+	ReportHills(&cMaker, &szReport);
+	printf("%s", szReport.Text());
 	szReport.Kill();
 
 	bResult = true;

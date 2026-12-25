@@ -47,6 +47,7 @@ void CCityMaker::Init(void)
 	mcRecords.Init();
 	muiSeed = 0;
 	miRelief = 0;
+	muiDoorsCutOff = 0;
 }
 
 
@@ -152,6 +153,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	CBuildingFittings	cFittings;
 	CPropGroups			cGroups;
 	CStreetFittings		cStreetFittings;
+	bool				bGround;
 
 	mcPatterns.Init();
 	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
@@ -163,15 +165,16 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	cStreets.Init(&mcLayout, &mcGrid);
 	cStreets.Build();
 
-	cBuildings.Init(&mcLayout, &mcGrid);
-	cBuildings.Build();
-
 	cGround.Init(&mcLayout, &cStreets, &mcGrid, uiSeed, iRelief);
-	if (cGround.Plan())
+	bGround = cGround.Plan();
+	miRelief = cGround.GetRelief();
+	cBuildings.Init(&mcLayout, &mcGrid, bGround ? &cGround : NULL);
+	cBuildings.Build();
+	if (bGround)
 	{
 		cGround.Make();
 	}
-	miRelief = cGround.GetRelief();
+	muiDoorsCutOff = cBuildings.PutSteps();
 	cStreets.Park();
 	cBuildings.HangSigns();
 	cFittings.Init(&mcLayout, &cBuildings, &mcGrid);

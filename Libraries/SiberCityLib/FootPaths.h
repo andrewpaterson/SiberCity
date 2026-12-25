@@ -50,6 +50,8 @@ public:
 
 	bool		IsWalkable(int32 x, int32 y);
 	bool		FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	void		Reach(SInt32Vec2 sFrom);
+	bool		IsReached(int32 x, int32 y);
 	int32		GetSurface(int32 iFineX, int32 iFineY);
 	SInt32Vec3	GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep);
 

@@ -41,6 +41,7 @@ public:
 	CCityRecords	mcRecords;		//What a simulation starts from.
 	uint32			muiSeed;
 	int32			miRelief;	//How far its ground rises and falls, in fine cells.
+	size			muiDoorsCutOff;	//Those the ground outside is too high or too low for.
 
 public:
 	void	Init(void);

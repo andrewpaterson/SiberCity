@@ -20,6 +20,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
+#include "SiberCityLib/GroundMaker.h"
 #include "SiberCityLib/BuildingBuilder.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlanner.h"
@@ -387,6 +388,144 @@ void TestBuildingsOfCity(void)
 	}
 
 	cBuilder.Kill();
+	cStreets.Kill();
+	cGrid.Kill();
+	cTable.Kill();
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone can walk straight in from the middle of a game cell to
+// a door in the wall at its iSide: nothing is in the way, and no step is
+// more than two fine cells.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CanWalkIn(CCityGrid* pcGrid, SInt32Vec2 sOutside, ECitySide eSide, int32 iFloor)
+{
+	SInt32Vec2	sStep;
+	int32		iFeet;
+	int32		iUp;
+	int32		i;
+	int32		x;
+	int32		y;
+	int32		z;
+
+	sStep = GetSideStep(eSide);
+	x = sOutside.x * PATTERN_SIZE + PATTERN_SIZE / 2 - sStep.x * PATTERN_SIZE / 2 - ((sStep.x < 0) ? 1 : 0);
+	y = sOutside.y * PATTERN_SIZE + PATTERN_SIZE / 2 - sStep.y * PATTERN_SIZE / 2 - ((sStep.y < 0) ? 1 : 0);
+	iFeet = pcGrid->GetGroundHeight(sOutside.x, sOutside.y) + PROP_FOOT;
+	for (i = 0; i < PATTERN_SIZE; i++)
+	{
+		iUp = 0;
+		while (IsFineKindSolid(pcGrid->GetKind(x, y, iFeet + iUp)))
+		{
+			iUp++;
+		}
+		while ((iUp > -3) && !IsFineKindSolid(pcGrid->GetKind(x, y, iFeet + iUp - 1)))
+		{
+			iUp--;
+		}
+		if (Absolute(iUp) > 2)
+		{
+			return false;
+		}
+		iFeet += iUp;
+		for (z = 0; z < 8; z++)
+		{
+			if (IsFineKindSolid(pcGrid->GetKind(x, y, iFeet + z)))
+			{
+				return false;
+			}
+		}
+		x += sStep.x;
+		y += sStep.y;
+	}
+	return Absolute(iFloor - iFeet) <= 2;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every unit of every building has a front door, and it and every other
+// door has a way up to it from the ground outside its lot, by steps if
+// that's far below.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestDoorsOnHills(uint32 uiSeed)
+{
+	CCityLayout			cLayout;
+	CCityGrid			cGrid;
+	CPatternTable		cTable;
+	CStreetBuilder		cStreets;
+	CGroundMaker		cGround;
+	CBuildingBuilder	cBuilder;
+	SBuildingFeatures	sFeatures;
+	SLayoutLot*			psLot;
+	SInt32Vec2			sStep;
+	SInt32Vec2			sOutside;
+	size				uiLot;
+	int32				iFront;
+	int32				iUnits;
+	int32				iBack;
+	int32				iSteps;
+	int32				iCutOff;
+	int32				x;
+	int32				y;
+
+	MakeTestCity(&cLayout, uiSeed);
+	cTable.Init();
+	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
+	cStreets.Init(&cLayout, &cGrid);
+	cStreets.Build();
+	cGround.Init(&cLayout, &cStreets, &cGrid, uiSeed, CITY_RELIEF);
+	AssertTrue(cGround.Plan());
+	cBuilder.Init(&cLayout, &cGrid, &cGround);
+	cBuilder.Build();
+	cGround.Make();
+	AssertSize(0, cBuilder.PutSteps());
+
+	iFront = 0;
+	iUnits = 0;
+	iBack = 0;
+	iSteps = 0;
+	iCutOff = 0;
+	for (uiLot = 0; uiLot < cLayout.GetLots()->NumElements(); uiLot++)
+	{
+		psLot = cLayout.GetLots()->Get(uiLot);
+		iUnits += cBuilder.GetBuilding(uiLot)->iUnits;
+		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+		{
+			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+			{
+				if (!cBuilder.GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Door))
+				{
+					continue;
+				}
+				iFront += (sFeatures.uiSide == psLot->eFront) ? 1 : 0;
+				iBack += (sFeatures.uiSide != psLot->eFront) ? 1 : 0;
+				sStep = GetSideStep((ECitySide)sFeatures.uiSide);
+				sOutside.Init(x, y);
+				while (cLayout.IsInside(sOutside.x, sOutside.y) && (cLayout.GetCell(sOutside.x, sOutside.y)->uiLot == uiLot))
+				{
+					sOutside.Init(sOutside.x + sStep.x, sOutside.y + sStep.y);
+				}
+				if (cLayout.IsInside(sOutside.x, sOutside.y) && (Absolute(cGrid.GetGroundHeight(x, y) - cGrid.GetGroundHeight(sOutside.x, sOutside.y)) > 2))
+				{
+					iSteps++;
+					iCutOff += CanWalkIn(&cGrid, sOutside, GetOppositeSide((ECitySide)sFeatures.uiSide), cGrid.GetGroundHeight(x, y) + PROP_FOOT) ? 0 : 1;
+				}
+			}
+		}
+	}
+	AssertInt(iUnits, iFront);
+	AssertTrue(iBack > 100);
+	AssertTrue(iSteps > 10);
+	AssertInt(0, iCutOff);
+
+	cBuilder.Kill();
+	cGround.Kill();
 	cStreets.Kill();
 	cGrid.Kill();
 	cTable.Kill();
@@ -773,6 +912,9 @@ void TestBuildingBuilder(void)
 	TestBuildingStair();
 	TestBuildingSteps();
 	TestBuildingsOfCity();
+	TestDoorsOnHills(1);
+	TestDoorsOnHills(2);
+	TestDoorsOnHills(3);
 	TestBuildingKinds();
 	TestPropsOfCity();
 

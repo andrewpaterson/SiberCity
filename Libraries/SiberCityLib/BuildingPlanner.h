@@ -59,6 +59,7 @@ struct SLotBuilding
 	EWallOpening	eOpening;	//The ground storey's at the front, beside the door.
 	int32			iUnits;		//0 where nothing is built.
 	SBuildingUnit	asUnits[BUILDING_UNITS];
+	int32			aiBackDoors[4];	//By ECitySide, the x of a door in its north or south side or the y of one in the others, -1 for none.
 
 	//A block's: each tier stands on the last and is within it.
 	int32			iTiers;

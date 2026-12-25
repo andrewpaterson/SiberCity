@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashSetTemplate.h"
 #include "CityReport.h"
+#include "FootPaths.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -95,5 +96,138 @@ void ReportCity(CCityGrid* pcGrid, CPictureList* pcPictures, CChars* pszDest)
 	pszDest->Append((uint64)sSizes.uiColumnBytes)->Append(" bytes of columns, ")->Append((uint64)sSizes.uiRunBytes)->Append(" of runs\n");
 	pszDest->Append((uint64)pcGrid->NumRegions())->Append(" regions, the largest ")->Append((uint64)sSizes.uiLargestRegion)->Append(" bytes\n");
 	pszDest->Append((uint64)sSizes.uiProps)->Append(" props: ")->Append((uint64)(sSizes.uiProps * sizeof(SCityProp)))->Append(" bytes, and ")->Append((uint64)(sSizes.uiMostProps * sizeof(SCityProp)))->Append(" in the fullest region\n");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A side is between the lower of the two corners it has in the higher cell
+// and the higher of the two in the lower.  The way that's got to from the
+// most doors is found by trying a few of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void GetCityHills(CCityMaker* pcCity, SCityHills* psDest)
+{
+	CFootPaths		cPaths;
+	SCityProp*		psProp;
+	size			uiProps;
+	SCityLot*		psLot;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sFrom;
+	size			ui;
+	size			uiReached;
+	size			uiMost;
+	size			uiTry;
+	int32			iSide;
+	int32			iDrop;
+	int32			x;
+	int32			y;
+	bool			bReached;
+
+	memset(psDest, 0, sizeof(SCityHills));
+	for (y = 0; y < pcCity->mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->mcGrid.GetWidth(); x++)
+		{
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				if (pcCity->mcGrid.IsInside(x + sStep.x, y + sStep.y))
+				{
+					iDrop = pcCity->mcGrid.GetGroundHeight(x, y) - pcCity->mcGrid.GetGroundHeight(x + sStep.x, y + sStep.y) - 1;
+					if (iDrop > 0)
+					{
+						psDest->auiWalls[Lesser((iDrop + PATTERN_SIZE - 1) / PATTERN_SIZE, CITY_WALLS_MOST - 1)]++;
+						if (iDrop > psDest->iHighest)
+						{
+							psDest->iHighest = iDrop;
+							psDest->sHighest.Init(x, y);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	for (y = 0; y < pcCity->mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->mcGrid.GetWidth(); x++)
+		{
+			for (uiProps = pcCity->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			{
+				psDest->uiSteps += ((psProp->uiProp >= PR_StepsTwo) && (psProp->uiProp <= PR_StepsEight)) ? 1 : 0;
+				psProp++;
+			}
+		}
+	}
+
+	cPaths.Init();
+	cPaths.Make(&pcCity->mcLayout, &pcCity->mcGrid);
+	uiMost = 0;
+	sFrom.Init(0, 0);
+	for (uiTry = 0; uiTry < pcCity->mcRecords.NumLots(); uiTry += pcCity->mcRecords.NumLots() / 8 + 1)
+	{
+		psLot = pcCity->mcRecords.GetLot(uiTry);
+		cPaths.Reach(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+		uiReached = 0;
+		for (ui = 0; ui < pcCity->mcRecords.NumLots(); ui++)
+		{
+			uiReached += cPaths.IsReached(pcCity->mcRecords.GetLot(ui)->uiDoorX, pcCity->mcRecords.GetLot(ui)->uiDoorY) ? 1 : 0;
+		}
+		if (uiReached > uiMost)
+		{
+			uiMost = uiReached;
+			sFrom.Init(psLot->uiDoorX, psLot->uiDoorY);
+		}
+	}
+	cPaths.Reach(sFrom);
+	for (ui = 0; ui < pcCity->mcRecords.NumLots(); ui++)
+	{
+		psLot = pcCity->mcRecords.GetLot(ui);
+		if (psLot->uiUse == LU_Yard)
+		{
+			bReached = false;
+			for (y = psLot->uiY; y < psLot->uiY + psLot->uiDepth; y++)
+			{
+				for (x = psLot->uiX; x < psLot->uiX + psLot->uiWidth; x++)
+				{
+					bReached = bReached || cPaths.IsReached(x, y);
+				}
+			}
+			psDest->uiYards++;
+			psDest->uiYardsCutOff += bReached ? 0 : 1;
+		}
+		else if (cPaths.IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
+		{
+			psDest->uiDoors++;
+			psDest->uiDoorsCutOff += cPaths.IsReached(psLot->uiDoorX, psLot->uiDoorY) ? 0 : 1;
+		}
+	}
+	cPaths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void ReportHills(CCityMaker* pcCity, CChars* pszDest)
+{
+	SCityHills	sHills;
+	int32		i;
+
+	GetCityHills(pcCity, &sHills);
+	pszDest->Append("the ground rises ")->Append(pcCity->miRelief)->Append(" fine cells at most; walls of 1 level and on:");
+	for (i = 1; i < CITY_WALLS_MOST; i++)
+	{
+		if (sHills.auiWalls[i] != 0)
+		{
+			pszDest->Append(" ")->Append((uint64)sHills.auiWalls[i]);
+		}
+	}
+	pszDest->Append(", the highest at ")->Append(sHills.sHighest.x)->Append(", ")->Append(sHills.sHighest.y);
+	pszDest->Append("\n")->Append((uint64)sHills.uiDoorsCutOff)->Append(" of ")->Append((uint64)sHills.uiDoors)->Append(" doors and ");
+	pszDest->Append((uint64)sHills.uiYardsCutOff)->Append(" of ")->Append((uint64)sHills.uiYards)->Append(" yards can't be walked to; ");
+	pszDest->Append((uint64)sHills.uiSteps)->Append(" doors have steps up to them and ")->Append((uint64)pcCity->muiDoorsCutOff)->Append(" need some and have none\n");
 }
 

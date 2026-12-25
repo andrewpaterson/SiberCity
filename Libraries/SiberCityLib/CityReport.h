@@ -21,7 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_REPORT_H__
 #define __CITY_REPORT_H__
 #include "BaseLib/Chars.h"
-#include "CityGrid.h"
+#include "CityMaker.h"
 #include "PictureList.h"
 
 
@@ -42,8 +42,27 @@ struct SCitySizes
 };
 
 
+#define CITY_WALLS_MOST		16
+
+
+//What its hills come to.
+struct SCityHills
+{
+	size	auiWalls[CITY_WALLS_MOST];	//Sides of game cells with a drop beside them, by how many levels of wall are seen.
+	int32	iHighest;					//The highest of them, in fine cells, and the upper game cell beside it.
+	SInt32Vec2	sHighest;
+	size	uiDoors;					//Lots' doors that are on a way.
+	size	uiDoorsCutOff;				//Those of them that can't be walked to from most of the others.
+	size	uiYards;
+	size	uiYardsCutOff;
+	size	uiSteps;					//Doors that have some.
+};
+
+
 void	GetCitySizes(CCityGrid* pcGrid, CPictureList* pcPictures, SCitySizes* psDest);
+void	GetCityHills(CCityMaker* pcCity, SCityHills* psDest);
 void	ReportCity(CCityGrid* pcGrid, CPictureList* pcPictures, CChars* pszDest);
+void	ReportHills(CCityMaker* pcCity, CChars* pszDest);
 
 
 #endif // __CITY_REPORT_H__

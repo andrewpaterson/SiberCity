@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1)
-Next: A2, ground that rises and falls 14 m
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2)
+Next: A3, a picture for each height of cliff (first, prop numbers of 16 bits)
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -482,9 +482,12 @@ Part A: the viewer and the ground (decided 2026-12-25)
 - A1 (done 2026-12-25). A level indicator beside the map. It shows how many of the city's 41 levels are seen, two to a
   storey, and is dragged up and down to change that. Page Up and Page Down stay. As built: a column of 41 lit bars
   between the map and the street (`CLevelsCanvasDraw`), the top one brighter, with a mark every five storeys.
-- A2. Ground up to 14 m from its lowest to its highest; it's 3.5 m now. The generator takes any relief, so the work is
-  in what a hillier city shows: lots on walls of two metres or so, stairs or ramps where a door is cut off, and fewer
-  streets with overhead wires, as those hang only where the ground is level.
+- A2 (done 2026-12-25). Ground up to 14 m from its lowest to its highest; it was 3.5 m. As built: every city tried gets
+  the whole 14 m. Lots stand on walls of up to 7 m, nearly all under 2 m. No lot's own door was cut off, but shops' doors
+  in a row and back doors were, so the ground is now planned before the buildings and each door goes where the ground
+  outside is nearest its floor. Over 110 doors in a city are up to 2 m above the ground and have steps up to them, of
+  four heights. Where the ground is higher than the floor there's a wall and no door. Fewer streets have overhead wires.
+  MakeCity's report counts the walls, the steps and what's cut off.
 - A3. A picture for each height of cliff, so a low wall can be a different thing from a high one. A cliff is one 8 cell
   high piece of wall repeated now. Done after A2, which shows which heights there are to paint.
 

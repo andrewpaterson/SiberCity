@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BuildingBuilder.h"
+#include "PropPlacer.h"
 
 
 #define BEACON_STOREYS		12
@@ -30,6 +31,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define POST_EVERY			4	//Game cells, both ways.
 #define SIGN_LOWEST			10	//Fine cells over the ground's bottom that a sign must be: a person and the ground.
 #define STEP_TWICE_WIDTH	8	//A tier as wide steps back twice.
+#define DOOR_STEP_HEIGHT	2	//Fine cells a door may be above or below the ground outside and have no steps,
+#define DOOR_HIGHEST		9	//and above it with them.
+#define DOOR_STEPS			1000	//More than any wall is long, so a door goes where it needs none if there's anywhere.
+#define DOOR_CUT_OFF		2000
 
 
 const SLotPlan	gasLotPlans[] =
@@ -149,16 +154,18 @@ int32 GetFrontLength(SLayoutLot* psLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The planner has every lot in turn, then blocks are stepped back.
+// The planner has every lot in turn, then blocks are stepped back.  The
+// ground is needed until it's killed.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid)
+void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMaker* pcGround)
 {
 	CBuildingPlanner	cPlanner;
 	size				uiLot;
 
 	mpcLayout = pcLayout;
 	mpcGrid = pcGrid;
+	mpcGround = pcGround;
 	masBuildings.Init();
 	masCells.Init();
 	mcMade.Init();
@@ -182,6 +189,242 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	{
 		StepBuilding(uiLot);
 	}
+	for (uiLot = 0; uiLot < masBuildings.NumElements(); uiLot++)
+	{
+		PlaceDoors(uiLot);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A building's doors, once every building is there.  If the pavement is too
+// high for one of its front doors the lot is raised.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::PlaceDoors(size uiLot)
+{
+	SLotBuilding*	psBuilding;
+	SLayoutLot*		psLot;
+	SInt32Vec2		sPlace;
+	int32			iLowest;
+	int32			iSide;
+	int32			i;
+
+	psBuilding = masBuildings.Get(uiLot);
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	iLowest = -DOOR_STEP_HEIGHT;
+	for (i = 0; i < psBuilding->iUnits; i++)
+	{
+		sPlace = GetWallPlace(psLot, FindUnitDoor(uiLot, i));
+		iLowest = (GetLot(sPlace.x, sPlace.y) == psLot) ? Lesser(iLowest, GetDrop(sPlace.x, sPlace.y, psLot->eFront)) : iLowest;
+	}
+	if (iLowest < -DOOR_STEP_HEIGHT)
+	{
+		mpcGround->RaiseLot(uiLot, -DOOR_STEP_HEIGHT - iLowest);
+	}
+	for (i = 0; i < psBuilding->iUnits; i++)
+	{
+		psBuilding->asUnits[i].iDoorAlong = FindUnitDoor(uiLot, i);
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		psBuilding->aiBackDoors[iSide] = ((psBuilding->iUnits > 0) && (iSide != psLot->eFront)) ? FindBackDoor(uiLot, (ECitySide)iSide) : -1;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far along the lot's front a unit's door is: where it was planned, or
+// the nearest place to that in the unit's own wall that's easier to get to.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingBuilder::FindUnitDoor(size uiLot, int32 iUnit)
+{
+	SLayoutLot*	psLot;
+	SInt32Vec2	sPlace;
+	int32		iPlanned;
+	int32		iAlong;
+	int32		iBest;
+	int32		iBestCost;
+	int32		iCost;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	iPlanned = masBuildings.Get(uiLot)->asUnits[iUnit].iDoorAlong;
+	iBest = iPlanned;
+	iBestCost = INT32_MAX;
+	for (iAlong = 0; iAlong < GetFrontLength(psLot); iAlong++)
+	{
+		sPlace = GetWallPlace(psLot, iAlong);
+		if ((GetLot(sPlace.x, sPlace.y) == psLot) && (GetCell(sPlace.x, sPlace.y)->uiUnit == iUnit))
+		{
+			iCost = GetDoorCost(sPlace.x, sPlace.y, psLot->eFront) + Absolute(iAlong - iPlanned);
+			if (iCost < iBestCost)
+			{
+				iBest = iAlong;
+				iBestCost = iCost;
+			}
+		}
+	}
+	return iBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first game cell back from the lot's front that's built on at the
+// ground, or one outside the lot if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CBuildingBuilder::GetWallPlace(SLayoutLot* psLot, int32 iAlong)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sPlace;
+
+	sStep = GetSideStep(GetOppositeSide(psLot->eFront));
+	sPlace.x = (sStep.x == 0) ? psLot->cRect.GetLeft() + iAlong : ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight() - 1);
+	sPlace.y = (sStep.y == 0) ? psLot->cRect.GetTop() + iAlong : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom() - 1);
+	while ((GetLot(sPlace.x, sPlace.y) == psLot) && !IsBuilt(sPlace.x, sPlace.y, 0))
+	{
+		sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
+	}
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the door in a side that isn't the front is, or -1: the nearest to
+// its middle of the easiest to get to, on an alley or a yard.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingBuilder::FindBackDoor(size uiLot, ECitySide eSide)
+{
+	SBuildingFeatures	sFeatures;
+	SLayoutLot*			psLot;
+	SLayoutLot*			psNext;
+	SInt32Vec2			sStep;
+	SInt32Vec2			sPlace;
+	int32				iFrom;
+	int32				iLength;
+	int32				iAlong;
+	int32				iBest;
+	int32				iBestCost;
+	int32				iCost;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	sStep = GetSideStep(eSide);
+	iFrom = (sStep.x == 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetTop();
+	iLength = (sStep.x == 0) ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
+	iBest = -1;
+	iBestCost = DOOR_CUT_OFF;
+	for (iAlong = 0; iAlong < iLength; iAlong++)
+	{
+		sPlace.x = (sStep.x == 0) ? iFrom + iAlong : ((sStep.x > 0) ? psLot->cRect.GetRight() - 1 : psLot->cRect.GetLeft());
+		sPlace.y = (sStep.y == 0) ? iFrom + iAlong : ((sStep.y > 0) ? psLot->cRect.GetBottom() - 1 : psLot->cRect.GetTop());
+		if (!IsBuilt(sPlace.x, sPlace.y, 0) || GetCoreFeatures(sPlace.x, sPlace.y, 0, &sFeatures))
+		{
+			continue;
+		}
+		psNext = GetLot(sPlace.x + sStep.x, sPlace.y + sStep.y);
+		if ((mpcLayout->GetGround(sPlace.x + sStep.x, sPlace.y + sStep.y) == CG_Alley) || ((psNext != NULL) && (psNext->eUse == LU_Yard)))
+		{
+			iCost = GetDoorCost(sPlace.x, sPlace.y, eSide) + Absolute(iAlong - iLength / 2);
+			if (iCost < iBestCost)
+			{
+				iBest = iFrom + iAlong;
+				iBestCost = iCost;
+			}
+		}
+	}
+	return iBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of a door in that side of a game cell: 0 if the ground outside is within
+// a step of it, DOOR_STEPS if there's room for steps, or DOOR_CUT_OFF.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingBuilder::GetDoorCost(int32 x, int32 y, ECitySide eSide)
+{
+	SInt32Vec2	sOutside;
+	SCityProp*	psProp;
+	int32		iDrop;
+
+	iDrop = GetDrop(x, y, eSide);
+	if (Absolute(iDrop) <= DOOR_STEP_HEIGHT)
+	{
+		return 0;
+	}
+	sOutside = GetOutside(x, y, eSide);
+	return ((iDrop > 0) && (iDrop <= DOOR_HIGHEST) && mpcGround->IsLevel(sOutside.x, sOutside.y) && (mpcGrid->GetProps(sOutside.x, sOutside.y, &psProp) == 0)) ? DOOR_STEPS : DOOR_CUT_OFF;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far the lot is above the ground outside it, in fine cells, straight
+// out from that side of a game cell.  0 at the city's edge.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingBuilder::GetDrop(int32 x, int32 y, ECitySide eSide)
+{
+	SInt32Vec2	sOutside;
+
+	sOutside = GetOutside(x, y, eSide);
+	if ((mpcGround == NULL) || !mpcLayout->IsInside(sOutside.x, sOutside.y))
+	{
+		return 0;
+	}
+	return mpcGround->GetHeight(x, y) - mpcGround->GetHeight(sOutside.x, sOutside.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first game cell that way that isn't the lot's.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CBuildingBuilder::GetOutside(int32 x, int32 y, ECitySide eSide)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sOutside;
+	SLayoutLot*	psLot;
+
+	sStep = GetSideStep(eSide);
+	sOutside.Init(x, y);
+	psLot = GetLot(x, y);
+	while (GetLot(sOutside.x, sOutside.y) == psLot)
+	{
+		sOutside.Init(sOutside.x + sStep.x, sOutside.y + sStep.y);
+	}
+	return sOutside;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether another lot's back door opens on to it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::IsBeforeDoor(int32 x, int32 y)
+{
+	SInt32Vec2	sStep;
+	int32		iSide;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		if (IsBuilt(x + sStep.x, y + sStep.y, 0) &&
+			(masBuildings.Get(mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiLot)->aiBackDoors[GetOppositeSide((ECitySide)iSide)] == ((sStep.x == 0) ? x : y)))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
@@ -283,6 +526,7 @@ void CBuildingBuilder::Kill(void)
 	mcMade.Kill();
 	masCells.Kill();
 	masBuildings.Kill();
+	mpcGround = NULL;
 	mpcGrid = NULL;
 	mpcLayout = NULL;
 }
@@ -605,10 +849,55 @@ void CBuildingBuilder::PutLooseChair(int32 x, int32 y, int32 iLevel)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Before every door that's too high to step up to, down to the ground
+// outside its lot.  Once the ground is made.  Returns how many doors are
+// still cut off, as there wasn't room for them.
+//
+//////////////////////////////////////////////////////////////////////////
+size CBuildingBuilder::PutSteps(void)
+{
+	static const uint16	auiSteps[] = {PR_StepsTwo, PR_StepsFour, PR_StepsSix, PR_StepsEight};
+	SBuildingFeatures	sFeatures;
+	CPropPlacer			cPlacer;
+	SInt32Vec2			sOutside;
+	size				uiCutOff;
+	int32				iDrop;
+	int32				x;
+	int32				y;
+
+	cPlacer.Init(mpcGrid);
+	uiCutOff = 0;
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Door))
+			{
+				continue;
+			}
+			iDrop = GetDrop(x, y, (ECitySide)sFeatures.uiSide);
+			if (Absolute(iDrop) > DOOR_STEP_HEIGHT)
+			{
+				sOutside = GetOutside(x, y, (ECitySide)sFeatures.uiSide);
+				if ((iDrop < 0) || (iDrop > DOOR_HIGHEST) ||
+					!cPlacer.Put(sOutside.x, sOutside.y, mpcGrid->GetGroundHeight(sOutside.x, sOutside.y) + PROP_FOOT, auiSteps[iDrop / 2 - 1], (uint8)GetOppositeSide((ECitySide)sFeatures.uiSide)))
+				{
+					uiCutOff++;
+				}
+			}
+		}
+	}
+	cPlacer.Kill();
+	return uiCutOff;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A sign over each shop's window that's lit, on its outside: in the game
 // cell in front of the wall, as high up as the shop is whatever the
-// ground there is at.  Where that's too low to walk under, or too high,
-// there's none.  Once the ground is made.
+// ground there is at.  Where that's too low to walk under, or too high, or
+// something's there, there's none.  Once the ground is made.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingBuilder::HangSigns(void)
@@ -618,6 +907,7 @@ void CBuildingBuilder::HangSigns(void)
 	SInt32Vec2			sStep;
 	SInt32Vec3			sPlace;
 	const SPropShape*	psShape;
+	CPropPlacer			cPlacer;
 	uint8				uiTurn;
 	size				uiProps;
 	int32				iHeight;
@@ -625,6 +915,7 @@ void CBuildingBuilder::HangSigns(void)
 	int32				x;
 	int32				y;
 
+	cPlacer.Init(mpcGrid);
 	psShape = mpcGrid->GetPropTable()->Get(PR_Sign);
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
@@ -645,13 +936,14 @@ void CBuildingBuilder::HangSigns(void)
 			iRise = (GetGroundRise(mpcGrid->GetSlope(sStep.x, sStep.y), (uint8)(sPlace.x * 2 + psShape->asSizes[uiTurn].x), (uint8)(sPlace.y * 2 + psShape->asSizes[uiTurn].y)) + 8) >> 4;
 			iHeight = mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + SIGN_Z - mpcGrid->GetGroundHeight(sStep.x, sStep.y) - iRise;
 			uiProps = mpcGrid->GetProps(sStep.x, sStep.y, &psProps);
-			if ((iHeight >= SIGN_LOWEST) && (iHeight <= PROP_HEIGHT_MASK) && (uiProps < 2))
+			if ((iHeight >= SIGN_LOWEST) && (iHeight <= PROP_HEIGHT_MASK) && (uiProps < 2) && cPlacer.CanPut(sStep.x, sStep.y, mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + SIGN_Z, PR_Sign, uiTurn))
 			{
 				sPlace.z = iHeight;
 				mpcGrid->AddProp(sStep.x, sStep.y, mpcGrid->GetGroundLevel(sStep.x, sStep.y), sPlace, (uint16)(PR_Sign + GetChance(x, y, 800) % PROP_SIGNS), uiTurn);
 			}
 		}
 	}
+	cPlacer.Kill();
 }
 
 
@@ -743,6 +1035,10 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 		{
 			psDest->uiOpening = (uint8)eOpening;
 		}
+		if ((psDest->uiOpening == WO_Shop) && (GetDrop(x, y, psLot->eFront) < -DOOR_STEP_HEIGHT))
+		{
+			psDest->uiOpening = WO_Window;	//The pavement is part of the way up it.
+		}
 		psDest->uiSide = (psDest->uiOpening != WO_Window) ? (uint8)psLot->eFront : 0;
 	}
 	if ((iStorey == 0) && (psDest->uiOpening == WO_Window))
@@ -764,7 +1060,8 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 //////////////////////////////////////////////////////////////////////////
 //
 // What a ground storey has on a side that isn't its front: a shop's window
-// all along an arcade or a market's way through, and a door in the middle on an alley or a yard.
+// all along an arcade or a market's way through, and one door on each alley
+// or yard.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingBuilder::GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDest)
@@ -773,7 +1070,6 @@ void CBuildingBuilder::GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDes
 	SLayoutLot*		psLot;
 	SInt32Vec2		sStep;
 	int32			iSide;
-	bool			bMiddle;
 
 	psLot = GetLot(x, y);
 	for (iSide = 0; iSide < CS_Max; iSide++)
@@ -786,12 +1082,15 @@ void CBuildingBuilder::GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDes
 		}
 		if (((psNext->uiGround == CG_Alley) && mpcLayout->GetRoads()->Get(psNext->uiRoad)->bArcade) || ((GetLot(x + sStep.x, y + sStep.y) == psLot) && (masBuildings.Get(psNext->uiLot)->eKind == BK_MarketHall)))
 		{
+			if (GetDrop(x, y, (ECitySide)iSide) < -DOOR_STEP_HEIGHT)
+			{
+				continue;
+			}
 			psDest->uiOpening = WO_Shop;
 			psDest->uiSide = (uint8)iSide;
 			return;
 		}
-		bMiddle = (sStep.x == 0) ? (x == (psLot->cRect.GetLeft() + psLot->cRect.GetRight()) / 2) : (y == (psLot->cRect.GetTop() + psLot->cRect.GetBottom()) / 2);
-		if (bMiddle && ((psNext->uiGround == CG_Alley) || ((psNext->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psNext->uiLot)->eUse == LU_Yard))))
+		if ((GetLot(x + sStep.x, y + sStep.y) != psLot) && (masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot)->aiBackDoors[iSide] == ((sStep.x == 0) ? x : y)))
 		{
 			psDest->uiOpening = WO_Door;
 			psDest->uiSide = (uint8)iSide;
@@ -1076,6 +1375,7 @@ void CBuildingBuilder::GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures
 		psDest->uiThing = (iChance < 2) ? YT_Rubbish : YT_None;
 		break;
 	}
+	psDest->uiThing = IsBeforeDoor(x, y) ? (uint8)YT_None : psDest->uiThing;
 	psDest->uiSide = (psDest->uiThing == YT_Bench) ? (uint8)(GetChance(x, y, 412) & 3) : 0;
 }
 

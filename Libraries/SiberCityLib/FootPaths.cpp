@@ -215,6 +215,60 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Marks every game cell that can be walked to from one, until the next way
+// is looked for.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::Reach(SInt32Vec2 sFrom)
+{
+	SInt32Vec2	sStep;
+	uint32		uiCell;
+	int32		iSide;
+	int32		x;
+	int32		y;
+
+	muiSearch++;
+	aauiFound[0].ReInit();
+	if (IsWalkable(sFrom.x, sFrom.y))
+	{
+		uiCell = (uint32)(sFrom.y * msSize.x + sFrom.x);
+		*mauiSearch.Get(uiCell) = muiSearch;
+		aauiFound[0].Push(&uiCell);
+	}
+	while (!aauiFound[0].IsEmpty())
+	{
+		aauiFound[0].Pop(&uiCell);
+		x = (int32)(uiCell % msSize.x);
+		y = (int32)(uiCell / msSize.x);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			if (IsWalkable(x + sStep.x, y + sStep.y) && CanStep(x, y, x + sStep.x, y + sStep.y))
+			{
+				uiCell = (uint32)((y + sStep.y) * msSize.x + x + sStep.x);
+				if (*mauiSearch.Get(uiCell) != muiSearch)
+				{
+					*mauiSearch.Get(uiCell) = muiSearch;
+					aauiFound[0].Push(&uiCell);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsReached(int32 x, int32 y)
+{
+	return (x >= 0) && (y >= 0) && (x < msSize.x) && (y < msSize.y) && (*mauiSearch.Get((size)y * msSize.x + x) == muiSearch);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How high someone's feet are at a fine cell of the ground, in
 // WALK_UNITS: on a pavement or a road.
 //

@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StreetBuilder.h"
 
 
-#define CITY_RELIEF			16				//From the lowest ground to the highest, in fine cells: 3.5 m.
+#define CITY_RELIEF			64				//From the lowest ground to the highest, in fine cells: 14 m.
 #define GROUND_LOWEST		PATTERN_SIZE	//Room for a foundation under the lowest ground.
 #define GROUND_NONE			0xff
 
@@ -73,6 +73,9 @@ public:
 	int32	GetRelief(void) const;
 	uint8	GetRoadHeight(size uiRoad, int32 iAlong);
 	uint8	GetLotHeight(size uiLot);
+	void	RaiseLot(size uiLot, int32 iUp);
+	int32	GetHeight(int32 x, int32 y);
+	bool	IsLevel(int32 x, int32 y);
 	size	NumMismatches(void);
 
 protected:
