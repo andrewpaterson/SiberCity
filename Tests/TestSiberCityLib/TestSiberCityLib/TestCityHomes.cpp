@@ -97,7 +97,7 @@ static void TestCityHomesSpots(CCityHomes* pcHomes, CIndoorWays* pcWays)
 			iNoFood += HasTask(pcHomes, psArea, ui, PTA_EatAtHome) ? 0 : 1;
 		}
 		iNoFloor += (pcHomes->FindFloorSpot(ui, 0) == HOME_SPOTS_NONE) ? 1 : 0;
-		iNoShops += (psArea->uiShops == BEHAVIOUR_NONE) ? 1 : 0;
+		iNoShops += ((pcHomes->GetNearShop(psArea->uiLot, SV_Food, 0) == BEHAVIOUR_NONE) || (pcHomes->GetNearShop(psArea->uiLot, SV_Eating, 0) == BEHAVIOUR_NONE)) ? 1 : 0;
 	}
 	AssertInt(0, iWrongRoom);
 	AssertInt(0, iTooFar);

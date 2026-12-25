@@ -28,7 +28,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every kind of work is for five days in seven, some of it by night, and those in charge are paid more than those who aren't.
+// Every kind of work is for five days in seven, or six in a shop, some of it by night, and those in charge are paid more
+// than those who aren't.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestWorkTables(void)
@@ -62,7 +63,7 @@ static void TestWorkTables(void)
 				{
 					iDays += (sHours.uiDays >> uiDay) & 1;
 				}
-				iWrongDays += (iDays == 5) ? 0 : 1;
+				iWrongDays += ((iDays == 5) || ((iDays == 6) && (psKind->uiShifts >= WS_Counter))) ? 0 : 1;
 				iNights += (sHours.uiTo < sHours.uiFrom) ? 1 : 0;
 				AssertTrue((sHours.uiFrom < MINUTES_IN_DAY) && (sHours.uiTo < MINUTES_IN_DAY));
 			}
@@ -113,7 +114,7 @@ static void TestWorkplaces(CCityHomes* pcHomes, CIndoorWays* pcWays, CCityRooms*
 		iWrong += (pcHomes->GetArea(psArea->uiStaff)->uiArea == HA_Staff) ? 0 : 1;
 		iWrong += (pcHomes->GetArea(psArea->uiShared)->uiArea == HA_Shared) ? 0 : 1;
 		iWrong += ((pcHomes->GetArea(psArea->uiStaff)->uiLot == psArea->uiLot) && (pcHomes->GetArea(psArea->uiShared)->uiLot == psArea->uiLot)) ? 0 : 1;
-		iWrong += (pcHomes->FindTaskSpot(psArea->uiShared, PTA_Toilet) != HOME_SPOTS_NONE) ? 0 : 1;
+		iWrong += ((psArea->uiArea != HA_Firm) || (pcHomes->FindTaskSpot(psArea->uiShared, PTA_Toilet) != HOME_SPOTS_NONE)) ? 0 : 1;
 		if (psArea->uiArea == HA_Firm)
 		{
 			iFirms++;
@@ -194,7 +195,7 @@ static void CheckPosts(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		iWrong += ((psPost->uiWage >= psKind->uiWageLeast) && (psPost->uiWage <= psKind->uiWageMost) && (psPost->uiRank == psKind->uiRank) && (psPost->uiTask == psKind->uiTask)) ? 0 : 1;
 		iWrong += (psPost->sPlace.Is(psSpot->sPlace) && (pcHomes->GetArea(psPost->uiWorkplace)->uiLot == pcPeople->GetLotOfPost(uiPost))) ? 0 : 1;
 		iWrong += ((psPost->uiWho == BEHAVIOUR_NONE) || (pcPeople->GetPerson(psPost->uiWho)->uiPost == uiPost)) ? 0 : 1;
-		uiShift = (uint8)((psPost->sHours.uiTo < psPost->sHours.uiFrom) ? 2 : 1);
+		uiShift = (uint8)((psPost->sHours.uiFrom >= 14 * 60) ? 2 : 1);
 		iTwice += ((*auiShifts.Get((size)uiSpot) & uiShift) != 0) ? 1 : 0;
 		*auiShifts.Get((size)uiSpot) |= uiShift;
 	}

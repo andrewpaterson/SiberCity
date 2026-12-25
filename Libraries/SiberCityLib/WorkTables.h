@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/BehaviourTimetable.h"
 #include "CityFormat.h"
 #include "Props.h"
+#include "ShopTables.h"
 
 
 #define WORK_KIND_NONE		0xff
@@ -36,6 +37,9 @@ enum EWorkShifts
 	WS_Early,		//The same, from before the rest come in.
 	WS_Evening,		//After they've gone.
 	WS_Always,		//By day and by night all week, so there are two posts at each place.
+	WS_Counter,		//A shop's, from early until late, so there are two again, and it's shut one day a week.
+	WS_ShopDay,		//The same but for one of them, by day.
+	WS_Late,		//The same, from the afternoon until the small hours.
 };
 
 
@@ -52,6 +56,7 @@ struct SWorkKind
 	uint16		uiWageLeast;	//A day.
 	uint16		uiWageMost;
 	uint8		uiMost;			//In one firm, or in the building if it's everybody's room.  0 for as many as there are places.
+	uint8		uiOpens;		//EShopService that's to be had while they're there, SV_None for none.
 };
 
 

@@ -95,6 +95,8 @@
     <ClCompile Include="TurningPictures.cpp" />
     <ClCompile Include="VehicleColours.cpp" />
     <ClCompile Include="VehiclePictures.cpp" />
+    <ClCompile Include="ShopTables.cpp" />
+    <ClCompile Include="CityShopping.cpp" />
     <ClCompile Include="WorkTables.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -175,6 +177,7 @@
     <ClInclude Include="TurningPictures.h" />
     <ClInclude Include="VehicleColours.h" />
     <ClInclude Include="VehiclePictures.h" />
+    <ClInclude Include="ShopTables.h" />
     <ClInclude Include="WorkTables.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

@@ -27,6 +27,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define QUARTER			(WALK_UNITS / 4)
 #define SEAT_LEG_ROOM	2					//Fine cells.  A seat with something nearer in front of it isn't sat in.
+#define DANCE_APART		3					//The same, between those who dance,
+#define DANCE_FAR		9					//and how far from the middle of the floor they do.
+#define DANCE_ACROSS	(DANCE_FAR * 2 / DANCE_APART + 1)
+#define DANCE_WORTH		140
 #define WORK_REACH		4					//The same.  Nobody works at what they can't get as near as this to.
 
 
@@ -92,6 +96,46 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_SwitchRack,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
 	{PR_CableFrame,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
 	{PR_TestDesk,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_NoodleCounter,	SU_Stand,	PTA_EatOut,	CN_Hunger,	180,	AT_Here,	2,	7,	0,	0,	0},
+	{PR_NoodleCounter,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_WokRange,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_BarStool,	SU_Sit,	PTA_SitAbout,	NEED_NONE,	0,	PAT_Seat,	1,	0,	0,	4,	0},
+	{PR_BoothBench,	SU_Sit,	PTA_SitAbout,	NEED_NONE,	0,	PAT_Seat,	2,	7,	0,	0,	0},
+	{PR_WaitingBench,	SU_Sit,	PTA_SitAbout,	NEED_NONE,	0,	PAT_Seat,	3,	5,	0,	0,	0},
+	{PR_BarCounter,	SU_Stand,	PTA_Drink,	CN_Company,	110,	AT_Here,	2,	7,	0,	0,	0},
+	{PR_BarCounter,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_TillCounter,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Till,	1,	0,	0,	0,	0},
+	{PR_TillCounter,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_GoodsShelves,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Goods,	1,	0,	0,	0,	0},
+	{PR_ColdCabinet,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Goods,	1,	0,	0,	0,	0},
+	{PR_DrinksFridge,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Goods,	1,	0,	0,	0,	0},
+	{PR_MagazineRack,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Goods,	1,	0,	0,	0,	0},
+	{PR_BarredCounter,	SU_Stand,	PTA_Pawn,	NEED_NONE,	0,	AT_Here,	1,	0,	0,	0,	0},
+	{PR_BarredCounter,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_CoinWashers,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Washer,	2,	7,	0,	0,	0},
+	{PR_BathPool,	SU_Sit,	PTA_BatheOut,	CN_Dirt,	255,	AT_Here,	2,	6,	15,	1,	0},
+	{PR_BathPool + 1,	SU_Sit,	PTA_BatheOut,	CN_Dirt,	255,	AT_Here,	2,	6,	15,	1,	0},
+	{PR_ShowerRow,	SU_In,	PTA_ShowerOut,	CN_Dirt,	240,	AT_Here,	3,	5,	7,	2,	0},
+	{PR_BarberChair,	SU_Sit,	PTA_Haircut,	NEED_NONE,	0,	AT_Here,	1,	0,	8,	2,	0},
+	{PR_BarberChair,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_GameCabinet,	SU_Stand,	PTA_PlayMachine,	CN_Fun,	95,	AT_Here,	1,	0,	0,	0,	0},
+	{PR_Pinball,	SU_Stand,	PTA_PlayMachine,	CN_Fun,	95,	AT_Here,	1,	0,	0,	0,	0},
+	{PR_TableGame,	SU_Stand,	PTA_PlayMachine,	CN_Fun,	95,	AT_Here,	1,	0,	0,	0,	0},
+	{PR_ChangeMachine,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_DeckBooth,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_CoatCounter,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_SurgicalChair,	SU_Sit,	PTA_SeeMedic,	NEED_NONE,	0,	AT_Here,	1,	0,	10,	2,	0},
+	{PR_SurgicalChair,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_PharmacyCounter,	SU_Stand,	PTA_BuyMedicine,	NEED_NONE,	0,	AT_Here,	2,	7,	0,	0,	0},
+	{PR_PharmacyCounter,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_HallStall,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Goods,	1,	0,	0,	0,	0},
+	{PR_HallStall,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Till,	1,	0,	0,	0,	0},
+	{PR_HallStall,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_FishStall,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Goods,	1,	0,	0,	0,	0},
+	{PR_FishStall,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Till,	1,	0,	0,	0,	0},
+	{PR_FishStall,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_HallPartsStall,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_MarketElectronics,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
 };
 
 
@@ -114,6 +158,26 @@ bool IsTelevision(uint16 uiProp)
 bool IsLarder(uint16 uiProp)
 {
 	return (uiProp == PR_KitchenCounter) || (uiProp == PR_Kitchenette) || (uiProp == PR_HotPlate) || (uiProp == PR_Cooker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a place behind it for whoever serves at it, so that nobody works from in front.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsWorkedFromBehind(uint16 uiProp)
+{
+	size	ui;
+
+	for (ui = 0; ui < sizeof(gasSpotKinds) / sizeof(SSpotKind); ui++)
+	{
+		if ((gasSpotKinds[ui].uiProp == uiProp) && (gasSpotKinds[ui].eUse == SU_Behind))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
@@ -298,7 +362,7 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 	bWork = (sSpot.uiAt == PAT_Round) || (sSpot.uiAt == PAT_Post);
 	for (i = 0; i < iPlaces; i++)
 	{
-		iAlong = (iPlaces > 1) ? ((i == 0) ? -(int32)psKind->uiApart : (int32)psKind->uiApart) : 0;
+		iAlong = (iPlaces > 1) ? (i * 2 + 1 - iPlaces) * (int32)psKind->uiApart : 0;
 		//In front of it, but beside a bed.
 		sNear = GetOnThing(sCorner, sSize, uiTurn, iAlong, (sSpot.uiUse == SU_Lie) ? 0 : ((sSpot.uiUse == SU_Behind) ? -6 : iDeep * 4 + 6), 0);
 		if (!mcFloor.FindStand(SInt32Vec2(sNear.x / WALK_UNITS, sNear.y / WALK_UNITS), &sStand, true))
@@ -351,7 +415,7 @@ void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Apart from one another, so that those who only stand about don't do it in one place.
+// Apart from one another, so that those who only stand about don't do it in one place.  A club's is danced on.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomSpots::AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom)
@@ -377,6 +441,26 @@ void CRoomSpots::AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom)
 		if (mcFloor.FindStand(SInt32Vec2(sMiddle.x + aaiApart[i][0], sMiddle.y + aaiApart[i][1]), &sStand, true))
 		{
 			sSpot.uiPlace = (uint8)i;
+			sSpot.uiFacing = (uint8)((i * 3 + 1) & 3);
+			sSpot.uiBodyFacing = sSpot.uiFacing;
+			sSpot.sPlace = MakeCityPlace(sStand, psRoom->uiStorey);
+			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(sStand, psRoom->uiStorey));
+			pasDest->Add(&sSpot);
+		}
+	}
+	if (psRoom->uiKind != RK_Club)
+	{
+		return;
+	}
+	sSpot.uiTask = PTA_Dance;
+	sSpot.uiNeed = CN_Fun;
+	sSpot.uiAmount = DANCE_WORTH;
+	for (i = 0; i < DANCE_ACROSS * DANCE_ACROSS; i++)
+	{
+		sStand.Init(sMiddle.x - DANCE_FAR + i % DANCE_ACROSS * DANCE_APART, sMiddle.y - DANCE_FAR + i / DANCE_ACROSS * DANCE_APART);
+		if (mcFloor.CanStand(sStand) && mcFloor.IsReached(sStand))
+		{
+			sSpot.uiPlace = (uint8)(ROOM_FLOOR_SPOTS + i);
 			sSpot.uiFacing = (uint8)((i * 3 + 1) & 3);
 			sSpot.uiBodyFacing = sSpot.uiFacing;
 			sSpot.sPlace = MakeCityPlace(sStand, psRoom->uiStorey);

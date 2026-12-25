@@ -19,20 +19,22 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
+#include "BaseLib/HashOf.h"
 #include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityHomes.h"
 
 
-#define SHOP_SEATS		12		//How many can eat at once in a lot's shops,
-#define SHOP_TOILETS	3		//and how many can go there to relieve themselves.
 #define TERMINAL_FAR	14		//Fine cells between the middle of a terminal and that of the chair it's used from, the two ways together.
 #define LARDER_WORTH	160
-#define QUEUE_AT_SHOPS		3	//How many wait their turn at each place,
-#define QUEUE_AT_CANTEEN	10
+#define QUEUE_AT_CANTEEN	10	//How many wait their turn at each place,
 #define QUEUE_FOR_WORK		40	//and to be found a post.
 #define PLAY_WORTH		80
+#define SINGING_WORTH	140
+#define CARDS_WORTH		110
+#define HANGING_WORTH	100
+#define CORNER_APART	3		//Fine cells between those who hang about by a shop's door.
 #define BED_SEAT_HIGH	(WALK_UNITS * 3 / 4)	//How far over the floor someone's drawn who sits on a bed.
 
 
@@ -51,6 +53,9 @@ void CCityHomes::Init(void)
 	masFound.Init();
 	mauiFound.Init();
 	mauiOfferSpots.Init();
+	mauiHomeAreas.Init();
+	mauiSharedAreas.Init();
+	mauiNear.Init();
 	muiDwellings = 0;
 }
 
@@ -62,6 +67,9 @@ void CCityHomes::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityHomes::Kill(void)
 {
+	mauiNear.Kill();
+	mauiSharedAreas.Kill();
+	mauiHomeAreas.Kill();
 	mauiOfferSpots.Kill();
 	mauiFound.Kill();
 	masFound.Kill();
@@ -81,6 +89,7 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	CRoomSpots				cSpots;
 	SHomeArea*				psArea;
 	uint32					uiFound;
+	uint16					uiNone;
 	size					ui;
 
 	Kill();
@@ -102,9 +111,15 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	mauiFound.Add(&uiFound);
 	cSpots.Kill();
 
+	uiNone = BEHAVIOUR_NONE;
+	for (ui = 0; ui < pcCity->mcRooms.NumHomes(); ui++)
+	{
+		mauiHomeAreas.Add(&uiNone);
+	}
 	auiShared.Init();
 	for (ui = 0; ui < pcCity->mcRooms.NumLots(); ui++)
 	{
+		mauiSharedAreas.Add(&uiNone);
 		MakeLot(ui, &auiShared);
 	}
 	muiDwellings = masAreas.NumElements();
@@ -117,15 +132,14 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	{
 		MakeShared(*auiShared.Get(ui));
 	}
-	for (ui = 0; ui < auiShared.NumElements(); ui++)
+	auiShared.Kill();
+	for (ui = 0; ui < pcCity->mcRooms.NumLots(); ui++)
 	{
-		if (IsWorkLot(*auiShared.Get(ui)))
+		if (IsWorkLot(ui))
 		{
-			MakeWork(*auiShared.Get(ui), (uint16)(muiDwellings + ui));
+			MakeWork((uint16)ui, *mauiSharedAreas.Get(ui));
 		}
 	}
-	auiShared.Kill();
-	AddShops();
 	FindShops();
 	masFound.Kill();
 	masFound.Init();
@@ -258,11 +272,15 @@ void CCityHomes::AddArea(EHomeArea eArea, size uiLot, uint16 uiHome)
 	psArea->uiHome = uiHome;
 	psArea->uiShared = BEHAVIOUR_NONE;
 	psArea->uiStaff = BEHAVIOUR_NONE;
-	psArea->uiShops = BEHAVIOUR_NONE;
+	psArea->uiServices = 0;
 	psArea->uiArea = (uint8)eArea;
 	psArea->uiKind = (uint8)((uiHome != CITY_NONE) ? mpcCity->mcRooms.GetHome(uiHome)->uiKind : HK_None);
 	psArea->uiBeds = 0;
 	psArea->uiCots = 0;
+	if ((uiHome != CITY_NONE) && !IsSleepersKind(psArea->uiKind))
+	{
+		*mauiHomeAreas.Get(uiHome) = (uint16)(masAreas.NumElements() - 1);
+	}
 }
 
 
@@ -283,30 +301,79 @@ void CCityHomes::AddSpot(const SRoomSpot* psSpot)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a thing's for in one kind of room and not in another.  iChairs is how many of a card room's chairs there have been:
+// one is the moneylender's, and one is for whoever's come to borrow.  False if it's nothing there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityHomes::SetForRoom(SRoomSpot* psSpot, uint8 uiRoom, int32 iChairs)
+{
+	if ((uiRoom == RK_CardRoom) && (psSpot->uiProp == PR_SteelChair) && (iChairs > 0))
+	{
+		psSpot->uiAt = AT_Here;
+		psSpot->uiTask = (uint16)((iChairs == 1) ? PTA_BorrowMoney : PTA_PlayCards);
+		psSpot->uiNeed = (uint8)((iChairs == 1) ? NEED_NONE : CN_Fun);
+		psSpot->uiAmount = (uint8)((iChairs == 1) ? 0 : CARDS_WORTH);
+	}
+	else if ((uiRoom == RK_Booth) && (psSpot->uiProp == PR_BoothBench))
+	{
+		psSpot->uiAt = AT_Here;
+		psSpot->uiTask = PTA_Sing;
+		psSpot->uiNeed = CN_Fun;
+		psSpot->uiAmount = SINGING_WORTH;
+	}
+	else if ((uiRoom == RK_Changing) && (psSpot->uiProp == PR_Lockers))
+	{
+		psSpot->uiAt = PAT_Locker;
+	}
+	else if ((uiRoom == RK_Games) && (psSpot->uiUse == SU_Floor))
+	{
+		psSpot->uiTask = PTA_HangAbout;
+		psSpot->uiNeed = CN_Company;
+		psSpot->uiAmount = HANGING_WORTH;
+	}
+	return (psSpot->uiAt != PAT_Goods) || (uiRoom == RK_CornerShop) || (uiRoom == RK_Market);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those of a room's that uiWhich says (SPOTS_...).  A seat that someone works at is no other seat, but what else they
-// work at is anyone's too.
+// work at is anyone's too, unless it's worked at from behind.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityHomes::AddRoom(uint16 uiRoom, uint8 uiWhich)
 {
 	SRoomSpot	sSpot;
+	SRoomSpot	sRound;
 	uint32		ui;
 	uint8		uiKind;
+	int32		iChairs;
 	bool		bPost;
 	bool		bRound;
 
 	uiKind = mpcCity->mcRooms.GetRoom(uiRoom)->uiKind;
 	bRound = (uiWhich & SPOTS_ROUND) != 0;
+	iChairs = 0;
 	for (ui = *mauiFound.Get(uiRoom); ui < *mauiFound.Get((size)uiRoom + 1); ui++)
 	{
 		sSpot = *masFound.Get((size)ui);
+		if ((sSpot.uiUse == SU_Floor) && (sSpot.uiTask == BEHAVIOUR_NONE) && bRound)
+		{
+			sRound = sSpot;
+			sRound.uiAt = PAT_Round;
+			AddSpot(&sRound);
+			bRound = false;
+		}
+		if (!SetForRoom(&sSpot, uiKind, iChairs))
+		{
+			continue;
+		}
+		iChairs += (sSpot.uiProp == PR_SteelChair) ? 1 : 0;
 		if (sSpot.uiUse == SU_Floor)
 		{
-			if (bRound)
+			if ((sSpot.uiTask != BEHAVIOUR_NONE) && ((uiWhich & SPOTS_OTHERS) != 0))
 			{
-				sSpot.uiAt = PAT_Round;
 				AddSpot(&sSpot);
-				bRound = false;
 			}
 			continue;
 		}
@@ -318,8 +385,8 @@ void CCityHomes::AddRoom(uint16 uiRoom, uint8 uiWhich)
 			}
 			continue;
 		}
-		bPost = (FindWorkKind(uiKind, sSpot.uiProp) != WORK_KIND_NONE) && ((sSpot.uiUse != SU_Stand) || (sSpot.uiTask != PTA_EatOut));
-		if (((uiWhich & SPOTS_OTHERS) != 0) && (!bPost || ((sSpot.uiUse == SU_Stand) && (sSpot.uiAt != PAT_Post))))
+		bPost = (FindWorkKind(uiKind, sSpot.uiProp) != WORK_KIND_NONE) && (IsWorkedFromBehind(sSpot.uiProp) ? (sSpot.uiUse == SU_Behind) : (sSpot.uiAt != AT_Here) || (sSpot.uiUse == SU_Stand));
+		if (((uiWhich & SPOTS_OTHERS) != 0) && (sSpot.uiAt != PAT_Post) && (!bPost || (sSpot.uiUse == SU_Stand)))
 		{
 			AddSpot(&sSpot);
 		}
@@ -366,6 +433,7 @@ void CCityHomes::MakeHome(uint16 uiHome)
 		//Nobody can sleep there.
 		masSpots.RemoveRange((size)psArea->uiFirstSpot, masSpots.NumElements());
 		masAreas.RemoveTail();
+		*mauiHomeAreas.Get(uiHome) = BEHAVIOUR_NONE;
 		return;
 	}
 	psArea->uiBeds = (uint8)Lesser(iBeds, Greater(psHome->uiBeds - psArea->uiCots, 1));
@@ -430,6 +498,7 @@ void CCityHomes::MakeShared(uint16 uiLot)
 
 	psLot = mpcCity->mcRooms.GetLot(uiLot);
 	AddArea(HA_Shared, uiLot, CITY_NONE);
+	*mauiSharedAreas.Get(uiLot) = (uint16)(masAreas.NumElements() - 1);
 	for (ui = psLot->uiFirstRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
 	{
 		psRoom = mpcCity->mcRooms.GetRoom(ui);
@@ -444,7 +513,7 @@ void CCityHomes::MakeShared(uint16 uiLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether some of its rooms are let to firms.
+// Whether some of its rooms are let to firms, or are shops.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityHomes::IsWorkLot(size uiLot)
@@ -460,7 +529,7 @@ bool CCityHomes::IsWorkLot(size uiLot)
 	}
 	for (ui = psLot->uiFirstHome; ui < (size)psLot->uiFirstHome + psLot->uiHomes; ui++)
 	{
-		if (IsFirmKind(mpcCity->mcRooms.GetHome(ui)->uiKind))
+		if (IsFirmKind(mpcCity->mcRooms.GetHome(ui)->uiKind) || (mpcCity->mcRooms.GetHome(ui)->uiKind == HK_Shop))
 		{
 			return true;
 		}
@@ -472,18 +541,21 @@ bool CCityHomes::IsWorkLot(size uiLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's for all of those who work in a building, and then each firm that's in it.
+// What's for all of those who work in a building, with whoever sees to the rooms that are everybody's.  A building that
+// has no such rooms has none of it: BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
+uint16 CCityHomes::MakeStaff(uint16 uiLot, uint16 uiShared)
 {
 	SLotRooms*	psLot;
 	SCityRoom*	psRoom;
-	SCityHome*	psFirm;
 	uint16		uiStaff;
-	size		uiFirm;
 	size		ui;
 
+	if (uiShared == BEHAVIOUR_NONE)
+	{
+		return BEHAVIOUR_NONE;
+	}
 	psLot = mpcCity->mcRooms.GetLot(uiLot);
 	uiStaff = (uint16)masAreas.NumElements();
 	AddArea(HA_Staff, uiLot, CITY_NONE);
@@ -498,24 +570,115 @@ void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
 		}
 	}
 	KeepMost();
+	return uiStaff;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its staff's, and then each firm and each shop that's in it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
+{
+	SLotRooms*	psLot;
+	SCityHome*	psFirm;
+	uint16		uiStaff;
+	size		uiFirm;
+	size		ui;
+	bool		bShop;
+
+	psLot = mpcCity->mcRooms.GetLot(uiLot);
+	uiStaff = MakeStaff(uiLot, uiShared);
 	for (uiFirm = psLot->uiFirstHome; uiFirm < (size)psLot->uiFirstHome + psLot->uiHomes; uiFirm++)
 	{
 		psFirm = mpcCity->mcRooms.GetHome(uiFirm);
-		if (!IsFirmKind(psFirm->uiKind))
+		bShop = psFirm->uiKind == HK_Shop;
+		if (!IsFirmKind(psFirm->uiKind) && (!bShop || (mpcWays->GetRoomWay(psFirm->uiFirstRoom)->uiDoor == CITY_NONE)))
 		{
 			continue;
 		}
-		AddArea(HA_Firm, uiLot, (uint16)uiFirm);
+		AddArea(bShop ? HA_Shop : HA_Firm, uiLot, (uint16)uiFirm);
 		masAreas.Tail()->uiShared = uiShared;
 		masAreas.Tail()->uiStaff = uiStaff;
 		for (ui = psFirm->uiFirstRoom; ui < (size)psFirm->uiFirstRoom + psFirm->uiRooms; ui++)
 		{
 			if (mpcCity->mcRooms.GetRoom(ui)->uiHome == (uint16)uiFirm)
 			{
-				AddRoom((uint16)ui, SPOTS_POSTS | SPOTS_OTHERS);
+				AddRoom((uint16)ui, bShop ? SPOTS_POSTS | SPOTS_OTHERS | SPOTS_ROUND : SPOTS_POSTS | SPOTS_OTHERS);
 			}
 		}
 		KeepMost();
+		if (bShop)
+		{
+			AddCorner((uint16)uiFirm);
+			SetServices();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two can hang about in the street by the door of a noodle bar or a corner shop, if it has one of its own.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityHomes::AddCorner(uint16 uiHome)
+{
+	SCityHome*		psHome;
+	SCityRoom*		psRoom;
+	SStreetDoor*	psDoor;
+	SRoomSpot		sSpot;
+	SInt32Vec2		sFine;
+	int32			i;
+
+	psHome = mpcCity->mcRooms.GetHome(uiHome);
+	psRoom = mpcCity->mcRooms.GetRoom(psHome->uiFirstRoom);
+	psDoor = mpcWays->GetDoor(mpcWays->GetRoomWay(psHome->uiFirstRoom)->uiDoor);
+	if (((psRoom->uiKind != RK_CornerShop) && (psRoom->uiKind != RK_NoodleBar)) || (mpcWays->GetRoomAt(MakeCityPlace(psDoor->sInside, 0)) != psHome->uiFirstRoom))
+	{
+		return;
+	}
+	for (i = 0; i < 2; i++)
+	{
+		sFine.Init(psDoor->sOutside.x * PATTERN_SIZE + PATTERN_SIZE / 2 - CORNER_APART / 2 + i * CORNER_APART, psDoor->sOutside.y * PATTERN_SIZE + PATTERN_SIZE / 2 + i);
+		sSpot.sPlace = MakeCityPlace(sFine, 0);
+		sSpot.sBody.Init(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(sFine, 0));
+		sSpot.uiOffer = ITEM_NONE;
+		sSpot.uiRoom = CITY_NONE;
+		sSpot.uiProp = 0;
+		sSpot.uiTask = PTA_HangAbout;
+		sSpot.uiNeed = CN_Company;
+		sSpot.uiAmount = HANGING_WORTH;
+		sSpot.uiAt = AT_Here;
+		sSpot.uiUse = SU_Floor;
+		sSpot.uiFacing = (uint8)(i * 2 + 1);
+		sSpot.uiBodyFacing = sSpot.uiFacing;
+		sSpot.uiPlace = (uint8)i;
+		sSpot.uiRole = 0;
+		AddSpot(&sSpot);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the last area, a shop's, is for.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityHomes::SetServices(void)
+{
+	SHomeArea*	psArea;
+	SRoomSpot*	psSpot;
+	uint32		uiSpot;
+	uint8		uiService;
+
+	psArea = masAreas.Tail();
+	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+	{
+		psSpot = masSpots.Get((size)uiSpot);
+		uiService = (uint8)((psSpot->uiAt == PAT_Goods) ? SV_Food : ((psSpot->uiAt == PAT_Washer) ? SV_Laundry : GetServiceOf(psSpot->uiTask)));
+		psArea->uiServices = (uint16)(psArea->uiServices | ((uiService != SV_None) ? 1 << uiService : 0));
 	}
 }
 
@@ -746,90 +909,141 @@ void CCityHomes::AddMainFloor(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// Those nearest to each lot that somebody lives or works in, for each thing that shops are for.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityHomes::AddShops(void)
+void CCityHomes::FindShops(void)
 {
-	SCityLot*	psLot;
-	SRoomSpot	sSpot;
-	size		ui;
-	int32		i;
+	CArrayTemplate<uint8>	abUsed;
+	SCityLot*				psLot;
+	SHomeArea*				psShop;
+	SStreetDoor*			psDoor;
+	uint16*					puiNear;
+	int32					aaiFar[SV_Num][SHOPS_NEAR];
+	uint16					uiNone;
+	uint8					uiService;
+	uint8					uiUsed;
+	size					uiLot;
+	size					uiShop;
+	size					ui;
+	int32					iFar;
+	int32					i;
 
-	for (ui = 0; ui < mpcCity->mcRecords.NumLots(); ui++)
+	uiNone = BEHAVIOUR_NONE;
+	uiUsed = 0;
+	abUsed.Init();
+	for (uiLot = 0; uiLot < mpcCity->mcRooms.NumLots(); uiLot++)
 	{
-		psLot = mpcCity->mcRecords.GetLot(ui);
-		if ((psLot->uiUse != LU_Shops) || !mpcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
+		abUsed.Add(&uiUsed);
+	}
+	for (ui = 0; ui < masAreas.NumElements(); ui++)
+	{
+		*abUsed.Get(masAreas.Get(ui)->uiLot) = 1;
+	}
+	for (uiLot = 0; uiLot < mpcCity->mcRooms.NumLots(); uiLot++)
+	{
+		for (i = 0; i < SV_Num * SHOPS_NEAR; i++)
+		{
+			mauiNear.Add(&uiNone);
+			aaiFar[i / SHOPS_NEAR][i % SHOPS_NEAR] = INT32_MAX;
+		}
+		if (*abUsed.Get(uiLot) == 0)
 		{
 			continue;
 		}
-		AddArea(HA_Shops, ui, CITY_NONE);
-		sSpot.sPlace = GetInsideOf(psLot);
-		sSpot.sBody.Init(0, 0, 0);
-		sSpot.uiOffer = ITEM_NONE;
-		sSpot.uiRoom = CITY_NONE;
-		sSpot.uiProp = 0;
-		sSpot.uiAt = AT_Here;
-		sSpot.uiUse = SU_Stand;
-		sSpot.uiFacing = CS_South;
-		sSpot.uiBodyFacing = CS_South;
-		sSpot.uiPlace = 0;
-		sSpot.uiRole = 0;
-		for (i = 0; i < SHOP_SEATS + SHOP_TOILETS; i++)
+		psLot = mpcCity->mcRecords.GetLot(uiLot);
+		for (uiShop = muiDwellings; uiShop < masAreas.NumElements(); uiShop++)
 		{
-			sSpot.uiTask = (uint16)((i < SHOP_SEATS) ? PTA_EatOut : PTA_Toilet);
-			sSpot.uiNeed = (uint8)((i < SHOP_SEATS) ? CN_Hunger : CN_Toilet);
-			sSpot.uiAmount = (uint8)((i < SHOP_SEATS) ? 180 : 255);
-			AddSpot(&sSpot);
+			psShop = masAreas.Get(uiShop);
+			if (psShop->uiArea != HA_Shop)
+			{
+				continue;
+			}
+			psDoor = mpcWays->GetDoor(mpcWays->GetRoomWay(mpcCity->mcRooms.GetHome(psShop->uiHome)->uiFirstRoom)->uiDoor);
+			iFar = abs(psDoor->sOutside.x - psLot->uiDoorX) + abs(psDoor->sOutside.y - psLot->uiDoorY);
+			for (uiService = 0; uiService < SV_Num; uiService++)
+			{
+				if (((psShop->uiServices & (1 << uiService)) == 0) || (iFar >= aaiFar[uiService][SHOPS_NEAR - 1]))
+				{
+					continue;
+				}
+				puiNear = mauiNear.Get((uiLot * SV_Num + uiService) * SHOPS_NEAR);
+				for (i = SHOPS_NEAR - 1; (i > 0) && (aaiFar[uiService][i - 1] > iFar); i--)
+				{
+					aaiFar[uiService][i] = aaiFar[uiService][i - 1];
+					puiNear[i] = puiNear[i - 1];
+				}
+				aaiFar[uiService][i] = iFar;
+				puiNear[i] = (uint16)uiShop;
+			}
 		}
 	}
+	abUsed.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest to each dwelling and to everywhere that's worked in.
+// BEHAVIOUR_NONE if there are fewer than that.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityHomes::FindShops(void)
+uint16 CCityHomes::GetNearShop(uint16 uiLot, uint8 uiService, int32 iWhich)
 {
-	SCityLot*	psHome;
-	SCityLot*	psShops;
-	uint16		uiBest;
-	uint16		uiLot;
-	size		uiFirst;
-	size		uiShops;
-	size		ui;
-	int32		iFar;
-	int32		iBest;
+	return *mauiNear.Get(((size)uiLot * SV_Num + uiService) * SHOPS_NEAR + iWhich);
+}
 
-	uiFirst = masAreas.NumElements();
-	while ((uiFirst > 0) && (masAreas.Get(uiFirst - 1)->uiArea == HA_Shops))
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A home's, a firm's or a shop's, or BEHAVIOUR_NONE for one that isn't lived in.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityHomes::GetAreaOf(uint16 uiHome) { return *mauiHomeAreas.Get(uiHome); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// That of the room a place is in: what's shared if the room's nobody's.  BEHAVIOUR_NONE in the street.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityHomes::GetAreaAt(SPlace sPlace)
+{
+	SCityRoom*	psRoom;
+	uint16		uiRoom;
+
+	if (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE)
 	{
-		uiFirst--;
+		return BEHAVIOUR_NONE;
 	}
-	uiLot = CITY_NONE;
-	uiBest = BEHAVIOUR_NONE;
-	for (ui = 0; ui < uiFirst; ui++)
+	uiRoom = mpcWays->GetRoomAt(sPlace);
+	if (uiRoom == CITY_NONE)
 	{
-		if (masAreas.Get(ui)->uiLot != uiLot)
-		{
-			uiLot = masAreas.Get(ui)->uiLot;
-			psHome = mpcCity->mcRecords.GetLot(uiLot);
-			iBest = INT32_MAX;
-			for (uiShops = uiFirst; uiShops < masAreas.NumElements(); uiShops++)
-			{
-				psShops = mpcCity->mcRecords.GetLot(masAreas.Get(uiShops)->uiLot);
-				iFar = abs((int32)psShops->uiDoorX - psHome->uiX) + abs((int32)psShops->uiDoorY - psHome->uiY);
-				if (iFar < iBest)
-				{
-					iBest = iFar;
-					uiBest = (uint16)uiShops;
-				}
-			}
-		}
-		masAreas.Get(ui)->uiShops = uiBest;
+		return BEHAVIOUR_NONE;
 	}
+	psRoom = mpcCity->mcRooms.GetRoom(uiRoom);
+	return (psRoom->uiHome != CITY_NONE) ? *mauiHomeAreas.Get(psRoom->uiHome) : *mauiSharedAreas.Get(psRoom->uiLot);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of an area's spots of a kind, always the same by uiChance.  HOME_SPOTS_NONE if it has none.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityHomes::PickSpot(uint16 uiArea, uint8 uiAt, uint32 uiChance)
+{
+	uint32	uiSpot;
+	uint32	uiFound;
+	uint32	uiSeen;
+
+	uiFound = HOME_SPOTS_NONE;
+	uiSeen = 0;
+	for (uiSpot = FindSpot(uiArea, uiAt); uiSpot != HOME_SPOTS_NONE; uiSpot = FindSpot(uiArea, uiAt, uiSpot))
+	{
+		uiSeen++;
+		uiFound = (HashMix32(uiChance + uiSpot) % uiSeen == 0) ? uiSpot : uiFound;
+	}
+	return uiFound;
 }
 
 
@@ -860,7 +1074,7 @@ void CCityHomes::AddOffers(COfferTable* pcOffers)
 			}
 			sOffer.Init(psSpot->uiTask, (uint16)ui, psSpot->sPlace, psSpot->uiNeed, psSpot->uiAmount);
 			sOffer.uiRole = psSpot->uiRole;
-			sOffer.uiQueueMost = (uint8)((psSpot->uiTask == PTA_FindWork) ? QUEUE_FOR_WORK : ((psSpot->uiTask != PTA_EatOut) ? 0 : ((masAreas.Get(ui)->uiArea == HA_Shops) ? QUEUE_AT_SHOPS : QUEUE_AT_CANTEEN)));
+			sOffer.uiQueueMost = (psSpot->uiTask == PTA_FindWork) ? (uint8)QUEUE_FOR_WORK : (((psSpot->uiTask == PTA_EatOut) && (masAreas.Get(ui)->uiArea != HA_Shop)) ? (uint8)QUEUE_AT_CANTEEN : GetServiceQueue(psSpot->uiTask));
 			psSpot->uiOffer = pcOffers->Add(&sOffer);
 			while (mauiOfferSpots.NumElements() <= (size)psSpot->uiOffer)
 			{

@@ -56,6 +56,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_ARGUMENT_SEED		"--seed"		//The city's seed.
 #define CITY_WINDOW_ARGUMENT_PLACE		"--place"		//"x,y" or "x,y,levels": the area to begin with.
 #define CITY_WINDOW_ARGUMENT_TIME		"--time"		//"hour:minute": when to begin.
+#define CITY_WINDOW_ARGUMENT_PASS		"--pass"		//Minutes that go by from then before anything's seen.
 #define CITY_WINDOW_ARGUMENT_WHO		"--who"			//The number of someone to follow.
 #define CITY_WINDOW_ARGUMENT_BOARD		"--board"		//SFT65 or HCP65: whose colours to begin with.
 #define CITY_WINDOW_ARGUMENT_SNAPSHOT	"--snapshot"	//A file the window is saved to as a PNG.
@@ -77,9 +78,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //go into a building or up in one, until the area's moved by hand or F is pressed again.
 //
 //Its arguments: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with; --time, "hour:minute",
-//when to begin; --who, someone's number, to follow; --board, SFT65 or HCP65, whose colours to begin with; --snapshot
-//<file> saves the window as a PNG there, and --exit then closes it, which is how it's looked at on the reference screen
-//(SiberCityRef).  The finished pictures are read from Pictures in the repository.
+//when to begin; --pass, minutes that go by from then before anything's seen; --who, someone's number, to follow;
+//--board, SFT65 or HCP65, whose colours to begin with; --snapshot <file> saves the window as a PNG there, and --exit
+//then closes it, which is how it's looked at on the reference screen (SiberCityRef).  The finished pictures are read
+//from Pictures in the repository.
 class CCityWindow : public CObject
 {
 CONSTRUCTABLE(CCityWindow);
@@ -114,6 +116,7 @@ protected:
 	SInt32Vec2					msPressedOffset;
 	int32						miLevels;
 	int32						miStartMinute;	//Of the day.
+	int32						miPassMinutes;
 	int32						miSpeed;		//Times the speed people walk at.
 	int32						miBehind;		//Milliseconds the city's time is behind the window's.
 	uint32						muiSeed;

@@ -80,6 +80,7 @@ void CCityWindow::Init(void)
 	msPressedOffset.Init(0, 0);
 	miLevels = CITY_WINDOW_ALL_LEVELS;
 	miStartMinute = CITY_WINDOW_START_MINUTE;
+	miPassMinutes = 0;
 	miSpeed = 1;
 	miBehind = 0;
 	muiSeed = 1;
@@ -137,6 +138,10 @@ void CCityWindow::ReadArguments(int argc, char* argv[])
 			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_TIME) == 0)
 			{
 				ReadTime(szValue);
+			}
+			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_PASS) == 0)
+			{
+				miPassMinutes = Greater(0, Lesser(atoi(szValue), SIMULATION_MINUTES_IN_DAY));
 			}
 			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_WHO) == 0)
 			{
@@ -325,6 +330,7 @@ void CCityWindow::Class(void)
 	U_Data(SInt32Vec2, msPressedOffset);
 	U_Int32(miLevels);
 	U_Int32(miStartMinute);
+	U_Int32(miPassMinutes);
 	U_Int32(miSpeed);
 	U_Int32(miBehind);
 	U_UInt32(muiSeed);
@@ -500,6 +506,8 @@ void CCityWindow::ShowMovers(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::MakeCity(void)
 {
+	int32	i;
+
 	mpArea = NULL;
 	msMarked.Init(-1, -1);
 	mcChanges.Kill();
@@ -509,6 +517,10 @@ void CCityWindow::MakeCity(void)
 	mcMaker.Make(muiSeed);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
 	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, miStartMinute);
+	for (i = 0; i < miPassMinutes * SIMULATION_TICKS_IN_MINUTE; i++)
+	{
+		mpSimulation->Tick();
+	}
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
 	mcChanges.Init(&mcMaker.mcGrid, &mcStore);
 	Choose(BEHAVIOUR_NONE);

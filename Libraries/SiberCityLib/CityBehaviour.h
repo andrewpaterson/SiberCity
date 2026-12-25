@@ -31,6 +31,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonWear.h"
 
 
+#define OUTING_MINUTES	120		//They don't set out for fun when they're due somewhere sooner than this.
+
+
 //What the people of a city live among.  All of it outlives them.
 struct SCityParts
 {
@@ -73,7 +76,8 @@ struct SCityWork
 	uint8	uiKind;		//Of work, or WORK_KIND_NONE.
 	uint32	uiSpot;		//The last of its spots that's taken, or HOME_SPOTS_NONE.
 	uint8	uiShift;	//How many shifts of that one are, 0 for all of them.
-	uint16	uiPlaces;	//That are left.
+	uint16	uiPlaces;	//That are left,
+	uint16	uiFilled;	//and that aren't.
 	uint16	uiLast;		//The last who got one there, or BEHAVIOUR_NONE.
 };
 
@@ -99,6 +103,7 @@ protected:
 	CArrayTemplate<uint16>			mauiArrived;
 	bool							mbFromHome;		//Ways from someone's home are measured, not reckoned, while work's looked for.
 	CArrayTemplate<SItemShown>		masLying;		//Where it's watched.
+	CArrayTemplate<uint16>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.
 
@@ -126,6 +131,7 @@ public:
 	uint32				GetPostSpot(uint16 uiPost);
 	const SWorkKind*	GetWorkOf(uint16 uiPost);
 
+	void				NextMinute(void) override;
 	void				TakeTurn(uint16 uiWho) override;
 	void				TakeSeenTurn(uint16 uiWho) override;
 	uint16				GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo) override;
@@ -138,6 +144,12 @@ public:
 	bool				DressFor(uint16 uiWho, uint8 uiDress) override;
 	void				Settle(uint16 uiHousehold) override;
 	uint32				FindWorkOffice(uint16 uiWho) override;
+	bool				MayTake(uint16 uiWho, uint32 uiOffer) override;
+	bool				DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
+	uint32				FindOffer(uint16 uiWho, uint16 uiTask) override;
+	uint16				FindCompanion(uint16 uiWho) override;
+	uint16				GetWashPrice(uint16 uiWho) override;
+	bool				IsOpen(uint16 uiShop, uint8 uiService);
 
 	size				NumOut(void);
 	size				NumAtPosts(void);
@@ -181,6 +193,16 @@ protected:
 	SHomeArea*			GetHomeArea(uint16 uiWho);
 	uint16				GetTended(uint16 uiWho);
 	void				FindLying(void);
+	void				FindOpen(void);
+	uint16				GetKnownLot(uint16 uiWho);
+	uint32				FindOfferIn(uint16 uiWho, uint16 uiShop, uint8 uiService, uint16 uiTask);
+	void				LookInShops(uint16 uiWho, CChooser* pcChooser, uint8 uiService);
+	void				LookAtTask(CChooser* pcChooser, uint16 uiArea, uint16 uiTask);
+	void				LookAroundTown(uint16 uiWho, CChooser* pcChooser);
+	uint16				FindShopFor(uint16 uiWho, uint8 uiService);
+	bool				FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
+	void				FillShops(CArrayTemplate<SCityWork>* pasWork);
+	bool				IsShortOfStaff(SCityWork* psWork);
 	SPlace				GetOutside(uint16 uiWho);
 };
 

@@ -105,6 +105,7 @@ protected:
 
 bool				IsTelevision(uint16 uiProp);
 bool				IsLarder(uint16 uiProp);
+bool				IsWorkedFromBehind(uint16 uiProp);
 
 
 #endif // __ROOM_SPOTS_H__

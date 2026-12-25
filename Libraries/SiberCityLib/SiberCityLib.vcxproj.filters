@@ -267,6 +267,12 @@
     <ClCompile Include="VehiclePictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="ShopTables.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityShopping.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="WorkTables.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -502,6 +508,9 @@
     </ClInclude>
     <ClInclude Include="VehiclePictures.h">
       <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="ShopTables.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="WorkTables.h">
       <Filter>Source\Simulation</Filter>

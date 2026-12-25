@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define HOME_SPOTS_NONE		0xffffffffUL
 #define HOME_NOBODYS		0xff		//The role of a bed that nobody has.
+#define SHOPS_NEAR			3			//How many of each service people know of.
 
 
 //What a list of offers is of.
@@ -37,7 +38,7 @@ enum EHomeArea
 	HA_Shared,			//The rooms of a lot that are everybody's.
 	HA_Staff,			//What's in an office building for everyone who works there: its canteen, its guard's desk.
 	HA_Firm,			//One firm's rooms.
-	HA_Shops,			//A lot of shops, not gone into yet.
+	HA_Shop,			//One shop's rooms.
 };
 
 
@@ -47,10 +48,10 @@ struct SHomeArea
 	uint32		uiFirstSpot;	//Its spots are together.
 	uint16		uiSpots;
 	uint16		uiLot;
-	uint16		uiHome;			//CITY_NONE but for a dwelling or a firm.
+	uint16		uiHome;			//CITY_NONE but for a dwelling, a firm or a shop.
 	uint16		uiShared;		//The lot's area for a dwelling or for work, or BEHAVIOUR_NONE.
 	uint16		uiStaff;		//The same, of what's for those who work there.
-	uint16		uiShops;		//The nearest area of shops, or BEHAVIOUR_NONE.
+	uint16		uiServices;		//What a shop's for: a bit for each EShopService.
 	uint8		uiArea;			//EHomeArea.
 	uint8		uiKind;			//EHomeKind.
 	uint8		uiBeds;			//How many can live there, not counting
@@ -73,11 +74,14 @@ protected:
 	CCityMaker*					mpcCity;
 	CIndoorWays*				mpcWays;
 	CFootPaths*					mpcPaths;
-	CArrayTemplate<SHomeArea>	masAreas;		//Dwellings first, then what's shared, then work, then shops.
+	CArrayTemplate<SHomeArea>	masAreas;		//Dwellings first, then what's shared, then work.
 	CArrayTemplate<SRoomSpot>	masSpots;
 	CArrayTemplate<SRoomSpot>	masFound;		//Each room's, while they're made.
 	CArrayTemplate<uint32>		mauiFound;		//Where each room's start in it, and one more: where they end.
 	CArrayTemplate<uint32>		mauiOfferSpots;	//Which each offer is of.
+	CArrayTemplate<uint16>		mauiHomeAreas;	//By home: its area, or BEHAVIOUR_NONE.
+	CArrayTemplate<uint16>		mauiSharedAreas;	//The same, by lot.
+	CArrayTemplate<uint16>		mauiNear;		//By lot, SHOPS_NEAR for each service, the nearest first.
 	size						muiDwellings;
 
 public:
@@ -98,6 +102,10 @@ public:
 	uint32		FindFloorSpot(uint16 uiArea, int32 iWhich);
 	uint32		FindTaskSpot(uint16 uiArea, uint16 uiTask);
 	uint8		GetWorkKindOf(uint32 uiSpot);
+	uint16		GetAreaOf(uint16 uiHome);
+	uint16		GetAreaAt(SPlace sPlace);
+	uint16		GetNearShop(uint16 uiLot, uint8 uiService, int32 iWhich);
+	uint32		PickSpot(uint16 uiArea, uint8 uiAt, uint32 uiChance);
 
 protected:
 	bool		IsReached(SCityHome* psHome);
@@ -107,6 +115,7 @@ protected:
 	void		MakeShared(uint16 uiLot);
 	bool		IsWorkLot(size uiLot);
 	void		MakeWork(uint16 uiLot, uint16 uiShared);
+	uint16		MakeStaff(uint16 uiLot, uint16 uiShared);
 	void		KeepMost(void);
 	void		AddArea(EHomeArea eArea, size uiLot, uint16 uiHome);
 	void		AddSpot(const SRoomSpot* psSpot);
@@ -115,7 +124,9 @@ protected:
 	void		AddBedSeat(void);
 	void		AddMainFloor(void);
 	void		SetSeats(void);
-	void		AddShops(void);
+	bool		SetForRoom(SRoomSpot* psSpot, uint8 uiRoom, int32 iChairs);
+	void		SetServices(void);
+	void		AddCorner(uint16 uiHome);
 	void		FindShops(void);
 };
 
