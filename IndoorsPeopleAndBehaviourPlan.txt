@@ -154,6 +154,9 @@ Layer 3, in ProceduralLib: human behaviour
   - A post has a rank, hours and a wage. The rank says which desk is theirs. Hours are a day shift or a night shift, and
     offices rest two days in seven while shops and works don't. A post sets the hours of a day (2).
   - A post can be empty, and someone without one looks for one. Being late too often loses it.
+- Finding a post (you, 2026-12-25): those without one go to an employment office, queue, and are given the nearest empty
+  post of the lowest rank that they can get to. A higher post that falls empty is filled from the rank below, the driven
+  first.
 - How a duty weighs (you, 2026-12-25): it's a strong want and not a lock. In its hours a need breaks in only when it's
   low enough, such as the toilet, or hunger at a meal break, and then they go back. Safety and reactions always break
   in. A tie breaks in only when something happens, such as a child falling ill. Leaving too often loses the post, as
@@ -259,6 +262,8 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
   - Getting about: on foot, by bus from a stop, by train from a station.
 - Rooms and things: which room offers what, and which thing is used in which pose (Parts B and C). A bar knows its
   seats, its customers and who's serving.
+- The employment office here is a kind of room of its own: a counter, a queue, benches and terminals. How long its queue
+  is shows how the city is doing.
 - Police here: officers are posts of the police station, and whoever's caught is held in its cells.
 - Posts by room: a noodle bar has a cook and a server, an office has clerks, a supervisor and a manager, a machine room
   has operators, and most buildings have a guard and a cleaner.
@@ -303,7 +308,6 @@ they're built is in The order:
 
 What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
 
-- 9. How someone without a post finds an empty one.
 - 10. Things that hold things, such as a fridge or a locker (Part B), have no place in the layers, though chores come
   from what a household has run out of.
 
