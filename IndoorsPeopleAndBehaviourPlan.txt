@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; questions 5 to 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 7
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -185,8 +185,7 @@ What follows from the list (mine, to be agreed):
 
 - A thing is one of three sorts. It's used, and offers an act: a bed, a stool, a terminal. It holds things: a shelf, a
   locker, a fridge. Or it's only there: pipes, posters, cables.
-- Everything used is used in one of four ways: sitting, standing at it, lying, or sitting at a counter. Those are C3's
-  four, so the list needs no more shapes of person than were planned.
+- Everything used is used in one of the poses in Part C, so the list needs no shapes of person beyond those.
 - The list is about 190 kinds of thing, 64 of them in the kit. At 1 generation each that's about 190 of what's left.
 - A prop's number is 8 bits in the city's file, so there can be 256 kinds, and the outdoor ones are numbered already.
   The number is likely to need widening; to be checked when the code is looked at.
@@ -243,10 +242,43 @@ Tried 2026-12-25 with the five there are, cut straight across at the neck, waist
   hem behind, and a leg can part from its boot. So they're to be cut by what each thing is, and what was hidden behind
   another part painted in.
 
+Poses (being designed, 2026-12-25):
+
+What you've said: every body style gets every pose, and the number of long bodies is kept down.
+
+How poses are made up (mine, to be agreed):
+
+- Legs and arms are chosen separately. Legs: standing, walking, sitting, crouching, lying. Arms: down, both hands
+  forward at the waist, one hand up to the head, one arm reaching out.
+- The poses are the fourteen pairs that mean something: standing with each of the four arms; walking with arms down,
+  hands forward or a hand to the head; sitting with each of the four; crouching with hands forward or reaching; and
+  lying.
+- What they're for:
+  - Arms down: walking, with a bag at the hand or without; waiting, queueing, riding the lift; talking; watching
+    television, resting.
+  - Hands forward: carrying a box or a tray, pushing a trolley; working at a desk or a terminal, sitting; working at a
+    bench, a machine or a cooker, standing; mending something low, crouching.
+  - Hand to the head: eating, drinking, smoking, on the telephone; sitting, standing or walking.
+  - Reaching: paying, handing over, pressing a button, opening a door; picking up and putting down, crouching.
+  - Lying: asleep, which is mostly a head and a blanket. In a pod nothing shows.
+- A head is moved and not painted again: down for asleep at a desk, bobbing for talk, tipped to look down.
+- Dancing and fighting are the arms changed in turn. Washing and the toilet are behind a door or a curtain.
+- One sitting pose does for a stool, a chair and a sofa, and is placed by what's sat on.
+- Two people talking, serving or handing over are two poses facing each other. Anything closer is a picture of the pair,
+  and there are none yet.
+
+What every style having every pose costs (mine):
+
+- A split body gets the poses from its parts. A top is painted for each of the four arms and a middle for each of the
+  five legs, with the walk's frames for arms down and for walking legs. Any top goes with any middle, so six of each
+  make thirty-six bodies.
+- A long or a whole body is painted for each of the fourteen poses, and for each frame of the walk in the three that
+  walk. That's about half as many pictures again as a top and a middle together, and it makes one body where they make a
+  share of thirty-six. So there are few of them.
+
 - C1. The parts, their places in each frame and how a person is put together, built with the five people cut up.
 - C2. More of each part, in the styles you'll give.
-- C3. What people need to be seen doing indoors: sitting at a desk, standing at a machine, lying in a bunk, sitting at a
-  counter. Each is a new shape for every body part, but heads go on as they are where they're upright.
+- C3. The poses below, for every style of body. Heads go on as they are where they're upright.
 
 Part D: behaviour (the existing one is thrown away and designed again: you, 2026-12-25)
 ----------------------------------------------------------------------------------------
