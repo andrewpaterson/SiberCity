@@ -452,7 +452,7 @@ void TestAreaMovers(void)
 	auiBefore.Kill();
 
 	//Along the pavements, never more of them than there is, and often all of them.
-	iDrawn = (int32)cPictures.Get(psPerson->uiLook, psPerson->uiFacing, 0)->NumDrawn();
+	iDrawn = (int32)cPictures.Draw(&psPerson->sWear, PO_Walking, psPerson->uiFacing, 0)->cColours.NumDrawn();
 	AssertTrue(iDrawn > 300);
 	*psPerson->asWay.Add() = sCell;
 	iWhole = 0;

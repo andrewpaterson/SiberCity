@@ -2,84 +2,75 @@
 
 Copyright (c) 2026 Andrew Paterson
 
-This file is part of The Codaphela Project: Codaphela SiberCityLib
+This file is part of The Codaphela Project: Codaphela SiberCity
 
-Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+Codaphela SiberCity is free software: you can redistribute it and/or modify
 it under the terms of the GNU Lesser General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
-Codaphela SiberCityLib is distributed in the hope that it will be useful,
+Codaphela SiberCity is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU Lesser General Public License for more details.
 
 You should have received a copy of the GNU Lesser General Public License
-along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #ifndef __PEOPLE_PICTURES_H__
 #define __PEOPLE_PICTURES_H__
 #include "CitySimulation.h"
 #include "ColourPicture.h"
+#include "Guide.h"
+#include "PersonParts.h"
+#include "PersonWear.h"
 
 
 #define PERSON_FRAMES			8		//Of a walk, two steps.
 #define PERSON_FRAME_UNITS		54		//How far someone walks in one, in WALK_UNITS.
-#define PERSON_PICTURE_WIDTH	32
-#define PERSON_PICTURE_HEIGHT	54
-#define PERSON_FEET_X			16		//Where on a picture the ground they stand on is.
-#define PERSON_FEET_Y			50
+#define PERSON_PICTURE_WIDTH	68
+#define PERSON_PICTURE_HEIGHT	72
+#define PERSON_FEET_X			34		//Where on a picture the place they're at is, on the ground.
+#define PERSON_FEET_Y			56
+#define PERSON_DEPTH_MIDDLE		0x4000	//How near that place is.
 
-#define PERSON_SHEET_FRAME		64		//Each way, on a painted sheet.
-#define PERSON_SHEET_LEFT		16		//Where the picture is on a frame of it.
-#define PERSON_SHEET_TOP		7
+#define PEOPLE_PICTURES_MOST	2048	//At once.
 
 
-//A painted person, whose sheet is recoloured for the looks that have them.
-enum EPersonBody
+//Someone put together, and how near each of their pixels is, from their feet's PERSON_DEPTH_MIDDLE and in DEPTH_UNITS.
+struct SPersonPicture
 {
-	PB_ArmouredCoat,
-	PB_BomberJacket,
-	PB_CroppedJacket,
-	PB_Worker,
-	PB_ArmourSuit,
-
-	PB_Max,
+	CColourPicture	cColours;
+	CDepthPicture	cDepths;
 };
 
 
-//Pictures of people walking each way.  A painted body's file is a sheet in the folder People: the frames side by side,
-//seen from the front walking to the lower right, and under those from behind walking to the upper left.  The other two
-//ways are the same mirrored.  Whoever's body has no sheet is drawn here, plainly.
+//Pictures of people, each put together from their parts in a pose when it's wanted: whichever of two parts is nearer at a
+//pixel is the one that's seen, so a hand, a collar or a pack is in front or behind as it should be.  The parts are seen
+//from the front facing east and from behind facing west, and are mirrored for south and north.
 class CPeoplePictures
 {
 protected:
-	CArrayTemplate<CColourPicture>	macPictures;
-	bool							mabPainted[PB_Max];
-	CChars							mszProblems;
+	CPersonParts					mcParts;
+	CArrayTemplate<SPersonPicture>	masPictures;
+	size							muiPictures;	//How many are being used.
 
 public:
 	void				Init(const char* szDirectory);
 	void				Kill(void);
 
-	CColourPicture*		Get(uint8 uiLook, uint8 uiFacing, uint32 uiFrame);
-	bool				IsPainted(uint8 uiLook) const;
+	void				Restart(void);
+	SPersonPicture*		Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame);
 	const char*			GetProblems(void);
 
 protected:
-	bool				LoadBody(CColourPicture* pcSheet, const char* szDirectory, EPersonBody eBody);
-	void				CutPerson(CColourPicture* pcDest, CColourPicture* pcSheet, uint8 uiLook, ECitySide eFacing, int32 iFrame);
-	void				DrawPerson(CColourPicture* pcDest, uint8 uiLook, ECitySide eFacing, int32 iFrame);
-	void				DrawLimb(CColourPicture* pcDest, int32 iX, int32 iTop, int32 iBottom, int32 iSwing, int32 iWidth, ARGB32 sColour, ARGB32 sEnd);
-	void				FillBox(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 iRight, int32 iBottom, ARGB32 sColour);
+	void				DrawPart(SPersonPicture* psDest, const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);
+	void				DrawOutline(SPersonPicture* psDest);
 };
 
 
-EPersonBody	GetPersonBody(uint8 uiLook);
-void		GetPersonFileName(CChars* pszDest, const char* szDirectory, EPersonBody eBody);
-ARGB32		GetPersonPixel(ARGB32 sPixel, uint8 uiLook, int32 iRow);
+SPersonJoint	AddPersonJoints(SPersonJoint sOne, SPersonJoint sOther);
 
 
 #endif // __PEOPLE_PICTURES_H__
-

@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRailway.h"
 #include "CityTraffic.h"
 #include "FootPaths.h"
+#include "PersonWear.h"
 
 
 #define SIMULATION_TICKS_IN_SECOND	20		//Of walking.  The city's clock is faster: a minute of it is this many.
@@ -33,9 +34,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define SIMULATION_PEOPLE_MOST		20000	//A city with homes for more has this many of them.
 #define SIMULATION_PATHS_EACH_TICK	32		//Whoever is left over sets off on the next.
-
-#define PERSON_LOOKS				30
-
 
 enum EPersonDoing
 {
@@ -57,7 +55,7 @@ struct SCityPerson
 	uint16						uiReturns;
 	uint8						uiDoing;		//EPersonDoing.
 	uint8						uiFacing;		//ECitySide.
-	uint8						uiLook;			//Which of PERSON_LOOKS.
+	SPersonWear					sWear;
 	uint8						uiPace;			//How far they walk in a tick, in WALK_UNITS.
 	SInt32Vec3					sPlace;			//Where their feet are if they're walking, in WALK_UNITS.
 	SInt32Vec3					sNext;			//Where they're walking to in the next game cell.

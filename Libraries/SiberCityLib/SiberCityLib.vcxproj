@@ -59,6 +59,9 @@
     <ClCompile Include="LineFittings.cpp" />
     <ClCompile Include="LinePlanner.cpp" />
     <ClCompile Include="PeoplePictures.cpp" />
+    <ClCompile Include="PeopleTables.cpp" />
+    <ClCompile Include="PersonParts.cpp" />
+    <ClCompile Include="PersonWear.cpp" />
     <ClCompile Include="PictureList.cpp" />
     <ClCompile Include="PictureScreen.cpp" />
     <ClCompile Include="PictureStore.cpp" />
@@ -120,6 +123,9 @@
     <ClInclude Include="LineFittings.h" />
     <ClInclude Include="LinePlanner.h" />
     <ClInclude Include="PeoplePictures.h" />
+    <ClInclude Include="PeopleTables.h" />
+    <ClInclude Include="PersonParts.h" />
+    <ClInclude Include="PersonWear.h" />
     <ClInclude Include="PictureList.h" />
     <ClInclude Include="PictureScreen.h" />
     <ClInclude Include="PictureStore.h" />

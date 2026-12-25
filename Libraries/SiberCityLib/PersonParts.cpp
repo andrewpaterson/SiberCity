@@ -1,0 +1,305 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/FileUtil.h"
+#include "PersonParts.h"
+
+
+//What a set colour has of red, green and blue, in halves of the most.  The same as SET in scripts/peoplemodels/figure.py.
+static const uint8	gaauiTagColours[PT_Max][3] =
+{
+	{2, 1, 0},
+	{2, 0, 0},
+	{0, 2, 0},
+	{0, 2, 2},
+	{2, 2, 2},
+	{0, 0, 2},
+	{2, 0, 2},
+	{0, 1, 2},
+	{2, 2, 0},
+};
+
+
+//A block, from a slot's joint.
+struct SPlainPart
+{
+	int8		iLeft;
+	int8		iTop;
+	uint8		uiWidth;
+	uint8		uiHeight;
+	EPersonTag	eTag;
+};
+
+
+static const SPlainPart	gasPlainParts[PS_Max] =
+{
+	{-6, -13, 11, 15, PT_Dark},
+	{-6, -25, 12, 14, PT_Cloth},
+	{-7, -15, 15, 16, PT_Cloth},
+	{-3, -13, 6, 9, PT_Cloth},
+	{-4, -5, 9, 10, PT_Skin},
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void GetPartFileName(CChars* pszDest, const char* szDirectory, EPersonSlot eSlot, uint8 uiStyle)
+{
+	pszDest->Init(szDirectory);
+	pszDest->Append(_FS_ "People" _FS_)->Append(gasPersonSlots[eSlot].szFolder)->Append(_FS_)->Append(gasPersonSlots[eSlot].paszStyles[uiStyle])->Append(".png");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a sheet's pixel is of, how bright and how near.
+//
+//////////////////////////////////////////////////////////////////////////
+SPartPixel GetPartPixel(ARGB32 sColour, ARGB32 sNear)
+{
+	SPartPixel	sPixel;
+	int32		aiColour[3];
+	int32		iMost;
+	int32		iHalves;
+	int32		i;
+	uint8		uiTag;
+	bool		bSame;
+
+	sPixel.uiTag = PT_Max;
+	sPixel.uiPercent = 0;
+	sPixel.uiNear = 0;
+	if ((sColour >> 24) < 128)
+	{
+		return sPixel;
+	}
+
+	iMost = 1;
+	for (i = 0; i < 3; i++)
+	{
+		aiColour[i] = (int32)((sColour >> (8 * i)) & 0xff);
+		iMost = Greater(iMost, aiColour[i]);
+	}
+	for (uiTag = 0; uiTag < PT_Max; uiTag++)
+	{
+		bSame = true;
+		for (i = 0; i < 3; i++)
+		{
+			iHalves = (aiColour[i] * 4 > iMost * 3) ? 2 : ((aiColour[i] * 4 > iMost) ? 1 : 0);
+			bSame = bSame && (iHalves == gaauiTagColours[uiTag][i]);
+		}
+		if (bSame)
+		{
+			sPixel.uiTag = uiTag;
+			sPixel.uiPercent = (uint8)(iMost * 100 / PERSON_FULL_COLOUR);
+			sPixel.uiNear = (uint8)(sNear & 0xff);
+			return sPixel;
+		}
+	}
+	return sPixel;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// szDirectory may be NULL, and then they're all plain.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonParts::Init(const char* szDirectory)
+{
+	CColourPicture		cSheet;
+	const SPersonSlot*	psSlot;
+	int32				iSlot;
+	int32				iRow;
+	int32				iFrame;
+	uint8				uiStyle;
+	bool				bLoaded;
+
+	masParts.Init();
+	masPixels.Init();
+	mszProblems.Init();
+	for (iSlot = 0; iSlot < PS_Max; iSlot++)
+	{
+		psSlot = &gasPersonSlots[iSlot];
+		mauiFirst[iSlot] = masParts.NumElements();
+		for (uiStyle = 0; uiStyle < psSlot->uiStyles; uiStyle++)
+		{
+			cSheet.Init();
+			bLoaded = (szDirectory != NULL) && LoadSheet(&cSheet, szDirectory, psSlot, uiStyle);
+			for (iRow = 0; iRow < PB_Max * PERSON_FACES; iRow++)
+			{
+				for (iFrame = 0; iFrame < psSlot->uiFrames; iFrame++)
+				{
+					if (bLoaded)
+					{
+						AddPart(&cSheet, (EPersonSlot)iSlot, iRow, iFrame);
+					}
+					else
+					{
+						AddPlainPart((EPersonSlot)iSlot);
+					}
+				}
+			}
+			cSheet.Kill();
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonParts::Kill(void)
+{
+	mszProblems.Kill();
+	masPixels.Kill();
+	masParts.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CPersonParts::NumParts(void) const { return masParts.NumElements(); }
+const char* CPersonParts::GetProblems(void) { return mszProblems.Text(); }
+SPartPixel* CPersonParts::GetPixels(SPersonPart* psPart) { return masPixels.Get(psPart->uiFirst); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPersonPart* CPersonParts::Get(EPersonSlot eSlot, uint8 uiStyle, uint8 uiBuild, uint8 uiFace, uint8 uiFrame)
+{
+	return masParts.Get(mauiFirst[eSlot] + (((size)uiStyle * PB_Max + uiBuild) * PERSON_FACES + uiFace) * gasPersonSlots[eSlot].uiFrames + uiFrame);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a sheet that can be used.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPersonParts::LoadSheet(CColourPicture* pcSheet, const char* szDirectory, const SPersonSlot* psSlot, uint8 uiStyle)
+{
+	CFileUtil	cFileUtil;
+	CChars		szFileName;
+	bool		bRight;
+
+	GetPartFileName(&szFileName, szDirectory, (EPersonSlot)(psSlot - gasPersonSlots), uiStyle);
+	bRight = cFileUtil.Exists(szFileName.Text()) && pcSheet->Load(szFileName.Text());
+	if (!bRight)
+	{
+		mszProblems.Append(szFileName.Text())->Append(": can't be read\n");
+	}
+	else if ((pcSheet->GetWidth() != psSlot->uiWidth * psSlot->uiFrames * 2) || (pcSheet->GetHeight() != psSlot->uiHeight * PB_Max * PERSON_FACES))
+	{
+		mszProblems.Append(szFileName.Text())->Append(": isn't the size of its frames\n");
+		bRight = false;
+	}
+	szFileName.Kill();
+	return bRight;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A frame off a sheet, without the empty rows and columns round it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonParts::AddPart(CColourPicture* pcSheet, EPersonSlot eSlot, int32 iRow, int32 iFrame)
+{
+	const SPersonSlot*	psSlot;
+	SPersonPart			sPart;
+	SPartPixel			sPixel;
+	SInt32Vec2			sLow;
+	SInt32Vec2			sHigh;
+	int32				iLeft;
+	int32				iTop;
+	int32				iNear;
+	int32				x;
+	int32				y;
+
+	psSlot = &gasPersonSlots[eSlot];
+	iLeft = iFrame * psSlot->uiWidth;
+	iTop = iRow * psSlot->uiHeight;
+	iNear = psSlot->uiFrames * psSlot->uiWidth;
+	sLow.Init(psSlot->uiWidth, psSlot->uiHeight);
+	sHigh.Init(-1, -1);
+	for (y = 0; y < psSlot->uiHeight; y++)
+	{
+		for (x = 0; x < psSlot->uiWidth; x++)
+		{
+			if (pcSheet->Get(iLeft + x, iTop + y) != COLOUR_CLEAR)
+			{
+				sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y));
+				sHigh.Init(Greater(sHigh.x, x), Greater(sHigh.y, y));
+			}
+		}
+	}
+
+	sPart.uiFirst = masPixels.NumElements();
+	sPart.uiWidth = (uint8)Greater(0, sHigh.x - sLow.x + 1);
+	sPart.uiHeight = (uint8)Greater(0, sHigh.y - sLow.y + 1);
+	sPart.iLeft = (int8)(sLow.x - psSlot->uiLeft);
+	sPart.iTop = (int8)(sLow.y - psSlot->uiUp);
+	masParts.Add(&sPart);
+	for (y = sLow.y; y <= sHigh.y; y++)
+	{
+		for (x = sLow.x; x <= sHigh.x; x++)
+		{
+			sPixel = GetPartPixel(pcSheet->Get(iLeft + x, iTop + y), pcSheet->Get(iLeft + iNear + x, iTop + y));
+			masPixels.Add(&sPixel);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonParts::AddPlainPart(EPersonSlot eSlot)
+{
+	const SPlainPart*	psPlain;
+	SPersonPart			sPart;
+	SPartPixel			sPixel;
+	int32				i;
+
+	psPlain = &gasPlainParts[eSlot];
+	sPart.uiFirst = masPixels.NumElements();
+	sPart.uiWidth = psPlain->uiWidth;
+	sPart.uiHeight = psPlain->uiHeight;
+	sPart.iLeft = psPlain->iLeft;
+	sPart.iTop = psPlain->iTop;
+	masParts.Add(&sPart);
+	sPixel.uiTag = (uint8)psPlain->eTag;
+	sPixel.uiNear = PERSON_NEAR_MIDDLE;
+	for (i = 0; i < psPlain->uiWidth * psPlain->uiHeight; i++)
+	{
+		sPixel.uiPercent = (uint8)((i % psPlain->uiWidth < psPlain->uiWidth / 2) ? 100 : 72);
+		masPixels.Add(&sPixel);
+	}
+}
+

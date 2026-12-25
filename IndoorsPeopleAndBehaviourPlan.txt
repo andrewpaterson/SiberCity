@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layer 1 whole (L1.1 to L1.9)
-Next: homes, whole: their rooms and what stands in them (B1 to B5), people in parts and poses (C1 to C3), and as much of behaviour layers 2 to 4 as they need
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layer 1 whole (L1.1 to L1.9); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3)
+Next: homes: as much of behaviour layers 2 to 4 as they need, so that people live in them and can be watched; then offices
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -857,9 +857,37 @@ What every style having every pose costs (mine):
 - Three long and two whole for each grown build (you, 2026-12-25). Long: a trench coat, a dress, and a robe or lab coat.
   Whole: a boiler suit, and a uniform or armour. That's ten bodies of twenty-four poses.
 
-- C1. The parts, their places in each frame and how a person is put together, built with the five people cut up.
-- C2. More of each part, in the styles above.
-- C3. The poses above, for every style of body. Heads go on as they are where they're upright.
+- C1. The parts, their places in each frame and how a person is put together. Built 2026-12-25.
+- C2. More of each part, in the styles above. Built 2026-12-25.
+- C3. The poses above, for every style of body. Built 2026-12-25.
+
+What was built for C1 to C3, and where it isn't what's written above:
+
+- The five people weren't cut up. Every part is drawn from a jointed figure (`scripts/peoplemodels`), seen from the
+  city's side, so its neck, waist and knees are where they should be in every pose and for each of the three builds. The
+  five were the models for the outfits and for how they're painted: the boiler suit with a lamp helmet, the coat with
+  goggles, the cropped jacket, the padded jacket with a gas mask, and the armour. Their own sheets are kept in
+  `Pictures/People`, and the city no longer reads them.
+- PixelLab painted 21 outfits standing, from in front and behind, and their light and folds are carried from there to
+  every other pose, where what was painted agrees with the figure. That cost 3 generations, for 6,378 pictures.
+- A pixel of a part has how near it is as well as its colour, and where two parts meet the nearer is seen. So there's no
+  order to draw them in: a pack, a hand or a collar is in front or behind by itself. It's also what will sort someone
+  sitting in a chair or lying in a bed.
+- A long or a whole body is a top and a middle that are only ever worn together (`IsWearRight`). It looks the same as one
+  picture would, and has every pose for what a split one costs. So a robe can be had for a woman and a man alike, and more
+  of them would cost little.
+- There are more styles than were listed: 17 heads, 12 tops with 3 long and 2 whole, 8 middles, 7 lower legs and 6 packs,
+  one of which is the blanket someone lies under. The new ones are for homes, children, teens and old people: a blouse,
+  a T-shirt, a school blazer and cap, a cardigan, a bob, tied hair, a beanie, a helmet with a lamp and bare feet, with the
+  naked body and the towel.
+- Someone is put together each time they're drawn, and only if they're in view (`CPeoplePictures`). What they wear is
+  made from who they are and what they're dressed for (`PersonWear`): the street, work, an office, home, washing, bed.
+  It'll be taken from the clothes they own when they own some.
+- Nobody but a grown person has the naked body or the towel, whatever's asked for. A test holds it to that.
+- One in eight of the people walking about is old. Children and teens come with households, as those who are out now are
+  only going to work.
+- A baby's picture, the head tipped or bobbing, and the poses other than walking in the city itself, come with what's done
+  in homes.
 
 Part F: the boards
 ------------------

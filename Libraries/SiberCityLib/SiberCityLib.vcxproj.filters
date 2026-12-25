@@ -31,6 +31,9 @@
     <Filter Include="Source\Simulation">
       <UniqueIdentifier>{027a3781-ef10-5453-94c5-25f770414957}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\People">
+      <UniqueIdentifier>{5467d3c8-9f98-4be9-9aa9-ad2b054ec133}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp">
@@ -152,6 +155,15 @@
     </ClCompile>
     <ClCompile Include="PeoplePictures.cpp">
       <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleTables.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonParts.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonWear.cpp">
+      <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="PictureList.cpp">
       <Filter>Source\Pictures</Filter>
@@ -331,6 +343,15 @@
     </ClInclude>
     <ClInclude Include="PeoplePictures.h">
       <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleTables.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonParts.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonWear.h">
+      <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="PictureList.h">
       <Filter>Source\Pictures</Filter>

@@ -24,6 +24,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PictureStore.h"
 
 
+#define PALETTE_PEOPLE		960		//How many of them its colours are chosen for.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The grid and the list outlive the store.  szDirectory may be NULL, and
@@ -338,9 +341,8 @@ void CPictureStore::ChoosePalette(void)
 	CPaletteChooser	cChooser;
 	CPeoplePictures	cPeople;
 	size			ui;
-	uint8			uiLook;
-	uint8			uiFacing;
-	uint32			uiFrame;
+	SPersonWear		sWear;
+	uint32			uiPerson;
 
 	cChooser.Init();
 	for (ui = 0; ui < masPictures.NumElements(); ui++)
@@ -348,15 +350,11 @@ void CPictureStore::ChoosePalette(void)
 		cChooser.Add(GetColours(ui));
 	}
 	cPeople.Init(mszDirectory.Empty() ? NULL : mszDirectory.Text());
-	for (uiLook = 0; uiLook < PERSON_LOOKS; uiLook++)
+	for (uiPerson = 0; uiPerson < PALETTE_PEOPLE; uiPerson++)
 	{
-		for (uiFacing = 0; uiFacing < CS_Max; uiFacing++)
-		{
-			for (uiFrame = 0; uiFrame < PERSON_FRAMES; uiFrame++)
-			{
-				cChooser.Add(cPeople.Get(uiLook, uiFacing, uiFrame));
-			}
-		}
+		MakePersonWear(&sWear, uiPerson, (EPersonAge)(uiPerson % AG_Max), (uiPerson & 4) != 0);
+		cPeople.Restart();
+		cChooser.Add(&cPeople.Draw(&sWear, (EPersonPose)(uiPerson % PO_Max), (uint8)(uiPerson / PO_Max % CS_Max), uiPerson)->cColours);
 	}
 	cPeople.Kill();
 	cChooser.Choose(&msPalette);

@@ -186,17 +186,20 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 {
 	SAreaMover		sMover;
 	SCityPerson*	psPerson;
+	SPersonPicture*	psPicture;
 	SInt32Vec2		sFeet;
 	size			ui;
 
-	sMover.pcDepths = NULL;
+	mcPeople.Restart();
 	for (ui = 0; ui < pcSimulation->NumPeople(); ui++)
 	{
 		psPerson = pcSimulation->GetPerson(ui);
 		if (!psPerson->asWay.IsEmpty() && IsNear(pArea, psPerson->sPlace))
 		{
 			sFeet = GetMoverPlace(pArea, psPerson->sPlace);
-			sMover.pcPicture = mcPeople.Get(psPerson->uiLook, psPerson->uiFacing, psPerson->uiWalked / PERSON_FRAME_UNITS);
+			psPicture = mcPeople.Draw(&psPerson->sWear, PO_Walking, psPerson->uiFacing, psPerson->uiWalked / PERSON_FRAME_UNITS);
+			sMover.pcPicture = &psPicture->cColours;
+			sMover.pcDepths = &psPicture->cDepths;
 			sMover.sCorner.Init(sFeet.x - PERSON_FEET_X, sFeet.y - PERSON_FEET_Y);
 			sMover.iDepth = psPerson->sPlace.x + psPerson->sPlace.y;
 			AddMover(pArea, &sMover);

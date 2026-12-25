@@ -27,35 +27,64 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 
 #define TEST_PEOPLE_PICTURES	"Output" _FS_ "People"
-#define TEST_PERSON_PARTS		5
-#define TEST_HEAD_ROW			4
-#define TEST_BODY_ROW			30
+#define TEST_PEOPLE				3000
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A sheet of greyish pixels, that no look recolours, each different from
-// those near it and from the same place on another frame.
+// Every set colour is told from the others however bright it is, and what
+// isn't one is nothing.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawPeopleSheet(CColourPicture* pcDest)
+void TestPartPixels(void)
 {
-	uint32	uiFrame;
-	uint32	uiRow;
-	int32	x;
-	int32	y;
+	static const uint8	aauiColours[PT_Max][3] = {{2, 1, 0}, {2, 0, 0}, {0, 2, 0}, {0, 2, 2}, {2, 2, 2}, {0, 0, 2}, {2, 0, 2}, {0, 1, 2}, {2, 2, 0}};
+	SPartPixel			sPixel;
+	uint32				uiPercent;
+	uint32				uiHalf;
+	int32				i;
 
-	pcDest->Init(PERSON_FRAMES * PERSON_SHEET_FRAME, 2 * PERSON_SHEET_FRAME);
-	for (y = 0; y < pcDest->GetHeight(); y++)
+	for (i = 0; i < PT_Max; i++)
 	{
-		for (x = 0; x < pcDest->GetWidth(); x++)
+		for (uiPercent = 16; uiPercent <= 130; uiPercent += 6)
 		{
-			if (((x + y) & 3) != 0)
-			{
-				uiFrame = (uint32)(x / PERSON_SHEET_FRAME);
-				uiRow = (uint32)(y / PERSON_SHEET_FRAME);
-				pcDest->Set(x, y, Set32BitColour(160 + uiFrame, 160 + uiRow, (uint32)(155 + (x * 3 + y) % 8), (uint32)255));
-			}
+			uiHalf = uiPercent * PERSON_FULL_COLOUR / 200;
+			sPixel = GetPartPixel(Set32BitColour(aauiColours[i][0] * uiHalf, aauiColours[i][1] * uiHalf, aauiColours[i][2] * uiHalf, (uint32)255), Set32BitColour((uint32)133, (uint32)133, (uint32)133, (uint32)255));
+			AssertInt(i, sPixel.uiTag);
+			AssertTrue(abs((int32)sPixel.uiPercent - (int32)uiPercent) <= 2);
+			AssertInt(133, sPixel.uiNear);
+		}
+	}
+	sPixel = GetPartPixel(COLOUR_CLEAR, COLOUR_CLEAR);
+	AssertInt(PT_Max, sPixel.uiTag);
+	sPixel = GetPartPixel(Set32BitColour((uint32)60, (uint32)0, (uint32)120, (uint32)255), COLOUR_BLACK);
+	AssertInt(PT_Max, sPixel.uiTag);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A sheet with one pixel in each frame, at another place in each.
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawPartSheet(CColourPicture* pcDest, EPersonSlot eSlot)
+{
+	const SPersonSlot*	psSlot;
+	int32				iRow;
+	int32				iFrame;
+	int32				iLeft;
+	int32				iTop;
+
+	psSlot = &gasPersonSlots[eSlot];
+	pcDest->Init(psSlot->uiFrames * psSlot->uiWidth * 2, psSlot->uiHeight * PB_Max * PERSON_FACES);
+	for (iRow = 0; iRow < PB_Max * PERSON_FACES; iRow++)
+	{
+		for (iFrame = 0; iFrame < psSlot->uiFrames; iFrame++)
+		{
+			iLeft = iFrame * psSlot->uiWidth + 2 + iFrame % 20;
+			iTop = iRow * psSlot->uiHeight + 3 + iRow;
+			pcDest->Set(iLeft, iTop, Set32BitColour((uint32)0, (uint32)PERSON_FULL_COLOUR, (uint32)0, (uint32)255));
+			pcDest->Set(iLeft + psSlot->uiFrames * psSlot->uiWidth, iTop, Set32BitColour((uint32)(100 + iFrame), (uint32)(100 + iFrame), (uint32)(100 + iFrame), (uint32)255));
 		}
 	}
 }
@@ -63,245 +92,218 @@ void DrawPeopleSheet(CColourPicture* pcDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many pixels of a picture aren't those of the sheet they should be
-// from.
+// A part is what's on its sheet at its frame, and one whose sheet is missing
+// or the wrong size is a plain one and is told of.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CountWrongPersonPixels(CPeoplePictures* pcPeople, CColourPicture* pcSheet, uint8 uiLook, ECitySide eFacing, uint32 uiFrame, int32 iRow, bool bMirror)
-{
-	CColourPicture*	pcPicture;
-	int32			iWrong;
-	int32			iFrom;
-	int32			x;
-	int32			y;
-
-	pcPicture = pcPeople->Get(uiLook, (uint8)eFacing, uiFrame);
-	iWrong = ((pcPicture->GetWidth() == PERSON_PICTURE_WIDTH) && (pcPicture->GetHeight() == PERSON_PICTURE_HEIGHT)) ? 0 : 1;
-	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
-	{
-		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
-		{
-			iFrom = PERSON_SHEET_LEFT + (bMirror ? PERSON_PICTURE_WIDTH - 1 - x : x) + (int32)(uiFrame % PERSON_FRAMES) * PERSON_SHEET_FRAME;
-			iWrong += (pcPicture->Get(x, y) == pcSheet->Get(iFrom, iRow * PERSON_SHEET_FRAME + PERSON_SHEET_TOP + y)) ? 0 : 1;
-		}
-	}
-	return iWrong;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CountDifferentPersonPixels(CColourPicture* pcOne, CColourPicture* pcOther)
-{
-	int32	iDifferent;
-	int32	x;
-	int32	y;
-
-	iDifferent = 0;
-	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
-	{
-		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
-		{
-			iDifferent += (pcOne->Get(x, y) == pcOther->Get(x, y)) ? 0 : 1;
-		}
-	}
-	return iDifferent;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Each look has its body's sheet if there is one and is drawn plainly if
-// there isn't.  Two ways are the sheet's rows and two are those mirrored.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestPeoplePicturesSheets(void)
+void TestPersonParts(void)
 {
 	CFileUtil		cFileUtil;
-	CPeoplePictures	cPlain;
-	CPeoplePictures	cPeople;
+	CPersonParts	cParts;
 	CColourPicture	cSheet;
 	CColourPicture	cSmall;
 	CChars			szFileName;
-	uint32			uiFrame;
+	SPersonPart*	psPart;
+	SPartPixel*		psPixel;
+	size			uiParts;
+	int32			iSlot;
 	int32			iWrong;
-	int32			iPainted;
-	uint8			uiLook;
+	uint8			uiBuild;
+	uint8			uiFace;
+	uint8			uiFrame;
+
+	uiParts = 0;
+	for (iSlot = 0; iSlot < PS_Max; iSlot++)
+	{
+		uiParts += (size)gasPersonSlots[iSlot].uiStyles * gasPersonSlots[iSlot].uiFrames * PB_Max * PERSON_FACES;
+	}
+	cParts.Init(NULL);
+	AssertString("", cParts.GetProblems());
+	AssertSize(uiParts, cParts.NumParts());
+	AssertTrue(cParts.Get(PS_Head, WH_Bob, PB_Woman, 1, 0)->uiWidth > 4);
+	cParts.Kill();
 
 	AssertTrue(cFileUtil.RemoveDir(TEST_PEOPLE_PICTURES));
-	AssertTrue(cFileUtil.TouchDir(TEST_PEOPLE_PICTURES _FS_ "People"));
-	cPlain.Init(NULL);
-	AssertString("", cPlain.GetProblems());
-	cPeople.Init(TEST_PEOPLE_PICTURES);
-	AssertString("", cPeople.GetProblems());
-	for (uiLook = 0; uiLook < PERSON_LOOKS; uiLook++)
-	{
-		AssertFalse(cPlain.IsPainted(uiLook));
-		AssertFalse(cPeople.IsPainted(uiLook));
-		AssertTrue(cPlain.Get(uiLook, CS_East, 0)->NumDrawn() > 300);
-	}
-	cPeople.Kill();
-
-	DrawPeopleSheet(&cSheet);
-	GetPersonFileName(&szFileName, TEST_PEOPLE_PICTURES, PB_BomberJacket);
+	AssertTrue(cFileUtil.TouchDir(TEST_PEOPLE_PICTURES _FS_ "People" _FS_ "Top"));
+	DrawPartSheet(&cSheet, PS_Top);
+	GetPartFileName(&szFileName, TEST_PEOPLE_PICTURES, PS_Top, WT_Vest);
 	AssertTrue(cSheet.Save(szFileName.Text()));
-	cPeople.Init(TEST_PEOPLE_PICTURES);
-	AssertString("", cPeople.GetProblems());
+	szFileName.Kill();
+	cSmall.Init(20, 20);
+	GetPartFileName(&szFileName, TEST_PEOPLE_PICTURES, PS_Top, WT_Blouse);
+	AssertTrue(cSmall.Save(szFileName.Text()));
+	szFileName.Kill();
+
+	cParts.Init(TEST_PEOPLE_PICTURES);
+	AssertSize(uiParts, cParts.NumParts());
+	AssertTrue(strstr(cParts.GetProblems(), "blouse.png: isn't the size") != NULL);
+	AssertTrue(strstr(cParts.GetProblems(), "coat.png: can't be read") != NULL);
+	AssertTrue(strstr(cParts.GetProblems(), "vest.png") == NULL);
 	iWrong = 0;
-	iPainted = 0;
-	for (uiLook = 0; uiLook < PERSON_LOOKS; uiLook++)
+	for (uiBuild = 0; uiBuild < PB_Max; uiBuild++)
 	{
-		AssertBool(GetPersonBody(uiLook) == PB_BomberJacket, cPeople.IsPainted(uiLook));
-		iPainted += cPeople.IsPainted(uiLook) ? 1 : 0;
-		for (uiFrame = 0; uiFrame < PERSON_FRAMES + 2; uiFrame++)
+		for (uiFace = 0; uiFace < PERSON_FACES; uiFace++)
 		{
-			if (cPeople.IsPainted(uiLook))
+			for (uiFrame = 0; uiFrame < gasPersonSlots[PS_Top].uiFrames; uiFrame++)
 			{
-				iWrong += CountWrongPersonPixels(&cPeople, &cSheet, uiLook, CS_East, uiFrame, 0, false);
-				iWrong += CountWrongPersonPixels(&cPeople, &cSheet, uiLook, CS_South, uiFrame, 0, true);
-				iWrong += CountWrongPersonPixels(&cPeople, &cSheet, uiLook, CS_West, uiFrame, 1, false);
-				iWrong += CountWrongPersonPixels(&cPeople, &cSheet, uiLook, CS_North, uiFrame, 1, true);
-			}
-			else
-			{
-				iWrong += CountDifferentPersonPixels(cPeople.Get(uiLook, CS_West, uiFrame), cPlain.Get(uiLook, CS_West, uiFrame));
+				psPart = cParts.Get(PS_Top, WT_Vest, uiBuild, uiFace, uiFrame);
+				psPixel = cParts.GetPixels(psPart);
+				iWrong += ((psPart->uiWidth == 1) && (psPart->uiHeight == 1)) ? 0 : 1;
+				iWrong += (psPart->iLeft == 2 + uiFrame % 20 - gasPersonSlots[PS_Top].uiLeft) ? 0 : 1;
+				iWrong += (psPart->iTop == 3 + uiBuild * PERSON_FACES + uiFace - gasPersonSlots[PS_Top].uiUp) ? 0 : 1;
+				iWrong += ((psPixel->uiTag == PT_Cloth) && (psPixel->uiPercent == 100) && (psPixel->uiNear == 100 + uiFrame)) ? 0 : 1;
 			}
 		}
 	}
 	AssertInt(0, iWrong);
-	AssertTrue((iPainted > 0) && (iPainted < PERSON_LOOKS));
-	cPeople.Kill();
-
-	//One of the wrong size is said to be, and isn't used.
-	cSmall.Init(20, 20);
-	AssertTrue(cSmall.Save(szFileName.Text()));
-	cPeople.Init(TEST_PEOPLE_PICTURES);
-	AssertTrue(strstr(cPeople.GetProblems(), "bomber jacket, walking.png: isn't the size") != NULL);
-	AssertFalse(cPeople.IsPainted(1));
-	cPeople.Kill();
-
-	szFileName.Kill();
+	cParts.Kill();
 	cSmall.Kill();
 	cSheet.Kill();
-	cPlain.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Everybody's clothes go together whatever they're dressed for, and are the
+// same when they're asked for again.  Nobody who isn't grown is ever without.
 //
 //////////////////////////////////////////////////////////////////////////
-ARGB32 MakePersonColour(uint32 uiRGB)
+void TestPersonWear(void)
 {
-	return Set32BitColour((uiRGB >> 16) & 0xff, (uiRGB >> 8) & 0xff, uiRGB & 0xff, (uint32)255);
-}
+	SPersonWear	sWear;
+	SPersonWear	sAgain;
+	int32		aaiWorn[PS_Max][32];
+	uint32		uiPerson;
+	int32		iAge;
+	int32		iDress;
+	int32		iWrong;
+	int32		iBare;
+	int32		iUnlike;
+	int32		i;
+	int32		j;
 
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The first two are as they're painted.  In the others' colours the
-// clothes, the lights, the lenses, the skin and the hair change, each as
-// bright beside its look's colour as it was, and nothing else does.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestPeoplePicturesLooks(void)
-{
-	ARGB32	asParts[TEST_PERSON_PARTS];
-	ARGB32	sGrey;
-	ARGB32	sChanged;
-	uint8	uiLook;
-	int32	i;
-
-	AssertInt(PB_ArmouredCoat, GetPersonBody(0));
-	AssertInt(PB_BomberJacket, GetPersonBody(1));
-	AssertInt(PB_CroppedJacket, GetPersonBody(12));
-	AssertInt(PB_Worker, GetPersonBody(13));
-	AssertInt(PB_ArmourSuit, GetPersonBody(14));
-	asParts[0] = MakePersonColour(0x2f5154);
-	asParts[1] = MakePersonColour(0x3ce9cf);
-	asParts[2] = MakePersonColour(0xf1852a);
-	asParts[3] = MakePersonColour(0xe9b18d);
-	asParts[4] = MakePersonColour(0x542b19);
-	sGrey = MakePersonColour(0x4a4349);
-
-	for (i = 0; i < TEST_PERSON_PARTS; i++)
+	memset(aaiWorn, 0, sizeof(aaiWorn));
+	iWrong = 0;
+	iBare = 0;
+	iUnlike = 0;
+	for (uiPerson = 0; uiPerson < TEST_PEOPLE; uiPerson++)
 	{
-		AssertTrue(GetPersonPixel(asParts[i], 0, TEST_HEAD_ROW) == asParts[i]);
-	}
-	for (uiLook = 2; uiLook < 12; uiLook += 2)
-	{
-		AssertInt(PB_ArmouredCoat, GetPersonBody(uiLook));
-		for (i = 0; i < TEST_PERSON_PARTS; i++)
+		iAge = (int32)(uiPerson % AG_Max);
+		MakePersonWear(&sWear, uiPerson, (EPersonAge)iAge, (uiPerson & 8) != 0);
+		MakePersonWear(&sAgain, uiPerson, (EPersonAge)iAge, (uiPerson & 8) != 0);
+		iWrong += (memcmp(&sWear, &sAgain, sizeof(SPersonWear)) == 0) ? 0 : 1;
+		iWrong += ((sWear.uiBuild == PB_Child) == (iAge == AG_Child)) ? 0 : 1;
+		for (iDress = 0; iDress < DR_Max; iDress++)
 		{
-			sChanged = GetPersonPixel(asParts[i], uiLook, TEST_HEAD_ROW);
-			AssertTrue(sChanged != asParts[i]);
-			AssertInt(255, Get8BitAlphaColour(sChanged));
+			DressPerson(&sWear, uiPerson, (EPersonAge)iAge, (EPersonDress)iDress);
+			iWrong += IsWearRight(&sWear) ? 0 : 1;
+			iWrong += (sWear.uiSkin == sAgain.uiSkin) ? 0 : 1;
+			iWrong += ((iDress != DR_Bed) || (sWear.auiStyles[PS_Pack] == WP_Blanket)) ? 0 : 1;
+			if ((sWear.auiStyles[PS_Top] == WT_Bare) || (sWear.auiStyles[PS_Middle] == WM_Bare) || (sWear.auiStyles[PS_Middle] == WM_Towel))
+			{
+				iBare++;
+				iWrong += ((iAge == AG_Grown) || (iAge == AG_Old)) ? 0 : 1;
+				iWrong += ((iDress == DR_Wash) || (iDress == DR_Bare)) ? 0 : 1;
+			}
+			for (i = 0; i < PS_Max; i++)
+			{
+				if (sWear.auiStyles[i] != PERSON_NO_PACK)
+				{
+					aaiWorn[i][sWear.auiStyles[i]]++;
+				}
+			}
 		}
-		AssertTrue(GetPersonPixel(sGrey, uiLook, TEST_HEAD_ROW) == sGrey);
-		AssertTrue(GetPersonPixel(asParts[4], uiLook, TEST_BODY_ROW) == asParts[4]);
-		AssertTrue(GetPersonPixel(COLOUR_CLEAR, uiLook, TEST_HEAD_ROW) == COLOUR_CLEAR);
-		AssertTrue(GetPersonPixel(COLOUR_BLACK, uiLook, TEST_HEAD_ROW) == COLOUR_BLACK);
+		DressPerson(&sWear, uiPerson, (EPersonAge)iAge, DR_Street);
+		iWrong += (memcmp(&sWear, &sAgain, sizeof(SPersonWear)) == 0) ? 0 : 1;
+		MakePersonWear(&sAgain, uiPerson + AG_Max, (EPersonAge)iAge, (uiPerson & 8) != 0);
+		iUnlike += (memcmp(&sWear, &sAgain, sizeof(SPersonWear)) == 0) ? 0 : 1;
 	}
+	AssertInt(0, iWrong);
+	AssertTrue(iBare > 0);
+	AssertInt(TEST_PEOPLE, iUnlike);
 
-	//The commonest of the cloth is the look's own colour, and half as bright is half of it.
-	AssertTrue(GetPersonPixel(asParts[0], 2, TEST_BODY_ROW) == MakePersonColour(0x4a5058));
-	AssertTrue(GetPersonPixel(MakePersonColour(0x17282a), 2, TEST_BODY_ROW) == MakePersonColour(0x25282c));
-
-	//The other's cloth is plum, and the coat's teal is nothing of theirs.
-	AssertTrue(GetPersonPixel(MakePersonColour(0x521b39), 5, TEST_BODY_ROW) == MakePersonColour(0x3e5468));
-	AssertTrue(GetPersonPixel(asParts[0], 5, TEST_BODY_ROW) == asParts[0]);
-	AssertTrue(GetPersonPixel(MakePersonColour(0x00f0e6), 5, TEST_BODY_ROW) == MakePersonColour(0xe0aa62));
-
-	//The suit's red is lenses at the head and lights below it, whichever side of 0 its hue is.
-	AssertTrue(GetPersonPixel(MakePersonColour(0xe11000), 14, TEST_HEAD_ROW) == MakePersonColour(0xd0584c));
-	AssertTrue(GetPersonPixel(MakePersonColour(0xe11000), 17, TEST_HEAD_ROW) == MakePersonColour(0x6fd0d4));
-	AssertTrue(GetPersonPixel(MakePersonColour(0xe10010), 17, TEST_BODY_ROW) == MakePersonColour(0x6fd0d4));
-
-	//Their pack is painted far lighter than their suit, and isn't made as much lighter than a look's own colour.
-	AssertTrue(GetPersonPixel(MakePersonColour(0x3c4a5c), 17, TEST_BODY_ROW) == MakePersonColour(0x4a5056));
-	AssertTrue(GetPersonPixel(MakePersonColour(0x86a4e1), 17, TEST_BODY_ROW) == MakePersonColour(0x6f7881));
-
-	//The worker's hat is theirs only at the top, and the lamp on the other's back stays orange.
-	AssertTrue(GetPersonPixel(MakePersonColour(0xeb9614), 16, TEST_HEAD_ROW) == MakePersonColour(0x9a9584));
-	AssertTrue(GetPersonPixel(MakePersonColour(0xeb9614), 16, TEST_BODY_ROW) == MakePersonColour(0xeb9614));
-	AssertTrue(GetPersonPixel(MakePersonColour(0xfe8b11), 15, TEST_BODY_ROW) == MakePersonColour(0xfe8b11));
-	AssertTrue(GetPersonPixel(MakePersonColour(0xcd8327), 15, TEST_BODY_ROW) == MakePersonColour(0x8a4e48));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Every body has a sheet of another name, and as many looks as any other.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestPeoplePicturesBodies(void)
-{
-	CChars	aszNames[PB_Max];
-	int32	aiLooks[PB_Max];
-	int32	i;
-	int32	j;
-	uint8	uiLook;
-
-	for (i = 0; i < PB_Max; i++)
+	//Somebody wears each thing there is, but for a baby's sling.
+	for (i = 0; i < PS_Max; i++)
 	{
-		aiLooks[i] = 0;
-		GetPersonFileName(&aszNames[i], TEST_PEOPLE_PICTURES, (EPersonBody)i);
-		for (j = 0; j < i; j++)
+		for (j = 0; j < gasPersonSlots[i].uiStyles; j++)
 		{
-			AssertFalse(aszNames[i].Equals(aszNames[j].Text()));
+			AssertBool((i != PS_Pack) || (j != WP_BabySling), aaiWorn[i][j] > 0);
 		}
 	}
-	for (uiLook = 0; uiLook < PERSON_LOOKS; uiLook++)
+
+	//A top that's half of something can't be worn with another's other half.
+	MakePersonWear(&sWear, 5, AG_Grown, false);
+	sWear.auiStyles[PS_Top] = WT_Coat;
+	sWear.auiStyles[PS_Middle] = WM_Coat;
+	AssertTrue(IsWearRight(&sWear));
+	sWear.auiStyles[PS_Middle] = WM_Robe;
+	AssertFalse(IsWearRight(&sWear));
+	sWear.auiStyles[PS_Middle] = WM_Shorts;
+	AssertFalse(IsWearRight(&sWear));
+	sWear.auiStyles[PS_Top] = WT_Vest;
+	AssertTrue(IsWearRight(&sWear));
+
+	//Shins are bare under shorts and trousers' own colour under those.
+	AssertInt((int32)GetWearColour(&sWear, PS_Head, PT_Skin), (int32)GetWearColour(&sWear, PS_Legs, PT_Shin));
+	sWear.auiStyles[PS_Middle] = WM_CargoTrousers;
+	AssertInt((int32)GetWearColour(&sWear, PS_Middle, PT_Cloth), (int32)GetWearColour(&sWear, PS_Legs, PT_Shin));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every pose has a picture, facing south is facing east mirrored, and each
+// pixel is somewhere near the person's feet.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPersonPoses(void)
+{
+	CPeoplePictures	cPeople;
+	SPersonWear		sWear;
+	SPersonPicture*	psEast;
+	SPersonPicture*	psSouth;
+	int32			iPose;
+	int32			iWrong;
+	int32			x;
+	int32			y;
+	uint32			uiFrame;
+
+	cPeople.Init(NULL);
+	AssertString("", cPeople.GetProblems());
+	iWrong = 0;
+	for (iPose = 0; iPose < PO_Max; iPose++)
 	{
-		aiLooks[GetPersonBody(uiLook)]++;
+		MakePersonWear(&sWear, (uint32)iPose, (EPersonAge)(iPose % AG_Max), (iPose & 4) != 0);
+		for (uiFrame = 0; uiFrame < PERSON_FRAMES + 1; uiFrame++)
+		{
+			cPeople.Restart();
+			psEast = cPeople.Draw(&sWear, (EPersonPose)iPose, CS_East, uiFrame);
+			psSouth = cPeople.Draw(&sWear, (EPersonPose)iPose, CS_South, uiFrame);
+			AssertTrue(psEast != psSouth);
+			AssertTrue(psEast->cColours.NumDrawn() > 200);
+			for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+			{
+				for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+				{
+					iWrong += (psEast->cColours.Get(x, y) == psSouth->cColours.Get(PERSON_PICTURE_WIDTH - 1 - x, y)) ? 0 : 1;
+					iWrong += ((psEast->cColours.Get(x, y) != COLOUR_CLEAR) == (psEast->cDepths.Get(x, y) != 0)) ? 0 : 1;
+					iWrong += ((psEast->cDepths.Get(x, y) == 0) || (abs((int32)psEast->cDepths.Get(x, y) - PERSON_DEPTH_MIDDLE) < 6 * DEPTH_UNITS)) ? 0 : 1;
+				}
+			}
+		}
 	}
-	for (i = 0; i < PB_Max; i++)
+	AssertInt(0, iWrong);
+
+	//More than there can be at once are drawn over the last.
+	cPeople.Restart();
+	for (uiFrame = 0; uiFrame < PEOPLE_PICTURES_MOST - 1; uiFrame++)
 	{
-		AssertInt(PERSON_LOOKS / PB_Max, aiLooks[i]);
-		aszNames[i].Kill();
+		psEast = cPeople.Draw(&sWear, PO_Standing, CS_East, 0);
 	}
+	psEast = cPeople.Draw(&sWear, PO_Standing, CS_East, 0);
+	psSouth = cPeople.Draw(&sWear, PO_Standing, CS_South, 0);
+	AssertTrue(psEast == psSouth);
+	cPeople.Kill();
 }
 
 
@@ -315,9 +317,10 @@ void TestPeoplePictures(void)
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	TestPeoplePicturesSheets();
-	TestPeoplePicturesLooks();
-	TestPeoplePicturesBodies();
+	TestPartPixels();
+	TestPersonParts();
+	TestPersonWear();
+	TestPersonPoses();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

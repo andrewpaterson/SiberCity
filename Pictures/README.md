@@ -10,12 +10,15 @@ it. The guides have them, so most of the city is painted by these few.
 `Props` holds what stands about on the map, from lamps and cars to desks and shops' signs, a sheet for each. A prop isn't
 part of a pattern's picture: it's drawn over the level it stands on.
 
-`People` holds the people, 48 pixels high. A sheet whose name ends in `walking` is one the city reads: the 8 frames of a
-walk, 64 by 64 each, seen from the front walking to the lower right, and under those from behind walking to the upper
-left. The other two ways are these mirrored. All of a person has to be within columns 16 to 47 and rows 7 to 60 of a
-frame, with the ground at row 57. Each is recoloured for several people, by `gasPersonLooks` in `PeoplePictures.cpp`;
-`gasPersonBodies` there says which of a sheet's colours are cloth, lights, lenses, hair or hat, and skin.
-The others are the same people standing, which their walks were animated from; the city doesn't read those.
+`People` holds the parts people are put together from, 48 pixels high in all: `Legs` (below the knees), `Middle`, `Top`
+(with the arms), `Pack` and `Head`, a sheet for each style. `scripts/peoplemodels` makes them, with `PeopleTables.h`, which
+says how big a frame is and where its joint is. A column is a frame. The rows are a man, a woman and a child, each from
+the front walking to the lower right and then from behind walking to the upper left; the other two ways are these
+mirrored. The left half is in set colours that say what a pixel is of, as skin, hair or cloth, and the right half is how
+near each is. So they aren't for painting on by hand: change the model, or the painted outfits it's coloured from.
+
+The sheets in `People` itself are five people painted before that, standing and walking, whom the outfits were modelled
+on. The city doesn't read them.
 
 What hangs on a wall has only two turns on its sheet, for walls that face south and east, as no others are seen. A big
 screen is two props, its left half and its right, and each of its pictures is the next one's next.

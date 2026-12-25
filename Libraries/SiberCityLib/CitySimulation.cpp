@@ -157,6 +157,7 @@ void CCitySimulation::AddPeople(size uiMost)
 	size					ui;
 	uint16					uiLot;
 	uint16					uiPerson;
+	int32						iAge;
 
 	uiHomes = 0;
 	auiJobs.Init();
@@ -188,7 +189,8 @@ void CCitySimulation::AddPeople(size uiMost)
 			psPerson->uiReturns = (uint16)(psPerson->uiLeaves + WORK_DAY_LONG + mcRandom.Next(0, WORK_DAY_LONGER));
 			psPerson->uiDoing = PD_AtHome;
 			psPerson->uiFacing = CS_South;
-			psPerson->uiLook = (uint8)mcRandom.Next(0, PERSON_LOOKS - 1);
+			iAge = mcRandom.Next(1, 100);
+			MakePersonWear(&psPerson->sWear, (uint32)masPeople.NumElements(), (iAge <= 12) ? AG_Old : AG_Grown, mcRandom.Next(0, 1) == 1);
 			psPerson->uiPace = (uint8)mcRandom.Next(PACE_SLOWEST, PACE_FASTEST);
 			psPerson->sPlace.Init(0, 0, 0);
 			psPerson->sNext.Init(0, 0, 0);
