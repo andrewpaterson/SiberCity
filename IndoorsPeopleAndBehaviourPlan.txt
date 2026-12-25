@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; all of it is designed with the user and agreed, except the styles of each part of a person, which the user is to give
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; how many long and whole bodies; the kinds of item (layer 4)
+Waiting on the user: the word to start Part A; the styles of each part of a person; how many long and whole bodies
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -291,10 +291,10 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
 - What's seen: what's held is one more picture, at the hand. Habits show as a hand to the head, as time in a bar, and as
   debts. The colour someone likes is the bright one in their clothes. Lively people have their fun at a club and an
   arcade, and quiet ones at the television at home.
-- Items here (mine, to be agreed): food as it's bought, cooked and left; dishes; clothes; washing; shopping in its bag;
-  rubbish; bottles and cigarettes; toys; tools; parcels and boxes. A shop's shelves make an item when one is bought, as
-  shops don't run out. What's shut away in a fridge or a wardrobe isn't drawn, so a picture is wanted only for each kind
-  as it lies about, some forty of them.
+- Items here (mine, agreed by you 2026-12-25; more are added with each kind of building): food as it's bought, cooked
+  and left; dishes; clothes; washing; shopping in its bag; rubbish; bottles and cigarettes; toys; tools; parcels and
+  boxes. A shop's shelves make an item when one is bought, as shops don't run out. What's shut away in a fridge or a
+  wardrobe isn't drawn, so a picture is wanted only for each kind as it lies about, some forty of them.
 - Keeping items (mine, a first reckoning): some forty to a household, so about 300,000 in the city, at a few bytes each:
   what it is, its state, and where it is. That's 2 to 3 megabytes in the city's file, kept with the lot they're in. It's
   nothing to the PC. For the boards it goes on the card by region as lots do, and is checked when Part F is reached.
