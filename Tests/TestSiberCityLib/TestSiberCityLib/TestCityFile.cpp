@@ -51,6 +51,8 @@ void TestCityFormatSizes(void)
 	AssertSize(16, sizeof(SCityEdge));
 	AssertSize(16, sizeof(SCityLine));
 	AssertSize(16, sizeof(SCityStation));
+	AssertSize(16, sizeof(SCityRoom));
+	AssertSize(16, sizeof(SCityHome));
 	AssertSize(8, sizeof(SCityProp));
 	AssertSize(24, sizeof(SCityPropKind));
 	AssertSize(12, sizeof(SCityPropPicture));
@@ -85,7 +87,7 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 	int32						z;
 	int32						i;
 
-	AssertTrue(WriteCity(pcMaker, pcStore, TEST_CITY_FILE));
+	AssertTrue(WriteCity(pcMaker, pcStore, NULL, TEST_CITY_FILE));
 	cFile.Init();
 	AssertTrue(cFile.Load(TEST_CITY_FILE));
 	AssertInt(CITY_FILE_VERSION, cFile.GetHeader()->uiVersion);
@@ -142,6 +144,12 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 	AssertTrue(memcmp(pcMaker->mcRecords.GetLines()->GetData(), cFile.GetItems(CITY_SECTION_LINES), pcMaker->mcRecords.GetLines()->NumElements() * sizeof(SCityLine)) == 0);
 	AssertSize(pcMaker->mcLayout.GetStations()->NumElements(), cFile.FindSection(CITY_SECTION_STATIONS)->uiItems);
 	AssertTrue(memcmp(pcMaker->mcRecords.GetStations()->GetData(), cFile.GetItems(CITY_SECTION_STATIONS), pcMaker->mcRecords.GetStations()->NumElements() * sizeof(SCityStation)) == 0);
+	AssertSize(pcMaker->mcRooms.NumRooms(), cFile.FindSection(CITY_SECTION_ROOMS)->uiItems);
+	AssertTrue(memcmp(pcMaker->mcRooms.GetRoom(0), cFile.GetItems(CITY_SECTION_ROOMS), pcMaker->mcRooms.NumRooms() * sizeof(SCityRoom)) == 0);
+	AssertSize(pcMaker->mcRooms.NumHomes(), cFile.FindSection(CITY_SECTION_HOMES)->uiItems);
+	AssertTrue(memcmp(pcMaker->mcRooms.GetHome(0), cFile.GetItems(CITY_SECTION_HOMES), pcMaker->mcRooms.NumHomes() * sizeof(SCityHome)) == 0);
+	AssertInt(0, cFile.FindSection(CITY_SECTION_PEOPLE)->uiItems);
+	AssertInt(0, cFile.FindSection(CITY_SECTION_TIME)->uiItems);
 	for (i = CITY_SECTION_LOTS; i <= CITY_SECTION_LAYERS; i++)
 	{
 		AssertInt(0, cFile.FindSection((uint16)i)->uiOffset % CITY_SECTOR_BYTES);
@@ -305,7 +313,7 @@ void TestCityFileBroken(void)
 	cMaker.Init();
 	cMaker.Make(2, 112, 96);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	AssertTrue(WriteCity(&cMaker, &cStore, TEST_SMALL_FILE));
+	AssertTrue(WriteCity(&cMaker, &cStore, NULL, TEST_SMALL_FILE));
 	cStore.Kill();
 	cMaker.Kill();
 	cGood.Init();

@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8)
-Next: homes: people in the city's file; then what homes cost in generations; then offices, shops and food, and works and the city's own
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5)
+Next: offices: their rooms and what stands in them, posts found and lost, squats; then shops and food, then works and the city's own
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -453,7 +453,18 @@ Layer 4, in SiberCityLib:
 - L4.9. The tables for this city: what answers each need, the tasks as they are here, what has a price, rents and wages,
   the rungs of the ladder, near home, where teens hang about, and how habits and likes are seen. Built for homes in
   `HomeTables`: rents, wages, and how many are out of work, by the kind of home.
-- L4.5. New sections in `CityFormat.h`, by region, for people, households, ties and items.
+- L4.5. New sections in `CityFormat.h`, by region, for people, households, ties and items. Built: the file is version 15,
+  with sections for rooms, homes, the time, dwellings, households, people, ties, posts, what holds items, and items
+  (`CityPeopleFormat.h`). `CCityPeopleRecords` takes them from the people as they are at that minute, `MakeCity --out`
+  writes them, and `CCityFile` refuses a file whose people can't be.
+  - They're behaviour's own structs, each with what's wanted to fill a sector evenly: 64 bytes for a person with their
+    looks and where they are, 64 for their ties, 64 for a household, 32 for a post, 8 for a holder, 6 for an item.
+  - Only items are listed by region, as they move about. The rest are found from a region's lots: a lot's dwellings are
+    together, and a household's people are.
+  - What someone's in the middle of doing isn't in it. The PC saves that too, with the objects (`CCityBehaviour`), and
+    those on their way when it was saved start again from where they'd got to.
+  - Measured (seed 1): 5.4 MB, of which 2.0 are 62,000 items, 1.8 the 14,370 people and their ties. The whole file is
+    52 MB, 39 of them pictures, since the rooms: that's to be brought down before a board reads it (Part F).
 - L4.6. `CAreaMovers` draws a person from parts in a pose, and items where they lie (Part C). Built for homes: babies in
   their cots and in the arms of whoever sees to them, and food, meals, bags, rubbish, sacks and washing, in the hand or
   where they were left. They're small pictures made from models as people are, for no generations (`CPersonThings`).
@@ -762,8 +773,8 @@ What follows from the list (mine, agreed by you 2026-12-25):
 - B5. Indoor props: the desks, chairs, bunks, shelves and machines there are, painted, and new ones for the new rooms.
   Bulky mid-70s electronics matter most here: terminals, mainframes, tape drives, printers. Made as the outdoor ones
   were, from the models in `scripts/propmodels`, each painted from a guide for 1 generation. Homes' are done 2026-12-25
-  (`homes.py`): 7 generations for all of them, as a sheet has up to 17 things on it. The city's file is version 14, as the
-  numbers of what hangs on walls have moved.
+  (`homes.py`): 7 generations for all of them, as a sheet has up to 17 things on it. The city's file was version 14 then, as
+  the numbers of what hangs on walls had moved.
 
 Part C: people, the star of the project (you, 2026-12-25)
 ---------------------------------------------------------

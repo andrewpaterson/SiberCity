@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonWorld.h"
 #include "BaseLib/Chars.h"
 #include "CityHomes.h"
+#include "CityPeopleFormat.h"
 #include "CityWalkers.h"
 #include "PeoplePlan.h"
 #include "PersonThings.h"
@@ -38,14 +39,6 @@ struct SCityParts
 	CIndoorWays*	pcWays;
 	CCityHomes*		pcHomes;
 	CCityTraffic*	pcTraffic;		//May be NULL.
-};
-
-
-//The two things in a home that hold what's the household's.  Either may be ITEM_NONE.
-struct SHomeHolders
-{
-	uint32	uiLarder;
-	uint32	uiBin;
 };
 
 
@@ -109,7 +102,7 @@ public:
 
 	bool				Save(CObjectWriter* pcFile) override;
 	bool				Load(CObjectReader* pcFile) override;
-	void				SetParts(const SCityParts* psParts);
+	void				GoOn(const SCityParts* psParts);
 	const SCityParts*	GetParts(void);
 
 	void				Tick(void);
@@ -121,6 +114,7 @@ public:
 	CCityWalkers*		GetWalkers(void);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
+	SHomeHolders*		GetHolders(uint16 uiDwelling);
 
 	void				TakeTurn(uint16 uiWho) override;
 	void				TakeSeenTurn(uint16 uiWho) override;
@@ -141,6 +135,7 @@ public:
 	void				Describe(CChars* pszDest, uint16 uiWho);
 
 protected:
+	void				SetParts(const SCityParts* psParts);
 	void				AddDwellings(void);
 	void				AddPeople(CPeoplePlan* pcPlan);
 	void				AddTies(CPeoplePlan* pcPlan);

@@ -40,6 +40,7 @@
     <ClCompile Include="CityLayout.cpp" />
     <ClCompile Include="CityMaker.cpp" />
     <ClCompile Include="CityMap.cpp" />
+    <ClCompile Include="CityPeopleRecords.cpp" />
     <ClCompile Include="CityPlaces.cpp" />
     <ClCompile Include="CityPlanner.cpp" />
     <ClCompile Include="CityRailway.cpp" />
@@ -116,6 +117,8 @@
     <ClInclude Include="CityLayout.h" />
     <ClInclude Include="CityMaker.h" />
     <ClInclude Include="CityMap.h" />
+    <ClInclude Include="CityPeopleFormat.h" />
+    <ClInclude Include="CityPeopleRecords.h" />
     <ClInclude Include="CityPlaces.h" />
     <ClInclude Include="CityPlanner.h" />
     <ClInclude Include="CityRailway.h" />

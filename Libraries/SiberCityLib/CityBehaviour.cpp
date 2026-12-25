@@ -36,12 +36,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WAY_LONGER				5 / 4	//Than straight there: the ways round, and waiting to cross.
 #define FAR_MOST				60000
 
-//What a holder of items is.
-#define HOLDER_LARDER			1
-#define HOLDER_BIN				2
-#define HOLDER_WARDROBE			3
-#define HOLDER_WORN				4
-
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -136,7 +130,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It wants its city before anything else (SetParts).
+// It wants its city before anything else (GoOn).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::Load(CObjectReader* pcFile)
@@ -153,7 +147,24 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The city that they live in, the same one it was made in if it's been loaded.
+// From where it was when it was saved, in the same city.  Those who were on their way start again from where they'd got to.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::GoOn(const SCityParts* psParts)
+{
+	Ptr<COfferTable>	pOffers;
+
+	//The homes may have been made anew, and don't know the offers' numbers until they've added them.
+	pOffers = OPMalloc<COfferTable>(NumWhos(), (uint16)psParts->pcHomes->NumAreas());
+	psParts->pcHomes->AddOffers(&pOffers);
+	SetParts(psParts);
+	StartWalks();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetParts(const SCityParts* psParts)
@@ -172,6 +183,7 @@ const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
+SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
 
 
 //////////////////////////////////////////////////////////////////////////

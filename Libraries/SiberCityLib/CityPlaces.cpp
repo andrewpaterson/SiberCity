@@ -86,3 +86,25 @@ SPlace GetInsideOf(const SCityLot* psLot)
 {
 	return MakeCityPlace(SInt32Vec2(psLot->uiDoorX * PATTERN_SIZE + PATTERN_SIZE / 2, psLot->uiDoorY * PATTERN_SIZE + PATTERN_SIZE / 2), CITY_PLACE_INSIDE);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lot whose inside a place is, as those are that can't be gone into: it's by the lot's door, out in the street.
+// CITY_NONE if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 FindLotInside(CArrayTemplate<SCityLot>* pasLots, SPlace sPlace)
+{
+	size	ui;
+
+	for (ui = 0; ui < pasLots->NumElements(); ui++)
+	{
+		if (GetInsideOf(pasLots->Get(ui)).Is(sPlace))
+		{
+			return (uint16)ui;
+		}
+	}
+	return CITY_NONE;
+}
+

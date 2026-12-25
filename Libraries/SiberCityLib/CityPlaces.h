@@ -35,6 +35,7 @@ SInt32Vec2	GetPlaceFine(SPlace sPlace);
 SInt32Vec2	GetPlaceCell(SPlace sPlace);
 int32		GetPlaceStorey(SPlace sPlace);
 SPlace		GetInsideOf(const SCityLot* psLot);
+uint16		FindLotInside(CArrayTemplate<SCityLot>* pasLots, SPlace sPlace);
 
 
 #endif // __CITY_PLACES_H__

@@ -1,0 +1,126 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_PEOPLE_FORMAT_H__
+#define __CITY_PEOPLE_FORMAT_H__
+#include "ProceduralLib/BehaviourItems.h"
+#include "ProceduralLib/PersonWorld.h"
+#include "CityFormat.h"
+#include "PersonWear.h"
+
+
+//The people of a city and all they have, as its file holds them: behaviour's own structs (ProceduralLib), each with what's
+//wanted to make a whole number of them fill a sector, as a simulation writes them.
+//
+//What's in a region is found from its lots.  A lot's dwellings are together (SCityLotHomes), a dwelling has its
+//household's number, and a household's people are together, each with their ties by the same number.  Only items are
+//listed by region, as they're what moves about.
+
+
+//What holds items in a city: SItemHolder's uiKind.
+#define HOLDER_LARDER			1
+#define HOLDER_BIN				2
+#define HOLDER_WARDROBE			3
+#define HOLDER_WORN				4		//What somebody has on.  It has no place of its own.
+
+
+//The one thing the section of the time has.
+struct SCityTime
+{
+	uint16			uiDay;			//Behaviour's: 7 is a Monday.
+	uint16			uiMinute;		//Of the day.
+};
+
+DATA_OF_FIXED_WIDTH(SCityTime, 4);
+
+
+//The dwellings of a lot.
+struct SCityLotHomes
+{
+	uint16			uiFirstDwelling;
+	uint16			uiDwellings;
+};
+
+DATA_OF_FIXED_WIDTH(SCityLotHomes, 4);
+
+
+//The two things in a home that hold what's the household's.  Either may be ITEM_NONE.
+struct SHomeHolders
+{
+	uint32			uiLarder;
+	uint32			uiBin;
+};
+
+DATA_OF_FIXED_WIDTH(SHomeHolders, 8);
+
+
+//What's let to one household: a home, or a bed in one.
+struct SCityDwelling
+{
+	SHomeHolders	sHolders;
+	SDwelling		sDwelling;
+	uint16			uiHome;			//Of SCityHome.
+};
+
+DATA_OF_FIXED_WIDTH(SCityDwelling, 16);
+
+
+struct SCityHousehold
+{
+	SHousehold		sHousehold;
+	uint16			auiPad[8];
+};
+
+DATA_OF_FIXED_WIDTH(SCityHousehold, 64);
+
+
+//What someone was in the middle of isn't here: they make up their mind afresh.
+struct SCityPerson
+{
+	SPerson			sPerson;
+	SCreature		sCreature;
+	SPlace			sPlace;
+	SPersonWear		sWear;
+	uint16			uiPad;
+};
+
+DATA_OF_FIXED_WIDTH(SCityPerson, 64);
+
+
+struct SCityTies
+{
+	SCreatureTie	asTies[TIES_EACH];
+	uint16			auiPad[8];
+};
+
+DATA_OF_FIXED_WIDTH(SCityTies, 64);
+
+
+struct SCityPost
+{
+	SPost			sPost;
+	uint16			auiPad[6];
+};
+
+DATA_OF_FIXED_WIDTH(SCityPost, 32);
+
+
+#endif // __CITY_PEOPLE_FORMAT_H__
+

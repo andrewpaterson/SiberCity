@@ -316,7 +316,7 @@ static void TestPersonMarks(void)
 // People made in a city, and saved and read back, who then go on as those who weren't.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityBehaviourSaved(CCityMaker* pcMaker)
+static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -399,7 +399,7 @@ void TestCityHomes(void)
 	TestCityHomesOffers(&cHomes);
 	TestPeoplePlan(&cHomes);
 	TestPersonMarks();
-	TestCityBehaviourSaved(&cMaker);
+	TestCityBehaviourAtHome(&cMaker);
 
 	cHomes.Kill();
 	cWays.Kill();

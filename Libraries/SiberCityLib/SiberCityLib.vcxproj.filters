@@ -102,6 +102,9 @@
     <ClCompile Include="CityMap.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="CityPeopleRecords.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityPlaces.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
@@ -325,6 +328,12 @@
     </ClInclude>
     <ClInclude Include="CityMap.h">
       <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPeopleFormat.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPeopleRecords.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityPlaces.h">
       <Filter>Source\Indoors</Filter>

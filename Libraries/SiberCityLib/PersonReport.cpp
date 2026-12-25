@@ -159,27 +159,6 @@ static void AppendMinute(CChars* pszDest, uint16 uiMinute)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The lot whose inside a place is, as those are that can't be gone into: it's by the lot's door, out in the street.
-// CITY_NONE if there's none.
-//
-//////////////////////////////////////////////////////////////////////////
-static uint16 FindLotAt(CCityRecords* pcRecords, SPlace sPlace)
-{
-	size	ui;
-
-	for (ui = 0; ui < pcRecords->GetLots()->NumElements(); ui++)
-	{
-		if (GetInsideOf(pcRecords->GetLot(ui)).Is(sPlace))
-		{
-			return (uint16)ui;
-		}
-	}
-	return CITY_NONE;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Where they work or go to school, and when.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -198,7 +177,7 @@ void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 	}
 	psPost = pcPeople->GetPost(uiPost);
 	sCell = GetPlaceCell(psPost->sPlace);
-	uiLot = FindLotAt(&psParts->pcCity->mcRecords, psPost->sPlace);
+	uiLot = FindLotInside(psParts->pcCity->mcRecords.GetLots(), psPost->sPlace);
 	pszDest->Append((psPost->uiWage != 0) ? "works at the " : "goes to the ");
 	pszDest->Append((uiLot != CITY_NONE) ? gaszLotUseNames[psParts->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse] : "street");
 	pszDest->Append(" at ")->Append(sCell.x)->Append(", ")->Append(sCell.y)->Append(", ");

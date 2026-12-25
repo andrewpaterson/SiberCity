@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFile.h"
 
 
-#define CITY_SECTIONS_MOST	32		//More than any version has.
+#define CITY_SECTIONS_MOST	40		//More than any version has, and as many as go in a sector with the header.
 
 
 //A city's file as it's put together: its sections' items one after another, and the table of where they are.
@@ -458,12 +458,12 @@ void AddProps(SCityFileParts* psParts, CCityGrid* pcGrid)
 // What a simulation reads and writes.
 //
 //////////////////////////////////////////////////////////////////////////
-void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker)
+void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker, CCityPeopleRecords* pcPeople)
 {
 	CCityRecords*	pcRecords;
 
 	pcRecords = &pcMaker->mcRecords;
-	AddSection(psParts, CITY_SECTION_LOTS, pcRecords->GetLots()->GetData(), sizeof(SCityLot), pcRecords->NumLots(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_LOTS, pcPeople->masLots.GetData(), sizeof(SCityLot), pcPeople->masLots.NumElements(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_REGION_LOTS, pcRecords->GetRegionLots()->GetData(), sizeof(uint16), pcRecords->GetRegionLots()->NumElements(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_LOT_NUMBERS, pcRecords->GetLotNumbers()->GetData(), sizeof(uint16), pcRecords->GetLotNumbers()->NumElements(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_NODES, (pcMaker->mcRoads.NumNodes() > 0) ? pcMaker->mcRoads.GetNode(0) : NULL, sizeof(SCityNode), pcMaker->mcRoads.NumNodes(), CITY_SECTOR_BYTES);
@@ -471,6 +471,65 @@ void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker)
 	AddSection(psParts, CITY_SECTION_LAYERS, pcRecords->GetLayers()->GetData(), CITY_SECTOR_BYTES, pcRecords->GetLayers()->NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_LINES, pcRecords->GetLines()->GetData(), sizeof(SCityLine), pcRecords->GetLines()->NumElements(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_STATIONS, pcRecords->GetStations()->GetData(), sizeof(SCityStation), pcRecords->GetStations()->NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_ROOMS, (pcMaker->mcRooms.NumRooms() > 0) ? pcMaker->mcRooms.GetRoom(0) : NULL, sizeof(SCityRoom), pcMaker->mcRooms.NumRooms(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_HOMES, pcPeople->masHomes.GetData(), sizeof(SCityHome), pcPeople->masHomes.NumElements(), CITY_SECTOR_BYTES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who lives there and what's theirs, by behaviour's numbers.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddPeople(SCityFileParts* psParts, CCityPeopleRecords* pcPeople)
+{
+	AddSection(psParts, CITY_SECTION_TIME, pcPeople->masTime.GetData(), sizeof(SCityTime), pcPeople->masTime.NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_LOT_HOMES, pcPeople->masLotHomes.GetData(), sizeof(SCityLotHomes), pcPeople->masLotHomes.NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_DWELLINGS, pcPeople->masDwellings.GetData(), sizeof(SCityDwelling), pcPeople->masDwellings.NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_HOUSEHOLDS, pcPeople->masHouseholds.GetData(), sizeof(SCityHousehold), pcPeople->masHouseholds.NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_PEOPLE, pcPeople->masPeople.GetData(), sizeof(SCityPerson), pcPeople->masPeople.NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_TIES, pcPeople->masTies.GetData(), sizeof(SCityTies), pcPeople->masTies.NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_POSTS, pcPeople->masPosts.GetData(), sizeof(SCityPost), pcPeople->masPosts.NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_HOLDERS, pcPeople->masHolders.GetData(), sizeof(SItemHolder), pcPeople->masHolders.NumElements(), CITY_SECTOR_BYTES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each region's items from a sector's start, whether it has any or not.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddItems(SCityFileParts* psParts, CCityPeopleRecords* pcPeople)
+{
+	CArrayTemplate<SCityRegionEntry>	asEntries;
+	CArrayTemplate<uint8>				auiItems;
+	SCityRegionEntry*					psEntry;
+	uint32								uiFirst;
+	uint32								uiItems;
+	uint8								uiZero;
+	size								ui;
+
+	asEntries.Init();
+	auiItems.Init();
+	uiZero = 0;
+	for (ui = 0; ui + 1 < pcPeople->mauiFirstItems.NumElements(); ui++)
+	{
+		uiFirst = *pcPeople->mauiFirstItems.Get(ui);
+		uiItems = *pcPeople->mauiFirstItems.Get(ui + 1) - uiFirst;
+		psEntry = asEntries.Add();
+		psEntry->uiSector = (uint16)(auiItems.NumElements() >> CITY_SECTOR_SHIFT);
+		psEntry->uiRuns = (uint16)uiItems;
+		psParts->sHeader.uiMostItems = (psEntry->uiRuns > psParts->sHeader.uiMostItems) ? psEntry->uiRuns : psParts->sHeader.uiMostItems;
+		AddBytes(&auiItems, pcPeople->masItems.GetData() + uiFirst, (size)uiItems * sizeof(SItem));
+		while (auiItems.NumElements() % CITY_SECTOR_BYTES != 0)
+		{
+			auiItems.Add(&uiZero);
+		}
+	}
+	AddSection(psParts, CITY_SECTION_ITEM_INDEX, asEntries.GetData(), sizeof(SCityRegionEntry), asEntries.NumElements(), 4);
+	AddSection(psParts, CITY_SECTION_ITEMS, auiItems.GetData(), CITY_SECTOR_BYTES, auiItems.NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
+	auiItems.Kill();
+	asEntries.Kill();
 }
 
 
@@ -509,23 +568,29 @@ void MakeHeader(SCityFileParts* psParts, CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 //
 // The city as the boards run it from.  The store's pictures are the
-// maker's.
+// maker's.  pcPeople may be NULL: nobody lives there yet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, const char* szFileName)
+bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, CCityBehaviour* pcPeople, const char* szFileName)
 {
-	SCityFileParts	sParts;
-	CFileBasic		cFile;
-	uint8			auiFirst[CITY_SECTOR_BYTES];
-	bool			bResult;
+	SCityFileParts		sParts;
+	CCityPeopleRecords	cPeople;
+	CFileBasic			cFile;
+	uint8				auiFirst[CITY_SECTOR_BYTES];
+	bool				bResult;
 
 	sParts.asSections.Init();
 	sParts.auiItems.Init();
 	MakeHeader(&sParts, pcMaker);
+	cPeople.Init();
+	cPeople.Make(pcMaker, pcPeople);
 	AddPatterns(&sParts, pcMaker, pcStore);
 	AddRegions(&sParts, &pcMaker->mcGrid);
 	AddProps(&sParts, &pcMaker->mcGrid);
-	AddRecords(&sParts, pcMaker);
+	AddRecords(&sParts, pcMaker, &cPeople);
+	AddPeople(&sParts, &cPeople);
+	AddItems(&sParts, &cPeople);
+	cPeople.Kill();
 	PadItems(&sParts, CITY_SECTOR_BYTES);
 
 	sParts.sHeader.uiSections = (uint16)sParts.asSections.NumElements();
@@ -698,6 +763,21 @@ const SCityProp* CCityFile::GetRegionProps(size uiRegion, uint16* puiProps)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// puiItems is how many there are.
+//
+//////////////////////////////////////////////////////////////////////////
+const SItem* CCityFile::GetRegionItems(size uiRegion, uint16* puiItems)
+{
+	const SCityRegionEntry*	psEntry;
+
+	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_ITEM_INDEX) + uiRegion;
+	*puiItems = psEntry->uiRuns;
+	return (const SItem*)((const uint8*)GetItems(CITY_SECTION_ITEMS) + ((size)psEntry->uiSector << CITY_SECTOR_SHIFT));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 const SCityPictureEntry* CCityFile::FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope)
@@ -771,7 +851,7 @@ bool CCityFile::IsGood(void)
 	{
 		return false;
 	}
-	return AreSectionsGood() && ArePicturesGood() && AreRegionsGood() && ArePropsGood() && AreRecordsGood();
+	return AreSectionsGood() && ArePicturesGood() && AreRegionsGood() && ArePropsGood() && AreRecordsGood() && AreHomesGood() && AreHouseholdsGood() && ArePeopleGood() && AreItemsGood();
 }
 
 
@@ -787,7 +867,9 @@ bool CCityFile::AreSectionsGood(void)
 		{CITY_SECTION_PIXELS, 1}, {CITY_SECTION_REGION_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_REGIONS, CITY_SECTOR_BYTES},
 		{CITY_SECTION_LOTS, sizeof(SCityLot)}, {CITY_SECTION_REGION_LOTS, sizeof(uint16)}, {CITY_SECTION_LOT_NUMBERS, sizeof(uint16)}, {CITY_SECTION_NODES, sizeof(SCityNode)}, {CITY_SECTION_EDGES, sizeof(SCityEdge)},
 		{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES}, {CITY_SECTION_PROP_KINDS, sizeof(SCityPropKind)}, {CITY_SECTION_PROP_PICTURES, sizeof(SCityPropPicture)}, {CITY_SECTION_PROP_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_PROPS, CITY_SECTOR_BYTES},
-		{CITY_SECTION_LINES, sizeof(SCityLine)}, {CITY_SECTION_STATIONS, sizeof(SCityStation)}};
+		{CITY_SECTION_LINES, sizeof(SCityLine)}, {CITY_SECTION_STATIONS, sizeof(SCityStation)}, {CITY_SECTION_ROOMS, sizeof(SCityRoom)}, {CITY_SECTION_HOMES, sizeof(SCityHome)},
+		{CITY_SECTION_TIME, sizeof(SCityTime)}, {CITY_SECTION_LOT_HOMES, sizeof(SCityLotHomes)}, {CITY_SECTION_DWELLINGS, sizeof(SCityDwelling)}, {CITY_SECTION_HOUSEHOLDS, sizeof(SCityHousehold)}, {CITY_SECTION_PEOPLE, sizeof(SCityPerson)},
+		{CITY_SECTION_TIES, sizeof(SCityTies)}, {CITY_SECTION_POSTS, sizeof(SCityPost)}, {CITY_SECTION_HOLDERS, sizeof(SItemHolder)}, {CITY_SECTION_ITEM_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_ITEMS, CITY_SECTOR_BYTES}};
 	const SCitySection*	psSection;
 	size				ui;
 
@@ -1119,6 +1201,216 @@ bool CCityFile::AreRecordsGood(void)
 		if ((psStation[ui].uiX + psStation[ui].uiWidth > psHeader->uiWidth) || (psStation[ui].uiY + psStation[ui].uiDepth > psHeader->uiDepth) || (psStation[ui].uiLine >= FindSection(CITY_SECTION_LINES)->uiItems))
 		{
 			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of an item that a section has.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::IsNumberOf(uint32 uiNumber, uint16 uiSection) { return uiNumber < FindSection(uiSection)->uiItems; }
+bool CCityFile::IsNumberOrNone(uint16 uiNumber, uint16 uiSection) { return (uiNumber == CITY_NONE) || IsNumberOf(uiNumber, uiSection); }
+bool CCityFile::IsHolderOrNone(uint32 uiHolder) { return (uiHolder == ITEM_NONE) || IsNumberOf(uiHolder, CITY_SECTION_HOLDERS); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every room is in the city, and a home's are its own or everybody's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::AreHomesGood(void)
+{
+	const SCityRoom*	psRoom;
+	const SCityHome*	psHome;
+	uint32				uiRooms;
+	uint32				ui;
+	uint16				uiHome;
+	uint8				uiRoom;
+
+	uiRooms = FindSection(CITY_SECTION_ROOMS)->uiItems;
+	psRoom = (const SCityRoom*)GetItems(CITY_SECTION_ROOMS);
+	for (ui = 0; ui < uiRooms; ui++)
+	{
+		if (!IsNumberOf(psRoom[ui].uiLot, CITY_SECTION_LOTS) || !IsNumberOrNone(psRoom[ui].uiHome, CITY_SECTION_HOMES) || (psRoom[ui].uiKind >= RK_Max) ||
+			(psRoom[ui].uiX + psRoom[ui].uiWidth > GetHeader()->uiWidth) || (psRoom[ui].uiY + psRoom[ui].uiDepth > GetHeader()->uiDepth))
+		{
+			return false;
+		}
+	}
+
+	psHome = (const SCityHome*)GetItems(CITY_SECTION_HOMES);
+	for (ui = 0; ui < FindSection(CITY_SECTION_HOMES)->uiItems; ui++)
+	{
+		if (!IsNumberOf(psHome[ui].uiLot, CITY_SECTION_LOTS) || (psHome[ui].uiKind >= HK_Max) || (psHome[ui].uiRooms == 0) || ((uint32)psHome[ui].uiFirstRoom + psHome[ui].uiRooms > uiRooms))
+		{
+			return false;
+		}
+		for (uiRoom = 0; uiRoom < psHome[ui].uiRooms; uiRoom++)
+		{
+			uiHome = psRoom[psHome[ui].uiFirstRoom + uiRoom].uiHome;
+			if ((uiHome != ui) && ((uiHome != CITY_NONE) || (uiRoom == 0)))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A household is in the dwelling that says so, and those in it say it's theirs.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::AreHouseholdsGood(void)
+{
+	const SCityLotHomes*	psLotHomes;
+	const SCityDwelling*	psDwelling;
+	const SHousehold*		psHousehold;
+	const SCityPerson*		psPerson;
+	uint32					uiDwellings;
+	uint32					ui;
+	uint8					uiMember;
+
+	uiDwellings = FindSection(CITY_SECTION_DWELLINGS)->uiItems;
+	psLotHomes = (const SCityLotHomes*)GetItems(CITY_SECTION_LOT_HOMES);
+	if ((FindSection(CITY_SECTION_LOT_HOMES)->uiItems != FindSection(CITY_SECTION_LOTS)->uiItems) || ((uiDwellings > 0) && (FindSection(CITY_SECTION_TIME)->uiItems != 1)))
+	{
+		return false;
+	}
+	for (ui = 0; ui < FindSection(CITY_SECTION_LOT_HOMES)->uiItems; ui++)
+	{
+		if ((uint32)psLotHomes[ui].uiFirstDwelling + psLotHomes[ui].uiDwellings > uiDwellings)
+		{
+			return false;
+		}
+	}
+	psDwelling = (const SCityDwelling*)GetItems(CITY_SECTION_DWELLINGS);
+	for (ui = 0; ui < uiDwellings; ui++)
+	{
+		if (!IsNumberOf(psDwelling[ui].uiHome, CITY_SECTION_HOMES) || !IsNumberOrNone(psDwelling[ui].sDwelling.uiHousehold, CITY_SECTION_HOUSEHOLDS) ||
+			!IsHolderOrNone(psDwelling[ui].sHolders.uiLarder) || !IsHolderOrNone(psDwelling[ui].sHolders.uiBin))
+		{
+			return false;
+		}
+	}
+
+	psPerson = (const SCityPerson*)GetItems(CITY_SECTION_PEOPLE);
+	for (ui = 0; ui < FindSection(CITY_SECTION_HOUSEHOLDS)->uiItems; ui++)
+	{
+		psHousehold = &((const SCityHousehold*)GetItems(CITY_SECTION_HOUSEHOLDS))[ui].sHousehold;
+		if (!IsNumberOf(psHousehold->uiDwelling, CITY_SECTION_DWELLINGS) || (psDwelling[psHousehold->uiDwelling].sDwelling.uiHousehold != ui) || (psHousehold->uiPeople == 0) ||
+			!IsNumberOf((uint32)psHousehold->uiFirst + psHousehold->uiPeople - 1, CITY_SECTION_PEOPLE) || !IsHolderOrNone(psHousehold->uiLarder) || !IsHolderOrNone(psHousehold->uiBin))
+		{
+			return false;
+		}
+		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		{
+			if (psPerson[psHousehold->uiFirst + uiMember].sPerson.uiHousehold != ui)
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What everyone has, knows and wears are ones there are.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::ArePeopleGood(void)
+{
+	const SCityPerson*	psPerson;
+	const SCityTies*	psTies;
+	const SCityPost*	psPost;
+	uint32				uiPeople;
+	uint32				ui;
+	uint8				uiTie;
+
+	uiPeople = FindSection(CITY_SECTION_PEOPLE)->uiItems;
+	psPerson = (const SCityPerson*)GetItems(CITY_SECTION_PEOPLE);
+	for (ui = 0; ui < uiPeople; ui++)
+	{
+		if (!IsNumberOf(psPerson[ui].sPerson.uiHousehold, CITY_SECTION_HOUSEHOLDS) || !IsNumberOrNone(psPerson[ui].sPerson.uiPost, CITY_SECTION_POSTS) || !IsHolderOrNone(psPerson[ui].sPerson.uiWardrobe) ||
+			!IsHolderOrNone(psPerson[ui].sPerson.uiWorn) || (psPerson[ui].sCreature.uiAge >= CAG_Num) || !IsWearRight(&psPerson[ui].sWear))
+		{
+			return false;
+		}
+	}
+
+	if (FindSection(CITY_SECTION_TIES)->uiItems != uiPeople)
+	{
+		return false;
+	}
+	psTies = (const SCityTies*)GetItems(CITY_SECTION_TIES);
+	for (ui = 0; ui < uiPeople; ui++)
+	{
+		for (uiTie = 0; uiTie < TIES_EACH; uiTie++)
+		{
+			if (!IsNumberOrNone(psTies[ui].asTies[uiTie].uiWho, CITY_SECTION_PEOPLE))
+			{
+				return false;
+			}
+		}
+	}
+	psPost = (const SCityPost*)GetItems(CITY_SECTION_POSTS);
+	for (ui = 0; ui < FindSection(CITY_SECTION_POSTS)->uiItems; ui++)
+	{
+		if (!IsNumberOrNone(psPost[ui].sPost.uiWho, CITY_SECTION_PEOPLE))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every item is somewhere there is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::AreItemsGood(void)
+{
+	const SCityRegionEntry*	psEntry;
+	const SItem*			pasItems;
+	uint64					uiBytes;
+	uint32					uiWhose;
+	uint32					ui;
+	uint16					uiItems;
+	uint16					uiItem;
+	uint8					uiWhere;
+
+	if (FindSection(CITY_SECTION_ITEM_INDEX)->uiItems != FindSection(CITY_SECTION_REGION_INDEX)->uiItems)
+	{
+		return false;
+	}
+	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_ITEM_INDEX);
+	uiBytes = (uint64)FindSection(CITY_SECTION_ITEMS)->uiItems << CITY_SECTOR_SHIFT;
+	for (ui = 0; ui < FindSection(CITY_SECTION_ITEM_INDEX)->uiItems; ui++)
+	{
+		if ((((uint64)psEntry[ui].uiSector << CITY_SECTOR_SHIFT) + psEntry[ui].uiRuns * sizeof(SItem) > uiBytes) || (psEntry[ui].uiRuns > GetHeader()->uiMostItems))
+		{
+			return false;
+		}
+		pasItems = GetRegionItems(ui, &uiItems);
+		for (uiItem = 0; uiItem < uiItems; uiItem++)
+		{
+			uiWhere = (uint8)(pasItems[uiItem].uiWhere >> ITEM_WHERE_SHIFT);
+			uiWhose = pasItems[uiItem].auiWhere[0] | ((uint32)pasItems[uiItem].auiWhere[1] << 16);
+			if ((pasItems[uiItem].uiKind == ITEM_KIND_NONE) || (uiWhere > IW_Carried) || ((uiWhere == IW_Held) && !IsNumberOf(uiWhose, CITY_SECTION_HOLDERS)) ||
+				((uiWhere == IW_Carried) && !IsNumberOf(uiWhose, CITY_SECTION_PEOPLE)))
+			{
+				return false;
+			}
 		}
 	}
 	return true;

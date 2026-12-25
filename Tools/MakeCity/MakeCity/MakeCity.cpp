@@ -34,6 +34,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityReport.h"
+#include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PeoplePictures.h"
 #include "SiberCityLib/PictureScreen.h"
 #include "SiberCityLib/PictureStore.h"
@@ -51,7 +52,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //are read from its folder Finished and anything wrong with them is said; with --paint, the guides, sheets and masks of
 //the first so many pictures still to make are written into it, with Pictures.txt, the list of them all, and the sheets of
 //the buildings' walls.  With --out the
-//city is written as the file the boards run it from (CityFormat.h).
+//city is written as the file the boards run it from (CityFormat.h), with everyone who lives in it as they are at --minute.
 //
 //--screen is for painting many pictures at once: the place round a game cell is written as one picture into the folder
 //Screens, and what's in it is said.  With --cut as well, the file it names is that picture painted, and each picture
@@ -372,6 +373,29 @@ static void PrintHomes(CCityMaker* pcMaker, int32 iMost)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// With everyone in it at the minute that's asked for.  Nobody lives among the kinds of building.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool WriteLivedIn(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptions* psOptions)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	bool					bResult;
+
+	pcPeople = NULL;
+	if (!psOptions->bKinds)
+	{
+		pSimulation = OPMalloc<CCitySimulation>(pcMaker, psOptions->iMinute);
+		pcPeople = pSimulation->GetBehaviour();
+	}
+	bResult = WriteCity(pcMaker, pcStore, pcPeople, psOptions->szOut);
+	printf(bResult ? "%s is written, with %d people\n" : "%s: can't be written\n", psOptions->szOut, (pcPeople != NULL) ? (int)pcPeople->NumWhos() : 0);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool MakeCity(SMakeCityOptions* psOptions)
@@ -437,8 +461,7 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	}
 	if (bResult && (psOptions->szOut != NULL))
 	{
-		bResult = WriteCity(&cMaker, &cStore, psOptions->szOut);
-		printf(bResult ? "%s is written\n" : "%s: can't be written\n", psOptions->szOut);
+		bResult = WriteLivedIn(&cMaker, &cStore, psOptions);
 	}
 	cStore.Kill();
 	cMaker.Kill();

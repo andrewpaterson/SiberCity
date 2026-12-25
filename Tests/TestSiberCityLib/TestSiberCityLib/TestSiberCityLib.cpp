@@ -55,6 +55,7 @@ void TestRoomParts(void);
 void TestRoomFurnisher(void);
 void TestIndoorWays(void);
 void TestCityHomes(void);
+void TestCityPeopleFile(void);
 void TestGroundMaker(void);
 void TestCityRecords(void);
 
@@ -97,6 +98,7 @@ static const STestSuite	gasSuites[] =
 	{"TestRoomFurnisher",	TestRoomFurnisher},
 	{"TestIndoorWays",	TestIndoorWays},
 	{"TestCityHomes",	TestCityHomes},
+	{"TestCityPeopleFile",	TestCityPeopleFile},
 	{"TestGroundMaker",	TestGroundMaker},
 	{"TestCityRecords",	TestCityRecords},
 };

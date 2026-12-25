@@ -75,6 +75,9 @@
     <ClCompile Include="TestCityMap.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityPeopleFile.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityPlanner.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>

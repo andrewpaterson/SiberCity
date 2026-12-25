@@ -224,7 +224,7 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			14
+#define CITY_FILE_VERSION			15
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
@@ -247,6 +247,20 @@ struct SClassBlock
 #define CITY_SECTION_PROPS			16	//Sectors: each region's SCityProp, apart from the region for one to change without the other.
 #define CITY_SECTION_LINES			17	//SCityLine.
 #define CITY_SECTION_STATIONS		18	//SCityStation.
+#define CITY_SECTION_ROOMS			19	//SCityRoom.
+#define CITY_SECTION_HOMES			20	//SCityHome.
+
+//The people (CityPeopleFormat.h).  In a city that nobody lives in yet these have nothing in them.
+#define CITY_SECTION_TIME			21	//SCityTime: when all this is.
+#define CITY_SECTION_LOT_HOMES		22	//SCityLotHomes, by lot.
+#define CITY_SECTION_DWELLINGS		23	//SCityDwelling, a lot's together.
+#define CITY_SECTION_HOUSEHOLDS		24	//SCityHousehold.
+#define CITY_SECTION_PEOPLE			25	//SCityPerson, a household's together.
+#define CITY_SECTION_TIES			26	//SCityTies, by person.
+#define CITY_SECTION_POSTS			27	//SCityPost.
+#define CITY_SECTION_HOLDERS		28	//SItemHolder.
+#define CITY_SECTION_ITEM_INDEX		29	//SCityRegionEntry, as the props': its uiRuns are how many items.
+#define CITY_SECTION_ITEMS			30	//Sectors: each region's SItem.
 
 
 struct SCitySection
@@ -273,7 +287,7 @@ struct SCityHeader
 	uint8		uiPad;
 	uint16		uiLargestRegion;	//The bytes of the longest region, so a place for any of them can be set aside.
 	uint16		uiMostProps;		//In a region.
-	uint16		uiPad2;
+	uint16		uiMostItems;		//The same.
 };
 
 
@@ -395,13 +409,14 @@ struct SCityRoom
 struct SCityHome
 {
 	uint16		uiLot;
-	uint16		uiFirstRoom;	//Its rooms are together.
+	uint16		uiFirstRoom;	//Its rooms are together, with everybody's stairs among them if it has more storeys than one.
 	uint8		uiRooms;
 	uint8		uiKind;			//EHomeKind.
 	uint8		uiBeds;			//How many it's for.
 	uint8		uiStorey;		//Its lowest.
 	uint16		uiPeople;		//How many live there: the simulation's, as is all after.
 	uint16		uiState;
+	uint16		auiPad[2];
 };
 
 
