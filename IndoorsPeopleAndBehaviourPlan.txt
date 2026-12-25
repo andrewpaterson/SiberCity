@@ -71,6 +71,9 @@ These know nothing about who is deciding.
 - An offer is something that can be done: what need it answers and by how much, where it is, and who may take it. Things
   and places make offers, so a new kind of place needs no change to those who use it (1, 6). A place keeps its roles
   (6).
+- An offer that's taken is held (you, 2026-12-25). It's held for whoever chose it from then, before they've got to it,
+  and nobody else is offered it until they've done or given up. A hold runs out if they don't arrive in good time. What
+  serves many, such as a counter, has a queue.
 - Choosing scores the offers against the needs and takes one at random among the best few, so that nobody is mechanical
   (1). Nobody chooses again until what they're doing is finished or a stronger want breaks in, so they don't dither (7).
 - Acts are a short queue of steps. Each has a tidying up that's done if it's broken off, such as putting a thing down
@@ -277,8 +280,6 @@ The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written 
 
 What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
 
-- 3. Nothing says an offer is taken, so two people can go for one seat or one bed. Suggested: an offer that's taken is
-  held for whoever took it until they've done or given up.
 - 4. Nothing says that nearer counts for more in choosing. (1) does it, and warns that weighed too heavily it makes
   people take a poor thing nearby over a good one further off.
 - 5. Rain is named as a reaction and as a reason to run, and no weather is planned.
