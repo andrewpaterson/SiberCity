@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; all of it is designed with the user and agreed, except the styles of each part of a person, which the user is to give
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; how many long and whole bodies
+Waiting on the user: the word to start Part A; the styles of each part of a person; how many long and whole bodies; what's open in behaviour (Part D)
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -58,14 +58,16 @@ SiberCity, and each uses only those before it.
   money is.
 - If the simulation is to run on the boards (F4), layers 1 to 3 have to compile there as well, which limits how they're
   written.
+- "Layer" by itself means one of these four in this part. The nine that the city's file keeps, such as crime, are called
+  the file's layers.
 - ProceduralLib hasn't been read for this. Where each class goes in it is settled when the code is looked at.
 
 Layer 1, in ProceduralLib: support classes for decisions
 
 These know nothing about who is deciding.
 
-- A need is a number. It falls with time or is set from outside, and a low one counts for far more than a middling one
-  (1).
+- A need is a number that says how well it's met, so hunger growing is its number falling. It falls with time or is set
+  from outside, and a low one counts for far more than a middling one (1).
 - An offer is something that can be done: what need it answers and by how much, where it is, and who may take it. Things
   and places make offers, so a new kind of place needs no change to those who use it (1, 6). A place keeps its roles
   (6).
@@ -101,13 +103,15 @@ Layer 2, in ProceduralLib: behaviour up to the level of an animal
 - Being ill or hurt isn't a number. It happens now and then.
 - Age changes how fast each need falls: play for a young child, company for a teen. A baby's are tasks for whoever looks
   after it.
+- The ages are baby, young child, teen, grown and old. They're fixed for now (you, 2026-12-25): nobody is born, grows up
+  or dies, and each date of birth is kept (Part C).
 - Moving and resting: walking, dawdling, running, standing, sitting, crouching and lying. Things can be picked up, held,
   carried and put down.
 - A home is where they sleep and go back to.
 - How ties work:
   - A tie is one's to another and goes one way: who, what kind, how they feel, why, and when they last met. What one
     feels for another may not be returned (3).
-  - The kinds here: family and partner.
+  - The kinds here: family and partner. A family's are there from the start.
   - The feeling is a number from dislike to liking. Avoiding isn't a kind of tie: it's a feeling that's low enough, with
     its reason.
   - The reasons here: for liking, time spent together; for dislike, a quarrel, a fight, a parting.
@@ -120,7 +124,7 @@ Layer 2, in ProceduralLib: behaviour up to the level of an animal
 - The young:
   - A baby is always with someone. Its needs are tasks for whoever looks after it: feeding, changing, putting to sleep.
     It wakes them at night, which costs them sleep.
-  - A young child can be on their own near home while someone of the household is at home (you, 2026-12-25). Anywhere
+  - A young child can be on their own near home while someone of their family is at home (you, 2026-12-25). Anywhere
     further they're taken. Their need to play is the strong one, they run more than they walk, and they're in bed early.
 - Personalities (you, 2026-12-25: people have them, and what they're made of looks good):
   - A personality is eight scales, four here and four in layer 3. On each a person is one way, the other, or neither,
@@ -163,6 +167,7 @@ Layer 3, in ProceduralLib: human behaviour
   - So lives go up and down while they're watched, and nobody has to be born or die for the city to change.
   - The rules are there to keep lives going and to make them differ. Wages, rents and prices are set so that most people
     get by and some don't, and nothing has to balance as a game's would.
+- Money isn't a need. It's a duty, met by work and owed as rent.
 - Chores aren't needs. They come from what a household has run out of: an empty fridge is shopping, a full basket is the
   laundrette.
 - Being ill or hurt sends someone to a clinic.
@@ -195,7 +200,7 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
   - Company: talk, a visit, a bar, a club.
   - Fun: television, an arcade, karaoke, and play for children.
   - Safety: home, a locked door, company, a lit street, a police officer in sight.
-- What sets safety here: the crime layer, the lamps and the hour. The crime layer comes from those who are crooked.
+- What sets safety here: the file's crime layer, the lamps and the hour. That layer comes from those who are crooked.
 - Rooms and things: which room offers what, and which thing is used in which pose (Parts B and C). A bar knows its
   seats, its customers and who's serving.
 - Posts by room: a noodle bar has a cook and a server, an office has clerks, a supervisor and a manager, a machine room
@@ -212,23 +217,49 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
 - What's seen: what's held is one more picture, at the hand. Habits show as a hand to the head, as time in a bar, and as
   debts. The colour someone likes is the bright one in their clothes. Lively people have their fun at a club and an
   arcade, and quiet ones at the television at home.
+- Finding the way: over streets, doors, stairs, lifts, walkways and bridges, buses, the railway and the 41 levels.
+- The numbers: what each kind of home costs in rent, what each post pays, and each price.
+- Making people: the generator gives each a household, a personality, ties, a home, and a post or a school.
+- Who's seen: the area drawn in the viewer says whose acts are worked out.
 - Keeping people: a personality is a few bytes and ties are eight for each of 20,000 people, which is what the boards
   can keep.
 - Watching: one person is followed as they go about, and clicking on them says what they're doing and why, "going to
   work, hungry, avoiding Mira", with their marks beside it (D8).
 
-The steps, all in layer 4 until the layers under them are built:
+The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written yet (see what's open, below):
 
 - D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
 - D2. A day with more in it than work, which comes of the levels above and isn't one timetable for everybody.
 - D3. People use the walkways and covered bridges between buildings. Nobody does yet.
 - D4. Buses stop at their stops, and people wait there, get on and get off.
 - D5. Police cars, ambulances and rubbish trucks parked where they belong.
-- D6. The simulation's rules, for a city that's watched and not played: what sets each layer and what it changes. What
-  the simulation keeps, the nine layers and the lots' and roads' fields, stays as it is until this is planned, and is
-  then changed to suit.
+- D6. The simulation's rules, for a city that's watched and not played: what sets each of the file's layers and what it
+  changes. What the simulation keeps, the file's nine layers and the lots' and roads' fields, stays as it is until this
+  is planned, and is then changed to suit.
 - D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
 - D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them.
+- D9. People ride the railway between stations (E1).
+
+What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
+
+- 1. How a duty weighs against a need or a tie. A post sets hours and a stronger want breaks in, but nothing says how
+  strong a shift is: whether a hungry clerk leaves the desk, or a friend in trouble outweighs work.
+- 2. There's no list of tasks. Acts and poses are listed (Part C), and so is what answers each need, but the tasks
+  between them have one example, eating.
+- 3. Nothing says an offer is taken, so two people can go for one seat or one bed. Suggested: an offer that's taken is
+  held for whoever took it until they've done or given up.
+- 4. Nothing says that nearer counts for more in choosing. (1) does it, and warns that weighed too heavily it makes
+  people take a poor thing nearby over a good one further off.
+- 5. Rain is named as a reaction and as a reason to run, and no weather is planned.
+- 6. Nothing follows a theft or a fight. There are cells and police among the rooms (Part B), and nobody is caught, held
+  or let go.
+- 7. Of the file's nine layers only crime has a job. What sets the others, such as power, water, traffic, pollution and
+  land value, and what they change for people, is D6 and isn't designed.
+- 8. There are no steps for building layers 1 to 3, and the order doesn't say when they're built. They're needed before
+  the first kind of building has any behaviour.
+- 9. How someone without a post finds an empty one.
+- 10. Things that hold things, such as a fridge or a locker (Part B), have no place in the layers, though chores come
+  from what a household has run out of.
 
 Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in part, and 9 only in summary:
 
