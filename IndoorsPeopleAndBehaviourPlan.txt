@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 6 and 7
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -523,8 +523,21 @@ Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in
 Part E: the city's layout
 -------------------------
 
-- E1. A river or canal, a railway and a raised motorway, each cut before the large blocks are (question 5). They move
-  every street, so the longer they're left the more is done again.
+- E1. A river or canal, a railway and a raised motorway, all three (you, 2026-12-25), each cut before the large blocks
+  are and before anything indoors is started, as they move every street.
+
+What each might be (mine, to be agreed):
+
+- The railway is raised on a viaduct between the buildings, with three or four stations whose platforms are above the
+  street and reached by stairs. Trains run both ways and keep to the left. People ride between stations to a job that's
+  far off, and nobody comes from outside the city yet. The arches under it hold workshops and stalls.
+- The water is a canal with concrete banks, which suits the grid and the look better than a river's curves. It has road
+  bridges and footbridges, a dock with warehouses and cranes, and barges tied up.
+- Water has to be level, and the ground is to rise and fall by 14 m (A2). So the canal runs along the lowest ground, or
+  has locks.
+- The motorway is raised on piers, with slip roads down to the streets in two places. Nobody walks on it. Under it are
+  shacks, stalls, depots and parked vehicles.
+- Where they cross, the railway goes over the canal and the motorway over both.
 - E2. The city's size will change later. It's a number in the file's header and nothing is built around it.
 
 Part F: the boards
@@ -551,8 +564,6 @@ Questions
 
 The option recommended is (a).
 
-- 5. The river, the railway and the motorway. (a) decide now which are wanted and cut them before Part B, so that
-  nothing indoors is done twice; (b) leave them for later; (c) none of them.
 - 6. The order. (a) A, then B, C and D together, a kind of building at a time, homes first, so that each is finished and
   can be looked at; (b) a part at a time, in the order they're written.
 - 7. The limit on generations. (a) what's left of the first round's 2,500; (b) a limit of its own for this plan.
