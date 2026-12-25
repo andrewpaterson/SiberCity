@@ -265,8 +265,8 @@ How they're drawn (mine, to be agreed):
   head and clothes. It has split bodies only, a few tops and middles, with every pose.
 - A teen is drawn on the two grown builds, with heads and clothes of their own, as a school uniform or a jacket too big.
   At this size it's clothes and what they do that say how old someone is.
-- Old people aren't in this yet. Suggested: the grown builds with heads and clothes of their own, and dawdling for their
-  walk.
+- Old people are in (you, 2026-12-25). They're drawn on the grown builds with heads and clothes of their own, and
+  dawdling is their walk. No new build and no new pose.
 - Nobody but a grown person is ever drawn naked. A child's or a teen's washing is behind a shut door or a curtain and
   isn't seen.
 
@@ -486,6 +486,9 @@ Children in what people do (mine, to be agreed):
 - A teen goes about alone. School is their work. After it they hang about in arcades and on corners, leaning and
   dawdling, in groups. They've pocket money and no rent, they're due home by a time, and friends and enemies matter to
   them most.
+- Old people (you, 2026-12-25) are retired: no post, and a pension comes in to the household where a wage would. They're
+  at home in the day, so flats aren't empty in working hours. They sit on benches, go to the shops and the clinic, and
+  look after grandchildren. Safety weighs more with them, so they're in early.
 - For a grown person, looking after children is a duty that competes with work. Some work fewer hours or not at all, and
   a nursery costs money.
 - What the city needs for them: nurseries, a school for children and one for teens, playgrounds, a children's clinic, a
