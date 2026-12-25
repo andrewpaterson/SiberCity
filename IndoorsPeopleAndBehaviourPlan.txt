@@ -389,7 +389,7 @@ Needs (you, 2026-12-25): the six below are kept, and safety is added. Each is a 
 - Fun: television, an arcade, karaoke, and play for children.
 - Safety: home, a locked door, company, a lit street, a police officer in sight.
 
-How safety works (mine, to be agreed):
+How safety works (mine, agreed by you 2026-12-25):
 
 - It doesn't fall with time as the other six do. It's set by where someone is and who's there: the crime layer, the
   dark, an empty street, a late hour, a fight, a stranger in their home, or the person they avoid coming near.
@@ -403,6 +403,28 @@ How safety works (mine, to be agreed):
   is the laundrette.
 - Age changes how fast each falls: play for a young child, company for a teen. A baby's are tasks for whoever looks
   after it.
+
+Personalities (you, 2026-12-25: people have them; what they're made of is mine, to be agreed):
+
+- A personality is eight scales. On each a person is one way, the other, or neither, and most are neither on most. So a
+  person has two or three marks that can be said in a few words: a bold, tidy night owl.
+- Each scale changes something that's seen:
+  - Sociable or solitary: how fast company falls, how many they go about with, whether they talk to strangers.
+  - Bold or timid: how much safety weighs, so which way they go, how late they're out, and whether they stand or run.
+  - Lively or quiet: how fast fun falls and where it's had, a club and an arcade or television at home.
+  - Tidy or slovenly: how soon they wash and do chores, and how much clutter is in their home.
+  - Driven or idle: early to work and late to leave, or dawdling there and leaning about when there.
+  - Thrifty or free with money: eating at home or out, and whether they run up debts.
+  - Calm or hot-tempered: how fast a tie sours, and whether a quarrel becomes a fight.
+  - Honest or crooked: whether they steal when money is short. It's where the crime layer comes from.
+- Three things that aren't scales:
+  - Early bird or night owl: the hours their tiredness keeps, which gives the city its night.
+  - Habits, each had or not: smoking, drinking, gambling. They show as a hand to the head, as time in a bar, and as
+    debts.
+  - Likes: a place to eat, a kind of fun and a colour, which is the bright one in their clothes.
+- They're made at random when a person is, with those in a family a little alike.
+- A scale is 2 bits, so a personality is a few bytes for each of 20,000 people, which the boards can keep.
+- Clicking on a person shows their marks beside what they're doing and why (D8).
 
 Children in what people do (mine, to be agreed):
 
