@@ -79,6 +79,7 @@ enum EInsideFinish
 	IF_Tiles,
 	IF_Concrete,
 	IF_Sheet,
+	IF_Partition,	//An office's, glass above and steel below.
 
 	IF_Max,
 };
@@ -93,6 +94,7 @@ enum EInsideFloor
 	IL_Concrete,
 	IL_Patterned,	//Carpet.
 	IL_Lino,
+	IL_Raised,		//Tiles with the cables under them.
 
 	IL_Max,
 };

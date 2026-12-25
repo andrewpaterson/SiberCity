@@ -1219,7 +1219,8 @@ bool CCityFile::IsHolderOrNone(uint32 uiHolder) { return (uiHolder == ITEM_NONE)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every room is in the city, and a home's are its own or everybody's.
+// Every room is in the city, and a home's are its own or everybody's, with
+// none of its own left out.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityFile::AreHomesGood(void)
@@ -1256,6 +1257,14 @@ bool CCityFile::AreHomesGood(void)
 			{
 				return false;
 			}
+		}
+	}
+	for (ui = 0; ui < uiRooms; ui++)
+	{
+		uiHome = psRoom[ui].uiHome;
+		if ((uiHome != CITY_NONE) && ((ui < psHome[uiHome].uiFirstRoom) || (ui >= (uint32)psHome[uiHome].uiFirstRoom + psHome[uiHome].uiRooms)))
+		{
+			return false;
 		}
 	}
 	return true;

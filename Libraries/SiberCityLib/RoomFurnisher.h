@@ -34,6 +34,10 @@ enum EFurnishing
 	FU_Middle,		//Out in the room, all of it that's more than a game cell too.
 	FU_Before,		//In front of the last thing, with room to get by.
 	FU_Seat,		//Up against the last thing, facing it: at each side of a table, or the front of a desk.
+	FU_Across,		//The same, on the far side of a desk from its own seat.
+	FU_Manned,		//A counter a little out from a wall, with a seat behind it.
+	FU_Rows,		//In rows across the room, uiMost of 100 of the places there are.
+	FU_DeskRows,	//The same, with a seat to each.
 };
 
 
@@ -41,7 +45,7 @@ enum EFurnishing
 struct SFurnishing
 {
 	uint8			uiRoom;		//ERoomKind.
-	uint16			uiHomes;	//A bit for each EHomeKind that has it, or 0 for them all.
+	uint32			uiHomes;	//A bit for each EHomeKind that has it, or 0 for them all.
 	uint16			uiProp;
 	EFurnishing		eHow;
 	uint8			uiChance;	//Of 100.
@@ -84,6 +88,7 @@ protected:
 	CRoomFloor						mcFloor;
 	CRandom							mcRandom;		//Each room's is by its place.
 	CArrayTemplate<SFurnished>		masThings;		//The room's.
+	SFurnished						msAt;			//The last of them that isn't a seat.
 	CArrayTemplate<SFurnishPlace>	masPlaces;		//Where the next may go, the best first.
 	size							muiThings;		//All that have been put.
 
@@ -101,7 +106,8 @@ protected:
 	bool			PutBed(uint16 uiProp);
 	void			PutKind(const SFurnishing* psKind);
 	bool			PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed);
-	int32			PutSeats(uint16 uiProp, int32 iMost);
+	int32			PutSeats(uint16 uiProp, int32 iMost, bool bAcross);
+	void			PutRows(uint16 uiProp, int32 iShare, bool bDesks);
 
 	void			FindPlaces(uint16 uiProp, EFurnishing eHow);
 	void			FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y, ECitySide eSide);

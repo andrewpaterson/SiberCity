@@ -143,7 +143,7 @@ SRoomSpot* CCityHomes::GetSpot(uint32 uiSpot) { return masSpots.Get((size)uiSpot
 //////////////////////////////////////////////////////////////////////////
 bool IsSleepersKind(uint8 uiKind)
 {
-	return (uiKind == HK_Pods) || (uiKind == HK_Dormitory);
+	return (uiKind == HK_Pods) || (uiKind == HK_Dormitory) || (uiKind == HK_Squat);
 }
 
 
@@ -207,7 +207,7 @@ void CCityHomes::MakeLot(size uiLot, CArrayTemplate<uint16>* pauiShared)
 	uiFirst = masAreas.NumElements();
 	for (ui = psLot->uiFirstHome; ui < (size)psLot->uiFirstHome + psLot->uiHomes; ui++)
 	{
-		if (!IsReached(mpcCity->mcRooms.GetHome(ui)))
+		if (!IsHomeKind(mpcCity->mcRooms.GetHome(ui)->uiKind) || !IsReached(mpcCity->mcRooms.GetHome(ui)))
 		{
 			continue;
 		}
@@ -533,6 +533,7 @@ void CCityHomes::AddMainFloor(void)
 		case RK_OpenPlan:
 		case RK_Studio:
 		case RK_Shack:
+		case RK_Squat:
 			iWorth += 2000;
 			break;
 		case RK_SharedKitchen:

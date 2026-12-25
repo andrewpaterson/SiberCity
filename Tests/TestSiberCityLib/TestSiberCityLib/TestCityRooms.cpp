@@ -230,6 +230,7 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 	size				ui;
 	size				uiRoom;
 	int32				iUnreached;
+	int32				iFirmBeds;
 	int32				iNoBeds;
 	int32				iNoSleep;
 	int32				iNoBath;
@@ -256,6 +257,7 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 	}
 	AssertInt(0, iUnreached);
 
+	iFirmBeds = 0;
 	iNoBeds = 0;
 	iNoSleep = 0;
 	iNoBath = 0;
@@ -265,27 +267,35 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 	{
 		psHome = cRooms.GetHome(ui);
 		aiHomes[psHome->uiKind]++;
+		if (!IsHomeKind(psHome->uiKind))
+		{
+			iFirmBeds += psHome->uiBeds;
+			continue;
+		}
 		memset(aiKinds, 0, sizeof(aiKinds));
 		for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
 		{
 			aiKinds[(cRooms.GetRoom(uiRoom)->uiHome == ui) ? cRooms.GetRoom(uiRoom)->uiKind : RK_None]++;
 		}
 		iNoBeds += (psHome->uiBeds == 0) ? 1 : 0;
-		iNoSleep += (aiKinds[RK_Bedroom] + aiKinds[RK_Studio] + aiKinds[RK_OpenPlan] + aiKinds[RK_Shack] + aiKinds[RK_Pods] + aiKinds[RK_Bunks] == 0) ? 1 : 0;
-		if ((psHome->uiKind != HK_Shack) && (psHome->uiKind != HK_Pods) && (psHome->uiKind != HK_Dormitory))
+		iNoSleep += (aiKinds[RK_Bedroom] + aiKinds[RK_Studio] + aiKinds[RK_OpenPlan] + aiKinds[RK_Shack] + aiKinds[RK_Pods] + aiKinds[RK_Bunks] + aiKinds[RK_Squat] == 0) ? 1 : 0;
+		if ((psHome->uiKind != HK_Squat) && (psHome->uiKind != HK_Shack) && (psHome->uiKind != HK_Pods) && (psHome->uiKind != HK_Dormitory))
 		{
 			iNoBath += (aiKinds[RK_Bathroom] == 0) ? 1 : 0;
 			iNoKitchen += (aiKinds[RK_Kitchen] + aiKinds[RK_SharedKitchen] + aiKinds[RK_Studio] + aiKinds[RK_OpenPlan] == 0) ? 1 : 0;
 		}
 	}
+	AssertInt(0, iFirmBeds);
 	AssertInt(0, iNoBeds);
 	AssertInt(0, iNoSleep);
 	AssertInt(0, iNoBath);
 	AssertInt(0, iNoKitchen);
-	for (i = HK_None + 1; i < HK_Max; i++)
+	for (i = HK_Shack; i < HK_Firm; i++)
 	{
 		AssertTrue(aiHomes[i] >= 5);
 	}
+	AssertTrue(aiHomes[HK_Firm] >= 5);
+	AssertTrue(aiHomes[HK_Agency] >= 1);
 
 	iTiny = 0;
 	for (ui = 0; ui < cRooms.NumRooms(); ui++)

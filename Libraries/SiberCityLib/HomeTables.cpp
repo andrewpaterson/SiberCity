@@ -27,6 +27,7 @@ const SHomeTerms	gasHomeTerms[HK_Max] =
 {
 	//Rung.	Rent.	Each.	Wages.			Jobless.	Weeks.	Least.
 	{0,		0,		false,	0,		0,		0,			0,		0},
+	{0,		0,		false,	25,		60,		60,			0,		5},		//Squat.
 	{0,		0,		false,	30,		75,		45,			0,		10},	//Shack.
 	{1,		70,		false,	60,		100,	14,			5,		20},	//Pod.
 	{1,		60,		false,	60,		95,		9,			5,		20},	//Dormitory.

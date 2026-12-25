@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5)
-Next: offices: their rooms and what stands in them, posts found and lost, squats; then shops and food, then works and the city's own
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them (B1, B2, B4, B5)
+Next: offices, whose rooms are furnished but not worked in yet: posts at real desks and machines, found and lost, shifts, squatters, the employment office; then shops and food, then works and the city's own
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -752,6 +752,13 @@ What follows from the list (mine, agreed by you 2026-12-25):
   - Seed 1 has 13,000 rooms and 4,500 homes for 15,000 people, by how many beds there are and not by the floor.
   - Windows are lit a room at a time.
   - `MakeCity --rooms x,y,storey` writes out a storey's plan in letters.
+  Built for offices and data halls 2026-12-25:
+  - The ground floor has reception, toilets, canteen, boiler, bins, post room and archive, then offices. The employment
+    office is on the ground floor of about one office building in eight.
+  - A storey above is cut into rooms off a corridor for offices, management or one-room agencies, or is one big floor
+    with small rooms beside the stair: open plan, terminal pool, telephone exchange, machines or a squat.
+  - What's let to one firm is a run of rooms, kept as a home is but with nobody living there. Seed 1 has about 220 firms,
+    57 computer bureaux, 5 exchanges, 29 agencies and 14 squats.
 - B2. What stands in each kind of room, placed by the room and not in rows across the storey. Built for homes 2026-12-25:
   - `CRoomFurnisher` has a table of what each kind of room in each kind of home has. A thing goes against a wall, in a
     corner, beside or facing the last one, out in the middle, or drawn up to a table or a desk.
@@ -759,6 +766,9 @@ What follows from the list (mine, agreed by you 2026-12-25):
     Nothing is put where it would shut off a door or anything that's used.
   - A home is for as many as its beds sleep, once they've been put in it.
   - Seed 1 has about 65,000 things in its rooms, and 73 kinds of them are new.
+  Built for offices 2026-12-25: desks and machines stand in every other row of a room, all facing one way, with gaps to
+  walk through; a counter stands out from its wall with a seat behind it. Seed 1 has about 91,000 things in its rooms now,
+  of which 53 kinds are new for offices.
 - B3. A game cell with a wall on a near side has no props now, as the floor and the wall are one picture and a prop
   would be drawn over the wall. Rooms make many more of those cells. Such a picture is cut into a back and a front, with
   nothing painted again. Built 2026-12-25 (`RoomParts`): the walls nearest whoever's looking are drawn again over what
@@ -770,11 +780,13 @@ What follows from the list (mine, agreed by you 2026-12-25):
     faces its room. A floor is a ground like the street's.
   - The inside of an outside wall is its building's lining, plaster, concrete or steel, so no pattern is added for it. A
     lit window is dark from inside, as it's night out there.
+  - Offices added a glazed partition and a machine room's raised floor, 1 generation, on a second sheet.
 - B5. Indoor props: the desks, chairs, bunks, shelves and machines there are, painted, and new ones for the new rooms.
   Bulky mid-70s electronics matter most here: terminals, mainframes, tape drives, printers. Made as the outdoor ones
   were, from the models in `scripts/propmodels`, each painted from a guide for 1 generation. Homes' are done 2026-12-25
   (`homes.py`): 7 generations for all of them, as a sheet has up to 17 things on it. The city's file was version 14 then, as
-  the numbers of what hangs on walls had moved.
+  the numbers of what hangs on walls had moved. Offices' are done 2026-12-25 (`offices.py`): 9 generations, two of them
+  for sheets that came back as the wrong stuff. The file is version 16, as rooms' and homes' kinds are numbered anew.
 
 Part C: people, the star of the project (you, 2026-12-25)
 ---------------------------------------------------------
@@ -965,6 +977,7 @@ Generations
 - People are the unknown. The styles are known now: for each grown build six tops in five arms, six middles in eight
   legs, five lower legs, and five long or whole bodies in twenty-four poses; twelve heads and five packs; a child's
   build, the naked body and a baby. What a part in all its poses costs isn't known until one has been made.
+- Offices' rooms cost 10, so 27 of the 2,447 are spent in all.
 - What homes cost, as the first kind of building, is counted and told to you, with whether the rest fits.
 
 Questions

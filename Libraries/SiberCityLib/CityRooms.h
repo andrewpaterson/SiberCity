@@ -126,5 +126,8 @@ extern const SRoomKind		gasRoomKinds[RK_Max];
 extern const char* const	gaszHomeNames[HK_Max];
 
 
+bool	IsHomeKind(uint8 uiKind);
+
+
 #endif // __CITY_ROOMS_H__
 

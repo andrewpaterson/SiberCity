@@ -1,7 +1,7 @@
 # What the walls and the floors of rooms are painted with.
-# insides.py sheet <strip.png> : "painted/insides guide.png", every piece on one sheet to paint under a strip of the look.
-# insides.py finish            : Pictures/Insides/<kind>.png, a game cell of wall a storey high, 40 by 96, and
-#                                Pictures/Grounds/<kind>.png, a game cell of floor, 80 by 40, from "painted/insides painted.png" and the
+# insides.py sheet <n> <strip.png> : "painted/insides <n> guide.png", the pieces of sheet n to paint under a strip of the look.
+# insides.py finish                : Pictures/Insides/<kind>.png, a game cell of wall a storey high, 40 by 96, and
+#                                Pictures/Grounds/<kind>.png, a game cell of floor, 80 by 40, from "painted/insides <n> painted.png" and the
 #                                pieces as they were drawn.
 import os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__)) + "/"
@@ -54,6 +54,15 @@ def sheet(x, y):
     return ((62, 78, 84), (78, 94, 98), (88, 104, 106), (78, 94, 98), (56, 70, 76))[x % 5]
 
 
+def glazed(x, y):
+    if y >= 78: return (40, 48, 50)
+    if x in (0, 39) or y in (0, 1, 47, 48): return (128, 138, 130) if y != 48 and x != 39 else (64, 74, 74)
+    if y > 48: return (96, 80, 58) if x % 13 else (66, 54, 42)
+    if y < 15: return (46, 54, 54) if y % 3 == 2 else (142, 140, 120)
+    if x in (19, 20): return (118, 128, 120)
+    return (78, 110, 112) if (x + y) % 34 in (3, 4, 5, 9) else (40, 62, 68)
+
+
 def door(x, y):
     """From the head down; the middle 20 columns are the door."""
     u = x - 10
@@ -79,10 +88,15 @@ def floors():
         "wooden floor": wood,
         "floor tile": lambda u, v: (58, 70, 70) if u % 2 < .14 or v % 2 < .14 else ((112, 126, 118) if (int(u) // 2 + int(v) // 2) % 2 else (92, 108, 104)),
         "kitchen lino": lambda u, v: (142, 126, 88) if (int(u) + int(v)) % 2 else (96, 80, 58),
-        "bare floor": lambda u, v: (58, 66, 66) if u % 8 < .16 or v % 8 < .16 else (82, 92, 90)}
+        "bare floor": lambda u, v: (58, 66, 66) if u % 8 < .16 or v % 8 < .16 else (82, 92, 90),
+        "raised floor tile": lambda u, v: (54, 64, 66) if u % 4 < .16 or v % 4 < .16 else ((66, 78, 80) if int(u) % 4 == 2 and int(v) % 4 == 1 and (u * 4) % 2 < 1 else (128, 140, 134))}
 
 
-WALLS = {"painted plaster": plaster, "wall panelling": panel, "wall tiles": tiles, "bare concrete wall": concrete, "steel partition": sheet, "inside door": door}
+WALLS = {"painted plaster": plaster, "wall panelling": panel, "wall tiles": tiles, "bare concrete wall": concrete, "steel partition": sheet, "inside door": door, "glazed partition": glazed}
+
+#What's on each sheet: at most six walls, then at most six floors.
+SHEETS = [(("painted plaster", "wall panelling", "wall tiles", "bare concrete wall", "steel partition", "inside door"), ("carpet", "patterned carpet", "wooden floor", "floor tile", "kitchen lino", "bare floor")),
+          (("glazed partition",), ("raised floor tile",))]
 
 
 def where(i): return (4 + i * 42, 32) if i < 6 else (4 + (i - 6) % 3 * 84, 136 + (i - 6) // 3 * 48)
@@ -95,32 +109,30 @@ def fine(x, y):
     return (u, v) if 0 <= u < 8 and 0 <= v < 8 else None
 
 
-def pieces():
-    """[(name, {(x, y): colour})]"""
-    o = []
-    for n, f in WALLS.items():
-        g = noise(n, .05); o.append((n, {(x, y): g(f(x, y)) for y in range(FLOOR) for x in range(W)}))
-    for n, f in floors().items():
-        g = noise(n, .05); o.append((n, {(x, y): g(f(*fine(x, y))) for y in range(FH) for x in range(FW) if fine(x, y)}))
+def pieces(n):
+    """[(name, whether it's a wall, where on its sheet, {(x, y): colour})]"""
+    o = []; f = floors()
+    for i, k in enumerate(SHEETS[n - 1][0]):
+        g = noise(k, .05); o.append((k, True, where(i), {(x, y): g(WALLS[k](x, y)) for y in range(FLOOR) for x in range(W)}))
+    for i, k in enumerate(SHEETS[n - 1][1]):
+        g = noise(k, .05); o.append((k, False, where(6 + i), {(x, y): g(f[k](*fine(x, y))) for y in range(FH) for x in range(FW) if fine(x, y)}))
     return o
 
 
-def sheet_of(strip):
+def sheet_of(n, strip):
     st = reada(strip); page = [[BACK + (255,)] * 256 for _ in range(256)]
     for y in range(28):
         for x in range(256): page[y][x] = tuple(st[y][x % len(st[0])][:3]) + (255,)
-    for i, (n, p) in enumerate(pieces()):
-        X, Y = where(i)
+    for _, _, (X, Y), p in pieces(n):
         for (x, y), c in p.items(): page[Y + y][X + x] = c + (255,)
-    writea(HERE + "painted/insides guide.png", page)
+    writea(HERE + "painted/insides %d guide.png" % n, page)
 
 
-def finish(weight=.65):
-    f = HERE + "painted/insides painted.png"
+def finish(n, weight=.65):
+    f = HERE + "painted/insides %d painted.png" % n
     r = reada(f) if os.path.exists(f) else None
     os.makedirs(PIC + "Insides", exist_ok=True)
-    for i, (n, p) in enumerate(pieces()):
-        X, Y = where(i); wall = i < 6
+    for k, wall, (X, Y), p in pieces(n):
         w, h = (W, H) if wall else (FW, FH)
 
         def at(x, y):
@@ -129,17 +141,18 @@ def finish(weight=.65):
             #The edges are as they were drawn, so that one game cell's meet the next's.
             if wall: e = min(x, W - 1 - x) / 4
             else: u, v = fine(x, y); e = min(u, v, 8 - u, 8 - v) / .8
-            k = weight * min(1, e)
-            return tuple(int(a * k + b * (1 - k)) for a, b in zip(r[Y + y][X + x][:3], c))
+            t = weight * min(1, e)
+            return tuple(int(a * t + b * (1 - t)) for a, b in zip(r[Y + y][X + x][:3], c))
         o = [[(0, 0, 0, 255)] * w for _ in range(h)]
         for y in range(h):
             for x in range(w):
                 q = (x, min(y, FLOOR - 1)) if wall else ((x, y) if (x, y) in p else ((x + FW // 2) % FW, (y + FH // 2) % FH))
                 o[y][x] = at(*q) + (255,)
-        writea(PIC + ("Insides/" if wall else "Grounds/") + n + ".png", o)
-    print("done")
+        writea(PIC + ("Insides/" if wall else "Grounds/") + k + ".png", o)
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "finish": finish()
-    else: sheet_of(sys.argv[2])
+    if sys.argv[1] == "finish":
+        for n in range(1, len(SHEETS) + 1): finish(n)
+        print("done")
+    else: sheet_of(int(sys.argv[2]), sys.argv[3])

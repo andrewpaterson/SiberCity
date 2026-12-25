@@ -26,8 +26,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOOR_HEAD_Z			3
 
 
-static const uint16	gauiFinishKinds[IF_Max] = {FK_InsidePlaster, FK_InsidePanel, FK_InsideTile, FK_InsideConcrete, FK_InsideSheet};
-static const uint16	gauiFloorKinds[IL_Max] = {FK_Air, FK_Carpet, FK_WoodenFloor, FK_FloorTile, FK_BareFloor, FK_PatternedCarpet, FK_Lino};
+static const uint16	gauiFinishKinds[IF_Max] = {FK_InsidePlaster, FK_InsidePanel, FK_InsideTile, FK_InsideConcrete, FK_InsideSheet, FK_InsidePartition};
+static const uint16	gauiFloorKinds[IL_Max] = {FK_Air, FK_Carpet, FK_WoodenFloor, FK_FloorTile, FK_BareFloor, FK_PatternedCarpet, FK_Lino, FK_RaisedFloorTile};
 
 
 const SBuildingStyle	gasBuildingStyles[BS_Max] =

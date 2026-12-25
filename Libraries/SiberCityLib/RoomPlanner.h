@@ -50,6 +50,16 @@ enum EStoreyPlan
 	SP_Dormitory,
 	SP_Shanty,		//A home for each part that's by itself.
 	SP_House,		//One home, or one for every few storeys, round its own stair.
+
+	SP_OfficeGround,	//What's everybody's in an office building, and some offices.
+	SP_Offices,		//Closed: a desk or two to a room.
+	SP_Management,
+	SP_Agencies,	//Over shops: one-room firms.
+	SP_OpenOffice,	//One big room with a few small ones by the stair, as are the rest.
+	SP_Terminals,
+	SP_Exchange,
+	SP_Squat,
+	SP_Machines,
 };
 
 
@@ -59,6 +69,17 @@ struct SPlanRoom
 	uint8			uiKind;		//ERoomKind.
 	uint16			uiHome;		//The city's.  CITY_NONE for everybody's.
 	bool			bReached;	//There's a door on the way to it.
+};
+
+
+//One of the rooms that a storey of offices has, in the order they're cut.  A firm's come after everybody's.
+struct SOfficeRoom
+{
+	uint8			uiPlan;		//EStoreyPlan.
+	uint8			uiRoom;		//ERoomKind.
+	uint8			uiWide;		//Game cells.
+	uint8			uiChance;	//Of 100.
+	bool			bFirm;
 };
 
 
@@ -76,12 +97,15 @@ struct SPlanStrip
 };
 
 
-//Divides the storeys of buildings that people live in into rooms, once the buildings' shapes and doors are known.
+//Divides the storeys of buildings that people live in, and offices, into rooms, once the buildings' shapes and doors are
+//known.
 //
 //Each storey is a way and what's beside it.  The way goes round the stair, along the building, to the doors at the ground
 //and wherever else it's needed for no room to be far from it.  Beside it are strips that are cut into flats, and each
 //flat into rooms: its bathroom and kitchen by the way, and the rooms that want windows behind them.  What's left over
 //goes to the room it's beside.
+//
+//Offices are cut a room at a time, or are one big room round the stair with small ones against its corridor.
 class CRoomPlanner
 {
 protected:
@@ -106,6 +130,7 @@ protected:
 	int32						miHouseStorey;	//Of the house's own, and
 	int32						miHouseStoreys;	//how many of them it has.
 	bool						mbHouseBath;	//Its bathroom's been made.
+	uint16						muiFirm;		//Whose rooms are being cut.  CITY_NONE if it has none yet.
 	uint16						mauiCells[PLAN_SIDE * PLAN_SIDE];	//EPlanCell, x + y * PLAN_SIDE from the lot's north west.
 	CArrayTemplate<SPlanRoom>	masRooms;
 
@@ -118,6 +143,7 @@ public:
 
 protected:
 	EStoreyPlan		PickPlan(int32 iStorey);
+	EStoreyPlan		PickOfficePlan(int32 iStorey);
 	void			PlanUnit(int32 iUnit);
 	void			PlanStorey(void);
 
@@ -126,12 +152,16 @@ protected:
 	SBuiltCell*		GetBuilt(int32 x, int32 y);
 	bool			IsRoof(int32 x, int32 y);
 	bool			IsHouse(void);
+	bool			IsOffices(void);
+	bool			IsWideOpen(void);
+	int32			GetReach(void);
 
 	void			LoadStorey(void);
 	void			MakeWays(void);
 	bool			Connect(SInt32Vec2 sTo);
 	SInt32Vec2		GetFrontDoor(void);
-	void			RunWay(SInt32Vec2 sFrom, SInt32Vec2 sStep);
+	void			MakeReception(SInt32Vec2 sDoor);
+	void			RunWay(SInt32Vec2 sFrom, SInt32Vec2 sStep, int32 iMost);
 	bool			AddWay(int32 iReach);
 	bool			IsNearWay(int32 x, int32 y, int32 iReach);
 	int32			CountNear(SInt32Vec2 sWay, SInt32Vec2 sStep, int32 iReach);
@@ -147,6 +177,13 @@ protected:
 	void			FillRoom(SPlanStrip* psStrip, int32 iFrom, int32 iTo, int32 iBack, int32 iBackTo, uint16 uiRoom);
 	int32			GetDepth(SPlanStrip* psStrip, int32 iFrom, int32 iWide);
 	EHomeKind		PickFlat(int32 iWide, int32 iDeep, int32* piWide);
+	void			CutOffices(void);
+	void			CutOffice(SPlanStrip* psStrip, int32 iFrom, int32 iWide);
+	void			CutBesideBig(void);
+	ERoomKind		GetBigRoom(void);
+	void			FillRest(void);
+	bool			IsOfficeRoom(const SOfficeRoom* psRoom);
+	uint16			GetFirm(void);
 	uint16			AddRoom(ERoomKind eKind, uint16 uiHome);
 	uint16			AddHome(EHomeKind eKind, int32 iBeds);
 

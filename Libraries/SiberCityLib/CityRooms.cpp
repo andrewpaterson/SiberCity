@@ -46,12 +46,34 @@ const SRoomKind	gasRoomKinds[RK_Max] =
 	{"store",			's',	IF_Concrete,	IL_Concrete,	7,	false},
 	{"bin room",		'b',	IF_Concrete,	IL_Concrete,	7,	false},
 	{"boiler room",		'o',	IF_Concrete,	IL_Concrete,	7,	false},
+	{"reception",		' ',	IF_Panels,		IL_Tile,		0,	true},
+	{"toilets",			'W',	IF_Tiles,		IL_Tile,		6,	false},
+	{"canteen",			'C',	IF_Tiles,		IL_Lino,		2,	true},
+	{"employment office",	'E',	IF_Plaster,		IL_Lino,		2,	true},
+	{"post room",		'p',	IF_Sheet,		IL_Concrete,	5,	false},
+	{"archive",			'a',	IF_Sheet,		IL_Concrete,	6,	false},
+	{"office",			'F',	IF_Partition,	IL_Carpet,		4,	true},
+	{"open-plan office",	'O',	IF_Plaster,		IL_Carpet,		1,	true},
+	{"meeting room",	'm',	IF_Partition,	IL_Carpet,		5,	true},
+	{"terminal pool",	'T',	IF_Plaster,		IL_Carpet,		1,	true},
+	{"supervisor's box",	'v',	IF_Partition,	IL_Carpet,		5,	true},
+	{"secretary's room",	'y',	IF_Panels,		IL_Carpet,		1,	true},
+	{"manager's office",	'M',	IF_Panels,		IL_Patterned,	5,	true},
+	{"boardroom",		'D',	IF_Panels,		IL_Patterned,	4,	true},
+	{"machine room",	'X',	IF_Sheet,		IL_Raised,		1,	false},
+	{"tape library",	't',	IF_Sheet,		IL_Raised,		4,	false},
+	{"printer room",	'r',	IF_Partition,	IL_Raised,		4,	false},
+	{"operators' room",	'c',	IF_Partition,	IL_Raised,		2,	false},
+	{"telephone exchange",	'x',	IF_Sheet,		IL_Raised,		1,	false},
+	{"agency",			'A',	IF_Panels,		IL_Wood,		1,	true},
+	{"squat",			'q',	IF_Plaster,		IL_Concrete,	1,	true},
 };
 
 
 const char* const	gaszHomeNames[HK_Max] =
 {
 	"none",
+	"squats",
 	"shacks",
 	"pod rooms",
 	"bunk rooms",
@@ -64,7 +86,19 @@ const char* const	gaszHomeNames[HK_Max] =
 	"houses",
 	"open-plan homes",
 	"penthouses",
+	"firms",
+	"computer bureaux",
+	"telephone exchanges",
+	"agencies",
 };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's lived in, and not a firm.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsHomeKind(uint8 uiKind) { return (uiKind > HK_None) && (uiKind < HK_Firm); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -295,7 +329,7 @@ int32 CCityRooms::CountPeople(size uiLot)
 	iPeople = 0;
 	for (ui = 0; (psLot->uiFirstCell != UINT32_MAX) && (ui < psLot->uiHomes); ui++)
 	{
-		iPeople += masHomes.Get(psLot->uiFirstHome + ui)->uiBeds;
+		iPeople += IsHomeKind(masHomes.Get(psLot->uiFirstHome + ui)->uiKind) ? masHomes.Get(psLot->uiFirstHome + ui)->uiBeds : 0;
 	}
 	return iPeople;
 }
@@ -353,7 +387,7 @@ void CCityRooms::Report(CChars* pszDest)
 	for (ui = 0; ui < masHomes.NumElements(); ui++)
 	{
 		aiHomes[masHomes.Get(ui)->uiKind]++;
-		iPeople += masHomes.Get(ui)->uiBeds;
+		iPeople += IsHomeKind(masHomes.Get(ui)->uiKind) ? masHomes.Get(ui)->uiBeds : 0;
 	}
 	pszDest->Append((uint64)masRooms.NumElements())->Append(" rooms, and ")->Append((uint64)masHomes.NumElements())->Append(" homes for ")->Append(iPeople)->Append(" people:");
 	for (ui = 1; ui < HK_Max; ui++)

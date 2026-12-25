@@ -324,6 +324,7 @@ enum EFineKind
 	FK_PatternedCarpet,
 	FK_Lino,
 	FK_BareFloor,
+	FK_InsidePartition,
 
 	FK_Max,
 };

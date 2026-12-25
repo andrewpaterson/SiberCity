@@ -86,7 +86,7 @@ static void TestRoomFurnisherBeds(void)
 	{
 		psHome = cMaker.mcRooms.GetHome(ui);
 		iShort += (CountBeds(&cMaker, psHome) < psHome->uiBeds) ? 1 : 0;
-		iNone += (psHome->uiBeds == 0) ? 1 : 0;
+		iNone += (IsHomeKind(psHome->uiKind) && (psHome->uiBeds == 0)) ? 1 : 0;
 	}
 	AssertInt(0, iShort);
 	AssertInt(0, iNone);

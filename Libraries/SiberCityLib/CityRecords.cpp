@@ -277,7 +277,7 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 	{
 		psRoom = pcRooms->GetRoom(pcRooms->GetHome(uiHome)->uiFirstRoom);
 		puiCell = mauiLayers.Get(CITY_LAYER_POPULATION * uiLayerBytes + (psRoom->uiY >> LAYER_SHIFT) * msLayerSize.x + (psRoom->uiX >> LAYER_SHIFT));
-		*puiCell = (uint8)Lesser(*puiCell + pcRooms->GetHome(uiHome)->uiBeds, 255);
+		*puiCell = (uint8)Lesser(*puiCell + (IsHomeKind(pcRooms->GetHome(uiHome)->uiKind) ? pcRooms->GetHome(uiHome)->uiBeds : 0), 255);
 	}
 }
 

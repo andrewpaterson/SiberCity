@@ -376,7 +376,7 @@ void TestCityFileBroken(void)
 	}
 	psProp = (SCityProp*)auiBytes.Get(auiPropTables[3][0]);
 	uiProp = psProp->uiProp;
-	psProp->uiProp = (uint16)(uiProp + 256);
+	psProp->uiProp = (uint16)(uiProp + PR_Max);
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
 	psProp->uiProp = uiProp;
 	psProp->uiLevel ^= 0x80;

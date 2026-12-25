@@ -306,6 +306,7 @@ const SFineKind	gasFineKinds[] =
 	{FK_PatternedCarpet,				"patterned carpet",					66,		40,		34,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_Lino,							"kitchen lino",						70,		62,		46,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_BareFloor,						"bare floor",						48,		56,		58,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_InsidePartition,				"glazed partition",					96,		122,	122,	FC_Wall,		KIND_SOLID | KIND_INSIDE, 0},
 };
 
 
