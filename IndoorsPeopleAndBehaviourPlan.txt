@@ -79,7 +79,8 @@ These know nothing about who is deciding.
 - A stronger want can break in on a task. Whoever is broken in on first finishes the act they're in and deals with what
   they're carrying: that's "I need to put this down".
 - A timetable is hours that are set, with other things that have a chance of happening at an hour, as coffee at three
-  (2). What's left of the day is for needs and ties.
+  (2). What's left of the day is for needs and ties. What's set has a strength, and isn't a lock: another want breaks in
+  on it only when it's stronger.
 - A scale is one way, the other, or neither, in 2 bits. It changes how fast a need falls or how much an offer weighs.
 - Detail goes where it's looked at. Whoever isn't seen goes from task to task in coarse steps. Someone coming into view
   has their place and their act worked out from the task they're on. It's (4) the easy way round, as the reasons are
@@ -144,6 +145,13 @@ Layer 3, in ProceduralLib: human behaviour
   - A post has a rank, hours and a wage. The rank says which desk is theirs. Hours are a day shift or a night shift, and
     offices rest two days in seven while shops and works don't. A post sets the hours of a day (2).
   - A post can be empty, and someone without one looks for one. Being late too often loses it.
+- How a duty weighs (you, 2026-12-25): it's a strong want and not a lock. In its hours a need breaks in only when it's
+  low enough, such as the toilet, or hunger at a meal break, and then they go back. Safety and reactions always break
+  in. A tie breaks in only when something happens, such as a child falling ill. Leaving too often loses the post, as
+  being late does.
+- How strong that want is differs from one person to the next and is partly chance (you, 2026-12-25): "Some people will
+  go way beyond the call of duty, others can't stand even a minor inconvenience". The driven are likelier to be the
+  first and the idle the second.
   - School is the duty of children and teens, with no wage. Somebody takes a young child to school and fetches them, so
     the school's hours shape a parent's day.
   - A teen goes about alone. School is their work. After it they hang about in groups. They've pocket money and no rent,
@@ -242,8 +250,6 @@ The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written 
 
 What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
 
-- 1. How a duty weighs against a need or a tie. A post sets hours and a stronger want breaks in, but nothing says how
-  strong a shift is: whether a hungry clerk leaves the desk, or a friend in trouble outweighs work.
 - 2. There's no list of tasks. Acts and poses are listed (Part C), and so is what answers each need, but the tasks
   between them have one example, eating.
 - 3. Nothing says an offer is taken, so two people can go for one seat or one bed. Suggested: an offer that's taken is
