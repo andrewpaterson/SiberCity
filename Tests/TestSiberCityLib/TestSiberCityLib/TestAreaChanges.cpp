@@ -242,6 +242,40 @@ void TestPlumePictures(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's some of a picture or ground with a slab on it isn't a prop, though
+// it comes after them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPartsDontChange(CCityMaker* pcMaker)
+{
+	CPictureStore		cStore;
+	CChangingPictures	cChanging;
+	size				ui;
+	size				uiParts;
+	size				uiProps;
+	size				uiChanging;
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cChanging.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	uiParts = 0;
+	uiProps = 0;
+	uiChanging = 0;
+	for (ui = cStore.NumPatternPictures(); ui < cStore.NumPictures(); ui++)
+	{
+		uiProps += cStore.IsProp(ui) ? 1 : 0;
+		uiParts += cStore.IsPart(ui) ? 1 : 0;
+		uiChanging += (!cStore.IsProp(ui) && (cChanging.Get(ui) != NULL)) ? 1 : 0;
+	}
+	AssertTrue(uiParts > 100);
+	AssertTrue(uiProps > 100);
+	AssertSize(0, uiChanging);
+	cChanging.Kill();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaChanges(void)
@@ -255,6 +289,7 @@ void TestAreaChanges(void)
 	cMaker.Init();
 	cMaker.Make(1);
 	TestChangingProps(&cMaker);
+	TestPartsDontChange(&cMaker);
 	TestAreaChangesDraw(&cMaker);
 	TestPlumePictures();
 	cMaker.Kill();

@@ -70,6 +70,14 @@ struct SPaintedGround
 };
 
 
+//An inside wall of a kind, a game cell of it and a storey high.
+struct SPaintedInside
+{
+	uint16		uiKind;
+	ARGB32		asPixels[FACADE_WIDTH * FACADE_HEIGHT * 2];		//From the top left, seen from the room.
+};
+
+
 //The painted walls of the buildings.  They are painted flat, a sheet to each style of building, because a wall on the
 //screen is that flat picture with its columns slid down or up: no pixel is lost or stretched.  So one sheet paints
 //every wall of its style in the city, facing either way, and guides that have painted walls need only the rest painted.
@@ -77,12 +85,15 @@ struct SPaintedGround
 //A painted sheet is <style>.png in the folder Facades, as large as its guide.  What isn't painted stays plain.  Each kind of
 //cliff has one there as well.
 //
+//The walls of rooms, and their doors, are <kind>.png in the folder Insides, a storey high.
+//
 //What's walked and driven on is painted once as well, <kind>.png in the folder Grounds, and is on every top of its kind.
 class CFacades
 {
 protected:
 	CArrayTemplate<SFacade>			masFacades;
 	CArrayTemplate<SPaintedGround>	masGrounds;
+	CArrayTemplate<SPaintedInside>	masInsides;
 	CArrayTemplate<SPaintedFan>		masFans;
 	const ARGB32*					mpasLaid;		//Ground that's laid over muiLaidKind's own, or NULL.
 	uint16							muiLaidKind;
@@ -98,6 +109,8 @@ public:
 	bool			HasFan(const uint16* puiKinds);
 	void			TurnFans(int32 iTurn);
 	bool			GetGround(uint16 uiKind, int32 x, int32 y, ARGB32* psDest);
+	size			NumInsides(void) const;
+	bool			GetInside(uint16 uiKind, bool bUpper, int32 x, int32 y, ARGB32* psDest);
 	void			LayGround(uint16 uiKind, const ARGB32* pasPixels);
 
 protected:
@@ -107,6 +120,7 @@ protected:
 	size			AddFacade(const SFinePattern* psPattern, CColourPicture* pcPainted, SInt32Vec2 sPlace);
 	void			AddFan(uint8 uiStyle, size uiLower, size uiUpper);
 	void			AddGrounds(const char* szDirectory);
+	void			AddInsides(const char* szDirectory);
 };
 
 

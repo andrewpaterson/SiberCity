@@ -319,11 +319,13 @@ void CFacades::Init(const char* szDirectory)
 	mpasLaid = NULL;
 	muiLaidKind = 0;
 	masGrounds.Init();
+	masInsides.Init();
 	masFans.Init();
 	if (szDirectory != NULL)
 	{
 		AddSheets(szDirectory);
 		AddGrounds(szDirectory);
+		AddInsides(szDirectory);
 	}
 }
 
@@ -370,6 +372,7 @@ void CFacades::AddSheets(const char* szDirectory)
 void CFacades::Kill(void)
 {
 	masFans.Kill();
+	masInsides.Kill();
 	masGrounds.Kill();
 	masFacades.Kill();
 }
@@ -402,6 +405,46 @@ void CFacades::AddGrounds(const char* szDirectory)
 					sGround.asPixels[i] = cPainted.Get(i % GROUND_WIDTH, i / GROUND_WIDTH) | COLOUR_BLACK;
 				}
 				masGrounds.Add(&sGround);
+			}
+			cPainted.Kill();
+		}
+		szName.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only a kind that's between rooms can have one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::AddInsides(const char* szDirectory)
+{
+	CFileUtil		cFileUtil;
+	CColourPicture	cPainted;
+	SPaintedInside	sInside;
+	CChars			szName;
+	uint16			uiKind;
+	int32			i;
+
+	for (uiKind = 0; uiKind < FK_Max; uiKind++)
+	{
+		if ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) == 0)
+		{
+			continue;
+		}
+		GetPaintedFileName(&szName, szDirectory, "Insides", GetFineKind(uiKind)->szWords);
+		if (cFileUtil.Exists(szName.Text()))
+		{
+			cPainted.Init();
+			if (cPainted.Load(szName.Text()) && (cPainted.GetWidth() == FACADE_WIDTH) && (cPainted.GetHeight() == FACADE_HEIGHT * 2))
+			{
+				sInside.uiKind = uiKind;
+				for (i = 0; i < FACADE_WIDTH * FACADE_HEIGHT * 2; i++)
+				{
+					sInside.asPixels[i] = cPainted.Get(i % FACADE_WIDTH, i / FACADE_WIDTH) | COLOUR_BLACK;
+				}
+				masInsides.Add(&sInside);
 			}
 			cPainted.Kill();
 		}
@@ -593,6 +636,7 @@ void CFacades::TurnFans(int32 iTurn)
 //////////////////////////////////////////////////////////////////////////
 size CFacades::NumFacades(void) const { return masFacades.NumElements(); }
 size CFacades::NumGrounds(void) const { return masGrounds.NumElements(); }
+size CFacades::NumInsides(void) const { return masInsides.NumElements(); }
 size NumBuildingStyles(void) { return BS_Max; }
 
 
@@ -685,6 +729,28 @@ bool CFacades::GetGround(uint16 uiKind, int32 x, int32 y, ARGB32* psDest)
 		if (masGrounds.Get(ui)->uiKind == uiKind)
 		{
 			*psDest = masGrounds.Get(ui)->asPixels[y * GROUND_WIDTH + x];
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The painted colour of a wall between rooms, x across and y down one level
+// of it.  False if it isn't painted.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFacades::GetInside(uint16 uiKind, bool bUpper, int32 x, int32 y, ARGB32* psDest)
+{
+	size	ui;
+
+	for (ui = 0; ui < masInsides.NumElements(); ui++)
+	{
+		if (masInsides.Get(ui)->uiKind == uiKind)
+		{
+			*psDest = masInsides.Get(ui)->asPixels[(y + (bUpper ? 0 : FACADE_HEIGHT)) * FACADE_WIDTH + x];
 			return true;
 		}
 	}

@@ -43,7 +43,7 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 	mcTurning.Init(szDirectory);
 	mpcProps = pcStore->GetPropPictures();
 	mpcShapes = pcGrid->GetPropTable();
-	muiFirstProp = pcStore->NumPatternPictures();
+	mpcStore = pcStore;
 	mbPlumes = true;
 	masSeen.Init();
 	masCovered.Init();
@@ -294,11 +294,11 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 	for (ui = 0; mbPlumes && (ui < pArea->NumShown()); ui++)
 	{
 		psShown = pArea->GetShown(ui);
-		if (psShown->uiPicture < muiFirstProp)
+		if (!mpcStore->IsProp(psShown->uiPicture))
 		{
 			continue;
 		}
-		psProp = mpcProps->Get(psShown->uiPicture - muiFirstProp);
+		psProp = mpcProps->Get(psShown->uiPicture - mpcStore->NumPatternPictures());
 		uiOwn = GetOwnNumber(psShown);
 		bFlame = psProp->uiProp == PR_OilDrum;
 		if ((psProp->uiProp != PR_SteamVent) && ((psProp->uiProp != PR_RoofVent) || (uiOwn % 3 != 0)) && (!bFlame || (uiOwn % 3 != 0)))
@@ -336,11 +336,11 @@ void CAreaMovers::FindTurning(Ptr<CCityArea> pArea, int32 iTick)
 	for (ui = 0; ui < pArea->NumShown(); ui++)
 	{
 		psShown = pArea->GetShown(ui);
-		if (psShown->uiPicture < muiFirstProp)
+		if (!mpcStore->IsProp(psShown->uiPicture))
 		{
 			continue;
 		}
-		psProp = mpcProps->Get(psShown->uiPicture - muiFirstProp);
+		psProp = mpcProps->Get(psShown->uiPicture - mpcStore->NumPatternPictures());
 		sMover.pcPicture = mcTurning.Get(psProp->uiProp, psProp->uiTurn, iTick + (int32)(GetOwnNumber(psShown) % 1000));
 		if (sMover.pcPicture == NULL)
 		{

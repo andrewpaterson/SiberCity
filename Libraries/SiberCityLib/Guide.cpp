@@ -299,6 +299,7 @@ struct SGuideWalls
 	const SFacade*	apsFacades[GUIDE_FACES];
 	const SFacade*	psWall;		//That was last looked for by its kind alone,
 	uint16			uiWall;		//and the kind, or air.
+	bool			bUpper;		//It's the upper level of a storey, so it has no floor.
 };
 
 
@@ -312,6 +313,7 @@ void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades
 
 	memset(psDest, 0, sizeof(SGuideWalls));
 	psDest->uiWall = FK_Air;
+	psDest->bUpper = psPattern->auiKinds[GetFineIndex(PATTERN_SIZE / 2, PATTERN_SIZE / 2, 0)] != FK_FloorSlab;
 	if ((pcFacades != NULL) && (pcFacades->NumFacades() != 0))
 	{
 		GetFacadeKinds(psPattern, CS_East, auiKinds);
@@ -324,18 +326,83 @@ void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A painted colour on one of a kind's sides, darker on the side away from
+// the light.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 GetShadedColour(ARGB32 sColour, uint16 uiKind, int32 iFace)
+{
+	int32	iPercent;
+
+	iPercent = GetBrightness(uiKind, iFace) * 100 / GetBrightness(uiKind, 2);
+	return Set32BitColour((uint32)((sColour & 0xff) * iPercent / 100), (uint32)(((sColour >> 8) & 0xff) * iPercent / 100), (uint32)(((sColour >> 16) & 0xff) * iPercent / 100), (uint32)255);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the inside of an outside wall is lined with, or the kind itself if
+// it's no building's wall.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetLiningKind(uint16 uiKind)
+{
+	size	ui;
+
+	for (ui = 0; ui < NumBuildingStyles(); ui++)
+	{
+		if (gasBuildingStyles[ui].uiWall == uiKind)
+		{
+			return gasBuildingStyles[ui].uiLining;
+		}
+	}
+	return uiKind;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The painted colour of a place on the side of a wall that faces the room
+// it's round.  An outside wall is lined, if it goes up to the top of its
+// level as a storey's does.  It's night outside its windows, whether
+// they're lit or not.
+//
+//////////////////////////////////////////////////////////////////////////
+bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePattern* psPattern, uint16 uiKind, int32 iFace, int32 iAcross, int32 iDown, int32 x, int32 y, ARGB32* psDest)
+{
+	uint16	uiInside;
+
+	if ((GetFineKind(uiKind)->eClass == FC_Glass) && ((GetFineKind(uiKind)->uiFlags & KIND_LIT) != 0))
+	{
+		*psDest = GetBrightColour(FK_GlassPane, GetBrightness(FK_GlassPane, iFace));
+		return true;
+	}
+	uiInside = (uiKind == FK_DoorFrame) ? (uint16)FK_InsideDoor : uiKind;
+	if (((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) == 0) && (psPattern->auiKinds[GetFineIndex(x, y, PATTERN_SIZE - 1)] != FK_Air))
+	{
+		uiInside = GetLiningKind(uiKind);
+	}
+	if (!pcFacades->GetInside(uiInside, psWalls->bUpper, iAcross, iDown, psDest))
+	{
+		return false;
+	}
+	*psDest = GetShadedColour(*psDest, uiInside, iFace);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The painted colour of a place on the outside of a pattern or on top of
 // anything in it, darker on the side away from the light.  False if it
 // isn't painted.
 //
 //////////////////////////////////////////////////////////////////////////
-bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, uint16 uiKind, int32 iFace, int32 iX, int32 iY, int32 iHigh, int32 x, int32 y, int32 z, ARGB32* psDest)
+bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePattern* psPattern, uint16 uiKind, int32 iFace, int32 iX, int32 iY, int32 iHigh, int32 x, int32 y, int32 z, ARGB32* psDest)
 {
 	const SFacade*	psFacade;
-	ARGB32			sColour;
 	int32			iAcross;
 	int32			iDown;
-	int32			iPercent;
 
 	if ((pcFacades == NULL) || (z < 0))
 	{
@@ -346,6 +413,16 @@ bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, uint16 uiKind, 
 		iAcross = ((iX - iY) / 4 + PICTURE_WIDTH - 1) / 2;
 		iDown = (iX + iY) * GROUND_HEIGHT / (2 * PATTERN_SIZE * GUIDE_ACROSS);
 		return pcFacades->GetGround(uiKind, Lesser(Greater(iAcross, 0), GROUND_WIDTH - 1), Lesser(Greater(iDown, 0), GROUND_HEIGHT - 1), psDest);
+	}
+	iAcross = ((iFace == 1) ? PATTERN_SIZE * GUIDE_ACROSS - 1 - iY : iX) * FACADE_WIDTH / (PATTERN_SIZE * GUIDE_ACROSS);
+	iDown = FACADE_HEIGHT - 1 - iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
+	if ((iAcross < 0) || (iAcross >= FACADE_WIDTH) || (iDown < 0) || (iDown >= FACADE_HEIGHT))
+	{
+		return false;
+	}
+	if (((iFace == 1) ? x : y) == 0)
+	{
+		return GetInsideColour(psWalls, pcFacades, psPattern, uiKind, iFace, iAcross, iDown, x, y, psDest);
 	}
 	if (((iFace == 1) ? x : y) != PATTERN_SIZE - 1)
 	{
@@ -365,15 +442,7 @@ bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, uint16 uiKind, 
 	{
 		return false;
 	}
-	iAcross = ((iFace == 1) ? PATTERN_SIZE * GUIDE_ACROSS - 1 - iY : iX) * FACADE_WIDTH / (PATTERN_SIZE * GUIDE_ACROSS);
-	iDown = FACADE_HEIGHT - 1 - iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
-	if ((iAcross < 0) || (iAcross >= FACADE_WIDTH) || (iDown < 0) || (iDown >= FACADE_HEIGHT))
-	{
-		return false;
-	}
-	sColour = psFacade->asPixels[iDown * FACADE_WIDTH + iAcross];
-	iPercent = GetBrightness(uiKind, iFace) * 100 / GetBrightness(uiKind, 2);
-	*psDest = Set32BitColour((uint32)((sColour & 0xff) * iPercent / 100), (uint32)(((sColour >> 8) & 0xff) * iPercent / 100), (uint32)(((sColour >> 16) & 0xff) * iPercent / 100), (uint32)255);
+	*psDest = GetShadedColour(psFacade->asPixels[iDown * FACADE_WIDTH + iAcross], uiKind, iFace);
 	return true;
 }
 
@@ -486,7 +555,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 					{
 						sColour = GetBrightColour(uiKind, (eFence == FP_Rail) ? 100 : GUIDE_WIRE_PERCENT);
 					}
-					else if (!GetPaintedColour(&sWalls, pcFacades, uiKind, iFace, iX, iY, iHigh, x, y, z, &sColour))
+					else if (!GetPaintedColour(&sWalls, pcFacades, (psWalls != NULL) ? psWalls : &sTurned, uiKind, iFace, iX, iY, iHigh, x, y, z, &sColour))
 					{
 						iBright = GetBrightness(uiKind, iFace);
 						if ((z >= 0) && IsInJoint(&sTurned, uiKind, iX, iY, z, iFace))

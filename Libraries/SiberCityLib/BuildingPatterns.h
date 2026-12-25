@@ -67,6 +67,7 @@ struct SBuildingStyle
 	uint16			uiFloor;
 	uint16			uiRoof;
 	uint16			uiParapet;
+	uint16			uiLining;	//What its outside walls are seen to be from inside.
 };
 
 
@@ -90,6 +91,8 @@ enum EInsideFloor
 	IL_Wood,
 	IL_Tile,
 	IL_Concrete,
+	IL_Patterned,	//Carpet.
+	IL_Lino,
 
 	IL_Max,
 };

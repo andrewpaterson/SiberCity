@@ -708,13 +708,18 @@ What follows from the list (mine, agreed by you 2026-12-25):
   - `CRoomFloor` is a room's floor a fine cell at a time, and says where someone can stand and what they can walk to.
     Nothing is put where it would shut off a door or anything that's used.
   - A home is for as many as its beds sleep, once they've been put in it.
-  - Seed 1 has about 60,000 things in its homes, and 73 kinds of them are new.
+  - Seed 1 has about 65,000 things in its rooms, and 73 kinds of them are new.
 - B3. A game cell with a wall on a near side has no props now, as the floor and the wall are one picture and a prop
   would be drawn over the wall. Rooms make many more of those cells. Such a picture is cut into a back and a front, with
   nothing painted again. Built 2026-12-25 (`RoomParts`): the walls nearest whoever's looking are drawn again over what
   stands in the cell. What wasn't planned: where the levels are cut off at a storey's lower one, its near walls and
   inside walls are drawn low, or they'd hide everybody behind them. The far outside walls stay whole.
-- B4. Inside walls and floors painted, a few pieces for each kind of building, as was done outdoors.
+- B4. Inside walls and floors painted, a few pieces for each kind of building, as was done outdoors. Done for homes
+  2026-12-25 with 1 generation: five kinds of wall, a door and six floors, all on one sheet (`insides.py`).
+  - A wall between rooms is a picture of a game cell of it a storey high, in `Pictures/Insides`, and is on the side that
+    faces its room. A floor is a ground like the street's.
+  - The inside of an outside wall is its building's lining, plaster, concrete or steel, so no pattern is added for it. A
+    lit window is dark from inside, as it's night out there.
 - B5. Indoor props: the desks, chairs, bunks, shelves and machines there are, painted, and new ones for the new rooms.
   Bulky mid-70s electronics matter most here: terminals, mainframes, tape drives, printers. Made as the outdoor ones
   were, from the models in `scripts/propmodels`, each painted from a guide for 1 generation. Homes' are done 2026-12-25

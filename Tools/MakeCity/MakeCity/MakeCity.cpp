@@ -397,6 +397,7 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	ReportHills(&cMaker, &szReport);
 	cMaker.mcRooms.Report(&szReport);
 	szReport.Append((uint64)cMaker.muiRoomsCutOff)->Append(" homes can't be got into\n");
+	szReport.Append((uint64)cMaker.muiFurnishings)->Append(" things stand in the rooms\n");
 	printf("%s", szReport.Text());
 	szReport.Kill();
 

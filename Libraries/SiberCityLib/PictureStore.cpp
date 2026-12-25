@@ -323,6 +323,7 @@ uint64 CPictureStore::GetSlabKey(size uiPicture, size uiPart) { return (uint64)u
 size CPictureStore::NumToPaint(void) { return GetFirstPart(); }
 size CPictureStore::GetFirstPart(void) { return GetFirstSlab() - masPartPictures.NumElements(); }
 size CPictureStore::GetFirstSlab(void) { return masPictures.NumElements() - masSlabPictures.NumElements(); }
+bool CPictureStore::IsProp(size uiPicture) { return (uiPicture >= NumPatternPictures()) && (uiPicture < GetFirstPart()); }
 bool CPictureStore::HasSlab(size uiPicture) { return uiPicture >= GetFirstSlab(); }
 bool CPictureStore::IsPart(size uiPicture) { return (uiPicture >= GetFirstPart()) && !HasSlab(uiPicture); }
 

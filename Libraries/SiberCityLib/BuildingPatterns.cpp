@@ -27,23 +27,23 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 static const uint16	gauiFinishKinds[IF_Max] = {FK_InsidePlaster, FK_InsidePanel, FK_InsideTile, FK_InsideConcrete, FK_InsideSheet};
-static const uint16	gauiFloorKinds[IL_Max] = {FK_Air, FK_Carpet, FK_WoodenFloor, FK_FloorTile, FK_Concrete};
+static const uint16	gauiFloorKinds[IL_Max] = {FK_Air, FK_Carpet, FK_WoodenFloor, FK_FloorTile, FK_BareFloor, FK_PatternedCarpet, FK_Lino};
 
 
 const SBuildingStyle	gasBuildingStyles[BS_Max] =
 {
-	{"concrete slab",	FK_Concrete,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_Carpet,			FK_RoofGravel,		FK_CopingStone},
-	{"glass tower",		FK_MirroredGlass,			FK_SteelGirder,		FK_MirroredGlass,	WS_Curtain,	FK_Carpet,			FK_RoofGravel,		FK_SteelGirder},
-	{"rusted sheet",	FK_RustedCorrugatedSteel,	FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_RoofingFelt,		FK_CopingStone},
-	{"riveted panels",	FK_RivetedPlate,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_WoodenFloor,		FK_RoofingFelt,		FK_CopingStone},
-	{"panel block",		FK_CinderBlock,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_RoofingFelt,		FK_Concrete},
-	{"glazed tile",		FK_GlazedTile,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofingFelt,		FK_GlazedTile},
-	{"sheet steel",		FK_CorrugatedSteel,			FK_SteelGirder,		FK_WiredGlass,		WS_Slot,	FK_Concrete,		FK_CorrugatedSteel,	FK_SteelGirder},
-	{"armoured hall",	FK_RivetedPlate,			FK_VentGrille,		FK_GlassBlock,		WS_Slot,	FK_RaisedFloorTile,	FK_RoofGravel,		FK_RivetedPlate},
-	{"capsule shell",	FK_CapsuleShell,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_CapsuleShell,	FK_CapsuleShell},
-	{"ribbed concrete",	FK_RibbedConcrete,			FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofGravel,		FK_RibbedConcrete},
-	{"patched sheet",	FK_PatchedSheet,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_WoodenFloor,		FK_CorrugatedSteel,	FK_SteelGirder},
-	{"works panels",	FK_WorksPanel,				FK_SteelGirder,		FK_WiredGlass,		WS_Curtain,	FK_Concrete,		FK_CorrugatedSteel,	FK_SteelGirder},
+	{"concrete slab",	FK_Concrete,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_Carpet,			FK_RoofGravel,		FK_CopingStone,	FK_InsidePlaster},
+	{"glass tower",		FK_MirroredGlass,			FK_SteelGirder,		FK_MirroredGlass,	WS_Curtain,	FK_Carpet,			FK_RoofGravel,		FK_SteelGirder,	FK_InsidePlaster},
+	{"rusted sheet",	FK_RustedCorrugatedSteel,	FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_RoofingFelt,		FK_CopingStone,	FK_InsideSheet},
+	{"riveted panels",	FK_RivetedPlate,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_WoodenFloor,		FK_RoofingFelt,		FK_CopingStone,	FK_InsidePlaster},
+	{"panel block",		FK_CinderBlock,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_RoofingFelt,		FK_Concrete,	FK_InsidePlaster},
+	{"glazed tile",		FK_GlazedTile,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofingFelt,		FK_GlazedTile,	FK_InsidePlaster},
+	{"sheet steel",		FK_CorrugatedSteel,			FK_SteelGirder,		FK_WiredGlass,		WS_Slot,	FK_Concrete,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
+	{"armoured hall",	FK_RivetedPlate,			FK_VentGrille,		FK_GlassBlock,		WS_Slot,	FK_RaisedFloorTile,	FK_RoofGravel,		FK_RivetedPlate,	FK_InsideSheet},
+	{"capsule shell",	FK_CapsuleShell,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_CapsuleShell,	FK_CapsuleShell,	FK_InsidePlaster},
+	{"ribbed concrete",	FK_RibbedConcrete,			FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofGravel,		FK_RibbedConcrete,	FK_InsideConcrete},
+	{"patched sheet",	FK_PatchedSheet,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_WoodenFloor,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
+	{"works panels",	FK_WorksPanel,				FK_SteelGirder,		FK_WiredGlass,		WS_Curtain,	FK_Concrete,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
 };
 
 

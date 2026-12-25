@@ -58,7 +58,7 @@ protected:
 	CTurningPictures				mcTurning;
 	CPropPictures*					mpcProps;
 	CPropTable*						mpcShapes;
-	size							muiFirstProp;	//Of the store's pictures.
+	CPictureStore*					mpcStore;
 	bool							mbPlumes;
 	CArrayTemplate<SAreaMover>		masSeen;		//The farthest first.
 	CArrayTemplate<SCoveredPixel>	masCovered;

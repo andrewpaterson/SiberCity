@@ -160,11 +160,11 @@ SChangingPicture* CChangingPictures::Get(size uiPicture)
 	if (!psPicture->bLookedAt)
 	{
 		psPicture->bLookedAt = true;
-		if (mpcStore->HasSlab(uiPicture))
+		if (mpcStore->HasSlab(uiPicture) || mpcStore->IsPart(uiPicture))
 		{
-			return NULL;
+			return NULL;	//What changes in a near wall is seen in the picture that it's some of, which is as near.
 		}
-		if (uiPicture >= mpcStore->NumPatternPictures())
+		if (mpcStore->IsProp(uiPicture))
 		{
 			LookAtProp(psPicture, mpcStore->GetPropPictures()->Get(uiPicture - mpcStore->NumPatternPictures()));
 		}

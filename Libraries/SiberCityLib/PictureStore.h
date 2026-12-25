@@ -110,6 +110,7 @@ public:
 	size			GetIndex(SCityPicture* psPicture);
 	size			NumPictures(void) const;
 	size			NumPatternPictures(void) const;
+	bool			IsProp(size uiPicture);
 	CPropPictures*	GetPropPictures(void);
 	const SBoardPalette*	GetPalette(EBoard eBoard);
 	bool			IsFinished(size uiPicture);

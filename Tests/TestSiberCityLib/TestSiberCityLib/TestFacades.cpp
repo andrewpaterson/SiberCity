@@ -354,6 +354,77 @@ void TestPaintedGround(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A wall between rooms is painted on the side that's seen from the room,
+// from the lower or the upper half of its picture, and an outside wall is
+// its style's lining there.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPaintedInsides(void)
+{
+	CFacades			cFacades;
+	CColourPicture		cPainted;
+	SFinePattern		sPattern;
+	SBuildingFeatures	sFeatures;
+	ARGB32				sColour;
+	int32				iUpper;
+	int32				iLined;
+	int32				aiPainted[2];
+	int32				iWrong;
+	int32				i;
+	int32				x;
+	int32				y;
+
+	SavePlacesPicture(FACADE_WIDTH, FACADE_HEIGHT * 2, "Insides", GetFineKind(FK_InsidePlaster)->szWords);
+	SavePlacesPicture(FACADE_WIDTH - 1, FACADE_HEIGHT * 2, "Insides", GetFineKind(FK_InsideTile)->szWords);
+	cFacades.Init(TEST_FACADE_PICTURES);
+	AssertSize(1, cFacades.NumInsides());
+	AssertTrue(cFacades.GetInside(FK_InsidePlaster, true, 7, 9, &sColour));
+	AssertIntHex(Set32BitColour((uint32)7, (uint32)9, (uint32)TEST_FACADE_BLUE, (uint32)255), sColour);
+	AssertTrue(cFacades.GetInside(FK_InsidePlaster, false, 7, 9, &sColour));
+	AssertIntHex(Set32BitColour((uint32)7, (uint32)(9 + FACADE_HEIGHT), (uint32)TEST_FACADE_BLUE, (uint32)255), sColour);
+	AssertFalse(cFacades.GetInside(FK_InsideTile, false, 7, 9, &sColour));
+
+	cPainted.Init();
+	for (iLined = 0; iLined < 2; iLined++)
+	{
+		for (iUpper = 0; iUpper < 2; iUpper++)
+		{
+			memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+			sFeatures.uiPart = BP_Storey;
+			sFeatures.uiStyle = BS_ConcreteSlab;
+			sFeatures.uiUpper = (uint8)iUpper;
+			sFeatures.uiFinish = IF_Plaster;
+			sFeatures.uiInside = (iLined == 0) ? (1 << CS_North) : 0;
+			sFeatures.uiWalls = (iLined == 0) ? 0 : (1 << CS_North);
+			sFeatures.uiBlank = sFeatures.uiWalls;
+			MakeBuildingPattern(&sFeatures, &sPattern);
+			DrawGuide(&cPainted, &sPattern, 0, 0, NULL, NULL, &cFacades);
+			aiPainted[iUpper] = 0;
+			iWrong = 0;
+			for (i = 0; i < cPainted.GetWidth() * cPainted.GetHeight(); i++)
+			{
+				x = i % cPainted.GetWidth();
+				y = i / cPainted.GetWidth();
+				sColour = cPainted.Get(x, y);
+				if (((sColour >> 16) & 0xff) == TEST_FACADE_BLUE)
+				{
+					aiPainted[iUpper]++;
+					iWrong += ((((sColour >> 8) & 0xff) < FACADE_HEIGHT) != (iUpper == 1)) ? 1 : 0;
+				}
+			}
+			AssertInt(0, iWrong);
+		}
+		//The lower one's floor hides the bottom of it.
+		AssertTrue(aiPainted[0] > FACADE_WIDTH * FACADE_HEIGHT / 2);
+		AssertTrue(aiPainted[1] > aiPainted[0]);
+	}
+	cPainted.Kill();
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A fence is rails and wire with what's behind it seen between them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -639,6 +710,7 @@ void TestFacades(void)
 	TestCliffWalls();
 	TestCliffOnSlope();
 	TestPaintedGround();
+	TestPaintedInsides();
 	TestPaintedFans();
 	TestFenceSeenThrough();
 	TestFacadeSheets();

@@ -321,6 +321,9 @@ enum EFineKind
 	FK_InsideSheet,
 	FK_InsideDoor,
 	FK_DoorFrame,
+	FK_PatternedCarpet,
+	FK_Lino,
+	FK_BareFloor,
 
 	FK_Max,
 };
