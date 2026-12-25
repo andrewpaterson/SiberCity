@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; questions 2 and 4 to 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; questions 2 and 5 to 7
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -80,8 +80,8 @@ What that leads to (mine, to be agreed):
   any goes with any other. The pictures are put together as they're read, and drawn as one.
 - Bodies are only mixed within a build. Heads and lower legs go with either where they fit.
 - A pack goes with any top, long body or whole body. An aerial is part of the pack it's on.
-- They're drawn from the bottom up: lower legs, middle, top, head. A hand belongs to the top and is over the middle. A pack
-  is over the body seen from behind, and under it seen from the front.
+- They're drawn from the bottom up: lower legs, middle, top, head. A hand belongs to the top and is over the middle. A
+  pack is over the body seen from behind, and under it seen from the front.
 - A part is painted in set colours, so that which of it is hair, skin, cloth or light is known and isn't guessed from
   its hue as now. A person has one colour of hair and of skin for all their parts, and each part has cloth of its own.
 - A head needs one picture for each way it's painted from, front and back, and not one for each frame of a walk.
@@ -106,8 +106,8 @@ What there is, a walk to work and a walk home, goes on in the viewer until there
 one works is still to be designed with you. What it's to take in, from before:
 
 What you've said: people do things, and many levels drive what they do, from "I'm going from x to y" and "I need to put
-this down", through "I'm hungry" or "I'm tired" and must eat or sleep, to "I need to work to pay the rent" and "I need to
-avoid that person, for some reason".
+this down", through "I'm hungry" or "I'm tired" and must eat or sleep, to "I need to work to pay the rent" and "I need
+to avoid that person, for some reason".
 
 The six levels (you, 2026-12-25), the quickest first:
 
@@ -120,9 +120,18 @@ The six levels (you, 2026-12-25), the quickest first:
 - Duties, in days: a shift to work, the rent to pay, and so money, wages and prices.
 - Ties, for as long as they last: friends, family, debts, and people to avoid, each with a reason.
 
-Who has all of this (you, 2026-12-25): everyone, always. Homes, jobs, needs, money and ties are real for every person and
-are brought up to date in coarse steps. Acts are only worked out for those who can be seen, and the rest go from task to
-task, so whoever is looked at is where they should be.
+Who has all of this (you, 2026-12-25): everyone, always. Homes, jobs, needs, money and ties are real for every person
+and are brought up to date in coarse steps. Acts are only worked out for those who can be seen, and the rest go from
+task to task, so whoever is looked at is where they should be.
+
+What kind of simulation it is (you, 2026-12-25): "It runs by itself, it's an ant farm". It's watched, and there's
+nothing to build, zone or win.
+
+What that leads to (mine, to be agreed):
+
+- The rules are there to keep lives going and to make them differ. Wages, rents and prices are set so that most people
+  get by and some don't, and nothing has to balance as a game's would.
+- Watching needs things of its own: one person followed as they go about, and what they're doing and why (D8).
 
 How the levels work together (mine, to be agreed):
 
@@ -134,10 +143,10 @@ How the levels work together (mine, to be agreed):
 
 What to borrow from what others have written (mine, to be agreed; the numbers are the reading list's, below):
 
-- Acts are a short queue of steps. Each has a tidying up that's done if it's broken off, such as putting a thing down (6).
-  What was half done stays in the world for someone to pick up again (1).
-- Things and places offer what can be done at them, and a place keeps its roles: a bar knows its seats, its customers and
-  who's serving (1, 6). A new kind of place then needs no change to the people.
+- Acts are a short queue of steps. Each has a tidying up that's done if it's broken off, such as putting a thing down
+  (6). What was half done stays in the world for someone to pick up again (1).
+- Things and places offer what can be done at them, and a place keeps its roles: a bar knows its seats, its customers
+  and who's serving (1, 6). A new kind of place then needs no change to the people.
 - A need is a number that falls with time. A low one counts for far more than a middling one, and the choice is made at
   random among the best few offers, so that people aren't mechanical (1).
 - Nobody chooses again until what they're doing is finished or a stronger want breaks in, so they don't dither (7).
@@ -156,10 +165,12 @@ What to borrow from what others have written (mine, to be agreed; the numbers ar
 - D3. People use the walkways and covered bridges between buildings. Nobody does yet.
 - D4. Buses stop at their stops, and people wait there, get on and get off.
 - D5. Police cars, ambulances and rubbish trucks parked where they belong.
-- D6. The simulation's rules (question 4): what sets each layer and what it changes. What the simulation keeps, the
-  nine layers and the lots' and roads' fields, stays as it is until this is planned, and is then changed to suit.
+- D6. The simulation's rules, for a city that's watched and not played: what sets each layer and what it changes. What
+  the simulation keeps, the nine layers and the lots' and roads' fields, stays as it is until this is planned, and is
+  then changed to suit.
 - D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
-- D8. Clicking on a person in the viewer shows what they're doing and why (to be agreed, as above).
+- D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them (to be
+  agreed, as above).
 
 Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in part, and 9 only in summary:
 
@@ -219,9 +230,6 @@ The option recommended is (a).
 - 2. How far rooms go. (a) each kind of building has a few layouts of its own: flats with a corridor and a room or two
   each, offices with a machine room, hotels with rooms along a corridor, halls and works left open; (b) only corridors
   and doors, with the space behind each door one open room; (c) every building laid out differently.
-- 4. What kind of simulation the city is. (a) it runs by itself and you watch it, with the layers changing slowly;
-  (b) a game where the player builds and zones, as in SimCity, so the rules are about money and growth; (c) a game about
-  the people in it, with the city as its background.
 - 5. The river, the railway and the motorway. (a) decide now which are wanted and cut them before Part B, so that
   nothing indoors is done twice; (b) leave them for later; (c) none of them.
 - 6. The order. (a) A, then B, C and D together, a kind of building at a time, homes first, so that each is finished and
