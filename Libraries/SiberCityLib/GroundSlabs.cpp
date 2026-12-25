@@ -30,15 +30,19 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 const SGroundSlab	gasGroundSlabs[] =
 {
-	{FK_Asphalt,	"asphalt slab",			62},
-	{FK_Asphalt,	"worn asphalt slab",	18},
-	{FK_Asphalt,	"wet asphalt slab",		10},
-	{FK_Asphalt,	"mended asphalt slab",	10},
+	{FK_Asphalt,	"asphalt slab",			44},
+	{FK_Asphalt,	"worn asphalt slab",	15},
+	{FK_Asphalt,	"crazed asphalt slab",	14},
+	{FK_Asphalt,	"patched asphalt slab",	13},
+	{FK_Asphalt,	"sunken asphalt slab",	8},
+	{FK_Asphalt,	"puddled asphalt slab",	4},
+	{FK_Asphalt,	"wet asphalt slab",		1},	//The last two would be known again if there were many.
+	{FK_Asphalt,	"mended asphalt slab",	1},
 	{FK_Concrete,	"yard slab",			68},
 	{FK_Concrete,	"stained yard slab",	32},
 
-	{FK_Cobble,		"cobble slab",			70},
-	{FK_Cobble,		"wet cobble slab",		30},
+	{FK_Cobble,		"cobble slab",			86},
+	{FK_Cobble,		"wet cobble slab",		14},
 	{FK_Earth,		"waste ground slab",	60},
 	{FK_Earth,		"rubble ground slab",	40},
 

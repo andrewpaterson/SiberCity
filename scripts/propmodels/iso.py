@@ -181,6 +181,7 @@ class Prop:
         s.name, s.w, s.d, s.sides = name, w, d, sides
         flat = lambda l: [q for i in l for q in (flat(i) if isinstance(i, list) else [i])]
         s.solids = flat(solids)
+        s.cast = [q for q in s.solids if not isinstance(q, Wire)]
 
     def parts(s):
         if s.w * s.d == 1: return [s.name]
@@ -189,6 +190,7 @@ class Prop:
     def cells(s):
         """{(x, y, z): kind} of its fine cells."""
         o = {}
+        filled = [q for q in s.solids if q.fk and not isinstance(q, Wire)]
         N = (1 / 6, .5, 5 / 6)
         for z in range(0, 22):
             for y in range(8 * s.d):
@@ -197,8 +199,8 @@ class Prop:
                     for i in N:
                         for j in N:
                             for k in N:
-                                for q in s.solids:
-                                    if q.fk and q.has((x + i, y + j, z + k)): n[q.fk] = n.get(q.fk, 0) + 1
+                                for q in filled:
+                                    if q.has((x + i, y + j, z + k)): n[q.fk] = n.get(q.fk, 0) + 1
                     if n and sum(n.values()) >= 9: o[x, y, z] = max(n, key=n.get)
         for q in s.solids:
             if isinstance(q, Wire) and q.fk and not q.thin:
@@ -239,7 +241,7 @@ def shoot(prop, t, sx, sy):
     o = north(t, ((e + dd) / 2, (e - dd) / 2, 0), W, D)
     q = north(t, (1.2, 1.2, 1), 0, 0)
     best = None
-    for s in prop.solids:
+    for s in prop.cast:
         h = s.cast(o, q)
         if h and (best is None or h[0] > best[0]): best = h + (s,)
     return best

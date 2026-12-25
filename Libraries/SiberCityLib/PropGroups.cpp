@@ -91,6 +91,10 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_MarketTable, 0, 0, CS_North, 0}, {PR_MarketElectronics, 1, 0, CS_North, 0}, {PR_MarketTable, 2, 0, CS_North, 0}, {PR_FoodStall, 0, 2, CS_North, 0}, {PR_Max}}},
 	{"small market",		{0,		30,		12,		4,		0,		4,		0,		0},
 		{{PR_MarketElectronics, 0, 0, CS_North, 0}, {PR_MarketTable, 0, 1, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_Max}}},
+	{"night market",		{0,		26,		14,		0,		4,		6,		0,		0},
+		{{PR_FishStall, 0, 0, CS_North, 0}, {PR_TeaCart, 2, 0, CS_North, 0}, {PR_PartsStall, 0, 2, CS_North, 0}, {PR_Max}}},
+	{"dumpling bar",		{0,		16,		10,		0,		8,		6,		0,		4},
+		{{PR_DumplingBar, 0, 0, CS_North, 0}, {PR_TeaCart, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"noodle bar",			{0,		18,		10,		0,		10,		6,		0,		4},
 		{{PR_NoodleBar, 0, 0, CS_North, 0}, {PR_VendingMachine, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"corner",				{0,		18,		14,		8,		14,		4,		0,		8},
@@ -114,15 +118,18 @@ static const SPropGroup	gasGroundGroups[] =
 	{"exchange",			{0,		6,		8,		4,		14,		4,		4,		0},
 		{{PR_ExchangeCabinet, 0, 0, CS_North, 0}, {PR_ExchangeCabinet, 1, 0, CS_North, 0}, {PR_JunctionBox, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"ground dish",			{0,		0,		0,		0,		24,		6,		18,		0},
-		{{PR_CradleDish, 0, 0, CS_North, 0}, {PR_ComputerCabinet, 2, 0, CS_North, 0}, {PR_Bollards, 0, 2, CS_South, 0}, {PR_Bollards, 1, 2, CS_South, 0}, {PR_Max}}},
+		{{PR_WireFenceCorner, 0, 0, CS_North, 0}, {PR_WireFence, 1, 0, CS_North, 0}, {PR_WireFence, 2, 0, CS_North, 0}, {PR_WireFenceCorner, 3, 0, CS_East, 0},
+		{PR_WireFence, 0, 1, CS_West, 0}, {PR_WireFence, 0, 2, CS_West, 0}, {PR_WireFence, 3, 1, CS_East, 0}, {PR_WireFence, 3, 2, CS_East, 0},
+		{PR_WireFenceCorner, 0, 3, CS_West, 0}, {PR_WireFenceGate, 1, 3, CS_South, 0}, {PR_WireFence, 2, 3, CS_South, 0}, {PR_WireFenceCorner, 3, 3, CS_South, 0},
+		{PR_CradleDish, 1, 1, CS_North, 0}, {PR_Max}}, true},
 	{"ground mast",			{0,		0,		0,		0,		8,		6,		14,		0},
 		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_LatticeMast, 0, 0, CS_North, 22}, {PR_MastTop, 0, 0, CS_North, 43}, {PR_JunctionBox, 1, 0, CS_North, 0}, {PR_Max}}},
 	{"camp",				{34,	4,		6,		0,		0,		6,		4,		0},
 		{{PR_TarpShelter, 0, 0, CS_North, 0}, {PR_TarpShelter, 1, 0, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"dump",				{28,	0,		6,		4,		0,		8,		8,		0},
-		{{PR_BagPile, 0, 0, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_TyreStack, 0, 1, CS_North, 0}, {PR_Weeds, 1, 1, CS_North, 0}, {PR_Max}}},
+		{{PR_BagPile, 0, 0, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_TyreStack, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"thicket",				{36,	0,		6,		10,		0,		2,		2,		0},
-		{{PR_Tree, 0, 0, CS_North, 0}, {PR_Weeds, 1, 0, CS_North, 0}, {PR_Weeds, 0, 1, CS_North, 0}, {PR_Weeds, 1, 1, CS_North, 0}, {PR_Weeds, 2, 1, CS_North, 0}, {PR_Max}}},
+		{{PR_Tree, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_Weeds, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_East, 0}, {PR_Weeds, 2, 1, CS_West, 0}, {PR_TallWeeds, 2, 0, CS_South, 0}, {PR_Max}}},
 	{"loudspeakers",		{0,		6,		8,		4,		6,		6,		10,		8},
 		{{PR_Loudspeakers, 0, 0, CS_North, 0}, {PR_Max}}},
 };
@@ -152,6 +159,18 @@ void CPropGroups::Kill(void)
 	mpcGrid = NULL;
 	mpcBuildings = NULL;
 	mpcLayout = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How something is when its group's turned: what faced south faces east.  A
+// corner has two sides, that change places.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetTurnTurned(uint16 uiProp, uint8 uiTurn)
+{
+	return (uint8)((uiProp == PR_WireFenceCorner) ? (CS_Max - uiTurn) % CS_Max : CS_West - uiTurn);
 }
 
 
@@ -311,7 +330,7 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
 		psItem = &psGroup->asItems[i];
-		uiTurn = bTurned ? (uint8)(CS_West - psItem->uiTurn) : psItem->uiTurn;
+		uiTurn = bTurned ? GetTurnTurned(psItem->uiProp, psItem->uiTurn) : psItem->uiTurn;
 		iX = x + (bTurned ? psItem->uiY : psItem->uiX);
 		iY = y + (bTurned ? psItem->uiX : psItem->uiY);
 		sSize = GetThingSize(psItem->uiProp, uiTurn);
@@ -450,10 +469,25 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool 
 	}
 	uiLot = mpcLayout->GetCell(x, y)->uiLot;
 	iHeight = mpcGrid->GetGroundHeight(x, y);
+	for (i = 0; psGroup->bWhole && (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
+	{
+		//Turned, its sides change places but it covers the same ground.
+		psItem = &psGroup->asItems[i];
+		sSize = GetThingSize(psItem->uiProp, CS_North);
+		for (j = 0; j < sSize.x * sSize.y; j++)
+		{
+			iX = x + (bTurned ? psItem->uiY + j / sSize.x : psItem->uiX + j % sSize.x);
+			iY = y + (bTurned ? psItem->uiX + j % sSize.x : psItem->uiY + j / sSize.x);
+			if (!IsOpenGround(iX, iY, uiLot) || (mpcGrid->GetGroundHeight(iX, iY) != iHeight))
+			{
+				return false;
+			}
+		}
+	}
 	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
 		psItem = &psGroup->asItems[i];
-		uiTurn = bTurned ? (uint8)(CS_West - psItem->uiTurn) : psItem->uiTurn;
+		uiTurn = bTurned ? GetTurnTurned(psItem->uiProp, psItem->uiTurn) : psItem->uiTurn;
 		iX = x + (bTurned ? psItem->uiY : psItem->uiX);
 		iY = y + (bTurned ? psItem->uiX : psItem->uiY);
 		sSize = GetThingSize(psItem->uiProp, uiTurn);

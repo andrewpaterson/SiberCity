@@ -593,7 +593,9 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 	int32				iLoose;
 	int32				iLow;
 	int32				iBare;
+	int32				iLit;
 	int32				iBehind;
+	uint16				uiBehind;
 	int32				x;
 	int32				y;
 	int32				i;
@@ -607,6 +609,7 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 	iLoose = 0;
 	iLow = 0;
 	iBare = 0;
+	iLit = 0;
 	for (y = 0; y < pcGrid->GetDepth(); y++)
 	{
 		for (x = 0; x < pcGrid->GetWidth(); x++)
@@ -655,7 +658,11 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 					{
 						for (z = 0; z < psShape->iHeight; z++)
 						{
-							iBehind += (pcGrid->GetPatternKind(sPlace.x + ((sBack.x == 0) ? i : sBack.x), sPlace.y + ((sBack.y == 0) ? i : sBack.y), sPlace.z + z) != FK_Air) ? 1 : 0;
+							uiBehind = pcGrid->GetPatternKind(sPlace.x + ((sBack.x == 0) ? i : sBack.x), sPlace.y + ((sBack.y == 0) ? i : sBack.y), sPlace.z + z);
+							iBehind += (uiBehind != FK_Air) ? 1 : 0;
+
+							//Nobody pastes anything over a window with someone behind it.
+							iLit += ((psProp->uiProp >= PR_Posters) && (psProp->uiProp <= PR_GraffitiTwo) && ((uiBehind == FK_LitGlassPane) || (uiBehind == FK_BlindLitGlassPane))) ? 1 : 0;
 						}
 					}
 					iBare += (iBehind == 0) ? 1 : 0;
@@ -677,6 +684,7 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 	AssertInt(0, iUnlinked);
 	AssertInt(0, iLoose);
 	AssertInt(0, iBare);
+	AssertInt(0, iLit);
 	AssertInt(0, iLow);
 }
 

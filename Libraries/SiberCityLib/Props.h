@@ -58,7 +58,6 @@ enum EProp
 	PR_VanTail,
 	PR_TruckNose,
 	PR_TruckTail,
-	PR_Weeds,
 	PR_Rubbish,
 	PR_OilDrum,
 
@@ -160,10 +159,31 @@ enum EProp
 	PR_CashMachine,
 	PR_ExchangeCabinet,
 	PR_Substation,
-	PR_Posters = PR_Substation + 4,
+	PR_Weeds = PR_Substation + 4,
+	PR_TallWeeds,
+	PR_WirePole,
+	PR_WirePoleFirst,
+	PR_WirePoleLast,
+	PR_StreetWires,
+	PR_WireFence = PR_StreetWires + 6,
+	PR_WireFenceCorner,
+	PR_WireFenceGate,
+	PR_FishStall,
+	PR_PartsStall = PR_FishStall + 2,
+	PR_TeaCart = PR_PartsStall + 2,
+	PR_DumplingBar,
+	PR_Posters = PR_DumplingBar + 2,
 	PR_PostersTorn,
 	PR_GraffitiOne,
 	PR_GraffitiTwo,
+	PR_AwningRound,
+	PR_AwningLit,
+	PR_AwningSlats,
+	PR_WallRiser,
+	PR_WallLouvres,
+	PR_WallMachine,
+	PR_WallLamp,
+	PR_WallCradle,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
@@ -209,6 +229,7 @@ protected:
 
 bool	IsVehicle(uint16 uiProp);
 bool	IsHung(uint16 uiProp);
+bool	IsWire(uint16 uiProp);		//Of a street's, high over whatever's under them.
 uint16	GetOtherHalf(uint16 uiVehicle);
 uint16	GetVehicleProp(uint8 uiKind, uint8 uiColour);
 uint8	GetVehicleKind(uint16 uiVehicle);

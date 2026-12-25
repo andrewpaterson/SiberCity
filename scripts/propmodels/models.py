@@ -11,22 +11,21 @@ PICKLE = HERE + "props.pickle"
 
 
 def everything():
-    return roofs.roofs() + yards.street() + yards.hung()
+    return roofs.roofs() + yards.all_props()
 
 
-def work(n):
+def work(a):
+    """A model's cells, or what's seen of it in one of its turns."""
+    n, t = a
     p = everything()[n]
-    c = p.cells()
-    v = []
-    for t in range(4):
-        q = view(p, t)
-        W, D = 8 * p.w, 8 * p.d
-        o = {}
-        for k, (col, pt, nr, s) in q.items():
-            x = min(W - .01, max(0, pt[0] - nr[0] * .04)); y = min(D - .01, max(0, pt[1] - nr[1] * .04))
-            o[k] = (col, int(y // 8) * p.w + int(x // 8), s.keep, pt, nr, isinstance(s, Wire), bool(s.rot))
-        v.append(o)
-    return p.name, dict(name=p.name, w=p.w, d=p.d, parts=p.parts(), cells=c, views=v)
+    if t == 4: return n, t, p.cells()
+    q = view(p, t)
+    W, D = 8 * p.w, 8 * p.d
+    o = {}
+    for k, (col, pt, nr, s) in q.items():
+        x = min(W - .01, max(0, pt[0] - nr[0] * .04)); y = min(D - .01, max(0, pt[1] - nr[1] * .04))
+        o[k] = (col, int(y // 8) * p.w + int(x // 8), s.keep, pt, nr, isinstance(s, Wire), bool(s.rot))
+    return n, t, o
 
 
 def boxes(c):
@@ -86,11 +85,13 @@ def write_boxes():
 
 if __name__ == "__main__":
     if sys.argv[1] == "work":
-        names = [p.name for p in everything()]
+        P = everything()
+        names = [p.name for p in P]
         old = {p["name"]: p for p in pickle.load(open(PICKLE, "rb"))} if os.path.exists(PICKLE) else {}
         todo = [i for i, n in enumerate(names) if n not in old or n in sys.argv[2:]]
         with multiprocessing.Pool(max(1, multiprocessing.cpu_count() // 2)) as pool:
-            for n, p in pool.imap_unordered(work, todo, 1): old[n] = p
+            got = {(n, t): o for n, t, o in pool.imap_unordered(work, sorted(((i, t) for i in todo for t in range(5)), key=lambda a: -P[a[0]].w * P[a[0]].d), 1)}
+        for i in todo: old[names[i]] = dict(name=names[i], w=P[i].w, d=P[i].d, parts=P[i].parts(), cells=got[i, 4], views=[got[i, t] for t in range(4)])
         pickle.dump([old[n] for n in names], open(PICKLE, "wb"))
         print(len(names), "things,", len(todo), "made again")
     else: write_boxes()

@@ -1,4 +1,4 @@
-Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the night's work, N1 to N12, built by 2026-12-25; the steps after it wait for the user
+Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the night's work, N1 to N12, built by 2026-12-25, and what it left missing or thin in the streets that day; the steps after it wait for the user
 Next: the indoor props; then whichever of the later steps the user chooses
 Waiting on the user: a verdict on the crowd and the vehicles; the other questions
 
@@ -433,6 +433,14 @@ Each step is finished and committed before the next, so it can stop anywhere. No
     or a door. Roadworks take four parking places at a kerb. The city's file is version 9.
   - Not as written: lamps hang on wires across alleys, but there are no poles with wires along the streets; the weeds
     are as they were; the large dishes on the ground stand behind bollards and not a fence; stalls have one version.
+  - All of that done since, 2026-12-25 on the user's word, with what looked wrong or thin; 7 generations. Poles with
+    wires stand along one side of most streets outside the core, over whatever's by the kerb, wherever the ground is
+    level from one to the next. A dish on the ground has a wire fence all the way round and a gate. There are three
+    more stalls and another bar, taller weeds, and three more shapes of awning.
+  - The walls of what isn't homes have conduits, louvres, cabinets of electronics and lamps over dark windows, and some
+    high ones a cradle on ropes. Posters and graffiti are never over a lit window.
+  - Asphalt has eight slabs, and the two that are known again at sight, neon in a puddle and hazard stripes, are 1 in
+    100 each. The bus has its doors on its left only. The city's file is version 10.
 - N12. Animated props (you, 2026-12-24), drawn over the still area as people are. What draws them is made in N2, as the
   traffic lights need it, and the first row below is done straight after N2; the others are done with what they belong
   to.

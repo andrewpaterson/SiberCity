@@ -11,7 +11,7 @@ sys.path.insert(0, HERE)
 from png import reada, writea
 PIC = HERE + "../../Pictures/"
 W = HERE + "painted/"
-HUNG = ("posters", "posters torn", "graffiti one", "graffiti two")
+HUNG = ("posters", "posters torn", "graffiti one", "graffiti two", "awning round", "awning lit", "awning slats", "wall riser", "wall louvres", "wall machine", "wall lamp", "wall cradle")
 BACK = (24, 30, 34)
 
 
@@ -84,14 +84,15 @@ def lum(c): return c[0] * .3 + c[1] * .59 + c[2] * .11
 
 
 #How much of a painting shows over its model, if not .62, and what's left as it was modelled.
-WEIGHT = {"big billboard": 1, "food stall": .7, "noodle bar": .7, "newsstand": .7, "posters": .8, "radar dome": .4}
+WEIGHT = {"big billboard": 1, "fish stall": .35, "dumpling bar": .45, "wall riser": .4, "food stall": .7, "noodle bar": .7, "newsstand": .7, "posters": .8, "radar dome": .4}
+ALIKE = {"wire pole first": "wire pole", "wire pole last": "wire pole"}      #What's painted as another is.
 PLAIN = {("roof hut", 0), ("roof hut", 3), ("whip aerials", 0), ("dipole ring", 0), ("home aerials", 0), ("home aerials", 3), ("comb aerial", 0), ("comb aerial", 3), ("mesh dish", 0), ("bar scanner", 0)}
 
 
 def colours(p, t, paint):
     """What each pixel of the view is in the end."""
     v = p["views"][t]; o = outlined(v)
-    q = paint.get((p["name"], t))
+    q = paint.get((ALIKE.get(p["name"], p["name"]), t))
     if q and (p["name"], t) not in PLAIN:
         w = WEIGHT.get(p["name"], .62)
         for k, s in v.items():

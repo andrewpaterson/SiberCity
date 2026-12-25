@@ -24,7 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropPlacer.h"
 
 
-#define PROP_GROUP_ITEMS	8
+#define PROP_GROUP_ITEMS	18
 
 
 //One thing of a group, on the game cell that many across and down from the group's corner.
@@ -61,6 +61,7 @@ struct SPropGroup
 	const char*		szName;
 	int32			aiWeights[LU_Max];	//How often it's picked: on a roof by what the lot is used for, and on the ground by its EGroundPlace.
 	SGroupItem		asItems[PROP_GROUP_ITEMS];
+	bool			bWhole;				//It's put where there's room for all of it, or not at all.
 };
 
 
@@ -91,6 +92,7 @@ protected:
 
 
 const SPropGroup*	PickGroup(const SPropGroup* pasGroups, size uiGroups, int32 iWhere, int32 iChance);
+uint8				GetTurnTurned(uint16 uiProp, uint8 uiTurn);
 size				GetRoofGroups(const SPropGroup** ppasGroups);
 size				GetGroundGroups(const SPropGroup** ppasGroups);
 

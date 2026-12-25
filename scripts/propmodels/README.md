@@ -15,6 +15,9 @@ of its turns, in `Pictures/Props`. It needs nothing but Python 3.
 A model is in fine cells, 8 to a game cell: x east, y south, z up, with its front to the south. A part marked `keep` is
 lit and is never painted over.
 
+Turns with the same fine cells share one picture, and a picture goes no further than the cells do. So something that
+looks different turned round needs a cell that says so (`room` in `yards.py`), and so does a wire that sticks out.
+
 To add a prop or change one, from this folder:
 
 1. Change its model, then `py -3 models.py work "its name"`. The first time makes them all, in about a minute.
@@ -27,4 +30,6 @@ To add a prop or change one, from this folder:
 5. `py -3 pictures.py finish`.
 
 A new prop is only seen once it's in a table: `gasRoofGroups` or `gasGroundGroups` in `PropGroups.cpp`, or
-`gasPavementFittings` or `gasAlleyFittings` in `StreetFittings.cpp`. There's room for 256 props' parts in all.
+`gasPavementFittings` or `gasAlleyFittings` in `StreetFittings.cpp`. What hangs on a wall is put there by
+`BuildingFittings.cpp`, and its name goes in `HUNG` in `pictures.py`, as only two of its turns are seen. There's
+room for 256 props' parts in all.

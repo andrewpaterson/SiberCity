@@ -44,7 +44,6 @@ static const char*	gaszPropNames[PR_Boxed] =
 	"van tail",
 	"truck nose",
 	"truck tail",
-	"weeds",
 	"rubbish",
 	"oil drum",
 	"air conditioner",
@@ -227,10 +226,6 @@ static void MakeYardProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(psCells, 1, 4, 3, 7, 5, 6, FK_Bench);
 		FillPattern(psCells, 1, 2, 2, 2, 5, 3, FK_SteelGirder);
 		FillPattern(psCells, 6, 2, 2, 7, 5, 3, FK_SteelGirder);
-		break;
-	case PR_Weeds:
-		FillPattern(psCells, 1, 2, 2, 3, 4, 4, FK_Weed);
-		FillPattern(psCells, 5, 5, 2, 7, 6, 3, FK_Weed);
 		break;
 	case PR_Rubbish:
 		FillPattern(psCells, 1, 1, 2, 5, 4, 3, FK_Rubbish);
@@ -663,7 +658,8 @@ static void MakeCrossingProp(uint16 uiProp, SFinePattern* pasLevels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walkway)) || ((uiProp >= PR_Posters) && (uiProp <= PR_GraffitiTwo)); }
+bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walkway)) || ((uiProp >= PR_Posters) && (uiProp < PR_OtherColours)); }
+bool IsWire(uint16 uiProp) { return (uiProp >= PR_StreetWires) && (uiProp < PR_WireFence); }
 bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail)) || ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign)); }
 uint16 GetVehicleProp(uint8 uiKind, uint8 uiColour) { return (uint16)(((uiColour == 0) ? PR_CarNose : PR_OtherColours + (uiColour - 1) * VEHICLE_KINDS * 2) + uiKind * 2); }
 uint8 GetVehicleKind(uint16 uiVehicle) { return (uint8)((uiVehicle < PR_OtherColours) ? (uiVehicle - PR_CarNose) / 2 : (uiVehicle - PR_OtherColours) / 2 % VEHICLE_KINDS); }

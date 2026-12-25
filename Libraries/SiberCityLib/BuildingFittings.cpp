@@ -29,6 +29,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CABLES_UP			14
 #define POSTERS_UP		3
 #define COOLER_UP			2
+#define LOUVRES_UP			5
+#define MACHINE_UP			1
+#define LAMP_UP				10
+#define CRADLE_HEIGHT		22	//With the ropes it hangs by.
+#define CRADLE_STOREYS		3
 #define SCREEN_STOREYS		4	//The least a building with a screen has.
 #define LOT_FITTINGS		900	//Added to what's asked of a lot, so that no answer is the same as the builder's.
 #define ALLEY_EVERY			6	//Game cells between the places something may cross an alley.
@@ -92,6 +97,7 @@ void CBuildingFittings::HangAll(void)
 		HangTallSign();
 		HangFireEscape(CS_South);
 		HangFireEscape(CS_East);
+		HangCradle();
 		HangGalleries();
 		PutWorks();
 		for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
@@ -219,10 +225,15 @@ void CBuildingFittings::FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	{
 		FitShopFront(x, y, eSide);
 		PasteWall(x, y, eSide);
+		HangWallLamp(x, y, eSide, iAlong);
 	}
 	else if (IsHome())
 	{
 		FitHomeWall(x, y, eSide, iStorey, iAlong);
+	}
+	else
+	{
+		FitWorkWall(x, y, eSide, iStorey, iAlong);
 	}
 	FitPipes(x, y, eSide, iStorey, iAlong);
 }
@@ -259,12 +270,144 @@ void CBuildingFittings::FitHomeWall(int32 x, int32 y, ECitySide eSide, int32 iSt
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What isn't homes has conduits from storey to storey, as far apart all along
+// the wall, and between them coolers, louvres, and cabinets of electronics
+// with nowhere to go inside: over dark windows, but not a wall of glass.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::FitWorkWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong)
+{
+	SBuildingFeatures	sFeatures;
+	int32				iEvery;
+	int32				iChance;
+	int32				iMachines;
+
+	mpcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures);
+	if ((sFeatures.uiPart != BP_Storey) || (gasBuildingStyles[sFeatures.uiStyle].eWindow == WS_Curtain))
+	{
+		return;
+	}
+	iEvery = 7 + GetLotChance(170 + eSide) % 6;
+	if ((iAlong % iEvery == iEvery / 2) && (GetLotChance(172 + eSide) < 70) && IsDark(x, y, 1))
+	{
+		Hang(x, y, eSide, iStorey, 0, PR_WallRiser);
+		return;
+	}
+	iChance = GetChance(x, y, LOT_FITTINGS + 180 + iStorey);
+	if ((sFeatures.uiFront == WF_Lit) || (sFeatures.uiFront == WF_Blind))
+	{
+		if (iChance < 10)
+		{
+			Hang(x, y, eSide, iStorey, COOLER_UP, PR_WallCooler);
+		}
+		return;
+	}
+	iMachines = ((mpsLot->eUse == LU_DataHall) || (mpsLot->eUse == LU_PowerStation)) ? 16 : 6;
+	if (iChance < iMachines)
+	{
+		Hang(x, y, eSide, iStorey, MACHINE_UP, PR_WallMachine);
+	}
+	else if (iChance < iMachines + 9)
+	{
+		Hang(x, y, eSide, iStorey, LOUVRES_UP, PR_WallLouvres);
+	}
+	else if (iChance < iMachines + 16)
+	{
+		Hang(x, y, eSide, iStorey, COOLER_UP, PR_WallCooler);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether every window of the cell from that storey up is dark, with nothing
+// in its place.  The ground storey is asked about by itself.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsDark(int32 x, int32 y, int32 iStorey)
+{
+	SBuildingFeatures	sFeatures;
+	int32				iLast;
+
+	iLast = (iStorey == 0) ? 0 : mpcBuildings->GetStoreys(x, y) - 1;
+	for (; iStorey <= iLast; iStorey++)
+	{
+		mpcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures);
+		if (sFeatures.uiFront != WF_Dark)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over an alley or a yard, as far apart all along the wall.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangWallLamp(int32 x, int32 y, ECitySide eSide, int32 iAlong)
+{
+	SInt32Vec2	sBeside;
+
+	sBeside = GetBeside(x, y, eSide);
+	if ((iAlong % 7 == 3) && (GetLotChance(174 + eSide) < 60) && IsDark(x, y, 0) && ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Alley) || (mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Lot)))
+	{
+		Hang(x, y, eSide, 0, LAMP_UP, PR_WallLamp);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For whoever washes the windows, or was mending something, on ropes from
+// the top of a high wall.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangCradle(void)
+{
+	ECitySide	eSide;
+	int32		iStoreys;
+	int32		iPlaces;
+	int32		iPlace;
+	int32		x;
+	int32		y;
+
+	if (IsHome() || IsIndustry() || (mpsLot->iStoreys < CRADLE_STOREYS) || (GetLotChance(176) >= 40))
+	{
+		return;
+	}
+	eSide = (GetLotChance(177) < 50) ? CS_South : CS_East;
+	iPlace = 1 + GetLotChance(178) % ((eSide == CS_South) ? mpsLot->cRect.GetWidth() : mpsLot->cRect.GetHeight());
+	iPlaces = 0;
+	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+	{
+		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+		{
+			iStoreys = mpcBuildings->GetStoreys(x, y);
+			if ((iStoreys >= CRADLE_STOREYS) && IsWall(x, y, eSide, iStoreys - 1) && IsWall(x, y, eSide, iStoreys - 2))
+			{
+				iPlaces++;
+				if ((iPlaces >= iPlace) && Hang(x, y, eSide, iStoreys - 2, 2 * STOREY_HEIGHT - CRADLE_HEIGHT, PR_WallCradle))
+				{
+					return;
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // An awning over all of a shop's windows, or none, and a sign that stands
 // out over the pavement at one end.  Docks are at the doors of industry's.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::FitShopFront(int32 x, int32 y, ECitySide eSide)
 {
+	static const uint16	auiAwnings[] = {PR_AwningCanvas, PR_AwningSteel, PR_AwningRound, PR_AwningLit, PR_AwningSlats, PR_AwningLit, PR_AwningCanvas, PR_AwningRound, PR_AwningSteel, PR_AwningStriped};
 	SBuildingFeatures	sFeatures;
 	SInt32Vec2			sNext;
 	int32				iUnit;
@@ -290,9 +433,9 @@ void CBuildingFittings::FitShopFront(int32 x, int32 y, ECitySide eSide)
 
 	iUnit = (int32)(mpcBuildings->GetUnit(x, y) - mpsBuilding->asUnits);
 	iAwning = GetLotChance(40 + iUnit);
-	if (iAwning < 66)
+	if (iAwning < (int32)sizeof(auiAwnings) / (int32)sizeof(uint16) * 7)
 	{
-		Hang(x, y, eSide, 0, AWNING_UP, (uint16)(PR_AwningStriped + iAwning / 22));
+		Hang(x, y, eSide, 0, AWNING_UP, auiAwnings[iAwning / 7]);
 	}
 
 	//The end is where the next cell along isn't the same shop's.
@@ -306,13 +449,13 @@ void CBuildingFittings::FitShopFront(int32 x, int32 y, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Posters, or something sprayed on, where nobody cleans it off: over
+// Posters, or something sprayed on, where nobody cleans it off: over dark
 // windows and shutters at street level, but not a shop that's open.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::PasteWall(int32 x, int32 y, ECitySide eSide)
 {
-	static const int32	aiChances[CD_Max] = {3, 12, 12, 7, 12, 7};
+	static const int32	aiChances[CD_Max] = {4, 16, 16, 9, 16, 9};
 	SBuildingFeatures	sFeatures;
 	SInt32Vec2			sBeside;
 	int32				iChance;
@@ -320,6 +463,10 @@ void CBuildingFittings::PasteWall(int32 x, int32 y, ECitySide eSide)
 
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
 	if ((sFeatures.uiSide == eSide) && ((sFeatures.uiOpening == WO_Door) || ((sFeatures.uiOpening == WO_Shop) && (sFeatures.uiFront != WF_Fan))))
+	{
+		return;
+	}
+	if (((sFeatures.uiSide != eSide) || (sFeatures.uiOpening == WO_Window)) && ((sFeatures.uiFront == WF_Lit) || (sFeatures.uiFront == WF_Blind)))
 	{
 		return;
 	}

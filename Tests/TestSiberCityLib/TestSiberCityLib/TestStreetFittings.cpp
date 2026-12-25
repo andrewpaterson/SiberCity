@@ -74,6 +74,7 @@ void TestStreetsFitted(void)
 	int32		iAway;
 	int32		iCrossing;
 	int32		iStray;
+	int32		iEnds;
 	int32		i;
 	int32		x;
 	int32		y;
@@ -106,15 +107,16 @@ void TestStreetsFitted(void)
 			}
 			for (uiProps = cMaker.mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
-				if (!IsBoxed(psProp->uiProp) || IsHung(psProp->uiProp) || (psProp->uiProp == PR_LampsAcross))
+				if (!IsBoxed(psProp->uiProp) || IsHung(psProp->uiProp) || (psProp->uiProp == PR_LampsAcross) || IsWire(psProp->uiProp))
 				{
+					aiProps[psProp->uiProp]++;
 					continue;
 				}
 				uiTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
 				aiProps[psProp->uiProp]++;
 				iPavement += (eGround == CG_Pavement) ? 1 : 0;
 				iAlley += (eGround == CG_Alley) ? 1 : 0;
-				if ((eGround != CG_Lot) && ((psProp->uiProp == PR_FoodStall) || (psProp->uiProp == PR_NoodleBar) || (psProp->uiProp == PR_VendingMachine) || (psProp->uiProp == PR_Shrine)))
+				if ((eGround != CG_Lot) && ((psProp->uiProp == PR_FoodStall) || (psProp->uiProp == PR_FishStall) || (psProp->uiProp == PR_PartsStall) || (psProp->uiProp == PR_DumplingBar) || (psProp->uiProp == PR_TeaCart) || (psProp->uiProp == PR_NoodleBar) || (psProp->uiProp == PR_VendingMachine) || (psProp->uiProp == PR_Shrine)))
 				{
 					iAway += ((uiTurn == CS_North) || (uiTurn == CS_West)) ? 0 : 1;
 				}
@@ -136,6 +138,21 @@ void TestStreetsFitted(void)
 	AssertInt(aiProps[PR_CableTrench], aiProps[PR_RoadBarrier]);
 	AssertInt(aiProps[PR_FoodStall], aiProps[PR_FoodStall + 1]);
 	AssertInt(aiProps[PR_Substation], aiProps[PR_Substation + 3]);
+
+	//Wires go all the way from a pole to the next, and each line of poles has two ends.
+	AssertTrue(aiProps[PR_StreetWires] > 10);
+	for (i = 1; i < 6; i++)
+	{
+		AssertInt(aiProps[PR_StreetWires], aiProps[PR_StreetWires + i]);
+	}
+	iEnds = aiProps[PR_WirePoleFirst] + aiProps[PR_WirePoleLast];
+	AssertInt(0, iEnds % 2);
+	AssertInt(aiProps[PR_StreetWires] + iEnds / 2, aiProps[PR_WirePole] + iEnds);
+
+	//A fence goes all the way round.
+	AssertTrue(aiProps[PR_WireFenceGate] > 0);
+	AssertInt(aiProps[PR_WireFenceGate] * 4, aiProps[PR_WireFenceCorner]);
+	AssertInt(aiProps[PR_WireFenceGate] * 7, aiProps[PR_WireFence]);
 	cPaths.Kill();
 	cMaker.Kill();
 }

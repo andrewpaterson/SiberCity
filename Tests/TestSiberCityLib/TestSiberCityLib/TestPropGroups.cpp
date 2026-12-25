@@ -151,7 +151,7 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 				}
 				else
 				{
-					AssertTrue(cPlacer.PutThing(20 + psItem->uiY, 20 + psItem->uiX, iHeight + psItem->uiUp, psItem->uiProp, (uint8)(CS_West - psItem->uiTurn)));
+					AssertTrue(cPlacer.PutThing(20 + psItem->uiY, 20 + psItem->uiX, iHeight + psItem->uiUp, psItem->uiProp, GetTurnTurned(psItem->uiProp, psItem->uiTurn)));
 				}
 			}
 			AssertTrue(i > 0);

@@ -28,18 +28,27 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_TRIES		8
 #define DIG_LENGTH			4		//Game cells: a barrier at each end of two of trench.
 #define DIG_TRIES			16
+#define POLE_EVERY			7		//Game cells: a pole, and the wires to the next.
+#define POLE_FIRST			2		//Where nothing's by the kerb in any street.
 
 
 //How many places in a hundred have something.
 static const int32	gaiPavementChances[CD_Max] = {48, 74, 58, 40, 42, 26};
 static const int32	gaiAlleyChances[CD_Max] = {14, 26, 30, 20, 30, 26};
 
+//How many streets in a hundred have wires along them.
+static const int32	gaiWireChances[CD_Max] = {10, 60, 80, 80, 85, 50};
+
 
 static const SStreetFitting	gasPavementFittings[] =
 {
 	//										Core	Shops	Flats	Houses	Workshops	Works
-	{PR_FoodStall,			FB_Either,	{4,		22,		10,		4,		4,			0}},
-	{PR_NoodleBar,			FB_Either,	{4,		16,		12,		2,		8,			2}},
+	{PR_FoodStall,			FB_Either,	{2,		10,		6,		2,		2,			0}},
+	{PR_FishStall,			FB_Either,	{0,		10,		5,		2,		0,			0}},
+	{PR_PartsStall,			FB_Either,	{2,		10,		3,		0,		6,			2}},
+	{PR_TeaCart,			FB_Either,	{8,		10,		10,		6,		6,			4}},
+	{PR_NoodleBar,			FB_Either,	{2,		9,		7,		2,		4,			0}},
+	{PR_DumplingBar,		FB_Either,	{4,		10,		7,		0,		4,			2}},
 	{PR_Newsstand,			FB_Either,	{10,	10,		8,		4,		0,			0}},
 	{PR_BusShelter,			FB_Either,	{12,	10,		12,		12,		8,			10}},
 	{PR_TaxiPost,			FB_Kerb,		{8,		6,		2,		2,		0,			0}},
@@ -148,6 +157,7 @@ void CStreetFittings::FitAll(void)
 		if (mpcLayout->GetRoads()->Get(ui)->eKind == CG_Street)
 		{
 			DigUp(ui);
+			StringWires(ui);
 		}
 	}
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
@@ -276,14 +286,28 @@ bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, const SSt
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On level ground with nothing on it.
+// On level ground with nothing on it, whatever wires are over it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CStreetFittings::IsFree(int32 x, int32 y)
 {
 	SCityProp*	psProp;
 
-	return mpcLayout->IsInside(x, y) && (mpcGrid->GetSlope(x, y) == SLOPE_FLAT) && (mpcGrid->GetProps(x, y, &psProp) == 0);
+	size		uiProps;
+
+	if (!mpcLayout->IsInside(x, y) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT))
+	{
+		return false;
+	}
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		if (!IsWire(psProp->uiProp))
+		{
+			return false;
+		}
+		psProp++;
+	}
+	return true;
 }
 
 
@@ -343,6 +367,144 @@ void CStreetFittings::FitAlley(int32 x, int32 y)
 	{
 		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, psFitting->uiProp, (uint8)eWall);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Along one side of a street, more often the one that's seen, wherever a pole
+// and the next and all that's between them have room.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetFittings::StringWires(size uiRoad)
+{
+	SLayoutRoad*	psRoad;
+	SInt32Vec2		sPlace;
+	ECitySide		eKerb;
+	int32			iLength;
+	int32			iAcross;
+	int32			iAlong;
+	int32			iPass;
+	bool			bFar;
+
+	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
+	bFar = GetChance((int32)uiRoad, 0, STREET_CHANCES + 50) < 75;
+	iLength = psRoad->bAlongX ? psRoad->cRect.GetWidth() : psRoad->cRect.GetHeight();
+	iAcross = bFar ? 0 : gasRoadKinds[psRoad->eKind].iWidth - 1;
+	eKerb = psRoad->bAlongX ? (bFar ? CS_South : CS_North) : (bFar ? CS_East : CS_West);
+
+	//The lots beside the middle of it say what kind of street it is.
+	sPlace.Init(psRoad->cRect.GetLeft() + (psRoad->bAlongX ? iLength / 2 : iAcross), psRoad->cRect.GetTop() + (psRoad->bAlongX ? iAcross : iLength / 2));
+	if (GetChance((int32)uiRoad, 0, STREET_CHANCES + 51) >= gaiWireChances[GetDistrict(sPlace.x - GetSideStep(eKerb).x, sPlace.y - GetSideStep(eKerb).y)])
+	{
+		return;
+	}
+	for (iPass = 0; iPass < 2; iPass++)
+	{
+		for (iAlong = 0; iAlong < iLength; iAlong++)
+		{
+			sPlace.Init(psRoad->cRect.GetLeft() + (psRoad->bAlongX ? iAlong : iAcross), psRoad->cRect.GetTop() + (psRoad->bAlongX ? iAcross : iAlong));
+			if (((psRoad->bAlongX ? sPlace.x : sPlace.y) + eKerb * 5) % POLE_EVERY != POLE_FIRST)
+			{
+				continue;
+			}
+			if (iPass == 1)
+			{
+				PutPole(sPlace.x, sPlace.y, eKerb);
+			}
+			else if (iAlong < iLength - POLE_EVERY)
+			{
+				StringAt(sPlace.x, sPlace.y, eKerb);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From where there's to be a pole to where the next is, if both can be there
+// and the ground is level all the way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::StringAt(int32 x, int32 y, ECitySide eKerb)
+{
+	SStreetFeatures	sFeatures;
+	SInt32Vec2		sStep;
+	int32			iHeight;
+	int32			i;
+
+	sStep = GetSideStep(((eKerb == CS_North) || (eKerb == CS_South)) ? CS_East : CS_South);
+	iHeight = mpcGrid->GetGroundHeight(x, y) + PROP_FOOT;
+	for (i = 0; i <= POLE_EVERY; i++)
+	{
+		if ((mpcLayout->GetGround(x + i * sStep.x, y + i * sStep.y) != CG_Pavement) || ((mpcLayout->GetCell(x + i * sStep.x, y + i * sStep.y)->uiMarks & LAYOUT_CROSSING) != 0) ||
+			(mpcGrid->GetSlope(x + i * sStep.x, y + i * sStep.y) != SLOPE_FLAT) || (mpcGrid->GetGroundHeight(x + i * sStep.x, y + i * sStep.y) != iHeight - PROP_FOOT))
+		{
+			return false;
+		}
+		if (i % POLE_EVERY == 0)
+		{
+			mpcStreets->GetFeatures(x + i * sStep.x, y + i * sStep.y, &sFeatures);
+			if ((sFeatures.uiKerbs != (1 << eKerb)) || (sFeatures.uiDropped != 0) || (sFeatures.uiCorners != 0) ||
+				!mcPlacer.CanPut(x + i * sStep.x, y + i * sStep.y, iHeight, PR_WirePole, (uint8)eKerb))
+			{
+				return false;
+			}
+		}
+	}
+	return mcPlacer.PutThing(x + sStep.x, y + sStep.y, iHeight, PR_StreetWires, (uint8)eKerb);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where there are wires, on one side of it or both.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetFittings::PutPole(int32 x, int32 y, ECitySide eKerb)
+{
+	SInt32Vec2	sStep;
+	uint16		uiProp;
+	bool		bBefore;
+	bool		bAfter;
+
+	sStep = GetSideStep(((eKerb == CS_North) || (eKerb == CS_South)) ? CS_East : CS_South);
+	bBefore = HasWire(x - sStep.x, y - sStep.y);
+	bAfter = HasWire(x + sStep.x, y + sStep.y);
+	if (!bBefore && !bAfter)
+	{
+		return;
+	}
+	uiProp = PR_WirePole;
+	if (!bBefore || !bAfter)
+	{
+		//Turned half round, its wires go the other way.
+		uiProp = (bAfter == ((eKerb == CS_North) || (eKerb == CS_East))) ? PR_WirePoleFirst : PR_WirePoleLast;
+	}
+	mcPlacer.Put(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, uiProp, (uint8)eKerb);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::HasWire(int32 x, int32 y)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = mpcLayout->IsInside(x, y) ? mpcGrid->GetProps(x, y, &psProp) : 0; uiProps > 0; uiProps--)
+	{
+		if (IsWire(psProp->uiProp))
+		{
+			return true;
+		}
+		psProp++;
+	}
+	return false;
 }
 
 

@@ -44,7 +44,7 @@ struct SStreetFitting
 
 
 //Fills a city's streets once its buildings are up: stalls, booths, cabinets and machines along the pavements, skips and
-//crates in the alleys, and holes in the roads.  There's always a way past for those who walk.
+//crates in the alleys, wires on poles, and holes in the roads.  There's always a way past for those who walk.
 class CStreetFittings
 {
 protected:
@@ -63,6 +63,10 @@ public:
 protected:
 	void			FitPavement(int32 x, int32 y);
 	void			FitAlley(int32 x, int32 y);
+	void			StringWires(size uiRoad);
+	bool			StringAt(int32 x, int32 y, ECitySide eKerb);
+	void			PutPole(int32 x, int32 y, ECitySide eKerb);
+	bool			HasWire(int32 x, int32 y);
 	void			DigUp(size uiRoad);
 	bool			DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb);
 	bool			PutOnPavement(int32 x, int32 y, ECitySide eBack, const SStreetFitting* psFitting);
