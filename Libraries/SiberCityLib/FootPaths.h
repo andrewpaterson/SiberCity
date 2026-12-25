@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WALK_UNITS		64		//In a fine cell, each way.
 #define PERSON_HEIGHT	8		//Fine cells.
+#define FOOT_FAR_NONE	0xffff
 
 
 //Where people can walk in a city: its pavements, its alleys and its crossings.
@@ -41,6 +42,8 @@ protected:
 	CArrayTemplate<uint8>		mauiFrom;		//The ECitySide it came from.
 	CArrayTemplate<uint32>		aauiFound[2];	//Still to look at: those for now, and those on a longer way.
 	uint32						muiSearch;
+	CArrayTemplate<uint16>		mauiFar;		//Game cells on foot from msMeasured, FOOT_FAR_NONE where there's no way.
+	SInt32Vec2					msMeasured;		//Outside the city if nothing's measured yet.
 
 public:
 	void		Init(void);
@@ -53,6 +56,8 @@ public:
 	bool		FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void		Reach(SInt32Vec2 sFrom);
 	bool		IsReached(int32 x, int32 y);
+	void		Measure(SInt32Vec2 sFrom);
+	uint16		GetMeasured(SInt32Vec2 sTo);
 	int32		GetSurface(int32 iFineX, int32 iFineY);
 	SInt32Vec3	GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep);
 

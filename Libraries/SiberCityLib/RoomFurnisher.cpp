@@ -28,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FURNISH_TRIES		40		//Of the best places for a thing.
 #define TALL_THING			6		//Fine cells: as high as hides what's behind it.
 #define BEHIND_COUNTER		3		//Fine cells between one and the wall, for whoever's at it.
+#define SEAT_DRAWN_BACK		2		//The same, from a big table.
 #define ROW_AISLE			5		//Every one of so many game cells of a row is left to walk through.
 #define WALK_BY				3		//Fine cells: a gap wide enough to walk through.
 #define WORTH_BY_CHANCE		60
@@ -492,6 +493,17 @@ static bool IsUsedInFront(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What stands out in a room and has a chair to its front.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsDesk(uint16 uiProp)
+{
+	return (uiProp == PR_OfficeDesk) || (uiProp == PR_TypingDesk) || (uiProp == PR_ManagerDesk) || (uiProp == PR_SecretaryDesk);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Sat at from every side, where a desk is only from its front.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -794,7 +806,7 @@ bool CRoomFurnisher::PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed)
 	{
 		if (TryPlace(uiProp, bUsed, masPlaces.Get(ui)))
 		{
-			msAt = *masThings.Tail();
+			KeepLast(uiProp);
 			return true;
 		}
 	}
@@ -811,38 +823,76 @@ bool CRoomFurnisher::PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed)
 //////////////////////////////////////////////////////////////////////////
 int32 CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
 {
+	bool	bDesk;
+	int32	iPut;
+	int32	iSide;
+	int32	i;
+
+	bDesk = !IsTable(masAt[0].uiProp);
+	iPut = 0;
+	for (iSide = bAcross ? 1 : (bDesk ? 2 : 0); iSide < (bAcross ? 6 : (bDesk ? 3 : 8)); iSide += bAcross ? 4 : 1)
+	{
+		for (i = 0; (i < miAt) && (iPut < iMost); i++)
+		{
+			//A seat's back is to the side it's on, and all the sides are gone round twice.
+			iPut += PutSeat(uiProp, &masAt[i], iSide * 2 + ((((iSide & 2) != 0) && !bDesk) ? 1 : 0)) ? 1 : 0;
+		}
+	}
+	return iPut;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the side that's so many quarter turns from a thing's front.  At a table that's in more game cells than one it may
+// be drawn back a little, as nothing's across the edge of one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide)
+{
 	static const int32	aiAlong[] = {0, -2, 2, -1, 1};
 	SFurnished			sAt;
 	SFurnishPlace		sPlace;
 	SInt32Vec2			sSize;
-	bool				bDesk;
-	int32				iPut;
-	int32				iSide;
-	int32				iTurn;
+	int32				iGap;
 	int32				i;
 
-	sAt = msAt;
-	bDesk = !IsTable(sAt.uiProp);
-	iTurn = sAt.uiTurn;
-	iPut = 0;
-	for (iSide = bAcross ? 1 : (bDesk ? 2 : 0); (iSide < (bAcross ? 6 : (bDesk ? 3 : 8))) && (iPut < iMost); iSide += bAcross ? 4 : 1)
+	sAt = *psAt;
+	sAt.uiTurn = (uint8)((sAt.uiTurn + iSide) & 3);
+	sPlace.uiTurn = (uint8)((sAt.uiTurn + 2) & 3);
+	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[sPlace.uiTurn];
+	for (iGap = 0; iGap <= ((miAt > 1) ? SEAT_DRAWN_BACK : 0); iGap++)
 	{
-		//A seat's back is to the side it's on, and all the sides are gone round twice.
-		sAt.uiTurn = (uint8)((iTurn + iSide * 2 + ((((iSide & 2) != 0) && !bDesk) ? 1 : 0)) & 3);
-		sPlace.uiTurn = (uint8)((sAt.uiTurn + 2) & 3);
-		sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[sPlace.uiTurn];
 		for (i = 0; i < 5; i++)
 		{
-			sPlace.sCorner = GetInFront(&sAt, sSize, 0);
+			sPlace.sCorner = GetInFront(&sAt, sSize, iGap);
 			sPlace.sCorner.Init(sPlace.sCorner.x + (((sAt.uiTurn & 1) == 0) ? aiAlong[i] : 0), sPlace.sCorner.y + (((sAt.uiTurn & 1) != 0) ? aiAlong[i] : 0));
 			if (TryPlace(uiProp, true, &sPlace))
 			{
-				iPut++;
-				break;
+				return true;
 			}
 		}
 	}
-	return iPut;
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What seats after it are drawn up to: all of the last thing.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::KeepLast(uint16 uiProp)
+{
+	SInt32Vec2	sSize;
+	int32		i;
+
+	sSize = GetThingSize(uiProp, masThings.Tail()->uiTurn);
+	miAt = Lesser(sSize.x * sSize.y, 4);
+	for (i = 0; i < miAt; i++)
+	{
+		masAt[i] = *masThings.Get(masThings.NumElements() - miAt + i);
+	}
 }
 
 
@@ -882,7 +932,7 @@ void CRoomFurnisher::PutRows(uint16 uiProp, int32 iShare, bool bDesks)
 			sPlace.sCorner.Init(x * PATTERN_SIZE + ((bDesks && (sPlace.uiTurn == CS_West)) ? 1 : sSpare.x), y * PATTERN_SIZE + ((bDesks && (sPlace.uiTurn == CS_North)) ? 1 : sSpare.y));
 			if (TryPlace(uiProp, IsUsed(uiProp), &sPlace))
 			{
-				msAt = *masThings.Tail();
+				KeepLast(uiProp);
 				if (bDesks)
 				{
 					PutSeats(PR_SwivelChair, 1, false);
@@ -1031,6 +1081,17 @@ void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, int32 x, int32 y)
 	{
 		//More than one game cell of it is where it's made to be.
 		sCorner = bOne ? SInt32Vec2((PATTERN_SIZE - psShape->asSizes[iTurn].x) / 2, (PATTERN_SIZE - psShape->asSizes[iTurn].y) / 2) : mpcGrid->GetPropTable()->Get(GetThingPart(uiProp, (uint8)iTurn, 0, 0))->asHomes[iTurn];
+		if (IsDesk(uiProp))
+		{
+			//Its back is near the game cell's edge, so that there's room in it for a chair.
+			switch (iTurn)
+			{
+			case CS_North:	sCorner.y = 1;												break;
+			case CS_East:	sCorner.x = PATTERN_SIZE - 1 - psShape->asSizes[iTurn].x;	break;
+			case CS_South:	sCorner.y = PATTERN_SIZE - 1 - psShape->asSizes[iTurn].y;	break;
+			default:		sCorner.x = 1;												break;
+			}
+		}
 		sCorner.Init(x * PATTERN_SIZE + sCorner.x, y * PATTERN_SIZE + sCorner.y);
 		AddPlace(sCorner, (uint8)iTurn, mcRandom.Next(0, WORTH_BY_CHANCE - 1) - iFar * 20);
 	}
@@ -1244,34 +1305,55 @@ bool CRoomFurnisher::IsAllReached(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether someone can stand right up against it, on a side it's used from.
+// Whether someone can stand right up against it, on a side it's used from.  A counter that's served from has to be got
+// behind as well.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFurnisher::IsThingReached(SFurnished* psThing)
 {
-	SFurnished	sThing;
-	SInt32Vec2	sPlace;
-	int32		iSide;
-	int32		iAlong;
-	int32		iHalf;
+	int32	iSide;
 
-	sThing = *psThing;
+	if (psThing->uiProp == PR_ServingCounter)
+	{
+		return IsSideReached(psThing, 0) && IsSideReached(psThing, 2);
+	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		if ((iSide == 2) || ((iSide != 0) && IsUsedInFront(psThing->uiProp)))
 		{
 			continue;	//Its back.
 		}
-		sThing.uiTurn = (uint8)((psThing->uiTurn + iSide) & 3);
-		iHalf = (((sThing.uiTurn & 1) == 0) ? sThing.sSize.x : sThing.sSize.y) / 2;
-		for (iAlong = -iHalf; iAlong <= iHalf; iAlong++)
+		if (IsSideReached(psThing, iSide))
 		{
-			sPlace = GetInFront(&sThing, SInt32Vec2(1, 1), 1);
-			sPlace.Init(sPlace.x + (((sThing.uiTurn & 1) == 0) ? iAlong : 0), sPlace.y + (((sThing.uiTurn & 1) != 0) ? iAlong : 0));
-			if (mcFloor.IsReached(sPlace))
-			{
-				return true;
-			}
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one that's so many quarter turns from its front.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::IsSideReached(SFurnished* psThing, int32 iSide)
+{
+	SFurnished	sThing;
+	SInt32Vec2	sPlace;
+	int32		iAlong;
+	int32		iHalf;
+
+	sThing = *psThing;
+	sThing.uiTurn = (uint8)((psThing->uiTurn + iSide) & 3);
+	iHalf = (((sThing.uiTurn & 1) == 0) ? sThing.sSize.x : sThing.sSize.y) / 2;
+	for (iAlong = -iHalf; iAlong <= iHalf; iAlong++)
+	{
+		sPlace = GetInFront(&sThing, SInt32Vec2(1, 1), 1);
+		sPlace.Init(sPlace.x + (((sThing.uiTurn & 1) == 0) ? iAlong : 0), sPlace.y + (((sThing.uiTurn & 1) != 0) ? iAlong : 0));
+		if (mcFloor.IsReached(sPlace))
+		{
+			return true;
 		}
 	}
 	return false;

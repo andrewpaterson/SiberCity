@@ -88,7 +88,8 @@ protected:
 	CRoomFloor						mcFloor;
 	CRandom							mcRandom;		//Each room's is by its place.
 	CArrayTemplate<SFurnished>		masThings;		//The room's.
-	SFurnished						msAt;			//The last of them that isn't a seat.
+	SFurnished						masAt[4];		//The last of them that isn't a seat, a game cell of it each,
+	int32							miAt;			//and how many of those it has.
 	CArrayTemplate<SFurnishPlace>	masPlaces;		//Where the next may go, the best first.
 	size							muiThings;		//All that have been put.
 
@@ -107,6 +108,8 @@ protected:
 	void			PutKind(const SFurnishing* psKind);
 	bool			PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed);
 	int32			PutSeats(uint16 uiProp, int32 iMost, bool bAcross);
+	bool			PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide);
+	void			KeepLast(uint16 uiProp);
 	void			PutRows(uint16 uiProp, int32 iShare, bool bDesks);
 
 	void			FindPlaces(uint16 uiProp, EFurnishing eHow);
@@ -119,6 +122,7 @@ protected:
 	bool			CanFit(SFurnished* psThing);
 	bool			IsAllReached(void);
 	bool			IsThingReached(SFurnished* psThing);
+	bool			IsSideReached(SFurnished* psThing, int32 iSide);
 
 	bool			IsWallAt(int32 x, int32 y, ECitySide eSide);
 	bool			IsStripFilled(int32 x, int32 y, ECitySide eSide);

@@ -164,10 +164,11 @@ static void AppendMinute(CChars* pszDest, uint16 uiMinute)
 //////////////////////////////////////////////////////////////////////////
 void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho)
 {
-	SPost*		psPost;
-	SInt32Vec2	sCell;
-	uint16		uiPost;
-	uint16		uiLot;
+	const SWorkKind*	psKind;
+	SPost*				psPost;
+	SInt32Vec2			sCell;
+	uint16				uiPost;
+	uint16				uiLot;
 
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
 	if (uiPost == BEHAVIOUR_NONE)
@@ -177,8 +178,16 @@ void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 	}
 	psPost = pcPeople->GetPost(uiPost);
 	sCell = GetPlaceCell(psPost->sPlace);
-	uiLot = FindLotInside(psParts->pcCity->mcRecords.GetLots(), psPost->sPlace);
-	pszDest->Append((psPost->uiWage != 0) ? "works at the " : "goes to the ");
+	uiLot = pcPeople->GetLotOfPost(uiPost);
+	psKind = pcPeople->GetWorkOf(uiPost);
+	if (psKind != NULL)
+	{
+		pszDest->Append(psKind->szName)->Append(" at the ");
+	}
+	else
+	{
+		pszDest->Append((psPost->uiWage != 0) ? "works at the " : "goes to the ");
+	}
 	pszDest->Append((uiLot != CITY_NONE) ? gaszLotUseNames[psParts->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse] : "street");
 	pszDest->Append(" at ")->Append(sCell.x)->Append(", ")->Append(sCell.y)->Append(", ");
 	AppendMinute(pszDest, psPost->sHours.uiFrom);

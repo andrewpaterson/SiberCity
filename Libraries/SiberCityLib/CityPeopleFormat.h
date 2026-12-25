@@ -116,7 +116,7 @@ DATA_OF_FIXED_WIDTH(SCityTies, 64);
 struct SCityPost
 {
 	SPost			sPost;
-	uint16			auiPad[6];
+	uint16			auiPad[4];
 };
 
 DATA_OF_FIXED_WIDTH(SCityPost, 32);

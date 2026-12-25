@@ -27,9 +27,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define QUARTER			(WALK_UNITS / 4)
 #define SEAT_LEG_ROOM	2					//Fine cells.  A seat with something nearer in front of it isn't sat in.
+#define WORK_REACH		4					//The same.  Nobody works at what they can't get as near as this to.
 
 
-//The first that's a thing's is what it is.
+//A counter is one thing to whoever's before it and another to whoever's behind.
 static const SSpotKind	gasSpotKinds[] =
 {
 	//Prop.				Use.		Task.				Need.			Amount.	At.				Places.	Apart.	Out.	High.	Upper.
@@ -44,6 +45,7 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_KitchenChair,	SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		0,		0,		0},
 	{PR_SteelChair,		SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		0,		0,		0},
 	{PR_SwivelChair,	SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		0,		0,		0},
+	{PR_HighBackedChair,	SU_Sit,	PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		0,		0,		0},
 	{PR_Armchair,		SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		10,		0,		0},
 	{PR_Sofa,			SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		2,		6,		11,		0,		0},
 	{PR_SunkenSofa,		SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		2,		6,		13,		0,		0},
@@ -68,27 +70,29 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_HiFi,			SU_Stand,	PTA_Music,			CN_Fun,			75,		AT_Here,		1,		0,		0,		0,		0},
 	{PR_Radio,			SU_Stand,	PTA_Music,			CN_Fun,			55,		AT_Here,		1,		0,		0,		0,		0},
 	{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,	CN_Hunger,		110,	AT_Here,		1,		0,		0,		0,		0},
+	{PR_ServingCounter,	SU_Stand,	PTA_EatOut,			CN_Hunger,		180,	AT_Here,		2,		7,		0,		0,		0},
+	{PR_ServingCounter,	SU_Behind,	BEHAVIOUR_NONE,		0,				0,		PAT_Post,		2,		7,		0,		0,		0},
+	{PR_EmploymentCounter,	SU_Stand,	PTA_FindWork,	NEED_NONE,		0,		AT_Here,		1,		0,		0,		0,		0},
+	{PR_SortingTable,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Post,		2,		7,		0,		0,		0},
+	{PR_FilingCabinets,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_CardIndex,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_Photocopier,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_WaterCooler,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_Pigeonholes,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_RollingShelves,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_MicroficheReader,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_TubeStation,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_Mainframe,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_TapeDrive,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_DiskDrives,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_TapeRack,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_LinePrinter,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_CardReader,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_Teletype,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_SwitchRack,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_CableFrame,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
+	{PR_TestDesk,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Round,		1,		0,		0,		0,		0},
 };
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// NULL for a thing nothing's done at.
-//
-//////////////////////////////////////////////////////////////////////////
-const SSpotKind* FindSpotKind(uint16 uiProp)
-{
-	size	ui;
-
-	for (ui = 0; ui < sizeof(gasSpotKinds) / sizeof(SSpotKind); ui++)
-	{
-		if (gasSpotKinds[ui].uiProp == uiProp)
-		{
-			return &gasSpotKinds[ui];
-		}
-	}
-	return NULL;
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -259,12 +263,11 @@ static uint8 GetPaintedTurn(uint16 uiProp, uint8 uiTurn)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One for each of those who can use it at once, if it's a thing that's used and can be got to.
+// One for each of those who can use it at once, if it can be got to.  psKind is NULL for what's only looked at.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner)
+void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner, const SSpotKind* psKind)
 {
-	const SSpotKind*	psKind;
 	SRoomSpot			sSpot;
 	SInt32Vec3			sNear;
 	SInt32Vec2			sStand;
@@ -273,13 +276,10 @@ void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp,
 	int32				iDeep;
 	int32				iAlong;
 	int32				iPlaces;
+	int32				iFar;
 	int32				i;
+	bool				bWork;
 
-	psKind = FindSpotKind(psProp->uiProp);
-	if ((psKind == NULL) && !IsTelevision(psProp->uiProp) && (psProp->uiProp != PR_HomeTerminal))
-	{
-		return;
-	}
 	uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
 	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
 	iDeep = ((uiTurn == CS_North) || (uiTurn == CS_South)) ? sSize.y : sSize.x;
@@ -292,28 +292,27 @@ void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp,
 	sSpot.uiAmount = (psKind != NULL) ? psKind->uiAmount : (uint8)0;
 	sSpot.uiAt = (psKind != NULL) ? psKind->uiAt : (uint8)AT_Here;
 	sSpot.uiUse = (uint8)((psKind != NULL) ? psKind->eUse : SU_Stand);
-	sSpot.uiFacing = uiTurn;
+	sSpot.uiFacing = (sSpot.uiUse == SU_Behind) ? (uint8)GetOppositeSide((ECitySide)uiTurn) : uiTurn;
 	sSpot.uiBodyFacing = (uint8)GetOppositeSide((ECitySide)GetPaintedTurn(psProp->uiProp, uiTurn));
 	sSpot.uiRole = 0;
+	bWork = (sSpot.uiAt == PAT_Round) || (sSpot.uiAt == PAT_Post);
 	for (i = 0; i < iPlaces; i++)
 	{
 		iAlong = (iPlaces > 1) ? ((i == 0) ? -(int32)psKind->uiApart : (int32)psKind->uiApart) : 0;
 		//In front of it, but beside a bed.
-		sNear = GetOnThing(sCorner, sSize, uiTurn, iAlong, (sSpot.uiUse == SU_Lie) ? 0 : iDeep * 4 + 6, 0);
+		sNear = GetOnThing(sCorner, sSize, uiTurn, iAlong, (sSpot.uiUse == SU_Lie) ? 0 : ((sSpot.uiUse == SU_Behind) ? -6 : iDeep * 4 + 6), 0);
 		if (!mcFloor.FindStand(SInt32Vec2(sNear.x / WALK_UNITS, sNear.y / WALK_UNITS), &sStand, true))
 		{
 			return;
 		}
-		if ((sSpot.uiUse == SU_Sit) && (psKind->uiOut != 0) && (sSpot.uiAt == PAT_Seat))
+		iFar = abs(sNear.x / WALK_UNITS - sStand.x) + abs(sNear.y / WALK_UNITS - sStand.y);
+		if (((sSpot.uiUse == SU_Sit) && (psKind->uiOut != 0) && (sSpot.uiAt == PAT_Seat) && (iFar > SEAT_LEG_ROOM)) || (bWork && (iFar > WORK_REACH)))
 		{
-			if (abs(sNear.x / WALK_UNITS - sStand.x) + abs(sNear.y / WALK_UNITS - sStand.y) > SEAT_LEG_ROOM)
-			{
-				return;
-			}
+			return;
 		}
 		sSpot.uiPlace = (uint8)i;
 		sSpot.sPlace = MakeCityPlace(sStand, mpcRooms->GetRoom(muiRoom)->uiStorey);
-		if (sSpot.uiUse == SU_Stand)
+		if ((sSpot.uiUse == SU_Stand) || (sSpot.uiUse == SU_Behind))
 		{
 			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, sCorner.z * WALK_UNITS);
 		}
@@ -322,6 +321,30 @@ void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp,
 			sSpot.sBody = GetOnThing(sCorner, sSize, uiTurn, iAlong, psKind->uiOut, ((i == 1) && (psKind->uiUpper != 0)) ? psKind->uiUpper : psKind->uiHigh);
 		}
 		pasDest->Add(&sSpot);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everything it's for.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner)
+{
+	size	ui;
+
+	if (IsTelevision(psProp->uiProp) || (psProp->uiProp == PR_HomeTerminal))
+	{
+		AddKind(pasDest, psProp, sCorner, NULL);
+		return;
+	}
+	for (ui = 0; ui < sizeof(gasSpotKinds) / sizeof(SSpotKind); ui++)
+	{
+		if (gasSpotKinds[ui].uiProp == psProp->uiProp)
+		{
+			AddKind(pasDest, psProp, sCorner, &gasSpotKinds[ui]);
+		}
 	}
 }
 

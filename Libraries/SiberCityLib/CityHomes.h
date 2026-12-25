@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/BehaviourOffers.h"
 #include "CityMaker.h"
 #include "RoomSpots.h"
+#include "WorkTables.h"
 
 
 #define HOME_SPOTS_NONE		0xffffffffUL
@@ -34,6 +35,8 @@ enum EHomeArea
 {
 	HA_Dwelling,		//A home, or one place to sleep in a room of pods or of bunks.
 	HA_Shared,			//The rooms of a lot that are everybody's.
+	HA_Staff,			//What's in an office building for everyone who works there: its canteen, its guard's desk.
+	HA_Firm,			//One firm's rooms.
 	HA_Shops,			//A lot of shops, not gone into yet.
 };
 
@@ -44,9 +47,10 @@ struct SHomeArea
 	uint32		uiFirstSpot;	//Its spots are together.
 	uint16		uiSpots;
 	uint16		uiLot;
-	uint16		uiHome;			//CITY_NONE but for a dwelling.
-	uint16		uiShared;		//The lot's area for a dwelling, or BEHAVIOUR_NONE.
-	uint16		uiShops;		//The nearest area of shops, the same.
+	uint16		uiHome;			//CITY_NONE but for a dwelling or a firm.
+	uint16		uiShared;		//The lot's area for a dwelling or for work, or BEHAVIOUR_NONE.
+	uint16		uiStaff;		//The same, of what's for those who work there.
+	uint16		uiShops;		//The nearest area of shops, or BEHAVIOUR_NONE.
 	uint8		uiArea;			//EHomeArea.
 	uint8		uiKind;			//EHomeKind.
 	uint8		uiBeds;			//How many can live there, not counting
@@ -54,15 +58,22 @@ struct SHomeArea
 };
 
 
-//The homes that people can live in, and what can be done where in each: from what stands in their rooms.  A home that
-//can't be walked to isn't one.
+//Which of a room's spots an area has.
+#define SPOTS_BEDS		0x01
+#define SPOTS_POSTS		0x02	//Where someone works.  Nobody else sits there.
+#define SPOTS_OTHERS	0x04
+#define SPOTS_ROUND		0x08	//Somewhere on its floor for whoever does the rounds.
+
+
+//The homes that people can live in and the firms they can work in, and what can be done where in each: from what stands in
+//their rooms.  A home that can't be walked to isn't one.
 class CCityHomes
 {
 protected:
 	CCityMaker*					mpcCity;
 	CIndoorWays*				mpcWays;
 	CFootPaths*					mpcPaths;
-	CArrayTemplate<SHomeArea>	masAreas;		//Dwellings first, then what's shared, then shops.
+	CArrayTemplate<SHomeArea>	masAreas;		//Dwellings first, then what's shared, then work, then shops.
 	CArrayTemplate<SRoomSpot>	masSpots;
 	CArrayTemplate<SRoomSpot>	masFound;		//Each room's, while they're made.
 	CArrayTemplate<uint32>		mauiFound;		//Where each room's start in it, and one more: where they end.
@@ -86,6 +97,7 @@ public:
 	uint32		FindSpotAt(uint16 uiArea, SPlace sPlace);
 	uint32		FindFloorSpot(uint16 uiArea, int32 iWhich);
 	uint32		FindTaskSpot(uint16 uiArea, uint16 uiTask);
+	uint8		GetWorkKindOf(uint32 uiSpot);
 
 protected:
 	bool		IsReached(SCityHome* psHome);
@@ -93,9 +105,12 @@ protected:
 	void		MakeHome(uint16 uiHome);
 	void		MakeSleepers(uint16 uiHome, uint32 uiFridge);
 	void		MakeShared(uint16 uiLot);
+	bool		IsWorkLot(size uiLot);
+	void		MakeWork(uint16 uiLot, uint16 uiShared);
+	void		KeepMost(void);
 	void		AddArea(EHomeArea eArea, size uiLot, uint16 uiHome);
 	void		AddSpot(const SRoomSpot* psSpot);
-	void		AddRoom(uint16 uiRoom, bool bBeds);
+	void		AddRoom(uint16 uiRoom, uint8 uiWhich);
 	void		AddLarder(uint32 uiFridge);
 	void		AddBedSeat(void);
 	void		AddMainFloor(void);

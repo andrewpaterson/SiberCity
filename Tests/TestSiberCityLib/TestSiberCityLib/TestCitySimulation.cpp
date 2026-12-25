@@ -502,6 +502,7 @@ void TestAreaMovers(void)
 	SCityWalker*			psPerson;
 	SPersonShown			sShown;
 	SPlace					sNowhere;
+	uint32					uiItem;
 	uint16					uiWho;
 	SInt32Vec2				sCell;
 	SInt32Vec2				sKeep;
@@ -527,6 +528,13 @@ void TestAreaMovers(void)
 	{
 		pcPeople->GetWalkers()->Stop(uiWho);
 		pcPeople->SetPlace(uiWho, sNowhere);
+	}
+	for (uiItem = 0; uiItem < pcPeople->GetItems()->GetItemsEnd(); uiItem++)
+	{
+		if (pcPeople->GetItems()->IsItem(uiItem) && (pcPeople->GetItems()->GetWhere(uiItem) == IW_Lying))
+		{
+			pcPeople->GetItems()->Remove(uiItem);	//Nothing anybody dropped is seen with them.
+		}
 	}
 	psPerson = pcPeople->GetWalkers()->Get(0);
 	cPictures.Init(NULL);

@@ -35,6 +35,20 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FIRST_DAY				7		//A Monday.  The week's rent is paid on it.
 #define WAY_LONGER				5 / 4	//Than straight there: the ways round, and waiting to cross.
 #define FAR_MOST				60000
+#define WAY_AS_RECKONED			16
+#define WAY_WAITING				9 / 8	//Than the way itself, for waiting to cross.
+#define WAY_LONGEST				64
+#define WAY_LEARNT_FROM			20		//Minutes.  Nothing's learnt from less of a walk.
+#define ROUND_NEAR				40		//Fine cells from their desk that those who work at one go to see to something.
+#define WAGE_AMISS				2		//How much further off work seems for each of a day's wage that it's out by, in eighths of a game cell.
+#define WAGE_LEAST				60		//Where a lot isn't gone into and has a post that nobody has.
+#define WAGE_MOST				130
+#define POSTS_TO_VACANCY		25		//How many there are to each that nobody has, to begin with.
+#define AT_WORK_FAR				20		//Minutes from their post that someone's still at work.
+#define WALK_MINUTES_MOST		130		//From door to door, to work, for those who have some to begin with.
+#define WORK_OFFICE_FAR			180		//Minutes that they'd go to be found a post.
+#define WORK_OFFICE_OPENS		(8 * 60 + 30)
+#define WORK_OFFICE_SHUTS		(16 * 60)
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -61,6 +75,9 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	masLooks.Init();
 	mauiBeds.Init();
 	masHolders.Init();
+	mauiPostSpots.Init();
+	mauiLonger.Init();
+	mbFromHome = false;
 	mauiArrived.Init();
 	masLying.Init();
 	mbRunningUp = false;
@@ -90,6 +107,9 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint32>, mauiBeds);
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
+	U_Unknown(CArrayTemplate<uint32>, mauiPostSpots);
+	U_Unknown(CArrayTemplate<uint8>, mauiLonger);
+	U_Bool(mbFromHome);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
 	U_Unknown(CArrayTemplate<SItemShown>, masLying);
 	M_Pointer(mpStepper);
@@ -106,6 +126,8 @@ void CCityBehaviour::Free(void)
 {
 	masLying.Kill();
 	mauiArrived.Kill();
+	mauiLonger.Kill();
+	mauiPostSpots.Kill();
 	masHolders.Kill();
 	mauiBeds.Kill();
 	masLooks.Kill();
@@ -124,7 +146,9 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(CPersonWorld::Save(pcFile));
 	ReturnOnFalse(masLooks.Write(pcFile));
 	ReturnOnFalse(mauiBeds.Write(pcFile));
-	return masHolders.Write(pcFile);
+	ReturnOnFalse(masHolders.Write(pcFile));
+	ReturnOnFalse(mauiPostSpots.Write(pcFile));
+	return mauiLonger.Write(pcFile);
 }
 
 
@@ -141,7 +165,9 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(CPersonWorld::Load(pcFile));
 	ReturnOnFalse(masLooks.Read(pcFile));
 	ReturnOnFalse(mauiBeds.Read(pcFile));
-	return masHolders.Read(pcFile);
+	ReturnOnFalse(masHolders.Read(pcFile));
+	ReturnOnFalse(mauiPostSpots.Read(pcFile));
+	return mauiLonger.Read(pcFile);
 }
 
 
@@ -184,6 +210,7 @@ CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
+uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(uiPost); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -472,6 +499,20 @@ void CCityBehaviour::AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iL
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somebody whose number's no more than iFar from theirs, and so who lives not far away, however few there are.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetNearInNumber(uint16 uiWho, int16 iFar)
+{
+	int32	iOther;
+
+	iOther = ((int32)uiWho + Random((int16)-iFar, iFar)) % (int32)NumWhos();
+	return (uint16)((iOther < 0) ? iOther + NumWhos() : iOther);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those they live with, some who live near and some who don't, and now and then somebody they can't abide.  Neither need
 // feel what the other does.
 //
@@ -525,7 +566,7 @@ void CCityBehaviour::AddTies(CPeoplePlan* pcPlan)
 			uiWho = (uint16)(psHousehold->uiFirst + uiOne);
 			for (iFriends = (GetCreature(uiWho)->uiAge == CAG_Baby) ? (int16)0 : Random(0, 2); iFriends > 0; iFriends--)
 			{
-				uiOther = (uint16)(((int32)uiWho + Random(-300, 300) + NumWhos()) % NumWhos());
+				uiOther = GetNearInNumber(uiWho, 300);
 				if (GetCreature(uiOther)->uiAge == GetCreature(uiWho)->uiAge)
 				{
 					AddTie(uiWho, uiOther, PTI_Friend, 25, 65, CTR_TimeTogether);
@@ -534,7 +575,7 @@ void CCityBehaviour::AddTies(CPeoplePlan* pcPlan)
 			}
 			if ((GetCreature(uiWho)->uiAge >= CAG_Teen) && (Random(0, 99) < 6))
 			{
-				uiOther = (uint16)(((int32)uiWho + Random(-60, 60) + NumWhos()) % NumWhos());
+				uiOther = GetNearInNumber(uiWho, 60);
 				AddTie(uiWho, uiOther, PTI_Neighbour, -80, -45, CTR_Quarrel);
 			}
 		}
@@ -563,7 +604,7 @@ SInt32Vec2 CCityBehaviour::GetHomeCell(uint16 uiWho)
 // CITY_NONE if there are none.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindNearestLot(CArrayTemplate<uint16>* pauiLots, SInt32Vec2 sCell)
+uint16 CCityBehaviour::FindNearestLot(CArrayTemplate<uint16>* pauiLots)
 {
 	SCityLot*	psLot;
 	uint16		uiBest;
@@ -576,7 +617,7 @@ uint16 CCityBehaviour::FindNearestLot(CArrayTemplate<uint16>* pauiLots, SInt32Ve
 	for (ui = 0; ui < pauiLots->NumElements(); ui++)
 	{
 		psLot = msParts.pcCity->mcRecords.GetLot(*pauiLots->Get(ui));
-		iFar = abs((int32)psLot->uiDoorX - sCell.x) + abs((int32)psLot->uiDoorY - sCell.y);
+		iFar = msParts.pcPaths->GetMeasured(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		if (iFar < iBest)
 		{
 			iBest = iFar;
@@ -598,34 +639,31 @@ void CCityBehaviour::AddPosts(CPeoplePlan* pcPlan)
 	CArrayTemplate<uint16>		auiSchools;
 	SPlannedHousehold*			psHousehold;
 	SCityLot*					psLot;
-	SCityWork					sWork;
 	uint16						uiWho;
+	uint16						uiLot;
 	uint16						uiSchool;
 	uint8						uiAge;
 	uint8						uiKind;
 	uint8						uiMember;
+	uint8						uiLonger;
 	size						ui;
 	bool						bYoung;
 
+	uiLonger = WAY_AS_RECKONED;
+	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	{
+		mauiLonger.Add(&uiLonger);
+	}
 	asWork.Init();
+	FindWorkplaces(&asWork);
 	auiSchools.Init();
 	for (ui = 0; ui < msParts.pcCity->mcRecords.NumLots(); ui++)
 	{
 		psLot = msParts.pcCity->mcRecords.GetLot(ui);
-		if (!msParts.pcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
+		uiLot = (uint16)ui;
+		if ((psLot->uiUse == LU_School) && msParts.pcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
 		{
-			continue;
-		}
-		sWork.uiLot = (uint16)ui;
-		sWork.uiPlaces = psLot->uiJobs;
-		sWork.uiLast = BEHAVIOUR_NONE;
-		if (sWork.uiPlaces > 0)
-		{
-			asWork.Add(&sWork);
-		}
-		if (psLot->uiUse == LU_School)
-		{
-			auiSchools.Add(&sWork.uiLot);
+			auiSchools.Add(&uiLot);
 		}
 	}
 
@@ -635,6 +673,7 @@ void CCityBehaviour::AddPosts(CPeoplePlan* pcPlan)
 		uiKind = msParts.pcHomes->GetArea(psHousehold->uiDwelling)->uiKind;
 		uiAge = GetCreature((uint16)(psHousehold->uiFirst + psHousehold->uiPeople - 1))->uiAge;
 		bYoung = uiAge <= CAG_Child;
+		msParts.pcPaths->Measure(GetHomeCell(psHousehold->uiFirst));
 		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
 		{
 			uiWho = (uint16)(psHousehold->uiFirst + uiMember);
@@ -652,15 +691,16 @@ void CCityBehaviour::AddPosts(CPeoplePlan* pcPlan)
 			}
 			else if ((uiAge == CAG_Child) || (uiAge == CAG_Teen))
 			{
-				uiSchool = FindNearestLot(&auiSchools, GetHomeCell(uiWho));
+				uiSchool = FindNearestLot(&auiSchools);
 				psLot = (uiSchool != CITY_NONE) ? msParts.pcCity->mcRecords.GetLot(uiSchool) : NULL;
-				if ((psLot != NULL) && (abs((int32)psLot->uiDoorX - GetHomeCell(uiWho).x) + abs((int32)psLot->uiDoorY - GetHomeCell(uiWho).y) <= WALK_TO_POST_MOST))
+				if ((psLot != NULL) && (msParts.pcPaths->GetMeasured(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY)) <= WALK_TO_POST_MOST))
 				{
-					GivePost(uiWho, AddPost(GetInsideOf(psLot), (uiAge == CAG_Child) ? &gsChildSchool : &gsTeenSchool, 0, PDR_Office, 0));
+					GivePost(uiWho, AddPostAt(GetInsideOf(psLot), (uiAge == CAG_Child) ? &gsChildSchool : &gsTeenSchool, 0, PDR_Office, 0, HOME_SPOTS_NONE));
 				}
 			}
 		}
 	}
+	AddVacancies(&asWork);
 	auiSchools.Kill();
 	asWork.Kill();
 }
@@ -668,64 +708,271 @@ void CCityBehaviour::AddPosts(CPeoplePlan* pcPlan)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// At about the nearest place of work with room for one more, where they get to know someone.
+// Every desk, counter and machine that someone works at in the offices, and so many places in each lot that isn't gone into.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindWorkplaces(CArrayTemplate<SCityWork>* pasWork)
+{
+	SHomeArea*	psArea;
+	SCityLot*	psLot;
+	SCityWork	sWork;
+	uint32		uiSpot;
+	uint8		uiKind;
+	size		ui;
+
+	sWork.uiSpot = HOME_SPOTS_NONE;
+	sWork.uiShift = 0;
+	sWork.uiLast = BEHAVIOUR_NONE;
+	for (ui = 0; ui < msParts.pcCity->mcRecords.NumLots(); ui++)
+	{
+		psLot = msParts.pcCity->mcRecords.GetLot(ui);
+		if ((psLot->uiJobs > 0) && (psLot->uiUse != LU_Offices) && (psLot->uiUse != LU_DataHall) && msParts.pcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
+		{
+			sWork.uiLot = (uint16)ui;
+			sWork.uiArea = BEHAVIOUR_NONE;
+			sWork.uiKind = WORK_KIND_NONE;
+			sWork.uiPlaces = psLot->uiJobs;
+			pasWork->Add(&sWork);
+		}
+	}
+	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		psArea = msParts.pcHomes->GetArea(ui);
+		if ((psArea->uiArea != HA_Staff) && (psArea->uiArea != HA_Firm))
+		{
+			continue;
+		}
+		for (uiKind = 0; uiKind < NumWorkKinds(); uiKind++)
+		{
+			sWork.uiLot = psArea->uiLot;
+			sWork.uiArea = (uint16)ui;
+			sWork.uiKind = uiKind;
+			sWork.uiPlaces = 0;
+			for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+			{
+				sWork.uiPlaces = (uint16)(sWork.uiPlaces + ((msParts.pcHomes->GetWorkKindOf(uiSpot) == uiKind) ? NumWorkShifts(GetWorkKind(uiKind)->uiShifts) : 0));
+			}
+			if (sWork.uiPlaces > 0)
+			{
+				pasWork->Add(&sWork);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// At about the nearest place of work that has room for one more and pays what those who live where they do have, where
+// they get to know someone.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, uint8 uiHomeKind)
 {
-	STimetableEntry	sHours;
-	SCityWork*		psWork;
-	SCityLot*		psLot;
-	SInt32Vec2		sHome;
-	uint8			uiDress;
-	uint16			uiWage;
-	size			uiBest;
-	size			ui;
-	int32			iFar;
-	int32			iBest;
-	int16			iSooner;
+	const SWorkKind*	psKind;
+	SCityWork*			psWork;
+	SCityLot*			psLot;
+	SPlace				sDoor;
+	uint16				uiWage;
+	size				uiBest;
+	size				ui;
+	int32				iFar;
+	int32				iAmiss;
+	int32				iBest;
 
-	sHome = GetHomeCell(uiWho);
+	sDoor = GetOutside(uiWho);
+	uiWage = (uint16)Random((int16)gasHomeTerms[uiHomeKind].uiWageLeast, (int16)gasHomeTerms[uiHomeKind].uiWageMost);
+	mbFromHome = true;
 	uiBest = 0;
 	iBest = INT32_MAX;
 	for (ui = 0; ui < pasWork->NumElements(); ui++)
 	{
-		psLot = msParts.pcCity->mcRecords.GetLot(pasWork->Get(ui)->uiLot);
-		iFar = (abs((int32)psLot->uiDoorX - sHome.x) + abs((int32)psLot->uiDoorY - sHome.y)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
-		if ((iFar < iBest) && (pasWork->Get(ui)->uiPlaces > 0))
+		psWork = pasWork->Get(ui);
+		if (psWork->uiPlaces == 0)
+		{
+			continue;
+		}
+		psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
+		iFar = (int32)msParts.pcPaths->GetMeasured(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
+		if (iFar > WALK_TO_POST_MOST * WORK_NEARER)
+		{
+			continue;
+		}
+		if (psWork->uiKind != WORK_KIND_NONE)
+		{
+			psKind = GetWorkKind(psWork->uiKind);
+			iAmiss = Greater(Greater((int32)psKind->uiWageLeast - uiWage, (int32)uiWage - psKind->uiWageMost), 0);
+			iFar += iAmiss * WAGE_AMISS;
+		}
+		if ((iFar < iBest) && (GetDistance(uiWho, sDoor, GetInsideOf(psLot)) <= WALK_MINUTES_MOST))
 		{
 			iBest = iFar;
 			uiBest = ui;
 		}
 	}
-	if (iBest > WALK_TO_POST_MOST * WORK_NEARER)
+	mbFromHome = false;
+	if (iBest == INT32_MAX)
 	{
 		return;
 	}
 	psWork = pasWork->Get(uiBest);
-	psWork->uiPlaces--;
-	psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
-	uiDress = GetPostDress(psLot->uiUse);
-	sHours.uiFrom = (uint16)((uiDress == PDR_Office) ? 8 * 60 + 15 * Random(0, 7) : ((uiDress == PDR_Work) ? 6 * 60 + 30 + 15 * Random(0, 8) : 8 * 60 + 15 * Random(0, 11)));
-	sHours.uiTo = (uint16)(sHours.uiFrom + 8 * 60 + 15 * Random(0, 6));
-	sHours.uiDays = 0x1f;
-	if (uiDress != PDR_Office)
-	{
-		iSooner = Random(0, DAYS_IN_WEEK - 1);
-		sHours.uiDays = (uint8)(((0x1f << iSooner) | (0x1f >> (DAYS_IN_WEEK - iSooner))) & DAYS_ALL);
-	}
-	sHours.uiWhat = 0;
-	sHours.uiStrength = 0;
-	sHours.uiChance = TIMETABLE_CERTAIN;
-	sHours.uiVary = 5;
-	uiWage = (uint16)Random((int16)gasHomeTerms[uiHomeKind].uiWageLeast, (int16)gasHomeTerms[uiHomeKind].uiWageMost);
-	GivePost(uiWho, AddPost(GetInsideOf(psLot), &sHours, uiWage, uiDress, 0));
+	GivePost(uiWho, AddPostIn(psWork, uiWage));
 	if (psWork->uiLast != BEHAVIOUR_NONE)
 	{
 		AddTie(uiWho, psWork->uiLast, PTI_Workmate, -20, 45, CTR_TimeTogether);
 		AddTie(psWork->uiLast, uiWho, PTI_Workmate, -20, 45, CTR_TimeTogether);
 	}
 	psWork->uiLast = uiWho;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of the city's own, with where it's worked at.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::AddPostAt(SPlace sPlace, const STimetableEntry* psHours, uint16 uiWage, uint8 uiDress, uint8 uiRank, uint32 uiSpot)
+{
+	uint16	uiPost;
+
+	uiPost = AddPost(sPlace, psHours, uiWage, uiDress, uiRank);
+	mauiPostSpots.Add(&uiSpot);
+	return uiPost;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next there is at a place of work, at uiWage or as near it as that work pays.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::AddPostIn(SCityWork* psWork, uint16 uiWage)
+{
+	const SWorkKind*	psKind;
+	SHomeArea*			psArea;
+	STimetableEntry		sHours;
+	SCityLot*			psLot;
+	uint16				uiPost;
+	uint8				uiDress;
+	int16				iSooner;
+
+	psWork->uiPlaces--;
+	if (psWork->uiKind == WORK_KIND_NONE)
+	{
+		psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
+		uiDress = GetPostDress(psLot->uiUse);
+		sHours.uiFrom = (uint16)((uiDress == PDR_Office) ? 8 * 60 + 15 * Random(0, 7) : ((uiDress == PDR_Work) ? 6 * 60 + 30 + 15 * Random(0, 8) : 8 * 60 + 15 * Random(0, 11)));
+		sHours.uiTo = (uint16)(sHours.uiFrom + 8 * 60 + 15 * Random(0, 6));
+		sHours.uiDays = 0x1f;
+		if (uiDress != PDR_Office)
+		{
+			iSooner = Random(0, DAYS_IN_WEEK - 1);
+			sHours.uiDays = (uint8)(((0x1f << iSooner) | (0x1f >> (DAYS_IN_WEEK - iSooner))) & DAYS_ALL);
+		}
+		sHours.uiWhat = 0;
+		sHours.uiStrength = 0;
+		sHours.uiChance = TIMETABLE_CERTAIN;
+		sHours.uiVary = 5;
+		return AddPostAt(GetInsideOf(psLot), &sHours, uiWage, uiDress, 0, HOME_SPOTS_NONE);
+	}
+
+	psKind = GetWorkKind(psWork->uiKind);
+	if (psWork->uiShift == 0)
+	{
+		psArea = msParts.pcHomes->GetArea(psWork->uiArea);
+		psWork->uiSpot = (psWork->uiSpot == HOME_SPOTS_NONE) ? psArea->uiFirstSpot : psWork->uiSpot + 1;
+		while (msParts.pcHomes->GetWorkKindOf(psWork->uiSpot) != psWork->uiKind)
+		{
+			psWork->uiSpot++;
+		}
+	}
+	MakeWorkHours(&sHours, psKind->uiShifts, psWork->uiShift, HashMix32(muiSeed * 149 + psWork->uiSpot * 2 + psWork->uiShift));
+	psWork->uiShift = (uint8)((psWork->uiShift + 1) % NumWorkShifts(psKind->uiShifts));
+	uiWage = (uint16)Lesser(Greater(uiWage, psKind->uiWageLeast), psKind->uiWageMost);
+	uiPost = AddPostAt(msParts.pcHomes->GetSpot(psWork->uiSpot)->sPlace, &sHours, uiWage, psKind->uiDress, psKind->uiRank, psWork->uiSpot);
+	GetPost(uiPost)->uiWorkplace = psWork->uiArea;
+	GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+	return uiPost;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's in charge of a firm that has people comes up from below, and a few of the desks that are left want
+// someone.  The rest are only desks.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::AddVacancies(CArrayTemplate<SCityWork>* pasWork)
+{
+	const SWorkKind*	psKind;
+	SCityWork*			psWork;
+	size				ui;
+	int32				iLeft;
+	int32				iWanted;
+
+	iLeft = 0;
+	for (ui = 0; ui < pasWork->NumElements(); ui++)
+	{
+		psWork = pasWork->Get(ui);
+		if ((psWork->uiKind == WORK_KIND_NONE) || (GetWorkKind(psWork->uiKind)->uiRank == 0))
+		{
+			iLeft += psWork->uiPlaces;
+			continue;
+		}
+		psKind = GetWorkKind(psWork->uiKind);
+		while (psWork->uiPlaces > 0)
+		{
+			FillPost(AddPostIn(psWork, (uint16)Random((int16)psKind->uiWageLeast, (int16)((psKind->uiWageLeast + psKind->uiWageMost) / 2))));
+		}
+	}
+	iWanted = (int32)NumPosts() / POSTS_TO_VACANCY;
+	for (ui = 0; ui < pasWork->NumElements(); ui++)
+	{
+		psWork = pasWork->Get(ui);
+		for (; psWork->uiPlaces > 0; iLeft--)
+		{
+			if ((int32)(HashMix32(muiSeed * 151 + (uint32)iLeft) % (uint32)iLeft) >= iWanted)
+			{
+				psWork->uiPlaces--;
+				continue;
+			}
+			iWanted--;
+			psKind = (psWork->uiKind != WORK_KIND_NONE) ? GetWorkKind(psWork->uiKind) : NULL;
+			AddPostIn(psWork, (psKind != NULL) ? (uint16)Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost) : (uint16)Random(WAGE_LEAST, WAGE_MOST));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetLotOfPost(uint16 uiPost)
+{
+	uint32	uiSpot;
+
+	uiSpot = *mauiPostSpots.Get(uiPost);
+	if (uiSpot != HOME_SPOTS_NONE)
+	{
+		return msParts.pcCity->mcRooms.GetRoom(msParts.pcHomes->GetSpot(uiSpot)->uiRoom)->uiLot;
+	}
+	return FindLotInside(msParts.pcCity->mcRecords.GetLots(), GetPost(uiPost)->sPlace);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What whoever has a post does there, NULL if it's somewhere that isn't gone into.
+//
+//////////////////////////////////////////////////////////////////////////
+const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
+{
+	uint8	uiKind;
+
+	uiKind = (*mauiPostSpots.Get(uiPost) != HOME_SPOTS_NONE) ? msParts.pcHomes->GetWorkKindOf(*mauiPostSpots.Get(uiPost)) : (uint8)WORK_KIND_NONE;
+	return (uiKind != WORK_KIND_NONE) ? GetWorkKind(uiKind) : NULL;
 }
 
 
@@ -743,6 +990,8 @@ void CCityBehaviour::Begin(uint16 uiMinute)
 	SetTime((uint16)(iFrom / MINUTES_IN_DAY), (uint16)(iFrom % MINUTES_IN_DAY));
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
+		//Not everyone who has no work last asked for some at the same time.
+		GetPerson(uiWho)->uiAtPost = (uint16)(muiNow - ((GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) ? Random(0, 4 * MINUTES_IN_DAY) : 0));
 		PutWhereTheyAre(uiWho);
 	}
 	mbRunningUp = true;
@@ -773,7 +1022,7 @@ void CCityBehaviour::PutWhereTheyAre(uint16 uiWho)
 	}
 	psCreature->auiLevels[CN_Tiredness] = (uint8)Lesser(Greater(iTired + Random(-15, 15), 20), 255);
 	psCreature->auiLevels[CN_Safety] = NEED_MET;
-	if (IsDue(uiWho, 0))
+	if (IsDue(uiWho, 0) || IsDue(uiWho, EARLY_MOST))
 	{
 		SetPlace(uiWho, GetPost(GetPerson(uiWho)->uiPost)->sPlace);
 		DressFor(uiWho, GetPost(GetPerson(uiWho)->uiPost)->uiDress);
@@ -866,9 +1115,87 @@ void CCityBehaviour::Tick(void)
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
 		uiWho = *mauiArrived.Get(ui);
+		LearnWay(uiWho);
 		mpSteps->Arrive(uiWho);
 		TakeSeenTurn(uiWho);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They find out how long the way there is, against what would be reckoned.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
+{
+	SInt32Vec2	sHome;
+	SInt32Vec2	sWork;
+	uint16		uiDoor;
+	int32		iReckoned;
+	int32		iFar;
+
+	CPersonWorld::GivePost(uiWho, uiPost);
+	if (uiPost == BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	sHome = GetHomeCell(uiWho);
+	uiDoor = msParts.pcWays->GetDoorOf(GetPost(uiPost)->sPlace);
+	sWork = (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetPlaceCell(GetPost(uiPost)->sPlace);
+	msParts.pcPaths->Measure(sHome);
+	iFar = msParts.pcPaths->GetMeasured(sWork) * WAY_WAITING * WAY_AS_RECKONED;
+	iReckoned = Greater((abs(sHome.x - sWork.x) + abs(sHome.y - sWork.y)) * WAY_LONGER, 1);
+	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iFar / iReckoned, WAY_AS_RECKONED / 2), WAY_LONGEST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By how far each really is from their home, on foot.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindPost(uint16 uiWho)
+{
+	uint16	uiPost;
+
+	msParts.pcPaths->Measure(GetHomeCell(uiWho));
+	mbFromHome = true;
+	uiPost = CPersonWorld::FindPost(uiWho);
+	mbFromHome = false;
+	return uiPost;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One who's walked to work or to school knows better how long it takes.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::LearnWay(uint16 uiWho)
+{
+	SDoing*	psDoing;
+	uint8*	puiLonger;
+	uint16	uiPost;
+	int32	iReckoned;
+	int32	iTook;
+	int32	iLonger;
+
+	psDoing = mpSteps->Get(uiWho);
+	uiPost = GetPerson(uiWho)->uiPost;
+	if ((uiPost == BEHAVIOUR_NONE) || !psDoing->sPlace.Is(GetPost(uiPost)->sPlace))
+	{
+		return;
+	}
+	puiLonger = mauiLonger.Get(uiWho);
+	iReckoned = (int32)(uint16)(psDoing->uiEnds - psDoing->uiBegan);
+	iTook = (int32)(uint16)(muiNow - psDoing->uiBegan);
+	if (iReckoned < WAY_LEARNT_FROM)
+	{
+		return;
+	}
+	iLonger = Lesser(Greater(iTook * *puiLonger / iReckoned, WAY_AS_RECKONED / 2), WAY_LONGEST);
+	*puiLonger = (uint8)((*puiLonger * 3 + iLonger + 2) / 4);
 }
 
 
@@ -962,7 +1289,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Minutes at the pace they walk at, reckoned and not looked for.
+// Minutes at the pace they walk at, reckoned and not looked for.  How long it is to where they work they know by now.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
@@ -971,7 +1298,9 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	SInt32Vec2		sOne;
 	SInt32Vec2		sOther;
 	uint16			uiDoor;
+	uint16			uiPost;
 	int32			iFar;		//In fine cells.
+	int32			iStreets;
 
 	if (sFrom.Is(sTo))
 	{
@@ -999,7 +1328,20 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 			sOther = pcWays->GetDoor(uiDoor)->sOutside;
 			iFar += pcWays->GetFar(MakeCityPlace(pcWays->GetDoor(uiDoor)->sInside, 0), sTo);
 		}
-		iFar += (abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y)) * PATTERN_SIZE * WAY_LONGER;
+		if (mbFromHome)
+		{
+			iFar += msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE * WAY_WAITING;
+		}
+		else
+		{
+			uiPost = GetPerson(uiWho)->uiPost;
+			iStreets = (abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y)) * PATTERN_SIZE * WAY_LONGER;
+			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
+			{
+				iStreets = iStreets * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;
+			}
+			iFar += iStreets;
+		}
 	}
 	iFar = iFar * WALK_UNITS / (mcWalkers.Get(uiWho)->uiPace * TICKS_IN_MINUTE);
 	return (uint16)Greater(Lesser(iFar, FAR_MOST), 1);
@@ -1027,14 +1369,22 @@ SPlace CCityBehaviour::GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uin
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Out in the street by their own door.
+// Out in the street by their own door, or by that of where they work if they're there.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityBehaviour::GetOutside(uint16 uiWho)
 {
+	SCityLot*	psLot;
 	SInt32Vec2	sCell;
+	uint16		uiWork;
 
 	sCell = GetHomeCell(uiWho);
+	uiWork = GetWorkArea(uiWho);
+	if (uiWork != BEHAVIOUR_NONE)
+	{
+		psLot = msParts.pcCity->mcRecords.GetLot(msParts.pcHomes->GetArea(uiWork)->uiLot);
+		sCell.Init(psLot->uiDoorX, psLot->uiDoorY);
+	}
 	return MakeCityPlace(SInt32Vec2(sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2, sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2), 0);
 }
 
@@ -1058,33 +1408,165 @@ void CCityBehaviour::UseSpot(uint16 uiArea, uint8 uiAt, SStepAt* psAt)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One that nobody has, and nobody will before they've done with it.  Someone who finds none stands.
+// An area's nearest that's free, if it's nearer than *puiNearest.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt)
+{
+	SRoomSpot*	psSpot;
+	uint32		uiSpot;
+	uint16		uiFar;
+
+	uiSpot = (uiArea != BEHAVIOUR_NONE) ? msParts.pcHomes->FindSpot(uiArea, PAT_Seat) : HOME_SPOTS_NONE;
+	for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Seat, uiSpot))
+	{
+		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		uiFar = (uint16)(msParts.pcWays->GetFar(GetPlace(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + muiNow / 90) & 7) * 3));
+		if ((uiFar < *puiNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
+		{
+			*puiNearest = uiFar;
+			psAt->sPlace = psSpot->sPlace;
+			psAt->uiOffer = psSpot->uiOffer;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they work, if it's in rooms that are gone into and they're there or about in its hours: BEHAVIOUR_NONE if not.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetWorkArea(uint16 uiWho)
+{
+	SPost*	psPost;
+
+	if (!IsJob(uiWho) || (!IsDue(uiWho, 0) && !IsDue(uiWho, EARLY_MOST)))
+	{
+		return BEHAVIOUR_NONE;
+	}
+	psPost = GetPost(GetPerson(uiWho)->uiPost);
+	if ((psPost->uiWorkplace == POST_NO_WORKPLACE) || (GetDistance(uiWho, GetPlace(uiWho), psPost->sPlace) > AT_WORK_FAR))
+	{
+		return BEHAVIOUR_NONE;
+	}
+	return psPost->uiWorkplace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Something to see to where they work, near them unless they're on their rounds, or where they are if there's nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindRound(uint16 uiWho, SStepAt* psAt)
+{
+	uint32	uiSpot;
+	uint32	uiFound;
+	uint32	uiChance;
+	uint16	uiArea;
+	uint16	uiSeen;
+	bool	bRounds;
+
+	uiArea = GetWorkArea(uiWho);
+	if (uiArea == BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	bRounds = mpSteps->Get(uiWho)->sWant.uiTask == PTA_Rounds;
+	uiFound = HOME_SPOTS_NONE;
+	uiSeen = 0;
+	uiChance = HashMix32(muiSeed + uiWho * 157u + ((uint32)muiNow << 16));
+	for (uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Round); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Round, uiSpot))
+	{
+		if (bRounds || (msParts.pcWays->GetFar(GetPlace(uiWho), msParts.pcHomes->GetSpot(uiSpot)->sPlace) <= ROUND_NEAR))
+		{
+			uiSeen++;
+			uiFound = (HashMix32(uiChance + uiSpot) % uiSeen == 0) ? uiSpot : uiFound;
+		}
+	}
+	if (uiFound != HOME_SPOTS_NONE)
+	{
+		psAt->sPlace = msParts.pcHomes->GetSpot(uiFound)->sPlace;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest counter where work's to be had, if it's open when they'd be there.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityBehaviour::FindWorkOffice(uint16 uiWho)
+{
+	SRoomSpot*	psSpot;
+	uint32		uiSpot;
+	uint32		uiBest;
+	uint16		uiFar;
+	uint16		uiNearest;
+	size		ui;
+
+	if ((muiDay % DAYS_IN_WEEK >= 5) || (muiMinute >= WORK_OFFICE_SHUTS))
+	{
+		return ITEM_NONE;
+	}
+	uiBest = ITEM_NONE;
+	uiNearest = WORK_OFFICE_FAR + 1;
+	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		if (msParts.pcHomes->GetArea(ui)->uiArea != HA_Staff)
+		{
+			continue;
+		}
+		uiSpot = msParts.pcHomes->FindTaskSpot((uint16)ui, PTA_FindWork);
+		if (uiSpot == HOME_SPOTS_NONE)
+		{
+			continue;
+		}
+		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		uiFar = GetDistance(uiWho, GetPlace(uiWho), psSpot->sPlace);
+		if (uiFar < uiNearest)
+		{
+			uiNearest = uiFar;
+			uiBest = psSpot->uiOffer;
+		}
+	}
+	return ((muiMinute + uiNearest >= WORK_OFFICE_OPENS) && (muiMinute + uiNearest < WORK_OFFICE_SHUTS)) ? uiBest : ITEM_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that nobody has, and nobody will before they've done with it: where they eat out, or at work, or at home.
+// Someone who finds none stands.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 {
-	SRoomSpot*	psSpot;
-	uint32		uiSpot;
-	uint16		uiArea;
-	uint16		uiFar;
+	SHomeArea*	psWork;
+	SWant*		psWant;
 	uint16		uiNearest;
-	int32		i;
+	uint16		uiWork;
 
 	uiNearest = BEHAVIOUR_NONE;
-	for (i = 0; (i < 2) && (uiNearest == BEHAVIOUR_NONE); i++)
+	psWant = &mpSteps->Get(uiWho)->sWant;
+	if ((psWant->uiTask == PTA_EatOut) && (psWant->uiOffer != ITEM_NONE))
 	{
-		uiArea = (i == 0) ? GetCreature(uiWho)->uiHome : GetHomeArea(uiWho)->uiShared;
-		for (uiSpot = (uiArea != BEHAVIOUR_NONE) ? msParts.pcHomes->FindSpot(uiArea, PAT_Seat) : HOME_SPOTS_NONE; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Seat, uiSpot))
-		{
-			psSpot = msParts.pcHomes->GetSpot(uiSpot);
-			uiFar = (uint16)(msParts.pcWays->GetFar(GetPlace(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + muiNow / 90) & 7) * 3));
-			if ((uiFar < uiNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
-			{
-				uiNearest = uiFar;
-				psAt->sPlace = psSpot->sPlace;
-				psAt->uiOffer = psSpot->uiOffer;
-			}
-		}
+		FindSeatIn(uiWho, mpOffers->Get(psWant->uiOffer)->uiArea, &uiNearest, psAt);
+		return true;
+	}
+	uiWork = GetWorkArea(uiWho);
+	if (uiWork != BEHAVIOUR_NONE)
+	{
+		psWork = msParts.pcHomes->GetArea(uiWork);
+		FindSeatIn(uiWho, uiWork, &uiNearest, psAt);
+		FindSeatIn(uiWho, psWork->uiStaff, &uiNearest, psAt);
+		return true;
+	}
+	FindSeatIn(uiWho, GetCreature(uiWho)->uiHome, &uiNearest, psAt);
+	if (uiNearest == BEHAVIOUR_NONE)
+	{
+		FindSeatIn(uiWho, GetHomeArea(uiWho)->uiShared, &uiNearest, psAt);
 	}
 	return true;
 }
@@ -1121,6 +1603,9 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return true;
 	case PAT_Seat:
 		return FindSeat(uiWho, psAt);
+	case PAT_Round:
+		FindRound(uiWho, psAt);
+		return true;
 	case PAT_Bins:
 		psAt->sPlace = GetOutside(uiWho);
 		UseSpot(psArea->uiShared, PAT_Bins, psAt);
@@ -1177,13 +1662,34 @@ bool CCityBehaviour::IsHome(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Their own home, their building, and the nearest shops.
+// Their own home, their building, and the nearest shops.  At work it's only what's there, and the shops if it has no canteen.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::LookAround(uint16 uiWho, CChooser* pcChooser)
 {
 	SHomeArea*	psArea;
+	uint16		uiWork;
 
+	uiWork = GetWorkArea(uiWho);
+	if (uiWork != BEHAVIOUR_NONE)
+	{
+		psArea = msParts.pcHomes->GetArea(uiWork);
+		pcChooser->LookIn(uiWork);
+		if (psArea->uiStaff != uiWork)
+		{
+			pcChooser->LookIn(psArea->uiStaff);
+		}
+		pcChooser->LookIn(psArea->uiShared);
+		if ((psArea->uiShops != BEHAVIOUR_NONE) && (msParts.pcHomes->FindTaskSpot(psArea->uiStaff, PTA_EatOut) == HOME_SPOTS_NONE))
+		{
+			pcChooser->LookIn(psArea->uiShops);
+		}
+		return;
+	}
+	if ((mpSteps->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty) && !msParts.pcWays->IsSameLot(GetPlace(uiWho), GetCreature(uiWho)->sHome))
+	{
+		return;	//On their way they wait until they're there, and don't go back for it.
+	}
 	CPersonWorld::LookAround(uiWho, pcChooser);
 	psArea = GetHomeArea(uiWho);
 	if (psArea->uiShared != BEHAVIOUR_NONE)
@@ -1211,13 +1717,17 @@ uint16 CCityBehaviour::GetPrice(uint32 uiOffer)
 	{
 		return PRICE_OF_MACHINE;
 	}
+	if (msParts.pcHomes->GetArea(psOffer->uiArea)->uiArea == HA_Staff)
+	{
+		return PRICE_OF_CANTEEN;
+	}
 	return (psOffer->uiTask == PTA_EatOut) ? (uint16)(PRICE_EATING_OUT + HashMix32(psOffer->uiArea) % (PRICE_DEAREST - PRICE_EATING_OUT + 1)) : (uint16)0;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Work and school have a canteen and all else, until they're gone into.
+// Work and school have a canteen and all else where they aren't gone into.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsServed(uint16 uiWho)
@@ -1254,6 +1764,7 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 	const STaskStep*	psStep;
 	SDoing*				psDoing;
 	uint32				uiSpot;
+	uint16				uiWork;
 	SPlace				sPlace;
 
 	sPlace = GetPlace(uiWho);
@@ -1266,6 +1777,15 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 		{
 			return uiSpot;
 		}
+	}
+	if (IsAtPost(uiWho) && (*mauiPostSpots.Get(GetPerson(uiWho)->uiPost) != HOME_SPOTS_NONE))
+	{
+		return *mauiPostSpots.Get(GetPerson(uiWho)->uiPost);
+	}
+	uiWork = GetWorkArea(uiWho);
+	if (uiWork != BEHAVIOUR_NONE)
+	{
+		return msParts.pcHomes->FindSpotAt(uiWork, sPlace);
 	}
 	uiSpot = msParts.pcHomes->FindSpotAt(GetCreature(uiWho)->uiHome, sPlace);
 	if ((uiSpot == HOME_SPOTS_NONE) && (GetHomeArea(uiWho)->uiShared != BEHAVIOUR_NONE))

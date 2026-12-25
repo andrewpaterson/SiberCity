@@ -65,11 +65,15 @@ struct SItemShown
 };
 
 
-//A place of work that still wants people.
+//Somewhere that still wants people: a lot that isn't gone into, or places of one kind in one firm.
 struct SCityWork
 {
 	uint16	uiLot;
-	uint16	uiPlaces;
+	uint16	uiArea;		//BEHAVIOUR_NONE for a lot.
+	uint8	uiKind;		//Of work, or WORK_KIND_NONE.
+	uint32	uiSpot;		//The last of its spots that's taken, or HOME_SPOTS_NONE.
+	uint8	uiShift;	//How many shifts of that one are, 0 for all of them.
+	uint16	uiPlaces;	//That are left.
 	uint16	uiLast;		//The last who got one there, or BEHAVIOUR_NONE.
 };
 
@@ -90,7 +94,10 @@ protected:
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint32>			mauiBeds;		//The spot each sleeps at, the same.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
+	CArrayTemplate<uint32>			mauiPostSpots;	//By post, HOME_SPOTS_NONE for one that's somewhere not gone into.
+	CArrayTemplate<uint8>			mauiLonger;		//How long each's way to work or to school takes, in WAY_AS_RECKONED-ths of what's reckoned.
 	CArrayTemplate<uint16>			mauiArrived;
+	bool							mbFromHome;		//Ways from someone's home are measured, not reckoned, while work's looked for.
 	CArrayTemplate<SItemShown>		masLying;		//Where it's watched.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.
@@ -115,6 +122,9 @@ public:
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
 	SHomeHolders*		GetHolders(uint16 uiDwelling);
+	uint16				GetLotOfPost(uint16 uiPost);
+	uint32				GetPostSpot(uint16 uiPost);
+	const SWorkKind*	GetWorkOf(uint16 uiPost);
 
 	void				TakeTurn(uint16 uiWho) override;
 	void				TakeSeenTurn(uint16 uiWho) override;
@@ -127,6 +137,7 @@ public:
 	bool				IsServed(uint16 uiWho) override;
 	bool				DressFor(uint16 uiWho, uint8 uiDress) override;
 	void				Settle(uint16 uiHousehold) override;
+	uint32				FindWorkOffice(uint16 uiWho) override;
 
 	size				NumOut(void);
 	size				NumAtPosts(void);
@@ -138,11 +149,16 @@ protected:
 	void				SetParts(const SCityParts* psParts);
 	void				AddDwellings(void);
 	void				AddPeople(CPeoplePlan* pcPlan);
+	uint16				GetNearInNumber(uint16 uiWho, int16 iFar);
 	void				AddTies(CPeoplePlan* pcPlan);
 	void				AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason);
 	void				AddPosts(CPeoplePlan* pcPlan);
+	void				FindWorkplaces(CArrayTemplate<SCityWork>* pasWork);
 	void				AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, uint8 uiHomeKind);
-	uint16				FindNearestLot(CArrayTemplate<uint16>* pauiLots, SInt32Vec2 sCell);
+	uint16				AddPostIn(SCityWork* psWork, uint16 uiWage);
+	uint16				AddPostAt(SPlace sPlace, const STimetableEntry* psHours, uint16 uiWage, uint8 uiDress, uint8 uiRank, uint32 uiSpot);
+	void				AddVacancies(CArrayTemplate<SCityWork>* pasWork);
+	uint16				FindNearestLot(CArrayTemplate<uint16>* pauiLots);
 	SInt32Vec2			GetHomeCell(uint16 uiWho);
 	void				AddBelongings(CPeoplePlan* pcPlan);
 	void				ShareBeds(uint16 uiHousehold);
@@ -153,7 +169,13 @@ protected:
 
 	void				Follow(uint16 uiWho);
 	bool				IsGoing(uint16 uiWho);
+	void				LearnWay(uint16 uiWho);
+	void				GivePost(uint16 uiWho, uint16 uiPost) override;
+	uint16				FindPost(uint16 uiWho) override;
 	bool				FindSeat(uint16 uiWho, SStepAt* psAt);
+	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
+	uint16				GetWorkArea(uint16 uiWho);
+	void				FindRound(uint16 uiWho, SStepAt* psAt);
 	void				UseSpot(uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	uint32				FindSpotOf(uint16 uiWho);
 	SHomeArea*			GetHomeArea(uint16 uiWho);

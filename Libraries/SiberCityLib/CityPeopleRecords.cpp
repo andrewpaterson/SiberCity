@@ -216,7 +216,7 @@ void CCityPeopleRecords::MakePosts(void)
 		memset(psPost, 0, sizeof(SCityPost));
 		psPost->sPost = *mpcPeople->GetPost(ui);
 
-		uiLot = FindLotInside(&masLots, psPost->sPost.sPlace);
+		uiLot = mpcPeople->GetLotOfPost(ui);
 		if ((psPost->sPost.uiWho != BEHAVIOUR_NONE) && (psPost->sPost.uiWage > 0) && (uiLot != CITY_NONE))
 		{
 			masLots.Get(uiLot)->uiWorkers++;

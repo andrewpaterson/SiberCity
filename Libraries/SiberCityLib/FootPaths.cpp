@@ -40,6 +40,8 @@ void CFootPaths::Init(void)
 	aauiFound[0].Init();
 	aauiFound[1].Init();
 	muiSearch = 0;
+	mauiFar.Init();
+	msMeasured.Init(-1, -1);
 }
 
 
@@ -49,6 +51,7 @@ void CFootPaths::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::Kill(void)
 {
+	mauiFar.Kill();
 	aauiFound[1].Kill();
 	aauiFound[0].Kill();
 	mauiFrom.Kill();
@@ -80,6 +83,7 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	mauiSearch.AddNum(uiCells);
 	mauiSearch.Zero();
 	mauiFrom.AddNum(uiCells);
+	mauiFar.AddNum(uiCells);
 	for (y = 0; y < msSize.y; y++)
 	{
 		for (x = 0; x < msSize.x; x++)
@@ -264,6 +268,77 @@ void CFootPaths::Reach(SInt32Vec2 sFrom)
 bool CFootPaths::IsReached(int32 x, int32 y)
 {
 	return (x >= 0) && (y >= 0) && (x < msSize.x) && (y < msSize.y) && (*mauiSearch.Get((size)y * msSize.x + x) == muiSearch);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far it is on foot from one game cell to every other.  Nothing's done if that was the last one that was measured from.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::Measure(SInt32Vec2 sFrom)
+{
+	SInt32Vec2	sStep;
+	uint32		uiCell;
+	uint32		uiNext;
+	uint16		uiFar;
+	int32		iSide;
+	int32		iNow;
+	int32		x;
+	int32		y;
+	size		ui;
+
+	if ((sFrom.x == msMeasured.x) && (sFrom.y == msMeasured.y))
+	{
+		return;
+	}
+	msMeasured = sFrom;
+	for (ui = 0; ui < mauiFar.NumElements(); ui++)
+	{
+		*mauiFar.Get(ui) = FOOT_FAR_NONE;
+	}
+	if (!IsWalkable(sFrom.x, sFrom.y))
+	{
+		return;
+	}
+
+	aauiFound[0].ReInit();
+	aauiFound[1].ReInit();
+	uiCell = (uint32)(sFrom.y * msSize.x + sFrom.x);
+	*mauiFar.Get(uiCell) = 0;
+	aauiFound[0].Push(&uiCell);
+	iNow = 0;
+	for (uiFar = 1; !aauiFound[iNow].IsEmpty(); uiFar++)
+	{
+		while (!aauiFound[iNow].IsEmpty())
+		{
+			aauiFound[iNow].Pop(&uiCell);
+			x = (int32)(uiCell % msSize.x);
+			y = (int32)(uiCell / msSize.x);
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				uiNext = (uint32)((y + sStep.y) * msSize.x + x + sStep.x);
+				if (IsWalkable(x + sStep.x, y + sStep.y) && (*mauiFar.Get(uiNext) == FOOT_FAR_NONE) && CanStep(x, y, x + sStep.x, y + sStep.y))
+				{
+					*mauiFar.Get(uiNext) = uiFar;
+					aauiFound[1 - iNow].Push(&uiNext);
+				}
+			}
+		}
+		iNow = 1 - iNow;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Game cells from where was last measured from.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CFootPaths::GetMeasured(SInt32Vec2 sTo)
+{
+	return IsWalkable(sTo.x, sTo.y) ? *mauiFar.Get((size)sTo.y * msSize.x + sTo.x) : FOOT_FAR_NONE;
 }
 
 

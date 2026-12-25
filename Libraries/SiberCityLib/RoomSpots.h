@@ -34,6 +34,7 @@ enum ESpotUse
 	SU_Lie,			//On it, their head at its back.
 	SU_In,			//Standing in it.
 	SU_Floor,		//There's no thing: it's somewhere on a room's floor.
+	SU_Behind,		//On its far side: a counter's, for whoever serves.
 };
 
 
@@ -96,12 +97,12 @@ public:
 protected:
 	bool		ReachRoom(SCityRoom* psRoom);
 	void		AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner);
+	void		AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner, const SSpotKind* psKind);
 	void		AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom);
 	SInt32Vec3	GetOnThing(SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, int32 iAlong, int32 iOut, int32 iHigh);
 };
 
 
-const SSpotKind*	FindSpotKind(uint16 uiProp);
 bool				IsTelevision(uint16 uiProp);
 bool				IsLarder(uint16 uiProp);
 
