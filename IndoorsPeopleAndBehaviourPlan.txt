@@ -279,11 +279,12 @@ with a naked body and a head with nothing worn on it.
 How poses are made up (mine, to be agreed):
 
 - Legs and arms are chosen separately. Legs: standing, leaning, walking, dawdling, running, sitting, crouching, lying.
-  Arms: down, both hands forward at the waist, one hand up to the head, one arm reaching out.
-- The poses are the twenty pairs that mean something: standing with each of the four arms; leaning with arms down or a
-  hand to the head; walking with arms down, hands forward or a hand to the head; dawdling with arms down or a hand to
-  the head; running with arms down or hands forward; sitting with each of the four; crouching with hands forward or
-  reaching; and lying.
+  Arms: down, both hands forward at the waist, one hand up to the head, one arm reaching out, and hands in pockets (you,
+  2026-12-25).
+- The poses are the twenty-four pairs that mean something: standing with each of the five arms; leaning with arms down,
+  a hand to the head or hands in pockets; walking with arms down, hands forward, a hand to the head or hands in pockets;
+  dawdling with arms down, a hand to the head or hands in pockets; running with arms down or hands forward; sitting with
+  each of the first four; crouching with hands forward or reaching; and lying.
 - What they're for:
   - Arms down: walking, with a bag at the hand or without; waiting, queueing, riding the lift; talking; watching
     television, resting.
@@ -294,10 +295,11 @@ How poses are made up (mine, to be agreed):
     - Lying: asleep, which is mostly a head and a blanket. In a pod nothing shows.
   - Leaning: against a wall, waiting, smoking, watching the street.
   - Dawdling: nowhere to be, or putting off getting there.
-  - Running: late, caught in the rain, or getting away, which is what most reactions come to.
+    - Running: late, caught in the rain, or getting away, which is what most reactions come to.
+  - Hands in pockets: waiting on a corner, leaning, strolling.
 - A head is moved and not painted again: down for asleep at a desk, bobbing for talk, tipped to look down.
 - Dancing and fighting are the arms changed in turn.
-- A fifth arm, hands in pockets, would suit leaning and dawdling. Suggested, and not counted in the twenty.
+
 - One sitting pose does for a stool, a chair and a sofa, and is placed by what's sat on.
 - Two people talking, serving or handing over are two poses facing each other. Anything closer is a picture of the pair,
   and there are none yet.
@@ -316,12 +318,12 @@ Washing and the toilet (mine, to be agreed):
 
 What every style having every pose costs (mine):
 
-- A split body gets the poses from its parts. A top is painted for each of the four arms and a middle for each of the
+- A split body gets the poses from its parts. A top is painted for each of the five arms and a middle for each of the
   eight legs, with frames for arms that swing and for legs that walk, dawdle or run. Any top goes with any middle, so
   six of each make thirty-six bodies.
-- A long or a whole body is painted for each of the twenty poses, and for each frame in the seven that walk, dawdle or
-  run. That's about half as many pictures again as a top and a middle together, and it makes one body where they make a
-  share of thirty-six. So there are few of them.
+- A long or a whole body is painted for each of the twenty-four poses, and for each frame in the nine that walk, dawdle
+  or run. That's getting on for twice the pictures of a top and a middle together, and it makes one body where they make
+  a share of thirty-six. So there are few of them.
 
 - C1. The parts, their places in each frame and how a person is put together, built with the five people cut up.
 - C2. More of each part, in the styles you'll give.
@@ -573,8 +575,8 @@ Generations
 
 - Things in rooms are about 200, at 1 each. Inside walls and floors, cliffs and the pieces of the canal, the railway and
   the motorway are a guess of 100 to 200.
-- People are the unknown: it depends on how many styles there are and on what a part in twenty poses costs, which isn't
-  known until one has been made.
+- People are the unknown: it depends on how many styles there are and on what a part in twenty-four poses costs, which
+  isn't known until one has been made.
 - What homes cost, as the first kind of building, is counted and told to you, with whether the rest fits.
 
 Questions
