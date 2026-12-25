@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; question 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -566,11 +566,15 @@ These wait until you say; the work is on the PC for now. The SFT65 comes first, 
 Generations
 -----------
 
-53 of the first round's 2,500 are spent. Indoors and people are painted out of the rest of it (question 7).
+53 of the first round's 2,500 are spent. Everything in this plan is painted out of the 2,447 left (you, 2026-12-25).
+
+- Things in rooms are about 200, at 1 each. Inside walls and floors, cliffs and the pieces of the canal, the railway and
+  the motorway are a guess of 100 to 200.
+- People are the unknown: it depends on how many styles there are and on what a part in twenty poses costs, which isn't
+  known until one has been made.
+- What homes cost, as the first kind of building, is counted and told to you, with whether the rest fits.
 
 Questions
 ---------
 
-The option recommended is (a).
-
-- 7. The limit on generations. (a) what's left of the first round's 2,500; (b) a limit of its own for this plan.
+None are open. What's still to be agreed is marked in each part.
