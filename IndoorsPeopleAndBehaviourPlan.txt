@@ -540,21 +540,22 @@ Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in
 Part E: the city's layout
 -------------------------
 
-- E1. A river or canal, a railway and a raised motorway, all three (you, 2026-12-25), each cut before the large blocks
+- E1. A canal, a railway and a raised motorway, all three (you, 2026-12-25), each cut before the large blocks
   are and before anything indoors is started, as they move every street.
 
-What each might be (mine, to be agreed):
+What each is (mine, agreed by you 2026-12-25):
 
 - The railway is raised on a viaduct between the buildings, with three or four stations whose platforms are above the
   street and reached by stairs. Trains run both ways and keep to the left. People ride between stations to a job that's
   far off, and nobody comes from outside the city yet. The arches under it hold workshops and stalls.
-- The water is a canal with concrete banks, which suits the grid and the look better than a river's curves. It has road
-  bridges and footbridges, a dock with warehouses and cranes, and barges tied up.
+- The water is a canal with concrete banks (you, 2026-12-25), which suits the grid and the look. Rivers come much later.
+  It has road bridges and footbridges, a dock with warehouses and cranes, and barges tied up.
 - Water has to be level, and the ground is to rise and fall by 14 m (A2). So the canal runs along the lowest ground, or
   has locks.
 - The motorway is raised on piers, with slip roads down to the streets in two places. Nobody walks on it. Under it are
   shacks, stalls, depots and parked vehicles.
 - Where they cross, the railway goes over the canal and the motorway over both.
+- E3. Rivers, much later (you, 2026-12-25).
 - E2. The city's size will change later. It's a number in the file's header and nothing is built around it.
 
 Part F: the boards
