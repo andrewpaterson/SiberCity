@@ -379,7 +379,7 @@ What to borrow from what others have written (mine, to be agreed; the numbers ar
   (2) because, with hundreds of people, nobody could tell why they did what they did.
 - No planner that searches for its steps (8). (2) had one and gave it up for days written out by hand.
 
-Needs (mine, to be agreed). Six numbers that fall with time, and what answers each:
+Needs (you, 2026-12-25): the six below are kept, and safety is added. Each is a number, and what answers each is mine:
 
 - Hunger: a kitchen at home, a noodle bar, a canteen, a vending machine.
 - Tiredness: a bed, a bunk, a pod, or a nap at a desk.
@@ -387,6 +387,16 @@ Needs (mine, to be agreed). Six numbers that fall with time, and what answers ea
 - Dirt: a shower, a bath, a bathhouse.
 - Company: talk, a visit, a bar, a club.
 - Fun: television, an arcade, karaoke, and play for children.
+- Safety: home, a locked door, company, a lit street, a police officer in sight.
+
+How safety works (mine, to be agreed):
+
+- It doesn't fall with time as the other six do. It's set by where someone is and who's there: the crime layer, the
+  dark, an empty street, a late hour, a fight, a stranger in their home, or the person they avoid coming near.
+- When it's low it comes before the other needs: they leave, take another way, stay in, or run. So avoiding someone is
+  this need at work, and most reactions are it falling suddenly.
+- It bends the way people go even when it isn't low: the lit street over the alley, and the long way round a bad block.
+- It differs with the person: a young child is unsafe alone, and a teen in a group feels safe where one alone doesn't.
 
 - Being ill or hurt isn't a number. It happens now and then and sends someone to a clinic.
 - Chores aren't needs either. They come from what a household has run out of: an empty fridge is shopping, a full basket
