@@ -216,6 +216,13 @@ Layer 3, in ProceduralLib: human behaviour
   - Habits: smoke, drink, gamble.
   - Health: go to a clinic.
   - Getting about: take a bus or a train.
+- What follows a theft or a fight (you, 2026-12-25), lightly:
+  - If it's seen, the ties of those who saw it to whoever did it sour, and they may report it.
+  - Police come: an officer on a post goes there. Whoever did it may run, and is chased.
+  - If caught they're held for some hours and let go. They miss work, which can lose the post.
+  - A theft moves money from one household to the other.
+  - Whoever is hurt in a fight goes to a clinic.
+  - There are no courts and no prison, and nobody leaves the city.
 - What only people do: queue, pay, be served and talk; dress and undress; own a room and say who may come in (Part B);
   steal.
 
@@ -244,6 +251,7 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
   - Getting about: on foot, by bus from a stop, by train from a station.
 - Rooms and things: which room offers what, and which thing is used in which pose (Parts B and C). A bar knows its
   seats, its customers and who's serving.
+- Police here: officers are posts of the police station, and whoever's caught is held in its cells.
 - Posts by room: a noodle bar has a cook and a server, an office has clerks, a supervisor and a manager, a machine room
   has operators, and most buildings have a guard and a cleaner.
 - What has a price: a meal out, food from a shop, a drink, the bathhouse, the laundrette, an arcade, the bus, a nursery.
@@ -285,8 +293,6 @@ The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written 
 
 What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
 
-- 6. Nothing follows a theft or a fight. There are cells and police among the rooms (Part B), and nobody is caught, held
-  or let go.
 - 7. Of the file's nine layers only crime has a job. What sets the others, such as power, water, traffic, pollution and
   land value, and what they change for people, is D6 and isn't designed.
 - 8. There are no steps for building layers 1 to 3, and the order doesn't say when they're built. They're needed before
