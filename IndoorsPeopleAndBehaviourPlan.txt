@@ -1,6 +1,6 @@
-Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, the rest waits on the questions
+Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; questions 1 to 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; how people behave; questions 1 to 8
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -54,19 +54,54 @@ Part B: indoors
   Bulky mid-70s electronics matter most here: terminals, mainframes, tape drives, printers. Made as the outdoor ones
   were, from the models in `scripts/propmodels`, each painted from a guide for 1 generation.
 
-Part C: people
---------------
+Part C: people, the star of the project (you, 2026-12-25; being designed)
+-------------------------------------------------------------------------
 
-- C1. The crowd looked at again (question 1). There are five painted bodies in 30 colourings, standing and walking.
-- C2. What people need to be seen doing indoors: sitting at a desk, standing at a machine, lying in a bunk, sitting at a
-  counter. A new way to stand costs about 1 generation a facing, and a new body 5 or 6 in all.
-- C3. More kinds of people where the districts want them: uniforms, office clothes, children, the old (question 1).
+The five there are now are great, and people are what this project is about. A person stops being one picture and is put
+together from several, so that a few of each kind make a great many people.
 
-Part D: behaviour
------------------
+What you've said:
+
+- A head is a picture of its own, with its hair and whatever is worn on it together, and its hair's colour is set for
+  each person. So one person can change their headgear, and the hair needn't be the same style under each.
+- The body under it comes in three styles:
+  - Whole: the whole body is one picture.
+  - Split: the top with the arms, the middle down to the knees, and the lower legs with what's on the feet.
+  - Long: the body with the arms down to the knees in one picture, for dresses, trench coats and such, and the lower
+    legs.
+- There are several styles of each, which you'll come to.
+
+What that leads to (mine, to be agreed):
+
+- The same lower legs do for Split and for Long, and the same heads for all three.
+- Every part is painted for one walk, with the neck, the waist and the knees in the same places in each frame, so that
+  any goes with any other. The pictures are put together as they're read, and drawn as one.
+- They're drawn from the bottom up: lower legs, middle, top, head. A hand belongs to the top and is over the middle.
+- A part is painted in set colours, so that which of it is hair, skin, cloth or light is known and isn't guessed from its
+  hue as now. A person has one colour of hair and of skin for all their parts, and each part has cloth of its own.
+- A head needs one picture for each way it's painted from, front and back, and not one for each frame of a walk.
+
+Tried 2026-12-25 with the five there are, cut straight across at the neck, waist and knees and swapped, no generations:
+
+- Their strides are in step with one another, and most swaps look right already.
+- A head is the same picture in nearly every frame, moved up or down by up to three pixels.
+- What's wrong is where they're cut: hands go with the middle, collars and aerials go with the head, a coat leaves its
+  hem behind, and a leg can part from its boot. So they're to be cut by what each thing is, and what was hidden behind
+  another part painted in.
+
+- C1. The parts, their places in each frame and how a person is put together, built with the five people cut up.
+- C2. More of each part, in the styles you'll give.
+- C3. What people need to be seen doing indoors: sitting at a desk, standing at a machine, lying in a bunk, sitting at a
+  counter. Each is a new shape for every body part, but heads go on as they are where they're upright.
+
+Part D: behaviour (the existing one is thrown away and designed again: you, 2026-12-25)
+----------------------------------------------------------------------------------------
+
+What there is, a walk to work and a walk home, goes on in the viewer until there's something in its place. How the new
+one works is still to be designed with you. What it's to take in, from before:
 
 - D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
-- D2. A day with more in it than work: shops, food stalls, parks and visits, and some who work at night (question 3).
+- D2. A day with more in it than work (question 3).
 - D3. People use the walkways and covered bridges between buildings. Nobody does yet.
 - D4. Buses stop at their stops, and people wait there, get on and get off.
 - D5. Police cars, ambulances and rubbish trucks parked where they belong.
@@ -105,8 +140,11 @@ Questions
 
 The option recommended is (a).
 
-- 1. The crowd. You said it's part of this plan. What should change? (a) keep the five bodies and add more, for the
-  districts and for indoors; (b) something about the five is wrong, which you tell me; (c) both.
+- 1. Builds. A narrow waist doesn't meet a broad one. (a) two builds, a man's and a woman's, whose bodies are only mixed
+  within a build, while heads and lower legs go with either where they fit; (b) one build for everyone; (c) more, with
+  heavy people and children.
+- 8. Packs, aerials and what's carried. (a) a part of their own, over the back of any top or long coat; (b) painted on
+  the top, as now.
 - 2. How far rooms go. (a) each kind of building has a few layouts of its own: flats with a corridor and a room or two
   each, offices with a machine room, hotels with rooms along a corridor, halls and works left open; (b) only corridors
   and doors, with the space behind each door one open room; (c) every building laid out differently.
