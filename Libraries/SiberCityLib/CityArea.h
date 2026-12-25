@@ -60,7 +60,8 @@ protected:
 	CArray<CImageCel>	maCels;			//By the store's pictures, NULL until one is first seen.
 	CAreaDepths			mcDepths;		//Not an object.
 	CArrayTemplate<SAreaPicture>	masShown;	//The farthest first.
-	SInt32Vec2			msMiddle;		//The game cell in the middle of it.
+	SInt32Vec2			msMiddle;		//The game cell in the middle of it,
+	SInt32Vec2			msOffset;		//and how many pixels right of that and below it the image's own middle is.
 	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen.
 	EBoard				meBoard;		//In whose colours it is, or BD_Max for full colour.
 
@@ -72,7 +73,8 @@ public:
 	bool			Save(CObjectWriter* pcFile) override;
 	bool			Load(CObjectReader* pcFile) override;
 
-	bool			Show(SInt32Vec2 sMiddle, int32 iLevels);
+	bool			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0));
+	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy);
 	Ptr<CImage>		GetImage(void) const;
 	SInt32Vec2		GetMiddle(void) const;
 	int32			GetLevels(void) const;

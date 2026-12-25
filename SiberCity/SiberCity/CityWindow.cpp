@@ -49,7 +49,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_EXIT_VARIABLE		"SIBERCITY_EXIT"
 
 #define CITY_WINDOW_PICTURES			"../../Pictures"
-#define CITY_WINDOW_KEYS_TEXT			"Click the map, or the cursor keys: another area.   Page Up, Page Down: levels shown.   Z: size.   M: map's colours.   C: a board's colours.   N: another city.   Space: stop.   + and -: speed."
+#define CITY_WINDOW_KEYS_TEXT			"Drag the map or the street, or the cursor keys: another area.   Page Up, Page Down: levels.   Z: size.   M: map's colours.   C: board's colours.   N: new city.   Space: stop.   + and -: speed."
 
 #define CITY_WINDOW_ALL_LEVELS			41		//The tallest building's storeys and its roof.
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
@@ -73,6 +73,10 @@ void CCityWindow::Init(void)
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, NULL);
 	mcChanges.Init(&mcMaker.mcGrid, &mcStore);
 	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
+	msOffset.Init(0, 0);
+	msPressed.Init(0, 0);
+	msPressedMiddle.Init(0, 0);
+	msPressedOffset.Init(0, 0);
 	miLevels = CITY_WINDOW_ALL_LEVELS;
 	miStartMinute = CITY_WINDOW_START_MINUTE;
 	miSpeed = 1;
@@ -82,6 +86,8 @@ void CCityWindow::Init(void)
 	mbBoard = false;
 	meColours = BD_Max;
 	mbStopped = false;
+	mbDragging = false;
+	mbMoved = false;
 	mbValid = false;
 	mbInputs = false;
 	mbExit = false;
@@ -169,11 +175,21 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		mpMap->SetDesiredSize(CITY_WINDOW_MAP_WIDTH, CITY_WINDOW_MAP_WIDTH);
 		mpMap->SetCanGetFocus(true);
 		mpMap->AddInputAction(CIC_ActivateComponent, this, &CCityWindow::MapPressed);
+		mpMap->AddInputAction(CIC_ContDragSelect, this, &CCityWindow::MapDragged);
+		mpMap->AddInputAction(CIC_ExecuteComponent, this, &CCityWindow::LetGo);
+		mpMap->AddInputAction(CIC_StopDragSelect, this, &CCityWindow::DragStopped);
 		mpMap->AddInputAction(IAF_AnyKeyDown, NULL, this, &CCityWindow::KeyDown);
 
 		mpAreaDraw = OTMalloc<CAreaCanvasDraw>(mpTheme->GetColour(TC_Panel));
 		mpAreaCanvas = OTMalloc<CCanvas>(mpWindow, mpAreaDraw);
 		mpAreaCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
+		mpAreaCanvas->SetCanGetFocus(true);
+		mpAreaCanvas->SetCursor(NC_Move);
+		mpAreaCanvas->AddInputAction(CIC_ActivateComponent, this, &CCityWindow::AreaPressed);
+		mpAreaCanvas->AddInputAction(CIC_ContDragSelect, this, &CCityWindow::AreaDragged);
+		mpAreaCanvas->AddInputAction(CIC_ExecuteComponent, this, &CCityWindow::LetGo);
+		mpAreaCanvas->AddInputAction(CIC_StopDragSelect, this, &CCityWindow::DragStopped);
+		mpAreaCanvas->AddInputAction(IAF_AnyKeyDown, NULL, this, &CCityWindow::KeyDown);
 		mpStatus = OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Text)), "");
 
 		pMain = OTMalloc<CGridContainer>(mpWindow);
@@ -226,6 +242,10 @@ void CCityWindow::Class(void)
 	M_Pointer(mpInputSource);
 	U_Data(CComponentInput, mcComponentInput);
 	U_Data(SInt32Vec2, msMiddle);
+	U_Data(SInt32Vec2, msOffset);
+	U_Data(SInt32Vec2, msPressed);
+	U_Data(SInt32Vec2, msPressedMiddle);
+	U_Data(SInt32Vec2, msPressedOffset);
 	U_Int32(miLevels);
 	U_Int32(miStartMinute);
 	U_Int32(miSpeed);
@@ -235,6 +255,8 @@ void CCityWindow::Class(void)
 	U_Bool(mbBoard);
 	U_Enum(meColours);
 	U_Bool(mbStopped);
+	U_Bool(mbDragging);
+	U_Bool(mbMoved);
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
 	U_Bool(mbExit);
@@ -304,10 +326,16 @@ bool CCityWindow::Run(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The pointer may have moved many times since the last tick, but the area is
+// only drawn where it is now.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 {
+	if (mbMoved)
+	{
+		ShowArea();
+	}
 	if (!mbStopped)
 	{
 		//A snapshot is of the same moment however long it takes.
@@ -410,7 +438,8 @@ void CCityWindow::ShowArea(void)
 	{
 		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_AREA_WIDTH / iDivide, CITY_WINDOW_AREA_HEIGHT / iDivide, meColours);
 	}
-	mpArea->Show(msMiddle, miLevels);
+	mpArea->Show(msMiddle, miLevels, msOffset);
+	mbMoved = false;
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
 	mpShown = mpAreaDraw->GetCel()->GetSourceImage();
 	mcMovers.Forget();
@@ -510,9 +539,121 @@ void CCityWindow::ShowStatus(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::MapPressed(int x, int y)
 {
-	mpWindow->GetFocus()->SetFocus(mpMap);
-	msMiddle.Init(x, y);
-	ShowArea();
+	StartDrag(mpMap, x, y);
+	MoveTo(SInt32Vec2(x, y), SInt32Vec2(0, 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::MapDragged(int x, int y)
+{
+	if (mbDragging)
+	{
+		MoveTo(SInt32Vec2(x, y), SInt32Vec2(0, 0));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::AreaPressed(int x, int y)
+{
+	StartDrag(mpAreaCanvas, x, y);
+	msPressed.Init(x, y);
+	msPressedMiddle = msMiddle;
+	msPressedOffset = msOffset;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What was pressed stays under the pointer.  It's always worked out from
+// where the drag began, so that nothing is lost to rounding, nor at the
+// city's edge.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::AreaDragged(int x, int y)
+{
+	SInt32Vec2	sArea;
+	SInt32Vec2	sDrawn;
+	SInt32Vec2	sBy;
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sOffset;
+
+	if (!mbDragging)
+	{
+		return;
+	}
+	sArea.Init((int32)mpArea->GetImage()->GetWidth(), (int32)mpArea->GetImage()->GetHeight());
+	sDrawn = CAreaCanvasDraw::GetDrawnSize(sArea, mpAreaCanvas->GetActualSize());
+	if ((sDrawn.x <= 0) || (sDrawn.y <= 0))
+	{
+		return;
+	}
+	sBy.Init((msPressed.x - x) * sArea.x / sDrawn.x, (msPressed.y - y) * sArea.y / sDrawn.y);
+	sMiddle = msPressedMiddle;
+	sOffset = msPressedOffset;
+	mpArea->Move(&sMiddle, &sOffset, sBy);
+	MoveTo(sMiddle, sOffset);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The button's come up.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::LetGo(int x, int y)
+{
+	if (mbDragging)
+	{
+		mpWindow->GetFocus()->StopDrag(FD_Select);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Let go, or another window is the active one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::DragStopped(int x, int y)
+{
+	mbDragging = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The drag is given to the canvas wherever the pointer goes.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y)
+{
+	mpWindow->GetFocus()->SetFocus(pCanvas);
+	mpWindow->GetFocus()->StartDrag(FD_Select, x, y);  //Which stops any drag there was, so only then is it dragging.
+	mbDragging = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The area is drawn there at the next tick, if it isn't there already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset)
+{
+	if ((sMiddle.x != msMiddle.x) || (sMiddle.y != msMiddle.y) || (sOffset.x != msOffset.x) || (sOffset.y != msOffset.y))
+	{
+		msMiddle = sMiddle;
+		msOffset = sOffset;
+		mbMoved = true;
+	}
 }
 
 

@@ -30,13 +30,12 @@ class CAreaCanvasDraw : public CImageCanvasDraw
 CONSTRUCTABLE(CAreaCanvasDraw);
 DESTRUCTABLE(CAreaCanvasDraw);
 public:
-	void		Init(ARGB32 sBackground);
-	void		Class(void) override;
+	void				Init(ARGB32 sBackground);
+	void				Class(void) override;
 
-	bool		Draw(Ptr<CCanvas> pCanvas) override;
+	bool				Draw(Ptr<CCanvas> pCanvas) override;
 
-protected:
-	SInt32Vec2	GetDrawnSize(SInt32Vec2 sArea, SInt32Vec2 sSpace);
+	static SInt32Vec2	GetDrawnSize(SInt32Vec2 sArea, SInt32Vec2 sSpace);
 };
 
 

@@ -398,6 +398,32 @@ CColourPicture* CPictureStore::GetColours(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The picture that's the same shape and size and is always drawn: ground
+// with a slab on it is as it is without.
+//
+//////////////////////////////////////////////////////////////////////////
+size CPictureStore::GetShape(size uiPicture)
+{
+	return HasSlab(uiPicture) ? masSlabPictures.Get(uiPicture - GetFirstSlab())->uiPicture : uiPicture;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Without drawing it if it hasn't been.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CPictureStore::GetSize(size uiPicture)
+{
+	CColourPicture*	pcColours;
+
+	pcColours = &masPictures.Get(GetShape(uiPicture))->cColours;
+	return SInt32Vec2(pcColours->GetWidth(), pcColours->GetHeight());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // NULL if the city has no such picture.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -794,10 +820,7 @@ void CPictureStore::DrawDepths(CDepthPicture* pcDest, size uiPicture)
 	CColourPicture	cGuide;
 	SCityPicture*	psPicture;
 
-	if (HasSlab(uiPicture))
-	{
-		uiPicture = masSlabPictures.Get(uiPicture - GetFirstSlab())->uiPicture;
-	}
+	uiPicture = GetShape(uiPicture);
 	if (uiPicture >= NumPatternPictures())
 	{
 		mcProps.DrawDepths(pcDest, uiPicture - NumPatternPictures());

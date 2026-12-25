@@ -55,7 +55,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen, with the people
 //who are walking there drawn over it each time they move (CAreaMovers).
 //
-//A press on the map chooses the area.  The cursor keys move it, Page Up and Page Down show more and fewer of the city's
+//A press on the map chooses the area, and dragging there takes it along.  Dragging the area moves the city under the
+//pointer.  The cursor keys move it, Page Up and Page Down show more and fewer of the city's
 //levels, Z goes between the area and what the HCP65's screen shows of it, M goes between the map's colours (districts,
 //and what the lots are for), C goes from full colour to the SFT65's colours, the HCP65's and back, and N makes the next
 //seed's city.  Space stops the city's time and starts it again, and + and - make it faster and slower.  The area is
@@ -89,6 +90,10 @@ protected:
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
 	SInt32Vec2					msMiddle;
+	SInt32Vec2					msOffset;		//Of the area's middle from that cell's, in the area's pixels.
+	SInt32Vec2					msPressed;		//Where in the area's canvas the drag began,
+	SInt32Vec2					msPressedMiddle;	//and what was in the middle then.
+	SInt32Vec2					msPressedOffset;
 	int32						miLevels;
 	int32						miStartMinute;	//Of the day.
 	int32						miSpeed;		//Times the speed people walk at.
@@ -98,6 +103,8 @@ protected:
 	bool						mbBoard;		//The area is the size of the HCP65's screen.
 	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
+	bool						mbDragging;		//The map or the area.
+	bool						mbMoved;		//By a drag, and the area isn't drawn there yet.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
 	bool						mbExit;			//The window stops at the next tick.
@@ -116,12 +123,19 @@ public:
 	void	Tick(Ptr<CWindow> pWindow, int64 iMilliseconds);
 
 	void	MapPressed(int x, int y);
+	void	MapDragged(int x, int y);
+	void	AreaPressed(int x, int y);
+	void	AreaDragged(int x, int y);
+	void	LetGo(int x, int y);
+	void	DragStopped(int x, int y);
 	void	KeyDown(SComponentInputEvent* psEvent);
 
 protected:
 	void	ReadEnvironment(void);
 	void	MakeCity(void);
 	void	ShowArea(void);
+	void	StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);
+	void	MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset);
 	void	Simulate(int64 iMilliseconds);
 	void	ShowMovers(void);
 	void	SetSpeed(int32 iSpeed);

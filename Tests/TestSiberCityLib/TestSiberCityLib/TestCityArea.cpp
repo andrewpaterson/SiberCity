@@ -132,6 +132,66 @@ void TestCityAreaDrawn(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// An area moved by pixels: the place that was in the middle is that far
+// from it, the picture is what the city's come to there, and it stops at
+// the city's edges.  Moved all the way back it's as it was.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityAreaMoved(void)
+{
+	static const int32	aaiMoves[][2] = {{1, 0}, {0, 1}, {-39, 17}, {7, -23}, {211, -160}, {-333, 90}, {-5, 401}};
+	CCityMaker			cMaker;
+	CPictureStore		cStore;
+	Ptr<CCityArea>		pArea;
+	CBoardPicture		cExpected;
+	SInt32Vec2			sMiddle;
+	SInt32Vec2			sOffset;
+	SInt32Vec2			sBefore;
+	SInt32Vec2			sAfter;
+	SInt32Vec2			sFrom;
+	size				ui;
+	int32				i;
+
+	cMaker.Init();
+	cMaker.Make(6, 128, 96, 60);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
+	sMiddle.Init(64, 48);
+	sOffset.Init(0, 0);
+	for (ui = 0; ui < sizeof(aaiMoves) / sizeof(aaiMoves[0]); ui++)
+	{
+		sFrom = sMiddle;
+		AssertTrue(pArea->Show(sMiddle, 40, sOffset));
+		sBefore = pArea->GetPlace(sFrom.x, sFrom.y, 0);
+		pArea->Move(&sMiddle, &sOffset, SInt32Vec2(aaiMoves[ui][0], aaiMoves[ui][1]));
+		AssertTrue((abs(sOffset.x) <= CELL_HALF_WIDTH) && (abs(sOffset.y) <= LEVEL_HEIGHT));
+		AssertTrue(pArea->Show(sMiddle, 40, sOffset));
+		sAfter = pArea->GetPlace(sFrom.x, sFrom.y, 0);
+		AssertInt(sBefore.x - aaiMoves[ui][0], sAfter.x);
+		AssertInt(sBefore.y - aaiMoves[ui][1], sAfter.y);
+		DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected, 0);
+		AssertInt(0, CountDifferentPixels(pArea->GetImage(), &cExpected));
+		cExpected.Kill();
+	}
+
+	//Each way until it stops, then no further.
+	for (i = 0; i < 4; i++)
+	{
+		sMiddle.Init(64, 48);
+		sOffset.Init(0, 0);
+		pArea->Move(&sMiddle, &sOffset, SInt32Vec2((i == 0) ? -20000 : ((i == 1) ? 20000 : 0), (i == 2) ? -20000 : ((i == 3) ? 20000 : 0)));
+		AssertInt(((i == 0) || (i == 2)) ? 0 : 127, sMiddle.x);
+		AssertInt(((i == 1) || (i == 2)) ? 0 : 95, sMiddle.y);
+		AssertTrue((abs(sOffset.x) <= CELL_HALF_WIDTH) && (abs(sOffset.y) <= LEVEL_HEIGHT));
+	}
+	pArea = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The highest drop there is in open ground of a hilly city, with all that
 // stands on it cut away: the wall under it and the ground below leave
 // nothing to be seen between them.
@@ -205,6 +265,7 @@ void TestCityArea(void)
 	ImageChannelDescriptorInit();
 
 	TestCityAreaDrawn();
+	TestCityAreaMoved();
 	TestCityAreaDrop();
 
 	ImageChannelDescriptorKill();

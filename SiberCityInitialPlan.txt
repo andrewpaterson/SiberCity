@@ -127,6 +127,7 @@ Part B: the streets as fine cells and patterns
   or finished pictures, another area chosen on A8's map or with the cursor keys. The number of the city's levels shown
   can be cut down to see what's under the rest, and the area can be shown as the HCP65's 320 by 240 doubled. It has been
   looked at off screen, with `SIBERCITY_SNAPSHOT`; nobody has clicked in it yet.
+  The map and the area can both be dragged, the area by pixels, since 2026-12-25 on the user's word.
 
 The PC's viewer and simulator (done 2026-12-24)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

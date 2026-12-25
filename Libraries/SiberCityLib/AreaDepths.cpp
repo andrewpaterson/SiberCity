@@ -88,6 +88,7 @@ void CAreaDepths::Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth)
 	int32			x;
 	int32			y;
 
+	uiPicture = mpcStore->GetShape(uiPicture);
 	pcPicture = macPictures.Get(uiPicture);
 	if (pcPicture->GetWidth() == 0)
 	{
@@ -131,7 +132,7 @@ bool CAreaDepths::IsSeen(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, 
 	{
 		return false;
 	}
-	uiDepth = macPictures.Get(uiPicture)->Get(x, y);
+	uiDepth = macPictures.Get(mpcStore->GetShape(uiPicture))->Get(x, y);
 	return (uiDepth != 0) && (Get(iLeft + x, iTop + y) == iDepth + uiDepth - 1);
 }
 

@@ -38,6 +38,7 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	mpcGrid = pcGrid;
 	mpcStore = pcStore;
 	msMiddle.Init(0, 0);
+	msOffset.Init(0, 0);
 	miLevels = 0;
 	meBoard = eBoard;
 	mcDepths.Init(pcStore, iWidth, iHeight);
@@ -71,6 +72,7 @@ void CCityArea::Class(void)
 	M_Pointer(mpMaps);
 	M_Embedded(maCels);
 	U_Data(SInt32Vec2, msMiddle);
+	U_Data(SInt32Vec2, msOffset);
 	U_Int32(miLevels);
 	U_Enum(meBoard);
 	U_Data(CAreaDepths, mcDepths);
@@ -127,7 +129,8 @@ SAreaPicture* CCityArea::GetShown(size uiShown) { return masShown.Get(uiShown); 
 //////////////////////////////////////////////////////////////////////////
 //
 // Where the northern corner of a game cell's ground is on the image, at a
-// height: the middle cell's own is half way across it and down it.
+// height: the middle cell's own is half way across it and down it, less
+// the offset.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityArea::GetPlace(int32 x, int32 y, int32 iFineHeight)
@@ -137,8 +140,8 @@ SInt32Vec2 CCityArea::GetPlace(int32 x, int32 y, int32 iFineHeight)
 
 	sPlace = GetScreenPlace(x, y, iFineHeight);
 	sMiddle = GetScreenPlace(msMiddle.x, msMiddle.y, mpcGrid->GetGroundHeight(msMiddle.x, msMiddle.y));
-	sPlace.x += (int32)mpImage->GetWidth() / 2 - sMiddle.x;
-	sPlace.y += (int32)mpImage->GetHeight() / 2 - CELL_HALF_HEIGHT - sMiddle.y;
+	sPlace.x += (int32)mpImage->GetWidth() / 2 - sMiddle.x - msOffset.x;
+	sPlace.y += (int32)mpImage->GetHeight() / 2 - CELL_HALF_HEIGHT - sMiddle.y - msOffset.y;
 	return sPlace;
 }
 
@@ -169,11 +172,11 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell)
 {
-	CColourPicture*	pcColours;
+	SInt32Vec2		sSize;
 	SAreaPicture	sShown;
 
-	pcColours = mpcStore->GetColours(uiPicture);
-	if ((sPlace.y < (int32)mpImage->GetHeight()) && (sPlace.y + pcColours->GetHeight() > 0) && (sPlace.x < (int32)mpImage->GetWidth()) && (sPlace.x + pcColours->GetWidth() > 0))
+	sSize = mpcStore->GetSize(uiPicture);
+	if ((sPlace.y < (int32)mpImage->GetHeight()) && (sPlace.y + sSize.y > 0) && (sPlace.x < (int32)mpImage->GetWidth()) && (sPlace.x + sSize.x > 0))
 	{
 		mpSprites->AddSprite(GetCel(uiPicture), sPlace.x, sPlace.y);
 		mcDepths.Add(uiPicture, sPlace.x, sPlace.y, iDepth);
@@ -240,7 +243,7 @@ void CCityArea::AddColumn(int32 x, int32 y)
 // what stands on them is.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels)
+bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset)
 {
 	int32	iAcross;
 	int32	iUp;
@@ -249,12 +252,13 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels)
 	int32	y;
 
 	msMiddle = sMiddle;
+	msOffset = sOffset;
 	miLevels = iLevels;
 
 	//How far x - y, and x + y to the back and to the front, can be from the middle's, in game cells.
-	iAcross = (int32)mpImage->GetWidth() / 2 / CELL_HALF_WIDTH + 2;
-	iUp = ((int32)mpImage->GetHeight() / 2 + CITY_HEIGHTS_MOST * FINE_HEIGHT) / CELL_HALF_HEIGHT + 3;
-	iDown = ((int32)mpImage->GetHeight() / 2 + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iLevels + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
+	iAcross = ((int32)mpImage->GetWidth() / 2 + abs(sOffset.x)) / CELL_HALF_WIDTH + 2;
+	iUp = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT) / CELL_HALF_HEIGHT + 3;
+	iDown = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iLevels + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
 
 	mcDepths.Clear();
 	masShown.ReInit();
@@ -271,5 +275,39 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels)
 
 	mpImage->Black();
 	return mpMaps->CreateCelBlitters() && mpMaps->Blit(false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A middle and its offset, moved by that many of the image's pixels, to
+// the game cell whose ground is there then.  It's kept in the city.  The
+// ground's height there isn't known before the cell is, so it's looked for
+// a few times; whichever it ends at, the offset is from that one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sGround;
+	SInt32Vec2	sParts;
+	int32		iHeight;
+	int32		i;
+
+	sPlace = GetScreenPlace(psMiddle->x, psMiddle->y, mpcGrid->GetGroundHeight(psMiddle->x, psMiddle->y));
+	sPlace.Init(sPlace.x + psOffset->x + sBy.x, sPlace.y + psOffset->y + sBy.y);
+	iHeight = 0;
+	for (i = 0; i < 4; i++)
+	{
+		//Along each side of the city, in parts of a game cell: a cell is as many as its picture is wide.
+		iHeight = mpcGrid->GetGroundHeight(psMiddle->x, psMiddle->y);
+		sGround.Init(sPlace.x, sPlace.y + CELL_HALF_HEIGHT + iHeight * FINE_HEIGHT);
+		sParts.Init(sGround.y * 2 + sGround.x, sGround.y * 2 - sGround.x);
+		sParts.Init(Greater(0, Lesser(sParts.x, mpcGrid->GetWidth() * PICTURE_WIDTH - 1)), Greater(0, Lesser(sParts.y, mpcGrid->GetDepth() * PICTURE_WIDTH - 1)));
+		psMiddle->Init(sParts.x / PICTURE_WIDTH, sParts.y / PICTURE_WIDTH);
+	}
+	sPlace.Init((sParts.x - sParts.y) / 2, (sParts.x + sParts.y) / 4 - CELL_HALF_HEIGHT - iHeight * FINE_HEIGHT);
+	sGround = GetScreenPlace(psMiddle->x, psMiddle->y, mpcGrid->GetGroundHeight(psMiddle->x, psMiddle->y));
+	psOffset->Init(sPlace.x - sGround.x, sPlace.y - sGround.y);
 }
 

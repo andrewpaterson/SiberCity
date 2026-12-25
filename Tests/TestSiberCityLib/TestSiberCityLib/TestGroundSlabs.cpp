@@ -220,6 +220,9 @@ void TestGroundSlabsInCity(void)
 				iSlabs += cStore.HasSlab(uiShown) ? 1 : 0;
 				if (iRoads % 40 == 1)
 				{
+					AssertInt((int32)uiPicture, (int32)cStore.GetShape(uiShown));
+					AssertInt(cStore.GetColours(uiShown)->GetWidth(), cStore.GetSize(uiShown).x);
+					AssertInt(cStore.GetColours(uiShown)->GetHeight(), cStore.GetSize(uiShown).y);
 					cDepths.Init();
 					cSlabDepths.Init();
 					cStore.DrawDepths(&cDepths, uiPicture);

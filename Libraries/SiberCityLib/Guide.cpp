@@ -297,6 +297,8 @@ EFencePixel GetFencePixel(const SFinePattern* psPattern, uint16 uiKind, int32 iF
 struct SGuideWalls
 {
 	const SFacade*	apsFacades[GUIDE_FACES];
+	const SFacade*	psWall;		//That was last looked for by its kind alone,
+	uint16			uiWall;		//and the kind, or air.
 };
 
 
@@ -309,6 +311,7 @@ void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades
 	uint16	auiKinds[PATTERN_SIZE * PATTERN_SIZE];
 
 	memset(psDest, 0, sizeof(SGuideWalls));
+	psDest->uiWall = FK_Air;
 	if ((pcFacades != NULL) && (pcFacades->NumFacades() != 0))
 	{
 		GetFacadeKinds(psPattern, CS_East, auiKinds);
@@ -351,7 +354,12 @@ bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, uint16 uiKind, 
 	psFacade = psWalls->apsFacades[iFace];
 	if (psFacade == NULL)
 	{
-		psFacade = pcFacades->FindWall(uiKind);
+		if (uiKind != psWalls->uiWall)
+		{
+			psWalls->psWall = pcFacades->FindWall(uiKind);
+			psWalls->uiWall = uiKind;
+		}
+		psFacade = psWalls->psWall;
 	}
 	if (psFacade == NULL)
 	{

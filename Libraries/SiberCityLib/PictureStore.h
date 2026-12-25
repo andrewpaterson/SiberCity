@@ -89,6 +89,8 @@ public:
 	CBoardPicture*	Get(size uiPicture, EBoard eBoard = BD_SFT65);
 	CBoardPicture*	Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	CColourPicture*	GetColours(size uiPicture);
+	size			GetShape(size uiPicture);
+	SInt32Vec2		GetSize(size uiPicture);
 	void			DrawDepths(CDepthPicture* pcDest, size uiPicture);
 	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	size			GetIndex(SCityPicture* psPicture);
