@@ -280,10 +280,11 @@ The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written 
 - D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
 - D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them.
 - D9. People ride the railway between stations (E1).
+- D10. Weather, far off (you, 2026-12-25). The reaction to rain stays in the design, so that the layers allow for it,
+  and no weather is built until much later.
 
 What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
 
-- 5. Rain is named as a reaction and as a reason to run, and no weather is planned.
 - 6. Nothing follows a theft or a fight. There are cells and police among the rooms (Part B), and nobody is caught, held
   or let go.
 - 7. Of the file's nine layers only crime has a job. What sets the others, such as power, water, traffic, pollution and
