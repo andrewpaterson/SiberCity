@@ -1,5 +1,6 @@
 Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them (B1, B2, B4, B5)
 Next: offices, whose rooms are furnished but not worked in yet: posts at real desks and machines, found and lost, shifts, squatters, the employment office; then shops and food, then works and the city's own
+Waiting on the user: how to bring the look back to metallic cyberpunk (the note at the end); you have thoughts on it, and nothing more is painted until then
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -984,3 +985,31 @@ Questions
 ---------
 
 None are open.
+
+Note: the look has drifted
+--------------------------
+
+What you've said (2026-12-25): "We're definitely drifting away from the metallic cyber punk theme." You have thoughts on
+how to fix it, still to be told. Nothing is decided or started.
+
+Where it drifted (mine, from the pictures). The look asked for was metal and concrete, near-black blue-green, and dull
+bodies with one bright accent each.
+
+- Walls and floors: brown wood panelling in the offices' corridors, plank floors, cream plaster, blue carpet and chequered
+  lino.
+- Furniture: a lot of it is wood, and most of the rest is plain beige or grey with nothing lit.
+- Light: rooms are lit evenly, without the dark and the orange, cyan and pink glows that the streets have.
+- People: mostly ordinary suits, T-shirts, cardigans and blouses. The cyber arm is the only implant, and it's rare. Suits
+  can come out bright orange or mustard, as they take any of the 28 cloths.
+
+What could be done (mine, not agreed):
+
+- Rooms of steel panels with seams and rivets, ribbed cladding, pipes and cable trays, and floors of grating, rubber or
+  bare concrete. Wood is rare, and only the rich have it.
+- The same furniture in gunmetal, dark blue-green and worn enamel, each with one lit part.
+- Darker rooms, with pools of light round lamps, screens and signs.
+- More metal and tech on people: implants, plated jackets, harnesses, cables, visors and lit seams. Office wear dark,
+  high-collared and technical, and plain clothes rarer.
+- A sample first, of one office floor, one flat and about a dozen outfits, before and after, and then everywhere.
+- A guess of 30 to 40 generations. Rooms' layouts and behaviour stay as they are.
+- Best done before shops and works are painted, so that they're made in the right look from the start.
