@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; how people behave; questions 2 to 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; questions 2 and 4 to 7
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -109,8 +109,10 @@ What you've said: people do things, and many levels drive what they do, from "I'
 this down", through "I'm hungry" or "I'm tired" and must eat or sleep, to "I need to work to pay the rent" and "I need to
 avoid that person, for some reason".
 
-How I read that (mine, to be agreed), the quickest level first:
+The six levels (you, 2026-12-25), the quickest first:
 
+- Reactions, at once: rain, a fight, or the person they're avoiding coming round the corner. They cut in above all the
+  others.
 - Acts, in seconds: walk there, pick up, put down, sit, open a door, wait for the lift. Each is something to be seen.
 - Tasks, in minutes: acts in order that get one thing done. To eat is to go to a stall, queue, pay, carry it to a seat,
   eat and throw the rubbish away.
@@ -118,20 +120,70 @@ How I read that (mine, to be agreed), the quickest level first:
 - Duties, in days: a shift to work, the rent to pay, and so money, wages and prices.
 - Ties, for as long as they last: friends, family, debts, and people to avoid, each with a reason.
 
+Who has all of this (you, 2026-12-25): everyone, always. Homes, jobs, needs, money and ties are real for every person and
+are brought up to date in coarse steps. Acts are only worked out for those who can be seen, and the rest go from task to
+task, so whoever is looked at is where they should be.
+
+How the levels work together (mine, to be agreed):
+
 - A level chooses what the one below it does. Hunger chooses the task of eating, which chooses the next act.
 - A stronger want can break in on a task. Whoever is broken in on first finishes the act they're in and deals with what
   they're carrying: that's "I need to put this down".
 - Avoiding someone is not only a task. It bends the others: another way round, another stall, or going home hungry.
 - People can hold things, so what's held is one more picture, at the hand.
 
+What to borrow from what others have written (mine, to be agreed; the numbers are the reading list's, below):
+
+- Acts are a short queue of steps. Each has a tidying up that's done if it's broken off, such as putting a thing down (6).
+  What was half done stays in the world for someone to pick up again (1).
+- Things and places offer what can be done at them, and a place keeps its roles: a bar knows its seats, its customers and
+  who's serving (1, 6). A new kind of place then needs no change to the people.
+- A need is a number that falls with time. A low one counts for far more than a middling one, and the choice is made at
+  random among the best few offers, so that people aren't mechanical (1).
+- Nobody chooses again until what they're doing is finished or a stronger want breaks in, so they don't dither (7).
+- A job sets the hours of a day, and other things have a chance of happening at an hour, as coffee at three (2). What's
+  left of the day is for needs and ties.
+- What one person feels for another goes one way and may not be returned. It grows from meeting. People know only what
+  they've seen or been told, and can forget it or have it wrong (3).
+- Someone coming into view has their place and their act worked out from the task they're on. It's (4) the easy way
+  round, as the reasons are there already.
+- Clicking on a person says what they're doing and why: "going to work, hungry, avoiding Mira". Needs were taken out of
+  (2) because, with hundreds of people, nobody could tell why they did what they did.
+- No planner that searches for its steps (8). (2) had one and gave it up for days written out by hand.
+
 - D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
-- D2. A day with more in it than work, which comes of the levels above and isn't a timetable.
+- D2. A day with more in it than work, which comes of the levels above and isn't one timetable for everybody.
 - D3. People use the walkways and covered bridges between buildings. Nobody does yet.
 - D4. Buses stop at their stops, and people wait there, get on and get off.
 - D5. Police cars, ambulances and rubbish trucks parked where they belong.
 - D6. The simulation's rules (question 4): what sets each layer and what it changes. What the simulation keeps, the
   nine layers and the lots' and roads' fields, stays as it is until this is planned, and is then changed to suit.
 - D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
+- D8. Clicking on a person in the viewer shows what they're doing and why (to be agreed, as above).
+
+Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in part, and 9 only in summary:
+
+- 1. Robert Zubek, Needs-Based AI, on how The Sims chooses.
+  https://robert.zubek.net/publications/Needs-based-AI-draft.pdf
+- 2. Robert Zubek, 1000 NPCs at 60 FPS, on Project Highrise. The nearest game to this one.
+  http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter34_1000_NPCs_at_60_FPS.pdf
+- 3. James Ryan and others, Toward Characters Who Observe, Tell, Misremember, and Lie, on Talk of the Town.
+  https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf
+- 4. Ben Sunshine-Hill, Alibi Generation: reasons made up for passers-by when they're looked at.
+  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter37_Alibi_Generation_Fooling_All_the_Players_All_the_Time.pdf
+- 5. Ben Sunshine-Hill, The LOD Trader: detail spent on whoever is likeliest to be noticed.
+  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf
+- 6. Martin Cerny and others, Using Behavior Objects to Manage Complexity in Virtual Worlds.
+  https://arxiv.org/pdf/1508.00377
+- 7. David Graham, An Introduction to Utility Theory.
+  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter09_An_Introduction_to_Utility_Theory.pdf
+- 8. Two planners: Jeff Orkin, Three States and a Plan, on F.E.A.R., and Troy Humphreys, Exploring HTN Planners through
+  Example.
+  https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf
+  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter12_Exploring_HTN_Planners_through_Example.pdf
+- 9. Joon Sung Park and others, Generative Agents. Far too heavy, but memories come back by how recent, important and
+  to the point they are.
+  https://arxiv.org/abs/2304.03442
 
 Part E: the city's layout
 -------------------------
@@ -167,9 +219,6 @@ The option recommended is (a).
 - 2. How far rooms go. (a) each kind of building has a few layouts of its own: flats with a corridor and a room or two
   each, offices with a machine room, hotels with rooms along a corridor, halls and works left open; (b) only corridors
   and doors, with the space behind each door one open room; (c) every building laid out differently.
-- 3. Who has all of this. (a) everyone, always, but acts are only worked out for those who can be seen, and the rest go
-  from task to task, so whoever you look at is where they should be; (b) a cast of a few hundred in full, and a crowd
-  round them that only walks about; (c) everyone, down to each act, whether seen or not.
 - 4. What kind of simulation the city is. (a) it runs by itself and you watch it, with the layers changing slowly;
   (b) a game where the player builds and zones, as in SimCity, so the rules are about money and growth; (c) a game about
   the people in it, with the city as its background.
