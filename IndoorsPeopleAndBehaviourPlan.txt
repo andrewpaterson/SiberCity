@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1)
-Next: layer 1 of behaviour, L1.1 to L1.9, in ProceduralLib
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layer 1 whole (L1.1 to L1.9)
+Next: homes, whole: their rooms and what stands in them (B1 to B5), people in parts and poses (C1 to C3), and as much of behaviour layers 2 to 4 as they need
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -362,24 +362,34 @@ Rules for layers 1 to 3:
 - All chance comes from one seeded `CRandom`, so the same world always goes the same way.
 - The tables of kinds, of needs, tasks and items, are constant arrays in the code, as `gasLotPeople` is.
 
-Layer 1, `Behaviour...`:
+Layer 1, `Behaviour...` (built 2026-12-25; its page is ProceduralLib's `Docs/libraries/procedurallib/behaviour.md`):
 
 - L1.1. Needs: `SNeedKind`, with how much it falls in an hour and how its urgency grows, and a level of 8 bits for each.
-  Tests: falling, urgency.
-- L1.2. Items: `SItem` in 6 bytes, with its kind, its state and where it is: lying at a spot, in something that holds
-  things, or carried. `CItemStore`, with holders of a fixed room. Tests: moving, a full holder, one place at a time.
-- L1.3. Offers: `SOffer`, with its kind, spot, need and amount, role, who holds it and until when, and a queue. What a
-  holder has in it turns offers on and off. Tests: holding, running out, queueing.
+  What falls minute by minute comes to the same as an hour at once, with no fraction kept for anyone.
+- L1.2. Items: `SItem` in 6 bytes, with its kind, its state and where it is: lying at a place, in something that holds
+  things, or carried. `CItemStore`, with holders of a fixed room and a limit to what's carried.
+- L1.3. Offers: `SOffer`, with its task, place, area, need and amount, role, who holds it and until when, and a queue.
+  `COfferTable` has them in a list for each area. What a holder has in it turns offers on and off.
 - L1.4. Choosing: `CChooser`. An offer scores the need's urgency times the amount, less the distance times the urgency,
-  plus liking and what's under way; then one of the best three is taken. Tests with fixed seeds.
-- L1.5. Tasks as data: `STaskStep`, with the act, what it's done at, the pose, the minutes and the step that tidies up.
+  plus liking and what's under way; then one of the best three is taken. One that scores less than three quarters of the
+  best isn't among them, or someone starving would walk past the one stall near by two times in three.
+- `CBehaviourWorld` is built with it: the clock, the one source of chance, the items, the offers and where everyone is.
+  Each layer's world is a class of the one before's, and `CCityBehaviour` is the last.
+- L1.5. Tasks as data: `STaskStep`, with the act, where it's done, the pose, the minutes and the step that tidies up.
   A task is a run of steps in a table.
-- L1.6. Doing: `CStepQueue` runs a task a step at a time, lets a stronger want break in and runs what tidies up. Out of
-  view a task is done in one go and its items moved at once.
-- L1.7. Timetables: `STimetableEntry`, with the minutes of the day, what, how strong and what chance.
-- L1.8. Reasons: four bytes for each who chooses: the level, what, and who or which need.
+- L1.6. Doing: `CStepQueue` runs a task a step at a time, lets a stronger want break in and runs what tidies up. This
+  was to do a task in one go out of view, with its items moved at once. It goes through the same steps in or out of
+  view instead. Out of view a step is only the minutes it takes, and all those that take none are done in one turn, so
+  it's hardly more work. If a task's items had all been moved at its start, someone coming into view at a cooker
+  would have eaten already.
+- L1.7. Timetables: `STimetableEntry`, with the minutes of the day, the days of the week, what, how strong, what chance
+  and how early or late it may be. Its chance comes from whose it is and the day and not from a throw, so that whoever is
+  broken in on at work goes back to it.
+- L1.8. Reasons: four bytes for each who chooses: the level, what, and who. `SWant` has one, with the task, the offer and
+  how strong the want is, so that a need, a duty and a reaction can be told against each other.
 - L1.9. The stepper: `CBehaviourStepper` gives each who chooses a turn once a minute of the city, spread evenly over the
   ticks, and every tick for those in view.
+- Tests: 6,668 checks in TestProceduralLib, on Windows and Linux. They pass on the W65C816's simulator as well.
 
 Layer 2, `Creature...`:
 
