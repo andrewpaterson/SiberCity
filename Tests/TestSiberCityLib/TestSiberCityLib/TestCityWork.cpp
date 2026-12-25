@@ -117,7 +117,7 @@ static void TestWorkplaces(CCityHomes* pcHomes, CIndoorWays* pcWays, CCityRooms*
 		if (psArea->uiArea == HA_Firm)
 		{
 			iFirms++;
-			iWrong += (pcRooms->GetHome(psArea->uiHome)->uiKind >= HK_Firm) ? 0 : 1;
+			iWrong += IsFirmKind(pcRooms->GetHome(psArea->uiHome)->uiKind) ? 0 : 1;
 			iNoWork += (pcHomes->FindSpot(uiArea, PAT_Post) == HOME_SPOTS_NONE) ? 1 : 0;
 		}
 		for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)

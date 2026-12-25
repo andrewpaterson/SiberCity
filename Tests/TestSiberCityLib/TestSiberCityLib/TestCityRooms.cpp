@@ -296,6 +296,18 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 	}
 	AssertTrue(aiHomes[HK_Firm] >= 5);
 	AssertTrue(aiHomes[HK_Agency] >= 1);
+	AssertTrue(aiHomes[HK_Shop] >= 200);
+
+	//There's some of every kind of shop.
+	memset(aiKinds, 0, sizeof(aiKinds));
+	for (ui = 0; ui < cRooms.NumRooms(); ui++)
+	{
+		aiKinds[cRooms.GetRoom(ui)->uiKind]++;
+	}
+	for (i = RK_Passage; i <= RK_Market; i++)
+	{
+		AssertTrue(aiKinds[i] >= 2);
+	}
 
 	iTiny = 0;
 	for (ui = 0; ui < cRooms.NumRooms(); ui++)

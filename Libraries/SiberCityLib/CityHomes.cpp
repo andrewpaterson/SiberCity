@@ -460,7 +460,7 @@ bool CCityHomes::IsWorkLot(size uiLot)
 	}
 	for (ui = psLot->uiFirstHome; ui < (size)psLot->uiFirstHome + psLot->uiHomes; ui++)
 	{
-		if (mpcCity->mcRooms.GetHome(ui)->uiKind >= HK_Firm)
+		if (IsFirmKind(mpcCity->mcRooms.GetHome(ui)->uiKind))
 		{
 			return true;
 		}
@@ -501,7 +501,7 @@ void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
 	for (uiFirm = psLot->uiFirstHome; uiFirm < (size)psLot->uiFirstHome + psLot->uiHomes; uiFirm++)
 	{
 		psFirm = mpcCity->mcRooms.GetHome(uiFirm);
-		if (psFirm->uiKind < HK_Firm)
+		if (!IsFirmKind(psFirm->uiKind))
 		{
 			continue;
 		}

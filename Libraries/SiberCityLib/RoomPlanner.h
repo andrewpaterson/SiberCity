@@ -51,6 +51,9 @@ enum EStoreyPlan
 	SP_Shanty,		//A home for each part that's by itself.
 	SP_House,		//One home, or one for every few storeys, round its own stair.
 
+	SP_Shop,		//One shop, from the front of its unit to the back.
+	SP_Arcade,		//Shops along a passage.
+
 	SP_OfficeGround,	//What's everybody's in an office building, and some offices.
 	SP_Offices,		//Closed: a desk or two to a room.
 	SP_Management,
@@ -60,6 +63,7 @@ enum EStoreyPlan
 	SP_Exchange,
 	SP_Squat,
 	SP_Machines,
+	SP_Market,
 };
 
 
@@ -81,6 +85,22 @@ struct SOfficeRoom
 	uint8			uiChance;	//Of 100.
 	bool			bFirm;
 };
+
+
+//A kind of shop there may be.
+struct SShopKind
+{
+	uint8			uiFront;	//ERoomKind: what its customers come into.
+	uint8			uiBack;		//RK_None if that's all of it.
+	uint8			uiLeast;	//Game cells of all of it.
+	uint16			uiMost;
+	uint8			uiFrontShare;	//How much of its depth the front is, of 100.
+	uint8			uiWeight;	//How many there are for those of the other kinds.
+	bool			bToilets;	//It has its own where it's got a building to itself.
+};
+
+
+#define SHOP_KINDS		14
 
 
 //Some of a way with room beside it, along which rooms are cut.
@@ -106,6 +126,10 @@ struct SPlanStrip
 //goes to the room it's beside.
 //
 //Offices are cut a room at a time, or are one big room round the stair with small ones against its corridor.
+//
+//A shop in a row has its customers in front and its back room behind.  A larger building's shops are along a passage from the
+//street to its stair and its other doors.  Of the kinds there's space for, a shop's is the one there are fewest of so far for
+//how many there should be, so a city has some of each.
 class CRoomPlanner
 {
 protected:
@@ -114,6 +138,7 @@ protected:
 	CCityRooms*					mpcRooms;
 	CRandom						mcRandom;		//Each lot's is by its place.
 	size						muiCutOff;
+	int32						maiShops[SHOP_KINDS];	//How many of each there are so far.
 
 	//The lot.
 	size						muiLot;
@@ -184,6 +209,14 @@ protected:
 	void			FillRest(void);
 	bool			IsOfficeRoom(const SOfficeRoom* psRoom);
 	uint16			GetFirm(void);
+	bool			IsShops(void);
+	const SShopKind*	PickShop(int32 iCells);
+	int32			GetFromFront(SInt32Vec2 sDoor, int32 x, int32 y);
+	void			PlanShop(void);
+	void			ChangeAll(uint16 uiFrom, uint16 uiTo);
+	void			PutToilets(uint16 uiBack, uint16 uiFront, uint16 uiHome);
+	void			CutShops(void);
+	void			CutShop(SPlanStrip* psStrip, int32 iFrom, int32 iWide);
 	uint16			AddRoom(ERoomKind eKind, uint16 uiHome);
 	uint16			AddHome(EHomeKind eKind, int32 iBeds);
 

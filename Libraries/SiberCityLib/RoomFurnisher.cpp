@@ -31,6 +31,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SEAT_DRAWN_BACK		2		//The same, from a big table.
 #define ROW_AISLE			5		//Every one of so many game cells of a row is left to walk through.
 #define WALK_BY				3		//Fine cells: a gap wide enough to walk through.
+#define KNEE_ROOM			1		//The same, between a booth's bench and its table.
 #define WORTH_BY_CHANCE		60
 
 
@@ -375,6 +376,168 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_Squat,	0,	PR_Radio,	FU_Wall,	50,	0,	1,	0},
 	{RK_Squat,	0,	PR_MovingBoxes,	FU_Corner,	90,	0,	4,	25},
 	{RK_Squat,	0,	PR_Bottles,	FU_Corner,	90,	0,	3,	30},
+	{RK_Passage,	0,	PR_Letterboxes,	FU_Wall,	100,	0,	1,	0},
+	{RK_Passage,	0,	PR_VendingMachine,	FU_Wall,	100,	0,	4,	14},
+	{RK_Passage,	0,	PR_WaitingBench,	FU_Wall,	90,	8,	3,	18},
+	{RK_Passage,	0,	PR_WallTelephone,	FU_Wall,	90,	0,	2,	24},
+	{RK_Passage,	0,	PR_StreetBins,	FU_Wall,	70,	10,	2,	24},
+	{RK_Passage,	0,	PR_NoticeBoard,	FU_Wall,	70,	0,	1,	0},
+	{RK_Passage,	0,	PR_FireHose,	FU_Wall,	80,	0,	2,	30},
+	{RK_NoodleBar,	0,	PR_NoodleCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_NoodleBar,	0,	PR_BarStool,	FU_Seat,	100,	0,	2,	0},
+	{RK_NoodleBar,	0,	PR_NoodleCounter,	FU_Manned,	100,	24,	1,	0},
+	{RK_NoodleBar,	0,	PR_BarStool,	FU_Seat,	100,	24,	2,	0},
+	{RK_NoodleBar,	0,	PR_MenuBoard,	FU_Wall,	100,	0,	1,	0},
+	{RK_NoodleBar,	0,	PR_LongTable,	FU_Middle,	100,	18,	1,	0},
+	{RK_NoodleBar,	0,	PR_BarStool,	FU_Seat,	100,	18,	6,	0},
+	{RK_NoodleBar,	0,	PR_DrinksFridge,	FU_Wall,	90,	0,	1,	0},
+	{RK_NoodleBar,	0,	PR_Television,	FU_Wall,	70,	0,	1,	0},
+	{RK_NoodleBar,	0,	PR_StreetBins,	FU_Wall,	60,	14,	1,	0},
+	{RK_Galley,	0,	PR_WokRange,	FU_Wall,	100,	0,	2,	8},
+	{RK_Galley,	0,	PR_KitchenSink,	FU_Wall,	100,	0,	1,	0},
+	{RK_Galley,	0,	PR_StockPots,	FU_Wall,	100,	0,	2,	5},
+	{RK_Galley,	0,	PR_Fridge,	FU_Corner,	100,	0,	1,	0},
+	{RK_Galley,	0,	PR_StockCrates,	FU_Corner,	80,	6,	1,	0},
+	{RK_Galley,	0,	PR_GasBottle,	FU_Corner,	60,	0,	1,	0},
+	{RK_Bar,	0,	PR_BarCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_Bar,	0,	PR_BarStool,	FU_Seat,	100,	0,	2,	0},
+	{RK_Bar,	0,	PR_BottleShelves,	FU_Wall,	100,	0,	2,	20},
+	{RK_Bar,	0,	PR_BoothBench,	FU_Wall,	100,	0,	1,	0},
+	{RK_Bar,	0,	PR_BoothTable,	FU_Before,	100,	0,	1,	0},
+	{RK_Bar,	0,	PR_BarCounter,	FU_Manned,	100,	30,	1,	0},
+	{RK_Bar,	0,	PR_BarStool,	FU_Seat,	100,	30,	2,	0},
+	{RK_Bar,	0,	PR_PoolTable,	FU_Middle,	75,	26,	1,	0},
+	{RK_Bar,	0,	PR_BoothBench,	FU_Wall,	100,	20,	1,	0},
+	{RK_Bar,	0,	PR_BoothTable,	FU_Before,	100,	20,	1,	0},
+	{RK_Bar,	0,	PR_Jukebox,	FU_Wall,	95,	0,	1,	0},
+	{RK_Bar,	0,	PR_BoothBench,	FU_Wall,	100,	32,	1,	0},
+	{RK_Bar,	0,	PR_BoothTable,	FU_Before,	100,	32,	1,	0},
+	{RK_Bar,	0,	PR_BoothBench,	FU_Wall,	100,	44,	1,	0},
+	{RK_Bar,	0,	PR_BoothTable,	FU_Before,	100,	44,	1,	0},
+	{RK_Bar,	0,	PR_Television,	FU_Wall,	50,	0,	1,	0},
+	{RK_CardRoom,	0,	PR_CardTable,	FU_Middle,	100,	0,	1,	0},
+	{RK_CardRoom,	0,	PR_SteelChair,	FU_Seat,	100,	0,	4,	0},
+	{RK_CardRoom,	0,	PR_CardTable,	FU_Middle,	100,	20,	1,	0},
+	{RK_CardRoom,	0,	PR_SteelChair,	FU_Seat,	100,	20,	4,	0},
+	{RK_CardRoom,	0,	PR_Safe,	FU_Corner,	100,	0,	1,	0},
+	{RK_CardRoom,	0,	PR_StockCrates,	FU_Wall,	70,	6,	1,	0},
+	{RK_CardRoom,	0,	PR_Bottles,	FU_Corner,	80,	0,	1,	0},
+	{RK_CardRoom,	0,	PR_FloorLamp,	FU_Corner,	60,	0,	1,	0},
+	{RK_CornerShop,	0,	PR_TillCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_CornerShop,	0,	PR_GoodsShelves,	FU_Rows,	100,	9,	92,	0},
+	{RK_CornerShop,	0,	PR_GoodsShelves,	FU_Wall,	100,	0,	2,	12},
+	{RK_CornerShop,	0,	PR_ColdCabinet,	FU_Wall,	100,	0,	3,	14},
+	{RK_CornerShop,	0,	PR_MagazineRack,	FU_Wall,	100,	0,	1,	0},
+	{RK_CornerShop,	0,	PR_DrinksFridge,	FU_Wall,	80,	0,	2,	16},
+	{RK_CornerShop,	0,	PR_Television,	FU_Wall,	30,	0,	1,	0},
+	{RK_Stockroom,	0,	PR_StockCrates,	FU_Wall,	100,	0,	6,	3},
+	{RK_Stockroom,	0,	PR_MovingBoxes,	FU_Wall,	90,	0,	3,	5},
+	{RK_Stockroom,	0,	PR_Cupboard,	FU_Wall,	60,	0,	1,	0},
+	{RK_Stockroom,	0,	PR_GoodsShelves,	FU_Wall,	50,	10,	1,	0},
+	{RK_Stockroom,	0,	PR_Safe,	FU_Corner,	25,	0,	1,	0},
+	{RK_PawnShop,	0,	PR_BarredCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_PawnShop,	0,	PR_GlassCase,	FU_Middle,	100,	9,	4,	9},
+	{RK_PawnShop,	0,	PR_ShelfOfSets,	FU_Wall,	100,	0,	4,	6},
+	{RK_PawnShop,	0,	PR_Safe,	FU_Corner,	90,	0,	1,	0},
+	{RK_PawnShop,	0,	PR_WallClock,	FU_Wall,	70,	0,	1,	0},
+	{RK_PawnShop,	0,	PR_StackedSets,	FU_Wall,	60,	12,	1,	0},
+	{RK_RepairShop,	0,	PR_RepairBench,	FU_Wall,	100,	0,	1,	0},
+	{RK_RepairShop,	0,	PR_SwivelChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_RepairShop,	0,	PR_TillCounter,	FU_Manned,	100,	13,	1,	0},
+	{RK_RepairShop,	0,	PR_PartsDrawers,	FU_Wall,	100,	0,	3,	8},
+	{RK_RepairShop,	0,	PR_RepairBench,	FU_Wall,	90,	20,	1,	0},
+	{RK_RepairShop,	0,	PR_SwivelChair,	FU_Seat,	100,	20,	1,	0},
+	{RK_RepairShop,	0,	PR_StackedSets,	FU_Wall,	100,	0,	4,	7},
+	{RK_RepairShop,	0,	PR_ShelfOfSets,	FU_Wall,	70,	10,	2,	16},
+	{RK_RepairShop,	0,	PR_StackedSets,	FU_Middle,	60,	24,	2,	20},
+	{RK_Laundrette,	0,	PR_CoinWashers,	FU_Wall,	100,	0,	5,	5},
+	{RK_Laundrette,	0,	PR_CoinDryers,	FU_Wall,	100,	0,	4,	8},
+	{RK_Laundrette,	0,	PR_SoapMachine,	FU_Wall,	100,	0,	1,	0},
+	{RK_Laundrette,	0,	PR_FoldingTable,	FU_Middle,	100,	10,	2,	24},
+	{RK_Laundrette,	0,	PR_WaitingBench,	FU_Wall,	100,	0,	3,	14},
+	{RK_Laundrette,	0,	PR_ChangeMachine,	FU_Wall,	80,	0,	1,	0},
+	{RK_Laundrette,	0,	PR_Television,	FU_Wall,	50,	0,	1,	0},
+	{RK_Changing,	0,	PR_TillCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_Changing,	0,	PR_Lockers,	FU_Wall,	100,	0,	7,	5},
+	{RK_Changing,	0,	PR_WaitingBench,	FU_Wall,	100,	0,	4,	9},
+	{RK_Changing,	0,	PR_RowOfBasins,	FU_Wall,	80,	14,	2,	20},
+	{RK_Changing,	0,	PR_VendingMachine,	FU_Wall,	70,	0,	1,	0},
+	{RK_Baths,	0,	PR_BathPool,	FU_Middle,	100,	0,	3,	16},
+	{RK_Baths,	0,	PR_ShowerRow,	FU_Wall,	100,	0,	4,	8},
+	{RK_Baths,	0,	PR_SaunaCabin,	FU_Corner,	90,	14,	1,	0},
+	{RK_Baths,	0,	PR_WaitingBench,	FU_Wall,	80,	12,	2,	16},
+	{RK_Barber,	0,	PR_BarberMirror,	FU_Wall,	100,	0,	1,	0},
+	{RK_Barber,	0,	PR_BarberChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_Barber,	0,	PR_BarberMirror,	FU_Wall,	100,	10,	1,	0},
+	{RK_Barber,	0,	PR_BarberChair,	FU_Seat,	100,	10,	1,	0},
+	{RK_Barber,	0,	PR_BarberMirror,	FU_Wall,	100,	16,	1,	0},
+	{RK_Barber,	0,	PR_BarberChair,	FU_Seat,	100,	16,	1,	0},
+	{RK_Barber,	0,	PR_BarberMirror,	FU_Wall,	100,	24,	1,	0},
+	{RK_Barber,	0,	PR_BarberChair,	FU_Seat,	100,	24,	1,	0},
+	{RK_Barber,	0,	PR_WaitingBench,	FU_Wall,	100,	0,	1,	0},
+	{RK_Barber,	0,	PR_MagazineRack,	FU_Wall,	60,	0,	1,	0},
+	{RK_Barber,	0,	PR_Television,	FU_Wall,	50,	0,	1,	0},
+	{RK_Games,	0,	PR_ChangeMachine,	FU_Wall,	100,	0,	1,	0},
+	{RK_Games,	0,	PR_GameCabinet,	FU_Rows,	100,	30,	45,	0},
+	{RK_Games,	0,	PR_Pinball,	FU_Wall,	100,	0,	5,	8},
+	{RK_Games,	0,	PR_GameCabinet,	FU_Wall,	100,	0,	14,	3},
+	{RK_Games,	0,	PR_TableGame,	FU_Middle,	100,	14,	1,	0},
+	{RK_Games,	0,	PR_BarStool,	FU_Seat,	100,	14,	2,	0},
+	{RK_Games,	0,	PR_TableGame,	FU_Middle,	100,	34,	1,	0},
+	{RK_Games,	0,	PR_BarStool,	FU_Seat,	100,	34,	2,	0},
+	{RK_Games,	0,	PR_VendingMachine,	FU_Wall,	80,	0,	1,	0},
+	{RK_Club,	0,	PR_DeckBooth,	FU_Manned,	100,	0,	1,	0},
+	{RK_Club,	0,	PR_SpeakerStack,	FU_Beside,	100,	0,	1,	0},
+	{RK_Club,	0,	PR_SpeakerStack,	FU_Corner,	100,	0,	3,	24},
+	{RK_Club,	0,	PR_BarCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_Club,	0,	PR_BarStool,	FU_Seat,	100,	0,	2,	0},
+	{RK_Club,	0,	PR_BottleShelves,	FU_Wall,	100,	0,	1,	0},
+	{RK_Club,	0,	PR_LightTower,	FU_Corner,	100,	0,	4,	20},
+	{RK_Club,	0,	PR_CoatCounter,	FU_Manned,	90,	44,	1,	0},
+	{RK_Club,	0,	PR_BoothBench,	FU_Wall,	100,	30,	1,	0},
+	{RK_Club,	0,	PR_BoothTable,	FU_Before,	100,	30,	1,	0},
+	{RK_Club,	0,	PR_BoothBench,	FU_Wall,	100,	44,	1,	0},
+	{RK_Club,	0,	PR_BoothTable,	FU_Before,	100,	44,	1,	0},
+	{RK_Club,	0,	PR_BoothBench,	FU_Wall,	100,	60,	2,	0},
+	{RK_Karaoke,	0,	PR_TillCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_Karaoke,	0,	PR_WaitingBench,	FU_Wall,	100,	0,	1,	0},
+	{RK_Karaoke,	0,	PR_DrinksFridge,	FU_Wall,	100,	0,	1,	0},
+	{RK_Karaoke,	0,	PR_Jukebox,	FU_Wall,	60,	0,	1,	0},
+	{RK_Karaoke,	0,	PR_MenuBoard,	FU_Wall,	80,	0,	1,	0},
+	{RK_Booth,	0,	PR_BoothBench,	FU_Wall,	100,	0,	1,	0},
+	{RK_Booth,	0,	PR_SongTable,	FU_Before,	100,	0,	1,	0},
+	{RK_Booth,	0,	PR_KaraokeScreen,	FU_Opposite,	100,	0,	1,	0},
+	{RK_Booth,	0,	PR_BoothBench,	FU_Corner,	100,	7,	1,	0},
+	{RK_Clinic,	0,	PR_TillCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_Clinic,	0,	PR_WaitingBench,	FU_Wall,	100,	0,	4,	5},
+	{RK_Clinic,	0,	PR_WallClock,	FU_Wall,	90,	0,	1,	0},
+	{RK_Clinic,	0,	PR_NoticeBoard,	FU_Wall,	80,	0,	1,	0},
+	{RK_Clinic,	0,	PR_WaterCooler,	FU_Corner,	80,	0,	1,	0},
+	{RK_Clinic,	0,	PR_VendingMachine,	FU_Wall,	40,	8,	1,	0},
+	{RK_Surgery,	0,	PR_SurgicalChair,	FU_Middle,	100,	0,	1,	0},
+	{RK_Surgery,	0,	PR_InstrumentCabinet,	FU_Wall,	100,	0,	3,	6},
+	{RK_Surgery,	0,	PR_TreatmentCouch,	FU_Wall,	100,	6,	2,	12},
+	{RK_Surgery,	0,	PR_PatientMonitor,	FU_Beside,	100,	6,	1,	0},
+	{RK_Surgery,	0,	PR_WashBasin,	FU_Wall,	100,	0,	1,	0},
+	{RK_Surgery,	0,	PR_ArmLamp,	FU_Corner,	100,	6,	1,	0},
+	{RK_Pharmacy,	0,	PR_PharmacyCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_Pharmacy,	0,	PR_MedicineDrawers,	FU_Wall,	100,	0,	4,	6},
+	{RK_Pharmacy,	0,	PR_GoodsShelves,	FU_Rows,	100,	14,	55,	0},
+	{RK_Pharmacy,	0,	PR_WaitingBench,	FU_Wall,	70,	9,	1,	0},
+	{RK_Pharmacy,	0,	PR_DrinksFridge,	FU_Wall,	50,	0,	1,	0},
+	{RK_Pharmacy,	0,	PR_WallClock,	FU_Wall,	60,	0,	1,	0},
+	{RK_Market,	0,	PR_FishStall,	FU_Middle,	100,	0,	3,	50},
+	{RK_Market,	0,	PR_HallStall,	FU_Rows,	100,	0,	42,	0},
+	{RK_Market,	0,	PR_HallPartsStall,	FU_Rows,	100,	0,	38,	0},
+	{RK_Market,	0,	PR_MarketElectronics,	FU_Rows,	100,	0,	40,	0},
+	{RK_Market,	0,	PR_NoodleCounter,	FU_Manned,	100,	0,	1,	0},
+	{RK_Market,	0,	PR_BarStool,	FU_Seat,	100,	0,	2,	0},
+	{RK_Market,	0,	PR_NoodleCounter,	FU_Manned,	100,	60,	1,	0},
+	{RK_Market,	0,	PR_BarStool,	FU_Seat,	100,	60,	2,	0},
+	{RK_Market,	0,	PR_DrinksFridge,	FU_Wall,	100,	0,	2,	60},
+	{RK_Market,	0,	PR_StockCrates,	FU_Corner,	100,	0,	5,	30},
+	{RK_Market,	0,	PR_VendingMachine,	FU_Wall,	100,	0,	2,	70},
+	{RK_Market,	0,	PR_StreetBins,	FU_Wall,	100,	0,	2,	60},
 };
 
 
@@ -463,6 +626,17 @@ static bool IsUsed(uint16 uiProp)
 	case PR_CoatStand:
 	case PR_WallClock:
 	case PR_OverheadProjector:
+	case PR_BoothTable:
+	case PR_SongTable:
+	case PR_CardTable:
+	case PR_RepairBench:
+	case PR_BarberMirror:
+	case PR_StackedSets:
+	case PR_StockCrates:
+	case PR_SpeakerStack:
+	case PR_LightTower:
+	case PR_PatientMonitor:
+	case PR_ArmLamp:
 	case PR_ProjectionScreen:
 	case PR_PaperBoxes:
 	case PR_FireGas:
@@ -472,6 +646,19 @@ static bool IsUsed(uint16 uiProp)
 		return false;
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone stands behind it who serves those in front, so that both sides are
+// to be got to.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsCounter(uint16 uiProp)
+{
+	return (uiProp == PR_ServingCounter) || (uiProp == PR_NoodleCounter) || (uiProp == PR_BarCounter) || (uiProp == PR_TillCounter) || (uiProp == PR_BarredCounter) ||
+		(uiProp == PR_CoatCounter) || (uiProp == PR_PharmacyCounter) || (uiProp == PR_DeckBooth);
 }
 
 
@@ -487,7 +674,8 @@ static bool IsUsedInFront(uint16 uiProp)
 	{
 		return uiProp == PR_SleepingPods;
 	}
-	return IsBoxed(uiProp) && (uiProp != PR_KitchenStool) && (uiProp != PR_KitchenChair) && (uiProp != PR_SteelChair) && (uiProp != PR_HighBackedChair);
+	return IsBoxed(uiProp) && (uiProp != PR_KitchenStool) && (uiProp != PR_KitchenChair) && (uiProp != PR_SteelChair) && (uiProp != PR_HighBackedChair) && (uiProp != PR_BarStool) && (uiProp != PR_BarberChair) &&
+		(uiProp != PR_BoothBench);
 }
 
 
@@ -519,6 +707,8 @@ static bool IsTable(uint16 uiProp)
 	case PR_BoardTable:
 	case PR_BoardTable + 1:
 	case PR_MeetingTable:
+	case PR_CardTable:
+	case PR_TableGame:
 		return true;
 	default:
 		return false;
@@ -721,7 +911,7 @@ void CRoomFurnisher::PutKind(const SFurnishing* psKind)
 	}
 	for (i = 0; (i < iMost) && PutOne(psKind->uiProp, psKind->eHow, IsUsed(psKind->uiProp)); i++)
 	{
-		if ((psKind->eHow == FU_Manned) && (psKind->uiProp != PR_ServingCounter))
+		if ((psKind->uiProp == PR_GuardDesk) || (psKind->uiProp == PR_EmploymentCounter))
 		{
 			PutSeats(PR_SwivelChair, 1, true);
 		}
@@ -830,6 +1020,15 @@ int32 CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
 
 	bDesk = !IsTable(masAt[0].uiProp);
 	iPut = 0;
+	if (bDesk && (uiProp == PR_BarStool))
+	{
+		//Side by side along a counter's front.
+		while ((iPut < iMost) && PutSeat(uiProp, &masAt[0], 0, 1))
+		{
+			iPut++;
+		}
+		return iPut;
+	}
 	for (iSide = bAcross ? 1 : (bDesk ? 2 : 0); iSide < (bAcross ? 6 : (bDesk ? 3 : 8)); iSide += bAcross ? 4 : 1)
 	{
 		for (i = 0; (i < miAt) && (iPut < iMost); i++)
@@ -845,10 +1044,11 @@ int32 CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
 //////////////////////////////////////////////////////////////////////////
 //
 // On the side that's so many quarter turns from a thing's front.  At a table that's in more game cells than one it may
-// be drawn back a little, as nothing's across the edge of one.
+// be drawn back a little, as nothing's across the edge of one.  It's in the middle of the side if there's room, or off it
+// if iAlong is 1.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide)
+bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32 iAlong)
 {
 	static const int32	aiAlong[] = {0, -2, 2, -1, 1};
 	SFurnished			sAt;
@@ -863,7 +1063,7 @@ bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide)
 	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[sPlace.uiTurn];
 	for (iGap = 0; iGap <= ((miAt > 1) ? SEAT_DRAWN_BACK : 0); iGap++)
 	{
-		for (i = 0; i < 5; i++)
+		for (i = iAlong; i < 5; i++)
 		{
 			sPlace.sCorner = GetInFront(&sAt, sSize, iGap);
 			sPlace.sCorner.Init(sPlace.sCorner.x + (((sAt.uiTurn & 1) == 0) ? aiAlong[i] : 0), sPlace.sCorner.y + (((sAt.uiTurn & 1) != 0) ? aiAlong[i] : 0));
@@ -984,8 +1184,8 @@ void CRoomFurnisher::FindPlaces(uint16 uiProp, EFurnishing eHow)
 	{
 		for (iTurn = 0; iTurn < CS_Max; iTurn++)
 		{
-			sCorner = GetInFront(masThings.Tail(), mpcGrid->GetPropTable()->Get(uiProp)->asSizes[iTurn], WALK_BY);
-			AddPlace(sCorner, (uint8)iTurn, (((iTurn ^ masThings.Tail()->uiTurn) & 1) == 0) ? 1 : 0);
+			sCorner = GetInFront(masThings.Tail(), mpcGrid->GetPropTable()->Get(uiProp)->asSizes[iTurn], (masThings.Tail()->uiProp == PR_BoothBench) ? KNEE_ROOM : WALK_BY);
+			AddPlace(sCorner, (uint8)iTurn, (iTurn == masThings.Tail()->uiTurn) ? 2 : ((((iTurn ^ masThings.Tail()->uiTurn) & 1) == 0) ? 1 : 0));
 		}
 		return;
 	}
@@ -1313,7 +1513,7 @@ bool CRoomFurnisher::IsThingReached(SFurnished* psThing)
 {
 	int32	iSide;
 
-	if (psThing->uiProp == PR_ServingCounter)
+	if (IsCounter(psThing->uiProp))
 	{
 		return IsSideReached(psThing, 0) && IsSideReached(psThing, 2);
 	}

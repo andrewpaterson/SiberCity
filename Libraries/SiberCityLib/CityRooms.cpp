@@ -67,6 +67,27 @@ const SRoomKind	gasRoomKinds[RK_Max] =
 	{"telephone exchange",	'x',	IF_Sheet,		IL_Raised,		1,	false},
 	{"agency",			'A',	IF_Panels,		IL_Wood,		1,	true},
 	{"squat",			'q',	IF_Plaster,		IL_Concrete,	1,	true},
+	{"passage",			' ',	IF_Neon,		IL_Tread,		0,	true},
+	{"noodle bar",		'N',	IF_Tiles,		IL_Tile,		1,	true},
+	{"galley",			'k',	IF_Tiles,		IL_Tread,		4,	false},
+	{"bar",				'R',	IF_Neon,		IL_Tread,		1,	true},
+	{"card room",		'd',	IF_Sheet,		IL_Patterned,	4,	false},
+	{"corner shop",		'G',	IF_Sheet,		IL_Tile,		1,	true},
+	{"stockroom",		's',	IF_Concrete,	IL_Concrete,	5,	false},
+	{"pawn shop",		'$',	IF_Sheet,		IL_Tread,		1,	true},
+	{"repair shop",		'e',	IF_Sheet,		IL_Tread,		1,	true},
+	{"laundrette",		'l',	IF_Tiles,		IL_Tile,		1,	true},
+	{"changing room",	'H',	IF_Tiles,		IL_Tile,		1,	true},
+	{"baths",			'~',	IF_Tiles,		IL_Tile,		4,	false},
+	{"barber's",		'j',	IF_Tiles,		IL_Tile,		1,	true},
+	{"games arcade",	'g',	IF_Neon,		IL_Tread,		1,	true},
+	{"club",			'%',	IF_Neon,		IL_Lit,			1,	true},
+	{"karaoke",			'z',	IF_Neon,		IL_Tread,		1,	true},
+	{"karaoke booth",	'i',	IF_Neon,		IL_Carpet,		4,	false},
+	{"clinic",			'+',	IF_Tiles,		IL_Tile,		1,	true},
+	{"surgery",			'u',	IF_Tiles,		IL_Tile,		4,	false},
+	{"pharmacy",		'f',	IF_Sheet,		IL_Tile,		1,	true},
+	{"market",			'*',	IF_Sheet,		IL_Concrete,	1,	true},
 };
 
 
@@ -90,6 +111,7 @@ const char* const	gaszHomeNames[HK_Max] =
 	"computer bureaux",
 	"telephone exchanges",
 	"agencies",
+	"shops",
 };
 
 
@@ -99,6 +121,7 @@ const char* const	gaszHomeNames[HK_Max] =
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsHomeKind(uint8 uiKind) { return (uiKind > HK_None) && (uiKind < HK_Firm); }
+bool IsFirmKind(uint8 uiKind) { return (uiKind >= HK_Firm) && (uiKind < HK_Shop); }
 
 
 //////////////////////////////////////////////////////////////////////////

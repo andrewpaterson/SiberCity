@@ -41,6 +41,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define RECEPTION_WIDE		4
 #define RECEPTION_DEEP		3
 #define MACHINE_WAY			7		//The most a way goes into a machine hall that has no stair.
+#define REACH_SHOPS			7
 #define PLAN_SEEN			0xfffe	//Marks while the storey is searched.
 #define PLAN_ONE			0xfffd
 
@@ -69,6 +70,9 @@ static const SOfficeRoom	gasOfficeRooms[] =
 	{SP_Machines,		RK_Operators,	3,	100,	true},
 	{SP_Machines,		RK_Tapes,		3,	100,	true},
 	{SP_Machines,		RK_Printers,	3,	100,	true},
+	{SP_Market,			RK_Toilets,		2,	100,	false},
+	{SP_Market,			RK_Bins,		2,	100,	false},
+	{SP_Market,			RK_Stockroom,	3,	100,	true},
 };
 
 
@@ -87,6 +91,7 @@ void CRoomPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCe
 	mpcRooms = pcRooms;
 	masRooms.Init();
 	muiCutOff = 0;
+	memset(maiShops, 0, sizeof(maiShops));
 }
 
 
@@ -113,8 +118,8 @@ size CRoomPlanner::NumCutOff(void) const { return muiCutOff; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every storey of a building that people live in or that's offices, or none
-// if it's neither.
+// Every storey of a building that people live in or that's offices or shops,
+// or none if it's none of these.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::Plan(size uiLot, SLotBuilding* psBuilding)
@@ -125,7 +130,7 @@ void CRoomPlanner::Plan(size uiLot, SLotBuilding* psBuilding)
 	mpsLot = mpcLayout->GetLots()->Get(uiLot);
 	mpsBuilding = psBuilding;
 	if ((psBuilding->iUnits == 0) || ((psBuilding->eKind != BK_Shanty) && (mpsLot->eUse != LU_Apartments) && (mpsLot->eUse != LU_Hotel) &&
-		(mpsLot->eUse != LU_Offices) && (mpsLot->eUse != LU_DataHall) && ((mpsLot->eUse != LU_Shops) || ((psBuilding->eKind != BK_ShopRow) && (psBuilding->eKind != BK_Grown)))))
+		(mpsLot->eUse != LU_Offices) && (mpsLot->eUse != LU_DataHall) && (mpsLot->eUse != LU_Shops)))
 	{
 		return;
 	}
@@ -150,15 +155,23 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 
 	if (mpsLot->eUse == LU_Shops)
 	{
+		if ((mpsBuilding->eKind == BK_Small) && (iStorey > 0))
+		{
+			return SP_Flats;	//There may be no more there than the head of the stair.
+		}
+		if ((mpsBuilding->eKind == BK_ShopRow) || (mpsBuilding->eKind == BK_Small))
+		{
+			return (iStorey == 0) ? SP_Shop : (((iStorey == 1) && (GetChance(mpsUnit->sStair.x, mpsUnit->sStair.y, 905) < 18)) ? SP_Agencies : SP_House);
+		}
 		if (iStorey == 0)
 		{
-			return SP_Open;
+			return (mpsBuilding->eKind == BK_MarketHall) ? SP_Market : SP_Arcade;
 		}
-		if ((iStorey == 1) && (GetChance(mpsUnit->sStair.x, mpsUnit->sStair.y, 905) < 18))
+		if ((iStorey == 1) && (mpsBuilding->eKind != BK_Grown))
 		{
-			return SP_Agencies;
+			return SP_Arcade;
 		}
-		return (mpsBuilding->eKind == BK_ShopRow) ? SP_House : SP_Flats;
+		return (GetChance(mpsUnit->sStair.x + iStorey, mpsUnit->sStair.y, 905) < 25) ? SP_Agencies : SP_Flats;
 	}
 	if ((mpsLot->eUse == LU_Offices) || (mpsLot->eUse == LU_DataHall))
 	{
@@ -295,9 +308,20 @@ void CRoomPlanner::PlanStorey(void)
 	{
 		MakeWays();
 	}
-	MakeShacks();
+	if (mePlan != SP_Shop)
+	{
+		MakeShacks();
+	}
 	iReach = GetReach();
-	if (IsWideOpen())
+	if (mePlan == SP_Shop)
+	{
+		PlanShop();
+	}
+	else if (mePlan == SP_Arcade)
+	{
+		CutShops();
+	}
+	else if (IsWideOpen())
 	{
 		CutBesideBig();
 	}
@@ -305,11 +329,11 @@ void CRoomPlanner::PlanStorey(void)
 	{
 		CutOffices();
 	}
-	while (!IsOffices() && (FindStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST, iReach, false) || FindStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST, iReach, true)))
+	while (!IsOffices() && !IsShops() && (FindStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST, iReach, false) || FindStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST, iReach, true)))
 	{
 		CutStrip(&sStrip);
 	}
-	for (iStores = 0; !IsHouse() && !IsOffices() && (iStores < 2) && FindStrip(&sStrip, 1, iReach, false) && (sStrip.iCells >= 2); iStores++)
+	for (iStores = 0; !IsHouse() && !IsOffices() && !IsShops() && (iStores < 2) && FindStrip(&sStrip, 1, iReach, false) && (sStrip.iCells >= 2); iStores++)
 	{
 		eStore = ((miStorey == 0) && (iStores == 0)) ? RK_Bins : (((miStorey == 0) && (iStores == 1)) ? RK_Boiler : RK_Store);
 		FillRoom(&sStrip, 0, Lesser(sStrip.iLength, 4), 0, STRIP_LEAST, AddRoom(eStore, CITY_NONE));
@@ -368,6 +392,10 @@ int32 CRoomPlanner::GetReach(void)
 	if (IsOffices())
 	{
 		return IsWideOpen() ? REACH_BY_STAIR : REACH_OFFICES;
+	}
+	if (IsShops())
+	{
+		return REACH_SHOPS;
 	}
 	return IsHouse() ? REACH_HOUSE : (((mePlan == SP_Pods) || (mePlan == SP_Dormitory)) ? REACH_BEDS : REACH_FLATS);
 }
@@ -499,6 +527,10 @@ void CRoomPlanner::MakeWays(void)
 			}
 		}
 	}
+	if (mePlan == SP_Shop)
+	{
+		return;	//Everybody comes in through it.
+	}
 	if (miStorey == 0)
 	{
 		sDoor = GetFrontDoor();
@@ -507,7 +539,7 @@ void CRoomPlanner::MakeWays(void)
 			Set(sDoor.x, sDoor.y, PC_Way);
 		}
 		Connect(sDoor);
-		if (IsOffices())
+		if (IsOffices() || IsShops())
 		{
 			MakeReception(sDoor);
 		}
@@ -566,7 +598,7 @@ SInt32Vec2 CRoomPlanner::GetFrontDoor(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The way is wide by the front door of an office building.  Where there's no
+// The way is wide by the front door of an office building or an arcade.  Where there's no
 // stair for it to lead to it goes on in, for rooms to be beside it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -832,7 +864,8 @@ int32 CRoomPlanner::Flood(int32 x, int32 y, uint16 uiFrom, uint16 uiTo)
 //////////////////////////////////////////////////////////////////////////
 //
 // What no way inside gets to is a shack on the roof, with its door out onto
-// that.  On the ground, or with nowhere for a door, it's a store.
+// that.  On the ground, or with nowhere for a door, it's a store, and so it is
+// where nobody else goes out on the roof.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::MakeShacks(void)
@@ -854,7 +887,7 @@ void CRoomPlanner::MakeShacks(void)
 				if (iCells > 0)
 				{
 					Flood(x, y, PLAN_SEEN, PLAN_ONE);
-					if (((miStorey == 0) && (mePlan != SP_Shanty)) || !FindRoofDoor(PLAN_ONE, &sPlace, &eSide))
+					if (((miStorey == 0) && (mePlan != SP_Shanty)) || IsOffices() || IsShops() || !FindRoofDoor(PLAN_ONE, &sPlace, &eSide))
 					{
 						uiRoom = AddRoom(RK_Store, CITY_NONE);
 						masRooms.Get(uiRoom - PC_Room)->bReached = true;	//It's shut up.
@@ -1336,6 +1369,7 @@ uint16 CRoomPlanner::GetFirm(void)
 		case SP_Exchange:	eKind = HK_Exchange;	break;
 		case SP_Agencies:	eKind = HK_Agency;		break;
 		case SP_Squat:		eKind = HK_Squat;		break;
+		case SP_Market:		eKind = HK_Shop;		break;
 		default:			eKind = HK_Firm;		break;
 		}
 		muiFirm = AddHome(eKind, 0);
@@ -1380,6 +1414,7 @@ ERoomKind CRoomPlanner::GetBigRoom(void)
 	case SP_Exchange:	return RK_Exchange;
 	case SP_Squat:		return RK_Squat;
 	case SP_Machines:	return RK_Machines;
+	case SP_Market:		return RK_Market;
 	default:			return RK_OpenOffice;
 	}
 }
@@ -1781,7 +1816,8 @@ void CRoomPlanner::WriteRooms(void)
 		sRoom.uiStorey = (uint8)miStorey;
 		if (uiCell == PC_Way)
 		{
-			sRoom.uiKind = (uint8)(bOwn ? RK_Hall : ((miStorey == 0) ? (IsOffices() ? RK_Reception : RK_Lobby) : RK_Corridor));
+			sRoom.uiKind = (uint8)(bOwn ? RK_Hall : ((miStorey == 0) ? ((IsOffices() && (mePlan != SP_Market)) ? RK_Reception : RK_Lobby) : RK_Corridor));
+			sRoom.uiKind = (uint8)((mePlan == SP_Arcade) ? RK_Passage : sRoom.uiKind);
 			sRoom.uiHome = bOwn ? muiHouse : (uint16)CITY_NONE;
 		}
 		else if (uiCell == PC_Core)
@@ -1860,7 +1896,7 @@ void CRoomPlanner::PutDoors(void)
 		{
 			uiEnd++;
 		}
-		if (!masRooms.Get(uiFirst)->bReached && !ReachRooms(uiFirst, uiEnd))
+		if ((!masRooms.Get(uiFirst)->bReached || (uiEnd > uiFirst + 1)) && !ReachRooms(uiFirst, uiEnd))
 		{
 			muiCutOff++;
 		}
@@ -1871,8 +1907,8 @@ void CRoomPlanner::PutDoors(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Doors for some rooms, so that all of them can be got to from the way: one
-// from that, but in a house or a firm as many as are beside it, and then from room to
-// room, through a bedroom only if there's nothing else.  False if any
+// from that, but in a house, a firm or a shop with its own building as many
+// as are beside it, and then from room to room, through a bedroom only if there's nothing else.  False if any
 // can't be.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1910,12 +1946,12 @@ bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
 		PutDoor(sPlace, eSide, true);
 		masRooms.Get(uiBest)->bReached = true;
 		bWay = true;
-		if (!IsHouse() && !IsOffices())
+		if (!IsHouse() && !IsOffices() && (mePlan != SP_Shop))
 		{
 			break;
 		}
 	}
-	if (!bWay && !IsHouse())
+	if (!bWay && !IsHouse() && !IsShops())
 	{
 		for (ui = uiFirst; (ui < uiEnd) && (uiBest == SIZE_MAX); ui++)
 		{
@@ -1950,7 +1986,7 @@ bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
 		if (iBest != INT32_MAX)
 		{
 			FindDoor((uint16)(PC_Room + uiBestFrom), (uint16)(PC_Room + uiBest), &sPlace, &eSide);
-			PutDoor(sPlace, eSide, IsOffices() || (masRooms.Get(uiBest)->uiKind == RK_Bathroom) || (masRooms.Get(uiBest)->uiKind == RK_Bedroom));
+			PutDoor(sPlace, eSide, IsOffices() || IsShops() || (masRooms.Get(uiBest)->uiKind == RK_Bathroom) || (masRooms.Get(uiBest)->uiKind == RK_Bedroom));
 			masRooms.Get(uiBest)->bReached = true;
 		}
 	}

@@ -151,6 +151,28 @@ enum ERoomKind
 	RK_Agency,			//All of a firm of one or two people.
 	RK_Squat,			//An office floor that's been left and is lived on.
 
+	RK_Passage,			//An arcade's, with shops along it.
+	RK_NoodleBar,		//What a shop's customers come into, which says what it is, and what's behind.
+	RK_Galley,			//A noodle bar's kitchen.
+	RK_Bar,
+	RK_CardRoom,		//Behind a bar.
+	RK_CornerShop,
+	RK_Stockroom,		//Any shop's.
+	RK_PawnShop,
+	RK_RepairShop,
+	RK_Laundrette,
+	RK_Changing,		//A bathhouse's, with its counter and lockers, and
+	RK_Baths,			//its pools and showers.
+	RK_Barber,
+	RK_Games,			//Cabinets that take coins.
+	RK_Club,
+	RK_Karaoke,			//Its counter, and
+	RK_Booth,			//the rooms behind that are sung in.
+	RK_Clinic,			//Where those waiting sit, and
+	RK_Surgery,			//where they're seen to.
+	RK_Pharmacy,
+	RK_Market,			//A hall of stalls.
+
 	RK_Max,
 };
 
@@ -177,6 +199,7 @@ enum EHomeKind
 	HK_Bureau,			//A computer bureau.
 	HK_Exchange,
 	HK_Agency,
+	HK_Shop,			//Of any kind: its first room says which.
 
 	HK_Max,
 };
@@ -252,7 +275,7 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			17
+#define CITY_FILE_VERSION			18
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512

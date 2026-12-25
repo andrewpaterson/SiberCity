@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9)
-Next: shops, food and going out: their rooms and what stands in them, then who works there and who goes; then works and the city's own
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them (B1, B2, B4, B5)
+Next: shops, food and going out: who works there and who goes; then works and the city's own
 Waiting on the user: how to bring the look back to metallic cyberpunk (the note at the end); you have thoughts on it, and painting goes on meanwhile
 
 SiberCity Indoors, People and Behaviour Plan
@@ -774,6 +774,13 @@ What follows from the list (mine, agreed by you 2026-12-25):
     with small rooms beside the stair: open plan, terminal pool, telephone exchange, machines or a squat.
   - What's let to one firm is a run of rooms, kept as a home is but with nobody living there. Seed 1 has about 220 firms,
     57 computer bureaux, 5 exchanges, 29 agencies and 14 squats.
+  Built for shops, food and going out 2026-12-26:
+  - A unit in a row is one shop, from the front of its building to the back. Its front room goes in as far as the stair, so
+    whoever lives over it comes in that way, and what's behind is its kitchen, stockroom, card room or baths.
+  - A larger building is an indoor arcade on two floors: shops of all kinds along a passage, with toilets and bins
+    that they share. A market hall is one big room of stalls round its stair. Over them are flats and agencies.
+  - Which kind of shop goes where is by how many there are of it already, how common it's to be and how big it has to be.
+  - Seed 1 has 760 shops, of every kind in the list above. More people live over them, so it's a city of about 16,000.
 - B2. What stands in each kind of room, placed by the room and not in rows across the storey. Built for homes 2026-12-25:
   - `CRoomFurnisher` has a table of what each kind of room in each kind of home has. A thing goes against a wall, in a
     corner, beside or facing the last one, out in the middle, or drawn up to a table or a desk.
@@ -785,6 +792,9 @@ What follows from the list (mine, agreed by you 2026-12-25):
   walk through; a counter stands out from its wall with a seat behind it. Seed 1 has about 91,000 things in its rooms now,
   of which 53 kinds are new for offices. Put right when people came to work there: a desk out in the middle leaves room
   for its chair, every side of a long table has its seats, and there's a way in behind a counter.
+  Built for shops 2026-12-26: whoever serves stands behind the counter and there are stools along its front, a market's
+  stalls and a shop's shelves stand in rows, and a booth's table is up against its bench. Seed 1 has about 107,000 things
+  in its rooms.
 - B3. A game cell with a wall on a near side has no props now, as the floor and the wall are one picture and a prop
   would be drawn over the wall. Rooms make many more of those cells. Such a picture is cut into a back and a front, with
   nothing painted again. Built 2026-12-25 (`RoomParts`): the walls nearest whoever's looking are drawn again over what
@@ -797,12 +807,15 @@ What follows from the list (mine, agreed by you 2026-12-25):
   - The inside of an outside wall is its building's lining, plaster, concrete or steel, so no pattern is added for it. A
     lit window is dark from inside, as it's night out there.
   - Offices added a glazed partition and a machine room's raised floor, 1 generation, on a second sheet.
+  - Shops added a steel wall with a neon tube along it, a floor of tread plate and one that's lit, 1 generation, on a third.
 - B5. Indoor props: the desks, chairs, bunks, shelves and machines there are, painted, and new ones for the new rooms.
   Bulky mid-70s electronics matter most here: terminals, mainframes, tape drives, printers. Made as the outdoor ones
   were, from the models in `scripts/propmodels`, each painted from a guide for 1 generation. Homes' are done 2026-12-25
   (`homes.py`): 7 generations for all of them, as a sheet has up to 17 things on it. The city's file was version 14 then, as
   the numbers of what hangs on walls had moved. Offices' are done 2026-12-25 (`offices.py`): 9 generations, two of them
   for sheets that came back as the wrong stuff. The file is version 16, as rooms' and homes' kinds are numbered anew.
+  Shops' are done 2026-12-26 (`shops.py`): 53 things for 9 generations. All of them are dark steel with one lit part, as
+  the look is to be metal and technical, and there's no wood. The file is version 18, as there are more kinds of room.
 
 Part C: people, the star of the project (you, 2026-12-25)
 ---------------------------------------------------------
@@ -993,7 +1006,7 @@ Generations
 - People are the unknown. The styles are known now: for each grown build six tops in five arms, six middles in eight
   legs, five lower legs, and five long or whole bodies in twenty-four poses; twelve heads and five packs; a child's
   build, the naked body and a baby. What a part in all its poses costs isn't known until one has been made.
-- Offices' rooms cost 10, so 27 of the 2,447 are spent in all.
+- Offices' rooms cost 10 and shops' 10, so 37 of the 2,447 are spent in all.
 - What homes cost, as the first kind of building, is counted and told to you, with whether the rest fits.
 
 Questions

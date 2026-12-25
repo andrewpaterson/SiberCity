@@ -325,6 +325,9 @@ enum EFineKind
 	FK_Lino,
 	FK_BareFloor,
 	FK_InsidePartition,
+	FK_InsideNeon,
+	FK_TreadPlate,
+	FK_LitFloor,
 
 	FK_Max,
 };

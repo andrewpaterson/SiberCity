@@ -125,7 +125,7 @@ static void TestRoomFurnisherWays(void)
 		cFloor.Load(uiRoom);
 		if (cFloor.NumDoors() == 0)
 		{
-			iDoorless++;
+			iDoorless += (psRoom->uiKind == RK_Store) ? 0 : 1;	//One may be shut up.
 			continue;
 		}
 		cFloor.Reach(cFloor.GetDoor(0));

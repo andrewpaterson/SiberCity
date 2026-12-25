@@ -151,7 +151,7 @@ void TestPropSheets(void)
 		iWrong += ((sSheet.sSize.x % 4 != 0) || (sSheet.sSize.y % 4 != 0)) ? 1 : 0;
 		cGuides.GetFileName(&szFileName, "Props", uiThing);
 		uiCar = (strstr(szFileName.Text(), "car ") != NULL) ? uiThing : uiCar;
-		uiBin = (strstr(szFileName.Text(), "bin ") != NULL) ? uiThing : uiBin;
+		uiBin = (strstr(szFileName.Text(), _FS_ "bin ") != NULL) ? uiThing : uiBin;
 
 		//Its red is made a mark of where it's from, and so is a halo of one pixel.
 		cGuides.DrawSheet(&cSheet, uiThing);

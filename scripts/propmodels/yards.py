@@ -1,6 +1,6 @@
 # The streets', alleys' and yards' props.
 import random
-import homes, lines, offices
+import homes, lines, offices, shops
 from iso import *
 from roofs import *
 CLOTH = (96, 74, 78); BLUE = (62, 82, 100); TARP = (66, 84, 86); WOOD = (104, 86, 64); PAPER = (156, 150, 128); BAG = (30, 36, 40)
@@ -327,4 +327,4 @@ def steps():
     return P
 
 
-def all_props(): return street() + wild() + overhead() + fences() + stalls() + steps() + lines.all_lines() + homes.all_homes() + offices.all_offices() + hung() + more_hung()
+def all_props(): return street() + wild() + overhead() + fences() + stalls() + steps() + lines.all_lines() + homes.all_homes() + offices.all_offices() + shops.all_shops() + hung() + more_hung()

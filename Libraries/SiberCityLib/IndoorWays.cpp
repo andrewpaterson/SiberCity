@@ -109,7 +109,7 @@ void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 	}
 	for (ui = 0; ui < masRooms.NumElements(); ui++)
 	{
-		muiNoWay += ((masRooms.Get(ui)->uiDoor == CITY_NONE) && (pcRooms->GetRoom(ui)->uiKind != RK_Core)) ? 1 : 0;
+		muiNoWay += ((masRooms.Get(ui)->uiDoor == CITY_NONE) && (pcRooms->GetRoom(ui)->uiKind != RK_Core) && (pcRooms->GetRoom(ui)->uiKind != RK_Store)) ? 1 : 0;	//A store may be shut up.
 	}
 }
 

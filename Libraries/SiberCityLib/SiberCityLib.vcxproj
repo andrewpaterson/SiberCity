@@ -88,6 +88,7 @@
     <ClCompile Include="RoomFurnisher.cpp" />
     <ClCompile Include="RoomParts.cpp" />
     <ClCompile Include="RoomPlanner.cpp" />
+    <ClCompile Include="RoomPlannerShops.cpp" />
     <ClCompile Include="RoomSpots.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
     <ClCompile Include="StreetFittings.cpp" />

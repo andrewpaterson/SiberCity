@@ -35,7 +35,7 @@ enum EFurnishing
 	FU_Before,		//In front of the last thing, with room to get by.
 	FU_Seat,		//Up against the last thing, facing it: at each side of a table, or the front of a desk.
 	FU_Across,		//The same, on the far side of a desk from its own seat.
-	FU_Manned,		//A counter a little out from a wall, with a seat behind it.
+	FU_Manned,		//A counter a little out from a wall, with a seat or room to stand behind it.
 	FU_Rows,		//In rows across the room, uiMost of 100 of the places there are.
 	FU_DeskRows,	//The same, with a seat to each.
 };
@@ -108,7 +108,7 @@ protected:
 	void			PutKind(const SFurnishing* psKind);
 	bool			PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed);
 	int32			PutSeats(uint16 uiProp, int32 iMost, bool bAcross);
-	bool			PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide);
+	bool			PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32 iAlong = 0);
 	void			KeepLast(uint16 uiProp);
 	void			PutRows(uint16 uiProp, int32 iShare, bool bDesks);
 
