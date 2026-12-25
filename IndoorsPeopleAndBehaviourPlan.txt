@@ -109,6 +109,9 @@ Layer 2, in ProceduralLib: behaviour up to the level of an animal
 - Moving and resting: walking, dawdling, running, standing, sitting, crouching and lying. Things can be picked up, held,
   carried and put down.
 - A home is where they sleep and go back to.
+- The tasks an animal has (mine, agreed by you 2026-12-25): eat; sleep, or doze where they are; relieve themselves;
+  wash; seek out one who's liked and stay near; play; leave, take another way, go home, or stay in, for safety; feed and
+  settle the young and stay with them; and walk there.
 - How ties work:
   - A tie is one's to another and goes one way: who, what kind, how they feel, why, and when they last met. What one
     feels for another may not be returned (3).
@@ -195,6 +198,18 @@ Layer 3, in ProceduralLib: human behaviour
   - Honest or crooked: whether they steal when money is short.
   - Habits, each had or not: smoking, drinking, gambling.
   - Likes: a place to eat, a kind of fun and a colour.
+- The tasks people add (mine, agreed by you 2026-12-25):
+  - Food: cook before eating at home; queue and pay to eat out; buy from a machine.
+  - Sleep and washing: undress first and dress after.
+  - Company: talk to someone who's there; visit a friend; go out together for a meal, a drink or a walk.
+  - Safety: lock the door.
+  - Work and school: travel there, work a shift, take a break, travel home; look for a post.
+  - Children: take a child to nursery or school and fetch them; change a baby; mind a child at home.
+  - Chores: shop for food, do the laundry, tidy the home, take the rubbish out.
+  - Money: pay the rent, borrow from a friend, repay a loan, pawn something, see a moneylender, steal.
+  - Habits: smoke, drink, gamble.
+  - Health: go to a clinic.
+  - Getting about: take a bus or a train.
 - What only people do: queue, pay, be served and talk; dress and undress; own a room and say who may come in (Part B);
   steal.
 
@@ -209,6 +224,18 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
   - Fun: television, an arcade, karaoke, and play for children.
   - Safety: home, a locked door, company, a lit street, a police officer in sight.
 - What sets safety here: the file's crime layer, the lamps and the hour. That layer comes from those who are crooked.
+- The tasks as they are here (mine, agreed by you 2026-12-25), each a short list of acts:
+  - Eating out: go to a noodle bar, a canteen or a stall, queue, pay, carry it to a seat, eat, and throw the rubbish
+    away.
+  - Eating at home: take food from the fridge, cook it, sit, eat.
+  - Going to bed: undress, lie down, sleep, wake, dress. A nap is at a desk.
+  - Washing: a shower or a bath at home; at the bathhouse, pay, take a locker, undress, wash, soak, dress; hands at a
+    sink.
+  - Fun: television at home, an arcade, a club, karaoke, and play in a playground or near home.
+  - A shift: at a desk, a machine or a counter, with a break in the canteen.
+  - Chores: food from a corner shop or the market hall, washing at the laundrette, rubbish to the bin room.
+  - Habits: a drink at a bar, cards in its back room.
+  - Getting about: on foot, by bus from a stop, by train from a station.
 - Rooms and things: which room offers what, and which thing is used in which pose (Parts B and C). A bar knows its
   seats, its customers and who's serving.
 - Posts by room: a noodle bar has a cook and a server, an office has clerks, a supervisor and a manager, a machine room
@@ -250,8 +277,6 @@ The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written 
 
 What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
 
-- 2. There's no list of tasks. Acts and poses are listed (Part C), and so is what answers each need, but the tasks
-  between them have one example, eating.
 - 3. Nothing says an offer is taken, so two people can go for one seat or one bed. Suggested: an offer that's taken is
   held for whoever took it until they've done or given up.
 - 4. Nothing says that nearer counts for more in choosing. (1) does it, and warns that weighed too heavily it makes
