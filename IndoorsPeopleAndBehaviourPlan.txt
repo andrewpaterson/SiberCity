@@ -404,7 +404,7 @@ How safety works (mine, agreed by you 2026-12-25):
 - Age changes how fast each falls: play for a young child, company for a teen. A baby's are tasks for whoever looks
   after it.
 
-Personalities (you, 2026-12-25: people have them; what they're made of is mine, to be agreed):
+Personalities (you, 2026-12-25: people have them; what they're made of is mine, and you've said it looks good):
 
 - A personality is eight scales. On each a person is one way, the other, or neither, and most are neither on most. So a
   person has two or three marks that can be said in a few words: a bold, tidy night owl.
@@ -425,6 +425,26 @@ Personalities (you, 2026-12-25: people have them; what they're made of is mine, 
 - They're made at random when a person is, with those in a family a little alike.
 - A scale is 2 bits, so a personality is a few bytes for each of 20,000 people, which the boards can keep.
 - Clicking on a person shows their marks beside what they're doing and why (D8).
+
+Ties (mine, to be agreed):
+
+- A tie is one person's to another and goes one way: who, what kind, how they feel, why, and when they last met.
+- Kinds: family, partner, flatmate, workmate, neighbour, friend, and two for money, owes and is owed.
+- The feeling is a number from dislike to liking. Avoiding isn't a kind of tie: it's a feeling that's low enough, with
+  its reason.
+- Reasons for liking: time spent together, a favour, a loan repaid. For dislike: a quarrel, a debt unpaid, a theft seen,
+  a fight, a parting.
+- Where ties come from: a household's are there from the start, with workmates and neighbours. The rest grow from
+  meeting again and again in one place: regulars at a bar, the same bus stop, the same class.
+- What moves them: time together moves a feeling slowly, faster for the sociable, and it sours faster for the
+  hot-tempered. Something that happens moves it at once.
+- What they do: a friend answers the need for company better than a stranger, so friends are sought out, visited, and
+  walked and eaten with. Someone disliked lowers safety when near, so they're avoided. Money is lent to friends and owed
+  back.
+- A person keeps a few ties beyond their household, eight say, and the weakest goes to make room for a new one. That's
+  what the boards can keep for 20,000 people.
+- What's known: for each tie, where that person lives and works as far as it's been seen, so that they can be found.
+  Rumour, where what's known is passed on, forgotten or got wrong, is left until this much works.
 
 Children in what people do (mine, to be agreed):
 
