@@ -350,9 +350,16 @@ Where the files go (you, 2026-12-25): in ProceduralLib, in filters under Source 
 
 Rules for layers 1 to 3:
 
-- Plain structs and classes with `Init` and `Kill`, no `Ptr<>`, no floating point, and the numbers that are worked
-  hardest in 8 and 16 bits, so that they compile for the W65C816. They include nothing of the meshes.
-- Records are of a fixed size, so the city's file holds them as memory does.
+- The classes that do the work are CObjects (you, 2026-12-25): the chooser, the stepper, the item store, the offer
+  table, the world and the tables of kinds. They have `Class` and `Free`, are attached to the root, and are saved by
+  their own virtuals. StandardLib builds for the W65C816 already.
+- What there are thousands of are plain structs of a fixed size in arrays that those objects own (you, 2026-12-25): a
+  person, a tie, an item, an offer. As a CObject each would carry a header many times its own size.
+- A kind of behaviour, such as a task or a reaction, is a CObject class where it has code of its own, and a row of a
+  table where it's only data.
+- No floating point, and the numbers that are worked hardest are in 8 and 16 bits, so that they compile for the W65C816.
+  They include nothing of the meshes.
+- Being of a fixed size, the city's file holds those structs as memory does.
 - They never name a city. They ask a world, `CBehaviourWorld`, which layer 4 is.
 - All chance comes from one seeded `CRandom`, so the same world always goes the same way.
 - The tables of kinds, of needs, tasks and items, are constant arrays in the code, as `gasLotPeople` is.
