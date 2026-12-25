@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 7 and 9
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -426,7 +426,7 @@ Personalities (you, 2026-12-25: people have them; what they're made of is mine, 
 - A scale is 2 bits, so a personality is a few bytes for each of 20,000 people, which the boards can keep.
 - Clicking on a person shows their marks beside what they're doing and why (D8).
 
-Ties (mine, to be agreed):
+Ties (mine, agreed by you 2026-12-25, with rumour left until later):
 
 - A tie is one person's to another and goes one way: who, what kind, how they feel, why, and when they last met.
 - Kinds: family, partner, flatmate, workmate, neighbour, friend, and two for money, owes and is owed.
@@ -445,6 +445,22 @@ Ties (mine, to be agreed):
   what the boards can keep for 20,000 people.
 - What's known: for each tie, where that person lives and works as far as it's been seen, so that they can be found.
   Rumour, where what's known is passed on, forgotten or got wrong, is left until this much works.
+
+Work and money (mine, to be agreed):
+
+- A workplace has posts, which come from its rooms: a noodle bar has a cook and a server, an office has clerks, a
+  supervisor and a manager, a machine room has operators, and most buildings have a guard and a cleaner.
+- A post has a rank, hours and a wage. The rank says which desk is theirs. Hours are a day shift or a night shift, and
+  offices rest two days in seven while shops and works don't.
+- A post can be empty, and someone without one looks for one. Being late too often loses it.
+- School is the duty of children and teens, with no wage.
+- Money belongs to a household. Wages come in, and rent goes out each week by the kind of home.
+- Prices: a meal out, food from a shop, a drink, the bathhouse, the laundrette, an arcade, the bus, a nursery.
+- When money is short a household does without, in this order: fun, eating out, then the rent. It can borrow from a
+  friend, which is a tie; pawn something; go to a moneylender; or steal, if crooked.
+- Homes are a ladder. Rent unpaid for long enough moves a household down it, and money saved moves it up: a squat or a
+  shack; a pod or a dormitory; a studio or a shared flat; a family flat or a house; a penthouse.
+- So lives go up and down while they're watched, and nobody has to be born or die for the city to change.
 
 Children in what people do (mine, to be agreed):
 
@@ -532,6 +548,9 @@ Questions
 
 The option recommended is (a).
 
+- 9. Where money comes from and goes. (a) wages come from nowhere and what's spent is gone: only households keep
+  accounts, and nothing has to balance; (b) firms and landlords keep accounts too, so a shop with no customers closes
+  and its posts go.
 - 5. The river, the railway and the motorway. (a) decide now which are wanted and cut them before Part B, so that
   nothing indoors is done twice; (b) leave them for later; (c) none of them.
 - 6. The order. (a) A, then B, C and D together, a kind of building at a time, homes first, so that each is finished and
