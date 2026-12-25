@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3)
-Next: paused by the user 2026-12-25, to be gone on with on their word. Homes: the rest of behaviour layer 4 that they need (ways through buildings are built, nobody walks them yet): what can be done where, households, and the people taken over from CCitySimulation, so that they can be watched at home; then offices, shops and food, and works and the city's own
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2)
+Next: homes: babies and things carried drawn, clicking on a person and following them, and people in the city's file; then what homes cost in generations; then offices, shops and food, and works and the city's own
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -426,10 +426,18 @@ Layer 3, `Person...` (as much as homes need built 2026-12-25):
 Layer 4, in SiberCityLib:
 
 - L4.1. `CCityBehaviour` is the world over the lots, rooms and props, and takes the people over from `CCitySimulation`.
-  The traffic stays.
+  The traffic stays. Built for homes 2026-12-25.
+  - `CCityWalkers` has whoever's on their way: out of a building, along the streets and in. Streets are walked by
+    everyone, as traffic waits for them. Indoors is walked near what's being watched, and elsewhere only takes the time.
+  - Nobody changes their mind in the middle of a road.
+  - Before a city's first seen, 75 minutes of everyone's time go by, so that people are in the middle of things.
+  - Journeys are long, as was foreseen: a walk to work took two and a half hours on average. So everyone takes about the
+    nearest work there is, and none over two and a half hours' walk away, nor a school, which leaves about a quarter of
+    those who'd work, and almost half of the city's children, without. That goes when there are buses and trains (D4,
+    D9).
 - L4.2. Ways indoors and upward: `CFootPaths` gets doors, stairs, lifts and levels, then walkways, buses and trains (D3,
   D4, D9).
-  - Built for homes 2026-12-25, but nobody walks them yet: `CIndoorWays`, a class of its own beside `CFootPaths`, as
+  - Built for homes 2026-12-25: `CIndoorWays`, a class of its own beside `CFootPaths`, as
     that one goes by game cells and a room is walked through by fine cells. It goes round what stands there, through the
     doors, up and down the stairs or in the lift, over a lot's open ground and its roofs, and out to the street.
   - Where there isn't room all round someone they squeeze by, which counts as four times as far.
@@ -437,10 +445,14 @@ Layer 4, in SiberCityLib:
     (`CityPlaces.h`).
   - Every room of a test city can be walked to from the street and back, but for a shack on a roof that no stair comes
     out on.
-- L4.3. Offers, holders and posts made from what stands in each room when a city is made (D1).
-- L4.4. The generator makes households, people, ties and what they own.
+- L4.3. Offers, holders and posts made from what stands in each room when a city is made (D1). Built for homes:
+  `CRoomSpots` says what's done at each thing and where someone stands, sits or lies for it, and `CCityHomes` has them by
+  home, by building for what's shared, and the nearest shops to each.
+- L4.4. The generator makes households, people, ties and what they own. Built: `CPeoplePlan` says who lives where, and
+  `CCityBehaviour` makes them. Clothes are items, some three outfits for the street and two each for home and work.
 - L4.9. The tables for this city: what answers each need, the tasks as they are here, what has a price, rents and wages,
-  the rungs of the ladder, near home, where teens hang about, and how habits and likes are seen.
+  the rungs of the ladder, near home, where teens hang about, and how habits and likes are seen. Built for homes in
+  `HomeTables`: rents, wages, and how many are out of work, by the kind of home.
 - L4.5. New sections in `CityFormat.h`, by region, for people, households, ties and items.
 - L4.6. `CAreaMovers` draws a person from parts in a pose, and items where they lie (Part C).
 - L4.7. The file's six layers set from what happens, and rent from land value (D6).

@@ -19,6 +19,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
+#include <string.h>
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
@@ -220,133 +221,163 @@ void TestFootPathsSpots(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Through a whole day: everyone with work gets to it and home again, and
-// those on their way are on what can be walked on, going no faster than
-// they can.
+// Through a whole day: those on their way along the streets are on what can be walked on, going no faster than they can;
+// everyone who's due somewhere has been there, and everyone has slept and eaten, or could have.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestSimulationDay(void)
 {
 	CCityMaker					cMaker;
-	CCitySimulation				cSimulation;
-	CFootPaths					cPaths;
+	Ptr<CCitySimulation>		pSimulation;
+	CCityBehaviour*				pcPeople;
+	CCityWalkers*				pcWalkers;
 	CArrayTemplate<SInt32Vec3>	asBefore;
-	CArrayTemplate<uint8>		auiWorked;
-	SCityPerson*				psPerson;
+	CArrayTemplate<uint8>		auiDone;
+	SCityWalker*				psWalker;
 	SInt32Vec3*					psBefore;
+	uint16						uiWho;
 	size						ui;
 	int32						iTick;
-	int32						iWrong;
+	int32						iTooFast;
+	int32						iOffStreet;
 	int32						iWalking;
-	int32						iWithout;
+	int32						iPosts;
+	int32						iBeen;
+	int32						iSlept;
+	int32						iAte;
+	int32						iWell;
+	int32						iAges;
 
 	cMaker.Init();
 	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
-	cSimulation.Init();
-	cSimulation.Make(&cMaker, 0, TEST_CITY_PEOPLE);
-	AssertSize(TEST_CITY_PEOPLE, cSimulation.NumPeople());
-	AssertSize(TEST_CITY_PEOPLE, cSimulation.NumDoing(PD_AtHome));
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 0, TEST_CITY_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcWalkers = pcPeople->GetWalkers();
+	AssertTrue((pcPeople->NumWhos() > TEST_CITY_PEOPLE * 7 / 10) && (pcPeople->NumWhos() <= TEST_CITY_PEOPLE));
+	AssertTrue(pcPeople->NumAsleep() > (size)pcPeople->NumWhos() / 2);
 
 	asBefore.Init();
-	asBefore.AddNum(TEST_CITY_PEOPLE);
-	auiWorked.Init();
-	auiWorked.AddNum(TEST_CITY_PEOPLE);
-	auiWorked.Zero();
-	iWrong = 0;
+	asBefore.AddNum(pcPeople->NumWhos());
+	auiDone.Init();
+	auiDone.AddNum(pcPeople->NumWhos());
+	auiDone.Zero();
+	iTooFast = 0;
+	iOffStreet = 0;
 	iWalking = 0;
 	for (iTick = 0; iTick < SIMULATION_MINUTES_IN_DAY * SIMULATION_TICKS_IN_MINUTE; iTick++)
 	{
-		for (ui = 0; ui < TEST_CITY_PEOPLE; ui++)
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			*asBefore.Get(ui) = cSimulation.GetPerson(ui)->sPlace;
+			asBefore.Get(uiWho)->z = (pcWalkers->Get(uiWho)->uiLeg == WK_Street) ? 1 : 0;
+			asBefore.Get(uiWho)->x = pcWalkers->Get(uiWho)->sPlace.x;
+			asBefore.Get(uiWho)->y = pcWalkers->Get(uiWho)->sPlace.y;
 		}
-		cSimulation.Tick();
-		for (ui = 0; ui < TEST_CITY_PEOPLE; ui++)
+		pSimulation->Tick();
+		for (ui = 0; ui < pcWalkers->NumWalking(); ui++)
 		{
-			psPerson = cSimulation.GetPerson(ui);
-			if (psPerson->uiDoing == PD_AtWork)
+			uiWho = pcWalkers->GetWalking(ui);
+			psWalker = pcWalkers->Get(uiWho);
+			psBefore = asBefore.Get(uiWho);
+			if ((psWalker->uiLeg == WK_Street) && (psBefore->z != 0) && (psWalker->uiWalked > psWalker->uiPace))
 			{
-				*auiWorked.Get(ui) = 1;
-			}
-			if ((psPerson->uiStep != 0) && !psPerson->asWay.IsEmpty())
-			{
-				psBefore = asBefore.Get(ui);
 				iWalking++;
-				iWrong += cPaths.IsWalkable(psPerson->sPlace.x / (PATTERN_SIZE * WALK_UNITS), psPerson->sPlace.y / (PATTERN_SIZE * WALK_UNITS)) ? 0 : 1;
-				iWrong += ((psPerson->uiWalked > psPerson->uiPace) &&
-						   ((abs(psPerson->sPlace.x - psBefore->x) > psPerson->uiPace) || (abs(psPerson->sPlace.y - psBefore->y) > psPerson->uiPace))) ? 1 : 0;
+				iOffStreet += pSimulation->GetPaths()->IsWalkable(psWalker->sPlace.x / (PATTERN_SIZE * WALK_UNITS), psWalker->sPlace.y / (PATTERN_SIZE * WALK_UNITS)) ? 0 : 1;
+				iTooFast += ((abs(psWalker->sPlace.x - psBefore->x) > psWalker->uiPace) || (abs(psWalker->sPlace.y - psBefore->y) > psWalker->uiPace)) ? 1 : 0;
 			}
 		}
-		iWrong += (cSimulation.NumDoing(PD_AtHome) + cSimulation.NumDoing(PD_ToWork) + cSimulation.NumDoing(PD_AtWork) + cSimulation.NumDoing(PD_ToHome) != TEST_CITY_PEOPLE) ? 1 : 0;
+		for (uiWho = 0; (iTick % SIMULATION_TICKS_IN_MINUTE == 0) && (uiWho < pcPeople->NumWhos()); uiWho++)
+		{
+			*auiDone.Get(uiWho) |= pcPeople->IsAtPost(uiWho) ? 1 : 0;
+			*auiDone.Get(uiWho) |= pcPeople->IsAsleep(uiWho) ? 2 : 0;
+			*auiDone.Get(uiWho) |= (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] > 150) ? 4 : 0;
+		}
 	}
-	AssertInt(0, iWrong);
+	AssertInt(0, iTooFast);
+	AssertInt(0, iOffStreet);
 	AssertTrue(iWalking > TEST_CITY_PEOPLE * 100);
-	AssertInt(2, cSimulation.GetDay());
-	AssertInt(0, cSimulation.GetMinute());
-	AssertSize(TEST_CITY_PEOPLE, cSimulation.NumDoing(PD_AtHome));
-	iWithout = 0;
-	for (ui = 0; ui < TEST_CITY_PEOPLE; ui++)
+	AssertInt(2, pSimulation->GetDay());
+	AssertInt(0, pSimulation->GetMinute());
+	iPosts = 0;
+	iBeen = 0;
+	iSlept = 0;
+	iAte = 0;
+	iWell = 0;
+	iAges = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		iWithout += ((cSimulation.GetPerson(ui)->uiWork != CITY_NONE) != (*auiWorked.Get(ui) != 0)) ? 1 : 0;
+		iPosts += (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? 1 : 0;
+		iBeen += ((*auiDone.Get(uiWho) & 1) != 0) ? 1 : 0;
+		iSlept += ((*auiDone.Get(uiWho) & 2) != 0) ? 1 : 0;
+		iAte += ((*auiDone.Get(uiWho) & 4) != 0) ? 1 : 0;
+		iAges |= 1 << pcPeople->GetCreature(uiWho)->uiAge;
+		iWell += ((pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] > 20) && (pcPeople->GetCreature(uiWho)->auiLevels[CN_Toilet] > 20)) ? 1 : 0;
 	}
-	AssertInt(0, iWithout);
+	AssertInt((1 << CAG_Num) - 1, iAges);
+	AssertTrue(iPosts > (int32)pcPeople->NumWhos() * 4 / 10);
+	AssertTrue(iBeen > iPosts * 9 / 10);
+	AssertTrue(iSlept > (int32)pcPeople->NumWhos() * 98 / 100);
+	AssertTrue(iAte > (int32)pcPeople->NumWhos() * 98 / 100);
+	AssertTrue(iWell > (int32)pcPeople->NumWhos() * 9 / 10);
 
-	auiWorked.Kill();
+	auiDone.Kill();
 	asBefore.Kill();
-	cSimulation.Kill();
-	cPaths.Kill();
+	pSimulation = NULL;
 	cMaker.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same city goes the same way, and one begun in the morning has
-// people already on theirs.
+// The same city goes the same way, and one begun in the morning has people already on theirs.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestSimulationSame(void)
 {
-	CCityMaker		cMaker;
-	CCitySimulation	acSimulations[2];
-	SCityPerson*	psFirst;
-	SCityPerson*	psSecond;
-	CChars			szTime;
-	size			ui;
-	int32			i;
-	int32			iDifferent;
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	apSimulations[2];
+	CCityBehaviour*			pcFirst;
+	CCityBehaviour*			pcSecond;
+	SCityWalker*			psFirst;
+	SCityWalker*			psSecond;
+	CChars					szTime;
+	uint16					uiWho;
+	int32					i;
+	int32					iDifferent;
 
 	cMaker.Init();
 	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	for (i = 0; i < 2; i++)
 	{
-		acSimulations[i].Init();
-		acSimulations[i].Make(&cMaker, 8 * 60 + 5, TEST_CITY_PEOPLE);
+		apSimulations[i] = OPMalloc<CCitySimulation>(&cMaker, 8 * 60 + 5, TEST_CITY_PEOPLE);
 	}
 	szTime.Init();
-	acSimulations[0].AppendTime(&szTime);
+	apSimulations[0]->AppendTime(&szTime);
 	AssertString("day 1, 08:05", szTime.Text());
 	szTime.Kill();
-	AssertTrue(acSimulations[0].NumDoing(PD_ToWork) > 0);
+	pcFirst = apSimulations[0]->GetBehaviour();
+	pcSecond = apSimulations[1]->GetBehaviour();
+	AssertTrue(pcFirst->NumOut() > 10);
+	AssertTrue(pcFirst->NumAtPosts() > 10);
 
 	for (i = 0; i < 1500; i++)
 	{
-		acSimulations[0].Tick();
-		acSimulations[1].Tick();
+		apSimulations[0]->Tick();
+		apSimulations[1]->Tick();
 	}
 	iDifferent = 0;
-	for (ui = 0; ui < TEST_CITY_PEOPLE; ui++)
+	AssertInt(pcFirst->NumWhos(), pcSecond->NumWhos());
+	for (uiWho = 0; uiWho < pcFirst->NumWhos(); uiWho++)
 	{
-		psFirst = acSimulations[0].GetPerson(ui);
-		psSecond = acSimulations[1].GetPerson(ui);
-		iDifferent += ((psFirst->uiDoing != psSecond->uiDoing) || (psFirst->sPlace.x != psSecond->sPlace.x) || (psFirst->sPlace.y != psSecond->sPlace.y) || (psFirst->sPlace.z != psSecond->sPlace.z)) ? 1 : 0;
+		psFirst = pcFirst->GetWalkers()->Get(uiWho);
+		psSecond = pcSecond->GetWalkers()->Get(uiWho);
+		iDifferent += ((psFirst->uiLeg != psSecond->uiLeg) || (psFirst->sPlace.x != psSecond->sPlace.x) || (psFirst->sPlace.y != psSecond->sPlace.y) || (psFirst->sPlace.z != psSecond->sPlace.z)) ? 1 : 0;
+		iDifferent += (memcmp(pcFirst->GetCreature(uiWho), pcSecond->GetCreature(uiWho), sizeof(SCreature)) == 0) ? 0 : 1;
+		iDifferent += pcFirst->GetPlace(uiWho).Is(pcSecond->GetPlace(uiWho)) ? 0 : 1;
 	}
 	AssertInt(0, iDifferent);
-	AssertInt(9 * 60 + 20, acSimulations[0].GetMinute());
-	acSimulations[1].Kill();
-	acSimulations[0].Kill();
+	AssertInt(9 * 60 + 20, apSimulations[0]->GetMinute());
+	apSimulations[1] = NULL;
+	apSimulations[0] = NULL;
 	cMaker.Kill();
 }
 
@@ -402,20 +433,24 @@ int32 CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore
 //
 // Someone on open ground is all drawn, someone in the middle of a
 // building not at all as its walls are in front of them, and the area is
-// afterwards as it was.  Someone whose way is empty isn't out.
+// afterwards as it was.  Someone inside somewhere isn't seen.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaMovers(void)
 {
 	CCityMaker				cMaker;
 	CPictureStore			cStore;
-	CCitySimulation			cSimulation;
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
 	CPeoplePictures			cPictures;
 	CAreaMovers				cMovers;
 	CFootPaths				cPaths;
 	CArrayTemplate<uint32>	auiBefore;
 	Ptr<CCityArea>			pArea;
-	SCityPerson*			psPerson;
+	SCityWalker*			psPerson;
+	SPersonShown			sShown;
+	SPlace					sNowhere;
+	uint16					uiWho;
 	SInt32Vec2				sCell;
 	SInt32Vec2				sKeep;
 	SInt32Vec2				sFeet;
@@ -432,9 +467,16 @@ void TestAreaMovers(void)
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	cPaths.Init();
 	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
-	cSimulation.Init();
-	cSimulation.Make(&cMaker, 0, 1, 0);
-	psPerson = cSimulation.GetPerson(0);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 0, 40, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	AssertTrue(pcPeople->NumWhos() > 0);
+	sNowhere = GetInsideOf(cMaker.mcRecords.GetLot(0));
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		pcPeople->GetWalkers()->Stop(uiWho);
+		pcPeople->SetPlace(uiWho, sNowhere);
+	}
+	psPerson = pcPeople->GetWalkers()->Get(0);
 	cPictures.Init(NULL);
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
 	cMovers.SetPlumes(false);
@@ -446,15 +488,19 @@ void TestAreaMovers(void)
 	AssertTrue(pArea->Show(sCell, 40));
 	KeepColours(pArea->GetImage(), &auiBefore);
 	psPerson->sPlace.Init(64 * PATTERN_SIZE * WALK_UNITS, 48 * PATTERN_SIZE * WALK_UNITS, 0);
-	cMovers.Draw(pArea->GetImage(), pArea, &cSimulation);
+	cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
 	AssertSize(0, cMovers.NumSeen());
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	auiBefore.Kill();
 
 	//Along the pavements, never more of them than there is, and often all of them.
-	iDrawn = (int32)cPictures.Draw(&psPerson->sWear, PO_Walking, psPerson->uiFacing, 0)->cColours.NumDrawn();
+	pcPeople->GetWalkers()->Start(0, sNowhere, sNowhere);
+	psPerson->uiLeg = WK_Street;
+	psPerson->uiPart = WKP_Street;
+	psPerson->sNext.Init(0, 0, 0);
+	AssertTrue(pcPeople->GetShown(0, &sShown));
+	iDrawn = (int32)cPictures.Draw(sShown.psWear, sShown.ePose, sShown.uiFacing, 0)->cColours.NumDrawn();
 	AssertTrue(iDrawn > 300);
-	*psPerson->asWay.Add() = sCell;
 	iWhole = 0;
 	iTried = 0;
 	for (sCell.y = 5; sCell.y < TEST_CITY_DEPTH - 5; sCell.y += 7)
@@ -469,7 +515,7 @@ void TestAreaMovers(void)
 				sFeet = GetMoverPlace(pArea, psPerson->sPlace);
 				AssertTrue((abs(sFeet.x - 80) <= CELL_HALF_WIDTH) && (abs(sFeet.y - 80) <= 2 * CELL_HALF_HEIGHT));
 				cMovers.Forget();
-				cMovers.Draw(pArea->GetImage(), pArea, &cSimulation);
+				cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
 				AssertSize(1, cMovers.NumSeen());
 				iChanged = CountChangedColours(pArea->GetImage(), &auiBefore);
 				AssertTrue(iChanged <= iDrawn);
@@ -496,7 +542,7 @@ void TestAreaMovers(void)
 			KeepColours(pArea->GetImage(), &auiBefore);
 			psPerson->sPlace.Init((sCell.x * PATTERN_SIZE + 4) * WALK_UNITS, (sCell.y * PATTERN_SIZE + 4) * WALK_UNITS, (cMaker.mcGrid.GetGroundHeight(sCell.x, sCell.y) + 2) * WALK_UNITS);
 			cMovers.Forget();
-			cMovers.Draw(pArea->GetImage(), pArea, &cSimulation);
+			cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
 			AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 			auiBefore.Kill();
 			iInside++;
@@ -507,7 +553,7 @@ void TestAreaMovers(void)
 	pArea = NULL;
 	cMovers.Kill();
 	cPictures.Kill();
-	cSimulation.Kill();
+	pSimulation = NULL;
 	cPaths.Kill();
 	cStore.Kill();
 	cMaker.Kill();

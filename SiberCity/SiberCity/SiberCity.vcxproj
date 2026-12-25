@@ -193,6 +193,9 @@
     <ProjectReference Include="..\..\Libraries\SiberCityLib\SiberCityLib.vcxproj">
       <Project>{5b0c2f64-8d17-4a3e-9c52-7e4b1d90a6f3}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\..\..\CommonLibraries\Libraries\ProceduralLib\ProceduralLib.vcxproj">
+      <Project>{9878aeff-411b-415e-995b-ba59059726e1}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\SupportLib\SupportLib.vcxproj">
       <Project>{221022f1-b103-456a-8f55-721f33f2e26d}</Project>
     </ProjectReference>

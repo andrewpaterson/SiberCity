@@ -156,6 +156,34 @@ uint16 CIndoorWays::GetDoorOf(SPlace sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// CITY_NONE on a street, or for whoever's inside somewhere that can't be gone into.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CIndoorWays::GetLotOf(SPlace sPlace)
+{
+	SInt32Vec2	sCell;
+
+	sCell = GetPlaceCell(sPlace);
+	return (GetPlaceStorey(sPlace) != CITY_PLACE_INSIDE) ? mpcRooms->GetLotAt(sCell.x, sCell.y) : (uint16)CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::IsSameLot(SPlace sOne, SPlace sOther)
+{
+	uint16	uiLot;
+
+	uiLot = GetLotOf(sOne);
+	return (uiLot != CITY_NONE) && (uiLot == GetLotOf(sOther));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which door each room of the ground storey and each stair is got to from, the
 // nearest of them that comes to it, and which stair the rooms over them are.
 //

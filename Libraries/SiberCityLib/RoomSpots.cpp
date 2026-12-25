@@ -1,0 +1,364 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include "ProceduralLib/CreatureNeeds.h"
+#include "ProceduralLib/PersonTasks.h"
+#include "BuildingBuilder.h"
+#include "RoomSpots.h"
+
+
+#define QUARTER			(WALK_UNITS / 4)
+#define SEAT_LEG_ROOM	2					//Fine cells.  A seat with something nearer in front of it isn't sat in.
+
+
+//The first that's a thing's is what it is.
+static const SSpotKind	gasSpotKinds[] =
+{
+	//Prop.				Use.		Task.				Need.			Amount.	At.				Places.	Apart.	Out.	High.	Upper.
+	{PR_Mattress,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	220,	AT_Here,		1,		0,		0,		8,		0},
+	{PR_SingleBed,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		1,		0,		0,		12,		0},
+	{PR_DoubleBed,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		2,		7,		0,		12,		0},
+	{PR_BigBed,			SU_Lie,		PTA_GoToBed,		CN_Tiredness,	250,	AT_Here,		2,		7,		0,		12,		0},
+	{PR_BunkBed,		SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		2,		0,		0,		10,		28},
+	{PR_SleepingPods,	SU_Lie,		PTA_GoToBed,		CN_Tiredness,	240,	AT_Here,		2,		0,		0,		6,		28},
+	{PR_Cot,			SU_Lie,		BEHAVIOUR_NONE,		0,				0,		AT_Here,		1,		0,		0,		8,		0},
+	{PR_KitchenStool,	SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		0,		0,		0},
+	{PR_KitchenChair,	SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		0,		0,		0},
+	{PR_SteelChair,		SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		0,		0,		0},
+	{PR_SwivelChair,	SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		0,		0,		0},
+	{PR_Armchair,		SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		1,		0,		10,		0,		0},
+	{PR_Sofa,			SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		2,		6,		11,		0,		0},
+	{PR_SunkenSofa,		SU_Sit,		PTA_SitAbout,		NEED_NONE,		0,		PAT_Seat,		2,		6,		13,		0,		0},
+	{PR_Toilet,			SU_Sit,		PTA_Toilet,			CN_Toilet,		255,	AT_Here,		1,		0,		9,		0,		0},
+	{PR_Shower,			SU_In,		PTA_Shower,			CN_Dirt,		255,	AT_Here,		1,		0,		10,		4,		0},
+	{PR_Bath,			SU_Sit,		PTA_Bathe,			CN_Dirt,		255,	AT_Here,		1,		0,		10,		2,		0},
+	{PR_WashBasin,		SU_Stand,	PTA_WashDressed,	CN_Dirt,		110,	AT_Here,		1,		0,		0,		0,		0},
+	{PR_RowOfBasins,	SU_Stand,	PTA_WashDressed,	CN_Dirt,		110,	AT_Here,		2,		7,		0,		0,		0},
+	{PR_WaterDrum,		SU_Stand,	PTA_WashDressed,	CN_Dirt,		120,	AT_Here,		1,		0,		0,		0,		0},
+	{PR_KitchenSink,	SU_Stand,	PTA_WashDressed,	CN_Dirt,		50,		AT_Here,		1,		0,		0,		0,		0},
+	{PR_Cooker,			SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Cooker,		1,		0,		0,		0,		0},
+	{PR_Kitchenette,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Cooker,		1,		0,		0,		0,		0},
+	{PR_HotPlate,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Cooker,		1,		0,		0,		0,		0},
+	{PR_Fridge,			SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Larder,		1,		0,		0,		0,		0},
+	{PR_SmallFridge,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Larder,		1,		0,		0,		0,		0},
+	{PR_Wardrobe,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Wardrobe,	1,		0,		0,		0,		0},
+	{PR_Lockers,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Wardrobe,	1,		0,		0,		0,		0},
+	{PR_ClothesRack,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Wardrobe,	1,		0,		0,		0,		0},
+	{PR_WashingMachine,	SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Washer,		1,		0,		0,		0,		0},
+	{PR_StreetBins,		SU_Stand,	BEHAVIOUR_NONE,		0,				0,		PAT_Bins,		1,		0,		0,		0,		0},
+	{PR_Bookshelf,		SU_Stand,	PTA_Read,			CN_Fun,			75,		AT_Here,		1,		0,		0,		0,		0},
+	{PR_HiFi,			SU_Stand,	PTA_Music,			CN_Fun,			75,		AT_Here,		1,		0,		0,		0,		0},
+	{PR_Radio,			SU_Stand,	PTA_Music,			CN_Fun,			55,		AT_Here,		1,		0,		0,		0,		0},
+	{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,	CN_Hunger,		110,	AT_Here,		1,		0,		0,		0,		0},
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL for a thing nothing's done at.
+//
+//////////////////////////////////////////////////////////////////////////
+const SSpotKind* FindSpotKind(uint16 uiProp)
+{
+	size	ui;
+
+	for (ui = 0; ui < sizeof(gasSpotKinds) / sizeof(SSpotKind); ui++)
+	{
+		if (gasSpotKinds[ui].uiProp == uiProp)
+		{
+			return &gasSpotKinds[ui];
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's watched from a seat, the caretaker's screens not among them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsTelevision(uint16 uiProp)
+{
+	return (uiProp == PR_Television) || (uiProp == PR_TelevisionCrate) || (uiProp == PR_BigTelevision) || (uiProp == PR_WallOfScreens);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where food's kept in a home that has no fridge.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsLarder(uint16 uiProp)
+{
+	return (uiProp == PR_KitchenCounter) || (uiProp == PR_Kitchenette) || (uiProp == PR_HotPlate) || (uiProp == PR_Cooker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The three outlive it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomSpots::Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CIndoorWays* pcWays)
+{
+	mpcGrid = pcGrid;
+	mpcRooms = pcRooms;
+	mpcWays = pcWays;
+	mcFloor.Init(pcGrid, pcRooms);
+	muiRoom = CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomSpots::Kill(void)
+{
+	mcFloor.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks what of the room can be walked to from its door.  False if none of it can.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomSpots::ReachRoom(SCityRoom* psRoom)
+{
+	SInt32Vec2	sPlace;
+	size		ui;
+
+	for (ui = 0; ui < mcFloor.NumDoors(); ui++)
+	{
+		sPlace = mcFloor.GetDoor(ui);
+		if (mcFloor.CanStand(sPlace))
+		{
+			mcFloor.Reach(sPlace);
+			return true;
+		}
+	}
+	sPlace.Init(psRoom->uiX * PATTERN_SIZE + psRoom->uiWidth * PATTERN_SIZE / 2, psRoom->uiY * PATTERN_SIZE + psRoom->uiDepth * PATTERN_SIZE / 2);
+	if (!mcFloor.FindStand(sPlace, &sPlace))
+	{
+		return false;
+	}
+	mcFloor.Reach(sPlace);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Adds the room's to pasDest: those of its things in the order they stand there, and then some of its floor's, the
+// nearest its middle first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomSpots::Find(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiRoom)
+{
+	SCityRoom*	psRoom;
+	SRoomCell*	psCell;
+	SCityProp*	psProp;
+	SInt32Vec3	sCorner;
+	size		uiProps;
+	int32		iFloor;
+	int32		x;
+	int32		y;
+
+	psRoom = mpcRooms->GetRoom(uiRoom);
+	if ((psRoom->uiKind == RK_Core) || (psRoom->uiKind == RK_None) || (psRoom->uiCells == 0))
+	{
+		return;
+	}
+	muiRoom = uiRoom;
+	mcFloor.Load(uiRoom);
+	if (!ReachRoom(psRoom))
+	{
+		return;
+	}
+	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	{
+		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		{
+			psCell = mpcRooms->GetCell(x, y, psRoom->uiStorey);
+			if ((psCell == NULL) || (psCell->uiRoom != uiRoom))
+			{
+				continue;
+			}
+			iFloor = mpcGrid->GetGroundHeight(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY * PATTERN_SIZE;
+			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			{
+				sCorner = mpcGrid->GetPropPlace(x, y, psProp);
+				if ((sCorner.z >= iFloor) && (sCorner.z < iFloor + PATTERN_SIZE))
+				{
+					AddThing(pasDest, psProp, sCorner);
+				}
+				psProp++;
+			}
+		}
+	}
+	AddFloor(pasDest, psRoom);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A place on a thing, in WALK_UNITS: iAlong its middle to the east or the south and iOut from its back, which are in
+// quarters of a fine cell, as iHigh is over what it stands on.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CRoomSpots::GetOnThing(SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, int32 iAlong, int32 iOut, int32 iHigh)
+{
+	SInt32Vec3	sDest;
+	SInt32Vec2	sBack;
+	int32		iDeep;
+	bool		bAcross;
+
+	bAcross = (uiTurn == CS_North) || (uiTurn == CS_South);
+	iDeep = (bAcross ? sSize.y : sSize.x) * WALK_UNITS;
+	iOut = (iOut == 0) ? 0 : iDeep / 2 - iOut * QUARTER;	//How far to its back from its middle.
+	sBack = GetSideStep((ECitySide)uiTurn);
+	sDest.x = sCorner.x * WALK_UNITS + sSize.x * WALK_UNITS / 2 + sBack.x * iOut + (bAcross ? iAlong * QUARTER : 0);
+	sDest.y = sCorner.y * WALK_UNITS + sSize.y * WALK_UNITS / 2 + sBack.y * iOut + (bAcross ? 0 : iAlong * QUARTER);
+	sDest.z = sCorner.z * WALK_UNITS + iHigh * QUARTER;
+	return sDest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A thing that's the same shape turned half round has one picture for both (CPropPictures), and so its pillow is
+// always at its north or its east.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetPaintedTurn(uint16 uiProp, uint8 uiTurn)
+{
+	return ((uiProp == PR_BunkBed) || (uiProp == PR_Cot)) ? (uint8)(uiTurn & 1) : uiTurn;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One for each of those who can use it at once, if it's a thing that's used and can be got to.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner)
+{
+	const SSpotKind*	psKind;
+	SRoomSpot			sSpot;
+	SInt32Vec3			sNear;
+	SInt32Vec2			sStand;
+	SInt32Vec2			sSize;
+	uint8				uiTurn;
+	int32				iDeep;
+	int32				iAlong;
+	int32				iPlaces;
+	int32				i;
+
+	psKind = FindSpotKind(psProp->uiProp);
+	if ((psKind == NULL) && !IsTelevision(psProp->uiProp) && (psProp->uiProp != PR_HomeTerminal))
+	{
+		return;
+	}
+	uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
+	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
+	iDeep = ((uiTurn == CS_North) || (uiTurn == CS_South)) ? sSize.y : sSize.x;
+	iPlaces = (psKind != NULL) ? psKind->uiPlaces : 1;
+	sSpot.uiOffer = ITEM_NONE;
+	sSpot.uiRoom = muiRoom;
+	sSpot.uiProp = psProp->uiProp;
+	sSpot.uiTask = (psKind != NULL) ? psKind->uiTask : (uint16)BEHAVIOUR_NONE;
+	sSpot.uiNeed = (psKind != NULL) ? psKind->uiNeed : (uint8)0;
+	sSpot.uiAmount = (psKind != NULL) ? psKind->uiAmount : (uint8)0;
+	sSpot.uiAt = (psKind != NULL) ? psKind->uiAt : (uint8)AT_Here;
+	sSpot.uiUse = (uint8)((psKind != NULL) ? psKind->eUse : SU_Stand);
+	sSpot.uiFacing = uiTurn;
+	sSpot.uiBodyFacing = (uint8)GetOppositeSide((ECitySide)GetPaintedTurn(psProp->uiProp, uiTurn));
+	sSpot.uiRole = 0;
+	for (i = 0; i < iPlaces; i++)
+	{
+		iAlong = (iPlaces > 1) ? ((i == 0) ? -(int32)psKind->uiApart : (int32)psKind->uiApart) : 0;
+		//In front of it, but beside a bed.
+		sNear = GetOnThing(sCorner, sSize, uiTurn, iAlong, (sSpot.uiUse == SU_Lie) ? 0 : iDeep * 4 + 6, 0);
+		if (!mcFloor.FindStand(SInt32Vec2(sNear.x / WALK_UNITS, sNear.y / WALK_UNITS), &sStand, true))
+		{
+			return;
+		}
+		if ((sSpot.uiUse == SU_Sit) && (psKind->uiOut != 0) && (sSpot.uiAt == PAT_Seat))
+		{
+			if (abs(sNear.x / WALK_UNITS - sStand.x) + abs(sNear.y / WALK_UNITS - sStand.y) > SEAT_LEG_ROOM)
+			{
+				return;
+			}
+		}
+		sSpot.uiPlace = (uint8)i;
+		sSpot.sPlace = MakeCityPlace(sStand, mpcRooms->GetRoom(muiRoom)->uiStorey);
+		if (sSpot.uiUse == SU_Stand)
+		{
+			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, sCorner.z * WALK_UNITS);
+		}
+		else
+		{
+			sSpot.sBody = GetOnThing(sCorner, sSize, uiTurn, iAlong, psKind->uiOut, ((i == 1) && (psKind->uiUpper != 0)) ? psKind->uiUpper : psKind->uiHigh);
+		}
+		pasDest->Add(&sSpot);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Apart from one another, so that those who only stand about don't do it in one place.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomSpots::AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom)
+{
+	static const int32	aaiApart[ROOM_FLOOR_SPOTS][2] = { {0, 0}, {5, 1}, {-4, 3}, {1, 6} };
+	SRoomSpot			sSpot;
+	SInt32Vec2			sMiddle;
+	SInt32Vec2			sStand;
+	int32				i;
+
+	sSpot.uiOffer = ITEM_NONE;
+	sSpot.uiRoom = muiRoom;
+	sSpot.uiProp = 0;
+	sSpot.uiTask = BEHAVIOUR_NONE;
+	sSpot.uiNeed = 0;
+	sSpot.uiAmount = 0;
+	sSpot.uiAt = AT_Here;
+	sSpot.uiUse = SU_Floor;
+	sSpot.uiRole = 0;
+	sMiddle.Init(psRoom->uiX * PATTERN_SIZE + psRoom->uiWidth * PATTERN_SIZE / 2, psRoom->uiY * PATTERN_SIZE + psRoom->uiDepth * PATTERN_SIZE / 2);
+	for (i = 0; i < ROOM_FLOOR_SPOTS; i++)
+	{
+		if (mcFloor.FindStand(SInt32Vec2(sMiddle.x + aaiApart[i][0], sMiddle.y + aaiApart[i][1]), &sStand, true))
+		{
+			sSpot.uiPlace = (uint8)i;
+			sSpot.uiFacing = (uint8)((i * 3 + 1) & 3);
+			sSpot.uiBodyFacing = sSpot.uiFacing;
+			sSpot.sPlace = MakeCityPlace(sStand, psRoom->uiStorey);
+			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(sStand, psRoom->uiStorey));
+			pasDest->Add(&sSpot);
+		}
+	}
+}

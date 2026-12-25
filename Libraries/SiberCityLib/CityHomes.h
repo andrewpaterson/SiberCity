@@ -1,0 +1,112 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_HOMES_H__
+#define __CITY_HOMES_H__
+#include "ProceduralLib/BehaviourOffers.h"
+#include "CityMaker.h"
+#include "RoomSpots.h"
+
+
+#define HOME_SPOTS_NONE		0xffffffffUL
+#define HOME_NOBODYS		0xff		//The role of a bed that nobody has.
+
+
+//What a list of offers is of.
+enum EHomeArea
+{
+	HA_Dwelling,		//A home, or one place to sleep in a room of pods or of bunks.
+	HA_Shared,			//The rooms of a lot that are everybody's.
+	HA_Shops,			//A lot of shops, not gone into yet.
+};
+
+
+//Somewhere with offers of its own.  Its number is that of their list.
+struct SHomeArea
+{
+	uint32		uiFirstSpot;	//Its spots are together.
+	uint16		uiSpots;
+	uint16		uiLot;
+	uint16		uiHome;			//CITY_NONE but for a dwelling.
+	uint16		uiShared;		//The lot's area for a dwelling, or BEHAVIOUR_NONE.
+	uint16		uiShops;		//The nearest area of shops, the same.
+	uint8		uiArea;			//EHomeArea.
+	uint8		uiKind;			//EHomeKind.
+	uint8		uiBeds;			//How many can live there, not counting
+	uint8		uiCots;			//those who'd have one of these.
+};
+
+
+//The homes that people can live in, and what can be done where in each: from what stands in their rooms.  A home that
+//can't be walked to isn't one.
+class CCityHomes
+{
+protected:
+	CCityMaker*					mpcCity;
+	CIndoorWays*				mpcWays;
+	CFootPaths*					mpcPaths;
+	CArrayTemplate<SHomeArea>	masAreas;		//Dwellings first, then what's shared, then shops.
+	CArrayTemplate<SRoomSpot>	masSpots;
+	CArrayTemplate<SRoomSpot>	masFound;		//Each room's, while they're made.
+	CArrayTemplate<uint32>		mauiFound;		//Where each room's start in it, and one more: where they end.
+	CArrayTemplate<uint32>		mauiOfferSpots;	//Which each offer is of.
+	size						muiDwellings;
+
+public:
+	void		Init(void);
+	void		Kill(void);
+
+	void		Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths);
+	void		AddOffers(COfferTable* pcOffers);
+
+	size		NumDwellings(void) const;
+	size		NumAreas(void) const;
+	SHomeArea*	GetArea(size uiArea);
+	SRoomSpot*	GetSpot(uint32 uiSpot);
+	size		NumSpots(void) const;
+	uint32		GetSpotOfOffer(uint32 uiOffer);
+	uint32		FindSpot(uint16 uiArea, uint8 uiAt, uint32 uiAfter = HOME_SPOTS_NONE);
+	uint32		FindSpotAt(uint16 uiArea, SPlace sPlace);
+	uint32		FindFloorSpot(uint16 uiArea, int32 iWhich);
+	uint32		FindTaskSpot(uint16 uiArea, uint16 uiTask);
+
+protected:
+	bool		IsReached(SCityHome* psHome);
+	void		MakeLot(size uiLot, CArrayTemplate<uint16>* pauiShared);
+	void		MakeHome(uint16 uiHome);
+	void		MakeSleepers(uint16 uiHome, uint32 uiFridge);
+	void		MakeShared(uint16 uiLot);
+	void		AddArea(EHomeArea eArea, size uiLot, uint16 uiHome);
+	void		AddSpot(const SRoomSpot* psSpot);
+	void		AddRoom(uint16 uiRoom, bool bBeds);
+	void		AddLarder(uint32 uiFridge);
+	void		AddBedSeat(void);
+	void		AddMainFloor(void);
+	void		SetSeats(void);
+	void		AddShops(void);
+	void		FindShops(void);
+};
+
+
+bool	IsSleepersKind(uint8 uiKind);
+
+
+#endif // __CITY_HOMES_H__
+

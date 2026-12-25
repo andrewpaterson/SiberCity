@@ -70,7 +70,6 @@ void CCityWindow::Init(void)
 
 	mcMaker.Init();
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, NULL);
-	mcSimulation.Init();
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, NULL);
 	mcChanges.Init(&mcMaker.mcGrid, &mcStore);
 	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
@@ -239,7 +238,7 @@ void CCityWindow::Class(void)
 {
 	U_Data(CCityMaker, mcMaker);
 	U_Data(CPictureStore, mcStore);
-	U_Data(CCitySimulation, mcSimulation);
+	M_Pointer(mpSimulation);
 	U_Data(CAreaMovers, mcMovers);
 	M_Pointer(mpWindow);
 	M_Pointer(mpFontColours);
@@ -293,7 +292,6 @@ void CCityWindow::Free(void)
 	}
 	mcChanges.Kill();
 	mcMovers.Kill();
-	mcSimulation.Kill();
 	mcStore.Kill();
 	mcMaker.Kill();
 }
@@ -379,7 +377,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 	int32	iMinute;
 	int32	i;
 
-	iMinute = mcSimulation.GetMinute();
+	iMinute = mpSimulation->GetMinute();
 	miBehind = (iMilliseconds > CITY_WINDOW_MOST_BEHIND - miBehind) ? CITY_WINDOW_MOST_BEHIND : miBehind + (int32)iMilliseconds;
 	if (miBehind >= CITY_WINDOW_TICK_MILLISECONDS)
 	{
@@ -387,11 +385,11 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 		{
 			for (i = 0; i < miSpeed; i++)
 			{
-				mcSimulation.Tick();
+				mpSimulation->Tick();
 			}
 		}
 		ShowMovers();
-		if (mcSimulation.GetMinute() != iMinute)
+		if (mpSimulation->GetMinute() != iMinute)
 		{
 			ShowStatus();
 		}
@@ -407,8 +405,8 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 void CCityWindow::ShowMovers(void)
 {
 	mcMovers.Erase(mpShown);
-	mcChanges.Draw(mpShown, mcSimulation.GetTraffic(), mcSimulation.GetTicks());
-	mcMovers.Draw(mpShown, mpArea, &mcSimulation);
+	mcChanges.Draw(mpShown, mpSimulation->GetTraffic(), mpSimulation->GetTicks());
+	mcMovers.Draw(mpShown, mpArea, &mpSimulation);
 	mpShown->Changed();
 	mpAreaCanvas->Invalidate();
 }
@@ -425,12 +423,11 @@ void CCityWindow::MakeCity(void)
 	mpArea = NULL;
 	mcChanges.Kill();
 	mcMovers.Kill();
-	mcSimulation.Kill();
+	mpSimulation = NULL;
 	mcStore.Kill();
 	mcMaker.Make(muiSeed);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
-	mcSimulation.Init();
-	mcSimulation.Make(&mcMaker, miStartMinute);
+	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, miStartMinute);
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
 	mcChanges.Init(&mcMaker.mcGrid, &mcStore);
 	ShowArea();
@@ -521,8 +518,10 @@ void CCityWindow::ShowStatus(void)
 {
 	SLayoutCell*	psCell;
 	SLayoutLot*		psLot;
+	CCityBehaviour*	pcPeople;
 	CChars			szStatus;
 
+	pcPeople = mpSimulation->GetBehaviour();
 	szStatus.Init("City ");
 	szStatus.Append(muiSeed)->Append("   at ")->Append(msMiddle.x)->Append(", ")->Append(msMiddle.y)->Append(": ");
 	psCell = mcMaker.mcLayout.GetCell(msMiddle.x, msMiddle.y);
@@ -536,9 +535,9 @@ void CCityWindow::ShowStatus(void)
 		szStatus.Append("street");
 	}
 	szStatus.Append("   ")->Append(miLevels)->Append(" levels shown   ");
-	mcSimulation.AppendTime(&szStatus);
+	mpSimulation->AppendTime(&szStatus);
 	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(miSpeed)->Append(": ");
-	szStatus.Append((uint64)(mcSimulation.NumDoing(PD_ToWork) + mcSimulation.NumDoing(PD_ToHome)))->Append(" of ")->Append((uint64)mcSimulation.NumPeople())->Append(" people out   ");
+	szStatus.Append((uint64)pcPeople->NumWhos())->Append(" people, ")->Append((uint64)pcPeople->NumOut())->Append(" on their way, ")->Append((uint64)pcPeople->NumAtPosts())->Append(" at work or school, ")->Append((uint64)pcPeople->NumAsleep())->Append(" asleep   ");
 	szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumToPaint())->Append(" pictures finished");
 	if (mbBoard)
 	{

@@ -280,17 +280,16 @@ static bool PaintScreen(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOp
 //////////////////////////////////////////////////////////////////////////
 static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptions* psOptions)
 {
-	CCitySimulation		cSimulation;
-	CAreaMovers			cMovers;
-	CAreaChanges		cChanges;
-	Ptr<CCityArea>		pArea;
-	char				szFileName[1024];
-	int32				iFrame;
-	int32				iTick;
-	bool				bResult;
+	Ptr<CCitySimulation>	pSimulation;
+	CAreaMovers				cMovers;
+	CAreaChanges			cChanges;
+	Ptr<CCityArea>			pArea;
+	char					szFileName[1024];
+	int32					iFrame;
+	int32					iTick;
+	bool					bResult;
 
-	cSimulation.Init();
-	cSimulation.Make(pcMaker, psOptions->iMinute);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, psOptions->iMinute);
 	cMovers.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
 	cChanges.Init(&pcMaker->mcGrid, pcStore);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y, BD_Max);
@@ -299,14 +298,14 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	iFrame = 0;
 	do
 	{
-		cChanges.Draw(pArea->GetImage(), cSimulation.GetTraffic(), cSimulation.GetTicks());
-		cMovers.Draw(pArea->GetImage(), pArea, &cSimulation);
+		cChanges.Draw(pArea->GetImage(), pSimulation->GetTraffic(), pSimulation->GetTicks());
+		cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
 		cMovers.Erase(pArea->GetImage());
 		for (iTick = 0; iTick < MAKE_CITY_VIEW_TICKS; iTick++)
 		{
-			cSimulation.Tick();
+			pSimulation->Tick();
 		}
 		iFrame++;
 	}
@@ -315,7 +314,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	pArea = NULL;
 	cChanges.Kill();
 	cMovers.Kill();
-	cSimulation.Kill();
+	pSimulation = NULL;
 	return bResult;
 }
 

@@ -77,6 +77,7 @@
     <ClCompile Include="TestCityTraffic.cpp" />
     <ClCompile Include="TestCityFile.cpp" />
     <ClCompile Include="TestCityGrid.cpp" />
+    <ClCompile Include="TestCityHomes.cpp" />
     <ClCompile Include="TestCityLayout.cpp" />
     <ClCompile Include="TestCityLines.cpp" />
     <ClCompile Include="TestCityMap.cpp" />
@@ -111,6 +112,9 @@
     </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\StandardLib\StandardLib.vcxproj">
       <Project>{2cfa23fa-6565-4744-8b75-9790b21cc0e5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\ProceduralLib\ProceduralLib.vcxproj">
+      <Project>{9878aeff-411b-415e-995b-ba59059726e1}</Project>
     </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\SupportLib\SupportLib.vcxproj">
       <Project>{221022f1-b103-456a-8f55-721f33f2e26d}</Project>

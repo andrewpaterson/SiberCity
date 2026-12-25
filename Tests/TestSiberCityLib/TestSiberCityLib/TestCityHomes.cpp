@@ -1,0 +1,357 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include "ProceduralLib/PersonTasks.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/PersonClothes.h"
+#include "StandardLib/Objects.h"
+#include "TestLib/Assert.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something can be done in a dwelling, or in the rooms of its lot that are everybody's.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasTask(CCityHomes* pcHomes, SHomeArea* psArea, uint16 uiArea, uint16 uiTask)
+{
+	return (pcHomes->FindTaskSpot(uiArea, uiTask) != HOME_SPOTS_NONE) || ((psArea->uiShared != BEHAVIOUR_NONE) && (pcHomes->FindTaskSpot(psArea->uiShared, uiTask) != HOME_SPOTS_NONE));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What stands in a home says what's done there, and it's got to from the floor beside it.  There's a place to sleep for
+// as many as the home's for, somewhere for each of them to stand, and all but the poorest have a toilet and somewhere to
+// wash.  A home that's let as one has somewhere to keep food.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityHomesSpots(CCityHomes* pcHomes, CIndoorWays* pcWays)
+{
+	SHomeArea*	psArea;
+	SRoomSpot*	psSpot;
+	SInt32Vec2	sFine;
+	uint32		uiSpot;
+	uint16		ui;
+	int32		iFar;
+	int32		iBeds;
+	int32		iWrongRoom;
+	int32		iTooFar;
+	int32		iTooFewBeds;
+	int32		iNoToilet;
+	int32		iNoWash;
+	int32		iNoFood;
+	int32		iNoFloor;
+	int32		iNoShops;
+
+	iWrongRoom = 0;
+	iTooFar = 0;
+	iTooFewBeds = 0;
+	iNoToilet = 0;
+	iNoWash = 0;
+	iNoFood = 0;
+	iNoFloor = 0;
+	iNoShops = 0;
+	AssertTrue(pcHomes->NumDwellings() > 300);
+	for (ui = 0; ui < pcHomes->NumDwellings(); ui++)
+	{
+		psArea = pcHomes->GetArea(ui);
+		iBeds = 0;
+		for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+		{
+			psSpot = pcHomes->GetSpot(uiSpot);
+			iBeds += (psSpot->uiTask == PTA_GoToBed) ? 1 : 0;
+			iWrongRoom += (pcWays->GetRoomAt(psSpot->sPlace) != psSpot->uiRoom) ? 1 : 0;
+			sFine = GetPlaceFine(psSpot->sPlace);
+			iFar = abs(sFine.x * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.x) + abs(sFine.y * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.y);
+			iTooFar += (iFar > 11 * WALK_UNITS) ? 1 : 0;
+		}
+		iTooFewBeds += ((iBeds < psArea->uiBeds) || (psArea->uiBeds == 0)) ? 1 : 0;
+		if (psArea->uiKind != HK_Shack)
+		{
+			iNoToilet += HasTask(pcHomes, psArea, ui, PTA_Toilet) ? 0 : 1;
+			iNoWash += (HasTask(pcHomes, psArea, ui, PTA_Shower) || HasTask(pcHomes, psArea, ui, PTA_Bathe) || HasTask(pcHomes, psArea, ui, PTA_WashDressed)) ? 0 : 1;
+		}
+		if (!IsSleepersKind(psArea->uiKind) && (psArea->uiKind != HK_HotelRoom))
+		{
+			iNoFood += HasTask(pcHomes, psArea, ui, PTA_EatAtHome) ? 0 : 1;
+		}
+		iNoFloor += (pcHomes->FindFloorSpot(ui, 0) == HOME_SPOTS_NONE) ? 1 : 0;
+		iNoShops += (psArea->uiShops == BEHAVIOUR_NONE) ? 1 : 0;
+	}
+	AssertInt(0, iWrongRoom);
+	AssertInt(0, iTooFar);
+	AssertInt(0, iTooFewBeds);
+	AssertInt(0, iNoFloor);
+	AssertInt(0, iNoShops);
+	AssertTrue(iNoToilet * 50 < (int32)pcHomes->NumDwellings());
+	AssertTrue(iNoWash * 50 < (int32)pcHomes->NumDwellings());
+	AssertTrue(iNoFood * 50 < (int32)pcHomes->NumDwellings());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every spot something's done at is offered in its own area and nowhere else, and is found again from what's offered.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityHomesOffers(CCityHomes* pcHomes)
+{
+	Ptr<COfferTable>	pOffers;
+	SHomeArea*			psArea;
+	SRoomSpot*			psSpot;
+	SOffer*				psOffer;
+	uint32				ui;
+	uint16				uiArea;
+	int32				iUnlike;
+	int32				iNotFound;
+	int32				iOffered;
+
+	pOffers = OPMalloc<COfferTable>((uint16)10, (uint16)pcHomes->NumAreas());
+	pcHomes->AddOffers(&pOffers);
+	iUnlike = 0;
+	iNotFound = 0;
+	iOffered = 0;
+	for (uiArea = 0; uiArea < pcHomes->NumAreas(); uiArea++)
+	{
+		psArea = pcHomes->GetArea(uiArea);
+		for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
+		{
+			psSpot = pcHomes->GetSpot(ui);
+			if (psSpot->uiOffer == ITEM_NONE)
+			{
+				iNotFound += (psSpot->uiTask != BEHAVIOUR_NONE) ? 1 : 0;
+				continue;
+			}
+			iOffered++;
+			psOffer = pOffers->Get(psSpot->uiOffer);
+			iUnlike += ((psOffer->uiTask == psSpot->uiTask) && (psOffer->uiArea == uiArea) && psOffer->sPlace.Is(psSpot->sPlace)) ? 0 : 1;
+			iNotFound += (pcHomes->GetSpotOfOffer(psSpot->uiOffer) == ui) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iUnlike);
+	AssertInt(0, iNotFound);
+	AssertInt((int32)pOffers->NumOffers(), iOffered);
+	pOffers = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Homes, but for a few of them, have as many people as they've beds for and no more; whoever's a child lives with
+// someone who isn't; and no more people are made than are wanted.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPeoplePlan(CCityHomes* pcHomes)
+{
+	CPeoplePlan			cPlan;
+	SPlannedHousehold*	psHousehold;
+	SHomeArea*			psArea;
+	size				ui;
+	uint8				uiMember;
+	int32				iCrowded;
+	int32				iAlone;
+	int32				iMinders;
+	int32				iYoung;
+	int32				iApart;
+	uint16				uiNext;
+
+	cPlan.Init();
+	cPlan.Make(pcHomes, 5, 60000);
+	AssertTrue((cPlan.NumHouseholds() > pcHomes->NumDwellings() * 9 / 10) && (cPlan.NumHouseholds() < pcHomes->NumDwellings()));
+	iCrowded = 0;
+	iAlone = 0;
+	iApart = 0;
+	uiNext = 0;
+	for (ui = 0; ui < cPlan.NumHouseholds(); ui++)
+	{
+		psHousehold = cPlan.GetHousehold(ui);
+		psArea = pcHomes->GetArea(psHousehold->uiDwelling);
+		iCrowded += ((psHousehold->uiPeople == 0) || (psHousehold->uiPeople > psArea->uiBeds + psArea->uiCots)) ? 1 : 0;
+		iApart += (psHousehold->uiFirst != uiNext) ? 1 : 0;
+		uiNext = (uint16)(uiNext + psHousehold->uiPeople);
+		iMinders = 0;
+		iYoung = 0;
+		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		{
+			iMinders += (cPlan.GetPerson((size)psHousehold->uiFirst + uiMember)->uiAge >= CAG_Grown) ? 1 : 0;
+			iYoung += (cPlan.GetPerson((size)psHousehold->uiFirst + uiMember)->uiAge < CAG_Grown) ? 1 : 0;
+		}
+		iAlone += ((iMinders == 0) || ((iYoung > 0) && IsSleepersKind(psArea->uiKind))) ? 1 : 0;
+	}
+	AssertInt(0, iCrowded);
+	AssertInt(0, iAlone);
+	AssertInt(0, iApart);
+	AssertSize(uiNext, cPlan.NumPeople());
+
+	cPlan.Make(pcHomes, 5, 300);
+	AssertTrue((cPlan.NumPeople() <= 300) && (cPlan.NumPeople() > 200));
+	cPlan.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each has a bed of their own or their half of one, in their own home, and what they've on is theirs.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckAtHome(CCityBehaviour* pcPeople, CCityHomes* pcHomes, CIndoorWays* pcWays)
+{
+	CArrayTemplate<uint8>	auiTaken;
+	SHomeArea*				psArea;
+	SPerson*				psPerson;
+	SCreature*				psCreature;
+	uint32					uiSpot;
+	uint32					uiItem;
+	uint16					uiWho;
+	int32					iBeds;
+	int32					iShared;
+	int32					iElsewhere;
+	int32					iNaked;
+	int32					iNotClothes;
+
+	auiTaken.Init();
+	auiTaken.AddNum(pcHomes->NumSpots());
+	auiTaken.Zero();
+	iShared = 0;
+	iElsewhere = 0;
+	iNaked = 0;
+	iNotClothes = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		psCreature = pcPeople->GetCreature(uiWho);
+		psPerson = pcPeople->GetPerson(uiWho);
+		psArea = pcHomes->GetArea(psCreature->uiHome);
+		iElsewhere += (pcWays->GetLotOf(psCreature->sHome) == psArea->uiLot) ? 0 : 1;
+		iBeds = 0;
+		for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+		{
+			if ((pcHomes->GetSpot(uiSpot)->uiTask == PTA_GoToBed) && (pcPeople->GetBed(uiWho) == uiSpot))
+			{
+				iBeds++;
+				iShared += *auiTaken.Get(uiSpot);
+				*auiTaken.Get(uiSpot) = 1;
+			}
+		}
+		if (psCreature->uiAge == CAG_Baby)
+		{
+			continue;
+		}
+		iElsewhere += (iBeds == 1) ? 0 : 1;
+		iNaked += (pcPeople->GetItems()->GetHolder(psPerson->uiWardrobe)->uiItems + pcPeople->GetItems()->GetHolder(psPerson->uiWorn)->uiItems >= 9) ? 0 : 1;
+		for (uiItem = pcPeople->GetItems()->GetFirstHeld(psPerson->uiWorn); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetNext(uiItem))
+		{
+			iNotClothes += (GetClothesSlot(pcPeople->GetItems()->GetKind(uiItem)) != PS_Max) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iShared);
+	AssertInt(0, iElsewhere);
+	AssertInt(0, iNaked);
+	AssertInt(0, iNotClothes);
+	auiTaken.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// People made in a city, and saved and read back, who then go on as those who weren't.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityBehaviourSaved(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CChars					szText;
+	uint16					uiWho;
+	int32					i;
+	int32					iShown;
+	int32					iTried;
+	SPersonShown			sShown;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, 1500, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	CheckAtHome(pcPeople, pSimulation->GetHomes(), pSimulation->GetWays());
+
+	//Those at home can be seen there, and each has something to be said of them.
+	iShown = 0;
+	iTried = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if (!pcPeople->GetWalkers()->IsWalking(uiWho) && pcPeople->IsHome(uiWho))
+		{
+			iTried++;
+			iShown += pcPeople->GetShown(uiWho, &sShown) ? 1 : 0;
+		}
+	}
+	AssertTrue(iTried > (int32)pcPeople->NumWhos() / 4);
+	AssertInt(iTried, iShown);
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho += 50)
+	{
+		szText.Init();
+		pcPeople->Describe(&szText, uiWho);
+		AssertTrue(szText.Length() > 12);
+		szText.Kill();
+	}
+	for (i = 0; i < 200; i++)
+	{
+		pSimulation->Tick();
+	}
+	CheckAtHome(pcPeople, pSimulation->GetHomes(), pSimulation->GetWays());
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityHomes(void)
+{
+	CCityMaker	cMaker;
+	CFootPaths	cPaths;
+	CIndoorWays	cWays;
+	CCityHomes	cHomes;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(2, 192, 160);
+	cPaths.Init();
+	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	cWays.Init();
+	cWays.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths);
+	cHomes.Init();
+	cHomes.Make(&cMaker, &cWays, &cPaths);
+
+	TestCityHomesSpots(&cHomes, &cWays);
+	TestCityHomesOffers(&cHomes);
+	TestPeoplePlan(&cHomes);
+	TestCityBehaviourSaved(&cMaker);
+
+	cHomes.Kill();
+	cWays.Kill();
+	cPaths.Kill();
+	cMaker.Kill();
+	ObjectsKill(false);
+	TestStatistics();
+}

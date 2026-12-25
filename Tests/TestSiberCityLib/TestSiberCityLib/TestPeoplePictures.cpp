@@ -193,17 +193,17 @@ void TestPersonWear(void)
 		MakePersonWear(&sAgain, uiPerson, (EPersonAge)iAge, (uiPerson & 8) != 0);
 		iWrong += (memcmp(&sWear, &sAgain, sizeof(SPersonWear)) == 0) ? 0 : 1;
 		iWrong += ((sWear.uiBuild == PB_Child) == (iAge == AG_Child)) ? 0 : 1;
-		for (iDress = 0; iDress < DR_Max; iDress++)
+		for (iDress = 0; iDress < PDR_Num; iDress++)
 		{
 			DressPerson(&sWear, uiPerson, (EPersonAge)iAge, (EPersonDress)iDress);
 			iWrong += IsWearRight(&sWear) ? 0 : 1;
 			iWrong += (sWear.uiSkin == sAgain.uiSkin) ? 0 : 1;
-			iWrong += ((iDress != DR_Bed) || (sWear.auiStyles[PS_Pack] == WP_Blanket)) ? 0 : 1;
+			iWrong += ((iDress != PDR_Bed) || (sWear.auiStyles[PS_Pack] == WP_Blanket)) ? 0 : 1;
 			if ((sWear.auiStyles[PS_Top] == WT_Bare) || (sWear.auiStyles[PS_Middle] == WM_Bare) || (sWear.auiStyles[PS_Middle] == WM_Towel))
 			{
 				iBare++;
 				iWrong += ((iAge == AG_Grown) || (iAge == AG_Old)) ? 0 : 1;
-				iWrong += ((iDress == DR_Wash) || (iDress == DR_Bare)) ? 0 : 1;
+				iWrong += ((iDress == PDR_Wash) || (iDress == PDR_Bare)) ? 0 : 1;
 			}
 			for (i = 0; i < PS_Max; i++)
 			{
@@ -213,7 +213,7 @@ void TestPersonWear(void)
 				}
 			}
 		}
-		DressPerson(&sWear, uiPerson, (EPersonAge)iAge, DR_Street);
+		DressPerson(&sWear, uiPerson, (EPersonAge)iAge, PDR_Street);
 		iWrong += (memcmp(&sWear, &sAgain, sizeof(SPersonWear)) == 0) ? 0 : 1;
 		MakePersonWear(&sAgain, uiPerson + AG_Max, (EPersonAge)iAge, (uiPerson & 8) != 0);
 		iUnlike += (memcmp(&sWear, &sAgain, sizeof(SPersonWear)) == 0) ? 0 : 1;

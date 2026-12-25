@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PERSON_WEAR_H__
 #define __PERSON_WEAR_H__
+#include "ProceduralLib/PersonTasks.h"
 #include "PeopleTables.h"
 
 
@@ -45,21 +46,6 @@ struct SPersonWear
 };
 
 
-//What someone's dressed for.
-enum EPersonDress
-{
-	DR_Street,
-	DR_Work,		//With their hands.
-	DR_Office,
-	DR_Home,
-	DR_Wash,		//A towel.
-	DR_Bare,
-	DR_Bed,
-
-	DR_Max,
-};
-
-
 enum EPersonAge
 {
 	AG_Child,
@@ -73,6 +59,7 @@ enum EPersonAge
 
 void	MakePersonWear(SPersonWear* psDest, uint32 uiPerson, EPersonAge eAge, bool bWoman);
 void	DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonDress eDress);
+bool	IsWornFor(EPersonDress eDress, EPersonAge eAge, uint8 uiBuild, uint8 uiTop, EPersonSlot eSlot, uint8 uiStyle);
 bool	IsWearRight(const SPersonWear* psWear);
 uint32	GetWearColour(const SPersonWear* psWear, EPersonSlot eSlot, EPersonTag eTag);
 

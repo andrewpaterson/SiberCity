@@ -62,32 +62,32 @@ struct SOutfit
 static const SOutfit	gasOutfits[] =
 {
 	//Dressed for.														Ages.									Builds.								Often.	Top.				Middles.																	Legs.																		Heads.															Packs.
-	{WEAR_BIT(DR_Street) | WEAR_BIT(DR_Work),							AGES_ANY,								WEAR_ANYONE,						16,		WT_PaddedJacket,	WEAR_TROUSERS,																WEAR_WALKING,																WEAR_HATS_ON_HEAD | WEAR_GEAR,							55,		ANY_PACK,												35},
-	{WEAR_BIT(DR_Street),												WEAR_BIT(AG_Teen) | WEAR_BIT(AG_Grown),	WEAR_GROWN,							14,		WT_CroppedJacket,	WEAR_BIT(WM_SlimTrousers) | WEAR_BIT(WM_CargoTrousers) | WEAR_BIT(WM_Skirt),	WEAR_WALKING,																WEAR_BIT(WH_Visor) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Headset),	30,		WEAR_BIT(WP_Rucksack),									15},
-	{WEAR_BIT(DR_Work),													AGES_GROWN,								WEAR_GROWN,							14,		WT_Vest,			WEAR_BIT(WM_CargoTrousers) | WEAR_BIT(WM_WorkTrousers),						WEAR_BOOTS,																	WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_LampHelmet) | WEAR_BIT(WH_Cap),	75,		WEAR_BIT(WP_ToolRoll) | WEAR_BIT(WP_RadioPack),			45},
-	{WEAR_BIT(DR_Street) | WEAR_BIT(DR_Home),							AGES_ANY,								WEAR_ANYONE,						16,		WT_HoodedTop,		WEAR_TROUSERS | WEAR_BIT(WM_Shorts),										WEAR_BIT(WL_Trainers) | WEAR_BIT(WL_StrappedBoots),							WEAR_BIT(WH_Hood) | WEAR_BIT(WH_Cap) | WEAR_BIT(WH_Beanie),	50,		WEAR_BIT(WP_Rucksack) | WEAR_BIT(WP_CouriersBox),		30},
-	{WEAR_BIT(DR_Work) | WEAR_BIT(DR_Home) | WEAR_BIT(DR_Street),		AGES_GROWN,								WEAR_GROWN,							14,		WT_WorkShirt,		WEAR_BIT(WM_WorkTrousers) | WEAR_BIT(WM_CargoTrousers),						WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_Cap) | WEAR_BIT(WH_Beanie) | WEAR_BIT(WH_Helmet),	45,		WEAR_BIT(WP_ToolRoll),									30},
-	{WEAR_BIT(DR_Office),												AGES_GROWN,								WEAR_GROWN,							20,		WT_SuitJacket,		WEAR_BIT(WM_SuitTrousers),													WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Headset) | WEAR_BIT(WH_Visor),				15,		0,														0},
-	{WEAR_BIT(DR_Office),												AGES_GROWN,								WEAR_WOMEN,							18,		WT_SuitJacket,		WEAR_BIT(WM_Skirt),															WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Headset),									15,		0,														0},
-	{WEAR_BIT(DR_Street),												WEAR_BIT(AG_Teen) | WEAR_BIT(AG_Grown),	WEAR_GROWN,							7,		WT_CyberArm,		WEAR_BIT(WM_CargoTrousers) | WEAR_BIT(WM_SlimTrousers),						WEAR_BOOTS,																	WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Visor),				30,		0,														0},
-	{WEAR_BIT(DR_Office) | WEAR_BIT(DR_Home) | WEAR_BIT(DR_Street),		AGES_GROWN,								WEAR_WOMEN,							18,		WT_Blouse,			WEAR_BIT(WM_Skirt) | WEAR_BIT(WM_SlimTrousers) | WEAR_BIT(WM_SuitTrousers),	WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Headset),									15,		0,														0},
-	{WEAR_BIT(DR_Home),								AGES_ANY,								WEAR_ANYONE,						24,		WT_TShirt,			WEAR_BIT(WM_Shorts) | WEAR_BIT(WM_SlimTrousers),							WEAR_BIT(WL_Sandals) | WEAR_BIT(WL_Bare),									0,														0,		0,														0},
-	{WEAR_BIT(DR_Bed),								AGES_ANY,								WEAR_ANYONE,						24,		WT_TShirt,			WEAR_BIT(WM_Shorts) | WEAR_BIT(WM_SlimTrousers),							WEAR_BIT(WL_Sandals) | WEAR_BIT(WL_Bare),									0,														0,		WEAR_BIT(WP_Blanket),									100},
-	{WEAR_BIT(DR_Street),												AGES_ANY,								WEAR_ANYONE,						8,		WT_TShirt,			WEAR_BIT(WM_Shorts) | WEAR_TROUSERS,										WEAR_BIT(WL_Trainers) | WEAR_BIT(WL_Sandals),								WEAR_BIT(WH_Cap) | WEAR_BIT(WH_Headset),				35,		WEAR_BIT(WP_Rucksack),									20},
-	{WEAR_BIT(DR_Street) | WEAR_BIT(DR_Work) | WEAR_BIT(DR_Office),		AGES_YOUNG,								WEAR_ANYONE,						26,		WT_SchoolBlazer,	WEAR_BIT(WM_SuitTrousers),													WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_Trainers),									WEAR_BIT(WH_SchoolCap),									40,		WEAR_BIT(WP_Rucksack),									70},
-	{WEAR_BIT(DR_Street) | WEAR_BIT(DR_Work) | WEAR_BIT(DR_Office),		AGES_YOUNG,								WEAR_WOMEN | WEAR_CHILDREN,			20,		WT_SchoolBlazer,	WEAR_BIT(WM_Skirt),															WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_Trainers),									WEAR_BIT(WH_SchoolCap),									40,		WEAR_BIT(WP_Rucksack),									70},
-	{WEAR_BIT(DR_Home) | WEAR_BIT(DR_Street),							WEAR_BIT(AG_Old),						WEAR_GROWN,							50,		WT_Cardigan,		WEAR_BIT(WM_SuitTrousers) | WEAR_BIT(WM_SlimTrousers),						WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Cap) | WEAR_BIT(WH_Wrap),					35,		0,														0},
-	{WEAR_BIT(DR_Home) | WEAR_BIT(DR_Street),							AGES_GROWN,								WEAR_WOMEN,							10,		WT_Cardigan,		WEAR_BIT(WM_Skirt),															WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Wrap),										20,		0,														0},
-	{WEAR_BIT(DR_Street),												AGES_GROWN,								WEAR_GROWN,							16,		WT_Coat,			WEAR_BIT(WM_Coat),															WEAR_BIT(WL_HeavyBoots) | WEAR_BIT(WL_Shoes),								WEAR_BIT(WH_Hood) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_GasMask) | WEAR_BIT(WH_Wrap),	45,	WEAR_BIT(WP_RadioPack) | WEAR_BIT(WP_Rucksack),	25},
-	{WEAR_BIT(DR_Street) | WEAR_BIT(DR_Home) | WEAR_BIT(DR_Office),		AGES_ANY,								WEAR_WOMEN,							12,		WT_Dress,			WEAR_BIT(WM_Dress),															WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_StrappedBoots),							WEAR_BIT(WH_Wrap),										10,		0,														0},
-	{WEAR_BIT(DR_Home),													AGES_GROWN,								WEAR_GROWN,							12,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_Sandals) | WEAR_BIT(WL_Bare),									0,														0,		0,														0},
-	{WEAR_BIT(DR_Street),												AGES_GROWN,								WEAR_GROWN,							5,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_Sandals),														WEAR_BIT(WH_Wrap) | WEAR_BIT(WH_Hood),					80,		0,														0},
-	{WEAR_BIT(DR_Work),													AGES_GROWN,								WEAR_GROWN,							26,		WT_BoilerSuit,		WEAR_BIT(WM_BoilerSuit),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_LampHelmet) | WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_GasMask),	85,	WEAR_BIT(WP_RadioPack) | WEAR_BIT(WP_ToolRoll),	45},
-	{WEAR_BIT(DR_Work),													WEAR_BIT(AG_Grown),						WEAR_GROWN,							4,		WT_Armour,			WEAR_BIT(WM_Armour),														WEAR_BIT(WL_Armour),														WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_Visor),				100,	WEAR_BIT(WP_RadioPack),									25},
-	{WEAR_BIT(DR_Wash),													AGES_ANY,								WEAR_CHILDREN,						1,		WT_TShirt,			WEAR_BIT(WM_Shorts),														WEAR_BIT(WL_Bare),															0,														0,		0,														0},
-	{WEAR_BIT(DR_Wash),													WEAR_BIT(AG_Teen),						WEAR_GROWN,							1,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
-	{WEAR_BIT(DR_Wash),													AGES_GROWN,								WEAR_GROWN,							1,		WT_Bare,			WEAR_BIT(WM_Towel),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
-	{WEAR_BIT(DR_Bare),													AGES_GROWN,								WEAR_GROWN,							1,		WT_Bare,			WEAR_BIT(WM_Bare),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
+	{WEAR_BIT(PDR_Street) | WEAR_BIT(PDR_Work),							AGES_ANY,								WEAR_ANYONE,						16,		WT_PaddedJacket,	WEAR_TROUSERS,																WEAR_WALKING,																WEAR_HATS_ON_HEAD | WEAR_GEAR,							55,		ANY_PACK,												35},
+	{WEAR_BIT(PDR_Street),												WEAR_BIT(AG_Teen) | WEAR_BIT(AG_Grown),	WEAR_GROWN,							14,		WT_CroppedJacket,	WEAR_BIT(WM_SlimTrousers) | WEAR_BIT(WM_CargoTrousers) | WEAR_BIT(WM_Skirt),	WEAR_WALKING,																WEAR_BIT(WH_Visor) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Headset),	30,		WEAR_BIT(WP_Rucksack),									15},
+	{WEAR_BIT(PDR_Work),													AGES_GROWN,								WEAR_GROWN,							14,		WT_Vest,			WEAR_BIT(WM_CargoTrousers) | WEAR_BIT(WM_WorkTrousers),						WEAR_BOOTS,																	WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_LampHelmet) | WEAR_BIT(WH_Cap),	75,		WEAR_BIT(WP_ToolRoll) | WEAR_BIT(WP_RadioPack),			45},
+	{WEAR_BIT(PDR_Street) | WEAR_BIT(PDR_Home),							AGES_ANY,								WEAR_ANYONE,						16,		WT_HoodedTop,		WEAR_TROUSERS | WEAR_BIT(WM_Shorts),										WEAR_BIT(WL_Trainers) | WEAR_BIT(WL_StrappedBoots),							WEAR_BIT(WH_Hood) | WEAR_BIT(WH_Cap) | WEAR_BIT(WH_Beanie),	50,		WEAR_BIT(WP_Rucksack) | WEAR_BIT(WP_CouriersBox),		30},
+	{WEAR_BIT(PDR_Work) | WEAR_BIT(PDR_Home) | WEAR_BIT(PDR_Street),		AGES_GROWN,								WEAR_GROWN,							14,		WT_WorkShirt,		WEAR_BIT(WM_WorkTrousers) | WEAR_BIT(WM_CargoTrousers),						WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_Cap) | WEAR_BIT(WH_Beanie) | WEAR_BIT(WH_Helmet),	45,		WEAR_BIT(WP_ToolRoll),									30},
+	{WEAR_BIT(PDR_Office),												AGES_GROWN,								WEAR_GROWN,							20,		WT_SuitJacket,		WEAR_BIT(WM_SuitTrousers),													WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Headset) | WEAR_BIT(WH_Visor),				15,		0,														0},
+	{WEAR_BIT(PDR_Office),												AGES_GROWN,								WEAR_WOMEN,							18,		WT_SuitJacket,		WEAR_BIT(WM_Skirt),															WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Headset),									15,		0,														0},
+	{WEAR_BIT(PDR_Street),												WEAR_BIT(AG_Teen) | WEAR_BIT(AG_Grown),	WEAR_GROWN,							7,		WT_CyberArm,		WEAR_BIT(WM_CargoTrousers) | WEAR_BIT(WM_SlimTrousers),						WEAR_BOOTS,																	WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Visor),				30,		0,														0},
+	{WEAR_BIT(PDR_Office) | WEAR_BIT(PDR_Home) | WEAR_BIT(PDR_Street),		AGES_GROWN,								WEAR_WOMEN,							18,		WT_Blouse,			WEAR_BIT(WM_Skirt) | WEAR_BIT(WM_SlimTrousers) | WEAR_BIT(WM_SuitTrousers),	WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Headset),									15,		0,														0},
+	{WEAR_BIT(PDR_Home),								AGES_ANY,								WEAR_ANYONE,						24,		WT_TShirt,			WEAR_BIT(WM_Shorts) | WEAR_BIT(WM_SlimTrousers),							WEAR_BIT(WL_Sandals) | WEAR_BIT(WL_Bare),									0,														0,		0,														0},
+	{WEAR_BIT(PDR_Bed),								AGES_ANY,								WEAR_ANYONE,						24,		WT_TShirt,			WEAR_BIT(WM_Shorts) | WEAR_BIT(WM_SlimTrousers),							WEAR_BIT(WL_Sandals) | WEAR_BIT(WL_Bare),									0,														0,		WEAR_BIT(WP_Blanket),									100},
+	{WEAR_BIT(PDR_Street),												AGES_ANY,								WEAR_ANYONE,						8,		WT_TShirt,			WEAR_BIT(WM_Shorts) | WEAR_TROUSERS,										WEAR_BIT(WL_Trainers) | WEAR_BIT(WL_Sandals),								WEAR_BIT(WH_Cap) | WEAR_BIT(WH_Headset),				35,		WEAR_BIT(WP_Rucksack),									20},
+	{WEAR_BIT(PDR_Street) | WEAR_BIT(PDR_Work) | WEAR_BIT(PDR_Office),		AGES_YOUNG,								WEAR_ANYONE,						26,		WT_SchoolBlazer,	WEAR_BIT(WM_SuitTrousers),													WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_Trainers),									WEAR_BIT(WH_SchoolCap),									40,		WEAR_BIT(WP_Rucksack),									70},
+	{WEAR_BIT(PDR_Street) | WEAR_BIT(PDR_Work) | WEAR_BIT(PDR_Office),		AGES_YOUNG,								WEAR_WOMEN | WEAR_CHILDREN,			20,		WT_SchoolBlazer,	WEAR_BIT(WM_Skirt),															WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_Trainers),									WEAR_BIT(WH_SchoolCap),									40,		WEAR_BIT(WP_Rucksack),									70},
+	{WEAR_BIT(PDR_Home) | WEAR_BIT(PDR_Street),							WEAR_BIT(AG_Old),						WEAR_GROWN,							50,		WT_Cardigan,		WEAR_BIT(WM_SuitTrousers) | WEAR_BIT(WM_SlimTrousers),						WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Cap) | WEAR_BIT(WH_Wrap),					35,		0,														0},
+	{WEAR_BIT(PDR_Home) | WEAR_BIT(PDR_Street),							AGES_GROWN,								WEAR_WOMEN,							10,		WT_Cardigan,		WEAR_BIT(WM_Skirt),															WEAR_BIT(WL_Shoes),															WEAR_BIT(WH_Wrap),										20,		0,														0},
+	{WEAR_BIT(PDR_Street),												AGES_GROWN,								WEAR_GROWN,							16,		WT_Coat,			WEAR_BIT(WM_Coat),															WEAR_BIT(WL_HeavyBoots) | WEAR_BIT(WL_Shoes),								WEAR_BIT(WH_Hood) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_GasMask) | WEAR_BIT(WH_Wrap),	45,	WEAR_BIT(WP_RadioPack) | WEAR_BIT(WP_Rucksack),	25},
+	{WEAR_BIT(PDR_Street) | WEAR_BIT(PDR_Home) | WEAR_BIT(PDR_Office),		AGES_ANY,								WEAR_WOMEN,							12,		WT_Dress,			WEAR_BIT(WM_Dress),															WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_StrappedBoots),							WEAR_BIT(WH_Wrap),										10,		0,														0},
+	{WEAR_BIT(PDR_Home),													AGES_GROWN,								WEAR_GROWN,							12,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_Sandals) | WEAR_BIT(WL_Bare),									0,														0,		0,														0},
+	{WEAR_BIT(PDR_Street),												AGES_GROWN,								WEAR_GROWN,							5,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_Sandals),														WEAR_BIT(WH_Wrap) | WEAR_BIT(WH_Hood),					80,		0,														0},
+	{WEAR_BIT(PDR_Work),													AGES_GROWN,								WEAR_GROWN,							26,		WT_BoilerSuit,		WEAR_BIT(WM_BoilerSuit),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_LampHelmet) | WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_GasMask),	85,	WEAR_BIT(WP_RadioPack) | WEAR_BIT(WP_ToolRoll),	45},
+	{WEAR_BIT(PDR_Work),													WEAR_BIT(AG_Grown),						WEAR_GROWN,							4,		WT_Armour,			WEAR_BIT(WM_Armour),														WEAR_BIT(WL_Armour),														WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_Visor),				100,	WEAR_BIT(WP_RadioPack),									25},
+	{WEAR_BIT(PDR_Wash),													AGES_ANY,								WEAR_CHILDREN,						1,		WT_TShirt,			WEAR_BIT(WM_Shorts),														WEAR_BIT(WL_Bare),															0,														0,		0,														0},
+	{WEAR_BIT(PDR_Wash),													WEAR_BIT(AG_Teen),						WEAR_GROWN,							1,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
+	{WEAR_BIT(PDR_Wash),													AGES_GROWN,								WEAR_GROWN,							1,		WT_Bare,			WEAR_BIT(WM_Towel),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
+	{WEAR_BIT(PDR_Bare),													AGES_GROWN,								WEAR_GROWN,							1,		WT_Bare,			WEAR_BIT(WM_Bare),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
 };
 
 
@@ -188,7 +188,7 @@ void MakePersonWear(SPersonWear* psDest, uint32 uiPerson, EPersonAge eAge, bool 
 	{
 		psDest->uiOwnHair = WH_ShortHair;
 	}
-	DressPerson(psDest, uiPerson, eAge, DR_Street);
+	DressPerson(psDest, uiPerson, eAge, PDR_Street);
 }
 
 
@@ -223,7 +223,7 @@ void DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonD
 	if (psPicked == NULL)
 	{
 		//Nobody who isn't grown has nothing on.
-		DressPerson(psWear, uiPerson, eAge, (eDress == DR_Street) ? DR_Home : DR_Street);
+		DressPerson(psWear, uiPerson, eAge, (eDress == PDR_Street) ? PDR_Home : PDR_Street);
 		return;
 	}
 
@@ -245,6 +245,41 @@ void DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonD
 		psWear->auiCloths[PS_Head] = psWear->auiCloths[PS_Top];
 	}
 	psWear->auiCloths[PS_Legs] = psWear->auiCloths[PS_Middle];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone would wear a style with a top for something.  For PS_Top it's the top itself that's asked about.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsWornFor(EPersonDress eDress, EPersonAge eAge, uint8 uiBuild, uint8 uiTop, EPersonSlot eSlot, uint8 uiStyle)
+{
+	const SOutfit*	psOutfit;
+	uint32			uiStyles;
+	size			ui;
+
+	for (ui = 0; ui < sizeof(gasOutfits) / sizeof(SOutfit); ui++)
+	{
+		psOutfit = &gasOutfits[ui];
+		if ((psOutfit->uiTop != uiTop) || ((psOutfit->uiDresses & WEAR_BIT(eDress)) == 0) || ((psOutfit->uiAges & WEAR_BIT(eAge)) == 0) || ((psOutfit->uiBuilds & WEAR_BIT(uiBuild)) == 0))
+		{
+			continue;
+		}
+		switch (eSlot)
+		{
+		case PS_Legs:	uiStyles = psOutfit->uiLegs;	break;
+		case PS_Middle:	uiStyles = psOutfit->uiMiddles;	break;
+		case PS_Pack:	uiStyles = psOutfit->uiPacks;	break;
+		case PS_Head:	uiStyles = psOutfit->uiHeads;	break;
+		default:		uiStyles = WEAR_BIT(uiTop);		break;
+		}
+		if ((uiStyles & WEAR_BIT(uiStyle)) != 0)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 

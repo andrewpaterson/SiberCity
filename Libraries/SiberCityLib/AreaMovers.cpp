@@ -179,29 +179,35 @@ void CAreaMovers::AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Everyone who's walking in the area.
+// Everyone who can be seen in the area: out of doors, and in the rooms of the storeys it shows.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
 {
+	CCityBehaviour*	pcPeople;
 	SAreaMover		sMover;
-	SCityPerson*	psPerson;
+	SPersonShown	sPerson;
 	SPersonPicture*	psPicture;
 	SInt32Vec2		sFeet;
-	size			ui;
+	uint16			uiWho;
 
+	pcPeople = pcSimulation->GetBehaviour();
+	pcPeople->SetShown(pArea->GetMiddle(), pArea->GetDepths()->GetWidth() / CELL_HALF_WIDTH + pArea->GetDepths()->GetHeight() / CELL_HALF_HEIGHT);
 	mcPeople.Restart();
-	for (ui = 0; ui < pcSimulation->NumPeople(); ui++)
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		psPerson = pcSimulation->GetPerson(ui);
-		if (!psPerson->asWay.IsEmpty() && IsNear(pArea, psPerson->sPlace))
+		if (!pcPeople->GetWalkers()->IsShown(pcPeople->GetPlace(uiWho)) && !pcPeople->GetWalkers()->IsSeen(uiWho))
 		{
-			sFeet = GetMoverPlace(pArea, psPerson->sPlace);
-			psPicture = mcPeople.Draw(&psPerson->sWear, PO_Walking, psPerson->uiFacing, psPerson->uiWalked / PERSON_FRAME_UNITS);
+			continue;
+		}
+		if (pcPeople->GetShown(uiWho, &sPerson) && !sPerson.bBaby && (sPerson.iStorey * LEVELS_IN_STOREY < pArea->GetLevels()) && IsNear(pArea, sPerson.sPlace))
+		{
+			sFeet = GetMoverPlace(pArea, sPerson.sPlace);
+			psPicture = mcPeople.Draw(sPerson.psWear, sPerson.ePose, sPerson.uiFacing, sPerson.uiWalked / PERSON_FRAME_UNITS);
 			sMover.pcPicture = &psPicture->cColours;
 			sMover.pcDepths = &psPicture->cDepths;
 			sMover.sCorner.Init(sFeet.x - PERSON_FEET_X, sFeet.y - PERSON_FEET_Y);
-			sMover.iDepth = psPerson->sPlace.x + psPerson->sPlace.y;
+			sMover.iDepth = sPerson.sPlace.x + sPerson.sPlace.y;
 			AddMover(pArea, &sMover);
 		}
 	}

@@ -34,6 +34,9 @@
     <Filter Include="Source\Props">
       <UniqueIdentifier>{74719763-fab3-48c2-8ac7-2557dedcd0a9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Indoors">
+      <UniqueIdentifier>{48d1c224-6daa-403c-8698-703cbf20279b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestBuildingBuilder.cpp">
@@ -59,6 +62,9 @@
     </ClCompile>
     <ClCompile Include="TestCityGrid.cpp">
       <Filter>Source\Grid</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCityHomes.cpp">
+      <Filter>Source\Indoors</Filter>
     </ClCompile>
     <ClCompile Include="TestCityLayout.cpp">
       <Filter>Source\Layout</Filter>

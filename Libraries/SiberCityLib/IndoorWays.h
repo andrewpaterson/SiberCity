@@ -83,6 +83,8 @@ public:
 	SRoomWay*		GetRoomWay(size uiRoom);
 	uint16			GetRoomAt(SPlace sPlace);
 	uint16			GetDoorOf(SPlace sPlace);
+	uint16			GetLotOf(SPlace sPlace);
+	bool			IsSameLot(SPlace sOne, SPlace sOther);
 	size			NumNoWay(void) const;
 
 	bool			FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);

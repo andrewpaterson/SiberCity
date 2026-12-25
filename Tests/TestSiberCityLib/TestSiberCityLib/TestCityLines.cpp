@@ -24,6 +24,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/GroundMaker.h"
 #include "SiberCityLib/LinePlanner.h"
+#include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 
 
@@ -174,7 +175,7 @@ void TestLinesBuilt(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestMotorwayTraffic(CCityMaker* pcMaker)
 {
-	CCitySimulation			cSimulation;
+	Ptr<CCitySimulation>	pSimulation;
 	CCityTraffic*			pcTraffic;
 	CArrayTemplate<uint16>	auiLanes;
 	SCityVehicle*			psVehicle;
@@ -192,9 +193,8 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 	int32					iIs;
 	int64					iSpeed;
 
-	cSimulation.Init();
-	cSimulation.Make(pcMaker, 8 * 60, 1);
-	pcTraffic = cSimulation.GetTraffic();
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 1);
+	pcTraffic = pSimulation->GetTraffic();
 	memset(aiLanes, 0, sizeof(aiLanes));
 	for (ui = 0; ui < pcTraffic->NumLanes(); ui++)
 	{
@@ -219,7 +219,7 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 	iSpeed = 0;
 	for (iTick = 0; iTick < TEST_MOTORWAY_TICKS; iTick++)
 	{
-		cSimulation.Tick();
+		pSimulation->Tick();
 		for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 		{
 			psVehicle = pcTraffic->GetVehicle(ui);
@@ -248,7 +248,7 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 	AssertTrue(iSpeed / iSeen > 150);
 	AssertTrue(iStanding * 20 < iSeen);
 	auiLanes.Kill();
-	cSimulation.Kill();
+	pSimulation = NULL;
 }
 
 
@@ -260,7 +260,7 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestTrains(CCityMaker* pcMaker)
 {
-	CCitySimulation	cSimulation;
+	Ptr<CCitySimulation>	pSimulation;
 	CCityRailway*	pcRailway;
 	SCityTrain*		psTrain;
 	SCityTrain*		psOther;
@@ -284,9 +284,8 @@ void TestTrains(CCityMaker* pcMaker)
 	int32			iTick;
 	int32			iPart;
 
-	cSimulation.Init();
-	cSimulation.Make(pcMaker, 8 * 60, 1, 0);
-	pcRailway = cSimulation.GetRailway();
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 1, 0);
+	pcRailway = pSimulation->GetRailway();
 	uiStations = pcMaker->mcLayout.GetStations()->NumElements();
 	AssertSize(2 * TRAINS_EACH_WAY, pcRailway->NumTrains());
 
@@ -299,7 +298,7 @@ void TestTrains(CCityMaker* pcMaker)
 	iParts = 0;
 	for (iTick = 0; iTick < TEST_TRAINS_TICKS; iTick++)
 	{
-		cSimulation.Tick();
+		pSimulation->Tick();
 		for (ui = 0; ui < pcRailway->NumTrains(); ui++)
 		{
 			psTrain = pcRailway->GetTrain(ui);
@@ -350,7 +349,7 @@ void TestTrains(CCityMaker* pcMaker)
 		AssertTrue(aiStops[ui] >= (int32)uiStations);
 		AssertTrue(aiAway[ui] > 0);
 	}
-	cSimulation.Kill();
+	pSimulation = NULL;
 }
 
 
@@ -363,6 +362,7 @@ void TestCityLines(void)
 	CCityMaker	cMaker;
 
 	BeginTests();
+	ObjectsInit();
 
 	TestLinesPlanned();
 
@@ -373,5 +373,6 @@ void TestCityLines(void)
 	TestTrains(&cMaker);
 	cMaker.Kill();
 
+	ObjectsKill(false);
 	TestStatistics();
 }

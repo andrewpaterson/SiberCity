@@ -1,0 +1,214 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "ProceduralLib/CreatureNeeds.h"
+#include "HomeTables.h"
+#include "PeoplePlan.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePlan::Init(void)
+{
+	mpcHomes = NULL;
+	mcRandom.Init(0);
+	masPeople.Init();
+	masHouseholds.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePlan::Kill(void)
+{
+	masHouseholds.Kill();
+	masPeople.Kill();
+	mcRandom.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// No more people than uiMost: if there are homes for more, more of the homes are empty.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePlan::Make(CCityHomes* pcHomes, uint32 uiSeed, size uiMost)
+{
+	size	uiBeds;
+	size	ui;
+	int32	iLived;		//In 10000 homes.
+
+	Kill();
+	Init();
+	mpcHomes = pcHomes;
+	mcRandom.Kill();
+	mcRandom.Init(uiSeed + 77);
+	uiBeds = 0;
+	for (ui = 0; ui < pcHomes->NumDwellings(); ui++)
+	{
+		uiBeds += (size)pcHomes->GetArea(ui)->uiBeds + pcHomes->GetArea(ui)->uiCots;
+	}
+	iLived = 100 * (100 - HOMES_EMPTY);
+	iLived = (uiBeds > uiMost) ? (int32)((int64)iLived * (int64)uiMost / (int64)uiBeds) : iLived;
+	for (ui = 0; ui < pcHomes->NumDwellings(); ui++)
+	{
+		uiBeds = (size)pcHomes->GetArea(ui)->uiBeds + pcHomes->GetArea(ui)->uiCots;
+		if ((mcRandom.Next(0, 9999) < iLived) && (masPeople.NumElements() + uiBeds <= uiMost))
+		{
+			AddHousehold((uint16)ui);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CPeoplePlan::NumPeople(void) const { return masPeople.NumElements(); }
+size CPeoplePlan::NumHouseholds(void) const { return masHouseholds.NumElements(); }
+SPlannedPerson* CPeoplePlan::GetPerson(size uiPerson) { return masPeople.Get(uiPerson); }
+SPlannedHousehold* CPeoplePlan::GetHousehold(size uiHousehold) { return masHouseholds.Get(uiHousehold); }
+bool CPeoplePlan::IsLikely(int32 iPercent) { return mcRandom.Next(0, 99) < iPercent; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePlan::AddPerson(SPlannedHousehold* psHousehold, uint8 uiAge, bool bWoman)
+{
+	SPlannedPerson*	psPerson;
+
+	psPerson = masPeople.Add();
+	psPerson->uiAge = uiAge;
+	psPerson->bWoman = bWoman;
+	switch (uiAge)
+	{
+	case CAG_Baby:	psPerson->uiYears = (uint8)mcRandom.Next(0, 2);		break;
+	case CAG_Child:	psPerson->uiYears = (uint8)mcRandom.Next(5, 12);	break;
+	case CAG_Teen:	psPerson->uiYears = (uint8)mcRandom.Next(13, 17);	break;
+	case CAG_Grown:	psPerson->uiYears = (uint8)mcRandom.Next(19, 62);	break;
+	default:		psPerson->uiYears = (uint8)mcRandom.Next(66, 88);	break;
+	}
+	psHousehold->uiPeople++;
+	psHousehold->uiGrown = (uint8)(psHousehold->uiGrown + ((uiAge == CAG_Grown) ? 1 : 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePlan::AddHousehold(uint16 uiDwelling)
+{
+	const SHomeTerms*	psTerms;
+	SPlannedHousehold	sHousehold;
+	SHomeArea*			psArea;
+	int32				iRent;
+	int32				i;
+
+	psArea = mpcHomes->GetArea(uiDwelling);
+	psTerms = &gasHomeTerms[psArea->uiKind];
+	iRent = psTerms->uiRent * (psTerms->bEachBed ? psArea->uiBeds : 1);
+	sHousehold.uiDwelling = uiDwelling;
+	sHousehold.uiFirst = (uint16)masPeople.NumElements();
+	sHousehold.uiPeople = 0;
+	sHousehold.uiGrown = 0;
+	sHousehold.bPartners = false;
+	sHousehold.bFlatmates = false;
+	sHousehold.iMoney = psTerms->uiMoneyLeast + mcRandom.Next(0, iRent * psTerms->uiWeeksMoney) + mcRandom.Next(0, 60);
+	if ((psArea->uiBeds == 1) && (psArea->uiCots == 0))
+	{
+		AddPerson(&sHousehold, (uint8)((!IsSleepersKind(psArea->uiKind) && (psArea->uiKind != HK_Caretaker) && IsLikely(14)) ? CAG_Old : CAG_Grown), IsLikely(50));
+	}
+	else if ((psArea->uiKind == HK_SharedFlat) || ((psArea->uiKind == HK_Shack) && IsLikely(35)))
+	{
+		sHousehold.bFlatmates = true;
+		for (i = 0; i < psArea->uiBeds; i++)
+		{
+			if ((i == 0) || IsLikely(93))
+			{
+				AddPerson(&sHousehold, CAG_Grown, IsLikely(50));
+			}
+		}
+	}
+	else
+	{
+		AddFamily(&sHousehold, psArea);
+	}
+	masHouseholds.Add(&sHousehold);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One or two who are grown, or a couple who are old, and those who'd be with them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePlan::AddFamily(SPlannedHousehold* psHousehold, SHomeArea* psArea)
+{
+	int32	iBeds;
+	bool	bWoman;
+
+	iBeds = psArea->uiBeds;
+	bWoman = IsLikely(50);
+	if ((iBeds == 2) && (psArea->uiCots == 0) && IsLikely(22))
+	{
+		AddPerson(psHousehold, CAG_Old, bWoman);
+		AddPerson(psHousehold, CAG_Old, !bWoman);
+		psHousehold->bPartners = true;
+		return;
+	}
+	AddPerson(psHousehold, CAG_Grown, bWoman);
+	iBeds--;
+	if ((iBeds > 0) && IsLikely(76))
+	{
+		AddPerson(psHousehold, CAG_Grown, IsLikely(8) ? bWoman : !bWoman);
+		psHousehold->bPartners = true;
+		iBeds--;
+	}
+	if ((iBeds > 1) && IsLikely(25))
+	{
+		AddPerson(psHousehold, CAG_Old, IsLikely(60));
+		iBeds--;
+	}
+	for (; iBeds > 0; iBeds--)
+	{
+		if (IsLikely(90))
+		{
+			AddPerson(psHousehold, (uint8)(IsLikely(62) ? CAG_Child : CAG_Teen), IsLikely(50));
+		}
+	}
+	if ((psArea->uiCots > 0) && IsLikely(85))
+	{
+		AddPerson(psHousehold, CAG_Baby, IsLikely(50));
+	}
+}

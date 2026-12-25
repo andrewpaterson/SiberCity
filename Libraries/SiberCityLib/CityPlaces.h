@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_PLACES_H__
 #include "ProceduralLib/BehaviourPlace.h"
 #include "BaseLib/Int32Vec2.h"
+#include "CityFormat.h"
 
 
 //How behaviour's places are the city's: a fine cell, and a storey over the ground's.  Behaviour never looks into one.
@@ -33,6 +34,7 @@ SPlace		MakeCityPlace(SInt32Vec2 sFine, int32 iStorey);
 SInt32Vec2	GetPlaceFine(SPlace sPlace);
 SInt32Vec2	GetPlaceCell(SPlace sPlace);
 int32		GetPlaceStorey(SPlace sPlace);
+SPlace		GetInsideOf(const SCityLot* psLot);
 
 
 #endif // __CITY_PLACES_H__

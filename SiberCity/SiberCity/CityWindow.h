@@ -73,9 +73,9 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCityMaker					mcMaker;		//These four aren't objects.
+	CCityMaker					mcMaker;		//This and the store, the movers and the changes aren't objects.
 	CPictureStore				mcStore;
-	CCitySimulation				mcSimulation;
+	Ptr<CCitySimulation>		mpSimulation;	//NULL until there's a city.
 	CAreaMovers					mcMovers;
 	CAreaChanges					mcChanges;
 	Ptr<CWindow>				mpWindow;

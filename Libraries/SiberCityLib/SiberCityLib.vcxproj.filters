@@ -78,6 +78,9 @@
     <ClCompile Include="CityArea.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="CityBehaviour.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityFile.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>
@@ -86,6 +89,9 @@
     </ClCompile>
     <ClCompile Include="CityGrid.cpp">
       <Filter>Source\Grid</Filter>
+    </ClCompile>
+    <ClCompile Include="CityHomes.cpp">
+      <Filter>Source\Indoors</Filter>
     </ClCompile>
     <ClCompile Include="CityLayout.cpp">
       <Filter>Source\Layout</Filter>
@@ -120,6 +126,9 @@
     <ClCompile Include="CityTraffic.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityWalkers.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CliffPatterns.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
@@ -147,6 +156,9 @@
     <ClCompile Include="Guide.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="HomeTables.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="IndoorWays.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
@@ -162,10 +174,19 @@
     <ClCompile Include="LinePlanner.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="PeopleNames.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="PeoplePictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="PeoplePlan.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="PeopleTables.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonClothes.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="PersonParts.cpp">
@@ -215,6 +236,9 @@
     </ClCompile>
     <ClCompile Include="RoomPlanner.cpp">
       <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomSpots.cpp">
+      <Filter>Source\Indoors</Filter>
     </ClCompile>
     <ClCompile Include="StreetBuilder.cpp">
       <Filter>Source\Building</Filter>
@@ -272,6 +296,9 @@
     <ClInclude Include="CityArea.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
+    <ClInclude Include="CityBehaviour.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="CityFile.h">
       <Filter>Source\Grid</Filter>
     </ClInclude>
@@ -280,6 +307,9 @@
     </ClInclude>
     <ClInclude Include="CityGrid.h">
       <Filter>Source\Grid</Filter>
+    </ClInclude>
+    <ClInclude Include="CityHomes.h">
+      <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="CityLayout.h">
       <Filter>Source\Layout</Filter>
@@ -314,6 +344,9 @@
     <ClInclude Include="CityTraffic.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="CityWalkers.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="CliffPatterns.h">
       <Filter>Source\Ground</Filter>
     </ClInclude>
@@ -341,6 +374,9 @@
     <ClInclude Include="Guide.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
+    <ClInclude Include="HomeTables.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="IndoorWays.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>
@@ -356,10 +392,19 @@
     <ClInclude Include="LinePlanner.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
+    <ClInclude Include="PeopleNames.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
     <ClInclude Include="PeoplePictures.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
+    <ClInclude Include="PeoplePlan.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="PeopleTables.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonClothes.h">
       <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="PersonParts.h">
@@ -412,6 +457,9 @@
     </ClInclude>
     <ClInclude Include="RoomPlanner.h">
       <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomSpots.h">
+      <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="StreetBuilder.h">
       <Filter>Source\Building</Filter>

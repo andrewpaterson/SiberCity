@@ -76,3 +76,13 @@ int32 GetPlaceStorey(SPlace sPlace)
 	return sPlace.uiHigh >> (2 * CITY_PLACE_BITS - 16);
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Inside a lot's building that can't be gone into yet: it's by its door that they're near anyone.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace GetInsideOf(const SCityLot* psLot)
+{
+	return MakeCityPlace(SInt32Vec2(psLot->uiDoorX * PATTERN_SIZE + PATTERN_SIZE / 2, psLot->uiDoorY * PATTERN_SIZE + PATTERN_SIZE / 2), CITY_PLACE_INSIDE);
+}
