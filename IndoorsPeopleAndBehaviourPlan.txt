@@ -257,7 +257,7 @@ city works.
 Ages are fixed for now (you, 2026-12-25): nobody is born, grows up or dies. Each person's date of birth is kept, so that
 growing older can come later.
 
-How they're drawn (mine, to be agreed):
+How they're drawn (mine, agreed by you 2026-12-25):
 
 - A baby isn't a person made of parts. It's a small picture that's carried in the arms, with the carer's hands forward;
   worn in a sling, which is a pack on the front; pushed in a pram; or lying in a cot.
