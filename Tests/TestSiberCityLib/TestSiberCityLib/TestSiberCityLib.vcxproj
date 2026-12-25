@@ -94,6 +94,7 @@
     <ClCompile Include="TestPropPictures.cpp" />
     <ClCompile Include="TestPropGroups.cpp" />
     <ClCompile Include="TestProps.cpp" />
+    <ClCompile Include="TestRoomFurnisher.cpp" />
     <ClCompile Include="TestRoomParts.cpp" />
     <ClCompile Include="TestVehicleColours.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />

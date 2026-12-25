@@ -39,11 +39,13 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 {
 	SInt32Vec2	sNorth;
 	SInt32Vec2	sPlace;
+	SInt32Vec2	sProp;
 	size		uiPicture;
 	size		uiPart;
 	size		uiProps;
 	SCityProp*	psProp;
 	bool		bThing;
+	bool		bCell;
 	bool		bCut;
 	int32		x;
 	int32		y;
@@ -58,25 +60,31 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 		{
 			for (z = 0; z < pcGrid->GetGroundLevel(x, y) + pArea->GetLevels(); z++)
 			{
-				if ((z >= pcGrid->GetLevels(x, y)) || !pcStore->FindShownCell(x, y, z, &uiPicture, &sPlace))
-				{
-					pcStore->DrawProps(pcDest, sNorth.x, sNorth.y, x, y, z);
-					continue;
-				}
-
 				//A room that's looked down into has its walls cut low, and those that are near go over what's in it.
-				bCut = ((pArea->GetLevels() & 1) == 1) && (z == pcGrid->GetGroundLevel(x, y) + pArea->GetLevels() - 1) && (z + 1 < pcGrid->GetLevels(x, y)) && (pcGrid->GetPattern(x, y, z + 1).uiPattern != PATTERN_AIR);
+				bCell = (z < pcGrid->GetLevels(x, y)) && pcStore->FindShownCell(x, y, z, &uiPicture, &sPlace);
+				bCut = bCell && ((pArea->GetLevels() & 1) == 1) && (z == pcGrid->GetGroundLevel(x, y) + pArea->GetLevels() - 1) && (z + 1 < pcGrid->GetLevels(x, y)) && (pcGrid->GetPattern(x, y, z + 1).uiPattern != PATTERN_AIR);
 				uiPart = uiPicture;
 				bCut = bCut && pcStore->FindPart(&uiPart, RP_Cut);
-				pcDest->Draw(pcStore->Get(bCut ? uiPart : uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
-				pcStore->DrawProps(pcDest, sNorth.x, sNorth.y, x, y, z);
+				if (bCell)
+				{
+					pcDest->Draw(pcStore->Get(bCut ? uiPart : uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
+				}
+
 				bThing = false;
 				for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 				{
-					bThing = bThing || (psProp->uiLevel == z);
+					if (psProp->uiLevel == z)
+					{
+						bThing = true;
+						if (!pArea->IsPropCut(x, y, psProp))
+						{
+							pcStore->FindProp(x, y, psProp, &uiPart, &sProp);
+							pcDest->Draw(pcStore->Get(uiPart), sNorth.x + sProp.x, sNorth.y + sProp.y);
+						}
+					}
 					psProp++;
 				}
-				if (bThing && pcStore->FindPart(&uiPicture, bCut ? RP_CutFront : RP_Front))
+				if (bCell && bThing && pcStore->FindPart(&uiPicture, bCut ? RP_CutFront : RP_Front))
 				{
 					pcDest->Draw(pcStore->Get(uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
 				}

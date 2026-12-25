@@ -44,7 +44,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>]
 //    [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]
-//    [--map <file>] [--rooms <x,y,storey>]
+//    [--map <file>] [--rooms <x,y,storey>] [--homes <of each kind>]
 //
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  Kinds are every kind of building side by side,
 //and not a city.  With a folder of pictures, the finished ones
@@ -62,10 +62,12 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //--map saves the whole city from above as a .png, coloured by what each lot is for, two pixels to a game cell.
 //
+//--homes writes out where a few of each kind of home are, as --rooms has them.
+//
 //--rooms writes out the plan of a storey of the building a game cell is in.  Storey 0 is the ground's.
 #define MAKE_CITY_MAP_SCALE		2
 #define MAKE_CITY_VIEW_TICKS	2		//Between two pictures: 10 a second.
-#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>] [--map <file>] [--rooms <x,y,storey>]\n"
+#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>] [--map <file>] [--rooms <x,y,storey>] [--homes <of each kind>]\n"
 
 
 struct SMakeCityOptions
@@ -87,6 +89,7 @@ struct SMakeCityOptions
 	int32		iMinute;
 	const char*	szMap;
 	bool		bRooms;
+	int32		iHomes;		//Of each kind, to say where they are.
 	SInt32Vec2	sRooms;
 	int32		iStorey;
 };
@@ -119,6 +122,7 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	psOptions->iMinute = 8 * 60;
 	psOptions->szMap = NULL;
 	psOptions->bRooms = false;
+	psOptions->iHomes = 0;
 	for (i = 1; i + 1 < argc; i += 2)
 	{
 		if (strcmp(argv[i], "--seed") == 0)
@@ -167,6 +171,10 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 		else if (strcmp(argv[i], "--map") == 0)
 		{
 			psOptions->szMap = argv[i + 1];
+		}
+		else if (strcmp(argv[i], "--homes") == 0)
+		{
+			psOptions->iHomes = atoi(argv[i + 1]);
 		}
 		else if ((strcmp(argv[i], "--rooms") == 0) && (sscanf(argv[i + 1], "%d,%d,%d", &x, &y, &iStorey) == 3))
 		{
@@ -335,6 +343,36 @@ static bool PrintRooms(CCityMaker* pcMaker, SMakeCityOptions* psOptions)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The middle of the first room of each.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PrintHomes(CCityMaker* pcMaker, int32 iMost)
+{
+	SCityHome*	psHome;
+	SCityRoom*	psRoom;
+	size		ui;
+	int32		iKind;
+	int32		iFound;
+
+	for (iKind = HK_None + 1; iKind < HK_Max; iKind++)
+	{
+		iFound = 0;
+		for (ui = 0; (ui < pcMaker->mcRooms.NumHomes()) && (iFound < iMost); ui++)
+		{
+			psHome = pcMaker->mcRooms.GetHome(ui);
+			if (psHome->uiKind == iKind)
+			{
+				psRoom = pcMaker->mcRooms.GetRoom(psHome->uiFirstRoom);
+				printf("%s: %d,%d,%d\n", gaszHomeNames[iKind], (int)(psRoom->uiX + psRoom->uiWidth / 2), (int)(psRoom->uiY + psRoom->uiDepth / 2), (int)psRoom->uiStorey);
+				iFound++;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool MakeCity(SMakeCityOptions* psOptions)
@@ -383,6 +421,10 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	if (bResult && psOptions->bView)
 	{
 		bResult = SaveView(&cMaker, &cStore, psOptions);
+	}
+	if (bResult)
+	{
+		PrintHomes(&cMaker, psOptions->iHomes);
 	}
 	if (bResult && psOptions->bRooms)
 	{

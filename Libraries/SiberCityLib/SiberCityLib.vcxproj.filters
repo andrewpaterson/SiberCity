@@ -183,6 +183,12 @@
     <ClCompile Include="RoadGraph.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="RoomFloor.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="RoomFurnisher.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="RoomParts.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -358,6 +364,12 @@
     </ClInclude>
     <ClInclude Include="RoadGraph.h">
       <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomFloor.h">
+      <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomFurnisher.h">
+      <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="RoomParts.h">
       <Filter>Source\Pictures</Filter>

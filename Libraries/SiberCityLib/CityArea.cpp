@@ -193,6 +193,47 @@ void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether a level is the lower one of a storey that's looked down into:
+// the highest that's shown, with more over it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsCut(int32 x, int32 y, int32 iLevel)
+{
+	return ((miLevels % LEVELS_IN_STOREY) == 1) && (iLevel == mpcGrid->GetGroundLevel(x, y) + miLevels - 1) && (mpcGrid->GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something hangs on the outside of a wall that's been cut off low
+// and so isn't shown.  A balcony still is, as it's below that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
+{
+	SInt32Vec2	sWall;
+	size		uiPicture;
+	int32		iUp;
+	int32		iLevel;
+
+	if (((psProp->uiProp < PR_Sign) && !IsHung(psProp->uiProp)) || ((psProp->uiProp >= PR_Balcony) && (psProp->uiProp < PR_WallCooler)))
+	{
+		return false;
+	}
+	sWall = GetSideStep((ECitySide)(psProp->uiPlace >> PROP_TURN_SHIFT));
+	sWall.Init(x + sWall.x, y + sWall.y);
+	if ((sWall.x < 0) || (sWall.y < 0) || (sWall.x >= mpcGrid->GetWidth()) || (sWall.y >= mpcGrid->GetDepth()))
+	{
+		return false;
+	}
+	iLevel = mpcGrid->GetGroundLevel(sWall.x, sWall.y) + miLevels - 1;
+	iUp = mpcGrid->GetPropPlace(x, y, psProp).z - mpcGrid->GetGroundHeight(sWall.x, sWall.y) - (miLevels - 1) * PATTERN_SIZE;
+	return (iUp >= 0) && IsCut(sWall.x, sWall.y, iLevel) && mpcStore->FindShownCell(sWall.x, sWall.y, iLevel, &uiPicture, &sWall) && mpcStore->FindPart(&uiPicture, RP_Cut);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Sprites for the levels of a column that are on the image, from its
 // foundation up, and for what stands on each.  The levels shown are those
 // from the ground.  What hangs on a building's wall is over the top of a
@@ -228,16 +269,19 @@ void CCityArea::AddColumn(int32 x, int32 y)
 			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
 			sFront = sPlace;
 			uiFront = uiPicture;
-			bCut = (iLevel == iLevels - 1) && ((miLevels % LEVELS_IN_STOREY) == 1) && (mpcGrid->GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR) && mpcStore->FindPart(&uiPicture, RP_Cut);
+			bCut = IsCut(x, y, iLevel) && mpcStore->FindPart(&uiPicture, RP_Cut);
 			bFront = (uiProps > 0) && (psProp->uiLevel == iLevel) && mpcStore->FindPart(&uiFront, bCut ? RP_CutFront : RP_Front);
 			AddPicture(uiPicture, sPlace, (x + y) * PATTERN_SIZE * DEPTH_UNITS, sCell);
 		}
 		while ((uiProps > 0) && (psProp->uiLevel == iLevel))
 		{
-			mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
-			sFine = mpcGrid->GetPropPlace(x, y, psProp);
-			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
-			AddPicture(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sCell);
+			if (!IsPropCut(x, y, psProp))
+			{
+				mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
+				sFine = mpcGrid->GetPropPlace(x, y, psProp);
+				sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
+				AddPicture(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sCell);
+			}
 			psProp++;
 			uiProps--;
 		}

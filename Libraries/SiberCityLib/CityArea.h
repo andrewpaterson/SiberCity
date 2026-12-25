@@ -83,8 +83,10 @@ public:
 	size			NumShown(void) const;
 	SAreaPicture*	GetShown(size uiShown);
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
+	bool			IsPropCut(int32 x, int32 y, const SCityProp* psProp);
 
 protected:
+	bool			IsCut(int32 x, int32 y, int32 iLevel);
 	void			AddColumn(int32 x, int32 y);
 	void			AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
 	Ptr<CImageCel>	GetCel(size uiPicture);

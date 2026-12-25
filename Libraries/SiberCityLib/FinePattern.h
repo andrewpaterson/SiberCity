@@ -54,6 +54,7 @@ size		GetFineIndex(int32 x, int32 y, int32 z);
 void		ClearPattern(SFinePattern* psPattern);
 void		FillPattern(SFinePattern* psPattern, int32 iLeft, int32 iTop, int32 iBottom, int32 iRight, int32 iFar, int32 iHigh, uint16 uiKind);
 void		FillSide(SFinePattern* psPattern, ECitySide eSide, int32 iFrom, int32 iTo, int32 iIn, int32 iInTo, int32 iBottom, int32 iHigh, uint16 uiKind);
+void		GetSidePlace(int32 iSide, int32 iAlong, int32 iIn, int32* px, int32* py);
 void		TurnPattern(SFinePattern* psDest, const SFinePattern* psSource, uint8 uiTurn);
 uint16		GetTurnedKind(const SFinePattern* psPattern, uint8 uiTurn, int32 x, int32 y, int32 z);
 bool		IsPatternEmpty(const SFinePattern* psPattern);

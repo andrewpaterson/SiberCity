@@ -702,7 +702,13 @@ What follows from the list (mine, agreed by you 2026-12-25):
   - Seed 1 has 13,000 rooms and 4,500 homes for 15,000 people, by how many beds there are and not by the floor.
   - Windows are lit a room at a time.
   - `MakeCity --rooms x,y,storey` writes out a storey's plan in letters.
-- B2. What stands in each kind of room, placed by the room and not in rows across the storey.
+- B2. What stands in each kind of room, placed by the room and not in rows across the storey. Built for homes 2026-12-25:
+  - `CRoomFurnisher` has a table of what each kind of room in each kind of home has. A thing goes against a wall, in a
+    corner, beside or facing the last one, out in the middle, or drawn up to a table or a desk.
+  - `CRoomFloor` is a room's floor a fine cell at a time, and says where someone can stand and what they can walk to.
+    Nothing is put where it would shut off a door or anything that's used.
+  - A home is for as many as its beds sleep, once they've been put in it.
+  - Seed 1 has about 60,000 things in its homes, and 73 kinds of them are new.
 - B3. A game cell with a wall on a near side has no props now, as the floor and the wall are one picture and a prop
   would be drawn over the wall. Rooms make many more of those cells. Such a picture is cut into a back and a front, with
   nothing painted again. Built 2026-12-25 (`RoomParts`): the walls nearest whoever's looking are drawn again over what
@@ -711,7 +717,9 @@ What follows from the list (mine, agreed by you 2026-12-25):
 - B4. Inside walls and floors painted, a few pieces for each kind of building, as was done outdoors.
 - B5. Indoor props: the desks, chairs, bunks, shelves and machines there are, painted, and new ones for the new rooms.
   Bulky mid-70s electronics matter most here: terminals, mainframes, tape drives, printers. Made as the outdoor ones
-  were, from the models in `scripts/propmodels`, each painted from a guide for 1 generation.
+  were, from the models in `scripts/propmodels`, each painted from a guide for 1 generation. Homes' are done 2026-12-25
+  (`homes.py`): 7 generations for all of them, as a sheet has up to 17 things on it. The city's file is version 14, as the
+  numbers of what hangs on walls have moved.
 
 Part C: people, the star of the project (you, 2026-12-25)
 ---------------------------------------------------------

@@ -108,6 +108,9 @@
     <ClCompile Include="TestProps.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="TestRoomFurnisher.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestRoomParts.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>

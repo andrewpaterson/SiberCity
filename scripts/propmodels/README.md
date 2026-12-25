@@ -8,6 +8,7 @@ of its turns, in `Pictures/Props`. It needs nothing but Python 3.
 |---|---|
 | `iso.py` | The solids, what cells they fill, and how they look from the city's side |
 | `roofs.py`, `yards.py`, `lines.py` | The models: roofs, then streets, alleys and yards, and what's pasted on walls, then what's by the canal, the railway and the motorway |
+| `homes.py` | The models of what stands in the rooms people live in |
 | `models.py` | Makes every model, and writes `PropBoxes.cpp` and the props' numbers in `Props.h` |
 | `pictures.py` | Guides to paint, and the finished sheets, with as much of a painting over the model as looks right |
 | `train.py` | The railway's trains, all twelve ways round: `Pictures/Vehicles/train ....png` |

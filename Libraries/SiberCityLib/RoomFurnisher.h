@@ -1,0 +1,127 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __ROOM_FURNISHER_H__
+#define __ROOM_FURNISHER_H__
+#include "BaseLib/StdRandom.h"
+#include "RoomFloor.h"
+
+
+//How a thing is put in a room.
+enum EFurnishing
+{
+	FU_Wall,		//Its back to a wall.
+	FU_Corner,		//The same, and in a corner if there's one free.
+	FU_Beside,		//The same, and next to the last thing that was put, as a cooker is to a sink.
+	FU_Opposite,	//The same, facing the last thing: a television and a sofa.
+	FU_Middle,		//Out in the room, all of it that's more than a game cell too.
+	FU_Before,		//In front of the last thing, with room to get by.
+	FU_Seat,		//Up against the last thing, facing it: at each side of a table, or the front of a desk.
+};
+
+
+//One of the things there may be in a kind of room.
+struct SFurnishing
+{
+	uint8			uiRoom;		//ERoomKind.
+	uint16			uiHomes;	//A bit for each EHomeKind that has it, or 0 for them all.
+	uint16			uiProp;
+	EFurnishing		eHow;
+	uint8			uiChance;	//Of 100.
+	uint8			uiLeast;	//Not in a room of fewer game cells than this.
+	uint8			uiMost;		//How many there are at most.
+	uint8			uiEach;		//If not 0, there's one for every this many game cells, up to uiMost.
+};
+
+
+//Something that's been put in the room being furnished.
+struct SFurnished
+{
+	uint16			uiProp;
+	uint8			uiTurn;		//The side its back is to.
+	bool			bUsed;		//Someone has to be able to get to it.
+	SInt32Vec2		sCorner;	//In the city's fine cells.
+	SInt32Vec2		sSize;
+};
+
+
+//Somewhere a thing might go.
+struct SFurnishPlace
+{
+	SInt32Vec2		sCorner;
+	uint8			uiTurn;
+	int32			iWorth;
+};
+
+
+//Puts what people live with in the rooms of the buildings that are divided: what each kind of home and of room has, as
+//much of it as there's room for.  Wherever something goes, every door of the room can still be walked to from the others and
+//everything in it that's used can be got to.
+//
+//Beds are first, and a home is for as many as have one: SCityHome::uiBeds is a wish before this and a count after.
+class CRoomFurnisher
+{
+protected:
+	CCityGrid*						mpcGrid;
+	CCityRooms*						mpcRooms;
+	CRoomFloor						mcFloor;
+	CRandom							mcRandom;		//Each room's is by its place.
+	CArrayTemplate<SFurnished>		masThings;		//The room's.
+	CArrayTemplate<SFurnishPlace>	masPlaces;		//Where the next may go, the best first.
+	size							muiThings;		//All that have been put.
+
+public:
+	void			Init(CCityGrid* pcGrid, CCityRooms* pcRooms);
+	void			Kill(void);
+
+	void			FurnishAll(void);
+	size			NumThings(void) const;
+
+protected:
+	void			Furnish(size uiRoom, int32 iBeds, int32* piPut);
+	uint8			GetHomeKind(SCityRoom* psRoom);
+	int32			PutBeds(int32 iBeds);
+	bool			PutBed(uint16 uiProp);
+	void			PutKind(const SFurnishing* psKind);
+	bool			PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed);
+	int32			PutSeats(uint16 uiProp, int32 iMost);
+
+	void			FindPlaces(uint16 uiProp, EFurnishing eHow);
+	void			FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y, ECitySide eSide);
+	void			FindMiddlePlaces(uint16 uiProp, int32 x, int32 y);
+	void			AddPlace(SInt32Vec2 sCorner, uint8 uiTurn, int32 iWorth);
+	int32			GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorner, uint8 uiTurn);
+	bool			TryPlace(uint16 uiProp, bool bUsed, SFurnishPlace* psPlace);
+	void			Mark(SFurnished* psThing, bool bThere);
+	bool			CanFit(SFurnished* psThing);
+	bool			IsAllReached(void);
+	bool			IsThingReached(SFurnished* psThing);
+
+	bool			IsWallAt(int32 x, int32 y, ECitySide eSide);
+	bool			IsStripFilled(int32 x, int32 y, ECitySide eSide);
+	SInt32Vec2		GetInFront(SFurnished* psThing, SInt32Vec2 sSize, int32 iGap);
+};
+
+
+int32	GetBedPlaces(uint16 uiProp);
+
+
+#endif // __ROOM_FURNISHER_H__
+
