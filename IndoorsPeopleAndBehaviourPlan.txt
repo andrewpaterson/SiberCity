@@ -476,15 +476,16 @@ Work and money (mine, to be agreed):
   shack; a pod or a dormitory; a studio or a shared flat; a family flat or a house; a penthouse.
 - So lives go up and down while they're watched, and nobody has to be born or die for the city to change.
 
-Children in what people do (mine, to be agreed):
+Children in what people do (mine, agreed by you 2026-12-25):
 
 - People live in households: those who share a home, its rent and its money. A household is a family, a couple,
   flatmates or one person, and family ties come from it.
 - A baby is always with someone. Its needs are tasks for whoever looks after it: feeding, changing, putting to sleep. It
   wakes them at night, which costs them sleep.
-- A young child isn't left alone and doesn't go out alone. Somebody takes them to school and fetches them, so the
-  school's hours shape a parent's day. Their need to play is the strong one, they run more than they walk, and they're
-  in bed early.
+- A young child can be on their own near home: in the corridor, on the open deck or in the courtyard of their own block,
+  while someone of the household is at home. Anywhere further they're taken. Somebody takes them to school and fetches
+  them, so the school's hours shape a parent's day. Their need to play is the strong one, they run more than they walk,
+  and they're in bed early.
 - A teen goes about alone. School is their work. After it they hang about in arcades and on corners, leaning and
   dawdling, in groups. They've pocket money and no rent, they're due home by a time, and friends and enemies matter to
   them most.
