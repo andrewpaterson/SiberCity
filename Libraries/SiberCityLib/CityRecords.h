@@ -44,6 +44,8 @@ protected:
 	CArrayTemplate<uint16>	mauiRegionLots;		//Where each region's lots start in the next, and one more: where they end.
 	CArrayTemplate<uint16>	mauiLotNumbers;
 	CArrayTemplate<uint8>	mauiLayers;			//Each a whole number of sectors.
+	CArrayTemplate<SCityLine>		masLines;		//By the layout's numbers, as the stations are.
+	CArrayTemplate<SCityStation>	masStations;
 
 public:
 	void		Init(void);
@@ -60,10 +62,13 @@ public:
 	CArrayTemplate<uint16>*		GetRegionLots(void);
 	CArrayTemplate<uint16>*		GetLotNumbers(void);
 	CArrayTemplate<uint8>*		GetLayers(void);
+	CArrayTemplate<SCityLine>*		GetLines(void);
+	CArrayTemplate<SCityStation>*	GetStations(void);
 
 protected:
 	void		MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CRoadGraph* pcRoads);
 	void		MakeRegionLots(CCityLayout* pcLayout);
+	void		MakeLines(CCityLayout* pcLayout);
 	void		MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings);
 };
 

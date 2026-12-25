@@ -47,6 +47,7 @@ void CCitySimulation::Init(void)
 	mpcCity = NULL;
 	mcPaths.Init();
 	mcTraffic.Init();
+	mcRailway.Init();
 	masPeople.Init();
 	mcRandom.Init(0);
 	miDay = 1;
@@ -74,6 +75,7 @@ void CCitySimulation::Kill(void)
 	}
 	mcRandom.Kill();
 	masPeople.Kill();
+	mcRailway.Kill();
 	mcTraffic.Kill();
 	mcPaths.Kill();
 	mpcCity = NULL;
@@ -98,6 +100,7 @@ void CCitySimulation::Make(CCityMaker* pcCity, int32 iMinute, size uiMost, size 
 	mcRandom.Init(pcCity->muiSeed);
 	mcPaths.Make(&pcCity->mcLayout, &pcCity->mcGrid);
 	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost);
+	mcRailway.Make(pcCity);
 	AddPeople(uiMost);
 	for (ui = 0; ui < masPeople.NumElements(); ui++)
 	{
@@ -113,6 +116,7 @@ void CCitySimulation::Make(CCityMaker* pcCity, int32 iMinute, size uiMost, size 
 size CCitySimulation::NumPeople(void) const { return masPeople.NumElements(); }
 SCityPerson* CCitySimulation::GetPerson(size uiPerson) { return masPeople.Get(uiPerson); }
 CCityTraffic* CCitySimulation::GetTraffic(void) { return &mcTraffic; }
+CCityRailway* CCitySimulation::GetRailway(void) { return &mcRailway; }
 int32 CCitySimulation::GetTicks(void) const { return miTicks; }
 size CCitySimulation::NumDoing(EPersonDoing eDoing) const { return auiDoing[eDoing]; }
 int32 CCitySimulation::GetDay(void) const { return miDay; }
@@ -465,6 +469,7 @@ void CCitySimulation::Tick(void)
 
 	TellTraffic();
 	mcTraffic.Tick();
+	mcRailway.Tick();
 
 	miTicks++;
 	miTick++;

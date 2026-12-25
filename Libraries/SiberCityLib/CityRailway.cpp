@@ -1,0 +1,296 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "CityMaker.h"
+#include "CityRailway.h"
+#include "GroundMaker.h"
+
+
+#define TRAIN_SPEED			210		//A tick: 15 m a second.
+#define TRAIN_QUICKEN		2
+#define TRAIN_BRAKE			2
+#define TRAIN_WAITS			160		//Ticks at a station.
+#define TRAIN_AWAY_LEAST	100		//Ticks from when it has left the city until it comes in again.
+#define TRAIN_AWAY_MOST		700
+#define TRAIN_APART			(8 * TRAFFIC_CELL)
+#define TRAIN_RAIL_Z		2		//Fine cells from the bottom of the level the rails are in to their tops.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRailway::Init(void)
+{
+	mpcCity = NULL;
+	mpsLine = NULL;
+	mcRandom.Init(0);
+	masTrains.Init();
+	maiStops[0].Init();
+	maiStops[1].Init();
+	miLength = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRailway::Kill(void)
+{
+	maiStops[1].Kill();
+	maiStops[0].Kill();
+	masTrains.Kill();
+	mcRandom.Kill();
+	mpsLine = NULL;
+	mpcCity = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The city outlives it.  The trains are spread along the line.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRailway::Make(CCityMaker* pcCity)
+{
+	SCityTrain*	psTrain;
+	size		ui;
+	int32		i;
+
+	Kill();
+	Init();
+	mpcCity = pcCity;
+	mcRandom.Kill();
+	mcRandom.Init(pcCity->muiSeed ^ 0x5241494c);
+	for (ui = 0; ui < pcCity->mcLayout.GetLines()->NumElements(); ui++)
+	{
+		if (pcCity->mcLayout.GetLines()->Get(ui)->eKind == LK_Railway)
+		{
+			mpsLine = pcCity->mcLayout.GetLines()->Get(ui);
+		}
+	}
+	if (mpsLine == NULL)
+	{
+		return;
+	}
+
+	miLength = (mpsLine->bAlongX ? mpsLine->cRect.GetWidth() : mpsLine->cRect.GetHeight()) * TRAFFIC_CELL;
+	AddStops();
+	for (i = 0; i < 2 * TRAINS_EACH_WAY; i++)
+	{
+		psTrain = masTrains.Add();
+		memset(psTrain, 0, sizeof(SCityTrain));
+		psTrain->uiSide = (uint8)(mpsLine->bAlongX ? ((i % 2 == 0) ? CS_East : CS_West) : ((i % 2 == 0) ? CS_South : CS_North));
+		psTrain->bRunning = true;
+		psTrain->iAlong = miLength * (i / 2 + 1) / TRAINS_EACH_WAY - mcRandom.Next(0, miLength / 4);
+		for (; (psTrain->uiStation < maiStops[0].NumElements()) && (*maiStops[GetWay(psTrain)].Get(psTrain->uiStation) < psTrain->iAlong); psTrain->uiStation++)
+		{
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A train stands with its middle at the platform's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRailway::AddStops(void)
+{
+	SLayoutStation*	psStation;
+	size			ui;
+	size			uiAt;
+	int32			iWay;
+	int32			iMiddle;
+	int32			iStop;
+
+	for (ui = 0; ui < mpcCity->mcLayout.GetStations()->NumElements(); ui++)
+	{
+		psStation = mpcCity->mcLayout.GetStations()->Get(ui);
+		iMiddle = (mpsLine->bAlongX ? psStation->cRect.GetLeft() + psStation->cRect.GetRight() : psStation->cRect.GetTop() + psStation->cRect.GetBottom()) * TRAFFIC_CELL / 2;
+		for (iWay = 0; iWay < 2; iWay++)
+		{
+			iStop = ((iWay == 0) ? iMiddle : miLength - iMiddle) + TRAIN_LENGTH / 2;
+			for (uiAt = 0; (uiAt < maiStops[iWay].NumElements()) && (*maiStops[iWay].Get(uiAt) < iStop); uiAt++)
+			{
+			}
+			*maiStops[iWay].InsertAt(uiAt) = iStop;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityRailway::NumTrains(void) const { return masTrains.NumElements(); }
+SCityTrain* CCityRailway::GetTrain(size uiTrain) { return masTrains.Get(uiTrain); }
+int32 CCityRailway::GetWay(SCityTrain* psTrain) { return ((psTrain->uiSide == CS_East) || (psTrain->uiSide == CS_South)) ? 0 : 1; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's standing at a station, with its doors open.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRailway::IsStopped(size uiTrain)
+{
+	SCityTrain*	psTrain;
+
+	psTrain = masTrains.Get(uiTrain);
+	return psTrain->bRunning && (psTrain->iWait > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far it can go before it's to stop: at the next station, or behind the
+// one ahead.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRailway::GetRoom(size uiTrain)
+{
+	SCityTrain*	psTrain;
+	SCityTrain*	psOther;
+	size		ui;
+	int32		iRoom;
+
+	psTrain = masTrains.Get(uiTrain);
+	iRoom = 0x100000;
+	if ((psTrain->uiStation < maiStops[0].NumElements()) && !psTrain->bCalled)
+	{
+		iRoom = Lesser(iRoom, *maiStops[GetWay(psTrain)].Get(psTrain->uiStation) - psTrain->iAlong);
+	}
+	for (ui = 0; ui < masTrains.NumElements(); ui++)
+	{
+		psOther = masTrains.Get(ui);
+		if ((ui != uiTrain) && psOther->bRunning && (psOther->uiSide == psTrain->uiSide) && (psOther->iAlong > psTrain->iAlong))
+		{
+			iRoom = Lesser(iRoom, psOther->iAlong - TRAIN_LENGTH - TRAIN_APART - psTrain->iAlong);
+		}
+	}
+	return Greater(iRoom, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRailway::Run(size uiTrain)
+{
+	SCityTrain*	psTrain;
+	int32		iRoom;
+
+	psTrain = masTrains.Get(uiTrain);
+	if (psTrain->iWait > 0)
+	{
+		psTrain->iWait--;
+		if (!psTrain->bRunning && (psTrain->iWait == 0))
+		{
+			psTrain->iAlong = 0;
+			psTrain->bRunning = GetRoom(uiTrain) > 0;
+			psTrain->iWait = psTrain->bRunning ? 0 : TRAIN_AWAY_LEAST;
+			psTrain->iSpeed = TRAIN_SPEED;
+			psTrain->uiStation = 0;
+			psTrain->bCalled = false;
+		}
+		return;
+	}
+
+	iRoom = GetRoom(uiTrain);
+	psTrain->iSpeed = Lesser(Lesser(psTrain->iSpeed + TRAIN_QUICKEN, TRAIN_SPEED), Lesser(GetSquareRoot(2 * TRAIN_BRAKE * iRoom), iRoom));
+	psTrain->iAlong += psTrain->iSpeed;
+	if (psTrain->uiStation < maiStops[0].NumElements())
+	{
+		if (!psTrain->bCalled && (*maiStops[GetWay(psTrain)].Get(psTrain->uiStation) == psTrain->iAlong))
+		{
+			psTrain->bCalled = true;
+			psTrain->iSpeed = 0;
+			psTrain->iWait = TRAIN_WAITS;
+		}
+		else if (psTrain->bCalled)
+		{
+			psTrain->uiStation++;
+			psTrain->bCalled = false;
+		}
+	}
+	if (psTrain->iAlong >= miLength + TRAIN_LENGTH)
+	{
+		psTrain->bRunning = false;
+		psTrain->iWait = mcRandom.Next(TRAIN_AWAY_LEAST, TRAIN_AWAY_MOST);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRailway::Tick(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < masTrains.NumElements(); ui++)
+	{
+		Run(ui);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the middle of one of its TRAIN_PARTS is, on top of the rails, and
+// what's to be drawn there.  False if none of that part is in the city.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRailway::GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8* puiKind, uint8* puiHeading)
+{
+	SCityTrain*	psTrain;
+	SInt32Vec2	sStep;
+	int32		iAlong;
+	int32		iMiddle;
+
+	psTrain = masTrains.Get(uiTrain);
+	iAlong = psTrain->iAlong - iPart * TRAIN_PART - TRAIN_PART / 2;
+	if (!psTrain->bRunning || (iAlong <= -TRAIN_PART / 2) || (iAlong >= miLength + TRAIN_PART / 2))
+	{
+		return false;
+	}
+
+	//The left of the two tracks, each two game cells wide.
+	sStep = GetSideStep((ECitySide)psTrain->uiSide);
+	iMiddle = (mpsLine->bAlongX ? mpsLine->cRect.GetTop() + mpsLine->cRect.GetBottom() : mpsLine->cRect.GetLeft() + mpsLine->cRect.GetRight()) * TRAFFIC_CELL / 2;
+	iAlong = (GetWay(psTrain) == 0) ? iAlong : miLength - iAlong;
+	psPlace->x = mpsLine->bAlongX ? iAlong : iMiddle + sStep.y * TRAFFIC_CELL;
+	psPlace->y = mpsLine->bAlongX ? iMiddle - sStep.x * TRAFFIC_CELL : iAlong;
+	psPlace->z = (GROUND_LOWEST + gasLineKinds[LK_Railway].iHeight + TRAIN_RAIL_Z) * WALK_UNITS;
+	switch (iPart % TRAIN_CAR)
+	{
+	case 0:				*puiKind = (iPart == 0) ? VK_TrainFront : VK_TrainStart;				break;
+	case TRAIN_CAR - 1:	*puiKind = (iPart == TRAIN_PARTS - 1) ? VK_TrainBack : VK_TrainEnd;	break;
+	default:			*puiKind = VK_TrainMiddle;											break;
+	}
+	*puiHeading = (uint8)(psTrain->uiSide * (VEHICLE_HEADINGS / CS_Max));
+	return true;
+}
+

@@ -31,6 +31,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 
 #define TEST_TRAFFIC_TICKS	3000
+#define TEST_ANOTHER_ROAD	(12 * WALK_UNITS)	//As far over a road is another, on a bridge.
 #define TEST_TRAFFIC_PICTURES	"Output" _FS_ "Traffic"
 
 
@@ -94,6 +95,16 @@ bool DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsSlipLane(CCityTraffic* pcTraffic, uint16 uiLane)
+{
+	return (uiLane != CITY_NONE) && (pcTraffic->GetLane(uiLane)->uiRoad != TR_Street);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every lane is on the left of its road, on its carriageway and in line
 // with where it goes, and every one can be left.
 //
@@ -111,6 +122,7 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 	int32				iRight;
 	int32				iStuck;
 	int32				iLights;
+	bool				bSlip;		//They go one way.
 	int32				iSide;
 	int32				i;
 	int32				x;
@@ -128,6 +140,10 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 	for (ui = 0; ui < pcTraffic->NumLanes(); ui++)
 	{
 		psLane = pcTraffic->GetLane(ui);
+		if (psLane->uiRoad != TR_Street)
+		{
+			continue;
+		}
 		aiWays[(psLane->uiFrom == CITY_NONE) ? 0 : ((psLane->uiTo == CITY_NONE) ? 1 : 2)]++;
 		sStep = GetSideStep((ECitySide)psLane->uiSide);
 		for (i = TRAFFIC_CELL / 2; i < psLane->iLength; i += TRAFFIC_CELL)
@@ -159,8 +175,9 @@ void TestCityTrafficLanes(CCityMaker* pcMaker)
 		x = 0;
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
-			x += (psJunction->aauiIn[iSide][0] != CITY_NONE) ? 1 : 0;
-			iStuck += ((psJunction->aauiIn[iSide][0] == CITY_NONE) == (psJunction->aauiOut[iSide][0] == CITY_NONE)) ? 0 : 1;
+			bSlip = IsSlipLane(pcTraffic, psJunction->aauiIn[iSide][0]) || IsSlipLane(pcTraffic, psJunction->aauiOut[iSide][0]);
+			x += ((psJunction->aauiIn[iSide][0] != CITY_NONE) || bSlip) ? 1 : 0;
+			iStuck += (((psJunction->aauiIn[iSide][0] == CITY_NONE) == (psJunction->aauiOut[iSide][0] == CITY_NONE)) || bSlip) ? 0 : 1;
 		}
 		iStuck += (x >= 3) ? 0 : 1;
 	}
@@ -240,7 +257,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 			iLongest = Greater(iLongest, *piStill);
 			iFar += psVehicle->iSpeed;
 			psCell = pcMaker->mcLayout.GetCell(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL);
-			iOffRoad += ((psCell == NULL) || (psCell->uiGround <= CG_Street)) ? 0 : 1;
+			iOffRoad += ((psCell == NULL) || (psCell->uiGround <= CG_Street) || IsSlipLane(pcTraffic, psVehicle->uiLane) || IsSlipLane(pcTraffic, psVehicle->uiNext)) ? 0 : 1;
 			iTurned += (psVehicle->uiHeading % 3 != 0) ? 1 : 0;
 
 			iNose = psVehicle->iAlong + gasVehicleKinds[psVehicle->uiKind].iLength / 2 - pcTraffic->GetLane(psVehicle->uiLane)->iLength;
@@ -254,7 +271,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 			for (uj = ui + 1; ((iTick & 3) == 0) && (uj < pcTraffic->NumVehicles()); uj++)
 			{
 				psOther = pcTraffic->GetVehicle(uj);
-				if ((psOther->uiLane != CITY_NONE) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < 3 * TRAFFIC_CELL) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < 3 * TRAFFIC_CELL))
+				if ((psOther->uiLane != CITY_NONE) && (Absolute(psOther->sPlace.z - psVehicle->sPlace.z) < TEST_ANOTHER_ROAD) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < 3 * TRAFFIC_CELL) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < 3 * TRAFFIC_CELL))
 				{
 					iTouching += (DoVehiclesTouch(psVehicle, psOther) || DoVehiclesTouch(psOther, psVehicle)) ? 1 : 0;
 				}
@@ -272,7 +289,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 			for (uj = 0; uj < pcTraffic->NumVehicles(); uj++)
 			{
 				psOther = pcTraffic->GetVehicle(uj);
-				iOnPeople += ((psOther->uiLane != CITY_NONE) && IsUnderVehicle(psOther, psPerson->sPlace.x, psPerson->sPlace.y, 0)) ? 1 : 0;
+				iOnPeople += ((psOther->uiLane != CITY_NONE) && (Absolute(psOther->sPlace.z - psPerson->sPlace.z) < TEST_ANOTHER_ROAD) && IsUnderVehicle(psOther, psPerson->sPlace.x, psPerson->sPlace.y, 0)) ? 1 : 0;
 			}
 		}
 	}

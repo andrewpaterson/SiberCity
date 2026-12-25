@@ -24,7 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CLIFF_PIECES	6		//One level high, two and then three.
 
 
-const char*	gaszCliffNames[CK_Max] = {"retaining walls", "rock faces"};
+const char*	gaszCliffNames[CK_Max] = {"retaining walls", "rock faces", "canal walls"};
 
 
 //Each piece's rows from its top, each row its fine cells from the left as seen from outside.  All four sides are the same,
@@ -57,6 +57,17 @@ static const char*	gaaaszCliffs[CK_Max][CLIFF_PIECES][PATTERN_SIZE] =
 		{"RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "GGGGGGGG", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "RRRRRRRR"},
 		{"RRRRRRRR", "RRRRRRRR", "RRRRRRRR", "GGGGGGGG", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX"},
 	},
+	{
+		//Concrete with a steel fender along it, and what the water has done to its foot.
+		{"KKKKKKKK", "XXXXXXXX", "GGGGGGGG", "XXXXXXXX", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC"},
+
+		{"KKKKKKKK", "XXXXXXXX", "XXXXXXXX", "GGGGGGGG", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX"},
+		{"XXXXXXXX", "XXXXXXXX", "GGGGGGGG", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "MMMMMMMM", "MMMMMMMM"},
+
+		{"KKKKKKKK", "XXXXXXXX", "GGGGGGGG", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX"},
+		{"XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "XXXXXXXX"},
+		{"XXXXXXXX", "XXXXXXXX", "XXXXXXXX", "GGGGGGGG", "CCCCCCCC", "CCCCCCCC", "CCCCCCCC", "MMMMMMMM"},
+	},
 };
 
 
@@ -69,10 +80,12 @@ static uint16 GetCliffKind(char c)
 	switch (c)
 	{
 	case 'B':	return FK_CinderBlock;
+	case 'C':	return FK_CanalWall;
 	case 'D':	return FK_Drainpipe;
 	case 'E':	return FK_Earth;
 	case 'G':	return FK_SteelGirder;
 	case 'K':	return FK_CopingStone;
+	case 'M':	return FK_Moss;
 	case 'N':	return FK_Conduit;
 	case 'P':	return FK_ConcreteColumn;
 	case 'R':	return FK_RockFace;
@@ -80,6 +93,26 @@ static uint16 GetCliffKind(char c)
 	case 'X':	return FK_CrackedConcrete;
 	default:	return FK_RetainingWall;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's under a road over the canal: the water, and a level up from it the
+// beams that the road is on.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeBridgePattern(SFinePattern* psDest, bool bBeams)
+{
+	if (bBeams)
+	{
+		FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_SteelGirder);
+		FillPattern(psDest, 0, 0, PATTERN_SIZE - 2, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_ConcreteColumn);
+		return;
+	}
+	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, FK_Air);
+	FillPattern(psDest, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, 1, FK_Earth);
+	FillPattern(psDest, 0, 0, 1, PATTERN_SIZE, PATTERN_SIZE, 2, FK_Water);
 }
 
 

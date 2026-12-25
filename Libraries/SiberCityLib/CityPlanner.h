@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_PLANNER_H__
 #include "BaseLib/StdRandom.h"
 #include "BlockDivider.h"
+#include "LinePlanner.h"
 
 
 #define DISTRICT_DEPTHS		5
@@ -65,6 +66,7 @@ struct SLotUseKind
 //
 //Plan does it in the order a city is cut up:
 //	arterials	Right across, cutting the square into superblocks.
+//	lines		The canal, the railway and the motorway, through the superblocks: CLinePlanner.
 //	streets		Each superblock is split in two again and again, at a random place within the limits, until what's left
 //				is a block.  A split is put where its ends are clearest of the streets opposite, so roads meet in line
 //				or well apart wherever the blocks' limits leave room for it.
@@ -81,6 +83,9 @@ protected:
 	SCityLimits					msLimits;
 	CRandom						mcRandom;
 	CArrayTemplate<CInt32Rect>	macSuperblocks;
+	CArrayTemplate<SInt32Vec2>	masAcross;			//Where the superblocks start and end, by x and by y.
+	CArrayTemplate<SInt32Vec2>	masDown;
+	CLinePlanner				mcLines;
 
 public:
 	void	Init(CCityLayout* pcLayout, uint32 uiSeed);
@@ -91,15 +96,23 @@ public:
 
 protected:
 	void	PlanArterials(void);
+	void	PlanLines(void);
 	void	PlanStreets(void);
 	void	PlanDistricts(void);
 	void	PlanBlocks(void);
 	void	PlanUses(void);
 
 	void	CutAxis(int32 iLength, CArrayTemplate<SInt32Vec2>* pasPieces);
+	bool	PickLines(bool bTurned);
+	bool	PickPlace(SInt32Vec2* psPiece, int32 iWidth, int32 iLeast, int32 iLeastAfter, int32* piPlace);
+	bool	CanTurn(SInt32Vec2* psPiece, int32 iPlace, bool bDocks) const;
+	void	SplitByLines(CInt32Rect* pcRect, SLayoutLine* psAlongX, SLayoutLine* psAlongY);
+	void	SplitAtCorner(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32Rect* pcSecond);
+	void	CutAcross(CInt32Rect* pcRect, bool bAlongX, SLayoutLine* psLine, int32 iLeastEnd, CArrayTemplate<SInt32Vec2>* pasPieces);
 	void	SplitSuperblock(CInt32Rect* pcRect);
-	int32	FindSplit(CInt32Rect* pcRect, bool bAlongX);
+	int32	FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefore, int32 iLeastAfter);
 	bool	CanCut(int32 iLength, int32 iShort) const;
+	bool	CanEnd(int32 iLength, int32 iLeast) const;
 	int32	GetClearance(int32 x, int32 y, int32 iStepX, int32 iStepY);
 	void	AddBlock(CInt32Rect* pcRect);
 	bool	RoadRunsBeside(CInt32Rect* pcRect, ECityGround eKind);

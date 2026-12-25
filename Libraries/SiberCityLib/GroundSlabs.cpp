@@ -46,6 +46,12 @@ const SGroundSlab	gasGroundSlabs[] =
 	{FK_Earth,		"waste ground slab",	60},
 	{FK_Earth,		"rubble ground slab",	40},
 
+	{FK_Water,		"water slab",			80},	//Made by scripts/propmodels/water.py.
+	{FK_Water,		"lit water slab",		6},
+	{FK_Water,		"lamplit water slab",	5},
+	{FK_Water,		"neon water slab",		5},
+	{FK_Water,		"oily water slab",		4},
+
 	//Roofs'.
 	{FK_RoofingFelt,	"roofing felt slab",			80},
 	{FK_RoofingFelt,	"patched roofing felt slab",	20},

@@ -28,6 +28,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLANNER_SHORT_CELLS		6	//How much shorter than its least a block may be, for streets not to overlap where they meet.
 
 
+#define PLANNER_LINE_TRIES		200	//Superblocks for the lines, before there's held to be no room for them.
+
+
 #define PLANNER_SWEEPS			6	//How many times each block picks its district again.
 #define PLANNER_INDUSTRY_APART	120	//Areas of industry are this far apart if they can be.
 #define PLANNER_TALL_APART		24	//So are tall buildings,
@@ -67,6 +70,10 @@ const SLotUseKind	gasLotUseKinds[] =
 	{1,		2,	{0,		1,	0,	1,	45,	28},	0},		//Warehouse.
 	{1,		2,	{0,		0,	0,	0,	0,	4},		1},		//Power station.
 	{0,		0,	{0,		0,	0,	0,	0,	0},		0},		//Yard: put down by the block's divider.
+	{0,		0,	{0,		0,	0,	0,	0,	0},		0},		//Canal, arch, undercroft and slip road: put down by the lines'.
+	{0,		0,	{0,		0,	0,	0,	0,	0},		0},
+	{0,		0,	{0,		0,	0,	0,	0,	0},		0},
+	{0,		0,	{0,		0,	0,	0,	0,	0},		0},
 };
 
 
@@ -132,6 +139,9 @@ void CCityPlanner::Init(CCityLayout* pcLayout, uint32 uiSeed, SCityLimits* psLim
 	msLimits = *psLimits;
 	mcRandom.Init(uiSeed);
 	macSuperblocks.Init();
+	masAcross.Init();
+	masDown.Init();
+	mcLines.Init(pcLayout, &mcRandom);
 }
 
 
@@ -141,6 +151,9 @@ void CCityPlanner::Init(CCityLayout* pcLayout, uint32 uiSeed, SCityLimits* psLim
 //////////////////////////////////////////////////////////////////////////
 void CCityPlanner::Kill(void)
 {
+	mcLines.Kill();
+	masDown.Kill();
+	masAcross.Kill();
 	macSuperblocks.Kill();
 	mcRandom.Kill();
 	mpcLayout = NULL;
@@ -154,6 +167,7 @@ void CCityPlanner::Kill(void)
 void CCityPlanner::Plan(void)
 {
 	PlanArterials();
+	PlanLines();
 	PlanStreets();
 	PlanDistricts();
 	PlanBlocks();
@@ -201,42 +215,36 @@ void CCityPlanner::CutAxis(int32 iLength, CArrayTemplate<SInt32Vec2>* pasPieces)
 //////////////////////////////////////////////////////////////////////////
 void CCityPlanner::PlanArterials(void)
 {
-	CArrayTemplate<SInt32Vec2>	asAcross;
-	CArrayTemplate<SInt32Vec2>	asDown;
-	SInt32Vec2					sAcross;
-	SInt32Vec2					sDown;
-	CInt32Rect					cRect;
-	size						ui;
-	size						uj;
+	SInt32Vec2	sAcross;
+	SInt32Vec2	sDown;
+	CInt32Rect	cRect;
+	size		ui;
+	size		uj;
 
-	asAcross.Init();
-	asDown.Init();
-	CutAxis(mpcLayout->GetWidth(), &asAcross);
-	CutAxis(mpcLayout->GetDepth(), &asDown);
+	CutAxis(mpcLayout->GetWidth(), &masAcross);
+	CutAxis(mpcLayout->GetDepth(), &masDown);
 
-	for (ui = 1; ui < asDown.NumElements(); ui++)
+	for (ui = 1; ui < masDown.NumElements(); ui++)
 	{
-		cRect.Init(0, asDown.Get(ui - 1)->y, mpcLayout->GetWidth(), asDown.Get(ui)->x);
+		cRect.Init(0, masDown.Get(ui - 1)->y, mpcLayout->GetWidth(), masDown.Get(ui)->x);
 		mpcLayout->AddRoad(CG_Arterial, true, &cRect);
 	}
-	for (ui = 1; ui < asAcross.NumElements(); ui++)
+	for (ui = 1; ui < masAcross.NumElements(); ui++)
 	{
-		cRect.Init(asAcross.Get(ui - 1)->y, 0, asAcross.Get(ui)->x, mpcLayout->GetDepth());
+		cRect.Init(masAcross.Get(ui - 1)->y, 0, masAcross.Get(ui)->x, mpcLayout->GetDepth());
 		mpcLayout->AddRoad(CG_Arterial, false, &cRect);
 	}
 
-	for (uj = 0; uj < asDown.NumElements(); uj++)
+	for (uj = 0; uj < masDown.NumElements(); uj++)
 	{
-		for (ui = 0; ui < asAcross.NumElements(); ui++)
+		for (ui = 0; ui < masAcross.NumElements(); ui++)
 		{
-			sAcross = *asAcross.Get(ui);
-			sDown = *asDown.Get(uj);
+			sAcross = *masAcross.Get(ui);
+			sDown = *masDown.Get(uj);
 			cRect.Init(sAcross.x, sDown.x, sAcross.y, sDown.y);
 			macSuperblocks.Add(&cRect);
 		}
 	}
-	asDown.Kill();
-	asAcross.Kill();
 }
 
 
@@ -246,12 +254,322 @@ void CCityPlanner::PlanArterials(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityPlanner::PlanStreets(void)
 {
-	size	ui;
+	CInt32Rect		cRect;
+	CInt32Rect		cFirst;
+	CInt32Rect		cSecond;
+	SLayoutLine*	psAlongX;
+	SLayoutLine*	psAlongY;
+	size			ui;
 
 	for (ui = 0; ui < macSuperblocks.NumElements(); ui++)
 	{
-		SplitSuperblock(macSuperblocks.Get(ui));
+		cRect = *macSuperblocks.Get(ui);
+		psAlongX = mcLines.FindLine(&cRect, true);
+		psAlongY = mcLines.FindLine(&cRect, false);
+		if (mcLines.FindCorner(&cRect, &cFirst, &cSecond))
+		{
+			SplitAtCorner(&cRect, &cFirst, &cSecond);
+		}
+		else if ((psAlongX != NULL) || (psAlongY != NULL))
+		{
+			SplitByLines(&cRect, psAlongX, psAlongY);
+		}
+		else
+		{
+			SplitSuperblock(&cRect);
+		}
 	}
+	mcLines.AddBlocks();
+	mcLines.AddStations();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they go, turned or not by chance.  A city that has no room for them
+// has none.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::PlanLines(void)
+{
+	bool	bTurned;
+
+	if ((masAcross.NumElements() < 2) || (masDown.NumElements() < 2))
+	{
+		return;
+	}
+	bTurned = mcRandom.Next(0, 1) == 1;
+	if (!PickLines(bTurned))
+	{
+		PickLines(!bTurned);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The railway through a column of superblocks nearer the west than the
+// canal's second leg, and the canal's first through a row nearer the north
+// than the motorway.  False if one has nowhere to go.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPlanner::PickLines(bool bTurned)
+{
+	CArrayTemplate<SInt32Vec2>*	pasAcross;
+	CArrayTemplate<SInt32Vec2>*	pasDown;
+	SInt32Vec2					sCanal;
+	int32						iRailway;
+	int32						iMotorway;
+	int32						iFirst;
+	int32						iSecond;
+	int32						iTry;
+
+	pasAcross = bTurned ? &masDown : &masAcross;
+	pasDown = bTurned ? &masAcross : &masDown;
+	for (iTry = 0; iTry < PLANNER_LINE_TRIES; iTry++)
+	{
+		iSecond = mcRandom.Next(1, (int32)pasAcross->NumElements() - 1);
+		iFirst = mcRandom.Next(0, iSecond - 1);
+		if (!PickPlace(pasAcross->Get(iFirst), gasLineKinds[LK_Railway].iWidth, SLIP_LENGTH, 0, &iRailway) || !PickPlace(pasAcross->Get(iSecond), gasLineKinds[LK_Canal].iWidth, SLIP_LENGTH, 0, &sCanal.x) || !CanTurn(pasAcross->Get(iSecond), sCanal.x, false))
+		{
+			continue;
+		}
+		iSecond = mcRandom.Next(1, (int32)pasDown->NumElements() - 1);
+		iFirst = mcRandom.Next(0, iSecond - 1);
+		if (PickPlace(pasDown->Get(iFirst), gasLineKinds[LK_Canal].iWidth, msLimits.iBlockMin, DOCK_DEPTH + DOCK_BLOCK_LEAST, &sCanal.y) && CanTurn(pasDown->Get(iFirst), sCanal.y, true) && PickPlace(pasDown->Get(iSecond), gasLineKinds[LK_Motorway].iWidth, msLimits.iBlockMin, 0, &iMotorway))
+		{
+			mcLines.AddLines(iRailway, sCanal, iMotorway, bTurned);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A place for a line through a superblock, that leaves on both sides a
+// length that can be cut into blocks, the one at its outer end as long as
+// iLeast.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPlanner::PickPlace(SInt32Vec2* psPiece, int32 iWidth, int32 iLeast, int32 iLeastAfter, int32* piPlace)
+{
+	CArrayTemplate<int32>	aiPlaces;
+	int32					iBefore;
+	int32					iAfter;
+	int32					i;
+	bool					bFound;
+
+	aiPlaces.Init();
+	for (i = psPiece->x + iLeast; i <= psPiece->y - iWidth - Greater(iLeast, iLeastAfter); i++)
+	{
+		iBefore = i - psPiece->x;
+		iAfter = psPiece->y - i - iWidth;
+		if (CanCut(iBefore, 0) && CanCut(iAfter, 0) && CanEnd(iBefore, iLeast) && CanEnd(iAfter, iLeast))
+		{
+			aiPlaces.Add(&i);
+		}
+	}
+	bFound = aiPlaces.NumElements() > 0;
+	if (bFound)
+	{
+		*piPlace = *aiPlaces.Get(mcRandom.Next(0, (int32)aiPlaces.NumElements() - 1));
+	}
+	aiPlaces.Kill();
+	return bFound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the canal can turn there, with a street outside each of its sides
+// and one block inside: before that place for the leg that comes to the
+// corner, and after it, behind the basin, for the one that goes on.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPlanner::CanTurn(SInt32Vec2* psPiece, int32 iPlace, bool bDocks) const
+{
+	int32	iWidth;
+	int32	iStreet;
+
+	iWidth = gasLineKinds[LK_Canal].iWidth;
+	iStreet = gasRoadKinds[CG_Street].iWidth;
+	if (bDocks)
+	{
+		return CanCut(iPlace - iStreet - psPiece->x, 0) && CanCut(psPiece->y - iPlace, 0) && (psPiece->y - iPlace - iWidth - DOCK_DEPTH <= msLimits.iBlockMax);
+	}
+	return CanCut(iPlace + iWidth - psPiece->x, 0) && CanCut(psPiece->y - iPlace - iWidth - iStreet, 0) && (iPlace - psPiece->x <= msLimits.iBlockMax);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Streets right across a superblock and the line that's in its way, until
+// what's between them is no longer than a block, on each side of the line
+// that goes the same way as they do.  The first piece and the last are at
+// least as long as iLeastEnd.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::CutAcross(CInt32Rect* pcRect, bool bAlongX, SLayoutLine* psLine, int32 iLeastEnd, CArrayTemplate<SInt32Vec2>* pasPieces)
+{
+	CArrayTemplate<SInt32Vec2>	asWaiting;
+	SInt32Vec2					sPiece;
+	SInt32Vec2					sNext;
+	CInt32Rect					cRect;
+	SInt32Vec2					sEnds;
+	int32						iSplit;
+	int32						iRoad;
+
+	iRoad = gasRoadKinds[CG_Street].iWidth;
+	asWaiting.Init();
+	sEnds.Init(bAlongX ? pcRect->GetTop() : pcRect->GetLeft(), bAlongX ? pcRect->GetBottom() : pcRect->GetRight());
+	sPiece.Init(bAlongX ? pcRect->GetTop() : pcRect->GetLeft(), bAlongX ? pcRect->GetBottom() : pcRect->GetRight());
+	if (psLine != NULL)
+	{
+		sNext.Init(bAlongX ? psLine->cRect.GetBottom() : psLine->cRect.GetRight(), sPiece.y);
+		asWaiting.Push(&sNext);
+		sPiece.y = bAlongX ? psLine->cRect.GetTop() : psLine->cRect.GetLeft();
+	}
+	asWaiting.Push(&sPiece);
+	while (asWaiting.Pop(&sPiece))
+	{
+		if (sPiece.y - sPiece.x <= msLimits.iBlockMax)
+		{
+			pasPieces->Add(&sPiece);
+			continue;
+		}
+		cRect.Init(bAlongX ? pcRect->GetLeft() : sPiece.x, bAlongX ? sPiece.x : pcRect->GetTop(), bAlongX ? pcRect->GetRight() : sPiece.y, bAlongX ? sPiece.y : pcRect->GetBottom());
+		iSplit = FindSplit(&cRect, bAlongX, (sPiece.x == sEnds.x) ? iLeastEnd : 0, (sPiece.y == sEnds.y) ? iLeastEnd : 0);
+		cRect.Init(bAlongX ? pcRect->GetLeft() : iSplit, bAlongX ? iSplit : pcRect->GetTop(), bAlongX ? pcRect->GetRight() : iSplit + iRoad, bAlongX ? iSplit + iRoad : pcRect->GetBottom());
+		mpcLayout->AddRoad(CG_Street, bAlongX, &cRect);
+		sNext.Init(iSplit + iRoad, sPiece.y);
+		asWaiting.Push(&sNext);
+		sNext.Init(sPiece.x, iSplit);
+		asWaiting.Push(&sNext);
+	}
+	asWaiting.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A street that comes to a line goes on over it or under it, so those that
+// cross one go right through the superblock.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::SplitByLines(CInt32Rect* pcRect, SLayoutLine* psAlongX, SLayoutLine* psAlongY)
+{
+	CArrayTemplate<SInt32Vec2>	asAcross;
+	CArrayTemplate<SInt32Vec2>	asDown;
+	SInt32Vec2					sPiece;
+	CInt32Rect					cRect;
+	size						ui;
+	size						uj;
+
+	asAcross.Init();
+	asDown.Init();
+	if (psAlongY != NULL)
+	{
+		CutAcross(pcRect, true, psAlongX, (psAlongY->eKind == LK_Motorway) ? SLIP_LENGTH : 0, &asDown);
+	}
+	else
+	{
+		sPiece.Init(pcRect->GetTop(), psAlongX->cRect.GetTop());
+		asDown.Add(&sPiece);
+		sPiece.Init(psAlongX->cRect.GetBottom(), pcRect->GetBottom());
+		asDown.Add(&sPiece);
+	}
+	if (psAlongX != NULL)
+	{
+		CutAcross(pcRect, false, psAlongY, (psAlongX->eKind == LK_Motorway) ? SLIP_LENGTH : 0, &asAcross);
+	}
+	else
+	{
+		sPiece.Init(pcRect->GetLeft(), psAlongY->cRect.GetLeft());
+		asAcross.Add(&sPiece);
+		sPiece.Init(psAlongY->cRect.GetRight(), pcRect->GetRight());
+		asAcross.Add(&sPiece);
+	}
+
+	for (uj = 0; uj < asDown.NumElements(); uj++)
+	{
+		for (ui = 0; ui < asAcross.NumElements(); ui++)
+		{
+			cRect.Init(asAcross.Get(ui)->x, asDown.Get(uj)->x, asAcross.Get(ui)->y, asDown.Get(uj)->y);
+			SplitSuperblock(&cRect);
+		}
+	}
+	asDown.Kill();
+	asAcross.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the canal turns, streets go along the outside of both its legs, so
+// none has to end at the water, and inside there's the block that has the
+// basin.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::SplitAtCorner(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32Rect* pcSecond)
+{
+	CInt32Rect	acBlocks[4];
+	CInt32Rect	acStreets[2];
+	CInt32Rect	cRect;
+	CInt32Rect	cFirst;
+	CInt32Rect	cSecond;
+	bool		bTurned;
+	int32		iStreet;
+	int32		i;
+
+	bTurned = pcFirst->GetHeight() > pcFirst->GetWidth();
+	cRect = *pcRect;
+	cFirst = *pcFirst;
+	cSecond = *pcSecond;
+	if (bTurned)
+	{
+		TurnRect(&cRect);
+		TurnRect(&cFirst);
+		TurnRect(&cSecond);
+	}
+
+	iStreet = gasRoadKinds[CG_Street].iWidth;
+	acStreets[0].Init(cRect.GetLeft(), cFirst.GetTop() - iStreet, cRect.GetRight(), cFirst.GetTop());
+	acStreets[1].Init(cSecond.GetRight(), cRect.GetTop(), cSecond.GetRight() + iStreet, cRect.GetBottom());
+	acBlocks[0].Init(cRect.GetLeft(), cRect.GetTop(), cSecond.GetRight(), cFirst.GetTop() - iStreet);
+	acBlocks[1].Init(cSecond.GetRight() + iStreet, cRect.GetTop(), cRect.GetRight(), cFirst.GetTop() - iStreet);
+	acBlocks[2].Init(cSecond.GetRight() + iStreet, cFirst.GetTop(), cRect.GetRight(), cRect.GetBottom());
+	acBlocks[3].Init(cRect.GetLeft(), cSecond.GetTop(), cSecond.GetLeft(), cRect.GetBottom());
+	for (i = 0; i < 2; i++)
+	{
+		if (bTurned)
+		{
+			TurnRect(&acStreets[i]);
+		}
+		mpcLayout->AddRoad(CG_Street, (i == 0) != bTurned, &acStreets[i]);
+	}
+	for (i = 0; i < 4; i++)
+	{
+		if (bTurned)
+		{
+			TurnRect(&acBlocks[i]);
+		}
+		SplitSuperblock(&acBlocks[i]);
+	}
+	mpcLayout->GetBlocks()->Get(mpcLayout->GetBlocks()->NumElements() - 1)->bDocks = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a length can be cut so that the block at its end is as long as
+// iLeast.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityPlanner::CanEnd(int32 iLength, int32 iLeast) const
+{
+	return (iLength >= iLeast) && ((iLength <= msLimits.iBlockMax) || (iLength >= iLeast + gasRoadKinds[CG_Street].iWidth + msLimits.iBlockMin));
 }
 
 
@@ -305,7 +623,7 @@ void CCityPlanner::SplitSuperblock(CInt32Rect* pcRect)
 			continue;
 		}
 
-		iSplit = FindSplit(&cRect, bAlongX);
+		iSplit = FindSplit(&cRect, bAlongX, 0, 0);
 		if (bAlongX)
 		{
 			cFirst.Init(cRect.GetLeft(), cRect.GetTop(), cRect.GetRight(), iSplit);
@@ -331,10 +649,11 @@ void CCityPlanner::SplitSuperblock(CInt32Rect* pcRect)
 // Where a street through the block starts: one of the places that leave
 // both sides a length that can be cut into blocks, picked from those
 // whose ends are the clearest of other streets.  Where every one overlaps
-// a street opposite, blocks a little shorter are let in.
+// a street opposite, blocks a little shorter are let in.  Each side can be
+// asked to be longer than a block has to be.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX)
+int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefore, int32 iLeastAfter)
 {
 	CArrayTemplate<int32>	aiClearest;
 	int32					iStart;
@@ -355,7 +674,7 @@ int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX)
 	{
 		for (iFirst = msLimits.iBlockMin - iShort; iFirst <= iLength - iRoad - msLimits.iBlockMin + iShort; iFirst++)
 		{
-			if (!CanCut(iFirst, iShort) || !CanCut(iLength - iRoad - iFirst, iShort))
+			if (!CanEnd(iFirst, iLeastBefore) || !CanEnd(iLength - iRoad - iFirst, iLeastAfter) || !CanCut(iFirst, iShort) || !CanCut(iLength - iRoad - iFirst, iShort))
 			{
 				continue;
 			}
@@ -452,6 +771,9 @@ void CCityPlanner::AddBlock(CInt32Rect* pcRect)
 	psBlock->cRect.Init(pcRect->GetLeft(), pcRect->GetTop(), pcRect->GetRight(), pcRect->GetBottom());
 	psBlock->eDistrict = CD_Max;
 	psBlock->uiDistrict = CITY_NONE;
+	psBlock->bDocks = false;
+	psBlock->eLine = LK_None;
+	psBlock->uiLine = CITY_NONE;
 	psBlock->bArterial = RoadRunsBeside(pcRect, CG_Arterial);
 	psBlock->bEdge = (pcRect->GetLeft() == 0) || (pcRect->GetTop() == 0) || (pcRect->GetRight() == mpcLayout->GetWidth()) || (pcRect->GetBottom() == mpcLayout->GetDepth());
 }
@@ -498,7 +820,17 @@ void CCityPlanner::PlanBlocks(void)
 	cDivider.Init(mpcLayout, &mcRandom);
 	for (ui = 0; ui < mpcLayout->GetBlocks()->NumElements(); ui++)
 	{
-		cDivider.Divide((uint16)ui, msLimits.iAlleyDepth);
+		if (mpcLayout->GetBlocks()->Get(ui)->eLine != LK_None)
+		{
+			mcLines.Divide((uint16)ui);
+		}
+	}
+	for (ui = 0; ui < mpcLayout->GetBlocks()->NumElements(); ui++)
+	{
+		if (mpcLayout->GetBlocks()->Get(ui)->eLine == LK_None)
+		{
+			cDivider.Divide((uint16)ui, msLimits.iAlleyDepth);
+		}
 	}
 	cDivider.Kill();
 }
@@ -582,7 +914,7 @@ int32 CCityPlanner::PickIndustryBlock(int32 iApart)
 	{
 		psBlock = mpcLayout->GetBlocks()->Get(i);
 		iWeight = GetDepthWeight(CD_Industry, GetDepthPercent(&psBlock->cRect));
-		iWeight = ((psBlock->eDistrict != CD_Max) || IsNearIndustry(&psBlock->cRect, iApart)) ? 0 : iWeight;
+		iWeight = ((psBlock->eDistrict != CD_Max) || (psBlock->eLine != LK_None) || IsNearIndustry(&psBlock->cRect, iApart)) ? 0 : iWeight;
 		aiWeights.Add(&iWeight);
 		iTotal += iWeight;
 	}
@@ -747,6 +1079,7 @@ void CCityPlanner::PlanDistricts(void)
 	for (ui = 0; ui < pasBlocks->NumElements(); ui++)
 	{
 		iCells += pasBlocks->Get(ui)->cRect.GetArea();
+		pasBlocks->Get(ui)->eDistrict = pasBlocks->Get(ui)->bDocks ? CD_LightIndustry : CD_Max;
 	}
 
 	iAreas = (pasBlocks->NumElements() > CD_Max) ? mcRandom.Next(1, msLimits.iIndustryAreas) : 0;
@@ -763,7 +1096,7 @@ void CCityPlanner::PlanDistricts(void)
 	{
 		for (ui = 0; ui < pasBlocks->NumElements(); ui++)
 		{
-			if (pasBlocks->Get(ui)->eDistrict != CD_Industry)
+			if ((pasBlocks->Get(ui)->eDistrict != CD_Industry) && !pasBlocks->Get(ui)->bDocks)
 			{
 				PickDistrict(ui);
 			}
@@ -836,7 +1169,7 @@ void CCityPlanner::PlanUses(void)
 	for (ui = 0; ui < pasLots->NumElements(); ui++)
 	{
 		psLot = pasLots->Get(ui);
-		psLot->eUse = (psLot->eUse == LU_Yard) ? LU_Yard : PickUse(psLot);
+		psLot->eUse = (psLot->eUse >= LU_Yard) ? psLot->eUse : PickUse(psLot);
 	}
 	AddMissingUses();
 	for (ui = 0; ui < pasLots->NumElements(); ui++)
@@ -921,7 +1254,7 @@ void CCityPlanner::AddMissingUses(void)
 		for (ui = 0; (ui < pasLots->NumElements()) && (aiCount[iUse] < gasLotUseKinds[iUse].iAtLeast); ui++)
 		{
 			psLot = pasLots->Get(ui);
-			if ((mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict == iDistrict) && (gasLotUseKinds[psLot->eUse].iAtLeast == 0) && (psLot->eUse != LU_Yard))
+			if ((mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict == iDistrict) && (gasLotUseKinds[psLot->eUse].iAtLeast == 0) && (psLot->eUse < LU_Yard))
 			{
 				auiLots.Add(&ui);
 			}

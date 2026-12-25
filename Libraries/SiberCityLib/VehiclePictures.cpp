@@ -30,7 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //The sheets' names, by EVehicleKind.
-static const char*	gaszVehicleKinds[VK_Max] = {"car", "wedge saloon", "van", "truck", "police car", "bus", "ambulance", "rubbish truck"};
+static const char*	gaszVehicleKinds[VK_Max] = {"car", "wedge saloon", "van", "truck", "police car", "bus", "ambulance", "rubbish truck", "train front", "train middle", "train end", "train start", "train back"};
 
 
 //////////////////////////////////////////////////////////////////////////

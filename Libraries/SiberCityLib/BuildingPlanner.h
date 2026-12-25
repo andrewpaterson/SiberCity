@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BUILDING_TIERS		3
 #define BUILDING_NARROWEST	6	//Game cells.  Nothing is set back or stepped in to less than this.
 #define BUILDING_UNITS		6	//The most a building is divided into.
+#define POST_EVERY			4	//Game cells both ways between the posts under what's over an open storey.
 #define UNIT_CORE			4	//Game cells each way that a stair and a lift need, with room round them.
 
 

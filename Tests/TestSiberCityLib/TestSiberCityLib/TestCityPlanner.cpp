@@ -144,6 +144,10 @@ void TestCityPlannerRoads(void)
 		for (ui = 0; ui < cLayout.GetBlocks()->NumElements(); ui++)
 		{
 			psBlock = cLayout.GetBlocks()->Get(ui);
+			if (psBlock->eLine != LK_None)
+			{
+				continue;
+			}
 			AssertTrue((psBlock->cRect.GetWidth() >= sLimits.iBlockMin - 6) && (psBlock->cRect.GetWidth() <= sLimits.iBlockMax));
 			AssertTrue((psBlock->cRect.GetHeight() >= sLimits.iBlockMin - 6) && (psBlock->cRect.GetHeight() <= sLimits.iBlockMax));
 		}
@@ -249,8 +253,12 @@ void TestCityPlannerLots(void)
 		for (ui = 0; ui < cLayout.GetLots()->NumElements(); ui++)
 		{
 			psLot = cLayout.GetLots()->Get(ui);
+			if (IsLineUse(psLot->eUse) && (psLot->eUse != LU_Arch))
+			{
+				continue;
+			}
 			iWithout += (psLot->eFrontRoad == CG_Max) ? 1 : 0;
-			iLeast = (psLot->eUse == LU_Yard) ? 3 : 10;
+			iLeast = (psLot->eUse == LU_Yard) ? 3 : ((psLot->eUse == LU_Arch) ? 4 : 10);
 			iSmall += ((psLot->cRect.GetWidth() < iLeast) || (psLot->cRect.GetHeight() < iLeast)) ? 1 : 0;
 			iWithout -= ((psLot->eUse == LU_Yard) && (psLot->eFrontRoad == CG_Max)) ? 1 : 0;
 		}

@@ -351,7 +351,7 @@ void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 //////////////////////////////////////////////////////////////////////////
 void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
-	static const uint16	auiGrounds[] = {FK_Earth, FK_Grass, FK_PavingSlab, FK_Concrete, FK_Asphalt, FK_Gravel};
+	static const uint16	auiGrounds[] = {FK_Earth, FK_Grass, FK_PavingSlab, FK_Concrete, FK_Asphalt, FK_Gravel, FK_Water};
 	ECitySide			eSide;
 	int32				iSide;
 

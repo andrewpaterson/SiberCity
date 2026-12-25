@@ -26,8 +26,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StreetBuilder.h"
 
 
-#define CITY_RELIEF			64				//From the lowest ground to the highest, in fine cells: 14 m.
-#define GROUND_LOWEST		PATTERN_SIZE	//Room for a foundation under the lowest ground.
+#define CITY_RELIEF			64					//From the lowest ground to the highest, in fine cells: 14 m.
+#define GROUND_LOWEST		(2 * PATTERN_SIZE)	//The canal's water is as far under the lowest ground as this.
 #define GROUND_NONE			0xff
 
 
@@ -47,6 +47,10 @@ typedef CArrayTemplate<SRoadProfile>	CArrayRoadProfile;
 //where people cross.  So of the slopes a cell can have, only the four that go up towards a side are used, and only on a
 //few of the streets' patterns.
 //
+//The strips that the canal, the railway and the motorway have are all at the lowest height, and the land goes down to
+//them.  A road over the canal is a bridge: its foundation is water, with the beams it's on.  A slip road goes up on a
+//lot of its own, with a wall under it.
+//
 //A lot is level, at the height of its door.  Where the ground drops from one cell to the next, the higher has foundation
 //levels under it that go down past the lower's ground: a retaining wall, or rock under a lot that's open ground, each a
 //different thing by how high it is.
@@ -63,6 +67,7 @@ protected:
 	CArrayRoadProfile		masRoads;
 	CArrayTemplate<uint8>	mauiCorners;	//The height of the ground at every corner of the roads' cells, or GROUND_NONE.
 	CArrayTemplate<uint8>	mauiLots;
+	CArrayInt32Rect			macLowest;		//Ground that's kept at the lowest height.
 
 public:
 	void	Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityGrid* pcGrid, uint32 uiSeed, int32 iRelief);
@@ -83,6 +88,8 @@ public:
 protected:
 	bool	PlanRoad(size uiRoad);
 	bool	IsPlain(SLayoutRoad* psRoad, int32 iAlong);
+	bool	IsLowest(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom);
+	int32	GetSlipHeight(SLayoutLot* psLot, int32 x, int32 y);
 	void	SetRoadCorners(size uiRoad);
 	void	PlanLot(size uiLot);
 	void	LevelYard(size uiLot);

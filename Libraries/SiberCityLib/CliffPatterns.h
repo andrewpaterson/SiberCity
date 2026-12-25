@@ -32,6 +32,7 @@ enum ECliffKind
 {
 	CK_Wall,		//Built, to hold up a road or a building.
 	CK_Rock,		//Cut, under a lot that's open ground.
+	CK_Canal,		//Beside its water.
 
 	CK_Max,
 };
@@ -41,6 +42,7 @@ enum ECliffKind
 extern const char*	gaszCliffNames[CK_Max];
 
 
+void	MakeBridgePattern(SFinePattern* psDest, bool bBeams);
 void	MakeCliffPattern(SFinePattern* psDest, ECliffKind eKind, int32 iLevels, int32 iFromTop);
 
 

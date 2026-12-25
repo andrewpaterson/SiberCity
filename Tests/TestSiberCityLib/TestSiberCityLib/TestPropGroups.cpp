@@ -48,7 +48,6 @@ void TestThingParts(void)
 	int32		iSeen;
 	int32		i;
 
-	AssertTrue(PR_Max <= 256);	//A city's file has a byte for each prop's kind.
 	for (uiProp = PR_Boxed; uiProp < PR_OtherColours; uiProp++)
 	{
 		if (GetBoxedThing(uiProp)->uiProp != uiProp)

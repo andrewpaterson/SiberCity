@@ -49,6 +49,8 @@ void TestCityFormatSizes(void)
 	AssertSize(32, sizeof(SCityLot));
 	AssertSize(16, sizeof(SCityNode));
 	AssertSize(16, sizeof(SCityEdge));
+	AssertSize(16, sizeof(SCityLine));
+	AssertSize(16, sizeof(SCityStation));
 	AssertSize(8, sizeof(SCityProp));
 	AssertSize(24, sizeof(SCityPropKind));
 	AssertSize(12, sizeof(SCityPropPicture));
@@ -136,6 +138,10 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 	AssertTrue(memcmp(pcMaker->mcRoads.GetNode(0), cFile.GetItems(CITY_SECTION_NODES), pcMaker->mcRoads.NumNodes() * sizeof(SCityNode)) == 0);
 	AssertTrue(memcmp(pcMaker->mcRoads.GetEdge(0), cFile.GetItems(CITY_SECTION_EDGES), pcMaker->mcRoads.NumEdges() * sizeof(SCityEdge)) == 0);
 	AssertTrue(memcmp(pcMaker->mcRecords.GetLayers()->GetData(), cFile.GetItems(CITY_SECTION_LAYERS), pcMaker->mcRecords.GetLayers()->NumElements()) == 0);
+	AssertSize(pcMaker->mcLayout.GetLines()->NumElements(), cFile.FindSection(CITY_SECTION_LINES)->uiItems);
+	AssertTrue(memcmp(pcMaker->mcRecords.GetLines()->GetData(), cFile.GetItems(CITY_SECTION_LINES), pcMaker->mcRecords.GetLines()->NumElements() * sizeof(SCityLine)) == 0);
+	AssertSize(pcMaker->mcLayout.GetStations()->NumElements(), cFile.FindSection(CITY_SECTION_STATIONS)->uiItems);
+	AssertTrue(memcmp(pcMaker->mcRecords.GetStations()->GetData(), cFile.GetItems(CITY_SECTION_STATIONS), pcMaker->mcRecords.GetStations()->NumElements() * sizeof(SCityStation)) == 0);
 	for (i = CITY_SECTION_LOTS; i <= CITY_SECTION_LAYERS; i++)
 	{
 		AssertInt(0, cFile.FindSection((uint16)i)->uiOffset % CITY_SECTOR_BYTES);

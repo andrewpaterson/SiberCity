@@ -49,6 +49,11 @@ enum EVehicleKind
 	VK_Bus,
 	VK_Ambulance,
 	VK_RubbishTruck,
+	VK_TrainFront,		//Lengths of a train's cars, that aren't on the roads: the first has the driver's cab.
+	VK_TrainMiddle,
+	VK_TrainEnd,		//Of a car, with another behind it,
+	VK_TrainStart,		//and of one with another before it.
+	VK_TrainBack,
 
 	VK_Max,
 };
@@ -66,6 +71,16 @@ struct SVehicleKind
 };
 
 
+//What a lane is part of.
+enum ETrafficRoad
+{
+	TR_Street,		//An arterial or a street.
+	TR_Motorway,
+	TR_SlipUp,		//From a junction to the motorway.
+	TR_SlipDown,
+};
+
+
 enum ETrafficLight
 {
 	TL_Green,
@@ -75,7 +90,8 @@ enum ETrafficLight
 
 
 //One lane from a junction, or the city's edge, to the next, along x or y.  Vehicles are on it in a line, by their
-//middles.
+//middles.  The motorway's go right across the city, and a slip road's is beside the outer one for as long as it's level
+//with it: there a vehicle moves over from one to the other.
 struct STrafficLane
 {
 	uint16		uiFrom;			//Junctions.  CITY_NONE: it comes in from outside the city, or goes out of it.
@@ -83,9 +99,11 @@ struct STrafficLane
 	uint8		uiSide;			//ECitySide: the way it goes.
 	uint8		uiKind;			//ECityGround.
 	uint8		uiLane;			//0 is by the kerb.
-	uint8		uiPad;
+	uint8		uiRoad;			//ETrafficRoad.
 	int32		iLength;
 	SInt32Vec2	sStart;
+	uint16		uiJoins;		//A slip road's: the motorway's lane it's beside, and how far along that its own start is.
+	int32		iJoinsAt;
 	uint16		uiFirst;		//The vehicle furthest along it, and the last to come onto it.  CITY_NONE if there are none.
 	uint16		uiLast;
 };
@@ -97,6 +115,7 @@ struct STrafficJunction
 	SInt32Vec2	sMiddle;
 	SInt32Vec2	sHalf;									//From its middle to its sides.
 	bool		bLights;
+	bool		bSlip;									//It's a slip road's, with no more of a crossing road than that.
 	int32		iLightsAt;								//How far ahead of the others' its lights are, in ticks.
 	bool		bMainAlongX;							//Its larger road is, whose light is green for longer.
 	uint16		aauiIn[CS_Max][TRAFFIC_LANES];			//The lanes on each side of it that come in, and that go out.
@@ -118,7 +137,8 @@ struct SCityVehicle
 	bool		bLetIn;			//It has the next junction's leave to cross it.
 	bool		bBraking;
 	uint16		uiLane;			//CITY_NONE: it isn't in the city.
-	uint16		uiNext;			//The lane it takes at the end of this one, CITY_NONE if it leaves the city there.
+	uint16		uiNext;			//The lane it takes at the end of this one, or the slip road it leaves the motorway by, CITY_NONE if it leaves the
+								//city there.
 	uint16		uiAhead;		//Who's in front of it and behind it in its lane.
 	uint16		uiBehind;
 	uint16		uiLeaving;		//The junction it's still partly in, or CITY_NONE.
@@ -126,6 +146,7 @@ struct SCityVehicle
 	int32		iSpeed;			//A tick.
 	int32		iWaited;		//How many ticks it has stood at a junction whose light it has.
 	int32		iPace;
+	int32		iAside;			//How far to its lane's left it still is, while it moves over to it from another.
 	SInt32Vec3	sPlace;			//Its middle, on the road's surface.
 };
 
@@ -177,11 +198,19 @@ protected:
 	void				AddJunctions(void);
 	void				AddLanes(size uiNode, ECitySide eSide);
 	void				MarkCrossings(size uiJunction);
+	void				AddMotorway(SLayoutLine* psLine);
+	void				AddSlip(SLayoutLine* psLine, SLayoutLot* psLot, size uiFirstLane);
+	uint16				AddSlipJunction(SLayoutLine* psLine, SLayoutLot* psLot);
+	void				SplitLanes(uint16 uiJunction, bool bAlongX);
 	uint16				GetCrossing(SInt32Vec2 sCell);
 	uint16				GetDrivableEdge(size uiNode, ECitySide eSide);
 	void				AddVehicles(size uiMost);
 	void				AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
+	void				InsertVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
 	void				RemoveVehicle(SCityVehicle* psVehicle);
+	bool				CanMoveOver(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
+	bool				MoveOver(SCityVehicle* psVehicle);
+	uint16				PickSlip(uint16 uiLane, int32 iAlong);
 	void				ComeIn(SCityVehicle* psVehicle);
 	void				PickNext(SCityVehicle* psVehicle);
 
@@ -195,6 +224,7 @@ protected:
 	void				MoveOn(SCityVehicle* psVehicle);
 	void				Leave(SCityVehicle* psVehicle);
 	void				SetPlace(SCityVehicle* psVehicle);
+	int32				GetLaneSpeed(STrafficLane* psLane);
 
 	SInt32Vec2			GetLanePlace(uint16 uiLane, int32 iAlong);
 	int32				GetWayLength(uint16 uiFrom, uint16 uiTo);
@@ -204,6 +234,7 @@ protected:
 
 
 uint8	GetNearestHeading(int32 x, int32 y);
+int32	GetSquareRoot(int32 iSquare);
 
 
 extern const SVehicleKind	gasVehicleKinds[];

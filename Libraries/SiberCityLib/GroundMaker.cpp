@@ -20,11 +20,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/StdRandom.h"
 #include "GroundMaker.h"
+#include "LinePlanner.h"
 
 
 #define LAND_PARTS			16			//The land's height is in these parts of a fine cell.
 #define ROAD_STEP_COST		100			//Keeps a road from going up and down to follow the land more closely.
 #define ROAD_IMPOSSIBLE		0x3fffffff
+#define VALLEY_FLOOR		8			//Game cells beside a line that are as low as it is,
+#define VALLEY_CELLS		3			//and how many more the land takes to rise a fine cell.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -56,6 +59,19 @@ void CGroundMaker::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityG
 	masRoads.Init();
 	mauiCorners.Init();
 	mauiLots.Init();
+
+	macLowest.Init();
+	for (ui = 0; ui < pcLayout->GetLines()->NumElements(); ui++)
+	{
+		macLowest.Add(&pcLayout->GetLines()->Get(ui)->cRect);
+	}
+	for (ui = 0; ui < pcLayout->GetBlocks()->NumElements(); ui++)
+	{
+		if ((pcLayout->GetBlocks()->Get(ui)->eLine != LK_None) && pcLayout->GetBlocks()->Get(ui)->bDocks)
+		{
+			macLowest.Add(&pcLayout->GetBlocks()->Get(ui)->cRect);
+		}
+	}
 }
 
 
@@ -72,6 +88,7 @@ void CGroundMaker::Kill(void)
 		masRoads.Get(ui)->auiHeights.Kill();
 	}
 	masRoads.Kill();
+	macLowest.Kill();
 	mauiLots.Kill();
 	mauiCorners.Kill();
 	maiHills.Kill();
@@ -83,9 +100,48 @@ void CGroundMaker::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far a place is from a rectangle, along x or y by which is further.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetApart(CInt32Rect* pcRect, int32 x, int32 y)
+{
+	int32	iX;
+	int32	iY;
+
+	iX = Greater(Greater(pcRect->GetLeft() - x, x - pcRect->GetRight()), 0);
+	iY = Greater(Greater(pcRect->GetTop() - y, y - pcRect->GetBottom()), 0);
+	return Greater(iX, iY);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether any of a rectangle of corners is on ground that's kept lowest.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundMaker::IsLowest(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom)
+{
+	CInt32Rect*	pcRect;
+	size		ui;
+
+	for (ui = 0; ui < macLowest.NumElements(); ui++)
+	{
+		pcRect = macLowest.Get(ui);
+		if ((iLeft <= pcRect->GetRight()) && (iRight >= pcRect->GetLeft()) && (iTop <= pcRect->GetBottom()) && (iBottom >= pcRect->GetTop()))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How high the land is before anything is built on it, in sixteenths of a
 // fine cell, 0 to the relief.  Between the hills' places it's a smooth
-// curve, in whole numbers so it's the same on any machine.
+// curve, in whole numbers so it's the same on any machine.  It's no higher
+// than it can rise from the nearest of the lowest ground.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CGroundMaker::GetLand(int32 x, int32 y)
@@ -96,7 +152,10 @@ int32 CGroundMaker::GetLand(int32 x, int32 y)
 	int32	iPartY;
 	int32	iNorth;
 	int32	iSouth;
+	int32	iLand;
+	int32	iAway;
 	int32*	piHill;
+	size	ui;
 
 	iX = x / miHillSize;
 	iY = y / miHillSize;
@@ -107,7 +166,13 @@ int32 CGroundMaker::GetLand(int32 x, int32 y)
 	piHill = maiHills.Get((size)iY * miHillsAcross + iX);
 	iNorth = piHill[0] * (256 - iPartX) + piHill[1] * iPartX;
 	iSouth = piHill[miHillsAcross] * (256 - iPartX) + piHill[miHillsAcross + 1] * iPartX;
-	return (iNorth / 256 * (256 - iPartY) + iSouth / 256 * iPartY) / 256;
+	iLand = (iNorth / 256 * (256 - iPartY) + iSouth / 256 * iPartY) / 256;
+	for (ui = 0; ui < macLowest.NumElements(); ui++)
+	{
+		iAway = GetApart(macLowest.Get(ui), x, y) - VALLEY_FLOOR;
+		iLand = Lesser(iLand, Greater(iAway, 0) * LAND_PARTS / VALLEY_CELLS);
+	}
+	return iLand;
 }
 
 
@@ -276,7 +341,7 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 	}
 	for (i = 0; i <= iLength; i++)
 	{
-		*auiFixed.Add() = GROUND_NONE;
+		*auiFixed.Add() = (psRoad->bAlongX ? IsLowest(iFrom + i, iFirst, iFrom + i, iLast) : IsLowest(iFirst, iFrom + i, iLast, iFrom + i)) ? GROUND_LOWEST : GROUND_NONE;
 	}
 
 	for (ui = 0; ui < mpcLayout->GetRoads()->NumElements(); ui++)
@@ -509,6 +574,11 @@ void CGroundMaker::PlanLot(size uiLot)
 	uint8		uiHeight;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
+	if (IsLineUse(psLot->eUse))
+	{
+		*mauiLots.Get(uiLot) = (uint8)(GROUND_LOWEST + ((psLot->eUse == LU_Canal) ? gasLineKinds[LK_Canal].iHeight : 0));
+		return;
+	}
 	x = psLot->cRect.GetLeft() + psLot->cRect.GetWidth() / 2;
 	y = psLot->cRect.GetTop() + psLot->cRect.GetHeight() / 2;
 	switch (psLot->eFront)
@@ -599,15 +669,25 @@ void CGroundMaker::SetCell(int32 x, int32 y)
 	int32			i;
 
 	psCell = mpcLayout->GetCell(x, y);
-	if (psCell->uiLot != CITY_NONE)
+	if ((psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Slip))
+	{
+		for (i = 0; i < 4; i++)
+		{
+			auiCorners[i] = (uint8)GetSlipHeight(mpcLayout->GetLots()->Get(psCell->uiLot), x + (((i == 1) || (i == 2)) ? 1 : 0), y + ((i >= 2) ? 1 : 0));
+		}
+	}
+	else if (psCell->uiLot != CITY_NONE)
 	{
 		mpcGrid->SetGround(x, y, GetLotHeight(psCell->uiLot), SLOPE_FLAT);
 		return;
 	}
-	auiCorners[0] = GetCorner(x, y);
-	auiCorners[1] = GetCorner(x + 1, y);
-	auiCorners[2] = GetCorner(x + 1, y + 1);
-	auiCorners[3] = GetCorner(x, y + 1);
+	else
+	{
+		auiCorners[0] = GetCorner(x, y);
+		auiCorners[1] = GetCorner(x + 1, y);
+		auiCorners[2] = GetCorner(x + 1, y + 1);
+		auiCorners[3] = GetCorner(x, y + 1);
+	}
 	uiBase = (uint8)Lesser(Lesser(auiCorners[0], auiCorners[1]), Lesser(auiCorners[2], auiCorners[3]));
 	uiSlope = 0;
 	for (i = 0; i < 4; i++)
@@ -620,8 +700,31 @@ void CGroundMaker::SetCell(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// At a corner of a slip road's cells.  It's level at its foot, which is at
+// its front, and goes up a step in every cell until it's as high as the
+// motorway.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CGroundMaker::GetSlipHeight(SLayoutLot* psLot, int32 x, int32 y)
+{
+	int32	iAlong;
+
+	switch (psLot->eFront)
+	{
+	case CS_North:	iAlong = y - psLot->cRect.GetTop();		break;
+	case CS_East:	iAlong = psLot->cRect.GetRight() - x;	break;
+	case CS_South:	iAlong = psLot->cRect.GetBottom() - y;	break;
+	default:		iAlong = x - psLot->cRect.GetLeft();	break;
+	}
+	return GROUND_LOWEST + Lesser(Greater(iAlong - SLIP_FOOT, 0), gasLineKinds[LK_Motorway].iHeight);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A pattern of ground is at least one fine cell deep, so the next cell's
 // ground has to be two or more lower for anything under it to be seen.
+// Under a bridge there's always the same.
 //
 //////////////////////////////////////////////////////////////////////////
 void CGroundMaker::SetFoundation(int32 x, int32 y)
@@ -631,20 +734,45 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 	SCityColumn*	psColumn;
 	SCityColumn*	psNext;
 	SLayoutCell*	psCell;
+	SLayoutCell*	psNextCell;
 	SInt32Vec2		sStep;
 	ECliffKind		eKind;
+	bool			bCanal;
 	int32			iLevels;
 	int32			iSide;
 	int32			iDrop;
 	int32			i;
 
+	psCell = mpcLayout->GetCell(x, y);
+	if ((psCell->uiMarks & LAYOUT_WATER) != 0)
+	{
+		for (i = 0; i < 2; i++)
+		{
+			MakeBridgePattern(&sPattern, i == 1);
+			asLevels[i] = mpcGrid->GetPatterns()->Add(&sPattern);
+		}
+		mpcGrid->SetFoundation(x, y, 2, asLevels);
+		return;
+	}
+
 	psColumn = mpcGrid->GetColumn(x, y);
 	iDrop = 0;
+	bCanal = false;
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
-		if (!mpcGrid->IsInside(x + sStep.x, y + sStep.y))
+		if (!mpcLayout->IsInside(x + sStep.x, y + sStep.y))
 		{
+			continue;
+		}
+
+		psNextCell = mpcLayout->GetCell(x + sStep.x, y + sStep.y);
+		bCanal = bCanal || ((psNextCell->uiMarks & LAYOUT_WATER) != 0) || ((psNextCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psNextCell->uiLot)->eUse == LU_Canal));
+
+		//Down to the water that's under a bridge.
+		if ((psNextCell->uiMarks & LAYOUT_WATER) != 0)
+		{
+			iDrop = Greater(iDrop, GetCornerHeight(psColumn, (uint8)iSide) - (GROUND_LOWEST + gasLineKinds[LK_Canal].iHeight));
 			continue;
 		}
 
@@ -658,8 +786,8 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 		return;
 	}
 
-	psCell = mpcLayout->GetCell(x, y);
-	eKind = ((psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->iStoreys == 0)) ? CK_Rock : CK_Wall;
+	eKind = ((psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->iStoreys == 0) && !IsLineUse(mpcLayout->GetLots()->Get(psCell->uiLot)->eUse)) ? CK_Rock : CK_Wall;
+	eKind = bCanal ? CK_Canal : eKind;
 	iLevels = Lesser((iDrop - 1 + PATTERN_SIZE - 1) / PATTERN_SIZE, GROUND_LEVELS_MOST);
 	for (i = 0; i < iLevels; i++)
 	{

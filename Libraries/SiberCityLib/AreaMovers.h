@@ -77,6 +77,7 @@ public:
 protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, int32 iTick);
+	void	FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
 	void	AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover);

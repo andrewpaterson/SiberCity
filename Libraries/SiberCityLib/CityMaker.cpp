@@ -30,6 +30,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define KINDS_LOT_DEPTH		14
 #define KINDS_DEPTH			(KINDS_LOT_DEPTH * 2 + 8)	//With a street between two lots, and an alley.
 #include "CityPlanner.h"
+#include "LineBuilder.h"
+#include "LineFittings.h"
 #include "StreetBuilder.h"
 
 
@@ -153,6 +155,8 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	CBuildingFittings	cFittings;
 	CPropGroups			cGroups;
 	CStreetFittings		cStreetFittings;
+	CLineBuilder		cLines;
+	CLineFittings		cLineFittings;
 	bool				bGround;
 
 	mcPatterns.Init();
@@ -173,9 +177,15 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	if (bGround)
 	{
 		cGround.Make();
+		cLines.Init(&mcLayout, &mcGrid);
+		cLines.Build();
+		cLines.Kill();
 	}
 	muiDoorsCutOff = cBuildings.PutSteps();
 	cStreets.Park();
+	cLineFittings.Init(&mcLayout, &mcGrid);
+	cLineFittings.FitAll();
+	cLineFittings.Kill();
 	cBuildings.HangSigns();
 	cFittings.Init(&mcLayout, &cBuildings, &mcGrid);
 	cFittings.HangAll();

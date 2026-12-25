@@ -4,7 +4,7 @@
 them where it has them and its guides, plain blocks of colour, for the rest.
 
 `Facades` holds the outside walls, a sheet for each style of building, and two of what's seen
-where the ground drops, `retaining walls` and `rock faces`. `Grounds` holds the ground, a tile for each kind of
+where the ground drops, `retaining walls` and `rock faces`, and the canal's sides, `canal walls`. `Grounds` holds the ground, a tile for each kind of
 it. The guides have them, so most of the city is painted by these few.
 
 `Props` holds what stands about on the map, from lamps and cars to desks and shops' signs, a sheet for each. A prop isn't
@@ -33,6 +33,9 @@ The police car, the bus, the ambulance and the rubbish truck never park, so they
 ways are on their sheets, 30 degrees apart from north: 704 by 528, 4 boxes by 3 of 176 by 176, with the middle of the
 vehicle at (88, 112) of each. The two lamps on a roof are exactly (224, 74, 60) and (90, 176, 232), which are the only
 pixels that flash.
+
+A train is five more such sheets, each a length of a car: its front, its middle, a car's end and the next one's start,
+and its back. `scripts/propmodels/train.py` makes them from a model.
 
 `Turning` holds what turns on a roof, twelve ways round, 30 degrees apart: 384 by 288, 4 boxes by 3 of 96 by 96, with the
 middle of the game cell it stands on at (48, 88) of each. It's shown in place of the prop of that name.
@@ -76,6 +79,8 @@ tiles have there. It's repeated everywhere, so it must be nearly plain.
 A slab, in `Grounds` too, is 240 by 120: 3 by 3 game cells of asphalt, a yard's concrete, an alley, waste ground or a
 roof painted together, with cracks, repairs, grates and puddles. `gasGroundSlabs` in `GroundSlabs.cpp` has their names and how often each is laid. Where a
 kind has slabs they're shown in place of its tile. Half are laid mirrored, so there can be no lettering on one.
+The canal's water is four such slabs and an oily one, made by `scripts/propmodels/water.py`: no ripple crosses a slab's
+edge, so they need no matching.
 
 A prop is painted like a wall: have PixelLab's edit redraw its sheet from `PropGuides`, for 1 generation, and save it at
 the same size and under the same name in `Props`, with the background still clear. It may go a few pixels outside its

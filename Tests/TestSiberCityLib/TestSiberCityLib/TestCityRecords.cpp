@@ -183,10 +183,10 @@ void TestCityLots(CCityMaker* pcMaker)
 		iHomes += psLot->uiHomes;
 		iJobs += psLot->uiJobs;
 		uiWrong += ((psLot->uiUse == LU_Apartments) == (psLot->uiHomes > 0)) || (psLot->uiUse == LU_Hotel) ? 0 : 1;
-		uiWrong += (pcMaker->mcGrid.GetGroundHeight(psLot->uiX, psLot->uiY) == psLot->uiHeight) ? 0 : 1;
+		uiWrong += ((pcMaker->mcGrid.GetGroundHeight(psLot->uiX, psLot->uiY) == psLot->uiHeight) || (psLot->uiUse == LU_Slip)) ? 0 : 1;
 		if (psLot->uiEdge == CITY_NONE)
 		{
-			uiWrong += (psLot->uiUse == LU_Yard) ? 0 : 1;	//One behind the buildings has no road beside it.
+			uiWrong += ((psLot->uiUse == LU_Yard) || (IsLineUse((ELotUse)psLot->uiUse) && (psLot->uiUse != LU_Arch))) ? 0 : 1;	//One behind the buildings has no road beside it.
 			continue;
 		}
 		psEdge = pcMaker->mcRoads.GetEdge(psLot->uiEdge);

@@ -37,9 +37,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 const SBuildingKind	gasBuildingKinds[BK_Max] =
 {
-	//							Front.	Deep.	Vacant,	park, car park.	Offices, data hall, hotel, shops, apartments, school, clinic, police, factory, warehouse, power station, yard.
+	//							Front.	Deep.	Vacant,	park, car park.	Offices, data hall, hotel, shops, apartments, school, clinic, police, factory, warehouse, power station, yard, canal, railway arch.
 	{"any",						0,		0,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0}},
-	{"a plain block",			0,		0,		{1, 1, 1,				40, 30, 15, 12, 10,	50, 40, 60,	20, 35, 60,	1}},
+	{"a plain block",			0,		0,		{1, 1, 1,				40, 30, 15, 12, 10,	50, 40, 60,	20, 35, 60,	1,	0, 1}},
 	{"a row of shops",			10,		8,		{0, 0, 0,				0, 0, 0, 42, 0,		0, 0, 0,	0, 0, 0,	0}},
 	{"flats round a court",		10,		10,		{0, 0, 0,				0, 0, 10, 0, 24,	50, 0, 0,	0, 0, 0,	0}},
 	{"terraces",				8,		10,		{0, 0, 0,				24, 0, 20, 4, 16,	0, 30, 0,	0, 0, 0,	0}},
@@ -825,7 +825,7 @@ void CBuildingPlanner::PlanSmall(void)
 	case 2:
 		mpsBuilding->eOpening = WO_Shop;
 		Set(iAlong, miDepth - 5, iWide, 4, 0, 1, BS_CapsuleShell);
-		Set(1, 1, miLength - 2, Lesser(miDepth - 7, 5), 1, 1, BS_SheetSteel);
+		Set(1, 1, miLength - 2, Lesser(Greater(miDepth - 7, POST_EVERY), 5), 1, 1, BS_SheetSteel);
 		break;
 	default:
 		mpsBuilding->eOpening = WO_Window;

@@ -94,6 +94,10 @@ enum ELotUse
 	LU_Warehouse,
 	LU_PowerStation,
 	LU_Yard,		//Shared by the buildings round it, and walked through.
+	LU_Canal,		//Water.  This and the rest are a line's.
+	LU_Arch,		//Under the railway.
+	LU_Undercroft,	//Under the motorway.
+	LU_Slip,		//A slip road, from a street up to the motorway.
 
 	LU_Max,
 };
@@ -169,7 +173,7 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			12
+#define CITY_FILE_VERSION			13
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
@@ -190,6 +194,8 @@ struct SClassBlock
 #define CITY_SECTION_PROP_PICTURES	14	//SCityPropPicture.
 #define CITY_SECTION_PROP_INDEX		15	//SCityRegionEntry, as the regions': its uiRuns are how many props.
 #define CITY_SECTION_PROPS			16	//Sectors: each region's SCityProp, apart from the region for one to change without the other.
+#define CITY_SECTION_LINES			17	//SCityLine.
+#define CITY_SECTION_STATIONS		18	//SCityStation.
 
 
 struct SCitySection
@@ -344,6 +350,36 @@ struct SCityEdge
 	uint8		uiLanes;		//Each way.
 	uint8		uiCondition;	//The simulation's, as is all after.
 	uint16		auiTraffic[2];	//On it from uiFrom, and from uiTo.
+	uint16		uiPad;
+};
+
+
+//The canal, the railway or the motorway: straight, right across the city or as long as a leg of the canal.
+struct SCityLine
+{
+	uint16		uiX;			//The north west game cell of its strip.
+	uint16		uiY;
+	uint16		uiWidth;
+	uint16		uiDepth;
+	uint8		uiKind;			//ELineKind.
+	uint8		uiAlongX;
+	uint8		uiHeight;		//Its water's, or that of what runs on it, in fine cells.
+	uint8		uiCondition;	//The simulation's, as is all after.
+	uint16		auiTraffic[2];	//Eastwards or southwards, and back.
+};
+
+
+//Where trains stop.
+struct SCityStation
+{
+	uint16		uiX;			//The north west game cell of its platforms and what's between them.
+	uint16		uiY;
+	uint8		uiWidth;
+	uint8		uiDepth;
+	uint16		uiLine;
+	uint8		uiHeight;		//Its platforms', in fine cells.
+	uint8		uiCondition;	//The simulation's, as is all after.
+	uint16		auiWaiting[2];	//How many are, on the north or west platform and on the other.
 	uint16		uiPad;
 };
 

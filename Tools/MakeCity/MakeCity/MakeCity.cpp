@@ -32,6 +32,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityFile.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/PeoplePictures.h"
 #include "SiberCityLib/PictureScreen.h"
@@ -43,6 +44,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>]
 //    [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]
+//    [--map <file>]
 //
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  Kinds are every kind of building side by side,
 //and not a city.  With a folder of pictures, the finished ones
@@ -57,8 +59,11 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //--view saves what's seen round a game cell, in full colour and with everyone who's out, as <files>.png.  With --frames
 //it's as many pictures, <files>-0000.png and on, each a little later than the last.
+//
+//--map saves the whole city from above as a .png, coloured by what each lot is for, two pixels to a game cell.
+#define MAKE_CITY_MAP_SCALE		2
 #define MAKE_CITY_VIEW_TICKS	2		//Between two pictures: 10 a second.
-#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]\n"
+#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>] [--map <file>]\n"
 
 
 struct SMakeCityOptions
@@ -78,6 +83,7 @@ struct SMakeCityOptions
 	const char*	szViewTo;
 	int32		iFrames;		//0: one picture, without a number.
 	int32		iMinute;
+	const char*	szMap;
 };
 
 
@@ -105,6 +111,7 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	psOptions->szViewTo = NULL;
 	psOptions->iFrames = 0;
 	psOptions->iMinute = 8 * 60;
+	psOptions->szMap = NULL;
 	for (i = 1; i + 1 < argc; i += 2)
 	{
 		if (strcmp(argv[i], "--seed") == 0)
@@ -149,6 +156,10 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 		else if (strcmp(argv[i], "--to") == 0)
 		{
 			psOptions->szViewTo = argv[i + 1];
+		}
+		else if (strcmp(argv[i], "--map") == 0)
+		{
+			psOptions->szMap = argv[i + 1];
 		}
 		else if (strcmp(argv[i], "--frames") == 0)
 		{
@@ -336,6 +347,11 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	if (bResult && psOptions->bView)
 	{
 		bResult = SaveView(&cMaker, &cStore, psOptions);
+	}
+	if (bResult && (psOptions->szMap != NULL))
+	{
+		bResult = SavePNG(DrawCityMap(&cMaker.mcLayout, CMC_Use, MAKE_CITY_MAP_SCALE, LT_Transient), (char*)psOptions->szMap);
+		printf(bResult ? "%s has the map\n" : "%s: can't be written\n", psOptions->szMap);
 	}
 	if (bResult && (psOptions->szOut != NULL))
 	{

@@ -28,6 +28,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 void TestCityLayout(void);
 void TestCityPlanner(void);
+void TestCityLines(void);
 void TestCityMap(void);
 void TestFinePattern(void);
 void TestCityGrid(void);
@@ -64,6 +65,7 @@ static const STestSuite	gasSuites[] =
 {
 	{"TestCityLayout",	TestCityLayout},
 	{"TestCityPlanner",	TestCityPlanner},
+	{"TestCityLines",	TestCityLines},
 	{"TestCityMap",	TestCityMap},
 	{"TestFinePattern",	TestFinePattern},
 	{"TestCityGrid",	TestCityGrid},

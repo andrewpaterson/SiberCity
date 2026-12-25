@@ -63,6 +63,9 @@
     <ClCompile Include="TestCityLayout.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityLines.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityMap.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>

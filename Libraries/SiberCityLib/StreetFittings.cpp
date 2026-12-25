@@ -339,7 +339,8 @@ bool CStreetFittings::IsPlainWall(int32 x, int32 y, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Against its walls, one side at a time.
+// Against its walls, one side at a time.  There's nothing across from it,
+// straight or aslant, so the alley can still be walked along.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStreetFittings::FitAlley(int32 x, int32 y)
@@ -358,7 +359,8 @@ void CStreetFittings::FitAlley(int32 x, int32 y)
 		return;
 	}
 	eDistrict = GetDistrict(x + sStep.x, y + sStep.y);
-	if ((GetChance(x, y, STREET_CHANCES + 30) >= gaiAlleyChances[eDistrict]) || !IsFree(x, y) || !IsFree(x - sStep.x, y - sStep.y) || !IsPlainWall(x + sStep.x, y + sStep.y, GetOppositeSide(eWall)))
+	if ((GetChance(x, y, STREET_CHANCES + 30) >= gaiAlleyChances[eDistrict]) || !IsFree(x, y) || !IsFree(x - sStep.x, y - sStep.y) ||
+		!IsFree(x - sStep.x + sStep.y, y - sStep.y + sStep.x) || !IsFree(x - sStep.x - sStep.y, y - sStep.y - sStep.x) || !IsPlainWall(x + sStep.x, y + sStep.y, GetOppositeSide(eWall)))
 	{
 		return;
 	}

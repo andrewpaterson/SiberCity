@@ -34,6 +34,15 @@ const SRoadKind	gasRoadKinds[] =
 };
 
 
+const SLineKind	gasLineKinds[] =
+{
+	{"none",		0,	0},
+	{"canal",		14,	-16},
+	{"railway",		8,	24},
+	{"motorway",	16,	48},
+};
+
+
 const char* const	gaszDistrictNames[] =
 {
 	"dense commerce",
@@ -62,6 +71,10 @@ const char* const	gaszLotUseNames[] =
 	"warehouse",
 	"power station",
 	"yard",
+	"canal",
+	"railway arch",
+	"under the motorway",
+	"slip road",
 };
 
 
@@ -71,6 +84,17 @@ const char* const	gaszLotUseNames[] =
 //////////////////////////////////////////////////////////////////////////
 int32 Lesser(int32 i1, int32 i2) { return (i1 < i2) ? i1 : i2; }
 int32 Greater(int32 i1, int32 i2) { return (i1 > i2) ? i1 : i2; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a lot is part of a line's strip.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsLineUse(ELotUse eUse)
+{
+	return eUse >= LU_Canal;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -159,6 +183,8 @@ void CCityLayout::Init(int32 iWidth, int32 iDepth)
 	masBlocks.Init();
 	masLots.Init();
 	masDistricts.Init();
+	masLines.Init();
+	masStations.Init();
 }
 
 
@@ -168,6 +194,8 @@ void CCityLayout::Init(int32 iWidth, int32 iDepth)
 //////////////////////////////////////////////////////////////////////////
 void CCityLayout::Kill(void)
 {
+	masStations.Kill();
+	masLines.Kill();
 	masDistricts.Kill();
 	masLots.Kill();
 	masBlocks.Kill();
@@ -186,6 +214,8 @@ CArrayLayoutRoad* CCityLayout::GetRoads(void) { return &masRoads; }
 CArrayLayoutBlock* CCityLayout::GetBlocks(void) { return &masBlocks; }
 CArrayLayoutLot* CCityLayout::GetLots(void) { return &masLots; }
 CArrayLayoutDistrict* CCityLayout::GetDistricts(void) { return &masDistricts; }
+CArrayLayoutLine* CCityLayout::GetLines(void) { return &masLines; }
+CArrayLayoutStation* CCityLayout::GetStations(void) { return &masStations; }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -73,29 +73,29 @@ static const SPropGroup	gasRoofGroups[] =
 
 
 //How many places in a hundred on each sort of open ground have a group.
-static const int32	gaiGroundChances[GP_Max] = {62, 66, 58, 46, 46, 60, 60, 20};
+static const int32	gaiGroundChances[GP_Max] = {62, 66, 58, 46, 46, 60, 60, 20, 78};
 
 
 static const SPropGroup	gasGroundGroups[] =
 {
-	//                      Vacant	Shops	Flats	Houses	Core	Workshop Works	Park
-	{"workshop",			{4,		10,		4,		4,		0,		40,		20,		0},
+	//                      Vacant	Shops	Flats	Houses	Core	Workshop Works	Park	Undercroft
+	{"workshop",			{4,		10,		4,		4,		0,		40,		20,		0,		26},
 		{{PR_EngineHoist, 0, 0, CS_North, 0}, {PR_WeldingBench, 1, 0, CS_North, 0}, {PR_TyreStack, 2, 0, CS_North, 0}, {PR_CrateStack, 2, 1, CS_North, 0}, {PR_Max}}},
-	{"tyres",				{12,	4,		4,		4,		0,		24,		8,		0},
+	{"tyres",				{12,	4,		4,		4,		0,		24,		8,		0,		14},
 		{{PR_TyreStack, 0, 0, CS_North, 0}, {PR_TyreStack, 1, 0, CS_North, 0}, {PR_Pallets, 0, 1, CS_North, 0}, {PR_Max}}},
-	{"stores",				{6,		16,		0,		0,		8,		26,		34,		0},
+	{"stores",				{6,		16,		0,		0,		8,		26,		34,		0,		20},
 		{{PR_CrateStack, 0, 0, CS_North, 0}, {PR_CrateStack, 1, 0, CS_North, 0}, {PR_Pallets, 2, 0, CS_North, 0}, {PR_Pallets, 0, 1, CS_West, 0}, {PR_Max}}},
-	{"skip",				{12,	14,		10,		8,		14,		20,		22,		0},
+	{"skip",				{12,	14,		10,		8,		14,		20,		22,		0,		12},
 		{{PR_Skip, 0, 0, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_Pallets, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"market",				{0,		28,		16,		0,		4,		0,		0,		0},
+	{"market",				{0,		28,		16,		0,		4,		0,		0,		0,		14},
 		{{PR_MarketTable, 0, 0, CS_North, 0}, {PR_MarketElectronics, 1, 0, CS_North, 0}, {PR_MarketTable, 2, 0, CS_North, 0}, {PR_FoodStall, 0, 2, CS_North, 0}, {PR_Max}}},
-	{"small market",		{0,		30,		12,		4,		0,		4,		0,		0},
+	{"small market",		{0,		30,		12,		4,		0,		4,		0,		0,		8},
 		{{PR_MarketElectronics, 0, 0, CS_North, 0}, {PR_MarketTable, 0, 1, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_Max}}},
-	{"night market",		{0,		26,		14,		0,		4,		6,		0,		0},
+	{"night market",		{0,		26,		14,		0,		4,		6,		0,		0,		14},
 		{{PR_FishStall, 0, 0, CS_North, 0}, {PR_TeaCart, 2, 0, CS_North, 0}, {PR_PartsStall, 0, 2, CS_North, 0}, {PR_Max}}},
-	{"dumpling bar",		{0,		16,		10,		0,		8,		6,		0,		4},
+	{"dumpling bar",		{0,		16,		10,		0,		8,		6,		0,		4,		8},
 		{{PR_DumplingBar, 0, 0, CS_North, 0}, {PR_TeaCart, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"noodle bar",			{0,		18,		10,		0,		10,		6,		0,		4},
+	{"noodle bar",			{0,		18,		10,		0,		10,		6,		0,		4,		6},
 		{{PR_NoodleBar, 0, 0, CS_North, 0}, {PR_VendingMachine, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"corner",				{0,		18,		14,		8,		14,		4,		0,		8},
 		{{PR_PhoneBooth, 0, 0, CS_North, 0}, {PR_Newsstand, 1, 0, CS_North, 0}, {PR_VendingMachine, 2, 0, CS_North, 0}, {PR_Max}}},
@@ -103,11 +103,11 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_CashMachine, 0, 0, CS_North, 0}, {PR_PhoneBooth, 1, 0, CS_North, 0}, {PR_CameraPole, 0, 1, CS_North, 0}, {PR_Max}}},
 	{"playground",			{6,		0,		26,		22,		0,		0,		0,		18},
 		{{PR_ScrapClimber, 0, 0, CS_North, 0}, {PR_ParkBench, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"hoop",				{12,	4,		24,		22,		0,		4,		0,		14},
+	{"hoop",				{12,	4,		24,		22,		0,		4,		0,		14,		8},
 		{{PR_BasketballHoop, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"washing",				{0,		4,		30,		36,		0,		0,		0,		0},
 		{{PR_WashingLine, 0, 0, CS_North, 0}, {PR_WashingLine, 1, 0, CS_North, 0}, {PR_WashingLine, 0, 2, CS_North, 0}, {PR_Max}}},
-	{"shrine",				{6,		8,		14,		20,		6,		0,		0,		28},
+	{"shrine",				{6,		8,		14,		20,		6,		0,		0,		28,		2},
 		{{PR_Shrine, 0, 0, CS_North, 0}, {PR_ParkBench, 0, 2, CS_South, 0}, {PR_Max}}},
 	{"bicycles",			{0,		8,		20,		14,		10,		4,		4,		18},
 		{{PR_Bicycles, 0, 0, CS_North, 0}, {PR_Bicycles, 1, 0, CS_North, 0}, {PR_Bicycles, 2, 0, CS_North, 0}, {PR_Max}}},
@@ -124,14 +124,18 @@ static const SPropGroup	gasGroundGroups[] =
 		{PR_CradleDish, 1, 1, CS_North, 0}, {PR_Max}}, true},
 	{"ground mast",			{0,		0,		0,		0,		8,		6,		14,		0},
 		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_LatticeMast, 0, 0, CS_North, 22}, {PR_MastTop, 0, 0, CS_North, 43}, {PR_JunctionBox, 1, 0, CS_North, 0}, {PR_Max}}},
-	{"camp",				{34,	4,		6,		0,		0,		6,		4,		0},
+	{"camp",				{34,	4,		6,		0,		0,		6,		4,		0,		26},
 		{{PR_TarpShelter, 0, 0, CS_North, 0}, {PR_TarpShelter, 1, 0, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"dump",				{28,	0,		6,		4,		0,		8,		8,		0},
+	{"dump",				{28,	0,		6,		4,		0,		8,		8,		0,		18},
 		{{PR_BagPile, 0, 0, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_TyreStack, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"thicket",				{36,	0,		6,		10,		0,		2,		2,		0},
 		{{PR_Tree, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_Weeds, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_East, 0}, {PR_Weeds, 2, 1, CS_West, 0}, {PR_TallWeeds, 2, 0, CS_South, 0}, {PR_Max}}},
 	{"loudspeakers",		{0,		6,		8,		4,		6,		6,		10,		8},
 		{{PR_Loudspeakers, 0, 0, CS_North, 0}, {PR_Max}}},
+	{"freight",				{0,		0,		0,		0,		0,		14,		34,		0,		18},
+		{{PR_RustContainer, 0, 0, CS_North, 0}, {PR_TealContainer, 0, 1, CS_North, 0}, {PR_TealContainer, 0, 0, CS_North, 8}, {PR_Pallets, 0, 2, CS_North, 0}, {PR_Max}}},
+	{"shacks",				{8,		0,		0,		0,		0,		0,		0,		0,		40},
+		{{PR_Shack, 0, 0, CS_North, 0}, {PR_OilDrum, 2, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
 };
 
 
@@ -357,7 +361,7 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 //////////////////////////////////////////////////////////////////////////
 EGroundPlace CPropGroups::GetGroundPlace(SLayoutLot* psLot)
 {
-	static const EGroundPlace	aeUses[LU_Max] = {GP_Vacant, GP_Park, GP_Max, GP_Core, GP_Core, GP_Core, GP_Shops, GP_Flats, GP_Flats, GP_Core, GP_Core, GP_Works, GP_Workshops, GP_Works, GP_Max};
+	static const EGroundPlace	aeUses[LU_Max] = {GP_Vacant, GP_Park, GP_Max, GP_Core, GP_Core, GP_Core, GP_Shops, GP_Flats, GP_Flats, GP_Core, GP_Core, GP_Works, GP_Workshops, GP_Works, GP_Max, GP_Max, GP_Max, GP_Undercroft, GP_Max};
 	static const EGroundPlace	aeDistricts[CD_Max] = {GP_Core, GP_Shops, GP_Flats, GP_Houses, GP_Workshops, GP_Works};
 
 	if (psLot->eUse == LU_Yard)

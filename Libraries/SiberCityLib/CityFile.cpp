@@ -469,6 +469,8 @@ void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker)
 	AddSection(psParts, CITY_SECTION_NODES, (pcMaker->mcRoads.NumNodes() > 0) ? pcMaker->mcRoads.GetNode(0) : NULL, sizeof(SCityNode), pcMaker->mcRoads.NumNodes(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_EDGES, (pcMaker->mcRoads.NumEdges() > 0) ? pcMaker->mcRoads.GetEdge(0) : NULL, sizeof(SCityEdge), pcMaker->mcRoads.NumEdges(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_LAYERS, pcRecords->GetLayers()->GetData(), CITY_SECTOR_BYTES, pcRecords->GetLayers()->NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_LINES, pcRecords->GetLines()->GetData(), sizeof(SCityLine), pcRecords->GetLines()->NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_STATIONS, pcRecords->GetStations()->GetData(), sizeof(SCityStation), pcRecords->GetStations()->NumElements(), CITY_SECTOR_BYTES);
 }
 
 
@@ -784,7 +786,8 @@ bool CCityFile::AreSectionsGood(void)
 	static const uint16	aauiNeeded[][2] = {{CITY_SECTION_PATTERNS, sizeof(SCityPattern)}, {CITY_SECTION_CLASS_BLOCKS, sizeof(SClassBlock)}, {CITY_SECTION_PICTURES, sizeof(SCityPictureEntry)},
 		{CITY_SECTION_PIXELS, 1}, {CITY_SECTION_REGION_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_REGIONS, CITY_SECTOR_BYTES},
 		{CITY_SECTION_LOTS, sizeof(SCityLot)}, {CITY_SECTION_REGION_LOTS, sizeof(uint16)}, {CITY_SECTION_LOT_NUMBERS, sizeof(uint16)}, {CITY_SECTION_NODES, sizeof(SCityNode)}, {CITY_SECTION_EDGES, sizeof(SCityEdge)},
-		{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES}, {CITY_SECTION_PROP_KINDS, sizeof(SCityPropKind)}, {CITY_SECTION_PROP_PICTURES, sizeof(SCityPropPicture)}, {CITY_SECTION_PROP_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_PROPS, CITY_SECTOR_BYTES}};
+		{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES}, {CITY_SECTION_PROP_KINDS, sizeof(SCityPropKind)}, {CITY_SECTION_PROP_PICTURES, sizeof(SCityPropPicture)}, {CITY_SECTION_PROP_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_PROPS, CITY_SECTOR_BYTES},
+		{CITY_SECTION_LINES, sizeof(SCityLine)}, {CITY_SECTION_STATIONS, sizeof(SCityStation)}};
 	const SCitySection*	psSection;
 	size				ui;
 
@@ -1022,8 +1025,8 @@ bool CCityFile::ArePropsGood(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every number of a lot, a node or an edge is of one there is, and the
-// lots are inside the city.
+// Every number of a lot, a node, an edge or a line is of one there is, and
+// the lots, lines and stations are inside the city.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityFile::AreRecordsGood(void)
@@ -1032,6 +1035,8 @@ bool CCityFile::AreRecordsGood(void)
 	const SCityLot*		psLot;
 	const SCityNode*	psNode;
 	const SCityEdge*	psEdge;
+	const SCityLine*	psLine;
+	const SCityStation*	psStation;
 	const uint16*		puiFirsts;
 	const uint16*		puiNumbers;
 	uint32				uiLots;
@@ -1095,6 +1100,23 @@ bool CCityFile::AreRecordsGood(void)
 	for (ui = 0; ui < uiEdges; ui++)
 	{
 		if ((psEdge[ui].uiFrom >= uiNodes) || (psEdge[ui].uiTo >= uiNodes) || (psEdge[ui].uiKind > CG_Alley) || ((psEdge[ui].uiSide != CS_South) && (psEdge[ui].uiSide != CS_East)))
+		{
+			return false;
+		}
+	}
+
+	psLine = (const SCityLine*)GetItems(CITY_SECTION_LINES);
+	for (ui = 0; ui < FindSection(CITY_SECTION_LINES)->uiItems; ui++)
+	{
+		if ((psLine[ui].uiX + psLine[ui].uiWidth > psHeader->uiWidth) || (psLine[ui].uiY + psLine[ui].uiDepth > psHeader->uiDepth) || (psLine[ui].uiKind >= LK_Max))
+		{
+			return false;
+		}
+	}
+	psStation = (const SCityStation*)GetItems(CITY_SECTION_STATIONS);
+	for (ui = 0; ui < FindSection(CITY_SECTION_STATIONS)->uiItems; ui++)
+	{
+		if ((psStation[ui].uiX + psStation[ui].uiWidth > psHeader->uiWidth) || (psStation[ui].uiY + psStation[ui].uiDepth > psHeader->uiDepth) || (psStation[ui].uiLine >= FindSection(CITY_SECTION_LINES)->uiItems))
 		{
 			return false;
 		}

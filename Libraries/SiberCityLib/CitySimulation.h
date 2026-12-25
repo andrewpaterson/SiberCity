@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_SIMULATION_H__
 #include "BaseLib/StdRandom.h"
 #include "CityMaker.h"
+#include "CityRailway.h"
 #include "CityTraffic.h"
 #include "FootPaths.h"
 
@@ -68,7 +69,7 @@ struct SCityPerson
 
 
 //What goes on in a city: people live in its homes, walk to work in the morning and walk back, and vehicles
-//drive about (CCityTraffic).  The same city always goes the same way.  It only reads the city.
+//drive about (CCityTraffic), and trains run (CCityRailway).  The same city always goes the same way.  It only reads the city.
 //
 //It's the PC's, to try the city with: how the machines with a W65C816 do it is still to be planned.
 class CCitySimulation
@@ -77,6 +78,7 @@ protected:
 	CCityMaker*						mpcCity;
 	CFootPaths						mcPaths;
 	CCityTraffic					mcTraffic;
+	CCityRailway					mcRailway;
 	CRandom							mcRandom;
 	CArrayTemplate<SCityPerson>		masPeople;
 	int32							miDay;			//From 1.
@@ -96,6 +98,7 @@ public:
 	SCityPerson*	GetPerson(size uiPerson);
 	size			NumDoing(EPersonDoing eDoing) const;
 	CCityTraffic*	GetTraffic(void);
+	CCityRailway*	GetRailway(void);
 	int32			GetTicks(void) const;
 	int32			GetDay(void) const;
 	int32			GetMinute(void) const;

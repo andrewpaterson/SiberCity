@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BuildingBuilder.h"
+#include "LineBuilder.h"
 #include "PropPlacer.h"
 
 
@@ -28,7 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STEP_STOREYS		3	//The least a tier has if its walls step back,
 #define STEP_BOTTOM			2	//and how many of them never do.
 #define SIGN_Z				4	//How high in a shop's upper level its sign is.
-#define POST_EVERY			4	//Game cells, both ways.
 #define SIGN_LOWEST			10	//Fine cells over the ground's bottom that a sign must be: a person and the ground.
 #define STEP_TWICE_WIDTH	8	//A tier as wide steps back twice.
 #define DOOR_STEP_HEIGHT	2	//Fine cells a door may be above or below the ground outside and have no steps,
@@ -55,6 +55,10 @@ const SLotPlan	gasLotPlans[] =
 	{{6, 4, 6, 4},	3, 0, 0,	YK_Slab,		true,	0,		WO_Shutter,	{IT_Crate, IT_Shelf},			RT_Skylight},			//Warehouse.
 	{{7, 7, 7, 7},	2, 2, 2,	YK_Gravel,		true,	0,		WO_Shutter,	{IT_Machine, IT_Machine},		RT_Vent},				//Power station.
 	{{0, 0, 0, 0},	0, 0, 0,	YK_Slab,		false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Yard.
+	{{0, 0, 0, 0},	0, 0, 0,	YK_Water,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Canal.
+	{{0, 0, 0, 0},	0, 0, 0,	YK_Slab,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Railway arch.
+	{{0, 0, 0, 0},	0, 0, 0,	YK_Tarmac,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Under the motorway.
+	{{0, 0, 0, 0},	0, 0, 0,	YK_Tarmac,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Slip road.
 };
 
 
@@ -755,7 +759,7 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 	mpcGrid->SetColumn(x, y, asLevels, iLevels);
 	for (iLevel = 0; iLevel < iLevels; iLevel++)
 	{
-		if (GetFeatures(x, y, iLevel, &sFeatures) && GetBuildingProp(&sFeatures, &uiProp, &uiTurn))
+		if (GetFeatures(x, y, iLevel, &sFeatures) && GetBuildingProp(&sFeatures, &uiProp, &uiTurn) && !IsMotorwayPier(mpcLayout, x, y))
 		{
 			PutThing(x, y, iLevel, uiProp, uiTurn);
 		}
@@ -1309,6 +1313,9 @@ void CBuildingBuilder::GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 		return;
 	case LU_Yard:
 		GetSharedYardFeatures(x, y, psDest);
+		return;
+	case LU_Canal:
+	case LU_Slip:
 		return;
 	default:
 		break;

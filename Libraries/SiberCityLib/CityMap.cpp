@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/Objects.h"
 #include "CityMap.h"
+#include "LinePlanner.h"
 
 
 struct SMapColour
@@ -50,6 +51,15 @@ static const SMapColour	gasDistrictColours[] =
 };
 
 
+static const SMapColour	gasLineColours[] =
+{
+	{0,		0,		0},
+	{44,	132,	164},	//Canal.
+	{226,	122,	84},	//Railway, as its trains' stripe.
+	{206,	200,	176},	//Motorway.
+};
+
+
 static const SMapColour	gasUseColours[] =
 {
 	{92,	84,		72},	//Vacant.
@@ -67,6 +77,10 @@ static const SMapColour	gasUseColours[] =
 	{156,	104,	68},	//Warehouse.
 	{244,	52,		52},	//Power station.
 	{176,	168,	148},	//Yard.
+	{40,	120,	150},	//Canal.
+	{176,	176,	200},	//Railway arch.
+	{200,	190,	150},	//Under the motorway.
+	{220,	200,	120},	//Slip road.
 };
 
 
@@ -89,10 +103,47 @@ ARGB32 ScaleMapColour(const SMapColour* psColour, int32 iPercent)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The highest of the lines that's there, over what it crosses.  The strips
+// have lanes and slip roads at their sides, which aren't the line, and the
+// canal's basin is outside its strip.
+//
+//////////////////////////////////////////////////////////////////////////
+ELineKind GetMapLine(CCityLayout* pcLayout, int32 x, int32 y)
+{
+	SLayoutLine*	psLine;
+	SLayoutCell*	psCell;
+	ELineKind		eLine;
+	int32			iAcross;
+	int32			iSide;
+	size			ui;
+
+	psCell = pcLayout->GetCell(x, y);
+	eLine = ((psCell->uiLot != CITY_NONE) && (pcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Canal)) ? LK_Canal : LK_None;
+	for (ui = 0; ui < pcLayout->GetLines()->NumElements(); ui++)
+	{
+		psLine = pcLayout->GetLines()->Get(ui);
+		if ((psLine->eKind == LK_Canal) || (psLine->eKind <= eLine) || (x < psLine->cRect.GetLeft()) || (x >= psLine->cRect.GetRight()) || (y < psLine->cRect.GetTop()) || (y >= psLine->cRect.GetBottom()))
+		{
+			continue;
+		}
+		iAcross = psLine->bAlongX ? (y - psLine->cRect.GetTop()) : (x - psLine->cRect.GetLeft());
+		iSide = LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0);
+		if ((iAcross >= iSide) && (iAcross < gasLineKinds[psLine->eKind].iWidth - iSide))
+		{
+			eLine = psLine->eKind;
+		}
+	}
+	return eLine;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours)
 {
+	ELineKind			eLine;
 	SLayoutCell*		psCell;
 	SLayoutCell*		psWest;
 	SLayoutCell*		psNorth;
@@ -100,6 +151,11 @@ ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours
 	const SMapColour*	psColour;
 	int32				iPercent;
 
+	eLine = GetMapLine(pcLayout, x, y);
+	if (eLine != LK_None)
+	{
+		return ScaleMapColour(&gasLineColours[eLine], 100);
+	}
 	psCell = pcLayout->GetCell(x, y);
 	if (psCell->uiGround != CG_Lot)
 	{

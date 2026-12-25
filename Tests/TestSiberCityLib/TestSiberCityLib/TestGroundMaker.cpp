@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/BuildingBuilder.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/GroundMaker.h"
+#include "SiberCityLib/LinePlanner.h"
 #include "TestLib/Assert.h"
 
 
@@ -100,6 +101,7 @@ void TestGroundOfCity(uint32 uiSeed)
 	int32				iHighest;
 	int32				iOtherSlopes;
 	int32				iNotPlain;
+	int32				iOnSlips;
 	int32				iHoles;
 	int32				iFoundations;
 	int32				iDrop;
@@ -123,6 +125,7 @@ void TestGroundOfCity(uint32 uiSeed)
 	iLowest = 255;
 	iHighest = 0;
 	iNotPlain = 0;
+	iOnSlips = 0;
 	iHoles = 0;
 	iFoundations = 0;
 	for (y = 0; y < cLayout.GetDepth(); y++)
@@ -134,7 +137,11 @@ void TestGroundOfCity(uint32 uiSeed)
 			iHighest = Greater(iHighest, cGrid.GetGroundHeight(x, y));
 			iFoundations += (cGrid.GetGroundLevel(x, y) > 0) ? 1 : 0;
 			aiSlopes[cGrid.GetSlope(x, y)]++;
-			if (cGrid.GetSlope(x, y) != SLOPE_FLAT)
+			if ((psCell->uiLot != CITY_NONE) && (cLayout.GetLots()->Get(psCell->uiLot)->eUse == LU_Slip))
+			{
+				iOnSlips += (cGrid.GetSlope(x, y) != SLOPE_FLAT) ? 1 : 0;
+			}
+			else if (cGrid.GetSlope(x, y) != SLOPE_FLAT)
 			{
 				cStreets.GetFeatures(x, y, &sFeatures);
 				iNotPlain += ((psCell->uiLot != CITY_NONE) || (sFeatures.uiThing != ST_None) || (sFeatures.uiLine == SL_Crossing)) ? 1 : 0;
@@ -147,10 +154,11 @@ void TestGroundOfCity(uint32 uiSeed)
 			iHoles += (iDrop > 1) ? 1 : 0;
 		}
 	}
-	AssertBool(true, iLowest >= GROUND_LOWEST);
+	AssertInt(GROUND_LOWEST + gasLineKinds[LK_Canal].iHeight, iLowest);
 	AssertBool(true, iHighest <= GROUND_LOWEST + CITY_RELIEF);
 	AssertBool(true, iHighest - iLowest >= CITY_RELIEF / 2);
 	AssertInt(0, iNotPlain);
+	AssertInt(8 * SLIP_WIDTH * gasLineKinds[LK_Motorway].iHeight, iOnSlips);
 	AssertInt(0, iHoles);
 	AssertBool(true, iFoundations > 0);
 
@@ -163,7 +171,7 @@ void TestGroundOfCity(uint32 uiSeed)
 	AssertInt(0, iOtherSlopes);
 	AssertBool(true, (aiSlopes[3] > 0) && (aiSlopes[6] > 0) && (aiSlopes[12] > 0) && (aiSlopes[9] > 0));
 
-	//Every door is within a step of the pavement before it.
+	//The motorway's slip roads are the only lots that slope, and every other's door is within a step of the pavement before it.
 	for (ui = 0; ui < cLayout.GetLots()->NumElements(); ui++)
 	{
 		SLayoutLot*	psLot = cLayout.GetLots()->Get(ui);
@@ -171,7 +179,7 @@ void TestGroundOfCity(uint32 uiSeed)
 
 		x = psLot->cRect.GetLeft() + ((sStep.x == 0) ? psLot->cRect.GetWidth() / 2 : ((sStep.x > 0) ? psLot->cRect.GetWidth() : -1));
 		y = psLot->cRect.GetTop() + ((sStep.y == 0) ? psLot->cRect.GetHeight() / 2 : ((sStep.y > 0) ? psLot->cRect.GetHeight() : -1));
-		if (cLayout.IsInside(x, y) && (psLot->eFrontRoad != CG_Max))
+		if (cLayout.IsInside(x, y) && (psLot->eFrontRoad != CG_Max) && (!IsLineUse(psLot->eUse) || (psLot->eUse == LU_Arch)))
 		{
 			iDrop = cGround.GetLotHeight(ui) - cGrid.GetGroundHeight(x, y);
 			iHoles += ((iDrop < 0) || (iDrop > 1)) ? 1 : 0;

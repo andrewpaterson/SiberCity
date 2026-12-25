@@ -78,6 +78,7 @@
     <ClCompile Include="TestCityFile.cpp" />
     <ClCompile Include="TestCityGrid.cpp" />
     <ClCompile Include="TestCityLayout.cpp" />
+    <ClCompile Include="TestCityLines.cpp" />
     <ClCompile Include="TestCityMap.cpp" />
     <ClCompile Include="TestCityPlanner.cpp" />
     <ClCompile Include="TestCityRecords.cpp" />

@@ -239,6 +239,41 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, in
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every train's parts that are in the area.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway)
+{
+	SAreaMover			sMover;
+	SVehiclePicture*	psPicture;
+	SInt32Vec3			sPlace;
+	SInt32Vec2			sMiddle;
+	uint8				uiKind;
+	uint8				uiHeading;
+	size				ui;
+	int32				iPart;
+
+	for (ui = 0; ui < pcRailway->NumTrains(); ui++)
+	{
+		for (iPart = 0; iPart < TRAIN_PARTS; iPart++)
+		{
+			if (pcRailway->GetPart(ui, iPart, &sPlace, &uiKind, &uiHeading) && IsNear(pArea, sPlace))
+			{
+				sMiddle = GetMoverPlace(pArea, sPlace);
+				psPicture = mcVehicles.Get(uiKind, 0, uiHeading);
+				sMover.pcPicture = &psPicture->cColours;
+				sMover.pcDepths = &psPicture->cDepths;
+				sMover.sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);
+				sMover.iDepth = sPlace.x + sPlace.y;
+				AddMover(pArea, &sMover);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The steam of vents, but not of all of those on roofs, and the flames of
 // some of the oil drums.
 //
@@ -346,6 +381,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	masSeen.ReInit();
 	FindPeople(pArea, pcSimulation);
 	FindVehicles(pArea, pcSimulation->GetTraffic(), pcSimulation->GetTicks());
+	FindTrains(pArea, pcSimulation->GetRailway());
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());
 	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);

@@ -143,6 +143,7 @@ enum EYardKind
 	YK_Slab,		//Concrete, to drive on.
 	YK_Tarmac,
 	YK_Gravel,
+	YK_Water,
 };
 
 

@@ -93,6 +93,9 @@
     <ClCompile Include="CityPlanner.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="CityRailway.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityRecords.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -134,6 +137,15 @@
     </ClCompile>
     <ClCompile Include="LevelGauge.cpp">
       <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="LineBuilder.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="LineFittings.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="LinePlanner.cpp">
+      <Filter>Source\Layout</Filter>
     </ClCompile>
     <ClCompile Include="PeoplePictures.cpp">
       <Filter>Source\Area</Filter>
@@ -245,6 +257,9 @@
     <ClInclude Include="CityPlanner.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
+    <ClInclude Include="CityRailway.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="CityRecords.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
@@ -286,6 +301,15 @@
     </ClInclude>
     <ClInclude Include="LevelGauge.h">
       <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="LineBuilder.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="LineFittings.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="LinePlanner.h">
+      <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="PeoplePictures.h">
       <Filter>Source\Area</Filter>

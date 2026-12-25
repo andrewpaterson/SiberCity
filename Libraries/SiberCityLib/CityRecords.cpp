@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "CityRecords.h"
+#include "LineBuilder.h"
 
 
 //A game cell is 3 square metres.
@@ -39,6 +40,11 @@ const SLotPeople	gasLotPeople[] =
 	{0,		14},	//Factory.
 	{0,		40},	//Warehouse.
 	{0,		30},	//Power station.
+	{0,		0},		//Yard.
+	{0,		0},		//Canal.
+	{0,		6},		//Railway arch.
+	{0,		0},		//Under the motorway.
+	{0,		0},		//Slip road.
 };
 
 
@@ -53,6 +59,8 @@ void CCityRecords::Init(void)
 	mauiRegionLots.Init();
 	mauiLotNumbers.Init();
 	mauiLayers.Init();
+	masLines.Init();
+	masStations.Init();
 }
 
 
@@ -62,6 +70,8 @@ void CCityRecords::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityRecords::Kill(void)
 {
+	masStations.Kill();
+	masLines.Kill();
 	mauiLayers.Kill();
 	mauiLotNumbers.Kill();
 	mauiRegionLots.Kill();
@@ -83,11 +93,53 @@ void CCityRecords::Make(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CG
 		MakeLot(ui, pcLayout, pcBuildings, pcGround, pcRoads);
 	}
 	MakeRegionLots(pcLayout);
+	MakeLines(pcLayout);
 
 	msLayerSize.Init(pcLayout->GetWidth() >> LAYER_SHIFT, pcLayout->GetDepth() >> LAYER_SHIFT);
 	mauiLayers.AddNum((size)CITY_LAYERS * GetLayerSectors((uint16)pcLayout->GetWidth(), (uint16)pcLayout->GetDepth()) * CITY_SECTOR_BYTES);
 	memset(mauiLayers.GetData(), 0, mauiLayers.NumElements());
 	MakePeopleLayers(pcLayout, pcBuildings);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The canal, the railway and the motorway, and where the trains stop.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRecords::MakeLines(CCityLayout* pcLayout)
+{
+	SLayoutLine*	psLine;
+	SLayoutStation*	psStation;
+	SCityLine*		psDest;
+	SCityStation*	psDestStation;
+	size			ui;
+
+	for (ui = 0; ui < pcLayout->GetLines()->NumElements(); ui++)
+	{
+		psLine = pcLayout->GetLines()->Get(ui);
+		psDest = masLines.Add();
+		memset(psDest, 0, sizeof(SCityLine));
+		psDest->uiX = (uint16)psLine->cRect.GetLeft();
+		psDest->uiY = (uint16)psLine->cRect.GetTop();
+		psDest->uiWidth = (uint16)psLine->cRect.GetWidth();
+		psDest->uiDepth = (uint16)psLine->cRect.GetHeight();
+		psDest->uiKind = (uint8)psLine->eKind;
+		psDest->uiAlongX = psLine->bAlongX ? 1 : 0;
+		psDest->uiHeight = (uint8)(GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight);
+	}
+	for (ui = 0; ui < pcLayout->GetStations()->NumElements(); ui++)
+	{
+		psStation = pcLayout->GetStations()->Get(ui);
+		psDestStation = masStations.Add();
+		memset(psDestStation, 0, sizeof(SCityStation));
+		psDestStation->uiX = (uint16)psStation->cRect.GetLeft();
+		psDestStation->uiY = (uint16)psStation->cRect.GetTop();
+		psDestStation->uiWidth = (uint8)psStation->cRect.GetWidth();
+		psDestStation->uiDepth = (uint8)psStation->cRect.GetHeight();
+		psDestStation->uiLine = psStation->uiLine;
+		psDestStation->uiHeight = (uint8)(GROUND_LOWEST + gasLineKinds[LK_Railway].iHeight + PLATFORM_Z);
+	}
 }
 
 
@@ -231,6 +283,8 @@ CArrayTemplate<SCityLot>* CCityRecords::GetLots(void) { return &masLots; }
 CArrayTemplate<uint16>* CCityRecords::GetRegionLots(void) { return &mauiRegionLots; }
 CArrayTemplate<uint16>* CCityRecords::GetLotNumbers(void) { return &mauiLotNumbers; }
 CArrayTemplate<uint8>* CCityRecords::GetLayers(void) { return &mauiLayers; }
+CArrayTemplate<SCityLine>* CCityRecords::GetLines(void) { return &masLines; }
+CArrayTemplate<SCityStation>* CCityRecords::GetStations(void) { return &masStations; }
 
 
 //////////////////////////////////////////////////////////////////////////

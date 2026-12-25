@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BuildingBuilder.h"
+#include "LineBuilder.h"
 #include "StreetBuilder.h"
 
 
@@ -270,6 +271,10 @@ void CStreetBuilder::GetFeatures(int32 x, int32 y, SStreetFeatures* psDest)
 	case CG_Pavement:
 		GetPavementFeatures(x, y, psDest);
 		break;
+	}
+	if (mpcLayout->IsInside(x, y) && (psDest->uiGround != CG_Lot) && (((mpcLayout->GetCell(x, y)->uiMarks & LAYOUT_LINE) != 0) || IsStationStairs(mpcLayout, x, y)))
+	{
+		psDest->uiThing = ST_None;	//It's a bridge, there's one over it or stairs come down there.
 	}
 }
 

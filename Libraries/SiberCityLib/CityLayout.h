@@ -41,6 +41,8 @@ struct SRoadKind
 #define LAYOUT_ALONG_X		0x01	//The carriageway of a road running along x is here.  Both: a junction.
 #define LAYOUT_ALONG_Y		0x02
 #define LAYOUT_CROSSING		0x04	//People cross the road here, in line with the pavement of the road it meets.
+#define LAYOUT_WATER		0x08	//A bridge: there's water under the road.
+#define LAYOUT_LINE			0x10	//The road goes through the strip of ground a line has, so it's at the height that is.
 
 
 struct SLayoutCell
@@ -63,7 +65,46 @@ struct SLayoutRoad
 };
 
 
-//Ground with roads round it (or the city's edge), before an alley and lots divide it.
+//What goes right across the city, over or under its streets.
+enum ELineKind
+{
+	LK_None,
+
+	LK_Canal,
+	LK_Railway,		//On a viaduct.
+	LK_Motorway,	//On piers, higher still.
+
+	LK_Max,
+};
+
+
+struct SLineKind
+{
+	const char*		szName;
+	int32			iWidth;		//The strip of ground it has, in game cells: with its quays, or the lanes along it.
+	int32			iHeight;	//Its water's, or that of what runs on it, in fine cells over the city's lowest ground, which all of its strip is at.
+};
+
+
+//Straight, as long as the city or as a leg of the canal, which turns a corner once.
+struct SLayoutLine
+{
+	ELineKind		eKind;
+	bool			bAlongX;
+	CInt32Rect		cRect;		//All of its strip.
+};
+
+
+//Where trains stop: a platform over each of the lanes beside the viaduct, with stairs down at both ends.
+struct SLayoutStation
+{
+	uint16			uiLine;
+	CInt32Rect		cRect;		//As long as the platforms and as wide as the line's strip.
+};
+
+
+//Ground with roads round it (or the city's edge), before an alley and lots divide it.  A line's strip is one from each
+//road it crosses to the next.
 struct SLayoutBlock
 {
 	CInt32Rect		cRect;
@@ -71,6 +112,9 @@ struct SLayoutBlock
 	uint16			uiDistrict;
 	bool			bArterial;	//An arterial runs along a side.
 	bool			bEdge;		//The city's edge does.
+	bool			bDocks;		//It's on the canal's basin.
+	ELineKind		eLine;		//LK_None if it isn't a line's.
+	uint16			uiLine;
 };
 
 
@@ -123,6 +167,8 @@ typedef CArrayTemplate<SLayoutRoad>			CArrayLayoutRoad;
 typedef CArrayTemplate<SLayoutBlock>		CArrayLayoutBlock;
 typedef CArrayTemplate<SLayoutLot>			CArrayLayoutLot;
 typedef CArrayTemplate<SLayoutDistrict>		CArrayLayoutDistrict;
+typedef CArrayTemplate<SLayoutLine>			CArrayLayoutLine;
+typedef CArrayTemplate<SLayoutStation>		CArrayLayoutStation;
 
 
 //The city from above, a game cell at a time: which cells are road, pavement and lot, and the roads, blocks, lots and
@@ -139,6 +185,8 @@ protected:
 	CArrayLayoutBlock			masBlocks;
 	CArrayLayoutLot				masLots;
 	CArrayLayoutDistrict		masDistricts;
+	CArrayLayoutLine			masLines;
+	CArrayLayoutStation			masStations;
 
 public:
 	void					Init(int32 iWidth, int32 iDepth);
@@ -154,6 +202,8 @@ public:
 	CArrayLayoutBlock*		GetBlocks(void);
 	CArrayLayoutLot*		GetLots(void);
 	CArrayLayoutDistrict*	GetDistricts(void);
+	CArrayLayoutLine*		GetLines(void);
+	CArrayLayoutStation*	GetStations(void);
 
 	uint16					AddRoad(ECityGround eKind, bool bAlongX, CInt32Rect* pcRect);
 	uint16					AddLot(CInt32Rect* pcRect, uint16 uiBlock);
@@ -176,10 +226,12 @@ int32		Lesser(int32 i1, int32 i2);
 int32		Greater(int32 i1, int32 i2);
 bool		IsCarriageway(ECityGround eGround);
 SInt32Vec2	GetSideStep(ECitySide eSide);
+bool		IsLineUse(ELotUse eUse);
 int32		GetRandomCut(class CRandom* pcRandom, int32 iLength, int32 iPieces, int32 iGap, int32 iMinimum, int32 iMaximum);
 
 
 extern const SRoadKind		gasRoadKinds[];
+extern const SLineKind		gasLineKinds[];
 extern const char* const	gaszDistrictNames[];
 extern const char* const	gaszLotUseNames[];
 

@@ -51,6 +51,7 @@ enum EGroundPlace
 	GP_Workshops,
 	GP_Works,
 	GP_Park,
+	GP_Undercroft,
 
 	GP_Max,
 };

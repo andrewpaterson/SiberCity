@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3)
-Next: E1, the canal, the railway and the motorway
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1)
+Next: layer 1 of behaviour, L1.1 to L1.9, in ProceduralLib
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -499,7 +499,7 @@ Part A: the viewer and the ground (decided 2026-12-25)
 Part E: the city's layout
 -------------------------
 
-- E1. A canal, a railway and a raised motorway, all three (you, 2026-12-25), each cut before the large blocks
+- E1 (done 2026-12-25). A canal, a railway and a raised motorway, all three (you, 2026-12-25), each cut before the large blocks
   are and before anything indoors is started, as they move every street.
 
 What each is (mine, agreed by you 2026-12-25):
@@ -514,6 +514,17 @@ What each is (mine, agreed by you 2026-12-25):
 - The motorway is raised on piers, with slip roads down to the streets in two places. Nobody walks on it. Under it are
   shacks, stalls, depots and parked vehicles.
 - Where they cross, the railway goes over the canal and the motorway over both.
+- As built: each has a straight strip right across the city, or two legs with a corner for the canal, and a strip is
+  level at the city's lowest ground, so the ground comes down to it on both sides and there are no locks. The railway's
+  rails are 5 m up and the motorway's road 10.5 m. There are three or four stations, with a platform on each side, a
+  roof on posts and stairs at both ends; two trains of three cars each way, which stop at every station and are away
+  for a while past the city's edge. The motorway has two lanes each way and eight slip roads, four at each of two streets, and some 80 vehicles on it at once, which move over to leave and wait
+  on the slip road for a gap to join. The canal has quays, railings, a footbridge half way along a long stretch, and a
+  wider basin with cranes, bollards and barges. Under the motorway are parked vehicles, stalls, shacks and containers.
+- They're in the city's file, now version 13, as a section of lines and one of stations, each with room for how many
+  are waiting. Still to come with the people: stairs can't be walked up yet, so nobody rides the trains (D9), and the
+  arches have no workshops inside until B reaches them. What was painted cost 1 generation, the canal's walls; the
+  train, the water, the cranes and the barges are models or drawn by a script.
 - E2. The city's size will change later. It's a number in the file's header and nothing is built around it.
 - E3. Rivers, much later (you, 2026-12-25).
 

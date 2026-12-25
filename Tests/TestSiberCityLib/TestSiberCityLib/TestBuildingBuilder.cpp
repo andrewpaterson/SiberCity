@@ -830,8 +830,9 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Two cities', and those of ones with every kind of building.  Between them
-// they have some of nearly everything.
+// Two small cities', a whole one's with its canal and railway, and those of
+// ones with every kind of building.  Between them they have some of nearly
+// everything.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPropsOfCity(void)
@@ -852,6 +853,10 @@ void TestPropsOfCity(void)
 		CheckCityProps(&cMaker, aiProps);
 		cMaker.Kill();
 	}
+	cMaker.Init();
+	cMaker.Make(1);
+	CheckCityProps(&cMaker, aiProps);
+	cMaker.Kill();
 	for (i = 1; i <= 3; i++)
 	{
 		cMaker.Init();
