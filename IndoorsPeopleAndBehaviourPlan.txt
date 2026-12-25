@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; all of it is designed with the user and agreed, except the styles of each part of a person, which the user is to give
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; how many long and whole bodies; what's open in behaviour (Part D)
+Waiting on the user: the word to start Part A; the styles of each part of a person; how many long and whole bodies; whether clothes are items
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -74,6 +74,13 @@ These know nothing about who is deciding.
 - An offer that's taken is held (you, 2026-12-25). It's held for whoever chose it from then, before they've got to it,
   and nobody else is offered it until they've done or given up. A hold runs out if they don't arrive in good time. What
   serves many, such as a counter, has a queue.
+- Every item is a thing of its own (you, 2026-12-25). Each meal and each shirt is kept, is somewhere, and can be seen
+  where it lies. Nothing is only a count.
+- An item is in one place at a time: lying somewhere, in something that holds things, or carried. What holds things has
+  room for so many, and what's in it changes what it offers: a fridge with food in it offers a meal and an empty one
+  doesn't.
+- Detail goes where it's looked at for items too. They're always kept, but they're moved act by act only where they're
+  seen, and a task moves them in one go elsewhere.
 - Choosing scores the offers against the needs and takes one at random among the best few, so that nobody is mechanical
   (1). Nobody chooses again until what they're doing is finished or a stronger want breaks in, so they don't dither (7).
 - Nearer counts for more, gently (you, 2026-12-25). Distance takes a little off an offer's score, and more the more
@@ -226,6 +233,8 @@ Layer 3, in ProceduralLib: human behaviour
   - A theft moves money from one household to the other.
   - Whoever is hurt in a fight goes to a clinic.
   - There are no courts and no prison, and nobody leaves the city.
+- Owning: an item is somebody's or a household's. Taking what isn't theirs is theft, and what's pawned is a real item.
+  Money stays a number in the household's account.
 - What only people do: queue, pay, be served and talk; dress and undress; own a room and say who may come in (Part B);
   steal.
 
@@ -279,6 +288,13 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
 - What's seen: what's held is one more picture, at the hand. Habits show as a hand to the head, as time in a bar, and as
   debts. The colour someone likes is the bright one in their clothes. Lively people have their fun at a club and an
   arcade, and quiet ones at the television at home.
+- Items here (mine, to be agreed): food as it's bought, cooked and left; dishes; clothes; washing; shopping in its bag;
+  rubbish; bottles and cigarettes; toys; tools; parcels and boxes. A shop's shelves make an item when one is bought, as
+  shops don't run out. What's shut away in a fridge or a wardrobe isn't drawn, so a picture is wanted only for each kind
+  as it lies about, some forty of them.
+- Keeping items (mine, a first reckoning): some forty to a household, so about 300,000 in the city, at a few bytes each:
+  what it is, its state, and where it is. That's 2 to 3 megabytes in the city's file, kept with the lot they're in. It's
+  nothing to the PC. For the boards it goes on the card by region as lots do, and is checked when Part F is reached.
 - Finding the way: over streets, doors, stairs, lifts, walkways and bridges, buses, the railway and the 41 levels.
 - The numbers: what each kind of home costs in rent, what each post pays, and each price.
 - Making people: the generator gives each a household, a personality, ties, a home, and a post or a school.
@@ -305,11 +321,6 @@ they're built is in The order:
 - D11. Power, water and data lines that fail, far off (you, 2026-12-25).
 - D10. Weather, far off (you, 2026-12-25). The reaction to rain stays in the design, so that the layers allow for it,
   and no weather is built until much later.
-
-What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
-
-- 10. Things that hold things, such as a fridge or a locker (Part B), have no place in the layers, though chores come
-  from what a household has run out of.
 
 Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in part, and 9 only in summary:
 
