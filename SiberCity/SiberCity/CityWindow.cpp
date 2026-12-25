@@ -36,6 +36,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/TrueTypeFontFactory.h"
 #include "WindowLib/ClearCanvasDraw.h"
 #include "WindowLib/JewelTheme.h"
+#include "AreaCanvasDraw.h"
 #include "CityWindow.h"
 #include "CityWindowTick.h"
 
@@ -170,14 +171,14 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		mpMap->AddInputAction(CIC_ActivateComponent, this, &CCityWindow::MapPressed);
 		mpMap->AddInputAction(IAF_AnyKeyDown, NULL, this, &CCityWindow::KeyDown);
 
-		mpAreaDraw = OTMalloc<CImageCanvasDraw>((CImageCel*)NULL, true);
+		mpAreaDraw = OTMalloc<CAreaCanvasDraw>(mpTheme->GetColour(TC_Panel));
 		mpAreaCanvas = OTMalloc<CCanvas>(mpWindow, mpAreaDraw);
-		mpAreaCanvas->SetDesiredSize(CITY_WINDOW_AREA_WIDTH, CITY_WINDOW_AREA_HEIGHT);
+		mpAreaCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
 		mpStatus = OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Text)), "");
 
 		pMain = OTMalloc<CGridContainer>(mpWindow);
 		pMain->SetInsets(8, 8, 8, 8);
-		pMain->AddComponent(mpMap, 0, 0, 1, 1, 1, 1);
+		pMain->AddComponent(mpMap, 0, 0, 1, 1, 0, 1);  //What the map doesn't need is the area's.
 		pMain->AddComponent(mpAreaCanvas, 1, 0, 1, 1, 1, 1);
 		pMain->AddComponent(mpStatus, 0, 1, 2, 1, 0, 0);
 		pMain->AddComponent(OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Icon)), CITY_WINDOW_KEYS_TEXT), 0, 2, 2, 1, 0, 0);
@@ -495,7 +496,7 @@ void CCityWindow::ShowStatus(void)
 	szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumToPaint())->Append(" pictures finished");
 	if (mbBoard)
 	{
-		szStatus.Append("   320 by 240, doubled");
+		szStatus.Append("   320 by 240");
 	}
 	mpStatus->SetText(szStatus.Text());
 	szStatus.Kill();

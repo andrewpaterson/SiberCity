@@ -12,6 +12,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="AreaCanvasDraw.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
     <ClCompile Include="CityWindow.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
@@ -29,6 +32,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AreaCanvasDraw.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
     <ClInclude Include="CityWindow.h">
       <Filter>Source\Window</Filter>
     </ClInclude>

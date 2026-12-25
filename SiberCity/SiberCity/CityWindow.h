@@ -56,10 +56,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //who are walking there drawn over it each time they move (CAreaMovers).
 //
 //A press on the map chooses the area.  The cursor keys move it, Page Up and Page Down show more and fewer of the city's
-//levels, Z goes between the area at its own size and what the HCP65's screen shows of it, twice the size, M goes
-//between the map's colours (districts, and what the lots are for), C goes from full colour to the SFT65's
-//colours, the HCP65's and back, and N makes the next seed's city.  Space stops the city's time and starts it again, and
-//+ and - make it faster and slower.
+//levels, Z goes between the area and what the HCP65's screen shows of it, M goes between the map's colours (districts,
+//and what the lots are for), C goes from full colour to the SFT65's colours, the HCP65's and back, and N makes the next
+//seed's city.  Space stops the city's time and starts it again, and + and - make it faster and slower.  The area is
+//shown at the most whole times its size that the window has room for.
 //
 //From the environment: SIBERCITY_SEED, the city's seed; SIBERCITY_PLACE, "x,y" or "x,y,levels", the area to begin with;
 //SIBERCITY_TIME, "hour:minute", when to begin; SIBERCITY_BOARD, SFT65 or HCP65, whose colours to begin with;

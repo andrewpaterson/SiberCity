@@ -157,10 +157,12 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|GCC-x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|GCC-x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="AreaCanvasDraw.cpp" />
     <ClCompile Include="CityWindow.cpp" />
     <ClCompile Include="CityWindowTick.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AreaCanvasDraw.h" />
     <ClInclude Include="CityWindow.h" />
     <ClInclude Include="CityWindowTick.h" />
   </ItemGroup>
