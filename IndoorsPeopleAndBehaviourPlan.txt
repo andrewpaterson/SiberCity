@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 7 and 9
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 7
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -446,6 +446,9 @@ Ties (mine, agreed by you 2026-12-25, with rumour left until later):
 - What's known: for each tie, where that person lives and works as far as it's been seen, so that they can be found.
   Rumour, where what's known is passed on, forgotten or got wrong, is left until this much works.
 
+Only households keep accounts (you, 2026-12-25). Wages come from nowhere and what's spent is gone, so nothing has to
+balance. Firms and landlords keep none, and a shop doesn't close for want of customers.
+
 Work and money (mine, to be agreed):
 
 - A workplace has posts, which come from its rooms: a noodle bar has a cook and a server, an office has clerks, a
@@ -548,9 +551,6 @@ Questions
 
 The option recommended is (a).
 
-- 9. Where money comes from and goes. (a) wages come from nowhere and what's spent is gone: only households keep
-  accounts, and nothing has to balance; (b) firms and landlords keep accounts too, so a shop with no customers closes
-  and its posts go.
 - 5. The river, the railway and the motorway. (a) decide now which are wanted and cut them before Part B, so that
   nothing indoors is done twice; (b) leave them for later; (c) none of them.
 - 6. The order. (a) A, then B, C and D together, a kind of building at a time, homes first, so that each is finished and
