@@ -24,28 +24,46 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRooms.h"
 
 
+#define SQUEEZE_COST	4	//How many times as far going where there isn't room all round someone counts as.
+
+
+enum EFloorCell
+{
+	FLOOR_FREE,
+	FLOOR_FILLED,
+	FLOOR_NARROW,	//Free, but someone can only squeeze by.  Only a storey's are marked.
+};
+
+
 //Where on a room's floor someone can stand and what they can walk to, a fine cell at a time: past its walls and what stands
 //in it.  Someone takes up a square of three fine cells, and is where the middle of it is.  Places are in the city's fine cells.
 //
-//One room is loaded at a time.  A thing can be tried in it before the city has it.
+//One room is loaded at a time, or a whole storey of a lot, whose inside doors are walked through (FindWay).  A thing can be
+//tried in it before the city has it.
 class CRoomFloor
 {
 protected:
 	CCityGrid*					mpcGrid;
 	CCityRooms*					mpcRooms;
-	SCityRoom*					mpsRoom;
+	SCityRoom*					mpsRoom;		//NULL if it's a storey.
+	uint16						muiLot;
+	int32						miStorey;
 	SInt32Vec2					msCorner;		//Its north west, and
 	SInt32Vec2					msSize;			//how many fine cells it's across and deep, some of them other rooms'.
-	CArrayTemplate<uint8>		mauiFilled;		//Whether there's something on each, or it isn't the room's.
-	CArrayTemplate<uint8>		mauiReached;
+	CArrayTemplate<uint8>		mauiFilled;		//EFloorCell: filled if there's something on it, or it isn't the room's.
+	CArrayTemplate<uint8>		mauiReached;	//Or for a way, 1 + the ECitySide that each was come to from.
 	CArrayTemplate<SInt32Vec2>	masDoors;
 	CArrayTemplate<SInt32Vec2>	masQueue;
+	CArrayTemplate<uint32>		amauiFound[SQUEEZE_COST + 1];
 
 public:
 	void			Init(CCityGrid* pcGrid, CCityRooms* pcRooms);
 	void			Kill(void);
 
 	void			Load(size uiRoom);
+	void			LoadStorey(size uiLot, int32 iStorey);
+	uint16			GetLot(void) const;
+	int32			GetStorey(void) const;
 	SCityRoom*		GetRoom(void) const;
 	bool			IsInRoom(int32 x, int32 y);
 
@@ -53,16 +71,21 @@ public:
 	bool			CanStand(SInt32Vec2 sPlace);
 	size			NumDoors(void) const;
 	SInt32Vec2		GetDoor(size uiDoor);
-	bool			FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest);
+	bool			FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest, bool bReached = false);
+	bool			FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 
 	bool			CanPut(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner);
 	void			Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bThere = true);
 
-	void			Reach(SInt32Vec2 sFrom);
+	void			Reach(SInt32Vec2 sFrom, bool bSqueeze = false);
 	bool			IsReached(SInt32Vec2 sPlace);
+	bool			IsRoomReached(size uiRoom);
 
 protected:
+	void			LoadCells(SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	void			LoadCell(int32 x, int32 y);
+	bool			SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	bool			IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void			AddDoor(int32 x, int32 y, ECitySide eSide);
 	size			GetIndex(SInt32Vec2 sPlace) const;
 	bool			IsInside(SInt32Vec2 sPlace) const;

@@ -1,0 +1,106 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __INDOOR_WAYS_H__
+#define __INDOOR_WAYS_H__
+#include "CityPlaces.h"
+#include "FootPaths.h"
+#include "RoomFloor.h"
+
+
+#define INDOOR_FLOORS		12		//Storeys that are kept, the last to have been walked on.
+#define INDOOR_LIFT_TICKS	30		//Of waiting for one,
+#define INDOOR_LIFT_STOREY	8		//and of going by each storey.
+
+
+//A door between a building and the street, or a gap in the fence round it.
+struct SStreetDoor
+{
+	SInt32Vec2	sInside;		//The fine cell someone's at when they've come in,
+	SInt32Vec2	sOutside;		//and the game cell outside.
+};
+
+
+//How a room is got to.  Either may be CITY_NONE.
+struct SRoomWay
+{
+	uint16		uiCore;			//The city's, of the stair it's got to by, over the ground.
+	uint16		uiDoor;			//The one to the street.
+};
+
+
+//The end of one straight line of a way through a building.
+struct SIndoorStep
+{
+	SInt32Vec2	sPlace;			//A fine cell.
+	int16		iStorey;
+	bool		bLift;			//They've gone from the step before in the lift.
+};
+
+
+//Ways inside the buildings that are divided into rooms: round what stands there, through the doors, up and down the stairs
+//or in the lift, and out to the street.
+class CIndoorWays
+{
+protected:
+	CCityGrid*					mpcGrid;
+	CCityRooms*					mpcRooms;
+	CFootPaths*					mpcPaths;
+	CArrayTemplate<SStreetDoor>	masDoors;
+	CArrayTemplate<SRoomWay>	masRooms;					//By the city's rooms.
+	CArrayTemplate<uint16>		mauiCoreDoors;				//By its cores.
+	CRoomFloor					macFloors[INDOOR_FLOORS];
+	uint32						mauiUsed[INDOOR_FLOORS];	//When each last was.
+	uint32						muiUses;
+	size						muiNoWay;					//Rooms that can't be got to.
+	CArrayTemplate<SInt32Vec2>	masLine;
+
+public:
+	void			Init(void);
+	void			Kill(void);
+
+	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths);
+
+	size			NumDoors(void) const;
+	SStreetDoor*	GetDoor(size uiDoor);
+	SRoomWay*		GetRoomWay(size uiRoom);
+	uint16			GetRoomAt(SPlace sPlace);
+	uint16			GetDoorOf(SPlace sPlace);
+	size			NumNoWay(void) const;
+
+	bool			FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
+	int32			GetFar(SPlace sFrom, SPlace sTo);
+	int32			GetFloorHeight(SInt32Vec2 sFine, int32 iStorey);
+
+protected:
+	void			MakeLot(size uiLot);
+	void			KeepNearest(uint16* puiDoor, uint16 uiDoor, SInt32Vec2 sCell);
+	void			AddDoors(size uiLot, CRoomFloor* pcFloor);
+	bool			IsWayOut(CRoomFloor* pcFloor, SInt32Vec2 sCell, ECitySide eSide);
+	void			ReachFromCore(SLotRooms* psLot, uint16 uiCore);
+	CRoomFloor*		GetFloor(size uiLot, int32 iStorey);
+	SInt32Vec2		GetBeside(SInt32Vec2 sCell, ECitySide eSide, int32 iOut);
+	bool			AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	void			AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlace, int32 iStorey, bool bLift);
+};
+
+
+#endif // __INDOOR_WAYS_H__
+

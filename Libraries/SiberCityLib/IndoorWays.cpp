@@ -1,0 +1,528 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BuildingBuilder.h"
+#include "IndoorWays.h"
+
+
+#define STAIR_STOREYS	2	//More than this and the lift's taken, if there is one.
+#define STOREY_FAR		20	//Fine cells: how far a flight is to walk,
+#define ROUND_FAR		32	//and it is round to the next.
+#define LIFT_FAR		24	//How far going in the lift counts as.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::Init(void)
+{
+	int32	i;
+
+	mpcGrid = NULL;
+	mpcRooms = NULL;
+	mpcPaths = NULL;
+	masDoors.Init();
+	masRooms.Init();
+	mauiCoreDoors.Init();
+	masLine.Init();
+	for (i = 0; i < INDOOR_FLOORS; i++)
+	{
+		macFloors[i].Init(NULL, NULL);
+		mauiUsed[i] = 0;
+	}
+	muiUses = 0;
+	muiNoWay = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::Kill(void)
+{
+	int32	i;
+
+	for (i = 0; i < INDOOR_FLOORS; i++)
+	{
+		macFloors[i].Kill();
+	}
+	masLine.Kill();
+	mauiCoreDoors.Kill();
+	masRooms.Kill();
+	masDoors.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All three outlive it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths)
+{
+	SRoomWay	sNone;
+	size		ui;
+	int32		i;
+
+	Kill();
+	Init();
+	mpcGrid = pcGrid;
+	mpcRooms = pcRooms;
+	mpcPaths = pcPaths;
+	for (i = 0; i < INDOOR_FLOORS; i++)
+	{
+		macFloors[i].Kill();
+		macFloors[i].Init(pcGrid, pcRooms);
+	}
+	sNone.uiCore = CITY_NONE;
+	sNone.uiDoor = CITY_NONE;
+	for (ui = 0; ui < pcRooms->NumRooms(); ui++)
+	{
+		masRooms.Add(&sNone);
+	}
+	for (ui = 0; ui < pcRooms->NumLots(); ui++)
+	{
+		if (pcRooms->GetLot(ui)->uiFirstCell != UINT32_MAX)
+		{
+			MakeLot(ui);
+		}
+	}
+	for (ui = 0; ui < masRooms.NumElements(); ui++)
+	{
+		muiNoWay += ((masRooms.Get(ui)->uiDoor == CITY_NONE) && (pcRooms->GetRoom(ui)->uiKind != RK_Core)) ? 1 : 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CIndoorWays::NumDoors(void) const { return masDoors.NumElements(); }
+SStreetDoor* CIndoorWays::GetDoor(size uiDoor) { return masDoors.Get(uiDoor); }
+SRoomWay* CIndoorWays::GetRoomWay(size uiRoom) { return masRooms.Get(uiRoom); }
+size CIndoorWays::NumNoWay(void) const { return muiNoWay; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// CITY_NONE if it's in none, or outdoors.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CIndoorWays::GetRoomAt(SPlace sPlace)
+{
+	SRoomCell*	psCell;
+	SInt32Vec2	sCell;
+
+	sCell = GetPlaceCell(sPlace);
+	psCell = mpcRooms->GetCell(sCell.x, sCell.y, GetPlaceStorey(sPlace));
+	return (psCell != NULL) ? psCell->uiRoom : (uint16)CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The door to the street of whoever's somewhere, or CITY_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CIndoorWays::GetDoorOf(SPlace sPlace)
+{
+	uint16	uiRoom;
+
+	uiRoom = GetRoomAt(sPlace);
+	return (uiRoom != CITY_NONE) ? masRooms.Get(uiRoom)->uiDoor : (uint16)CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which door each room of the ground storey and each stair is got to from, the
+// nearest of them that comes to it, and which stair the rooms over them are.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::MakeLot(size uiLot)
+{
+	SLotRooms*		psLot;
+	SRoomCore*		psCore;
+	SCityRoom*		psRoom;
+	CRoomFloor*		pcFloor;
+	size			uiFirst;
+	size			uiDoor;
+	size			ui;
+	uint16			uiNone;
+
+	psLot = mpcRooms->GetLot(uiLot);
+	uiNone = CITY_NONE;
+	while (mauiCoreDoors.NumElements() < (size)psLot->uiFirstCore + psLot->uiCores)
+	{
+		mauiCoreDoors.Add(&uiNone);
+	}
+	uiFirst = masDoors.NumElements();
+	pcFloor = GetFloor(uiLot, 0);
+	AddDoors(uiLot, pcFloor);
+	for (uiDoor = uiFirst; uiDoor < masDoors.NumElements(); uiDoor++)
+	{
+		pcFloor->Reach(masDoors.Get(uiDoor)->sInside, true);
+		for (ui = psLot->uiFirstCore; ui < (size)psLot->uiFirstCore + psLot->uiCores; ui++)
+		{
+			psCore = mpcRooms->GetCore(ui);
+			if (pcFloor->IsReached(GetBeside(psCore->sStair, psCore->eStairSide, 2)))
+			{
+				KeepNearest(mauiCoreDoors.Get(ui), (uint16)uiDoor, psCore->sStair);
+			}
+		}
+		for (ui = psLot->uiFirstRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
+		{
+			psRoom = mpcRooms->GetRoom(ui);
+			if ((psRoom->uiStorey == 0) && pcFloor->IsRoomReached(ui))
+			{
+				KeepNearest(&masRooms.Get(ui)->uiDoor, (uint16)uiDoor, SInt32Vec2(psRoom->uiX + psRoom->uiWidth / 2, psRoom->uiY + psRoom->uiDepth / 2));
+			}
+		}
+	}
+	for (ui = 0; ui < psLot->uiCores; ui++)
+	{
+		ReachFromCore(psLot, (uint16)(psLot->uiFirstCore + ui));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearer of two doors to a game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::KeepNearest(uint16* puiDoor, uint16 uiDoor, SInt32Vec2 sCell)
+{
+	SInt32Vec2	sOld;
+	SInt32Vec2	sNew;
+
+	if (*puiDoor != CITY_NONE)
+	{
+		sOld = masDoors.Get(*puiDoor)->sOutside;
+		sNew = masDoors.Get(uiDoor)->sOutside;
+		if (abs(sNew.x - sCell.x) + abs(sNew.y - sCell.y) >= abs(sOld.x - sCell.x) + abs(sOld.y - sCell.y))
+		{
+			return;
+		}
+	}
+	*puiDoor = uiDoor;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Wherever the lot's edge can be walked through to the street: a door in a wall, a
+// gap in a fence, or the middle of a side that's open.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::AddDoors(size uiLot, CRoomFloor* pcFloor)
+{
+	SStreetDoor		sDoor;
+	SInt32Vec2		sAlong;
+	SInt32Vec2		sCell;
+	SInt32Vec2		sStep;
+	CInt32Rect*		pcRect;
+	int32			iSide;
+	int32			iOpen;
+	int32			x;
+	int32			y;
+
+	pcRect = mpcRooms->GetRect(uiLot);
+	for (y = pcRect->GetTop(); y < pcRect->GetBottom(); y++)
+	{
+		for (x = pcRect->GetLeft(); x < pcRect->GetRight(); x++)
+		{
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				sAlong.Init(((iSide == CS_North) || (iSide == CS_South)) ? 1 : 0, ((iSide == CS_North) || (iSide == CS_South)) ? 0 : 1);
+				if (IsWayOut(pcFloor, SInt32Vec2(x - sAlong.x, y - sAlong.y), (ECitySide)iSide))
+				{
+					continue;	//It's been seen from the first that's open.
+				}
+				iOpen = 0;
+				while (IsWayOut(pcFloor, SInt32Vec2(x + sAlong.x * iOpen, y + sAlong.y * iOpen), (ECitySide)iSide))
+				{
+					iOpen++;
+				}
+				if (iOpen > 0)
+				{
+					sCell.Init(x + sAlong.x * (iOpen / 2), y + sAlong.y * (iOpen / 2));
+					sStep = GetSideStep((ECitySide)iSide);
+					sDoor.sInside = GetBeside(sCell, (ECitySide)iSide, -2);
+					sDoor.sOutside.Init(sCell.x + sStep.x, sCell.y + sStep.y);
+					masDoors.Add(&sDoor);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a side of a game cell is where someone can walk out of the lot.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::IsWayOut(CRoomFloor* pcFloor, SInt32Vec2 sCell, ECitySide eSide)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sOut;
+
+	sStep = GetSideStep(eSide);
+	sOut.Init(sCell.x + sStep.x, sCell.y + sStep.y);
+	return mpcPaths->IsWalkable(sOut.x, sOut.y) && (mpcRooms->GetLotAt(sOut.x, sOut.y) != pcFloor->GetLot()) && mpcPaths->CanStep(sCell.x, sCell.y, sOut.x, sOut.y) &&
+		pcFloor->IsFree(GetBeside(sCell, eSide, 0)) && pcFloor->IsFree(GetBeside(sCell, eSide, -1)) && pcFloor->CanStand(GetBeside(sCell, eSide, -2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks the rooms of the storeys over the ground's that are got to from a stair's
+// head, or from the lift.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::ReachFromCore(SLotRooms* psLot, uint16 uiCore)
+{
+	SRoomCore*	psCore;
+	SRoomWay*	psWay;
+	CRoomFloor*	pcFloor;
+	size		uiLot;
+	size		ui;
+	int32		iStorey;
+
+	psCore = mpcRooms->GetCore(uiCore);
+	uiLot = mpcRooms->GetLotAt(psCore->sStair.x, psCore->sStair.y);
+	for (iStorey = 1; iStorey < psCore->iStoreys; iStorey++)
+	{
+		pcFloor = GetFloor(uiLot, iStorey);
+		pcFloor->Reach(GetBeside(psCore->sStair, psCore->eStairSide, 2), true);
+		for (ui = psLot->uiFirstRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
+		{
+			psWay = masRooms.Get(ui);
+			if ((mpcRooms->GetRoom(ui)->uiStorey == iStorey) && (psWay->uiCore == CITY_NONE) && pcFloor->IsRoomReached(ui))
+			{
+				psWay->uiCore = uiCore;
+				psWay->uiDoor = *mauiCoreDoors.Get(uiCore);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The middle of a side of a game cell, that many fine cells out from it.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CIndoorWays::GetBeside(SInt32Vec2 sCell, ECitySide eSide, int32 iOut)
+{
+	SInt32Vec2	sStep;
+	int32		iX;
+	int32		iY;
+
+	GetSidePlace(eSide, PATTERN_SIZE / 2, 0, &iX, &iY);
+	sStep = GetSideStep(eSide);
+	return SInt32Vec2(sCell.x * PATTERN_SIZE + iX + sStep.x * iOut, sCell.y * PATTERN_SIZE + iY + sStep.y * iOut);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that's loaded, or in place of whichever hasn't been used for longest.
+//
+//////////////////////////////////////////////////////////////////////////
+CRoomFloor* CIndoorWays::GetFloor(size uiLot, int32 iStorey)
+{
+	int32	iOldest;
+	int32	i;
+
+	iOldest = 0;
+	muiUses++;
+	for (i = 0; i < INDOOR_FLOORS; i++)
+	{
+		if ((mauiUsed[i] != 0) && (macFloors[i].GetLot() == uiLot) && (macFloors[i].GetStorey() == iStorey))
+		{
+			mauiUsed[i] = muiUses;
+			return &macFloors[i];
+		}
+		iOldest = (mauiUsed[i] < mauiUsed[iOldest]) ? i : iOldest;
+	}
+	mauiUsed[iOldest] = muiUses;
+	macFloors[iOldest].LoadStorey(uiLot, iStorey);
+	return &macFloors[iOldest];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The height of a floor's top, or of the ground, in WALK_UNITS over the city's
+// lowest.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CIndoorWays::GetFloorHeight(SInt32Vec2 sFine, int32 iStorey)
+{
+	SInt32Vec2	sCell;
+
+	sCell.Init(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT);
+	if ((iStorey == 0) && (mpcRooms->GetKind(sCell.x, sCell.y, 0) == RK_None))
+	{
+		return mpcPaths->GetSurface(sFine.x, sFine.y);
+	}
+	return (mpcGrid->GetGroundHeight(sCell.x, sCell.y) + iStorey * LEVELS_IN_STOREY * PATTERN_SIZE + PROP_FOOT) * WALK_UNITS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlace, int32 iStorey, bool bLift)
+{
+	SIndoorStep*	psStep;
+
+	psStep = pasDest->Add();
+	psStep->sPlace = sPlace;
+	psStep->iStorey = (int16)iStorey;
+	psStep->bLift = bLift;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over one storey.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	size	ui;
+
+	if (!GetFloor(uiLot, iStorey)->FindWay(&masLine, sFrom, sTo))
+	{
+		return false;
+	}
+	for (ui = 0; ui < masLine.NumElements(); ui++)
+	{
+		AddStep(pasDest, *masLine.Get(ui), iStorey, false);
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Between two places in one building, not counting the first of them.  False if
+// there's no way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo)
+{
+	SRoomCore*	psCore;
+	SInt32Vec2	sCell;
+	SInt32Vec2	sAt;
+	SInt32Vec2	sBefore;
+	SInt32Vec2	sFoot;
+	SInt32Vec2	sHead;
+	SInt32Vec2	sAfter;
+	SInt32Vec2	sLift;
+	uint16		uiRoom;
+	uint16		uiLot;
+	int32		iStorey;
+	int32		iTo;
+	int32		iUp;
+
+	pasDest->ReInit();
+	sCell = GetPlaceCell(sFrom);
+	uiLot = mpcRooms->GetLotAt(sCell.x, sCell.y);
+	sCell = GetPlaceCell(sTo);
+	if ((uiLot == CITY_NONE) || (uiLot != mpcRooms->GetLotAt(sCell.x, sCell.y)))
+	{
+		return false;
+	}
+	iStorey = GetPlaceStorey(sFrom);
+	iTo = GetPlaceStorey(sTo);
+	sAt = GetPlaceFine(sFrom);
+	if (iStorey == iTo)
+	{
+		return AddLine(pasDest, uiLot, iStorey, sAt, GetPlaceFine(sTo));
+	}
+
+	uiRoom = GetRoomAt((iStorey > iTo) ? sFrom : sTo);
+	if ((uiRoom == CITY_NONE) || (masRooms.Get(uiRoom)->uiCore == CITY_NONE))
+	{
+		return false;
+	}
+	psCore = mpcRooms->GetCore(masRooms.Get(uiRoom)->uiCore);
+	if (psCore->bLift && (abs(iTo - iStorey) > STAIR_STOREYS))
+	{
+		sLift = GetBeside(psCore->sLift, psCore->eLiftSide, 2);
+		if (!AddLine(pasDest, uiLot, iStorey, sAt, sLift))
+		{
+			return false;
+		}
+		AddStep(pasDest, sLift, iTo, true);
+		return AddLine(pasDest, uiLot, iTo, sLift, GetPlaceFine(sTo));
+	}
+
+	sFoot = GetBeside(psCore->sStair, psCore->eStairSide, 0);
+	sHead = GetSideStep(GetOppositeSide(psCore->eStairSide));
+	sHead.Init(psCore->sStair.x + sHead.x, psCore->sStair.y + sHead.y);
+	sAfter = GetBeside(sHead, GetOppositeSide(psCore->eStairSide), 2);
+	sHead = GetBeside(sHead, GetOppositeSide(psCore->eStairSide), 0);
+	sBefore = GetBeside(psCore->sStair, psCore->eStairSide, 2);
+	iUp = (iTo > iStorey) ? 1 : -1;
+	while (iStorey != iTo)
+	{
+		if (!AddLine(pasDest, uiLot, iStorey, sAt, (iUp > 0) ? sBefore : sAfter))
+		{
+			return false;
+		}
+		AddStep(pasDest, (iUp > 0) ? sFoot : sHead, iStorey, false);
+		AddStep(pasDest, (iUp > 0) ? sHead : sFoot, iStorey + iUp, false);
+		sAt = (iUp > 0) ? sAfter : sBefore;
+		AddStep(pasDest, sAt, iStorey + iUp, false);
+		iStorey += iUp;
+	}
+	return AddLine(pasDest, uiLot, iTo, sAt, GetPlaceFine(sTo));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// About how far it is, in fine cells, without looking for the way.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CIndoorWays::GetFar(SPlace sFrom, SPlace sTo)
+{
+	SInt32Vec2	sOne;
+	SInt32Vec2	sOther;
+	int32		iFar;
+	int32		iStoreys;
+
+	sOne = GetPlaceFine(sFrom);
+	sOther = GetPlaceFine(sTo);
+	iFar = abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y);
+	iStoreys = abs(GetPlaceStorey(sFrom) - GetPlaceStorey(sTo));
+	return iFar + ((iStoreys > STAIR_STOREYS) ? LIFT_FAR : iStoreys * (STOREY_FAR + ROUND_FAR));
+}
+

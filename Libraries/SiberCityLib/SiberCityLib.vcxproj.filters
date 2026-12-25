@@ -34,6 +34,9 @@
     <Filter Include="Source\People">
       <UniqueIdentifier>{5467d3c8-9f98-4be9-9aa9-ad2b054ec133}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Indoors">
+      <UniqueIdentifier>{ca6150e1-2cf8-4197-859b-c9bafc797325}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp">
@@ -93,6 +96,9 @@
     <ClCompile Include="CityMap.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="CityPlaces.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="CityPlanner.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
@@ -140,6 +146,9 @@
     </ClCompile>
     <ClCompile Include="Guide.cpp">
       <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="IndoorWays.cpp">
+      <Filter>Source\Indoors</Filter>
     </ClCompile>
     <ClCompile Include="LevelGauge.cpp">
       <Filter>Source\Area</Filter>
@@ -281,6 +290,9 @@
     <ClInclude Include="CityMap.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
+    <ClInclude Include="CityPlaces.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
     <ClInclude Include="CityPlanner.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
@@ -328,6 +340,9 @@
     </ClInclude>
     <ClInclude Include="Guide.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="IndoorWays.h">
+      <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="LevelGauge.h">
       <Filter>Source\Area</Filter>

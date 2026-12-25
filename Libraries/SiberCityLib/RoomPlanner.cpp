@@ -149,11 +149,23 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::PlanUnit(int32 iUnit)
 {
+	SRoomCore	sCore;
+
 	miUnit = iUnit;
 	mpsUnit = &mpsBuilding->asUnits[iUnit];
 	miHouseStorey = 0;
 	miHouseStoreys = 0;
 	muiHouse = CITY_NONE;
+	if (mpsUnit->bCore)
+	{
+		sCore.sStair = mpsUnit->sStair;
+		sCore.eStairSide = mpsUnit->eStairSide;
+		sCore.bLift = mpsUnit->bLift;
+		sCore.sLift = mpsUnit->sLift;
+		sCore.eLiftSide = mpsUnit->eLiftSide;
+		sCore.iStoreys = mpsUnit->iStoreys;
+		mpcRooms->AddCore(muiLot, &sCore);
+	}
 	for (miStorey = 0; miStorey < mpsUnit->iStoreys; miStorey++)
 	{
 		mePlan = PickPlan(miStorey);

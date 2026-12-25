@@ -38,6 +38,7 @@
     <ClCompile Include="CityLayout.cpp" />
     <ClCompile Include="CityMaker.cpp" />
     <ClCompile Include="CityMap.cpp" />
+    <ClCompile Include="CityPlaces.cpp" />
     <ClCompile Include="CityPlanner.cpp" />
     <ClCompile Include="CityRailway.cpp" />
     <ClCompile Include="CityRecords.cpp" />
@@ -54,6 +55,7 @@
     <ClCompile Include="GroundMaker.cpp" />
     <ClCompile Include="GroundSlabs.cpp" />
     <ClCompile Include="Guide.cpp" />
+    <ClCompile Include="IndoorWays.cpp" />
     <ClCompile Include="LevelGauge.cpp" />
     <ClCompile Include="LineBuilder.cpp" />
     <ClCompile Include="LineFittings.cpp" />
@@ -102,6 +104,7 @@
     <ClInclude Include="CityLayout.h" />
     <ClInclude Include="CityMaker.h" />
     <ClInclude Include="CityMap.h" />
+    <ClInclude Include="CityPlaces.h" />
     <ClInclude Include="CityPlanner.h" />
     <ClInclude Include="CityRailway.h" />
     <ClInclude Include="CityRecords.h" />
@@ -118,6 +121,7 @@
     <ClInclude Include="GroundMaker.h" />
     <ClInclude Include="GroundSlabs.h" />
     <ClInclude Include="Guide.h" />
+    <ClInclude Include="IndoorWays.h" />
     <ClInclude Include="LevelGauge.h" />
     <ClInclude Include="LineBuilder.h" />
     <ClInclude Include="LineFittings.h" />

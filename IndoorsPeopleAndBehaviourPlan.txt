@@ -1,5 +1,5 @@
 Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3)
-Next: homes: as much of behaviour layer 4 as they need, so that people live in them and can be watched; then offices
+Next: paused by the user 2026-12-25, to be gone on with on their word. Homes: the rest of behaviour layer 4 that they need (ways through buildings are built, nobody walks them yet): what can be done where, households, and the people taken over from CCitySimulation, so that they can be watched at home; then offices
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -429,6 +429,14 @@ Layer 4, in SiberCityLib:
   The traffic stays.
 - L4.2. Ways indoors and upward: `CFootPaths` gets doors, stairs, lifts and levels, then walkways, buses and trains (D3,
   D4, D9).
+  - Built for homes 2026-12-25, but nobody walks them yet: `CIndoorWays`, a class of its own beside `CFootPaths`, as
+    that one goes by game cells and a room is walked through by fine cells. It goes round what stands there, through the
+    doors, up and down the stairs or in the lift, over a lot's open ground and its roofs, and out to the street.
+  - Where there isn't room all round someone they squeeze by, which counts as four times as far.
+  - `CCityRooms` keeps each building's stairs and lift. A place, as behaviour has it, is a fine cell and a storey
+    (`CityPlaces.h`).
+  - Every room of a test city can be walked to from the street and back, but for a shack on a roof that no stair comes
+    out on.
 - L4.3. Offers, holders and posts made from what stands in each room when a city is made (D1).
 - L4.4. The generator makes households, people, ties and what they own.
 - L4.9. The tables for this city: what answers each need, the tasks as they are here, what has a price, rents and wages,

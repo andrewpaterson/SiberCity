@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <string.h>
 #include "BaseLib/IntegerHelper.h"
 #include "FineKind.h"
 #include "RoomFloor.h"
@@ -34,12 +35,20 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 {
+	int32	i;
+
 	mpcGrid = pcGrid;
 	mpcRooms = pcRooms;
 	mpsRoom = NULL;
+	muiLot = CITY_NONE;
+	miStorey = 0;
 	msCorner.Init(0, 0);
 	msSize.Init(0, 0);
 	mauiFilled.Init();
+	for (i = 0; i <= SQUEEZE_COST; i++)
+	{
+		amauiFound[i].Init();
+	}
 	mauiReached.Init();
 	masDoors.Init();
 	masQueue.Init();
@@ -52,6 +61,12 @@ void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 //////////////////////////////////////////////////////////////////////////
 void CRoomFloor::Kill(void)
 {
+	int32	i;
+
+	for (i = 0; i <= SQUEEZE_COST; i++)
+	{
+		amauiFound[i].Kill();
+	}
 	masQueue.Kill();
 	masDoors.Kill();
 	mauiReached.Kill();
@@ -67,11 +82,13 @@ void CRoomFloor::Kill(void)
 //
 //////////////////////////////////////////////////////////////////////////
 SCityRoom* CRoomFloor::GetRoom(void) const { return mpsRoom; }
+uint16 CRoomFloor::GetLot(void) const { return muiLot; }
+int32 CRoomFloor::GetStorey(void) const { return miStorey; }
 size CRoomFloor::NumDoors(void) const { return masDoors.NumElements(); }
 SInt32Vec2 CRoomFloor::GetDoor(size uiDoor) { return *masDoors.Get(uiDoor); }
 size CRoomFloor::GetIndex(SInt32Vec2 sPlace) const { return (size)(sPlace.y - msCorner.y) * msSize.x + sPlace.x - msCorner.x; }
 bool CRoomFloor::IsInside(SInt32Vec2 sPlace) const { return (sPlace.x >= msCorner.x) && (sPlace.y >= msCorner.y) && (sPlace.x < msCorner.x + msSize.x) && (sPlace.y < msCorner.y + msSize.y); }
-bool CRoomFloor::IsFree(SInt32Vec2 sPlace) { return IsInside(sPlace) && (*mauiFilled.Get(GetIndex(sPlace)) == 0); }
+bool CRoomFloor::IsFree(SInt32Vec2 sPlace) { return IsInside(sPlace) && (*mauiFilled.Get(GetIndex(sPlace)) != FLOOR_FILLED); }
 bool CRoomFloor::IsReached(SInt32Vec2 sPlace) { return IsInside(sPlace) && (*mauiReached.Get(GetIndex(sPlace)) != 0); }
 
 
@@ -82,38 +99,14 @@ bool CRoomFloor::IsReached(SInt32Vec2 sPlace) { return IsInside(sPlace) && (*mau
 //////////////////////////////////////////////////////////////////////////
 void CRoomFloor::Load(size uiRoom)
 {
-	uint8	uiFilled;
-	size	ui;
 	int32	iSide;
 	int32	x;
 	int32	y;
 
 	mpsRoom = mpcRooms->GetRoom(uiRoom);
-	msCorner.Init(mpsRoom->uiX * PATTERN_SIZE, mpsRoom->uiY * PATTERN_SIZE);
-	msSize.Init(mpsRoom->uiWidth * PATTERN_SIZE, mpsRoom->uiDepth * PATTERN_SIZE);
-	uiFilled = 1;
-	mauiFilled.Kill();
-	mauiFilled.Init();
-	mauiReached.Kill();
-	mauiReached.Init();
-	masDoors.Kill();
-	masDoors.Init();
-	for (ui = 0; ui < (size)msSize.x * msSize.y; ui++)
-	{
-		mauiFilled.Add(&uiFilled);
-		mauiReached.Add(&uiFilled);
-	}
-
-	for (y = mpsRoom->uiY; y < mpsRoom->uiY + mpsRoom->uiDepth; y++)
-	{
-		for (x = mpsRoom->uiX; x < mpsRoom->uiX + mpsRoom->uiWidth; x++)
-		{
-			if (IsInRoom(x, y))
-			{
-				LoadCell(x, y);
-			}
-		}
-	}
+	muiLot = mpsRoom->uiLot;
+	miStorey = mpsRoom->uiStorey;
+	LoadCells(SInt32Vec2(mpsRoom->uiX, mpsRoom->uiY), SInt32Vec2(mpsRoom->uiWidth, mpsRoom->uiDepth));
 	for (y = mpsRoom->uiY; y < mpsRoom->uiY + mpsRoom->uiDepth; y++)
 	{
 		for (x = mpsRoom->uiX; x < mpsRoom->uiX + mpsRoom->uiWidth; x++)
@@ -129,14 +122,83 @@ void CRoomFloor::Load(size uiRoom)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a game cell is the loaded room's.
+// All of it, whatever rooms it's divided into, and the open ground or the roofs
+// beside it.  It has no doors that are its own.  Where someone can squeeze by but
+// not stand is marked, so that's not looked for again and again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::LoadStorey(size uiLot, int32 iStorey)
+{
+	CInt32Rect*	pcRect;
+	SInt32Vec2	sPlace;
+	size		ui;
+
+	mpsRoom = NULL;
+	muiLot = (uint16)uiLot;
+	miStorey = iStorey;
+	pcRect = mpcRooms->GetRect(uiLot);
+	LoadCells(SInt32Vec2(pcRect->GetLeft(), pcRect->GetTop()), SInt32Vec2(pcRect->GetWidth(), pcRect->GetHeight()));
+	for (ui = 0; ui < mauiFilled.NumElements(); ui++)
+	{
+		sPlace.Init(msCorner.x + (int32)(ui % msSize.x), msCorner.y + (int32)(ui / msSize.x));
+		if (IsFree(sPlace) && !CanStand(sPlace))
+		{
+			*mauiFilled.Get(ui) = FLOOR_NARROW;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::LoadCells(SInt32Vec2 sCorner, SInt32Vec2 sSize)
+{
+	size	uiCells;
+	int32	x;
+	int32	y;
+
+	msCorner.Init(sCorner.x * PATTERN_SIZE, sCorner.y * PATTERN_SIZE);
+	msSize.Init(sSize.x * PATTERN_SIZE, sSize.y * PATTERN_SIZE);
+	uiCells = (size)msSize.x * msSize.y;
+	mauiFilled.ReInit();
+	mauiFilled.AddNum(uiCells);
+	memset(mauiFilled.GetData(), FLOOR_FILLED, uiCells);
+	mauiReached.ReInit();
+	mauiReached.AddNum(uiCells);
+	mauiReached.Zero();
+	masDoors.ReInit();
+	for (y = sCorner.y; y < sCorner.y + sSize.y; y++)
+	{
+		for (x = sCorner.x; x < sCorner.x + sSize.x; x++)
+		{
+			if (IsInRoom(x, y))
+			{
+				LoadCell(x, y);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a game cell is the loaded room's, or can be stood on at the loaded
+// storey: a floor of it, a lower part's roof, or the lot's open ground.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFloor::IsInRoom(int32 x, int32 y)
 {
 	SRoomCell*	psCell;
+	int32		iLevel;
 
-	psCell = mpcRooms->GetCell(x, y, mpsRoom->uiStorey);
+	if (mpsRoom == NULL)
+	{
+		iLevel = mpcGrid->GetGroundLevel(x, y) + miStorey * LEVELS_IN_STOREY;
+		return (mpcRooms->GetLotAt(x, y) == muiLot) && ((miStorey == 0) || (mpcGrid->GetPattern(x, y, iLevel).uiPattern != PATTERN_AIR) || (mpcGrid->GetPattern(x, y, iLevel - 1).uiPattern != PATTERN_AIR));
+	}
+	psCell = mpcRooms->GetCell(x, y, miStorey);
 	return (psCell != NULL) && (psCell->uiRoom != CITY_NONE) && (mpcRooms->GetRoom(psCell->uiRoom) == mpsRoom);
 }
 
@@ -153,6 +215,7 @@ void CRoomFloor::LoadCell(int32 x, int32 y)
 	SCityProp*			psProp;
 	SInt32Vec2			sPlace;
 	size				uiProps;
+	uint16				uiKind;
 	uint8				uiTurn;
 	bool				bFilled;
 	int32				iLevel;
@@ -160,7 +223,7 @@ void CRoomFloor::LoadCell(int32 x, int32 y)
 	int32				j;
 	int32				z;
 
-	iLevel = mpcGrid->GetGroundLevel(x, y) + mpsRoom->uiStorey * LEVELS_IN_STOREY;
+	iLevel = mpcGrid->GetGroundLevel(x, y) + miStorey * LEVELS_IN_STOREY;
 	sPattern = mpcGrid->GetPattern(x, y, iLevel);
 	psPattern = mpcGrid->GetPatterns()->Get(sPattern.uiPattern);
 	for (j = 0; j < PATTERN_SIZE; j++)
@@ -170,7 +233,8 @@ void CRoomFloor::LoadCell(int32 x, int32 y)
 			bFilled = false;
 			for (z = BODY_BOTTOM; z < BODY_TOP; z++)
 			{
-				bFilled = bFilled || (GetTurnedKind(psPattern, sPattern.uiTurn, i, j, z) != FK_Air);
+				uiKind = GetTurnedKind(psPattern, sPattern.uiTurn, i, j, z);
+				bFilled = bFilled || ((uiKind != FK_Air) && ((mpsRoom != NULL) || ((uiKind != FK_InsideDoor) && (uiKind != FK_Door) && (uiKind != FK_SteelDoor) && (uiKind != FK_RevolvingDoor))));
 			}
 			sPlace.Init(x * PATTERN_SIZE + i, y * PATTERN_SIZE + j);
 			*mauiFilled.Get(GetIndex(sPlace)) = bFilled ? 1 : 0;
@@ -211,15 +275,15 @@ void CRoomFloor::AddDoor(int32 x, int32 y, ECitySide eSide)
 	{
 		return;
 	}
-	bWay = (mpcRooms->GetKind(x + sStep.x, y + sStep.y, mpsRoom->uiStorey) != RK_None) && mpcRooms->CanPass(x, y, mpsRoom->uiStorey, eSide);
-	sPattern = mpcGrid->GetPattern(x, y, mpcGrid->GetGroundLevel(x, y) + mpsRoom->uiStorey * LEVELS_IN_STOREY);
+	bWay = (mpcRooms->GetKind(x + sStep.x, y + sStep.y, miStorey) != RK_None) && mpcRooms->CanPass(x, y, miStorey, eSide);
+	sPattern = mpcGrid->GetPattern(x, y, mpcGrid->GetGroundLevel(x, y) + miStorey * LEVELS_IN_STOREY);
 	GetSidePlace(eSide, PATTERN_SIZE / 2, 0, &iX, &iY);
 	uiKind = GetTurnedKind(mpcGrid->GetPatterns()->Get(sPattern.uiPattern), sPattern.uiTurn, iX, iY, BODY_TOP - 2);
 	if (((uiKind == FK_Door) || (uiKind == FK_SteelDoor) || (uiKind == FK_RevolvingDoor)))
 	{
 		bWay = true;
 	}
-	else if (mpcRooms->GetKind(x + sStep.x, y + sStep.y, mpsRoom->uiStorey) != RK_None)
+	else if (mpcRooms->GetKind(x + sStep.x, y + sStep.y, miStorey) != RK_None)
 	{
 		//A wall that's another building's has no way through it.
 		bWay = bWay && ((uiKind == FK_Air) || ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0));
@@ -240,6 +304,7 @@ void CRoomFloor::AddDoor(int32 x, int32 y, ECitySide eSide)
 //////////////////////////////////////////////////////////////////////////
 //
 //
+//
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFloor::CanStand(SInt32Vec2 sPlace)
 {
@@ -247,6 +312,10 @@ bool CRoomFloor::CanStand(SInt32Vec2 sPlace)
 	int32		x;
 	int32		y;
 
+	if ((mpsRoom == NULL) && IsInside(sPlace) && (*mauiFilled.Get(GetIndex(sPlace)) != FLOOR_FREE))
+	{
+		return false;
+	}
 	for (y = -1; y <= 1; y++)
 	{
 		for (x = -1; x <= 1; x++)
@@ -264,10 +333,11 @@ bool CRoomFloor::CanStand(SInt32Vec2 sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The place nearest to one that someone can stand.  False if there's none.
+// The place nearest to one that someone can stand, or that they can and that
+// was reached.  False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFloor::FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest)
+bool CRoomFloor::FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest, bool bReached)
 {
 	SInt32Vec2	sPlace;
 	int32		iBest;
@@ -282,7 +352,7 @@ bool CRoomFloor::FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest)
 		{
 			sPlace.Init(msCorner.x + x, msCorner.y + y);
 			iFar = abs(sPlace.x - sNear.x) + abs(sPlace.y - sNear.y);
-			if ((iFar < iBest) && CanStand(sPlace))
+			if ((iFar < iBest) && (bReached ? IsReached(sPlace) : CanStand(sPlace)))
 			{
 				iBest = iFar;
 				*psDest = sPlace;
@@ -363,37 +433,207 @@ void CRoomFloor::Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bTher
 // Finds everywhere that can be walked to from a place.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomFloor::Reach(SInt32Vec2 sFrom)
+//
+// Whether anywhere in one of a loaded storey's rooms was.
+//
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks everywhere someone can walk to from a place, or squeeze to.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::Reach(SInt32Vec2 sFrom, bool bSqueeze)
 {
 	SInt32Vec2	sPlace;
+	SInt32Vec2	sNext;
 	SInt32Vec2	sStep;
 	size		ui;
 	int32		iSide;
 
-	for (ui = 0; ui < mauiReached.NumElements(); ui++)
+	mauiReached.Zero();
+	masQueue.ReInit();
+	if (!(bSqueeze ? IsFree(sFrom) : CanStand(sFrom)))
 	{
-		*mauiReached.Get(ui) = 0;
+		return;
 	}
-	masQueue.Kill();
-	masQueue.Init();
-	if (CanStand(sFrom))
-	{
-		*mauiReached.Get(GetIndex(sFrom)) = 1;
-		masQueue.Add(&sFrom);
-	}
+	*mauiReached.Get(GetIndex(sFrom)) = 1;
+	masQueue.Add(&sFrom);
 	for (ui = 0; ui < masQueue.NumElements(); ui++)
 	{
+		sPlace = *masQueue.Get(ui);
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			sStep = GetSideStep((ECitySide)iSide);
-			sPlace = *masQueue.Get(ui);
-			sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
-			if (!IsReached(sPlace) && CanStand(sPlace))
+			sNext.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
+			if (IsInside(sNext) && !IsReached(sNext) && (bSqueeze ? IsFree(sNext) : CanStand(sNext)))
 			{
-				*mauiReached.Get(GetIndex(sPlace)) = 1;
-				masQueue.Add(&sPlace);
+				*mauiReached.Get(GetIndex(sNext)) = 1;
+				masQueue.Add(&sNext);
 			}
 		}
 	}
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether anywhere in one of a loaded storey's rooms was.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFloor::IsRoomReached(size uiRoom)
+{
+	SCityRoom*	psRoom;
+	SRoomCell*	psCell;
+	SInt32Vec2	sPlace;
+	int32		x;
+	int32		y;
+	int32		i;
+
+	psRoom = mpcRooms->GetRoom(uiRoom);
+	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	{
+		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		{
+			psCell = mpcRooms->GetCell(x, y, psRoom->uiStorey);
+			for (i = 0; (psCell != NULL) && (psCell->uiRoom == uiRoom) && (i < PATTERN_SIZE * PATTERN_SIZE); i++)
+			{
+				sPlace.Init(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE);
+				if (IsReached(sPlace))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From one place to another over what's loaded, as the ends of straight lines, the
+// first of which is sFrom's own and isn't there.  Squeezing past something counts
+// as going SQUEEZE_COST times as far.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFloor::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sStep;
+	SInt32Vec2	sAt;
+	size		ui;
+	size		uiFar;
+
+	pasDest->ReInit();
+	if (!IsInside(sFrom) || !IsInside(sTo) || !SearchWay(sFrom, sTo))
+	{
+		return false;
+	}
+
+	//The search was from the end, so it's followed from the start.
+	masQueue.ReInit();
+	sPlace = sFrom;
+	masQueue.Add(&sPlace);
+	while ((sPlace.x != sTo.x) || (sPlace.y != sTo.y))
+	{
+		sStep = GetSideStep((ECitySide)(*mauiReached.Get(GetIndex(sPlace)) - 1));
+		sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
+		masQueue.Add(&sPlace);
+	}
+	for (ui = 0; ui < masQueue.NumElements() - 1; ui = uiFar)
+	{
+		sAt = *masQueue.Get(ui);
+		uiFar = ui + 1;
+		while ((uiFar + 1 < masQueue.NumElements()) && IsStraight(sAt, *masQueue.Get(uiFar + 1)))
+		{
+			uiFar++;
+		}
+		pasDest->Add(masQueue.Get(uiFar));
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Marks each that the nearest way is known from with the side to go to next.  Those
+// found are kept by how much further they are than what's being looked at, so the
+// nearest are always looked at first.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFloor::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sNext;
+	SInt32Vec2	sStep;
+	uint32		uiFound;	//An index, and the side of it that it was come to from.
+	int32		iNow;
+	int32		iEmpty;
+	int32		iCost;
+	int32		iSide;
+
+	mauiReached.Zero();
+	for (iNow = 0; iNow <= SQUEEZE_COST; iNow++)
+	{
+		amauiFound[iNow].ReInit();
+	}
+	uiFound = (uint32)GetIndex(sTo) * CS_Max;
+	amauiFound[0].Push(&uiFound);
+	iNow = 0;
+	for (iEmpty = 0; iEmpty <= SQUEEZE_COST; )
+	{
+		if (amauiFound[iNow].IsEmpty())
+		{
+			iNow = (iNow + 1) % (SQUEEZE_COST + 1);
+			iEmpty++;
+			continue;
+		}
+		iEmpty = 0;
+		amauiFound[iNow].Pop(&uiFound);
+		sPlace.Init(msCorner.x + (int32)(uiFound / CS_Max % msSize.x), msCorner.y + (int32)(uiFound / CS_Max / msSize.x));
+		if (IsReached(sPlace))
+		{
+			continue;
+		}
+		*mauiReached.Get(uiFound / CS_Max) = (uint8)(1 + uiFound % CS_Max);
+		if ((sPlace.x == sFrom.x) && (sPlace.y == sFrom.y))
+		{
+			return true;
+		}
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			sNext.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
+			if (IsInside(sNext) && !IsReached(sNext) && (IsFree(sNext) || ((sNext.x == sFrom.x) && (sNext.y == sFrom.y))))
+			{
+				iCost = CanStand(sNext) ? 1 : SQUEEZE_COST;
+				uiFound = (uint32)GetIndex(sNext) * CS_Max + ((iSide + 2) & 3);
+				amauiFound[(iNow + iCost) % (SQUEEZE_COST + 1)].Push(&uiFound);
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room all along a line.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFloor::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SInt32Vec2	sPlace;
+	int32		iSteps;
+	int32		i;
+
+	iSteps = Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y));
+	for (i = 1; i < iSteps; i++)
+	{
+		sPlace.Init(sFrom.x + ((sTo.x - sFrom.x) * i * 2 + iSteps) / (iSteps * 2), sFrom.y + ((sTo.y - sFrom.y) * i * 2 + iSteps) / (iSteps * 2));
+		if (!CanStand(sPlace))
+		{
+			return false;
+		}
+	}
+	return true;
+}

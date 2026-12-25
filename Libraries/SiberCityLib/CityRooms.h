@@ -56,6 +56,18 @@ struct SRoomCell
 };
 
 
+//The stairs of a building, or of one of the houses in a row, and the lift if there is one.
+struct SRoomCore
+{
+	SInt32Vec2	sStair;			//The game cell a flight starts in.  It ends in the next, away from eStairSide.
+	ECitySide	eStairSide;
+	bool		bLift;
+	SInt32Vec2	sLift;
+	ECitySide	eLiftSide;		//The one it's got into from.
+	int32		iStoreys;
+};
+
+
 //Where a lot's cells start.  Its storeys come one after the other, each its lot's width by its depth.
 struct SLotRooms
 {
@@ -64,6 +76,8 @@ struct SLotRooms
 	uint16		uiRooms;
 	uint16		uiFirstHome;
 	uint16		uiHomes;
+	uint16		uiFirstCore;
+	uint16		uiCores;
 };
 
 
@@ -76,6 +90,7 @@ protected:
 	CArrayTemplate<SRoomCell>	masCells;
 	CArrayTemplate<SCityRoom>	masRooms;
 	CArrayTemplate<SCityHome>	masHomes;
+	CArrayTemplate<SRoomCore>	masCores;
 
 public:
 	void			Init(CCityLayout* pcLayout);
@@ -84,8 +99,12 @@ public:
 	void			AddLot(size uiLot);
 	uint16			AddHome(SCityHome* psHome);
 	uint16			AddRoom(SCityRoom* psRoom);
+	void			AddCore(size uiLot, SRoomCore* psCore);
 
 	SLotRooms*		GetLot(size uiLot);
+	CInt32Rect*		GetRect(size uiLot);
+	size			NumLots(void) const;
+	uint16			GetLotAt(int32 x, int32 y);
 	SRoomCell*		GetCell(int32 x, int32 y, int32 iStorey);
 	uint8			GetKind(int32 x, int32 y, int32 iStorey);
 	uint8			GetWall(int32 x, int32 y, int32 iStorey, ECitySide eSide);
@@ -95,6 +114,7 @@ public:
 	size			NumHomes(void) const;
 	SCityRoom*		GetRoom(size uiRoom);
 	SCityHome*		GetHome(size uiHome);
+	SRoomCore*		GetCore(size uiCore);
 
 	int32			CountPeople(size uiLot);
 	void			DrawPlan(CChars* pszDest, size uiLot, int32 iStorey);

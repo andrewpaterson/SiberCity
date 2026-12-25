@@ -84,6 +84,9 @@
     <ClCompile Include="TestGroundSlabs.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="TestIndoorWays.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestLevelGauge.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

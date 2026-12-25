@@ -79,6 +79,7 @@ void CCityRooms::Init(CCityLayout* pcLayout)
 	masCells.Init();
 	masRooms.Init();
 	masHomes.Init();
+	masCores.Init();
 	if (pcLayout->GetLots()->NumElements() > 0)
 	{
 		masLots.AddNum(pcLayout->GetLots()->NumElements());
@@ -93,6 +94,7 @@ void CCityRooms::Init(CCityLayout* pcLayout)
 //////////////////////////////////////////////////////////////////////////
 void CCityRooms::Kill(void)
 {
+	masCores.Kill();
 	masHomes.Kill();
 	masRooms.Kill();
 	masCells.Kill();
@@ -120,6 +122,8 @@ void CCityRooms::AddLot(size uiLot)
 	psRooms->uiFirstHome = (uint16)masHomes.NumElements();
 	psRooms->uiRooms = 0;
 	psRooms->uiHomes = 0;
+	psRooms->uiFirstCore = (uint16)masCores.NumElements();
+	psRooms->uiCores = 0;
 	uiCells = (size)psLot->cRect.GetWidth() * psLot->cRect.GetHeight() * psLot->iStoreys;
 	masCells.AddNum(uiCells);
 	memset(masCells.Get(psRooms->uiFirstCell), 0, uiCells * sizeof(SRoomCell));
@@ -158,13 +162,42 @@ uint16 CCityRooms::AddRoom(SCityRoom* psRoom)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The last lot's that was added.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRooms::AddCore(size uiLot, SRoomCore* psCore)
+{
+	masCores.Add(psCore);
+	masLots.Get(uiLot)->uiCores++;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 SLotRooms* CCityRooms::GetLot(size uiLot) { return masLots.Get(uiLot); }
+CInt32Rect* CCityRooms::GetRect(size uiLot) { return &mpcLayout->GetLots()->Get(uiLot)->cRect; }
+size CCityRooms::NumLots(void) const { return masLots.NumElements(); }
 size CCityRooms::NumRooms(void) const { return masRooms.NumElements(); }
 size CCityRooms::NumHomes(void) const { return masHomes.NumElements(); }
 SCityRoom* CCityRooms::GetRoom(size uiRoom) { return masRooms.Get(uiRoom); }
 SCityHome* CCityRooms::GetHome(size uiHome) { return masHomes.Get(uiHome); }
+SRoomCore* CCityRooms::GetCore(size uiCore) { return masCores.Get(uiCore); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// CITY_NONE where there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRooms::GetLotAt(int32 x, int32 y)
+{
+	SLayoutCell*	psCell;
+
+	psCell = mpcLayout->GetCell(x, y);
+	return (psCell != NULL) ? psCell->uiLot : (uint16)CITY_NONE;
+}
 
 
 //////////////////////////////////////////////////////////////////////////

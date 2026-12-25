@@ -49,6 +49,7 @@ public:
 	void		Make(CCityLayout* pcLayout, CCityGrid* pcGrid);
 
 	bool		IsWalkable(int32 x, int32 y);
+	bool		CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
 	bool		FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void		Reach(SInt32Vec2 sFrom);
 	bool		IsReached(int32 x, int32 y);
@@ -58,7 +59,6 @@ public:
 protected:
 	bool		IsClear(int32 iFineX, int32 iFineY);
 	bool		HasSpot(int32 x, int32 y);
-	bool		CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
 };
 
 
