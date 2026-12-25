@@ -76,6 +76,9 @@ These know nothing about who is deciding.
   serves many, such as a counter, has a queue.
 - Choosing scores the offers against the needs and takes one at random among the best few, so that nobody is mechanical
   (1). Nobody chooses again until what they're doing is finished or a stronger want breaks in, so they don't dither (7).
+- Nearer counts for more, gently (you, 2026-12-25). Distance takes a little off an offer's score, and more the more
+  urgent the need, so that someone very hungry takes the nearest. A place that's liked, or a friend who's there, can
+  outweigh it. Weighed too heavily it makes people take a poor thing nearby over a good one further off (1).
 - Acts are a short queue of steps. Each has a tidying up that's done if it's broken off, such as putting a thing down
   (6). What was half done stays in the world for someone to pick up again (1).
 - A level chooses what the one below it does. Hunger chooses the task of eating, which chooses the next act.
@@ -280,8 +283,6 @@ The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written 
 
 What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
 
-- 4. Nothing says that nearer counts for more in choosing. (1) does it, and warns that weighed too heavily it makes
-  people take a poor thing nearby over a good one further off.
 - 5. Rain is named as a reaction and as a reason to run, and no weather is planned.
 - 6. Nothing follows a theft or a fight. There are cells and police among the rooms (Part B), and nobody is caught, held
   or let go.
