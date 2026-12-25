@@ -196,7 +196,8 @@ void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt
 // Sprites for the levels of a column that are on the image, from its
 // foundation up, and for what stands on each.  The levels shown are those
 // from the ground.  What hangs on a building's wall is over the top of a
-// lower column.
+// lower column, and the near walls of a room are over what's in it.  A room
+// that's looked down into has them cut off low.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddColumn(int32 x, int32 y)
@@ -204,12 +205,16 @@ void CCityArea::AddColumn(int32 x, int32 y)
 	SCityProp*	psProp;
 	SInt32Vec2	sCity;
 	SInt32Vec2	sPlace;
+	SInt32Vec2	sFront;
 	SInt32Vec3	sFine;
 	SInt32Vec3	sCell;
 	size		uiPicture;
+	size		uiFront;
 	size		uiProps;
 	int32		iLevels;
 	int32		iLevel;
+	bool		bFront;
+	bool		bCut;
 
 	sCity = GetPlace(0, 0, 0);
 	uiProps = mpcGrid->GetProps(x, y, &psProp);
@@ -217,9 +222,14 @@ void CCityArea::AddColumn(int32 x, int32 y)
 	for (iLevel = 0; (iLevel < iLevels) && ((uiProps > 0) || (iLevel < mpcGrid->GetLevels(x, y))); iLevel++)
 	{
 		sCell.Init(x, y, iLevel);
+		bFront = false;
 		if ((iLevel < mpcGrid->GetLevels(x, y)) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
 		{
 			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
+			sFront = sPlace;
+			uiFront = uiPicture;
+			bCut = (iLevel == iLevels - 1) && ((miLevels % LEVELS_IN_STOREY) == 1) && (mpcGrid->GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR) && mpcStore->FindPart(&uiPicture, RP_Cut);
+			bFront = (uiProps > 0) && (psProp->uiLevel == iLevel) && mpcStore->FindPart(&uiFront, bCut ? RP_CutFront : RP_Front);
 			AddPicture(uiPicture, sPlace, (x + y) * PATTERN_SIZE * DEPTH_UNITS, sCell);
 		}
 		while ((uiProps > 0) && (psProp->uiLevel == iLevel))
@@ -230,6 +240,10 @@ void CCityArea::AddColumn(int32 x, int32 y)
 			AddPicture(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sCell);
 			psProp++;
 			uiProps--;
+		}
+		if (bFront)
+		{
+			AddPicture(uiFront, sFront, (x + y) * PATTERN_SIZE * DEPTH_UNITS, sCell);
 		}
 	}
 }

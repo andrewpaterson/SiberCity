@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Guide.h"
 #include "PictureList.h"
 #include "PropPictures.h"
+#include "RoomParts.h"
 
 
 #define SHEET_WIDTH			240		//A tile and all that touches it, and no more than PixelLab's 256 pixels each way.
@@ -51,9 +52,19 @@ struct SSlabPicture
 };
 
 
+//A picture of the list's that's only some of it.
+struct SPartPicture
+{
+	size		uiPicture;
+	ERoomPart	ePart;
+};
+
+
 //The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.  After those
 //are the props' (CPropPictures), whether or not the city has any of them.  They're put into a board's colours when they're
 //first asked for in those.
+//
+//Then come the parts of the list's that have rooms in them (RoomParts.h), drawn when they're first asked for.
 //
 //Last are the pictures of ground and roofs with a slab's part on them, one for each picture and part that come together in
 //the city.  There are thousands and few are ever seen, so each is drawn when it's first asked for.
@@ -69,13 +80,15 @@ protected:
 	CCityGrid*							mpcGrid;
 	CPictureList*						mpcList;
 	CPropPictures						mcProps;
-	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them, as mcProps has, and then as masSlabPictures.
+	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them, as mcProps has, as masPartPictures and then as masSlabPictures.
 	SBoardPalette						msPalette;		//The HCP65's, chosen from the pictures and the people's.
 	bool								mbPalette;		//It has been chosen.
 	CBoardWeaver						macWeavers[BD_Max];
 	bool								mabWeavers[BD_Max];	//Each of those has been started.
 	CFacades							mcFacades;		//The guides' painted walls and ground.
 	CGroundSlabs						mcSlabs;
+	CArrayTemplate<SPartPicture>		masPartPictures;
+	CArrayTemplate<uint32>				mauiParts;		//Of each of the list's, for each ERoomPart, which of those it is or UINT32_MAX.
 	CArrayTemplate<SSlabPicture>		masSlabPictures;
 	CHashMapTemplate<uint64, uint32>	mcSlabIndices;	//By GetSlabKey.
 	CArrayTemplate<uint16>				mauiSlabKinds;	//Of each of the list's, the kind of its ground that has slabs, or air.
@@ -90,6 +103,7 @@ public:
 	CBoardPicture*	Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	CColourPicture*	GetColours(size uiPicture);
 	size			GetShape(size uiPicture);
+	bool			FindPart(size* puiPicture, ERoomPart ePart);
 	SInt32Vec2		GetSize(size uiPicture);
 	void			DrawDepths(CDepthPicture* pcDest, size uiPicture);
 	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
@@ -101,6 +115,7 @@ public:
 	bool			IsFinished(size uiPicture);
 	bool			IsGround(size uiPicture);
 	bool			HasSlab(size uiPicture);
+	bool			IsPart(size uiPicture);
 	bool			HasWall(size uiPicture);
 	bool			HasFan(size uiPicture);
 	void			DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn);
@@ -126,11 +141,14 @@ protected:
 	void			InitStored(SStoredPicture* psStored);
 	void			WeavePicture(size uiPicture, EBoard eBoard);
 	void			DrawSlabPicture(size uiPicture);
+	void			MakePartPictures(void);
+	void			DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture);
 	bool			LoadFinished(size uiPicture);
 	void			MakeSlabPictures(void);
 	uint16			FindSlabKind(size uiPicture);
 	size			FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel);
 	uint64			GetSlabKey(size uiPicture, size uiPart);
+	size			GetFirstPart(void);
 	size			GetFirstSlab(void);
 	void			GetSides(size uiPicture, uint16* puiEast, uint16* puiSouth);
 	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture);

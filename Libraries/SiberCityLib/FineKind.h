@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define KIND_SEE_THROUGH	0x04
 #define KIND_USED			0x08	//It can be operated or read: a door, a terminal, a sign.
 #define KIND_LIT			0x10	//It gives light.
+#define KIND_INSIDE			0x20	//It's of the walls between rooms, which are left low where a storey is looked down into.
 
 
 //What a kind becomes on the W65C816: 16 of them, so a fine cell there is 4 bits.
@@ -313,6 +314,13 @@ enum EFineKind
 	FK_RibbedConcrete,
 	FK_PatchedSheet,
 	FK_WorksPanel,
+	FK_InsidePlaster,
+	FK_InsidePanel,
+	FK_InsideTile,
+	FK_InsideConcrete,
+	FK_InsideSheet,
+	FK_InsideDoor,
+	FK_DoorFrame,
 
 	FK_Max,
 };

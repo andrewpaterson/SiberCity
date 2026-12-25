@@ -368,7 +368,7 @@ void TestBuildingsOfCity(void)
 		iWrongHeight += (iStoreys == psLot->iStoreys) ? 0 : 1;
 		for (i = 0; i < psBuilding->iUnits; i++)
 		{
-			iNoDoor += (aiDoors[i] == 1) ? 0 : 1;
+			iNoDoor += (aiDoors[i] == ((psBuilding->eKind == BK_Shanty) ? 0 : 1)) ? 0 : 1;	//Shacks have theirs by what they face.
 			iNoCore += ((psBuilding->asUnits[i].iStoreys > 1) && !psBuilding->asUnits[i].bCore) ? 1 : 0;
 			iNoClimb += psBuilding->asUnits[i].bCore ? CountStairFaults(&cGrid, &psBuilding->asUnits[i]) : 0;
 		}
@@ -494,7 +494,7 @@ void TestDoorsOnHills(uint32 uiSeed)
 	for (uiLot = 0; uiLot < cLayout.GetLots()->NumElements(); uiLot++)
 	{
 		psLot = cLayout.GetLots()->Get(uiLot);
-		iUnits += cBuilder.GetBuilding(uiLot)->iUnits;
+		iUnits += (cBuilder.GetBuilding(uiLot)->eKind != BK_Shanty) ? cBuilder.GetBuilding(uiLot)->iUnits : 0;
 		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
 		{
 			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
@@ -558,9 +558,9 @@ void TestBuildingKinds(void)
 	cMaker.Init();
 	cMaker.MakeKinds(1);
 	cBuilder.Init(&cMaker.mcLayout, &cMaker.mcGrid);
-	AssertInt((BK_Max - 1) * 2, (int32)cMaker.mcLayout.GetLots()->NumElements());
+	AssertTrue((BK_Max - 1) * 2 <= (int32)cMaker.mcLayout.GetLots()->NumElements());
 
-	for (uiLot = 0; uiLot < cMaker.mcLayout.GetLots()->NumElements(); uiLot++)
+	for (uiLot = 0; uiLot < (BK_Max - 1) * 2; uiLot++)
 	{
 		psLot = cMaker.mcLayout.GetLots()->Get(uiLot);
 		psBuilding = cBuilder.GetBuilding(uiLot);
@@ -586,7 +586,7 @@ void TestBuildingKinds(void)
 			iHeights += (aiStoreys[i] > 0) ? 1 : 0;
 		}
 
-		AssertBool(psBuilding->eKind == BK_ShopRow, psBuilding->iUnits > 1);
+		AssertBool((psBuilding->eKind == BK_ShopRow) || (psBuilding->eKind == BK_HouseRow), psBuilding->iUnits > 1);
 		AssertTrue(psLot->iStoreys <= 5);
 		AssertTrue((psLot->eFront == CS_South) || (psLot->iStoreys <= 4));
 		switch (psBuilding->eKind)
@@ -600,6 +600,7 @@ void TestBuildingKinds(void)
 		case BK_MarketHall:	AssertInt(3 * psLot->cRect.GetHeight(), iOpen);				break;
 		case BK_Grown:		AssertTrue(iHeights > 2);									break;
 		case BK_Small:		AssertTrue(iEmpty > iCells / 3);							break;
+		case BK_Shanty:		AssertTrue((iHeights == 1) && (iEmpty > iCells / 4));		break;
 		default:			break;
 		}
 	}

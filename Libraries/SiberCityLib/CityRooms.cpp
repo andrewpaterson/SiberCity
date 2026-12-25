@@ -1,0 +1,332 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BuildingPatterns.h"
+#include "CityRooms.h"
+
+
+const SRoomKind	gasRoomKinds[RK_Max] =
+{
+	//							Walls.			Floor.
+	{"undivided",		'.',	IF_Plaster,		IL_Style,		9,	true},
+	{"corridor",		' ',	IF_Concrete,	IL_Concrete,	0,	true},
+	{"lobby",			' ',	IF_Panels,		IL_Tile,		0,	true},
+	{"stair",			'#',	IF_Concrete,	IL_Concrete,	9,	true},
+	{"hall",			'h',	IF_Panels,		IL_Wood,		0,	true},
+	{"living room",		'L',	IF_Plaster,		IL_Carpet,		1,	true},
+	{"kitchen",			'K',	IF_Tiles,		IL_Tile,		3,	true},
+	{"bedroom",			'B',	IF_Plaster,		IL_Carpet,		5,	true},
+	{"bathroom",		'w',	IF_Tiles,		IL_Tile,		6,	false},
+	{"studio",			'S',	IF_Plaster,		IL_Wood,		2,	true},
+	{"open-plan room",	'O',	IF_Panels,		IL_Carpet,		2,	true},
+	{"shack",			'X',	IF_Sheet,		IL_Wood,		2,	true},
+	{"shared kitchen",	'K',	IF_Tiles,		IL_Tile,		1,	true},
+	{"pods",			'P',	IF_Panels,		IL_Tile,		4,	false},
+	{"bunk room",		'U',	IF_Sheet,		IL_Concrete,	4,	true},
+	{"common room",		'C',	IF_Panels,		IL_Tile,		2,	true},
+	{"washroom",		'W',	IF_Tiles,		IL_Tile,		6,	false},
+	{"store",			's',	IF_Concrete,	IL_Concrete,	7,	false},
+	{"bin room",		'b',	IF_Concrete,	IL_Concrete,	7,	false},
+	{"boiler room",		'o',	IF_Concrete,	IL_Concrete,	7,	false},
+};
+
+
+const char* const	gaszHomeNames[HK_Max] =
+{
+	"none",
+	"shacks",
+	"pod rooms",
+	"bunk rooms",
+	"studios",
+	"hotel rooms",
+	"caretakers' flats",
+	"shared flats",
+	"homes over shops",
+	"family flats",
+	"houses",
+	"open-plan homes",
+	"penthouses",
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The layout outlives it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRooms::Init(CCityLayout* pcLayout)
+{
+	mpcLayout = pcLayout;
+	masLots.Init();
+	masCells.Init();
+	masRooms.Init();
+	masHomes.Init();
+	if (pcLayout->GetLots()->NumElements() > 0)
+	{
+		masLots.AddNum(pcLayout->GetLots()->NumElements());
+		memset(masLots.GetData(), 0xff, masLots.NumElements() * sizeof(SLotRooms));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRooms::Kill(void)
+{
+	masHomes.Kill();
+	masRooms.Kill();
+	masCells.Kill();
+	masLots.Kill();
+	mpcLayout = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A lot whose storeys are to be divided, once it's known how many it has.
+// Its rooms and homes are those added before the next is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRooms::AddLot(size uiLot)
+{
+	SLayoutLot*	psLot;
+	SLotRooms*	psRooms;
+	size		uiCells;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	psRooms = masLots.Get(uiLot);
+	psRooms->uiFirstCell = (uint32)masCells.NumElements();
+	psRooms->uiFirstRoom = (uint16)masRooms.NumElements();
+	psRooms->uiFirstHome = (uint16)masHomes.NumElements();
+	psRooms->uiRooms = 0;
+	psRooms->uiHomes = 0;
+	uiCells = (size)psLot->cRect.GetWidth() * psLot->cRect.GetHeight() * psLot->iStoreys;
+	masCells.AddNum(uiCells);
+	memset(masCells.Get(psRooms->uiFirstCell), 0, uiCells * sizeof(SRoomCell));
+	for (; uiCells > 0; uiCells--)
+	{
+		masCells.Get(psRooms->uiFirstCell + uiCells - 1)->uiRoom = CITY_NONE;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of the last lot added.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRooms::AddHome(SCityHome* psHome)
+{
+	masHomes.Add(psHome);
+	masLots.Get(psHome->uiLot)->uiHomes++;
+	return (uint16)(masHomes.NumElements() - 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of the last lot added.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRooms::AddRoom(SCityRoom* psRoom)
+{
+	masRooms.Add(psRoom);
+	masLots.Get(psRoom->uiLot)->uiRooms++;
+	return (uint16)(masRooms.NumElements() - 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SLotRooms* CCityRooms::GetLot(size uiLot) { return masLots.Get(uiLot); }
+size CCityRooms::NumRooms(void) const { return masRooms.NumElements(); }
+size CCityRooms::NumHomes(void) const { return masHomes.NumElements(); }
+SCityRoom* CCityRooms::GetRoom(size uiRoom) { return masRooms.Get(uiRoom); }
+SCityHome* CCityRooms::GetHome(size uiHome) { return masHomes.Get(uiHome); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL if the place isn't in a lot that's divided, or is over all of it.
+//
+//////////////////////////////////////////////////////////////////////////
+SRoomCell* CCityRooms::GetCell(int32 x, int32 y, int32 iStorey)
+{
+	SLayoutCell*	psCell;
+	SLayoutLot*		psLot;
+	uint32			uiFirst;
+
+	psCell = mpcLayout->GetCell(x, y);
+	if ((psCell == NULL) || (psCell->uiLot == CITY_NONE) || (masLots.Get(psCell->uiLot)->uiFirstCell == UINT32_MAX))
+	{
+		return NULL;
+	}
+	psLot = mpcLayout->GetLots()->Get(psCell->uiLot);
+	if ((iStorey < 0) || (iStorey >= psLot->iStoreys))
+	{
+		return NULL;
+	}
+	uiFirst = masLots.Get(psCell->uiLot)->uiFirstCell;
+	return masCells.Get((size)uiFirst + ((size)iStorey * psLot->cRect.GetHeight() + y - psLot->cRect.GetTop()) * psLot->cRect.GetWidth() + x - psLot->cRect.GetLeft());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// ERoomKind.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityRooms::GetKind(int32 x, int32 y, int32 iStorey)
+{
+	SRoomCell*	psCell;
+
+	psCell = GetCell(x, y, iStorey);
+	return ((psCell != NULL) && (psCell->uiRoom != CITY_NONE)) ? masRooms.Get(psCell->uiRoom)->uiKind : (uint8)RK_None;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's between a game cell of a storey and the next one to a side of it:
+// ROOM_WALL_...
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityRooms::GetWall(int32 x, int32 y, int32 iStorey, ECitySide eSide)
+{
+	SRoomCell*	psCell;
+	SInt32Vec2	sStep;
+
+	if ((eSide == CS_South) || (eSide == CS_East))
+	{
+		//It's in the other cell.
+		sStep = GetSideStep(eSide);
+		x += sStep.x;
+		y += sStep.y;
+		eSide = (ECitySide)((eSide + 2) & 3);
+	}
+	psCell = GetCell(x, y, iStorey);
+	if ((psCell == NULL) || ((psCell->uiWalls & (1 << eSide)) == 0))
+	{
+		return ROOM_WALL_NONE;
+	}
+	return (uint8)(ROOM_WALL_WHOLE + ((psCell->uiDoors >> eSide) & 1) + ((psCell->uiDoors >> (eSide + ROOM_DOOR_SHIFT)) & 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone can go from one game cell of a divided storey to the
+// next.  Outside walls aren't its to know about.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRooms::CanPass(int32 x, int32 y, int32 iStorey, ECitySide eSide)
+{
+	return GetWall(x, y, iStorey, eSide) != ROOM_WALL_WHOLE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many can live on a lot.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRooms::CountPeople(size uiLot)
+{
+	SLotRooms*	psLot;
+	size		ui;
+	int32		iPeople;
+
+	psLot = masLots.Get(uiLot);
+	iPeople = 0;
+	for (ui = 0; (psLot->uiFirstCell != UINT32_MAX) && (ui < psLot->uiHomes); ui++)
+	{
+		iPeople += masHomes.Get(psLot->uiFirstHome + ui)->uiBeds;
+	}
+	return iPeople;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A storey's rooms by their letters, with the walls and doors between
+// them: a line for what's on the north of each row of game cells and one
+// for the row.  * is a door onto a roof.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRooms::DrawPlan(CChars* pszDest, size uiLot, int32 iStorey)
+{
+	static const char* const	aszNorth[] = {"+  ", "+--", "+  ", "+=="};
+	static const char* const	aszWest[] = {" ", "|", " ", ":"};
+	CInt32Rect*					pcRect;
+	SRoomCell*					psCell;
+	int32						x;
+	int32						y;
+
+	pcRect = &mpcLayout->GetLots()->Get(uiLot)->cRect;
+	for (y = pcRect->GetTop(); y < pcRect->GetBottom(); y++)
+	{
+		for (x = pcRect->GetLeft(); x < pcRect->GetRight(); x++)
+		{
+			pszDest->Append(aszNorth[GetWall(x, y, iStorey, CS_North)]);
+		}
+		pszDest->Append("\n");
+		for (x = pcRect->GetLeft(); x < pcRect->GetRight(); x++)
+		{
+			psCell = GetCell(x, y, iStorey);
+			pszDest->Append(aszWest[GetWall(x, y, iStorey, CS_West)]);
+			pszDest->Append(((psCell == NULL) || (psCell->uiRoom == CITY_NONE)) ? '.' : gasRoomKinds[masRooms.Get(psCell->uiRoom)->uiKind].cLetter);
+			pszDest->Append(((psCell != NULL) && (psCell->uiRoofDoors != 0)) ? '*' : ' ');
+		}
+		pszDest->Append("\n");
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many homes there are of each kind, and rooms.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRooms::Report(CChars* pszDest)
+{
+	int32	aiHomes[HK_Max];
+	int32	iPeople;
+	size	ui;
+
+	memset(aiHomes, 0, sizeof(aiHomes));
+	iPeople = 0;
+	for (ui = 0; ui < masHomes.NumElements(); ui++)
+	{
+		aiHomes[masHomes.Get(ui)->uiKind]++;
+		iPeople += masHomes.Get(ui)->uiBeds;
+	}
+	pszDest->Append((uint64)masRooms.NumElements())->Append(" rooms, and ")->Append((uint64)masHomes.NumElements())->Append(" homes for ")->Append(iPeople)->Append(" people:");
+	for (ui = 1; ui < HK_Max; ui++)
+	{
+		pszDest->Append((ui == 1) ? " " : ", ")->Append(aiHomes[ui])->Append(" ")->Append(gaszHomeNames[ui]);
+	}
+	pszDest->Append("\n");
+}
+

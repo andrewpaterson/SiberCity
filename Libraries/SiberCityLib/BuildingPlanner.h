@@ -46,7 +46,8 @@ struct SBuildingUnit
 {
 	int32		iDoorAlong;		//The place along the lot's front its door is in line with.
 	int32		iStoreys;		//The highest of its cells.
-	bool		bCore;			//It has a stair and a lift, from the ground to its top storey.
+	bool		bCore;			//It has a stair, from the ground to its top storey.
+	bool		bLift;			//And a lift beside it.
 	SInt32Vec2	sStair;			//The foot of the flights; the head is the next cell away from eStairSide.
 	ECitySide	eStairSide;
 	SInt32Vec2	sLift;
@@ -129,6 +130,7 @@ protected:
 	void	PlanCourt(void);
 	void	PlanTerraces(void);
 	void	PlanCapsules(void);
+	void	CutLoose(int32 iStoreys);
 	void	PlanStilts(void);
 	void	PlanCorner(void);
 	void	PlanWorks(void);
@@ -136,6 +138,8 @@ protected:
 	void	PlanMarketHall(void);
 	void	PlanGrown(void);
 	void	PlanSmall(void);
+	void	PlanHouseRow(void);
+	void	PlanShanty(void);
 };
 
 

@@ -691,11 +691,23 @@ What follows from the list (mine, agreed by you 2026-12-25):
 
 - B1. Rooms. Each kind of building is laid out from the rooms it needs, with inside walls, doors and corridors, so that
   every room is reached from the street. Where the rooms need it the outside follows. Tests walk to each room, as they
-  walk up the stairs now.
+  walk up the stairs now. Built for homes 2026-12-25:
+  - `CRoomPlanner` divides each storey of a building that's lived in, and `CCityRooms` keeps which room each game cell is
+    in, whose it is, and the walls and doors between. A storey is a corridor round its stair and wherever else it's
+    needed, with flats cut along it: bathroom, hall and kitchen by the corridor, and the rooms that want windows behind.
+  - A wall between rooms is in the game cell to the south or the east of it, so that it never hides what's in its own
+    cell, and is a fine cell thick.
+  - Every kind of home in the list above is there but the squat, which comes with the offices it's in. Rows of houses and
+    shacks on waste ground are new kinds of building, and houses have no lift.
+  - Seed 1 has 13,000 rooms and 4,500 homes for 15,000 people, by how many beds there are and not by the floor.
+  - Windows are lit a room at a time.
+  - `MakeCity --rooms x,y,storey` writes out a storey's plan in letters.
 - B2. What stands in each kind of room, placed by the room and not in rows across the storey.
 - B3. A game cell with a wall on a near side has no props now, as the floor and the wall are one picture and a prop
   would be drawn over the wall. Rooms make many more of those cells. Such a picture is cut into a back and a front, with
-  nothing painted again.
+  nothing painted again. Built 2026-12-25 (`RoomParts`): the walls nearest whoever's looking are drawn again over what
+  stands in the cell. What wasn't planned: where the levels are cut off at a storey's lower one, its near walls and
+  inside walls are drawn low, or they'd hide everybody behind them. The far outside walls stay whole.
 - B4. Inside walls and floors painted, a few pieces for each kind of building, as was done outdoors.
 - B5. Indoor props: the desks, chairs, bunks, shelves and machines there are, painted, and new ones for the new rooms.
   Bulky mid-70s electronics matter most here: terminals, mainframes, tape drives, printers. Made as the outdoor ones
@@ -844,7 +856,8 @@ These wait until you say; the work is on the PC for now. The SFT65 comes first, 
 - F1. The SFT65's lighter pictures, made from the full-colour ones by a tool with nothing painted twice.
 - F2. The HCP65's colours in the city's file, which has only the SFT65's.
 - F3. The runtime: regions read from the card and kept, areas drawn, people and animated props over them. `CityFormat.h`
-  is meant to compile on both sides, and only the PC's compiler has tried it.
+  is meant to compile on both sides, and only the PC's compiler has tried it. The boards need the fronts and the low
+  walls of B3 as pictures of their own.
 - F4. The simulation on the boards, and what it changes written back to the card.
 - F5. Blinking lights on the HCP65 by changing its palette.
 - F6. If the code that finds what's at a pixel, and what stands in front of a person, turns out general, it becomes an

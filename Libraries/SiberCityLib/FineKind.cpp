@@ -296,6 +296,13 @@ const SFineKind	gasFineKinds[] =
 	{FK_RibbedConcrete,					"ribbed concrete",					74,		78,		84,		FC_Wall,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_PatchedSheet,					"patched sheet",					70,		66,		58,		FC_Wall,		KIND_SOLID, 0},
 	{FK_WorksPanel,						"works panel",						46,		56,		68,		FC_Wall,		KIND_SOLID, 0},
+	{FK_InsidePlaster,					"painted plaster",					92,		96,		88,		FC_Wall,		KIND_SOLID | KIND_INSIDE, 0},
+	{FK_InsidePanel,					"wall panelling",					88,		66,		50,		FC_Wall,		KIND_SOLID | KIND_INSIDE, 0},
+	{FK_InsideTile,						"wall tiles",						84,		112,	108,	FC_Wall,		KIND_SOLID | KIND_INSIDE, 0},
+	{FK_InsideConcrete,					"bare concrete wall",				62,		70,		74,		FC_Wall,		KIND_SOLID | KIND_INSIDE, 0},
+	{FK_InsideSheet,					"steel partition",					60,		74,		84,		FC_Wall,		KIND_SOLID | KIND_INSIDE, 0},
+	{FK_InsideDoor,						"inside door",						104,	62,		40,		FC_Door,		KIND_USED | KIND_INSIDE, 0},
+	{FK_DoorFrame,						"door frame",						44,		50,		54,		FC_Wall,		KIND_SOLID | KIND_INSIDE, 0},
 };
 
 

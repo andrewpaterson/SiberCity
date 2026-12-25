@@ -42,6 +42,7 @@
     <ClCompile Include="CityRailway.cpp" />
     <ClCompile Include="CityRecords.cpp" />
     <ClCompile Include="CityReport.cpp" />
+    <ClCompile Include="CityRooms.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
     <ClCompile Include="CityTraffic.cpp" />
     <ClCompile Include="CliffPatterns.cpp" />
@@ -68,6 +69,8 @@
     <ClCompile Include="PropPlacer.cpp" />
     <ClCompile Include="Props.cpp" />
     <ClCompile Include="RoadGraph.cpp" />
+    <ClCompile Include="RoomParts.cpp" />
+    <ClCompile Include="RoomPlanner.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
     <ClCompile Include="StreetFittings.cpp" />
     <ClCompile Include="TurningPictures.cpp" />
@@ -98,6 +101,7 @@
     <ClInclude Include="CityRailway.h" />
     <ClInclude Include="CityRecords.h" />
     <ClInclude Include="CityReport.h" />
+    <ClInclude Include="CityRooms.h" />
     <ClInclude Include="CitySimulation.h" />
     <ClInclude Include="CityTraffic.h" />
     <ClInclude Include="CliffPatterns.h" />
@@ -125,6 +129,8 @@
     <ClInclude Include="PropPlacer.h" />
     <ClInclude Include="Props.h" />
     <ClInclude Include="RoadGraph.h" />
+    <ClInclude Include="RoomParts.h" />
+    <ClInclude Include="RoomPlanner.h" />
     <ClInclude Include="StreetBuilder.h" />
     <ClInclude Include="StreetFittings.h" />
     <ClInclude Include="TurningPictures.h" />

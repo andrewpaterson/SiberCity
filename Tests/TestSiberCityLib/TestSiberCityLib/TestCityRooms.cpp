@@ -1,0 +1,379 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "SiberCityLib/BuildingBuilder.h"
+#include "SiberCityLib/StreetBuilder.h"
+#include "TestLib/Assert.h"
+
+
+void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
+
+
+#define WALK_STOREYS	48
+
+
+//Where someone has got to in one building, starting at its doors: in it, or on its roofs and what's open of its lot.
+struct SRoomWalk
+{
+	CCityLayout*				pcLayout;
+	CBuildingBuilder*			pcBuilder;
+	CCityRooms*					pcRooms;
+	size						uiLot;
+	CInt32Rect*					pcRect;
+	CArrayTemplate<uint8>		auiBeen;	//By storey, then the lot's rows.
+	CArrayTemplate<SInt32Vec3>	asNext;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Goes there if it's in the lot and there's anything to stand on.
+//
+//////////////////////////////////////////////////////////////////////////
+static void WalkTo(SRoomWalk* psWalk, int32 x, int32 y, int32 iStorey)
+{
+	SInt32Vec3	sPlace;
+	uint8*		puiBeen;
+
+	if ((x < psWalk->pcRect->GetLeft()) || (x >= psWalk->pcRect->GetRight()) || (y < psWalk->pcRect->GetTop()) || (y >= psWalk->pcRect->GetBottom()) || (iStorey > WALK_STOREYS - 1))
+	{
+		return;
+	}
+	puiBeen = psWalk->auiBeen.Get(((size)iStorey * psWalk->pcRect->GetHeight() + y - psWalk->pcRect->GetTop()) * psWalk->pcRect->GetWidth() + x - psWalk->pcRect->GetLeft());
+	if (*puiBeen == 0)
+	{
+		*puiBeen = 1;
+		sPlace.Init(x, y, iStorey);
+		psWalk->asNext.Add(&sPlace);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To every place beside this one that a wall isn't between, through roof
+// doors either way, and up and down the stair.
+//
+//////////////////////////////////////////////////////////////////////////
+static void WalkOn(SRoomWalk* psWalk, SInt32Vec3 sPlace)
+{
+	SBuildingUnit*	psUnit;
+	SRoomCell*		psHere;
+	SRoomCell*		psThere;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sUp;
+	int32			iSide;
+	int32			x;
+	int32			y;
+	bool			bHere;
+	bool			bThere;
+	bool			bRoof;
+
+	bHere = psWalk->pcBuilder->IsBuilt(sPlace.x, sPlace.y, sPlace.z);
+	psHere = psWalk->pcRooms->GetCell(sPlace.x, sPlace.y, sPlace.z);
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		x = sPlace.x + sStep.x;
+		y = sPlace.y + sStep.y;
+		if (!psWalk->pcLayout->IsInside(x, y) || (psWalk->pcLayout->GetCell(x, y)->uiLot != psWalk->uiLot))
+		{
+			continue;
+		}
+		bThere = psWalk->pcBuilder->IsBuilt(x, y, sPlace.z);
+		bRoof = !bThere && ((sPlace.z == 0) || (psWalk->pcBuilder->GetStoreys(x, y) == sPlace.z));
+		psThere = psWalk->pcRooms->GetCell(x, y, sPlace.z);
+		if ((bHere && bThere && (psWalk->pcBuilder->GetUnit(sPlace.x, sPlace.y) == psWalk->pcBuilder->GetUnit(x, y)) && psWalk->pcRooms->CanPass(sPlace.x, sPlace.y, sPlace.z, (ECitySide)iSide)) ||
+			(bHere && bRoof && ((psHere->uiRoofDoors & (1 << iSide)) != 0)) ||
+			(!bHere && bThere && ((psThere->uiRoofDoors & (1 << GetOppositeSide((ECitySide)iSide))) != 0)) ||
+			(!bHere && bRoof))
+		{
+			WalkTo(psWalk, x, y, sPlace.z);
+		}
+	}
+
+	psUnit = psWalk->pcBuilder->GetUnit(sPlace.x, sPlace.y);
+	if (bHere && psUnit->bCore)
+	{
+		sUp = GetSideStep(GetOppositeSide(psUnit->eStairSide));
+		if ((sPlace.x == psUnit->sStair.x - sUp.x) && (sPlace.y == psUnit->sStair.y - sUp.y) && (sPlace.z + 1 < psUnit->iStoreys))
+		{
+			WalkTo(psWalk, psUnit->sStair.x + sUp.x * 2, psUnit->sStair.y + sUp.y * 2, sPlace.z + 1);
+		}
+		if ((sPlace.x == psUnit->sStair.x + sUp.x * 2) && (sPlace.y == psUnit->sStair.y + sUp.y * 2) && (sPlace.z > 0))
+		{
+			WalkTo(psWalk, psUnit->sStair.x - sUp.x, psUnit->sStair.y - sUp.y, sPlace.z - 1);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many rooms of the lot can't be walked to from its front doors, or
+// from the street if it's only shacks.  Stores that are shut up aren't
+// counted.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountUnreached(CCityLayout* pcLayout, CBuildingBuilder* pcBuilder, CCityRooms* pcRooms, size uiLot)
+{
+	SRoomWalk	sWalk;
+	SLayoutLot*	psLot;
+	SInt32Vec2	sStep;
+	SInt32Vec2	sDoor;
+	SRoomCell*	psCell;
+	size		uiNext;
+	size		uiRoom;
+	int32		iUnit;
+	int32		iUnreached;
+	int32		x;
+	int32		y;
+	int32		z;
+	bool		bBeen;
+
+	psLot = pcLayout->GetLots()->Get(uiLot);
+	sWalk.pcLayout = pcLayout;
+	sWalk.pcBuilder = pcBuilder;
+	sWalk.pcRooms = pcRooms;
+	sWalk.uiLot = uiLot;
+	sWalk.pcRect = &psLot->cRect;
+	sWalk.auiBeen.Init();
+	sWalk.auiBeen.AddNum((size)WALK_STOREYS * psLot->cRect.GetWidth() * psLot->cRect.GetHeight());
+	memset(sWalk.auiBeen.GetData(), 0, sWalk.auiBeen.NumElements());
+	sWalk.asNext.Init();
+
+	sStep = GetSideStep(GetOppositeSide(psLot->eFront));
+	for (iUnit = 0; iUnit < pcBuilder->GetBuilding(uiLot)->iUnits; iUnit++)
+	{
+		sDoor.x = (sStep.x == 0) ? psLot->cRect.GetLeft() + pcBuilder->GetBuilding(uiLot)->asUnits[iUnit].iDoorAlong : ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight() - 1);
+		sDoor.y = (sStep.y == 0) ? psLot->cRect.GetTop() + pcBuilder->GetBuilding(uiLot)->asUnits[iUnit].iDoorAlong : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom() - 1);
+		while ((pcBuilder->GetBuilding(uiLot)->eKind != BK_Shanty) && !pcBuilder->IsBuilt(sDoor.x, sDoor.y, 0))
+		{
+			sDoor.Init(sDoor.x + sStep.x, sDoor.y + sStep.y);
+		}
+		WalkTo(&sWalk, sDoor.x, sDoor.y, 0);
+	}
+	for (y = psLot->cRect.GetTop(); (y < psLot->cRect.GetBottom()) && (pcBuilder->GetBuilding(uiLot)->eKind == BK_Shanty); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			if (!pcBuilder->IsBuilt(x, y, 0) && !pcBuilder->IsBuilt(x - sStep.x, y - sStep.y, 0) && (pcLayout->GetCell(x - sStep.x, y - sStep.y)->uiLot != uiLot))
+			{
+				WalkTo(&sWalk, x, y, 0);
+			}
+		}
+	}
+	for (uiNext = 0; uiNext < sWalk.asNext.NumElements(); uiNext++)
+	{
+		WalkOn(&sWalk, *sWalk.asNext.Get(uiNext));
+	}
+
+	iUnreached = 0;
+	for (uiRoom = pcRooms->GetLot(uiLot)->uiFirstRoom; uiRoom < (size)pcRooms->GetLot(uiLot)->uiFirstRoom + pcRooms->GetLot(uiLot)->uiRooms; uiRoom++)
+	{
+		if ((pcRooms->GetRoom(uiRoom)->uiKind == RK_Store) || (pcRooms->GetRoom(uiRoom)->uiKind == RK_Core))
+		{
+			continue;
+		}
+		bBeen = false;
+		z = pcRooms->GetRoom(uiRoom)->uiStorey;
+		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+		{
+			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+			{
+				psCell = pcRooms->GetCell(x, y, z);
+				bBeen = bBeen || ((psCell->uiRoom == uiRoom) && (*sWalk.auiBeen.Get(((size)z * psLot->cRect.GetHeight() + y - psLot->cRect.GetTop()) * psLot->cRect.GetWidth() + x - psLot->cRect.GetLeft()) != 0));
+			}
+		}
+		iUnreached += bBeen ? 0 : 1;
+	}
+	sWalk.asNext.Kill();
+	sWalk.auiBeen.Kill();
+	return iUnreached;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every room of every home can be walked to, and a home has what it needs.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityRoomsOfCity(uint32 uiSeed)
+{
+	CCityLayout			cLayout;
+	CCityGrid			cGrid;
+	CPatternTable		cTable;
+	CStreetBuilder		cStreets;
+	CBuildingBuilder	cBuilder;
+	CCityRooms			cRooms;
+	SCityHome*			psHome;
+	int32				aiHomes[HK_Max];
+	int32				aiKinds[RK_Max];
+	size				ui;
+	size				uiRoom;
+	int32				iUnreached;
+	int32				iNoBeds;
+	int32				iNoSleep;
+	int32				iNoBath;
+	int32				iNoKitchen;
+	int32				iTiny;
+	int32				i;
+
+	MakeTestCity(&cLayout, uiSeed);
+	cTable.Init();
+	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
+	cStreets.Init(&cLayout, &cGrid);
+	cStreets.Build();
+	cRooms.Init(&cLayout);
+	cBuilder.Init(&cLayout, &cGrid, NULL, &cRooms);
+	AssertSize(0, cBuilder.NumRoomsCutOff());
+
+	iUnreached = 0;
+	for (ui = 0; ui < cLayout.GetLots()->NumElements(); ui++)
+	{
+		if (cRooms.GetLot(ui)->uiFirstCell != UINT32_MAX)
+		{
+			iUnreached += CountUnreached(&cLayout, &cBuilder, &cRooms, ui);
+		}
+	}
+	AssertInt(0, iUnreached);
+
+	iNoBeds = 0;
+	iNoSleep = 0;
+	iNoBath = 0;
+	iNoKitchen = 0;
+	memset(aiHomes, 0, sizeof(aiHomes));
+	for (ui = 0; ui < cRooms.NumHomes(); ui++)
+	{
+		psHome = cRooms.GetHome(ui);
+		aiHomes[psHome->uiKind]++;
+		memset(aiKinds, 0, sizeof(aiKinds));
+		for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
+		{
+			aiKinds[(cRooms.GetRoom(uiRoom)->uiHome == ui) ? cRooms.GetRoom(uiRoom)->uiKind : RK_None]++;
+		}
+		iNoBeds += (psHome->uiBeds == 0) ? 1 : 0;
+		iNoSleep += (aiKinds[RK_Bedroom] + aiKinds[RK_Studio] + aiKinds[RK_OpenPlan] + aiKinds[RK_Shack] + aiKinds[RK_Pods] + aiKinds[RK_Bunks] == 0) ? 1 : 0;
+		if ((psHome->uiKind != HK_Shack) && (psHome->uiKind != HK_Pods) && (psHome->uiKind != HK_Dormitory))
+		{
+			iNoBath += (aiKinds[RK_Bathroom] == 0) ? 1 : 0;
+			iNoKitchen += (aiKinds[RK_Kitchen] + aiKinds[RK_SharedKitchen] + aiKinds[RK_Studio] + aiKinds[RK_OpenPlan] == 0) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iNoBeds);
+	AssertInt(0, iNoSleep);
+	AssertInt(0, iNoBath);
+	AssertInt(0, iNoKitchen);
+	for (i = HK_None + 1; i < HK_Max; i++)
+	{
+		AssertTrue(aiHomes[i] >= 5);
+	}
+
+	iTiny = 0;
+	for (ui = 0; ui < cRooms.NumRooms(); ui++)
+	{
+		iTiny += ((cRooms.GetRoom(ui)->uiKind == RK_Bedroom) || (cRooms.GetRoom(ui)->uiKind == RK_Living)) && (cRooms.GetRoom(ui)->uiCells < 3) ? 1 : 0;
+	}
+	AssertInt(0, iTiny);
+
+	cBuilder.Kill();
+	cRooms.Kill();
+	cStreets.Kill();
+	cGrid.Kill();
+	cTable.Kill();
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A wall is the south or east cell's whichever side it's asked about from,
+// and a door in it lets someone through.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityRoomsWalls(void)
+{
+	CCityLayout		cLayout;
+	CCityRooms		cRooms;
+	CInt32Rect		cRect;
+	CChars			szPlan;
+	SLayoutBlock	sBlock;
+	SCityRoom		sRoom;
+	size			uiLot;
+
+	cLayout.Init(8, 8);
+	memset(&sBlock, 0, sizeof(SLayoutBlock));
+	sBlock.cRect.Init(0, 0, 8, 8);
+	cLayout.GetBlocks()->Add(&sBlock);
+	cRect.Init(2, 2, 4, 3);
+	uiLot = cLayout.AddLot(&cRect, 0);
+	cLayout.GetLots()->Get(uiLot)->iStoreys = 2;
+	cRooms.Init(&cLayout);
+	AssertPointer(NULL, cRooms.GetCell(2, 2, 0));
+	cRooms.AddLot(uiLot);
+	AssertPointer(NULL, cRooms.GetCell(1, 2, 0));
+	AssertPointer(NULL, cRooms.GetCell(2, 2, 2));
+	AssertInt(RK_None, cRooms.GetKind(2, 2, 1));
+
+	memset(&sRoom, 0, sizeof(SCityRoom));
+	sRoom.uiLot = (uint16)uiLot;
+	sRoom.uiKind = RK_Studio;
+	cRooms.GetCell(2, 2, 1)->uiRoom = cRooms.AddRoom(&sRoom);
+	sRoom.uiKind = RK_Bathroom;
+	cRooms.GetCell(3, 2, 1)->uiRoom = cRooms.AddRoom(&sRoom);
+	AssertInt(RK_Studio, cRooms.GetKind(2, 2, 1));
+	AssertInt(RK_Bathroom, cRooms.GetKind(3, 2, 1));
+	AssertInt(ROOM_WALL_NONE, cRooms.GetWall(2, 2, 1, CS_East));
+
+	cRooms.GetCell(3, 2, 1)->uiWalls = 1 << CS_West;
+	AssertInt(ROOM_WALL_WHOLE, cRooms.GetWall(2, 2, 1, CS_East));
+	AssertInt(ROOM_WALL_WHOLE, cRooms.GetWall(3, 2, 1, CS_West));
+	AssertBool(false, cRooms.CanPass(2, 2, 1, CS_East));
+	cRooms.GetCell(3, 2, 1)->uiDoors = 1 << CS_West;
+	AssertInt(ROOM_WALL_WAY, cRooms.GetWall(2, 2, 1, CS_East));
+	cRooms.GetCell(3, 2, 1)->uiDoors |= 1 << (CS_West + ROOM_DOOR_SHIFT);
+	AssertInt(ROOM_WALL_DOOR, cRooms.GetWall(2, 2, 1, CS_East));
+	AssertBool(true, cRooms.CanPass(2, 2, 1, CS_East));
+
+	szPlan.Init();
+	cRooms.DrawPlan(&szPlan, uiLot, 1);
+	AssertString("+  +  \n S :w \n", szPlan.Text());
+	szPlan.Kill();
+	cRooms.Kill();
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityRooms(void)
+{
+	BeginTests();
+
+	TestCityRoomsWalls();
+	TestCityRoomsOfCity(1);
+	TestCityRoomsOfCity(2);
+	TestCityRoomsOfCity(3);
+
+	TestStatistics();
+}

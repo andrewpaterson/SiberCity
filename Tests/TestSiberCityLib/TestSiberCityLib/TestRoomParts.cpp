@@ -1,0 +1,147 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "SiberCityLib/BuildingPatterns.h"
+#include "SiberCityLib/FineKind.h"
+#include "SiberCityLib/RoomParts.h"
+#include "TestLib/Assert.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lower level of a storey with outside walls on some sides and inside
+// ones on others.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeTestRoom(SFinePattern* psDest, uint8 uiWalls, uint8 uiInside)
+{
+	SBuildingFeatures	sFeatures;
+
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_Storey;
+	sFeatures.uiWalls = uiWalls;
+	sFeatures.uiInside = uiInside;
+	sFeatures.uiFinish = IF_Tiles;
+	sFeatures.uiFloor = IL_Tile;
+	MakeBuildingPattern(&sFeatures, psDest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The highest fine cell there is anything in over a place, or -1.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetTop(SFinePattern* psPattern, int32 x, int32 y)
+{
+	int32	z;
+
+	for (z = PATTERN_SIZE - 1; (z >= 0) && (psPattern->auiKinds[GetFineIndex(x, y, z)] == FK_Air); z--)
+	{
+	}
+	return z;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomPartsWalls(void)
+{
+	SFinePattern	sRoom;
+	SFinePattern	sPart;
+	int32			i;
+
+	//Outside to the north and the east, and another room to the west.
+	MakeTestRoom(&sRoom, (1 << CS_North) | (1 << CS_East), 1 << CS_West);
+	AssertInt(FK_FloorTile, sRoom.auiKinds[GetFineIndex(4, 4, FLOOR_SURFACE_Z)]);
+	AssertInt(FK_InsideTile, sRoom.auiKinds[GetFineIndex(0, 4, 5)]);
+	AssertInt(FK_InsideTile, sRoom.auiKinds[GetFineIndex(0, 7, 5)]);
+	AssertBool(false, sRoom.auiKinds[GetFineIndex(0, 0, 5)] == FK_InsideTile);	//The outside wall goes past its end.
+	AssertBool(true, HasRoomPart(&sRoom, RP_Front));
+	AssertBool(true, HasRoomPart(&sRoom, RP_Cut));
+
+	MakeRoomPart(&sPart, &sRoom, RP_Cut);
+	for (i = 0; i < PATTERN_SIZE; i++)
+	{
+		AssertInt(PATTERN_SIZE - 1, GetTop(&sPart, i, 0));
+		if (i > 0)
+		{
+			AssertInt(FLOOR_SURFACE_Z + 2, GetTop(&sPart, 0, i));
+			AssertInt(FLOOR_SURFACE_Z + 2, GetTop(&sPart, 7, i));
+		}
+	}
+	AssertInt(FLOOR_SURFACE_Z, GetTop(&sPart, 4, 4));
+
+	MakeRoomPart(&sPart, &sRoom, RP_Front);
+	AssertInt(-1, GetTop(&sPart, 4, 4));
+	AssertInt(-1, GetTop(&sPart, 4, 0));
+	AssertInt(-1, GetTop(&sPart, 0, 4));
+	AssertInt(PATTERN_SIZE - 1, GetTop(&sPart, 7, 4));
+	AssertInt(FK_Air, sPart.auiKinds[GetFineIndex(7, 4, FLOOR_SURFACE_Z)]);
+
+	MakeRoomPart(&sPart, &sRoom, RP_CutFront);
+	AssertInt(-1, GetTop(&sPart, 4, 0));
+	AssertInt(FLOOR_SURFACE_Z + 2, GetTop(&sPart, 7, 4));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomPartsHas(void)
+{
+	SFinePattern	sRoom;
+
+	MakeTestRoom(&sRoom, 0, 0);
+	AssertBool(false, HasRoomPart(&sRoom, RP_Front));
+	AssertBool(false, HasRoomPart(&sRoom, RP_Cut));
+	MakeTestRoom(&sRoom, (1 << CS_North) | (1 << CS_West), 0);
+	AssertBool(false, HasRoomPart(&sRoom, RP_Front));
+	AssertBool(false, HasRoomPart(&sRoom, RP_Cut));
+	MakeTestRoom(&sRoom, 0, 1 << CS_North);
+	AssertBool(false, HasRoomPart(&sRoom, RP_Front));
+	AssertBool(false, HasRoomPart(&sRoom, RP_CutFront));
+	AssertBool(true, HasRoomPart(&sRoom, RP_Cut));
+	MakeTestRoom(&sRoom, 1 << CS_South, 0);
+	AssertBool(true, HasRoomPart(&sRoom, RP_Front));
+
+	FillSide(&sRoom, CS_North, 0, PATTERN_SIZE, 0, PATTERN_SIZE, 0, PATTERN_SIZE, FK_Concrete);
+	AssertBool(false, HasRoomPart(&sRoom, RP_Cut));		//It's solid.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestRoomParts(void)
+{
+	BeginTests();
+
+	TestRoomPartsWalls();
+	TestRoomPartsHas();
+
+	TestStatistics();
+}
+

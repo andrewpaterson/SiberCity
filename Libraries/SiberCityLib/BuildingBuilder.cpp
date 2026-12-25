@@ -159,17 +159,21 @@ int32 GetFrontLength(SLayoutLot* psLot)
 //////////////////////////////////////////////////////////////////////////
 //
 // The planner has every lot in turn, then blocks are stepped back.  The
-// ground is needed until it's killed.
+// ground is needed until it's killed, and so are the rooms, which are there
+// already but have nothing in them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMaker* pcGround)
+void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMaker* pcGround, CCityRooms* pcRooms)
 {
 	CBuildingPlanner	cPlanner;
+	CRoomPlanner		cRoomPlanner;
 	size				uiLot;
 
 	mpcLayout = pcLayout;
 	mpcGrid = pcGrid;
 	mpcGround = pcGround;
+	mpcRooms = pcRooms;
+	muiRoomsCutOff = 0;
 	masBuildings.Init();
 	masCells.Init();
 	mcMade.Init();
@@ -196,6 +200,16 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMak
 	for (uiLot = 0; uiLot < masBuildings.NumElements(); uiLot++)
 	{
 		PlaceDoors(uiLot);
+	}
+	if (mpcRooms != NULL)
+	{
+		cRoomPlanner.Init(pcLayout, &masCells, mpcRooms);
+		for (uiLot = 0; uiLot < masBuildings.NumElements(); uiLot++)
+		{
+			cRoomPlanner.Plan(uiLot, masBuildings.Get(uiLot));
+		}
+		muiRoomsCutOff = cRoomPlanner.NumCutOff();
+		cRoomPlanner.Kill();
 	}
 }
 
@@ -233,7 +247,7 @@ void CBuildingBuilder::PlaceDoors(size uiLot)
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
-		psBuilding->aiBackDoors[iSide] = ((psBuilding->iUnits > 0) && (iSide != psLot->eFront)) ? FindBackDoor(uiLot, (ECitySide)iSide) : -1;
+		psBuilding->aiBackDoors[iSide] = ((psBuilding->iUnits > 0) && (psBuilding->eKind != BK_Shanty) && (iSide != psLot->eFront)) ? FindBackDoor(uiLot, (ECitySide)iSide) : -1;
 	}
 }
 
@@ -530,6 +544,7 @@ void CBuildingBuilder::Kill(void)
 	mcMade.Kill();
 	masCells.Kill();
 	masBuildings.Kill();
+	mpcRooms = NULL;
 	mpcGround = NULL;
 	mpcGrid = NULL;
 	mpcLayout = NULL;
@@ -544,6 +559,15 @@ SLotBuilding* CBuildingBuilder::GetBuilding(size uiLot)
 {
 	return masBuildings.Get(uiLot);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The rooms, and how many homes or everybody's rooms couldn't be got to.
+//
+//////////////////////////////////////////////////////////////////////////
+CCityRooms* CBuildingBuilder::GetRooms(void) { return mpcRooms; }
+size CBuildingBuilder::NumRoomsCutOff(void) const { return muiRoomsCutOff; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -763,7 +787,7 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 		{
 			PutThing(x, y, iLevel, uiProp, uiTurn);
 		}
-		else if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiUpper == 0) && (sFeatures.uiWalls == 0) && (sFeatures.uiThing == IT_None))
+		else if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiUpper == 0) && (sFeatures.uiWalls == 0) && (sFeatures.uiThing == IT_None) && ((mpcRooms == NULL) || (mpcRooms->GetKind(x, y, iLevel / LEVELS_IN_STOREY) == RK_None)))
 		{
 			PutLooseChair(x, y, iLevel);
 		}
@@ -875,7 +899,7 @@ size CBuildingBuilder::PutSteps(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Door))
+			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Door) || (masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot)->eKind == BK_Shanty))
 			{
 				continue;
 			}
@@ -989,6 +1013,10 @@ bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeat
 	{
 		GetStoreyFeatures(x, y, iLevel / LEVELS_IN_STOREY, psDest);
 	}
+	else
+	{
+		GetRoomFeatures(x, y, iLevel / LEVELS_IN_STOREY, psDest);
+	}
 	return true;
 }
 
@@ -1031,7 +1059,7 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 	{
 		GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 		eOpening = masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot)->eOpening;
-		if (iAlong == GetUnit(x, y)->iDoorAlong)
+		if ((iAlong == GetUnit(x, y)->iDoorAlong) && (masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot)->eKind != BK_Shanty))
 		{
 			psDest->uiOpening = WO_Door;
 		}
@@ -1054,10 +1082,77 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 	{
 		psDest->uiFront = GetWallFront(x, y, iStorey, psDest->uiOpening == WO_Shop);
 	}
-	if (psDest->uiWalls == 0)
+	if (GetRoomFeatures(x, y, iStorey, psDest))
+	{
+		psDest->uiFront = (psDest->uiWalls != psDest->uiBlank) ? GetRoomFront(x, y, iStorey, psDest->uiWalls & ~psDest->uiBlank) : 0;
+	}
+	else if (psDest->uiWalls == 0)
 	{
 		psDest->uiThing = GetIndoorThing(x, y, iStorey);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The walls between rooms, the floor of this one and a door onto a roof.
+// False if the storey isn't divided.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::GetRoomFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest)
+{
+	const SRoomKind*	psKind;
+	SRoomCell*			psCell;
+	int32				iSide;
+
+	psCell = (mpcRooms != NULL) ? mpcRooms->GetCell(x, y, iStorey) : NULL;
+	if ((psCell == NULL) || (psCell->uiRoom == CITY_NONE))
+	{
+		return false;
+	}
+	psKind = &gasRoomKinds[mpcRooms->GetRoom(psCell->uiRoom)->uiKind];
+	psDest->uiInside = (uint8)(psCell->uiWalls | ((psCell->uiDoors & 0x0f) << BUILDING_WAY_SHIFT));
+	psDest->uiInsideDoor = (uint8)(psCell->uiDoors >> ROOM_DOOR_SHIFT);
+	psDest->uiFinish = (psCell->uiWalls != 0) ? psKind->uiFinish : (uint8)0;
+	psDest->uiFloor = ((psDest->uiPart == BP_Storey) && (psDest->uiUpper == 0)) ? psKind->uiFloor : (uint8)0;
+	for (iSide = 0; (iSide < CS_Max) && (psDest->uiPart == BP_Storey) && (psDest->uiOpening == WO_Window); iSide++)
+	{
+		if ((psCell->uiRoofDoors & (1 << iSide)) != 0)
+		{
+			psDest->uiOpening = WO_Door;
+			psDest->uiSide = (uint8)iSide;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of a room's windows are lit or not.  A bathroom has a fan here and
+// there, and the night's outside those that are only seen from inside.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingBuilder::GetRoomFront(int32 x, int32 y, int32 iStorey, uint8 uiWalls)
+{
+	uint16	uiRoom;
+	int32	iChance;
+
+	if ((uiWalls & ((1 << CS_East) | (1 << CS_South))) == 0)
+	{
+		return WF_Dark;
+	}
+	if (GetChance(x, y, 90) < 9)
+	{
+		return WF_Pipe;
+	}
+	uiRoom = mpcRooms->GetCell(x, y, iStorey)->uiRoom;
+	if (!gasRoomKinds[mpcRooms->GetRoom(uiRoom)->uiKind].bWindows)
+	{
+		return (GetChance(x, y, 100 + iStorey) < 40) ? WF_Fan : WF_Dark;
+	}
+	iChance = GetChance(uiRoom, iStorey, 120);
+	return (iChance < 25) ? WF_Lit : ((iChance < 42) ? WF_Blind : WF_Dark);
 }
 
 
@@ -1183,7 +1278,7 @@ bool CBuildingBuilder::GetCoreFeatures(int32 x, int32 y, int32 iStorey, SBuildin
 	}
 	bTop = iStorey == GetStoreys(x, y) - 1;
 	sStep = GetSideStep(GetOppositeSide(psUnit->eStairSide));
-	if ((x == psUnit->sLift.x) && (y == psUnit->sLift.y))
+	if (psUnit->bLift && (x == psUnit->sLift.x) && (y == psUnit->sLift.y))
 	{
 		psDest->uiPart = BP_Lift;
 		psDest->uiSide = (uint8)psUnit->eLiftSide;

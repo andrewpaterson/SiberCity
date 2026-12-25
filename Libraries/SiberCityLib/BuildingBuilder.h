@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __BUILDING_BUILDER_H__
 #include "BuildingPlanner.h"
 #include "GroundMaker.h"
+#include "RoomPlanner.h"
 
 
 //How a use's lots are built on.
@@ -44,8 +45,8 @@ struct SLotPlan
 //rest: parks, car parks, yards and vacant lots.  What kind of building it is, and where it's how high, is CBuildingPlanner's
 //to say.
 //
-//A storey is two levels, a floor and the walls round it, with no rooms: only a stair, a lift, columns and what the use
-//puts there as props.  The walls are where the building ends, so buildings side by side each have their own, and so do a
+//A storey is two levels, a floor and the walls round it.  One that people live in is divided into rooms (CRoomPlanner).  The
+//others have only a stair, a lift, columns and what the use puts there as props.  The walls are where the building ends, so buildings side by side each have their own, and so do a
 //building's units.
 //
 //A lot is level and the roads and yards round it may not be at its height.  A door is where the ground outside is nearest to
@@ -60,18 +61,22 @@ protected:
 	CCityLayout*										mpcLayout;
 	CCityGrid*											mpcGrid;
 	CGroundMaker*										mpcGround;		//Planned, or NULL if it's all level.
+	CCityRooms*											mpcRooms;		//NULL if no storey is to be divided.
+	size												muiRoomsCutOff;
 	CArrayLotBuilding									masBuildings;	//One for each lot.
 	CArrayTemplate<SBuiltCell>							masCells;		//What's on each game cell.
 	CHashMapTemplate<SBuildingFeatures, STurnedPattern>	mcMade;
 
 public:
-	void			Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMaker* pcGround = NULL);
+	void			Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMaker* pcGround = NULL, CCityRooms* pcRooms = NULL);
 	void			Kill(void);
 
 	void			Build(void);
 	size			PutSteps(void);
 	void			HangSigns(void);
 	SLotBuilding*	GetBuilding(size uiLot);
+	CCityRooms*		GetRooms(void);
+	size			NumRoomsCutOff(void) const;
 	int32			GetStoreys(int32 x, int32 y);
 	int32			GetFloors(int32 x, int32 y);
 	bool			IsBuilt(int32 x, int32 y, int32 iStorey);
@@ -106,6 +111,8 @@ protected:
 	void			GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	uint8			GetFences(int32 x, int32 y);
 	uint8			GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop);
+	uint8			GetRoomFront(int32 x, int32 y, int32 iStorey, uint8 uiWalls);
+	bool			GetRoomFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
 	uint8			GetIndoorThing(int32 x, int32 y, int32 iStorey);
 
 	SLayoutLot*		GetLot(int32 x, int32 y);

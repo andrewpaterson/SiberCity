@@ -62,12 +62,102 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 		psStored->cColours.Draw(pcProp, 0, 0);
 		psStored->bFinished = mcProps.Get(ui)->bFinished;
 	}
+	MakePartPictures();
 	MakeSlabPictures();
 	mbPalette = false;
 	for (ui = 0; ui < BD_Max; ui++)
 	{
 		mabWeavers[ui] = false;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All that any of the list's pictures have.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::MakePartPictures(void)
+{
+	SStoredPicture*	psStored;
+	SCityPicture*	psPicture;
+	SPartPicture	sPart;
+	SFinePattern	sTurned;
+	uint32			uiIndex;
+	size			ui;
+	int32			i;
+
+	masPartPictures.Init();
+	mauiParts.Init();
+	for (ui = 0; ui < NumPatternPictures(); ui++)
+	{
+		psPicture = mpcList->Get(ui);
+		TurnPattern(&sTurned, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn);
+		for (i = 0; i < RP_Max; i++)
+		{
+			uiIndex = UINT32_MAX;
+			if ((psPicture->uiSlope == SLOPE_FLAT) && HasRoomPart(&sTurned, (ERoomPart)i))
+			{
+				uiIndex = (uint32)masPartPictures.NumElements();
+				sPart.uiPicture = ui;
+				sPart.ePart = (ERoomPart)i;
+				masPartPictures.Add(&sPart);
+				psStored = masPictures.Add();
+				InitStored(psStored);
+				psStored->cColours.Init();
+				psStored->bFinished = true;
+			}
+			mauiParts.Add(&uiIndex);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A cut is from the guide, as a finished picture shows nothing of what's
+// behind the wall.  What's in front is some of the picture it's drawn
+// over.  Either picture may be NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture)
+{
+	CColourPicture	cGuide;
+	SCityPicture*	psPicture;
+	SPartPicture*	psPart;
+	SFinePattern	sTurned;
+	SFinePattern	sSome;
+	int32			x;
+	int32			y;
+
+	psPart = masPartPictures.Get(uiPicture - GetFirstPart());
+	psPicture = mpcList->Get(psPart->uiPicture);
+	TurnPattern(&sTurned, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn);
+	MakeRoomPart(&sSome, &sTurned, psPart->ePart);
+	cGuide.Init();
+	DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned);
+	if (pcDest != NULL)
+	{
+		pcDest->Kill();
+		pcDest->Init(cGuide.GetWidth(), cGuide.GetHeight());
+		pcDest->Draw(&cGuide, 0, 0);
+		if (psPart->ePart == RP_CutFront)
+		{
+			MakeRoomPart(&sSome, &sTurned, RP_Cut);
+			DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, NULL, &mcFacades, &sTurned);
+		}
+		for (y = 0; (psPart->ePart != RP_Cut) && (y < pcDest->GetHeight()); y++)
+		{
+			for (x = 0; x < pcDest->GetWidth(); x++)
+			{
+				if (pcDest->Get(x, y) != COLOUR_CLEAR)
+				{
+					pcDest->Set(x, y, (psPart->ePart == RP_CutFront) ? cGuide.Get(x, y) : GetColours(psPart->uiPicture)->Get(x, y));
+				}
+			}
+		}
+	}
+	cGuide.Kill();
 }
 
 
@@ -230,9 +320,11 @@ size CPictureStore::FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel)
 //
 //////////////////////////////////////////////////////////////////////////
 uint64 CPictureStore::GetSlabKey(size uiPicture, size uiPart) { return (uint64)uiPicture << 32 | (uint32)uiPart; }
-size CPictureStore::NumToPaint(void) { return GetFirstSlab(); }
+size CPictureStore::NumToPaint(void) { return GetFirstPart(); }
+size CPictureStore::GetFirstPart(void) { return GetFirstSlab() - masPartPictures.NumElements(); }
 size CPictureStore::GetFirstSlab(void) { return masPictures.NumElements() - masSlabPictures.NumElements(); }
 bool CPictureStore::HasSlab(size uiPicture) { return uiPicture >= GetFirstSlab(); }
+bool CPictureStore::IsPart(size uiPicture) { return (uiPicture >= GetFirstPart()) && !HasSlab(uiPicture); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -324,6 +416,8 @@ void CPictureStore::Kill(void)
 	mauiSlabKinds.Kill();
 	mcSlabIndices.Kill();
 	masSlabPictures.Kill();
+	mauiParts.Kill();
+	masPartPictures.Kill();
 	mcSlabs.Kill();
 	mcFacades.Kill();
 	mszProblems.Kill();
@@ -392,6 +486,10 @@ CColourPicture* CPictureStore::GetColours(size uiPicture)
 	{
 		DrawSlabPicture(uiPicture);
 	}
+	else if (IsPart(uiPicture) && (masPictures.Get(uiPicture)->cColours.GetWidth() == 0))
+	{
+		DrawPartPicture(&masPictures.Get(uiPicture)->cColours, NULL, uiPicture);
+	}
 	return &masPictures.Get(uiPicture)->cColours;
 }
 
@@ -410,6 +508,29 @@ size CPictureStore::GetShape(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A part of a picture, in place of it.  False if it has none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::FindPart(size* puiPicture, ERoomPart ePart)
+{
+	uint32	uiIndex;
+
+	if (*puiPicture >= NumPatternPictures())
+	{
+		return false;
+	}
+	uiIndex = *mauiParts.Get(*puiPicture * RP_Max + ePart);
+	if (uiIndex == UINT32_MAX)
+	{
+		return false;
+	}
+	*puiPicture = GetFirstPart() + uiIndex;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Without drawing it if it hasn't been.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -417,7 +538,8 @@ SInt32Vec2 CPictureStore::GetSize(size uiPicture)
 {
 	CColourPicture*	pcColours;
 
-	pcColours = &masPictures.Get(GetShape(uiPicture))->cColours;
+	uiPicture = IsPart(uiPicture) ? masPartPictures.Get(uiPicture - GetFirstPart())->uiPicture : GetShape(uiPicture);
+	pcColours = &masPictures.Get(uiPicture)->cColours;
 	return SInt32Vec2(pcColours->GetWidth(), pcColours->GetHeight());
 }
 
@@ -447,7 +569,7 @@ size CPictureStore::NumFinished(void)
 	size	uiFinished;
 
 	uiFinished = 0;
-	for (ui = 0; ui < GetFirstSlab(); ui++)
+	for (ui = 0; ui < GetFirstPart(); ui++)
 	{
 		uiFinished += IsFinished(ui) ? 1 : 0;
 	}
@@ -821,6 +943,11 @@ void CPictureStore::DrawDepths(CDepthPicture* pcDest, size uiPicture)
 	SCityPicture*	psPicture;
 
 	uiPicture = GetShape(uiPicture);
+	if (IsPart(uiPicture))
+	{
+		DrawPartPicture(NULL, pcDest, uiPicture);
+		return;
+	}
 	if (uiPicture >= NumPatternPictures())
 	{
 		mcProps.DrawDepths(pcDest, uiPicture - NumPatternPictures());

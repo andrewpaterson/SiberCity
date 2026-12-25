@@ -44,7 +44,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>]
 //    [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]
-//    [--map <file>]
+//    [--map <file>] [--rooms <x,y,storey>]
 //
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  Kinds are every kind of building side by side,
 //and not a city.  With a folder of pictures, the finished ones
@@ -61,9 +61,11 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //it's as many pictures, <files>-0000.png and on, each a little later than the last.
 //
 //--map saves the whole city from above as a .png, coloured by what each lot is for, two pixels to a game cell.
+//
+//--rooms writes out the plan of a storey of the building a game cell is in.  Storey 0 is the ground's.
 #define MAKE_CITY_MAP_SCALE		2
 #define MAKE_CITY_VIEW_TICKS	2		//Between two pictures: 10 a second.
-#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>] [--map <file>]\n"
+#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>] [--map <file>] [--rooms <x,y,storey>]\n"
 
 
 struct SMakeCityOptions
@@ -84,6 +86,9 @@ struct SMakeCityOptions
 	int32		iFrames;		//0: one picture, without a number.
 	int32		iMinute;
 	const char*	szMap;
+	bool		bRooms;
+	SInt32Vec2	sRooms;
+	int32		iStorey;
 };
 
 
@@ -98,6 +103,7 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	int	y;
 	int	iWidth;
 	int	iHeight;
+	int	iStorey;
 
 	psOptions->bKinds = false;
 	psOptions->uiSeed = 1;
@@ -112,6 +118,7 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	psOptions->iFrames = 0;
 	psOptions->iMinute = 8 * 60;
 	psOptions->szMap = NULL;
+	psOptions->bRooms = false;
 	for (i = 1; i + 1 < argc; i += 2)
 	{
 		if (strcmp(argv[i], "--seed") == 0)
@@ -160,6 +167,12 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 		else if (strcmp(argv[i], "--map") == 0)
 		{
 			psOptions->szMap = argv[i + 1];
+		}
+		else if ((strcmp(argv[i], "--rooms") == 0) && (sscanf(argv[i + 1], "%d,%d,%d", &x, &y, &iStorey) == 3))
+		{
+			psOptions->bRooms = true;
+			psOptions->sRooms.Init(x, y);
+			psOptions->iStorey = (int32)iStorey;
 		}
 		else if (strcmp(argv[i], "--frames") == 0)
 		{
@@ -303,6 +316,27 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static bool PrintRooms(CCityMaker* pcMaker, SMakeCityOptions* psOptions)
+{
+	CChars	szPlan;
+
+	if (pcMaker->mcRooms.GetCell(psOptions->sRooms.x, psOptions->sRooms.y, psOptions->iStorey) == NULL)
+	{
+		printf("%d,%d has no rooms on storey %d\n", (int)psOptions->sRooms.x, (int)psOptions->sRooms.y, (int)psOptions->iStorey);
+		return false;
+	}
+	szPlan.Init();
+	pcMaker->mcRooms.DrawPlan(&szPlan, pcMaker->mcLayout.GetCell(psOptions->sRooms.x, psOptions->sRooms.y)->uiLot, psOptions->iStorey);
+	printf("%s", szPlan.Text());
+	szPlan.Kill();
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 static bool MakeCity(SMakeCityOptions* psOptions)
 {
 	CCityMaker		cMaker;
@@ -323,6 +357,8 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	szReport.Init();
 	ReportCity(&cMaker.mcGrid, &cMaker.mcPictures, &szReport);
 	ReportHills(&cMaker, &szReport);
+	cMaker.mcRooms.Report(&szReport);
+	szReport.Append((uint64)cMaker.muiRoomsCutOff)->Append(" homes can't be got into\n");
 	printf("%s", szReport.Text());
 	szReport.Kill();
 
@@ -347,6 +383,10 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	if (bResult && psOptions->bView)
 	{
 		bResult = SaveView(&cMaker, &cStore, psOptions);
+	}
+	if (bResult && psOptions->bRooms)
+	{
+		bResult = PrintRooms(&cMaker, psOptions);
 	}
 	if (bResult && (psOptions->szMap != NULL))
 	{

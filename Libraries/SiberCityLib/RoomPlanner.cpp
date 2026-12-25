@@ -1,0 +1,1744 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/IntegerHelper.h"
+#include "BuildingBuilder.h"
+#include "RoomPlanner.h"
+
+
+#define REACH_FLATS			6		//Game cells a flat may be deep, a house's room, and a room of pods or bunks.
+#define REACH_HOUSE			5
+#define REACH_BEDS			4
+#define WAY_WORTH			8		//How many more game cells a new way has to serve than it takes.
+#define STRIP_LEAST			3		//The least depth a flat has.
+#define HOUSE_STRIP_LEAST	2
+#define FLAT_NARROWEST		3
+#define PENTHOUSE_STOREYS	8		//The least a building has for there to be any at its top.
+#define PLAN_SEEN			0xfffe	//Marks while the storey is searched.
+#define PLAN_ONE			0xfffd
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of these outlive it.  The cells are the city's, row by row.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CCityRooms* pcRooms)
+{
+	mpcLayout = pcLayout;
+	mpasCells = pasCells;
+	mpcRooms = pcRooms;
+	masRooms.Init();
+	muiCutOff = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::Kill(void)
+{
+	masRooms.Kill();
+	mpcRooms = NULL;
+	mpasCells = NULL;
+	mpcLayout = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many rooms of all the lots planned can't be got to.
+//
+//////////////////////////////////////////////////////////////////////////
+size CRoomPlanner::NumCutOff(void) const { return muiCutOff; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every storey of a building that people live in, or none if they don't.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::Plan(size uiLot, SLotBuilding* psBuilding)
+{
+	int32	iUnit;
+
+	muiLot = uiLot;
+	mpsLot = mpcLayout->GetLots()->Get(uiLot);
+	mpsBuilding = psBuilding;
+	if ((psBuilding->iUnits == 0) || ((psBuilding->eKind != BK_Shanty) && (mpsLot->eUse != LU_Apartments) && (mpsLot->eUse != LU_Hotel) &&
+		((mpsLot->eUse != LU_Shops) || ((psBuilding->eKind != BK_ShopRow) && (psBuilding->eKind != BK_Grown)))))
+	{
+		return;
+	}
+	meDistrict = mpcLayout->GetBlocks()->Get(mpsLot->uiBlock)->eDistrict;
+	mcRandom.Init((uint32)(mpsLot->cRect.GetLeft() * 0x10003 + mpsLot->cRect.GetTop() * 977 + 11));
+	mpcRooms->AddLot(uiLot);
+	for (iUnit = 0; iUnit < psBuilding->iUnits; iUnit++)
+	{
+		PlanUnit(iUnit);
+	}
+	mcRandom.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
+{
+	int32	iDormitories;
+
+	if (mpsLot->eUse == LU_Shops)
+	{
+		return (iStorey == 0) ? SP_Open : ((mpsBuilding->eKind == BK_ShopRow) ? SP_House : SP_Flats);
+	}
+	if (mpsBuilding->eKind == BK_Shanty)
+	{
+		return SP_Shanty;
+	}
+	if ((mpsBuilding->eKind == BK_Capsules) && ((mpsLot->eUse == LU_Hotel) || (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 901) < 25)))
+	{
+		return SP_Pods;
+	}
+	if (mpsLot->eUse == LU_Hotel)
+	{
+		return SP_Hotel;
+	}
+	if (mpsBuilding->eKind == BK_HouseRow)
+	{
+		return SP_House;
+	}
+	iDormitories = ((meDistrict == CD_LightIndustry) || (meDistrict == CD_Industry)) ? 45 : 8;
+	if ((mpsLot->iStoreys < PENTHOUSE_STOREYS) && (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 900) < iDormitories))
+	{
+		return SP_Dormitory;
+	}
+	if ((iStorey == mpsUnit->iStoreys - 1) && ((mpsLot->iStoreys >= PENTHOUSE_STOREYS) || (mpsBuilding->eKind == BK_Terraces)))
+	{
+		return SP_Penthouses;
+	}
+	return SP_Flats;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A house is all of its unit, or two storeys at a time of what's over a
+// shop.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::PlanUnit(int32 iUnit)
+{
+	miUnit = iUnit;
+	mpsUnit = &mpsBuilding->asUnits[iUnit];
+	miHouseStorey = 0;
+	miHouseStoreys = 0;
+	muiHouse = CITY_NONE;
+	for (miStorey = 0; miStorey < mpsUnit->iStoreys; miStorey++)
+	{
+		mePlan = PickPlan(miStorey);
+		if (mePlan == SP_Open)
+		{
+			continue;
+		}
+		if (mePlan == SP_House)
+		{
+			miHouseStorey++;
+			if (miHouseStorey >= miHouseStoreys)
+			{
+				miHouseStorey = 0;
+				mbHouseBath = false;
+				miHouseStoreys = (mpsLot->eUse == LU_Shops) ? Lesser(mpsUnit->iStoreys - miStorey, 2) : mpsUnit->iStoreys;
+				muiHouse = AddHome((mpsLot->eUse == LU_Shops) ? HK_OverShop : HK_House, 0);
+			}
+		}
+		PlanStorey();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::PlanStorey(void)
+{
+	SPlanStrip	sStrip;
+	ERoomKind	eStore;
+	int32		iReach;
+	int32		iStores;
+
+	masRooms.ReInit();
+	LoadStorey();
+	if (mePlan != SP_Shanty)
+	{
+		MakeWays();
+	}
+	MakeShacks();
+	iReach = IsHouse() ? REACH_HOUSE : (((mePlan == SP_Pods) || (mePlan == SP_Dormitory)) ? REACH_BEDS : REACH_FLATS);
+	while (FindStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST, iReach, false) || FindStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST, iReach, true))
+	{
+		CutStrip(&sStrip);
+	}
+	for (iStores = 0; !IsHouse() && (iStores < 2) && FindStrip(&sStrip, 1, iReach, false) && (sStrip.iCells >= 2); iStores++)
+	{
+		eStore = ((miStorey == 0) && (iStores == 0)) ? RK_Bins : (((miStorey == 0) && (iStores == 1)) ? RK_Boiler : RK_Store);
+		FillRoom(&sStrip, 0, Lesser(sStrip.iLength, 4), 0, STRIP_LEAST, AddRoom(eStore, CITY_NONE));
+	}
+	KeepTogether();
+	GiveLeftOver();
+	if (IsHouse())
+	{
+		NameHouseRooms();
+	}
+	else
+	{
+		MendHomes();
+	}
+	WriteRooms();
+	WriteWalls();
+	PutDoors();
+	PutRoofDoors();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::IsHouse(void) { return mePlan == SP_House; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A game cell of the storey, by its place in the lot.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CRoomPlanner::Get(int32 x, int32 y)
+{
+	if ((x < 0) || (y < 0) || (x >= mpsLot->cRect.GetWidth()) || (y >= mpsLot->cRect.GetHeight()))
+	{
+		return PC_Outside;
+	}
+	return mauiCells[y * PLAN_SIDE + x];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::Set(int32 x, int32 y, uint16 uiCell)
+{
+	mauiCells[y * PLAN_SIDE + x] = uiCell;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL outside the lot.
+//
+//////////////////////////////////////////////////////////////////////////
+SBuiltCell* CRoomPlanner::GetBuilt(int32 x, int32 y)
+{
+	if ((x < 0) || (y < 0) || (x >= mpsLot->cRect.GetWidth()) || (y >= mpsLot->cRect.GetHeight()))
+	{
+		return NULL;
+	}
+	return mpasCells->Get((size)(y + mpsLot->cRect.GetTop()) * mpcLayout->GetWidth() + x + mpsLot->cRect.GetLeft());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether what's outside the storey there is of the same lot and can be
+// stood on: a lower part's roof, or open ground.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::IsRoof(int32 x, int32 y)
+{
+	SBuiltCell*	psCell;
+
+	psCell = GetBuilt(x, y);
+	if (psCell == NULL)
+	{
+		return false;
+	}
+	return (miStorey == 0) ? ((psCell->uiStoreys == 0) || (psCell->uiLow > 0)) : ((psCell->uiStoreys == miStorey) && (psCell->uiUnit == miUnit));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::LoadStorey(void)
+{
+	SBuiltCell*	psCell;
+	SInt32Vec2	sUp;
+	SInt32Vec2	sStair;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			psCell = GetBuilt(x, y);
+			Set(x, y, ((psCell->uiUnit == miUnit) && (miStorey >= psCell->uiLow) && (miStorey < psCell->uiStoreys)) ? PC_Free : PC_Outside);
+		}
+	}
+	if (mpsUnit->bCore)
+	{
+		sUp = GetSideStep(GetOppositeSide(mpsUnit->eStairSide));
+		sStair.Init(mpsUnit->sStair.x - mpsLot->cRect.GetLeft(), mpsUnit->sStair.y - mpsLot->cRect.GetTop());
+		Set(sStair.x, sStair.y, PC_Core);
+		Set(sStair.x + sUp.x, sStair.y + sUp.y, PC_Core);
+		if (mpsUnit->bLift)
+		{
+			Set(mpsUnit->sLift.x - mpsLot->cRect.GetLeft(), mpsUnit->sLift.y - mpsLot->cRect.GetTop(), PC_Core);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ground storey's way starts at the front door if there's no stair.
+// Round a stair it's what gets someone from the head of one flight to the
+// foot of the next, by the lift.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::MakeWays(void)
+{
+	SInt32Vec2	sCore;
+	SInt32Vec2	sBack;
+	SInt32Vec2	sDoor;
+	bool		bAlongX;
+	int32		iSide;
+	int32		x;
+	int32		y;
+
+	bAlongX = mpsUnit->eStairSide == CS_West;
+	if (mpsUnit->bCore)
+	{
+		sCore.Init(mpsUnit->sStair.x - 1 - mpsLot->cRect.GetLeft(), mpsUnit->sStair.y - 1 - mpsLot->cRect.GetTop());
+		for (y = bAlongX ? 1 : 0; y < UNIT_CORE; y++)
+		{
+			for (x = bAlongX ? 0 : 1; x < UNIT_CORE; x++)
+			{
+				if (Get(sCore.x + x, sCore.y + y) == PC_Free)
+				{
+					Set(sCore.x + x, sCore.y + y, PC_Way);
+				}
+			}
+		}
+	}
+	if (miStorey == 0)
+	{
+		sDoor = GetFrontDoor();
+		if (!mpsUnit->bCore && (Get(sDoor.x, sDoor.y) == PC_Free))
+		{
+			Set(sDoor.x, sDoor.y, PC_Way);
+		}
+		Connect(sDoor);
+	}
+	if (mpsUnit->bCore && !IsHouse())
+	{
+		if (bAlongX)
+		{
+			RunWay(SInt32Vec2(sCore.x - 1, sCore.y + UNIT_CORE - 1), SInt32Vec2(-1, 0));
+			RunWay(SInt32Vec2(sCore.x + UNIT_CORE, sCore.y + UNIT_CORE - 1), SInt32Vec2(1, 0));
+		}
+		else
+		{
+			RunWay(SInt32Vec2(sCore.x + UNIT_CORE - 1, sCore.y - 1), SInt32Vec2(0, -1));
+			RunWay(SInt32Vec2(sCore.x + UNIT_CORE - 1, sCore.y + UNIT_CORE), SInt32Vec2(0, 1));
+		}
+	}
+	for (iSide = 0; (miStorey == 0) && !IsHouse() && (iSide < CS_Max); iSide++)
+	{
+		sBack = GetSideStep((ECitySide)iSide);
+		if (mpsBuilding->aiBackDoors[iSide] >= 0)
+		{
+			x = (sBack.x == 0) ? mpsBuilding->aiBackDoors[iSide] - mpsLot->cRect.GetLeft() : ((sBack.x > 0) ? mpsLot->cRect.GetWidth() - 1 : 0);
+			y = (sBack.y == 0) ? mpsBuilding->aiBackDoors[iSide] - mpsLot->cRect.GetTop() : ((sBack.y > 0) ? mpsLot->cRect.GetHeight() - 1 : 0);
+			Connect(SInt32Vec2(x, y));
+		}
+	}
+	while (AddWay(IsHouse() ? REACH_HOUSE : (((mePlan == SP_Pods) || (mePlan == SP_Dormitory)) ? REACH_BEDS : REACH_FLATS)))
+	{
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game cell the unit's front door is in the wall of, from the lot's
+// north west.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CRoomPlanner::GetFrontDoor(void)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sPlace;
+
+	sStep = GetSideStep(GetOppositeSide(mpsLot->eFront));
+	sPlace.x = (sStep.x == 0) ? mpsUnit->iDoorAlong : ((sStep.x > 0) ? 0 : mpsLot->cRect.GetWidth() - 1);
+	sPlace.y = (sStep.y == 0) ? mpsUnit->iDoorAlong : ((sStep.y > 0) ? 0 : mpsLot->cRect.GetHeight() - 1);
+	while ((GetBuilt(sPlace.x, sPlace.y) != NULL) && ((GetBuilt(sPlace.x, sPlace.y)->uiStoreys == 0) || (GetBuilt(sPlace.x, sPlace.y)->uiLow > 0)))
+	{
+		sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
+	}
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Makes a way from a place to the nearest there is, with one corner at
+// most if it can.  False if there's none to be got to.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::Connect(SInt32Vec2 sTo)
+{
+	int32	aiFrom[PLAN_SIDE * PLAN_SIDE];
+	int32	aiNext[PLAN_SIDE * PLAN_SIDE];
+	SInt32Vec2	sStep;
+	int32	iNext;
+	int32	iLast;
+	int32	iPlace;
+	int32	iSide;
+	int32	iTurn;
+	int32	iAt;
+	int32	x;
+	int32	y;
+
+	if (Get(sTo.x, sTo.y) != PC_Free)
+	{
+		return Get(sTo.x, sTo.y) == PC_Way;
+	}
+
+	//From the place outwards, each cell going on in the direction it was got to from before it turns.
+	memset(aiFrom, 0xff, sizeof(aiFrom));
+	aiNext[0] = sTo.y * PLAN_SIDE + sTo.x;
+	aiFrom[aiNext[0]] = aiNext[0];
+	iLast = 1;
+	for (iNext = 0; iNext < iLast; iNext++)
+	{
+		iAt = aiNext[iNext];
+		x = iAt % PLAN_SIDE;
+		y = iAt / PLAN_SIDE;
+		if (Get(x, y) == PC_Way)
+		{
+			while (aiFrom[iAt] != iAt)
+			{
+				iAt = aiFrom[iAt];
+				Set(iAt % PLAN_SIDE, iAt / PLAN_SIDE, PC_Way);
+			}
+			return true;
+		}
+		iTurn = 0;
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			iTurn = (aiFrom[iAt] == iAt - sStep.y * PLAN_SIDE - sStep.x) ? iSide : iTurn;
+		}
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)((iTurn + iSide) & 3));
+			iPlace = iAt + sStep.y * PLAN_SIDE + sStep.x;
+			if (((Get(x + sStep.x, y + sStep.y) == PC_Free) || (Get(x + sStep.x, y + sStep.y) == PC_Way)) && (aiFrom[iPlace] == -1))
+			{
+				aiFrom[iPlace] = iAt;
+				aiNext[iLast] = iPlace;
+				iLast++;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Straight on as far as there's anything.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::RunWay(SInt32Vec2 sFrom, SInt32Vec2 sStep)
+{
+	while (Get(sFrom.x, sFrom.y) == PC_Free)
+	{
+		Set(sFrom.x, sFrom.y, PC_Way);
+		sFrom.Init(sFrom.x + sStep.x, sFrom.y + sStep.y);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a way straight in front of a place, any side of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::IsNearWay(int32 x, int32 y, int32 iReach)
+{
+	SInt32Vec2	sStep;
+	int32		iSide;
+	int32		i;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		for (i = 1; (i < iReach) && (Get(x + sStep.x * i, y + sStep.y * i) == PC_Free); i++)
+		{
+		}
+		if (Get(x + sStep.x * i, y + sStep.y * i) == PC_Way)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many places beside a new way's cell have no other near them.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomPlanner::CountNear(SInt32Vec2 sWay, SInt32Vec2 sStep, int32 iReach)
+{
+	SInt32Vec2	sSide;
+	int32		iCount;
+	int32		iSide;
+	int32		i;
+
+	iCount = 0;
+	for (iSide = -1; iSide <= 1; iSide += 2)
+	{
+		sSide.Init(sStep.y * iSide, sStep.x * iSide);
+		for (i = 1; (i <= iReach) && (Get(sWay.x + sSide.x * i, sWay.y + sSide.y * i) == PC_Free); i++)
+		{
+			iCount += IsNearWay(sWay.x + sSide.x * i, sWay.y + sSide.y * i, iReach) ? 0 : 1;
+		}
+	}
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The straight way off those there are that's nearest to the most that has
+// none near it, as far as it's any use.  False if none is worth it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::AddWay(int32 iReach)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sBest;
+	SInt32Vec2	sBestStep;
+	int32		iBest;
+	int32		iBestLength;
+	int32		iServed;
+	int32		iNear;
+	int32		iSide;
+	int32		i;
+	int32		x;
+	int32		y;
+
+	iBest = WAY_WORTH - 1;
+	iBestLength = 0;
+	sBest.Init(0, 0);
+	sBestStep.Init(0, 0);
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			for (iSide = 0; (iSide < CS_Max) && (Get(x, y) == PC_Way); iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				iServed = 0;
+				for (i = 1; Get(x + sStep.x * i, y + sStep.y * i) == PC_Free; i++)
+				{
+					sFrom.Init(x + sStep.x * i, y + sStep.y * i);
+					iNear = CountNear(sFrom, sStep, iReach);
+					iServed += iNear;
+					if ((iNear > 0) && (iServed - i > iBest))
+					{
+						iBest = iServed - i;
+						iBestLength = i;
+						sBest.Init(x, y);
+						sBestStep = sStep;
+					}
+				}
+			}
+		}
+	}
+	for (i = 1; i <= iBestLength; i++)
+	{
+		Set(sBest.x + sBestStep.x * i, sBest.y + sBestStep.y * i, PC_Way);
+	}
+	return iBestLength > 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Changes a place that's one thing, and all of the same that joins it, to
+// another.  Returns how many there were, less 0x10000 if any was beside a
+// way.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomPlanner::Flood(int32 x, int32 y, uint16 uiFrom, uint16 uiTo)
+{
+	int32		aiNext[PLAN_SIDE * PLAN_SIDE];
+	SInt32Vec2	sStep;
+	int32		iNext;
+	int32		iLast;
+	int32		iSide;
+	bool		bWay;
+
+	aiNext[0] = y * PLAN_SIDE + x;
+	Set(x, y, uiTo);
+	iLast = 1;
+	bWay = false;
+	for (iNext = 0; iNext < iLast; iNext++)
+	{
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			x = aiNext[iNext] % PLAN_SIDE + sStep.x;
+			y = aiNext[iNext] / PLAN_SIDE + sStep.y;
+			bWay = bWay || (Get(x, y) == PC_Way);
+			if (Get(x, y) == uiFrom)
+			{
+				Set(x, y, uiTo);
+				aiNext[iLast] = y * PLAN_SIDE + x;
+				iLast++;
+			}
+		}
+	}
+	return iLast - (bWay ? 0x10000 : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What no way inside gets to is a shack on the roof, with its door out onto
+// that.  On the ground, or with nowhere for a door, it's a store.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::MakeShacks(void)
+{
+	SInt32Vec2	sPlace;
+	ECitySide	eSide;
+	uint16		uiRoom;
+	int32		iCells;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			if (Get(x, y) == PC_Free)
+			{
+				iCells = Flood(x, y, PC_Free, PLAN_SEEN);
+				if (iCells > 0)
+				{
+					Flood(x, y, PLAN_SEEN, PLAN_ONE);
+					if (((miStorey == 0) && (mePlan != SP_Shanty)) || !FindRoofDoor(PLAN_ONE, &sPlace, &eSide))
+					{
+						uiRoom = AddRoom(RK_Store, CITY_NONE);
+						masRooms.Get(uiRoom - PC_Room)->bReached = true;	//It's shut up.
+					}
+					else
+					{
+						uiRoom = AddRoom(RK_Shack, AddHome(HK_Shack, 1 + ((iCells > 4) ? 1 : 0)));
+					}
+					Flood(x, y, PLAN_ONE, uiRoom);
+				}
+			}
+		}
+	}
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			if (Get(x, y) == PLAN_SEEN)
+			{
+				Set(x, y, PC_Free);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The strip with the most in it, beside a way and nowhere shallower than
+// iLeast.  Its depth is no more than iMost, or half of what's between it
+// and a way on the other side.  With bCore the stair may be some of what
+// it's beside.  One narrower than a flat is only of use if it's to be
+// shallow or a house's.  False if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::FindStrip(SPlanStrip* psDest, int32 iLeast, int32 iMost, bool bCore)
+{
+	SPlanStrip	sStrip;
+	SInt32Vec2	sWay;
+	int32		iSide;
+	int32		iDepth;
+	int32		iStart;
+	int32		iRow;
+	int32		iRows;
+	int32		iLong;
+	int32		iNarrowest;
+	int32		i;
+	uint16		uiFront;
+	bool		bWay;
+
+	psDest->iCells = 0;
+	psDest->iLength = 0;
+	iNarrowest = (IsHouse() || (iLeast < STRIP_LEAST)) ? 1 : FLAT_NARROWEST;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStrip.sBack = GetSideStep((ECitySide)iSide);
+		sStrip.sAlong.Init((sStrip.sBack.x == 0) ? 1 : 0, (sStrip.sBack.x == 0) ? 0 : 1);
+		iRows = (sStrip.sBack.x == 0) ? mpsLot->cRect.GetHeight() : mpsLot->cRect.GetWidth();
+		iLong = (sStrip.sBack.x == 0) ? mpsLot->cRect.GetWidth() : mpsLot->cRect.GetHeight();
+		for (iRow = 0; iRow < iRows; iRow++)
+		{
+			sStrip.iLength = 0;
+			sStrip.iCells = 0;
+			iStart = 0;
+			bWay = false;
+			for (i = 0; i <= iLong; i++)
+			{
+				sWay.Init(sStrip.sAlong.x * i + sStrip.sAlong.y * iRow, sStrip.sAlong.y * i + sStrip.sAlong.x * iRow);
+				iDepth = 0;
+				uiFront = Get(sWay.x, sWay.y);
+				if ((uiFront == PC_Way) || (bCore && (uiFront == PC_Core)))
+				{
+					while ((iDepth < 2 * iMost) && (Get(sWay.x + sStrip.sBack.x * (iDepth + 1), sWay.y + sStrip.sBack.y * (iDepth + 1)) == PC_Free))
+					{
+						iDepth++;
+					}
+					iDepth = (Get(sWay.x + sStrip.sBack.x * (iDepth + 1), sWay.y + sStrip.sBack.y * (iDepth + 1)) == PC_Way) ? (iDepth + 1) / 2 : iDepth;
+					iDepth = Lesser(iDepth, iMost);
+				}
+				if (iDepth >= iLeast)
+				{
+					if (sStrip.iLength == 0)
+					{
+						iStart = i;
+						sStrip.bWayFirst = uiFront == PC_Way;
+						sStrip.bCore = false;
+						bWay = false;
+					}
+					bWay = bWay || (uiFront == PC_Way);
+					sStrip.bCore = sStrip.bCore || (uiFront == PC_Core);
+					sStrip.aiDepths[sStrip.iLength] = iDepth;
+					sStrip.iLength++;
+					sStrip.iCells += iDepth;
+				}
+				else if (sStrip.iLength > 0)
+				{
+					if (bWay && (sStrip.iLength >= iNarrowest) && (sStrip.iCells > psDest->iCells))
+					{
+						sStrip.sFirst.Init(sStrip.sAlong.x * iStart + sStrip.sAlong.y * iRow, sStrip.sAlong.y * iStart + sStrip.sAlong.x * iRow);
+						*psDest = sStrip;
+					}
+					sStrip.iLength = 0;
+					sStrip.iCells = 0;
+				}
+			}
+		}
+	}
+	return psDest->iCells > 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::CutStrip(SPlanStrip* psStrip)
+{
+	switch (mePlan)
+	{
+	case SP_House:
+		CutHouse(psStrip);
+		break;
+	case SP_Pods:
+	case SP_Dormitory:
+		CutBeds(psStrip);
+		break;
+	default:
+		CutFlats(psStrip);
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A room over some of the strip, from one place along it to before
+// another, and from one back from the way to before another.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::FillRoom(SPlanStrip* psStrip, int32 iFrom, int32 iTo, int32 iBack, int32 iBackTo, uint16 uiRoom)
+{
+	int32	i;
+	int32	iIn;
+
+	for (i = iFrom; i < iTo; i++)
+	{
+		for (iIn = iBack; iIn < Lesser(iBackTo, psStrip->aiDepths[i]); iIn++)
+		{
+			Set(psStrip->sFirst.x + psStrip->sAlong.x * i + psStrip->sBack.x * (iIn + 1), psStrip->sFirst.y + psStrip->sAlong.y * i + psStrip->sBack.y * (iIn + 1), uiRoom);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The most that some of the strip is deep.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomPlanner::GetDepth(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
+{
+	int32	iDepth;
+	int32	i;
+
+	iDepth = 0;
+	for (i = iFrom; i < Lesser(iFrom + iWide, psStrip->iLength); i++)
+	{
+		iDepth = Greater(iDepth, psStrip->aiDepths[i]);
+	}
+	return iDepth;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Returns what its game cells are.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CRoomPlanner::AddRoom(ERoomKind eKind, uint16 uiHome)
+{
+	SPlanRoom*	psRoom;
+
+	psRoom = masRooms.Add();
+	psRoom->uiKind = (uint8)eKind;
+	psRoom->uiHome = uiHome;
+	psRoom->bReached = false;
+	return (uint16)(PC_Room + masRooms.NumElements() - 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CRoomPlanner::AddHome(EHomeKind eKind, int32 iBeds)
+{
+	SCityHome	sHome;
+
+	memset(&sHome, 0, sizeof(SCityHome));
+	sHome.uiLot = (uint16)muiLot;
+	sHome.uiKind = (uint8)eKind;
+	sHome.uiBeds = (uint8)iBeds;
+	sHome.uiStorey = (uint8)miStorey;
+	sHome.uiFirstRoom = CITY_NONE;
+	return mpcRooms->AddHome(&sHome);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's next along a strip, that's no wider than iWide.
+//
+//////////////////////////////////////////////////////////////////////////
+EHomeKind CRoomPlanner::PickFlat(int32 iWide, int32 iDeep, int32* piWide)
+{
+	int32	iStudios;
+	int32	iShared;
+	int32	iOpen;
+	int32	iChance;
+
+	iChance = mcRandom.Next(0, 99);
+	*piWide = mcRandom.Next(FLAT_NARROWEST, 4);
+	if (mePlan == SP_Hotel)
+	{
+		return HK_HotelRoom;
+	}
+	if (mePlan == SP_Penthouses)
+	{
+		if ((iWide < 5) || (iDeep < 4))
+		{
+			return HK_Studio;
+		}
+		*piWide = mcRandom.Next(6, 9);
+		return HK_Penthouse;
+	}
+
+	//The rest are for families.
+	iStudios = (meDistrict == CD_DenseHousing) ? 45 : ((meDistrict == CD_LightHousing) ? 30 : 55);
+	iShared = iStudios + ((meDistrict == CD_LightHousing) ? 15 : 28);
+	iOpen = iShared + ((meDistrict == CD_LightHousing) ? 13 : 2);
+	if ((iChance >= iStudios) && (iChance < iShared) && (iWide >= 6) && (iDeep >= 5))
+	{
+		*piWide = mcRandom.Next(6, 8);
+		return HK_SharedFlat;
+	}
+	if ((iChance >= iShared) && (iWide >= 5) && (iDeep >= 4))
+	{
+		*piWide = mcRandom.Next(5, 9);
+		return (iChance < iOpen) ? HK_OpenPlan : HK_FamilyFlat;
+	}
+	return HK_Studio;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One flat after another, or a single one round the back of the stair.  The
+// ground storey has the bins, the boiler and the caretaker first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::CutFlats(SPlanStrip* psStrip)
+{
+	EHomeKind	eKind;
+	int32		iFrom;
+	int32		iWide;
+	int32		iLeft;
+
+	if (psStrip->bCore)
+	{
+		CutFlat(psStrip, 0, psStrip->iLength, HK_Studio, psStrip->bWayFirst);
+		return;
+	}
+	iFrom = 0;
+	if ((miStorey == 0) && (masRooms.IsEmpty() || (masRooms.Get(0)->uiKind != RK_Bins)) && (psStrip->iLength >= 10))
+	{
+		FillRoom(psStrip, 0, 2, 0, PLAN_SIDE, AddRoom(RK_Bins, CITY_NONE));
+		FillRoom(psStrip, 2, 4, 0, PLAN_SIDE, AddRoom(RK_Boiler, CITY_NONE));
+		CutFlat(psStrip, 4, 3, HK_Caretaker, false);
+		iFrom = 7;
+	}
+	while (iFrom < psStrip->iLength)
+	{
+		iLeft = psStrip->iLength - iFrom;
+		if (iLeft < FLAT_NARROWEST)
+		{
+			//Too narrow for one: it goes to those beside it, or it's a store.
+			if (iFrom == 0)
+			{
+				FillRoom(psStrip, 0, iLeft, 0, PLAN_SIDE, AddRoom(RK_Store, CITY_NONE));
+			}
+			else
+			{
+				FillRoom(psStrip, iFrom, iLeft + iFrom, 0, PLAN_SIDE, PLAN_SEEN);
+			}
+			break;
+		}
+		eKind = PickFlat(iLeft, GetDepth(psStrip, iFrom, 5), &iWide);
+		iWide = Lesser(iWide, iLeft);
+		iWide = (iLeft - iWide < FLAT_NARROWEST) ? iLeft : iWide;
+		CutFlat(psStrip, iFrom, iWide, eKind, mcRandom.Next(0, 1) == 0);
+		iFrom += iWide;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A flat's rooms: from the way back, its bathroom and what it's come into,
+// and then what has windows.  Its bathroom is at the end nearer the strip's
+// start, or the other if it's turned.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeKind eKind, bool bTurned)
+{
+	struct SFlatRoom
+	{
+		ERoomKind	eKind;
+		int32		iFrom;		//Along the flat, and
+		int32		iTo;
+		int32		iBack;		//back from the way.
+		int32		iBackTo;
+	};
+
+	SFlatRoom	asRooms[8];
+	uint16		uiHome;
+	int32		iRooms;
+	int32		iDeep;
+	int32		iFront;
+	int32		iBath;
+	int32		iBeds;
+	int32		iBed;
+	int32		i;
+
+	iDeep = GetDepth(psStrip, iFrom, iWide);
+	iRooms = 0;
+	iBeds = 0;
+	switch (eKind)
+	{
+	case HK_FamilyFlat:
+		iFront = (iDeep >= 6) ? 3 : 2;
+		iBath = (iWide >= 6) ? 2 : 1;
+		iBed = (iWide >= 7) ? 2 : 0;	//Where the second bedroom ends.
+		asRooms[iRooms++] = {RK_Hall, iBath, iBath + 1, 0, iFront};
+		asRooms[iRooms++] = {RK_Living, iBed, iWide - ((iWide >= 8) ? 3 : 2), iFront, PLAN_SIDE};
+		asRooms[iRooms++] = {RK_Kitchen, iBath + 1, iWide, 0, iFront};
+		asRooms[iRooms++] = {RK_Bedroom, iWide - ((iWide >= 8) ? 3 : 2), iWide, iFront, PLAN_SIDE};
+		if (iBed > 0)
+		{
+			asRooms[iRooms++] = {RK_Bedroom, 0, iBed, iFront, PLAN_SIDE};
+		}
+		asRooms[iRooms++] = {RK_Bathroom, 0, iBath, 0, iFront};
+		iBeds = (iBed > 0) ? mcRandom.Next(3, 5) : mcRandom.Next(2, 3);
+		break;
+
+	case HK_SharedFlat:
+		asRooms[iRooms++] = {RK_SharedKitchen, 0, iWide, 0, 3};
+		for (iBed = 0; iBed + 1 < iWide; iBed += 2)
+		{
+			asRooms[iRooms++] = {RK_Bedroom, iBed, (iBed + 3 >= iWide) ? iWide : iBed + 2, 3, PLAN_SIDE};
+			iBeds++;
+		}
+		asRooms[iRooms++] = {RK_Bathroom, 0, 2, 0, 2};
+		break;
+
+	case HK_OpenPlan:
+	case HK_Penthouse:
+		asRooms[iRooms++] = {RK_OpenPlan, 0, iWide, 0, PLAN_SIDE};
+		if ((iWide >= 6) && (iDeep >= 5))
+		{
+			asRooms[iRooms++] = {RK_Bedroom, 0, (iWide >= 8) ? 3 : 2, 2, PLAN_SIDE};
+		}
+		asRooms[iRooms++] = {RK_Bathroom, 0, 2, 0, 2};
+		iBeds = mcRandom.Next(1, (eKind == HK_Penthouse) ? 2 : 3);
+		break;
+
+	default:
+		asRooms[iRooms++] = {RK_Studio, 0, iWide, 0, PLAN_SIDE};
+		asRooms[iRooms++] = {RK_Bathroom, 0, (iDeep >= 4) ? 1 : 2, 0, (iDeep >= 4) ? 2 : 1};
+		iBeds = (eKind == HK_Caretaker) ? 2 : ((mcRandom.Next(0, 99) < 35) ? 2 : 1);
+		break;
+	}
+
+	uiHome = AddHome(eKind, iBeds);
+	for (i = 0; i < iRooms; i++)
+	{
+		FillRoom(psStrip, iFrom + (bTurned ? iWide - asRooms[i].iTo : asRooms[i].iFrom), iFrom + (bTurned ? iWide - asRooms[i].iFrom : asRooms[i].iTo), asRooms[i].iBack, asRooms[i].iBackTo, AddRoom(asRooms[i].eKind, uiHome));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Rooms of beds, each storey with a washroom and somewhere to sit first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::CutBeds(SPlanStrip* psStrip)
+{
+	ERoomKind	eKind;
+	bool		bWashroom;
+	bool		bCommon;
+	size		ui;
+	int32		iFrom;
+	int32		iWide;
+	int32		iLeft;
+
+	bWashroom = false;
+	bCommon = false;
+	for (ui = 0; ui < masRooms.NumElements(); ui++)
+	{
+		bWashroom = bWashroom || (masRooms.Get(ui)->uiKind == RK_Washroom);
+		bCommon = bCommon || (masRooms.Get(ui)->uiKind == RK_Common);
+	}
+	for (iFrom = 0; iFrom < psStrip->iLength; iFrom += iWide)
+	{
+		iLeft = psStrip->iLength - iFrom;
+		iWide = Lesser(iLeft, mcRandom.Next(3, 4));
+		iWide = ((iLeft - iWide < FLAT_NARROWEST) || psStrip->bCore) ? iLeft : iWide;
+		eKind = !bWashroom ? RK_Washroom : (!bCommon ? RK_Common : ((mePlan == SP_Pods) ? RK_Pods : RK_Bunks));
+		bCommon = bCommon || (eKind == RK_Common);
+		bWashroom = true;
+		FillRoom(psStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom(eKind, ((eKind == RK_Pods) || (eKind == RK_Bunks)) ? AddHome((eKind == RK_Pods) ? HK_Pods : HK_Dormitory, 0) : CITY_NONE));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A house's rooms are named once they're all there, but for its bathroom:
+// that's by the way on the storey over its lowest, or on its only one, with
+// the first room going round it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::CutHouse(SPlanStrip* psStrip)
+{
+	int32	iFrom;
+	int32	iWide;
+	int32	iLeft;
+
+	for (iFrom = 0; iFrom < psStrip->iLength; iFrom += iWide)
+	{
+		iLeft = psStrip->iLength - iFrom;
+		iWide = ((iLeft <= 3) || psStrip->bCore) ? iLeft : ((iLeft <= 6) ? iLeft - 2 : 3);
+		FillRoom(psStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom(RK_Bedroom, muiHouse));
+		if (!mbHouseBath && (iWide >= 2) && ((miHouseStorey == 1) || (miHouseStoreys == 1)))
+		{
+			FillRoom(psStrip, iFrom + (psStrip->bWayFirst ? iWide - 1 : 0), iFrom + (psStrip->bWayFirst ? iWide : 1), 0, 2, AddRoom(RK_Bathroom, muiHouse));
+			mbHouseBath = true;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The largest on a house's lowest storey is its living room and the next
+// its kitchen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::NameHouseRooms(void)
+{
+	size	auiOrder[PLAN_SIDE];
+	int32	aiCells[PLAN_SIDE];
+	size	uiRooms;
+	size	uiSwap;
+	size	ui;
+	size	uj;
+	int32	iBeds;
+
+	uiRooms = 0;
+	for (ui = 0; (ui < masRooms.NumElements()) && (uiRooms < PLAN_SIDE); ui++)
+	{
+		aiCells[ui] = CountCells((uint16)(PC_Room + ui));
+		if ((aiCells[ui] > 0) && (masRooms.Get(ui)->uiKind == RK_Bedroom))
+		{
+			auiOrder[uiRooms] = ui;
+			for (uj = uiRooms; (uj > 0) && (aiCells[auiOrder[uj - 1]] < aiCells[auiOrder[uj]]); uj--)
+			{
+				uiSwap = auiOrder[uj];
+				auiOrder[uj] = auiOrder[uj - 1];
+				auiOrder[uj - 1] = uiSwap;
+			}
+			uiRooms++;
+		}
+	}
+
+	if ((miHouseStorey == 0) && (uiRooms > 0))
+	{
+		masRooms.Get(auiOrder[0])->uiKind = (uint8)(((uiRooms == 1) || ((miHouseStoreys == 1) && (uiRooms == 2))) ? RK_Studio : ((mcRandom.Next(0, 99) < 25) ? RK_OpenPlan : RK_Living));
+		if (masRooms.Get(auiOrder[0])->uiKind == RK_Living)
+		{
+			masRooms.Get(auiOrder[1])->uiKind = RK_Kitchen;
+		}
+	}
+	iBeds = 0;
+	for (ui = 0; ui < uiRooms; ui++)
+	{
+		iBeds += ((masRooms.Get(auiOrder[ui])->uiKind == RK_Bedroom) || (masRooms.Get(auiOrder[ui])->uiKind == RK_Studio)) ? 1 : 0;
+	}
+	iBeds += mpcRooms->GetHome(muiHouse)->uiBeds + (((iBeds > 0) && (mpcRooms->GetHome(muiHouse)->uiBeds == 0)) ? 1 : 0);
+	mpcRooms->GetHome(muiHouse)->uiBeds = (uint8)Lesser(iBeds, 6);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A flat that there wasn't room for all of has its bed where it has its
+// living room or its kitchen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::MendHomes(void)
+{
+	SPlanRoom*	psRoom;
+	SPlanRoom*	psDay;
+	size		uiFirst;
+	size		uiEnd;
+	size		ui;
+	bool		bSleep;
+	bool		bKitchen;
+
+	for (uiFirst = 0; uiFirst < masRooms.NumElements(); uiFirst = uiEnd)
+	{
+		psDay = NULL;
+		bSleep = false;
+		bKitchen = false;
+		uiEnd = uiFirst;
+		for (ui = uiFirst; (ui < masRooms.NumElements()) && (masRooms.Get(ui)->uiHome == masRooms.Get(uiFirst)->uiHome); ui++)
+		{
+			psRoom = masRooms.Get(ui);
+			uiEnd = ui + 1;
+			if (CountCells((uint16)(PC_Room + ui)) == 0)
+			{
+				continue;
+			}
+			psDay = ((psRoom->uiKind == RK_Living) || (psRoom->uiKind == RK_SharedKitchen)) ? psRoom : psDay;
+			bKitchen = bKitchen || (psRoom->uiKind == RK_Kitchen) || (psRoom->uiKind == RK_SharedKitchen);
+			bSleep = bSleep || ((psRoom->uiKind != RK_Living) && (psRoom->uiKind != RK_Kitchen) && (psRoom->uiKind != RK_SharedKitchen) && (psRoom->uiKind != RK_Bathroom) && (psRoom->uiKind != RK_Hall));
+		}
+		if ((masRooms.Get(uiFirst)->uiHome != CITY_NONE) && (psDay != NULL) && (!bSleep || !bKitchen))
+		{
+			psDay->uiKind = RK_Studio;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomPlanner::CountCells(uint16 uiCell)
+{
+	int32	iCells;
+	int32	x;
+	int32	y;
+
+	iCells = 0;
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			iCells += (Get(x, y) == uiCell) ? 1 : 0;
+		}
+	}
+	return iCells;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A room that's in pieces, as the building's edge isn't straight, keeps the
+// largest, and one that's too small for what it is goes.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::KeepTogether(void)
+{
+	uint16	uiCell;
+	int32	iCells;
+	int32	iMost;
+	int32	iLeast;
+	int32	x;
+	int32	y;
+
+	for (uiCell = PC_Room; uiCell < PC_Room + masRooms.NumElements(); uiCell++)
+	{
+		iMost = 0;
+		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+		{
+			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+			{
+				if (Get(x, y) == uiCell)
+				{
+					iCells = Flood(x, y, uiCell, PLAN_ONE) & 0xffff;
+					iMost = Greater(iMost, iCells);
+					Flood(x, y, PLAN_ONE, (uint16)(PLAN_ONE - 1 - iCells));
+				}
+			}
+		}
+		iLeast = ((masRooms.Get(uiCell - PC_Room)->uiKind == RK_Bedroom) || (masRooms.Get(uiCell - PC_Room)->uiKind == RK_Living)) ? 3 : 1;
+		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+		{
+			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+			{
+				if ((iMost >= iLeast) && (Get(x, y) == PLAN_ONE - 1 - iMost))
+				{
+					Flood(x, y, (uint16)(PLAN_ONE - 1 - iMost), uiCell);
+					iMost = PLAN_SIDE * PLAN_SIDE;	//Only one of them if there are two as large.
+				}
+			}
+		}
+		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+		{
+			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+			{
+				if ((Get(x, y) < PLAN_ONE) && (Get(x, y) >= PLAN_ONE - 1 - PLAN_SIDE * PLAN_SIDE))
+				{
+					Set(x, y, PC_Free);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To whatever room has the most beside it, a layer at a time, or to a way if
+// there's no room.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::GiveLeftOver(void)
+{
+	uint16		auiGiven[PLAN_SIDE * PLAN_SIDE];
+	SInt32Vec2	sStep;
+	uint16		uiBeside;
+	int32		iSide;
+	int32		iOther;
+	int32		iCount;
+	int32		iBest;
+	int32		x;
+	int32		y;
+	bool		bGiven;
+
+	do
+	{
+		bGiven = false;
+		memset(auiGiven, 0, sizeof(auiGiven));
+		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+		{
+			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+			{
+				iBest = 0;
+				for (iSide = 0; (iSide < CS_Max) && ((Get(x, y) == PC_Free) || (Get(x, y) == PLAN_SEEN)); iSide++)
+				{
+					sStep = GetSideStep((ECitySide)iSide);
+					uiBeside = Get(x + sStep.x, y + sStep.y);
+					if ((uiBeside != PC_Way) && ((uiBeside < PC_Room) || (uiBeside >= PC_Room + masRooms.NumElements())))
+					{
+						continue;
+					}
+					iCount = (uiBeside == PC_Way) ? 1 : 2;
+					for (iOther = 0; (iOther < CS_Max) && (uiBeside != PC_Way); iOther++)
+					{
+						sStep = GetSideStep((ECitySide)iOther);
+						iCount += (Get(x + sStep.x, y + sStep.y) == uiBeside) ? 2 : 0;
+					}
+					if (iCount > iBest)
+					{
+						iBest = iCount;
+						auiGiven[y * PLAN_SIDE + x] = uiBeside;
+						bGiven = true;
+					}
+				}
+			}
+		}
+		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+		{
+			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+			{
+				if (auiGiven[y * PLAN_SIDE + x] != 0)
+				{
+					Set(x, y, auiGiven[y * PLAN_SIDE + x]);
+				}
+			}
+		}
+	}
+	while (bGiven);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The way and the stair are rooms too, and a house's own if all of it is
+// one home.  They're before the rest, so a home's rooms are together.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::WriteRooms(void)
+{
+	SCityRoom	sRoom;
+	SCityHome*	psHome;
+	SRoomCell*	psCell;
+	uint16		uiCell;
+	uint16		uiRoom;
+	int32		iLeft;
+	int32		iTop;
+	int32		iRight;
+	int32		iBottom;
+	int32		x;
+	int32		y;
+	bool		bOwn;
+
+	bOwn = IsHouse() && (mpsLot->eUse != LU_Shops);
+	for (uiCell = PC_Way; uiCell < PC_Room + masRooms.NumElements(); uiCell++)
+	{
+		memset(&sRoom, 0, sizeof(SCityRoom));
+		iLeft = PLAN_SIDE;
+		iTop = PLAN_SIDE;
+		iRight = 0;
+		iBottom = 0;
+		uiRoom = (uint16)mpcRooms->NumRooms();
+		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+		{
+			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+			{
+				if (Get(x, y) == uiCell)
+				{
+					psCell = mpcRooms->GetCell(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), miStorey);
+					psCell->uiRoom = uiRoom;
+					sRoom.uiCells++;
+					iLeft = Lesser(iLeft, x);
+					iTop = Lesser(iTop, y);
+					iRight = Greater(iRight, x + 1);
+					iBottom = Greater(iBottom, y + 1);
+				}
+			}
+		}
+		if (sRoom.uiCells == 0)
+		{
+			continue;
+		}
+
+		sRoom.uiLot = (uint16)muiLot;
+		sRoom.uiX = (uint16)(iLeft + mpsLot->cRect.GetLeft());
+		sRoom.uiY = (uint16)(iTop + mpsLot->cRect.GetTop());
+		sRoom.uiWidth = (uint8)(iRight - iLeft);
+		sRoom.uiDepth = (uint8)(iBottom - iTop);
+		sRoom.uiStorey = (uint8)miStorey;
+		if (uiCell == PC_Way)
+		{
+			sRoom.uiKind = (uint8)(bOwn ? RK_Hall : ((miStorey == 0) ? RK_Lobby : RK_Corridor));
+			sRoom.uiHome = bOwn ? muiHouse : (uint16)CITY_NONE;
+		}
+		else if (uiCell == PC_Core)
+		{
+			sRoom.uiKind = RK_Core;
+			sRoom.uiHome = bOwn ? muiHouse : (uint16)CITY_NONE;
+		}
+		else
+		{
+			sRoom.uiKind = masRooms.Get(uiCell - PC_Room)->uiKind;
+			sRoom.uiHome = masRooms.Get(uiCell - PC_Room)->uiHome;
+		}
+		mpcRooms->AddRoom(&sRoom);
+		if (sRoom.uiHome != CITY_NONE)
+		{
+			psHome = mpcRooms->GetHome(sRoom.uiHome);
+			psHome->uiFirstRoom = (psHome->uiFirstRoom == CITY_NONE) ? uiRoom : psHome->uiFirstRoom;
+			psHome->uiRooms = (uint8)(uiRoom - psHome->uiFirstRoom + 1);
+			psHome->uiBeds = (uint8)((sRoom.uiKind == RK_Pods) ? sRoom.uiCells : ((sRoom.uiKind == RK_Bunks) ? sRoom.uiCells * 2 / 3 : psHome->uiBeds));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Wherever one room ends and another starts.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::WriteWalls(void)
+{
+	static const ECitySide	aeSides[] = {CS_North, CS_West};
+	SRoomCell*				psCell;
+	SInt32Vec2				sStep;
+	uint16					uiHere;
+	uint16					uiThere;
+	int32					i;
+	int32					x;
+	int32					y;
+
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			uiHere = Get(x, y);
+			for (i = 0; (i < 2) && (uiHere != PC_Outside); i++)
+			{
+				sStep = GetSideStep(aeSides[i]);
+				uiThere = Get(x + sStep.x, y + sStep.y);
+				if ((uiThere != PC_Outside) && (uiThere != uiHere) && ((uiThere >= PC_Room) || (uiHere >= PC_Room)))
+				{
+					psCell = mpcRooms->GetCell(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), miStorey);
+					psCell->uiWalls |= 1 << aeSides[i];
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A home at a time, and what's everybody's a room at a time.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::PutDoors(void)
+{
+	size	uiFirst;
+	size	uiEnd;
+
+	for (uiFirst = 0; uiFirst < masRooms.NumElements(); uiFirst = uiEnd)
+	{
+		uiEnd = uiFirst + 1;
+		while ((uiEnd < masRooms.NumElements()) && (masRooms.Get(uiFirst)->uiHome != CITY_NONE) && (masRooms.Get(uiEnd)->uiHome == masRooms.Get(uiFirst)->uiHome))
+		{
+			uiEnd++;
+		}
+		if (!masRooms.Get(uiFirst)->bReached && !ReachRooms(uiFirst, uiEnd))
+		{
+			muiCutOff++;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Doors for some rooms, so that all of them can be got to from the way: one
+// from that, but in a house as many as are beside it, and then from room to
+// room, through a bedroom only if there's nothing else.  False if any
+// can't be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
+{
+	SPlanRoom*	psRoom;
+	SInt32Vec2	sPlace;
+	ECitySide	eSide;
+	size		uiBest;
+	size		uiBestFrom;
+	size		uiFrom;
+	size		ui;
+	int32		iBest;
+	int32		iCost;
+
+	//From the way, or the roof.
+	for (;;)
+	{
+		uiBest = SIZE_MAX;
+		for (ui = uiFirst; ui < uiEnd; ui++)
+		{
+			psRoom = masRooms.Get(ui);
+			if (!psRoom->bReached && ((uiBest == SIZE_MAX) || (gasRoomKinds[psRoom->uiKind].uiDoorway < gasRoomKinds[masRooms.Get(uiBest)->uiKind].uiDoorway)) && FindDoor(PC_Way, (uint16)(PC_Room + ui), &sPlace, &eSide))
+			{
+				uiBest = ui;
+			}
+		}
+		if (uiBest == SIZE_MAX)
+		{
+			break;
+		}
+		FindDoor(PC_Way, (uint16)(PC_Room + uiBest), &sPlace, &eSide);
+		PutDoor(sPlace, eSide, true);
+		masRooms.Get(uiBest)->bReached = true;
+		if (!IsHouse())
+		{
+			break;
+		}
+	}
+	if ((uiBest == SIZE_MAX) && !IsHouse())
+	{
+		for (ui = uiFirst; (ui < uiEnd) && (uiBest == SIZE_MAX); ui++)
+		{
+			if (FindRoofDoor((uint16)(PC_Room + ui), &sPlace, &eSide))
+			{
+				uiBest = ui;
+				PutRoofDoor(sPlace, eSide);
+				masRooms.Get(ui)->bReached = true;
+			}
+		}
+	}
+
+	//From one that's been got to.
+	do
+	{
+		iBest = INT32_MAX;
+		uiBest = 0;
+		uiBestFrom = 0;
+		for (ui = uiFirst; ui < uiEnd; ui++)
+		{
+			for (uiFrom = uiFirst; (uiFrom < uiEnd) && !masRooms.Get(ui)->bReached; uiFrom++)
+			{
+				iCost = gasRoomKinds[masRooms.Get(uiFrom)->uiKind].uiDoorway;
+				if (masRooms.Get(uiFrom)->bReached && (iCost < iBest) && FindDoor((uint16)(PC_Room + uiFrom), (uint16)(PC_Room + ui), &sPlace, &eSide))
+				{
+					iBest = iCost;
+					uiBest = ui;
+					uiBestFrom = uiFrom;
+				}
+			}
+		}
+		if (iBest != INT32_MAX)
+		{
+			FindDoor((uint16)(PC_Room + uiBestFrom), (uint16)(PC_Room + uiBest), &sPlace, &eSide);
+			PutDoor(sPlace, eSide, (masRooms.Get(uiBest)->uiKind == RK_Bathroom) || (masRooms.Get(uiBest)->uiKind == RK_Bedroom));
+			masRooms.Get(uiBest)->bReached = true;
+		}
+	}
+	while (iBest != INT32_MAX);
+
+	for (ui = uiFirst; ui < uiEnd; ui++)
+	{
+		if (!masRooms.Get(ui)->bReached && (CountCells((uint16)(PC_Room + ui)) > 0))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A place where two rooms, or a room and the way, are side by side: one of
+// them by chance, that has a wall going on to one side of it at least.
+// False if they aren't.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::FindDoor(uint16 uiFrom, uint16 uiTo, SInt32Vec2* psPlace, ECitySide* peSide)
+{
+	SInt32Vec2	sStep;
+	uint32		uiMost;
+	uint32		uiHash;
+	int32		iSide;
+	int32		x;
+	int32		y;
+	bool		bFound;
+
+	uiMost = 0;
+	bFound = false;
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			for (iSide = 0; (iSide < CS_Max) && (Get(x, y) == uiFrom); iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				if (Get(x + sStep.x, y + sStep.y) == uiTo)
+				{
+					uiHash = (uint32)GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), 910 + iSide + miStorey * 4);
+					if (!bFound || (uiHash > uiMost))
+					{
+						bFound = true;
+						uiMost = uiHash;
+						psPlace->Init(x, y);
+						*peSide = (ECitySide)iSide;
+					}
+				}
+			}
+		}
+	}
+	return bFound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A place where a room, or the way, has a roof or open ground outside it,
+// on a side that's seen if there's any.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::FindRoofDoor(uint16 uiCell, SInt32Vec2* psPlace, ECitySide* peSide)
+{
+	SInt32Vec2	sStep;
+	int32		iMost;
+	int32		iChance;
+	int32		iSide;
+	int32		x;
+	int32		y;
+
+	iMost = -1;
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			for (iSide = 0; (iSide < CS_Max) && (Get(x, y) == uiCell); iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				iChance = GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), 930 + iSide + miStorey * 4) + (((iSide == CS_South) || (iSide == CS_East)) ? 100 : 0);
+				if (IsRoof(x + sStep.x, y + sStep.y) && (iChance > iMost))
+				{
+					iMost = iChance;
+					psPlace->Init(x, y);
+					*peSide = (ECitySide)iSide;
+				}
+			}
+		}
+	}
+	return iMost >= 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the inside wall on a side of a place, which may be the next one's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::PutDoor(SInt32Vec2 sPlace, ECitySide eSide, bool bDoor)
+{
+	SRoomCell*	psCell;
+	SInt32Vec2	sStep;
+
+	if ((eSide == CS_South) || (eSide == CS_East))
+	{
+		sStep = GetSideStep(eSide);
+		sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
+		eSide = GetOppositeSide(eSide);
+	}
+	psCell = mpcRooms->GetCell(sPlace.x + mpsLot->cRect.GetLeft(), sPlace.y + mpsLot->cRect.GetTop(), miStorey);
+	psCell->uiDoors |= (1 << eSide) | (bDoor ? (1 << (eSide + ROOM_DOOR_SHIFT)) : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::PutRoofDoor(SInt32Vec2 sPlace, ECitySide eSide)
+{
+	mpcRooms->GetCell(sPlace.x + mpsLot->cRect.GetLeft(), sPlace.y + mpsLot->cRect.GetTop(), miStorey)->uiRoofDoors |= 1 << eSide;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The way has one if there's a roof beside it, and so has what's lived in
+// by day.  Shacks have had theirs.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::PutRoofDoors(void)
+{
+	SPlanRoom*	psRoom;
+	SInt32Vec2	sPlace;
+	ECitySide	eSide;
+	size		ui;
+
+	if (miStorey == 0)
+	{
+		return;
+	}
+	if (FindRoofDoor(PC_Way, &sPlace, &eSide))
+	{
+		PutRoofDoor(sPlace, eSide);
+	}
+	for (ui = 0; ui < masRooms.NumElements(); ui++)
+	{
+		psRoom = masRooms.Get(ui);
+		if (((psRoom->uiKind == RK_Living) || (psRoom->uiKind == RK_OpenPlan) || (psRoom->uiKind == RK_Studio) || (psRoom->uiKind == RK_Common)) && FindRoofDoor((uint16)(PC_Room + ui), &sPlace, &eSide))
+		{
+			PutRoofDoor(sPlace, eSide);
+		}
+	}
+}
+

@@ -29,7 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //How many of the game cells of its floors a use has for each person who lives there, and who works there.  0: nobody.
 struct SLotPeople
 {
-	int32	iCellsEachHome;
 	int32	iCellsEachJob;
 };
 

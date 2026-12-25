@@ -389,10 +389,11 @@ bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, uint16 uiKind, 
 //
 // pasSeen may be NULL; the kinds seen are added to it.  pcDepths may be too,
 // and is made the picture's size.  If pcFacades isn't, its painted walls
-// and ground are used.
+// and ground are used: the walls that psWalls has, already turned, if the
+// pattern is only some of that.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades)
+void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths, CFacades* pcFacades, const SFinePattern* psWalls)
 {
 	SFinePattern		sTurned;
 	SGuideWalls			sWalls;
@@ -418,7 +419,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 	uint16				uiKind;
 
 	TurnPattern(&sTurned, psPattern, uiTurn);
-	FindGuideWalls(&sWalls, &sTurned, pcFacades);
+	FindGuideWalls(&sWalls, (psWalls != NULL) ? psWalls : &sTurned, pcFacades);
 	pcDest->Kill();
 	pcDest->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
 	if (pcDepths != NULL)

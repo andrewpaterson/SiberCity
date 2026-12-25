@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define KINDS_ACROSS		4
-#define KINDS_DOWN			3
+#define KINDS_DOWN			4
 #define KINDS_WIDTH			16
 #define KINDS_LOT_DEPTH		14
 #define KINDS_DEPTH			(KINDS_LOT_DEPTH * 2 + 8)	//With a street between two lots, and an alley.
@@ -46,10 +46,12 @@ void CCityMaker::Init(void)
 	mcGrid.Init(0, 0, &mcPatterns);
 	mcPictures.Init();
 	mcRoads.Init();
+	mcRooms.Init(&mcLayout);
 	mcRecords.Init();
 	muiSeed = 0;
 	miRelief = 0;
 	muiDoorsCutOff = 0;
+	muiRoomsCutOff = 0;
 }
 
 
@@ -60,6 +62,7 @@ void CCityMaker::Init(void)
 void CCityMaker::Kill(void)
 {
 	mcRecords.Kill();
+	mcRooms.Kill();
 	mcRoads.Kill();
 	mcPictures.Kill();
 	mcGrid.Kill();
@@ -119,10 +122,11 @@ void CCityMaker::MakeKinds(uint32 uiSeed)
 	sBlock.eDistrict = CD_DenseCommerce;
 	mcLayout.GetBlocks()->Add(&sBlock);
 
-	for (iKind = BK_Any + 1; iKind < BK_Max; iKind++)
+	//Those left over at the end are parks.
+	for (iKind = BK_Any + 1; iKind <= KINDS_ACROSS * KINDS_DOWN; iKind++)
 	{
 		iBest = 0;
-		for (iUse = 0; iUse < LU_Max; iUse++)
+		for (iUse = 0; (iUse < LU_Max) && (iKind < BK_Max); iUse++)
 		{
 			iBest = (gasBuildingKinds[iKind].aiWeights[iUse] > gasBuildingKinds[iKind].aiWeights[iBest]) ? iUse : iBest;
 		}
@@ -132,9 +136,9 @@ void CCityMaker::MakeKinds(uint32 uiSeed)
 			iTop = i / KINDS_ACROSS * KINDS_DEPTH + iSide * (KINDS_LOT_DEPTH + gasRoadKinds[CG_Street].iWidth);
 			cRect.Init(i % KINDS_ACROSS * KINDS_WIDTH, iTop, (i % KINDS_ACROSS + 1) * KINDS_WIDTH, iTop + KINDS_LOT_DEPTH);
 			psLot = mcLayout.GetLots()->Get(mcLayout.AddLot(&cRect, 0));
-			psLot->eUse = (ELotUse)iBest;
-			psLot->eKind = (EBuildingKind)iKind;
-			psLot->iStoreys = 3;
+			psLot->eUse = (iKind < BK_Max) ? (ELotUse)iBest : LU_Park;
+			psLot->eKind = (iKind < BK_Max) ? (EBuildingKind)iKind : BK_Any;
+			psLot->iStoreys = (iKind < BK_Max) ? 3 : 0;
 			psLot->eFront = (iSide == 0) ? CS_South : CS_North;
 		}
 	}
@@ -163,6 +167,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
 	mcPictures.Init();
 	mcRoads.Init();
+	mcRooms.Init(&mcLayout);
 	mcRecords.Init();
 	muiSeed = uiSeed;
 
@@ -172,7 +177,8 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	cGround.Init(&mcLayout, &cStreets, &mcGrid, uiSeed, iRelief);
 	bGround = cGround.Plan();
 	miRelief = cGround.GetRelief();
-	cBuildings.Init(&mcLayout, &mcGrid, bGround ? &cGround : NULL);
+	cBuildings.Init(&mcLayout, &mcGrid, bGround ? &cGround : NULL, &mcRooms);
+	muiRoomsCutOff = cBuildings.NumRoomsCutOff();
 	cBuildings.Build();
 	if (bGround)
 	{

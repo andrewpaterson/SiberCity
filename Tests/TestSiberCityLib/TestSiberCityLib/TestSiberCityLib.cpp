@@ -50,6 +50,8 @@ void TestLevelGauge(void);
 void TestCitySimulation(void);
 void TestCityTraffic(void);
 void TestBuildingBuilder(void);
+void TestCityRooms(void);
+void TestRoomParts(void);
 void TestGroundMaker(void);
 void TestCityRecords(void);
 
@@ -87,6 +89,8 @@ static const STestSuite	gasSuites[] =
 	{"TestCitySimulation",	TestCitySimulation},
 	{"TestCityTraffic",	TestCityTraffic},
 	{"TestBuildingBuilder",	TestBuildingBuilder},
+	{"TestCityRooms",		TestCityRooms},
+	{"TestRoomParts",		TestRoomParts},
 	{"TestGroundMaker",	TestGroundMaker},
 	{"TestCityRecords",	TestCityRecords},
 };

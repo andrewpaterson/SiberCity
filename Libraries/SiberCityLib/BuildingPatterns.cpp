@@ -26,6 +26,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOOR_HEAD_Z			3
 
 
+static const uint16	gauiFinishKinds[IF_Max] = {FK_InsidePlaster, FK_InsidePanel, FK_InsideTile, FK_InsideConcrete, FK_InsideSheet};
+static const uint16	gauiFloorKinds[IL_Max] = {FK_Air, FK_Carpet, FK_WoodenFloor, FK_FloorTile, FK_Concrete};
+
+
 const SBuildingStyle	gasBuildingStyles[BS_Max] =
 {
 	{"concrete slab",	FK_Concrete,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_Carpet,			FK_RoofGravel,		FK_CopingStone},
@@ -158,7 +162,7 @@ void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	if (!bUpper)
 	{
 		FillPattern(psPattern, 0, 0, 0, 8, 8, FLOOR_SURFACE_Z, FK_FloorSlab);
-		FillPattern(psPattern, 0, 0, FLOOR_SURFACE_Z, 8, 8, FLOOR_SURFACE_Z + 1, psStyle->uiFloor);
+		FillPattern(psPattern, 0, 0, FLOOR_SURFACE_Z, 8, 8, FLOOR_SURFACE_Z + 1, (psFeatures->uiFloor == IL_Style) ? psStyle->uiFloor : gauiFloorKinds[psFeatures->uiFloor]);
 	}
 	if (psFeatures->uiThing == IT_Column)
 	{
@@ -192,6 +196,43 @@ void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		else
 		{
 			MakeWindow(psPattern, psStyle, eSide, bUpper, (EWallFront)psFeatures->uiFront);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The walls between rooms, a fine cell thick, up to an outside wall and not
+// through it.  A door is as wide as an outside one, and shut unless it's
+// only a way.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
+{
+	ECitySide	eSide;
+	bool		bUpper;
+	int32		iSide;
+	int32		iBottom;
+	int32		iFrom;
+	int32		iTo;
+
+	bUpper = psFeatures->uiUpper != 0;
+	iBottom = bUpper ? 0 : FLOOR_SURFACE_Z + 1;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		eSide = (ECitySide)iSide;
+		if ((psFeatures->uiInside & (1 << iSide)) == 0)
+		{
+			continue;
+		}
+		iFrom = ((psFeatures->uiWalls & (1 << ((eSide == CS_North) ? CS_West : CS_South))) != 0) ? 1 : 0;
+		iTo = ((psFeatures->uiWalls & (1 << ((eSide == CS_North) ? CS_East : CS_North))) != 0) ? 7 : 8;
+		FillSide(psPattern, eSide, iFrom, iTo, 0, 1, iBottom, PATTERN_SIZE, gauiFinishKinds[psFeatures->uiFinish]);
+		if ((psFeatures->uiInside & (1 << (iSide + BUILDING_WAY_SHIFT))) != 0)
+		{
+			FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z + 1 : PATTERN_SIZE, FK_DoorFrame);
+			FillSide(psPattern, eSide, 2, 6, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z : PATTERN_SIZE, ((psFeatures->uiInsideDoor & (1 << iSide)) != 0) ? FK_InsideDoor : FK_Air);
 		}
 	}
 }
@@ -393,6 +434,7 @@ void MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	{
 	case BP_Storey:
 		MakeStorey(psFeatures, psPattern);
+		MakeInsideWalls(psFeatures, psPattern);
 		break;
 	case BP_Roof:
 		MakeRoof(psFeatures, psPattern);
@@ -401,6 +443,7 @@ void MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	case BP_StairHead:
 	case BP_StairWell:
 		MakeStair(psFeatures, psPattern);
+		MakeInsideWalls(psFeatures, psPattern);
 		break;
 	case BP_Lift:
 		MakeLift(psFeatures, psPattern);

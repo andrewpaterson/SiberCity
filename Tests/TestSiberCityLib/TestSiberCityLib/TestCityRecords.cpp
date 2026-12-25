@@ -182,7 +182,8 @@ void TestCityLots(CCityMaker* pcMaker)
 		psLot = pcMaker->mcRecords.GetLot(ui);
 		iHomes += psLot->uiHomes;
 		iJobs += psLot->uiJobs;
-		uiWrong += ((psLot->uiUse == LU_Apartments) == (psLot->uiHomes > 0)) || (psLot->uiUse == LU_Hotel) ? 0 : 1;
+		uiWrong += ((psLot->uiUse == LU_Apartments) && (psLot->uiHomes == 0)) ? 1 : 0;
+		uiWrong += ((psLot->uiHomes > 0) && (psLot->uiUse != LU_Apartments) && (psLot->uiUse != LU_Hotel) && (psLot->uiUse != LU_Shops) && (psLot->uiUse != LU_Vacant)) ? 1 : 0;
 		uiWrong += ((pcMaker->mcGrid.GetGroundHeight(psLot->uiX, psLot->uiY) == psLot->uiHeight) || (psLot->uiUse == LU_Slip)) ? 0 : 1;
 		if (psLot->uiEdge == CITY_NONE)
 		{

@@ -103,6 +103,57 @@ enum ELotUse
 };
 
 
+//What a room is for.
+enum ERoomKind
+{
+	RK_None,			//Not a room: a floor that hasn't been divided.
+	RK_Corridor,		//Everybody's, as are the next two.
+	RK_Lobby,			//Between the street and the stair.
+	RK_Core,			//The stair and the lift themselves.
+
+	RK_Hall,			//A home's own.
+	RK_Living,
+	RK_Kitchen,
+	RK_Bedroom,
+	RK_Bathroom,
+	RK_Studio,			//All of a home but its bathroom.
+	RK_OpenPlan,
+	RK_Shack,			//All of one.
+	RK_SharedKitchen,	//Flatmates', that their bedrooms are off.
+
+	RK_Pods,			//Sleeping pods, two high.
+	RK_Bunks,
+	RK_Common,			//A dormitory's or a capsule hotel's.
+	RK_Washroom,
+	RK_Store,
+	RK_Bins,
+	RK_Boiler,
+
+	RK_Max,
+};
+
+
+//What sort of home it is, the lowest rung of the ladder first.
+enum EHomeKind
+{
+	HK_None,
+	HK_Shack,
+	HK_Pods,
+	HK_Dormitory,
+	HK_Studio,
+	HK_HotelRoom,
+	HK_Caretaker,
+	HK_SharedFlat,
+	HK_OverShop,
+	HK_FamilyFlat,
+	HK_House,
+	HK_OpenPlan,
+	HK_Penthouse,
+
+	HK_Max,
+};
+
+
 #define SLOPE_FLAT			0
 #define SLOPE_NORTH_WEST	0x01	//The corners raised one step above the column's base, a step being a fine cell.
 #define SLOPE_NORTH_EAST	0x02
@@ -322,6 +373,36 @@ struct SCityLot
 #define CITY_SERVICE_POWER			0x01
 #define CITY_SERVICE_WATER			0x02
 #define CITY_SERVICE_DATA			0x04
+
+
+//Some of a storey with walls round it.  Which game cells it has is the storey's to say.
+struct SCityRoom
+{
+	uint16		uiLot;
+	uint16		uiHome;			//CITY_NONE if it's everybody's.
+	uint16		uiX;			//The north west game cell of what it's within.
+	uint16		uiY;
+	uint8		uiWidth;
+	uint8		uiDepth;
+	uint8		uiStorey;
+	uint8		uiKind;			//ERoomKind.
+	uint16		uiCells;		//How many game cells it is.
+	uint16		uiState;		//The simulation's.
+};
+
+
+//Where someone lives, or some do who each have a bed there.
+struct SCityHome
+{
+	uint16		uiLot;
+	uint16		uiFirstRoom;	//Its rooms are together.
+	uint8		uiRooms;
+	uint8		uiKind;			//EHomeKind.
+	uint8		uiBeds;			//How many it's for.
+	uint8		uiStorey;		//Its lowest.
+	uint16		uiPeople;		//How many live there: the simulation's, as is all after.
+	uint16		uiState;
+};
 
 
 #define CITY_NODE_WAY_OUT			0x01	//The road leaves the city here.

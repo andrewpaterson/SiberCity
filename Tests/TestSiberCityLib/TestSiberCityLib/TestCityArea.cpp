@@ -38,6 +38,13 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, uint16 uiBehind)
 {
 	SInt32Vec2	sNorth;
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+	size		uiPart;
+	size		uiProps;
+	SCityProp*	psProp;
+	bool		bThing;
+	bool		bCut;
 	int32		x;
 	int32		y;
 	int32		z;
@@ -51,11 +58,28 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 		{
 			for (z = 0; z < pcGrid->GetGroundLevel(x, y) + pArea->GetLevels(); z++)
 			{
-				if (z < pcGrid->GetLevels(x, y))
+				if ((z >= pcGrid->GetLevels(x, y)) || !pcStore->FindShownCell(x, y, z, &uiPicture, &sPlace))
 				{
-					pcStore->DrawCell(pcDest, sNorth.x, sNorth.y, x, y, z);
+					pcStore->DrawProps(pcDest, sNorth.x, sNorth.y, x, y, z);
+					continue;
 				}
+
+				//A room that's looked down into has its walls cut low, and those that are near go over what's in it.
+				bCut = ((pArea->GetLevels() & 1) == 1) && (z == pcGrid->GetGroundLevel(x, y) + pArea->GetLevels() - 1) && (z + 1 < pcGrid->GetLevels(x, y)) && (pcGrid->GetPattern(x, y, z + 1).uiPattern != PATTERN_AIR);
+				uiPart = uiPicture;
+				bCut = bCut && pcStore->FindPart(&uiPart, RP_Cut);
+				pcDest->Draw(pcStore->Get(bCut ? uiPart : uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
 				pcStore->DrawProps(pcDest, sNorth.x, sNorth.y, x, y, z);
+				bThing = false;
+				for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+				{
+					bThing = bThing || (psProp->uiLevel == z);
+					psProp++;
+				}
+				if (bThing && pcStore->FindPart(&uiPicture, bCut ? RP_CutFront : RP_Front))
+				{
+					pcDest->Draw(pcStore->Get(uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
+				}
 			}
 		}
 	}

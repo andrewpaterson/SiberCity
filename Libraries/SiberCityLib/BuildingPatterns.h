@@ -70,6 +70,31 @@ struct SBuildingStyle
 };
 
 
+//What the inside walls and the floor of a room are.
+enum EInsideFinish
+{
+	IF_Plaster,
+	IF_Panels,
+	IF_Tiles,
+	IF_Concrete,
+	IF_Sheet,
+
+	IF_Max,
+};
+
+
+enum EInsideFloor
+{
+	IL_Style,		//The building's style's.
+	IL_Carpet,
+	IL_Wood,
+	IL_Tile,
+	IL_Concrete,
+
+	IL_Max,
+};
+
+
 //What a game cell of a lot is.
 enum EBuildingPart
 {
@@ -183,8 +208,15 @@ struct SBuildingFeatures
 	uint8	uiThing;		//ERoofThing, EIndoorThing or EYardThing by the part.
 	uint8	uiYard;			//EYardKind.
 	uint8	uiBottom;		//The ground is under it, for a stair or a lift.
+	uint8	uiInside;		//The sides with an inside wall, north and west, and up BUILDING_WAY_SHIFT those of them with a way through.
+	uint8	uiInsideDoor;	//Those with a door in the way.
+	uint8	uiFinish;		//EInsideFinish.
+	uint8	uiFloor;		//EInsideFloor.
 	uint8	uiPad;
 };
+
+
+#define BUILDING_WAY_SHIFT	4
 
 
 void	MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern);

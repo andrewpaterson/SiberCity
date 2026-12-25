@@ -38,10 +38,12 @@ public:
 	CCityGrid		mcGrid;
 	CPictureList	mcPictures;
 	CRoadGraph		mcRoads;
+	CCityRooms		mcRooms;		//Of the buildings that are divided.
 	CCityRecords	mcRecords;		//What a simulation starts from.
 	uint32			muiSeed;
 	int32			miRelief;	//How far its ground rises and falls, in fine cells.
 	size			muiDoorsCutOff;	//Those the ground outside is too high or too low for.
+	size			muiRoomsCutOff;	//Homes, and rooms that are everybody's, that can't be got to.
 
 public:
 	void	Init(void);

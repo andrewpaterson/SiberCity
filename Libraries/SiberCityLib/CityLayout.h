@@ -134,6 +134,8 @@ enum EBuildingKind
 	BK_MarketHall,
 	BK_Grown,
 	BK_Small,
+	BK_HouseRow,
+	BK_Shanty,
 
 	BK_Max,
 };

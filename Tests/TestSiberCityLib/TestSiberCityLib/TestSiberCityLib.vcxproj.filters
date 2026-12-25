@@ -75,6 +75,9 @@
     <ClCompile Include="TestCityRecords.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityRooms.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestFacades.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -104,6 +107,9 @@
     </ClCompile>
     <ClCompile Include="TestProps.cpp">
       <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="TestRoomParts.cpp">
+      <Filter>Source\Pictures</Filter>
     </ClCompile>
     <ClCompile Include="TestVehicleColours.cpp">
       <Filter>Source\Props</Filter>

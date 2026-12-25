@@ -23,28 +23,28 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LineBuilder.h"
 
 
-//A game cell is 3 square metres.
+//A game cell is 3 square metres.  Where people live is for the rooms to say.
 const SLotPeople	gasLotPeople[] =
 {
-	{0,		0},		//Vacant.
-	{0,		0},		//Park.
-	{0,		0},		//Car park.
-	{0,		6},		//Offices.
-	{0,		20},	//Data hall.
-	{10,	40},	//Hotel.
-	{0,		12},	//Shops.
-	{10,	0},		//Apartments.
-	{0,		20},	//School.
-	{0,		12},	//Clinic.
-	{0,		10},	//Police.
-	{0,		14},	//Factory.
-	{0,		40},	//Warehouse.
-	{0,		30},	//Power station.
-	{0,		0},		//Yard.
-	{0,		0},		//Canal.
-	{0,		6},		//Railway arch.
-	{0,		0},		//Under the motorway.
-	{0,		0},		//Slip road.
+	{0},		//Vacant.
+	{0},		//Park.
+	{0},		//Car park.
+	{6},		//Offices.
+	{20},	//Data hall.
+	{40},	//Hotel.
+	{12},	//Shops.
+	{0},		//Apartments.
+	{20},	//School.
+	{12},	//Clinic.
+	{10},	//Police.
+	{14},	//Factory.
+	{40},	//Warehouse.
+	{30},	//Power station.
+	{0},		//Yard.
+	{0},		//Canal.
+	{6},		//Railway arch.
+	{0},		//Under the motorway.
+	{0},		//Slip road.
 };
 
 
@@ -187,7 +187,7 @@ void CCityRecords::MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* 
 		}
 	}
 	psPeople = &gasLotPeople[psLot->eUse];
-	psDest->uiHomes = (uint16)((psPeople->iCellsEachHome > 0) ? iFloor / psPeople->iCellsEachHome : 0);
+	psDest->uiHomes = (uint16)pcBuildings->GetRooms()->CountPeople(uiLot);
 	psDest->uiJobs = (uint16)((psPeople->iCellsEachJob > 0) ? iFloor / psPeople->iCellsEachJob : 0);
 }
 
@@ -237,10 +237,13 @@ void CCityRecords::MakeRegionLots(CCityLayout* pcLayout)
 void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings)
 {
 	const SLotPeople*	psPeople;
+	CCityRooms*			pcRooms;
+	SCityRoom*			psRoom;
+	uint8*				puiCell;
 	uint16				uiLot;
 	size				uiLayerBytes;
-	int32				iHomes;		//In 256ths.
-	int32				iJobs;
+	size				uiHome;
+	int32				iJobs;		//In 256ths.
 	int32				iX;
 	int32				iY;
 	int32				x;
@@ -251,7 +254,6 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 	{
 		for (iX = 0; iX < msLayerSize.x; iX++)
 		{
-			iHomes = 0;
 			iJobs = 0;
 			for (y = iY << LAYER_SHIFT; y < (iY + 1) << LAYER_SHIFT; y++)
 			{
@@ -261,14 +263,21 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 					if (uiLot != CITY_NONE)
 					{
 						psPeople = &gasLotPeople[pcLayout->GetLots()->Get(uiLot)->eUse];
-						iHomes += (psPeople->iCellsEachHome > 0) ? pcBuildings->GetFloors(x, y) * 256 / psPeople->iCellsEachHome : 0;
 						iJobs += (psPeople->iCellsEachJob > 0) ? pcBuildings->GetFloors(x, y) * 256 / psPeople->iCellsEachJob : 0;
 					}
 				}
 			}
-			*mauiLayers.Get(CITY_LAYER_POPULATION * uiLayerBytes + iY * msLayerSize.x + iX) = (uint8)Lesser(iHomes >> 8, 255);
 			*mauiLayers.Get(CITY_LAYER_JOBS * uiLayerBytes + iY * msLayerSize.x + iX) = (uint8)Lesser(iJobs >> 8, 255);
 		}
+	}
+
+	//A home's are all where its first room is.
+	pcRooms = pcBuildings->GetRooms();
+	for (uiHome = 0; uiHome < pcRooms->NumHomes(); uiHome++)
+	{
+		psRoom = pcRooms->GetRoom(pcRooms->GetHome(uiHome)->uiFirstRoom);
+		puiCell = mauiLayers.Get(CITY_LAYER_POPULATION * uiLayerBytes + (psRoom->uiY >> LAYER_SHIFT) * msLayerSize.x + (psRoom->uiX >> LAYER_SHIFT));
+		*puiCell = (uint8)Lesser(*puiCell + pcRooms->GetHome(uiHome)->uiBeds, 255);
 	}
 }
 
