@@ -14,8 +14,245 @@ What it is
   SiberCityInitialPlan.txt. All of that still holds.
 - Parts A to D are this plan's own work. Parts E and F came with the rest and may become plans of their own when
   they're reached.
+- Part D, behaviour, is first in the file and is in four layers (you, 2026-12-25). The parts keep their letters, so that
+  what refers to a step still finds it.
 - Each step is built when you say so, and is tested on Windows and Linux and looked at in the city before it's
   committed.
+
+Part D: behaviour, in four layers (the existing one is thrown away and designed again: you, 2026-12-25)
+-------------------------------------------------------------------------------------------------------
+
+What there is, a walk to work and a walk home, goes on in the viewer until there's something in its place.
+
+What you've said: people do things, and many levels drive what they do, from "I'm going from x to y" and "I need to put
+this down", through "I'm hungry" or "I'm tired" and must eat or sleep, to "I need to work to pay the rent" and "I need
+to avoid that person, for some reason".
+
+What's settled for all of it:
+
+- The six levels (you, 2026-12-25), the quickest first:
+  - Reactions, at once: rain, a fight, or the person they're avoiding coming round the corner. They cut in above all the
+    others.
+  - Acts, in seconds: walk there, pick up, put down, sit, open a door, wait for the lift. Each is something to be seen.
+  - Tasks, in minutes: acts in order that get one thing done. To eat is to go to a stall, queue, pay, carry it to a
+    seat, eat and throw the rubbish away.
+  - Needs, in hours: hunger and tiredness, that grow until something is done about them.
+  - Duties, in days: a shift to work, the rent to pay, and so money, wages and prices.
+  - Ties, for as long as they last: friends, family, debts, and people to avoid, each with a reason.
+- Who has all of this (you, 2026-12-25): everyone, always. Homes, jobs, needs, money and ties are real for every person
+  and are brought up to date in coarse steps. Acts are only worked out for those who can be seen, and the rest go from
+  task to task, so whoever is looked at is where they should be.
+- What kind of simulation it is (you, 2026-12-25): "It runs by itself, it's an ant farm". It's watched, and there's
+  nothing to build, zone or win.
+- No planner that searches for its steps (8). (2) had one and gave it up for days written out by hand.
+
+The four layers (you, 2026-12-25): the code is in four layers. The first three belong in ProceduralLib and the fourth in
+SiberCity, and each uses only those before it.
+
+- What's in the layers is what was agreed before they were named. "You" marks what you said; the rest is mine and was
+  agreed by you on 2026-12-25, as was which layer each thing is in. Numbers in brackets are the reading list's, at the
+  end of this part.
+- Ties and scales are in two layers: the animal's has how they work and the kinds an animal has, and the human's adds
+  its own kinds.
+- A family is in the animal's layer, as a parent and its young are tied there. A household is in the human's, as sharing
+  money is.
+- If the simulation is to run on the boards (F4), layers 1 to 3 have to compile there as well, which limits how they're
+  written.
+- ProceduralLib hasn't been read for this. Where each class goes in it is settled when the code is looked at.
+
+Layer 1, in ProceduralLib: support classes for decisions
+
+These know nothing about who is deciding.
+
+- A need is a number. It falls with time or is set from outside, and a low one counts for far more than a middling one
+  (1).
+- An offer is something that can be done: what need it answers and by how much, where it is, and who may take it. Things
+  and places make offers, so a new kind of place needs no change to those who use it (1, 6). A place keeps its roles
+  (6).
+- Choosing scores the offers against the needs and takes one at random among the best few, so that nobody is mechanical
+  (1). Nobody chooses again until what they're doing is finished or a stronger want breaks in, so they don't dither (7).
+- Acts are a short queue of steps. Each has a tidying up that's done if it's broken off, such as putting a thing down
+  (6). What was half done stays in the world for someone to pick up again (1).
+- A level chooses what the one below it does. Hunger chooses the task of eating, which chooses the next act.
+- A stronger want can break in on a task. Whoever is broken in on first finishes the act they're in and deals with what
+  they're carrying: that's "I need to put this down".
+- A timetable is hours that are set, with other things that have a chance of happening at an hour, as coffee at three
+  (2). What's left of the day is for needs and ties.
+- A scale is one way, the other, or neither, in 2 bits. It changes how fast a need falls or how much an offer weighs.
+- Detail goes where it's looked at. Whoever isn't seen goes from task to task in coarse steps. Someone coming into view
+  has their place and their act worked out from the task they're on. It's (4) the easy way round, as the reasons are
+  there already.
+- The reason is kept: which level and which need chose what's being done, so that it can be shown. Needs were taken out
+  of (2) because, with hundreds of people, nobody could tell why they did what they did.
+
+Layer 2, in ProceduralLib: behaviour up to the level of an animal
+
+- The seven needs (you, 2026-12-25): hunger, tiredness, the toilet, dirt, company, fun and safety. An animal has every
+  one. Six fall with time.
+- How safety works:
+  - It doesn't fall with time as the other six do. It's set by where someone is and who's there: the dark, an empty
+    place, a late hour, a fight, a stranger in their home, or the one they avoid coming near.
+  - When it's low it comes before the other needs: they leave, take another way, stay in, or run. So avoiding someone is
+    this need at work, and most reactions are it falling suddenly.
+  - It bends the way people go even when it isn't low: the lit street over the alley, and the long way round a bad
+    block.
+  - It differs with the person: a young child is unsafe alone, and a teen in a group feels safe where one alone doesn't.
+- Avoiding someone is not only a task. It bends the others: another way round, another stall, or going home hungry.
+- Being ill or hurt isn't a number. It happens now and then.
+- Age changes how fast each need falls: play for a young child, company for a teen. A baby's are tasks for whoever looks
+  after it.
+- Moving and resting: walking, dawdling, running, standing, sitting, crouching and lying. Things can be picked up, held,
+  carried and put down.
+- A home is where they sleep and go back to.
+- How ties work:
+  - A tie is one's to another and goes one way: who, what kind, how they feel, why, and when they last met. What one
+    feels for another may not be returned (3).
+  - The kinds here: family and partner.
+  - The feeling is a number from dislike to liking. Avoiding isn't a kind of tie: it's a feeling that's low enough, with
+    its reason.
+  - The reasons here: for liking, time spent together; for dislike, a quarrel, a fight, a parting.
+  - What moves them: time together moves a feeling slowly, faster for the sociable, and it sours faster for the
+    hot-tempered. Something that happens moves it at once.
+  - What they do: one who's liked answers the need for company better than a stranger, so they're sought out. Someone
+    disliked lowers safety when near, so they're avoided.
+  - A few are kept beyond the family, eight say, and the weakest goes to make room for a new one.
+  - What's known: for each tie, where that one lives as far as it's been seen, so that they can be found.
+- The young:
+  - A baby is always with someone. Its needs are tasks for whoever looks after it: feeding, changing, putting to sleep.
+    It wakes them at night, which costs them sleep.
+  - A young child can be on their own near home while someone of the household is at home (you, 2026-12-25). Anywhere
+    further they're taken. Their need to play is the strong one, they run more than they walk, and they're in bed early.
+- Personalities (you, 2026-12-25: people have them, and what they're made of looks good):
+  - A personality is eight scales, four here and four in layer 3. On each a person is one way, the other, or neither,
+    and most are neither on most. So a person has two or three marks that can be said in a few words: a bold, tidy night
+    owl. Each scale changes something that's seen.
+  - Sociable or solitary: how fast company falls, how many they go about with, whether they talk to strangers.
+  - Bold or timid: how much safety weighs, so which way they go, how late they're out, and whether they stand or run.
+  - Lively or quiet: how fast fun falls and where it's had.
+  - Calm or hot-tempered: how fast a tie sours, and whether a quarrel becomes a fight.
+  - Early bird or night owl, which isn't a scale: the hours their tiredness keeps, which gives the city its night.
+  - They're made at random when a person is, with those in a family a little alike.
+
+Layer 3, in ProceduralLib: human behaviour
+
+- Work:
+  - A workplace has posts, which come from its rooms.
+  - A post has a rank, hours and a wage. The rank says which desk is theirs. Hours are a day shift or a night shift, and
+    offices rest two days in seven while shops and works don't. A post sets the hours of a day (2).
+  - A post can be empty, and someone without one looks for one. Being late too often loses it.
+  - School is the duty of children and teens, with no wage. Somebody takes a young child to school and fetches them, so
+    the school's hours shape a parent's day.
+  - A teen goes about alone. School is their work. After it they hang about in groups. They've pocket money and no rent,
+    they're due home by a time, and friends and enemies matter to them most.
+  - Old people (you, 2026-12-25) are retired: no post, and a pension comes in to the household where a wage would.
+    They're at home in the day, so flats aren't empty in working hours. They sit on benches, go to the shops and the
+    clinic, and look after grandchildren. Safety weighs more with them, so they're in early.
+  - For a grown person, looking after children is a duty that competes with work. Some work fewer hours or not at all,
+    and a nursery costs money.
+- Money:
+  - Only households keep accounts (you, 2026-12-25). Wages come from nowhere and what's spent is gone, so nothing has to
+    balance. Firms and landlords keep none, and a shop doesn't close for want of customers.
+  - People live in households: those who share a home, its rent and its money. A household is a family, a couple,
+    flatmates or one person, and family ties come from it.
+  - Money belongs to a household. Wages come in, and rent goes out each week by the kind of home. Things have prices.
+  - When money is short a household does without, in this order: fun, eating out, then the rent. It can borrow from a
+    friend, which is a tie; pawn something; go to a moneylender; or steal, if crooked.
+  - Homes are a ladder. Rent unpaid for long enough moves a household down it, and money saved moves it up.
+  - The bottom of the ladder is free (you, 2026-12-25), so every household always has a home and nobody sleeps in the
+    street.
+  - So lives go up and down while they're watched, and nobody has to be born or die for the city to change.
+  - The rules are there to keep lives going and to make them differ. Wages, rents and prices are set so that most people
+    get by and some don't, and nothing has to balance as a game's would.
+- Chores aren't needs. They come from what a household has run out of: an empty fridge is shopping, a full basket is the
+  laundrette.
+- Being ill or hurt sends someone to a clinic.
+- The ties people add:
+  - Kinds: flatmate, workmate, neighbour, friend, and two for money, owes and is owed.
+  - Reasons: for liking, a favour, a loan repaid; for dislike, a debt unpaid, a theft seen.
+  - Where ties come from: a household's are there from the start, with workmates and neighbours. The rest grow from
+    meeting again and again in one place: regulars at a bar, the same bus stop, the same class.
+  - Friends are visited, and walked and eaten with. Money is lent to friends and owed back.
+  - What's known of someone takes in where they work.
+  - Rumour, where what's known is passed on, forgotten or got wrong (3), is left until this much works (you,
+    2026-12-25).
+- The scales people add:
+  - Tidy or slovenly: how soon they wash and do chores, and how much clutter is in their home.
+  - Driven or idle: early to work and late to leave, or dawdling there and leaning about when there.
+  - Thrifty or free with money: eating at home or out, and whether they run up debts.
+  - Honest or crooked: whether they steal when money is short.
+  - Habits, each had or not: smoking, drinking, gambling.
+  - Likes: a place to eat, a kind of fun and a colour.
+- What only people do: queue, pay, be served and talk; dress and undress; own a room and say who may come in (Part B);
+  steal.
+
+Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and layout
+
+- What answers each need here:
+  - Hunger: a kitchen at home, a noodle bar, a canteen, a vending machine.
+  - Tiredness: a bed, a bunk, a pod, or a nap at a desk.
+  - The toilet: a toilet.
+  - Dirt: a shower, a bath, a bathhouse.
+  - Company: talk, a visit, a bar, a club.
+  - Fun: television, an arcade, karaoke, and play for children.
+  - Safety: home, a locked door, company, a lit street, a police officer in sight.
+- What sets safety here: the crime layer, the lamps and the hour. The crime layer comes from those who are crooked.
+- Rooms and things: which room offers what, and which thing is used in which pose (Parts B and C). A bar knows its
+  seats, its customers and who's serving.
+- Posts by room: a noodle bar has a cook and a server, an office has clerks, a supervisor and a manager, a machine room
+  has operators, and most buildings have a guard and a cleaner.
+- What has a price: a meal out, food from a shop, a drink, the bathhouse, the laundrette, an arcade, the bus, a nursery.
+- The rungs of the ladder: a squat or a shack, which are free; a pod or a dormitory; a studio or a shared flat; a family
+  flat or a house; a penthouse.
+- Near home, for a young child, is the corridor, the open deck or the courtyard of their own block.
+- Where teens hang about: arcades and corners, leaning and dawdling.
+- What the city needs for children: nurseries, a school for children and one for teens, playgrounds, a children's
+  clinic, a school bus, and family flats with a bedroom for the children.
+- What stands in those: cots, prams, high chairs, toys, small desks and chairs, a blackboard, swings, a slide and a
+  climbing frame.
+- What's seen: what's held is one more picture, at the hand. Habits show as a hand to the head, as time in a bar, and as
+  debts. The colour someone likes is the bright one in their clothes. Lively people have their fun at a club and an
+  arcade, and quiet ones at the television at home.
+- Keeping people: a personality is a few bytes and ties are eight for each of 20,000 people, which is what the boards
+  can keep.
+- Watching: one person is followed as they go about, and clicking on them says what they're doing and why, "going to
+  work, hungry, avoiding Mira", with their marks beside it (D8).
+
+The steps, all in layer 4 until the layers under them are built:
+
+- D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
+- D2. A day with more in it than work, which comes of the levels above and isn't one timetable for everybody.
+- D3. People use the walkways and covered bridges between buildings. Nobody does yet.
+- D4. Buses stop at their stops, and people wait there, get on and get off.
+- D5. Police cars, ambulances and rubbish trucks parked where they belong.
+- D6. The simulation's rules, for a city that's watched and not played: what sets each layer and what it changes. What
+  the simulation keeps, the nine layers and the lots' and roads' fields, stays as it is until this is planned, and is
+  then changed to suit.
+- D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
+- D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them.
+
+Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in part, and 9 only in summary:
+
+- 1. Robert Zubek, Needs-Based AI, on how The Sims chooses.
+  https://robert.zubek.net/publications/Needs-based-AI-draft.pdf
+- 2. Robert Zubek, 1000 NPCs at 60 FPS, on Project Highrise. The nearest game to this one.
+  http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter34_1000_NPCs_at_60_FPS.pdf
+- 3. James Ryan and others, Toward Characters Who Observe, Tell, Misremember, and Lie, on Talk of the Town.
+  https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf
+- 4. Ben Sunshine-Hill, Alibi Generation: reasons made up for passers-by when they're looked at.
+  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter37_Alibi_Generation_Fooling_All_the_Players_All_the_Time.pdf
+- 5. Ben Sunshine-Hill, The LOD Trader: detail spent on whoever is likeliest to be noticed.
+  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf
+- 6. Martin Cerny and others, Using Behavior Objects to Manage Complexity in Virtual Worlds.
+  https://arxiv.org/pdf/1508.00377
+- 7. David Graham, An Introduction to Utility Theory.
+  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter09_An_Introduction_to_Utility_Theory.pdf
+- 8. Two planners: Jeff Orkin, Three States and a Plan, on F.E.A.R., and Troy Humphreys, Exploring HTN Planners through
+  Example.
+  https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf
+  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter12_Exploring_HTN_Planners_through_Example.pdf
+- 9. Joon Sung Park and others, Generative Agents. Far too heavy, but memories come back by how recent, important and
+  to the point they are.
+  https://arxiv.org/abs/2304.03442
 
 What there is now
 -----------------
@@ -328,214 +565,6 @@ What every style having every pose costs (mine):
 - C1. The parts, their places in each frame and how a person is put together, built with the five people cut up.
 - C2. More of each part, in the styles you'll give.
 - C3. The poses below, for every style of body. Heads go on as they are where they're upright.
-
-Part D: behaviour (the existing one is thrown away and designed again: you, 2026-12-25)
-----------------------------------------------------------------------------------------
-
-What there is, a walk to work and a walk home, goes on in the viewer until there's something in its place. How the new
-one works is still to be designed with you. What it's to take in, from before:
-
-What you've said: people do things, and many levels drive what they do, from "I'm going from x to y" and "I need to put
-this down", through "I'm hungry" or "I'm tired" and must eat or sleep, to "I need to work to pay the rent" and "I need
-to avoid that person, for some reason".
-
-The six levels (you, 2026-12-25), the quickest first:
-
-- Reactions, at once: rain, a fight, or the person they're avoiding coming round the corner. They cut in above all the
-  others.
-- Acts, in seconds: walk there, pick up, put down, sit, open a door, wait for the lift. Each is something to be seen.
-- Tasks, in minutes: acts in order that get one thing done. To eat is to go to a stall, queue, pay, carry it to a seat,
-  eat and throw the rubbish away.
-- Needs, in hours: hunger and tiredness, that grow until something is done about them.
-- Duties, in days: a shift to work, the rent to pay, and so money, wages and prices.
-- Ties, for as long as they last: friends, family, debts, and people to avoid, each with a reason.
-
-Who has all of this (you, 2026-12-25): everyone, always. Homes, jobs, needs, money and ties are real for every person
-and are brought up to date in coarse steps. Acts are only worked out for those who can be seen, and the rest go from
-task to task, so whoever is looked at is where they should be.
-
-What kind of simulation it is (you, 2026-12-25): "It runs by itself, it's an ant farm". It's watched, and there's
-nothing to build, zone or win.
-
-What that leads to (mine, agreed by you 2026-12-25):
-
-- The rules are there to keep lives going and to make them differ. Wages, rents and prices are set so that most people
-  get by and some don't, and nothing has to balance as a game's would.
-- Watching needs things of its own: one person followed as they go about, and what they're doing and why (D8).
-
-How the levels work together (mine, agreed by you 2026-12-25):
-
-- A level chooses what the one below it does. Hunger chooses the task of eating, which chooses the next act.
-- A stronger want can break in on a task. Whoever is broken in on first finishes the act they're in and deals with what
-  they're carrying: that's "I need to put this down".
-- Avoiding someone is not only a task. It bends the others: another way round, another stall, or going home hungry.
-- People can hold things, so what's held is one more picture, at the hand.
-
-What to borrow from what others have written (mine, agreed by you 2026-12-25; the numbers are the reading list's,
-below):
-
-- Acts are a short queue of steps. Each has a tidying up that's done if it's broken off, such as putting a thing down
-  (6). What was half done stays in the world for someone to pick up again (1).
-- Things and places offer what can be done at them, and a place keeps its roles: a bar knows its seats, its customers
-  and who's serving (1, 6). A new kind of place then needs no change to the people.
-- A need is a number that falls with time. A low one counts for far more than a middling one, and the choice is made at
-  random among the best few offers, so that people aren't mechanical (1).
-- Nobody chooses again until what they're doing is finished or a stronger want breaks in, so they don't dither (7).
-- A job sets the hours of a day, and other things have a chance of happening at an hour, as coffee at three (2). What's
-  left of the day is for needs and ties.
-- What one person feels for another goes one way and may not be returned. It grows from meeting. People know only what
-  they've seen or been told, and can forget it or have it wrong (3).
-- Someone coming into view has their place and their act worked out from the task they're on. It's (4) the easy way
-  round, as the reasons are there already.
-- Clicking on a person says what they're doing and why: "going to work, hungry, avoiding Mira". Needs were taken out of
-  (2) because, with hundreds of people, nobody could tell why they did what they did.
-- No planner that searches for its steps (8). (2) had one and gave it up for days written out by hand.
-
-Needs (you, 2026-12-25): the six below are kept, and safety is added. Each is a number, and what answers each is mine:
-
-- Hunger: a kitchen at home, a noodle bar, a canteen, a vending machine.
-- Tiredness: a bed, a bunk, a pod, or a nap at a desk.
-- The toilet: a toilet.
-- Dirt: a shower, a bath, a bathhouse.
-- Company: talk, a visit, a bar, a club.
-- Fun: television, an arcade, karaoke, and play for children.
-- Safety: home, a locked door, company, a lit street, a police officer in sight.
-
-How safety works (mine, agreed by you 2026-12-25):
-
-- It doesn't fall with time as the other six do. It's set by where someone is and who's there: the crime layer, the
-  dark, an empty street, a late hour, a fight, a stranger in their home, or the person they avoid coming near.
-- When it's low it comes before the other needs: they leave, take another way, stay in, or run. So avoiding someone is
-  this need at work, and most reactions are it falling suddenly.
-- It bends the way people go even when it isn't low: the lit street over the alley, and the long way round a bad block.
-- It differs with the person: a young child is unsafe alone, and a teen in a group feels safe where one alone doesn't.
-
-- Being ill or hurt isn't a number. It happens now and then and sends someone to a clinic.
-- Chores aren't needs either. They come from what a household has run out of: an empty fridge is shopping, a full basket
-  is the laundrette.
-- Age changes how fast each falls: play for a young child, company for a teen. A baby's are tasks for whoever looks
-  after it.
-
-Personalities (you, 2026-12-25: people have them; what they're made of is mine, and you've said it looks good):
-
-- A personality is eight scales. On each a person is one way, the other, or neither, and most are neither on most. So a
-  person has two or three marks that can be said in a few words: a bold, tidy night owl.
-- Each scale changes something that's seen:
-  - Sociable or solitary: how fast company falls, how many they go about with, whether they talk to strangers.
-  - Bold or timid: how much safety weighs, so which way they go, how late they're out, and whether they stand or run.
-  - Lively or quiet: how fast fun falls and where it's had, a club and an arcade or television at home.
-  - Tidy or slovenly: how soon they wash and do chores, and how much clutter is in their home.
-  - Driven or idle: early to work and late to leave, or dawdling there and leaning about when there.
-  - Thrifty or free with money: eating at home or out, and whether they run up debts.
-  - Calm or hot-tempered: how fast a tie sours, and whether a quarrel becomes a fight.
-  - Honest or crooked: whether they steal when money is short. It's where the crime layer comes from.
-- Three things that aren't scales:
-  - Early bird or night owl: the hours their tiredness keeps, which gives the city its night.
-  - Habits, each had or not: smoking, drinking, gambling. They show as a hand to the head, as time in a bar, and as
-    debts.
-  - Likes: a place to eat, a kind of fun and a colour, which is the bright one in their clothes.
-- They're made at random when a person is, with those in a family a little alike.
-- A scale is 2 bits, so a personality is a few bytes for each of 20,000 people, which the boards can keep.
-- Clicking on a person shows their marks beside what they're doing and why (D8).
-
-Ties (mine, agreed by you 2026-12-25, with rumour left until later):
-
-- A tie is one person's to another and goes one way: who, what kind, how they feel, why, and when they last met.
-- Kinds: family, partner, flatmate, workmate, neighbour, friend, and two for money, owes and is owed.
-- The feeling is a number from dislike to liking. Avoiding isn't a kind of tie: it's a feeling that's low enough, with
-  its reason.
-- Reasons for liking: time spent together, a favour, a loan repaid. For dislike: a quarrel, a debt unpaid, a theft seen,
-  a fight, a parting.
-- Where ties come from: a household's are there from the start, with workmates and neighbours. The rest grow from
-  meeting again and again in one place: regulars at a bar, the same bus stop, the same class.
-- What moves them: time together moves a feeling slowly, faster for the sociable, and it sours faster for the
-  hot-tempered. Something that happens moves it at once.
-- What they do: a friend answers the need for company better than a stranger, so friends are sought out, visited, and
-  walked and eaten with. Someone disliked lowers safety when near, so they're avoided. Money is lent to friends and owed
-  back.
-- A person keeps a few ties beyond their household, eight say, and the weakest goes to make room for a new one. That's
-  what the boards can keep for 20,000 people.
-- What's known: for each tie, where that person lives and works as far as it's been seen, so that they can be found.
-  Rumour, where what's known is passed on, forgotten or got wrong, is left until this much works.
-
-Only households keep accounts (you, 2026-12-25). Wages come from nowhere and what's spent is gone, so nothing has to
-balance. Firms and landlords keep none, and a shop doesn't close for want of customers.
-
-Work and money (mine, agreed by you 2026-12-25):
-
-- A workplace has posts, which come from its rooms: a noodle bar has a cook and a server, an office has clerks, a
-  supervisor and a manager, a machine room has operators, and most buildings have a guard and a cleaner.
-- A post has a rank, hours and a wage. The rank says which desk is theirs. Hours are a day shift or a night shift, and
-  offices rest two days in seven while shops and works don't.
-- A post can be empty, and someone without one looks for one. Being late too often loses it.
-- School is the duty of children and teens, with no wage.
-- Money belongs to a household. Wages come in, and rent goes out each week by the kind of home.
-- Prices: a meal out, food from a shop, a drink, the bathhouse, the laundrette, an arcade, the bus, a nursery.
-- When money is short a household does without, in this order: fun, eating out, then the rent. It can borrow from a
-  friend, which is a tie; pawn something; go to a moneylender; or steal, if crooked.
-- Homes are a ladder. Rent unpaid for long enough moves a household down it, and money saved moves it up: a squat or a
-  shack; a pod or a dormitory; a studio or a shared flat; a family flat or a house; a penthouse.
-- The bottom of the ladder is free (you, 2026-12-25). A squat or a shack costs nothing, so every household always has a
-  home and nobody sleeps in the street.
-- So lives go up and down while they're watched, and nobody has to be born or die for the city to change.
-
-Children in what people do (mine, agreed by you 2026-12-25):
-
-- People live in households: those who share a home, its rent and its money. A household is a family, a couple,
-  flatmates or one person, and family ties come from it.
-- A baby is always with someone. Its needs are tasks for whoever looks after it: feeding, changing, putting to sleep. It
-  wakes them at night, which costs them sleep.
-- A young child can be on their own near home: in the corridor, on the open deck or in the courtyard of their own block,
-  while someone of the household is at home. Anywhere further they're taken. Somebody takes them to school and fetches
-  them, so the school's hours shape a parent's day. Their need to play is the strong one, they run more than they walk,
-  and they're in bed early.
-- A teen goes about alone. School is their work. After it they hang about in arcades and on corners, leaning and
-  dawdling, in groups. They've pocket money and no rent, they're due home by a time, and friends and enemies matter to
-  them most.
-- Old people (you, 2026-12-25) are retired: no post, and a pension comes in to the household where a wage would. They're
-  at home in the day, so flats aren't empty in working hours. They sit on benches, go to the shops and the clinic, and
-  look after grandchildren. Safety weighs more with them, so they're in early.
-- For a grown person, looking after children is a duty that competes with work. Some work fewer hours or not at all, and
-  a nursery costs money.
-- What the city needs for them: nurseries, a school for children and one for teens, playgrounds, a children's clinic, a
-  school bus, and family flats with a bedroom for the children.
-- What stands in those: cots, prams, high chairs, toys, small desks and chairs, a blackboard, swings, a slide and a
-  climbing frame.
-
-- D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
-- D2. A day with more in it than work, which comes of the levels above and isn't one timetable for everybody.
-- D3. People use the walkways and covered bridges between buildings. Nobody does yet.
-- D4. Buses stop at their stops, and people wait there, get on and get off.
-- D5. Police cars, ambulances and rubbish trucks parked where they belong.
-- D6. The simulation's rules, for a city that's watched and not played: what sets each layer and what it changes. What
-  the simulation keeps, the nine layers and the lots' and roads' fields, stays as it is until this is planned, and is
-  then changed to suit.
-- D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
-- D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them .
-
-Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in part, and 9 only in summary:
-
-- 1. Robert Zubek, Needs-Based AI, on how The Sims chooses.
-  https://robert.zubek.net/publications/Needs-based-AI-draft.pdf
-- 2. Robert Zubek, 1000 NPCs at 60 FPS, on Project Highrise. The nearest game to this one.
-  http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter34_1000_NPCs_at_60_FPS.pdf
-- 3. James Ryan and others, Toward Characters Who Observe, Tell, Misremember, and Lie, on Talk of the Town.
-  https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf
-- 4. Ben Sunshine-Hill, Alibi Generation: reasons made up for passers-by when they're looked at.
-  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter37_Alibi_Generation_Fooling_All_the_Players_All_the_Time.pdf
-- 5. Ben Sunshine-Hill, The LOD Trader: detail spent on whoever is likeliest to be noticed.
-  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf
-- 6. Martin Cerny and others, Using Behavior Objects to Manage Complexity in Virtual Worlds.
-  https://arxiv.org/pdf/1508.00377
-- 7. David Graham, An Introduction to Utility Theory.
-  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter09_An_Introduction_to_Utility_Theory.pdf
-- 8. Two planners: Jeff Orkin, Three States and a Plan, on F.E.A.R., and Troy Humphreys, Exploring HTN Planners through
-  Example.
-  https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf
-  http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter12_Exploring_HTN_Planners_through_Example.pdf
-- 9. Joon Sung Park and others, Generative Agents. Far too heavy, but memories come back by how recent, important and
-  to the point they are.
-  https://arxiv.org/abs/2304.03442
 
 Part E: the city's layout
 -------------------------
