@@ -460,7 +460,7 @@ Ties (mine, agreed by you 2026-12-25, with rumour left until later):
 Only households keep accounts (you, 2026-12-25). Wages come from nowhere and what's spent is gone, so nothing has to
 balance. Firms and landlords keep none, and a shop doesn't close for want of customers.
 
-Work and money (mine, to be agreed):
+Work and money (mine, agreed by you 2026-12-25):
 
 - A workplace has posts, which come from its rooms: a noodle bar has a cook and a server, an office has clerks, a
   supervisor and a manager, a machine room has operators, and most buildings have a guard and a cleaner.
@@ -474,6 +474,8 @@ Work and money (mine, to be agreed):
   friend, which is a tie; pawn something; go to a moneylender; or steal, if crooked.
 - Homes are a ladder. Rent unpaid for long enough moves a household down it, and money saved moves it up: a squat or a
   shack; a pod or a dormitory; a studio or a shared flat; a family flat or a house; a penthouse.
+- The bottom of the ladder is free (you, 2026-12-25). A squat or a shack costs nothing, so every household always has a
+  home and nobody sleeps in the street.
 - So lives go up and down while they're watched, and nobody has to be born or die for the city to change.
 
 Children in what people do (mine, agreed by you 2026-12-25):
