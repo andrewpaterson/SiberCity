@@ -60,7 +60,8 @@ SiberCity, and each uses only those before it.
   written.
 - "Layer" by itself means one of these four in this part. The nine that the city's file keeps, such as crime, are called
   the file's layers.
-- ProceduralLib hasn't been read for this. Where each class goes in it is settled when the code is looked at.
+- Only headers have been read for this: ProceduralLib's list of files, and SiberCityLib's simulation, foot paths, movers
+  and records. Where each class goes in it is settled when the code is looked at.
 
 Layer 1, in ProceduralLib: support classes for decisions
 
@@ -307,8 +308,8 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
 - Watching: one person is followed as they go about, and clicking on them says what they're doing and why, "going to
   work, hungry, avoiding Mira", with their marks beside it (D8).
 
-The steps so far, all of them layer 4's. Steps for layers 1 to 3 are written when ProceduralLib has been read, and when
-they're built is in The order:
+The steps so far, all of them layer 4's. The steps of building the layers themselves, L1.1 to L4.8, follow these, and
+when they're built is in The order:
 
 - D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
 - D2. A day with more in it than work, which comes of the levels above and isn't one timetable for everybody.
@@ -325,6 +326,91 @@ they're built is in The order:
 - D11. Power, water and data lines that fail, far off (you, 2026-12-25).
 - D10. Weather, far off (you, 2026-12-25). The reaction to rain stays in the design, so that the layers allow for it,
   and no weather is built until much later.
+
+How the four layers are built (mine, 2026-12-25, from the headers only; the names are proposals):
+
+What the code is like now:
+
+- ProceduralLib is meshes, plants and solid textures in floating point. Nothing in it decides anything, so behaviour is
+  all new files there.
+- `CCitySimulation` holds `SCityPerson`, with a home, a place of work, two times and a way, in four states. It's the
+  PC's and only reads the city.
+- The clock is there: 20 ticks a second, and a minute of the city is 20 ticks, so a day takes 24 minutes to watch.
+- `CFootPaths` finds ways over pavements, alleys and crossings only: one level, with no doors, stairs or rooms.
+- `CAreaMovers` draws each person as one of 30 whole pictures.
+
+The clock (you, 2026-12-25): a minute of the city stays a second. Acts in view are played at walking speed and take the
+city's time that they take, as walking does now, so a meal of 20 minutes is seen for 20 seconds. Journeys are long in
+the city's time, which is why buses and the railway matter.
+
+Where the files go (you, 2026-12-25): in ProceduralLib, in filters under Source by what they are, as
+`Source\Behaviour\Creature\` and under it one for each thing, with the classes named to match. As I read it:
+`Source\Behaviour\Decision` for layer 1, `Source\Behaviour\Creature` for layer 2 and `Source\Behaviour\Person` for layer
+3, each with filters under it such as Needs, Items, Offers and Ties.
+
+Rules for layers 1 to 3:
+
+- Plain structs and classes with `Init` and `Kill`, no `Ptr<>`, no floating point, and the numbers that are worked
+  hardest in 8 and 16 bits, so that they compile for the W65C816. They include nothing of the meshes.
+- Records are of a fixed size, so the city's file holds them as memory does.
+- They never name a city. They ask a world, `CBehaviourWorld`, which layer 4 is.
+- All chance comes from one seeded `CRandom`, so the same world always goes the same way.
+- The tables of kinds, of needs, tasks and items, are constant arrays in the code, as `gasLotPeople` is.
+
+Layer 1, `Behaviour...`:
+
+- L1.1. Needs: `SNeedKind`, with how much it falls in an hour and how its urgency grows, and a level of 8 bits for each.
+  Tests: falling, urgency.
+- L1.2. Items: `SItem` in 6 bytes, with its kind, its state and where it is: lying at a spot, in something that holds
+  things, or carried. `CItemStore`, with holders of a fixed room. Tests: moving, a full holder, one place at a time.
+- L1.3. Offers: `SOffer`, with its kind, spot, need and amount, role, who holds it and until when, and a queue. What a
+  holder has in it turns offers on and off. Tests: holding, running out, queueing.
+- L1.4. Choosing: `CChooser`. An offer scores the need's urgency times the amount, less the distance times the urgency,
+  plus liking and what's under way; then one of the best three is taken. Tests with fixed seeds.
+- L1.5. Tasks as data: `STaskStep`, with the act, what it's done at, the pose, the minutes and the step that tidies up.
+  A task is a run of steps in a table.
+- L1.6. Doing: `CStepQueue` runs a task a step at a time, lets a stronger want break in and runs what tidies up. Out of
+  view a task is done in one go and its items moved at once.
+- L1.7. Timetables: `STimetableEntry`, with the minutes of the day, what, how strong and what chance.
+- L1.8. Reasons: four bytes for each who chooses: the level, what, and who or which need.
+- L1.9. The stepper: `CBehaviourStepper` gives each who chooses a turn once a minute of the city, spread evenly over the
+  ticks, and every tick for those in view.
+
+Layer 2, `Creature...`:
+
+- L2.1. `SCreature`, about 24 bytes: seven needs, the age, four scales in a byte, home, family, the task and its step,
+  the reason.
+- L2.2. Safety, set from the world by the place, the hour and who's near, and never falling with time.
+- L2.3. `SCreatureTie`, 6 bytes and eight for each: who, the kind, the feeling, the reason and the day last met. Meeting
+  moves the feeling, and avoiding adds to distance in choosing.
+- L2.4. The animal's tasks as a table; the young and near home; reactions.
+- Tests: a fixed world of a few creatures, a bed, food and a threat, run for a day twice and compared.
+
+Layer 3, `Person...`:
+
+- L3.1. `SPerson` adds four scales, habits, likes, a post, a household and what's worn.
+- L3.2. `SPost`, with its room, rank, hours, wage and who holds it, and how strong a duty is for each person.
+- L3.3. `SHousehold`: who's in it, its account, home, rent and debts. Weekly rent, the ladder, borrowing and pawning.
+- L3.4. Clothes as items that are owned; dressing; chores from what a home's holders lack.
+- L3.5. Theft and fights: who saw, reporting, the chase, held and let go.
+- Tests: a fixed world of two households, a workplace and a shop, run for a week.
+
+Layer 4, in SiberCityLib:
+
+- L4.1. `CCityBehaviour` is the world over the lots, rooms and props, and takes the people over from `CCitySimulation`.
+  The traffic stays.
+- L4.2. Ways indoors and upward: `CFootPaths` gets doors, stairs, lifts and levels, then walkways, buses and trains (D3,
+  D4, D9).
+- L4.3. Offers, holders and posts made from what stands in each room when a city is made (D1).
+- L4.4. The generator makes households, people, ties and what they own.
+- L4.5. New sections in `CityFormat.h`, by region, for people, households, ties and items.
+- L4.6. `CAreaMovers` draws a person from parts in a pose, and items where they lie (Part C).
+- L4.7. The file's six layers set from what happens, and rent from land value (D6).
+- L4.8. Clicking and following in the viewer, with the reason shown (D8).
+
+Each of these steps is tested on Windows and Linux, built for the W65C816 with hcp65build, looked at in the city where
+there's something to see, and committed. Layer 1 is built whole, L1.1 to L1.9; the rest come as homes need them, then
+offices, then shops and food.
 
 Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in part, and 9 only in summary:
 
