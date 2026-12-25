@@ -1,5 +1,5 @@
 Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3)
-Next: paused by the user 2026-12-25, to be gone on with on their word. Homes: the rest of behaviour layer 4 that they need (ways through buildings are built, nobody walks them yet): what can be done where, households, and the people taken over from CCitySimulation, so that they can be watched at home; then offices
+Next: paused by the user 2026-12-25, to be gone on with on their word. Homes: the rest of behaviour layer 4 that they need (ways through buildings are built, nobody walks them yet): what can be done where, households, and the people taken over from CCitySimulation, so that they can be watched at home; then offices, shops and food, and works and the city's own
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -448,7 +448,7 @@ Layer 4, in SiberCityLib:
 
 Each of these steps is tested on Windows and Linux, built for the W65C816 with hcp65build, looked at in the city where
 there's something to see, and committed. Layer 1 is built whole, L1.1 to L1.9; the rest come as homes need them, then
-offices, then shops and food.
+offices, then shops and food, then works and the city's own.
 
 All that's in the four layers above is built by one of these steps (you asked, 2026-12-25). What's left for later is
 only what's said to be: rumour, growing older, weather (D10), power, water and data lines that fail (D11), and what's
@@ -501,6 +501,12 @@ The order (you, 2026-12-25)
   eating, washing, households and rent; offices bring work; shops and food bring prices and company.
 - Then a kind of building at a time, homes first: its rooms, what stands in them, the people and what they do there,
   from Parts B, C and D together. Each kind is finished and can be watched before the next is started.
+- The kinds, in order: homes; offices; shops, food and going out; and works and the city's own, which is the fourth
+  (you, 2026-12-25). The fourth is all that Part B lists under that name, from workshops and factories to the police
+  station, the hospital and the school, and nurseries, which had no place in the order either.
+- What comes with the fourth (mine): shifts round the clock; theft, fights, the police and the cells (L3.5); police
+  cars, ambulances and rubbish trucks parked where they belong (D5); and nurseries and schools with children in them
+  (L3.2).
 - It was started on your word on 2026-12-25, to be built through in this order without asking between steps.
 
 Part A: the viewer and the ground (decided 2026-12-25)
