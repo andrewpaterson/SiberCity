@@ -1,6 +1,6 @@
-Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
+Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; all of it is designed with the user and agreed, except the styles of each part of a person, which the user is to give
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies
+Waiting on the user: the word to start Part A; the styles of each part of a person;  what stands in each room; how many long and whole bodies
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -79,7 +79,7 @@ More kinds, suggested by me and all kept by you (2026-12-25):
 - In between: lobbies, stair and lift cores, corridors, open decks, light wells and courtyards, basements, bin rooms,
   plant rooms, roofs and fire escapes.
 
-How the inside shapes the outside (mine, to be agreed):
+How the inside shapes the outside (mine, agreed by you 2026-12-25):
 
 - Windows are where rooms want them, and machine rooms and warehouses have blank walls. A window is lit because somebody
   is in that room.
@@ -89,7 +89,7 @@ How the inside shapes the outside (mine, to be agreed):
 - What's on the roof is over what needs it: the lift's motor room over the lift, chillers over the machine room, flues
   over kitchens, a sign over a shop.
 
-What a room means (mine, to be agreed):
+What a room means (mine, agreed by you 2026-12-25):
 
 - A room is somebody's: a tenant's, a firm's or everybody's. The kind of home sets its rent, and the kind of desk goes
   with the rank of the job.
@@ -97,7 +97,7 @@ What a room means (mine, to be agreed):
   if there are needs for them: to be clean, to have company, to have fun.
 - A room lets some people in and not others, which is what a locked door and a guard's desk are for.
 
-What stands in each room (mine, suggested; to be agreed):
+What stands in each room (mine, agreed by you 2026-12-25):
 
 A kit that's in many rooms:
 
@@ -190,7 +190,7 @@ In between:
 - Basement: boiler, tanks, meters, scooters.
 - Roof: tanks, aerials, dishes, chillers.
 
-What follows from the list (mine, to be agreed):
+What follows from the list (mine, agreed by you 2026-12-25):
 
 - A thing is one of three sorts. It's used, and offers an act: a bed, a stool, a terminal. It holds things: a shelf, a
   locker, a fridge. Or it's only there: pipes, posters, cables.
@@ -230,7 +230,7 @@ What you've said:
 - There are two builds, a man's and a woman's.
 - A backpack is a part of its own.
 
-What that leads to (mine, to be agreed):
+What that leads to (mine, agreed by you 2026-12-25):
 
 - The same lower legs do for Split and for Long, and the same heads for all three.
 - Every part is painted for one walk, with the neck, the waist and the knees in the same places in each frame, so that
@@ -276,7 +276,7 @@ What you've said: every body style gets every pose, and the number of long bodie
 leaning against a wall, dawdling and running. Washing and using the toilet are things people do, so they have poses too,
 with a naked body and a head with nothing worn on it.
 
-How poses are made up (mine, to be agreed):
+How poses are made up (mine, agreed by you 2026-12-25):
 
 - Legs and arms are chosen separately. Legs: standing, leaning, walking, dawdling, running, sitting, crouching, lying.
   Arms: down, both hands forward at the waist, one hand up to the head, one arm reaching out, and hands in pockets (you,
@@ -304,7 +304,7 @@ How poses are made up (mine, to be agreed):
 - Two people talking, serving or handing over are two poses facing each other. Anything closer is a picture of the pair,
   and there are none yet.
 
-Washing and the toilet (mine, to be agreed):
+Washing and the toilet (mine, agreed by you 2026-12-25):
 
 - The naked body is painted for the purpose (you, 2026-12-25: "it's 48 pixels. It'll be fine"), one for each grown
   build, with shape and shading and no detail. It's a split body, so it costs what one more top and middle cost, and has
@@ -357,13 +357,13 @@ task to task, so whoever is looked at is where they should be.
 What kind of simulation it is (you, 2026-12-25): "It runs by itself, it's an ant farm". It's watched, and there's
 nothing to build, zone or win.
 
-What that leads to (mine, to be agreed):
+What that leads to (mine, agreed by you 2026-12-25):
 
 - The rules are there to keep lives going and to make them differ. Wages, rents and prices are set so that most people
   get by and some don't, and nothing has to balance as a game's would.
 - Watching needs things of its own: one person followed as they go about, and what they're doing and why (D8).
 
-How the levels work together (mine, to be agreed):
+How the levels work together (mine, agreed by you 2026-12-25):
 
 - A level chooses what the one below it does. Hunger chooses the task of eating, which chooses the next act.
 - A stronger want can break in on a task. Whoever is broken in on first finishes the act they're in and deals with what
@@ -371,7 +371,8 @@ How the levels work together (mine, to be agreed):
 - Avoiding someone is not only a task. It bends the others: another way round, another stall, or going home hungry.
 - People can hold things, so what's held is one more picture, at the hand.
 
-What to borrow from what others have written (mine, to be agreed; the numbers are the reading list's, below):
+What to borrow from what others have written (mine, agreed by you 2026-12-25; the numbers are the reading list's,
+below):
 
 - Acts are a short queue of steps. Each has a tidying up that's done if it's broken off, such as putting a thing down
   (6). What was half done stays in the world for someone to pick up again (1).
@@ -510,8 +511,7 @@ Children in what people do (mine, agreed by you 2026-12-25):
   the simulation keeps, the nine layers and the lots' and roads' fields, stays as it is until this is planned, and is
   then changed to suit.
 - D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
-- D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them (to be
-  agreed, as above).
+- D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them .
 
 Reading list, found 2026-12-25. 1 to 5 were read in full or nearly so, 6 to 8 in part, and 9 only in summary:
 
@@ -586,4 +586,4 @@ Generations
 Questions
 ---------
 
-None are open. What's still to be agreed is marked in each part.
+None are open.
