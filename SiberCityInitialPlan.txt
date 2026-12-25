@@ -570,9 +570,6 @@ Each has a default that has been built, so nothing waits for an answer.
   few libraries needed (BaseLib, StandardLib, SupportLib, WindowLib and what they need), smaller, but a change I make to
   a library has to be carried back by hand. (c) work in `D:\gameengine\SiberCity` against the shared CommonLibraries, as
   the other repositories do.
-- 2. The licence. The repository's LICENSE, made with it on GitHub, is the GPL; every other repository of yours is the
-  LGPL with the GPL beside it as COPYING. The sources' headers say GPL to match the file (built so). (a) change LICENSE
-  to the LGPL, add COPYING and change the headers, as the others are; (b) leave it GPL.
 - 5. How many pictures there are to paint: 2,183 with buildings and props, but 12 painted pieces do the outside walls and
   the ground of all of them. (a) keep them all, paint what is still plain by its pieces too, and let guides stand in for
   the rest (built so); (b) nothing indoors, so only outsides are painted, which gives up looking into buildings.
@@ -596,6 +593,8 @@ Each has a default that has been built, so nothing waits for an answer.
 Answered
 --------
 
+- The licence is the LGPL with the GPL beside it as COPYING, as in all your other repositories (you, 2026-12-25;
+  question 2). The sources' headers say so.
 - Painted pictures are kept in full colour and turned into each board's colours (you, 2026-12-24; question 4). It's done
   where a finished picture is read. The SFT65's 256 colours are fixed, 8 levels of red and green and 4 of blue; the
   HCP65 has a palette of its own (you, 2026-12-24), as its Video Board's colours are freely chosen.
