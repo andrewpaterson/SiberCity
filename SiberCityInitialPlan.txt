@@ -1,6 +1,4 @@
-Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the night's work, N1 to N12, built by 2026-12-25, and what it left missing or thin in the streets that day; the steps after it wait for the user
-Next: a level indicator beside the map, ground up to 14 m high, and a picture for each height of cliff, on the user's word; then a plan of its own for the indoors and how people behave
-Waiting on the user: the word to start on those
+Status: finished 2026-12-25 — closed by the user; all that was outstanding is in IndoorsPeopleAndBehaviourPlan.txt; built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the night's work, N1 to N12, built by 2026-12-25, and what it left missing or thin in the streets that day
 
 SiberCity Initial Plan
 ======================
@@ -567,25 +565,11 @@ over the map, not cells.
 - Decay and life: rust, peeling paint, cracked concrete, moss, weed, potted plant, tree trunk, leaves, planter box,
   water, canal wall, smog vent, fire in an oil drum.
 
-To build, from the answers (you, 2026-12-25)
---------------------------------------------
+What was left
+-------------
 
-None of it is started.
-
-- A level indicator beside the map: it shows how many of the city's levels are seen, and is dragged up and down to change
-  that. Page Up and Page Down stay (question 6).
-- Ground up to 14 m from its lowest to its highest; it's 3.5 m now. Lots will back onto walls of two metres or so
-  (question 9).
-- A picture for each height of cliff, so a low wall can be a different thing from a high one. A cliff is one 8 cell high
-  piece of wall repeated now, whose lowest part is hidden by the ground in front (question 8).
-- The indoors and how people behave are a plan of their own, not yet written. It takes in: how much of the indoors is
-  painted, and the indoor props (question 5); rooms, with doors and corridors (question 7); what the simulation keeps, the
-  layers and the lots' and roads' fields staying as they are until then (question 10); and the crowd.
-
-Questions
----------
-
-None are open.
+Everything outstanding went to IndoorsPeopleAndBehaviourPlan.txt when this was closed (you, 2026-12-25): the steps put
+off above, what the last questions' answers asked for (5 to 10), and the boards. Where this says later, look there.
 
 Answered
 --------

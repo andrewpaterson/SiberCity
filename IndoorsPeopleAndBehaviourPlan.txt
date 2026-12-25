@@ -1,0 +1,122 @@
+Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, the rest waits on the questions
+Next: A1, the level indicator, on the user's word
+Waiting on the user: the word to start Part A; questions 1 to 7
+
+SiberCity Indoors, People and Behaviour Plan
+============================================
+
+What it is
+----------
+
+- What goes on inside SiberCity's buildings, who its people are and what they do, and everything else that was
+  outstanding when the initial plan was closed (you, 2026-12-25).
+- What's built already, the sizes, the format of the file and what was settled about the look are in
+  SiberCityInitialPlan.txt. All of that still holds.
+- Parts A to D are this plan's own work. Parts E and F came with the rest and may become plans of their own when
+  they're reached.
+- Each step is built when you say so, and is tested on Windows and Linux and looked at in the city before it's
+  committed.
+
+What there is now
+-----------------
+
+- A storey is one open floor with a stair and a lift, and rows of one or two kinds of thing by the building's use:
+  desks, bunks, shelves, machines, mainframes, benches or crates. The inside is seen by leaving off the levels above.
+- Outside walls, ground, roofs, streets and vehicles are painted. Inside walls, floors and nearly all the furniture
+  aren't.
+- Up to 20,000 people live in the homes, walk to work in the morning and walk back later. At home or at work they
+  aren't anywhere: they go in at the door and are gone until they leave.
+- Power, water, data lines, traffic, pollution, crime and land value have a layer each in the file, and nothing sets
+  them. The generator fills in people and jobs.
+
+Part A: the viewer and the ground (decided 2026-12-25)
+------------------------------------------------------
+
+- A1. A level indicator beside the map. It shows how many of the city's 41 levels are seen, two to a storey, and is
+  dragged up and down to change that. Page Up and Page Down stay.
+- A2. Ground up to 14 m from its lowest to its highest; it's 3.5 m now. The generator takes any relief, so the work is
+  in what a hillier city shows: lots on walls of two metres or so, stairs or ramps where a door is cut off, and fewer
+  streets with overhead wires, as those hang only where the ground is level.
+- A3. A picture for each height of cliff, so a low wall can be a different thing from a high one. A cliff is one 8 cell
+  high piece of wall repeated now. Done after A2, which shows which heights there are to paint.
+
+Part B: indoors
+---------------
+
+- B1. Rooms (question 2). Storeys divided by the building's use, with inside walls, doors and corridors, so that every
+  room is reached from the stair and the lift. Tests walk to each one, as they walk up the stairs now.
+- B2. What stands in each kind of room, placed by the room and not in rows across the storey.
+- B3. A game cell with a wall on a near side has no props now, as the floor and the wall are one picture and a prop
+  would be drawn over the wall. Rooms make many more of those cells. Such a picture is cut into a back and a front, with
+  nothing painted again.
+- B4. Inside walls and floors painted, a few pieces for each kind of building, as was done outdoors.
+- B5. Indoor props: the desks, chairs, bunks, shelves and machines there are, painted, and new ones for the new rooms.
+  Bulky mid-70s electronics matter most here: terminals, mainframes, tape drives, printers. Made as the outdoor ones
+  were, from the models in `scripts/propmodels`, each painted from a guide for 1 generation.
+
+Part C: people
+--------------
+
+- C1. The crowd looked at again (question 1). There are five painted bodies in 30 colourings, standing and walking.
+- C2. What people need to be seen doing indoors: sitting at a desk, standing at a machine, lying in a bunk, sitting at a
+  counter. A new way to stand costs about 1 generation a facing, and a new body 5 or 6 in all.
+- C3. More kinds of people where the districts want them: uniforms, office clothes, children, the old (question 1).
+
+Part D: behaviour
+-----------------
+
+- D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
+- D2. A day with more in it than work: shops, food stalls, parks and visits, and some who work at night (question 3).
+- D3. People use the walkways and covered bridges between buildings. Nobody does yet.
+- D4. Buses stop at their stops, and people wait there, get on and get off.
+- D5. Police cars, ambulances and rubbish trucks parked where they belong.
+- D6. The simulation's rules (question 4): what sets each layer and what it changes. What the simulation keeps, the
+  nine layers and the lots' and roads' fields, stays as it is until this is planned, and is then changed to suit.
+- D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
+
+Part E: the city's layout
+-------------------------
+
+- E1. A river or canal, a railway and a raised motorway, each cut before the large blocks are (question 5). They move
+  every street, so the longer they're left the more is done again.
+- E2. The city's size will change later. It's a number in the file's header and nothing is built around it.
+
+Part F: the boards
+------------------
+
+These wait until you say; the work is on the PC for now. The SFT65 comes first, then the HCP65.
+
+- F1. The SFT65's lighter pictures, made from the full-colour ones by a tool with nothing painted twice.
+- F2. The HCP65's colours in the city's file, which has only the SFT65's.
+- F3. The runtime: regions read from the card and kept, areas drawn, people and animated props over them. `CityFormat.h`
+  is meant to compile on both sides, and only the PC's compiler has tried it.
+- F4. The simulation on the boards, and what it changes written back to the card.
+- F5. Blinking lights on the HCP65 by changing its palette.
+- F6. If the code that finds what's at a pixel, and what stands in front of a person, turns out general, it becomes an
+  isometric map class in SupportLib.
+
+Generations
+-----------
+
+53 of the first round's 2,500 are spent. Indoors and people are painted out of the rest of it (question 7).
+
+Questions
+---------
+
+The option recommended is (a).
+
+- 1. The crowd. You said it's part of this plan. What should change? (a) keep the five bodies and add more, for the
+  districts and for indoors; (b) something about the five is wrong, which you tell me; (c) both.
+- 2. How far rooms go. (a) each kind of building has a few layouts of its own: flats with a corridor and a room or two
+  each, offices with a machine room, hotels with rooms along a corridor, halls and works left open; (b) only corridors
+  and doors, with the space behind each door one open room; (c) every building laid out differently.
+- 3. What people do with a day. (a) work, home, shopping, eating and a visit to a park or a friend, and a night shift;
+  (b) work and home only, but seen indoors; (c) needs of their own, such as hunger and tiredness, which decide it.
+- 4. What kind of simulation the city is. (a) it runs by itself and you watch it, with the layers changing slowly;
+  (b) a game where the player builds and zones, as in SimCity, so the rules are about money and growth; (c) a game about
+  the people in it, with the city as its background.
+- 5. The river, the railway and the motorway. (a) decide now which are wanted and cut them before Part B, so that
+  nothing indoors is done twice; (b) leave them for later; (c) none of them.
+- 6. The order. (a) A, then B, C and D together, a kind of building at a time, homes first, so that each is finished and
+  can be looked at; (b) a part at a time, in the order they're written.
+- 7. The limit on generations. (a) what's left of the first round's 2,500; (b) a limit of its own for this plan.
