@@ -120,7 +120,7 @@ void TestPropLists(void)
 	SInt32Vec3		sPlace;
 	size			ui;
 
-	AssertSize(6, sizeof(SCityProp));
+	AssertSize(8, sizeof(SCityProp));
 	cPatterns.Init();
 	cGrid.Init(32, 32, &cPatterns);
 	FillTestGround(&cGrid, &cPatterns);

@@ -488,6 +488,8 @@ Part A: the viewer and the ground (decided 2026-12-25)
   outside is nearest its floor. Over 110 doors in a city are up to 2 m above the ground and have steps up to them, of
   four heights. Where the ground is higher than the floor there's a wall and no door. Fewer streets have overhead wires.
   MakeCity's report counts the walls, the steps and what's cut off.
+- Between them (done 2026-12-25; you): a prop's number is 16 bits and no longer 8, as 231 of the 256 were used and the
+  indoors needs many more. A prop is 8 bytes, 64 of them to a sector.
 - A3. A picture for each height of cliff, so a low wall can be a different thing from a high one. A cliff is one 8 cell
   high piece of wall repeated now. Done after A2, which shows which heights there are to paint.
 

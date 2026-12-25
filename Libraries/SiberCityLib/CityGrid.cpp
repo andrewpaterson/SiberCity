@@ -364,11 +364,12 @@ void CCityGrid::AddProp(int32 x, int32 y, int32 iLevel, SInt32Vec3 sFine, uint16
 	uint16			uiAt;
 
 	sProp.uiColumn = (uint8)GetRegionAndColumn(x, y, &psRegion);
-	sProp.uiProp = (uint8)uiProp;
+	sProp.uiProp = uiProp;
 	sProp.uiPlace = (uint8)(sFine.x | (sFine.y << PROP_PLACE_Y_SHIFT) | (uiTurn << PROP_TURN_SHIFT));
 	sProp.uiLevel = (uint8)iLevel;
 	sProp.uiHeight = (uint8)sFine.z;
 	sProp.uiState = 0;
+	sProp.uiPad = 0;
 
 	for (uiAt = FindColumnProp(psRegion->asProps.GetData(), (uint16)psRegion->asProps.NumElements(), sProp.uiColumn); uiAt < psRegion->asProps.NumElements(); uiAt++)
 	{

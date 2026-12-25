@@ -31,5 +31,4 @@ To add a prop or change one, from this folder:
 
 A new prop is only seen once it's in a table: `gasRoofGroups` or `gasGroundGroups` in `PropGroups.cpp`, or
 `gasPavementFittings` or `gasAlleyFittings` in `StreetFittings.cpp`. What hangs on a wall is put there by
-`BuildingFittings.cpp`, and its name goes in `HUNG` in `pictures.py`, as only two of its turns are seen. There's
-room for 256 props' parts in all.
+`BuildingFittings.cpp`, and its name goes in `HUNG` in `pictures.py`, as only two of its turns are seen.

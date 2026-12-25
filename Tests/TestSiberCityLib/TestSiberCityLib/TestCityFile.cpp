@@ -49,7 +49,7 @@ void TestCityFormatSizes(void)
 	AssertSize(32, sizeof(SCityLot));
 	AssertSize(16, sizeof(SCityNode));
 	AssertSize(16, sizeof(SCityEdge));
-	AssertSize(6, sizeof(SCityProp));
+	AssertSize(8, sizeof(SCityProp));
 	AssertSize(24, sizeof(SCityPropKind));
 	AssertSize(12, sizeof(SCityPropPicture));
 	AssertInt(PROP_LEVELS, PROP_CLASS_BLOCKS);
@@ -293,6 +293,7 @@ void TestCityFileBroken(void)
 	size					uiPicture;
 	SCityProp*				psProp;
 	uint16					uiProps;
+	uint16					uiProp;
 	uint8					uiOld;
 
 	cMaker.Init();
@@ -360,10 +361,10 @@ void TestCityFileBroken(void)
 		*auiBytes.Get(uiAt) = uiOld;
 	}
 	psProp = (SCityProp*)auiBytes.Get(auiPropTables[3][0]);
-	uiOld = psProp->uiProp;
-	psProp->uiProp = 255;
+	uiProp = psProp->uiProp;
+	psProp->uiProp = (uint16)(uiProp + 256);
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
-	psProp->uiProp = uiOld;
+	psProp->uiProp = uiProp;
 	psProp->uiLevel ^= 0x80;
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
 	psProp->uiLevel ^= 0x80;
