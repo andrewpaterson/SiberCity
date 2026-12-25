@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; which kinds of room; questions 5 to 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; questions 5 to 7
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -49,7 +49,7 @@ generated and means something, and at times it decides where a building's outer 
 - Homes: studio flats, single-room shacks, open-plan houses, and 70s and 80s houses divided into rooms.
 - Offices: open plan, closed plan, and management.
 
-More kinds, suggested (mine; you're choosing which, and more are to come):
+More kinds, suggested by me and all kept by you (2026-12-25):
 
 - Homes: capsule hotels of sleeping pods along a corridor with lockers and one washroom; bunk dormitories owned by an
   employer, the rent taken from the wages; shared flats with bedrooms off one kitchen; family flats of two or three
@@ -87,6 +87,109 @@ What a room means (mine, to be agreed):
 - A room offers what can be done in it, as a bed offers sleep. So laundrettes, bathhouses and bars are only worth having
   if there are needs for them: to be clean, to have company, to have fun.
 - A room lets some people in and not others, which is what a locked door and a guard's desk are for.
+
+What stands in each room (mine, suggested; to be agreed):
+
+A kit that's in many rooms:
+
+- To sleep on: mattress, single bed, double bed, bunk, sleeping pod, hospital bed.
+- To sit on: stool, chair, swivel chair, armchair, sofa, bench.
+- To work or eat at: table, desk, counter, workbench.
+- To keep things in: shelves, cupboard, wardrobe, locker, filing cabinet, safe, crate, drum.
+- Water: sink, toilet, shower, bath, washing machine, water heater.
+- Cooking: hot plate, cooker, fridge, rice cooker.
+- Mid-70s electronics: television in a wooden case, terminal with its keyboard, teletype, tape drive with two reels,
+  mainframe cabinet, disk drive the size of a washing machine, line printer, card reader, console of switches and lamps,
+  bank of monitors, hi-fi stack, radio, wall telephone, payphone, vending machine.
+- Light and air: strip light, desk lamp, bare bulb, neon sign, fan, air conditioner, radiator.
+- Clutter: bin, rubbish bags, cardboard boxes, cables, bottles, pot plant, posters, washing on a line.
+
+Homes:
+
+- Studio flat: bed, a kitchenette of hot plate, sink and small fridge, table and chair, television on a crate, wardrobe,
+  shower.
+- Single-room shack: mattress, hot plate, water drum, a crate for a table, bare bulb, radio.
+- Open-plan house: sofa and low table, hi-fi and a big television, kitchen island, dining table, bed on a platform,
+  plants.
+- Roomed house: a hall with coat hooks and the telephone; a living room with sofa, armchairs, television and sideboard;
+  a kitchen with cooker, fridge and table; bedrooms with bed, wardrobe and dressing table; a bathroom.
+- Capsule hotel: pods two high, lockers, shoe rack, a row of basins, vending machine, front desk.
+- Dormitory: bunks, lockers, one long table, a shared television, notice board.
+- Shared flat: a bed and a desk in each bedroom; a kitchen with one fridge and a table too small for everyone.
+- Family flat: as the roomed house but smaller, with a cot, and washing out on the deck.
+- Penthouse: big bed, bar, sunken sofa, a wall of screens, a terminal of its own, loungers on the terrace.
+- Roof shack or container: as the shack, with a water tank, an aerial and a generator.
+- Home over the shop: as the studio flat.
+- Squat: mattresses among the desks left behind, a fire drum, cables tapped from the corridor.
+- Caretaker's flat: bed, workbench, a board of keys, monitors, and the boiler next door.
+
+Offices:
+
+- Open plan: rows of desks with typewriters or terminals, swivel chairs, filing cabinets, low partitions, photocopier,
+  water cooler, wall clock.
+- Closed plan: a desk or two to a room, filing cabinet, coat stand, telephone.
+- Management: big desk, high-backed chair, two chairs facing it, sofa, drinks cabinet, a terminal of its own; a
+  secretary's room in front with a typewriter and an intercom; a boardroom with a long table and a screen.
+- Terminal pool: identical terminals in rows, and the supervisor's box with a console.
+- Machine room: mainframe cabinets, tape drives, disk drives, line printer, card reader, the operators' console, racks
+  of tapes, boxes of paper, floor tiles lifted with cables under them, chillers, gas cylinders for fires.
+- Reception: desk, turnstiles, sofa, plants, a board of who's on which floor, the guard's monitors.
+- Post room: pigeonholes, sorting table, trolley, a pneumatic tube station.
+- Archive: rolling shelves, boxes, microfiche reader.
+- Canteen: serving counter, trays, long tables, vending machines.
+- Meeting room: table, chairs, overhead projector.
+- Agency: desk, two chairs, safe, filing cabinet, blinds, a bottle in the drawer.
+- Telephone exchange: racks of switches, frames of cable, a test desk, a switchboard with cords.
+
+Shops, food and going out:
+
+- Noodle bar: counter and stools, wok range, pots, extractor hood, lit menu board, drinks fridge, small television.
+- Bar: counter and stools, shelves of bottles, booths, jukebox, pool table; a back room with a card table and a safe.
+- Corner shop: shelves, a counter with a till, cold cabinet, magazine rack; a stockroom of crates.
+- Market hall: stalls, crates, scales, hanging lamps.
+- Pawn shop: glass cases, a barred counter, shelves of sets, safe.
+- Repair shop: bench, gutted sets, oscilloscope, soldering iron, drawers of parts, televisions stacked up.
+- Laundrette: washers, dryers, bench, folding table, soap machine.
+- Bathhouse: lockers, benches, pools, showers, stools, sauna.
+- Barber's: chairs, mirrors, basin, waiting bench.
+- Arcade: game cabinets, pinball, table games, change machine.
+- Club: dance floor, a booth with reel decks, speaker stacks, bar, booths, lighting rig, cloakroom.
+- Karaoke: booths with a sofa, a screen and microphones.
+- Street clinic: couch, surgical chair, cabinet, a lamp on an arm, monitors, waiting chairs. Pharmacy: counter, drawers,
+  shelves.
+
+Works and the city's own:
+
+- Workshop: benches, lathe, drill, tool racks, welding set, bins of parts.
+- Factory floor: lines of machines, conveyor, presses, control cabinets, pallets, forklift; the foreman's office with a
+  desk, a window and the clocking-in machine.
+- Warehouse: racking, pallets, crates, forklift, scales, an office hut, the dock.
+- Depot: bays, a pit, fuel pump, tyre rack, parts store, mess room.
+- Police station: front desk, waiting bench, desks with typewriters, radio room, interview room, cells with a bunk,
+  evidence cage, lockers.
+- Hospital ward: beds with curtains, drip stands, monitors, nurses' station, trolley.
+- School: desks, blackboard, lockers.
+- Shrine: altar, candles, benches, offering box.
+- Substation: transformers, switchgear, control desk. Pump house: pumps, pipes, valves, gauges. Data exchange: racks,
+  cable trays, patch panels, a test terminal.
+
+In between:
+
+- Lobby: letterboxes, notice board, bench, payphone, vending machine.
+- Corridor: strip lights, fire hose, pipes.
+- Open deck: washing lines, bicycles, plants.
+- Basement: boiler, tanks, meters, scooters.
+- Roof: tanks, aerials, dishes, chillers.
+
+What follows from the list (mine, to be agreed):
+
+- A thing is one of three sorts. It's used, and offers an act: a bed, a stool, a terminal. It holds things: a shelf, a
+  locker, a fridge. Or it's only there: pipes, posters, cables.
+- Everything used is used in one of four ways: sitting, standing at it, lying, or sitting at a counter. Those are C3's
+  four, so the list needs no more shapes of person than were planned.
+- The list is about 190 kinds of thing, 64 of them in the kit. At 1 generation each that's about 190 of what's left.
+- A prop's number is 8 bits in the city's file, so there can be 256 kinds, and the outdoor ones are numbered already.
+  The number is likely to need widening; to be checked when the code is looked at.
 
 - B1. Rooms. Each kind of building is laid out from the rooms it needs, with inside walls, doors and corridors, so that
   every room is reached from the street. Where the rooms need it the outside follows. Tests walk to each room, as they
