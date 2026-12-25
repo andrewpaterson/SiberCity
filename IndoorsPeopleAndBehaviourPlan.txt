@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; all of it is designed with the user and agreed, except the styles of each part of a person, which the user is to give
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; how many long and whole bodies; whether clothes are items
+Waiting on the user: the word to start Part A; the styles of each part of a person; how many long and whole bodies; the kinds of item (layer 4)
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -233,6 +233,9 @@ Layer 3, in ProceduralLib: human behaviour
   - A theft moves money from one household to the other.
   - Whoever is hurt in a fight goes to a clinic.
   - There are no courts and no prison, and nobody leaves the city.
+- Clothes are items (you, 2026-12-25). Each top, middle, pair of lower legs, long or whole body, thing worn on the head
+  and pack that a person owns is an item. Dressing takes them from the wardrobe, what's been worn goes in the washing,
+  and the laundrette cleans it. So how a person looks changes from day to day within what they own.
 - Owning: an item is somebody's or a household's. Taking what isn't theirs is theft, and what's pawned is a real item.
   Money stays a number in the household's account.
 - What only people do: queue, pay, be served and talk; dress and undress; own a room and say who may come in (Part B);
