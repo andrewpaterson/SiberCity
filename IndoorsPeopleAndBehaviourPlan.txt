@@ -236,7 +236,15 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
   - Company: talk, a visit, a bar, a club.
   - Fun: television, an arcade, karaoke, and play for children.
   - Safety: home, a locked door, company, a lit street, a police officer in sight.
-- What sets safety here: the file's crime layer, the lamps and the hour. That layer comes from those who are crooked.
+- What sets safety here: the file's crime layer, the lamps and the hour.
+- What the file's nine layers do (you, 2026-12-25). Each is a number for every 14 m square:
+  - People and jobs: counted from where people live and work.
+  - Traffic: counted from the journeys that people and vehicles make.
+  - Crime: rises where a theft or a fight happens and fades with time. It lowers safety.
+  - Pollution: from works, traffic and the motorway. Those who live in it fall ill more often.
+  - Land value: higher where crime and pollution are low and a station is near. It sets the rent of the homes there,
+    with the kind of home.
+  - Power, water and data lines: every building is served, and nothing more is done with them until much later (D11).
 - The tasks as they are here (mine, agreed by you 2026-12-25), each a short list of acts:
   - Eating out: go to a noodle bar, a canteen or a stall, queue, pay, carry it to a seat, eat, and throw the rubbish
     away.
@@ -283,18 +291,17 @@ The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written 
 - D4. Buses stop at their stops, and people wait there, get on and get off.
 - D5. Police cars, ambulances and rubbish trucks parked where they belong.
 - D6. The simulation's rules, for a city that's watched and not played: what sets each of the file's layers and what it
-  changes. What the simulation keeps, the file's nine layers and the lots' and roads' fields, stays as it is until this
-  is planned, and is then changed to suit.
+  changes, as in layer 4 above. What the simulation keeps, the file's nine layers and the lots' and roads' fields, stays
+  as it is until this is planned, and is then changed to suit.
 - D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
 - D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them.
 - D9. People ride the railway between stations (E1).
+- D11. Power, water and data lines that fail, far off (you, 2026-12-25).
 - D10. Weather, far off (you, 2026-12-25). The reaction to rain stays in the design, so that the layers allow for it,
   and no weather is built until much later.
 
 What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
 
-- 7. Of the file's nine layers only crime has a job. What sets the others, such as power, water, traffic, pollution and
-  land value, and what they change for people, is D6 and isn't designed.
 - 8. There are no steps for building layers 1 to 3, and the order doesn't say when they're built. They're needed before
   the first kind of building has any behaviour.
 - 9. How someone without a post finds an empty one.
