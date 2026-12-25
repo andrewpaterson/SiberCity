@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layer 1 whole (L1.1 to L1.9); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3)
-Next: homes: as much of behaviour layers 2 to 4 as they need, so that people live in them and can be watched; then offices
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3)
+Next: homes: as much of behaviour layer 4 as they need, so that people live in them and can be watched; then offices
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -391,28 +391,37 @@ Layer 1, `Behaviour...` (built 2026-12-25; its page is ProceduralLib's `Docs/lib
   ticks, and every tick for those in view.
 - Tests: 6,668 checks in TestProceduralLib, on Windows and Linux. They pass on the W65C816's simulator as well.
 
-Layer 2, `Creature...`:
+Layer 2, `Creature...` (built 2026-12-25; it's on the same page):
 
-- L2.1. `SCreature`, about 24 bytes: seven needs, the age, four scales in a byte, home, family, the task and its step,
-  the reason.
+- L2.1. `SCreature`, 22 bytes: seven needs, the age, four scales in a byte, how late their day is, how many days they're
+  ill, and home. The task, its step and the reason are the step queue's, and family is ties.
 - L2.2. Safety, set from the world by the place, the hour and who's near, and never falling with time.
 - L2.3. `SCreatureTie`, 6 bytes and eight for each: who, the kind, the feeling, the reason and the day last met. Meeting
-  moves the feeling, and avoiding adds to distance in choosing.
+  moves the feeling, and avoiding adds to distance in choosing. Family is never dropped for want of room.
 - L2.4. The animal's tasks as a table; the young and near home; reactions; ill and hurt; how age changes the rates; how
-  the scales bend choosing.
-- Tests: a fixed world of a few creatures, a bed, food and a threat, run for a day twice and compared.
+  the scales bend choosing. Someone's night is by their age, and tiredness weighs much less by day, or they'd nap all
+  afternoon.
+- `CCreatureWorld` is the world with all of these in it. A baby does nothing for itself and is seen to by whoever is
+  grown, of its family and at home.
+- Tests: a street of six creatures lives four days, twice, and is compared; and one that's saved goes on as it would
+  have. They pass on the W65C816's simulator as well.
 
-Layer 3, `Person...`:
+Layer 3, `Person...` (as much as homes need built 2026-12-25):
 
-- L3.1. `SPerson` adds four scales, habits, likes, a post, a household and what's worn.
-- L3.2. `SPost`, with its room, rank, hours, wage and who holds it, and how strong a duty is for each person; shifts;
-  school and teens; pensions; minding children; finding a post.
-- L3.3. `SHousehold`: who's in it, its account, home, rent and debts. Weekly rent, the ladder, borrowing and pawning.
-- L3.4. Clothes as items that are owned; dressing; chores from what a home's holders lack.
+- L3.1. `SPerson`, 20 bytes, adds four scales, habits, a colour, a post, a household and what's worn. Built.
+- L3.2. `SPost`, with its place, hours, wage, dress, rank and who holds it, and how strong a duty is for each person;
+  school, and somebody taking a young child there and fetching them; pensions. Built. To come: finding a post and losing
+  one, shifts, teens about in groups, and nurseries.
+- L3.3. `SHousehold`: who's in it, its account, home, rent and debts. Weekly rent, the ladder, borrowing from a friend.
+  Built. To come: pawning and the moneylender. Four weeks owed moves a household down, and twelve weeks of the next
+  rung's rent saved moves it up.
+- L3.4. Clothes as items that are owned; dressing before going out, for work, for home and for bed; chores from what a
+  home's holders lack. Built. Someone's clothes are in two holders, what they own and what they've on.
 - L3.5. Theft and fights: who saw, reporting, the chase, held and let go.
-- L3.6. Habits and likes; the ties people add, and lending and debts between them; going to a clinic; the tasks people
-  add.
-- Tests: a fixed world of two households, a workplace and a shop, run for a week.
+- L3.6. Smoking, the ties people add, and lending and debts between them are built. To come: drinking and gambling,
+  going to a clinic, and the tasks that go with each kind of building.
+- Tests: a street of six homes, a school, a shop and somewhere to work, for five weeks. The family stays, one who can't
+  pay moves down and one who saves moves up. They pass on the W65C816's simulator as well.
 
 Layer 4, in SiberCityLib:
 
