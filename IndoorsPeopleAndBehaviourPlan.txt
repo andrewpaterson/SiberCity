@@ -283,7 +283,8 @@ Layer 4, in SiberCity: models of behaviour particular to SiberCity's code and la
 - Watching: one person is followed as they go about, and clicking on them says what they're doing and why, "going to
   work, hungry, avoiding Mira", with their marks beside it (D8).
 
-The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written yet (see what's open, below):
+The steps so far, all of them layer 4's. Steps for layers 1 to 3 are written when ProceduralLib has been read, and when
+they're built is in The order:
 
 - D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
 - D2. A day with more in it than work, which comes of the levels above and isn't one timetable for everybody.
@@ -302,8 +303,6 @@ The steps so far, all of them layer 4's. Steps for layers 1 to 3 aren't written 
 
 What's open in behaviour (found 2026-12-25 by checking this part against all that was said; each waits for you):
 
-- 8. There are no steps for building layers 1 to 3, and the order doesn't say when they're built. They're needed before
-  the first kind of building has any behaviour.
 - 9. How someone without a post finds an empty one.
 - 10. Things that hold things, such as a fridge or a locker (Part B), have no place in the layers, though chores come
   from what a household has run out of.
@@ -349,6 +348,10 @@ The order (you, 2026-12-25)
 
 - First the viewer and the ground: Part A.
 - Then the layout: the canal, the railway and the motorway, E1.
+- Then layer 1 of behaviour, whole, in ProceduralLib with its tests (you, 2026-12-25). It's small and knows nothing
+  about people.
+- Layers 2 and 3 grow with each kind of building, each addition with its tests (you, 2026-12-25): homes bring sleeping,
+  eating, washing, households and rent; offices bring work; shops and food bring prices and company.
 - Then a kind of building at a time, homes first: its rooms, what stands in them, the people and what they do there,
   from Parts B, C and D together. Each kind is finished and can be watched before the next is started.
 - Nothing is started until you say. This is still only being planned.
