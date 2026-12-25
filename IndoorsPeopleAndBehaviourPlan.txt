@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 6 and 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; question 7
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -28,6 +28,15 @@ What there is now
   aren't anywhere: they go in at the door and are gone until they leave.
 - Power, water, data lines, traffic, pollution, crime and land value have a layer each in the file, and nothing sets
   them. The generator fills in people and jobs.
+
+The order (you, 2026-12-25)
+--------------------------
+
+- First the viewer and the ground: Part A.
+- Then the layout: the canal, the railway and the motorway, E1.
+- Then a kind of building at a time, homes first: its rooms, what stands in them, the people and what they do there,
+  from Parts B, C and D together. Each kind is finished and can be watched before the next is started.
+- Nothing is started until you say. This is still only being planned.
 
 Part A: the viewer and the ground (decided 2026-12-25)
 ------------------------------------------------------
@@ -564,6 +573,4 @@ Questions
 
 The option recommended is (a).
 
-- 6. The order. (a) A, then B, C and D together, a kind of building at a time, homes first, so that each is finished and
-  can be looked at; (b) a part at a time, in the order they're written.
 - 7. The limit on generations. (a) what's left of the first round's 2,500; (b) a limit of its own for this plan.
