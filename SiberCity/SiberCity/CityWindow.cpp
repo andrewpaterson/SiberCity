@@ -45,14 +45,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityWindowTick.h"
 
 
-#define CITY_WINDOW_SEED_VARIABLE		"SIBERCITY_SEED"
-#define CITY_WINDOW_PLACE_VARIABLE		"SIBERCITY_PLACE"
-#define CITY_WINDOW_TIME_VARIABLE		"SIBERCITY_TIME"
-#define CITY_WINDOW_WHO_VARIABLE		"SIBERCITY_WHO"
-#define CITY_WINDOW_BOARD_VARIABLE		"SIBERCITY_BOARD"
-#define CITY_WINDOW_SNAPSHOT_VARIABLE	"SIBERCITY_SNAPSHOT"
-#define CITY_WINDOW_EXIT_VARIABLE		"SIBERCITY_EXIT"
-
 #define CITY_WINDOW_PICTURES			"../../Pictures"
 #define CITY_WINDOW_KEYS_TEXT			"Drag the map or the street, or cursor keys: another area.   The gauge, or Page Up, Page Down: levels.   F: follow.   Z: size.   M: map's colours.   C: board's.   N: new city.   Space: stop.   + and -: speed."
 
@@ -105,8 +97,10 @@ void CCityWindow::Init(void)
 	mbValid = false;
 	mbInputs = false;
 	mbExit = false;
+	mbSnapshotExit = false;
 	miSnapshotTicks = -1;
-	ReadEnvironment();
+	miStartWho = -1;
+	mszSnapshot.Init();
 
 	PostInit();
 }
@@ -114,47 +108,89 @@ void CCityWindow::Init(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The class's comment says what they are.  One it doesn't have, or that
+// has no value after it, does nothing.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::ReadEnvironment(void)
+void CCityWindow::ReadArguments(int argc, char* argv[])
 {
-	const char*	sz;
-	int			x;
-	int			y;
-	int			iLevels;
-	int			iRead;
+	const char*	szValue;
+	int			i;
 
-	sz = getenv(CITY_WINDOW_SEED_VARIABLE);
-	if (sz != NULL)
+	for (i = 1; i < argc; i++)
 	{
-		muiSeed = (uint32)strtoul(sz, NULL, 10);
-	}
-	sz = getenv(CITY_WINDOW_PLACE_VARIABLE);
-	if (sz != NULL)
-	{
-		iRead = sscanf(sz, "%d,%d,%d", &x, &y, &iLevels);
-		if (iRead >= 2)
+		if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_EXIT) == 0)
 		{
-			msMiddle.Init(x, y);
+			mbSnapshotExit = true;
 		}
-		if (iRead == 3)
+		else if (i + 1 < argc)
 		{
-			miLevels = iLevels;
+			szValue = argv[i + 1];
+			if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_SEED) == 0)
+			{
+				muiSeed = (uint32)strtoul(szValue, NULL, 10);
+			}
+			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_PLACE) == 0)
+			{
+				ReadPlace(szValue);
+			}
+			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_TIME) == 0)
+			{
+				ReadTime(szValue);
+			}
+			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_WHO) == 0)
+			{
+				miStartWho = atoi(szValue);
+			}
+			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_BOARD) == 0)
+			{
+				meColours = (strcmp(szValue, "SFT65") == 0) ? BD_SFT65 : ((strcmp(szValue, "HCP65") == 0) ? BD_HCP65 : BD_Max);
+			}
+			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_SNAPSHOT) == 0)
+			{
+				mszSnapshot.Set(szValue);
+				miSnapshotTicks = CITY_WINDOW_SNAPSHOT_TICKS;
+			}
 		}
 	}
-	sz = getenv(CITY_WINDOW_TIME_VARIABLE);
-	if ((sz != NULL) && (sscanf(sz, "%d:%d", &x, &y) == 2))
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ReadPlace(const char* szPlace)
+{
+	int		x;
+	int		y;
+	int		iLevels;
+	int		iRead;
+
+	iRead = sscanf(szPlace, "%d,%d,%d", &x, &y, &iLevels);
+	if (iRead >= 2)
 	{
-		miStartMinute = Greater(0, Lesser(x * 60 + y, SIMULATION_MINUTES_IN_DAY - 1));
+		msMiddle.Init(x, y);
 	}
-	sz = getenv(CITY_WINDOW_BOARD_VARIABLE);
-	if (sz != NULL)
+	if (iRead == 3)
 	{
-		meColours = (strcmp(sz, "SFT65") == 0) ? BD_SFT65 : ((strcmp(sz, "HCP65") == 0) ? BD_HCP65 : BD_Max);
+		miLevels = iLevels;
 	}
-	if (getenv(CITY_WINDOW_SNAPSHOT_VARIABLE) != NULL)
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ReadTime(const char* szTime)
+{
+	int		iHour;
+	int		iMinute;
+
+	if (sscanf(szTime, "%d:%d", &iHour, &iMinute) == 2)
 	{
-		miSnapshotTicks = CITY_WINDOW_SNAPSHOT_TICKS;
+		miStartMinute = Greater(0, Lesser(iHour * 60 + iMinute, SIMULATION_MINUTES_IN_DAY - 1));
 	}
 }
 
@@ -165,12 +201,13 @@ void CCityWindow::ReadEnvironment(void)
 // Run fails if anything here did.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
+bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[])
 {
 	Ptr<CFont>				pWhite;
 	Ptr<CClearCanvasDraw>	pBackground;
 	Ptr<CGridContainer>		pMain;
 
+	ReadArguments(argc, argv);
 	pBackground = OTMalloc<CClearCanvasDraw>(0);  //Coloured once there is a theme.
 	mpWindow = OTMalloc<CWindow>("SiberCity", pcNativeFactory, OTMalloc<CCityWindowTick>(this), pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
 	mpWindow->SetContinuous(miSnapshotTicks >= 0);  //Otherwise nothing is drawn but when an area is chosen or its people move.
@@ -230,9 +267,9 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		pMain->AddComponent(OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Icon)), CITY_WINDOW_KEYS_TEXT), 0, 3, 3, 1, 0, 0);
 		mpWindow->SetContainer(pMain);
 		MakeCity();
-		if (getenv(CITY_WINDOW_WHO_VARIABLE) != NULL)
+		if (miStartWho >= 0)
 		{
-			Choose((uint16)Lesser(atoi(getenv(CITY_WINDOW_WHO_VARIABLE)), (int32)mpSimulation->GetBehaviour()->NumWhos() - 1));
+			Choose((uint16)Lesser(miStartWho, (int32)mpSimulation->GetBehaviour()->NumWhos() - 1));
 			SetFollowing(true);
 			ShowPerson();
 		}
@@ -305,7 +342,10 @@ void CCityWindow::Class(void)
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
 	U_Bool(mbExit);
+	U_Bool(mbSnapshotExit);
 	U_Int32(miSnapshotTicks);
+	U_Int32(miStartWho);
+	U_String(mszSnapshot);
 }
 
 
@@ -325,6 +365,7 @@ void CCityWindow::Free(void)
 	mcMovers.Kill();
 	mcStore.Kill();
 	mcMaker.Kill();
+	mszSnapshot.Kill();
 }
 
 
@@ -1022,21 +1063,19 @@ void CCityWindow::SetSpeed(int32 iSpeed)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Counts the ticks down, then saves the window as SIBERCITY_SNAPSHOT's
-// file.  With SIBERCITY_EXIT the window then closes.
+// Counts the ticks down, then saves the window as --snapshot's file.
+// With --exit the window then closes.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::Snapshot(Ptr<CWindow> pWindow)
 {
 	CFileUtil		cFileUtil;
-	const char*		szFilename;
 
 	if (miSnapshotTicks == 0)
 	{
-		szFilename = getenv(CITY_WINDOW_SNAPSHOT_VARIABLE);
-		cFileUtil.TouchDir(szFilename, true);
-		SavePNG(pWindow->GetCanvas()->ReadPixels(), (char*)szFilename);
-		mbExit = mbExit || (getenv(CITY_WINDOW_EXIT_VARIABLE) != NULL);
+		cFileUtil.TouchDir(mszSnapshot.Text(), true);
+		SavePNG(pWindow->GetCanvas()->ReadPixels(), mszSnapshot.Text());
+		mbExit = mbExit || mbSnapshotExit;
 	}
 	miSnapshotTicks--;
 }
@@ -1079,7 +1118,7 @@ void KillCityWindowGlobals(void)
 // and input.  szInputDirectory has WinInputLib's XML device descriptions.
 //
 //////////////////////////////////////////////////////////////////////////
-bool RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
+bool RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[])
 {
 	Ptr<CCityWindow>	pWindow;
 	bool				bResult;
@@ -1089,7 +1128,7 @@ bool RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNative
 
 	pWindow = OTMalloc<CCityWindow>();
 	ORoot()->Add(pWindow);
-	bResult = pWindow->Setup(pcNativeFactory, pcNativeInput, szInputDirectory);
+	bResult = pWindow->Setup(pcNativeFactory, pcNativeInput, szInputDirectory, argc, argv);
 	bResult = bResult && pWindow->Run();
 	ORoot()->Remove(pWindow);
 	pWindow = NULL;

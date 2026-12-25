@@ -13,6 +13,8 @@
 #   cmake --build build/SiberCity
 #   cd SiberCity/SiberCity/SiberCity && ../../../build/SiberCity/SiberCity
 #
+# Its arguments are in CityWindow.h (CCityWindow): --snapshot <file> --exit saves a picture of its window and closes it.
+#
 # Add -DBASELIB_ASAN=ON for AddressSanitizer and LeakSanitizer.
 #
 # The targets are read from SiberCity.sln (codaphela_solution): the libraries its GCC-x64 rows build, each one's sources

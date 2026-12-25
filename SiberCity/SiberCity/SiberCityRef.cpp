@@ -37,11 +37,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 // SiberCity on the reference screen, drawn into memory with nothing on any
 // display: for looking at what it draws where there's no screen, with
-// SIBERCITY_SNAPSHOT=file and SIBERCITY_EXIT (see CCityWindow).  Run from
+// --snapshot <file> and --exit (see CCityWindow).  Run from
 // the SiberCity/SiberCity directory, as on a screen.
 //
 //////////////////////////////////////////////////////////////////////////
-int __cdecl main(void)
+int __cdecl main(int argc, char* argv[])
 {
 	bool	bResult;
 
@@ -59,7 +59,7 @@ int __cdecl main(void)
 		pNativeFactory->SetScreenArea(&cScreen);
 
 		cRefInput.Init();
-		bResult = RunCityWindow(&pNativeFactory, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml");
+		bResult = RunCityWindow(&pNativeFactory, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml", argc, argv);
 		cRefInput.Kill();
 
 		ORoot()->Remove(pNativeFactory);

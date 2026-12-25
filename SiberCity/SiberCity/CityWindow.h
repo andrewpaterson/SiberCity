@@ -47,11 +47,19 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_LEVELS_WIDTH	22
 #define CITY_WINDOW_AREA_WIDTH		640
 #define CITY_WINDOW_AREA_HEIGHT		480
-#define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before SIBERCITY_SNAPSHOT's picture is saved, so everything has been drawn.
+#define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before --snapshot's picture is saved, so everything has been drawn.
 
 
 #define CITY_WINDOW_FASTEST			16		//Times the speed people walk at.
 #define CITY_WINDOW_START_MINUTE	480		//Of the day: eight in the morning, with most people on their way to work.
+
+#define CITY_WINDOW_ARGUMENT_SEED		"--seed"		//The city's seed.
+#define CITY_WINDOW_ARGUMENT_PLACE		"--place"		//"x,y" or "x,y,levels": the area to begin with.
+#define CITY_WINDOW_ARGUMENT_TIME		"--time"		//"hour:minute": when to begin.
+#define CITY_WINDOW_ARGUMENT_WHO		"--who"			//The number of someone to follow.
+#define CITY_WINDOW_ARGUMENT_BOARD		"--board"		//SFT65 or HCP65: whose colours to begin with.
+#define CITY_WINDOW_ARGUMENT_SNAPSHOT	"--snapshot"	//A file the window is saved to as a PNG.
+#define CITY_WINDOW_ARGUMENT_EXIT		"--exit"		//The window closes once the snapshot is saved.
 
 
 //A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen, with the people
@@ -68,11 +76,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //who they are under that.  F follows them, which keeps them in the middle and shows the storey they're on whenever they
 //go into a building or up in one, until the area's moved by hand or F is pressed again.
 //
-//From the environment: SIBERCITY_SEED, the city's seed; SIBERCITY_PLACE, "x,y" or "x,y,levels", the area to begin with;
-//SIBERCITY_TIME, "hour:minute", when to begin; SIBERCITY_WHO, someone's number, to follow; SIBERCITY_BOARD, SFT65 or
-//HCP65, whose colours to begin with;
-//SIBERCITY_SNAPSHOT=file saves the window as a PNG there, and SIBERCITY_EXIT then closes it, which is how it's looked at
-//on the reference screen (SiberCityRef).  The finished pictures are read from Pictures in the repository.
+//Its arguments: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with; --time, "hour:minute",
+//when to begin; --who, someone's number, to follow; --board, SFT65 or HCP65, whose colours to begin with; --snapshot
+//<file> saves the window as a PNG there, and --exit then closes it, which is how it's looked at on the reference screen
+//(SiberCityRef).  The finished pictures are read from Pictures in the repository.
 class CCityWindow : public CObject
 {
 CONSTRUCTABLE(CCityWindow);
@@ -124,11 +131,14 @@ protected:
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
 	bool						mbExit;			//The window stops at the next tick.
+	bool						mbSnapshotExit;	//The window stops once the snapshot is saved.
 	int32						miSnapshotTicks;	//-1 if no snapshot is to be saved.
+	int32						miStartWho;		//--who's, or -1.
+	CChars						mszSnapshot;	//--snapshot's file, or empty.
 
 public:
 	void	Init(void);
-	bool	Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
+	bool	Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[]);
 	void	Class(void) override;
 	void	Free(void) override;
 
@@ -150,7 +160,9 @@ public:
 	void	KeyDown(SComponentInputEvent* psEvent);
 
 protected:
-	void	ReadEnvironment(void);
+	void	ReadArguments(int argc, char* argv[]);
+	void	ReadPlace(const char* szPlace);
+	void	ReadTime(const char* szTime);
 	void	MakeCity(void);
 	void	ShowArea(void);
 	void	StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);
@@ -175,7 +187,7 @@ protected:
 
 void	InitCityWindowGlobals(void);
 void	KillCityWindowGlobals(void);
-bool	RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
+bool	RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[]);
 
 
 #endif // __CITY_WINDOW_H__
