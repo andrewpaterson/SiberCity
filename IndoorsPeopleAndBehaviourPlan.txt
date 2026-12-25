@@ -1,6 +1,6 @@
-Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; all of it is designed with the user and agreed, except the styles of each part of a person, which the user is to give
+Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; all of it is designed with the user and agreed
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person
+Waiting on the user: the word to start Part A
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -562,7 +562,18 @@ What you've said:
   - Split: the top with the arms, the middle down to the knees, and the lower legs with what's on the feet.
   - Long: the body with the arms down to the knees in one picture, for dresses, trench coats and such, and the lower
     legs.
-- There are several styles of each, which you'll come to.
+- The styles of each (mine, agreed by you 2026-12-25; more can be added to any part later):
+  - Heads, twelve: bare with short hair, long hair, a shaved head, a mohawk, a hood, a cap, a visor, goggles pushed up,
+    a headset, a gas mask, a helmet, and a scarf or wrap.
+  - Tops, six: a padded jacket, a vest over a shirt, a hooded top, a work shirt with rolled sleeves, a suit jacket, and
+    a sleeveless top with a cyber arm.
+  - Middles, six: cargo trousers, slim trousers, suit trousers, shorts, a skirt, and patched work trousers with knee
+    pads.
+  - Lower legs, five: heavy boots, trainers, shoes, tall strapped boots, and sandals.
+  - Long bodies, three: a trench coat, a dress, and a robe or lab coat.
+  - Whole bodies, two: a boiler suit, and a uniform or armour.
+  - Packs, five: a rucksack, a radio pack with an aerial, a courier's box, a tool roll, and a baby's sling worn in
+    front.
 - There are two builds, a man's and a woman's.
 - A backpack is a part of its own.
 
@@ -664,7 +675,7 @@ What every style having every pose costs (mine):
   Whole: a boiler suit, and a uniform or armour. That's ten bodies of twenty-four poses.
 
 - C1. The parts, their places in each frame and how a person is put together, built with the five people cut up.
-- C2. More of each part, in the styles you'll give.
+- C2. More of each part, in the styles above.
 - C3. The poses below, for every style of body. Heads go on as they are where they're upright.
 
 Part E: the city's layout
