@@ -105,8 +105,27 @@ Part D: behaviour (the existing one is thrown away and designed again: you, 2026
 What there is, a walk to work and a walk home, goes on in the viewer until there's something in its place. How the new
 one works is still to be designed with you. What it's to take in, from before:
 
+What you've said: people do things, and many levels drive what they do, from "I'm going from x to y" and "I need to put
+this down", through "I'm hungry" or "I'm tired" and must eat or sleep, to "I need to work to pay the rent" and "I need to
+avoid that person, for some reason".
+
+How I read that (mine, to be agreed), the quickest level first:
+
+- Acts, in seconds: walk there, pick up, put down, sit, open a door, wait for the lift. Each is something to be seen.
+- Tasks, in minutes: acts in order that get one thing done. To eat is to go to a stall, queue, pay, carry it to a seat,
+  eat and throw the rubbish away.
+- Needs, in hours: hunger and tiredness, that grow until something is done about them.
+- Duties, in days: a shift to work, the rent to pay, and so money, wages and prices.
+- Ties, for as long as they last: friends, family, debts, and people to avoid, each with a reason.
+
+- A level chooses what the one below it does. Hunger chooses the task of eating, which chooses the next act.
+- A stronger want can break in on a task. Whoever is broken in on first finishes the act they're in and deals with what
+  they're carrying: that's "I need to put this down".
+- Avoiding someone is not only a task. It bends the others: another way round, another stall, or going home hungry.
+- People can hold things, so what's held is one more picture, at the hand.
+
 - D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
-- D2. A day with more in it than work (question 3).
+- D2. A day with more in it than work, which comes of the levels above and isn't a timetable.
 - D3. People use the walkways and covered bridges between buildings. Nobody does yet.
 - D4. Buses stop at their stops, and people wait there, get on and get off.
 - D5. Police cars, ambulances and rubbish trucks parked where they belong.
@@ -148,8 +167,9 @@ The option recommended is (a).
 - 2. How far rooms go. (a) each kind of building has a few layouts of its own: flats with a corridor and a room or two
   each, offices with a machine room, hotels with rooms along a corridor, halls and works left open; (b) only corridors
   and doors, with the space behind each door one open room; (c) every building laid out differently.
-- 3. What people do with a day. (a) work, home, shopping, eating and a visit to a park or a friend, and a night shift;
-  (b) work and home only, but seen indoors; (c) needs of their own, such as hunger and tiredness, which decide it.
+- 3. Who has all of this. (a) everyone, always, but acts are only worked out for those who can be seen, and the rest go
+  from task to task, so whoever you look at is where they should be; (b) a cast of a few hundred in full, and a crowd
+  round them that only walks about; (c) everyone, down to each act, whether seen or not.
 - 4. What kind of simulation the city is. (a) it runs by itself and you watch it, with the layers changing slowly;
   (b) a game where the player builds and zones, as in SimCity, so the rules are about money and growth; (c) a game about
   the people in it, with the city as its background.
