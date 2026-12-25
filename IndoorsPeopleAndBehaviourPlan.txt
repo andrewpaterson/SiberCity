@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; what stands in each room; how many long and whole bodies; questions 5 to 8
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -244,15 +244,18 @@ Tried 2026-12-25 with the five there are, cut straight across at the neck, waist
 
 Poses (being designed, 2026-12-25):
 
-What you've said: every body style gets every pose, and the number of long bodies is kept down.
+What you've said: every body style gets every pose, and the number of long bodies is kept down. There are poses for
+leaning against a wall, dawdling and running. Washing and using the toilet are things people do, so they have poses too,
+with a naked body and a head with nothing worn on it.
 
 How poses are made up (mine, to be agreed):
 
-- Legs and arms are chosen separately. Legs: standing, walking, sitting, crouching, lying. Arms: down, both hands
-  forward at the waist, one hand up to the head, one arm reaching out.
-- The poses are the fourteen pairs that mean something: standing with each of the four arms; walking with arms down,
-  hands forward or a hand to the head; sitting with each of the four; crouching with hands forward or reaching; and
-  lying.
+- Legs and arms are chosen separately. Legs: standing, leaning, walking, dawdling, running, sitting, crouching, lying.
+  Arms: down, both hands forward at the waist, one hand up to the head, one arm reaching out.
+- The poses are the twenty pairs that mean something: standing with each of the four arms; leaning with arms down or a
+  hand to the head; walking with arms down, hands forward or a hand to the head; dawdling with arms down or a hand to
+  the head; running with arms down or hands forward; sitting with each of the four; crouching with hands forward or
+  reaching; and lying.
 - What they're for:
   - Arms down: walking, with a bag at the hand or without; waiting, queueing, riding the lift; talking; watching
     television, resting.
@@ -260,20 +263,36 @@ How poses are made up (mine, to be agreed):
     bench, a machine or a cooker, standing; mending something low, crouching.
   - Hand to the head: eating, drinking, smoking, on the telephone; sitting, standing or walking.
   - Reaching: paying, handing over, pressing a button, opening a door; picking up and putting down, crouching.
-  - Lying: asleep, which is mostly a head and a blanket. In a pod nothing shows.
+    - Lying: asleep, which is mostly a head and a blanket. In a pod nothing shows.
+  - Leaning: against a wall, waiting, smoking, watching the street.
+  - Dawdling: nowhere to be, or putting off getting there.
+  - Running: late, caught in the rain, or getting away, which is what most reactions come to.
 - A head is moved and not painted again: down for asleep at a desk, bobbing for talk, tipped to look down.
-- Dancing and fighting are the arms changed in turn. Washing and the toilet are behind a door or a curtain.
+- Dancing and fighting are the arms changed in turn.
+- A fifth arm, hands in pockets, would suit leaning and dawdling. Suggested, and not counted in the twenty.
 - One sitting pose does for a stool, a chair and a sofa, and is placed by what's sat on.
 - Two people talking, serving or handing over are two poses facing each other. Anything closer is a picture of the pair,
   and there are none yet.
 
+Washing and the toilet (mine, to be agreed):
+
+- The naked body is a plain close-fitting split body, one for each build, drawn with its cloth in the person's own skin
+  colour. Nothing more is painted on it, and at this size nothing more would show. It has every pose, as any split body
+  has.
+- Each person has a head with only their hair, for washing and for sleeping.
+- Shower: standing, a hand to the head. Bathhouse stool: sitting, hands forward. Bath or pool: sitting, hidden to the
+  chest by the water. Sink: standing, hands forward, dressed.
+- A towel is a middle, worn over the naked body between the locker and the water.
+- Toilet: sitting, dressed as they are. At a urinal: standing with hands forward, back to the room.
+- Undressing and dressing are reaching at a locker, a hook or a pile on the floor, which then holds the clothes.
+
 What every style having every pose costs (mine):
 
 - A split body gets the poses from its parts. A top is painted for each of the four arms and a middle for each of the
-  five legs, with the walk's frames for arms down and for walking legs. Any top goes with any middle, so six of each
-  make thirty-six bodies.
-- A long or a whole body is painted for each of the fourteen poses, and for each frame of the walk in the three that
-  walk. That's about half as many pictures again as a top and a middle together, and it makes one body where they make a
+  eight legs, with frames for arms that swing and for legs that walk, dawdle or run. Any top goes with any middle, so
+  six of each make thirty-six bodies.
+- A long or a whole body is painted for each of the twenty poses, and for each frame in the seven that walk, dawdle or
+  run. That's about half as many pictures again as a top and a middle together, and it makes one body where they make a
   share of thirty-six. So there are few of them.
 
 - C1. The parts, their places in each frame and how a person is put together, built with the five people cut up.
@@ -413,3 +432,6 @@ The option recommended is (a).
 - 6. The order. (a) A, then B, C and D together, a kind of building at a time, homes first, so that each is finished and
   can be looked at; (b) a part at a time, in the order they're written.
 - 7. The limit on generations. (a) what's left of the first round's 2,500; (b) a limit of its own for this plan.
+- 8. Children. A school and a cot are among the rooms, and both builds are grown. (a) none for now: the school teaches
+  grown people and the cot goes; (b) one child's build, with few styles and never a naked body; (c) children are there
+  but aren't seen.
