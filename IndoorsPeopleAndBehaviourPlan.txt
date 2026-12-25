@@ -1,6 +1,6 @@
 Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; Part A is decided, people and behaviour are being designed with the user
 Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; questions 2 and 5 to 7
+Waiting on the user: the word to start Part A; the styles of each part of a person; what's marked as to be agreed in Parts C and D; which kinds of room; questions 5 to 7
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -43,8 +43,54 @@ Part A: the viewer and the ground (decided 2026-12-25)
 Part B: indoors
 ---------------
 
-- B1. Rooms (question 2). Storeys divided by the building's use, with inside walls, doors and corridors, so that every
-  room is reached from the stair and the lift. Tests walk to each one, as they walk up the stairs now.
+What you've said (2026-12-25): this is why people's pictures, behaviour and indoors are one plan. The indoors is fully
+generated and means something, and at times it decides where a building's outer structure goes. The kinds so far, yours:
+
+- Homes: studio flats, single-room shacks, open-plan houses, and 70s and 80s houses divided into rooms.
+- Offices: open plan, closed plan, and management.
+
+More kinds, suggested (mine; you're choosing which, and more are to come):
+
+- Homes: capsule hotels of sleeping pods along a corridor with lockers and one washroom; bunk dormitories owned by an
+  employer, the rent taken from the wages; shared flats with bedrooms off one kitchen; family flats of two or three
+  bedrooms, off an inside corridor or an open deck; penthouses with a lift lobby of their own and a terrace; shacks and
+  stacked containers on other buildings' roofs; a home over its shop with a stair between; squats on empty office
+  floors; a caretaker's flat by the bins and the boiler.
+- Offices: a terminal pool with a supervisor's glass box; a machine room with mainframes on a raised floor, a tape
+  library, a printer room, an operators' desk and chillers; reception with a guard's desk; post room, archive, canteen,
+  meeting rooms and toilets; one-room agencies over shops, as a fixer's, a lawyer's or a moneylender's; a telephone
+  exchange.
+- Shops, food and going out: a noodle bar with a counter, stools and a kitchen behind; a bar with a back room; a corner
+  shop with a stockroom; a market hall of stalls; a pawn shop; a repair shop with a bench of gutted sets; a laundrette,
+  a bathhouse and a barber's; an arcade of cabinets, a club and karaoke booths; a street clinic and a pharmacy.
+- Works and the city's own: workshops; a factory floor with a foreman's office looking down on it; a warehouse with a
+  loading dock and a yard; depots for buses, police cars, ambulances and rubbish trucks (D5); a police station with a
+  front desk and cells; a hospital ward; a school; a shrine; substations, pump houses and data exchanges, where power,
+  water and data come from.
+- In between: lobbies, stair and lift cores, corridors, open decks, light wells and courtyards, basements, bin rooms,
+  plant rooms, roofs and fire escapes.
+
+How the inside shapes the outside (mine, to be agreed):
+
+- Windows are where rooms want them, and machine rooms and warehouses have blank walls. A window is lit because somebody
+  is in that room.
+- Doors are where the inside needs them: the front door at the lobby, a back door at the kitchen, a dock at the stores.
+- The shape follows the rooms: a light well in a deep block, a set-back for a terrace, open decks and outside stairs
+  along a wall.
+- What's on the roof is over what needs it: the lift's motor room over the lift, chillers over the machine room, flues
+  over kitchens, a sign over a shop.
+
+What a room means (mine, to be agreed):
+
+- A room is somebody's: a tenant's, a firm's or everybody's. The kind of home sets its rent, and the kind of desk goes
+  with the rank of the job.
+- A room offers what can be done in it, as a bed offers sleep. So laundrettes, bathhouses and bars are only worth having
+  if there are needs for them: to be clean, to have company, to have fun.
+- A room lets some people in and not others, which is what a locked door and a guard's desk are for.
+
+- B1. Rooms. Each kind of building is laid out from the rooms it needs, with inside walls, doors and corridors, so that
+  every room is reached from the street. Where the rooms need it the outside follows. Tests walk to each room, as they
+  walk up the stairs now.
 - B2. What stands in each kind of room, placed by the room and not in rows across the storey.
 - B3. A game cell with a wall on a near side has no props now, as the floor and the wall are one picture and a prop
   would be drawn over the wall. Rooms make many more of those cells. Such a picture is cut into a back and a front, with
@@ -227,9 +273,6 @@ Questions
 
 The option recommended is (a).
 
-- 2. How far rooms go. (a) each kind of building has a few layouts of its own: flats with a corridor and a room or two
-  each, offices with a machine room, hotels with rooms along a corridor, halls and works left open; (b) only corridors
-  and doors, with the space behind each door one open room; (c) every building laid out differently.
 - 5. The river, the railway and the motorway. (a) decide now which are wanted and cut them before Part B, so that
   nothing indoors is done twice; (b) leave them for later; (c) none of them.
 - 6. The order. (a) A, then B, C and D together, a kind of building at a time, homes first, so that each is finished and
