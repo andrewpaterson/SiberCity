@@ -14,8 +14,8 @@ What it is
   SiberCityInitialPlan.txt. All of that still holds.
 - Parts A to D are this plan's own work. Parts E and F came with the rest and may become plans of their own when
   they're reached.
-- Part D, behaviour, is first in the file and is in four layers (you, 2026-12-25). The parts keep their letters, so that
-  what refers to a step still finds it.
+- Part D, behaviour, is first in the file and is in four layers (you, 2026-12-25). The others follow in the order
+  they're worked in: A, E, B, C, F. The parts keep their letters, so that what refers to a step still finds it.
 - Each step is built when you say so, and is tested on Windows and Linux and looked at in the city before it's
   committed.
 
@@ -316,9 +316,10 @@ they're built is in The order:
 - D4. Buses stop at their stops, and people wait there, get on and get off.
 - D5. Police cars, ambulances and rubbish trucks parked where they belong.
 - D6. The simulation's rules, for a city that's watched and not played: what sets each of the file's layers and what it
-  changes, as in layer 4 above. What the simulation keeps, the file's nine layers and the lots' and roads' fields, stays
-  as it is until this is planned, and is then changed to suit.
-- D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation is planned.
+  changes, as in layer 4 above. What the simulation keeps, the file's nine layers and the lots' and roads' fields, is
+  changed to suit when this is built.
+- D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation was planned, and is
+  worked out with F4.
 - D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them.
 - D9. People ride the railway between stations (E1).
 - D11. Power, water and data lines that fail, far off (you, 2026-12-25).
@@ -385,6 +386,27 @@ Part A: the viewer and the ground (decided 2026-12-25)
 - A3. A picture for each height of cliff, so a low wall can be a different thing from a high one. A cliff is one 8 cell
   high piece of wall repeated now. Done after A2, which shows which heights there are to paint.
 
+Part E: the city's layout
+-------------------------
+
+- E1. A canal, a railway and a raised motorway, all three (you, 2026-12-25), each cut before the large blocks
+  are and before anything indoors is started, as they move every street.
+
+What each is (mine, agreed by you 2026-12-25):
+
+- The railway is raised on a viaduct between the buildings, with three or four stations whose platforms are above the
+  street and reached by stairs. Trains run both ways and keep to the left. People ride between stations to a job that's
+  far off, and nobody comes from outside the city yet. The arches under it hold workshops and stalls.
+- The water is a canal with concrete banks (you, 2026-12-25), which suits the grid and the look. Rivers come much later.
+  It has road bridges and footbridges, a dock with warehouses and cranes, and barges tied up.
+- Water has to be level, and the ground is to rise and fall by 14 m (A2). So the canal runs along the lowest ground, or
+  has locks.
+- The motorway is raised on piers, with slip roads down to the streets in two places. Nobody walks on it. Under it are
+  shacks, stalls, depots and parked vehicles.
+- Where they cross, the railway goes over the canal and the motorway over both.
+- E2. The city's size will change later. It's a number in the file's header and nothing is built around it.
+- E3. Rivers, much later (you, 2026-12-25).
+
 Part B: indoors
 ---------------
 
@@ -410,8 +432,8 @@ More kinds, suggested by me and all kept by you (2026-12-25):
   a bathhouse and a barber's; an arcade of cabinets, a club and karaoke booths; a street clinic and a pharmacy.
 - Works and the city's own: workshops; a factory floor with a foreman's office looking down on it; a warehouse with a
   loading dock and a yard; depots for buses, police cars, ambulances and rubbish trucks (D5); a police station with a
-  front desk and cells; a hospital ward; a school; a shrine; substations, pump houses and data exchanges, where power,
-  water and data come from.
+  front desk and cells; an employment office; a hospital ward; a school; a shrine; substations, pump houses and data
+  exchanges, where power, water and data come from.
 - In between: lobbies, stair and lift cores, corridors, open decks, light wells and courtyards, basements, bin rooms,
   plant rooms, roofs and fire escapes.
 
@@ -529,7 +551,8 @@ In between:
 What follows from the list (mine, agreed by you 2026-12-25):
 
 - A thing is one of three sorts. It's used, and offers an act: a bed, a stool, a terminal. It holds things: a shelf, a
-  locker, a fridge. Or it's only there: pipes, posters, cables.
+  locker, a fridge; what it holds are items, each a thing of its own (Part D, layer 1). Or it's only there: pipes,
+  posters, cables.
 - Everything used is used in one of the poses in Part C, so the list needs no shapes of person beyond those.
 - The list is about 190 kinds of thing, 64 of them in the kit. At 1 generation each that's about 190 of what's left.
 - A prop's number is 8 bits in the city's file, so there can be 256 kinds, and the outdoor ones are numbered already.
@@ -547,8 +570,8 @@ What follows from the list (mine, agreed by you 2026-12-25):
   Bulky mid-70s electronics matter most here: terminals, mainframes, tape drives, printers. Made as the outdoor ones
   were, from the models in `scripts/propmodels`, each painted from a guide for 1 generation.
 
-Part C: people, the star of the project (you, 2026-12-25; being designed)
--------------------------------------------------------------------------
+Part C: people, the star of the project (you, 2026-12-25)
+---------------------------------------------------------
 
 The five there are now are great, and people are what this project is about. A person stops being one picture and is put
 together from several, so that a few of each kind make a great many people.
@@ -562,19 +585,8 @@ What you've said:
   - Split: the top with the arms, the middle down to the knees, and the lower legs with what's on the feet.
   - Long: the body with the arms down to the knees in one picture, for dresses, trench coats and such, and the lower
     legs.
-- The styles of each (mine, agreed by you 2026-12-25; more can be added to any part later):
-  - Heads, twelve: bare with short hair, long hair, a shaved head, a mohawk, a hood, a cap, a visor, goggles pushed up,
-    a headset, a gas mask, a helmet, and a scarf or wrap.
-  - Tops, six: a padded jacket, a vest over a shirt, a hooded top, a work shirt with rolled sleeves, a suit jacket, and
-    a sleeveless top with a cyber arm.
-  - Middles, six: cargo trousers, slim trousers, suit trousers, shorts, a skirt, and patched work trousers with knee
-    pads.
-  - Lower legs, five: heavy boots, trainers, shoes, tall strapped boots, and sandals.
-  - Long bodies, three: a trench coat, a dress, and a robe or lab coat.
-  - Whole bodies, two: a boiler suit, and a uniform or armour.
-  - Packs, five: a rucksack, a radio pack with an aerial, a courier's box, a tool roll, and a baby's sling worn in
-    front.
-- There are two builds, a man's and a woman's.
+- There are several styles of each.
+- There are two builds, a man's and a woman's. A young child's is a third (Ages, below).
 - A backpack is a part of its own.
 
 What that leads to (mine, agreed by you 2026-12-25):
@@ -588,7 +600,23 @@ What that leads to (mine, agreed by you 2026-12-25):
   pack is over the body seen from behind, and under it seen from the front.
 - A part is painted in set colours, so that which of it is hair, skin, cloth or light is known and isn't guessed from
   its hue as now. A person has one colour of hair and of skin for all their parts, and each part has cloth of its own.
+- What a person wears is taken from what they own, as clothes are items (Part D, layer 3). So a person is put together
+  again each time they dress.
 - A head needs one picture for each way it's painted from, front and back, and not one for each frame of a walk.
+
+The styles of each part (mine, agreed by you 2026-12-25; more can be added to any part later):
+
+- Heads, twelve: bare with short hair, long hair, a shaved head, a mohawk, a hood, a cap, a visor, goggles pushed up,
+  a headset, a gas mask, a helmet, and a scarf or wrap.
+- Tops, six: a padded jacket, a vest over a shirt, a hooded top, a work shirt with rolled sleeves, a suit jacket, and
+  a sleeveless top with a cyber arm.
+- Middles, six: cargo trousers, slim trousers, suit trousers, shorts, a skirt, and patched work trousers with knee
+  pads.
+- Lower legs, five: heavy boots, trainers, shoes, tall strapped boots, and sandals.
+- Long bodies, three: a trench coat, a dress, and a robe or lab coat.
+- Whole bodies, two: a boiler suit, and a uniform or armour.
+- Packs, five: a rucksack, a radio pack with an aerial, a courier's box, a tool roll, and a baby's sling worn in
+  front.
 
 Tried 2026-12-25 with the five there are, cut straight across at the neck, waist and knees and swapped, no generations:
 
@@ -617,7 +645,7 @@ How they're drawn (mine, agreed by you 2026-12-25):
 - Nobody but a grown person is ever drawn naked. A child's or a teen's washing is behind a shut door or a curtain and
   isn't seen.
 
-Poses (being designed, 2026-12-25):
+Poses (agreed 2026-12-25):
 
 What you've said: every body style gets every pose, and the number of long bodies is kept down. There are poses for
 leaning against a wall, dawdling and running. Washing and using the toilet are things people do, so they have poses too,
@@ -639,14 +667,13 @@ How poses are made up (mine, agreed by you 2026-12-25):
     bench, a machine or a cooker, standing; mending something low, crouching.
   - Hand to the head: eating, drinking, smoking, on the telephone; sitting, standing or walking.
   - Reaching: paying, handing over, pressing a button, opening a door; picking up and putting down, crouching.
-    - Lying: asleep, which is mostly a head and a blanket. In a pod nothing shows.
+  - Lying: asleep, which is mostly a head and a blanket. In a pod nothing shows.
   - Leaning: against a wall, waiting, smoking, watching the street.
   - Dawdling: nowhere to be, or putting off getting there.
-    - Running: late, caught in the rain, or getting away, which is what most reactions come to.
+  - Running: late, caught in the rain, or getting away, which is what most reactions come to.
   - Hands in pockets: waiting on a corner, leaning, strolling.
 - A head is moved and not painted again: down for asleep at a desk, bobbing for talk, tipped to look down.
 - Dancing and fighting are the arms changed in turn.
-
 - One sitting pose does for a stool, a chair and a sofa, and is placed by what's sat on.
 - Two people talking, serving or handing over are two poses facing each other. Anything closer is a picture of the pair,
   and there are none yet.
@@ -676,28 +703,7 @@ What every style having every pose costs (mine):
 
 - C1. The parts, their places in each frame and how a person is put together, built with the five people cut up.
 - C2. More of each part, in the styles above.
-- C3. The poses below, for every style of body. Heads go on as they are where they're upright.
-
-Part E: the city's layout
--------------------------
-
-- E1. A canal, a railway and a raised motorway, all three (you, 2026-12-25), each cut before the large blocks
-  are and before anything indoors is started, as they move every street.
-
-What each is (mine, agreed by you 2026-12-25):
-
-- The railway is raised on a viaduct between the buildings, with three or four stations whose platforms are above the
-  street and reached by stairs. Trains run both ways and keep to the left. People ride between stations to a job that's
-  far off, and nobody comes from outside the city yet. The arches under it hold workshops and stalls.
-- The water is a canal with concrete banks (you, 2026-12-25), which suits the grid and the look. Rivers come much later.
-  It has road bridges and footbridges, a dock with warehouses and cranes, and barges tied up.
-- Water has to be level, and the ground is to rise and fall by 14 m (A2). So the canal runs along the lowest ground, or
-  has locks.
-- The motorway is raised on piers, with slip roads down to the streets in two places. Nobody walks on it. Under it are
-  shacks, stalls, depots and parked vehicles.
-- Where they cross, the railway goes over the canal and the motorway over both.
-- E3. Rivers, much later (you, 2026-12-25).
-- E2. The city's size will change later. It's a number in the file's header and nothing is built around it.
+- C3. The poses above, for every style of body. Heads go on as they are where they're upright.
 
 Part F: the boards
 ------------------
@@ -720,8 +726,10 @@ Generations
 
 - Things in rooms are about 200, at 1 each. Inside walls and floors, cliffs and the pieces of the canal, the railway and
   the motorway are a guess of 100 to 200.
-- People are the unknown: it depends on how many styles there are and on what a part in twenty-four poses costs, which
-  isn't known until one has been made.
+- Items as they lie about are some forty, at 1 each.
+- People are the unknown. The styles are known now: for each grown build six tops in five arms, six middles in eight
+  legs, five lower legs, and five long or whole bodies in twenty-four poses; twelve heads and five packs; a child's
+  build, the naked body and a baby. What a part in all its poses costs isn't known until one has been made.
 - What homes cost, as the first kind of building, is counted and told to you, with whether the rest fits.
 
 Questions
