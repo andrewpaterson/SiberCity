@@ -38,7 +38,7 @@ void TestGroundFoundation(void)
 	CCityGrid		cGrid;
 	SFinePattern	sPattern;
 	STurnedPattern	sGround;
-	STurnedPattern	sWall;
+	STurnedPattern	asWall[2];
 
 	cTable.Init();
 	cGrid.Init(16, 16, &cTable);
@@ -46,11 +46,13 @@ void TestGroundFoundation(void)
 	FillPattern(&sPattern, 0, 0, 0, 8, 8, 2, FK_PavingSlab);
 	sGround = cTable.Add(&sPattern);
 	FillPattern(&sPattern, 0, 0, 0, 8, 8, 8, FK_RetainingWall);
-	sWall = cTable.Add(&sPattern);
+	asWall[1] = cTable.Add(&sPattern);
+	FillPattern(&sPattern, 0, 0, 0, 8, 8, 8, FK_RockFace);
+	asWall[0] = cTable.Add(&sPattern);
 
 	cGrid.SetColumn(3, 3, &sGround, 1);
 	cGrid.SetGround(3, 3, 20, SLOPE_NORTH_WEST | SLOPE_NORTH_EAST);
-	cGrid.SetFoundation(3, 3, 2, sWall);
+	cGrid.SetFoundation(3, 3, 2, asWall);
 	AssertInt(3, cGrid.GetLevels(3, 3));
 	AssertInt(2, cGrid.GetGroundLevel(3, 3));
 	AssertInt(4, cGrid.GetBase(3, 3));
@@ -64,7 +66,9 @@ void TestGroundFoundation(void)
 	AssertInt(FK_PavingSlab, cGrid.GetKind(28, 31, 21));
 	AssertInt(FK_PavingSlab, cGrid.GetKind(28, 31, 20));
 	AssertInt(FK_RetainingWall, cGrid.GetKind(28, 31, 19));
-	AssertInt(FK_RetainingWall, cGrid.GetKind(28, 31, 4));
+	AssertInt(FK_RetainingWall, cGrid.GetKind(28, 31, 12));
+	AssertInt(FK_RockFace, cGrid.GetKind(28, 31, 11));
+	AssertInt(FK_RockFace, cGrid.GetKind(28, 31, 4));
 	AssertInt(FK_Earth, cGrid.GetKind(28, 31, 3));
 
 	//Its neighbour with no foundation is at another level of the column.

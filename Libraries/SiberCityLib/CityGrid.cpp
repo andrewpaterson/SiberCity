@@ -298,11 +298,11 @@ int32 CCityGrid::GetGroundHeight(int32 x, int32 y) { return GetBase(x, y) + GetG
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Puts levels under a column that has none, its ground staying at the
-// height it's at.
+// Puts levels under a column that has none, the lowest first, its ground
+// staying at the height it's at.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityGrid::SetFoundation(int32 x, int32 y, int32 iLevels, STurnedPattern sPattern)
+void CCityGrid::SetFoundation(int32 x, int32 y, int32 iLevels, const STurnedPattern* pasLevels)
 {
 	STurnedPattern	asLevels[CITY_LEVELS_MAX];
 	SCityColumn*	psColumn;
@@ -315,7 +315,7 @@ void CCityGrid::SetFoundation(int32 x, int32 y, int32 iLevels, STurnedPattern sP
 	iAbove = Lesser(GetLevels(x, y), CITY_LEVELS_MAX - iLevels);
 	for (i = 0; i < iLevels; i++)
 	{
-		asLevels[i] = sPattern;
+		asLevels[i] = pasLevels[i];
 	}
 	for (i = 0; i < iAbove; i++)
 	{

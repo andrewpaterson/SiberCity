@@ -626,14 +626,17 @@ void CGroundMaker::SetCell(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 void CGroundMaker::SetFoundation(int32 x, int32 y)
 {
+	STurnedPattern	asLevels[GROUND_LEVELS_MOST];
 	SFinePattern	sPattern;
 	SCityColumn*	psColumn;
 	SCityColumn*	psNext;
 	SLayoutCell*	psCell;
 	SInt32Vec2		sStep;
-	bool			bRock;
+	ECliffKind		eKind;
+	int32			iLevels;
 	int32			iSide;
 	int32			iDrop;
+	int32			i;
 
 	psColumn = mpcGrid->GetColumn(x, y);
 	iDrop = 0;
@@ -656,8 +659,13 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 	}
 
 	psCell = mpcLayout->GetCell(x, y);
-	bRock = (psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->iStoreys == 0);
-	FillPattern(&sPattern, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PATTERN_SIZE, bRock ? FK_RockFace : FK_RetainingWall);
-	mpcGrid->SetFoundation(x, y, (iDrop - 1 + PATTERN_SIZE - 1) / PATTERN_SIZE, mpcGrid->GetPatterns()->Add(&sPattern));
+	eKind = ((psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->iStoreys == 0)) ? CK_Rock : CK_Wall;
+	iLevels = Lesser((iDrop - 1 + PATTERN_SIZE - 1) / PATTERN_SIZE, GROUND_LEVELS_MOST);
+	for (i = 0; i < iLevels; i++)
+	{
+		MakeCliffPattern(&sPattern, eKind, iLevels, iLevels - 1 - i);
+		asLevels[i] = mpcGrid->GetPatterns()->Add(&sPattern);
+	}
+	mpcGrid->SetFoundation(x, y, iLevels, asLevels);
 }
 

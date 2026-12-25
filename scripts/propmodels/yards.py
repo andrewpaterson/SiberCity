@@ -307,21 +307,21 @@ def more_hung():
 
 
 def steps():
-    """Up to a door over the ground outside, as many fine cells as each is named for: concrete, and steel for the higher."""
+    """Up to a door over the ground outside, as many fine cells as each is named for.  The higher have a rail each side."""
     P = []
     for name, h in (("two", 2), ("four", 4), ("six", 6), ("eight", 8)):
-        steel = h > 4
+        high = h > 4
         run = 7.6 / max(h, 5)
         ends = [7.8 - run * i for i in range(h)]                #How far out each tread goes, the lowest first.
         def tread(p, n):
-            if n[2] > .5: return (128, 134, 118) if steel and (p[0] * 2) % 1 > .3 else ((74, 88, 86) if steel else (120, 124, 112))
-            if p[2] % 1 > .72: return (196, 158, 70)            #A worn yellow edge to each.
-            return (52, 64, 66) if steel else (84, 92, 88)
-        S = [Box(1.6, 0, i if steel else 0, 6.4, ends[i], i + 1, tread, "FK_StairStep") for i in range(h)]
-        if steel: S.append([Box(x, 0, 0, x + .3, 1, h - 1, (66, 80, 80), "FK_SteelGirder") for x in (1.6, 6.1)])
-        for x in ((1.5, 6.5) if steel else (6.5,)):
-            top, low = (x, .3, h + 3.6), (x, ends[-2] if h > 2 else ends[0], 3.6 + (1 if h > 2 else 0))
-            S.append([Wire(top, low, (150, 156, 138), "FK_Railing", wide=2), Wire((x, .3, h), top, (112, 122, 114), wide=2), Wire((low[0], low[1], 1), low, (112, 122, 114), wide=2)])
+            if n[2] > .5: return (128, 134, 118) if (p[0] * 2) % 1 > .3 else (74, 88, 86)
+            if n[1] > .5 and p[2] % 1 > .72: return (196, 158, 70)            #A worn yellow edge to each.
+            return (52, 64, 66)
+        S = [Box(1.6, 0, i if high else 0, 6.4, ends[i], i + 1, tread, "FK_StairStep") for i in range(h)]
+        if high: S.append([Box(x, 0, 0, x + .3, 1, h - 1, (66, 80, 80), "FK_SteelGirder") for x in (1.6, 6.1)])
+        for x in ((1.5, 6.5) if high else (6.5,)):
+            top, low = (x, .3, h + 3.6), (x, ends[0] - .4, 4.6)
+            S.append([Wire(top, low, (150, 156, 138), "FK_Railing", wide=2), Wire((x, .3, h), top, (112, 122, 114), wide=2), Wire((x, low[1], 1), low, (112, 122, 114), wide=2)])
         P.append(Prop("steps " + name, S))
     return P
 

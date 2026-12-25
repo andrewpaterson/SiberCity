@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2)
-Next: A3, a picture for each height of cliff (first, prop numbers of 16 bits)
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3)
+Next: E1, the canal, the railway and the motorway
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -490,8 +490,11 @@ Part A: the viewer and the ground (decided 2026-12-25)
   MakeCity's report counts the walls, the steps and what's cut off.
 - Between them (done 2026-12-25; you): a prop's number is 16 bits and no longer 8, as 231 of the 256 were used and the
   indoors needs many more. A prop is 8 bytes, 64 of them to a sector.
-- A3. A picture for each height of cliff, so a low wall can be a different thing from a high one. A cliff is one 8 cell
-  high piece of wall repeated now. Done after A2, which shows which heights there are to paint.
+- A3 (done 2026-12-25). A picture for each height of cliff, so a low wall is a different thing from a high one. As built,
+  in `CliffPatterns`: walls of 1.75 m are blocks, of 3.5 m concrete between steel piles, and higher ones have concrete
+  piers with a pipe behind and drains at the foot. Under open lots it's rock: plain, held by driven steel sheets, and
+  bolted through beams. What's higher than three levels has its middle one again, as only a handful in a city are. The
+  steps up to doors were painted with them. It cost 5 generations.
 
 Part E: the city's layout
 -------------------------

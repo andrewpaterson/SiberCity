@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __FACADES_H__
 #define __FACADES_H__
 #include "BuildingPatterns.h"
+#include "CliffPatterns.h"
 #include "ColourPicture.h"
 #include "FinePattern.h"
 
@@ -73,7 +74,8 @@ struct SPaintedGround
 //screen is that flat picture with its columns slid down or up: no pixel is lost or stretched.  So one sheet paints
 //every wall of its style in the city, facing either way, and guides that have painted walls need only the rest painted.
 //
-//A painted sheet is <style>.png in the folder Facades, as large as its guide.  What isn't painted stays plain.
+//A painted sheet is <style>.png in the folder Facades, as large as its guide.  What isn't painted stays plain.  Each kind of
+//cliff has one there as well.
 //
 //What's walked and driven on is painted once as well, <kind>.png in the folder Grounds, and is on every top of its kind.
 class CFacades
@@ -101,6 +103,8 @@ public:
 protected:
 	void			AddSheets(const char* szDirectory);
 	void			AddSheet(uint8 uiStyle, CColourPicture* pcPainted);
+	void			AddCliffSheet(ECliffKind eKind, CColourPicture* pcPainted);
+	size			AddFacade(const SFinePattern* psPattern, CColourPicture* pcPainted, SInt32Vec2 sPlace);
 	void			AddFan(uint8 uiStyle, size uiLower, size uiUpper);
 	void			AddGrounds(const char* szDirectory);
 };
@@ -110,6 +114,7 @@ void	GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* sz
 size	NumBuildingStyles(void);
 void	GetFacadeKinds(const SFinePattern* psPattern, ECitySide eSide, uint16* puiDest);
 void	DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle);
+void	DrawCliffSheet(CColourPicture* pcDest, ECliffKind eKind);
 bool	WriteFacadeSheets(const char* szPictures);
 
 

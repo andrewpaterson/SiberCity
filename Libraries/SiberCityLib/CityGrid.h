@@ -82,7 +82,7 @@ public:
 	void				SetGround(int32 x, int32 y, uint8 uiBase, uint8 uiSlope);
 	uint8				GetBase(int32 x, int32 y);
 	uint8				GetSlope(int32 x, int32 y);
-	void				SetFoundation(int32 x, int32 y, int32 iLevels, STurnedPattern sPattern);
+	void				SetFoundation(int32 x, int32 y, int32 iLevels, const STurnedPattern* pasLevels);
 	int32				GetGroundLevel(int32 x, int32 y);
 	int32				GetGroundHeight(int32 x, int32 y);
 

@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Facades.h"
 
 
+#define CLIFFS_ALIKE	(FACADE_SHEET_ACROSS / CLIFF_HEIGHTS)	//Of each height on a sheet.  The first is the one that's used.
+
+
 //What a sheet's storeys are, the upper storeys' in the upper row and the ground's in the lower.  Some are there twice so
 //that PixelLab sees a row of them: the first is the one that's used.
 struct SFacadeStorey
@@ -135,6 +138,29 @@ void GetFacadeKinds(const SFinePattern* psPattern, ECitySide eSide, uint16* puiD
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A pattern's south side at a place on a sheet, in the colours a guide has
+// it, as it is where it faces the light.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawSheetPattern(CColourPicture* pcDest, const SFinePattern* psPattern, SInt32Vec2 sPlace)
+{
+	uint16	auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	int32	x;
+	int32	y;
+
+	GetFacadeKinds(psPattern, CS_South, auiKinds);
+	for (y = 0; y < FACADE_HEIGHT; y++)
+	{
+		for (x = 0; x < FACADE_WIDTH; x++)
+		{
+			pcDest->Set(sPlace.x + x, sPlace.y + y, GetSideColour(auiKinds[(FACADE_HEIGHT - 1 - y) / FINE_HEIGHT * PATTERN_SIZE + x * PATTERN_SIZE / FACADE_WIDTH], CS_South));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where a sheet has the lower or upper level of a storey.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -150,19 +176,14 @@ static SInt32Vec2 GetSheetPlace(size uiStorey, bool bUpper)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A style's sheet, to be painted: its storeys side by side in the colours
-// a guide has them, as they are where they face the light.
+// A style's sheet, to be painted: its storeys side by side.
 //
 //////////////////////////////////////////////////////////////////////////
 void DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle)
 {
 	SFinePattern	sPattern;
-	SInt32Vec2		sPlace;
-	uint16			auiKinds[PATTERN_SIZE * PATTERN_SIZE];
 	size			ui;
 	int32			iLevel;
-	int32			x;
-	int32			y;
 
 	pcDest->Kill();
 	pcDest->Init(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE);
@@ -172,14 +193,51 @@ void DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle)
 		for (iLevel = 0; iLevel < 2; iLevel++)
 		{
 			MakeFacadePattern(&sPattern, uiStyle, &gasFacadeStoreys[ui], iLevel == 1);
-			GetFacadeKinds(&sPattern, CS_South, auiKinds);
-			sPlace = GetSheetPlace(ui, iLevel == 1);
-			for (y = 0; y < FACADE_HEIGHT; y++)
+			DrawSheetPattern(pcDest, &sPattern, GetSheetPlace(ui, iLevel == 1));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a sheet has a level of a cliff: the highest first, each height as
+// many times as there's room for, all standing on one line.
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec2 GetCliffPlace(int32 iLevels, int32 iFromTop, int32 iAgain)
+{
+	SInt32Vec2	sPlace;
+
+	sPlace.x = FACADE_SHEET_LEFT + ((CLIFF_HEIGHTS - iLevels) * CLIFFS_ALIKE + iAgain) * FACADE_WIDTH;
+	sPlace.y = FACADE_SHEET_TOP + (CLIFF_HEIGHTS - iLevels + iFromTop) * FACADE_HEIGHT;
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A kind of cliff's sheet, to be painted.
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawCliffSheet(CColourPicture* pcDest, ECliffKind eKind)
+{
+	SFinePattern	sPattern;
+	int32			iLevels;
+	int32			iFromTop;
+	int32			i;
+
+	pcDest->Kill();
+	pcDest->Init(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE);
+	pcDest->Fill(COLOUR_BLACK);
+	for (iLevels = 1; iLevels <= CLIFF_HEIGHTS; iLevels++)
+	{
+		for (iFromTop = 0; iFromTop < iLevels; iFromTop++)
+		{
+			MakeCliffPattern(&sPattern, eKind, iLevels, iFromTop);
+			for (i = 0; i < CLIFFS_ALIKE; i++)
 			{
-				for (x = 0; x < FACADE_WIDTH; x++)
-				{
-					pcDest->Set(sPlace.x + x, sPlace.y + y, GetSideColour(auiKinds[(FACADE_HEIGHT - 1 - y) / FINE_HEIGHT * PATTERN_SIZE + x * PATTERN_SIZE / FACADE_WIDTH], CS_South));
-				}
+				DrawSheetPattern(pcDest, &sPattern, GetCliffPlace(iLevels, iFromTop, i));
 			}
 		}
 	}
@@ -188,8 +246,19 @@ void DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every style's into the folder FacadeGuides, with the strip of the
-// concept art above it if there is one.
+// The styles' come first and then the cliffs'.
+//
+//////////////////////////////////////////////////////////////////////////
+static const char* GetSheetName(size uiSheet)
+{
+	return (uiSheet < NumBuildingStyles()) ? gasBuildingStyles[uiSheet].szName : gaszCliffNames[uiSheet - NumBuildingStyles()];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every style's and every kind of cliff's into the folder FacadeGuides,
+// with the strip of the concept art above it if there is one.
 //
 //////////////////////////////////////////////////////////////////////////
 bool WriteFacadeSheets(const char* szPictures)
@@ -217,11 +286,18 @@ bool WriteFacadeSheets(const char* szPictures)
 
 	bResult = true;
 	cSheet.Init();
-	for (ui = 0; ui < NumBuildingStyles(); ui++)
+	for (ui = 0; ui < NumBuildingStyles() + CK_Max; ui++)
 	{
-		DrawFacadeSheet(&cSheet, (uint8)ui);
+		if (ui < NumBuildingStyles())
+		{
+			DrawFacadeSheet(&cSheet, (uint8)ui);
+		}
+		else
+		{
+			DrawCliffSheet(&cSheet, (ECliffKind)(ui - NumBuildingStyles()));
+		}
 		cSheet.Draw(&cStrip, 0, 0);
-		GetPaintedFileName(&szName, szPictures, "FacadeGuides", gasBuildingStyles[ui].szName);
+		GetPaintedFileName(&szName, szPictures, "FacadeGuides", GetSheetName(ui));
 		bResult = cSheet.Save(szName.Text()) && bResult;
 		szName.Kill();
 	}
@@ -263,15 +339,22 @@ void CFacades::AddSheets(const char* szDirectory)
 	CChars			szName;
 	size			ui;
 
-	for (ui = 0; ui < NumBuildingStyles(); ui++)
+	for (ui = 0; ui < NumBuildingStyles() + CK_Max; ui++)
 	{
-		GetPaintedFileName(&szName, szDirectory, "Facades", gasBuildingStyles[ui].szName);
+		GetPaintedFileName(&szName, szDirectory, "Facades", GetSheetName(ui));
 		if (cFileUtil.Exists(szName.Text()))
 		{
 			cPainted.Init();
 			if (cPainted.Load(szName.Text()) && (cPainted.GetWidth() == FACADE_SHEET_SIZE) && (cPainted.GetHeight() == FACADE_SHEET_SIZE))
 			{
-				AddSheet((uint8)ui, &cPainted);
+				if (ui < NumBuildingStyles())
+				{
+					AddSheet((uint8)ui, &cPainted);
+				}
+				else
+				{
+					AddCliffSheet((ECliffKind)(ui - NumBuildingStyles()), &cPainted);
+				}
 			}
 			cPainted.Kill();
 		}
@@ -329,48 +412,79 @@ void CFacades::AddGrounds(const char* szDirectory)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Two storeys may be the same, or a style's and another's: the first is
-// the one that's kept.
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pcPainted)
 {
 	SFinePattern	sPattern;
-	SFacade			sFacade;
-	SInt32Vec2		sPlace;
 	size			ui;
 	size			auiLevels[2];
 	int32			iLevel;
-	int32			x;
-	int32			y;
 
 	for (ui = 0; ui < FACADE_SHEET_ACROSS * FACADE_SHEET_DOWN; ui++)
 	{
-		auiLevels[0] = SIZE_MAX;
-		auiLevels[1] = SIZE_MAX;
 		for (iLevel = 0; iLevel < 2; iLevel++)
 		{
 			MakeFacadePattern(&sPattern, uiStyle, &gasFacadeStoreys[ui], iLevel == 1);
-			GetFacadeKinds(&sPattern, CS_South, sFacade.auiKinds);
-			if (Find(sFacade.auiKinds) == NULL)
-			{
-				sPlace = GetSheetPlace(ui, iLevel == 1);
-				for (y = 0; y < FACADE_HEIGHT; y++)
-				{
-					for (x = 0; x < FACADE_WIDTH; x++)
-					{
-						sFacade.asPixels[y * FACADE_WIDTH + x] = pcPainted->Get(sPlace.x + x, sPlace.y + y) | COLOUR_BLACK;
-					}
-				}
-				auiLevels[iLevel] = masFacades.NumElements();
-				masFacades.Add(&sFacade);
-			}
+			auiLevels[iLevel] = AddFacade(&sPattern, pcPainted, GetSheetPlace(ui, iLevel == 1));
 		}
 		if ((gasFacadeStoreys[ui].eFront == WF_Fan) && (auiLevels[0] != SIZE_MAX) && (auiLevels[1] != SIZE_MAX))
 		{
 			AddFan(uiStyle, auiLevels[0], auiLevels[1]);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::AddCliffSheet(ECliffKind eKind, CColourPicture* pcPainted)
+{
+	SFinePattern	sPattern;
+	int32			iLevels;
+	int32			iFromTop;
+
+	for (iLevels = 1; iLevels <= CLIFF_HEIGHTS; iLevels++)
+	{
+		for (iFromTop = 0; iFromTop < iLevels; iFromTop++)
+		{
+			MakeCliffPattern(&sPattern, eKind, iLevels, iFromTop);
+			AddFacade(&sPattern, pcPainted, GetCliffPlace(iLevels, iFromTop, 0));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pattern's south side as it's painted at a place on a sheet.  Two
+// storeys may be the same, or a style's and another's: the first is the
+// one that's kept, and for another it's SIZE_MAX that's returned.
+//
+//////////////////////////////////////////////////////////////////////////
+size CFacades::AddFacade(const SFinePattern* psPattern, CColourPicture* pcPainted, SInt32Vec2 sPlace)
+{
+	SFacade	sFacade;
+	int32	x;
+	int32	y;
+
+	GetFacadeKinds(psPattern, CS_South, sFacade.auiKinds);
+	if (Find(sFacade.auiKinds) != NULL)
+	{
+		return SIZE_MAX;
+	}
+	for (y = 0; y < FACADE_HEIGHT; y++)
+	{
+		for (x = 0; x < FACADE_WIDTH; x++)
+		{
+			sFacade.asPixels[y * FACADE_WIDTH + x] = pcPainted->Get(sPlace.x + x, sPlace.y + y) | COLOUR_BLACK;
+		}
+	}
+	masFacades.Add(&sFacade);
+	return masFacades.NumElements() - 1;
 }
 
 

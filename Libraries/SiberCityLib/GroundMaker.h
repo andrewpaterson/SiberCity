@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __GROUND_MAKER_H__
 #define __GROUND_MAKER_H__
 #include "CityGrid.h"
+#include "CliffPatterns.h"
 #include "CityLayout.h"
 #include "StreetBuilder.h"
 
@@ -47,7 +48,8 @@ typedef CArrayTemplate<SRoadProfile>	CArrayRoadProfile;
 //few of the streets' patterns.
 //
 //A lot is level, at the height of its door.  Where the ground drops from one cell to the next, the higher has foundation
-//levels under it that go down past the lower's ground: a retaining wall, or rock under a lot that's open ground.
+//levels under it that go down past the lower's ground: a retaining wall, or rock under a lot that's open ground, each a
+//different thing by how high it is.
 class CGroundMaker
 {
 protected:

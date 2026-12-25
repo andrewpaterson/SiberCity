@@ -105,6 +105,9 @@
     <ClCompile Include="CityTraffic.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CliffPatterns.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
     <ClCompile Include="ColourPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -253,6 +256,9 @@
     </ClInclude>
     <ClInclude Include="CityTraffic.h">
       <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CliffPatterns.h">
+      <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="ColourPicture.h">
       <Filter>Source\Pictures</Filter>

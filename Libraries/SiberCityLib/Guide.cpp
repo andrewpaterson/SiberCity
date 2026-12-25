@@ -457,6 +457,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 					{
 						iHigh = iHigh * 20 - GetFinerRise(uiSlope, iX, iY, PATTERN_SIZE * GUIDE_ACROSS) * 3;
 						z = (iHigh >= 0) ? iHigh / (40 * GUIDE_HEIGHT_STEPS) : -1;
+						iHigh = iHigh / 20;
 					}
 					if (z < 0)
 					{
@@ -468,10 +469,14 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 					}
 				}
 				iFace = (z != iLastZ) ? 0 : ((x != iLastX) ? 1 : 2);
+				if ((uiSlope != SLOPE_FLAT) && ((iLastX >= PATTERN_SIZE) || (iLastY >= PATTERN_SIZE)) && (z < PATTERN_SIZE))
+				{
+					iFace = (x != iLastX) ? 1 : 2;		//Outside it the heights are those of level ground, so they say nothing.
+				}
 				eFence = FP_Hole;
 				if ((z >= 0) && IsFence(uiKind))
 				{
-					eFence = GetFencePixel(&sTurned, uiKind, iFace, iX, iY, (uiSlope != SLOPE_FLAT) ? iHigh / 20 : iHigh);
+					eFence = GetFencePixel(&sTurned, uiKind, iFace, iX, iY, iHigh);
 					uiKind = (eFence == FP_Hole) ? FK_Air : uiKind;
 				}
 				if (uiKind != FK_Air)

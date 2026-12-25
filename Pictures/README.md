@@ -3,7 +3,8 @@
 `Finished` holds the pictures that have been painted, each named by the hash of what it is a picture of. A city uses
 them where it has them and its guides, plain blocks of colour, for the rest.
 
-`Facades` holds the outside walls, a sheet for each style of building, and `Grounds` the ground, a tile for each kind of
+`Facades` holds the outside walls, a sheet for each style of building, and two of what's seen
+where the ground drops, `retaining walls` and `rock faces`. `Grounds` holds the ground, a tile for each kind of
 it. The guides have them, so most of the city is painted by these few.
 
 `Props` holds what stands about on the map, from lamps and cars to desks and shops' signs, a sheet for each. A prop isn't
@@ -64,7 +65,9 @@ with the walls and the ground that are painted.
 Walls are painted first. Have PixelLab's edit redraw a sheet from `FacadeGuides`, for 1 generation, and save it under
 the same name in `Facades`. Say what each block is, ask for the style of the strip at the top, and say there's to be no
 rust, wires or stains, or it adds plenty. A pipe has to be the same at the top of its storey as at the bottom, and
-PixelLab ends it in a bend, so put that right by hand. Where a storey is on the sheet twice the first is used. A wall on the screen
+PixelLab ends it in a bend, so put that right by hand. Where a storey is on the sheet twice the first is used.
+The sheets of cliffs have one three levels high, one two and one a level high, each twice; a higher one has the middle of the
+first again. Each has to go on into itself from side to side, as it's repeated along the whole of a cliff. A wall on the screen
 is the flat picture with its columns slid up or down, so what's painted is seen pixel for pixel.
 
 A tile of ground is 80 by 40, named by its kind's words, and fills the corners outside the diamond with what the next

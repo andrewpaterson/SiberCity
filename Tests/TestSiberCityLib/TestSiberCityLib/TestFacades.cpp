@@ -179,6 +179,129 @@ void TestFacadeWalls(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every level of every height of both kinds of cliff is another place on
+// its sheet, whichever way it faces, and one higher than any on the sheet
+// has the highest's middle again.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCliffWalls(void)
+{
+	CFacades		cFacades;
+	SFinePattern	sPattern;
+	SFinePattern	sTurned;
+	const SFacade*	apsSeen[CK_Max * 6];
+	const SFacade*	psFacade;
+	uint16			auiKinds[PATTERN_SIZE * PATTERN_SIZE];
+	size			uiSeen;
+	size			ui;
+	int32			iKind;
+	int32			iLevels;
+	int32			iFromTop;
+	int32			iTurn;
+	int32			iWrong;
+
+	for (iKind = 0; iKind < CK_Max; iKind++)
+	{
+		SavePlacesPicture(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE, "Facades", gaszCliffNames[iKind]);
+	}
+	cFacades.Init(TEST_FACADE_PICTURES);
+	uiSeen = 0;
+	iWrong = 0;
+	for (iKind = 0; iKind < CK_Max; iKind++)
+	{
+		for (iLevels = 1; iLevels <= CLIFF_HEIGHTS; iLevels++)
+		{
+			for (iFromTop = 0; iFromTop < iLevels; iFromTop++)
+			{
+				MakeCliffPattern(&sPattern, (ECliffKind)iKind, iLevels, iFromTop);
+				GetFacadeKinds(&sPattern, CS_South, auiKinds);
+				psFacade = cFacades.Find(auiKinds);
+				AssertNotNull((void*)psFacade);
+				for (ui = 0; ui < uiSeen; ui++)
+				{
+					iWrong += (apsSeen[ui] == psFacade) ? 1 : 0;
+				}
+				apsSeen[uiSeen] = psFacade;
+				uiSeen++;
+				AssertIntHex(Set32BitColour((uint32)(FACADE_SHEET_LEFT + (CLIFF_HEIGHTS - iLevels) * 2 * FACADE_WIDTH), (uint32)(FACADE_SHEET_TOP + (CLIFF_HEIGHTS - iLevels + iFromTop) * FACADE_HEIGHT), (uint32)TEST_FACADE_BLUE, (uint32)255), psFacade->asPixels[0]);
+				for (iTurn = 0; iTurn < PATTERN_TURNS; iTurn++)
+				{
+					TurnPattern(&sTurned, &sPattern, (uint8)iTurn);
+					GetFacadeKinds(&sTurned, CS_South, auiKinds);
+					iWrong += (cFacades.Find(auiKinds) != psFacade) ? 1 : 0;
+					GetFacadeKinds(&sTurned, CS_East, auiKinds);
+					iWrong += (cFacades.Find(auiKinds) != psFacade) ? 1 : 0;
+				}
+			}
+		}
+
+		MakeCliffPattern(&sPattern, (ECliffKind)iKind, 6, 3);
+		MakeCliffPattern(&sTurned, (ECliffKind)iKind, CLIFF_HEIGHTS, 1);
+		AssertInt(0, memcmp(&sPattern, &sTurned, sizeof(SFinePattern)));
+		MakeCliffPattern(&sPattern, (ECliffKind)iKind, 6, 5);
+		MakeCliffPattern(&sTurned, (ECliffKind)iKind, CLIFF_HEIGHTS, 2);
+		AssertInt(0, memcmp(&sPattern, &sTurned, sizeof(SFinePattern)));
+	}
+	AssertInt(0, iWrong);
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Under ground that slopes a painted wall is the same but that its columns
+// are as much higher as the ground is there.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCliffOnSlope(void)
+{
+	CFacades		cFacades;
+	CColourPicture	cPicture;
+	SFinePattern	sPattern;
+	ARGB32			sColour;
+	int32			iPainted;
+	int32			iWrong;
+	int32			iAcross;
+	int32			iDown;
+	int32			iTop;
+	int32			x;
+	int32			y;
+
+	SavePlacesPicture(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE, "Facades", gaszCliffNames[CK_Wall]);
+	cFacades.Init(TEST_FACADE_PICTURES);
+	MakeCliffPattern(&sPattern, CK_Wall, 1, 0);
+	cPicture.Init();
+	DrawGuide(&cPicture, &sPattern, 0, SLOPE_SOUTH_EAST | SLOPE_NORTH_EAST, NULL, NULL, &cFacades);
+
+	//The south side, going up towards the east.
+	iPainted = 0;
+	iWrong = 0;
+	for (x = 0; x < FACADE_WIDTH; x++)
+	{
+		iTop = -1;
+		for (y = 0; y < cPicture.GetHeight(); y++)
+		{
+			sColour = cPicture.Get(x, y);
+			if (((sColour >> 16) & 0xff) != TEST_FACADE_BLUE)
+			{
+				continue;
+			}
+			iAcross = (int32)(sColour & 0xff) - FACADE_SHEET_LEFT - 4 * FACADE_WIDTH;
+			iDown = (int32)((sColour >> 8) & 0xff) - FACADE_SHEET_TOP - 2 * FACADE_HEIGHT;
+			iTop = (iTop == -1) ? y : iTop;
+			iPainted++;
+			iWrong += ((iAcross != x) || (Absolute(iDown - (y - iTop)) > 1)) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iPainted >= FACADE_WIDTH * (FACADE_HEIGHT - 1));
+	cPicture.Kill();
+	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A kind's ground is each pixel of the tile's, whatever the turn.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -513,6 +636,8 @@ void TestFacades(void)
 	cFileUtil.RemoveDir(TEST_FACADE_PICTURES);
 
 	TestFacadeWalls();
+	TestCliffWalls();
+	TestCliffOnSlope();
 	TestPaintedGround();
 	TestPaintedFans();
 	TestFenceSeenThrough();

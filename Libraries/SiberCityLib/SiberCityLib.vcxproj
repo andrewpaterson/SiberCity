@@ -43,6 +43,7 @@
     <ClCompile Include="CityReport.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
     <ClCompile Include="CityTraffic.cpp" />
+    <ClCompile Include="CliffPatterns.cpp" />
     <ClCompile Include="ColourPicture.cpp" />
     <ClCompile Include="Facades.cpp" />
     <ClCompile Include="FineKind.cpp" />
@@ -94,6 +95,7 @@
     <ClInclude Include="CityReport.h" />
     <ClInclude Include="CitySimulation.h" />
     <ClInclude Include="CityTraffic.h" />
+    <ClInclude Include="CliffPatterns.h" />
     <ClInclude Include="ColourPicture.h" />
     <ClInclude Include="Facades.h" />
     <ClInclude Include="FineKind.h" />

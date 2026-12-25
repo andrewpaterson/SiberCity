@@ -176,6 +176,7 @@ void TestPropLists(void)
 //////////////////////////////////////////////////////////////////////////
 void TestPropPlaces(void)
 {
+	STurnedPattern	sWall;
 	CPatternTable	cPatterns;
 	CCityGrid		cGrid;
 	SCityProp*		psProp;
@@ -220,7 +221,8 @@ void TestPropPlaces(void)
 
 	AssertInt(FK_Bin, cGrid.GetKind(3 * 8 + 3, 4 * 8 + 2, 12));
 	cGrid.SetGround(3, 4, 18, SLOPE_FLAT);
-	cGrid.SetFoundation(3, 4, 1, cGrid.GetPattern(0, 0, 0));
+	sWall = cGrid.GetPattern(0, 0, 0);
+	cGrid.SetFoundation(3, 4, 1, &sWall);
 	AssertInt(FK_Air, cGrid.GetPropKind(3 * 8 + 3, 4 * 8 + 2, 12));
 	AssertInt(FK_Bin, cGrid.GetKind(3 * 8 + 3, 4 * 8 + 2, 20));
 	cGrid.Kill();
