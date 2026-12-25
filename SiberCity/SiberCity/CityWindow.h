@@ -40,9 +40,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/Window.h"
 #include "WindowLib/WindowInputSource.h"
 #include "WindowLib/WindowTheme.h"
+#include "LevelsCanvasDraw.h"
 
 
 #define CITY_WINDOW_MAP_WIDTH		576		//A game cell a pixel.
+#define CITY_WINDOW_LEVELS_WIDTH	22
 #define CITY_WINDOW_AREA_WIDTH		640
 #define CITY_WINDOW_AREA_HEIGHT		480
 #define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before SIBERCITY_SNAPSHOT's picture is saved, so everything has been drawn.
@@ -56,11 +58,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //who are walking there drawn over it each time they move (CAreaMovers).
 //
 //A press on the map chooses the area, and dragging there takes it along.  Dragging the area moves the city under the
-//pointer.  The cursor keys move it, Page Up and Page Down show more and fewer of the city's
-//levels, Z goes between the area and what the HCP65's screen shows of it, M goes between the map's colours (districts,
-//and what the lots are for), C goes from full colour to the SFT65's colours, the HCP65's and back, and N makes the next
-//seed's city.  Space stops the city's time and starts it again, and + and - make it faster and slower.  The area is
-//shown at the most whole times its size that the window has room for.
+//pointer.  Between them is a gauge of the city's levels, which is pressed or dragged to show more or fewer of them, as
+//Page Up and Page Down do.  The cursor keys move the area, Z goes between the area and what the HCP65's screen shows of
+//it, M goes between the map's colours (districts, and what the lots are for), C goes from full colour to the SFT65's
+//colours, the HCP65's and back, and N makes the next seed's city.  Space stops the city's time and starts it again, and
+//+ and - make it faster and slower.  The area is shown at the most whole times its size that the window has room for.
 //
 //From the environment: SIBERCITY_SEED, the city's seed; SIBERCITY_PLACE, "x,y" or "x,y,levels", the area to begin with;
 //SIBERCITY_TIME, "hour:minute", when to begin; SIBERCITY_BOARD, SFT65 or HCP65, whose colours to begin with;
@@ -83,6 +85,8 @@ protected:
 	Ptr<CImageCanvasDraw>		mpMapDraw;
 	Ptr<CCanvas>				mpAreaCanvas;
 	Ptr<CImageCanvasDraw>		mpAreaDraw;
+	Ptr<CCanvas>				mpLevels;
+	Ptr<CLevelsCanvasDraw>		mpLevelsDraw;
 	Ptr<CCityArea>				mpArea;
 	Ptr<CImage>					mpShown;		//The area with its colours in the window's order, and its people on it.
 	Ptr<CLabel>					mpStatus;
@@ -103,7 +107,7 @@ protected:
 	bool						mbBoard;		//The area is the size of the HCP65's screen.
 	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
-	bool						mbDragging;		//The map or the area.
+	bool						mbDragging;		//The map, the levels or the area.
 	bool						mbMoved;		//By a drag, and the area isn't drawn there yet.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
@@ -124,6 +128,8 @@ public:
 
 	void	MapPressed(int x, int y);
 	void	MapDragged(int x, int y);
+	void	LevelsPressed(int x, int y);
+	void	LevelsDragged(int x, int y);
 	void	AreaPressed(int x, int y);
 	void	AreaDragged(int x, int y);
 	void	LetGo(int x, int y);
@@ -136,6 +142,7 @@ protected:
 	void	ShowArea(void);
 	void	StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);
 	void	MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset);
+	void	SetLevels(int32 iLevels);
 	void	Simulate(int64 iMilliseconds);
 	void	ShowMovers(void);
 	void	SetSpeed(int32 iSpeed);

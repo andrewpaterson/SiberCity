@@ -21,6 +21,9 @@
     <ClCompile Include="CityWindowTick.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="LevelsCanvasDraw.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
     <ClCompile Include="SiberCityRef.cpp">
       <Filter>Source\App</Filter>
     </ClCompile>
@@ -39,6 +42,9 @@
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="CityWindowTick.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="LevelsCanvasDraw.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
   </ItemGroup>

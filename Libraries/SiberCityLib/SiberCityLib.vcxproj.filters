@@ -129,6 +129,9 @@
     <ClCompile Include="Guide.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="LevelGauge.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="PeoplePictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -274,6 +277,9 @@
     </ClInclude>
     <ClInclude Include="Guide.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="LevelGauge.h">
+      <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="PeoplePictures.h">
       <Filter>Source\Area</Filter>

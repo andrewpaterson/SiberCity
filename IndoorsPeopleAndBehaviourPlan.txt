@@ -1,6 +1,5 @@
-Status: not started 2026-12-25 — drawn up from what was left of SiberCityInitialPlan.txt when that was closed; all of it is designed with the user and agreed
-Next: A1, the level indicator, on the user's word
-Waiting on the user: the word to start Part A
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1)
+Next: A2, ground that rises and falls 14 m
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -16,8 +15,7 @@ What it is
   they're reached.
 - Part D, behaviour, is first in the file and is in four layers (you, 2026-12-25). The others follow in the order
   they're worked in: A, E, B, C, F. The parts keep their letters, so that what refers to a step still finds it.
-- Each step is built when you say so, and is tested on Windows and Linux and looked at in the city before it's
-  committed.
+- Each step is tested on Windows and Linux and looked at in the city before it's committed.
 
 Part D: behaviour, in four layers (the existing one is thrown away and designed again: you, 2026-12-25)
 -------------------------------------------------------------------------------------------------------
@@ -476,13 +474,14 @@ The order (you, 2026-12-25)
   eating, washing, households and rent; offices bring work; shops and food bring prices and company.
 - Then a kind of building at a time, homes first: its rooms, what stands in them, the people and what they do there,
   from Parts B, C and D together. Each kind is finished and can be watched before the next is started.
-- Nothing is started until you say. This is still only being planned.
+- It was started on your word on 2026-12-25, to be built through in this order without asking between steps.
 
 Part A: the viewer and the ground (decided 2026-12-25)
 ------------------------------------------------------
 
-- A1. A level indicator beside the map. It shows how many of the city's 41 levels are seen, two to a storey, and is
-  dragged up and down to change that. Page Up and Page Down stay.
+- A1 (done 2026-12-25). A level indicator beside the map. It shows how many of the city's 41 levels are seen, two to a
+  storey, and is dragged up and down to change that. Page Up and Page Down stay. As built: a column of 41 lit bars
+  between the map and the street (`CLevelsCanvasDraw`), the top one brighter, with a mark every five storeys.
 - A2. Ground up to 14 m from its lowest to its highest; it's 3.5 m now. The generator takes any relief, so the work is
   in what a hillier city shows: lots on walls of two metres or so, stairs or ramps where a door is cut off, and fewer
   streets with overhead wires, as those hang only where the ground is level.

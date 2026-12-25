@@ -160,11 +160,13 @@
     <ClCompile Include="AreaCanvasDraw.cpp" />
     <ClCompile Include="CityWindow.cpp" />
     <ClCompile Include="CityWindowTick.cpp" />
+    <ClCompile Include="LevelsCanvasDraw.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaCanvasDraw.h" />
     <ClInclude Include="CityWindow.h" />
     <ClInclude Include="CityWindowTick.h" />
+    <ClInclude Include="LevelsCanvasDraw.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">

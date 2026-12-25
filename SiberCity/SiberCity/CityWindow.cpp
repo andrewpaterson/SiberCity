@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/TypeNames.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityReport.h"
+#include "SiberCityLib/LevelGauge.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageColourConverter.h"
@@ -49,7 +50,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_EXIT_VARIABLE		"SIBERCITY_EXIT"
 
 #define CITY_WINDOW_PICTURES			"../../Pictures"
-#define CITY_WINDOW_KEYS_TEXT			"Drag the map or the street, or the cursor keys: another area.   Page Up, Page Down: levels.   Z: size.   M: map's colours.   C: board's colours.   N: new city.   Space: stop.   + and -: speed."
+#define CITY_WINDOW_KEYS_TEXT			"Drag the map or the street, or cursor keys: another area.   The gauge, or Page Up, Page Down: levels.   Z: size.   M: map's colours.   C: board's.   N: new city.   Space: stop.   + and -: speed."
 
 #define CITY_WINDOW_ALL_LEVELS			41		//The tallest building's storeys and its roof.
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
@@ -180,6 +181,17 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		mpMap->AddInputAction(CIC_StopDragSelect, this, &CCityWindow::DragStopped);
 		mpMap->AddInputAction(IAF_AnyKeyDown, NULL, this, &CCityWindow::KeyDown);
 
+		mpLevelsDraw = OTMalloc<CLevelsCanvasDraw>(CITY_WINDOW_ALL_LEVELS, mpTheme->GetColour(TC_Panel), mpTheme->GetColour(TC_Editor), mpTheme->GetColour(TC_DimText));
+		mpLevels = OTMalloc<CCanvas>(mpWindow, mpLevelsDraw);
+		mpLevels->SetDesiredSize(CITY_WINDOW_LEVELS_WIDTH, CITY_WINDOW_MAP_WIDTH);
+		mpLevels->SetCanGetFocus(true);
+		mpLevels->SetCursor(NC_SizeNorthSouth);
+		mpLevels->AddInputAction(CIC_ActivateComponent, this, &CCityWindow::LevelsPressed);
+		mpLevels->AddInputAction(CIC_ContDragSelect, this, &CCityWindow::LevelsDragged);
+		mpLevels->AddInputAction(CIC_ExecuteComponent, this, &CCityWindow::LetGo);
+		mpLevels->AddInputAction(CIC_StopDragSelect, this, &CCityWindow::DragStopped);
+		mpLevels->AddInputAction(IAF_AnyKeyDown, NULL, this, &CCityWindow::KeyDown);
+
 		mpAreaDraw = OTMalloc<CAreaCanvasDraw>(mpTheme->GetColour(TC_Panel));
 		mpAreaCanvas = OTMalloc<CCanvas>(mpWindow, mpAreaDraw);
 		mpAreaCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
@@ -195,9 +207,10 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		pMain = OTMalloc<CGridContainer>(mpWindow);
 		pMain->SetInsets(8, 8, 8, 8);
 		pMain->AddComponent(mpMap, 0, 0, 1, 1, 0, 1);  //What the map doesn't need is the area's.
-		pMain->AddComponent(mpAreaCanvas, 1, 0, 1, 1, 1, 1);
-		pMain->AddComponent(mpStatus, 0, 1, 2, 1, 0, 0);
-		pMain->AddComponent(OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Icon)), CITY_WINDOW_KEYS_TEXT), 0, 2, 2, 1, 0, 0);
+		pMain->AddComponent(mpLevels, 1, 0, 1, 1, 0, 1);
+		pMain->AddComponent(mpAreaCanvas, 2, 0, 1, 1, 1, 1);
+		pMain->AddComponent(mpStatus, 0, 1, 3, 1, 0, 0);
+		pMain->AddComponent(OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Icon)), CITY_WINDOW_KEYS_TEXT), 0, 2, 3, 1, 0, 0);
 		mpWindow->SetContainer(pMain);
 		MakeCity();
 
@@ -235,6 +248,8 @@ void CCityWindow::Class(void)
 	M_Pointer(mpMapDraw);
 	M_Pointer(mpAreaCanvas);
 	M_Pointer(mpAreaDraw);
+	M_Pointer(mpLevels);
+	M_Pointer(mpLevelsDraw);
 	M_Pointer(mpArea);
 	M_Pointer(mpShown);
 	M_Pointer(mpStatus);
@@ -442,6 +457,8 @@ void CCityWindow::ShowArea(void)
 	mbMoved = false;
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
 	mpShown = mpAreaDraw->GetCel()->GetSourceImage();
+	mpLevelsDraw->SetShown(miLevels);
+	mpLevels->Invalidate();
 	mcMovers.Forget();
 	mcChanges.Find(mpArea);
 	ShowMovers();
@@ -561,6 +578,30 @@ void CCityWindow::MapDragged(int x, int y)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void CCityWindow::LevelsPressed(int x, int y)
+{
+	StartDrag(mpLevels, x, y);
+	SetLevels(GetGaugeLevelsAt(y, CITY_WINDOW_ALL_LEVELS, mpLevels->GetActualSize().y));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::LevelsDragged(int x, int y)
+{
+	if (mbDragging)
+	{
+		SetLevels(GetGaugeLevelsAt(y, CITY_WINDOW_ALL_LEVELS, mpLevels->GetActualSize().y));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CCityWindow::AreaPressed(int x, int y)
 {
 	StartDrag(mpAreaCanvas, x, y);
@@ -652,6 +693,21 @@ void CCityWindow::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset)
 	{
 		msMiddle = sMiddle;
 		msOffset = sOffset;
+		mbMoved = true;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The area is drawn with them at the next tick.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::SetLevels(int32 iLevels)
+{
+	if (iLevels != miLevels)
+	{
+		miLevels = iLevels;
 		mbMoved = true;
 	}
 }
