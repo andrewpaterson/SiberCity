@@ -1,6 +1,6 @@
 Status: built 2026-12-23 — Parts A, B and C, on the user's word that day; the viewer and simulator, the city's walls and ground painted with PixelLab in the concept art's look, and the HCP65's own colours, built 2026-12-24 on the user's word; Part D, props placed over the map, built that day; five painted people walking in the city, 30 looks of them, built that day; a saloon, a van and a truck in the car parks, built that day; the night's work, N1 to N12, built by 2026-12-25, and what it left missing or thin in the streets that day; the steps after it wait for the user
-Next: the indoor props; then whichever of the later steps the user chooses
-Waiting on the user: a verdict on the crowd and the vehicles; the other questions
+Next: a level indicator beside the map, ground up to 14 m high, and a picture for each height of cliff, on the user's word; then a plan of its own for the indoors and how people behave
+Waiting on the user: the word to start on those
 
 SiberCity Initial Plan
 ======================
@@ -567,41 +567,34 @@ over the map, not cells.
 - Decay and life: rust, peeling paint, cracked concrete, moss, weed, potted plant, tree trunk, leaves, planter box,
   water, canal wall, smog vent, fire in an oil drum.
 
+To build, from the answers (you, 2026-12-25)
+--------------------------------------------
+
+None of it is started.
+
+- A level indicator beside the map: it shows how many of the city's levels are seen, and is dragged up and down to change
+  that. Page Up and Page Down stay (question 6).
+- Ground up to 14 m from its lowest to its highest; it's 3.5 m now. Lots will back onto walls of two metres or so
+  (question 9).
+- A picture for each height of cliff, so a low wall can be a different thing from a high one. A cliff is one 8 cell high
+  piece of wall repeated now, whose lowest part is hidden by the ground in front (question 8).
+- The indoors and how people behave are a plan of their own, not yet written. It takes in: how much of the indoors is
+  painted, and the indoor props (question 5); rooms, with doors and corridors (question 7); what the simulation keeps, the
+  layers and the lots' and roads' fields staying as they are until then (question 10); and the crowd.
+
 Questions
 ---------
 
-Each has a default that has been built, so nothing waits for an answer.
-
-- 1. Where the work is done (built as (a), in `D:\SiberCityWork`). You said I probably need a directory of my own, with
-  the libraries I need copied there. (a) a folder of its own, say `D:\SiberCityWork`, holding git clones of
-  CommonLibraries and SiberCity side by side: other sessions' unfinished edits to the libraries can't break my builds,
-  and my commits go back by push and pull; the sources are a few GB before builds. (b) the same but plain copies of the
-  few libraries needed (BaseLib, StandardLib, SupportLib, WindowLib and what they need), smaller, but a change I make to
-  a library has to be carried back by hand. (c) work in `D:\gameengine\SiberCity` against the shared CommonLibraries, as
-  the other repositories do.
-- 5. How many pictures there are to paint: 2,183 with buildings and props, but 12 painted pieces do the outside walls and
-  the ground of all of them. (a) keep them all, paint what is still plain by its pieces too, and let guides stand in for
-  the rest (built so); (b) nothing indoors, so only outsides are painted, which gives up looking into buildings.
-- 6. How a building in front of what you want to see is cut away. (a) the view shows a number of levels, chosen with
-  Page Up and Page Down, and leaves off all above (built so); (b) only buildings between the viewer and the middle of
-  the area are cut down; (c) the city is only seen whole.
-- 7. Rooms. A storey is one open floor with a stair and a lift (built so). (a) leave it until the simulation says what
-  people do indoors; (b) divide flats, hotels and offices into rooms with doors and corridors now, at the cost of more
-  patterns.
-- 8. A cliff's pictures. We said a face has pictures of its own by its height; it's built from one 8 cell high piece of
-  wall repeated, whose lowest part is hidden by the ground in front, because then the file and the drawing need nothing
-  new. (a) keep that; (b) a picture for each height, so a low wall can be a different thing from a high one.
-- 9. How hilly the city is: (a) 3.5 m from lowest to highest (built so); (b) flat; (c) more, up to 14 m, where lots back
-  onto walls of two metres or so.
-- 10. What the simulation keeps: the nine layers and the lots' and roads' fields above are my guess at it, before there
-  are any rules. (a) leave them until the simulation is planned, then change them (built so); (b) say now what's missing
-  or not wanted.
-- 11. The commit hook that analyses each commit and the sweep that runs every repository's tests don't know of SiberCity
-  yet, as both are in the other repositories. (a) I add it to both once this is merged; (b) leave it out.
+None are open.
 
 Answered
 --------
 
+- The work is done in a folder of its own, `D:\SiberCityWork`, with clones of CommonLibraries and SiberCity side by side
+  (question 1).
+- The vehicles are good as they are (you, 2026-12-25).
+- SiberCity is left out of the sweep that runs every repository's tests and of the hook that analyses each commit (you,
+  2026-12-25; question 11).
 - The licence is the LGPL with the GPL beside it as COPYING, as in all your other repositories (you, 2026-12-25;
   question 2). The sources' headers say so.
 - Painted pictures are kept in full colour and turned into each board's colours (you, 2026-12-24; question 4). It's done
