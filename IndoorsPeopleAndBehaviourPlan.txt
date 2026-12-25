@@ -304,9 +304,9 @@ How poses are made up (mine, to be agreed):
 
 Washing and the toilet (mine, to be agreed):
 
-- The naked body is a plain close-fitting split body, one for each build, drawn with its cloth in the person's own skin
-  colour. Nothing more is painted on it, and at this size nothing more would show. It has every pose, as any split body
-  has.
+- The naked body is painted for the purpose (you, 2026-12-25: "it's 48 pixels. It'll be fine"), one for each grown
+  build, with shape and shading and no detail. It's a split body, so it costs what one more top and middle cost, and has
+  every pose as they do. If the generator won't paint it, it's made from a plain body by hand.
 - Each person has a head with only their hair, for washing and for sleeping.
 - Shower: standing, a hand to the head. Bathhouse stool: sitting, hands forward. Bath or pool: sitting, hidden to the
   chest by the water. Sink: standing, hands forward, dressed.
