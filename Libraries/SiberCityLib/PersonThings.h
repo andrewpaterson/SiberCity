@@ -1,0 +1,68 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __PERSON_THINGS_H__
+#define __PERSON_THINGS_H__
+#include "BaseLib/Chars.h"
+#include "ColourPicture.h"
+#include "PeopleTables.h"
+
+
+//What's small enough to be carried in front of someone.  A baby is one: it's no person made of parts.
+enum EPersonThing
+{
+	TH_BabyHeld,
+	TH_BabyLying,		//Its feet the way it faces.
+	TH_Food,			//As it's bought,
+	TH_Meal,			//and cooked, on a plate.
+	TH_Bag,
+	TH_Rubbish,
+	TH_Sack,
+	TH_Washing,
+
+	TH_Max,
+	TH_None = TH_Max,
+};
+
+
+#define THING_WIDTH		28		//Of each on the sheet, and where the place it's at is on it.
+#define THING_HEIGHT	28
+#define THING_X			14
+#define THING_Y			18
+
+
+//Pictures of small things, from Things.png in the folder People, which scripts/peoplemodels/things.py makes.  They're seen
+//from in front and from behind, as people's parts are.  Without the sheet there are none.
+class CPersonThings
+{
+protected:
+	CColourPicture	mcSheet;
+	bool			mbLoaded;
+
+public:
+	void	Init(const char* szDirectory, CChars* pszProblems);
+	void	Kill(void);
+
+	bool	Get(EPersonThing eThing, uint8 uiFace, int32 x, int32 y, ARGB32* psColour, uint8* puiNear);
+};
+
+
+#endif // __PERSON_THINGS_H__
+

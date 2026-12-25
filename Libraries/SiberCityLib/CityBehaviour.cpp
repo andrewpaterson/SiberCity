@@ -68,6 +68,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	mauiBeds.Init();
 	masHolders.Init();
 	mauiArrived.Init();
+	masLying.Init();
 	mbRunningUp = false;
 	SetParts(psParts);
 	msParts.pcHomes->AddOffers(&mpOffers);
@@ -96,6 +97,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiBeds);
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
+	U_Unknown(CArrayTemplate<SItemShown>, masLying);
 	M_Pointer(mpStepper);
 	U_Bool(mbRunningUp);
 }
@@ -108,6 +110,7 @@ void CCityBehaviour::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::Free(void)
 {
+	masLying.Kill();
 	mauiArrived.Kill();
 	masHolders.Kill();
 	mauiBeds.Kill();
@@ -140,6 +143,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 {
 	mcWalkers.Init();
 	mauiArrived.Init();
+	masLying.Init();
 	ReturnOnFalse(CPersonWorld::Load(pcFile));
 	ReturnOnFalse(masLooks.Read(pcFile));
 	ReturnOnFalse(mauiBeds.Read(pcFile));
@@ -164,6 +168,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
@@ -821,7 +826,10 @@ void CCityBehaviour::StartWalks(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetShown(SInt32Vec2 sMiddle, int32 iFar)
 {
-	mcWalkers.SetShown(sMiddle, iFar);
+	if (mcWalkers.SetShown(sMiddle, iFar))
+	{
+		FindLying();
+	}
 }
 
 
@@ -832,10 +840,16 @@ void CCityBehaviour::SetShown(SInt32Vec2 sMiddle, int32 iFar)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::Tick(void)
 {
+	uint16	uiMinute;
 	uint16	uiWho;
 	size	ui;
 
+	uiMinute = muiMinute;
 	mpStepper->Tick(this);
+	if (uiMinute != muiMinute)
+	{
+		FindLying();
+	}
 	mcWalkers.Tick(&mauiArrived);
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
@@ -1280,8 +1294,113 @@ EPersonPose GetPoseOf(uint8 uiPose)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The baby that someone's seeing to at this moment, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetTended(uint16 uiWho)
+{
+	const STaskStep*	psStep;
+	SDoing*				psDoing;
+
+	psDoing = mpSteps->Get(uiWho);
+	if (mpSteps->IsFree(uiWho) || (psDoing->sWant.uiTask != CTA_Tend) || (psDoing->sWant.sReason.uiWho == BEHAVIOUR_NONE))
+	{
+		return BEHAVIOUR_NONE;
+	}
+	psStep = mpSteps->GetStep(this, uiWho);
+	return ((psStep != NULL) && (psStep->uiAct == TA_Do) && (GetCreature(psDoing->sWant.sReason.uiWho)->uiAge == CAG_Baby)) ? psDoing->sWant.sReason.uiWho : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one of those it lives with has a baby in their arms.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsHeld(uint16 uiBaby)
+{
+	SHousehold*	psHousehold;
+	uint8		uiMember;
+
+	psHousehold = GetHouseholdOf(uiBaby);
+	for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+	{
+		if (GetTended((uint16)(psHousehold->uiFirst + uiMember)) == uiBaby)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What an item looks like, TH_None for one that isn't drawn.
+//
+//////////////////////////////////////////////////////////////////////////
+EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
+{
+	switch (uiKind)
+	{
+	case PIT_Food:		return (uiState == FOOD_COOKED) ? TH_Meal : TH_Food;
+	case PIT_Bag:		return TH_Bag;
+	case PIT_Rubbish:	return TH_Rubbish;
+	case PIT_Sack:		return TH_Sack;
+	case PIT_Washing:	return TH_Washing;
+	default:			return TH_None;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everything that lies about near what's watched.  Two things in one place are a little apart.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindLying(void)
+{
+	SItemShown	sItem;
+	SInt32Vec2	sFine;
+	SPlace		sPlace;
+	uint32		uiItem;
+	uint32		uiApart;
+
+	masLying.ReInit();
+	for (uiItem = 0; uiItem < mpItems->GetItemsEnd(); uiItem++)
+	{
+		if (!mpItems->IsItem(uiItem) || (mpItems->GetWhere(uiItem) != IW_Lying))
+		{
+			continue;
+		}
+		sPlace = mpItems->GetPlace(uiItem);
+		sItem.eThing = GetThingOf(mpItems->GetKind(uiItem), mpItems->GetState(uiItem));
+		if ((sItem.eThing == TH_None) || !mcWalkers.IsShown(sPlace) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
+		{
+			continue;
+		}
+		sFine = GetPlaceFine(sPlace);
+		uiApart = HashMix32(uiItem);
+		sItem.iStorey = GetPlaceStorey(sPlace);
+		sItem.sPlace.Init(sFine.x * WALK_UNITS + (int32)(uiApart % WALK_UNITS), sFine.y * WALK_UNITS + (int32)(uiApart / WALK_UNITS % WALK_UNITS), msParts.pcWays->GetFloorHeight(sFine, sItem.iStorey));
+		masLying.Add(&sItem);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityBehaviour::NumLyingShown(void) { return masLying.NumElements(); }
+SItemShown* CCityBehaviour::GetLyingShown(size ui) { return masLying.Get(ui); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How someone's to be drawn.  False if they can't be seen: they're somewhere that isn't gone into, or in a lift, or too far
-// from what's watched to be worked out.
+// from what's watched to be worked out, or a baby in someone's arms.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
@@ -1292,6 +1411,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	SInt32Vec2			sFine;
 	SPlace				sPlace;
 	uint32				uiSpot;
+	uint32				uiItem;
 	uint8				uiPose;
 	uint8				uiLegs;
 	bool				bOn;
@@ -1299,12 +1419,22 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	psDest->psWear = GetLook(uiWho);
 	psDest->bBaby = GetCreature(uiWho)->uiAge == CAG_Baby;
 	psDest->uiWalked = 0;
+	psDest->eCarried = TH_None;
+	uiItem = mpItems->GetFirstCarried(uiWho);
+	if (uiItem != ITEM_NONE)
+	{
+		psDest->eCarried = GetThingOf(mpItems->GetKind(uiItem), mpItems->GetState(uiItem));
+	}
+	if (GetTended(uiWho) != BEHAVIOUR_NONE)
+	{
+		psDest->eCarried = TH_BabyHeld;
+	}
 	psStep = mpSteps->GetStep(this, uiWho);
 	uiPose = (psStep != NULL) ? psStep->uiPose : (uint8)PERSON_POSE(CPO_Standing, PAR_Down);
 	psWalker = mcWalkers.Get(uiWho);
 	if (mcWalkers.IsSeen(uiWho))
 	{
-		if (mpItems->GetFirstCarried(uiWho) != ITEM_NONE)
+		if (psDest->eCarried != TH_None)
 		{
 			uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 		}
@@ -1319,6 +1449,15 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	if (((psWalker->uiLeg != WK_None) && (psWalker->uiLeg != WK_Waiting)) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
 	{
 		return false;
+	}
+
+	if (psDest->bBaby && IsHeld(uiWho))
+	{
+		return false;
+	}
+	if (psDest->eCarried == TH_BabyHeld)
+	{
+		uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 	}
 
 	uiSpot = psDest->bBaby ? *mauiBeds.Get(uiWho) : FindSpotOf(uiWho);
@@ -1435,7 +1574,8 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho)
 	}
 	psDoing = mpSteps->Get(uiWho);
 	psWant = &psDoing->sWant;
-	pszDest->Append(IsGoing(uiWho) && mcWalkers.IsWalking(uiWho) ? "on the way to: " : "")->Append(GetTask(psWant->uiTask)->szName);
+	pszDest->Append(GetTask(psWant->uiTask)->szName);
+	pszDest->Append((IsGoing(uiWho) && mcWalkers.IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
 	switch (psWant->sReason.uiLevel)
 	{
 	case BL_Reaction:
@@ -1450,7 +1590,7 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho)
 	case BL_Duty:
 		if (psWant->sReason.uiWhat < PDU_Chore + PCH_Num)
 		{
-			pszDest->Append(", for ")->Append(gaszPersonDuties[psWant->sReason.uiWhat]);
+			pszDest->Append(", because ")->Append(gaszPersonDuties[psWant->sReason.uiWhat]);
 		}
 		return;
 	case BL_Tie:

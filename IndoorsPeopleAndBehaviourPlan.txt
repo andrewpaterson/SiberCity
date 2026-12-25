@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2)
-Next: homes: babies and things carried drawn, clicking on a person and following them, and people in the city's file; then what homes cost in generations; then offices, shops and food, and works and the city's own
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8)
+Next: homes: people in the city's file; then what homes cost in generations; then offices, shops and food, and works and the city's own
 
 SiberCity Indoors, People and Behaviour Plan
 ============================================
@@ -454,9 +454,13 @@ Layer 4, in SiberCityLib:
   the rungs of the ladder, near home, where teens hang about, and how habits and likes are seen. Built for homes in
   `HomeTables`: rents, wages, and how many are out of work, by the kind of home.
 - L4.5. New sections in `CityFormat.h`, by region, for people, households, ties and items.
-- L4.6. `CAreaMovers` draws a person from parts in a pose, and items where they lie (Part C).
+- L4.6. `CAreaMovers` draws a person from parts in a pose, and items where they lie (Part C). Built for homes: babies in
+  their cots and in the arms of whoever sees to them, and food, meals, bags, rubbish, sacks and washing, in the hand or
+  where they were left. They're small pictures made from models as people are, for no generations (`CPersonThings`).
 - L4.7. The file's six layers set from what happens, and rent from land value (D6).
-- L4.8. Clicking and following in the viewer, with the reason shown (D8).
+- L4.8. Clicking and following in the viewer, with the reason shown (D8). Built: whoever's clicked on is outlined, even
+  behind a wall, and under the city's line are what they're doing and why, their marks and work, and their home and
+  money (`PersonReport`). F follows them, indoors too, where the storey they're on is shown.
 
 Each of these steps is tested on Windows and Linux, built for the W65C816 with hcp65build, looked at in the city where
 there's something to see, and committed. Layer 1 is built whole, L1.1 to L1.9; the rest come as homes need them, then

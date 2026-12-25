@@ -431,6 +431,58 @@ int32 CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's drawn is found where they are and nowhere else, and is outlined once they're marked, though what they're
+// behind hides the rest of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaWho(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CArrayTemplate<uint32>* pauiBefore)
+{
+	SCityWalker*	psPerson;
+	SInt32Vec2		sPoint;
+	int32			iFound;
+	int32			iSeen;
+	int32			iMarked;
+
+	//The last place they were drawn at.
+	psPerson = pcSimulation->GetBehaviour()->GetWalkers()->Get(0);
+	KeepColours(pArea->GetImage(), pauiBefore);
+	pcMovers->Forget();
+	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	iSeen = CountChangedColours(pArea->GetImage(), pauiBefore);
+	iFound = 0;
+	for (sPoint.y = 0; sPoint.y < 160; sPoint.y++)
+	{
+		for (sPoint.x = 0; sPoint.x < 160; sPoint.x++)
+		{
+			iFound += (pcMovers->FindWhoAt(pArea, sPoint) == 0) ? 1 : 0;
+		}
+	}
+	AssertTrue(iFound >= iSeen);
+	AssertTrue(iFound < 2500);
+	AssertInt(BEHAVIOUR_NONE, pcMovers->FindWhoAt(pArea, SInt32Vec2(-40, -40)));
+
+	//Deep under the ground there's nothing to be seen of them but their outline.
+	pcMovers->Erase(pArea->GetImage());
+	psPerson->sPlace.x -= 6 * PATTERN_SIZE * WALK_UNITS;
+	psPerson->sPlace.y -= 6 * PATTERN_SIZE * WALK_UNITS;
+	psPerson->sPlace.z -= 6 * PATTERN_SIZE * CELL_HALF_HEIGHT * 2 / (PATTERN_SIZE * FINE_HEIGHT) * WALK_UNITS;
+	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	iSeen = CountChangedColours(pArea->GetImage(), pauiBefore);
+	pcMovers->Erase(pArea->GetImage());
+	pcMovers->SetMarked(0);
+	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	iMarked = CountChangedColours(pArea->GetImage(), pauiBefore);
+	AssertTrue(iMarked > iSeen + 50);
+	AssertTrue(iMarked < 300);
+	pcMovers->SetMarked(BEHAVIOUR_NONE);
+	pcMovers->Erase(pArea->GetImage());
+	AssertInt(0, CountChangedColours(pArea->GetImage(), pauiBefore));
+	pauiBefore->Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Someone on open ground is all drawn, someone in the middle of a
 // building not at all as its walls are in front of them, and the area is
 // afterwards as it was.  Someone inside somewhere isn't seen.
@@ -529,6 +581,7 @@ void TestAreaMovers(void)
 	}
 	AssertTrue(iTried > 20);
 	AssertTrue(iWhole > iTried / 4);
+	TestAreaWho(&cMovers, pArea, &pSimulation, &auiBefore);
 
 	//In the middle of the buildings.
 	iInside = 0;

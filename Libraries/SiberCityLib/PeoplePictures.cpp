@@ -21,7 +21,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeoplePictures.h"
 
 
-#define OUTLINE_COLOUR		0xff0c0908		//Nearly black.
 #define OUTLINE_MOST		600				//Pixels of one.
 
 
@@ -44,6 +43,8 @@ void CPeoplePictures::Init(const char* szDirectory)
 	size			ui;
 
 	mcParts.Init(szDirectory);
+	mszProblems.Init();
+	mcThings.Init(szDirectory, &mszProblems);
 	masPictures.Init();
 	for (ui = 0; ui < PEOPLE_PICTURES_MOST; ui++)
 	{
@@ -69,6 +70,8 @@ void CPeoplePictures::Kill(void)
 		masPictures.Get(ui)->cColours.Kill();
 	}
 	masPictures.Kill();
+	mcThings.Kill();
+	mszProblems.Kill();
 	mcParts.Kill();
 }
 
@@ -80,6 +83,7 @@ void CPeoplePictures::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CPeoplePictures::Restart(void) { muiPictures = 0; }
 const char* CPeoplePictures::GetProblems(void) { return mcParts.GetProblems(); }
+const char* CPeoplePictures::GetThingProblems(void) { return mszProblems.Text(); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -97,20 +101,12 @@ SPersonJoint AddPersonJoints(SPersonJoint sOne, SPersonJoint sOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone in a pose, whose frames go round.  The picture lasts until
-// Restart.  Past the most there can be, it's drawn over the last.
+// The next picture there is, with nothing on it.
 //
 //////////////////////////////////////////////////////////////////////////
-SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame)
+SPersonPicture* CPeoplePictures::Clear(void)
 {
-	const SPersonPose*	psPose;
-	SPersonPicture*		psPicture;
-	SPersonJoint		sFeet;
-	SPersonJoint		sHips;
-	uint8				uiFace;
-	uint8				uiLegs;
-	uint8				uiArms;
-	bool				bMirror;
+	SPersonPicture*	psPicture;
 
 	psPicture = masPictures.Get(muiPictures);
 	muiPictures = (muiPictures < PEOPLE_PICTURES_MOST - 1) ? muiPictures + 1 : muiPictures;
@@ -121,7 +117,28 @@ SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePo
 	}
 	psPicture->cColours.Fill(COLOUR_CLEAR);
 	psPicture->cDepths.Fill(0);
+	return psPicture;
+}
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone in a pose, whose frames go round, and what they've in front of them.  The picture lasts until Restart.  Past
+// the most there can be, it's drawn over the last.
+//
+//////////////////////////////////////////////////////////////////////////
+SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried)
+{
+	const SPersonPose*	psPose;
+	SPersonPicture*		psPicture;
+	SPersonJoint		sFeet;
+	SPersonJoint		sHips;
+	uint8				uiFace;
+	uint8				uiLegs;
+	uint8				uiArms;
+	bool				bMirror;
+
+	psPicture = Clear();
 	psPose = &gasPersonPoses[ePose];
 	bMirror = (uiFacing == CS_South) || (uiFacing == CS_North);
 	uiFace = (uint8)(((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1);
@@ -139,8 +156,68 @@ SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePo
 		DrawPart(psPicture, psWear, PS_Pack, uiFace, gauiPersonPackFrames[uiArms], sHips, bMirror);
 	}
 	DrawPart(psPicture, psWear, PS_Head, uiFace, gauiPersonHeadFrames[uiArms], AddPersonJoints(sHips, gaaasPersonHeads[psWear->uiBuild][uiFace][uiArms]), bMirror);
+	if (eCarried != TH_None)
+	{
+		DrawThingAt(psPicture, eCarried, uiFace, AddPersonJoints(sHips, gaasPersonHands[psWear->uiBuild][uiFace]), bMirror);
+	}
 	DrawOutline(psPicture);
 	return psPicture;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A thing by itself, where someone's feet would be.
+//
+//////////////////////////////////////////////////////////////////////////
+SPersonPicture* CPeoplePictures::DrawThing(EPersonThing eThing, uint8 uiFacing)
+{
+	SPersonPicture*	psPicture;
+	SPersonJoint	sPlace;
+
+	psPicture = Clear();
+	sPlace.iX = 0;
+	sPlace.iY = 0;
+	sPlace.iNear = 0;
+	DrawThingAt(psPicture, eThing, (uint8)(((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1), sPlace, (uiFacing == CS_South) || (uiFacing == CS_North));
+	DrawOutline(psPicture);
+	return psPicture;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of its pixels that are nearer than what's been drawn, or as near.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, uint8 uiFace, SPersonJoint sJoint, bool bMirror)
+{
+	ARGB32	sColour;
+	uint8	uiNear;
+	int32	iDepth;
+	int32	iX;
+	int32	iY;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < THING_HEIGHT; y++)
+	{
+		iY = PERSON_FEET_Y + sJoint.iY + y - THING_Y;
+		for (x = 0; x < THING_WIDTH; x++)
+		{
+			iX = PERSON_FEET_X + sJoint.iX + x - THING_X;
+			iX = bMirror ? 2 * PERSON_FEET_X - 1 - iX : iX;
+			if (mcThings.Get(eThing, uiFace, x, y, &sColour, &uiNear) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (iY >= 0) && (iY < PERSON_PICTURE_HEIGHT))
+			{
+				iDepth = PERSON_DEPTH_MIDDLE + (uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
+				if (iDepth >= psDest->cDepths.Get(iX, iY))
+				{
+					psDest->cColours.Set(iX, iY, sColour);
+					psDest->cDepths.Set(iX, iY, (uint16)iDepth);
+				}
+			}
+		}
+	}
 }
 
 
@@ -227,7 +304,7 @@ void CPeoplePictures::DrawOutline(SPersonPicture* psDest)
 	}
 	for (i = 0; i < iPixels; i++)
 	{
-		psDest->cColours.Set(asPixels[i].uiX, asPixels[i].uiY, OUTLINE_COLOUR);
+		psDest->cColours.Set(asPixels[i].uiX, asPixels[i].uiY, PERSON_OUTLINE_COLOUR);
 		psDest->cDepths.Set(asPixels[i].uiX, asPixels[i].uiY, asPixels[i].uiDepth);
 	}
 }

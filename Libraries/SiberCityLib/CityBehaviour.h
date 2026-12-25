@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityHomes.h"
 #include "CityWalkers.h"
 #include "PeoplePlan.h"
+#include "PersonThings.h"
 #include "PersonWear.h"
 
 
@@ -57,7 +58,17 @@ struct SPersonShown
 	uint32			uiWalked;	//For the frames of a walk.
 	int32			iStorey;
 	uint8			uiFacing;	//ECitySide.
+	EPersonThing	eCarried;	//What they've in their hands.  A baby is one of these itself (TH_BabyLying), and nothing else of it counts.
 	bool			bBaby;
+};
+
+
+//Something that lies about.
+struct SItemShown
+{
+	SInt32Vec3		sPlace;		//In WALK_UNITS.
+	EPersonThing	eThing;
+	int32			iStorey;
 };
 
 
@@ -87,6 +98,7 @@ protected:
 	CArrayTemplate<uint32>			mauiBeds;		//The spot each sleeps at, the same.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
 	CArrayTemplate<uint16>			mauiArrived;
+	CArrayTemplate<SItemShown>		masLying;		//Where it's watched.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.
 
@@ -98,10 +110,14 @@ public:
 	bool				Save(CObjectWriter* pcFile) override;
 	bool				Load(CObjectReader* pcFile) override;
 	void				SetParts(const SCityParts* psParts);
+	const SCityParts*	GetParts(void);
 
 	void				Tick(void);
 	void				SetShown(SInt32Vec2 sMiddle, int32 iFar);
 	bool				GetShown(uint16 uiWho, SPersonShown* psDest);
+	bool				IsHeld(uint16 uiBaby);
+	size				NumLyingShown(void);
+	SItemShown*			GetLyingShown(size ui);
 	CCityWalkers*		GetWalkers(void);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
@@ -146,11 +162,14 @@ protected:
 	void				UseSpot(uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	uint32				FindSpotOf(uint16 uiWho);
 	SHomeArea*			GetHomeArea(uint16 uiWho);
+	uint16				GetTended(uint16 uiWho);
+	void				FindLying(void);
 	SPlace				GetOutside(uint16 uiWho);
 };
 
 
-EPersonPose	GetPoseOf(uint8 uiPose);
+EPersonPose		GetPoseOf(uint8 uiPose);
+EPersonThing	GetThingOf(uint8 uiKind, uint8 uiState);
 
 
 #endif // __CITY_BEHAVIOUR_H__

@@ -64,8 +64,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //colours, the HCP65's and back, and N makes the next seed's city.  Space stops the city's time and starts it again, and
 //+ and - make it faster and slower.  The area is shown at the most whole times its size that the window has room for.
 //
+//A click on someone chooses them: they're outlined, and what they're doing and why is said under the city's line, with
+//who they are under that.  F follows them, which keeps them in the middle and shows the storey they're on whenever they
+//go into a building or up in one, until the area's moved by hand or F is pressed again.
+//
 //From the environment: SIBERCITY_SEED, the city's seed; SIBERCITY_PLACE, "x,y" or "x,y,levels", the area to begin with;
-//SIBERCITY_TIME, "hour:minute", when to begin; SIBERCITY_BOARD, SFT65 or HCP65, whose colours to begin with;
+//SIBERCITY_TIME, "hour:minute", when to begin; SIBERCITY_WHO, someone's number, to follow; SIBERCITY_BOARD, SFT65 or
+//HCP65, whose colours to begin with;
 //SIBERCITY_SNAPSHOT=file saves the window as a PNG there, and SIBERCITY_EXIT then closes it, which is how it's looked at
 //on the reference screen (SiberCityRef).  The finished pictures are read from Pictures in the repository.
 class CCityWindow : public CObject
@@ -90,11 +95,13 @@ protected:
 	Ptr<CCityArea>				mpArea;
 	Ptr<CImage>					mpShown;		//The area with its colours in the window's order, and its people on it.
 	Ptr<CLabel>					mpStatus;
+	Ptr<CLabel>					mpPerson;		//Three lines about whoever's chosen.
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
 	SInt32Vec2					msMiddle;
 	SInt32Vec2					msOffset;		//Of the area's middle from that cell's, in the area's pixels.
+	SInt32Vec2					msMarked;		//Where the map's mark is, or -1 if it's to be drawn again.
 	SInt32Vec2					msPressed;		//Where in the area's canvas the drag began,
 	SInt32Vec2					msPressedMiddle;	//and what was in the middle then.
 	SInt32Vec2					msPressedOffset;
@@ -108,7 +115,12 @@ protected:
 	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
 	bool						mbDragging;		//The map, the levels or the area.
+	bool						mbPulled;		//Far enough that it isn't a click.
 	bool						mbMoved;		//By a drag, and the area isn't drawn there yet.
+	bool						mbFollowing;	//Whoever's chosen.
+	uint16						muiChosen;		//Someone, or BEHAVIOUR_NONE.
+	int32						miStorey;		//The one they were last seen on indoors, or -1 out of doors.
+	int32						miLevelsOutside;	//How many are shown when they go back out.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
 	bool						mbExit;			//The window stops at the next tick.
@@ -132,6 +144,7 @@ public:
 	void	LevelsDragged(int x, int y);
 	void	AreaPressed(int x, int y);
 	void	AreaDragged(int x, int y);
+	void	AreaLetGo(int x, int y);
 	void	LetGo(int x, int y);
 	void	DragStopped(int x, int y);
 	void	KeyDown(SComponentInputEvent* psEvent);
@@ -145,6 +158,11 @@ protected:
 	void	SetLevels(int32 iLevels);
 	void	Simulate(int64 iMilliseconds);
 	void	ShowMovers(void);
+	void	Choose(uint16 uiWho);
+	void	SetFollowing(bool bFollowing);
+	void	Follow(void);
+	bool	GetAreaPoint(int32 x, int32 y, SInt32Vec2* psPoint);
+	void	ShowPerson(void);
 	void	SetSpeed(int32 iSpeed);
 	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);
 	void	MarkMap(void);

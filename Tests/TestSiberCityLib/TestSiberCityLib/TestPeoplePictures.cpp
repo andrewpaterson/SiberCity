@@ -309,6 +309,80 @@ void TestPersonPoses(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Without its sheet there's nothing of any thing.  With it each is where someone's feet would be, and someone who carries
+// one is drawn with it in front of them, or behind them if it's their back that's seen.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPersonThings(void)
+{
+	CFileUtil		cFileUtil;
+	CPeoplePictures	cPeople;
+	CColourPicture	cSheet;
+	SPersonWear		sWear;
+	SPersonPicture*	psWithout;
+	SPersonPicture*	psWith;
+	int32			aiMore[2];
+	int32			iSide;
+	int32			x;
+	int32			y;
+
+	cPeople.Init(NULL);
+	AssertString("", cPeople.GetThingProblems());
+	AssertInt(0, (int32)cPeople.DrawThing(TH_Meal, CS_East)->cColours.NumDrawn());
+	cPeople.Kill();
+
+	//Only the meal has anything, 10 by 6 pixels.
+	cSheet.Init(THING_WIDTH * TH_Max * 2, THING_HEIGHT * PERSON_FACES);
+	cSheet.Fill(COLOUR_CLEAR);
+	for (iSide = 0; iSide < PERSON_FACES; iSide++)
+	{
+		for (y = -3; y < 3; y++)
+		{
+			for (x = -5; x < 5; x++)
+			{
+				cSheet.Set(TH_Meal * THING_WIDTH + THING_X + x, iSide * THING_HEIGHT + THING_Y + y, 0xff10e0f0);
+				cSheet.Set((TH_Max + TH_Meal) * THING_WIDTH + THING_X + x, iSide * THING_HEIGHT + THING_Y + y, 0xff808080);
+			}
+		}
+	}
+	AssertTrue(cFileUtil.RemoveDir(TEST_PEOPLE_PICTURES));
+	AssertTrue(cFileUtil.TouchDir(TEST_PEOPLE_PICTURES _FS_ "People"));
+	AssertTrue(cSheet.Save(TEST_PEOPLE_PICTURES _FS_ "People" _FS_ "Things.png"));
+	cSheet.Kill();
+
+	cPeople.Init(TEST_PEOPLE_PICTURES);
+	AssertString("", cPeople.GetThingProblems());
+	AssertInt(0, (int32)cPeople.DrawThing(TH_Sack, CS_East)->cColours.NumDrawn());
+	psWith = cPeople.DrawThing(TH_Meal, CS_South);
+	AssertInt(60 + 32, (int32)psWith->cColours.NumDrawn());	//With its outline.
+	AssertInt((int32)0xff10e0f0, (int32)psWith->cColours.Get(PERSON_FEET_X, PERSON_FEET_Y));
+	AssertInt(PERSON_DEPTH_MIDDLE, psWith->cDepths.Get(PERSON_FEET_X, PERSON_FEET_Y));
+
+	MakePersonWear(&sWear, 11, AG_Grown, false);
+	sWear.auiStyles[PS_Pack] = PERSON_NO_PACK;
+	for (iSide = 0; iSide < 2; iSide++)
+	{
+		cPeople.Restart();
+		psWithout = cPeople.Draw(&sWear, PO_StandingForward, (iSide == 0) ? CS_East : CS_West, 0);
+		psWith = cPeople.Draw(&sWear, PO_StandingForward, (iSide == 0) ? CS_East : CS_West, 0, TH_Meal);
+		aiMore[iSide] = 0;
+		for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+		{
+			for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+			{
+				aiMore[iSide] += (psWith->cColours.Get(x, y) == (ARGB32)0xff10e0f0) ? 1 : 0;
+				aiMore[iSide] -= (psWithout->cColours.Get(x, y) == (ARGB32)0xff10e0f0) ? 1 : 0;
+			}
+		}
+	}
+	AssertInt(60, aiMore[0]);
+	AssertTrue(aiMore[1] < 50);
+	cPeople.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPeoplePictures(void)
@@ -321,6 +395,7 @@ void TestPeoplePictures(void)
 	TestPersonParts();
 	TestPersonWear();
 	TestPersonPoses();
+	TestPersonThings();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

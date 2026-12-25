@@ -17,6 +17,9 @@ the front walking to the lower right and then from behind walking to the upper l
 mirrored. The left half is in set colours that say what a pixel is of, as skin, hair or cloth, and the right half is how
 near each is. So they aren't for painting on by hand: change the model, or the painted outfits it's coloured from.
 
+`People/Things.png` is a baby held and lying, food, a meal, a shopping bag, rubbish, a sack and washing, from the front
+and under that from behind, with how near they are in its right half. `things.py` there makes it.
+
 The sheets in `People` itself are five people painted before that, standing and walking, whom the outfits were modelled
 on. The city doesn't read them.
 

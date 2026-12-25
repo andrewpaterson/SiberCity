@@ -127,13 +127,17 @@ uint16 CCityWalkers::GetWalking(size ui) { return *mauiWalking.Get(ui); }
 //////////////////////////////////////////////////////////////////////////
 //
 // What's watched: every game cell that's no further than iFar from a middle, each way.  Nothing is if it's less than
-// 0.
+// 0.  True if it's another place.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::SetShown(SInt32Vec2 sMiddle, int32 iFar)
+bool CCityWalkers::SetShown(SInt32Vec2 sMiddle, int32 iFar)
 {
+	bool	bMoved;
+
+	bMoved = (sMiddle.x != msShown.x) || (sMiddle.y != msShown.y) || (iFar != miShownFar);
 	msShown = sMiddle;
 	miShownFar = iFar;
+	return bMoved;
 }
 
 

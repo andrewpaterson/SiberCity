@@ -34,6 +34,7 @@ struct SAreaMover
 	CDepthPicture*	pcDepths;	//A vehicle's, or NULL: anything else is all as near as what it stands on.
 	SInt32Vec2		sCorner;	//Where the picture's upper left is on the area.
 	int32			iDepth;		//As CAreaDepths'.
+	uint16			uiWho;		//BEHAVIOUR_NONE for whatever's no person.
 };
 
 
@@ -46,9 +47,10 @@ struct SCoveredPixel
 };
 
 
-//What moves in a city, its people, its vehicles, steam, flames and radar dishes that turn, drawn over a picture of an area of it, behind whatever is in front of
-//them.  Only the pixels they cover are kept, and put back before they're drawn again, so the area itself is still drawn
-//only once.
+//What moves in a city, its people, its vehicles, steam, flames and radar dishes that turn, drawn over a picture of an
+//area of it, behind whatever is in front of them.  Only the pixels they cover are kept, and put back before they're
+//drawn again, so the area itself is still drawn only once.  One person can be marked, and is outlined brightly, even
+//through whatever's in front of them.
 class CAreaMovers
 {
 protected:
@@ -59,9 +61,11 @@ protected:
 	CPropPictures*					mpcProps;
 	CPropTable*						mpcShapes;
 	CPictureStore*					mpcStore;
+	CCityGrid*						mpcGrid;
 	bool							mbPlumes;
 	CArrayTemplate<SAreaMover>		masSeen;		//The farthest first.
 	CArrayTemplate<SCoveredPixel>	masCovered;
+	uint16							muiMarked;		//Who's outlined, or BEHAVIOUR_NONE.
 
 public:
 	void	Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szDirectory);
@@ -74,14 +78,22 @@ public:
 	void	Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	size	NumSeen(void) const;
 
+	void	SetMarked(uint16 uiWho);
+	uint16	FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
+
 protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer, uint16 uiWho);
 	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, int32 iTick);
 	void	FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
-	void	AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover);
+	void	AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover, uint16 uiWho = BEHAVIOUR_NONE);
+	int32	GetDepthAt(SAreaMover* psMover, int32 x, int32 y);
+	bool	IsSeenAt(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sPoint);
 	bool	IsNear(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
+	bool	IsPersonOn(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
+	bool	IsBelowTop(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 };
 
 

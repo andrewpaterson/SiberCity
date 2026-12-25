@@ -182,6 +182,14 @@ const SPersonJoint	gaaasPersonHeads[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES] =
 };
 
 
+const SPersonJoint	gaasPersonHands[PB_Max][PERSON_FACES] =
+{
+	{{7, -1, 12}, {-7, -8, -12}},
+	{{7, -1, 11}, {-7, -8, -11}},
+	{{5, 0, 8}, {-5, -5, -8}},
+};
+
+
 const uint8	gauiPersonHeadFrames[PERSON_ARM_FRAMES] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
 const uint8	gauiPersonPackFrames[PERSON_ARM_FRAMES] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 2, 2, 3};
 

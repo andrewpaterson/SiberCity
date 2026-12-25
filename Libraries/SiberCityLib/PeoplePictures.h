@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ColourPicture.h"
 #include "Guide.h"
 #include "PersonParts.h"
+#include "PersonThings.h"
 #include "PersonWear.h"
 
 
@@ -36,6 +37,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PERSON_DEPTH_MIDDLE		0x4000	//How near that place is.
 
 #define PEOPLE_PICTURES_MOST	2048	//At once.
+
+#define PERSON_OUTLINE_COLOUR	0xff0c0908	//Nearly black, and nothing else of anyone's is just this.
 
 
 //Someone put together, and how near each of their pixels is, from their feet's PERSON_DEPTH_MIDDLE and in DEPTH_UNITS.
@@ -53,18 +56,24 @@ class CPeoplePictures
 {
 protected:
 	CPersonParts					mcParts;
+	CPersonThings					mcThings;
 	CArrayTemplate<SPersonPicture>	masPictures;
 	size							muiPictures;	//How many are being used.
+	CChars							mszProblems;	//The things'.
 
 public:
 	void				Init(const char* szDirectory);
 	void				Kill(void);
 
 	void				Restart(void);
-	SPersonPicture*		Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame);
+	SPersonPicture*		Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried = TH_None);
+	SPersonPicture*		DrawThing(EPersonThing eThing, uint8 uiFacing);
 	const char*			GetProblems(void);
+	const char*			GetThingProblems(void);
 
 protected:
+	SPersonPicture*		Clear(void);
+	void				DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, uint8 uiFace, SPersonJoint sJoint, bool bMirror);
 	void				DrawPart(SPersonPicture* psDest, const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);
 	void				DrawOutline(SPersonPicture* psDest);
 };

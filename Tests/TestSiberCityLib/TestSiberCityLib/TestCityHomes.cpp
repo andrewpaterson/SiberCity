@@ -19,9 +19,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
+#include <string.h>
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PersonClothes.h"
+#include "SiberCityLib/PersonReport.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 
@@ -272,6 +274,45 @@ static void CheckAtHome(CCityBehaviour* pcPeople, CCityHomes* pcHomes, CIndoorWa
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What someone is said to be like.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPersonMarks(void)
+{
+	SCreature	sCreature;
+	SPerson		sPerson;
+	CChars		szText;
+
+	sCreature.Init();
+	sPerson.Init();
+	szText.Init();
+	AppendPersonMarks(&szText, &sCreature, &sPerson);
+	AssertString("", szText.Text());
+
+	sCreature.uiScales = SetScaleSide(0, CSC_Bold, SS_First);
+	AppendPersonMarks(&szText, &sCreature, &sPerson);
+	AssertString("bold", szText.Text());
+	szText.Kill();
+
+	sPerson.uiScales = SetScaleSide(0, PSC_Tidy, SS_First);
+	sCreature.iHours = NIGHT_OWL;
+	szText.Init();
+	AppendPersonMarks(&szText, &sCreature, &sPerson);
+	AssertString("bold, tidy and a night owl", szText.Text());
+	szText.Kill();
+
+	sCreature.uiScales = SetScaleSide(sCreature.uiScales, CSC_Bold, SS_Second);
+	sCreature.iHours = -NIGHT_OWL / 2;
+	sPerson.uiHabits = HABIT_SMOKES | HABIT_GAMBLES;
+	szText.Init();
+	AppendPersonMarks(&szText, &sCreature, &sPerson);
+	AssertString("timid, tidy, up early, smokes and gambles", szText.Text());
+	szText.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // People made in a city, and saved and read back, who then go on as those who weren't.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -284,30 +325,41 @@ static void TestCityBehaviourSaved(CCityMaker* pcMaker)
 	int32					i;
 	int32					iShown;
 	int32					iTried;
+	int32					iHeld;
 	SPersonShown			sShown;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, 1500, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	CheckAtHome(pcPeople, pSimulation->GetHomes(), pSimulation->GetWays());
 
-	//Those at home can be seen there, and each has something to be said of them.
+	//Those at home can be seen there, but for babies who are held and are seen with whoever holds them.  And each has
+	//something to be said of them.
 	iShown = 0;
+	iHeld = 0;
 	iTried = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		if (!pcPeople->GetWalkers()->IsWalking(uiWho) && pcPeople->IsHome(uiWho))
 		{
 			iTried++;
+			iHeld += pcPeople->IsHeld(uiWho) ? 1 : 0;
 			iShown += pcPeople->GetShown(uiWho, &sShown) ? 1 : 0;
 		}
 	}
 	AssertTrue(iTried > (int32)pcPeople->NumWhos() / 4);
-	AssertInt(iTried, iShown);
+	AssertInt(iTried, iShown + iHeld);
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho += 50)
 	{
 		szText.Init();
 		pcPeople->Describe(&szText, uiWho);
 		AssertTrue(szText.Length() > 12);
+		szText.Kill();
+		szText.Init();
+		AppendPersonReport(&szText, pcPeople, pcPeople->GetParts(), uiWho);
+		AssertInt(1, (int32)szText.Occurrences('\n'));
+		AssertTrue((strstr(szText.Text(), "lives in the ") != NULL) || (strstr(szText.Text(), "has no home") != NULL));
+		AssertTrue(strstr(szText.Text(), " in money") != NULL);
+		AssertTrue((pcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) || (strstr(szText.Text(), "the street at") == NULL));
 		szText.Kill();
 	}
 	for (i = 0; i < 200; i++)
@@ -346,6 +398,7 @@ void TestCityHomes(void)
 	TestCityHomesSpots(&cHomes, &cWays);
 	TestCityHomesOffers(&cHomes);
 	TestPeoplePlan(&cHomes);
+	TestPersonMarks();
 	TestCityBehaviourSaved(&cMaker);
 
 	cHomes.Kill();

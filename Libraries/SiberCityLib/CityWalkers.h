@@ -87,7 +87,7 @@ public:
 	void			Kill(void);
 
 	void			Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed);
-	void			SetShown(SInt32Vec2 sMiddle, int32 iFar);
+	bool			SetShown(SInt32Vec2 sMiddle, int32 iFar);
 	bool			IsShown(SPlace sPlace);
 
 	void			Start(uint16 uiWho, SPlace sFrom, SPlace sTo);

@@ -11,7 +11,8 @@ in front and behind. It needs nothing but Python 3.
 | `wardrobe.py` | What can be worn: heads, tops, middles, lower legs, packs, and long and whole bodies |
 | `outfits.py` | People standing in whole outfits, on sheets for PixelLab to paint |
 | `paint.py` | Carries the light and folds that were painted to every other pose |
-| `people.py` | Makes every sheet in `Pictures/People`, and `PeopleTables.h` and `.cpp` |
+| `people.py` | Makes every part's sheet in `Pictures/People`, and `PeopleTables.h` and `.cpp` |
+| `things.py` | Babies and what's carried or lies about, as `Pictures/People/Things.png` |
 | `painted` | What PixelLab made of the outfits |
 
 To change something or add a style, change it in `wardrobe.py`, run `py -3 people.py` from this folder, which takes about
