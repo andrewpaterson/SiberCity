@@ -2073,6 +2073,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	psDest->bBaby = GetCreature(uiWho)->uiAge == CAG_Baby;
 	psDest->uiWalked = 0;
 	psDest->bRaised = false;
+	psDest->bInside = false;
 	psDest->eCarried = TH_None;
 	uiItem = mpItems->GetFirstCarried(uiWho);
 	if (uiItem != ITEM_NONE)
@@ -2129,6 +2130,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 		psDest->sPlace = psSpot->sBody;
 		psDest->uiFacing = psSpot->uiBodyFacing;
 		psDest->ePose = psDest->bBaby ? PO_Lying : GetPoseOf(uiPose);
+		psDest->bInside = psSpot->uiProp == PR_SleepingPods;
 		return true;
 	}
 	if (uiLegs == CPO_Sitting)

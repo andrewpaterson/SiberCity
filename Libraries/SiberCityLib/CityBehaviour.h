@@ -60,6 +60,7 @@ struct SPersonShown
 	uint8			uiFacing;	//ECitySide.
 	EPersonThing	eCarried;	//What they've in their hands.  A baby is one of these itself (TH_BabyLying), and nothing else of it counts.
 	bool			bBaby;
+	bool			bInside;	//In a sleeping pod, where nobody outside it sees them.
 };
 
 

@@ -402,6 +402,8 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 	int32					iShown;
 	int32					iTried;
 	int32					iHeld;
+	int32					iInside;
+	int32					iAbed;
 	SPersonShown			sShown;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, 1500, 0);
@@ -444,6 +446,23 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 		pSimulation->Tick();
 	}
 	CheckAtHome(pcPeople, pSimulation->GetHomes(), pSimulation->GetWays());
+
+	//At night those who sleep in pods aren't seen, and those in beds are.
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 2 * 60, 1500, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	iInside = 0;
+	iAbed = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if (pcPeople->GetShown(uiWho, &sShown))
+		{
+			AssertTrue(!sShown.bInside || (sShown.ePose == PO_Lying));
+			iInside += sShown.bInside ? 1 : 0;
+			iAbed += (!sShown.bInside && (sShown.ePose == PO_Lying)) ? 1 : 0;
+		}
+	}
+	AssertTrue(iInside > 0);
+	AssertTrue(iAbed > 0);
 	pSimulation = NULL;
 }
 
