@@ -511,6 +511,9 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 3 * 60, 1, 1);
 	cMovers.Init(&pcMaker->mcGrid, &cStore, NULL);
 	cMovers.SetPlumes(false);
+	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
+	//checked once at the end.
+	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 240, 200, BD_Max);
 	AssertSize(1, pSimulation->GetTraffic()->NumVehicles());
 	psVehicle = pSimulation->GetTraffic()->GetVehicle(0);
@@ -538,6 +541,8 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	}
 	AssertTrue(iTried > 10);
 	AssertTrue(iWhole > iTried / 4);
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cMovers.Kill();
 	pSimulation = NULL;

@@ -622,6 +622,9 @@ void TestAreaMovers(void)
 	cPictures.Init(NULL);
 	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
 	cMovers.SetPlumes(false);
+	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
+	//checked once at the end.
+	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160, BD_Max);
 	sKeep.Init(4, 4);
 
@@ -693,6 +696,8 @@ void TestAreaMovers(void)
 	AssertTrue(iInside > 3);
 	TestPreview(&cMovers, pcPeople);
 
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cMovers.Kill();
 	cPictures.Kill();

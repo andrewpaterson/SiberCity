@@ -137,6 +137,9 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 0, 1);
 	cChanges.Init(&pcMaker->mcGrid, &cStore, &pcMaker->mcRooms);
+	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
+	//checked once at the end.
+	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 480, 320, BD_Max);
 
 	//The busiest of a few places.
@@ -188,6 +191,8 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 
 	auiEach.Kill();
 	auiBefore.Kill();
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cChanges.Kill();
 	pSimulation = NULL;
