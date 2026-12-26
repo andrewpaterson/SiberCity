@@ -178,7 +178,7 @@ def top_maker(name):
             def marks(tag, bone, t, n, p):
                 if bone in ("trunk", "collar") and n[0] > .2 and up(p) > .48 and abs(p[1]) < (up(p) - .48) * .62: return "trim" if abs(p[1]) < .07 else "under"
                 if bone.endswith("fore") and t > .90 and tag == "cloth": return "under"
-        elif name == "cyber arm":
+        elif name == "cyber arm":       #Nobody wears one, but one of the painted outfits has it.
             body(s, b, j, .0, .0, 1.0, high=.94); sleeves(s, b, j, .30, .2, .2, to=-.80, low=None)
             S, E, H = j["r shoulder"], j["r elbow"], j["r hand"]
             s.ball(S, .42, "metal", 0, "arm joint"); s.limb(S, E, .32, .29, "metal", "arm"); s.ball(E, .34, "dark", 0, "arm elbow"); s.limb(E, H, .32, .24, "metal", "arm fore"); s.ball(add(H, mul(sub(H, E), .10)), .27, "dark", 0, "arm hand")
@@ -238,7 +238,7 @@ def top_maker(name):
     return make
 
 
-TOPS = ("padded jacket", "cropped jacket", "vest", "hooded top", "work shirt", "suit jacket", "cyber arm", "blouse", "t-shirt", "school blazer", "cardigan", "bare")
+TOPS = ("padded jacket", "cropped jacket", "vest", "hooded top", "work shirt", "suit jacket", "blouse", "t-shirt", "school blazer", "cardigan", "bare")
 
 
 # Middles, from the waist to the knees.

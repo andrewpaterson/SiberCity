@@ -216,10 +216,16 @@
     <ClCompile Include="PeoplePlan.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="PaintingTables.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="PeopleTables.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="PersonClothes.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonPaintings.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="PersonParts.cpp">
@@ -488,10 +494,16 @@
     <ClInclude Include="PeoplePlan.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="PaintingTables.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
     <ClInclude Include="PeopleTables.h">
       <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="PersonClothes.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonPaintings.h">
       <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="PersonParts.h">

@@ -74,6 +74,7 @@ Fixed so far: 64x64 canvas, figure 46 pixels tall, feet 3 pixels above the botto
 |---|---|
 | `pixen`, `edit` | 1 a picture |
 | `animate` | 1 for 8 frames at 64x64, more when larger |
+| `rotate` | 1 for the seven other eighths of a turn |
 | `inpaint` | 10-25 (about 10 at 48x48) |
 
 ## Using the library

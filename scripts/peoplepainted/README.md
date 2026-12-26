@@ -1,0 +1,41 @@
+# Painted people
+
+People whom PixelLab painted, pose by pose, cut into a head, a top with its arms, legs with what's on the feet, and a
+pack, so that any of them goes with any other of the same build. It needs nothing but Python 3 and the figure in
+`../peoplemodels`.
+
+`python make.py` makes everything again from what was painted, and writes the sheets in `Pictures/People/Painted` and
+`PaintingTables.h` and `.cpp`. `python make.py worker singer` makes only theirs again, and the tables. What's made on the
+way is in `made`, which isn't kept.
+
+| Folder | What's in it |
+|---|---|
+| `painted` | What PixelLab painted: each person standing, their poses six to a sheet, and lying. A letter is another take |
+| `guides` | What each was painted from, with where every pose is on its sheet (`places.txt`, `arms.txt`, `lies.txt`) |
+| `walks` | The first frame of each walk and run, and the eight frames PixelLab made of it |
+
+| File | What it does |
+|---|---|
+| `crowd.py` | Who there are: the model of each, what they wear and their colours |
+| `cyber.py` | The poses' figures, and the steel, straps and lights that go on them |
+| `pair.py`, `borrowhead.py`, `posesheet.py`, `armsheet.py`, `lying.py`, `anim.py` | The guides, in the order they're wanted |
+| `score.py` | How well each take kept to its guide; the best is used, figure by figure |
+| `cutout.py`, `mend.py`, `newface.py` | Each pose cut out, with its colours brought together, and put right where it went wrong |
+| `walks.py` | The same for the walks and runs |
+| `trousers.py`, `seam.py` | Five people put right from behind. Only straight after the two above, as `make.py` does |
+| `cutparts.py`, `mixwalk.py`, `allparts.py` | Each picture cut into parts, with what was hidden of each filled in |
+| `gameparts.py`, `gamesheets.py` | The parts as the game has them, and its sheets and tables |
+| `skincheck.py` | Whether anyone has more skin showing than their model has |
+| `gamecheck.py`, `pale.py`, `crowdmix.py`, `zoom.py` | Pictures to look at: the game's people beside these, in other skins, and a mixed crowd |
+
+## Somebody new
+
+1. Say who they are in `crowd.py`. Somebody who has another's head goes in `HEADOF`.
+2. `pair.py`, then PixelLab's `edit` through `../pixellab.lua`, 1 generation: `painted/pair <name> x.png`.
+   `borrowhead.py` instead, before and after, for whoever is to have a painted head on from the start.
+3. `posesheet.py <name>`, and an `edit` of each of the sheets in `guides`. `lying.py <name>` and one more.
+4. `cutout.py <name>`, `anim.py <name>`, then `animate` with 8 frames for each of the four in `walks`.
+5. Say what they can be worn as in `gamesheets.py`, and `make.py <name>`.
+
+It's 13 or 14 generations for a whole person. `skincheck.py`, and look at `pale.py <name>`, before they're used: cloth that's
+near the colour of somebody's skin is easily taken for it.

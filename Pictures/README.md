@@ -17,6 +17,13 @@ the front walking to the lower right and then from behind walking to the upper l
 mirrored. The left half is in set colours that say what a pixel is of, as skin, hair or cloth, and the right half is how
 near each is. So they aren't for painting on by hand: change the model, or the painted outfits it's coloured from.
 
+`People/Painted` holds people whom PixelLab painted, each cut into a head, a top with its arms, legs with what's on the
+feet, and a pack. The game puts whoever has on only what's been painted together from these, mixing one's head with
+another's top and another's legs, and anyone else from the sheets above. A sheet's rows are the legs, the top, the pack
+and the head, each from the front and then from behind. Its left half is as it was painted. In its right half red is how
+near each pixel is, green is whose colour it has (0 its own, 128 the person's skin, 255 their hair) and blue is how bright
+that is, in hundredths. `scripts/peoplepainted` makes them, with `PaintingTables.h`, which says what each can be worn as.
+
 `People/Things.png` is a baby held and lying, food, a meal, a shopping bag, rubbish, a sack and washing, from the front
 and under that from behind, with how near they are in its right half. `things.py` there makes it.
 

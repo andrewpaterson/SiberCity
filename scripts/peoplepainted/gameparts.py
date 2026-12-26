@@ -1,0 +1,87 @@
+# gameparts.py: what the game draws painted people from, out of cut.pickle: game/<person>.png and game/tables.txt.  gameparts check: puts people together from those as the game does, beside crowdmix's.
+import sys
+from mixwalk import *
+from people import place,NEAR
+STILLS=[q for q,_,_ in PP.POSES if q not in("Walking","Running")]
+FRAMES=[(q,0) for q in STILLS]+[(q,k) for q in("Walking","Running") for k in range(1,9)]
+SLOTS=("legs","top","pack","head")
+OWN,FLESH_,HAIR_=0,1,2
+def nearness(d,y):return (d+.08333*(y+.5-57))/.82073*NEAR
+def lying(n,b):
+    """Someone lying, cut by which of the model each pixel's over."""
+    w=list(PEOPLE[n]);w[5]=None;w[13]=tuple(i for i in w[13] if i not in("bag","back box"));m="lying "+n;PEOPLE[m]=tuple(w);HEADOF[m]=HEADOF.get(n,n)
+    M=model(m,"Lying",0,b);V=seen_of(M);px=bare(grid("made/people/%s/Lying %s.png"%(n,"back" if b else "front")));o={s:{} for s in SLOTS};L={}
+    #It was painted whole, so it's matched whole.
+    dx,dy=moved(px,V);S=colours(n,"top","skin")
+    for (x,y),c in px.items():
+        v=min(((far(V[x-dx+i,y-dy+j][1],c)*.4+e*14,V[x-dx+i,y-dy+j]) for e,i,j in NEAR_ if (x-dx+i,y-dy+j) in V),default=None)
+        s,_,d=v[1] if v else ("top",0,0.);L[x,y]=s;o[s][x,y]=(c,d)
+    K={(s,p) for s in("top","legs") for p,(c,d) in o[s].items() if c[0]>c[1]+14 and c[1]>=c[2]-4 and any(M[s].get((p[0]-dx+i,p[1]-dy+j),((0,),))[0] in S for i in(-1,0,1) for j in(-1,0,1))}
+    K={(s,p) for s,p in K if not shirt(n,o[s][p][0])}
+    P=pal(n)
+    for s,m_ in M.items():
+        for (x,y),(c,d) in m_.items():
+            p=(x+dx,y+dy)
+            if p in L and L[p]!=s and s in o:
+                o[s][p]=(near(c,P),min(d,o[L[p]][p][1]-.05))
+                if c in S:K.add((s,p))
+    if PEOPLE[n][3] in ONEPIECE:
+        for p,v in o["legs"].items():
+            if p not in o["top"] or v[1]>o["top"][p][1]:
+                o["top"][p]=v;K.discard(("top",p))
+                if ("legs",p) in K:K.add(("top",p))
+        o["legs"]={}
+    X,Y=joint(n,"Lying",0,b);return {s:Part(m_,{p for t,p in K if t==s and p in m_}) for s,m_ in o.items()},(dx,dy),(X+dx,Y+dy)
+NEAR_=NEAR and [(i*i+j*j,i,j) for i in range(-3,4) for j in range(-3,4)]
+def headtags(n,q,b,px,X,Y):
+    """What's skin and what's hair of a painted head, by its model's."""
+    m={(x,y):v for s,o in parts(n,*pose(q),b) if s=="head" for (x,y),v in o.items()};J=joint(n,q,0,b);o={}
+    S,H=colours(n,"top","skin"),colours(n,"top","hair");hue=lambda c:tuple(v/max(1,sum(c)) for v in c)
+    for (x,y),(c,d) in px.items():
+        C=[(far(colours(n,"head",v[0])[max(0,min(4,int(v[1]*5+.1)))],c)*.5+e*12,v[0]) for e,i,j in NEAR_ if e<6 for v in [m.get((x-X+J[0]+i,y-Y+J[1]+j))] if v]
+        if not C:continue
+        t=min(C)[1]
+        if t=="skin" and c[0]>c[2]+8:o[x,y]=FLESH_
+        elif t=="skin" and sum(c)<150:o[x,y]=FLESH_
+        elif t=="hair" and (min(far(c,h) for h in H)<90 or sum(abs(a-b) for a,b in zip(hue(c),hue(H[3])))<.16):o[x,y]=HAIR_
+    return o
+def job(a):
+    n,b,C=a;B=PEOPLE[n][0];o={};T={}
+    C=dict(C);C["Lying",0]=lying(n,b)
+    for q,k in FRAMES:
+        P,s,h=C[q,k];l,lf,ak,af=pose(q,max(0,k-1));L=poses.legs(B,l,lf);A=poses.arms(B,ak,af,L["lean"],L["hips"])
+        hx,hy,hn=place(L["hips"],b);gx,gy,gn=place(A["head"],b);O={"legs":(32,57,0),"top":(32+hx+s[0],57+hy+s[1],hn),"pack":(32+hx+s[0],57+hy+s[1],hn),"head":h+(gn,)}
+        T[q,k]=(hx+s[0],hy+s[1],hn,h[0]-O["top"][0],h[1]-O["top"][1],gn-hn)
+        N={};W={}
+        for t,px in P.items():
+            for p,(c,d) in px.items():
+                N[t,p]=round(nearness(d,p[1]-s[1]))
+                if p not in W or d>W[p][0]:W[p]=(d,t)
+        for t,px in P.items():
+            if t=="head" and (q,k) not in(("Standing",0),("Lying",0)):continue
+            X,Y,Z=O[t];G=headtags(n,q,b,px,X,Y) if t=="head" else {}
+            for p,(c,d) in px.items():
+                g=G.get(p,FLESH_ if p in px.skin else OWN);v=N[t,p]
+                if W[p][1]!=t:v=min(v,N[W[p][1],p]-1)
+                o.setdefault((t,q,k),{})[p[0]-X,p[1]-Y]=(c,g,max(1,min(255,128+v-Z)))
+    return n,b,o,T
+def percent(n,s,g,c):
+    """How bright a pixel of skin or hair is, of what's usual for it: on a head, the face's own brightest usual colour."""
+    from newface import light,EYES
+    f=n in EYES and s=="head" and g==FLESH_
+    return min(112 if g==FLESH_ else 200,100*sum(c)//(sum(lit_(n)) if f else sum(SKIN[PEOPLE[n][11]]) if g==FLESH_ else sum(HAIR[PEOPLE[n][10]])))
+@functools.lru_cache(None)
+def lit_(n):
+    from newface import light
+    return light(n,head(n,False))
+if __name__=="__main__":
+    from multiprocessing import Pool
+    C=pickle.load(open("made/cut.pickle","rb"));D={}
+    for (n,q,b,k),v in C.items():D.setdefault((n,b),{})[q,k]=v
+    with Pool(12) as p:R=p.map(job,[(n,b,v) for (n,b),v in D.items()],1)
+    pickle.dump(R,open("made/game.pickle","wb"));E={}
+    for n,b,o,T in R:
+        for (t,q,k),px in o.items():
+            e=E.setdefault(t,[0,0,0,0])
+            for x,y in px:e[:]=[min(e[0],x),min(e[1],y),max(e[2],x),max(e[3],y)]
+    print(E)

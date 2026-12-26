@@ -78,8 +78,10 @@
     <ClCompile Include="PeopleNames.cpp" />
     <ClCompile Include="PeoplePictures.cpp" />
     <ClCompile Include="PeoplePlan.cpp" />
+    <ClCompile Include="PaintingTables.cpp" />
     <ClCompile Include="PeopleTables.cpp" />
     <ClCompile Include="PersonClothes.cpp" />
+    <ClCompile Include="PersonPaintings.cpp" />
     <ClCompile Include="PersonParts.cpp" />
     <ClCompile Include="PersonReport.cpp" />
     <ClCompile Include="PersonThings.cpp" />
@@ -170,8 +172,10 @@
     <ClInclude Include="PeopleNames.h" />
     <ClInclude Include="PeoplePictures.h" />
     <ClInclude Include="PeoplePlan.h" />
+    <ClInclude Include="PaintingTables.h" />
     <ClInclude Include="PeopleTables.h" />
     <ClInclude Include="PersonClothes.h" />
+    <ClInclude Include="PersonPaintings.h" />
     <ClInclude Include="PersonParts.h" />
     <ClInclude Include="PersonReport.h" />
     <ClInclude Include="PersonThings.h" />

@@ -430,7 +430,7 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	{
 		printf("%d of %d pictures are finished\n%s", (int)cStore.NumFinished(), (int)cStore.NumToPaint(), cStore.GetProblems());
 		cPeople.Init(psOptions->szPictures);
-		printf("%s", cPeople.GetProblems());
+		printf("%s%s", cPeople.GetProblems(), cPeople.GetPaintingProblems());
 		cPeople.Kill();
 	}
 	if (psOptions->uiPaint != 0)

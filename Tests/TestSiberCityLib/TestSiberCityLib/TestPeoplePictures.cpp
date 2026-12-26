@@ -383,6 +383,329 @@ void TestPersonThings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One pixel in each frame, at its joint: legs in their own colour, a top of skin, a head of hair and a pack.
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawPaintingSheet(CColourPicture* pcDest)
+{
+	static const uint32		auiWhose[PP_Max] = {0, 128, 0, 255};
+	const SPaintingCell*	psCell;
+	SInt32Vec2				sSize;
+	int32					iPart;
+	int32					iFace;
+	int32					iFrame;
+	int32					iTop;
+	int32					iX;
+	int32					iY;
+
+	sSize = GetPaintingSheetSize();
+	pcDest->Init(sSize.x, sSize.y);
+	iTop = 0;
+	for (iPart = 0; iPart < PP_Max; iPart++)
+	{
+		psCell = &gasPaintingCells[iPart];
+		for (iFace = 0; iFace < PERSON_FACES; iFace++)
+		{
+			for (iFrame = 0; iFrame < psCell->uiFrames; iFrame++)
+			{
+				iX = iFrame * psCell->uiWidth + psCell->uiLeft;
+				iY = iTop + psCell->uiUp;
+				pcDest->Set(iX, iY, Set32BitColour((uint32)(10 + iPart), (uint32)20, (uint32)30, (uint32)255));
+				pcDest->Set(iX + sSize.x / 2, iY, Set32BitColour((uint32)(PERSON_NEAR_MIDDLE + iPart), auiWhose[iPart], (uint32)100, (uint32)255));
+			}
+			iTop += psCell->uiHeight;
+		}
+	}
+	AssertInt(sSize.y, iTop);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What each painting's worn as is something there is, and whoever's worn whole is painted whole.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPaintingTables(void)
+{
+	const SPersonPainting*	psPainting;
+	int32					iWrong;
+	int32					iPose;
+	uint8					ui;
+	uint8					uiStyle;
+
+	iWrong = 0;
+	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
+	{
+		psPainting = &gasPersonPaintings[ui];
+		iWrong += (psPainting->uiHeads < PAINTING_BIT(WH_Max)) ? 0 : 1;
+		iWrong += (psPainting->uiCloth <= PERSON_CLOTHS) ? 0 : 1;
+		iWrong += ((psPainting->uiTops != 0) && (psPainting->uiTops < PAINTING_BIT(WT_Max))) ? 0 : 1;
+		iWrong += ((psPainting->uiMiddles != 0) && (psPainting->uiMiddles < PAINTING_BIT(WM_Max))) ? 0 : 1;
+		iWrong += ((psPainting->uiLegs != 0) && (psPainting->uiLegs < PAINTING_BIT(WL_Max))) ? 0 : 1;
+		iWrong += (psPainting->uiPacks < PAINTING_BIT(WP_Max)) ? 0 : 1;
+		for (uiStyle = 0; uiStyle < WT_Max - WT_Coat; uiStyle++)
+		{
+			iWrong += (((psPainting->uiTops >> (WT_Coat + uiStyle)) & 1) == ((psPainting->uiMiddles >> (WM_Coat + uiStyle)) & 1)) ? 0 : 1;
+		}
+		//Nobody's painted with nothing on, nor in a towel.
+		iWrong += ((psPainting->uiTops & PAINTING_BIT(WT_Bare)) == 0) ? 0 : 1;
+		iWrong += ((psPainting->uiMiddles & (PAINTING_BIT(WM_Bare) | PAINTING_BIT(WM_Towel))) == 0) ? 0 : 1;
+	}
+	for (iPose = 0; iPose < PO_Max; iPose++)
+	{
+		iWrong += (gasPaintingPoses[iPose].uiLegs + gasPaintingPoses[iPose].uiLegFrames <= PAINTING_FRAMES) ? 0 : 1;
+		iWrong += (gasPaintingPoses[iPose].uiArms + gasPaintingPoses[iPose].uiArmFrames <= PAINTING_FRAMES) ? 0 : 1;
+		iWrong += (gasPaintingPoses[iPose].uiLegFrames == gasPersonPoses[iPose].uiLegFrames) ? 0 : 1;
+	}
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of the paintings there is by a name.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 FindPaintingNamed(const char* szName)
+{
+	uint8	ui;
+
+	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
+	{
+		if (strcmp(gasPersonPaintings[ui].szName, szName) == 0)
+		{
+			return ui;
+		}
+	}
+	return PAINTING_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsAnyPaintedAs(const SPersonWear* psWear, EPersonSlot eSlot)
+{
+	uint8	ui;
+
+	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
+	{
+		if (IsPaintedAs(ui, psWear, eSlot))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's dressed for anything but a wash has all they wear painted, but for a long coat that isn't a medic's.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestEveryonePainted(void)
+{
+	SPersonWear	sWear;
+	uint32		uiPerson;
+	int32		iDress;
+	int32		iNot;
+	int32		iCoats;
+	bool		bCoat;
+
+	iNot = 0;
+	iCoats = 0;
+	for (uiPerson = 0; uiPerson < TEST_PEOPLE; uiPerson++)
+	{
+		MakePersonWear(&sWear, uiPerson, (EPersonAge)(uiPerson % AG_Max), (uiPerson & 8) != 0);
+		for (iDress = 0; iDress < PDR_Num; iDress++)
+		{
+			if ((iDress == PDR_Wash) || (iDress == PDR_Bare))
+			{
+				continue;
+			}
+			DressPerson(&sWear, uiPerson, (EPersonAge)(uiPerson % AG_Max), (EPersonDress)iDress);
+			bCoat = (sWear.auiStyles[PS_Top] == WT_Coat) && (iDress != PDR_Medical);
+			iCoats += bCoat ? 1 : 0;
+			iNot += (bCoat || (IsAnyPaintedAs(&sWear, PS_Top) && IsAnyPaintedAs(&sWear, PS_Middle) && IsAnyPaintedAs(&sWear, PS_Head))) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iNot);
+	AssertTrue(iCoats > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has on only what's painted is put together from paintings, in their own skin and hair, and nobody else is.  A
+// head that's only worn with its own top is never worn with another.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPersonPaintings(void)
+{
+	CFileUtil			cFileUtil;
+	CPersonPaintings	cPaintings;
+	CPeoplePictures		cPeople;
+	CColourPicture		cSheet;
+	CChars				szFileName;
+	SPersonWear			sWear;
+	SPaintedWear		sPainted;
+	SPersonPicture*		psEast;
+	SPersonPicture*		psSouth;
+	SPersonJoint		sHips;
+	SPersonJoint		sHead;
+	const SPersonPose*	psPose;
+	uint8				uiPunk;
+	uint8				uiGuard;
+	uint8				uiMedic;
+	uint8				uiHead;
+	uint8				uiCloth;
+	uint8				uiIndoors;
+	uint8				uiOutdoors;
+	uint32				uiFrame;
+	int32				iWrong;
+	int32				iPose;
+
+	uiPunk = FindPaintingNamed("punk");
+	uiGuard = FindPaintingNamed("guard");
+	uiMedic = FindPaintingNamed("medicwoman");
+	uiHead = FindPaintingNamed("singer");
+	uiIndoors = FindPaintingNamed("robewoman");
+	uiOutdoors = FindPaintingNamed("seer");
+	MakePersonWear(&sWear, 3, AG_Grown, false);
+	sWear.auiStyles[PS_Top] = WT_Vest;
+	sWear.auiStyles[PS_Middle] = WM_CargoTrousers;
+	sWear.auiStyles[PS_Legs] = WL_StrappedBoots;
+	sWear.auiStyles[PS_Head] = WH_Mohawk;
+	sWear.auiStyles[PS_Pack] = PERSON_NO_PACK;
+	cPaintings.Init(NULL);
+	AssertString("", cPaintings.GetProblems());
+	AssertFalse(cPaintings.Find(&sWear, &sPainted));
+	cPaintings.Kill();
+
+	AssertTrue(cFileUtil.RemoveDir(TEST_PEOPLE_PICTURES));
+	AssertTrue(cFileUtil.TouchDir(TEST_PEOPLE_PICTURES _FS_ "People" _FS_ "Painted"));
+	DrawPaintingSheet(&cSheet);
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiPunk);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiGuard);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiMedic);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiHead);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiIndoors);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiOutdoors);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	cSheet.Kill();
+
+	cPaintings.Init(TEST_PEOPLE_PICTURES);
+	AssertTrue(strstr(cPaintings.GetProblems(), "worker.png: can't be read") != NULL);
+	AssertTrue(strstr(cPaintings.GetProblems(), "punk.png") == NULL);
+	AssertTrue(cPaintings.Find(&sWear, &sPainted));
+	AssertInt(uiPunk, sPainted.auiPaintings[PP_Legs]);
+	AssertInt(uiPunk, sPainted.auiPaintings[PP_Top]);
+	AssertInt(uiPunk, sPainted.auiPaintings[PP_Head]);
+	AssertInt(PAINTING_NONE, sPainted.auiPaintings[PP_Pack]);
+	sWear.auiStyles[PS_Head] = WH_Helmet;
+	AssertFalse(cPaintings.Find(&sWear, &sPainted));
+	sWear.auiStyles[PS_Top] = WT_Armour;
+	sWear.auiStyles[PS_Middle] = WM_Armour;
+	sWear.auiStyles[PS_Legs] = WL_Armour;
+	AssertTrue(cPaintings.Find(&sWear, &sPainted));
+	AssertInt(uiGuard, sPainted.auiPaintings[PP_Head]);
+	sWear.uiBuild = PB_Woman;
+	AssertFalse(cPaintings.Find(&sWear, &sPainted));
+
+	//A medic's coat is only a medic's.
+	sWear.auiStyles[PS_Top] = WT_Coat;
+	sWear.auiStyles[PS_Middle] = WM_Coat;
+	sWear.auiStyles[PS_Legs] = WL_HeavyBoots;
+	sWear.auiStyles[PS_Head] = WH_LongHair;
+	sWear.auiCloths[PS_Top] = PERSON_CLOTH_MEDICAL;
+	sWear.auiCloths[PS_Middle] = PERSON_CLOTH_MEDICAL;
+	AssertTrue(cPaintings.Find(&sWear, &sPainted));
+	AssertInt(uiMedic, sPainted.auiPaintings[PP_Top]);
+	AssertInt(uiMedic, sPainted.auiPaintings[PP_Legs]);
+	AssertInt(uiHead, sPainted.auiPaintings[PP_Head]);
+	sWear.auiCloths[PS_Top] = 3;
+	sWear.auiCloths[PS_Middle] = 3;
+	AssertFalse(cPaintings.Find(&sWear, &sPainted));
+
+	//A robe is all one painting's, whatever its cloth: the one with their feet.
+	sWear.auiStyles[PS_Top] = WT_Robe;
+	sWear.auiStyles[PS_Middle] = WM_Robe;
+	for (uiCloth = 0; uiCloth < 4; uiCloth++)
+	{
+		sWear.auiCloths[PS_Top] = uiCloth;
+		sWear.auiCloths[PS_Middle] = uiCloth;
+		sWear.auiStyles[PS_Legs] = WL_Bare;
+		AssertTrue(cPaintings.Find(&sWear, &sPainted));
+		AssertInt(uiIndoors, sPainted.auiPaintings[PP_Top]);
+		AssertInt(uiIndoors, sPainted.auiPaintings[PP_Legs]);
+		sWear.auiStyles[PS_Legs] = WL_StrappedBoots;
+		AssertTrue(cPaintings.Find(&sWear, &sPainted));
+		AssertInt(uiOutdoors, sPainted.auiPaintings[PP_Top]);
+		AssertInt(uiOutdoors, sPainted.auiPaintings[PP_Legs]);
+	}
+
+	sWear.uiBuild = PB_Man;
+	sWear.auiStyles[PS_Top] = WT_Vest;
+	sWear.auiStyles[PS_Middle] = WM_CargoTrousers;
+	sWear.auiStyles[PS_Legs] = WL_Bare;
+	sWear.auiStyles[PS_Head] = WH_Mohawk;
+	AssertFalse(cPaintings.Find(&sWear, &sPainted));
+	sWear.auiStyles[PS_Legs] = WL_StrappedBoots;
+	cPaintings.Kill();
+
+	//Each part is hung from its joint in every pose, and is mirrored as the modelled ones are.
+	cPeople.Init(TEST_PEOPLE_PICTURES);
+	iWrong = 0;
+	for (iPose = 0; iPose < PO_Max; iPose++)
+	{
+		psPose = &gasPaintingPoses[iPose];
+		for (uiFrame = 0; uiFrame < PERSON_FRAMES + 1; uiFrame++)
+		{
+			cPeople.Restart();
+			psEast = cPeople.Draw(&sWear, (EPersonPose)iPose, CS_East, uiFrame);
+			psSouth = cPeople.Draw(&sWear, (EPersonPose)iPose, CS_South, uiFrame);
+			sHips = gaaasPaintingJoints[uiPunk][0][psPose->uiLegs + uiFrame % psPose->uiLegFrames].sHips;
+			sHead = AddPersonJoints(sHips, gaaasPaintingJoints[uiPunk][0][psPose->uiArms + uiFrame % psPose->uiArmFrames].sHead);
+			iWrong += (psEast->cColours.Get(PERSON_FEET_X, PERSON_FEET_Y) == Set32BitColour((uint32)10, (uint32)20, (uint32)30, (uint32)255)) ? 0 : 1;
+			iWrong += (psEast->cColours.Get(PERSON_FEET_X + sHips.iX, PERSON_FEET_Y + sHips.iY) == ShadeColour(GetWearColour(&sWear, PS_Head, PT_Skin), 100, 100)) ? 0 : 1;
+			iWrong += (psEast->cColours.Get(PERSON_FEET_X + sHead.iX, PERSON_FEET_Y + sHead.iY) == ShadeColour(GetWearColour(&sWear, PS_Head, PT_Hair), 100, 100)) ? 0 : 1;
+			iWrong += (psSouth->cColours.Get(PERSON_FEET_X - 1 - sHead.iX, PERSON_FEET_Y + sHead.iY) == psEast->cColours.Get(PERSON_FEET_X + sHead.iX, PERSON_FEET_Y + sHead.iY)) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iWrong);
+
+	//A pack that nobody's painted with is the modelled one: plain here, as it has no sheet.
+	cPeople.Restart();
+	psEast = cPeople.Draw(&sWear, PO_Standing, CS_East, 0);
+	AssertTrue(psEast->cColours.NumDrawn() < 20);
+	sWear.auiStyles[PS_Pack] = WP_ToolRoll;
+	psEast = cPeople.Draw(&sWear, PO_Standing, CS_East, 0);
+	AssertTrue(psEast->cColours.NumDrawn() > 40);
+
+	//Whoever's barefoot isn't painted.
+	sWear.auiStyles[PS_Pack] = PERSON_NO_PACK;
+	sWear.auiStyles[PS_Legs] = WL_Bare;
+	psEast = cPeople.Draw(&sWear, PO_Standing, CS_East, 0);
+	AssertTrue(psEast->cColours.NumDrawn() > 200);
+	cPeople.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPeoplePictures(void)
@@ -396,6 +719,9 @@ void TestPeoplePictures(void)
 	TestPersonWear();
 	TestPersonPoses();
 	TestPersonThings();
+	TestPaintingTables();
+	TestPersonPaintings();
+	TestEveryonePainted();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

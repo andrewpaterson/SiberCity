@@ -43,6 +43,7 @@ void CPeoplePictures::Init(const char* szDirectory)
 	size			ui;
 
 	mcParts.Init(szDirectory);
+	mcPaintings.Init(szDirectory);
 	mszProblems.Init();
 	mcThings.Init(szDirectory, &mszProblems);
 	masPictures.Init();
@@ -72,6 +73,7 @@ void CPeoplePictures::Kill(void)
 	masPictures.Kill();
 	mcThings.Kill();
 	mszProblems.Kill();
+	mcPaintings.Kill();
 	mcParts.Kill();
 }
 
@@ -84,6 +86,7 @@ void CPeoplePictures::Kill(void)
 void CPeoplePictures::Restart(void) { muiPictures = 0; }
 const char* CPeoplePictures::GetProblems(void) { return mcParts.GetProblems(); }
 const char* CPeoplePictures::GetThingProblems(void) { return mszProblems.Text(); }
+const char* CPeoplePictures::GetPaintingProblems(void) { return mcPaintings.GetProblems(); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -129,39 +132,141 @@ SPersonPicture* CPeoplePictures::Clear(void)
 //////////////////////////////////////////////////////////////////////////
 SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried)
 {
-	const SPersonPose*	psPose;
 	SPersonPicture*		psPicture;
-	SPersonJoint		sFeet;
-	SPersonJoint		sHips;
+	SPaintedWear		sPainted;
 	uint8				uiFace;
-	uint8				uiLegs;
-	uint8				uiArms;
 	bool				bMirror;
 
 	psPicture = Clear();
-	psPose = &gasPersonPoses[ePose];
 	bMirror = (uiFacing == CS_South) || (uiFacing == CS_North);
 	uiFace = (uint8)(((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1);
+	if (mcPaintings.Find(psWear, &sPainted))
+	{
+		DrawPainted(psPicture, psWear, &sPainted, ePose, uiFace, uiFrame, eCarried, bMirror);
+	}
+	else
+	{
+		DrawModelled(psPicture, psWear, ePose, uiFace, uiFrame, eCarried, bMirror);
+	}
+	DrawOutline(psPicture);
+	return psPicture;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* psWear, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror)
+{
+	const SPersonPose*	psPose;
+	SPersonJoint		sFeet;
+	SPersonJoint		sHips;
+	uint8				uiLegs;
+	uint8				uiArms;
+
+	psPose = &gasPersonPoses[ePose];
 	uiLegs = (uint8)(psPose->uiLegs + uiFrame % psPose->uiLegFrames);
 	uiArms = (uint8)(psPose->uiArms + uiFrame % psPose->uiArmFrames);
 	sFeet.iX = 0;
 	sFeet.iY = 0;
 	sFeet.iNear = 0;
 	sHips = gaaasPersonHips[psWear->uiBuild][uiFace][uiLegs];
-	DrawPart(psPicture, psWear, PS_Legs, uiFace, uiLegs, sFeet, bMirror);
-	DrawPart(psPicture, psWear, PS_Middle, uiFace, uiLegs, sFeet, bMirror);
-	DrawPart(psPicture, psWear, PS_Top, uiFace, uiArms, sHips, bMirror);
+	DrawPart(psDest, psWear, PS_Legs, uiFace, uiLegs, sFeet, bMirror);
+	DrawPart(psDest, psWear, PS_Middle, uiFace, uiLegs, sFeet, bMirror);
+	DrawPart(psDest, psWear, PS_Top, uiFace, uiArms, sHips, bMirror);
 	if (psWear->auiStyles[PS_Pack] != PERSON_NO_PACK)
 	{
-		DrawPart(psPicture, psWear, PS_Pack, uiFace, gauiPersonPackFrames[uiArms], sHips, bMirror);
+		DrawPart(psDest, psWear, PS_Pack, uiFace, gauiPersonPackFrames[uiArms], sHips, bMirror);
 	}
-	DrawPart(psPicture, psWear, PS_Head, uiFace, gauiPersonHeadFrames[uiArms], AddPersonJoints(sHips, gaaasPersonHeads[psWear->uiBuild][uiFace][uiArms]), bMirror);
+	DrawPart(psDest, psWear, PS_Head, uiFace, gauiPersonHeadFrames[uiArms], AddPersonJoints(sHips, gaaasPersonHeads[psWear->uiBuild][uiFace][uiArms]), bMirror);
 	if (eCarried != TH_None)
 	{
-		DrawThingAt(psPicture, eCarried, uiFace, AddPersonJoints(sHips, gaasPersonHands[psWear->uiBuild][uiFace]), bMirror);
+		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaasPersonHands[psWear->uiBuild][uiFace]), bMirror);
 	}
-	DrawOutline(psPicture);
-	return psPicture;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The hips are where the legs' painting has them, and the head's where the top's has its own.  A pack that nobody's
+// painted with is the modelled one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror)
+{
+	const SPersonPose*	psPose;
+	SPersonJoint		sFeet;
+	SPersonJoint		sHips;
+	SPersonJoint		sHead;
+	uint8				uiLegs;
+	uint8				uiTop;
+
+	psPose = &gasPaintingPoses[ePose];
+	uiLegs = (uint8)(psPose->uiLegs + uiFrame % psPose->uiLegFrames);
+	uiTop = (uint8)(psPose->uiArms + uiFrame % psPose->uiArmFrames);
+	sFeet.iX = 0;
+	sFeet.iY = 0;
+	sFeet.iNear = 0;
+	sHips = gaaasPaintingJoints[psPainted->auiPaintings[PP_Legs]][uiFace][uiLegs].sHips;
+	sHead = AddPersonJoints(sHips, gaaasPaintingJoints[psPainted->auiPaintings[PP_Top]][uiFace][uiTop].sHead);
+	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Legs], PP_Legs, uiFace, uiLegs, sFeet, bMirror);
+	if (psPainted->auiPaintings[PP_Pack] != PAINTING_NONE)
+	{
+		DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Pack], PP_Pack, uiFace, uiTop, sHips, bMirror);
+	}
+	else if (psWear->auiStyles[PS_Pack] != PERSON_NO_PACK)
+	{
+		DrawPart(psDest, psWear, PS_Pack, uiFace, gauiPersonPackFrames[gasPersonPoses[ePose].uiArms], sHips, bMirror);
+	}
+	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Top], PP_Top, uiFace, uiTop, sHips, bMirror);
+	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Head], PP_Head, uiFace, (uint8)((ePose == PO_Lying) ? 1 : 0), sHead, bMirror);
+	if (eCarried != TH_None)
+	{
+		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaasPersonHands[psWear->uiBuild][uiFace]), bMirror);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of a painted part's pixels that are nearer than what's been drawn, or as near.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, uint8 uiPainting, EPaintingPart ePart, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror)
+{
+	SPersonPart*	psPart;
+	SPaintedPixel*	psPixel;
+	ARGB32			sColour;
+	int32			iDepth;
+	int32			iX;
+	int32			iY;
+	int32			x;
+	int32			y;
+
+	psPart = mcPaintings.Get(uiPainting, ePart, uiFace, uiFrame);
+	if ((psPart->uiWidth == 0) || (psPart->uiHeight == 0))
+	{
+		return;
+	}
+	psPixel = mcPaintings.GetPixels(psPart);
+	for (y = 0; y < psPart->uiHeight; y++)
+	{
+		iY = PERSON_FEET_Y + sJoint.iY + psPart->iTop + y;
+		for (x = 0; x < psPart->uiWidth; x++)
+		{
+			iX = PERSON_FEET_X + sJoint.iX + psPart->iLeft + x;
+			iX = bMirror ? 2 * PERSON_FEET_X - 1 - iX : iX;
+			iDepth = PERSON_DEPTH_MIDDLE + (psPixel->uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
+			if ((psPixel->sColour != COLOUR_CLEAR) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (iY >= 0) && (iY < PERSON_PICTURE_HEIGHT) && (iDepth >= psDest->cDepths.Get(iX, iY)))
+			{
+				sColour = (psPixel->uiTag == PT_Max) ? psPixel->sColour : ShadeColour(GetWearColour(psWear, PS_Head, (EPersonTag)psPixel->uiTag), psPixel->uiPercent, 100);
+				psDest->cColours.Set(iX, iY, sColour);
+				psDest->cDepths.Set(iX, iY, (uint16)iDepth);
+			}
+			psPixel++;
+		}
+	}
 }
 
 

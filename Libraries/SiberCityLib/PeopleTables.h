@@ -98,7 +98,6 @@ enum EPersonTop
 	WT_HoodedTop,
 	WT_WorkShirt,
 	WT_SuitJacket,
-	WT_CyberArm,
 	WT_Blouse,
 	WT_TShirt,
 	WT_SchoolBlazer,

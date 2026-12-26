@@ -91,7 +91,6 @@ static const char* const	gaszTopStyles[] =
 	"hooded top",
 	"work shirt",
 	"suit jacket",
-	"cyber arm",
 	"blouse",
 	"t-shirt",
 	"school blazer",
@@ -142,7 +141,7 @@ const SPersonSlot	gasPersonSlots[PS_Max] =
 {
 	{"Legs", gaszLegsStyles, 7, 29, 24, 30, 54, 44},
 	{"Middle", gaszMiddleStyles, 13, 29, 22, 36, 50, 44},
-	{"Top", gaszTopStyles, 17, 25, 26, 26, 54, 42},
+	{"Top", gaszTopStyles, 16, 25, 26, 26, 54, 42},
 	{"Pack", gaszPackStyles, 6, 4, 26, 26, 52, 46},
 	{"Head", gaszHeadStyles, 17, 2, 12, 14, 24, 28},
 };

@@ -408,6 +408,18 @@ PL.TOOLS = {
       return s
     end,
   },
+  rotate = { -- a picture turned round, an eighth of a turn a frame from as it is, 1 generation
+    global = "generate_8_rotations_v3", source = true,
+    begin = function(j, take, ctx)
+      local start = take.start or ctx.image
+      local s = blank(ctx.width, ctx.height, start)
+      common(j, take)
+      j.subject_description = take.prompt
+      j.multi_reference = false
+      j.display_reference_image = start:clone()
+      return s
+    end,
+  },
 }
 
 local function validate(opts, tool)
@@ -453,10 +465,11 @@ end
 -- Starts one generation per take, one after another, each in its own new unsaved sprite.
 -- The user's plugin settings are put back at the end. Returns the run at once: wait for the
 -- file run.marker to appear (wait.sh), then use PL.result().
---   tool    pixen, edit, inpaint or animate
+--   tool    pixen, edit, inpaint, animate or rotate
 --   takes   { { prompt = "...", seed =, ... }, ... }
 --           pixen: view, direction, outline, detail. edit: start, guidance.
 --           animate: start, finish, frames, loop = true (end on the start picture)
+--           rotate: start. Seven results; the fourth is from behind.
 --   source  the sprite to work from (default: the active one); frame, layer to narrow it
 --   width, height   for pixen
 function PL.run(opts)

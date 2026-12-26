@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySimulation.h"
 #include "ColourPicture.h"
 #include "Guide.h"
+#include "PersonPaintings.h"
 #include "PersonParts.h"
 #include "PersonThings.h"
 #include "PersonWear.h"
@@ -52,10 +53,13 @@ struct SPersonPicture
 //Pictures of people, each put together from their parts in a pose when it's wanted: whichever of two parts is nearer at a
 //pixel is the one that's seen, so a hand, a collar or a pack is in front or behind as it should be.  The parts are seen
 //from the front facing east and from behind facing west, and are mirrored for south and north.
+//
+//Whoever has on only what's been painted is put together from the paintings' parts, and anyone else from the models'.
 class CPeoplePictures
 {
 protected:
 	CPersonParts					mcParts;
+	CPersonPaintings				mcPaintings;
 	CPersonThings					mcThings;
 	CArrayTemplate<SPersonPicture>	masPictures;
 	size							muiPictures;	//How many are being used.
@@ -70,10 +74,14 @@ public:
 	SPersonPicture*		DrawThing(EPersonThing eThing, uint8 uiFacing);
 	const char*			GetProblems(void);
 	const char*			GetThingProblems(void);
+	const char*			GetPaintingProblems(void);
 
 protected:
 	SPersonPicture*		Clear(void);
 	void				DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, uint8 uiFace, SPersonJoint sJoint, bool bMirror);
+	void				DrawModelled(SPersonPicture* psDest, const SPersonWear* psWear, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror);
+	void				DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror);
+	void				DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, uint8 uiPainting, EPaintingPart ePart, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);
 	void				DrawPart(SPersonPicture* psDest, const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);
 	void				DrawOutline(SPersonPicture* psDest);
 };
