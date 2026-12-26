@@ -1,0 +1,217 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "ProceduralLib/PersonTasks.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/PersonReport.h"
+#include "StandardLib/Objects.h"
+#include "TestLib/Assert.h"
+
+
+#define TROUBLE_THEFTS		40
+#define TROUBLE_WAIT		(12 * 60)	//Minutes.
+
+
+/** Somebody robs whom the city finds for them, and whoever sees it is near and is neither of them.  Returns how many tried. **/
+static int32 RobSome(CCityBehaviour* pcPeople)
+{
+	SWant		sWant;
+	SInt32Vec2	sCell;
+	SInt32Vec2	sOther;
+	uint16		uiWho;
+	uint16		uiFrom;
+	uint16		uiWitness;
+	int32		iThefts;
+	int32		iWrong;
+
+	iThefts = 0;
+	iWrong = 0;
+	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iThefts < TROUBLE_THEFTS); uiWho++)
+	{
+		if ((pcPeople->GetCreature(uiWho)->uiAge != CAG_Grown) || pcPeople->IsHome(uiWho) || pcPeople->IsAsleep(uiWho) || pcPeople->IsWorking(uiWho))
+		{
+			continue;
+		}
+		uiFrom = pcPeople->FindVictim(uiWho);
+		if (uiFrom == BEHAVIOUR_NONE)
+		{
+			continue;
+		}
+		uiWitness = pcPeople->FindWitness(uiWho, uiFrom);
+		iWrong += ((uiWitness == uiWho) || (uiWitness == uiFrom)) ? 1 : 0;
+		iWrong += ((uiFrom == uiWho) || (pcPeople->GetPerson(uiFrom)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold) || pcPeople->IsHome(uiFrom)) ? 1 : 0;
+		sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
+		sOther = GetPlaceCell(pcPeople->GetPlace(uiFrom));
+		iWrong += ((abs(sCell.x - sOther.x) > 8) || (abs(sCell.y - sOther.y) > 8)) ? 1 : 0;
+		sWant.Init(PTA_Steal, 200, ITEM_NONE, BL_Reaction, PDU_Chance, uiFrom);
+		if (pcPeople->GetSteps()->BreakIn(pcPeople, uiWho, &sWant) && pcPeople->GetSteps()->Begin(pcPeople, uiWho, &sWant))
+		{
+			iThefts++;
+		}
+	}
+	AssertInt(0, iWrong);
+	return iThefts;
+}
+
+
+/** What's done is seen and told of, an officer goes after somebody, and they lie on a cell's bunk until they're let go. **/
+static void TestCityThefts(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityHomes*				pcHomes;
+	SPersonShown			sShown;
+	CChars					szText;
+	SPlace					sPlace;
+	SPlace					sCell;
+	uint32					uiSpot;
+	uint16					uiHeld;
+	uint16					uiWho;
+	uint8					uiMost;
+	size					ui;
+	int32					iMinute;
+	int32					i;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 14 * 60, 20000, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	pcHomes = pSimulation->GetHomes();
+	AssertTrue(RobSome(pcPeople) > 5);
+
+	uiMost = 0;
+	uiHeld = BEHAVIOUR_NONE;
+	for (iMinute = 0; (iMinute < TROUBLE_WAIT) && (uiHeld == BEHAVIOUR_NONE); iMinute++)
+	{
+		if ((iMinute % 60 == 0) && (iMinute > 0))
+		{
+			RobSome(pcPeople);
+		}
+		for (i = 0; i < TICKS_IN_MINUTE; i++)
+		{
+			pSimulation->Tick();
+		}
+		uiMost = (pcPeople->NumCases() > uiMost) ? pcPeople->NumCases() : uiMost;
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			uiHeld = pcPeople->IsLockedUp(uiWho) ? uiWho : uiHeld;
+		}
+	}
+	AssertTrue(uiMost > 0);
+	AssertTrue(uiHeld != BEHAVIOUR_NONE);
+	if (uiHeld != BEHAVIOUR_NONE)
+	{
+		sPlace = pcPeople->GetPlace(uiHeld);
+		uiSpot = HOME_SPOTS_NONE;
+		for (ui = 0; ui < pcHomes->NumSpots(); ui++)
+		{
+			uiSpot = ((pcHomes->GetSpot((uint32)ui)->uiAt == PAT_Cell) && pcHomes->GetSpot((uint32)ui)->sPlace.Is(sPlace)) ? (uint32)ui : uiSpot;
+		}
+		AssertTrue(uiSpot != HOME_SPOTS_NONE);
+		AssertTrue(pcPeople->FindCell(uiHeld, &sCell));
+		AssertFalse(sCell.Is(sPlace));
+		AssertTrue(pcPeople->IsServed(uiHeld));
+		AssertTrue(pcPeople->GetShown(uiHeld, &sShown));
+		AssertInt(PO_Lying, sShown.ePose);
+		AssertInt(pcHomes->GetSpot(uiSpot)->sBody.x, sShown.sPlace.x);
+		szText.Init();
+		pcPeople->Describe(&szText, uiHeld);
+		AssertTrue(szText.Contains("held by the police"));
+		szText.Kill();
+	}
+	pSimulation = NULL;
+}
+
+
+/** The same way at a run takes about half as long. **/
+static void TestCityRunning(CCityMaker* pcMaker)
+{
+	CFootPaths		cPaths;
+	CIndoorWays		cWays;
+	CCityWalkers	cWalkers;
+	SCityLot*		psLot;
+	SPlace			sFrom;
+	SPlace			sTo;
+	size			ui;
+	int32			aiTicks[2];
+	int32			iFound;
+	int32			i;
+
+	cPaths.Init();
+	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	cWays.Init();
+	cWays.Make(&pcMaker->mcGrid, &pcMaker->mcRooms, &cPaths);
+	cWalkers.Init();
+	cWalkers.Make(&cPaths, &cWays, NULL, 1, 1);
+
+	iFound = 0;
+	for (ui = 0; (ui < pcMaker->mcRecords.NumLots()) && (iFound < 2); ui++)
+	{
+		psLot = pcMaker->mcRecords.GetLot(ui);
+		if (cPaths.IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
+		{
+			sFrom = (iFound == 0) ? MakeCityPlace(SInt32Vec2(psLot->uiDoorX * PATTERN_SIZE + 4, psLot->uiDoorY * PATTERN_SIZE + 4), 0) : sFrom;
+			sTo = MakeCityPlace(SInt32Vec2(psLot->uiDoorX * PATTERN_SIZE + 4, psLot->uiDoorY * PATTERN_SIZE + 4), 0);
+			iFound++;
+		}
+	}
+	AssertInt(2, iFound);
+	for (i = 0; i < 2; i++)
+	{
+		aiTicks[i] = 0;
+		cWalkers.SetRunning(0, i == 1);
+		cWalkers.Start(0, sFrom, sTo);
+		while ((aiTicks[i] < 100000) && !cWalkers.Advance(0, 1))
+		{
+			aiTicks[i]++;
+		}
+		AssertInt(GetPlaceCell(sTo).x, GetPlaceCell(cWalkers.GetPlace(0)).x);
+		AssertInt(GetPlaceCell(sTo).y, GetPlaceCell(cWalkers.GetPlace(0)).y);
+		cWalkers.Stop(0);
+	}
+	AssertTrue(aiTicks[0] > 20);
+	AssertTrue((aiTicks[1] * 2 <= aiTicks[0] + 4) && (aiTicks[1] * 5 >= aiTicks[0] * 2));
+
+	cWalkers.Kill();
+	cWays.Kill();
+	cPaths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityTrouble(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(2, 192, 160);
+
+	TestCityRunning(&cMaker);
+	TestCityThefts(&cMaker);
+
+	cMaker.Kill();
+	ObjectsKill(false);
+	TestStatistics();
+}

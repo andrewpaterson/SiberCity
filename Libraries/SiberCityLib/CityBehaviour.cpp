@@ -1288,6 +1288,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		return;
 	}
 	mpSteps->SetSeen(uiWho, true);
+	mcWalkers.SetRunning(uiWho, (mpSteps->GetStep(this, uiWho)->uiPose & CREATURE_LEGS) == CPO_Running);
 	mcWalkers.Start(uiWho, sFrom, sTo);
 }
 
@@ -1642,6 +1643,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 			psAt->sPlace = mpItems->GetHolder(masHolders.Get(uiHome)->uiLarder)->sPlace;
 		}
 		return true;
+	case CAT_Them:
+		return FindBesideThem(uiWho, psAt);
 	case PAT_Seat:
 		return FindSeat(uiWho, psAt);
 	case PAT_Round:
@@ -1782,7 +1785,7 @@ uint16 CCityBehaviour::GetPrice(uint32 uiOffer)
 //////////////////////////////////////////////////////////////////////////
 //
 // Work and school have a canteen and all else where they aren't gone into, and so has whoever lies in a hospital or a
-// nursery.
+// nursery, or is in a cell.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsServed(uint16 uiWho)
@@ -1790,7 +1793,7 @@ bool CCityBehaviour::IsServed(uint16 uiWho)
 	SDoing*	psDoing;
 
 	psDoing = mpSteps->Get(uiWho);
-	if ((psDoing->sWant.uiTask == PTA_LieInWard) && (psDoing->uiStep >= IN_BED_STEP))
+	if (((psDoing->sWant.uiTask == PTA_LieInWard) && (psDoing->uiStep >= IN_BED_STEP)) || IsLockedUp(uiWho))
 	{
 		return true;
 	}
@@ -2086,6 +2089,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	sFine = GetPlaceFine(sPlace);
 	psDest->sPlace.Init(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, msParts.pcWays->GetFloorHeight(sFine, psDest->iStorey));
 	psDest->uiFacing = (uint8)(((psSpot != NULL) && (psSpot->uiUse != SU_Floor)) ? psSpot->uiFacing : ((HashMix32(uiWho) + (muiNow + uiWho) / 11) & 3));
+	FaceThem(uiWho, &psDest->uiFacing);
 	psDest->ePose = GetPoseOf(uiPose);
 	return true;
 }
@@ -2182,7 +2186,7 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho)
 	switch (psWant->sReason.uiLevel)
 	{
 	case BL_Reaction:
-		pszDest->Append(", avoiding ");
+		pszDest->Append((psWant->uiTask == CTA_Leave) ? ", avoiding " : ((psWant->uiTask == PTA_BeHeld) ? ", taken in by " : ": "));
 		break;
 	case BL_Need:
 		if (psWant->sReason.uiWhat < CN_Num)
@@ -2194,6 +2198,11 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho)
 		if (psWant->sReason.uiWhat < PDU_Chore + PCH_Num)
 		{
 			pszDest->Append(", because ")->Append(gaszPersonDuties[psWant->sReason.uiWhat]);
+			if ((psWant->uiTask == PTA_Steal) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
+			{
+				pszDest->Append(": ");
+				AppendName(pszDest, psWant->sReason.uiWho);
+			}
 		}
 		return;
 	case BL_Tie:

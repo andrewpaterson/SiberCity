@@ -50,6 +50,7 @@
     <ClCompile Include="CitySchools.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
     <ClCompile Include="CityTraffic.cpp" />
+    <ClCompile Include="CityTrouble.cpp" />
     <ClCompile Include="CityWalkers.cpp" />
     <ClCompile Include="CliffPatterns.cpp" />
     <ClCompile Include="ColourPicture.cpp" />

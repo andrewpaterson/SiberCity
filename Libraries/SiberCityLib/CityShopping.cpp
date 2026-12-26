@@ -475,23 +475,18 @@ uint16 CCityBehaviour::GetWashPrice(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A shop that nobody was found for among those who live near has whoever's nearest and has no work.
+// A shop that nobody was found for among those who live near has whoever's nearest and has no work.  The police come first,
+// as there are fewer of those than there are shops.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FillShops(CArrayTemplate<SCityWork>* pasWork)
 {
 	CArrayTemplate<SInt32Vec2>	asCells;
 	CArrayTemplate<uint16>		auiFree;
-	const SWorkKind*			psKind;
 	SCityWork*					psWork;
-	SCityLot*					psLot;
 	SInt32Vec2					sCell;
 	uint16						uiWho;
-	size						uiBest;
-	size						uiWork;
 	size						ui;
-	int32						iFar;
-	int32						iBest;
 
 	asCells.Init();
 	auiFree.Init();
@@ -504,35 +499,67 @@ void CCityBehaviour::FillShops(CArrayTemplate<SCityWork>* pasWork)
 			auiFree.Add(&uiWho);
 		}
 	}
-	for (uiWork = 0; uiWork < pasWork->NumElements(); uiWork++)
+	for (ui = 0; ui < pasWork->NumElements() * 2; ui++)
 	{
-		psWork = pasWork->Get(uiWork);
-		while (IsShortOfStaff(psWork) && !auiFree.IsEmpty())
+		psWork = pasWork->Get(ui % pasWork->NumElements());
+		if ((ui < pasWork->NumElements()) == IsPoliceWork(psWork))
 		{
-			psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
-			iBest = INT32_MAX;
-			uiBest = 0;
-			for (ui = 0; ui < auiFree.NumElements(); ui++)
-			{
-				iFar = abs(asCells.Get(ui)->x - psLot->uiDoorX) + abs(asCells.Get(ui)->y - psLot->uiDoorY);
-				if (iFar < iBest)
-				{
-					iBest = iFar;
-					uiBest = ui;
-				}
-			}
-			if (iBest > WALK_TO_POST_MOST)
-			{
-				break;
-			}
-			psKind = GetWorkKind(psWork->uiKind);
-			GivePost(*auiFree.Get(uiBest), AddPostIn(psWork, (uint16)Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
-			auiFree.RemoveAt(uiBest);
-			asCells.RemoveAt(uiBest);
+			FillShop(psWork, &auiFree, &asCells);
 		}
 	}
 	auiFree.Kill();
 	asCells.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's what a constable or whoever's at the charge desk does.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsPoliceWork(SCityWork* psWork)
+{
+	return (psWork->uiKind != WORK_KIND_NONE) && (GetWorkKind(psWork->uiKind)->uiDress == PDR_Police);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who get a place there are taken out of the two arrays.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FillShop(SCityWork* psWork, CArrayTemplate<uint16>* pauiFree, CArrayTemplate<SInt32Vec2>* pasCells)
+{
+	const SWorkKind*	psKind;
+	SCityLot*			psLot;
+	size				uiBest;
+	size				ui;
+	int32				iFar;
+	int32				iBest;
+
+	while (IsShortOfStaff(psWork) && !pauiFree->IsEmpty())
+	{
+		psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
+		iBest = INT32_MAX;
+		uiBest = 0;
+		for (ui = 0; ui < pauiFree->NumElements(); ui++)
+		{
+			iFar = abs(pasCells->Get(ui)->x - psLot->uiDoorX) + abs(pasCells->Get(ui)->y - psLot->uiDoorY);
+			if (iFar < iBest)
+			{
+				iBest = iFar;
+				uiBest = ui;
+			}
+		}
+		if (iBest > WALK_TO_POST_MOST)
+		{
+			return;
+		}
+		psKind = GetWorkKind(psWork->uiKind);
+		GivePost(*pauiFree->Get(uiBest), AddPostIn(psWork, (uint16)Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
+		pauiFree->RemoveAt(uiBest);
+		pasCells->RemoveAt(uiBest);
+	}
 }
 
 

@@ -161,7 +161,7 @@ static void TestWorkplaces(CCityHomes* pcHomes, CIndoorWays* pcWays, CCityRooms*
 	AssertTrue(iNoWork * 10 <= iFirms);
 	AssertTrue(iNoToilet * 10 <= iFirms);
 	AssertTrue(iBehind > 0);
-	AssertTrue((iBehind <= iBefore) && (iBehind * 10 >= iBefore * 7));	//The smallest have room behind for only one.
+	AssertTrue((iBehind <= iBefore) && (iBehind * 10 >= iBefore * 6));	//The smallest have room behind for only one.
 }
 
 

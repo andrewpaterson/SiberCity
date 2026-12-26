@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define LOFT_MOST			30		//Game cells: a storey of fewer is only the head of the stair, or where the ducts are.
+#define ENTRY_LEAST			40		//As few at the ground, and the building stands on columns.
 #define WORKSHOP_MOST		170		//The most of a factory's ground storey that's one workshop.
 #define DEPOT_LEAST			110		//The least of one that vehicles are kept in, and
 #define DEPOT_CHANCE		30		//how many of 100 with as much are.
@@ -91,7 +92,8 @@ int32 CRoomPlanner::CountStorey(int32 iStorey)
 //////////////////////////////////////////////////////////////////////////
 //
 // The stations take turns at being for power, water and data, so that there's
-// each of them where there are three.
+// each of them where there are three.  What stands on columns has only the way up at the ground, and what people come in
+// for is on the storey over that.
 //
 //////////////////////////////////////////////////////////////////////////
 EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
@@ -99,6 +101,7 @@ EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
 	static const EStoreyPlan	aeStations[STATION_KINDS] = {SP_Power, SP_Pumps, SP_Exchange};
 	int32						iChance;
 	int32						iCells;
+	bool						bEntry;
 
 	if (mpsLot->eUse == LU_Arch)
 	{
@@ -109,15 +112,16 @@ EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
 	{
 		return SP_Loft;
 	}
+	bEntry = (iStorey == 0) || ((iStorey == 1) && (CountStorey(0) < ENTRY_LEAST));
 	iChance = GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 930);
 	switch (mpsLot->eUse)
 	{
 	case LU_School:
-		return (iStorey == 0) ? SP_SchoolGround : SP_School;
+		return bEntry ? SP_SchoolGround : SP_School;
 	case LU_Clinic:
-		return (iStorey == 0) ? SP_Hospital : SP_Wards;
+		return bEntry ? SP_Hospital : SP_Wards;
 	case LU_Police:
-		return (iStorey == 0) ? SP_PoliceGround : SP_Police;
+		return bEntry ? SP_PoliceGround : SP_Police;
 	case LU_PowerStation:
 		miStations += (iStorey == 0) ? 1 : 0;
 		return aeStations[(miStations - 1) % STATION_KINDS];

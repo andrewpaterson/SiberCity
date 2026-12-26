@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define WALKER_WAYS_EACH_TICK	32		//Whoever is left over sets off on the next.
+#define RUN_FASTER			2
 #define PACE_SLOWEST			17		//WALK_UNITS a tick: 20 is 1.4 m in a second.
 #define PACE_FASTEST			24
 #define KEEP_FIRST				2		//The fine cells of a game cell that people keep to, clear of walls and kerbs.
@@ -108,6 +109,7 @@ void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityTraffic* 
 		psWalker->uiPart = WKP_Done;
 		psWalker->uiPace = (uint8)cRandom.Next(PACE_SLOWEST, PACE_FASTEST);
 		psWalker->uiFacing = CS_South;
+		psWalker->bRunning = false;
 	}
 	cRandom.Kill();
 }
@@ -204,6 +206,15 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	mauiWalking.Add(&uiWho);
 	mauiWaiting.Add(&uiWho);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far they go in a tick, in WALK_UNITS.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityWalkers::GetPace(SCityWalker* psWalker) { return psWalker->bRunning ? psWalker->uiPace * RUN_FASTER : psWalker->uiPace; }
+void CCityWalkers::SetRunning(uint16 uiWho, bool bRunning) { Get(uiWho)->bRunning = bRunning; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -336,7 +347,7 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo,
 	if ((!IsShown(sFrom) && !IsShown(sTo)) || !mpcWays->FindWay(&psWalker->asIndoors, sFrom, sTo))
 	{
 		psWalker->uiLeg = WK_Hidden;
-		psWalker->iHidden = mpcWays->GetFar(sFrom, sTo) * WALK_UNITS / psWalker->uiPace + 1;
+		psWalker->iHidden = mpcWays->GetFar(sFrom, sTo) * WALK_UNITS / GetPace(psWalker) + 1;
 		return;
 	}
 	sFine = GetPlaceFine(sFrom);
@@ -533,7 +544,7 @@ bool CCityWalkers::Advance(uint16 uiWho, int32 iTicks)
 		}
 		else
 		{
-			Walk(psWalker, psWalker->uiPace);
+			Walk(psWalker, GetPace(psWalker));
 			iTicks--;
 		}
 	}

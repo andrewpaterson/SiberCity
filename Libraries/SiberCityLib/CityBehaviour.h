@@ -159,6 +159,9 @@ public:
 	uint16				FindCompanion(uint16 uiWho) override;
 	uint16				GetWashPrice(uint16 uiWho) override;
 	bool				IsOpen(uint16 uiShop, uint8 uiService);
+	uint16				FindVictim(uint16 uiWho) override;
+	uint16				FindWitness(uint16 uiWho, uint16 uiAgainst) override;
+	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
 
 	size				NumOut(void);
 	size				NumAtPosts(void);
@@ -218,8 +221,13 @@ protected:
 	uint16				FindShopFor(uint16 uiWho, uint8 uiService);
 	bool				FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
 	void				FillShops(CArrayTemplate<SCityWork>* pasWork);
+	void				FillShop(SCityWork* psWork, CArrayTemplate<uint16>* pauiFree, CArrayTemplate<SInt32Vec2>* pasCells);
+	bool				IsPoliceWork(SCityWork* psWork);
 	bool				IsShortOfStaff(SCityWork* psWork);
 	SPlace				GetOutside(uint16 uiWho);
+	bool				IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar);
+	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
+	void				FaceThem(uint16 uiWho, uint8* puiFacing);
 };
 
 

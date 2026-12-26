@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine and the police on their rounds (B1, B2, B4, B5, L3.2, L3.6, L4.3, L4.9)
-Next: works and the city's own: theft, fights, the police and the cells (L3.5), and what's parked there (D5); then what isn't tied to a kind of building: walkways, buses, trains, and the file's layers and rent (D3, D4, D9, L4.7)
+Status: in progress 2026-12-26 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine, the police on their rounds, and theft, fights and the cells (B1, B2, B4, B5, L3.2, L3.5, L3.6, L4.3, L4.9)
+Next: what's parked at the police station, the hospital and depots (D5), the last of works and the city's own; then what isn't tied to a kind of building: walkways, buses, trains, and the file's layers and rent (D3, D4, D9, L4.7)
 Waiting on the user: how to bring the look back to metallic cyberpunk (the note at the end); you have thoughts on it, and painting goes on meanwhile
 
 SiberCity Indoors, People and Behaviour Plan
@@ -426,7 +426,19 @@ Layer 3, `Person...` (as much as homes need built 2026-12-25):
   twelve weeks of the next rung's rent saved moves it up.
 - L3.4. Clothes as items that are owned; dressing before going out, for work, for home and for bed; chores from what a
   home's holders lack. Built. Someone's clothes are in two holders, what they own and what they've on.
-- L3.5. Theft and fights: who saw, reporting, the chase, held and let go.
+- L3.5 (done 2026-12-26). Theft and fights: who saw, reporting, the chase, held and let go. As built
+  (`PersonTrouble.cpp`): only the grown steal or fight. The crooked steal now and then, and far sooner with nothing left
+  at home. The hot-tempered fight whom they can't abide, and whoever's struck fights back or gets away, by temper and by
+  who they are. A theft is noticed by whom it was taken from about half the time, or else by whoever's near. Being
+  robbed or struck, or seeing it, sours the tie. One who saw it and isn't crooked goes and tells the police,
+  who send the nearest of their own that's at work and within two hours. They run after whoever it was, take
+  hold of them and lead them to a cell, where they lie for 4 to 10 hours. With no cell free it's a fine. What nobody
+  tells of in half an hour is let be. Each is an `SCase`, at most 32 at once, and they're saved. In the whole city's
+  14,770 people a day has about 35 thefts that are noticed, 15 fights, 40 told to the police and a few caught: there's
+  one station, and most of it is too far to walk to. With them came three things found by trying it: detectives are
+  taken on like anyone else, as filling their desks from the constables left none on the beat; a police station gets
+  its people before shops do; and a police station, school or hospital that stands on columns has what people come in
+  for (the charge room and cells, the nursery, the clinic) on the storey above, as it had none at all.
 - L3.6. Smoking, the ties people add, and lending and debts between them are built. With shops came drinking, cards,
   games, dancing, singing, the baths, haircuts, the clinic and its medicine, pawning and borrowing, and hanging about
   (`PersonOutings.cpp`). Drinking and cards are habits. What's done in company is better where a friend is, and those

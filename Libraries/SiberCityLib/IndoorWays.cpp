@@ -537,6 +537,20 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's room for somebody there, in a room or out on a lot.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::CanStand(SPlace sPlace)
+{
+	uint16	uiLot;
+
+	uiLot = GetLotOf(sPlace);
+	return (uiLot != CITY_NONE) && GetFloor(uiLot, GetPlaceStorey(sPlace))->CanStand(GetPlaceFine(sPlace));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // About how far it is, in fine cells, without looking for the way.
 //
 //////////////////////////////////////////////////////////////////////////

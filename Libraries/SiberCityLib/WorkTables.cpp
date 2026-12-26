@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 static const SWorkKind	gasWorkKinds[] =
 {
 	//Room.				Home.	Thing.				Who.						Rank.	Task.				Dress.			Shifts.		Wage.			Most.	Opens.
-	{RK_Office,	HK_Police,	PR_SwivelChair,	"a detective",	1,	PTA_WorkAtDesk,	PDR_Office,	WS_Office,	150,	260,	0,	SV_None},
+	{RK_Office,	HK_Police,	PR_SwivelChair,	"a detective",	0,	PTA_WorkAtDesk,	PDR_Office,	WS_Office,	150,	260,	0,	SV_None},
 	{RK_Office,	HK_School,	PR_SwivelChair,	"a school clerk",	0,	PTA_WorkAtDesk,	PDR_Office,	WS_Office,	80,	140,	0,	SV_None},
 	{RK_Surgery,	HK_Hospital,	PR_SurgicalChair,	"a doctor",	0,	PTA_Work,	PDR_Medical,	WS_Always,	220,	520,	0,	SV_Clinic},
 	{RK_Pharmacy,	HK_Hospital,	PR_PharmacyCounter,	"a pharmacist",	0,	PTA_Work,	PDR_Medical,	WS_Always,	100,	190,	1,	SV_Pharmacy},

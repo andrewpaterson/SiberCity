@@ -62,6 +62,7 @@ struct SCityWalker
 	uint8						uiPart;		//EWalkPart.
 	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
 	uint8						uiFacing;	//ECitySide.
+	bool						bRunning;
 	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
 	CArrayTemplate<SIndoorStep>	asIndoors;
 };
@@ -92,6 +93,7 @@ public:
 
 	void			Start(uint16 uiWho, SPlace sFrom, SPlace sTo);
 	void			Stop(uint16 uiWho);
+	void			SetRunning(uint16 uiWho, bool bRunning);
 	bool			Advance(uint16 uiWho, int32 iTicks);
 	void			Tick(CArrayTemplate<uint16>* pauiArrived);
 
@@ -104,6 +106,7 @@ public:
 	uint16			GetWalking(size ui);
 
 protected:
+	int32			GetPace(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);
 	void			StartPart(SCityWalker* psWalker, EWalkPart ePart);
 	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo, bool bFromDoor);

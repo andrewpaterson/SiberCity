@@ -89,6 +89,7 @@ public:
 
 	bool			FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
 	int32			GetFar(SPlace sFrom, SPlace sTo);
+	bool			CanStand(SPlace sPlace);
 	int32			GetFloorHeight(SInt32Vec2 sFine, int32 iStorey);
 
 protected:

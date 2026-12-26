@@ -239,6 +239,7 @@ void TestSimulationDay(void)
 	size						ui;
 	int32						iTick;
 	int32						iTooFast;
+	int32						iPace;
 	int32						iOffStreet;
 	int32						iWalking;
 	int32						iPosts;
@@ -268,7 +269,7 @@ void TestSimulationDay(void)
 	{
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			asBefore.Get(uiWho)->z = (pcWalkers->Get(uiWho)->uiLeg == WK_Street) ? 1 : 0;
+			asBefore.Get(uiWho)->z = (pcWalkers->Get(uiWho)->uiLeg == WK_Street) ? (pcWalkers->Get(uiWho)->bRunning ? 2 : 1) : 0;
 			asBefore.Get(uiWho)->x = pcWalkers->Get(uiWho)->sPlace.x;
 			asBefore.Get(uiWho)->y = pcWalkers->Get(uiWho)->sPlace.y;
 		}
@@ -278,11 +279,12 @@ void TestSimulationDay(void)
 			uiWho = pcWalkers->GetWalking(ui);
 			psWalker = pcWalkers->Get(uiWho);
 			psBefore = asBefore.Get(uiWho);
-			if ((psWalker->uiLeg == WK_Street) && (psBefore->z != 0) && (psWalker->uiWalked > psWalker->uiPace))
+			iPace = psWalker->uiPace * (psWalker->bRunning ? 2 : psBefore->z);
+			if ((psWalker->uiLeg == WK_Street) && (psBefore->z != 0) && (psWalker->uiWalked > (uint32)iPace))
 			{
 				iWalking++;
 				iOffStreet += pSimulation->GetPaths()->IsWalkable(psWalker->sPlace.x / (PATTERN_SIZE * WALK_UNITS), psWalker->sPlace.y / (PATTERN_SIZE * WALK_UNITS)) ? 0 : 1;
-				iTooFast += ((abs(psWalker->sPlace.x - psBefore->x) > psWalker->uiPace) || (abs(psWalker->sPlace.y - psBefore->y) > psWalker->uiPace)) ? 1 : 0;
+				iTooFast += ((abs(psWalker->sPlace.x - psBefore->x) > iPace) || (abs(psWalker->sPlace.y - psBefore->y) > iPace)) ? 1 : 0;
 			}
 		}
 		for (uiWho = 0; (iTick % SIMULATION_TICKS_IN_MINUTE == 0) && (uiWho < pcPeople->NumWhos()); uiWho++)
