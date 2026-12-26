@@ -569,6 +569,108 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far it is to everywhere is one more than to the nearest of the game
+// cells round it that can be stepped from, and nothing can be stepped to
+// from what's reached that isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 iDepth)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sStep;
+	uint16		uiFar;
+	uint16		uiBeside;
+	uint16		uiNearest;
+	uint16		uiDoor;
+	int32		iWrong;
+	int32		iReached;
+	int32		iSide;
+	int32		x;
+	int32		y;
+
+	for (uiDoor = 0; uiDoor < 40; uiDoor += 8)
+	{
+		sFrom = pcWays->GetDoor(uiDoor)->sOutside;
+		AssertTrue(pcPaths->IsWalkable(sFrom.x, sFrom.y));
+		pcPaths->Measure(sFrom);
+		AssertInt(0, pcPaths->GetMeasured(sFrom));
+		iWrong = 0;
+		iReached = 0;
+		for (y = 0; y < iDepth; y++)
+		{
+			for (x = 0; x < iWidth; x++)
+			{
+				uiFar = pcPaths->GetMeasured(SInt32Vec2(x, y));
+				if (!pcPaths->IsWalkable(x, y))
+				{
+					iWrong += (uiFar != FOOT_FAR_NONE) ? 1 : 0;
+					continue;
+				}
+				uiNearest = FOOT_FAR_NONE;
+				for (iSide = 0; iSide < CS_Max; iSide++)
+				{
+					sStep = GetSideStep((ECitySide)iSide);
+					uiBeside = pcPaths->GetMeasured(SInt32Vec2(x + sStep.x, y + sStep.y));
+					if ((uiBeside < uiNearest) && pcPaths->CanStep(x + sStep.x, y + sStep.y, x, y))
+					{
+						uiNearest = uiBeside;
+					}
+				}
+				iReached += (uiFar != FOOT_FAR_NONE) ? 1 : 0;
+				if ((x != sFrom.x) || (y != sFrom.y))
+				{
+					iWrong += (uiFar != ((uiNearest == FOOT_FAR_NONE) ? FOOT_FAR_NONE : uiNearest + 1)) ? 1 : 0;
+				}
+			}
+		}
+		AssertInt(0, iWrong);
+		AssertTrue(iReached > 100);
+	}
+
+	//Nowhere's reached from where nobody can walk.
+	pcPaths->Measure(SInt32Vec2(-1, 0));
+	AssertInt(FOOT_FAR_NONE, pcPaths->GetMeasured(sFrom));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where each task's done in each area is the first of its spots for it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestTaskSpots(CCityHomes* pcHomes)
+{
+	SHomeArea*	psArea;
+	uint32		uiSpot;
+	uint32		uiFirst;
+	uint16		uiTask;
+	size		ui;
+	int32		iWrong;
+	int32		iFound;
+
+	iWrong = 0;
+	iFound = 0;
+	for (ui = 0; ui < pcHomes->NumAreas(); ui++)
+	{
+		psArea = pcHomes->GetArea(ui);
+		for (uiTask = 0; uiTask < 256; uiTask++)
+		{
+			uiFirst = HOME_SPOTS_NONE;
+			for (uiSpot = psArea->uiFirstSpot; (uiFirst == HOME_SPOTS_NONE) && (uiSpot < psArea->uiFirstSpot + psArea->uiSpots); uiSpot++)
+			{
+				uiFirst = (pcHomes->GetSpot(uiSpot)->uiTask == uiTask) ? uiSpot : uiFirst;
+			}
+			iWrong += (pcHomes->FindTaskSpot((uint16)ui, uiTask) != uiFirst) ? 1 : 0;
+			iFound += (uiFirst != HOME_SPOTS_NONE) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iFound > 1000);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -591,6 +693,8 @@ void TestCityHomes(void)
 	cHomes.Init();
 	cHomes.Make(&cMaker, &cWays, &cPaths);
 
+	TestMeasured(&cPaths, &cWays, 192, 160);
+	TestTaskSpots(&cHomes);
 	TestCityHomesSpots(&cHomes, &cWays);
 	TestCityHomesOffers(&cHomes);
 	TestPeoplePlan(&cHomes);

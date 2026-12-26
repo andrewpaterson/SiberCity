@@ -38,6 +38,8 @@ protected:
 	CCityGrid*					mpcGrid;
 	SInt32Vec2					msSize;
 	CArrayTemplate<uint8>		mauiWalkable;	//For each game cell.
+	CArrayTemplate<uint8>		mauiSteps;		//For each, a bit for each ECitySide that can be stepped to.
+	CArrayTemplate<uint32>		mauiReached;	//The game cells that Measure has come to, the nearest first.
 	CArrayTemplate<uint32>		mauiSearch;		//The search that last came to each game cell.
 	CArrayTemplate<uint8>		mauiFrom;		//The ECitySide it came from.
 	CArrayTemplate<uint32>		aauiFound[2];	//Still to look at: those for now, and those on a longer way.
@@ -68,6 +70,7 @@ public:
 protected:
 	bool		IsClear(int32 iFineX, int32 iFineY);
 	bool		HasSpot(int32 x, int32 y);
+	void		FindSteps(void);
 };
 
 

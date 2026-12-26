@@ -495,6 +495,7 @@ void TestPictureStore(void)
 	CBoardPicture		cView;
 	CColourPicture		cSheet;
 	CColourPicture		cTile;
+	CColourPicture*		pcDrawn;
 	CChars				szName;
 	SInt32Vec2			sPlace;
 	SLayoutCell*		psCell;
@@ -519,6 +520,20 @@ void TestPictureStore(void)
 	cList.Gather(&cGrid);
 	cStore.Init(&cGrid, &cList, szDirectory);
 	AssertSize(0, cStore.NumFinished());
+
+	//Each one's size is known before it's drawn, and then it's its guide.
+	iWrong = 0;
+	cTile.Init();
+	for (ui = cList.NumPictures(); ui > 0; ui--)
+	{
+		sPlace = cStore.GetSize(ui - 1);
+		DrawGuide(&cTile, cTable.Get(cList.Get(ui - 1)->uiPattern), cList.Get(ui - 1)->uiTurn, cList.Get(ui - 1)->uiSlope, NULL);
+		pcDrawn = cStore.GetColours(ui - 1);
+		iWrong += ((sPlace.x != pcDrawn->GetWidth()) || (sPlace.y != pcDrawn->GetHeight())) ? 1 : 0;
+		iWrong += ((pcDrawn->GetWidth() != cTile.GetWidth()) || (pcDrawn->GetHeight() != cTile.GetHeight()) || (pcDrawn->NumDrawn() != cTile.NumDrawn())) ? 1 : 0;
+	}
+	AssertInt(0, iWrong);
+	cTile.Kill();
 
 	//Where an arterial and a street cross, the nearest to the middle.
 	sPlace.Init(0, 0);

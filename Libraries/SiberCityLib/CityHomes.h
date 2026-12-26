@@ -79,6 +79,7 @@ protected:
 	CArrayTemplate<SRoomSpot>	masFound;		//Each room's, while they're made.
 	CArrayTemplate<uint32>		mauiFound;		//Where each room's start in it, and one more: where they end.
 	CArrayTemplate<uint32>		mauiOfferSpots;	//Which each offer is of.
+	CArrayTemplate<uint64>		mauiTasks;		//By area, once they're made, a bit for each task done in it, by its lowest six bits.
 	CArrayTemplate<uint16>		mauiHomeAreas;	//By home: its area, or BEHAVIOUR_NONE.
 	CArrayTemplate<uint16>		mauiSharedAreas;	//The same, by lot.
 	CArrayTemplate<uint16>		mauiNear;		//By lot, SHOPS_NEAR for each service, the nearest first.

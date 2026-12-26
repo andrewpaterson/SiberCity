@@ -50,6 +50,7 @@ void CCityHomes::Init(void)
 	mpcPaths = NULL;
 	masAreas.Init();
 	masSpots.Init();
+	mauiTasks.Init();
 	masFound.Init();
 	mauiFound.Init();
 	mauiOfferSpots.Init();
@@ -73,6 +74,7 @@ void CCityHomes::Kill(void)
 	mauiOfferSpots.Kill();
 	mauiFound.Kill();
 	masFound.Kill();
+	mauiTasks.Kill();
 	masSpots.Kill();
 	masAreas.Kill();
 }
@@ -88,6 +90,8 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	CArrayTemplate<uint16>	auiShared;
 	CRoomSpots				cSpots;
 	SHomeArea*				psArea;
+	uint64					uiTasks;
+	uint32					uiSpot;
 	uint32					uiFound;
 	uint16					uiNone;
 	size					ui;
@@ -145,6 +149,17 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	masFound.Init();
 	mauiFound.Kill();
 	mauiFound.Init();
+
+	for (ui = 0; ui < masAreas.NumElements(); ui++)
+	{
+		psArea = masAreas.Get(ui);
+		uiTasks = 0;
+		for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+		{
+			uiTasks |= (uint64)1 << (masSpots.Get((size)uiSpot)->uiTask & 63);
+		}
+		mauiTasks.Add(&uiTasks);
+	}
 }
 
 
@@ -1154,6 +1169,10 @@ uint32 CCityHomes::FindTaskSpot(uint16 uiArea, uint16 uiTask)
 	SHomeArea*	psArea;
 	uint32		ui;
 
+	if ((uiArea < mauiTasks.NumElements()) && (((*mauiTasks.Get(uiArea) >> (uiTask & 63)) & 1) == 0))
+	{
+		return HOME_SPOTS_NONE;
+	}
 	psArea = masAreas.Get(uiArea);
 	for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 	{

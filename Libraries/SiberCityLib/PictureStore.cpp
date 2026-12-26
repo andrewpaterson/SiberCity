@@ -37,7 +37,10 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 {
 	SStoredPicture*	psStored;
 	CColourPicture*	pcProp;
+	CFileUtil		cFileUtil;
+	CChars			szFinished;
 	size			ui;
+	bool			bAny;
 
 	mpcGrid = pcGrid;
 	mpcList = pcList;
@@ -46,13 +49,16 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	masPictures.Init();
 	masPictures.AddNum(pcList->NumPictures());
 	mcFacades.Init(szDirectory);
+	szFinished.Init(mszDirectory.Text());
+	szFinished.Append(_FS_)->Append("Finished");
+	bAny = (szDirectory != NULL) && cFileUtil.IsDirectory(szFinished.Text());
+	szFinished.Kill();
 	for (ui = 0; ui < pcList->NumPictures(); ui++)
 	{
 		psStored = masPictures.Get(ui);
 		InitStored(psStored);
 		psStored->cColours.Init();
-		DrawGuideOf(&psStored->cColours, ui);
-		psStored->bFinished = (szDirectory != NULL) && LoadFinished(ui);
+		psStored->bFinished = bAny && LoadFinished(ui);
 	}
 	mcProps.Init(pcGrid->GetPropTable(), szDirectory);
 	mszProblems.Append(mcProps.GetProblems());
@@ -481,21 +487,31 @@ CBoardPicture* CPictureStore::Get(size uiPicture, EBoard eBoard)
 //////////////////////////////////////////////////////////////////////////
 CColourPicture* CPictureStore::GetColours(size uiPicture)
 {
-	if (HasSlab(uiPicture) && (masPictures.Get(uiPicture)->cColours.GetWidth() == 0))
+	CColourPicture*	pcColours;
+
+	pcColours = &masPictures.Get(uiPicture)->cColours;
+	if (pcColours->GetWidth() == 0)
 	{
-		DrawSlabPicture(uiPicture);
+		if (uiPicture < NumPatternPictures())
+		{
+			DrawGuideOf(pcColours, uiPicture);
+		}
+		else if (HasSlab(uiPicture))
+		{
+			DrawSlabPicture(uiPicture);
+		}
+		else if (IsPart(uiPicture))
+		{
+			DrawPartPicture(pcColours, NULL, uiPicture);
+		}
 	}
-	else if (IsPart(uiPicture) && (masPictures.Get(uiPicture)->cColours.GetWidth() == 0))
-	{
-		DrawPartPicture(&masPictures.Get(uiPicture)->cColours, NULL, uiPicture);
-	}
-	return &masPictures.Get(uiPicture)->cColours;
+	return pcColours;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The picture that's the same shape and size and is always drawn: ground
+// The picture that's the same shape and size, whose depths are used: ground
 // with a slab on it is as it is without.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -538,6 +554,10 @@ SInt32Vec2 CPictureStore::GetSize(size uiPicture)
 	CColourPicture*	pcColours;
 
 	uiPicture = IsPart(uiPicture) ? masPartPictures.Get(uiPicture - GetFirstPart())->uiPicture : GetShape(uiPicture);
+	if (uiPicture < NumPatternPictures())
+	{
+		return SInt32Vec2(PICTURE_WIDTH, GetPictureHeight(mpcList->Get(uiPicture)->uiSlope));
+	}
 	pcColours = &masPictures.Get(uiPicture)->cColours;
 	return SInt32Vec2(pcColours->GetWidth(), pcColours->GetHeight());
 }

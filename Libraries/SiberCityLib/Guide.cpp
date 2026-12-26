@@ -449,6 +449,35 @@ bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePatt
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many of the pattern's levels of fine cells there are up to the
+// highest with anything in it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetLevelsUsed(const SFinePattern* psPattern)
+{
+	int32	x;
+	int32	y;
+	int32	z;
+
+	for (z = PATTERN_SIZE - 1; z >= 0; z--)
+	{
+		for (y = 0; y < PATTERN_SIZE; y++)
+		{
+			for (x = 0; x < PATTERN_SIZE; x++)
+			{
+				if (psPattern->auiKinds[GetFineIndex(x, y, z)] != FK_Air)
+				{
+					return z + 1;
+				}
+			}
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The pattern's guide: its fine cells each as a block of its kind's
 // colour, lit from the upper left, with the joints of what's laid in
 // pieces.  Every pixel's line of sight is followed down through the cells
@@ -467,6 +496,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 	SFinePattern		sTurned;
 	SGuideWalls			sWalls;
 	int32				iTop;
+	int32				iSteps;
 	int32				iPixelX;
 	int32				iPixelY;
 	int32				iScreenX;
@@ -497,6 +527,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 		pcDepths->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
 	}
 	iTop = (GetPictureHeight(uiSlope) - PICTURE_HEIGHT) / FINE_HEIGHT + PATTERN_SIZE;
+	iSteps = ((uiSlope == SLOPE_FLAT) ? GetLevelsUsed(&sTurned) : iTop) * GUIDE_HEIGHT_STEPS;	//There's only air above.
 	for (iPixelY = 0; iPixelY < pcDest->GetHeight(); iPixelY++)
 	{
 		iScreenY = 2 * iPixelY + 1 - 2 * iTop * FINE_HEIGHT;
@@ -506,7 +537,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 			iLastX = PATTERN_SIZE * 2;
 			iLastY = PATTERN_SIZE * 2;
 			iLastZ = PATTERN_SIZE * 2;
-			iStep = iTop * GUIDE_HEIGHT_STEPS;
+			iStep = iSteps;
 			while (iStep > 0)
 			{
 				//Half way down the step, so it's never on the edge of a cell.

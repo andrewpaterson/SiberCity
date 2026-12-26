@@ -61,8 +61,8 @@ struct SPartPicture
 
 
 //The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.  After those
-//are the props' (CPropPictures), whether or not the city has any of them.  They're put into a board's colours when they're
-//first asked for in those.
+//are the props' (CPropPictures), whether or not the city has any of them.  A guide is drawn when it's first asked for, as few
+//are ever seen, and they're put into a board's colours when they're first asked for in those.
 //
 //Then come the parts of the list's that have rooms in them (RoomParts.h), drawn when they're first asked for.
 //

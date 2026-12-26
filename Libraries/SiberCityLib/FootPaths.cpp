@@ -36,6 +36,8 @@ void CFootPaths::Init(void)
 	mpcGrid = NULL;
 	msSize.Init(0, 0);
 	mauiWalkable.Init();
+	mauiSteps.Init();
+	mauiReached.Init();
 	mauiSearch.Init();
 	mauiFrom.Init();
 	aauiFound[0].Init();
@@ -61,6 +63,8 @@ void CFootPaths::Kill(void)
 	aauiFound[0].Kill();
 	mauiFrom.Kill();
 	mauiSearch.Kill();
+	mauiReached.Kill();
+	mauiSteps.Kill();
 	mauiWalkable.Kill();
 }
 
@@ -85,6 +89,8 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	msSize.Init(pcLayout->GetWidth(), pcLayout->GetDepth());
 	uiCells = (size)msSize.x * msSize.y;
 	mauiWalkable.AddNum(uiCells);
+	mauiSteps.AddNum(uiCells);
+	mauiReached.AddNum(uiCells);
 	mauiSearch.AddNum(uiCells);
 	mauiSearch.Zero();
 	mauiFrom.AddNum(uiCells);
@@ -103,6 +109,40 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 				bWalkable = IsClear(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2);
 			}
 			*mauiWalkable.Get((size)y * msSize.x + x) = bWalkable ? 1 : 0;
+		}
+	}
+	FindSteps();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which ways each game cell can be left by, so that Measure needn't work
+// it out for everybody's home.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::FindSteps(void)
+{
+	SInt32Vec2	sStep;
+	uint8		uiSteps;
+	int32		iSide;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < msSize.y; y++)
+	{
+		for (x = 0; x < msSize.x; x++)
+		{
+			uiSteps = 0;
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				if (IsWalkable(x + sStep.x, y + sStep.y) && CanStep(x, y, x + sStep.x, y + sStep.y))
+				{
+					uiSteps |= (uint8)(1 << iSide);
+				}
+			}
+			*mauiSteps.Get((size)y * msSize.x + x) = uiSteps;
 		}
 	}
 }
@@ -287,13 +327,14 @@ bool CFootPaths::IsReached(int32 x, int32 y)
 void CFootPaths::Measure(SInt32Vec2 sFrom)
 {
 	SInt32Vec2	sStep;
+	uint8*		puiSteps;
+	uint16*		puiFar;
+	uint32*		puiReached;
+	int32		aiNext[CS_Max];
 	uint32		uiCell;
 	uint32		uiNext;
-	uint16		uiFar;
 	int32		iSide;
-	int32		iNow;
-	int32		x;
-	int32		y;
+	size		uiReached;
 	size		ui;
 
 	if ((sFrom.x == msMeasured.x) && (sFrom.y == msMeasured.y))
@@ -310,31 +351,31 @@ void CFootPaths::Measure(SInt32Vec2 sFrom)
 		return;
 	}
 
-	aauiFound[0].ReInit();
-	aauiFound[1].ReInit();
-	uiCell = (uint32)(sFrom.y * msSize.x + sFrom.x);
-	*mauiFar.Get(uiCell) = 0;
-	aauiFound[0].Push(&uiCell);
-	iNow = 0;
-	for (uiFar = 1; !aauiFound[iNow].IsEmpty(); uiFar++)
+	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
-		while (!aauiFound[iNow].IsEmpty())
+		sStep = GetSideStep((ECitySide)iSide);
+		aiNext[iSide] = sStep.y * msSize.x + sStep.x;
+	}
+	puiSteps = mauiSteps.GetData();
+	puiFar = mauiFar.GetData();
+	puiReached = mauiReached.GetData();
+	uiCell = (uint32)(sFrom.y * msSize.x + sFrom.x);
+	puiFar[uiCell] = 0;
+	puiReached[0] = uiCell;
+	uiReached = 1;
+	for (ui = 0; ui < uiReached; ui++)
+	{
+		uiCell = puiReached[ui];
+		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
-			aauiFound[iNow].Pop(&uiCell);
-			x = (int32)(uiCell % msSize.x);
-			y = (int32)(uiCell / msSize.x);
-			for (iSide = 0; iSide < CS_Max; iSide++)
+			uiNext = (uint32)((int32)uiCell + aiNext[iSide]);
+			if ((((puiSteps[uiCell] >> iSide) & 1) != 0) && (puiFar[uiNext] == FOOT_FAR_NONE))
 			{
-				sStep = GetSideStep((ECitySide)iSide);
-				uiNext = (uint32)((y + sStep.y) * msSize.x + x + sStep.x);
-				if (IsWalkable(x + sStep.x, y + sStep.y) && (*mauiFar.Get(uiNext) == FOOT_FAR_NONE) && CanStep(x, y, x + sStep.x, y + sStep.y))
-				{
-					*mauiFar.Get(uiNext) = uiFar;
-					aauiFound[1 - iNow].Push(&uiNext);
-				}
+				puiFar[uiNext] = (uint16)(puiFar[uiCell] + 1);
+				puiReached[uiReached] = uiNext;
+				uiReached++;
 			}
 		}
-		iNow = 1 - iNow;
 	}
 }
 
