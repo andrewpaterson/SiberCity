@@ -603,7 +603,7 @@ struct SCityBusLine
 #define CITY_LAYER_POLLUTION		4
 #define CITY_LAYER_CRIME			5
 #define CITY_LAYER_LAND_VALUE		6
-#define CITY_LAYER_POPULATION		7	//The generator's: as many as there are homes and jobs for.
+#define CITY_LAYER_POPULATION		7	//As many as there are homes and jobs for, or if people live in it, who really does.
 #define CITY_LAYER_JOBS				8
 #define CITY_LAYERS					9
 
