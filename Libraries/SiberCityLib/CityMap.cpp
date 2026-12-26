@@ -51,12 +51,12 @@ static const char* const	gaszGroundNames[] =
 
 static const SMapColour	gasDistrictColours[] =
 {
-	{196,	92,		236},	//Dense commerce.
-	{244,	176,	60},	//Light commerce.
-	{44,	132,	208},	//Dense housing.
-	{84,	204,	176},	//Light housing.
-	{212,	148,	124},	//Light industry.
-	{216,	64,		44},	//Industry.
+	{64,	100,	244},	//Dense commerce, and both are blue.
+	{112,	176,	250},	//Light commerce.
+	{44,	184,	84},	//Dense housing, and both are green.
+	{152,	220,	116},	//Light housing.
+	{236,	216,	112},	//Light industry, and both are yellow.
+	{236,	172,	20},	//Industry.
 };
 
 
@@ -113,27 +113,28 @@ gasLayerColours[] =
 };
 
 
+//As the districts are: business is blue, homes are green and industry's yellow.  What's the city's own is pink or white.
 static const SMapColour	gasUseColours[] =
 {
 	{92,	84,		72},	//Vacant.
-	{72,	168,	72},	//Park.
+	{44,	112,	72},	//Park.
 	{120,	120,	132},	//Car park.
-	{120,	132,	244},	//Offices.
-	{84,	232,	232},	//Data hall.
-	{232,	116,	196},	//Hotel.
-	{244,	196,	72},	//Shops.
-	{84,	164,	204},	//Apartments.
-	{244,	244,	164},	//School.
+	{64,	100,	244},	//Offices.
+	{84,	208,	240},	//Data hall.
+	{152,	132,	248},	//Hotel.
+	{112,	176,	250},	//Shops.
+	{72,	204,	96},	//Apartments.
+	{240,	164,	208},	//School.
 	{244,	244,	244},	//Clinic.
-	{60,	84,		196},	//Police.
-	{212,	92,		52},	//Factory.
-	{156,	104,	68},	//Warehouse.
-	{244,	52,		52},	//Power station.
+	{204,	72,	148},	//Police.
+	{236,	172,	20},	//Factory.
+	{188,	156,	72},	//Warehouse.
+	{250,	232,	76},	//Power station.
 	{176,	168,	148},	//Yard.
 	{40,	120,	150},	//Canal.
 	{176,	176,	200},	//Railway arch.
-	{200,	190,	150},	//Under the motorway.
-	{220,	200,	120},	//Slip road.
+	{150,	142,	130},	//Under the motorway.
+	{196,	186,	174},	//Slip road.
 };
 
 
