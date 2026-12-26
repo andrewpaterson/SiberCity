@@ -5,6 +5,7 @@ from posesheet import *
 from pixels import near,clean
 from mend import mend
 STEEL=RAMP["steel"]
+COATS=("coatman","coatwoman")
 BASE=[b for s in SHEETS for b in s]+["Standing"]
 ARMS={"StandingToHead":"Standing","StandingReaching":"Standing","StandingInPockets":"Standing","LeaningToHead":"Leaning","LeaningInPockets":"Leaning","WalkingToHead":"Walking","WalkingInPockets":"Walking",
  "DawdlingToHead":"Dawdling","DawdlingInPockets":"Dawdling","SittingToHead":"Sitting","SittingReaching":"Sitting","CrouchingReaching":"CrouchingForward"}
@@ -78,7 +79,13 @@ def swap(n,base,q,b,px,h):
         B=[c for p,c in px.items() if lit(c) and w2.get(p) not in("head",None) and not sk(c)]
         for p,c in N.items():
             if B and lit(c) and not sk(c) and who.get(p) not in("head",None):N[p]=min(B,key=lambda t:sum((a-b)**2 for a,b in zip(c,t))+(20000 if n=="medicoveralls" and t[1]>90 else 0))
-    o.update(N);return clean(o)
+    o.update(N);clean(o)
+    if n in COATS:
+        #What's left of a hand that was painted further out than its guide.
+        from walks import pieces
+        for g in sorted(pieces(o),key=len)[:-1]:
+            for p in g:del o[p]
+    return o
 def kept(built,base,px):
     """Whether the arm's still where it was built, and not back where it is on the body it was put on."""
     far=lambda a,b:min(300,sum(abs(p-q) for p,q in zip(a,b))) if a and b else 300
@@ -92,7 +99,8 @@ def job(a,painted_arms=True):
         if m==n and t==s:
             v=best(n,s,int(k))[int(i)]
             if not v:continue
-            if v[1]<(.80 if n=="medicman" else .85 if n in MATCHED else .75):R[q]=likepaint(n,q,b,headed(n,q,0,b,h)[0]) if n in MATCHED else headed(n,q,0,b,h)[0];continue
+            #An open coat swings a long way past its guide.
+            if v[1]<(.40 if n in COATS else .80 if n=="medicman" else .85 if n in MATCHED else .75):R[q]=likepaint(n,q,b,headed(n,q,0,b,h)[0]) if n in MATCHED else headed(n,q,0,b,h)[0];continue
             if (n,s) in(("guardwoman","front"),("officewoman","front")):
                 #What was painted outside the guide's outline, a pack or a box at the hip, isn't theirs.
                 g=headed(n,q,0,b,h)[0];g={(x-int(left),y-int(up)) for x,y in g};v=v[:-1]+({p:c for p,c in v[-1].items() if p in g},)
@@ -110,6 +118,19 @@ def job(a,painted_arms=True):
         X,Y=joint(n,q,0,b);px=R[q];_,who=person(n,*pose(q),b,who=True)
         for (x,y),c in h.items():
             if (X+x,Y+y) in px and who.get((X+x,Y+y),"head")=="head":px[X+x,Y+y]=c
+    if n in COATS:
+        cloth=[c for c in P if c[0]<c[2]+4 and not lit(c)]
+        #What stood out round the finished head, of the one that was painted there.
+        for q in R:
+            if q.startswith(("Standing","Running")):continue
+            X,Y=joint(n,q,0,b);px=R[q];m={(X+x,Y+y) for x,y in h};x0,x1=min(x for x,y in m),max(x for x,y in m)
+            for p in [p for p in px if p not in m and p[1]<Y+1 and x0-3<=p[0]<=x1+3]:del px[p]
+        if b and n=="coatman":
+            #Rust that was painted on the back of the cloth.
+            for q in R:
+                X,Y=joint(n,q,0,b)
+                for p,c in R[q].items():
+                    if p[1]>Y+8 and c[0]>c[2]+4 and not lit(c):R[q][p]=near(c,cloth)
     if n=="medicwoman" and b:
         #The coat hangs between the legs, and doesn't cling to them.
         for q in("Walking","WalkingForward","Dawdling","Running","RunningForward"):

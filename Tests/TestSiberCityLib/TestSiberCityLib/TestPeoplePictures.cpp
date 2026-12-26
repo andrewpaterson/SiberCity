@@ -502,7 +502,7 @@ static bool IsAnyPaintedAs(const SPersonWear* psWear, EPersonSlot eSlot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's dressed for anything but a wash has all they wear painted, but for a long coat that isn't a medic's.
+// Whoever's dressed for anything but a wash has all they wear painted.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestEveryonePainted(void)
@@ -511,11 +511,8 @@ void TestEveryonePainted(void)
 	uint32		uiPerson;
 	int32		iDress;
 	int32		iNot;
-	int32		iCoats;
-	bool		bCoat;
 
 	iNot = 0;
-	iCoats = 0;
 	for (uiPerson = 0; uiPerson < TEST_PEOPLE; uiPerson++)
 	{
 		MakePersonWear(&sWear, uiPerson, (EPersonAge)(uiPerson % AG_Max), (uiPerson & 8) != 0);
@@ -526,13 +523,10 @@ void TestEveryonePainted(void)
 				continue;
 			}
 			DressPerson(&sWear, uiPerson, (EPersonAge)(uiPerson % AG_Max), (EPersonDress)iDress);
-			bCoat = (sWear.auiStyles[PS_Top] == WT_Coat) && (iDress != PDR_Medical);
-			iCoats += bCoat ? 1 : 0;
-			iNot += (bCoat || (IsAnyPaintedAs(&sWear, PS_Top) && IsAnyPaintedAs(&sWear, PS_Middle) && IsAnyPaintedAs(&sWear, PS_Head))) ? 0 : 1;
+			iNot += (IsAnyPaintedAs(&sWear, PS_Top) && IsAnyPaintedAs(&sWear, PS_Middle) && IsAnyPaintedAs(&sWear, PS_Head)) ? 0 : 1;
 		}
 	}
 	AssertInt(0, iNot);
-	AssertTrue(iCoats > 0);
 }
 
 

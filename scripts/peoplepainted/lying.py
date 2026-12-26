@@ -7,7 +7,7 @@ def job(n):
     for b in(False,True):
         for (x,y),c in fit2(painted(n,b))[0].items():
             if 0<=x<64 and 0<=y<64:page[y][x+64*b]=c+(255,)
-        w=list(PEOPLE[n]);w[5]=None;w[13]=tuple(i for i in w[13] if i not in("bag","back box"));PEOPLE["lying"]=tuple(w);HEADOF["lying"]=HEADOF[n]      #Without what's on their back.
+        w=list(PEOPLE[n]);w[5]=None;w[13]=tuple(i for i in w[13] if i not in("bag","back box"));PEOPLE["lying"]=tuple(w);HEADOF["lying"]=HEADOF.get(n,n)      #Without what's on their back.
         px,l,u=fit2(person("lying",*pose("Lying"),b));o.append("%s,%s,%d,%d"%(n,"back" if b else "front",l,u))
         for (x,y),c in px.items():
             if 0<=x<64 and 0<=y<64:page[y+64][x+64*b]=tuple(c)+(255,)

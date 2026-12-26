@@ -38,4 +38,5 @@ way is in `made`, which isn't kept.
 5. Say what they can be worn as in `gamesheets.py`, and `make.py <name>`.
 
 It's 13 or 14 generations for a whole person. `skincheck.py`, and look at `pale.py <name>`, before they're used: cloth that's
-near the colour of somebody's skin is easily taken for it.
+near the colour of somebody's skin is easily taken for it. Skin that's missed stays pale on everybody. `LEATHER` in
+`gameparts.py` is for whoever wears something too like their skin.

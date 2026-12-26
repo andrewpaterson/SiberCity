@@ -70,3 +70,7 @@ dresschild,front,1,21
 dresschild,back,-1,20
 homechild,front,0,21
 homechild,back,-1,20
+coatman,front,2,22
+coatman,back,-2,20
+coatwoman,front,2,22
+coatwoman,back,-2,19

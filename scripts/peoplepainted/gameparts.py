@@ -6,6 +6,7 @@ STILLS=[q for q,_,_ in PP.POSES if q not in("Walking","Running")]
 FRAMES=[(q,0) for q in STILLS]+[(q,k) for q in("Walking","Running") for k in range(1,9)]
 SLOTS=("legs","top","pack","head")
 OWN,FLESH_,HAIR_=0,1,2
+SURE=26         #How unlike a hat's or hair's colours skin beside it has to be.
 def nearness(d,y):return (d+.08333*(y+.5-57))/.82073*NEAR
 def lying(n,b):
     """Someone lying, cut by which of the model each pixel's over."""
@@ -44,7 +45,25 @@ def headtags(n,q,b,px,X,Y):
         if t=="skin" and c[0]>c[2]+8:o[x,y]=FLESH_
         elif t=="skin" and sum(c)<150:o[x,y]=FLESH_
         elif t=="hair" and (min(far(c,h) for h in H)<90 or sum(abs(a-b) for a,b in zip(hue(c),hue(H[3])))<.16):o[x,y]=HAIR_
-    return o
+    #Skin that was painted past where the model's hat or hair begins: beside skin, in its colours, and not in the hat's, the hair's or a lamp's.
+    F=[px[p][0] for p,g in o.items() if g==FLESH_ and sum(px[p][0])>200]
+    N=[c for g in("cloth","light","hair") for c in colours(n,"head",g)];sk=lambda c:sum(c)>200 and c[0]>c[2]+25 and min((far(c,f) for f in F),default=99)<12 and min(far(c,h) for h in N)>SURE
+    while True:
+        m=[p for p,(c,d) in px.items() if o.get(p)!=FLESH_ and sk(c) and sum(o.get((p[0]+i,p[1]+j))==FLESH_ for i,j in((1,0),(-1,0),(0,1),(0,-1)))]
+        if not m:return o
+        o.update((p,FLESH_) for p in m)
+#Whose straps, trousers or lit edges are too like their skin to be told from it.
+LEATHER=("executive","bruiser","workwoman","loader","medicoveralls","coatwoman")
+def missed(n,t,px,o):
+    """Skin that was painted where the model has none: in the skin's hue, bright, and unlike anything they've on.  Darker skin beside skin is too."""
+    if n in LEATHER:return set()
+    s=SKIN[PEOPLE[n][11]];N=[c for w in(("head",) if t=="head" else ("top","legs")) for g in("cloth","light","hair") for c in colours(n,w,g)]
+    ok=lambda c,k,e:sum(c)>sum(s)*k and not shirt(n,c) and abs(c[1]/c[0]-s[1]/s[0])<.12 and abs(c[2]/c[0]-s[2]/s[0])<.15 and min(far(c,f) for f in N)>e
+    a=set(o)|{p for p,(c,d) in px.items() if ok(c,.7,60)}
+    while True:
+        m={p for p,(c,d) in px.items() if p not in a and ok(c,.4,35) and any((p[0]+i,p[1]+j) in a for i,j in((1,0),(-1,0),(0,1),(0,-1)))}
+        if not m:return a-set(o)
+        a|=m
 def job(a):
     n,b,C=a;B=PEOPLE[n][0];o={};T={}
     C=dict(C);C["Lying",0]=lying(n,b)
@@ -60,6 +79,7 @@ def job(a):
         for t,px in P.items():
             if t=="head" and (q,k) not in(("Standing",0),("Lying",0)):continue
             X,Y,Z=O[t];G=headtags(n,q,b,px,X,Y) if t=="head" else {}
+            if t!="pack":G.update((p,FLESH_) for p in missed(n,t,px,{p for p in px if G.get(p,FLESH_ if p in px.skin else OWN)==FLESH_}) if t!="head" or G.get(p)!=HAIR_)
             for p,(c,d) in px.items():
                 g=G.get(p,FLESH_ if p in px.skin else OWN);v=N[t,p]
                 if W[p][1]!=t:v=min(v,N[W[p][1],p]-1)

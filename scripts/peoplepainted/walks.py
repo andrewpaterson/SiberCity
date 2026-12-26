@@ -67,9 +67,12 @@ def job(a):
         #Bits that are left in the air.
         for g in sorted(pieces(px),key=len)[:-1]:
             for p in g:del px[p]
-        if name=="scavenger Running front" and k in(5,6):
-            #A bit of strap that stood up behind the head.
+        if name in("scavenger Running front","coatman Running front") and k in(5,6):
+            #A bit of strap, or a wisp of the hair, that stood up behind the head.
             for p in [p for p in px if p[0]<lx+dx and p[1]<low+dy-1]:del px[p]
+        if name=="coatwoman Running front":
+            #A strip of the coat's edge that flew up over the hood.
+            for p in [p for p in px if p[1]<low+dy-3 and (p[0]-dx,p[1]-dy) not in h and p[0]<rx+dx+2]:del px[p]
         out.append(mend(n,b,{(x+l,y+u):c for (x,y),c in px.items()},X+dx,Y+dy,min(y for x,y in H)))
     os.makedirs("made/walks",exist_ok=True)
     for k,px in enumerate(out,1):

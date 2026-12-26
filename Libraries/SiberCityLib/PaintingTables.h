@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //Written by scripts/peoplepainted/gamesheets.py, as the pictures in Pictures/People/Painted are.  Change them there.
 
 
-#define PERSON_PAINTINGS		36
+#define PERSON_PAINTINGS		38
 #define PAINTING_FRAMES			38
 #define PAINTING_HEAD_FRAMES	2		//Upright, and lying.
 #define PAINTING_BIT(x)			((uint32)1 << (x))

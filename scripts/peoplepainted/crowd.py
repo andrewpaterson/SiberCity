@@ -66,9 +66,13 @@ PEOPLE.update({
 })
 HEADOF.update({"homeman":"punk","robeman":"bruiser","robewoman":"drifter","medicman":"executive","medicoveralls":"pilot","hoodchild":"child","dresschild":"schoolchild","homechild":"child"})
 #Those of them whose head was put on their own standing picture before that was painted, and whose built poses are in the colours of what was painted.
-MATCHED=("homeman","robeman","robewoman","medicman","medicoveralls","hoodchild","dresschild","homechild")
+MATCHED=("homeman","robeman","robewoman","medicman","medicoveralls","hoodchild","dresschild","homechild","coatman","coatwoman")
+#The long coats of the street, with their edges lit, and a gauntlet over the right sleeve.
+PEOPLE["coatman"]=(M,"visor","lit coat","lit coat","heavy boots",None,(26,72,78),0,0,0,"black","pale","cyan",("pads","sleeve","greaves","back box"))
+PEOPLE["coatwoman"]=(Fm,"hood","lit coat","lit coat","strapped boots",None,(58,60,80),0,(44,80,90),0,"black","brown","amber",("one pad","sleeve","knees","belt"))
+HEADOF["coatwoman"]="loader"
 #Middles that are a top as well, all in one piece.
-ONEPIECE=("dress","robe","coat","house robe","child dress")
+ONEPIECE=("dress","robe","coat","lit coat","house robe","child dress")
 _middle,_top=W.middle_maker,W.top_maker
 def middle_maker(name):
     if name=="house robe":
@@ -97,13 +101,31 @@ def middle_maker(name):
             marks=None
             return s,marks,None
         make.shin="dark";return make
+    if name=="lit coat":
+        def make(b,L):
+            s,m,k=_middle("coat")(b,L)
+            def marks(tag,bone,t,n,p):
+                if bone=="skirt" and t>.97 and n[2]<-.45:return "light"
+                if bone in("skirt","seat") and tag=="cloth" and n[0]>.1 and abs(p[1])<.38:return "light" if abs(p[1])>.26 else "dark"
+            return s,marks,k
+        make.shin="dark";return make
     if name=="long shorts":
         def make(b,L):
             s=Solid();W.seat(s,b,L,"cloth",.05,.03);W.thighs(s,L,.42,.40,to=.98);return s,None,None
         make.shin="skin";return make
     return _middle(name)
 W.middle_maker=middle_maker
-W.top_maker=lambda name:_top({"house robe":"robe","child dress":"dress"}.get(name,name))
+def top_maker(name):
+    if name=="lit coat":
+        def make(b,j):
+            s,m,k=_top("coat")(b,j);T=j["trunk"]
+            def marks(tag,bone,t,n,p):
+                if bone=="trunk" and n[0]>.2 and abs(p[1])<.38:return "light" if abs(p[1])>.26 else "dark"
+                if bone=="collar" and t>.8:return "light"
+            return s,marks,k
+        return make
+    return _top({"house robe":"robe","child dress":"dress"}.get(name,name))
+W.top_maker=top_maker
 
 def worn(s,names,b,j,L):
     """Boxes, plates and lamps, over what's on the trunk, the arms and the legs."""
@@ -117,6 +139,10 @@ def worn(s,names,b,j,L):
         for q,y in(("r",1),("l",-1)):
             if "one pad" in names and q=="l":continue
             C=j[q+" shoulder"];s.ball(add(C,add((0,y*.08,0),mul(up,.10))),.48*k,"steel",0,"x pad");s.ball(add(C,add((0,y*.18,0),mul(up,-.16))),.45*k,"gun",0,"x pad 2")
+    if "sleeve" in names:
+        #Steel over the coat's right sleeve, from the elbow down, and a steel glove.
+        S,E,H=j["r shoulder"],j["r elbow"],j["r hand"]
+        s.limb(mix(E,H,.18),mix(E,H,.86),.45*k,.38*k,"steel","x gauntlet");s.limb(mix(E,H,.44),mix(E,H,.45),.43*k,.43*k,"light","x band");s.ball(add(H,mul(sub(H,E),.10)),.29*k,"steel",0,"x glove")
     if "wrist" in names:
         #A terminal on the left forearm, as big as a brick, with a lit screen.
         E,H=j["l elbow"],j["l hand"];o=add((0,-.10,0),mul(out,.10))

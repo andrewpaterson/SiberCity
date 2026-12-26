@@ -1128,8 +1128,8 @@ Generations
   legs, five lower legs, and five long or whole bodies in twenty-four poses; twelve heads and five packs; a child's
   build, the naked body and a baby. What a part in all its poses costs isn't known until one has been made.
 - Offices' rooms cost 10, shops' 10 and works' 12, so 49 of the 2,447 are spent in all.
-- The people painted again (the note at the end) cost 574 more, trying the look out included, so 623 are spent in all and
-  1,824 are left. A whole person is 13 or 14.
+- The people painted again (the note at the end) cost 602 more, trying the look out included, so 651 are spent in all and
+  1,796 are left. A whole person is 13 or 14.
 - What homes cost, as the first kind of building, is counted and told to you, with whether the rest fits.
 
 Questions
@@ -1150,9 +1150,10 @@ own animation, and they're cut into a head, a top with its arms, legs with what'
 any other's of their build. No prosthetics: it's the 1970s, and what's worn is chunky instead. So the cyber arm that could
 be worn is gone. Whoever has all they wear painted is drawn from the paintings, and anyone else as before, so the two go
 side by side until everything is painted (`PersonPaintings`, `scripts/peoplepainted`). Skin and hair take each person's
-own colours, and clothes keep the ones they were painted in. 36 are painted. Still in the old look: long coats in the
-street, whose painted one has a chrome arm that's yours to decide; towels and bare bodies, which aren't sent to PixelLab;
-and the packs that nobody painted has on.
+own colours, and clothes keep the ones they were painted in. 38 are painted. The street's
+long coats have a steel sleeve and gauntlet worn over the right arm, in place of the first one's chrome arm (you,
+2026-12-26). Still in the old look: towels and bare bodies, which aren't sent to PixelLab; and the packs that nobody
+painted has on.
 
 Where it drifted (mine, from the pictures). The look asked for was metal and concrete, near-black blue-green, and dull
 bodies with one bright accent each.

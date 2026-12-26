@@ -142,3 +142,11 @@ dresschild,Walking,front,2,1
 dresschild,Walking,back,-2,0
 dresschild,Running,front,2,2
 dresschild,Running,back,-3,2
+coatman,Walking,front,3,2
+coatman,Walking,back,-2,1
+coatman,Running,front,3,1
+coatman,Running,back,-2,4
+coatwoman,Walking,front,2,2
+coatwoman,Walking,back,-1,1
+coatwoman,Running,front,2,3
+coatwoman,Running,back,-4,4

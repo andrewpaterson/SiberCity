@@ -8,7 +8,7 @@ CELL={"legs":(28,33,52,46),"top":(28,27,52,56),"pack":(15,31,30,36),"head":(13,1
 ROWS=("legs","top","pack","head")
 HEADS=[("Standing",0),("Lying",0)]
 #What's painted in its own way, and is one of the wardrobe's all the same.
-WORN={"house robe":"robe","child dress":"dress","long shorts":"shorts"}
+WORN={"lit coat":"coat","house robe":"robe","child dress":"dress","long shorts":"shorts"}
 def words(p,s):return [p+"_"+cname(WORN.get(x,x)) for x in s]
 HAIRS=["short hair","long hair","bob","tied hair","shaved","mohawk"];GEAR=["visor","goggles","headset","gas mask"]
 SHOD=["heavy boots","trainers","shoes","strapped boots"]
