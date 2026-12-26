@@ -44,6 +44,7 @@ public:
 	int32			miRelief;	//How far its ground rises and falls, in fine cells.
 	size			muiDoorsCutOff;	//Those the ground outside is too high or too low for.
 	size			muiFurnishings;	//What stands in its rooms.
+	size			muiCrossingsBlocked;	//Parts of walkways and bridges that something was in the way of.
 	size			muiServiceVehicles;	//The city's own, parked where they belong.
 	size			muiRoomsCutOff;	//Homes, and rooms that are everybody's, that can't be got to.
 

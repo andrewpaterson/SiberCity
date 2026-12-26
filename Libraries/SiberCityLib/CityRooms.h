@@ -68,6 +68,16 @@ struct SRoomCore
 };
 
 
+//A walkway or a bridge from one building to the one over the road, with a door at each end.
+struct SRoomCrossing
+{
+	SInt32Vec2	asEnds[2];		//The game cells in the buildings that its doors are in, the north or west one first.
+	uint16		uiProp;			//What it's made of.
+	uint8		uiSide;			//ECitySide: the way from the first to the other.
+	uint8		uiStorey;		//Both ends'.
+};
+
+
 //Where a lot's cells start.  Its storeys come one after the other, each its lot's width by its depth.
 struct SLotRooms
 {
@@ -91,6 +101,7 @@ protected:
 	CArrayTemplate<SCityRoom>	masRooms;
 	CArrayTemplate<SCityHome>	masHomes;
 	CArrayTemplate<SRoomCore>	masCores;
+	CArrayTemplate<SRoomCrossing>	masCrossings;
 
 public:
 	void			Init(CCityLayout* pcLayout);
@@ -100,6 +111,7 @@ public:
 	uint16			AddHome(SCityHome* psHome);
 	uint16			AddRoom(SCityRoom* psRoom);
 	void			AddCore(size uiLot, SRoomCore* psCore);
+	void			AddCrossing(SRoomCrossing* psCrossing);
 
 	SLotRooms*		GetLot(size uiLot);
 	CInt32Rect*		GetRect(size uiLot);
@@ -115,6 +127,8 @@ public:
 	SCityRoom*		GetRoom(size uiRoom);
 	SCityHome*		GetHome(size uiHome);
 	SRoomCore*		GetCore(size uiCore);
+	size			NumCrossings(void) const;
+	SRoomCrossing*	GetCrossing(size uiCrossing);
 
 	int32			CountPeople(size uiLot);
 	void			DrawPlan(CChars* pszDest, size uiLot, int32 iStorey);

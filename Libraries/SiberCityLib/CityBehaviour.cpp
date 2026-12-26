@@ -205,7 +205,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 void CCityBehaviour::SetParts(const SCityParts* psParts)
 {
 	msParts = *psParts;
-	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcTraffic, NumWhos(), muiSeed);
+	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
 }
 
 

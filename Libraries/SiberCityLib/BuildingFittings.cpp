@@ -37,7 +37,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SCREEN_STOREYS		4	//The least a building with a screen has.
 #define LOT_FITTINGS		900	//Added to what's asked of a lot, so that no answer is the same as the builder's.
 #define ALLEY_EVERY			6	//Game cells between the places something may cross an alley.
-#define STREET_ENDS			8	//How near to the end of a street nothing crosses it.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -734,8 +733,7 @@ void CBuildingFittings::PutWorks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Cables over an alley, walkways fewer, and now and then a bridge that's
-// closed in, over an alley or a street.
+// Cables and lamps over an alley, where nobody walks over it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::Cross(size uiRoad)
@@ -747,34 +745,13 @@ void CBuildingFittings::Cross(size uiRoad)
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
 	iLength = psRoad->bAlongX ? psRoad->cRect.GetWidth() : psRoad->cRect.GetHeight();
-	if (psRoad->eKind == CG_Alley)
+	for (iAlong = 2; (psRoad->eKind == CG_Alley) && (iAlong < iLength - 2); iAlong += ALLEY_EVERY)
 	{
-		for (iAlong = 2; iAlong < iLength - 2; iAlong += ALLEY_EVERY)
+		iChance = GetChance((int32)uiRoad, iAlong, LOT_FITTINGS + 130);
+		if ((iChance >= 35) && (iChance < 90))
 		{
-			iChance = GetChance((int32)uiRoad, iAlong, LOT_FITTINGS + 130);
-			if ((iChance < 12) && CrossAt(psRoad, iAlong, 2, 0, PR_CoveredBridge))
-			{
-				continue;
-			}
-			if (iChance < 45)
-			{
-				CrossAt(psRoad, iAlong, 1, 0, PR_Walkway);
-			}
-			else if (iChance < 90)
-			{
-				CrossAt(psRoad, iAlong, 1, 8, PR_CablesAcross);
-				CrossAt(psRoad, iAlong + 1 + iChance % 3, 1, 2 + iChance % 4, (iChance < 72) ? PR_LampsAcross : PR_CablesAcross);
-			}
-		}
-	}
-	else if (psRoad->eKind == CG_Street)
-	{
-		for (iAlong = STREET_ENDS; iAlong < iLength - STREET_ENDS; iAlong++)
-		{
-			if ((GetChance((int32)uiRoad, iAlong, LOT_FITTINGS + 140) < 4) && CrossAt(psRoad, iAlong, 1, 0, PR_CoveredBridge))
-			{
-				return;
-			}
+			CrossAt(psRoad, iAlong, 1, 8, PR_CablesAcross);
+			CrossAt(psRoad, iAlong + 1 + iChance % 3, 1, 2 + iChance % 4, (iChance < 72) ? PR_LampsAcross : PR_CablesAcross);
 		}
 	}
 }

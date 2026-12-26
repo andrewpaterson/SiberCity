@@ -20,8 +20,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_WALKERS_H__
 #define __CITY_WALKERS_H__
+#include "CityRoutes.h"
 #include "CityTraffic.h"
-#include "IndoorWays.h"
 
 
 //How someone's getting along.
@@ -31,17 +31,8 @@ enum EWalkLeg
 	WK_Waiting,		//For their way to be found.
 	WK_Indoors,
 	WK_Street,
-	WK_Hidden,		//Indoors where nobody's looking: they take the time it would.
-};
-
-
-//Which part of a trip they're on.
-enum EWalkPart
-{
-	WKP_Out,		//From where they were to the street,
-	WKP_Street,		//along it,
-	WKP_In,			//and in.  From one room to another in a building it's all there is.
-	WKP_Done,
+	WK_Over,		//On a walkway between two buildings.
+	WK_Hidden,		//Indoors where nobody's looking, or in a closed bridge: they take the time it would.
 };
 
 
@@ -54,15 +45,14 @@ struct SCityWalker
 	SInt32Vec2					sKeep;		//Which of a game cell's fine cells they keep to out of doors.
 	uint32						uiWalked;	//How far since they set off, for the walk's frames.
 	int32						iHidden;	//Ticks until they can be seen again.
-	uint16						uiDoorOut;	//CITY_NONE if they set off from the street,
-	uint16						uiDoorIn;	//and if they stay there.
-	uint16						uiStep;		//Which of the way's game cells, or of the steps indoors, sNext is.
+	uint16						uiRoute;	//Which leg of the trip they're on, or as many as there are if they've got there.
+	uint16						uiStep;		//Which of the way's game cells, of the steps indoors or of the crossing's cells sNext is.
 	int16						iStorey;
 	uint8						uiLeg;		//EWalkLeg.
-	uint8						uiPart;		//EWalkPart.
 	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
 	uint8						uiFacing;	//ECitySide.
 	bool						bRunning;
+	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.
 	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
 	CArrayTemplate<SIndoorStep>	asIndoors;
 };
@@ -76,6 +66,7 @@ class CCityWalkers
 protected:
 	CFootPaths*					mpcPaths;
 	CIndoorWays*				mpcWays;
+	CCityRoutes*				mpcRoutes;
 	CCityTraffic*				mpcTraffic;		//May be NULL.
 	CArrayTemplate<SCityWalker>	masWalkers;		//By who they are.
 	CArrayTemplate<uint16>		mauiWalking;	//Those who are.
@@ -87,7 +78,7 @@ public:
 	void			Init(void);
 	void			Kill(void);
 
-	void			Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed);
+	void			Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* pcRoutes, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed);
 	bool			SetShown(SInt32Vec2 sMiddle, int32 iFar);
 	bool			IsShown(SPlace sPlace);
 
@@ -108,15 +99,18 @@ public:
 protected:
 	int32			GetPace(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);
-	void			StartPart(SCityWalker* psWalker, EWalkPart ePart);
-	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo, bool bFromDoor);
+	bool			IsThere(SCityWalker* psWalker);
+	bool			IsOnFoot(SCityWalker* psWalker);
+	SRouteLeg*		GetLeg(SCityWalker* psWalker);
+	void			StartLeg(SCityWalker* psWalker, uint16 uiRoute);
+	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
+	void			StartOver(SCityWalker* psWalker);
 	void			StartStreet(SCityWalker* psWalker);
+	void			TakeStepOver(SCityWalker* psWalker);
 	void			Walk(SCityWalker* psWalker, int32 iPace);
 	void			TakeStep(SCityWalker* psWalker);
 	void			TakeIndoorStep(SCityWalker* psWalker);
 	bool			MustWait(SCityWalker* psWalker);
-	bool			IsBetweenLots(SCityWalker* psWalker);
-	SInt32Vec2		GetStreetCell(SPlace sPlace, uint16 uiDoor);
 	void			Face(SCityWalker* psWalker);
 	void			TellTraffic(void);
 };

@@ -99,10 +99,12 @@ protected:
 	bool			IsWayOut(CRoomFloor* pcFloor, SInt32Vec2 sCell, ECitySide eSide);
 	void			ReachFromCore(SLotRooms* psLot, uint16 uiCore);
 	CRoomFloor*		GetFloor(size uiLot, int32 iStorey);
-	SInt32Vec2		GetBeside(SInt32Vec2 sCell, ECitySide eSide, int32 iOut);
 	bool			AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void			AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlace, int32 iStorey, bool bLift);
 };
+
+
+SInt32Vec2	GetBesideWall(SInt32Vec2 sCell, ECitySide eSide, int32 iOut);
 
 
 #endif // __INDOOR_WAYS_H__

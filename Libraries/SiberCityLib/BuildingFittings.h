@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Hangs on the buildings what stands out from them or crosses between them: balconies, galleries, fire escapes, awnings,
-//signs, screens, pipes and cables, and walkways and bridges over alleys and streets.  They're all props, so no pattern of
+//signs, screens and pipes, and cables over alleys.  They're all props, so no pattern of
 //the city is different for them.  It's done once the ground has its heights.
 //
 //Only a wall that faces south or east is seen, so only those have any.  Nothing is hung where there isn't room for it, or

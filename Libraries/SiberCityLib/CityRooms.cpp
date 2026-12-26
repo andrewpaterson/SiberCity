@@ -172,6 +172,7 @@ void CCityRooms::Init(CCityLayout* pcLayout)
 	masRooms.Init();
 	masHomes.Init();
 	masCores.Init();
+	masCrossings.Init();
 	if (pcLayout->GetLots()->NumElements() > 0)
 	{
 		masLots.AddNum(pcLayout->GetLots()->NumElements());
@@ -186,6 +187,7 @@ void CCityRooms::Init(CCityLayout* pcLayout)
 //////////////////////////////////////////////////////////////////////////
 void CCityRooms::Kill(void)
 {
+	masCrossings.Kill();
 	masCores.Kill();
 	masHomes.Kill();
 	masRooms.Kill();
@@ -276,6 +278,9 @@ size CCityRooms::NumHomes(void) const { return masHomes.NumElements(); }
 SCityRoom* CCityRooms::GetRoom(size uiRoom) { return masRooms.Get(uiRoom); }
 SCityHome* CCityRooms::GetHome(size uiHome) { return masHomes.Get(uiHome); }
 SRoomCore* CCityRooms::GetCore(size uiCore) { return masCores.Get(uiCore); }
+size CCityRooms::NumCrossings(void) const { return masCrossings.NumElements(); }
+SRoomCrossing* CCityRooms::GetCrossing(size uiCrossing) { return masCrossings.Get(uiCrossing); }
+void CCityRooms::AddCrossing(SRoomCrossing* psCrossing) { masCrossings.Add(psCrossing); }
 
 
 //////////////////////////////////////////////////////////////////////////

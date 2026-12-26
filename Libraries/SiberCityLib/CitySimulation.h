@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityHomes.h"
 #include "CityMaker.h"
 #include "CityRailway.h"
+#include "CityRoutes.h"
 #include "CityTraffic.h"
 #include "FootPaths.h"
 #include "IndoorWays.h"
@@ -47,8 +48,9 @@ class CCitySimulation : public CObject
 CONSTRUCTABLE(CCitySimulation);
 DESTRUCTABLE(CCitySimulation);
 protected:
-	CFootPaths						mcPaths;		//These five aren't objects.
+	CFootPaths						mcPaths;		//These six aren't objects.
 	CIndoorWays						mcWays;
+	CCityRoutes						mcRoutes;
 	CCityHomes						mcHomes;
 	CCityTraffic					mcTraffic;
 	CCityRailway					mcRailway;
@@ -72,6 +74,7 @@ public:
 	CCityTraffic*	GetTraffic(void);
 	CCityRailway*	GetRailway(void);
 	CIndoorWays*	GetWays(void);
+	CCityRoutes*	GetRoutes(void);
 	CCityHomes*		GetHomes(void);
 	CFootPaths*		GetPaths(void);
 	int32			GetTicks(void) const;

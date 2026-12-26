@@ -96,6 +96,9 @@
     <ClCompile Include="TestCityRooms.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityRoutes.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestFacades.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>

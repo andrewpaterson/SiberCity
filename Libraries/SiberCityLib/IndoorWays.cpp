@@ -214,7 +214,7 @@ void CIndoorWays::MakeLot(size uiLot)
 		for (ui = psLot->uiFirstCore; ui < (size)psLot->uiFirstCore + psLot->uiCores; ui++)
 		{
 			psCore = mpcRooms->GetCore(ui);
-			if (pcFloor->IsReached(GetBeside(psCore->sStair, psCore->eStairSide, 2)))
+			if (pcFloor->IsReached(GetBesideWall(psCore->sStair, psCore->eStairSide, 2)))
 			{
 				KeepNearest(mauiCoreDoors.Get(ui), (uint16)uiDoor, psCore->sStair);
 			}
@@ -297,7 +297,7 @@ void CIndoorWays::AddDoors(size uiLot, CRoomFloor* pcFloor)
 				{
 					sCell.Init(x + sAlong.x * (iOpen / 2), y + sAlong.y * (iOpen / 2));
 					sStep = GetSideStep((ECitySide)iSide);
-					sDoor.sInside = GetBeside(sCell, (ECitySide)iSide, -2);
+					sDoor.sInside = GetBesideWall(sCell, (ECitySide)iSide, -2);
 					sDoor.sOutside.Init(sCell.x + sStep.x, sCell.y + sStep.y);
 					masDoors.Add(&sDoor);
 				}
@@ -320,7 +320,7 @@ bool CIndoorWays::IsWayOut(CRoomFloor* pcFloor, SInt32Vec2 sCell, ECitySide eSid
 	sStep = GetSideStep(eSide);
 	sOut.Init(sCell.x + sStep.x, sCell.y + sStep.y);
 	return mpcPaths->IsWalkable(sOut.x, sOut.y) && (mpcRooms->GetLotAt(sOut.x, sOut.y) != pcFloor->GetLot()) && mpcPaths->CanStep(sCell.x, sCell.y, sOut.x, sOut.y) &&
-		pcFloor->IsFree(GetBeside(sCell, eSide, 0)) && pcFloor->IsFree(GetBeside(sCell, eSide, -1)) && pcFloor->CanStand(GetBeside(sCell, eSide, -2));
+		pcFloor->IsFree(GetBesideWall(sCell, eSide, 0)) && pcFloor->IsFree(GetBesideWall(sCell, eSide, -1)) && pcFloor->CanStand(GetBesideWall(sCell, eSide, -2));
 }
 
 
@@ -344,7 +344,7 @@ void CIndoorWays::ReachFromCore(SLotRooms* psLot, uint16 uiCore)
 	for (iStorey = 1; iStorey < psCore->iStoreys; iStorey++)
 	{
 		pcFloor = GetFloor(uiLot, iStorey);
-		pcFloor->Reach(GetBeside(psCore->sStair, psCore->eStairSide, 2), true);
+		pcFloor->Reach(GetBesideWall(psCore->sStair, psCore->eStairSide, 2), true);
 		for (ui = psLot->uiFirstRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
 		{
 			psWay = masRooms.Get(ui);
@@ -363,7 +363,7 @@ void CIndoorWays::ReachFromCore(SLotRooms* psLot, uint16 uiCore)
 // The middle of a side of a game cell, that many fine cells out from it.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CIndoorWays::GetBeside(SInt32Vec2 sCell, ECitySide eSide, int32 iOut)
+SInt32Vec2 GetBesideWall(SInt32Vec2 sCell, ECitySide eSide, int32 iOut)
 {
 	SInt32Vec2	sStep;
 	int32		iX;
@@ -503,7 +503,7 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 	psCore = mpcRooms->GetCore(masRooms.Get(uiRoom)->uiCore);
 	if (psCore->bLift && (abs(iTo - iStorey) > STAIR_STOREYS))
 	{
-		sLift = GetBeside(psCore->sLift, psCore->eLiftSide, 2);
+		sLift = GetBesideWall(psCore->sLift, psCore->eLiftSide, 2);
 		if (!AddLine(pasDest, uiLot, iStorey, sAt, sLift))
 		{
 			return false;
@@ -512,12 +512,12 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 		return AddLine(pasDest, uiLot, iTo, sLift, GetPlaceFine(sTo));
 	}
 
-	sFoot = GetBeside(psCore->sStair, psCore->eStairSide, 0);
+	sFoot = GetBesideWall(psCore->sStair, psCore->eStairSide, 0);
 	sHead = GetSideStep(GetOppositeSide(psCore->eStairSide));
 	sHead.Init(psCore->sStair.x + sHead.x, psCore->sStair.y + sHead.y);
-	sAfter = GetBeside(sHead, GetOppositeSide(psCore->eStairSide), 2);
-	sHead = GetBeside(sHead, GetOppositeSide(psCore->eStairSide), 0);
-	sBefore = GetBeside(psCore->sStair, psCore->eStairSide, 2);
+	sAfter = GetBesideWall(sHead, GetOppositeSide(psCore->eStairSide), 2);
+	sHead = GetBesideWall(sHead, GetOppositeSide(psCore->eStairSide), 0);
+	sBefore = GetBesideWall(psCore->sStair, psCore->eStairSide, 2);
 	iUp = (iTo > iStorey) ? 1 : -1;
 	while (iStorey != iTo)
 	{

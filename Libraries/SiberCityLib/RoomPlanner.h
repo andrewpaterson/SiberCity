@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __ROOM_PLANNER_H__
 #define __ROOM_PLANNER_H__
+#include "BuildingCrossings.h"
 #include "BaseLib/StdRandom.h"
 #include "BuildingPlanner.h"
 #include "CityRooms.h"
@@ -164,6 +165,7 @@ protected:
 	CCityLayout*				mpcLayout;
 	CArrayTemplate<SBuiltCell>*	mpasCells;
 	CCityRooms*					mpcRooms;
+	CBuildingCrossings*			mpcCrossings;	//NULL if nothing goes over the roads.
 	CRandom						mcRandom;		//Each lot's is by its place.
 	size						muiCutOff;
 	int32						maiShops[SHOP_KINDS];	//How many of each there are so far.
@@ -189,7 +191,7 @@ protected:
 	CArrayTemplate<SPlanRoom>	masRooms;
 
 public:
-	void			Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CCityRooms* pcRooms);
+	void			Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CCityRooms* pcRooms, CBuildingCrossings* pcCrossings);
 	void			Kill(void);
 
 	void			Plan(size uiLot, SLotBuilding* psBuilding);
@@ -215,6 +217,7 @@ protected:
 
 	void			LoadStorey(void);
 	void			MakeWays(void);
+	void			MakeWaysOver(void);
 	bool			Connect(SInt32Vec2 sTo);
 	SInt32Vec2		GetFrontDoor(void);
 	void			MakeReception(SInt32Vec2 sDoor);

@@ -558,7 +558,6 @@ void TestAreaMovers(void)
 	//Along the pavements, never more of them than there is, and often all of them.
 	pcPeople->GetWalkers()->Start(0, sNowhere, sNowhere);
 	psPerson->uiLeg = WK_Street;
-	psPerson->uiPart = WKP_Street;
 	psPerson->sNext.Init(0, 0, 0);
 	AssertTrue(pcPeople->GetShown(0, &sShown));
 	iDrawn = (int32)cPictures.Draw(sShown.psWear, sShown.ePose, sShown.uiFacing, 0)->cColours.NumDrawn();

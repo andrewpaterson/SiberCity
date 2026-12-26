@@ -143,6 +143,7 @@ static void TestCityRunning(CCityMaker* pcMaker)
 {
 	CFootPaths		cPaths;
 	CIndoorWays		cWays;
+	CCityRoutes		cRoutes;
 	CCityWalkers	cWalkers;
 	SCityLot*		psLot;
 	SPlace			sFrom;
@@ -156,8 +157,10 @@ static void TestCityRunning(CCityMaker* pcMaker)
 	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
 	cWays.Init();
 	cWays.Make(&pcMaker->mcGrid, &pcMaker->mcRooms, &cPaths);
+	cRoutes.Init();
+	cRoutes.Make(&pcMaker->mcGrid, &pcMaker->mcRooms, &cPaths, &cWays);
 	cWalkers.Init();
-	cWalkers.Make(&cPaths, &cWays, NULL, 1, 1);
+	cWalkers.Make(&cPaths, &cWays, &cRoutes, NULL, 1, 1);
 
 	iFound = 0;
 	for (ui = 0; (ui < pcMaker->mcRecords.NumLots()) && (iFound < 2); ui++)
@@ -188,6 +191,7 @@ static void TestCityRunning(CCityMaker* pcMaker)
 	AssertTrue((aiTicks[1] * 2 <= aiTicks[0] + 4) && (aiTicks[1] * 5 >= aiTicks[0] * 2));
 
 	cWalkers.Kill();
+	cRoutes.Kill();
 	cWays.Kill();
 	cPaths.Kill();
 }

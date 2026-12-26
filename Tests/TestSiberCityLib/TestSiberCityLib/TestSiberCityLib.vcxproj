@@ -88,6 +88,7 @@
     <ClCompile Include="TestCityPlanner.cpp" />
     <ClCompile Include="TestCityRecords.cpp" />
     <ClCompile Include="TestCityRooms.cpp" />
+    <ClCompile Include="TestCityRoutes.cpp" />
     <ClCompile Include="TestFacades.cpp" />
     <ClCompile Include="TestGroundSlabs.cpp" />
     <ClCompile Include="TestIndoorWays.cpp" />

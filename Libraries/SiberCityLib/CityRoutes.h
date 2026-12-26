@@ -1,0 +1,105 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_ROUTES_H__
+#define __CITY_ROUTES_H__
+#include "IndoorWays.h"
+
+
+//How a part of a trip is made.
+enum ERouteLeg
+{
+	RL_Indoors,		//From one place in a building, or on its lot, to another.
+	RL_Over,		//A walkway or a bridge.
+	RL_Street,
+};
+
+
+struct SRouteLeg
+{
+	uint8		uiKind;		//ERouteLeg.
+	bool		bBack;		//Over a crossing from its second end to its first.
+	uint16		uiCrossing;	//Of CCityRoutes'.  CITY_NONE if it isn't over one.
+	SPlace		sFrom;
+	SPlace		sTo;		//On a street both are the middles of game cells.
+};
+
+
+//A walkway or a bridge that both ends can be walked to of.
+struct SRouteCrossing
+{
+	SRoomCrossing	sCrossing;
+	uint16			auiLots[2];
+	SPlace			asPlaces[2];	//Just inside its doors.
+};
+
+
+//A way there might be out of a building to a street, or in from one: by a door, that may be of another building.
+struct SRouteEnd
+{
+	uint16		uiDoor;			//CITY_NONE for someone who's on a street already.
+	uint16		uiCrossing;		//CITY_NONE if none's gone over.
+	bool		bBack;
+	SInt32Vec2	sStreet;		//The game cell outside.
+	int32		iFar;			//From the street to where they are, in fine cells.
+};
+
+
+#define ROUTE_ENDS		8
+
+
+//How to get from one place in the city to another: through buildings, over the walkways between them and along streets.
+//Which way is the shorter is reckoned, and looked for only where that says it's not by the nearest doors.
+class CCityRoutes
+{
+protected:
+	CCityGrid*						mpcGrid;
+	CCityRooms*						mpcRooms;
+	CFootPaths*						mpcPaths;
+	CIndoorWays*					mpcWays;
+	CArrayTemplate<SRouteCrossing>	masCrossings;
+	CArrayTemplate<SInt32Vec2>		masWay;
+
+public:
+	void			Init(void);
+	void			Kill(void);
+
+	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CIndoorWays* pcWays);
+
+	void			Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo);
+	size			NumCrossings(void) const;
+	SRouteCrossing*	GetCrossing(size uiCrossing);
+	SInt32Vec3		GetSpotOver(size uiCrossing, int32 iAcross);
+
+protected:
+	int32			FindEnds(SRouteEnd* pasEnds, SPlace sPlace);
+	bool			FindOver(SPlace sFrom, SPlace sTo, uint16* puiCrossing, bool* pbBack);
+	int32			GetFarOver(uint16 uiCrossing, bool bBack, SPlace sFrom);
+	int32			GetStreetFar(SRouteEnd* psOut, SRouteEnd* psIn);
+	void			AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SPlace sFrom, SPlace sTo);
+	void			AddOver(CArrayTemplate<SRouteLeg>* pasDest, uint16 uiCrossing, bool bBack);
+};
+
+
+SPlace	GetStreetPlace(SInt32Vec2 sCell);
+
+
+#endif // __CITY_ROUTES_H__
+

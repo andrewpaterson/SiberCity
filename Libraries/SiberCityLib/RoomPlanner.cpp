@@ -164,11 +164,12 @@ static const SFirmStorey	gasFirmStoreys[] =
 // All of these outlive it.  The cells are the city's, row by row.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CCityRooms* pcRooms)
+void CRoomPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CCityRooms* pcRooms, CBuildingCrossings* pcCrossings)
 {
 	mpcLayout = pcLayout;
 	mpasCells = pasCells;
 	mpcRooms = pcRooms;
+	mpcCrossings = pcCrossings;
 	masRooms.Init();
 	muiCutOff = 0;
 	memset(maiShops, 0, sizeof(maiShops));
@@ -183,6 +184,7 @@ void CRoomPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCe
 void CRoomPlanner::Kill(void)
 {
 	masRooms.Kill();
+	mpcCrossings = NULL;
 	mpcRooms = NULL;
 	mpasCells = NULL;
 	mpcLayout = NULL;
@@ -652,8 +654,37 @@ void CRoomPlanner::MakeWays(void)
 			Connect(SInt32Vec2(x, y));
 		}
 	}
+	if (!IsHouse() && !IsWideOpen())
+	{
+		MakeWaysOver();
+	}
 	while (!IsWideOpen() && AddWay(GetReach()))
 	{
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To where a walkway or a bridge goes over a road from this storey.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::MakeWaysOver(void)
+{
+	SRoomCrossing*	psCrossing;
+	size			ui;
+	int32			iEnd;
+
+	for (ui = 0; (mpcCrossings != NULL) && (ui < mpcCrossings->NumPicked()); ui++)
+	{
+		psCrossing = mpcCrossings->GetPicked(ui);
+		for (iEnd = 0; (iEnd < 2) && (psCrossing->uiStorey == miStorey); iEnd++)
+		{
+			if (mpcLayout->GetCell(psCrossing->asEnds[iEnd].x, psCrossing->asEnds[iEnd].y)->uiLot == muiLot)
+			{
+				Connect(SInt32Vec2(psCrossing->asEnds[iEnd].x - mpsLot->cRect.GetLeft(), psCrossing->asEnds[iEnd].y - mpsLot->cRect.GetTop()));
+			}
+		}
 	}
 }
 

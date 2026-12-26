@@ -302,8 +302,17 @@ static void TestPeopleSaved(SCityParts* psParts)
 	{
 		pPeople->Tick();
 	}
-	uiOut = pPeople->NumOut();
-	AssertTrue(uiOut > 20);
+	AssertTrue(pPeople->NumOut() > 20);
+
+	//Whoever's come into the building they're going to over a walkway goes the rest of the way unseen.
+	uiOut = 0;
+	for (uiWho = 0; uiWho < pPeople->NumWhos(); uiWho++)
+	{
+		if (pPeople->GetWalkers()->IsWalking(uiWho))
+		{
+			uiOut += psParts->pcWays->IsSameLot(pPeople->GetPlace(uiWho), pPeople->GetWalkers()->Get(uiWho)->sGoal) ? 0 : 1;
+		}
+	}
 	cBefore.Init();
 	cBefore.Make(psParts->pcCity, &pPeople);
 	AssertTrue(WriteNamedObjectFile(CPointer(pPeople).BaseObject(), TEST_SAVED_FILE));
@@ -369,6 +378,7 @@ void TestCityPeopleFile(void)
 	CCityPeopleRecords		cRecords;
 	CFootPaths				cPaths;
 	CIndoorWays				cWays;
+	CCityRoutes				cRoutes;
 	CCityHomes				cHomes;
 	SCityParts				sParts;
 	Ptr<CCityBehaviour>		pPeople;
@@ -385,11 +395,14 @@ void TestCityPeopleFile(void)
 	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
 	cWays.Init();
 	cWays.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths);
+	cRoutes.Init();
+	cRoutes.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths, &cWays);
 	cHomes.Init();
 	cHomes.Make(&cMaker, &cWays, &cPaths);
 	sParts.pcCity = &cMaker;
 	sParts.pcPaths = &cPaths;
 	sParts.pcWays = &cWays;
+	sParts.pcRoutes = &cRoutes;
 	sParts.pcHomes = &cHomes;
 	sParts.pcTraffic = NULL;
 
@@ -419,6 +432,7 @@ void TestCityPeopleFile(void)
 	TestPeopleSaved(&sParts);
 
 	cHomes.Kill();
+	cRoutes.Kill();
 	cWays.Kill();
 	cPaths.Kill();
 	cMaker.Kill();

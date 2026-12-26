@@ -40,6 +40,7 @@ struct SCityParts
 	CCityMaker*		pcCity;
 	CFootPaths*		pcPaths;
 	CIndoorWays*	pcWays;
+	CCityRoutes*	pcRoutes;
 	CCityHomes*		pcHomes;
 	CCityTraffic*	pcTraffic;		//May be NULL.
 };

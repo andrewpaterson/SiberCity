@@ -63,6 +63,9 @@
     <ClCompile Include="BuildingBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="BuildingCrossings.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="BuildingFittings.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -122,6 +125,9 @@
     </ClCompile>
     <ClCompile Include="CityRooms.cpp">
       <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRoutes.cpp">
+      <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CitySchools.cpp">
       <Filter>Source\Simulation</Filter>
@@ -314,6 +320,9 @@
     <ClInclude Include="BuildingBuilder.h">
       <Filter>Source\Building</Filter>
     </ClInclude>
+    <ClInclude Include="BuildingCrossings.h">
+      <Filter>Source\Building</Filter>
+    </ClInclude>
     <ClInclude Include="BuildingFittings.h">
       <Filter>Source\Building</Filter>
     </ClInclude>
@@ -376,6 +385,9 @@
     </ClInclude>
     <ClInclude Include="CityRooms.h">
       <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRoutes.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CitySimulation.h">
       <Filter>Source\Simulation</Filter>

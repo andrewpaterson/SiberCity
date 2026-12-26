@@ -167,6 +167,7 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMak
 {
 	CBuildingPlanner	cPlanner;
 	CRoomPlanner		cRoomPlanner;
+	CBuildingCrossings	cCrossings;
 	size				uiLot;
 
 	mpcLayout = pcLayout;
@@ -203,13 +204,17 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMak
 	}
 	if (mpcRooms != NULL)
 	{
-		cRoomPlanner.Init(pcLayout, &masCells, mpcRooms);
+		cCrossings.Init(pcLayout, &masCells, &masBuildings, mpcGround);
+		cCrossings.Pick();
+		cRoomPlanner.Init(pcLayout, &masCells, mpcRooms, &cCrossings);
 		for (uiLot = 0; uiLot < masBuildings.NumElements(); uiLot++)
 		{
 			cRoomPlanner.Plan(uiLot, masBuildings.Get(uiLot));
 		}
 		muiRoomsCutOff = cRoomPlanner.NumCutOff();
 		cRoomPlanner.Kill();
+		cCrossings.OpenWalls(mpcRooms);
+		cCrossings.Kill();
 	}
 }
 

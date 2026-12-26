@@ -198,6 +198,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 		cLines.Kill();
 	}
 	muiDoorsCutOff = cBuildings.PutSteps();
+	muiCrossingsBlocked = PutCrossings(&mcGrid, &mcRooms);
 	cStreets.Park();
 	cParking.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
 	muiServiceVehicles = cParking.ParkAll();

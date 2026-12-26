@@ -1,5 +1,5 @@
-Status: in progress 2026-12-26 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine, the police on their rounds, and theft, fights and the cells, with police cars, ambulances and rubbish trucks parked where they belong (B1, B2, B4, B5, D5, L3.2, L3.5, L3.6, L4.3, L4.9); so every kind of building is done
-Next: what isn't tied to a kind of building: walkways, buses, trains, and the file's layers and rent (D3, D4, D9, L4.7)
+Status: in progress 2026-12-26 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine, the police on their rounds, and theft, fights and the cells, with police cars, ambulances and rubbish trucks parked where they belong (B1, B2, B4, B5, D5, L3.2, L3.5, L3.6, L4.3, L4.9); so every kind of building is done; people going over the walkways and bridges between buildings (D3)
+Next: what isn't tied to a kind of building: buses, trains, and the file's layers and rent (D4, D9, L4.7)
 Waiting on the user: how to bring the look back to metallic cyberpunk (the note at the end); you have thoughts on it, and painting goes on meanwhile
 
 SiberCity Indoors, People and Behaviour Plan
@@ -312,7 +312,15 @@ when they're built is in The order:
 
 - D1. People are somewhere when they're indoors: in a room, at their desk or their bunk, up the stairs or in the lift.
 - D2. A day with more in it than work, which comes of the levels above and isn't one timetable for everybody.
-- D3. People use the walkways and covered bridges between buildings. Nobody does yet.
+- D3. People use the walkways and covered bridges between buildings. Built 2026-12-26.
+  - They used to be hung wherever two walls faced each other, and led to no door. Now where they go is picked before a
+    building's rooms are planned (`CBuildingCrossings`), a corridor is run to each end, and there's a door there. As the
+    buildings on either side are seldom as high as each other, a walkway goes up or down in steps.
+  - A trip is made of legs (`CCityRoutes`): through a building, over a crossing and along a street. Someone goes over if
+    it joins the two buildings, or by the building over the road's street door where that's enough shorter.
+  - A walkway is walked over in sight. A covered bridge is closed in, so whoever's in it isn't seen.
+  - Measured (seed 1): 37 of the 42 picked were made, 19 bridges over streets and 18 walkways over alleys, and they're
+    gone over 673 times in 15 hours, mostly from a few lodging houses to where people in them work or eat.
 - D4. Buses stop at their stops, and people wait there, get on and get off.
 - D5. Police cars, ambulances and rubbish trucks parked where they belong. Built 2026-12-26: up to five on the open
   ground of each police station, hospital and depot (`CServiceParking`), and police cars and ambulances at the kerbs
@@ -477,6 +485,7 @@ Layer 4, in SiberCityLib:
     (`CityPlaces.h`).
   - Every room of a test city can be walked to from the street and back, but for a shack on a roof that no stair comes
     out on.
+  - Walkways and bridges are built (D3), as legs of a trip that `CCityRoutes` plans and `CCityWalkers` goes along.
 - L4.3. Offers, holders and posts made from what stands in each room when a city is made (D1). Built for homes:
   `CRoomSpots` says what's done at each thing and where someone stands, sits or lies for it, and `CCityHomes` has them by
   home, by building for what's shared, and the nearest shops to each.
