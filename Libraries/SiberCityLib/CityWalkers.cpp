@@ -33,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define KEEP_FIRST				2		//The fine cells of a game cell that people keep to, clear of walls and kerbs.
 #define KEEP_LAST				5
 #define NO_WAY_TICKS			600		//What a way that can't be found takes.
+#define GOING_ON_FAR			2		//Fine cells.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -116,6 +117,8 @@ void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* p
 		psWalker->uiPace = (uint8)cRandom.Next(PACE_SLOWEST, PACE_FASTEST);
 		psWalker->uiFacing = CS_South;
 		psWalker->bRunning = false;
+		psWalker->bGoingOn = false;
+		psWalker->iStopped = -1;
 	}
 	cRandom.Kill();
 }
@@ -177,7 +180,7 @@ bool CCityWalkers::IsSeen(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	return IsOnFoot(psWalker) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding));
+	return IsOnFoot(psWalker) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding));
 }
 
 
@@ -214,20 +217,25 @@ bool CCityWalkers::IsAboard(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They set off when it's their turn to have a way found, in place of anywhere else they were going.
+// They set off when it's their turn to have a way found, in place of anywhere else they were going.  Whoever was walking until
+// now does it from just where they are, and not from the middle of the fine cell or the game cell that's in.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 {
 	SCityWalker*	psWalker;
+	SInt32Vec2		sFine;
 
 	Stop(uiWho);
 	psWalker = Get(uiWho);
+	sFine = GetPlaceFine(sFrom);
+	psWalker->bGoingOn = (psWalker->iStopped == miTick) && (psWalker->iStorey == GetPlaceStorey(sFrom)) &&
+		(abs(psWalker->sPlace.x / WALK_UNITS - sFine.x) <= GOING_ON_FAR) && (abs(psWalker->sPlace.y / WALK_UNITS - sFine.y) <= GOING_ON_FAR);
 	psWalker->sFrom = sFrom;
 	psWalker->sGoal = sTo;
 	psWalker->uiLeg = WK_Waiting;
 	psWalker->iHidden = 0;
-	psWalker->uiWalked = 0;
+	psWalker->uiWalked = psWalker->bGoingOn ? psWalker->uiWalked : 0;
 	mauiWalking.Add(&uiWho);
 	mauiWaiting.Add(&uiWho);
 }
@@ -259,6 +267,10 @@ void CCityWalkers::Stop(uint16 uiWho)
 	{
 		mpcRoutes->GetRides()->GetOff(Get(uiWho)->uiRide);
 	}
+	if (IsOnFoot(Get(uiWho)))
+	{
+		Get(uiWho)->iStopped = miTick;
+	}
 	Get(uiWho)->uiLeg = WK_None;
 	Get(uiWho)->asRoute.ReInit();
 	Get(uiWho)->uiRoute = 0;
@@ -281,6 +293,7 @@ bool CCityWalkers::IsThere(SCityWalker* psWalker) { return psWalker->uiRoute >= 
 bool CCityWalkers::IsOnFoot(SCityWalker* psWalker) { return ((psWalker->uiLeg == WK_Indoors) || (psWalker->uiLeg == WK_Street) || (psWalker->uiLeg == WK_Over)) && (psWalker->iHidden == 0); }
 bool CCityWalkers::IsOnRide(SCityWalker* psWalker) { return (psWalker->uiLeg == WK_AtStop) || (psWalker->uiLeg == WK_GettingOn) || (psWalker->uiLeg == WK_Riding) || (psWalker->uiLeg == WK_GettingOff); }
 bool CCityWalkers::IsOnPlatform(SCityWalker* psWalker) { return ((psWalker->uiLeg == WK_AtStop) || (psWalker->uiLeg == WK_GettingOff)) && mpcRoutes->GetRides()->IsTrain(GetLeg(psWalker)->uiLine); }
+bool CCityWalkers::IsGoingOn(SCityWalker* psWalker) { return (psWalker->uiRoute > 0) ? IsOnFoot(psWalker) : psWalker->bGoingOn; }
 uint16 CCityWalkers::GetWho(SCityWalker* psWalker) { return (uint16)(psWalker - masWalkers.Get(0)); }
 SRouteLeg* CCityWalkers::GetLeg(SCityWalker* psWalker) { return psWalker->asRoute.Get(psWalker->uiRoute); }
 
@@ -346,7 +359,7 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo)
 	SInt32Vec2	sFine;
 	bool		bOnFoot;
 
-	bOnFoot = (psWalker->uiRoute > 0) && IsOnFoot(psWalker);
+	bOnFoot = IsGoingOn(psWalker);
 	if ((!IsShown(sFrom) && !IsShown(sTo)) || !mpcWays->FindWay(&psWalker->asIndoors, sFrom, sTo))
 	{
 		psWalker->uiLeg = WK_Hidden;
@@ -491,8 +504,12 @@ void CCityWalkers::StartStreet(SCityWalker* psWalker)
 		psWalker->iHidden = NO_WAY_TICKS;
 		return;
 	}
-	bOnFoot = (psWalker->uiRoute > 0) && (IsOnFoot(psWalker) || (psWalker->uiLeg == WK_GettingOff));
-	psWalker->sNext = mpcPaths->GetSpot(*psWalker->asWay.Get(0), psWalker->sKeep);
+	bOnFoot = IsGoingOn(psWalker) || ((psWalker->uiRoute > 0) && (psWalker->uiLeg == WK_GettingOff));
+	if ((psWalker->uiRoute == 0) && bOnFoot && (psWalker->asWay.NumElements() > 1) && ((mpcTraffic == NULL) || !mpcTraffic->IsOnCrossing(*psWalker->asWay.Get(1))))
+	{
+		psWalker->uiStep = 1;		//Not back to where the game cell they're in is walked through.
+	}
+	psWalker->sNext = mpcPaths->GetSpot(*psWalker->asWay.Get(psWalker->uiStep), psWalker->sKeep);
 	if (!bOnFoot)
 	{
 		psWalker->sPlace = psWalker->sNext;

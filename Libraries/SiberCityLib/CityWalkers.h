@@ -57,6 +57,8 @@ struct SCityWalker
 	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
 	uint8						uiFacing;	//ECitySide.
 	bool						bRunning;
+	bool						bGoingOn;	//They were walking already when they were given this way, and go on from where they are.
+	int32						iStopped;	//The tick that they were last stopped on while they walked.
 	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.
 	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
 	CArrayTemplate<SIndoorStep>	asIndoors;
@@ -109,6 +111,7 @@ protected:
 	void			Begin(uint16 uiWho);
 	bool			IsThere(SCityWalker* psWalker);
 	bool			IsOnFoot(SCityWalker* psWalker);
+	bool			IsGoingOn(SCityWalker* psWalker);
 	bool			IsOnPlatform(SCityWalker* psWalker);
 	SRouteLeg*		GetLeg(SCityWalker* psWalker);
 	void			StartLeg(SCityWalker* psWalker, uint16 uiRoute);

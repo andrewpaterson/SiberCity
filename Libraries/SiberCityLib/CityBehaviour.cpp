@@ -1321,6 +1321,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		return;
 	}
 	sTo = mpSteps->Get(uiWho)->sPlace;
+	mcWalkers.SetRunning(uiWho, (mpSteps->GetStep(this, uiWho)->uiPose & CREATURE_LEGS) == CPO_Running);
 	if (mcWalkers.IsWalking(uiWho))
 	{
 		if (mcWalkers.Get(uiWho)->sGoal.Is(sTo))
@@ -1335,7 +1336,6 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		return;
 	}
 	mpSteps->SetSeen(uiWho, true);
-	mcWalkers.SetRunning(uiWho, (mpSteps->GetStep(this, uiWho)->uiPose & CREATURE_LEGS) == CPO_Running);
 	mcWalkers.Start(uiWho, sFrom, sTo);
 }
 
@@ -2288,6 +2288,14 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SRep
 	}
 	psDoing = mpSteps->Get(uiWho);
 	psWant = &psDoing->sWant;
+	if (IsArrestTask(psWant->uiTask) && (psDoing->uiStep > 0) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
+	{
+		pszDest->Append("taking ");
+		AppendName(pszDest, psWant->sReason.uiWho, pasLinks);
+		pszDest->Append(" to the cells");
+		AppendWhatFor(pszDest, psWant->sReason.uiWho, pasLinks);
+		return;
+	}
 	pszDest->Append(GetTask(psWant->uiTask)->szName);
 	pszDest->Append((IsGoing(uiWho) && mcWalkers.IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
 	switch (psWant->sReason.uiLevel)
@@ -2322,7 +2330,7 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SRep
 	{
 		AppendName(pszDest, psWant->sReason.uiWho, pasLinks);
 	}
-	if ((psWant->uiTask == PTA_BeHeld) || (psWant->uiTask == PTA_Arrest))
+	if ((psWant->uiTask == PTA_BeHeld) || IsArrestTask(psWant->uiTask))
 	{
 		AppendWhatFor(pszDest, (psWant->uiTask == PTA_BeHeld) ? uiWho : psWant->sReason.uiWho, pasLinks);
 	}

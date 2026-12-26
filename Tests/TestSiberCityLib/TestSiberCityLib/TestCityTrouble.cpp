@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TROUBLE_THEFTS		40
 #define TROUBLE_WAIT		(12 * 60)	//Minutes.
 #define SIGHTS_MOST			500
+#define CHASE_LATEST		(4 * TICKS_IN_MINUTE)	//Until an officer who's sent has broken off, or done what can't be broken off.
 #define TROUBLE_FAR			80			//Game cells: further than that and nobody tells the police of it.
 
 
@@ -97,6 +98,35 @@ static int32 RobSome(CCityBehaviour* pcPeople, SInt32Vec2 sStation)
 }
 
 
+/** Whoever's sent after somebody breaks off what they were at, and runs until they have them unless they're one of the few who wouldn't. **/
+static void CheckChases(CCityBehaviour* pcPeople, uint16* pauiLate, int32* piChased)
+{
+	SCase*	psCase;
+	SDoing*	psDoing;
+	uint16	uiOfficer;
+	uint8	ui;
+	bool	bBusy;
+
+	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	{
+		psCase = pcPeople->GetCase(ui);
+		uiOfficer = psCase->uiOfficer;
+		if (psCase->uiState != CS_Sent)
+		{
+			continue;
+		}
+		psDoing = pcPeople->GetSteps()->Get(uiOfficer);
+		bBusy = pcPeople->GetWalkers()->IsCrossing(uiOfficer) || pcPeople->GetWalkers()->IsAboard(uiOfficer);
+		pauiLate[ui] = (IsArrestTask(psDoing->sWant.uiTask) || bBusy) ? (uint16)0 : (uint16)(pauiLate[ui] + 1);
+		if ((psDoing->sWant.uiTask == PTA_Arrest) && (psDoing->uiStep == 0) && pcPeople->GetWalkers()->IsWalking(uiOfficer) && !bBusy)
+		{
+			(*piChased)++;
+			AssertTrue(pcPeople->GetWalkers()->Get(uiOfficer)->bRunning);
+		}
+	}
+}
+
+
 /** What's done is seen and told of, an officer goes after somebody, and they lie on a cell's bunk until they're let go. **/
 static void TestCityThefts(CCityMaker* pcMaker)
 {
@@ -115,6 +145,11 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	size					ui;
 	int32					iMinute;
 	int32					i;
+	int32					iChased;
+	int32					iCells;
+	int32					iTaken;
+	uint16					auiLate[CASES_MOST];
+	uint16					uiLatest;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 14 * 60, 20000, 0);
 	pcPeople = pSimulation->GetBehaviour();
@@ -124,6 +159,9 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	AssertTrue(RobSome(pcPeople, sStation) > 5);
 
 	uiMost = 0;
+	iChased = 0;
+	uiLatest = 0;
+	memset(auiLate, 0, sizeof(auiLate));
 	uiHeld = BEHAVIOUR_NONE;
 	for (iMinute = 0; (iMinute < TROUBLE_WAIT) && (uiHeld == BEHAVIOUR_NONE); iMinute++)
 	{
@@ -134,6 +172,11 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		for (i = 0; i < TICKS_IN_MINUTE; i++)
 		{
 			pSimulation->Tick();
+			CheckChases(pcPeople, auiLate, &iChased);
+			for (ui = 0; ui < CASES_MOST; ui++)
+			{
+				uiLatest = (auiLate[ui] > uiLatest) ? auiLate[ui] : uiLatest;
+			}
 		}
 		uiMost = (pcPeople->NumCases() > uiMost) ? pcPeople->NumCases() : uiMost;
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
@@ -142,18 +185,27 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		}
 	}
 	AssertTrue(uiMost > 0);
+	AssertTrue(iChased > 0);
+	AssertTrue(uiLatest <= CHASE_LATEST);
 	AssertTrue(uiHeld != BEHAVIOUR_NONE);
 	if (uiHeld != BEHAVIOUR_NONE)
 	{
 		sPlace = pcPeople->GetPlace(uiHeld);
 		uiSpot = HOME_SPOTS_NONE;
+		iCells = 0;
 		for (ui = 0; ui < pcHomes->NumSpots(); ui++)
 		{
+			iCells += (pcHomes->GetSpot((uint32)ui)->uiAt == PAT_Cell) ? 1 : 0;
 			uiSpot = ((pcHomes->GetSpot((uint32)ui)->uiAt == PAT_Cell) && pcHomes->GetSpot((uint32)ui)->sPlace.Is(sPlace)) ? (uint32)ui : uiSpot;
 		}
 		AssertTrue(uiSpot != HOME_SPOTS_NONE);
-		AssertTrue(pcPeople->FindCell(uiHeld, &sCell));
-		AssertFalse(sCell.Is(sPlace));
+		iTaken = 0;
+		for (ui = 0; ui < pcPeople->NumCases(); ui++)
+		{
+			iTaken += (pcPeople->GetCase((uint8)ui)->uiState == CS_Caught) ? 1 : 0;
+		}
+		AssertBool(iTaken < iCells, pcPeople->FindCell(uiHeld, &sCell));
+		AssertTrue((iTaken >= iCells) || !sCell.Is(sPlace));
 		AssertTrue(pcPeople->IsServed(uiHeld));
 		AssertTrue(pcPeople->GetShown(uiHeld, &sShown));
 		AssertInt(PO_Lying, sShown.ePose);

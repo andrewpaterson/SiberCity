@@ -1,0 +1,187 @@
+Status: in progress 2026-12-26 — started on the user's word that day; done: police chases, but for the officer walking beside whoever they take in, which waits for Part 1
+Next: Part 1, people pass each other
+
+SiberCity Walking and Behaviour Plan
+====================================
+
+What it is
+----------
+
+- How people get along among one another in the streets and indoors, that each has a place of their own, and what they do
+  together.  What they do already, and how, is in IndoorsPeopleAndBehaviourPlan.txt, whose Part D this goes on from.
+- (you, <date>) marks what the user asked for or decided.  Everything else is Claude's to change on their word.
+- The parts are built in their order, police chases first, each step committed by itself.  The parts marked Later wait for
+  the user to plan them.
+
+Why: nobody looks at anyone else when walking. Counted today in seed 1, over the whole city, in the morning, at midday
+and in the evening:
+- 360 to 850 pairs walk through each other in each second you watch. Outdoors it's mostly overtaking; indoors it's
+  mostly head on, or through someone standing still.
+- 800 to 2,000 people at any moment stand or sit in somebody else's place.
+- There's room for two abreast at 90% of walkers' places indoors and 96% outdoors, so nearly all of it can be avoided.
+
+Part 1: people pass each other (first)
+--------------------------------------
+1. Keep left (you, 2026-12-26). Most people walk on the left of their way, as traffic does, in place of a random line.
+   Children, the idle and those in a hurry stray, so it doesn't look drilled (you). Most head-on meetings never arise,
+   and nobody has to react.
+2. See it early. Each walker looks about 4 seconds ahead (3 squares, 5 m). If two would touch, it's settled then,
+   once, for both, and kept until they've passed.
+3. One gives way, not both. A fixed rule picks who, so they can't mirror each other: whoever loses least by it, by
+   moving over, or by easing off to pass behind when their ways cross.
+4. Gently. Moving over is spread across the whole approach, about 1 step sideways in 8 forward, and back again as
+   slowly.
+5. Overtaking. The faster one moves out only if there's room to finish. Otherwise they fall in behind at that pace,
+   which also makes tidy waits at kerbs.
+6. People standing still are gone round from far off, like furniture.
+7. Doorways and narrow aisles are one way at a time. Whoever's nearer goes first; the other slows early and waits to
+   one side, clear of the door.
+8. Blocked: angry or intimidated (you, 2026-12-26). Two who collide and can't find a way forward stop, face each
+   other, and each becomes one or the other. How it goes is mine:
+   - Who becomes which: the hot-tempered and bold get angry, the calm and timid are intimidated. For the rest it's
+     chance, tipped by being late or tired, by how they feel about each other, and by age: a child always gives way to
+     a grown person.
+   - One of each: the intimidated one backs up to where there's room and lets the other by.
+   - Both intimidated: both step back, and the one with less far to back up lets the other go.
+   - Both angry: they argue, arms up, until one backs down. Now and then, if one's hot-tempered, it becomes a fight,
+     with witnesses and police as fights have now.
+   - It leaves its mark: they like each other less, and the intimidated one feels less safe for a while. Clicking on
+     either says why: "angry with Mira, who's in the way".
+   - Those behind don't join in, so a jam is one quarrel and not twenty. In packed places, brushing past (Part 2)
+     comes first.
+9. Stuck behind: some get frustrated (you, 2026-12-26). They may give up waiting and do something in another
+   direction. How it goes is mine:
+   - Not everyone, and not at once: the hot-tempered, the lively and those in a hurry soonest, the calm hardly ever.
+     The last in line goes first, as there's room to turn round.
+   - First they look for another way to the same place. If there's none, or it's much longer, they choose again among
+     their needs, with whatever's past the jam counting as far off: another noodle bar, or a smoke first.
+   - A duty holds them longer: someone due at work looks for another way, but rarely gives up on it. An urgent need,
+     such as the toilet, isn't dropped but met elsewhere.
+   - They turn round once, and don't go back for that until the way's been clear a while, so nobody dithers. What they
+     carry is kept. Clicking on them says why: "fed up waiting on the stairs".
+10. Last resort. Only if there's no room to back up either do they squeeze through, slowly. It's counted, so we can
+    see it stays rare.
+
+No sudden turns: people are painted facing only four ways, so any change of facing is a 90° snap. Facing will follow
+the route and never a sidestep. Street routes get straightened as indoor ones are, corners are rounded, and facing
+changes once per corner.
+
+Cost: worked out only near what's watched, in whole numbers; elsewhere people take the time they do now. It's a new
+class beside CCityWalkers.
+
+Done when: head-on walk-throughs are none where two fit, all kinds are under 1% of today's, trips take at most 5%
+longer, and turns are no more frequent. The counter becomes a test, with small ones for a corridor, a door, a
+crossroads and a crowd. Every pair that's blocked ends with one angry or intimidated and somebody through, and fights
+in a day stay near today's 15. Nobody who gives up on a jam turns back into it, and work and school are missed no more
+than now. Crowded places are allowed the brushing in Part 2, counted apart. You watch it before Part 2.
+
+Part 2: pods and other crowds
+-----------------------------
+Pod rooms have 6,564 places to sleep, home to roughly 4 in 10 of the city, with 100 shared seats between them. In the
+evening and at night, about nine in ten of the people heaped on each other are in pod rooms and the common rooms by
+them; one room had 81 in it. The aisles are wide enough: people just have nowhere to be.
+1. In your pod when idle. People read, listen, rest or doze inside it, out of sight as sleepers are, and come out to
+   do something. That empties most of the aisle, with no new pictures.
+2. One at a time at a stack. Whoever's climbing in, dressing or at their things has the floor in front. The one above
+   or below waits or goes later.
+3. Crowd manners. Where it's packed everyone slows, keeps in file by direction, and those standing press back to the
+   pods. Shoulders may brush there (2 fine cells apart, not 3), so nothing locks up.
+4. Stairs and street doors two abreast, in on one side and out on the other. The busiest have 2 to 2.5 people a city
+   minute and I reckon single file passes about 1.5. When a stair is busy, more take the lift.
+5. Neat pod rooms. Today pods go round every wall of odd-shaped rooms, with gaps, corners and a stray one in the
+   aisle. Instead: rectangular rooms, straight rows facing an aisle two squares wide, back to back in deep rooms, even
+   spacing, no pods on the end walls, and lockers and shoe racks together by the door.
+   - Every pod's door opens onto floor that can be walked to (you, 2026-12-26): clear across its whole width, and
+     reached from the room's door. Nothing else is put there, and a pod that can't have it isn't placed. A test checks
+     every pod in the city.
+   - Today none is walled off, but of 6,058 pods 752 have part of the front blocked, and 678 are got into from one
+     side or from further off.
+   - The other 500 or so places are ordinary beds, bunks and mattresses, squeezed in where no pod fitted. Those go: a
+     pod room has only pods.
+6. Somewhere to go. Common rooms sized by how many sleep there, about a seat for every 8, with more washrooms to
+   match.
+7. Fewer people in pods (you, 2026-12-26). Neat rows and bigger common rooms leave room for fewer; the rest live in
+   dormitories, studios and shared flats, so the city keeps its numbers. I'd tell you the new split before it goes in.
+
+Done when: no heaps in pod rooms, no one stuck, and the busiest stair and door keep up at the morning and evening
+peaks.
+
+Part 3: one place, one person
+-----------------------------
+1. Somewhere of their own to stand. People at home who find no free seat all stand on one spot. Each gets a free bit
+   of floor, near whoever they're with.
+2. Things are held: cookers, washers, bins, shelves, tills and lockers, as seats and beds already are. If it's taken
+   they wait or do something else.
+3. Real queues: a line of places behind the counter. Today everyone queuing is sent to the spot of whoever's being
+   served.
+4. Vanishing: 50 to 80 people at a time find no way and go unseen. I'd find out why, and why some going to work start
+   in a heap outdoors.
+5. Sitting down: people jump up to 11 fine cells (2.4 m) onto seats and beds; they'd step there instead.
+
+Police chases (built 2026-12-26, but for 1 and 6)
+-------------------------------------------------
+Pursuit is at a run, unless the officer's really lazy (you, 2026-12-26, having seen an officer walk after somebody who
+was still running).  An officer who's after somebody has always run.  What was seen is most likely this: whoever was
+wanted ran as soon as an officer was sent, and the officer went on walking their beat for up to three minutes until they
+next thought of what to do.  After that the two also walked to the cells separately, one behind the other.
+
+1. Taking somebody in looks like it. The officer walks right beside them, at one pace, holding their arm. The words
+   change to "taking Mira to the cells".
+2. No stop and start. An officer runs to where the person was, stands there up to a minute, then sets off again.
+   Instead they keep after them as they move, and choose the way again as they run.
+3. They run from the moment they're sent. Today they can take up to 3 minutes to break off their beat.
+4. Lazy ones. Only the least lively few, about 1 in 20, walk it, and clicking on them says so. They lose people more
+   often.
+5. Those who are chased run too once they see an officer coming at them; today about half carry on as they were.
+6. Running and passing (Part 1): people make way for a runner early, and a runner may brush past, so a chase isn't
+   stopped by a crowd.
+
+Done when: a test follows chases from start to cell: all but the lazy run until the catch, none stands still for more
+than a few seconds on the way, and the two walk to the cell side by side.
+
+Part 4: the behaviour from the first draft
+------------------------------------------
+Talk; doing things together; visits; outdoors; families; fear in the streets. Parts 1 to 3 come first, as two people
+who talk need places side by side.
+- New couples form and part, and move in and out together (you, 2026-12-26). So two households have to be joined and
+  divided: the home and its rent, money and debts, beds, belongings, and any children. How each is settled is to be
+  planned with you before it's built.
+
+Later: walking in the road
+--------------------------
+When the pavement's too crowded, people walk in the road, and get out of the way of vehicles, running and pushing if
+they need to (you, 2026-12-26, for later). How it goes is mine:
+1. Only when it's packed. Somebody steps off the kerb when the pavement ahead is full and they'd be held up. The bold
+   and those in a hurry go first; children and the old stay on it.
+2. Along the edge. They keep to the gutter, on the side they're already on, and step back up as soon as there's room.
+   They don't wander down the middle or stand about there.
+3. They look out. Each knows what's coming from some 5 seconds off. With time to spare they walk back to the pavement;
+   with less they run.
+4. Pushing in. If the pavement's full there, they shove into it: those by the kerb stumble a step aside and like them
+   less, and the hot-tempered may get angry, as when two block each other.
+5. Vehicles slow for anyone who can't get clear in time, and stop short rather than run them over. Buses and the
+   police sound no differently; there's no sound for it yet.
+6. It needs Part 1 first, as it uses the same looking ahead and moving over.
+
+Done when: at the busiest pavements people spill over and back again, nobody's ever driven through, and traffic is
+slowed by no more than about a tenth.
+
+Later: gangs
+------------
+Gangs need planning out, as gang clothes are being painted (you, 2026-12-26, for later). This is a first sketch of
+mine to change, and nothing in it is settled:
+1. Who's in one. A few gangs of 10 to 30, mostly teenagers and the young and poor who are crooked or hot-tempered,
+   each with a leader. Being in one is a tie like any other: a kind, a feeling and a reason.
+2. Clothes. They wear their gang's style and colour when they're out, and not at work.
+3. A patch of their own. Each has some streets, a place where they hang about and a rival. The city's record of
+   trouble by place already exists to build on.
+4. What they do. Hang about in groups, walk about together, take money from shops on their patch, steal, and see off
+   rivals.
+5. What others do. People who know a patch keep off it after dark, cross over from a group, and are intimidated sooner
+   in Part 1's meetings. Police patrol it more.
+6. How it changes. People join through friends, and leave for a job, a partner or after a spell in the cells. Patches
+   grow and shrink with who wins.
+7. It needs Part 1 (walking as a group), Part 3 (places to stand) and Part 4 (friends, talk and fear in the streets).
+
+To settle when we plan it: how violent it gets, and whether anyone can die, as nobody does now; how many gangs;
+whether they deal in anything; and whether some police can be bought.

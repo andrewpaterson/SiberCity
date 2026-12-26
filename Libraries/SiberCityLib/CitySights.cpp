@@ -85,7 +85,8 @@ static ECitySight GetSightOf(uint16 uiTask)
 	switch (uiTask)
 	{
 	case PTA_Fight:			return SG_Fight;
-	case PTA_Arrest:		return SG_Arrest;
+	case PTA_Arrest:
+	case PTA_ArrestIdly:	return SG_Arrest;
 	case PTA_Steal:			return SG_Theft;
 	case PTA_BeHeld:		return SG_Held;
 	case PTA_Dance:			return SG_Dancing;
