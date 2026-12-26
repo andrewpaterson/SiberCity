@@ -2211,6 +2211,29 @@ void CCityBehaviour::AppendName(CChars* pszDest, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What the police want or hold them for.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::AppendWhatFor(CChars* pszDest, uint16 uiWho)
+{
+	SCase*	psCase;
+	uint8	ui;
+
+	for (ui = 0; ui < NumCases(); ui++)
+	{
+		psCase = GetCase(ui);
+		if ((psCase->uiWho == uiWho) && (psCase->uiState >= CS_Sent) && (psCase->uiAgainst != BEHAVIOUR_NONE))
+		{
+			pszDest->Append((psCase->uiKind == CK_Theft) ? ", for robbing " : ", for hitting ");
+			AppendName(pszDest, psCase->uiAgainst);
+			return;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Such as "Mira Okafor, 34: watching television, bored".
 //
 //////////////////////////////////////////////////////////////////////////
@@ -2262,5 +2285,9 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho)
 	if (psWant->sReason.uiWho != BEHAVIOUR_NONE)
 	{
 		AppendName(pszDest, psWant->sReason.uiWho);
+	}
+	if ((psWant->uiTask == PTA_BeHeld) || (psWant->uiTask == PTA_Arrest))
+	{
+		AppendWhatFor(pszDest, (psWant->uiTask == PTA_BeHeld) ? uiWho : psWant->sReason.uiWho);
 	}
 }

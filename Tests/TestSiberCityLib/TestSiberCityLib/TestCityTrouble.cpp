@@ -159,6 +159,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		szText.Init();
 		pcPeople->Describe(&szText, uiHeld);
 		AssertTrue(szText.Contains("held by the police"));
+		AssertTrue(szText.Contains(", for robbing ") || szText.Contains(", for hitting "));
 		szText.Kill();
 	}
 	pSimulation = NULL;

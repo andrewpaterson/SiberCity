@@ -179,6 +179,7 @@ public:
 	size				NumAsleep(void);
 	void				AppendName(CChars* pszDest, uint16 uiWho);
 	void				Describe(CChars* pszDest, uint16 uiWho);
+	void				AppendWhatFor(CChars* pszDest, uint16 uiWho);
 
 protected:
 	void				SetParts(const SCityParts* psParts);
