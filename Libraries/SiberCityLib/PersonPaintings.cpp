@@ -322,7 +322,8 @@ uint8 CPersonPaintings::Pick(const SPersonWear* psWear, EPersonSlot eSlot, uint8
 //
 // Whose parts are what someone has on.  False if any of it but the pack isn't painted, as what's painted and what's
 // modelled don't look right together on one person.  What's all in one piece, a long coat or a suit, is one painting's:
-// the one that has their feet right.
+// the one that has their feet right.  A tight suit's legs are its own top's, and a gang's too.
+// Whoever's in a towel, or in nothing, is one painting from the neck down.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPersonPaintings::Find(const SPersonWear* psWear, SPaintedWear* psDest)
@@ -331,7 +332,11 @@ bool CPersonPaintings::Find(const SPersonWear* psWear, SPaintedWear* psDest)
 
 	uiLegs = Pick(psWear, PS_Middle, PAINTING_NONE);
 	psDest->auiPaintings[PP_Legs] = uiLegs;
-	psDest->auiPaintings[PP_Top] = ((psWear->auiStyles[PS_Top] < WT_Coat) || (uiLegs == PAINTING_NONE)) ? Pick(psWear, PS_Top, PAINTING_NONE) : uiLegs;
+	psDest->auiPaintings[PP_Top] = (((psWear->auiStyles[PS_Top] < WT_Coat) && (psWear->auiStyles[PS_Top] != WT_Bare)) || (uiLegs == PAINTING_NONE)) ? Pick(psWear, PS_Top, PAINTING_NONE) : uiLegs;
+	if (((psWear->auiStyles[PS_Top] == WT_TightSuit) || (psWear->auiStyles[PS_Top] == WT_GangJacket)) && (psDest->auiPaintings[PP_Top] != PAINTING_NONE) && IsPaintedAs(psDest->auiPaintings[PP_Top], psWear, PS_Middle))
+	{
+		psDest->auiPaintings[PP_Legs] = psDest->auiPaintings[PP_Top];
+	}
 	psDest->auiPaintings[PP_Head] = Pick(psWear, PS_Head, psDest->auiPaintings[PP_Top]);
 	psDest->auiPaintings[PP_Pack] = Pick(psWear, PS_Pack, PAINTING_NONE);
 	return (psDest->auiPaintings[PP_Top] != PAINTING_NONE) && (psDest->auiPaintings[PP_Legs] != PAINTING_NONE) && (psDest->auiPaintings[PP_Head] != PAINTING_NONE);

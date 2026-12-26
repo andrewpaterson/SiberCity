@@ -247,7 +247,7 @@ void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SP
 	}
 	PutOn(pcItems, uiItem, uiWorn, psWear);
 	uiTop = psWear->auiStyles[PS_Top];
-	bOne = (uiTop >= WT_Coat) || (uiTop == WT_SuitJacket);
+	bOne = (uiTop >= WT_Coat) || (uiTop == WT_SuitJacket) || (uiTop == WT_TightSuit) || (uiTop == WT_GangJacket);
 	uiCloth = bOne ? psWear->auiCloths[PS_Top] : (uint8)PERSON_CLOTHS;
 	uiItem = PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Middle, uiTop, uiCloth, uiChance >> 3);
 	if (uiItem != ITEM_NONE)

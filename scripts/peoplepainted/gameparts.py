@@ -42,8 +42,8 @@ def headtags(n,q,b,px,X,Y):
         C=[(far(colours(n,"head",v[0])[max(0,min(4,int(v[1]*5+.1)))],c)*.5+e*12,v[0]) for e,i,j in NEAR_ if e<6 for v in [m.get((x-X+J[0]+i,y-Y+J[1]+j))] if v]
         if not C:continue
         t=min(C)[1]
-        if t=="skin" and c[0]>c[2]+8:o[x,y]=FLESH_
-        elif t=="skin" and sum(c)<150:o[x,y]=FLESH_
+        if t=="skin" and c[0]>c[2]+8 and (not b or n not in("gangman2","gangwoman2") or c[0]>c[2]*1.6):o[x,y]=FLESH_
+        elif t=="skin" and sum(c)<150 and not(b and n.startswith("gang")):o[x,y]=FLESH_
         elif t=="hair" and (min(far(c,h) for h in H)<90 or sum(abs(a-b) for a,b in zip(hue(c),hue(H[3])))<.16):o[x,y]=HAIR_
     #Skin that was painted past where the model's hat or hair begins: beside skin, in its colours, and not in the hat's, the hair's or a lamp's.
     F=[px[p][0] for p,g in o.items() if g==FLESH_ and sum(px[p][0])>200]
@@ -55,6 +55,7 @@ def headtags(n,q,b,px,X,Y):
 #Whose straps, trousers or lit edges are too like their skin to be told from it.
 LEATHER=("executive","bruiser","workwoman","loader","medicoveralls","coatwoman")
 def missed(n,t,px,o):
+    if n in BATHERS and t!="head":return {p for p,(c,d) in px.items() if c[0]>c[2]+6 and sum(c)>60}-set(o)
     """Skin that was painted where the model has none: in the skin's hue, bright, and unlike anything they've on.  Darker skin beside skin is too."""
     if n in LEATHER:return set()
     s=SKIN[PEOPLE[n][11]];N=[c for w in(("head",) if t=="head" else ("top","legs")) for g in("cloth","light","hair") for c in colours(n,w,g)]
@@ -64,6 +65,25 @@ def missed(n,t,px,o):
         m={p for p,(c,d) in px.items() if p not in a and ok(c,.4,35) and any((p[0]+i,p[1]+j) in a for i,j in((1,0),(-1,0),(0,1),(0,-1)))}
         if not m:return a-set(o)
         a|=m
+#Whose hair hangs down their back, and what it's told from their clothes by; and whose collar stands up behind their head.
+HANGING={"gangwoman":lambda c:c[0]>c[2]*1.45 and c[0]>45 and c[1]>=c[2],"gangwoman2":lambda c:c[2]>c[0]*1.6 and c[2]>60,"suitwoman2":lambda c:c[0]-c[1]<11 and c[2]>c[1]+7 and c[2]<100}
+COLLARS=("gangman","gangman2")
+#Whose bare hands and arms a stride may have painted darker than the rest of them.
+DARKHANDS=("meshwoman","meshman","meshwoman2","gangwoman","gangman","gangwoman2","gangman2")
+def hands(n,px,o):
+    """All that's in the skin's own hue on their arms, whatever its light: brightened to be like the rest.  Gaps in a gang's fists are filled."""
+    s=SKIN[PEOPLE[n][11]];r={};F=set(o)
+    for p,(c,d) in px.items():
+        if sum(c)>115 and abs(c[1]/c[0]-s[1]/s[0])<.13 and -.25<c[2]/c[0]-s[2]/s[0]<.13 and c[0]>c[2]*1.3 and c[2]<c[1]:
+            k=max(1,.72*sum(s)/sum(c)) if (c[0]>c[2]*1.45 or n not in("gangman","gangman2","gangwoman2")) else 1
+            if c[0]>c[2]*1.6:F.add(p)
+            if k>1 or p in o:r[p]=(tuple(min(255,round(v*k)) for v in c),d)
+    F|=set(r)
+    while n.startswith("gang"):
+        m=[p for p,(c,d) in px.items() if p not in F and sum(c)<50 and any((p[0]+i,p[1]+j) in F and (p[0]-i,p[1]-j) in F for i,j in((1,0),(0,1)))]
+        if not m:break
+        for p in m:r[p]=(tuple(round(v*.72) for v in s),px[p][1]);F.add(p)
+    return r
 def job(a):
     n,b,C=a;B=PEOPLE[n][0];o={};T={}
     C=dict(C);C["Lying",0]=lying(n,b)
@@ -71,6 +91,12 @@ def job(a):
         P,s,h=C[q,k];l,lf,ak,af=pose(q,max(0,k-1));L=poses.legs(B,l,lf);A=poses.arms(B,ak,af,L["lean"],L["hips"])
         hx,hy,hn=place(L["hips"],b);gx,gy,gn=place(A["head"],b);O={"legs":(32,57,0),"top":(32+hx+s[0],57+hy+s[1],hn),"pack":(32+hx+s[0],57+hy+s[1],hn),"head":h+(gn,)}
         T[q,k]=(hx+s[0],hy+s[1],hn,h[0]-O["top"][0],h[1]-O["top"][1],gn-hn)
+        if b and n in COLLARS and q!="Lying":
+            for p in [p for p,(c,d) in P["head"].items() if p[1]-h[1]>-2 and not c[0]>c[2]*1.6]:c,d=P["head"].pop(p);P["top"][p]=(c,d+.3)
+        if n=="meshwoman" and not b:
+            for p in [p for p,(c,d) in P["top"].items() if p[0]-s[0]-hx-32<-4 and p[1]-s[1]-hy-57<-12 and max(c)-min(c)<45 and sum(c)>150]:del P["top"][p]
+        if n in DARKHANDS:
+            t=P["top"];r=hands(n,t,{p for p in t if p in t.skin});t.update(r);t.skin|=set(r)
         N={};W={}
         for t,px in P.items():
             for p,(c,d) in px.items():
@@ -79,6 +105,7 @@ def job(a):
         for t,px in P.items():
             if t=="head" and (q,k) not in(("Standing",0),("Lying",0)):continue
             X,Y,Z=O[t];G=headtags(n,q,b,px,X,Y) if t=="head" else {}
+            if b and t=="top" and n in HANGING and q!="Lying":G={p:HAIR_ for p,(c,d) in px.items() if HANGING[n](c) and -1<=p[1]-h[1]<17 and abs(p[0]-h[0])<9}
             if t!="pack":G.update((p,FLESH_) for p in missed(n,t,px,{p for p in px if G.get(p,FLESH_ if p in px.skin else OWN)==FLESH_}) if t!="head" or G.get(p)!=HAIR_)
             for p,(c,d) in px.items():
                 g=G.get(p,FLESH_ if p in px.skin else OWN);v=N[t,p]

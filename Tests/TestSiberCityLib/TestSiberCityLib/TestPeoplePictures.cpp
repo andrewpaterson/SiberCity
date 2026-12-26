@@ -178,6 +178,7 @@ void TestPersonWear(void)
 	int32		iDress;
 	int32		iWrong;
 	int32		iBare;
+	int32		iTight;
 	int32		iUnlike;
 	int32		i;
 	int32		j;
@@ -185,6 +186,7 @@ void TestPersonWear(void)
 	memset(aaiWorn, 0, sizeof(aaiWorn));
 	iWrong = 0;
 	iBare = 0;
+	iTight = 0;
 	iUnlike = 0;
 	for (uiPerson = 0; uiPerson < TEST_PEOPLE; uiPerson++)
 	{
@@ -205,6 +207,11 @@ void TestPersonWear(void)
 				iWrong += ((iAge == AG_Grown) || (iAge == AG_Old)) ? 0 : 1;
 				iWrong += ((iDress == PDR_Wash) || (iDress == PDR_Bare)) ? 0 : 1;
 			}
+			if ((sWear.auiStyles[PS_Top] == WT_TightSuit) || (sWear.auiStyles[PS_Top] == WT_MeshTop) || (sWear.auiStyles[PS_Top] == WT_GangJacket) || (sWear.auiStyles[PS_Middle] == WM_TightTrousers) || (sWear.auiStyles[PS_Middle] == WM_MeshLeggings))
+			{
+				iTight++;
+				iWrong += (iAge == AG_Grown) ? 0 : 1;
+			}
 			for (i = 0; i < PS_Max; i++)
 			{
 				if (sWear.auiStyles[i] != PERSON_NO_PACK)
@@ -220,6 +227,7 @@ void TestPersonWear(void)
 	}
 	AssertInt(0, iWrong);
 	AssertTrue(iBare > 0);
+	AssertTrue(iTight > 0);
 	AssertInt(TEST_PEOPLE, iUnlike);
 
 	//Somebody wears each thing there is, but for a baby's sling.
@@ -434,6 +442,7 @@ void TestPaintingTables(void)
 	uint8					ui;
 	uint8					uiStyle;
 	bool					bPack;
+	bool					bBare;
 
 	iWrong = 0;
 	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
@@ -450,9 +459,10 @@ void TestPaintingTables(void)
 		{
 			iWrong += (((psPainting->uiTops >> (WT_Coat + uiStyle)) & 1) == ((psPainting->uiMiddles >> (WM_Coat + uiStyle)) & 1)) ? 0 : 1;
 		}
-		//Nobody's painted with nothing on, nor in a towel.
-		iWrong += ((psPainting->uiTops & PAINTING_BIT(WT_Bare)) == 0) ? 0 : 1;
-		iWrong += ((psPainting->uiMiddles & (PAINTING_BIT(WM_Bare) | PAINTING_BIT(WM_Towel))) == 0) ? 0 : 1;
+		//No child's painted with nothing on, nor in a towel, and nobody's in only half of it.
+		bBare = (psPainting->uiTops & PAINTING_BIT(WT_Bare)) != 0;
+		iWrong += (bBare && (psPainting->uiBuild == PB_Child)) ? 1 : 0;
+		iWrong += (bBare == ((psPainting->uiMiddles & (PAINTING_BIT(WM_Bare) | PAINTING_BIT(WM_Towel))) != 0)) ? 0 : 1;
 	}
 	for (iPose = 0; iPose < PO_Max; iPose++)
 	{
@@ -505,7 +515,7 @@ static bool IsAnyPaintedAs(const SPersonWear* psWear, EPersonSlot eSlot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's dressed for anything but a wash has all they wear painted, and what's on their back.
+// Whoever's dressed for anything has all they wear painted, and what's on their back.  Only the grown wear nothing.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestEveryonePainted(void)
@@ -521,7 +531,7 @@ void TestEveryonePainted(void)
 		MakePersonWear(&sWear, uiPerson, (EPersonAge)(uiPerson % AG_Max), (uiPerson & 8) != 0);
 		for (iDress = 0; iDress < PDR_Num; iDress++)
 		{
-			if ((iDress == PDR_Wash) || (iDress == PDR_Bare))
+			if ((iDress == PDR_Bare) && ((uiPerson % AG_Max == AG_Child) || (uiPerson % AG_Max == AG_Teen)))
 			{
 				continue;
 			}
@@ -561,6 +571,10 @@ void TestPersonPaintings(void)
 	uint8				uiCloth;
 	uint8				uiIndoors;
 	uint8				uiOutdoors;
+	uint8				uiSuit;
+	uint8				uiMesh;
+	uint8				uiTowel;
+	uint8				uiBare;
 	uint32				uiFrame;
 	int32				iWrong;
 	int32				iPose;
@@ -571,6 +585,10 @@ void TestPersonPaintings(void)
 	uiHead = FindPaintingNamed("singer");
 	uiIndoors = FindPaintingNamed("robewoman");
 	uiOutdoors = FindPaintingNamed("seer");
+	uiSuit = FindPaintingNamed("suitwoman");
+	uiMesh = FindPaintingNamed("meshwoman");
+	uiTowel = FindPaintingNamed("towelwoman");
+	uiBare = FindPaintingNamed("barewoman");
 	MakePersonWear(&sWear, 3, AG_Grown, false);
 	sWear.auiStyles[PS_Top] = WT_Vest;
 	sWear.auiStyles[PS_Middle] = WM_CargoTrousers;
@@ -601,6 +619,18 @@ void TestPersonPaintings(void)
 	AssertTrue(cSheet.Save(szFileName.Text()));
 	szFileName.Kill();
 	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiOutdoors);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiSuit);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiMesh);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiTowel);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiBare);
 	AssertTrue(cSheet.Save(szFileName.Text()));
 	szFileName.Kill();
 	cSheet.Kill();
@@ -653,6 +683,38 @@ void TestPersonPaintings(void)
 		AssertTrue(cPaintings.Find(&sWear, &sPainted));
 		AssertInt(uiOutdoors, sPainted.auiPaintings[PP_Top]);
 		AssertInt(uiOutdoors, sPainted.auiPaintings[PP_Legs]);
+	}
+
+	//A tight suit's legs are the suit's, though others have tight trousers.
+	sWear.auiStyles[PS_Top] = WT_TightSuit;
+	sWear.auiStyles[PS_Middle] = WM_TightTrousers;
+	for (uiCloth = 0; uiCloth < 4; uiCloth++)
+	{
+		sWear.auiCloths[PS_Top] = uiCloth;
+		sWear.auiCloths[PS_Middle] = uiCloth;
+		AssertTrue(cPaintings.Find(&sWear, &sPainted));
+		AssertInt(uiSuit, sPainted.auiPaintings[PP_Top]);
+		AssertInt(uiSuit, sPainted.auiPaintings[PP_Legs]);
+	}
+	sWear.auiStyles[PS_Top] = WT_MeshTop;
+	AssertTrue(cPaintings.Find(&sWear, &sPainted));
+	AssertInt(uiMesh, sPainted.auiPaintings[PP_Top]);
+
+	//A towel's all one painting's, and so is nothing at all.
+	sWear.auiStyles[PS_Top] = WT_Bare;
+	sWear.auiStyles[PS_Legs] = WL_Bare;
+	for (uiCloth = 0; uiCloth < 4; uiCloth++)
+	{
+		sWear.auiCloths[PS_Top] = uiCloth;
+		sWear.auiCloths[PS_Middle] = uiCloth;
+		sWear.auiStyles[PS_Middle] = WM_Towel;
+		AssertTrue(cPaintings.Find(&sWear, &sPainted));
+		AssertInt(uiTowel, sPainted.auiPaintings[PP_Top]);
+		AssertInt(uiTowel, sPainted.auiPaintings[PP_Legs]);
+		sWear.auiStyles[PS_Middle] = WM_Bare;
+		AssertTrue(cPaintings.Find(&sWear, &sPainted));
+		AssertInt(uiBare, sPainted.auiPaintings[PP_Top]);
+		AssertInt(uiBare, sPainted.auiPaintings[PP_Legs]);
 	}
 
 	sWear.uiBuild = PB_Man;

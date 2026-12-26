@@ -6,6 +6,16 @@ from pixels import near,clean
 from mend import mend
 STEEL=RAMP["steel"]
 COATS=("coatman","coatwoman")
+#Close clothes come back with the legs further apart than their guide, and are put where their head is.
+CLOSE=("suitwoman","suitman","suitwoman2","meshwoman","meshman","meshwoman2","gangwoman","gangman","gangwoman2","gangman2")+BATHERS
+def byhead(n,q,b,px,h):
+    """Moved to where its head is the finished one's place, and with nothing of its own head left round that."""
+    X,Y=joint(n,q,0,b);far=lambda a,c:min(300,sum(abs(p-r) for p,r in zip(a,c))) if a and c else 300
+    _,i,j=min((sum(far(px.get((X+x+i,Y+y+j)),c) for (x,y),c in h.items())+abs(i)+abs(j),i,j) for i in range(-7,8) for j in range(-6,7))
+    o={(x-i,y-j):c for (x,y),c in px.items()};m={(X+x,Y+y) for x,y in h};x0,x1=min(x for x,y in m),max(x for x,y in m)
+    if q.startswith("Running"):x1-=4
+    for p in [p for p in o if p not in m and p[1]<Y+1 and x0-3<=p[0]<=x1+3]:del o[p]
+    return o
 BASE=[b for s in SHEETS for b in s]+["Standing"]
 ARMS={"StandingToHead":"Standing","StandingReaching":"Standing","StandingInPockets":"Standing","LeaningToHead":"Leaning","LeaningInPockets":"Leaning","WalkingToHead":"Walking","WalkingInPockets":"Walking",
  "DawdlingToHead":"Dawdling","DawdlingInPockets":"Dawdling","SittingToHead":"Sitting","SittingReaching":"Sitting","CrouchingReaching":"CrouchingForward"}
@@ -36,6 +46,9 @@ def boots(px,n):
     for (x,y),c in list(px.items()):
         if y>lo-(9 if PEOPLE[n][0] is not K else 5) and lit(c) and c[0]<c[1]+60:px[x,y]=STEEL[2]
     return px
+def amber(px):
+    """A hand that was painted as if it's all lamp."""
+    return {p:(150,88,54) if c[0]>195 and 90<c[1]<c[0]-40 and c[2]<90 else c for p,c in px.items()}
 def cell(n,s,k,i):
     p="painted/%s %s %d x.png"%(n,s,k)
     a=reada(p);X,Y=i%3*W0,i//3*H0
@@ -80,6 +93,13 @@ def swap(n,base,q,b,px,h):
         for p,c in N.items():
             if B and lit(c) and not sk(c) and who.get(p) not in("head",None):N[p]=min(B,key=lambda t:sum((a-b)**2 for a,b in zip(c,t))+(20000 if n=="medicoveralls" and t[1]>90 else 0))
     o.update(N);clean(o)
+    if n in CLOSE:
+        #Lines left of the painted arm, where it was further out than its guide: thin, by where that was, and outside the body.
+        y1=max(y for x,y in d)+3;by={(x+i,y+j) for x,y in d for i in range(-5,6) for j in(-3,0,3)};solid=set()
+        for x,y in o:
+            t={(x+i,y+j) for i in(0,1,2) for j in(0,1,2)}
+            if t<=set(o):solid|=t
+        for p in [p for p in o if p not in v and p not in solid and p in by and p[1]<=y1]:del o[p]
     if n in COATS:
         #What's left of a hand that was painted further out than its guide.
         from walks import pieces
@@ -100,11 +120,12 @@ def job(a,painted_arms=True):
             v=best(n,s,int(k))[int(i)]
             if not v:continue
             #An open coat swings a long way past its guide.
-            if v[1]<(.40 if n in COATS else .80 if n=="medicman" else .85 if n in MATCHED else .75):R[q]=likepaint(n,q,b,headed(n,q,0,b,h)[0]) if n in MATCHED else headed(n,q,0,b,h)[0];continue
+            if v[1]<(.40 if n in COATS+CLOSE else .80 if n=="medicman" else .85 if n in MATCHED else .75):R[q]=likepaint(n,q,b,headed(n,q,0,b,h)[0]) if n in MATCHED else headed(n,q,0,b,h)[0];continue
             if (n,s) in(("guardwoman","front"),("officewoman","front")):
                 #What was painted outside the guide's outline, a pack or a box at the hip, isn't theirs.
                 g=headed(n,q,0,b,h)[0];g={(x-int(left),y-int(up)) for x,y in g};v=v[:-1]+({p:c for p,c in v[-1].items() if p in g},)
             px=clean(dict(v[-1]));R[q]={(x+int(left),y+int(up)):c for (x,y),c in px.items()}
+            if n in CLOSE:R[q]=byhead(n,q,b,R[q],h)
     #Bare feet that were painted dark.
     if n=="homewoman" and not b:
         for q in("Sitting","SittingForward"):
@@ -160,6 +181,13 @@ def job(a,painted_arms=True):
             if m==n and v[int(i)][1]>.92 and v[int(i)][2]<.5:
                 px=clean(dict(v[int(i)][-1]));px={(x+int(left),y+int(up)):c for (x,y),c in px.items()}
                 if n!="grandmother" and kept(R[q],R[ARMS[q]],px):R[q]=px
+    if n in CLOSE:
+        #What's left of a hand that was painted further out than its guide.
+        from walks import pieces
+        if b and "CrouchingForward" in R:R["CrouchingReaching"]=dict(R["CrouchingForward"])
+        for q in R:
+            for g in sorted(pieces(R[q]),key=len)[:-1]:
+                for p in g:del R[q][p]
     f="painted/lie %s x.png"%n
     if os.path.exists(f):
         l,u=[tuple(map(int,z.strip().split(",")[2:])) for z in open("guides/lies.txt") if z.startswith("%s,%s,"%(n,s))][0]
@@ -173,7 +201,8 @@ def job(a,painted_arms=True):
             px=dict(px)
             shades(px,S,T)
             o[q]=boots(px,n);continue
-        px=boots({p:nearof(n,c,P) for p,c in px.items()},n)
+        px=boots(dict(px) if n in BATHERS else {p:nearof(n,c,P) for p,c in px.items()},n)
+        if b and n=="meshwoman":px=amber(px)
         o[q]=px if q=="Lying" else mend(n,b,px,*joint(n,q,0,b),top)
     return n,s,o
 if __name__=="__main__":

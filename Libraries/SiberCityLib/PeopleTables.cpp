@@ -73,6 +73,9 @@ static const char* const	gaszMiddleStyles[] =
 	"shorts",
 	"skirt",
 	"work trousers",
+	"tight trousers",
+	"mesh leggings",
+	"strapped trousers",
 	"towel",
 	"bare",
 	"coat",
@@ -95,6 +98,9 @@ static const char* const	gaszTopStyles[] =
 	"t-shirt",
 	"school blazer",
 	"cardigan",
+	"tight suit",
+	"mesh top",
+	"gang jacket",
 	"bare",
 	"coat",
 	"dress",
@@ -140,8 +146,8 @@ static const char* const	gaszHeadStyles[] =
 const SPersonSlot	gasPersonSlots[PS_Max] =
 {
 	{"Legs", gaszLegsStyles, 7, 29, 24, 30, 54, 44},
-	{"Middle", gaszMiddleStyles, 13, 29, 22, 36, 50, 44},
-	{"Top", gaszTopStyles, 16, 25, 26, 26, 54, 42},
+	{"Middle", gaszMiddleStyles, 16, 29, 22, 36, 50, 44},
+	{"Top", gaszTopStyles, 19, 25, 26, 26, 54, 42},
 	{"Pack", gaszPackStyles, 6, 4, 26, 26, 52, 46},
 	{"Head", gaszHeadStyles, 17, 2, 12, 14, 24, 28},
 };
@@ -193,4 +199,4 @@ const uint8	gauiPersonHeadFrames[PERSON_ARM_FRAMES] = {0, 0, 0, 0, 0, 0, 0, 0, 0
 const uint8	gauiPersonPackFrames[PERSON_ARM_FRAMES] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 2, 2, 3};
 
 
-const uint8	gauiPersonShins[WM_Max] = {PT_Cloth, PT_Cloth, PT_Cloth, PT_Skin, PT_Skin, PT_Cloth, PT_Skin, PT_Skin, PT_Under, PT_Skin, PT_Under, PT_Cloth, PT_Cloth};
+const uint8	gauiPersonShins[WM_Max] = {PT_Cloth, PT_Cloth, PT_Cloth, PT_Skin, PT_Skin, PT_Cloth, PT_Cloth, PT_Skin, PT_Cloth, PT_Skin, PT_Skin, PT_Under, PT_Skin, PT_Under, PT_Cloth, PT_Cloth};

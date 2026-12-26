@@ -32,7 +32,8 @@ way is in `made`, which isn't kept.
 
 ## Somebody new
 
-1. Say who they are in `crowd.py`. Somebody who has another's head goes in `HEADOF`.
+1. Say who they are in `crowd.py`. Somebody who has another's head goes in `HEADOF`; a head painted for
+   them, as the gangs have, comes out better. Whoever's clothes are close goes in `cutout.py`'s `CLOSE`.
 2. `pair.py`, then PixelLab's `edit` through `../pixellab.lua`, 1 generation: `painted/pair <name> x.png`.
    `borrowhead.py` instead, before and after, for whoever is to have a painted head on from the start.
 3. `posesheet.py <name>`, and an `edit` of each of the sheets in `guides`. `lying.py <name>` and one more.

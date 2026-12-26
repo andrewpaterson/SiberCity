@@ -116,7 +116,7 @@ def cut(n,b,px,M,h,X,Y,dx=0,dy=0,reach=2):
             #Skin is where the model has it, and is a skin's colour.
             c=px[x,y];k=sum(c)/sum(FLESH[2]);best=min(((far(M[s][x+i,y+j][0],c)+e*10,M[s][x+i,y+j][0] in FLESH) for e,i,j in NEAR if e<=10 and (x+i,y+j) in M[s]),default=(0,False))
             if best[1] and c[0]>c[1]+12 and c[1]>=c[2]-4:K.add((s,x,y))
-            elif s=="top" and c[0]>c[1]+20 and c[1]>=c[2]-4 and min(far(c,f) for f in FLESH)<.6*min(far(c,f) for f in CLOTH):K.add((s,x,y))
+            elif s=="top" and c[0]>c[1]+20 and c[1]>=c[2]-4 and min(far(c,f) for f in FLESH)<.6*min((far(c,f) for f in CLOTH),default=300):K.add((s,x,y))
     #Bits of a part that touch no more of it go with what they're beside, or go.
     for s in("top","legs","pack"):
         for g in sorted(pieces(o[s]),key=len)[:-1]:

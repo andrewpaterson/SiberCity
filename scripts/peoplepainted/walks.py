@@ -3,7 +3,7 @@
 # walks <Walking|Running>.png to look at, and says which frames are worth a look.
 import os,sys
 from anim import *
-from cutout import pal,boots,near,clean,nearof
+from cutout import amber,pal,boots,near,clean,nearof
 from posesheet import head,joint
 from mend import mend
 def far(a,b):return min(300,sum(abs(p-q) for p,q in zip(a,b))) if a and b else 300
@@ -57,11 +57,28 @@ def job(a):
         if name=="boilerwoman Running back" and k in(4,5,6):
             #A second hand beside the head.
             for p in [p for p in px if (p[0]<lx+dx and p[1]<low+dy+3) or (p[0]<lx+dx+5 and p[1]<low+dy+7 and px[p][0]>130 and px[p][0]-px[p][2]>40 and px[p][1]>90)]:del px[p]
+        if n in("suitwoman","suitwoman2","meshwoman","meshwoman2","gangwoman","gangwoman2") or n=="suitman" and b:
+            #Hair that flies up, and a lamp that grew: behind the head, where only that is, but for hair down the back.
+            y1=low+dy-1 if n!="suitman" else top+dy+7
+            for p in [p for p in px if p[1]<y1 and (p[0]-dx,p[1]-dy) not in h and (p[0]>lx+dx if b else p[0]<rx+dx)]:del px[p]
+            if n in("suitwoman","suitwoman2") and not b:
+                for p in [p for p in px if p[1]<low+dy+2 and p[0]<lx+dx-1 and (p[0]-dx,p[1]-dy) not in h]:del px[p]
+        if n in("meshwoman","meshwoman2"):
+            #White hair that streams out lower down, and fists that were painted white.
+            for x,y in list(px):
+                if (x-dx,y-dy) in h or min(px[x,y])<(125 if b and x>lx+dx+3 and y<low+dy+9 else 185):continue
+                if y<low+dy+9 and b and x>lx+dx+3:del px[x,y]
+                elif n=="meshwoman" and y<max(v for u,v in first)-22:px[x,y]=(150,88,54)
         px=boots({p:nearof(n,c,P) for p,c in clean(px).items()},n)
         if n=="homewoman2" and not b or q=="Running" and b and k in(4,5,6) and n in("boilerwoman","guardwoman","medicwoman","workwoman"):
             #Threads of outline with nothing left inside them, about the head.
             for _ in range(3):
                 for p in [p for p in px if p[1]<low+dy+(4 if n in("homewoman2","boilerwoman") else 8) and (n=="homewoman2" or p[0]<lx+dx) and max(px[p])<60 and sum(1 for i in(-1,0,1) for j in(-1,0,1) if max(px.get((p[0]+i,p[1]+j),(0,0,0)))>=60)<2]:del px[p]
+        if b and n in("meshwoman","meshwoman2","gangwoman","gangwoman2"):
+            #And of the hair that streamed out.
+            for _ in range(4):
+                for p in [p for p in px if lx+dx+3<p[0] and p[1]<low+dy+(7 if n=="meshwoman2" else 12) and (p[0]-dx,p[1]-dy) not in h and max(px[p])<60 and not any(max(px.get((p[0]+i,p[1]+j),(0,0,0)))>=48 for i in(-1,0,1) for j in(-1,0,1))]:del px[p]
+        if b and n=="meshwoman":px=amber(px)
         size=len(px)/len(first)
         if cost>110 or not .8<size<1.2:odd.append("%d (head %d, size %.2f)"%(k,cost,size))
         #Bits that are left in the air.

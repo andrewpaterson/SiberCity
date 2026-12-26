@@ -4,11 +4,11 @@ from gameparts import *
 from people import LIB,PICTURES,cname,POSES
 OUT=PICTURES+"Painted/"
 #Left and up of the joint, width and height.
-CELL={"legs":(28,33,52,46),"top":(28,27,52,56),"pack":(28,31,54,46),"head":(13,10,26,22)}
+CELL={"legs":(28,33,52,46),"top":(28,30,52,59),"pack":(28,31,54,46),"head":(13,10,26,22)}
 ROWS=("legs","top","pack","head")
 HEADS=[("Standing",0),("Lying",0)]
 #What's painted in its own way, and is one of the wardrobe's all the same.
-WORN={"lit coat":"coat","house robe":"robe","child dress":"dress","long shorts":"shorts"}
+WORN={"lit coat":"coat","house robe":"robe","child dress":"dress","long shorts":"shorts","tight legs":"tight trousers","mesh legs":"mesh leggings","dreads":"long hair","wrapped towel":"bare"}
 def words(p,s):return [p+"_"+cname(WORN.get(x,x)) for x in s]
 HAIRS=["short hair","long hair","bob","tied hair","shaved","mohawk"];GEAR=["visor","goggles","headset","gas mask"]
 SHOD=["heavy boots","trainers","shoes","strapped boots"]
@@ -39,7 +39,7 @@ HEADS_AS={n:[] for n in HEADOF};HEADS_AS["guardwoman"]=["visor","helmet"];HEADS_
 HEAD_FROM={"boilerwoman":"worker"}
 #What's only worn in one cloth, and by whoever has nothing on their feet or sandals.
 MEDICAL=("medicwoman","medicman","medicoveralls")
-AT_HOME=("homewoman","homewoman2","homeman","robeman","robewoman","homechild")
+AT_HOME=("homewoman","homewoman2","homeman","robeman","robewoman","homechild")+BATHERS
 def bits(p,s):return " | ".join("PAINTING_BIT(%s)"%w for w in dict.fromkeys(words(p,s))) or "0"
 def sheet_of(n,R,H=None):
     own=n;H=H or R

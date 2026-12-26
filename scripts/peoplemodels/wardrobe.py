@@ -137,6 +137,11 @@ def front(n, p, j, half):
     return n[0] > .25 and abs(p[1]) < half
 
 
+def meshed(p):
+    """Mesh, with skin seen between."""
+    return "skin" if (math.floor(p[2] * 6) + math.floor((p[0] - p[1]) * 6)) % 2 else "dark"
+
+
 def top_maker(name):
     def make(b, j):
         s = Solid(); T = j["trunk"]; marks = None
@@ -203,6 +208,26 @@ def top_maker(name):
             body(s, b, j, .06, .10, 1.12, low=-.16); sleeves(s, b, j, .36, .35, .31)
             def marks(tag, bone, t, n, p):
                 if bone == "trunk" and front(n, p, j, .20): return "under" if abs(p[1]) < .13 else "trim"
+        elif name == "tight suit":
+            body(s, b, j, -.03, -.03, .94, collar=.12); sleeves(s, b, j, .31, .28, .23, hand="dark")
+            def marks(tag, bone, t, n, p):
+                if bone == "trunk" and n[0] > .5 and .20 < abs(p[1]) < .30: return "light"
+                if bone == "trunk" and abs(n[1]) > .78: return "dark"
+                if bone == "collar" and t > .7: return "light"
+        elif name == "gang jacket":
+            body(s, b, j, 0, 0, .98, "dark"); body(s, b, j, .11, .11, 1.06, low=.10, collar=.24); sleeves(s, b, j, .41, .37, .31, to=.92)
+            for q, y in (("r", 1), ("l", -1)):
+                for i in range(3): p = add(j[q + " shoulder"], (.26 - i * .22, y * .14, .34)); s.limb(p, add(p, (0, y * .08, .24)), .11, .05, "metal", "spike")
+            def marks(tag, bone, t, n, p):
+                if bone == "trunk" and tag == "cloth" and front(n, p, j, .38): return "metal" if abs(p[1]) > .31 else "dark"
+                if bone == "trunk" and tag == "cloth" and n[0] < -.5 and .42 < up(p) < .78 and abs(p[1]) < .42 and .06 < (p[1] * 2.1 + up(p) * 2) % .5 < .30: return "light"
+                if bone.endswith("upper") and tag == "cloth" and .40 < t < .58: return "light"
+                if bone.endswith("fore") and tag == "cloth" and t > .86: return "metal"
+        elif name == "mesh top":
+            body(s, b, j, 0, 0, .98, high=.92); sleeves(s, b, j, .29, .26, .21)
+            def marks(tag, bone, t, n, p):
+                if tag == "cloth" and (bone.endswith("upper") or bone.endswith("fore")): return meshed(p)
+                if bone == "trunk" and front(n, p, j, .05): return "metal"
         elif name == "bare":
             body(s, b, j, 0, 0, 1.0, "skin", high=.94); sleeves(s, b, j, .28, .25, .20, "skin")
         elif name in ("coat", "robe", "dress"):
@@ -238,7 +263,7 @@ def top_maker(name):
     return make
 
 
-TOPS = ("padded jacket", "cropped jacket", "vest", "hooded top", "work shirt", "suit jacket", "blouse", "t-shirt", "school blazer", "cardigan", "bare")
+TOPS = ("padded jacket", "cropped jacket", "vest", "hooded top", "work shirt", "suit jacket", "blouse", "t-shirt", "school blazer", "cardigan", "tight suit", "mesh top", "gang jacket", "bare")
 
 
 # Middles, from the waist to the knees.
@@ -299,6 +324,24 @@ def middle_maker(name):
             for q in "rl": s.limb(L[q + " hip"], L[q + " knee"], .34, .29, "skin", q + " thigh")
             skirt(s, b, L, .45, .90, flare=.06); shin = "skin"
             def marks(tag, bone, t, n, p): return "trim" if bone == "skirt" and .80 < t < .90 else None
+        elif name == "tight trousers":
+            seat(s, b, L, "cloth", -.02, -.02); thighs(s, L, .35, .29)
+            def marks(tag, bone, t, n, p):
+                if bone == "seat" and belt(p): return "dark"
+                if bone.endswith("leg") and abs(n[1]) > .86: return "light"
+        elif name == "strapped trousers":
+            seat(s, b, L, "cloth"); thighs(s, L, .38, .32)
+            for q in "rl":
+                H, N = L[q + " hip"], L[q + " knee"]
+                for t in (.40, .62, .84): s.limb(mix(H, N, t), mix(H, N, t + .07), .43, .42, "metal", q + " strap")
+            def marks(tag, bone, t, n, p):
+                if bone == "seat" and belt(p): return "metal" if math.floor(p[1] * 6) % 2 else "dark"
+                if bone.endswith("strap") and math.floor(p[1] * 7 + p[0] * 7) % 2: return "dark"
+        elif name == "mesh leggings":
+            seat(s, b, L, "cloth", .05, .04); thighs(s, L, .40, .38, to=.42)
+            def marks(tag, bone, t, n, p):
+                if bone == "seat" and belt(p): return "dark"
+                if bone.endswith("thigh"): return meshed(p)
         elif name == "bare":
             seat(s, b, L, "skin", -.02, -.02, .30); thighs(s, L, .36, .29, "skin"); shin = "skin"
         elif name == "coat":
@@ -321,11 +364,11 @@ def middle_maker(name):
             for q in "rl": s.limb(mix(L[q + " hip"], L[q + " knee"], .30), mix(L[q + " hip"], L[q + " knee"], .78), .46, .42, "cloth", "plate"); s.ball(add(L[q + " knee"], (.08, 0, 0)), .38, "cloth", 0, "cap")
             def marks(tag, bone, t, n, p): return "metal" if bone == "seat" and belt(p) else None
         return s, marks, None
-    make.shin = {"shorts": "skin", "skirt": "skin", "towel": "skin", "bare": "skin", "dress": "skin", "coat": "under", "robe": "under"}.get(name, "cloth")
+    make.shin = {"shorts": "skin", "skirt": "skin", "mesh leggings": "skin", "towel": "skin", "bare": "skin", "dress": "skin", "coat": "under", "robe": "under"}.get(name, "cloth")
     return make
 
 
-MIDDLES = ("cargo trousers", "slim trousers", "suit trousers", "shorts", "skirt", "work trousers", "towel", "bare")
+MIDDLES = ("cargo trousers", "slim trousers", "suit trousers", "shorts", "skirt", "work trousers", "tight trousers", "mesh leggings", "strapped trousers", "towel", "bare")
 
 
 # Lower legs, from the knees down.  The shin is whatever the middle says is on it.

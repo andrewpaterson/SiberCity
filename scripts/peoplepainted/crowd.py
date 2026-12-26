@@ -13,7 +13,7 @@ def ramp(c):
     return o
 ACCENT={"cyan":[(0,204,226)]*2+[(34,232,246)]*2+[(150,250,255)],"amber":[(232,140,20)]*2+[(255,176,40)]*2+[(255,232,150)],"red":[(214,24,44)]*2+[(246,48,60)]*2+[(255,140,130)],
  "pink":[(220,30,140)]*2+[(250,70,170)]*2+[(255,170,220)],"green":[(60,200,70)]*2+[(110,236,96)]*2+[(200,255,170)],"orange":[(232,84,16)]*2+[(255,118,30)]*2+[(255,200,130)]}
-HAIR={"black":(40,38,54),"brown":(78,52,42),"red":(134,48,40),"white":(170,176,184),"blond":(150,112,60),"blue":(44,74,128)}
+HAIR={"black":(40,38,54),"brown":(78,52,42),"red":(134,48,40),"white":(170,176,184),"pink":(206,84,150),"blond":(150,112,60),"blue":(44,74,128)}
 SKIN={"pale":(226,170,140),"tan":(196,130,92),"brown":(140,88,64),"dark":(100,64,50)}
 M,Fm,K=poses.MAN,poses.WOMAN,poses.CHILD
 
@@ -66,11 +66,37 @@ PEOPLE.update({
 })
 HEADOF.update({"homeman":"punk","robeman":"bruiser","robewoman":"drifter","medicman":"executive","medicoveralls":"pilot","hoodchild":"child","dresschild":"schoolchild","homechild":"child"})
 #Those of them whose head was put on their own standing picture before that was painted, and whose built poses are in the colours of what was painted.
-MATCHED=("homeman","robeman","robewoman","medicman","medicoveralls","hoodchild","dresschild","homechild","coatman","coatwoman")
+MATCHED=("homeman","robeman","robewoman","medicman","medicoveralls","hoodchild","dresschild","homechild","coatman","coatwoman","suitwoman","suitman","suitwoman2","meshwoman","meshman","meshwoman2","gangwoman","gangman","gangwoman2","gangman2","towelwoman","towelman","barewoman","bareman")
 #The long coats of the street, with their edges lit, and a gauntlet over the right sleeve.
 PEOPLE["coatman"]=(M,"visor","lit coat","lit coat","heavy boots",None,(26,72,78),0,0,0,"black","pale","cyan",("pads","sleeve","greaves","back box"))
 PEOPLE["coatwoman"]=(Fm,"hood","lit coat","lit coat","strapped boots",None,(58,60,80),0,(44,80,90),0,"black","brown","amber",("one pad","sleeve","knees","belt"))
 HEADOF["coatwoman"]="loader"
+#Skin-tight suits, and mesh worn over something solid: grown people only.
+PEOPLE.update({
+ "suitwoman":(Fm,"visor","tight suit","tight legs","strapped boots",None,(44,50,74),(44,50,74),0,0,"black","tan","cyan",("collar","wrist","knees","belt")),
+ "suitman":(M,"shaved","tight suit","tight legs","heavy boots",None,(60,62,66),(60,62,66),0,0,"black","brown","orange",("harness","one pad","greaves","back box")),
+ "suitwoman2":(Fm,"long hair","tight suit","tight legs","strapped boots",None,(84,48,92),(84,48,92),0,0,"black","pale","pink",("wrist","belt")),
+ "meshwoman":(Fm,"bob","mesh top","tight legs","strapped boots",None,(116,38,62),(40,42,54),0,0,"blond","brown","amber",("belt","wrist","knees")),
+ "meshman":(M,"mohawk","mesh top","cargo trousers","heavy boots",None,(38,72,76),(52,54,60),0,0,"red","pale","green",("harness","wrist","belt","greaves")),
+ "meshwoman2":(Fm,"tied hair","cropped jacket","mesh legs","strapped boots",None,(58,66,78),(70,40,50),0,0,"white","pale","red",("one pad","belt","back box")),
+})
+HEADOF.update({"suitwoman":"runner","suitman":"bruiser","meshwoman":"singer","meshman":"punk","meshwoman2":"grandmother"})
+#Gangs, each in its own colour: leather, studs and straps.  Grown people only.
+PEOPLE.update({
+ "gangwoman":(Fm,"dreads","gang jacket","strapped trousers","strapped boots",None,(44,44,54),(36,38,48),0,0,"brown","pale","pink",("spikes","thigh straps","gang belt","scarf")),
+ "gangman":(M,"mohawk","gang jacket","strapped trousers","heavy boots",None,(44,44,54),(40,40,48),0,0,"pink","tan","pink",("spikes","thigh straps","gang belt","scarf","knees")),
+ "gangwoman2":(Fm,"dreads","gang jacket","strapped trousers","heavy boots",None,(52,46,42),(38,42,44),0,0,"blue","brown","green",("thigh straps","gang belt","one pad","knees")),
+ "gangman2":(M,"shaved","gang jacket","strapped trousers","strapped boots",None,(52,46,42),(38,42,44),0,0,"black","dark","green",("spikes","thigh straps","gang belt","scarf","wrist")),
+})
+#Grown people at the baths, in a towel and out of it: a natural body, with no more detail than its shape.
+def _bather(n,h,mid,top="bare"):
+    d=PEOPLE[h];PEOPLE[n]=(d[0],d[1],top,mid,"bare",None,(70,96,108),(70,96,108),d[8] or d[6],0,d[10],d[11],d[12],());HEADOF[n]=h
+_bather("towelwoman","singer","towel","wrapped towel")
+_bather("towelman","punk","towel")
+_bather("barewoman","drifter","bare")
+_bather("bareman","bruiser","bare")
+BATHERS=("towelwoman","towelman","barewoman","bareman")
+GANGS=("gangwoman","gangman","gangwoman2","gangman2")
 #Middles that are a top as well, all in one piece.
 ONEPIECE=("dress","robe","coat","lit coat","house robe","child dress")
 _middle,_top=W.middle_maker,W.top_maker
@@ -109,6 +135,30 @@ def middle_maker(name):
                 if bone in("skirt","seat") and tag=="cloth" and n[0]>.1 and abs(p[1])<.38:return "light" if abs(p[1])>.26 else "dark"
             return s,marks,k
         make.shin="dark";return make
+    if name=="tight legs":
+        def make(b,L):
+            s=Solid();W.seat(s,b,L,"cloth",-.02,-.02);W.thighs(s,L,.35,.29)
+            def marks(tag,bone,t,n,p):
+                if tag=="cloth" and abs(n[1])>.86 and "thigh" in bone:return "light"
+                if bone=="seat" and n[2]>.6:return "dark"
+            return s,marks,None
+        make.shin="cloth";return make
+    if name=="strapped trousers":
+        def make(b,L):
+            s=Solid();W.seat(s,b,L,"cloth",0,0);W.thighs(s,L,.38,.32)
+            for q in "rl":
+                H,N=L[q+" hip"],L[q+" knee"]
+                for t in(.40,.62,.84):s.limb(mix(H,N,t),mix(H,N,t+.07),.43,.42,"steel",q+" strap")
+            #Leather, with studs.
+            def marks(tag,bone,t,n,p):
+                if bone.endswith("strap"):return "gun" if int((math.atan2(n[1],n[0])+4)*3.2)%2 else "steel"
+            return s,marks,None
+        make.shin="cloth";return make
+    if name=="mesh legs":
+        def make(b,L):
+            #Padded shorts, and mesh from there to the boots.
+            s=Solid();W.seat(s,b,L,"cloth",.05,.04);W.thighs(s,L,.40,.38,to=.42,bare="mesh");return s,None,None
+        make.shin="mesh";return make
     if name=="long shorts":
         def make(b,L):
             s=Solid();W.seat(s,b,L,"cloth",.05,.03);W.thighs(s,L,.42,.40,to=.98);return s,None,None
@@ -124,8 +174,61 @@ def top_maker(name):
                 if bone=="collar" and t>.8:return "light"
             return s,marks,k
         return make
+    if name=="wrapped towel":
+        def make(b,j):
+            #Up to under the arms.
+            s,m,k=_top("bare")(b,j);W.body(s,b,j,.05,.05,1.08,low=-.10,high=.74);return s,None,k
+        return make
+    if name=="tight suit":
+        def make(b,j):
+            s=Solid();W.body(s,b,j,-.03,-.03,.86 if b.woman else .94,collar=.12);W.sleeves(s,b,j,.31,.28,.23,hand="dark")
+            def marks(tag,bone,t,n,p):
+                if bone=="trunk" and n[0]>.5 and .20<abs(p[1])<.30:return "light"
+                if bone=="trunk" and abs(n[1])>.78:return "dark"
+                if bone=="collar" and t>.7:return "light"
+            return s,marks,None
+        return make
+    if name=="gang jacket":
+        def make(b,j):
+            #Open over something dark, with a high collar, and the gang's sign on the back.
+            s=Solid();T=j["trunk"];W.body(s,b,j,0,0,.98,tag="dark");W.body(s,b,j,.11,.11,1.06,low=.10,collar=.24);W.sleeves(s,b,j,.41,.37,.31,to=.92,hand="skin")
+            up=lambda p:(p[2]-T(0)[2])/max(.2,T(1)[2]-T(0)[2]) if abs(T(1)[2]-T(0)[2])>.5 else .5
+            def marks(tag,bone,t,n,p):
+                if bone=="trunk" and tag=="cloth" and n[0]>.2 and abs(p[1])<.40:return "metal" if abs(p[1])>.33 else "dark"
+                if bone=="trunk" and tag=="cloth" and n[0]<-.5 and .42<up(p)<.78 and abs(p[1])<.42:return "light" if .06<((p[1]*2.1+up(p)*2)%.5) <.30 else "dark"
+                if bone.endswith("upper") and .40<t<.58 and tag=="cloth":return "light"
+                if bone=="collar" and t>.9:return "metal"
+                if bone.endswith("fore") and t>.86 and tag=="cloth":return "metal"
+            return s,marks,None
+        return make
+    if name=="mesh top":
+        def make(b,j):
+            #A sleeveless body of something solid, and mesh to the wrists over the arms.
+            s=Solid();W.body(s,b,j,0,0,.98,high=.92);W.sleeves(s,b,j,.29,.26,.21,"mesh")
+            def marks(tag,bone,t,n,p):
+                if bone=="trunk" and n[0]>.3 and abs(p[1])<.05:return "metal"
+                if bone=="trunk" and t<.05:return "dark"
+            return s,marks,None
+        return make
     return _top({"house robe":"robe","child dress":"dress"}.get(name,name))
 W.top_maker=top_maker
+_head=W.head_maker
+def head_maker(name):
+    if name!="dreads":return _head(name)
+    def make(r):
+        #Shaved on the right, and hanging in ropes on the left and behind.
+        s,m,k=_head("tied hair")(r);s.balls=[q for q in s.balls if q[4]!="knot"]
+        for i in range(11):
+            g=math.radians(80+i*17);y=-math.sin(g+.5)*r*1.02;x=math.cos(g)*r*.92
+            if y>.42*r:continue
+            s.limb((x,y,r*.62),(x*1.14-.05,y*1.22-.03,-1.28+.05*(i%3)),.15,.10,"hair","rope %d"%i)
+        for i in range(6):s.ball((.42*r-.22*i*r,-.16*r,r*(.98-.02*i)),.21,"hair",i/6,"crest")
+        def marks(tag,bone,t,n,p):
+            if bone=="hair" and p[1]>.30*r:return "under"
+            return m(tag,bone,t,n,p)
+        return s,marks,k
+    return make
+W.head_maker=head_maker
 
 def worn(s,names,b,j,L):
     """Boxes, plates and lamps, over what's on the trunk, the arms and the legs."""
@@ -139,6 +242,21 @@ def worn(s,names,b,j,L):
         for q,y in(("r",1),("l",-1)):
             if "one pad" in names and q=="l":continue
             C=j[q+" shoulder"];s.ball(add(C,add((0,y*.08,0),mul(up,.10))),.48*k,"steel",0,"x pad");s.ball(add(C,add((0,y*.18,0),mul(up,-.16))),.45*k,"gun",0,"x pad 2")
+    if "spikes" in names:
+        for q,y in(("r",1),("l",-1)):
+            C=j[q+" shoulder"]
+            for i in range(4):
+                g=math.radians(-50+i*34);o=add((0,y*(.18+.12*i%.3),0),add(mul(out,math.sin(g)*.42),mul(up,.42)));s.limb(add(C,o),add(C,add(o,add(mul(up,.26),(0,y*.10,0)))),.12*k,.05*k,"steel","x spike")
+    if "scarf" in names:
+        for i in range(24):
+            g=i*math.pi/12
+            for z,r in((1.02,.50),(1.12,.46)):s.ball(add(T(z),add(mul(out,math.cos(g)*r*k),(0,math.sin(g)*(r+.04)*k,0))),.17*k,"gun",0,"x scarf")
+    if "gang belt" in names:
+        for i in range(30):
+            g=i*math.pi/15;s.ball(add(T(.03),add(mul(out,math.cos(g)*.56*k),(0,math.sin(g)*(h+.14*k),0))),.14*k,"steel" if i%3==0 else "dark",0,"x belt")
+        s.ball(at(.03,.66,0),.20*k,"steel",0,"x buckle")
+        #A chain at the hip.
+        for i in range(9):s.ball(at(-.04-.10*math.sin(i*math.pi/8),.52-.07*i,h+.16),.07*k,"steel",0,"x chain")
     if "sleeve" in names:
         #Steel over the coat's right sleeve, from the elbow down, and a steel glove.
         S,E,H=j["r shoulder"],j["r elbow"],j["r hand"]
@@ -218,7 +336,10 @@ def draw(s,back,at=(0,0,0),marks=None,keep=None,wide=80,high=80,feet=(32,57)):
                     if tag in("steel","gun","metal"):b=b*.74+.40*b**9+(.10 if -.15<m[2]<.05 else 0)
                     got[tag]=got.get(tag,0)+HEAVY.get(tag,1);lit.setdefault(tag,[]).append(b);far+=n;c+=1;bones[bone]=bones.get(bone,0)+1
             if c*2>F*F:
-                tag=max(got,key=got.get);l=lit[tag];out[x,y]=(tag,sum(l)/len(l),far/c,max(bones,key=bones.get))
+                tag=max(got,key=got.get);l=lit[tag]
+                #Mesh: every other pixel is what's under it.
+                if tag=="mesh":tag="skin" if (x+y)%2 else "net"
+                out[x,y]=(tag,sum(l)/len(l),far/c,max(bones,key=bones.get))
     return out
 
 def parts(name,lk,lf,ak,af,back):
@@ -243,6 +364,8 @@ def colours(name,slot,tag):
     if tag=="light":return ACCENT[PEOPLE[HEADOF[name]][12] if slot=="head" and name in HEADOF else accent]
     if tag=="cloth":return ramp({"top":ct,"middle":cm or ct,"head":ch or ct,"pack":cp or ct,"legs":ct}[slot])
     if tag=="metal":return RAMP["steel"]
+    if tag=="net":return ramp((40,42,54))
+    if tag=="mesh":return ramp((40,42,54))
     if tag=="trim":return RAMP["gun"]
     if tag=="bag":return ramp((82,84,64))
     if tag=="under":return ramp((66,68,78))

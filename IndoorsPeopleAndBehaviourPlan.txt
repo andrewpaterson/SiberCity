@@ -1128,8 +1128,10 @@ Generations
   legs, five lower legs, and five long or whole bodies in twenty-four poses; twelve heads and five packs; a child's
   build, the naked body and a baby. What a part in all its poses costs isn't known until one has been made.
 - Offices' rooms cost 10, shops' 10 and works' 12, so 49 of the 2,447 are spent in all.
-- The people painted again (the note at the end) cost 614 more, trying the look out included, so 663 are spent in all and
-  1,784 are left. A whole person is 13 or 14.
+- The people painted again (the note at the end) cost 614 more, trying the look out included, so 663 were spent in all. A
+  whole person is 13 or 14.
+- The skin-tight suits, the mesh and the gangs cost 125, and the towels and bare bodies 41, so 829 are spent in all and
+  1,618 are left.
 - What homes cost, as the first kind of building, is counted and told to you, with whether the rest fits.
 
 Questions
@@ -1150,10 +1152,20 @@ own animation, and they're cut into a head, a top with its arms, legs with what'
 any other's of their build. No prosthetics: it's the 1970s, and what's worn is chunky instead. So the cyber arm that could
 be worn is gone. Whoever has all they wear painted is drawn from the paintings, and anyone else as before, so the two go
 side by side until everything is painted (`PersonPaintings`, `scripts/peoplepainted`). Skin and hair take each person's
-own colours, and clothes keep the ones they were painted in. 38 are painted. The street's
+own colours, and clothes keep the ones they were painted in. 52 are painted. The street's
 long coats have a steel sleeve and gauntlet worn over the right arm, in place of the first one's chrome arm (you,
 2026-12-26). The packs that nobody painted has on were painted by themselves, for each build, and so were most of
-what's carried and what lies about. Still in the old look: towels and bare bodies, which aren't sent to PixelLab.
+what's carried and what lies about. A man and a woman in a towel, and a man and a woman with nothing on, are painted too
+(you, 2026-12-26): natural bodies, without explicit detail, which I don't draw (you chose this of what was left). Nobody is
+left in the old look.
+
+More cyberpunk clothes (you, 2026-12-26: "we're keeping every outfit so far but adding in more skin tight suits and mesh
+clothes", and "we might need gang clothes also", with a picture of a street gang). Three skin-tight suits, three with mesh
+over something solid, and four gang members in two gangs, pink and green: leather jackets with studs, spikes, armbands
+and the gang's sign on the back, and studded straps round the thighs. Only grown people wear any of them, which a test
+holds them to. The new styles are a tight suit, a mesh top and a gang jacket, and tight trousers, mesh leggings and
+strapped trousers, and the city file is version 24, as clothes are numbered differently. Which gang someone's jacket is of
+goes by its cloth, even pink and odd green, so a gang can be given one.
 
 Where it drifted (mine, from the pictures). The look asked for was metal and concrete, near-black blue-green, and dull
 bodies with one bright accent each.
