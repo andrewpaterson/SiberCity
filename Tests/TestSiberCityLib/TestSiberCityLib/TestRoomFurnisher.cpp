@@ -443,6 +443,115 @@ static void TestRoomFloorReach(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Someone can stand where all nine fine cells round them are free, what's nearest
+// is what's found by trying everywhere, and what's reached goes on until there's no
+// more beside it, on a room's floor and on a whole storey's.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomFloorEverywhere(void)
+{
+	CCityMaker	cMaker;
+	CRoomFloor	cFloor;
+	CInt32Rect*	pcRect;
+	SCityRoom*	psRoom;
+	SInt32Vec2	sNear;
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sNext;
+	SInt32Vec2	sFound;
+	SInt32Vec2	sStep;
+	bool		bAll;
+	bool		bOn;
+	size		uiRoom;
+	int32		iRooms;
+	int32		iWrongStand;
+	int32		iWrongNearest;
+	int32		iWrongReached;
+	int32		iReached;
+	int32		iLeast;
+	int32		iSide;
+	int32		iTry;
+	int32		x;
+	int32		y;
+	int32		i;
+
+	cMaker.Init();
+	cMaker.Make(2, 128, 96);
+	cFloor.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	iRooms = 0;
+	iWrongStand = 0;
+	iWrongNearest = 0;
+	iWrongReached = 0;
+	iReached = 0;
+	for (uiRoom = 0; (uiRoom < cMaker.mcRooms.NumRooms()) && (iRooms < 200); uiRoom += 3)
+	{
+		psRoom = cMaker.mcRooms.GetRoom(uiRoom);
+		if (psRoom->uiCells == 0)
+		{
+			continue;
+		}
+		iRooms++;
+		pcRect = cMaker.mcRooms.GetRect(psRoom->uiLot);
+		sNear.Init(psRoom->uiX * PATTERN_SIZE + 3, psRoom->uiY * PATTERN_SIZE + 5);
+		for (iTry = 0; iTry < 3; iTry++)
+		{
+			if (iTry == 0)
+			{
+				cFloor.Load(uiRoom);
+			}
+			else
+			{
+				cFloor.LoadStorey(psRoom->uiLot, psRoom->uiStorey);
+			}
+			if (!cFloor.FindStand(sNear, &sFound))
+			{
+				continue;
+			}
+			cFloor.Reach(sFound, iTry == 2);
+			iWrongReached += cFloor.IsReached(sFound) ? 0 : 1;
+			iLeast = INT32_MAX;
+			for (y = pcRect->GetTop() * PATTERN_SIZE - 1; y <= (pcRect->GetTop() + pcRect->GetHeight()) * PATTERN_SIZE; y++)
+			{
+				for (x = pcRect->GetLeft() * PATTERN_SIZE - 1; x <= (pcRect->GetLeft() + pcRect->GetWidth()) * PATTERN_SIZE; x++)
+				{
+					sPlace.Init(x, y);
+					bAll = true;
+					for (i = 0; i < 9; i++)
+					{
+						sNext.Init(x + i % 3 - 1, y + i / 3 - 1);
+						bAll = bAll && cFloor.IsFree(sNext);
+					}
+					iWrongStand += (bAll != cFloor.CanStand(sPlace)) ? 1 : 0;
+					iLeast = bAll ? Lesser(iLeast, abs(x - sNear.x) + abs(y - sNear.y)) : iLeast;
+					if (!cFloor.IsReached(sPlace))
+					{
+						continue;
+					}
+					iReached++;
+					iWrongReached += ((iTry == 2) ? cFloor.IsFree(sPlace) : bAll) ? 0 : 1;
+					for (iSide = 0; iSide < CS_Max; iSide++)
+					{
+						sStep = GetSideStep((ECitySide)iSide);
+						sNext.Init(x + sStep.x, y + sStep.y);
+						bOn = (iTry == 2) ? cFloor.IsFree(sNext) : cFloor.CanStand(sNext);
+						iWrongReached += (bOn != cFloor.IsReached(sNext)) ? 1 : 0;
+					}
+				}
+			}
+			iWrongNearest += (abs(sFound.x - sNear.x) + abs(sFound.y - sNear.y) != iLeast) ? 1 : 0;
+		}
+	}
+	AssertTrue(iRooms > 100);
+	AssertInt(0, iWrongStand);
+	AssertInt(0, iWrongNearest);
+	AssertInt(0, iWrongReached);
+	AssertTrue(iReached > 100000);
+	cFloor.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's reached past something that's just been put is what's found by walking
 // the whole room again, whether or not that's cut some of it off.
 //
@@ -571,6 +680,7 @@ void TestRoomFurnisher(void)
 	TestBedPlaces();
 	TestRoomFloorPut();
 	TestRoomFloorReach();
+	TestRoomFloorEverywhere();
 	TestRoomFloorReachPast();
 	TestRoomFurnisherBeds();
 	TestRoomFurnisherWays();

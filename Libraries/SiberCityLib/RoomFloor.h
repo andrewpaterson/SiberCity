@@ -54,8 +54,7 @@ protected:
 	CArrayTemplate<uint8>		mauiReached;	//Or for a way, 1 + the ECitySide that each was come to from.
 	CArrayTemplate<uint8>		mauiKept;		//What was reached when that was last kept.
 	CArrayTemplate<SInt32Vec2>	masDoors;
-	CArrayTemplate<SInt32Vec2>	masQueue;		//A way's places,
-	CArrayTemplate<uint32>		mauiQueue;		//and the cells Reach has got to, by where they are in mauiFilled.
+	CArrayTemplate<SInt32Vec2>	masQueue;
 	CArrayTemplate<uint32>		amauiFound[SQUEEZE_COST + 1];
 	SInt32Vec2					msAvoided;		//What a way isn't to go within miAvoided of, if that isn't 0.
 	int32						miAvoided;
@@ -92,6 +91,7 @@ public:
 protected:
 	void			LoadCells(SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	void			LoadCell(int32 x, int32 y);
+	bool			IsClear(const uint8* puiFilled) const;
 	bool			IsJoinedRound(size uiLost, SInt32Vec2 sCorner, SInt32Vec2 sEnd);
 	bool			SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	bool			IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
@@ -99,7 +99,6 @@ protected:
 	void			AddDoor(int32 x, int32 y, ECitySide eSide);
 	size			GetIndex(SInt32Vec2 sPlace) const;
 	bool			IsInside(SInt32Vec2 sPlace) const;
-	bool			IsWithinEdge(int32 x, int32 y) const;	//From msCorner.
 };
 
 

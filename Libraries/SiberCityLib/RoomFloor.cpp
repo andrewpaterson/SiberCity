@@ -59,7 +59,6 @@ void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 	mauiKept.Init();
 	masDoors.Init();
 	masQueue.Init();
-	mauiQueue.Init();
 }
 
 
@@ -75,7 +74,6 @@ void CRoomFloor::Kill(void)
 	{
 		amauiFound[i].Kill();
 	}
-	mauiQueue.Kill();
 	masQueue.Kill();
 	masDoors.Kill();
 	mauiKept.Kill();
@@ -98,9 +96,8 @@ size CRoomFloor::NumDoors(void) const { return masDoors.NumElements(); }
 SInt32Vec2 CRoomFloor::GetDoor(size uiDoor) { return *masDoors.Get(uiDoor); }
 size CRoomFloor::GetIndex(SInt32Vec2 sPlace) const { return (size)(sPlace.y - msCorner.y) * msSize.x + sPlace.x - msCorner.x; }
 bool CRoomFloor::IsInside(SInt32Vec2 sPlace) const { return (sPlace.x >= msCorner.x) && (sPlace.y >= msCorner.y) && (sPlace.x < msCorner.x + msSize.x) && (sPlace.y < msCorner.y + msSize.y); }
-bool CRoomFloor::IsWithinEdge(int32 x, int32 y) const { return (x > 0) && (y > 0) && (x < msSize.x - 1) && (y < msSize.y - 1); }
-bool CRoomFloor::IsFree(SInt32Vec2 sPlace) { return IsInside(sPlace) && (*mauiFilled.Get(GetIndex(sPlace)) != FLOOR_FILLED); }
-bool CRoomFloor::IsReached(SInt32Vec2 sPlace) { return IsInside(sPlace) && (*mauiReached.Get(GetIndex(sPlace)) != 0); }
+bool CRoomFloor::IsFree(SInt32Vec2 sPlace) { return IsInside(sPlace) && (mauiFilled.GetData()[GetIndex(sPlace)] != FLOOR_FILLED); }
+bool CRoomFloor::IsReached(SInt32Vec2 sPlace) { return IsInside(sPlace) && (mauiReached.GetData()[GetIndex(sPlace)] != 0); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -314,42 +311,45 @@ void CRoomFloor::AddDoor(int32 x, int32 y, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether nothing's in the way of any of the square of three that someone
-// standing in the middle of it takes up.  It isn't on the floor's edge.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsRoomAround(const uint8* puiCell, int32 iAcross)
+bool CRoomFloor::CanStand(SInt32Vec2 sPlace)
 {
-	const uint8*	puiRow;
-	int32			y;
+	int32	x;
+	int32	y;
 
-	for (y = -1; y <= 1; y++)
-	{
-		puiRow = puiCell + y * iAcross;
-		if ((puiRow[-1] == FLOOR_FILLED) || (puiRow[0] == FLOOR_FILLED) || (puiRow[1] == FLOOR_FILLED))
-		{
-			return false;
-		}
-	}
-	return true;
+	x = sPlace.x - msCorner.x;
+	y = sPlace.y - msCorner.y;
+	return (x > 0) && (y > 0) && (x < msSize.x - 1) && (y < msSize.y - 1) && IsClear(mauiFilled.GetData() + (size)y * msSize.x + x);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone on the floor's edge would be partly off it.
+// Whether there's room for someone in the middle of a square of three fine cells, all
+// of them inside what's loaded.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFloor::CanStand(SInt32Vec2 sPlace)
+bool CRoomFloor::IsClear(const uint8* puiFilled) const
 {
-	const uint8*	puiCell;
+	const uint8*	puiRow;
+	int32			y;
 
-	if (!IsWithinEdge(sPlace.x - msCorner.x, sPlace.y - msCorner.y))
+	if ((mpsRoom == NULL) && (*puiFilled != FLOOR_FREE))
 	{
 		return false;
 	}
-	puiCell = mauiFilled.Get(GetIndex(sPlace));
-	return ((mpsRoom != NULL) || (*puiCell == FLOOR_FREE)) && IsRoomAround(puiCell, msSize.x);
+	puiRow = puiFilled - msSize.x;
+	for (y = 0; y < 3; y++)
+	{
+		if ((puiRow[-1] == FLOOR_FILLED) || (puiRow[0] == FLOOR_FILLED) || (puiRow[1] == FLOOR_FILLED))
+		{
+			return false;
+		}
+		puiRow += msSize.x;
+	}
+	return true;
 }
 
 
@@ -361,20 +361,32 @@ bool CRoomFloor::CanStand(SInt32Vec2 sPlace)
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFloor::FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest, bool bReached)
 {
-	SInt32Vec2	sPlace;
-	int32		iBest;
-	int32		iFar;
-	int32		x;
-	int32		y;
+	SInt32Vec2		sPlace;
+	const uint8*	puiReached;
+	int32			iBest;
+	int32			iFar;
+	int32			iDown;
+	int32			x;
+	int32			y;
 
 	iBest = INT32_MAX;
 	for (y = 0; y < msSize.y; y++)
 	{
+		iDown = abs(msCorner.y + y - sNear.y);
+		if (iDown >= iBest)
+		{
+			continue;
+		}
+		puiReached = mauiReached.GetData() + (size)y * msSize.x;
 		for (x = 0; x < msSize.x; x++)
 		{
+			iFar = abs(msCorner.x + x - sNear.x) + iDown;
+			if (iFar >= iBest)
+			{
+				continue;
+			}
 			sPlace.Init(msCorner.x + x, msCorner.y + y);
-			iFar = abs(sPlace.x - sNear.x) + abs(sPlace.y - sNear.y);
-			if ((iFar < iBest) && (bReached ? IsReached(sPlace) : CanStand(sPlace)))
+			if (bReached ? (puiReached[x] != 0) : CanStand(sPlace))
 			{
 				iBest = iFar;
 				*psDest = sPlace;
@@ -454,68 +466,56 @@ void CRoomFloor::Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bTher
 //
 // Marks everywhere someone can walk to from a place, or squeeze to.
 //
-// A room is gone over again for every thing that's tried in it, which is most
-// of making a city, so the cells are gone through by where they are in the
-// arrays and not a place at a time.
-//
 //////////////////////////////////////////////////////////////////////////
 void CRoomFloor::Reach(SInt32Vec2 sFrom, bool bSqueeze)
 {
-	SInt32Vec2		asSteps[CS_Max];
 	const uint8*	puiFilled;
 	uint8*			puiReached;
-	uint32*			puiQueue;
-	uint32			uiCell;
-	size			uiNext;
+	SInt32Vec2*		psQueue;
+	SInt32Vec2		sPlace;
+	SInt32Vec2		sNext;
+	SInt32Vec2		asSteps[CS_Max];
 	size			uiQueued;
+	size			uiNext;
+	size			ui;
 	int32			iSide;
-	int32			x;
-	int32			y;
-	bool			bFree;
+	int32			iEdge;		//How near the edge of what's loaded they can be.
 
 	mauiReached.Zero();
+	masQueue.ReInit();
 	if (!(bSqueeze ? IsFree(sFrom) : CanStand(sFrom)))
 	{
 		return;
 	}
+
+	//Each is queued only once, and in here they're from the corner.
+	masQueue.AddNum(mauiReached.NumElements());
+	psQueue = masQueue.GetData();
+	puiFilled = mauiFilled.GetData();
+	puiReached = mauiReached.GetData();
+	iEdge = bSqueeze ? 0 : 1;
+	puiReached[GetIndex(sFrom)] = REACHED;
+	psQueue[0].Init(sFrom.x - msCorner.x, sFrom.y - msCorner.y);
+	uiQueued = 1;
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		asSteps[iSide] = GetSideStep((ECitySide)iSide);
 	}
-	mauiQueue.Resize(mauiFilled.NumElements());	//Each is queued once at most.
-	puiFilled = mauiFilled.GetData();
-	puiReached = mauiReached.GetData();
-	puiQueue = mauiQueue.GetData();
-	puiQueue[0] = (uint32)GetIndex(sFrom);
-	puiReached[puiQueue[0]] = 1;
-	uiQueued = 1;
-	for (uiNext = 0; uiNext < uiQueued; uiNext++)
+	for (ui = 0; ui < uiQueued; ui++)
 	{
+		sPlace = psQueue[ui];
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
-			x = (int32)(puiQueue[uiNext] % msSize.x) + asSteps[iSide].x;
-			y = (int32)(puiQueue[uiNext] / msSize.x) + asSteps[iSide].y;
-			if ((x < 0) || (y < 0) || (x >= msSize.x) || (y >= msSize.y))
+			sNext.Init(sPlace.x + asSteps[iSide].x, sPlace.y + asSteps[iSide].y);
+			if ((sNext.x < iEdge) || (sNext.y < iEdge) || (sNext.x >= msSize.x - iEdge) || (sNext.y >= msSize.y - iEdge))
 			{
 				continue;
 			}
-			uiCell = (uint32)(y * msSize.x + x);
-			if (puiReached[uiCell] != 0)
+			uiNext = (size)sNext.y * msSize.x + sNext.x;
+			if ((puiReached[uiNext] == 0) && (bSqueeze ? (puiFilled[uiNext] != FLOOR_FILLED) : IsClear(puiFilled + uiNext)))
 			{
-				continue;
-			}
-			if (bSqueeze)
-			{
-				bFree = puiFilled[uiCell] != FLOOR_FILLED;
-			}
-			else
-			{
-				bFree = IsWithinEdge(x, y) && ((mpsRoom != NULL) || (puiFilled[uiCell] == FLOOR_FREE)) && IsRoomAround(&puiFilled[uiCell], msSize.x);
-			}
-			if (bFree)
-			{
-				puiReached[uiCell] = 1;
-				puiQueue[uiQueued] = uiCell;
+				puiReached[uiNext] = REACHED;
+				psQueue[uiQueued] = sNext;
 				uiQueued++;
 			}
 		}
