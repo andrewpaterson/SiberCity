@@ -50,6 +50,8 @@ protected:
 	int32						miStorey;
 	SInt32Vec2					msCorner;		//Its north west, and
 	SInt32Vec2					msSize;			//how many fine cells it's across and deep, some of them other rooms'.
+	CArrayTemplate<uint64>		mauiPatterns;	//What's in the way in each pattern, by its turn and whether it's a room that's loaded, a bit for each fine cell.
+	CArrayTemplate<uint8>		mauiKnown;		//Which of those have been found.
 	CArrayTemplate<uint8>		mauiFilled;		//EFloorCell: filled if there's something on it, or it isn't the room's.
 	CArrayTemplate<uint8>		mauiReached;	//Or for a way, 1 + the ECitySide that each was come to from.
 	CArrayTemplate<uint8>		mauiKept;		//What was reached when that was last kept.
@@ -91,6 +93,7 @@ public:
 protected:
 	void			LoadCells(SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	void			LoadCell(int32 x, int32 y);
+	uint64			GetFilledIn(STurnedPattern sPattern);
 	bool			IsClear(const uint8* puiFilled) const;
 	bool			IsJoinedRound(size uiLost, SInt32Vec2 sCorner, SInt32Vec2 sEnd);
 	bool			SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo);

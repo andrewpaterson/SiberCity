@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/IntegerHelper.h"
 #include "SiberCityLib/AreaMovers.h"
@@ -467,6 +468,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	CArrayTemplate<uint32>	auiBefore;
 	Ptr<CCityArea>			pArea;
 	SVehiclePicture*		psPicture;
+	SVehiclePicture*		psBox;
 	SCityVehicle*			psVehicle;
 	SInt32Vec2				sCell;
 	int32					iKind;
@@ -505,6 +507,17 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 			}
 			AssertInt(0, iUnlike);
 			AssertTrue(iFar > (int32)psPicture->cColours.NumDrawn() / 2);
+
+			//A plain box is the same in every colour.
+			psBox = cPictures.Get((uint8)iKind, 0, (uint8)iHeading);
+			if (iKind >= VEHICLE_KINDS)
+			{
+				AssertInt(psBox->cColours.GetWidth(), psPicture->cColours.GetWidth());
+				AssertInt(psBox->cColours.GetHeight(), psPicture->cColours.GetHeight());
+				AssertInt(psBox->sCorner.x, psPicture->sCorner.x);
+				AssertInt(psBox->sCorner.y, psPicture->sCorner.y);
+				AssertInt(0, memcmp(psBox->cColours.GetRow(0), psPicture->cColours.GetRow(0), psBox->cColours.GetWidth() * psBox->cColours.GetHeight() * sizeof(ARGB32)));
+			}
 		}
 	}
 

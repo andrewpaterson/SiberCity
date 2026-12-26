@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
+#include <string.h>
 #include "FootPaths.h"
 
 
@@ -356,10 +357,7 @@ void CFootPaths::Measure(SInt32Vec2 sFrom)
 		return;
 	}
 	msMeasured = sFrom;
-	for (ui = 0; ui < mauiFar.NumElements(); ui++)
-	{
-		*mauiFar.Get(ui) = FOOT_FAR_NONE;
-	}
+	memset(mauiFar.GetData(), 0xff, mauiFar.NumElements() * sizeof(uint16));	//FOOT_FAR_NONE.
 	if (!IsWalkable(sFrom.x, sFrom.y))
 	{
 		return;

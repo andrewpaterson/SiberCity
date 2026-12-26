@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
+#include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/IntegerHelper.h"
 #include "CityLayout.h"
@@ -211,9 +212,17 @@ void CVehiclePictures::LoadWhole(const char* szDirectory, uint8 uiKind)
 				CutTurn(&cSheet, psPicture, &cBox, sMiddle);
 				ColourVehicle(&psPicture->cColours, uiKind, uiColour);
 			}
-			if (psPicture->cColours.GetWidth() == 0)
+			if (psPicture->cColours.GetWidth() != 0)
+			{
+				continue;
+			}
+			if (uiColour == 0)
 			{
 				DrawBox(psPicture, uiKind, (uint8)i);
+			}
+			else
+			{
+				CopyColours(uiKind, uiColour, (uint8)i);
 			}
 		}
 	}
@@ -272,6 +281,25 @@ void CVehiclePictures::AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading)
 	sFoot.x = (int32)floorf((fForwardY - fForwardX) * fBack * (float)CELL_HALF_WIDTH / (float)PATTERN_SIZE + 0.5f) - psPicture->sCorner.x;
 	sFoot.y = (int32)floorf((-fForwardX - fForwardY) * fBack * (float)CELL_HALF_HEIGHT / (float)PATTERN_SIZE + 0.5f) - TAXI_ROOF - psPicture->sCorner.y;
 	DrawTaxiSign(&psPicture->cColours, sFoot, fForwardX, fForwardY);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A box is the same in all of a kind's colours.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::CopyColours(uint8 uiKind, uint8 uiColour, uint8 uiHeading)
+{
+	SVehiclePicture*	psFrom;
+	SVehiclePicture*	psTo;
+
+	psFrom = &maaasPictures[uiKind][0][uiHeading];
+	psTo = &maaasPictures[uiKind][uiColour][uiHeading];
+	psTo->sCorner = psFrom->sCorner;
+	psTo->cColours.Kill();
+	psTo->cColours.Init(psFrom->cColours.GetWidth(), psFrom->cColours.GetHeight());
+	memcpy(psTo->cColours.GetRow(0), psFrom->cColours.GetRow(0), (size)psFrom->cColours.GetWidth() * psFrom->cColours.GetHeight() * sizeof(ARGB32));
 }
 
 
