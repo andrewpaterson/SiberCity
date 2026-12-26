@@ -269,6 +269,155 @@ static void TestRoomFloorPut(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many places on what's loaded aren't reached from one, or are and
+// shouldn't be, looked for here a place and a side at a time.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountWronglyReached(CRoomFloor* pcFloor, SInt32Vec2 sCorner, SInt32Vec2 sSize, SInt32Vec2 sFrom, bool bSqueeze)
+{
+	CArrayTemplate<SInt32Vec2>	asFound;
+	CArrayTemplate<uint8>		auiFound;
+	SInt32Vec2					sPlace;
+	size						ui;
+	uint8*						puiFound;
+	int32						iSide;
+	int32						iWrong;
+	int32						x;
+	int32						y;
+
+	pcFloor->Reach(sFrom, bSqueeze);
+	asFound.Init();
+	auiFound.Init();
+	auiFound.AddNum((size)sSize.x * sSize.y);
+	auiFound.Zero();
+	if (bSqueeze ? pcFloor->IsFree(sFrom) : pcFloor->CanStand(sFrom))
+	{
+		*auiFound.Get((size)(sFrom.y - sCorner.y) * sSize.x + sFrom.x - sCorner.x) = 1;
+		asFound.Add(&sFrom);
+	}
+	for (ui = 0; ui < asFound.NumElements(); ui++)
+	{
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sPlace = GetSideStep((ECitySide)iSide);
+			sPlace.Init(asFound.Get(ui)->x + sPlace.x, asFound.Get(ui)->y + sPlace.y);
+			if (bSqueeze ? pcFloor->IsFree(sPlace) : pcFloor->CanStand(sPlace))
+			{
+				puiFound = auiFound.Get((size)(sPlace.y - sCorner.y) * sSize.x + sPlace.x - sCorner.x);
+				if (*puiFound == 0)
+				{
+					*puiFound = 1;
+					asFound.Add(&sPlace);
+				}
+			}
+		}
+	}
+	iWrong = 0;
+	for (y = 0; y < sSize.y; y++)
+	{
+		for (x = 0; x < sSize.x; x++)
+		{
+			sPlace.Init(sCorner.x + x, sCorner.y + y);
+			iWrong += (pcFloor->IsReached(sPlace) == (*auiFound.Get((size)y * sSize.x + x) != 0)) ? 0 : 1;
+		}
+	}
+	auiFound.Kill();
+	asFound.Kill();
+	return iWrong;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone can stand where all nine places they take up are free, and what's
+// reached is what can be walked or squeezed to, in rooms and whole storeys.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomFloorReach(void)
+{
+	CCityMaker	cMaker;
+	CRoomFloor	cFloor;
+	SCityRoom*	psRoom;
+	CInt32Rect*	pcRect;
+	SInt32Vec2	sCorner;
+	SInt32Vec2	sSize;
+	SInt32Vec2	sPlace;
+	size		uiRoom;
+	size		uiLot;
+	int32		iRooms;
+	int32		iStoreys;
+	int32		iWrong;
+	int32		iUnlike;
+	int32		iFree;
+	int32		x;
+	int32		y;
+	int32		i;
+
+	cMaker.Init();
+	cMaker.Make(2, 128, 96);
+	cFloor.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	iRooms = 0;
+	iWrong = 0;
+	iUnlike = 0;
+	for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom += 5)
+	{
+		cFloor.Load(uiRoom);
+		if (cFloor.NumDoors() == 0)
+		{
+			continue;
+		}
+		psRoom = cMaker.mcRooms.GetRoom(uiRoom);
+		sCorner.Init(psRoom->uiX * PATTERN_SIZE, psRoom->uiY * PATTERN_SIZE);
+		sSize.Init(psRoom->uiWidth * PATTERN_SIZE, psRoom->uiDepth * PATTERN_SIZE);
+		for (y = -1; y <= sSize.y; y++)
+		{
+			for (x = -1; x <= sSize.x; x++)
+			{
+				iFree = 0;
+				for (i = 0; i < 9; i++)
+				{
+					sPlace.Init(sCorner.x + x + i % 3 - 1, sCorner.y + y + i / 3 - 1);
+					iFree += cFloor.IsFree(sPlace) ? 1 : 0;
+				}
+				sPlace.Init(sCorner.x + x, sCorner.y + y);
+				iUnlike += (cFloor.CanStand(sPlace) == (iFree == 9)) ? 0 : 1;
+			}
+		}
+		iWrong += CountWronglyReached(&cFloor, sCorner, sSize, cFloor.GetDoor(0), false);
+		iWrong += CountWronglyReached(&cFloor, sCorner, sSize, cFloor.GetDoor(0), true);
+		iRooms++;
+	}
+	AssertTrue(iRooms > 50);
+	AssertInt(0, iUnlike);
+	AssertInt(0, iWrong);
+
+	iStoreys = 0;
+	for (uiLot = 0; uiLot < cMaker.mcLayout.GetLots()->NumElements(); uiLot += 3)
+	{
+		pcRect = cMaker.mcRooms.GetRect(uiLot);
+		sCorner.Init(pcRect->GetLeft() * PATTERN_SIZE, pcRect->GetTop() * PATTERN_SIZE);
+		sSize.Init(pcRect->GetWidth() * PATTERN_SIZE, pcRect->GetHeight() * PATTERN_SIZE);
+		for (i = 0; i < 2; i++)
+		{
+			cFloor.LoadStorey(uiLot, i);
+			sPlace.Init(sCorner.x + sSize.x / 2, sCorner.y + sSize.y / 2);
+			if (cFloor.FindStand(sPlace, &sPlace))
+			{
+				iWrong += CountWronglyReached(&cFloor, sCorner, sSize, sPlace, false);
+				iWrong += CountWronglyReached(&cFloor, sCorner, sSize, sPlace, true);
+				iStoreys++;
+			}
+		}
+	}
+	AssertTrue(iStoreys > 5);
+	AssertInt(0, iWrong);
+	cFloor.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestBedPlaces(void)
@@ -289,6 +438,7 @@ void TestRoomFurnisher(void)
 
 	TestBedPlaces();
 	TestRoomFloorPut();
+	TestRoomFloorReach();
 	TestRoomFurnisherBeds();
 	TestRoomFurnisherWays();
 

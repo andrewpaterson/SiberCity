@@ -53,7 +53,8 @@ protected:
 	CArrayTemplate<uint8>		mauiFilled;		//EFloorCell: filled if there's something on it, or it isn't the room's.
 	CArrayTemplate<uint8>		mauiReached;	//Or for a way, 1 + the ECitySide that each was come to from.
 	CArrayTemplate<SInt32Vec2>	masDoors;
-	CArrayTemplate<SInt32Vec2>	masQueue;
+	CArrayTemplate<SInt32Vec2>	masQueue;		//A way's places,
+	CArrayTemplate<uint32>		mauiQueue;		//and the cells Reach has got to, by where they are in mauiFilled.
 	CArrayTemplate<uint32>		amauiFound[SQUEEZE_COST + 1];
 
 public:
@@ -89,6 +90,7 @@ protected:
 	void			AddDoor(int32 x, int32 y, ECitySide eSide);
 	size			GetIndex(SInt32Vec2 sPlace) const;
 	bool			IsInside(SInt32Vec2 sPlace) const;
+	bool			IsWithinEdge(int32 x, int32 y) const;	//From msCorner.
 };
 
 
