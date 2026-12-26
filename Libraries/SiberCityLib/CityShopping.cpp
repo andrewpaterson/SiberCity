@@ -49,6 +49,7 @@ void CCityBehaviour::NextMinute(void)
 	if (!mbRunningUp)
 	{
 		CountPassing();
+		CountInRooms();
 		if (muiMinute % 60 == 0)
 		{
 			mcLayers.PassHour();

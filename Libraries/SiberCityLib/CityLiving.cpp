@@ -124,6 +124,66 @@ void CCityBehaviour::CountPassing(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's awake, by the room they're in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::CountInRooms(void)
+{
+	SRoomCell*	psCell;
+	SInt32Vec2	sCell;
+	uint16		uiWho;
+	uint8		uiLeg;
+	uint8*		puiUp;
+
+	mauiUp.Zero();
+	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	{
+		uiLeg = mcWalkers.Get(uiWho)->uiLeg;
+		if (((uiLeg != WK_None) && (uiLeg != WK_Waiting) && (uiLeg != WK_Indoors)) || IsAsleep(uiWho))
+		{
+			continue;
+		}
+		sCell = GetPlaceCell(GetPlace(uiWho));
+		psCell = msParts.pcCity->mcRooms.GetCell(sCell.x, sCell.y, GetPlaceStorey(GetPlace(uiWho)));
+		if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE))
+		{
+			puiUp = mauiUp.Get(psCell->uiRoom);
+			*puiUp = (uint8)Lesser(*puiUp + 1, 255);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// While somebody's up in it.  The lights are always on in what's everybody's to walk through, and where there are only
+// machines that take coins.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsRoomLit(uint16 uiRoom)
+{
+	uint8	uiKind;
+
+	uiKind = msParts.pcCity->mcRooms.GetRoom(uiRoom)->uiKind;
+	switch (uiKind)
+	{
+	case RK_Corridor:
+	case RK_Lobby:
+	case RK_Core:
+	case RK_Passage:
+	case RK_Reception:
+	case RK_Laundrette:
+	case RK_Games:
+		return true;
+
+	default:
+		return *mauiUp.Get(uiRoom) != 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Indoors there's a door between them and the street, and the police don't go home for fear of it.
 //
 //////////////////////////////////////////////////////////////////////////

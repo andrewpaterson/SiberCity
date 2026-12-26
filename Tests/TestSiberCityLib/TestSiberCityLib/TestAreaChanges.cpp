@@ -136,7 +136,7 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 0, 1);
-	cChanges.Init(&pcMaker->mcGrid, &cStore);
+	cChanges.Init(&pcMaker->mcGrid, &cStore, &pcMaker->mcRooms);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 480, 320, BD_Max);
 
 	//The busiest of a few places.
@@ -173,17 +173,17 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	iTotal = 0;
 	for (iTick = 0; iTick < 1000; iTick++)
 	{
-		iTotal += cChanges.Draw(pArea->GetImage(), pSimulation->GetTraffic(), iTick);
+		iTotal += cChanges.Draw(pArea->GetImage(), &pSimulation, iTick);
 	}
 	AssertTrue(iTotal > 10);
-	AssertInt(0, cChanges.Draw(pArea->GetImage(), pSimulation->GetTraffic(), 999));
+	AssertInt(0, cChanges.Draw(pArea->GetImage(), &pSimulation, 999));
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiBefore) <= iPixels);
 	KeepColours(pArea->GetImage(), &auiEach);
 
 	AssertTrue(pArea->Show(sMiddle, CITY_LEVELS_MAX));
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	cChanges.Find(pArea);
-	cChanges.Draw(pArea->GetImage(), pSimulation->GetTraffic(), 999);
+	cChanges.Draw(pArea->GetImage(), &pSimulation, 999);
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiEach));
 
 	auiEach.Kill();

@@ -22,7 +22,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __AREA_CHANGES_H__
 #include "ChangingPictures.h"
 #include "CityArea.h"
-#include "CityTraffic.h"
+#include "CityRooms.h"
+#include "CitySimulation.h"
 
 
 //One picture in the area that changes, where it is and which of its pixels are seen.
@@ -32,6 +33,7 @@ struct SAreaChange
 	SInt32Vec2			sPlace;		//Its upper left on the area.
 	uint16				uiX;		//The game cell it's in.
 	uint16				uiY;
+	uint16				uiRoom;		//The room it's a window of, or CITY_NONE.
 	uint32				uiOwn;		//A number of its own, so that no two that are alike change together.
 	size				uiFirst;	//Of the pixels seen.
 	int32				iPixels;
@@ -39,28 +41,29 @@ struct SAreaChange
 };
 
 
-//What changes in an area and stays where it is: windows going on and off, signs, fans, screens and traffic lights.  These
+//What changes in an area and stays where it is: windows, lit while somebody's up in the room behind, signs, fans, screens and traffic lights.  These
 //are pixels of the area's own picture, changed in it when they're to be another colour, so whatever is drawn over them, as
 //those who walk and drive are (CAreaMovers), must be taken off first and put back after.
 class CAreaChanges
 {
 protected:
+	CCityRooms*					mpcRooms;
 	CChangingPictures			mcPictures;
 	CArrayTemplate<SAreaChange>	masChanges;
 	CArrayTemplate<uint16>		mauiPixels;		//Which of their pictures' pixels each has that are seen.
 
 public:
-	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore);
+	void			Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* pcRooms);
 	void			Kill(void);
 
 	void			Find(Ptr<CCityArea> pArea);
-	int32			Draw(Ptr<CImage> pImage, CCityTraffic* pcTraffic, int32 iTick);
+	int32			Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int32 iTick);
 
 	size			NumChanges(void) const;
 	SAreaChange*	GetChange(size uiChange);
 
 protected:
-	int32			GetFrame(SAreaChange* psChange, CCityTraffic* pcTraffic, int32 iTick);
+	int32			GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);
 };
 
 

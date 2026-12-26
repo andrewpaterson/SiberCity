@@ -120,6 +120,8 @@ public:
 	bool			HasWall(size uiPicture);
 	bool			HasFan(size uiPicture);
 	void			DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn);
+	EWindowLight	GetWindowLight(size uiPicture);
+	void			DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture);
 	size			NumFinished(void);
 	size			NumToPaint(void);
 	const char*		GetProblems(void);

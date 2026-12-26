@@ -321,6 +321,7 @@ void CFacades::Init(const char* szDirectory)
 	masGrounds.Init();
 	masInsides.Init();
 	masFans.Init();
+	masWindows.Init();
 	if (szDirectory != NULL)
 	{
 		AddSheets(szDirectory);
@@ -371,6 +372,7 @@ void CFacades::AddSheets(const char* szDirectory)
 //////////////////////////////////////////////////////////////////////////
 void CFacades::Kill(void)
 {
+	masWindows.Kill();
 	masFans.Kill();
 	masInsides.Kill();
 	masGrounds.Kill();
@@ -463,19 +465,36 @@ void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pcPainted)
 	SFinePattern	sPattern;
 	size			ui;
 	size			auiLevels[2];
+	size			aauiWindows[WF_Max][2];
+	size			aauiShops[WF_Max][2];
 	int32			iLevel;
 
+	memset(aauiWindows, 0xff, sizeof(aauiWindows));
+	memset(aauiShops, 0xff, sizeof(aauiShops));
 	for (ui = 0; ui < FACADE_SHEET_ACROSS * FACADE_SHEET_DOWN; ui++)
 	{
 		for (iLevel = 0; iLevel < 2; iLevel++)
 		{
 			MakeFacadePattern(&sPattern, uiStyle, &gasFacadeStoreys[ui], iLevel == 1);
 			auiLevels[iLevel] = AddFacade(&sPattern, pcPainted, GetSheetPlace(ui, iLevel == 1));
+			if (gasFacadeStoreys[ui].eOpening == WO_Window)
+			{
+				aauiWindows[gasFacadeStoreys[ui].eFront][iLevel] = auiLevels[iLevel];
+			}
+			else if ((gasFacadeStoreys[ui].eOpening == WO_Shop) && (auiLevels[iLevel] != SIZE_MAX))
+			{
+				aauiShops[gasFacadeStoreys[ui].eFront][iLevel] = auiLevels[iLevel];
+			}
 		}
 		if ((gasFacadeStoreys[ui].eFront == WF_Fan) && (auiLevels[0] != SIZE_MAX) && (auiLevels[1] != SIZE_MAX))
 		{
 			AddFan(uiStyle, auiLevels[0], auiLevels[1]);
 		}
+	}
+	for (iLevel = 0; iLevel < 2; iLevel++)
+	{
+		AddWindow(aauiWindows[WF_Lit][iLevel], aauiWindows[WF_Blind][iLevel], aauiWindows[WF_Dark][iLevel], false);
+		AddWindow(aauiShops[WF_Lit][iLevel], SIZE_MAX, aauiShops[WF_Dark][iLevel], true);
 	}
 }
 
@@ -578,6 +597,98 @@ bool CFacades::HasFan(const uint16* puiKinds)
 		}
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One level of a style's.  It's no use without a lit one and a dark one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::AddWindow(size uiLit, size uiBlind, size uiDark, bool bShop)
+{
+	SPaintedWindow*	psWindow;
+
+	if ((uiLit == SIZE_MAX) || (uiDark == SIZE_MAX))
+	{
+		return;
+	}
+	psWindow = masWindows.Add();
+	psWindow->uiLit = uiLit;
+	psWindow->uiBlind = uiBlind;
+	psWindow->uiDark = uiDark;
+	psWindow->bShop = bShop;
+	memcpy(psWindow->asLit, masFacades.Get(uiLit)->asPixels, sizeof(psWindow->asLit));
+	memcpy(psWindow->asBlind, masFacades.Get((uiBlind == SIZE_MAX) ? uiLit : uiBlind)->asPixels, sizeof(psWindow->asBlind));
+	memcpy(psWindow->asDark, masFacades.Get(uiDark)->asPixels, sizeof(psWindow->asDark));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a side has a window that's painted both ways, and which of them it is.
+//
+//////////////////////////////////////////////////////////////////////////
+EWindowLight CFacades::GetWindowLight(const uint16* puiKinds)
+{
+	const SFacade*	psFacade;
+	SPaintedWindow*	psWindow;
+	size			uiFacade;
+	size			ui;
+
+	psFacade = Find(puiKinds);
+	if (psFacade == NULL)
+	{
+		return WL_None;
+	}
+	uiFacade = (size)(psFacade - masFacades.GetData());
+	for (ui = 0; ui < masWindows.NumElements(); ui++)
+	{
+		psWindow = masWindows.Get(ui);
+		if (uiFacade == psWindow->uiDark)
+		{
+			return psWindow->bShop ? WL_ShopDark : WL_Dark;
+		}
+		if ((uiFacade == psWindow->uiLit) || (uiFacade == psWindow->uiBlind))
+		{
+			return psWindow->bShop ? WL_ShopLit : WL_Lit;
+		}
+	}
+	return WL_None;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Has every window on the walls that's lit dark and every dark one lit, or as they were painted, for walls drawn after it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::SwitchWindows(bool bSwitched)
+{
+	SPaintedWindow*	psWindow;
+	size			ui;
+
+	for (ui = 0; ui < masWindows.NumElements(); ui++)
+	{
+		psWindow = masWindows.Get(ui);
+		PaintWall(psWindow->uiLit, bSwitched ? psWindow->asDark : psWindow->asLit);
+		PaintWall(psWindow->uiBlind, bSwitched ? psWindow->asDark : psWindow->asBlind);
+		PaintWall(psWindow->uiDark, bSwitched ? psWindow->asLit : psWindow->asDark);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFacades::PaintWall(size uiFacade, const ARGB32* pasPixels)
+{
+	if (uiFacade != SIZE_MAX)
+	{
+		memcpy(masFacades.Get(uiFacade)->asPixels, pasPixels, sizeof(masFacades.Get(uiFacade)->asPixels));
+	}
 }
 
 

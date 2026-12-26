@@ -932,6 +932,40 @@ void CPictureStore::DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it has a window that's on a wall that's painted with a light behind it and without, and which it is.
+//
+//////////////////////////////////////////////////////////////////////////
+EWindowLight CPictureStore::GetWindowLight(size uiPicture)
+{
+	uint16			auiEast[PATTERN_SIZE * PATTERN_SIZE];
+	uint16			auiSouth[PATTERN_SIZE * PATTERN_SIZE];
+	EWindowLight	eLight;
+
+	if (masPictures.Get(uiPicture)->bFinished)
+	{
+		return WL_None;
+	}
+	GetSides(uiPicture, auiEast, auiSouth);
+	eLight = mcFacades.GetWindowLight(auiEast);
+	return (eLight != WL_None) ? eLight : mcFacades.GetWindowLight(auiSouth);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With its light out if it's lit, and lit if it isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture)
+{
+	mcFacades.SwitchWindows(true);
+	DrawGuideOf(pcDest, uiPicture);
+	mcFacades.SwitchWindows(false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How near what a picture shows is.  A finished one is taken to be of the
 // same shape as its guide.
 //

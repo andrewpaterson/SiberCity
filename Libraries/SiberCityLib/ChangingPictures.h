@@ -29,11 +29,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //What a picture has in it that changes.
+#define SHOP_FRAMES			4
+
+
 enum EPictureChange
 {
 	PC_None,
-	PC_Window,			//Frames: as it is, and dark.
-	PC_Shop,			//As it is, a little dimmer, and nearly out.
+	PC_Window,			//Frames: as it is, and dark, or lit if it's dark as it is.
+	PC_Shop,			//Lit, a little dimmer, and nearly out, and then dark if it's painted so as well.
 	PC_Fan,				//FAN_TURNS, a whole turn.
 	PC_Neon,			//As it is, out, and then with one more part of it lit in each.
 	PC_Screen,			//As it is, and then SCREEN_FRAMES of lines of text going up.
@@ -56,6 +59,7 @@ struct SChangingPicture
 	bool							bLookedAt;
 	EPictureChange					eChange;
 	int32							iFrames;
+	bool							bDark;			//A window or a shop's that's dark as it is.
 	int32							iLate;			//Ticks that every one of it is behind others that change like it.
 	CArrayTemplate<SChangingPixel>	asPixels;
 	CArrayTemplate<ARGB32>			asColours;		//A frame's after another's.
@@ -79,6 +83,7 @@ public:
 
 protected:
 	void				LookAt(SChangingPicture* psPicture, size uiPicture);
+	void				MakeWindow(SChangingPicture* psPicture, size uiPicture, EWindowLight eLight);
 	void				LookAtProp(SChangingPicture* psPicture, SPropPicture* psProp);
 	void				AddFrames(SChangingPicture* psPicture, CColourPicture* pacFrames, int32 iFrames);
 	void				MakeNeon(CColourPicture* pacFrames);

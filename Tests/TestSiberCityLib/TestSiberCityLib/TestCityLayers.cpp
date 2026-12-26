@@ -26,6 +26,7 @@
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
+#include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/HomeTables.h"
 #include "SiberCityLib/Props.h"
@@ -376,6 +377,61 @@ static void TestLivedIn(CCityMaker* pcCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many homes' rooms with windows are lit.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 CountLitRooms(CCityMaker* pcCity, int32 iMinute)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SRoomCell*				psCell;
+	SInt32Vec2				sCell;
+	uint32					uiLit;
+	uint16					uiWho;
+	size					ui;
+	int32					iWrong;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, iMinute, 3000);
+	pcPeople = pSimulation->GetBehaviour();
+	iWrong = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if ((pcPeople->GetWalkers()->Get(uiWho)->uiLeg == WK_None) && !pcPeople->IsAsleep(uiWho))
+		{
+			sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
+			psCell = pcCity->mcRooms.GetCell(sCell.x, sCell.y, GetPlaceStorey(pcPeople->GetPlace(uiWho)));
+			iWrong += ((psCell != NULL) && (psCell->uiRoom != CITY_NONE) && !pcPeople->IsRoomLit(psCell->uiRoom)) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	uiLit = 0;
+	for (ui = 0; ui < pcCity->mcRooms.NumRooms(); ui++)
+	{
+		uiLit += ((pcCity->mcRooms.GetRoom(ui)->uiKind >= RK_Hall) && (pcCity->mcRooms.GetRoom(ui)->uiKind <= RK_SharedKitchen) && pcPeople->IsRoomLit((uint16)ui)) ? 1 : 0;
+	}
+	return uiLit;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Few are up in the small hours, and most of the windows are dark.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWindows(CCityMaker* pcCity)
+{
+	uint32	uiNight;
+	uint32	uiEvening;
+
+	uiNight = CountLitRooms(pcCity, 3 * 60);
+	uiEvening = CountLitRooms(pcCity, 21 * 60);
+	AssertTrue(uiEvening > 100);
+	AssertTrue(uiNight * 3 < uiEvening);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -394,6 +450,7 @@ void TestCityLayers(void)
 	TestCrime(&cMaker);
 	TestSafety(&cMaker);
 	TestLivedIn(&cMaker);
+	TestWindows(&cMaker);
 	cMaker.Kill();
 
 	ImageChannelDescriptorKill();

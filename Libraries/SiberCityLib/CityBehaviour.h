@@ -108,6 +108,7 @@ protected:
 	SCityParts						msParts;
 	CCityWalkers					mcWalkers;
 	CCityLayers						mcLayers;
+	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint32>			mauiBeds;		//The spot each sleeps at, the same.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
@@ -138,6 +139,7 @@ public:
 	SItemShown*			GetLyingShown(size ui);
 	CCityWalkers*		GetWalkers(void);
 	CCityLayers*		GetLayers(void);
+	bool				IsRoomLit(uint16 uiRoom);
 	void				PutInRecords(void);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
@@ -186,6 +188,7 @@ protected:
 	bool				IsInStreet(uint16 uiWho);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);
+	void				CountInRooms(void);
 	void				PutPeopleInRecords(void);
 	void				PutTrafficInRecords(void);
 	void				CountOnLine(uint8 uiKind, uint8 uiSide);

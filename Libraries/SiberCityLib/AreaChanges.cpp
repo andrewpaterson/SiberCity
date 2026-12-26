@@ -70,8 +70,9 @@ uint32 GetOwnNumber(SAreaPicture* psShown)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaChanges::Init(CCityGrid* pcGrid, CPictureStore* pcStore)
+void CAreaChanges::Init(CCityGrid* pcGrid, CPictureStore* pcStore, CCityRooms* pcRooms)
 {
+	mpcRooms = pcRooms;
 	mcPictures.Init(pcStore, pcGrid->GetPropTable());
 	masChanges.Init();
 	mauiPixels.Init();
@@ -108,6 +109,7 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 	SAreaPicture*		psShown;
 	SChangingPicture*	psPicture;
 	SChangingPixel*		psPixel;
+	SRoomCell*			psCell;
 	SAreaChange			sChange;
 	uint16				uiPixel;
 	size				ui;
@@ -126,9 +128,11 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		sChange.sPlace = psShown->sPlace;
 		sChange.uiX = psShown->uiX;
 		sChange.uiY = psShown->uiY;
+		psCell = ((psPicture->eChange == PC_Window) || (psPicture->eChange == PC_Shop)) ? mpcRooms->GetCell(psShown->uiX, psShown->uiY, psShown->uiLevel / LEVELS_IN_STOREY) : NULL;
+		sChange.uiRoom = (psCell != NULL) ? psCell->uiRoom : CITY_NONE;
 		sChange.uiOwn = GetOwnNumber(psShown);
 		sChange.uiFirst = mauiPixels.NumElements();
-		sChange.iFrame = 0;
+		sChange.iFrame = ((psPicture->eChange == PC_Shop) && psPicture->bDark) ? SHOP_FRAMES - 1 : 0;
 		for (uiPixel = 0; uiPixel < psPicture->asPixels.NumElements(); uiPixel++)
 		{
 			psPixel = psPicture->asPixels.Get(uiPixel);
@@ -148,11 +152,11 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which frame it's on.  What's alike doesn't all behave alike: most
-// windows and signs never change.
+// Which frame it's on.  A window's lit by who's behind it.  What else is
+// alike doesn't all behave alike: most signs never change.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCityTraffic* pcTraffic, int32 iTick)
+int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick)
 {
 	ETrafficLight	eLight;
 	uint32			uiOwn;
@@ -167,11 +171,23 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCityTraffic* pcTraffic, int
 	switch (psChange->psPicture->eChange)
 	{
 	case PC_Window:
+		if (psChange->uiRoom != CITY_NONE)
+		{
+			return (pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) == psChange->psPicture->bDark) ? 1 : 0;
+		}
+		if (psChange->psPicture->bDark)
+		{
+			return 0;
+		}
 		iRound = WINDOW_ROUND + (int32)((uiOwn >> 4) % (3 * WINDOW_ROUND));
 		iAt = (iTick + iLate) % iRound;
 		return ((iSort < 5) && (iAt < iRound * (2 + iSort) / 10)) ? 1 : 0;
 
 	case PC_Shop:
+		if ((psChange->uiRoom != CITY_NONE) ? !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) : psChange->psPicture->bDark)
+		{
+			return psChange->psPicture->iFrames - 1;
+		}
 		if (iSort == 0)
 		{
 			iAt = (iTick + iLate) % (SHOP_ROUND + (int32)((uiOwn >> 5) % SHOP_ROUND));
@@ -212,7 +228,7 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCityTraffic* pcTraffic, int
 
 	case PC_TrafficLight:
 		//What's seen of one is what those who are going north see.
-		return pcTraffic->FindLight(psChange->uiX, psChange->uiY, CS_North, &eLight) ? 1 + eLight : 0;
+		return pcSimulation->GetTraffic()->FindLight(psChange->uiX, psChange->uiY, CS_North, &eLight) ? 1 + eLight : 0;
 
 	default:
 		return 0;
@@ -227,7 +243,7 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCityTraffic* pcTraffic, int
 // colours.  Returns how many of them there were.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCityTraffic* pcTraffic, int32 iTick)
+int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int32 iTick)
 {
 	CImageAccessor*		pcColour;
 	SAreaChange*		psChange;
@@ -246,7 +262,7 @@ int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCityTraffic* pcTraffic, int32 iTic
 	for (ui = 0; ui < masChanges.NumElements(); ui++)
 	{
 		psChange = masChanges.Get(ui);
-		iFrame = GetFrame(psChange, pcTraffic, iTick);
+		iFrame = GetFrame(psChange, pcSimulation, iTick);
 		if (iFrame == psChange->iFrame)
 		{
 			continue;

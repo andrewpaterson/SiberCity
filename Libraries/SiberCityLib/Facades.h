@@ -61,6 +61,30 @@ struct SPaintedFan
 };
 
 
+//A window of a style, or its shop's, with a light behind it, with a blind down before that, and without: which walls each
+//is, and how they were painted.
+struct SPaintedWindow
+{
+	size		uiLit;				//SIZE_MAX for any that's painted as another style's.
+	size		uiBlind;
+	size		uiDark;
+	bool		bShop;
+	ARGB32		asLit[FACADE_WIDTH * FACADE_HEIGHT];
+	ARGB32		asBlind[FACADE_WIDTH * FACADE_HEIGHT];
+	ARGB32		asDark[FACADE_WIDTH * FACADE_HEIGHT];
+};
+
+
+enum EWindowLight
+{
+	WL_None,		//There isn't a window.
+	WL_Lit,
+	WL_Dark,
+	WL_ShopLit,
+	WL_ShopDark,
+};
+
+
 //How the top of a kind is painted, over a whole game cell.  The corners outside the cell are the next cells', so that a
 //pixel is always there.
 struct SPaintedGround
@@ -95,6 +119,7 @@ protected:
 	CArrayTemplate<SPaintedGround>	masGrounds;
 	CArrayTemplate<SPaintedInside>	masInsides;
 	CArrayTemplate<SPaintedFan>		masFans;
+	CArrayTemplate<SPaintedWindow>	masWindows;		//A level of a storey each.
 	const ARGB32*					mpasLaid;		//Ground that's laid over muiLaidKind's own, or NULL.
 	uint16							muiLaidKind;
 
@@ -108,6 +133,8 @@ public:
 	size			NumGrounds(void) const;
 	bool			HasFan(const uint16* puiKinds);
 	void			TurnFans(int32 iTurn);
+	EWindowLight	GetWindowLight(const uint16* puiKinds);
+	void			SwitchWindows(bool bSwitched);
 	bool			GetGround(uint16 uiKind, int32 x, int32 y, ARGB32* psDest);
 	size			NumInsides(void) const;
 	bool			GetInside(uint16 uiKind, bool bUpper, int32 x, int32 y, ARGB32* psDest);
@@ -119,6 +146,8 @@ protected:
 	void			AddCliffSheet(ECliffKind eKind, CColourPicture* pcPainted);
 	size			AddFacade(const SFinePattern* psPattern, CColourPicture* pcPainted, SInt32Vec2 sPlace);
 	void			AddFan(uint8 uiStyle, size uiLower, size uiUpper);
+	void			AddWindow(size uiLit, size uiBlind, size uiDark, bool bShop);
+	void			PaintWall(size uiFacade, const ARGB32* pasPixels);
 	void			AddGrounds(const char* szDirectory);
 	void			AddInsides(const char* szDirectory);
 };

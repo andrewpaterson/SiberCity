@@ -77,6 +77,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	mpStepper = pStepper;
 	mcWalkers.Init();
 	mcLayers.Init();
+	mauiUp.Init();
 	masLooks.Init();
 	mauiBeds.Init();
 	masHolders.Init();
@@ -111,6 +112,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(SCityParts, msParts);
 	U_Unknown(CCityWalkers, mcWalkers);
 	U_Unknown(CCityLayers, mcLayers);
+	U_Unknown(CArrayTemplate<uint8>, mauiUp);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint32>, mauiBeds);
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
@@ -140,6 +142,7 @@ void CCityBehaviour::Free(void)
 	masHolders.Kill();
 	mauiBeds.Kill();
 	masLooks.Kill();
+	mauiUp.Kill();
 	mcLayers.Kill();
 	mcWalkers.Kill();
 	CPersonWorld::Free();
@@ -172,6 +175,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 {
 	mcWalkers.Init();
 	mcLayers.Init();
+	mauiUp.Init();
 	mauiArrived.Init();
 	masLying.Init();
 	mauiOpen.Init();
@@ -200,6 +204,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	SetParts(psParts);
 	FindOpen();
 	StartWalks();
+	CountInRooms();
 }
 
 
@@ -212,6 +217,9 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 {
 	msParts = *psParts;
 	mcLayers.Make(msParts.pcCity);
+	mauiUp.ReInit();
+	mauiUp.AddNum(msParts.pcCity->mcRooms.NumRooms());
+	mauiUp.Zero();
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
 }
 
@@ -1007,6 +1015,7 @@ void CCityBehaviour::Begin(uint16 uiMinute)
 	PassTime(RUN_UP_MINUTES);
 	mbRunningUp = false;
 	StartWalks();
+	CountInRooms();
 }
 
 

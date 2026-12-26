@@ -122,6 +122,7 @@ void CChangingPictures::Init(CPictureStore* pcStore, CPropTable* pcProps)
 		psPicture->eChange = PC_None;
 		psPicture->iFrames = 0;
 		psPicture->iLate = 0;
+		psPicture->bDark = false;
 		psPicture->asPixels.Init();
 		psPicture->asColours.Init();
 	}
@@ -186,6 +187,7 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 {
 	CColourPicture	acFrames[CHANGING_FRAMES_MOST];
 	CColourPicture*	pcColours;
+	EWindowLight	eLight;
 	ARGB32			sColour;
 	bool			bFan;
 	int32			iFrames;
@@ -205,6 +207,12 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 			iOrange += IsWindowLight(pcColours->Get(x, y)) ? 1 : 0;
 			iCyan += IsShopLight(pcColours->Get(x, y)) ? 1 : 0;
 		}
+	}
+	eLight = mpcStore->GetWindowLight(uiPicture);
+	if (eLight != WL_None)
+	{
+		MakeWindow(psPicture, uiPicture, eLight);
+		return;
 	}
 	bFan = mpcStore->HasFan(uiPicture);
 	if (!bFan && (iOrange < CHANGING_FEWEST) && (iCyan < CHANGING_FEWEST))
@@ -245,6 +253,60 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 	{
 		acFrames[i].Kill();
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that's painted with a light behind it and without.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeWindow(SChangingPicture* psPicture, size uiPicture, EWindowLight eLight)
+{
+	CColourPicture	acFrames[SHOP_FRAMES];
+	CColourPicture	cSwitched;
+	CColourPicture*	pcColours;
+	CColourPicture*	pcLit;
+	ARGB32			sColour;
+	int32			iFrames;
+	int32			i;
+	int32			x;
+	int32			y;
+
+	pcColours = mpcStore->GetColours(uiPicture);
+	cSwitched.Init();
+	mpcStore->DrawSwitchedWindow(&cSwitched, uiPicture);
+	psPicture->eChange = ((eLight == WL_Lit) || (eLight == WL_Dark)) ? PC_Window : PC_Shop;
+	psPicture->bDark = (eLight == WL_Dark) || (eLight == WL_ShopDark);
+	iFrames = (psPicture->eChange == PC_Window) ? 2 : SHOP_FRAMES;
+	pcLit = psPicture->bDark ? &cSwitched : pcColours;
+	for (i = 0; i < iFrames; i++)
+	{
+		acFrames[i].Init(pcColours->GetWidth(), pcColours->GetHeight());
+		if (psPicture->eChange == PC_Window)
+		{
+			acFrames[i].Draw((i == 0) ? pcColours : &cSwitched, 0, 0);
+			continue;
+		}
+		acFrames[i].Draw((i < SHOP_FRAMES - 1) ? pcLit : (psPicture->bDark ? pcColours : &cSwitched), 0, 0);
+		for (y = 0; ((i == 1) || (i == 2)) && (y < pcLit->GetHeight()); y++)
+		{
+			for (x = 0; x < pcLit->GetWidth(); x++)
+			{
+				sColour = pcLit->Get(x, y);
+				if (IsShopLight(sColour))
+				{
+					acFrames[i].Set(x, y, DimColour(sColour, (i == 1) ? 82 : 45));
+				}
+			}
+		}
+	}
+	AddFrames(psPicture, acFrames, iFrames);
+	for (i = 0; i < iFrames; i++)
+	{
+		acFrames[i].Kill();
+	}
+	cSwitched.Kill();
 }
 
 

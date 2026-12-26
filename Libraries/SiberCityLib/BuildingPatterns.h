@@ -136,6 +136,8 @@ enum EWallFront
 	WF_Fan,			//A cooling fan in its housing in place of the window.  A shop's is a shutter.
 	WF_Blind,		//Lit behind blinds.
 	WF_Pipe,		//No window, and a fat pipe going up.
+
+	WF_Max,
 };
 
 

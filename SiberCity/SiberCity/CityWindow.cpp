@@ -71,7 +71,7 @@ void CCityWindow::Init(void)
 	mcMaker.Init();
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, NULL);
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, NULL);
-	mcChanges.Init(&mcMaker.mcGrid, &mcStore);
+	mcChanges.Init(&mcMaker.mcGrid, &mcStore, &mcMaker.mcRooms);
 	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
 	msOffset.Init(0, 0);
 	msMarked.Init(-1, -1);
@@ -501,7 +501,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 void CCityWindow::ShowMovers(void)
 {
 	mcMovers.Erase(mpShown);
-	mcChanges.Draw(mpShown, mpSimulation->GetTraffic(), mpSimulation->GetTicks());
+	mcChanges.Draw(mpShown, &mpSimulation, mpSimulation->GetTicks());
 	mcMovers.Draw(mpShown, mpArea, &mpSimulation);
 	mpShown->Changed();
 	mpAreaCanvas->Invalidate();
@@ -532,7 +532,7 @@ void CCityWindow::MakeCity(void)
 		mpSimulation->Tick();
 	}
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
-	mcChanges.Init(&mcMaker.mcGrid, &mcStore);
+	mcChanges.Init(&mcMaker.mcGrid, &mcStore, &mcMaker.mcRooms);
 	Choose(BEHAVIOUR_NONE);
 	ShowArea();
 }
