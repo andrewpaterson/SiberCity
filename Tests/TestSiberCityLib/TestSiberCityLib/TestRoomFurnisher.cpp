@@ -65,7 +65,77 @@ static int32 CountBeds(CCityMaker* pcMaker, SCityHome* psHome)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every home has somewhere to sleep for all who live there.
+// Whether there's another like it within a game cell along the way it's turned from, facing the same way.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsInLine(CCityGrid* pcGrid, int32 x, int32 y, SCityProp* psProp)
+{
+	SCityProp*	psOther;
+	size		uiProps;
+	int32		iTurn;
+	int32		iAlong;
+	int32		iBack;
+	int32		i;
+	bool		bUpright;	//The line goes north and south.
+
+	iTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
+	bUpright = (iTurn & 1) != 0;
+	for (i = -1; i <= 1; i++)
+	{
+		for (uiProps = pcGrid->GetProps(x + (bUpright ? 0 : i), y + (bUpright ? i : 0), &psOther); uiProps > 0; uiProps--)
+		{
+			iAlong = i * PATTERN_SIZE + ((psOther->uiPlace >> (bUpright ? PROP_PLACE_Y_SHIFT : 0)) & PROP_PLACE_MASK) - ((psProp->uiPlace >> (bUpright ? PROP_PLACE_Y_SHIFT : 0)) & PROP_PLACE_MASK);
+			iBack = ((psOther->uiPlace >> (bUpright ? 0 : PROP_PLACE_Y_SHIFT)) & PROP_PLACE_MASK) - ((psProp->uiPlace >> (bUpright ? 0 : PROP_PLACE_Y_SHIFT)) & PROP_PLACE_MASK);
+			if ((psOther->uiProp == psProp->uiProp) && (psOther->uiLevel == psProp->uiLevel) && (psOther->uiPlace >> PROP_TURN_SHIFT == iTurn) && (iAlong != 0) && (abs(iAlong) <= PATTERN_SIZE + 1) && (abs(iBack) <= 1))
+			{
+				return true;
+			}
+			psOther++;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Most of what there are many of is next to another like it, but not all.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertInLines(CCityMaker* pcMaker, uint16 uiProp, int32 iPercent)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		iAll;
+	int32		iInLine;
+	int32		x;
+	int32		y;
+
+	iAll = 0;
+	iInLine = 0;
+	for (y = 1; y < pcMaker->mcGrid.GetDepth() - 1; y++)
+	{
+		for (x = 1; x < pcMaker->mcGrid.GetWidth() - 1; x++)
+		{
+			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			{
+				if (psProp->uiProp == uiProp)
+				{
+					iAll++;
+					iInLine += IsInLine(&pcMaker->mcGrid, x, y, psProp) ? 1 : 0;
+				}
+				psProp++;
+			}
+		}
+	}
+	AssertTrue(iAll >= 8);
+	AssertTrue(iInLine * 100 > iAll * iPercent);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every home has somewhere to sleep for all who live there, and what stands in a room is in some order.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestRoomFurnisherBeds(void)
@@ -90,6 +160,10 @@ static void TestRoomFurnisherBeds(void)
 	}
 	AssertInt(0, iShort);
 	AssertInt(0, iNone);
+	AssertInLines(&cMaker, PR_GameCabinet, 85);
+	AssertInLines(&cMaker, PR_RobotArm, 60);
+	AssertInLines(&cMaker, PR_Conveyor, 80);
+	AssertInLines(&cMaker, PR_AssemblyBench, 80);
 	cMaker.Kill();
 }
 

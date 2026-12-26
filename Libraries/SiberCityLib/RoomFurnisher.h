@@ -27,7 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //How a thing is put in a room.
 enum EFurnishing
 {
-	FU_Wall,		//Its back to a wall.
+	FU_Wall,		//Its back to a wall.  If there are to be more than one they're FU_Line, but for what's best spread about.
 	FU_Corner,		//The same, and in a corner if there's one free.
 	FU_Beside,		//The same, and next to the last thing that was put, as a cooker is to a sink.
 	FU_Opposite,	//The same, facing the last thing: a television and a sofa.
@@ -39,6 +39,8 @@ enum EFurnishing
 	FU_Rows,		//In rows across the room, uiMost of 100 of the places there are.
 	FU_DeskRows,	//The same, with a seat to each.
 	FU_Ahead,		//Its back to the wall that those sat in the rows look to.
+	FU_Line,		//Its back to a wall, in a line with the others like it: evenly spaced, with a gap now and then.
+	FU_AtBed,		//Its back to a wall and next to a bed, one to each.
 };
 
 
@@ -92,6 +94,8 @@ protected:
 	SFurnished						masAt[4];		//The last of them that isn't a seat, a game cell of it each,
 	int32							miAt;			//and how many of those it has.
 	CArrayTemplate<SFurnishPlace>	masPlaces;		//Where the next may go, the best first.
+	int32							miLine;			//Which of the room's things the next in a line goes on from, or -1 to begin one,
+	int32							miLineStep;		//and how many fine cells along it's best.
 	size							muiThings;		//All that have been put.
 
 public:
@@ -112,6 +116,8 @@ protected:
 	bool			PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32 iAlong = 0);
 	void			KeepLast(uint16 uiProp);
 	void			PutRows(uint16 uiProp, int32 iShare, bool bDesks);
+	void			PutRowCell(uint16 uiProp, int32 x, int32 y, uint8 uiTurn, bool bDesks);
+	bool			IsStretchFree(uint16 uiProp, SInt32Vec2 sFrom, uint8 uiTurn);
 	uint8			GetRowTurn(SCityRoom* psRoom);
 
 	void			FindPlaces(uint16 uiProp, EFurnishing eHow);
@@ -119,6 +125,9 @@ protected:
 	void			FindMiddlePlaces(uint16 uiProp, int32 x, int32 y);
 	void			AddPlace(SInt32Vec2 sCorner, uint8 uiTurn, int32 iWorth);
 	int32			GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorner, uint8 uiTurn);
+	int32			GetLineWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn);
+	int32			GetBedsideWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn);
+	SFurnished*		FindLast(uint16 uiProp);
 	bool			TryPlace(uint16 uiProp, bool bUsed, SFurnishPlace* psPlace);
 	void			Mark(SFurnished* psThing, bool bThere);
 	bool			CanFit(SFurnished* psThing);

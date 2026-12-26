@@ -33,6 +33,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WALK_BY				3		//Fine cells: a gap wide enough to walk through.
 #define KNEE_ROOM			1		//The same, between a booth's bench and its table.
 #define WORTH_BY_CHANCE		60
+#define WORTH_OF_LINE		300		//Going on with a line, before how far along it is: more than any other wall can be.
+#define LINE_GAP_CHANCE		10		//Of 100, that one's left out of a line.
+#define ROW_GAP_CHANCE		6		//The same, of a row.
+#define ROW_STRETCH			(ROW_AISLE - 1)	//Game cells of a row between one way through it and the next.
 
 
 //In the order that they're put.
@@ -648,8 +652,8 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_Evidence,	0,	PR_CardIndex,	FU_Wall,	70,	0,	1,	0},
 	{RK_Ward,	0,	PR_NursesStation,	FU_Manned,	100,	16,	1,	0},
 	{RK_Ward,	0,	PR_HospitalBed,	FU_Wall,	100,	0,	9,	4},
-	{RK_Ward,	0,	PR_PatientMonitor,	FU_Wall,	100,	0,	4,	8},
-	{RK_Ward,	0,	PR_DripStand,	FU_Wall,	100,	0,	5,	7},
+	{RK_Ward,	0,	PR_PatientMonitor,	FU_AtBed,	100,	0,	4,	8},
+	{RK_Ward,	0,	PR_DripStand,	FU_AtBed,	100,	0,	5,	7},
 	{RK_Ward,	0,	PR_WardScreen,	FU_Middle,	100,	10,	3,	12},
 	{RK_Ward,	0,	PR_LinenTrolley,	FU_Wall,	100,	0,	1,	0},
 	{RK_Ward,	0,	PR_WashBasin,	FU_Wall,	100,	0,	1,	0},
@@ -883,6 +887,30 @@ static bool IsUsedInFront(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What there may be several of along the walls of a room but not side by side.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsSpreadOut(uint16 uiProp)
+{
+	return (uiProp == PR_FireHose) || (uiProp == PR_WallClock) || (uiProp == PR_WallTelephone) || (uiProp == PR_WaterCooler) || (uiProp == PR_MovingBoxes) || (uiProp == PR_StackedSets) ||
+		(uiProp == PR_WeldingScreen) || (uiProp == PR_HotPlate) || (uiProp == PR_AirCompressor);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far apart things are in a line of them.  A place is in one game cell, so there are two in each if they're narrow.
+// A bed has room beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetLineStep(uint16 uiProp, int32 iWidth)
+{
+	return ((iWidth > PATTERN_SIZE / 2) || (GetBedPlaces(uiProp) > 0) || (uiProp == PR_HospitalBed) || (uiProp == PR_TreatmentCouch)) ? PATTERN_SIZE : PATTERN_SIZE / 2;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What stands out in a room and has a chair to its front.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -932,6 +960,8 @@ void CRoomFurnisher::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 	mcRandom.Init(1);
 	masThings.Init();
 	masPlaces.Init();
+	miLine = -1;
+	miLineStep = PATTERN_SIZE;
 	muiThings = 0;
 }
 
@@ -1092,9 +1122,10 @@ uint8 CRoomFurnisher::GetHomeKind(SCityRoom* psRoom)
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::PutKind(const SFurnishing* psKind)
 {
-	int32	iCells;
-	int32	iMost;
-	int32	i;
+	EFurnishing		eHow;
+	int32			iCells;
+	int32			iMost;
+	int32			i;
 
 	iCells = mcFloor.GetRoom()->uiCells;
 	if ((iCells < psKind->uiLeast) || (mcRandom.Next(0, 99) >= psKind->uiChance))
@@ -1112,8 +1143,11 @@ void CRoomFurnisher::PutKind(const SFurnishing* psKind)
 		PutRows(psKind->uiProp, psKind->uiMost, psKind->eHow == FU_DeskRows);
 		return;
 	}
-	for (i = 0; (i < iMost) && PutOne(psKind->uiProp, psKind->eHow, IsUsed(psKind->uiProp)); i++)
+	eHow = ((iMost > 1) && (((psKind->eHow == FU_Wall) && !IsSpreadOut(psKind->uiProp)) || (psKind->uiProp == PR_Shower))) ? FU_Line : psKind->eHow;
+	miLine = -1;
+	for (i = 0; (i < iMost) && PutOne(psKind->uiProp, eHow, IsUsed(psKind->uiProp)); i++)
 	{
+		miLine = (int32)masThings.NumElements() - 1;
 		if ((psKind->uiProp == PR_GuardDesk) || (psKind->uiProp == PR_EmploymentCounter))
 		{
 			PutSeats(PR_SwivelChair, 1, true);
@@ -1139,6 +1173,7 @@ int32 CRoomFurnisher::PutBeds(int32 iBeds)
 	psRoom = mcFloor.GetRoom();
 	uiHome = mpcRooms->GetHome(psRoom->uiHome)->uiKind;
 	iPut = 0;
+	miLine = -1;
 	bMore = true;
 	while (bMore && (iPut < iBeds))
 	{
@@ -1170,6 +1205,8 @@ int32 CRoomFurnisher::PutBeds(int32 iBeds)
 		bMore = PutBed(uiProp) || ((iBeds - iPut >= 2) && PutBed(PR_BunkBed)) || PutBed(PR_SingleBed) || PutBed(PR_Mattress);
 		if (bMore)
 		{
+			miLine = (int32)masThings.NumElements() - 1;
+
 			//A bed that one has to themselves is only for one.
 			iPut += Lesser(GetBedPlaces(masThings.Tail()->uiProp), iBeds - iPut);
 		}
@@ -1180,9 +1217,10 @@ int32 CRoomFurnisher::PutBeds(int32 iBeds)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// They're in lines where a room's for nothing but sleeping many.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFurnisher::PutBed(uint16 uiProp) { return PutOne(uiProp, (uiProp == PR_SleepingPods) ? FU_Beside : FU_Corner, true); }
+bool CRoomFurnisher::PutBed(uint16 uiProp) { return PutOne(uiProp, ((mcFloor.GetRoom()->uiKind == RK_Pods) || (mcFloor.GetRoom()->uiKind == RK_Bunks)) ? FU_Line : FU_Corner, true); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1310,45 +1348,109 @@ uint8 CRoomFurnisher::GetRowTurn(SCityRoom* psRoom) { return (uint8)((psRoom->ui
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In every other row of the room, all facing the same way, with gaps to walk
-// through.  iShare of 100 of the places that are left have one, and a chair
-// with it if they're desks.
+// In every other row of the room, all facing the same way, with gaps to walk through.  iShare of 100 of the stretches
+// between the gaps that are left are filled with it, but for one now and then, and there's a chair to each if they're desks.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::PutRows(uint16 uiProp, int32 iShare, bool bDesks)
 {
-	SFurnishPlace	sPlace;
-	SCityRoom*		psRoom;
-	SInt32Vec2		sSize;
-	SInt32Vec2		sSpare;
-	int32			iRow;
-	int32			iAlong;
-	int32			x;
-	int32			y;
+	SCityRoom*	psRoom;
+	SInt32Vec2	sCell;
+	uint8		uiTurn;
+	bool		bAcross;	//The rows go east and west.
+	int32		iRow;
+	int32		iRows;
+	int32		iAlong;
+	int32		iLength;
+	int32		iFill;
+	int32		iOwed;		//Of 100 of a stretch.
 
 	psRoom = mcFloor.GetRoom();
-	sPlace.uiTurn = GetRowTurn(psRoom);
-	sPlace.iWorth = 0;
-	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[sPlace.uiTurn];
-	sSpare.Init((PATTERN_SIZE - sSize.x) / 2, (PATTERN_SIZE - sSize.y) / 2);
-	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	uiTurn = GetRowTurn(psRoom);
+	bAcross = uiTurn == CS_North;
+	iRows = bAcross ? psRoom->uiDepth : psRoom->uiWidth;
+	iLength = bAcross ? psRoom->uiWidth : psRoom->uiDepth;
+	iFill = (iShare == 100) ? 100 : (iShare * 100 / (100 - ROW_GAP_CHANCE));	//As many as if none were left out.
+	iOwed = mcRandom.Next(0, 99);
+	for (iRow = 1; iRow < iRows; iRow += 2)
 	{
-		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		for (iAlong = 0; iAlong < iLength; iAlong++)
 		{
-			iRow = (sPlace.uiTurn == CS_North) ? y - psRoom->uiY : x - psRoom->uiX;
-			iAlong = (sPlace.uiTurn == CS_North) ? x - psRoom->uiX : y - psRoom->uiY;
-			if (((iRow & 1) == 0) || (iAlong % ROW_AISLE == ROW_AISLE - 1) || !mcFloor.IsInRoom(x, y) || (mcRandom.Next(0, 99) >= iShare))
+			sCell.Init(psRoom->uiX + (bAcross ? iAlong : iRow), psRoom->uiY + (bAcross ? iRow : iAlong));
+			if ((iAlong % ROW_AISLE) == 0)
 			{
-				continue;
+				iOwed -= (iOwed >= 100) ? 100 : 0;
+				iOwed += IsStretchFree(uiProp, sCell, uiTurn) ? iFill : 0;
 			}
-			sPlace.sCorner.Init(x * PATTERN_SIZE + ((bDesks && (sPlace.uiTurn == CS_West)) ? 1 : sSpare.x), y * PATTERN_SIZE + ((bDesks && (sPlace.uiTurn == CS_North)) ? 1 : sSpare.y));
-			if (TryPlace(uiProp, IsUsed(uiProp), &sPlace))
+			if ((iOwed >= 100) && (iAlong % ROW_AISLE < ROW_STRETCH) && mcFloor.IsInRoom(sCell.x, sCell.y) && ((iShare == 100) || (mcRandom.Next(0, 99) >= ROW_GAP_CHANCE)))
 			{
-				KeepLast(uiProp);
-				if (bDesks)
-				{
-					PutSeats((uiProp == PR_SchoolDesk) ? PR_SteelChair : PR_SwivelChair, 1, false);
-				}
+				PutRowCell(uiProp, sCell.x, sCell.y, uiTurn, bDesks);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room for one anywhere in a stretch of a row from sFrom.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::IsStretchFree(uint16 uiProp, SInt32Vec2 sFrom, uint8 uiTurn)
+{
+	SInt32Vec2	sCell;
+	SInt32Vec2	sSize;
+	SInt32Vec2	sCorner;
+	int32		i;
+
+	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+	for (i = 0; i < ROW_STRETCH; i++)
+	{
+		sCell.Init(sFrom.x + ((uiTurn == CS_North) ? i : 0), sFrom.y + ((uiTurn == CS_North) ? 0 : i));
+		sCorner.Init(sCell.x * PATTERN_SIZE + (PATTERN_SIZE - sSize.x) / 2, sCell.y * PATTERN_SIZE + (PATTERN_SIZE - sSize.y) / 2);
+		if (mcFloor.IsInRoom(sCell.x, sCell.y) && mcFloor.CanPut(uiProp, uiTurn, sCorner))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In a game cell of a row: one, or two side by side of what an arcade's packed with.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::PutRowCell(uint16 uiProp, int32 x, int32 y, uint8 uiTurn, bool bDesks)
+{
+	SFurnishPlace	sPlace;
+	SInt32Vec2		sSize;
+	SInt32Vec2		sSpare;
+	int32			iStep;
+	int32			i;
+
+	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+	iStep = (uiProp == PR_GameCabinet) ? PATTERN_SIZE / 2 : PATTERN_SIZE;
+	sPlace.uiTurn = uiTurn;
+	sPlace.iWorth = 0;
+	for (i = 0; i < PATTERN_SIZE; i += iStep)
+	{
+		if (uiTurn == CS_North)
+		{
+			sSpare.Init(i + (iStep - sSize.x) / 2, bDesks ? 1 : (PATTERN_SIZE - sSize.y) / 2);
+		}
+		else
+		{
+			sSpare.Init(bDesks ? 1 : (PATTERN_SIZE - sSize.x) / 2, i + (iStep - sSize.y) / 2);
+		}
+		sPlace.sCorner.Init(x * PATTERN_SIZE + sSpare.x, y * PATTERN_SIZE + sSpare.y);
+		if (TryPlace(uiProp, IsUsed(uiProp), &sPlace))
+		{
+			KeepLast(uiProp);
+			if (bDesks)
+			{
+				PutSeats((uiProp == PR_SchoolDesk) ? PR_SteelChair : PR_SwivelChair, 1, false);
 			}
 		}
 	}
@@ -1392,6 +1494,7 @@ void CRoomFurnisher::FindPlaces(uint16 uiProp, EFurnishing eHow)
 
 	masPlaces.Kill();
 	masPlaces.Init();
+	miLineStep = GetLineStep(uiProp, mpcGrid->GetPropTable()->Get(uiProp)->asSizes[CS_North].x) * ((mcRandom.Next(0, 99) < LINE_GAP_CHANCE) ? 2 : 1);
 	if (eHow == FU_Before)
 	{
 		for (iTurn = 0; iTurn < CS_Max; iTurn++)
@@ -1429,7 +1532,7 @@ void CRoomFurnisher::FindPlaces(uint16 uiProp, EFurnishing eHow)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Along a wall of a game cell: at each end of it and in the middle.
+// Along a wall of a game cell: at each end of it and in the middle, or in a line where it's evenly spaced.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y, ECitySide eSide)
@@ -1443,6 +1546,8 @@ void CRoomFurnisher::FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, in
 	int32				iTo;
 	int32				i;
 	int32				iAlong;
+	int32				iWidth;
+	int32				iStep;
 
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	if (!IsWallAt(x, y, eSide) || (GetThingSize(uiProp, (uint8)eSide).x * GetThingSize(uiProp, (uint8)eSide).y > 1))
@@ -1453,11 +1558,17 @@ void CRoomFurnisher::FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, in
 	bUpright = (eSide == CS_East) || (eSide == CS_West);
 	iIn = (IsStripFilled(x, y, eSide) ? 1 : 0) + ((eHow == FU_Manned) ? BEHIND_COUNTER : 0);
 	iFrom = IsStripFilled(x, y, bUpright ? CS_North : CS_West) ? 1 : 0;
-	iTo = PATTERN_SIZE - (IsStripFilled(x, y, bUpright ? CS_South : CS_East) ? 1 : 0) - (bUpright ? sSize.y : sSize.x);
+	iWidth = bUpright ? sSize.y : sSize.x;
+	iStep = (iWidth > PATTERN_SIZE / 2) ? PATTERN_SIZE : PATTERN_SIZE / 2;
+	iTo = PATTERN_SIZE - (IsStripFilled(x, y, bUpright ? CS_South : CS_East) ? 1 : 0) - iWidth;
 	for (i = 0; (i < 3) && (iTo >= iFrom); i++)
 	{
 		iAlong = (i == 0) ? iFrom : ((i == 1) ? iTo : (iFrom + iTo) / 2);
-		if ((i > 0) && (iAlong == iFrom))
+		if (eHow == FU_Line)
+		{
+			iAlong = Lesser(Greater(i * iStep + (iStep - iWidth) / 2, iFrom), iTo);
+		}
+		if ((i > 0) && ((iAlong == iFrom) || ((eHow == FU_Line) && (i * iStep >= PATTERN_SIZE))))
 		{
 			continue;
 		}
@@ -1476,7 +1587,7 @@ void CRoomFurnisher::FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, in
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearer the middle of the room the better.
+// The nearer the middle of the room the better.  Those after the first of them are turned as it is and in line with it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, int32 x, int32 y)
@@ -1484,14 +1595,19 @@ void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, int32 x, int32 y)
 	const SPropShape*	psShape;
 	SCityRoom*			psRoom;
 	SInt32Vec2			sCorner;
+	SFurnished*			psLast;
 	int32				iTurn;
 	int32				iFar;
+	int32				iWorth;
+	int32				iX;
+	int32				iY;
 	bool				bOne;
 
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	psRoom = mcFloor.GetRoom();
 	bOne = GetThingSize(uiProp, 0).x * GetThingSize(uiProp, 0).y == 1;
 	iFar = abs((x * 2 + 1) - (psRoom->uiX * 2 + psRoom->uiWidth)) + abs((y * 2 + 1) - (psRoom->uiY * 2 + psRoom->uiDepth));
+	psLast = FindLast(uiProp);
 	for (iTurn = 0; iTurn < CS_Max; iTurn++)
 	{
 		//More than one game cell of it is where it's made to be.
@@ -1508,7 +1624,14 @@ void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, int32 x, int32 y)
 			}
 		}
 		sCorner.Init(x * PATTERN_SIZE + sCorner.x, y * PATTERN_SIZE + sCorner.y);
-		AddPlace(sCorner, (uint8)iTurn, mcRandom.Next(0, WORTH_BY_CHANCE - 1) - iFar * 20);
+		iWorth = mcRandom.Next(0, WORTH_BY_CHANCE - 1) - iFar * 20;
+		if (psLast != NULL)
+		{
+			iX = abs(x - (psLast->sCorner.x >> PATTERN_SHIFT));
+			iY = abs(y - (psLast->sCorner.y >> PATTERN_SHIFT));
+			iWorth = mcRandom.Next(0, WORTH_BY_CHANCE / 4) - iFar * 5 - (iX + iY) * 10 + ((iTurn == psLast->uiTurn) ? 120 : 0) + (((iX == 0) || (iY == 0)) ? 80 : 0);
+		}
+		AddPlace(sCorner, (uint8)iTurn, iWorth);
 	}
 }
 
@@ -1529,6 +1652,14 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 	int32				iWorth;
 	int32				iGap;
 
+	if ((eHow == FU_Line) && (miLine >= 0))
+	{
+		return GetLineWorth(uiProp, sCorner, uiTurn);
+	}
+	if (eHow == FU_AtBed)
+	{
+		return GetBedsideWorth(uiProp, sCorner, uiTurn);
+	}
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	sSize = psShape->asSizes[uiTurn];
 	bNear = (uiTurn == CS_East) || (uiTurn == CS_South);
@@ -1539,7 +1670,7 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 	sEnd.Init(sCorner.x + (((uiTurn & 1) == 0) ? -1 : 0), sCorner.y + (((uiTurn & 1) != 0) ? -1 : 0));
 	bNear = !mcFloor.IsFree(sEnd);
 	sEnd.Init(sCorner.x + (((uiTurn & 1) == 0) ? sSize.x : 0), sCorner.y + (((uiTurn & 1) != 0) ? sSize.y : 0));
-	iWorth += (bNear || !mcFloor.IsFree(sEnd)) ? ((eHow == FU_Corner) ? 80 : 20) : 0;
+	iWorth += (bNear || !mcFloor.IsFree(sEnd)) ? (((eHow == FU_Corner) || (eHow == FU_Line)) ? 80 : 20) : 0;
 	if (masThings.IsEmpty() || ((eHow != FU_Beside) && (eHow != FU_Opposite)))
 	{
 		return iWorth;
@@ -1556,6 +1687,119 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 		iWorth += 140 - iGap * 4;
 	}
 	return iWorth;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Next to the last of the line, as far along as they're spaced, then as near that as there is on the same wall.  After that
+// it's along another wall, from a corner if it can be.  What needs room beside it is only next to one if there's nowhere else.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomFurnisher::GetLineWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn)
+{
+	SFurnished*		psThing;
+	SInt32Vec2		sSize;
+	SInt32Vec2		sEnd;
+	size			ui;
+	int32			iAlong;
+	int32			iBack;
+	int32			iWorth;
+	bool			bUpright;	//The wall goes north and south.
+
+	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+	bUpright = (uiTurn & 1) != 0;
+	iWorth = mcRandom.Next(0, WORTH_BY_CHANCE / 4);
+	sEnd.Init(sCorner.x + (bUpright ? 0 : -1), sCorner.y + (bUpright ? -1 : 0));
+	iWorth += !mcFloor.IsFree(sEnd) ? 40 : 0;
+	sEnd.Init(sCorner.x + (bUpright ? 0 : sSize.x), sCorner.y + (bUpright ? sSize.y : 0));
+	iWorth += !mcFloor.IsFree(sEnd) ? 40 : 0;
+	for (ui = 0; ui < masThings.NumElements(); ui++)
+	{
+		//Those on the same wall have their backs to it, wherever it is in their game cells.
+		psThing = masThings.Get(ui);
+		if (psThing->uiTurn != uiTurn)
+		{
+			continue;
+		}
+		iBack = bUpright ? (sCorner.x - psThing->sCorner.x) : (sCorner.y - psThing->sCorner.y);
+		iBack += ((uiTurn == CS_East) ? sSize.x - psThing->sSize.x : 0) + ((uiTurn == CS_South) ? sSize.y - psThing->sSize.y : 0);
+		iAlong = bUpright ? abs(sCorner.y - psThing->sCorner.y) : abs(sCorner.x - psThing->sCorner.x);
+		if (abs(iBack) > 1)
+		{
+			continue;
+		}
+		if ((ui == (size)miLine) && (psThing->uiProp == uiProp))
+		{
+			iWorth = mcRandom.Next(0, 1) + WORTH_OF_LINE - abs(iAlong - miLineStep) * 4;
+		}
+		if ((psThing->uiProp == uiProp) && (iAlong < GetLineStep(uiProp, bUpright ? sSize.y : sSize.x) - 1))
+		{
+			return iWorth - 2 * WORTH_OF_LINE;
+		}
+	}
+	return iWorth;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Beside a bed that hasn't one yet.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomFurnisher::GetBedsideWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn)
+{
+	SFurnished*		psThing;
+	SFurnished*		psBed;
+	SInt32Vec2		sSize;
+	size			ui;
+	int32			iBed;
+	int32			iBest;
+	int32			iGap;
+	int32			iOther;		//From the bed to the nearest of what this is.
+
+	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+	iBest = 0;
+	for (ui = 0; ui < masThings.NumElements(); ui++)
+	{
+		psBed = masThings.Get(ui);
+		iGap = Greater(Greater(sCorner.x - psBed->sCorner.x - psBed->sSize.x, psBed->sCorner.x - sCorner.x - sSize.x), Greater(sCorner.y - psBed->sCorner.y - psBed->sSize.y, psBed->sCorner.y - sCorner.y - sSize.y));
+		if ((psBed->uiProp != PR_HospitalBed) || (psBed->uiTurn != uiTurn) || (iGap > PATTERN_SIZE / 2))
+		{
+			continue;
+		}
+		iOther = PATTERN_SIZE;
+		for (iBed = 0; iBed < (int32)masThings.NumElements(); iBed++)
+		{
+			psThing = masThings.Get(iBed);
+			if (psThing->uiProp == uiProp)
+			{
+				iOther = Lesser(iOther, Greater(abs(psThing->sCorner.x - psBed->sCorner.x), abs(psThing->sCorner.y - psBed->sCorner.y)));
+			}
+		}
+		iBest = Greater(iBest, 100 + iOther * 10 - iGap * 10);
+	}
+	return iBest + mcRandom.Next(0, 9);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The last of a prop that was put in the room, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+SFurnished* CRoomFurnisher::FindLast(uint16 uiProp)
+{
+	size	ui;
+
+	for (ui = masThings.NumElements(); ui > 0; ui--)
+	{
+		if (masThings.Get(ui - 1)->uiProp == uiProp)
+		{
+			return masThings.Get(ui - 1);
+		}
+	}
+	return NULL;
 }
 
 

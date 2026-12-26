@@ -907,6 +907,10 @@ What follows from the list (mine, agreed by you 2026-12-25):
   in its rooms.
   Built for works 2026-12-26: machines and conveyors stand in lines all one way, racking in rows with room for the
   forklift between, and desks in a school look to the teacher's. Seed 1 has about 133,000 things in its rooms.
+  Put in better order 2026-12-26, as you asked: several of a kind against a wall go on from each other in an even line,
+  with one left out now and then, and so do sleeping pods and bunks. A row is filled a stretch at a time with one kind,
+  arcade cabinets stand two to a game cell, things out in the middle are turned as the first of them is, and a hospital
+  bed has its own monitor and drip. Clocks, fire hoses, boxes and the like are still spread about. Seed 1 has 98 more beds.
 - B3. A game cell with a wall on a near side has no props now, as the floor and the wall are one picture and a prop
   would be drawn over the wall. Rooms make many more of those cells. Such a picture is cut into a back and a front, with
   nothing painted again. Built 2026-12-25 (`RoomParts`): the walls nearest whoever's looking are drawn again over what
