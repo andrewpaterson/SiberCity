@@ -292,14 +292,14 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, psOptions->iMinute);
 	cMovers.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
-	cChanges.Init(&pcMaker->mcGrid, pcStore);
+	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y, BD_Max);
 	bResult = pArea->Show(psOptions->sView, CITY_LEVELS_MAX);
 	cChanges.Find(pArea);
 	iFrame = 0;
 	do
 	{
-		cChanges.Draw(pArea->GetImage(), pSimulation->GetTraffic(), pSimulation->GetTicks());
+		cChanges.Draw(pArea->GetImage(), &pSimulation, pSimulation->GetTicks());
 		cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
