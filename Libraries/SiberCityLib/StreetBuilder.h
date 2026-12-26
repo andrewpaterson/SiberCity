@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __STREET_BUILDER_H__
 #define __STREET_BUILDER_H__
+#include "BusLines.h"
 #include "CityGrid.h"
 #include "CityLayout.h"
 
@@ -86,6 +87,7 @@ class CStreetBuilder
 protected:
 	CCityLayout*									mpcLayout;
 	CCityGrid*										mpcGrid;
+	CBusLines*										mpcBuses;	//NULL until there are any.
 	CHashMapTemplate<SStreetFeatures, STurnedPattern>	mcMade;
 
 public:
@@ -94,7 +96,7 @@ public:
 
 	void	Build(void);
 	void	GetFeatures(int32 x, int32 y, SStreetFeatures* psDest);
-	void	Park(void);
+	void	Park(CBusLines* pcBuses);
 	bool	IsParking(int32 x, int32 y, ECitySide eKerb);
 	uint8	GetParkedKind(int32 x, int32 y, ECitySide eKerb);
 

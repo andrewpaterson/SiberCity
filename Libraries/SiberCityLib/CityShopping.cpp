@@ -545,13 +545,14 @@ void CCityBehaviour::FillShop(SCityWork* psWork, CArrayTemplate<uint16>* pauiFre
 		for (ui = 0; ui < pauiFree->NumElements(); ui++)
 		{
 			iFar = abs(pasCells->Get(ui)->x - psLot->uiDoorX) + abs(pasCells->Get(ui)->y - psLot->uiDoorY);
+			iFar = GetFarByAny(*pauiFree->Get(ui), SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY), *pasCells->Get(ui), iFar * PATTERN_SIZE) / PATTERN_SIZE;
 			if (iFar < iBest)
 			{
 				iBest = iFar;
 				uiBest = ui;
 			}
 		}
-		if (iBest > WALK_TO_POST_MOST)
+		if (iBest > WAY_TO_POST_MOST)
 		{
 			return;
 		}

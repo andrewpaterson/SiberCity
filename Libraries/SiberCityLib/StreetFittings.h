@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __STREET_FITTINGS_H__
 #define __STREET_FITTINGS_H__
 #include "BuildingBuilder.h"
+#include "BusLines.h"
 #include "PropPlacer.h"
 #include "StreetBuilder.h"
 
@@ -51,16 +52,21 @@ protected:
 	CCityLayout*		mpcLayout;
 	CStreetBuilder*		mpcStreets;
 	CBuildingBuilder*	mpcBuildings;
+	CBusLines*			mpcBuses;
 	CCityGrid*			mpcGrid;
 	CPropPlacer			mcPlacer;
 
 public:
-	void			Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid);
+	void			Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CBusLines* pcBuses, CCityGrid* pcGrid);
 	void			Kill(void);
 
+	void			PutStops(void);
 	void			FitAll(void);
 
 protected:
+	bool			PutStopNear(size uiRun, SInt32Vec2 sMiddle, bool bShelter);
+	bool			CanStopAt(SInt32Vec2 sCell, ECitySide eSide);
+	bool			PutShelter(SInt32Vec2 sCell, ECitySide eSide);
 	void			FitPavement(int32 x, int32 y);
 	void			FitAlley(int32 x, int32 y);
 	void			StringWires(size uiRoad);
@@ -71,6 +77,7 @@ protected:
 	bool			DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb);
 	bool			PutOnPavement(int32 x, int32 y, ECitySide eBack, const SStreetFitting* psFitting);
 	bool			IsFree(int32 x, int32 y);
+	bool			IsEmpty(int32 x, int32 y);
 	bool			IsFaceSeen(ECitySide eBack);
 	bool			IsPlainWall(int32 x, int32 y, ECitySide eSide);
 	ECityDistrict	GetDistrict(int32 x, int32 y);

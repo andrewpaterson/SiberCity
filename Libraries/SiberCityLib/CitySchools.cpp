@@ -73,7 +73,7 @@ void CCityBehaviour::FindSchools(CArrayTemplate<SCitySchool>* pasSchools)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A desk of their own at the nearest that has one, if they could walk to it.  The way is measured from their home already.
+// A desk of their own at the nearest that has one, if they could get to it on foot or by bus.  The way is measured from their home already.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools)
@@ -89,12 +89,12 @@ void CCityBehaviour::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSch
 	int32					iBest;
 
 	psBest = NULL;
-	iBest = WALK_TO_POST_MOST + 1;
+	iBest = WAY_TO_POST_MOST + 1;
 	for (ui = 0; ui < pasSchools->NumElements(); ui++)
 	{
 		psSchool = pasSchools->Get(ui);
 		psLot = msParts.pcCity->mcRecords.GetLot(psSchool->uiLot);
-		iFar = msParts.pcPaths->GetMeasured(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+		iFar = GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		if ((iFar < iBest) && ((psSchool->uiArea == BEHAVIOUR_NONE) || (psSchool->uiDesk != HOME_SPOTS_NONE)))
 		{
 			iBest = iFar;
@@ -191,7 +191,7 @@ bool CCityBehaviour::GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest cot at a nursery that no baby has, if it could be walked to: its post, or BEHAVIOUR_NONE.
+// The nearest cot at a nursery that no baby has, if it's near enough: its post, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::FindCot(uint16 uiBaby)
@@ -205,7 +205,7 @@ uint16 CCityBehaviour::FindCot(uint16 uiBaby)
 	int32	iBest;
 
 	uiBest = BEHAVIOUR_NONE;
-	iBest = WALK_TO_POST_MOST + 1;
+	iBest = WAY_TO_POST_MOST + 1;
 	msParts.pcPaths->Measure(GetHomeCell(uiBaby));
 	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
 	{
@@ -216,7 +216,7 @@ uint16 CCityBehaviour::FindCot(uint16 uiBaby)
 			continue;
 		}
 		uiDoor = msParts.pcWays->GetDoorOf(psPost->sPlace);
-		iFar = (uiDoor != CITY_NONE) ? (int32)msParts.pcPaths->GetMeasured(msParts.pcWays->GetDoor(uiDoor)->sOutside) : INT32_MAX;
+		iFar = (uiDoor != CITY_NONE) ? GetFarFromHome(uiBaby, msParts.pcWays->GetDoor(uiDoor)->sOutside) : INT32_MAX;
 		if (iFar < iBest)
 		{
 			iBest = iFar;

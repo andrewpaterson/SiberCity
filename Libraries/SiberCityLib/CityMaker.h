@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_MAKER_H__
 #include "CityGrid.h"
 #include "CityLayout.h"
+#include "BusLines.h"
 #include "CityRecords.h"
 #include "GroundMaker.h"
 #include "PictureList.h"
@@ -38,6 +39,7 @@ public:
 	CCityGrid		mcGrid;
 	CPictureList	mcPictures;
 	CRoadGraph		mcRoads;
+	CBusLines		mcBuses;
 	CCityRooms		mcRooms;		//Of the buildings that are divided.
 	CCityRecords	mcRecords;		//What a simulation starts from.
 	uint32			muiSeed;

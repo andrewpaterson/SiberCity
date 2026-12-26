@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StdRandom.h"
 #include "BaseLib/Int32Vec2.h"
 #include "BaseLib/Int32Vec3.h"
+#include "BusRounds.h"
 #include "CityFormat.h"
 #include "FootPaths.h"
 
@@ -117,7 +118,10 @@ struct STrafficJunction
 	bool		bLights;
 	bool		bSlip;									//It's a slip road's, with no more of a crossing road than that.
 	int32		iLightsAt;								//How far ahead of the others' its lights are, in ticks.
+	int32		iMain;									//Ticks that the larger road's light is green for.
 	bool		bMainAlongX;							//Its larger road is, whose light is green for longer.
+	uint8		uiBuses;								//Whether buses are coming to it by that road, 1, and by the other, 2.
+	int32		iHeld;									//How long a light has stayed green for one.
 	uint16		aauiIn[CS_Max][TRAFFIC_LANES];			//The lanes on each side of it that come in, and that go out.
 	uint16		aauiOut[CS_Max][TRAFFIC_LANES];
 	uint16		auiVehicles[TRAFFIC_CROSSING_VEHICLES];	//Those let in, until their backs are out of it.
@@ -148,6 +152,10 @@ struct SCityVehicle
 	int32		iPace;
 	int32		iAside;			//How far to its lane's left it still is, while it moves over to it from another.
 	SInt32Vec3	sPlace;			//Its middle, on the road's surface.
+	uint16		uiLine;			//The bus line it's on, one way along it.  CITY_NONE if it goes where it likes.
+	uint16		uiCall;			//The stop it comes to next or stands at, in the line's order, or as many as there are.
+	int32		iStands;		//Ticks until it goes on from the stop, or comes back into the city.
+	int32		iStood;			//How long it has stood there.
 };
 
 
@@ -158,6 +166,8 @@ struct SCityVehicle
 //ever stops in a junction.  One that has waited long for a gap, as to turn right over the traffic coming the other way, is
 //let go first by those it's waiting for.  People ask before they step onto a crossing (CanCross), and don't get leave while a vehicle
 //has it.
+//
+//Buses go up and down their lines and stand at every stop.
 //
 //It only reads the city, and the same city always has the same traffic.
 class CCityTraffic
@@ -171,6 +181,7 @@ protected:
 	CArrayTemplate<SCityVehicle>		masVehicles;
 	CArrayTemplate<uint16>				mauiCrossings;	//By game cell: which junction's, and which of its sides, or CITY_NONE.
 	CArrayTemplate<uint16>				mauiNodes;		//Each road graph node's junction, or CITY_NONE.
+	CBusRounds							mcRounds;
 	int32								miTick;
 
 public:
@@ -184,6 +195,10 @@ public:
 	void				AddPerson(SInt32Vec2 sCell, SInt32Vec2 sGoing);
 	bool				IsOnCrossing(SInt32Vec2 sCell);
 	bool				CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+
+	uint16				FindBusAt(uint16 uiLine, uint16 uiCall);
+	void				HoldBus(uint16 uiBus);
+	CBusRounds*			GetRounds(void);
 
 	size				NumVehicles(void) const;
 	SCityVehicle*		GetVehicle(size uiVehicle);
@@ -205,6 +220,9 @@ protected:
 	uint16				GetCrossing(SInt32Vec2 sCell);
 	uint16				GetDrivableEdge(size uiNode, ECitySide eSide);
 	void				AddVehicles(size uiMost);
+	void				AddBuses(size uiMost);
+	void				LetBusesBy(void);
+	bool				IsClearAt(uint16 uiLane, int32 iAlong, uint8 uiKind);
 	void				AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
 	void				InsertVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
 	void				RemoveVehicle(SCityVehicle* psVehicle);
@@ -212,8 +230,12 @@ protected:
 	bool				MoveOver(SCityVehicle* psVehicle);
 	uint16				PickSlip(uint16 uiLane, int32 iAlong);
 	void				ComeIn(SCityVehicle* psVehicle);
+	void				ComeBack(SCityVehicle* psBus);
 	void				PickNext(SCityVehicle* psVehicle);
 
+	SBusCall*			GetNextCall(SCityVehicle* psVehicle);
+	void				StandAtStop(SCityVehicle* psBus);
+	void				ArriveAtStop(SCityVehicle* psBus);
 	void				Drive(SCityVehicle* psVehicle);
 	int32				GetRoom(SCityVehicle* psVehicle);
 	bool				AskToCross(SCityVehicle* psVehicle);

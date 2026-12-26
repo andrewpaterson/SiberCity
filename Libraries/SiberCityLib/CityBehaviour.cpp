@@ -49,8 +49,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WAGE_MOST				130
 #define POSTS_TO_VACANCY		25		//How many there are to each that nobody has, to begin with.
 #define AT_WORK_FAR				20		//Minutes from their post that someone's still at work.
-#define WALK_MINUTES_MOST		130		//From door to door, to work, for those who have some to begin with.
-#define WORK_OFFICE_FAR			180		//Minutes that they'd go to be found a post.
+#define WAY_MINUTES_MOST		180		//From door to door, to work, for those who have some to begin with.
+#define WORK_OFFICE_FAR			200		//Minutes that they'd go to be found a post.
 #define WORK_OFFICE_OPENS		(8 * 60 + 30)
 #define WORK_OFFICE_SHUTS		(16 * 60)
 
@@ -792,8 +792,8 @@ void CCityBehaviour::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, u
 			continue;
 		}
 		psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
-		iFar = (int32)msParts.pcPaths->GetMeasured(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
-		if (iFar > WALK_TO_POST_MOST * WORK_NEARER)
+		iFar = GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
+		if (iFar > WAY_TO_POST_MOST * WORK_NEARER)
 		{
 			continue;
 		}
@@ -804,7 +804,7 @@ void CCityBehaviour::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, u
 			iFar += iAmiss * WAGE_AMISS;
 			iFar = IsShortOfStaff(psWork) ? iFar / SHOPS_FIRST : iFar;
 		}
-		if ((iFar < iBest) && (GetDistance(uiWho, sDoor, GetInsideOf(psLot)) <= WALK_MINUTES_MOST))
+		if ((iFar < iBest) && (GetDistance(uiWho, sDoor, GetInsideOf(psLot)) <= WAY_MINUTES_MOST))
 		{
 			iBest = iFar;
 			uiBest = ui;
@@ -1149,8 +1149,8 @@ void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
 	uiDoor = msParts.pcWays->GetDoorOf(GetPost(uiPost)->sPlace);
 	sWork = (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetPlaceCell(GetPost(uiPost)->sPlace);
 	msParts.pcPaths->Measure(sHome);
-	iFar = msParts.pcPaths->GetMeasured(sWork) * WAY_WAITING * WAY_AS_RECKONED;
-	iReckoned = Greater((abs(sHome.x - sWork.x) + abs(sHome.y - sWork.y)) * WAY_LONGER, 1);
+	iFar = GetFarByAny(uiWho, sHome, sWork, msParts.pcPaths->GetMeasured(sWork) * PATTERN_SIZE * WAY_WAITING) * WAY_AS_RECKONED;
+	iReckoned = Greater(GetFarByAny(uiWho, sHome, sWork, (abs(sHome.x - sWork.x) + abs(sHome.y - sWork.y)) * PATTERN_SIZE * WAY_LONGER), 1);
 	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iFar / iReckoned, WAY_AS_RECKONED / 2), WAY_LONGEST);
 }
 
@@ -1207,14 +1207,14 @@ void CCityBehaviour::LearnWay(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Someone who's walking is wherever they've got to.  In the middle of a road they think of nothing but getting over
-// it.
+// it, and there's no getting off a bus between stops.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::TakeTurn(uint16 uiWho)
 {
 	if (mcWalkers.IsWalking(uiWho))
 	{
-		if (mcWalkers.IsCrossing(uiWho))
+		if (mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho))
 		{
 			PassMinute(uiWho);
 			return;
@@ -1295,6 +1295,35 @@ void CCityBehaviour::Follow(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Along the streets as fine cells of walking, that it's iWalk of on foot: less if there's a bus that's sooner.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk)
+{
+	int32	iTicks;
+
+	if ((msParts.pcRoutes == NULL) || (msParts.pcRoutes->GetRides() == NULL) || (abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y) < ROUTE_RIDE_FAR))
+	{
+		return iWalk;
+	}
+	iTicks = msParts.pcRoutes->GetRides()->GetTicks(sFrom, sTo);
+	return (iTicks != INT32_MAX) ? Lesser(iWalk, iTicks * mcWalkers.Get(uiWho)->uiPace / WALK_UNITS) : iWalk;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same in game cells, from their home, which the paths have been measured from already.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo)
+{
+	return GetFarByAny(uiWho, GetHomeCell(uiWho), sTo, (int32)msParts.pcPaths->GetMeasured(sTo) * PATTERN_SIZE) / PATTERN_SIZE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Minutes at the pace they walk at, reckoned and not looked for.  How long it is to where they work they know by now.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1336,12 +1365,12 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 		}
 		if (mbFromHome)
 		{
-			iFar += msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE * WAY_WAITING;
+			iFar += GetFarByAny(uiWho, sOne, sOther, msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE * WAY_WAITING);
 		}
 		else
 		{
 			uiPost = GetPerson(uiWho)->uiPost;
-			iStreets = (abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y)) * PATTERN_SIZE * WAY_LONGER;
+			iStreets = GetFarByAny(uiWho, sOne, sOther, (abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y)) * PATTERN_SIZE * WAY_LONGER);
 			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
 			{
 				iStreets = iStreets * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;

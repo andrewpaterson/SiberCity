@@ -25,6 +25,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_CHANCES		1200	//Added to what's asked of a place, so that no answer is the same as another's.
 #define PAVEMENT_EVERY		5		//Game cells from one place that may have something to the next.
 #define PASSING_ROOM		3		//Fine cells someone needs to walk past.
+#define STOP_TRIES			13		//Game cells either way from where a stop would best be.
+#define STOP_BUS_LONG		3
 #define STREET_TRIES		8
 #define DIG_LENGTH			4		//Game cells: a barrier at each end of two of trench.
 #define DIG_TRIES			16
@@ -50,7 +52,6 @@ static const SStreetFitting	gasPavementFittings[] =
 	{PR_NoodleBar,			FB_Either,	{2,		9,		7,		2,		4,			0}},
 	{PR_DumplingBar,		FB_Either,	{4,		10,		7,		0,		4,			2}},
 	{PR_Newsstand,			FB_Either,	{10,	10,		8,		4,		0,			0}},
-	{PR_BusShelter,			FB_Either,	{12,	10,		12,		12,		8,			10}},
 	{PR_TaxiPost,			FB_Kerb,		{8,		6,		2,		2,		0,			0}},
 	{PR_PhoneBooth,			FB_Kerb,		{8,		8,		10,		10,		4,			2}},
 	{PR_VendingMachine,		FB_Either,	{14,	22,		20,		8,		10,			4}},
@@ -86,15 +87,15 @@ static const SStreetFitting	gasAlleyFittings[] =
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All of these outlive it.  The ground has its heights and the buildings
-// have been fitted.
+// All of these outlive it.  The ground has its heights and the buildings are up.
 //
 //////////////////////////////////////////////////////////////////////////
-void CStreetFittings::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid)
+void CStreetFittings::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CBuildingBuilder* pcBuildings, CBusLines* pcBuses, CCityGrid* pcGrid)
 {
 	mpcLayout = pcLayout;
 	mpcStreets = pcStreets;
 	mpcBuildings = pcBuildings;
+	mpcBuses = pcBuses;
 	mpcGrid = pcGrid;
 	mcPlacer.Init(pcGrid);
 }
@@ -108,6 +109,7 @@ void CStreetFittings::Kill(void)
 {
 	mcPlacer.Kill();
 	mpcGrid = NULL;
+	mpcBuses = NULL;
 	mpcBuildings = NULL;
 	mpcStreets = NULL;
 	mpcLayout = NULL;
@@ -174,6 +176,145 @@ void CStreetFittings::FitAll(void)
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Beside the roads that buses go along, with a shelter wherever there's room for one.  Nothing's parked yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStreetFittings::PutStops(void)
+{
+	SInt32Vec2	sMiddle;
+	size		uiRun;
+	int32		i;
+
+	for (uiRun = 0; uiRun < mpcBuses->NumRuns(); uiRun++)
+	{
+		for (i = 0; i < mpcBuses->NumStopsWanted(uiRun); i++)
+		{
+			sMiddle = mpcBuses->GetStopAlong(uiRun, i);
+			if (!PutStopNear(uiRun, sMiddle, true))
+			{
+				PutStopNear(uiRun, sMiddle, false);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the kerb on the left of a road, as near as can be to a place in the middle of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::PutStopNear(size uiRun, SInt32Vec2 sMiddle, bool bShelter)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sLeft;
+	SInt32Vec2	sCell;
+	ECitySide	eSide;
+	int32		iAlong;
+	int32		i;
+
+	eSide = (ECitySide)mpcBuses->GetRun(uiRun)->uiSide;
+	sStep = GetSideStep(eSide);
+	sLeft = GetSideStep((ECitySide)((eSide + 3) & 3));
+	for (i = 0; i <= 2 * STOP_TRIES; i++)
+	{
+		iAlong = ((i % 2 == 0) ? 1 : -1) * ((i + 1) / 2);
+		sCell.Init(sMiddle.x + iAlong * sStep.x, sMiddle.y + iAlong * sStep.y);
+		while (mpcLayout->IsInside(sCell.x, sCell.y) && (mpcLayout->GetGround(sCell.x, sCell.y) <= CG_Street))
+		{
+			sCell.Init(sCell.x + sLeft.x, sCell.y + sLeft.y);
+		}
+		if (CanStopAt(sCell, eSide) && (!bShelter || PutShelter(sCell, eSide)))
+		{
+			mpcBuses->AddStop(uiRun, sCell);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a bus that goes that way can stand with its front door at a game cell of the pavement, clear of crossings,
+// and people can get on and off.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::CanStopAt(SInt32Vec2 sCell, ECitySide eSide)
+{
+	SStreetFeatures	sFeatures;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sKerb;
+	SInt32Vec2		sRoad;
+	ECitySide		eKerb;
+	int32			i;
+
+	eKerb = (ECitySide)((eSide + 1) & 3);
+	sStep = GetSideStep(eSide);
+	sKerb = GetSideStep(eKerb);
+	for (i = -1; i <= STOP_BUS_LONG; i++)
+	{
+		sRoad.Init(sCell.x - i * sStep.x + sKerb.x, sCell.y - i * sStep.y + sKerb.y);
+		if (!IsEmpty(sRoad.x, sRoad.y) || (mpcLayout->GetGround(sRoad.x, sRoad.y) > CG_Street))
+		{
+			return false;
+		}
+		mpcStreets->GetFeatures(sRoad.x, sRoad.y, &sFeatures);
+		if (sFeatures.uiLine == SL_Crossing)
+		{
+			return false;
+		}
+		if (i <= 0)
+		{
+			mpcStreets->GetFeatures(sCell.x - i * sStep.x, sCell.y - i * sStep.y, &sFeatures);
+			if (!IsEmpty(sCell.x - i * sStep.x, sCell.y - i * sStep.y) || (sFeatures.uiGround != CG_Pavement) || (sFeatures.uiKerbs != (1 << eKerb)) || (sFeatures.uiCorners != 0))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Behind where people get on, whichever way about lets its front be seen if there's room for it so.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
+{
+	static const SStreetFitting	sShelter = {PR_BusShelter, FB_Either, {1, 1, 1, 1, 1, 1}};
+	SInt32Vec2					sStep;
+	SInt32Vec2					sLeft;
+	SInt32Vec2					sPlace;
+	ECitySide					eKerb;
+	int32						iInland;
+	int32						iPass;
+	int32						iBack;
+	bool						bWall;
+
+	eKerb = (ECitySide)((eSide + 1) & 3);
+	sStep = GetSideStep(eSide);
+	sLeft = GetSideStep(GetOppositeSide(eKerb));
+	for (iInland = 0; mpcLayout->GetGround(sCell.x + (iInland + 1) * sLeft.x, sCell.y + (iInland + 1) * sLeft.y) == CG_Pavement; iInland++);
+	for (iPass = 0; iPass < 2; iPass++)
+	{
+		//Its place is its north west game cell's, and it's two long.
+		bWall = (iPass == 0) != IsFaceSeen(eKerb);
+		iBack = ((sStep.x > 0) || (sStep.y > 0)) ? 2 : 1;
+		sPlace.Init(sCell.x - iBack * sStep.x + (bWall ? iInland * sLeft.x : 0), sCell.y - iBack * sStep.y + (bWall ? iInland * sLeft.y : 0));
+		if (PutOnPavement(sPlace.x, sPlace.y, bWall ? GetOppositeSide(eKerb) : eKerb, &sShelter))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
@@ -286,16 +427,26 @@ bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, const SSt
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On level ground with nothing on it, whatever wires are over it.
+// On level ground with nothing on it, whatever wires are over it, and no bus stops there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CStreetFittings::IsFree(int32 x, int32 y)
 {
-	SCityProp*	psProp;
+	return mpcLayout->IsInside(x, y) && (mpcGrid->GetSlope(x, y) == SLOPE_FLAT) && IsEmpty(x, y);
+}
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nothing's on it, whatever its slope.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::IsEmpty(int32 x, int32 y)
+{
+	SCityProp*	psProp;
 	size		uiProps;
 
-	if (!mpcLayout->IsInside(x, y) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT))
+	if (!mpcLayout->IsInside(x, y) || mpcBuses->IsAtStop(SInt32Vec2(x, y)))
 	{
 		return false;
 	}
@@ -448,7 +599,7 @@ bool CStreetFittings::StringAt(int32 x, int32 y, ECitySide eKerb)
 		if (i % POLE_EVERY == 0)
 		{
 			mpcStreets->GetFeatures(x + i * sStep.x, y + i * sStep.y, &sFeatures);
-			if ((sFeatures.uiKerbs != (1 << eKerb)) || (sFeatures.uiDropped != 0) || (sFeatures.uiCorners != 0) ||
+			if ((sFeatures.uiKerbs != (1 << eKerb)) || (sFeatures.uiDropped != 0) || (sFeatures.uiCorners != 0) || mpcBuses->IsAtStop(SInt32Vec2(x + i * sStep.x, y + i * sStep.y)) ||
 				!mcPlacer.CanPut(x + i * sStep.x, y + i * sStep.y, iHeight, PR_WirePole, (uint8)eKerb))
 			{
 				return false;

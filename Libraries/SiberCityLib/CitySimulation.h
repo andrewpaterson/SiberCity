@@ -51,6 +51,7 @@ protected:
 	CFootPaths						mcPaths;		//These six aren't objects.
 	CIndoorWays						mcWays;
 	CCityRoutes						mcRoutes;
+	CCityRides 						mcRides;
 	CCityHomes						mcHomes;
 	CCityTraffic					mcTraffic;
 	CCityRailway					mcRailway;
@@ -75,6 +76,7 @@ public:
 	CCityRailway*	GetRailway(void);
 	CIndoorWays*	GetWays(void);
 	CCityRoutes*	GetRoutes(void);
+	CCityRides*	GetRides(void);
 	CCityHomes*		GetHomes(void);
 	CFootPaths*		GetPaths(void);
 	int32			GetTicks(void) const;

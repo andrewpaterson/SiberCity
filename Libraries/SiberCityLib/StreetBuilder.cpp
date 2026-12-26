@@ -203,6 +203,7 @@ void CStreetBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid)
 {
 	mpcLayout = pcLayout;
 	mpcGrid = pcGrid;
+	mpcBuses = NULL;
 	mcMade.Init();
 }
 
@@ -214,6 +215,7 @@ void CStreetBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid)
 void CStreetBuilder::Kill(void)
 {
 	mcMade.Kill();
+	mpcBuses = NULL;
 	mpcGrid = NULL;
 	mpcLayout = NULL;
 }
@@ -305,7 +307,7 @@ bool CStreetBuilder::IsParking(int32 x, int32 y, ECitySide eKerb)
 	SStreetFeatures	sFeatures;
 	SInt32Vec2		sStep;
 
-	if (mpcLayout->GetGround(x, y) != CG_Street)
+	if ((mpcLayout->GetGround(x, y) != CG_Street) || ((mpcBuses != NULL) && mpcBuses->IsAtStop(SInt32Vec2(x, y))))
 	{
 		return false;
 	}
@@ -352,7 +354,7 @@ uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 // kerb on its left.  Some streets have more than others.
 //
 //////////////////////////////////////////////////////////////////////////
-void CStreetBuilder::Park(void)
+void CStreetBuilder::Park(CBusLines* pcBuses)
 {
 	static const uint8	auiKinds[] = {0, 0, 0, 1, 1, 1, 2, 2, 3};
 	SInt32Vec2			sStep;
@@ -366,6 +368,7 @@ void CStreetBuilder::Park(void)
 	int32				x;
 	int32				y;
 
+	mpcBuses = pcBuses;
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)

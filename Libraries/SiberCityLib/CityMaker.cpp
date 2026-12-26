@@ -48,6 +48,7 @@ void CCityMaker::Init(void)
 	mcGrid.Init(0, 0, &mcPatterns);
 	mcPictures.Init();
 	mcRoads.Init();
+	mcBuses.Init();
 	mcRooms.Init(&mcLayout);
 	mcRecords.Init();
 	muiSeed = 0;
@@ -67,6 +68,7 @@ void CCityMaker::Kill(void)
 {
 	mcRecords.Kill();
 	mcRooms.Kill();
+	mcBuses.Kill();
 	mcRoads.Kill();
 	mcPictures.Kill();
 	mcGrid.Kill();
@@ -173,6 +175,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	mcGrid.Init(mcLayout.GetWidth(), mcLayout.GetDepth(), &mcPatterns);
 	mcPictures.Init();
 	mcRoads.Init();
+	mcBuses.Init();
 	mcRooms.Init(&mcLayout);
 	mcRecords.Init();
 	muiSeed = uiSeed;
@@ -199,7 +202,13 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	}
 	muiDoorsCutOff = cBuildings.PutSteps();
 	muiCrossingsBlocked = PutCrossings(&mcGrid, &mcRooms);
-	cStreets.Park();
+
+	mcRoads.Make(&mcLayout);
+	mcBuses.Plan(&mcLayout, &mcRoads);
+	cStreetFittings.Init(&mcLayout, &cStreets, &cBuildings, &mcBuses, &mcGrid);
+	cStreetFittings.PutStops();
+	mcBuses.Finish();
+	cStreets.Park(&mcBuses);
 	cParking.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
 	muiServiceVehicles = cParking.ParkAll();
 	cParking.Kill();
@@ -214,11 +223,9 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	cGroups.FitRoofs();
 	cGroups.FitGrounds();
 	cGroups.Kill();
-	cStreetFittings.Init(&mcLayout, &cStreets, &cBuildings, &mcGrid);
 	cStreetFittings.FitAll();
 	cStreetFittings.Kill();
 
-	mcRoads.Make(&mcLayout);
 	mcRecords.Make(&mcLayout, &cBuildings, &cGround, &mcRoads);
 	cGround.Kill();
 	cBuildings.Kill();

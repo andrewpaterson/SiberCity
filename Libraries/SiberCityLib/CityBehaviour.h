@@ -205,6 +205,8 @@ protected:
 	uint16				FindPost(uint16 uiWho) override;
 	bool				FindSeat(uint16 uiWho, SStepAt* psAt);
 	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
+	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo);
+	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	uint16				GetWorkArea(uint16 uiWho);
 	void				FindRound(uint16 uiWho, SStepAt* psAt);
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);

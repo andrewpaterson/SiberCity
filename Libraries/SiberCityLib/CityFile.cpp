@@ -472,6 +472,9 @@ void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker, CCityPeopleRecords
 	AddSection(psParts, CITY_SECTION_LINES, pcRecords->GetLines()->GetData(), sizeof(SCityLine), pcRecords->GetLines()->NumElements(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_STATIONS, pcRecords->GetStations()->GetData(), sizeof(SCityStation), pcRecords->GetStations()->NumElements(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_ROOMS, (pcMaker->mcRooms.NumRooms() > 0) ? pcMaker->mcRooms.GetRoom(0) : NULL, sizeof(SCityRoom), pcMaker->mcRooms.NumRooms(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BUS_STOPS, pcMaker->mcBuses.GetStops()->GetData(), sizeof(SCityBusStop), pcMaker->mcBuses.NumStops(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BUS_LINES, pcMaker->mcBuses.GetLines()->GetData(), sizeof(SCityBusLine), pcMaker->mcBuses.NumLines(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BUS_WAYS, pcMaker->mcBuses.GetWays()->GetData(), sizeof(uint16), pcMaker->mcBuses.GetWays()->NumElements(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_HOMES, pcPeople->masHomes.GetData(), sizeof(SCityHome), pcPeople->masHomes.NumElements(), CITY_SECTOR_BYTES);
 }
 
@@ -851,7 +854,7 @@ bool CCityFile::IsGood(void)
 	{
 		return false;
 	}
-	return AreSectionsGood() && ArePicturesGood() && AreRegionsGood() && ArePropsGood() && AreRecordsGood() && AreHomesGood() && AreHouseholdsGood() && ArePeopleGood() && AreItemsGood();
+	return AreSectionsGood() && ArePicturesGood() && AreRegionsGood() && ArePropsGood() && AreRecordsGood()  && AreBusesGood()&& AreHomesGood() && AreHouseholdsGood() && ArePeopleGood() && AreItemsGood();
 }
 
 
@@ -869,7 +872,8 @@ bool CCityFile::AreSectionsGood(void)
 		{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES}, {CITY_SECTION_PROP_KINDS, sizeof(SCityPropKind)}, {CITY_SECTION_PROP_PICTURES, sizeof(SCityPropPicture)}, {CITY_SECTION_PROP_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_PROPS, CITY_SECTOR_BYTES},
 		{CITY_SECTION_LINES, sizeof(SCityLine)}, {CITY_SECTION_STATIONS, sizeof(SCityStation)}, {CITY_SECTION_ROOMS, sizeof(SCityRoom)}, {CITY_SECTION_HOMES, sizeof(SCityHome)},
 		{CITY_SECTION_TIME, sizeof(SCityTime)}, {CITY_SECTION_LOT_HOMES, sizeof(SCityLotHomes)}, {CITY_SECTION_DWELLINGS, sizeof(SCityDwelling)}, {CITY_SECTION_HOUSEHOLDS, sizeof(SCityHousehold)}, {CITY_SECTION_PEOPLE, sizeof(SCityPerson)},
-		{CITY_SECTION_TIES, sizeof(SCityTies)}, {CITY_SECTION_POSTS, sizeof(SCityPost)}, {CITY_SECTION_HOLDERS, sizeof(SItemHolder)}, {CITY_SECTION_ITEM_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_ITEMS, CITY_SECTOR_BYTES}};
+		{CITY_SECTION_TIES, sizeof(SCityTies)}, {CITY_SECTION_POSTS, sizeof(SCityPost)}, {CITY_SECTION_HOLDERS, sizeof(SItemHolder)}, {CITY_SECTION_ITEM_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_ITEMS, CITY_SECTOR_BYTES},
+		{CITY_SECTION_BUS_STOPS, sizeof(SCityBusStop)}, {CITY_SECTION_BUS_LINES, sizeof(SCityBusLine)}, {CITY_SECTION_BUS_WAYS, sizeof(uint16)}};
 	const SCitySection*	psSection;
 	size				ui;
 
@@ -1201,6 +1205,49 @@ bool CCityFile::AreRecordsGood(void)
 		if ((psStation[ui].uiX + psStation[ui].uiWidth > psHeader->uiWidth) || (psStation[ui].uiY + psStation[ui].uiDepth > psHeader->uiDepth) || (psStation[ui].uiLine >= FindSection(CITY_SECTION_LINES)->uiItems))
 		{
 			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every stop is in the city, and every line goes by nodes and calls at stops that there are.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::AreBusesGood(void)
+{
+	const SCityBusStop*	psStop;
+	const SCityBusLine*	psLine;
+	const uint16*		puiWays;
+	uint32				uiWays;
+	uint32				ui;
+	uint32				uiAt;
+
+	psStop = (const SCityBusStop*)GetItems(CITY_SECTION_BUS_STOPS);
+	for (ui = 0; ui < FindSection(CITY_SECTION_BUS_STOPS)->uiItems; ui++)
+	{
+		if ((psStop[ui].uiX >= GetHeader()->uiWidth) || (psStop[ui].uiY >= GetHeader()->uiDepth) || (psStop[ui].uiSide >= CS_Max))
+		{
+			return false;
+		}
+	}
+	psLine = (const SCityBusLine*)GetItems(CITY_SECTION_BUS_LINES);
+	puiWays = (const uint16*)GetItems(CITY_SECTION_BUS_WAYS);
+	uiWays = FindSection(CITY_SECTION_BUS_WAYS)->uiItems;
+	for (ui = 0; ui < FindSection(CITY_SECTION_BUS_LINES)->uiItems; ui++)
+	{
+		if ((uint32)psLine[ui].uiFirst + psLine[ui].uiNodes + psLine[ui].uiStops > uiWays)
+		{
+			return false;
+		}
+		for (uiAt = 0; uiAt < (uint32)psLine[ui].uiNodes + psLine[ui].uiStops; uiAt++)
+		{
+			if (!IsNumberOf(puiWays[psLine[ui].uiFirst + uiAt], (uiAt < psLine[ui].uiNodes) ? CITY_SECTION_NODES : CITY_SECTION_BUS_STOPS))
+			{
+				return false;
+			}
 		}
 	}
 	return true;

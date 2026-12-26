@@ -32,6 +32,9 @@ enum EWalkLeg
 	WK_Indoors,
 	WK_Street,
 	WK_Over,		//On a walkway between two buildings.
+	WK_AtStop,		//Waiting for a bus,
+	WK_GettingOn,
+	WK_Riding,		//and on it, out of sight.
 	WK_Hidden,		//Indoors where nobody's looking, or in a closed bridge: they take the time it would.
 };
 
@@ -46,6 +49,7 @@ struct SCityWalker
 	uint32						uiWalked;	//How far since they set off, for the walk's frames.
 	int32						iHidden;	//Ticks until they can be seen again.
 	uint16						uiRoute;	//Which leg of the trip they're on, or as many as there are if they've got there.
+	uint16						uiRide;		//The vehicle they're on, if they're getting on or riding.
 	uint16						uiStep;		//Which of the way's game cells, of the steps indoors or of the crossing's cells sNext is.
 	int16						iStorey;
 	uint8						uiLeg;		//EWalkLeg.
@@ -73,6 +77,7 @@ protected:
 	CArrayTemplate<uint16>		mauiWaiting;	//The first is next to have their way found.
 	SInt32Vec2					msShown;		//The middle of what's watched, a game cell,
 	int32						miShownFar;		//and how far it is to its edges.  -1 if nothing is.
+	int32						miTick;
 
 public:
 	void			Init(void);
@@ -92,6 +97,7 @@ public:
 	bool			IsWalking(uint16 uiWho);
 	bool			IsSeen(uint16 uiWho);
 	bool			IsCrossing(uint16 uiWho);
+	bool			IsAboard(uint16 uiWho);
 	SPlace			GetPlace(uint16 uiWho);
 	size			NumWalking(void) const;
 	uint16			GetWalking(size ui);
@@ -101,11 +107,17 @@ protected:
 	void			Begin(uint16 uiWho);
 	bool			IsThere(SCityWalker* psWalker);
 	bool			IsOnFoot(SCityWalker* psWalker);
+	bool			IsByBus(SCityWalker* psWalker);
 	SRouteLeg*		GetLeg(SCityWalker* psWalker);
 	void			StartLeg(SCityWalker* psWalker, uint16 uiRoute);
 	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
 	void			StartOver(SCityWalker* psWalker);
 	void			StartStreet(SCityWalker* psWalker);
+	void			StartRide(SCityWalker* psWalker);
+	void			Ride(SCityWalker* psWalker);
+	int32			SkipRide(SCityWalker* psWalker, int32 iTicks);
+	int32			Step(SCityWalker* psWalker, int32 iPace);
+	uint16			GetWho(SCityWalker* psWalker);
 	void			TakeStepOver(SCityWalker* psWalker);
 	void			Walk(SCityWalker* psWalker, int32 iPace);
 	void			TakeStep(SCityWalker* psWalker);

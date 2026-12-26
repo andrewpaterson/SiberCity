@@ -62,6 +62,7 @@ protected:
 	bool						AreRegionsGood(void);
 	bool						ArePropsGood(void);
 	bool						AreRecordsGood(void);
+	bool						AreBusesGood(void);
 	bool						AreHomesGood(void);
 	bool						AreHouseholdsGood(void);
 	bool						ArePeopleGood(void);

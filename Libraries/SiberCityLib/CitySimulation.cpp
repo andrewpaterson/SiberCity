@@ -36,6 +36,7 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 
 	mcPaths.Init();
 	mcWays.Init();
+	mcRides.Init();
 	mcRoutes.Init();
 	mcHomes.Init();
 	mcTraffic.Init();
@@ -46,9 +47,10 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	miTicks = 0;
 	mcPaths.Make(&pcCity->mcLayout, &pcCity->mcGrid);
 	mcWays.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths);
-	mcRoutes.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths, &mcWays);
 	mcHomes.Make(pcCity, &mcWays, &mcPaths);
 	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost);
+	mcRides.Make(pcCity, &mcPaths, &mcTraffic);
+	mcRoutes.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths, &mcWays, &mcRides);
 	mcRailway.Make(pcCity);
 
 	sParts.pcCity = pcCity;
@@ -77,6 +79,7 @@ void CCitySimulation::Class(void)
 {
 	U_Unknown(CFootPaths, mcPaths);
 	U_Unknown(CIndoorWays, mcWays);
+	U_Unknown(CCityRides, mcRides);
 	U_Unknown(CCityRoutes, mcRoutes);
 	U_Unknown(CCityHomes, mcHomes);
 	U_Unknown(CCityTraffic, mcTraffic);
@@ -100,6 +103,7 @@ void CCitySimulation::Free(void)
 	mcTraffic.Kill();
 	mcHomes.Kill();
 	mcRoutes.Kill();
+	mcRides.Kill();
 	mcWays.Kill();
 	mcPaths.Kill();
 }
@@ -137,6 +141,7 @@ CCityTraffic* CCitySimulation::GetTraffic(void) { return &mcTraffic; }
 CCityRailway* CCitySimulation::GetRailway(void) { return &mcRailway; }
 CIndoorWays* CCitySimulation::GetWays(void) { return &mcWays; }
 CCityRoutes* CCitySimulation::GetRoutes(void) { return &mcRoutes; }
+CCityRides* CCitySimulation::GetRides(void) { return &mcRides; }
 CCityHomes* CCitySimulation::GetHomes(void) { return &mcHomes; }
 CFootPaths* CCitySimulation::GetPaths(void) { return &mcPaths; }
 int32 CCitySimulation::GetTicks(void) const { return miTicks; }

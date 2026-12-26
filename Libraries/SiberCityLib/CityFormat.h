@@ -310,7 +310,7 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			21
+#define CITY_FILE_VERSION			22
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
@@ -347,6 +347,10 @@ struct SClassBlock
 #define CITY_SECTION_HOLDERS		28	//SItemHolder.
 #define CITY_SECTION_ITEM_INDEX		29	//SCityRegionEntry, as the props': its uiRuns are how many items.
 #define CITY_SECTION_ITEMS			30	//Sectors: each region's SItem.
+
+#define CITY_SECTION_BUS_STOPS		31	//SCityBusStop.
+#define CITY_SECTION_BUS_LINES		32	//SCityBusLine, there and back.
+#define CITY_SECTION_BUS_WAYS		33	//uint16: each line's nodes, and then the stops it calls at.
 
 
 struct SCitySection
@@ -562,6 +566,28 @@ struct SCityStation
 	uint8		uiHeight;		//Its platforms', in fine cells.
 	uint8		uiCondition;	//The simulation's, as is all after.
 	uint16		auiWaiting[2];	//How many are, on the north or west platform and on the other.
+	uint16		uiPad;
+};
+
+
+//Where buses stop: the pavement by their front doors.
+struct SCityBusStop
+{
+	uint16		uiX;
+	uint16		uiY;
+	uint8		uiSide;			//ECitySide: the way they go.
+	uint8		uiCondition;	//The simulation's, as is all after.
+	uint16		uiWaiting;		//How many are.
+};
+
+
+//One way along a line of buses, from one way out of the city to another.  The way back is the next, or the one before if
+//this one's number is odd.
+struct SCityBusLine
+{
+	uint16		uiFirst;		//Of its nodes among the ways, that its stops come straight after.
+	uint16		uiNodes;
+	uint16		uiStops;
 	uint16		uiPad;
 };
 

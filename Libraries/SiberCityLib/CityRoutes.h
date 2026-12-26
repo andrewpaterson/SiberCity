@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_ROUTES_H__
 #define __CITY_ROUTES_H__
+#include "CityRides.h"
 #include "IndoorWays.h"
 
 
@@ -29,6 +30,7 @@ enum ERouteLeg
 	RL_Indoors,		//From one place in a building, or on its lot, to another.
 	RL_Over,		//A walkway or a bridge.
 	RL_Street,
+	RL_Ride,		//By bus.
 };
 
 
@@ -37,6 +39,9 @@ struct SRouteLeg
 	uint8		uiKind;		//ERouteLeg.
 	bool		bBack;		//Over a crossing from its second end to its first.
 	uint16		uiCrossing;	//Of CCityRoutes'.  CITY_NONE if it isn't over one.
+	uint16		uiLine;		//What's ridden, and from which of its calls to which.  CITY_NONE if it isn't a ride.
+	uint16		uiCall;
+	uint16		uiCallTo;
 	SPlace		sFrom;
 	SPlace		sTo;		//On a street both are the middles of game cells.
 };
@@ -63,9 +68,11 @@ struct SRouteEnd
 
 
 #define ROUTE_ENDS		8
+#define ROUTE_RIDE_FAR	30		//Game cells.  Nobody waits for a bus to go less far.
 
 
-//How to get from one place in the city to another: through buildings, over the walkways between them and along streets.
+//How to get from one place in the city to another: through buildings, over the walkways between them, along streets
+//and by bus.
 //Which way is the shorter is reckoned, and looked for only where that says it's not by the nearest doors.
 class CCityRoutes
 {
@@ -74,6 +81,7 @@ protected:
 	CCityRooms*						mpcRooms;
 	CFootPaths*						mpcPaths;
 	CIndoorWays*					mpcWays;
+	CCityRides*						mpcRides;	//NULL if nobody rides.
 	CArrayTemplate<SRouteCrossing>	masCrossings;
 	CArrayTemplate<SInt32Vec2>		masWay;
 
@@ -81,9 +89,10 @@ public:
 	void			Init(void);
 	void			Kill(void);
 
-	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CIndoorWays* pcWays);
+	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRides* pcRides = NULL);
 
 	void			Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo);
+	CCityRides*		GetRides(void);
 	size			NumCrossings(void) const;
 	SRouteCrossing*	GetCrossing(size uiCrossing);
 	SInt32Vec3		GetSpotOver(size uiCrossing, int32 iAcross);
@@ -94,6 +103,7 @@ protected:
 	int32			GetFarOver(uint16 uiCrossing, bool bBack, SPlace sFrom);
 	int32			GetStreetFar(SRouteEnd* psOut, SRouteEnd* psIn);
 	void			AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SPlace sFrom, SPlace sTo);
+	void			AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void			AddOver(CArrayTemplate<SRouteLeg>* pasDest, uint16 uiCrossing, bool bBack);
 };
 

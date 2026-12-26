@@ -45,7 +45,7 @@ struct SHomeTerms
 #define PRICE_DEAREST		24
 #define WORK_NEARER			8		//How far a place of work seems to someone looking for one is from this to 7 more, in eighths,
 									//as not everyone finds the nearest.
-#define WALK_TO_POST_MOST	96		//Game cells to work or to school: two and a half hours of the city's time.
+#define WAY_TO_POST_MOST	135		//Game cells to work or to school on foot, or a bus ride that takes as long: not quite three hours of the city's time.
 
 
 extern const SHomeTerms			gasHomeTerms[HK_Max];

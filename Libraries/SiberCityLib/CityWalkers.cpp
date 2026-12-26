@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WALKER_WAYS_EACH_TICK	32		//Whoever is left over sets off on the next.
 #define RUN_FASTER			2
+#define RIDE_OFF_TICKS			8		//One in this many of those who get off does on each tick.
 #define PACE_SLOWEST			17		//WALK_UNITS a tick: 20 is 1.4 m in a second.
 #define PACE_FASTEST			24
 #define KEEP_FIRST				2		//The fine cells of a game cell that people keep to, clear of walls and kerbs.
@@ -50,6 +51,7 @@ void CCityWalkers::Init(void)
 	mauiWaiting.Init();
 	msShown.Init(0, 0);
 	miShownFar = -1;
+	miTick = 0;
 }
 
 
@@ -107,6 +109,7 @@ void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* p
 		psWalker->uiWalked = 0;
 		psWalker->iHidden = 0;
 		psWalker->uiRoute = 0;
+		psWalker->uiRide = CITY_NONE;
 		psWalker->uiStep = 0;
 		psWalker->iStorey = 0;
 		psWalker->uiLeg = WK_None;
@@ -170,7 +173,7 @@ bool CCityWalkers::IsSeen(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	return IsOnFoot(psWalker);
+	return IsOnFoot(psWalker) || (psWalker->uiLeg == WK_AtStop) || (psWalker->uiLeg == WK_GettingOn);
 }
 
 
@@ -187,6 +190,20 @@ bool CCityWalkers::IsCrossing(uint16 uiWho)
 	return (mpcTraffic != NULL) && (psWalker->uiLeg == WK_Street) &&
 		(mpcTraffic->IsOnCrossing(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL)) ||
 		 mpcTraffic->IsOnCrossing(SInt32Vec2(psWalker->sNext.x / TRAFFIC_CELL, psWalker->sNext.y / TRAFFIC_CELL)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Getting on, or on their way from one stop to the next: there's no way off until it stands at one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsAboard(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = Get(uiWho);
+	return (psWalker->uiLeg == WK_GettingOn) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
 }
 
 
@@ -233,6 +250,10 @@ void CCityWalkers::Stop(uint16 uiWho)
 	{
 		return;
 	}
+	if ((Get(uiWho)->uiLeg == WK_GettingOn) || (Get(uiWho)->uiLeg == WK_Riding))
+	{
+		mpcRoutes->GetRides()->GetOff(Get(uiWho)->uiRide);
+	}
 	Get(uiWho)->uiLeg = WK_None;
 	Get(uiWho)->asRoute.ReInit();
 	Get(uiWho)->uiRoute = 0;
@@ -253,6 +274,8 @@ void CCityWalkers::Stop(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsThere(SCityWalker* psWalker) { return psWalker->uiRoute >= psWalker->asRoute.NumElements(); }
 bool CCityWalkers::IsOnFoot(SCityWalker* psWalker) { return ((psWalker->uiLeg == WK_Indoors) || (psWalker->uiLeg == WK_Street) || (psWalker->uiLeg == WK_Over)) && (psWalker->iHidden == 0); }
+bool CCityWalkers::IsByBus(SCityWalker* psWalker) { return (psWalker->uiLeg == WK_AtStop) || (psWalker->uiLeg == WK_GettingOn) || (psWalker->uiLeg == WK_Riding); }
+uint16 CCityWalkers::GetWho(SCityWalker* psWalker) { return (uint16)(psWalker - masWalkers.Get(0)); }
 SRouteLeg* CCityWalkers::GetLeg(SCityWalker* psWalker) { return psWalker->asRoute.Get(psWalker->uiRoute); }
 
 
@@ -295,6 +318,9 @@ void CCityWalkers::StartLeg(SCityWalker* psWalker, uint16 uiRoute)
 		return;
 	case RL_Over:
 		StartOver(psWalker);
+		return;
+	case RL_Ride:
+		StartRide(psWalker);
 		return;
 	default:
 		StartStreet(psWalker);
@@ -521,31 +547,140 @@ bool CCityWalkers::MustWait(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::Walk(SCityWalker* psWalker, int32 iPace)
 {
+	while ((iPace > 0) && !IsThere(psWalker) && IsOnFoot(psWalker))
+	{
+		iPace = Step(psWalker, iPace);
+		if ((iPace < 0) || MustWait(psWalker))
+		{
+			return;
+		}
+		TakeStep(psWalker);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Towards sNext.  Returns how much of iPace is left when they're there, or -1 if they aren't yet.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityWalkers::Step(SCityWalker* psWalker, int32 iPace)
+{
 	SInt32Vec3	sLeft;
 	int32		iFar;
 
-	while ((iPace > 0) && !IsThere(psWalker) && (psWalker->iHidden == 0))
+	sLeft.Init(psWalker->sNext.x - psWalker->sPlace.x, psWalker->sNext.y - psWalker->sPlace.y, psWalker->sNext.z - psWalker->sPlace.z);
+	iFar = Greater(abs(sLeft.x), abs(sLeft.y));
+	if (iFar <= iPace)
 	{
-		sLeft.Init(psWalker->sNext.x - psWalker->sPlace.x, psWalker->sNext.y - psWalker->sPlace.y, psWalker->sNext.z - psWalker->sPlace.z);
-		iFar = Greater(abs(sLeft.x), abs(sLeft.y));
-		if (iFar <= iPace)
-		{
-			psWalker->sPlace = psWalker->sNext;
-			psWalker->uiWalked += (uint32)iFar;
-			iPace -= iFar;
-			if (MustWait(psWalker))
-			{
-				return;
-			}
-			TakeStep(psWalker);
-		}
-		else
-		{
-			psWalker->sPlace.Init(psWalker->sPlace.x + sLeft.x * iPace / iFar, psWalker->sPlace.y + sLeft.y * iPace / iFar, psWalker->sPlace.z + sLeft.z * iPace / iFar);
-			psWalker->uiWalked += (uint32)iPace;
-			iPace = 0;
-		}
+		psWalker->sPlace = psWalker->sNext;
+		psWalker->uiWalked += (uint32)iFar;
+		return iPace - iFar;
 	}
+	psWalker->sPlace.Init(psWalker->sPlace.x + sLeft.x * iPace / iFar, psWalker->sPlace.y + sLeft.y * iPace / iFar, psWalker->sPlace.z + sLeft.z * iPace / iFar);
+	psWalker->uiWalked += (uint32)iPace;
+	return -1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To somewhere near the stop, to wait.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::StartRide(SCityWalker* psWalker)
+{
+	SInt32Vec2	sCell;
+	uint16		uiStop;
+
+	sCell = GetPlaceCell(GetLeg(psWalker)->sFrom);
+	uiStop = mpcRoutes->GetRides()->FindStop(GetLeg(psWalker)->uiLine, GetLeg(psWalker)->uiCall);
+	if (!IsOnFoot(psWalker))
+	{
+		psWalker->sPlace = mpcPaths->GetSpot(sCell, psWalker->sKeep);
+	}
+	psWalker->sNext = mpcPaths->GetSpot(mpcRoutes->GetRides()->GetWaitingCell(uiStop, GetWho(psWalker)), psWalker->sKeep);
+	psWalker->uiLeg = WK_AtStop;
+	psWalker->uiRide = CITY_NONE;
+	psWalker->iStorey = 0;
+	psWalker->iHidden = 0;
+	Face(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tick of waiting, getting on or being carried along.  They get off a few at a time.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::Ride(SCityWalker* psWalker)
+{
+	CCityRides*	pcRides;
+	SRouteLeg*	psLeg;
+	uint16		uiRide;
+
+	pcRides = mpcRoutes->GetRides();
+	psLeg = GetLeg(psWalker);
+	switch (psWalker->uiLeg)
+	{
+	case WK_AtStop:
+		uiRide = pcRides->FindStanding(psLeg->uiLine, psLeg->uiCall);
+		if ((uiRide != CITY_NONE) && pcRides->GetOn(uiRide))
+		{
+			psWalker->uiRide = uiRide;
+			psWalker->uiLeg = WK_GettingOn;
+			psWalker->sNext = mpcPaths->GetSpot(GetPlaceCell(psLeg->sFrom), psWalker->sKeep);
+			Face(psWalker);
+		}
+		else if (Step(psWalker, GetPace(psWalker)) >= 0)
+		{
+			psWalker->uiFacing = pcRides->GetStop(pcRides->FindStop(psLeg->uiLine, psLeg->uiCall))->uiFacing;
+		}
+		return;
+	case WK_GettingOn:
+		pcRides->Hold(psWalker->uiRide);
+		if ((Step(psWalker, GetPace(psWalker)) >= 0) || (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCall) != psWalker->uiRide))
+		{
+			psWalker->uiLeg = WK_Riding;
+		}
+		return;
+	default:
+		if ((pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide) && ((miTick + GetWho(psWalker)) % RIDE_OFF_TICKS == 0))
+		{
+			pcRides->GetOff(psWalker->uiRide);
+			StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1));
+		}
+		return;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone who has been on their way for some time already: they've ridden it all, or are on something that's between the
+// two stops now, or still wait.  Returns how many of the ticks that took.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityWalkers::SkipRide(SCityWalker* psWalker, int32 iTicks)
+{
+	CCityRides*	pcRides;
+	SRouteLeg*	psLeg;
+	int32		iRide;
+
+	pcRides = mpcRoutes->GetRides();
+	psLeg = GetLeg(psWalker);
+	iRide = pcRides->GetRideTicks(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo);
+	if (iRide <= iTicks)
+	{
+		StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1));
+		return iRide;
+	}
+	psWalker->uiRide = pcRides->FindBetween(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo);
+	if ((psWalker->uiRide != CITY_NONE) && pcRides->GetOn(psWalker->uiRide))
+	{
+		psWalker->uiLeg = WK_Riding;
+	}
+	return iTicks;
 }
 
 
@@ -566,7 +701,16 @@ bool CCityWalkers::Advance(uint16 uiWho, int32 iTicks)
 	}
 	while ((iTicks > 0) && !IsThere(psWalker))
 	{
-		if (psWalker->iHidden > 0)
+		if (IsByBus(psWalker) && (iTicks > 1))
+		{
+			iTicks -= SkipRide(psWalker, iTicks);
+		}
+		else if (IsByBus(psWalker))
+		{
+			Ride(psWalker);
+			iTicks--;
+		}
+		else if (psWalker->iHidden > 0)
 		{
 			iSkip = Lesser(psWalker->iHidden, iTicks);
 			psWalker->iHidden -= iSkip;
@@ -599,6 +743,7 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 	int32	iWays;
 
 	pauiArrived->ReInit();
+	miTick++;
 	iWays = 0;
 	for (ui = 0; (ui < mauiWaiting.NumElements()) && (iWays < WALKER_WAYS_EACH_TICK); ui++)
 	{
@@ -643,6 +788,14 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 		{
 			return sPlace;
 		}
+	}
+	if ((psWalker->uiLeg == WK_AtStop) && mpcPaths->IsWalkable(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL))
+	{
+		return GetStreetPlace(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL));
+	}
+	if (psWalker->uiLeg == WK_Riding)
+	{
+		return GetStreetPlace(mpcRoutes->GetRides()->GetLastStop(GetLeg(psWalker)->uiLine, psWalker->uiRide, GetLeg(psWalker)->uiCall));
 	}
 	if ((psWalker->uiLeg == WK_Waiting) || (psWalker->uiRoute == 0) || IsThere(psWalker))
 	{

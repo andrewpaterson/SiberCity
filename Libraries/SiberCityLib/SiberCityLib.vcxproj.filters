@@ -75,6 +75,12 @@
     <ClCompile Include="BuildingPlanner.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="BusLines.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="BusRounds.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="ChangingPictures.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -122,6 +128,9 @@
     </ClCompile>
     <ClCompile Include="CityReport.cpp">
       <Filter>Source\Grid</Filter>
+    </ClCompile>
+    <ClCompile Include="CityRides.cpp">
+      <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityRooms.cpp">
       <Filter>Source\Building</Filter>
@@ -332,6 +341,12 @@
     <ClInclude Include="BuildingPlanner.h">
       <Filter>Source\Building</Filter>
     </ClInclude>
+    <ClInclude Include="BusLines.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="BusRounds.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="ChangingPictures.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
@@ -382,6 +397,9 @@
     </ClInclude>
     <ClInclude Include="CityReport.h">
       <Filter>Source\Grid</Filter>
+    </ClInclude>
+    <ClInclude Include="CityRides.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityRooms.h">
       <Filter>Source\Building</Filter>

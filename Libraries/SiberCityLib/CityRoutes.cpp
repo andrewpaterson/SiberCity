@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define ROUTE_WORTH		40		//Fine cells shorter that a way has to be reckoned for it to be looked at.
 #define ROUTE_LOST		0x40000000
+#define ROUTE_RIDE_WORTH	200	//Ticks sooner that they have to be there for a bus to be waited for.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -38,6 +39,7 @@ void CCityRoutes::Init(void)
 	mpcRooms = NULL;
 	mpcPaths = NULL;
 	mpcWays = NULL;
+	mpcRides = NULL;
 	masCrossings.Init();
 	masWay.Init();
 }
@@ -52,6 +54,7 @@ void CCityRoutes::Kill(void)
 	masWay.Kill();
 	masCrossings.Kill();
 	mpcWays = NULL;
+	mpcRides = NULL;
 	mpcPaths = NULL;
 	mpcRooms = NULL;
 	mpcGrid = NULL;
@@ -60,10 +63,10 @@ void CCityRoutes::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All of them outlive it.
+// All of them outlive it.  Without pcRides nobody goes by bus.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRoutes::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CIndoorWays* pcWays)
+void CCityRoutes::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRides* pcRides)
 {
 	SRouteCrossing	sCrossing;
 	ECitySide		eSide;
@@ -77,6 +80,7 @@ void CCityRoutes::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 	mpcRooms = pcRooms;
 	mpcPaths = pcPaths;
 	mpcWays = pcWays;
+	mpcRides = pcRides;
 	for (ui = 0; ui < pcRooms->NumCrossings(); ui++)
 	{
 		sCrossing.sCrossing = *pcRooms->GetCrossing(ui);
@@ -100,6 +104,7 @@ void CCityRoutes::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 //
 //
 //////////////////////////////////////////////////////////////////////////
+CCityRides* CCityRoutes::GetRides(void) { return mpcRides; }
 size CCityRoutes::NumCrossings(void) const { return masCrossings.NumElements(); }
 SRouteCrossing* CCityRoutes::GetCrossing(size uiCrossing) { return masCrossings.Get(uiCrossing); }
 
@@ -147,6 +152,9 @@ void CCityRoutes::AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SP
 	psLeg->uiKind = (uint8)eKind;
 	psLeg->bBack = false;
 	psLeg->uiCrossing = CITY_NONE;
+	psLeg->uiLine = CITY_NONE;
+	psLeg->uiCall = 0;
+	psLeg->uiCallTo = 0;
 	psLeg->sFrom = sFrom;
 	psLeg->sTo = sTo;
 }
@@ -164,6 +172,51 @@ void CCityRoutes::AddOver(CArrayTemplate<SRouteLeg>* pasDest, uint16 uiCrossing,
 	AddLeg(pasDest, RL_Over, psCrossing->asPlaces[bBack ? 1 : 0], psCrossing->asPlaces[bBack ? 0 : 1]);
 	pasDest->Tail()->bBack = bBack;
 	pasDest->Tail()->uiCrossing = uiCrossing;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On foot all the way, or to a stop, by bus and on from another where that's sooner.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SRideWay*	psWay;
+	SInt32Vec2	sAt;
+	SInt32Vec2	sNext;
+	uint16		uiStop;
+	uint16		uiStopTo;
+	int32		iTicks;
+
+	iTicks = INT32_MAX;
+	if ((mpcRides != NULL) && (abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y) >= ROUTE_RIDE_FAR))
+	{
+		iTicks = mpcRides->FindStops(sFrom, sTo, &uiStop, &uiStopTo);
+	}
+	if ((iTicks == INT32_MAX) || (uiStop == uiStopTo) || (mpcPaths->FindWay(&masWay, sFrom, sTo) && (iTicks + ROUTE_RIDE_WORTH >= (int32)masWay.NumElements() * WALK_CELL_TICKS)))
+	{
+		AddLeg(pasDest, RL_Street, GetStreetPlace(sFrom), GetStreetPlace(sTo));
+		return;
+	}
+
+	sAt = mpcRides->GetStop(uiStop)->sCell;
+	AddLeg(pasDest, RL_Street, GetStreetPlace(sFrom), GetStreetPlace(sAt));
+	while (uiStop != uiStopTo)
+	{
+		psWay = mpcRides->GetWay(uiStop, uiStopTo);
+		sNext = mpcRides->GetStop(psWay->uiNext)->sCell;
+		AddLeg(pasDest, (psWay->uiLine == RIDE_ON_FOOT) ? RL_Street : RL_Ride, GetStreetPlace(sAt), GetStreetPlace(sNext));
+		if (psWay->uiLine != RIDE_ON_FOOT)
+		{
+			pasDest->Tail()->uiLine = psWay->uiLine;
+			pasDest->Tail()->uiCall = mpcRides->FindCall(psWay->uiLine, uiStop);
+			pasDest->Tail()->uiCallTo = mpcRides->FindCall(psWay->uiLine, psWay->uiNext);
+		}
+		uiStop = psWay->uiNext;
+		sAt = sNext;
+	}
+	AddLeg(pasDest, RL_Street, GetStreetPlace(sAt), GetStreetPlace(sTo));
 }
 
 
@@ -355,7 +408,7 @@ void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace 
 	{
 		AddLeg(pasDest, RL_Indoors, sAt, MakeCityPlace(mpcWays->GetDoor(psOut->uiDoor)->sInside, 0));
 	}
-	AddLeg(pasDest, RL_Street, GetStreetPlace(psOut->sStreet), GetStreetPlace(psIn->sStreet));
+	AddStreet(pasDest, psOut->sStreet, psIn->sStreet);
 	if (psIn->uiDoor != CITY_NONE)
 	{
 		//Its crossing was found from the place to the street, and is gone over the other way.

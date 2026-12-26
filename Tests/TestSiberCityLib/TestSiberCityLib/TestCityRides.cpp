@@ -1,0 +1,332 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityWalkers.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_RIDE_TICKS		20000
+#define TEST_RIDERS			60
+
+
+struct STestRides
+{
+	CCityMaker		cMaker;
+	CFootPaths		cPaths;
+	CIndoorWays		cWays;
+	CCityTraffic	cTraffic;
+	CCityRides		cRides;
+	CCityRoutes		cRoutes;
+};
+
+
+/** Every line goes along roads from one meeting to the next, and every second one is the way back of the one before. **/
+static void TestLines(STestRides* psCity)
+{
+	CBusLines*		pcLines;
+	SCityBusLine*	psLine;
+	SCityBusStop*	psStop;
+	SCityNode*		psNode;
+	SCityNode*		psNext;
+	size			ui;
+	int32			iWrong;
+	int32			i;
+
+	pcLines = &psCity->cMaker.mcBuses;
+	AssertTrue(pcLines->NumLines() >= 2);
+	AssertSize(0, pcLines->NumLines() % 2);
+	iWrong = 0;
+	for (ui = 0; ui < pcLines->NumLines(); ui++)
+	{
+		psLine = pcLines->GetLine(ui);
+		AssertTrue(psLine->uiNodes >= 2);
+		AssertTrue(psLine->uiStops >= 2);
+		for (i = 0; i + 1 < psLine->uiNodes; i++)
+		{
+			psNode = psCity->cMaker.mcRoads.GetNode(pcLines->GetNodeOf(ui, i));
+			psNext = psCity->cMaker.mcRoads.GetNode(pcLines->GetNodeOf(ui, i + 1));
+			iWrong += ((psNode->uiX == psNext->uiX) != (psNode->uiY == psNext->uiY)) ? 0 : 1;
+		}
+		if (ui % 2 == 1)
+		{
+			AssertInt(pcLines->GetLine(ui - 1)->uiNodes, psLine->uiNodes);
+			iWrong += (pcLines->GetNodeOf(ui, 0) == pcLines->GetNodeOf(ui - 1, psLine->uiNodes - 1)) ? 0 : 1;
+			iWrong += (pcLines->GetNodeOf(ui, psLine->uiNodes - 1) == pcLines->GetNodeOf(ui - 1, 0)) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iWrong);
+
+	//On the pavement, by the lane that a bus is in.
+	for (ui = 0; ui < pcLines->NumStops(); ui++)
+	{
+		psStop = pcLines->GetStop(ui);
+		iWrong += (psCity->cMaker.mcLayout.GetGround(psStop->uiX, psStop->uiY) == CG_Pavement) ? 0 : 1;
+		iWrong += psCity->cPaths.IsWalkable(psStop->uiX, psStop->uiY) ? 0 : 1;
+		iWrong += pcLines->IsAtStop(SInt32Vec2(psStop->uiX, psStop->uiY)) ? 0 : 1;
+	}
+	AssertInt(0, iWrong);
+	AssertSize(pcLines->NumStops(), psCity->cRides.NumStops());
+}
+
+
+/** From any stop to any other each ride brings them nearer, and it's by a line that calls at both ends of it. **/
+static void TestWays(STestRides* psCity)
+{
+	CCityRides*	pcRides;
+	SRideWay*	psWay;
+	size		uiFrom;
+	size		uiTo;
+	uint16		uiAt;
+	int32		iWrong;
+	int32		iRides;
+	int32		iChanges;
+	int32		iHops;
+
+	pcRides = &psCity->cRides;
+	iWrong = 0;
+	iRides = 0;
+	iChanges = 0;
+	for (uiFrom = 0; uiFrom < pcRides->NumStops(); uiFrom++)
+	{
+		for (uiTo = 0; uiTo < pcRides->NumStops(); uiTo++)
+		{
+			psWay = pcRides->GetWay(uiFrom, uiTo);
+			if (psWay->uiTicks == RIDE_FAR_NONE)
+			{
+				continue;
+			}
+			uiAt = (uint16)uiFrom;
+			for (iHops = 0; (uiAt != uiTo) && (iHops < 20); iHops++)
+			{
+				psWay = pcRides->GetWay(uiAt, uiTo);
+				if (psWay->uiLine != RIDE_ON_FOOT)
+				{
+					iRides++;
+					iWrong += (pcRides->FindCall(psWay->uiLine, uiAt) < pcRides->FindCall(psWay->uiLine, psWay->uiNext)) ? 0 : 1;
+					iWrong += (pcRides->FindCall(psWay->uiLine, psWay->uiNext) < psCity->cTraffic.GetRounds()->NumCalls(psWay->uiLine)) ? 0 : 1;
+				}
+				iWrong += (pcRides->GetWay(psWay->uiNext, uiTo)->uiTicks < psWay->uiTicks) ? 0 : 1;
+				uiAt = psWay->uiNext;
+			}
+			iWrong += (uiAt == uiTo) ? 0 : 1;
+			iChanges += (iHops > 1) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iRides > 20);
+	AssertTrue(iChanges > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountAboard(STestRides* psCity)
+{
+	size	ui;
+	int32	iAboard;
+
+	iAboard = 0;
+	for (ui = 0; ui < psCity->cTraffic.NumVehicles(); ui++)
+	{
+		iAboard += psCity->cRides.NumAboard((uint16)ui);
+	}
+	return iAboard;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each from a stop of their own to one far from it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void StartRiders(STestRides* psCity, CCityWalkers* pcWalkers, int32 iTicks)
+{
+	size	uiStops;
+	uint16	uiWho;
+
+	uiStops = psCity->cRides.NumStops();
+	for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
+	{
+		pcWalkers->Start(uiWho, GetStreetPlace(psCity->cRides.GetStop(uiWho % uiStops)->sCell), GetStreetPlace(psCity->cRides.GetStop((uiWho + uiStops / 2) % uiStops)->sCell));
+		pcWalkers->Advance(uiWho, iTicks);
+	}
+}
+
+
+/** People wait at a stop, get on what comes, and are where they were going when they've got off. **/
+static void TestRiding(STestRides* psCity)
+{
+	CCityWalkers			cWalkers;
+	SCityWalker*			psWalker;
+	SInt32Vec3				asLast[TEST_RIDERS];
+	SInt32Vec3				sLast;
+	SInt32Vec2				sCell;
+	CArrayTemplate<uint16>	auiArrived;
+	uint8					auiLegs[TEST_RIDERS];
+	uint8					uiLast;
+	uint16					uiWho;
+	int32					iTicks;
+	int32					iThere;
+	int32					iWaited;
+	int32					iRode;
+	int32					iWrong;
+
+	cWalkers.Init();
+	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, &psCity->cTraffic, TEST_RIDERS, 1);
+	auiArrived.Init();
+	StartRiders(psCity, &cWalkers, 1);
+	for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
+	{
+		auiLegs[uiWho] = cWalkers.Get(uiWho)->uiLeg;
+		asLast[uiWho] = cWalkers.Get(uiWho)->sPlace;
+	}
+
+	iThere = 0;
+	iWaited = 0;
+	iRode = 0;
+	iWrong = 0;
+	for (iTicks = 0; (iTicks < TEST_RIDE_TICKS) && (iThere < TEST_RIDERS); iTicks++)
+	{
+		psCity->cTraffic.Tick();
+		cWalkers.Tick(&auiArrived);
+		iThere += (int32)auiArrived.NumElements();
+		for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
+		{
+			psWalker = cWalkers.Get(uiWho);
+			uiLast = auiLegs[uiWho];
+			sLast = asLast[uiWho];
+			auiLegs[uiWho] = psWalker->uiLeg;
+			asLast[uiWho] = psWalker->sPlace;
+			iWaited += ((uiLast == WK_AtStop) && (psWalker->uiLeg == WK_GettingOn)) ? 1 : 0;
+			iRode += ((uiLast == WK_Riding) && (psWalker->uiLeg != WK_Riding)) ? 1 : 0;
+
+			//They never jump while they're seen, and there's somewhere to stand wherever they'd be let off.
+			if (cWalkers.IsSeen(uiWho) && (uiLast != WK_Riding) && (uiLast != WK_None))
+			{
+				iWrong += (Greater(abs(psWalker->sPlace.x - sLast.x), abs(psWalker->sPlace.y - sLast.y)) > psWalker->uiPace) ? 1 : 0;
+			}
+			if (psWalker->uiLeg == WK_Riding)
+			{
+				sCell = GetPlaceCell(cWalkers.GetPlace(uiWho));
+				iWrong += psCity->cPaths.IsWalkable(sCell.x, sCell.y) ? 0 : 1;
+			}
+		}
+	}
+	AssertInt(TEST_RIDERS, iThere);
+	AssertInt(iWaited, iRode);
+	AssertTrue(iRode > TEST_RIDERS / 4);
+	AssertInt(0, iWrong);
+	AssertInt(0, CountAboard(psCity));
+
+	//Whoever stops half way leaves room for someone else.
+	for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
+	{
+		cWalkers.Stop(uiWho);
+	}
+	AssertInt(0, CountAboard(psCity));
+	StartRiders(psCity, &cWalkers, 600);
+	AssertTrue(CountAboard(psCity) > 0);
+	for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
+	{
+		cWalkers.Stop(uiWho);
+	}
+	AssertInt(0, CountAboard(psCity));
+	auiArrived.Kill();
+	cWalkers.Kill();
+}
+
+
+/** Without anything to ride everybody walks. **/
+static void TestOnFoot(STestRides* psCity)
+{
+	CArrayTemplate<SRouteLeg>	asRoute;
+	CCityRides					cRides;
+	SInt32Vec2					sFrom;
+	SInt32Vec2					sTo;
+	uint16						uiFrom;
+	uint16						uiTo;
+	size						ui;
+
+	cRides.Init();
+	sFrom = psCity->cRides.GetStop(0)->sCell;
+	sTo = psCity->cRides.GetStop(psCity->cRides.NumStops() / 2)->sCell;
+	AssertInt(INT32_MAX, cRides.GetTicks(sFrom, sTo));
+	AssertInt(INT32_MAX, cRides.FindStops(sFrom, sTo, &uiFrom, &uiTo));
+	AssertInt(INT32_MAX, psCity->cRides.GetTicks(SInt32Vec2(-1, 4), sTo));
+	cRides.Kill();
+
+	//Nor does anybody wait for a bus to go round the corner.
+	asRoute.Init();
+	sTo = psCity->cRides.GetWaitingCell(0, 3);
+	psCity->cRoutes.Plan(&asRoute, GetStreetPlace(sFrom), GetStreetPlace(sTo));
+	for (ui = 0; ui < asRoute.NumElements(); ui++)
+	{
+		AssertInt(RL_Street, asRoute.Get(ui)->uiKind);
+	}
+	asRoute.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityRides(void)
+{
+	STestRides	sCity;
+
+	BeginTests();
+	ObjectsInit();
+
+	sCity.cMaker.Init();
+	sCity.cMaker.Make(4, 320, 320);
+	sCity.cPaths.Init();
+	sCity.cPaths.Make(&sCity.cMaker.mcLayout, &sCity.cMaker.mcGrid);
+	sCity.cWays.Init();
+	sCity.cWays.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths);
+	sCity.cTraffic.Init();
+	sCity.cTraffic.Make(&sCity.cMaker, &sCity.cPaths, TRAFFIC_VEHICLES_MOST);
+	sCity.cRides.Init();
+	sCity.cRides.Make(&sCity.cMaker, &sCity.cPaths, &sCity.cTraffic);
+	sCity.cRoutes.Init();
+	sCity.cRoutes.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths, &sCity.cWays, &sCity.cRides);
+
+	TestLines(&sCity);
+	TestWays(&sCity);
+	TestRiding(&sCity);
+	TestOnFoot(&sCity);
+
+	sCity.cRoutes.Kill();
+	sCity.cRides.Kill();
+	sCity.cTraffic.Kill();
+	sCity.cWays.Kill();
+	sCity.cPaths.Kill();
+	sCity.cMaker.Kill();
+	ObjectsKill(false);
+	TestStatistics();
+}
+
