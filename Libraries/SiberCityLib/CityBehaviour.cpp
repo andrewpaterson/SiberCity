@@ -2054,6 +2054,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	psDest->psWear = GetLook(uiWho);
 	psDest->bBaby = GetCreature(uiWho)->uiAge == CAG_Baby;
 	psDest->uiWalked = 0;
+	psDest->bRaised = false;
 	psDest->eCarried = TH_None;
 	uiItem = mpItems->GetFirstCarried(uiWho);
 	if (uiItem != ITEM_NONE)
@@ -2076,6 +2077,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 		psDest->sPlace = psWalker->sPlace;
 		psDest->uiFacing = psWalker->uiFacing;
 		psDest->iStorey = psWalker->iStorey;
+		psDest->bRaised = mcWalkers.IsOnRide(psWalker);
 		psDest->uiWalked = psWalker->uiWalked;
 		psDest->ePose = ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y)) ? PO_Standing : GetPoseOf(uiPose);
 		return true;

@@ -177,7 +177,7 @@ void CCityRoutes::AddOver(CArrayTemplate<SRouteLeg>* pasDest, uint16 uiCrossing,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On foot all the way, or to a stop, by bus and on from another where that's sooner.
+// On foot all the way, or to a stop, by bus or train and on from another where that's sooner.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo)
@@ -200,21 +200,23 @@ void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom
 		return;
 	}
 
-	sAt = mpcRides->GetStop(uiStop)->sCell;
-	AddLeg(pasDest, RL_Street, GetStreetPlace(sFrom), GetStreetPlace(sAt));
+	sAt = sFrom;
 	while (uiStop != uiStopTo)
 	{
 		psWay = mpcRides->GetWay(uiStop, uiStopTo);
-		sNext = mpcRides->GetStop(psWay->uiNext)->sCell;
-		AddLeg(pasDest, (psWay->uiLine == RIDE_ON_FOOT) ? RL_Street : RL_Ride, GetStreetPlace(sAt), GetStreetPlace(sNext));
 		if (psWay->uiLine != RIDE_ON_FOOT)
 		{
+			sNext = mpcRides->GetFoot(uiStop, sAt);
+			AddLeg(pasDest, RL_Street, GetStreetPlace(sAt), GetStreetPlace(sNext));
+			sAt = sNext;
+			sNext = mpcRides->GetFoot(psWay->uiNext, sTo);
+			AddLeg(pasDest, RL_Ride, GetStreetPlace(sAt), GetStreetPlace(sNext));
 			pasDest->Tail()->uiLine = psWay->uiLine;
 			pasDest->Tail()->uiCall = mpcRides->FindCall(psWay->uiLine, uiStop);
 			pasDest->Tail()->uiCallTo = mpcRides->FindCall(psWay->uiLine, psWay->uiNext);
+			sAt = sNext;
 		}
 		uiStop = psWay->uiNext;
-		sAt = sNext;
 	}
 	AddLeg(pasDest, RL_Street, GetStreetPlace(sAt), GetStreetPlace(sTo));
 }

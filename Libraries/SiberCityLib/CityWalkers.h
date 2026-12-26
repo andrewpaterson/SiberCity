@@ -32,9 +32,10 @@ enum EWalkLeg
 	WK_Indoors,
 	WK_Street,
 	WK_Over,		//On a walkway between two buildings.
-	WK_AtStop,		//Waiting for a bus,
+	WK_AtStop,		//Waiting for a bus or a train, or on their way up to it,
 	WK_GettingOn,
-	WK_Riding,		//and on it, out of sight.
+	WK_Riding,		//on it, out of sight,
+	WK_GettingOff,	//and on their way down from the platform.
 	WK_Hidden,		//Indoors where nobody's looking, or in a closed bridge: they take the time it would.
 };
 
@@ -97,6 +98,7 @@ public:
 	bool			IsWalking(uint16 uiWho);
 	bool			IsSeen(uint16 uiWho);
 	bool			IsCrossing(uint16 uiWho);
+	bool			IsOnRide(SCityWalker* psWalker);
 	bool			IsAboard(uint16 uiWho);
 	SPlace			GetPlace(uint16 uiWho);
 	size			NumWalking(void) const;
@@ -107,7 +109,7 @@ protected:
 	void			Begin(uint16 uiWho);
 	bool			IsThere(SCityWalker* psWalker);
 	bool			IsOnFoot(SCityWalker* psWalker);
-	bool			IsByBus(SCityWalker* psWalker);
+	bool			IsOnPlatform(SCityWalker* psWalker);
 	SRouteLeg*		GetLeg(SCityWalker* psWalker);
 	void			StartLeg(SCityWalker* psWalker, uint16 uiRoute);
 	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
@@ -115,6 +117,9 @@ protected:
 	void			StartStreet(SCityWalker* psWalker);
 	void			StartRide(SCityWalker* psWalker);
 	void			Ride(SCityWalker* psWalker);
+	void			WaitForRide(SCityWalker* psWalker);
+	void			LeaveRide(SCityWalker* psWalker);
+	void			GoDown(SCityWalker* psWalker);
 	int32			SkipRide(SCityWalker* psWalker, int32 iTicks);
 	int32			Step(SCityWalker* psWalker, int32 iPace);
 	uint16			GetWho(SCityWalker* psWalker);

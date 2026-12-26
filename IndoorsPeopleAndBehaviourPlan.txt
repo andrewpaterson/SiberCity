@@ -1,5 +1,5 @@
-Status: in progress 2026-12-26 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine, the police on their rounds, and theft, fights and the cells, with police cars, ambulances and rubbish trucks parked where they belong (B1, B2, B4, B5, D5, L3.2, L3.5, L3.6, L4.3, L4.9); so every kind of building is done; people going over the walkways and bridges between buildings (D3), and by bus (D4)
-Next: what isn't tied to a kind of building: trains, and the file's layers and rent (D9, L4.7)
+Status: in progress 2026-12-26 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine, the police on their rounds, and theft, fights and the cells, with police cars, ambulances and rubbish trucks parked where they belong (B1, B2, B4, B5, D5, L3.2, L3.5, L3.6, L4.3, L4.9); so every kind of building is done; people going over the walkways and bridges between buildings (D3), and by bus (D4) and train (D9)
+Next: what isn't tied to a kind of building: the file's layers and rent (D6, L4.7)
 Waiting on the user: how to bring the look back to metallic cyberpunk (the note at the end); you have thoughts on it, and painting goes on meanwhile
 
 SiberCity Indoors, People and Behaviour Plan
@@ -348,7 +348,16 @@ when they're built is in The order:
 - D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation was planned, and is
   worked out with F4.
 - D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them.
-- D9. People ride the railway between stations (E1).
+- D9. People ride the railway between stations (E1). Built 2026-12-26.
+  - `CCityRides` has the railway as two more lines, one each way, and each platform as a stop that's come to from the
+    street by the stairs at either end. So one trip may have a walk, a bus, another walk and a train in it.
+  - People go up the stairs and along the platform, stand back from its edge, get on where they stand, and at the other
+    end go down by the stairs that are nearer to where they're going. Once they've gone up they wait for the train.
+  - A train goes a game cell in two and a half ticks, ten times as fast as walking, with 13 seconds for each stop, and
+    comes about every 70 city minutes.
+  - Measured in seed 1 from five in the morning to one: about 270 rides by train and 770 by bus, and 7,720 of the 12,569
+    grown have work. What keeps children from school now isn't how far it is but that there are only 461 desks for
+    1,183 of them.
 - D11. Power, water and data lines that fail, far off (you, 2026-12-25).
 - D10. Weather, far off (you, 2026-12-25). The reaction to rain stays in the design, so that the layers allow for it,
   and no weather is built until much later.
@@ -500,7 +509,7 @@ Layer 4, in SiberCityLib:
     (`CityPlaces.h`).
   - Every room of a test city can be walked to from the street and back, but for a shack on a roof that no stair comes
     out on.
-  - Walkways and bridges are built (D3), as legs of a trip that `CCityRoutes` plans and `CCityWalkers` goes along, and so are bus rides (D4).
+  - Walkways and bridges are built (D3), as legs of a trip that `CCityRoutes` plans and `CCityWalkers` goes along, and so are rides by bus (D4) and train (D9).
 - L4.3. Offers, holders and posts made from what stands in each room when a city is made (D1). Built for homes:
   `CRoomSpots` says what's done at each thing and where someone stands, sits or lies for it, and `CCityHomes` has them by
   home, by building for what's shared, and the nearest shops to each.
@@ -662,7 +671,7 @@ What each is (mine, agreed by you 2026-12-25):
   on the slip road for a gap to join. The canal has quays, railings, a footbridge half way along a long stretch, and a
   wider basin with cranes, bollards and barges. Under the motorway are parked vehicles, stalls, shacks and containers.
 - They're in the city's file, now version 13, as a section of lines and one of stations, each with room for how many
-  are waiting. Still to come with the people: stairs can't be walked up yet, so nobody rides the trains (D9), and the
+  are waiting. People walk up the stairs and ride the trains since D9. Still to come with the people: the
   arches have no workshops inside until B reaches them. What was painted cost 1 generation, the canal's walls; the
   train, the water, the cranes and the barges are models or drawn by a script.
 - E2. The city's size will change later. It's a number in the file's header and nothing is built around it.

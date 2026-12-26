@@ -53,6 +53,7 @@ protected:
 	SLayoutLine*					mpsLine;		//NULL if the city has no railway, and then no trains.
 	CRandom							mcRandom;
 	CArrayTemplate<SCityTrain>		masTrains;
+	CArrayTemplate<uint16>			mauiStations[2];	//The city's stations, in the order they're come to from each end.
 	CArrayTemplate<int32>			maiStops[2];	//Where a train's front is when it's stopped at each station, that come in from each end.
 	int32							miLength;
 
@@ -66,11 +67,14 @@ public:
 	size		NumTrains(void) const;
 	SCityTrain*	GetTrain(size uiTrain);
 	bool		IsStopped(size uiTrain);
+	int32		GetWay(SCityTrain* psTrain);
+	size		NumStations(void) const;
+	uint16		GetStation(int32 iWay, size uiStation);
+	size		FindStopped(int32 iWay, uint16 uiStation);
 	bool		GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8* puiKind, uint8* puiHeading);
 
 protected:
 	void		AddStops(void);
-	int32		GetWay(SCityTrain* psTrain);
 	int32		GetRoom(size uiTrain);
 	void		Run(size uiTrain);
 };

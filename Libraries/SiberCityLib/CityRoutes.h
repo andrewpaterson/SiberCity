@@ -30,7 +30,7 @@ enum ERouteLeg
 	RL_Indoors,		//From one place in a building, or on its lot, to another.
 	RL_Over,		//A walkway or a bridge.
 	RL_Street,
-	RL_Ride,		//By bus.
+	RL_Ride,		//By bus or train.
 };
 
 
@@ -68,11 +68,11 @@ struct SRouteEnd
 
 
 #define ROUTE_ENDS		8
-#define ROUTE_RIDE_FAR	30		//Game cells.  Nobody waits for a bus to go less far.
+#define ROUTE_RIDE_FAR	30		//Game cells.  Nobody waits for a bus or a train to go less far.
 
 
 //How to get from one place in the city to another: through buildings, over the walkways between them, along streets
-//and by bus.
+//and by bus or train.
 //Which way is the shorter is reckoned, and looked for only where that says it's not by the nearest doors.
 class CCityRoutes
 {

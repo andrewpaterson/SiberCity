@@ -257,7 +257,7 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 		{
 			continue;
 		}
-		if (pcPeople->GetShown(uiWho, &sPerson) && (sPerson.iStorey * LEVELS_IN_STOREY < pArea->GetLevels()) && IsPersonOn(pArea, sPerson.sPlace))
+		if (pcPeople->GetShown(uiWho, &sPerson) && (sPerson.iStorey * LEVELS_IN_STOREY < pArea->GetLevels()) && (!sPerson.bRaised || IsBelowTop(pArea, sPerson.sPlace)) && IsPersonOn(pArea, sPerson.sPlace))
 		{
 			psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, sPerson.uiFacing) : mcPeople.Draw(sPerson.psWear, sPerson.ePose, sPerson.uiFacing, sPerson.uiWalked / PERSON_FRAME_UNITS, sPerson.eCarried);
 			AddPerson(pArea, psPicture, sPerson.sPlace, sPerson.bBaby ? COT_DEPTH : 0, uiWho);

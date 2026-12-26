@@ -21,21 +21,27 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_RIDES_H__
 #define __CITY_RIDES_H__
 #include "CityPlaces.h"
+#include "CityRailway.h"
 #include "CityTraffic.h"
 
 
 #define RIDE_ON_FOOT	0xffff		//In place of a line: from one stop to another near it.
 #define RIDE_NEAREST	4			//How many stops are known for each game cell.
 #define RIDE_FAR_NONE	0xffff
+#define RIDE_FEET		2
+#define RIDE_CLIMB		3			//How many turns there are on the way up to a platform: the bottom and the top of the stairs, and where they wait.
 #define WALK_CELL_TICKS	26			//How long most take to walk along a game cell.
 
 
-//Where people wait, get on and get off.
+//Where people wait, get on and get off: by the kerb for a bus, or a platform for a train, with stairs up to it.
 struct SRideStop
 {
-	SInt32Vec2	sCell;		//By the doors.
+	SInt32Vec2	asFeet[RIDE_FEET];	//The game cells of the street that it's come to from: by a bus's doors, or by a platform's stairs.
+	uint8		uiFeet;
+	uint8		uiPlatform;	//0 if there's none, or 1 more than the way its trains go.
+	uint16		uiStation;	//Of the city's, for a platform.
 	uint8		uiFacing;	//ECitySide: the way that those who wait look.
-	uint16		uiFirst;	//Of the game cells they stand in.
+	uint16		uiFirst;	//Of the game cells they stand in for a bus.
 	uint16		uiCells;
 };
 
@@ -57,20 +63,24 @@ struct SRideNear
 };
 
 
-//Where in a city can be got to by bus, and how: which stops are near, which lines go from each to where, and how long all
-//of it takes, waiting too.  It's reckoned once, from how fast buses usually get along, and then only looked up.
+//Where in a city can be got to by bus or train, and how: which stops are near, which lines go from each to where, and how long all
+//of it takes, waiting too.  It's reckoned once, from how fast they usually get along, and then only looked up.
 //
 //It also knows what's standing at each stop, and how many are aboard.
 class CCityRides
 {
 protected:
-	CCityTraffic*					mpcTraffic;		//NULL if nothing's ridden.
+	CCityLayout*					mpcLayout;		//NULL if nothing's ridden.
+	CFootPaths*						mpcPaths;
+	CCityTraffic*					mpcTraffic;
+	CCityRailway*					mpcRailway;
+	uint16							muiBusLines;	//The two lines after these are the railway's, one each way.
 	SInt32Vec2						msSize;
 	CArrayTemplate<SRideStop>		masStops;
 	CArrayTemplate<SInt32Vec2>		masCells;
 	CArrayTemplate<SRideWay>		masWays;		//By the stop it's from, and then the one it's to.
 	CArrayTemplate<SRideNear>		masNear;		//RIDE_NEAREST for each game cell, the nearest first.
-	CArrayTemplate<uint8>			mauiAboard;		//By vehicle.
+	CArrayTemplate<uint8>			mauiAboard;		//By vehicle, the trains after the traffic's.
 	SInt32Vec2						msFrom;			//Where maiTicks are from.
 	CArrayTemplate<int32>			maiTicks;		//To each stop.
 
@@ -78,16 +88,22 @@ public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic);
+	void		Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway);
 
 	size		NumStops(void) const;
 	SRideStop*	GetStop(size uiStop);
-	SInt32Vec2	GetWaitingCell(size uiStop, uint32 uiWho);
+	SInt32Vec2	GetFoot(size uiStop, SInt32Vec2 sNear);
+	int32		NumTurns(size uiStop);
+	SInt32Vec3	GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint32 uiWho, SInt32Vec2 sKeep);
+	SInt32Vec3	GetDoors(size uiStop, SInt32Vec2 sFoot, uint32 uiWho, SInt32Vec2 sKeep);
 	SRideWay*	GetWay(size uiFrom, size uiTo);
 
 	int32		GetTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	int32		FindStops(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint16* puiFrom, uint16* puiTo);
 
+	uint16		NumLines(void);
+	bool		IsTrain(uint16 uiLine);
+	uint16		NumCalls(uint16 uiLine);
 	uint16		FindCall(uint16 uiLine, uint16 uiStop);
 	uint16		FindStop(uint16 uiLine, uint16 uiCall);
 	int32		GetRideTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
@@ -101,9 +117,17 @@ public:
 	int32		NumAboard(uint16 uiVehicle);
 
 protected:
-	void		AddStops(CCityMaker* pcCity, CFootPaths* pcPaths);
-	void		AddWaitingCells(SRideStop* psStop, CCityLayout* pcLayout, CFootPaths* pcPaths);
-	void		AddNear(CFootPaths* pcPaths);
+	void		AddStops(CCityMaker* pcCity);
+	void		AddWaitingCells(SRideStop* psStop);
+	void		AddPlatforms(void);
+	void		AddFoot(SRideStop* psStop, bool bFirst);
+	SInt32Vec2	GetPlatformCell(SRideStop* psStop, int32 iAcross, int32 iAlong);
+	SInt32Vec3	GetPlatformPlace(SRideStop* psStop, int32 iAcross, int32 iAlong);
+	void		AddNear(void);
+	uint16		GetFarOnFoot(SRideStop* psStop);
+	int32		GetBusTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
+	int32		GetTrainTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
+	bool		IsBetween(uint16 uiVehicle, uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
 	void		AddNearStop(SInt32Vec2 sCell, uint16 uiStop, uint16 uiFar);
 	void		AddRides(void);
 	void		FindWays(void);

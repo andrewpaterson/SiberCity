@@ -49,9 +49,9 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	mcWays.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths);
 	mcHomes.Make(pcCity, &mcWays, &mcPaths);
 	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost);
-	mcRides.Make(pcCity, &mcPaths, &mcTraffic);
-	mcRoutes.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths, &mcWays, &mcRides);
 	mcRailway.Make(pcCity);
+	mcRides.Make(pcCity, &mcPaths, &mcTraffic, &mcRailway);
+	mcRoutes.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths, &mcWays, &mcRides);
 
 	sParts.pcCity = pcCity;
 	sParts.pcPaths = &mcPaths;

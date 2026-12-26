@@ -19,18 +19,30 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
+#include <string.h>
 #include "BaseLib/IntegerHelper.h"
 #include "CityMaker.h"
 #include "CityRides.h"
+#include "GroundMaker.h"
+#include "LineBuilder.h"
+#include "LinePlanner.h"
 
 
 #define RIDE_BUS_CELL_TICKS	10		//How long a bus takes for each game cell, with its stops and the lights.
 #define RIDE_BUS_WAIT		450		//Ticks that people wait for one, on the whole.
 #define RIDE_BUS_HOLDS		40		//People.
+#define RIDE_TRAIN_CELL_TICKS	5 / 2	//A train's, but for its stops,
+#define RIDE_TRAIN_STOP		270		//what each of those takes, with slowing down for it,
+#define RIDE_TRAIN_WAIT		700		//how long it's waited for,
+#define RIDE_TRAIN_CLIMB	300		//and how long the stairs and the platform take, up and down.
+#define RIDE_TRAIN_HOLDS	200
 #define RIDE_CHANGE_FAR		40		//Game cells that they'd walk from one stop to another to change.
 #define RIDE_NEAR_FAR		90		//And to a stop at all.
 #define RIDE_WAIT_FAR		3		//Game cells from a stop's own that they stand in while they wait.
 #define RIDE_WAIT_CELLS		8
+#define PLATFORM_WAIT_FIRST	2		//Game cells along a platform from the stairs that people wait at,
+#define PLATFORM_WAIT_LAST	11
+#define PLATFORM_WAIT_DEEP	3		//and fine cells from its edge, at the least.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -39,7 +51,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CCityRides::Init(void)
 {
+	mpcLayout = NULL;
+	mpcPaths = NULL;
 	mpcTraffic = NULL;
+	mpcRailway = NULL;
+	muiBusLines = 0;
 	msSize.Init(0, 0);
 	masStops.Init();
 	masCells.Init();
@@ -63,16 +79,16 @@ void CCityRides::Kill(void)
 	masWays.Kill();
 	masCells.Kill();
 	masStops.Kill();
-	mpcTraffic = NULL;
+	mpcLayout = NULL;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The city and its traffic outlive it.  Where there are no buses it knows of no way to anywhere.
+// All of them outlive it.  Where there are no buses or trains it knows of no way to anywhere.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRides::Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic)
+void CCityRides::Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway)
 {
 	size	ui;
 	uint8	uiNone;
@@ -80,24 +96,29 @@ void CCityRides::Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcT
 
 	Kill();
 	Init();
-	if (pcTraffic->GetRounds()->NumLines() == 0)
+	if ((pcTraffic->GetRounds()->NumLines() == 0) && (pcRailway->NumStations() == 0))
 	{
 		return;
 	}
+	mpcLayout = &pcCity->mcLayout;
+	mpcPaths = pcPaths;
 	mpcTraffic = pcTraffic;
+	mpcRailway = pcRailway;
+	muiBusLines = (uint16)pcTraffic->GetRounds()->NumLines();
 	msSize.Init(pcCity->mcLayout.GetWidth(), pcCity->mcLayout.GetDepth());
 	uiNone = 0;
-	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+	for (ui = 0; ui < pcTraffic->NumVehicles() + pcRailway->NumTrains(); ui++)
 	{
 		mauiAboard.Add(&uiNone);
 	}
-	AddStops(pcCity, pcPaths);
+	AddStops(pcCity);
+	AddPlatforms();
 	iNone = 0;
 	for (ui = 0; ui < masStops.NumElements(); ui++)
 	{
 		maiTicks.Add(&iNone);
 	}
-	AddNear(pcPaths);
+	AddNear();
 	AddRides();
 	FindWays();
 }
@@ -107,7 +128,7 @@ void CCityRides::Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcT
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRides::AddStops(CCityMaker* pcCity, CFootPaths* pcPaths)
+void CCityRides::AddStops(CCityMaker* pcCity)
 {
 	SCityBusStop*	psBusStop;
 	SRideStop*		psStop;
@@ -117,9 +138,11 @@ void CCityRides::AddStops(CCityMaker* pcCity, CFootPaths* pcPaths)
 	{
 		psBusStop = pcCity->mcBuses.GetStop(ui);
 		psStop = masStops.Add();
-		psStop->sCell.Init(psBusStop->uiX, psBusStop->uiY);
+		memset(psStop, 0, sizeof(SRideStop));
+		psStop->asFeet[0].Init(psBusStop->uiX, psBusStop->uiY);
+		psStop->uiFeet = 1;
 		psStop->uiFacing = (uint8)((psBusStop->uiSide + 1) & 3);
-		AddWaitingCells(psStop, &pcCity->mcLayout, pcPaths);
+		AddWaitingCells(psStop);
 	}
 }
 
@@ -129,7 +152,7 @@ void CCityRides::AddStops(CCityMaker* pcCity, CFootPaths* pcPaths)
 // The nearest of the pavement, and not the one by the doors if there are others.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRides::AddWaitingCells(SRideStop* psStop, CCityLayout* pcLayout, CFootPaths* pcPaths)
+void CCityRides::AddWaitingCells(SRideStop* psStop)
 {
 	SInt32Vec2	sCell;
 	int32		iFar;
@@ -145,8 +168,8 @@ void CCityRides::AddWaitingCells(SRideStop* psStop, CCityLayout* pcLayout, CFoot
 			iX = iFar - abs(iY);
 			for (;;)
 			{
-				sCell.Init(psStop->sCell.x + iX, psStop->sCell.y + iY);
-				if ((psStop->uiCells < RIDE_WAIT_CELLS) && pcPaths->IsWalkable(sCell.x, sCell.y) && (pcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement))
+				sCell.Init(psStop->asFeet[0].x + iX, psStop->asFeet[0].y + iY);
+				if ((psStop->uiCells < RIDE_WAIT_CELLS) && mpcPaths->IsWalkable(sCell.x, sCell.y) && (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement))
 				{
 					masCells.Add(&sCell);
 					psStop->uiCells++;
@@ -161,9 +184,108 @@ void CCityRides::AddWaitingCells(SRideStop* psStop, CCityLayout* pcLayout, CFoot
 	}
 	if (psStop->uiCells == 0)
 	{
-		masCells.Add(&psStop->sCell);
+		masCells.Add(&psStop->asFeet[0]);
 		psStop->uiCells = 1;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two to a station, one for each way, as trains keep to the left.  One that has no stairs that can be walked to is left with no
+// feet, and so is never near anywhere.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRides::AddPlatforms(void)
+{
+	SRideStop*	psStop;
+	size		ui;
+	int32		iWay;
+	bool		bAlongX;
+
+	for (ui = 0; ui < mpcRailway->NumStations(); ui++)
+	{
+		bAlongX = mpcLayout->GetLines()->Get(mpcLayout->GetStations()->Get(ui)->uiLine)->bAlongX;
+		for (iWay = 0; iWay < 2; iWay++)
+		{
+			psStop = masStops.Add();
+			memset(psStop, 0, sizeof(SRideStop));
+			psStop->uiPlatform = (uint8)(iWay + 1);
+			psStop->uiStation = (uint16)ui;
+			psStop->uiFacing = (uint8)(bAlongX ? ((iWay == 0) ? CS_South : CS_North) : ((iWay == 0) ? CS_West : CS_East));
+			AddFoot(psStop, true);
+			AddFoot(psStop, false);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the street's come to from the stairs at one end of a platform.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRides::AddFoot(SRideStop* psStop, bool bFirst)
+{
+	SInt32Vec2	sCell;
+	int32		iFar;
+	int32		iAcross;
+
+	for (iFar = 1; iFar <= 2; iFar++)
+	{
+		for (iAcross = LINE_LANE_WIDTH - 1; iAcross >= 0; iAcross--)
+		{
+			sCell = GetPlatformCell(psStop, iAcross, bFirst ? -STATION_STAIRS - iFar : PLATFORM_LENGTH + STATION_STAIRS - 1 + iFar);
+			if (mpcPaths->IsWalkable(sCell.x, sCell.y))
+			{
+				psStop->asFeet[psStop->uiFeet] = sCell;
+				psStop->uiFeet++;
+				return;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iAcross is from the platform's outer side towards the rails, and iAlong from its north or west end.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityRides::GetPlatformCell(SRideStop* psStop, int32 iAcross, int32 iAlong)
+{
+	SInt32Vec3	sPlace;
+
+	sPlace = GetPlatformPlace(psStop, iAcross * PATTERN_SIZE + PATTERN_SIZE / 2, iAlong * PATTERN_SIZE + PATTERN_SIZE / 2);
+	return SInt32Vec2(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same by fine cells, in WALK_UNITS and as high as the platform's top.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CCityRides::GetPlatformPlace(SRideStop* psStop, int32 iAcross, int32 iAlong)
+{
+	SLayoutStation*	psStation;
+	SInt32Vec3		sPlace;
+	bool			bAlongX;
+	bool			bFar;
+	int32			x;
+	int32			y;
+
+	psStation = mpcLayout->GetStations()->Get(psStop->uiStation);
+	bAlongX = mpcLayout->GetLines()->Get(psStation->uiLine)->bAlongX;
+	bFar = bAlongX == (psStop->uiPlatform == 2);
+	x = bAlongX ? iAlong : iAcross;
+	y = bAlongX ? iAcross : iAlong;
+	sPlace.x = (!bAlongX && bFar) ? psStation->cRect.GetRight() * PATTERN_SIZE - 1 - x : psStation->cRect.GetLeft() * PATTERN_SIZE + x;
+	sPlace.y = (bAlongX && bFar) ? psStation->cRect.GetBottom() * PATTERN_SIZE - 1 - y : psStation->cRect.GetTop() * PATTERN_SIZE + y;
+	sPlace.x = sPlace.x * WALK_UNITS + WALK_UNITS / 2;
+	sPlace.y = sPlace.y * WALK_UNITS + WALK_UNITS / 2;
+	sPlace.z = (GROUND_LOWEST + gasLineKinds[LK_Railway].iHeight + PLATFORM_Z) * WALK_UNITS;
+	return sPlace;
 }
 
 
@@ -172,15 +294,18 @@ void CCityRides::AddWaitingCells(SRideStop* psStop, CCityLayout* pcLayout, CFoot
 // The stops nearest each game cell, by how far they are on foot, and which of them people change between.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRides::AddNear(CFootPaths* pcPaths)
+void CCityRides::AddNear(void)
 {
 	SRideNear	sNear;
 	SRideWay	sWay;
+	SRideStop*	psStop;
+	SInt32Vec2	sFoot;
 	SInt32Vec2	sCell;
 	size		ui;
 	size		uiStop;
 	size		uiOther;
 	uint16		uiFar;
+	uint8		uiFoot;
 
 	sNear.uiStop = CITY_NONE;
 	sNear.uiFar = RIDE_FAR_NONE;
@@ -188,27 +313,40 @@ void CCityRides::AddNear(CFootPaths* pcPaths)
 	{
 		masNear.Add(&sNear);
 	}
+	sWay.uiTicks = RIDE_FAR_NONE;
+	sWay.uiLine = RIDE_ON_FOOT;
+	for (ui = 0; ui < masStops.NumElements() * masStops.NumElements(); ui++)
+	{
+		sWay.uiNext = (uint16)(ui % masStops.NumElements());
+		masWays.Add(&sWay);
+	}
 	for (uiStop = 0; uiStop < masStops.NumElements(); uiStop++)
 	{
-		pcPaths->Measure(masStops.Get(uiStop)->sCell);
-		for (sCell.y = Greater(0, masStops.Get(uiStop)->sCell.y - RIDE_NEAR_FAR); sCell.y < Lesser(msSize.y, masStops.Get(uiStop)->sCell.y + RIDE_NEAR_FAR + 1); sCell.y++)
+		psStop = masStops.Get(uiStop);
+		GetWay(uiStop, uiStop)->uiTicks = 0;
+		for (uiFoot = 0; uiFoot < psStop->uiFeet; uiFoot++)
 		{
-			for (sCell.x = Greater(0, masStops.Get(uiStop)->sCell.x - RIDE_NEAR_FAR); sCell.x < Lesser(msSize.x, masStops.Get(uiStop)->sCell.x + RIDE_NEAR_FAR + 1); sCell.x++)
+			sFoot = psStop->asFeet[uiFoot];
+			mpcPaths->Measure(sFoot);
+			for (sCell.y = Greater(0, sFoot.y - RIDE_NEAR_FAR); sCell.y < Lesser(msSize.y, sFoot.y + RIDE_NEAR_FAR + 1); sCell.y++)
 			{
-				uiFar = pcPaths->GetMeasured(sCell);
-				if (uiFar <= RIDE_NEAR_FAR)
+				for (sCell.x = Greater(0, sFoot.x - RIDE_NEAR_FAR); sCell.x < Lesser(msSize.x, sFoot.x + RIDE_NEAR_FAR + 1); sCell.x++)
 				{
-					AddNearStop(sCell, (uint16)uiStop, uiFar);
+					uiFar = mpcPaths->GetMeasured(sCell);
+					if (uiFar <= RIDE_NEAR_FAR)
+					{
+						AddNearStop(sCell, (uint16)uiStop, uiFar);
+					}
 				}
 			}
-		}
-		for (uiOther = 0; uiOther < masStops.NumElements(); uiOther++)
-		{
-			uiFar = pcPaths->GetMeasured(masStops.Get(uiOther)->sCell);
-			sWay.uiTicks = (uint16)((uiOther == uiStop) ? 0 : ((uiFar <= RIDE_CHANGE_FAR) ? uiFar * WALK_CELL_TICKS : RIDE_FAR_NONE));
-			sWay.uiNext = (uint16)uiOther;
-			sWay.uiLine = RIDE_ON_FOOT;
-			masWays.Add(&sWay);
+			for (uiOther = 0; uiOther < masStops.NumElements(); uiOther++)
+			{
+				uiFar = GetFarOnFoot(masStops.Get(uiOther));
+				if ((uiFar <= RIDE_CHANGE_FAR) && (uiFar * WALK_CELL_TICKS < GetWay(uiStop, uiOther)->uiTicks))
+				{
+					GetWay(uiStop, uiOther)->uiTicks = (uint16)(uiFar * WALK_CELL_TICKS);
+				}
+			}
 		}
 	}
 }
@@ -216,20 +354,43 @@ void CCityRides::AddNear(CFootPaths* pcPaths)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In its place among the nearest, if it's one.
+// To the nearer of its feet, from where the paths were measured from last.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRides::GetFarOnFoot(SRideStop* psStop)
+{
+	uint16	uiFar;
+	uint8	uiFoot;
+
+	uiFar = FOOT_FAR_NONE;
+	for (uiFoot = 0; uiFoot < psStop->uiFeet; uiFoot++)
+	{
+		uiFar = Lesser(uiFar, mpcPaths->GetMeasured(psStop->asFeet[uiFoot]));
+	}
+	return uiFar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In its place among the nearest, if it's one, and once only however many feet it has.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityRides::AddNearStop(SInt32Vec2 sCell, uint16 uiStop, uint16 uiFar)
 {
 	SRideNear*	psNear;
+	int32		iWas;
 	int32		i;
 
 	psNear = GetNear(sCell);
-	if (uiFar >= psNear[RIDE_NEAREST - 1].uiFar)
+	for (iWas = 0; (iWas < RIDE_NEAREST - 1) && (psNear[iWas].uiStop != uiStop); iWas++)
+	{
+	}
+	if (uiFar >= psNear[iWas].uiFar)
 	{
 		return;
 	}
-	for (i = RIDE_NEAREST - 1; (i > 0) && (psNear[i - 1].uiFar > uiFar); i--)
+	for (i = iWas; (i > 0) && (psNear[i - 1].uiFar > uiFar); i--)
 	{
 		psNear[i] = psNear[i - 1];
 	}
@@ -244,9 +405,96 @@ void CCityRides::AddNearStop(SInt32Vec2 sCell, uint16 uiStop, uint16 uiFar)
 //////////////////////////////////////////////////////////////////////////
 size CCityRides::NumStops(void) const { return masStops.NumElements(); }
 SRideStop* CCityRides::GetStop(size uiStop) { return masStops.Get(uiStop); }
-SInt32Vec2 CCityRides::GetWaitingCell(size uiStop, uint32 uiWho) { return *masCells.Get(masStops.Get(uiStop)->uiFirst + uiWho % masStops.Get(uiStop)->uiCells); }
+int32 CCityRides::NumTurns(size uiStop) { return (masStops.Get(uiStop)->uiPlatform != 0) ? RIDE_CLIMB : 1; }
 SRideWay* CCityRides::GetWay(size uiFrom, size uiTo) { return masWays.Get(uiFrom * masStops.NumElements() + uiTo); }
 SRideNear* CCityRides::GetNear(SInt32Vec2 sCell) { return masNear.Get(((size)sCell.y * msSize.x + sCell.x) * RIDE_NEAREST); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of its feet is the nearer.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityRides::GetFoot(size uiStop, SInt32Vec2 sNear)
+{
+	SRideStop*	psStop;
+	int32		iFirst;
+	int32		iSecond;
+
+	psStop = masStops.Get(uiStop);
+	if (psStop->uiFeet < 2)
+	{
+		return psStop->asFeet[0];
+	}
+	iFirst = abs(psStop->asFeet[0].x - sNear.x) + abs(psStop->asFeet[0].y - sNear.y);
+	iSecond = abs(psStop->asFeet[1].x - sNear.x) + abs(psStop->asFeet[1].y - sNear.y);
+	return psStop->asFeet[(iFirst <= iSecond) ? 0 : 1];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where someone who has come to one of a stop's feet goes next, and last to where they wait.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CCityRides::GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint32 uiWho, SInt32Vec2 sKeep)
+{
+	SRideStop*	psStop;
+	SInt32Vec3	sPlace;
+	int32		iAlong;
+	int32		iAcross;
+	bool		bFirst;
+
+	psStop = masStops.Get(uiStop);
+	if (psStop->uiPlatform == 0)
+	{
+		return mpcPaths->GetSpot(*masCells.Get(psStop->uiFirst + uiWho % psStop->uiCells), sKeep);
+	}
+
+	bFirst = abs(GetPlatformCell(psStop, 0, 0).x - sFoot.x) + abs(GetPlatformCell(psStop, 0, 0).y - sFoot.y) < PLATFORM_LENGTH;
+	iAcross = LINE_LANE_WIDTH * PATTERN_SIZE - 1 - PLATFORM_WAIT_DEEP - sKeep.x % PLATFORM_WAIT_DEEP;
+	switch (iTurn)
+	{
+	case 0:		iAlong = -STATION_STAIRS * PATTERN_SIZE;	break;
+	case 1:		iAlong = 0;									break;
+	default:	iAlong = PLATFORM_WAIT_FIRST * PATTERN_SIZE + (int32)(uiWho % ((PLATFORM_WAIT_LAST - PLATFORM_WAIT_FIRST) * PATTERN_SIZE));	break;
+	}
+	sPlace = GetPlatformPlace(psStop, iAcross, bFirst ? iAlong : PLATFORM_LENGTH * PATTERN_SIZE - 1 - iAlong);
+	sPlace.z = (iTurn == 0) ? mpcPaths->GetSpot(sFoot, sKeep).z : sPlace.z;
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they get on and off.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 CCityRides::GetDoors(size uiStop, SInt32Vec2 sFoot, uint32 uiWho, SInt32Vec2 sKeep)
+{
+	SRideStop*	psStop;
+	SInt32Vec3	sPlace;
+	SInt32Vec2	sStep;
+
+	psStop = masStops.Get(uiStop);
+	if (psStop->uiPlatform == 0)
+	{
+		return mpcPaths->GetSpot(sFoot, sKeep);
+	}
+	sPlace = GetTurn(uiStop, sFoot, RIDE_CLIMB - 1, uiWho, sKeep);
+	sStep = GetSideStep((ECitySide)psStop->uiFacing);
+	return SInt32Vec3(sPlace.x + sStep.x * PLATFORM_WAIT_DEEP * WALK_UNITS, sPlace.y + sStep.y * PLATFORM_WAIT_DEEP * WALK_UNITS, sPlace.z);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The buses', and the railway's one each way.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRides::NumLines(void) { return (uint16)(muiBusLines + ((mpcRailway->NumStations() > 0) ? 2 : 0)); }
+bool CCityRides::IsTrain(uint16 uiLine) { return uiLine >= muiBusLines; }
+uint16 CCityRides::NumCalls(uint16 uiLine) { return IsTrain(uiLine) ? (uint16)mpcRailway->NumStations() : mpcTraffic->GetRounds()->NumCalls(uiLine); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -256,21 +504,19 @@ SRideNear* CCityRides::GetNear(SInt32Vec2 sCell) { return masNear.Get(((size)sCe
 //////////////////////////////////////////////////////////////////////////
 void CCityRides::AddRides(void)
 {
-	CBusRounds*	pcRounds;
 	SRideWay*	psWay;
 	uint16		uiLine;
 	uint16		uiFrom;
 	uint16		uiTo;
 	int32		iTicks;
 
-	pcRounds = mpcTraffic->GetRounds();
-	for (uiLine = 0; uiLine < pcRounds->NumLines(); uiLine++)
+	for (uiLine = 0; uiLine < NumLines(); uiLine++)
 	{
-		for (uiFrom = 0; uiFrom < pcRounds->NumCalls(uiLine); uiFrom++)
+		for (uiFrom = 0; uiFrom < NumCalls(uiLine); uiFrom++)
 		{
-			for (uiTo = (uint16)(uiFrom + 1); uiTo < pcRounds->NumCalls(uiLine); uiTo++)
+			for (uiTo = (uint16)(uiFrom + 1); uiTo < NumCalls(uiLine); uiTo++)
 			{
-				psWay = GetWay(pcRounds->GetCall(uiLine, uiFrom)->uiStop, pcRounds->GetCall(uiLine, uiTo)->uiStop);
+				psWay = GetWay(FindStop(uiLine, uiFrom), FindStop(uiLine, uiTo));
 				iTicks = GetRideTicks(uiLine, uiFrom, uiTo);
 				if (iTicks < psWay->uiTicks)
 				{
@@ -373,7 +619,7 @@ int32 CCityRides::GetTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	int32		iTicks;
 	int32		i;
 
-	if ((mpcTraffic == NULL) || (sFrom.x < 0) || (sFrom.y < 0) || (sFrom.x >= msSize.x) || (sFrom.y >= msSize.y) || (sTo.x < 0) || (sTo.y < 0) || (sTo.x >= msSize.x) || (sTo.y >= msSize.y))
+	if ((mpcLayout == NULL) || (sFrom.x < 0) || (sFrom.y < 0) || (sFrom.x >= msSize.x) || (sFrom.y >= msSize.y) || (sTo.x < 0) || (sTo.y < 0) || (sTo.x >= msSize.x) || (sTo.y >= msSize.y))
 	{
 		return INT32_MAX;
 	}
@@ -438,7 +684,7 @@ uint16 CCityRides::FindCall(uint16 uiLine, uint16 uiStop)
 {
 	uint16	uiCall;
 
-	for (uiCall = 0; (uiCall < mpcTraffic->GetRounds()->NumCalls(uiLine)) && (mpcTraffic->GetRounds()->GetCall(uiLine, uiCall)->uiStop != uiStop); uiCall++)
+	for (uiCall = 0; (uiCall < NumCalls(uiLine)) && (FindStop(uiLine, uiCall) != uiStop); uiCall++)
 	{
 	}
 	return uiCall;
@@ -447,26 +693,69 @@ uint16 CCityRides::FindCall(uint16 uiLine, uint16 uiStop)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From one of a line's calls to a later one, and the wait before it.  A line only ever goes along streets.
+// From one of a line's calls to a later one, and the wait before it.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityRides::GetRideTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
 {
-	CBusRounds*	pcRounds;
+	return Lesser(IsTrain(uiLine) ? GetTrainTicks(uiLine, uiCall, uiCallTo) : GetBusTicks(uiLine, uiCall, uiCallTo), RIDE_FAR_NONE - 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A line only ever goes along streets.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRides::GetBusTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
+{
 	SRideStop*	psStop;
 	SRideStop*	psNext;
 	uint16		ui;
 	int32		iFar;
 
-	pcRounds = mpcTraffic->GetRounds();
 	iFar = 0;
 	for (ui = uiCall; ui < uiCallTo; ui++)
 	{
-		psStop = masStops.Get(pcRounds->GetCall(uiLine, ui)->uiStop);
-		psNext = masStops.Get(pcRounds->GetCall(uiLine, (uint16)(ui + 1))->uiStop);
-		iFar += abs(psStop->sCell.x - psNext->sCell.x) + abs(psStop->sCell.y - psNext->sCell.y);
+		psStop = masStops.Get(FindStop(uiLine, ui));
+		psNext = masStops.Get(FindStop(uiLine, (uint16)(ui + 1)));
+		iFar += abs(psStop->asFeet[0].x - psNext->asFeet[0].x) + abs(psStop->asFeet[0].y - psNext->asFeet[0].y);
 	}
-	return Lesser(RIDE_BUS_WAIT + iFar * RIDE_BUS_CELL_TICKS, RIDE_FAR_NONE - 1);
+	return RIDE_BUS_WAIT + iFar * RIDE_BUS_CELL_TICKS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRides::GetTrainTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+
+	sFrom = GetPlatformCell(masStops.Get(FindStop(uiLine, uiCall)), 0, 0);
+	sTo = GetPlatformCell(masStops.Get(FindStop(uiLine, uiCallTo)), 0, 0);
+	return RIDE_TRAIN_WAIT + RIDE_TRAIN_CLIMB + (abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y)) * RIDE_TRAIN_CELL_TICKS + (uiCallTo - uiCall) * RIDE_TRAIN_STOP;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRides::FindStop(uint16 uiLine, uint16 uiCall)
+{
+	int32	iWay;
+
+	if (!IsTrain(uiLine))
+	{
+		return mpcTraffic->GetRounds()->GetCall(uiLine, uiCall)->uiStop;
+	}
+	iWay = uiLine - muiBusLines;
+	return (uint16)(masStops.NumElements() - (mpcRailway->NumStations() - mpcRailway->GetStation(iWay, uiCall)) * 2 + iWay);
 }
 
 
@@ -475,11 +764,42 @@ int32 CCityRides::GetRideTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
 // What can be got on or off there now, CITY_NONE if there's nothing.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityRides::FindStop(uint16 uiLine, uint16 uiCall) { return mpcTraffic->GetRounds()->GetCall(uiLine, uiCall)->uiStop; }
-uint16 CCityRides::FindStanding(uint16 uiLine, uint16 uiCall) { return mpcTraffic->FindBusAt(uiLine, uiCall); }
-bool CCityRides::IsStanding(uint16 uiVehicle) { return mpcTraffic->GetVehicle(uiVehicle)->iStands > 0; }
-void CCityRides::Hold(uint16 uiVehicle) { mpcTraffic->HoldBus(uiVehicle); }
-int32 CCityRides::NumAboard(uint16 uiVehicle) { return *mauiAboard.Get(uiVehicle); }
+uint16 CCityRides::FindStanding(uint16 uiLine, uint16 uiCall)
+{
+	size	uiTrain;
+
+	if (!IsTrain(uiLine))
+	{
+		return mpcTraffic->FindBusAt(uiLine, uiCall);
+	}
+	uiTrain = mpcRailway->FindStopped(uiLine - muiBusLines, uiCall);
+	return (uiTrain < mpcRailway->NumTrains()) ? (uint16)(mpcTraffic->NumVehicles() + uiTrain) : (uint16)CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRides::IsStanding(uint16 uiVehicle)
+{
+	return (uiVehicle < mpcTraffic->NumVehicles()) ? (mpcTraffic->GetVehicle(uiVehicle)->iStands > 0) : mpcRailway->IsStopped(uiVehicle - mpcTraffic->NumVehicles());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For someone who's getting on.  Trains don't wait.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRides::Hold(uint16 uiVehicle)
+{
+	if (uiVehicle < mpcTraffic->NumVehicles())
+	{
+		mpcTraffic->HoldBus(uiVehicle);
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -489,13 +809,14 @@ int32 CCityRides::NumAboard(uint16 uiVehicle) { return *mauiAboard.Get(uiVehicle
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityRides::FindBetween(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
 {
-	SCityVehicle*	psVehicle;
-	size			ui;
+	size	uiEnd;
+	size	ui;
 
-	for (ui = 0; ui < mpcTraffic->NumVehicles(); ui++)
+	ui = IsTrain(uiLine) ? mpcTraffic->NumVehicles() : 0;
+	uiEnd = IsTrain(uiLine) ? mauiAboard.NumElements() : mpcTraffic->NumVehicles();
+	for (; ui < uiEnd; ui++)
 	{
-		psVehicle = mpcTraffic->GetVehicle(ui);
-		if ((psVehicle->uiLine == uiLine) && (psVehicle->uiLane != CITY_NONE) && (psVehicle->uiCall > uiCall) && (psVehicle->uiCall <= uiCallTo) && (*mauiAboard.Get(ui) < RIDE_BUS_HOLDS))
+		if (IsBetween((uint16)ui, uiLine, uiCall, uiCallTo) && (*mauiAboard.Get(ui) < (IsTrain(uiLine) ? RIDE_TRAIN_HOLDS : RIDE_BUS_HOLDS)))
 		{
 			return (uint16)ui;
 		}
@@ -506,17 +827,36 @@ uint16 CCityRides::FindBetween(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The one it stands at or was at last, and never before the call that it was got on at.
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRides::IsBetween(uint16 uiVehicle, uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
+{
+	SCityVehicle*	psVehicle;
+	SCityTrain*		psTrain;
+
+	if (IsTrain(uiLine))
+	{
+		psTrain = mpcRailway->GetTrain(uiVehicle - mpcTraffic->NumVehicles());
+		return psTrain->bRunning && (mpcRailway->GetWay(psTrain) == uiLine - muiBusLines) && (psTrain->uiStation > uiCall) && (psTrain->uiStation <= uiCallTo);
+	}
+	psVehicle = mpcTraffic->GetVehicle(uiVehicle);
+	return (psVehicle->uiLine == uiLine) && (psVehicle->uiLane != CITY_NONE) && (psVehicle->uiCall > uiCall) && (psVehicle->uiCall <= uiCallTo);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the one it stands at or was at last, and never before the call that it was got on at.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityRides::GetLastStop(uint16 uiLine, uint16 uiVehicle, uint16 uiCall)
 {
-	SCityVehicle*	psVehicle;
-	int32			iCall;
+	int32	iCall;
 
-	psVehicle = mpcTraffic->GetVehicle(uiVehicle);
-	iCall = (int32)psVehicle->uiCall - ((psVehicle->iStands > 0) ? 0 : 1);
-	return masStops.Get(mpcTraffic->GetRounds()->GetCall(uiLine, (uint16)Greater(iCall, uiCall))->uiStop)->sCell;
+	iCall = IsTrain(uiLine) ? mpcRailway->GetTrain(uiVehicle - mpcTraffic->NumVehicles())->uiStation : mpcTraffic->GetVehicle(uiVehicle)->uiCall;
+	iCall -= IsStanding(uiVehicle) ? 0 : 1;
+	return masStops.Get(FindStop(uiLine, (uint16)Greater(iCall, uiCall)))->asFeet[0];
 }
 
 
@@ -527,7 +867,7 @@ SInt32Vec2 CCityRides::GetLastStop(uint16 uiLine, uint16 uiVehicle, uint16 uiCal
 //////////////////////////////////////////////////////////////////////////
 bool CCityRides::GetOn(uint16 uiVehicle)
 {
-	if (*mauiAboard.Get(uiVehicle) >= RIDE_BUS_HOLDS)
+	if (*mauiAboard.Get(uiVehicle) >= ((uiVehicle < mpcTraffic->NumVehicles()) ? RIDE_BUS_HOLDS : RIDE_TRAIN_HOLDS))
 	{
 		return false;
 	}
@@ -539,6 +879,8 @@ bool CCityRides::GetOn(uint16 uiVehicle)
 //////////////////////////////////////////////////////////////////////////
 //
 //
+//
 //////////////////////////////////////////////////////////////////////////
 void CCityRides::GetOff(uint16 uiVehicle) { (*mauiAboard.Get(uiVehicle))--; }
+int32 CCityRides::NumAboard(uint16 uiVehicle) { return *mauiAboard.Get(uiVehicle); }
 

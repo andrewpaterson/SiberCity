@@ -43,6 +43,8 @@ void CCityRailway::Init(void)
 	mpsLine = NULL;
 	mcRandom.Init(0);
 	masTrains.Init();
+	mauiStations[0].Init();
+	mauiStations[1].Init();
 	maiStops[0].Init();
 	maiStops[1].Init();
 	miLength = 0;
@@ -57,6 +59,8 @@ void CCityRailway::Kill(void)
 {
 	maiStops[1].Kill();
 	maiStops[0].Kill();
+	mauiStations[1].Kill();
+	mauiStations[0].Kill();
 	masTrains.Kill();
 	mcRandom.Kill();
 	mpsLine = NULL;
@@ -133,6 +137,7 @@ void CCityRailway::AddStops(void)
 			{
 			}
 			*maiStops[iWay].InsertAt(uiAt) = iStop;
+			*mauiStations[iWay].InsertAt(uiAt) = (uint16)ui;
 		}
 	}
 }
@@ -144,6 +149,8 @@ void CCityRailway::AddStops(void)
 //////////////////////////////////////////////////////////////////////////
 size CCityRailway::NumTrains(void) const { return masTrains.NumElements(); }
 SCityTrain* CCityRailway::GetTrain(size uiTrain) { return masTrains.Get(uiTrain); }
+size CCityRailway::NumStations(void) const { return maiStops[0].NumElements(); }
+uint16 CCityRailway::GetStation(int32 iWay, size uiStation) { return *mauiStations[iWay].Get(uiStation); }
 int32 CCityRailway::GetWay(SCityTrain* psTrain) { return ((psTrain->uiSide == CS_East) || (psTrain->uiSide == CS_South)) ? 0 : 1; }
 
 
@@ -158,6 +165,23 @@ bool CCityRailway::IsStopped(size uiTrain)
 
 	psTrain = masTrains.Get(uiTrain);
 	return psTrain->bRunning && (psTrain->iWait > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The train that's standing at the station that's so many along from where that way's trains come in: as many as there are if
+// none is.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityRailway::FindStopped(int32 iWay, uint16 uiStation)
+{
+	size	ui;
+
+	for (ui = 0; (ui < masTrains.NumElements()) && ((GetWay(masTrains.Get(ui)) != iWay) || (masTrains.Get(ui)->uiStation != uiStation) || !IsStopped(ui)); ui++)
+	{
+	}
+	return ui;
 }
 
 
