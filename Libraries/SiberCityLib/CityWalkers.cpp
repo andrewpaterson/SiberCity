@@ -135,7 +135,7 @@ uint16 CCityWalkers::GetWalking(size ui) { return *mauiWalking.Get(ui); }
 //////////////////////////////////////////////////////////////////////////
 //
 // What's watched: every game cell that's no further than iFar from a middle, each way.  Nothing is if it's less than
-// 0.  True if it's another place.
+// 0.  True if it's another place, and those who are on their way through its buildings can be seen from then on.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::SetShown(SInt32Vec2 sMiddle, int32 iFar)
@@ -145,6 +145,10 @@ bool CCityWalkers::SetShown(SInt32Vec2 sMiddle, int32 iFar)
 	bMoved = (sMiddle.x != msShown.x) || (sMiddle.y != msShown.y) || (iFar != miShownFar);
 	msShown = sMiddle;
 	miShownFar = iFar;
+	if (bMoved)
+	{
+		FindHidden();
+	}
 	return bMoved;
 }
 
@@ -346,7 +350,7 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo)
 	if ((!IsShown(sFrom) && !IsShown(sTo)) || !mpcWays->FindWay(&psWalker->asIndoors, sFrom, sTo))
 	{
 		psWalker->uiLeg = WK_Hidden;
-		psWalker->iHidden = mpcWays->GetFar(sFrom, sTo) * WALK_UNITS / GetPace(psWalker) + 1;
+		psWalker->iHidden = GetHiddenTicks(psWalker, sFrom, sTo);
 		return;
 	}
 	sFine = GetPlaceFine(sFrom);
@@ -370,6 +374,54 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo)
 		return;
 	}
 	TakeIndoorStep(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long it takes through a building where nobody's looking.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityWalkers::GetHiddenTicks(SCityWalker* psWalker, SPlace sFrom, SPlace sTo) { return mpcWays->GetFar(sFrom, sTo) * WALK_UNITS / GetPace(psWalker) + 1; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's out of sight in a building that has come to be watched is seen as far through it as they'd have got.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::FindHidden(void)
+{
+	SCityWalker*	psWalker;
+	SRouteLeg*		psLeg;
+	uint16			uiWho;
+	size			ui;
+	int32			iTicks;
+
+	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
+	{
+		uiWho = *mauiWalking.Get(ui);
+		psWalker = Get(uiWho);
+		if ((psWalker->uiLeg != WK_Hidden) || (GetLeg(psWalker)->uiKind != RL_Indoors))
+		{
+			continue;
+		}
+		psLeg = GetLeg(psWalker);
+		if (!IsShown(psLeg->sFrom) && !IsShown(psLeg->sTo))
+		{
+			continue;
+		}
+		iTicks = GetHiddenTicks(psWalker, psLeg->sFrom, psLeg->sTo) - psWalker->iHidden;
+		StartIndoors(psWalker, psLeg->sFrom, psLeg->sTo);
+		if (psWalker->uiLeg == WK_Hidden)
+		{
+			psWalker->iHidden = Greater(psWalker->iHidden - iTicks, 1);		//There's no way to be seen on.
+		}
+		else
+		{
+			Advance(uiWho, iTicks);
+		}
+	}
 }
 
 

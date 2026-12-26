@@ -1084,15 +1084,44 @@ void CCityBehaviour::PassTime(uint16 uiMinutes)
 void CCityBehaviour::StartWalks(void)
 {
 	uint16	uiWho;
-	int32	iTicks;
 
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		Follow(uiWho);
-		if (mcWalkers.IsWalking(uiWho))
+		PickUpWalk(uiWho);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Has them walk where they're going, from as far on as they'd be by now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PickUpWalk(uint16 uiWho)
+{
+	Follow(uiWho);
+	if (mcWalkers.IsWalking(uiWho))
+	{
+		mcWalkers.Advance(uiWho, (uint16)(muiNow - mpSteps->Get(uiWho)->uiBegan) * TICKS_IN_MINUTE);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's getting about in a building that has come to be watched, and was only taking the time it would, is seen to
+// walk the rest of the way.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindGoing(void)
+{
+	uint16	uiWho;
+
+	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	{
+		if (!mcWalkers.IsWalking(uiWho) && IsGoing(uiWho) && (mcWalkers.IsShown(GetPlace(uiWho)) || mcWalkers.IsShown(mpSteps->Get(uiWho)->sPlace)))
 		{
-			iTicks = (uint16)(muiNow - mpSteps->Get(uiWho)->uiBegan) * TICKS_IN_MINUTE;
-			mcWalkers.Advance(uiWho, iTicks);
+			PickUpWalk(uiWho);
 		}
 	}
 }
@@ -1108,6 +1137,7 @@ void CCityBehaviour::SetShown(SInt32Vec2 sMiddle, int32 iFar)
 	if (mcWalkers.SetShown(sMiddle, iFar))
 	{
 		FindLying();
+		FindGoing();
 	}
 }
 

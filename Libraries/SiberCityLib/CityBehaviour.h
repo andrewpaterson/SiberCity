@@ -238,6 +238,8 @@ protected:
 	SHomeArea*			GetHomeArea(uint16 uiWho);
 	uint16				GetTended(uint16 uiWho);
 	void				FindLying(void);
+	void				PickUpWalk(uint16 uiWho);
+	void				FindGoing(void);
 	void				FindOpen(void);
 	uint16				GetKnownLot(uint16 uiWho);
 	uint32				FindOfferIn(uint16 uiWho, uint16 uiShop, uint8 uiService, uint16 uiTask);

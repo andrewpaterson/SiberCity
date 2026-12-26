@@ -389,6 +389,106 @@ static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Those going somewhere else in the building they're in, whom nobody was watching, and how many are out of sight in one on
+// their way somewhere further, though there's a way through it to be seen on.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountUnseenWalks(CCityBehaviour* pcPeople, CIndoorWays* pcWays, CArrayTemplate<uint16>* pauiWho)
+{
+	CArrayTemplate<SIndoorStep>	asWay;
+	const STaskStep*			psStep;
+	SCityWalker*				psWalker;
+	SRouteLeg*					psLeg;
+	SDoing*						psDoing;
+	uint16						uiWho;
+	int32						iHidden;
+
+	asWay.Init();
+	pauiWho->ReInit();
+	iHidden = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		psWalker = pcPeople->GetWalkers()->Get(uiWho);
+		psDoing = pcPeople->GetSteps()->Get(uiWho);
+		psStep = pcPeople->GetSteps()->GetStep(pcPeople, uiWho);
+		if (psWalker->uiLeg == WK_Hidden)
+		{
+			psLeg = psWalker->asRoute.Get(psWalker->uiRoute);
+			iHidden += ((psLeg->uiKind == RL_Indoors) && pcWays->FindWay(&asWay, psLeg->sFrom, psLeg->sTo)) ? 1 : 0;
+		}
+		else if ((psWalker->uiLeg == WK_None) && (psStep != NULL) && (psStep->uiAct == TA_Go) && ((psDoing->uiFlags & DOING_ARRIVED) == 0) && !pcPeople->GetPlace(uiWho).Is(psDoing->sPlace))
+		{
+			pauiWho->Add(&uiWho);
+		}
+	}
+	asWay.Kill();
+	return iHidden;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somewhere that comes to be watched has those who were on their way through it already walking, as far on as they'd be,
+// and none who'll be there without having been seen to come.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWalksPickedUp(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CArrayTemplate<uint16>	auiGoing;
+	CArrayTemplate<uint16>	auiLeft;
+	SCityWalker*			psWalker;
+	SPersonShown			sShown;
+	SInt32Vec2				sMiddle;
+	uint16					uiWho;
+	size					ui;
+	int32					i;
+	int32					iHidden;
+	int32					iOnTheirWay;
+
+	auiGoing.Init();
+	auiLeft.Init();
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 18 * 60, 1500, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	iHidden = 0;
+	for (i = 0; (i < 1200) && ((iHidden == 0) || (auiGoing.NumElements() < 5)); i++)
+	{
+		pSimulation->Tick();
+		iHidden = CountUnseenWalks(pcPeople, pSimulation->GetWays(), &auiGoing);
+	}
+	AssertTrue(iHidden > 0);
+	AssertTrue(auiGoing.NumElements() >= 5);
+
+	sMiddle.Init(0, 0);
+	pcPeople->SetShown(sMiddle, 10000);
+	AssertInt(0, CountUnseenWalks(pcPeople, pSimulation->GetWays(), &auiLeft));
+	AssertSize(0, auiLeft.NumElements());
+	iOnTheirWay = 0;
+	for (ui = 0; ui < auiGoing.NumElements(); ui++)
+	{
+		uiWho = *auiGoing.Get(ui);
+		psWalker = pcPeople->GetWalkers()->Get(uiWho);
+		AssertTrue(pcPeople->GetWalkers()->IsWalking(uiWho));
+		AssertTrue(pcPeople->GetShown(uiWho, &sShown) || (psWalker->iHidden > 0));	//In a lift.
+		iOnTheirWay += (psWalker->uiWalked > 0) ? 1 : 0;
+	}
+	AssertTrue(iOnTheirWay > 0);
+
+	//They get there.
+	for (i = 0; i < 1200; i++)
+	{
+		pSimulation->Tick();
+	}
+	CheckAtHome(pcPeople, pSimulation->GetHomes(), pSimulation->GetWays());
+	pSimulation = NULL;
+	auiLeft.Kill();
+	auiGoing.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // People made in a city, and saved and read back, who then go on as those who weren't.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -496,6 +596,7 @@ void TestCityHomes(void)
 	TestPeoplePlan(&cHomes);
 	TestPersonMarks();
 	TestCityBehaviourAtHome(&cMaker);
+	TestWalksPickedUp(&cMaker);
 
 	cHomes.Kill();
 	cWays.Kill();

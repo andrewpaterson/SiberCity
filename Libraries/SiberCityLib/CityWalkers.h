@@ -113,6 +113,8 @@ protected:
 	SRouteLeg*		GetLeg(SCityWalker* psWalker);
 	void			StartLeg(SCityWalker* psWalker, uint16 uiRoute);
 	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
+	int32			GetHiddenTicks(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
+	void			FindHidden(void);
 	void			StartOver(SCityWalker* psWalker);
 	void			StartStreet(SCityWalker* psWalker);
 	void			StartRide(SCityWalker* psWalker);
