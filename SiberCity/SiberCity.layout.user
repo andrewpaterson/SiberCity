@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DockLayout Version="1" NextGroup="10">
+  <MainWindow X="0" Y="23" Width="2560" Height="1377">
+    <Split Direction="Vertical">
+      <Split Direction="Horizontal" Size="912">
+        <Group ID="1" Kind="Tool" Size="328" Selected="SolutionExplorer">
+          <Pane ID="SolutionExplorer"/>
+          <Pane ID="Commit"/>
+        </Group>
+        <DocumentWell Size="2228"/>
+        <Group ID="8" Kind="Tool" Size="520" Selected="Threads">
+          <Pane ID="Threads"/>
+          <Pane ID="Watch4"/>
+          <Pane ID="Locals"/>
+          <Pane ID="CallStack"/>
+          <Pane ID="Autos"/>
+          <Pane ID="Watch1"/>
+          <Pane ID="Watch2"/>
+          <Pane ID="Watch3"/>
+          <Pane ID="Processors"/>
+        </Group>
+      </Split>
+      <Group ID="2" Kind="Tool" Size="359" Selected="Run">
+        <Pane ID="Git"/>
+        <Pane ID="Breakpoints"/>
+        <Pane ID="Profiler"/>
+        <Pane ID="Find"/>
+        <Pane ID="Indexing"/>
+        <Pane ID="FindUsages"/>
+        <Pane ID="Build"/>
+        <Pane ID="Run"/>
+        <Pane ID="Debug"/>
+        <Pane ID="Claude"/>
+        <Pane ID="Duplicates"/>
+        <Pane ID="Bookmarks"/>
+        <Pane ID="Hierarchy"/>
+        <Pane ID="Problems"/>
+        <Pane ID="TODO"/>
+      </Group>
+    </Split>
+  </MainWindow>
+  <Panes>
+    <Pane ID="SolutionExplorer" State="Docked" RestoreGroup="1" RestoreIndex="0" RestoreNeighbour="#DocumentWell" RestoreSide="Left" RestoreSize="328" FloatX="0" FloatY="90" FloatWidth="328" FloatHeight="1294"/>
+    <Pane ID="Structure" State="Hidden" RestoreGroup="1" RestoreIndex="1" RestoreNeighbour="SolutionExplorer" RestoreSide="Centre"/>
+    <Pane ID="Commit" State="Docked"/>
+    <Pane ID="FindUsages" State="Docked" RestoreGroup="2" RestoreIndex="4" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Find" State="Docked" RestoreGroup="2" RestoreIndex="2" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Duplicates" State="Docked" RestoreGroup="2" RestoreIndex="9" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Bookmarks" State="Docked" RestoreGroup="2" RestoreIndex="10" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Breakpoints" State="Docked" RestoreGroup="2" RestoreIndex="0" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Hierarchy" State="Docked" RestoreGroup="2" RestoreIndex="11" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Build" State="Docked" RestoreGroup="2" RestoreIndex="5" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Indexing" State="Docked" RestoreGroup="2" RestoreIndex="3" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Problems" State="Docked" RestoreGroup="2" RestoreIndex="12" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="TODO" State="Docked" RestoreGroup="2" RestoreIndex="13" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Run" State="Docked" RestoreGroup="2" RestoreIndex="6" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Debug" State="Docked" RestoreGroup="2" RestoreIndex="7" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Locals" State="Docked"/>
+    <Pane ID="CallStack" State="Docked"/>
+    <Pane ID="Processors" State="Docked"/>
+    <Pane ID="Threads" State="Docked"/>
+    <Pane ID="Autos" State="Docked"/>
+    <Pane ID="Watch1" State="Docked"/>
+    <Pane ID="Watch2" State="Docked"/>
+    <Pane ID="Watch3" State="Docked"/>
+    <Pane ID="Watch4" State="Docked"/>
+    <Pane ID="Profiler" State="Docked" RestoreGroup="2" RestoreIndex="1" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Claude" State="Docked" RestoreGroup="2" RestoreIndex="8" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
+    <Pane ID="Git" State="Docked"/>
+  </Panes>
+</DockLayout>
