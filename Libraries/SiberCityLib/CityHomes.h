@@ -80,6 +80,7 @@ protected:
 	CArrayTemplate<uint32>		mauiFound;		//Where each room's start in it, and one more: where they end.
 	CArrayTemplate<uint32>		mauiOfferSpots;	//Which each offer is of.
 	CArrayTemplate<uint64>		mauiTasks;		//By area, once they're made, a bit for each task done in it, by its lowest six bits.
+	CArrayTemplate<uint8>		mauiServices;	//By spot, once they're made, the service that its task is of (GetServiceOf).
 	CArrayTemplate<uint32>		mauiOffices;	//The spot in each work office where work's found.
 	CArrayTemplate<uint16>		mauiHomeAreas;	//By home: its area, or BEHAVIOUR_NONE.
 	CArrayTemplate<uint16>		mauiSharedAreas;	//The same, by lot.
@@ -100,6 +101,7 @@ public:
 	size		NumSpots(void) const;
 	size		NumOffices(void) const;
 	uint32		GetOffice(size uiOffice);
+	uint8		GetService(uint32 uiSpot);
 	uint32		GetSpotOfOffer(uint32 uiOffer);
 	uint32		FindSpot(uint16 uiArea, uint8 uiAt, uint32 uiAfter = HOME_SPOTS_NONE);
 	uint32		FindSpotAt(uint16 uiArea, SPlace sPlace);

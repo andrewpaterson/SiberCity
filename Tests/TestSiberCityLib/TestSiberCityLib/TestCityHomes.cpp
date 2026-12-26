@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PersonClothes.h"
 #include "SiberCityLib/PersonReport.h"
+#include "SiberCityLib/ShopTables.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 
@@ -733,6 +734,13 @@ void TestTaskSpots(CCityHomes* pcHomes)
 	}
 	AssertInt(0, iWrong);
 	AssertTrue(iFound > 1000);
+
+	iWrong = 0;
+	for (uiSpot = 0; uiSpot < (uint32)pcHomes->NumSpots(); uiSpot++)
+	{
+		iWrong += (pcHomes->GetService(uiSpot) != GetServiceOf(pcHomes->GetSpot(uiSpot)->uiTask)) ? 1 : 0;
+	}
+	AssertInt(0, iWrong);
 }
 
 

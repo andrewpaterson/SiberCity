@@ -179,23 +179,40 @@ uint16 CCityBehaviour::GetKnownLot(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 uint32 CCityBehaviour::FindOfferIn(uint16 uiWho, uint16 uiShop, uint8 uiService, uint16 uiTask)
 {
-	SHomeArea*	psArea;
-	SRoomSpot*	psSpot;
-	uint32		uiUnderWay;
-	uint32		uiFound;
-	uint32		uiFrom;
-	uint32		ui;
-	uint16		uiQueued;
+	COfferTable*	pcOffers;
+	CCityHomes*		pcHomes;
+	SHomeArea*		psArea;
+	SRoomSpot*		psSpot;
+	SOffer*			psOffer;
+	uint32			uiUnderWay;
+	uint32			uiFound;
+	uint32			uiSpot;
+	uint32			ui;
+	uint16			uiQueued;
 
-	psArea = msParts.pcHomes->GetArea(uiShop);
+	pcOffers = &mpOffers;
+	pcHomes = msParts.pcHomes;
+	psArea = pcHomes->GetArea(uiShop);
+	if (psArea->uiSpots == 0)
+	{
+		return ITEM_NONE;
+	}
 	uiUnderWay = mpSteps->Get(uiWho)->sWant.uiOffer;
 	uiFound = ITEM_NONE;
 	uiQueued = BEHAVIOUR_NONE;
-	uiFrom = HashMix32(uiWho + (uint32)muiDay * 7919);
-	for (ui = 0; ui < psArea->uiSpots; ui++)
+	uiSpot = psArea->uiFirstSpot + HashMix32(uiWho + (uint32)muiDay * 7919) % psArea->uiSpots;
+	for (ui = 0; ui < psArea->uiSpots; ui++, uiSpot++)
 	{
-		psSpot = msParts.pcHomes->GetSpot(psArea->uiFirstSpot + (uiFrom + ui) % psArea->uiSpots);
-		if ((psSpot->uiOffer == ITEM_NONE) || (GetServiceOf(psSpot->uiTask) != uiService) || ((uiTask != BEHAVIOUR_NONE) && (psSpot->uiTask != uiTask)))
+		if (uiSpot == psArea->uiFirstSpot + psArea->uiSpots)
+		{
+			uiSpot = psArea->uiFirstSpot;
+		}
+		if (pcHomes->GetService(uiSpot) != uiService)
+		{
+			continue;
+		}
+		psSpot = pcHomes->GetSpot(uiSpot);
+		if ((psSpot->uiOffer == ITEM_NONE) || ((uiTask != BEHAVIOUR_NONE) && (psSpot->uiTask != uiTask)))
 		{
 			continue;
 		}
@@ -203,19 +220,20 @@ uint32 CCityBehaviour::FindOfferIn(uint16 uiWho, uint16 uiShop, uint8 uiService,
 		{
 			return uiUnderWay;
 		}
-		if (!mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
+		if (!pcOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
 		{
 			continue;
 		}
-		if ((mpOffers->Get(psSpot->uiOffer)->uiHeldBy == BEHAVIOUR_NONE) && (uiQueued != 0))
+		psOffer = pcOffers->Get(psSpot->uiOffer);
+		if ((psOffer->uiHeldBy == BEHAVIOUR_NONE) && (uiQueued != 0))
 		{
 			uiFound = psSpot->uiOffer;
 			uiQueued = 0;
 		}
-		else if ((uint16)(mpOffers->Get(psSpot->uiOffer)->uiQueued + 1) < uiQueued)
+		else if ((uint16)(psOffer->uiQueued + 1) < uiQueued)
 		{
 			uiFound = psSpot->uiOffer;
-			uiQueued = (uint16)(mpOffers->Get(psSpot->uiOffer)->uiQueued + 1);
+			uiQueued = (uint16)(psOffer->uiQueued + 1);
 		}
 	}
 	return uiFound;

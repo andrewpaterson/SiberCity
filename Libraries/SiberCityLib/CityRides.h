@@ -81,8 +81,6 @@ protected:
 	CArrayTemplate<SRideWay>		masWays;		//By the stop it's from, and then the one it's to.
 	CArrayTemplate<SRideNear>		masNear;		//RIDE_NEAREST for each game cell, the nearest first.
 	CArrayTemplate<uint8>			mauiAboard;		//By vehicle, the trains after the traffic's.
-	SInt32Vec2						msFrom;			//Where maiTicks are from.
-	CArrayTemplate<int32>			maiTicks;		//To each stop.
 
 public:
 	void		Init(void);
@@ -132,7 +130,6 @@ protected:
 	void		AddNearStop(SInt32Vec2 sCell, uint16 uiStop, uint16 uiFar);
 	void		AddRides(void);
 	void		FindWays(void);
-	void		MeasureFrom(SInt32Vec2 sFrom);
 	SRideNear*	GetNear(SInt32Vec2 sCell);
 };
 

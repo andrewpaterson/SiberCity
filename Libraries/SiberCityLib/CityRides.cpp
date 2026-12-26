@@ -62,8 +62,6 @@ void CCityRides::Init(void)
 	masWays.Init();
 	masNear.Init();
 	mauiAboard.Init();
-	msFrom.Init(-1, -1);
-	maiTicks.Init();
 }
 
 
@@ -73,7 +71,6 @@ void CCityRides::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityRides::Kill(void)
 {
-	maiTicks.Kill();
 	mauiAboard.Kill();
 	masNear.Kill();
 	masWays.Kill();
@@ -92,7 +89,6 @@ void CCityRides::Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcT
 {
 	size	ui;
 	uint8	uiNone;
-	int32	iNone;
 
 	Kill();
 	Init();
@@ -113,11 +109,6 @@ void CCityRides::Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcT
 	}
 	AddStops(pcCity);
 	AddPlatforms();
-	iNone = 0;
-	for (ui = 0; ui < masStops.NumElements(); ui++)
-	{
-		maiTicks.Add(&iNone);
-	}
 	AddNear();
 	AddRides();
 	FindWays();
@@ -580,67 +571,35 @@ void CCityRides::FindWays(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityRides::MeasureFrom(SInt32Vec2 sFrom)
-{
-	SRideNear*	psNear;
-	SRideWay*	psWay;
-	int32*		piTicks;
-	size		uiStops;
-	size		ui;
-	int32		iFoot;
-	int32		iTicks;
-	int32		i;
-
-	if ((sFrom.x == msFrom.x) && (sFrom.y == msFrom.y))
-	{
-		return;
-	}
-	msFrom = sFrom;
-	piTicks = maiTicks.GetData();
-	uiStops = maiTicks.NumElements();
-	for (ui = 0; ui < uiStops; ui++)
-	{
-		piTicks[ui] = INT32_MAX;
-	}
-	psNear = GetNear(sFrom);
-	for (i = 0; (i < RIDE_NEAREST) && (psNear[i].uiStop != CITY_NONE); i++)
-	{
-		psWay = GetWay(psNear[i].uiStop, 0);
-		iFoot = psNear[i].uiFar * WALK_CELL_TICKS;
-		for (ui = 0; ui < uiStops; ui++)
-		{
-			iTicks = (psWay[ui].uiTicks != RIDE_FAR_NONE) ? iFoot + psWay[ui].uiTicks : INT32_MAX;
-			piTicks[ui] = Lesser(piTicks[ui], iTicks);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // From one game cell of the streets to another, walking to a stop, waiting and all.  INT32_MAX if there's no way but on foot.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityRides::GetTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 {
+	SRideNear*	psFrom;
 	SRideNear*	psNear;
 	int32		iLeast;
 	int32		iTicks;
+	int32		iFrom;
 	int32		i;
 
 	if ((mpcLayout == NULL) || (sFrom.x < 0) || (sFrom.y < 0) || (sFrom.x >= msSize.x) || (sFrom.y >= msSize.y) || (sTo.x < 0) || (sTo.y < 0) || (sTo.x >= msSize.x) || (sTo.y >= msSize.y))
 	{
 		return INT32_MAX;
 	}
-	MeasureFrom(sFrom);
 	iLeast = INT32_MAX;
+	psFrom = GetNear(sFrom);
 	psNear = GetNear(sTo);
 	for (i = 0; (i < RIDE_NEAREST) && (psNear[i].uiStop != CITY_NONE); i++)
 	{
-		iTicks = *maiTicks.Get(psNear[i].uiStop);
-		iLeast = (iTicks != INT32_MAX) ? Lesser(iLeast, iTicks + psNear[i].uiFar * WALK_CELL_TICKS) : iLeast;
+		for (iFrom = 0; (iFrom < RIDE_NEAREST) && (psFrom[iFrom].uiStop != CITY_NONE); iFrom++)
+		{
+			iTicks = GetWay(psFrom[iFrom].uiStop, psNear[i].uiStop)->uiTicks;
+			if (iTicks != RIDE_FAR_NONE)
+			{
+				iLeast = Lesser(iLeast, iTicks + (psFrom[iFrom].uiFar + psNear[i].uiFar) * WALK_CELL_TICKS);
+			}
+		}
 	}
 	return iLeast;
 }

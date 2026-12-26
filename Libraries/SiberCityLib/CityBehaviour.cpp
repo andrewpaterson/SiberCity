@@ -2085,21 +2085,23 @@ EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindLying(void)
 {
+	CItemStore*	pcItems;
 	SItemShown	sItem;
 	SInt32Vec2	sFine;
 	SPlace		sPlace;
 	uint32		uiItem;
 	uint32		uiApart;
 
+	pcItems = &mpItems;
 	masLying.ReInit();
-	for (uiItem = 0; uiItem < mpItems->GetItemsEnd(); uiItem++)
+	for (uiItem = 0; uiItem < pcItems->GetItemsEnd(); uiItem++)
 	{
-		if (!mpItems->IsItem(uiItem) || (mpItems->GetWhere(uiItem) != IW_Lying))
+		if (!pcItems->IsItem(uiItem) || (pcItems->GetWhere(uiItem) != IW_Lying))
 		{
 			continue;
 		}
-		sPlace = mpItems->GetPlace(uiItem);
-		sItem.eThing = GetThingOf(mpItems->GetKind(uiItem), mpItems->GetState(uiItem));
+		sPlace = pcItems->GetPlace(uiItem);
+		sItem.eThing = GetThingOf(pcItems->GetKind(uiItem), pcItems->GetState(uiItem));
 		if ((sItem.eThing == TH_None) || !mcWalkers.IsShown(sPlace) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
 		{
 			continue;

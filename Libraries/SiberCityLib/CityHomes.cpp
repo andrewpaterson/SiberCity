@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityHomes.h"
+#include "ShopTables.h"
 
 
 #define TERMINAL_FAR	14		//Fine cells between the middle of a terminal and that of the chair it's used from, the two ways together.
@@ -52,6 +53,7 @@ void CCityHomes::Init(void)
 	masSpots.Init();
 	mauiTasks.Init();
 	mauiOffices.Init();
+	mauiServices.Init();
 	masFound.Init();
 	mauiFound.Init();
 	mauiOfferSpots.Init();
@@ -75,6 +77,7 @@ void CCityHomes::Kill(void)
 	mauiOfferSpots.Kill();
 	mauiFound.Kill();
 	masFound.Kill();
+	mauiServices.Kill();
 	mauiOffices.Kill();
 	mauiTasks.Kill();
 	masSpots.Kill();
@@ -152,6 +155,11 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	mauiFound.Kill();
 	mauiFound.Init();
 
+	mauiServices.AddNum(masSpots.NumElements());
+	for (ui = 0; ui < masSpots.NumElements(); ui++)
+	{
+		*mauiServices.Get(ui) = GetServiceOf(masSpots.Get(ui)->uiTask);
+	}
 	for (ui = 0; ui < masAreas.NumElements(); ui++)
 	{
 		psArea = masAreas.Get(ui);
@@ -180,6 +188,7 @@ size CCityHomes::NumAreas(void) const { return masAreas.NumElements(); }
 size CCityHomes::NumSpots(void) const { return masSpots.NumElements(); }
 size CCityHomes::NumOffices(void) const { return mauiOffices.NumElements(); }
 uint32 CCityHomes::GetOffice(size uiOffice) { return *mauiOffices.Get(uiOffice); }
+uint8 CCityHomes::GetService(uint32 uiSpot) { return *mauiServices.Get((size)uiSpot); }
 SHomeArea* CCityHomes::GetArea(size uiArea) { return masAreas.Get(uiArea); }
 SRoomSpot* CCityHomes::GetSpot(uint32 uiSpot) { return masSpots.Get((size)uiSpot); }
 
