@@ -219,6 +219,10 @@ protected:
 	void			TakeStep(SCityWalker* psWalker);
 	void			TakeIndoorStep(SCityWalker* psWalker);
 	bool			MustWait(SCityWalker* psWalker);
+	bool			CanDash(SCityWalker* psWalker, int32 iAfter);
+	bool			IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
+	void			FindKerbs(SCityWalker* psWalker, SInt32Vec2* psFrom, SInt32Vec2* psTo);
+	bool			IsNearKerb(SCityWalker* psWalker);
 	void			Face(SCityWalker* psWalker);
 	void			TellTraffic(void);
 	void			KeepBeside(uint16 uiWho);

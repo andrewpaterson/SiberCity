@@ -64,6 +64,7 @@ void TestCityRides(void);
 void TestCityLayers(void);
 void TestCityRoutes(void);
 void TestCityPassing(void);
+void TestCityDashing(void);
 void TestCityPeopleFile(void);
 void TestGroundMaker(void);
 void TestCityRecords(void);
@@ -116,6 +117,7 @@ static const STestSuite	gasSuites[] =
 	{"TestCityLayers",	TestCityLayers},
 	{"TestCityRoutes",	TestCityRoutes},
 	{"TestCityPassing",	TestCityPassing},
+	{"TestCityDashing",	TestCityDashing},
 	{"TestCityPeopleFile",	TestCityPeopleFile},
 	{"TestGroundMaker",	TestGroundMaker},
 	{"TestCityRecords",	TestCityRecords},

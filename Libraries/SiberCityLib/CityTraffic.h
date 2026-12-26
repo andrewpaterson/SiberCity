@@ -165,7 +165,8 @@ struct SCityVehicle
 //the crossings it goes over, no one else in the junction is in its way and there's room where it's going.  So nothing
 //ever stops in a junction.  One that has waited long for a gap, as to turn right over the traffic coming the other way, is
 //let go first by those it's waiting for.  People ask before they step onto a crossing (CanCross), and don't get leave while a vehicle
-//has it.
+//has it.  Whoever's running doesn't ask: they go as soon as none that's on its way would hit them (IsClear),
+//and vehicles stop for whoever's in front of them (AddInRoad).
 //
 //Buses go up and down their lines and stand at every stop.
 //
@@ -181,6 +182,7 @@ protected:
 	CArrayTemplate<SCityVehicle>		masVehicles;
 	CArrayTemplate<uint16>				mauiCrossings;	//By game cell: which junction's, and which of its sides, or CITY_NONE.
 	CArrayTemplate<uint16>				mauiNodes;		//Each road graph node's junction, or CITY_NONE.
+	CArrayTemplate<SInt32Vec2>			masInRoad;		//Those who are in the road without having asked.
 	CBusRounds							mcRounds;
 	int32								miTick;
 
@@ -195,6 +197,8 @@ public:
 	void				AddPerson(SInt32Vec2 sCell, SInt32Vec2 sGoing);
 	bool				IsOnCrossing(SInt32Vec2 sCell);
 	bool				CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	void				AddInRoad(SInt32Vec2 sPlace);
+	bool				IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter);
 
 	uint16				FindBusAt(uint16 uiLine, uint16 uiCall);
 	void				HoldBus(uint16 uiBus);
@@ -238,6 +242,7 @@ protected:
 	void				ArriveAtStop(SCityVehicle* psBus);
 	void				Drive(SCityVehicle* psVehicle);
 	int32				GetRoom(SCityVehicle* psVehicle);
+	int32				GetRoomToPeople(SCityVehicle* psVehicle);
 	bool				AskToCross(SCityVehicle* psVehicle);
 	bool				IsTurnOfAnother(SCityVehicle* psVehicle);
 	bool				IsInTheWay(uint16 uiFrom, uint16 uiTo, uint16 uiOtherFrom, uint16 uiOtherTo);
@@ -251,6 +256,10 @@ protected:
 	SInt32Vec2			GetLanePlace(uint16 uiLane, int32 iAlong);
 	int32				GetWayLength(uint16 uiFrom, uint16 uiTo);
 	SInt32Vec2			GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, int32 iLength, SInt32Vec2* psHeading);
+	SInt32Vec2			GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2* psHeading);
+	bool				IsCovering(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2 sPlace, int32 iBeside);
+	int32				GetWayAhead(SCityVehicle* psVehicle);
+	bool				WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter);
 	uint16				GetIndex(SCityVehicle* psVehicle);
 };
 
