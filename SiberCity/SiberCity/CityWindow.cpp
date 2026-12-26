@@ -72,9 +72,7 @@ void CCityWindow::Init(void)
 	PreInit();
 
 	mcMaker.Init();
-	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, NULL);
-	mcMovers.Init(&mcMaker.mcGrid, &mcStore, NULL);
-	mcChanges.Init(&mcMaker.mcGrid, &mcStore, &mcMaker.mcRooms);
+	mbMade = false;
 	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
 	msOffset.Init(0, 0);
 	msMarked.Init(-1, -1);
@@ -387,6 +385,7 @@ void CCityWindow::Class(void)
 	U_String(mszSight);
 	U_Int32(miStorey);
 	U_Int32(miLevelsOutside);
+	U_Bool(mbMade);
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
 	U_Bool(mbExit);
@@ -409,9 +408,12 @@ void CCityWindow::Free(void)
 	{
 		mcComponentInput.Kill();
 	}
-	mcChanges.Kill();
-	mcMovers.Kill();
-	mcStore.Kill();
+	if (mbMade)
+	{
+		mcChanges.Kill();
+		mcMovers.Kill();
+		mcStore.Kill();
+	}
 	mcMaker.Kill();
 	mszSnapshot.Kill();
 	mszSight.Kill();
@@ -559,10 +561,13 @@ void CCityWindow::MakeCity(void)
 
 	mpArea = NULL;
 	msMarked.Init(-1, -1);
-	mcChanges.Kill();
-	mcMovers.Kill();
 	mpSimulation = NULL;
-	mcStore.Kill();
+	if (mbMade)
+	{
+		mcChanges.Kill();
+		mcMovers.Kill();
+		mcStore.Kill();
+	}
 	mcMaker.Make(muiSeed);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
 	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, miStartMinute);
@@ -572,6 +577,7 @@ void CCityWindow::MakeCity(void)
 	}
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
 	mcChanges.Init(&mcMaker.mcGrid, &mcStore, &mcMaker.mcRooms);
+	mbMade = true;
 	mcSights.Forget();
 	Choose(BEHAVIOUR_NONE);
 	SetFollowed(BEHAVIOUR_NONE);

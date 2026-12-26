@@ -147,6 +147,7 @@ protected:
 	CChars						mszSight;		//What G last went to, until the area's moved by hand, or empty.
 	int32						miStorey;		//The one that's shown for someone or somewhere indoors, or -1.
 	int32						miLevelsOutside;	//How many are shown once it isn't.
+	bool						mbMade;			//There's a city, and what draws it.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
 	bool						mbExit;			//The window stops at the next tick.

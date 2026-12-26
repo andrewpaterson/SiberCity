@@ -52,6 +52,7 @@ protected:
 	SInt32Vec2					msSize;			//how many fine cells it's across and deep, some of them other rooms'.
 	CArrayTemplate<uint8>		mauiFilled;		//EFloorCell: filled if there's something on it, or it isn't the room's.
 	CArrayTemplate<uint8>		mauiReached;	//Or for a way, 1 + the ECitySide that each was come to from.
+	CArrayTemplate<uint8>		mauiKept;		//What was reached when that was last kept.
 	CArrayTemplate<SInt32Vec2>	masDoors;
 	CArrayTemplate<SInt32Vec2>	masQueue;		//A way's places,
 	CArrayTemplate<uint32>		mauiQueue;		//and the cells Reach has got to, by where they are in mauiFilled.
@@ -79,12 +80,16 @@ public:
 	void			Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bThere = true);
 
 	void			Reach(SInt32Vec2 sFrom, bool bSqueeze = false);
+	void			ReachPast(SInt32Vec2 sFrom, SInt32Vec2 sCorner, SInt32Vec2 sSize);
+	void			KeepReached(void);
+	void			PutBackReached(void);
 	bool			IsReached(SInt32Vec2 sPlace);
 	bool			IsRoomReached(size uiRoom);
 
 protected:
 	void			LoadCells(SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	void			LoadCell(int32 x, int32 y);
+	bool			IsJoinedRound(size uiLost, SInt32Vec2 sCorner, SInt32Vec2 sEnd);
 	bool			SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	bool			IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void			AddDoor(int32 x, int32 y, ECitySide eSide);

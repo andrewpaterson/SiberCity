@@ -26,6 +26,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define BODY_BOTTOM		PROP_FOOT		//What's in the way of someone is from here,
 #define BODY_TOP		PATTERN_SIZE	//up to here, in a storey's lower level.
+#define PAST_ROUND		4				//How far round what's been put a way past it is looked for, before looking everywhere.
+
+#define REACHED			1
+#define REACHED_ROUND	2				//And by the way round what's been put.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -50,6 +54,7 @@ void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 		amauiFound[i].Init();
 	}
 	mauiReached.Init();
+	mauiKept.Init();
 	masDoors.Init();
 	masQueue.Init();
 	mauiQueue.Init();
@@ -71,6 +76,7 @@ void CRoomFloor::Kill(void)
 	mauiQueue.Kill();
 	masQueue.Kill();
 	masDoors.Kill();
+	mauiKept.Kill();
 	mauiReached.Kill();
 	mauiFilled.Kill();
 	mpsRoom = NULL;
@@ -512,6 +518,122 @@ void CRoomFloor::Reach(SInt32Vec2 sFrom, bool bSqueeze)
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same as Reach, sooner, when all that's changed since what's reached was last
+// found is that things were put within a rectangle.  sFrom needn't be where it was.
+//
+// Nothing's cut off if all that's beside what can't be stood on any more is still
+// joined up close by.  If it isn't, there may be another way further off.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::ReachPast(SInt32Vec2 sFrom, SInt32Vec2 sCorner, SInt32Vec2 sSize)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sRound;
+	SInt32Vec2	sEnd;
+	int32		x;
+	int32		y;
+
+	//Someone is a fine cell wider all round than where they are.
+	masQueue.ReInit();
+	for (y = sCorner.y - 1; y <= sCorner.y + sSize.y; y++)
+	{
+		for (x = sCorner.x - 1; x <= sCorner.x + sSize.x; x++)
+		{
+			sPlace.Init(x, y);
+			if (IsReached(sPlace) && !CanStand(sPlace))
+			{
+				*mauiReached.Get(GetIndex(sPlace)) = 0;
+				masQueue.Add(&sPlace);
+			}
+		}
+	}
+	sRound.Init(sCorner.x - PAST_ROUND, sCorner.y - PAST_ROUND);
+	sEnd.Init(sCorner.x + sSize.x + PAST_ROUND, sCorner.y + sSize.y + PAST_ROUND);
+	if (!IsReached(sFrom) || !IsJoinedRound(masQueue.NumElements(), sRound, sEnd))
+	{
+		Reach(sFrom);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether everywhere reached that's beside the first uiLost places in the queue, which
+// aren't any more, can be walked to from the rest of it without leaving a rectangle.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFloor::IsJoinedRound(size uiLost, SInt32Vec2 sCorner, SInt32Vec2 sEnd)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sNext;
+	SInt32Vec2	sStep;
+	bool		bInside;
+	bool		bJoined;
+	size		ui;
+	int32		iSide;
+
+	//From only the first of them, and then from all that's come to.
+	for (ui = 0; ui < masQueue.NumElements(); ui++)
+	{
+		sPlace = *masQueue.Get(ui);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			sNext.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
+			bInside = (sNext.x >= sCorner.x) && (sNext.y >= sCorner.y) && (sNext.x < sEnd.x) && (sNext.y < sEnd.y);
+			if (bInside && ((ui >= uiLost) || (masQueue.NumElements() == uiLost)) && IsReached(sNext) && (*mauiReached.Get(GetIndex(sNext)) == REACHED))
+			{
+				*mauiReached.Get(GetIndex(sNext)) = REACHED_ROUND;
+				masQueue.Add(&sNext);
+			}
+		}
+	}
+
+	bJoined = true;
+	for (ui = 0; ui < uiLost; ui++)
+	{
+		sPlace = *masQueue.Get(ui);
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			sNext.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
+			bJoined = bJoined && (!IsReached(sNext) || (*mauiReached.Get(GetIndex(sNext)) == REACHED_ROUND));
+		}
+	}
+	for (ui = uiLost; ui < masQueue.NumElements(); ui++)
+	{
+		*mauiReached.Get(GetIndex(*masQueue.Get(ui))) = REACHED;
+	}
+	return bJoined;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's reached now, to be put back if what's put next is taken away again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::KeepReached(void)
+{
+	mauiKept.ReInit();
+	mauiKept.AddNum(mauiReached.NumElements());
+	memcpy(mauiKept.GetData(), mauiReached.GetData(), mauiReached.NumElements());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::PutBackReached(void)
+{
+	memcpy(mauiReached.GetData(), mauiKept.GetData(), mauiReached.NumElements());
 }
 
 

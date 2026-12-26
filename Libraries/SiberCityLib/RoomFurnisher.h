@@ -131,7 +131,8 @@ protected:
 	bool			TryPlace(uint16 uiProp, bool bUsed, SFurnishPlace* psPlace);
 	void			Mark(SFurnished* psThing, bool bThere);
 	bool			CanFit(SFurnished* psThing);
-	bool			IsAllReached(void);
+	bool			FindStart(SInt32Vec2* psFrom);
+	bool			IsAllReached(SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	bool			IsThingReached(SFurnished* psThing);
 	bool			IsSideReached(SFurnished* psThing, int32 iSide);
 

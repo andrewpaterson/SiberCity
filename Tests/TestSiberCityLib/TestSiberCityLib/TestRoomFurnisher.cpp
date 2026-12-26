@@ -217,6 +217,31 @@ static void TestRoomFurnisherWays(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Places in a room that are reached on one of two floors and not on the other.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountDifferent(CRoomFloor* pcFirst, CRoomFloor* pcSecond, SCityRoom* psRoom)
+{
+	SInt32Vec2	sPlace;
+	int32		iDifferent;
+	int32		x;
+	int32		y;
+
+	iDifferent = 0;
+	for (y = psRoom->uiY * PATTERN_SIZE; y < (psRoom->uiY + psRoom->uiDepth) * PATTERN_SIZE; y++)
+	{
+		for (x = psRoom->uiX * PATTERN_SIZE; x < (psRoom->uiX + psRoom->uiWidth) * PATTERN_SIZE; x++)
+		{
+			sPlace.Init(x, y);
+			iDifferent += (pcFirst->IsReached(sPlace) != pcSecond->IsReached(sPlace)) ? 1 : 0;
+		}
+	}
+	return iDifferent;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's put on a room's floor is in the way there and nowhere else, until
 // it's taken away.
 //
@@ -418,6 +443,113 @@ static void TestRoomFloorReach(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's reached past something that's just been put is what's found by walking
+// the whole room again, whether or not that's cut some of it off.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomFloorReachPast(void)
+{
+	static const uint16	auiProps[] = {PR_KitchenStool, PR_Sofa, PR_Mattress, PR_BunkBed, PR_SchoolDesk};
+	CCityMaker	cMaker;
+	CRoomFloor	cPast;
+	CRoomFloor	cWhole;
+	CRandom		cRandom;
+	SCityRoom*	psRoom;
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sSize;
+	SInt32Vec2	sCheck;
+	size		uiRoom;
+	uint16		uiProp;
+	uint8		uiTurn;
+	bool		bKeep;
+	bool		bBefore;
+	bool		bCut;
+	int32		iPut;
+	int32		iCutOff;
+	int32		iTakenAway;
+	int32		iWrong;
+	int32		iTry;
+	int32		x;
+	int32		y;
+
+	cMaker.Init();
+	cMaker.Make(2, 128, 96);
+	cPast.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	cWhole.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	cRandom.Init(11);
+	iPut = 0;
+	iCutOff = 0;
+	iTakenAway = 0;
+	iWrong = 0;
+	for (uiRoom = 0; (uiRoom < cMaker.mcRooms.NumRooms()) && (iPut < 3000); uiRoom++)
+	{
+		psRoom = cMaker.mcRooms.GetRoom(uiRoom);
+		if ((psRoom->uiKind == RK_Core) || (psRoom->uiKind == RK_None) || (psRoom->uiCells < 6))
+		{
+			continue;
+		}
+		cPast.Load(uiRoom);
+		cWhole.Load(uiRoom);
+		if (cPast.NumDoors() == 0)
+		{
+			continue;
+		}
+		cPast.Reach(cPast.GetDoor(0));
+		cWhole.Reach(cWhole.GetDoor(0));
+		for (iTry = 0; iTry < 60; iTry++)
+		{
+			uiProp = auiProps[cRandom.Next(0, sizeof(auiProps) / sizeof(uint16) - 1)];
+			uiTurn = (uint8)cRandom.Next(0, 3);
+			sPlace.Init(cRandom.Next(psRoom->uiX * PATTERN_SIZE, (psRoom->uiX + psRoom->uiWidth) * PATTERN_SIZE - 1), cRandom.Next(psRoom->uiY * PATTERN_SIZE, (psRoom->uiY + psRoom->uiDepth) * PATTERN_SIZE - 1));
+			if (!cPast.CanPut(uiProp, uiTurn, sPlace))
+			{
+				continue;
+			}
+			bKeep = cRandom.Next(0, 99) < 40;
+			sSize = cMaker.mcGrid.GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+			cPast.KeepReached();
+			cPast.Put(uiProp, uiTurn, sPlace);
+			cPast.ReachPast(cPast.GetDoor(0), sPlace, sSize);
+			cWhole.Put(uiProp, uiTurn, sPlace);
+			bCut = false;
+			for (y = psRoom->uiY * PATTERN_SIZE; y < (psRoom->uiY + psRoom->uiDepth) * PATTERN_SIZE; y++)
+			{
+				for (x = psRoom->uiX * PATTERN_SIZE; x < (psRoom->uiX + psRoom->uiWidth) * PATTERN_SIZE; x++)
+				{
+					sCheck.Init(x, y);
+					bBefore = cWhole.IsReached(sCheck);
+					bCut = bCut || (bBefore && cWhole.CanStand(sCheck) && !cPast.IsReached(sCheck));
+				}
+			}
+			cWhole.Reach(cWhole.GetDoor(0));
+			if (!bKeep)
+			{
+				//Compared as it was with it there, and then as it is without.
+				iWrong += CountDifferent(&cPast, &cWhole, psRoom);
+				cPast.Put(uiProp, uiTurn, sPlace, false);
+				cPast.PutBackReached();
+				cWhole.Put(uiProp, uiTurn, sPlace, false);
+				cWhole.Reach(cWhole.GetDoor(0));
+				iTakenAway++;
+			}
+			iWrong += CountDifferent(&cPast, &cWhole, psRoom);
+			iCutOff += bCut ? 1 : 0;
+			iPut++;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iPut > 1000);
+	AssertTrue(iCutOff > 20);
+	AssertTrue(iTakenAway > 100);
+	cRandom.Kill();
+	cWhole.Kill();
+	cPast.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestBedPlaces(void)
@@ -439,6 +571,7 @@ void TestRoomFurnisher(void)
 	TestBedPlaces();
 	TestRoomFloorPut();
 	TestRoomFloorReach();
+	TestRoomFloorReachPast();
 	TestRoomFurnisherBeds();
 	TestRoomFurnisherWays();
 

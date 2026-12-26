@@ -1050,6 +1050,7 @@ void CRoomFurnisher::Furnish(size uiRoom, int32 iBeds, int32* piPut)
 {
 	const SFurnishing*	psKind;
 	SCityRoom*			psRoom;
+	SInt32Vec2			sFrom;
 	uint8				uiHome;
 	bool				bLast;		//What the next goes with was put.
 	size				ui;
@@ -1064,6 +1065,10 @@ void CRoomFurnisher::Furnish(size uiRoom, int32 iBeds, int32* piPut)
 	mcRandom.Kill();
 	mcRandom.Init(psRoom->uiX * 7919 + psRoom->uiY * 104729 + psRoom->uiStorey * 31 + 5);
 	mcFloor.Load(uiRoom);
+	if (FindStart(&sFrom))
+	{
+		mcFloor.Reach(sFrom);
+	}
 	masThings.Kill();
 	masThings.Init();
 
@@ -1839,6 +1844,8 @@ bool CRoomFurnisher::TryPlace(uint16 uiProp, bool bUsed, SFurnishPlace* psPlace)
 	SFurnished	asParts[4];
 	SFurnished*	psPart;
 	SInt32Vec2	sSize;
+	SInt32Vec2	sFirst;		//The north west of all its parts, and
+	SInt32Vec2	sEnd;		//past their south east.
 	SInt32Vec2	sHome;
 	SInt32Vec3	sFine;
 	SInt32Vec2	sCell;
@@ -1869,13 +1876,20 @@ bool CRoomFurnisher::TryPlace(uint16 uiProp, bool bUsed, SFurnishPlace* psPlace)
 		return false;
 	}
 
+	mcFloor.KeepReached();
+	sFirst = asParts[0].sCorner;
+	sEnd = sFirst;
 	for (i = 0; i < iParts; i++)
 	{
-		Mark(&asParts[i], true);
-		masThings.Add(&asParts[i]);
+		psPart = &asParts[i];
+		sFirst.Init(Lesser(sFirst.x, psPart->sCorner.x), Lesser(sFirst.y, psPart->sCorner.y));
+		sEnd.Init(Greater(sEnd.x, psPart->sCorner.x + psPart->sSize.x), Greater(sEnd.y, psPart->sCorner.y + psPart->sSize.y));
+		Mark(psPart, true);
+		masThings.Add(psPart);
 	}
-	if (!IsAllReached())
+	if (!IsAllReached(sFirst, SInt32Vec2(sEnd.x - sFirst.x, sEnd.y - sFirst.y)))
 	{
+		mcFloor.PutBackReached();
 		for (i = iParts - 1; i >= 0; i--)
 		{
 			Mark(&asParts[i], false);
@@ -1921,29 +1935,41 @@ bool CRoomFurnisher::CanFit(SFurnished* psThing)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every door from the first of them, and every thing that's used.
+// Where the room's walked from: its first door, or the middle if it has none.
+// False if there's nowhere to stand.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFurnisher::IsAllReached(void)
+bool CRoomFurnisher::FindStart(SInt32Vec2* psFrom)
 {
-	SInt32Vec2	sFrom;
 	SCityRoom*	psRoom;
-	size		ui;
 
-	psRoom = mcFloor.GetRoom();
 	if (mcFloor.NumDoors() > 0)
 	{
-		sFrom = mcFloor.GetDoor(0);
+		*psFrom = mcFloor.GetDoor(0);
+		return true;
 	}
-	else
+	psRoom = mcFloor.GetRoom();
+	psFrom->Init(psRoom->uiX * PATTERN_SIZE + psRoom->uiWidth * PATTERN_SIZE / 2, psRoom->uiY * PATTERN_SIZE + psRoom->uiDepth * PATTERN_SIZE / 2);
+	return mcFloor.FindStand(*psFrom, psFrom);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every door from the first of them, and every thing that's used, now that
+// something's been put within a rectangle.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::IsAllReached(SInt32Vec2 sCorner, SInt32Vec2 sSize)
+{
+	SInt32Vec2	sFrom;
+	size		ui;
+
+	if (!FindStart(&sFrom))
 	{
-		sFrom.Init(psRoom->uiX * PATTERN_SIZE + psRoom->uiWidth * PATTERN_SIZE / 2, psRoom->uiY * PATTERN_SIZE + psRoom->uiDepth * PATTERN_SIZE / 2);
-		if (!mcFloor.FindStand(sFrom, &sFrom))
-		{
-			return false;
-		}
+		return false;
 	}
-	mcFloor.Reach(sFrom);
+	mcFloor.ReachPast(sFrom, sCorner, sSize);
 	for (ui = 0; ui < mcFloor.NumDoors(); ui++)
 	{
 		if (!mcFloor.IsReached(mcFloor.GetDoor(ui)))
