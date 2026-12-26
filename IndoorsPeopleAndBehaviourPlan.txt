@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9)
-Next: works and the city's own; then what isn't tied to a kind of building: walkways, buses, trains, and the file's layers and rent (D3, D4, D9, L4.7)
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them (B1, B2, B4, B5)
+Next: works and the city's own: who works there, lessons and wards, theft, fights and the police (L3.5), and what's parked there (D5); then what isn't tied to a kind of building: walkways, buses, trains, and the file's layers and rent (D3, D4, D9, L4.7)
 Waiting on the user: how to bring the look back to metallic cyberpunk (the note at the end); you have thoughts on it, and painting goes on meanwhile
 
 SiberCity Indoors, People and Behaviour Plan
@@ -796,6 +796,17 @@ What follows from the list (mine, agreed by you 2026-12-25):
     that they share. A market hall is one big room of stalls round its stair. Over them are flats and agencies.
   - Which kind of shop goes where is by how many there are of it already, how common it's to be and how big it has to be.
   - Seed 1 has 760 shops, of every kind in the list above. More people live over them, so it's a city of about 16,000.
+  Built for works and the city's own 2026-12-26:
+  - A factory is one floor of machines with its foreman's office, stores, lockers and toilets off it, and assembly or
+    offices above. A smaller one is workshops. A warehouse is racking with a dispatch desk and a dock, or a depot of bays
+    with lifts, a fuel pump and a parts store.
+  - The police station has its charge room, interview room, evidence store and cells on the ground, and its radio room and
+    offices above. The hospital has a clinic, surgeries, a scanner and a pharmacy with wards over them, and an operating
+    theatre. A school has a nursery, classrooms and a canteen. These three are rooms off a corridor, as offices are.
+  - The power stations take turns to be for power, water and data.
+  - The arches under the railway are gone into now: workshops, garages, shrines and shops.
+  - Seed 1 has 63 factory floors, 32 workshops, 68 warehouses, 31 depots, 3 stations, 10 shrines, a police station and
+    storeys of schools and hospitals. The employment office was built with offices.
 - B2. What stands in each kind of room, placed by the room and not in rows across the storey. Built for homes 2026-12-25:
   - `CRoomFurnisher` has a table of what each kind of room in each kind of home has. A thing goes against a wall, in a
     corner, beside or facing the last one, out in the middle, or drawn up to a table or a desk.
@@ -810,6 +821,8 @@ What follows from the list (mine, agreed by you 2026-12-25):
   Built for shops 2026-12-26: whoever serves stands behind the counter and there are stools along its front, a market's
   stalls and a shop's shelves stand in rows, and a booth's table is up against its bench. Seed 1 has about 107,000 things
   in its rooms.
+  Built for works 2026-12-26: machines and conveyors stand in lines all one way, racking in rows with room for the
+  forklift between, and desks in a school look to the teacher's. Seed 1 has about 133,000 things in its rooms.
 - B3. A game cell with a wall on a near side has no props now, as the floor and the wall are one picture and a prop
   would be drawn over the wall. Rooms make many more of those cells. Such a picture is cut into a back and a front, with
   nothing painted again. Built 2026-12-25 (`RoomParts`): the walls nearest whoever's looking are drawn again over what
@@ -831,6 +844,8 @@ What follows from the list (mine, agreed by you 2026-12-25):
   for sheets that came back as the wrong stuff. The file is version 16, as rooms' and homes' kinds are numbered anew.
   Shops' are done 2026-12-26 (`shops.py`): 53 things for 9 generations. All of them are dark steel with one lit part, as
   the look is to be metal and technical, and there's no wood. The file is version 18, as there are more kinds of room.
+  Works' are done 2026-12-26 (`works.py`): 51 things for 12 generations, three sheets of them painted twice, as they came
+  out rusty or wooden the first time. The file is version 19.
 
 Part C: people, the star of the project (you, 2026-12-25)
 ---------------------------------------------------------
@@ -1021,7 +1036,7 @@ Generations
 - People are the unknown. The styles are known now: for each grown build six tops in five arms, six middles in eight
   legs, five lower legs, and five long or whole bodies in twenty-four poses; twelve heads and five packs; a child's
   build, the naked body and a baby. What a part in all its poses costs isn't known until one has been made.
-- Offices' rooms cost 10 and shops' 10, so 37 of the 2,447 are spent in all.
+- Offices' rooms cost 10, shops' 10 and works' 12, so 49 of the 2,447 are spent in all.
 - What homes cost, as the first kind of building, is counted and told to you, with whether the rest fits.
 
 Questions

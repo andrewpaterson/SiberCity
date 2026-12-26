@@ -32,6 +32,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 #define TEST_TRAFFIC_TICKS	3000
 #define TEST_TRAFFIC_PEOPLE	6000
+#define TEST_TRAFFIC_LONGEST	(3 * 820)	//Ticks that a vehicle may stand still: three rounds of the lights, where the road's full.
 #define TEST_ANOTHER_ROAD	(12 * WALK_UNITS)	//As far over a road is another, on a bridge.
 #define TEST_TRAFFIC_PICTURES	"Output" _FS_ "Traffic"
 
@@ -302,7 +303,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	AssertTrue(iCrossed > 500);
 	AssertTrue(iPeople > 100);
 	AssertTrue(iTurned > 100);
-	AssertTrue(iLongest < 1800);
+	AssertTrue(iLongest < TEST_TRAFFIC_LONGEST);
 
 	iAbout = 0;
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)

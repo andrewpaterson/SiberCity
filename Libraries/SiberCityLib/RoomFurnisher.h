@@ -38,6 +38,7 @@ enum EFurnishing
 	FU_Manned,		//A counter a little out from a wall, with a seat or room to stand behind it.
 	FU_Rows,		//In rows across the room, uiMost of 100 of the places there are.
 	FU_DeskRows,	//The same, with a seat to each.
+	FU_Ahead,		//Its back to the wall that those sat in the rows look to.
 };
 
 
@@ -111,6 +112,7 @@ protected:
 	bool			PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32 iAlong = 0);
 	void			KeepLast(uint16 uiProp);
 	void			PutRows(uint16 uiProp, int32 iShare, bool bDesks);
+	uint8			GetRowTurn(SCityRoom* psRoom);
 
 	void			FindPlaces(uint16 uiProp, EFurnishing eHow);
 	void			FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, int32 y, ECitySide eSide);

@@ -327,7 +327,7 @@ void TestCityPlannerDistricts(void)
 			psLot = cLayout.GetLots()->Get(ui);
 			aiUses[psLot->eUse]++;
 			AssertTrue(psLot->iStoreys <= 20);
-			AssertBool(gasLotUseKinds[psLot->eUse].iStoreysMax > 0, psLot->iStoreys > 0);
+			AssertBool((gasLotUseKinds[psLot->eUse].iStoreysMax > 0) || (psLot->eUse == LU_Arch), psLot->iStoreys > 0);
 			if (psLot->iStoreys > 5)
 			{
 				iTall++;

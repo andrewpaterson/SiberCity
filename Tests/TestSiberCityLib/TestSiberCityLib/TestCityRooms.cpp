@@ -309,6 +309,16 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 		AssertTrue(aiKinds[i] >= 2);
 	}
 
+	//And of everything in works, and in what the city runs itself.
+	for (i = RK_FactoryFloor; i <= RK_PlantRoom; i++)
+	{
+		AssertTrue((aiKinds[i] >= 1) || (i == RK_Pumps));	//A small city has one station, and it's for power.
+	}
+	for (i = HK_Factory; i <= HK_Shrine; i++)
+	{
+		AssertTrue(aiHomes[i] >= 2);
+	}
+
 	iTiny = 0;
 	for (ui = 0; ui < cRooms.NumRooms(); ui++)
 	{

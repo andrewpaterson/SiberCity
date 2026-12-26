@@ -249,6 +249,9 @@
     <ClCompile Include="RoomPlannerShops.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="RoomPlannerWorks.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="RoomSpots.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>

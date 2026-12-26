@@ -73,6 +73,86 @@ static const SOfficeRoom	gasOfficeRooms[] =
 	{SP_Market,			RK_Toilets,		2,	100,	false},
 	{SP_Market,			RK_Bins,		2,	100,	false},
 	{SP_Market,			RK_Stockroom,	3,	100,	true},
+	{SP_PoliceGround,	RK_ChargeRoom,	5,	100,	true},
+	{SP_PoliceGround,	RK_Toilets,		2,	100,	false},
+	{SP_PoliceGround,	RK_Cell,		2,	100,	true},
+	{SP_PoliceGround,	RK_Cell,		2,	100,	true},
+	{SP_PoliceGround,	RK_Cell,		2,	100,	true},
+	{SP_PoliceGround,	RK_Cell,		2,	100,	true},
+	{SP_PoliceGround,	RK_LockerRoom,	3,	100,	true},
+	{SP_PoliceGround,	RK_Interview,	2,	100,	true},
+	{SP_PoliceGround,	RK_Evidence,	3,	100,	true},
+	{SP_Police,			RK_RadioRoom,	4,	100,	true},
+	{SP_Police,			RK_Toilets,		2,	100,	false},
+	{SP_Police,			RK_Interview,	2,	100,	true},
+	{SP_Police,			RK_Canteen,		4,	60,		false},
+	{SP_Hospital,		RK_Clinic,		6,	100,	true},
+	{SP_Hospital,		RK_Toilets,		2,	100,	false},
+	{SP_Hospital,		RK_Pharmacy,	3,	100,	true},
+	{SP_Hospital,		RK_Scanner,		3,	100,	true},
+	{SP_Hospital,		RK_Surgery,		3,	100,	true},
+	{SP_Hospital,		RK_Surgery,		3,	100,	true},
+	{SP_Hospital,		RK_Surgery,		3,	100,	true},
+	{SP_Hospital,		RK_Canteen,		4,	80,		false},
+	{SP_Wards,			RK_Theatre,		4,	100,	true},
+	{SP_Wards,			RK_Toilets,		2,	100,	false},
+	{SP_SchoolGround,	RK_Toilets,		2,	100,	false},
+	{SP_SchoolGround,	RK_Nursery,		5,	80,		true},
+	{SP_SchoolGround,	RK_Office,		3,	100,	true},
+	{SP_SchoolGround,	RK_Canteen,		5,	90,		false},
+	{SP_School,			RK_Toilets,		2,	100,	false},
+	{SP_Factory,		RK_Foreman,		3,	100,	true},
+	{SP_Factory,		RK_Toilets,		2,	100,	false},
+	{SP_Factory,		RK_LockerRoom,	3,	100,	true},
+	{SP_Factory,		RK_Canteen,		4,	70,		false},
+	{SP_Assembly,		RK_Foreman,		3,	100,	true},
+	{SP_Assembly,		RK_Toilets,		2,	100,	false},
+	{SP_Assembly,		RK_PartsStore,	3,	100,	true},
+	{SP_Workshop,		RK_PartsStore,	3,	100,	true},
+	{SP_Workshop,		RK_Toilets,		2,	100,	false},
+	{SP_Warehouse,		RK_Dispatch,	3,	100,	true},
+	{SP_Warehouse,		RK_Toilets,		2,	100,	false},
+	{SP_Warehouse,		RK_LockerRoom,	3,	60,		true},
+	{SP_Depot,			RK_Dispatch,	3,	100,	true},
+	{SP_Depot,			RK_Toilets,		2,	100,	false},
+	{SP_Depot,			RK_PartsStore,	3,	100,	true},
+	{SP_Depot,			RK_Canteen,		4,	80,		false},
+	{SP_Power,			RK_ControlRoom,	4,	100,	true},
+	{SP_Power,			RK_Toilets,		2,	100,	false},
+	{SP_Power,			RK_Switchroom,	3,	100,	true},
+	{SP_Pumps,			RK_ControlRoom,	3,	100,	true},
+	{SP_Pumps,			RK_Toilets,		2,	100,	false},
+};
+
+
+//From SP_OfficeGround on, in order.
+static const SFirmStorey	gasFirmStoreys[] =
+{
+	{SP_OfficeGround,	HK_Firm,		RK_Office,		2,	3},
+	{SP_Offices,		HK_Firm,		RK_Office,		2,	3},
+	{SP_Management,		HK_Firm,		RK_Manager,		4,	5},
+	{SP_Agencies,		HK_Agency,		RK_Agency,		3,	3},
+	{SP_PoliceGround,	HK_Police,		RK_Office,		3,	4},
+	{SP_Police,			HK_Police,		RK_Office,		3,	4},
+	{SP_Hospital,		HK_Hospital,	RK_Ward,		4,	6},
+	{SP_Wards,			HK_Hospital,	RK_Ward,		4,	7},
+	{SP_SchoolGround,	HK_School,		RK_Classroom,	4,	6},
+	{SP_School,			HK_School,		RK_Classroom,	4,	6},
+	{SP_OpenOffice,		HK_Firm,		RK_OpenOffice,	0,	0},
+	{SP_Terminals,		HK_Firm,		RK_Terminals,	0,	0},
+	{SP_Exchange,		HK_Exchange,	RK_Exchange,	0,	0},
+	{SP_Squat,			HK_Squat,		RK_Squat,		0,	0},
+	{SP_Machines,		HK_Bureau,		RK_Machines,	0,	0},
+	{SP_Market,			HK_Shop,		RK_Market,		0,	0},
+	{SP_Factory,		HK_Factory,		RK_FactoryFloor,	0,	0},
+	{SP_Assembly,		HK_Factory,		RK_Assembly,	0,	0},
+	{SP_Workshop,		HK_Workshop,	RK_Workshop,	0,	0},
+	{SP_Warehouse,		HK_Warehouse,	RK_Warehouse,	0,	0},
+	{SP_StoreFloor,		HK_Warehouse,	RK_Warehouse,	0,	0},
+	{SP_Depot,			HK_Depot,		RK_Garage,		0,	0},
+	{SP_Power,			HK_Station,		RK_Turbines,	0,	0},
+	{SP_Pumps,			HK_Station,		RK_Pumps,		0,	0},
+	{SP_Loft,			HK_None,		RK_PlantRoom,	0,	0},
 };
 
 
@@ -92,6 +172,7 @@ void CRoomPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCe
 	masRooms.Init();
 	muiCutOff = 0;
 	memset(maiShops, 0, sizeof(maiShops));
+	miStations = 0;
 }
 
 
@@ -118,8 +199,7 @@ size CRoomPlanner::NumCutOff(void) const { return muiCutOff; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every storey of a building that people live in or that's offices or shops,
-// or none if it's none of these.
+// Every storey of a building, but for what's hardly one.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::Plan(size uiLot, SLotBuilding* psBuilding)
@@ -130,7 +210,7 @@ void CRoomPlanner::Plan(size uiLot, SLotBuilding* psBuilding)
 	mpsLot = mpcLayout->GetLots()->Get(uiLot);
 	mpsBuilding = psBuilding;
 	if ((psBuilding->iUnits == 0) || ((psBuilding->eKind != BK_Shanty) && (mpsLot->eUse != LU_Apartments) && (mpsLot->eUse != LU_Hotel) &&
-		(mpsLot->eUse != LU_Offices) && (mpsLot->eUse != LU_DataHall) && (mpsLot->eUse != LU_Shops)))
+		(mpsLot->eUse != LU_Offices) && (mpsLot->eUse != LU_DataHall) && (mpsLot->eUse != LU_Shops) && !IsWorks()))
 	{
 		return;
 	}
@@ -176,6 +256,10 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 	if ((mpsLot->eUse == LU_Offices) || (mpsLot->eUse == LU_DataHall))
 	{
 		return PickOfficePlan(iStorey);
+	}
+	if (IsWorks())
+	{
+		return PickWorksPlan(iStorey);
 	}
 	if (mpsBuilding->eKind == BK_Shanty)
 	{
@@ -1361,17 +1445,9 @@ uint16 CRoomPlanner::GetFirm(void)
 {
 	EHomeKind	eKind;
 
-	if (muiFirm == CITY_NONE)
+	eKind = (EHomeKind)GetFirmStorey()->uiHome;
+	if ((muiFirm == CITY_NONE) && (eKind != HK_None))
 	{
-		switch (mePlan)
-		{
-		case SP_Machines:	eKind = HK_Bureau;		break;
-		case SP_Exchange:	eKind = HK_Exchange;	break;
-		case SP_Agencies:	eKind = HK_Agency;		break;
-		case SP_Squat:		eKind = HK_Squat;		break;
-		case SP_Market:		eKind = HK_Shop;		break;
-		default:			eKind = HK_Firm;		break;
-		}
 		muiFirm = AddHome(eKind, 0);
 	}
 	return muiFirm;
@@ -1403,21 +1479,17 @@ void CRoomPlanner::CutBesideBig(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+const SFirmStorey* CRoomPlanner::GetFirmStorey(void) { return &gasFirmStoreys[mePlan - SP_OfficeGround]; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What a storey that's nearly all one room has for it.
 //
 //////////////////////////////////////////////////////////////////////////
-ERoomKind CRoomPlanner::GetBigRoom(void)
-{
-	switch (mePlan)
-	{
-	case SP_Terminals:	return RK_Terminals;
-	case SP_Exchange:	return RK_Exchange;
-	case SP_Squat:		return RK_Squat;
-	case SP_Machines:	return RK_Machines;
-	case SP_Market:		return RK_Market;
-	default:			return RK_OpenOffice;
-	}
-}
+ERoomKind CRoomPlanner::GetBigRoom(void) { return (ERoomKind)GetFirmStorey()->uiRoom; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1481,7 +1553,7 @@ void CRoomPlanner::CutOffices(void)
 				uiNext++;
 			}
 			psRoom = (uiNext < OFFICE_ROOMS) ? &gasOfficeRooms[uiNext] : NULL;
-			iWide = (psRoom != NULL) ? psRoom->uiWide : ((mePlan == SP_Management) ? mcRandom.Next(4, 5) : mcRandom.Next((mePlan == SP_Agencies) ? 3 : 2, 3));
+			iWide = (psRoom != NULL) ? psRoom->uiWide : mcRandom.Next(GetFirmStorey()->uiNarrowest, GetFirmStorey()->uiWidest);
 			iWide = ((iLeft - iWide < 2) || sStrip.bCore) ? iLeft : iWide;
 			if (psRoom != NULL)
 			{
@@ -1507,7 +1579,7 @@ void CRoomPlanner::CutOffice(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
 	if (mePlan != SP_Management)
 	{
 		muiFirm = (mePlan == SP_Agencies) ? (uint16)CITY_NONE : muiFirm;	//Each is a firm by itself.
-		FillRoom(psStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom((mePlan == SP_Agencies) ? RK_Agency : RK_Office, GetFirm()));
+		FillRoom(psStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom(GetBigRoom(), GetFirm()));
 		return;
 	}
 	if ((GetDepth(psStrip, iFrom, iWide) >= 4) && !psStrip->bCore)
@@ -1816,7 +1888,7 @@ void CRoomPlanner::WriteRooms(void)
 		sRoom.uiStorey = (uint8)miStorey;
 		if (uiCell == PC_Way)
 		{
-			sRoom.uiKind = (uint8)(bOwn ? RK_Hall : ((miStorey == 0) ? ((IsOffices() && (mePlan != SP_Market)) ? RK_Reception : RK_Lobby) : RK_Corridor));
+			sRoom.uiKind = (uint8)(bOwn ? RK_Hall : ((miStorey == 0) ? ((IsOffices() && !IsWorks() && (mePlan != SP_Market)) ? RK_Reception : RK_Lobby) : RK_Corridor));
 			sRoom.uiKind = (uint8)((mePlan == SP_Arcade) ? RK_Passage : sRoom.uiKind);
 			sRoom.uiHome = bOwn ? muiHouse : (uint16)CITY_NONE;
 		}

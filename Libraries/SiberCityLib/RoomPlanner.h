@@ -58,12 +58,29 @@ enum EStoreyPlan
 	SP_Offices,		//Closed: a desk or two to a room.
 	SP_Management,
 	SP_Agencies,	//Over shops: one-room firms.
+	SP_PoliceGround,	//The front desk and the cells.
+	SP_Police,
+	SP_Hospital,	//Those who come in are seen to, and
+	SP_Wards,		//those who stay are over them.
+	SP_SchoolGround,
+	SP_School,
 	SP_OpenOffice,	//One big room with a few small ones by the stair, as are the rest.
 	SP_Terminals,
 	SP_Exchange,
 	SP_Squat,
 	SP_Machines,
 	SP_Market,
+	SP_Factory,
+	SP_Assembly,
+	SP_Workshop,
+	SP_Warehouse,
+	SP_StoreFloor,	//A warehouse's, over its ground.
+	SP_Depot,
+	SP_Power,
+	SP_Pumps,
+	SP_Loft,		//The head of the stair, and no more.
+
+	SP_Max,
 };
 
 
@@ -84,6 +101,17 @@ struct SOfficeRoom
 	uint8			uiWide;		//Game cells.
 	uint8			uiChance;	//Of 100.
 	bool			bFirm;
+};
+
+
+//A storey with firms on it: whose it is, and what's in it but the rooms that it's to have.
+struct SFirmStorey
+{
+	uint8			uiPlan;		//EStoreyPlan.
+	uint8			uiHome;		//EHomeKind, or HK_None if it's nobody's.
+	uint8			uiRoom;		//ERoomKind: all that's left, or one after another along the corridors.
+	uint8			uiNarrowest;	//Game cells, if it's one after another.
+	uint8			uiWidest;
 };
 
 
@@ -139,6 +167,7 @@ protected:
 	CRandom						mcRandom;		//Each lot's is by its place.
 	size						muiCutOff;
 	int32						maiShops[SHOP_KINDS];	//How many of each there are so far.
+	int32						miStations;		//The same, of power, water and data.
 
 	//The lot.
 	size						muiLot;
@@ -169,6 +198,9 @@ public:
 protected:
 	EStoreyPlan		PickPlan(int32 iStorey);
 	EStoreyPlan		PickOfficePlan(int32 iStorey);
+	EStoreyPlan		PickWorksPlan(int32 iStorey);
+	bool			IsWorks(void);
+	int32			CountStorey(int32 iStorey);
 	void			PlanUnit(int32 iUnit);
 	void			PlanStorey(void);
 
@@ -205,12 +237,14 @@ protected:
 	void			CutOffices(void);
 	void			CutOffice(SPlanStrip* psStrip, int32 iFrom, int32 iWide);
 	void			CutBesideBig(void);
+	const SFirmStorey*	GetFirmStorey(void);
 	ERoomKind		GetBigRoom(void);
 	void			FillRest(void);
 	bool			IsOfficeRoom(const SOfficeRoom* psRoom);
 	uint16			GetFirm(void);
 	bool			IsShops(void);
 	const SShopKind*	PickShop(int32 iCells);
+	const SShopKind*	PickArch(int32 iCells);
 	int32			GetFromFront(SInt32Vec2 sDoor, int32 x, int32 y);
 	void			PlanShop(void);
 	void			ChangeAll(uint16 uiFrom, uint16 uiTo);
@@ -236,6 +270,9 @@ protected:
 	void			PutRoofDoor(SInt32Vec2 sPlace, ECitySide eSide);
 	void			PutRoofDoors(void);
 };
+
+
+EHomeKind	GetFrontHome(uint8 uiRoom);
 
 
 #endif // __ROOM_PLANNER_H__

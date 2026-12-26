@@ -1291,7 +1291,7 @@ void CCityPlanner::SetStoreys(SLayoutLot* psLot)
 	psUse = &gasLotUseKinds[psLot->eUse];
 	if (psUse->iStoreysMax == 0)
 	{
-		psLot->iStoreys = 0;
+		psLot->iStoreys = (psLot->eUse == LU_Arch) ? 1 : 0;	//As high as the railway's deck.
 		return;
 	}
 

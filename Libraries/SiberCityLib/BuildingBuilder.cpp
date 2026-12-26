@@ -56,7 +56,7 @@ const SLotPlan	gasLotPlans[] =
 	{{7, 7, 7, 7},	2, 2, 2,	YK_Gravel,		true,	0,		WO_Shutter,	{IT_Machine, IT_Machine},		RT_Vent},				//Power station.
 	{{0, 0, 0, 0},	0, 0, 0,	YK_Slab,		false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Yard.
 	{{0, 0, 0, 0},	0, 0, 0,	YK_Water,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Canal.
-	{{0, 0, 0, 0},	0, 0, 0,	YK_Slab,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Railway arch.
+	{{2, 10, 6, 11},	0, 0, 0,	YK_Slab,			false,	0,		WO_Shutter,	{IT_None, IT_None},				RT_None},				//Railway arch.
 	{{0, 0, 0, 0},	0, 0, 0,	YK_Tarmac,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Under the motorway.
 	{{0, 0, 0, 0},	0, 0, 0,	YK_Tarmac,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Slip road.
 };
@@ -1352,7 +1352,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 		psDest->uiThing = (iChance < 5) ? RT_AirConditioner : ((iChance < 10) ? RT_Vent : RT_None);
 		return;
 	}
-	if (psDest->uiWalls == 0)
+	if ((psDest->uiWalls == 0) && (psLot->eUse != LU_Arch))	//The railway's over that.
 	{
 		if ((psLot->eUse == LU_Shops) && (psBuilding->eKind == BK_Block) && (iBack == 1) && (iAlong >= -2) && (iAlong < 2) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), 2) < 50))
 		{

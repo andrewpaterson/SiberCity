@@ -173,6 +173,32 @@ enum ERoomKind
 	RK_Pharmacy,
 	RK_Market,			//A hall of stalls.
 
+	RK_FactoryFloor,	//Lines of machines.
+	RK_Assembly,		//Benches that things are put together at.
+	RK_Foreman,			//Looks over either, and has the clock that's punched.
+	RK_Workshop,
+	RK_LockerRoom,
+	RK_PartsStore,
+	RK_Warehouse,		//Racks and pallets.
+	RK_Dispatch,		//What goes out and comes in is written down in it.
+	RK_Garage,			//A depot's, with its lifts and pumps.
+	RK_ChargeRoom,		//A police station's front desk.
+	RK_Cell,
+	RK_Interview,
+	RK_RadioRoom,
+	RK_Evidence,
+	RK_Ward,
+	RK_Theatre,			//What's operated in.
+	RK_Scanner,
+	RK_Classroom,
+	RK_Nursery,
+	RK_Turbines,
+	RK_Switchroom,
+	RK_ControlRoom,
+	RK_Pumps,
+	RK_Shrine,
+	RK_PlantRoom,		//At the head of a building's stair, where nobody has a job.
+
 	RK_Max,
 };
 
@@ -200,6 +226,15 @@ enum EHomeKind
 	HK_Exchange,
 	HK_Agency,
 	HK_Shop,			//Of any kind: its first room says which.
+	HK_Factory,			//The first of the works and the city's own.
+	HK_Workshop,
+	HK_Warehouse,
+	HK_Depot,
+	HK_Police,
+	HK_Hospital,
+	HK_School,
+	HK_Station,			//Of power or water.
+	HK_Shrine,
 
 	HK_Max,
 };
@@ -275,7 +310,7 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			18
+#define CITY_FILE_VERSION			19
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512

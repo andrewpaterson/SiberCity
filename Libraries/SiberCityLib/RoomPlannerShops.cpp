@@ -172,11 +172,11 @@ void CRoomPlanner::PlanShop(void)
 			iStair = ((Get(x, y) == PC_Way) && ((iStair == 0) || (GetFromFront(sDoor, x, y) < iStair))) ? GetFromFront(sDoor, x, y) + 1 : iStair;
 		}
 	}
-	psKind = PickShop(iCells);
+	psKind = (mpsLot->eUse == LU_Arch) ? PickArch(iCells) : PickShop(iCells);
 	iFront = Greater(Greater(iDeep * psKind->uiFrontShare / 100, iStair), SHOP_FRONT_LEAST);
 	iFront = ((psKind->uiBack == RK_None) || (iDeep - iFront < SHOP_FRONT_LEAST)) ? iDeep : iFront;
 
-	uiHome = AddHome(HK_Shop, 0);
+	uiHome = AddHome(GetFrontHome(psKind->uiFront), 0);
 	uiFront = AddRoom((ERoomKind)psKind->uiFront, uiHome);
 	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
 	{

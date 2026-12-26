@@ -538,6 +538,195 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_Market,	0,	PR_StockCrates,	FU_Corner,	100,	0,	5,	30},
 	{RK_Market,	0,	PR_VendingMachine,	FU_Wall,	100,	0,	2,	70},
 	{RK_Market,	0,	PR_StreetBins,	FU_Wall,	100,	0,	2,	60},
+	{RK_FactoryFloor,	0,	PR_TimeClock,	FU_Wall,	100,	0,	1,	0},
+	{RK_FactoryFloor,	0,	PR_StampingPress,	FU_Middle,	100,	0,	6,	70},
+	{RK_FactoryFloor,	0,	PR_Furnace,	FU_Corner,	80,	60,	2,	150},
+	{RK_FactoryFloor,	0,	PR_Conveyor,	FU_Rows,	100,	0,	62,	0},
+	{RK_FactoryFloor,	0,	PR_RobotArm,	FU_Rows,	100,	0,	60,	0},
+	{RK_FactoryFloor,	0,	PR_AssemblyBench,	FU_Rows,	100,	0,	60,	0},
+	{RK_FactoryFloor,	0,	PR_ControlCabinet,	FU_Wall,	100,	0,	4,	50},
+	{RK_FactoryFloor,	0,	PR_PartsBins,	FU_Wall,	100,	0,	4,	50},
+	{RK_FactoryFloor,	0,	PR_ToolBoard,	FU_Wall,	100,	0,	3,	70},
+	{RK_FactoryFloor,	0,	PR_WrappedPallet,	FU_Middle,	100,	0,	7,	45},
+	{RK_FactoryFloor,	0,	PR_Forklift,	FU_Middle,	80,	90,	2,	180},
+	{RK_FactoryFloor,	0,	PR_SteelDrums,	FU_Corner,	100,	0,	4,	70},
+	{RK_FactoryFloor,	0,	PR_FireHose,	FU_Wall,	100,	0,	2,	120},
+	{RK_Assembly,	0,	PR_AssemblyBench,	FU_DeskRows,	100,	0,	72,	0},
+	{RK_Assembly,	0,	PR_Conveyor,	FU_Rows,	100,	0,	60,	0},
+	{RK_Assembly,	0,	PR_PartsBins,	FU_Wall,	100,	0,	6,	30},
+	{RK_Assembly,	0,	PR_ControlCabinet,	FU_Wall,	100,	0,	2,	80},
+	{RK_Assembly,	0,	PR_WallClock,	FU_Wall,	100,	0,	1,	0},
+	{RK_Assembly,	0,	PR_ToolBoard,	FU_Wall,	90,	0,	2,	70},
+	{RK_Assembly,	0,	PR_WrappedPallet,	FU_Corner,	100,	0,	4,	50},
+	{RK_Assembly,	0,	PR_StandingFan,	FU_Corner,	80,	0,	2,	80},
+	{RK_Foreman,	0,	PR_OfficeDesk,	FU_Middle,	100,	0,	1,	0},
+	{RK_Foreman,	0,	PR_SwivelChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_Foreman,	0,	PR_TimeClock,	FU_Wall,	100,	0,	1,	0},
+	{RK_Foreman,	0,	PR_NoticeBoard,	FU_Wall,	90,	0,	1,	0},
+	{RK_Foreman,	0,	PR_FilingCabinets,	FU_Wall,	90,	0,	1,	0},
+	{RK_Foreman,	0,	PR_ControlCabinet,	FU_Wall,	60,	8,	1,	0},
+	{RK_Foreman,	0,	PR_CoatStand,	FU_Corner,	70,	0,	1,	0},
+	{RK_Foreman,	0,	PR_WaterCooler,	FU_Corner,	50,	0,	1,	0},
+	{RK_Workshop,	0,	PR_Lathe,	FU_Wall,	100,	0,	4,	25},
+	{RK_Workshop,	0,	PR_ToolBoard,	FU_Wall,	100,	0,	3,	30},
+	{RK_Workshop,	0,	PR_DrillPress,	FU_Beside,	100,	0,	1,	0},
+	{RK_Workshop,	0,	PR_Workbench,	FU_Wall,	100,	0,	4,	28},
+	{RK_Workshop,	0,	PR_WeldingScreen,	FU_Wall,	80,	0,	2,	60},
+	{RK_Workshop,	0,	PR_EngineHoist,	FU_Middle,	70,	0,	2,	50},
+	{RK_Workshop,	0,	PR_WeldingBench,	FU_Middle,	90,	0,	5,	26},
+	{RK_Workshop,	0,	PR_StampingPress,	FU_Middle,	80,	60,	2,	70},
+	{RK_Workshop,	0,	PR_AssemblyBench,	FU_Middle,	100,	45,	5,	35},
+	{RK_Workshop,	0,	PR_PartsBins,	FU_Wall,	100,	0,	4,	30},
+	{RK_Workshop,	0,	PR_AirCompressor,	FU_Corner,	80,	0,	1,	0},
+	{RK_Workshop,	0,	PR_GasBottle,	FU_Corner,	90,	0,	2,	40},
+	{RK_Workshop,	0,	PR_SteelDrums,	FU_Corner,	80,	0,	3,	40},
+	{RK_Workshop,	0,	PR_Radio,	FU_Wall,	60,	0,	1,	0},
+	{RK_Workshop,	0,	PR_FireHose,	FU_Wall,	60,	60,	1,	0},
+	{RK_LockerRoom,	HOME(HK_Police),	PR_RiotRack,	FU_Wall,	100,	0,	1,	0},
+	{RK_LockerRoom,	0,	PR_Lockers,	FU_Wall,	100,	0,	5,	3},
+	{RK_LockerRoom,	0,	PR_WashBasin,	FU_Wall,	100,	0,	1,	0},
+	{RK_LockerRoom,	0,	PR_WaitingBench,	FU_Middle,	90,	6,	1,	0},
+	{RK_LockerRoom,	0,	PR_CoatHooks,	FU_Wall,	80,	0,	1,	0},
+	{RK_LockerRoom,	0,	PR_StreetBins,	FU_Corner,	60,	0,	1,	0},
+	{RK_PartsStore,	0,	PR_PartsBins,	FU_Wall,	100,	0,	5,	3},
+	{RK_PartsStore,	0,	PR_RollingShelves,	FU_Wall,	90,	0,	2,	7},
+	{RK_PartsStore,	0,	PR_StockCrates,	FU_Corner,	100,	0,	2,	7},
+	{RK_PartsStore,	0,	PR_SteelDrums,	FU_Corner,	60,	0,	1,	0},
+	{RK_Warehouse,	0,	PR_FloorScales,	FU_Corner,	100,	0,	1,	0},
+	{RK_Warehouse,	0,	PR_Forklift,	FU_Middle,	100,	0,	3,	110},
+	{RK_Warehouse,	0,	PR_PalletRack,	FU_Rows,	100,	0,	74,	0},
+	{RK_Warehouse,	0,	PR_WrappedPallet,	FU_Rows,	100,	0,	55,	0},
+	{RK_Warehouse,	0,	PR_WrappedPallet,	FU_Middle,	100,	0,	6,	45},
+	{RK_Warehouse,	0,	PR_StockCrates,	FU_Corner,	100,	0,	4,	50},
+	{RK_Warehouse,	0,	PR_SteelDrums,	FU_Corner,	90,	0,	3,	70},
+	{RK_Warehouse,	0,	PR_FireHose,	FU_Wall,	100,	0,	2,	100},
+	{RK_Dispatch,	0,	PR_DispatchDesk,	FU_Manned,	100,	0,	1,	0},
+	{RK_Dispatch,	0,	PR_Pigeonholes,	FU_Wall,	100,	0,	1,	0},
+	{RK_Dispatch,	0,	PR_FilingCabinets,	FU_Wall,	90,	0,	1,	0},
+	{RK_Dispatch,	0,	PR_NoticeBoard,	FU_Wall,	80,	0,	1,	0},
+	{RK_Dispatch,	0,	PR_WallClock,	FU_Wall,	90,	0,	1,	0},
+	{RK_Dispatch,	0,	PR_Teletype,	FU_Wall,	70,	0,	1,	0},
+	{RK_Dispatch,	0,	PR_WaterCooler,	FU_Corner,	60,	0,	1,	0},
+	{RK_Garage,	0,	PR_FuelPump,	FU_Wall,	100,	60,	2,	90},
+	{RK_Garage,	0,	PR_VehicleLift,	FU_Middle,	100,	0,	5,	45},
+	{RK_Garage,	0,	PR_ToolBoard,	FU_Wall,	100,	0,	3,	40},
+	{RK_Garage,	0,	PR_Workbench,	FU_Wall,	100,	0,	3,	45},
+	{RK_Garage,	0,	PR_AirCompressor,	FU_Wall,	100,	0,	2,	70},
+	{RK_Garage,	0,	PR_TyreStack,	FU_Corner,	100,	0,	4,	35},
+	{RK_Garage,	0,	PR_EngineHoist,	FU_Middle,	90,	24,	2,	80},
+	{RK_Garage,	0,	PR_PartsBins,	FU_Wall,	100,	0,	3,	50},
+	{RK_Garage,	0,	PR_SteelDrums,	FU_Corner,	100,	0,	3,	50},
+	{RK_Garage,	0,	PR_Generator,	FU_Wall,	60,	40,	1,	0},
+	{RK_Garage,	0,	PR_FireHose,	FU_Wall,	80,	40,	1,	0},
+	{RK_ChargeRoom,	0,	PR_ChargeDesk,	FU_Manned,	100,	0,	2,	14},
+	{RK_ChargeRoom,	0,	PR_WantedScreen,	FU_Wall,	100,	0,	1,	0},
+	{RK_ChargeRoom,	0,	PR_WaitingBench,	FU_Wall,	100,	0,	3,	7},
+	{RK_ChargeRoom,	0,	PR_NoticeBoard,	FU_Wall,	90,	0,	1,	0},
+	{RK_ChargeRoom,	0,	PR_VendingMachine,	FU_Wall,	80,	0,	1,	0},
+	{RK_ChargeRoom,	0,	PR_WallClock,	FU_Wall,	90,	0,	1,	0},
+	{RK_ChargeRoom,	0,	PR_StreetBins,	FU_Corner,	60,	0,	1,	0},
+	{RK_Cell,	0,	PR_CellBunk,	FU_Wall,	100,	0,	1,	0},
+	{RK_Cell,	0,	PR_SteelToilet,	FU_Corner,	100,	0,	1,	0},
+	{RK_Interview,	0,	PR_InterviewTable,	FU_Middle,	100,	0,	1,	0},
+	{RK_Interview,	0,	PR_SteelChair,	FU_Seat,	100,	0,	3,	0},
+	{RK_Interview,	0,	PR_WallClock,	FU_Wall,	80,	0,	1,	0},
+	{RK_Interview,	0,	PR_WaterCooler,	FU_Corner,	50,	8,	1,	0},
+	{RK_Interview,	0,	PR_FilingCabinets,	FU_Corner,	50,	0,	1,	0},
+	{RK_RadioRoom,	0,	PR_RadioConsole,	FU_Wall,	100,	0,	1,	0},
+	{RK_RadioRoom,	0,	PR_SwivelChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_RadioRoom,	0,	PR_RadioConsole,	FU_Beside,	100,	0,	1,	0},
+	{RK_RadioRoom,	0,	PR_SwivelChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_RadioRoom,	0,	PR_RadioConsole,	FU_Beside,	100,	14,	1,	0},
+	{RK_RadioRoom,	0,	PR_SwivelChair,	FU_Seat,	100,	14,	1,	0},
+	{RK_RadioRoom,	0,	PR_WallOfScreens,	FU_Wall,	100,	0,	1,	0},
+	{RK_RadioRoom,	0,	PR_Teletype,	FU_Wall,	100,	0,	1,	0},
+	{RK_RadioRoom,	0,	PR_WantedScreen,	FU_Wall,	80,	0,	1,	0},
+	{RK_RadioRoom,	0,	PR_WallClock,	FU_Wall,	90,	0,	1,	0},
+	{RK_Evidence,	0,	PR_EvidenceCage,	FU_Wall,	100,	0,	5,	3},
+	{RK_Evidence,	0,	PR_Safe,	FU_Corner,	90,	0,	1,	0},
+	{RK_Evidence,	0,	PR_StockCrates,	FU_Corner,	90,	0,	1,	0},
+	{RK_Evidence,	0,	PR_CardIndex,	FU_Wall,	70,	0,	1,	0},
+	{RK_Ward,	0,	PR_NursesStation,	FU_Manned,	100,	16,	1,	0},
+	{RK_Ward,	0,	PR_HospitalBed,	FU_Wall,	100,	0,	9,	4},
+	{RK_Ward,	0,	PR_PatientMonitor,	FU_Wall,	100,	0,	4,	8},
+	{RK_Ward,	0,	PR_DripStand,	FU_Wall,	100,	0,	5,	7},
+	{RK_Ward,	0,	PR_WardScreen,	FU_Middle,	100,	10,	3,	12},
+	{RK_Ward,	0,	PR_LinenTrolley,	FU_Wall,	100,	0,	1,	0},
+	{RK_Ward,	0,	PR_WashBasin,	FU_Wall,	100,	0,	1,	0},
+	{RK_Ward,	0,	PR_MedicineDrawers,	FU_Wall,	70,	16,	1,	0},
+	{RK_Ward,	0,	PR_Television,	FU_Wall,	50,	16,	1,	0},
+	{RK_Theatre,	0,	PR_OperatingTable,	FU_Middle,	100,	0,	1,	0},
+	{RK_Theatre,	0,	PR_PatientMonitor,	FU_Wall,	100,	0,	2,	0},
+	{RK_Theatre,	0,	PR_InstrumentCabinet,	FU_Wall,	100,	0,	2,	0},
+	{RK_Theatre,	0,	PR_DripStand,	FU_Corner,	100,	0,	2,	0},
+	{RK_Theatre,	0,	PR_WashBasin,	FU_Wall,	100,	0,	1,	0},
+	{RK_Theatre,	0,	PR_GasBottle,	FU_Corner,	80,	0,	1,	0},
+	{RK_Theatre,	0,	PR_WallClock,	FU_Wall,	90,	0,	1,	0},
+	{RK_Scanner,	0,	PR_BodyScanner,	FU_Wall,	100,	0,	1,	0},
+	{RK_Scanner,	0,	PR_ControlDesk,	FU_Wall,	100,	0,	1,	0},
+	{RK_Scanner,	0,	PR_SwivelChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_Scanner,	0,	PR_PatientMonitor,	FU_Wall,	100,	0,	1,	0},
+	{RK_Scanner,	0,	PR_ControlCabinet,	FU_Corner,	100,	0,	1,	0},
+	{RK_Classroom,	0,	PR_SchoolDesk,	FU_DeskRows,	100,	0,	100,	0},
+	{RK_Classroom,	0,	PR_LessonScreen,	FU_Ahead,	100,	0,	1,	0},
+	{RK_Classroom,	0,	PR_TeachersConsole,	FU_Corner,	100,	0,	1,	0},
+	{RK_Classroom,	0,	PR_Lockers,	FU_Wall,	100,	0,	2,	12},
+	{RK_Classroom,	0,	PR_WallClock,	FU_Wall,	80,	0,	1,	0},
+	{RK_Classroom,	0,	PR_NoticeBoard,	FU_Wall,	80,	0,	1,	0},
+	{RK_Classroom,	0,	PR_Bookshelf,	FU_Wall,	60,	0,	1,	0},
+	{RK_Nursery,	0,	PR_Cot,	FU_Wall,	100,	0,	4,	6},
+	{RK_Nursery,	0,	PR_ClimbingFrame,	FU_Middle,	90,	16,	1,	0},
+	{RK_Nursery,	0,	PR_PlayBlocks,	FU_Middle,	100,	0,	3,	9},
+	{RK_Nursery,	0,	PR_LowTable,	FU_Middle,	90,	12,	1,	0},
+	{RK_Nursery,	0,	PR_KitchenStool,	FU_Seat,	100,	12,	2,	0},
+	{RK_Nursery,	0,	PR_Television,	FU_Wall,	90,	0,	1,	0},
+	{RK_Nursery,	0,	PR_CoatHooks,	FU_Wall,	100,	0,	2,	12},
+	{RK_Nursery,	0,	PR_Cupboard,	FU_Corner,	80,	0,	1,	0},
+	{RK_Nursery,	0,	PR_Armchair,	FU_Corner,	80,	0,	1,	0},
+	{RK_Turbines,	0,	PR_Turbine,	FU_Middle,	100,	0,	16,	24},
+	{RK_Turbines,	0,	PR_ControlDesk,	FU_Wall,	100,	0,	1,	0},
+	{RK_Turbines,	0,	PR_SwivelChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_Turbines,	0,	PR_Transformer,	FU_Corner,	100,	0,	4,	50},
+	{RK_Turbines,	0,	PR_Switchgear,	FU_Wall,	100,	0,	14,	22},
+	{RK_Turbines,	0,	PR_ControlCabinet,	FU_Wall,	100,	0,	5,	40},
+	{RK_Turbines,	0,	PR_ValvePipes,	FU_Wall,	100,	0,	5,	40},
+	{RK_Turbines,	0,	PR_WaterPump,	FU_Middle,	100,	60,	8,	60},
+	{RK_Turbines,	0,	PR_SteelDrums,	FU_Corner,	90,	0,	2,	0},
+	{RK_Turbines,	0,	PR_FireHose,	FU_Wall,	100,	0,	3,	90},
+	{RK_Switchroom,	0,	PR_Switchgear,	FU_Wall,	100,	0,	5,	3},
+	{RK_Switchroom,	0,	PR_Transformer,	FU_Corner,	100,	0,	1,	0},
+	{RK_Switchroom,	0,	PR_FireGas,	FU_Corner,	100,	0,	1,	0},
+	{RK_ControlRoom,	0,	PR_ControlDesk,	FU_Wall,	100,	0,	1,	0},
+	{RK_ControlRoom,	0,	PR_SwivelChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_ControlRoom,	0,	PR_ControlDesk,	FU_Beside,	100,	0,	1,	0},
+	{RK_ControlRoom,	0,	PR_SwivelChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_ControlRoom,	0,	PR_WallOfScreens,	FU_Wall,	100,	0,	1,	0},
+	{RK_ControlRoom,	0,	PR_Switchgear,	FU_Wall,	100,	0,	1,	0},
+	{RK_ControlRoom,	0,	PR_Teletype,	FU_Wall,	90,	0,	1,	0},
+	{RK_ControlRoom,	0,	PR_WallClock,	FU_Wall,	100,	0,	1,	0},
+	{RK_ControlRoom,	0,	PR_WaterCooler,	FU_Corner,	60,	0,	1,	0},
+	{RK_Pumps,	0,	PR_SettlingTank,	FU_Corner,	100,	0,	4,	45},
+	{RK_Pumps,	0,	PR_WaterPump,	FU_Rows,	100,	0,	55,	0},
+	{RK_Pumps,	0,	PR_ValvePipes,	FU_Wall,	100,	0,	9,	18},
+	{RK_Pumps,	0,	PR_SettlingTank,	FU_Rows,	100,	0,	25,	0},
+	{RK_Pumps,	0,	PR_ControlCabinet,	FU_Wall,	100,	0,	4,	60},
+	{RK_Pumps,	0,	PR_ControlDesk,	FU_Wall,	100,	0,	1,	0},
+	{RK_Pumps,	0,	PR_SwivelChair,	FU_Seat,	100,	0,	1,	0},
+	{RK_Pumps,	0,	PR_Switchgear,	FU_Wall,	100,	0,	2,	80},
+	{RK_Pumps,	0,	PR_SteelDrums,	FU_Corner,	90,	0,	2,	0},
+	{RK_Pumps,	0,	PR_FireHose,	FU_Wall,	100,	0,	1,	0},
+	{RK_Shrine,	0,	PR_Altar,	FU_Wall,	100,	0,	1,	0},
+	{RK_Shrine,	0,	PR_OfferingBox,	FU_Before,	100,	0,	1,	0},
+	{RK_Shrine,	0,	PR_CandleRack,	FU_Wall,	100,	0,	3,	10},
+	{RK_Shrine,	0,	PR_KneelingBench,	FU_Middle,	100,	0,	4,	7},
+	{RK_Shrine,	0,	PR_NoticeBoard,	FU_Wall,	60,	0,	1,	0},
+	{RK_Shrine,	0,	PR_BigPlant,	FU_Corner,	80,	0,	2,	0},
+	{RK_PlantRoom,	0,	PR_Boiler,	FU_Wall,	80,	0,	1,	0},
+	{RK_PlantRoom,	0,	PR_Chiller,	FU_Wall,	80,	0,	1,	0},
+	{RK_PlantRoom,	0,	PR_ControlCabinet,	FU_Wall,	80,	0,	1,	0},
+	{RK_PlantRoom,	0,	PR_WaterHeater,	FU_Corner,	60,	0,	1,	0},
+	{RK_PlantRoom,	0,	PR_FireGas,	FU_Corner,	60,	0,	1,	0},
+	{RK_PlantRoom,	0,	PR_SteelDrums,	FU_Corner,	50,	0,	1,	0},
 };
 
 
@@ -643,6 +832,19 @@ static bool IsUsed(uint16 uiProp)
 	case PR_LiftedFloor:
 	case PR_QueueRail:
 	case PR_TappedCables:
+	case PR_Transformer:
+	case PR_SteelDrums:
+	case PR_WrappedPallet:
+	case PR_SettlingTank:
+	case PR_DripStand:
+	case PR_WardScreen:
+	case PR_InterviewTable:
+	case PR_RadioConsole:
+	case PR_ControlDesk:
+	case PR_SchoolDesk:
+	case PR_PlayBlocks:
+	case PR_TyreStack:
+	case PR_AirCompressor:
 		return false;
 	}
 	return true;
@@ -658,7 +860,7 @@ static bool IsUsed(uint16 uiProp)
 static bool IsCounter(uint16 uiProp)
 {
 	return (uiProp == PR_ServingCounter) || (uiProp == PR_NoodleCounter) || (uiProp == PR_BarCounter) || (uiProp == PR_TillCounter) || (uiProp == PR_BarredCounter) ||
-		(uiProp == PR_CoatCounter) || (uiProp == PR_PharmacyCounter) || (uiProp == PR_DeckBooth);
+		(uiProp == PR_CoatCounter) || (uiProp == PR_PharmacyCounter) || (uiProp == PR_DeckBooth) || (uiProp == PR_DispatchDesk) || (uiProp == PR_ChargeDesk) || (uiProp == PR_NursesStation);
 }
 
 
@@ -709,6 +911,7 @@ static bool IsTable(uint16 uiProp)
 	case PR_MeetingTable:
 	case PR_CardTable:
 	case PR_TableGame:
+	case PR_InterviewTable:
 		return true;
 	default:
 		return false;
@@ -1098,6 +1301,15 @@ void CRoomFurnisher::KeepLast(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The side that the backs of what's in rows are to: those sat at it look to
+// that.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CRoomFurnisher::GetRowTurn(SCityRoom* psRoom) { return (uint8)((psRoom->uiWidth >= psRoom->uiDepth) ? CS_North : CS_West); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // In every other row of the room, all facing the same way, with gaps to walk
 // through.  iShare of 100 of the places that are left have one, and a chair
 // with it if they're desks.
@@ -1115,7 +1327,7 @@ void CRoomFurnisher::PutRows(uint16 uiProp, int32 iShare, bool bDesks)
 	int32			y;
 
 	psRoom = mcFloor.GetRoom();
-	sPlace.uiTurn = (uint8)((psRoom->uiWidth >= psRoom->uiDepth) ? CS_North : CS_West);
+	sPlace.uiTurn = GetRowTurn(psRoom);
 	sPlace.iWorth = 0;
 	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[sPlace.uiTurn];
 	sSpare.Init((PATTERN_SIZE - sSize.x) / 2, (PATTERN_SIZE - sSize.y) / 2);
@@ -1135,7 +1347,7 @@ void CRoomFurnisher::PutRows(uint16 uiProp, int32 iShare, bool bDesks)
 				KeepLast(uiProp);
 				if (bDesks)
 				{
-					PutSeats(PR_SwivelChair, 1, false);
+					PutSeats((uiProp == PR_SchoolDesk) ? PR_SteelChair : PR_SwivelChair, 1, false);
 				}
 			}
 		}
@@ -1205,7 +1417,10 @@ void CRoomFurnisher::FindPlaces(uint16 uiProp, EFurnishing eHow)
 			}
 			for (iTurn = 0; iTurn < CS_Max; iTurn++)
 			{
-				FindWallPlaces(uiProp, eHow, x, y, (ECitySide)iTurn);
+				if ((eHow != FU_Ahead) || (iTurn == GetRowTurn(psRoom)))
+				{
+					FindWallPlaces(uiProp, eHow, x, y, (ECitySide)iTurn);
+				}
 			}
 		}
 	}
