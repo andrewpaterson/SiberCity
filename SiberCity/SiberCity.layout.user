@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<DockLayout Version="1" NextGroup="10">
-  <MainWindow X="0" Y="23" Width="2560" Height="1377">
+<DockLayout Version="1" NextGroup="11">
+  <MainWindow X="0" Y="23" Width="0" Height="0">
     <Split Direction="Vertical">
       <Split Direction="Horizontal" Size="912">
         <Group ID="1" Kind="Tool" Size="328" Selected="SolutionExplorer">
           <Pane ID="SolutionExplorer"/>
           <Pane ID="Commit"/>
         </Group>
-        <DocumentWell Size="2228"/>
+        <DocumentWell Size="2228">
+          <Group ID="10" Kind="Document" Selected="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.h">
+            <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\PersonParts.h"/>
+            <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.cpp"/>
+            <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.h"/>
+          </Group>
+        </DocumentWell>
         <Group ID="8" Kind="Tool" Size="520" Selected="Threads">
           <Pane ID="Threads"/>
           <Pane ID="Watch4"/>
@@ -67,5 +73,8 @@
     <Pane ID="Profiler" State="Docked" RestoreGroup="2" RestoreIndex="1" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
     <Pane ID="Claude" State="Docked" RestoreGroup="2" RestoreIndex="8" RestoreNeighbour="#AroundDocumentWell" RestoreSide="Bottom" RestoreSize="351" FloatX="204" FloatY="716" FloatWidth="2558" FloatHeight="359"/>
     <Pane ID="Git" State="Docked"/>
+    <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\PersonParts.h" State="Docked"/>
+    <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.cpp" State="Docked"/>
+    <Pane ID="Document:D:\gameengine\SiberCity\Libraries\SiberCityLib\BoardPalette.h" State="Docked"/>
   </Panes>
 </DockLayout>
