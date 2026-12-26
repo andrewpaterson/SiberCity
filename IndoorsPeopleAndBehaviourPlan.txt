@@ -1,5 +1,5 @@
-Status: in progress 2026-12-26 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine, the police on their rounds, and theft, fights and the cells (B1, B2, B4, B5, L3.2, L3.5, L3.6, L4.3, L4.9)
-Next: what's parked at the police station, the hospital and depots (D5), the last of works and the city's own; then what isn't tied to a kind of building: walkways, buses, trains, and the file's layers and rent (D3, D4, D9, L4.7)
+Status: in progress 2026-12-26 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine, the police on their rounds, and theft, fights and the cells, with police cars, ambulances and rubbish trucks parked where they belong (B1, B2, B4, B5, D5, L3.2, L3.5, L3.6, L4.3, L4.9); so every kind of building is done
+Next: what isn't tied to a kind of building: walkways, buses, trains, and the file's layers and rent (D3, D4, D9, L4.7)
 Waiting on the user: how to bring the look back to metallic cyberpunk (the note at the end); you have thoughts on it, and painting goes on meanwhile
 
 SiberCity Indoors, People and Behaviour Plan
@@ -314,7 +314,11 @@ when they're built is in The order:
 - D2. A day with more in it than work, which comes of the levels above and isn't one timetable for everybody.
 - D3. People use the walkways and covered bridges between buildings. Nobody does yet.
 - D4. Buses stop at their stops, and people wait there, get on and get off.
-- D5. Police cars, ambulances and rubbish trucks parked where they belong.
+- D5. Police cars, ambulances and rubbish trucks parked where they belong. Built 2026-12-26: up to five on the open
+  ground of each police station, hospital and depot (`CServiceParking`), and police cars and ambulances at the kerbs
+  outside, out of the way of doors and with room to walk between. Their pictures are those they're driven with, so they
+  cost no generations. In seed 2's test city, 256 cells a side, there are 35 on lots and four at kerbs. The file is
+  version 21.
 - D6. The simulation's rules, for a city that's watched and not played: what sets each of the file's layers and what it
   changes, as in layer 4 above. What the simulation keeps, the file's nine layers and the lots' and roads' fields, is
   changed to suit when this is built.

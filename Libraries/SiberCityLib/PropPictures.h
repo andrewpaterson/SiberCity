@@ -99,6 +99,8 @@ protected:
 	void				AddThing(uint16 uiProp, uint16 uiBehind, const char* szName);
 	int32				GetParts(size uiThing, uint8 uiTurn, SPropPicture** apsParts, SInt32Vec2* asPlaces);
 	void				LoadFinished(size uiThing);
+	void				LoadDriven(size uiThing);
+	void				CutSheet(CColourPicture* pcSheet, SPropSheet* psSheet, size uiThing);
 	void				CutOut(CColourPicture* pcSheet, SPropPicture** apsParts, SInt32Vec2* asPlaces, int32 iParts);
 };
 

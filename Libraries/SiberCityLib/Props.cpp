@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include <string.h>
+#include "CityTraffic.h"
 #include "PropBoxes.h"
 
 
@@ -656,14 +657,48 @@ static void MakeCrossingProp(uint16 uiProp, SFinePattern* pasLevels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which prop is the nose of a kind of vehicle that can stand parked, in one of its colours, and what a prop is of.  The
+// city's own have only one colour.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetVehicleProp(uint8 uiKind, uint8 uiColour)
+{
+	switch (uiKind)
+	{
+	case VK_Police:			return PR_PoliceCarNose;
+	case VK_Ambulance:		return PR_AmbulanceNose;
+	case VK_RubbishTruck:	return PR_RubbishTruckNose;
+	default:				break;
+	}
+	return (uint16)(((uiColour == 0) ? PR_CarNose : PR_OtherColours + (uiColour - 1) * VEHICLE_KINDS * 2) + uiKind * 2);
+}
+
+
+uint8 GetVehicleKind(uint16 uiVehicle)
+{
+	static const uint8	auiOwn[] = {VK_Police, VK_Ambulance, VK_RubbishTruck};
+
+	if (uiVehicle >= PR_PoliceCarNose)
+	{
+		return auiOwn[(uiVehicle - PR_PoliceCarNose) / 2];
+	}
+	return (uint8)((uiVehicle < PR_OtherColours) ? (uiVehicle - PR_CarNose) / 2 : (uiVehicle - PR_OtherColours) / 2 % VEHICLE_KINDS);
+}
+
+
+uint8 GetVehicleColour(uint16 uiVehicle)
+{
+	return (uint8)(((uiVehicle < PR_OtherColours) || (uiVehicle >= PR_PoliceCarNose)) ? 0 : 1 + (uiVehicle - PR_OtherColours) / (VEHICLE_KINDS * 2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walkway)) || ((uiProp >= PR_Posters) && (uiProp < PR_OtherColours)); }
 bool IsWire(uint16 uiProp) { return (uiProp >= PR_StreetWires) && (uiProp < PR_WireFence); }
 bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail)) || ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign)); }
-uint16 GetVehicleProp(uint8 uiKind, uint8 uiColour) { return (uint16)(((uiColour == 0) ? PR_CarNose : PR_OtherColours + (uiColour - 1) * VEHICLE_KINDS * 2) + uiKind * 2); }
-uint8 GetVehicleKind(uint16 uiVehicle) { return (uint8)((uiVehicle < PR_OtherColours) ? (uiVehicle - PR_CarNose) / 2 : (uiVehicle - PR_OtherColours) / 2 % VEHICLE_KINDS); }
-uint8 GetVehicleColour(uint16 uiVehicle) { return (uint8)((uiVehicle < PR_OtherColours) ? 0 : 1 + (uiVehicle - PR_OtherColours) / (VEHICLE_KINDS * 2)); }
 bool IsTail(uint16 uiVehicle) { return uiVehicle != GetVehicleProp(GetVehicleKind(uiVehicle), GetVehicleColour(uiVehicle)); }
 uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(IsTail(uiVehicle) ? uiVehicle - 1 : uiVehicle + 1); }
 
@@ -676,6 +711,7 @@ uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(IsTail(uiVehicle) ? uiVe
 //////////////////////////////////////////////////////////////////////////
 void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 {
+	uint16	uiShape;
 	int32	i;
 
 	for (i = 0; i < PROP_LEVELS; i++)
@@ -690,7 +726,8 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 	}
 	else if (IsVehicle(uiProp))
 	{
-		MakeVehicleProp((uint16)(GetVehicleProp(GetVehicleKind(uiProp), 0) + (IsTail(uiProp) ? 1 : 0)), pasLevels);
+		uiShape = (uiProp < PR_PoliceCarNose) ? GetVehicleProp(GetVehicleKind(uiProp), 0) : ((uiProp < PR_AmbulanceNose) ? (uint16)PR_CarNose : (uint16)PR_TruckNose);
+		MakeVehicleProp((uint16)(uiShape + (IsTail(uiProp) ? 1 : 0)), pasLevels);
 	}
 	else if (IsBoxed(uiProp))
 	{
@@ -755,18 +792,23 @@ void CPropTable::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CPropTable::Add(uint16 uiProp)
 {
-	SPropShape*		psShape;
-	SFinePattern	asLevels[PROP_LEVELS];
-	SInt32Vec3		sLow;
-	SInt32Vec3		sHigh;
-	uint16			uiKind;
-	int32			x;
-	int32			y;
-	int32			z;
+	static const char*	aszOwn[] = {"police car nose", "police car tail", "ambulance nose", "ambulance tail", "rubbish truck nose", "rubbish truck tail"};
+	SPropShape*			psShape;
+	SFinePattern		asLevels[PROP_LEVELS];
+	SInt32Vec3			sLow;
+	SInt32Vec3			sHigh;
+	uint16				uiKind;
+	int32				x;
+	int32				y;
+	int32				z;
 
 	psShape = masShapes.Add();
 	memset(psShape, 0, sizeof(SPropShape));
-	if ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign))
+	if ((uiProp >= PR_PoliceCarNose) && (uiProp < PR_Sign))
+	{
+		snprintf(psShape->szName, sizeof(psShape->szName), "%s", aszOwn[uiProp - PR_PoliceCarNose]);
+	}
+	else if ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign))
 	{
 		snprintf(psShape->szName, sizeof(psShape->szName), "%s %d", gaszPropNames[GetVehicleProp(GetVehicleKind(uiProp), 0) + (IsTail(uiProp) ? 1 : 0)], (int)(GetVehicleColour(uiProp) + 1));
 	}

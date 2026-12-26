@@ -261,6 +261,9 @@
     <ClCompile Include="RoomSpots.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="ServiceParking.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="StreetBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -502,6 +505,9 @@
     </ClInclude>
     <ClInclude Include="RoomSpots.h">
       <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="ServiceParking.h">
+      <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="StreetBuilder.h">
       <Filter>Source\Building</Filter>

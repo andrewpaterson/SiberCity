@@ -102,6 +102,7 @@
     <ClCompile Include="TestProps.cpp" />
     <ClCompile Include="TestRoomFurnisher.cpp" />
     <ClCompile Include="TestRoomParts.cpp" />
+    <ClCompile Include="TestServiceParking.cpp" />
     <ClCompile Include="TestVehicleColours.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />
     <ClCompile Include="TestStreetBuilder.cpp" />

@@ -96,6 +96,7 @@ public:
 	void	GetFeatures(int32 x, int32 y, SStreetFeatures* psDest);
 	void	Park(void);
 	bool	IsParking(int32 x, int32 y, ECitySide eKerb);
+	uint8	GetParkedKind(int32 x, int32 y, ECitySide eKerb);
 
 protected:
 	void	GetCarriagewayFeatures(int32 x, int32 y, SStreetFeatures* psDest);

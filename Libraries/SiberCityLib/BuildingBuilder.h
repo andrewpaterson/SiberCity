@@ -83,6 +83,7 @@ public:
 	SBuildingUnit*	GetUnit(int32 x, int32 y);
 	int32			GetLevels(int32 x, int32 y);
 	bool			IsWay(int32 x, int32 y);
+	bool			IsBeforeDoor(int32 x, int32 y);
 	bool			GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest);
 
 protected:
@@ -95,7 +96,6 @@ protected:
 	int32			GetDoorCost(int32 x, int32 y, ECitySide eSide);
 	int32			GetDrop(int32 x, int32 y, ECitySide eSide);
 	SInt32Vec2		GetOutside(int32 x, int32 y, ECitySide eSide);
-	bool			IsBeforeDoor(int32 x, int32 y);
 	void			BuildColumn(int32 x, int32 y);
 	void			PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn);
 	void			PutDesk(int32 x, int32 y, int32 iLevel);

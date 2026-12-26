@@ -136,7 +136,7 @@ void TestPropSheets(void)
 	AssertTrue(cFileUtil.TouchDir(TEST_PROP_PICTURES _FS_ "Props"));
 	cProps.Init();
 	cGuides.Init(&cProps, TEST_PROP_PICTURES);
-	AssertSize(PR_Max - VEHICLE_KINDS - VEHICLE_KINDS * 2 * (VEHICLE_COLOURS - 1), cGuides.NumThings());
+	AssertSize(PR_Max - VEHICLE_KINDS - VEHICLE_KINDS * 2 * (VEHICLE_COLOURS - 1) - (PR_Sign - PR_PoliceCarNose) / 2, cGuides.NumThings());
 	AssertSize(1, cGuides.Find(PR_Tree, 3) - cGuides.Find(PR_Tree, 0) + 1);
 	AssertInt(PR_Tree, cGuides.Get(cGuides.Find(PR_Tree, 2))->uiProp);
 	AssertInt(3, cGuides.Get(cGuides.Find(PR_LampPost, 3))->uiTurn);
@@ -150,7 +150,7 @@ void TestPropSheets(void)
 		iWrong += (((sSheet.sSize.x > PROP_SHEET_MOST) || (sSheet.sSize.y > PROP_SHEET_MOST)) && !IsBoxed(cGuides.GetThing(uiThing)->uiProp)) ? 1 : 0;
 		iWrong += ((sSheet.sSize.x % 4 != 0) || (sSheet.sSize.y % 4 != 0)) ? 1 : 0;
 		cGuides.GetFileName(&szFileName, "Props", uiThing);
-		uiCar = (strstr(szFileName.Text(), "car ") != NULL) ? uiThing : uiCar;
+		uiCar = (strstr(szFileName.Text(), _FS_ "car ") != NULL) ? uiThing : uiCar;
 		uiBin = (strstr(szFileName.Text(), _FS_ "bin ") != NULL) ? uiThing : uiBin;
 
 		//Its red is made a mark of where it's from, and so is a halo of one pixel.
@@ -179,6 +179,10 @@ void TestPropSheets(void)
 	{
 		pcGuide = &cGuides.Get(ui)->cColours;
 		pcPicture = &cPictures.Get(ui)->cColours;
+		if ((cGuides.Get(ui)->uiProp >= PR_PoliceCarNose) && (cGuides.Get(ui)->uiProp < PR_Sign))
+		{
+			continue;	//Painted for when they're driving.
+		}
 		iWrong += cPictures.Get(ui)->bFinished ? 0 : 1;
 		if (IsVehicle(cGuides.Get(ui)->uiProp) && (GetVehicleColour(cGuides.Get(ui)->uiProp) != 0))
 		{

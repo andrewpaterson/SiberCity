@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
 #include "PropPictures.h"
+#include "VehiclePictures.h"
 
 
 #define PROP_PARTS			2
@@ -130,6 +131,15 @@ void DrawPropGuide(CColourPicture* pcDest, SInt32Vec2* psCorner, const SPropShap
 }
 
 
+static void PutDriven(CColourPicture* pcSheet, int32 x, int32 y, uint32 uiColour)
+{
+	if ((uiColour != COLOUR_CLEAR) && (x >= 0) && (y >= 0) && (x < pcSheet->GetWidth()) && (y < pcSheet->GetHeight()))
+	{
+		pcSheet->Set(x, y, uiColour);
+	}
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The table outlives it.  szDirectory may be NULL, and then everything is
@@ -138,7 +148,7 @@ void DrawPropGuide(CColourPicture* pcDest, SInt32Vec2* psCorner, const SPropShap
 //////////////////////////////////////////////////////////////////////////
 void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 {
-	static const char*	aszVehicles[] = {"car", "wedge saloon", "van", "truck"};
+	static const char*	aszVehicles[] = {"car", "wedge saloon", "van", "truck", "police car", "bus", "ambulance", "rubbish truck"};	//By EVehicleKind.
 	uint16				ui;
 
 	mpcProps = pcProps;
@@ -163,9 +173,16 @@ void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 	}
 	for (ui = 0; (szDirectory != NULL) && (ui < masThings.NumElements()); ui++)
 	{
-		LoadFinished(ui);
+		if ((masThings.Get(ui)->uiProp >= PR_PoliceCarNose) && (masThings.Get(ui)->uiProp < PR_Sign))
+		{
+			LoadDriven(ui);
+		}
+		else
+		{
+			LoadFinished(ui);
+		}
 	}
-	for (ui = PR_OtherColours; ui < PR_Sign; ui++)
+	for (ui = PR_OtherColours; ui < PR_PoliceCarNose; ui++)
 	{
 		ColourProp(ui);
 	}
@@ -524,11 +541,6 @@ void CPropPictures::LoadFinished(size uiThing)
 	CColourPicture	cSheet;
 	CChars			szFileName;
 	SPropSheet		sSheet;
-	SPropPicture*	apsParts[PROP_PARTS];
-	SInt32Vec2		asPlaces[PROP_PARTS];
-	int32			iParts;
-	int32			iTurn;
-	int32			i;
 
 	GetFileName(&szFileName, "Props", uiThing);
 	if (cFileUtil.Exists(szFileName.Text()))
@@ -545,19 +557,91 @@ void CPropPictures::LoadFinished(size uiThing)
 		}
 		else
 		{
-			for (iTurn = 0; iTurn < sSheet.iTurns; iTurn++)
-			{
-				iParts = GetParts(uiThing, sSheet.auiTurns[iTurn], apsParts, asPlaces);
-				for (i = 0; i < iParts; i++)
-				{
-					asPlaces[i].Init(asPlaces[i].x + sSheet.asCorners[iTurn].x, asPlaces[i].y + sSheet.asCorners[iTurn].y);
-				}
-				CutOut(&cSheet, apsParts, asPlaces, iParts);
-			}
+			CutSheet(&cSheet, &sSheet, uiThing);
 		}
 		cSheet.Kill();
 	}
 	szFileName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The city's own vehicles are painted whole, for when they're driving, with all twelve ways on a sheet.  The four along the
+// roads are laid where a parked one's would be, and cut into its halves like any other's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropPictures::LoadDriven(size uiThing)
+{
+	const SPropShape*	psShape;
+	CFileUtil			cFileUtil;
+	CColourPicture		cDriven;
+	CColourPicture		cSheet;
+	CChars				szFileName;
+	SPropSheet			sSheet;
+	SInt32Vec3			sFine;
+	SInt32Vec2			sMiddle;
+	SInt32Vec2			sStep;
+	uint8				uiTurn;
+	int32				iTurn;
+	int32				x;
+	int32				y;
+
+	szFileName.Init(mszDirectory.Text());
+	szFileName.Append(_FS_ "Vehicles" _FS_)->Append(masThings.Get(uiThing)->szName)->Append(".png");
+	cDriven.Init();
+	if (cFileUtil.Exists(szFileName.Text()) && cDriven.Load(szFileName.Text()) && (cDriven.GetWidth() == VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX) && (cDriven.GetHeight() == VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX))
+	{
+		psShape = mpcProps->Get(masThings.Get(uiThing)->uiProp);
+		PlanSheet(&sSheet, uiThing);
+		cSheet.Init(sSheet.sSize.x, sSheet.sSize.y);
+		cSheet.Fill(COLOUR_CLEAR);
+		for (iTurn = 0; iTurn < sSheet.iTurns; iTurn++)
+		{
+			//Its middle on the road, where its halves meet, from its nose's corner.
+			uiTurn = sSheet.auiTurns[iTurn];
+			sStep = GetSideStep((ECitySide)uiTurn);
+			sFine.Init(PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].x - sStep.x * PATTERN_SIZE / 2, PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].y - sStep.y * PATTERN_SIZE / 2, 0);
+			sMiddle = GetFineScreenPlace(sFine);
+			sMiddle.Init(sMiddle.x + sSheet.asCorners[iTurn].x, sMiddle.y + sSheet.asCorners[iTurn].y);
+			for (y = 0; y < VEHICLE_WHOLE_BOX; y++)
+			{
+				for (x = 0; x < VEHICLE_WHOLE_BOX; x++)
+				{
+					PutDriven(&cSheet, sMiddle.x - VEHICLE_WHOLE_BOX_X + x, sMiddle.y - VEHICLE_WHOLE_BOX_Y + y, cDriven.Get(uiTurn * 3 % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + x, uiTurn * 3 / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + y));
+				}
+			}
+		}
+		CutSheet(&cSheet, &sSheet, uiThing);
+		cSheet.Kill();
+	}
+	cDriven.Kill();
+	szFileName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A thing's pictures, from a sheet of all its turns.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropPictures::CutSheet(CColourPicture* pcSheet, SPropSheet* psSheet, size uiThing)
+{
+	SPropPicture*	apsParts[PROP_PARTS];
+	SInt32Vec2		asPlaces[PROP_PARTS];
+	int32			iParts;
+	int32			iTurn;
+	int32			i;
+
+	for (iTurn = 0; iTurn < psSheet->iTurns; iTurn++)
+	{
+		iParts = GetParts(uiThing, psSheet->auiTurns[iTurn], apsParts, asPlaces);
+		for (i = 0; i < iParts; i++)
+		{
+			asPlaces[i].Init(asPlaces[i].x + psSheet->asCorners[iTurn].x, asPlaces[i].y + psSheet->asCorners[iTurn].y);
+		}
+		CutOut(pcSheet, apsParts, asPlaces, iParts);
+	}
 }
 
 

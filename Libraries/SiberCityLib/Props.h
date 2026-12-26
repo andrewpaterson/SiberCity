@@ -430,7 +430,14 @@ enum EProp
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
-	PR_Sign = PR_OtherColours + VEHICLE_KINDS * 2 * (VEHICLE_COLOURS - 1),	//The first of PROP_SIGNS.
+	PR_PoliceCarNose = PR_OtherColours + VEHICLE_KINDS * 2 * (VEHICLE_COLOURS - 1),	//The city's own vehicles, in one colour each.
+	PR_PoliceCarTail,
+	PR_AmbulanceNose,
+	PR_AmbulanceTail,
+	PR_RubbishTruckNose,
+	PR_RubbishTruckTail,
+
+	PR_Sign,			//The first of PROP_SIGNS.
 
 	PR_Max = PR_Sign + PROP_SIGNS,
 };

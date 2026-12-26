@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingFittings.h"
 #include "PropGroups.h"
 #include "RoomFurnisher.h"
+#include "ServiceParking.h"
 #include "StreetFittings.h"
 #include "CityMaker.h"
 
@@ -53,6 +54,7 @@ void CCityMaker::Init(void)
 	miRelief = 0;
 	muiDoorsCutOff = 0;
 	muiFurnishings = 0;
+	muiServiceVehicles = 0;
 	muiRoomsCutOff = 0;
 }
 
@@ -164,6 +166,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	CLineBuilder		cLines;
 	CLineFittings		cLineFittings;
 	CRoomFurnisher		cFurnisher;
+	CServiceParking		cParking;
 	bool				bGround;
 
 	mcPatterns.Init();
@@ -196,6 +199,9 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	}
 	muiDoorsCutOff = cBuildings.PutSteps();
 	cStreets.Park();
+	cParking.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
+	muiServiceVehicles = cParking.ParkAll();
+	cParking.Kill();
 	cLineFittings.Init(&mcLayout, &mcGrid);
 	cLineFittings.FitAll();
 	cLineFittings.Kill();
