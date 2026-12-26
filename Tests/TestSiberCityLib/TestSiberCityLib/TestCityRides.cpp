@@ -23,6 +23,8 @@
 //
 //////////////////////////////////////////////////////////////////////////
 #include <stdlib.h>
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityWalkers.h"
@@ -31,6 +33,8 @@
 
 #define TEST_RIDE_TICKS		20000
 #define TEST_RIDERS			60
+#define TEST_CROWD			400		//Who ride from stop to stop all the while,
+#define TEST_CROWD_TICKS	8000
 
 
 struct STestRides
@@ -286,6 +290,93 @@ static void TestRiding(STestRides* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Many ride from stop to stop and on again, so that there are people to get off wherever others wait: nobody gets on until
+// they've all got off.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLettingOff(STestRides* psCity)
+{
+	CCityWalkers			cWalkers;
+	SCityWalker*			psWalker;
+	SCityWalker*			psOther;
+	SRouteLeg*				psLeg;
+	SRouteLeg*				psTheirs;
+	CArrayTemplate<uint16>	auiArrived;
+	uint8					auiLegs[TEST_CROWD];
+	size					uiStops;
+	size					ui;
+	uint16					uiWho;
+	uint16					uiOther;
+	int32					iTicks;
+	int32					iOn;
+	int32					iOff;
+	int32					iTooSoon;
+	bool					bTooSoon;
+
+	cWalkers.Init();
+	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, &psCity->cTraffic, TEST_CROWD, 1);
+	auiArrived.Init();
+	uiStops = psCity->cMaker.mcBuses.NumStops();
+	for (uiWho = 0; uiWho < TEST_CROWD; uiWho++)
+	{
+		auiLegs[uiWho] = WK_None;
+		auiArrived.Add(&uiWho);
+	}
+	iOn = 0;
+	iOff = 0;
+	iTooSoon = 0;
+	for (iTicks = 0; iTicks < TEST_CROWD_TICKS; iTicks++)
+	{
+		for (ui = 0; ui < auiArrived.NumElements(); ui++)
+		{
+			uiWho = *auiArrived.Get(ui);
+			uiOther = (uint16)((uiWho + iTicks) % uiStops);
+			cWalkers.Start(uiWho, GetStreetPlace(psCity->cRides.GetStop(uiOther)->asFeet[0]), GetStreetPlace(psCity->cRides.GetStop((uiOther + uiStops / 2) % uiStops)->asFeet[0]));
+		}
+		psCity->cTraffic.Tick();
+		cWalkers.Tick(&auiArrived);
+		for (uiWho = 0; uiWho < TEST_CROWD; uiWho++)
+		{
+			psWalker = cWalkers.Get(uiWho);
+			iOff += ((auiLegs[uiWho] == WK_Riding) && (psWalker->uiLeg != WK_Riding)) ? 1 : 0;
+			if ((auiLegs[uiWho] == WK_AtStop) && (psWalker->uiLeg == WK_GettingOn))
+			{
+				iOn++;
+				psLeg = psWalker->asRoute.Get(psWalker->uiRoute);
+				bTooSoon = false;
+				for (uiOther = 0; uiOther < TEST_CROWD; uiOther++)
+				{
+					psOther = cWalkers.Get(uiOther);
+					if ((psOther->uiLeg == WK_Riding) && (psOther->uiRide == psWalker->uiRide))
+					{
+						psTheirs = psOther->asRoute.Get(psOther->uiRoute);
+						bTooSoon = bTooSoon || ((psTheirs->uiLine == psLeg->uiLine) && (psTheirs->uiCallTo == psLeg->uiCall));
+					}
+				}
+				iTooSoon += bTooSoon ? 1 : 0;
+			}
+		}
+		for (uiWho = 0; uiWho < TEST_CROWD; uiWho++)
+		{
+			auiLegs[uiWho] = cWalkers.Get(uiWho)->uiLeg;
+		}
+	}
+	gcLogger.Info2(IntToString(iOn), " got on, ", IntToString(iTooSoon), " of them before others had got off, and ", IntToString(iOff), " got off", NULL);
+	AssertTrue(iOn > TEST_CROWD / 2);
+	AssertTrue(iOff > TEST_CROWD / 2);
+	AssertInt(0, iTooSoon);
+	for (uiWho = 0; uiWho < TEST_CROWD; uiWho++)
+	{
+		cWalkers.Stop(uiWho);
+	}
+	AssertInt(0, CountAboard(psCity));
+	auiArrived.Kill();
+	cWalkers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether someone's feet are on something, near enough, and there's
 // nothing where the rest of them is.
 //
@@ -458,6 +549,7 @@ void TestCityRides(void)
 	TestLines(&sCity);
 	TestWays(&sCity);
 	TestRiding(&sCity);
+	TestLettingOff(&sCity);
 	TestTrains(&sCity);
 	TestOnFoot(&sCity);
 

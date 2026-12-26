@@ -27,7 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STAIR_STOREYS	2	//More than this and the lift's taken, if there is one.
 #define STOREY_FAR		20	//Fine cells: how far a flight is to walk,
 #define ROUND_FAR		32	//and it is round to the next.
-#define LIFT_FAR		24	//How far going in the lift counts as.
+#define LIFT_FAR		24	//How far going in the lift counts as, with the wait for it,
+#define LIFT_FAR_STOREY	3	//and each storey that it goes by.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -44,6 +45,7 @@ void CIndoorWays::Init(void)
 	masDoors.Init();
 	masRooms.Init();
 	mauiCoreDoors.Init();
+	mauiOnStairs.Init();
 	masLine.Init();
 	for (i = 0; i < INDOOR_FLOORS; i++)
 	{
@@ -69,6 +71,7 @@ void CIndoorWays::Kill(void)
 		macFloors[i].Kill();
 	}
 	masLine.Kill();
+	mauiOnStairs.Kill();
 	mauiCoreDoors.Kill();
 	masRooms.Kill();
 	masDoors.Kill();
@@ -83,6 +86,7 @@ void CIndoorWays::Kill(void)
 void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths)
 {
 	SRoomWay	sNone;
+	uint16		uiNobody;
 	size		ui;
 	int32		i;
 
@@ -108,6 +112,11 @@ void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 		{
 			MakeLot(ui);
 		}
+	}
+	uiNobody = 0;
+	for (ui = 0; ui < mauiCoreDoors.NumElements(); ui++)
+	{
+		mauiOnStairs.Add(&uiNobody);
 	}
 	for (ui = 0; ui < masRooms.NumElements(); ui++)
 	{
@@ -427,7 +436,7 @@ int32 CIndoorWays::GetFloorHeight(SInt32Vec2 sFine, int32 iStorey)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CIndoorWays::AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlace, int32 iStorey, bool bLift)
+void CIndoorWays::AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlace, int32 iStorey, bool bLift, uint16 uiCore)
 {
 	SIndoorStep*	psStep;
 
@@ -435,6 +444,7 @@ void CIndoorWays::AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlac
 	psStep->sPlace = sPlace;
 	psStep->iStorey = (int16)iStorey;
 	psStep->bLift = bLift;
+	psStep->uiCore = uiCore;
 }
 
 
@@ -453,10 +463,27 @@ bool CIndoorWays::AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int3
 	}
 	for (ui = 0; ui < masLine.NumElements(); ui++)
 	{
-		AddStep(pasDest, *masLine.Get(ui), iStorey, false);
+		AddStep(pasDest, *masLine.Get(ui), iStorey, false, CITY_NONE);
 	}
 	return true;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many people are on each stair, for those who'd take the lift instead.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::ClearStairs(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < mauiOnStairs.NumElements(); ui++)
+	{
+		*mauiOnStairs.Get(ui) = 0;
+	}
+}
+void CIndoorWays::AddOnStair(uint16 uiCore) { (*mauiOnStairs.Get(uiCore))++; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -477,6 +504,7 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 	SInt32Vec2	sLift;
 	uint16		uiRoom;
 	uint16		uiLot;
+	uint16		uiCore;
 	int32		iStorey;
 	int32		iTo;
 	int32		iUp;
@@ -502,19 +530,20 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 	{
 		return false;
 	}
-	psCore = mpcRooms->GetCore(masRooms.Get(uiRoom)->uiCore);
+	uiCore = masRooms.Get(uiRoom)->uiCore;
+	psCore = mpcRooms->GetCore(uiCore);
 	if (mbNoStair && !psCore->bLift)
 	{
 		return false;
 	}
-	if (psCore->bLift && (mbNoStair || (abs(iTo - iStorey) > STAIR_STOREYS)))
+	if (psCore->bLift && (mbNoStair || (abs(iTo - iStorey) > STAIR_STOREYS) || (*mauiOnStairs.Get(uiCore) >= STAIR_BUSY)))
 	{
 		sLift = GetBesideWall(psCore->sLift, psCore->eLiftSide, 2);
 		if (!AddLine(pasDest, uiLot, iStorey, sAt, sLift))
 		{
 			return false;
 		}
-		AddStep(pasDest, sLift, iTo, true);
+		AddStep(pasDest, sLift, iTo, true, uiCore);
 		return AddLine(pasDest, uiLot, iTo, sLift, GetPlaceFine(sTo));
 	}
 
@@ -531,10 +560,10 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 		{
 			return false;
 		}
-		AddStep(pasDest, (iUp > 0) ? sFoot : sHead, iStorey, false);
-		AddStep(pasDest, (iUp > 0) ? sHead : sFoot, iStorey + iUp, false);
+		AddStep(pasDest, (iUp > 0) ? sFoot : sHead, iStorey, false, CITY_NONE);
+		AddStep(pasDest, (iUp > 0) ? sHead : sFoot, iStorey + iUp, false, uiCore);
 		sAt = (iUp > 0) ? sAfter : sBefore;
-		AddStep(pasDest, sAt, iStorey + iUp, false);
+		AddStep(pasDest, sAt, iStorey + iUp, false, CITY_NONE);
 		iStorey += iUp;
 	}
 	return AddLine(pasDest, uiLot, iTo, sAt, GetPlaceFine(sTo));
@@ -604,6 +633,6 @@ int32 CIndoorWays::GetFar(SPlace sFrom, SPlace sTo)
 	sOther = GetPlaceFine(sTo);
 	iFar = abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y);
 	iStoreys = abs(GetPlaceStorey(sFrom) - GetPlaceStorey(sTo));
-	return iFar + ((iStoreys > STAIR_STOREYS) ? LIFT_FAR : iStoreys * (STOREY_FAR + ROUND_FAR));
+	return iFar + ((iStoreys > STAIR_STOREYS) ? LIFT_FAR + iStoreys * LIFT_FAR_STOREY : iStoreys * (STOREY_FAR + ROUND_FAR));
 }
 

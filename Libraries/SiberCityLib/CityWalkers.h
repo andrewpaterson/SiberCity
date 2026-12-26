@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_WALKERS_H__
 #define __CITY_WALKERS_H__
 #include "CityPassing.h"
+#include "DoorTurns.h"
 #include "CityRoutes.h"
 #include "CityTraffic.h"
 
@@ -117,6 +118,7 @@ protected:
 	int32						miTick;
 	bool						mbTicking;		//Everybody's walking a tick, and those who are seen look before they do.
 	CCityPassing				mcPassing;		//Those who are seen.
+	CDoorTurns					mcTurns;		//At the doors of lifts, and of what's ridden.
 	CArrayTemplate<SStander>	masStanders;
 	CArrayTemplate<SBlocked>	masBlocked;		//Since the last tick.
 	CArrayTemplate<SIndoorStep>	masRound;		//A way round somebody.
@@ -221,6 +223,12 @@ protected:
 	bool			MustWait(SCityWalker* psWalker);
 	bool			CanDash(SCityWalker* psWalker, int32 iAfter);
 	bool			IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
+	SIndoorStep*	FindLift(SCityWalker* psWalker);
+	bool			IsHeldAtLift(SCityWalker* psWalker);
+	bool			IsAtLift(SCityWalker* psWalker);
+	bool			FindRoomOut(SCityWalker* psWalker);
+	bool			IsBehindLift(SCityWalker* psWalker, uint16 uiBy);
+	void			TellDoors(SCityWalker* psWalker);
 	void			FindKerbs(SCityWalker* psWalker, SInt32Vec2* psFrom, SInt32Vec2* psTo);
 	bool			IsNearKerb(SCityWalker* psWalker);
 	void			Face(SCityWalker* psWalker);

@@ -35,6 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define RUN_UP_MINUTES			75		//Of everyone's day before it's first seen.
 #define FIRST_DAY				7		//A Monday.  The week's rent is paid on it.
 #define WAY_LONGER				5 / 4	//Than straight there: the ways round, and waiting to cross.
+#define WAY_LONGER_INDOORS		5 / 4	//The ways round there, and the others who are about.
 #define FAR_MOST				60000
 #define WAY_AS_RECKONED			16
 #define WAY_WAITING				9 / 8	//Than the way itself, for waiting to cross.
@@ -1443,7 +1444,7 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	pcWays = msParts.pcWays;
 	if (pcWays->IsSameLot(sFrom, sTo))
 	{
-		iFar = pcWays->GetFar(sFrom, sTo);
+		iFar = pcWays->GetFar(sFrom, sTo) * WAY_LONGER_INDOORS;
 	}
 	else
 	{
@@ -1462,6 +1463,7 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 			sOther = pcWays->GetDoor(uiDoor)->sOutside;
 			iFar += pcWays->GetFar(MakeCityPlace(pcWays->GetDoor(uiDoor)->sInside, 0), sTo);
 		}
+		iFar = iFar * WAY_LONGER_INDOORS;
 		if (mbFromHome)
 		{
 			iFar += GetFarByAny(uiWho, sOne, sOther, msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE * WAY_WAITING);
@@ -1473,6 +1475,7 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
 			{
 				iStreets = iStreets * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;
+				iFar = iFar * Greater(*mauiLonger.Get(uiWho), WAY_AS_RECKONED) / WAY_AS_RECKONED;		//It may be there that they're held up.
 			}
 			iFar += iStreets;
 		}

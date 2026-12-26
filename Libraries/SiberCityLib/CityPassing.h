@@ -37,7 +37,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PASS_LANE_KEPT		96					//How far to the left of the middle most people keep,
 #define PASS_LANE_MOST		160					//and the furthest to either side of it that they go,
 #define PASS_LANE_STEP		32					//by so much at a time.
-#define PASS_ROOM_FAR		(2 * WALK_UNITS)	//Between two places along a way whose room is known.
+#define PASS_ROOM_FAR		(2 * WALK_UNITS)	//Between two places along a way whose room is known,
+#define PASS_ROOM_MOST		(2 * PASS_LANE_MOST)	//and how far to each side it's looked for, so that the middle of a corridor's found from along its wall.
 #define PASS_EASE_WHOLE		8					//Someone's pace is as many of these parts of it as they aren't held up by.
 #define PASS_SAMPLES		12					//How far ahead people look: so many times,
 #define PASS_SAMPLE_TICKS	8					//so many ticks apart.

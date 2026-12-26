@@ -73,6 +73,7 @@
     <ClCompile Include="Guide.cpp" />
     <ClCompile Include="HomeTables.cpp" />
     <ClCompile Include="IndoorWays.cpp" />
+    <ClCompile Include="DoorTurns.cpp" />
     <ClCompile Include="LevelGauge.cpp" />
     <ClCompile Include="LineBuilder.cpp" />
     <ClCompile Include="LineFittings.cpp" />
@@ -169,6 +170,7 @@
     <ClInclude Include="Guide.h" />
     <ClInclude Include="HomeTables.h" />
     <ClInclude Include="IndoorWays.h" />
+    <ClInclude Include="DoorTurns.h" />
     <ClInclude Include="LevelGauge.h" />
     <ClInclude Include="LineBuilder.h" />
     <ClInclude Include="LineFittings.h" />

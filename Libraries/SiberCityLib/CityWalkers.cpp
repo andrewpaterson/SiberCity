@@ -54,6 +54,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BESIDE_LOST				(4 * TRAFFIC_CELL)
 #define WAIT_ARRIVED			8			//Game cells from where they're going that someone who stands still is there.
 #define STEP_OUT_MOST			240		//Ticks that they'd stay in a lift for others to get out of the way.
+#define LIFT_OUT_SOON			12		//Ticks before someone steps out of a lift that those outside stand aside for them,
+#define LIFT_CLEAR				160		//how far from it they are when they're clear of it,
+#define LIFT_WAIT_FAR			288		//and as far from it as the others wait.
+#define LIFT_QUEUE_FAR			(8 * WALK_UNITS)
+#define LIFT_SEEN				4		//As many steps ahead as they look for one.
+#define LIFT_STUCK				12		//Ticks until someone who's got out but can't get on doesn't keep the others waiting.
+#define LIFT_DOORS				160		//How near a lift's door they go in from,
+#define LIFT_BESIDE				80		//and how far to each side of its middle others get out.
+#define RIDE_CLEAR_TICKS		12		//From when someone's got off until others get on.
 #define MEET_FAR				160		//They aren't face to face if they're further off.
 #define SQUEEZE_STANDER			30		//Ticks until they push by someone who only stands there,
 #define SQUEEZE_WALKER			300		//and by anybody.
@@ -69,6 +78,16 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define KERB_NEAR				50		//Ticks from a kerb that someone who's running looks how to get across the road,
 #define KERB_SLOWER				30		//and from which they go at half the pace if it isn't clear.
 #define ROAD_WIDE				(7 * TRAFFIC_CELL)	//Wide enough to stand in the middle of, between those who go one way and the other.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a door's known by where people take turns: a lift's on a storey, or a bus's or train's at a stop.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 GetLiftDoor(uint16 uiCore, int32 iStorey) { return ((uint32)uiCore << 8) | (uint32)iStorey; }
+static uint32 GetRideDoor(uint16 uiRide, uint16 uiCall) { return (1u << 24) | ((uint32)uiRide << 8) | (uiCall & 0xffu); }
+static SInt32Vec3 GetFinePlace(SInt32Vec2 sFine, int32 iHigh) { return SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, iHigh); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -89,6 +108,7 @@ void CCityWalkers::Init(void)
 	miShownFar = -1;
 	miTick = 0;
 	mcPassing.Init();
+	mcTurns.Init();
 	masStanders.Init();
 	masBlocked.Init();
 	masRound.Init();
@@ -115,6 +135,7 @@ void CCityWalkers::Kill(void)
 	masRound.Kill();
 	masBlocked.Kill();
 	masStanders.Kill();
+	mcTurns.Kill();
 	mcPassing.Kill();
 	mauiWaiting.Kill();
 	mauiWalking.Kill();
@@ -453,6 +474,7 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo)
 		sStep.sPlace = sFine;
 		sStep.iStorey = (int16)GetPlaceStorey(sFrom);
 		sStep.bLift = false;
+		sStep.uiCore = CITY_NONE;
 		psWalker->asIndoors.InsertAt(&sStep, 0);
 	}
 	else
@@ -913,9 +935,13 @@ void CCityWalkers::Ride(SCityWalker* psWalker)
 		}
 		return;
 	case WK_Riding:
-		if ((pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide) && ((miTick + GetWho(psWalker)) % RIDE_OFF_TICKS == 0))
+		if (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide)
 		{
-			LeaveRide(psWalker);
+			mcTurns.LetOut(GetRideDoor(psWalker->uiRide, psLeg->uiCallTo), miTick, RIDE_CLEAR_TICKS);
+			if ((miTick + GetWho(psWalker)) % RIDE_OFF_TICKS == 0)
+			{
+				LeaveRide(psWalker);
+			}
 		}
 		return;
 	default:
@@ -945,7 +971,11 @@ void CCityWalkers::WaitForRide(SCityWalker* psWalker)
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCall);
 	iTurns = pcRides->NumTurns(uiStop);
 	uiRide = (psWalker->uiStep == iTurns - 1) ? pcRides->FindStanding(psLeg->uiLine, psLeg->uiCall) : (uint16)CITY_NONE;
-	if ((uiRide != CITY_NONE) && pcRides->GetOn(uiRide))
+	if (uiRide != CITY_NONE)
+	{
+		mcTurns.Open(GetRideDoor(uiRide, psLeg->uiCall), miTick, RIDE_CLEAR_TICKS);
+	}
+	if ((uiRide != CITY_NONE) && !mcTurns.IsLettingOut(GetRideDoor(uiRide, psLeg->uiCall), miTick) && pcRides->GetOn(uiRide))
 	{
 		psWalker->uiRide = uiRide;
 		psWalker->uiLeg = WK_GettingOn;
@@ -1582,7 +1612,7 @@ int32 CCityWalkers::GetRoomBeside(SCityWalker* psWalker, SInt32Vec3 sPlace, SInt
 	int32		iFar;
 	bool		bRoom;
 
-	for (iFar = PASS_LANE_STEP; iFar <= PASS_LANE_MOST; iFar += PASS_LANE_STEP)
+	for (iFar = PASS_LANE_STEP; iFar <= PASS_ROOM_MOST; iFar += PASS_LANE_STEP)
 	{
 		sFine.Init((sPlace.x + sLeft.x * iFar * iSide / 256) / WALK_UNITS, (sPlace.y + sLeft.y * iFar * iSide / 256) / WALK_UNITS);
 		bRoom = (iStorey == 0) && mpcPaths->CanStand(sFine);
@@ -1668,6 +1698,130 @@ bool CCityWalkers::IsWatched(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Who's getting out of a lift, or is about to, and who's on a stair.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::TellDoors(SCityWalker* psWalker)
+{
+	SIndoorStep*	psStep;
+
+	if ((psWalker->uiLeg != WK_Indoors) || (psWalker->uiStep >= psWalker->asIndoors.NumElements()))
+	{
+		return;
+	}
+	psStep = psWalker->asIndoors.Get(psWalker->uiStep);
+	if ((psStep->uiCore != CITY_NONE) && !psStep->bLift)
+	{
+		mpcWays->AddOnStair(psStep->uiCore);
+	}
+	if (!psStep->bLift && (psWalker->uiStep > 0))
+	{
+		psStep = psWalker->asIndoors.Get(psWalker->uiStep - 1);
+		if (GetPassFar(psWalker->sPlace, GetFinePlace(psStep->sPlace, psWalker->sPlace.z)) >= LIFT_CLEAR)
+		{
+			return;
+		}
+	}
+	if (psStep->bLift && (psWalker->iHidden <= LIFT_OUT_SOON) && ((psWalker->iHidden > 0) || (psWalker->uiStood < LIFT_STUCK)))
+	{
+		mcTurns.LetOut(GetLiftDoor(psStep->uiCore, psStep->iStorey), miTick, PASS_LOOK_TICKS + 1);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lift that they come to next, if they're nearly there, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+SIndoorStep* CCityWalkers::FindLift(SCityWalker* psWalker)
+{
+	SIndoorStep*	psStep;
+	size			ui;
+
+	if (psWalker->uiLeg != WK_Indoors)
+	{
+		return NULL;
+	}
+	for (ui = (size)psWalker->uiStep + 1; (ui < psWalker->asIndoors.NumElements()) && (ui <= (size)psWalker->uiStep + LIFT_SEEN); ui++)
+	{
+		psStep = psWalker->asIndoors.Get(ui);
+		if (psStep->bLift)
+		{
+			return (GetPassFar(psWalker->sPlace, GetFinePlace(psStep->sPlace, psWalker->sPlace.z)) <= LIFT_QUEUE_FAR) ? psStep : NULL;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they stand aside for those who get out of a lift that they're going to.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsHeldAtLift(SCityWalker* psWalker)
+{
+	SIndoorStep*	psLift;
+
+	psLift = FindLift(psWalker);
+	return (psLift != NULL) && (GetPassFar(psWalker->sPlace, GetFinePlace(psLift->sPlace, psWalker->sPlace.z)) <= LIFT_WAIT_FAR) && mcTurns.IsLettingOut(GetLiftDoor(psLift->uiCore, psWalker->iStorey), miTick);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a lift's doors are what they're before, so that two or three can go in side by side.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsAtLift(SCityWalker* psWalker)
+{
+	return ((size)psWalker->uiStep + 1 < psWalker->asIndoors.NumElements()) && (FindLift(psWalker) == psWalker->asIndoors.Get((size)psWalker->uiStep + 1)) && (GetPassFar(psWalker->sPlace, psWalker->sNext) <= LIFT_DOORS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where somebody gets out of a lift: before the middle of its doors, or to either side if there's somebody there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::FindRoomOut(SCityWalker* psWalker)
+{
+	SInt32Vec2	sAside;
+	SInt32Vec3	sPlace;
+	int32		i;
+
+	for (i = 0; i < 5; i++)
+	{
+		sAside.Init(((i == 1) ? LIFT_BESIDE : 0) - ((i == 2) ? LIFT_BESIDE : 0), ((i == 3) ? LIFT_BESIDE : 0) - ((i == 4) ? LIFT_BESIDE : 0));
+		sPlace.Init(psWalker->sNext.x + sAside.x, psWalker->sNext.y + sAside.y, psWalker->sNext.z);
+		if (mcPassing.IsRoomAt(sPlace) && ((i == 0) || mpcWays->CanStand(MakeCityPlace(SInt32Vec2(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS), psWalker->iStorey))))
+		{
+			psWalker->sPlace = sPlace;
+			psWalker->sPassing.sAside = sAside;
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether whoever they've come up behind waits for the same lift, so that they needn't push by.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsBehindLift(SCityWalker* psWalker, uint16 uiBy)
+{
+	SIndoorStep*	psLift;
+
+	psLift = FindLift(psWalker);
+	return (psLift != NULL) && (uiBy != PASS_NONE) && mcPassing.IsWalker(uiBy) && (FindLift(Get(uiBy)) != NULL) && mcTurns.IsLettingOut(GetLiftDoor(psLift->uiCore, psWalker->iStorey), miTick);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Among those who mind each other, with where they're going.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1685,6 +1839,7 @@ void CCityWalkers::AddPassed(SCityWalker* psWalker)
 	mcPassing.FindAhead(psPassed, sLine, &psWalker->asRoom, GetRoomNow(psWalker));
 	psPassed->bRunning = psWalker->bRunning;
 	psPassed->bWaits = (sLine.x == psWalker->sNext.x) && (sLine.y == psWalker->sNext.y) && MustWait(psWalker);
+	psPassed->bWaits = psPassed->bWaits || IsHeldAtLift(psWalker);
 	psPassed->bEnds = ((size)psWalker->uiRoute + 1 >= psWalker->asRoute.NumElements()) && !psWalker->asRoom.IsEmpty() &&
 		(GetPassFar(psPassed->sGoal, psWalker->asRoom.Tail()->sPlace) == 0);
 }
@@ -1697,16 +1852,29 @@ void CCityWalkers::AddPassed(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::CanStepOut(SCityWalker* psWalker)
 {
+	SIndoorStep*	psStep;
+	bool			bRoom;
+
 	if (!IsWatched(psWalker))
 	{
 		return true;
 	}
-	if (!mcPassing.IsRoomAt(psWalker->sPlace) && (psWalker->sPassing.uiHeld < STEP_OUT_MOST))
+	psStep = psWalker->asIndoors.Get(psWalker->uiStep);
+	if (psStep->bLift)
+	{
+		bRoom = !mcTurns.IsLettingIn(GetLiftDoor(psStep->uiCore, psStep->iStorey), miTick) && FindRoomOut(psWalker);
+	}
+	else
+	{
+		bRoom = mcPassing.IsRoomAt(psWalker->sPlace);
+	}
+	if (!bRoom && (psWalker->sPassing.uiHeld < STEP_OUT_MOST))
 	{
 		psWalker->sPassing.uiHeld++;
 		return false;
 	}
 	psWalker->sPassing.uiHeld = 0;
+	psWalker->uiStood = 0;
 	if (mcPassing.Get(GetWho(psWalker)) == NULL)
 	{
 		AddPassed(psWalker);
@@ -1730,6 +1898,11 @@ void CCityWalkers::LookAhead(void)
 	if (miShownFar < 0)
 	{
 		return;
+	}
+	mpcWays->ClearStairs();
+	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
+	{
+		TellDoors(Get(*mauiWalking.Get(ui)));
 	}
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
 	{
@@ -1892,10 +2065,15 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 	{
 		iPace = (iPace + 1) / 2;		//So as not to have to stop.
 	}
-	else if (IsHeldInMiddle(psWalker, iPace))
+	else if (IsHeldInMiddle(psWalker, iPace) || IsHeldAtLift(psWalker))
 	{
 		bWaits = true;
 		iPace = 0;
+	}
+	else if (IsAtLift(psWalker))
+	{
+		TakeStep(psWalker);
+		return;
 	}
 	sGo.Init(0, 0, 0);
 	if (iFar > 0)
@@ -1917,6 +2095,7 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 		{
 			iPace = 0;
 			psPassing->uiHeldBy = uiBy;
+			bWaits = bWaits || IsBehindLift(psWalker, uiBy);
 			sAside = mcPassing.CanMove(uiWho, SInt32Vec3(sLine.x + sAside.x, sLine.y + sAside.y, sLine.z), &uiBy) ? sAside : psPassing->sAside;
 		}
 	}
@@ -2252,6 +2431,7 @@ bool CCityWalkers::GoRound(uint16 uiWho, uint16 uiBy)
 	sStep.sPlace = GetPlaceFine(sFrom);
 	sStep.iStorey = (int16)GetPlaceStorey(sFrom);
 	sStep.bLift = false;
+	sStep.uiCore = CITY_NONE;
 	psWalker->asIndoors.ReInit();
 	psWalker->asIndoors.Add(&sStep);
 	for (ui = 0; ui < masRound.NumElements(); ui++)

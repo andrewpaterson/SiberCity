@@ -242,6 +242,7 @@ void TestSimulationDay(void)
 	int32						iTooFast;
 	int32						iPace;
 	int32						iOffStreet;
+	bool						bOnStreet;
 	int32						iWalking;
 	int32						iPosts;
 	int32						iBeen;
@@ -284,7 +285,9 @@ void TestSimulationDay(void)
 			if ((psWalker->uiLeg == WK_Street) && (psBefore->z != 0) && (psWalker->uiWalked > (uint32)iPace))
 			{
 				iWalking++;
-				iOffStreet += pSimulation->GetPaths()->IsWalkable(psWalker->sPlace.x / (PATTERN_SIZE * WALK_UNITS), psWalker->sPlace.y / (PATTERN_SIZE * WALK_UNITS)) ? 0 : 1;
+				bOnStreet = pSimulation->GetPaths()->IsWalkable(psWalker->sPlace.x / (PATTERN_SIZE * WALK_UNITS), psWalker->sPlace.y / (PATTERN_SIZE * WALK_UNITS));
+				bOnStreet = bOnStreet || pSimulation->GetPaths()->CanStand(SInt32Vec2(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS));		//They've stepped aside.
+				iOffStreet += bOnStreet ? 0 : 1;
 				iTooFast += ((abs(psWalker->sPlace.x - psBefore->x) > iPace) || (abs(psWalker->sPlace.y - psBefore->y) > iPace)) ? 1 : 0;
 			}
 		}

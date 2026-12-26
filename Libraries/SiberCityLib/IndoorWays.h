@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define INDOOR_FLOORS		12		//Storeys that are kept, the last to have been walked on.
 #define INDOOR_LIFT_TICKS	30		//Of waiting for one,
 #define INDOOR_LIFT_STOREY	8		//and of going by each storey.
+#define STAIR_BUSY			10		//With so many on a stair, even those who go only a storey take the lift.
 
 
 //A door between a building and the street, or a gap in the fence round it.
@@ -52,6 +53,7 @@ struct SIndoorStep
 	SInt32Vec2	sPlace;			//A fine cell.
 	int16		iStorey;
 	bool		bLift;			//They've gone from the step before in the lift.
+	uint16		uiCore;			//Whose lift or stair they've come by, CITY_NONE along a floor.
 };
 
 
@@ -66,6 +68,7 @@ protected:
 	CArrayTemplate<SStreetDoor>	masDoors;
 	CArrayTemplate<SRoomWay>	masRooms;					//By the city's rooms.
 	CArrayTemplate<uint16>		mauiCoreDoors;				//By its cores.
+	CArrayTemplate<uint16>		mauiOnStairs;				//How many people are, by its cores.
 	CRoomFloor					macFloors[INDOOR_FLOORS];
 	uint32						mauiUsed[INDOOR_FLOORS];	//When each last was.
 	uint32						muiUses;
@@ -91,6 +94,8 @@ public:
 	bool			FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
 	bool			FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair);
 	int32			GetFar(SPlace sFrom, SPlace sTo);
+	void			ClearStairs(void);
+	void			AddOnStair(uint16 uiCore);
 	bool			CanStand(SPlace sPlace);
 	int32			GetFloorHeight(SInt32Vec2 sFine, int32 iStorey);
 
@@ -102,7 +107,7 @@ protected:
 	void			ReachFromCore(SLotRooms* psLot, uint16 uiCore);
 	CRoomFloor*		GetFloor(size uiLot, int32 iStorey);
 	bool			AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo);
-	void			AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlace, int32 iStorey, bool bLift);
+	void			AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlace, int32 iStorey, bool bLift, uint16 uiCore);
 };
 
 

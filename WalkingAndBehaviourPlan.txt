@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and step 1
-Next: step 2, letting people off first, and quicker stairs and doors
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 and 2
+Next: step 3, pods when idle, and crowd manners
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -83,6 +83,22 @@ that makes them late.
 Done when: nobody steps into a lift, bus or train while somebody's stepping out of it, and the busiest stair and door
 keep up at the morning and evening peaks. Work and school are missed no more than before Part 1, which it doesn't
 quite manage yet.
+
+Built 2026-12-27:
+- At lifts, those going in stand aside while others get out, and if both keep coming they take turns of about 2 seconds
+  (CDoorTurns).  Two or three go in side by side, and those who get out do so by the middle of the doors or to either
+  side.  Nobody gets onto a bus or a train until whoever's getting off has, and is clear of it.
+- In a corridor people keep to their side of its middle.  They used to keep to their side of the line that they
+  followed, which mostly goes along a wall, so two of the five fine cells of a lobby were never walked on.
+- With 10 or more on a stair, those going only a storey or two take the lift as well.
+- Stairs and street doors already had room for one each way side by side.  None is wider: that waits for step 9, and
+  so does the busiest lobby of all, an office tower's at 8:00, which has more people than its one corridor and lift hold.
+- People reckon how long their way takes indoors as well as they do in the streets, so they set off in time.
+Measured in a small city of 2,000 from 6:00 to 19:30: people are at work or school 74.4% of the minutes they're due,
+which was 74.3% before Part 1 and had fallen since, with 52 marks for being late (60 before Part 1).  At 8:00 63 pairs a
+second go through one another, which was 145 before this step.  Of 359 who got into lifts 6 did so past somebody who was
+still getting out (29 of 359 without the turns), and nobody of 364 got on a bus too soon (14 of 331 without).
+TestCityLettingOut and TestCityRides check both.
 
 Step 3: pods when idle, and crowd manners (Part 2)
 --------------------------------------------------

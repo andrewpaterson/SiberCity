@@ -201,6 +201,9 @@
     <ClCompile Include="IndoorWays.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="DoorTurns.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="LevelGauge.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -483,6 +486,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="IndoorWays.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="DoorTurns.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="LevelGauge.h">
