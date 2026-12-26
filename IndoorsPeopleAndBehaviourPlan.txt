@@ -1,5 +1,5 @@
-Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them (B1, B2, B4, B5)
-Next: works and the city's own: who works there, lessons and wards, theft, fights and the police (L3.5), and what's parked there (D5); then what isn't tied to a kind of building: walkways, buses, trains, and the file's layers and rent (D3, D4, D9, L4.7)
+Status: in progress 2026-12-25 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine and the police on their rounds (B1, B2, B4, B5, L3.2, L3.6, L4.3, L4.9)
+Next: works and the city's own: theft, fights, the police and the cells (L3.5), and what's parked there (D5); then what isn't tied to a kind of building: walkways, buses, trains, and the file's layers and rent (D3, D4, D9, L4.7)
 Waiting on the user: how to bring the look back to metallic cyberpunk (the note at the end); you have thoughts on it, and painting goes on meanwhile
 
 SiberCity Indoors, People and Behaviour Plan
@@ -412,7 +412,10 @@ Layer 3, `Person...` (as much as homes need built 2026-12-25):
 - L3.1. `SPerson`, 20 bytes, adds four scales, habits, a colour, a post, a household and what's worn. Built.
 - L3.2. `SPost`, with its place, hours, wage, dress, rank and who holds it, and how strong a duty is for each person;
   school, and somebody taking a young child there and fetching them; pensions. Built, and teens about in groups with
-  shops. To come: nurseries.
+  shops.
+  - Nurseries, built 2026-12-26: a baby with nobody at home by day has a cot at a nursery near enough. Whoever of the
+    household is free carries it there and fetches it, and pays 6 a day. A baby's cot is a post that pays nothing.
+  - Pupils have a desk of their own at a school, eat at midday as those at work do, and nobody else has their desk.
   - Posts found and lost, and shifts, built with offices. A post has a task: standing at something, sitting at a desk or
     going round. Coming in late, being away long or leaving early is a mark, one's forgotten each week, and four lose the
     post. Somebody of the rank below is moved up into one that's empty, and whoever has no work queues where it's given
@@ -427,8 +430,9 @@ Layer 3, `Person...` (as much as homes need built 2026-12-25):
 - L3.6. Smoking, the ties people add, and lending and debts between them are built. With shops came drinking, cards,
   games, dancing, singing, the baths, haircuts, the clinic and its medicine, pawning and borrowing, and hanging about
   (`PersonOutings.cpp`). Drinking and cards are habits. What's done in company is better where a friend is, and those
-  side by side at it get to know each other. Each is for some ages only. To come: the tasks of works and the city's
-  own.
+  side by side at it get to know each other. Each is for some ages only. With works and the city's own came praying,
+  a habit of some, every third day; lying in a hospital's bed for those who are very ill; and a constable's rounds.
+  Nobody walks over 75 minutes for a habit.
 - Tests: a street of six homes, a school, a shop and somewhere to work, for five weeks. The family stays, one who can't
   pay moves down and one who saves moves up. They pass on the W65C816's simulator as well.
 
@@ -475,6 +479,11 @@ Layer 4, in SiberCityLib:
   - Measured (seed 1): at nine in the evening about 2,600 of the 14,800 people are in shops, and some 5,000 are on their
     way somewhere. In a day there are some 10,800 meals, 5,800 drinks, 5,600 games, 2,800 trips for food, 1,900
     dances, 800 visits to a pawn shop and 90 to a clinic. About 5,600 of the 12,600 grown have work.
+  - Built for works and the city's own 2026-12-26: machines, benches, bays, wards, classrooms, cells' desks and radio
+    rooms are places to work, and wards and shrines are two more services of a shop's kind. School desks are places for
+    pupils and cots for babies (`CitySchools.cpp`). The police go round the streets up to 28 cells each way from their station.
+    In seed 1 5,958 of the 12,641 grown have work. Few work at the power and pumping stations, as nobody lives near enough
+    until there are buses and trains.
 - L4.4. The generator makes households, people, ties and what they own. Built: `CPeoplePlan` says who lives where, and
   `CCityBehaviour` makes them. Clothes are items, some three outfits for the street and two each for home and work.
 - L4.9. The tables for this city: what answers each need, the tasks as they are here, what has a price, rents and
@@ -482,7 +491,8 @@ Layer 4, in SiberCityLib:
   in `HomeTables`: rents, wages, and how many are out of work, by the kind of home. For offices `WorkTables` has 17
   kinds of work, by the room and what's worked at: what it pays, its rank, its shifts and what's worn for it. Shops add
   22, with two shifts at a counter, a day at a stall or a barber's, and an evening at a bar, six days in seven.
-  `ShopTables` has what each thing costs.
+  `ShopTables` has what each thing costs. Works add some 40, and the police and those who look after the ill have
+  clothes of their own: dark armour, and pale coats and boiler suits.
 - L4.5. New sections in `CityFormat.h`, by region, for people, households, ties and items. Built: the file is version 17,
   with sections for rooms, homes, the time, dwellings, households, people, ties, posts, what holds items, and items
   (`CityPeopleFormat.h`). `CCityPeopleRecords` takes them from the people as they are at that minute, `MakeCity --out`
@@ -845,7 +855,7 @@ What follows from the list (mine, agreed by you 2026-12-25):
   Shops' are done 2026-12-26 (`shops.py`): 53 things for 9 generations. All of them are dark steel with one lit part, as
   the look is to be metal and technical, and there's no wood. The file is version 18, as there are more kinds of room.
   Works' are done 2026-12-26 (`works.py`): 51 things for 12 generations, three sheets of them painted twice, as they came
-  out rusty or wooden the first time. The file is version 19.
+  out rusty or wooden the first time. The file is version 19, and 20 with the clothes of the police and of hospitals.
 
 Part C: people, the star of the project (you, 2026-12-25)
 ---------------------------------------------------------

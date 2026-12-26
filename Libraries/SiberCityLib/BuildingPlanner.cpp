@@ -631,6 +631,8 @@ void CBuildingPlanner::PlanShanty(void)
 	int32				iAlong;
 	int32				iBack;
 	int32				iWide;
+	int32				iDeep;
+	uint8				uiStyle;
 
 	AddUnit(miLength / 2);
 	for (iBack = 0; iBack + 2 <= miDepth; iBack += SHANTY_PITCH)
@@ -640,7 +642,9 @@ void CBuildingPlanner::PlanShanty(void)
 			iWide = mcRandom.Next(2, 3);
 			if (mcRandom.Next(0, 99) < 85)
 			{
-				Set(iAlong, iBack, iWide, mcRandom.Next(2, SHANTY_PITCH - 1), 0, 1, PickStyle(auiStyles, sizeof(auiStyles), -1));
+				uiStyle = PickStyle(auiStyles, sizeof(auiStyles), -1);
+				iDeep = mcRandom.Next(2, SHANTY_PITCH - 1);
+				Set(iAlong, iBack, iWide, iDeep, 0, 1, uiStyle);
 			}
 		}
 	}
@@ -926,6 +930,11 @@ void CBuildingPlanner::PlanGrown(void)
 	int32				iTop;
 	int32				iWide;
 	int32				iDeep;
+	int32				iX;
+	int32				iY;
+	int32				iPartWide;
+	int32				iPartDeep;
+	uint8				uiPartStyle;
 	int32				i;
 
 	iStoreys = Lesser(Greater(mpsLot->iStoreys, 2), miStoreysMost - 1);
@@ -938,7 +947,13 @@ void CBuildingPlanner::PlanGrown(void)
 	Set(iWide, 5, 2, iDeep - 7, 0, Greater(iStoreys - 1, 1), PickStyle(auiNew, sizeof(auiNew), BS_PatchedSheet));
 	for (i = 0; i < 3; i++)
 	{
-		Set(mcRandom.Next(0, iWide - 3), mcRandom.Next(1, iDeep - 3), mcRandom.Next(2, 3), mcRandom.Next(2, 3), 0, iStoreys + 1, PickStyle(auiNew, sizeof(auiNew), -1));
+		//One at a time, as which of a line's calls is made first isn't settled.
+		uiPartStyle = PickStyle(auiNew, sizeof(auiNew), -1);
+		iPartDeep = mcRandom.Next(2, 3);
+		iPartWide = mcRandom.Next(2, 3);
+		iY = mcRandom.Next(1, iDeep - 3);
+		iX = mcRandom.Next(0, iWide - 3);
+		Set(iX, iY, iPartWide, iPartDeep, 0, iStoreys + 1, uiPartStyle);
 	}
 	Set(mcRandom.Next(1, iWide - UNIT_CORE - 1), iDeep - UNIT_CORE - 1, UNIT_CORE, UNIT_CORE, 0, iTop, BS_PatchedSheet);
 }

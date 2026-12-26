@@ -151,11 +151,12 @@ const char* const	gaszHomeNames[HK_Max] =
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's lived in, and not a firm.
+// Whether it's lived in, or a firm's, that those who work there have to themselves, or somewhere that anybody can go into.
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsHomeKind(uint8 uiKind) { return (uiKind > HK_None) && (uiKind < HK_Firm); }
-bool IsFirmKind(uint8 uiKind) { return (uiKind >= HK_Firm) && (uiKind < HK_Shop); }
+bool IsFirmKind(uint8 uiKind) { return (uiKind >= HK_Firm) && (uiKind < HK_Max) && !IsOpenKind(uiKind); }
+bool IsOpenKind(uint8 uiKind) { return (uiKind == HK_Shop) || (uiKind == HK_Hospital) || (uiKind == HK_Shrine) || (uiKind == HK_Police); }
 
 
 //////////////////////////////////////////////////////////////////////////

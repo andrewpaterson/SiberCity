@@ -23,6 +23,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonReport.h"
 
 
+#define REPORT_HABITS	4		//Those that aren't of a day.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // With "a, b and c" between them.
@@ -42,8 +45,8 @@ static void AppendListed(CChars* pszDest, const char* szWhat, int32 iWhich, int3
 //////////////////////////////////////////////////////////////////////////
 void AppendPersonMarks(CChars* pszDest, SCreature* psCreature, SPerson* psPerson)
 {
-	static const char*	aszHabits[] = { "smokes", "drinks", "gambles" };
-	const char*			aszMarks[CSC_Num + PSC_Num + 1 + 3];
+	static const char*	aszHabits[] = { "smokes", "drinks", "gambles", "prays" };
+	const char*			aszMarks[CSC_Num + PSC_Num + 1 + REPORT_HABITS];
 	EScaleSide			eSide;
 	int32				iMarks;
 	int32				i;
@@ -69,7 +72,7 @@ void AppendPersonMarks(CChars* pszDest, SCreature* psCreature, SPerson* psPerson
 	{
 		aszMarks[iMarks++] = (psCreature->iHours > 0) ? "a night owl" : "up early";
 	}
-	for (i = 0; i < 3; i++)
+	for (i = 0; i < REPORT_HABITS; i++)
 	{
 		if ((psPerson->uiHabits & (HABIT_SMOKES << i)) != 0)
 		{

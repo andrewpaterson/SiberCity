@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/PrimitiveTypes.h"
 
 
-//What people go to a shop for.
+//What people go to a shop for, or to a hospital, a shrine or a police station.
 enum EShopService
 {
 	SV_Eating,
@@ -39,6 +39,8 @@ enum EShopService
 	SV_Karaoke,
 	SV_Clinic,
 	SV_Pharmacy,
+	SV_Ward,
+	SV_Shrine,
 	SV_Street,		//Outside its door, or about its machines: somewhere to hang about.
 
 	SV_Num,

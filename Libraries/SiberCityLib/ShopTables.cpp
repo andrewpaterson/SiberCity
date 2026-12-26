@@ -50,6 +50,8 @@ static const SServiceTask	gasServiceTasks[] =
 	{PTA_Sing,			SV_Karaoke,		10,					6,									0},
 	{PTA_SeeMedic,		SV_Clinic,		45,					40,									QUEUE_AT_CLINIC},
 	{PTA_BuyMedicine,	SV_Pharmacy,	12,					10,									QUEUE_AT_SHOPS},
+	{PTA_LieInWard,		SV_Ward,		60,					35,									0},
+	{PTA_Pray,			SV_Shrine,		1,					2,									0},
 	{PTA_HangAbout,		SV_Street,		0,					0,									0},
 };
 
@@ -90,13 +92,13 @@ uint8 GetServiceOf(uint16 uiTask)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's there at any hour: machines that take coins, and the street.  Anything else is only for as long as somebody's
+// Whether it's there at any hour: machines that take coins, a shrine, and the street.  Anything else is only for as long as somebody's
 // there who sees to it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsUnattended(uint8 uiService)
 {
-	return (uiService == SV_Laundry) || (uiService == SV_Games) || (uiService == SV_Street);
+	return (uiService == SV_Laundry) || (uiService == SV_Games) || (uiService == SV_Street) || (uiService == SV_Shrine);
 }
 
 

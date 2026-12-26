@@ -136,6 +136,58 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_FishStall,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
 	{PR_HallPartsStall,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
 	{PR_MarketElectronics,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_StampingPress,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_Furnace,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_AssemblyBench,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_Lathe,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_DrillPress,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_WeldingBench,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_Workbench,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_FloorScales,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_VehicleLift,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_OperatingTable,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_InstrumentCabinet,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_TeachersConsole,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_Altar,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_DispatchDesk,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_ChargeDesk,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_NursesStation,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_Post,	1,	0,	0,	0,	0},
+	{PR_ControlCabinet,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_RobotArm,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_PartsBins,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_ToolBoard,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_Conveyor,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_TimeClock,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_PalletRack,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_WrappedPallet,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_Forklift,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_FuelPump,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_EngineHoist,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_AirCompressor,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_EvidenceCage,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_RiotRack,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_WantedScreen,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_PatientMonitor,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_DripStand,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_LinenTrolley,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_MedicineDrawers,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_LessonScreen,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_PlayBlocks,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_Turbine,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_Turbine + 1,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_WaterPump,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_Transformer,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_Switchgear,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_ControlDesk,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_ValvePipes,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_SettlingTank,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_CandleRack,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_RadioConsole,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_HospitalBed,	SU_Lie,	PTA_LieInWard,	NEED_NONE,	0,	AT_Here,	1,	0,	0,	12,	0},
+	{PR_HospitalBed,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
+	{PR_CellBunk,	SU_Lie,	BEHAVIOUR_NONE,	0,	0,	PAT_Cell,	1,	0,	0,	8,	0},
+	{PR_OfferingBox,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Till,	1,	0,	0,	0,	0},
+	{PR_KneelingBench,	SU_Stand,	PTA_Pray,	CN_Fun,	40,	AT_Here,	2,	6,	0,	0,	0},
 };
 
 
@@ -321,7 +373,7 @@ SInt32Vec3 CRoomSpots::GetOnThing(SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 ui
 //////////////////////////////////////////////////////////////////////////
 static uint8 GetPaintedTurn(uint16 uiProp, uint8 uiTurn)
 {
-	return ((uiProp == PR_BunkBed) || (uiProp == PR_Cot)) ? (uint8)(uiTurn & 1) : uiTurn;
+	return ((uiProp == PR_BunkBed) || (uiProp == PR_Cot) || (uiProp == PR_CellBunk)) ? (uint8)(uiTurn & 1) : uiTurn;
 }
 
 

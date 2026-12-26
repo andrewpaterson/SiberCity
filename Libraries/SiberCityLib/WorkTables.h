@@ -43,10 +43,11 @@ enum EWorkShifts
 };
 
 
-//Somewhere that someone works in an office building: at one kind of thing in one kind of room.
+//Somewhere that someone works: at one kind of thing in one kind of room.
 struct SWorkKind
 {
-	uint8		uiRoom;			//ERoomKind.
+	uint8		uiRoom;			//ERoomKind,
+	uint8		uiHome;			//and the EHomeKind that it's in, HK_None for any.
 	uint16		uiProp;
 	const char*	szName;			//Whoever works there.
 	uint8		uiRank;			//Those above 0 are filled from the ranks below of the same firm.
@@ -60,7 +61,7 @@ struct SWorkKind
 };
 
 
-uint8				FindWorkKind(uint8 uiRoom, uint16 uiProp);
+uint8				FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp);
 const SWorkKind*	GetWorkKind(uint8 uiKind);
 uint8				NumWorkKinds(void);
 bool				IsStaffRoom(uint8 uiRoom);

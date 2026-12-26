@@ -59,13 +59,15 @@ uint8 GetPostDress(uint8 uiUse)
 	case LU_Offices:
 	case LU_DataHall:
 	case LU_School:
-	case LU_Clinic:
 	case LU_Hotel:
 		return PDR_Office;
+	case LU_Clinic:
+		return PDR_Medical;
+	case LU_Police:
+		return PDR_Police;
 	case LU_Factory:
 	case LU_Warehouse:
 	case LU_PowerStation:
-	case LU_Police:
 	case LU_Yard:
 		return PDR_Work;
 	default:

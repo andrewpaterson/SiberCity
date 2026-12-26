@@ -49,7 +49,7 @@ static void TestWorkTables(void)
 	for (uiKind = 0; uiKind < NumWorkKinds(); uiKind++)
 	{
 		psKind = GetWorkKind(uiKind);
-		AssertInt(uiKind, FindWorkKind(psKind->uiRoom, psKind->uiProp));
+		AssertInt(uiKind, FindWorkKind(psKind->uiRoom, psKind->uiHome, psKind->uiProp));
 		AssertTrue(psKind->uiWageLeast < psKind->uiWageMost);
 		AssertTrue((psKind->uiRank == 0) || (psKind->uiWageMost >= 180));
 		AssertTrue(IsWorkTask(psKind->uiTask));
@@ -71,14 +71,15 @@ static void TestWorkTables(void)
 	}
 	AssertInt(0, iWrongDays);
 	AssertTrue(iNights > 0);
-	AssertInt(WORK_KIND_NONE, FindWorkKind(RK_Manager, PR_SwivelChair));
-	AssertInt(WORK_KIND_NONE, FindWorkKind(RK_Living, PR_SwivelChair));
+	AssertInt(WORK_KIND_NONE, FindWorkKind(RK_Manager, HK_Firm, PR_SwivelChair));
+	AssertInt(WORK_KIND_NONE, FindWorkKind(RK_Living, HK_FamilyFlat, PR_SwivelChair));
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each firm has its own rooms' places to work, and its building's canteen, toilets and guard with the others there.
+// Each firm has its own rooms' places to work, and its building's canteen, toilets and guard with the others there, but
+// for one in an arch of the railway's.
 // Nobody else is offered a seat that's worked at, and somebody can get behind each counter.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -96,6 +97,7 @@ static void TestWorkplaces(CCityHomes* pcHomes, CIndoorWays* pcWays, CCityRooms*
 	int32		iTwice;
 	int32		iBefore;
 	int32		iBehind;
+	int32		iNoToilet;
 
 	iFirms = 0;
 	iNoWork = 0;
@@ -104,6 +106,7 @@ static void TestWorkplaces(CCityHomes* pcHomes, CIndoorWays* pcWays, CCityRooms*
 	iTwice = 0;
 	iBefore = 0;
 	iBehind = 0;
+	iNoToilet = 0;
 	for (uiArea = (uint16)pcHomes->NumDwellings(); uiArea < pcHomes->NumAreas(); uiArea++)
 	{
 		psArea = pcHomes->GetArea(uiArea);
@@ -111,10 +114,21 @@ static void TestWorkplaces(CCityHomes* pcHomes, CIndoorWays* pcWays, CCityRooms*
 		{
 			continue;
 		}
-		iWrong += (pcHomes->GetArea(psArea->uiStaff)->uiArea == HA_Staff) ? 0 : 1;
-		iWrong += (pcHomes->GetArea(psArea->uiShared)->uiArea == HA_Shared) ? 0 : 1;
-		iWrong += ((pcHomes->GetArea(psArea->uiStaff)->uiLot == psArea->uiLot) && (pcHomes->GetArea(psArea->uiShared)->uiLot == psArea->uiLot)) ? 0 : 1;
-		iWrong += ((psArea->uiArea != HA_Firm) || (pcHomes->FindTaskSpot(psArea->uiShared, PTA_Toilet) != HOME_SPOTS_NONE)) ? 0 : 1;
+		if (psArea->uiShared == BEHAVIOUR_NONE)
+		{
+			iWrong += ((psArea->uiKind == HK_Workshop) || (psArea->uiKind == HK_Depot)) ? 0 : 1;	//Under an arch, and all there is there.
+		}
+		else
+		{
+			iWrong += (pcHomes->GetArea(psArea->uiStaff)->uiArea == HA_Staff) ? 0 : 1;
+			iWrong += (pcHomes->GetArea(psArea->uiShared)->uiArea == HA_Shared) ? 0 : 1;
+			iWrong += ((pcHomes->GetArea(psArea->uiStaff)->uiLot == psArea->uiLot) && (pcHomes->GetArea(psArea->uiShared)->uiLot == psArea->uiLot)) ? 0 : 1;
+			if ((psArea->uiArea == HA_Firm) && (pcHomes->FindTaskSpot(psArea->uiShared, PTA_Toilet) == HOME_SPOTS_NONE))
+			{
+				iWrong += (psArea->uiKind < HK_Factory) ? 1 : 0;
+				iNoToilet++;	//The smallest of the works have none.
+			}
+		}
 		if (psArea->uiArea == HA_Firm)
 		{
 			iFirms++;
@@ -145,8 +159,9 @@ static void TestWorkplaces(CCityHomes* pcHomes, CIndoorWays* pcWays, CCityRooms*
 	AssertInt(0, iOffered);
 	AssertInt(0, iTwice);
 	AssertTrue(iNoWork * 10 <= iFirms);
+	AssertTrue(iNoToilet * 10 <= iFirms);
 	AssertTrue(iBehind > 0);
-	AssertInt(iBefore, iBehind);
+	AssertTrue((iBehind <= iBefore) && (iBehind * 10 >= iBefore * 7));	//The smallest have room behind for only one.
 }
 
 
@@ -209,6 +224,80 @@ static void CheckPosts(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each child who goes to a school has a desk there that nobody else has, and each baby that goes to a nursery has a cot and
+// nobody at home by day.  Those who work for the police and in a hospital wear what's worn there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckYoung(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
+{
+	CArrayTemplate<uint8>	auiTaken;
+	const SWorkKind*		psKind;
+	SHousehold*				psHousehold;
+	uint32					uiSpot;
+	uint16					uiWho;
+	uint16					uiPost;
+	uint8					uiAge;
+	uint8					uiNone;
+	uint8					uiMember;
+	int32					iDesks;
+	int32					iWrong;
+	int32					iUniforms;
+
+	auiTaken.Init();
+	uiNone = 0;
+	for (uiSpot = 0; uiSpot < pcHomes->NumSpots(); uiSpot++)
+	{
+		auiTaken.Add(&uiNone);
+	}
+	iDesks = 0;
+	iWrong = 0;
+	iUniforms = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		uiAge = pcPeople->GetCreature(uiWho)->uiAge;
+		uiPost = pcPeople->GetPerson(uiWho)->uiPost;
+		uiSpot = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPostSpot(uiPost) : HOME_SPOTS_NONE;
+		if (uiSpot == HOME_SPOTS_NONE)
+		{
+			continue;
+		}
+		if (uiAge >= CAG_Grown)
+		{
+			psKind = pcPeople->GetWorkOf(uiPost);
+			if ((psKind->uiDress == PDR_Police) || (psKind->uiDress == PDR_Medical))
+			{
+				iUniforms++;
+				iWrong += (pcPeople->GetPost(uiPost)->uiDress == psKind->uiDress) ? 0 : 1;
+				iWrong += ((pcPeople->GetPerson(uiWho)->uiDress != PDR_Police) || (pcPeople->GetLook(uiWho)->auiStyles[PS_Top] == WT_Armour)) ? 0 : 1;
+			}
+			continue;
+		}
+		iWrong += (*auiTaken.Get((size)uiSpot) == 0) ? 0 : 1;
+		*auiTaken.Get((size)uiSpot) = 1;
+		iWrong += ((pcPeople->GetPost(uiPost)->uiWage == 0) && (pcPeople->GetWorkOf(uiPost) == NULL)) ? 0 : 1;
+		iWrong += (pcHomes->GetSpot(uiSpot)->uiAt == ((uiAge == CAG_Baby) ? CPA_NurseryCot : CPA_SchoolDesk)) ? 0 : 1;
+		if (uiAge != CAG_Baby)
+		{
+			iDesks++;
+			iWrong += (pcHomes->GetArea(pcPeople->GetPost(uiPost)->uiWorkplace)->uiKind == HK_School) ? 0 : 1;
+			continue;
+		}
+		psHousehold = pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold);
+		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		{
+			uiPost = pcPeople->GetPerson((uint16)(psHousehold->uiFirst + uiMember))->uiPost;
+			iWrong += ((pcPeople->GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge < CAG_Grown) || ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPost(uiPost)->uiWage != 0))) ? 0 : 1;
+		}
+	}
+	auiTaken.Kill();
+	AssertTrue(iDesks > 10);
+	AssertTrue(iUniforms > 5);
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // On a Monday morning those who work in an office are at it: sitting on their own chairs, or up and about in the same
 // building.
 //
@@ -235,6 +324,7 @@ static void TestCityAtWork(CCityMaker* pcMaker)
 	pcPeople = pSimulation->GetBehaviour();
 	pcHomes = pSimulation->GetHomes();
 	CheckPosts(pcPeople, pcHomes);
+	CheckYoung(pcPeople, pcHomes);
 
 	iDue = 0;
 	iThere = 0;

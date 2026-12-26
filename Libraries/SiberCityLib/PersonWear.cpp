@@ -39,7 +39,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //A top and what goes with it, each one of the bits.
 struct SOutfit
 {
-	uint8	uiDresses;		//EPersonDress bits,
+	uint16	uiDresses;		//EPersonDress bits,
 	uint8	uiAges;			//EPersonAge bits
 	uint8	uiBuilds;		//and EPersonBuild bits of who wears it.
 	uint8	uiOften;
@@ -84,6 +84,9 @@ static const SOutfit	gasOutfits[] =
 	{WEAR_BIT(PDR_Street),												AGES_GROWN,								WEAR_GROWN,							5,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_Sandals),														WEAR_BIT(WH_Wrap) | WEAR_BIT(WH_Hood),					80,		0,														0},
 	{WEAR_BIT(PDR_Work),													AGES_GROWN,								WEAR_GROWN,							26,		WT_BoilerSuit,		WEAR_BIT(WM_BoilerSuit),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_LampHelmet) | WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_GasMask),	85,	WEAR_BIT(WP_RadioPack) | WEAR_BIT(WP_ToolRoll),	45},
 	{WEAR_BIT(PDR_Work),													WEAR_BIT(AG_Grown),						WEAR_GROWN,							4,		WT_Armour,			WEAR_BIT(WM_Armour),														WEAR_BIT(WL_Armour),														WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_Visor),				100,	WEAR_BIT(WP_RadioPack),									25},
+	{WEAR_BIT(PDR_Police),												AGES_GROWN,								WEAR_GROWN,							1,		WT_Armour,			WEAR_BIT(WM_Armour),														WEAR_BIT(WL_Armour),														WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_Visor),				100,	WEAR_BIT(WP_RadioPack),									60},
+	{WEAR_BIT(PDR_Medical),												AGES_GROWN,								WEAR_GROWN,							3,		WT_Coat,			WEAR_BIT(WM_Coat),															WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_HeavyBoots),								WEAR_BIT(WH_Visor) | WEAR_BIT(WH_Headset),				60,		0,														0},
+	{WEAR_BIT(PDR_Medical),												AGES_GROWN,								WEAR_GROWN,							2,		WT_BoilerSuit,		WEAR_BIT(WM_BoilerSuit),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_Visor) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Headset),	60,	0,														0},
 	{WEAR_BIT(PDR_Wash),													AGES_ANY,								WEAR_CHILDREN,						1,		WT_TShirt,			WEAR_BIT(WM_Shorts),														WEAR_BIT(WL_Bare),															0,														0,		0,														0},
 	{WEAR_BIT(PDR_Wash),													WEAR_BIT(AG_Teen),						WEAR_GROWN,							1,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
 	{WEAR_BIT(PDR_Wash),													AGES_GROWN,								WEAR_GROWN,							1,		WT_Bare,			WEAR_BIT(WM_Towel),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
@@ -98,6 +101,8 @@ static const uint32	gauiCloths[PERSON_CLOTHS] =
 	0x3c4248, 0x6a6252, 0x6c4434, 0x54475c, 0x6e685a, 0x8a4e48, 0x646850, 0x4c7680, 0x9a9584, 0x42564e,
 	0x72607c, 0x80683e, 0x3a3a42, 0x46463e, 0x34405c, 0x7c3e52, 0x5c666c, 0x7a5638,
 };
+#define CLOTH_MEDICAL	18
+#define CLOTH_POLICE	24
 #define CLOTH_BLAZER	24
 static const uint8	gauiTrouserCloths[] = {5, 6, 7, 10, 11, 22, 22, 23, 23, 24, 26, 9};
 static const uint32	gauiSkins[PERSON_SKINS] = {0xe0a884, 0xf0bc98, 0xc89a78, 0xb07c58, 0x8a5a40, 0x6e4634, 0xd8a07c, 0x9c6a4c};
@@ -194,6 +199,25 @@ void MakePersonWear(SPersonWear* psDest, uint32 uiPerson, EPersonAge eAge, bool 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A uniform's is always the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetTopCloth(EPersonDress eDress, uint8 uiTop, uint32* puiState)
+{
+	if (eDress == PDR_Police)
+	{
+		return CLOTH_POLICE;
+	}
+	if (eDress == PDR_Medical)
+	{
+		return CLOTH_MEDICAL;
+	}
+	return (uint8)((uiTop == WT_SchoolBlazer) ? CLOTH_BLAZER : NextWear(puiState) % PERSON_CLOTHS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What someone would put on for something, always the same.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -232,7 +256,7 @@ void DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonD
 	psWear->auiStyles[PS_Legs] = PickWear(psPicked->uiLegs, &uiState);
 	psWear->auiStyles[PS_Head] = (NextWear(&uiState) % 100 < psPicked->uiHeadPercent) ? PickWear(psPicked->uiHeads, &uiState) : psWear->uiOwnHair;
 	psWear->auiStyles[PS_Pack] = (NextWear(&uiState) % 100 < psPicked->uiPackPercent) ? PickWear(psPicked->uiPacks, &uiState) : (uint8)PERSON_NO_PACK;
-	psWear->auiCloths[PS_Top] = (uint8)((psPicked->uiTop == WT_SchoolBlazer) ? CLOTH_BLAZER : NextWear(&uiState) % PERSON_CLOTHS);
+	psWear->auiCloths[PS_Top] = GetTopCloth(eDress, psPicked->uiTop, &uiState);
 	psWear->auiCloths[PS_Middle] = gauiTrouserCloths[NextWear(&uiState) % sizeof(gauiTrouserCloths)];
 	psWear->auiCloths[PS_Head] = (uint8)(NextWear(&uiState) % PERSON_CLOTHS);
 	psWear->auiCloths[PS_Pack] = (uint8)(NextWear(&uiState) % PERSON_CLOTHS);

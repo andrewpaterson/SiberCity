@@ -47,6 +47,7 @@
     <ClCompile Include="CityRecords.cpp" />
     <ClCompile Include="CityReport.cpp" />
     <ClCompile Include="CityRooms.cpp" />
+    <ClCompile Include="CitySchools.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
     <ClCompile Include="CityTraffic.cpp" />
     <ClCompile Include="CityWalkers.cpp" />

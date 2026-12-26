@@ -28,61 +28,101 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SWorkKind	gasWorkKinds[] =
 {
-	//Room.				Thing.				Who.						Rank.	Task.				Dress.			Shifts.		Wage.			Most.	Opens.
-	{RK_Reception,		PR_SwivelChair,		"a guard",					0,		PTA_Rounds,			PDR_Work,		WS_Always,	75,		110,	1,	SV_None},
-	{RK_Toilets,		PR_RowOfBasins,		"a cleaner",				0,		PTA_Rounds,			PDR_Work,		WS_Evening,	50,		80,		2,	SV_None},
-	{RK_Canteen,		PR_ServingCounter,	"a canteen cook",			0,		PTA_Work,			PDR_Work,		WS_Early,	60,		95,		0,	SV_None},
-	{RK_Employment,		PR_SwivelChair,		"an employment clerk",		0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	90,		140,	0,	SV_None},
-	{RK_PostRoom,		PR_SortingTable,	"a post clerk",				0,		PTA_Work,			PDR_Work,		WS_Early,	65,		100,	0,	SV_None},
-	{RK_Archive,		PR_SteelChair,		"an archivist",				0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	75,		115,	0,	SV_None},
-	{RK_Office,			PR_SwivelChair,		"a clerk",					0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	95,		170,	0,	SV_None},
-	{RK_OpenOffice,		PR_SwivelChair,		"a clerk",					0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	80,		150,	0,	SV_None},
-	{RK_Terminals,		PR_SwivelChair,		"a terminal operator",		0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	65,		110,	0,	SV_None},
-	{RK_Supervisor,		PR_HighBackedChair,	"a supervisor",				1,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	140,	230,	0,	SV_None},
-	{RK_Secretary,		PR_SwivelChair,		"a secretary",				1,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	110,	180,	0,	SV_None},
-	{RK_Manager,		PR_HighBackedChair,	"a manager",				2,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	240,	950,	0,	SV_None},
-	{RK_Operators,		PR_SwivelChair,		"a computer operator",		1,		PTA_WorkAtDesk,		PDR_Office,		WS_Always,	110,	190,	0,	SV_None},
-	{RK_Operators,		PR_SteelChair,		"a tape clerk",				0,		PTA_Work,			PDR_Office,		WS_Always,	75,		120,	0,	SV_None},
-	{RK_Exchange,		PR_SwivelChair,		"a telephonist",			0,		PTA_WorkAtDesk,		PDR_Office,		WS_Always,	70,		115,	0,	SV_None},
-	{RK_Exchange,		PR_SteelChair,		"an exchange engineer",		1,		PTA_Rounds,			PDR_Work,		WS_Always,	110,	190,	0,	SV_None},
-	{RK_Agency,			PR_HighBackedChair,	"an agent",					0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	100,	400,	0,	SV_None},
-	{RK_NoodleBar,	PR_NoodleCounter,	"a noodle cook",	0,	PTA_Work,	PDR_Work,	WS_Counter,	45,	80,	2,	SV_Eating},
-	{RK_Galley,	PR_WokRange,	"a kitchen hand",	0,	PTA_Work,	PDR_Work,	WS_Late,	35,	60,	1,	SV_None},
-	{RK_Bar,	PR_BarCounter,	"a barkeeper",	0,	PTA_Work,	PDR_Work,	WS_Late,	55,	95,	2,	SV_Bar},
-	{RK_CardRoom,	PR_SteelChair,	"a moneylender",	0,	PTA_WorkAtDesk,	PDR_Office,	WS_Late,	180,	600,	1,	SV_Cards},
-	{RK_CornerShop,	PR_TillCounter,	"a shopkeeper",	0,	PTA_Work,	PDR_Work,	WS_Counter,	50,	110,	1,	SV_Food},
-	{RK_PawnShop,	PR_BarredCounter,	"a pawnbroker",	0,	PTA_Work,	PDR_Office,	WS_ShopDay,	90,	260,	1,	SV_Pawn},
-	{RK_RepairShop,	PR_SwivelChair,	"a repairer",	0,	PTA_WorkAtDesk,	PDR_Work,	WS_ShopDay,	60,	130,	2,	SV_None},
-	{RK_Changing,	PR_TillCounter,	"a bath attendant",	0,	PTA_Work,	PDR_Work,	WS_Counter,	40,	70,	1,	SV_Baths},
-	{RK_Barber,	PR_BarberChair,	"a barber",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	50,	110,	0,	SV_Barber},
-	{RK_Games,	PR_ChangeMachine,	"an arcade minder",	0,	PTA_Rounds,	PDR_Work,	WS_Late,	40,	70,	1,	SV_Games},
-	{RK_Club,	PR_DeckBooth,	"a DJ",	0,	PTA_Work,	PDR_Street,	WS_Late,	70,	220,	1,	SV_Club},
-	{RK_Club,	PR_BarCounter,	"a barkeeper",	0,	PTA_Work,	PDR_Work,	WS_Late,	55,	95,	1,	SV_Bar},
-	{RK_Club,	PR_CoatCounter,	"a cloakroom attendant",	0,	PTA_Work,	PDR_Work,	WS_Late,	40,	65,	1,	SV_None},
-	{RK_Karaoke,	PR_TillCounter,	"a karaoke host",	0,	PTA_Work,	PDR_Office,	WS_Late,	50,	90,	1,	SV_Karaoke},
-	{RK_Clinic,	PR_TillCounter,	"a receptionist",	0,	PTA_Work,	PDR_Office,	WS_Counter,	60,	100,	1,	SV_None},
-	{RK_Surgery,	PR_SurgicalChair,	"a street medic",	0,	PTA_Work,	PDR_Office,	WS_Counter,	160,	450,	1,	SV_Clinic},
-	{RK_Pharmacy,	PR_PharmacyCounter,	"a pharmacist",	0,	PTA_Work,	PDR_Office,	WS_Counter,	90,	180,	1,	SV_Pharmacy},
-	{RK_Market,	PR_NoodleCounter,	"a noodle cook",	0,	PTA_Work,	PDR_Work,	WS_Counter,	45,	80,	2,	SV_Eating},
-	{RK_Market,	PR_HallStall,	"a stallholder",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	90,	0,	SV_Food},
-	{RK_Market,	PR_HallPartsStall,	"a parts seller",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	100,	0,	SV_None},
-	{RK_Market,	PR_MarketElectronics,	"a parts seller",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	100,	0,	SV_None},
-	{RK_Market,	PR_FishStall,	"a fishmonger",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	85,	0,	SV_Food},
+	//Room.				Home.	Thing.				Who.						Rank.	Task.				Dress.			Shifts.		Wage.			Most.	Opens.
+	{RK_Office,	HK_Police,	PR_SwivelChair,	"a detective",	1,	PTA_WorkAtDesk,	PDR_Office,	WS_Office,	150,	260,	0,	SV_None},
+	{RK_Office,	HK_School,	PR_SwivelChair,	"a school clerk",	0,	PTA_WorkAtDesk,	PDR_Office,	WS_Office,	80,	140,	0,	SV_None},
+	{RK_Surgery,	HK_Hospital,	PR_SurgicalChair,	"a doctor",	0,	PTA_Work,	PDR_Medical,	WS_Always,	220,	520,	0,	SV_Clinic},
+	{RK_Pharmacy,	HK_Hospital,	PR_PharmacyCounter,	"a pharmacist",	0,	PTA_Work,	PDR_Medical,	WS_Always,	100,	190,	1,	SV_Pharmacy},
+	{RK_Clinic,	HK_Hospital,	PR_TillCounter,	"a receptionist",	0,	PTA_Work,	PDR_Medical,	WS_Always,	60,	100,	1,	SV_None},
+	{RK_Reception,		HK_None,	PR_SwivelChair,		"a guard",					0,		PTA_Rounds,			PDR_Work,		WS_Always,	75,		110,	1,	SV_None},
+	{RK_Toilets,		HK_None,	PR_RowOfBasins,		"a cleaner",				0,		PTA_Rounds,			PDR_Work,		WS_Evening,	50,		80,		2,	SV_None},
+	{RK_Canteen,		HK_None,	PR_ServingCounter,	"a canteen cook",			0,		PTA_Work,			PDR_Work,		WS_Early,	60,		95,		0,	SV_None},
+	{RK_Employment,		HK_None,	PR_SwivelChair,		"an employment clerk",		0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	90,		140,	0,	SV_None},
+	{RK_PostRoom,		HK_None,	PR_SortingTable,	"a post clerk",				0,		PTA_Work,			PDR_Work,		WS_Early,	65,		100,	0,	SV_None},
+	{RK_Archive,		HK_None,	PR_SteelChair,		"an archivist",				0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	75,		115,	0,	SV_None},
+	{RK_Office,			HK_None,	PR_SwivelChair,		"a clerk",					0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	95,		170,	0,	SV_None},
+	{RK_OpenOffice,		HK_None,	PR_SwivelChair,		"a clerk",					0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	80,		150,	0,	SV_None},
+	{RK_Terminals,		HK_None,	PR_SwivelChair,		"a terminal operator",		0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	65,		110,	0,	SV_None},
+	{RK_Supervisor,		HK_None,	PR_HighBackedChair,	"a supervisor",				1,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	140,	230,	0,	SV_None},
+	{RK_Secretary,		HK_None,	PR_SwivelChair,		"a secretary",				1,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	110,	180,	0,	SV_None},
+	{RK_Manager,		HK_None,	PR_HighBackedChair,	"a manager",				2,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	240,	950,	0,	SV_None},
+	{RK_Operators,		HK_None,	PR_SwivelChair,		"a computer operator",		1,		PTA_WorkAtDesk,		PDR_Office,		WS_Always,	110,	190,	0,	SV_None},
+	{RK_Operators,		HK_None,	PR_SteelChair,		"a tape clerk",				0,		PTA_Work,			PDR_Office,		WS_Always,	75,		120,	0,	SV_None},
+	{RK_Exchange,		HK_None,	PR_SwivelChair,		"a telephonist",			0,		PTA_WorkAtDesk,		PDR_Office,		WS_Always,	70,		115,	0,	SV_None},
+	{RK_Exchange,		HK_None,	PR_SteelChair,		"an exchange engineer",		1,		PTA_Rounds,			PDR_Work,		WS_Always,	110,	190,	0,	SV_None},
+	{RK_Agency,			HK_None,	PR_HighBackedChair,	"an agent",					0,		PTA_WorkAtDesk,		PDR_Office,		WS_Office,	100,	400,	0,	SV_None},
+	{RK_NoodleBar,	HK_None,	PR_NoodleCounter,	"a noodle cook",	0,	PTA_Work,	PDR_Work,	WS_Counter,	45,	80,	2,	SV_Eating},
+	{RK_Galley,	HK_None,	PR_WokRange,	"a kitchen hand",	0,	PTA_Work,	PDR_Work,	WS_Late,	35,	60,	1,	SV_None},
+	{RK_Bar,	HK_None,	PR_BarCounter,	"a barkeeper",	0,	PTA_Work,	PDR_Work,	WS_Late,	55,	95,	2,	SV_Bar},
+	{RK_CardRoom,	HK_None,	PR_SteelChair,	"a moneylender",	0,	PTA_WorkAtDesk,	PDR_Office,	WS_Late,	180,	600,	1,	SV_Cards},
+	{RK_CornerShop,	HK_None,	PR_TillCounter,	"a shopkeeper",	0,	PTA_Work,	PDR_Work,	WS_Counter,	50,	110,	1,	SV_Food},
+	{RK_PawnShop,	HK_None,	PR_BarredCounter,	"a pawnbroker",	0,	PTA_Work,	PDR_Office,	WS_ShopDay,	90,	260,	1,	SV_Pawn},
+	{RK_RepairShop,	HK_None,	PR_SwivelChair,	"a repairer",	0,	PTA_WorkAtDesk,	PDR_Work,	WS_ShopDay,	60,	130,	2,	SV_None},
+	{RK_Changing,	HK_None,	PR_TillCounter,	"a bath attendant",	0,	PTA_Work,	PDR_Work,	WS_Counter,	40,	70,	1,	SV_Baths},
+	{RK_Barber,	HK_None,	PR_BarberChair,	"a barber",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	50,	110,	0,	SV_Barber},
+	{RK_Games,	HK_None,	PR_ChangeMachine,	"an arcade minder",	0,	PTA_Rounds,	PDR_Work,	WS_Late,	40,	70,	1,	SV_Games},
+	{RK_Club,	HK_None,	PR_DeckBooth,	"a DJ",	0,	PTA_Work,	PDR_Street,	WS_Late,	70,	220,	1,	SV_Club},
+	{RK_Club,	HK_None,	PR_BarCounter,	"a barkeeper",	0,	PTA_Work,	PDR_Work,	WS_Late,	55,	95,	1,	SV_Bar},
+	{RK_Club,	HK_None,	PR_CoatCounter,	"a cloakroom attendant",	0,	PTA_Work,	PDR_Work,	WS_Late,	40,	65,	1,	SV_None},
+	{RK_Karaoke,	HK_None,	PR_TillCounter,	"a karaoke host",	0,	PTA_Work,	PDR_Office,	WS_Late,	50,	90,	1,	SV_Karaoke},
+	{RK_Clinic,	HK_None,	PR_TillCounter,	"a receptionist",	0,	PTA_Work,	PDR_Office,	WS_Counter,	60,	100,	1,	SV_None},
+	{RK_Surgery,	HK_None,	PR_SurgicalChair,	"a street medic",	0,	PTA_Work,	PDR_Medical,	WS_Counter,	160,	450,	1,	SV_Clinic},
+	{RK_Pharmacy,	HK_None,	PR_PharmacyCounter,	"a pharmacist",	0,	PTA_Work,	PDR_Medical,	WS_Counter,	90,	180,	1,	SV_Pharmacy},
+	{RK_Market,	HK_None,	PR_NoodleCounter,	"a noodle cook",	0,	PTA_Work,	PDR_Work,	WS_Counter,	45,	80,	2,	SV_Eating},
+	{RK_Market,	HK_None,	PR_HallStall,	"a stallholder",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	90,	0,	SV_Food},
+	{RK_Market,	HK_None,	PR_HallPartsStall,	"a parts seller",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	100,	0,	SV_None},
+	{RK_Market,	HK_None,	PR_MarketElectronics,	"a parts seller",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	100,	0,	SV_None},
+	{RK_Market,	HK_None,	PR_FishStall,	"a fishmonger",	0,	PTA_Work,	PDR_Work,	WS_ShopDay,	35,	85,	0,	SV_Food},
+	{RK_FactoryFloor,	HK_None,	PR_StampingPress,	"a press operator",	0,	PTA_Work,	PDR_Work,	WS_Always,	75,	125,	0,	SV_None},
+	{RK_FactoryFloor,	HK_None,	PR_Furnace,	"a furnaceman",	0,	PTA_Work,	PDR_Work,	WS_Always,	80,	135,	0,	SV_None},
+	{RK_FactoryFloor,	HK_None,	PR_AssemblyBench,	"a line worker",	0,	PTA_Work,	PDR_Work,	WS_Always,	55,	100,	0,	SV_None},
+	{RK_FactoryFloor,	HK_None,	PR_ControlCabinet,	"a machine minder",	0,	PTA_Rounds,	PDR_Work,	WS_Always,	85,	140,	2,	SV_None},
+	{RK_Assembly,	HK_None,	PR_SwivelChair,	"an assembler",	0,	PTA_WorkAtDesk,	PDR_Work,	WS_Early,	60,	110,	0,	SV_None},
+	{RK_Foreman,	HK_None,	PR_SwivelChair,	"a foreman",	1,	PTA_WorkAtDesk,	PDR_Work,	WS_Always,	130,	210,	1,	SV_None},
+	{RK_Workshop,	HK_None,	PR_Lathe,	"a turner",	0,	PTA_Work,	PDR_Work,	WS_Early,	80,	140,	0,	SV_None},
+	{RK_Workshop,	HK_None,	PR_DrillPress,	"a driller",	0,	PTA_Work,	PDR_Work,	WS_Early,	65,	110,	0,	SV_None},
+	{RK_Workshop,	HK_None,	PR_WeldingBench,	"a welder",	0,	PTA_Work,	PDR_Work,	WS_Early,	80,	150,	0,	SV_None},
+	{RK_Workshop,	HK_None,	PR_Workbench,	"a fitter",	0,	PTA_Work,	PDR_Work,	WS_Early,	70,	125,	0,	SV_None},
+	{RK_Workshop,	HK_None,	PR_StampingPress,	"a press operator",	0,	PTA_Work,	PDR_Work,	WS_Early,	75,	125,	0,	SV_None},
+	{RK_Workshop,	HK_None,	PR_AssemblyBench,	"a fitter",	0,	PTA_Work,	PDR_Work,	WS_Early,	65,	115,	0,	SV_None},
+	{RK_Warehouse,	HK_None,	PR_PalletRack,	"a warehouse hand",	0,	PTA_Rounds,	PDR_Work,	WS_Always,	50,	90,	5,	SV_None},
+	{RK_Warehouse,	HK_None,	PR_FloorScales,	"a checker",	0,	PTA_Work,	PDR_Work,	WS_Early,	60,	100,	1,	SV_None},
+	{RK_Dispatch,	HK_None,	PR_DispatchDesk,	"a dispatcher",	1,	PTA_Work,	PDR_Work,	WS_Always,	120,	200,	1,	SV_None},
+	{RK_Garage,	HK_None,	PR_VehicleLift,	"a mechanic",	0,	PTA_Work,	PDR_Work,	WS_Early,	80,	150,	0,	SV_None},
+	{RK_Garage,	HK_None,	PR_Workbench,	"a mechanic",	0,	PTA_Work,	PDR_Work,	WS_Early,	75,	140,	0,	SV_None},
+	{RK_ChargeRoom,	HK_None,	PR_ChargeDesk,	"a desk sergeant",	1,	PTA_Work,	PDR_Police,	WS_Always,	150,	240,	1,	SV_None},
+	{RK_RadioRoom,	HK_None,	PR_SwivelChair,	"a radio operator",	0,	PTA_WorkAtDesk,	PDR_Police,	WS_Always,	90,	150,	2,	SV_None},
+	{RK_LockerRoom,	HK_Police,	PR_Lockers,	"a constable",	0,	PTA_Patrol,	PDR_Police,	WS_Always,	100,	170,	6,	SV_None},
+	{RK_LockerRoom,	HK_Police,	PR_RiotRack,	"a constable",	0,	PTA_Patrol,	PDR_Police,	WS_Always,	100,	170,	6,	SV_None},
+	{RK_LockerRoom,	HK_Police,	PR_WaitingBench,	"a constable",	0,	PTA_Patrol,	PDR_Police,	WS_Always,	100,	170,	6,	SV_None},
+	{RK_Ward,	HK_None,	PR_NursesStation,	"a ward sister",	0,	PTA_Work,	PDR_Medical,	WS_Always,	100,	180,	1,	SV_Ward},
+	{RK_Ward,	HK_None,	PR_LinenTrolley,	"a nurse",	0,	PTA_Rounds,	PDR_Medical,	WS_Always,	80,	140,	0,	SV_Ward},
+	{RK_Theatre,	HK_None,	PR_OperatingTable,	"a surgeon",	0,	PTA_Work,	PDR_Medical,	WS_Office,	350,	900,	1,	SV_None},
+	{RK_Theatre,	HK_None,	PR_InstrumentCabinet,	"a theatre nurse",	0,	PTA_Work,	PDR_Medical,	WS_Office,	100,	170,	1,	SV_None},
+	{RK_Scanner,	HK_None,	PR_SwivelChair,	"a radiographer",	0,	PTA_WorkAtDesk,	PDR_Medical,	WS_Office,	130,	240,	1,	SV_None},
+	{RK_Classroom,	HK_None,	PR_TeachersConsole,	"a teacher",	0,	PTA_Work,	PDR_Office,	WS_Office,	110,	200,	0,	SV_None},
+	{RK_Nursery,	HK_None,	PR_PlayBlocks,	"a nursery nurse",	0,	PTA_Work,	PDR_Medical,	WS_Early,	65,	110,	1,	SV_None},
+	{RK_Turbines,	HK_None,	PR_Turbine,	"a turbine hand",	0,	PTA_Rounds,	PDR_Work,	WS_Always,	85,	140,	3,	SV_None},
+	{RK_Turbines,	HK_None,	PR_SwivelChair,	"a turbine operator",	0,	PTA_WorkAtDesk,	PDR_Work,	WS_Always,	120,	200,	1,	SV_None},
+	{RK_ControlRoom,	HK_None,	PR_SwivelChair,	"a station operator",	0,	PTA_WorkAtDesk,	PDR_Work,	WS_Always,	120,	210,	2,	SV_None},
+	{RK_Pumps,	HK_None,	PR_WaterPump,	"a pump hand",	0,	PTA_Rounds,	PDR_Work,	WS_Always,	75,	125,	2,	SV_None},
+	{RK_Pumps,	HK_None,	PR_SwivelChair,	"a pump operator",	0,	PTA_WorkAtDesk,	PDR_Work,	WS_Always,	110,	180,	1,	SV_None},
+	{RK_Shrine,	HK_None,	PR_CandleRack,	"a shrine keeper",	0,	PTA_Work,	PDR_Street,	WS_ShopDay,	25,	60,	1,	SV_None},
 };
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// WORK_KIND_NONE where nobody works at it.
+// What's for one kind of home is found before what's for any.  WORK_KIND_NONE where nobody works at it.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 FindWorkKind(uint8 uiRoom, uint16 uiProp)
+uint8 FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp)
 {
 	uint8	ui;
 
 	for (ui = 0; ui < NumWorkKinds(); ui++)
 	{
-		if ((gasWorkKinds[ui].uiRoom == uiRoom) && (gasWorkKinds[ui].uiProp == uiProp))
+		if ((gasWorkKinds[ui].uiRoom == uiRoom) && (gasWorkKinds[ui].uiProp == uiProp) && ((gasWorkKinds[ui].uiHome == HK_None) || (gasWorkKinds[ui].uiHome == uiHome)))
 		{
 			return ui;
 		}
@@ -102,7 +142,7 @@ uint8 NumWorkKinds(void) { return (uint8)(sizeof(gasWorkKinds) / sizeof(SWorkKin
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether one of an office building's rooms that no firm has is only for those who work there, and those they serve.
+// Whether one of a building's rooms that no firm has is only for those who work there, and those they serve.
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsStaffRoom(uint8 uiRoom)

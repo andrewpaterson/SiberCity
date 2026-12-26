@@ -123,6 +123,9 @@
     <ClCompile Include="CityRooms.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="CitySchools.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CitySimulation.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

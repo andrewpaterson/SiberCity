@@ -134,6 +134,7 @@ void CPeoplePlan::AddHousehold(uint16 uiDwelling)
 	SHomeArea*			psArea;
 	int32				iRent;
 	int32				i;
+	bool				bWomanToo;
 
 	psArea = mpcHomes->GetArea(uiDwelling);
 	psTerms = &gasHomeTerms[psArea->uiKind];
@@ -144,10 +145,12 @@ void CPeoplePlan::AddHousehold(uint16 uiDwelling)
 	sHousehold.uiGrown = 0;
 	sHousehold.bPartners = false;
 	sHousehold.bFlatmates = false;
-	sHousehold.iMoney = psTerms->uiMoneyLeast + mcRandom.Next(0, iRent * psTerms->uiWeeksMoney) + mcRandom.Next(0, 60);
+	sHousehold.iMoney = psTerms->uiMoneyLeast + mcRandom.Next(0, iRent * psTerms->uiWeeksMoney);
+	sHousehold.iMoney += mcRandom.Next(0, 60);
 	if ((psArea->uiBeds == 1) && (psArea->uiCots == 0))
 	{
-		AddPerson(&sHousehold, (uint8)((!IsSleepersKind(psArea->uiKind) && (psArea->uiKind != HK_Caretaker) && IsLikely(14)) ? CAG_Old : CAG_Grown), IsLikely(50));
+		bWomanToo = IsLikely(50);	//One at a time, as which of a line's calls is made first isn't settled.
+		AddPerson(&sHousehold, (uint8)((!IsSleepersKind(psArea->uiKind) && (psArea->uiKind != HK_Caretaker) && IsLikely(14)) ? CAG_Old : CAG_Grown), bWomanToo);
 	}
 	else if ((psArea->uiKind == HK_SharedFlat) || ((psArea->uiKind == HK_Shack) && IsLikely(35)))
 	{
@@ -177,6 +180,7 @@ void CPeoplePlan::AddFamily(SPlannedHousehold* psHousehold, SHomeArea* psArea)
 {
 	int32	iBeds;
 	bool	bWoman;
+	bool	bWomanToo;
 
 	iBeds = psArea->uiBeds;
 	bWoman = IsLikely(50);
@@ -204,7 +208,8 @@ void CPeoplePlan::AddFamily(SPlannedHousehold* psHousehold, SHomeArea* psArea)
 	{
 		if (IsLikely(90))
 		{
-			AddPerson(psHousehold, (uint8)(IsLikely(62) ? CAG_Child : CAG_Teen), IsLikely(50));
+			bWomanToo = IsLikely(50);
+			AddPerson(psHousehold, (uint8)(IsLikely(62) ? CAG_Child : CAG_Teen), bWomanToo);
 		}
 	}
 	if ((psArea->uiCots > 0) && IsLikely(85))

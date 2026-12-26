@@ -82,6 +82,15 @@ struct SCityWork
 };
 
 
+//Where children go: the rooms of one storey of a school, or a whole one that isn't gone into.
+struct SCitySchool
+{
+	uint16	uiLot;
+	uint16	uiArea;		//BEHAVIOUR_NONE for a lot.
+	uint32	uiDesk;		//The spot of the next that nobody has, HOME_SPOTS_NONE when there are no more.
+};
+
+
 //Everyone who lives in a city, and all they do: the last of behaviour's layers (ProceduralLib), whose places are the
 //city's lots, rooms and streets, and whose offers are made by what stands in its homes.
 //
@@ -170,7 +179,13 @@ protected:
 	uint16				AddPostIn(SCityWork* psWork, uint16 uiWage);
 	uint16				AddPostAt(SPlace sPlace, const STimetableEntry* psHours, uint16 uiWage, uint8 uiDress, uint8 uiRank, uint32 uiSpot);
 	void				AddVacancies(CArrayTemplate<SCityWork>* pasWork);
-	uint16				FindNearestLot(CArrayTemplate<uint16>* pauiLots);
+	void				FindSchools(CArrayTemplate<SCitySchool>* pasSchools);
+	void				AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools);
+	void				AddCots(void);
+	bool				GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest);
+	uint16				FindCot(uint16 uiBaby);
+	void				FitNursery(uint16 uiHousehold);
+	bool				IsGoneInto(size uiLot);
 	SInt32Vec2			GetHomeCell(uint16 uiWho);
 	void				AddBelongings(CPeoplePlan* pcPlan);
 	void				ShareBeds(uint16 uiHousehold);
@@ -188,6 +203,7 @@ protected:
 	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
 	uint16				GetWorkArea(uint16 uiWho);
 	void				FindRound(uint16 uiWho, SStepAt* psAt);
+	void				FindBeat(uint16 uiWho, SStepAt* psAt);
 	void				UseSpot(uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	uint32				FindSpotOf(uint16 uiWho);
 	SHomeArea*			GetHomeArea(uint16 uiWho);

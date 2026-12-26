@@ -301,6 +301,20 @@ void CCityHomes::AddSpot(const SRoomSpot* psSpot)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The kind of home or firm that a room's in, HK_None for one that's everybody's.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityHomes::GetHomeKindOf(uint16 uiRoom)
+{
+	uint16	uiHome;
+
+	uiHome = mpcCity->mcRooms.GetRoom(uiRoom)->uiHome;
+	return (uiHome != CITY_NONE) ? mpcCity->mcRooms.GetHome(uiHome)->uiKind : (uint8)HK_None;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What a thing's for in one kind of room and not in another.  iChairs is how many of a card room's chairs there have been:
 // one is the moneylender's, and one is for whoever's come to borrow.  False if it's nothing there.
 //
@@ -331,6 +345,15 @@ bool CCityHomes::SetForRoom(SRoomSpot* psSpot, uint8 uiRoom, int32 iChairs)
 		psSpot->uiNeed = CN_Company;
 		psSpot->uiAmount = HANGING_WORTH;
 	}
+	else if ((uiRoom == RK_Classroom) && (psSpot->uiProp == PR_SteelChair))
+	{
+		psSpot->uiAt = CPA_SchoolDesk;
+		psSpot->uiTask = BEHAVIOUR_NONE;
+	}
+	else if ((uiRoom == RK_Nursery) && (psSpot->uiProp == PR_Cot))
+	{
+		psSpot->uiAt = CPA_NurseryCot;
+	}
 	return (psSpot->uiAt != PAT_Goods) || (uiRoom == RK_CornerShop) || (uiRoom == RK_Market);
 }
 
@@ -347,11 +370,13 @@ void CCityHomes::AddRoom(uint16 uiRoom, uint8 uiWhich)
 	SRoomSpot	sRound;
 	uint32		ui;
 	uint8		uiKind;
+	uint8		uiHome;
 	int32		iChairs;
 	bool		bPost;
 	bool		bRound;
 
 	uiKind = mpcCity->mcRooms.GetRoom(uiRoom)->uiKind;
+	uiHome = GetHomeKindOf(uiRoom);
 	bRound = (uiWhich & SPOTS_ROUND) != 0;
 	iChairs = 0;
 	for (ui = *mauiFound.Get(uiRoom); ui < *mauiFound.Get((size)uiRoom + 1); ui++)
@@ -385,7 +410,7 @@ void CCityHomes::AddRoom(uint16 uiRoom, uint8 uiWhich)
 			}
 			continue;
 		}
-		bPost = (FindWorkKind(uiKind, sSpot.uiProp) != WORK_KIND_NONE) && (IsWorkedFromBehind(sSpot.uiProp) ? (sSpot.uiUse == SU_Behind) : (sSpot.uiAt != AT_Here) || (sSpot.uiUse == SU_Stand));
+		bPost = (FindWorkKind(uiKind, uiHome, sSpot.uiProp) != WORK_KIND_NONE) && (IsWorkedFromBehind(sSpot.uiProp) ? (sSpot.uiUse == SU_Behind) : (sSpot.uiAt != AT_Here) || (sSpot.uiUse == SU_Stand));
 		if (((uiWhich & SPOTS_OTHERS) != 0) && (sSpot.uiAt != PAT_Post) && (!bPost || (sSpot.uiUse == SU_Stand)))
 		{
 			AddSpot(&sSpot);
@@ -529,7 +554,7 @@ bool CCityHomes::IsWorkLot(size uiLot)
 	}
 	for (ui = psLot->uiFirstHome; ui < (size)psLot->uiFirstHome + psLot->uiHomes; ui++)
 	{
-		if (IsFirmKind(mpcCity->mcRooms.GetHome(ui)->uiKind) || (mpcCity->mcRooms.GetHome(ui)->uiKind == HK_Shop))
+		if (IsFirmKind(mpcCity->mcRooms.GetHome(ui)->uiKind) || IsOpenKind(mpcCity->mcRooms.GetHome(ui)->uiKind))
 		{
 			return true;
 		}
@@ -576,7 +601,7 @@ uint16 CCityHomes::MakeStaff(uint16 uiLot, uint16 uiShared)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its staff's, and then each firm and each shop that's in it.
+// Its staff's, and then each firm and each shop that's in it.  The beds are a hospital's, a nursery's and those of cells.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
@@ -593,7 +618,7 @@ void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
 	for (uiFirm = psLot->uiFirstHome; uiFirm < (size)psLot->uiFirstHome + psLot->uiHomes; uiFirm++)
 	{
 		psFirm = mpcCity->mcRooms.GetHome(uiFirm);
-		bShop = psFirm->uiKind == HK_Shop;
+		bShop = IsOpenKind(psFirm->uiKind);
 		if (!IsFirmKind(psFirm->uiKind) && (!bShop || (mpcWays->GetRoomWay(psFirm->uiFirstRoom)->uiDoor == CITY_NONE)))
 		{
 			continue;
@@ -605,7 +630,7 @@ void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
 		{
 			if (mpcCity->mcRooms.GetRoom(ui)->uiHome == (uint16)uiFirm)
 			{
-				AddRoom((uint16)ui, bShop ? SPOTS_POSTS | SPOTS_OTHERS | SPOTS_ROUND : SPOTS_POSTS | SPOTS_OTHERS);
+				AddRoom((uint16)ui, bShop ? SPOTS_POSTS | SPOTS_OTHERS | SPOTS_ROUND | SPOTS_BEDS : SPOTS_POSTS | SPOTS_OTHERS | SPOTS_BEDS);
 			}
 		}
 		KeepMost();
@@ -730,7 +755,7 @@ uint8 CCityHomes::GetWorkKindOf(uint32 uiSpot)
 	SRoomSpot*	psSpot;
 
 	psSpot = masSpots.Get((size)uiSpot);
-	return (psSpot->uiAt == PAT_Post) ? FindWorkKind(mpcCity->mcRooms.GetRoom(psSpot->uiRoom)->uiKind, psSpot->uiProp) : (uint8)WORK_KIND_NONE;
+	return (psSpot->uiAt == PAT_Post) ? FindWorkKind(mpcCity->mcRooms.GetRoom(psSpot->uiRoom)->uiKind, GetHomeKindOf(psSpot->uiRoom), psSpot->uiProp) : (uint8)WORK_KIND_NONE;
 }
 
 

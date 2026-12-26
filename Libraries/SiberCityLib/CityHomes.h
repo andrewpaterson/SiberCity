@@ -38,7 +38,7 @@ enum EHomeArea
 	HA_Shared,			//The rooms of a lot that are everybody's.
 	HA_Staff,			//What's in an office building for everyone who works there: its canteen, its guard's desk.
 	HA_Firm,			//One firm's rooms.
-	HA_Shop,			//One shop's rooms.
+	HA_Shop,			//One shop's rooms, or a hospital's, a police station's or a shrine's on one storey: anybody can come in.
 };
 
 
@@ -102,6 +102,7 @@ public:
 	uint32		FindFloorSpot(uint16 uiArea, int32 iWhich);
 	uint32		FindTaskSpot(uint16 uiArea, uint16 uiTask);
 	uint8		GetWorkKindOf(uint32 uiSpot);
+	bool		IsWorkLot(size uiLot);
 	uint16		GetAreaOf(uint16 uiHome);
 	uint16		GetAreaAt(SPlace sPlace);
 	uint16		GetNearShop(uint16 uiLot, uint8 uiService, int32 iWhich);
@@ -113,7 +114,6 @@ protected:
 	void		MakeHome(uint16 uiHome);
 	void		MakeSleepers(uint16 uiHome, uint32 uiFridge);
 	void		MakeShared(uint16 uiLot);
-	bool		IsWorkLot(size uiLot);
 	void		MakeWork(uint16 uiLot, uint16 uiShared);
 	uint16		MakeStaff(uint16 uiLot, uint16 uiShared);
 	void		KeepMost(void);
@@ -124,6 +124,7 @@ protected:
 	void		AddBedSeat(void);
 	void		AddMainFloor(void);
 	void		SetSeats(void);
+	uint8		GetHomeKindOf(uint16 uiRoom);
 	bool		SetForRoom(SRoomSpot* psSpot, uint8 uiRoom, int32 iChairs);
 	void		SetServices(void);
 	void		AddCorner(uint16 uiHome);

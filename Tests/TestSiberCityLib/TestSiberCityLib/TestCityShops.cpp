@@ -63,13 +63,15 @@ static void TestShopTables(void)
 			AssertTrue(GetServicePrice(uiTask, uiShop) < 100);
 		}
 	}
-	AssertInt(14, iDone);
+	AssertInt(16, iDone);
 	AssertInt(3, iFree);	//Pawning, borrowing and hanging about.
 	for (uiService = 0; uiService < SV_Num; uiService++)
 	{
 		AssertTrue(abDone[uiService] || (uiService == SV_Food) || (uiService == SV_Laundry));
 	}
 	AssertTrue(IsUnattended(SV_Laundry));
+	AssertTrue(IsUnattended(SV_Shrine));
+	AssertFalse(IsUnattended(SV_Ward));
 	AssertFalse(IsUnattended(SV_Bar));
 	AssertInt(SV_None, GetServiceOf(PTA_Tidy));
 	AssertInt(QUEUE_AT_CLINIC, GetServiceQueue(PTA_SeeMedic));

@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __ROOM_SPOTS_H__
 #define __ROOM_SPOTS_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "ProceduralLib/PersonTasks.h"
 #include "CityPlaces.h"
 #include "FootPaths.h"
 #include "IndoorWays.h"
@@ -35,6 +36,14 @@ enum ESpotUse
 	SU_In,			//Standing in it.
 	SU_Floor,		//There's no thing: it's somewhere on a room's floor.
 	SU_Behind,		//On its far side: a counter's, for whoever serves.
+};
+
+
+//Places that no step of a task asks for: who has each is settled when a city's people are.
+enum ECityAt
+{
+	CPA_SchoolDesk = PAT_Own,
+	CPA_NurseryCot,
 };
 
 
