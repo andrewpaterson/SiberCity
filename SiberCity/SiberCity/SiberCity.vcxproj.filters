@@ -24,6 +24,12 @@
     <ClCompile Include="LevelsCanvasDraw.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="MapKeyPane.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonPane.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
     <ClCompile Include="SiberCityRef.cpp">
       <Filter>Source\App</Filter>
     </ClCompile>
@@ -45,6 +51,12 @@
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="LevelsCanvasDraw.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="MapKeyPane.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonPane.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
   </ItemGroup>

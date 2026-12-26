@@ -42,6 +42,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/WindowInputSource.h"
 #include "WindowLib/WindowTheme.h"
 #include "LevelsCanvasDraw.h"
+#include "MapKeyPane.h"
+#include "PersonPane.h"
 
 
 #define CITY_WINDOW_MAP_WIDTH		576		//A game cell a pixel.
@@ -68,16 +70,19 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen, with the people
 //who are walking there drawn over it each time they move (CAreaMovers).
 //
-//A press on the map chooses the area, and dragging there takes it along.  Dragging the area moves the city under the
-//pointer.  Between them is a gauge of the city's levels, which is pressed or dragged to show more or fewer of them, as
-//Page Up and Page Down do.  The cursor keys move the area, Z goes between the area and what the HCP65's screen shows of
-//it, M goes between the map's colours (districts, and what the lots are for), C goes from full colour to the SFT65's
-//colours, the HCP65's and back, and N makes the next seed's city.  Space stops the city's time and starts it again, and
-//+ and - make it faster and slower.  The area is shown at the most whole times its size that the window has room for.
+//A press on the map chooses the area, and dragging there takes it along.  Dragging the area with the middle button moves
+//the city under the pointer.  Between them is a gauge of the city's levels, which is pressed or dragged to show more or
+//fewer of them, as Page Up and Page Down and the mouse's wheel do.  The cursor keys move the area, Z goes between the
+//area and what the HCP65's screen shows of it, M goes between the map's colours, whose name is over it and whose meaning
+//is under it, C goes from full colour to the SFT65's colours, the HCP65's and back, and N makes the next seed's city.
+//Space stops the city's time and starts it again, and + and - make it faster and slower.  The area is shown at the most
+//whole times its size that the window has room for.
 //
-//A click on someone chooses them: they're outlined, and what they're doing and why is said under the city's line, with
-//who they are under that.  F follows them, which keeps them in the middle and shows the storey they're on whenever they
-//go into a building or up in one, until the area's moved by hand or F is pressed again.
+//A click on someone chooses them: they're outlined, and under the map is a picture of them with what they're doing and
+//why and who they are (CPersonPane).  Those they know there, their home and their work are links, which the area goes to.
+//F follows whoever's under the pointer, or whoever's chosen if nobody is, which keeps them in the middle and shows the
+//storey they're on whenever they go into a building or up in one, until the area's moved by hand or F is pressed again.
+//They're outlined in another colour and don't become who's chosen, so one can be followed while another's read about.
 //
 //Its arguments: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with; --time, "hour:minute",
 //when to begin; --pass, minutes that go by from then before anything's seen; --who, someone's number, to follow;
@@ -97,6 +102,9 @@ protected:
 	Ptr<CWindow>				mpWindow;
 	Ptr<CFontColours>			mpFontColours;
 	Ptr<CWindowTheme>			mpTheme;
+	Ptr<CLabel>					mpMapName;
+	Ptr<CLabel>					mpMapNote;		//What the brightness of its colours is.
+	Ptr<CMapKeyPane>			mpMapKey;
 	Ptr<CCanvas>				mpMap;
 	Ptr<CImageCanvasDraw>		mpMapDraw;
 	Ptr<CCanvas>				mpAreaCanvas;
@@ -106,7 +114,7 @@ protected:
 	Ptr<CCityArea>				mpArea;
 	Ptr<CImage>					mpShown;		//The area with its colours in the window's order, and its people on it.
 	Ptr<CLabel>					mpStatus;
-	Ptr<CLabel>					mpPerson;		//Three lines about whoever's chosen.
+	Ptr<CPersonPane>			mpPerson;		//Whoever's chosen.
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
@@ -127,13 +135,12 @@ protected:
 	bool						mbBoard;		//The area is the size of the HCP65's screen.
 	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
-	bool						mbDragging;		//The map, the levels or the area.
-	bool						mbPulled;		//Far enough that it isn't a click.
-	bool						mbMoved;		//By a drag, and the area isn't drawn there yet.
-	bool						mbFollowing;	//Whoever's chosen.
-	uint16						muiChosen;		//Someone, or BEHAVIOUR_NONE.
-	int32						miStorey;		//The one they were last seen on indoors, or -1 out of doors.
-	int32						miLevelsOutside;	//How many are shown when they go back out.
+	bool						mbDragging;		//The map or the levels.
+	bool						mbMoved;		//And the area isn't drawn there yet.
+	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE.
+	uint16						muiFollowed;	//Whoever the area stays with, or BEHAVIOUR_NONE.
+	int32						miStorey;		//The one that's shown for someone or somewhere indoors, or -1.
+	int32						miLevelsOutside;	//How many are shown once it isn't.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
 	bool						mbExit;			//The window stops at the next tick.
@@ -159,8 +166,11 @@ public:
 	void	LevelsPressed(int x, int y);
 	void	LevelsDragged(int x, int y);
 	void	AreaPressed(int x, int y);
+	void	AreaGrabbed(int x, int y);
 	void	AreaDragged(int x, int y);
 	void	AreaLetGo(int x, int y);
+	void	WheelTurned(SComponentInputEvent* psEvent);
+	void	LinkPressed(CRichView* pcView, const char* szTarget);
 	void	LetGo(int x, int y);
 	void	DragStopped(int x, int y);
 	void	KeyDown(SComponentInputEvent* psEvent);
@@ -169,21 +179,31 @@ protected:
 	void	ReadArguments(int argc, char* argv[]);
 	void	ReadPlace(const char* szPlace);
 	void	ReadTime(const char* szTime);
+	void	AddComponents(void);
+	Ptr<CLabel>	MakeKeysLabel(const char* szText);
 	void	MakeCity(void);
 	void	ShowArea(void);
 	void	StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);
 	void	MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset);
 	void	SetLevels(int32 iLevels);
+	void	ChooseLevels(int32 iLevels);
+	void	ShowStorey(int32 iStorey);
 	void	Simulate(int64 iMilliseconds);
 	void	ShowMovers(void);
 	void	Choose(uint16 uiWho);
-	void	SetFollowing(bool bFollowing);
+	void	SetFollowed(uint16 uiWho);
 	void	Follow(void);
+	void	FollowPointed(void);
+	uint16	FindPointed(void);
+	void	GoToPerson(uint16 uiWho, bool bAlways);
+	void	GoToPlace(SPlace sPlace);
+	void	GoToPoint(SInt32Vec3 sPoint);
 	bool	GetAreaPoint(int32 x, int32 y, SInt32Vec2* psPoint);
 	void	ShowPerson(void);
 	void	SetSpeed(int32 iSpeed);
 	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);
 	void	MarkMap(void);
+	void	ShowMapColours(void);
 	void	ShowStatus(void);
 	bool	Key(const char* szName);
 	bool	TimeKey(const char* szName);

@@ -77,6 +77,7 @@ public:
 	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy);
 	Ptr<CImage>		GetImage(void) const;
 	SInt32Vec2		GetMiddle(void) const;
+	SInt32Vec2		GetOffset(void) const;
 	int32			GetLevels(void) const;
 	size			NumSprites(void);
 	CAreaDepths*	GetDepths(void);

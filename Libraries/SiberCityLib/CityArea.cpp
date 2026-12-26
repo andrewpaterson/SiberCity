@@ -119,6 +119,7 @@ bool CCityArea::Load(CObjectReader* pcFile)
 //////////////////////////////////////////////////////////////////////////
 Ptr<CImage> CCityArea::GetImage(void) const { return mpImage; }
 SInt32Vec2 CCityArea::GetMiddle(void) const { return msMiddle; }
+SInt32Vec2 CCityArea::GetOffset(void) const { return msOffset; }
 int32 CCityArea::GetLevels(void) const { return miLevels; }
 size CCityArea::NumSprites(void) { return mpSprites->NumSprites(); }
 CAreaDepths* CCityArea::GetDepths(void) { return &mcDepths; }

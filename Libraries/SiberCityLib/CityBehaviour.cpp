@@ -2198,15 +2198,18 @@ size CCityBehaviour::NumAsleep(void)
 // A family has one name, and flatmates each have their own.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AppendName(CChars* pszDest, uint16 uiWho)
+void CCityBehaviour::AppendName(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
 	SCreatureTie*	psTie;
 	uint16			uiFirst;
+	size			uiStart;
 
+	uiStart = pszDest->Length();
 	uiFirst = GetHouseholdOf(uiWho)->uiFirst;
 	psTie = mpTies->Find(uiWho, uiFirst);
 	uiFirst = ((psTie != NULL) && ((psTie->uiKind == CTI_Family) || (psTie->uiKind == CTI_Partner))) ? uiFirst : uiWho;
 	pszDest->Append(GetGivenName(HashMix32(muiSeed * 131 + uiWho)))->Append(" ")->Append(GetFamilyName(HashMix32(muiSeed * 137 + uiFirst)));
+	AddReportLink(pasLinks, pszDest, uiStart, RL_Person, uiWho);
 }
 
 
@@ -2215,7 +2218,7 @@ void CCityBehaviour::AppendName(CChars* pszDest, uint16 uiWho)
 // What the police want or hold them for.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AppendWhatFor(CChars* pszDest, uint16 uiWho)
+void CCityBehaviour::AppendWhatFor(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
 	SCase*	psCase;
 	uint8	ui;
@@ -2226,7 +2229,7 @@ void CCityBehaviour::AppendWhatFor(CChars* pszDest, uint16 uiWho)
 		if ((psCase->uiWho == uiWho) && (psCase->uiState >= CS_Sent) && (psCase->uiAgainst != BEHAVIOUR_NONE))
 		{
 			pszDest->Append((psCase->uiKind == CK_Theft) ? ", for robbing " : ", for hitting ");
-			AppendName(pszDest, psCase->uiAgainst);
+			AppendName(pszDest, psCase->uiAgainst, pasLinks);
 			return;
 		}
 	}
@@ -2238,13 +2241,13 @@ void CCityBehaviour::AppendWhatFor(CChars* pszDest, uint16 uiWho)
 // Such as "Mira Okafor, 34: watching television, bored".
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho)
+void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
 	static const char*	aszNeeds[CN_Num] = { "hungry", "tired", "needing the toilet", "wanting a wash", "lonely", "bored", "frightened" };
 	SWant*				psWant;
 	SDoing*				psDoing;
 
-	AppendName(pszDest, uiWho);
+	AppendName(pszDest, uiWho, pasLinks);
 	pszDest->Append(", ")->Append((int)(GetCreature(uiWho)->uiBorn / 365))->Append(": ");
 	if (mpSteps->IsFree(uiWho))
 	{
@@ -2273,7 +2276,7 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho)
 			if ((psWant->uiTask == PTA_Steal) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
 			{
 				pszDest->Append(": ");
-				AppendName(pszDest, psWant->sReason.uiWho);
+				AppendName(pszDest, psWant->sReason.uiWho, pasLinks);
 			}
 		}
 		return;
@@ -2285,10 +2288,10 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho)
 	}
 	if (psWant->sReason.uiWho != BEHAVIOUR_NONE)
 	{
-		AppendName(pszDest, psWant->sReason.uiWho);
+		AppendName(pszDest, psWant->sReason.uiWho, pasLinks);
 	}
 	if ((psWant->uiTask == PTA_BeHeld) || (psWant->uiTask == PTA_Arrest))
 	{
-		AppendWhatFor(pszDest, (psWant->uiTask == PTA_BeHeld) ? uiWho : psWant->sReason.uiWho);
+		AppendWhatFor(pszDest, (psWant->uiTask == PTA_BeHeld) ? uiWho : psWant->sReason.uiWho, pasLinks);
 	}
 }

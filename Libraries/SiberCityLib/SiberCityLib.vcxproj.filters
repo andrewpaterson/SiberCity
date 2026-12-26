@@ -258,6 +258,9 @@
     <ClCompile Include="Props.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="ReportLink.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="RoadGraph.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -526,6 +529,9 @@
     </ClInclude>
     <ClInclude Include="Props.h">
       <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="ReportLink.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="RoadGraph.h">
       <Filter>Source\Simulation</Filter>

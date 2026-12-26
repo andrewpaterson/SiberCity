@@ -18,16 +18,19 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "StandardLib/Objects.h"
 #include "SupportLib/ImageAccessor.h"
 #include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageChannel.h"
 #include "AreaChanges.h"
 #include "AreaMovers.h"
+#include "PersonClothes.h"
 
 
 #define PERSON_DEPTH	(2 * DEPTH_UNITS)	//How much nearer than someone's feet something is before it's in front of them.
 #define VEHICLE_DEPTH	(2 * DEPTH_UNITS)	//The same for each part of a vehicle.
 #define MARKED_COLOUR	0xff90d8f0			//Pale yellow, as the street's lamps are: red is the lowest byte.
+#define FOLLOWED_COLOUR	0xffe8d860			//Cyan.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
 
@@ -52,6 +55,7 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 	masSeen.Init();
 	masCovered.Init();
 	muiMarked = BEHAVIOUR_NONE;
+	muiFollowed = BEHAVIOUR_NONE;
 }
 
 
@@ -466,6 +470,16 @@ void CAreaMovers::SetMarked(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::SetFollowed(uint16 uiWho)
+{
+	muiFollowed = uiWho;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Who was drawn at a pixel of the area the last time, or a few pixels from it: the nearest of them.  BEHAVIOUR_NONE if
 // nobody was.
 //
@@ -497,6 +511,84 @@ uint16 CAreaMovers::FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
 		}
 	}
 	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Black, and the size of a picture of someone.
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CImage> MakePreviewImage(void)
+{
+	Ptr<CImage>		pImage;
+	ARGB32*			psPixels;
+	size			ui;
+
+	pImage = OTMalloc<CImage>((uint32)PERSON_PICTURE_WIDTH, (uint32)PERSON_PICTURE_HEIGHT, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
+	psPixels = (ARGB32*)pImage->GetData();
+	for (ui = 0; ui < PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT; ui++)
+	{
+		psPixels[ui] = COLOUR_BLACK;
+	}
+	pImage->Changed();
+	return pImage;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone by themselves on black, or nobody, on an image of MakePreviewImage's with its colours in any order.  They're
+// doing what they're doing in the city but are always seen from the front, and where they can't be seen there they stand.
+// Whoever's washing is shown in what they'd wear at home.
+//
+// It's drawn after the area is, as that begins the pictures of people again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	CImageAccessor*	pcColour;
+	SPersonPicture*	psPicture;
+	SPersonShown	sPerson;
+	SPersonWear		sWear;
+	ARGB32			sPixel;
+	uint8			auiColour[4];
+	uint32			uiThick;
+	int32			i;
+	int32			x;
+	int32			y;
+
+	psPicture = NULL;
+	if (uiWho != BEHAVIOUR_NONE)
+	{
+		if (!pcPeople->GetShown(uiWho, &sPerson))
+		{
+			sPerson.ePose = (sPerson.eCarried != TH_None) ? PO_StandingForward : PO_Standing;
+		}
+		sWear = *sPerson.psWear;
+		if (sWear.auiStyles[PS_Top] == WT_Bare)
+		{
+			DressPerson(&sWear, uiWho, GetAgeOfWear(pcPeople->GetCreature(uiWho)->uiAge), PDR_Home);
+		}
+		psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, CS_East) : mcPeople.Draw(&sWear, sPerson.ePose, CS_East, sPerson.uiWalked / PERSON_FRAME_UNITS, sPerson.eCarried);
+	}
+	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	auiColour[3] = 0;
+	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			sPixel = (psPicture != NULL) ? psPicture->cColours.Get(x, y) : COLOUR_CLEAR;
+			uiThick = sPixel >> 24;
+			for (i = 0; i < 3; i++)
+			{
+				auiColour[i] = (uint8)(((sPixel >> (8 * i)) & 0xff) * uiThick / 255);
+			}
+			pcColour->Set(x, y, auiColour);
+		}
+	}
+	pcColour->Kill();
+	pImage->Changed();
 }
 
 
@@ -545,8 +637,8 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 				{
 					continue;
 				}
-				bMark = (psMover->uiWho == muiMarked) && (muiMarked != BEHAVIOUR_NONE) && (sPixel == PERSON_OUTLINE_COLOUR);
-				sPixel = bMark ? MARKED_COLOUR : sPixel;
+				bMark = (psMover->uiWho != BEHAVIOUR_NONE) && ((psMover->uiWho == muiMarked) || (psMover->uiWho == muiFollowed)) && (sPixel == PERSON_OUTLINE_COLOUR);
+				sPixel = bMark ? ((psMover->uiWho == muiMarked) ? MARKED_COLOUR : FOLLOWED_COLOUR) : sPixel;
 				if (bMark || (pArea->GetDepths()->Get(iX, iY) <= GetDepthAt(psMover, x, y)))
 				{
 					sCovered.uiX = (uint16)iX;

@@ -27,11 +27,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Who someone is, for whoever watches the city: what they're like, whom they live with and where, their money and their
-//work.  What they're doing and why is CCityBehaviour::Describe's.
+//work.  What they're doing and why is CCityBehaviour::Describe's.  With pasLinks, which of the text is whom, where they
+//live and where they work is added to it.
 void	AppendPersonMarks(CChars* pszDest, SCreature* psCreature, SPerson* psPerson);
-void	AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho);
-void	AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho);
-void	AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho);
+void	AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
+void	AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
+void	AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
+SPlace	GetReportLinkPlace(CCityBehaviour* pcPeople, const SReportLink* psLink);
 
 
 #endif // __PERSON_REPORT_H__

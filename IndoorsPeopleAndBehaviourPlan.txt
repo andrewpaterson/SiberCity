@@ -578,8 +578,11 @@ Layer 4, in SiberCityLib:
 - L4.7. The file's six layers set from what happens, and rent from land value (D6). Built 2026-12-26: `CCityLayers` has
   the numbers and `CityLiving.cpp` what the city does with them.
 - L4.8. Clicking and following in the viewer, with the reason shown (D8). Built: whoever's clicked on is outlined, even
-  behind a wall, and under the city's line are what they're doing and why, their marks and work, and their home and
-  money (`PersonReport`). F follows them, indoors too, where the storey they're on is shown.
+  behind a wall, and under the map are a picture of them on black and what they're doing and why, their marks and work,
+  and their home and money (`PersonReport`). Whoever's named there, their home and their work are links (`ReportLink`)
+  that the view goes to (you, 2026-12-26). F follows whoever's under the pointer, or whoever's chosen if nobody is,
+  indoors too, where the storey they're on is shown. Whoever's followed needn't be who's chosen (you, 2026-12-26):
+  they're outlined in cyan and the chosen in yellow. The picture shows whoever's washing in what they'd wear at home.
 
 Each of these steps is tested on Windows and Linux, built for the W65C816 with hcp65build, looked at in the city where
 there's something to see, and committed. Layer 1 is built whole, L1.1 to L1.9; the rest come as homes need them, then

@@ -90,6 +90,64 @@ void TestCityMapPictures(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every colour on the map is in its key, no two of its colours are the same, and each has a name.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityMapKeys(void)
+{
+	CArrayTemplate<SCityMapKey>	asKeys;
+	CCityLayout					cLayout;
+	ARGB32						sColour;
+	int32						iColours;
+	int32						iMissing;
+	int32						iSame;
+	int32						x;
+	int32						y;
+	size						ui;
+	size						uiOther;
+
+	MakeTestCity(&cLayout, 1);
+	for (iColours = 0; iColours < CMC_Max; iColours++)
+	{
+		asKeys.Init();
+		GetCityMapKey((ECityMapColours)iColours, &asKeys);
+		AssertTrue(asKeys.NumElements() >= 4);
+		iSame = 0;
+		for (ui = 0; ui < asKeys.NumElements(); ui++)
+		{
+			AssertTrue(asKeys.Get(ui)->szName[0] != 0);
+			for (uiOther = ui + 1; uiOther < asKeys.NumElements(); uiOther++)
+			{
+				iSame += (asKeys.Get(ui)->sColour == asKeys.Get(uiOther)->sColour) ? 1 : 0;
+			}
+		}
+		AssertInt(0, iSame);
+		AssertTrue(gaszMapColourNames[iColours][0] != 0);
+		AssertTrue(GetCityMapNote((ECityMapColours)iColours)[0] != 0);
+		if (iColours < CMC_Traffic)
+		{
+			iMissing = 0;
+			for (y = 0; y < cLayout.GetDepth(); y++)
+			{
+				for (x = 0; x < cLayout.GetWidth(); x++)
+				{
+					sColour = GetCityMapKeyColour(&cLayout, x, y, (ECityMapColours)iColours);
+					for (ui = 0; (ui < asKeys.NumElements()) && (asKeys.Get(ui)->sColour != sColour); ui++)
+					{
+					}
+					iMissing += (ui == asKeys.NumElements()) ? 1 : 0;
+				}
+			}
+			AssertInt(0, iMissing);
+		}
+		asKeys.Kill();
+	}
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A dozen cities side by side, to see what chance makes of the districts,
 // and what each has as text.
 //
@@ -152,6 +210,7 @@ void TestCityMap(void)
 	BeginTests();
 
 	TestCityMapPictures();
+	TestCityMapKeys();
 	TestCityMapSheet();
 
 	TestStatistics();

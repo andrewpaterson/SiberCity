@@ -313,6 +313,82 @@ static void TestPersonMarks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each link's text is a name, and is of whoever or whatever it names: the first is whoever the report's of, and the text is
+// the same without them.  Everyone who lives with them and is named is linked, and their home and work are where they are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
+{
+	CArrayTemplate<SReportLink>	asLinks;
+	SReportLink*				psLink;
+	SHousehold*					psHousehold;
+	CChars						szText;
+	CChars						szPlain;
+	CChars						szName;
+	uint16						uiWho;
+	size						ui;
+	int32						aiLinks[RL_Max];
+	int32						iWrong;
+	int32						iNamed;
+
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho += 7)
+	{
+		szText.Init();
+		szPlain.Init();
+		asLinks.Init();
+		pcPeople->Describe(&szPlain, uiWho);
+		szPlain.Append("\n");
+		AppendPersonReport(&szPlain, pcPeople, pcPeople->GetParts(), uiWho);
+		pcPeople->Describe(&szText, uiWho, &asLinks);
+		AssertInt(uiWho, asLinks.Get(0)->uiWho);
+		iNamed = -(int32)asLinks.NumElements();
+		szText.Append("\n");
+		AppendPersonReport(&szText, pcPeople, pcPeople->GetParts(), uiWho, &asLinks);
+		AssertString(szPlain.Text(), szText.Text());
+
+		memset(aiLinks, 0, sizeof(aiLinks));
+		iWrong = 0;
+		psHousehold = pcPeople->GetHouseholdOf(uiWho);
+		for (ui = 0; ui < asLinks.NumElements(); ui++)
+		{
+			psLink = asLinks.Get(ui);
+			aiLinks[psLink->uiLink]++;
+			szName.Init();
+			szName.Append(szText.Text() + psLink->uiStart, (size)psLink->uiLength);
+			iWrong += ((ui > 0) && (psLink->uiStart < asLinks.Get(ui - 1)->uiStart + asLinks.Get(ui - 1)->uiLength)) ? 1 : 0;
+			if (psLink->uiLink == RL_Person)
+			{
+				szPlain.Kill();
+				szPlain.Init();
+				pcPeople->AppendName(&szPlain, psLink->uiWho);
+				iWrong += szPlain.Equals(szName.Text()) ? 0 : 1;
+				iWrong += GetReportLinkPlace(pcPeople, psLink).Is(pcPeople->GetPlace(psLink->uiWho)) ? 0 : 1;
+			}
+			else if (psLink->uiLink == RL_Home)
+			{
+				iWrong += (pcWays->GetLotOf(GetReportLinkPlace(pcPeople, psLink)) == pcPeople->GetParts()->pcHomes->GetArea(psHousehold->uiDwelling)->uiLot) ? 0 : 1;
+			}
+			else
+			{
+				iWrong += GetReportLinkPlace(pcPeople, psLink).Is(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace) ? 0 : 1;
+				iWrong += szName.Contains(" at ") ? 0 : 1;
+			}
+			szName.Kill();
+		}
+		iNamed += aiLinks[RL_Person];
+		AssertInt(0, iWrong);
+		AssertInt((psHousehold->uiDwelling != BEHAVIOUR_NONE) ? 1 : 0, aiLinks[RL_Home]);
+		AssertInt((pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? 1 : 0, aiLinks[RL_Post]);
+		AssertInt(Lesser(psHousehold->uiPeople - 1, REPORT_NAMED), iNamed);
+		asLinks.Kill();
+		szPlain.Kill();
+		szText.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // People made in a city, and saved and read back, who then go on as those who weren't.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -362,6 +438,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 		AssertTrue((pcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) || (strstr(szText.Text(), "the street at") == NULL));
 		szText.Kill();
 	}
+	TestReportLinks(pcPeople, pSimulation->GetWays());
 	for (i = 0; i < 200; i++)
 	{
 		pSimulation->Tick();

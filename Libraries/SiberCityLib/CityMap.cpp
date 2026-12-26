@@ -40,6 +40,15 @@ static const SMapColour	gasGroundColours[] =
 };
 
 
+static const char* const	gaszGroundNames[] =
+{
+	"main road",
+	"street",
+	"alley",
+	"pavement",
+};
+
+
 static const SMapColour	gasDistrictColours[] =
 {
 	{196,	92,		236},	//Dense commerce.
@@ -62,12 +71,30 @@ static const SMapColour	gasLineColours[] =
 
 const char* const	gaszMapColourNames[CMC_Max] =
 {
-	"districts",
-	"uses",
-	"traffic",
-	"pollution",
-	"crime",
-	"land value",
+	"Districts",
+	"Uses",
+	"Traffic",
+	"Pollution",
+	"Crime",
+	"Land value",
+};
+
+
+#define LAYER_LEAST_PERCENT	12		//How bright a layer is where there's none of it.
+
+
+//How much of a layer's most each of its key's colours is.
+static const struct
+{
+	int32		iAmount;
+	const char*	szName;
+}
+gasLayerKeys[] =
+{
+	{0,		"none"},
+	{85,	"a little"},
+	{170,	"a lot"},
+	{255,	"the most"},
 };
 
 
@@ -165,43 +192,78 @@ ELineKind GetMapLine(CCityLayout* pcLayout, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How bright so much of a layer is, of the most there can be.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetLayerPercent(int32 iAmount)
+{
+	return LAYER_LEAST_PERCENT + iAmount * (100 - LAYER_LEAST_PERCENT) / 255;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What colour a game cell of the map is, before it's made brighter or darker, and which line it's of.
+//
+//////////////////////////////////////////////////////////////////////////
+static const SMapColour* FindMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours, ELineKind* peLine)
+{
+	SLayoutCell*	psCell;
+	SLayoutLot*		psLot;
+
+	*peLine = GetMapLine(pcLayout, x, y);
+	if (*peLine != LK_None)
+	{
+		return &gasLineColours[*peLine];
+	}
+	psCell = pcLayout->GetCell(x, y);
+	if (psCell->uiGround != CG_Lot)
+	{
+		return &gasGroundColours[psCell->uiGround];
+	}
+	if (psCell->uiLot == CITY_NONE)
+	{
+		return &gasUseColours[LU_Vacant];
+	}
+	psLot = pcLayout->GetLots()->Get(psCell->uiLot);
+	if ((eColours == CMC_District) && (psLot->uiDistrict != CITY_NONE) && (psLot->eUse != LU_Yard))
+	{
+		return &gasDistrictColours[pcLayout->GetDistricts()->Get(psLot->uiDistrict)->eKind];
+	}
+	return &gasUseColours[psLot->eUse];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours)
 {
-	ELineKind			eLine;
 	SLayoutCell*		psCell;
 	SLayoutCell*		psWest;
 	SLayoutCell*		psNorth;
 	SLayoutLot*			psLot;
 	const SMapColour*	psColour;
+	ELineKind			eLine;
 	int32				iPercent;
 
-	eLine = GetMapLine(pcLayout, x, y);
+	psColour = FindMapColour(pcLayout, x, y, eColours, &eLine);
 	if (eLine != LK_None)
 	{
-		return ScaleMapColour(&gasLineColours[eLine], 100);
+		return ScaleMapColour(psColour, 100);
 	}
 	psCell = pcLayout->GetCell(x, y);
 	if (psCell->uiGround != CG_Lot)
 	{
-		return ScaleMapColour(&gasGroundColours[psCell->uiGround], ((psCell->uiMarks & LAYOUT_CROSSING) != 0) ? 170 : 100);
+		return ScaleMapColour(psColour, ((psCell->uiMarks & LAYOUT_CROSSING) != 0) ? 170 : 100);
 	}
 	if (psCell->uiLot == CITY_NONE)
 	{
-		return ScaleMapColour(&gasUseColours[LU_Vacant], 60);
+		return ScaleMapColour(psColour, 60);
 	}
 
 	psLot = pcLayout->GetLots()->Get(psCell->uiLot);
-	if ((eColours == CMC_District) && (psLot->uiDistrict != CITY_NONE) && (psLot->eUse != LU_Yard))
-	{
-		psColour = &gasDistrictColours[pcLayout->GetDistricts()->Get(psLot->uiDistrict)->eKind];
-	}
-	else
-	{
-		psColour = &gasUseColours[psLot->eUse];
-	}
-
 	iPercent = 34 + psLot->iStoreys * 11;
 	iPercent = (psLot->iStoreys > 5) ? 150 : iPercent;
 	psWest = pcLayout->GetCell(x - 1, y);
@@ -216,6 +278,88 @@ ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which of the key's colours a game cell is, on a map that isn't of a layer.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 GetCityMapKeyColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours)
+{
+	ELineKind	eLine;
+
+	return ScaleMapColour(FindMapColour(pcLayout, x, y, eColours, &eLine), 100);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddMapKey(CArrayTemplate<SCityMapKey>* pasDest, const SMapColour* psColour, int32 iPercent, const char* szName)
+{
+	SCityMapKey		sKey;
+
+	sKey.sColour = ScaleMapColour(psColour, iPercent);
+	sKey.szName = szName;
+	pasDest->Add(&sKey);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every colour the map can have and what it's of: what's on the lots, then the lines over them and the streets.  Yards are
+// their own colour among the districts too.
+//
+//////////////////////////////////////////////////////////////////////////
+void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDest)
+{
+	size	ui;
+	int32	i;
+
+	if (eColours >= CMC_Traffic)
+	{
+		for (ui = 0; ui < sizeof(gasLayerKeys) / sizeof(gasLayerKeys[0]); ui++)
+		{
+			AddMapKey(pasDest, &gasLayerColours[eColours - CMC_Traffic].sColour, GetLayerPercent(gasLayerKeys[ui].iAmount), gasLayerKeys[ui].szName);
+		}
+		return;
+	}
+	if (eColours == CMC_District)
+	{
+		for (ui = 0; ui < sizeof(gasDistrictColours) / sizeof(gasDistrictColours[0]); ui++)
+		{
+			AddMapKey(pasDest, &gasDistrictColours[ui], 100, gaszDistrictNames[ui]);
+		}
+	}
+	for (i = 0; i < LU_Max; i++)
+	{
+		if ((i != LU_Canal) && ((eColours == CMC_Use) || (i == LU_Vacant) || (i == LU_Yard) || IsLineUse((ELotUse)i)))
+		{
+			AddMapKey(pasDest, &gasUseColours[i], 100, gaszLotUseNames[i]);
+		}
+	}
+	for (i = LK_Canal; i < (int32)(sizeof(gasLineColours) / sizeof(gasLineColours[0])); i++)
+	{
+		AddMapKey(pasDest, &gasLineColours[i], 100, gasLineKinds[i].szName);
+	}
+	for (i = CG_Arterial; i <= CG_Pavement; i++)
+	{
+		AddMapKey(pasDest, &gasGroundColours[i], 100, gaszGroundNames[i]);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the brightness of its colours is.
+//
+//////////////////////////////////////////////////////////////////////////
+const char* GetCityMapNote(ECityMapColours eColours)
+{
+	return (eColours >= CMC_Traffic) ? "The brighter, the more of it.  Streets are darker." : "The brighter, the higher it's built.";
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Dark where there's none of it, and darker still on what isn't a lot.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -223,7 +367,7 @@ static ARGB32 GetLayerColour(CCityLayout* pcLayout, CCityLayers* pcLayers, int32
 {
 	int32	iPercent;
 
-	iPercent = 12 + pcLayers->Get(gasLayerColours[eColours - CMC_Traffic].uiLayer, SInt32Vec2(x, y)) * 88 / 255;
+	iPercent = GetLayerPercent(pcLayers->Get(gasLayerColours[eColours - CMC_Traffic].uiLayer, SInt32Vec2(x, y)));
 	iPercent = (pcLayout->GetGround(x, y) == CG_Lot) ? iPercent : iPercent * 5 / 8;
 	return ScaleMapColour(&gasLayerColours[eColours - CMC_Traffic].sColour, iPercent);
 }

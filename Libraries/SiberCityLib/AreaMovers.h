@@ -65,7 +65,8 @@ protected:
 	bool							mbPlumes;
 	CArrayTemplate<SAreaMover>		masSeen;		//The farthest first.
 	CArrayTemplate<SCoveredPixel>	masCovered;
-	uint16							muiMarked;		//Who's outlined, or BEHAVIOUR_NONE.
+	uint16							muiMarked;		//Who's outlined, or BEHAVIOUR_NONE,
+	uint16							muiFollowed;	//and who's outlined in another colour, if it's somebody else.
 
 public:
 	void	Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szDirectory);
@@ -79,7 +80,9 @@ public:
 	size	NumSeen(void) const;
 
 	void	SetMarked(uint16 uiWho);
+	void	SetFollowed(uint16 uiWho);
 	uint16	FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
+	void	DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint16 uiWho);
 
 protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
@@ -97,6 +100,7 @@ protected:
 };
 
 
+Ptr<CImage>	MakePreviewImage(void);
 SInt32Vec2	GetMoverPlace(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 
 

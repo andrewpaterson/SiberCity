@@ -92,6 +92,7 @@
     <ClCompile Include="PropPictures.cpp" />
     <ClCompile Include="PropPlacer.cpp" />
     <ClCompile Include="Props.cpp" />
+    <ClCompile Include="ReportLink.cpp" />
     <ClCompile Include="RoadGraph.cpp" />
     <ClCompile Include="RoomFloor.cpp" />
     <ClCompile Include="RoomFurnisher.cpp" />
@@ -183,6 +184,7 @@
     <ClInclude Include="PropPictures.h" />
     <ClInclude Include="PropPlacer.h" />
     <ClInclude Include="Props.h" />
+    <ClInclude Include="ReportLink.h" />
     <ClInclude Include="RoadGraph.h" />
     <ClInclude Include="RoomFloor.h" />
     <ClInclude Include="RoomFurnisher.h" />

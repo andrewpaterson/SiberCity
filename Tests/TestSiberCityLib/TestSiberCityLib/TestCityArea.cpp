@@ -198,6 +198,7 @@ void TestCityAreaMoved(void)
 		pArea->Move(&sMiddle, &sOffset, SInt32Vec2(aaiMoves[ui][0], aaiMoves[ui][1]));
 		AssertTrue((abs(sOffset.x) <= CELL_HALF_WIDTH) && (abs(sOffset.y) <= LEVEL_HEIGHT));
 		AssertTrue(pArea->Show(sMiddle, 40, sOffset));
+		AssertTrue((pArea->GetMiddle() == sMiddle) && (pArea->GetOffset() == sOffset));
 		sAfter = pArea->GetPlace(sFrom.x, sFrom.y, 0);
 		AssertInt(sBefore.x - aaiMoves[ui][0], sAfter.x);
 		AssertInt(sBefore.y - aaiMoves[ui][1], sAfter.y);

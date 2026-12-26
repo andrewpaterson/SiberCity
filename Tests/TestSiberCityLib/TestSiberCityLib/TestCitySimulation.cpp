@@ -21,6 +21,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include <stdlib.h>
 #include <string.h>
 #include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/PersonClothes.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
@@ -439,11 +440,12 @@ int32 CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore
 //////////////////////////////////////////////////////////////////////////
 void TestAreaWho(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, CArrayTemplate<uint32>* pauiBefore)
 {
-	SCityWalker*	psPerson;
-	SInt32Vec2		sPoint;
-	int32			iFound;
-	int32			iSeen;
-	int32			iMarked;
+	CArrayTemplate<uint32>	auiMarked;
+	SCityWalker*			psPerson;
+	SInt32Vec2				sPoint;
+	int32					iFound;
+	int32					iSeen;
+	int32					iMarked;
 
 	//The last place they were drawn at.
 	psPerson = pcSimulation->GetBehaviour()->GetWalkers()->Get(0);
@@ -476,10 +478,88 @@ void TestAreaWho(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* p
 	iMarked = CountChangedColours(pArea->GetImage(), pauiBefore);
 	AssertTrue(iMarked > iSeen + 50);
 	AssertTrue(iMarked < 300);
+
+	//Whoever's followed is outlined as well as they are, in another colour unless they're marked too.
+	KeepColours(pArea->GetImage(), &auiMarked);
+	pcMovers->Erase(pArea->GetImage());
+	pcMovers->SetFollowed(0);
+	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiMarked));
+	pcMovers->Erase(pArea->GetImage());
 	pcMovers->SetMarked(BEHAVIOUR_NONE);
+	pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+	AssertInt(iMarked, CountChangedColours(pArea->GetImage(), pauiBefore));
+	AssertInt(iMarked, CountChangedColours(pArea->GetImage(), &auiMarked));
+	pcMovers->SetFollowed(BEHAVIOUR_NONE);
+	auiMarked.Kill();
 	pcMovers->Erase(pArea->GetImage());
 	AssertInt(0, CountChangedColours(pArea->GetImage(), pauiBefore));
 	pauiBefore->Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many pixels of a preview aren't black.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountPreview(Ptr<CImage> pImage)
+{
+	ARGB32*		psPixels;
+	size		ui;
+	int32		iDrawn;
+
+	psPixels = (ARGB32*)pImage->GetData();
+	iDrawn = 0;
+	for (ui = 0; ui < PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT; ui++)
+	{
+		iDrawn += (psPixels[ui] != COLOUR_BLACK) ? 1 : 0;
+	}
+	return iDrawn;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A preview's all of someone from the front wherever they are, though they're somewhere they can't be seen, and in what
+// they'd wear at home if they've nothing on.  It's black for nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPreview(CAreaMovers* pcMovers, CCityBehaviour* pcPeople)
+{
+	Ptr<CImage>				pImage;
+	CArrayTemplate<uint32>	auiBefore;
+	SPersonShown			sShown;
+	SPersonWear*			psWear;
+	SPersonWear				sKept;
+	uint16					uiWho;
+	int32					iDrawn;
+
+	pImage = MakePreviewImage();
+	AssertInt(0, CountPreview(pImage));
+	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (GetAgeOfWear(pcPeople->GetCreature(uiWho)->uiAge) != AG_Grown); uiWho++)
+	{
+	}
+	pcPeople->GetWalkers()->Stop(uiWho);
+	pcMovers->DrawPreview(pImage, pcPeople, uiWho);
+	iDrawn = CountPreview(pImage);
+	AssertTrue((iDrawn > 300) && (iDrawn < 2500));
+
+	pcPeople->GetShown(uiWho, &sShown);
+	psWear = sShown.psWear;
+	sKept = *psWear;
+	DressPerson(psWear, uiWho, AG_Grown, PDR_Home);
+	pcMovers->DrawPreview(pImage, pcPeople, uiWho);
+	KeepColours(pImage, &auiBefore);
+	DressPerson(psWear, uiWho, AG_Grown, PDR_Bare);
+	AssertInt(WT_Bare, psWear->auiStyles[PS_Top]);
+	pcMovers->DrawPreview(pImage, pcPeople, uiWho);
+	AssertInt(0, CountChangedColours(pImage, &auiBefore));
+	auiBefore.Kill();
+	*psWear = sKept;
+
+	pcMovers->DrawPreview(pImage, pcPeople, BEHAVIOUR_NONE);
+	AssertInt(0, CountPreview(pImage));
 }
 
 
@@ -611,6 +691,7 @@ void TestAreaMovers(void)
 		}
 	}
 	AssertTrue(iInside > 3);
+	TestPreview(&cMovers, pcPeople);
 
 	pArea = NULL;
 	cMovers.Kill();

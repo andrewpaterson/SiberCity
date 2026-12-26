@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeoplePlan.h"
 #include "PersonThings.h"
 #include "PersonWear.h"
+#include "ReportLink.h"
 
 
 #define OUTING_MINUTES	120		//They don't set out for fun when they're due somewhere sooner than this.
@@ -177,9 +178,9 @@ public:
 	size				NumOut(void);
 	size				NumAtPosts(void);
 	size				NumAsleep(void);
-	void				AppendName(CChars* pszDest, uint16 uiWho);
-	void				Describe(CChars* pszDest, uint16 uiWho);
-	void				AppendWhatFor(CChars* pszDest, uint16 uiWho);
+	void				AppendName(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
+	void				Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
+	void				AppendWhatFor(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 
 protected:
 	void				SetParts(const SCityParts* psParts);
