@@ -34,6 +34,8 @@ def rubbish(): return Solid().ball((.1, .30, .16), .20, "light").ball((-.25, -.1
 def sack(): return Solid().slabs([((0, 0, .34), .62, .42), ((0, 0, .85), .46, .36)], "dark").ball((0, 0, 1.28), .15, "dark").ball((.05, .10, 1.42), .10, "dark")
 def washing(): return Solid().ball((0, -.30, .28), .34, "cloth").ball((.1, .28, .26), .33, "trim").ball((-.12, .05, .50), .30, "light").ball((.32, .02, .22), .24, "metal")
 
+def drink(): return Solid().limb((.10, .10, .06), (.10, .10, .46), .20, .22, "light").limb((.10, .10, .62), (.10, .10, .66), .23, .23, "metal").limb((.10, .10, -.06), (.10, .10, -.02), .22, .22, "dark")
+
 
 #(name, model, the colour of each tag)
 THINGS = [
@@ -45,6 +47,7 @@ THINGS = [
     ("rubbish", rubbish, {"light": CREAM, "trim": RED, "metal": GREY, "dark": TAN}),
     ("sack", sack, {"dark": (46, 52, 56)}),
     ("washing", washing, {"cloth": TEAL, "trim": RED, "light": CREAM, "metal": GREY}),
+    ("drink", drink, {"light": (222, 104, 150), "metal": GREY, "dark": BLACK}),
 ]
 
 

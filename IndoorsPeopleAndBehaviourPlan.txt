@@ -573,7 +573,7 @@ Layer 4, in SiberCityLib:
   - Measured (seed 1): 5.4 MB, of which 2.0 are 62,000 items, 1.8 the 14,370 people and their ties. The whole file is
     52 MB, 39 of them pictures, since the rooms: that's to be brought down before a board reads it (Part F).
 - L4.6. `CAreaMovers` draws a person from parts in a pose, and items where they lie (Part C). Built for homes: babies in
-  their cots and in the arms of whoever sees to them, and food, meals, bags, rubbish, sacks and washing, in the hand or
+  their cots and in the arms of whoever sees to them, and food, meals, drinks, bags, rubbish, sacks and washing, in the hand or
   where they were left. They're small pictures made from models as people are, for no generations (`CPersonThings`).
 - L4.7. The file's six layers set from what happens, and rent from land value (D6). Built 2026-12-26: `CCityLayers` has
   the numbers and `CityLiving.cpp` what the city does with them.

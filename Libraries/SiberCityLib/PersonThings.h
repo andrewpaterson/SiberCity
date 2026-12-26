@@ -36,6 +36,7 @@ enum EPersonThing
 	TH_Rubbish,
 	TH_Sack,
 	TH_Washing,
+	TH_Drink,
 
 	TH_Max,
 	TH_None = TH_Max,
