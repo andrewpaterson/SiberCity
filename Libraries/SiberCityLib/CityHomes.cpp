@@ -51,6 +51,7 @@ void CCityHomes::Init(void)
 	masAreas.Init();
 	masSpots.Init();
 	mauiTasks.Init();
+	mauiOffices.Init();
 	masFound.Init();
 	mauiFound.Init();
 	mauiOfferSpots.Init();
@@ -74,6 +75,7 @@ void CCityHomes::Kill(void)
 	mauiOfferSpots.Kill();
 	mauiFound.Kill();
 	masFound.Kill();
+	mauiOffices.Kill();
 	mauiTasks.Kill();
 	masSpots.Kill();
 	masAreas.Kill();
@@ -159,6 +161,11 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 			uiTasks |= (uint64)1 << (masSpots.Get((size)uiSpot)->uiTask & 63);
 		}
 		mauiTasks.Add(&uiTasks);
+		uiSpot = ((ui >= muiDwellings) && (psArea->uiArea == HA_Staff)) ? FindTaskSpot((uint16)ui, PTA_FindWork) : HOME_SPOTS_NONE;
+		if (uiSpot != HOME_SPOTS_NONE)
+		{
+			mauiOffices.Add(&uiSpot);
+		}
 	}
 }
 
@@ -171,6 +178,8 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 size CCityHomes::NumDwellings(void) const { return muiDwellings; }
 size CCityHomes::NumAreas(void) const { return masAreas.NumElements(); }
 size CCityHomes::NumSpots(void) const { return masSpots.NumElements(); }
+size CCityHomes::NumOffices(void) const { return mauiOffices.NumElements(); }
+uint32 CCityHomes::GetOffice(size uiOffice) { return *mauiOffices.Get(uiOffice); }
 SHomeArea* CCityHomes::GetArea(size uiArea) { return masAreas.Get(uiArea); }
 SRoomSpot* CCityHomes::GetSpot(uint32 uiSpot) { return masSpots.Get((size)uiSpot); }
 

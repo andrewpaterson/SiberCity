@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define STRAIGHT_CLEAR	20		//WALK_UNITS to each side of a straight way that have to be clear, so that it cuts no corner.
 #define WALK_STEP_HEIGHT	2	//Fine cells.
+#define SURFACE_UNKNOWN		INT32_MIN
+#define SURFACE_VARIES		(INT32_MIN + 1)
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -46,6 +48,7 @@ void CFootPaths::Init(void)
 	mauiFar.Init();
 	mauiStand.Init();
 	mauiKnown.Init();
+	maiHigh.Init();
 	msMeasured.Init(-1, -1);
 }
 
@@ -56,6 +59,7 @@ void CFootPaths::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::Kill(void)
 {
+	maiHigh.Kill();
 	mauiKnown.Kill();
 	mauiStand.Kill();
 	mauiFar.Kill();
@@ -80,6 +84,8 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 {
 	SLayoutCell*	psCell;
 	size			uiCells;
+	size			ui;
+	int32			iUnknown;
 	int32			x;
 	int32			y;
 	bool			bWalkable;
@@ -97,7 +103,13 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	mauiFar.AddNum(uiCells);
 	mauiStand.AddNum(uiCells);
 	mauiKnown.AddNum(uiCells);
+	mauiStand.Zero();
 	mauiKnown.Zero();
+	iUnknown = SURFACE_UNKNOWN;
+	for (ui = 0; ui < uiCells; ui++)
+	{
+		maiHigh.Add(&iUnknown);
+	}
 	for (y = 0; y < msSize.y; y++)
 	{
 		for (x = 0; x < msSize.x; x++)
@@ -190,6 +202,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 	uint32		uiFound;	//A cell, and the side of it that it was come to from.
 	uint32		uiCell;
 	uint32		uiStart;
+	uint8		uiSteps;
 	int32		iNow;
 	int32		iSide;
 	int32		x;
@@ -227,6 +240,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 		}
 		*mauiSearch.Get(uiCell) = muiSearch;
 		*mauiFrom.Get(uiCell) = (uint8)(uiFound % CS_Max);
+		uiSteps = *mauiSteps.Get(uiCell);
 		if (uiCell == uiStart)
 		{
 			break;
@@ -237,7 +251,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			sStep = GetSideStep((ECitySide)iSide);
-			if (IsWalkable(x + sStep.x, y + sStep.y) && CanStep(x, y, x + sStep.x, y + sStep.y))
+			if (((uiSteps >> iSide) & 1) != 0)
 			{
 				uiCell = (uint32)((y + sStep.y) * msSize.x + x + sStep.x);
 				if (*mauiSearch.Get(uiCell) != muiSearch)
@@ -399,6 +413,51 @@ uint16 CFootPaths::GetMeasured(SInt32Vec2 sTo)
 //////////////////////////////////////////////////////////////////////////
 int32 CFootPaths::GetSurface(int32 iFineX, int32 iFineY)
 {
+	int32	iHigh;
+
+	iHigh = FindHigh(iFineX >> PATTERN_SHIFT, iFineY >> PATTERN_SHIFT);
+	return (iHigh != SURFACE_VARIES) ? iHigh : FindSurface(iFineX, iFineY);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A whole game cell's, or SURFACE_VARIES.  Each is looked at once, the
+// first time that it matters, as nothing moves the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CFootPaths::FindHigh(int32 x, int32 y)
+{
+	int32*	piHigh;
+	int32	i;
+
+	if ((x < 0) || (y < 0) || (x >= msSize.x) || (y >= msSize.y))
+	{
+		return SURFACE_VARIES;
+	}
+	piHigh = maiHigh.Get((size)y * msSize.x + x);
+	if (*piHigh == SURFACE_UNKNOWN)
+	{
+		*piHigh = FindSurface(x * PATTERN_SIZE, y * PATTERN_SIZE);
+		for (i = 1; (*piHigh != SURFACE_VARIES) && (i < PATTERN_SIZE * PATTERN_SIZE); i++)
+		{
+			if (FindSurface(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE) != *piHigh)
+			{
+				*piHigh = SURFACE_VARIES;
+			}
+		}
+	}
+	return *piHigh;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's there now, and not what's known of it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CFootPaths::FindSurface(int32 iFineX, int32 iFineY)
+{
 	int32	x;
 	int32	y;
 	int32	z;
@@ -428,7 +487,7 @@ bool CFootPaths::IsClear(int32 iFineX, int32 iFineY)
 	int32				iFeet;
 	int32				z;
 
-	iFeet = (GetSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS;
+	iFeet = (FindSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS;
 	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
 	{
 		//A kerb or a slope beside them is no higher than a step.
@@ -441,6 +500,17 @@ bool CFootPaths::IsClear(int32 iFineX, int32 iFineY)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same anywhere, by what's known of the streets if it's there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::HasRoom(int32 iFineX, int32 iFineY)
+{
+	return IsWalkable(iFineX >> PATTERN_SHIFT, iFineY >> PATTERN_SHIFT) ? CanStand(SInt32Vec2(iFineX, iFineY)) : IsClear(iFineX, iFineY);
 }
 
 
@@ -487,13 +557,13 @@ SInt32Vec3 CFootPaths::GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep)
 
 	//Hardly anywhere is anything in the way.
 	sBest = sKeep;
-	iBest = IsClear(sCell.x * PATTERN_SIZE + sKeep.x, sCell.y * PATTERN_SIZE + sKeep.y) ? 0 : 0x7fffffff;
+	iBest = HasRoom(sCell.x * PATTERN_SIZE + sKeep.x, sCell.y * PATTERN_SIZE + sKeep.y) ? 0 : 0x7fffffff;
 	for (y = 0; (iBest > 0) && (y < PATTERN_SIZE); y++)
 	{
 		for (x = 0; x < PATTERN_SIZE; x++)
 		{
 			iFar = (x - sKeep.x) * (x - sKeep.x) + (y - sKeep.y) * (y - sKeep.y);
-			if ((iFar < iBest) && IsClear(sCell.x * PATTERN_SIZE + x, sCell.y * PATTERN_SIZE + y))
+			if ((iFar < iBest) && HasRoom(sCell.x * PATTERN_SIZE + x, sCell.y * PATTERN_SIZE + y))
 			{
 				sBest.Init(x, y);
 				iBest = iFar;
@@ -509,16 +579,15 @@ SInt32Vec3 CFootPaths::GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's room for somebody at a fine cell of the streets.  A game cell is looked at once, the first time that it matters.
+// Whether there's room for somebody at a fine cell of the streets.  Each is looked at once, the first time that it matters.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::CanStand(SInt32Vec2 sFine)
 {
 	size	uiCell;
-	uint64	uiStand;
+	uint64	uiBit;
 	int32	x;
 	int32	y;
-	int32	i;
 
 	x = sFine.x >> PATTERN_SHIFT;
 	y = sFine.y >> PATTERN_SHIFT;
@@ -527,18 +596,13 @@ bool CFootPaths::CanStand(SInt32Vec2 sFine)
 		return false;
 	}
 	uiCell = (size)y * msSize.x + x;
-	if (*mauiKnown.Get(uiCell) == 0)
+	uiBit = (uint64)1 << ((sFine.y & (PATTERN_SIZE - 1)) * PATTERN_SIZE + (sFine.x & (PATTERN_SIZE - 1)));
+	if ((*mauiKnown.Get(uiCell) & uiBit) == 0)
 	{
-		uiStand = 0;
-		for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
-		{
-			uiStand |= IsClear(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE) ? ((uint64)1 << i) : (uint64)0;
-		}
-		*mauiStand.Get(uiCell) = uiStand;
-		*mauiKnown.Get(uiCell) = 1;
+		*mauiStand.Get(uiCell) |= IsClear(sFine.x, sFine.y) ? uiBit : (uint64)0;
+		*mauiKnown.Get(uiCell) |= uiBit;
 	}
-	i = (sFine.y & (PATTERN_SIZE - 1)) * PATTERN_SIZE + (sFine.x & (PATTERN_SIZE - 1));
-	return ((*mauiStand.Get(uiCell) >> i) & 1) != 0;
+	return (*mauiStand.Get(uiCell) & uiBit) != 0;
 }
 
 
@@ -549,6 +613,7 @@ bool CFootPaths::CanStand(SInt32Vec2 sFine)
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 {
+	SInt32Vec2	asLast[2];
 	SInt32Vec2	sAt;
 	SInt32Vec2	sFine;
 	int32		iHigh;
@@ -558,6 +623,8 @@ bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	bool		bAcross;
 
 	iHigh = GetSurface(sFrom.x, sFrom.y);
+	asLast[0].Init(-1, -1);
+	asLast[1].Init(-1, -1);
 	bAcross = abs(sTo.x - sFrom.x) >= abs(sTo.y - sFrom.y);
 	iSteps = Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y)) * 2;
 	for (i = 1; i <= iSteps; i++)
@@ -566,10 +633,15 @@ bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 		for (iSide = -STRAIGHT_CLEAR; iSide <= STRAIGHT_CLEAR; iSide += 2 * STRAIGHT_CLEAR)
 		{
 			sFine.Init((sAt.x + (bAcross ? 0 : iSide)) / WALK_UNITS, (sAt.y + (bAcross ? iSide : 0)) / WALK_UNITS);
+			if ((sFine.x == asLast[(iSide < 0) ? 0 : 1].x) && (sFine.y == asLast[(iSide < 0) ? 0 : 1].y))
+			{
+				continue;
+			}
 			if (!CanStand(sFine) || (GetSurface(sFine.x, sFine.y) != iHigh))
 			{
 				return false;
 			}
+			asLast[(iSide < 0) ? 0 : 1] = sFine;
 		}
 	}
 	return true;

@@ -586,7 +586,10 @@ void CCityRides::MeasureFrom(SInt32Vec2 sFrom)
 {
 	SRideNear*	psNear;
 	SRideWay*	psWay;
+	int32*		piTicks;
+	size		uiStops;
 	size		ui;
+	int32		iFoot;
 	int32		iTicks;
 	int32		i;
 
@@ -595,21 +598,21 @@ void CCityRides::MeasureFrom(SInt32Vec2 sFrom)
 		return;
 	}
 	msFrom = sFrom;
-	for (ui = 0; ui < maiTicks.NumElements(); ui++)
+	piTicks = maiTicks.GetData();
+	uiStops = maiTicks.NumElements();
+	for (ui = 0; ui < uiStops; ui++)
 	{
-		*maiTicks.Get(ui) = INT32_MAX;
+		piTicks[ui] = INT32_MAX;
 	}
 	psNear = GetNear(sFrom);
 	for (i = 0; (i < RIDE_NEAREST) && (psNear[i].uiStop != CITY_NONE); i++)
 	{
 		psWay = GetWay(psNear[i].uiStop, 0);
-		for (ui = 0; ui < maiTicks.NumElements(); ui++)
+		iFoot = psNear[i].uiFar * WALK_CELL_TICKS;
+		for (ui = 0; ui < uiStops; ui++)
 		{
-			iTicks = psNear[i].uiFar * WALK_CELL_TICKS + psWay[ui].uiTicks;
-			if ((psWay[ui].uiTicks != RIDE_FAR_NONE) && (iTicks < *maiTicks.Get(ui)))
-			{
-				*maiTicks.Get(ui) = iTicks;
-			}
+			iTicks = (psWay[ui].uiTicks != RIDE_FAR_NONE) ? iFoot + psWay[ui].uiTicks : INT32_MAX;
+			piTicks[ui] = Lesser(piTicks[ui], iTicks);
 		}
 	}
 }

@@ -1661,7 +1661,6 @@ void CCityBehaviour::FindBeat(uint16 uiWho, SStepAt* psAt)
 uint32 CCityBehaviour::FindWorkOffice(uint16 uiWho)
 {
 	SRoomSpot*	psSpot;
-	uint32		uiSpot;
 	uint32		uiBest;
 	uint16		uiFar;
 	uint16		uiNearest;
@@ -1673,18 +1672,9 @@ uint32 CCityBehaviour::FindWorkOffice(uint16 uiWho)
 	}
 	uiBest = ITEM_NONE;
 	uiNearest = WORK_OFFICE_FAR + 1;
-	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	for (ui = 0; ui < msParts.pcHomes->NumOffices(); ui++)
 	{
-		if (msParts.pcHomes->GetArea(ui)->uiArea != HA_Staff)
-		{
-			continue;
-		}
-		uiSpot = msParts.pcHomes->FindTaskSpot((uint16)ui, PTA_FindWork);
-		if (uiSpot == HOME_SPOTS_NONE)
-		{
-			continue;
-		}
-		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		psSpot = msParts.pcHomes->GetSpot(msParts.pcHomes->GetOffice(ui));
 		uiFar = GetDistance(uiWho, GetPlace(uiWho), psSpot->sPlace);
 		if (uiFar < uiNearest)
 		{

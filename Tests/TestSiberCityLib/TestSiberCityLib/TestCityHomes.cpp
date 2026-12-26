@@ -633,6 +633,73 @@ void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 
 }
 
 
+//What the ground's like, looked at again each time.
+class CTestPaths : public CFootPaths
+{
+public:
+	int32	LookAtSurface(int32 x, int32 y) { return FindSurface(x, y); }
+	bool	LookAtClear(int32 x, int32 y) { return IsClear(x, y); }
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's kept of how high the ground is and where there's room to stand is
+// what's there, the first time it's asked for and after.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestGroundKept(CCityMaker* pcMaker)
+{
+	CTestPaths	cPaths;
+	SInt32Vec2	sFine;
+	SInt32Vec3	sSpot;
+	int32		iWrong;
+	int32		iVaried;
+	int32		iBlocked;
+	int32		iHigh;
+	int32		iTimes;
+	int32		x;
+	int32		y;
+	int32		i;
+	bool		bVaried;
+
+	cPaths.Init();
+	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	iWrong = 0;
+	iVaried = 0;
+	iBlocked = 0;
+	for (iTimes = 0; iTimes < 2; iTimes++)
+	{
+		for (y = 0; y < pcMaker->mcGrid.GetDepth(); y += 3)
+		{
+			for (x = y % 2; x < pcMaker->mcGrid.GetWidth(); x += 2)
+			{
+				bVaried = false;
+				iHigh = cPaths.LookAtSurface(x * PATTERN_SIZE, y * PATTERN_SIZE);
+				for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+				{
+					sFine.Init(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE);
+					iWrong += (cPaths.GetSurface(sFine.x, sFine.y) != cPaths.LookAtSurface(sFine.x, sFine.y)) ? 1 : 0;
+					iWrong += (cPaths.CanStand(sFine) != (cPaths.IsWalkable(x, y) && cPaths.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
+					bVaried = bVaried || (cPaths.LookAtSurface(sFine.x, sFine.y) != iHigh);
+					iBlocked += (cPaths.IsWalkable(x, y) && !cPaths.CanStand(sFine)) ? 1 : 0;
+				}
+				iVaried += bVaried ? 1 : 0;
+				if (cPaths.IsWalkable(x, y))
+				{
+					sSpot = cPaths.GetSpot(SInt32Vec2(x, y), SInt32Vec2(3, 5));
+					iWrong += (sSpot.z != cPaths.LookAtSurface(sSpot.x / WALK_UNITS, sSpot.y / WALK_UNITS)) ? 1 : 0;
+				}
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iVaried > 20);
+	AssertTrue(iBlocked > 100);
+	cPaths.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Where each task's done in each area is the first of its spots for it.
@@ -694,6 +761,7 @@ void TestCityHomes(void)
 	cHomes.Make(&cMaker, &cWays, &cPaths);
 
 	TestMeasured(&cPaths, &cWays, 192, 160);
+	TestGroundKept(&cMaker);
 	TestTaskSpots(&cHomes);
 	TestCityHomesSpots(&cHomes, &cWays);
 	TestCityHomesOffers(&cHomes);

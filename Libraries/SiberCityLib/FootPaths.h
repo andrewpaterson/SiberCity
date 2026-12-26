@@ -47,7 +47,8 @@ protected:
 	CArrayTemplate<uint16>		mauiFar;		//Game cells on foot from msMeasured, FOOT_FAR_NONE where there's no way.
 	SInt32Vec2					msMeasured;		//Outside the city if nothing's measured yet.
 	CArrayTemplate<uint64>		mauiStand;		//A bit for each fine cell of a game cell that someone can stand in,
-	CArrayTemplate<uint8>		mauiKnown;		//if that's been looked at.
+	CArrayTemplate<uint64>		mauiKnown;		//and one for each that's been looked at.
+	CArrayTemplate<int32>		maiHigh;		//Each game cell's surface, SURFACE_VARIES if it isn't the same all over, or SURFACE_UNKNOWN until it matters.
 
 public:
 	void		Init(void);
@@ -68,7 +69,10 @@ public:
 	bool		IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 
 protected:
+	int32		FindSurface(int32 iFineX, int32 iFineY);
+	int32		FindHigh(int32 x, int32 y);
 	bool		IsClear(int32 iFineX, int32 iFineY);
+	bool		HasRoom(int32 iFineX, int32 iFineY);
 	bool		HasSpot(int32 x, int32 y);
 	void		FindSteps(void);
 };
