@@ -147,6 +147,9 @@
     <ClCompile Include="CitySchools.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CitySights.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CitySimulation.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -417,6 +420,9 @@
       <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="CityRoutes.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CitySights.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CitySimulation.h">

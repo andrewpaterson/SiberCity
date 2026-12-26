@@ -47,7 +47,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CITY_WINDOW_PICTURES			"../../Pictures"
 #define CITY_WINDOW_KEYS_TEXT			"Drag the map, or the street with the middle button, or cursor keys: move.   Wheel, gauge, or Page Up, Page Down: levels.   F: follow who's under the pointer."
-#define CITY_WINDOW_MORE_KEYS_TEXT		"Z: size.   M: map's colours.   C: board's colours.   N: new city.   Space: stop time.   + and -: its speed."
+#define CITY_WINDOW_MORE_KEYS_TEXT		"G: go to something that's going on.   Z: size.   M: map's colours.   C: board's colours.   N: new city.   Space: stop time.   + and -: its speed."
 
 #define CITY_WINDOW_NOBODY_TEXT			"Click on someone to see what they're doing and why."
 
@@ -104,6 +104,8 @@ void CCityWindow::Init(void)
 	mbSnapshotExit = false;
 	miSnapshotTicks = -1;
 	miStartWho = -1;
+	mcSights.Init();
+	mszSight.Init();
 	mszSnapshot.Init();
 
 	PostInit();
@@ -382,6 +384,7 @@ void CCityWindow::Class(void)
 	U_Bool(mbMoved);
 	U_UInt16(muiChosen);
 	U_UInt16(muiFollowed);
+	U_String(mszSight);
 	U_Int32(miStorey);
 	U_Int32(miLevelsOutside);
 	U_Bool(mbValid);
@@ -411,6 +414,8 @@ void CCityWindow::Free(void)
 	mcStore.Kill();
 	mcMaker.Kill();
 	mszSnapshot.Kill();
+	mszSight.Kill();
+	mcSights.Kill();
 }
 
 
@@ -567,6 +572,7 @@ void CCityWindow::MakeCity(void)
 	}
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
 	mcChanges.Init(&mcMaker.mcGrid, &mcStore, &mcMaker.mcRooms);
+	mcSights.Forget();
 	Choose(BEHAVIOUR_NONE);
 	SetFollowed(BEHAVIOUR_NONE);
 	ShowStorey(-1);
@@ -707,6 +713,10 @@ void CCityWindow::ShowStatus(void)
 	{
 		szStatus.Append("street");
 	}
+	if (!mszSight.Empty())
+	{
+		szStatus.Append("   here: ")->Append(mszSight.Text());
+	}
 	szStatus.Append("   ")->Append(miLevels)->Append(" levels shown   ");
 	mpSimulation->AppendTime(&szStatus);
 	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(miSpeed)->Append(": ");
@@ -717,7 +727,10 @@ void CCityWindow::ShowStatus(void)
 		pcPeople->AppendName(&szStatus, muiFollowed);
 		szStatus.Append("   ");
 	}
-	szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumToPaint())->Append(" pictures finished");
+	if (mszSight.Empty())  //There isn't room for both.
+	{
+		szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumToPaint())->Append(" pictures finished");
+	}
 	if (mbBoard)
 	{
 		szStatus.Append("   320 by 240");
@@ -939,13 +952,14 @@ void CCityWindow::Choose(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whom the area stays with, or BEHAVIOUR_NONE.
+// Whom the area stays with, or BEHAVIOUR_NONE.  Whatever G went to isn't what's looked at any more.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::SetFollowed(uint16 uiWho)
 {
 	muiFollowed = uiWho;
 	mcMovers.SetFollowed(uiWho);
+	mszSight.Set("");
 }
 
 
@@ -976,6 +990,37 @@ void CCityWindow::FollowPointed(void)
 	uiWho = (uiWho != BEHAVIOUR_NONE) ? uiWho : muiChosen;
 	SetFollowed((uiWho != muiFollowed) ? uiWho : (uint16)BEHAVIOUR_NONE);
 	Follow();
+	ShowMovers();
+	ShowStatus();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To something that's going on, and another each time.  Whoever it's about is chosen, so that what they're up to can be
+// read, and followed, as they seldom stay where they are.  A gathering's only gone to.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::GoToSight(void)
+{
+	SCitySight	sSight;
+
+	if (!mcSights.Next(mpSimulation->GetBehaviour(), &sSight))
+	{
+		return;
+	}
+	if (sSight.uiKind < SG_Gathering)
+	{
+		Choose(sSight.uiWho);
+		SetFollowed(sSight.uiWho);
+		GoToPerson(sSight.uiWho, true);
+	}
+	else
+	{
+		SetFollowed(BEHAVIOUR_NONE);
+		GoToPlace(sSight.sPlace);
+	}
+	AppendCitySight(&mszSight, &sSight);
 	ShowMovers();
 	ShowStatus();
 }
@@ -1255,6 +1300,11 @@ bool CCityWindow::Key(const char* szName)
 	else if (StringCompare(szName, "F") == 0)
 	{
 		FollowPointed();
+		return true;
+	}
+	else if (StringCompare(szName, "G") == 0)
+	{
+		GoToSight();
 		return true;
 	}
 	else if (StringCompare(szName, "N") == 0)

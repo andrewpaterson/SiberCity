@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
+#include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PictureStore.h"
 #include "StandardLib/Object.h"
@@ -84,6 +85,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //storey they're on whenever they go into a building or up in one, until the area's moved by hand or F is pressed again.
 //They're outlined in another colour and don't become who's chosen, so one can be followed while another's read about.
 //
+//G goes to something that's going on, and to something else each time it's pressed (CCitySights).  If it's trouble,
+//whoever it's about is chosen and followed.
+//
 //Its arguments: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with; --time, "hour:minute",
 //when to begin; --pass, minutes that go by from then before anything's seen; --who, someone's number, to follow;
 //--board, SFT65 or HCP65, whose colours to begin with; --map, the number of the map's colours (ECityMapColours);
@@ -94,11 +98,12 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCityMaker					mcMaker;		//This and the store, the movers and the changes aren't objects.
+	CCityMaker					mcMaker;		//This and the store, the movers, the changes and the sights aren't objects.
 	CPictureStore				mcStore;
 	Ptr<CCitySimulation>		mpSimulation;	//NULL until there's a city.
 	CAreaMovers					mcMovers;
 	CAreaChanges					mcChanges;
+	CCitySights					mcSights;
 	Ptr<CWindow>				mpWindow;
 	Ptr<CFontColours>			mpFontColours;
 	Ptr<CWindowTheme>			mpTheme;
@@ -139,6 +144,7 @@ protected:
 	bool						mbMoved;		//And the area isn't drawn there yet.
 	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE.
 	uint16						muiFollowed;	//Whoever the area stays with, or BEHAVIOUR_NONE.
+	CChars						mszSight;		//What G last went to, until the area's moved by hand, or empty.
 	int32						miStorey;		//The one that's shown for someone or somewhere indoors, or -1.
 	int32						miLevelsOutside;	//How many are shown once it isn't.
 	bool						mbValid;
@@ -194,6 +200,7 @@ protected:
 	void	SetFollowed(uint16 uiWho);
 	void	Follow(void);
 	void	FollowPointed(void);
+	void	GoToSight(void);
 	uint16	FindPointed(void);
 	void	GoToPerson(uint16 uiWho, bool bAlways);
 	void	GoToPlace(SPlace sPlace);
