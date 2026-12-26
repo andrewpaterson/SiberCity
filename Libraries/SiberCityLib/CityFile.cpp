@@ -585,6 +585,10 @@ bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, CCityBehaviour* pcPe
 	sParts.asSections.Init();
 	sParts.auiItems.Init();
 	MakeHeader(&sParts, pcMaker);
+	if (pcPeople != NULL)
+	{
+		pcPeople->PutInRecords();
+	}
 	cPeople.Init();
 	cPeople.Make(pcMaker, pcPeople);
 	AddPatterns(&sParts, pcMaker, pcStore);

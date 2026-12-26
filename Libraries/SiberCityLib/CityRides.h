@@ -89,6 +89,7 @@ public:
 	void		Kill(void);
 
 	void		Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway);
+	CCityRailway*	GetRailway(void);
 
 	size		NumStops(void) const;
 	SRideStop*	GetStop(size uiStop);

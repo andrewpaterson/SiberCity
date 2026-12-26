@@ -1,5 +1,5 @@
-Status: in progress 2026-12-26 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine, the police on their rounds, and theft, fights and the cells, with police cars, ambulances and rubbish trucks parked where they belong (B1, B2, B4, B5, D5, L3.2, L3.5, L3.6, L4.3, L4.9); so every kind of building is done; people going over the walkways and bridges between buildings (D3), and by bus (D4) and train (D9)
-Next: what isn't tied to a kind of building: the file's layers and rent (D6, L4.7)
+Status: in progress 2026-12-26 — started on the user's word that day; done: the level gauge (A1), ground of 14 m (A2), cliff pictures (A3), the canal, railway and motorway (E1), behaviour layers 1 and 2 whole and as much of layer 3 as homes need (L1.1 to L2.4, most of L3.1 to L3.4); for homes, their rooms and what stands in them (B1 to B5); people in parts and poses, for every kind of building (C1 to C3); people living in the homes and going to work and school (L4.1 to L4.4 and L4.9 for homes, D1, D2), with babies and what's carried drawn, and people clicked on and followed (L4.6, L4.8, D8), and all of them in the city's file (L4.5); for offices, their rooms and what stands in them, and people working there (B1, B2, B4, B5, L3.2, L4.3, L4.9); for shops, food and going out, their rooms and what stands in them, who works there and who goes (B1, B2, B4, B5, L3.6, L4.3, L4.9); for works and the city's own, their rooms and what stands in them, who works there, lessons, nurseries, wards, the shrine, the police on their rounds, and theft, fights and the cells, with police cars, ambulances and rubbish trucks parked where they belong (B1, B2, B4, B5, D5, L3.2, L3.5, L3.6, L4.3, L4.9); so every kind of building is done; people going over the walkways and bridges between buildings (D3), and by bus (D4) and train (D9); and the file's layers set from what happens, with safety, illness and rent from them (D6, L4.7)
+Next: windows lit by whoever's in the room, the last of what isn't tied to a kind of building
 Waiting on the user: how to bring the look back to metallic cyberpunk (the note at the end); you have thoughts on it, and painting goes on meanwhile
 
 SiberCity Indoors, People and Behaviour Plan
@@ -344,7 +344,25 @@ when they're built is in The order:
   version 21.
 - D6. The simulation's rules, for a city that's watched and not played: what sets each of the file's layers and what it
   changes, as in layer 4 above. What the simulation keeps, the file's nine layers and the lots' and roads' fields, is
-  changed to suit when this is built.
+  changed to suit when this is built. Built 2026-12-26 (`CCityLayers`):
+  - Traffic is what's counted in each square once a minute, a vehicle as three people on foot, and what the last hours
+    had. Each vehicle, walker and bus queue is counted where it is.
+  - A fight leaves 85 of 255 in its square and a theft 60, and a third of that in those around. Half is gone in two days.
+  - Pollution is from what stands on the lots, the power stations most, then factories and the ground under the motorway,
+    and from the traffic, spread some 60 m. Those who live in the worst of it are ill four times as often as those who
+    live where it's clean.
+  - Land is worth more near a station, up to 200 m off. Rent is 70 to 130 of 100 of what the kind of home costs, by what
+    its land's worth, and is set again each week on the night before it's paid.
+  - Somebody in the street feels less safe where there's been trouble, by night, where there's no lamp and where few
+    others are about, and safer with police in the next square or nearer. Indoors they feel safe. The timid turn for
+    home first. A place's lamps are the posts and the lamps hung across it.
+  - Every building has power, water and data, and those three layers are full under them and nought elsewhere.
+  - They're in the city's file as they are at the minute it's written, with how many live and work in each square, what's
+    on each length of road, the motorway and the railway, and who's waiting at each stop and platform.
+  - In the viewer M goes on from districts and uses to traffic, pollution, crime and land value, drawn anew each hour.
+  - Measured over three days in seed 1: rent is from 70 to 125 of 100, most of it 90 to 110. After three days there's
+    been trouble in some 300 of the 5,184 squares, about 30 of them badly. By then somebody out at night is afraid
+    for about 6 minutes in 100, and by day hardly ever.
 - D7. Which classes the W65C816 needs its fine cells reduced to. It was left until the simulation was planned, and is
   worked out with F4.
 - D8. Clicking on a person in the viewer shows what they're doing and why, and the view can follow them.
@@ -557,7 +575,8 @@ Layer 4, in SiberCityLib:
 - L4.6. `CAreaMovers` draws a person from parts in a pose, and items where they lie (Part C). Built for homes: babies in
   their cots and in the arms of whoever sees to them, and food, meals, bags, rubbish, sacks and washing, in the hand or
   where they were left. They're small pictures made from models as people are, for no generations (`CPersonThings`).
-- L4.7. The file's six layers set from what happens, and rent from land value (D6).
+- L4.7. The file's six layers set from what happens, and rent from land value (D6). Built 2026-12-26: `CCityLayers` has
+  the numbers and `CityLiving.cpp` what the city does with them.
 - L4.8. Clicking and following in the viewer, with the reason shown (D8). Built: whoever's clicked on is outlined, even
   behind a wall, and under the city's line are what they're doing and why, their marks and work, and their home and
   money (`PersonReport`). F follows them, indoors too, where the storey they're on is shown.
@@ -604,7 +623,7 @@ What there is now
 - Up to 20,000 people live in the homes, walk to work in the morning and walk back later. At home or at work they
   aren't anywhere: they go in at the door and are gone until they leave.
 - Power, water, data lines, traffic, pollution, crime and land value have a layer each in the file, and nothing sets
-  them. The generator fills in people and jobs.
+  them. The generator fills in people and jobs. (All of this list is as it was on 2026-12-25, before any of the plan.)
 
 The order (you, 2026-12-25)
 --------------------------
@@ -667,13 +686,14 @@ What each is (mine, agreed by you 2026-12-25):
   level at the city's lowest ground, so the ground comes down to it on both sides and there are no locks. The railway's
   rails are 5 m up and the motorway's road 10.5 m. There are three or four stations, with a platform on each side, a
   roof on posts and stairs at both ends; two trains of three cars each way, which stop at every station and are away
-  for a while past the city's edge. The motorway has two lanes each way and eight slip roads, four at each of two streets, and some 80 vehicles on it at once, which move over to leave and wait
-  on the slip road for a gap to join. The canal has quays, railings, a footbridge half way along a long stretch, and a
-  wider basin with cranes, bollards and barges. Under the motorway are parked vehicles, stalls, shacks and containers.
+  for a while past the city's edge. The motorway has two lanes each way and eight slip roads, four at each of two
+  streets, and some 80 vehicles on it at once, which move over to leave and wait on the slip road for a gap to join. The
+  canal has quays, railings, a footbridge half way along a long stretch, and a wider basin with cranes, bollards and
+  barges. Under the motorway are parked vehicles, stalls, shacks and containers.
 - They're in the city's file, now version 13, as a section of lines and one of stations, each with room for how many
-  are waiting. People walk up the stairs and ride the trains since D9. Still to come with the people: the
-  arches have no workshops inside until B reaches them. What was painted cost 1 generation, the canal's walls; the
-  train, the water, the cranes and the barges are models or drawn by a script.
+  are waiting. People ride the trains since D9, and the arches have had workshops, garages, shrines and shops in them
+  since the works were built. What was painted cost 1 generation, the canal's walls; the train, the water, the cranes and
+  the barges are models or drawn by a script.
 - E2. The city's size will change later. It's a number in the file's header and nothing is built around it.
 - E3. Rivers, much later (you, 2026-12-25).
 

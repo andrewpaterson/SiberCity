@@ -102,8 +102,14 @@
     <ClCompile Include="CityHomes.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="CityLayers.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityLayout.cpp">
       <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="CityLiving.cpp">
+      <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityMaker.cpp">
       <Filter>Source\Building</Filter>
@@ -367,6 +373,9 @@
     </ClInclude>
     <ClInclude Include="CityHomes.h">
       <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="CityLayers.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityLayout.h">
       <Filter>Source\Layout</Filter>

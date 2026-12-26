@@ -1,0 +1,403 @@
+//////////////////////////////////////////////////////////////////////////
+//
+// ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+// 
+// Copyright (c) 2026 Andrew Paterson
+// 
+// This file is part of The Codaphela Project: Codaphela SiberCity
+// 
+// Codaphela SiberCity is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Lesser General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// 
+// Codaphela SiberCity is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Lesser General Public License for more details.
+// 
+// You should have received a copy of the GNU Lesser General Public License
+// along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+// 
+// ** ------------------------------------------------------------------------
+//
+//////////////////////////////////////////////////////////////////////////
+#include <string.h>
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityMap.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/HomeTables.h"
+#include "SiberCityLib/Props.h"
+#include "SupportLib/ImageChannel.h"
+#include "TestLib/Assert.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec2 FindSquare(CCityLayers* pcLayers, CCityLayout* pcLayout, uint8 uiLayer, bool bMost)
+{
+	SInt32Vec2	sBest;
+	SInt32Vec2	sCell;
+	int32		iBest;
+	int32		iValue;
+
+	sBest.Init(0, 0);
+	iBest = -1;
+	for (sCell.y = 0; sCell.y < pcLayout->GetDepth(); sCell.y += LAYER_CELLS)
+	{
+		for (sCell.x = 0; sCell.x < pcLayout->GetWidth(); sCell.x += LAYER_CELLS)
+		{
+			iValue = pcLayers->Get(uiLayer, sCell);
+			iValue = bMost ? iValue : 255 - iValue;
+			if (iValue > iBest)
+			{
+				iBest = iValue;
+				sBest = sCell;
+			}
+		}
+	}
+	return sBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsNearUse(CCityLayout* pcLayout, SInt32Vec2 sSquare, ELotUse eUse)
+{
+	SLayoutCell*	psCell;
+	int32			x;
+	int32			y;
+
+	for (y = -LAYER_CELLS; y < 2 * LAYER_CELLS; y++)
+	{
+		for (x = -LAYER_CELLS; x < 2 * LAYER_CELLS; x++)
+		{
+			psCell = pcLayout->GetCell(sSquare.x + x, sSquare.y + y);
+			if ((psCell != NULL) && (psCell->uiLot != CITY_NONE) && (pcLayout->GetLots()->Get(psCell->uiLot)->eUse == eUse))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The air's worst by the works or the motorway, and land's worth more by a station than where that is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAirAndLand(CCityMaker* pcCity)
+{
+	CCityLayers		cLayers;
+	SLayoutStation*	psStation;
+	SInt32Vec2		sFoul;
+	SInt32Vec2		sStation;
+
+	cLayers.Init();
+	cLayers.Make(pcCity);
+	sFoul = FindSquare(&cLayers, &pcCity->mcLayout, CITY_LAYER_POLLUTION, true);
+	AssertTrue(cLayers.Get(CITY_LAYER_POLLUTION, sFoul) > 150);
+	AssertTrue(IsNearUse(&pcCity->mcLayout, sFoul, LU_PowerStation) || IsNearUse(&pcCity->mcLayout, sFoul, LU_Factory) || IsNearUse(&pcCity->mcLayout, sFoul, LU_Undercroft));
+	AssertTrue(cLayers.Get(CITY_LAYER_POLLUTION, FindSquare(&cLayers, &pcCity->mcLayout, CITY_LAYER_POLLUTION, false)) < 40);
+	AssertTrue(cLayers.GetRentPart(sFoul) < RENT_AS_LISTED);
+
+	AssertTrue(pcCity->mcLayout.GetStations()->NumElements() > 0);
+	psStation = pcCity->mcLayout.GetStations()->Get(0);
+	sStation.Init((psStation->cRect.GetLeft() + psStation->cRect.GetRight()) / 2, (psStation->cRect.GetTop() + psStation->cRect.GetBottom()) / 2);
+	AssertTrue(cLayers.Get(CITY_LAYER_LAND_VALUE, sStation) > cLayers.Get(CITY_LAYER_LAND_VALUE, sFoul));
+	AssertInt(0, cLayers.Get(CITY_LAYER_CRIME, sStation));
+
+	//Outside the city it's as at its edge.
+	AssertInt(cLayers.Get(CITY_LAYER_POLLUTION, SInt32Vec2(0, 0)), cLayers.Get(CITY_LAYER_POLLUTION, SInt32Vec2(-20, -1)));
+	cLayers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's counted moves a square's traffic towards it, and the air follows.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCounting(CCityMaker* pcCity)
+{
+	CCityLayers	cLayers;
+	SInt32Vec2	sQuiet;
+	int32		iHour;
+	int32		iMinute;
+	int32		iFoul;
+
+	cLayers.Init();
+	cLayers.Make(pcCity);
+	sQuiet = FindSquare(&cLayers, &pcCity->mcLayout, CITY_LAYER_TRAFFIC, false);
+	iFoul = cLayers.Get(CITY_LAYER_POLLUTION, sQuiet);
+	AssertInt(0, cLayers.Get(CITY_LAYER_TRAFFIC, sQuiet));
+	for (iHour = 0; iHour < 20; iHour++)
+	{
+		for (iMinute = 0; iMinute < 60; iMinute++)
+		{
+			cLayers.StartMinute();
+			cLayers.AddVehicle(sQuiet);
+			cLayers.AddPerson(sQuiet, false);
+		}
+		cLayers.PassHour();
+	}
+	AssertTrue(cLayers.Get(CITY_LAYER_TRAFFIC, sQuiet) > 230);
+	AssertTrue(cLayers.Get(CITY_LAYER_POLLUTION, sQuiet) > iFoul);
+	for (iHour = 0; iHour < 30; iHour++)
+	{
+		cLayers.PassHour();
+	}
+	AssertTrue(cLayers.Get(CITY_LAYER_TRAFFIC, sQuiet) < 4);
+	cLayers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Trouble's known of where it was and beside it, brings what the land's worth down, and is forgotten.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCrime(CCityMaker* pcCity)
+{
+	CCityLayers	cLayers;
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sBeside;
+	SInt32Vec2	sFar;
+	int32		iWorth;
+	int32		i;
+
+	cLayers.Init();
+	cLayers.Make(pcCity);
+	sPlace.Init(100, 100);
+	sBeside.Init(100 + LAYER_CELLS, 100);
+	sFar.Init(100 + 2 * LAYER_CELLS, 100);
+	iWorth = cLayers.Get(CITY_LAYER_LAND_VALUE, sPlace);
+	cLayers.AddCrime(sPlace, 90);
+	AssertInt(90, cLayers.Get(CITY_LAYER_CRIME, sPlace));
+	AssertInt(30, cLayers.Get(CITY_LAYER_CRIME, sBeside));
+	AssertInt(0, cLayers.Get(CITY_LAYER_CRIME, sFar));
+	for (i = 0; i < 5; i++)
+	{
+		cLayers.AddCrime(sPlace, 90);
+	}
+	AssertInt(255, cLayers.Get(CITY_LAYER_CRIME, sPlace));
+	cLayers.PassHour();
+	AssertTrue(cLayers.Get(CITY_LAYER_LAND_VALUE, sPlace) < iWorth);
+	for (i = 0; i < 48; i++)
+	{
+		cLayers.PassHour();
+	}
+	AssertTrue((cLayers.Get(CITY_LAYER_CRIME, sPlace) > 90) && (cLayers.Get(CITY_LAYER_CRIME, sPlace) < 140));
+	for (i = 0; i < 24 * 30; i++)
+	{
+		cLayers.PassHour();
+	}
+	AssertInt(0, cLayers.Get(CITY_LAYER_CRIME, sPlace));
+
+	//At a corner of the city it's the same square on three sides, and is only counted once.
+	cLayers.AddCrime(SInt32Vec2(0, 0), 90);
+	AssertInt(90, cLayers.Get(CITY_LAYER_CRIME, SInt32Vec2(0, 0)));
+	AssertInt(30, cLayers.Get(CITY_LAYER_CRIME, SInt32Vec2(LAYER_CELLS, LAYER_CELLS)));
+	cLayers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSafety(CCityMaker* pcCity)
+{
+	CCityLayers	cLayers;
+	SCityProp*	psProp;
+	SInt32Vec2	sCell;
+	SInt32Vec2	sLamp;
+	int32		iUnlit;
+	int32		i;
+
+	cLayers.Init();
+	cLayers.Make(pcCity);
+	sLamp.Init(-1, -1);
+	for (sCell.y = 0; (sLamp.x < 0) && (sCell.y < pcCity->mcLayout.GetDepth()); sCell.y++)
+	{
+		for (sCell.x = 0; (sLamp.x < 0) && (sCell.x < pcCity->mcLayout.GetWidth()); sCell.x++)
+		{
+			for (i = (int32)pcCity->mcGrid.GetProps(sCell.x, sCell.y, &psProp); i > 0; i--, psProp++)
+			{
+				sLamp = (psProp->uiProp == PR_LampPost) ? sCell : sLamp;
+			}
+		}
+	}
+	AssertTrue(sLamp.x >= 0);
+	AssertInt(255, cLayers.GetSafety(sLamp, false));
+	iUnlit = 255;
+	for (sCell.y = 0; sCell.y < pcCity->mcLayout.GetDepth(); sCell.y += LAYER_CELLS)
+	{
+		for (sCell.x = 0; sCell.x < pcCity->mcLayout.GetWidth(); sCell.x += LAYER_CELLS)
+		{
+			iUnlit = Lesser(iUnlit, (int32)cLayers.GetSafety(sCell, true));
+		}
+	}
+	AssertTrue(iUnlit < cLayers.GetSafety(sLamp, true));
+
+	//Others about make it safer, trouble doesn't, and police more than either.
+	i = cLayers.GetSafety(sLamp, true);
+	cLayers.StartMinute();
+	for (iUnlit = 0; iUnlit < 6; iUnlit++)
+	{
+		cLayers.AddPerson(sLamp, false);
+	}
+	AssertTrue(cLayers.GetSafety(sLamp, true) > i);
+	cLayers.StartMinute();
+	AssertInt(i, cLayers.GetSafety(sLamp, true));
+	cLayers.AddCrime(sLamp, 200);
+	AssertTrue(cLayers.GetSafety(sLamp, true) < i - 80);
+	i = cLayers.GetSafety(sLamp, true);
+	cLayers.AddPerson(SInt32Vec2(sLamp.x + ((sLamp.x > 100) ? -LAYER_CELLS : LAYER_CELLS), sLamp.y), true);
+	AssertTrue(cLayers.GetSafety(sLamp, true) > i + 50);
+	cLayers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With people in it: rents follow the land, and what goes in the city's file is what's there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLivedIn(CCityMaker* pcCity)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityRecords*			pcRecords;
+	SHomeArea*				psArea;
+	Ptr<CImage>				pMap;
+	SInt32Vec2				sCell;
+	uint32					uiPeople;
+	uint32					uiJobs;
+	uint32					uiVehicles;
+	uint32					uiOnRoads;
+	uint16					ui;
+	uint16					uiWho;
+	int32					iLeast;
+	int32					iMost;
+	int32					iPart;
+	int32					i;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcCity, 7 * 60 + 30, 3000);
+	pcPeople = pSimulation->GetBehaviour();
+	iLeast = 1000;
+	iMost = 0;
+	for (ui = 0; ui < pSimulation->GetHomes()->NumDwellings(); ui++)
+	{
+		psArea = pSimulation->GetHomes()->GetArea(ui);
+		if (gasHomeTerms[psArea->uiKind].uiRent == 0)
+		{
+			AssertInt(0, pcPeople->GetHouseholds()->GetDwelling(ui)->uiRent);
+			continue;
+		}
+		iPart = pcPeople->GetHouseholds()->GetDwelling(ui)->uiRent * 100 / (gasHomeTerms[psArea->uiKind].uiRent * (gasHomeTerms[psArea->uiKind].bEachBed ? psArea->uiBeds : 1));
+		iLeast = Lesser(iLeast, iPart);
+		iMost = Greater(iMost, iPart);
+	}
+	AssertTrue((iLeast >= 68) && (iLeast < 98));
+	AssertTrue((iMost <= 131) && (iMost > 102));
+
+	for (i = 0; i < 20 * 40; i++)
+	{
+		pSimulation->Tick();
+	}
+	pcPeople->PutInRecords();
+	pcRecords = &pcCity->mcRecords;
+	uiPeople = 0;
+	uiJobs = 0;
+	for (sCell.y = 0; sCell.y < pcCity->mcLayout.GetDepth(); sCell.y += LAYER_CELLS)
+	{
+		for (sCell.x = 0; sCell.x < pcCity->mcLayout.GetWidth(); sCell.x += LAYER_CELLS)
+		{
+			uiPeople += pcRecords->GetLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y);
+			uiJobs += pcRecords->GetLayer(CITY_LAYER_JOBS, sCell.x, sCell.y);
+			AssertInt(pcPeople->GetLayers()->Get(CITY_LAYER_POLLUTION, sCell), pcRecords->GetLayer(CITY_LAYER_POLLUTION, sCell.x, sCell.y));
+		}
+	}
+	AssertTrue((uiPeople > pcPeople->NumWhos() / 2u) && (uiPeople <= pcPeople->NumWhos()));
+	AssertTrue((uiJobs > 100) && (uiJobs < uiPeople));
+
+	uiVehicles = 0;
+	for (i = 0; i < (int32)pSimulation->GetTraffic()->NumVehicles(); i++)
+	{
+		uiVehicles += (pSimulation->GetTraffic()->GetVehicle(i)->uiLane != CITY_NONE) ? 1 : 0;
+	}
+	uiOnRoads = 0;
+	for (i = 0; i < (int32)pcCity->mcRoads.NumEdges(); i++)
+	{
+		uiOnRoads += pcCity->mcRoads.GetEdge(i)->auiTraffic[0] + pcCity->mcRoads.GetEdge(i)->auiTraffic[1];
+	}
+	AssertTrue((uiOnRoads > uiVehicles / 2) && (uiOnRoads <= uiVehicles));
+
+	uiPeople = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		uiPeople += (pcPeople->GetWalkers()->Get(uiWho)->uiLeg == WK_AtStop) ? 1 : 0;
+	}
+	for (i = 0; i < (int32)pcCity->mcBuses.NumStops(); i++)
+	{
+		uiPeople -= pcCity->mcBuses.GetStop(i)->uiWaiting;
+	}
+	for (i = 0; i < (int32)pcRecords->GetStations()->NumElements(); i++)
+	{
+		uiPeople -= pcRecords->GetStations()->Get(i)->auiWaiting[0] + pcRecords->GetStations()->Get(i)->auiWaiting[1];
+	}
+	AssertInt(0, uiPeople);
+
+	//Every building's served.
+	for (i = 0; i < (int32)pcRecords->NumLots(); i++)
+	{
+		AssertTrue((pcRecords->GetLot(i)->uiServices != 0) == (pcRecords->GetLot(i)->uiStoreys != 0));
+	}
+
+	//Each of the map's colourings is another picture.
+	for (i = CMC_Traffic; i < CMC_Max; i++)
+	{
+		pMap = DrawCityMap(&pcCity->mcLayout, (ECityMapColours)i, 1, LT_Transient, pcPeople->GetLayers());
+		AssertTrue(memcmp(pMap->GetData(), DrawCityMap(&pcCity->mcLayout, CMC_Use, 1, LT_Transient)->GetData(), (size)pMap->GetWidth() * pMap->GetHeight() * sizeof(ARGB32)) != 0);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLayers(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+
+	cMaker.Init();
+	cMaker.Make(4, 320, 320);
+	TestAirAndLand(&cMaker);
+	TestCounting(&cMaker);
+	TestCrime(&cMaker);
+	TestSafety(&cMaker);
+	TestLivedIn(&cMaker);
+	cMaker.Kill();
+
+	ImageChannelDescriptorKill();
+	ObjectsKill(false);
+	TestStatistics();
+}
+

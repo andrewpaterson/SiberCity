@@ -99,6 +99,40 @@ void CCityRecords::Make(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CG
 	mauiLayers.AddNum((size)CITY_LAYERS * GetLayerSectors((uint16)pcLayout->GetWidth(), (uint16)pcLayout->GetDepth()) * CITY_SECTOR_BYTES);
 	memset(mauiLayers.GetData(), 0, mauiLayers.NumElements());
 	MakePeopleLayers(pcLayout, pcBuildings);
+	MakeServices();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every building has power, water and data, and so has the ground under it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRecords::MakeServices(void)
+{
+	SCityLot*	psLot;
+	size		ui;
+	int32		x;
+	int32		y;
+
+	for (ui = 0; ui < masLots.NumElements(); ui++)
+	{
+		psLot = masLots.Get(ui);
+		if (psLot->uiStoreys == 0)
+		{
+			continue;
+		}
+		psLot->uiServices = CITY_SERVICE_POWER | CITY_SERVICE_WATER | CITY_SERVICE_DATA;
+		for (y = psLot->uiY; y < psLot->uiY + psLot->uiDepth; y++)
+		{
+			for (x = psLot->uiX; x < psLot->uiX + psLot->uiWidth; x++)
+			{
+				SetLayer(CITY_LAYER_POWER, x, y, 255);
+				SetLayer(CITY_LAYER_WATER, x, y, 255);
+				SetLayer(CITY_LAYER_DATA, x, y, 255);
+			}
+		}
+	}
 }
 
 
@@ -312,14 +346,23 @@ uint16 CCityRecords::FindLot(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The layer's value for a game cell.
+// Where the layer's byte for a game cell's square is.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityRecords::GetLayer(uint8 uiLayer, int32 x, int32 y)
+size CCityRecords::FindLayerByte(uint8 uiLayer, int32 x, int32 y)
 {
 	size	uiLayerBytes;
 
 	uiLayerBytes = (size)GetLayerSectors((uint16)(msLayerSize.x << LAYER_SHIFT), (uint16)(msLayerSize.y << LAYER_SHIFT)) * CITY_SECTOR_BYTES;
-	return *mauiLayers.Get(uiLayer * uiLayerBytes + (size)(y >> LAYER_SHIFT) * msLayerSize.x + (x >> LAYER_SHIFT));
+	return uiLayer * uiLayerBytes + (size)(y >> LAYER_SHIFT) * msLayerSize.x + (x >> LAYER_SHIFT);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The layer's value for a game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityRecords::GetLayer(uint8 uiLayer, int32 x, int32 y) { return *mauiLayers.Get(FindLayerByte(uiLayer, x, y)); }
+void CCityRecords::SetLayer(uint8 uiLayer, int32 x, int32 y, uint8 uiValue) { *mauiLayers.Get(FindLayerByte(uiLayer, x, y)) = uiValue; }
 

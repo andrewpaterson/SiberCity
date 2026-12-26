@@ -216,7 +216,9 @@ Part C: what stands on the lots, each planned when reached
   that go evenly into a sector, so one can be changed on the card by writing the sector it's in (`CCityRecords`,
   `CRoadGraph`; the structs are in CityFormat.h). What the generator doesn't know is 0, for the simulation to fill.
 - Layers: a byte for each 8 by 8 game cells (14 m), 72 by 72 of them, for power, water, data lines, traffic, pollution,
-  crime, land value, people and jobs. The generator fills in people and jobs, from the buildings' floors.
+  crime, land value, people and jobs. The generator fills in people and jobs, from the buildings' floors, and power,
+  water and data where there are buildings. The rest, and who really lives and works there, is set when a city with
+  people in it is written (IndoorsPeopleAndBehaviourPlan.txt, D6).
 - Lots: 32 bytes each: where it is, its use, storeys, front and ground, the pavement at its door and which length of
   road that's on, how many can live and work there, then who does, its services and condition. A list for each region
   says which lots are in it, so a place's lot is found without a map of them.

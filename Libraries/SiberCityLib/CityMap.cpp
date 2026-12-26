@@ -60,6 +60,32 @@ static const SMapColour	gasLineColours[] =
 };
 
 
+const char* const	gaszMapColourNames[CMC_Max] =
+{
+	"districts",
+	"uses",
+	"traffic",
+	"pollution",
+	"crime",
+	"land value",
+};
+
+
+//At its most, and which of the file's layers it is.
+static const struct
+{
+	SMapColour	sColour;
+	uint8		uiLayer;
+}
+gasLayerColours[] =
+{
+	{{255,	176,	64},	CITY_LAYER_TRAFFIC},
+	{{176,	220,	72},	CITY_LAYER_POLLUTION},
+	{{255,	72,		64},	CITY_LAYER_CRIME},
+	{{88,	232,	236},	CITY_LAYER_LAND_VALUE},
+};
+
+
 static const SMapColour	gasUseColours[] =
 {
 	{92,	84,		72},	//Vacant.
@@ -190,9 +216,24 @@ ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Dark where there's none of it, and darker still on what isn't a lot.
 //
 //////////////////////////////////////////////////////////////////////////
-Ptr<CImage> DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 iScale, ELifetime eLifetime)
+static ARGB32 GetLayerColour(CCityLayout* pcLayout, CCityLayers* pcLayers, int32 x, int32 y, ECityMapColours eColours)
+{
+	int32	iPercent;
+
+	iPercent = 12 + pcLayers->Get(gasLayerColours[eColours - CMC_Traffic].uiLayer, SInt32Vec2(x, y)) * 88 / 255;
+	iPercent = (pcLayout->GetGround(x, y) == CG_Lot) ? iPercent : iPercent * 5 / 8;
+	return ScaleMapColour(&gasLayerColours[eColours - CMC_Traffic].sColour, iPercent);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CImage> DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 iScale, ELifetime eLifetime, CCityLayers* pcLayers)
 {
 	Ptr<CImage>		pImage;
 	ARGB32*			psPixels;
@@ -209,7 +250,7 @@ Ptr<CImage> DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 i
 	{
 		for (x = 0; x < iWidth; x++)
 		{
-			psPixels[(size)y * iWidth + x] = GetCityMapColour(pcLayout, x / iScale, y / iScale, eColours);
+			psPixels[(size)y * iWidth + x] = (eColours >= CMC_Traffic) ? GetLayerColour(pcLayout, pcLayers, x / iScale, y / iScale, eColours) : GetCityMapColour(pcLayout, x / iScale, y / iScale, eColours);
 		}
 	}
 	pImage->Changed();

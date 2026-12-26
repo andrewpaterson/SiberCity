@@ -75,6 +75,9 @@
     <ClCompile Include="TestCityHomes.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityLayers.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityLayout.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>

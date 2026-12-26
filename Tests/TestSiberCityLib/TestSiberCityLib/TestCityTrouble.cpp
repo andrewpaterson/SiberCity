@@ -27,10 +27,30 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define TROUBLE_THEFTS		40
 #define TROUBLE_WAIT		(12 * 60)	//Minutes.
+#define TROUBLE_FAR			80			//Game cells: further than that and nobody tells the police of it.
 
 
-/** Somebody robs whom the city finds for them, and whoever sees it is near and is neither of them.  Returns how many tried. **/
-static int32 RobSome(CCityBehaviour* pcPeople)
+/** The first police station's front door. **/
+static SInt32Vec2 FindStation(CCityMaker* pcMaker)
+{
+	SCityLot*	psLot;
+	size		ui;
+
+	for (ui = 0; ui < pcMaker->mcRecords.NumLots(); ui++)
+	{
+		psLot = pcMaker->mcRecords.GetLot(ui);
+		if (psLot->uiUse == LU_Police)
+		{
+			return SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY);
+		}
+	}
+	return SInt32Vec2(-1, -1);
+}
+
+
+/** Somebody near the police station robs whom the city finds for them, and whoever sees it is near and is neither of them.  Returns how many
+    tried. **/
+static int32 RobSome(CCityBehaviour* pcPeople, SInt32Vec2 sStation)
 {
 	SWant		sWant;
 	SInt32Vec2	sCell;
@@ -49,6 +69,11 @@ static int32 RobSome(CCityBehaviour* pcPeople)
 		{
 			continue;
 		}
+		sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
+		if (abs(sCell.x - sStation.x) + abs(sCell.y - sStation.y) > TROUBLE_FAR)
+		{
+			continue;
+		}
 		uiFrom = pcPeople->FindVictim(uiWho);
 		if (uiFrom == BEHAVIOUR_NONE)
 		{
@@ -57,7 +82,6 @@ static int32 RobSome(CCityBehaviour* pcPeople)
 		uiWitness = pcPeople->FindWitness(uiWho, uiFrom);
 		iWrong += ((uiWitness == uiWho) || (uiWitness == uiFrom)) ? 1 : 0;
 		iWrong += ((uiFrom == uiWho) || (pcPeople->GetPerson(uiFrom)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold) || pcPeople->IsHome(uiFrom)) ? 1 : 0;
-		sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
 		sOther = GetPlaceCell(pcPeople->GetPlace(uiFrom));
 		iWrong += ((abs(sCell.x - sOther.x) > 8) || (abs(sCell.y - sOther.y) > 8)) ? 1 : 0;
 		sWant.Init(PTA_Steal, 200, ITEM_NONE, BL_Reaction, PDU_Chance, uiFrom);
@@ -79,6 +103,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	CCityHomes*				pcHomes;
 	SPersonShown			sShown;
 	CChars					szText;
+	SInt32Vec2				sStation;
 	SPlace					sPlace;
 	SPlace					sCell;
 	uint32					uiSpot;
@@ -92,7 +117,9 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 14 * 60, 20000, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	pcHomes = pSimulation->GetHomes();
-	AssertTrue(RobSome(pcPeople) > 5);
+	sStation = FindStation(pcMaker);
+	AssertTrue(sStation.x >= 0);
+	AssertTrue(RobSome(pcPeople, sStation) > 5);
 
 	uiMost = 0;
 	uiHeld = BEHAVIOUR_NONE;
@@ -100,7 +127,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	{
 		if ((iMinute % 60 == 0) && (iMinute > 0))
 		{
-			RobSome(pcPeople);
+			RobSome(pcPeople, sStation);
 		}
 		for (i = 0; i < TICKS_IN_MINUTE; i++)
 		{

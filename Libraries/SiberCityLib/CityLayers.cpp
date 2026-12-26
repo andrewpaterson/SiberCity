@@ -1,0 +1,583 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include <string.h>
+#include "BaseLib/IntegerHelper.h"
+#include "CityLayers.h"
+#include "CityMaker.h"
+#include "Props.h"
+
+
+#define PASSING_VEHICLE		3		//Of a vehicle or someone on foot that's in a square at the minute, in an hour's 60 of them.
+#define PASSING_PERSON		1
+#define TRAFFIC_ARTERIAL	3		//What each game cell of a road is reckoned to have before any's been counted.
+#define TRAFFIC_STREET		1
+#define TRAFFIC_KEEPS		3		//Of four parts of what a square's traffic was, how many an hour leaves.
+#define CRIME_PARTS			128
+#define CRIME_NEAR			3		//In the squares around where it happened it's one part in this of what it is there.
+#define CRIME_FADES			64		//One part in this goes each hour: half of it in two days.
+#define POLLUTION_TRAFFIC	3		//One part in this of a square's traffic is as bad as so much from works.
+#define POLLUTION_REACH		2		//Squares each way that it's spread over, twice.
+#define POLLUTION_HOW		3		//Times what's left once it's spread.
+#define STATION_NEAR		14		//Squares that a station's worth something for,
+#define STATION_WORTH		70		//and how much beside it.
+#define LAND_WORTH			150		//Clean, quiet and far from any station.
+#define RENT_LEAST			70		//Of RENT_AS_LISTED: for land that's worth nothing,
+#define RENT_RANGE			60		//and what the best adds to that.
+#define SAFE_DARK			30		//What's taken off by night,
+#define SAFE_NO_LAMP		30		//where there's no lamp either,
+#define SAFE_ALONE			15		//and with nobody else about.
+#define SAFE_POLICE			70		//What police in sight put back.
+#define SAFE_COMPANY		4		//People.
+
+
+//How much a square that's all one kind of lot fouls the air.
+static const struct
+{
+	uint8	uiUse;
+	uint8	uiHow;
+}
+gasLotWorks[] =
+{
+	{LU_PowerStation,	255},
+	{LU_Factory,		170},
+	{LU_Warehouse,		50},
+	{LU_Undercroft,		110},	//The motorway's over it.
+	{LU_Slip,			90},
+	{LU_Arch,			40},
+	{LU_DataHall,		25},
+	{LU_CarPark,		25},
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::Init(void)
+{
+	msSize.Init(0, 0);
+	mauiPassing.Init();
+	mauiOut.Init();
+	mauiWatched.Init();
+	mauiTraffic.Init();
+	mauiCrime.Init();
+	mauiPollution.Init();
+	mauiLandValue.Init();
+	mauiWorks.Init();
+	mauiStations.Init();
+	mauiLamps.Init();
+	mauiSpread.Init();
+	mauiLine.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::Kill(void)
+{
+	mauiLine.Kill();
+	mauiSpread.Kill();
+	mauiLamps.Kill();
+	mauiStations.Kill();
+	mauiWorks.Kill();
+	mauiLandValue.Kill();
+	mauiPollution.Kill();
+	mauiCrime.Kill();
+	mauiTraffic.Kill();
+	mauiWatched.Kill();
+	mauiOut.Kill();
+	mauiPassing.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One for each square, all 0.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class M>
+void CCityLayers::AddSquares(CArrayTemplate<M>* paDest)
+{
+	paDest->ReInit();
+	paDest->AddNum((size)msSize.x * msSize.y);
+	paDest->Zero();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its traffic is what its roads would have, and there's been no trouble yet, unless what was counted has been loaded.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::Make(CCityMaker* pcCity)
+{
+	size	uiSquares;
+	bool	bLoaded;
+
+	msSize.Init(pcCity->mcLayout.GetWidth() >> LAYER_SHIFT, pcCity->mcLayout.GetDepth() >> LAYER_SHIFT);
+	uiSquares = (size)msSize.x * msSize.y;
+	bLoaded = mauiTraffic.NumElements() == uiSquares;
+	if (!bLoaded)
+	{
+		AddSquares(&mauiPassing);
+		AddSquares(&mauiOut);
+		AddSquares(&mauiWatched);
+		AddSquares(&mauiTraffic);
+		AddSquares(&mauiCrime);
+		AddSquares(&mauiPollution);
+		AddSquares(&mauiLandValue);
+		MakeTraffic(pcCity);
+	}
+	AddSquares(&mauiWorks);
+	AddSquares(&mauiStations);
+	AddSquares(&mauiLamps);
+	AddSquares(&mauiSpread);
+	mauiLine.ReInit();
+	mauiLine.AddNum(Greater(msSize.x, msSize.y));
+	MakeWorks(pcCity);
+	MakeStations(pcCity);
+	MakeLamps(pcCity);
+	if (!bLoaded)
+	{
+		SetPollution();
+		SetLandValue();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What changes.  Make has the rest from the city.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityLayers::Save(CObjectWriter* pcFile)
+{
+	ReturnOnFalse(mauiPassing.Write(pcFile));
+	ReturnOnFalse(mauiOut.Write(pcFile));
+	ReturnOnFalse(mauiWatched.Write(pcFile));
+	ReturnOnFalse(mauiTraffic.Write(pcFile));
+	ReturnOnFalse(mauiCrime.Write(pcFile));
+	ReturnOnFalse(mauiPollution.Write(pcFile));
+	return mauiLandValue.Write(pcFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Before Make.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityLayers::Load(CObjectReader* pcFile)
+{
+	ReturnOnFalse(mauiPassing.Read(pcFile));
+	ReturnOnFalse(mauiOut.Read(pcFile));
+	ReturnOnFalse(mauiWatched.Read(pcFile));
+	ReturnOnFalse(mauiTraffic.Read(pcFile));
+	ReturnOnFalse(mauiCrime.Read(pcFile));
+	ReturnOnFalse(mauiPollution.Read(pcFile));
+	return mauiLandValue.Read(pcFile);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The square a game cell's in, or the nearest to it if it's outside the city.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityLayers::GetSquare(SInt32Vec2 sCell)
+{
+	int32	x;
+	int32	y;
+
+	x = Lesser(Greater(sCell.x, 0) >> LAYER_SHIFT, msSize.x - 1);
+	y = Lesser(Greater(sCell.y, 0) >> LAYER_SHIFT, msSize.y - 1);
+	return (size)y * msSize.x + x;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::MakeWorks(CCityMaker* pcCity)
+{
+	CArrayTemplate<uint32>	auiHow;
+	uint16					uiLot;
+	size					uiUse;
+	size					ui;
+	int32					x;
+	int32					y;
+
+	auiHow.Init();
+	auiHow.AddNum(mauiWorks.NumElements());
+	auiHow.Zero();
+	for (y = 0; y < pcCity->mcLayout.GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->mcLayout.GetWidth(); x++)
+		{
+			uiLot = pcCity->mcLayout.GetCell(x, y)->uiLot;
+			for (uiUse = 0; (uiLot != CITY_NONE) && (uiUse < sizeof(gasLotWorks) / sizeof(gasLotWorks[0])); uiUse++)
+			{
+				if (pcCity->mcLayout.GetLots()->Get(uiLot)->eUse == gasLotWorks[uiUse].uiUse)
+				{
+					*auiHow.Get(GetSquare(SInt32Vec2(x, y))) += gasLotWorks[uiUse].uiHow;
+				}
+			}
+		}
+	}
+	for (ui = 0; ui < auiHow.NumElements(); ui++)
+	{
+		*mauiWorks.Get(ui) = (uint8)(*auiHow.Get(ui) / (LAYER_CELLS * LAYER_CELLS));
+	}
+	auiHow.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::MakeTraffic(CCityMaker* pcCity)
+{
+	uint8*	puiTraffic;
+	uint8	uiGround;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pcCity->mcLayout.GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->mcLayout.GetWidth(); x++)
+		{
+			uiGround = (uint8)pcCity->mcLayout.GetGround(x, y);
+			puiTraffic = mauiTraffic.Get(GetSquare(SInt32Vec2(x, y)));
+			if (uiGround == CG_Arterial)
+			{
+				*puiTraffic = (uint8)Lesser(*puiTraffic + TRAFFIC_ARTERIAL, 255);
+			}
+			else if (uiGround == CG_Street)
+			{
+				*puiTraffic = (uint8)Lesser(*puiTraffic + TRAFFIC_STREET, 255);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::MakeStations(CCityMaker* pcCity)
+{
+	SLayoutStation*	psStation;
+	uint8*			puiWorth;
+	size			ui;
+	int32			iFar;
+	int32			x;
+	int32			y;
+
+	for (ui = 0; ui < pcCity->mcLayout.GetStations()->NumElements(); ui++)
+	{
+		psStation = pcCity->mcLayout.GetStations()->Get(ui);
+		for (y = 0; y < msSize.y; y++)
+		{
+			for (x = 0; x < msSize.x; x++)
+			{
+				iFar = abs(x - ((psStation->cRect.GetLeft() + psStation->cRect.GetRight()) >> (LAYER_SHIFT + 1))) + abs(y - ((psStation->cRect.GetTop() + psStation->cRect.GetBottom()) >> (LAYER_SHIFT + 1)));
+				puiWorth = mauiStations.Get((size)y * msSize.x + x);
+				*puiWorth = (uint8)Greater((int32)*puiWorth, (STATION_NEAR - iFar) * STATION_WORTH / STATION_NEAR);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A street's lit by a lamp in the next square too.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::MakeLamps(CCityMaker* pcCity)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		x;
+	int32		y;
+	int32		iX;
+	int32		iY;
+
+	for (y = 0; y < pcCity->mcLayout.GetDepth(); y++)
+	{
+		for (x = 0; x < pcCity->mcLayout.GetWidth(); x++)
+		{
+			for (uiProps = pcCity->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if ((psProp->uiProp != PR_LampPost) && (psProp->uiProp != PR_LampsAcross))
+				{
+					continue;
+				}
+				for (iY = -LAYER_CELLS / 2; iY <= LAYER_CELLS / 2; iY += LAYER_CELLS)
+				{
+					for (iX = -LAYER_CELLS / 2; iX <= LAYER_CELLS / 2; iX += LAYER_CELLS)
+					{
+						*mauiLamps.Get(GetSquare(SInt32Vec2(x + iX, y + iY))) = 1;
+					}
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What goes on from here is counted anew.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::StartMinute(void)
+{
+	mauiOut.Zero();
+	mauiWatched.Zero();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::AddVehicle(SInt32Vec2 sCell)
+{
+	uint16*	puiPassing;
+
+	puiPassing = mauiPassing.Get(GetSquare(sCell));
+	*puiPassing = (uint16)Lesser(*puiPassing + PASSING_VEHICLE, 0xffff);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone who's out in the street.  Police are seen from the squares round theirs too.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::AddPerson(SInt32Vec2 sCell, bool bPolice)
+{
+	uint16*	puiPassing;
+	uint8*	puiOut;
+	int32	iX;
+	int32	iY;
+
+	puiPassing = mauiPassing.Get(GetSquare(sCell));
+	*puiPassing = (uint16)Lesser(*puiPassing + PASSING_PERSON, 0xffff);
+	puiOut = mauiOut.Get(GetSquare(sCell));
+	*puiOut = (uint8)Lesser(*puiOut + 1, 255);
+	for (iY = -LAYER_CELLS; bPolice && (iY <= LAYER_CELLS); iY += LAYER_CELLS)
+	{
+		for (iX = -LAYER_CELLS; iX <= LAYER_CELLS; iX += LAYER_CELLS)
+		{
+			*mauiWatched.Get(GetSquare(SInt32Vec2(sCell.x + iX, sCell.y + iY))) = 1;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iHow of 255 where it happened, and less of it around there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::AddCrime(SInt32Vec2 sCell, int32 iHow)
+{
+	SInt32Vec2	sNear;
+	uint16*		puiCrime;
+	int32		iX;
+	int32		iY;
+
+	for (iY = -1; iY <= 1; iY++)
+	{
+		for (iX = -1; iX <= 1; iX++)
+		{
+			sNear.Init((sCell.x >> LAYER_SHIFT) + iX, (sCell.y >> LAYER_SHIFT) + iY);
+			if ((sNear.x >= 0) && (sNear.y >= 0) && (sNear.x < msSize.x) && (sNear.y < msSize.y))
+			{
+				puiCrime = mauiCrime.Get((size)sNear.y * msSize.x + sNear.x);
+				*puiCrime = (uint16)Lesser(*puiCrime + iHow * CRIME_PARTS / (((iX == 0) && (iY == 0)) ? 1 : CRIME_NEAR), 255 * CRIME_PARTS);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The hour's traffic is what was counted in it with some of what there was before, trouble fades, and all that comes of the
+// two is worked out.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::PassHour(void)
+{
+	uint8*	puiTraffic;
+	uint16*	puiCrime;
+	size	ui;
+
+	for (ui = 0; ui < mauiPassing.NumElements(); ui++)
+	{
+		puiTraffic = mauiTraffic.Get(ui);
+		*puiTraffic = (uint8)((*puiTraffic * TRAFFIC_KEEPS + Lesser((int32)*mauiPassing.Get(ui), 255) * (4 - TRAFFIC_KEEPS) + 2) >> 2);
+		puiCrime = mauiCrime.Get(ui);
+		*puiCrime = (uint16)(*puiCrime - (*puiCrime + CRIME_FADES - 1) / CRIME_FADES);
+	}
+	mauiPassing.Zero();
+	SetPollution();
+	SetLandValue();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each of a line of squares gets the mean of those near it along the line, POLLUTION_REACH each way.  Beyond the city's
+// edge it's as it is at it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::Spread(int32 iStep, size uiLine, size uiLines, size uiAlong)
+{
+	size	uiFirst;
+	size	uiAt;
+	size	ui;
+	int32	iSum;
+	int32	i;
+
+	for (ui = 0; ui < uiLines; ui++)
+	{
+		uiFirst = ui * uiLine;
+		for (uiAt = 0; uiAt < uiAlong; uiAt++)
+		{
+			*mauiLine.Get(uiAt) = *mauiSpread.Get(uiFirst + uiAt * iStep);
+		}
+		for (uiAt = 0; uiAt < uiAlong; uiAt++)
+		{
+			iSum = 0;
+			for (i = -POLLUTION_REACH; i <= POLLUTION_REACH; i++)
+			{
+				iSum += *mauiLine.Get(Lesser(Greater((int32)uiAt + i, 0), (int32)uiAlong - 1));
+			}
+			*mauiSpread.Get(uiFirst + uiAt * iStep) = (uint16)(iSum / (2 * POLLUTION_REACH + 1));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From the works and the traffic, and it spreads to the squares round them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::SetPollution(void)
+{
+	size	ui;
+	int32	i;
+
+	for (ui = 0; ui < mauiSpread.NumElements(); ui++)
+	{
+		*mauiSpread.Get(ui) = (uint16)((*mauiWorks.Get(ui) + *mauiTraffic.Get(ui) / POLLUTION_TRAFFIC) * 64);
+	}
+	for (i = 0; i < 2; i++)
+	{
+		Spread(1, msSize.x, msSize.y, msSize.x);
+		Spread(msSize.x, 1, msSize.x, msSize.y);
+	}
+	for (ui = 0; ui < mauiSpread.NumElements(); ui++)
+	{
+		*mauiPollution.Get(ui) = (uint8)Lesser(*mauiSpread.Get(ui) * POLLUTION_HOW / 64, 255);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The cleaner and the quieter the more, and near a station more again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityLayers::SetLandValue(void)
+{
+	size	ui;
+	int32	iWorth;
+
+	for (ui = 0; ui < mauiLandValue.NumElements(); ui++)
+	{
+		iWorth = LAND_WORTH + *mauiStations.Get(ui) - *mauiPollution.Get(ui) / 2 - *mauiCrime.Get(ui) / (2 * CRIME_PARTS);
+		*mauiLandValue.Get(ui) = (uint8)Lesser(Greater(iWorth, 0), 255);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Any of the four that are worked out here, 0 for the rest.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityLayers::Get(uint8 uiLayer, SInt32Vec2 sCell)
+{
+	size	uiSquare;
+
+	uiSquare = GetSquare(sCell);
+	switch (uiLayer)
+	{
+	case CITY_LAYER_TRAFFIC:	return *mauiTraffic.Get(uiSquare);
+	case CITY_LAYER_CRIME:		return (uint8)(*mauiCrime.Get(uiSquare) / CRIME_PARTS);
+	case CITY_LAYER_POLLUTION:	return *mauiPollution.Get(uiSquare);
+	case CITY_LAYER_LAND_VALUE:	return *mauiLandValue.Get(uiSquare);
+	default:					return 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of RENT_AS_LISTED, what a home there costs.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityLayers::GetRentPart(SInt32Vec2 sCell) { return RENT_LEAST + *mauiLandValue.Get(GetSquare(sCell)) * RENT_RANGE / 255; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How safe someone feels out in the street there, 255 for as safe as can be: by what's happened there lately, the dark, the
+// lamps, who else is about and whether there are police.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityLayers::GetSafety(SInt32Vec2 sCell, bool bDark)
+{
+	size	uiSquare;
+	int32	iSafe;
+
+	uiSquare = GetSquare(sCell);
+	iSafe = 255 - *mauiCrime.Get(uiSquare) / (2 * CRIME_PARTS);
+	if (bDark)
+	{
+		iSafe -= SAFE_DARK + ((*mauiLamps.Get(uiSquare) == 0) ? SAFE_NO_LAMP : 0) + ((*mauiOut.Get(uiSquare) < SAFE_COMPANY) ? SAFE_ALONE : 0);
+	}
+	iSafe += (*mauiWatched.Get(uiSquare) != 0) ? SAFE_POLICE : 0;
+	return (uint8)Lesser(Greater(iSafe, 0), 255);
+}
+

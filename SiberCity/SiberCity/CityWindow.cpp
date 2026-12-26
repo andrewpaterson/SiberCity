@@ -84,7 +84,8 @@ void CCityWindow::Init(void)
 	miSpeed = 1;
 	miBehind = 0;
 	muiSeed = 1;
-	mbUses = false;
+	meMapColours = CMC_District;
+	miMapHour = -1;
 	mbBoard = false;
 	meColours = BD_Max;
 	mbStopped = false;
@@ -150,6 +151,10 @@ void CCityWindow::ReadArguments(int argc, char* argv[])
 			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_BOARD) == 0)
 			{
 				meColours = (strcmp(szValue, "SFT65") == 0) ? BD_SFT65 : ((strcmp(szValue, "HCP65") == 0) ? BD_HCP65 : BD_Max);
+			}
+			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_MAP) == 0)
+			{
+				meMapColours = (ECityMapColours)Greater(0, Lesser(atoi(szValue), CMC_Max - 1));
 			}
 			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_SNAPSHOT) == 0)
 			{
@@ -334,7 +339,8 @@ void CCityWindow::Class(void)
 	U_Int32(miSpeed);
 	U_Int32(miBehind);
 	U_UInt32(muiSeed);
-	U_Bool(mbUses);
+	U_Enum(meMapColours);
+	U_Int32(miMapHour);
 	U_Bool(mbBoard);
 	U_Enum(meColours);
 	U_Bool(mbStopped);
@@ -477,6 +483,10 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 		}
 		if (mpSimulation->GetMinute() != iMinute)
 		{
+			if ((meMapColours >= CMC_Traffic) && (mpSimulation->GetMinute() / 60 != miMapHour))
+			{
+				MarkMap();
+			}
 			ShowStatus();
 		}
 	}
@@ -589,7 +599,8 @@ void CCityWindow::MarkMap(void)
 	int32		x;
 	int32		y;
 
-	pMarked = DrawCityMap(&mcMaker.mcLayout, mbUses ? CMC_Use : CMC_District, 1, LT_Transient);
+	pMarked = DrawCityMap(&mcMaker.mcLayout, meMapColours, 1, LT_Transient, mpSimulation->GetBehaviour()->GetLayers());
+	miMapHour = mpSimulation->GetMinute() / 60;
 	psPixels = (ARGB32*)pMarked->GetData();
 	iWidth = (int32)pMarked->GetWidth();
 	iHeight = (int32)pMarked->GetHeight();
@@ -632,7 +643,7 @@ void CCityWindow::ShowStatus(void)
 	{
 		szStatus.Append("street");
 	}
-	szStatus.Append("   ")->Append(miLevels)->Append(" levels shown   ");
+	szStatus.Append("   ")->Append(miLevels)->Append(" levels shown   map of ")->Append(gaszMapColourNames[meMapColours])->Append("   ");
 	mpSimulation->AppendTime(&szStatus);
 	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(miSpeed)->Append(": ");
 	szStatus.Append((uint64)pcPeople->NumWhos())->Append(" people, ")->Append((uint64)pcPeople->NumOut())->Append(" on their way, ")->Append((uint64)pcPeople->NumAtPosts())->Append(" at work or school, ")->Append((uint64)pcPeople->NumAsleep())->Append(" asleep   ");
@@ -1004,7 +1015,7 @@ bool CCityWindow::Key(const char* szName)
 	}
 	else if (StringCompare(szName, "M") == 0)
 	{
-		mbUses = !mbUses;
+		meMapColours = (ECityMapColours)((meMapColours + 1) % CMC_Max);
 		msMarked.Init(-1, -1);
 	}
 	else if (StringCompare(szName, "C") == 0)

@@ -41,7 +41,19 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::NextMinute(void)
 {
+	if ((muiDay % DAYS_IN_WEEK == DAYS_IN_WEEK - 1) && (muiMinute == MINUTES_IN_DAY - 1))
+	{
+		SetRents();		//They're paid the day after.
+	}
 	CPersonWorld::NextMinute();
+	if (!mbRunningUp)
+	{
+		CountPassing();
+		if (muiMinute % 60 == 0)
+		{
+			mcLayers.PassHour();
+		}
+	}
 	FindOpen();
 }
 

@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonWorld.h"
 #include "BaseLib/Chars.h"
 #include "CityHomes.h"
+#include "CityLayers.h"
 #include "CityPeopleFormat.h"
 #include "CityWalkers.h"
 #include "PeoplePlan.h"
@@ -106,6 +107,7 @@ DESTRUCTABLE(CCityBehaviour);
 protected:
 	SCityParts						msParts;
 	CCityWalkers					mcWalkers;
+	CCityLayers						mcLayers;
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint32>			mauiBeds;		//The spot each sleeps at, the same.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
@@ -135,6 +137,8 @@ public:
 	size				NumLyingShown(void);
 	SItemShown*			GetLyingShown(size ui);
 	CCityWalkers*		GetWalkers(void);
+	CCityLayers*		GetLayers(void);
+	void				PutInRecords(void);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
 	SHomeHolders*		GetHolders(uint16 uiDwelling);
@@ -149,6 +153,9 @@ public:
 	SPlace				GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll) override;
 	bool				FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt) override;
 	bool				IsHome(uint16 uiWho) override;
+	uint8				GetPlaceSafety(uint16 uiWho) override;
+	uint8				GetDaysWell(uint16 uiWho) override;
+	void				TroubleAt(SPlace sPlace, uint8 uiKind) override;
 	void				LookAround(uint16 uiWho, CChooser* pcChooser) override;
 	uint16				GetPrice(uint32 uiOffer) override;
 	bool				IsServed(uint16 uiWho) override;
@@ -174,6 +181,15 @@ public:
 protected:
 	void				SetParts(const SCityParts* psParts);
 	void				AddDwellings(void);
+	SInt32Vec2			GetDwellingCell(uint16 uiDwelling);
+	void				SetRents(void);
+	bool				IsInStreet(uint16 uiWho);
+	bool				IsOnBeat(uint16 uiWho);
+	void				CountPassing(void);
+	void				PutPeopleInRecords(void);
+	void				PutTrafficInRecords(void);
+	void				CountOnLine(uint8 uiKind, uint8 uiSide);
+	void				PutWaitingInRecords(void);
 	void				AddPeople(CPeoplePlan* pcPlan);
 	uint16				GetNearInNumber(uint16 uiWho, int16 iFar);
 	void				AddTies(CPeoplePlan* pcPlan);

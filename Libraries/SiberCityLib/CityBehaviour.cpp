@@ -76,6 +76,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	CPersonWorld::Init(uiPeople, psParts->pcCity->muiSeed, (uint16)psParts->pcHomes->NumDwellings(), pItems, pOffers);
 	mpStepper = pStepper;
 	mcWalkers.Init();
+	mcLayers.Init();
 	masLooks.Init();
 	mauiBeds.Init();
 	masHolders.Init();
@@ -109,6 +110,7 @@ void CCityBehaviour::Class(void)
 
 	U_Unknown(SCityParts, msParts);
 	U_Unknown(CCityWalkers, mcWalkers);
+	U_Unknown(CCityLayers, mcLayers);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint32>, mauiBeds);
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
@@ -138,6 +140,7 @@ void CCityBehaviour::Free(void)
 	masHolders.Kill();
 	mauiBeds.Kill();
 	masLooks.Kill();
+	mcLayers.Kill();
 	mcWalkers.Kill();
 	CPersonWorld::Free();
 }
@@ -155,7 +158,8 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mauiBeds.Write(pcFile));
 	ReturnOnFalse(masHolders.Write(pcFile));
 	ReturnOnFalse(mauiPostSpots.Write(pcFile));
-	return mauiLonger.Write(pcFile);
+	ReturnOnFalse(mauiLonger.Write(pcFile));
+	return mcLayers.Save(pcFile);
 }
 
 
@@ -167,6 +171,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 bool CCityBehaviour::Load(CObjectReader* pcFile)
 {
 	mcWalkers.Init();
+	mcLayers.Init();
 	mauiArrived.Init();
 	masLying.Init();
 	mauiOpen.Init();
@@ -175,7 +180,8 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mauiBeds.Read(pcFile));
 	ReturnOnFalse(masHolders.Read(pcFile));
 	ReturnOnFalse(mauiPostSpots.Read(pcFile));
-	return mauiLonger.Read(pcFile);
+	ReturnOnFalse(mauiLonger.Read(pcFile));
+	return mcLayers.Load(pcFile);
 }
 
 
@@ -205,6 +211,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 void CCityBehaviour::SetParts(const SCityParts* psParts)
 {
 	msParts = *psParts;
+	mcLayers.Make(msParts.pcCity);
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
 }
 
@@ -216,6 +223,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
+CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
@@ -267,7 +275,6 @@ void CCityBehaviour::AddDwellings(void)
 		psTerms = &gasHomeTerms[psArea->uiKind];
 		psDwelling = mpHouseholds->GetDwelling(ui);
 		psDwelling->uiRung = psTerms->uiRung;
-		psDwelling->uiRent = (uint16)(psTerms->uiRent * (psTerms->bEachBed ? psArea->uiBeds : 1));
 		psDwelling->uiBeds = (uint8)(psArea->uiBeds + psArea->uiCots);
 		sHolders.uiLarder = ITEM_NONE;
 		sHolders.uiBin = ITEM_NONE;
@@ -282,6 +289,7 @@ void CCityBehaviour::AddDwellings(void)
 		}
 		masHolders.Add(&sHolders);
 	}
+	SetRents();
 }
 
 

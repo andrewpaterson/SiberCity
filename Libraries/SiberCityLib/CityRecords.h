@@ -56,6 +56,7 @@ public:
 	SCityLot*	GetLot(size uiLot);
 	uint16		FindLot(int32 x, int32 y);
 	uint8		GetLayer(uint8 uiLayer, int32 x, int32 y);
+	void		SetLayer(uint8 uiLayer, int32 x, int32 y, uint8 uiValue);
 
 	CArrayTemplate<SCityLot>*	GetLots(void);
 	CArrayTemplate<uint16>*		GetRegionLots(void);
@@ -65,6 +66,8 @@ public:
 	CArrayTemplate<SCityStation>*	GetStations(void);
 
 protected:
+	size		FindLayerByte(uint8 uiLayer, int32 x, int32 y);
+	void		MakeServices(void);
 	void		MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CRoadGraph* pcRoads);
 	void		MakeRegionLots(CCityLayout* pcLayout);
 	void		MakeLines(CCityLayout* pcLayout);

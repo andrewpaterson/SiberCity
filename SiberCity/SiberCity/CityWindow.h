@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PictureStore.h"
 #include "StandardLib/Object.h"
@@ -59,6 +60,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_ARGUMENT_PASS		"--pass"		//Minutes that go by from then before anything's seen.
 #define CITY_WINDOW_ARGUMENT_WHO		"--who"			//The number of someone to follow.
 #define CITY_WINDOW_ARGUMENT_BOARD		"--board"		//SFT65 or HCP65: whose colours to begin with.
+#define CITY_WINDOW_ARGUMENT_MAP		"--map"			//The number of the map's colours to begin with (ECityMapColours).
 #define CITY_WINDOW_ARGUMENT_SNAPSHOT	"--snapshot"	//A file the window is saved to as a PNG.
 #define CITY_WINDOW_ARGUMENT_EXIT		"--exit"		//The window closes once the snapshot is saved.
 
@@ -79,9 +81,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //Its arguments: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with; --time, "hour:minute",
 //when to begin; --pass, minutes that go by from then before anything's seen; --who, someone's number, to follow;
-//--board, SFT65 or HCP65, whose colours to begin with; --snapshot <file> saves the window as a PNG there, and --exit
-//then closes it, which is how it's looked at on the reference screen (SiberCityRef).  The finished pictures are read
-//from Pictures in the repository.
+//--board, SFT65 or HCP65, whose colours to begin with; --map, the number of the map's colours (ECityMapColours);
+//--snapshot <file> saves the window as a PNG there, and --exit then closes it, which is how it's looked at on the
+//reference screen (SiberCityRef).  The finished pictures are read from Pictures in the repository.
 class CCityWindow : public CObject
 {
 CONSTRUCTABLE(CCityWindow);
@@ -120,7 +122,8 @@ protected:
 	int32						miSpeed;		//Times the speed people walk at.
 	int32						miBehind;		//Milliseconds the city's time is behind the window's.
 	uint32						muiSeed;
-	bool						mbUses;			//The map's colours are the lots' uses.
+	ECityMapColours				meMapColours;
+	int32						miMapHour;		//When the map was last drawn.
 	bool						mbBoard;		//The area is the size of the HCP65's screen.
 	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.

@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Pointer.h"
 #include "SupportLib/ColourARGB32.h"
 #include "SupportLib/Image.h"
+#include "CityLayers.h"
 #include "CityLayout.h"
 
 
@@ -30,13 +31,22 @@ enum ECityMapColours
 {
 	CMC_District,
 	CMC_Use,
+	CMC_Traffic,		//This and the rest are one of the simulation's layers.
+	CMC_Pollution,
+	CMC_Crime,
+	CMC_LandValue,
+
+	CMC_Max,
 };
 
 
 //The layout seen from above, iScale pixels to a game cell and north at the top.  Roads are greys, people's crossings
 //lighter; a lot has the colour of its district or its use, brighter the higher it's built, and a darker line round it.
-Ptr<CImage>	DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 iScale, ELifetime eLifetime);
+//With pcLayers, a layer's square is the brighter the more there is, and the roads show through.
+Ptr<CImage>	DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 iScale, ELifetime eLifetime, CCityLayers* pcLayers = NULL);
 ARGB32		GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours);
+
+extern const char* const	gaszMapColourNames[CMC_Max];
 
 
 #endif // __CITY_MAP_H__
