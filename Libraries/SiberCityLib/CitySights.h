@@ -47,7 +47,8 @@ enum ECitySight
 	SG_EatingOut,
 	SG_Shopping,
 	SG_Queue,
-	SG_Waiting,
+	SG_BusQueue,
+	SG_Platform,
 	SG_Ward,
 	SG_Working,
 	SG_School,
@@ -60,6 +61,7 @@ struct SCitySight
 {
 	uint32	uiWhere;	//Who it's about, or for a gathering its room, or past those the block of the streets it's in.
 	SPlace	sPlace;
+	int32	iRaised;	//Levels over the ground that they are, if they're on a platform.
 	int32	iWorth;		//The more, the better to see.
 	uint16	uiWho;		//One of those there.
 	uint16	uiMany;
@@ -76,8 +78,9 @@ struct SSightSeen
 };
 
 
-//Where in a city there's something going on, for whoever watches it.  Next goes from one to another: trouble before
-//anything else, then where the most people are together, with something of another kind next where it can be.
+//Where in a city there's something going on, for whoever watches it.  Next goes from one to another: trouble that's
+//happening before anything else, then trouble that's coming and wherever the most people are together, with something of
+//another kind next where it can be.
 class CCitySights
 {
 protected:

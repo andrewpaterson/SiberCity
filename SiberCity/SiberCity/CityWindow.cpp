@@ -998,12 +998,14 @@ void CCityWindow::FollowPointed(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // To something that's going on, and another each time.  Whoever it's about is chosen, so that what they're up to can be
-// read, and followed, as they seldom stay where they are.  A gathering's only gone to.
+// read, and followed, as they seldom stay where they are.  A gathering's only gone to.  In the street the buildings are cut
+// off at the ground, or at a platform for those on it, as they'd be in the way.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::GoToSight(void)
 {
 	SCitySight	sSight;
+	SInt32Vec3	sPoint;
 
 	if (!mcSights.Next(mpSimulation->GetBehaviour(), &sSight))
 	{
@@ -1013,14 +1015,26 @@ void CCityWindow::GoToSight(void)
 	{
 		Choose(sSight.uiWho);
 		SetFollowed(sSight.uiWho);
+		AppendCitySight(&mszSight, &sSight);
 		GoToPerson(sSight.uiWho, true);
 	}
 	else
 	{
 		SetFollowed(BEHAVIOUR_NONE);
+		AppendCitySight(&mszSight, &sSight);
 		GoToPlace(sSight.sPlace);
+		if ((sSight.uiKind == SG_Platform) || (sSight.uiKind == SG_BusQueue))
+		{
+			sPoint = mpSimulation->GetBehaviour()->GetWalkers()->Get(sSight.uiWho)->sPlace;
+			ShowStorey(sSight.iRaised / LEVELS_IN_STOREY);
+			SetLevels(sSight.iRaised + 1);  //A platform may be half a storey up.
+			GoToPoint(sPoint);
+		}
+		else if (miStorey < 0)
+		{
+			ShowStorey(0);
+		}
 	}
-	AppendCitySight(&mszSight, &sSight);
 	ShowMovers();
 	ShowStatus();
 }
@@ -1059,12 +1073,14 @@ void CCityWindow::GoToPerson(uint16 uiWho, bool bAlways)
 	SPersonShown	sPerson;
 	SInt32Vec2		sPlace;
 	SInt32Vec2		sMiddle;
+	bool			bCut;		//In the street too, so that no building's in the way of what G went to.
 
 	pcPeople = mpSimulation->GetBehaviour();
 	if (pcPeople->GetShown(uiWho, &sPerson))
 	{
 		sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
-		ShowStorey((mpSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE) ? sPerson.iStorey : -1);
+		bCut = !mszSight.Empty() && !sPerson.bRaised;
+		ShowStorey((bCut || (mpSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : -1);
 		GoToPoint(sPerson.sPlace);
 		return;
 	}

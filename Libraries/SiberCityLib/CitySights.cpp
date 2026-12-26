@@ -27,14 +27,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define SIGHT_BLOCK			16		//Game cells: how far those in the street may be from each other to be together.
 #define SIGHT_MOST_COUNTED	12		//People.  More of them are no better.
-#define SIGHT_SEEN_COSTS	30		//What a gathering's worth goes down by for each of its kind that's been seen lately.
-#define SIGHT_COMING_COSTS	50		//What trouble's does while it's still to happen.
+#define SIGHT_SEEN_COSTS	30		//What something's worth goes down by for each of its kind that's been seen lately.
 
 
 struct SSightKind
 {
 	const char*	szName;
-	const char*	szComing;	//Before it happens.
+	const char*	szComing;	//Before it happens, and
+	int32		iComing;	//what it's worth then: about as much as a gathering, as it may be long in coming.
 	int32		iWorth;
 	int32		iEach;		//More, for each person there.
 };
@@ -42,24 +42,25 @@ struct SSightKind
 
 static const SSightKind		gasSightKinds[SG_Max] =
 {
-	{"a fight",						"someone going to pick a fight",	1000,	0},
-	{"an arrest",					"the police after someone",			900,	0},
-	{"a theft",						"someone out to steal",				800,	0},
-	{"someone being taken in",		"someone being taken in",			700,	0},
-	{"dancing",						NULL,	20,	10},
-	{"singing",						NULL,	20,	10},
-	{"playing cards",				NULL,	20,	8},
-	{"playing the machines",		NULL,	15,	7},
-	{"drinking",					NULL,	10,	7},
-	{"hanging about",				NULL,	15,	6},
-	{"at prayer",					NULL,	10,	6},
-	{"eating out",					NULL,	5,	5},
-	{"shopping",					NULL,	0,	5},
-	{"looking for work",			NULL,	5,	4},
-	{"waiting for a bus or a train",	NULL,	5,	4},
-	{"in hospital",					NULL,	5,	3},
-	{"at work",						NULL,	0,	2},
-	{"at school",					NULL,	0,	2},
+	{"a fight",						"someone going to pick a fight",	130,	1000,	0},
+	{"an arrest",					"the police after someone",			140,	900,	0},
+	{"a theft",						"someone out to steal",				100,	800,	0},
+	{"someone being taken in",		"someone being taken in",			120,	0,		0},
+	{"dancing",						NULL,	0,		20,	10},
+	{"singing",						NULL,	0,		20,	10},
+	{"playing cards",				NULL,	0,		20,	8},
+	{"playing the machines",		NULL,	0,		15,	7},
+	{"drinking",					NULL,	0,		10,	7},
+	{"hanging about",				NULL,	0,		15,	6},
+	{"at prayer",					NULL,	0,		10,	6},
+	{"eating out",					NULL,	0,		5,	5},
+	{"shopping",					NULL,	0,		0,	5},
+	{"looking for work",			NULL,	0,		5,	4},
+	{"waiting for a bus",			NULL,	0,		5,	4},
+	{"waiting for a train",			NULL,	0,		0,	2},	//There's often a roof in the way of a platform.
+	{"in hospital",					NULL,	0,		5,	3},
+	{"at work",						NULL,	0,		0,	2},
+	{"at school",					NULL,	0,		0,	2},
 };
 
 
@@ -68,7 +69,7 @@ struct SSightCount
 {
 	int32	x;			//Of all of them added together, in fine cells.
 	int32	y;
-	uint16	uiWho;		//The first.
+	uint16	uiWho;		//The first, or the highest on a platform.
 	uint16	uiMany;
 };
 
@@ -122,7 +123,8 @@ static void AddTrouble(CCityBehaviour* pcPeople, uint16 uiWho, ECitySight eKind,
 		return;
 	}
 	sSight.uiWhere = uiWho;
-	sSight.iWorth = gasSightKinds[eKind].iWorth - (sSight.bComing ? SIGHT_COMING_COSTS : 0);
+	sSight.iRaised = 0;
+	sSight.iWorth = sSight.bComing ? gasSightKinds[eKind].iComing : gasSightKinds[eKind].iWorth;
 	sSight.uiWho = uiWho;
 	sSight.uiMany = 1;
 	sSight.uiKind = (uint8)eKind;
@@ -132,8 +134,23 @@ static void AddTrouble(CCityBehaviour* pcPeople, uint16 uiWho, ECitySight eKind,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In the middle of them, if that's in the same room, or else where the
-// first of them is.
+// Where somebody is, but for whoever's waiting for a bus or a train, who's
+// wherever they're standing and not where they'd set off from.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPlace GetSightPlace(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = pcPeople->GetWalkers()->Get(uiWho);
+	return (psWalker->uiLeg == WK_AtStop) ? MakeCityPlace(SInt32Vec2(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS), 0) : pcPeople->GetPlace(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the middle of them, if they're in a room and that's in it too, or else
+// where the first of them is.
 //
 //////////////////////////////////////////////////////////////////////////
 static void AddGathering(CCityBehaviour* pcPeople, SSightCount* psCount, ECitySight eKind, uint32 uiWhere, CArrayTemplate<SCitySight>* pasDest)
@@ -141,13 +158,20 @@ static void AddGathering(CCityBehaviour* pcPeople, SSightCount* psCount, ECitySi
 	SCitySight		sSight;
 	CIndoorWays*	pcWays;
 	SPlace			sMiddle;
+	SInt32Vec2		sCell;
 
 	pcWays = pcPeople->GetParts()->pcWays;
-	sSight.sPlace = (eKind == SG_Waiting) ? pcPeople->GetWalkers()->GetPlace(psCount->uiWho) : pcPeople->GetPlace(psCount->uiWho);
+	sSight.sPlace = GetSightPlace(pcPeople, psCount->uiWho);
 	sMiddle = MakeCityPlace(SInt32Vec2(psCount->x / psCount->uiMany, psCount->y / psCount->uiMany), GetPlaceStorey(sSight.sPlace));
-	if (pcWays->GetRoomAt(sMiddle) == pcWays->GetRoomAt(sSight.sPlace))
+	if ((pcWays->GetRoomAt(sSight.sPlace) != CITY_NONE) && (pcWays->GetRoomAt(sMiddle) == pcWays->GetRoomAt(sSight.sPlace)))
 	{
 		sSight.sPlace = sMiddle;
+	}
+	sSight.iRaised = 0;
+	if (eKind == SG_Platform)
+	{
+		sCell = GetPlaceCell(sSight.sPlace);
+		sSight.iRaised = pcPeople->GetWalkers()->Get(psCount->uiWho)->sPlace.z / WALK_UNITS / PATTERN_SIZE - pcPeople->GetParts()->pcCity->mcGrid.GetGroundLevel(sCell.x, sCell.y);
 	}
 	sSight.uiWhere = uiWhere;
 	sSight.iWorth = gasSightKinds[eKind].iWorth + Lesser((int32)psCount->uiMany, SIGHT_MOST_COUNTED) * gasSightKinds[eKind].iEach;
@@ -198,11 +222,10 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 			AddTrouble(pcPeople, uiWho, eKind, pasDest);
 			continue;
 		}
-		sPlace = pcPeople->GetPlace(uiWho);
+		sPlace = GetSightPlace(pcPeople, uiWho);
 		if (pcWalkers->IsWalking(uiWho))
 		{
-			eKind = (pcWalkers->Get(uiWho)->uiLeg == WK_AtStop) ? SG_Waiting : SG_Max;
-			sPlace = pcWalkers->GetPlace(uiWho);
+			eKind = (pcWalkers->Get(uiWho)->uiLeg != WK_AtStop) ? SG_Max : (pcWalkers->IsAboard(uiWho) ? SG_Platform : SG_BusQueue);
 		}
 		if ((eKind == SG_Max) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
 		{
@@ -210,10 +233,13 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 		}
 		sCell = GetPlaceCell(sPlace);
 		sFine = GetPlaceFine(sPlace);
-		uiRoom = pcPeople->GetParts()->pcWays->GetRoomAt(sPlace);
+		uiRoom = ((eKind != SG_BusQueue) && (eKind != SG_Platform)) ? pcPeople->GetParts()->pcWays->GetRoomAt(sPlace) : (uint16)CITY_NONE;
 		uiWhere = (uiRoom != CITY_NONE) ? uiRoom : (uiRooms + (uint32)(sCell.y / SIGHT_BLOCK) * uiAcross + (uint32)(sCell.x / SIGHT_BLOCK));
 		psCount = asCounts.Get((size)uiWhere * (SG_Max - SG_Gathering) + (eKind - SG_Gathering));
-		psCount->uiWho = (psCount->uiMany == 0) ? uiWho : psCount->uiWho;
+		if ((psCount->uiMany == 0) || ((eKind == SG_Platform) && (pcWalkers->Get(uiWho)->sPlace.z > pcWalkers->Get(psCount->uiWho)->sPlace.z)))
+		{
+			psCount->uiWho = uiWho;  //Not one who's still on the way up.
+		}
 		psCount->uiMany++;
 		psCount->x += sFine.x;
 		psCount->y += sFine.y;
@@ -296,7 +322,7 @@ bool CCitySights::Next(CCityBehaviour* pcPeople, SCitySight* psDest)
 		for (ui = 0; ui < asSights.NumElements(); ui++)
 		{
 			psSight = asSights.Get(ui);
-			iWorth = psSight->iWorth - ((psSight->uiKind >= SG_Gathering) ? CountSeen(psSight->uiKind) * SIGHT_SEEN_COSTS : 0);
+			iWorth = psSight->iWorth - CountSeen(psSight->uiKind) * SIGHT_SEEN_COSTS;
 			if (!IsSeen(psSight) && (!bFound || (iWorth > iBest)))
 			{
 				*psDest = *psSight;

@@ -583,6 +583,9 @@ Layer 4, in SiberCityLib:
   that the view goes to (you, 2026-12-26). F follows whoever's under the pointer, or whoever's chosen if nobody is,
   indoors too, where the storey they're on is shown. Whoever's followed needn't be who's chosen (you, 2026-12-26):
   they're outlined in cyan and the chosen in yellow. The picture shows whoever's washing in what they'd wear at home.
+  G goes to something that's going on, and to something else each time (you, 2026-12-26; `CCitySights`): a fight, a theft
+  or an arrest that's happening, then trouble that's brewing and wherever people are together, such as a club, a bar or
+  an arcade. Whoever trouble's about is chosen and followed, and in the street the buildings are cut off at the ground.
 
 Each of these steps is tested on Windows and Linux, built for the W65C816 with hcp65build, looked at in the city where
 there's something to see, and committed. Layer 1 is built whole, L1.1 to L1.9; the rest come as homes need them, then

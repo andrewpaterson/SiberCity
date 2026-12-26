@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "ProceduralLib/PersonTasks.h"
+#include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PersonReport.h"
 #include "StandardLib/Objects.h"
@@ -27,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define TROUBLE_THEFTS		40
 #define TROUBLE_WAIT		(12 * 60)	//Minutes.
+#define SIGHTS_MOST			500
 #define TROUBLE_FAR			80			//Game cells: further than that and nobody tells the police of it.
 
 
@@ -166,6 +168,92 @@ static void TestCityThefts(CCityMaker* pcMaker)
 }
 
 
+/** Of an evening there's something to see: whoever's there is there and doing it, trouble that's happening comes first, and nothing's gone to
+    twice until all of it's been seen. **/
+static void TestCitySights(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>		pSimulation;
+	CCityBehaviour*				pcPeople;
+	CCitySights					cSights;
+	CArrayTemplate<SCitySight>	asAll;
+	SCitySight					sFirst;
+	SCitySight					sSight;
+	SCitySight*					psSight;
+	CChars						szText;
+	size						ui;
+	int32						iBest;
+	int32						iWrong;
+	int32						iKinds;
+	int32						iAgain;
+	int32						i;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60);
+	pcPeople = pSimulation->GetBehaviour();
+	for (i = 0; i < 90 * SIMULATION_TICKS_IN_MINUTE; i++)
+	{
+		pSimulation->Tick();
+	}
+
+	asAll.Init();
+	FindCitySights(pcPeople, &asAll);
+	AssertTrue(asAll.NumElements() > 5);
+	iBest = 0;
+	iWrong = 0;
+	iKinds = 0;
+	for (ui = 0; ui < asAll.NumElements(); ui++)
+	{
+		psSight = asAll.Get(ui);
+		iBest = Greater(iBest, psSight->iWorth);
+		iKinds |= 1 << psSight->uiKind;
+		iWrong += (GetPlaceStorey(psSight->sPlace) == CITY_PLACE_INSIDE) ? 1 : 0;
+		if (psSight->uiKind < SG_Gathering)
+		{
+			iWrong += ((psSight->uiMany != 1) || (psSight->bComing != pcPeople->GetWalkers()->IsWalking(psSight->uiWho))) ? 1 : 0;
+			continue;
+		}
+		iWrong += (psSight->uiMany < SIGHT_PEOPLE_LEAST) ? 1 : 0;
+		iWrong += ((psSight->uiKind == SG_Platform) != (psSight->iRaised > 0)) ? 1 : 0;
+		if ((psSight->uiKind != SG_BusQueue) && (psSight->uiKind != SG_Platform))
+		{
+			iWrong += (pcPeople->GetParts()->pcWays->GetRoomAt(psSight->sPlace) != pcPeople->GetParts()->pcWays->GetRoomAt(pcPeople->GetPlace(psSight->uiWho))) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue((iKinds & (iKinds - 1)) != 0);
+
+	cSights.Init();
+	AssertTrue(cSights.Next(pcPeople, &sFirst));
+	AssertInt(iBest, sFirst.iWorth);
+	iAgain = 0;
+	for (i = 1; (i < SIGHTS_MOST) && (iAgain == 0); i++)
+	{
+		AssertTrue(cSights.Next(pcPeople, &sSight));
+		iAgain = ((sSight.uiWhere == sFirst.uiWhere) && (sSight.uiKind == sFirst.uiKind)) ? i : 0;
+	}
+	AssertInt((int32)asAll.NumElements(), iAgain);
+	cSights.Forget();
+	AssertTrue(cSights.Next(pcPeople, &sSight));
+	AssertTrue((sSight.uiWhere == sFirst.uiWhere) && (sSight.uiKind == sFirst.uiKind));
+	cSights.Kill();
+	asAll.Kill();
+
+	szText.Init();
+	sSight.uiKind = SG_Dancing;
+	sSight.uiMany = 9;
+	sSight.bComing = false;
+	AppendCitySight(&szText, &sSight);
+	AssertString("dancing, 9 people", szText.Text());
+	szText.Kill();
+	szText.Init();
+	sSight.uiKind = SG_Theft;
+	sSight.bComing = true;
+	AppendCitySight(&szText, &sSight);
+	AssertString("someone out to steal", szText.Text());
+	szText.Kill();
+	pSimulation = NULL;
+}
+
+
 /** The same way at a run takes about half as long. **/
 static void TestCityRunning(CCityMaker* pcMaker)
 {
@@ -242,6 +330,7 @@ void TestCityTrouble(void)
 
 	TestCityRunning(&cMaker);
 	TestCityThefts(&cMaker);
+	TestCitySights(&cMaker);
 
 	cMaker.Kill();
 	ObjectsKill(false);
