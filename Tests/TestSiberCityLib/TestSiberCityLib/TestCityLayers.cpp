@@ -173,6 +173,8 @@ static void TestCrime(CCityMaker* pcCity)
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sBeside;
 	SInt32Vec2	sFar;
+	uint32		uiCrime;
+	uint32		uiTraffic;
 	int32		iWorth;
 	int32		i;
 
@@ -182,7 +184,14 @@ static void TestCrime(CCityMaker* pcCity)
 	sBeside.Init(100 + LAYER_CELLS, 100);
 	sFar.Init(100 + 2 * LAYER_CELLS, 100);
 	iWorth = cLayers.Get(CITY_LAYER_LAND_VALUE, sPlace);
+
+	//The map of it is another one at once, and the others only when the hour passes.
+	uiCrime = GetCityMapChanges(CMC_Crime, &cLayers);
+	uiTraffic = GetCityMapChanges(CMC_Traffic, &cLayers);
 	cLayers.AddCrime(sPlace, 90);
+	AssertTrue(GetCityMapChanges(CMC_Crime, &cLayers) != uiCrime);
+	AssertTrue(GetCityMapChanges(CMC_Traffic, &cLayers) == uiTraffic);
+	AssertInt(0, GetCityMapChanges(CMC_District, &cLayers));
 	AssertInt(90, cLayers.Get(CITY_LAYER_CRIME, sPlace));
 	AssertInt(30, cLayers.Get(CITY_LAYER_CRIME, sBeside));
 	AssertInt(0, cLayers.Get(CITY_LAYER_CRIME, sFar));
@@ -191,7 +200,11 @@ static void TestCrime(CCityMaker* pcCity)
 		cLayers.AddCrime(sPlace, 90);
 	}
 	AssertInt(255, cLayers.Get(CITY_LAYER_CRIME, sPlace));
+	uiCrime = GetCityMapChanges(CMC_Crime, &cLayers);
 	cLayers.PassHour();
+	AssertTrue(GetCityMapChanges(CMC_Crime, &cLayers) != uiCrime);
+	AssertTrue(GetCityMapChanges(CMC_LandValue, &cLayers) != uiTraffic);
+	AssertInt(0, GetCityMapChanges(CMC_Use, &cLayers));
 	AssertTrue(cLayers.Get(CITY_LAYER_LAND_VALUE, sPlace) < iWorth);
 	for (i = 0; i < 48; i++)
 	{

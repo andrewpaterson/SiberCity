@@ -148,6 +148,104 @@ void TestCityMapKeys(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far apart two colours are, each channel's difference added up.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetColourDistance(ARGB32 sColour, ARGB32 sOther)
+{
+	int32	iFar;
+	int32	i;
+
+	iFar = 0;
+	for (i = 0; i < 24; i += 8)
+	{
+		iFar += abs((int32)((sColour >> i) & 0xff) - (int32)((sOther >> i) & 0xff));
+	}
+	return iFar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Schools, clinics, police, power stations and train stations look the same among the districts as among the uses, and
+// none of them could be taken for a district or for another of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityMapLandmarks(void)
+{
+	static const ELotUse		aeUses[] = {LU_School, LU_Clinic, LU_Police, LU_PowerStation};
+	CArrayTemplate<SCityMapKey>	asKeys;
+	CCityLayout					cLayout;
+	SLayoutStation*				psStation;
+	SLayoutLot*					psLot;
+	ARGB32						asColours[5];
+	int32						aiFound[4];
+	int32						iWrong;
+	int32						iNear;
+	size						uiUse;
+	size						ui;
+	size						uiOther;
+	uint16						uiLot;
+	int32						x;
+	int32						y;
+
+	MakeTestCity(&cLayout, 1);
+	memset(aiFound, 0, sizeof(aiFound));
+	iWrong = 0;
+	for (y = 0; y < cLayout.GetDepth(); y++)
+	{
+		for (x = 0; x < cLayout.GetWidth(); x++)
+		{
+			uiLot = cLayout.GetCell(x, y)->uiLot;
+			if ((uiLot == CITY_NONE) || (cLayout.GetGround(x, y) != CG_Lot))
+			{
+				continue;
+			}
+			psLot = cLayout.GetLots()->Get(uiLot);
+			for (uiUse = 0; uiUse < 4; uiUse++)
+			{
+				if (psLot->eUse == aeUses[uiUse])
+				{
+					asColours[uiUse] = GetCityMapKeyColour(&cLayout, x, y, CMC_District);
+					aiFound[uiUse]++;
+					iWrong += (GetCityMapColour(&cLayout, x, y, CMC_District) == GetCityMapColour(&cLayout, x, y, CMC_Use)) ? 0 : 1;
+				}
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	for (uiUse = 0; uiUse < 4; uiUse++)
+	{
+		AssertTrue(aiFound[uiUse] > 0);
+	}
+	AssertTrue(cLayout.GetStations()->NumElements() > 0);
+	psStation = cLayout.GetStations()->Get(0);
+	asColours[4] = GetCityMapColour(&cLayout, psStation->cRect.GetLeft(), psStation->cRect.GetTop(), CMC_District);
+	AssertIntHex(asColours[4], GetCityMapColour(&cLayout, psStation->cRect.GetRight() - 1, psStation->cRect.GetBottom() - 1, CMC_Use));
+
+	//The key begins with the districts.
+	asKeys.Init();
+	GetCityMapKey(CMC_District, &asKeys);
+	iNear = 0;
+	for (ui = 0; ui < 5; ui++)
+	{
+		for (uiOther = 0; uiOther < CD_Max; uiOther++)
+		{
+			iNear += (GetColourDistance(asColours[ui], asKeys.Get(uiOther)->sColour) < 120) ? 1 : 0;
+		}
+		for (uiOther = ui + 1; uiOther < 5; uiOther++)
+		{
+			iNear += (GetColourDistance(asColours[ui], asColours[uiOther]) < 100) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iNear);
+	asKeys.Kill();
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A dozen cities side by side, to see what chance makes of the districts,
 // and what each has as text.
 //
@@ -211,6 +309,7 @@ void TestCityMap(void)
 
 	TestCityMapPictures();
 	TestCityMapKeys();
+	TestCityMapLandmarks();
 	TestCityMapSheet();
 
 	TestStatistics();

@@ -54,6 +54,9 @@ protected:
 	CArrayTemplate<uint16>		mauiSpread;		//Only while pollution's worked out, and one line of it.
 	CArrayTemplate<uint16>		mauiLine;
 
+	uint32						muiHours;		//How many times they've all been worked out,
+	uint32						muiCrimes;		//and how often there's been trouble.  Neither is saved.
+
 public:
 	void		Init(void);
 	void		Kill(void);
@@ -69,6 +72,7 @@ public:
 	void		PassHour(void);
 
 	uint8		Get(uint8 uiLayer, SInt32Vec2 sCell);
+	uint32		GetChanges(uint8 uiLayer);
 	int32		GetRentPart(SInt32Vec2 sCell);
 	uint8		GetSafety(SInt32Vec2 sCell, bool bDark);
 

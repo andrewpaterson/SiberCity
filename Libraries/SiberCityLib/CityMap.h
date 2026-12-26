@@ -51,12 +51,14 @@ struct SCityMapKey
 
 //The layout seen from above, iScale pixels to a game cell and north at the top.  Roads are greys, people's crossings
 //lighter; a lot has the colour of its district or its use, brighter the higher it's built, and a darker line round it.
+//Schools, clinics, police and power stations and train stations have their own bright colours whichever it is.
 //With pcLayers, a layer's square is the brighter the more there is, and the roads show through.
 Ptr<CImage>	DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 iScale, ELifetime eLifetime, CCityLayers* pcLayers = NULL);
 ARGB32		GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours);
 void		GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDest);
 ARGB32		GetCityMapKeyColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours);
 const char*	GetCityMapNote(ECityMapColours eColours);
+uint32		GetCityMapChanges(ECityMapColours eColours, CCityLayers* pcLayers);
 
 extern const char* const	gaszMapColourNames[CMC_Max];
 

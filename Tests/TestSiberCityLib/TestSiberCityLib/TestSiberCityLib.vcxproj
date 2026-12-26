@@ -108,6 +108,7 @@
     <ClCompile Include="TestServiceParking.cpp" />
     <ClCompile Include="TestVehicleColours.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />
+    <ClCompile Include="TestShownPicture.cpp" />
     <ClCompile Include="TestStreetBuilder.cpp" />
     <ClCompile Include="TestStreetFittings.cpp" />
   </ItemGroup>

@@ -87,6 +87,8 @@ void CCityLayers::Init(void)
 	mauiLamps.Init();
 	mauiSpread.Init();
 	mauiLine.Init();
+	muiHours = 0;
+	muiCrimes = 0;
 }
 
 
@@ -163,6 +165,7 @@ void CCityLayers::Make(CCityMaker* pcCity)
 		SetPollution();
 		SetLandValue();
 	}
+	muiHours++;
 }
 
 
@@ -413,6 +416,7 @@ void CCityLayers::AddCrime(SInt32Vec2 sCell, int32 iHow)
 	int32		iX;
 	int32		iY;
 
+	muiCrimes++;
 	for (iY = -1; iY <= 1; iY++)
 	{
 		for (iX = -1; iX <= 1; iX++)
@@ -450,6 +454,7 @@ void CCityLayers::PassHour(void)
 	mauiPassing.Zero();
 	SetPollution();
 	SetLandValue();
+	muiHours++;
 }
 
 
@@ -550,6 +555,14 @@ uint8 CCityLayers::Get(uint8 uiLayer, SInt32Vec2 sCell)
 	default:					return 0;
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another number whenever a layer may not be as it was: trouble shows as soon as it happens, and the rest once an hour.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityLayers::GetChanges(uint8 uiLayer) { return muiHours + ((uiLayer == CITY_LAYER_CRIME) ? muiCrimes : 0); }
 
 
 //////////////////////////////////////////////////////////////////////////

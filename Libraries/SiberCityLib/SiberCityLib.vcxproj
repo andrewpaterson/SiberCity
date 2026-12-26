@@ -105,6 +105,7 @@
     <ClCompile Include="RoomPlannerWorks.cpp" />
     <ClCompile Include="RoomSpots.cpp" />
     <ClCompile Include="ServiceParking.cpp" />
+    <ClCompile Include="ShownPicture.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
     <ClCompile Include="StreetFittings.cpp" />
     <ClCompile Include="TurningPictures.cpp" />
@@ -198,6 +199,7 @@
     <ClInclude Include="RoomPlanner.h" />
     <ClInclude Include="RoomSpots.h" />
     <ClInclude Include="ServiceParking.h" />
+    <ClInclude Include="ShownPicture.h" />
     <ClInclude Include="StreetBuilder.h" />
     <ClInclude Include="StreetFittings.h" />
     <ClInclude Include="TurningPictures.h" />

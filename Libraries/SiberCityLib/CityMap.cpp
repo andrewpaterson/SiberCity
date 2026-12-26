@@ -69,6 +69,9 @@ static const SMapColour	gasLineColours[] =
 };
 
 
+static const SMapColour	gsStationColour =	{72,	244,	228};
+
+
 const char* const	gaszMapColourNames[CMC_Max] =
 {
 	"Districts",
@@ -113,7 +116,8 @@ gasLayerColours[] =
 };
 
 
-//As the districts are: business is blue, homes are green and industry's yellow.  What's the city's own is pink or white.
+//As the districts are: business is blue, homes are green and industry's yellow.  What's the city's own is none of those, as
+//it's seen among the districts too.
 static const SMapColour	gasUseColours[] =
 {
 	{92,	84,		72},	//Vacant.
@@ -126,10 +130,10 @@ static const SMapColour	gasUseColours[] =
 	{72,	204,	96},	//Apartments.
 	{240,	164,	208},	//School.
 	{244,	244,	244},	//Clinic.
-	{204,	72,	148},	//Police.
+	{232,	56,	212},	//Police.
 	{236,	172,	20},	//Factory.
 	{188,	156,	72},	//Warehouse.
-	{250,	232,	76},	//Power station.
+	{255,	56,	44},	//Power station.
 	{176,	168,	148},	//Yard.
 	{40,	120,	150},	//Canal.
 	{176,	176,	200},	//Railway arch.
@@ -204,7 +208,40 @@ static int32 GetLayerPercent(int32 iAmount)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What colour a game cell of the map is, before it's made brighter or darker, and which line it's of.
+// Whether a lot is somewhere to be found on the map, whatever's round it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsLandmark(ELotUse eUse)
+{
+	return (eUse == LU_School) || (eUse == LU_Clinic) || (eUse == LU_Police) || (eUse == LU_PowerStation);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsInStation(CCityLayout* pcLayout, int32 x, int32 y)
+{
+	CInt32Rect*	pcRect;
+	size		ui;
+
+	for (ui = 0; ui < pcLayout->GetStations()->NumElements(); ui++)
+	{
+		pcRect = &pcLayout->GetStations()->Get(ui)->cRect;
+		if ((x >= pcRect->GetLeft()) && (x < pcRect->GetRight()) && (y >= pcRect->GetTop()) && (y < pcRect->GetBottom()))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What colour a game cell of the map is, before it's made brighter or darker, and which line it's of.  A station's the
+// railway's.
 //
 //////////////////////////////////////////////////////////////////////////
 static const SMapColour* FindMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours, ELineKind* peLine)
@@ -212,6 +249,11 @@ static const SMapColour* FindMapColour(CCityLayout* pcLayout, int32 x, int32 y, 
 	SLayoutCell*	psCell;
 	SLayoutLot*		psLot;
 
+	if (IsInStation(pcLayout, x, y))
+	{
+		*peLine = LK_Railway;
+		return &gsStationColour;
+	}
 	*peLine = GetMapLine(pcLayout, x, y);
 	if (*peLine != LK_None)
 	{
@@ -227,7 +269,7 @@ static const SMapColour* FindMapColour(CCityLayout* pcLayout, int32 x, int32 y, 
 		return &gasUseColours[LU_Vacant];
 	}
 	psLot = pcLayout->GetLots()->Get(psCell->uiLot);
-	if ((eColours == CMC_District) && (psLot->uiDistrict != CITY_NONE) && (psLot->eUse != LU_Yard))
+	if ((eColours == CMC_District) && (psLot->uiDistrict != CITY_NONE) && (psLot->eUse != LU_Yard) && !IsLandmark(psLot->eUse))
 	{
 		return &gasDistrictColours[pcLayout->GetDistricts()->Get(psLot->uiDistrict)->eKind];
 	}
@@ -267,6 +309,7 @@ ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours
 	psLot = pcLayout->GetLots()->Get(psCell->uiLot);
 	iPercent = 34 + psLot->iStoreys * 11;
 	iPercent = (psLot->iStoreys > 5) ? 150 : iPercent;
+	iPercent = IsLandmark(psLot->eUse) ? 100 : iPercent;
 	psWest = pcLayout->GetCell(x - 1, y);
 	psNorth = pcLayout->GetCell(x, y - 1);
 	if (((psWest != NULL) && (psWest->uiLot != psCell->uiLot)) || ((psNorth != NULL) && (psNorth->uiLot != psCell->uiLot)))
@@ -306,8 +349,8 @@ static void AddMapKey(CArrayTemplate<SCityMapKey>* pasDest, const SMapColour* ps
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every colour the map can have and what it's of: what's on the lots, then the lines over them and the streets.  Yards are
-// their own colour among the districts too.
+// Every colour the map can have and what it's of: what's on the lots, then the lines over them and the streets.  Yards and
+// landmarks are their own colours among the districts too.
 //
 //////////////////////////////////////////////////////////////////////////
 void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDest)
@@ -332,11 +375,12 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 	}
 	for (i = 0; i < LU_Max; i++)
 	{
-		if ((i != LU_Canal) && ((eColours == CMC_Use) || (i == LU_Vacant) || (i == LU_Yard) || IsLineUse((ELotUse)i)))
+		if ((i != LU_Canal) && ((eColours == CMC_Use) || (i == LU_Vacant) || (i == LU_Yard) || IsLandmark((ELotUse)i) || IsLineUse((ELotUse)i)))
 		{
 			AddMapKey(pasDest, &gasUseColours[i], 100, gaszLotUseNames[i]);
 		}
 	}
+	AddMapKey(pasDest, &gsStationColour, 100, "train station");
 	for (i = LK_Canal; i < (int32)(sizeof(gasLineColours) / sizeof(gasLineColours[0])); i++)
 	{
 		AddMapKey(pasDest, &gasLineColours[i], 100, gasLineKinds[i].szName);
@@ -355,7 +399,18 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 //////////////////////////////////////////////////////////////////////////
 const char* GetCityMapNote(ECityMapColours eColours)
 {
-	return (eColours >= CMC_Traffic) ? "The brighter, the more of it.  Streets are darker." : "The brighter, the higher it's built.";
+	return (eColours >= CMC_Traffic) ? "The brighter, the more of it.  Streets are darker." : "The brighter, the higher it's built, but for landmarks.";
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another number whenever a map of the city there is has to be drawn again: only the layers' ever are.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 GetCityMapChanges(ECityMapColours eColours, CCityLayers* pcLayers)
+{
+	return (eColours >= CMC_Traffic) ? pcLayers->GetChanges(gasLayerColours[eColours - CMC_Traffic].uiLayer) : 0;
 }
 
 

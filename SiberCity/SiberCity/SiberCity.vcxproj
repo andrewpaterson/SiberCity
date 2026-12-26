@@ -161,6 +161,7 @@
     <ClCompile Include="CityWindow.cpp" />
     <ClCompile Include="CityWindowTick.cpp" />
     <ClCompile Include="LevelsCanvasDraw.cpp" />
+    <ClCompile Include="MapCanvasDraw.cpp" />
     <ClCompile Include="MapKeyPane.cpp" />
     <ClCompile Include="PersonPane.cpp" />
   </ItemGroup>
@@ -169,6 +170,7 @@
     <ClInclude Include="CityWindow.h" />
     <ClInclude Include="CityWindowTick.h" />
     <ClInclude Include="LevelsCanvasDraw.h" />
+    <ClInclude Include="MapCanvasDraw.h" />
     <ClInclude Include="MapKeyPane.h" />
     <ClInclude Include="PersonPane.h" />
   </ItemGroup>

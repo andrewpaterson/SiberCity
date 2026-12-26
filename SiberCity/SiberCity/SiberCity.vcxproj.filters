@@ -24,6 +24,9 @@
     <ClCompile Include="LevelsCanvasDraw.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="MapCanvasDraw.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
     <ClCompile Include="MapKeyPane.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
@@ -51,6 +54,9 @@
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="LevelsCanvasDraw.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="MapCanvasDraw.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="MapKeyPane.h">

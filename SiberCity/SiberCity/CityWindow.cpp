@@ -56,7 +56,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_GAP					6		//Between the map and what's over and under it.
 #define CITY_WINDOW_ALL_LEVELS			41		//The tallest building's storeys and its roof.
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
-#define CITY_WINDOW_MARK				14		//Half the width of the mark on the map.
 #define CITY_WINDOW_NEAR				20		//Game cells from the middle that someone who can't be seen may be.
 #define CITY_WINDOW_TICK_MILLISECONDS	(1000 / SIMULATION_TICKS_IN_SECOND)
 #define CITY_WINDOW_MOST_BEHIND			250		//Milliseconds.  Further than this it doesn't try to catch up.
@@ -75,7 +74,6 @@ void CCityWindow::Init(void)
 	mbMade = false;
 	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
 	msOffset.Init(0, 0);
-	msMarked.Init(-1, -1);
 	msPressed.Init(0, 0);
 	msPressedMiddle.Init(0, 0);
 	msPressedOffset.Init(0, 0);
@@ -86,7 +84,8 @@ void CCityWindow::Init(void)
 	miBehind = 0;
 	muiSeed = 1;
 	meMapColours = CMC_District;
-	miMapHour = -1;
+	mbMapDrawn = false;
+	muiMapChanges = 0;
 	mbBoard = false;
 	meColours = BD_Max;
 	mbStopped = false;
@@ -103,6 +102,7 @@ void CCityWindow::Init(void)
 	miSnapshotTicks = -1;
 	miStartWho = -1;
 	mcSights.Init();
+	mcShown.Init();
 	mszSight.Init();
 	mszSnapshot.Init();
 
@@ -222,6 +222,7 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 	pBackground = OTMalloc<CClearCanvasDraw>(0);  //Coloured once there is a theme.
 	mpWindow = OTMalloc<CWindow>("SiberCity", pcNativeFactory, OTMalloc<CCityWindowTick>(this), pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
 	mpWindow->SetContinuous(miSnapshotTicks >= 0);  //Otherwise nothing is drawn but when an area is chosen or its people move.
+	mpWindow->SetPartialRedraw(true);  //And then only what changed is.
 
 	//The font is white and coloured as it is drawn.
 	pWhite = ReadTrueTypeFont("Resources/InterVariable.ttf", "Inter 13px", 13.0f, mpWindow->GetColourOrder());
@@ -268,7 +269,7 @@ void CCityWindow::AddComponents(void)
 	Ptr<CGridContainer>		pMain;
 	Ptr<CGridContainer>		pTitle;
 
-	mpMapDraw = OTMalloc<CImageCanvasDraw>((CImageCel*)NULL);
+	mpMapDraw = OTMalloc<CMapCanvasDraw>();
 	mpMap = OTMalloc<CCanvas>(mpWindow, mpMapDraw);
 	mpMap->SetDesiredSize(CITY_WINDOW_MAP_WIDTH, CITY_WINDOW_MAP_WIDTH);
 	mpMap->SetCanGetFocus(true);
@@ -363,7 +364,6 @@ void CCityWindow::Class(void)
 	U_Data(CComponentInput, mcComponentInput);
 	U_Data(SInt32Vec2, msMiddle);
 	U_Data(SInt32Vec2, msOffset);
-	U_Data(SInt32Vec2, msMarked);
 	U_Data(SInt32Vec2, msPressed);
 	U_Data(SInt32Vec2, msPressedMiddle);
 	U_Data(SInt32Vec2, msPressedOffset);
@@ -374,7 +374,8 @@ void CCityWindow::Class(void)
 	U_Int32(miBehind);
 	U_UInt32(muiSeed);
 	U_Enum(meMapColours);
-	U_Int32(miMapHour);
+	U_Bool(mbMapDrawn);
+	U_UInt32(muiMapChanges);
 	U_Bool(mbBoard);
 	U_Enum(meColours);
 	U_Bool(mbStopped);
@@ -418,6 +419,7 @@ void CCityWindow::Free(void)
 	mszSnapshot.Kill();
 	mszSight.Kill();
 	mcSights.Kill();
+	mcShown.Kill();
 }
 
 
@@ -521,12 +523,12 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 		{
 			ShowMovers();
 		}
+		if (GetCityMapChanges(meMapColours, mpSimulation->GetBehaviour()->GetLayers()) != muiMapChanges)
+		{
+			ShowMap();
+		}
 		if (mpSimulation->GetMinute() != iMinute)
 		{
-			if ((meMapColours >= CMC_Traffic) && (mpSimulation->GetMinute() / 60 != miMapHour))
-			{
-				MarkMap();
-			}
 			ShowStatus();
 		}
 	}
@@ -544,8 +546,28 @@ void CCityWindow::ShowMovers(void)
 	mcChanges.Draw(mpShown, &mpSimulation, mpSimulation->GetTicks());
 	mcMovers.Draw(mpShown, mpArea, &mpSimulation);
 	mpShown->Changed();
-	mpAreaCanvas->Invalidate();
+	ShowChanged();
 	mpPerson->ShowPicture(&mcMovers, mpSimulation->GetBehaviour(), muiChosen);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Has the window show again whatever isn't as it was the last time.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowChanged(void)
+{
+	CArrayTemplate<CInt32Rect>	acParts;
+	size						ui;
+
+	acParts.Init();
+	mcShown.FindChanged(mpShown, &acParts);
+	for (ui = 0; ui < acParts.NumElements(); ui++)
+	{
+		mpAreaDraw->InvalidatePart(mpAreaCanvas, acParts.Get(ui));
+	}
+	acParts.Kill();
 }
 
 
@@ -560,7 +582,7 @@ void CCityWindow::MakeCity(void)
 	int32	i;
 
 	mpArea = NULL;
-	msMarked.Init(-1, -1);
+	mbMapDrawn = false;
 	mpSimulation = NULL;
 	if (mbMade)
 	{
@@ -610,12 +632,13 @@ void CCityWindow::ShowArea(void)
 	mpLevels->Invalidate();
 	mcMovers.Forget();
 	mcChanges.Find(mpArea);
+	mcShown.Forget();
 	ShowMovers();
-	if ((msMarked.x != msMiddle.x) || (msMarked.y != msMiddle.y))
+	if (!mbMapDrawn)
 	{
-		MarkMap();
-		msMarked = msMiddle;
+		ShowMap();
 	}
+	mpMapDraw->SetMark(mpMap, msMiddle);
 	ShowStatus();
 }
 
@@ -634,36 +657,17 @@ void CCityWindow::SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDr
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The map with a white diamond, the shape a screen's ground is on it,
-// round where the area is.
+// Draws the map, without its mark, which isn't done again until what it's of has changed.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::MarkMap(void)
+void CCityWindow::ShowMap(void)
 {
-	Ptr<CImage>	pMarked;
-	ARGB32*		psPixels;
-	int32		iWidth;
-	int32		iHeight;
-	int32		x;
-	int32		y;
+	CCityLayers*	pcLayers;
 
-	pMarked = DrawCityMap(&mcMaker.mcLayout, meMapColours, 1, LT_Transient, mpSimulation->GetBehaviour()->GetLayers());
-	miMapHour = mpSimulation->GetMinute() / 60;
-	psPixels = (ARGB32*)pMarked->GetData();
-	iWidth = (int32)pMarked->GetWidth();
-	iHeight = (int32)pMarked->GetHeight();
-	for (y = Greater(0, msMiddle.y - CITY_WINDOW_MARK); y <= Lesser(iHeight - 1, msMiddle.y + CITY_WINDOW_MARK); y++)
-	{
-		for (x = Greater(0, msMiddle.x - CITY_WINDOW_MARK); x <= Lesser(iWidth - 1, msMiddle.x + CITY_WINDOW_MARK); x++)
-		{
-			if (abs(x - msMiddle.x) + abs(y - msMiddle.y) == CITY_WINDOW_MARK)
-			{
-				psPixels[y * iWidth + x] = Set32BitColour((uint32)255, (uint32)255, (uint32)255, (uint32)255);
-			}
-		}
-	}
-	pMarked->Changed();
-	SetCanvasImage(mpMap, mpMapDraw, pMarked);
+	pcLayers = mpSimulation->GetBehaviour()->GetLayers();
+	muiMapChanges = GetCityMapChanges(meMapColours, pcLayers);
+	mbMapDrawn = true;
+	SetCanvasImage(mpMap, mpMapDraw, DrawCityMap(&mcMaker.mcLayout, meMapColours, 1, LT_Transient, pcLayers));
 }
 
 
@@ -691,7 +695,7 @@ void CCityWindow::ShowMapColours(void)
 	mpMapName->SetText(gaszMapColourNames[meMapColours]);
 	mpMapNote->SetText(GetCityMapNote(meMapColours));
 	mpMapKey->SetColours(meMapColours);
-	msMarked.Init(-1, -1);
+	mbMapDrawn = false;
 }
 
 

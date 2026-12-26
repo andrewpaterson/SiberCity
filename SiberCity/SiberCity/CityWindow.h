@@ -30,6 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PictureStore.h"
+#include "SiberCityLib/ShownPicture.h"
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
 #include "SupportLib/FontColours.h"
@@ -42,7 +43,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/Window.h"
 #include "WindowLib/WindowInputSource.h"
 #include "WindowLib/WindowTheme.h"
+#include "AreaCanvasDraw.h"
 #include "LevelsCanvasDraw.h"
+#include "MapCanvasDraw.h"
 #include "MapKeyPane.h"
 #include "PersonPane.h"
 
@@ -69,7 +72,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen, with the people
-//who are walking there drawn over it each time they move (CAreaMovers).
+//who are walking there drawn over it each time they move (CAreaMovers).  Only the parts of it that changed are shown again.
 //
 //A press on the map chooses the area, and dragging there takes it along.  Dragging the area with the middle button moves
 //the city under the pointer.  Between them is a gauge of the city's levels, which is pressed or dragged to show more or
@@ -98,7 +101,7 @@ class CCityWindow : public CObject
 CONSTRUCTABLE(CCityWindow);
 DESTRUCTABLE(CCityWindow);
 protected:
-	CCityMaker					mcMaker;		//This and the store, the movers, the changes and the sights aren't objects.
+	CCityMaker					mcMaker;		//This and the store, the movers, the changes, the sights and what's shown aren't objects.
 	CPictureStore				mcStore;
 	Ptr<CCitySimulation>		mpSimulation;	//NULL until there's a city.
 	CAreaMovers					mcMovers;
@@ -111,13 +114,14 @@ protected:
 	Ptr<CLabel>					mpMapNote;		//What the brightness of its colours is.
 	Ptr<CMapKeyPane>			mpMapKey;
 	Ptr<CCanvas>				mpMap;
-	Ptr<CImageCanvasDraw>		mpMapDraw;
+	Ptr<CMapCanvasDraw>			mpMapDraw;
 	Ptr<CCanvas>				mpAreaCanvas;
-	Ptr<CImageCanvasDraw>		mpAreaDraw;
+	Ptr<CAreaCanvasDraw>		mpAreaDraw;
 	Ptr<CCanvas>				mpLevels;
 	Ptr<CLevelsCanvasDraw>		mpLevelsDraw;
 	Ptr<CCityArea>				mpArea;
-	Ptr<CImage>					mpShown;		//The area with its colours in the window's order, and its people on it.
+	Ptr<CImage>					mpShown;		//The area with its colours in the window's order, and its people on it,
+	CShownPicture				mcShown;		//and as it was when it was last shown.
 	Ptr<CLabel>					mpStatus;
 	Ptr<CPersonPane>			mpPerson;		//Whoever's chosen.
 	Ptr<CInput>					mpInput;
@@ -125,7 +129,6 @@ protected:
 	CComponentInput				mcComponentInput;
 	SInt32Vec2					msMiddle;
 	SInt32Vec2					msOffset;		//Of the area's middle from that cell's, in the area's pixels.
-	SInt32Vec2					msMarked;		//Where the map's mark is, or -1 if it's to be drawn again.
 	SInt32Vec2					msPressed;		//Where in the area's canvas the drag began,
 	SInt32Vec2					msPressedMiddle;	//and what was in the middle then.
 	SInt32Vec2					msPressedOffset;
@@ -136,7 +139,8 @@ protected:
 	int32						miBehind;		//Milliseconds the city's time is behind the window's.
 	uint32						muiSeed;
 	ECityMapColours				meMapColours;
-	int32						miMapHour;		//When the map was last drawn.
+	bool						mbMapDrawn;		//The map's of this city and in these colours,
+	uint32						muiMapChanges;	//and what GetCityMapChanges gave when it was drawn.
 	bool						mbBoard;		//The area is the size of the HCP65's screen.
 	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
@@ -197,6 +201,7 @@ protected:
 	void	ShowStorey(int32 iStorey);
 	void	Simulate(int64 iMilliseconds);
 	void	ShowMovers(void);
+	void	ShowChanged(void);
 	void	Choose(uint16 uiWho);
 	void	SetFollowed(uint16 uiWho);
 	void	Follow(void);
@@ -210,7 +215,7 @@ protected:
 	void	ShowPerson(void);
 	void	SetSpeed(int32 iSpeed);
 	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);
-	void	MarkMap(void);
+	void	ShowMap(void);
 	void	ShowMapColours(void);
 	void	ShowStatus(void);
 	bool	Key(const char* szName);

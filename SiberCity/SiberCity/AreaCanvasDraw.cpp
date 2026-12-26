@@ -81,6 +81,40 @@ bool CAreaCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's round the area and the area both keep to the canvas's paint clip.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaCanvasDraw::CanDrawPart(Ptr<CCanvas> pCanvas) { return true; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Part of the area, right and bottom exclusive, is drawn again in pCanvas, which it's drawn in.  Where the area isn't a
+// whole number of times its size the edges may be a pixel further out.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaCanvasDraw::InvalidatePart(Ptr<CCanvas> pCanvas, CInt32Rect* pcPart)
+{
+	CInt32Rect	cDrawn;
+	SInt32Vec2	sSpace;
+	SInt32Vec2	sArea;
+	SInt32Vec2	sSize;
+	SInt32Vec2	sCorner;
+	int32		iMore;
+
+	sSpace = pCanvas->GetActualSize();
+	sArea = GetDesiredSize();
+	sSize = GetDrawnSize(sArea, sSpace);
+	sCorner.Init((sSpace.x - sSize.x) / 2, (sSpace.y - sSize.y) / 2);
+	iMore = (sSize.x % sArea.x == 0) ? 0 : 2;
+	cDrawn.Init(sCorner.x + pcPart->GetLeft() * sSize.x / sArea.x - iMore, sCorner.y + pcPart->GetTop() * sSize.y / sArea.y - iMore,
+		sCorner.x + pcPart->GetRight() * sSize.x / sArea.x + iMore, sCorner.y + pcPart->GetBottom() * sSize.y / sArea.y + iMore);
+	pCanvas->InvalidateArea(&cDrawn);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CAreaCanvasDraw::GetDrawnSize(SInt32Vec2 sArea, SInt32Vec2 sSpace)
