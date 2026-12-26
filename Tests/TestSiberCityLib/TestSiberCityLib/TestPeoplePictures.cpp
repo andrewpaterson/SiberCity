@@ -422,7 +422,8 @@ void DrawPaintingSheet(CColourPicture* pcDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What each painting's worn as is something there is, and whoever's worn whole is painted whole.
+// What each painting's worn as is something there is, and whoever's worn whole is painted whole.  One that's only a pack has
+// nothing else.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPaintingTables(void)
@@ -432,16 +433,18 @@ void TestPaintingTables(void)
 	int32					iPose;
 	uint8					ui;
 	uint8					uiStyle;
+	bool					bPack;
 
 	iWrong = 0;
 	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
 	{
 		psPainting = &gasPersonPaintings[ui];
+		bPack = (psPainting->uiPacks != 0) && (psPainting->uiHeads == 0) && (psPainting->uiTops == 0);
 		iWrong += (psPainting->uiHeads < PAINTING_BIT(WH_Max)) ? 0 : 1;
 		iWrong += (psPainting->uiCloth <= PERSON_CLOTHS) ? 0 : 1;
-		iWrong += ((psPainting->uiTops != 0) && (psPainting->uiTops < PAINTING_BIT(WT_Max))) ? 0 : 1;
-		iWrong += ((psPainting->uiMiddles != 0) && (psPainting->uiMiddles < PAINTING_BIT(WM_Max))) ? 0 : 1;
-		iWrong += ((psPainting->uiLegs != 0) && (psPainting->uiLegs < PAINTING_BIT(WL_Max))) ? 0 : 1;
+		iWrong += (((psPainting->uiTops == 0) == bPack) && (psPainting->uiTops < PAINTING_BIT(WT_Max))) ? 0 : 1;
+		iWrong += (((psPainting->uiMiddles == 0) == bPack) && (psPainting->uiMiddles < PAINTING_BIT(WM_Max))) ? 0 : 1;
+		iWrong += (((psPainting->uiLegs == 0) == bPack) && (psPainting->uiLegs < PAINTING_BIT(WL_Max))) ? 0 : 1;
 		iWrong += (psPainting->uiPacks < PAINTING_BIT(WP_Max)) ? 0 : 1;
 		for (uiStyle = 0; uiStyle < WT_Max - WT_Coat; uiStyle++)
 		{
@@ -502,7 +505,7 @@ static bool IsAnyPaintedAs(const SPersonWear* psWear, EPersonSlot eSlot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's dressed for anything but a wash has all they wear painted.
+// Whoever's dressed for anything but a wash has all they wear painted, and what's on their back.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestEveryonePainted(void)
@@ -524,6 +527,7 @@ void TestEveryonePainted(void)
 			}
 			DressPerson(&sWear, uiPerson, (EPersonAge)(uiPerson % AG_Max), (EPersonDress)iDress);
 			iNot += (IsAnyPaintedAs(&sWear, PS_Top) && IsAnyPaintedAs(&sWear, PS_Middle) && IsAnyPaintedAs(&sWear, PS_Head)) ? 0 : 1;
+			iNot += ((sWear.auiStyles[PS_Pack] == PERSON_NO_PACK) || IsAnyPaintedAs(&sWear, PS_Pack)) ? 0 : 1;
 		}
 	}
 	AssertInt(0, iNot);

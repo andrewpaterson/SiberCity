@@ -25,6 +25,8 @@ way is in `made`, which isn't kept.
 | `trousers.py`, `seam.py` | Five people put right from behind. Only straight after the two above, as `make.py` does |
 | `cutparts.py`, `mixwalk.py`, `allparts.py` | Each picture cut into parts, with what was hidden of each filled in |
 | `gameparts.py`, `gamesheets.py` | The parts as the game has them, and its sheets and tables |
+| `packs.py` | The packs that nobody painted has on, one sheet to a build: the guides, and what `gamesheets.py` cuts out of them |
+| `things.py` | What's carried and what lies about, painted over the shapes in `../peoplemodels/things.py`. Run `things.py cut` after that one |
 | `skincheck.py` | Whether anyone has more skin showing than their model has |
 | `gamecheck.py`, `pale.py`, `crowdmix.py`, `zoom.py` | Pictures to look at: the game's people beside these, in other skins, and a mixed crowd |
 

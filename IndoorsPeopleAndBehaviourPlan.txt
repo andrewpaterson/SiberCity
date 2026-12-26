@@ -1128,8 +1128,8 @@ Generations
   legs, five lower legs, and five long or whole bodies in twenty-four poses; twelve heads and five packs; a child's
   build, the naked body and a baby. What a part in all its poses costs isn't known until one has been made.
 - Offices' rooms cost 10, shops' 10 and works' 12, so 49 of the 2,447 are spent in all.
-- The people painted again (the note at the end) cost 602 more, trying the look out included, so 651 are spent in all and
-  1,796 are left. A whole person is 13 or 14.
+- The people painted again (the note at the end) cost 614 more, trying the look out included, so 663 are spent in all and
+  1,784 are left. A whole person is 13 or 14.
 - What homes cost, as the first kind of building, is counted and told to you, with whether the rest fits.
 
 Questions
@@ -1152,8 +1152,8 @@ be worn is gone. Whoever has all they wear painted is drawn from the paintings, 
 side by side until everything is painted (`PersonPaintings`, `scripts/peoplepainted`). Skin and hair take each person's
 own colours, and clothes keep the ones they were painted in. 38 are painted. The street's
 long coats have a steel sleeve and gauntlet worn over the right arm, in place of the first one's chrome arm (you,
-2026-12-26). Still in the old look: towels and bare bodies, which aren't sent to PixelLab; and the packs that nobody
-painted has on.
+2026-12-26). The packs that nobody painted has on were painted by themselves, for each build, and so were most of
+what's carried and what lies about. Still in the old look: towels and bare bodies, which aren't sent to PixelLab.
 
 Where it drifted (mine, from the pictures). The look asked for was metal and concrete, near-black blue-green, and dull
 bodies with one bright accent each.

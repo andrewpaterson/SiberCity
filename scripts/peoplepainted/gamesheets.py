@@ -4,7 +4,7 @@ from gameparts import *
 from people import LIB,PICTURES,cname,POSES
 OUT=PICTURES+"Painted/"
 #Left and up of the joint, width and height.
-CELL={"legs":(28,33,52,46),"top":(28,27,52,56),"pack":(15,31,30,36),"head":(13,10,26,22)}
+CELL={"legs":(28,33,52,46),"top":(28,27,52,56),"pack":(28,31,54,46),"head":(13,10,26,22)}
 ROWS=("legs","top","pack","head")
 HEADS=[("Standing",0),("Lying",0)]
 #What's painted in its own way, and is one of the wardrobe's all the same.
@@ -119,7 +119,7 @@ extern const SPaintingJoints	gaaasPaintingJoints[PERSON_PAINTINGS][PERSON_FACES]
 """
 NOTE="//Written by scripts/peoplepainted/gamesheets.py, as the pictures in Pictures/People/Painted are.  Change them there.\n\n\n"
 def tables(D):
-    head=open(LIB+"PeopleTables.h",encoding="utf-8").read();head=head[:head.index("#ifndef")];N=[n for n in PEOPLE if n in D]
+    head=open(LIB+"PeopleTables.h",encoding="utf-8").read();head=head[:head.index("#ifndef")];N=[n for n in PEOPLE if n in D]+[n for n in D if n not in PEOPLE]
     h=head+HEADER%(NOTE,len(N),len(FRAMES),"".join("\tPP_%s,\n"%t.capitalize() for t in ROWS))
     first=lambda q:FRAMES.index((q,1 if q in("Walking","Running") else 0))
     c=head+"#include \"PaintingTables.h\"\n#include \"PersonWear.h\"\n\n\n"+NOTE+"const SPersonPose\tgasPaintingPoses[PO_Max] =\n{\n"
@@ -131,6 +131,9 @@ def tables(D):
     c+="".join("\t{%d, %d, %d, %d, %s},\n"%(CELL[t]+("PAINTING_HEAD_FRAMES" if t=="head" else "PAINTING_FRAMES",)) for t in ROWS)
     c+="};\n\n\nconst SPersonPainting\tgasPersonPaintings[PERSON_PAINTINGS] =\n{\n"
     for n in N:
+        if n not in PEOPLE:
+            #Nobody's but a pack.
+            K,who=PACKS[n[5:]][:2];B=PEOPLE[who][0];c+='\t{\n\t\t"%s", %s, false, PERSON_CLOTHS,\n'%(n,"PB_Man" if B is M else "PB_Woman" if B is Fm else "PB_Child")+"\t\t0,\n"*4+"\t\t%s,\n\t},\n"%bits("WP",[K]);continue
         B,hd,tp,md,lg,pk=PEOPLE[n][:6];a=AS.get(n,([],[],[]));feet=[lg] if lg=="armour" else ["sandals","bare"] if n in AT_HOME else SHOD
         hats=HEADS_AS[n] if n in HEADS_AS else [hd]+a[0]
         c+='\t{\n\t\t"%s", %s, %s, %s,\n'%(n,"PB_Man" if B is M else "PB_Woman" if B is Fm else "PB_Child","true" if n in ALONE else "false","PERSON_CLOTH_MEDICAL" if n in MEDICAL else "PERSON_CLOTHS")
@@ -145,6 +148,10 @@ if __name__=="__main__":
     from multiprocessing import Pool
     D={}
     for n,b,o,T in pickle.load(open("made/game.pickle","rb")):D.setdefault(n,{})[b]=(o,T)
+    from packs import PACKS,cut
     os.makedirs(OUT,exist_ok=True)
-    with Pool(12) as p:p.starmap(sheet_of,[(n,D[n],D[HEAD_FROM.get(n,n)]) for n in PEOPLE if n in D],1)
+    with Pool(12) as p:
+        p.starmap(sheet_of,[(n,D[n],D[HEAD_FROM.get(n,n)]) for n in PEOPLE if n in D],1)
+        for n,R in zip(PACKS,p.map(cut,PACKS,1)):D["pack "+n]=R
+        p.starmap(sheet_of,[("pack "+n,D["pack "+n]) for n in PACKS],1)
     tables(D);print(len(D),"sheets")
