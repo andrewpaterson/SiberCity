@@ -207,6 +207,8 @@ public:
 	void				LookAround(uint16 uiWho, CChooser* pcChooser) override;
 	uint16				GetPrice(uint32 uiOffer) override;
 	bool				IsServed(uint16 uiWho) override;
+	uint32				FindBedToRest(uint16 uiWho) override;
+	bool				IsShutIn(uint16 uiWho);
 	bool				DressFor(uint16 uiWho, uint8 uiDress) override;
 	void				Settle(uint16 uiHousehold) override;
 	uint32				FindWorkOffice(uint16 uiWho) override;

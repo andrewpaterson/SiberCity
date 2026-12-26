@@ -1320,6 +1320,11 @@ void CCityBehaviour::TakeTurn(uint16 uiWho)
 		}
 		SetPlace(uiWho, mcWalkers.GetPlace(uiWho));
 	}
+	else if (IsShutIn(uiWho))
+	{
+		PassMinute(uiWho);
+		return;
+	}
 	CPersonWorld::TakeTurn(uiWho);
 	Follow(uiWho);
 }
@@ -1905,6 +1910,54 @@ uint16 CCityBehaviour::GetPrice(uint32 uiOffer)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Their own pod, if they sleep in one: nobody else sees into it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityBehaviour::FindBedToRest(uint16 uiWho)
+{
+	SRoomSpot*	psBed;
+
+	if (!IsHome(uiWho) || (*mauiBeds.Get(uiWho) == HOME_SPOTS_NONE) || (GetTended(uiWho) != BEHAVIOUR_NONE))
+	{
+		return ITEM_NONE;
+	}
+	psBed = msParts.pcHomes->GetSpot(*mauiBeds.Get(uiWho));
+	return ((psBed->uiProp == PR_SleepingPods) && mpOffers->CanTake(psBed->uiOffer, uiWho, muiNow)) ? psBed->uiOffer : ITEM_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody at their things, or about to get in above or below, has the floor before the pod that they're in.  Whoever
+// only stands about doesn't keep them there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsShutIn(uint16 uiWho)
+{
+	SPersonShown	sShown;
+	SPlace			sPlace;
+	SInt32Vec2		sFine;
+	uint16			uiOther;
+	uint16			uiTask;
+
+	sPlace = GetPlace(uiWho);
+	if (!mcWalkers.IsShown(sPlace) || !GetShown(uiWho, &sShown) || !sShown.bInside)
+	{
+		return false;
+	}
+	sFine = GetPlaceFine(sPlace);
+	uiOther = mcWalkers.GetPassing()->FindStander(SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, msParts.pcWays->GetFloorHeight(sFine, GetPlaceStorey(sPlace))));
+	if (uiOther == PASS_NONE)
+	{
+		return false;
+	}
+	uiTask = mpSteps->Get(uiOther)->sWant.uiTask;
+	return (uiTask != PTA_SitAbout) && (uiTask != CTA_Linger);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Work and school have a canteen and all else where they aren't gone into, and so has whoever lies in a hospital or a
 // nursery, or is in a cell.
 //
@@ -2197,7 +2250,8 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	psSpot = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetSpot(uiSpot) : NULL;
 	if ((psStep != NULL) && (psStep->uiAct == TA_Go))
 	{
-		uiPose = PERSON_POSE(CPO_Standing, PAR_Down);
+		//Whoever's where they're to rest already is still in there.
+		uiPose = ((mpSteps->Get(uiWho)->sWant.uiTask == PTA_RestInBed) && mpSteps->Get(uiWho)->sPlace.Is(sPlace)) ? PERSON_POSE(CPO_Lying, PAR_Forward) : PERSON_POSE(CPO_Standing, PAR_Down);
 	}
 	uiLegs = (uint8)(psDest->bBaby ? CPO_Lying : (uiPose & CREATURE_LEGS));
 	bOn = (psSpot != NULL) && (((uiLegs == CPO_Sitting) && (psSpot->uiUse == SU_Sit)) || ((uiLegs == CPO_Lying) && (psSpot->uiUse == SU_Lie)) || ((psStep != NULL) && (psStep->uiAct == TA_Do) && (psSpot->uiUse == SU_In)));

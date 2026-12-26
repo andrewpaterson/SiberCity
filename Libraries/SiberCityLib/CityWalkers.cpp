@@ -62,6 +62,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIFT_STUCK				12		//Ticks until someone who's got out but can't get on doesn't keep the others waiting.
 #define LIFT_DOORS				160		//How near a lift's door they go in from,
 #define LIFT_BESIDE				80		//and how far to each side of its middle others get out.
+#define PLACE_WAIT_FAR			(3 * WALK_UNITS)	//As far as this from where they're going they wait for whoever stands there to be done,
+#define PLACE_WAIT_TICKS		160		//for so long.
 #define RIDE_CLEAR_TICKS		12		//From when someone's got off until others get on.
 #define MEET_FAR				160		//They aren't face to face if they're further off.
 #define SQUEEZE_STANDER			30		//Ticks until they push by someone who only stands there,
@@ -189,6 +191,7 @@ void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* p
 		psWalker->bGoingOn = false;
 		psWalker->iStopped = -1;
 		psWalker->uiStood = 0;
+		psWalker->uiWaited = 0;
 		psWalker->uiRoom = 0;
 		psWalker->sPassing.Init();
 	}
@@ -318,6 +321,7 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	psWalker->iHidden = 0;
 	psWalker->uiWalked = psWalker->bGoingOn ? psWalker->uiWalked : 0;
 	psWalker->uiStood = psWalker->bGoingOn ? psWalker->uiStood : (uint16)0;
+	psWalker->uiWaited = 0;
 	psWalker->sPassing.uiState = PS_None;
 	psWalker->sPassing.uiHeld = 0;
 	psWalker->uiPaceMost = 0;
@@ -1771,6 +1775,30 @@ bool CCityWalkers::IsHeldAtLift(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they wait, close by, for somebody who's at the very place that they're going to.  They don't wait for ever,
+// and out of doors they'd be in the way of whoever goes in or out.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsHeldAtPlace(SCityWalker* psWalker)
+{
+	SInt32Vec3	sGoal;
+
+	if ((psWalker->uiLeg != WK_Indoors) || ((size)psWalker->uiRoute + 1 < psWalker->asRoute.NumElements()) || psWalker->bRunning || (psWalker->uiWaited >= PLACE_WAIT_TICKS))
+	{
+		return false;
+	}
+	sGoal = GetFinePlace(GetPlaceFine(psWalker->sGoal), psWalker->sPlace.z);
+	if ((GetPassFar(psWalker->sPlace, sGoal) > PLACE_WAIT_FAR) || (mcPassing.FindStander(sGoal) == PASS_NONE))
+	{
+		return false;
+	}
+	psWalker->uiWaited++;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether a lift's doors are what they're before, so that two or three can go in side by side.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -2065,7 +2093,7 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 	{
 		iPace = (iPace + 1) / 2;		//So as not to have to stop.
 	}
-	else if (IsHeldInMiddle(psWalker, iPace) || IsHeldAtLift(psWalker))
+	else if (IsHeldInMiddle(psWalker, iPace) || IsHeldAtLift(psWalker) || IsHeldAtPlace(psWalker))
 	{
 		bWaits = true;
 		iPace = 0;

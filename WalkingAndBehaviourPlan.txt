@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 and 2
-Next: step 3, pods when idle, and crowd manners
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 3
+Next: step 4, one place, one person
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -113,6 +113,19 @@ them; one room had 81 in it. The aisles are wide enough: people just have nowher
    pods. Shoulders may brush there (2 fine cells apart, not 3), so nothing locks up.
 
 Done when: no heaps in the pod rooms as they are now, and no one stuck in them.
+
+Built 2026-12-27:
+- Whoever has nothing to do and sleeps in a pod rests in it with a book for 45 minutes at a time, seven times out of
+  eight, and comes out when there's something that they want (PTA_RestInBed).  In the middle of the evening 270 to 390
+  of a city of 2,000 do.
+- Whoever's on their way to a place indoors where somebody stands already waits three fine cells off until they're done,
+  for 8 seconds at most.  Nobody gets out of a pod while somebody has the floor before it.  Both are for every place
+  indoors, not only pods.
+- Those who stood in one place with another in pod rooms were 224 at 21:00 and are 8.  They're nearly all people who've
+  found no seat, who get places of their own to stand in step 4.  Pressing back to the pods goes with that.
+- Everybody slowing down where it's packed was tried and taken out: it had more people go through one another at 8:00
+  (59 pairs a second, from 54), not fewer.  They keep in file and brush shoulders there since Part 1.
+TestCityPods checks it.
 
 Step 4: one place, one person (Part 3)
 --------------------------------------

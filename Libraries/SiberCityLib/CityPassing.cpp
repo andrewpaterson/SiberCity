@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PASS_BUCKET_WIDE	3072	//WALK_UNITS: as far as two who walk towards each other see.
 #define PASS_HIGH			256		//Two aren't in each other's way if one's this much higher,
 #define PASS_STOREY			(LEVELS_IN_STOREY * PATTERN_SIZE * WALK_UNITS)	//and don't see each other if it's a storey.
+#define PASS_ONE_PLACE		(WALK_UNITS / 2)	//Two who are so near stand in one place.
 #define PASS_ASIDE_PART		8		//They go aside by one of so many parts of their pace,
 #define PASS_ASIDE_STOOD	2		//or of so many if they've stopped to let somebody by.
 #define PASS_COST_KEEP		1		//For each unit from where they'd keep,
@@ -792,6 +793,28 @@ bool CCityPassing::IsRoomAt(SInt32Vec3 sPlace)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who stands at that very place, or PASS_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityPassing::FindStander(SInt32Vec3 sPlace)
+{
+	SPassed*	psOther;
+	uint16		uiIndex;
+
+	for (uiIndex = mauiBuckets[GetBucket(sPlace.x / PASS_BUCKET_WIDE, sPlace.y / PASS_BUCKET_WIDE)]; uiIndex != PASS_NONE; uiIndex = psOther->uiNext)
+	{
+		psOther = masPassed.Get(uiIndex);
+		if ((psOther->psPassing == NULL) && (psOther->uiBeside == PASS_NONE) && (GetPassFar(psOther->sPlace, sPlace) < PASS_ONE_PLACE))
+		{
+			return psOther->uiWho;
+		}
+	}
+	return PASS_NONE;
 }
 
 

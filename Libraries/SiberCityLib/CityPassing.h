@@ -156,6 +156,7 @@ public:
 	uint16		FindBlocker(uint16 uiWho);
 	bool		IsClearOf(SInt32Vec3 sPlace, uint16 uiOther);
 	bool		IsRoomAt(SInt32Vec3 sPlace);
+	uint16		FindStander(SInt32Vec3 sPlace);
 	void		Squeeze(SPassing* psPassing);
 	size		NumSqueezes(void) const;
 	size		NumBrushes(void) const;

@@ -63,6 +63,7 @@ struct SCityWalker
 	bool						bGoingOn;	//They were walking already when they were given this way, and go on from where they are.
 	int32						iStopped;	//The tick that they were last stopped on while they walked.
 	uint16						uiStood;	//Ticks since they last moved.
+	uint16						uiWaited;		//Ticks that they've waited, on this way, for whoever's where they're going.
 	uint16						uiBeside;	//Whom they're beside, or PASS_NONE.
 	uint8						uiPaceMost;	//What they walk at so that whoever's beside them keeps up.  0 if nobody is.
 	uint16						uiRoom;		//Of asRoom, the place that sNext is.
@@ -225,6 +226,7 @@ protected:
 	bool			IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
 	SIndoorStep*	FindLift(SCityWalker* psWalker);
 	bool			IsHeldAtLift(SCityWalker* psWalker);
+	bool			IsHeldAtPlace(SCityWalker* psWalker);
 	bool			IsAtLift(SCityWalker* psWalker);
 	bool			FindRoomOut(SCityWalker* psWalker);
 	bool			IsBehindLift(SCityWalker* psWalker, uint16 uiBy);
