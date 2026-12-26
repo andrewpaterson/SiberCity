@@ -1,5 +1,5 @@
-Status: in progress 2026-12-26 — started on the user's word that day; done: police chases, but for the officer walking beside whoever they take in, which waits for Part 1
-Next: Part 1, people pass each other
+Status: in progress 2026-12-26 — started on the user's word that day; done: police chases and Part 1, people pass each other, which the user is to watch
+Next: Part 2, pods and other crowds, once the user has watched Part 1
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -75,6 +75,23 @@ crossroads and a crowd. Every pair that's blocked ends with one angry or intimid
 in a day stay near today's 15. Nobody who gives up on a jam turns back into it, and work and school are missed no more
 than now. Crowded places are allowed the brushing in Part 2, counted apart. You watch it before Part 2.
 
+Built 2026-12-26: CCityPassing (CityPassing.cpp) looks ahead for everybody who's seen, CCityWalkers moves them by it, and
+CityMeetings.cpp has the moods.  TestCityPassing has the street, the crossroads, the doors, the ways round and the
+blocked pairs.  How it came out, in the small test city two hours after it began, before and after:
+- In one place, in each second watched: 203 pairs and now 113 at 8:00, 118 and now 23 at 18:00.  Head on: 155 and now 37,
+  80 and now 8.  Two who meet where both fit never do.
+- That's not under 1% of what it was.  Nearly all that's left at 8:00 is in crowds at lifts, stairs and lobbies, which is
+  Part 2's work, and most of the rest is two who have the same place to be, which is Part 3's.
+- Turns are fewer: 0.12 to 0.13 a second each, from 0.15.
+- People go at 92% of their pace outdoors and 84% to 87% indoors at the busiest times, and 96% and 93% at midday, so trips
+  are longer than the 5% that was aimed at when it's busy.
+- Work and school: over 26 hours those who are due are at their post 58% of the time, from 60.5%, with 272 marks for being
+  late, from 236.  That isn't quite "no more than now" either.  Part 2's quicker stairs and doors should win it back.
+- Fights: 5 in those 26 hours, from 6.
+- In a crowd everybody keeps left, nobody goes back to let others by, and whoever's held up for a second brushes past.
+  Giving way on a full stair had everybody behind go back too, and it never cleared.  Behind two who argue they wait.
+- An officer and whoever they've caught wait for one another if they set off apart, then walk side by side.
+
 Part 2: pods and other crowds
 -----------------------------
 Pod rooms have 6,564 places to sleep, home to roughly 4 in 10 of the city, with 100 shared seats between them. In the
@@ -118,8 +135,8 @@ Part 3: one place, one person
    in a heap outdoors.
 5. Sitting down: people jump up to 11 fine cells (2.4 m) onto seats and beds; they'd step there instead.
 
-Police chases (built 2026-12-26, but for 1 and 6)
--------------------------------------------------
+Police chases (built 2026-12-26)
+--------------------------------
 Pursuit is at a run, unless the officer's really lazy (you, 2026-12-26, having seen an officer walk after somebody who
 was still running).  An officer who's after somebody has always run.  What was seen is most likely this: whoever was
 wanted ran as soon as an officer was sent, and the officer went on walking their beat for up to three minutes until they
@@ -172,7 +189,8 @@ Gangs need planning out, as gang clothes are being painted (you, 2026-12-26, for
 mine to change, and nothing in it is settled:
 1. Who's in one. A few gangs of 10 to 30, mostly teenagers and the young and poor who are crooked or hot-tempered,
    each with a leader. Being in one is a tie like any other: a kind, a feeling and a reason.
-2. Clothes. They wear their gang's style and colour when they're out, and not at work.
+2. Clothes. They wear their gang's style and colour when they're out, and not at work. Two are painted, for grown
+   people only: a gang jacket with an even cloth is the pink gang's, and one with an odd cloth the green gang's.
 3. A patch of their own. Each has some streets, a place where they hang about and a rival. The city's record of
    trouble by place already exists to build on.
 4. What they do. Hang about in groups, walk about together, take money from shops on their patch, steal, and see off

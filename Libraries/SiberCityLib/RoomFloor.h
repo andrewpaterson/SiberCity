@@ -57,6 +57,8 @@ protected:
 	CArrayTemplate<SInt32Vec2>	masQueue;		//A way's places,
 	CArrayTemplate<uint32>		mauiQueue;		//and the cells Reach has got to, by where they are in mauiFilled.
 	CArrayTemplate<uint32>		amauiFound[SQUEEZE_COST + 1];
+	SInt32Vec2					msAvoided;		//What a way isn't to go within miAvoided of, if that isn't 0.
+	int32						miAvoided;
 
 public:
 	void			Init(CCityGrid* pcGrid, CCityRooms* pcRooms);
@@ -75,6 +77,7 @@ public:
 	SInt32Vec2		GetDoor(size uiDoor);
 	bool			FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest, bool bReached = false);
 	bool			FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	void			SetAvoided(SInt32Vec2 sPlace, int32 iFar);
 
 	bool			CanPut(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner);
 	void			Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bThere = true);
@@ -92,6 +95,7 @@ protected:
 	bool			IsJoinedRound(size uiLost, SInt32Vec2 sCorner, SInt32Vec2 sEnd);
 	bool			SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	bool			IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	bool			IsAvoided(SInt32Vec2 sPlace) const;
 	void			AddDoor(int32 x, int32 y, ECitySide eSide);
 	size			GetIndex(SInt32Vec2 sPlace) const;
 	bool			IsInside(SInt32Vec2 sPlace) const;

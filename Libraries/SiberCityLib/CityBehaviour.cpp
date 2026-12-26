@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonClothes.h"
 
 
+#define STANDERS_TICKS			8		//Between looks for those who stand about.
 #define PEOPLE_CARRY			3
 #define PLACE_LISTS				4096	//That what's left lying is shared out among.
 #define RUN_UP_MINUTES			75		//Of everyone's day before it's first seen.
@@ -76,6 +77,9 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	CPersonWorld::Init(uiPeople, psParts->pcCity->muiSeed, (uint16)psParts->pcHomes->NumDwellings(), pItems, pOffers);
 	mpStepper = pStepper;
 	mcWalkers.Init();
+	muiTicks = 0;
+	masMoods.Init();
+	masQuarrels.Init();
 	mcLayers.Init();
 	mauiUp.Init();
 	masLooks.Init();
@@ -111,6 +115,9 @@ void CCityBehaviour::Class(void)
 
 	U_Unknown(SCityParts, msParts);
 	U_Unknown(CCityWalkers, mcWalkers);
+	U_UInt32(muiTicks);
+	U_Unknown(CArrayTemplate<SCityMood>, masMoods);
+	U_Unknown(CArrayTemplate<SCityQuarrel>, masQuarrels);
 	U_Unknown(CCityLayers, mcLayers);
 	U_Unknown(CArrayTemplate<uint8>, mauiUp);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
@@ -144,6 +151,8 @@ void CCityBehaviour::Free(void)
 	masLooks.Kill();
 	mauiUp.Kill();
 	mcLayers.Kill();
+	masQuarrels.Kill();
+	masMoods.Kill();
 	mcWalkers.Kill();
 	CPersonWorld::Free();
 }
@@ -174,6 +183,9 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 bool CCityBehaviour::Load(CObjectReader* pcFile)
 {
 	mcWalkers.Init();
+	muiTicks = 0;
+	masMoods.Init();
+	masQuarrels.Init();
 	mcLayers.Init();
 	mauiUp.Init();
 	mauiArrived.Init();
@@ -215,12 +227,21 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetParts(const SCityParts* psParts)
 {
+	uint16	uiWho;
+
 	msParts = *psParts;
 	mcLayers.Make(msParts.pcCity);
 	mauiUp.ReInit();
 	mauiUp.AddNum(msParts.pcCity->mcRooms.NumRooms());
 	mauiUp.Zero();
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
+	masQuarrels.ReInit();
+	masMoods.ReInit();
+	masMoods.GrowToAtLeastNumElements(NumWhos());
+	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	{
+		GetMood(uiWho)->Init();
+	}
 }
 
 
@@ -234,6 +255,7 @@ CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
+SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return masMoods.Get(uiWho); }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
 uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(uiPost); }
 
@@ -1159,6 +1181,11 @@ void CCityBehaviour::Tick(void)
 	{
 		FindLying();
 	}
+	if (muiTicks % STANDERS_TICKS == 0)
+	{
+		FindStanders();
+	}
+	muiTicks++;
 	mcWalkers.Tick(&mauiArrived);
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
@@ -1166,6 +1193,29 @@ void CCityBehaviour::Tick(void)
 		LearnWay(uiWho);
 		mpSteps->Arrive(uiWho);
 		TakeSeenTurn(uiWho);
+	}
+	PassMoods();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who walk go round whoever stands where people walk.  Somebody on a chair or in a bed isn't in the way.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindStanders(void)
+{
+	SPersonShown	sShown;
+	uint16			uiWho;
+
+	mcWalkers.ClearStanders();
+	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	{
+		if (!mcWalkers.IsSeen(uiWho) && mcWalkers.IsShown(GetPlace(uiWho)) && GetShown(uiWho, &sShown) &&
+			((sShown.ePose < PO_Sitting) || (sShown.ePose > PO_SittingReaching)) && (sShown.ePose != PO_Lying) && !sShown.bInside && !sShown.bBaby)
+		{
+			mcWalkers.AddStander(uiWho, sShown.sPlace);
+		}
 	}
 }
 
@@ -1259,6 +1309,7 @@ void CCityBehaviour::LearnWay(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::TakeTurn(uint16 uiWho)
 {
+	PassJam(uiWho);
 	if (mcWalkers.IsWalking(uiWho))
 	{
 		if (mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho))
@@ -1336,6 +1387,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		return;
 	}
 	mpSteps->SetSeen(uiWho, true);
+	mcWalkers.SetKeep(uiWho, FindKeep(uiWho));
 	mcWalkers.Start(uiWho, sFrom, sTo);
 }
 
@@ -2119,7 +2171,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	psWalker = mcWalkers.Get(uiWho);
 	if (mcWalkers.IsSeen(uiWho))
 	{
-		if (psDest->eCarried != TH_None)
+		if ((psDest->eCarried != TH_None) || mcWalkers.IsBeside(uiWho))
 		{
 			uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 		}
@@ -2128,7 +2180,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 		psDest->iStorey = psWalker->iStorey;
 		psDest->bRaised = mcWalkers.IsOnRide(psWalker);
 		psDest->uiWalked = psWalker->uiWalked;
-		psDest->ePose = ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y)) ? PO_Standing : GetPoseOf(uiPose);
+		psDest->ePose = mcWalkers.IsStood(uiWho) ? GetPoseOf((psDest->eCarried == TH_None) ? GetArguingPose(uiWho) : (uint8)PERSON_POSE(CPO_Standing, PAR_Forward)) : GetPoseOf(uiPose);
 		return true;
 	}
 	sPlace = GetPlace(uiWho);
@@ -2281,6 +2333,10 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SRep
 
 	AppendName(pszDest, uiWho, pasLinks);
 	pszDest->Append(", ")->Append((int)(GetCreature(uiWho)->uiBorn / 365))->Append(": ");
+	if (AppendMood(pszDest, uiWho, pasLinks))
+	{
+		return;
+	}
 	if (mpSteps->IsFree(uiWho))
 	{
 		pszDest->Append((GetCreature(uiWho)->uiAge != CAG_Baby) ? "doing nothing" : (IsAsleep(uiWho) ? "asleep" : "awake"));

@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_WALKERS_H__
 #define __CITY_WALKERS_H__
+#include "CityPassing.h"
 #include "CityRoutes.h"
 #include "CityTraffic.h"
 
@@ -37,6 +38,7 @@ enum EWalkLeg
 	WK_Riding,		//on it, out of sight,
 	WK_GettingOff,	//and on their way down from the platform.
 	WK_Hidden,		//Indoors where nobody's looking, or in a closed bridge: they take the time it would.
+	WK_Beside,		//At somebody's side, wherever they go.
 };
 
 
@@ -44,7 +46,7 @@ struct SCityWalker
 {
 	SPlace						sFrom;
 	SPlace						sGoal;
-	SInt32Vec3					sPlace;		//Where their feet are, in WALK_UNITS.
+	SInt32Vec3					sPlace;		//Where their feet are, in WALK_UNITS: as far aside of the line they follow as sPassing has them.
 	SInt32Vec3					sNext;		//Where they're walking to in a straight line.
 	SInt32Vec2					sKeep;		//Which of a game cell's fine cells they keep to out of doors.
 	uint32						uiWalked;	//How far since they set off, for the walk's frames.
@@ -59,9 +61,41 @@ struct SCityWalker
 	bool						bRunning;
 	bool						bGoingOn;	//They were walking already when they were given this way, and go on from where they are.
 	int32						iStopped;	//The tick that they were last stopped on while they walked.
+	uint16						uiStood;	//Ticks since they last moved.
+	uint16						uiBeside;	//Whom they're beside, or PASS_NONE.
+	uint8						uiPaceMost;	//What they walk at so that whoever's beside them keeps up.  0 if nobody is.
+	uint16						uiRoom;		//Of asRoom, the place that sNext is.
+	SPassing					sPassing;
 	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.
 	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
 	CArrayTemplate<SIndoorStep>	asIndoors;
+	CArrayTemplate<SWayRoom>	asRoom;		//Along the leg that they're on, if they're seen on it.
+};
+
+
+//Somewhere that someone can let another by.
+struct SRefuge
+{
+	bool	bHere;			//They've only to move over.
+	uint16	uiRoom;			//The place of their way that it's beside,
+	int16	iLane;			//how far to the left of it,
+	int32	iFar;			//and how many places back that is.
+};
+
+
+//Two who can't get by each other.
+struct SBlocked
+{
+	uint16	uiWho;
+	uint16	uiOther;
+};
+
+
+//Someone who isn't going anywhere, but stands where others walk.
+struct SStander
+{
+	uint16		uiWho;
+	SInt32Vec3	sPlace;
 };
 
 
@@ -81,6 +115,11 @@ protected:
 	SInt32Vec2					msShown;		//The middle of what's watched, a game cell,
 	int32						miShownFar;		//and how far it is to its edges.  -1 if nothing is.
 	int32						miTick;
+	bool						mbTicking;		//Everybody's walking a tick, and those who are seen look before they do.
+	CCityPassing				mcPassing;		//Those who are seen.
+	CArrayTemplate<SStander>	masStanders;
+	CArrayTemplate<SBlocked>	masBlocked;		//Since the last tick.
+	CArrayTemplate<SIndoorStep>	masRound;		//A way round somebody.
 
 public:
 	void			Init(void);
@@ -105,9 +144,29 @@ public:
 	SPlace			GetPlace(uint16 uiWho);
 	size			NumWalking(void) const;
 	uint16			GetWalking(size ui);
+	bool			IsStood(uint16 uiWho);
+	SInt32Vec3		GetLine(SCityWalker* psWalker);
+
+	void			SetKeep(uint16 uiWho, int32 iKeep);
+	void			ClearStanders(void);
+	void			AddStander(uint16 uiWho, SInt32Vec3 sPlace);
+	CCityPassing*	GetPassing(void);
+	size			NumBlocked(void) const;
+	SBlocked*		GetBlocked(size uiBlocked);
+	void			GiveWay(uint16 uiWho, uint16 uiTo);
+	void			SetBlockedFor(uint16 uiWho, uint16 uiOther, int32 iTicks);
+	bool			WalkBeside(uint16 uiWho, uint16 uiWith);
+	void			WaitForOther(uint16 uiWho, uint16 uiWith);
+	bool			IsBeside(uint16 uiWho);
+	int32			GetFarBack(uint16 uiWho, uint16 uiTo);
+	bool			IsHeldUp(uint16 uiWho);
+	bool			IsBehindBlocked(uint16 uiWho);
+	bool			IsOnStair(uint16 uiWho);
+	bool			GoRound(uint16 uiWho, uint16 uiBy);
 
 protected:
 	int32			GetPace(SCityWalker* psWalker);
+	int32			GetPaceAlone(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);
 	bool			IsThere(SCityWalker* psWalker);
 	bool			IsOnFoot(SCityWalker* psWalker);
@@ -130,11 +189,40 @@ protected:
 	uint16			GetWho(SCityWalker* psWalker);
 	void			TakeStepOver(SCityWalker* psWalker);
 	void			Walk(SCityWalker* psWalker, int32 iPace);
+	void			Put(SCityWalker* psWalker, SInt32Vec3 sPlace);
+	void			Settle(SCityWalker* psWalker);
+	void			Straighten(CArrayTemplate<SInt32Vec2>* pasWay, SInt32Vec2 sKeep);
+	SInt32Vec2		GetMiddle(SCityWalker* psWalker);
+	SInt32Vec3		GetStreetSpot(SCityWalker* psWalker, size uiStep);
+	void			FindRoom(SCityWalker* psWalker);
+	void			AddRoom(SCityWalker* psWalker, SInt32Vec3 sFrom, SInt32Vec3 sTo, uint16 uiStep, int32 iStorey, int32 iKnown);
+	int32			GetRoomBeside(SCityWalker* psWalker, SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iStorey, int32 iSide);
+	size			GetRoomNow(SCityWalker* psWalker);
+	uint16			GetRoomOf(SCityWalker* psWalker, uint16 uiStep);
+	SInt32Vec2		GetLeftAt(SCityWalker* psWalker, size uiRoom);
+	void			LookAhead(void);
+	bool			IsWatched(SCityWalker* psWalker);
+	void			AddPassed(SCityWalker* psWalker);
+	bool			CanStepOut(SCityWalker* psWalker);
+	void			WalkAmong(SCityWalker* psWalker);
+	void			LimitStep(SCityWalker* psWalker, SInt32Vec3 sWas);
+	SInt32Vec2		Glide(SCityWalker* psWalker, int32 iPace);
+	void			Meet(SCityWalker* psWalker);
+	void			Block(uint16 uiWho, uint16 uiOther);
+	bool			FindRefuge(SCityWalker* psWalker, SCityWalker* psOther, SRefuge* psDest);
+	bool			TakeRefuge(SCityWalker* psWalker, SCityWalker* psOther);
+	bool			IsRefuge(SInt32Vec3 sPlace, SCityWalker* psOther);
+	void			GoBack(SCityWalker* psWalker);
+	void			StandAside(SCityWalker* psWalker);
+	void			EndAside(SCityWalker* psWalker);
+	void			FaceTo(SCityWalker* psWalker, SInt32Vec3 sPlace);
 	void			TakeStep(SCityWalker* psWalker);
 	void			TakeIndoorStep(SCityWalker* psWalker);
 	bool			MustWait(SCityWalker* psWalker);
 	void			Face(SCityWalker* psWalker);
 	void			TellTraffic(void);
+	void			KeepBeside(uint16 uiWho);
+	void			LeaveSide(uint16 uiWho);
 };
 
 

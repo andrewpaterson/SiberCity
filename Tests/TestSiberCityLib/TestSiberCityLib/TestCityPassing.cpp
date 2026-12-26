@@ -1,0 +1,462 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include <string.h>
+#include "BaseLib/IntegerHelper.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CityWalkers.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_WIDTH			128
+#define TEST_DEPTH			96
+#define PASSING_MOST		32
+#define PASSING_TICKS		6000	//Enough for anybody to get there, with others in their way.
+#define PASSING_THROUGH		48		//Two whose middles are nearer than this are in one place.
+#define STREET_LONG			14		//Game cells.
+#define MEETINGS_MINUTES	45
+
+
+struct STestPassing
+{
+	CCityMaker		cMaker;
+	CFootPaths		cPaths;
+	CIndoorWays		cWays;
+	CCityRoutes		cRoutes;
+	CCityWalkers	cWalkers;
+};
+
+
+//How some people got on who all walked at once.
+struct SPassingRun
+{
+	int32	iThere;
+	int32	iTicks;			//Until the last of them was.
+	int32	iTurns;
+	int32	iHeadOn;		//Ticks that two who go opposite ways were in one place, when neither pushed by nor was in a crowd.
+	int32	iTooFast;
+	int32	iNearest;		//That any two got who weren't setting off or there.
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether how near someone is to others is their own doing: not where they set off or where they're to be.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOnTheWay(CCityWalkers* pcWalkers, uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+	SInt32Vec2		sFrom;
+	SInt32Vec2		sGoal;
+
+	psWalker = pcWalkers->Get(uiWho);
+	sFrom = GetPlaceFine(psWalker->sFrom);
+	sGoal = GetPlaceFine(psWalker->sGoal);
+	return pcWalkers->IsWalking(uiWho) && pcWalkers->IsSeen(uiWho) &&
+		(Greater(abs(psWalker->sPlace.x - sFrom.x * WALK_UNITS), abs(psWalker->sPlace.y - sFrom.y * WALK_UNITS)) > 4 * WALK_UNITS) &&
+		(Greater(abs(psWalker->sPlace.x - sGoal.x * WALK_UNITS), abs(psWalker->sPlace.y - sGoal.y * WALK_UNITS)) > 4 * WALK_UNITS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody sets off in the same tick.
+//
+//////////////////////////////////////////////////////////////////////////
+static void RunPassing(STestPassing* psCity, SPlace* asFrom, SPlace* asTo, uint16 uiNum, SPassingRun* psRun)
+{
+	CArrayTemplate<uint16>	auiArrived;
+	CCityWalkers*			pcWalkers;
+	SCityWalker*			psWalker;
+	SCityWalker*			psOther;
+	SInt32Vec3				asBefore[PASSING_MOST];
+	uint8					auiFacing[PASSING_MOST];
+	uint16					ui;
+	uint16					uiOther;
+	int32					iFar;
+
+	memset(psRun, 0, sizeof(SPassingRun));
+	psRun->iNearest = INT32_MAX;
+	pcWalkers = &psCity->cWalkers;
+	pcWalkers->Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, NULL, uiNum, 3);
+	pcWalkers->SetShown(GetPlaceCell(asFrom[0]), 60);
+	auiArrived.Init();
+	for (ui = 0; ui < uiNum; ui++)
+	{
+		pcWalkers->Start(ui, asFrom[ui], asTo[ui]);
+		auiFacing[ui] = 0xff;
+	}
+	for (; (psRun->iTicks < PASSING_TICKS) && (psRun->iThere < uiNum); psRun->iTicks++)
+	{
+		for (ui = 0; ui < uiNum; ui++)
+		{
+			asBefore[ui] = pcWalkers->Get(ui)->sPlace;
+		}
+		pcWalkers->Tick(&auiArrived);
+		psRun->iThere += (int32)auiArrived.NumElements();
+		for (ui = 0; ui < uiNum; ui++)
+		{
+			psWalker = pcWalkers->Get(ui);
+			if (!IsOnTheWay(pcWalkers, ui))
+			{
+				continue;
+			}
+			psRun->iTurns += ((auiFacing[ui] != 0xff) && (auiFacing[ui] != psWalker->uiFacing)) ? 1 : 0;
+			auiFacing[ui] = psWalker->uiFacing;
+			iFar = Greater(abs(psWalker->sPlace.x - asBefore[ui].x), abs(psWalker->sPlace.y - asBefore[ui].y));
+			psRun->iTooFast += ((iFar > psWalker->uiPace) && (iFar < 2 * TRAFFIC_CELL)) ? 1 : 0;
+			for (uiOther = (uint16)(ui + 1); uiOther < uiNum; uiOther++)
+			{
+				psOther = pcWalkers->Get(uiOther);
+				if (!IsOnTheWay(pcWalkers, uiOther) || (abs(psOther->sPlace.z - psWalker->sPlace.z) > 2 * WALK_UNITS))
+				{
+					continue;
+				}
+				iFar = GetPassFar(psWalker->sPlace, psOther->sPlace);
+				psRun->iNearest = Lesser(psRun->iNearest, iFar);
+				psRun->iHeadOn += ((iFar < PASSING_THROUGH) && ((psWalker->uiFacing ^ psOther->uiFacing) == 2) && (psWalker->sPassing.uiSqueeze == 0) && (psOther->sPassing.uiSqueeze == 0) &&
+					!psWalker->sPassing.bCrowd && !psOther->sPassing.bCrowd) ? 1 : 0;
+			}
+		}
+	}
+	auiArrived.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next stretch of pavement, from a cell on, that goes straight and is two wide.  Its first cell is left in psFrom.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindStreet(STestPassing* psCity, SInt32Vec2* psFrom)
+{
+	SInt32Vec2	sSize;
+	int32		i;
+	bool		bClear;
+
+	sSize.Init(TEST_WIDTH, TEST_DEPTH);
+	for (;;)
+	{
+		psFrom->x++;
+		if (psFrom->x + STREET_LONG >= sSize.x)
+		{
+			psFrom->x = 0;
+			psFrom->y++;
+		}
+		if (psFrom->y + 1 >= sSize.y)
+		{
+			return false;
+		}
+		bClear = true;
+		for (i = 0; bClear && (i <= STREET_LONG); i++)
+		{
+			bClear = psCity->cPaths.IsWalkable(psFrom->x + i, psFrom->y) && psCity->cPaths.IsWalkable(psFrom->x + i, psFrom->y + 1) &&
+				(psCity->cMaker.mcLayout.GetGround(psFrom->x + i, psFrom->y) == psCity->cMaker.mcLayout.GetGround(psFrom->x, psFrom->y));
+		}
+		if (bClear)
+		{
+			return true;
+		}
+	}
+}
+
+
+/** Two who come towards each other along a pavement go by with room between them, hardly later than by themselves and without turning any more. **/
+static void TestPassingInStreet(STestPassing* psCity)
+{
+	SPassingRun	sAlone;
+	SPassingRun	sBoth;
+	SInt32Vec2	sCell;
+	SPlace		asFrom[2];
+	SPlace		asTo[2];
+	int32		iStreets;
+
+	sCell.Init(0, 0);
+	for (iStreets = 0; (iStreets < 12) && FindStreet(psCity, &sCell); iStreets++)
+	{
+		asFrom[0] = GetStreetPlace(sCell);
+		asTo[0] = GetStreetPlace(SInt32Vec2(sCell.x + STREET_LONG, sCell.y));
+		asFrom[1] = asTo[0];
+		asTo[1] = asFrom[0];
+		RunPassing(psCity, asFrom, asTo, 1, &sAlone);
+		RunPassing(psCity, asFrom, asTo, 2, &sBoth);
+		AssertInt(1, sAlone.iThere);
+		AssertInt(2, sBoth.iThere);
+		AssertInt(0, sBoth.iHeadOn);
+		AssertInt(0, sBoth.iTooFast);
+		AssertTrue(sBoth.iNearest >= PASS_NEAREST_CLOSE);
+		AssertTrue(sBoth.iTurns <= 2 * sAlone.iTurns);
+		sCell.x += STREET_LONG;
+		sCell.y++;
+	}
+	AssertTrue(iStreets > 3);
+	AssertInt(0, (int32)psCity->cWalkers.GetPassing()->NumSqueezes());
+}
+
+
+/** Two dozen who cross each other's ways all get where they're going, and nobody walks through somebody who comes the other way. **/
+static void TestPassingAtCrossroads(STestPassing* psCity)
+{
+	SPassingRun	sRun;
+	SInt32Vec2	sCell;
+	SPlace		asFrom[PASSING_MOST];
+	SPlace		asTo[PASSING_MOST];
+	uint16		ui;
+	int32		iStreets;
+	int32		i;
+
+	sCell.Init(0, 0);
+	for (iStreets = 0; (iStreets < 3) && FindStreet(psCity, &sCell); iStreets++)
+	{
+		//Everybody goes from one end of either side of it to the other end of either.
+		for (ui = 0; ui < 24; ui++)
+		{
+			i = (ui < 12) ? ui % 6 : STREET_LONG - ui % 6;
+			asFrom[ui] = GetStreetPlace(SInt32Vec2(sCell.x + i, sCell.y + (ui / 6) % 2));
+			asTo[ui] = GetStreetPlace(SInt32Vec2(sCell.x + STREET_LONG - i, sCell.y + (ui * 7 / 3) % 2));
+		}
+		RunPassing(psCity, asFrom, asTo, 24, &sRun);
+		AssertInt(24, sRun.iThere);
+		AssertInt(0, sRun.iTooFast);
+		AssertTrue(sRun.iHeadOn <= 2);
+		sCell.y += 5;
+	}
+	AssertTrue(iStreets > 0);
+}
+
+
+/** Through a building's doors and up its stairs, both ways at once, everybody gets there. **/
+static void TestPassingAtDoors(STestPassing* psCity)
+{
+	SPassingRun		sRun;
+	SPlace			asFrom[PASSING_MOST];
+	SPlace			asTo[PASSING_MOST];
+	SPlace			sIn;
+	SPlace			sRoom;
+	SCityRoom*		psRoom;
+	SInt32Vec2		sFine;
+	size			uiRoom;
+	uint16			uiDoor;
+	uint16			ui;
+	int32			iBuildings;
+	int32			iUp;
+	bool			bFound;
+
+	iBuildings = 0;
+	iUp = 0;
+	for (uiRoom = 0; (uiRoom < psCity->cMaker.mcRooms.NumRooms()) && (iBuildings < 6); uiRoom += 7)
+	{
+		psRoom = psCity->cMaker.mcRooms.GetRoom(uiRoom);
+		uiDoor = psCity->cWays.GetRoomWay(uiRoom)->uiDoor;
+		if ((uiDoor == CITY_NONE) || (psRoom->uiStorey > 2))
+		{
+			continue;
+		}
+		bFound = false;
+		for (ui = 0; !bFound && (ui < 64); ui++)
+		{
+			sFine.Init(psRoom->uiX * PATTERN_SIZE + (ui % 8) * 2, psRoom->uiY * PATTERN_SIZE + (ui / 8) * 2);
+			sRoom = MakeCityPlace(sFine, psRoom->uiStorey);
+			bFound = (psCity->cWays.GetRoomAt(sRoom) == uiRoom) && psCity->cWays.CanStand(sRoom);
+		}
+		sIn = MakeCityPlace(psCity->cWays.GetDoor(uiDoor)->sInside, 0);
+		if (!bFound || !psCity->cWays.IsSameLot(sIn, sRoom) || (psCity->cWays.GetFar(sIn, sRoom) < 30))
+		{
+			continue;
+		}
+		for (ui = 0; ui < 6; ui++)
+		{
+			asFrom[ui] = (ui % 2 == 0) ? sIn : sRoom;
+			asTo[ui] = (ui % 2 == 0) ? sRoom : sIn;
+		}
+		RunPassing(psCity, asFrom, asTo, 6, &sRun);
+		AssertInt(6, sRun.iThere);
+		AssertInt(0, sRun.iTooFast);
+		AssertInt(0, sRun.iHeadOn);
+		iBuildings++;
+		iUp += (psRoom->uiStorey > 0) ? 1 : 0;
+	}
+	AssertTrue(iBuildings > 3);
+	AssertTrue(iUp > 0);
+}
+
+
+/** A way round a place keeps clear of it, and there isn't one to the place itself. **/
+static void TestPassingWayRound(STestPassing* psCity)
+{
+	CArrayTemplate<SIndoorStep>	asWay;
+	CArrayTemplate<SIndoorStep>	asRound;
+	SStreetDoor*				psDoor;
+	SInt32Vec2					sAvoided;
+	SInt32Vec2					sAt;
+	SPlace						sFrom;
+	SPlace						sTo;
+	size						uiDoor;
+	size						ui;
+	int32						iRound;
+	int32						iWrong;
+	int32						i;
+
+	asWay.Init();
+	asRound.Init();
+	iRound = 0;
+	iWrong = 0;
+	for (uiDoor = 1; uiDoor < psCity->cWays.NumDoors(); uiDoor++)
+	{
+		psDoor = psCity->cWays.GetDoor(uiDoor);
+		sFrom = MakeCityPlace(psDoor->sInside, 0);
+		sTo = MakeCityPlace(psCity->cWays.GetDoor(uiDoor - 1)->sInside, 0);
+		if (!psCity->cWays.IsSameLot(sFrom, sTo) || !psCity->cWays.FindWay(&asWay, sFrom, sTo) || (asWay.NumElements() < 2))
+		{
+			continue;
+		}
+		sAvoided = asWay.Get(0)->sPlace;
+		if ((Greater(abs(sAvoided.x - psDoor->sInside.x), abs(sAvoided.y - psDoor->sInside.y)) < 6) || !psCity->cWays.FindWayRound(&asRound, sFrom, sTo, MakeCityPlace(sAvoided, 0), false))
+		{
+			continue;
+		}
+		iRound++;
+		iWrong += ((asRound.Tail()->sPlace.x == GetPlaceFine(sTo).x) && (asRound.Tail()->sPlace.y == GetPlaceFine(sTo).y)) ? 0 : 1;
+		sAt = psDoor->sInside;
+		for (ui = 0; ui < asRound.NumElements(); ui++)
+		{
+			for (i = 0; i <= 32; i++)
+			{
+				iWrong += (Greater(abs(sAt.x + (asRound.Get(ui)->sPlace.x - sAt.x) * i / 32 - sAvoided.x), abs(sAt.y + (asRound.Get(ui)->sPlace.y - sAt.y) * i / 32 - sAvoided.y)) < 2) ? 1 : 0;
+			}
+			sAt = asRound.Get(ui)->sPlace;
+		}
+		iWrong += psCity->cWays.FindWayRound(&asRound, sFrom, MakeCityPlace(sAvoided, 0), MakeCityPlace(sAvoided, 0), false) ? 1 : 0;
+	}
+	AssertTrue(iRound > 0);
+	AssertInt(0, iWrong);
+	asRound.Kill();
+	asWay.Kill();
+}
+
+
+/** Two who are blocked get angry or intimidated and one of them's soon through, and nobody who has given up on a way goes back to it. **/
+static void TestCityMeetings(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityWalkers*			pcWalkers;
+	CArrayTemplate<uint16>	auiBlocked;		//Ticks that each has been.
+	SBlocked*				psBlocked;
+	SCityMood*				psMood;
+	CChars					szText;
+	size					ui;
+	uint16					uiWho;
+	int32					iTick;
+	int32					iBlocked;
+	int32					iCalm;
+	int32					iLongest;
+	int32					iFedUp;
+	int32					iBack;
+	int32					iTold;
+	int32					iRunning;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 18 * 60, 20000, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	pcWalkers = pcPeople->GetWalkers();
+	pcPeople->SetShown(SInt32Vec2(64, 48), 100);
+	auiBlocked.Init();
+	auiBlocked.AddNum(pcPeople->NumWhos());
+	auiBlocked.Zero();
+	iBlocked = 0;
+	iCalm = 0;
+	iLongest = 0;
+	iFedUp = 0;
+	iBack = 0;
+	iTold = 0;
+	for (iTick = 0; iTick < MEETINGS_MINUTES * TICKS_IN_MINUTE; iTick++)
+	{
+		pSimulation->Tick();
+		for (ui = 0; ui < pcWalkers->NumBlocked(); ui++)
+		{
+			psBlocked = pcWalkers->GetBlocked(ui);
+			iBlocked++;
+			iRunning = (pcWalkers->Get(psBlocked->uiWho)->bRunning != pcWalkers->Get(psBlocked->uiOther)->bRunning) ? 1 : 0;
+			iCalm += ((iRunning == 0) && ((pcPeople->GetMood(psBlocked->uiWho)->uiMood == CMO_None) || (pcPeople->GetMood(psBlocked->uiOther)->uiMood == CMO_None) || (pcPeople->GetMood(psBlocked->uiWho)->uiMood == CMO_FedUp))) ? 1 : 0;
+			szText.Init();
+			pcPeople->Describe(&szText, psBlocked->uiWho);
+			iTold += (szText.Contains("angry with ") || szText.Contains("intimidated by ")) ? 1 : 0;
+			szText.Kill();
+		}
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			psMood = pcPeople->GetMood(uiWho);
+			*auiBlocked.Get(uiWho) = (pcWalkers->IsWalking(uiWho) && (pcWalkers->Get(uiWho)->sPassing.uiState == PS_Blocked)) ? (uint16)(*auiBlocked.Get(uiWho) + 1) : (uint16)0;
+			iLongest = Greater(iLongest, *auiBlocked.Get(uiWho));
+			iFedUp += psMood->bJam ? 1 : 0;
+			iBack += (psMood->bJam && pcWalkers->IsWalking(uiWho) && pcWalkers->Get(uiWho)->sGoal.Is(psMood->sGoal) && (pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel != BL_Duty)) ? 1 : 0;
+		}
+	}
+	AssertTrue(iBlocked > 0);
+	AssertInt(0, iCalm);
+	AssertTrue(iTold >= iBlocked * 8 / 10);
+	AssertTrue(iLongest <= 300);
+	AssertInt(0, iBack);
+	auiBlocked.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPassing(void)
+{
+	STestPassing*	psCity;
+
+	BeginTests();
+	ObjectsInit();
+	psCity = new STestPassing;
+	psCity->cMaker.Init();
+	psCity->cMaker.Make(4, TEST_WIDTH, TEST_DEPTH);
+	psCity->cPaths.Init();
+	psCity->cPaths.Make(&psCity->cMaker.mcLayout, &psCity->cMaker.mcGrid);
+	psCity->cWays.Init();
+	psCity->cWays.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths);
+	psCity->cRoutes.Init();
+	psCity->cRoutes.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths, &psCity->cWays);
+	psCity->cWalkers.Init();
+
+	TestPassingInStreet(psCity);
+	TestPassingAtCrossroads(psCity);
+	TestPassingAtDoors(psCity);
+	TestPassingWayRound(psCity);
+	TestCityMeetings(&psCity->cMaker);
+
+	psCity->cWalkers.Kill();
+	psCity->cRoutes.Kill();
+	psCity->cWays.Kill();
+	psCity->cPaths.Kill();
+	psCity->cMaker.Kill();
+	delete psCity;
+	ObjectsKill(false);
+	TestStatistics();
+}

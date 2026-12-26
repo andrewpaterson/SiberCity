@@ -44,6 +44,8 @@ protected:
 	uint32						muiSearch;
 	CArrayTemplate<uint16>		mauiFar;		//Game cells on foot from msMeasured, FOOT_FAR_NONE where there's no way.
 	SInt32Vec2					msMeasured;		//Outside the city if nothing's measured yet.
+	CArrayTemplate<uint64>		mauiStand;		//A bit for each fine cell of a game cell that someone can stand in,
+	CArrayTemplate<uint8>		mauiKnown;		//if that's been looked at.
 
 public:
 	void		Init(void);
@@ -60,6 +62,8 @@ public:
 	uint16		GetMeasured(SInt32Vec2 sTo);
 	int32		GetSurface(int32 iFineX, int32 iFineY);
 	SInt32Vec3	GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep);
+	bool		CanStand(SInt32Vec2 sFine);
+	bool		IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 
 protected:
 	bool		IsClear(int32 iFineX, int32 iFineY);

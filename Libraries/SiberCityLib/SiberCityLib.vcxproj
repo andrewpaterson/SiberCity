@@ -43,6 +43,7 @@
     <ClCompile Include="CityLayers.cpp" />
     <ClCompile Include="CityLayout.cpp" />
     <ClCompile Include="CityLiving.cpp" />
+    <ClCompile Include="CityMeetings.cpp" />
     <ClCompile Include="CityMaker.cpp" />
     <ClCompile Include="CityMap.cpp" />
     <ClCompile Include="CityPeopleRecords.cpp" />
@@ -59,6 +60,7 @@
     <ClCompile Include="CitySimulation.cpp" />
     <ClCompile Include="CityTraffic.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
+    <ClCompile Include="CityPassing.cpp" />
     <ClCompile Include="CityWalkers.cpp" />
     <ClCompile Include="CliffPatterns.cpp" />
     <ClCompile Include="ColourPicture.cpp" />
@@ -154,6 +156,7 @@
     <ClInclude Include="CitySights.h" />
     <ClInclude Include="CitySimulation.h" />
     <ClInclude Include="CityTraffic.h" />
+    <ClInclude Include="CityPassing.h" />
     <ClInclude Include="CityWalkers.h" />
     <ClInclude Include="CliffPatterns.h" />
     <ClInclude Include="ColourPicture.h" />

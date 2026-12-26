@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FootPaths.h"
 
 
+#define STRAIGHT_CLEAR	20		//WALK_UNITS to each side of a straight way that have to be clear, so that it cuts no corner.
 #define WALK_STEP_HEIGHT	2	//Fine cells.
 
 
@@ -41,6 +42,8 @@ void CFootPaths::Init(void)
 	aauiFound[1].Init();
 	muiSearch = 0;
 	mauiFar.Init();
+	mauiStand.Init();
+	mauiKnown.Init();
 	msMeasured.Init(-1, -1);
 }
 
@@ -51,6 +54,8 @@ void CFootPaths::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::Kill(void)
 {
+	mauiKnown.Kill();
+	mauiStand.Kill();
 	mauiFar.Kill();
 	aauiFound[1].Kill();
 	aauiFound[0].Kill();
@@ -84,6 +89,9 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	mauiSearch.Zero();
 	mauiFrom.AddNum(uiCells);
 	mauiFar.AddNum(uiCells);
+	mauiStand.AddNum(uiCells);
+	mauiKnown.AddNum(uiCells);
+	mauiKnown.Zero();
 	for (y = 0; y < msSize.y; y++)
 	{
 		for (x = 0; x < msSize.x; x++)
@@ -455,5 +463,74 @@ SInt32Vec3 CFootPaths::GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep)
 	y = sCell.y * PATTERN_SIZE + sBest.y;
 	sSpot.Init(x * WALK_UNITS + WALK_UNITS / 2, y * WALK_UNITS + WALK_UNITS / 2, GetSurface(x, y));
 	return sSpot;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room for somebody at a fine cell of the streets.  A game cell is looked at once, the first time that it matters.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::CanStand(SInt32Vec2 sFine)
+{
+	size	uiCell;
+	uint64	uiStand;
+	int32	x;
+	int32	y;
+	int32	i;
+
+	x = sFine.x >> PATTERN_SHIFT;
+	y = sFine.y >> PATTERN_SHIFT;
+	if (!IsWalkable(x, y))
+	{
+		return false;
+	}
+	uiCell = (size)y * msSize.x + x;
+	if (*mauiKnown.Get(uiCell) == 0)
+	{
+		uiStand = 0;
+		for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+		{
+			uiStand |= IsClear(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE) ? ((uint64)1 << i) : (uint64)0;
+		}
+		*mauiStand.Get(uiCell) = uiStand;
+		*mauiKnown.Get(uiCell) = 1;
+	}
+	i = (sFine.y & (PATTERN_SIZE - 1)) * PATTERN_SIZE + (sFine.x & (PATTERN_SIZE - 1));
+	return ((*mauiStand.Get(uiCell) >> i) & 1) != 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone can walk straight from one fine cell to another, over ground that's as high all the way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SInt32Vec2	sAt;
+	SInt32Vec2	sFine;
+	int32		iHigh;
+	int32		iSteps;
+	int32		iSide;
+	int32		i;
+	bool		bAcross;
+
+	iHigh = GetSurface(sFrom.x, sFrom.y);
+	bAcross = abs(sTo.x - sFrom.x) >= abs(sTo.y - sFrom.y);
+	iSteps = Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y)) * 2;
+	for (i = 1; i <= iSteps; i++)
+	{
+		sAt.Init(sFrom.x * WALK_UNITS + WALK_UNITS / 2 + (sTo.x - sFrom.x) * WALK_UNITS * i / iSteps, sFrom.y * WALK_UNITS + WALK_UNITS / 2 + (sTo.y - sFrom.y) * WALK_UNITS * i / iSteps);
+		for (iSide = -STRAIGHT_CLEAR; iSide <= STRAIGHT_CLEAR; iSide += 2 * STRAIGHT_CLEAR)
+		{
+			sFine.Init((sAt.x + (bAcross ? 0 : iSide)) / WALK_UNITS, (sAt.y + (bAcross ? iSide : 0)) / WALK_UNITS);
+			if (!CanStand(sFine) || (GetSurface(sFine.x, sFine.y) != iHigh))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
 }
 

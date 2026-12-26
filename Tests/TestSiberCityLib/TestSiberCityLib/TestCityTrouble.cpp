@@ -98,6 +98,31 @@ static int32 RobSome(CCityBehaviour* pcPeople, SInt32Vec2 sStation)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// How many ticks officers have been at the side of whom they've caught, and how many of those a pace from them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckEscorts(CCityBehaviour* pcPeople, int32* piBeside, int32* piNear)
+{
+	CCityWalkers*	pcWalkers;
+	SCase*			psCase;
+	uint8			ui;
+
+	pcWalkers = pcPeople->GetWalkers();
+	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	{
+		psCase = pcPeople->GetCase(ui);
+		if ((psCase->uiState != CS_Caught) || (psCase->uiOfficer == BEHAVIOUR_NONE) || !pcWalkers->IsBeside(psCase->uiOfficer) || !pcWalkers->IsSeen(psCase->uiOfficer))
+		{
+			continue;
+		}
+		(*piBeside)++;
+		*piNear += (GetPassFar(pcWalkers->Get(psCase->uiOfficer)->sPlace, pcWalkers->Get(psCase->uiWho)->sPlace) <= 2 * WALK_UNITS) ? 1 : 0;
+	}
+}
+
+
 /** Whoever's sent after somebody breaks off what they were at, and runs until they have them unless they're one of the few who wouldn't. **/
 static void CheckChases(CCityBehaviour* pcPeople, uint16* pauiLate, int32* piChased)
 {
@@ -146,6 +171,8 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	int32					iMinute;
 	int32					i;
 	int32					iChased;
+	int32					iBeside;
+	int32					iNear;
 	int32					iCells;
 	int32					iTaken;
 	uint16					auiLate[CASES_MOST];
@@ -160,6 +187,8 @@ static void TestCityThefts(CCityMaker* pcMaker)
 
 	uiMost = 0;
 	iChased = 0;
+	iBeside = 0;
+	iNear = 0;
 	uiLatest = 0;
 	memset(auiLate, 0, sizeof(auiLate));
 	uiHeld = BEHAVIOUR_NONE;
@@ -173,6 +202,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		{
 			pSimulation->Tick();
 			CheckChases(pcPeople, auiLate, &iChased);
+			CheckEscorts(pcPeople, &iBeside, &iNear);
 			for (ui = 0; ui < CASES_MOST; ui++)
 			{
 				uiLatest = (auiLate[ui] > uiLatest) ? auiLate[ui] : uiLatest;
@@ -186,6 +216,8 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	}
 	AssertTrue(uiMost > 0);
 	AssertTrue(iChased > 0);
+	AssertTrue(iBeside > 0);
+	AssertTrue(iNear >= iBeside * 8 / 10);
 	AssertTrue(uiLatest <= CHASE_LATEST);
 	AssertTrue(uiHeld != BEHAVIOUR_NONE);
 	if (uiHeld != BEHAVIOUR_NONE)

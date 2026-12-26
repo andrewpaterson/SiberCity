@@ -71,6 +71,7 @@ protected:
 	uint32						muiUses;
 	size						muiNoWay;					//Rooms that can't be got to.
 	CArrayTemplate<SInt32Vec2>	masLine;
+	bool						mbNoStair;					//While a way round one is looked for.
 
 public:
 	void			Init(void);
@@ -88,6 +89,7 @@ public:
 	size			NumNoWay(void) const;
 
 	bool			FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
+	bool			FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair);
 	int32			GetFar(SPlace sFrom, SPlace sTo);
 	bool			CanStand(SPlace sPlace);
 	int32			GetFloorHeight(SInt32Vec2 sFine, int32 iStorey);

@@ -111,6 +111,9 @@
     <ClCompile Include="CityLiving.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityMeetings.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityMaker.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -157,6 +160,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityTrouble.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPassing.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityWalkers.cpp">
@@ -438,6 +444,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityTraffic.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityPassing.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityWalkers.h">

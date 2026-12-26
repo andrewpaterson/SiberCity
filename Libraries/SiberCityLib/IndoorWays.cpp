@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "IndoorWays.h"
 
 
+#define AVOIDED_FAR		4		//Fine cells, each way, that a way round something keeps clear of it.
 #define STAIR_STOREYS	2	//More than this and the lift's taken, if there is one.
 #define STOREY_FAR		20	//Fine cells: how far a flight is to walk,
 #define ROUND_FAR		32	//and it is round to the next.
@@ -48,7 +49,8 @@ void CIndoorWays::Init(void)
 	{
 		macFloors[i].Init(NULL, NULL);
 		mauiUsed[i] = 0;
-	}
+		mbNoStair = false;
+}
 	muiUses = 0;
 	muiNoWay = 0;
 }
@@ -501,7 +503,11 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 		return false;
 	}
 	psCore = mpcRooms->GetCore(masRooms.Get(uiRoom)->uiCore);
-	if (psCore->bLift && (abs(iTo - iStorey) > STAIR_STOREYS))
+	if (mbNoStair && !psCore->bLift)
+	{
+		return false;
+	}
+	if (psCore->bLift && (mbNoStair || (abs(iTo - iStorey) > STAIR_STOREYS)))
 	{
 		sLift = GetBesideWall(psCore->sLift, psCore->eLiftSide, 2);
 		if (!AddLine(pasDest, uiLot, iStorey, sAt, sLift))
@@ -532,6 +538,39 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 		iStorey += iUp;
 	}
 	return AddLine(pasDest, uiLot, iTo, sAt, GetPlaceFine(sTo));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same, but not past what's within AVOIDED_FAR of a place, or not by the stair if that's what's to be avoided.  False if
+// there's no other way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair)
+{
+	CRoomFloor*	pcFloor;
+	SInt32Vec2	sAt;
+	SInt32Vec2	sBy;
+	uint16		uiLot;
+	int32		iFar;
+	bool		bFound;
+
+	uiLot = GetLotOf(sFrom);
+	if (uiLot == CITY_NONE)
+	{
+		return false;
+	}
+	pcFloor = GetFloor(uiLot, GetPlaceStorey(sAvoided));
+	mbNoStair = bStair;
+	sAt = GetPlaceFine(sFrom);
+	sBy = GetPlaceFine(sAvoided);
+	iFar = Lesser(Greater(Greater(abs(sAt.x - sBy.x), abs(sAt.y - sBy.y)), 1), AVOIDED_FAR);	//They may be nearer already.
+	pcFloor->SetAvoided(sBy, bStair ? 0 : iFar);
+	bFound = FindWay(pasDest, sFrom, sTo);
+	pcFloor->SetAvoided(sBy, 0);
+	mbNoStair = false;
+	return bFound;
 }
 
 

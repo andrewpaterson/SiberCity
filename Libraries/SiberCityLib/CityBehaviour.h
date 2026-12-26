@@ -96,6 +96,46 @@ struct SCitySchool
 };
 
 
+//What somebody in their way has made of someone.
+enum ECityMood
+{
+	CMO_None,
+	CMO_Angry,
+	CMO_Cowed,
+	CMO_FedUp,		//With waiting behind others.
+};
+
+
+//How someone takes those in their way, for as long as they're seen.  It isn't saved.
+struct SCityMood
+{
+	uint8	uiMood;			//ECityMood,
+	uint8	uiAnger;		//of 100, for an argument,
+	uint16	uiAbout;		//whom with, or BEHAVIOUR_NONE,
+	uint32	uiUntil;		//and the tick that it's over.
+	uint32	uiFearUntil;	//The tick that they feel as safe again as they did.
+	uint16	uiWaited;		//Seconds that they've been behind others, more or less.
+	bool	bOnStair;		//Where they gave up waiting:
+	SPlace	sTurned;		//where they were themselves,
+	SPlace	sJam;			//who was in the way,
+	SPlace	sGoal;			//and where they were going.
+	uint16	uiJamUntil;		//They don't go back that way before this minute,
+	bool	bJam;			//if this is so.
+
+	void	Init(void);
+};
+
+
+//Two who stand before each other, and who'll give way.
+struct SCityQuarrel
+{
+	uint16	uiWho;			//Gives way.
+	uint16	uiOther;
+	uint16	uiTicks;		//Until they do.
+	bool	bFight;			//They don't: the other goes for them.
+};
+
+
 //Everyone who lives in a city, and all they do: the last of behaviour's layers (ProceduralLib), whose places are the
 //city's lots, rooms and streets, and whose offers are made by what stands in its homes.
 //
@@ -109,6 +149,9 @@ DESTRUCTABLE(CCityBehaviour);
 protected:
 	SCityParts						msParts;
 	CCityWalkers					mcWalkers;
+	uint32						muiTicks;
+	CArrayTemplate<SCityMood>		masMoods;		//By who they are.
+	CArrayTemplate<SCityQuarrel>	masQuarrels;
 	CCityLayers						mcLayers;
 	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
@@ -137,6 +180,7 @@ public:
 	void				SetShown(SInt32Vec2 sMiddle, int32 iFar);
 	bool				GetShown(uint16 uiWho, SPersonShown* psDest);
 	bool				IsHeld(uint16 uiBaby);
+	SCityMood*			GetMood(uint16 uiWho);
 	size				NumLyingShown(void);
 	SItemShown*			GetLyingShown(size ui);
 	CCityWalkers*		GetWalkers(void);
@@ -238,6 +282,25 @@ protected:
 	SHomeArea*			GetHomeArea(uint16 uiWho);
 	uint16				GetTended(uint16 uiWho);
 	void				FindLying(void);
+	void				FindStanders(void);
+
+	int32				FindKeep(uint16 uiWho);
+	bool				IsHurried(uint16 uiWho);
+	void				PassMoods(void);
+	void				MeetBlocked(uint16 uiWho, uint16 uiOther);
+	uint8				FindAnger(uint16 uiWho, uint16 uiOther);
+	void				SetMood(uint16 uiWho, uint8 uiMood, uint16 uiAbout, uint32 uiTicks);
+	void				PassQuarrels(void);
+	void				PassWaiting(void);
+	uint16				GetPatience(uint16 uiWho);
+	bool				IsLastInLine(uint16 uiWho);
+	void				GiveUpWaiting(uint16 uiWho);
+	void				PassJam(uint16 uiWho);
+	bool				IsPastJam(uint16 uiWho, SPlace sPlace);
+	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
+	bool				AppendMood(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks);
+	uint8				GetArguingPose(uint16 uiWho);
+	void				PassHeld(void);
 	void				PickUpWalk(uint16 uiWho);
 	void				FindGoing(void);
 	void				FindOpen(void);

@@ -53,6 +53,8 @@ void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 	{
 		amauiFound[i].Init();
 	}
+	msAvoided.Init(0, 0);
+	miAvoided = 0;
 	mauiReached.Init();
 	mauiKept.Init();
 	masDoors.Init();
@@ -718,6 +720,21 @@ bool CRoomFloor::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What ways are to keep further from than that, until it's 0 again.  A way that ends there has none.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::SetAvoided(SInt32Vec2 sPlace, int32 iFar)
+{
+	msAvoided = sPlace;
+	miAvoided = iFar;
+}
+
+
+bool CRoomFloor::IsAvoided(SInt32Vec2 sPlace) const { return (abs(sPlace.x - msAvoided.x) < miAvoided) && (abs(sPlace.y - msAvoided.y) < miAvoided); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Marks each that the nearest way is known from with the side to go to next.  Those
 // found are kept by how much further they are than what's being looked at, so the
 // nearest are always looked at first.
@@ -766,7 +783,7 @@ bool CRoomFloor::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 		{
 			sStep = GetSideStep((ECitySide)iSide);
 			sNext.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
-			if (IsInside(sNext) && !IsReached(sNext) && (IsFree(sNext) || ((sNext.x == sFrom.x) && (sNext.y == sFrom.y))))
+			if (IsInside(sNext) && !IsReached(sNext) && !IsAvoided(sNext) && (IsFree(sNext) || ((sNext.x == sFrom.x) && (sNext.y == sFrom.y))))
 			{
 				iCost = CanStand(sNext) ? 1 : SQUEEZE_COST;
 				uiFound = (uint32)GetIndex(sNext) * CS_Max + ((iSide + 2) & 3);
@@ -793,7 +810,7 @@ bool CRoomFloor::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	for (i = 1; i < iSteps; i++)
 	{
 		sPlace.Init(sFrom.x + ((sTo.x - sFrom.x) * i * 2 + iSteps) / (iSteps * 2), sFrom.y + ((sTo.y - sFrom.y) * i * 2 + iSteps) / (iSteps * 2));
-		if (!CanStand(sPlace))
+		if (!CanStand(sPlace) || IsAvoided(sPlace))
 		{
 			return false;
 		}

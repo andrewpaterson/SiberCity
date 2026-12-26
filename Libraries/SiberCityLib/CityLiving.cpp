@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LinePlanner.h"
 
 
+#define COWED_FEAR			30		//What it takes off how safe someone feels that they've just been intimidated.
 #define DARK_FROM			(19 * 60)
 #define DARK_UNTIL			(6 * 60)
 #define DAYS_WELL_MOST		120		//They're ill on one day in this where the air's clean,
@@ -190,13 +191,15 @@ bool CCityBehaviour::IsRoomLit(uint16 uiRoom)
 uint8 CCityBehaviour::GetPlaceSafety(uint16 uiWho)
 {
 	SCityWalker*	psWalker;
+	uint8			uiFear;
 
+	uiFear = (GetMood(uiWho)->uiFearUntil > muiTicks) ? COWED_FEAR : (uint8)0;
 	if (!IsInStreet(uiWho) || IsOnBeat(uiWho))
 	{
-		return NEED_MET;
+		return (uint8)(NEED_MET - uiFear);
 	}
 	psWalker = mcWalkers.Get(uiWho);
-	return mcLayers.GetSafety(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL), (muiMinute >= DARK_FROM) || (muiMinute < DARK_UNTIL));
+	return LowerNeed(mcLayers.GetSafety(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL), (muiMinute >= DARK_FROM) || (muiMinute < DARK_UNTIL)), uiFear);
 }
 
 

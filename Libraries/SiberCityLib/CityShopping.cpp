@@ -123,6 +123,10 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 		return false;
 	}
 	psOffer = mpOffers->Get(uiOffer);
+	if (IsPastJam(uiWho, psOffer->sPlace))
+	{
+		return false;
+	}
 	uiService = GetServiceOf(psOffer->uiTask);
 	if ((uiService == SV_None) || (msParts.pcHomes->GetArea(psOffer->uiArea)->uiArea != HA_Shop))
 	{
