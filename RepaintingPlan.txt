@@ -1,0 +1,169 @@
+Status: in progress 2026-12-26 - started on the user's word that night, with the (a) option for each choice; nothing in it is built yet
+Next: the set-up, then the walls that vary and the neon
+Waiting on the user: nothing; pictures from before and after are kept for each of its stops, and commits wait on the user's word
+
+Repainting SiberCity's props and features, like take two, with varied walls and real trees
+==========================================================================================
+
+Aim: the city about 30% nearer the concept art (dark steel, louvres, seams, pale edges, small lamps), outside walls that
+differ from building to building, and trees that look like trees. There's a lot more neon. Night colours and the sizes
+of things stay.
+
+1. Set up (no generations)
+--------------------------
+- Turn the brown wood in the prop models to gunmetal and worn enamel. Cloth, food, plants and paper keep their colours.
+- Move the clean-up from my test script into the real ones: take off rust that wasn't in the guide, and keep edges dark.
+- Show nearly all of PixelLab's painting instead of 62% or less, except where it spoils screens, dials or lettering.
+- Use take two's wording, without "worn paint" and "no rust". Keep today's pictures until each batch is approved.
+
+2. Outside walls that vary
+--------------------------
+Why they look alike: there are 12 wall styles with one painted sheet each, nearly all the same green-grey. Every lit
+window of a style is the same picture, and windows, fans and pipes are scattered by chance, so no building has a design
+of its own.
+- A look for each building. One small number is saved per building, and picks its painted sheet (3 per style instead of
+  1) and its wall colour (about 8 dull ones, such as gunmetal, blue steel, olive, charcoal, dirty cream and brown-grey).
+  That's up to 288 looks. It makes no new patterns.
+- More in the fine grid. Each building gets its own layout: which columns carry pipes, vents or no windows, windows
+  single or in pairs, a different bottom and top storey, and ledges or bands between storeys. New wall pieces: blank
+  panel, vent bank, small window, cable run and hatch.
+- Differences inside a building. Lit windows take one of several pictures by where they are, as the road slabs already
+  do.
+- Neighbours never get the same look. Doors, rooms and lit windows still match what's inside.
+- The city file goes up a version. I'll count the patterns before and after and tell you, as this part does add some.
+- First step: the colours and layouts with today's paintings, no generations. I stop and show you a street, before and
+  after. Then I paint the 36 sheets.
+
+3. Much more neon, built with the walls
+---------------------------------------
+- Colours: hot pink, cyan, violet, acid green, red and amber. Each street leans to two or three of them, so that it has
+  a mood of its own.
+- Signs: about 20 new designs: tall blades up corners, signs right across a street, arrows, shapes such as a bowl, an
+  eye or a dice, and lettering nobody has to read. More shops get one, and some get two.
+- Tubes: along ledges, round doorways and windows, up stair towers, along roof edges and under bridges.
+- Glow: a neon sign lights the wall behind it and the ground in front in its own colour, stronger where the asphalt is
+  wet. Puddles go near signs, for the reflections.
+- Movement: new signs flicker or light letter by letter, as some do already. A few are half dead.
+- Buildings stay dark and dull, so that the neon stands out.
+- You see this in the first street I show you, using the signs we have, before any new ones are painted.
+
+4. New shapes in the fine grid, in the order they're needed
+-----------------------------------------------------------
+About 45 kinds are already named in the fine grid but never used, so much of this is placing and painting them. Shapes
+come before the painting that depends on them.
+1. Walls, built with sections 2 and 3: ledges, buttresses, shop recesses, boarded and broken windows, garage doors, wide
+   outside pipes, low vents.
+2. Embankments: a steep bank, one game cell across for each level it drops, in grass, weeds, bare earth or rubble by the
+   same air rule as the trees; and a concrete-faced one for the canal, slip roads and works. They replace some of the
+   sheer walls and rock beside parks, vacant lots, the canal and slip roads. Drops beside buildings keep their walls.
+   Steps with railings, zigzag ramps and dirt paths go up them, and nobody walks up the bank itself. I stop and show
+   you.
+3. Edges: low walls, hedges, razor wire, guard rails, broken fences with gaps.
+4. Ground: tree pits (before the trees), broken paving, mud, ditches, puddles, broken glass, dead tram tracks, and
+   grating lit from below.
+5. Roofs: pitched sheet and glass roofs, raised walkways, tank platforms. Roofs that people or props use stay flat.
+6. Levels, last, as they change how people find their way: loading docks, then basement steps, sunken courtyards, and an
+   underpass with lights.
+- After each, tests check that every door is still reached and nothing hangs in the air. I count the patterns too.
+
+5. Trees and parks
+------------------
+Why they look like Minecraft: there's one tree in the whole city, a trunk with stacked round slices of leaf blocks,
+always the same size. A park is a cross of paths with that tree scattered on plain grass.
+- What a tree's health depends on: the air. The city already works out pollution for every 14 m square from its works
+  and traffic. Water close by (the canal or a pond) helps, and so does good land. Paving round the trunk harms it. A
+  little luck keeps neighbours from matching.
+- Five stages: thriving, healthy, thinning, dying (brown leaves, bare branches), and dead (rotted, split or a stump). By
+  a power station most are dead; in a clean park most thrive.
+- Eight kinds: broad street tree, tall thin poplar, willow by water, pine, birch, gnarled old oak, yellow ginkgo, and a
+  pink cherry as a rare bright accent. There are saplings, shrubs and hedges too.
+- Variety within a kind: two or three shapes each, some mirrored, in different sizes. Big ones cover 2 by 2 game cells,
+  and small ones a single cell.
+- A script grows each one with a trunk, branches and clumps of leaves, and PixelLab paints it. The stages are the same
+  tree losing its leaves, so a dying oak is still an oak.
+- Grass goes the same way: lush, patchy, yellowed, bare earth.
+- Parks get several layouts: ponds, hedges, flower beds, railings, lamps, a dry fountain and worn paths. Some streets
+  get trees in steel planters.
+- People can still walk through, which the tests check. I stop and show you a clean park and a foul one.
+
+6. Props: 323 of them, about 72 sheets, two takes each
+------------------------------------------------------
+- Two views of each are painted, as now, and the better take is used prop by prop. The 34 never painted get painted too.
+- Homes first (73 props, 8 sheets), fixing the cooker's oven window, with the new home props. I stop and show you flats
+  in the city.
+- Then offices, shops and works (157 props, 24 sheets), then streets, yards, roofs and lines (93 props, about 40
+  sheets).
+
+7. About 70 new indoor props, made with the rooms they belong to
+----------------------------------------------------------------
+- Floor: patterned rugs, rubber mats, cable runs, grates, a drain, a pile of clothes.
+- Pipes and power: radiator, pipe stack, fuse cabinet, air duct unit, dehumidifier, bucket under a drip.
+- 1970s electronics: home-built computer, reel-to-reel recorder, synthesiser, ham radio, oscilloscope, stack of dead
+  TVs, small robot vacuum.
+- Light and colour: neon sign on a stand, lava lamp, fish tank, grow-light shelf, paper screen lamp.
+- Home: laundry basket, ironing board, vacuum cleaner, rubbish bin, folding screen, bathroom cabinet, weights bench,
+  sewing machine.
+- Children: toy box, high chair, pram, child's bed.
+- Second and third designs of the sofa, armchair, single bed, kitchen table, chair, wardrobe, desk, fridge and TV, so
+  that flats stop repeating.
+- Schools: blackboard, science bench, globe, coat pegs, and more desks to a classroom. Clinics: wheelchair, privacy
+  curtain, scales. Offices: waste bin, partition screens, cable reel. Shops: baskets, sale bins, mannequins. Police:
+  height chart, holding bench.
+- Police cells: steel bars and a barred door on the corridor side, instead of a plain wall. I'll try them at full height
+  when the other inside walls are cut low, as they can be seen through. Also a floor drain, a food tray, scratched tally
+  marks, and a lamp that's red when the cell is taken and green when it's empty. I'll also count how many cells each
+  station really gets; there's room for four.
+- Each gets a rule for which rooms it goes in and how often. Tests check that rooms can still be walked, and that new
+  beds, chairs and desks are used like the old ones.
+
+8. About 70 new outdoor props, made with the places they belong to
+------------------------------------------------------------------
+- Two wheels: motorbikes, mopeds, cargo trike, delivery cart, all parked. Making them drive is a separate job.
+- Dead vehicles: burnt-out car, one on blocks, one under a tarp, clamped van.
+- Street machines: cable drum, generator with a light mast, street fan, pump and hose, steam pipe overhead.
+- Signs: road signs, street name post, freestanding neon, sandwich boards, map stand, news ticker post.
+- Road works: cones, hole with a ladder, cement mixer, scaffolding, lamp on a trestle.
+- Parks: fountain (working or dry), bandstand, statue, picnic and chess tables, footbridge, swings, slide.
+- Canal: rowing boats, mooring bollards, ladder, life ring, lock gate, floating rubbish, and a houseboat as scenery,
+  with nobody living in it.
+- Works yards: pipe stacks, steel coils, gantry crane, conveyor, silo, gas cylinders, weighbridge.
+- Railway and motorway: signals, relay cabinet, buffers, gantry signs, crash barrels, emergency phone.
+- Roofs: gardens, shack, washing lines, old furniture, tracking dish.
+- Street life: alley mattress, shopping trolley, busker's kit, barrel table with stools.
+- Second designs of the lamp post (first, as it's in every street), bin, street bench, bus shelter, food stall, vending
+  machine, skip and bag pile.
+- No animals for now, indoors or out.
+- Each gets a rule for where it goes and how often. Tests check that pavements, roads and doors stay clear.
+
+9. Other features, two takes each
+---------------------------------
+- Room walls and floors (3 sheets), with the new steel door, grey-green lino and steel partition.
+- Canal, retaining and rock walls (3 sheets), streets, yards, roofs and water (39 pictures), and vehicles (9). Common
+  tiles stay plain, and asphalt keeps its grey.
+
+10. Check each batch
+--------------------
+- Look at every sheet enlarged beside the old one, then in the city at night, and repaint what fails.
+- Run the Windows suites, with new tests that neighbours differ and that a building keeps its look after saving and
+  loading.
+- Update the SiberCity plan and the count. Commit when you say, and don't push.
+
+Cost
+----
+- One good pass is about 505 generations. Repaints are as many as it takes: everything gets two takes, the walls, trees
+  and neon get three or more, and whatever still isn't right is painted again.
+- I expect 900 to 1,200 in all, out of 2,500. I give you the count at every stop, and ask before going past 1,500, so
+  that there's plenty left for later.
+- That's six to eight hours of painting, plus the code and checking. The new shapes are mostly code.
+
+For you to decide
+-----------------
+1. Order: (a) outside walls and neon, embankments, edges and ground, trees and parks, roofs, then props, with the levels
+   below ground last, or (b) props first.
+2. Wall colours: (a) dull ones that stay near today's night colours, or (b) a few stronger ones too, such as faded red,
+   mustard or teal.
+3. Sofas, beds and curtains: (a) keep their warm colours as the bright accents, or (b) darken them too.
+4. A tree's health: (a) set when the city is made, or (b) also changes slowly as the air does while the city runs, which
+   is more work.
+5. Where the neon goes: (a) thick in shopping and nightlife streets, some in housing, and little round works and parks,
+   so there's a contrast, or (b) thick everywhere.
