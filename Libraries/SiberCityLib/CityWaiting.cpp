@@ -332,6 +332,10 @@ void CCityBehaviour::ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psD
 		ShowSmoke(uiWho, puiPose, psDest);
 		return;
 	}
+	if (!mcWalkers.IsStill(uiWho))
+	{
+		FindTroubleSide(uiWho, &psDest->uiFacing);
+	}
 	ShowHabit(uiWho, uiStood, mcWalkers.FindLook(uiWho), puiPose, psDest);
 }
 
@@ -378,6 +382,10 @@ void CCityBehaviour::ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bA
 			psDest->sPlace.x += bLeans ? sStep.x * LEAN_AGAINST : 0;
 			psDest->sPlace.y += bLeans ? sStep.y * LEAN_AGAINST : 0;
 		}
+		if (bIdle && !bLeans)
+		{
+			FindTroubleSide(uiWho, &psDest->uiFacing);
+		}
 	}
 	if (bSmokes)
 	{
@@ -400,7 +408,7 @@ void CCityBehaviour::AppendWaiting(CChars* pszDest, uint16 uiWho)
 	const char*	szFor;
 
 	szFor = NULL;
-	if (mcWalkers.IsWalking(uiWho) && mcWalkers.IsSeen(uiWho) && (mcWalkers.Get(uiWho)->uiStood >= HABIT_AFTER))
+	if (mcWalkers.IsWalking(uiWho) && mcWalkers.IsSeen(uiWho) && !mcWalkers.IsStill(uiWho) && (mcWalkers.Get(uiWho)->uiStood >= HABIT_AFTER))
 	{
 		if (mcWalkers.IsAtStop(uiWho))
 		{

@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FootPaths.h"
 
 
+#define TROUBLE_AROUND			2		//Game cells on every side of trouble that are kept off.
 #define STRAIGHT_CLEAR	20		//WALK_UNITS to each side of a straight way that have to be clear, so that it cuts no corner.
 #define WALK_STEP_HEIGHT	2	//Fine cells.
 #define SURFACE_UNKNOWN		INT32_MIN
@@ -50,6 +51,8 @@ void CFootPaths::Init(void)
 	mauiStand.Init();
 	mauiKnown.Init();
 	maiHigh.Init();
+	mauiTrouble.Init();
+	mauiMarked.Init();
 	msMeasured.Init(-1, -1);
 }
 
@@ -61,6 +64,8 @@ void CFootPaths::Init(void)
 void CFootPaths::Kill(void)
 {
 	maiHigh.Kill();
+	mauiTrouble.Kill();
+	mauiMarked.Kill();
 	mauiKnown.Kill();
 	mauiStand.Kill();
 	mauiFar.Kill();
@@ -106,6 +111,10 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	mauiKnown.AddNum(uiCells);
 	mauiStand.Zero();
 	mauiKnown.Zero();
+	mauiTrouble.AddNum(uiCells);
+	mauiTrouble.Zero();
+	mauiMarked.AddNum(uiCells);
+	mauiMarked.Zero();
 	iUnknown = SURFACE_UNKNOWN;
 	for (ui = 0; ui < uiCells; ui++)
 	{
@@ -258,7 +267,7 @@ bool CFootPaths::CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY)
 // now and those for when it's two more.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
 {
 	SInt32Vec2	sStep;
 	SInt32Vec2	sCell;
@@ -271,6 +280,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 	int32		x;
 	int32		y;
 	bool		bTowards;
+	bool		bShunned;
 
 	if (!IsWalkable(sFrom.x, sFrom.y) || !IsWalkable(sTo.x, sTo.y))
 	{
@@ -320,8 +330,9 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 				if (*mauiSearch.Get(uiCell) != muiSearch)
 				{
 					bTowards = abs(x + sStep.x - sFrom.x) + abs(y + sStep.y - sFrom.y) < abs(x - sFrom.x) + abs(y - sFrom.y);
+					bShunned = (uiShuns != 0) && ((*mauiMarked.Get(uiCell) != 0) || (*mauiTrouble.Get(uiCell) >= uiShuns));
 					uiFound = uiCell * CS_Max + (iSide + 2) % CS_Max;
-					aauiFound[bTowards ? iNow : 1 - iNow].Push(&uiFound);
+					aauiFound[(bTowards && !bShunned) ? iNow : 1 - iNow].Push(&uiFound);
 				}
 			}
 		}
@@ -339,6 +350,72 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 		sStep = GetSideStep((ECitySide)*mauiFrom.Get((size)sCell.y * msSize.x + sCell.x));
 		sCell.Init(sCell.x + sStep.x, sCell.y + sStep.y);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a game cell's known for, of 255.  A way for somebody who shuns as much as that goes round it, if that's no more than two
+// steps longer for each that it keeps off.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::SetTrouble(int32 x, int32 y, uint8 uiTrouble) { *mauiTrouble.Get((size)y * msSize.x + x) = uiTrouble; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's trouble there now, or it's over: whoever shuns anything keeps off it and the game cells around it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::MarkTrouble(SInt32Vec2 sCell, bool bMark)
+{
+	uint8*	puiMarked;
+	int32	x;
+	int32	y;
+
+	for (y = Greater(sCell.y - TROUBLE_AROUND, 0); y <= Lesser(sCell.y + TROUBLE_AROUND, msSize.y - 1); y++)
+	{
+		for (x = Greater(sCell.x - TROUBLE_AROUND, 0); x <= Lesser(sCell.x + TROUBLE_AROUND, msSize.x - 1); x++)
+		{
+			puiMarked = mauiMarked.Get((size)y * msSize.x + x);
+			*puiMarked = (uint8)(*puiMarked + (bMark ? 1 : -1));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's trouble by a game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsMarked(SInt32Vec2 sCell)
+{
+	return (sCell.x >= 0) && (sCell.y >= 0) && (sCell.x < msSize.x) && (sCell.y < msSize.y) && (*mauiMarked.Get((size)sCell.y * msSize.x + sCell.x) != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's no building between two game cells.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SInt32Vec2	sCell;
+	int32		iSteps;
+	int32		i;
+
+	iSteps = Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y));
+	for (i = 1; i < iSteps; i++)
+	{
+		sCell.Init(sFrom.x + (sTo.x - sFrom.x) * i / iSteps, sFrom.y + (sTo.y - sFrom.y) * i / iSteps);
+		if ((mpcLayout->GetCell(sCell.x, sCell.y)->uiLot != CITY_NONE) && !IsWalkable(sCell.x, sCell.y))
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 

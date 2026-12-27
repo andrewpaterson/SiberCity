@@ -120,6 +120,10 @@ void CCityBehaviour::PassMoods(void)
 	{
 		PassTogether();
 	}
+	if (muiTicks % ONLOOK_TICKS == 0)
+	{
+		PassOnlookers();
+	}
 	PassQuarrels();
 	for (ui = 0; ui < mcWalkers.NumBlocked(); ui++)
 	{

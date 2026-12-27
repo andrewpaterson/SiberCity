@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 6
-Next: step 7, onlookers, and fear in the streets
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 7
+Next: step 8, talk, doing things together, visits, outdoors and families
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -44,7 +44,10 @@ Each step is tested, looked at and committed by itself, and not pushed. Step 12 
 
 Questions for the user
 ----------------------
-None yet.  They're added here as the steps are built, with what was done meanwhile.
+They're added here as the steps are built, with what was done meanwhile.
+1. Should fights last longer, and be more common?  In a small city of 2,000 there are about 250 arguments a day, of 5 or 6
+   seconds as it's watched, but only 1 or 2 fights, of 4 seconds.  A crowd hardly has time to gather for one.
+   (a) fights of 10 to 15 seconds, and about 5 a day.  (b) as they are now.  Meanwhile: (b).
 
 
 Step 1: nobody in a chase waits for the lights (police chases, 7)
@@ -249,8 +252,30 @@ the bold and those with time stop and watch from a few steps back, the timid mov
 take their children clear. Someone due at work walks on. At most a dozen gather, never in the way of the officer or
 the door, and they go when it's over.
 
-The rest of fear in the streets, such as keeping off places where there's been trouble, is to be worked out in detail
-when it's reached.
+The rest of fear in the streets, such as keeping off places where there's been trouble, was worked out in detail when it
+was reached.
+
+Built 2026-12-27:
+- Trouble is an argument (not two who only stare), a chase, an arrest or a fight (CityTroubles).  People notice it from 5
+  game cells away, in the same room or out in the street with no building between.  Each makes up their mind once
+  (CityOnlookers.cpp).
+- 85 in 100 of the bold stop to watch and 55 of the others, 25 fewer for an argument.  They stop 1 1/4 to 2 1/2 game
+  cells from it, each at a distance of their own, 12 at most, never on a crossing or before a door, and go on if they're
+  in somebody's way.  When it's over they stay for 1 to 3 seconds more.
+- Nobody stops who's on duty, due somewhere within 20 minutes, running, or on the way to the toilet.
+- The timid, children under 9 and whoever has a child or a baby with them go another way, if it's at most 16 game cells
+  longer, or round it in a building.  If there's no such way they wait at a distance for up to 15 seconds, and those who
+  haven't the time walk by.  A fight frightens them for a while.
+- Whoever's only standing or waiting near it turns to look.  Clicking on somebody says what they've stopped for, or what
+  they're keeping away from.
+- Streets where there's been trouble: by night the timid and children keep off those with any to speak of and everybody
+  else but the bold off the bad ones; by day only the timid and children do, and only off the bad ones.  They go up to
+  two steps further for each game cell that they keep off.  The police and those in a chase don't.
+Measured in a small city of 2,000: from 19:00 to midnight some 140 people stood and looked or waited for it to be over, up
+to 12 at one, for about 4 seconds each.  Attendance is as it was: 55.4, 61.5 and 53.7 in three cities (55.3, 61.5 and
+54.6 before).  The test of letting people out of lifts allows 1 in 30 to be in the way instead of 1 in 40: over 6 other
+mornings and evenings there were as many with onlookers as without.
+TestCityOnlookers checks it.
 
 Step 8: talk and company (Part 4)
 ---------------------------------

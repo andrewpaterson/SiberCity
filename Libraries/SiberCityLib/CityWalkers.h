@@ -68,6 +68,8 @@ struct SCityWalker
 	uint16						uiWaited;		//Ticks that they've waited, on this way, for whoever's where they're going.
 	uint16						uiBeside;	//Whom they're beside, or PASS_NONE.
 	uint8						uiPaceMost;	//What they walk at so that whoever's beside them keeps up.  0 if nobody is.
+	uint8						uiShuns;	//What a street's known for, of 255, that they go round.  0 if they don't care.
+	bool						bStill;		//They stand where they are, to look at something.
 	uint16						uiRoom;		//Of asRoom, the place that sNext is.
 	SPassing					sPassing;
 	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.
@@ -125,6 +127,7 @@ protected:
 	CArrayTemplate<SStander>	masStanders;
 	CArrayTemplate<SBlocked>	masBlocked;		//Since the last tick.
 	CArrayTemplate<SIndoorStep>	masRound;		//A way round somebody.
+	CArrayTemplate<SInt32Vec2>	masOther;		//Another way along the streets.
 
 public:
 	void			Init(void);
@@ -175,6 +178,12 @@ public:
 	bool			IsBehindBlocked(uint16 uiWho);
 	bool			IsOnStair(uint16 uiWho);
 	bool			GoRound(uint16 uiWho, uint16 uiBy);
+	void			SetShuns(uint16 uiWho, uint8 uiShuns);
+	void			SetStill(uint16 uiWho, bool bStill);
+	bool			IsStill(uint16 uiWho);
+	void			FaceWhat(uint16 uiWho, SInt32Vec3 sPlace);
+	bool			IsWayNear(uint16 uiWho, SInt32Vec3 sPlace, int32 iFar);
+	bool			GoAnotherWay(uint16 uiWho);
 
 protected:
 	int32			GetPace(SCityWalker* psWalker);
@@ -190,6 +199,8 @@ protected:
 	void			FindHidden(void);
 	void			StartOver(SCityWalker* psWalker);
 	void			StartStreet(SCityWalker* psWalker);
+	void			LayWay(SCityWalker* psWalker, bool bSkipFirst);
+	int32			GetWayLeft(SCityWalker* psWalker);
 	void			StartRide(SCityWalker* psWalker);
 	void			Ride(SCityWalker* psWalker);
 	void			WaitForRide(SCityWalker* psWalker);

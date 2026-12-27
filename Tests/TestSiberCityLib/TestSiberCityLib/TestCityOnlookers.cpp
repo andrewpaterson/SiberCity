@@ -1,0 +1,268 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "TestLib/Assert.h"
+
+
+#define ONLOOKERS_PEOPLE	2000
+#define ONLOOKERS_MINUTES	120
+#define ONLOOKERS_REST		60					//Minutes that most walks are over in.
+#define ONLOOKERS_NEAREST	TRAFFIC_CELL		//Nobody watching is nearer than this,
+#define ONLOOKERS_MOST		12					//and no more than so many watch one.
+#define ONLOOKERS_LINGER	90					//Ticks until the last of them's gone on, once it's over.
+#define WAYS_TRIED			2000
+#define WAYS_LONGER			2					//Steps that a way's longer by at most for each game cell that it keeps off.
+#define WAYS_KNOWN_FOR		200
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever shuns trouble goes round what's marked, or round a street that's known for it, where that's not much further.  Whoever
+// doesn't goes the shortest way as before, and so does everybody once it's over.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWaysRound(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>		pSimulation;
+	CFootPaths*					pcPaths;
+	CArrayTemplate<SInt32Vec2>	asShort;
+	CArrayTemplate<SInt32Vec2>	asRound;
+	CRandom						cRandom;
+	SInt32Vec2					sFrom;
+	SInt32Vec2					sTo;
+	SInt32Vec2					sMiddle;
+	size						ui;
+	int32						iTry;
+	int32						iWays;
+	int32						iRound;
+	int32						iKnown;
+	int32						iIn;
+	int32						iFarther;
+	int32						iWrong;
+	bool						bMarked;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, 200);
+	pcPaths = pSimulation->GetPaths();
+	asShort.Init();
+	asRound.Init();
+	cRandom.Init(5);
+	iWays = 0;
+	iRound = 0;
+	iKnown = 0;
+	iFarther = 0;
+	iWrong = 0;
+	for (iTry = 0; iTry < WAYS_TRIED; iTry++)
+	{
+		sFrom.Init(cRandom.Next(0, pcMaker->mcLayout.GetWidth() - 1), cRandom.Next(0, pcMaker->mcLayout.GetDepth() - 1));
+		sTo.Init(cRandom.Next(0, pcMaker->mcLayout.GetWidth() - 1), cRandom.Next(0, pcMaker->mcLayout.GetDepth() - 1));
+		if (!pcPaths->FindWay(&asShort, sFrom, sTo) || (asShort.NumElements() < 24))
+		{
+			continue;
+		}
+		iWays++;
+		sMiddle = *asShort.Get(asShort.NumElements() / 2);
+		pcPaths->MarkTrouble(sMiddle, true);
+		iWrong += (pcPaths->IsMarked(sMiddle) && pcPaths->FindWay(&asRound, sFrom, sTo) && (asRound.NumElements() == asShort.NumElements())) ? 0 : 1;
+		iWrong += pcPaths->FindWay(&asRound, sFrom, sTo, 255) ? 0 : 1;
+		iIn = 0;
+		for (ui = 0; ui < asShort.NumElements(); ui++)
+		{
+			iIn += pcPaths->IsMarked(*asShort.Get(ui)) ? 1 : 0;
+		}
+		bMarked = false;
+		for (ui = 0; ui < asRound.NumElements(); ui++)
+		{
+			bMarked = bMarked || pcPaths->IsMarked(*asRound.Get(ui));
+		}
+		iRound += bMarked ? 0 : 1;
+		iFarther += (asRound.NumElements() > asShort.NumElements() + iIn * WAYS_LONGER) ? 1 : 0;
+		pcPaths->MarkTrouble(sMiddle, false);
+		iWrong += (!pcPaths->IsMarked(sMiddle) && pcPaths->FindWay(&asRound, sFrom, sTo, 255) && (asRound.NumElements() == asShort.NumElements())) ? 0 : 1;
+
+		pcPaths->SetTrouble(sMiddle.x, sMiddle.y, WAYS_KNOWN_FOR);
+		iWrong += (pcPaths->FindWay(&asRound, sFrom, sTo, WAYS_KNOWN_FOR + 1) && (asRound.NumElements() == asShort.NumElements())) ? 0 : 1;
+		bMarked = false;
+		iWrong += pcPaths->FindWay(&asRound, sFrom, sTo, WAYS_KNOWN_FOR) ? 0 : 1;
+		for (ui = 0; ui < asRound.NumElements(); ui++)
+		{
+			bMarked = bMarked || ((asRound.Get(ui)->x == sMiddle.x) && (asRound.Get(ui)->y == sMiddle.y));
+		}
+		iKnown += bMarked ? 0 : 1;
+		pcPaths->SetTrouble(sMiddle.x, sMiddle.y, 0);
+	}
+	gcLogger.Info2("Of ", IntToString(iWays), " ways past trouble ", IntToString(iRound), " go round it, and ", IntToString(iKnown), " round a place that's known for it; ", IntToString(iFarther), " are too long and ",
+		IntToString(iWrong), " are wrong", NULL);
+	AssertTrue(iWays > WAYS_TRIED / 20);
+	AssertTrue(iRound * 5 > iWays);
+	AssertTrue(iKnown * 3 > iWays);
+	AssertInt(0, iFarther);
+	AssertInt(0, iWrong);
+	cRandom.Kill();
+	asRound.Kill();
+	asShort.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the evening some of those who come by an argument stop to look: from a few steps off, out of the way, a dozen at most, and not
+// the timid or anybody who's due somewhere.  They go on when it's over, and get where they were going.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStopping(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityWalkers*			pcWalkers;
+	SCityTrouble*			psTrouble;
+	SOnlooker*				psLook;
+	CArrayTemplate<uint32>	auiOver;	//By person, the ticks that they've stood for since it was over.
+	CArrayTemplate<uint8>	auiStood;	//The same: 1 if they stood a tick ago, 2 if they did with ONLOOKERS_REST to go, and 4 once they've got somewhere since.
+	uint32					uiNone;
+	uint16					uiWho;
+	uint8					uiNo;
+	int32					iTick;
+	int32					iWatched;
+	int32					iKeptOff;
+	int32					iRound;
+	int32					iTimid;
+	int32					iNear;
+	int32					iInWay;
+	int32					iBusy;
+	int32					iLate;
+	int32					iMost;
+	int32					iWatching;
+	int32					iTurned;
+	int32					iStill;
+	size					ui;
+	bool					bStill;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, ONLOOKERS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcWalkers = pcPeople->GetWalkers();
+	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
+	auiOver.Init();
+	auiStood.Init();
+	uiNone = 0;
+	uiNo = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		auiOver.Add(&uiNone);
+		auiStood.Add(&uiNo);
+	}
+	iWatched = 0;
+	iKeptOff = 0;
+	iRound = 0;
+	iTimid = 0;
+	iNear = 0;
+	iInWay = 0;
+	iBusy = 0;
+	iLate = 0;
+	iMost = 0;
+	iTurned = 0;
+	for (iTick = 0; iTick < ONLOOKERS_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	{
+		pSimulation->Tick();
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			psLook = pcPeople->GetOnlooker(uiWho);
+			bStill = pcWalkers->IsStill(uiWho);
+			iRound += ((psLook->uiDoes == OL_GoesRound) && (*auiOver.Get(uiWho) == 0)) ? 1 : 0;
+			psTrouble = pcPeople->GetTroubles()->GetByNumber(psLook->uiNumber);
+			*auiOver.Get(uiWho) = (bStill && (psTrouble == NULL)) ? *auiOver.Get(uiWho) + 1 : ((psLook->uiDoes == OL_GoesRound) ? 1 : 0);
+			iLate += (bStill && (*auiOver.Get(uiWho) > ONLOOKERS_LINGER)) ? 1 : 0;
+			if (bStill && ((*auiStood.Get(uiWho) & 1) == 0))
+			{
+				iWatched += (psLook->uiDoes == OL_Watches) ? 1 : 0;
+				iKeptOff += (psLook->uiDoes == OL_KeepsOff) ? 1 : 0;
+				iTimid += ((psLook->uiDoes == OL_Watches) && (GetScaleSide(pcPeople->GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second)) ? 1 : 0;
+				iBusy += (pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty) ? 1 : 0;
+				iNear += ((psTrouble != NULL) && (GetPassFar(psTrouble->sMiddle, pcWalkers->Get(uiWho)->sPlace) < ONLOOKERS_NEAREST)) ? 1 : 0;
+				iInWay += ((pSimulation->GetWays()->GetDoorOf(pcWalkers->GetPlace(uiWho)) == CITY_NONE) && pSimulation->GetTraffic()->IsOnCrossing(GetPlaceCell(pcWalkers->GetPlace(uiWho)))) ? 1 : 0;
+			}
+			*auiStood.Get(uiWho) = (uint8)((*auiStood.Get(uiWho) & 6) | (bStill ? 1 : 0) | ((bStill && (iTick < (ONLOOKERS_MINUTES - ONLOOKERS_REST) * SIMULATION_TICKS_IN_MINUTE)) ? 2 : 0));
+			*auiStood.Get(uiWho) |= (((*auiStood.Get(uiWho) & 2) != 0) && !pcWalkers->IsWalking(uiWho)) ? 4 : 0;
+		}
+		for (ui = 0; ui < pcPeople->GetTroubles()->Num(); ui++)
+		{
+			iWatching = 0;
+			for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+			{
+				psLook = pcPeople->GetOnlooker(uiWho);
+				iWatching += ((psLook->uiNumber == pcPeople->GetTroubles()->Get(ui)->uiNumber) && (psLook->uiDoes == OL_Watches) && pcWalkers->IsStill(uiWho)) ? 1 : 0;
+			}
+			iMost = Greater(iMost, iWatching);
+		}
+	}
+	iStill = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		iTurned += ((*auiStood.Get(uiWho) & 4) != 0) ? 1 : 0;
+		iStill += ((*auiStood.Get(uiWho) & 2) != 0) ? 1 : 0;
+	}
+	gcLogger.Info2(IntToString(iWatched), " stopped to watch, at most ", IntToString(iMost), " at once, ", IntToString(iKeptOff), " to keep off and ", IntToString(iRound), " went round; ", IntToString(iTimid), " of them timid, ",
+		IntToString(iNear), " too near, ", IntToString(iInWay), " on a crossing, ", IntToString(iBusy), " on duty, ", IntToString(iLate), " ticks after it was over.  ", IntToString(iTurned), " of ", NULL);
+	gcLogger.Info2(IntToString(iStill), " who stopped with an hour to go have got somewhere", NULL);
+	AssertTrue(iWatched > 20);
+	AssertTrue(iKeptOff > 0);
+	AssertTrue(iRound > 0);
+	AssertInt(0, iTimid);
+	AssertInt(0, iNear);
+	AssertInt(0, iInWay);
+	AssertInt(0, iBusy);
+	AssertInt(0, iLate);
+	AssertTrue(iMost <= ONLOOKERS_MOST);
+	AssertTrue(iMost > 2);
+	AssertTrue(iTurned * 4 > iStill * 3);
+	auiStood.Kill();
+	auiOver.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityOnlookers(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(2, 192, 160);
+	TestWaysRound(&cMaker);
+	TestStopping(&cMaker);
+	cMaker.Kill();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

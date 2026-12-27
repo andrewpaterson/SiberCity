@@ -76,10 +76,10 @@ public:
 	bool		FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest);
 	bool		FindWall(uint16 uiWho, SPlace sPlace, uint8* puiSide, int32* piFar);
 	bool		CanStep(uint16 uiWho, SPlace sPlace, uint8 uiSide);
+	bool		IsOutOfTheWay(SPlace sPlace, uint16 uiRoom);
 
 protected:
 	bool		IsClear(uint16 uiWho, SPlace sPlace, uint16 uiRoom);
-	bool		IsOutOfTheWay(SPlace sPlace, uint16 uiRoom);
 	bool		IsByWall(SPlace sPlace);
 	SStandingBy*	GetBy(uint16 uiWho, SPlace sPlace);
 	SPlace		GetBeforeWall(SStandingBy* psBy);

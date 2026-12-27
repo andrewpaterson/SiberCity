@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityHomes.h"
 #include "CityLayers.h"
 #include "CityPeopleFormat.h"
+#include "CityTroubles.h"
 #include "CityWalkers.h"
 #include "SeatSteps.h"
 #include "StandingPlaces.h"
@@ -37,6 +38,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define OUTING_MINUTES	120		//They don't set out for fun when they're due somewhere sooner than this.
 #define TOGETHER_TICKS	8		//Between looks for who could walk together.
+#define ONLOOK_TICKS	4		//Between looks at who's arguing or fighting.
 
 
 //What the people of a city live among.  All of it outlives them.
@@ -143,6 +145,30 @@ struct SCityMood
 };
 
 
+//What somebody on their way does about trouble that they've seen.
+enum EOnlook
+{
+	OL_Nothing,
+	OL_Watches,		//From a few steps off, once they're there.
+	OL_KeepsOff,
+	OL_GoesRound,	//They've turned off already.
+};
+
+
+//The last trouble that somebody saw.  It isn't saved.
+struct SOnlooker
+{
+	SPlace	sGoal;		//Where they were going then.
+	uint32	uiFrom;		//The tick,
+	uint32	uiUntil;	//and the one that they go on at, or 0 while it's not over.
+	uint16	uiNumber;	//The trouble's, or TROUBLE_NONE.
+	uint8	uiKind;		//ECityTrouble.
+	uint8	uiDoes;		//EOnlook.
+
+	void	Init(void);
+};
+
+
 //Two who stand before each other, and who'll give way.
 struct SCityQuarrel
 {
@@ -169,6 +195,8 @@ protected:
 	CStandingPlaces					mcStanding;
 	CSeatSteps						mcSeatSteps;
 	CArrayTemplate<SCompany>		masCompany;		//By person.
+	CCityTroubles					mcTroubles;
+	CArrayTemplate<SOnlooker>		masOnlookers;	//By person.
 	uint32						muiTicks;
 	CArrayTemplate<SCityMood>		masMoods;		//By who they are.
 	CArrayTemplate<SCityQuarrel>	masQuarrels;
@@ -207,6 +235,8 @@ public:
 	SItemShown*			GetLyingShown(size ui);
 	CCityWalkers*		GetWalkers(void);
 	CCityLayers*		GetLayers(void);
+	CCityTroubles*		GetTroubles(void);
+	SOnlooker*			GetOnlooker(uint16 uiWho);
 	bool				IsRoomLit(uint16 uiRoom);
 	void				PutInRecords(void);
 	SPersonWear*		GetLook(uint16 uiWho);
@@ -331,6 +361,24 @@ protected:
 	uint8				GetArguingPose(uint16 uiWho);
 	void				PassHeld(void);
 	void				PassTogether(void);
+	void				PassOnlookers(void);
+	void				FindTroubles(void);
+	void				TellTrouble(uint16 uiWho, uint16 uiOther, uint8 uiKind);
+	SInt32Vec3			GetFeet(uint16 uiWho);
+	void				NoticeTrouble(uint16 uiWho);
+	uint8				ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble);
+	bool				HasChildAlong(uint16 uiWho);
+	bool				HasTimeToStand(uint16 uiWho);
+	void				PassOnlooker(uint16 uiWho);
+	void				WatchTrouble(uint16 uiWho, SCityTrouble* psTrouble);
+	void				KeepOffTrouble(uint16 uiWho, SCityTrouble* psTrouble);
+	bool				StandStill(uint16 uiWho, SCityTrouble* psTrouble);
+	void				EndOnlook(uint16 uiWho);
+	bool				FindTroubleSide(uint16 uiWho, uint8* puiFacing);
+	uint8				FindShuns(uint16 uiWho);
+	void				TellPaths(void);
+	bool				IsDark(void);
+	void				AppendOnlook(CChars* pszDest, uint16 uiWho);
 	uint16				FindCompany(uint16 uiWho);
 	void				PassCustomers(void);
 	void				PassSmokes(void);

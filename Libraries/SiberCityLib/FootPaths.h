@@ -49,6 +49,8 @@ protected:
 	CArrayTemplate<uint64>		mauiStand;		//A bit for each fine cell of a game cell that someone can stand in,
 	CArrayTemplate<uint64>		mauiKnown;		//and one for each that's been looked at.
 	CArrayTemplate<int32>		maiHigh;		//Each game cell's surface, SURFACE_VARIES if it isn't the same all over, or SURFACE_UNKNOWN until it matters.
+	CArrayTemplate<uint8>		mauiTrouble;	//What each game cell's known for,
+	CArrayTemplate<uint8>		mauiMarked;		//and how many troubles there are by it now.
 
 public:
 	void		Init(void);
@@ -59,7 +61,11 @@ public:
 
 	bool		IsWalkable(int32 x, int32 y);
 	bool		CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
-	bool		FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	bool		FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns = 0);
+	void		SetTrouble(int32 x, int32 y, uint8 uiTrouble);
+	void		MarkTrouble(SInt32Vec2 sCell, bool bMark);
+	bool		IsMarked(SInt32Vec2 sCell);
+	bool		IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void		Reach(SInt32Vec2 sFrom);
 	bool		IsReached(int32 x, int32 y);
 	void		Measure(SInt32Vec2 sFrom);

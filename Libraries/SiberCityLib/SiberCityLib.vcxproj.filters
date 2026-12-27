@@ -159,6 +159,12 @@
     <ClCompile Include="CityTogether.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityTroubles.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityOnlookers.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityWaiting.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -510,6 +516,9 @@
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="StandingHabits.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="CityTroubles.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="StandingPlaces.h">

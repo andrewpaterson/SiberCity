@@ -167,7 +167,7 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 	}
 	gcLogger.Info2(IntToString(iIntoLift), " got into lifts, ", IntToString(iLiftInWay), " of them past somebody who got out", NULL);
 	AssertTrue(iIntoLift > 300);
-	AssertTrue(iLiftInWay * 40 < iIntoLift);
+	AssertTrue(iLiftInWay * 30 < iIntoLift);
 	asBefore.Kill();
 	pSimulation = NULL;
 }

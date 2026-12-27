@@ -83,6 +83,8 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	mcStanding.Init();
 	mcSeatSteps.Init();
 	masCompany.Init();
+	mcTroubles.Init();
+	masOnlookers.Init();
 	muiTicks = 0;
 	masMoods.Init();
 	masQuarrels.Init();
@@ -125,6 +127,8 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CStandingPlaces, mcStanding);
 	U_Unknown(CSeatSteps, mcSeatSteps);
 	U_Unknown(CArrayTemplate<SCompany>, masCompany);
+	U_Unknown(CCityTroubles, mcTroubles);
+	U_Unknown(CArrayTemplate<SOnlooker>, masOnlookers);
 	U_UInt32(muiTicks);
 	U_Unknown(CArrayTemplate<SCityMood>, masMoods);
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masQuarrels);
@@ -166,6 +170,8 @@ void CCityBehaviour::Free(void)
 	masQuarrels.Kill();
 	masMoods.Kill();
 	masCompany.Kill();
+	masOnlookers.Kill();
+	mcTroubles.Kill();
 	mcSeatSteps.Kill();
 	mcStanding.Kill();
 	mcWalkers.Kill();
@@ -201,6 +207,8 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	mcStanding.Init();
 	mcSeatSteps.Init();
 	masCompany.Init();
+	mcTroubles.Init();
+	masOnlookers.Init();
 	muiTicks = 0;
 	masMoods.Init();
 	masQuarrels.Init();
@@ -265,6 +273,10 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	sCompany.uiWaits = 0;
 	sCompany.uiWaited = 0;
 	masCompany.ReInit();
+	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
+	masOnlookers.ReInit();
+	masOnlookers.AddNum(NumWhos());
+	TellPaths();
 	masQuarrels.ReInit();
 	masMoods.ReInit();
 	masMoods.GrowToAtLeastNumElements(NumWhos());
@@ -272,6 +284,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	{
 		GetMood(uiWho)->Init();
 		masCompany.Add(&sCompany);
+		GetOnlooker(uiWho)->Init();
 	}
 }
 
@@ -1459,6 +1472,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	}
 	mpSteps->SetSeen(uiWho, true);
 	mcWalkers.SetKeep(uiWho, FindKeep(uiWho));
+	mcWalkers.SetShuns(uiWho, FindShuns(uiWho));
 	mcWalkers.Start(uiWho, sFrom, sTo);
 }
 
@@ -2686,6 +2700,7 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SRep
 	pszDest->Append(GetTask(psWant->uiTask)->szName);
 	pszDest->Append((IsGoing(uiWho) && mcWalkers.IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
 	AppendWaiting(pszDest, uiWho);
+	AppendOnlook(pszDest, uiWho);
 	switch (psWant->sReason.uiLevel)
 	{
 	case BL_Reaction:

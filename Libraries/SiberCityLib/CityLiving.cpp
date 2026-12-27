@@ -199,8 +199,16 @@ uint8 CCityBehaviour::GetPlaceSafety(uint16 uiWho)
 		return (uint8)(NEED_MET - uiFear);
 	}
 	psWalker = mcWalkers.Get(uiWho);
-	return LowerNeed(mcLayers.GetSafety(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL), (muiMinute >= DARK_FROM) || (muiMinute < DARK_UNTIL)), uiFear);
+	return LowerNeed(mcLayers.GetSafety(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL), IsDark()), uiFear);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsDark(void) { return (muiMinute >= DARK_FROM) || (muiMinute < DARK_UNTIL); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -231,6 +239,7 @@ uint8 CCityBehaviour::GetDaysWell(uint16 uiWho)
 void CCityBehaviour::TroubleAt(SPlace sPlace, uint8 uiKind)
 {
 	mcLayers.AddCrime(GetPlaceCell(sPlace), (uiKind == CK_Theft) ? CRIME_THEFT : CRIME_FIGHT);
+	TellPaths();
 }
 
 

@@ -53,6 +53,7 @@ void CCityBehaviour::NextMinute(void)
 		if (muiMinute % 60 == 0)
 		{
 			mcLayers.PassHour();
+			TellPaths();
 		}
 	}
 	FindOpen();
