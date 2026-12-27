@@ -31,6 +31,83 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
 
 
+//Looks at every weave there is, to compare what's found by looking at a few.
+class CTestWeaver : public CBoardWeaver
+{
+public:
+	int64	GetLeast(ARGB32 sColour, SBoardWeave* psDest);
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far a colour is from the nearest weave, and the first made of those that are as near.
+//
+//////////////////////////////////////////////////////////////////////////
+int64 CTestWeaver::GetLeast(ARGB32 sColour, SBoardWeave* psDest)
+{
+	SEyeColour		sWanted;
+	SWeaveChoice*	psChoice;
+	int64			iLeast;
+	int64			iOff;
+	uint32			uiOrder;
+	size			ui;
+
+	GetEyeColour(sColour, &sWanted);
+	iLeast = INT64_MAX;
+	uiOrder = 0;
+	for (ui = 0; ui < masChoices.NumElements(); ui++)
+	{
+		psChoice = masChoices.Get(ui);
+		iOff = GetDifference(&psChoice->sColour, &sWanted, WEAVE_TINT_WEIGHT) + psChoice->iShows;
+		if ((iOff < iLeast) || ((iOff == iLeast) && (psChoice->uiOrder < uiOrder)))
+		{
+			iLeast = iOff;
+			uiOrder = psChoice->uiOrder;
+			psDest->uiMain = psChoice->uiMain;
+			psDest->uiOther = psChoice->uiOther;
+			psDest->uiQuarters = psChoice->uiQuarters;
+		}
+	}
+	return iLeast;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest weave is found, whatever the colour.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWeavesFound(void)
+{
+	CTestWeaver			cWeaver;
+	const SBoardWeave*	psWeave;
+	SBoardWeave			sExpected;
+	ARGB32				sColour;
+	int32				iWoven;
+	int32				iWrong;
+	int32				i;
+
+	cWeaver.Init();
+	iWoven = 0;
+	iWrong = 0;
+	for (i = 0; i < 300; i++)
+	{
+		sColour = Set32BitColour((uint32)(i * 37 % 256), (uint32)(i * 101 % 256), (uint32)(i * 53 % 256), (uint32)255);
+		psWeave = cWeaver.Get(sColour);
+		if (psWeave->uiQuarters != 0)
+		{
+			cWeaver.GetLeast(sColour, &sExpected);
+			iWoven++;
+			iWrong += ((psWeave->uiMain == sExpected.uiMain) && (psWeave->uiOther == sExpected.uiOther) && (psWeave->uiQuarters == sExpected.uiQuarters)) ? 0 : 1;
+		}
+	}
+	AssertTrue(iWoven > 100);
+	AssertInt(0, iWrong);
+	cWeaver.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -655,6 +732,7 @@ void TestPictures(void)
 	AssertTrue(cFileUtil.TouchDir("Output" _FS_ "Pictures"));
 
 	TestBoardColours();
+	TestWeavesFound();
 	TestBoardPictureFile();
 	TestColourPictureFile();
 	TestBoardFromColours();

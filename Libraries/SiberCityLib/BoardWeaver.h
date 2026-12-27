@@ -40,6 +40,7 @@ struct SBoardWeave
 
 
 #define WEAVE_LIGHTEST			8192
+#define WEAVE_TINT_WEIGHT		5		//A difference in tint counts for this many halves of one in lightness.
 
 
 //How light a colour looks and its tint, as the eye tells colours apart (Oklab), in whole numbers so that a picture comes
@@ -60,6 +61,7 @@ struct SWeaveChoice
 	uint8		uiMain;
 	uint8		uiOther;
 	uint8		uiQuarters;
+	uint32		uiOrder;		//How many were made before it.
 };
 
 
@@ -76,7 +78,7 @@ class CBoardWeaver
 {
 protected:
 	SEyeColour						masBoard[BOARD_COLOURS];
-	CArrayTemplate<SWeaveChoice>	masChoices;
+	CArrayTemplate<SWeaveChoice>	masChoices;		//From dark to light.
 	CArrayTemplate<SKeptWeave>		masKept;
 
 public:
@@ -86,6 +88,7 @@ public:
 	const SBoardWeave*	Get(ARGB32 sColour);
 
 protected:
+	size				FindLight(int32 iLight);
 	void				Find(ARGB32 sColour, SBoardWeave* psDest);
 };
 

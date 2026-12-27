@@ -24,7 +24,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define LIGHT_ONE			65535		//Full light in one of red, green and blue.
-#define WEAVE_TINT_WEIGHT	5			//A difference in tint counts for this many halves of one in lightness.
 #define WEAVE_BAND			369			//How far off a solid colour may be, of WEAVE_LIGHTEST.  Wider, more is solid.
 #define WEAVE_MOST_SHOWS	2000000		//Of no use whatever it looks like: a solid colour is always nearer.
 
@@ -132,6 +131,17 @@ bool IsWovenPixel(const SBoardWeave* psWeave, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// By how light they look.
+//
+//////////////////////////////////////////////////////////////////////////
+static int CompareChoiceLights(const void* pv1, const void* pv2)
+{
+	return ((const SWeaveChoice*)pv1)->sColour.iLight - ((const SWeaveChoice*)pv2)->sColour.iLight;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every weave that might be of use: any two colours, a quarter or half of
 // the second.  The colours are the SFT65's if psPalette is NULL.
 //
@@ -183,10 +193,13 @@ void CBoardWeaver::Init(const SBoardPalette* psPalette)
 				GetEyeColour((aaiLight[i][0] * iMain + aaiLight[j][0] * iQuarters) / 4, (aaiLight[i][1] * iMain + aaiLight[j][1] * iQuarters) / 4,
 					(aaiLight[i][2] * iMain + aaiLight[j][2] * iQuarters) / 4, &sChoice.sColour);
 				sChoice.uiQuarters = (uint8)iQuarters;
+				sChoice.uiOrder = (uint32)masChoices.NumElements();
 				masChoices.Add(&sChoice);
 			}
 		}
 	}
+
+	masChoices.QuickSort(CompareChoiceLights);
 
 	masKept.Init();
 	masKept.AddNum(WEAVES_KEPT);
@@ -207,15 +220,51 @@ void CBoardWeaver::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The first of the choices that's no darker, or as many as there are.
+//
+//////////////////////////////////////////////////////////////////////////
+size CBoardWeaver::FindLight(int32 iLight)
+{
+	size	uiLow;
+	size	uiHigh;
+	size	uiMiddle;
+
+	uiLow = 0;
+	uiHigh = masChoices.NumElements();
+	while (uiLow < uiHigh)
+	{
+		uiMiddle = (uiLow + uiHigh) / 2;
+		if (masChoices.Get(uiMiddle)->sColour.iLight < iLight)
+		{
+			uiLow = uiMiddle + 1;
+		}
+		else
+		{
+			uiHigh = uiMiddle;
+		}
+	}
+	return uiLow;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest, and of those that are as near as each other the first that
+// was made.  The choices are looked at from the lightness that's wanted
+// outwards, until that alone is further off than the nearest is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBoardWeaver::Find(ARGB32 sColour, SBoardWeave* psDest)
 {
 	SEyeColour		sWanted;
 	SWeaveChoice*	psChoice;
+	SWeaveChoice*	psNearest;
 	int64			iLeast;
 	int64			iOff;
+	int64			iFar;
+	int32			iStep;
 	int32			i;
+	size			uiFrom;
 	size			ui;
 
 	GetEyeColour(sColour, &sWanted);
@@ -238,17 +287,32 @@ void CBoardWeaver::Find(ARGB32 sColour, SBoardWeave* psDest)
 		return;
 	}
 
-	for (ui = 0; ui < masChoices.NumElements(); ui++)
+	psNearest = NULL;
+	uiFrom = FindLight(sWanted.iLight);
+	for (iStep = -1; iStep <= 1; iStep += 2)
 	{
-		psChoice = masChoices.Get(ui);
-		iOff = GetDifference(&psChoice->sColour, &sWanted, WEAVE_TINT_WEIGHT) + psChoice->iShows;
-		if (iOff < iLeast)
+		//Below the first there's no more to look at: the index comes round to more than there are.
+		for (ui = (iStep > 0) ? uiFrom : uiFrom - 1; ui < masChoices.NumElements(); ui += iStep)
 		{
-			iLeast = iOff;
-			psDest->uiMain = psChoice->uiMain;
-			psDest->uiOther = psChoice->uiOther;
-			psDest->uiQuarters = psChoice->uiQuarters;
+			psChoice = masChoices.Get(ui);
+			iFar = psChoice->sColour.iLight - sWanted.iLight;
+			if (iFar * iFar * 2 > iLeast)
+			{
+				break;
+			}
+			iOff = GetDifference(&psChoice->sColour, &sWanted, WEAVE_TINT_WEIGHT) + psChoice->iShows;
+			if ((iOff < iLeast) || ((iOff == iLeast) && (psNearest != NULL) && (psChoice->uiOrder < psNearest->uiOrder)))
+			{
+				iLeast = iOff;
+				psNearest = psChoice;
+			}
 		}
+	}
+	if (psNearest != NULL)
+	{
+		psDest->uiMain = psNearest->uiMain;
+		psDest->uiOther = psNearest->uiOther;
+		psDest->uiQuarters = psNearest->uiQuarters;
 	}
 }
 
