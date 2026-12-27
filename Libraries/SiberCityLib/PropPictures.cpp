@@ -730,16 +730,16 @@ bool CPropPictures::WriteForPainting(CCityGrid* pcGrid, CChars* pszList)
 	uint32			auiUses[PR_Max];
 	bool			bFinished;
 	bool			bResult;
-	size			uiProp;
+	size			uiPlaced;
 	size			ui;
 
 	memset(auiUses, 0, sizeof(auiUses));
 	for (ui = 0; ui < pcGrid->NumRegions(); ui++)
 	{
 		psRegion = pcGrid->GetRegion(ui);
-		for (uiProp = 0; uiProp < psRegion->asProps.NumElements(); uiProp++)
+		for (uiPlaced = 0; uiPlaced < psRegion->asProps.NumElements(); uiPlaced++)
 		{
-			auiUses[psRegion->asProps.Get(uiProp)->uiProp]++;
+			auiUses[psRegion->asProps.Get(uiPlaced)->uiProp]++;
 		}
 	}
 

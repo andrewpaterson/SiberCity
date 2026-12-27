@@ -148,6 +148,9 @@ public:
 	void			DrawMask(CColourPicture* pcDest, size uiPicture);
 
 protected:
+	bool			MakeFolders(void);
+	bool			DeletePainting(size uiPicture);
+	bool			SavePainting(const char* szFolder, size uiPicture, CColourPicture* pcPicture);
 	void			ChoosePalette(void);
 	void			InitStored(SStoredPicture* psStored);
 	void			WeavePicture(size uiPicture, EBoard eBoard);

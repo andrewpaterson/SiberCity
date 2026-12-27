@@ -22,9 +22,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/TextFile.h"
 #include "PeoplePictures.h"
 #include "PictureStore.h"
+#include "TableRows.h"
 
 
 #define PALETTE_PEOPLE		960		//How many of them its colours are chosen for.
+
+
+//In the store's own.  All but the first are for a picture that isn't finished.
+static const char* const	gaszPaintingFolders[] = {"Finished", "Guides", "Sheets", "Masks"};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1175,42 +1180,97 @@ bool CPictureStore::WriteText(const char* szName, CChars* psz)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What there is for each picture that's to be painted, and first of all where it's put once it is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::MakeFolders(void)
+{
+	CFileUtil	cFileUtil;
+	CChars		szFolder;
+	bool		bResult;
+	size		ui;
+
+	bResult = true;
+	for (ui = 0; ui < NUM_ROWS(gaszPaintingFolders); ui++)
+	{
+		szFolder.Init(mszDirectory.Text());
+		szFolder.Append(_FS_)->Append(gaszPaintingFolders[ui]);
+		cFileUtil.TouchDir(szFolder.Text());
+		bResult = cFileUtil.IsDirectory(szFolder.Text()) && bResult;
+		szFolder.Kill();
+	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its guide, sheet and mask, once it has been painted from them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::DeletePainting(size uiPicture)
+{
+	CFileUtil	cFileUtil;
+	CChars		szFileName;
+	bool		bResult;
+	size		ui;
+
+	bResult = true;
+	for (ui = 1; ui < NUM_ROWS(gaszPaintingFolders); ui++)
+	{
+		GetFileName(&szFileName, gaszPaintingFolders[ui], uiPicture, ".png");
+		if (cFileUtil.Exists(szFileName.Text()))
+		{
+			bResult = cFileUtil.Delete(szFileName.Text()) && bResult;
+		}
+		szFileName.Kill();
+	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::SavePainting(const char* szFolder, size uiPicture, CColourPicture* pcPicture)
+{
+	CChars	szFileName;
+	bool	bResult;
+
+	GetFileName(&szFileName, szFolder, uiPicture, ".png");
+	bResult = pcPicture->Save(szFileName.Text());
+	szFileName.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's needed to paint the pictures, into the store's folder: for the
 // first uiMost that aren't finished, in Guides the guide, in Sheets it
 // among its neighbours, and in Masks white where the sheet is to be
 // painted; Pictures.txt, every picture in the order to make them, with
 // what PixelLab is told, and every prop; the props' sheets in PropGuides;
-// and Palette.gpl, the board's colours.  A finished picture's guide, sheet and mask are taken away, and no other
-// file is, as someone may have work in the folders.
+// and Palette.gpl, the board's colours.  A finished picture's guide, sheet
+// and mask are taken away, and no other file is, as someone may have work
+// in the folders.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPictureStore::WriteForPainting(size uiMost)
 {
-	CFileUtil					cFileUtil;
 	CArrayTemplate<SSeenKind>	asSeen;
 	CColourPicture				cGuide;
 	CColourPicture				cSheet;
 	CColourPicture				cMask;
 	SCityPicture*				psPicture;
-	CChars						szFileName;
 	CChars						szList;
 	CChars						szPalette;
-	const char*					aszFolders[4] = {"Finished", "Guides", "Sheets", "Masks"};
 	bool						bResult;
 	size						ui;
 	size						uiWritten;
-	int32						i;
 
-	bResult = true;
-	for (i = 0; i < 4; i++)
-	{
-		szFileName.Init(mszDirectory.Text());
-		szFileName.Append(_FS_)->Append(aszFolders[i]);
-		cFileUtil.TouchDir(szFileName.Text());
-		bResult = cFileUtil.IsDirectory(szFileName.Text()) && bResult;
-		szFileName.Kill();
-	}
-
+	bResult = MakeFolders();
 	szList.Init();
 	uiWritten = 0;
 	cGuide.Init();
@@ -1221,7 +1281,7 @@ bool CPictureStore::WriteForPainting(size uiMost)
 		psPicture = mpcList->Get(ui);
 		asSeen.Init();
 		DrawGuideOf(&cGuide, ui, &asSeen);
-		szList.AppendHexLower(psPicture->uiHash, 16);
+		AppendName(&szList, ui);
 		szList.Append(IsFinished(ui) ? " finished " : " to make ")->Append(psPicture->uiUses)->Append(" times: ");
 		DescribeSeen(&szList, &asSeen, psPicture->uiSlope);
 		szList.Append("\n");
@@ -1229,32 +1289,16 @@ bool CPictureStore::WriteForPainting(size uiMost)
 
 		if (IsFinished(ui))
 		{
-			for (i = 1; i < 4; i++)
-			{
-				GetFileName(&szFileName, aszFolders[i], ui, ".png");
-				if (cFileUtil.Exists(szFileName.Text()))
-				{
-					bResult = cFileUtil.Delete(szFileName.Text()) && bResult;
-				}
-				szFileName.Kill();
-			}
+			bResult = DeletePainting(ui);
 		}
 		else if (uiWritten < uiMost)
 		{
 			uiWritten++;
-			GetFileName(&szFileName, "Guides", ui, ".png");
-			bResult = cGuide.Save(szFileName.Text());
-			szFileName.Kill();
-
 			DrawSheet(&cSheet, ui);
-			GetFileName(&szFileName, "Sheets", ui, ".png");
-			bResult = cSheet.Save(szFileName.Text()) && bResult;
-			szFileName.Kill();
-
 			DrawMask(&cMask, ui);
-			GetFileName(&szFileName, "Masks", ui, ".png");
-			bResult = cMask.Save(szFileName.Text()) && bResult;
-			szFileName.Kill();
+			bResult = SavePainting("Guides", ui, &cGuide);
+			bResult = SavePainting("Sheets", ui, &cSheet) && bResult;
+			bResult = SavePainting("Masks", ui, &cMask) && bResult;
 		}
 	}
 	cMask.Kill();
