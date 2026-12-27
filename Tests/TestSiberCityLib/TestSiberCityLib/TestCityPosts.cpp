@@ -187,7 +187,7 @@ void TestCityPosts(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(7, 256, 256);
+	cMaker.Make(2, 256, 256);
 	asToWork.Init();
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, POSTS_FROM, POSTS_PEOPLE);
 	TestPostsShared(pSimulation->GetBehaviour(), &asToWork);
