@@ -150,6 +150,47 @@ static void RunPassing(STestPassing* psCity, SPlace* asFrom, SPlace* asTo, uint1
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a place is, how far it is to another and what's to the left on the way there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlaceSums(void)
+{
+	SInt32Vec3	sPlace;
+	SInt32Vec3	sBeside;
+	SInt32Vec2	sLeft;
+
+	sPlace.Init(3 * TRAFFIC_CELL + 5 * WALK_UNITS + 7, 2 * TRAFFIC_CELL + WALK_UNITS - 1, 900);
+	AssertInt(3, GetWalkCell(sPlace).x);
+	AssertInt(2, GetWalkCell(sPlace).y);
+	AssertInt(3 * PATTERN_SIZE + 5, GetWalkFine(sPlace).x);
+	AssertInt(2 * PATTERN_SIZE, GetWalkFine(sPlace).y);
+	AssertInt(sPlace.x, GetFlat(sPlace).x);
+	AssertInt(sPlace.y, GetFlat(sPlace).y);
+	AssertInt(9, GetLongerWay(SInt32Vec2(4, 20), SInt32Vec2(7, 11)));
+	AssertInt(9, GetLongerWay(SInt32Vec2(20, 7), SInt32Vec2(11, 4)));
+	AssertInt(9, GetWalkFar(SInt32Vec3(4, 20, 0), SInt32Vec3(7, 11, 5000)));
+
+	//What's left of north is west, and of east north.
+	sLeft = GetPassLeft(SInt32Vec3(100, 900, 0), SInt32Vec3(100, 300, 0));
+	AssertInt(-256, sLeft.x);
+	AssertInt(0, sLeft.y);
+	sLeft = GetPassLeft(SInt32Vec3(100, 900, 0), SInt32Vec3(700, 900, 4000));
+	AssertInt(0, sLeft.x);
+	AssertInt(-256, sLeft.y);
+	AssertInt(-96, GetPassOffset(sLeft, 96).y);
+	AssertInt(96, GetPassOffset(sLeft, -96).y);
+	sBeside = GetPassBeside(sPlace, sLeft, -96);
+	AssertInt(sPlace.x, sBeside.x);
+	AssertInt(sPlace.y + 96, sBeside.y);
+	AssertInt(sPlace.z, sBeside.z);
+	sLeft = GetPassLeft(sPlace, sPlace);
+	AssertInt(0, sLeft.x);
+	AssertInt(0, sLeft.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The next stretch of pavement, from a cell on, that goes straight and is two wide.  Its first cell is left in psFrom.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -507,6 +548,7 @@ void TestCityPassing(void)
 	InitTestCity(psCity, 4, TEST_WIDTH, TEST_DEPTH);
 	psCity->cWalkers.Init();
 
+	TestPlaceSums();
 	TestStraightLines(psCity);
 	TestPassingInStreet(psCity);
 	TestPassingAtCrossroads(psCity);

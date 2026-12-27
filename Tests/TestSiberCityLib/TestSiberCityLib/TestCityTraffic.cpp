@@ -32,6 +32,10 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "TestCityHelpers.h"
 
 
+#define TEST_LIGHTS_ROUND		820		//Ticks that the lights take to go round,
+#define TEST_LIGHTS_BOTH		480		//that one road or the other has green for,
+#define TEST_LIGHTS_AMBER		30
+#define TEST_LIGHTS_WALK		60		//and that people may start to cross for.
 #define TEST_TRAFFIC_TICKS	3000
 #define TEST_TRAFFIC_PEOPLE	6000
 #define TEST_TRAFFIC_LONGEST	(3 * 820)	//Ticks that a vehicle may stand still: three rounds of the lights, where the road's full.
@@ -239,6 +243,111 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	AssertTrue(iFar / (int64)pcTraffic->NumVehicles() / TEST_TRAFFIC_TICKS > 30);
 	aiStill.Kill();
 	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With only one bus about every junction's lights go round alike: the larger road's green, the other's, and then a while for
+// whoever's on foot.  No two are ever on at once.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityTrafficLights(CCityMaker* pcMaker)
+{
+	CArrayTemplate<int32>	aiTicks;	//By junction: that each road has had green, and amber.
+	CArrayTemplate<SInt32Vec2>	asWalks;	//The cells of the crossings that are stepped onto from the pavement to their west,
+	CArrayTemplate<int32>	aiWalks;	//and by them: that they can be.
+	CFootPaths				cPaths;
+	CCityTraffic			cTraffic;
+	STrafficJunction*		psJunction;
+	ETrafficLight			aeLights[2];
+	SInt32Vec2				sCell;
+	size					ui;
+	int32					iTick;
+	int32					iBoth;
+	int32					iWrong;
+	int32					iLit;
+	int32					iLitWalks;
+	int32					i;
+
+	cPaths.Init();
+	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	cTraffic.Init();
+	cTraffic.Make(pcMaker, &cPaths, 1);
+	AssertSize(1, cTraffic.NumVehicles());
+	InitFilled(&aiTicks, cTraffic.NumJunctions() * 4, 0);
+	asWalks.Init();
+	for (sCell.y = 0; sCell.y < pcMaker->mcLayout.GetDepth(); sCell.y++)
+	{
+		for (sCell.x = 1; sCell.x < pcMaker->mcLayout.GetWidth(); sCell.x++)
+		{
+			if (cTraffic.IsOnCrossing(sCell) && !cTraffic.IsOnCrossing(SInt32Vec2(sCell.x - 1, sCell.y)))
+			{
+				asWalks.Add(&sCell);
+			}
+		}
+	}
+	InitFilled(&aiWalks, asWalks.NumElements(), 0);
+
+	iBoth = 0;
+	for (iTick = 0; iTick < TEST_LIGHTS_ROUND; iTick++)
+	{
+		cTraffic.ClearPeople();
+		cTraffic.Tick();
+		for (ui = 0; ui < cTraffic.NumJunctions(); ui++)
+		{
+			psJunction = cTraffic.GetJunction(ui);
+			aeLights[0] = cTraffic.GetLight(psJunction, psJunction->bMainAlongX ? CS_East : CS_South);
+			aeLights[1] = cTraffic.GetLight(psJunction, psJunction->bMainAlongX ? CS_South : CS_East);
+			iBoth += (psJunction->bLights && (aeLights[0] != TL_Red) && (aeLights[1] != TL_Red)) ? 1 : 0;
+			for (i = 0; i < 2; i++)
+			{
+				(*aiTicks.Get(ui * 4 + i)) += (aeLights[i] == TL_Green) ? 1 : 0;
+				(*aiTicks.Get(ui * 4 + 2 + i)) += (aeLights[i] == TL_Amber) ? 1 : 0;
+			}
+		}
+		for (ui = 0; ui < asWalks.NumElements(); ui++)
+		{
+			sCell = *asWalks.Get(ui);
+			(*aiWalks.Get(ui)) += cTraffic.CanCross(SInt32Vec2(sCell.x - 1, sCell.y), sCell) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iBoth);
+
+	iWrong = 0;
+	iLit = 0;
+	for (ui = 0; ui < cTraffic.NumJunctions(); ui++)
+	{
+		psJunction = cTraffic.GetJunction(ui);
+		if (psJunction->bLights)
+		{
+			iLit++;
+			iWrong += ((*aiTicks.Get(ui * 4) == psJunction->iMain) && (*aiTicks.Get(ui * 4 + 1) == TEST_LIGHTS_BOTH - psJunction->iMain)) ? 0 : 1;
+			iWrong += ((*aiTicks.Get(ui * 4 + 2) == TEST_LIGHTS_AMBER) && (*aiTicks.Get(ui * 4 + 3) == TEST_LIGHTS_AMBER)) ? 0 : 1;
+		}
+		else
+		{
+			iWrong += ((*aiTicks.Get(ui * 4) == TEST_LIGHTS_ROUND) && (*aiTicks.Get(ui * 4 + 1) == TEST_LIGHTS_ROUND)) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iLit > 10);
+
+	iWrong = 0;
+	iLitWalks = 0;
+	for (ui = 0; ui < aiWalks.NumElements(); ui++)
+	{
+		iLitWalks += (*aiWalks.Get(ui) == TEST_LIGHTS_WALK) ? 1 : 0;
+		iWrong += ((*aiWalks.Get(ui) == TEST_LIGHTS_WALK) || (*aiWalks.Get(ui) == TEST_LIGHTS_ROUND)) ? 0 : 1;
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iLitWalks > 20);
+
+	aiWalks.Kill();
+	asWalks.Kill();
+	aiTicks.Kill();
+	cTraffic.Kill();
+	cPaths.Kill();
 }
 
 
@@ -504,6 +613,7 @@ void TestCityTraffic(void)
 	cMaker.Make(1);
 	TestVehicleHeadings();
 	TestCityTrafficLanes(&cMaker);
+	TestCityTrafficLights(&cMaker);
 	TestCityTrafficSame(&cMaker);
 	TestVehiclePictures(&cMaker);
 	TestVehicleTurns(&cMaker);

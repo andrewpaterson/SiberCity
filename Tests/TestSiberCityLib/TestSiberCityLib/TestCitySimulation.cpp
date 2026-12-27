@@ -124,6 +124,7 @@ static void TestPathsJoined(void)
 	size		uiDropped;
 	int32		iBefore;
 	int32		iAfter;
+	int32		i;
 
 	cMaker.Init();
 	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
@@ -136,6 +137,11 @@ static void TestPathsJoined(void)
 	AssertSize((size)(iBefore - iAfter), uiDropped);
 	AssertTrue(iAfter > iBefore * 8 / 10);
 	AssertSize(0, cPaths.DropCutOff());
+	AssertSize(0, cPaths.Reach(SInt32Vec2(-1, 0)));
+	for (i = 0; !cPaths.IsWalkable(i % TEST_CITY_WIDTH, i / TEST_CITY_WIDTH); i++)
+	{
+	}
+	AssertSize((size)iAfter, cPaths.Reach(SInt32Vec2(i % TEST_CITY_WIDTH, i / TEST_CITY_WIDTH)));	//They're all one part now.
 	cPaths.Kill();
 	cMaker.Kill();
 }
