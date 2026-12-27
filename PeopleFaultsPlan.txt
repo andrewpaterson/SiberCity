@@ -1,6 +1,6 @@
-Status: the walks and runs are mended and in the game's sheets, 2026-12-27 - faces with two pixels between the eyes, hair, collars, skirts, hands, bare arms, chests and backs, and the ten's walks from behind
+Status: the walks, runs and other poses are mended and in the game's sheets, 2026-12-27 - faces with two pixels between the eyes, hair, collars, skirts, hands, bare arms, chests and backs, and the ten's walks from behind
 Next: section 11, the small things left
-Waiting on the user: a look at everybody in the game or the people viewer
+Waiting on the user: nothing
 
 SiberCity's painted people: the faults in how they walk and run, and mending them
 =================================================================================
@@ -240,11 +240,31 @@ New faults it found that aren't in the sections below:
   - The boiler woman had the worker's head, a man's, in his big hat, with the chin on her collar. She has her own face,
     a smaller hat and an open collar.
   - The worker's own hat sits a row lower, and is the same hat from behind.
+  - Necks and chests in the dressing gowns and t-shirts had stopped being marked as skin, and stayed one brown whoever
+    wore them. They take the wearer's colour again.
 - The viewer has a key, P, for somebody at random, of the type if one's chosen. It has a type for nothing on, which is
   only ever somebody grown.
 - Left, all small:
-  - The singer's steel and boots still differ between standing, leaning and sitting.
-  - Only walks and runs were mended. Hair and hands in the other poses are as they were.
+  - Boots, trousers and steel still differ between standing, leaning, sitting and walking: the singer's, and many other
+    people's too (the worker, drifter, punk, mechanic, seer, bruiser, docker, student, operator, grandmother, workwoman,
+    scavenger and mesh woman among them). The medic woman's coat goes from grey to white, and the seer's from brown to
+    orange.
+  - The second home woman's t-shirt has a wide neck in some steps.
+  - The viewer says "in a towel" for a dressing gown.
+- Everybody was then looked at in every pose as well as every step, and faults.py looks at the poses too. mendposes.py
+  mends what was found, straight after mendparts.py:
+  - Running from behind, the far fist came up beside the head and looked like a lump on it, and a strip of the far leg
+    showed down the near thigh. Both are gone, for everybody.
+  - The coat woman's belt, and the steel on her shoulder, are the same in every step from behind. Leaning, she has both
+    her boots.
+  - Of the seven standing from in front, the bathers' far shoulders were up by their chins, and are lower. The gangs
+    were sound, but for a stray ring by the gang man with his hands in his pockets.
+  - The towel woman's tuft of white hair, the loader's white hand, the office woman's stripe that came and went as she
+    ran, the brown patches on the woman's red dressing gown, the skin on the gang woman's sleeves and back, the shin
+    that the suited woman and the mesh man lacked crouching, and the bare woman's thigh are mended.
+  - The mechanic walking or sitting with a hand to his head has his leaning top, and the runner sitting has the legs
+    of the other way of sitting.
+  - None of it cost any generations.
 
 Decided (you, 2026-12-27)
 -------------------------

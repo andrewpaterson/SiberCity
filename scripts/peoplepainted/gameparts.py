@@ -140,7 +140,8 @@ LENT=[(n,b,"WalkingForward","top","StandingForward") for n in NEW for b in(False
     ("suitman",True,"Sitting","top","Standing"),("suitman",True,"SittingToHead","top","StandingToHead"),("suitman",True,"SittingReaching","top","StandingReaching"),
     ("suitman",True,"Sitting","legs","SittingForward"),("suitman",True,"SittingToHead","legs","SittingForward"),("suitman",True,"SittingReaching","legs","SittingForward"),
     ("gangwoman",True,"SittingForward","top","StandingForward"),("gangwoman2",True,"SittingForward","top","StandingForward"),
-    ("gangman2",False,"SittingForward","top","StandingForward"),("coatwoman",False,"SittingForward","top","StandingForward")]
+    ("gangman2",False,"SittingForward","top","StandingForward"),("coatwoman",False,"SittingForward","top","StandingForward"),
+    ("mechanic",False,"WalkingToHead","top","LeaningToHead"),("mechanic",False,"SittingToHead","top","LeaningToHead"),("runner",False,"SittingForward","legs","Sitting")]
 #Who leans with a foot up behind them that can't be seen: they've the legs they stand on, slanted.
 ONELEGGED=("suitwoman2","meshman","meshwoman2","gangman2")
 def slant(n,b,px,A,B):
@@ -175,6 +176,8 @@ if __name__=="__main__":
     pickle.dump(R,open("made/unmended.pickle","wb"))
     import mendparts
     mendparts.mended(R);mendparts.heads(R)
+    import mendposes
+    mendposes.mended_poses(R)
     pickle.dump(R,open("made/game.pickle","wb"));E={}
     for n,b,o,T in R:
         for (t,q,k),px in o.items():

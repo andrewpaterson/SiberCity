@@ -27,12 +27,13 @@ way is in `made`, which isn't kept.
 | `cutparts.py`, `mixwalk.py`, `allparts.py` | Each picture cut into parts, with what was hidden of each filled in |
 | `gameparts.py`, `gamesheets.py` | The parts as the game has them, and its sheets and tables. `LENT` in the first is whose top or legs in one pose are used in another, where that came out wrong |
 | `mendparts.py` | What goes wrong between one step and the next, put right in the parts before the sheets are written: hair, collars, skirts, hands, bare arms, and whoever's walk from behind is made whole (`WHOLE`). `gameparts.py` runs it |
+| `mendposes.py` | What was painted wrong in one pose or a few, found by looking at everybody in all of them, put right after `mendparts.py`. `gameparts.py` runs it |
 | `limbs.py` | A limb taken out of the picture it was painted best in and put in every step, by where the figure's is. What it works out of the figures is kept in `made/limbs`: delete that when somebody's build, clothes or poses change in `crowd.py` |
 | `faces.py` | Everybody's face from in front: scraps taken off, two pixels between a grown person's eyes, and the heads that were painted again |
 | `packs.py` | The packs that nobody painted has on, one sheet to a build: the guides, and what `gamesheets.py` cuts out of them |
 | `things.py` | What's carried and what lies about, painted over the shapes in `../peoplemodels/things.py`. Run `things.py cut` after that one |
 | `skincheck.py` | Whether anyone has more skin showing than their model has |
-| `faults.py` | Looks for what's wrong with everybody's walks and runs, and lists it worst first in `made/faults`, with pictures of what's suspected. About a third to a half of it is false alarms, so look before mending. `faults.py known` checks it still finds what's been found by eye |
+| `faults.py` | Looks for what's wrong with everybody's walks, runs and other poses, and lists it worst first in `made/faults`, with pictures of what's suspected. About a third to a half of it is false alarms, so look before mending. `faults.py known` checks it still finds what's been found by eye |
 | `gamecheck.py`, `pale.py`, `crowdmix.py`, `zoom.py` | Pictures to look at: the game's people beside these, in other skins, and a mixed crowd |
 
 ## Somebody new

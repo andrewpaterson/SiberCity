@@ -36,6 +36,19 @@ def collars(a):
             else:
                 for k in B:U,V,W=T[q,k][3:];del r["top",q,k][p[0]+U,p[1]+V]
     return n,b,r
+def chest(n,o,T):
+    """What shows of somebody's neck and chest in an open collar is skin, so that it's their colour whoever has the top on.  Not if the top's own cloth is near skin's colour."""
+    hue=lambda c:tuple(e/max(1,sum(c)) for e in c[:3]);h=hue(SKIN[PEOPLE[n][11]]);off=lambda c:sum(abs(i-j) for i,j in zip(hue(c),h));C=min(off(c) for c in colours(n,"top","cloth"))
+    robe=PEOPLE[n][2]=="house robe"
+    if C<.2 and not robe:return
+    for (s,q,k),t in o.items():
+        if s!="top" or q=="Lying" or (q,k) not in T:continue
+        X,Y=T[q,k][3:5];A={p for p in t if abs(p[0]-X)<=4 and 3<=p[1]-Y<=(20 if robe else 12)};S={p for p in A if t[p][1]==SKIN_ or off(t[p][0])<=(.1 if C>.2 else .07) and sum(t[p][0])>90}
+        #The darkest of it is redder.
+        S|={p for p in A-S if t[p][0][0]>t[p][0][2]*1.5 and sum((p[0]+i,p[1]+j) in S for i,j in((1,0),(-1,0),(0,1),(0,-1)))>=2}
+        for g in bits_(S):
+            if len(g)>2 and (robe or min(p[1] for p in g)-Y<=7):
+                for p in g:t[p]=(t[p][0],SKIN_,t[p][2])
 def deep(a):
     """How near a top's trunk is at each place about the neck, from the head's joint."""
     n,b,o,T,F,Z=a;D={}
@@ -227,7 +240,9 @@ def same(a):
                     if c:t[x,y]=c+(v[2],)
     return n,b,r
 #The step whose chest or back somebody's others are painted from, where it's not the one that's most like the figure's: (who, from behind, gait): steps.
-TRUNK={}
+TRUNK={("coatwoman",True,"Walking"):(8,)}
+#In a coat, and their back's painted that way all the same.
+COATBACKS=("coatwoman",)
 def trunk(a):
     """A top's chest or back, painted the same in every step, out of the one that it came out best in; and nothing sticks out of it in only some of them."""
     n,b,o,T,F=a;r={}
@@ -332,10 +347,12 @@ def mended(R):
         for n,b,r in p.map(hands_,[a+(C[a[0]],a[0] in SKIRTS) for a in legs(W) if not(a[1] and a[0] in WHOLE)],2):D[n,b][0].update(r)
     small=lambda A:[(n,b,{f:o[f] for f in o if f[0]=="top" and f[1] in GAITS},T,F,z) for n,b,o,T,F,z in A]
     with Pool(FEW) as p:
-        for n,b,r in p.map(trunk,[a for a in legs([n for n in PEOPLE if n not in BATHERS and PEOPLE[n][3] not in ONEPIECE]) if not(a[1] and a[0] in WHOLE)],1):D[n,b][0].update(r)
+        for n,b,r in p.map(trunk,[a for a in legs([n for n in PEOPLE if n not in BATHERS and PEOPLE[n][3] not in ONEPIECE or n in COATBACKS]) if not(a[1] and a[0] in WHOLE) and (a[1] or a[0] not in COATBACKS)],1):D[n,b][0].update(r)
         for n,b,r in p.map(same,[a for a in legs(PEOPLE) if a[:2] in SAME],1):D[n,b][0].update(r)
         for n,b,r in p.map(loose,legs(PEOPLE),2):D[n,b][0].update(r)
         for n,b,r in p.map(collars,small(J()),2):D[n,b][0].update(r)
+        for (n,b),(o,T) in D.items():
+            if n in B and not b and PEOPLE[n][2] in("house robe","t-shirt"):chest(n,o,T)
         M={}
         for n,b,d in p.map(deep,small(J()),2):
             m=M.setdefault((B[n],b),{})

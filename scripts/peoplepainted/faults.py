@@ -1,4 +1,4 @@
-# faults.py [person...]: what's wrong with how people walk and run, worst first, out of game.pickle: made/faults/list.txt, and a picture of each person with what's suspected marked.
+# faults.py [person...]: what's wrong with how people walk and run, and with their other poses, worst first, out of game.pickle: made/faults/list.txt, and a picture of each person with what's suspected marked.
 # faults.py known: whether it finds everything that's been found by eye, which it has to before the rest of its list is believed.
 # It changes no pictures, and can't tell whether anybody looks good: what it lists has to be looked at.
 #What was found by eye is in the pictures as they were before mendparts.py.
@@ -8,8 +8,8 @@ import os,sys,time
 from statistics import median
 from gamecheck import *
 from newface import EYES
-NUM=len(PEOPLE)*3*2*2         #Heads, tops and legs, from both sides, walking and running.
-OUT_="made/faults/";ACTS=("Walking","Running");STEPS=range(1,9);WAY={False:"in front",True:"behind"}
+NUM=len(PEOPLE)*3*2*3         #Heads, tops and legs, from both sides, walking, running and in the other poses.
+OUT_="made/faults/";ACTS=("Walking","Running");STEPS=range(1,9);POSES=[q for q in STILLS if q!="Lying"];WAY={False:"in front",True:"behind"}
 NEAR3=[(e,i,j) for e,i,j in NEAR if e<=13] if isinstance(NEAR,list) else sorted((i*i+j*j,i,j) for i in range(-3,4) for j in range(-3,4) if i*i+j*j<=13)
 LEAST={"changes":2.5,"skin":3,"missing":11,"filled":5,"scraps":4,"strays":3,"marked":3,"eyes":1,"order":8,"views":2.5,"gaits":2.5,"stride":4,"moves":10,"light":2.8,"splits":6,"glints":3}       #Fewer pixels than these aren't worth a look.
 SEEN={"white":5,"lit":5,"skin":4,"hair":2,"green":1.5,"brown":1.2,"grey":.8,"dark":.7}        #How much more a pixel of one kind catches the eye than another.
@@ -39,10 +39,14 @@ def figure(a):
 def figures():
     """Everybody's, kept as they take most of a minute to draw."""
     F=OUT_+"figures.pickle";o=pickle.load(open(F,"rb")) if os.path.exists(F) else {}
-    A=[a for a in [(n,q,k,b) for n in PEOPLE for q in ACTS for k in STEPS for b in(False,True)]+[(n,"Standing",0,b) for n in PEOPLE for b in(False,True)] if a not in o]
+    A=[a for a in [(n,q,k,b) for n in PEOPLE for q in ACTS for k in STEPS for b in(False,True)]+[(n,q,0,b) for n in PEOPLE for q in POSES for b in(False,True)] if a not in o]
     if A:
         with Pool(12) as p:o.update(p.map(figure,A,4))
         pickle.dump(o,open(F,"wb"))
+    #mendposes.py takes the far fist off, running from behind, where it's up beside the head.
+    if "known" not in sys.argv[1:]:
+        for (n,q,k,b),m in o.items():
+            if b and q=="Running" and k in(4,5,6):m["top"]={p:v for p,v in m["top"].items() if v[0]!="r hand"}
     return o
 
 #--- what the game draws
@@ -99,6 +103,56 @@ def differ(A,B):
     """How many pixels of two pictures of the same thing aren't alike, moved to where they're most so."""
     return min(sum(far(c,B[x+i,y+j])>95 or max(c)>=52<=max(B[x+i,y+j]) and kind(c)!=kind(B[x+i,y+j]) for (x,y),c in A.items() if (x+i,y+j) in B) for i in(-1,0,1) for j in(-1,0,1))
 
+def beside(n,b,q,k,m):
+    """Somebody as the game draws them and what's in front at each place, the figure moved to where they are and the same of it, and the limb that each pixel's of and how far off."""
+    o=placed(n,b,q,k);A=set().union(*[o[s] for s in SLOTS]);B=set().union(*[set(v) for v in m.values()])
+    dx,dy=max((len(A&{(x+i,y+j) for x,y in B})-.5*(abs(i)+abs(j)),i,j) for i in range(-2,3) for j in range(-2,3))[1:]
+    m={s:{(x+dx,y+dy):v for (x,y),v in v_.items()} for s,v_ in m.items()};f=front(o);g={};l={}
+    for s in SLOTS:
+        for p in m.get(s,{}):
+            if p not in g or m[s][p][3]>m[g[p]][p][3]:g[p]=s
+    for s in("top","legs"):
+        for p,v in o[s].items():
+            e=nearest(m.get(s,{}),p)
+            l[s,p]=(e[1][0],e[0]) if e else (None,99)
+    return o,f,m,g,l
+def poses_(a):
+    """The same of somebody's other poses, where each limb's judged beside what it is in the rest of them.  Their steps are the places of POSES, from 1."""
+    n,b,FIG=a;R=[];net=any("mesh" in str(v) or "net" in str(v) for v in PEOPLE[n][1:5])
+    BARE=set(colours(n,"top","skin"));isskin=lambda v:v[1]=="skin" or v[2] in BARE
+    def add(check,size,slot,part,i,note="",marks=()):
+        if size>=LEAST[check]:R.append(dict(check=check,size=round(size,1),who=n,back=b,slot=slot,part=part,act="Poses",steps=[i+1],note="%s: %s"%(POSES[i],note),marks={i+1:[(slot,p) for p in marks]}))
+    D=[beside(n,b,q,0,FIG[n,q,0,b]) for q in POSES]
+    for s in("top","legs"):
+        #Whoever walks or runs with something in their hands has the legs of a walk or a run.
+        I=[i for i,q in enumerate(POSES) if s=="top" or not q.startswith(("Walking","Running","Dawdling"))]
+        for t in sorted({v[0] for i in I for v in D[i][2].get(s,{}).values()}):
+            H=[];G=[];X=[]
+            for i in I:
+                o,f,m,g,l=D[i];whole=s=="legs" and n not in ONE;px=[p for p in o[s] if (whole or f[p]==s) and l[s,p][0]==t];mp=[p for p in m.get(s,{}) if (whole or g[p]==s) and m[s][p][0]==t];h={};e={}
+                for p in px:k=kind(*o[s][p][:2]);h[k]=h.get(k,0)+1
+                for p in mp:k="skin" if isskin(m[s][p]) else kind(m[s][p][2]);e[k]=e.get(k,0)+1
+                H.append(h);G.append(e);X.append(px);V=set(mp)
+                y=[p for p in V if all((p[0]+a,p[1]+c) in V for a,c in((1,0),(-1,0),(0,1),(0,-1))) and nearest(o[s],p,NEAR3[:9]) is None]
+                add("missing",len(y),s,t,i,"%d of the figure's %d"%(len(y),len(mp)),y)
+            A,B=shares(H),shares(G);z=median(sum(h.values()) for h in H) or 1;r=[h.get("skin",0)/e["skin"] for h,e in zip(H,G) if e.get("skin",0)>3];r=median(r) if r else 0
+            for j,i in enumerate(I):
+                d={k:SEEN[k]*(abs(v)-.8*abs(B[j].get(k,0))) for k,v in A[j].items()}
+                if d:
+                    k=max(d,key=d.get);add("changes",d[k]/max(z,sum(H[j].values()))**.5,s,t,i,"%s is %d of it, usually %d"%(k,H[j].get(k,0),H[j].get(k,0)-A[j][k]),[p for p in X[j] if kind(*D[i][0][s][p][:2])==k and A[j][k]>0])
+                if r>.2 and "skirt" not in t:
+                    h,e=H[j].get("skin",0),G[j].get("skin",0);add("skin",abs(h-r*e)/z**.5*3,s,t,i,"skin %d, the figure's %d"%(h,e),[p for p in X[j] if D[i][0][s][p][1]==FLESH_])
+        for i in I:
+            o,f,m,g,l=D[i];S0={p:1 for p,v in m.get(s,{}).items() if isskin(v) or v[1]=="net"};F={p for p,v in o[s].items() if v[1]==FLESH_ and f[p]==s};w=set()
+            for t in bits(F):
+                if not net and len(t)<4 and len(F)>len(t):w|=set(t)
+            w|={p for p in F if (nearest(S0,p,NEAR3) or (99,))[0]>5 and l[s,p][1]<5}
+            add("marked",len(w),s,"",i,"%d pixels"%len(w),w)
+            if s=="top":
+                V={p for v in SLOTS for p in m.get(v,{})};x={p for t in bits(o[s]) if len(t)<20 for p in t}|{p for p,v in o[s].items() if max(v[0])>50 and not any((p[0]+a,p[1]+c) in V for e,a,c in NEAR3)}
+                add("strays",len(x),s,"",i,"%d pixels"%len(x),x)
+    return R
+
 def person_(a):
     """Everything that can be seen of one person by themselves."""
     global FIG
@@ -109,18 +163,7 @@ def person_(a):
     for q in ACTS:
         O=[];M=[];L=[]
         for k in STEPS:
-            o=placed(n,b,q,k);m=FIG[n,q,k,b];A=set().union(*[o[s] for s in SLOTS]);B=set().union(*[set(v) for v in m.values()])
-            dx,dy=max((len(A&{(x+i,y+j) for x,y in B})-.5*(abs(i)+abs(j)),i,j) for i in range(-2,3) for j in range(-2,3))[1:]
-            m={s:{(x+dx,y+dy):v for (x,y),v in v_.items()} for s,v_ in m.items()};f=front(o);g={}
-            for s in SLOTS:
-                for p in m.get(s,{}):
-                    if p not in g or m[s][p][3]>m[g[p]][p][3]:g[p]=s
-            O.append((o,f));M.append((m,g));l={}
-            for s in("top","legs"):
-                for p,v in o[s].items():
-                    e=nearest(m.get(s,{}),p)
-                    l[s,p]=(e[1][0],e[0]) if e else (None,99)
-            L.append(l)
+            o,f,m,g,l=beside(n,b,q,k,FIG[n,q,k,b]);O.append((o,f));M.append((m,g));L.append(l)
         for s in("top","legs"):
             limbs=sorted({v[0] for m,g in M for v in m.get(s,{}).values()});flesh=[]
             for t in limbs:
@@ -217,15 +260,16 @@ def between(a):
     def add(check,size,**k):
         if size>=LEAST[check]:R.append(dict(check=check,size=round(size,1),who=n,back=b,**k))
     h=P[n,b,"head","Standing",0]
-    for q in ACTS:
+    #An arm that's raised to the head is in front of it, so those poses aren't looked at.
+    for q,F in((ACTS[0],[(ACTS[0],k) for k in STEPS]),(ACTS[1],[(ACTS[1],k) for k in STEPS]),("Poses",[(v,0) for v in POSES if not v.endswith(("ToHead","Reaching"))])):
         B=[]
         for t in same:
             C={}
-            for k in STEPS:
-                T=J[t,b][q,k];o=P[t,b,"top",q,k]
+            for f in F:
+                T=J[t,b][f];o=P[(t,b,"top")+f]
                 for (x,y),(c,g,d) in h.items():
                     v=o.get((x+T[3],y+T[4]));C.setdefault((x,y),[]).append(v is None or d+T[5]>=v[2])
-            w=[p for p,v in C.items() if 0<sum(v)<8];B.append((len(w),t,w))
+            w=[p for p,v in C.items() if 0<sum(v)<len(F)];B.append((len(w),t,w))
         B.sort(reverse=True);z=[c for c,_,_ in B];add("order",z[0]*.5+median(z)*.5,slot="head",part="",act=q,steps=[],note="worst on %s; %d in their own things, usually %d"%(", ".join("%s %d"%(t,c) for c,t,_ in B[:3]),next(c for c,t,_ in B if t==n),median(z)),marks={1:[("head",p) for p in B[0][2]]},on=B[0][1])
     #What's hidden by their own top and shows under a shorter one.
     if n not in ONE:
@@ -289,15 +333,16 @@ def everyone():
     with Pool(12) as p:
         A=p.map(person_,[(n,b,F[n,b]) for n in N for b in(False,True)],1);R=[r for a in A for r in a[0]]
         for r in p.map(between,[(a[1]+(a[3],)) for a in A],1):R+=r
+        for r in p.map(poses_,[(n,b,F[n,b]) for n in N for b in(False,True)],1):R+=r
     U={a[1]:a[2] for a in A};R+=sides(U)+wide()
     return R
 def pieces_(R):
     """What's suspected, a piece of somebody at a time, worst first.  For each check, 1 is as bad as the worst sixth of everybody's."""
     #Bodies, skirts, limbs, hands and heads are each beside their own sort.
-    Z={};G={};sort=lambda r:(r["check"],"head" if r["slot"]=="head" else "skirt" if r["part"]=="skirt" else "big" if r["part"] in("body","seat") else "hand" if r["part"].endswith("hand") else "limb")
+    Z={};G={};sort=lambda r:(r["check"],r["act"]=="Poses","head" if r["slot"]=="head" else "skirt" if r["part"]=="skirt" else "big" if r["part"] in("body","seat") else "hand" if r["part"].endswith("hand") else "limb")
     for r in R:Z.setdefault(sort(r),{}).setdefault((r["who"],r["slot"],r["back"],r["act"]),[]).append(r["size"])
     for c,v in Z.items():
-        a=sorted(max(x) for x in v.values())+[];a=[0]*(NUM//3-len(a))+a;Z[c]=max(a[int(len(a)*.84)],LEAST[c[0]]*1.5) if c[0]!="eyes" else 6
+        a=sorted(max(x) for x in v.values())+[];a=[0]*(len(PEOPLE)*(2 if c[1] else 4)-len(a))+a;Z[c]=max(a[int(len(a)*.84)],LEAST[c[0]]*1.5) if c[0]!="eyes" else 6
     for r in R:r["bad"]=round(r["size"]/Z[sort(r)],2);G.setdefault((r["who"],r["slot"],r["back"],r["act"]),[]).append(r)
     o=[]
     for k,v in G.items():
@@ -316,14 +361,14 @@ def show(n,R):
     rows=[]
     for b,q,on,slot in sorted({(r["back"],r["act"],r.get("on",""),r["slot"] if r.get("on") else "") for r in R}):
         h,t,l=(n,on,on) if slot=="head" else (n,on,n) if slot else (n,n,n)
-        a=[game(h,t,l,q,b,k) for k in STEPS];D=[{p:tuple(int(v*.4) for v in c) for p,c in f.items()} for f in a];ok=0
+        F=[(v,1 if v.startswith(("Walking","Running","Dawdling")) else 0) for v in POSES] if q=="Poses" else [(q,k) for k in STEPS];a=[game(h,t,l,v,b,k) for v,k in F];D=[{p:tuple(int(v*.4) for v in c) for p,c in f.items()} for f in a];ok=0
         for r in sorted(R,key=lambda r:r["bad"]):
             if (r["back"],r["act"],r.get("on",""))!=(b,q,on) or on and r["slot"]!=slot or r["check"]=="light":continue
             for k,w in r["marks"].items():
                 for s,p in w:
-                    for i in(STEPS if s=="head" else [k] if k in r["steps"] else []):
-                        T=J[t,b][q,i];D[i-1][(p[0]+T[0]+T[3]+32,p[1]+T[1]+T[4]+57) if s=="head" else p]=MARK[r["check"]];ok=1
-        rows+=[a,D] if ok else []
+                    for i in(range(1,len(F)+1) if s=="head" else [k] if k in r["steps"] else []):
+                        T=J[t,b][(F[i-1][0],0) if q=="Poses" else F[i-1]];D[i-1][(p[0]+T[0]+T[3]+32,p[1]+T[1]+T[4]+57) if s=="head" else p]=MARK[r["check"]];ok=1
+        for i in range(0,len(F) if ok else 0,11):rows+=[a[i:i+11],D[i:i+11]]
     if rows:sheet(rows,OUT_+n+".png",3,48,62,2,2)
 
 #--- what's been found by eye: (what of, whose, slot, from behind, which checks would say so)
