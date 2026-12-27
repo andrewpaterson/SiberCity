@@ -68,35 +68,48 @@ bool CPropPlacer::Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTu
 //////////////////////////////////////////////////////////////////////////
 //
 // All of something that may stand on more than one game cell, x and y
-// being its north west one and iHeight of what it stands on or hangs over.
-// False if there isn't room for all of it.
+// being its north west one and iStandsOn the height of the top of what it
+// stands on or hangs over: not of its own lowest fine cell, as Put's
+// iHeight is.  False if there isn't room for all of it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPropPlacer::PutThing(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn)
+bool CPropPlacer::PutThing(int32 x, int32 y, int32 iStandsOn, uint16 uiProp, uint8 uiTurn)
 {
 	SInt32Vec2	sSize;
 	uint16		uiPart;
-	bool		bPut;
-	int32		iPartHeight;
+	int32		iPass;
 	int32		i;
 
+	//All of it is tried before any is put.
 	sSize = GetThingSize(uiProp, uiTurn);
-	bPut = true;
-	for (i = 0; bPut && (i < 2 * sSize.x * sSize.y); i++)
+	for (iPass = 0; iPass < 2; iPass++)
 	{
-		//All of it is tried before any is put.
-		uiPart = GetThingPart(uiProp, uiTurn, i % sSize.x, i / sSize.x % sSize.y);
-		iPartHeight = iHeight + mpcGrid->GetPropTable()->Get(uiPart)->iHomeHeight - PROP_FOOT;
-		if (i < sSize.x * sSize.y)
+		for (i = 0; i < sSize.x * sSize.y; i++)
 		{
-			bPut = CanPut(x + i % sSize.x, y + i / sSize.x, iPartHeight, uiPart, uiTurn);
-		}
-		else
-		{
-			Put(x + i % sSize.x, y + i / sSize.x % sSize.y, iPartHeight, uiPart, uiTurn);
+			uiPart = GetThingPart(uiProp, uiTurn, i % sSize.x, i / sSize.x);
+			if (iPass == 1)
+			{
+				Put(x + i % sSize.x, y + i / sSize.x, GetPartHeight(uiPart, iStandsOn), uiPart, uiTurn);
+			}
+			else if (!CanPut(x + i % sSize.x, y + i / sSize.x, GetPartHeight(uiPart, iStandsOn), uiPart, uiTurn))
+			{
+				return false;
+			}
 		}
 	}
-	return bPut;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The height that a thing's part is put at: its lowest fine cell's, on
+// something whose top is at iStandsOn.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CPropPlacer::GetPartHeight(uint16 uiPart, int32 iStandsOn)
+{
+	return iStandsOn + mpcGrid->GetPropTable()->Get(uiPart)->iHomeHeight - PROP_FOOT;
 }
 
 

@@ -35,9 +35,10 @@ public:
 
 	bool	CanPut(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn);
 	bool	Put(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn);
-	bool	PutThing(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn);
+	bool	PutThing(int32 x, int32 y, int32 iStandsOn, uint16 uiProp, uint8 uiTurn);
 
 protected:
+	int32	GetPartHeight(uint16 uiPart, int32 iStandsOn);
 	bool	FindPlace(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint8 uiTurn, SInt32Vec3* psPlace, int32* piLevel);
 	bool	HasRoom(int32 x, int32 y, SInt32Vec3 sPlace, uint16 uiProp, uint8 uiTurn);
 };
