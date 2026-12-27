@@ -1025,7 +1025,7 @@ bool CBuildingBuilder::GetRoomFeatures(int32 x, int32 y, int32 iStorey, SBuildin
 		return false;
 	}
 	psKind = &gasRoomKinds[mpcRooms->GetRoom(psCell->uiRoom)->uiKind];
-	psDest->uiInside = (uint8)(psCell->uiWalls | ((psCell->uiDoors & 0x0f) << BUILDING_WAY_SHIFT));
+	psDest->uiInside = (uint8)(psCell->uiWalls | ((psCell->uiDoors & ROOM_WAYS_MASK) << BUILDING_WAY_SHIFT));
 	psDest->uiInsideDoor = (uint8)(psCell->uiDoors >> ROOM_DOOR_SHIFT);
 	psDest->uiFinish = (psCell->uiWalls != 0) ? psKind->uiFinish : (uint8)0;
 	psDest->uiBars = GetBars(x, y, iStorey, psCell);
@@ -1428,7 +1428,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	psUnit = GetUnit(x, y);
 	iStoreys = GetStoreys(x, y);
 	psDest->uiPart = BP_Roof;
-	psDest->uiFront = ((iStoreys < psUnit->iStoreys) && ((psBuilding->eKind == BK_Block) || (psBuilding->eKind == BK_Terraces) || (psBuilding->eKind == BK_Court))) ? 1 : 0;
+	psDest->uiFront = ((iStoreys < psUnit->iStoreys) && ((psBuilding->eKind == BK_Block) || (psBuilding->eKind == BK_Terraces) || (psBuilding->eKind == BK_Court))) ? ROOF_TERRACE : 0;
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sBeside = GetBeside(x, y, (ECitySide)iSide);

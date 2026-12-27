@@ -38,6 +38,7 @@ struct SRoomKind
 
 
 #define ROOM_DOOR_SHIFT		4
+#define ROOM_WAYS_MASK		((1 << ROOM_DOOR_SHIFT) - 1)
 #define ROOM_WALL_NONE		0
 #define ROOM_WALL_WHOLE		1
 #define ROOM_WALL_WAY		2	//With a way through it, and

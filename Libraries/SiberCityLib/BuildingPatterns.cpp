@@ -129,7 +129,7 @@ bool IsLitFront(uint8 uiFront)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySide eSide, bool bUpper, EWallFront eFront)
+static void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySide eSide, bool bUpper, EWallFront eFront)
 {
 	uint16	uiGlass;
 	int32	iBottom;
@@ -187,7 +187,7 @@ void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySid
 // The ground storey's way in, or its front, over the wall that's there.
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide, bool bUpper, EWallFront eFront)
+static void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide, bool bUpper, EWallFront eFront)
 {
 	int32	iBottom;
 
@@ -232,7 +232,7 @@ void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
+static void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	const SBuildingStyle*	psStyle;
 	ECitySide				eSide;
@@ -319,7 +319,7 @@ static void MakeBars(SFinePattern* psPattern, ECitySide eSide, int32 iBottom)
 // only a way.
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
+static void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	ECitySide	eSide;
 	bool		bUpper;
@@ -359,7 +359,7 @@ void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 // east, and then straight down in glass.  Its ends are the wall's.
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeSawTooth(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const SBuildingStyle* psStyle)
+static void MakeSawTooth(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const SBuildingStyle* psStyle)
 {
 	int32	i;
 	int32	iTop;
@@ -384,7 +384,7 @@ void MakeSawTooth(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const 
 // How far a fine cell is from a side of its game cell.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 GetFromSide(int32 x, int32 y, ECitySide eSide)
+static int32 GetFromSide(int32 x, int32 y, ECitySide eSide)
 {
 	switch (eSide)
 	{
@@ -401,7 +401,7 @@ int32 GetFromSide(int32 x, int32 y, ECitySide eSide)
 // From each edge it goes up three fine cells in every four, to the top of its level.
 //
 //////////////////////////////////////////////////////////////////////////
-void MakePitchedRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const SBuildingStyle* psStyle)
+static void MakePitchedRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const SBuildingStyle* psStyle)
 {
 	uint16	uiCover;
 	int32	iFrom;
@@ -446,7 +446,7 @@ void MakePitchedRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern, con
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
+static void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	const SBuildingStyle*	psStyle;
 	int32					iSide;
@@ -469,10 +469,10 @@ void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	{
 		if ((psFeatures->uiWalls & (1 << iSide)) != 0)
 		{
-			iHigh = (psFeatures->uiFront != 0) ? 2 : 4;
+			iHigh = (psFeatures->uiFront == ROOF_TERRACE) ? 2 : 4;
 			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, iHigh, psStyle->uiWall);
 			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, iHigh, iHigh + 1, psStyle->uiParapet);
-			if (psFeatures->uiFront != 0)
+			if (psFeatures->uiFront == ROOF_TERRACE)
 			{
 				FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, iHigh + 1, 7, FK_ChainLinkFence);
 			}
@@ -494,7 +494,7 @@ void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 // where the flight below comes up.
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeStair(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
+static void MakeStair(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	ECitySide	eSide;
 	int32		iStep;
@@ -545,7 +545,7 @@ void MakeStair(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
+static void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	ECitySide	eSide;
 	bool		bUpper;
@@ -573,7 +573,7 @@ void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
+static void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	static const uint16	auiGrounds[] = {FK_Earth, FK_Grass, FK_PavingSlab, FK_Concrete, FK_Asphalt, FK_Gravel, FK_Water, FK_PatchyGrass, FK_DryGrass};
 	static_assert(NUM_ROWS(auiGrounds) == YK_Max, "A ground for each kind of yard.");
@@ -654,7 +654,7 @@ bool GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiT
 	static_assert(NUM_ROWS(auiIndoors) == IT_Max, "A prop, or none, for each thing indoors.");
 	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max};
 	static_assert(NUM_ROWS(auiRoofs) == RT_Max, "A prop, or none, for each thing on a roof.");
-	static const uint16	auiYards[] = {PR_Max, PR_Max, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum, PR_Max};
+	static const uint16	auiYards[] = {PR_Max, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum, PR_Max};
 	static_assert(NUM_ROWS(auiYards) == YT_Max, "A prop, or none, for each thing in a yard.");
 
 	*puiProp = PR_Max;

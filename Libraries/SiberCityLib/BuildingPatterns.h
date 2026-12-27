@@ -215,7 +215,6 @@ enum EYardKind
 enum EYardThing
 {
 	YT_None,
-	YT_Tree,
 	YT_Bench,
 	YT_CarNose,		//Half a vehicle, its end at its side, in the order the props are.
 	YT_CarTail,
@@ -246,7 +245,7 @@ struct SBuildingFeatures
 	uint8	uiBlank;		//Those of them another building is against.
 	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.
 	uint8	uiSide;
-	uint8	uiFront;		//EWallFront of its windows, or its shop's.  1 for a roof that's a terrace, with a fence round it.
+	uint8	uiFront;		//EWallFront of its windows, or its shop's.  ROOF_TERRACE for a roof that's one.
 	uint8	uiThing;		//ERoofThing, EIndoorThing or EYardThing by the part.
 	uint8	uiYard;			//EYardKind.
 	uint8	uiBottom;		//The ground is under it, for a stair or a lift.
@@ -259,6 +258,7 @@ struct SBuildingFeatures
 
 
 #define BUILDING_WAY_SHIFT	4
+#define ROOF_TERRACE		1	//With a fence round it.
 
 
 bool	IsLitFront(uint8 uiFront);
