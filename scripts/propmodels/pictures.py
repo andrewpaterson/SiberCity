@@ -17,7 +17,7 @@ BACK = (24, 30, 34)
 LETTERS = [a + b for a in ("", "a", "b", "c") for b in "abcdefghijklmnopqrstuvwxyz"]      #No capitals: Windows would take them for the small ones.
 
 
-def is_hung(name): return name in HUNG or name.startswith("neon ")
+def is_hung(name): return name in HUNG or name.startswith("neon ") and name != "neon sculpture"
 
 
 def kind_turned(c, t):
@@ -90,10 +90,15 @@ def paints(tag=""):
                 r = r or reada(g)
                 if new: REPAINTED.add((name, t))
                 o[name, t] = {(x, y): r[Y + y - y0][X + x - x0][:3] for y in range(y0, y1) for x in range(x0, x1)}
+                if name in CUT: CLEAR[name, t] = {(x, y) for y in range(y0, y1) for x in range(x0, x1) if r[Y + y - y0][X + x - x0][3] < 128}
     return o
 
 
 REPAINTED = set()
+#Those that have the outline they were painted with, and what was left clear round them.
+CUT = {"glowing bonsai", "jellyfish column", "orchid case", "moss picture", "chrome figure", "neon sculpture", "brass rings", "big painting", "stone head", "samurai armour", "old swords", "grand piano", "crystal chandelier",
+       "brass planetarium", "jewelled egg", "gold clock", "jade dragon", "porcelain vase", "silver tea set", "meteorite case"}
+CLEAR = {}
 
 
 def lum(c): return c[0] * .3 + c[1] * .59 + c[2] * .11
@@ -109,9 +114,24 @@ ALIKE = {"wire pole first": "wire pole", "wire pole last": "wire pole"}      #Wh
 PLAIN = {("roof hut", 0), ("roof hut", 3), ("whip aerials", 0), ("dipole ring", 0), ("home aerials", 0), ("home aerials", 3), ("comb aerial", 0), ("comb aerial", 3), ("mesh dish", 0), ("bar scanner", 0)} | {(n, t) for n in ("kitchen island", "small fridge", "cupboard", "street bins") for t in (0, 3)}
 
 
+def cut(v, clear):
+    """A view without what was left clear in its painting, from the outside in.  What's lit and wires always stay."""
+    out = lambda k: k in v and k in clear and not v[k][2] and not v[k][5]
+    around = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    todo = [k for k in v if out(k) and any((k[0] + a, k[1] + b) not in v for a, b in around)]; gone = set(todo)
+    while todo:
+        x, y = todo.pop()
+        for a, b in around:
+            k = (x + a, y + b)
+            if k not in gone and out(k): gone.add(k); todo.append(k)
+    return {k: s for k, s in v.items() if k not in gone}
+
+
 def colours(p, t, paint):
-    """What each pixel of the view is in the end."""
-    v = p["views"][t]; o = outlined(v)
+    """What each pixel of the view is in the end, but for what's cut off it."""
+    v = p["views"][t]
+    if (p["name"], t) in CLEAR: v = cut(v, CLEAR[p["name"], t])
+    o = outlined(v)
     q = paint.get((ALIKE.get(p["name"], p["name"]), t))
     if q and (ALIKE.get(p["name"], p["name"]), t) in REPAINTED:
         w = AGAIN.get(p["name"], .92)
@@ -143,7 +163,7 @@ def finish(names):
             r = [[(0, 0, 0, 0)] * size[0] for _ in range(size[1])]
             for t, X, Y, w, h, cx, cy in T:
                 for k, q in p["views"][t].items():
-                    if q[1] != i or (len(q) > 6 and q[6]): continue
+                    if q[1] != i or (len(q) > 6 and q[6]) or k not in whole[t]: continue
                     x, y = k[0] - cx, k[1] - cy
                     if 0 <= x < w and 0 <= y < h: r[Y + y][X + x] = tuple(whole[t][k]) + (255,)
                     else: n[part] += 1

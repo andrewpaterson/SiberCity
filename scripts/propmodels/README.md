@@ -44,6 +44,9 @@ A thing is painted twice over by calling its sheets `again <something>`: PixelLa
 `... painted 2.png`, and `painted/better.json` says which one is used for each thing that isn't in its first. 0 is neither, but
 what was there before that. Trees aren't painted: PixelLab puts outlines round their leaves.
 
+The things in `CUT` in `pictures.py` have the outline they were painted with: what PixelLab left clear round them, inside
+their model's outline, isn't in their pictures. What's lit and wires always stay.
+
 A new prop is only seen once it's in a table: `gasRoofGroups` or `gasGroundGroups` in `PropGroups.cpp`, or
 `gasPavementFittings` or `gasAlleyFittings` in `StreetFittings.cpp`. What hangs on a wall is put there by
 `BuildingFittings.cpp`. What hangs has two turns and comes before `PR_PlaneLush`, and its name goes in `HUNG` in `pictures.py`, as only two of its turns are seen.
