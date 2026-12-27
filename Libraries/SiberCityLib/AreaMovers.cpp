@@ -582,6 +582,64 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What of it isn't behind something, keeping what it covers.  The outline of whoever's marked or followed is seen through
+// everything.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::DrawMover(CImageAccessor* pcColour, Ptr<CCityArea> pArea, SAreaMover* psMover)
+{
+	SCoveredPixel	sCovered;
+	ARGB32			sPixel;
+	ARGB32			sMark;
+	bool			bMark;
+	int32			iX;
+	int32			iY;
+	int32			x;
+	int32			y;
+
+	sCovered.sColour = COLOUR_BLACK;
+	sMark = COLOUR_CLEAR;
+	if (psMover->uiWho != BEHAVIOUR_NONE)
+	{
+		sMark = (psMover->uiWho == muiMarked) ? MARKED_COLOUR : ((psMover->uiWho == muiFollowed) ? FOLLOWED_COLOUR : COLOUR_CLEAR);
+	}
+	for (y = Greater(0, -psMover->sCorner.y); y < Lesser(psMover->pcPicture->GetHeight(), pArea->GetHeight() - psMover->sCorner.y); y++)
+	{
+		iY = psMover->sCorner.y + y;
+		for (x = Greater(0, -psMover->sCorner.x); x < Lesser(psMover->pcPicture->GetWidth(), pArea->GetWidth() - psMover->sCorner.x); x++)
+		{
+			iX = psMover->sCorner.x + x;
+			sPixel = psMover->pcPicture->Get(x, y);
+			bMark = (sMark != COLOUR_CLEAR) && (sPixel == PERSON_OUTLINE_COLOUR);
+			if ((sPixel == COLOUR_CLEAR) || (!bMark && (pArea->GetDepths()->Get(iX, iY) > GetDepthAt(psMover, x, y))))
+			{
+				continue;
+			}
+			sCovered.uiX = (uint16)iX;
+			sCovered.uiY = (uint16)iY;
+			pcColour->Get(iX, iY, &sCovered.sColour);
+			masCovered.Add(&sCovered);
+			if (bMark)
+			{
+				sPixel = MixColour(sMark, sCovered.sColour);
+			}
+			else if (Get8BitAlphaColour(sPixel) == 255)
+			{
+				sPixel = MixColour(sPixel, sCovered.sColour);
+				pArea->GetGlow()->Light(iX, iY, &sPixel);
+			}
+			else
+			{
+				sPixel = MixColour(sPixel, sCovered.sColour);
+			}
+			pcColour->Set(iX, iY, &sPixel);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Onto the area's picture or a copy of it in another order of colours,
 // that nothing is drawn over.
 //
@@ -589,16 +647,7 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint
 void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
 {
 	CImageAccessor*	pcColour;
-	SAreaMover*		psMover;
-	SCoveredPixel	sCovered;
-	ARGB32			sPixel;
 	size			ui;
-	bool			bMark;
-	bool			bLit;
-	int32			iX;
-	int32			iY;
-	int32			x;
-	int32			y;
 
 	masSeen.ReInit();
 	FindPeople(pArea, pcSimulation);
@@ -607,39 +656,9 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());
 	pcColour = CreateColourAccessor(pImage);
-	sCovered.sColour = COLOUR_BLACK;
 	for (ui = 0; ui < masSeen.NumElements(); ui++)
 	{
-		psMover = masSeen.Get(ui);
-		for (y = 0; y < psMover->pcPicture->GetHeight(); y++)
-		{
-			iY = psMover->sCorner.y + y;
-			for (x = 0; x < psMover->pcPicture->GetWidth(); x++)
-			{
-				iX = psMover->sCorner.x + x;
-				sPixel = psMover->pcPicture->Get(x, y);
-				if ((sPixel == COLOUR_CLEAR) || (iX < 0) || (iY < 0) || (iX >= pArea->GetWidth()) || (iY >= pArea->GetHeight()))
-				{
-					continue;
-				}
-				bMark = (psMover->uiWho != BEHAVIOUR_NONE) && ((psMover->uiWho == muiMarked) || (psMover->uiWho == muiFollowed)) && (sPixel == PERSON_OUTLINE_COLOUR);
-				sPixel = bMark ? ((psMover->uiWho == muiMarked) ? MARKED_COLOUR : FOLLOWED_COLOUR) : sPixel;
-				if (bMark || (pArea->GetDepths()->Get(iX, iY) <= GetDepthAt(psMover, x, y)))
-				{
-					sCovered.uiX = (uint16)iX;
-					sCovered.uiY = (uint16)iY;
-					pcColour->Get(iX, iY, &sCovered.sColour);
-					masCovered.Add(&sCovered);
-					bLit = !bMark && (Get8BitAlphaColour(sPixel) == 255);
-					sPixel = MixColour(sPixel, sCovered.sColour);
-					if (bLit)
-					{
-						pArea->GetGlow()->Light(iX, iY, &sPixel);
-					}
-					pcColour->Set(iX, iY, &sPixel);
-				}
-			}
-		}
+		DrawMover(pcColour, pArea, masSeen.Get(ui));
 	}
 	pcColour->Kill();
 }

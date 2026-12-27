@@ -27,6 +27,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehiclePictures.h"
 
 
+class CImageAccessor;
+
+
 //Someone, a vehicle or a plume in the area, as it's to be drawn.
 struct SAreaMover
 {
@@ -91,6 +94,7 @@ protected:
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
 	void	AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover, uint16 uiWho = BEHAVIOUR_NONE);
+	void	DrawMover(CImageAccessor* pcColour, Ptr<CCityArea> pArea, SAreaMover* psMover);
 	int32	GetDepthAt(SAreaMover* psMover, int32 x, int32 y);
 	bool	IsSeenAt(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sPoint);
 	bool	IsNear(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
