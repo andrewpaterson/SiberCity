@@ -279,12 +279,14 @@ void TestCityFileBroken(void)
 	CBoardPicture			cPicture;
 	size					uiBytes;
 	size					uiTables;
+	size					uiRegions;
 	size					uiAt;
 	size					ui;
 	size					uiRefused;
 	size					auiPropTables[4][2];	//Where each section is, and its bytes.
 	size					uiPicture;
 	SCityProp*				psProp;
+	SCityColumn*				pasColumns;
 	uint16					uiProps;
 	uint16					uiProp;
 	uint8					uiOld;
@@ -299,6 +301,7 @@ void TestCityFileBroken(void)
 	AssertTrue(cGood.Load(TEST_SMALL_FILE));
 	uiBytes = cGood.GetHeader()->uiFileBytes;
 	uiTables = cGood.FindSection(CITY_SECTION_CLASS_BLOCKS)->uiOffset;
+	uiRegions = cGood.FindSection(CITY_SECTION_REGIONS)->uiOffset;
 	auiBytes.Init();
 	auiBytes.AddNum(uiBytes);
 	memcpy(auiBytes.GetData(), cGood.GetHeader(), uiBytes);
@@ -367,8 +370,26 @@ void TestCityFileBroken(void)
 	psProp->uiLevel ^= 0x80;
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
 	psProp->uiLevel ^= 0x80;
+	uiProp = psProp->uiColumn;
 	psProp->uiColumn = 255;
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+	psProp->uiColumn = (uint8)uiProp;
+	AssertTrue(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+
+	//A column's runs that go on past the end of its region's, a column with more levels than any has, and items that don't begin
+	//where any do.
+	pasColumns = (SCityColumn*)auiBytes.Get(uiRegions);
+	uiProp = pasColumns[1].uiFirstRun;
+	pasColumns[1].uiFirstRun = 65535;
+	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+	pasColumns[1].uiFirstRun = uiProp;
+	((SCityRun*)(((SCityRegionColumns*)pasColumns) + 1))->uiLevels += 200;
+	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+	((SCityRun*)(((SCityRegionColumns*)pasColumns) + 1))->uiLevels -= 200;
+	((SCitySection*)auiBytes.Get(sizeof(SCityHeader)))->uiOffset++;
+	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
+	((SCitySection*)auiBytes.Get(sizeof(SCityHeader)))->uiOffset--;
+	AssertTrue(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
 	cPicture.Kill();
 	cRandom.Kill();
 	cBroken.Kill();

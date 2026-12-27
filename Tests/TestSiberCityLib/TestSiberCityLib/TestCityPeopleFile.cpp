@@ -211,10 +211,12 @@ static void TestPeopleFileBroken(CCityFile* pcFile)
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_HOMES, offsetof(SCityHome, uiFirstRoom), 1 + ((const SCityHome*)pcFile->GetItems(CITY_SECTION_HOMES))->uiFirstRoom);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_LOT_HOMES, offsetof(SCityLotHomes, uiDwellings), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_DWELLINGS, offsetof(SCityDwelling, uiHome), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_DWELLINGS, offsetof(SCityDwelling, uiHome), (uint16)(pcFile->FindSection(CITY_SECTION_HOMES)->uiItems - 1));	//Another lot's.
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_HOUSEHOLDS, offsetof(SCityHousehold, sHousehold.uiFirst), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_HOUSEHOLDS, offsetof(SCityHousehold, sHousehold.uiFirst), 1 + ((const SCityHousehold*)pcFile->GetItems(CITY_SECTION_HOUSEHOLDS))->sHousehold.uiFirst);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sPerson.uiHousehold), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sPerson.uiPost), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sCreature.uiHome), (uint16)(1 + ((const SCityPerson*)pcFile->GetItems(CITY_SECTION_PEOPLE))->sCreature.uiHome));
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sWear.auiStyles), 0xffff);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_TIES, offsetof(SCityTies, asTies[1].uiWho), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_POSTS, offsetof(SCityPost, sPost.uiWho), 60000);
