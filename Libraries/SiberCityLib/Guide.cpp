@@ -25,7 +25,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CELL_BAR_RAIL		22		//Pixels up a level.
-#define GUIDE_FACES			3
 #define GUIDE_HEIGHT_STEPS	24		//Steps down the line of sight for each fine cell of height.
 #define GUIDE_ACROSS		40		//Of these in a fine cell, x and y go down two each step.
 #define GUIDE_JOINT_WIDTH	8		//Of these as well: a pixel's worth.
@@ -33,10 +32,51 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GUIDE_MOST_PIXELS	1000	//Of the 1600 of the tile's ground: a kind with as much is most of the tile.
 #define GUIDE_WIRE_PERCENT	50		//The brightness of a fence's wire, of 100 of its rails'.
 #define GUIDE_LIT_PERCENT	92		//The least brightness, of 100, of what gives light.
+#define GUIDE_RISE_PARTS	20		//A step of the ground is a fine cell up over the whole tile across: 2 * GUIDE_HEIGHT_STEPS for
+#define GUIDE_RISE			3		//PATTERN_SIZE * GUIDE_ACROSS is this many of those parts.
+#define PLACE_LONG			6		//Of the tile's 8 fine cells: what's as long goes along it.
+#define PLACE_OFF			2		//Twice as many fine cells from the tile's middle as this is to one side of it.
+#define PLACE_HIGH			5		//The lowest fine cell of what's high up,
+#define PLACE_UP			2		//and of what stands on something, which is as high as well.
 
 
-//The brightness of a fine cell's top, and of its sides towards the lower right and the lower left, of 100.
-static const int32	gaiFacePercents[GUIDE_FACES] = {100, 58, 78};
+//Which of a fine cell's faces is seen.
+enum EGuideFace
+{
+	GF_Top,
+	GF_East,	//Towards the lower right.
+	GF_South,	//Towards the lower left.
+
+	GF_Max
+};
+
+
+//Of 100.
+static const int32	gaiFacePercents[GF_Max] = {100, 58, 78};
+
+
+//How a pixel of a fence is.
+enum EFencePixel
+{
+	FP_Hole,
+	FP_Wire,
+	FP_Rail,
+};
+
+
+//Where a pixel's line of sight is, or stops.
+struct SGuideHit
+{
+	uint16		uiKind;		//Air until it stops.
+	EGuideFace	eFace;
+	EFencePixel	eFence;		//A hole for what isn't a fence.
+	int32		iX;			//GUIDE_ACROSS to a fine cell.
+	int32		iY;
+	int32		iHigh;		//2 * GUIDE_HEIGHT_STEPS to a fine cell.
+	int32		x;			//The fine cell.
+	int32		y;
+	int32		z;			//Less than 0 in the earth under a slope.
+};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -70,7 +110,7 @@ int32 GetPictureHeight(uint8 uiSlope)
 // across it: GetGroundRise's shape, as finely as is asked.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 GetFinerRise(uint8 uiSlope, int32 iX, int32 iY, int32 iSize)
+static int32 GetFinerRise(uint8 uiSlope, int32 iX, int32 iY, int32 iSize)
 {
 	int32	iNorthWest;
 	int32	iNorthEast;
@@ -101,7 +141,7 @@ int32 GetFinerRise(uint8 uiSlope, int32 iX, int32 iY, int32 iSize)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void AddSeen(CArrayTemplate<SSeenKind>* pasSeen, uint16 uiKind, bool bTop, int32 x, int32 y, int32 z)
+static void AddSeen(CArrayTemplate<SSeenKind>* pasSeen, uint16 uiKind, bool bTop, int32 x, int32 y, int32 z)
 {
 	SSeenKind*	psSeen;
 	size		ui;
@@ -139,7 +179,7 @@ void AddSeen(CArrayTemplate<SSeenKind>* pasSeen, uint16 uiKind, bool bTop, int32
 // slope the cells' tops aren't level, so it's one.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 GetStepsInCell(int32 iX, int32 iY, int32 iHigh, uint8 uiSlope)
+static int32 GetStepsInCell(int32 iX, int32 iY, int32 iHigh, uint8 uiSlope)
 {
 	int32	iOutside;
 
@@ -163,7 +203,7 @@ int32 GetStepsInCell(int32 iX, int32 iY, int32 iHigh, uint8 uiSlope)
 // it's taken to if it goes on the other way.
 //
 //////////////////////////////////////////////////////////////////////////
-bool GoesPastJoint(const SFinePattern* psPattern, uint16 uiKind, int32 x, int32 y, int32 z, int32 iAlongX, int32 iAlongY)
+static bool GoesPastJoint(const SFinePattern* psPattern, uint16 uiKind, int32 x, int32 y, int32 z, int32 iAlongX, int32 iAlongY)
 {
 	int32	iBack;
 
@@ -180,21 +220,17 @@ bool GoesPastJoint(const SFinePattern* psPattern, uint16 uiKind, int32 x, int32 
 // one tile to the next.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsInJoint(const SFinePattern* psPattern, uint16 uiKind, int32 iX, int32 iY, int32 z, int32 iFace)
+static bool IsInJoint(const SFinePattern* psPattern, const SGuideHit* psHit)
 {
 	int32	iPiece;
-	int32	x;
-	int32	y;
 
-	iPiece = GetFineKind(uiKind)->uiJoints * GUIDE_ACROSS;
-	if (iPiece == 0)
+	iPiece = GetFineKind(psHit->uiKind)->uiJoints * GUIDE_ACROSS;
+	if ((iPiece == 0) || (psHit->z < 0))
 	{
 		return false;
 	}
-	x = iX / GUIDE_ACROSS;
-	y = iY / GUIDE_ACROSS;
-	return ((iFace != 1) && (iX % iPiece < GUIDE_JOINT_WIDTH) && GoesPastJoint(psPattern, uiKind, x, y, z, 1, 0)) ||
-		((iFace != 2) && (iY % iPiece < GUIDE_JOINT_WIDTH) && GoesPastJoint(psPattern, uiKind, x, y, z, 0, 1));
+	return ((psHit->eFace != GF_East) && (psHit->iX % iPiece < GUIDE_JOINT_WIDTH) && GoesPastJoint(psPattern, psHit->uiKind, psHit->x, psHit->y, psHit->z, 1, 0)) ||
+		((psHit->eFace != GF_South) && (psHit->iY % iPiece < GUIDE_JOINT_WIDTH) && GoesPastJoint(psPattern, psHit->uiKind, psHit->x, psHit->y, psHit->z, 0, 1));
 }
 
 
@@ -203,9 +239,9 @@ bool IsInJoint(const SFinePattern* psPattern, uint16 uiKind, int32 iX, int32 iY,
 // Of 100.  What gives light is nearly as bright whichever way it faces.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 GetBrightness(uint16 uiKind, int32 iFace)
+static int32 GetBrightness(uint16 uiKind, EGuideFace eFace)
 {
-	return ((GetFineKind(uiKind)->uiFlags & KIND_LIT) != 0) ? Greater(gaiFacePercents[iFace], GUIDE_LIT_PERCENT) : gaiFacePercents[iFace];
+	return ((GetFineKind(uiKind)->uiFlags & KIND_LIT) != 0) ? Greater(gaiFacePercents[eFace], GUIDE_LIT_PERCENT) : gaiFacePercents[eFace];
 }
 
 
@@ -230,26 +266,28 @@ ARGB32 GetGuideColour(uint16 uiKind, int32 iPercent)
 //////////////////////////////////////////////////////////////////////////
 ARGB32 GetSideColour(uint16 uiKind, ECitySide eSide)
 {
-	return GetGuideColour(uiKind, GetBrightness(uiKind, (eSide == CS_East) ? 1 : 2));
+	return GetGuideColour(uiKind, GetBrightness(uiKind, (eSide == CS_East) ? GF_East : GF_South));
 }
 
 
-//How a pixel of a fence is.
-enum EFencePixel
-{
-	FP_Hole,
-	FP_Wire,
-	FP_Rail,
-};
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsFence(uint16 uiKind)
+static bool IsFence(uint16 uiKind)
 {
 	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || (uiKind == FK_Railing) || (uiKind == FK_CellBars);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far to the right a place on one of the sides is, out of iWidth across the tile.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetAcross(const SGuideHit* psHit, int32 iWidth)
+{
+	return ((psHit->eFace == GF_East) ? PATTERN_SIZE * GUIDE_ACROSS - 1 - psHit->iY : psHit->iX) * iWidth / (PATTERN_SIZE * GUIDE_ACROSS);
 }
 
 
@@ -259,40 +297,34 @@ bool IsFence(uint16 uiKind)
 // side of them that it goes along, with what's behind seen through it.
 //
 //////////////////////////////////////////////////////////////////////////
-EFencePixel GetFencePixel(const SFinePattern* psPattern, uint16 uiKind, int32 iFace, int32 iX, int32 iY, int32 iHigh)
+static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit* psHit)
 {
 	int32	iAcross;
 	int32	iUp;
 	size	uiBeside;
-	int32	x;
-	int32	y;
-	int32	z;
 
-	x = iX / GUIDE_ACROSS;
-	y = iY / GUIDE_ACROSS;
-	z = iHigh / (2 * GUIDE_HEIGHT_STEPS);
-	if (iFace == 0)
+	if (psHit->eFace == GF_Top)
 	{
 		return FP_Hole;
 	}
-	uiBeside = (iFace == 1) ? GetFineIndex(x, (y > 0) ? y - 1 : 1, z) : GetFineIndex((x > 0) ? x - 1 : 1, y, z);
-	if (psPattern->auiKinds[uiBeside] != uiKind)
+	uiBeside = (psHit->eFace == GF_East) ? GetFineIndex(psHit->x, (psHit->y > 0) ? psHit->y - 1 : 1, psHit->z) : GetFineIndex((psHit->x > 0) ? psHit->x - 1 : 1, psHit->y, psHit->z);
+	if (psPattern->auiKinds[uiBeside] != psHit->uiKind)
 	{
 		return FP_Hole;
 	}
 
-	iAcross = ((iFace == 1) ? PATTERN_SIZE * GUIDE_ACROSS - 1 - iY : iX) * CELL_HALF_WIDTH / (PATTERN_SIZE * GUIDE_ACROSS);
-	iUp = iHigh * FINE_HEIGHT / (2 * GUIDE_HEIGHT_STEPS);
-	if (uiKind == FK_CellBars)
+	iAcross = GetAcross(psHit, CELL_HALF_WIDTH);
+	iUp = psHit->iHigh * FINE_HEIGHT / (2 * GUIDE_HEIGHT_STEPS);
+	if (psHit->uiKind == FK_CellBars)
 	{
 		//Two rails across bars that are nearer to each other than a hand.
 		return ((iUp == CELL_BAR_RAIL) || (iUp == CELL_BAR_RAIL + 1) || (iAcross % 4 == 0)) ? FP_Rail : ((iAcross % 4 == 1) ? FP_Wire : FP_Hole);
 	}
-	if ((iAcross % (CELL_HALF_WIDTH / 2) == 0) || ((iUp % FINE_HEIGHT == FINE_HEIGHT - 1) && ((z == PATTERN_SIZE - 1) || (psPattern->auiKinds[GetFineIndex(x, y, z + 1)] != uiKind))))
+	if ((iAcross % (CELL_HALF_WIDTH / 2) == 0) || ((iUp % FINE_HEIGHT == FINE_HEIGHT - 1) && ((psHit->z == PATTERN_SIZE - 1) || (psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, psHit->z + 1)] != psHit->uiKind))))
 	{
 		return FP_Rail;
 	}
-	if (uiKind == FK_Railing)
+	if (psHit->uiKind == FK_Railing)
 	{
 		return (iAcross % 4 == 0) ? FP_Wire : FP_Hole;
 	}
@@ -303,7 +335,7 @@ EFencePixel GetFencePixel(const SFinePattern* psPattern, uint16 uiKind, int32 iF
 //The painted sides of a pattern, by the guide's faces.  NULL for one that's not painted, and for its top.
 struct SGuideWalls
 {
-	const SFacade*	apsFacades[GUIDE_FACES];
+	const SFacade*	apsFacades[GF_Max];
 	const SFacade*	psWall;		//That was last looked for by its kind alone,
 	uint16			uiWall;		//and the kind, or air.
 	bool			bUpper;		//It's the upper level of a storey, so it has no floor.
@@ -314,7 +346,7 @@ struct SGuideWalls
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades* pcFacades)
+static void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades* pcFacades)
 {
 	uint16	auiKinds[PATTERN_SIZE * PATTERN_SIZE];
 
@@ -324,9 +356,9 @@ void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades
 	if ((pcFacades != NULL) && (pcFacades->NumFacades() != 0))
 	{
 		GetFacadeKinds(psPattern, CS_East, auiKinds);
-		psDest->apsFacades[1] = pcFacades->Find(auiKinds);
+		psDest->apsFacades[GF_East] = pcFacades->Find(auiKinds);
 		GetFacadeKinds(psPattern, CS_South, auiKinds);
-		psDest->apsFacades[2] = pcFacades->Find(auiKinds);
+		psDest->apsFacades[GF_South] = pcFacades->Find(auiKinds);
 	}
 }
 
@@ -337,9 +369,9 @@ void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades
 // the light.
 //
 //////////////////////////////////////////////////////////////////////////
-ARGB32 GetShadedColour(ARGB32 sColour, uint16 uiKind, int32 iFace)
+static ARGB32 GetShadedColour(ARGB32 sColour, uint16 uiKind, EGuideFace eFace)
 {
-	return ScaleColour(sColour, GetBrightness(uiKind, iFace) * 100 / GetBrightness(uiKind, 2), 100);
+	return ScaleColour(sColour, GetBrightness(uiKind, eFace) * 100 / GetBrightness(uiKind, GF_South), 100);
 }
 
 
@@ -349,7 +381,7 @@ ARGB32 GetShadedColour(ARGB32 sColour, uint16 uiKind, int32 iFace)
 // it's no building's wall.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 GetLiningKind(uint16 uiKind)
+static uint16 GetLiningKind(uint16 uiKind)
 {
 	size	ui;
 
@@ -372,25 +404,25 @@ uint16 GetLiningKind(uint16 uiKind)
 // they're lit or not.
 //
 //////////////////////////////////////////////////////////////////////////
-bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePattern* psPattern, uint16 uiKind, int32 iFace, int32 iAcross, int32 iDown, int32 x, int32 y, ARGB32* psDest)
+static bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePattern* psPattern, const SGuideHit* psHit, int32 iAcross, int32 iDown, ARGB32* psDest)
 {
 	uint16	uiInside;
 
-	if (IsLitGlass(uiKind))
+	if (IsLitGlass(psHit->uiKind))
 	{
-		*psDest = GetGuideColour(FK_GlassPane, GetBrightness(FK_GlassPane, iFace));
+		*psDest = GetGuideColour(FK_GlassPane, GetBrightness(FK_GlassPane, psHit->eFace));
 		return true;
 	}
-	uiInside = (uiKind == FK_DoorFrame) ? (uint16)FK_InsideDoor : uiKind;
-	if (((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) == 0) && (psPattern->auiKinds[GetFineIndex(x, y, PATTERN_SIZE - 1)] != FK_Air))
+	uiInside = (psHit->uiKind == FK_DoorFrame) ? (uint16)FK_InsideDoor : psHit->uiKind;
+	if (((GetFineKind(psHit->uiKind)->uiFlags & KIND_INSIDE) == 0) && (psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, PATTERN_SIZE - 1)] != FK_Air))
 	{
-		uiInside = GetLiningKind(uiKind);
+		uiInside = GetLiningKind(psHit->uiKind);
 	}
 	if (!pcFacades->GetInside(uiInside, psWalls->bUpper, iAcross, iDown, psDest))
 	{
 		return false;
 	}
-	*psDest = GetShadedColour(*psDest, uiInside, iFace);
+	*psDest = GetShadedColour(*psDest, uiInside, psHit->eFace);
 	return true;
 }
 
@@ -402,43 +434,45 @@ bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePatte
 // isn't painted.
 //
 //////////////////////////////////////////////////////////////////////////
-bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePattern* psPattern, uint16 uiKind, int32 iFace, int32 iX, int32 iY, int32 iHigh, int32 x, int32 y, int32 z, ARGB32* psDest)
+static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePattern* psPattern, const SGuideHit* psHit, ARGB32* psDest)
 {
 	const SFacade*	psFacade;
 	int32			iAcross;
 	int32			iDown;
+	int32			iIn;		//Fine cells in from the side away from who's looking.
 
-	if ((pcFacades == NULL) || (z < 0))
+	if ((pcFacades == NULL) || (psHit->z < 0))
 	{
 		return false;
 	}
-	if (iFace == 0)
+	if (psHit->eFace == GF_Top)
 	{
-		iAcross = ((iX - iY) / 4 + PICTURE_WIDTH - 1) / 2;
-		iDown = (iX + iY) * GROUND_HEIGHT / (2 * PATTERN_SIZE * GUIDE_ACROSS);
-		return pcFacades->GetGround(uiKind, Lesser(Greater(iAcross, 0), GROUND_WIDTH - 1), Lesser(Greater(iDown, 0), GROUND_HEIGHT - 1), psDest);
+		iAcross = ((psHit->iX - psHit->iY) / 4 + PICTURE_WIDTH - 1) / 2;
+		iDown = (psHit->iX + psHit->iY) * GROUND_HEIGHT / (2 * PATTERN_SIZE * GUIDE_ACROSS);
+		return pcFacades->GetGround(psHit->uiKind, Lesser(Greater(iAcross, 0), GROUND_WIDTH - 1), Lesser(Greater(iDown, 0), GROUND_HEIGHT - 1), psDest);
 	}
-	iAcross = ((iFace == 1) ? PATTERN_SIZE * GUIDE_ACROSS - 1 - iY : iX) * FACADE_WIDTH / (PATTERN_SIZE * GUIDE_ACROSS);
-	iDown = FACADE_HEIGHT - 1 - iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
+	iAcross = GetAcross(psHit, FACADE_WIDTH);
+	iDown = FACADE_HEIGHT - 1 - psHit->iHigh * FACADE_HEIGHT / (PATTERN_SIZE * 2 * GUIDE_HEIGHT_STEPS);
 	if ((iAcross < 0) || (iAcross >= FACADE_WIDTH) || (iDown < 0) || (iDown >= FACADE_HEIGHT))
 	{
 		return false;
 	}
-	if (((iFace == 1) ? x : y) == 0)
+	iIn = (psHit->eFace == GF_East) ? psHit->x : psHit->y;
+	if (iIn == 0)
 	{
-		return GetInsideColour(psWalls, pcFacades, psPattern, uiKind, iFace, iAcross, iDown, x, y, psDest);
+		return GetInsideColour(psWalls, pcFacades, psPattern, psHit, iAcross, iDown, psDest);
 	}
-	if (((iFace == 1) ? x : y) != PATTERN_SIZE - 1)
+	if (iIn != PATTERN_SIZE - 1)
 	{
 		return false;
 	}
-	psFacade = psWalls->apsFacades[iFace];
+	psFacade = psWalls->apsFacades[psHit->eFace];
 	if (psFacade == NULL)
 	{
-		if (uiKind != psWalls->uiWall)
+		if (psHit->uiKind != psWalls->uiWall)
 		{
-			psWalls->psWall = pcFacades->FindWall(uiKind);
-			psWalls->uiWall = uiKind;
+			psWalls->psWall = pcFacades->FindWall(psHit->uiKind);
+			psWalls->uiWall = psHit->uiKind;
 		}
 		psFacade = psWalls->psWall;
 	}
@@ -446,7 +480,7 @@ bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePatt
 	{
 		return false;
 	}
-	*psDest = GetShadedColour(pcFacades->GetWallColour(psFacade, iAcross, iDown), uiKind, iFace);
+	*psDest = GetShadedColour(pcFacades->GetWallColour(psFacade, iAcross, iDown), psHit->uiKind, psHit->eFace);
 	return true;
 }
 
@@ -457,7 +491,7 @@ bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePatt
 // highest with anything in it.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 GetLevelsUsed(const SFinePattern* psPattern)
+static int32 GetLevelsUsed(const SFinePattern* psPattern)
 {
 	int32	x;
 	int32	y;
@@ -482,6 +516,101 @@ int32 GetLevelsUsed(const SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Follows a pixel's line of sight down through the cells from iSteps up to the first that isn't air, or a hole in a fence.
+// False if there's none.  The pixel's place is in half pixels from the tile's northern corner, at the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 uiSlope, int32 iScreenX, int32 iScreenY, int32 iSteps)
+{
+	int32	iLastX;
+	int32	iLastY;
+	int32	iLastZ;
+	int32	iStep;
+
+	iLastX = PATTERN_SIZE * 2;
+	iLastY = PATTERN_SIZE * 2;
+	iLastZ = PATTERN_SIZE * 2;
+	for (iStep = iSteps; iStep > 0; iStep -= GetStepsInCell(psHit->iX, psHit->iY, psHit->iHigh, uiSlope))
+	{
+		//Half way down the step, so it's never on the edge of a cell.
+		psHit->iX = 2 * (2 * iScreenY + iScreenX) + 2 * iStep - 1;
+		psHit->iY = 2 * (2 * iScreenY - iScreenX) + 2 * iStep - 1;
+		psHit->iHigh = 2 * iStep - 1;
+		if ((psHit->iX < 0) || (psHit->iY < 0))
+		{
+			return false;
+		}
+		psHit->x = psHit->iX / GUIDE_ACROSS;
+		psHit->y = psHit->iY / GUIDE_ACROSS;
+		psHit->z = psHit->iHigh / (2 * GUIDE_HEIGHT_STEPS);
+		psHit->uiKind = FK_Air;
+		psHit->eFence = FP_Hole;
+		if ((psHit->x < PATTERN_SIZE) && (psHit->y < PATTERN_SIZE))
+		{
+			if (uiSlope != SLOPE_FLAT)
+			{
+				psHit->iHigh = psHit->iHigh * GUIDE_RISE_PARTS - GetFinerRise(uiSlope, psHit->iX, psHit->iY, PATTERN_SIZE * GUIDE_ACROSS) * GUIDE_RISE;
+				psHit->z = (psHit->iHigh >= 0) ? psHit->iHigh / (2 * GUIDE_HEIGHT_STEPS * GUIDE_RISE_PARTS) : -1;
+				psHit->iHigh = psHit->iHigh / GUIDE_RISE_PARTS;
+			}
+			if (psHit->z < 0)
+			{
+				psHit->uiKind = FK_Earth;
+			}
+			else if (psHit->z < PATTERN_SIZE)
+			{
+				psHit->uiKind = psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, psHit->z)];
+			}
+		}
+
+		psHit->eFace = (psHit->z != iLastZ) ? GF_Top : ((psHit->x != iLastX) ? GF_East : GF_South);
+		if ((uiSlope != SLOPE_FLAT) && ((iLastX >= PATTERN_SIZE) || (iLastY >= PATTERN_SIZE)) && (psHit->z < PATTERN_SIZE))
+		{
+			psHit->eFace = (psHit->x != iLastX) ? GF_East : GF_South;	//Outside it the heights are those of level ground, so they say nothing.
+		}
+		if ((psHit->z >= 0) && IsFence(psHit->uiKind))
+		{
+			psHit->eFence = GetFencePixel(psPattern, psHit);
+			psHit->uiKind = (psHit->eFence == FP_Hole) ? (uint16)FK_Air : psHit->uiKind;
+		}
+		if (psHit->uiKind != FK_Air)
+		{
+			return true;
+		}
+		iLastX = psHit->x;
+		iLastY = psHit->y;
+		iLastZ = psHit->z;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The colour of what's seen: a fence's own, what's painted, or its kind's and its joints'.  psPainted is what the painted
+// colours go by, which is more than psPattern if that's only some of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static ARGB32 GetHitColour(const SGuideHit* psHit, const SFinePattern* psPattern, const SFinePattern* psPainted, SGuideWalls* psWalls, CFacades* pcFacades)
+{
+	ARGB32	sColour;
+	int32	iBright;
+
+	if (psHit->eFence != FP_Hole)
+	{
+		return GetGuideColour(psHit->uiKind, (psHit->eFence == FP_Rail) ? 100 : GUIDE_WIRE_PERCENT);
+	}
+	if (GetPaintedColour(psWalls, pcFacades, psPainted, psHit, &sColour))
+	{
+		return sColour;
+	}
+	iBright = GetBrightness(psHit->uiKind, psHit->eFace);
+	return GetGuideColour(psHit->uiKind, IsInJoint(psPattern, psHit) ? iBright * GUIDE_JOINT_PERCENT / 100 : iBright);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The pattern's guide: its fine cells each as a block of its kind's
 // colour, lit from the upper left, with the joints of what's laid in
 // pieces.  Every pixel's line of sight is followed down through the cells
@@ -499,30 +628,16 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 {
 	SFinePattern		sTurned;
 	SGuideWalls			sWalls;
+	SGuideHit			sHit;
+	const SFinePattern*	psPainted;
 	int32				iTop;
 	int32				iSteps;
-	int32				iPixelX;
-	int32				iPixelY;
-	int32				iScreenX;
-	int32				iScreenY;
-	int32				iStep;
-	int32				iX;
-	int32				iY;
 	int32				x;
 	int32				y;
-	int32				z;
-	int32				iLastX;
-	int32				iLastY;
-	int32				iLastZ;
-	int32				iHigh;
-	int32				iFace;
-	int32				iBright;
-	ARGB32				sColour;
-	EFencePixel			eFence;
-	uint16				uiKind;
 
 	TurnPattern(&sTurned, psPattern, uiTurn);
-	FindGuideWalls(&sWalls, (psWalls != NULL) ? psWalls : &sTurned, pcFacades);
+	psPainted = (psWalls != NULL) ? psWalls : &sTurned;
+	FindGuideWalls(&sWalls, psPainted, pcFacades);
 	pcDest->Kill();
 	pcDest->Init(PICTURE_WIDTH, GetPictureHeight(uiSlope));
 	if (pcDepths != NULL)
@@ -532,88 +647,22 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 	}
 	iTop = (GetPictureHeight(uiSlope) - PICTURE_HEIGHT) / FINE_HEIGHT + PATTERN_SIZE;
 	iSteps = ((uiSlope == SLOPE_FLAT) ? GetLevelsUsed(&sTurned) : iTop) * GUIDE_HEIGHT_STEPS;	//There's only air above.
-	for (iPixelY = 0; iPixelY < pcDest->GetHeight(); iPixelY++)
+	for (y = 0; y < pcDest->GetHeight(); y++)
 	{
-		iScreenY = 2 * iPixelY + 1 - 2 * iTop * FINE_HEIGHT;
-		for (iPixelX = 0; iPixelX < PICTURE_WIDTH; iPixelX++)
+		for (x = 0; x < PICTURE_WIDTH; x++)
 		{
-			iScreenX = 2 * iPixelX + 1 - PICTURE_WIDTH;
-			iLastX = PATTERN_SIZE * 2;
-			iLastY = PATTERN_SIZE * 2;
-			iLastZ = PATTERN_SIZE * 2;
-			iStep = iSteps;
-			while (iStep > 0)
+			if (!FindGuideHit(&sHit, &sTurned, uiSlope, 2 * x + 1 - PICTURE_WIDTH, 2 * y + 1 - 2 * iTop * FINE_HEIGHT, iSteps))
 			{
-				//Half way down the step, so it's never on the edge of a cell.
-				iX = 2 * (2 * iScreenY + iScreenX) + 2 * iStep - 1;
-				iY = 2 * (2 * iScreenY - iScreenX) + 2 * iStep - 1;
-				iHigh = 2 * iStep - 1;
-				x = (iX >= 0) ? iX / GUIDE_ACROSS : -1;
-				y = (iY >= 0) ? iY / GUIDE_ACROSS : -1;
-				if ((x < 0) || (y < 0))
-				{
-					break;
-				}
-				uiKind = FK_Air;
-				z = iHigh / (2 * GUIDE_HEIGHT_STEPS);
-				if ((x < PATTERN_SIZE) && (y < PATTERN_SIZE))
-				{
-					if (uiSlope != SLOPE_FLAT)
-					{
-						iHigh = iHigh * 20 - GetFinerRise(uiSlope, iX, iY, PATTERN_SIZE * GUIDE_ACROSS) * 3;
-						z = (iHigh >= 0) ? iHigh / (40 * GUIDE_HEIGHT_STEPS) : -1;
-						iHigh = iHigh / 20;
-					}
-					if (z < 0)
-					{
-						uiKind = FK_Earth;
-					}
-					else if (z < PATTERN_SIZE)
-					{
-						uiKind = sTurned.auiKinds[GetFineIndex(x, y, z)];
-					}
-				}
-				iFace = (z != iLastZ) ? 0 : ((x != iLastX) ? 1 : 2);
-				if ((uiSlope != SLOPE_FLAT) && ((iLastX >= PATTERN_SIZE) || (iLastY >= PATTERN_SIZE)) && (z < PATTERN_SIZE))
-				{
-					iFace = (x != iLastX) ? 1 : 2;		//Outside it the heights are those of level ground, so they say nothing.
-				}
-				eFence = FP_Hole;
-				if ((z >= 0) && IsFence(uiKind))
-				{
-					eFence = GetFencePixel(&sTurned, uiKind, iFace, iX, iY, iHigh);
-					uiKind = (eFence == FP_Hole) ? FK_Air : uiKind;
-				}
-				if (uiKind != FK_Air)
-				{
-					if (eFence != FP_Hole)
-					{
-						sColour = GetGuideColour(uiKind, (eFence == FP_Rail) ? 100 : GUIDE_WIRE_PERCENT);
-					}
-					else if (!GetPaintedColour(&sWalls, pcFacades, (psWalls != NULL) ? psWalls : &sTurned, uiKind, iFace, iX, iY, iHigh, x, y, z, &sColour))
-					{
-						iBright = GetBrightness(uiKind, iFace);
-						if ((z >= 0) && IsInJoint(&sTurned, uiKind, iX, iY, z, iFace))
-						{
-							iBright = iBright * GUIDE_JOINT_PERCENT / 100;
-						}
-						sColour = GetGuideColour(uiKind, iBright);
-					}
-					pcDest->Set(iPixelX, iPixelY, sColour);
-					if (pasSeen != NULL)
-					{
-						AddSeen(pasSeen, uiKind, iFace == 0, x, y, Greater(z, 0));
-					}
-					if (pcDepths != NULL)
-					{
-						pcDepths->Set(iPixelX, iPixelY, (uint16)((iX + iY) * DEPTH_UNITS / GUIDE_ACROSS + 1));
-					}
-					break;
-				}
-				iLastX = x;
-				iLastY = y;
-				iLastZ = z;
-				iStep -= GetStepsInCell(iX, iY, iHigh, uiSlope);
+				continue;
+			}
+			pcDest->Set(x, y, GetHitColour(&sHit, &sTurned, psPainted, &sWalls, pcFacades));
+			if (pasSeen != NULL)
+			{
+				AddSeen(pasSeen, sHit.uiKind, sHit.eFace == GF_Top, sHit.x, sHit.y, Greater(sHit.z, 0));
+			}
+			if (pcDepths != NULL)
+			{
+				pcDepths->Set(x, y, (uint16)((sHit.iX + sHit.iY) * DEPTH_UNITS / GUIDE_ACROSS + 1));
 			}
 		}
 	}
@@ -626,7 +675,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 // pattern's north is the tile's upper right.
 //
 //////////////////////////////////////////////////////////////////////////
-void DescribePlace(CChars* pszDest, SSeenKind* psSeen)
+static void DescribePlace(CChars* pszDest, SSeenKind* psSeen)
 {
 	int32	iWide;
 	int32	iDeep;
@@ -638,60 +687,60 @@ void DescribePlace(CChars* pszDest, SSeenKind* psSeen)
 	iMiddleX = psSeen->sHigh.x + psSeen->sLow.x - (PATTERN_SIZE - 1);	//Twice as far from the middle of the tile.
 	iMiddleY = psSeen->sHigh.y + psSeen->sLow.y - (PATTERN_SIZE - 1);
 
-	if (psSeen->sLow.z >= 5)
+	if (psSeen->sLow.z >= PLACE_HIGH)
 	{
 		pszDest->Append(" high up");
 	}
-	else if ((psSeen->sLow.z >= 2) && (psSeen->sHigh.z - psSeen->sLow.z >= 2))
+	else if ((psSeen->sLow.z >= PLACE_UP) && (psSeen->sHigh.z - psSeen->sLow.z >= PLACE_UP))
 	{
 		pszDest->Append(" standing");
 	}
 
-	if ((iWide >= 6) && (iDeep >= 6) && (psSeen->uiTops == 0))
+	if ((iWide >= PLACE_LONG) && (iDeep >= PLACE_LONG) && (psSeen->uiTops == 0))
 	{
 		pszDest->Append(" along both lower edges");
 	}
-	else if ((iWide >= 6) && (iDeep >= 6))
+	else if ((iWide >= PLACE_LONG) && (iDeep >= PLACE_LONG))
 	{
 		pszDest->Append((psSeen->uiPixels >= GUIDE_MOST_PIXELS) ? " over most of the tile" : " in parts of the tile");
 	}
-	else if (iWide >= 6)
+	else if (iWide >= PLACE_LONG)
 	{
-		pszDest->Append((iMiddleY < -2) ? " along the upper right edge" : ((iMiddleY > 2) ? " along the lower left edge" : " from the upper left to the lower right across the middle"));
+		pszDest->Append((iMiddleY < -PLACE_OFF) ? " along the upper right edge" : ((iMiddleY > PLACE_OFF) ? " along the lower left edge" : " from the upper left to the lower right across the middle"));
 	}
-	else if (iDeep >= 6)
+	else if (iDeep >= PLACE_LONG)
 	{
-		pszDest->Append((iMiddleX < -2) ? " along the upper left edge" : ((iMiddleX > 2) ? " along the lower right edge" : " from the upper right to the lower left across the middle"));
+		pszDest->Append((iMiddleX < -PLACE_OFF) ? " along the upper left edge" : ((iMiddleX > PLACE_OFF) ? " along the lower right edge" : " from the upper right to the lower left across the middle"));
 	}
-	else if ((iMiddleX < -2) && (iMiddleY < -2))
+	else if ((iMiddleX < -PLACE_OFF) && (iMiddleY < -PLACE_OFF))
 	{
 		pszDest->Append(" at the back corner");
 	}
-	else if ((iMiddleX > 2) && (iMiddleY > 2))
+	else if ((iMiddleX > PLACE_OFF) && (iMiddleY > PLACE_OFF))
 	{
 		pszDest->Append(" at the front corner");
 	}
-	else if ((iMiddleX > 2) && (iMiddleY < -2))
+	else if ((iMiddleX > PLACE_OFF) && (iMiddleY < -PLACE_OFF))
 	{
 		pszDest->Append(" at the right corner");
 	}
-	else if ((iMiddleX < -2) && (iMiddleY > 2))
+	else if ((iMiddleX < -PLACE_OFF) && (iMiddleY > PLACE_OFF))
 	{
 		pszDest->Append(" at the left corner");
 	}
-	else if (iMiddleY < -2)
+	else if (iMiddleY < -PLACE_OFF)
 	{
 		pszDest->Append(" by the upper right edge");
 	}
-	else if (iMiddleY > 2)
+	else if (iMiddleY > PLACE_OFF)
 	{
 		pszDest->Append(" by the lower left edge");
 	}
-	else if (iMiddleX < -2)
+	else if (iMiddleX < -PLACE_OFF)
 	{
 		pszDest->Append(" by the upper left edge");
 	}
-	else if (iMiddleX > 2)
+	else if (iMiddleX > PLACE_OFF)
 	{
 		pszDest->Append(" by the lower right edge");
 	}
@@ -704,42 +753,40 @@ void DescribePlace(CChars* pszDest, SSeenKind* psSeen)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The most that's seen first, and by kind where that's the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static int CompareSeen(const void* pv1, const void* pv2)
+{
+	const SSeenKind*	ps1;
+	const SSeenKind*	ps2;
+
+	ps1 = (const SSeenKind*)pv1;
+	ps2 = (const SSeenKind*)pv2;
+	if (ps1->uiPixels != ps2->uiPixels)
+	{
+		return (ps1->uiPixels > ps2->uiPixels) ? -1 : 1;
+	}
+	return (int)ps1->uiKind - (int)ps2->uiKind;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The sentence PixelLab is given with a guide: each kind that can be seen
-// and where, the most of it first.
+// and where, the most of it first, which is how they're left.
 //
 //////////////////////////////////////////////////////////////////////////
 void DescribeSeen(CChars* pszDest, CArrayTemplate<SSeenKind>* pasSeen, uint8 uiSlope)
 {
-	SSeenKind*	psSeen;
-	SSeenKind*	psMost;
-	uint32		uiLess;
-	uint16		uiLast;
-	size		ui;
-	size		uiDone;
+	size	ui;
 
 	pszDest->Append("isometric pixel art game tile, city of the 1970s' future, lit from the upper left");
 	pszDest->Append((uiSlope != SLOPE_FLAT) ? ", on sloping ground: " : ": ");
-	uiLess = 0xffffffff;
-	uiLast = 0;
-	for (uiDone = 0; uiDone < pasSeen->NumElements(); uiDone++)
+	pasSeen->QuickSort(CompareSeen);
+	for (ui = 0; ui < pasSeen->NumElements(); ui++)
 	{
-		//The next in order of how much is seen, and of kind where that's the same.
-		psMost = NULL;
-		for (ui = 0; ui < pasSeen->NumElements(); ui++)
-		{
-			psSeen = pasSeen->Get(ui);
-			if ((psSeen->uiPixels < uiLess) || ((psSeen->uiPixels == uiLess) && (psSeen->uiKind > uiLast)))
-			{
-				if ((psMost == NULL) || (psSeen->uiPixels > psMost->uiPixels) || ((psSeen->uiPixels == psMost->uiPixels) && (psSeen->uiKind < psMost->uiKind)))
-				{
-					psMost = psSeen;
-				}
-			}
-		}
-		pszDest->Append((uiDone == 0) ? "" : ", ")->Append(GetFineKind(psMost->uiKind)->szWords);
-		DescribePlace(pszDest, psMost);
-		uiLess = psMost->uiPixels;
-		uiLast = psMost->uiKind;
+		pszDest->Append((ui == 0) ? "" : ", ")->Append(GetFineKind(pasSeen->Get(ui)->uiKind)->szWords);
+		DescribePlace(pszDest, pasSeen->Get(ui));
 	}
 }
-
