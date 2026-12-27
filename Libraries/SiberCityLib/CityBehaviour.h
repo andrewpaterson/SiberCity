@@ -244,11 +244,12 @@ protected:
 	CArrayTemplate<uint32>			mauiPostSpots;	//By post, HOME_SPOTS_NONE for one that's somewhere not gone into.
 	CArrayTemplate<uint8>			mauiLonger;		//How long each's way to work or to school takes, in WAY_AS_RECKONED-ths of what's reckoned.
 	CArrayTemplate<uint16>			mauiArrived;
-	bool							mbFromHome;		//Ways from someone's home are measured, not reckoned, while work's looked for.
+	bool							mbFromHome;		//Ways are from someone's home, that the paths were last measured from, and measured and not reckoned: only while work's
+													//looked for, and so never when it's saved.
 	CArrayTemplate<SItemShown>		masLying;		//Where it's watched.
 	CArrayTemplate<uint16>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	Ptr<CBehaviourStepper>			mpStepper;
-	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.
+	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.  Never so when it's saved.
 
 public:
 	void				Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16 uiMinute);

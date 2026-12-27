@@ -97,7 +97,7 @@ void CCityHomes::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPaths)
 {
-	CArrayTemplate<uint16>	auiShared;
+	CArrayTemplate<uint16>	auiShared;	//The lots that have rooms which are shared.
 	CRoomSpots				cSpots;
 	SHomeArea*				psArea;
 	uint64					uiTasks;
@@ -138,16 +138,16 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 		MakeLot(ui, &auiShared);
 	}
 	muiDwellings = masAreas.NumElements();
-	for (ui = 0; ui < muiDwellings; ui++)
-	{
-		psArea = masAreas.Get(ui);
-		psArea->uiShared = (psArea->uiShared != BEHAVIOUR_NONE) ? (uint16)(psArea->uiShared + muiDwellings) : psArea->uiShared;
-	}
 	for (ui = 0; ui < auiShared.NumElements(); ui++)
 	{
 		MakeShared(*auiShared.Get(ui));
 	}
 	auiShared.Kill();
+	for (ui = 0; ui < muiDwellings; ui++)
+	{
+		psArea = masAreas.Get(ui);
+		psArea->uiShared = *mauiSharedAreas.Get(psArea->uiLot);
+	}
 	for (ui = 0; ui < pcCity->mcRooms.NumLots(); ui++)
 	{
 		if (IsWorkLot(ui))
@@ -161,10 +161,8 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	{
 		gcLogger.Error("CCityHomes: there are more areas than their numbers hold");
 	}
-	masFound.Kill();
-	masFound.Init();
-	mauiFound.Kill();
-	mauiFound.Init();
+	masFound.ReInit();
+	mauiFound.ReInit();
 
 	mauiServices.AddNum(masSpots.NumElements());
 	for (ui = 0; ui < masSpots.NumElements(); ui++)
@@ -293,10 +291,6 @@ void CCityHomes::MakeLot(size uiLot, CArrayTemplate<uint16>* pauiShared)
 	}
 	if (bShared && ((masAreas.NumElements() > uiFirst) || IsWorkLot(uiLot)))
 	{
-		for (ui = uiFirst; ui < masAreas.NumElements(); ui++)
-		{
-			masAreas.Get(ui)->uiShared = (uint16)pauiShared->NumElements();
-		}
 		uiShared = (uint16)uiLot;
 		pauiShared->Add(&uiShared);
 	}
