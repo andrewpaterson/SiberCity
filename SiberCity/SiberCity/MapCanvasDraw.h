@@ -23,30 +23,37 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/ImageCanvasDraw.h"
 
 
-#define MAP_MARK_REACH	14	//Pixels from the mark's middle to its corners.
-
-
-//Draws the city's map with a white diamond, the shape a screen's ground is on it, round where the area is.  The mark isn't
-//on the map's picture, so moving it leaves the picture as it is and only where it was and where it is are drawn again.
+//Draws as much of the city's map as its canvas has room for, a game cell a pixel, with a white line round what the area
+//shows of the ground, which is a rectangle on its corner.  What's marked is in the middle, but by the map's edges
+//(GetMapScroll).  While the map's held (SetHeld), as it is while the pointer's dragged over it, it only goes along as far
+//as it has to for the mark to be seen, so that it doesn't run away from under the pointer.
+//
+//The mark isn't on the map's picture, so where the map doesn't go along only where the mark was and is are drawn again.
 class CMapCanvasDraw : public CImageCanvasDraw
 {
 CONSTRUCTABLE(CMapCanvasDraw);
 DESTRUCTABLE(CMapCanvasDraw);
 protected:
-	SInt32Vec2	msMark;		//Its middle, or -1 if there's none yet.
+	SInt32Vec2	msMark;		//Its middle, a game cell, or -1 if there's none yet,
+	SInt32Vec2	msReach;	//and how far it goes from there (GetAreaReach).
+	SInt32Vec2	msScroll;	//The game cell at the canvas's upper left.
+	bool		mbHeld;
 
 public:
-	void	Init(void);
+	void	Init(ARGB32 sBackground);
 	void	Class(void) override;
 
 	bool	Draw(Ptr<CCanvas> pCanvas) override;
 	bool	CanDrawPart(Ptr<CCanvas> pCanvas) override;
 
-	void	SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark);
+	void		SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark, SInt32Vec2 sReach);
+	void		SetHeld(Ptr<CCanvas> pCanvas, bool bHeld);
+	SInt32Vec2	GetScroll(void) const;
 
 protected:
+	bool	Scroll(Ptr<CCanvas> pCanvas);
 	void	InvalidateMark(Ptr<CCanvas> pCanvas);
-	void	DrawMarkAt(Ptr<CCanvas> pCanvas, int32 x, int32 y);
+	void	DrawMarkAt(Ptr<CCanvas> pCanvas, int32 iAcross, int32 iDown);
 };
 
 

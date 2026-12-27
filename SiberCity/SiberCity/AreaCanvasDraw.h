@@ -23,12 +23,16 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/ImageCanvasDraw.h"
 
 
-//Draws the area in the middle of its canvas, as many whole times its size as there's room for, so that each of its
-//pixels is a square of the same size.  Where there isn't room for it once it's shrunk to what there is.
+//Draws the area in the middle of its canvas, as many whole times its size as it's told (SetTimes), though that's past the
+//canvas's edges, or as there's room for, so that each of its pixels is a square of the same size.  Where there isn't
+//room for it once, and it isn't told, it's shrunk to what there is.
 class CAreaCanvasDraw : public CImageCanvasDraw
 {
 CONSTRUCTABLE(CAreaCanvasDraw);
 DESTRUCTABLE(CAreaCanvasDraw);
+protected:
+	int32				miTimes;	//Or 0 for as many as there's room for.
+
 public:
 	void				Init(ARGB32 sBackground);
 	void				Class(void) override;
@@ -36,6 +40,7 @@ public:
 	bool				Draw(Ptr<CCanvas> pCanvas) override;
 	bool				CanDrawPart(Ptr<CCanvas> pCanvas) override;
 
+	void				SetTimes(int32 iTimes);
 	void				InvalidatePart(Ptr<CCanvas> pCanvas, CInt32Rect* pcPart);
 
 	bool				GetAreaPoint(Ptr<CCanvas> pCanvas, int32 x, int32 y, SInt32Vec2* psPoint);

@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/CityLayout.h"
+#include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/ClearCanvasDraw.h"
@@ -35,6 +36,7 @@ void CAreaCanvasDraw::Init(ARGB32 sBackground)
 	PreInit();
 
 	CImageCanvasDraw::Init(NULL);
+	miTimes = 0;
 	SetBacking(OTMalloc<CClearCanvasDraw>(sBackground));
 
 	PostInit();
@@ -48,7 +50,12 @@ void CAreaCanvasDraw::Init(ARGB32 sBackground)
 void CAreaCanvasDraw::Class(void)
 {
 	CImageCanvasDraw::Class();
+
+	U_Int32(miTimes);
 }
+
+
+void CAreaCanvasDraw::SetTimes(int32 iTimes) { miTimes = iTimes; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -148,7 +155,7 @@ void CAreaCanvasDraw::GetDrawn(Ptr<CCanvas> pCanvas, SInt32Vec2* psCorner, SInt3
 
 	sArea = GetDesiredSize();
 	sSpace = pCanvas->GetActualSize();
-	iTimes = Lesser(sSpace.x / sArea.x, sSpace.y / sArea.y);
+	iTimes = (miTimes != 0) ? miTimes : Lesser(sSpace.x / sArea.x, sSpace.y / sArea.y);
 	if (iTimes >= 1)
 	{
 		psSize->Init(sArea.x * iTimes, sArea.y * iTimes);

@@ -18,22 +18,29 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "SiberCityLib/ViewFit.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "WindowLib/Canvas.h"
+#include "WindowLib/ClearCanvasDraw.h"
 #include "MapCanvasDraw.h"
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// sBackground is what's round the map where there's more room than it needs.
 //
 //////////////////////////////////////////////////////////////////////////
-void CMapCanvasDraw::Init(void)
+void CMapCanvasDraw::Init(ARGB32 sBackground)
 {
 	PreInit();
 
 	CImageCanvasDraw::Init(NULL);
+	SetBacking(OTMalloc<CClearCanvasDraw>(sBackground));
 	msMark.Init(-1, -1);
+	msReach.Init(0, 0);
+	msScroll.Init(0, 0);
+	mbHeld = false;
 
 	PostInit();
 }
@@ -48,32 +55,55 @@ void CMapCanvasDraw::Class(void)
 	CImageCanvasDraw::Class();
 
 	U_Data(SInt32Vec2, msMark);
+	U_Data(SInt32Vec2, msReach);
+	U_Data(SInt32Vec2, msScroll);
+	U_Bool(mbHeld);
 }
+
+
+SInt32Vec2 CMapCanvasDraw::GetScroll(void) const { return msScroll; }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The map's upper left is the canvas's.
+// The mark's sides go along the map's diagonals.  The canvas may be another size than when the map was last scrolled, and
+// is all being drawn then.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CMapCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 {
-	int32	iDown;
 	int32	i;
 
-	if (!CImageCanvasDraw::Draw(pCanvas))
-	{
-		return false;
-	}
-	if (!pCanvas->IsValid() || mpCel.IsNull() || (msMark.x == -1))
+	if (!pCanvas->IsValid())
 	{
 		return true;
 	}
-	for (i = -MAP_MARK_REACH; i <= MAP_MARK_REACH; i++)
+	Scroll(pCanvas);
+	if (!mpBacking->Draw(pCanvas))
 	{
-		iDown = MAP_MARK_REACH - abs(i);
-		DrawMarkAt(pCanvas, msMark.x + i, msMark.y - iDown);
-		DrawMarkAt(pCanvas, msMark.x + i, msMark.y + iDown);
+		return false;
+	}
+	if (mpCel.IsNull())
+	{
+		return true;
+	}
+	if (!pCanvas->DrawCel(-msScroll.x, -msScroll.y, mpCel))
+	{
+		return false;
+	}
+	if (msMark.x == -1)
+	{
+		return true;
+	}
+	for (i = -msReach.y; i <= msReach.y; i++)
+	{
+		DrawMarkAt(pCanvas, -msReach.x, i);
+		DrawMarkAt(pCanvas, msReach.x, i);
+	}
+	for (i = -msReach.x; i <= msReach.x; i++)
+	{
+		DrawMarkAt(pCanvas, i, -msReach.y);
+		DrawMarkAt(pCanvas, i, msReach.y);
 	}
 	return true;
 }
@@ -81,7 +111,7 @@ bool CMapCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The picture and the boxes that the mark's drawn with keep to the canvas's paint clip.
+// The pictures and the boxes that the mark's drawn with keep to the canvas's paint clip.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CMapCanvasDraw::CanDrawPart(Ptr<CCanvas> pCanvas) { return true; }
@@ -89,20 +119,57 @@ bool CMapCanvasDraw::CanDrawPart(Ptr<CCanvas> pCanvas) { return true; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One pixel, if it's on the map.
+// So many game cells from the mark's middle, along the diagonal that goes across the screen and the one that goes down it,
+// if that's on the map.  One step along a diagonal is a cell along each side.
 //
 //////////////////////////////////////////////////////////////////////////
-void CMapCanvasDraw::DrawMarkAt(Ptr<CCanvas> pCanvas, int32 x, int32 y)
+void CMapCanvasDraw::DrawMarkAt(Ptr<CCanvas> pCanvas, int32 iAcross, int32 iDown)
 {
 	CInt32Rect	cPixel;
 	SInt32Vec2	sSize;
+	int32		x;
+	int32		y;
 
 	sSize = GetDesiredSize();
+	x = msMark.x + iAcross + iDown;
+	y = msMark.y - iAcross + iDown;
 	if ((x >= 0) && (y >= 0) && (x < sSize.x) && (y < sSize.y))
 	{
-		cPixel.Init(x, y, x, y);
+		cPixel.Init(x - msScroll.x, y - msScroll.y, x - msScroll.x, y - msScroll.y);
 		pCanvas->DrawBox(&cPixel, true, Set32BitColour((uint32)255, (uint32)255, (uint32)255, (uint32)255));
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Puts the map where it should be for the mark.  Whether that's somewhere else.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CMapCanvasDraw::Scroll(Ptr<CCanvas> pCanvas)
+{
+	SInt32Vec2	sMap;
+	SInt32Vec2	sSpace;
+	SInt32Vec2	sScroll;
+	bool		bMoved;
+
+	if (mpCel.IsNull() || (msMark.x == -1))
+	{
+		return false;
+	}
+	sMap = GetDesiredSize();
+	sSpace = pCanvas->GetActualSize();
+	if (mbHeld)
+	{
+		sScroll.Init(KeepMapScroll(msScroll.x, msMark.x, sMap.x, sSpace.x), KeepMapScroll(msScroll.y, msMark.y, sMap.y, sSpace.y));
+	}
+	else
+	{
+		sScroll.Init(GetMapScroll(msMark.x, sMap.x, sSpace.x), GetMapScroll(msMark.y, sMap.y, sSpace.y));
+	}
+	bMoved = (sScroll.x != msScroll.x) || (sScroll.y != msScroll.y);
+	msScroll = sScroll;
+	return bMoved;
 }
 
 
@@ -113,10 +180,12 @@ void CMapCanvasDraw::DrawMarkAt(Ptr<CCanvas> pCanvas, int32 x, int32 y)
 void CMapCanvasDraw::InvalidateMark(Ptr<CCanvas> pCanvas)
 {
 	CInt32Rect	cMark;
+	int32		iReach;
 
 	if (msMark.x != -1)
 	{
-		cMark.Init(msMark.x - MAP_MARK_REACH, msMark.y - MAP_MARK_REACH, msMark.x + MAP_MARK_REACH + 1, msMark.y + MAP_MARK_REACH + 1);
+		iReach = msReach.x + msReach.y;
+		cMark.Init(msMark.x - msScroll.x - iReach, msMark.y - msScroll.y - iReach, msMark.x - msScroll.x + iReach + 1, msMark.y - msScroll.y + iReach + 1);
 		pCanvas->InvalidateArea(&cMark);
 	}
 }
@@ -127,13 +196,33 @@ void CMapCanvasDraw::InvalidateMark(Ptr<CCanvas> pCanvas)
 // pCanvas is the one it's drawn in.
 //
 //////////////////////////////////////////////////////////////////////////
-void CMapCanvasDraw::SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark)
+void CMapCanvasDraw::SetMark(Ptr<CCanvas> pCanvas, SInt32Vec2 sMark, SInt32Vec2 sReach)
 {
-	if ((sMark.x != msMark.x) || (sMark.y != msMark.y))
+	if ((sMark.x != msMark.x) || (sMark.y != msMark.y) || (sReach.x != msReach.x) || (sReach.y != msReach.y))
 	{
 		InvalidateMark(pCanvas);
 		msMark = sMark;
+		msReach = sReach;
+		if (Scroll(pCanvas))
+		{
+			pCanvas->Invalidate();
+		}
 		InvalidateMark(pCanvas);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once it's let go the mark's in the middle again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CMapCanvasDraw::SetHeld(Ptr<CCanvas> pCanvas, bool bHeld)
+{
+	mbHeld = bHeld;
+	if (Scroll(pCanvas))
+	{
+		pCanvas->Invalidate();
 	}
 }
 

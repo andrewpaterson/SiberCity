@@ -37,6 +37,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/FontColours.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/ComponentInput.h"
+#include "WindowLib/CornerContainer.h"
+#include "WindowLib/CornerPane.h"
 #include "WindowLib/GridContainer.h"
 #include "WindowLib/ImageCanvasDraw.h"
 #include "WindowLib/Label.h"
@@ -52,27 +54,37 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonPane.h"
 
 
-#define CITY_WINDOW_MAP_WIDTH		CITY_CELLS_IN_KILOMETRE		//A game cell a pixel.
-#define CITY_WINDOW_LEVELS_WIDTH	22
-#define CITY_WINDOW_AREA_WIDTH		640
-#define CITY_WINDOW_AREA_HEIGHT		480
-#define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before --snapshot's picture is saved, so everything has been drawn.
+#define CITY_WINDOW_MAP_SHOWN		(CITY_CELLS_IN_KILOMETRE / 3)	//Pixels, and game cells, of the map's width until its pane's resized.
+#define CITY_WINDOW_LEVELS_WIDTH	16
+#define CITY_WINDOW_LEAST_WIDTH		640		//Of the area that's seen, in its own pixels, where the window has room for it once.
+#define CITY_WINDOW_LEAST_HEIGHT	480
+#define CITY_WINDOW_BOARD_WIDTH		320		//The boards' screens.
+#define CITY_WINDOW_BOARD_HEIGHT	240
 #define CITY_WINDOW_FASTEST			16		//Times the speed people walk at.
+#define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before --snapshot's picture is saved, so everything has been drawn.
 
 
-//A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen, with the people
-//who are walking there drawn over it each time they move (CAreaMovers).  Only the parts of it that changed are shown again.
+//A city in a window: one area of it fills the window, drawn once when it's chosen, with the people who are walking there
+//drawn over it each time they move (CAreaMovers).  Only the parts of it that changed are shown again.  It's shown at the
+//most whole times its size that leave CITY_WINDOW_LEAST_WIDTH by CITY_WINDOW_LEAST_HEIGHT of it to be seen (GetAreaFit), and
+//is another size whenever the window is.
 //
-//A press on the map chooses the area, and dragging there takes it along.  Dragging the area with the middle button moves
-//the city under the pointer.  Between them is a gauge of the city's levels, which is pressed or dragged to show more or
-//fewer of them, as Page Up and Page Down and the mouse's wheel do.  The cursor keys move the area, Z goes between the
-//area and what the HCP65's screen shows of it, M goes between the map's colours, whose name is over it and whose meaning
-//is under it, C goes from full colour to the SFT65's colours, the HCP65's and back, and N makes the next seed's city.
-//Space stops the city's time and starts it again, and + and - make it faster and slower.  The area is shown at the most
-//whole times its size that the window has room for.
+//Everything else is in panes over the area's corners (CCornerContainer), which are dragged by their titles to other corners,
+//or beside one another, and resized by their inner sides: the map at the bottom right; what there is to say of the city at
+//the top left; whoever's chosen at the bottom left, while someone is; and what the map's colours are and what the keys do,
+//at the top right, which H shows and hides.  The first three are always as high as one another.
 //
-//A click on someone chooses them: they're outlined, and under the map is a picture of them with what they're doing and
-//why and who they are (CPersonPane).  Those they know there, their home and their work are links, which the area goes to.
+//The map's pane shows about a third of it each way, round where the area is, and more if it's made larger.  A press on the map
+//chooses the area, and dragging there takes it along.  Beside the map in its pane is a gauge of the city's levels, which is
+//pressed or dragged to show more or fewer of them, as Page Up and Page Down and the mouse's wheel do.  Dragging the area with
+//the middle button moves the city under the pointer.  The cursor keys move the area, Z goes between that and showing as
+//little of it as the boards' screens do, M goes between the map's colours, whose name is its pane's title, C goes from full
+//colour to the SFT65's colours, the HCP65's and back, and N makes the next seed's city.  Space stops the city's time and
+//starts it again, and + and - make it faster and slower.
+//
+//A click on someone chooses them: they're outlined, and their pane has a picture of them with what they're doing and why and
+//who they are (CPersonPane).  Those they know there, their home and their work are links, which the area goes to.  Closing
+//the pane chooses nobody.
 //F follows whoever's under the pointer, or whoever's chosen if nobody is, which keeps them in the middle and shows the
 //storey they're on whenever they go into a building or up in one, until the area's moved by hand or F is pressed again.
 //They're outlined in another colour and don't become who's chosen, so one can be followed while another's read about.
@@ -96,7 +108,11 @@ protected:
 	Ptr<CWindow>				mpWindow;
 	Ptr<CFontColours>			mpFontColours;
 	Ptr<CWindowTheme>			mpTheme;
-	Ptr<CLabel>					mpMapName;
+	Ptr<CCornerContainer>		mpCorners;		//All of the window: the area with the panes over it.
+	Ptr<CCornerPane>			mpMapPane;
+	Ptr<CCornerPane>			mpCityPane;
+	Ptr<CCornerPane>			mpPersonPane;
+	Ptr<CCornerPane>			mpKeysPane;
 	Ptr<CLabel>					mpMapNote;		//What the brightness of its colours is.
 	Ptr<CMapKeyPane>			mpMapKey;
 	Ptr<CCanvas>				mpMap;
@@ -118,12 +134,13 @@ protected:
 	SInt32Vec2					msPressed;		//Where in the area's canvas the drag began,
 	SInt32Vec2					msPressedMiddle;	//and what was in the middle then.
 	SInt32Vec2					msPressedOffset;
+	SInt32Vec2					msPressedScroll;	//The map's when a drag began there.
 	int32						miSpeed;		//Times the speed people walk at.
 	int32						miBehind;		//Milliseconds the city's time is behind the window's.
 	ECityMapColours				meMapColours;
 	bool						mbMapDrawn;		//The map's of this city and in these colours,
 	uint32						muiMapChanges;	//and what GetCityMapChanges gave when it was drawn.
-	bool						mbBoard;		//The area is the size of the HCP65's screen.
+	bool						mbBoard;		//The area is about the size of the boards' screens.
 	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
 	bool						mbDragging;		//The map or the levels.
@@ -158,6 +175,8 @@ public:
 	void	AreaLetGo(int x, int y);
 	void	WheelTurned(SComponentInputEvent* psEvent);
 	void	LinkPressed(CRichView* pcView, const char* szTarget);
+	void	PaneResizing(CCornerPane* pcPane);
+	void	PersonClosed(CCornerPane* pcPane);
 	void	LetGo(int x, int y);
 	void	DragStopped(int x, int y);
 	void	GoLeftKey(SComponentInputEvent* psEvent);
@@ -168,6 +187,7 @@ public:
 	void	FewerLevelsKey(SComponentInputEvent* psEvent);
 	void	FollowKey(SComponentInputEvent* psEvent);
 	void	SightKey(SComponentInputEvent* psEvent);
+	void	KeysKey(SComponentInputEvent* psEvent);
 	void	SizeKey(SComponentInputEvent* psEvent);
 	void	MapColoursKey(SComponentInputEvent* psEvent);
 	void	BoardColoursKey(SComponentInputEvent* psEvent);
@@ -178,8 +198,15 @@ public:
 
 protected:
 	void	AddComponents(void);
-	void	AddKeys(Ptr<CGridContainer> pMain);
-	Ptr<CLabel>	MakeKeysLabel(const char* szText);
+	void	AddMap(void);
+	void	AddLevels(void);
+	void	AddArea(void);
+	void	AddPanes(void);
+	void	AddKeys(void);
+	Ptr<CCornerPane>	AddPane(const char* szTitle, Ptr<CComponent> pContent, bool bClose, EPaneCorner eCorner);
+	Ptr<CLabel>	MakeLabel(EThemeColour eColour, const char* szText);
+	void	GetFit(SInt32Vec2* psArea, int32* piTimes);
+	bool	IsAreaFitting(void);
 	void	MakeCity(void);
 	void	KillCity(void);
 	void	ShowArea(void);

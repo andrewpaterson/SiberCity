@@ -27,10 +27,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "MapKeyPane.h"
 
 
-#define MAP_KEY_COLUMNS		4
+#define MAP_KEY_COLUMNS		2
 #define MAP_KEY_SQUARE		12		//Its width and height with its edge.
 #define MAP_KEY_GAP			6		//Between it and what it's of.
-#define MAP_KEY_WIDTH		144		//Of a column: four of them are as wide as the map.
+#define MAP_KEY_WIDTH		144		//Of a column.
 
 
 //////////////////////////////////////////////////////////////////////////

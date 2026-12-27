@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/LevelGauge.h"
 #include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/PersonReport.h"
+#include "SiberCityLib/ViewFit.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageColourConverter.h"
@@ -38,14 +39,29 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CITY_WINDOW_PICTURES			"../../Pictures"
-#define CITY_WINDOW_KEYS_TEXT			"Drag the map, or the street with the middle button, or cursor keys: move.   Wheel, gauge, or Page Up, Page Down: levels.   F: follow who's under the pointer."
-#define CITY_WINDOW_MORE_KEYS_TEXT		"G: go to something that's going on.   Z: size.   M: map's colours.   C: board's colours.   N: new city.   Space: stop time.   + and -: its speed."
-
-#define CITY_WINDOW_NOBODY_TEXT			"Click on someone to see what they're doing and why."
+#define CITY_WINDOW_KEYS_TEXT \
+	"Click on someone: what they're doing and why.\n" \
+	"Drag the map, or the street with the middle\n" \
+	"button, or cursor keys: move.\n" \
+	"Wheel, gauge, or Page Up, Page Down: levels.\n" \
+	"F: follow who's under the pointer.\n" \
+	"G: go to something that's going on.\n" \
+	"Z: near or far.\n" \
+	"M: map's colours.\n" \
+	"C: board's colours.\n" \
+	"N: new city.\n" \
+	"Space: stop time.   + and -: its speed.\n" \
+	"H: show or hide this."
 
 #define CITY_WINDOW_WIDTH				1280
 #define CITY_WINDOW_HEIGHT				1040
-#define CITY_WINDOW_GAP					6		//Between the map and what's over and under it.
+#define CITY_WINDOW_LEAST				480		//Pixels that the window can be made, either way.
+#define CITY_WINDOW_GAP					6		//Round what's in a pane, and between its parts.
+#define CITY_WINDOW_CITY_WIDTH			300		//The panes' insides, until they're resized.
+#define CITY_WINDOW_PERSON_WIDTH		480
+#define CITY_WINDOW_PANE_HEIGHT			(PERSON_PICTURE_HEIGHT * PERSON_PANE_TIMES)	//Of the city's, the person's and the map's.
+#define CITY_WINDOW_KEYS_WIDTH			340
+#define CITY_WINDOW_KEYS_HEIGHT			460
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
 #define CITY_WINDOW_TICK_MILLISECONDS	(1000 / SIMULATION_TICKS_IN_SECOND)
 #define CITY_WINDOW_MOST_BEHIND			250		//Milliseconds.  Further than this it doesn't try to catch up.
@@ -67,6 +83,7 @@ void CCityWindow::Init(void)
 	msPressed.Init(0, 0);
 	msPressedMiddle.Init(0, 0);
 	msPressedOffset.Init(0, 0);
+	msPressedScroll.Init(0, 0);
 	miSpeed = 1;
 	miBehind = 0;
 	meMapColours = msOptions.eMapColours;
@@ -142,8 +159,9 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 		mcComponentInput.AddMice();
 		mpWindow->SetComponentInput(&mcComponentInput);
 
+		mpWindow->SetMinimumWindowSize(CITY_WINDOW_LEAST, CITY_WINDOW_LEAST);
 		mpWindow->SetWindowSize(CITY_WINDOW_WIDTH, CITY_WINDOW_HEIGHT);
-		mpWindow->GetFocus()->SetFocus(mpMap);
+		mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
 	}
 	return mbValid;
 }
@@ -151,38 +169,50 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On the left the map with its name, its key and whoever's chosen, then the gauge, and on the right the area.
+// The area fills the window, and the rest is in panes over it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::AddComponents(void)
 {
-	Ptr<CGridContainer>		pMain;
-	Ptr<CGridContainer>		pTitle;
+	AddMap();
+	AddLevels();
+	AddArea();
+	mpCorners = OTMalloc<CCornerContainer>(mpWindow, mpTheme, mpAreaCanvas);
+	AddPanes();
+	AddKeys();  //Whichever of them has the focus.
+	mpWindow->SetContainer(mpCorners);
+	ShowMapColours();
+}
 
-	mpMapDraw = OTMalloc<CMapCanvasDraw>();
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::AddMap(void)
+{
+	mpMapDraw = OTMalloc<CMapCanvasDraw>(mpTheme->GetColour(TC_DockIsland));
 	mpMap = OTMalloc<CCanvas>(mpWindow, mpMapDraw);
-	mpMap->SetDesiredSize(CITY_WINDOW_MAP_WIDTH, CITY_WINDOW_MAP_WIDTH);
+	mpMap->SetAlignment(CSH_Stretch, CSV_Stretch);
 	mpMap->SetCanGetFocus(true);
 	mpMap->AddInputAction(CIC_ActivateComponent, this, &CCityWindow::MapPressed);
 	mpMap->AddInputAction(CIC_ContDragSelect, this, &CCityWindow::MapDragged);
 	mpMap->AddInputAction(CIC_ExecuteComponent, this, &CCityWindow::LetGo);
 	mpMap->AddInputAction(CIC_StopDragSelect, this, &CCityWindow::DragStopped);
 	mpMap->AddInputAction(IAF_Wheel, NULL, this, &CCityWindow::WheelTurned);
+}
 
-	mpMapName = OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_BrightText)), "");
-	mpMapNote = OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Icon)), "");
-	pTitle = OTMalloc<CGridContainer>(mpWindow);
-	mpMapNote->SetAlignment(CSH_Left, CSV_Center);
-	pTitle->SetInsets(0, 0, CITY_WINDOW_GAP, 0);
-	pTitle->AddComponent(mpMapName, 0, 0);
-	pTitle->AddGap(1, 0, 16, 0);
-	pTitle->AddComponent(mpMapNote, 2, 0, 1, 1, 1, 0);
-	mpMapKey = OTMalloc<CMapKeyPane>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Text)), mpTheme->GetColour(TC_Icon));
-	mpMapKey->SetInsets(CITY_WINDOW_GAP, 0, CITY_WINDOW_GAP, 0);
 
-	mpLevelsDraw = OTMalloc<CLevelsCanvasDraw>(CITY_VIEW_ALL_LEVELS, mpTheme->GetColour(TC_Panel), mpTheme->GetColour(TC_Editor), mpTheme->GetColour(TC_DimText));
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::AddLevels(void)
+{
+	mpLevelsDraw = OTMalloc<CLevelsCanvasDraw>(CITY_VIEW_ALL_LEVELS, mpTheme->GetColour(TC_DockIsland), mpTheme->GetColour(TC_Panel), mpTheme->GetColour(TC_DimText));
 	mpLevels = OTMalloc<CCanvas>(mpWindow, mpLevelsDraw);
-	mpLevels->SetDesiredSize(CITY_WINDOW_LEVELS_WIDTH, CITY_WINDOW_MAP_WIDTH);
+	mpLevels->SetDesiredSize(CITY_WINDOW_LEVELS_WIDTH, -1);
+	mpLevels->SetAlignment(CSH_Left, CSV_Stretch);
 	mpLevels->SetCanGetFocus(true);
 	mpLevels->SetCursor(NC_SizeNorthSouth);
 	mpLevels->AddInputAction(CIC_ActivateComponent, this, &CCityWindow::LevelsPressed);
@@ -190,7 +220,15 @@ void CCityWindow::AddComponents(void)
 	mpLevels->AddInputAction(CIC_ExecuteComponent, this, &CCityWindow::LetGo);
 	mpLevels->AddInputAction(CIC_StopDragSelect, this, &CCityWindow::DragStopped);
 	mpLevels->AddInputAction(IAF_Wheel, NULL, this, &CCityWindow::WheelTurned);
+}
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::AddArea(void)
+{
 	mpAreaDraw = OTMalloc<CAreaCanvasDraw>(mpTheme->GetColour(TC_Panel));
 	mpAreaCanvas = OTMalloc<CCanvas>(mpWindow, mpAreaDraw);
 	mpAreaCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
@@ -200,26 +238,85 @@ void CCityWindow::AddComponents(void)
 	mpAreaCanvas->AddInputAction(CIC_ContDragScroll, this, &CCityWindow::AreaDragged);
 	mpAreaCanvas->AddInputAction(CIC_StopDragScroll, this, &CCityWindow::AreaLetGo);
 	mpAreaCanvas->AddInputAction(IAF_Wheel, NULL, this, &CCityWindow::WheelTurned);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The map with the gauge beside it, what there is to say of the city, whoever's chosen, and the map's key with the keys.
+// The last two aren't shown to begin with.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::AddPanes(void)
+{
+	Ptr<CGridContainer>		pMap;
+	Ptr<CGridContainer>		pCity;
+	Ptr<CGridContainer>		pKeys;
+
+	pMap = OTMalloc<CGridContainer>(mpWindow);
+	pMap->AddComponent(mpMap, 0, 0, 1, 1, 1, 1);
+	pMap->AddComponent(mpLevels, 1, 0, 1, 1, 0, 1);
+	mpMapPane = AddPane("", pMap, false, CRN_BottomRight);
+	mpMapPane->SetContentSize(CITY_WINDOW_MAP_SHOWN + CITY_WINDOW_LEVELS_WIDTH, CITY_WINDOW_PANE_HEIGHT);
+	mpMapPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
+
+	mpStatus = MakeLabel(TC_Text, "");
+	pCity = OTMalloc<CGridContainer>(mpWindow);
+	pCity->SetInsets(CITY_WINDOW_GAP, CITY_WINDOW_GAP, CITY_WINDOW_GAP, CITY_WINDOW_GAP);
+	pCity->AddComponent(mpStatus, 0, 0, 1, 1, 1, 1);
+	mpCityPane = AddPane("", pCity, false, CRN_TopLeft);
+	mpCityPane->SetContentSize(CITY_WINDOW_CITY_WIDTH, CITY_WINDOW_PANE_HEIGHT);
+	mpCityPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
 
 	mpPerson = OTMalloc<CPersonPane>(mpWindow, mpTheme, mpFontColours);
 	mpPerson->GetLinkEvent()->Add(this, &CCityWindow::LinkPressed);
-	mpStatus = OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Text)), "");
-	mpStatus->SetAlignment(CSH_Left, CSV_Center);
+	mpPersonPane = AddPane("", mpPerson, true, CRN_BottomLeft);
+	mpPersonPane->SetContentSize(CITY_WINDOW_PERSON_WIDTH, CITY_WINDOW_PANE_HEIGHT);
+	mpPersonPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
+	mpPersonPane->GetClosedEvent()->Add(this, &CCityWindow::PersonClosed);
+	mpPersonPane->SetShown(false);
 
-	pMain = OTMalloc<CGridContainer>(mpWindow);
-	pMain->SetInsets(8, 8, 8, 8);
-	AddKeys(pMain);  //Whichever of them has the focus.
-	pMain->AddComponent(pTitle, 0, 0, 2, 1);
-	pMain->AddComponent(mpMap, 0, 1);  //What the map doesn't need is the area's.
-	pMain->AddComponent(mpLevels, 1, 1);
-	pMain->AddComponent(mpMapKey, 0, 2, 2, 1);
-	pMain->AddComponent(mpPerson, 0, 3, 2, 1, 0, 1);
-	pMain->AddComponent(mpAreaCanvas, 2, 0, 1, 4, 1, 1);
-	pMain->AddComponent(mpStatus, 0, 4, 3, 1);
-	pMain->AddComponent(MakeKeysLabel(CITY_WINDOW_KEYS_TEXT), 0, 5, 3, 1);
-	pMain->AddComponent(MakeKeysLabel(CITY_WINDOW_MORE_KEYS_TEXT), 0, 6, 3, 1);
-	mpWindow->SetContainer(pMain);
-	ShowMapColours();
+	mpMapNote = MakeLabel(TC_Icon, "");
+	mpMapKey = OTMalloc<CMapKeyPane>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Text)), mpTheme->GetColour(TC_Icon));
+	mpMapKey->SetInsets(CITY_WINDOW_GAP, 0, CITY_WINDOW_GAP * 2, 0);
+	pKeys = OTMalloc<CGridContainer>(mpWindow);
+	pKeys->SetInsets(CITY_WINDOW_GAP, CITY_WINDOW_GAP, CITY_WINDOW_GAP, CITY_WINDOW_GAP);
+	pKeys->AddComponent(mpMapNote, 0, 0);
+	pKeys->AddComponent(mpMapKey, 0, 1, 1, 1, 1, 0);
+	pKeys->AddComponent(MakeLabel(TC_Text, CITY_WINDOW_KEYS_TEXT), 0, 2, 1, 1, 0, 1);
+	mpKeysPane = AddPane("Map's colours and keys", pKeys, true, CRN_TopRight);
+	mpKeysPane->SetContentSize(CITY_WINDOW_KEYS_WIDTH, CITY_WINDOW_KEYS_HEIGHT);
+	mpKeysPane->SetShown(false);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CCornerPane> CCityWindow::AddPane(const char* szTitle, Ptr<CComponent> pContent, bool bClose, EPaneCorner eCorner)
+{
+	Ptr<CCornerPane>	pPane;
+
+	pPane = OTMalloc<CCornerPane>(mpWindow, mpTheme, szTitle, pContent, bClose);
+	mpCorners->AddPane(pPane, eCorner);
+	return pPane;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of any number of lines.
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CLabel> CCityWindow::MakeLabel(EThemeColour eColour, const char* szText)
+{
+	Ptr<CLabel>		pLabel;
+
+	pLabel = OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(eColour)), szText);
+	pLabel->SetMultiLine(true);
+	pLabel->SetAlignment(CSH_Left, CSV_Top);
+	return pLabel;
 }
 
 
@@ -228,25 +325,26 @@ void CCityWindow::AddComponents(void)
 // Each key has a function of its own.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::AddKeys(Ptr<CGridContainer> pMain)
+void CCityWindow::AddKeys(void)
 {
-	pMain->AddInputAction(IAF_KeyDown, "Cursor Left", this, &CCityWindow::GoLeftKey);
-	pMain->AddInputAction(IAF_KeyDown, "Cursor Right", this, &CCityWindow::GoRightKey);
-	pMain->AddInputAction(IAF_KeyDown, "Cursor Up", this, &CCityWindow::GoUpKey);
-	pMain->AddInputAction(IAF_KeyDown, "Cursor Down", this, &CCityWindow::GoDownKey);
-	pMain->AddInputAction(IAF_KeyDown, "Page Up", this, &CCityWindow::MoreLevelsKey);
-	pMain->AddInputAction(IAF_KeyDown, "Page Down", this, &CCityWindow::FewerLevelsKey);
-	pMain->AddInputAction(IAF_KeyDown, "F", this, &CCityWindow::FollowKey);
-	pMain->AddInputAction(IAF_KeyDown, "G", this, &CCityWindow::SightKey);
-	pMain->AddInputAction(IAF_KeyDown, "Z", this, &CCityWindow::SizeKey);
-	pMain->AddInputAction(IAF_KeyDown, "M", this, &CCityWindow::MapColoursKey);
-	pMain->AddInputAction(IAF_KeyDown, "C", this, &CCityWindow::BoardColoursKey);
-	pMain->AddInputAction(IAF_KeyDown, "N", this, &CCityWindow::NewCityKey);
-	pMain->AddInputAction(IAF_KeyDown, "Space", this, &CCityWindow::StopKey);
-	pMain->AddInputAction(IAF_KeyDown, "=", this, &CCityWindow::FasterKey);
-	pMain->AddInputAction(IAF_KeyDown, "Numpad +", this, &CCityWindow::FasterKey);
-	pMain->AddInputAction(IAF_KeyDown, "-", this, &CCityWindow::SlowerKey);
-	pMain->AddInputAction(IAF_KeyDown, "Numpad -", this, &CCityWindow::SlowerKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Cursor Left", this, &CCityWindow::GoLeftKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Cursor Right", this, &CCityWindow::GoRightKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Cursor Up", this, &CCityWindow::GoUpKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Cursor Down", this, &CCityWindow::GoDownKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Page Up", this, &CCityWindow::MoreLevelsKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Page Down", this, &CCityWindow::FewerLevelsKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "F", this, &CCityWindow::FollowKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "G", this, &CCityWindow::SightKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "H", this, &CCityWindow::KeysKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Z", this, &CCityWindow::SizeKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "M", this, &CCityWindow::MapColoursKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "C", this, &CCityWindow::BoardColoursKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "N", this, &CCityWindow::NewCityKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Space", this, &CCityWindow::StopKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "=", this, &CCityWindow::FasterKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Numpad +", this, &CCityWindow::FasterKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "-", this, &CCityWindow::SlowerKey);
+	mpCorners->AddInputAction(IAF_KeyDown, "Numpad -", this, &CCityWindow::SlowerKey);
 }
 
 
@@ -265,7 +363,11 @@ void CCityWindow::Class(void)
 	M_Pointer(mpWindow);
 	M_Pointer(mpFontColours);
 	M_Pointer(mpTheme);
-	M_Pointer(mpMapName);
+	M_Pointer(mpCorners);
+	M_Pointer(mpMapPane);
+	M_Pointer(mpCityPane);
+	M_Pointer(mpPersonPane);
+	M_Pointer(mpKeysPane);
 	M_Pointer(mpMapNote);
 	M_Pointer(mpMapKey);
 	M_Pointer(mpMap);
@@ -287,6 +389,7 @@ void CCityWindow::Class(void)
 	U_Data(SInt32Vec2, msPressed);
 	U_Data(SInt32Vec2, msPressedMiddle);
 	U_Data(SInt32Vec2, msPressedOffset);
+	U_Data(SInt32Vec2, msPressedScroll);
 	U_Int32(miSpeed);
 	U_Int32(miBehind);
 	U_Enum(meMapColours);
@@ -371,12 +474,12 @@ bool CCityWindow::Run(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The pointer may have moved many times since the last tick, but the area is
-// only drawn where it is now.
+// only drawn where it is now, and at the size that the window is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 {
-	if (mcView.IsMoved())
+	if (mcView.IsMoved() || !IsAreaFitting())
 	{
 		ShowArea();
 	}
@@ -531,19 +634,56 @@ void CCityWindow::MakeCity(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The area that fills the window as it is, or as it will be if it hasn't been laid out yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::GetFit(SInt32Vec2* psArea, int32* piTimes)
+{
+	SInt32Vec2	sSpace;
+	SInt32Vec2	sLeast;
+
+	sSpace = mpAreaCanvas->GetActualSize();
+	if ((sSpace.x <= 0) || (sSpace.y <= 0))
+	{
+		sSpace.Init(CITY_WINDOW_WIDTH, CITY_WINDOW_HEIGHT);
+	}
+	sLeast.Init(mbBoard ? CITY_WINDOW_BOARD_WIDTH : CITY_WINDOW_LEAST_WIDTH, mbBoard ? CITY_WINDOW_BOARD_HEIGHT : CITY_WINDOW_LEAST_HEIGHT);
+	GetAreaFit(sSpace, sLeast, psArea, piTimes);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's an area and it's the size it should be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWindow::IsAreaFitting(void)
+{
+	SInt32Vec2	sArea;
+	int32		iTimes;
+
+	GetFit(&sArea, &iTimes);
+	return mpArea.IsNotNull() && (mpArea->GetWidth() == sArea.x) && (mpArea->GetHeight() == sArea.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Draws the area chosen, the one time it's drawn, and says where it is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ShowArea(void)
 {
-	int32	iDivide;
+	SInt32Vec2	sArea;
+	int32		iTimes;
 
 	mcView.SetDrawn(&mcMaker.mcGrid);
-	iDivide = mbBoard ? 2 : 1;
-	if (mpArea.IsNull() || ((int32)mpArea->GetImage()->GetWidth() != CITY_WINDOW_AREA_WIDTH / iDivide))
+	GetFit(&sArea, &iTimes);
+	if (!IsAreaFitting())
 	{
-		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_AREA_WIDTH / iDivide, CITY_WINDOW_AREA_HEIGHT / iDivide, meColours);
+		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, sArea.x, sArea.y, meColours);
 	}
+	mpAreaDraw->SetTimes(iTimes);
 	mpArea->Show(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset());
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
 	mpShown = mpAreaDraw->GetCel()->GetSourceImage();
@@ -557,7 +697,7 @@ void CCityWindow::ShowArea(void)
 	{
 		ShowMap();
 	}
-	mpMapDraw->SetMark(mpMap, mcView.GetMiddle());
+	mpMapDraw->SetMark(mpMap, mcView.GetMiddle(), GetAreaReach(sArea));
 	ShowStatus();
 	ShowPerson();
 }
@@ -593,26 +733,12 @@ void CCityWindow::ShowMap(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-Ptr<CLabel> CCityWindow::MakeKeysLabel(const char* szText)
-{
-	Ptr<CLabel>		pLabel;
-
-	pLabel = OTMalloc<CLabel>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Icon)), szText);
-	pLabel->SetAlignment(CSH_Left, CSV_Center);
-	return pLabel;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The map's name and what its colours are.  The map itself is drawn again with the area, if it isn't before.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ShowMapColours(void)
 {
-	mpMapName->SetText(gaszMapColourNames[meMapColours]);
+	mpMapPane->SetTitle(gaszMapColourNames[meMapColours]);
 	mpMapNote->SetText(GetCityMapNote(meMapColours));
 	mpMapKey->SetColours(meMapColours);
 	mbMapDrawn = false;
@@ -628,13 +754,21 @@ void CCityWindow::ShowStatus(void)
 	SLayoutCell*	psCell;
 	SLayoutLot*		psLot;
 	CCityBehaviour*	pcPeople;
+	CChars			szTitle;
 	CChars			szStatus;
 	SInt32Vec2		sMiddle;
 
-	sMiddle = mcView.GetMiddle();
+	szTitle.Init("City ");
+	szTitle.Append(msOptions.uiSeed);
+	mpCityPane->SetTitle(szTitle.Text());
+	szTitle.Kill();
+
 	pcPeople = mpSimulation->GetBehaviour();
-	szStatus.Init("City ");
-	szStatus.Append(msOptions.uiSeed)->Append("   at ")->Append(sMiddle.x)->Append(", ")->Append(sMiddle.y)->Append(": ");
+	szStatus.Init();
+	mpSimulation->AppendTime(&szStatus);
+	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(miSpeed)->Append("\n");
+	sMiddle = mcView.GetMiddle();
+	szStatus.Append("At ")->Append(sMiddle.x)->Append(", ")->Append(sMiddle.y)->Append(": ");
 	psCell = mcMaker.mcLayout.GetCell(sMiddle.x, sMiddle.y);
 	if ((psCell != NULL) && (psCell->uiLot != CITY_NONE))
 	{
@@ -645,28 +779,24 @@ void CCityWindow::ShowStatus(void)
 	{
 		szStatus.Append("street");
 	}
+	szStatus.Append("\n")->Append(mcView.GetLevels())->Append(" levels shown\n");
+	szStatus.Append((uint64)pcPeople->NumWhos())->Append(" people, ")->Append((uint64)pcPeople->NumOut())->Append(" on their way,\n");
+	szStatus.Append((uint64)pcPeople->NumAtPosts())->Append(" at work or school, ")->Append((uint64)pcPeople->NumAsleep())->Append(" asleep\n");
 	if (!mszSight.Empty())
 	{
-		szStatus.Append("   here: ")->Append(mszSight.Text());
+		szStatus.Append("Here: ")->Append(mszSight.Text())->Append("\n");
 	}
-	szStatus.Append("   ")->Append(mcView.GetLevels())->Append(" levels shown   ");
-	mpSimulation->AppendTime(&szStatus);
-	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(miSpeed)->Append(": ");
-	szStatus.Append((uint64)pcPeople->NumWhos())->Append(" people, ")->Append((uint64)pcPeople->NumOut())->Append(" on their way, ")->Append((uint64)pcPeople->NumAtPosts())->Append(" at work or school, ")->Append((uint64)pcPeople->NumAsleep())->Append(" asleep   ");
+	else  //There isn't room for both.
+	{
+		szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumToPaint())->Append(" pictures finished\n");
+	}
 	if (muiFollowed != BEHAVIOUR_NONE)
 	{
-		szStatus.Append("following ");
+		szStatus.Append("Following ");
 		AppendPersonName(&szStatus, pcPeople, muiFollowed);
-		szStatus.Append("   ");
+		szStatus.Append("\n");
 	}
-	if (mszSight.Empty())  //There isn't room for both.
-	{
-		szStatus.Append((uint64)mcStore.NumFinished())->Append(" of ")->Append((uint64)mcStore.NumToPaint())->Append(" pictures finished");
-	}
-	if (mbBoard)
-	{
-		szStatus.Append("   ")->Append(CITY_WINDOW_AREA_WIDTH / 2)->Append(" by ")->Append(CITY_WINDOW_AREA_HEIGHT / 2);
-	}
+	szStatus.Append("H: keys");
 	mpStatus->SetText(szStatus.Text());
 	szStatus.Kill();
 }
@@ -674,26 +804,29 @@ void CCityWindow::ShowStatus(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The canvas may be larger than the map, which is at its top left.
+// Where the map is now is kept, as it may go along while it's dragged over.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::MapPressed(int x, int y)
 {
 	SetFollowed(BEHAVIOUR_NONE);
 	StartDrag(mpMap, x, y);
-	mcView.MoveTo(SInt32Vec2(x, y), SInt32Vec2(0, 0));
+	mpMapDraw->SetHeld(mpMap, true);
+	msPressedScroll = mpMapDraw->GetScroll();
+	MapDragged(x, y);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Past the canvas's edges too, to what of the map isn't shown.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::MapDragged(int x, int y)
 {
 	if (mbDragging)
 	{
-		mcView.MoveTo(SInt32Vec2(x, y), SInt32Vec2(0, 0));
+		mcView.MoveTo(SInt32Vec2(msPressedScroll.x + x, msPressedScroll.y + y), SInt32Vec2(0, 0));
 	}
 }
 
@@ -847,6 +980,35 @@ void CCityWindow::LinkPressed(CRichView* pcView, const char* szTarget)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The city's, the person's and the map's are always as high as one another.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::PaneResizing(CCornerPane* pcPane)
+{
+	int32	iHeight;
+
+	iHeight = pcPane->GetSize().y;
+	mpCityPane->SetSize(mpCityPane->GetSize().x, iHeight);
+	mpPersonPane->SetSize(mpPersonPane->GetSize().x, iHeight);
+	mpMapPane->SetSize(mpMapPane->GetSize().x, iHeight);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its cross was pressed.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::PersonClosed(CCornerPane* pcPane)
+{
+	Choose(BEHAVIOUR_NONE);
+	ShowMovers();
+	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whom the report's of, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -989,15 +1151,15 @@ void CCityWindow::ShowPerson(void)
 	CArrayTemplate<SReportLink>	asLinks;
 	CChars						szPerson;
 
+	mpPersonPane->SetShown(muiChosen != BEHAVIOUR_NONE);
 	asLinks.Init();
-	if (muiChosen == BEHAVIOUR_NONE)
-	{
-		mpPerson->ShowReport(CITY_WINDOW_NOBODY_TEXT, &asLinks);
-	}
-	else
+	if (muiChosen != BEHAVIOUR_NONE)
 	{
 		pcPeople = mpSimulation->GetBehaviour();
 		szPerson.Init();
+		AppendPersonName(&szPerson, pcPeople, muiChosen);
+		mpPersonPane->SetTitle(szPerson.Text());
+		szPerson.Set("");
 		DescribePerson(&szPerson, pcPeople, muiChosen, &asLinks);
 		szPerson.Append((muiChosen == muiFollowed) ? "   (followed)\n" : "\n");
 		AppendPersonReport(&szPerson, pcPeople, muiChosen, &asLinks);
@@ -1020,6 +1182,7 @@ void CCityWindow::ShowPerson(void)
 void CCityWindow::DragStopped(int x, int y)
 {
 	mbDragging = false;
+	mpMapDraw->SetHeld(mpMap, false);
 }
 
 
@@ -1088,11 +1251,12 @@ void CCityWindow::FewerLevelsKey(SComponentInputEvent* psEvent)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::FollowKey(SComponentInputEvent* psEvent) { FollowPointed(); }
 void CCityWindow::SightKey(SComponentInputEvent* psEvent) { GoToSight(); }
+void CCityWindow::KeysKey(SComponentInputEvent* psEvent) { mpKeysPane->SetShown(!mpKeysPane->IsShown()); }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Between the area and what the HCP65's screen shows of it.
+// Between that and showing as little of the city as the boards' screens do.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::SizeKey(SComponentInputEvent* psEvent)
@@ -1160,6 +1324,7 @@ void CCityWindow::SlowerKey(SComponentInputEvent* psEvent) { SetSpeed(miSpeed / 
 
 
 //////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////

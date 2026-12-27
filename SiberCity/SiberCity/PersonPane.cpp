@@ -60,7 +60,7 @@ void CPersonPane::Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFont
 	pFamily = OTMalloc<CFontFamily>(pFont);
 	OTMallocHeld<CRichView>(mpReport, pWindow, pTheme, pFamily, pFamily);
 	sColours.Init(pTheme);
-	sColours.sBackground = pTheme->GetColour(TC_Panel);
+	sColours.sBackground = pTheme->GetColour(TC_DockIsland);
 	mpReport->SetColours(&sColours);
 	mpReport->GetBody()->SetInsets(0, PERSON_PANE_INSET, PERSON_PANE_INSET, PERSON_PANE_INSET);
 	mpReport->SetAlignment(CSH_Stretch, CSV_Stretch);
