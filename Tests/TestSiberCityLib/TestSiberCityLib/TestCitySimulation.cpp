@@ -91,6 +91,58 @@ void CountStepsFrom(CFootPaths* pcPaths, SInt32Vec2 sFrom, CArrayTemplate<int32>
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountWalkable(CFootPaths* pcPaths)
+{
+	int32	iWalkable;
+	int32	x;
+	int32	y;
+
+	iWalkable = 0;
+	for (y = 0; y < TEST_CITY_DEPTH; y++)
+	{
+		for (x = 0; x < TEST_CITY_WIDTH; x++)
+		{
+			iWalkable += pcPaths->IsWalkable(x, y) ? 1 : 0;
+		}
+	}
+	return iWalkable;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What can't be walked to from the rest is dropped, and nothing else is: a
+// second look finds no more.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPathsJoined(void)
+{
+	CCityMaker	cMaker;
+	CFootPaths	cPaths;
+	size		uiDropped;
+	int32		iBefore;
+	int32		iAfter;
+
+	cMaker.Init();
+	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
+	cPaths.Init();
+	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	iBefore = CountWalkable(&cPaths);
+	uiDropped = cPaths.DropCutOff();
+	iAfter = CountWalkable(&cPaths);
+	AssertTrue(uiDropped > 0);
+	AssertSize((size)(iBefore - iAfter), uiDropped);
+	AssertTrue(iAfter > iBefore * 8 / 10);
+	AssertSize(0, cPaths.DropCutOff());
+	cPaths.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Ways are as short as they can be, every step is to the game cell beside
 // the last and can be walked on, and there's none where there's none.
 //
@@ -673,6 +725,7 @@ void TestCitySimulation(void)
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
+	TestPathsJoined();
 	TestFootPathsWays();
 	TestFootPathsSpots();
 	TestSimulationDay();

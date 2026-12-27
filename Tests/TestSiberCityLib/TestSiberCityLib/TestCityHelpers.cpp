@@ -267,13 +267,15 @@ bool DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whatever of a street isn't joined to the rest is still walked on.
+// The ways that a simulation walks: what isn't joined to the rest is no part
+// of them.
 //
 //////////////////////////////////////////////////////////////////////////
 void InitTestPaths(CFootPaths* pcPaths, CCityMaker* pcMaker)
 {
 	pcPaths->Init();
 	pcPaths->Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	pcPaths->DropCutOff();
 }
 
 

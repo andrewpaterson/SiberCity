@@ -666,8 +666,7 @@ void TestGroundKept(CCityMaker* pcMaker)
 	int32		i;
 	bool		bVaried;
 
-	cPaths.Init();
-	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
+	InitTestPaths(&cPaths, pcMaker);
 	iWrong = 0;
 	iVaried = 0;
 	iBlocked = 0;
