@@ -2411,7 +2411,7 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 		Block(uiWho, uiBy);
 	}
 	else if ((psPassing->uiHeld >= (psPassing->bCrowd ? SQUEEZE_CROWD : SQUEEZE_WALKER)) || ((psPassing->uiHeld >= SQUEEZE_STANDER) && (psPassing->uiHeldBy != PASS_NONE) &&
-		!mcPassing.IsWalker(psPassing->uiHeldBy)))
+		(!mcPassing.IsWalker(psPassing->uiHeldBy) || Get(psPassing->uiHeldBy)->bStill)))
 	{
 		mcPassing.Squeeze(psPassing);
 	}

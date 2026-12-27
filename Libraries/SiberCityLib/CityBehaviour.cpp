@@ -85,7 +85,10 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	masCompany.Init();
 	mcTroubles.Init();
 	masOnlookers.Init();
+	masTalks.Init();
+	masInvites.Init();
 	muiTicks = 0;
+	muiMinuteAt = 0;
 	masMoods.Init();
 	masQuarrels.Init();
 	mcLayers.Init();
@@ -129,7 +132,10 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SCompany>, masCompany);
 	U_Unknown(CCityTroubles, mcTroubles);
 	U_Unknown(CArrayTemplate<SOnlooker>, masOnlookers);
+	U_Unknown(CArrayTemplate<STalk>, masTalks);
+	U_Unknown(CArrayTemplate<SInvite>, masInvites);
 	U_UInt32(muiTicks);
+	U_UInt32(muiMinuteAt);
 	U_Unknown(CArrayTemplate<SCityMood>, masMoods);
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masQuarrels);
 	U_Unknown(CCityLayers, mcLayers);
@@ -170,6 +176,8 @@ void CCityBehaviour::Free(void)
 	masQuarrels.Kill();
 	masMoods.Kill();
 	masCompany.Kill();
+	masInvites.Kill();
+	masTalks.Kill();
 	masOnlookers.Kill();
 	mcTroubles.Kill();
 	mcSeatSteps.Kill();
@@ -209,7 +217,10 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	masCompany.Init();
 	mcTroubles.Init();
 	masOnlookers.Init();
+	masTalks.Init();
+	masInvites.Init();
 	muiTicks = 0;
+	muiMinuteAt = 0;
 	masMoods.Init();
 	masQuarrels.Init();
 	mcLayers.Init();
@@ -276,6 +287,10 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
 	masOnlookers.ReInit();
 	masOnlookers.AddNum(NumWhos());
+	masTalks.ReInit();
+	masTalks.AddNum(NumWhos());
+	masInvites.ReInit();
+	masInvites.AddNum(NumWhos());
 	TellPaths();
 	masQuarrels.ReInit();
 	masMoods.ReInit();
@@ -285,6 +300,8 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 		GetMood(uiWho)->Init();
 		masCompany.Add(&sCompany);
 		GetOnlooker(uiWho)->Init();
+		GetTalk(uiWho)->Init();
+		GetInvite(uiWho)->Init();
 	}
 }
 
@@ -521,7 +538,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			}
 			else if ((GetCreature(uiWho)->uiAge == CAG_Child) && (psSpot->uiTask == PTA_PlayOnFloor))
 			{
-				mpOffers->Get(psSpot->uiOffer)->uiRole = (uint8)(uiMember + 1);
+				mpOffers->Get(psSpot->uiOffer)->uiRole = 0;		//Any child of theirs.
 			}
 		}
 	}
@@ -1235,6 +1252,7 @@ void CCityBehaviour::Tick(void)
 	mpStepper->Tick(this);
 	if (uiMinute != muiMinute)
 	{
+		muiMinuteAt = muiTicks;
 		FindLying();
 	}
 	if (muiTicks % STANDERS_TICKS == 0)
@@ -1390,6 +1408,7 @@ void CCityBehaviour::TakeTurn(uint16 uiWho)
 	}
 	CPersonWorld::TakeTurn(uiWho);
 	Follow(uiWho);
+	AskAlong(uiWho);
 }
 
 
@@ -1539,8 +1558,8 @@ SPlace CCityBehaviour::FindInQueue(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where they stand while they're at what they do.  Mostly that's where it's done.  Somebody who only stands about has a place of
-// their own, not where another is and not in front of what others use, and some of them go over to a wall that's near.
+// Where they stand while they're at what they do.  Mostly that's where it's done.  Somebody who only stands about or is with
+// another has a place of their own, not where another is and not in front of what others use, and some of them go over to a wall that's near.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityBehaviour::FindStanding(uint16 uiWho)
@@ -1554,6 +1573,7 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	int32				iFar;
 	uint8				uiSide;
 	bool				bIdle;
+	bool				bCompany;
 	bool				bMine;
 
 	sPlace = GetPlace(uiWho);
@@ -1589,7 +1609,8 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	{
 		return sPlace;
 	}
-	if (bIdle && mcStanding.FindFree(uiWho, sPlace, &sMine) && mcStanding.Take(uiWho, sMine))
+	bCompany = (psStep != NULL) && (IsVisitTask(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE));
+	if ((bIdle || bCompany) && mcStanding.FindFree(uiWho, sPlace, &sMine) && mcStanding.Take(uiWho, sMine))
 	{
 		return sMine;
 	}
@@ -1801,7 +1822,7 @@ void CCityBehaviour::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest,
 	for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Seat, uiSpot))
 	{
 		psSpot = msParts.pcHomes->GetSpot(uiSpot);
-		uiFar = (uint16)(msParts.pcWays->GetFar(GetPlace(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + muiNow / 90) & 7) * 3));
+		uiFar = (uint16)(msParts.pcWays->GetFar(GetSeatSide(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + muiNow / 90) & 7) * 3));
 		if ((uiFar < *puiNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
 		{
 			*puiNearest = uiFar;
@@ -2012,6 +2033,9 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return FindBesideThem(uiWho, psAt);
 	case PAT_Seat:
 		return FindSeat(uiWho, psAt);
+	case PAT_SeatByThem:
+		FindSeatByThem(uiWho, psAt);
+		return true;
 	case PAT_Round:
 		FindRound(uiWho, psAt);
 		return true;
@@ -2527,6 +2551,10 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 		psDest->uiFacing = psSpot->uiBodyFacing;
 		psDest->ePose = psDest->bBaby ? PO_Lying : GetPoseOf(uiPose);
 		psDest->bInside = psSpot->uiProp == PR_SleepingPods;
+		if ((uiLegs == CPO_Sitting) && ShowTalk(uiWho, &uiPose, psDest))
+		{
+			psDest->ePose = GetPoseOf(uiPose);
+		}
 		return true;
 	}
 	if (uiLegs == CPO_Sitting)
@@ -2545,7 +2573,10 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 	{
 		ShowStanding(uiWho, psStep, bAtSpot, &uiPose, psDest);
 	}
-	FaceThem(uiWho, &psDest->uiFacing);
+	if (!ShowTalk(uiWho, &uiPose, psDest))
+	{
+		FaceThem(uiWho, &psDest->uiFacing);
+	}
 	psDest->ePose = GetPoseOf(uiPose);
 	return true;
 }
@@ -2701,6 +2732,11 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SRep
 	pszDest->Append((IsGoing(uiWho) && mcWalkers.IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
 	AppendWaiting(pszDest, uiWho);
 	AppendOnlook(pszDest, uiWho);
+	if (IsTalking(uiWho) && !IsWith(uiWho, GetTalk(uiWho)->uiWith))
+	{
+		pszDest->Append(", talking to ");
+		AppendName(pszDest, GetTalk(uiWho)->uiWith, pasLinks);
+	}
 	switch (psWant->sReason.uiLevel)
 	{
 	case BL_Reaction:
@@ -2724,7 +2760,7 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SRep
 		}
 		return;
 	case BL_Tie:
-		pszDest->Append(", for ");
+		pszDest->Append(((psWant->uiTask == PTA_SeeToBed) || IsVisitTask(psWant->uiTask)) ? ": " : (((GetInvite(uiWho)->uiTask == psWant->uiTask) || (psWant->uiTask == PTA_PlayWith)) ? ", with " : ", for "));
 		break;
 	default:
 		return;

@@ -39,6 +39,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define OUTING_MINUTES	120		//They don't set out for fun when they're due somewhere sooner than this.
 #define TOGETHER_TICKS	8		//Between looks for who could walk together.
 #define ONLOOK_TICKS	4		//Between looks at who's arguing or fighting.
+#define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
+#define TALK_LOOKS		32		//and for who has somebody to talk to where they are.
 
 
 //What the people of a city live among.  All of it outlives them.
@@ -169,6 +171,32 @@ struct SOnlooker
 };
 
 
+//Whom somebody's talking to.  It isn't saved.
+struct STalk
+{
+	uint16	uiWith;		//Or BEHAVIOUR_NONE.
+	uint32	uiFrom;		//The tick that they began,
+	uint32	uiUntil;	//the one that they've said it all by,
+	uint32	uiNext;		//and the first that they'd talk to somebody again.
+	bool	bStreet;	//They stopped on their way for it.
+
+	void	Init(void);
+};
+
+
+//What somebody's been asked along for.  It isn't saved: whoever's at it already goes on with it.
+struct SInvite
+{
+	uint16	uiBy;
+	uint16	uiTask;		//BEHAVIOUR_NONE if they haven't.
+	uint16	uiShop;		//The area, or BEHAVIOUR_NONE at home.
+	uint16	uiUntil;	//The minute that they don't mean to any more,
+	bool	bBegun;		//unless they've begun.
+
+	void	Init(void);
+};
+
+
 //Two who stand before each other, and who'll give way.
 struct SCityQuarrel
 {
@@ -197,7 +225,10 @@ protected:
 	CArrayTemplate<SCompany>		masCompany;		//By person.
 	CCityTroubles					mcTroubles;
 	CArrayTemplate<SOnlooker>		masOnlookers;	//By person.
+	CArrayTemplate<STalk>			masTalks;		//The same.
+	CArrayTemplate<SInvite>			masInvites;		//The same.
 	uint32						muiTicks;
+	uint32						muiMinuteAt;	//The tick that this minute began at.
 	CArrayTemplate<SCityMood>		masMoods;		//By who they are.
 	CArrayTemplate<SCityQuarrel>	masQuarrels;
 	CCityLayers						mcLayers;
@@ -237,6 +268,9 @@ public:
 	CCityLayers*		GetLayers(void);
 	CCityTroubles*		GetTroubles(void);
 	SOnlooker*			GetOnlooker(uint16 uiWho);
+	STalk*				GetTalk(uint16 uiWho);
+	bool				IsTalking(uint16 uiWho);
+	SInvite*			GetInvite(uint16 uiWho);
 	bool				IsRoomLit(uint16 uiRoom);
 	void				PutInRecords(void);
 	SPersonWear*		GetLook(uint16 uiWho);
@@ -268,6 +302,8 @@ public:
 	bool				DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
 	uint32				FindOffer(uint16 uiWho, uint16 uiTask) override;
 	uint16				FindCompanion(uint16 uiWho) override;
+	bool				CanSeekOut(uint16 uiWho, uint16 uiOther) override;
+	void				FindWant(uint16 uiWho, SWant* psWant) override;
 	uint16				GetWashPrice(uint16 uiWho) override;
 	bool				IsOpen(uint16 uiShop, uint8 uiService);
 	uint16				FindVictim(uint16 uiWho) override;
@@ -353,6 +389,7 @@ protected:
 	void				PassWaiting(void);
 	uint16				GetPatience(uint16 uiWho);
 	bool				IsLastInLine(uint16 uiWho);
+	bool				IsInTheWay(uint16 uiWho);
 	void				GiveUpWaiting(uint16 uiWho);
 	void				PassJam(uint16 uiWho);
 	bool				IsPastJam(uint16 uiWho, SPlace sPlace);
@@ -372,13 +409,40 @@ protected:
 	void				PassOnlooker(uint16 uiWho);
 	void				WatchTrouble(uint16 uiWho, SCityTrouble* psTrouble);
 	void				KeepOffTrouble(uint16 uiWho, SCityTrouble* psTrouble);
-	bool				StandStill(uint16 uiWho, SCityTrouble* psTrouble);
+	bool				IsClearToStand(uint16 uiWho);
+	bool				StandStill(uint16 uiWho, SInt32Vec3 sLookAt);
 	void				EndOnlook(uint16 uiWho);
 	bool				FindTroubleSide(uint16 uiWho, uint8* puiFacing);
 	uint8				FindShuns(uint16 uiWho);
 	void				TellPaths(void);
 	bool				IsDark(void);
 	void				AppendOnlook(CChars* pszDest, uint16 uiWho);
+	void				PassTalks(void);
+	void				AskAlong(uint16 uiWho);
+	bool				Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
+	bool				IsFreeToAsk(uint16 uiWho);
+	bool				IsInviteOver(uint16 uiWho);
+	SPlace				GetSeatSide(uint16 uiWho);
+	bool				FindInvited(uint16 uiWho, SWant* psWant);
+	void				FindVisit(uint16 uiWho, SWant* psWant);
+	void				FindFamily(uint16 uiWho, SWant* psWant);
+	void				FindPlay(uint16 uiWho, SWant* psWant);
+	bool				IsSeenTo(uint16 uiWho, uint16 uiChild);
+	bool				IsVisitTask(uint16 uiTask);
+	int32				GetTalkative(uint16 uiWho);
+	bool				CanStopToTalk(uint16 uiWho);
+	void				MeetInStreet(uint16 uiWho);
+	bool				IsAtEase(uint16 uiWho);
+	bool				IsBesideToTalk(uint16 uiWho, uint16 uiOther);
+	void				TalkBeside(uint16 uiWho);
+	void				BeginTalk(uint16 uiWho, uint16 uiOther, uint32 uiTicks, bool bStreet);
+	void				PassTalk(uint16 uiWho);
+	void				StayFor(uint16 uiWho, uint16 uiGuest);
+	void				FindSeatByThem(uint16 uiWho, SStepAt* psAt);
+	void				EndTalk(uint16 uiWho);
+	bool				IsWith(uint16 uiWho, uint16 uiOther);
+	bool				ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
+	void				FaceSide(SInt32Vec3 sFrom, SInt32Vec3 sTo, uint8* puiFacing);
 	uint16				FindCompany(uint16 uiWho);
 	void				PassCustomers(void);
 	void				PassSmokes(void);

@@ -322,6 +322,10 @@ void CCityBehaviour::ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psD
 {
 	uint32	uiStood;
 
+	if (ShowTalk(uiWho, puiPose, psDest))
+	{
+		return;
+	}
 	uiStood = mcWalkers.Get(uiWho)->uiStood;
 	if ((uiStood < HABIT_AFTER) || (mcWalkers.Get(uiWho)->sPassing.uiState != PS_None) || mcWalkers.IsBeside(uiWho))
 	{
@@ -357,7 +361,7 @@ void CCityBehaviour::ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bA
 	bool		bSmokes;
 
 	bIdle = IsIdle(uiWho, psStep, *puiPose);
-	uiStood = (psStep != NULL) ? (uint32)Greater((int32)GetMinutesAt(uiWho) * TICKS_IN_MINUTE, (int32)mcStanding.GetStood(uiWho)) : STOOD_UNKNOWN;
+	uiStood = (psStep != NULL) ? (uint32)Greater((int32)GetMinutesAt(uiWho) * TICKS_IN_MINUTE + (int32)(muiTicks - muiMinuteAt), (int32)mcStanding.GetStood(uiWho)) : STOOD_UNKNOWN;
 	bSmokes = (psStep != NULL) && (mpSteps->Get(uiWho)->sWant.uiTask == PTA_Smoke) && (psStep->uiAct == TA_Do);
 	bSmokes = bSmokes || (bIdle && (psDest->eCarried == TH_None) && IsSmokingNow(uiWho, uiStood));
 	if (bIdle && IsWithoutCustomers(uiWho))

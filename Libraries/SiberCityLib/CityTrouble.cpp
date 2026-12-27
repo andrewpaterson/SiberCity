@@ -178,7 +178,7 @@ bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 		return true;
 	}
 	sFine = GetPlaceFine(psAt->sPlace);
-	for (i = 0; i < CS_Max; i++)
+	for (i = 0; i < CS_Max * 2; i++)
 	{
 		sBeside.Init(sFine.x + aaiBeside[(uiWho + i) & 3][0] * BESIDE_FAR, sFine.y + aaiBeside[(uiWho + i) & 3][1] * BESIDE_FAR);
 		if ((sBeside.x < 0) || (sBeside.y < 0))
@@ -186,6 +186,10 @@ bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 			continue;
 		}
 		sPlace = MakeCityPlace(sBeside, iStorey);
+		if ((i < CS_Max) && !mcStanding.IsFreeOfOthers(uiWho, sPlace))
+		{
+			continue;		//Only if there's nowhere else.
+		}
 		if ((msParts.pcWays->GetRoomAt(sPlace) == msParts.pcWays->GetRoomAt(psAt->sPlace)) && (msParts.pcWays->CanStand(sPlace) || msParts.pcPaths->IsWalkable(sBeside.x / PATTERN_SIZE, sBeside.y / PATTERN_SIZE)))
 		{
 			psAt->sPlace = sPlace;

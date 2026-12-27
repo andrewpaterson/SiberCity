@@ -1,5 +1,5 @@
 Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 7
-Next: step 8, talk, doing things together, visits, outdoors and families
+Next: the rest of step 8, which is the outdoors, and then the hunger under step 8's "Found on the way"
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -281,6 +281,39 @@ Step 8: talk and company (Part 4)
 ---------------------------------
 Talk; doing things together; visits; outdoors; families. Two people who talk need places side by side, which step 4
 gives them. It's to be worked out in detail when it's reached.
+
+It's built in two parts, and how each goes is mine (Claude, 2026-12-27).
+1. Talk, company, visits and families:
+   - Two who like each other and meet on their way, with time to spare, may stop out of the way for 5 to 15 seconds and
+     talk.  Others talk where they sit or stand.  How often goes by how lively the less talkative of the two is.
+   - Whoever somebody comes to be with now stays in for them and answers, and they sit down together where there's a
+     seat.  Nobody's sought out who's at work, on their way, in bed or in the bathroom.
+   - A visit to a friend at home lasts about 45 minutes, between 10:00 and 21:00, if both have the time.
+   - Whoever cooks, goes to the television or sets out for a bar or the like asks those at home and friends who are
+     near and only idling.  They have a place of their own in the same shop, and sit by whoever asked.
+   - Children play on the floor at home, with each other or with a parent, and one under 9 is put to bed.
+2. Outdoors: benches, strolls, and children playing outside near home.
+
+Built 2026-12-27, the first part: CityTalk.cpp and CityInvites.cpp, both CCityBehaviour's, and five tasks in
+ProceduralLib's PersonTasks.  TestCityTalk and TestCityInvites have it.  How it came out in the small test city:
+- From 18:00 to 22:00 there are about 10 talks at a time, and some 45 in those four hours are between two who met on
+  their way.
+- From 17:00 to 22:00 77 visits begin, of 53 minutes on average, and 27 go to a meal that another cooks.  Children at
+  home are bored a third as often as before.
+- Going out along with somebody is still seldom, 34 times in those hours and 16 of them with friends: about half of those who are asked can't come, as
+  whoever asked has the last place there.
+- Loneliness is hardly less (about 400 people at a time in the evening): most who are lonely have nobody they like who's
+  free just then.
+- People are at work or school as much as before: 57.0%, 60.4% and 54.1% on three mornings, from 55.4%, 61.5% and 53.7%.
+
+Found on the way:
+- Babies were left at home by themselves on about one working day in seven in the library's test town, as work or
+  another child's school came first.  Mended: a baby comes before both.
+- People who only stand about turned their heads back and forth now and then, as how long they'd stood jumped once a
+  minute.  Mended.
+- Hunger isn't kept up with, and wasn't before this step either (the graphics session noticed): from the second morning
+  on 6% to 17% of people are very hungry.  Most are on their way to eat, some for an hour or more, or went to bed
+  hungry.  Not mended yet: it comes after the outdoors.
 
 Step 9: neat pod rooms, and more homes for two (Part 2)
 -------------------------------------------------------

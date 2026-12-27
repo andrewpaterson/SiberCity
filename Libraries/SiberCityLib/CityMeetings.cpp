@@ -42,6 +42,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define MOOD_LASTS				80		//Ticks after it's over that clicking on them still tells of it.
 #define FEAR_LASTS				600
 #define WAITING_TICKS			20		//Between looks at who's behind others: a second.
+#define IN_THE_WAY				50		//Ticks that somebody's held up for.
 #define PATIENCE_LEAST			3		//Seconds that the hot-tempered wait,
 #define PATIENCE_LIVELY			5		//that the lively and those in a hurry do,
 #define PATIENCE_MOST_HAVE		9
@@ -123,6 +124,10 @@ void CCityBehaviour::PassMoods(void)
 	if (muiTicks % ONLOOK_TICKS == 0)
 	{
 		PassOnlookers();
+	}
+	if (muiTicks % TALK_TICKS == 0)
+	{
+		PassTalks();
 	}
 	PassQuarrels();
 	for (ui = 0; ui < mcWalkers.NumBlocked(); ui++)
@@ -388,6 +393,28 @@ bool CCityBehaviour::IsLastInLine(uint16 uiWho)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody's been held up by them for longer than it takes to get by whoever only stands there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsInTheWay(uint16 uiWho)
+{
+	SPassing*	psPassing;
+	size		ui;
+
+	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
+	{
+		psPassing = &mcWalkers.Get(mcWalkers.GetWalking(ui))->sPassing;
+		if ((psPassing->uiHeldBy == uiWho) && (psPassing->uiHeld >= IN_THE_WAY))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 

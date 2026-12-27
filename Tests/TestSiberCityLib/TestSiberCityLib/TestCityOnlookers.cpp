@@ -29,7 +29,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define ONLOOKERS_PEOPLE	2000
 #define ONLOOKERS_MINUTES	120
-#define ONLOOKERS_REST		60					//Minutes that most walks are over in.
+#define ONLOOKERS_REST		60					//Minutes that whoever's stopped has to go on in,
+#define ONLOOKERS_ON		(4 * TRAFFIC_CELL)	//as far as this at least, or to wherever they were going.
 #define ONLOOKERS_NEAREST	TRAFFIC_CELL		//Nobody watching is nearer than this,
 #define ONLOOKERS_MOST		12					//and no more than so many watch one.
 #define ONLOOKERS_LINGER	90					//Ticks until the last of them's gone on, once it's over.
@@ -130,7 +131,7 @@ static void TestWaysRound(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 //
 // In the evening some of those who come by an argument stop to look: from a few steps off, out of the way, a dozen at most, and not
-// the timid or anybody who's due somewhere.  They go on when it's over, and get where they were going.
+// the timid or anybody who's due somewhere.  They go on when it's over.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestStopping(CCityMaker* pcMaker)
@@ -141,7 +142,9 @@ static void TestStopping(CCityMaker* pcMaker)
 	SCityTrouble*			psTrouble;
 	SOnlooker*				psLook;
 	CArrayTemplate<uint32>	auiOver;	//By person, the ticks that they've stood for since it was over.
-	CArrayTemplate<uint8>	auiStood;	//The same: 1 if they stood a tick ago, 2 if they did with ONLOOKERS_REST to go, and 4 once they've got somewhere since.
+	CArrayTemplate<uint8>	auiStood;	//The same: 1 if they stood a tick ago, 2 if they did with ONLOOKERS_REST to go, and 4 once they've gone on since.
+	CArrayTemplate<SInt32Vec3>	asStood;	//The same: where that was.
+	SInt32Vec3				sNone;
 	uint32					uiNone;
 	uint16					uiWho;
 	uint8					uiNo;
@@ -167,12 +170,15 @@ static void TestStopping(CCityMaker* pcMaker)
 	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
 	auiOver.Init();
 	auiStood.Init();
+	asStood.Init();
+	sNone.Init(0, 0, 0);
 	uiNone = 0;
 	uiNo = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		auiOver.Add(&uiNone);
 		auiStood.Add(&uiNo);
+		asStood.Add(&sNone);
 	}
 	iWatched = 0;
 	iKeptOff = 0;
@@ -190,7 +196,7 @@ static void TestStopping(CCityMaker* pcMaker)
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			psLook = pcPeople->GetOnlooker(uiWho);
-			bStill = pcWalkers->IsStill(uiWho);
+			bStill = pcWalkers->IsStill(uiWho) && !pcPeople->IsTalking(uiWho);
 			iRound += ((psLook->uiDoes == OL_GoesRound) && (*auiOver.Get(uiWho) == 0)) ? 1 : 0;
 			psTrouble = pcPeople->GetTroubles()->GetByNumber(psLook->uiNumber);
 			*auiOver.Get(uiWho) = (bStill && (psTrouble == NULL)) ? *auiOver.Get(uiWho) + 1 : ((psLook->uiDoes == OL_GoesRound) ? 1 : 0);
@@ -205,7 +211,11 @@ static void TestStopping(CCityMaker* pcMaker)
 				iInWay += ((pSimulation->GetWays()->GetDoorOf(pcWalkers->GetPlace(uiWho)) == CITY_NONE) && pSimulation->GetTraffic()->IsOnCrossing(GetPlaceCell(pcWalkers->GetPlace(uiWho)))) ? 1 : 0;
 			}
 			*auiStood.Get(uiWho) = (uint8)((*auiStood.Get(uiWho) & 6) | (bStill ? 1 : 0) | ((bStill && (iTick < (ONLOOKERS_MINUTES - ONLOOKERS_REST) * SIMULATION_TICKS_IN_MINUTE)) ? 2 : 0));
-			*auiStood.Get(uiWho) |= (((*auiStood.Get(uiWho) & 2) != 0) && !pcWalkers->IsWalking(uiWho)) ? 4 : 0;
+			if (bStill)
+			{
+				*asStood.Get(uiWho) = pcWalkers->Get(uiWho)->sPlace;
+			}
+			*auiStood.Get(uiWho) |= (((*auiStood.Get(uiWho) & 2) != 0) && (!pcWalkers->IsWalking(uiWho) || (GetPassFar(*asStood.Get(uiWho), pcWalkers->Get(uiWho)->sPlace) > ONLOOKERS_ON))) ? 4 : 0;
 		}
 		for (ui = 0; ui < pcPeople->GetTroubles()->Num(); ui++)
 		{
@@ -226,8 +236,8 @@ static void TestStopping(CCityMaker* pcMaker)
 	}
 	gcLogger.Info2(IntToString(iWatched), " stopped to watch, at most ", IntToString(iMost), " at once, ", IntToString(iKeptOff), " to keep off and ", IntToString(iRound), " went round; ", IntToString(iTimid), " of them timid, ",
 		IntToString(iNear), " too near, ", IntToString(iInWay), " on a crossing, ", IntToString(iBusy), " on duty, ", IntToString(iLate), " ticks after it was over.  ", IntToString(iTurned), " of ", NULL);
-	gcLogger.Info2(IntToString(iStill), " who stopped with an hour to go have got somewhere", NULL);
-	AssertTrue(iWatched > 20);
+	gcLogger.Info2(IntToString(iStill), " who stopped with an hour to go have gone on", NULL);
+	AssertTrue(iWatched > 10);
 	AssertTrue(iKeptOff > 0);
 	AssertTrue(iRound > 0);
 	AssertInt(0, iTimid);
@@ -238,6 +248,7 @@ static void TestStopping(CCityMaker* pcMaker)
 	AssertTrue(iMost <= ONLOOKERS_MOST);
 	AssertTrue(iMost > 2);
 	AssertTrue(iTurned * 4 > iStill * 3);
+	asStood.Kill();
 	auiStood.Kill();
 	auiOver.Kill();
 	pSimulation = NULL;

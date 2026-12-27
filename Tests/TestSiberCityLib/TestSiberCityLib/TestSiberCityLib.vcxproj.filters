@@ -105,6 +105,12 @@
     <ClCompile Include="TestCityPassing.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityInvites.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCityTalk.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityOnlookers.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

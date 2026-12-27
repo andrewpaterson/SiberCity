@@ -147,6 +147,10 @@ static bool IsWaiting(CCityBehaviour* pcPeople, uint16 uiWho, SPersonShown* psSh
 {
 	uint16	uiTask;
 
+	if (pcPeople->IsTalking(uiWho))
+	{
+		return false;
+	}
 	if (pcPeople->GetWalkers()->IsWalking(uiWho))
 	{
 		return pcPeople->GetWalkers()->IsAtStop(uiWho) && pcPeople->GetWalkers()->IsSeen(uiWho) && (pcPeople->GetWalkers()->Get(uiWho)->uiStood >= 2);

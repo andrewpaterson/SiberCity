@@ -76,7 +76,7 @@ void CCityBehaviour::PassOnlookers(void)
 		{
 			PassOnlooker(uiWho);
 		}
-		else if (mcTroubles.Num() > 0)
+		else if ((mcTroubles.Num() > 0) && !IsTalking(uiWho))
 		{
 			NoticeTrouble(uiWho);
 		}
@@ -295,7 +295,7 @@ void CCityBehaviour::PassOnlooker(uint16 uiWho)
 	psLook = GetOnlooker(uiWho);
 	psTrouble = mcTroubles.GetByNumber(psLook->uiNumber);
 	bStill = mcWalkers.IsStill(uiWho);
-	if ((!bStill && (psTrouble == NULL)) || !psLook->sGoal.Is(mcWalkers.Get(uiWho)->sGoal) || (bStill && (IsHurried(uiWho) || !IsLastInLine(uiWho))))
+	if ((!bStill && (psTrouble == NULL)) || !psLook->sGoal.Is(mcWalkers.Get(uiWho)->sGoal) || (bStill && (IsHurried(uiWho) || IsInTheWay(uiWho))))
 	{
 		EndOnlook(uiWho);
 		return;
@@ -351,7 +351,7 @@ void CCityBehaviour::WatchTrouble(uint16 uiWho, SCityTrouble* psTrouble)
 		return;
 	}
 	iMost = (psTrouble->uiKind == CTR_Chase) ? TROUBLE_SEEN_FAR : (WATCH_NEAR + (int32)(HashMix32(uiWho * 11u + psTrouble->uiNumber) % (WATCH_FAR - WATCH_NEAR)));
-	if ((iFar >= WATCH_NEAR) && (iFar <= iMost) && StandStill(uiWho, psTrouble))
+	if ((iFar >= WATCH_NEAR) && (iFar <= iMost) && StandStill(uiWho, psTrouble->sMiddle))
 	{
 		psTrouble->uiWatching++;
 	}
@@ -395,7 +395,7 @@ void CCityBehaviour::KeepOffTrouble(uint16 uiWho, SCityTrouble* psTrouble)
 		EndOnlook(uiWho);		//They hurry by.
 		return;
 	}
-	StandStill(uiWho, psTrouble);
+	StandStill(uiWho, psTrouble->sMiddle);
 }
 
 
@@ -404,18 +404,29 @@ void CCityBehaviour::KeepOffTrouble(uint16 uiWho, SCityTrouble* psTrouble)
 // If they're in nobody's way there.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::StandStill(uint16 uiWho, SCityTrouble* psTrouble)
+bool CCityBehaviour::StandStill(uint16 uiWho, SInt32Vec3 sLookAt)
 {
-	SPlace	sPlace;
-
-	sPlace = mcWalkers.GetPlace(uiWho);
-	if ((mcWalkers.Get(uiWho)->sPassing.uiState != PS_None) || mcWalkers.IsOnStair(uiWho) || !mcStanding.IsOutOfTheWay(sPlace, msParts.pcWays->GetRoomAt(sPlace)) || !IsLastInLine(uiWho))
+	if (!IsClearToStand(uiWho))
 	{
 		return false;
 	}
 	mcWalkers.SetStill(uiWho, true);
-	mcWalkers.FaceWhat(uiWho, psTrouble->sMiddle);
+	mcWalkers.FaceWhat(uiWho, sLookAt);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Out of doors or in a room, out of everybody's way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsClearToStand(uint16 uiWho)
+{
+	SPlace	sPlace;
+
+	sPlace = mcWalkers.GetPlace(uiWho);
+	return (mcWalkers.Get(uiWho)->sPassing.uiState == PS_None) && !mcWalkers.IsOnStair(uiWho) && mcStanding.IsOutOfTheWay(sPlace, msParts.pcWays->GetRoomAt(sPlace)) && IsLastInLine(uiWho);
 }
 
 
@@ -451,14 +462,7 @@ bool CCityBehaviour::FindTroubleSide(uint16 uiWho, uint8* puiFacing)
 	{
 		return false;
 	}
-	if (abs(psTrouble->sMiddle.x - sFeet.x) > abs(psTrouble->sMiddle.y - sFeet.y))
-	{
-		*puiFacing = (uint8)((psTrouble->sMiddle.x > sFeet.x) ? CS_East : CS_West);
-	}
-	else
-	{
-		*puiFacing = (uint8)((psTrouble->sMiddle.y > sFeet.y) ? CS_South : CS_North);
-	}
+	FaceSide(sFeet, psTrouble->sMiddle, puiFacing);
 	return true;
 }
 
@@ -517,7 +521,7 @@ void CCityBehaviour::AppendOnlook(CChars* pszDest, uint16 uiWho)
 	SOnlooker*			psLook;
 
 	psLook = GetOnlooker(uiWho);
-	if (!mcWalkers.IsWalking(uiWho) || ((psLook->uiDoes != OL_GoesRound) && !mcWalkers.IsStill(uiWho)))
+	if (!mcWalkers.IsWalking(uiWho) || (psLook->uiDoes == OL_Nothing) || ((psLook->uiDoes != OL_GoesRound) && !mcWalkers.IsStill(uiWho)))
 	{
 		return;
 	}
