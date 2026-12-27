@@ -51,6 +51,7 @@ void CBusLines::Init(void)
 	masLines.Init();
 	mauiWays.Init();
 	masRuns.Init();
+	masLineRuns.Init();
 	masPossible.Init();
 	mauiNodes.Init();
 	maiCosts.Init();
@@ -70,6 +71,7 @@ void CBusLines::Kill(void)
 	maiCosts.Kill();
 	mauiNodes.Kill();
 	masPossible.Kill();
+	masLineRuns.Kill();
 	masRuns.Kill();
 	mauiWays.Kill();
 	masLines.Kill();
@@ -193,7 +195,7 @@ void CBusLines::Plan(CCityLayout* pcLayout, CRoadGraph* pcRoads)
 	PickLines();
 	for (ui = 0; ui < masLines.NumElements(); ui++)
 	{
-		AddRuns(masLines.Get(ui));
+		AddRuns(ui);
 	}
 	mauiQueue.ReInit();
 	mauiBefore.ReInit();
@@ -361,6 +363,7 @@ void CBusLines::PickLines(void)
 	SLayoutLot*				psLot;
 	SBusWay*				psWay;
 	SBusWay*				psBest;
+	size					uiBest;
 	size					uiLots;
 	size					ui;
 	size					uiLot;
@@ -391,6 +394,7 @@ void CBusLines::PickLines(void)
 	for (i = 0; i < iLines; i++)
 	{
 		psBest = NULL;
+		uiBest = 0;
 		iBest = 0;
 		for (ui = 0; ui < masPossible.NumElements(); ui++)
 		{
@@ -409,6 +413,7 @@ void CBusLines::PickLines(void)
 			{
 				iBest = iWorth;
 				psBest = psWay;
+				uiBest = ui;
 			}
 		}
 		if (psBest == NULL)
@@ -420,7 +425,7 @@ void CBusLines::PickLines(void)
 		AddLine(psBest, true);
 		for (uiLot = 0; uiLot < uiLots; uiLot++)
 		{
-			*auiLines.Get(uiLot) += *auiNear.Get((size)(psBest - masPossible.Get(0)) * uiLots + uiLot);
+			*auiLines.Get(uiLot) += *auiNear.Get(uiBest * uiLots + uiLot);
 		}
 	}
 	auiLines.Kill();
@@ -454,16 +459,20 @@ void CBusLines::AddLine(SBusWay* psWay, bool bBack)
 // The roads it goes along, that another line may have too.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBusLines::AddRuns(SCityBusLine* psLine)
+void CBusLines::AddRuns(size uiLine)
 {
-	SBusRun*	psRun;
-	SCityNode*	psStart;
-	SCityNode*	psEnd;
-	uint16		uiStart;
-	uint16		uiNode;
-	int32		iSide;
-	int32		i;
+	SCityBusLine*	psLine;
+	SBusLineRun		sLineRun;
+	SBusRun*		psRun;
+	SCityNode*		psStart;
+	SCityNode*		psEnd;
+	uint16			uiStart;
+	uint16			uiNode;
+	int32			iSide;
+	int32			i;
 
+	psLine = masLines.Get(uiLine);
+	sLineRun.uiLine = uiLine;
 	uiStart = *mauiWays.Get(psLine->uiFirst);
 	for (i = 1; i < psLine->uiNodes; i++)
 	{
@@ -473,7 +482,9 @@ void CBusLines::AddRuns(SCityBusLine* psLine)
 			continue;
 		}
 		iSide = GetSideTo(uiStart, uiNode);
-		if (FindRun(uiStart, iSide) == masRuns.NumElements())
+		sLineRun.uiRun = FindRun(uiStart, iSide);
+		masLineRuns.Add(&sLineRun);
+		if (sLineRun.uiRun == masRuns.NumElements())
 		{
 			psStart = mpcRoads->GetNode(uiStart);
 			psEnd = mpcRoads->GetNode(uiNode);
@@ -577,8 +588,7 @@ void CBusLines::Finish(void)
 	SCityBusLine*			psLine;
 	SBusRun*				psRun;
 	size					ui;
-	uint16					uiStart;
-	uint16					uiNode;
+	size					uiLineRun;
 	uint16					uiStop;
 	int32					iFirst;
 	int32					i;
@@ -586,6 +596,7 @@ void CBusLines::Finish(void)
 	auiNodes.Init();
 	auiNodes.Copy(&mauiWays);
 	mauiWays.ReInit();
+	uiLineRun = 0;
 	for (ui = 0; ui < masLines.NumElements(); ui++)
 	{
 		psLine = masLines.Get(ui);
@@ -595,21 +606,14 @@ void CBusLines::Finish(void)
 		{
 			mauiWays.Add(auiNodes.Get((size)iFirst + i));
 		}
-		uiStart = *auiNodes.Get(iFirst);
-		for (i = 1; i < psLine->uiNodes; i++)
+		for (; (uiLineRun < masLineRuns.NumElements()) && (masLineRuns.Get(uiLineRun)->uiLine == ui); uiLineRun++)
 		{
-			uiNode = *auiNodes.Get((size)iFirst + i);
-			if (!IsMeeting(uiNode) && (i < psLine->uiNodes - 1))
-			{
-				continue;
-			}
-			psRun = masRuns.Get(FindRun(uiStart, GetSideTo(uiStart, uiNode)));
+			psRun = masRuns.Get(masLineRuns.Get(uiLineRun)->uiRun);
 			for (uiStop = psRun->uiFirst; uiStop < psRun->uiFirst + psRun->uiStops; uiStop++)
 			{
 				mauiWays.Add(&uiStop);
 				psLine->uiStops++;
 			}
-			uiStart = uiNode;
 		}
 	}
 	auiNodes.Kill();
@@ -638,7 +642,7 @@ bool CBusLines::IsAtStop(SInt32Vec2 sCell)
 		sKerb = GetSideStep(GetSideAfter(psStop->uiSide));
 		iBack = (psStop->uiX - sCell.x) * sStep.x + (psStop->uiY - sCell.y) * sStep.y;
 		iOut = (sCell.x - psStop->uiX) * sKerb.x + (sCell.y - psStop->uiY) * sKerb.y;
-		if (((iOut == 0) && (iBack >= -1) && (iBack <= 0)) || ((iOut == 1) && (iBack >= -1) && (iBack <= 3)))
+		if (((iOut == 0) || (iOut == 1)) && (iBack >= -STOP_AHEAD) && (iBack <= ((iOut == 0) ? 0 : STOP_BUS_LONG)))
 		{
 			return true;
 		}

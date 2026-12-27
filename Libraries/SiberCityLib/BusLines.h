@@ -34,6 +34,14 @@ struct SBusRun
 };
 
 
+//A run that a line goes along.  A line's are together, in the order it goes along them.
+struct SBusLineRun
+{
+	size		uiLine;
+	size		uiRun;
+};
+
+
 //A way right across the city that a line might go.
 struct SBusWay
 {
@@ -45,6 +53,8 @@ struct SBusWay
 
 
 #define BUS_LINES_MOST		8		//In a square kilometre.
+#define STOP_AHEAD			1		//Game cells that are a stop's in front of where people get on,
+#define STOP_BUS_LONG		3		//and beside the kerb behind it, where a bus stands.
 
 
 //The city's bus lines: each from one way out of the city to another, there and back, by the larger roads where it can.  Those
@@ -61,6 +71,7 @@ protected:
 	CArrayTemplate<SCityBusLine>	masLines;		//Every second is the way back of the one before it.
 	CArrayTemplate<uint16>			mauiWays;		//Each line's nodes, and then its stops.
 	CArrayTemplate<SBusRun>			masRuns;
+	CArrayTemplate<SBusLineRun>		masLineRuns;	//In the lines' order.
 
 	//Only while they're planned.
 	CArrayTemplate<SBusWay>			masPossible;
@@ -104,7 +115,7 @@ protected:
 	bool			IsNear(SBusWay* psWay, CInt32Rect* pcRect);
 	void			PickLines(void);
 	void			AddLine(SBusWay* psWay, bool bBack);
-	void			AddRuns(SCityBusLine* psLine);
+	void			AddRuns(size uiLine);
 	size			FindRun(uint16 uiNode, int32 iSide);
 };
 

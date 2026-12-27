@@ -29,7 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PAVEMENT_EVERY		5		//Game cells from one place that may have something to the next.
 #define PASSING_ROOM		3		//Fine cells someone needs to walk past.
 #define STOP_TRIES			13		//Game cells either way from where a stop would best be.
-#define STOP_BUS_LONG		3
 #define STREET_TRIES		8
 #define DIG_LENGTH			4		//Game cells: a barrier at each end of two of trench.
 #define DIG_TRIES			16
@@ -277,7 +276,7 @@ bool CStreetFittings::CanStopAt(SInt32Vec2 sCell, ECitySide eSide)
 	eKerb = GetSideAfter(eSide);
 	sStep = GetSideStep(eSide);
 	sKerb = GetSideStep(eKerb);
-	for (i = -1; i <= STOP_BUS_LONG; i++)
+	for (i = -STOP_AHEAD; i <= STOP_BUS_LONG; i++)
 	{
 		sRoad.Init(sCell.x - i * sStep.x + sKerb.x, sCell.y - i * sStep.y + sKerb.y);
 		if (!IsEmpty(sRoad.x, sRoad.y) || (mpcLayout->GetGround(sRoad.x, sRoad.y) > CG_Street))
