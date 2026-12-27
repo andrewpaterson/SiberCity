@@ -37,6 +37,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityMap) \
 	SUITE(TestFinePattern) \
 	SUITE(TestCityGrid) \
+	SUITE(TestColourPicture) \
 	SUITE(TestPropPictures) \
 	SUITE(TestPropGroups) \
 	SUITE(TestPeoplePictures) \

@@ -106,6 +106,7 @@
     <ClCompile Include="TestCityLettingOut.cpp" />
     <ClCompile Include="TestCityDashing.cpp" />
     <ClCompile Include="TestCityRoutes.cpp" />
+    <ClCompile Include="TestColourPicture.cpp" />
     <ClCompile Include="TestFacades.cpp" />
     <ClCompile Include="TestGroundSlabs.cpp" />
     <ClCompile Include="TestOutdoors.cpp" />
