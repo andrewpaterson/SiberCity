@@ -937,6 +937,7 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 	int32			iMask;
 	int32			iAlong;
 	int32			iBack;
+	bool			bRooms;
 
 	psLot = mpcLayout->GetLotAt(x, y);
 	psBuilding = GetBuildingAt(x, y);
@@ -979,15 +980,23 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 		GetBackOpening(x, y, psDest);
 	}
 
+	bRooms = GetRoomFeatures(x, y, iStorey, psDest);
 	if (psDest->uiWalls != psDest->uiBlank)
 	{
-		psDest->uiFront = GetWallFront(x, y, iStorey, psDest->uiOpening == WO_Shop);
+		if (bRooms)
+		{
+			psDest->uiFront = GetRoomFront(x, y, iStorey, psDest->uiWalls & ~psDest->uiBlank);
+		}
+		else if (psDest->uiOpening == WO_Shop)
+		{
+			psDest->uiFront = (GetChance(x, y, CH_Front + iStorey) < 50) ? WF_Lit : WF_Dark;	//Half a street's shops are open.
+		}
+		else
+		{
+			psDest->uiFront = GetWallFront(x, y, iStorey);
+		}
 	}
-	if (GetRoomFeatures(x, y, iStorey, psDest))
-	{
-		psDest->uiFront = (psDest->uiWalls != psDest->uiBlank) ? GetRoomFront(x, y, iStorey, psDest->uiWalls & ~psDest->uiBlank) : 0;
-	}
-	else if (psDest->uiWalls == 0)
+	else if (!bRooms && (psDest->uiWalls == 0))
 	{
 		psDest->uiThing = GetIndoorThing(x, y, iStorey);
 	}
@@ -1070,6 +1079,14 @@ uint8 CBuildingBuilder::GetBars(int32 x, int32 y, int32 iStorey, SRoomCell* psCe
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One goes up the whole of a wall, whatever's behind each storey of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::HasWallPipe(int32 x, int32 y) { return GetChance(x, y, CH_BlankFront) < 9; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // All of a room's windows are lit or not.  A bathroom has a fan here and
 // there, and the night's outside those that are only seen from inside.
 //
@@ -1083,7 +1100,7 @@ uint8 CBuildingBuilder::GetRoomFront(int32 x, int32 y, int32 iStorey, uint8 uiWa
 	{
 		return WF_Dark;
 	}
-	if (GetChance(x, y, CH_BlankFront) < 9)
+	if (HasWallPipe(x, y))
 	{
 		return WF_Pipe;
 	}
@@ -1143,22 +1160,18 @@ void CBuildingBuilder::GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDes
 //////////////////////////////////////////////////////////////////////////
 //
 // Lit windows are together, about a third of all there are, and a pipe goes
-// up the whole of a wall.  Half a street's shops are open.
+// up the whole of a wall.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CBuildingBuilder::GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop)
+uint8 CBuildingBuilder::GetWallFront(int32 x, int32 y, int32 iStorey)
 {
 	int32	iChance;
 
-	if (!bShop && (GetChance(x, y, CH_BlankFront) < 9))
+	if (HasWallPipe(x, y))
 	{
 		return WF_Pipe;
 	}
 	iChance = GetChance(x, y, CH_Front + iStorey);
-	if (bShop)
-	{
-		return (iChance < 50) ? WF_Lit : WF_Dark;
-	}
 	if (iChance < 10)
 	{
 		return WF_Fan;

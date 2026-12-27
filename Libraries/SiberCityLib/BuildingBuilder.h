@@ -117,7 +117,8 @@ protected:
 	void			GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	void			GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	uint8			GetFences(int32 x, int32 y);
-	uint8			GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop);
+	uint8			GetWallFront(int32 x, int32 y, int32 iStorey);
+	bool			HasWallPipe(int32 x, int32 y);
 	uint8			GetRoomFront(int32 x, int32 y, int32 iStorey, uint8 uiWalls);
 	bool			GetRoomFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
 	uint8			GetBars(int32 x, int32 y, int32 iStorey, SRoomCell* psCell);
