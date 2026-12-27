@@ -488,6 +488,19 @@ size CCityGrid::GetProps(int32 x, int32 y, SCityProp** ppsProps)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many fine cells higher than its base sloping ground is under the
+// middle of what's sSize fine cells from sCorner in its game cell, to the
+// nearest: how far a slope lifts what stands on it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetRiseUnder(uint8 uiSlope, SInt32Vec2 sCorner, SInt32Vec2 sSize)
+{
+	return (GetGroundRise(uiSlope, (uint8)(sCorner.x * 2 + sSize.x), (uint8)(sCorner.y * 2 + sSize.y)) + 8) >> 4;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The fine place of the north west and lowest of a prop that's in the
 // column at (x, y).
 //
@@ -495,19 +508,15 @@ size CCityGrid::GetProps(int32 x, int32 y, SCityProp** ppsProps)
 SInt32Vec3 CCityGrid::GetPropPlace(int32 x, int32 y, const SCityProp* psProp)
 {
 	SInt32Vec3	sPlace;
-	SInt32Vec2	sSize;
-	int32		iX;
-	int32		iY;
+	SInt32Vec2	sCorner;
 	uint8		uiSlope;
 
-	iX = psProp->uiPlace & PROP_PLACE_MASK;
-	iY = (psProp->uiPlace >> PROP_PLACE_Y_SHIFT) & PROP_PLACE_MASK;
-	sPlace.Init(x * PATTERN_SIZE + iX, y * PATTERN_SIZE + iY, GetBase(x, y) + psProp->uiLevel * PATTERN_SIZE + (psProp->uiHeight & PROP_HEIGHT_MASK));
+	sCorner.Init(psProp->uiPlace & PROP_PLACE_MASK, (psProp->uiPlace >> PROP_PLACE_Y_SHIFT) & PROP_PLACE_MASK);
+	sPlace.Init(x * PATTERN_SIZE + sCorner.x, y * PATTERN_SIZE + sCorner.y, GetBase(x, y) + psProp->uiLevel * PATTERN_SIZE + (psProp->uiHeight & PROP_HEIGHT_MASK));
 	uiSlope = GetSlope(x, y);
 	if (uiSlope != SLOPE_FLAT)
 	{
-		sSize = mcProps.Get(psProp->uiProp)->asSizes[psProp->uiPlace >> PROP_TURN_SHIFT];
-		sPlace.z += (GetGroundRise(uiSlope, (uint8)(iX * 2 + sSize.x), (uint8)(iY * 2 + sSize.y)) + 8) >> 4;
+		sPlace.z += GetRiseUnder(uiSlope, sCorner, mcProps.Get(psProp->uiProp)->asSizes[psProp->uiPlace >> PROP_TURN_SHIFT]);
 	}
 	return sPlace;
 }
@@ -588,7 +597,7 @@ uint16 CCityGrid::GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 	iFineZ -= psColumn->uiBase;
 	if ((psColumn->uiSlope & SLOPE_MASK) != SLOPE_FLAT)
 	{
-		iFineZ -= (GetGroundRise(psColumn->uiSlope & SLOPE_MASK, (uint8)((iFineX & iMask) * 2 + 1), (uint8)((iFineY & iMask) * 2 + 1)) + 8) >> 4;
+		iFineZ -= GetRiseUnder(psColumn->uiSlope & SLOPE_MASK, SInt32Vec2(iFineX & iMask, iFineY & iMask), SInt32Vec2(1, 1));
 	}
 	if (iFineZ < 0)
 	{

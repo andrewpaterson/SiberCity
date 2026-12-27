@@ -116,7 +116,7 @@ bool CPropPlacer::FindPlace(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint
 	iUp = iHeight - mpcGrid->GetBase(x, y);
 	if (mpcGrid->GetSlope(x, y) != SLOPE_FLAT)
 	{
-		iUp -= (GetGroundRise(mpcGrid->GetSlope(x, y), (uint8)(psShape->asHomes[uiTurn].x * 2 + psShape->asSizes[uiTurn].x), (uint8)(psShape->asHomes[uiTurn].y * 2 + psShape->asSizes[uiTurn].y)) + 8) >> 4;
+		iUp -= GetRiseUnder(mpcGrid->GetSlope(x, y), psShape->asHomes[uiTurn], psShape->asSizes[uiTurn]);
 	}
 	if ((iUp < 0) || ((iUp >> PATTERN_SHIFT) + PROP_LEVELS >= CITY_LEVELS_MAX) || !HasRoom(x, y, *psPlace, uiProp, uiTurn))
 	{

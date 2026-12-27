@@ -993,7 +993,7 @@ void CBuildingBuilder::HangSigns(void)
 			}
 			uiTurn = (uint8)GetOppositeSide((ECitySide)sFeatures.uiSide);
 			sPlace.Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, 0);
-			iRise = (GetGroundRise(mpcGrid->GetSlope(sStep.x, sStep.y), (uint8)(sPlace.x * 2 + psShape->asSizes[uiTurn].x), (uint8)(sPlace.y * 2 + psShape->asSizes[uiTurn].y)) + 8) >> 4;
+			iRise = GetRiseUnder(mpcGrid->GetSlope(sStep.x, sStep.y), psShape->asHomes[uiTurn], psShape->asSizes[uiTurn]);
 			iHeight = mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + SIGN_Z - mpcGrid->GetGroundHeight(sStep.x, sStep.y) - iRise;
 			uiProps = mpcGrid->GetProps(sStep.x, sStep.y, &psProps);
 			if ((iHeight >= SIGN_LOWEST) && (iHeight <= PROP_HEIGHT_MASK) && (uiProps < 2) && cPlacer.CanPut(sStep.x, sStep.y, mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + SIGN_Z, PR_Sign, uiTurn))

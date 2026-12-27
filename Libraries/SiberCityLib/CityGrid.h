@@ -107,5 +107,8 @@ protected:
 };
 
 
+int32	GetRiseUnder(uint8 uiSlope, SInt32Vec2 sCorner, SInt32Vec2 sSize);
+
+
 #endif // __CITY_GRID_H__
 
