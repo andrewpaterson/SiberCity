@@ -135,15 +135,11 @@ bool CCityBehaviour::IsKeptOffRoad(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // How many game cells nearer it has to be until somebody goes straight over a road where there's no crossing, or 0 if they never
-// would: those in a chase or running from something, the late and the bold.
+// would: those in a chase or running from something, the late and the bold.  It's not asked of those who are kept off it.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CCityBehaviour::FindCutsFrom(uint16 uiWho)
 {
-	if (IsKeptOffRoad(uiWho))
-	{
-		return 0;
-	}
 	if (mcWalkers.Get(uiWho)->bRunning)
 	{
 		return CUTS_FROM_RUNNING;
@@ -158,7 +154,8 @@ uint8 CCityBehaviour::FindCutsFrom(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many there have to be in front of somebody on a pavement until they'd sooner walk in the road, or 0 if they never would.
+// How many there have to be in front of somebody on a pavement until they'd sooner walk in the road, for those who aren't kept
+// off it.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CCityBehaviour::FindRoadFrom(uint16 uiWho)
@@ -166,10 +163,6 @@ uint8 CCityBehaviour::FindRoadFrom(uint16 uiWho)
 	EScaleSide	eBold;
 	int32		iFrom;
 
-	if (IsKeptOffRoad(uiWho))
-	{
-		return 0;
-	}
 	eBold = GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold);
 	iFrom = (eBold == SS_First) ? ROAD_FROM_BOLD : ((eBold == SS_Second) ? ROAD_FROM_TIMID : ROAD_FROM_EVEN);
 	return (uint8)(iFrom - (IsHurried(uiWho) ? 1 : 0));
@@ -296,6 +289,8 @@ void CCityBehaviour::MeetBlocked(uint16 uiWho, uint16 uiOther)
 {
 	SCityQuarrel	sQuarrel;
 	uint16			auiWhos[2];
+	uint16			uiRunner;
+	uint16			uiGives;
 	int32			iTicks;
 	int32			iMine;
 	int32			iTheirs;
@@ -305,9 +300,10 @@ void CCityBehaviour::MeetBlocked(uint16 uiWho, uint16 uiOther)
 
 	if (mcWalkers.Get(uiWho)->bRunning != mcWalkers.Get(uiOther)->bRunning)
 	{
-		i = mcWalkers.Get(uiWho)->bRunning ? 0 : 1;
-		SetMood((i == 0) ? uiOther : uiWho, CMO_Cowed, (i == 0) ? uiWho : uiOther, 0);
-		mcWalkers.GiveWay((i == 0) ? uiOther : uiWho, (i == 0) ? uiWho : uiOther);
+		uiRunner = mcWalkers.Get(uiWho)->bRunning ? uiWho : uiOther;
+		uiGives = (uiRunner == uiWho) ? uiOther : uiWho;
+		SetMood(uiGives, CMO_Cowed, uiRunner, 0);
+		mcWalkers.GiveWay(uiGives, uiRunner);
 		return;
 	}
 	auiWhos[0] = uiWho;

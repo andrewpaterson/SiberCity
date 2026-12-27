@@ -459,10 +459,11 @@ bool CCityBehaviour::FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	{
 		return uiAt == PAT_Washer;
 	}
-	uiSpot = msParts.pcHomes->PickSpot(uiShop, (uint8)((uiAt == PAT_Shop) ? PAT_Till : uiAt), HashMix32(uiWho * LOCKERS_BY + (uint32)muiDay));
-	if ((uiAt == PAT_Shop) || (uiAt == PAT_Till) || (uiAt == PAT_Goods))
+	uiAt = (uiAt == PAT_Shop) ? (uint8)PAT_Till : uiAt;
+	uiSpot = msParts.pcHomes->PickSpot(uiShop, uiAt, HashMix32(uiWho * LOCKERS_BY + (uint32)muiDay));
+	if ((uiAt == PAT_Till) || (uiAt == PAT_Goods))
 	{
-		uiSpot = FindFreeSpot(uiWho, uiShop, (uint8)((uiAt == PAT_Goods) ? PAT_Goods : PAT_Till), uiSpot);
+		uiSpot = FindFreeSpot(uiWho, uiShop, uiAt, uiSpot);
 	}
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
