@@ -53,10 +53,11 @@ struct SCityWalker
 	SInt32Vec3					sLineTo;	//and the sNext that it was to: another begins if that isn't sNext.
 	SInt32Vec2					sKeep;		//Which of a game cell's fine cells they keep to out of doors.
 	uint32						uiWalked;	//How far since they set off, for the walk's frames.
-	int32						iHidden;	//Ticks until they can be seen again.
+	int32						iHidden;	//Ticks until they can be seen again: until they're there if their leg's hidden, or in a lift.
+	bool						bUnseen;	//They're beside somebody who can't be seen.
 	uint16						uiRoute;	//Which leg of the trip they're on, or as many as there are if they've got there.
 	uint16						uiRide;		//The vehicle they're on, if they're getting on or riding.
-	uint16						uiStep;		//Which of the way's game cells, of the steps indoors or of the crossing's cells sNext is.
+	uint16						uiStep;		//Which of the way's game cells, of the steps indoors, of the crossing's cells or of the turns up to a stop sNext is.
 	int16						iStorey;
 	uint8						uiLeg;		//EWalkLeg.
 	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
@@ -78,6 +79,9 @@ struct SCityWalker
 	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
 	CArrayTemplate<SIndoorStep>	asIndoors;
 	CArrayTemplate<SWayRoom>	asRoom;		//Along the leg that they're on, if they're seen on it.
+
+	void	Init(CRandom* pcRandom);
+	void	Kill(void);
 };
 
 
@@ -212,6 +216,7 @@ protected:
 	void			NextLeg(SCityWalker* psWalker);
 	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
 	int32			GetHiddenTicks(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
+	void			Hide(SCityWalker* psWalker, int32 iTicks);
 	void			FindHidden(void);
 	void			StartOver(SCityWalker* psWalker);
 	void			StartStreet(SCityWalker* psWalker);

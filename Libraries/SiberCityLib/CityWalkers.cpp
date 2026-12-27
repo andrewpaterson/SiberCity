@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StdRandom.h"
 #include "BuildingCrossings.h"
 #include "CityWalkers.h"
+#include "TableRows.h"
 
 
 #define WALKER_WAYS_EACH_TICK	32		//Whoever is left over sets off on the next.
@@ -99,6 +100,65 @@ static uint32 GetRideDoor(uint16 uiRide, uint16 uiCall) { return (1u << 24) | ((
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Going nowhere yet.  Where they keep to on a pavement and how fast they walk are theirs for good.
+//
+//////////////////////////////////////////////////////////////////////////
+void SCityWalker::Init(CRandom* pcRandom)
+{
+	asRoute.Init();
+	asWay.Init();
+	asIndoors.Init();
+	asRoom.Init();
+	sFrom.Init(0, 0);
+	sGoal.Init(0, 0);
+	sPlace.Init(0, 0, 0);
+	sNext.Init(0, 0, 0);
+	sLineFrom.Init(0, 0, 0);
+	sLineTo.Init(0, 0, 0);
+	sKeep.x = pcRandom->Next(KEEP_FIRST, KEEP_LAST);
+	sKeep.y = pcRandom->Next(KEEP_FIRST, KEEP_LAST);
+	uiWalked = 0;
+	iHidden = 0;
+	bUnseen = false;
+	uiRoute = 0;
+	uiRide = CITY_NONE;
+	uiStep = 0;
+	iStorey = 0;
+	uiLeg = WK_None;
+	uiBeside = PASS_NONE;
+	uiPaceMost = 0;
+	uiShuns = 0;
+	bStill = false;
+	uiPace = (uint8)pcRandom->Next(PACE_SLOWEST, PACE_FASTEST);
+	uiFacing = CS_South;
+	bRunning = false;
+	uiRoadFrom = 0;
+	uiCutsFrom = 0;
+	bGoingOn = false;
+	iStopped = -1;
+	uiStood = 0;
+	uiWaited = 0;
+	uiRoom = 0;
+	sPassing.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SCityWalker::Kill(void)
+{
+	asRoom.Kill();
+	asIndoors.Kill();
+	asWay.Kill();
+	asRoute.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -136,10 +196,7 @@ void CCityWalkers::Kill(void)
 
 	for (ui = 0; ui < masWalkers.NumElements(); ui++)
 	{
-		masWalkers.Get(ui)->asRoute.Kill();
-		masWalkers.Get(ui)->asWay.Kill();
-		masWalkers.Get(ui)->asIndoors.Kill();
-		masWalkers.Get(ui)->asRoom.Kill();
+		masWalkers.Get(ui)->Kill();
 	}
 	masRound.Kill();
 	masOther.Kill();
@@ -161,9 +218,8 @@ void CCityWalkers::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* pcRoutes, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed)
 {
-	SCityWalker*	psWalker;
-	CRandom			cRandom;
-	size			ui;
+	CRandom	cRandom;
+	size	ui;
 
 	Kill();
 	Init();
@@ -174,41 +230,7 @@ void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* p
 	cRandom.Init(uiSeed);
 	for (ui = 0; ui < uiPeople; ui++)
 	{
-		psWalker = masWalkers.Add();
-		psWalker->asRoute.Init();
-		psWalker->asWay.Init();
-		psWalker->asIndoors.Init();
-		psWalker->asRoom.Init();
-		psWalker->sFrom.Init(0, 0);
-		psWalker->sGoal.Init(0, 0);
-		psWalker->sPlace.Init(0, 0, 0);
-		psWalker->sNext.Init(0, 0, 0);
-		psWalker->sLineFrom.Init(0, 0, 0);
-		psWalker->sLineTo.Init(0, 0, 0);
-		psWalker->sKeep.x = cRandom.Next(KEEP_FIRST, KEEP_LAST);
-		psWalker->sKeep.y = cRandom.Next(KEEP_FIRST, KEEP_LAST);
-		psWalker->uiWalked = 0;
-		psWalker->iHidden = 0;
-		psWalker->uiRoute = 0;
-		psWalker->uiRide = CITY_NONE;
-		psWalker->uiStep = 0;
-		psWalker->iStorey = 0;
-		psWalker->uiLeg = WK_None;
-		psWalker->uiBeside = PASS_NONE;
-		psWalker->uiPaceMost = 0;
-		psWalker->uiShuns = 0;
-		psWalker->bStill = false;
-		psWalker->uiPace = (uint8)cRandom.Next(PACE_SLOWEST, PACE_FASTEST);
-		psWalker->uiFacing = CS_South;
-		psWalker->bRunning = false;
-		psWalker->uiRoadFrom = 0;
-		psWalker->uiCutsFrom = 0;
-		psWalker->bGoingOn = false;
-		psWalker->iStopped = -1;
-		psWalker->uiStood = 0;
-		psWalker->uiWaited = 0;
-		psWalker->uiRoom = 0;
-		psWalker->sPassing.Init();
+		masWalkers.Add()->Init(&cRandom);
 	}
 	cRandom.Kill();
 	mcPassing.Make(uiPeople);
@@ -266,7 +288,7 @@ bool CCityWalkers::IsSeen(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	return IsOnFoot(psWalker) || (IsBeside(uiWho) && (psWalker->iHidden == 0)) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding));
+	return IsOnFoot(psWalker) || (IsBeside(uiWho) && !psWalker->bUnseen) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding));
 }
 
 
@@ -382,29 +404,31 @@ void CCityWalkers::SetStill(uint16 uiWho, bool bStill)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::Stop(uint16 uiWho)
 {
-	size	ui;
+	SCityWalker*	psWalker;
+	size			ui;
 
 	if (!IsWalking(uiWho))
 	{
 		return;
 	}
-	if ((Get(uiWho)->uiLeg == WK_GettingOn) || (Get(uiWho)->uiLeg == WK_Riding))
+	psWalker = Get(uiWho);
+	if ((psWalker->uiLeg == WK_GettingOn) || (psWalker->uiLeg == WK_Riding))
 	{
-		mpcRoutes->GetRides()->GetOff(Get(uiWho)->uiRide);
+		mpcRoutes->GetRides()->GetOff(psWalker->uiRide);
 	}
-	if (IsOnFoot(Get(uiWho)) || (IsBeside(uiWho) && (Get(uiWho)->iHidden == 0)))
+	if (IsOnFoot(psWalker) || (IsBeside(uiWho) && !psWalker->bUnseen))
 	{
-		Get(uiWho)->iStopped = miTick;
+		psWalker->iStopped = miTick;
 	}
 	if (IsBeside(uiWho))
 	{
-		Get(Get(uiWho)->uiBeside)->uiPaceMost = 0;
-		Get(uiWho)->uiBeside = PASS_NONE;
-		Get(uiWho)->iHidden = 0;
+		Get(psWalker->uiBeside)->uiPaceMost = 0;
+		psWalker->uiBeside = PASS_NONE;
+		psWalker->bUnseen = false;
 	}
-	Get(uiWho)->uiLeg = WK_None;
-	Get(uiWho)->asRoute.ReInit();
-	Get(uiWho)->uiRoute = 0;
+	psWalker->uiLeg = WK_None;
+	psWalker->asRoute.ReInit();
+	psWalker->uiRoute = 0;
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
 	{
 		if (*mauiWalking.Get(ui) == uiWho)
@@ -509,6 +533,18 @@ static SIndoorStep MakeFootStep(SPlace sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// They're out of sight for the whole of the leg, which has to take a tick at least: it's when the last one's over that they go on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::Hide(SCityWalker* psWalker, int32 iTicks)
+{
+	psWalker->uiLeg = WK_Hidden;
+	psWalker->iHidden = Greater(iTicks, 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Through a building.  Someone who has been walking goes on to where it begins from where they are.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -521,8 +557,7 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo)
 	bOnFoot = IsGoingOn(psWalker);
 	if ((!IsShown(sFrom) && !IsShown(sTo)) || !mpcWays->FindWay(&psWalker->asIndoors, sFrom, sTo))
 	{
-		psWalker->uiLeg = WK_Hidden;
-		psWalker->iHidden = GetHiddenTicks(psWalker, sFrom, sTo);
+		Hide(psWalker, GetHiddenTicks(psWalker, sFrom, sTo));
 		return;
 	}
 	if (bOnFoot)
@@ -585,7 +620,7 @@ void CCityWalkers::FindHidden(void)
 		StartIndoors(psWalker, psLeg->sFrom, psLeg->sTo);
 		if (psWalker->uiLeg == WK_Hidden)
 		{
-			psWalker->iHidden = Greater(psWalker->iHidden - iTicks, 1);		//There's no way to be seen on.
+			Hide(psWalker, psWalker->iHidden - iTicks);		//There's no way to be seen on.
 		}
 		else
 		{
@@ -610,8 +645,7 @@ void CCityWalkers::StartOver(SCityWalker* psWalker)
 	psCrossing = mpcRoutes->GetCrossing(psLeg->uiCrossing);
 	if ((psCrossing->sCrossing.uiProp != PR_Walkway) || (!IsShown(psLeg->sFrom) && !IsShown(psLeg->sTo)))
 	{
-		psWalker->uiLeg = WK_Hidden;
-		psWalker->iHidden = GetCrossingWidth(&psCrossing->sCrossing) * TRAFFIC_CELL / GetPace(psWalker) + 1;
+		Hide(psWalker, GetCrossingWidth(&psCrossing->sCrossing) * TRAFFIC_CELL / GetPace(psWalker) + 1);
 		return;
 	}
 	if (!IsOnFoot(psWalker))
@@ -674,8 +708,7 @@ void CCityWalkers::StartStreet(SCityWalker* psWalker)
 	if (!mpcPaths->FindWay(&psWalker->asWay, GetPlaceCell(psLeg->sFrom), GetPlaceCell(psLeg->sTo), psWalker->uiShuns))
 	{
 		psWalker->asWay.ReInit();
-		psWalker->uiLeg = WK_Hidden;
-		psWalker->iHidden = NO_WAY_TICKS;
+		Hide(psWalker, NO_WAY_TICKS);
 		return;
 	}
 	bOnFoot = IsGoingOn(psWalker) || ((psWalker->uiRoute > 0) && (psWalker->uiLeg == WK_GettingOff));
@@ -1468,7 +1501,7 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 	if (IsBeside(uiWho) && IsWalking(psWalker->uiBeside))
 	{
 		sPlace = GetLinePlace(psWalker);
-		if ((psWalker->iHidden == 0) && (GetPassFar(GetLine(psWalker), GetLine(Get(psWalker->uiBeside))) > BESIDE_CATCH) && (mpcPaths->IsWalkable(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL) || mpcWays->CanStand(sPlace)))
+		if (!psWalker->bUnseen && (GetPassFar(GetLine(psWalker), GetLine(Get(psWalker->uiBeside))) > BESIDE_CATCH) && (mpcPaths->IsWalkable(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL) || mpcWays->CanStand(sPlace)))
 		{
 			return sPlace;		//They haven't caught up yet.
 		}
@@ -1666,9 +1699,9 @@ void CCityWalkers::KeepBeside(uint16 uiWho)
 		LeaveSide(uiWho);
 		return;
 	}
-	psWalker->iHidden = IsSeen(psWalker->uiBeside) ? 0 : 1;
+	psWalker->bUnseen = !IsSeen(psWalker->uiBeside);
 	psWalker->iStorey = psWith->iStorey;
-	if ((psWalker->iHidden > 0) || (GetPassFar(psWalker->sPlace, psWith->sPlace) > BESIDE_LOST))
+	if (psWalker->bUnseen || (GetPassFar(psWalker->sPlace, psWith->sPlace) > BESIDE_LOST))
 	{
 		psWalker->sPlace = psWith->sPlace;
 		psWalker->sPassing.sAside = psWith->sPassing.sAside;

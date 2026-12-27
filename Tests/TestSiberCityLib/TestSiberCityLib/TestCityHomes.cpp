@@ -474,7 +474,7 @@ static void TestWalksPickedUp(CCityMaker* pcMaker)
 		uiWho = *auiGoing.Get(ui);
 		psWalker = pcPeople->GetWalkers()->Get(uiWho);
 		AssertTrue(pcPeople->GetWalkers()->IsWalking(uiWho));
-		AssertTrue(pcPeople->GetShown(uiWho, &sShown) || (psWalker->iHidden > 0) || (psWalker->uiRoute >= psWalker->asRoute.NumElements()));	//In a lift, or just there.
+		AssertTrue(pcPeople->GetShown(uiWho, &sShown) || (psWalker->iHidden > 0) || psWalker->bUnseen || (psWalker->uiRoute >= psWalker->asRoute.NumElements()));	//In a lift, or just there.
 		iOnTheirWay += (psWalker->uiWalked > 0) ? 1 : 0;
 	}
 	AssertTrue(iOnTheirWay > 0);
