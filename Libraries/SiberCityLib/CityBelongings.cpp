@@ -121,6 +121,8 @@ void CCityBehaviour::ShowThings(void)
 //
 //////////////////////////////////////////////////////////////////////////
 CHomeThings* CCityBehaviour::GetHomeThings(void) { return &mcThings; }
+COwnedVehicles* CCityBehaviour::GetVehicles(void) { return &mcVehicles; }
+void CCityBehaviour::HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) { mcVehicles.Give(uiHousehold, uiInto); }
 uint32 CCityBehaviour::GetShelf(uint16 uiShop) { return *mauiShelves.Get(uiShop); }
 
 

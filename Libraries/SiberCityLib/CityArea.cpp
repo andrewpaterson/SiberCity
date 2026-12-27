@@ -133,6 +133,34 @@ SAreaPicture* CCityArea::GetShown(size uiShown) { return masShown.Get(uiShown); 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's seen at a place on the image: the nearest picture that isn't clear there, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+SAreaPicture* CCityArea::FindShownAt(SInt32Vec2 sPoint)
+{
+	SAreaPicture*	psShown;
+	SInt32Vec2		sSize;
+	size			ui;
+	int32			x;
+	int32			y;
+
+	for (ui = masShown.NumElements(); ui > 0; ui--)
+	{
+		psShown = masShown.Get(ui - 1);
+		sSize = mpcStore->GetSize(psShown->uiPicture);
+		x = sPoint.x - psShown->sPlace.x;
+		y = sPoint.y - psShown->sPlace.y;
+		if ((x >= 0) && (y >= 0) && (x < sSize.x) && (y < sSize.y) && (mpcStore->GetColours(psShown->uiPicture)->Get(x, y) != COLOUR_CLEAR))
+		{
+			return psShown;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where the northern corner of a game cell's ground is on the image, at a
 // height: the middle cell's own is half way across it and down it, less
 // the offset.

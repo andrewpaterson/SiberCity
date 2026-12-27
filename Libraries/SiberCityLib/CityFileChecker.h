@@ -50,6 +50,7 @@ protected:
 	bool	AreHomesGood(void);
 	bool	AreHouseholdsGood(void);
 	bool	ArePeopleGood(void);
+	bool	AreVehiclesGood(void);
 	bool	AreItemsGood(void);
 };
 

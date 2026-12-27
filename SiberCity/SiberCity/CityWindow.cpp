@@ -102,6 +102,7 @@ void CCityWindow::Init(void)
 	mbStopped = false;
 	mbDragging = false;
 	muiChosen = BEHAVIOUR_NONE;
+	mpsVehicle = NULL;
 	muiFollowed = BEHAVIOUR_NONE;
 	mbValid = false;
 	mbInputs = false;
@@ -409,6 +410,7 @@ void CCityWindow::Class(void)
 	U_Bool(mbStopped);
 	U_Bool(mbDragging);
 	U_UInt16(muiChosen);
+	U_Pointer(mpsVehicle);
 	U_UInt16(muiFollowed);
 	U_String(mszSight);
 	U_Bool(mbMade);
@@ -882,6 +884,10 @@ void CCityWindow::AreaPressed(int x, int y)
 	if (mpAreaDraw->GetAreaPoint(mpAreaCanvas, x, y, &sPoint))
 	{
 		Choose(mcMovers.FindWhoAt(mpArea, sPoint));
+		if (muiChosen == BEHAVIOUR_NONE)
+		{
+			ChooseVehicle(sPoint);
+		}
 		ShowMovers();
 		ShowPerson();
 	}
@@ -1030,7 +1036,22 @@ void CCityWindow::PersonClosed(CCornerPane* pcPane)
 void CCityWindow::Choose(uint16 uiWho)
 {
 	muiChosen = uiWho;
+	mpsVehicle = NULL;
 	mcMovers.SetMarked(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The parked one that's seen at a place in the area, if there is one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ChooseVehicle(SInt32Vec2 sPoint)
+{
+	SAreaPicture*	psShown;
+
+	psShown = mpArea->FindShownAt(sPoint);
+	mpsVehicle = (psShown != NULL) ? mpSimulation->GetBehaviour()->GetVehicles()->FindAt(SInt32Vec2(psShown->uiX, psShown->uiY)) : NULL;
 }
 
 
@@ -1166,11 +1187,11 @@ void CCityWindow::ShowPerson(void)
 	CArrayTemplate<SReportLink>	asLinks;
 	CChars						szPerson;
 
-	mpPersonPane->SetShown(muiChosen != BEHAVIOUR_NONE);
+	mpPersonPane->SetShown((muiChosen != BEHAVIOUR_NONE) || (mpsVehicle != NULL));
 	asLinks.Init();
+	pcPeople = mpSimulation->GetBehaviour();
 	if (muiChosen != BEHAVIOUR_NONE)
 	{
-		pcPeople = mpSimulation->GetBehaviour();
 		szPerson.Init();
 		AppendPersonName(&szPerson, pcPeople, muiChosen);
 		mpPersonPane->SetTitle(szPerson.Text());
@@ -1178,6 +1199,16 @@ void CCityWindow::ShowPerson(void)
 		DescribePerson(&szPerson, pcPeople, muiChosen, &asLinks);
 		szPerson.Append((muiChosen == muiFollowed) ? "   (followed)\n" : "\n");
 		AppendPersonReport(&szPerson, pcPeople, muiChosen, &asLinks);
+		mpPerson->ShowReport(szPerson.Text(), &asLinks);
+		szPerson.Kill();
+	}
+	else if (mpsVehicle != NULL)
+	{
+		szPerson.Init();
+		pcPeople->GetVehicles()->Describe(&szPerson, mpsVehicle);
+		mpPersonPane->SetTitle(szPerson.Text());
+		szPerson.Set("");
+		AppendVehicleReport(&szPerson, pcPeople, mpsVehicle, &asLinks);
 		mpPerson->ShowReport(szPerson.Text(), &asLinks);
 		szPerson.Kill();
 	}

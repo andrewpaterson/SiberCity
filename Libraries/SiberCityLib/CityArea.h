@@ -91,6 +91,7 @@ public:
 	size			NumShown(void) const;
 	SAreaPicture*	GetShown(size uiShown);
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
+	SAreaPicture*	FindShownAt(SInt32Vec2 sPoint);
 	bool			IsPropCut(int32 x, int32 y, const SCityProp* psProp);
 
 protected:

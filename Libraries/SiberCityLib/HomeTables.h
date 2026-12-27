@@ -24,6 +24,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFormat.h"
 
 
+#define HOME_RUNGS		5	//Of the ladder of homes.
+
+
 //What a kind of home costs, and what those who live there are likely to have.
 struct SHomeTerms
 {

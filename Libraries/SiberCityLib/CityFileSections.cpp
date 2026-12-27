@@ -62,6 +62,7 @@ static const uint16	gaauiSections[][2] =
 	{CITY_SECTION_BUS_STOPS, sizeof(SCityBusStop)},
 	{CITY_SECTION_BUS_LINES, sizeof(SCityBusLine)},
 	{CITY_SECTION_BUS_WAYS, sizeof(uint16)},
+	{CITY_SECTION_VEHICLES, sizeof(SOwnedVehicle)},
 };
 
 

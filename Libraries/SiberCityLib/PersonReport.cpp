@@ -293,10 +293,11 @@ static void AppendThings(CChars* pszDest, uint64 uiThings, int32 iMost)
 //////////////////////////////////////////////////////////////////////////
 void AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
 {
-	SHousehold*	psHousehold;
-	uint64		uiThings;
-	uint64		uiPledged;
-	uint32		uiItem;
+	SHousehold*		psHousehold;
+	SOwnedVehicle*	psVehicle;
+	uint64			uiThings;
+	uint64			uiPledged;
+	uint32			uiItem;
 
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
 	uiThings = pcPeople->GetThings(pcPeople->GetPerson(uiWho)->uiHousehold);
@@ -315,6 +316,37 @@ void AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
 	{
 		pszDest->Append("; at the pawn shop: ");
 		AppendThings(pszDest, uiPledged, REPORT_THINGS);
+	}
+	psVehicle = pcPeople->GetVehicles()->FindOf(pcPeople->GetPerson(uiWho)->uiHousehold);
+	if (psVehicle != NULL)
+	{
+		pszDest->Append("; ");
+		pcPeople->GetVehicles()->Describe(pszDest, psVehicle);
+		pszDest->Append(" is theirs");
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whose a vehicle is.  A household's is said to be that of the first of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendVehicleReport(CChars* pszDest, CCityBehaviour* pcPeople, const SOwnedVehicle* psVehicle, CArrayTemplate<SReportLink>* pasLinks)
+{
+	pszDest->Append("parked; belongs to ");
+	switch (psVehicle->uiOwnerKind)
+	{
+	case VO_Household:
+		AppendPersonName(pszDest, pcPeople, pcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiFirst, pasLinks);
+		pszDest->Append((pcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiPeople > 1) ? " and those they live with" : "");
+		break;
+	case VO_Work:
+		pszDest->Append("one of the ")->Append(gaszHomeNames[pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind])->Append(" near by");
+		break;
+	default:
+		pszDest->Append((psVehicle->uiKind == VK_Police) ? "the police" : ((psVehicle->uiKind == VK_Ambulance) ? "a hospital" : "the city"));
+		break;
 	}
 }
 

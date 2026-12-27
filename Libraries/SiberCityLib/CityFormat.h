@@ -384,6 +384,8 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 #define CITY_SECTION_BUS_LINES		32	//SCityBusLine, there and back.
 #define CITY_SECTION_BUS_WAYS		33	//uint16: each line's nodes, and then the stops it calls at.
 
+#define CITY_SECTION_VEHICLES		34	//SOwnedVehicle.
+
 
 struct SCitySection
 {

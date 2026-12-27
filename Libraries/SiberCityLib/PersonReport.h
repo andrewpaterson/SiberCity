@@ -33,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void	AppendPersonMarks(CChars* pszDest, SCreature* psCreature, SPerson* psPerson);
 void	AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 void	AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho);
+void	AppendVehicleReport(CChars* pszDest, CCityBehaviour* pcPeople, const SOwnedVehicle* psVehicle, CArrayTemplate<SReportLink>* pasLinks = NULL);
 void	AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 void	AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 void	AppendMinuteOfDay(CChars* pszDest, int32 iMinute);

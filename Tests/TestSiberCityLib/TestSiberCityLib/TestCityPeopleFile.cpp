@@ -224,6 +224,9 @@ static void TestPeopleFileBroken(CCityFile* pcFile)
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sWear.auiStyles), 0xffff);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_TIES, offsetof(SCityTies, asTies[1].uiWho), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_POSTS, offsetof(SCityPost, sPost.uiWho), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiX), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiKind), 200);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiOwnerKind), VO_City + 1);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_ITEM_INDEX, offsetof(SCityRegionEntry, uiRuns), 65000);
 	auiBytes.Kill();
 }
@@ -310,6 +313,8 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertTrue(cBefore.masHouseholds.Equals(&cAfter.masHouseholds));
 	AssertTrue(cBefore.masDwellings.Equals(&cAfter.masDwellings));
 	AssertTrue(cBefore.masPosts.Equals(&cAfter.masPosts));
+	AssertTrue(cBefore.masVehicles.NumElements() > 0);
+	AssertTrue(cBefore.masVehicles.Equals(&cAfter.masVehicles));
 	AssertTrue(cBefore.masHolders.Equals(&cAfter.masHolders));
 	AssertTrue(cBefore.masItems.Equals(&cAfter.masItems));
 	AssertTrue(cBefore.mauiFirstItems.Equals(&cAfter.mauiFirstItems));

@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
+#include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
@@ -558,6 +559,62 @@ void TestAreaGlow(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a parked vehicle's seen, what's seen there is in one of its game cells.  Something may stand before a few.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestVehiclesFound(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	COwnedVehicles	cVehicles;
+	Ptr<CCityArea>	pArea;
+	SAreaPicture*	psShown;
+	SOwnedVehicle*	psVehicle;
+	SInt32Vec2		sPoint;
+	size			ui;
+	size			uiVehicle;
+	int32			iSeen;
+	int32			iFound;
+
+	cMaker.Init();
+	cMaker.Make(1, 128, 128);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cVehicles.Init();
+	cVehicles.Find(&cMaker);
+	AssertTrue(cVehicles.NumVehicles() > 20);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 480, 320, BD_Max);
+	AssertTrue(pArea->FindShownAt(SInt32Vec2(-1, 0)) == NULL);
+	iSeen = 0;
+	iFound = 0;
+	for (uiVehicle = 0; uiVehicle < cVehicles.NumVehicles(); uiVehicle += cVehicles.NumVehicles() / 10)
+	{
+		psVehicle = cVehicles.Get(uiVehicle);
+		pArea->Show(SInt32Vec2(psVehicle->uiX, psVehicle->uiY), 1);
+		for (ui = 0; ui < pArea->NumShown(); ui++)
+		{
+			psShown = pArea->GetShown(ui);
+			if ((psShown->uiX != psVehicle->uiX) || (psShown->uiY != psVehicle->uiY) || !cStore.IsProp(psShown->uiPicture))
+			{
+				continue;
+			}
+			sPoint.Init(psShown->sPlace.x + cStore.GetSize(psShown->uiPicture).x / 2, psShown->sPlace.y + cStore.GetSize(psShown->uiPicture).y / 2);
+			iSeen++;
+			psShown = pArea->FindShownAt(sPoint);
+			iFound += ((psShown != NULL) && (cVehicles.FindAt(SInt32Vec2(psShown->uiX, psShown->uiY)) == psVehicle)) ? 1 : 0;
+			break;
+		}
+	}
+	AssertTrue(iSeen >= 8);
+	AssertTrue(iFound * 4 >= iSeen * 3);
+	pArea = NULL;
+	cVehicles.Kill();
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityArea(void)
@@ -573,6 +630,7 @@ void TestCityArea(void)
 	TestPropsInOrder();
 	TestCityAreaDrop();
 	TestAreaGlow();
+	TestVehiclesFound();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

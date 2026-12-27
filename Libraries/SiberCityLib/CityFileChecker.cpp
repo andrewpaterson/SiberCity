@@ -23,6 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FineKind.h"
 #include "Guide.h"
 #include "CityFileChecker.h"
+#include "CityTraffic.h"
+#include "OwnedVehicles.h"
 
 
 static_assert(CITY_NONE == BEHAVIOUR_NONE, "CCityFileChecker::IsNumberOrNone is asked about both.");
@@ -670,6 +672,33 @@ bool CCityFileChecker::ArePeopleGood(void)
 	for (ui = 0; ui < uiItems; ui++)
 	{
 		if (!IsNumberOrNone(psPost[ui].sPost.uiWho, CITY_SECTION_PEOPLE))
+		{
+			return false;
+		}
+	}
+	return AreVehiclesGood();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every parked vehicle belongs to somebody there is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFileChecker::AreVehiclesGood(void)
+{
+	const SOwnedVehicle*	psVehicle;
+	uint32					uiItems;
+	uint32					ui;
+
+	psVehicle = mpcFile->GetItems<SOwnedVehicle>(CITY_SECTION_VEHICLES, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
+	{
+		if ((psVehicle[ui].uiKind >= VK_Max) || (psVehicle[ui].uiFacing >= CS_Max) || (psVehicle[ui].uiX >= mpcFile->GetHeader()->uiWidth) || (psVehicle[ui].uiY >= mpcFile->GetHeader()->uiDepth))
+		{
+			return false;
+		}
+		if (((psVehicle[ui].uiOwnerKind == VO_Household) && !IsNumberOf(psVehicle[ui].uiOwner, CITY_SECTION_HOUSEHOLDS)) || ((psVehicle[ui].uiOwnerKind == VO_Work) && !IsNumberOf(psVehicle[ui].uiOwner, CITY_SECTION_HOMES)) || (psVehicle[ui].uiOwnerKind > VO_City))
 		{
 			return false;
 		}

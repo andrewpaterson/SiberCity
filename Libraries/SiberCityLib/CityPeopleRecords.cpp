@@ -42,6 +42,7 @@ void CCityPeopleRecords::Init(void)
 	masPeople.Init();
 	masTies.Init();
 	masPosts.Init();
+	masVehicles.Init();
 	masHolders.Init();
 	masItems.Init();
 	mauiFirstItems.Init();
@@ -58,6 +59,7 @@ void CCityPeopleRecords::Kill(void)
 	mauiFirstItems.Kill();
 	masItems.Kill();
 	masHolders.Kill();
+	masVehicles.Kill();
 	masPosts.Kill();
 	masTies.Kill();
 	masPeople.Kill();
@@ -108,6 +110,7 @@ void CCityPeopleRecords::Make(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 		MakeHouseholds();
 		MakePeople();
 		MakePosts();
+		MakeVehicles();
 		MakeHolders(&auiHolderRegions);
 		MakeItems(&auiHolderRegions);
 		auiHolderRegions.Kill();
@@ -225,6 +228,25 @@ void CCityPeopleRecords::MakePosts(void)
 		{
 			masLots.Get(uiLot)->uiWorkers++;
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A workplace has its home's number in the file, as areas are only the simulation's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPeopleRecords::MakeVehicles(void)
+{
+	SOwnedVehicle*	psVehicle;
+	size			ui;
+
+	for (ui = 0; ui < mpcPeople->GetVehicles()->NumVehicles(); ui++)
+	{
+		masVehicles.Add(mpcPeople->GetVehicles()->Get(ui));
+		psVehicle = masVehicles.Tail();
+		psVehicle->uiOwner = (psVehicle->uiOwnerKind == VO_Work) ? mpcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiHome : psVehicle->uiOwner;
 	}
 }
 

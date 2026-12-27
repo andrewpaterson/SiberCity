@@ -144,7 +144,8 @@ protected:
 	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
 	bool						mbDragging;		//The map or the levels.
-	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE.
+	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE,
+	SOwnedVehicle*				mpsVehicle;		//or which parked vehicle, or NULL.
 	uint16						muiFollowed;	//Whoever the area stays with, or BEHAVIOUR_NONE.
 	CChars						mszSight;		//What G last went to, until the area's moved by hand, or empty.
 	bool						mbMade;			//There's a city, and what draws it.
@@ -215,6 +216,7 @@ protected:
 	void	ShowMovers(void);
 	void	ShowChanged(void);
 	void	Choose(uint16 uiWho);
+	void	ChooseVehicle(SInt32Vec2 sPoint);
 	void	SetFollowed(uint16 uiWho);
 	void	Follow(void);
 	void	GoToPerson(uint16 uiWho, bool bAlways);

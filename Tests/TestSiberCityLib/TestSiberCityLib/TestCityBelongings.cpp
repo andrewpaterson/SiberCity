@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define BELONGINGS_PEOPLE	1200
 #define BELONGINGS_FROM		(8 * 60)
 #define BELONGINGS_DAYS		4
+#define BELONGINGS_CHORES	240		//Minutes.
 #define BELONGINGS_EACH		60		//Households that are made rich or poor.
 #define BELONGINGS_RICH		4000
 #define BELONGINGS_POOR		3
@@ -273,6 +274,51 @@ static void MakeRich(CCityBehaviour* pcPeople, uint16 uiHousehold)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's on a bus or over a road on the way to a chore still has it in hand, so nobody that they live with goes as well.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestChoresKept(CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	const SWant*	psWant;
+	SHousehold*		psHousehold;
+	uint16			uiWho;
+	uint8			uiChore;
+	int32			iMinute;
+	int32			iOnTheWay;
+	int32			iLost;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	iOnTheWay = 0;
+	iLost = 0;
+	for (iMinute = 0; iMinute < BELONGINGS_CHORES; iMinute++)
+	{
+		TickMinutes(pcSimulation, 1);
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			if (pcPeople->GetSteps()->IsFree(uiWho) || !pcPeople->GetWalkers()->IsWalking(uiWho) || (!pcPeople->GetWalkers()->IsAboard(uiWho) && !pcPeople->GetWalkers()->IsCrossing(uiWho)))
+			{
+				continue;
+			}
+			psWant = &pcPeople->GetSteps()->Get(uiWho)->sWant;
+			if ((psWant->sReason.uiLevel != BL_Duty) || (psWant->sReason.uiWhat < PDU_Chore))
+			{
+				continue;
+			}
+			psHousehold = pcPeople->GetHouseholdOf(uiWho);
+			uiChore = (uint8)(psWant->sReason.uiWhat - PDU_Chore);
+			iOnTheWay++;
+			iLost += ((psHousehold->auiClaimer[uiChore] == uiWho) && !IsMinutePast(pcPeople->GetNow(), psHousehold->auiClaimed[uiChore])) ? 0 : 1;
+		}
+	}
+	gcLogger.Info2(IntToString(iOnTheWay), " times somebody was on a bus or over a road for a chore, and ", IntToString(iLost), " times it wasn't theirs any more", NULL);
+	AssertTrue(iOnTheWay > 20);
+	AssertInt(0, iLost);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The poor pawn what they have and the rich buy what they haven't.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -337,6 +383,86 @@ static void TestBoughtAndPawned(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every vehicle that's parked is somebody's: the city's own the city's, a van or a truck a workplace's, and most cars a
+// household's, which has one.  It's found from its nose and its tail, and it's said whose it is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
+{
+	CArrayTemplate<uint8>	auiCars;
+	COwnedVehicles*			pcVehicles;
+	SOwnedVehicle*			psVehicle;
+	SDwelling*				psDwelling;
+	CChars					szText;
+	size					ui;
+	int32					aiOwners[VO_City + 1];
+	int32					iWrong;
+	int32					iWithHome;
+	int32					iWithHomeAndCar;
+
+	pcVehicles = pcPeople->GetVehicles();
+	InitFilled(&auiCars, pcPeople->GetHouseholds()->NumHouseholds(), (uint8)0);
+	memset(aiOwners, 0, sizeof(aiOwners));
+	iWrong = 0;
+	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
+	{
+		psVehicle = pcVehicles->Get(ui);
+		aiOwners[psVehicle->uiOwnerKind]++;
+		iWrong += (pcVehicles->FindAt(SInt32Vec2(psVehicle->uiX, psVehicle->uiY)) != psVehicle) ? 1 : 0;
+		iWrong += (pcVehicles->FindAt(GetTailCell(psVehicle)) != psVehicle) ? 1 : 0;
+		if (psVehicle->uiOwnerKind == VO_Household)
+		{
+			iWrong += ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon)) ? 1 : 0;
+			iWrong += (pcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiDwelling == BEHAVIOUR_NONE) ? 1 : 0;
+			(*auiCars.Get(psVehicle->uiOwner))++;
+			iWrong += (pcVehicles->FindOf(psVehicle->uiOwner) != psVehicle) ? 1 : 0;	//It's their only one.
+		}
+		else if (psVehicle->uiOwnerKind == VO_Work)
+		{
+			iWrong += ((pcHomes->GetArea(psVehicle->uiOwner)->uiArea != HA_Firm) && (pcHomes->GetArea(psVehicle->uiOwner)->uiArea != HA_Shop)) ? 1 : 0;
+		}
+		else
+		{
+			iWrong += (psVehicle->uiKind < VEHICLE_KINDS) ? 1 : 0;
+		}
+		szText.Init();
+		AppendVehicleReport(&szText, pcPeople, psVehicle);
+		iWrong += (szText.Length() < 24) ? 1 : 0;
+		szText.Kill();
+	}
+	iWithHome = 0;
+	iWithHomeAndCar = 0;
+	for (ui = 0; ui < pcPeople->GetHouseholds()->NumDwellings(); ui++)
+	{
+		psDwelling = pcPeople->GetHouseholds()->GetDwelling((uint16)ui);
+		if ((psDwelling->uiHousehold != BEHAVIOUR_NONE) && (GetCarChance(pcHomes->GetArea(ui)->uiKind) > 50))
+		{
+			iWithHome++;
+			iWithHomeAndCar += (*auiCars.Get(psDwelling->uiHousehold) != 0) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2(IntToString((int32)pcVehicles->NumVehicles()), " vehicles are parked: ", IntToString(aiOwners[VO_Household]), " are households', ", IntToString(aiOwners[VO_Work]), " for work and ", IntToString(aiOwners[VO_City]), " the city's.  ",
+		IntToString(iWithHomeAndCar), " of ", IntToString(iWithHome), " with a home of their own have one", NULL);
+	AssertInt(0, iWrong);
+	AssertTrue(aiOwners[VO_Work] > 0);
+	AssertTrue(aiOwners[VO_City] > 0);
+	AssertTrue(iWithHomeAndCar * 3 > iWithHome);
+	AssertTrue(pcVehicles->FindAt(SInt32Vec2(-5, -5)) == NULL);
+
+	//What's one household's can become another's.
+	for (ui = 0; pcVehicles->Get(ui)->uiOwnerKind != VO_Household; ui++);
+	psVehicle = pcVehicles->Get(ui);
+	iWithHome = psVehicle->uiOwner;
+	pcVehicles->Give((uint16)iWithHome, 3);
+	AssertInt(3, psVehicle->uiOwner);
+	AssertTrue(pcVehicles->FindOf((uint16)iWithHome) == NULL);
+	psVehicle->uiOwner = (uint16)iWithHome;
+	auiCars.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -356,6 +482,8 @@ void TestCityBelongings(void)
 	AssertTrue(CountGone(&cMaker) > 0);
 	CheckShown(pSimulation->GetBehaviour());
 	TestThingGone(pSimulation->GetBehaviour());
+	TestVehiclesOwned(pSimulation->GetBehaviour(), pSimulation->GetHomes());
+	TestChoresKept(&pSimulation);
 	TestBoughtAndPawned(&pSimulation);
 	pSimulation = NULL;
 	AssertInt(0, CountGone(&cMaker));	//As it was made.

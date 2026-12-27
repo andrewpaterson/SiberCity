@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTroubles.h"
 #include "CityWalkers.h"
 #include "HomeThings.h"
+#include "OwnedVehicles.h"
 #include "StandingPlaces.h"
 #include "PeoplePlan.h"
 #include "PeopleShown.h"
@@ -229,6 +230,7 @@ protected:
 	CCityFights						mcFights;		//Those that are watched.
 	CPeopleShown					mcShown;
 	CHomeThings						mcThings;
+	COwnedVehicles					mcVehicles;
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
 	uint32						muiMinuteAt;	//The tick that this minute began at.
@@ -333,6 +335,8 @@ public:
 	bool				IsThingFor(uint16 uiHousehold, uint8 uiThing) override;
 	uint32				FindShelf(SPlace sPlace) override;
 	void				ThingsChanged(uint16 uiHousehold) override;
+	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
+	COwnedVehicles*		GetVehicles(void);
 	CHomeThings*		GetHomeThings(void);
 	uint32				GetShelf(uint16 uiShop);
 	uint8				GetSoldAt(uint16 uiShop);

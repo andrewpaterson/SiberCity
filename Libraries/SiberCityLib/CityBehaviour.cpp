@@ -132,6 +132,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiOpen.Init();
 	mauiShelves.Init();
 	mcThings.Init();
+	mcVehicles.Init();
 }
 
 
@@ -182,6 +183,9 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
 	U_Unknown(CArrayTemplate<uint8>, mauiMay);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
+	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
+	U_Unknown(CHomeThings, mcThings);
+	U_Unknown(COwnedVehicles, mcVehicles);
 	M_Pointer(mpStepper);
 	U_Bool(mbRunningUp);
 }
@@ -194,6 +198,7 @@ void CCityBehaviour::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::Free(void)
 {
+	mcVehicles.Kill();
 	mcThings.Kill();
 	mauiShelves.Kill();
 	mauiOpen.Kill();
@@ -234,6 +239,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(masHolders.Write(pcFile));
 	ReturnOnFalse(mauiPostSpots.Write(pcFile));
 	ReturnOnFalse(mauiLonger.Write(pcFile));
+	ReturnOnFalse(mcVehicles.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -253,6 +259,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(masHolders.Read(pcFile));
 	ReturnOnFalse(mauiPostSpots.Read(pcFile));
 	ReturnOnFalse(mauiLonger.Read(pcFile));
+	ReturnOnFalse(mcVehicles.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 
@@ -828,6 +835,7 @@ bool CCityBehaviour::StartTurn(uint16 uiWho)
 		if (mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho))
 		{
 			PassMinute(uiWho);
+			Claim(uiWho);	//Or somebody they live with sets out for the same thing.
 			return false;
 		}
 		SetPlace(uiWho, mcWalkers.GetPlace(uiWho));
@@ -835,6 +843,7 @@ bool CCityBehaviour::StartTurn(uint16 uiWho)
 	else if (IsShutIn(uiWho))
 	{
 		PassMinute(uiWho);
+		Claim(uiWho);
 		return false;
 	}
 	return CPersonWorld::StartTurn(uiWho);
