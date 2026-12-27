@@ -1,0 +1,195 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela PaintCity
+
+Codaphela PaintCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela PaintCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "Paint.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint Rgb(int32 r, int32 g, int32 b)
+{
+	SPaint	sPaint;
+
+	sPaint.r = r;
+	sPaint.g = g;
+	sPaint.b = b;
+	sPaint.bOpen = false;
+	return sPaint;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint Open(void)
+{
+	SPaint	sPaint;
+
+	sPaint = Rgb(0, 0, 0);
+	sPaint.bOpen = true;
+	return sPaint;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 TimesOne(int32 i, float64 f)
+{
+	int32	iResult;
+
+	iResult = (int32)(i * f + .5);
+	return (iResult < 0) ? 0 : ((iResult > 255) ? 255 : iResult);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint Times(const SPaint& sPaint, float64 f)
+{
+	return Rgb(TimesOne(sPaint.r, f), TimesOne(sPaint.g, f), TimesOne(sPaint.b, f));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint Blend(const SPaint& sFrom, const SPaint& sTo, float64 f)
+{
+	return Rgb((int32)(sFrom.r + (sTo.r - sFrom.r) * f), (int32)(sFrom.g + (sTo.g - sFrom.g) * f), (int32)(sFrom.b + (sTo.b - sFrom.b) * f));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CPaint::CPaint()
+{
+	msColour = Open();
+	mpcFunction = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CPaint::CPaint(const SPaint& sColour)
+{
+	msColour = sColour;
+	mpcFunction = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CPaint::CPaint(const CPaint& cPaint)
+{
+	msColour = cPaint.msColour;
+	Hold(cPaint.mpcFunction);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CPaint::~CPaint()
+{
+	Release();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The new one's held before the old one's let go, as they may be the same.
+//
+//////////////////////////////////////////////////////////////////////////
+CPaint& CPaint::operator = (const CPaint& cPaint)
+{
+	CPaintFunction*	pcOld;
+
+	pcOld = mpcFunction;
+	msColour = cPaint.msColour;
+	Hold(cPaint.mpcFunction);
+	if (pcOld != NULL)
+	{
+		pcOld->miHolders--;
+		if (pcOld->miHolders == 0)
+		{
+			pcOld->~CPaintFunction();
+			free(pcOld);
+		}
+	}
+	return *this;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaint::Hold(CPaintFunction* pcFunction)
+{
+	mpcFunction = pcFunction;
+	if (mpcFunction != NULL)
+	{
+		mpcFunction->miHolders++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaint::Release(void)
+{
+	if (mpcFunction != NULL)
+	{
+		mpcFunction->miHolders--;
+		if (mpcFunction->miHolders == 0)
+		{
+			mpcFunction->~CPaintFunction();
+			free(mpcFunction);
+		}
+		mpcFunction = NULL;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint CPaint::Get(const SFloat64Vec3& p, const SFloat64Vec3& n) const
+{
+	return (mpcFunction != NULL) ? mpcFunction->Get(p, n) : msColour;
+}

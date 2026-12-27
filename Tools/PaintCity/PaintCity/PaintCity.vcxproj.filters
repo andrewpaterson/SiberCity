@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{5f15fad0-5207-5689-b41f-56e369f139ef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Math">
+      <UniqueIdentifier>{8094218f-564e-5fe5-b4ba-81a15885dedf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Models">
+      <UniqueIdentifier>{bc1149f6-1674-59e6-b108-d40925daccf3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Props">
+      <UniqueIdentifier>{6ea2a3bb-d916-59bc-a807-4b5977c742f9}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Model.cpp">
+      <Filter>Source\Models</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelPaints.cpp">
+      <Filter>Source\Models</Filter>
+    </ClCompile>
+    <ClCompile Include="Models.cpp">
+      <Filter>Source\Models</Filter>
+    </ClCompile>
+    <ClCompile Include="Paint.cpp">
+      <Filter>Source\Models</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintCity.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="PropCommands.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PythonMath.cpp">
+      <Filter>Source\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="RoofModels.cpp">
+      <Filter>Source\Models</Filter>
+    </ClCompile>
+    <ClCompile Include="Solid.cpp">
+      <Filter>Source\Models</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Model.h">
+      <Filter>Source\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelPaints.h">
+      <Filter>Source\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="Models.h">
+      <Filter>Source\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="Paint.h">
+      <Filter>Source\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="PropCommands.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PythonMath.h">
+      <Filter>Source\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Solid.h">
+      <Filter>Source\Models</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

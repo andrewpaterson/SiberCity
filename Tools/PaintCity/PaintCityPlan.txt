@@ -1,0 +1,63 @@
+Status: in progress 2026-12-27 — steps 2 and 3 are built: the roofs' 22 props are the same as Python's, every cell and pixel
+Next: the other models (step 4), turned into C++ by a script from the Python's syntax tree and compared the same way
+
+PaintCity: the Python that makes SiberCity's pictures as one C++ program
+=======================================================================
+
+Aim: Tools/PaintCity does every job that the scripts in scripts/propmodels, peoplemodels, peoplepainted and wallsheets do,
+with the same results, by a command for each: PaintCity <props|models|people|walls> <command> [names].  Left out:
+sibercity.py, and the Lua that runs inside Aseprite.
+
+The user's decisions (2026-12-27)
+---------------------------------
+
+- The work is done in a tree of its own, and each part is merged into main as it replaces its Python.
+- The merge that brings a part in deletes the Python it replaces, and the SiberCity Graphics session is told to use PaintCity
+  for it from then on.
+- Props first, then the rest.
+- General functions that the libraries haven't got go in BaseLib, StandardLib or SupportLib, with tests.
+
+The tree
+--------
+
+D:\gameengine\SiberCityPaintCity has SiberCity (branch paintcity) and CommonLibraries (detached at master), worktrees both, so
+its builds share nothing with anybody else's.  Reference beside them is a copy of the commit in Reference/commit.txt where
+the Python is run from clean, for its results to be compared with.  It isn't in git.
+
+Steps
+-----
+
+1. The reference: every script run from clean.  Props' are being made; people's and the walls' wait for their steps.
+2. The program's frame, PNGs, a command that compares pictures, and Python's random numbers, maths and dictionary order.
+   Done: CMersenneTwister's seeding with several words, NextBits and NextUnit, and Sha512, in BaseLib (86936e704).
+3. iso.py, and roofs.py as a trial: its speed, and how a model reads in C++.
+   Done: Model, Solid, Paint, ModelPaints and RoofModels.  22 props' cells and 299,201 pixels are the same, and are made in
+   0.4 seconds, so there's no file of them kept, as props.pickle was.  "PaintCity props save <file>" writes them as text to
+   compare with another's.
+4. The other models, then models.py's tables, pictures.py, plain.py, features, grass, insides, train, water and look.
+5. peoplemodels, and wallsheets.
+6. peoplepainted, in the order make.py runs it, then faults.py and the pictures to look at.
+7. Everything from clean, the game built with it, and people looked at in WatchPeople.  The READMEs and Pictures/README.md.
+
+What counts as the same: every pixel of every picture, and every byte of a generated .h or .cpp.  A PNG's own bytes may
+differ, as it's compressed by other code.  "people faults known" finds 24 of 24.  Anything that differs is shown to the user.
+
+What was found
+--------------
+
+- Common.props has fast floating point and AVX2.  PaintCity is built with strict, or its last bits aren't Python's.
+- Python's x ** 2 is pow(x, 2), which isn't x * x once in about 500 times.  Its hypot and dist (3.9) scale by the greatest and
+  sum with a correction: sqrt(x * x + y * y) differs from them once in three times.  Its % takes the sign of what it divides by.
+- random.Random("text") is seeded with the text and its SHA-512 as one long number.
+- Python's round() takes a half to the even number.
+- lines.py's Prism isn't known to iso.py's around(), so "models.py work" crashes on "barge bow" and "barge stern", and from
+  clean.  Nobody saw it, as props.pickle was added to a few at a time.  The reference gives Prism a box.
+- "models.py work" takes 12 minutes from clean on this machine, not the README's "about a minute".
+- SiberCity Graphics wants commands in place of its own scripts in D:\SiberCityWork\look\faults2 (all.py, close.py, changed.py)
+  and props4 (show.py): everybody's poses and steps, one person close up, before and after of what changed, and pictures
+  stacked and enlarged.
+- props.pickle's cells were made with two rules for a fine cell that two kinds have as much of: commit 4696c0d changed which
+  wins, and what was already in the pickle stayed.  Finished sheets are named after the cells, so PaintCity has both.  The rule
+  now is the kind whose solid comes first; the one before is the kind that's at the first point looked at, for the 12 that have
+  TakeTiesByPlace: roof pipes, welding bench, camera pole, dumpling bar, barge scrap, dock crane, cable frame, post trolley,
+  shelf of sets, furnace, vehicle lift and air compressor.  With that all 788 have the cells that are committed.
