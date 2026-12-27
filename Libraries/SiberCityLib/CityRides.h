@@ -75,6 +75,7 @@ protected:
 	CCityTraffic*					mpcTraffic;
 	CCityRailway*					mpcRailway;
 	uint16							muiBusLines;	//The two lines after these are the railway's, one each way.
+	uint16							muiFirstPlatform;	//Two of the stops for each station come after the buses' own.
 	SInt32Vec2						msSize;
 	CArrayTemplate<SRideStop>		masStops;
 	CArrayTemplate<SInt32Vec2>		masCells;
@@ -125,6 +126,9 @@ protected:
 	SInt32Vec3	GetPlatformPlace(SRideStop* psStop, int32 iAcross, int32 iAlong);
 	void		AddNear(void);
 	uint16		GetFarOnFoot(SRideStop* psStop);
+	bool		IsTrainVehicle(uint16 uiVehicle);
+	size		GetTrainOf(uint16 uiVehicle);
+	uint8		GetHolds(uint16 uiVehicle);
 	int32		GetBusTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
 	int32		GetTrainTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
 	bool		IsBetween(uint16 uiVehicle, uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
