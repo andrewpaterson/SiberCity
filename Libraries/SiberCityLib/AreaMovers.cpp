@@ -263,7 +263,7 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 		}
 		if (pcPeople->GetShown(uiWho, &sPerson) && !sPerson.bInside && (sPerson.iStorey * LEVELS_IN_STOREY < pArea->GetLevels()) && (!sPerson.bRaised || IsBelowTop(pArea, sPerson.sPlace)) && IsPersonOn(pArea, sPerson.sPlace))
 		{
-			psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, sPerson.uiFacing) : mcPeople.Draw(sPerson.psWear, sPerson.ePose, sPerson.uiFacing, sPerson.uiWalked / PERSON_FRAME_UNITS, sPerson.eCarried);
+			psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, sPerson.uiFacing) : mcPeople.Draw(sPerson.psWear, sPerson.ePose, sPerson.uiFacing, sPerson.uiWalked / GetFrameUnits(sPerson.ePose), sPerson.eCarried);
 			mcPeople.DrawTouches(psPicture, &sPerson, (uint32)pcSimulation->GetTicks());
 			AddPerson(pArea, psPicture, sPerson.sPlace, sPerson.bBaby ? COT_DEPTH : 0, uiWho);
 		}
@@ -571,7 +571,7 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint
 		{
 			DressPerson(&sWear, uiWho, GetAgeOfWear(pcPeople->GetCreature(uiWho)->uiAge), PDR_Home);
 		}
-		psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, CS_East) : mcPeople.Draw(&sWear, sPerson.ePose, CS_East, sPerson.uiWalked / PERSON_FRAME_UNITS, sPerson.eCarried);
+		psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, CS_East) : mcPeople.Draw(&sWear, sPerson.ePose, CS_East, sPerson.uiWalked / GetFrameUnits(sPerson.ePose), sPerson.eCarried);
 	}
 	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
 	auiColour[3] = 0;

@@ -557,3 +557,11 @@ void CPeoplePictures::DrawTouches(SPersonPicture* psDest, const SPersonShown* ps
 	}
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far someone goes in one of a pose's frames, in WALK_UNITS.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 GetFrameUnits(EPersonPose ePose) { return ((ePose == PO_Running) || (ePose == PO_RunningForward)) ? PERSON_RUN_UNITS : PERSON_FRAME_UNITS; }
+
