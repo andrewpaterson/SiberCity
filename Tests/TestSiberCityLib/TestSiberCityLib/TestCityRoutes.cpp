@@ -161,6 +161,7 @@ static void TestRouteOver(STestCity* psCity)
 				sLast = psWalker->sPlace;
 			}
 			iWrong += bThere ? 0 : 1;
+			iWrong += cWalkers.GetPlace(0).Is(psCrossing->asPlaces[1 - iEnd]) ? 0 : 1;
 			iOpen += (iFar > 0) ? 1 : 0;
 			iShut += (iFar == 0) ? 1 : 0;
 			AssertTrue((iFar > 0) == (psCrossing->sCrossing.uiProp == PR_Walkway));

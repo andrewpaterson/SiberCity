@@ -1500,11 +1500,11 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 	{
 		return GetStreetPlace(mpcRoutes->GetRides()->GetLastStop(GetLeg(psWalker)->uiLine, psWalker->uiRide, GetLeg(psWalker)->uiCall));
 	}
-	if ((psWalker->uiLeg == WK_Waiting) || (psWalker->uiRoute == 0) || IsThere(psWalker))
+	if ((psWalker->uiLeg == WK_Waiting) || (psWalker->uiRoute == 0))
 	{
 		return psWalker->sFrom;
 	}
-	return psWalker->asRoute.Get(psWalker->uiRoute - 1)->sTo;	//Where this part began.
+	return IsThere(psWalker) ? psWalker->sGoal : psWalker->asRoute.Get(psWalker->uiRoute - 1)->sTo;	//Where this part began.
 }
 
 
