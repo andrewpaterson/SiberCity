@@ -29,7 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SUNKEN_FROM		3		//from how far inside the edge,
 #define SUNKEN_STEPS	3		//and how many steps down it is,
 #define SUNKEN_STEP		2		//in fine cells: what can be walked.
-#define OPEN_CHANCES		1700	//Added to what's asked of a place, so that no answer is the same as another's.
 #define AIR_CLEAN			100		//Of a place with nothing foul near it.
 #define AIR_WATER			14		//What water near by helps,
 #define AIR_PAVED			10		//and what paving all round harms.
@@ -227,7 +226,7 @@ EPlantHealth COpenGround::GetHealthIn(int32 iAir)
 //////////////////////////////////////////////////////////////////////////
 EPlantHealth COpenGround::GetHealth(int32 x, int32 y)
 {
-	return GetHealthIn(GetAir(x, y) + GetChance(x, y, OPEN_CHANCES) * AIR_LUCK / 100 - AIR_LUCK / 2);
+	return GetHealthIn(GetAir(x, y) + GetChance(x, y, CH_PlantAir) * AIR_LUCK / 100 - AIR_LUCK / 2);
 }
 
 
@@ -400,7 +399,7 @@ EParkPlan COpenGround::GetParkPlan(size uiLot)
 
 	pcRect = &mpcLayout->GetLots()->Get(uiLot)->cRect;
 	iShort = Lesser(pcRect->GetWidth(), pcRect->GetHeight());
-	iChance = GetChance(pcRect->GetLeft(), pcRect->GetTop(), OPEN_CHANCES + 1);
+	iChance = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_ParkPlan);
 	iAir = GetAir(pcRect->GetLeft() + pcRect->GetWidth() / 2, pcRect->GetTop() + pcRect->GetHeight() / 2);
 	if ((iChance < 26) && (iShort >= POND_LEAST))
 	{
@@ -448,8 +447,8 @@ void COpenGround::PlanPark(size uiLot)
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
 		{
 			psCell = GetCell(x, y);
-			iChance = GetChance(x, y, OPEN_CHANCES + 2);
-			if (((y - psLot->cRect.GetTop()) % TREE_EVERY == 0) && ((x + GetChance(0, y, OPEN_CHANCES + 3)) % TREE_EVERY == 0) && (iChance < aiTrees[ePlan]))
+			iChance = GetChance(x, y, CH_ParkTree);
+			if (((y - psLot->cRect.GetTop()) % TREE_EVERY == 0) && ((x + GetChance(0, y, CH_ParkTreeRow)) % TREE_EVERY == 0) && (iChance < aiTrees[ePlan]))
 			{
 				PutTwoByTwo(x, y, OT_Tree);
 			}
@@ -459,7 +458,7 @@ void COpenGround::PlanPark(size uiLot)
 			}
 		}
 	}
-	if (((ePlan == PP_Garden) || (ePlan == PP_Square)) && (mpcGround != NULL) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), OPEN_CHANCES + 8) < SUNKEN_PARKS))
+	if (((ePlan == PP_Garden) || (ePlan == PP_Square)) && (mpcGround != NULL) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_SunkenPark) < SUNKEN_PARKS))
 	{
 		SinkPark(uiLot);
 	}
@@ -491,7 +490,7 @@ void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int3
 	}
 	iX = x - (psLot->cRect.GetLeft() + psLot->cRect.GetWidth() / 2);
 	iY = y - (psLot->cRect.GetTop() + psLot->cRect.GetHeight() / 2);
-	iChance = GetChance(x, y, OPEN_CHANCES + 4);
+	iChance = GetChance(x, y, CH_ParkCell);
 	bPath = (iX == 0) || (iY == 0);
 	bBeside = (iX == -1) || (iY == -1);
 	eSide = (iY == -1) ? CS_South : CS_East;
@@ -527,8 +526,8 @@ void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int3
 
 	case PP_Grove:
 		//It goes a cell to one side or the other every third, by way of the cell between.
-		iRound = GetChance((iX + 60) / 3, psLot->cRect.GetLeft(), OPEN_CHANCES + 5) % 3 - 1;
-		iWide = ((iX + 60) % 3 == 0) ? (GetChance((iX + 60) / 3 - 1, psLot->cRect.GetLeft(), OPEN_CHANCES + 5) % 3 - 1) : iRound;
+		iRound = GetChance((iX + 60) / 3, psLot->cRect.GetLeft(), CH_ParkPath) % 3 - 1;
+		iWide = ((iX + 60) % 3 == 0) ? (GetChance((iX + 60) / 3 - 1, psLot->cRect.GetLeft(), CH_ParkPath) % 3 - 1) : iRound;
 		bPath = (iY >= Lesser(iRound, iWide)) && (iY <= Greater(iRound, iWide));
 		bBeside = iY == Lesser(iRound, iWide) - 1;
 		eSide = CS_South;
@@ -631,7 +630,7 @@ void COpenGround::PlanGarden(size uiLot)
 	{
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
 		{
-			iChance = GetChance(x, y, OPEN_CHANCES + 7);
+			iChance = GetChance(x, y, CH_Garden);
 			if (((iChance >= iTrees) || !PutTwoByTwo(x, y, OT_Tree)) && (iChance >= 100 - iShrubs) && IsFree(x, y))
 			{
 				GetCell(x, y)->uiThing = (iChance == 99) ? (uint8)OT_Sapling : (uint8)OT_Shrub;
@@ -661,9 +660,9 @@ void COpenGround::PlanGrass(int32 x, int32 y)
 	psLot = mpcLayout->GetLots()->Get(mpcLayout->GetCell(x, y)->uiLot);
 	if (gasLotPlans[psLot->eUse].eYard == YK_Grass)
 	{
-		psCell->uiYard = auiYards[GetHealthIn(GetAir(x, y) + GetChance(x / 3, y / 3, OPEN_CHANCES + 8) * AIR_LUCK / 100 - AIR_LUCK / 2)];
+		psCell->uiYard = auiYards[GetHealthIn(GetAir(x, y) + GetChance(x / 3, y / 3, CH_GrassAir) * AIR_LUCK / 100 - AIR_LUCK / 2)];
 	}
-	else if ((psLot->eUse == LU_Vacant) && (GetChance(x / 3, y / 3, OPEN_CHANCES + 9) < GetAir(x, y) / 2))
+	else if ((psLot->eUse == LU_Vacant) && (GetChance(x / 3, y / 3, CH_VacantGrass) < GetAir(x, y) / 2))
 	{
 		psCell->uiYard = YK_DryGrass;
 	}
@@ -681,7 +680,7 @@ EOpenEdge COpenGround::GetEdge(size uiLot)
 	int32		iChance;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
-	iChance = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), OPEN_CHANCES + 10);
+	iChance = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_OpenEdge);
 	switch (psLot->eUse)
 	{
 	case LU_Park:

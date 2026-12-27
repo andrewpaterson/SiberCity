@@ -25,8 +25,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundSlabs.h"
 
 
-#define SLAB_CHANCE		900		//What GetChance is asked for a slab.
-#define MIRROR_CHANCE	901
 
 
 const SGroundSlab	gasGroundSlabs[] =
@@ -204,8 +202,8 @@ size CGroundSlabs::Find(uint16 uiKind, int32 x, int32 y)
 	if (HasSlabs(uiKind))
 	{
 		iPart = (y % SLAB_CELLS) * SLAB_CELLS + x % SLAB_CELLS;
-		iPart += (GetChance(x / SLAB_CELLS, y / SLAB_CELLS, MIRROR_CHANCE) < 50) ? SLAB_PARTS : 0;
-		iChance = GetChance(x / SLAB_CELLS, y / SLAB_CELLS, SLAB_CHANCE);
+		iPart += (GetChance(x / SLAB_CELLS, y / SLAB_CELLS, CH_SlabMirrored) < 50) ? SLAB_PARTS : 0;
+		iChance = GetChance(x / SLAB_CELLS, y / SLAB_CELLS, CH_Slab);
 		for (ui = 0; ui < NumGroundSlabs(); ui++)
 		{
 			if (gasGroundSlabs[ui].uiKind == uiKind)

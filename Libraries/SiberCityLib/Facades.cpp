@@ -1095,5 +1095,5 @@ bool IsLitGlass(uint16 uiKind)
 // FACADE_WINDOWS.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 GetWindowsAt(int32 x, int32 y, int32 iStorey) { return (uint8)(GetChance(x, y, 1300 + iStorey) % FACADE_WINDOWS); }
+uint8 GetWindowsAt(int32 x, int32 y, int32 iStorey) { return (uint8)(GetChance(x, y, CH_FacadeWindow + iStorey) % FACADE_WINDOWS); }
 

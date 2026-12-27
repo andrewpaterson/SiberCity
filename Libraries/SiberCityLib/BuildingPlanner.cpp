@@ -137,7 +137,7 @@ void CBuildingPlanner::Plan(size uiLot)
 	memset(mpsBuilding, 0, sizeof(SLotBuilding));
 	mpsBuilding->eOpening = gasLotPlans[mpsLot->eUse].eFront;
 	if ((mpsLot->eUse == LU_Vacant) && (mpsLot->iStoreys == 0) && (Lesser(mpsLot->cRect.GetWidth(), mpsLot->cRect.GetHeight()) >= gasBuildingKinds[BK_Shanty].iDepthLeast) &&
-		(GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 2) < SHANTY_CHANCE))
+		(GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_Shacks) < SHANTY_CHANCE))
 	{
 		mpsLot->eKind = BK_Shanty;
 		mpsLot->iStoreys = 1;
@@ -153,7 +153,7 @@ void CBuildingPlanner::Plan(size uiLot)
 	miDepth = GetBreadth(&mpsLot->cRect, bAlongX);
 	mbStreetBehind = !IsSeenSide(mpsLot->eFront);
 	miStoreysMost = mbStreetBehind ? LOW_STOREYS_FRONT : LOW_STOREYS;
-	muiStyle = gasLotPlans[mpsLot->eUse].auiStyles[GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 1) & 3];
+	muiStyle = gasLotPlans[mpsLot->eUse].auiStyles[GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_BuildingStyle) & 3];
 
 	mpsBuilding->eKind = (mpsLot->eKind != BK_Any) ? mpsLot->eKind : PickKind(uiLot);
 	switch (mpsBuilding->eKind)
@@ -237,7 +237,7 @@ bool CBuildingPlanner::CanBe(EBuildingKind eKind)
 	if (eKind == BK_HouseRow)
 	{
 		eDistrict = mpcLayout->GetBlocks()->Get(mpsLot->uiBlock)->eDistrict;
-		if ((eDistrict != CD_LightHousing) && ((eDistrict != CD_DenseHousing) || (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 3) >= HOUSE_ROW_CHANCE)))
+		if ((eDistrict != CD_LightHousing) && ((eDistrict != CD_DenseHousing) || (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_HouseRow) >= HOUSE_ROW_CHANCE)))
 		{
 			return false;
 		}
@@ -291,7 +291,7 @@ void CBuildingPlanner::PickLooks(size uiLot)
 
 	for (iUnit = 0; iUnit < mpsBuilding->iUnits; iUnit++)
 	{
-		iFirst = GetChance(mpsLot->cRect.GetLeft() * 8 + iUnit, mpsLot->cRect.GetTop(), 4) * 100 + GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop() * 8 + iUnit, 5);
+		iFirst = GetChance(mpsLot->cRect.GetLeft() * 8 + iUnit, mpsLot->cRect.GetTop(), CH_Looks) * 100 + GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop() * 8 + iUnit, CH_LooksLow);
 		uiLook = LOOK_NONE;
 		for (iTry = 0; iTry < LOOK_TRIES; iTry++)
 		{

@@ -26,7 +26,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StreetFittings.h"
 
 
-#define STREET_CHANCES		1200	//Added to what's asked of a place, so that no answer is the same as another's.
 #define PAVEMENT_EVERY		5		//Game cells from one place that may have something to the next.
 #define PASSING_ROOM		3		//Fine cells someone needs to walk past.
 #define STOP_TRIES			13		//Game cells either way from where a stop would best be.
@@ -320,7 +319,7 @@ bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
 	int32			iBack;
 	bool			bWall;
 
-	sShelter.uiProp = GetPropDesign(PR_BusShelter, GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, 0, STREET_CHANCES + 50));
+	sShelter.uiProp = GetPropDesign(PR_BusShelter, GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, 0, CH_ShelterDesign));
 	eKerb = GetSideAfter(eSide);
 	sStep = GetSideStep(eSide);
 	sLeft = GetSideStep(GetOppositeSide(eKerb));
@@ -385,7 +384,7 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 	}
 	eKerb = (ECitySide)i;
 	iAlong = !IsAlongX(eKerb) ? x : y;
-	if ((iAlong + GetChance(iAlong / PAVEMENT_EVERY, x + y - iAlong, STREET_CHANCES) % 3) % PAVEMENT_EVERY != 0)
+	if ((iAlong + GetChance(iAlong / PAVEMENT_EVERY, x + y - iAlong, CH_PavementPlace) % 3) % PAVEMENT_EVERY != 0)
 	{
 		return;
 	}
@@ -393,19 +392,19 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 	sStep = GetSideStep(GetOppositeSide(eKerb));
 	for (iInland = 0; mpcLayout->GetGround(x + (iInland + 1) * sStep.x, y + (iInland + 1) * sStep.y) == CG_Pavement; iInland++);
 	eDistrict = GetDistrict(x + (iInland + 1) * sStep.x, y + (iInland + 1) * sStep.y);
-	if (GetChance(x, y, STREET_CHANCES + 1) >= gaiPavementChances[eDistrict])
+	if (GetChance(x, y, CH_Pavement) >= gaiPavementChances[eDistrict])
 	{
 		return;
 	}
 	for (i = 0; i < STREET_TRIES; i++)
 	{
-		psFitting = PickStreetFitting(gasPavementFittings, sizeof(gasPavementFittings) / sizeof(SStreetFitting), eDistrict, GetChance(x, y, STREET_CHANCES + 2 + i) * 100 + GetChance(x, y, STREET_CHANCES + 10 + i));
+		psFitting = PickStreetFitting(gasPavementFittings, NUM_ROWS(gasPavementFittings), eDistrict, GetChance(x, y, CH_PavementPick + i) * 100 + GetChance(x, y, CH_PavementPickLow + i));
 		if (psFitting == NULL)
 		{
 			return;
 		}
 		sFitting = *psFitting;
-		sFitting.uiProp = GetPropDesign(GetStreetTree(sFitting.uiProp, pcOpen->GetHealth(x, y)), GetChance(x, y, STREET_CHANCES + 20));
+		sFitting.uiProp = GetPropDesign(GetStreetTree(sFitting.uiProp, pcOpen->GetHealth(x, y)), GetChance(x, y, CH_PavementDesign));
 		bWall = (sFitting.eBack == FB_Wall) || ((sFitting.eBack == FB_Either) && !IsFaceSeen(eKerb));
 		if (bWall ? PutOnPavement(x + iInland * sStep.x, y + iInland * sStep.y, GetOppositeSide(eKerb), &sFitting) : PutOnPavement(x, y, eKerb, &sFitting))
 		{
@@ -539,15 +538,15 @@ void CStreetFittings::FitAlley(int32 x, int32 y)
 		return;
 	}
 	eDistrict = GetDistrict(x + sStep.x, y + sStep.y);
-	if ((GetChance(x, y, STREET_CHANCES + 30) >= gaiAlleyChances[eDistrict]) || !IsFree(x, y) || !IsFree(x - sStep.x, y - sStep.y) ||
+	if ((GetChance(x, y, CH_Alley) >= gaiAlleyChances[eDistrict]) || !IsFree(x, y) || !IsFree(x - sStep.x, y - sStep.y) ||
 		!IsFree(x - sStep.x + sStep.y, y - sStep.y + sStep.x) || !IsFree(x - sStep.x - sStep.y, y - sStep.y - sStep.x) || !IsPlainWall(x + sStep.x, y + sStep.y, GetOppositeSide(eWall)))
 	{
 		return;
 	}
-	psFitting = PickStreetFitting(gasAlleyFittings, sizeof(gasAlleyFittings) / sizeof(SStreetFitting), eDistrict, GetChance(x, y, STREET_CHANCES + 31) * 100 + GetChance(x, y, STREET_CHANCES + 32));
+	psFitting = PickStreetFitting(gasAlleyFittings, NUM_ROWS(gasAlleyFittings), eDistrict, GetChance(x, y, CH_AlleyPick) * 100 + GetChance(x, y, CH_AlleyPickLow));
 	if ((psFitting != NULL) && ((psFitting->eBack != FB_Either) || IsFaceSeen(eWall)))
 	{
-		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, GetPropDesign(psFitting->uiProp, GetChance(x, y, STREET_CHANCES + 33)), (uint8)eWall);
+		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, GetPropDesign(psFitting->uiProp, GetChance(x, y, CH_AlleyDesign)), (uint8)eWall);
 	}
 }
 
@@ -570,14 +569,14 @@ void CStreetFittings::StringWires(size uiRoad)
 	bool			bFar;
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
-	bFar = GetChance((int32)uiRoad, 0, STREET_CHANCES + 50) < 75;
+	bFar = GetChance((int32)uiRoad, 0, CH_WiresFar) < 75;
 	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX);
 	iAcross = bFar ? 0 : gasRoadKinds[psRoad->eKind].iWidth - 1;
 	eKerb = GetSideOver(psRoad->bAlongX, bFar);
 
 	//The lots beside the middle of it say what kind of street it is.
 	sPlace = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iLength / 2, iAcross);
-	if (GetChance((int32)uiRoad, 0, STREET_CHANCES + 51) >= gaiWireChances[GetDistrict(sPlace.x - GetSideStep(eKerb).x, sPlace.y - GetSideStep(eKerb).y)])
+	if (GetChance((int32)uiRoad, 0, CH_Wires) >= gaiWireChances[GetDistrict(sPlace.x - GetSideStep(eKerb).x, sPlace.y - GetSideStep(eKerb).y)])
 	{
 		return;
 	}
@@ -704,14 +703,14 @@ void CStreetFittings::DigUp(size uiRoad)
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
 	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX) - DIG_LENGTH;
-	if ((iLength <= 0) || (GetChance((int32)uiRoad, 0, STREET_CHANCES + 40) >= 60))
+	if ((iLength <= 0) || (GetChance((int32)uiRoad, 0, CH_DugUp) >= 60))
 	{
 		return;
 	}
 	for (i = 0; i < DIG_TRIES; i++)
 	{
-		eKerb = (GetChance((int32)uiRoad, i, STREET_CHANCES + 41) < 50) ? GetSideOver(psRoad->bAlongX, false) : GetSideOver(psRoad->bAlongX, true);
-		if (DigAt(psRoad, (GetChance((int32)uiRoad, i, STREET_CHANCES + 42) * 100 + GetChance((int32)uiRoad, i, STREET_CHANCES + 43)) % iLength, eKerb))
+		eKerb = (GetChance((int32)uiRoad, i, CH_DugUpSide) < 50) ? GetSideOver(psRoad->bAlongX, false) : GetSideOver(psRoad->bAlongX, true);
+		if (DigAt(psRoad, (GetChance((int32)uiRoad, i, CH_DugUpPlace) * 100 + GetChance((int32)uiRoad, i, CH_DugUpPlaceLow)) % iLength, eKerb))
 		{
 			return;
 		}
@@ -752,7 +751,7 @@ bool CStreetFittings::DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb)
 		}
 	}
 	uiTurn = GetSideOn(psRoad->bAlongX, true);
-	puiWorks = aauiWorks[GetChance(asPlaces[0].x, asPlaces[0].y, STREET_CHANCES + 44) % (sizeof(aauiWorks) / sizeof(aauiWorks[0]))];
+	puiWorks = aauiWorks[GetChance(asPlaces[0].x, asPlaces[0].y, CH_DugUpWorks) % NUM_ROWS(aauiWorks)];
 	for (i = 0; i < DIG_LENGTH; i++)
 	{
 		mcPlacer.Put(asPlaces[i].x, asPlaces[i].y, mpcGrid->GetGroundHeight(asPlaces[i].x, asPlaces[i].y) + ROAD_SURFACE_Z + 1, puiWorks[i], uiTurn);

@@ -30,7 +30,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 
 
-#define LINE_CHANCES		1100	//What GetChance is asked for from here on.
 #define BARGE_PIECE			2		//Game cells each way.
 #define BARGE_HOLDS_MOST	3
 #define BARGE_EVERY			24		//Game cells along the canal, and at the docks.
@@ -142,15 +141,15 @@ void CLineFittings::MoorAll(SLayoutLot* psLot, bool bDocks)
 		for (iAlong = 1; iAlong < iLength; iAlong += iEvery)
 		{
 			sCell = GetCellAlong(&psLot->cRect, bAlongX, iAlong, iAcross);
-			iPick = GetChance(sCell.x, sCell.y, LINE_CHANCES);
+			iPick = GetChance(sCell.x, sCell.y, CH_Moored);
 			if (iPick >= (bDocks ? 80 : 34))
 			{
 				continue;
 			}
 			sCell += GetPlaceAlong(bAlongX, iPick % 3, 0);
 			eBow = GetSideOn(bAlongX, false);
-			eBow = (GetChance(sCell.x, sCell.y, LINE_CHANCES + 1) < 50) ? GetOppositeSide(eBow) : eBow;
-			iPick = GetChance(sCell.x, sCell.y, LINE_CHANCES + 2);
+			eBow = (GetChance(sCell.x, sCell.y, CH_MooredTurned) < 50) ? GetOppositeSide(eBow) : eBow;
+			iPick = GetChance(sCell.x, sCell.y, CH_MooredKind);
 			for (iHolds = 1 + iPick % BARGE_HOLDS_MOST; (iHolds > 0) && !Moor(sCell, eBow, iHolds, (uint16)((iPick < 45) ? PR_BargeHold : (((iPick < 72) || bDocks) ? PR_BargeScrap : PR_HouseboatCabin))); iHolds--)
 			{
 			}
@@ -235,7 +234,7 @@ void CLineFittings::PutLockGate(SLayoutLot* psLot)
 	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
 	iLength = GetLength(&psLot->cRect, bAlongX);
 	iWidth = GetBreadth(&psLot->cRect, bAlongX);
-	if ((GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), LINE_CHANCES + 20) >= 18) || (iLength < 12) || (iWidth & 1))
+	if ((GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_LockGate) >= 18) || (iLength < 12) || (iWidth & 1))
 	{
 		return;
 	}
@@ -270,7 +269,7 @@ void CLineFittings::PutBoats(SLayoutLot* psLot)
 		for (iAlong = 1; iAlong < iLength - 1; iAlong += BOAT_EVERY)
 		{
 			sCell = GetCellAlong(&psLot->cRect, bAlongX, iAlong, iSide * (iWidth - 1));
-			iPick = GetChance(sCell.x, sCell.y, LINE_CHANCES + 21);
+			iPick = GetChance(sCell.x, sCell.y, CH_RowingBoat);
 			if (iPick < 38)
 			{
 				if (IsOpenWater(sCell.x, sCell.y) && IsOpenWater(sCell.x + (bAlongX ? 1 : 0), sCell.y + (bAlongX ? 0 : 1)))
@@ -326,7 +325,7 @@ void CLineFittings::PutQuayThing(int32 x, int32 y, ECitySide eSide, bool bDocks)
 	SCityProp*	psProp;
 	int32		iPick;
 
-	iPick = GetChance(x, y, LINE_CHANCES + 22);
+	iPick = GetChance(x, y, CH_QuayThing);
 	if ((iPick < 60) && (mpcGrid->GetProps(x, y, &psProp) == 0))
 	{
 		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, (uint16)((iPick < 22) ? PR_LifeRing : ((bDocks && (iPick < 42)) ? PR_QuayLadder : PR_MooringPost)), (uint8)eSide);
@@ -410,7 +409,7 @@ void CLineFittings::ParkUnder(SLayoutLot* psLot, bool bAlongX)
 	int32				iEdge;
 
 	uiLot = mpcLayout->GetCell(psLot->cRect.GetLeft(), psLot->cRect.GetTop())->uiLot;
-	if (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), LINE_CHANCES + 10) >= 45)
+	if (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_ParkedUnder) >= 45)
 	{
 		return;
 	}
@@ -424,10 +423,10 @@ void CLineFittings::ParkUnder(SLayoutLot* psLot, bool bAlongX)
 		for (iAlong = 1; iAlong < iLength - 1; iAlong += PARKED_EVERY)
 		{
 			sNose = GetCellAlong(&psLot->cRect, bAlongX, iAlong, iAcross);
-			if ((GetChance(sNose.x, sNose.y, LINE_CHANCES + 11) < 62) && IsClear(sNose.x, sNose.y, uiLot) && IsClear(sNose.x - sStep.x, sNose.y - sStep.y, uiLot))
+			if ((GetChance(sNose.x, sNose.y, CH_ParkedUnderCar) < 62) && IsClear(sNose.x, sNose.y, uiLot) && IsClear(sNose.x - sStep.x, sNose.y - sStep.y, uiLot))
 			{
-				uiKind = auiKinds[GetChance(sNose.x, sNose.y, LINE_CHANCES + 12) % sizeof(auiKinds)];
-				mpcGrid->PutVehicle(sNose.x, sNose.y, mpcGrid->GetGroundLevel(sNose.x, sNose.y), uiKind, PickVehicleColour(uiKind, GetChance(sNose.x, sNose.y, LINE_CHANCES + 13) * 9 / 10), eOut);
+				uiKind = auiKinds[GetChance(sNose.x, sNose.y, CH_ParkedUnderKind) % sizeof(auiKinds)];
+				mpcGrid->PutVehicle(sNose.x, sNose.y, mpcGrid->GetGroundLevel(sNose.x, sNose.y), uiKind, PickVehicleColour(uiKind, GetChance(sNose.x, sNose.y, CH_ParkedUnderColour) * 9 / 10), eOut);
 			}
 		}
 	}
@@ -616,7 +615,7 @@ void CLineFittings::LightCrossings(SLayoutLine* psLine)
 		if ((mpcLayout->GetGround(sCell.x, sCell.y) == CG_Arterial) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Street) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement))
 		{
 			//One colour to a road.
-			uiProp = (uint16)(PR_NeonBowlPink + NE_Tube * NEON_COLOURS + GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, (int32)psLine->eKind, LINE_CHANCES + 30) % NEON_COLOURS);
+			uiProp = (uint16)(PR_NeonBowlPink + NE_Tube * NEON_COLOURS + GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, (int32)psLine->eKind, CH_CrossingTube) % NEON_COLOURS);
 			mcPlacer.PutThing(sCell.x, sCell.y, GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight - CROSSING_TUBE_UP, uiProp, (uint8)GetSideOver(psLine->bAlongX, false));
 		}
 	}

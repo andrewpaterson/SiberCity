@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StreetBuilder.h"
 
 
-#define STREET_DESIGNS			1190	//What GetChance is asked for.
 #define STREET_LAMP_EVERY		14		//Game cells: 24.5 m.
 #define STREET_BIN_EVERY		28
 #define STREET_HYDRANT_EVERY	56
@@ -40,7 +39,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_VENT_EVERY		29
 #define PARKING_EVERY			3	//A vehicle's two game cells and some room.
 #define SERVICE_CHANCE			65		//Of what's at the kerb outside a police station or a hospital being theirs.
-#define PARKING_CHANCES			1100
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -251,7 +249,7 @@ void CStreetBuilder::Build(void)
 			mpcGrid->SetColumn(x, y, psMade, 1);
 			if (GetStreetProp(&sFeatures, &uiProp, &uiTurn))
 			{
-				mpcGrid->PutProp(x, y, 0, GetPropDesign(uiProp, GetChance(mpcLayout->GetCell(x, y)->uiRoad, uiProp, STREET_DESIGNS)), uiTurn);
+				mpcGrid->PutProp(x, y, 0, GetPropDesign(uiProp, GetChance(mpcLayout->GetCell(x, y)->uiRoad, uiProp, CH_StreetDesign)), uiTurn);
 			}
 		}
 	}
@@ -341,7 +339,7 @@ uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 		if (uiLot != CITY_NONE)
 		{
 			uiKind = GetServiceVehicle(mpcLayout->GetLots()->Get(uiLot)->eUse);
-			return ((uiKind == VK_Police) || (uiKind == VK_Ambulance)) && (GetChance(x, y, PARKING_CHANCES + 4) < SERVICE_CHANCE) ? uiKind : (uint8)VK_Max;
+			return ((uiKind == VK_Police) || (uiKind == VK_Ambulance)) && (GetChance(x, y, CH_ParkedService) < SERVICE_CHANCE) ? uiKind : (uint8)VK_Max;
 		}
 	}
 	return VK_Max;
@@ -382,8 +380,8 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 			{
 				eSide = GetSideAfter(iKerb);
 				sStep = GetSideStep(eSide);
-				iChance = GetChance(x, y, PARKING_CHANCES);
-				if ((((sStep.x != 0) ? x : y) % PARKING_EVERY != 0) || (iChance >= 15 + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, PARKING_CHANCES + 1) * 7 / 10))
+				iChance = GetChance(x, y, CH_Parked);
+				if ((((sStep.x != 0) ? x : y) % PARKING_EVERY != 0) || (iChance >= 15 + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, CH_ParkedStreet) * 7 / 10))
 				{
 					continue;
 				}
@@ -398,8 +396,8 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 				if (bRoom && (mpcGrid->GetGroundHeight(x, y) == mpcGrid->GetGroundHeight(sBefore.x, sBefore.y)) && (mpcGrid->GetGroundLevel(x, y) == mpcGrid->GetGroundLevel(sBefore.x, sBefore.y)))
 				{
 					uiKind = GetParkedKind(x, y, (ECitySide)iKerb);
-					uiKind = (uiKind != VK_Max) ? uiKind : auiKinds[GetChance(x, y, PARKING_CHANCES + 2) % (sizeof(auiKinds) / sizeof(auiKinds[0]))];
-					mpcGrid->PutVehicle(x, y, mpcGrid->GetGroundLevel(x, y), uiKind, PickVehicleColour(uiKind, GetChance(x, y, PARKING_CHANCES + 3) * 9 / 10), eSide);
+					uiKind = (uiKind != VK_Max) ? uiKind : auiKinds[GetChance(x, y, CH_ParkedKind) % NUM_ROWS(auiKinds)];
+					mpcGrid->PutVehicle(x, y, mpcGrid->GetGroundLevel(x, y), uiKind, PickVehicleColour(uiKind, GetChance(x, y, CH_ParkedColour) * 9 / 10), eSide);
 				}
 			}
 		}

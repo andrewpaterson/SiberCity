@@ -113,7 +113,7 @@ EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
 		return SP_Loft;
 	}
 	bEntry = (iStorey == 0) || ((iStorey == 1) && (CountStorey(0) < ENTRY_LEAST));
-	iChance = GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 930);
+	iChance = GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_WorksPlan);
 	switch (mpsLot->eUse)
 	{
 	case LU_School:
@@ -147,7 +147,7 @@ const SShopKind* CRoomPlanner::PickArch(int32 iCells)
 {
 	int32	iChance;
 
-	iChance = GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 931);
+	iChance = GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_Arch);
 	if (iChance < ARCH_WORKSHOPS)
 	{
 		return &gsArchWorkshop;

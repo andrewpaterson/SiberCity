@@ -460,7 +460,7 @@ int32 CBuildingBuilder::GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, 
 		return 0;
 	}
 
-	iDown = 1 + (iAlong / STEP_BAY * 2 + GetChance(pcTier->GetLeft(), pcTier->GetTop(), 500 + eSide)) % 3;
+	iDown = 1 + (iAlong / STEP_BAY * 2 + GetChance(pcTier->GetLeft(), pcTier->GetTop(), CH_StepDown + eSide)) % 3;
 	iDown = Greater(0, iDown - iIn * 2) * Greater(1, iStoreys / 5);
 	return Lesser(iDown, iStoreys - STEP_BOTTOM);
 }
@@ -778,7 +778,7 @@ void CBuildingBuilder::PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, u
 	//Its nose's place picks its colour.  Few taxis stand parked.
 	sNose = GetSideStep(GetOppositeSide((ECitySide)uiTurn));
 	sNose.Init(x + (IsTail(uiProp) ? sNose.x : 0), y + (IsTail(uiProp) ? sNose.y : 0));
-	uiColour = PickVehicleColour(GetVehicleKind(uiProp), GetChance(sNose.x, sNose.y, 850) * 3 / 4);
+	uiColour = PickVehicleColour(GetVehicleKind(uiProp), GetChance(sNose.x, sNose.y, CH_StandingCarColour) * 3 / 4);
 	mpcGrid->PutProp(x, y, iLevel, GetVehicleInColour(uiProp, uiColour), uiTurn);
 	mpcGrid->LinkProp(x, y, GetOppositeSide((ECitySide)uiTurn));
 }
@@ -797,7 +797,7 @@ void CBuildingBuilder::PutDesk(int32 x, int32 y, int32 iLevel)
 	int32				iChance;
 	uint8				uiTurn;
 
-	iChance = GetChance(x, y, 600 + iLevel);
+	iChance = GetChance(x, y, CH_Desk + iLevel);
 	uiTurn = (iChance % 4 == 3) ? CS_South : CS_North;
 	mpcGrid->PutProp(x, y, iLevel, (iChance < 80) ? PR_TerminalDesk : PR_Desk, uiTurn);
 
@@ -825,7 +825,7 @@ void CBuildingBuilder::PutLooseChair(int32 x, int32 y, int32 iLevel)
 	int32		iChance;
 
 	psLot = GetLot(x, y);
-	iChance = GetChance(x, y, 600 + iLevel);
+	iChance = GetChance(x, y, CH_LooseChair + iLevel);
 	if ((iChance < 25) && (((y - psLot->cRect.GetTop()) & 1) != 0) && !IsNearCore(x, y) && ((gasLotPlans[psLot->eUse].auiIndoor[0] == IT_Desk) || (gasLotPlans[psLot->eUse].auiIndoor[1] == IT_Desk)))
 	{
 		sPlace.Init(1 + iChance % 5, 1 + (iChance / 5) % 5, mpcGrid->GetPropTable()->Get(PR_SwivelChair)->iHomeHeight);
@@ -925,7 +925,7 @@ void CBuildingBuilder::HangSigns(void)
 			if ((iHeight >= SIGN_LOWEST) && (iHeight <= PROP_HEIGHT_MASK) && (uiProps < 2) && cPlacer.CanPut(sStep.x, sStep.y, mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + SIGN_Z, PR_Sign, uiTurn))
 			{
 				sPlace.z = iHeight;
-				mpcGrid->AddProp(sStep.x, sStep.y, mpcGrid->GetGroundLevel(sStep.x, sStep.y), sPlace, (uint16)(PR_Sign + GetChance(x, y, 800) % PROP_SIGNS), uiTurn);
+				mpcGrid->AddProp(sStep.x, sStep.y, mpcGrid->GetGroundLevel(sStep.x, sStep.y), sPlace, (uint16)(PR_Sign + GetChance(x, y, CH_Sign) % PROP_SIGNS), uiTurn);
 			}
 		}
 	}
@@ -1140,16 +1140,16 @@ uint8 CBuildingBuilder::GetRoomFront(int32 x, int32 y, int32 iStorey, uint8 uiWa
 	{
 		return WF_Dark;
 	}
-	if (GetChance(x, y, 90) < 9)
+	if (GetChance(x, y, CH_BlankFront) < 9)
 	{
 		return WF_Pipe;
 	}
 	uiRoom = mpcRooms->GetCell(x, y, iStorey)->uiRoom;
 	if (!gasRoomKinds[mpcRooms->GetRoom(uiRoom)->uiKind].bWindows)
 	{
-		return (GetChance(x, y, 100 + iStorey) < 40) ? WF_Fan : WF_Dark;
+		return (GetChance(x, y, CH_Front + iStorey) < 40) ? WF_Fan : WF_Dark;
 	}
-	iChance = GetChance(uiRoom, iStorey, 120);
+	iChance = GetChance(uiRoom, iStorey, CH_RoomFront);
 	return (iChance < 25) ? WF_Lit : ((iChance < 42) ? WF_Blind : WF_Dark);
 }
 
@@ -1207,11 +1207,11 @@ uint8 CBuildingBuilder::GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop
 {
 	int32	iChance;
 
-	if (!bShop && (GetChance(x, y, 90) < 9))
+	if (!bShop && (GetChance(x, y, CH_BlankFront) < 9))
 	{
 		return WF_Pipe;
 	}
-	iChance = GetChance(x, y, 100 + iStorey);
+	iChance = GetChance(x, y, CH_Front + iStorey);
 	if (bShop)
 	{
 		return (iChance < 50) ? WF_Lit : WF_Dark;
@@ -1220,7 +1220,7 @@ uint8 CBuildingBuilder::GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop
 	{
 		return WF_Fan;
 	}
-	if ((iChance < 85) && (GetChance(x / 3, y / 3, 700 + iStorey) < 45))
+	if ((iChance < 85) && (GetChance(x / 3, y / 3, CH_FrontPatch + iStorey) < 45))
 	{
 		return (iChance < 50) ? WF_Lit : WF_Blind;
 	}
@@ -1252,23 +1252,23 @@ void CBuildingBuilder::GetWallLayout(int32 x, int32 y, SWallLayout* psDest)
 	iUp = psLot->cRect.GetTop();
 	eShape = gasBuildingStyles[GetCell(x, y)->uiStyle].eWindow;
 	memset(psDest, 0, sizeof(SWallLayout));
-	psDest->bWarm = GetChance(iAt, iUp, 1400) < 40;
-	psDest->bGarage = GetChance(iAt, iUp, 1401) < 50;
+	psDest->bWarm = GetChance(iAt, iUp, CH_WallWarm) < 40;
+	psDest->bGarage = GetChance(iAt, iUp, CH_WallGarage) < 50;
 	if (eShape == WS_Curtain)
 	{
 		return;
 	}
 	puiOdd = ((psLot->eUse == LU_Apartments) || (psLot->eUse == LU_Hotel)) ? auiHomes : ((gasLotPlans[psLot->eUse].eFront == WO_Shutter) ? auiWorks : auiOthers);
-	psDest->iBay = 3 + GetChance(iAt, iUp, 1402) % 4;
-	psDest->iFirst = GetChance(iAt, iUp, 1403) % psDest->iBay;
-	iChance = GetChance(iAt, iUp, 1404);
+	psDest->iBay = 3 + GetChance(iAt, iUp, CH_WallBay) % 4;
+	psDest->iFirst = GetChance(iAt, iUp, CH_WallFirst) % psDest->iBay;
+	iChance = GetChance(iAt, iUp, CH_WallOdd);
 	psDest->uiOdd = (iChance < 84) ? puiOdd[iChance / 14] : (uint8)WF_Dark;
-	psDest->uiTop = auiTops[GetChance(iAt, iUp, 1405) / 20];
-	iChance = GetChance(iAt, iUp, 1406);
+	psDest->uiTop = auiTops[GetChance(iAt, iUp, CH_WallTop) / 20];
+	iChance = GetChance(iAt, iUp, CH_WallBottom);
 	psDest->uiBottom = (iChance < 90) ? auiBottoms[iChance / 15] : (uint8)WF_Dark;
-	iChance = GetChance(iAt, iUp, 1407);
+	iChance = GetChance(iAt, iUp, CH_WallWindow);
 	psDest->uiWindow = (uint8)((iChance < 45) ? WF_Dark : ((iChance < 72) ? WF_Pair : ((iChance < 84) ? WF_Small : WF_Dark)));
-	psDest->uiOther = (uint8)((GetChance(iAt, iUp, 1408) < 25) ? ((psDest->uiWindow == WF_Dark) ? WF_Pair : WF_Dark) : psDest->uiWindow);
+	psDest->uiOther = (uint8)((GetChance(iAt, iUp, CH_WallOther) < 25) ? ((psDest->uiWindow == WF_Dark) ? WF_Pair : WF_Dark) : psDest->uiWindow);
 	if (eShape == WS_Slot)
 	{
 		psDest->uiWindow = WF_Dark;		//One high up along the wall, whatever else there is.
@@ -1327,9 +1327,9 @@ uint8 CBuildingBuilder::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingF
 	{
 		uiPiece = sLayout.uiOdd;
 	}
-	else if (!bLit && (GetChance(x, y, 1500 + iStorey) < 7))
+	else if (!bLit && (GetChance(x, y, CH_LaidHatch + iStorey) < 7))
 	{
-		uiPiece = (GetChance(x, y, 1500 + iStorey) < 3) ? WF_Hatch : WF_Boarded;
+		uiPiece = (GetChance(x, y, CH_LaidHatch + iStorey) < 3) ? WF_Hatch : WF_Boarded;
 	}
 
 	switch (uiPiece)
@@ -1367,7 +1367,7 @@ uint8 CBuildingBuilder::GetIndoorThing(int32 x, int32 y, int32 iStorey)
 	{
 		return IT_Column;
 	}
-	iChance = GetChance(x, y, 200 + iStorey);
+	iChance = GetChance(x, y, CH_IndoorThing + iStorey);
 	return (iChance < 70) ? gasLotPlans[psLot->eUse].auiIndoor[(iChance < 45) ? 0 : 1] : IT_None;
 }
 
@@ -1432,16 +1432,16 @@ ERoofThing CBuildingBuilder::GetPitchedRoof(int32 x, int32 y)
 	psLot = GetLot(x, y);
 	iLeft = psLot->cRect.GetLeft();
 	iTop = psLot->cRect.GetTop();
-	if ((GetUnit(x, y)->iStoreys > PITCHED_STOREYS) || (GetStoreys(x, y) != GetUnit(x, y)->iStoreys) || (GetChance(iLeft, iTop, 310) >= aaiChances[psLot->eUse][0]))
+	if ((GetUnit(x, y)->iStoreys > PITCHED_STOREYS) || (GetStoreys(x, y) != GetUnit(x, y)->iStoreys) || (GetChance(iLeft, iTop, CH_PitchedRoof) >= aaiChances[psLot->eUse][0]))
 	{
 		return RT_None;
 	}
-	if (GetChance(iLeft, iTop, 311) >= aaiChances[psLot->eUse][1])
+	if (GetChance(iLeft, iTop, CH_GlassRoof) >= aaiChances[psLot->eUse][1])
 	{
 		return RT_Sheet;
 	}
 	//The light's on under some of it.
-	return ((GetChance(iLeft, iTop, 312) < 70) && (GetChance(x, y, 313) < 26)) ? RT_LitGlass : RT_Glass;
+	return ((GetChance(iLeft, iTop, CH_LitRoof) < 70) && (GetChance(x, y, CH_LitRoofCell) < 26)) ? RT_LitGlass : RT_Glass;
 }
 
 
@@ -1498,7 +1498,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 		return;
 	}
 
-	iChance = GetChance(x, y, 300);
+	iChance = GetChance(x, y, CH_RoofThing);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 	iAlong -= GetFrontLength(psLot) / 2;
 	if (psDest->uiFront != 0)
@@ -1512,7 +1512,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	}
 	if ((psDest->uiWalls == 0) && (psLot->eUse != LU_Arch))	//The railway's over that.
 	{
-		if ((psLot->eUse == LU_Shops) && (psBuilding->eKind == BK_Block) && (iBack == 1) && (iAlong >= -2) && (iAlong < 2) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), 2) < 50))
+		if ((psLot->eUse == LU_Shops) && (psBuilding->eKind == BK_Block) && (iBack == 1) && (iAlong >= -2) && (iAlong < 2) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_ShopHatch) < 50))
 		{
 			psDest->uiThing = RT_Billboard;
 			psDest->uiSide = (uint8)psLot->eFront;
@@ -1561,7 +1561,7 @@ void CBuildingBuilder::GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 
 	psLot = GetLot(x, y);
 	psPlan = &gasLotPlans[psLot->eUse];
-	iChance = GetChance(x, y, 400);
+	iChance = GetChance(x, y, CH_YardThing);
 	psDest->uiPart = BP_Yard;
 	psDest->uiYard = (uint8)psPlan->eYard;
 	if ((mpcOpen != NULL) && (mpcOpen->GetCell(x, y)->uiYard != YARD_AS_LOT))
@@ -1624,12 +1624,12 @@ void CBuildingBuilder::GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures
 	int32			iChance;
 
 	eDistrict = mpcLayout->GetBlocks()->Get(GetLot(x, y)->uiBlock)->eDistrict;
-	iChance = GetChance(x, y, 410);
+	iChance = GetChance(x, y, CH_SharedYardThing);
 	switch (eDistrict)
 	{
 	case CD_DenseHousing:
 	case CD_LightHousing:
-		psDest->uiYard = (GetChance(GetLot(x, y)->cRect.GetLeft(), GetLot(x, y)->cRect.GetTop(), 411) < 50) ? YK_Slab : YK_Earth;
+		psDest->uiYard = (GetChance(GetLot(x, y)->cRect.GetLeft(), GetLot(x, y)->cRect.GetTop(), CH_SharedYardSlab) < 50) ? YK_Slab : YK_Earth;
 		psDest->uiThing = (iChance < 9) ? YT_Weeds : ((iChance < 11) ? YT_Bench : ((iChance < 12) ? YT_Rubbish : YT_None));
 		break;
 	case CD_LightIndustry:
@@ -1643,7 +1643,7 @@ void CBuildingBuilder::GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures
 		break;
 	}
 	psDest->uiThing = (IsBeforeDoor(x, y) || HasOpenThing(x, y)) ? (uint8)YT_None : psDest->uiThing;
-	psDest->uiSide = (psDest->uiThing == YT_Bench) ? (uint8)(GetChance(x, y, 412) & 3) : 0;
+	psDest->uiSide = (psDest->uiThing == YT_Bench) ? (uint8)(GetChance(x, y, CH_BenchTurn) & 3) : 0;
 }
 
 
@@ -1675,8 +1675,8 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 		return;
 	}
 
-	bCar = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / 2 + psLot->cRect.GetTop(), 500) < 60;
-	iChance = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / 2 + psLot->cRect.GetTop(), 501);
+	bCar = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / 2 + psLot->cRect.GetTop(), CH_ParkedCar) < 60;
+	iChance = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / 2 + psLot->cRect.GetTop(), CH_ParkedCarKind);
 	iKind = (iChance < 25) ? 0 : ((iChance < 65) ? 1 : ((iChance < 87) ? 2 : 3));
 	if (!bCar)
 	{

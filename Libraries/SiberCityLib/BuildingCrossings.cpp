@@ -114,7 +114,7 @@ void CBuildingCrossings::PickOver(size uiRoad)
 	iEnds = bAlley ? CROSSING_ENDS : CROSSING_STREET_ENDS;
 	for (iAlong = iEnds; iAlong < iLength - iEnds; iAlong++)
 	{
-		iChance = GetChance((int32)uiRoad, iAlong, 940);
+		iChance = GetChance((int32)uiRoad, iAlong, CH_Crossing);
 		bPicked = false;
 		for (iStorey = 1 + iChance % 2; (iStorey <= CROSSING_STOREYS) && !bPicked && (iChance < (bAlley ? CROSSING_CHANCE : CROSSING_STREET_CHANCE)); iStorey++)
 		{

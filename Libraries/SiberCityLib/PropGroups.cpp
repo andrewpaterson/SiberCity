@@ -24,14 +24,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropGroups.h"
 
 
-#define GROUP_CHANCES	1000	//Added to what's asked of a place, so that no answer is the same as another's.
 #define GROUP_EVERY		4		//Game cells from one group's place to the next's.
 #define GROUP_TRIES		4
-#define GROUND_CHANCES	1100
 #define GROUND_EVERY	5
 #define GROUND_TRIES	5
 
-//What's asked of a place, after GROUP_CHANCES or GROUND_CHANCES: whether it has a group is asked with nothing more.
+//What's asked of a place, after CH_RoofGroup or CH_GroundGroup: whether it has a group is asked with nothing more.
 #define CHANCE_PICK		10		//Which group, the hundreds, and as many more as there are tries,
 #define CHANCE_PICK_LOW	20		//and the rest of it.
 #define CHANCE_TURNED	30
@@ -343,7 +341,7 @@ void CPropGroups::FitRoof(SLayoutLot* psLot)
 	{
 		for (x = psLot->cRect.GetLeft() + 1; x < psLot->cRect.GetRight() - 1; x += GROUP_EVERY)
 		{
-			if (GetChance(x, y, GROUP_CHANCES) >= gaiRoofChances[psLot->eUse])
+			if (GetChance(x, y, CH_RoofGroup) >= gaiRoofChances[psLot->eUse])
 			{
 				continue;
 			}
@@ -351,9 +349,9 @@ void CPropGroups::FitRoof(SLayoutLot* psLot)
 			//Where one doesn't fit another may.
 			for (i = 0; i < GROUP_TRIES; i++)
 			{
-				iPick = GetChance(x, y, GROUP_CHANCES + CHANCE_PICK + i) * 100 + GetChance(x, y, GROUP_CHANCES + CHANCE_PICK_LOW + i);
-				psGroup = PickGroup(gasRoofGroups, sizeof(gasRoofGroups) / sizeof(SPropGroup), psLot->eUse, iPick);
-				if ((psGroup == NULL) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, GROUP_CHANCES + CHANCE_TURNED) < 50))
+				iPick = GetChance(x, y, CH_RoofGroup + CHANCE_PICK + i) * 100 + GetChance(x, y, CH_RoofGroup + CHANCE_PICK_LOW + i);
+				psGroup = PickGroup(gasRoofGroups, NUM_ROWS(gasRoofGroups), psLot->eUse, iPick);
+				if ((psGroup == NULL) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, CH_RoofGroup + CHANCE_TURNED) < 50))
 				{
 					break;
 				}
@@ -415,7 +413,7 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 		{
 			bPut = bPut && IsOpenRoof(sCell.x + j % sSize.x, sCell.y + j / sSize.x, iStoreys);
 		}
-		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iHeight + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, GROUP_CHANCES + CHANCE_DESIGN)), uiTurn);
+		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iHeight + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, CH_RoofGroup + CHANCE_DESIGN)), uiTurn);
 		if ((i == 0) && !bPut)
 		{
 			return false;
@@ -483,16 +481,16 @@ void CPropGroups::FitGround(SLayoutLot* psLot)
 	{
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x += GROUND_EVERY)
 		{
-			if (GetChance(x, y, GROUND_CHANCES) >= gaiGroundChances[ePlace])
+			if (GetChance(x, y, CH_GroundGroup) >= gaiGroundChances[ePlace])
 			{
 				continue;
 			}
 
 			for (i = 0; i < GROUND_TRIES; i++)
 			{
-				iPick = GetChance(x, y, GROUND_CHANCES + CHANCE_PICK + i) * 100 + GetChance(x, y, GROUND_CHANCES + CHANCE_PICK_LOW + i);
-				psGroup = PickGroup(gasGroundGroups, sizeof(gasGroundGroups) / sizeof(SPropGroup), ePlace, iPick);
-				if ((psGroup == NULL) || PutOnGround(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, GROUND_CHANCES + CHANCE_TURNED) < 50))
+				iPick = GetChance(x, y, CH_GroundGroup + CHANCE_PICK + i) * 100 + GetChance(x, y, CH_GroundGroup + CHANCE_PICK_LOW + i);
+				psGroup = PickGroup(gasGroundGroups, NUM_ROWS(gasGroundGroups), ePlace, iPick);
+				if ((psGroup == NULL) || PutOnGround(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, CH_GroundGroup + CHANCE_TURNED) < 50))
 				{
 					break;
 				}
@@ -584,7 +582,7 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool 
 			//What's on another of the group is where that already is.
 			bPut = bPut && ((psItem->uiUp > 0) || IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot)) && (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) == iHeight);
 		}
-		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iHeight + PROP_FOOT + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, GROUND_CHANCES + CHANCE_DESIGN)), uiTurn);
+		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iHeight + PROP_FOOT + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, CH_GroundGroup + CHANCE_DESIGN)), uiTurn);
 		if ((i == 0) && !bPut)
 		{
 			return false;

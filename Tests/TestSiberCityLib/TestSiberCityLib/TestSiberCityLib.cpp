@@ -31,6 +31,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 //Every suite, in the order they're run.  One that isn't here isn't run.
 #define TEST_SUITES(SUITE) \
 	SUITE(TestCityLayout) \
+	SUITE(TestCityChance) \
 	SUITE(TestCityPlanner) \
 	SUITE(TestCityLines) \
 	SUITE(TestCityMap) \

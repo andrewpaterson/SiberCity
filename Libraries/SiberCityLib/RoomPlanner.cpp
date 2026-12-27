@@ -258,7 +258,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 		}
 		if ((mpsBuilding->eKind == BK_ShopRow) || (mpsBuilding->eKind == BK_Small))
 		{
-			return (iStorey == 0) ? SP_Shop : (((iStorey == 1) && (GetChance(mpsUnit->sStair.x, mpsUnit->sStair.y, 905) < 18)) ? SP_Agencies : SP_House);
+			return (iStorey == 0) ? SP_Shop : (((iStorey == 1) && (GetChance(mpsUnit->sStair.x, mpsUnit->sStair.y, CH_HouseAgency) < 18)) ? SP_Agencies : SP_House);
 		}
 		if (iStorey == 0)
 		{
@@ -268,7 +268,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 		{
 			return SP_Arcade;
 		}
-		return (GetChance(mpsUnit->sStair.x + iStorey, mpsUnit->sStair.y, 905) < 25) ? SP_Agencies : SP_Flats;
+		return (GetChance(mpsUnit->sStair.x + iStorey, mpsUnit->sStair.y, CH_FlatsAgency) < 25) ? SP_Agencies : SP_Flats;
 	}
 	if ((mpsLot->eUse == LU_Offices) || (mpsLot->eUse == LU_DataHall))
 	{
@@ -282,7 +282,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 	{
 		return SP_Shanty;
 	}
-	if ((mpsBuilding->eKind == BK_Capsules) && ((mpsLot->eUse == LU_Hotel) || (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 901) < 25)))
+	if ((mpsBuilding->eKind == BK_Capsules) && ((mpsLot->eUse == LU_Hotel) || (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_CapsuleFlats) < 25)))
 	{
 		return SP_Pods;
 	}
@@ -295,7 +295,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 		return SP_House;
 	}
 	iDormitories = ((meDistrict == CD_LightIndustry) || (meDistrict == CD_Industry)) ? 45 : 8;
-	if ((mpsLot->iStoreys < PENTHOUSE_STOREYS) && (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 900) < iDormitories))
+	if ((mpsLot->iStoreys < PENTHOUSE_STOREYS) && (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_Dormitory) < iDormitories))
 	{
 		return SP_Dormitory;
 	}
@@ -330,11 +330,11 @@ EStoreyPlan CRoomPlanner::PickOfficePlan(int32 iStorey)
 	{
 		return SP_Management;
 	}
-	if ((iStorey == 1) && (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 902) < 10))
+	if ((iStorey == 1) && (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_FirstOffice) < 10))
 	{
 		return SP_Exchange;
 	}
-	iChance = GetChance(mpsLot->cRect.GetLeft() + iStorey, mpsLot->cRect.GetTop(), 903);
+	iChance = GetChance(mpsLot->cRect.GetLeft() + iStorey, mpsLot->cRect.GetTop(), CH_OfficePlan);
 	if (iChance < 7)
 	{
 		return SP_Squat;
@@ -1464,7 +1464,7 @@ void CRoomPlanner::CutHouse(SPlanStrip* psStrip)
 //////////////////////////////////////////////////////////////////////////
 bool CRoomPlanner::IsOfficeRoom(const SOfficeRoom* psRoom)
 {
-	return (psRoom->uiPlan == mePlan) && (GetChance(mpsLot->cRect.GetLeft() + miStorey, mpsLot->cRect.GetTop() + miUnit, 940 + psRoom->uiRoom) < psRoom->uiChance);
+	return (psRoom->uiPlan == mePlan) && (GetChance(mpsLot->cRect.GetLeft() + miStorey, mpsLot->cRect.GetTop() + miUnit, CH_OfficeRoom + psRoom->uiRoom) < psRoom->uiChance);
 }
 
 
@@ -2136,7 +2136,7 @@ bool CRoomPlanner::FindDoor(uint16 uiFrom, uint16 uiTo, SInt32Vec2* psPlace, ECi
 				sStep = GetSideStep((ECitySide)iSide);
 				if (Get(x + sStep.x, y + sStep.y) == uiTo)
 				{
-					uiHash = (uint32)GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), 910 + iSide + miStorey * 4);
+					uiHash = (uint32)GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), CH_Door + iSide + miStorey * 4);
 					if (!bFound || (uiHash > uiMost))
 					{
 						bFound = true;
@@ -2175,7 +2175,7 @@ bool CRoomPlanner::FindRoofDoor(uint16 uiCell, SInt32Vec2* psPlace, ECitySide* p
 			for (iSide = 0; (iSide < CS_Max) && (Get(x, y) == uiCell); iSide++)
 			{
 				sStep = GetSideStep((ECitySide)iSide);
-				iChance = GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), 930 + iSide + miStorey * 4) + (IsSeenSide(iSide) ? 100 : 0);
+				iChance = GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), CH_RoofDoor + iSide + miStorey * 4) + (IsSeenSide(iSide) ? 100 : 0);
 				if (IsRoof(x + sStep.x, y + sStep.y) && (iChance > iMost))
 				{
 					iMost = iChance;

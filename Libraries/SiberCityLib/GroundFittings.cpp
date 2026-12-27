@@ -24,7 +24,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundFittings.h"
 
 
-#define FITTING_CHANCES		1800	//Added to what's asked of a place, so that no answer is the same as another's.
 #define BANK_HEIGHTS		4		//2, 4, 6 and 8 fine cells.
 #define BANK_SHAPES			4		//Along a side, round the outside of a corner, round its inside, and level.
 #define BANK_STEPS			7		//Of a hundred straight ones of grass, how many have steps up them,
@@ -245,7 +244,7 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 	}
 
 	eFace = GetBankFace(x, y);
-	iChance = GetChance(x, y, FITTING_CHANCES);
+	iChance = GetChance(x, y, CH_BankThing);
 	iRise = iRise / 2 - 1;
 	uiProp = (uint16)(PR_BankGrass2 + (eFace * BANK_SHAPES + iShape) * BANK_HEIGHTS + iRise);
 	if ((iShape == 0) && (eFace == BF_Grass) && (iChance < BANK_STEPS + BANK_PATHS))
@@ -350,7 +349,7 @@ uint16 CGroundFittings::GetTree(int32 x, int32 y)
 	int32		iKind;
 
 	pcRect = &mpcLayout->GetLots()->Get(mpcLayout->GetCell(x, y)->uiLot)->cRect;
-	iKind = GetChance(pcRect->GetLeft(), pcRect->GetTop(), FITTING_CHANCES + 1 + GetChance(x, y, FITTING_CHANCES + 5) % 3) % TREE_KINDS;
+	iKind = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_LotTree + GetChance(x, y, CH_Tree) % 3) % TREE_KINDS;
 	return (uint16)(gauiTrees[iKind] + TREE_PROPS * mpcOpen->GetHealth(x, y));
 }
 
@@ -375,7 +374,7 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 		return;
 	}
 	pcRect = &mpcLayout->GetLots()->Get(mpcLayout->GetCell(x, y)->uiLot)->cRect;
-	iPick = GetChance(pcRect->GetLeft(), pcRect->GetTop(), FITTING_CHANCES + 10);
+	iPick = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_OpenThing);
 	eHealth = mpcOpen->GetHealth(x, y);
 	switch (psCell->uiThing)
 	{
@@ -505,7 +504,7 @@ void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 	eEdge = mpcOpen->GetEdge(uiLot);
 	if (bDrop && ((eEdge == OE_None) || (eEdge == OE_BrokenWall)))
 	{
-		eEdge = ((psLot->eUse == LU_Yard) && ((GetChance(uiLot, 0, FITTING_CHANCES + 11) & 1) != 0)) ? OE_LowWall : OE_Railing;
+		eEdge = ((psLot->eUse == LU_Yard) && ((GetChance(uiLot, 0, CH_YardWall) & 1) != 0)) ? OE_LowWall : OE_Railing;
 	}
 	else if (!bDrop && ((eEdge == OE_None) || (sFeatures.uiYard == YK_Path) || ((psLot->eUse == LU_CarPark) && (eSide == psLot->eFront)) || ((uiNext != CITY_NONE) && (uiNext < uiLot) && (mpcOpen->GetEdge(uiNext) != OE_None))))
 	{
@@ -525,7 +524,7 @@ uint16 CGroundFittings::GetEdgeProp(EOpenEdge eEdge, int32 x, int32 y)
 	static const uint16	auiHedges[PH_Max] = {PR_HedgeWell, PR_HedgeWell, PR_HedgeThin, PR_HedgeDying, PR_HedgeDying};
 	int32				iChance;
 
-	iChance = GetChance(x, y, FITTING_CHANCES + 12);
+	iChance = GetChance(x, y, CH_EdgePiece);
 	switch (eEdge)
 	{
 	case OE_Hedge:		return auiHedges[mpcOpen->GetHealth(x, y)];
@@ -578,7 +577,7 @@ bool CGroundFittings::PutLine(int32 x, int32 y, SLayoutLot* psLot)
 	int32			iAcross;
 	int32			iWide;
 
-	iChance = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), FITTING_CHANCES + 21);
+	iChance = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_WashingLine);
 	eDistrict = mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict;
 	uiProp = PR_Max;
 	if ((psLot->eUse == LU_Yard) && ((eDistrict == CD_Industry) || (eDistrict == CD_LightIndustry)) && (iChance < 45))
@@ -624,8 +623,8 @@ void CGroundFittings::PutLyingThing(int32 x, int32 y)
 	{
 		return;
 	}
-	iChance = GetChance(x, y, FITTING_CHANCES + 20);
-	for (ui = 0; ui < sizeof(gasLying) / sizeof(gasLying[0]); ui++)
+	iChance = GetChance(x, y, CH_LyingThing);
+	for (ui = 0; ui < NUM_ROWS(gasLying); ui++)
 	{
 		psThing = &gasLying[ui];
 		if (psLot == NULL)
@@ -643,7 +642,7 @@ void CGroundFittings::PutLyingThing(int32 x, int32 y)
 		}
 		if (iChance < 0)
 		{
-			Put(x, y, psThing->uiProp, (uint8)(GetChance(x, y, FITTING_CHANCES + 22) & 3));
+			Put(x, y, psThing->uiProp, (uint8)(GetChance(x, y, CH_LyingThingTurn) & 3));
 			return;
 		}
 	}

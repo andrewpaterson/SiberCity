@@ -40,7 +40,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define NEON_UP				3
 #define CORNICE_UP			14	//At the very top of a storey.
 #define PIPE_RUN_UP			9
-#define LOT_FITTINGS		900	//Added to what's asked of a lot, so that no answer is the same as the builder's.
 #define ALLEY_EVERY			6	//Game cells between the places something may cross an alley.
 
 
@@ -132,7 +131,7 @@ void CBuildingFittings::HangAll(void)
 //////////////////////////////////////////////////////////////////////////
 int32 CBuildingFittings::GetLotChance(int32 iWhat)
 {
-	return GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), LOT_FITTINGS + iWhat);
+	return GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), iWhat);
 }
 
 
@@ -234,7 +233,7 @@ uint16 CBuildingFittings::GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon
 		}
 	}
 	iChance = GetLotChance(iWhat);
-	if (GetChance(x, y, LOT_FITTINGS + 270 + eNeon) < GetDeadSigns())
+	if (GetChance(x, y, CH_DeadSign + eNeon) < GetDeadSigns())
 	{
 		switch (eNeon)
 		{
@@ -250,7 +249,7 @@ uint16 CBuildingFittings::GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon
 		default:			break;
 		}
 	}
-	return (uint16)(PR_NeonBowlPink + eNeon * NEON_COLOURS + aauiStreets[GetChance(iStreet, 7, LOT_FITTINGS + 200) % 8][(iChance < 50) ? 0 : ((iChance < 82) ? 1 : 2)]);
+	return (uint16)(PR_NeonBowlPink + eNeon * NEON_COLOURS + aauiStreets[GetChance(iStreet, 7, CH_NeonStreet) % 8][(iChance < 50) ? 0 : ((iChance < 82) ? 1 : 2)]);
 }
 
 
@@ -368,8 +367,8 @@ void CBuildingFittings::ShapeWall(int32 x, int32 y, ECitySide eSide)
 		return;
 	}
 	iAlong = (eSide == CS_South) ? x - mpsLot->cRect.GetLeft() : y - mpsLot->cRect.GetTop();
-	iEvery = 3 + GetLotChance(281) % 3;
-	if (GetLotChance(280) < (IsIndustry() ? 45 : 24))
+	iEvery = 3 + GetLotChance(CH_PiersEvery) % 3;
+	if (GetLotChance(CH_Piers) < (IsIndustry() ? 45 : 24))
 	{
 		if (iAlong % iEvery == iEvery - 1)
 		{
@@ -377,10 +376,10 @@ void CBuildingFittings::ShapeWall(int32 x, int32 y, ECitySide eSide)
 		}
 		return;
 	}
-	iPipes = 6 + GetLotChance(283 + eSide) % 5;
-	if ((GetLotChance(285 + eSide) < (IsIndustry() ? 70 : 30)) && ((iAlong % iPipes == 1) || (IsIndustry() && (iAlong % iPipes == 2))))
+	iPipes = 6 + GetLotChance(CH_WidePipesEvery + eSide) % 5;
+	if ((GetLotChance(CH_WidePipes + eSide) < (IsIndustry() ? 70 : 30)) && ((iAlong % iPipes == 1) || (IsIndustry() && (iAlong % iPipes == 2))))
 	{
-		StandAgainst(x, y, eSide, PR_WidePipeFoot, (uint16)((((iAlong % iPipes) == 1) && (GetLotChance(290) < 65)) ? PR_WidePipe : PR_WarmPipe));
+		StandAgainst(x, y, eSide, PR_WidePipeFoot, (uint16)((((iAlong % iPipes) == 1) && (GetLotChance(CH_WidePipeKind) < 65)) ? PR_WidePipe : PR_WarmPipe));
 	}
 }
 
@@ -437,17 +436,17 @@ void CBuildingFittings::EdgeWall(int32 x, int32 y, ECitySide eSide, int32 iStore
 	{
 		return;
 	}
-	if ((iStorey == mpcBuildings->GetStoreys(x, y) - 1) && (GetLotChance(290) < 46))
+	if ((iStorey == mpcBuildings->GetStoreys(x, y) - 1) && (GetLotChance(CH_TopEdge) < 46))
 	{
 		Hang(x, y, eSide, iStorey, CORNICE_UP, PR_WallCornice);
 	}
-	if (IsIndustry() && (GetLotChance(291 + eSide) < 50) && (iStorey == 1 + GetLotChance(293) % 2))
+	if (IsIndustry() && (GetLotChance(CH_WorksLedge + eSide) < 50) && (iStorey == 1 + GetLotChance(CH_WorksLedgeStorey) % 2))
 	{
 		Hang(x, y, eSide, iStorey, PIPE_RUN_UP, PR_PipeRun);
 		return;
 	}
-	iEvery = 1 + GetLotChance(294) % 4;
-	if ((GetLotChance(295) < 55) && (iStorey % iEvery == iEvery - 1) && (gasBuildingStyles[sFeatures.uiStyle].eWindow != WS_Curtain))
+	iEvery = 1 + GetLotChance(CH_LedgesEvery) % 4;
+	if ((GetLotChance(CH_Ledges) < 55) && (iStorey % iEvery == iEvery - 1) && (gasBuildingStyles[sFeatures.uiStyle].eWindow != WS_Curtain))
 	{
 		Hang(x, y, eSide, iStorey, 0, PR_WallLedge);
 	}
@@ -473,37 +472,37 @@ void CBuildingFittings::LightWall(int32 x, int32 y, ECitySide eSide, int32 iStor
 		return;
 	}
 	sBeside = GetBeside(x, y, eSide);
-	if ((iStorey == 0) && (GetLotChance(210) < GetNeonChance(50)) && (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
+	if ((iStorey == 0) && (GetLotChance(CH_FootTube) < GetNeonChance(50)) && (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
 	{
-		Hang(x, y, eSide, 0, TUBE_UP, GetNeon(x, y, eSide, NE_Tube, 211));
+		Hang(x, y, eSide, 0, TUBE_UP, GetNeon(x, y, eSide, NE_Tube, CH_FootTubeColour));
 	}
-	if ((iStorey > 0) && (iStorey == mpcBuildings->GetStoreys(x, y) - 1) && (GetLotChance(212) < GetNeonChance(36)))
+	if ((iStorey > 0) && (iStorey == mpcBuildings->GetStoreys(x, y) - 1) && (GetLotChance(CH_TopTube) < GetNeonChance(36)))
 	{
-		Hang(x, y, eSide, iStorey, TUBE_UP, GetNeon(x, y, eSide, NE_Tube, 213));
+		Hang(x, y, eSide, iStorey, TUBE_UP, GetNeon(x, y, eSide, NE_Tube, CH_TopTubeColour));
 	}
-	if ((iStorey == 0) && (sFeatures.uiOpening == WO_Door) && (sFeatures.uiSide == eSide) && (GetLotChance(214) < GetNeonChance(46)) && (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
+	if ((iStorey == 0) && (sFeatures.uiOpening == WO_Door) && (sFeatures.uiSide == eSide) && (GetLotChance(CH_NeonDoorway) < GetNeonChance(46)) && (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
 	{
-		Hang(x, y, eSide, 0, PROP_FOOT, GetNeon(x, y, eSide, NE_Doorway, 215));
+		Hang(x, y, eSide, 0, PROP_FOOT, GetNeon(x, y, eSide, NE_Doorway, CH_NeonDoorwayColour));
 	}
 
 	//All the way up a corner where the two walls that are seen meet, from over what's on the ground's storey.
-	if ((iStorey > 0) && (GetLotChance(216) < GetNeonChance(20)) && (eSide == CS_South) && IsWall(x, y, CS_East, iStorey) && (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
+	if ((iStorey > 0) && (GetLotChance(CH_NeonCorner) < GetNeonChance(20)) && (eSide == CS_South) && IsWall(x, y, CS_East, iStorey) && (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
 	{
-		Hang(x, y, eSide, iStorey, 0, GetNeon(x, y, eSide, NE_Upright, 217));
+		Hang(x, y, eSide, iStorey, 0, GetNeon(x, y, eSide, NE_Upright, CH_NeonCornerColour));
 	}
 
 	iAlong = (eSide == CS_South) ? x : y;
-	iChance = GetChance(iAlong / 5, iStorey * 64 + ((eSide == CS_South) ? y : x), LOT_FITTINGS + 260);
+	iChance = GetChance(iAlong / 5, iStorey * 64 + ((eSide == CS_South) ? y : x), CH_WallNeon);
 	if ((iStorey > 0) && (iStorey < 5) && (iAlong % 5 == iChance % 5) && (iChance < GetNeonChance(38 - iStorey * 6)) && (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
 	{
 		WetUnder(x, y, eSide, iStorey);
 		if ((iChance & 1) == 0)
 		{
-			Hang(x, y, eSide, iStorey, NEON_UP, GetNeon(x, y, eSide, (ENeon)(NE_Bowl + GetChance(x, y, LOT_FITTINGS + 261) % NEON_FLAT), 262 + iAlong % 7));
+			Hang(x, y, eSide, iStorey, NEON_UP, GetNeon(x, y, eSide, (ENeon)(NE_Bowl + GetChance(x, y, CH_FlatNeonKind) % NEON_FLAT), CH_FlatNeonColour + iAlong % 7));
 		}
 		else
 		{
-			Hang(x, y, eSide, iStorey, 1, GetNeon(x, y, eSide, (ENeon)(NE_BladeWords + GetChance(x, y, LOT_FITTINGS + 263) % (NEON_BLADES + NEON_LONG)), 264 + iAlong % 7));
+			Hang(x, y, eSide, iStorey, 1, GetNeon(x, y, eSide, (ENeon)(NE_BladeWords + GetChance(x, y, CH_LongNeonKind) % (NEON_BLADES + NEON_LONG)), CH_LongNeonColour + iAlong % 7));
 		}
 	}
 }
@@ -520,7 +519,7 @@ void CBuildingFittings::WetUnder(int32 x, int32 y, ECitySide eSide, int32 iStore
 	int32		iChance;
 
 	sBeside = GetBeside(x, y, eSide);
-	iChance = GetChance(x, y, LOT_FITTINGS + 218);
+	iChance = GetChance(x, y, CH_WetWall);
 	if ((iStorey == 1) && (iChance < 60) && !mpcBuildings->IsBeforeDoor(sBeside.x, sBeside.y))
 	{
 		mcPlacer.Put(sBeside.x, sBeside.y, mpcGrid->GetGroundHeight(sBeside.x, sBeside.y) + PROP_FOOT, (uint16)((iChance < 25) ? PR_LongPuddle : ((iChance < 45) ? PR_Puddle : PR_OilyPuddle)), (uint8)(iChance & 3));
@@ -540,9 +539,9 @@ void CBuildingFittings::FitHomeWall(int32 x, int32 y, ECitySide eSide, int32 iSt
 	int32	iChance;
 	uint16	uiProp;
 
-	iEvery = 2 + GetLotChance(1) % 3;
-	iChance = GetChance(x, y, LOT_FITTINGS + 10 + iStorey);
-	if ((iAlong % iEvery == iEvery - 1) && (mpsBuilding->eKind != BK_Capsules) && (GetLotChance(2) < 80))
+	iEvery = 2 + GetLotChance(CH_BalconyEvery) % 3;
+	iChance = GetChance(x, y, CH_HomeWall + iStorey);
+	if ((iAlong % iEvery == iEvery - 1) && (mpsBuilding->eKind != BK_Capsules) && (GetLotChance(CH_Balconies) < 80))
 	{
 		uiProp = PR_Balcony;
 		uiProp = (iChance < 60) ? PR_BalconyPlants : uiProp;
@@ -576,13 +575,13 @@ void CBuildingFittings::FitWorkWall(int32 x, int32 y, ECitySide eSide, int32 iSt
 	{
 		return;
 	}
-	iEvery = 7 + GetLotChance(170 + eSide) % 6;
-	if ((iAlong % iEvery == iEvery / 2) && (GetLotChance(172 + eSide) < 70) && IsDark(x, y, 1))
+	iEvery = 7 + GetLotChance(CH_WorkWallEvery + eSide) % 6;
+	if ((iAlong % iEvery == iEvery / 2) && (GetLotChance(CH_WorkWallThings + eSide) < 70) && IsDark(x, y, 1))
 	{
 		Hang(x, y, eSide, iStorey, 0, PR_WallRiser);
 		return;
 	}
-	iChance = GetChance(x, y, LOT_FITTINGS + 180 + iStorey);
+	iChance = GetChance(x, y, CH_WorkWall + iStorey);
 	if (IsLitFront(sFeatures.uiFront) || (sFeatures.uiFront >= WF_Panel))
 	{
 		if (iChance < 10)
@@ -641,7 +640,7 @@ void CBuildingFittings::HangWallLamp(int32 x, int32 y, ECitySide eSide, int32 iA
 	SInt32Vec2	sBeside;
 
 	sBeside = GetBeside(x, y, eSide);
-	if ((iAlong % 7 == 3) && (GetLotChance(174 + eSide) < 60) && IsDark(x, y, 0) && ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Alley) || (mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Lot)))
+	if ((iAlong % 7 == 3) && (GetLotChance(CH_WallLamps + eSide) < 60) && IsDark(x, y, 0) && ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Alley) || (mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Lot)))
 	{
 		Hang(x, y, eSide, 0, LAMP_UP, PR_WallLamp);
 	}
@@ -663,12 +662,12 @@ void CBuildingFittings::HangCradle(void)
 	int32		x;
 	int32		y;
 
-	if (IsHome() || IsIndustry() || (mpsLot->iStoreys < CRADLE_STOREYS) || (GetLotChance(176) >= 40))
+	if (IsHome() || IsIndustry() || (mpsLot->iStoreys < CRADLE_STOREYS) || (GetLotChance(CH_Cradle) >= 40))
 	{
 		return;
 	}
-	eSide = (GetLotChance(177) < 50) ? CS_South : CS_East;
-	iPlace = 1 + GetLotChance(178) % ((eSide == CS_South) ? mpsLot->cRect.GetWidth() : mpsLot->cRect.GetHeight());
+	eSide = (GetLotChance(CH_CradleSide) < 50) ? CS_South : CS_East;
+	iPlace = 1 + GetLotChance(CH_CradlePlace) % ((eSide == CS_South) ? mpsLot->cRect.GetWidth() : mpsLot->cRect.GetHeight());
 	iPlaces = 0;
 	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
 	{
@@ -709,7 +708,7 @@ void CBuildingFittings::FitShopFront(int32 x, int32 y, ECitySide eSide)
 	}
 	if ((sFeatures.uiOpening == WO_Shutter) && IsIndustry())
 	{
-		if (GetChance(x >> 1, y >> 1, LOT_FITTINGS + 30) < 70)
+		if (GetChance(x >> 1, y >> 1, CH_ShopFront) < 70)
 		{
 			Hang(x, y, eSide, 0, 2, PR_LoadingDock);
 		}
@@ -722,11 +721,11 @@ void CBuildingFittings::FitShopFront(int32 x, int32 y, ECitySide eSide)
 
 	//Some are set back behind a frame that stands out over the pavement.
 	iUnit = (int32)(mpcBuildings->GetUnit(x, y) - mpsBuilding->asUnits);
-	if ((GetLotChance(296 + iUnit) < 22) && !mpcBuildings->IsBeforeDoor(x, y))
+	if ((GetLotChance(CH_ShopShutter + iUnit) < 22) && !mpcBuildings->IsBeforeDoor(x, y))
 	{
 		Hang(x, y, eSide, 0, PROP_FOOT, PR_ShopRecess);
 	}
-	iAwning = GetLotChance(40 + iUnit);
+	iAwning = GetLotChance(CH_Awning + iUnit);
 	if (iAwning < (int32)sizeof(auiAwnings) / (int32)sizeof(uint16) * 7)
 	{
 		Hang(x, y, eSide, 0, AWNING_UP, auiAwnings[iAwning / 7]);
@@ -734,20 +733,20 @@ void CBuildingFittings::FitShopFront(int32 x, int32 y, ECitySide eSide)
 
 	//The end is where the next cell along isn't the same shop's.
 	sNext = GetBeside(x, y, GetAlongSeen(eSide));
-	if ((!mpcBuildings->IsBuilt(sNext.x, sNext.y, 0) || (mpcBuildings->GetUnit(sNext.x, sNext.y) != mpcBuildings->GetUnit(x, y))) && IsWall(x, y, eSide, 1) && (GetLotChance(50 + iUnit) < 70))
+	if ((!mpcBuildings->IsBuilt(sNext.x, sNext.y, 0) || (mpcBuildings->GetUnit(sNext.x, sNext.y) != mpcBuildings->GetUnit(x, y))) && IsWall(x, y, eSide, 1) && (GetLotChance(CH_BladeSign + iUnit) < 70))
 	{
-		if (GetLotChance(220 + iUnit) < 60)
+		if (GetLotChance(CH_NeonBlade + iUnit) < 60)
 		{
-			Hang(x, y, eSide, 1, 1, GetNeon(x, y, eSide, (ENeon)(NE_BladeWords + GetLotChance(60 + iUnit) % NEON_BLADES), 230 + iUnit));
+			Hang(x, y, eSide, 1, 1, GetNeon(x, y, eSide, (ENeon)(NE_BladeWords + GetLotChance(CH_BladeSignKind + iUnit) % NEON_BLADES), CH_NeonBladeColour + iUnit));
 		}
 		else
 		{
-			Hang(x, y, eSide, 1, 1, (uint16)(PR_BladeSign + GetLotChance(60 + iUnit) % PROP_BLADE_SIGNS));
+			Hang(x, y, eSide, 1, 1, (uint16)(PR_BladeSign + GetLotChance(CH_BladeSignKind + iUnit) % PROP_BLADE_SIGNS));
 		}
 	}
-	else if ((GetChance(x >> 2, y >> 2, LOT_FITTINGS + 240) < GetNeonChance(75)) && (((eSide == CS_South) ? x & 3 : y & 3) == 1))
+	else if ((GetChance(x >> 2, y >> 2, CH_ShopNeon) < GetNeonChance(75)) && (((eSide == CS_South) ? x & 3 : y & 3) == 1))
 	{
-		Hang(x, y, eSide, 1, NEON_UP, GetNeon(x, y, eSide, (ENeon)(NE_Bowl + GetChance(x >> 2, y >> 2, LOT_FITTINGS + 241) % NEON_FLAT), 242 + iUnit + (((x + y) >> 2) & 3)));
+		Hang(x, y, eSide, 1, NEON_UP, GetNeon(x, y, eSide, (ENeon)(NE_Bowl + GetChance(x >> 2, y >> 2, CH_ShopNeonKind) % NEON_FLAT), CH_ShopNeonColour + iUnit + (((x + y) >> 2) & 3)));
 	}
 }
 
@@ -777,11 +776,11 @@ void CBuildingFittings::PasteWall(int32 x, int32 y, ECitySide eSide)
 	}
 	sBeside = GetBeside(x, y, eSide);
 	iMost = aiChances[mpcLayout->GetBlocks()->Get(mpsLot->uiBlock)->eDistrict] * ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Alley) ? 2 : 1);
-	if ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Alley) && (GetChance(x, y, LOT_FITTINGS + 250) < GetNeonChance(16)))
+	if ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Alley) && (GetChance(x, y, CH_NeonBanner) < GetNeonChance(16)))
 	{
-		Hang(x, y, eSide, 1, 1 + GetChance(x, y, LOT_FITTINGS + 251) % 6, GetNeon(x, y, eSide, NE_Banner, 252 + ((x + y) & 3)));
+		Hang(x, y, eSide, 1, 1 + GetChance(x, y, CH_NeonBannerUp) % 6, GetNeon(x, y, eSide, NE_Banner, CH_NeonBannerColour + ((x + y) & 3)));
 	}
-	iChance = GetChance(x, y, LOT_FITTINGS + 150 + eSide);
+	iChance = GetChance(x, y, CH_Poster + eSide);
 	if (iChance < iMost)
 	{
 		Hang(x, y, eSide, 0, POSTERS_UP, (uint16)(PR_Posters + iChance % 4));
@@ -801,7 +800,7 @@ void CBuildingFittings::FitPipes(int32 x, int32 y, ECitySide eSide, int32 iStore
 	SInt32Vec2			sBeside;
 
 	mpcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures);
-	if (IsIndustry() && (GetLotChance(70 + eSide) < 65) && (iStorey == GetLotChance(75 + eSide) % 2))
+	if (IsIndustry() && (GetLotChance(CH_WorksPipes + eSide) < 65) && (iStorey == GetLotChance(CH_WorksPipesStorey + eSide) % 2))
 	{
 		sBeside = GetBeside(x, y, eSide);
 		if ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Lot) && (mpsBuilding->eOpening != WO_Shop))
@@ -810,7 +809,7 @@ void CBuildingFittings::FitPipes(int32 x, int32 y, ECitySide eSide, int32 iStore
 		}
 	}
 	else if (((sFeatures.uiStyle == BS_RustedSheet) || (sFeatures.uiStyle == BS_RivetedPanels) || (sFeatures.uiStyle == BS_PatchedSheet) || (sFeatures.uiStyle == BS_ArmouredHall)) &&
-		(GetChance(mpsLot->cRect.GetLeft() + iAlong / 6, mpsLot->cRect.GetTop(), LOT_FITTINGS + 80 + eSide + iStorey * 4) < 40))
+		(GetChance(mpsLot->cRect.GetLeft() + iAlong / 6, mpsLot->cRect.GetTop(), CH_SheetPipes + eSide + iStorey * 4) < 40))
 	{
 		Hang(x, y, eSide, iStorey, CABLES_UP, PR_WallCables);
 	}
@@ -878,7 +877,7 @@ void CBuildingFittings::HangFireEscape(ECitySide eSide)
 	int32	x;
 	int32	y;
 
-	if (((mpsLot->eFront == eSide) && (mpsBuilding->eKind != BK_Court)) || (GetLotChance(90 + eSide) >= 75) || (mpsBuilding->eKind == BK_Capsules) || (mpsBuilding->eKind == BK_MachineHall))
+	if (((mpsLot->eFront == eSide) && (mpsBuilding->eKind != BK_Court)) || (GetLotChance(CH_FireEscape + eSide) >= 75) || (mpsBuilding->eKind == BK_Capsules) || (mpsBuilding->eKind == BK_MachineHall))
 	{
 		return;
 	}
@@ -902,7 +901,7 @@ void CBuildingFittings::HangFireEscape(ECitySide eSide)
 				{
 					iPlaces++;
 				}
-				else if (iPlace == iPlaces * (30 + GetLotChance(95) % 40) / 100)
+				else if (iPlace == iPlaces * (30 + GetLotChance(CH_FireEscapePlace) % 40) / 100)
 				{
 					for (iStorey = mpcBuildings->GetStoreys(x, y) - 1; iStorey > 0; iStorey--)
 					{
@@ -933,18 +932,18 @@ void CBuildingFittings::HangTallSign(void)
 	int32		x;
 	int32		y;
 
-	if ((mpsLot->eUse != LU_Hotel) && (mpsBuilding->eKind != BK_Corner) && (mpsBuilding->eKind != BK_MarketHall) && ((GetLotChance(100) >= 70) || ((mpsLot->eUse != LU_Offices) && (mpsLot->eUse != LU_Shops))))
+	if ((mpsLot->eUse != LU_Hotel) && (mpsBuilding->eKind != BK_Corner) && (mpsBuilding->eKind != BK_MarketHall) && ((GetLotChance(CH_TallSign) >= 70) || ((mpsLot->eUse != LU_Offices) && (mpsLot->eUse != LU_Shops))))
 	{
 		return;
 	}
-	eSide = ((mpsLot->eFront == CS_East) || (mpsLot->eFront == CS_South)) ? mpsLot->eFront : ((GetLotChance(101) < 50) ? CS_East : CS_South);
+	eSide = ((mpsLot->eFront == CS_East) || (mpsLot->eFront == CS_South)) ? mpsLot->eFront : ((GetLotChance(CH_TallSignSide) < 50) ? CS_East : CS_South);
 	for (y = mpsLot->cRect.GetBottom() - 1; y >= mpsLot->cRect.GetTop(); y--)
 	{
 		for (x = mpsLot->cRect.GetRight() - 1; x >= mpsLot->cRect.GetLeft(); x--)
 		{
 			sNext = GetBeside(x, y, GetAlongSeen(eSide));
 			if (IsWall(x, y, eSide, 1) && IsWall(x, y, eSide, 2) && !mpcBuildings->IsBuilt(sNext.x, sNext.y, 1) &&
-				Hang(x, y, eSide, 1, 4, (GetLotChance(103) < 65) ? GetNeon(x, y, eSide, (ENeon)(NE_BladeLong + GetLotChance(102) % NEON_LONG), 104) : (uint16)(PR_TallSign + GetLotChance(102) % PROP_TALL_SIGNS)))
+				Hang(x, y, eSide, 1, 4, (GetLotChance(CH_TallSignNeon) < 65) ? GetNeon(x, y, eSide, (ENeon)(NE_BladeLong + GetLotChance(CH_TallSignKind) % NEON_LONG), CH_TallSignColour) : (uint16)(PR_TallSign + GetLotChance(CH_TallSignKind) % PROP_TALL_SIGNS)))
 			{
 				return;
 			}
@@ -968,14 +967,14 @@ void CBuildingFittings::HangScreen(void)
 	int32		x;
 	int32		y;
 
-	if ((mpsLot->iStoreys < SCREEN_STOREYS) || ((mpsLot->iStoreys < 6) && (GetLotChance(110) >= 55)) || (mpsBuilding->eKind == BK_Capsules) || (mpsLot->eUse == LU_School))
+	if ((mpsLot->iStoreys < SCREEN_STOREYS) || ((mpsLot->iStoreys < 6) && (GetLotChance(CH_Screen) >= 55)) || (mpsBuilding->eKind == BK_Capsules) || (mpsLot->eUse == LU_School))
 	{
 		return;
 	}
-	uiProp = (uint16)(PR_BigScreen + GetLotChance(111) % SCREEN_SHOWS * 2);
+	uiProp = (uint16)(PR_BigScreen + GetLotChance(CH_ScreenShow) % SCREEN_SHOWS * 2);
 	for (iPass = 0; iPass < 2; iPass++)
 	{
-		eSide = ((iPass == 0) == (GetLotChance(112) < 50)) ? CS_East : CS_South;
+		eSide = ((iPass == 0) == (GetLotChance(CH_ScreenSide) < 50)) ? CS_East : CS_South;
 		for (y = mpsLot->cRect.GetTop() + 1; y < mpsLot->cRect.GetBottom(); y++)
 		{
 			for (x = mpsLot->cRect.GetLeft() + 1; x < mpsLot->cRect.GetRight(); x++)
@@ -1016,13 +1015,13 @@ void CBuildingFittings::PutWorks(void)
 	{
 		return;
 	}
-	iChimneys = (mpsLot->eUse == LU_PowerStation) ? 3 : ((mpsLot->eUse == LU_Factory) ? 1 + GetLotChance(120) % 2 : 0);
-	iTanks = 1 + GetLotChance(121) % 3;
+	iChimneys = (mpsLot->eUse == LU_PowerStation) ? 3 : ((mpsLot->eUse == LU_Factory) ? 1 + GetLotChance(CH_Chimneys) % 2 : 0);
+	iTanks = 1 + GetLotChance(CH_Tanks) % 3;
 	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
 	{
 		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 		{
-			iChance = GetChance(x, y, LOT_FITTINGS + 122);
+			iChance = GetChance(x, y, CH_WorksThing);
 			if ((mpcBuildings->GetStoreys(x, y) > 0) && (iChimneys > 0) && (iChance < 8))
 			{
 				mpcBuildings->GetFeatures(x, y, mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY, &sFeatures);
@@ -1058,7 +1057,7 @@ void CBuildingFittings::Cross(size uiRoad)
 	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX);
 	for (iAlong = 2; (psRoad->eKind == CG_Alley) && (iAlong < iLength - 2); iAlong += ALLEY_EVERY)
 	{
-		iChance = GetChance((int32)uiRoad, iAlong, LOT_FITTINGS + 130);
+		iChance = GetChance((int32)uiRoad, iAlong, CH_OverRoad);
 		if ((iChance >= 35) && (iChance < 90))
 		{
 			CrossAt(psRoad, iAlong, 1, 8, PR_CablesAcross);
