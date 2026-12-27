@@ -841,7 +841,7 @@ void CCityWindow::ShowStatus(void)
 	}
 	if (mbBoard)
 	{
-		szStatus.Append("   320 by 240");
+		szStatus.Append("   ")->Append(CITY_WINDOW_AREA_WIDTH / 2)->Append(" by ")->Append(CITY_WINDOW_AREA_HEIGHT / 2);
 	}
 	mpStatus->SetText(szStatus.Text());
 	szStatus.Kill();
@@ -1510,6 +1510,7 @@ void InitCityWindowGlobals(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: each program ends what it started, the other way round.
 void KillCityWindowGlobals(void)
 {
 	ObjectsFlush();
@@ -1528,6 +1529,7 @@ void KillCityWindowGlobals(void)
 // and input.  szInputDirectory has WinInputLib's XML device descriptions.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: Melee's window's: each app is rooted while it runs, and they share no base.
 bool RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[])
 {
 	Ptr<CCityWindow>	pWindow;

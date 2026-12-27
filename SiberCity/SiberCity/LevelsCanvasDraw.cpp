@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "SiberCityLib/CityGrid.h"
 #include "SiberCityLib/LevelGauge.h"
 #include "StandardLib/ClassDefines.h"
 #include "WindowLib/Canvas.h"
@@ -25,7 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define LEVELS_MARK_WIDTH		4		//Of a fifth storey's mark, at the left.
-#define LEVELS_IN_FIVE_STOREYS	10
+#define LEVELS_IN_FIVE_STOREYS	(5 * LEVELS_IN_STOREY)
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -101,7 +102,7 @@ bool CLevelsCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 			cRect.Init(0, iBottom - 1, LEVELS_MARK_WIDTH - 1, iBottom - 1);
 			pCanvas->DrawBox(&cRect, true, msMark);
 		}
-		iTop += 1 + (iLevel & 1);
+		iTop += 1 + iLevel % LEVELS_IN_STOREY;
 		if (iTop < iBottom)
 		{
 			cRect.Init(LEVELS_MARK_WIDTH + 2, iTop, sSize.x - 1, iBottom - 1);

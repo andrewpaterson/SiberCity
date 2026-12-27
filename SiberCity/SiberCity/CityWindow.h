@@ -50,7 +50,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonPane.h"
 
 
-#define CITY_WINDOW_MAP_WIDTH		576		//A game cell a pixel.
+#define CITY_WINDOW_MAP_WIDTH		CITY_CELLS_IN_KILOMETRE		//A game cell a pixel.
 #define CITY_WINDOW_LEVELS_WIDTH	22
 #define CITY_WINDOW_AREA_WIDTH		640
 #define CITY_WINDOW_AREA_HEIGHT		480
