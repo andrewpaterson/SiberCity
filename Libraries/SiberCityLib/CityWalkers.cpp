@@ -601,26 +601,43 @@ void CCityWalkers::StartOver(SCityWalker* psWalker)
 	psWalker->uiLeg = WK_Over;
 	psWalker->iStorey = psCrossing->sCrossing.uiStorey;
 	psWalker->iHidden = 0;
-	TakeStepOver(psWalker);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// To the walkway's game cell that uiStep is, 0 being the first they come to.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWalkers::TakeStepOver(SCityWalker* psWalker)
-{
-	SRouteLeg*	psLeg;
-	int32		iWide;
-
-	psLeg = GetLeg(psWalker);
-	iWide = GetCrossingWidth(&mpcRoutes->GetCrossing(psLeg->uiCrossing)->sCrossing);
-	psWalker->sNext = mpcRoutes->GetSpotOver(psLeg->uiCrossing, psLeg->bBack ? iWide - 1 - psWalker->uiStep : psWalker->uiStep + 1);
+	psWalker->sNext = GetStepSpot(psWalker, psWalker->uiStep);
 	Face(psWalker);
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many steps the leg that they're on has, and where one of them is.  Of a walkway it's each game cell that they come to in turn.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityWalkers::NumSteps(SCityWalker* psWalker)
+{
+	switch (psWalker->uiLeg)
+	{
+	case WK_Indoors:
+		return psWalker->asIndoors.NumElements();
+	case WK_Over:
+		return (size)GetCrossingWidth(&mpcRoutes->GetCrossing(GetLeg(psWalker)->uiCrossing)->sCrossing) - 1;
+	default:
+		return psWalker->asWay.NumElements();
+	}
+}
+SInt32Vec3 CCityWalkers::GetStepSpot(SCityWalker* psWalker, size uiStep)
+{
+	SIndoorStep*	psStep;
+
+	switch (psWalker->uiLeg)
+	{
+	case WK_Indoors:
+		psStep = psWalker->asIndoors.Get(uiStep);
+		return GetFineMiddle(psStep->sPlace, mpcWays->GetFloorHeight(psStep->sPlace, psStep->iStorey));
+	case WK_Over:
+		return mpcRoutes->GetSpotOver(GetLeg(psWalker)->uiCrossing, GetLeg(psWalker)->bBack ? (int32)(NumSteps(psWalker) - uiStep) : (int32)uiStep + 1);
+	default:
+		return GetStreetSpot(psWalker, uiStep);
+	}
+}
 
 //////////////////////////////////////////////////////////////////////////
 //
@@ -767,7 +784,6 @@ bool CCityWalkers::IsWayNear(uint16 uiWho, SInt32Vec3 sPlace, int32 iFar)
 	SInt32Vec3		sTo;
 	SInt32Vec2		sCell;
 	size			ui;
-	size			uiNum;
 	int32			iSteps;
 	int32			i;
 
@@ -777,8 +793,7 @@ bool CCityWalkers::IsWayNear(uint16 uiWho, SInt32Vec3 sPlace, int32 iFar)
 		return false;
 	}
 	sAt = psWalker->sPlace;
-	uiNum = (psWalker->uiLeg == WK_Street) ? psWalker->asWay.NumElements() : psWalker->asIndoors.NumElements();
-	for (ui = psWalker->uiStep; ui < uiNum; ui++)
+	for (ui = psWalker->uiStep; ui < NumSteps(psWalker); ui++)
 	{
 		if (psWalker->uiLeg == WK_Street)
 		{
@@ -860,7 +875,7 @@ void CCityWalkers::TakeIndoorStep(SCityWalker* psWalker)
 	SIndoorStep*	psStep;
 
 	psStep = psWalker->asIndoors.Get(psWalker->uiStep);
-	psWalker->sNext = GetFineMiddle(psStep->sPlace, mpcWays->GetFloorHeight(psStep->sPlace, psStep->iStorey));
+	psWalker->sNext = GetStepSpot(psWalker, psWalker->uiStep);
 	if (psStep->bLift)
 	{
 		psWalker->iHidden = INDOOR_LIFT_TICKS + INDOOR_LIFT_STOREY * abs(psStep->iStorey - psWalker->iStorey);
@@ -878,17 +893,12 @@ void CCityWalkers::TakeIndoorStep(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::TakeStep(SCityWalker* psWalker)
 {
-	size	uiSteps;
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
 
-	switch (psWalker->uiLeg)
-	{
-	case WK_Indoors:	uiSteps = psWalker->asIndoors.NumElements();																		break;
-	case WK_Over:		uiSteps = (size)GetCrossingWidth(&mpcRoutes->GetCrossing(GetLeg(psWalker)->uiCrossing)->sCrossing) - 1;	break;
-	default:			uiSteps = psWalker->asWay.NumElements();																			break;
-	}
 	psWalker->uiStep++;
 	psWalker->uiRoom = GetRoomOf(psWalker, psWalker->uiStep);
-	if (psWalker->uiStep >= uiSteps)
+	if (psWalker->uiStep >= NumSteps(psWalker))
 	{
 		StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1));
 	}
@@ -896,17 +906,15 @@ void CCityWalkers::TakeStep(SCityWalker* psWalker)
 	{
 		TakeIndoorStep(psWalker);
 	}
-	else if (psWalker->uiLeg == WK_Over)
-	{
-		TakeStepOver(psWalker);
-	}
 	else
 	{
-		psWalker->sNext = GetStreetSpot(psWalker, psWalker->uiStep);
-		if (psWalker->sPassing.uiRoadside == RO_None)
+		psWalker->sNext = GetStepSpot(psWalker, psWalker->uiStep);
+		if ((psWalker->uiLeg == WK_Street) && (psWalker->sPassing.uiRoadside == RO_None))
 		{
 			//Whoever crosses where there's no crossing runs, until they're over.
-			psWalker->sPassing.bRoadRuns = mpcPaths->IsRoad(psWalker->asWay.Get(psWalker->uiStep)->x, psWalker->asWay.Get(psWalker->uiStep)->y) || mpcPaths->IsRoad(psWalker->asWay.Get(psWalker->uiStep - 1)->x, psWalker->asWay.Get(psWalker->uiStep - 1)->y);
+			sFrom = *psWalker->asWay.Get(psWalker->uiStep - 1);
+			sTo = *psWalker->asWay.Get(psWalker->uiStep);
+			psWalker->sPassing.bRoadRuns = mpcPaths->IsRoad(sTo.x, sTo.y) || mpcPaths->IsRoad(sFrom.x, sFrom.y);
 		}
 		Face(psWalker);
 	}
@@ -1821,49 +1829,52 @@ void CCityWalkers::Straighten(CArrayTemplate<SInt32Vec2>* pasWay, SInt32Vec2 sKe
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::FindRoom(SCityWalker* psWalker)
 {
-	SIndoorStep*	psStep;
-	SRouteLeg*		psLeg;
-	SInt32Vec3		sFrom;
-	SInt32Vec3		sTo;
-	size			ui;
-	int32			iWide;
-	int32			iStorey;
+	SInt32Vec3	sFrom;
+	SInt32Vec3	sTo;
+	size		uiSteps;
+	size		ui;
+	bool		bIndoors;
 
 	psWalker->asRoom.ReInit();
+	bIndoors = psWalker->uiLeg == WK_Indoors;
+	uiSteps = NumSteps(psWalker);
 	sFrom = GetLine(psWalker);
-	if (psWalker->uiLeg == WK_Street)
+	for (ui = psWalker->uiStep; ui < uiSteps; ui++)
 	{
-		for (ui = psWalker->uiStep; ui < psWalker->asWay.NumElements(); ui++)
-		{
-			sTo = GetStreetSpot(psWalker, ui);
-			AddRoom(psWalker, sFrom, sTo, (uint16)ui, 0, mpcPaths->IsRoad(psWalker->asWay.Get(ui)->x, psWalker->asWay.Get(ui)->y) ? LANE_ON_WALKWAY : -1);
-			sFrom = sTo;
-		}
-	}
-	else if (psWalker->uiLeg == WK_Over)
-	{
-		psLeg = GetLeg(psWalker);
-		iWide = GetCrossingWidth(&mpcRoutes->GetCrossing(psLeg->uiCrossing)->sCrossing);
-		for (ui = psWalker->uiStep; ui + 1 < (size)iWide; ui++)
-		{
-			sTo = mpcRoutes->GetSpotOver(psLeg->uiCrossing, psLeg->bBack ? iWide - 1 - (int32)ui : (int32)ui + 1);
-			AddRoom(psWalker, sFrom, sTo, (uint16)ui, 0, LANE_ON_WALKWAY);
-			sFrom = sTo;
-		}
-	}
-	else
-	{
-		iStorey = (psWalker->uiStep > 0) ? psWalker->asIndoors.Get(psWalker->uiStep - 1)->iStorey : psWalker->iStorey;
-		for (ui = psWalker->uiStep; ui < psWalker->asIndoors.NumElements(); ui++)
-		{
-			psStep = psWalker->asIndoors.Get(ui);
-			sTo = GetFineMiddle(psStep->sPlace, mpcWays->GetFloorHeight(psStep->sPlace, psStep->iStorey));
-			AddRoom(psWalker, psStep->bLift ? sTo : sFrom, sTo, (uint16)ui, psStep->iStorey, psStep->bLift ? 0 : ((psStep->iStorey != iStorey) ? LANE_ON_STAIR : -1));
-			iStorey = psStep->iStorey;
-			sFrom = sTo;
-		}
+		sTo = GetStepSpot(psWalker, ui);
+		sFrom = (bIndoors && psWalker->asIndoors.Get(ui)->bLift) ? sTo : sFrom;
+		AddRoom(psWalker, sFrom, sTo, (uint16)ui, bIndoors ? psWalker->asIndoors.Get(ui)->iStorey : 0, GetKnownRoom(psWalker, ui));
+		sFrom = sTo;
 	}
 	psWalker->uiRoom = GetRoomOf(psWalker, psWalker->uiStep);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much there is to each side on the way to a step, or -1 if it's to be looked for.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityWalkers::GetKnownRoom(SCityWalker* psWalker, size uiStep)
+{
+	SIndoorStep*	psStep;
+	int32			iFrom;
+
+	if (psWalker->uiLeg == WK_Over)
+	{
+		return LANE_ON_WALKWAY;
+	}
+	if (psWalker->uiLeg == WK_Street)
+	{
+		return mpcPaths->IsRoad(psWalker->asWay.Get(uiStep)->x, psWalker->asWay.Get(uiStep)->y) ? LANE_ON_WALKWAY : -1;
+	}
+	psStep = psWalker->asIndoors.Get(uiStep);
+	if (psStep->bLift)
+	{
+		return 0;
+	}
+	iFrom = (uiStep > 0) ? psWalker->asIndoors.Get(uiStep - 1)->iStorey : psWalker->iStorey;
+	return (psStep->iStorey != iFrom) ? LANE_ON_STAIR : -1;
 }
 
 

@@ -226,7 +226,9 @@ protected:
 	bool			IsOnLine(SCityWalker* psWalker, SInt32Vec3 sLine);
 	int32			GetPart(int32 iLength, int32 iFar, int32 iWhole);
 	uint16			GetWho(SCityWalker* psWalker);
-	void			TakeStepOver(SCityWalker* psWalker);
+	size			NumSteps(SCityWalker* psWalker);
+	SInt32Vec3		GetStepSpot(SCityWalker* psWalker, size uiStep);
+	int32			GetKnownRoom(SCityWalker* psWalker, size uiStep);
 	void			Walk(SCityWalker* psWalker, int32 iPace);
 	void			Put(SCityWalker* psWalker, SInt32Vec3 sPlace);
 	void			Settle(SCityWalker* psWalker);
