@@ -22,6 +22,9 @@
     <Filter Include="Source\Sheets">
       <UniqueIdentifier>{a060662f-94f6-5cca-9291-c155cfffcefd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Walls">
+      <UniqueIdentifier>{319adfa1-99be-508e-84c8-b005ff2587e6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BankModels.cpp">
@@ -132,8 +135,14 @@
     <ClCompile Include="TreeModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="WallComposer.cpp">
+      <Filter>Source\Walls</Filter>
+    </ClCompile>
     <ClCompile Include="WallModels.cpp">
       <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="WallSheets.cpp">
+      <Filter>Source\Walls</Filter>
     </ClCompile>
     <ClCompile Include="WorksModels.cpp">
       <Filter>Source\Props</Filter>
@@ -205,6 +214,9 @@
     </ClInclude>
     <ClInclude Include="TreeModels.h">
       <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="WallSheets.h">
+      <Filter>Source\Walls</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

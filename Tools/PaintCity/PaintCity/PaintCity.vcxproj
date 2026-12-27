@@ -117,7 +117,9 @@
     <ClCompile Include="Train.cpp" />
     <ClCompile Include="TreasureModels.cpp" />
     <ClCompile Include="TreeModels.cpp" />
+    <ClCompile Include="WallComposer.cpp" />
     <ClCompile Include="WallModels.cpp" />
+    <ClCompile Include="WallSheets.cpp" />
     <ClCompile Include="WorksModels.cpp" />
     <ClCompile Include="YardModels.cpp" />
   </ItemGroup>
@@ -143,6 +145,7 @@
     <ClInclude Include="Solid.h" />
     <ClInclude Include="Train.h" />
     <ClInclude Include="TreeModels.h" />
+    <ClInclude Include="WallSheets.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">
