@@ -402,16 +402,44 @@ bool CCityWalkers::Confront(uint16 uiWho, uint16 uiOther)
 // Whether the next step's off the kerb where there's no crossing.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsAtCut(SCityWalker* psWalker)
+bool CCityWalkers::IsAtCut(SCityWalker* psWalker) { return GetKerb(psWalker) == WB_Road; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// WB_None if that was the last of their way.
+//
+//////////////////////////////////////////////////////////////////////////
+EWayKerb CCityWalkers::GetKerb(SCityWalker* psWalker)
+{
+	if ((mpcTraffic == NULL) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()))
+	{
+		return WB_None;
+	}
+	if ((psWalker->uiKerb == WB_Unknown) || (psWalker->uiKerbStep != psWalker->uiStep))
+	{
+		psWalker->uiKerb = (uint8)FindKerb(psWalker);
+		psWalker->uiKerbStep = psWalker->uiStep;
+	}
+	return (EWayKerb)psWalker->uiKerb;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's another step on their way.
+//
+//////////////////////////////////////////////////////////////////////////
+EWayKerb CCityWalkers::FindKerb(SCityWalker* psWalker)
 {
 	SInt32Vec2	sNext;
 
-	if ((mpcTraffic == NULL) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()) || mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
-	{
-		return false;
-	}
 	sNext = *psWalker->asWay.Get(psWalker->uiStep + 1);
-	return mpcPaths->IsRoad(sNext.x, sNext.y);
+	if (mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) || !mcWayRooms.IsInTraffic(sNext))
+	{
+		return WB_None;
+	}
+	return mpcPaths->IsRoad(sNext.x, sNext.y) ? WB_Road : WB_Crossing;
 }
 
 

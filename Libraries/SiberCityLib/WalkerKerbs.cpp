@@ -82,7 +82,7 @@ bool CCityWalkers::CanDash(SCityWalker* psWalker, int32 iAfter)
 	int32		iPace;
 	bool		bCut;
 
-	if (mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) || !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep + 1)))
+	if (GetKerb(psWalker) == WB_None)
 	{
 		return true;
 	}
@@ -126,12 +126,8 @@ bool CCityWalkers::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsNearKerb(SCityWalker* psWalker)
 {
-	SInt32Vec3	sLine;
+	EWayKerb	eKerb;
 
-	if ((mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()) || (!psWalker->bRunning && !IsAtCut(psWalker)))
-	{
-		return false;
-	}
-	sLine = psWalker->GetLine();
-	return (GetWalkFar(psWalker->sNext, sLine) <= KERB_NEAR * GetPace(psWalker)) && !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) && mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep + 1));
+	eKerb = (psWalker->uiLeg == WK_Street) ? GetKerb(psWalker) : WB_None;
+	return ((eKerb == WB_Road) || ((eKerb == WB_Crossing) && psWalker->bRunning)) && (GetWalkFar(psWalker->sNext, psWalker->GetLine()) <= KERB_NEAR * GetPace(psWalker));
 }

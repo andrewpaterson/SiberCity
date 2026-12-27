@@ -395,6 +395,32 @@ static void TestCuttingAcross(STestRoadside* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOnRoad(CCitySimulation* pcSimulation, SInt32Vec2 sCell) { return pcSimulation->GetTraffic()->IsOnCrossing(sCell) || pcSimulation->GetPaths()->IsRoad(sCell.x, sCell.y); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What somebody's next step but one takes them onto, from their way itself.
+//
+//////////////////////////////////////////////////////////////////////////
+static EWayKerb FindKerbAhead(CCitySimulation* pcSimulation, SCityWalker* psWalker)
+{
+	SInt32Vec2	sNext;
+
+	if (((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()) || IsOnRoad(pcSimulation, *psWalker->asWay.Get(psWalker->uiStep)))
+	{
+		return WB_None;
+	}
+	sNext = *psWalker->asWay.Get(psWalker->uiStep + 1);
+	return !IsOnRoad(pcSimulation, sNext) ? WB_None : (pcSimulation->GetPaths()->IsRoad(sNext.x, sNext.y) ? WB_Road : WB_Crossing);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Eight minutes of a big city: how many walked in the road by choice.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -411,6 +437,8 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 	int32					iUnder;
 	int32					iWrong;
 	int32					iUntold;
+	int32					iKerbs;
+	int32					iWrongKerbs;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, iMinute, 100000);
 	pcPeople = pSimulation->GetBehaviour();
@@ -419,6 +447,8 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 	iUnder = 0;
 	iWrong = 0;
 	iUntold = 0;
+	iKerbs = 0;
+	iWrongKerbs = 0;
 	for (iTick = 0; iTick < PEAK_WARM * TICKS_IN_MINUTE; iTick++)
 	{
 		pcPeople->SetShown(SInt32Vec2(ROADSIDE_SIZE / 2, ROADSIDE_SIZE / 2), 2 * ROADSIDE_SIZE);
@@ -430,11 +460,16 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 		pSimulation->Tick();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
+			psWalker = pcWalkers->Get(uiWho);
+			if (psWalker->uiLeg == WK_Street)
+			{
+				iKerbs += (pcWalkers->GetKerb(psWalker) != WB_None) ? 1 : 0;
+				iWrongKerbs += (pcWalkers->GetKerb(psWalker) != FindKerbAhead(&pSimulation, psWalker)) ? 1 : 0;
+			}
 			if (!pcWalkers->IsInRoad(uiWho))
 			{
 				continue;
 			}
-			psWalker = pcWalkers->Get(uiWho);
 			iOut += (pcWalkers->GetRoadside(uiWho) == RO_Out) ? 1 : 0;
 			iUnder += IsUnderAny(pSimulation->GetTraffic(), psWalker->sPlace) ? 1 : 0;
 			iWrong += ((pcPeople->GetCreature(uiWho)->uiAge <= CAG_Child) || (pcPeople->GetCreature(uiWho)->uiAge == CAG_Old)) ? 1 : 0;
@@ -450,6 +485,8 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 	AssertInt(0, iUnder);
 	AssertInt(0, iWrong);
 	AssertInt(0, iUntold);
+	AssertInt(0, iWrongKerbs);
+	AssertTrue(iKerbs > 1000);
 	pSimulation = NULL;
 	return iOut;
 }

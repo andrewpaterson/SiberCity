@@ -66,6 +66,8 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiRoute = 0;
 	uiRide = CITY_NONE;
 	uiStep = 0;
+	uiKerbStep = 0;
+	uiKerb = WB_Unknown;
 	iStorey = 0;
 	uiLeg = WK_None;
 	uiBeside = PASS_NONE;
@@ -652,6 +654,7 @@ void CCityWalkers::StartStreet(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::LayWay(SCityWalker* psWalker, bool bSkipFirst)
 {
+	psWalker->uiKerb = WB_Unknown;
 	if (bSkipFirst && (psWalker->asWay.NumElements() > 1) && !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(1)) && !IsLineInRoad(psWalker))
 	{
 		psWalker->asWay.RemoveAt(0);	//Not back to where the game cell they're in is walked through.

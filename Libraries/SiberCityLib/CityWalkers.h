@@ -101,6 +101,7 @@ public:
 	void			Tick(CArrayTemplate<uint16>* pauiArrived);
 
 	SCityWalker*	Get(uint16 uiWho);
+	EWayKerb		GetKerb(SCityWalker* psWalker);
 	bool			IsWalking(uint16 uiWho);
 	bool			IsSeen(uint16 uiWho);
 	bool			IsCrossing(uint16 uiWho);
@@ -201,6 +202,7 @@ protected:
 	void			CutAcross(SCityWalker* psWalker);
 	int32			FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, ECitySide eSide, size* puiTo);
 	bool			IsAtCut(SCityWalker* psWalker);
+	EWayKerb		FindKerb(SCityWalker* psWalker);
 	void			GoByCrossing(SCityWalker* psWalker);
 	void			EndRoadside(SCityWalker* psWalker);
 	void			ComeUp(SCityWalker* psWalker);

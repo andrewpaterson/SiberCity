@@ -42,6 +42,16 @@ enum EWalkLeg
 };
 
 
+//What the step after the one that somebody's on takes them onto from a pavement.
+enum EWayKerb
+{
+	WB_Unknown,		//It hasn't been looked at.
+	WB_None,		//Nothing, or they're in the road already.
+	WB_Crossing,
+	WB_Road,		//Where there's no crossing.
+};
+
+
 struct SCityWalker
 {
 	SPlace						sFrom;
@@ -57,6 +67,8 @@ struct SCityWalker
 	uint16						uiRoute;	//Which leg of the trip they're on, or as many as there are if they've got there.
 	uint16						uiRide;		//The vehicle they're on, if they're getting on or riding.
 	uint16						uiStep;		//Which of the way's game cells, of the steps indoors, of the crossing's cells or of the turns up to a stop sNext is.
+	uint16						uiKerbStep;	//The uiStep that uiKerb is of.
+	uint8						uiKerb;		//EWayKerb.  It's asked of everybody each tick, and is the same until their next step or another way.
 	int16						iStorey;
 	uint8						uiLeg;		//EWalkLeg.
 	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
