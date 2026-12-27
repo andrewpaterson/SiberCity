@@ -1,5 +1,6 @@
 # The ornaments of the rich: what a burglar with any sense comes for.  The big ones stand by themselves or on a plinth of dark
-# steel.  The small ones are on their own little stand, and it goes when they go.
+# steel.  The small ones are on their own little stand, and it goes when they go.  A room here is cells for legs too thin to
+# have any, or one cell that's only at the front, so that what's alike before and behind has pictures of both.
 import random
 from iso import *
 from homes import *
@@ -73,7 +74,7 @@ def living():
 def art():
     P = []; c = shiny(CHROME, 1.35, .45)
     arms = (((.8, 1.4, 6.8), (.2, 1.6, 8.2)), ((.2, 1.6, 8.2), (.7, 1.6, 9.4)), ((2.2, 1.4, 6.8), (2.8, 1.7, 8)), ((2.8, 1.7, 8), (2.2, 1.7, 9.4)))
-    P.append(Prop("chrome figure", [plinth(3, 3, 1.6), Cyl(2, (1.2, 1.5), (.3, .42), 1.6, 4, c, "FK_LampPost"), Cyl(2, (1.9, 1.4), (.25, .4), 1.6, 4, c, "FK_LampPost"), Ball((1.5, 1.45, 4.5), .72, c, "FK_LampPost"), Cyl(2, (1.5, 1.45), (.45, .8), 4.6, 6.6, c, "FK_LampPost"), Ball((1.5, 1.45, 6.6), .78, c), Ball((1.6, 1.5, 7.9), .52, c, "FK_LampPost"),
+    P.append(Prop("chrome figure", [room(1, 2, 7, 2, 3, 8, "FK_LampPost"), plinth(3, 3, 1.6), Cyl(2, (1.2, 1.5), (.3, .42), 1.6, 4, c, "FK_LampPost"), Cyl(2, (1.9, 1.4), (.25, .4), 1.6, 4, c, "FK_LampPost"), Ball((1.5, 1.45, 4.5), .72, c, "FK_LampPost"), Cyl(2, (1.5, 1.45), (.45, .8), 4.6, 6.6, c, "FK_LampPost"), Ball((1.5, 1.45, 6.6), .78, c), Ball((1.6, 1.5, 7.9), .52, c, "FK_LampPost"),
         [Wire(a, b, CHROME, "FK_LampPost", wide=2) for a, b in arms], tilted((1.45, 1.6, 9.5), .75, 20, 30, (230, 240, 244), 12)]))
     P.append(Prop("neon sculpture", [plinth(3.8, 3.4, 1.4, PINK), [Wire((x, 1.7, 1.4), (x, 1.7, 2.4), CHROME, "FK_LampPost") for x in (1.2, 2.6)], tilted((1.9, 1.7, 4.6), 1.9, 78, 0, PINK, wide=2, keep=True), tilted((1.9, 1.7, 5.4), 1.6, 62, 50, (110, 240, 250), wide=2, keep=True), tilted((1.9, 1.7, 6.4), 1.1, 84, 100, (250, 226, 120), wide=2, keep=True), room(1, 1, 2, 3, 3, 8, "FK_StreetLamp")]))
     P.append(Prop("brass rings", [plinth(3.6, 3.6, 1.6, WARM), Cyl(2, (1.8, 1.8), (.7, .25), 1.6, 2.6, shiny(BRASS), "FK_LampPost"), [tilted((1.8, 1.8, 4.9), q, t, w, k, wide=2) for q, t, w, k in ((2.1, 90, 20, BRASS), (1.75, 55, 70, GOLD), (1.4, 20, 130, (240, 206, 130)))], Ball((1.8, 1.8, 4.9), .62, shiny(GOLD), "FK_LampPost"), room(1, 1, 2, 3, 3, 7, "FK_LampPost")]))
@@ -87,7 +88,7 @@ def art():
         if x < 2.2 and z > 6.8: return (54, 160, 168)
         if 2 < x < 3.6 and 4.9 < z < 7.4: return (224, 176, 70)
         return (188, 180, 160) if x > 3 else (92, 112, 140)
-    P.append(Prop("big painting", [Box(0, 0, 3.2, 7, .5, 10.4, paint, "FK_Poster"), Wire((1.6, .9, 10.9), (5.4, .9, 10.9), (250, 226, 170), wide=2, keep=True)]))
+    P.append(Prop("big painting", [room(0, 0, 11, 1, 1, 12, "FK_Poster"), Box(0, 0, 3.2, 7, .5, 10.4, paint, "FK_Poster"), Wire((1.6, .9, 10.9), (5.4, .9, 10.9), (250, 226, 170), wide=2, keep=True)]))
     stone = lambda p, n: mul((126, 134, 128), (1.2 if n[2] > .4 else 1) * (.82 if (math.sin(p[0] * 9) + math.cos(p[2] * 8 + p[1] * 5)) > 1.2 else 1))
     P.append(Prop("stone head", [plinth(4, 4, 1.8, WARM), Box(.8, .8, 1.8, 3.2, 3, 5, stone, "FK_Counter"), Ball((2, 1.9, 5.3), 1.42, stone, "FK_Counter"), Box(1.7, 3, 3.5, 2.3, 3.55, 4.9, stone), [Box(x, 3, 4.6, x + .55, 3.06, 5, (52, 60, 60)) for x in (1, 2.45)], Box(.85, 2.98, 5, 3.15, 3.35, 5.35, stone), Box(1.35, 3, 2.7, 2.65, 3.08, 2.95, (62, 70, 68)),
         [Box(x, 1.4, 3, x + .3, 2.4, 5, stone) for x in (.5, 3.2)], Wire((2.6, 3.1, 6.2), (3, 3.1, 4.9), (70, 78, 76), thin=True)]))
@@ -103,7 +104,7 @@ def showpieces():
     sword = lambda z, c: [Wire((.3, 1.5, z), (4.4, 1.5, z + .35), c, "FK_Pole", wide=2), Wire((4.4, 1.5, z + .35), (6.5, 1.5, z + .1), (220, 190, 120), wide=2), Box(4.2, 1.3, z, 4.5, 1.8, z + .7, GOLD), Wire((.3, 1.6, z + .3), (3.9, 1.6, z + .6), (236, 240, 244), thin=True)]
     P.append(Prop("old swords", [Box(.2, .2, 0, 6.4, 2.2, 3.4, lambda p, n: GOLD if p[2] > 3.1 or (n[1] > .5 and p[0] % 2.1 < .12) else (LACQUER if n[1] > .5 else mul(LACQUER, .7)), "FK_Counter"), [Box(x, .7, 3.4, x + .4, 1.6, 6.6, BLACKED, "FK_Pole") for x in (1.3, 4.9)], sword(4.3, (60, 70, 96)), sword(5.8, (128, 40, 44))]))
     ink = lambda p, n: (62, 74, 92) if n[2] > .5 else BLACKED
-    P.append(Prop("grand piano", [Box(.1, 2.9, 2.6, 6.9, 5.4, 3.9, ink, "FK_Counter"), Box(.1, .6, 2.6, 4.6, 2.9, 3.9, ink, "FK_Counter"), Cyl(2, (4.4, 2.9), 2.4, 2.6, 3.9, ink), Box(.1, 5.4, 2.6, 6.9, 6.6, 3.2, BLACKED, "FK_Counter"), Box(.4, 5.45, 3.2, 6.6, 6.5, 3.3, lambda p, n: BLACKED if n[2] > .5 and p[0] % .42 < .16 and p[1] < 6.1 else (232, 228, 214)),
+    P.append(Prop("grand piano", [room(0, 0, 0, 7, 7, 1, "FK_Counter"), Box(.1, 2.9, 2.6, 6.9, 5.4, 3.9, ink, "FK_Counter"), Box(.1, .6, 2.6, 4.6, 2.9, 3.9, ink, "FK_Counter"), Cyl(2, (4.4, 2.9), 2.4, 2.6, 3.9, ink), Box(.1, 5.4, 2.6, 6.9, 6.6, 3.2, BLACKED, "FK_Counter"), Box(.4, 5.45, 3.2, 6.6, 6.5, 3.3, lambda p, n: BLACKED if n[2] > .5 and p[0] % .42 < .16 and p[1] < 6.1 else (232, 228, 214)),
         Box(.4, .9, 3.9, 4.4, 4.8, 3.95, lambda p, n: GOLD if p[0] % .5 < .2 else (120, 84, 50)), Quad((.1, .6, 4), (.1, 5, 4), (3.4, .6, 7.6), lambda u, v: (78, 94, 116) if u < .3 or v > 4.6 else (40, 48, 60)), Wire((4.4, 3.4, 3.9), (2.4, 3.4, 6.3), CHROME, thin=True), [Cyl(2, q, .3, 0, 2.6, shiny((70, 82, 98)), "FK_LampPost") for q in ((.7, 5.8), (6.3, 5.8), (3, 1.2))], Wire((3.5, 5.6, 2.6), (3.5, 5.6, .4), GOLD, thin=True, wide=2)]))
     drops = [[Ball((3.5 + q * math.cos(a), 3.5 + q * math.sin(a), z), .27, (250, 246, 220) if i % 2 else (170, 226, 250), keep=True) for i, a in enumerate(k * 2 * math.pi / m for k in range(m))] for q, z, m in ((2.7, 10.7, 14), (1.9, 10, 10), (1.1, 9.3, 6), (.2, 8.8, 1), (1.6, 12, 8))]
     P.append(Prop("crystal chandelier", [Wire((3.5, 3.5, 12), (3.5, 3.5, 14), GOLD, wide=2), Cyl(2, (3.5, 3.5), (.3, .7), 10.4, 12.4, shiny(GOLD)), ring((3.5, 3.5, 11.1), 2.7, GOLD, wide=2), ring((3.5, 3.5, 12.3), 1.6, GOLD), drops, room(1, 1, 10, 6, 6, 12, "FK_StreetLamp")], sides=1))
@@ -125,7 +126,7 @@ def small():
     P.append(Prop("porcelain vase", [s(), Cyl(2, (1.2, 1.2), (.45, .85), 4, 5.2, blue, "FK_PottedPlant"), Cyl(2, (1.2, 1.2), (.85, .4), 5.2, 6.2, blue, "FK_PottedPlant"), Cyl(2, (1.2, 1.2), (.35, .55), 6.2, 6.9, blue, "FK_PottedPlant")], sides=1))
     pot = lambda x, y, q: [Cyl(2, (x, y), (q, q * .8), 3.6, 3.6 + q * 1.5, shiny(SILVER), "FK_Shelf"), Ball((x, y, 3.6 + q * 1.6), q * .3, (236, 242, 246)), Wire((x + q, y, 3.7 + q * .3), (x + q * 1.7, y, 3.7 + q * 1.3), SILVER, thin=True, wide=2)]
     tray = lambda p, n: (228, 236, 240) if min(p[0] - .5, 3.5 - p[0], p[1] - .4, 2.3 - p[1]) < .2 else (140, 154, 164)
-    P.append(Prop("silver tea set", [Box(.1, .1, 3, 3.9, 2.5, 3.3, (72, 88, 100), "FK_Desk"), [Box(x, y, 0, x + .3, y + .3, 3, PLINTH2, "FK_Desk") for x in (.2, 3.5) for y in (.2, 2.1)], Box(.5, .4, 3.3, 3.5, 2.3, 3.5, tray), pot(1.4, 1.1, .72), pot(2.8, .9, .42), [Cyl(2, q, (.16, .26), 3.5, 3.9, (236, 242, 246)) for q in ((2.3, 1.9), (3, 1.8), (.9, 2))]]))
+    P.append(Prop("silver tea set", [room(0, 0, 0, 4, 3, 1, "FK_Desk"), Box(.1, .1, 3, 3.9, 2.5, 3.3, (72, 88, 100), "FK_Desk"), [Box(x, y, 0, x + .3, y + .3, 3, PLINTH2, "FK_Desk") for x in (.2, 3.5) for y in (.2, 2.1)], Box(.5, .4, 3.3, 3.5, 2.3, 3.5, tray), pot(1.4, 1.1, .72), pot(2.8, .9, .42), [Cyl(2, q, (.16, .26), 3.5, 3.9, (236, 242, 246)) for q in ((2.3, 1.9), (3, 1.8), (.9, 2))]]))
     rock = lambda p, n: (130, 122, 132) if n[2] > .4 else ((240, 140, 70) if math.sin(p[0] * 11) * math.cos(p[2] * 9) > .72 else (66, 62, 74))
     P.append(Prop("meteorite case", [s(), case(.15, .15, 4, 2.25, 2.25, 6.6), Cyl(2, (1.2, 1.2), .7, 4, 4.15, (150, 250, 190), keep=True), [Ball((1.2 + r.uniform(-.3, .3), 1.2 + r.uniform(-.3, .3), 4.9 + r.uniform(-.25, .35)), r.uniform(.38, .55), rock, "FK_Shelf") for i in range(5)]], sides=1))
     return P
