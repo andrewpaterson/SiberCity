@@ -1,6 +1,6 @@
-Status: not started 2026-12-27 - the script that finds the faults (section 1) is built and committed; no picture has been changed
-Next: the fixes, sections 2 to 9, beginning from the top of the script's list; the mesh man's walk from behind is a trial
-Waiting on the user: the word to start on the pictures; then a look at every changed face, and at the mesh man's walk
+Status: the walks and runs are mended and in the game's sheets, 2026-12-27 - faces with two pixels between the eyes, hair, collars, skirts, hands, bare arms, and the ten's walks from behind
+Next: section 11, the small things left
+Waiting on the user: a look at everybody in the game or the people viewer
 
 SiberCity's painted people: the faults in how they walk and run, and mending them
 =================================================================================
@@ -104,7 +104,7 @@ New faults it found that aren't in the sections below:
 - Coats, skirts and towels keep a picture for each step, because they swing. Only the back and arms are shared.
 - Everybody else keeps their painted steps, and only what's wrong is corrected. If the checks show somebody is as bad as
   the ten, they get pieces too.
-- PixelLab only where somebody has no good piece to start from, and I ask you first each time.
+- PixelLab where somebody has no good piece to start from, without asking first.
 - Check stride widths against everybody else's, then watch each walk in the viewer. Check the same people's runs too.
 
 5. Skin that pops
@@ -222,7 +222,23 @@ New faults it found that aren't in the sections below:
 - Build everything that uses the sheets and run the Windows suites. Linux is left to the full sweep.
 - Commit only when you say, and don't push.
 
+11. How it was built, and what's left
+-------------------------------------
+- mendparts.py puts right what gameparts.py has cut, before the sheets are written, so make.py does it all every time.
+  limbs.py is how a limb is taken from one picture and put in every step, and faces.py has the faces.
+- The ten from behind have their runs built that way as well as their walks, so that the two are alike.
+- The suited man's stripe is drawn by rule: down the outside of the near leg. The far leg's faces away from us.
+- The singer's near arm is bare in every step from in front. It had a gauntlet in some of them only.
+- The faults that faults.py lists went from 2,279 to 1,851. Many of those left are false alarms. Hidden
+  trousers went from 78 to 16, hair in front and behind from 77 to 6, and eyes from 33 to 2.
+- faults.py known looks at the pictures as they were before mending (made/unmended.pickle), as that's where they are.
+- Faces cost 24 generations. Nothing else needed any.
+- Left, all small:
+  - The worker's helmet is rounder from behind than his new one is from in front.
+  - The singer's steel and boots still differ between standing, leaning and sitting.
+  - Only walks and runs were mended. Hair and hands in the other poses are as they were.
+
 Decided (you, 2026-12-27)
 -------------------------
 1. The arm that swings straight out from behind is lowered for everybody, from behind only.
-2. PixelLab where somebody has no good piece to start from: I ask you first each time.
+2. PixelLab where somebody has no good piece to start from: as many generations as it needs, without asking first.

@@ -26,6 +26,9 @@ way is in `made`, which isn't kept.
 | `trousers.py`, `seam.py` | Five people put right from behind. Only straight after the two above, as `make.py` does |
 | `cutparts.py`, `mixwalk.py`, `allparts.py` | Each picture cut into parts, with what was hidden of each filled in |
 | `gameparts.py`, `gamesheets.py` | The parts as the game has them, and its sheets and tables. `LENT` in the first is whose top or legs in one pose are used in another, where that came out wrong |
+| `mendparts.py` | What goes wrong between one step and the next, put right in the parts before the sheets are written: hair, collars, skirts, hands, bare arms, and whoever's walk from behind is made whole (`WHOLE`). `gameparts.py` runs it |
+| `limbs.py` | A limb taken out of the picture it was painted best in and put in every step, by where the figure's is. What it works out of the figures is kept in `made/limbs`: delete that when somebody's build, clothes or poses change in `crowd.py` |
+| `faces.py` | Everybody's face from in front: scraps taken off, two pixels between a grown person's eyes, and the heads that were painted again |
 | `packs.py` | The packs that nobody painted has on, one sheet to a build: the guides, and what `gamesheets.py` cuts out of them |
 | `things.py` | What's carried and what lies about, painted over the shapes in `../peoplemodels/things.py`. Run `things.py cut` after that one |
 | `skincheck.py` | Whether anyone has more skin showing than their model has |

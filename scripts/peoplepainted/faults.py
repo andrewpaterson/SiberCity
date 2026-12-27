@@ -1,6 +1,9 @@
 # faults.py [person...]: what's wrong with how people walk and run, worst first, out of game.pickle: made/faults/list.txt, and a picture of each person with what's suspected marked.
 # faults.py known: whether it finds everything that's been found by eye, which it has to before the rest of its list is believed.
 # It changes no pictures, and can't tell whether anybody looks good: what it lists has to be looked at.
+#What was found by eye is in the pictures as they were before mendparts.py.
+import os,sys
+if "known" in sys.argv[1:]:os.environ.setdefault("PARTS","made/unmended.pickle")
 import os,sys,time
 from statistics import median
 from gamecheck import *
@@ -137,7 +140,7 @@ def person_(a):
                     k=max(V,key=V.get);W=[abs(d.get(k,0)) for d in S];c=[h.get(k,0) for h in H];bad=[i+1 for i,w in enumerate(W) if w>=.6*max(W)]
                     mk={}
                     for i in bad:
-                        mk[i]=[(s,p) for p in X[i-1] if kind(*O[i-1][0][s][p][:2])==k and S[i-1][k]>0]
+                        mk[i]=[(s,p) for p in X[i-1] if kind(*O[i-1][0][s][p][:2])==k and S[i-1].get(k,0)>0]
                     add("changes",u,s,t,q,bad,"%s by step %s"%(k,c),mk)
                 r=[h/e for h,e in Z if e>3];r=median(r) if r else 0
                 if r>.2 and "skirt" not in t:
@@ -200,6 +203,10 @@ def person_(a):
     if not b and n in EYES:
         x,z,r=EYES[n][:3];g=[h[i,r][1] if (i,r) in h else None for i in(x,z)];hat=PEOPLE[n][1];note=[]
         if hat in("goggles","visor","gas mask"):note.append("eyes drawn under %s"%hat)
+        #A face that was painted again has its eyes where it was painted with them: two of one colour, two apart.
+        import faces
+        e=sorted(p for p,v in h.items() if v[0]==faces.EYE and v[1]==OWN)
+        if len(e)==2 and e[0][1]==e[1][1]:g=[OWN,OWN]
         if set(g)!={OWN}:note.append("the near one's marked as %s and the far one as %s"%tuple({OWN:"their own",FLESH_:"skin",HAIR_:"hair",None:"nothing"}[i] for i in g))
         if note:add("eyes",3+3*(HAIR_ in g)+3*(g[0]!=g[1])+9*(hat in("goggles","visor","gas mask")),"head","eyes","Walking",[1],", ".join(note),{1:[("head",(i,r)) for i in(x,z)]})
     return R,(n,b),U,KEEP

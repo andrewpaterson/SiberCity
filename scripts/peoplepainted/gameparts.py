@@ -171,6 +171,10 @@ if __name__=="__main__":
     for (n,q,b,k),v in C.items():D.setdefault((n,b),{})[q,k]=v
     with Pool(12) as p:R=p.map(job,[(n,b,v) for (n,b),v in D.items()],1)
     R=lend(R)
+    #As they were painted, which "faults.py known" looks at.
+    pickle.dump(R,open("made/unmended.pickle","wb"))
+    import mendparts
+    mendparts.mended(R);mendparts.heads(R)
     pickle.dump(R,open("made/game.pickle","wb"));E={}
     for n,b,o,T in R:
         for (t,q,k),px in o.items():

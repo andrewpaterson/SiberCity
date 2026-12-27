@@ -1,6 +1,8 @@
 # packs.py guide|look <picture>: packs that nobody painted has on, one sheet for each build.  They're stiff, so three poses from in front and behind are
 # all of them: guides/pack <build> <pack> x.png has them on somebody painted, and what comes back is cut by the model's pack.
-import sys
+import os,sys
+#From people as they were painted: what's behind a pack is filled in from them.
+os.environ.setdefault("PARTS","made/unmended.pickle")
 from gamecheck import *
 from posesheet import lay,fit,W0,H0
 #What each is, whose build and which cloth, and who has it on in the guide.

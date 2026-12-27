@@ -1,7 +1,7 @@
 # gamecheck.py: people put together from game.pickle as the game does it, beside crowdmix's, and in other skins and hair.
 from gameparts import *
 from crowdmix import *
-R=pickle.load(open("made/game.pickle","rb"));P={(n,b,t,q,k):px for n,b,o,T in R for (t,q,k),px in o.items()};J={(n,b):T for n,b,o,T in R}
+R=pickle.load(open(os.environ.get("PARTS","made/game.pickle"),"rb"));P={(n,b,t,q,k):px for n,b,o,T in R for (t,q,k),px in o.items()};J={(n,b):T for n,b,o,T in R}
 SK=[0xe0a884,0xf0bc98,0xc89a78,0xb07c58,0x8a5a40,0x6e4634,0xd8a07c,0x9c6a4c];HR=[0x2a2624,0x4a3022,0x1c1a1e,0x6a4c34,0x80542c,0x6e2824,0x9a3a5a,0x3a6a70,0x8a8680]
 rgb=lambda v:(v>>16,v>>8&255,v&255)
 LEGS_=lambda q,k:("Running",k) if q.startswith("Running") else ("Walking",k) if q.startswith(("Walking","Dawdling")) else (q,0)
