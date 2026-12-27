@@ -129,7 +129,8 @@ protected:
 	void	FitWorkWall(const SWallCell* psWall);
 	void	HangWallLamp(const SWallCell* psWall);
 	void	HangCradle(void);
-	bool	IsDark(int32 x, int32 y, int32 iStorey);
+	bool	IsDarkAt(int32 x, int32 y, int32 iStorey);
+	bool	IsDarkAbove(int32 x, int32 y);
 	void	FitShopFront(const SWallCell* psWall);
 	void	LightWall(const SWallCell* psWall);
 	void	WetUnder(const SWallCell* psWall);

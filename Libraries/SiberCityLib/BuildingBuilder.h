@@ -86,6 +86,7 @@ public:
 	int32			GetFloors(int32 x, int32 y);
 	bool			IsBuilt(int32 x, int32 y, int32 iStorey);
 	SBuildingUnit*	GetUnit(int32 x, int32 y);
+	int32			GetUnitNumber(int32 x, int32 y);
 	int32			GetLevels(int32 x, int32 y);
 	bool			IsWay(int32 x, int32 y);
 	bool			IsBeforeDoor(int32 x, int32 y);

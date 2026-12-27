@@ -27,10 +27,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define STOREY_HEIGHT		(PATTERN_SIZE * LEVELS_IN_STOREY)
 #define HEAD_ROOM			10	//Fine cells over the ground's bottom that anything hung is: a person and the ground.
+#define AWNING_EACH			7	//Of 100 shops, how many have each kind of awning.
 #define AWNING_UP			10	//How high in the ground storey.
 #define DUCT_UP				11
 #define CABLES_UP			14
-#define POSTERS_UP		3
+#define POSTERS_UP			3
 #define COOLER_UP			2
 #define LOUVRES_UP			5
 #define MACHINE_UP			1
@@ -510,7 +511,7 @@ void CBuildingFittings::ShapeWall(int32 x, int32 y, ECitySide eSide)
 bool CBuildingFittings::StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 uiMore)
 {
 	if (((psWall->sFeatures.uiOpening != WO_Window) && (psWall->sFeatures.uiOpening != WO_Blank) && (psWall->sFeatures.uiSide == psWall->eSide)) || mpcBuildings->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y) || ((psWall->eBeside == CG_Lot) && mpcBuildings->IsWay(psWall->sBeside.x, psWall->sBeside.y)) ||
-		(mpcGrid->GetGroundHeight(psWall->x, psWall->y) != mpcGrid->GetGroundHeight(psWall->sBeside.x, psWall->sBeside.y)) || !IsDark(psWall->x, psWall->y, 0) || !IsDark(psWall->x, psWall->y, 1) || !IsWallAbove(psWall->x, psWall->y, psWall->eSide))
+		(mpcGrid->GetGroundHeight(psWall->x, psWall->y) != mpcGrid->GetGroundHeight(psWall->sBeside.x, psWall->sBeside.y)) || !IsDarkAt(psWall->x, psWall->y, 0) || !IsDarkAbove(psWall->x, psWall->y) || !IsWallAbove(psWall->x, psWall->y, psWall->eSide))
 	{
 		return false;
 	}
@@ -667,7 +668,7 @@ void CBuildingFittings::FitWorkWall(const SWallCell* psWall)
 		return;
 	}
 	iEvery = 7 + GetLotChance(CH_WorkWallEvery + psWall->eSide) % 6;
-	if ((psWall->iAlong % iEvery == iEvery / 2) && (GetLotChance(CH_WorkWallThings + psWall->eSide) < 70) && IsDark(psWall->x, psWall->y, 1))
+	if ((psWall->iAlong % iEvery == iEvery / 2) && (GetLotChance(CH_WorkWallThings + psWall->eSide) < 70) && IsDarkAbove(psWall->x, psWall->y))
 	{
 		Hang(psWall, 0, PR_WallRiser);
 		return;
@@ -699,20 +700,31 @@ void CBuildingFittings::FitWorkWall(const SWallCell* psWall)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether every window of the cell from that storey up is dark, with nothing
-// in its place.  The ground storey is asked about by itself.
+// Whether every window of the cell in that storey is dark, with nothing in
+// // its place.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::IsDark(int32 x, int32 y, int32 iStorey)
+bool CBuildingFittings::IsDarkAt(int32 x, int32 y, int32 iStorey)
 {
 	SBuildingFeatures	sFeatures;
-	int32				iLast;
 
-	iLast = (iStorey == 0) ? 0 : mpcBuildings->GetStoreys(x, y) - 1;
-	for (; iStorey <= iLast; iStorey++)
+	mpcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures);
+	return (sFeatures.uiFront == WF_Dark) || (sFeatures.uiFront == WF_Panel) || (sFeatures.uiFront == WF_Small) || (sFeatures.uiFront == WF_Pair);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same of every storey over the ground's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsDarkAbove(int32 x, int32 y)
+{
+	int32	iStorey;
+
+	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
 	{
-		mpcBuildings->GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures);
-		if ((sFeatures.uiFront != WF_Dark) && (sFeatures.uiFront != WF_Panel) && (sFeatures.uiFront != WF_Small) && (sFeatures.uiFront != WF_Pair))
+		if (!IsDarkAt(x, y, iStorey))
 		{
 			return false;
 		}
@@ -729,7 +741,7 @@ bool CBuildingFittings::IsDark(int32 x, int32 y, int32 iStorey)
 void CBuildingFittings::HangWallLamp(const SWallCell* psWall)
 {
 
-	if ((psWall->iAlong % 7 == 3) && (GetLotChance(CH_WallLamps + psWall->eSide) < 60) && IsDark(psWall->x, psWall->y, 0) && ((psWall->eBeside == CG_Alley) || (psWall->eBeside == CG_Lot)))
+	if ((psWall->iAlong % 7 == 3) && (GetLotChance(CH_WallLamps + psWall->eSide) < 60) && IsDarkAt(psWall->x, psWall->y, 0) && ((psWall->eBeside == CG_Alley) || (psWall->eBeside == CG_Lot)))
 	{
 		Hang(psWall, LAMP_UP, PR_WallLamp);
 	}
@@ -807,15 +819,15 @@ void CBuildingFittings::FitShopFront(const SWallCell* psWall)
 	}
 
 	//Some are set back behind a frame that stands out over the pavement.
-	iUnit = (int32)(mpcBuildings->GetUnit(psWall->x, psWall->y) - mpsBuilding->asUnits);
+	iUnit = mpcBuildings->GetUnitNumber(psWall->x, psWall->y);
 	if ((GetLotChance(CH_ShopShutter + iUnit) < 22) && !mpcBuildings->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y))
 	{
 		Hang(psWall, PROP_FOOT, PR_ShopRecess);
 	}
 	iAwning = GetLotChance(CH_Awning + iUnit);
-	if (iAwning < (int32)sizeof(auiAwnings) / (int32)sizeof(uint16) * 7)
+	if (iAwning < (int32)NUM_ROWS(auiAwnings) * AWNING_EACH)
 	{
-		Hang(psWall, AWNING_UP, auiAwnings[iAwning / 7]);
+		Hang(psWall, AWNING_UP, auiAwnings[iAwning / AWNING_EACH]);
 	}
 
 	//The end is where the next cell along isn't the same shop's.

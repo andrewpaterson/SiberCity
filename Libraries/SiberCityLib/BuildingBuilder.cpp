@@ -38,6 +38,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOOR_STEP_HEIGHT	2	//Fine cells a door may be above or below the ground outside and have no steps,
 #define PITCHED_STOREYS		4	//The most a building with a roof that isn't flat has.
 #define DOOR_HIGHEST		9	//and above it with them.
+#define SHUTTER_EVERY		5	//Game cells along a wall from one that lorries use to the next,
+#define SHUTTER_WIDE		3	//and how many of them it takes up.
+#define CAR_PARK_LANE		2	//Game cells wide, and
+#define CAR_PARK_BAY		2	//as long.
+#define CAR_PARK_ROWS		(CAR_PARK_LANE + 2 * CAR_PARK_BAY)
 #define ODD_EACH			14	//Of 100 units, how many have each of the odd pieces of wall there may be,
 #define BOTTOM_EACH			15	//and of those along the bottom.  The rest have none.
 #define DOOR_STEPS			1000	//More than any wall is long, so a door goes where it needs none if there's anywhere.
@@ -476,6 +481,14 @@ SBuiltCell* CBuildingBuilder::GetCell(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which of its building's units it's in.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CBuildingBuilder::GetUnitNumber(int32 x, int32 y) { return GetCell(x, y)->uiUnit; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Of a cell of a lot, and of one that something is built on.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -590,7 +603,7 @@ bool CBuildingBuilder::IsPost(int32 x, int32 y)
 		}
 	}
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
-	return ((iEdges & 5) != 0 && (iEdges & 10) != 0) || ((Absolute(iAlong - GetUnit(x, y)->iDoorAlong) % POST_EVERY == POST_EVERY / 2) && (iBack % POST_EVERY == 0));
+	return (((iEdges & ((1 << CS_North) | (1 << CS_South))) != 0) && ((iEdges & ((1 << CS_East) | (1 << CS_West))) != 0)) || ((Absolute(iAlong - GetUnit(x, y)->iDoorAlong) % POST_EVERY == POST_EVERY / 2) && (iBack % POST_EVERY == 0));
 }
 
 
@@ -791,6 +804,7 @@ void CBuildingBuilder::PutLooseChair(int32 x, int32 y, int32 iLevel)
 size CBuildingBuilder::PutSteps(void)
 {
 	static const uint16	auiSteps[] = {PR_StepsTwo, PR_StepsFour, PR_StepsSix, PR_StepsEight};
+	static_assert(NUM_ROWS(auiSteps) == DOOR_HIGHEST / DOOR_STEP_HEIGHT, "Steps for each height that a door may have them.");
 	SBuildingFeatures	sFeatures;
 	CPropPlacer			cPlacer;
 	SInt32Vec2			sOutside;
@@ -814,7 +828,7 @@ size CBuildingBuilder::PutSteps(void)
 			{
 				sOutside = GetOutside(x, y, (ECitySide)sFeatures.uiSide);
 				if ((iDrop < 0) || (iDrop > DOOR_HIGHEST) ||
-					!cPlacer.Put(sOutside.x, sOutside.y, mpcGrid->GetGroundHeight(sOutside.x, sOutside.y) + PROP_FOOT, auiSteps[iDrop / 2 - 1], (uint8)GetOppositeSide((ECitySide)sFeatures.uiSide)))
+					!cPlacer.Put(sOutside.x, sOutside.y, mpcGrid->GetGroundHeight(sOutside.x, sOutside.y) + PROP_FOOT, auiSteps[iDrop / DOOR_STEP_HEIGHT - 1], (uint8)GetOppositeSide((ECitySide)sFeatures.uiSide)))
 				{
 					uiCutOff++;
 				}
@@ -1629,14 +1643,15 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 	psLot = mpcLayout->GetLotAt(x, y);
 	eBack = GetOppositeSide(psLot->eFront);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
-	iRow = iBack % 6;
-	if ((iRow < 2) || (iAlong < 2) || (iAlong >= GetLotLength(psLot) - 2) || (iBack - iRow + ((iRow < 4) ? 4 : 8) > GetLotDepth(psLot)))
+	//Past the second row there has to be another lane.
+	iRow = iBack % CAR_PARK_ROWS;
+	if ((iRow < CAR_PARK_LANE) || (iAlong < CAR_PARK_LANE) || (iAlong >= GetLotLength(psLot) - CAR_PARK_LANE) || (iBack - iRow + ((iRow < CAR_PARK_LANE + CAR_PARK_BAY) ? CAR_PARK_LANE + CAR_PARK_BAY : CAR_PARK_ROWS + CAR_PARK_LANE) > GetLotDepth(psLot)))
 	{
 		return;
 	}
 
-	bCar = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / 2 + psLot->cRect.GetTop(), CH_ParkedCar) < 60;
-	iChance = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / 2 + psLot->cRect.GetTop(), CH_ParkedCarKind);
+	bCar = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / CAR_PARK_BAY + psLot->cRect.GetTop(), CH_ParkedCar) < 60;
+	iChance = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / CAR_PARK_BAY + psLot->cRect.GetTop(), CH_ParkedCarKind);
 	iKind = (iChance < 25) ? 0 : ((iChance < 65) ? 1 : ((iChance < 87) ? 2 : 3));
 	if (!bCar)
 	{
@@ -1708,7 +1723,7 @@ bool CBuildingBuilder::IsNearCore(int32 x, int32 y)
 	{
 		return false;
 	}
-	cRect.Init(psUnit->sStair.x - 1, psUnit->sStair.y - 1, psUnit->sStair.x + 3, psUnit->sStair.y + 3);
+	cRect.Init(psUnit->sStair.x - 1, psUnit->sStair.y - 1, psUnit->sStair.x - 1 + UNIT_CORE, psUnit->sStair.y - 1 + UNIT_CORE);
 	return cRect.ContainsPoint(x, y);
 }
 
@@ -1748,6 +1763,6 @@ bool CBuildingBuilder::IsWay(int32 x, int32 y)
 		}
 	}
 	iFromDoor = Absolute(iAlong - GetUnit(x, y)->iDoorAlong);
-	return (iFromDoor == 0) || ((psBuilding->eOpening == WO_Shutter) && (iFromDoor > 1) && ((iAlong % 5) > 1));
+	return (iFromDoor == 0) || ((psBuilding->eOpening == WO_Shutter) && (iFromDoor > 1) && ((iAlong % SHUTTER_EVERY) >= SHUTTER_EVERY - SHUTTER_WIDE));
 }
 
