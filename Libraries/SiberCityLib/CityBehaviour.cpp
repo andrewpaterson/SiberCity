@@ -87,6 +87,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	mcSeatSteps.Init();
 	masCompany.Init();
 	mcTroubles.Init();
+	mcFights.Init();
 	masOnlookers.Init();
 	masTalks.Init();
 	masInvites.Init();
@@ -185,6 +186,7 @@ void CCityBehaviour::Free(void)
 	masInvites.Kill();
 	masTalks.Kill();
 	masOnlookers.Kill();
+	mcFights.Kill();
 	mcTroubles.Kill();
 	mcSeatSteps.Kill();
 	mcStanding.Kill();
@@ -222,6 +224,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	mcSeatSteps.Init();
 	masCompany.Init();
 	mcTroubles.Init();
+	mcFights.Init();
 	masOnlookers.Init();
 	masTalks.Init();
 	masInvites.Init();
@@ -292,6 +295,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	sCompany.uiWaited = 0;
 	masCompany.ReInit();
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
+	mcFights.Make(msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, &mcStanding, muiSeed);
 	masOnlookers.ReInit();
 	masOnlookers.AddNum(NumWhos());
 	masTalks.ReInit();
@@ -1294,6 +1298,7 @@ void CCityBehaviour::Tick(void)
 	}
 	muiTicks++;
 	mcStanding.SetTick(muiTicks);
+	PassFightsSeen();
 	mcWalkers.Tick(&mauiArrived);
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
@@ -1479,12 +1484,21 @@ bool CCityBehaviour::IsGoing(uint16 uiWho)
 void CCityBehaviour::Follow(uint16 uiWho)
 {
 	const STaskStep*	psStep;
+	SInt32Vec3			sFeet;
 	SPlace				sFrom;
 	SPlace				sTo;
 	bool				bGoing;
 
 	sFrom = GetPlace(uiWho);
 	bGoing = IsGoing(uiWho);
+	if (!bGoing && IsFighting(uiWho))
+	{
+		WatchFight(FindFightOf(uiWho));
+		if (mcFights.FindOf(uiWho) != NULL)
+		{
+			return;
+		}
+	}
 	if (bGoing && !IsQueuing(uiWho))
 	{
 		mcStanding.Take(uiWho, mpSteps->Get(uiWho)->sPlace);		//So that others who've a choice go elsewhere.
@@ -1525,6 +1539,12 @@ void CCityBehaviour::Follow(uint16 uiWho)
 		return;
 	}
 	mpSteps->SetSeen(uiWho, true);
+	if ((GetPlaceStorey(sFrom) == 0) && (msParts.pcWays->GetRoomAt(sFrom) == CITY_NONE))
+	{
+		sFeet = GetFeet(uiWho);
+		sFeet.z = msParts.pcWays->GetFloorHeight(GetPlaceFine(sFrom), 0);
+		mcWalkers.StandAt(uiWho, sFeet, 0);		//Not from the middle of the game cell.
+	}
 	mcWalkers.SetKeep(uiWho, FindKeep(uiWho));
 	mcWalkers.SetShuns(uiWho, FindShuns(uiWho));
 	mcWalkers.SetRoadFrom(uiWho, FindRoadFrom(uiWho));
@@ -2547,6 +2567,10 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psStep = mpSteps->GetStep(this, uiWho);
 	uiPose = (psStep != NULL) ? psStep->uiPose : (uint8)PERSON_POSE(CPO_Standing, PAR_Down);
 	psWalker = mcWalkers.Get(uiWho);
+	if (ShowFighter(uiWho, psDest))
+	{
+		return true;
+	}
 	if (mcWalkers.IsSeen(uiWho))
 	{
 		if ((psDest->eCarried != TH_None) || (mcWalkers.IsBeside(uiWho) && IsArrestTask(mpSteps->Get(uiWho)->sWant.uiTask)))
@@ -2652,7 +2676,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	{
 		return false;
 	}
-	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)muiTicks, psDest->iStorey, psDest->bOn, mcWalkers.IsSeen(uiWho), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
+	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)muiTicks, psDest->iStorey, psDest->bOn, mcWalkers.IsSeen(uiWho) || (mcFights.FindOf(uiWho) != NULL), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
 	{
 		psDest->ePose = GetPoseOf((uint8)PERSON_POSE(CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
 		psDest->uiSmoke = SK_None;

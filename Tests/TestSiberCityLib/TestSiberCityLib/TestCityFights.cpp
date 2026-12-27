@@ -1,0 +1,306 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "ProceduralLib/PersonTasks.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "TestLib/Assert.h"
+
+
+#define FIGHTS_PEOPLE		2000
+#define FIGHTS_DAYS			5
+#define FIGHTS_LEAST		3					//A day,
+#define FIGHTS_MOST			7					//for as many as FIGHTS_PEOPLE.
+#define FIGHTS_WATCHED		90					//Minutes that a whole city's watched for,
+#define FIGHTS_STARTED		2					//and between those that are begun in its streets.
+#define FIGHT_TICKS_LEAST	(9 * 20)			//As long as a fight's watched for, which begins once they've both stopped for it,
+#define FIGHT_TICKS_MOST	(15 * 20)
+#define FIGHT_ROAD_LONGEST	(5 * 20)			//and as anybody's in the road for in one.
+#define FIGHT_NEAREST		(WALK_UNITS / 2)	//Two who fight aren't in each other.
+#define FIGHT_FURTHEST		(TRAFFIC_CELL)		//They're no further apart than this once they've come together.
+#define FIGHT_JUMP			48					//As far as either gets in a tick.
+
+
+//What's known of a fight that was watched.
+struct SFightSeen
+{
+	uint32		uiNumber;	//SCityFight's.
+	SInt32Vec2	asWas[2];
+	int32		iTicks;
+	int32		iInRoad;
+	uint16		uiWatching;
+	bool		bStreet;
+	bool		bSeen;		//This tick.
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over five days there are 3 to 7 a day for each 2,000 people, of 10 to 15 minutes each.  Hardly any go on when somebody's got away.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFightsEachDay(void)
+{
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SFight*					psFight;
+	CArrayTemplate<uint16>	auiBegan;	//By person who began one, the ticks since.
+	uint16					uiNone;
+	uint16					uiWho;
+	int32					iTick;
+	int32					iFights;
+	int32					iPeople;
+	int32					iShort;
+	int32					iLong;
+	size					ui;
+
+	iFights = 0;
+	iShort = 0;
+	iLong = 0;
+	uiNone = 0;
+	cMaker.Init();
+	cMaker.Make(2, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, FIGHTS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	iPeople = pcPeople->NumWhos();
+	auiBegan.Init();
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		auiBegan.Add(&uiNone);
+	}
+	for (iTick = 0; iTick < FIGHTS_DAYS * 24 * 60 * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	{
+		pSimulation->Tick();
+		if (iTick % SIMULATION_TICKS_IN_MINUTE != 0)
+		{
+			continue;
+		}
+		for (ui = 0; ui < pcPeople->NumFights(); ui++)
+		{
+			psFight = pcPeople->GetFight(ui);
+			uiWho = psFight->uiWho;
+			iFights += (*auiBegan.Get(uiWho) == 0) ? 1 : 0;
+			(*auiBegan.Get(uiWho))++;
+		}
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			if ((*auiBegan.Get(uiWho) != 0) && !pcPeople->IsFighting(uiWho))
+			{
+				iShort += (*auiBegan.Get(uiWho) < 10) ? 1 : 0;
+				iLong += (*auiBegan.Get(uiWho) > 15) ? 1 : 0;
+				*auiBegan.Get(uiWho) = 0;
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iFights), " fights in ", IntToString(FIGHTS_DAYS), " days among ", IntToString(iPeople), " people, ", IntToString(iShort), " cut short", NULL);
+	AssertTrue(iFights * FIGHTS_PEOPLE >= FIGHTS_LEAST * FIGHTS_DAYS * iPeople);
+	AssertTrue(iFights * FIGHTS_PEOPLE <= FIGHTS_MOST * FIGHTS_DAYS * iPeople);
+	AssertTrue(iShort * 20 <= iFights);
+	AssertInt(0, iLong);
+	auiBegan.Kill();
+	pSimulation = NULL;
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two who meet on the pavement go for each other, if there are any, looking from one of them on.
+//
+//////////////////////////////////////////////////////////////////////////
+static void StartOneInStreet(CCityBehaviour* pcPeople, uint16 uiFrom)
+{
+	CCityWalkers*	pcWalkers;
+	uint16			uiWho;
+	uint16			uiOther;
+	size			ui;
+	size			uiNext;
+
+	pcWalkers = pcPeople->GetWalkers();
+	for (ui = 0; ui < pcWalkers->NumWalking(); ui++)
+	{
+		uiWho = pcWalkers->GetWalking((ui + uiFrom) % pcWalkers->NumWalking());
+		if (!pcWalkers->IsSeen(uiWho) || (pcWalkers->Get(uiWho)->uiLeg != WK_Street))
+		{
+			continue;
+		}
+		for (uiNext = 0; uiNext < pcWalkers->NumWalking(); uiNext++)
+		{
+			uiOther = pcWalkers->GetWalking(uiNext);
+			if ((uiOther != uiWho) && pcWalkers->IsSeen(uiOther) && (pcWalkers->Get(uiOther)->uiLeg == WK_Street) && (GetPassFar(pcWalkers->Get(uiWho)->sPlace, pcWalkers->Get(uiOther)->sPlace) < 2 * TRAFFIC_CELL) && pcPeople->StartFight(uiWho, uiOther))
+			{
+				return;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those that are watched last 10 to 15 seconds.  The two of them stay by each other and never jump, somebody stops to look at most of
+// those in the street, and whoever's pushed into the road is out of it again within 5 seconds.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFightsWatched(void)
+{
+	CCityMaker					cMaker;
+	Ptr<CCitySimulation>		pSimulation;
+	CCityBehaviour*				pcPeople;
+	CCityFights*				pcFights;
+	CCityTroubles*				pcTroubles;
+	CArrayTemplate<SFightSeen>	asSeen;
+	SFightSeen*					psSeen;
+	SFightSeen					sSeen;
+	SCityFight*					psFight;
+	SPersonShown				sShown;
+	size						ui;
+	size						uiSeen;
+	int32						iTick;
+	int32						iFar;
+	int32						i;
+	int32						iDone;
+	int32						iStreet;
+	int32						iWatched;
+	int32						iRoad;
+	int32						iWrongFar;
+	int32						iJumps;
+	int32						iWrongShown;
+	int32						iWrongLong;
+	int32						iLongInRoad;
+
+	cMaker.Init();
+	cMaker.Make(6, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60, FIGHTS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcPeople->SetShown(SInt32Vec2(cMaker.mcLayout.GetWidth() / 2, cMaker.mcLayout.GetDepth() / 2), cMaker.mcLayout.GetWidth());
+	pcFights = pcPeople->GetFightsSeen();
+	pcTroubles = pcPeople->GetTroubles();
+	asSeen.Init();
+	iDone = 0;
+	iStreet = 0;
+	iWatched = 0;
+	iRoad = 0;
+	iWrongFar = 0;
+	iJumps = 0;
+	iWrongShown = 0;
+	iWrongLong = 0;
+	iLongInRoad = 0;
+	for (iTick = 0; iTick < FIGHTS_WATCHED * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	{
+		if (iTick % (FIGHTS_STARTED * SIMULATION_TICKS_IN_MINUTE) == 0)
+		{
+			StartOneInStreet(pcPeople, (uint16)(iTick * 7));
+		}
+		pSimulation->Tick();
+		for (ui = 0; ui < asSeen.NumElements(); ui++)
+		{
+			asSeen.Get(ui)->bSeen = false;
+		}
+		for (ui = 0; ui < pcFights->Num(); ui++)
+		{
+			psFight = pcFights->Get(ui);
+			psSeen = NULL;
+			for (uiSeen = 0; uiSeen < asSeen.NumElements(); uiSeen++)
+			{
+				psSeen = (asSeen.Get(uiSeen)->uiNumber == psFight->uiNumber) ? asSeen.Get(uiSeen) : psSeen;
+			}
+			if (psSeen == NULL)
+			{
+				sSeen.uiNumber = psFight->uiNumber;
+				sSeen.asWas[0] = psFight->asWho[0].sFeet;
+				sSeen.asWas[1] = psFight->asWho[1].sFeet;
+				sSeen.iTicks = 0;
+				sSeen.iInRoad = 0;
+				sSeen.uiWatching = 0;
+				sSeen.bStreet = (psFight->iStorey == 0) && (pcPeople->GetParts()->pcWays->GetRoomAt(psFight->sPlace) == CITY_NONE);
+				psSeen = asSeen.Add(&sSeen);
+			}
+			psSeen->bSeen = true;
+			psSeen->iTicks++;
+			psSeen->iInRoad += (pcFights->IsInRoad(psFight->asWho[0].sFeet) || pcFights->IsInRoad(psFight->asWho[1].sFeet)) ? 1 : 0;
+			iFar = Greater(abs(psFight->asWho[0].sFeet.x - psFight->asWho[1].sFeet.x), abs(psFight->asWho[0].sFeet.y - psFight->asWho[1].sFeet.y));
+			iWrongFar += ((psFight->iTicks > 0) && ((iFar < FIGHT_NEAREST) || (iFar > FIGHT_FURTHEST))) ? 1 : 0;
+			for (i = 0; i < 2; i++)
+			{
+				iFar = Greater(abs(psFight->asWho[i].sFeet.x - psSeen->asWas[i].x), abs(psFight->asWho[i].sFeet.y - psSeen->asWas[i].y));
+				iJumps += (iFar > FIGHT_JUMP) ? 1 : 0;
+				psSeen->asWas[i] = psFight->asWho[i].sFeet;
+				iWrongShown += (!pcPeople->IsFighting(psFight->asWho[i].uiWho) || !pcPeople->GetShown(psFight->asWho[i].uiWho, &sShown) || (sShown.sPlace.x != psFight->asWho[i].sFeet.x) || (sShown.sPlace.y != psFight->asWho[i].sFeet.y)) ? 1 : 0;
+			}
+			for (uiSeen = 0; uiSeen < pcTroubles->Num(); uiSeen++)
+			{
+				psSeen->uiWatching = (pcTroubles->Get(uiSeen)->uiWho == psFight->asWho[0].uiWho) ? Greater(psSeen->uiWatching, pcTroubles->Get(uiSeen)->uiWatching) : psSeen->uiWatching;
+			}
+		}
+		for (ui = asSeen.NumElements(); ui > 0; ui--)
+		{
+			psSeen = asSeen.Get(ui - 1);
+			if (psSeen->bSeen)
+			{
+				continue;
+			}
+			iDone++;
+			iWrongLong += ((psSeen->iTicks < FIGHT_TICKS_LEAST) || (psSeen->iTicks > FIGHT_TICKS_MOST)) ? 1 : 0;
+			iLongInRoad += (psSeen->iInRoad > FIGHT_ROAD_LONGEST) ? 1 : 0;
+			iStreet += psSeen->bStreet ? 1 : 0;
+			iWatched += (psSeen->bStreet && (psSeen->uiWatching > 0)) ? 1 : 0;
+			iRoad += (psSeen->iInRoad > 0) ? 1 : 0;
+			asSeen.RemoveAt(ui - 1, false);
+		}
+	}
+	gcLogger.Info2("Of ", IntToString(iDone), " fights watched ", IntToString(iStreet), " were in the street, ", IntToString(iWatched), " of them with people stopping to look and ", IntToString(iRoad), " getting into the road", NULL);
+	AssertTrue(iDone > 20);
+	AssertTrue(iStreet > 15);
+	AssertTrue(iRoad > 3);
+	AssertTrue(iWatched * 2 >= iStreet);
+	AssertInt(0, iWrongFar);
+	AssertInt(0, iJumps);
+	AssertInt(0, iWrongShown);
+	AssertInt(0, iWrongLong);
+	AssertInt(0, iLongInRoad);
+	asSeen.Kill();
+	pSimulation = NULL;
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityFights(void)
+{
+	BeginTests();
+	ObjectsInit();
+
+	TestFightsEachDay();
+	TestFightsWatched();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

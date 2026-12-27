@@ -29,14 +29,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WATCH_SPARE			20						//Minutes until they're due somewhere, or they've no time for it.
 #define WATCH_BOLD			85						//Of 100 who have, how many of the bold stop for it,
 #define WATCH_EVEN			55						//and of those who are nothing in particular.
-#define WATCH_ARGUMENT		25						//So many fewer for an argument.
+#define WATCH_ARGUMENT		25						//So many fewer for an argument,
+#define WATCH_ON_DUTY		25						//and of those on their way to work, who only do for a fight.
 #define LINGER_LEAST		10						//Ticks that they're still there for once it's over,
 #define LINGER_MORE			50						//and how much longer some are.
 #define SHY_FAR				(TRAFFIC_CELL * 2)		//Those who keep off don't go nearer than this,
 #define SHY_MOST			300						//for so many ticks.
 #define ALONE_YOUNGER		9						//Years: a child who's younger keeps off by themselves.
 #define FRIGHT_LASTS		600						//Ticks.
-#define TROUBLE_STEPS		4						//Of a fight or an arrest: after that they go, or are taken away.
+#define TROUBLE_STEPS		4						//Of an arrest: after that they're taken away.
 #define SHUNS_TIMID_DARK	40						//What a street's known for that the timid keep off by night,
 #define SHUNS_DARK			100						//that anybody does who isn't bold,
 #define SHUNS_TIMID			120						//and that the timid and children do by day.
@@ -91,6 +92,7 @@ void CCityBehaviour::PassOnlookers(void)
 //////////////////////////////////////////////////////////////////////////
 SOnlooker* CCityBehaviour::GetOnlooker(uint16 uiWho) { return masOnlookers.Get(uiWho); }
 CCityTroubles* CCityBehaviour::GetTroubles(void) { return &mcTroubles; }
+CCityFights* CCityBehaviour::GetFightsSeen(void) { return &mcFights; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -126,7 +128,7 @@ void CCityBehaviour::FindTroubles(void)
 		}
 		bNear = IsWithin(uiWho, uiThem, 1);
 		uiKind = (psDoing->sWant.uiTask == PTA_Fight) ? (uint8)CTR_Brawl : (uint8)CTR_Arrest;
-		if (bNear ? (psDoing->uiStep < TROUBLE_STEPS) : (psDoing->uiStep == 0))
+		if (bNear ? ((uiKind == CTR_Brawl) ? IsFighting(uiWho) : (psDoing->uiStep < TROUBLE_STEPS)) : (psDoing->uiStep == 0))
 		{
 			TellTrouble(uiWho, uiThem, bNear ? uiKind : (uint8)CTR_Chase);
 		}
@@ -168,8 +170,15 @@ void CCityBehaviour::TellTrouble(uint16 uiWho, uint16 uiOther, uint8 uiKind)
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec3 CCityBehaviour::GetFeet(uint16 uiWho)
 {
-	SInt32Vec2	sFine;
+	SCityFighter*	psFighter;
+	SInt32Vec2		sFine;
 
+	psFighter = mcFights.FindFighter(uiWho);
+	if (psFighter != NULL)
+	{
+		sFine.Init(psFighter->sFeet.x / WALK_UNITS, psFighter->sFeet.y / WALK_UNITS);
+		return SInt32Vec3(psFighter->sFeet.x, psFighter->sFeet.y, msParts.pcWays->GetFloorHeight(sFine, mcFights.FindOf(uiWho)->iStorey));
+	}
 	if (mcWalkers.IsSeen(uiWho))
 	{
 		return mcWalkers.Get(uiWho)->sPlace;
@@ -221,6 +230,7 @@ uint8 CCityBehaviour::ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble)
 {
 	uint8	uiLevel;
 	int32	iChance;
+	bool	bOnDuty;
 
 	uiLevel = mpSteps->IsFree(uiWho) ? (uint8)BL_Reaction : mpSteps->Get(uiWho)->sWant.sReason.uiLevel;
 	if ((uiLevel == BL_Reaction) || mcWalkers.IsBeside(uiWho) || mcWalkers.Get(uiWho)->bRunning || IsOnBeat(uiWho))
@@ -231,12 +241,13 @@ uint8 CCityBehaviour::ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble)
 	{
 		return OL_KeepsOff;
 	}
-	if (!HasTimeToStand(uiWho))
+	bOnDuty = (uiLevel == BL_Duty) && (psTrouble->uiKind == CTR_Brawl) && !IsHurried(uiWho) && !IsWorking(uiWho);
+	if (!bOnDuty && !HasTimeToStand(uiWho))
 	{
 		return OL_Nothing;
 	}
 	iChance = (GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) ? WATCH_BOLD : WATCH_EVEN;
-	iChance -= (psTrouble->uiKind == CTR_Argument) ? WATCH_ARGUMENT : 0;
+	iChance -= (psTrouble->uiKind == CTR_Argument) ? WATCH_ARGUMENT : (bOnDuty ? WATCH_ON_DUTY : 0);
 	return (uint8)(((int32)(HashMix32(muiSeed * 77 + uiWho * 5u + psTrouble->uiNumber * 65537u) % 100) < iChance) ? OL_Watches : OL_Nothing);
 }
 

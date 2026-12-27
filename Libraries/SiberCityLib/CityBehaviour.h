@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/BehaviourStepper.h"
 #include "ProceduralLib/PersonWorld.h"
 #include "BaseLib/Chars.h"
+#include "CityFights.h"
 #include "CityHomes.h"
 #include "CityLayers.h"
 #include "CityPeopleFormat.h"
@@ -225,6 +226,7 @@ protected:
 	CSeatSteps						mcSeatSteps;
 	CArrayTemplate<SCompany>		masCompany;		//By person.
 	CCityTroubles					mcTroubles;
+	CCityFights						mcFights;		//Those that are watched.
 	CArrayTemplate<SOnlooker>		masOnlookers;	//By person.
 	CArrayTemplate<STalk>			masTalks;		//The same.
 	CArrayTemplate<SInvite>			masInvites;		//The same.
@@ -269,6 +271,7 @@ public:
 	CCityWalkers*		GetWalkers(void);
 	CCityLayers*		GetLayers(void);
 	CCityTroubles*		GetTroubles(void);
+	CCityFights*		GetFightsSeen(void);
 	SOnlooker*			GetOnlooker(uint16 uiWho);
 	STalk*				GetTalk(uint16 uiWho);
 	bool				IsTalking(uint16 uiWho);
@@ -311,6 +314,7 @@ public:
 	bool				IsOpen(uint16 uiShop, uint8 uiService);
 	uint16				FindVictim(uint16 uiWho) override;
 	uint16				FindWitness(uint16 uiWho, uint16 uiAgainst) override;
+	bool				MayFight(uint16 uiWho) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
 
 	size				NumOut(void);
@@ -407,6 +411,9 @@ protected:
 	void				PassHeld(void);
 	void				PassTogether(void);
 	void				PassOnlookers(void);
+	void				PassFightsSeen(void);
+	void				WatchFight(SFight* psFight);
+	bool				ShowFighter(uint16 uiWho, SPersonShown* psDest);
 	void				FindTroubles(void);
 	void				TellTrouble(uint16 uiWho, uint16 uiOther, uint8 uiKind);
 	SInt32Vec3			GetFeet(uint16 uiWho);

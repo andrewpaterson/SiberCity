@@ -94,7 +94,7 @@ static void TestDoorTurnsTaken(void)
 // out of it is still on their way out of the door.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityLettingOutMorning(CCityMaker* pcMaker)
+static void PassLettingOutMorning(CCityMaker* pcMaker, int32* piIntoLift, int32* piLiftInWay)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityWalkers*			pcWalkers;
@@ -108,8 +108,6 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 	size					uj;
 	uint16					uiWho;
 	int32					iTick;
-	int32					iIntoLift;
-	int32					iLiftInWay;
 	bool					bInWay;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60 + 30, LETTING_OUT_PEOPLE);
@@ -124,8 +122,6 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 	{
 		asBefore.Add(&sNowhere);
 	}
-	iIntoLift = 0;
-	iLiftInWay = 0;
 	for (iTick = 0; iTick < LETTING_OUT_TICKS; iTick++)
 	{
 		pSimulation->Tick();
@@ -137,7 +133,7 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 			psStep = ((psWalker->uiLeg == WK_Indoors) && (psWalker->uiStep < psWalker->asIndoors.NumElements())) ? psWalker->asIndoors.Get(psWalker->uiStep) : NULL;
 			if ((psStep != NULL) && psStep->bLift && (psWalker->iHidden > 0) && !psBefore->bInLift && (psBefore->uiLeg == WK_Indoors))
 			{
-				iIntoLift++;
+				(*piIntoLift)++;
 				bInWay = false;
 				for (uj = 0; uj < pcWalkers->NumWalking(); uj++)
 				{
@@ -145,7 +141,7 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 					bInWay = bInWay || (asBefore.Get(pcWalkers->GetWalking(uj))->bOut && (psOther->iHidden == 0) && (psOther->uiStood < LETTING_OUT_STUCK) && (psOther->iStorey == psBefore->iStorey) &&
 						(Greater(Absolute(psOther->sPlace.x - psWalker->sPlace.x), Absolute(psOther->sPlace.y - psWalker->sPlace.y)) < LETTING_OUT_NEAR));
 				}
-				iLiftInWay += bInWay ? 1 : 0;
+				*piLiftInWay += bInWay ? 1 : 0;
 			}
 		}
 		for (ui = 0; ui < pcWalkers->NumWalking(); ui++)
@@ -165,11 +161,38 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 			psBefore->iStorey = psWalker->iStorey;
 		}
 	}
-	gcLogger.Info2(IntToString(iIntoLift), " got into lifts, ", IntToString(iLiftInWay), " of them past somebody who got out", NULL);
-	AssertTrue(iIntoLift > 300);
-	AssertTrue(iLiftInWay * 30 < iIntoLift);
 	asBefore.Kill();
 	pSimulation = NULL;
+}
+
+
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over three cities, as one lift with a crowd at it is much of what there is in one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLettingOutMornings(void)
+{
+	static const uint32	auiSeeds[] = {1, 2, 5};
+	CCityMaker			cMaker;
+	int32				iIntoLift;
+	int32				iLiftInWay;
+	size				ui;
+
+	iIntoLift = 0;
+	iLiftInWay = 0;
+	for (ui = 0; ui < sizeof(auiSeeds) / sizeof(auiSeeds[0]); ui++)
+	{
+		cMaker.Init();
+		cMaker.Make(auiSeeds[ui], 128, 128);
+		PassLettingOutMorning(&cMaker, &iIntoLift, &iLiftInWay);
+		cMaker.Kill();
+	}
+	gcLogger.Info2(IntToString(iIntoLift), " got into lifts, ", IntToString(iLiftInWay), " of them past somebody who got out", NULL);
+	AssertTrue(iIntoLift > 900);
+	AssertTrue(iLiftInWay * 30 < iIntoLift);
 }
 
 
@@ -180,16 +203,11 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityLettingOut(void)
 {
-	CCityMaker	cMaker;
-
 	BeginTests();
 	ObjectsInit();
 
 	TestDoorTurnsTaken();
-	cMaker.Init();
-	cMaker.Make(1, 128, 128);
-	TestCityLettingOutMorning(&cMaker);
-	cMaker.Kill();
+	TestLettingOutMornings();
 
 	ObjectsKill(false);
 	TestStatistics();

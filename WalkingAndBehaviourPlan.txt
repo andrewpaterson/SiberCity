@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 10
-Next: steps 13 and 14 (longer fights and staffed food stalls, which the user chose on 2026-12-27), then step 11, whose first part is built
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 10, step 13
+Next: step 14 (staffed food stalls, which the user chose on 2026-12-27), then step 11, whose first part is built
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -453,7 +453,7 @@ TestCityRoadside has it.  CCityTraffic says how soon something's by a place, and
   10.5 to 5.  Some 15 to 40 people are in the road at once then, and none at midday but to cross.
 - Nobody's been under a vehicle, traffic's no slower, and a tick takes at most 5% longer with a whole city in sight.
 - In a third city the crowds are in yards and alleys, away from any road, and it's no help there (34 squares of 39).
-- Not built: going round the outside of a parked car (they step up before it), and a fight that spills into the road (one
+- Not built: going round the outside of a parked car (they step up before it), and, until step 13, a fight that spills into the road (one
   lasts 4 seconds, see question 1).
 
 Found on the way:
@@ -542,6 +542,24 @@ Today there are 1 or 2, of 4 seconds. The rest is mine.
 
 Done when: a test over five days in a small city has 3 to 7 fights a day, of 10 to 15 seconds each, with somebody
 watching most of those in the street, and traffic isn't held up for longer than by a push off the kerb.
+
+Built 2026-12-27: ProceduralLib's PersonFights.cpp says who fights, for how long and how it ends, and CCityFights
+(CityFights.cpp) moves the two of them about where it's watched.  TestCityFights and TestPeople have it.
+- About 5 a day in a small city, from 1 or 2, of 11 to 15 seconds each, as it's watched or not.  The hot-tempered go for
+  somebody they don't like, where it had to be somebody they can't abide.  Whoever's had a fight leaves it at that for four
+  days, or the same few would do most of them.
+- Before they fight each comes up to somewhere that both can walk straight to, and they're not moved past anything that
+  one of them can't get by.
+- About one fight in three ends with somebody pulling them apart.  They get hold of them after 10 seconds or so.
+- In the street some 6 in 10 are watched, by up to a dozen.  Early in the morning and late at night there's often nobody
+  about who could.  Those on their way to work stop for a fight, unless they're late.
+- About a third of those near a road get into it, for some 3 seconds, and only when nothing's about to come by.
+- Nobody on raised ground had seen a fight or an argument between people who weren't walking, as it was told of at height
+  nought.  Mended.
+- Whoever had stood in the street set off from the middle of their game cell, up to a metre away.  They set off from where
+  they stand now.
+- TestCityLettingOut adds up three cities: one crowded lift was enough to fail it in one (3.8%, where twelve cities have
+  1.9% and had 1.5% before step 9).
 
 
 Step 14: somebody serves at the food stalls

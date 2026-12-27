@@ -180,6 +180,9 @@
     <ClCompile Include="CityTalk.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityFights.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityTroubles.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -555,6 +558,9 @@
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="StandingHabits.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFights.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="CityTroubles.h">

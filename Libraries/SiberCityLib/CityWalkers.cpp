@@ -117,6 +117,7 @@ void CCityWalkers::Init(void)
 	masStanders.Init();
 	masBlocked.Init();
 	masShoves.Init();
+	masOthersInRoad.Init();
 	masRound.Init();
 	masOther.Init();
 	mbTicking = false;
@@ -141,6 +142,7 @@ void CCityWalkers::Kill(void)
 	}
 	masRound.Kill();
 	masOther.Kill();
+	masOthersInRoad.Kill();
 	masShoves.Kill();
 	masBlocked.Kill();
 	masStanders.Kill();
@@ -308,6 +310,25 @@ bool CCityWalkers::IsAboard(uint16 uiWho)
 		return IsAboard(psWalker->uiBeside);
 	}
 	return (psWalker->uiLeg == WK_GettingOn) || IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
+}
+
+
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever hasn't been on their way this tick is there, and sets off from just there if it's before the next.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::StandAt(uint16 uiWho, SInt32Vec3 sFeet, int32 iStorey)
+{
+	if (IsWalking(uiWho) || (Get(uiWho)->iStopped == miTick))
+	{
+		return;
+	}
+	Put(Get(uiWho), sFeet);
+	Get(uiWho)->iStorey = (int16)iStorey;
+	Get(uiWho)->iStopped = miTick;
 }
 
 
@@ -1528,6 +1549,11 @@ void CCityWalkers::TellTraffic(void)
 			}
 		}
 	}
+	for (ui = 0; ui < masOthersInRoad.NumElements(); ui++)
+	{
+		mpcTraffic->AddInRoad(*masOthersInRoad.Get(ui));
+	}
+	masOthersInRoad.ReInit();
 }
 
 
@@ -1706,6 +1732,7 @@ SInt32Vec3 CCityWalkers::GetLine(SCityWalker* psWalker) { return SInt32Vec3(psWa
 bool CCityWalkers::IsStood(uint16 uiWho) { return (Get(uiWho)->uiStood >= STOOD_TICKS) || (Get(uiWho)->uiPaceMost == PACE_WAITS) || Get(uiWho)->bStill || (!IsBeside(uiWho) && (Get(uiWho)->sPlace.x == Get(uiWho)->sNext.x) && (Get(uiWho)->sPlace.y == Get(uiWho)->sNext.y)); }
 void CCityWalkers::SetKeep(uint16 uiWho, int32 iKeep) { Get(uiWho)->sPassing.iKeep = (int16)iKeep; }
 void CCityWalkers::ClearStanders(void) { masStanders.ReInit(); }
+void CCityWalkers::AddInRoad(SInt32Vec2 sPlace) { masOthersInRoad.Add(&sPlace); }
 CCityPassing* CCityWalkers::GetPassing(void) { return &mcPassing; }
 size CCityWalkers::NumBlocked(void) const { return masBlocked.NumElements(); }
 SBlocked* CCityWalkers::GetBlocked(size uiBlocked) { return masBlocked.Get(uiBlocked); }
