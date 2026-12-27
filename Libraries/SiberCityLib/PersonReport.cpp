@@ -101,17 +101,10 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 	size			uiStart;
 
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
-	if (psHousehold->uiDwelling != BEHAVIOUR_NONE)
-	{
-		pszDest->Append("lives in the ");
-		uiStart = pszDest->Length();
-		pszDest->Append(gaszHomeNames[psParts->pcHomes->GetArea(psHousehold->uiDwelling)->uiKind]);
-		AddReportLink(pasLinks, pszDest, uiStart, RL_Home, uiWho);
-	}
-	else
-	{
-		pszDest->Append("has no home");
-	}
+	pszDest->Append("lives in the ");
+	uiStart = pszDest->Length();
+	pszDest->Append(gaszHomeNames[psParts->pcHomes->GetArea(psHousehold->uiDwelling)->uiKind]);
+	AddReportLink(pasLinks, pszDest, uiStart, RL_Home, uiWho);
 	iOthers = psHousehold->uiPeople - 1;
 	iNamed = Lesser(iOthers, REPORT_NAMED);
 	if (iOthers == 0)
@@ -237,7 +230,7 @@ SPlace GetReportLinkPlace(CCityBehaviour* pcPeople, const SReportLink* psLink)
 	uint16	uiPost;
 
 	uiPost = pcPeople->GetPerson(psLink->uiWho)->uiPost;
-	if ((psLink->uiLink == RL_Home) && (pcPeople->GetHouseholdOf(psLink->uiWho)->uiDwelling != BEHAVIOUR_NONE))
+	if (psLink->uiLink == RL_Home)
 	{
 		return pcPeople->GetCreature(psLink->uiWho)->sHome;
 	}

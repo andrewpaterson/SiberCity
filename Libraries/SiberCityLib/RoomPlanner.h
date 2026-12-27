@@ -275,8 +275,5 @@ protected:
 };
 
 
-EHomeKind	GetFrontHome(uint8 uiRoom);
-
-
 #endif // __ROOM_PLANNER_H__
 

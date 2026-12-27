@@ -119,7 +119,6 @@ void CPeoplePlan::AddPerson(SPlannedHousehold* psHousehold, uint8 uiAge, bool bW
 	default:		psPerson->uiYears = (uint8)mcRandom.Next(66, 88);	break;
 	}
 	psHousehold->uiPeople++;
-	psHousehold->uiGrown = (uint8)(psHousehold->uiGrown + ((uiAge == CAG_Grown) ? 1 : 0));
 }
 
 
@@ -143,7 +142,6 @@ void CPeoplePlan::AddHousehold(uint16 uiDwelling)
 	sHousehold.uiDwelling = uiDwelling;
 	sHousehold.uiFirst = (uint16)masPeople.NumElements();
 	sHousehold.uiPeople = 0;
-	sHousehold.uiGrown = 0;
 	sHousehold.bPartners = false;
 	sHousehold.bFlatmates = false;
 	sHousehold.iMoney = psTerms->uiMoneyLeast + mcRandom.Next(0, iRent * psTerms->uiWeeksMoney);

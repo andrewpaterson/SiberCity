@@ -607,7 +607,7 @@ void CStreetFittings::StringWires(size uiRoad)
 // and the ground is level all the way.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CStreetFittings::StringAt(int32 x, int32 y, ECitySide eKerb)
+void CStreetFittings::StringAt(int32 x, int32 y, ECitySide eKerb)
 {
 	SStreetFeatures	sFeatures;
 	SInt32Vec2		sStep;
@@ -621,7 +621,7 @@ bool CStreetFittings::StringAt(int32 x, int32 y, ECitySide eKerb)
 		if ((mpcLayout->GetGround(x + i * sStep.x, y + i * sStep.y) != CG_Pavement) || ((mpcLayout->GetCell(x + i * sStep.x, y + i * sStep.y)->uiMarks & LAYOUT_CROSSING) != 0) ||
 			(mpcGrid->GetSlope(x + i * sStep.x, y + i * sStep.y) != SLOPE_FLAT) || (mpcGrid->GetGroundHeight(x + i * sStep.x, y + i * sStep.y) != iHeight - PROP_FOOT))
 		{
-			return false;
+			return;
 		}
 		if (i % POLE_EVERY == 0)
 		{
@@ -629,11 +629,11 @@ bool CStreetFittings::StringAt(int32 x, int32 y, ECitySide eKerb)
 			if ((sFeatures.uiKerbs != (1 << eKerb)) || (sFeatures.uiDropped != 0) || (sFeatures.uiCorners != 0) || mpcBuses->IsAtStop(SInt32Vec2(x + i * sStep.x, y + i * sStep.y)) ||
 				!mcPlacer.CanPut(x + i * sStep.x, y + i * sStep.y, iHeight, PR_WirePole, (uint8)eKerb))
 			{
-				return false;
+				return;
 			}
 		}
 	}
-	return mcPlacer.PutThing(x + sStep.x, y + sStep.y, iHeight, PR_StreetWires, (uint8)eKerb);
+	mcPlacer.PutThing(x + sStep.x, y + sStep.y, iHeight, PR_StreetWires, (uint8)eKerb);
 }
 
 

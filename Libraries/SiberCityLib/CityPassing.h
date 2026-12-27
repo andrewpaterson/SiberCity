@@ -152,8 +152,7 @@ protected:
 	CArrayTemplate<SPassed>		masPassed;
 	CArrayTemplate<uint16>		mauiIndex;				//Of each person in it, or PASS_NONE.
 	uint16						mauiBuckets[PASS_BUCKETS];
-	size						muiSqueezes;			//How often there was no other way,
-	size						muiBrushes;				//and how often there wasn't in a crowd, where that's to be expected.
+	size						muiSqueezes;			//How often there was no other way than to push by.
 
 public:
 	void		Init(void);
@@ -167,9 +166,6 @@ public:
 
 	SPassed*	Get(uint16 uiWho);
 	bool		IsWalker(uint16 uiWho);
-	bool		IsInCrowd(uint16 uiWho);
-	size		NumPassed(void) const;
-	SPassed*	GetPassed(size uiIndex);
 
 	void		Move(uint16 uiWho, SInt32Vec3 sPlace);
 	bool		CanMove(uint16 uiWho, SInt32Vec3 sTo, uint16* puiBy);
@@ -182,7 +178,6 @@ public:
 	int32		CountAhead(uint16 uiWho, int32 iFar, int32 iWide);
 	int32		CountInRoad(SInt32Vec3 sPlace, int32 iFar);
 	size		NumSqueezes(void) const;
-	size		NumBrushes(void) const;
 
 protected:
 	size		GetBucket(int32 iX, int32 iY) const;

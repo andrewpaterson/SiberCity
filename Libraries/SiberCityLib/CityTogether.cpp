@@ -114,13 +114,10 @@ uint16 CCityBehaviour::FindCompany(uint16 uiWho)
 
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = TOGETHER_NEAR;
-	if (GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE)
+	psHousehold = GetHouseholdOf(uiWho);
+	for (ui = 0; ui < psHousehold->uiPeople; ui++)
 	{
-		psHousehold = GetHouseholdOf(uiWho);
-		for (ui = 0; ui < psHousehold->uiPeople; ui++)
-		{
-			ConsiderCompany(uiWho, (uint16)(psHousehold->uiFirst + ui), &uiNearest, &iNearest);
-		}
+		ConsiderCompany(uiWho, (uint16)(psHousehold->uiFirst + ui), &uiNearest, &iNearest);
 	}
 	for (ui = 0; (ui < TIES_EACH) && (uiNearest == BEHAVIOUR_NONE); ui++)
 	{
@@ -153,7 +150,7 @@ bool CCityBehaviour::IsLeader(uint16 uiWho, uint16 uiOther)
 // The one who's ahead goes slowly until the other's caught up, but not for long, and not where they'd be in the way.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::WaitForCompany(uint16 uiWho, uint16 uiOther)
+void CCityBehaviour::WaitForCompany(uint16 uiWho, uint16 uiOther)
 {
 	SCompany*	psOne;
 	SCompany*	psOther;
@@ -163,14 +160,13 @@ bool CCityBehaviour::WaitForCompany(uint16 uiWho, uint16 uiOther)
 	if ((mcWalkers.Get(uiWho)->uiLeg != WK_Street) || (mcWalkers.Get(uiOther)->uiLeg != WK_Street) || mcWalkers.IsCrossing(uiWho) || mcWalkers.IsCrossing(uiOther) ||
 		(psOne->uiWaited >= TOGETHER_WAIT) || (psOther->uiWaited >= TOGETHER_WAIT))
 	{
-		return false;
+		return;
 	}
 	mcWalkers.WaitForOther(uiWho, uiOther);
 	psOne->uiWaited += TOGETHER_TICKS;
 	psOther->uiWaited += TOGETHER_TICKS;
 	psOne->uiWaits = muiTicks;
 	psOther->uiWaits = muiTicks;
-	return true;
 }
 
 

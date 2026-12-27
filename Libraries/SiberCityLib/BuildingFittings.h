@@ -118,7 +118,7 @@ protected:
 	void	HangScreen(void);
 	void	PutWorks(void);
 	void	Cross(size uiRoad);
-	bool	CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp);
+	void	CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp);
 };
 
 

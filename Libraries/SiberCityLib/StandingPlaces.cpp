@@ -40,7 +40,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CStandingPlaces::Init(void)
 {
-	mpcHomes = NULL;
 	mpcWays = NULL;
 	mpcPaths = NULL;
 	mpcTraffic = NULL;
@@ -83,7 +82,6 @@ void CStandingPlaces::Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths*
 	size		ui;
 	bool		bNone;
 
-	mpcHomes = pcHomes;
 	mpcWays = pcWays;
 	mpcPaths = pcPaths;
 	mpcTraffic = pcTraffic;

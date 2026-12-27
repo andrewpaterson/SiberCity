@@ -1087,7 +1087,7 @@ void CBuildingFittings::Cross(size uiRoad)
 // have a wall there that high and nothing is between them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp)
+void CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp)
 {
 	SInt32Vec2	sPlace;
 	uint8		uiTurn;
@@ -1108,19 +1108,19 @@ bool CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 			{
 				if (!mpcBuildings->IsBuilt(sPlace.x, sPlace.y, iStorey))
 				{
-					return false;
+					return;
 				}
 				iHeight = (iAcross < 0) ? mpcGrid->GetGroundHeight(sPlace.x, sPlace.y) + iStorey * STOREY_HEIGHT + iUp : iHeight;
 				if (Absolute(mpcGrid->GetGroundHeight(sPlace.x, sPlace.y) + iStorey * STOREY_HEIGHT + iUp - iHeight) > 2)
 				{
-					return false;
+					return;
 				}
 			}
 			else if (iPass == 0)
 			{
 				if (!mcPlacer.CanPut(sPlace.x, sPlace.y, iHeight, uiProp, uiTurn))
 				{
-					return false;
+					return;
 				}
 			}
 			else
@@ -1129,5 +1129,4 @@ bool CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 			}
 		}
 	}
-	return true;
 }

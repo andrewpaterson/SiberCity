@@ -188,7 +188,6 @@ void CCityPassing::Init(void)
 	mauiIndex.Init();
 	memset(mauiBuckets, 0xff, sizeof(mauiBuckets));
 	muiSqueezes = 0;
-	muiBrushes = 0;
 }
 
 
@@ -231,11 +230,7 @@ void CCityPassing::Make(size uiPeople)
 //////////////////////////////////////////////////////////////////////////
 SPassed* CCityPassing::Get(uint16 uiWho) { return (*mauiIndex.Get(uiWho) != PASS_NONE) ? masPassed.Get(*mauiIndex.Get(uiWho)) : NULL; }
 bool CCityPassing::IsWalker(uint16 uiWho) { return (Get(uiWho) != NULL) && (Get(uiWho)->psPassing != NULL); }
-size CCityPassing::NumPassed(void) const { return masPassed.NumElements(); }
-SPassed* CCityPassing::GetPassed(size uiIndex) { return masPassed.Get(uiIndex); }
 size CCityPassing::NumSqueezes(void) const { return muiSqueezes; }
-size CCityPassing::NumBrushes(void) const { return muiBrushes; }
-bool CCityPassing::IsInCrowd(uint16 uiWho) { return IsWalker(uiWho) && Get(uiWho)->psPassing->bCrowd; }
 size CCityPassing::GetBucket(int32 iX, int32 iY) const { return (size)((uint32)(iX * 31 + iY) % PASS_BUCKETS); }
 
 
@@ -856,21 +851,14 @@ uint16 CCityPassing::FindStander(SInt32Vec3 sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They push by whoever's there, which is counted.
+// They push by whoever's there, which is counted but in a crowd, where that's to be expected.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityPassing::Squeeze(SPassing* psPassing)
 {
 	psPassing->uiSqueeze = PASS_SQUEEZE_TICKS;
 	psPassing->uiHeld = 0;
-	if (psPassing->bCrowd)
-	{
-		muiBrushes++;
-	}
-	else
-	{
-		muiSqueezes++;
-	}
+	muiSqueezes += psPassing->bCrowd ? 0 : 1;
 }
 
 

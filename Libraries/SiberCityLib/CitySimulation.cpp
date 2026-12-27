@@ -141,7 +141,6 @@ CCityBehaviour* CCitySimulation::GetBehaviour(void) { return &mpBehaviour; }
 CCityTraffic* CCitySimulation::GetTraffic(void) { return &mcTraffic; }
 CCityRailway* CCitySimulation::GetRailway(void) { return &mcRailway; }
 CIndoorWays* CCitySimulation::GetWays(void) { return &mcWays; }
-CCityRoutes* CCitySimulation::GetRoutes(void) { return &mcRoutes; }
 CCityRides* CCitySimulation::GetRides(void) { return &mcRides; }
 CCityHomes* CCitySimulation::GetHomes(void) { return &mcHomes; }
 CFootPaths* CCitySimulation::GetPaths(void) { return &mcPaths; }

@@ -89,7 +89,6 @@ enum EInsideFloor
 {
 	IL_Style,		//The building's style's.
 	IL_Carpet,
-	IL_Wood,
 	IL_Tile,
 	IL_Concrete,
 	IL_Patterned,	//Carpet.

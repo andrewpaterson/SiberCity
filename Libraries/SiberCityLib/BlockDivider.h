@@ -44,8 +44,6 @@ struct SBlockKind
 //Some of a block's ground, along the block and across it, that has a road or an alley on one side or both.
 struct SBlockStrip
 {
-	int32	iFrom;
-	int32	iTo;
 	int32	iOuter;			//Its edge on the outside of the block.  It may be more or less than iInner.
 	int32	iInner;
 	bool	bOuterRoad;

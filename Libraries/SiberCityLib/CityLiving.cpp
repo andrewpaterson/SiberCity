@@ -221,11 +221,7 @@ uint8 CCityBehaviour::GetDaysWell(uint16 uiWho)
 	SHousehold*	psHousehold;
 	uint8		uiFoul;
 
-	if (GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE)
-	{
-		return DAYS_WELL_MOST;
-	}
-	psHousehold = mpHouseholds->Get(GetPerson(uiWho)->uiHousehold);
+	psHousehold = GetHouseholdOf(uiWho);
 	uiFoul = mcLayers.Get(CITY_LAYER_POLLUTION, GetDwellingCell(psHousehold->uiDwelling));
 	return (uint8)(DAYS_WELL_MOST - uiFoul * (DAYS_WELL_MOST - DAYS_WELL_LEAST) / 255);
 }
@@ -291,11 +287,8 @@ void CCityBehaviour::PutPeopleInRecords(void)
 	pcRecords = &msParts.pcCity->mcRecords;
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if (GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE)
-		{
-			sCell = GetDwellingCell(mpHouseholds->Get(GetPerson(uiWho)->uiHousehold)->uiDwelling);
-			pcRecords->SetLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y, (uint8)Lesser(pcRecords->GetLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y) + 1, 255));
-		}
+		sCell = GetDwellingCell(GetHouseholdOf(uiWho)->uiDwelling);
+		pcRecords->SetLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y, (uint8)Lesser(pcRecords->GetLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y) + 1, 255));
 		uiPost = GetPerson(uiWho)->uiPost;
 		if (IsJob(uiWho) && (GetLotOfPost(uiPost) != CITY_NONE))
 		{

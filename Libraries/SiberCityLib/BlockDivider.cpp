@@ -236,8 +236,6 @@ void CBlockDivider::DivideStrip(int32 iFrom, int32 iTo, int32 iOuter, int32 iInn
 	int32				iGap;
 	int32				iFirst;
 
-	sStrip.iFrom = iFrom;
-	sStrip.iTo = iTo;
 	sStrip.iOuter = iOuter;
 	sStrip.iInner = iInner;
 	sStrip.bOuterRoad = bOuterRoad;

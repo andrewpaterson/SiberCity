@@ -2066,7 +2066,6 @@ void CCityTraffic::StandAtStop(SCityVehicle* psBus)
 	SBusCall*	psCall;
 
 	psBus->iSpeed = 0;
-	psBus->bBraking = true;
 	psBus->iStood++;
 	psBus->iStands--;
 	if (psBus->iStands == 0)
@@ -2146,7 +2145,6 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	iMost = Lesser(iMost, GetSquareRoot(2 * TRAFFIC_BRAKE * Lesser(iRoom, 0x100000)));
 	iSpeed = Lesser(psVehicle->iSpeed + TRAFFIC_QUICKEN, iMost);
 	iSpeed = Lesser(iSpeed, iRoom);
-	psVehicle->bBraking = (iSpeed < psVehicle->iSpeed) || (iSpeed == 0);
 	psVehicle->iSpeed = iSpeed;
 	psVehicle->iAlong += iSpeed;
 	psVehicle->iAside = (psVehicle->iAside > 0) ? Greater(psVehicle->iAside - iSpeed / 3, 0) : Lesser(psVehicle->iAside + iSpeed / 3, 0);

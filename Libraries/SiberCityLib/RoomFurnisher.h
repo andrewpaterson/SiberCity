@@ -112,7 +112,7 @@ protected:
 	bool			PutBed(uint16 uiProp);
 	void			PutKind(const SFurnishing* psKind);
 	bool			PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed);
-	int32			PutSeats(uint16 uiProp, int32 iMost, bool bAcross);
+	void			PutSeats(uint16 uiProp, int32 iMost, bool bAcross);
 	bool			PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32 iAlong = 0);
 	void			KeepLast(uint16 uiProp);
 	void			PutRows(uint16 uiProp, int32 iShare, bool bDesks);

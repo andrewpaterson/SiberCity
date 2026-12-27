@@ -351,7 +351,7 @@ protected:
 	void				FitNursery(uint16 uiHousehold);
 	bool				IsGoneInto(size uiLot);
 	SInt32Vec2			GetHomeCell(uint16 uiWho);
-	void				AddBelongings(CPeoplePlan* pcPlan);
+	void				AddBelongings(void);
 	void				ShareBeds(uint16 uiHousehold);
 	void				Begin(uint16 uiMinute);
 	void				PutWhereTheyAre(uint16 uiWho);
@@ -366,7 +366,7 @@ protected:
 	void				LearnWay(uint16 uiWho);
 	void				GivePost(uint16 uiWho, uint16 uiPost) override;
 	uint16				FindPost(uint16 uiWho) override;
-	bool				FindSeat(uint16 uiWho, SStepAt* psAt);
+	void				FindSeat(uint16 uiWho, SStepAt* psAt);
 	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
 	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo);
 	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
@@ -419,7 +419,7 @@ protected:
 	bool				IsClearToStand(uint16 uiWho);
 	bool				StandStill(uint16 uiWho, SInt32Vec3 sLookAt);
 	void				EndOnlook(uint16 uiWho);
-	bool				FindTroubleSide(uint16 uiWho, uint8* puiFacing);
+	void				FindTroubleSide(uint16 uiWho, uint8* puiFacing);
 	uint8				FindShuns(uint16 uiWho);
 	void				TellPaths(void);
 	bool				IsDark(void);
@@ -482,7 +482,7 @@ protected:
 	bool				IsFreeToJoin(uint16 uiWho);
 	bool				IsSameWay(uint16 uiWho, uint16 uiOther);
 	bool				IsLeader(uint16 uiWho, uint16 uiOther);
-	bool				WaitForCompany(uint16 uiWho, uint16 uiOther);
+	void				WaitForCompany(uint16 uiWho, uint16 uiOther);
 	void				PickUpWalk(uint16 uiWho);
 	void				FindGoing(void);
 	void				FindOpen(void);

@@ -46,7 +46,6 @@ struct SStandingBy
 class CStandingPlaces
 {
 protected:
-	CCityHomes*							mpcHomes;
 	CIndoorWays*						mpcWays;
 	CFootPaths*							mpcPaths;
 	CCityTraffic*						mpcTraffic;		//NULL if there's none.

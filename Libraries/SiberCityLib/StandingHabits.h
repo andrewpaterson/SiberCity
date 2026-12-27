@@ -25,7 +25,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define HABIT_AFTER			60		//Ticks that somebody's stood for before they do any of these,
 #define HABIT_ROUND			320		//and that they do one of them in, or two if they've had enough.
-#define HABIT_TURN_APART	160		//At least, between one look to the side and the next.
 
 
 //What people do while they stand and wait.

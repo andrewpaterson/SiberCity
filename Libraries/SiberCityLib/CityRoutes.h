@@ -78,7 +78,6 @@ class CCityRoutes
 {
 protected:
 	CCityGrid*						mpcGrid;
-	CCityRooms*						mpcRooms;
 	CFootPaths*						mpcPaths;
 	CIndoorWays*					mpcWays;
 	CCityRides*						mpcRides;	//NULL if nobody rides.

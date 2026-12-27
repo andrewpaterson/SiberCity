@@ -139,7 +139,6 @@ struct SCityVehicle
 	uint8		uiHeading;		//Of VEHICLE_HEADINGS.
 	bool		bCrossing;		//It's in a junction, between uiLane and uiNext.
 	bool		bLetIn;			//It has the next junction's leave to cross it.
-	bool		bBraking;
 	uint16		uiLane;			//CITY_NONE: it isn't in the city.
 	uint16		uiNext;			//The lane it takes at the end of this one, or the slip road it leaves the motorway by, CITY_NONE if it leaves the
 								//city there.

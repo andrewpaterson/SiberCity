@@ -1300,19 +1300,6 @@ void CRoomPlanner::CutFlats(SPlanStrip* psStrip)
 	while (iFrom < psStrip->iLength)
 	{
 		iLeft = psStrip->iLength - iFrom;
-		if (iLeft < FLAT_NARROWEST)
-		{
-			//Too narrow for one: it goes to those beside it, or it's a store.
-			if (iFrom == 0)
-			{
-				FillRoom(psStrip, 0, iLeft, 0, PLAN_SIDE, AddRoom(RK_Store, CITY_NONE));
-			}
-			else
-			{
-				FillRoom(psStrip, iFrom, iLeft + iFrom, 0, PLAN_SIDE, PLAN_SEEN);
-			}
-			break;
-		}
 		eKind = PickFlat(iLeft, GetDepth(psStrip, iFrom, 5), &iWide);
 		iWide = Lesser(iWide, iLeft);
 		iWide = (iLeft - iWide < FLAT_NARROWEST) ? iLeft : iWide;

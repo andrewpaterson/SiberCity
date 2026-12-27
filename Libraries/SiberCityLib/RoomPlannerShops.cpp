@@ -138,6 +138,23 @@ void CRoomPlanner::ChangeAll(uint16 uiFrom, uint16 uiTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The home that's a unit's whose front room is that.
+//
+//////////////////////////////////////////////////////////////////////////
+static EHomeKind GetFrontHome(uint8 uiRoom)
+{
+	switch (uiRoom)
+	{
+	case RK_Workshop:	return HK_Workshop;
+	case RK_Shrine:		return HK_Shrine;
+	case RK_Garage:		return HK_Depot;
+	default:			return HK_Shop;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Its front is what can be got to from the street door as far in as its kind
 // goes, and as far as the stair at least, so that whoever lives over it comes
 // in that way too.  Each part of the rest is a back room.

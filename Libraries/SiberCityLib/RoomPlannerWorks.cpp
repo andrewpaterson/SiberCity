@@ -158,20 +158,3 @@ const SShopKind* CRoomPlanner::PickArch(int32 iCells)
 	}
 	return PickShop(iCells);
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The home that's a unit's whose front room is that.
-//
-//////////////////////////////////////////////////////////////////////////
-EHomeKind GetFrontHome(uint8 uiRoom)
-{
-	switch (uiRoom)
-	{
-	case RK_Workshop:	return HK_Workshop;
-	case RK_Shrine:		return HK_Shrine;
-	case RK_Garage:		return HK_Depot;
-	default:			return HK_Shop;
-	}
-}

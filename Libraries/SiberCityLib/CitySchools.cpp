@@ -241,10 +241,6 @@ void CCityBehaviour::FitNursery(uint16 uiHousehold)
 	uint8			uiMember;
 	bool			bAlone;
 
-	if (uiHousehold == BEHAVIOUR_NONE)
-	{
-		return;
-	}
 	psHousehold = mpHouseholds->Get(uiHousehold);
 	for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
 	{

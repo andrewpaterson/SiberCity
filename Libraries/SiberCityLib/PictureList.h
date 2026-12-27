@@ -55,7 +55,7 @@ public:
 	SCityPicture*	Find(uint64 uiHash);
 
 protected:
-	uint32			AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, uint8 uiSlope, SInt32Vec3 sPlace);
+	void			AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, uint8 uiSlope, SInt32Vec3 sPlace);
 	void			PickPlaces(CCityGrid* pcGrid);
 	void			SortByUses(void);
 };

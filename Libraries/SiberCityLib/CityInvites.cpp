@@ -85,7 +85,7 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 	bool			bAtHome;
 
 	psDoing = mpSteps->Get(uiWho);
-	if (mpSteps->IsFree(uiWho) || (psDoing->uiBegan != muiNow) || (psDoing->uiStep != ((psDoing->sWant.uiTask == PTA_EatAtHome) ? STEP_COOKS : 0)) || (psDoing->sWant.sReason.uiLevel != BL_Need) || (GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE))
+	if (mpSteps->IsFree(uiWho) || (psDoing->uiBegan != muiNow) || (psDoing->uiStep != ((psDoing->sWant.uiTask == PTA_EatAtHome) ? STEP_COOKS : 0)) || (psDoing->sWant.sReason.uiLevel != BL_Need))
 	{
 		return;
 	}
@@ -348,7 +348,7 @@ void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
 	uint8		ui;
 	bool		bChild;
 
-	if ((GetCreature(uiWho)->uiAge == CAG_Teen) || !IsHome(uiWho) || (GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || !IsTaskAtRest(psWant->uiTask))
+	if ((GetCreature(uiWho)->uiAge == CAG_Teen) || !IsHome(uiWho) || !IsTaskAtRest(psWant->uiTask))
 	{
 		return;
 	}

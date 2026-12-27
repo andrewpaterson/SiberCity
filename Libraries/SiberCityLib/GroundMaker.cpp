@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LinePlanner.h"
 
 
+#define HILL_SIZE			144			//Game cells between the places the land's height is chosen at.
 #define LAND_PARTS			16			//The land's height is in these parts of a fine cell.
 #define ROAD_STEP_COST		100			//Keeps a road from going up and down to follow the land more closely.
 #define ROAD_IMPOSSIBLE		0x3fffffff
@@ -44,9 +45,8 @@ void CGroundMaker::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityG
 	mpcStreets = pcStreets;
 	mpcGrid = pcGrid;
 	miRelief = Lesser(iRelief, CITY_HEIGHTS_MOST);
-	miHillSize = 144;
-	miHillsAcross = pcLayout->GetWidth() / miHillSize + 2;
-	iHillsDown = pcLayout->GetDepth() / miHillSize + 2;
+	miHillsAcross = pcLayout->GetWidth() / HILL_SIZE + 2;
+	iHillsDown = pcLayout->GetDepth() / HILL_SIZE + 2;
 
 	maiHills.Init();
 	maiHills.AddNum((size)miHillsAcross * iHillsDown);
@@ -159,10 +159,10 @@ int32 CGroundMaker::GetLand(int32 x, int32 y)
 	int32*	piHill;
 	size	ui;
 
-	iX = x / miHillSize;
-	iY = y / miHillSize;
-	iPartX = (x % miHillSize) * 256 / miHillSize;
-	iPartY = (y % miHillSize) * 256 / miHillSize;
+	iX = x / HILL_SIZE;
+	iY = y / HILL_SIZE;
+	iPartX = (x % HILL_SIZE) * 256 / HILL_SIZE;
+	iPartY = (y % HILL_SIZE) * 256 / HILL_SIZE;
 	iPartX = iPartX * iPartX * (3 * 256 - 2 * iPartX) / 65536;
 	iPartY = iPartY * iPartY * (3 * 256 - 2 * iPartY) / 65536;
 	piHill = maiHills.Get((size)iY * miHillsAcross + iX);

@@ -73,7 +73,6 @@ public:
 	CCityTraffic*	GetTraffic(void);
 	CCityRailway*	GetRailway(void);
 	CIndoorWays*	GetWays(void);
-	CCityRoutes*	GetRoutes(void);
 	CCityRides*	GetRides(void);
 	CCityHomes*		GetHomes(void);
 	CFootPaths*		GetPaths(void);

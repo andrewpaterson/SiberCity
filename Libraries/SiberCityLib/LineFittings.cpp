@@ -225,7 +225,7 @@ bool CLineFittings::IsOpenWater(int32 x, int32 y)
 // From side to side of a stretch of water, in some of them.  Nothing's moored yet.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CLineFittings::PutLockGate(SLayoutLot* psLot)
+void CLineFittings::PutLockGate(SLayoutLot* psLot)
 {
 	SInt32Vec2	sCell;
 	bool		bAlongX;
@@ -238,7 +238,7 @@ bool CLineFittings::PutLockGate(SLayoutLot* psLot)
 	iWidth = bAlongX ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
 	if ((GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), LINE_CHANCES + 20) >= 18) || (iLength < 12) || (iWidth & 1))
 	{
-		return false;
+		return;
 	}
 	for (iAcross = 0; iAcross < iWidth; iAcross += 2)
 	{
@@ -246,7 +246,6 @@ bool CLineFittings::PutLockGate(SLayoutLot* psLot)
 		sCell.y = psLot->cRect.GetTop() + (bAlongX ? iAcross : iLength / 2);
 		mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_LockGate, bAlongX ? (uint8)CS_West : (uint8)CS_North);
 	}
-	return true;
 }
 
 

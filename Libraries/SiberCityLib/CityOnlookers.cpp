@@ -447,23 +447,22 @@ void CCityBehaviour::EndOnlook(uint16 uiWho)
 // Those who are only standing or waiting there look too.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindTroubleSide(uint16 uiWho, uint8* puiFacing)
+void CCityBehaviour::FindTroubleSide(uint16 uiWho, uint8* puiFacing)
 {
 	SCityTrouble*	psTrouble;
 	SInt32Vec3		sFeet;
 
 	if (mcTroubles.Num() == 0)
 	{
-		return false;
+		return;
 	}
 	sFeet = GetFeet(uiWho);
 	psTrouble = mcTroubles.FindInSight(uiWho, mcWalkers.IsWalking(uiWho) ? mcWalkers.GetPlace(uiWho) : GetPlace(uiWho), sFeet);
 	if (psTrouble == NULL)
 	{
-		return false;
+		return;
 	}
 	FaceSide(sFeet, psTrouble->sMiddle, puiFacing);
-	return true;
 }
 
 

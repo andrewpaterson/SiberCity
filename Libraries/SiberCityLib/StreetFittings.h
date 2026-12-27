@@ -71,7 +71,7 @@ protected:
 	void			FitPavement(int32 x, int32 y, COpenGround* pcOpen);
 	void			FitAlley(int32 x, int32 y);
 	void			StringWires(size uiRoad);
-	bool			StringAt(int32 x, int32 y, ECitySide eKerb);
+	void			StringAt(int32 x, int32 y, ECitySide eKerb);
 	void			PutPole(int32 x, int32 y, ECitySide eKerb);
 	bool			HasWire(int32 x, int32 y);
 	void			DigUp(size uiRoad);

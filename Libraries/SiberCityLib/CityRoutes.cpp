@@ -36,7 +36,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 void CCityRoutes::Init(void)
 {
 	mpcGrid = NULL;
-	mpcRooms = NULL;
 	mpcPaths = NULL;
 	mpcWays = NULL;
 	mpcRides = NULL;
@@ -56,7 +55,6 @@ void CCityRoutes::Kill(void)
 	mpcWays = NULL;
 	mpcRides = NULL;
 	mpcPaths = NULL;
-	mpcRooms = NULL;
 	mpcGrid = NULL;
 }
 
@@ -77,7 +75,6 @@ void CCityRoutes::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 	Kill();
 	Init();
 	mpcGrid = pcGrid;
-	mpcRooms = pcRooms;
 	mpcPaths = pcPaths;
 	mpcWays = pcWays;
 	mpcRides = pcRides;

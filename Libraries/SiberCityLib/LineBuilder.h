@@ -52,9 +52,9 @@ public:
 
 protected:
 	void	BuildQuays(void);
-	void	BuildRailway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell);
+	void	BuildRailway(int32 iAcross, SInt32Vec2 sCell);
 	void	BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell);
-	void	BuildPier(int32 iAcross, SInt32Vec2 sCell, int32 iLevels);
+	void	BuildPier(SInt32Vec2 sCell, int32 iLevels);
 	void	BuildSlip(size uiLot);
 	void	BuildStation(SLayoutStation* psStation);
 	void	BuildPlatform(int32 iAcross, int32 iAlong, SInt32Vec2 sCell);

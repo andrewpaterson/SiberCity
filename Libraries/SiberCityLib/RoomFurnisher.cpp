@@ -1698,11 +1698,10 @@ bool CRoomFurnisher::PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed)
 //////////////////////////////////////////////////////////////////////////
 //
 // Up against each side of the last thing that isn't a seat in turn, or only
-// the front of one that isn't a table, or its back if bAcross.  Returns how
-// many there are.
+// the front of one that isn't a table, or its back if bAcross.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
+void CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
 {
 	bool	bDesk;
 	int32	iPut;
@@ -1718,7 +1717,7 @@ int32 CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
 		{
 			iPut++;
 		}
-		return iPut;
+		return;
 	}
 	for (iSide = bAcross ? 1 : (bDesk ? 2 : 0); iSide < (bAcross ? 6 : (bDesk ? 3 : 8)); iSide += bAcross ? 4 : 1)
 	{
@@ -1728,7 +1727,6 @@ int32 CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
 			iPut += PutSeat(uiProp, &masAt[i], iSide * 2 + ((((iSide & 2) != 0) && !bDesk) ? 1 : 0)) ? 1 : 0;
 		}
 	}
-	return iPut;
 }
 
 

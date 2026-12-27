@@ -136,7 +136,7 @@ void CPictureList::Gather(CCityGrid* pcGrid)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CPictureList::AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, uint8 uiSlope, SInt32Vec3 sPlace)
+void CPictureList::AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, uint8 uiSlope, SInt32Vec3 sPlace)
 {
 	SCityPicture*	psPicture;
 	uint32*			puiFromPattern;
@@ -166,7 +166,6 @@ uint32 CPictureList::AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, u
 		*puiFromPattern = *puiIndex;
 	}
 	masPictures.Get(*puiFromPattern)->uiUses++;
-	return *puiFromPattern;
 }
 
 

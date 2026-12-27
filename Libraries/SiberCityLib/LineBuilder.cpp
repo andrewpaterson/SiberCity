@@ -90,7 +90,7 @@ void CLineBuilder::Build(void)
 				sCell = GetCell(iAcross, iAlong);
 				if (mpsLine->eKind == LK_Railway)
 				{
-					BuildRailway(iAcross - LINE_LANE_WIDTH, iAlong, sCell);
+					BuildRailway(iAcross - LINE_LANE_WIDTH, sCell);
 				}
 				else
 				{
@@ -345,7 +345,7 @@ void CLineBuilder::Put(SInt32Vec2 sCell, int32 iLevel)
 // game cells.
 //
 //////////////////////////////////////////////////////////////////////////
-void CLineBuilder::BuildRailway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
+void CLineBuilder::BuildRailway(int32 iAcross, SInt32Vec2 sCell)
 {
 	int32	iWidth;
 	int32	iLevel;
@@ -428,7 +428,7 @@ void CLineBuilder::BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 		if (iFold == 1)
 		{
 			sBeams = msPattern;
-			BuildPier(iAcross, sCell, iLevel - 1);
+			BuildPier(sCell, iLevel - 1);
 			msPattern = sBeams;
 		}
 	}
@@ -473,7 +473,7 @@ void CLineBuilder::BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 // From the ground up to under the level of beams.
 //
 //////////////////////////////////////////////////////////////////////////
-void CLineBuilder::BuildPier(int32 iAcross, SInt32Vec2 sCell, int32 iLevels)
+void CLineBuilder::BuildPier(SInt32Vec2 sCell, int32 iLevels)
 {
 	int32	iLevel;
 

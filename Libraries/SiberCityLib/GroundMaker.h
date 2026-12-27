@@ -61,7 +61,6 @@ protected:
 	CStreetBuilder*			mpcStreets;
 	CCityGrid*				mpcGrid;
 	int32					miRelief;
-	int32					miHillSize;		//Game cells between the places the land's height is chosen at.
 	int32					miHillsAcross;
 	CArrayTemplate<int32>	maiHills;		//In sixteenths of a fine cell.
 	CArrayRoadProfile		masRoads;

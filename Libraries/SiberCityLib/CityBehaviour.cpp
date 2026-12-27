@@ -112,7 +112,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	AddPeople(pcPlan);
 	AddPosts(pcPlan);
 	AddTies(pcPlan);
-	AddBelongings(pcPlan);
+	AddBelongings();
 	Begin(uiMinute);
 	PostInit();
 }
@@ -329,7 +329,7 @@ uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(ui
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those who aren't in a home.
+// The area of somebody's home: everybody has a household, and that has one.
 //
 //////////////////////////////////////////////////////////////////////////
 SHomeArea* CCityBehaviour::GetHomeArea(uint16 uiWho)
@@ -435,7 +435,7 @@ void CCityBehaviour::AddPeople(CPeoplePlan* pcPlan)
 // What they own, and where each household's things are.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AddBelongings(CPeoplePlan* pcPlan)
+void CCityBehaviour::AddBelongings(void)
 {
 	SHousehold*	psHousehold;
 	SPerson*	psPerson;
@@ -1991,7 +1991,7 @@ uint32 CCityBehaviour::FindWorkOffice(uint16 uiWho)
 // or at work, or at home.  Someone who finds none stands.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
+void CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 {
 	SHomeArea*	psWork;
 	SWant*		psWant;
@@ -2003,7 +2003,7 @@ bool CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 	if (((psWant->uiTask == PTA_EatOut) || (psWant->uiTask == PTA_Drink)) && (psWant->uiOffer != ITEM_NONE))
 	{
 		FindSeatIn(uiWho, mpOffers->Get(psWant->uiOffer)->uiArea, &uiNearest, psAt);
-		return true;
+		return;
 	}
 	if (psWant->uiTask == PTA_Laundry)
 	{
@@ -2011,7 +2011,7 @@ bool CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 		if ((uiWork != BEHAVIOUR_NONE) && (msParts.pcHomes->GetArea(uiWork)->uiArea == HA_Shop))
 		{
 			FindSeatIn(uiWho, uiWork, &uiNearest, psAt);
-			return true;
+			return;
 		}
 	}
 	uiWork = GetWorkArea(uiWho);
@@ -2020,14 +2020,13 @@ bool CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 		psWork = msParts.pcHomes->GetArea(uiWork);
 		FindSeatIn(uiWho, uiWork, &uiNearest, psAt);
 		FindSeatIn(uiWho, psWork->uiStaff, &uiNearest, psAt);
-		return true;
+		return;
 	}
 	FindSeatIn(uiWho, GetCreature(uiWho)->uiHome, &uiNearest, psAt);
 	if (uiNearest == BEHAVIOUR_NONE)
 	{
 		FindSeatIn(uiWho, GetHomeArea(uiWho)->uiShared, &uiNearest, psAt);
 	}
-	return true;
 }
 
 
@@ -2064,7 +2063,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case CAT_Them:
 		return FindBesideThem(uiWho, psAt);
 	case PAT_Seat:
-		return FindSeat(uiWho, psAt);
+		FindSeat(uiWho, psAt);
+		return true;
 	case PAT_SeatByThem:
 		FindSeatByThem(uiWho, psAt);
 		return true;

@@ -38,7 +38,6 @@ struct SPlannedHousehold
 	uint16	uiDwelling;
 	uint16	uiFirst;		//Its people are together, grown ones first.
 	uint8	uiPeople;
-	uint8	uiGrown;		//Not counting anyone old.
 	bool	bPartners;		//The first two are.
 	bool	bFlatmates;		//They're no family.
 };

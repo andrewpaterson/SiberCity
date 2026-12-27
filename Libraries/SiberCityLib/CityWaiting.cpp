@@ -86,7 +86,7 @@ bool CCityBehaviour::IsWithoutCustomers(uint16 uiWho)
 	const SWorkKind*	psKind;
 	uint16				uiRoom;
 
-	psKind = (IsAtPost(uiWho) && (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL;
+	psKind = IsAtPost(uiWho) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL;
 	if ((psKind == NULL) || (psKind->uiOpens == SV_None) || mpSteps->IsFree(uiWho) || (mpSteps->Get(uiWho)->sWant.uiTask != PTA_Work))
 	{
 		return false;
@@ -105,7 +105,7 @@ bool CCityBehaviour::IsOnGuard(uint16 uiWho)
 {
 	const SWorkKind*	psKind;
 
-	psKind = (IsAtPost(uiWho) && (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL;
+	psKind = IsAtPost(uiWho) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL;
 	return (psKind != NULL) && ((psKind->uiDress == PDR_Police) || (psKind->uiRoom == RK_Reception));
 }
 
