@@ -99,6 +99,8 @@ public:
 protected:
 	int32			FindEnds(SRouteEnd* pasEnds, SPlace sPlace);
 	bool			FindOver(SPlace sFrom, SPlace sTo, uint16* puiCrossing, bool* pbBack);
+	SPlace			GetInside(uint16 uiDoor);
+	SPlace			AddWayOver(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, uint16 uiCrossing, bool bBack);
 	int32			GetFarOver(uint16 uiCrossing, bool bBack, SPlace sFrom);
 	int32			GetStreetFar(SRouteEnd* psOut, SRouteEnd* psIn);
 	void			AddLeg(CArrayTemplate<SRouteLeg>* pasDest, ERouteLeg eKind, SPlace sFrom, SPlace sTo);

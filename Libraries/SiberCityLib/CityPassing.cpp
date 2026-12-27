@@ -409,6 +409,15 @@ void CCityPassing::Look(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether two go the same way more or less, and whether either of them lets others near.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsSameWay(SPassed* psOne, SPassed* psOther) { return psOne->asAt[0].sLeft.x * psOther->asAt[0].sLeft.x + psOne->asAt[0].sLeft.y * psOther->asAt[0].sLeft.y > 0; }
+static bool IsEitherClose(SPassed* psWalks, SPassed* psOther) { return psWalks->psPassing->IsClose() || ((psOther->psPassing != NULL) && psOther->psPassing->IsClose()); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether someone's anything to them.  Whoever comes up from behind goes round by themselves, unless they run.  If somebody
 // stands at the very place that they're going to there's nowhere else for them to go.
 //
@@ -416,7 +425,6 @@ void CCityPassing::Look(void)
 bool CCityPassing::IsMinded(SPassed* psMe, SPassed* psOther)
 {
 	SInt32Vec2	sLeft;
-	SInt32Vec2	sTheirs;
 	bool		bOther;		//They don't go the same way.
 	bool		bAhead;
 
@@ -429,8 +437,7 @@ bool CCityPassing::IsMinded(SPassed* psMe, SPassed* psOther)
 		return !psMe->bEnds || (GetPassFar(psMe->sGoal, psOther->sPlace) >= PASS_BODY);
 	}
 	sLeft = psMe->asAt[0].sLeft;
-	sTheirs = psOther->asAt[0].sLeft;
-	bOther = sLeft.x * sTheirs.x + sLeft.y * sTheirs.y <= 0;
+	bOther = !IsSameWay(psMe, psOther);
 	bAhead = (psOther->sPlace.y - psMe->sPlace.y) * sLeft.x - (psOther->sPlace.x - psMe->sPlace.x) * sLeft.y > 0;
 	return bOther || bAhead || psOther->bRunning;
 }
@@ -626,7 +633,7 @@ int32 CCityPassing::GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassed** a
 	for (ui = 0; ui < uiNear; ui++)
 	{
 		iWasLater = iLater;
-		iMeeting = GetMeeting(asMe, aasNear[ui], psMe->psPassing->IsClose() || ((apsNear[ui]->psPassing != NULL) && apsNear[ui]->psPassing->IsClose()), GetSoon(psMe, apsNear[ui]), &iLater);
+		iMeeting = GetMeeting(asMe, aasNear[ui], IsEitherClose(psMe, apsNear[ui]), GetSoon(psMe, apsNear[ui]), &iLater);
 		iCost += iMeeting;
 		iMeeting = ((iMeeting == 0) && (iLater > iWasLater)) ? iLater : iMeeting;
 		if (iMeeting > iWorst)
@@ -646,16 +653,11 @@ int32 CCityPassing::GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassed** a
 //////////////////////////////////////////////////////////////////////////
 int32 CCityPassing::GetSoon(SPassed* psMe, SPassed* psOther)
 {
-	SInt32Vec2	sLeft;
-	SInt32Vec2	sTheirs;
-
 	if ((psOther->psPassing == NULL) || psOther->bWaits || (psOther->psPassing->uiEaseTo == 0))
 	{
 		return PASS_SOON_BEHIND;
 	}
-	sLeft = psMe->asAt[0].sLeft;
-	sTheirs = psOther->asAt[0].sLeft;
-	return (sLeft.x * sTheirs.x + sLeft.y * sTheirs.y > 0) ? PASS_SOON_BEHIND : PASS_SOON;
+	return IsSameWay(psMe, psOther) ? PASS_SOON_BEHIND : PASS_SOON;
 }
 
 
@@ -760,7 +762,7 @@ bool CCityPassing::CanMove(uint16 uiWho, SInt32Vec3 sTo, uint16* puiBy)
 		{
 			iFar = GetPassFar(sTo, psOther->sPlace);
 			iNow = GetPassFar(psMe->sPlace, psOther->sPlace);
-			iNearest = (psMe->psPassing->IsClose() || ((psOther->psPassing != NULL) && psOther->psPassing->IsClose())) ? PASS_NEAREST_CLOSE : PASS_NEAREST;
+			iNearest = IsEitherClose(psMe, psOther) ? PASS_NEAREST_CLOSE : PASS_NEAREST;
 			if ((iFar < iNearest) && (iFar < iNow) && (iNow >= iNearest - PASS_IN_HEAP))
 			{
 				*puiBy = psOther->uiWho;
@@ -883,8 +885,7 @@ uint16 CCityPassing::FindStander(SInt32Vec3 sPlace)
 //////////////////////////////////////////////////////////////////////////
 void CCityPassing::Squeeze(SPassing* psPassing)
 {
-	psPassing->uiSqueeze = PASS_SQUEEZE_TICKS;
-	psPassing->uiHeld = 0;
+	Push(psPassing);
 	muiSqueezes += psPassing->bCrowd ? 0 : 1;
 }
 

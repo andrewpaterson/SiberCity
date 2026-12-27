@@ -234,6 +234,14 @@ int32 CCityRoutes::GetFarOver(uint16 uiCrossing, bool bBack, SPlace sFrom)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where someone is who has just come in by a door.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace CCityRoutes::GetInside(uint16 uiDoor) { return MakeCityPlace(mpcWays->GetDoor(uiDoor)->sInside, 0); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How someone who's somewhere can be out on a street: the first is by their own building's door, or none if they're out
 // already.  Going in is the same the other way about.  Returns how many there are.
 //
@@ -257,7 +265,7 @@ int32 CCityRoutes::FindEnds(SRouteEnd* pasEnds, SPlace sPlace)
 		return 1;
 	}
 	pasEnds[0].sStreet = mpcWays->GetDoor(pasEnds[0].uiDoor)->sOutside;
-	pasEnds[0].iFar = mpcWays->GetFar(sPlace, MakeCityPlace(mpcWays->GetDoor(pasEnds[0].uiDoor)->sInside, 0));
+	pasEnds[0].iFar = mpcWays->GetFar(sPlace, GetInside(pasEnds[0].uiDoor));
 	iEnds = 1;
 	uiLot = mpcWays->GetLotOf(sPlace);
 	for (ui = 0; (ui < masCrossings.NumElements()) && (iEnds < ROUTE_ENDS); ui++)
@@ -272,7 +280,7 @@ int32 CCityRoutes::FindEnds(SRouteEnd* pasEnds, SPlace sPlace)
 				psEnd->uiCrossing = (uint16)ui;
 				psEnd->bBack = iFrom == 1;
 				psEnd->sStreet = mpcWays->GetDoor(psEnd->uiDoor)->sOutside;
-				psEnd->iFar = GetFarOver((uint16)ui, psEnd->bBack, sPlace) + mpcWays->GetFar(psCrossing->asPlaces[1 - iFrom], MakeCityPlace(mpcWays->GetDoor(psEnd->uiDoor)->sInside, 0));
+				psEnd->iFar = GetFarOver((uint16)ui, psEnd->bBack, sPlace) + mpcWays->GetFar(psCrossing->asPlaces[1 - iFrom], GetInside(psEnd->uiDoor));
 				iEnds++;
 			}
 		}
@@ -333,6 +341,19 @@ int32 CCityRoutes::GetStreetFar(SRouteEnd* psOut, SRouteEnd* psIn)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Indoors to a crossing and then over it.  Returns where that ends.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace CCityRoutes::AddWayOver(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, uint16 uiCrossing, bool bBack)
+{
+	AddLeg(pasDest, RL_Indoors, sFrom, masCrossings.Get(uiCrossing)->asPlaces[bBack ? 1 : 0]);
+	AddOver(pasDest, uiCrossing, bBack);
+	return pasDest->Tail()->sTo;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The parts of a trip, in order.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -364,9 +385,8 @@ void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace 
 	}
 	if ((asOut[0].uiDoor != CITY_NONE) && (asIn[0].uiDoor != CITY_NONE) && FindOver(sFrom, sTo, &uiCrossing, &bBack))
 	{
-		AddLeg(pasDest, RL_Indoors, sFrom, masCrossings.Get(uiCrossing)->asPlaces[bBack ? 1 : 0]);
-		AddOver(pasDest, uiCrossing, bBack);
-		AddLeg(pasDest, RL_Indoors, masCrossings.Get(uiCrossing)->asPlaces[bBack ? 0 : 1], sTo);
+		sAt = AddWayOver(pasDest, sFrom, uiCrossing, bBack);
+		AddLeg(pasDest, RL_Indoors, sAt, sTo);
 		return;
 	}
 
@@ -379,7 +399,7 @@ void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace 
 	{
 		for (j = 0; j < iIns; j++)
 		{
-			iFar = asOut[i].iFar + asIn[j].iFar + (abs(asOut[i].sStreet.x - asIn[j].sStreet.x) + abs(asOut[i].sStreet.y - asIn[j].sStreet.y)) * PATTERN_SIZE;
+			iFar = asOut[i].iFar + asIn[j].iFar + GetCellsApart(asOut[i].sStreet, asIn[j].sStreet) * PATTERN_SIZE;
 			iPlain = ((i == 0) && (j == 0)) ? iFar : iPlain;
 			if ((iFar < iLeast) && ((iFar + ROUTE_WORTH < iPlain) || ((i == 0) && (j == 0))))
 			{
@@ -398,24 +418,20 @@ void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace 
 	sAt = sFrom;
 	if (psOut->uiCrossing != CITY_NONE)
 	{
-		AddLeg(pasDest, RL_Indoors, sAt, masCrossings.Get(psOut->uiCrossing)->asPlaces[psOut->bBack ? 1 : 0]);
-		AddOver(pasDest, psOut->uiCrossing, psOut->bBack);
-		sAt = pasDest->Tail()->sTo;
+		sAt = AddWayOver(pasDest, sAt, psOut->uiCrossing, psOut->bBack);
 	}
 	if (psOut->uiDoor != CITY_NONE)
 	{
-		AddLeg(pasDest, RL_Indoors, sAt, MakeCityPlace(mpcWays->GetDoor(psOut->uiDoor)->sInside, 0));
+		AddLeg(pasDest, RL_Indoors, sAt, GetInside(psOut->uiDoor));
 	}
 	AddStreet(pasDest, psOut->sStreet, psIn->sStreet);
 	if (psIn->uiDoor != CITY_NONE)
 	{
 		//Its crossing was found from the place to the street, and is gone over the other way.
-		sDoor = MakeCityPlace(mpcWays->GetDoor(psIn->uiDoor)->sInside, 0);
+		sDoor = GetInside(psIn->uiDoor);
 		if (psIn->uiCrossing != CITY_NONE)
 		{
-			AddLeg(pasDest, RL_Indoors, sDoor, masCrossings.Get(psIn->uiCrossing)->asPlaces[psIn->bBack ? 0 : 1]);
-			AddOver(pasDest, psIn->uiCrossing, !psIn->bBack);
-			sDoor = pasDest->Tail()->sTo;
+			sDoor = AddWayOver(pasDest, sDoor, psIn->uiCrossing, !psIn->bBack);
 		}
 		AddLeg(pasDest, RL_Indoors, sDoor, sTo);
 	}
