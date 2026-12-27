@@ -117,6 +117,7 @@ void				SetSpotNeed(SRoomSpot* psSpot, uint16 uiTask, uint8 uiNeed, uint8 uiAmou
 bool				IsTelevision(uint16 uiProp);
 bool				IsLarder(uint16 uiProp);
 bool				IsWorkedFromBehind(uint16 uiProp);
+bool				IsWorkedAt(uint16 uiProp);
 SInt32Vec3			GetOnThing(SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, int32 iAlong, int32 iOut, int32 iHigh);
 
 

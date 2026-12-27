@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropBoxes.h"
 #include "TableRows.h"
 #include "RoomFurnisher.h"
+#include "RoomSpots.h"
 
 
 #define HOME(e)				(1u << (e))
@@ -1220,6 +1221,10 @@ int32 GetBedPlaces(uint16 uiProp)
 //////////////////////////////////////////////////////////////////////////
 static bool IsUsed(uint16 uiProp)
 {
+	if (IsWorkedAt(uiProp))
+	{
+		return true;
+	}
 	if ((uiProp >= PR_RugStripes) && (uiProp <= PR_CellLampGreen))
 	{
 		return false;	//What fills rooms out.  Nothing's done with any of it.
@@ -1257,9 +1262,7 @@ static bool IsUsed(uint16 uiProp)
 	case PR_BoardTable + 1:
 	case PR_MeetingTable:
 	case PR_OperatorsConsole:
-	case PR_TestDesk:
 	case PR_Switchboard:
-	case PR_MicroficheReader:
 	case PR_CoatStand:
 	case PR_WallClock:
 	case PR_OverheadProjector:
@@ -1272,7 +1275,6 @@ static bool IsUsed(uint16 uiProp)
 	case PR_StockCrates:
 	case PR_SpeakerStack:
 	case PR_LightTower:
-	case PR_PatientMonitor:
 	case PR_ArmLamp:
 	case PR_ProjectionScreen:
 	case PR_PaperBoxes:
@@ -1280,35 +1282,14 @@ static bool IsUsed(uint16 uiProp)
 	case PR_LiftedFloor:
 	case PR_QueueRail:
 	case PR_TappedCables:
-	case PR_Transformer:
 	case PR_SteelDrums:
-	case PR_WrappedPallet:
-	case PR_SettlingTank:
-	case PR_DripStand:
 	case PR_WardScreen:
 	case PR_InterviewTable:
-	case PR_RadioConsole:
-	case PR_ControlDesk:
 	case PR_SchoolDesk:
-	case PR_PlayBlocks:
 	case PR_TyreStack:
-	case PR_AirCompressor:
 		return false;
 	}
 	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Someone stands behind it who serves those in front, so that both sides are
-// to be got to.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsCounter(uint16 uiProp)
-{
-	return (uiProp == PR_ServingCounter) || (uiProp == PR_NoodleCounter) || (uiProp == PR_BarCounter) || (uiProp == PR_TillCounter) || (uiProp == PR_BarredCounter) ||
-		(uiProp == PR_CoatCounter) || (uiProp == PR_PharmacyCounter) || (uiProp == PR_DeckBooth) || (uiProp == PR_DispatchDesk) || (uiProp == PR_ChargeDesk) || (uiProp == PR_NursesStation);
 }
 
 
@@ -2453,7 +2434,7 @@ bool CRoomFurnisher::IsThingReached(SFurnished* psThing)
 {
 	int32	iSide;
 
-	if (IsCounter(psThing->uiProp))
+	if (IsWorkedFromBehind(psThing->uiProp) && (psThing->uiProp != PR_BarberChair) && (psThing->uiProp != PR_SurgicalChair))	//Whoever's in a chair can be seen to from its side.
 	{
 		return IsSideReached(psThing, 0) && IsSideReached(psThing, 2);
 	}

@@ -235,6 +235,26 @@ bool IsWorkedFromBehind(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether whoever's at work has a place at it, which someone has to be able to get to.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsWorkedAt(uint16 uiProp)
+{
+	size	ui;
+
+	for (ui = 0; ui < NUM_ROWS(gasSpotKinds); ui++)
+	{
+		if ((gasSpotKinds[ui].uiProp == uiProp) && ((gasSpotKinds[ui].uiAt == PAT_Round) || (gasSpotKinds[ui].uiAt == PAT_Post)))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The three outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
