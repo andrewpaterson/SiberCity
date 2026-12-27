@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/PeoplePictures.h"
+#include "SiberCityLib/PersonClothes.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
@@ -29,6 +30,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 #define TEST_PEOPLE_PICTURES	"Output" _FS_ "People"
 #define TEST_PEOPLE				3000
+#define TEST_WARDROBES			600
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -260,6 +262,75 @@ void TestPersonWear(void)
 	AssertInt((int32)GetWearColour(&sWear, PS_Head, PT_Skin), (int32)GetWearColour(&sWear, PS_Legs, PT_Shin));
 	sWear.auiStyles[PS_Middle] = WM_CargoTrousers;
 	AssertInt((int32)GetWearColour(&sWear, PS_Middle, PT_Cloth), (int32)GetWearColour(&sWear, PS_Legs, PT_Shin));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What someone's seen in is what they have on of their own, all of it goes together, and a wardrobe without half of every
+// outfit keeps the rest of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWardrobes(void)
+{
+	Ptr<CItemStore>	pItems;
+	SPersonWear		sWear;
+	SPlace			sNowhere;
+	EPersonAge		eAge;
+	EPersonSlot		eSlot;
+	uint32			uiPerson;
+	uint32			uiWardrobe;
+	uint32			uiWorn;
+	uint32			uiItem;
+	uint32			uiNext;
+	int32			iDress;
+	int32			iWorn;
+	int32			iArmour;
+	int32			iWrong;
+	bool			bHalf;
+
+	sNowhere.Init(0, 0);
+	pItems = OPMalloc<CItemStore>(4, 4, 4);
+	iWorn = 0;
+	iArmour = 0;
+	iWrong = 0;
+	for (uiPerson = 0; uiPerson < TEST_WARDROBES; uiPerson++)
+	{
+		eAge = (EPersonAge)(uiPerson % AG_Max);
+		bHalf = uiPerson % 5 == 0;
+		MakePersonWear(&sWear, uiPerson, eAge, (uiPerson & 8) != 0);
+		uiWardrobe = pItems->AddHolder(sNowhere, 1, CLOTHES_ROOM);
+		uiWorn = pItems->AddHolder(sNowhere, 2, PS_Max);
+		FillWardrobe(&pItems, uiWardrobe, &sWear, uiPerson, eAge, PDR_Police);
+		for (uiItem = pItems->GetFirstHeld(uiWardrobe); bHalf && (uiItem != ITEM_NONE); uiItem = uiNext)
+		{
+			uiNext = pItems->GetNext(uiItem);
+			if (GetClothesSlot(pItems->GetKind(uiItem)) == PS_Middle)
+			{
+				pItems->Remove(uiItem);
+			}
+		}
+		for (iDress = PDR_Street; iDress <= PDR_Home; iDress++)
+		{
+			DressFromWardrobe(&pItems, uiWardrobe, uiWorn, &sWear, uiPerson, eAge, (uint8)iDress, uiPerson * 7919u + (uint32)iDress);
+			for (uiItem = pItems->GetFirstHeld(uiWorn); uiItem != ITEM_NONE; uiItem = pItems->GetNext(uiItem))
+			{
+				eSlot = GetClothesSlot(pItems->GetKind(uiItem));
+				iWrong += (bHalf || (sWear.auiStyles[eSlot] != GetClothesStyle(pItems->GetKind(uiItem)))) ? 1 : 0;
+				iWorn++;
+			}
+			iWrong += IsWearRight(&sWear) ? 0 : 1;
+			if (sWear.auiStyles[PS_Top] == WT_Armour)
+			{
+				iArmour++;
+				iWrong += (sWear.auiCloths[PS_Head] == sWear.auiCloths[PS_Top]) ? 0 : 1;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iWorn > TEST_WARDROBES * 3);
+	AssertTrue(iArmour > 0);
+	pItems = NULL;
 }
 
 
@@ -773,6 +844,7 @@ void TestPeoplePictures(void)
 	TestPartPixels();
 	TestPersonParts();
 	TestPersonWear();
+	TestWardrobes();
 	TestPersonPoses();
 	TestPersonThings();
 	TestPaintingTables();
