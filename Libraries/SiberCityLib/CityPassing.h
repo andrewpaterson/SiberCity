@@ -191,12 +191,15 @@ protected:
 };
 
 
-int32	GetWalkFar(SInt32Vec3 sOne, SInt32Vec3 sOther);
-int32	GetPassFar(SInt32Vec3 sOne, SInt32Vec3 sOther);
-int32	GetPassLane(SInt32Vec2 sAside, SInt32Vec2 sLeft);
-int32	GetPassAside(int32 iLane, int32 iLeft, int32 iRight);
-int32	GetPassOver(int32 iPace, bool bStands);
-int32	GetPassTo(SPassing* psPassing, int32 iLane, int32 iLeft, int32 iRight, int32 iRoad);
+int32		GetWalkFar(SInt32Vec3 sOne, SInt32Vec3 sOther);
+int32		GetPassFar(SInt32Vec3 sOne, SInt32Vec3 sOther);
+SInt32Vec2	GetPassLeft(SInt32Vec3 sFrom, SInt32Vec3 sTo);
+SInt32Vec2	GetPassOffset(SInt32Vec2 sLeft, int32 iLane);
+SInt32Vec3	GetPassBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iLane);
+int32		GetPassLane(SInt32Vec2 sAside, SInt32Vec2 sLeft);
+int32		GetPassAside(int32 iLane, int32 iLeft, int32 iRight);
+int32		GetPassOver(int32 iPace, bool bStands);
+int32		GetPassTo(SPassing* psPassing, int32 iLane, int32 iLeft, int32 iRight, int32 iRoad);
 
 
 #endif // __CITY_PASSING_H__

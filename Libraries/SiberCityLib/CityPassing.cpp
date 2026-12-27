@@ -135,6 +135,22 @@ int32 GetPassFar(SInt32Vec3 sOne, SInt32Vec3 sOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// To the left of the line from one place to another, 256 long, and how far it is to iLane that way.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 GetPassLeft(SInt32Vec3 sFrom, SInt32Vec3 sTo)
+{
+	int32	iLong;
+
+	iLong = Greater(GetLong(sTo.x - sFrom.x, sTo.y - sFrom.y), 1);
+	return SInt32Vec2((sTo.y - sFrom.y) * 256 / iLong, (sFrom.x - sTo.x) * 256 / iLong);
+}
+SInt32Vec2 GetPassOffset(SInt32Vec2 sLeft, int32 iLane) { return SInt32Vec2(sLeft.x * iLane / 256, sLeft.y * iLane / 256); }
+SInt32Vec3 GetPassBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iLane) { return SInt32Vec3(sPlace.x + sLeft.x * iLane / 256, sPlace.y + sLeft.y * iLane / 256, sPlace.z); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How much of sAside is to the left.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -303,7 +319,6 @@ void CCityPassing::FindAhead(SPassed* psPassed, SInt32Vec3 sLine, CArrayTemplate
 	SInt32Vec2	sLeft;
 	int32		iGo;
 	int32		iFar;
-	int32		iLong;
 	int32		i;
 
 	sLeft.Init(0, 0);
@@ -313,11 +328,10 @@ void CCityPassing::FindAhead(SPassed* psPassed, SInt32Vec3 sLine, CArrayTemplate
 		for (; uiRoom < pasRoom->NumElements(); uiRoom++)
 		{
 			sTo = pasRoom->Get(uiRoom)->sPlace;
-			iFar = Greater(abs(sTo.x - sLine.x), abs(sTo.y - sLine.y));
+			iFar = GetWalkFar(sTo, sLine);
 			if (iFar > 0)
 			{
-				iLong = GetLong(sTo.x - sLine.x, sTo.y - sLine.y);
-				sLeft.Init((sTo.y - sLine.y) * 256 / iLong, (sLine.x - sTo.x) * 256 / iLong);
+				sLeft = GetPassLeft(sLine, sTo);
 			}
 			if (iFar > iGo)
 			{

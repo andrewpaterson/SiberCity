@@ -91,6 +91,10 @@ protected:
 
 
 SInt32Vec3	GetFineMiddle(SInt32Vec2 sFine, int32 iHigh);
+SInt32Vec2	GetWalkFine(SInt32Vec3 sPlace);
+SInt32Vec2	GetWalkCell(SInt32Vec3 sPlace);
+SInt32Vec2	GetFlat(SInt32Vec3 sPlace);
+int32		GetLongerWay(SInt32Vec2 sOne, SInt32Vec2 sOther);
 
 
 #endif // __FOOT_PATHS_H__

@@ -248,7 +248,7 @@ SInt32Vec2 CCityRides::GetPlatformCell(SRideStop* psStop, int32 iAcross, int32 i
 	SInt32Vec3	sPlace;
 
 	sPlace = GetPlatformPlace(psStop, iAcross * PATTERN_SIZE + PATTERN_SIZE / 2, iAlong * PATTERN_SIZE + PATTERN_SIZE / 2);
-	return SInt32Vec2(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL);
+	return GetWalkCell(sPlace);
 }
 
 

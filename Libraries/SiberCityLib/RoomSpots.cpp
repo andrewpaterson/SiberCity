@@ -431,7 +431,7 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 		iAlong = (iPlaces > 1) ? (i * 2 + 1 - iPlaces) * (int32)psKind->uiApart : 0;
 		//In front of it, but beside a bed.
 		sNear = GetOnThing(sCorner, sSize, uiTurn, iAlong, (sSpot.uiUse == SU_Lie) ? 0 : ((sSpot.uiUse == SU_Behind) ? -6 : iDeep * 4 + 6), 0);
-		if (!mcFloor.FindStand(SInt32Vec2(sNear.x / WALK_UNITS, sNear.y / WALK_UNITS), &sStand, true))
+		if (!mcFloor.FindStand(GetWalkFine(sNear), &sStand, true))
 		{
 			return;
 		}

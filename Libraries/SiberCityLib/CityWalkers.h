@@ -201,6 +201,9 @@ protected:
 	int32			GetPaceAlone(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);
 	bool			IsThere(SCityWalker* psWalker);
+	bool			IsLineInRoad(SCityWalker* psWalker);
+	SPlace			GetLinePlace(SCityWalker* psWalker);
+	bool			IsCellShown(SInt32Vec2 sCell);
 	bool			IsGoingOn(SCityWalker* psWalker);
 	bool			IsOnPlatform(SCityWalker* psWalker);
 	SRouteLeg*		GetLeg(SCityWalker* psWalker);
@@ -263,6 +266,7 @@ protected:
 	void			Meet(SCityWalker* psWalker);
 	void			Block(uint16 uiWho, uint16 uiOther);
 	bool			FindRefuge(SCityWalker* psWalker, SCityWalker* psOther, SRefuge* psDest);
+	bool			FindRefugeBeside(SInt32Vec3 sAt, SInt32Vec2 sLeft, SWayRoom* psRoom, SCityWalker* psOther, int16* piLane);
 	bool			TakeRefuge(SCityWalker* psWalker, SCityWalker* psOther);
 	bool			IsRefuge(SInt32Vec3 sPlace, SCityWalker* psOther);
 	void			GoBack(SCityWalker* psWalker);

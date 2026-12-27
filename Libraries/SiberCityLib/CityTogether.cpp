@@ -90,7 +90,7 @@ void CCityBehaviour::ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNe
 	}
 	psWalker = mcWalkers.Get(uiWho);
 	psOther = mcWalkers.Get(uiOther);
-	iFar = Greater(abs(psWalker->sPlace.x - psOther->sPlace.x), abs(psWalker->sPlace.y - psOther->sPlace.y));
+	iFar = GetWalkFar(psWalker->sPlace, psOther->sPlace);
 	if ((psWalker->iStorey == psOther->iStorey) && (iFar < *piNearest))
 	{
 		*piNearest = iFar;

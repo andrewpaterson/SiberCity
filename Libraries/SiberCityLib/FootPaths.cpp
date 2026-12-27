@@ -468,7 +468,7 @@ bool CFootPaths::IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	int32		iSteps;
 	int32		i;
 
-	iSteps = Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y));
+	iSteps = GetLongerWay(sTo, sFrom);
 	for (i = 1; i < iSteps; i++)
 	{
 		sCell.Init(sFrom.x + (sTo.x - sFrom.x) * i / iSteps, sFrom.y + (sTo.y - sFrom.y) * i / iSteps);
@@ -845,7 +845,7 @@ bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	asLast[0].Init(-1, -1);
 	asLast[1].Init(-1, -1);
 	bAcross = abs(sTo.x - sFrom.x) >= abs(sTo.y - sFrom.y);
-	iSteps = Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y)) * 2;
+	iSteps = GetLongerWay(sTo, sFrom) * 2;
 	for (i = 1; i <= iSteps; i++)
 	{
 		sAt.Init(sFrom.x * WALK_UNITS + WALK_UNITS / 2 + (sTo.x - sFrom.x) * WALK_UNITS * i / iSteps, sFrom.y * WALK_UNITS + WALK_UNITS / 2 + (sTo.y - sFrom.y) * WALK_UNITS * i / iSteps);
@@ -873,4 +873,22 @@ bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec3 GetFineMiddle(SInt32Vec2 sFine, int32 iHigh) { return SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, iHigh); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The fine cell and the game cell that a place in WALK_UNITS is in, and the place without how high it is.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 GetWalkFine(SInt32Vec3 sPlace) { return SInt32Vec2(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS); }
+SInt32Vec2 GetWalkCell(SInt32Vec3 sPlace) { return SInt32Vec2(sPlace.x / (WALK_UNITS * PATTERN_SIZE), sPlace.y / (WALK_UNITS * PATTERN_SIZE)); }
+SInt32Vec2 GetFlat(SInt32Vec3 sPlace) { return SInt32Vec2(sPlace.x, sPlace.y); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The bigger of how far apart they are along x and along y.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetLongerWay(SInt32Vec2 sOne, SInt32Vec2 sOther) { return Greater(abs(sOne.x - sOther.x), abs(sOne.y - sOther.y)); }
 

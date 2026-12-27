@@ -1146,7 +1146,7 @@ bool CCityTraffic::WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec
 	{
 		iTurns = psVehicle->bCrossing ? 0 : Greater(masLanes.Get(psVehicle->uiLane)->iLength - psVehicle->iAlong, 0);
 	}
-	iFar = Greater(Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y)), 1);
+	iFar = Greater(GetLongerWay(sTo, sFrom), 1);
 	iTicks = iFar / Greater(iPace, 1) + PEOPLE_LOOK_TICKS;
 	iStops = INT32_MAX;
 	iMost = 0;

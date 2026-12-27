@@ -144,7 +144,7 @@ static SPlace GetSightPlace(CCityBehaviour* pcPeople, uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = pcPeople->GetWalkers()->Get(uiWho);
-	return (psWalker->uiLeg == WK_AtStop) ? MakeCityPlace(SInt32Vec2(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS), 0) : pcPeople->GetPlace(uiWho);
+	return (psWalker->uiLeg == WK_AtStop) ? MakeCityPlace(GetWalkFine(psWalker->sPlace), 0) : pcPeople->GetPlace(uiWho);
 }
 
 

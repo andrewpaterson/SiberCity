@@ -107,7 +107,7 @@ void CCityBehaviour::CountPassing(void)
 		if (IsInStreet(uiWho))
 		{
 			psWalker = mcWalkers.Get(uiWho);
-			mcLayers.AddPerson(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL), IsOnBeat(uiWho));
+			mcLayers.AddPerson(GetWalkCell(psWalker->sPlace), IsOnBeat(uiWho));
 		}
 	}
 	for (ui = 0; (msParts.pcTraffic != NULL) && (ui < msParts.pcTraffic->NumVehicles()); ui++)
@@ -115,7 +115,7 @@ void CCityBehaviour::CountPassing(void)
 		psVehicle = msParts.pcTraffic->GetVehicle(ui);
 		if (psVehicle->uiLane != CITY_NONE)
 		{
-			mcLayers.AddVehicle(SInt32Vec2(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL));
+			mcLayers.AddVehicle(GetWalkCell(psVehicle->sPlace));
 		}
 	}
 }
@@ -197,7 +197,7 @@ uint8 CCityBehaviour::GetPlaceSafety(uint16 uiWho)
 		return (uint8)(NEED_MET - uiFear);
 	}
 	psWalker = mcWalkers.Get(uiWho);
-	return LowerNeed(mcLayers.GetSafety(SInt32Vec2(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL), IsDark()), uiFear);
+	return LowerNeed(mcLayers.GetSafety(GetWalkCell(psWalker->sPlace), IsDark()), uiFear);
 }
 
 

@@ -124,7 +124,7 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 	{
 		iAlong = (i * 2 + 1 - (int32)psKind->uiPlaces) * (int32)psKind->uiApart;
 		sNear = GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, iDeep * 4 + 2, 0);
-		if (FindStand(SInt32Vec2(sNear.x / WALK_UNITS, sNear.y / WALK_UNITS), GetOppositeSide(eBack), &sStand))
+		if (FindStand(GetWalkFine(sNear), GetOppositeSide(eBack), &sStand))
 		{
 			sSpot.uiPlace = (uint8)i;
 			sSpot.sPlace = MakeCityPlace(sStand, 0);
