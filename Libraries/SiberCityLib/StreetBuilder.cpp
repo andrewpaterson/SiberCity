@@ -601,6 +601,26 @@ void CStreetBuilder::GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDe
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many game cells of pavement there are behind the one at the kerb.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CStreetBuilder::GetPavementDepth(int32 x, int32 y, ECitySide eKerb)
+{
+	SInt32Vec2	sBack;
+	int32		iDepth;
+
+	sBack = GetSideStep(GetOppositeSide(eKerb));
+	iDepth = 0;
+	while (mpcLayout->GetGround(x + (iDepth + 1) * sBack.x, y + (iDepth + 1) * sBack.y) == CG_Pavement)
+	{
+		iDepth++;
+	}
+	return iDepth;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether an alley meets the pavement behind this kerb.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -610,7 +630,7 @@ bool CStreetBuilder::IsAlleyBehind(int32 x, int32 y, ECitySide eKerb)
 	int32		i;
 
 	sStep = GetSideStep(eKerb);
-	for (i = 1; mpcLayout->GetGround(x - i * sStep.x, y - i * sStep.y) == CG_Pavement; i++);
+	i = GetPavementDepth(x, y, eKerb) + 1;
 	return mpcLayout->GetGround(x - i * sStep.x, y - i * sStep.y) == CG_Alley;
 }
 
@@ -627,7 +647,7 @@ ECityDistrict CStreetBuilder::GetDistrictBehind(int32 x, int32 y, ECitySide eKer
 	int32		i;
 
 	sStep = GetSideStep(eKerb);
-	for (i = 1; mpcLayout->GetGround(x - i * sStep.x, y - i * sStep.y) == CG_Pavement; i++);
+	i = GetPavementDepth(x, y, eKerb) + 1;
 	return mpcLayout->GetDistrictAt(x - i * sStep.x, y - i * sStep.y, CD_LightHousing);
 }
 

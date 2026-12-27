@@ -322,7 +322,7 @@ bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
 	eKerb = GetSideAfter(eSide);
 	sStep = GetSideStep(eSide);
 	sLeft = GetSideStep(GetOppositeSide(eKerb));
-	for (iInland = 0; mpcLayout->GetGround(sCell.x + (iInland + 1) * sLeft.x, sCell.y + (iInland + 1) * sLeft.y) == CG_Pavement; iInland++);
+	iInland = mpcStreets->GetPavementDepth(sCell.x, sCell.y, eKerb);
 	for (iPass = 0; iPass < 2; iPass++)
 	{
 		//Its place is its north west game cell's, and it's two long.
@@ -371,8 +371,8 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 	}
 
 	sStep = GetSideStep(GetOppositeSide(eKerb));
-	for (iInland = 0; mpcLayout->GetGround(x + (iInland + 1) * sStep.x, y + (iInland + 1) * sStep.y) == CG_Pavement; iInland++);
-	eDistrict = mpcLayout->GetDistrictAt(x + (iInland + 1) * sStep.x, y + (iInland + 1) * sStep.y, CD_LightHousing);
+	iInland = mpcStreets->GetPavementDepth(x, y, eKerb);
+	eDistrict = mpcStreets->GetDistrictBehind(x, y, eKerb);
 	if (GetChance(x, y, CH_Pavement) >= gaiPavementChances[eDistrict])
 	{
 		return;

@@ -100,6 +100,8 @@ public:
 	void	Build(void);
 	void	GetFeatures(int32 x, int32 y, SStreetFeatures* psDest);
 	void	Park(CBusLines* pcBuses);
+	int32	GetPavementDepth(int32 x, int32 y, ECitySide eKerb);
+	ECityDistrict	GetDistrictBehind(int32 x, int32 y, ECitySide eKerb);
 	bool	IsParking(int32 x, int32 y, ECitySide eKerb);
 	uint8	GetParkedKind(int32 x, int32 y, ECitySide eKerb);
 
@@ -110,7 +112,6 @@ protected:
 	void	PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFeatures* psDest);
 	bool	IsRoadway(int32 x, int32 y);
 	bool	IsAlleyBehind(int32 x, int32 y, ECitySide eKerb);
-	ECityDistrict	GetDistrictBehind(int32 x, int32 y, ECitySide eKerb);
 };
 
 
