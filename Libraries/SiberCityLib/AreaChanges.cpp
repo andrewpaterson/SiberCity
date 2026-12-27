@@ -29,12 +29,25 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define NEON_BOUT			44
 #define NEON_LETTER_TICKS	14		//For each part of a sign to come on after the one before it.
 #define NEON_LETTER_ROUND	220
+#define NEON_LETTER_BLINK	8		//At the end of a round it goes out and on again, for this long each, and
+#define NEON_LETTER_BLINKS	32		//for this long in all.
 #define SHOP_ROUND			400
 #define SHOP_TICKS			9
 #define BEACON_ROUND		36
 #define BEACON_ON			12
 #define SCREEN_TICKS		7
 #define SHOW_BETWEEN		4		//Ticks that a big screen has none of its pictures.
+
+
+//What's alike doesn't all behave alike: which of these sorts something is says whether it changes, and those below
+//CHANGE_SORTS that no line speaks of never do.
+#define CHANGE_SORTS		12
+#define WINDOWS_USED		5		//Somebody's in and out of the first of them: the first for 2 tenths of the time and each after for one more.
+#define SHOPS_FAILING		1		//The first has a tube that's going, and
+#define SHOPS_SHOWING		5		//the others up to here have something on their screens.
+#define FANS_TURNING		9
+#define NEON_FLICKERING		5
+#define NEON_LETTERED		8		//The parts of those from there to here come on one after another.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -154,8 +167,77 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which frame it's on.  A window's lit by who's behind it.  What else is
-// alike doesn't all behave alike: most signs never change.
+// How far something is from the others like it, in ticks, and which of the sorts it is.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetLate(uint32 uiOwn) { return (int32)((uiOwn >> 8) & 0xffff); }
+static int32 GetSort(uint32 uiOwn) { return (int32)(uiOwn % CHANGE_SORTS); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that nobody's known to be behind: it's used, or it never changes.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetWindowFrame(uint32 uiOwn, int32 iTick)
+{
+	int32	iRound;
+	int32	iAt;
+
+	iRound = WINDOW_ROUND + (int32)((uiOwn >> 4) % (3 * WINDOW_ROUND));
+	iAt = (iTick + GetLate(uiOwn)) % iRound;
+	return ((GetSort(uiOwn) < WINDOWS_USED) && (iAt < iRound * (2 + GetSort(uiOwn)) / 10)) ? 1 : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A shop that's lit.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetShopFrame(uint32 uiOwn, int32 iTick)
+{
+	int32	iAt;
+
+	if (GetSort(uiOwn) < SHOPS_FAILING)
+	{
+		iAt = (iTick + GetLate(uiOwn)) % (SHOP_ROUND + (int32)((uiOwn >> 5) % SHOP_ROUND));
+		return (iAt < NEON_BOUT) ? (int32)(MixNumber(uiOwn + (uint32)(iAt / 2)) & 1) * 2 : 0;
+	}
+	return ((GetSort(uiOwn) < SHOPS_SHOWING) && (MixNumber(uiOwn + (uint32)(iTick / SHOP_TICKS)) % 3 == 0)) ? 1 : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetNeonFrame(uint32 uiOwn, int32 iTick)
+{
+	int32	iAt;
+
+	if (GetSort(uiOwn) < NEON_FLICKERING)
+	{
+		iAt = (iTick + GetLate(uiOwn)) % (NEON_ROUND + (int32)((uiOwn >> 5) % NEON_ROUND));
+		return (iAt < NEON_BOUT) ? (int32)(MixNumber(uiOwn + (uint32)(iAt / 3)) & 1) : 0;
+	}
+	if (GetSort(uiOwn) < NEON_LETTERED)
+	{
+		iAt = (iTick + GetLate(uiOwn)) % NEON_LETTER_ROUND;
+		if (iAt < NEON_LETTERS * NEON_LETTER_TICKS)
+		{
+			return 1 + iAt / NEON_LETTER_TICKS;
+		}
+		return ((iAt >= NEON_LETTER_ROUND - NEON_LETTER_BLINKS) && (((iAt / NEON_LETTER_BLINK) & 1) != 0)) ? 1 : 0;
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which frame it's on.  A window or a shop is lit by who's behind it.  What else is alike doesn't all behave alike: most signs
+// never change.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick)
@@ -163,15 +245,10 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 	ETrafficLight		eLight;
 	SChangingPicture*	psPicture;
 	uint32				uiOwn;
-	int32				iSort;
-	int32				iLate;		//How far it is from the others like it.
-	int32				iRound;
 	int32				iAt;
 
 	psPicture = GetPicture(psChange);
 	uiOwn = psChange->uiOwn;
-	iSort = (int32)(uiOwn % 12);
-	iLate = (int32)((uiOwn >> 8) & 0xffff);
 	switch (psPicture->eChange)
 	{
 	case PC_Window:
@@ -179,48 +256,23 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		{
 			return (pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) == psPicture->bDark) ? 1 : 0;
 		}
-		if (psPicture->bDark)
-		{
-			return 0;
-		}
-		iRound = WINDOW_ROUND + (int32)((uiOwn >> 4) % (3 * WINDOW_ROUND));
-		iAt = (iTick + iLate) % iRound;
-		return ((iSort < 5) && (iAt < iRound * (2 + iSort) / 10)) ? 1 : 0;
+		return psPicture->bDark ? 0 : GetWindowFrame(uiOwn, iTick);
 
 	case PC_Shop:
 		if ((psChange->uiRoom != CITY_NONE) ? !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) : psPicture->bDark)
 		{
 			return psPicture->iFrames - 1;
 		}
-		if (iSort == 0)
-		{
-			iAt = (iTick + iLate) % (SHOP_ROUND + (int32)((uiOwn >> 5) % SHOP_ROUND));
-			return (iAt < NEON_BOUT) ? (int32)(MixNumber(uiOwn + (uint32)(iAt / 2)) & 1) * 2 : 0;	//A tube that's going.
-		}
-		return ((iSort < 5) && (MixNumber(uiOwn + (uint32)(iTick / SHOP_TICKS)) % 3 == 0)) ? 1 : 0;	//Something's on its screens.
+		return GetShopFrame(uiOwn, iTick);
 
 	case PC_Fan:
-		return (iSort < 9) ? (iTick / (1 + iSort % 2) + iLate) % psPicture->iFrames : 0;
+		return (GetSort(uiOwn) < FANS_TURNING) ? (iTick / (1 + GetSort(uiOwn) % 2) + GetLate(uiOwn)) % psPicture->iFrames : 0;
 
 	case PC_Neon:
-		if (iSort < 5)
-		{
-			iAt = (iTick + iLate) % (NEON_ROUND + (int32)((uiOwn >> 5) % NEON_ROUND));
-			return (iAt < NEON_BOUT) ? (int32)(MixNumber(uiOwn + (uint32)(iAt / 3)) & 1) : 0;
-		}
-		if (iSort < 8)
-		{
-			iAt = (iTick + iLate) % NEON_LETTER_ROUND;
-			if (iAt < NEON_LETTERS * NEON_LETTER_TICKS)
-			{
-				return 1 + iAt / NEON_LETTER_TICKS;
-			}
-			return ((iAt >= NEON_LETTER_ROUND - 32) && ((iAt / 8) & 1)) ? 1 : 0;
-		}
-		return 0;
+		return GetNeonFrame(uiOwn, iTick);
 
 	case PC_Screen:
-		return 1 + (iTick / SCREEN_TICKS + iLate) % SCREEN_FRAMES;
+		return 1 + (iTick / SCREEN_TICKS + GetLate(uiOwn)) % SCREEN_FRAMES;
 
 	case PC_Show:
 		//Both its halves are alike.
@@ -228,7 +280,7 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		return ((iAt % SHOW_TICKS) < SHOW_BETWEEN) ? SCREEN_SHOWS : (iAt / SHOW_TICKS) % SCREEN_SHOWS;
 
 	case PC_Beacon:
-		return ((iTick + iLate) % BEACON_ROUND < BEACON_ON) ? 0 : 1;
+		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;
 
 	case PC_TrafficLight:
 		//What's seen of one is what those who are going north see.
