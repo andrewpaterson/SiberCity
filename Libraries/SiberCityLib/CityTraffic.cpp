@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundMaker.h"
 #include "LinePlanner.h"
 #include "VehicleColours.h"
+#include "CityChance.h"
 #include "CityTraffic.h"
 
 
@@ -1433,6 +1434,22 @@ uint16 CCityTraffic::PickSlip(uint16 uiLane, int32 iAlong)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How often what comes into the city comes by a lane.  0 if it isn't from
+// outside.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetWayInWeight(const STrafficLane* psLane)
+{
+	if ((psLane->uiFrom != CITY_NONE) || (psLane->uiRoad == TR_SlipDown))
+	{
+		return 0;
+	}
+	return (psLane->uiRoad == TR_Motorway) ? 20 : ((psLane->uiKind == CG_Arterial) ? 8 : 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // By one of the ways into the city, mostly the main roads', if there's
 // room there now.
 //
@@ -1442,41 +1459,28 @@ void CCityTraffic::ComeIn(SCityVehicle* psVehicle)
 	STrafficLane*	psLane;
 	int32			iTotal;
 	int32			iPicked;
-	int32			iWeight;
-	int32			iPass;
 	size			ui;
 
 	iTotal = 0;
-	iPicked = 0;
-	for (iPass = 0; iPass < 2; iPass++)
+	for (ui = 0; ui < masLanes.NumElements(); ui++)
 	{
-		for (ui = 0; ui < masLanes.NumElements(); ui++)
-		{
-			psLane = masLanes.Get(ui);
-			iWeight = ((psLane->uiFrom != CITY_NONE) || (psLane->uiRoad == TR_SlipDown)) ? 0 : ((psLane->uiRoad == TR_Motorway) ? 20 : ((psLane->uiKind == CG_Arterial) ? 8 : 1));
-			if (iPass == 0)
-			{
-				iTotal += iWeight;
-			}
-			else if (iPicked < iWeight)
-			{
-				if (HasRoom((uint16)ui, gasVehicleKinds[psVehicle->uiKind].iLength))
-				{
-					AddVehicle(psVehicle, (uint16)ui, -gasVehicleKinds[psVehicle->uiKind].iLength / 2);
-					psVehicle->iSpeed = (psLane->uiRoad == TR_Motorway) ? GetLaneSpeed(psLane) * 3 / 4 : TRAFFIC_STREET_SPEED / 2;
-				}
-				return;
-			}
-			else
-			{
-				iPicked -= iWeight;
-			}
-		}
-		if (iTotal == 0)
-		{
-			return;
-		}
-		iPicked = (iPass == 0) ? mcRandom.Next(0, iTotal - 1) : 0;
+		iTotal += GetWayInWeight(masLanes.Get(ui));
+	}
+	if (iTotal == 0)
+	{
+		return;
+	}
+
+	iPicked = mcRandom.Next(0, iTotal - 1);
+	for (ui = 0; iPicked >= GetWayInWeight(masLanes.Get(ui)); ui++)
+	{
+		iPicked -= GetWayInWeight(masLanes.Get(ui));
+	}
+	if (HasRoom((uint16)ui, gasVehicleKinds[psVehicle->uiKind].iLength))
+	{
+		psLane = masLanes.Get(ui);
+		AddVehicle(psVehicle, (uint16)ui, -gasVehicleKinds[psVehicle->uiKind].iLength / 2);
+		psVehicle->iSpeed = (psLane->uiRoad == TR_Motorway) ? GetLaneSpeed(psLane) * 3 / 4 : TRAFFIC_STREET_SPEED / 2;
 	}
 }
 
@@ -1523,7 +1527,6 @@ void CCityTraffic::PickNext(SCityVehicle* psVehicle)
 	int32				iTurn;		//1 is right, 3 left.
 	int32				iSide;
 	int32				iTotal;
-	int32				iPicked;
 	bool				bMain;
 
 	psLane = masLanes.Get(psVehicle->uiLane);
@@ -1563,11 +1566,7 @@ void CCityTraffic::PickNext(SCityVehicle* psVehicle)
 		return;		//A road with no way on but back: none is laid out so.
 	}
 
-	iPicked = mcRandom.Next(0, iTotal - 1);
-	for (iSide = 0; iPicked >= aiWeights[iSide]; iSide++)
-	{
-		iPicked -= aiWeights[iSide];
-	}
+	iSide = (int32)PickWeighted(aiWeights, CS_Max, mcRandom.Next(0, iTotal - 1));
 	iTurn = (iSide - psLane->uiSide + 4) & 3;
 	psVehicle->uiNext = psJunction->aauiOut[iSide][0];
 	if (psJunction->aauiOut[iSide][1] != CITY_NONE)

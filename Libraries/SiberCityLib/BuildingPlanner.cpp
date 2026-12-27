@@ -192,35 +192,27 @@ void CBuildingPlanner::Plan(size uiLot)
 //////////////////////////////////////////////////////////////////////////
 EBuildingKind CBuildingPlanner::PickKind(size uiLot)
 {
-	int32	iKind;
-	int32	iTry;
-	int32	iSum;
-	int32	iPick;
+	EBuildingKind	eKind;
+	int32			aiWeights[BK_Max];
+	int32			iAll;
+	int32			iKind;
+	int32			iTry;
 
-	iSum = 0;
 	for (iKind = 0; iKind < BK_Max; iKind++)
 	{
-		iSum += CanBe((EBuildingKind)iKind) ? gasBuildingKinds[iKind].aiWeights[mpsLot->eUse] : 0;
+		aiWeights[iKind] = CanBe((EBuildingKind)iKind) ? gasBuildingKinds[iKind].aiWeights[mpsLot->eUse] : 0;
 	}
-
-	iKind = BK_Block;
-	for (iTry = 0; (iTry < KIND_TRIES) && (iSum > 0); iTry++)
+	iAll = SumWeights(aiWeights, BK_Max);
+	eKind = BK_Block;
+	for (iTry = 0; (iTry < KIND_TRIES) && (iAll > 0); iTry++)
 	{
-		iPick = mcRandom.Next(0, iSum - 1);
-		for (iKind = 0; iKind < BK_Max - 1; iKind++)
-		{
-			iPick -= CanBe((EBuildingKind)iKind) ? gasBuildingKinds[iKind].aiWeights[mpsLot->eUse] : 0;
-			if (iPick < 0)
-			{
-				break;
-			}
-		}
-		if (!HasNeighbourLike(uiLot, (EBuildingKind)iKind))
+		eKind = (EBuildingKind)PickWeighted(aiWeights, BK_Max, mcRandom.Next(0, iAll - 1));
+		if (!HasNeighbourLike(uiLot, eKind))
 		{
 			break;
 		}
 	}
-	return (EBuildingKind)iKind;
+	return eKind;
 }
 
 

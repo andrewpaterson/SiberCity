@@ -44,34 +44,55 @@ int32 GetChance(int32 x, int32 y, int32 iWhat)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which of uiCount weights iChance falls to, each uiStride bytes after the
-// one before it, so that they may be a field of a table's rows.  iChance may
-// be anything from 0 up.  uiCount if they're all 0.
+// All of uiCount weights added up, each uiStride bytes after the one before
+// it, so that they may be a field of a table's rows.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 SumWeights(const int32* piWeight, size uiStride, size uiCount)
+{
+	size	ui;
+	int32	iAll;
+
+	iAll = 0;
+	for (ui = 0; ui < uiCount; ui++)
+	{
+		iAll += *piWeight;
+		piWeight = (const int32*)RemapSinglePointer(piWeight, uiStride);
+	}
+	return iAll;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of the weights iChance falls to.  It may be anything from 0 up.
+// uiCount if they're all 0.
 //
 //////////////////////////////////////////////////////////////////////////
 size PickWeighted(const int32* piWeight, size uiStride, size uiCount, int32 iChance)
 {
-	const int32*	pi;
-	size			ui;
-	int32			iAll;
+	size	ui;
+	int32	iAll;
 
-	iAll = 0;
-	pi = piWeight;
-	for (ui = 0; ui < uiCount; ui++)
-	{
-		iAll += *pi;
-		pi = (const int32*)RemapSinglePointer(pi, uiStride);
-	}
+	iAll = SumWeights(piWeight, uiStride, uiCount);
 	if (iAll == 0)
 	{
 		return uiCount;
 	}
 	iChance %= iAll;
-	pi = piWeight;
-	for (ui = 0; iChance >= *pi; ui++)
+	for (ui = 0; iChance >= *piWeight; ui++)
 	{
-		iChance -= *pi;
-		pi = (const int32*)RemapSinglePointer(pi, uiStride);
+		iChance -= *piWeight;
+		piWeight = (const int32*)RemapSinglePointer(piWeight, uiStride);
 	}
 	return ui;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same of an array that's nothing but weights.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 SumWeights(const int32* paiWeights, size uiCount) { return SumWeights(paiWeights, sizeof(int32), uiCount); }
+size PickWeighted(const int32* paiWeights, size uiCount, int32 iChance) { return PickWeighted(paiWeights, sizeof(int32), uiCount, iChance); }

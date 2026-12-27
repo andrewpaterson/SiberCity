@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/BinaryHeap.h"
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/UnionFind.h"
+#include "CityChance.h"
 #include "CityPlanner.h"
 
 
@@ -905,29 +906,19 @@ int32 CCityPlanner::PickIndustryBlock(int32 iApart)
 	SLayoutBlock*			psBlock;
 	int32					iWeight;
 	int32					iTotal;
-	int32					iPicked;
 	int32					i;
 
 	aiWeights.Init();
-	iTotal = 0;
 	for (i = 0; i < (int32)mpcLayout->GetBlocks()->NumElements(); i++)
 	{
 		psBlock = mpcLayout->GetBlocks()->Get(i);
 		iWeight = GetDepthWeight(CD_Industry, GetDepthPercent(&psBlock->cRect));
 		iWeight = ((psBlock->eDistrict != CD_Max) || (psBlock->eLine != LK_None) || IsNearIndustry(&psBlock->cRect, iApart)) ? 0 : iWeight;
 		aiWeights.Add(&iWeight);
-		iTotal += iWeight;
 	}
 
-	i = -1;
-	if (iTotal > 0)
-	{
-		iPicked = mcRandom.Next(0, iTotal - 1);
-		for (i = 0; iPicked >= *aiWeights.Get(i); i++)
-		{
-			iPicked -= *aiWeights.Get(i);
-		}
-	}
+	iTotal = SumWeights(aiWeights.GetData(), aiWeights.NumElements());
+	i = (iTotal > 0) ? (int32)PickWeighted(aiWeights.GetData(), aiWeights.NumElements(), mcRandom.Next(0, iTotal - 1)) : -1;
 	aiWeights.Kill();
 	return i;
 }
@@ -1049,7 +1040,7 @@ void CCityPlanner::PickDistrict(size uiBlock)
 		aiWeights[iKind]++;
 		iTotal += aiWeights[iKind];
 	}
-	iPicked = iTotal * mcRandom.Next(0, 9999) / 10000;
+	iPicked = iTotal * mcRandom.Next(0, 9999) / 10000;		//They're too large to be PickWeighted's.
 	for (iKind = 0; iPicked >= aiWeights[iKind]; iKind++)
 	{
 		iPicked -= aiWeights[iKind];
@@ -1190,26 +1181,17 @@ ELotUse CCityPlanner::PickUse(SLayoutLot* psLot)
 {
 	SLayoutBlock*	psBlock;
 	int32			aiWeights[LU_Max];
-	int32			iTotal;
-	int32			iPicked;
 	int32			iUse;
 	bool			bFront;
 
 	psBlock = mpcLayout->GetBlocks()->Get(psLot->uiBlock);
 	bFront = (psLot->cRect.GetRight() == psBlock->cRect.GetRight()) || (psLot->cRect.GetBottom() == psBlock->cRect.GetBottom());
-	iTotal = 0;
 	for (iUse = 0; iUse < LU_Max; iUse++)
 	{
 		aiWeights[iUse] = gasLotUseKinds[iUse].aiWeight[psBlock->eDistrict];
 		aiWeights[iUse] *= (bFront && (gasLotUseKinds[iUse].iStoreysMax == 0)) ? 2 : 1;
-		iTotal += aiWeights[iUse];
 	}
-	iPicked = mcRandom.Next(0, iTotal - 1);
-	for (iUse = 0; iPicked >= aiWeights[iUse]; iUse++)
-	{
-		iPicked -= aiWeights[iUse];
-	}
-	return (ELotUse)iUse;
+	return (ELotUse)PickWeighted(aiWeights, LU_Max, mcRandom.Next(0, SumWeights(aiWeights, LU_Max) - 1));
 }
 
 

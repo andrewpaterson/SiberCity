@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
 #include "ProceduralLib/CreatureNeeds.h"
+#include "CityChance.h"
 #include "StandingHabits.h"
 
 
@@ -64,25 +65,15 @@ static int32 GetHabitWeight(const SIdler* psIdler, uint8 uiHabit, uint32 uiStood
 //////////////////////////////////////////////////////////////////////////
 static uint8 ChooseHabit(const SIdler* psIdler, uint32 uiChance, uint32 uiStood, bool bMayLook)
 {
-	int32	iAll;
-	int32	iLeft;
+	int32	aiWeights[SH_Max];
 	uint8	uiHabit;
 
-	iAll = 0;
+	aiWeights[SH_None] = 0;
 	for (uiHabit = SH_None + 1; uiHabit < SH_Max; uiHabit++)
 	{
-		iAll += ((uiHabit == SH_Look) && !bMayLook) ? 0 : GetHabitWeight(psIdler, uiHabit, uiStood);
+		aiWeights[uiHabit] = ((uiHabit == SH_Look) && !bMayLook) ? 0 : GetHabitWeight(psIdler, uiHabit, uiStood);
 	}
-	iLeft = (int32)(uiChance % (uint32)iAll);
-	for (uiHabit = SH_None + 1; uiHabit < SH_Max; uiHabit++)
-	{
-		iLeft -= ((uiHabit == SH_Look) && !bMayLook) ? 0 : GetHabitWeight(psIdler, uiHabit, uiStood);
-		if (iLeft < 0)
-		{
-			return uiHabit;
-		}
-	}
-	return SH_ShiftFeet;
+	return (uint8)PickWeighted(aiWeights, SH_Max, (int32)(uiChance % (uint32)SumWeights(aiWeights, SH_Max)));
 }
 
 

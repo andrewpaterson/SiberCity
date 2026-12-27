@@ -24,7 +24,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 int32	GetChance(int32 x, int32 y, int32 iWhat);
+int32	SumWeights(const int32* piWeight, size uiStride, size uiCount);
+int32	SumWeights(const int32* paiWeights, size uiCount);
 size	PickWeighted(const int32* piWeight, size uiStride, size uiCount, int32 iChance);
+size	PickWeighted(const int32* paiWeights, size uiCount, int32 iChance);
 
 
 #endif // __CITY_CHANCE_H__
