@@ -184,13 +184,28 @@ public:
 	void	LinkPressed(CRichView* pcView, const char* szTarget);
 	void	LetGo(int x, int y);
 	void	DragStopped(int x, int y);
-	void	KeyDown(SComponentInputEvent* psEvent);
+	void	GoLeftKey(SComponentInputEvent* psEvent);
+	void	GoRightKey(SComponentInputEvent* psEvent);
+	void	GoUpKey(SComponentInputEvent* psEvent);
+	void	GoDownKey(SComponentInputEvent* psEvent);
+	void	MoreLevelsKey(SComponentInputEvent* psEvent);
+	void	FewerLevelsKey(SComponentInputEvent* psEvent);
+	void	FollowKey(SComponentInputEvent* psEvent);
+	void	SightKey(SComponentInputEvent* psEvent);
+	void	SizeKey(SComponentInputEvent* psEvent);
+	void	MapColoursKey(SComponentInputEvent* psEvent);
+	void	BoardColoursKey(SComponentInputEvent* psEvent);
+	void	NewCityKey(SComponentInputEvent* psEvent);
+	void	StopKey(SComponentInputEvent* psEvent);
+	void	FasterKey(SComponentInputEvent* psEvent);
+	void	SlowerKey(SComponentInputEvent* psEvent);
 
 protected:
 	void	ReadArguments(int argc, char* argv[]);
 	void	ReadPlace(const char* szPlace);
 	void	ReadTime(const char* szTime);
 	void	AddComponents(void);
+	void	AddKeys(Ptr<CGridContainer> pMain);
 	Ptr<CLabel>	MakeKeysLabel(const char* szText);
 	void	MakeCity(void);
 	void	ShowArea(void);
@@ -218,8 +233,7 @@ protected:
 	void	ShowMap(void);
 	void	ShowMapColours(void);
 	void	ShowStatus(void);
-	bool	Key(const char* szName);
-	bool	TimeKey(const char* szName);
+	void	GoAlong(int32 x, int32 y);
 	void	Snapshot(Ptr<CWindow> pWindow);
 };
 

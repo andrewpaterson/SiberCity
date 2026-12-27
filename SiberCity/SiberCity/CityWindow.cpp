@@ -318,7 +318,7 @@ void CCityWindow::AddComponents(void)
 
 	pMain = OTMalloc<CGridContainer>(mpWindow);
 	pMain->SetInsets(8, 8, 8, 8);
-	pMain->AddInputAction(IAF_AnyKeyDown, NULL, this, &CCityWindow::KeyDown);  //Whichever of them has the focus.
+	AddKeys(pMain);  //Whichever of them has the focus.
 	pMain->AddComponent(pTitle, 0, 0, 2, 1);
 	pMain->AddComponent(mpMap, 0, 1);  //What the map doesn't need is the area's.
 	pMain->AddComponent(mpLevels, 1, 1);
@@ -330,6 +330,33 @@ void CCityWindow::AddComponents(void)
 	pMain->AddComponent(MakeKeysLabel(CITY_WINDOW_MORE_KEYS_TEXT), 0, 6, 3, 1);
 	mpWindow->SetContainer(pMain);
 	ShowMapColours();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each key has a function of its own.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::AddKeys(Ptr<CGridContainer> pMain)
+{
+	pMain->AddInputAction(IAF_KeyDown, "Cursor Left", this, &CCityWindow::GoLeftKey);
+	pMain->AddInputAction(IAF_KeyDown, "Cursor Right", this, &CCityWindow::GoRightKey);
+	pMain->AddInputAction(IAF_KeyDown, "Cursor Up", this, &CCityWindow::GoUpKey);
+	pMain->AddInputAction(IAF_KeyDown, "Cursor Down", this, &CCityWindow::GoDownKey);
+	pMain->AddInputAction(IAF_KeyDown, "Page Up", this, &CCityWindow::MoreLevelsKey);
+	pMain->AddInputAction(IAF_KeyDown, "Page Down", this, &CCityWindow::FewerLevelsKey);
+	pMain->AddInputAction(IAF_KeyDown, "F", this, &CCityWindow::FollowKey);
+	pMain->AddInputAction(IAF_KeyDown, "G", this, &CCityWindow::SightKey);
+	pMain->AddInputAction(IAF_KeyDown, "Z", this, &CCityWindow::SizeKey);
+	pMain->AddInputAction(IAF_KeyDown, "M", this, &CCityWindow::MapColoursKey);
+	pMain->AddInputAction(IAF_KeyDown, "C", this, &CCityWindow::BoardColoursKey);
+	pMain->AddInputAction(IAF_KeyDown, "N", this, &CCityWindow::NewCityKey);
+	pMain->AddInputAction(IAF_KeyDown, "Space", this, &CCityWindow::StopKey);
+	pMain->AddInputAction(IAF_KeyDown, "=", this, &CCityWindow::FasterKey);
+	pMain->AddInputAction(IAF_KeyDown, "Numpad +", this, &CCityWindow::FasterKey);
+	pMain->AddInputAction(IAF_KeyDown, "-", this, &CCityWindow::SlowerKey);
+	pMain->AddInputAction(IAF_KeyDown, "Numpad -", this, &CCityWindow::SlowerKey);
 }
 
 
@@ -687,7 +714,7 @@ Ptr<CLabel> CCityWindow::MakeKeysLabel(const char* szText)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The map's name and what its colours are.  The map itself is drawn again with the area.
+// The map's name and what its colours are.  The map itself is drawn again with the area, if it isn't before.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ShowMapColours(void)
@@ -1265,116 +1292,125 @@ void CCityWindow::ShowStorey(int32 iStorey)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The area's middle moves by so many game cells, and stays there whoever was followed.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::KeyDown(SComponentInputEvent* psEvent)
+void CCityWindow::GoAlong(int32 x, int32 y)
 {
-	psEvent->bPass = (psEvent->szName == NULL) || !Key(psEvent->szName);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The cursor keys go the ways they point on the screen, which are along
-// the city's diagonals.  False if it isn't one of the window's keys.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityWindow::Key(const char* szName)
-{
-	if (strncmp(szName, "Cursor", 6) == 0)
-	{
-		SetFollowed(BEHAVIOUR_NONE);
-	}
-	if (StringCompare(szName, "Cursor Left") == 0)
-	{
-		msMiddle.Init(msMiddle.x - CITY_WINDOW_STEP / 2, msMiddle.y + CITY_WINDOW_STEP / 2);
-	}
-	else if (StringCompare(szName, "Cursor Right") == 0)
-	{
-		msMiddle.Init(msMiddle.x + CITY_WINDOW_STEP / 2, msMiddle.y - CITY_WINDOW_STEP / 2);
-	}
-	else if (StringCompare(szName, "Cursor Up") == 0)
-	{
-		msMiddle.Init(msMiddle.x - CITY_WINDOW_STEP, msMiddle.y - CITY_WINDOW_STEP);
-	}
-	else if (StringCompare(szName, "Cursor Down") == 0)
-	{
-		msMiddle.Init(msMiddle.x + CITY_WINDOW_STEP, msMiddle.y + CITY_WINDOW_STEP);
-	}
-	else if (StringCompare(szName, "Page Up") == 0)
-	{
-		ChooseLevels(miLevels + 1);
-	}
-	else if (StringCompare(szName, "Page Down") == 0)
-	{
-		ChooseLevels(miLevels - 1);
-	}
-	else if (StringCompare(szName, "Z") == 0)
-	{
-		mbBoard = !mbBoard;
-	}
-	else if (StringCompare(szName, "M") == 0)
-	{
-		meMapColours = (ECityMapColours)((meMapColours + 1) % CMC_Max);
-		ShowMapColours();
-	}
-	else if (StringCompare(szName, "C") == 0)
-	{
-		meColours = (EBoard)((meColours + 1) % (BD_Max + 1));
-		mpArea = NULL;
-	}
-	else if (StringCompare(szName, "F") == 0)
-	{
-		FollowPointed();
-		return true;
-	}
-	else if (StringCompare(szName, "G") == 0)
-	{
-		GoToSight();
-		return true;
-	}
-	else if (StringCompare(szName, "N") == 0)
-	{
-		muiSeed++;
-		MakeCity();
-		return true;
-	}
-	else
-	{
-		return TimeKey(szName);
-	}
+	SetFollowed(BEHAVIOUR_NONE);
+	msMiddle.Init(msMiddle.x + x, msMiddle.y + y);
 	ShowArea();
-	return true;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The keys for the city's time, which leave the area as it is.
+// The cursor keys go the ways they point on the screen, which are along the city's diagonals.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWindow::TimeKey(const char* szName)
+void CCityWindow::GoLeftKey(SComponentInputEvent* psEvent) { GoAlong(-CITY_WINDOW_STEP / 2, CITY_WINDOW_STEP / 2); }
+void CCityWindow::GoRightKey(SComponentInputEvent* psEvent) { GoAlong(CITY_WINDOW_STEP / 2, -CITY_WINDOW_STEP / 2); }
+void CCityWindow::GoUpKey(SComponentInputEvent* psEvent) { GoAlong(-CITY_WINDOW_STEP, -CITY_WINDOW_STEP); }
+void CCityWindow::GoDownKey(SComponentInputEvent* psEvent) { GoAlong(CITY_WINDOW_STEP, CITY_WINDOW_STEP); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::MoreLevelsKey(SComponentInputEvent* psEvent)
 {
-	if (StringCompare(szName, "Space") == 0)
-	{
-		mbStopped = !mbStopped;
-		miBehind = 0;
-		SetSpeed(miSpeed);
-	}
-	else if ((StringCompare(szName, "=") == 0) || (StringCompare(szName, "Numpad +") == 0))
-	{
-		SetSpeed(miSpeed * 4);
-	}
-	else if ((StringCompare(szName, "-") == 0) || (StringCompare(szName, "Numpad -") == 0))
-	{
-		SetSpeed(miSpeed / 4);
-	}
-	else
-	{
-		return false;
-	}
-	return true;
+	ChooseLevels(miLevels + 1);
+	ShowArea();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::FewerLevelsKey(SComponentInputEvent* psEvent)
+{
+	ChooseLevels(miLevels - 1);
+	ShowArea();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::FollowKey(SComponentInputEvent* psEvent) { FollowPointed(); }
+void CCityWindow::SightKey(SComponentInputEvent* psEvent) { GoToSight(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Between the area and what the HCP65's screen shows of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::SizeKey(SComponentInputEvent* psEvent)
+{
+	mbBoard = !mbBoard;
+	ShowArea();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::MapColoursKey(SComponentInputEvent* psEvent)
+{
+	meMapColours = (ECityMapColours)((meMapColours + 1) % CMC_Max);
+	ShowMapColours();
+	ShowMap();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Full colour is one of them, after the boards'.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::BoardColoursKey(SComponentInputEvent* psEvent)
+{
+	meColours = (EBoard)((meColours + 1) % (BD_Max + 1));
+	mpArea = NULL;
+	ShowArea();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::NewCityKey(SComponentInputEvent* psEvent)
+{
+	muiSeed++;
+	MakeCity();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Stops the city's time or starts it again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::StopKey(SComponentInputEvent* psEvent)
+{
+	mbStopped = !mbStopped;
+	miBehind = 0;
+	ShowStatus();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::FasterKey(SComponentInputEvent* psEvent) { SetSpeed(miSpeed * 4); }
+void CCityWindow::SlowerKey(SComponentInputEvent* psEvent) { SetSpeed(miSpeed / 4); }
 
 
 //////////////////////////////////////////////////////////////////////////
