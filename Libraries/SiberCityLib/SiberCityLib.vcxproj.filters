@@ -45,6 +45,9 @@
     <ClCompile Include="AreaDepths.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="AreaDoors.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="AreaGlow.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -492,6 +495,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaDepths.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaDoors.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaGlow.h">

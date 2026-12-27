@@ -1044,6 +1044,83 @@ void CPictureStore::DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A bit for each side of a game cell that has a door that slides in its picture.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CPictureStore::GetDoorSides(size uiPicture)
+{
+	const SFinePattern*	psPattern;
+	SCityPicture*		psPicture;
+	int32				iSide;
+	int32				x;
+	int32				y;
+	uint8				uiSides;
+
+	if (IsProp(uiPicture) || IsFinished(GetListed(uiPicture)))
+	{
+		return 0;
+	}
+	psPicture = mpcList->Get(GetListed(uiPicture));
+	psPattern = mpcGrid->GetPatterns()->Get(psPicture->uiPattern);
+	uiSides = 0;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		GetSidePlace(iSide, PATTERN_SIZE / 2, 0, &x, &y);
+		//Of the lower half of a storey or of the upper.
+		if (IsSlidingDoorKind(GetTurnedKind(psPattern, psPicture->uiTurn, x, y, PATTERN_SIZE / 2)) || IsSlidingDoorKind(GetTurnedKind(psPattern, psPicture->uiTurn, x, y, 0)))
+		{
+			uiSides |= (uint8)(1 << iSide);
+		}
+	}
+	return uiSides;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A picture as it is with nothing in the doorway on one of its sides.  The lift's there if it's that one's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawOpened(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture, ECitySide eSide)
+{
+	SFinePattern	sTurned;
+	SFinePattern	sOpened;
+	uint16*			puiKind;
+	int32			i;
+	int32			x;
+	int32			y;
+	int32			z;
+	bool			bLift;
+
+	GetTurned(&sTurned, GetListed(uiPicture));
+	sOpened = sTurned;
+	bLift = false;
+	if (IsPart(uiPicture))
+	{
+		MakeRoomPart(&sOpened, &sTurned, (ERoomPart)GetMade(uiPicture)->uiPart);
+	}
+	for (z = 0; z < PATTERN_SIZE; z++)
+	{
+		for (i = 0; i < PATTERN_SIZE; i++)
+		{
+			GetSidePlace(eSide, i, 0, &x, &y);
+			puiKind = &sOpened.auiKinds[GetFineIndex(x, y, z)];
+			bLift = bLift || ((*puiKind == FK_LiftDoor) && (z == PATTERN_SIZE / 2));		//Only in the half that has its floor.
+			*puiKind = IsSlidingDoorKind(*puiKind) ? (uint16)FK_Air : *puiKind;
+		}
+	}
+	for (i = 0; bLift && (i < (FLOOR_SURFACE_Z + 1) * PATTERN_SIZE * PATTERN_SIZE); i++)
+	{
+		sOpened.auiKinds[i] = (sOpened.auiKinds[i] == FK_Air) ? (uint16)FK_FloorSlab : sOpened.auiKinds[i];
+	}
+	StartMade(uiPicture);
+	DrawGuide(pcDest, &sOpened, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned);
+	StopMade();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How near what a picture shows is.  A finished one is taken to be of the
 // same shape as its guide.
 //

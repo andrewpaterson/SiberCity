@@ -319,3 +319,13 @@ Part 1, what people own (2026-12-28)
   - There's no locker to see for those with only a bed. They own small things, but where they keep them isn't shown.
   - The ornaments show as plain shapes until PixelLab has painted them.
   - The moss picture doesn't change and the brass rings don't turn: a prop has one picture today.
+
+Part 2, doors: as far as it's built
+-----------------------------------
+- Doors slide left or right into the wall as somebody comes up to them, stay open while anybody's in them, and shut
+  behind them. That's street doors, doors between rooms and lift doors, seen from either side and where a storey's cut
+  open. Whoever's in a doorway is seen through it.
+- People walk into a lift and out of it. Before, they vanished in front of its shut doors.
+- Nothing had to be painted for it: a door's own pixels slide along its wall. CAreaDoors does it, and it's only how the
+  city's drawn, so nothing people do has changed.
+- Shutters and garage doors don't move yet, as nobody walks through them. Part 4 has vans load at them.

@@ -31,6 +31,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIFT_STUCK			12					//Ticks until someone who's got out but can't get on doesn't keep the others waiting.
 #define LIFT_DOORS			160					//How near a lift's door they go in from,
 #define LIFT_BESIDE			80					//and how far to each side of its middle others get out.
+#define LIFT_WALK_TICKS		14					//Of being in one that they're seen for, going in, and again coming out,
+#define LIFT_WALK_FAR		(5 * WALK_UNITS)	//and as far as they go in.
 #define PLACE_WAIT_FAR		(3 * WALK_UNITS)	//As far as this from where they're going they wait for whoever stands there to be done,
 #define PLACE_WAIT_TICKS	160					//for so long.
 
@@ -227,3 +229,49 @@ bool CCityWalkers::StepOut(SCityWalker* psWalker)
 	}
 	return true;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody in a lift can still be seen, or is seen again already: while they walk in, and while they walk out.  With
+// iEarly it's true of who'll be on their way out in so many ticks as well.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::FindInLift(uint16 uiWho, int32 iEarly, SLiftWalk* psDest)
+{
+	SCityWalker*	psWalker;
+	SIndoorStep*	psStep;
+	SRoomCore*		psCore;
+	SInt32Vec2		sIn;
+	int32			iFrom;
+	int32			iGone;		//Ticks since they set off into it.
+	int32			iIn;		//Of LIFT_WALK_TICKS.
+
+	psWalker = Get(uiWho);
+	if ((psWalker->uiLeg != WK_Indoors) || (psWalker->iHidden <= 0) || (psWalker->uiStep >= psWalker->asIndoors.NumElements()))
+	{
+		return false;
+	}
+	psStep = psWalker->asIndoors.Get(psWalker->uiStep);
+	if (!psStep->bLift)
+	{
+		return false;
+	}
+	iFrom = (psWalker->uiStep > 0) ? psWalker->asIndoors.Get((size)psWalker->uiStep - 1)->iStorey : GetPlaceStorey(psWalker->GetLeg()->sFrom);
+	iGone = INDOOR_LIFT_TICKS + INDOOR_LIFT_STOREY * abs(psStep->iStorey - iFrom) - psWalker->iHidden;
+	psDest->uiCore = psStep->uiCore;
+	psDest->bOut = iGone >= LIFT_WALK_TICKS;
+	if (psDest->bOut && (psWalker->iHidden > LIFT_WALK_TICKS + iEarly))
+	{
+		return false;
+	}
+	psDest->iStorey = psDest->bOut ? psStep->iStorey : iFrom;
+	iIn = psDest->bOut ? Lesser(psWalker->iHidden, LIFT_WALK_TICKS) : Greater(iGone, 0);
+	psCore = mpcWays->GetCore(psStep->uiCore);
+	sIn = GetSideStep(GetOppositeSide(psCore->eLiftSide));
+	psDest->sPlace = GetFineMiddle(psStep->sPlace, mpcWays->GetFloorHeight(psStep->sPlace, psDest->iStorey));
+	psDest->sPlace.x += sIn.x * LIFT_WALK_FAR * iIn / LIFT_WALK_TICKS;
+	psDest->sPlace.y += sIn.y * LIFT_WALK_FAR * iIn / LIFT_WALK_TICKS;
+	return true;
+}
+

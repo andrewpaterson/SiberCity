@@ -130,6 +130,8 @@ public:
 	void			DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn);
 	EWindowLight	GetWindowLight(size uiPicture);
 	void			DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture);
+	uint8			GetDoorSides(size uiPicture);
+	void			DrawOpened(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture, ECitySide eSide);
 	size			NumFinished(void);
 	size			NumToPaint(void);
 	const char*		GetProblems(void);

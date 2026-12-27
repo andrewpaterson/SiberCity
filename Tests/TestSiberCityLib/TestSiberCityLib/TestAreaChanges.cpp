@@ -19,9 +19,12 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/AreaChanges.h"
+#include "SiberCityLib/AreaDoors.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PlumePictures.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
@@ -286,6 +289,134 @@ void TestPartsDontChange(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Doors slide open for whoever goes through them and shut behind them: nobody's in a doorway that isn't open, and once
+// they're all shut the area's as it was, and as near.  With bLift it's where there's a lift, which people walk into and out of.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaDoors(bool bLift)
+{
+	CCityMaker				cMaker;
+	CPictureStore			cStore;
+	Ptr<CCitySimulation>	pSimulation;
+	CAreaDoors				cDoors;
+	CArrayTemplate<uint32>	auiBefore;
+	CArrayTemplate<int32>	aiDepths;
+	Ptr<CCityArea>			pArea;
+	CCityWalkers*			pcWalkers;
+	SCityWalker*			psWalker;
+	SAreaDoor*				psDoor;
+	SRoomCore*				psCore;
+	SLiftWalk				sWalk;
+	SInt32Vec2				sMiddle;
+	size					ui;
+	size					uiDepths;
+	int32					iTick;
+	int32					iOpened;
+	int32					iInDoorways;
+	int32					iInLifts;
+	int32					iShutOn;
+	int32					iMostChanged;
+	bool					bOpen;
+
+	cMaker.Init();
+	cMaker.Make(1, 128, 128);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60);
+	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
+	cDoors.Init(&cStore);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 960, 640, BD_Max);
+	sMiddle.Init(cMaker.mcGrid.GetWidth() / 2, cMaker.mcGrid.GetDepth() / 2);
+	for (ui = 0; bLift && (ui < pSimulation->GetWays()->NumCores()); ui++)
+	{
+		psCore = pSimulation->GetWays()->GetCore(ui);
+		if (psCore->bLift && (psCore->eLiftSide == CS_East) && (psCore->sLift.x > 40) && (psCore->sLift.x < 88) && (psCore->sLift.y > 40) && (psCore->sLift.y < 88))
+		{
+			sMiddle = psCore->sLift;
+		}
+	}
+	pSimulation->GetBehaviour()->SetShown(sMiddle, 24);
+	AssertTrue(pArea->Show(sMiddle, 2));
+	cDoors.Find(pArea);
+	AssertTrue(cDoors.NumDoors() > 10);
+	KeepColours(pArea->GetImage(), &auiBefore);
+	uiDepths = (size)pArea->GetWidth() * pArea->GetHeight();
+	aiDepths.Init();
+	aiDepths.AddNum(uiDepths);
+	memcpy(aiDepths.GetData(), pArea->GetDepths()->GetRow(0), uiDepths * sizeof(int32));
+
+	iOpened = 0;
+	iInDoorways = 0;
+	iInLifts = 0;
+	iShutOn = 0;
+	iMostChanged = 0;
+	bOpen = false;
+	for (iTick = 0; (iTick < 1200) || !bOpen; iTick++)		//Until one's open at the end of it.
+	{
+		pSimulation->Tick();
+		iOpened += cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick);
+		for (ui = 0; ui < pcWalkers->NumWalking(); ui++)
+		{
+			psWalker = pcWalkers->Get(pcWalkers->GetWalking(ui));
+			if (pcWalkers->FindInLift(pcWalkers->GetWalking(ui), 0, &sWalk))
+			{
+				psDoor = cDoors.FindDoor(SInt32Vec2(sWalk.sPlace.x / WALK_UNITS, sWalk.sPlace.y / WALK_UNITS), sWalk.iStorey);
+				iInDoorways += (psDoor != NULL) ? 1 : 0;
+				iInLifts += (psDoor != NULL) ? 1 : 0;
+				iShutOn += ((psDoor != NULL) && (psDoor->iOpen < DOOR_SLIDE_TICKS / 2)) ? 1 : 0;
+			}
+			if (!pcWalkers->IsSeen(pcWalkers->GetWalking(ui)))
+			{
+				continue;
+			}
+			psDoor = cDoors.FindDoor(SInt32Vec2(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS), psWalker->iStorey);
+			iInDoorways += (psDoor != NULL) ? 1 : 0;
+			iShutOn += ((psDoor != NULL) && (psDoor->iOpen < DOOR_SLIDE_TICKS / 2)) ? 1 : 0;
+		}
+		bOpen = false;
+		for (ui = 0; ui < cDoors.NumDoors(); ui++)
+		{
+			bOpen = bOpen || (cDoors.GetDoor(ui)->iOpen > 0);
+		}
+		if (iTick % 50 == 0)
+		{
+			iMostChanged = Greater(iMostChanged, CountChangedColours(pArea->GetImage(), &auiBefore));
+		}
+	}
+	gcLogger.Info2(IntToString((int32)cDoors.NumDoors()), " doors in the area, drawn ", IntToString(iOpened), " times; ", IntToString(iInDoorways), " times somebody was in a doorway, ", IntToString(iShutOn), " of them with it shut and ", IntToString(iInLifts), " a lift's", NULL);
+	AssertTrue(iOpened > 100);
+	AssertTrue(iInDoorways > 50);
+	AssertTrue(!bLift || (iInLifts > 10));
+	AssertTrue(iShutOn * 50 <= iInDoorways);
+	AssertTrue(iMostChanged > 100);
+
+	//Nobody wants them any more.
+	for (ui = 0; ui < cDoors.NumDoors(); ui++)
+	{
+		cDoors.GetDoor(ui)->iWanted = iTick - DOOR_LINGERS - 1;
+	}
+	for (ui = 0; ui < pcWalkers->NumWalking(); ui++)
+	{
+		pcWalkers->Get(pcWalkers->GetWalking(ui))->uiLeg = WK_None;
+	}
+	AssertTrue(cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick + DOOR_SLIDE_TICKS) > 0);
+	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
+	AssertInt(0, memcmp(aiDepths.GetData(), pArea->GetDepths()->GetRow(0), uiDepths * sizeof(int32)));
+
+	aiDepths.Kill();
+	auiBefore.Kill();
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cDoors.Kill();
+	pSimulation = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaChanges(void)
@@ -301,6 +432,8 @@ void TestAreaChanges(void)
 	TestChangingProps(&cMaker);
 	TestPartsDontChange(&cMaker);
 	TestAreaChangesDraw(&cMaker);
+	TestAreaDoors(false);
+	TestAreaDoors(true);
 	TestPlumePictures();
 	cMaker.Kill();
 

@@ -90,6 +90,7 @@ protected:
 	uint8		GetArguingPose(uint16 uiWho);
 	void		FindTroubleSide(uint16 uiWho, uint8* puiFacing);
 	void		FaceThem(uint16 uiWho, uint8* puiFacing);
+	bool		ShowInLift(uint16 uiWho, SPersonShown* psDest);
 	bool		ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void		ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void		ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* puiPose, SPersonShown* psDest);

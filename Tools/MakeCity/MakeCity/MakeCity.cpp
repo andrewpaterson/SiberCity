@@ -30,6 +30,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/TypeNames.h"
 #include "SiberCityLib/AreaChanges.h"
+#include "SiberCityLib/AreaDoors.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityFileWriter.h"
 #include "SiberCityLib/CityMaker.h"
@@ -367,6 +368,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	Ptr<CCitySimulation>	pSimulation;
 	CAreaMovers				cMovers;
 	CAreaChanges			cChanges;
+	CAreaDoors				cDoors;
 	Ptr<CCityArea>			pArea;
 	char					szFileName[1024];
 	int32					iFrame;
@@ -376,13 +378,16 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, psOptions->iMinute);
 	cMovers.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
 	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
+	cDoors.Init(pcStore);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y, BD_Max);
 	bResult = pArea->Show(psOptions->sView, psOptions->iLevels);
 	cChanges.Find(pArea);
+	cDoors.Find(pArea);
 	iFrame = 0;
 	do
 	{
 		cChanges.Draw(pArea->GetImage(), &pSimulation, pSimulation->GetTicks());
+		cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, pSimulation->GetTicks());
 		cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
 		snprintf(szFileName, sizeof(szFileName), (psOptions->iFrames > 0) ? "%s-%04d.png" : "%s.png", psOptions->szViewTo, (int)iFrame);
 		bResult = bResult && SavePNG(pArea->GetImage(), szFileName);
@@ -396,6 +401,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	while (bResult && (iFrame < psOptions->iFrames));
 	printf(bResult ? "%s has the view\n" : "%s: can't be written\n", psOptions->szViewTo);
 	pArea = NULL;
+	cDoors.Kill();
 	cChanges.Kill();
 	cMovers.Kill();
 	pSimulation = NULL;

@@ -727,6 +727,33 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Into a lift or out of it.  That's only how they're drawn: nobody's in their way there and they're in nobody's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::ShowInLift(uint16 uiWho, SPersonShown* psDest)
+{
+	SLiftWalk	sWalk;
+	ECitySide	eOut;
+
+	if (!mpcWalkers->FindInLift(uiWho, 0, &sWalk))
+	{
+		return false;
+	}
+	ShowWalking(uiWho, PERSON_POSE(CPO_Walking, PAR_Down), psDest);
+	eOut = mpcPeople->GetParts()->pcWays->GetCore(sWalk.uiCore)->eLiftSide;
+	psDest->sPlace = sWalk.sPlace;
+	psDest->iStorey = sWalk.iStorey;
+	psDest->uiFacing = (uint8)(sWalk.bOut ? eOut : GetOppositeSide(eOut));
+	psDest->ePose = GetPoseOf((uint8)PERSON_POSE(CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
+	psDest->uiWalked += (uint32)(abs(sWalk.sPlace.x - mpcWalkers->Get(uiWho)->sPlace.x) + abs(sWalk.sPlace.y - mpcWalkers->Get(uiWho)->sPlace.y));
+	psDest->bHeld = false;
+	psDest->uiSmoke = SK_None;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // As they're to be drawn now.  They step over to a seat or a bed from the floor before it, and off it again.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -734,7 +761,7 @@ bool CPeopleShown::GetShown(uint16 uiWho, SPersonShown* psDest)
 {
 	if (!FindShown(uiWho, psDest))
 	{
-		return false;
+		return ShowInLift(uiWho, psDest);
 	}
 	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)mpcPeople->GetTicks(), psDest->iStorey, psDest->bOn, mpcWalkers->IsSeen(uiWho) || (mpcPeople->GetFightsSeen()->FindOf(uiWho) != NULL), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
 	{

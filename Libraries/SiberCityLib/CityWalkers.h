@@ -71,6 +71,16 @@ struct SWalkerTold
 };
 
 
+//Somebody who's on their way into a lift, or out of it, while nobody else is in their way.
+struct SLiftWalk
+{
+	uint16		uiCore;		//Whose it is, and
+	int32		iStorey;	//which storey's doors they're at.
+	bool		bOut;
+	SInt32Vec3	sPlace;		//In WALK_UNITS.
+};
+
+
 //Everybody who's on their way somewhere: out of one building, along the streets and into another.  The streets are walked
 //by everyone, as traffic waits for them.  Indoors is walked where the city's being watched, and anywhere else only
 //takes as long as it would.
@@ -148,6 +158,7 @@ public:
 	bool			IsAtStop(uint16 uiWho);
 	bool			IsAtPlatform(uint16 uiWho);
 	bool			IsByLift(uint16 uiWho);
+	bool			FindInLift(uint16 uiWho, int32 iEarly, SLiftWalk* psDest);
 	uint8			FindLook(uint16 uiWho);
 	bool			IsBehindBlocked(uint16 uiWho);
 	bool			IsOnStair(uint16 uiWho);

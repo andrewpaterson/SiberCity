@@ -348,6 +348,7 @@ bool IsFineKindSolid(uint16 uiKind)
 //////////////////////////////////////////////////////////////////////////
 bool IsStreetDoorKind(uint16 uiKind) { return (uiKind == FK_Door) || (uiKind == FK_SteelDoor) || (uiKind == FK_RevolvingDoor); }
 bool IsDoorKind(uint16 uiKind) { return (uiKind == FK_InsideDoor) || IsStreetDoorKind(uiKind); }
+bool IsSlidingDoorKind(uint16 uiKind) { return IsDoorKind(uiKind) || (uiKind == FK_LiftDoor); }
 
 
 //////////////////////////////////////////////////////////////////////////

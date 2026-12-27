@@ -103,6 +103,8 @@ public:
 	size			NumDoors(void) const;
 	SStreetDoor*	GetDoor(size uiDoor);
 	SRoomWay*		GetRoomWay(size uiRoom);
+	size			NumCores(void) const;
+	SRoomCore*		GetCore(size uiCore);
 	uint16			GetRoomAt(SPlace sPlace);
 	uint16			GetDoorOf(SPlace sPlace);
 	SInt32Vec2		GetStreetCell(SPlace sPlace);

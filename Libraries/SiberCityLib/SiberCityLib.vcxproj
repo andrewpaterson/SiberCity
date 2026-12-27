@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp" />
     <ClCompile Include="AreaDepths.cpp" />
+    <ClCompile Include="AreaDoors.cpp" />
     <ClCompile Include="AreaGlow.cpp" />
     <ClCompile Include="AreaMovers.cpp" />
     <ClCompile Include="BoardPalette.cpp" />
@@ -172,6 +173,7 @@
   <ItemGroup>
     <ClInclude Include="AreaChanges.h" />
     <ClInclude Include="AreaDepths.h" />
+    <ClInclude Include="AreaDoors.h" />
     <ClInclude Include="AreaGlow.h" />
     <ClInclude Include="AreaMovers.h" />
     <ClInclude Include="BoardPalette.h" />

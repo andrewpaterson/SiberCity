@@ -354,6 +354,7 @@ const SFineKind*	GetFineKind(uint16 uiKind);
 bool				IsFineKindSolid(uint16 uiKind);
 bool				IsStreetDoorKind(uint16 uiKind);
 bool				IsDoorKind(uint16 uiKind);
+bool				IsSlidingDoorKind(uint16 uiKind);
 const char*			GetFineClassName(EFineClass eClass);
 
 

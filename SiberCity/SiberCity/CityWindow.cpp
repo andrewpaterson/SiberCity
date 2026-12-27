@@ -368,6 +368,7 @@ void CCityWindow::Class(void)
 	M_Pointer(mpSimulation);
 	U_Data(CAreaMovers, mcMovers);
 	U_Data(CAreaChanges, mcChanges);
+	U_Data(CAreaDoors, mcDoors);
 	U_Data(CCitySights, mcSights);
 	M_Pointer(mpWindow);
 	M_Pointer(mpFontColours);
@@ -573,6 +574,7 @@ void CCityWindow::ShowMovers(void)
 {
 	mcMovers.Erase(mpShown);
 	mcChanges.Draw(mpShown, &mpSimulation, mpSimulation->GetTicks());
+	mcDoors.Draw(mpArea, mpShown, &mpSimulation, mpSimulation->GetTicks());
 	mcMovers.Draw(mpShown, mpArea, &mpSimulation);
 	mpShown->Changed();
 	ShowChanged();
@@ -609,6 +611,7 @@ void CCityWindow::KillCity(void)
 {
 	if (mbMade)
 	{
+		mcDoors.Kill();
 		mcChanges.Kill();
 		mcMovers.Kill();
 		mcStore.Kill();
@@ -639,6 +642,7 @@ void CCityWindow::MakeCity(void)
 	}
 	mcMovers.Init(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_PICTURES);
 	mcChanges.Init(&mcMaker.mcGrid, &mcStore, &mcMaker.mcRooms);
+	mcDoors.Init(&mcStore);
 	mbMade = true;
 	mcSights.Forget();
 	Choose(BEHAVIOUR_NONE);
@@ -708,6 +712,7 @@ void CCityWindow::ShowArea(void)
 	mpLevels->Invalidate();
 	mcMovers.Forget();
 	mcChanges.Find(mpArea);
+	mcDoors.Find(mpArea);
 	mcShown.Forget();
 	ShowMovers();
 	if (!mbMapDrawn)

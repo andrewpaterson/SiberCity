@@ -120,6 +120,18 @@ int32* CAreaDepths::GetRow(int32 y) { return maiDepths.GetData() + (size)y * miW
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A picture's own, or NULL if it hasn't been added to the area.
+//
+//////////////////////////////////////////////////////////////////////////
+CDepthPicture* CAreaDepths::GetPicture(size uiPicture)
+{
+	uiPicture = mpcStore->GetShape(uiPicture);
+	return ((uiPicture < macPictures.NumElements()) && (macPictures.Get(uiPicture)->GetWidth() != 0)) ? macPictures.Get(uiPicture) : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether a pixel of a picture that was added there is what's seen, and not
 // something in front of it.
 //

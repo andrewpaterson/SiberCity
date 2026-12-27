@@ -138,6 +138,8 @@ void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 size CIndoorWays::NumDoors(void) const { return masDoors.NumElements(); }
 SStreetDoor* CIndoorWays::GetDoor(size uiDoor) { return masDoors.Get(uiDoor); }
 SRoomWay* CIndoorWays::GetRoomWay(size uiRoom) { return masRooms.Get(uiRoom); }
+size CIndoorWays::NumCores(void) const { return mauiCoreDoors.NumElements(); }
+SRoomCore* CIndoorWays::GetCore(size uiCore) { return mpcRooms->GetCore(uiCore); }
 size CIndoorWays::NumNoWay(void) const { return muiNoWay; }
 
 
