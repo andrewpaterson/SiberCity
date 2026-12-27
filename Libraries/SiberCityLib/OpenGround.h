@@ -123,10 +123,11 @@ public:
 	SOpenCell*		GetCell(int32 x, int32 y);
 	int32			GetAir(int32 x, int32 y);
 	EPlantHealth	GetHealth(int32 x, int32 y);
-	EPlantHealth	GetHealthIn(int32 iAir);
 	EOpenEdge		GetEdge(size uiLot);
 	EParkPlan		GetParkPlan(size uiLot);
 	bool			IsOpen(int32 x, int32 y);
+
+	static EPlantHealth	GetHealthIn(int32 iAir);
 
 protected:
 	bool			CanBank(int32 x, int32 y);

@@ -73,8 +73,7 @@ static bool FindInRoom(CCityMaker* pcMaker, CRoomFloor* pcFloor, size uiRoom, SP
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every room of every home can be walked to from the street and back again, in lines
-// that go through nothing.
+// Every room that has a door can be walked to from the street and back again.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestIndoorWaysHomes(void)

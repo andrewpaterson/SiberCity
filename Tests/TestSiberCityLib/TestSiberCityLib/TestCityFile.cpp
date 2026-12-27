@@ -29,8 +29,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "TestLib/Assert.h"
 
 
-#define TEST_CITY_FILE		"Output" _FS_ "File" _FS_ "City.bin"
-#define TEST_SMALL_FILE		"Output" _FS_ "File" _FS_ "Small.bin"
+#define TEST_FILE_FOLDER	"Output" _FS_ "File"
+#define TEST_CITY_FILE		TEST_FILE_FOLDER _FS_ "City.bin"
+#define TEST_SMALL_FILE		TEST_FILE_FOLDER _FS_ "Small.bin"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -69,9 +70,8 @@ void TestCityFormatSizes(void)
 // Everything read back is what was made.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
+void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore, CCityFile* pcFile)
 {
-	CCityFile					cFile;
 	CBoardPicture				cPicture;
 	CBoardPicture*				pcExpected;
 	SCityRegion*				psRegion;
@@ -88,23 +88,20 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 	int32						z;
 	int32						i;
 
-	AssertTrue(WriteCity(pcMaker, pcStore, NULL, TEST_CITY_FILE));
-	cFile.Init();
-	AssertTrue(cFile.Load(TEST_CITY_FILE));
-	AssertInt(CITY_FILE_VERSION, cFile.GetHeader()->uiVersion);
-	AssertInt(3, cFile.GetHeader()->uiSeed);
-	AssertInt(256, cFile.GetHeader()->uiWidth);
-	AssertInt(192, cFile.GetHeader()->uiDepth);
-	AssertInt(16, cFile.GetHeader()->uiRegionsAcross);
+	AssertInt(CITY_FILE_VERSION, pcFile->GetHeader()->uiVersion);
+	AssertInt(3, pcFile->GetHeader()->uiSeed);
+	AssertInt(256, pcFile->GetHeader()->uiWidth);
+	AssertInt(192, pcFile->GetHeader()->uiDepth);
+	AssertInt(16, pcFile->GetHeader()->uiRegionsAcross);
 
 	uiWrong = 0;
 	for (ui = 0; ui < pcMaker->mcGrid.NumRegions(); ui++)
 	{
 		psRegion = pcMaker->mcGrid.GetRegion(ui);
-		uiWrong += (memcmp(&psRegion->sColumns, cFile.GetRegionColumns(ui), sizeof(SCityRegionColumns)) != 0) ? 1 : 0;
-		uiWrong += (memcmp(psRegion->asRuns.GetData(), cFile.GetRegionRuns(ui), psRegion->asRuns.NumElements() * sizeof(SCityRun)) != 0) ? 1 : 0;
-		AssertTrue(((const uint8*)cFile.GetRegionColumns(ui) - (const uint8*)cFile.GetHeader()) % CITY_SECTOR_BYTES == 0);
-		AssertTrue(sizeof(SCityRegionColumns) + psRegion->asRuns.NumElements() * sizeof(SCityRun) <= cFile.GetHeader()->uiLargestRegion);
+		uiWrong += (memcmp(&psRegion->sColumns, pcFile->GetRegionColumns(ui), sizeof(SCityRegionColumns)) != 0) ? 1 : 0;
+		uiWrong += (memcmp(psRegion->asRuns.GetData(), pcFile->GetRegionRuns(ui), psRegion->asRuns.NumElements() * sizeof(SCityRun)) != 0) ? 1 : 0;
+		AssertTrue(((const uint8*)pcFile->GetRegionColumns(ui) - (const uint8*)pcFile->GetHeader()) % CITY_SECTOR_BYTES == 0);
+		AssertTrue(sizeof(SCityRegionColumns) + psRegion->asRuns.NumElements() * sizeof(SCityRun) <= pcFile->GetHeader()->uiLargestRegion);
 	}
 	AssertSize(0, uiWrong);
 
@@ -115,8 +112,8 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 		x = (i * 37) % 256;
 		y = (i * 53) % 192;
 		z = i % 3;
-		ui = (size)((y >> REGION_SHIFT) * cFile.GetHeader()->uiRegionsAcross + (x >> REGION_SHIFT));
-		psRun = FindCityRun(cFile.GetRegionColumns(ui)->asColumns, cFile.GetRegionRuns(ui), (uint16)((x & 15) + (y & 15) * 16), (uint8)z);
+		ui = (size)((y >> REGION_SHIFT) * pcFile->GetHeader()->uiRegionsAcross + (x >> REGION_SHIFT));
+		psRun = FindCityRun(pcFile->GetRegionColumns(ui)->asColumns, pcFile->GetRegionRuns(ui), (uint16)((x & 15) + (y & 15) * 16), (uint8)z);
 		sPattern = pcMaker->mcGrid.GetPattern(x, y, z);
 		uiWrong += (((psRun != NULL) ? psRun->uiPattern : PATTERN_AIR) != sPattern.uiPattern) ? 1 : 0;
 		uiWrong += ((psRun != NULL) && ((psRun->uiTurn >> RUN_LOOK_SHIFT) != sPattern.uiLook)) ? 1 : 0;
@@ -127,7 +124,7 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 
 	for (ui = 0; ui < pcMaker->mcPatterns.NumPatterns(); ui++)
 	{
-		psPattern = (const SCityPattern*)cFile.GetItems(CITY_SECTION_PATTERNS) + ui;
+		psPattern = (const SCityPattern*)pcFile->GetItems(CITY_SECTION_PATTERNS) + ui;
 		if (psPattern->uiClassBlock == CITY_CLASS_BLOCK_NONE)
 		{
 			uiWrong += (GetOnlyClass(pcMaker->mcPatterns.Get((uint16)ui)) != psPattern->uiOnlyClass) ? 1 : 0;
@@ -135,53 +132,52 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 		else
 		{
 			MakeClassBlock(pcMaker->mcPatterns.Get((uint16)ui), &sBlock);
-			uiWrong += (memcmp(&sBlock, (const SClassBlock*)cFile.GetItems(CITY_SECTION_CLASS_BLOCKS) + psPattern->uiClassBlock, sizeof(SClassBlock)) != 0) ? 1 : 0;
+			uiWrong += (memcmp(&sBlock, (const SClassBlock*)pcFile->GetItems(CITY_SECTION_CLASS_BLOCKS) + psPattern->uiClassBlock, sizeof(SClassBlock)) != 0) ? 1 : 0;
 		}
 	}
 	AssertSize(0, uiWrong);
 
 	//What the simulation has.  Each starts a sector.
-	AssertTrue(memcmp(pcMaker->mcRecords.GetLot(0), cFile.GetItems(CITY_SECTION_LOTS), pcMaker->mcRecords.NumLots() * sizeof(SCityLot)) == 0);
-	AssertTrue(memcmp(pcMaker->mcRoads.GetNode(0), cFile.GetItems(CITY_SECTION_NODES), pcMaker->mcRoads.NumNodes() * sizeof(SCityNode)) == 0);
-	AssertTrue(memcmp(pcMaker->mcRoads.GetEdge(0), cFile.GetItems(CITY_SECTION_EDGES), pcMaker->mcRoads.NumEdges() * sizeof(SCityEdge)) == 0);
-	AssertTrue(memcmp(pcMaker->mcRecords.GetLayers()->GetData(), cFile.GetItems(CITY_SECTION_LAYERS), pcMaker->mcRecords.GetLayers()->NumElements()) == 0);
-	AssertSize(pcMaker->mcLayout.GetLines()->NumElements(), cFile.FindSection(CITY_SECTION_LINES)->uiItems);
-	AssertTrue(memcmp(pcMaker->mcRecords.GetLines()->GetData(), cFile.GetItems(CITY_SECTION_LINES), pcMaker->mcRecords.GetLines()->NumElements() * sizeof(SCityLine)) == 0);
-	AssertSize(pcMaker->mcLayout.GetStations()->NumElements(), cFile.FindSection(CITY_SECTION_STATIONS)->uiItems);
-	AssertTrue(memcmp(pcMaker->mcRecords.GetStations()->GetData(), cFile.GetItems(CITY_SECTION_STATIONS), pcMaker->mcRecords.GetStations()->NumElements() * sizeof(SCityStation)) == 0);
-	AssertSize(pcMaker->mcRooms.NumRooms(), cFile.FindSection(CITY_SECTION_ROOMS)->uiItems);
-	AssertTrue(memcmp(pcMaker->mcRooms.GetRoom(0), cFile.GetItems(CITY_SECTION_ROOMS), pcMaker->mcRooms.NumRooms() * sizeof(SCityRoom)) == 0);
-	AssertSize(pcMaker->mcRooms.NumHomes(), cFile.FindSection(CITY_SECTION_HOMES)->uiItems);
-	AssertTrue(memcmp(pcMaker->mcRooms.GetHome(0), cFile.GetItems(CITY_SECTION_HOMES), pcMaker->mcRooms.NumHomes() * sizeof(SCityHome)) == 0);
-	AssertInt(0, cFile.FindSection(CITY_SECTION_PEOPLE)->uiItems);
-	AssertInt(0, cFile.FindSection(CITY_SECTION_TIME)->uiItems);
+	AssertTrue(memcmp(pcMaker->mcRecords.GetLot(0), pcFile->GetItems(CITY_SECTION_LOTS), pcMaker->mcRecords.NumLots() * sizeof(SCityLot)) == 0);
+	AssertTrue(memcmp(pcMaker->mcRoads.GetNode(0), pcFile->GetItems(CITY_SECTION_NODES), pcMaker->mcRoads.NumNodes() * sizeof(SCityNode)) == 0);
+	AssertTrue(memcmp(pcMaker->mcRoads.GetEdge(0), pcFile->GetItems(CITY_SECTION_EDGES), pcMaker->mcRoads.NumEdges() * sizeof(SCityEdge)) == 0);
+	AssertTrue(memcmp(pcMaker->mcRecords.GetLayers()->GetData(), pcFile->GetItems(CITY_SECTION_LAYERS), pcMaker->mcRecords.GetLayers()->NumElements()) == 0);
+	AssertSize(pcMaker->mcLayout.GetLines()->NumElements(), pcFile->FindSection(CITY_SECTION_LINES)->uiItems);
+	AssertTrue(memcmp(pcMaker->mcRecords.GetLines()->GetData(), pcFile->GetItems(CITY_SECTION_LINES), pcMaker->mcRecords.GetLines()->NumElements() * sizeof(SCityLine)) == 0);
+	AssertSize(pcMaker->mcLayout.GetStations()->NumElements(), pcFile->FindSection(CITY_SECTION_STATIONS)->uiItems);
+	AssertTrue(memcmp(pcMaker->mcRecords.GetStations()->GetData(), pcFile->GetItems(CITY_SECTION_STATIONS), pcMaker->mcRecords.GetStations()->NumElements() * sizeof(SCityStation)) == 0);
+	AssertSize(pcMaker->mcRooms.NumRooms(), pcFile->FindSection(CITY_SECTION_ROOMS)->uiItems);
+	AssertTrue(memcmp(pcMaker->mcRooms.GetRoom(0), pcFile->GetItems(CITY_SECTION_ROOMS), pcMaker->mcRooms.NumRooms() * sizeof(SCityRoom)) == 0);
+	AssertSize(pcMaker->mcRooms.NumHomes(), pcFile->FindSection(CITY_SECTION_HOMES)->uiItems);
+	AssertTrue(memcmp(pcMaker->mcRooms.GetHome(0), pcFile->GetItems(CITY_SECTION_HOMES), pcMaker->mcRooms.NumHomes() * sizeof(SCityHome)) == 0);
+	AssertInt(0, pcFile->FindSection(CITY_SECTION_PEOPLE)->uiItems);
+	AssertInt(0, pcFile->FindSection(CITY_SECTION_TIME)->uiItems);
 	for (i = CITY_SECTION_LOTS; i <= CITY_SECTION_LAYERS; i++)
 	{
-		AssertInt(0, cFile.FindSection((uint16)i)->uiOffset % CITY_SECTOR_BYTES);
+		AssertInt(0, pcFile->FindSection((uint16)i)->uiOffset % CITY_SECTOR_BYTES);
 	}
 	for (i = 0; i < 4000; i++)
 	{
 		x = (i * 37) % 256;
 		y = (i * 53) % 192;
-		ui = (size)((y >> REGION_SHIFT) * cFile.GetHeader()->uiRegionsAcross + (x >> REGION_SHIFT));
-		uiWrong += (FindCityLot((const SCityLot*)cFile.GetItems(CITY_SECTION_LOTS), (const uint16*)cFile.GetItems(CITY_SECTION_REGION_LOTS) + ui, (const uint16*)cFile.GetItems(CITY_SECTION_LOT_NUMBERS), (uint16)x, (uint16)y) != pcMaker->mcLayout.GetCell(x, y)->uiLot) ? 1 : 0;
+		ui = (size)((y >> REGION_SHIFT) * pcFile->GetHeader()->uiRegionsAcross + (x >> REGION_SHIFT));
+		uiWrong += (FindCityLot((const SCityLot*)pcFile->GetItems(CITY_SECTION_LOTS), (const uint16*)pcFile->GetItems(CITY_SECTION_REGION_LOTS) + ui, (const uint16*)pcFile->GetItems(CITY_SECTION_LOT_NUMBERS), (uint16)x, (uint16)y) != pcMaker->mcLayout.GetCell(x, y)->uiLot) ? 1 : 0;
 	}
 	AssertSize(0, uiWrong);
 
 	cPicture.Init();
 	for (ui = 0; ui < pcMaker->mcPictures.NumPictures(); ui++)
 	{
-		psPicture = cFile.FindPicture(pcMaker->mcPictures.Get(ui)->uiPattern, pcMaker->mcPictures.Get(ui)->uiTurn, pcMaker->mcPictures.Get(ui)->uiSlope);
+		psPicture = pcFile->FindPicture(pcMaker->mcPictures.Get(ui)->uiPattern, pcMaker->mcPictures.Get(ui)->uiTurn, pcMaker->mcPictures.Get(ui)->uiSlope);
 		AssertNotNull((void*)psPicture);
-		cFile.Unpack(psPicture, &cPicture);
+		pcFile->Unpack(psPicture, &cPicture);
 		pcExpected = pcStore->Get(ui);
 		AssertInt(pcExpected->GetHeight(), cPicture.GetHeight());
 		uiWrong += (memcmp(pcExpected->GetRow(0), cPicture.GetRow(0), (size)cPicture.GetWidth() * cPicture.GetHeight() * sizeof(uint16)) != 0) ? 1 : 0;
 	}
 	AssertSize(0, uiWrong);
-	AssertNull((void*)cFile.FindPicture(1, 0, 7));
+	AssertNull((void*)pcFile->FindPicture(1, 0, 7));
 	cPicture.Kill();
-	cFile.Kill();
 }
 
 
@@ -191,9 +187,8 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 // like in every turn.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityFileProps(CCityMaker* pcMaker, CPictureStore* pcStore)
+void TestCityFileProps(CCityMaker* pcMaker, CPictureStore* pcStore, CCityFile* pcFile)
 {
-	CCityFile				cFile;
 	CBoardPicture			cPicture;
 	CBoardPicture*			pcExpected;
 	CPropTable*				pcProps;
@@ -213,30 +208,28 @@ void TestCityFileProps(CCityMaker* pcMaker, CPictureStore* pcStore)
 	size					ui;
 	int32					iLevel;
 
-	cFile.Init();
-	AssertTrue(cFile.Load(TEST_CITY_FILE));
 	uiAll = 0;
 	uiWrong = 0;
 	uiMost = 0;
 	for (ui = 0; ui < pcMaker->mcGrid.NumRegions(); ui++)
 	{
 		psRegion = pcMaker->mcGrid.GetRegion(ui);
-		psProps = cFile.GetRegionProps(ui, &uiProps);
+		psProps = pcFile->GetRegionProps(ui, &uiProps);
 		AssertSize(psRegion->asProps.NumElements(), uiProps);
 		uiWrong += (memcmp(psRegion->asProps.GetData(), psProps, uiProps * sizeof(SCityProp)) != 0) ? 1 : 0;
-		uiWrong += (((const uint8*)psProps - (const uint8*)cFile.GetHeader()) % CITY_SECTOR_BYTES != 0) ? 1 : 0;
+		uiWrong += (((const uint8*)psProps - (const uint8*)pcFile->GetHeader()) % CITY_SECTOR_BYTES != 0) ? 1 : 0;
 		uiMost = (uiProps > uiMost) ? uiProps : uiMost;
 		uiAll += uiProps;
 	}
 	AssertSize(0, uiWrong);
 	AssertSize(pcMaker->mcGrid.NumProps(), uiAll);
 	AssertTrue(uiAll > 1000);
-	AssertInt(uiMost, cFile.GetHeader()->uiMostProps);
+	AssertInt(uiMost, pcFile->GetHeader()->uiMostProps);
 
 	pcProps = pcMaker->mcGrid.GetPropTable();
-	psKind = (const SCityPropKind*)cFile.GetItems(CITY_SECTION_PROP_KINDS);
-	psBlocks = (const SClassBlock*)cFile.GetItems(CITY_SECTION_CLASS_BLOCKS);
-	AssertSize(pcProps->NumProps(), cFile.FindSection(CITY_SECTION_PROP_KINDS)->uiItems);
+	psKind = (const SCityPropKind*)pcFile->GetItems(CITY_SECTION_PROP_KINDS);
+	psBlocks = (const SClassBlock*)pcFile->GetItems(CITY_SECTION_CLASS_BLOCKS);
+	AssertSize(pcProps->NumProps(), pcFile->FindSection(CITY_SECTION_PROP_KINDS)->uiItems);
 	cPicture.Init();
 	for (ui = 0; ui < pcProps->NumProps(); ui++)
 	{
@@ -256,10 +249,10 @@ void TestCityFileProps(CCityMaker* pcMaker, CPictureStore* pcStore)
 			uiWrong += (((psKind[ui].auiHomes[uiTurn] & PROP_PLACE_MASK) != psShape->asHomes[uiTurn].x) || ((psKind[ui].auiHomes[uiTurn] >> PROP_PLACE_Y_SHIFT) != psShape->asHomes[uiTurn].y)) ? 1 : 0;
 			uiWrong += (((psKind[ui].auiSizes[uiTurn] & 15) != psShape->asSizes[uiTurn].x) || ((psKind[ui].auiSizes[uiTurn] >> 4) != psShape->asSizes[uiTurn].y)) ? 1 : 0;
 
-			psPicture = (const SCityPropPicture*)cFile.GetItems(CITY_SECTION_PROP_PICTURES) + psKind[ui].auiPictures[uiTurn];
+			psPicture = (const SCityPropPicture*)pcFile->GetItems(CITY_SECTION_PROP_PICTURES) + psKind[ui].auiPictures[uiTurn];
 			psColours = pcStore->GetPropPictures()->Get(pcStore->GetPropPictures()->Find((uint16)ui, uiTurn));
 			pcExpected = pcStore->Get(pcStore->NumPatternPictures() + pcStore->GetPropPictures()->Find((uint16)ui, uiTurn));
-			cFile.Unpack(psPicture, &cPicture);
+			pcFile->Unpack(psPicture, &cPicture);
 			AssertInt(pcExpected->GetWidth(), cPicture.GetWidth());
 			AssertInt(pcExpected->GetHeight(), cPicture.GetHeight());
 			uiWrong += (memcmp(pcExpected->GetRow(0), cPicture.GetRow(0), (size)cPicture.GetWidth() * cPicture.GetHeight() * sizeof(uint16)) != 0) ? 1 : 0;
@@ -268,7 +261,6 @@ void TestCityFileProps(CCityMaker* pcMaker, CPictureStore* pcStore)
 	}
 	AssertSize(0, uiWrong);
 	cPicture.Kill();
-	cFile.Kill();
 }
 
 
@@ -338,7 +330,7 @@ void TestCityFileBroken(void)
 	cGood.Kill();
 
 	cBroken.Init();
-	AssertFalse(cBroken.Load("Output" _FS_ "File" _FS_ "None.bin"));
+	AssertFalse(cBroken.Load(TEST_FILE_FOLDER _FS_ "None.bin"));
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes - 512));
 	AssertFalse(LoadBytes(&cBroken, auiBytes.GetData(), 20));
 	AssertTrue(LoadBytes(&cBroken, auiBytes.GetData(), uiBytes));
@@ -365,6 +357,7 @@ void TestCityFileBroken(void)
 
 	//What the props' tables lead to: a kind's pictures and cells, a picture's pixels, a region's list, and a prop's kind
 	//and level.
+	uiRefused = 0;
 	for (ui = 0; ui < 400; ui++)
 	{
 		uiAt = auiPropTables[ui % 4][0] + (size)cRandom.Next(0, (int32)auiPropTables[ui % 4][1] - 1);
@@ -377,8 +370,13 @@ void TestCityFileBroken(void)
 				cBroken.Unpack((const SCityPropPicture*)cBroken.GetItems(CITY_SECTION_PROP_PICTURES) + uiPicture, &cPicture);
 			}
 		}
+		else
+		{
+			uiRefused++;
+		}
 		*auiBytes.Get(uiAt) = uiOld;
 	}
+	AssertTrue(uiRefused > 50);
 	psProp = (SCityProp*)auiBytes.Get(auiPropTables[3][0]);
 	uiProp = psProp->uiProp;
 	psProp->uiProp = (uint16)(uiProp + PR_Max);
@@ -405,19 +403,24 @@ void TestCityFile(void)
 	CFileUtil		cFileUtil;
 	CCityMaker		cMaker;
 	CPictureStore	cStore;
+	CCityFile		cFile;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
-	AssertTrue(cFileUtil.RemoveDir("Output" _FS_ "File"));
-	AssertTrue(cFileUtil.TouchDir("Output" _FS_ "File"));
+	AssertTrue(cFileUtil.RemoveDir(TEST_FILE_FOLDER));
+	AssertTrue(cFileUtil.TouchDir(TEST_FILE_FOLDER));
 
 	cMaker.Init();
 	cMaker.Make(3, 256, 192);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	TestCityFormatSizes();
-	TestCityFileReadBack(&cMaker, &cStore);
-	TestCityFileProps(&cMaker, &cStore);
+	AssertTrue(WriteCity(&cMaker, &cStore, NULL, TEST_CITY_FILE));
+	cFile.Init();
+	AssertTrue(cFile.Load(TEST_CITY_FILE));
+	TestCityFileReadBack(&cMaker, &cStore, &cFile);
+	TestCityFileProps(&cMaker, &cStore, &cFile);
+	cFile.Kill();
 	TestCityFileBroken();
 	cStore.Kill();
 	cMaker.Kill();

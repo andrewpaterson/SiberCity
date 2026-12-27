@@ -31,7 +31,39 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "TestLib/Assert.h"
 
 
-/** The police's cars are at police stations and nowhere else, and so on: whole, on the level, and out of the way. **/
+#define TEST_PARKED_PICTURES	"Output" _FS_ "Parked"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The vehicle of the lot that's over the pavement from something parked at
+// a kerb, which is on its left.  VK_Max if there's no lot there.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetServiceBeside(CCityLayout* pcLayout, SInt32Vec2 sCell, ECitySide eTurn)
+{
+	SInt32Vec2	sStep;
+	uint16		uiLot;
+	int32		i;
+
+	sStep = GetSideStep((ECitySide)((eTurn + 3) & 3));
+	for (i = 1; i <= PAVEMENT_MOST; i++)
+	{
+		if (!pcLayout->IsInside(sCell.x + i * sStep.x, sCell.y + i * sStep.y))
+		{
+			return VK_Max;
+		}
+		uiLot = pcLayout->GetCell(sCell.x + i * sStep.x, sCell.y + i * sStep.y)->uiLot;
+		if (uiLot != CITY_NONE)
+		{
+			return GetServiceVehicle(pcLayout->GetLots()->Get(uiLot)->eUse);
+		}
+	}
+	return VK_Max;
+}
+
+
+/** The police's cars are at police stations or at the kerb before them and nowhere else, and so on: whole, on the level, and out of the way. **/
 static void TestServiceVehicles(void)
 {
 	CCityMaker	cMaker;
@@ -76,6 +108,7 @@ static void TestServiceVehicles(void)
 			if (uiLot == CITY_NONE)
 			{
 				iStreet++;
+				iWrong += (GetServiceBeside(&cMaker.mcLayout, SInt32Vec2(x, y), (ECitySide)iTurn) == uiKind) ? 0 : 1;
 				iWrong += (uiKind != VK_RubbishTruck) ? 0 : 1;
 				continue;
 			}
@@ -86,6 +119,7 @@ static void TestServiceVehicles(void)
 	}
 	AssertInt(0, iWrong);
 	AssertInt((int32)cMaker.muiServiceVehicles, iInLots);
+	AssertTrue(iStreet > 0);
 	AssertTrue(aiKinds[VK_Police] > 0);
 	AssertTrue(aiKinds[VK_Ambulance] > 0);
 
@@ -145,7 +179,8 @@ static void TestServiceProps(void)
 	cPictures.Init(&cProps, NULL);
 	AssertFalse(cPictures.Get(cPictures.Find(PR_AmbulanceNose, CS_East))->bFinished);
 	cPictures.Kill();
-	cFileUtil.TouchDir("Output" _FS_ "Parked" _FS_ "Vehicles");
+	AssertTrue(cFileUtil.RemoveDir(TEST_PARKED_PICTURES));
+	AssertTrue(cFileUtil.TouchDir(TEST_PARKED_PICTURES _FS_ "Vehicles"));
 	cSheet.Init(VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX);
 	for (y = 0; y < cSheet.GetHeight(); y++)
 	{
@@ -156,9 +191,9 @@ static void TestServiceProps(void)
 			cSheet.Set(x, y, !bMiddle ? COLOUR_CLEAR : Set32BitColour((uint32)(10 + (x / VEHICLE_WHOLE_BOX + y / VEHICLE_WHOLE_BOX * VEHICLE_SHEET_ACROSS) * 10), (uint32)20, (uint32)30, (uint32)255));
 		}
 	}
-	AssertTrue(cSheet.Save("Output" _FS_ "Parked" _FS_ "Vehicles" _FS_ "ambulance.png"));
+	AssertTrue(cSheet.Save(TEST_PARKED_PICTURES _FS_ "Vehicles" _FS_ "ambulance.png"));
 	cSheet.Kill();
-	cPictures.Init(&cProps, "Output" _FS_ "Parked");
+	cPictures.Init(&cProps, TEST_PARKED_PICTURES);
 	for (uiTurn = 0; uiTurn < CS_Max; uiTurn++)
 	{
 		for (ui = 0; ui < 2; ui++)

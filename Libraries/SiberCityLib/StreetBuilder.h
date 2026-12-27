@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityLayout.h"
 
 
+#define PAVEMENT_MOST	6	//Game cells from a kerb to the lots by it.
+
+
 #define ROAD_SURFACE_Z		0	//The fine cell a road's surface is.
 #define PAVEMENT_SURFACE_Z	1	//A pavement's, a kerb's height above it, and that of every floor.
 

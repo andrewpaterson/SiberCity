@@ -68,6 +68,20 @@ void SavePlacesPicture(int32 iWidth, int32 iHeight, const char* szFolder, const 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each test has only the sheets that it saves itself.
+//
+//////////////////////////////////////////////////////////////////////////
+static void EmptyFacadePictures(void)
+{
+	CFileUtil	cFileUtil;
+
+	AssertTrue(cFileUtil.RemoveDir(TEST_FACADE_PICTURES));
+	AssertTrue(cFileUtil.TouchDir(TEST_FACADE_PICTURES));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every pixel of a flat wall is on the screen once and in its own column,
 // each column so much lower than the last, whichever way the wall faces.
 // The wall's end is painted too, in the shade, and nothing else changes.
@@ -91,6 +105,7 @@ void TestFacadeWalls(void)
 	int32				x;
 	int32				y;
 
+	EmptyFacadePictures();
 	cFacades.Init(NULL);
 	AssertSize(0, cFacades.NumFacades());
 	AssertSize(0, cFacades.NumGrounds());
@@ -109,6 +124,10 @@ void TestFacadeWalls(void)
 	AssertNotNull((void*)cFacades.Find(auiKinds));
 	AssertNotNull((void*)cFacades.FindWall(gasBuildingStyles[0].uiWall));
 	AssertNull((void*)cFacades.FindWall(FK_Asphalt));
+
+	//A sheet that isn't the size of one is no wall's.
+	AssertTrue(gasBuildingStyles[1].uiWall != gasBuildingStyles[0].uiWall);
+	AssertNull((void*)cFacades.FindWall(gasBuildingStyles[1].uiWall));
 
 	//At a corner the end is the other wall's, and it's the same picture; a difference further in is another side.
 	psFacade = cFacades.Find(auiKinds);
@@ -201,6 +220,7 @@ void TestCliffWalls(void)
 	int32			iTurn;
 	int32			iWrong;
 
+	EmptyFacadePictures();
 	for (iKind = 0; iKind < CK_Max; iKind++)
 	{
 		SavePlacesPicture(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE, "Facades", gaszCliffNames[iKind]);
@@ -268,6 +288,7 @@ void TestCliffOnSlope(void)
 	int32			x;
 	int32			y;
 
+	EmptyFacadePictures();
 	SavePlacesPicture(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE, "Facades", gaszCliffNames[CK_Wall]);
 	cFacades.Init(TEST_FACADE_PICTURES);
 	MakeCliffPattern(&sPattern, CK_Wall, 1, 0);
@@ -318,6 +339,7 @@ void TestPaintedGround(void)
 	int32			x;
 	int32			y;
 
+	EmptyFacadePictures();
 	SavePlacesPicture(GROUND_WIDTH, GROUND_HEIGHT, "Grounds", GetFineKind(FK_Asphalt)->szWords);
 	cFacades.Init(TEST_FACADE_PICTURES);
 	AssertSize(1, cFacades.NumGrounds());
@@ -375,6 +397,7 @@ void TestPaintedInsides(void)
 	int32				x;
 	int32				y;
 
+	EmptyFacadePictures();
 	SavePlacesPicture(FACADE_WIDTH, FACADE_HEIGHT * 2, "Insides", GetFineKind(FK_InsidePlaster)->szWords);
 	SavePlacesPicture(FACADE_WIDTH - 1, FACADE_HEIGHT * 2, "Insides", GetFineKind(FK_InsideTile)->szWords);
 	cFacades.Init(TEST_FACADE_PICTURES);
@@ -490,6 +513,7 @@ void TestFacadeSheets(void)
 	CChars			szFileName;
 	size			ui;
 
+	EmptyFacadePictures();
 	AssertTrue(WriteFacadeSheets(TEST_FACADE_PICTURES));
 	for (ui = 0; ui < NumBuildingStyles(); ui++)
 	{
@@ -543,7 +567,7 @@ void TestPaletteChosen(void)
 	AssertIntHex(COLOUR_BLACK, sPalette.asColours[255]);
 	cChooser.Kill();
 
-	//4096 colours, all as common: all chosen are used, no two are the same, and none is far from one.
+	//4096 colours, all as common: each that's chosen is one of them, and no two are the same.
 	for (i = 0; i < 64 * 64; i++)
 	{
 		cPicture.Set(i % 64, i / 64, Set32BitColour((uint32)((i & 15) * 17), (uint32)((i >> 4 & 15) * 17), (uint32)((i >> 8 & 15) * 17), (uint32)255));
@@ -556,7 +580,7 @@ void TestPaletteChosen(void)
 	iWrong = 0;
 	for (i = 0; i < BOARD_COLOURS; i++)
 	{
-		iWrong += (((sPalette.asColours[i] & 0xff) % 17 != 0) || (((sPalette.asColours[i] >> 8) & 0xff) % 17 != 0)) ? 1 : 0;
+		iWrong += (((sPalette.asColours[i] & 0xff) % 17 != 0) || (((sPalette.asColours[i] >> 8) & 0xff) % 17 != 0) || (((sPalette.asColours[i] >> 16) & 0xff) % 17 != 0)) ? 1 : 0;
 		iWrong += ((cWeaver.Get(sPalette.asColours[i])->uiMain != i) || (cWeaver.Get(sPalette.asColours[i])->uiQuarters != 0)) ? 1 : 0;
 	}
 	AssertInt(0, iWrong);
@@ -648,7 +672,6 @@ void TestBoardPalettes(void)
 //////////////////////////////////////////////////////////////////////////
 void TestPaintedFans(void)
 {
-	CFileUtil			cFileUtil;
 	CFacades			cFacades;
 	SFinePattern		sPattern;
 	SBuildingFeatures	sFeatures;
@@ -658,7 +681,7 @@ void TestPaintedFans(void)
 	int32				iChanged;
 	int32				i;
 
-	cFileUtil.RemoveDir(TEST_FACADE_PICTURES);
+	EmptyFacadePictures();
 	SavePlacesPicture(FACADE_SHEET_SIZE, FACADE_SHEET_SIZE, "Facades", gasBuildingStyles[0].szName);
 	cFacades.Init(TEST_FACADE_PICTURES);
 	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
@@ -740,12 +763,9 @@ void TestWallTints(void)
 //////////////////////////////////////////////////////////////////////////
 void TestFacades(void)
 {
-	CFileUtil	cFileUtil;
-
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
-	cFileUtil.RemoveDir(TEST_FACADE_PICTURES);
 
 	TestFacadeWalls();
 	TestCliffWalls();

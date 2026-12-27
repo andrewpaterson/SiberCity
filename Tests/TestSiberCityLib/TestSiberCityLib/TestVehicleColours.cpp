@@ -164,6 +164,7 @@ void TestVehicleColoursSign(void)
 	CColourPicture	cAlongX;
 	CColourPicture	cAlongY;
 	SInt32Vec2		sFoot;
+	size			uiWhole;
 
 	sFoot.Init(20, 30);
 	cAlongX.Init(41, 41);
@@ -178,8 +179,12 @@ void TestVehicleColoursSign(void)
 	AssertIntHex(COLOUR_CLEAR, cAlongX.Get(20, 18));
 
 	//At a picture's edge there's only some of it.
-	sFoot.Init(0, 0);
+	uiWhole = cAlongX.NumDrawn();
+	cAlongX.Fill(COLOUR_CLEAR);
+	sFoot.Init(0, 20);
 	DrawTaxiSign(&cAlongX, sFoot, 1.0f, 0.0f);
+	AssertTrue(cAlongX.NumDrawn() > 0);
+	AssertTrue(cAlongX.NumDrawn() < uiWhole);
 	cAlongY.Kill();
 	cAlongX.Kill();
 }

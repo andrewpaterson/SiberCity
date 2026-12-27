@@ -280,8 +280,8 @@ static Ptr<CCityBehaviour> MakePeople(SCityParts* psParts, uint16 uiMinute)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Everyone's written as they are, and read again they're the same and go on: they get where they're going, their needs are
-// seen to, and nothing of theirs is lost.
+// Everyone's written as they are, and read again they're the same and go on, as many of them out as were, and by the evening
+// few of them are hungry.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPeopleSaved(SCityParts* psParts)

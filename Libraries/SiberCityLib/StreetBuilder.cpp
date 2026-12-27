@@ -38,7 +38,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_RUBBISH_EVERY	11
 #define STREET_VENT_EVERY		29
 #define PARKING_EVERY			3	//A vehicle's two game cells and some room.
-#define PAVEMENT_MOST			6		//Game cells from a kerb to the lots by it.
 #define SERVICE_CHANCE			65		//Of what's at the kerb outside a police station or a hospital being theirs.
 #define PARKING_CHANCES			1100
 

@@ -511,6 +511,7 @@ static void TestOnFoot(STestRides* psCity)
 	asRoute.Init();
 	sTo = GetWalkCell(psCity->cRides.GetTurn(0, sFrom, 0, 3, SInt32Vec2(3, 3)));
 	psCity->cRoutes.Plan(&asRoute, GetStreetPlace(sFrom), GetStreetPlace(sTo));
+	AssertTrue(asRoute.NumElements() > 0);
 	for (ui = 0; ui < asRoute.NumElements(); ui++)
 	{
 		AssertInt(RL_Street, asRoute.Get(ui)->uiKind);

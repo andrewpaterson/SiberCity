@@ -277,10 +277,9 @@ void TestCityPlannerLots(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// There are one to three areas of industry and nothing dense is often
-// beside them, what's dense is at the back and what's light at the front,
-// only a few buildings are tall, and most of the ground people use can be
-// seen.
+// There are one to three areas of industry, what's dense is at the back and
+// what's light at the front, only a few buildings are tall, and most of the
+// ground people use can be seen.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityPlannerDistricts(void)

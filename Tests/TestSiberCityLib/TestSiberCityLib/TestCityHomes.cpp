@@ -490,7 +490,7 @@ static void TestWalksPickedUp(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// People made in a city, and saved and read back, who then go on as those who weren't.
+// Whoever's at home is seen there, there's something to say of each of them, and at night they're in bed.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityBehaviourAtHome(CCityMaker* pcMaker)

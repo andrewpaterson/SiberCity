@@ -38,18 +38,17 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 //////////////////////////////////////////////////////////////////////////
 void TestPlantHealth(void)
 {
-	COpenGround	cOpen;
-	int32		iAir;
-	int32		aiHealths[PH_Max];
+	int32	iAir;
+	int32	aiHealths[PH_Max];
 
 	memset(aiHealths, 0, sizeof(aiHealths));
 	for (iAir = 0; iAir <= 200; iAir++)
 	{
-		aiHealths[cOpen.GetHealthIn(iAir)]++;
-		AssertTrue(cOpen.GetHealthIn(iAir + 1) <= cOpen.GetHealthIn(iAir));
+		aiHealths[COpenGround::GetHealthIn(iAir)]++;
+		AssertTrue(COpenGround::GetHealthIn(iAir + 1) <= COpenGround::GetHealthIn(iAir));
 	}
-	AssertInt(PH_Dead, cOpen.GetHealthIn(0));
-	AssertInt(PH_Lush, cOpen.GetHealthIn(200));
+	AssertInt(PH_Dead, COpenGround::GetHealthIn(0));
+	AssertInt(PH_Lush, COpenGround::GetHealthIn(200));
 	for (iAir = 0; iAir < PH_Max; iAir++)
 	{
 		AssertTrue(aiHealths[iAir] > 0);
@@ -139,7 +138,7 @@ void TestOutdoorThings(CCityMaker* pcMaker)
 	}
 	AssertInt(0, iNone);
 
-	//A street has one kind of lamp, and the city all of them.
+	//Each street has one kind of lamp or another.
 	AssertTrue(aiProps[PR_LampPost] > 100);
 	AssertTrue(aiProps[PR_LampPost2] > 100);
 	AssertTrue(aiProps[PR_LampPost3] > 100);

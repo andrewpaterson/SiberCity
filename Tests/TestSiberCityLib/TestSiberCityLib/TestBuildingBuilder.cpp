@@ -1029,7 +1029,7 @@ void TestBuildingLooks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every cell of a police station has bars on a side, with its door in them, and they're seen through.
+// Every cell of a police station has bars on a side.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCellsHaveBars(void)

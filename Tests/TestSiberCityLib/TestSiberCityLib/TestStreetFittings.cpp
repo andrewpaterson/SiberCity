@@ -66,8 +66,7 @@ bool IsRoadWork(uint16 uiProp)
 //////////////////////////////////////////////////////////////////////////
 //
 // Something always has clear ground beside it for whoever's walking by,
-// nothing is at a crossing, and only a street's kerb is dug up, with a
-// barrier at each end of the hole.
+// nothing is at a crossing, and only a street's kerb is dug up.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestStreetsFitted(void)

@@ -112,7 +112,6 @@ void TestPropGuides(void)
 //////////////////////////////////////////////////////////////////////////
 void TestPropSheets(void)
 {
-	CFileUtil		cFileUtil;
 	CPropTable		cProps;
 	CPropPictures	cGuides;
 	CPropPictures	cPictures;
@@ -132,8 +131,6 @@ void TestPropSheets(void)
 	int32			x;
 	int32			y;
 
-	AssertTrue(cFileUtil.RemoveDir(TEST_PROP_PICTURES));
-	AssertTrue(cFileUtil.TouchDir(TEST_PROP_PICTURES _FS_ "Props"));
 	cProps.Init();
 	cGuides.Init(&cProps, TEST_PROP_PICTURES);
 	AssertSize(PR_Max - VEHICLE_KINDS - VEHICLE_KINDS * 2 * (VEHICLE_COLOURS - 1) - (PR_Sign - PR_PoliceCarNose) / 2, cGuides.NumThings());
@@ -312,9 +309,13 @@ void TestPropsDrawn(void)
 //////////////////////////////////////////////////////////////////////////
 void TestPropPictures(void)
 {
+	CFileUtil	cFileUtil;
+
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
+	AssertTrue(cFileUtil.RemoveDir(TEST_PROP_PICTURES));
+	AssertTrue(cFileUtil.TouchDir(TEST_PROP_PICTURES _FS_ "Props"));
 
 	TestPropGuides();
 	TestPropSheets();

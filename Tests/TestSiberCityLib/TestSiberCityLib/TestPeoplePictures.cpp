@@ -480,7 +480,7 @@ void TestPaintingTables(void)
 // Which of the paintings there is by a name.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 FindPaintingNamed(const char* szName)
+static uint8 FindPaintingNamed(const char* szName)
 {
 	uint8	ui;
 
@@ -492,6 +492,28 @@ uint8 FindPaintingNamed(const char* szName)
 		}
 	}
 	return PAINTING_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A sheet as the one of the painting that has a name, and which that is.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 SavePaintingNamed(CColourPicture* pcSheet, const char* szName)
+{
+	CChars	szFileName;
+	uint8	uiPainting;
+
+	uiPainting = FindPaintingNamed(szName);
+	AssertTrue(uiPainting != PAINTING_NONE);
+	if (uiPainting != PAINTING_NONE)
+	{
+		GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiPainting);
+		AssertTrue(pcSheet->Save(szFileName.Text()));
+		szFileName.Kill();
+	}
+	return uiPainting;
 }
 
 
@@ -557,7 +579,6 @@ void TestPersonPaintings(void)
 	CPersonPaintings	cPaintings;
 	CPeoplePictures		cPeople;
 	CColourPicture		cSheet;
-	CChars				szFileName;
 	SPersonWear			sWear;
 	SPaintedWear		sPainted;
 	SPersonPicture*		psEast;
@@ -580,16 +601,6 @@ void TestPersonPaintings(void)
 	int32				iWrong;
 	int32				iPose;
 
-	uiPunk = FindPaintingNamed("punk");
-	uiGuard = FindPaintingNamed("guard");
-	uiMedic = FindPaintingNamed("medicwoman");
-	uiHead = FindPaintingNamed("singer");
-	uiIndoors = FindPaintingNamed("robewoman");
-	uiOutdoors = FindPaintingNamed("seer");
-	uiSuit = FindPaintingNamed("suitwoman");
-	uiMesh = FindPaintingNamed("meshwoman");
-	uiTowel = FindPaintingNamed("towelwoman");
-	uiBare = FindPaintingNamed("barewoman");
 	MakePersonWear(&sWear, 3, AG_Grown, false);
 	sWear.auiStyles[PS_Top] = WT_Vest;
 	sWear.auiStyles[PS_Middle] = WM_CargoTrousers;
@@ -604,36 +615,16 @@ void TestPersonPaintings(void)
 	AssertTrue(cFileUtil.RemoveDir(TEST_PEOPLE_PICTURES));
 	AssertTrue(cFileUtil.TouchDir(TEST_PEOPLE_PICTURES _FS_ "People" _FS_ "Painted"));
 	DrawPaintingSheet(&cSheet);
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiPunk);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiGuard);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiMedic);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiHead);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiIndoors);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiOutdoors);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiSuit);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiMesh);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiTowel);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
-	GetPaintingFileName(&szFileName, TEST_PEOPLE_PICTURES, uiBare);
-	AssertTrue(cSheet.Save(szFileName.Text()));
-	szFileName.Kill();
+	uiPunk = SavePaintingNamed(&cSheet, "punk");
+	uiGuard = SavePaintingNamed(&cSheet, "guard");
+	uiMedic = SavePaintingNamed(&cSheet, "medicwoman");
+	uiHead = SavePaintingNamed(&cSheet, "singer");
+	uiIndoors = SavePaintingNamed(&cSheet, "robewoman");
+	uiOutdoors = SavePaintingNamed(&cSheet, "seer");
+	uiSuit = SavePaintingNamed(&cSheet, "suitwoman");
+	uiMesh = SavePaintingNamed(&cSheet, "meshwoman");
+	uiTowel = SavePaintingNamed(&cSheet, "towelwoman");
+	uiBare = SavePaintingNamed(&cSheet, "barewoman");
 	cSheet.Kill();
 
 	cPaintings.Init(TEST_PEOPLE_PICTURES);

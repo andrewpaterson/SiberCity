@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
@@ -101,12 +102,14 @@ static int32 RobSome(CCityBehaviour* pcPeople, SInt32Vec2 sStation)
 //////////////////////////////////////////////////////////////////////////
 //
 // How many ticks officers have been at the side of whom they've caught since they first got there, and how many of those a pace from them.
+// What's kept is by who's caught: a case's place changes when one before it is over.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CheckEscorts(CCityBehaviour* pcPeople, bool* pabThere, int32* piBeside, int32* piNear)
+static void CheckEscorts(CCityBehaviour* pcPeople, CArrayTemplate<bool>* pabThere, int32* piBeside, int32* piNear)
 {
 	CCityWalkers*	pcWalkers;
 	SCase*			psCase;
+	bool*			pbThere;
 	uint8			ui;
 	bool			bNear;
 
@@ -114,22 +117,24 @@ static void CheckEscorts(CCityBehaviour* pcPeople, bool* pabThere, int32* piBesi
 	for (ui = 0; ui < pcPeople->NumCases(); ui++)
 	{
 		psCase = pcPeople->GetCase(ui);
+		pbThere = pabThere->Get(psCase->uiWho);
 		if ((psCase->uiState != CS_Caught) || (psCase->uiOfficer == BEHAVIOUR_NONE) || !pcWalkers->IsBeside(psCase->uiOfficer) || !pcWalkers->IsSeen(psCase->uiOfficer))
 		{
-			pabThere[ui] = false;
+			*pbThere = false;
 			continue;
 		}
 		bNear = GetPassFar(pcWalkers->Get(psCase->uiOfficer)->sPlace, pcWalkers->Get(psCase->uiWho)->sPlace) <= 2 * WALK_UNITS;
-		pabThere[ui] = pabThere[ui] || bNear;
-		*piBeside += pabThere[ui] ? 1 : 0;
+		*pbThere = *pbThere || bNear;
+		*piBeside += *pbThere ? 1 : 0;
 		*piNear += bNear ? 1 : 0;
 	}
 }
 
 
 /** Whoever's sent after somebody breaks off what they were at, and runs until they have them unless they're one of the few who wouldn't. **/
-static void CheckChases(CCityBehaviour* pcPeople, uint16* pauiLate, int32* piChased)
+static void CheckChases(CCityBehaviour* pcPeople, CArrayTemplate<uint16>* pauiLate, int32* piChased, uint16* puiLatest)
 {
+	uint16*	puiLate;
 	SCase*	psCase;
 	SDoing*	psDoing;
 	uint16	uiOfficer;
@@ -140,13 +145,16 @@ static void CheckChases(CCityBehaviour* pcPeople, uint16* pauiLate, int32* piCha
 	{
 		psCase = pcPeople->GetCase(ui);
 		uiOfficer = psCase->uiOfficer;
+		puiLate = pauiLate->Get(psCase->uiWho);
 		if (psCase->uiState != CS_Sent)
 		{
+			*puiLate = 0;
 			continue;
 		}
 		psDoing = pcPeople->GetSteps()->Get(uiOfficer);
 		bBusy = pcPeople->GetWalkers()->IsCrossing(uiOfficer) || pcPeople->GetWalkers()->IsAboard(uiOfficer);
-		pauiLate[ui] = (IsArrestTask(psDoing->sWant.uiTask) || bBusy) ? (uint16)0 : (uint16)(pauiLate[ui] + 1);
+		*puiLate = (IsArrestTask(psDoing->sWant.uiTask) || bBusy) ? (uint16)0 : (uint16)(*puiLate + 1);
+		*puiLatest = Greater(*puiLatest, *puiLate);
 		if ((psDoing->sWant.uiTask == PTA_Arrest) && (psDoing->uiStep == 0) && pcPeople->GetWalkers()->IsWalking(uiOfficer) && !bBusy)
 		{
 			(*piChased)++;
@@ -179,9 +187,9 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	int32					iNear;
 	int32					iCells;
 	int32					iTaken;
-	uint16					auiLate[CASES_MOST];
+	CArrayTemplate<uint16>	auiLate;
 	uint16					uiLatest;
-	bool					abThere[CASES_MOST];
+	CArrayTemplate<bool>	abThere;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 17 * 60, 20000, 0);
 	pcPeople = pSimulation->GetBehaviour();
@@ -195,8 +203,12 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	iBeside = 0;
 	iNear = 0;
 	uiLatest = 0;
-	memset(auiLate, 0, sizeof(auiLate));
-	memset(abThere, 0, sizeof(abThere));
+	auiLate.Init();
+	auiLate.AddNum(pcPeople->NumWhos());
+	auiLate.Zero();
+	abThere.Init();
+	abThere.AddNum(pcPeople->NumWhos());
+	abThere.Zero();
 	uiHeld = BEHAVIOUR_NONE;
 	for (iMinute = 0; (iMinute < TROUBLE_WAIT) && (uiHeld == BEHAVIOUR_NONE); iMinute++)
 	{
@@ -207,12 +219,8 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		for (i = 0; i < TICKS_IN_MINUTE; i++)
 		{
 			pSimulation->Tick();
-			CheckChases(pcPeople, auiLate, &iChased);
-			CheckEscorts(pcPeople, abThere, &iBeside, &iNear);
-			for (ui = 0; ui < CASES_MOST; ui++)
-			{
-				uiLatest = (auiLate[ui] > uiLatest) ? auiLate[ui] : uiLatest;
-			}
+			CheckChases(pcPeople, &auiLate, &iChased, &uiLatest);
+			CheckEscorts(pcPeople, &abThere, &iBeside, &iNear);
 		}
 		uiMost = (pcPeople->NumCases() > uiMost) ? pcPeople->NumCases() : uiMost;
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
@@ -254,6 +262,8 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		AssertTrue(szText.Contains(", for robbing ") || szText.Contains(", for hitting "));
 		szText.Kill();
 	}
+	abThere.Kill();
+	auiLate.Kill();
 	pSimulation = NULL;
 }
 

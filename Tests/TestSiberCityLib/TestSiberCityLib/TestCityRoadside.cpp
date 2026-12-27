@@ -405,7 +405,7 @@ static void TestCuttingAcross(STestRoadside* psCity)
 			RunRoadside(psCity, &sFrom, &sTo, 1, 0, 0, &sKept);
 			RunRoadside(psCity, &sFrom, &sTo, 1, 0, 6, &sRun);
 			AssertInt(0, sKept.iOut);
-			AssertTrue(sRun.iThere >= sKept.iThere);
+			AssertInt(1, sRun.iThere);		//Whoever keeps to a crossing a long way off isn't there yet.
 			AssertInt(0, sRun.iUnder);
 			AssertInt(0, sRun.iLeaps);
 			AssertInt(sRun.iOut, sRun.iRan);

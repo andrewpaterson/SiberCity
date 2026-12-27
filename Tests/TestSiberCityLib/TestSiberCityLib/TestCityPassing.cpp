@@ -37,7 +37,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PASSING_THROUGH		48		//Two whose middles are nearer than this are in one place.
 #define PASSING_BRUSH		2		//Ticks that two who squeeze past each other in a narrow way may be a little nearer than that.
 #define STREET_LONG			14		//Game cells.
-#define MEETINGS_MINUTES	45
+#define MEETINGS_MINUTES	150		//Of an evening: until some have given up on a way.
 #define STRAIGHT_TRIES		400
 #define STRAIGHT_OFF		2		//WALK_UNITS: what's lost by working in whole ones.
 
@@ -61,6 +61,7 @@ struct SPassingRun
 	int32	iHeadOn;		//Ticks that two who go opposite ways were in one place, when neither pushed by nor was in a crowd.
 	int32	iTooFast;
 	int32	iNearest;		//That any two got who weren't setting off or there.
+	int32	iSqueezes;
 };
 
 
@@ -145,6 +146,7 @@ static void RunPassing(STestPassing* psCity, SPlace* asFrom, SPlace* asTo, uint1
 			}
 		}
 	}
+	psRun->iSqueezes = (int32)pcWalkers->GetPassing()->NumSqueezes();
 	auiArrived.Kill();
 }
 
@@ -276,13 +278,13 @@ static void TestPassingInStreet(STestPassing* psCity)
 		AssertInt(2, sBoth.iThere);
 		AssertInt(0, sBoth.iHeadOn);
 		AssertInt(0, sBoth.iTooFast);
+		AssertInt(0, sBoth.iSqueezes);
 		AssertTrue(sBoth.iNearest >= PASS_NEAREST_CLOSE);
 		AssertTrue(sBoth.iTurns <= 2 * sAlone.iTurns);
 		sCell.x += STREET_LONG;
 		sCell.y++;
 	}
 	AssertTrue(iStreets > 3);
-	AssertInt(0, (int32)psCity->cWalkers.GetPassing()->NumSqueezes());
 }
 
 
@@ -488,6 +490,7 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 	AssertInt(0, iCalm);
 	AssertTrue(iTold >= iBlocked * 8 / 10);
 	AssertTrue(iLongest <= 300);
+	AssertTrue(iFedUp > 0);
 	AssertInt(0, iBack);
 	auiBlocked.Kill();
 	pSimulation = NULL;
