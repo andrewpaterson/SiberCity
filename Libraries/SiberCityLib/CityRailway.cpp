@@ -30,6 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TRAIN_AWAY_LEAST	100		//Ticks from when it has left the city until it comes in again.
 #define TRAIN_AWAY_MOST		700
 #define TRAIN_APART			(8 * TRAFFIC_CELL)
+#define TRAIN_NO_LIMIT		0x100000	//Further than a train could go before it's to stop.
 #define TRAIN_RAIL_Z		2		//Fine cells from the bottom of the level the rails are in to their tops.
 
 
@@ -43,10 +44,8 @@ void CCityRailway::Init(void)
 	mpsLine = NULL;
 	mcRandom.Init(0);
 	masTrains.Init();
-	mauiStations[0].Init();
-	mauiStations[1].Init();
-	maiStops[0].Init();
-	maiStops[1].Init();
+	masStops[0].Init();
+	masStops[1].Init();
 	miLength = 0;
 }
 
@@ -57,10 +56,8 @@ void CCityRailway::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityRailway::Kill(void)
 {
-	maiStops[1].Kill();
-	maiStops[0].Kill();
-	mauiStations[1].Kill();
-	mauiStations[0].Kill();
+	masStops[1].Kill();
+	masStops[0].Kill();
 	masTrains.Kill();
 	mcRandom.Kill();
 	mpsLine = NULL;
@@ -105,7 +102,7 @@ void CCityRailway::Make(CCityMaker* pcCity)
 		psTrain->uiSide = (uint8)(GetSideOn(mpsLine->bAlongX, i % 2 != 0));
 		psTrain->bRunning = true;
 		psTrain->iAlong = miLength * (i / 2 + 1) / TRAINS_EACH_WAY - mcRandom.Next(0, miLength / 4);
-		for (; (psTrain->uiStation < maiStops[0].NumElements()) && (*maiStops[GetWay(psTrain)].Get(psTrain->uiStation) < psTrain->iAlong); psTrain->uiStation++)
+		for (; (psTrain->uiStation < masStops[0].NumElements()) && (masStops[GetWay(psTrain)].Get(psTrain->uiStation)->iAlong < psTrain->iAlong); psTrain->uiStation++)
 		{
 		}
 	}
@@ -120,6 +117,7 @@ void CCityRailway::Make(CCityMaker* pcCity)
 void CCityRailway::AddStops(void)
 {
 	SLayoutStation*	psStation;
+	STrainStop*		psStop;
 	size			ui;
 	size			uiAt;
 	int32			iWay;
@@ -133,11 +131,12 @@ void CCityRailway::AddStops(void)
 		for (iWay = 0; iWay < 2; iWay++)
 		{
 			iStop = ((iWay == 0) ? iMiddle : miLength - iMiddle) + TRAIN_LENGTH / 2;
-			for (uiAt = 0; (uiAt < maiStops[iWay].NumElements()) && (*maiStops[iWay].Get(uiAt) < iStop); uiAt++)
+			for (uiAt = 0; (uiAt < masStops[iWay].NumElements()) && (masStops[iWay].Get(uiAt)->iAlong < iStop); uiAt++)
 			{
 			}
-			*maiStops[iWay].InsertAt(uiAt) = iStop;
-			*mauiStations[iWay].InsertAt(uiAt) = (uint16)ui;
+			psStop = masStops[iWay].InsertAt(uiAt);
+			psStop->uiStation = (uint16)ui;
+			psStop->iAlong = iStop;
 		}
 	}
 }
@@ -149,8 +148,8 @@ void CCityRailway::AddStops(void)
 //////////////////////////////////////////////////////////////////////////
 size CCityRailway::NumTrains(void) const { return masTrains.NumElements(); }
 SCityTrain* CCityRailway::GetTrain(size uiTrain) { return masTrains.Get(uiTrain); }
-size CCityRailway::NumStations(void) const { return maiStops[0].NumElements(); }
-uint16 CCityRailway::GetStation(int32 iWay, size uiStation) { return *mauiStations[iWay].Get(uiStation); }
+size CCityRailway::NumStations(void) const { return masStops[0].NumElements(); }
+uint16 CCityRailway::GetStation(int32 iWay, size uiStation) { return masStops[iWay].Get(uiStation)->uiStation; }
 int32 CCityRailway::GetWay(SCityTrain* psTrain) { return ((psTrain->uiSide == CS_East) || (psTrain->uiSide == CS_South)) ? 0 : 1; }
 
 
@@ -199,10 +198,10 @@ int32 CCityRailway::GetRoom(size uiTrain)
 	int32		iRoom;
 
 	psTrain = masTrains.Get(uiTrain);
-	iRoom = 0x100000;
-	if ((psTrain->uiStation < maiStops[0].NumElements()) && !psTrain->bCalled)
+	iRoom = TRAIN_NO_LIMIT;
+	if ((psTrain->uiStation < masStops[0].NumElements()) && !psTrain->bCalled)
 	{
-		iRoom = Lesser(iRoom, *maiStops[GetWay(psTrain)].Get(psTrain->uiStation) - psTrain->iAlong);
+		iRoom = Lesser(iRoom, masStops[GetWay(psTrain)].Get(psTrain->uiStation)->iAlong - psTrain->iAlong);
 	}
 	for (ui = 0; ui < masTrains.NumElements(); ui++)
 	{
@@ -244,9 +243,9 @@ void CCityRailway::Run(size uiTrain)
 	iRoom = GetRoom(uiTrain);
 	psTrain->iSpeed = Lesser(Lesser(psTrain->iSpeed + TRAIN_QUICKEN, TRAIN_SPEED), Lesser(GetSquareRoot(2 * TRAIN_BRAKE * iRoom), iRoom));
 	psTrain->iAlong += psTrain->iSpeed;
-	if (psTrain->uiStation < maiStops[0].NumElements())
+	if (psTrain->uiStation < masStops[0].NumElements())
 	{
-		if (!psTrain->bCalled && (*maiStops[GetWay(psTrain)].Get(psTrain->uiStation) == psTrain->iAlong))
+		if (!psTrain->bCalled && (masStops[GetWay(psTrain)].Get(psTrain->uiStation)->iAlong == psTrain->iAlong))
 		{
 			psTrain->bCalled = true;
 			psTrain->iSpeed = 0;

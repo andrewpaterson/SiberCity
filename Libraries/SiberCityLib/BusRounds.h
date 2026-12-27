@@ -42,7 +42,8 @@ struct SBusRound
 {
 	size		uiFirstLane;
 	size		uiLanes;
-	size		uiFirstCall;	//As many as the line has stops.
+	size		uiFirstCall;
+	uint16		uiCalls;		//As many as the line has stops, or none if its lanes couldn't be found.
 };
 
 

@@ -73,6 +73,7 @@ void CBusRounds::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic)
 		psRound->uiFirstCall = masCalls.NumElements();
 		AddLanes(pcCity, pcTraffic, (uint16)ui);
 		AddCalls(pcTraffic, (uint16)ui);
+		psRound->uiCalls = (uint16)(masCalls.NumElements() - psRound->uiFirstCall);
 	}
 }
 
@@ -194,7 +195,7 @@ void CBusRounds::AddCalls(CCityTraffic* pcTraffic, uint16 uiLine)
 size CBusRounds::NumLines(void) const { return masRounds.NumElements(); }
 size CBusRounds::NumLanes(uint16 uiLine) { return masRounds.Get(uiLine)->uiLanes; }
 uint16 CBusRounds::GetLane(uint16 uiLine, size uiLane) { return *mauiLanes.Get(masRounds.Get(uiLine)->uiFirstLane + uiLane); }
-uint16 CBusRounds::NumCalls(uint16 uiLine) { return (uint16)(((size)uiLine + 1 < masRounds.NumElements() ? masRounds.Get((size)uiLine + 1)->uiFirstCall : masCalls.NumElements()) - masRounds.Get(uiLine)->uiFirstCall); }
+uint16 CBusRounds::NumCalls(uint16 uiLine) { return masRounds.Get(uiLine)->uiCalls; }
 SBusCall* CBusRounds::GetCall(uint16 uiLine, uint16 uiCall) { return masCalls.Get(masRounds.Get(uiLine)->uiFirstCall + uiCall); }
 
 

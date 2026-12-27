@@ -42,6 +42,14 @@ struct SCityTrain
 };
 
 
+//Where a train stops.
+struct STrainStop
+{
+	uint16		uiStation;	//The city's.
+	int32		iAlong;		//Where its front is then, from where it comes in.
+};
+
+
 //The trains on a city's railway: two each way, on the left, that stop at every station, leave the city and later come in
 //again by the other end.  One keeps well behind any that's ahead of it.
 //
@@ -53,8 +61,7 @@ protected:
 	SLayoutLine*					mpsLine;		//NULL if the city has no railway, and then no trains.
 	CRandom							mcRandom;
 	CArrayTemplate<SCityTrain>		masTrains;
-	CArrayTemplate<uint16>			mauiStations[2];	//The city's stations, in the order they're come to from each end.
-	CArrayTemplate<int32>			maiStops[2];	//Where a train's front is when it's stopped at each station, that come in from each end.
+	CArrayTemplate<STrainStop>		masStops[2];	//In the order they're come to from each end.
 	int32							miLength;
 
 public:
