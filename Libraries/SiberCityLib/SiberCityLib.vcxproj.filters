@@ -72,6 +72,9 @@
     <ClCompile Include="BuildingDoors.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="BuildingFeatures.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="BuildingFittings.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -465,6 +468,9 @@
       <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="BuildingCrossings.h">
+      <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingFeatures.h">
       <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="BuildingFittings.h">

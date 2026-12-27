@@ -152,7 +152,7 @@ int32 CBuildingBuilder::FindBackDoor(size uiLot, ECitySide eSide)
 	for (iAlong = 0; iAlong < iLength; iAlong++)
 	{
 		sPlace = GetCellInFrom(&psLot->cRect, eSide, iAlong, 0);
-		if (!IsBuilt(sPlace.x, sPlace.y, 0) || GetCoreFeatures(sPlace.x, sPlace.y, 0, &sFeatures))
+		if (!IsBuilt(sPlace.x, sPlace.y, 0) || mcFeatures.GetCore(sPlace.x, sPlace.y, 0, &sFeatures))
 		{
 			continue;
 		}

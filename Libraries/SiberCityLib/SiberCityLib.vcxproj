@@ -30,6 +30,7 @@
     <ClCompile Include="BuildingBuilder.cpp" />
     <ClCompile Include="BuildingCrossings.cpp" />
     <ClCompile Include="BuildingDoors.cpp" />
+    <ClCompile Include="BuildingFeatures.cpp" />
     <ClCompile Include="BuildingFittings.cpp" />
     <ClCompile Include="BuildingLooks.cpp" />
     <ClCompile Include="BuildingPatterns.cpp" />
@@ -163,6 +164,7 @@
     <ClInclude Include="BlockDivider.h" />
     <ClInclude Include="BuildingBuilder.h" />
     <ClInclude Include="BuildingCrossings.h" />
+    <ClInclude Include="BuildingFeatures.h" />
     <ClInclude Include="BuildingFittings.h" />
     <ClInclude Include="BuildingLooks.h" />
     <ClInclude Include="BuildingPatterns.h" />
