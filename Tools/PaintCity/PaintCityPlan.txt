@@ -1,5 +1,5 @@
-Status: in progress 2026-12-28 — steps 2 to 4 are built, and propmodels' Python is gone: every table and picture is the same
-Next: peoplemodels and wallsheets (step 5)
+Status: in progress 2026-12-28 — steps 2 to 4 and wallsheets are built, and their Python is gone: every table and picture is the same
+Next: peoplemodels (step 5)
 
 PaintCity: the Python that makes SiberCity's pictures as one C++ program
 =======================================================================
@@ -39,6 +39,8 @@ Steps
    slab, wall and train, and both tables.  "props finish" does them all in about 4 seconds; Python took two minutes, from a
    file of views that took it 12 to make.  png.py stays for the scripts of steps 5 and 6.
 5. peoplemodels, and wallsheets.
+   Done: wallsheets.  All 66 sheets are the same, in 1.4 seconds.  The doors that slide are to be a step of "walls finish", which
+   SiberCity Graphics will write once the user has said how they look: without it, that would put the old doors back.
 6. peoplepainted, in the order make.py runs it, then faults.py and the pictures to look at.
 7. Everything from clean, the game built with it, and people looked at in WatchPeople.  The READMEs and Pictures/README.md.
 
