@@ -949,6 +949,8 @@ bool	IsSign(uint16 uiProp);			//A shop's.
 bool	IsNeon(uint16 uiProp);			//A sign or a tube that's lit in colours.
 bool	IsNeonTube(uint16 uiProp);
 bool	IsHung(uint16 uiProp);
+bool	IsOnWallFace(uint16 uiProp);
+bool	IsSteps(uint16 uiProp);			//Up to a door.
 bool	IsWire(uint16 uiProp);		//Of a street's, high over whatever's under them.
 bool	IsFlat(uint16 uiProp);		//On a floor, and walked over.
 uint16	GetPropDesign(uint16 uiProp, int32 iPick);

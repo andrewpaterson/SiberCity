@@ -223,22 +223,23 @@ bool CCityArea::IsCut(int32 x, int32 y, int32 iLevel)
 bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 {
 	SInt32Vec2	sWall;
+	SInt32Vec2	sPlace;
 	size		uiPicture;
 	int32		iUp;
 	int32		iLevel;
 
-	if ((!IsSign(psProp->uiProp) && !IsHung(psProp->uiProp)) || ((psProp->uiProp >= PR_Balcony) && (psProp->uiProp < PR_WallCooler)))
+	if (!IsOnWallFace(psProp->uiProp))
 	{
 		return false;
 	}
 	sWall = GetBeside(x, y, (ECitySide)(psProp->uiPlace >> PROP_TURN_SHIFT));
-	if ((sWall.x < 0) || (sWall.y < 0) || (sWall.x >= mpcGrid->GetWidth()) || (sWall.y >= mpcGrid->GetDepth()))
+	if (!mpcGrid->IsInside(sWall.x, sWall.y))
 	{
 		return false;
 	}
 	iLevel = mpcGrid->GetGroundLevel(sWall.x, sWall.y) + miLevels - 1;
 	iUp = mpcGrid->GetPropPlace(x, y, psProp).z - mpcGrid->GetGroundHeight(sWall.x, sWall.y) - (miLevels - 1) * PATTERN_SIZE;
-	return (iUp >= 0) && IsCut(sWall.x, sWall.y, iLevel) && mpcStore->FindShownCell(sWall.x, sWall.y, iLevel, &uiPicture, &sWall) && mpcStore->FindPart(&uiPicture, RP_Cut);
+	return (iUp >= 0) && IsCut(sWall.x, sWall.y, iLevel) && mpcStore->FindShownCell(sWall.x, sWall.y, iLevel, &uiPicture, &sPlace) && mpcStore->FindPart(&uiPicture, RP_Cut);
 }
 
 
@@ -251,10 +252,9 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 // that's looked down into has them cut off low.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::AddColumn(int32 x, int32 y)
+void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 {
 	SCityProp*	psProp;
-	SInt32Vec2	sCity;
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sFront;
 	SInt32Vec3	sFine;
@@ -264,24 +264,28 @@ void CCityArea::AddColumn(int32 x, int32 y)
 	size		uiProps;
 	int32		iLevels;
 	int32		iLevel;
+	int32		iTop;		//Past the last that isn't air.
+	int32		iDepth;
+	int32		iPropDepth;
 	bool		bFront;
 	bool		bCut;
 
-	sCity = GetPlace(0, 0, 0);
 	uiProps = mpcGrid->GetProps(x, y, &psProp);
 	iLevels = mpcGrid->GetGroundLevel(x, y) + miLevels;
-	for (iLevel = 0; (iLevel < iLevels) && ((uiProps > 0) || (iLevel < mpcGrid->GetLevels(x, y))); iLevel++)
+	iTop = mpcGrid->GetLevels(x, y);
+	iDepth = (x + y) * PATTERN_SIZE * DEPTH_UNITS;
+	for (iLevel = 0; (iLevel < iLevels) && ((uiProps > 0) || (iLevel < iTop)); iLevel++)
 	{
 		sCell.Init(x, y, iLevel);
 		bFront = false;
-		if ((iLevel < mpcGrid->GetLevels(x, y)) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
+		if ((iLevel < iTop) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
 		{
 			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
 			sFront = sPlace;
 			uiFront = uiPicture;
 			bCut = IsCut(x, y, iLevel) && mpcStore->FindPart(&uiPicture, RP_Cut);
 			bFront = (uiProps > 0) && (psProp->uiLevel == iLevel) && mpcStore->FindPart(&uiFront, bCut ? RP_CutFront : RP_Front);
-			AddPicture(uiPicture, sPlace, (x + y) * PATTERN_SIZE * DEPTH_UNITS, sCell);
+			AddPicture(uiPicture, sPlace, iDepth, sCell);
 		}
 		while ((uiProps > 0) && (psProp->uiLevel == iLevel))
 		{
@@ -290,10 +294,11 @@ void CCityArea::AddColumn(int32 x, int32 y)
 				mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
 				sFine = mpcGrid->GetPropPlace(x, y, psProp);
 				sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
-				AddPicture(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sCell, IsFlat(psProp->uiProp));
+				iPropDepth = (sFine.x + sFine.y) * DEPTH_UNITS;
+				AddPicture(uiPicture, sPlace, iPropDepth, sCell, IsFlat(psProp->uiProp));
 				if (meBoard == BD_Max)
 				{
-					mcGlow.Add(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT);
+					mcGlow.Add(uiPicture, sPlace, iPropDepth, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT);
 				}
 			}
 			psProp++;
@@ -301,7 +306,7 @@ void CCityArea::AddColumn(int32 x, int32 y)
 		}
 		if (bFront)
 		{
-			AddPicture(uiFront, sFront, (x + y) * PATTERN_SIZE * DEPTH_UNITS, sCell);
+			AddPicture(uiFront, sFront, iDepth, sCell);
 		}
 	}
 }
@@ -317,11 +322,12 @@ void CCityArea::AddColumn(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset)
 {
-	int32	iAcross;
-	int32	iUp;
-	int32	iDown;
-	int32	x;
-	int32	y;
+	SInt32Vec2	sCity;
+	int32		iAcross;
+	int32		iUp;
+	int32		iDown;
+	int32		x;
+	int32		y;
 
 	msMiddle = sMiddle;
 	msOffset = sOffset;
@@ -332,6 +338,7 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset)
 	iUp = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT) / CELL_HALF_HEIGHT + 3;
 	iDown = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iLevels + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
 
+	sCity = GetPlace(0, 0, 0);
 	mcDepths.Clear();
 	mcGlow.Clear();
 	masShown.ReInit();
@@ -341,7 +348,7 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset)
 	{
 		for (x = Greater(0, sMiddle.x + (y - sMiddle.y) - iAcross); x <= Lesser(mpcGrid->GetWidth() - 1, sMiddle.x + (y - sMiddle.y) + iAcross); x++)
 		{
-			AddColumn(x, y);
+			AddColumn(x, y, sCity);
 		}
 	}
 	mpSprites->EndChange();

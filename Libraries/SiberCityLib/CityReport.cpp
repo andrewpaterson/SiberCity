@@ -155,7 +155,7 @@ void GetCityHills(CCityMaker* pcCity, SCityHills* psDest)
 		{
 			for (uiProps = pcCity->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
-				psDest->uiSteps += ((psProp->uiProp >= PR_StepsTwo) && (psProp->uiProp <= PR_StepsEight)) ? 1 : 0;
+				psDest->uiSteps += IsSteps(psProp->uiProp) ? 1 : 0;
 				psProp++;
 			}
 		}

@@ -94,7 +94,7 @@ public:
 
 protected:
 	bool			IsCut(int32 x, int32 y, int32 iLevel);
-	void			AddColumn(int32 x, int32 y);
+	void			AddColumn(int32 x, int32 y, SInt32Vec2 sCity);
 	void			AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell, bool bFlat = false);
 	Ptr<CImageCel>	GetCel(size uiPicture);
 };
