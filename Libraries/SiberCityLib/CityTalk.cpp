@@ -125,6 +125,17 @@ bool CCityBehaviour::CanStopToTalk(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Two people's for the hour, whichever of them asks, and nobody else's.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityBehaviour::GetPairHash(uint16 uiWho, uint16 uiOther, uint32 uiSalt)
+{
+	return HashMix32(HashMix32(uiSalt + muiNow / 60 * 7919u) + ((uint32)Lesser(uiWho, uiOther) << 16) + Greater(uiWho, uiOther));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Two who like each other and come face to face on their way may stop for a talk.  Whether they do is settled for the hour.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -147,7 +158,7 @@ void CCityBehaviour::MeetInStreet(uint16 uiWho)
 			continue;
 		}
 		iFar = GetPassFar(mcWalkers.Get(uiWho)->sPlace, mcWalkers.Get(uiOther)->sPlace);
-		uiPair = HashMix32(muiSeed * 91 + (uint32)uiWho * uiOther + muiNow / 60 * 7919u);
+		uiPair = GetPairHash(uiWho, uiOther, muiSeed * 91);
 		if ((iFar > TALK_MEET) || (iFar < TALK_MEET_LEAST) || (mcWalkers.Get(uiWho)->iStorey != mcWalkers.Get(uiOther)->iStorey) || (GetRoomAt(mcWalkers.GetPlace(uiWho)) != GetRoomAt(mcWalkers.GetPlace(uiOther))) ||
 			((int32)(uiPair % 100) >= Lesser(GetTalkative(uiWho), GetTalkative(uiOther))) || !IsClearToStand(uiOther))
 		{
@@ -276,7 +287,7 @@ void CCityBehaviour::TalkBeside(uint16 uiWho)
 		{
 			continue;
 		}
-		if ((int32)(HashMix32(muiSeed * 93 + (uint32)uiWho * uiOther + muiNow / 60 * 7919u) % 100) < Lesser(GetTalkative(uiWho), GetTalkative(uiOther)))
+		if ((int32)(GetPairHash(uiWho, uiOther, muiSeed * 93) % 100) < Lesser(GetTalkative(uiWho), GetTalkative(uiOther)))
 		{
 			BeginTalk(uiWho, uiOther, TALK_STREET_LEAST + HashMix32(uiWho + muiTicks) % (TALK_MOST - TALK_STREET_LEAST), false);
 			return;

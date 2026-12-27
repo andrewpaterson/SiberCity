@@ -472,6 +472,7 @@ protected:
 	bool				IsVisitTask(uint16 uiTask);
 	int32				GetTalkative(uint16 uiWho);
 	bool				CanStopToTalk(uint16 uiWho);
+	uint32				GetPairHash(uint16 uiWho, uint16 uiOther, uint32 uiSalt);
 	void				MeetInStreet(uint16 uiWho);
 	bool				IsAtEase(uint16 uiWho);
 	bool				IsBesideToTalk(uint16 uiWho, uint16 uiOther);
