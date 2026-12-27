@@ -80,6 +80,7 @@ protected:
 	uint16		AddPostIn(SCityWork* psWork, uint16 uiWage);
 	bool		IsShortOfStaff(SCityWork* psWork);
 	bool		IsPoliceWork(SCityWork* psWork);
+	bool		IsStallWork(SCityWork* psWork);
 	void		AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, uint8 uiHomeKind);
 	void		AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools);
 	void		FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree);

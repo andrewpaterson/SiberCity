@@ -44,7 +44,6 @@ bool CCityBehaviour::GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest)
 	SHousehold*	psHousehold;
 	SPost*		psPost;
 	uint16		uiWho;
-	uint8		uiMember;
 	int32		iFrom;
 	int32		iTo;
 	int32		iFar;
@@ -54,9 +53,8 @@ bool CCityBehaviour::GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest)
 	psDest->uiDays = DAYS_ALL;
 	iFrom = 0;
 	iTo = MINUTES_IN_DAY;
-	for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		uiWho = (uint16)(psHousehold->uiFirst + uiMember);
 		if (GetCreature(uiWho)->uiAge < CAG_Grown)
 		{
 			continue;
@@ -126,13 +124,11 @@ void CCityBehaviour::FitNursery(uint16 uiHousehold)
 	STimetableEntry	sHours;
 	SHousehold*		psHousehold;
 	uint16			uiWho;
-	uint8			uiMember;
 	bool			bAlone;
 
 	psHousehold = mpHouseholds->Get(uiHousehold);
-	for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		uiWho = (uint16)(psHousehold->uiFirst + uiMember);
 		if (GetCreature(uiWho)->uiAge != CAG_Baby)
 		{
 			continue;

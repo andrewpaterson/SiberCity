@@ -44,6 +44,7 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	mcGlow.Init(pcStore, iWidth, iHeight);
 	masShown.Init();
 	maCels.Init();
+	maPieces.Init();
 
 	cRect.Init(0, 0, iWidth, iHeight);
 	mpSprites = OTMalloc<CSpriteMap>();
@@ -67,6 +68,7 @@ void CCityArea::Class(void)
 	M_Pointer(mpSprites);
 	M_Pointer(mpMaps);
 	M_Embedded(maCels);
+	M_Embedded(maPieces);
 	U_Data(SInt32Vec2, msMiddle);
 	U_Data(SInt32Vec2, msOffset);
 	U_Int32(miLevels);
@@ -173,6 +175,83 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All but one piece of a picture made clear.  False if there's none of it.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class PICTURE>
+static bool CutPiece(PICTURE* pcDest, PICTURE* pcSource, CDepthPicture* pcPieces, int32 iPiece)
+{
+	int32	x;
+	int32	y;
+
+	pcDest->Init(pcSource->GetWidth(), pcSource->GetHeight());
+	for (y = 0; y < pcSource->GetHeight(); y++)
+	{
+		for (x = 0; x < pcSource->GetWidth(); x++)
+		{
+			if (pcPieces->Get(x, y) == iPiece + 1)
+			{
+				pcDest->Set(x, y, pcSource->Get(x, y));
+			}
+		}
+	}
+	return pcDest->NumDrawn() > 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One piece of a prop's picture, or NULL if none of it is on that level.
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CImageCel> CCityArea::GetPieceCel(size uiPicture, size uiSplit, int32 iPiece)
+{
+	CDepthPicture*	pcPieces;
+	CColourPicture	cColours;
+	CBoardPicture	cBoard;
+	size			uiFirst;
+	bool			bMade;
+	int32			i;
+
+	uiFirst = uiSplit * PROP_PIECES;
+	while ((size)maPieces.NumElements() < uiFirst + PROP_PIECES)
+	{
+		maPieces.Add(NULL);
+	}
+	bMade = false;
+	for (i = 0; i < PROP_PIECES; i++)
+	{
+		bMade |= !maPieces.Get(uiFirst + i).IsNull();
+	}
+	if (!bMade)
+	{
+		pcPieces = mpcStore->GetPropPictures()->GetPieces(uiSplit);
+		for (i = 0; i < PROP_PIECES; i++)
+		{
+			if (meBoard == BD_Max)
+			{
+				if (CutPiece(&cColours, mpcStore->GetColours(uiPicture), pcPieces, i))
+				{
+					maPieces.Set(uiFirst + i, OTMalloc<CImageCel>(cColours.MakeImage(LT_Transient)));
+				}
+				cColours.Kill();
+			}
+			else
+			{
+				if (CutPiece(&cBoard, mpcStore->Get(uiPicture, meBoard), pcPieces, i))
+				{
+					maPieces.Set(uiFirst + i, OTMalloc<CImageCel>(cBoard.MakeImage(LT_Transient, mpcStore->GetPalette(meBoard))));
+				}
+				cBoard.Kill();
+			}
+		}
+	}
+	return maPieces.Get(uiFirst + iPiece);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A sprite, if any of it is on the image, for what's in a game cell.
 // iDepth is that of the corner the picture's depths are from.  What's flat is as deep as the floor under it, so that
 // whoever walks over it isn't in it.
@@ -180,25 +259,46 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell, bool bFlat)
 {
-	SInt32Vec2		sSize;
-	SAreaPicture	sShown;
-
-	sSize = mpcStore->GetSize(uiPicture);
-	if ((sPlace.y < (int32)mpImage->GetHeight()) && (sPlace.y + sSize.y > 0) && (sPlace.x < (int32)mpImage->GetWidth()) && (sPlace.x + sSize.x > 0))
+	if (IsOnImage(uiPicture, sPlace))
 	{
 		mpSprites->AddSprite(GetCel(uiPicture), sPlace.x, sPlace.y);
 		if (!bFlat)
 		{
 			mcDepths.Add(uiPicture, sPlace.x, sPlace.y, iDepth);
 		}
-		sShown.uiPicture = uiPicture;
-		sShown.sPlace = sPlace;
-		sShown.iDepth = iDepth;
-		sShown.uiX = (uint16)sCell.x;
-		sShown.uiY = (uint16)sCell.y;
-		sShown.uiLevel = (uint16)Greater(0, sCell.z - mpcGrid->GetGroundLevel(sCell.x, sCell.y));
-		masShown.Add(&sShown);
+		AddShown(uiPicture, sPlace, iDepth, sCell);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsOnImage(size uiPicture, SInt32Vec2 sPlace)
+{
+	SInt32Vec2	sSize;
+
+	sSize = mpcStore->GetSize(uiPicture);
+	return (sPlace.y < (int32)mpImage->GetHeight()) && (sPlace.y + sSize.y > 0) && (sPlace.x < (int32)mpImage->GetWidth()) && (sPlace.x + sSize.x > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::AddShown(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell)
+{
+	SAreaPicture	sShown;
+
+	sShown.uiPicture = uiPicture;
+	sShown.sPlace = sPlace;
+	sShown.iDepth = iDepth;
+	sShown.uiX = (uint16)sCell.x;
+	sShown.uiY = (uint16)sCell.y;
+	sShown.uiLevel = (uint16)Greater(0, sCell.z - mpcGrid->GetGroundLevel(sCell.x, sCell.y));
+	masShown.Add(&sShown);
 }
 
 
@@ -248,67 +348,149 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 // Sprites for the levels of a column that are on the image, from its
 // foundation up, and for what stands on each.  The levels shown are those
 // from the ground.  What hangs on a building's wall is over the top of a
-// lower column, and the near walls of a room are over what's in it.  A room
+// lower column, and the near walls of a room are over what's in it.  What's
+// taller than its level is drawn in pieces, each with the walls it's level
+// with, so that those behind it aren't drawn over it.  A room
 // that's looked down into has them cut off low.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 {
-	SCityProp*	psProp;
+	SCityProp*	psProps;
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sFront;
-	SInt32Vec3	sFine;
 	SInt32Vec3	sCell;
 	size		uiPicture;
 	size		uiFront;
 	size		uiProps;
+	size		uiFirst;	//Of those that aren't under the level.
+	size		ui;
 	int32		iLevels;
 	int32		iLevel;
 	int32		iTop;		//Past the last that isn't air.
 	int32		iDepth;
-	int32		iPropDepth;
-	bool		bFront;
+	bool		bCell;
 	bool		bCut;
+	bool		bAny;
 
-	uiProps = mpcGrid->GetProps(x, y, &psProp);
+	uiProps = mpcGrid->GetProps(x, y, &psProps);
+	uiFirst = 0;
 	iLevels = mpcGrid->GetGroundLevel(x, y) + miLevels;
 	iTop = mpcGrid->GetLevels(x, y);
 	iDepth = (x + y) * PATTERN_SIZE * DEPTH_UNITS;
-	for (iLevel = 0; (iLevel < iLevels) && ((uiProps > 0) || (iLevel < iTop)); iLevel++)
+	for (iLevel = 0; (iLevel < iLevels) && ((uiFirst < uiProps) || (iLevel < iTop)); iLevel++)
 	{
 		sCell.Init(x, y, iLevel);
-		bFront = false;
-		if ((iLevel < iTop) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
+		bCut = false;
+		bCell = (iLevel < iTop) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace);
+		if (bCell)
 		{
 			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
 			sFront = sPlace;
 			uiFront = uiPicture;
 			bCut = IsCut(x, y, iLevel) && mpcStore->FindPart(&uiPicture, RP_Cut);
-			bFront = (uiProps > 0) && (psProp->uiLevel == iLevel) && mpcStore->FindPart(&uiFront, bCut ? RP_CutFront : RP_Front);
 			AddPicture(uiPicture, sPlace, iDepth, sCell);
 		}
-		while ((uiProps > 0) && (psProp->uiLevel == iLevel))
+		bAny = false;
+		for (ui = 0; (ui < uiProps) && (psProps[ui].uiLevel <= iLevel); ui++)
 		{
-			if (!IsPropCut(x, y, psProp))
-			{
-				mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
-				sFine = mpcGrid->GetPropPlace(x, y, psProp);
-				sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
-				iPropDepth = (sFine.x + sFine.y) * DEPTH_UNITS;
-				AddPicture(uiPicture, sPlace, iPropDepth, sCell, IsFlat(psProp->uiProp));
-				if (meBoard == BD_Max)
-				{
-					mcGlow.Add(uiPicture, sPlace, iPropDepth, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT);
-				}
-			}
-			psProp++;
-			uiProps--;
+			bAny |= AddProp(x, y, &psProps[ui], iLevel, sCity);
+			uiFirst = (psProps[ui].uiLevel == iLevel) ? ui + 1 : uiFirst;
 		}
-		if (bFront)
+		if (bCell && bAny && mpcStore->FindPart(&uiFront, bCut ? RP_CutFront : RP_Front))
 		{
 			AddPicture(uiFront, sFront, iDepth, sCell);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The highest level that's shown, no higher than the prop is, on which its
+// game cell has something: a room's walls, for what stands in it.  The
+// prop's own if there's nothing over it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityArea::GetSplitLevel(int32 x, int32 y, const SCityProp* psProp)
+{
+	int32	iLevel;
+	int32	iMost;
+
+	iMost = Lesser(mpcGrid->GetLevels(x, y), mpcGrid->GetGroundLevel(x, y) + miLevels) - 1;
+	iLevel = psProp->uiLevel + (((psProp->uiHeight & PROP_HEIGHT_MASK) + mpcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight - 1) >> PATTERN_SHIFT);
+	for (iLevel = Lesser(iLevel, iMost); iLevel > psProp->uiLevel; iLevel--)
+	{
+		if (mpcGrid->GetPattern(x, y, iLevel).uiPattern != PATTERN_AIR)
+		{
+			return iLevel;
+		}
+	}
+	return psProp->uiLevel;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever of a prop is drawn with a level: all of it with its own, or
+// only what's on that level if there's something over it that would be
+// drawn on the rest.  What's higher than all that is goes with the highest.
+// False if none of it is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel, SInt32Vec2 sCity)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec3	sFine;
+	size		uiPicture;
+	size		uiSplit;
+	int32		iSplit;
+	int32		iDepth;
+	int32		iPiece;
+	int32		iLast;
+	bool		bSplit;
+
+	if ((iLevel >= psProp->uiLevel + PROP_PIECES) || ((iLevel > psProp->uiLevel) && (iLevel > GetSplitLevel(x, y, psProp))))
+	{
+		return false;
+	}
+	if (IsPropCut(x, y, psProp))
+	{
+		return iLevel == psProp->uiLevel;
+	}
+	iSplit = GetSplitLevel(x, y, psProp);
+	bSplit = iSplit > psProp->uiLevel;
+	mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
+	sFine = mpcGrid->GetPropPlace(x, y, psProp);
+	iDepth = (sFine.x + sFine.y) * DEPTH_UNITS;
+	sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
+	if (!bSplit)
+	{
+		AddPicture(uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel), IsFlat(psProp->uiProp));
+	}
+	else if (IsOnImage(uiPicture, sPlace))
+	{
+		uiSplit = mpcStore->GetPropPictures()->FindSplit(uiPicture - mpcStore->NumPatternPictures(), (uint8)(psProp->uiHeight & PROP_HEIGHT_MASK));
+		iPiece = iLevel - psProp->uiLevel;
+		iLast = (iLevel == iSplit) ? PROP_PIECES - 1 : iPiece;
+		for (; iPiece <= iLast; iPiece++)
+		{
+			if (!GetPieceCel(uiPicture, uiSplit, iPiece).IsNull())
+			{
+				mpSprites->AddSprite(GetPieceCel(uiPicture, uiSplit, iPiece), sPlace.x, sPlace.y);
+				mcDepths.Add(uiPicture, sPlace.x, sPlace.y, iDepth, mpcStore->GetPropPictures()->GetPieces(uiSplit), iPiece);
+			}
+		}
+		if (iLevel == psProp->uiLevel)
+		{
+			AddShown(uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
+		}
+	}
+	if ((meBoard == BD_Max) && (iLevel == psProp->uiLevel))
+	{
+		mcGlow.Add(uiPicture, sPlace, iDepth, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT);
+	}
+	return true;
 }
 
 

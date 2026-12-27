@@ -33,7 +33,31 @@ struct SOutdoorKind
 };
 
 
-//The benches and the vending machines in a city's yards, parks and streets, as places to sit and to eat.
+#define STALL_EATERS	3
+
+
+//Somewhere at a stall, in quarters of a fine cell: along it from its left as whoever serves sees it, out from its back and up.
+struct SStallPlace
+{
+	uint8	uiAlong;
+	uint8	uiOut;
+	uint8	uiHigh;
+	uint8	uiUse;		//ESpotUse.
+};
+
+
+//A thing in the street that food's sold from.
+struct SStallKind
+{
+	uint16		uiProp;			//The first of its two parts, if it has two.
+	uint8		uiLong;			//Quarters of a fine cell.
+	uint8		uiAmount;		//Of the hunger of whoever eats there.
+	SStallPlace	sServes;		//Where whoever serves does it.
+	SStallPlace	asEats[STALL_EATERS];	//SU_Floor for none.
+};
+
+
+//The benches and the vending machines in a city's yards, parks and streets, as places to sit and to eat, and its food stalls.
 class COutdoorSpots
 {
 protected:
@@ -45,9 +69,13 @@ public:
 	void	Kill(void);
 
 	void	Find(CArrayTemplate<SRoomSpot>* pasDest);
+	void	FindStalls(CArrayTemplate<SRoomSpot>* pasDest);
+	bool	IsNearSubway(SInt32Vec2 sCell);
 
 protected:
 	void	AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psOutdoor, uint8 uiTurn, SInt32Vec3 sCorner);
+	void	AddStall(CArrayTemplate<SRoomSpot>* pasDest, const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome);
+	bool	FindStallEnd(const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome, SInt32Vec2* psStand, SInt32Vec3* psBody);
 	bool	FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psDest);
 };
 

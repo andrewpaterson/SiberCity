@@ -25,6 +25,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define THING_REACH		3		//Fine cells before it that someone can use it from.
+#define SUBWAY_NEAR		10		//Game cells each way.
+#define QUARTERS		4		//In a fine cell.
+#define CELL_QUARTERS	(PATTERN_SIZE * QUARTERS)
+#define STALL_IN		26		//Quarters of a fine cell from the end that whoever serves gets in by.
 
 
 static const SOutdoorKind	gasOutdoorKinds[] =
@@ -33,6 +37,17 @@ static const SOutdoorKind	gasOutdoorKinds[] =
 	{{PR_ParkBench,			SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		true},
 	{{PR_StreetBench,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		false},
 	{{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,		CN_Hunger,	110,	AT_Here,	1,		0,		0,	0,		0},		false},
+};
+
+
+//Those with stools are sat at.
+static const SStallKind		gasStallKinds[] =
+{
+//	 Prop				Long	Amount	Serves					Eat
+	{PR_FoodStall,		64,		150,	{32, 10, 0, SU_In},		{{12, 34, 0, SU_Stand}, {32, 34, 0, SU_Stand}, {52, 34, 0, SU_Stand}}},
+	{PR_NoodleBar,		64,		165,	{32, 10, 0, SU_In},		{{12, 26, 4, SU_Sit}, {38, 26, 4, SU_Sit}, {52, 34, 0, SU_Stand}}},
+	{PR_DumplingBar,	64,		160,	{32, 10, 0, SU_In},		{{10, 28, 4, SU_Sit}, {34, 28, 4, SU_Sit}, {52, 34, 0, SU_Stand}}},
+	{PR_TeaCart,		32,		110,	{16, 3, 0, SU_In},		{{6, 28, 4, SU_Sit}, {26, 28, 4, SU_Sit}, {0, 0, 0, SU_Floor}}},
 };
 
 
@@ -94,6 +109,208 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those of each food stall that somebody can serve at and somebody eat at: where whoever serves does it, and then where
+// people eat.
+//
+//////////////////////////////////////////////////////////////////////////
+void COutdoorSpots::FindStalls(CArrayTemplate<SRoomSpot>* pasDest)
+{
+	const SPropShape*	psShape;
+	SCityProp*			psProp;
+	SInt32Vec3			sHome;
+	size				uiProps;
+	size				ui;
+	uint8				uiTurn;
+	int32				x;
+	int32				y;
+
+	for (y = 0; y < mpcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcGrid->GetWidth(); x++)
+		{
+			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				for (ui = 0; ui < sizeof(gasStallKinds) / sizeof(SStallKind); ui++)
+				{
+					sHome = mpcGrid->GetPropPlace(x, y, psProp);
+					if ((gasStallKinds[ui].uiProp == GetPlainProp(psProp->uiProp)) && (sHome.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
+					{
+						uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
+						psShape = mpcGrid->GetPropTable()->Get(psProp->uiProp);
+						sHome.Init(sHome.x - psShape->asHomes[uiTurn].x, sHome.y - psShape->asHomes[uiTurn].y, sHome.z);
+						AddStall(pasDest, &gasStallKinds[ui], uiTurn, sHome);
+					}
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a way down to the subway within a short walk.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COutdoorSpots::IsNearSubway(SInt32Vec2 sCell)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		x;
+	int32		y;
+
+	for (y = Greater(sCell.y - SUBWAY_NEAR, 0); y <= Lesser(sCell.y + SUBWAY_NEAR, mpcGrid->GetDepth() - 1); y++)
+	{
+		for (x = Greater(sCell.x - SUBWAY_NEAR, 0); x <= Lesser(sCell.x + SUBWAY_NEAR, mpcGrid->GetWidth() - 1); x++)
+		{
+			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if (psProp->uiProp == PR_SubwayEntrance)
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A place at a thing in WALK_UNITS: sHome is the corner of its first game cell in fine cells, and iAlong and iOut are quarters of
+// one from its left and its back when its back's to the north.
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec3 GetAtStall(SInt32Vec3 sHome, uint8 uiTurn, int32 iAlong, int32 iOut, int32 iHigh)
+{
+	SInt32Vec2	sAt;
+
+	switch (uiTurn)
+	{
+	case CS_North:	sAt.Init(iAlong, iOut);										break;
+	case CS_East:	sAt.Init(CELL_QUARTERS - iOut, iAlong);						break;
+	case CS_South:	sAt.Init(CELL_QUARTERS - iAlong, CELL_QUARTERS - iOut);		break;
+	default:		sAt.Init(iOut, CELL_QUARTERS - iAlong);						break;
+	}
+	return SInt32Vec3(sHome.x * WALK_UNITS + sAt.x * WALK_UNITS / QUARTERS, sHome.y * WALK_UNITS + sAt.y * WALK_UNITS / QUARTERS, sHome.z * WALK_UNITS + iHigh * WALK_UNITS / QUARTERS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one who serves is got to by an end of it, or failing that from behind it.  One that can't be, or that nobody can eat at, is
+// left out.
+//
+//////////////////////////////////////////////////////////////////////////
+void COutdoorSpots::AddStall(CArrayTemplate<SRoomSpot>* pasDest, const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome)
+{
+	const SStallPlace*	psEats;
+	SRoomSpot			sServes;
+	SRoomSpot			sSpot;
+	SInt32Vec3			sNear;
+	SInt32Vec2			sStand;
+	ECitySide			eFront;
+	uint8				uiEats;
+	int32				i;
+
+	eFront = GetOppositeSide((ECitySide)uiTurn);
+	if (!FindStallEnd(psKind, uiTurn, sHome, &sStand, &sServes.sBody))
+	{
+		return;
+	}
+	sServes.sPlace = MakeCityPlace(sStand, 0);
+	sServes.uiOffer = ITEM_NONE;
+	sServes.uiRoom = CITY_NONE;
+	sServes.uiProp = psKind->uiProp;
+	sServes.uiTask = BEHAVIOUR_NONE;
+	sServes.uiNeed = NEED_NONE;
+	sServes.uiAmount = 0;
+	sServes.uiAt = PAT_Post;
+	sServes.uiUse = psKind->sServes.uiUse;
+	sServes.uiFacing = (uint8)eFront;
+	sServes.uiBodyFacing = (uint8)eFront;
+	sServes.uiPlace = 0;
+	sServes.uiRole = 0;
+
+	uiEats = 0;
+	for (i = 0; i < STALL_EATERS; i++)
+	{
+		psEats = &psKind->asEats[i];
+		sNear = GetAtStall(sHome, uiTurn, psEats->uiAlong, CELL_QUARTERS + QUARTERS / 2, 0);
+		if ((psEats->uiUse == SU_Floor) || !FindStand(SInt32Vec2(sNear.x / WALK_UNITS, sNear.y / WALK_UNITS), eFront, &sStand))
+		{
+			continue;
+		}
+		if (uiEats == 0)
+		{
+			pasDest->Add(&sServes);
+			sSpot = sServes;
+			sSpot.uiTask = PTA_EatAtPost;
+			sSpot.uiNeed = CN_Hunger;
+			sSpot.uiAmount = psKind->uiAmount;
+			sSpot.uiAt = AT_Here;
+			pasDest->Add(&sSpot);
+		}
+		sSpot = sServes;
+		sSpot.sPlace = MakeCityPlace(sStand, 0);
+		sSpot.uiTask = PTA_EatAtStall;
+		sSpot.uiNeed = CN_Hunger;
+		sSpot.uiAmount = psKind->uiAmount;
+		sSpot.uiAt = AT_Here;
+		sSpot.uiUse = psEats->uiUse;
+		sSpot.uiFacing = uiTurn;
+		sSpot.uiBodyFacing = uiTurn;
+		sSpot.uiPlace = uiEats;
+		if (psEats->uiUse == SU_Sit)
+		{
+			sSpot.sBody = GetAtStall(sHome, uiTurn, psEats->uiAlong, psEats->uiOut, psEats->uiHigh);
+		}
+		else
+		{
+			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, mpcPaths->GetSurface(sStand.x, sStand.y));
+		}
+		pasDest->Add(&sSpot);
+		uiEats++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where whoever serves goes in from, and where they then are.  False if there's nowhere.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COutdoorSpots::FindStallEnd(const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome, SInt32Vec2* psStand, SInt32Vec3* psBody)
+{
+	SInt32Vec3	sNear;
+	int32		iIn;
+	int32		iAlong;
+
+	iIn = Lesser((int32)psKind->sServes.uiAlong, STALL_IN);
+	iAlong = iIn;
+	sNear = GetAtStall(sHome, uiTurn, -QUARTERS / 2, psKind->sServes.uiOut, 0);
+	if (!FindStand(SInt32Vec2(sNear.x / WALK_UNITS, sNear.y / WALK_UNITS), (ECitySide)((uiTurn + 3) & (CS_Max - 1)), psStand))
+	{
+		iAlong = psKind->uiLong - iIn;
+		sNear = GetAtStall(sHome, uiTurn, psKind->uiLong + QUARTERS / 2, psKind->sServes.uiOut, 0);
+		if (!FindStand(SInt32Vec2(sNear.x / WALK_UNITS, sNear.y / WALK_UNITS), (ECitySide)((uiTurn + 1) & (CS_Max - 1)), psStand))
+		{
+			iAlong = psKind->sServes.uiAlong;
+			sNear = GetAtStall(sHome, uiTurn, iAlong, -QUARTERS / 2, 0);
+			if (!FindStand(SInt32Vec2(sNear.x / WALK_UNITS, sNear.y / WALK_UNITS), (ECitySide)uiTurn, psStand))
+			{
+				return false;
+			}
+		}
+	}
+	*psBody = GetAtStall(sHome, uiTurn, iAlong, psKind->sServes.uiOut, psKind->sServes.uiHigh);
+	return true;
 }
 
 

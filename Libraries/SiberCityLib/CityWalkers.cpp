@@ -26,8 +26,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define WALKER_WAYS_EACH_TICK	32		//Whoever is left over sets off on the next.
-#define PACE_SLOWEST			17		//WALK_UNITS a tick: 20 is 1.4 m in a second.
-#define PACE_FASTEST			24
 #define SHUNS_MARKED			255		//Only where there's trouble now.
 #define OTHER_WAY_MOST			16		//Game cells that a way round trouble is longer by.
 #define KEEP_FIRST				2		//The fine cells of a game cell that people keep to, clear of walls and kerbs.
@@ -134,6 +132,7 @@ void CCityWalkers::Init(void)
 	masStanders.Init();
 	masBlocked.Init();
 	masShoves.Init();
+	masOthersInRoad.Init();
 	masRound.Init();
 	masOther.Init();
 }
@@ -154,6 +153,7 @@ void CCityWalkers::Kill(void)
 	}
 	masRound.Kill();
 	masOther.Kill();
+	masOthersInRoad.Kill();
 	masShoves.Kill();
 	masBlocked.Kill();
 	masStanders.Kill();
@@ -281,6 +281,23 @@ bool CCityWalkers::IsAboard(uint16 uiWho)
 		return IsAboard(psWalker->uiBeside);
 	}
 	return (psWalker->uiLeg == WK_GettingOn) || IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever hasn't been on their way this tick is there, and sets off from just there if it's before the next.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::StandAt(uint16 uiWho, SInt32Vec3 sFeet, int32 iStorey)
+{
+	if (IsWalking(uiWho) || (Get(uiWho)->iStopped == miTick))
+	{
+		return;
+	}
+	Put(Get(uiWho), sFeet);
+	Get(uiWho)->iStorey = (int16)iStorey;
+	Get(uiWho)->iStopped = miTick;
 }
 
 
@@ -1081,9 +1098,12 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 	}
 	for (ui = mauiWalking.NumElements(); ui > 0; ui--)
 	{
-		if (IsBeside(*mauiWalking.Get(ui - 1)))
+		uiWho = *mauiWalking.Get(ui - 1);
+		if (IsBeside(uiWho))
 		{
-			KeepBeside(*mauiWalking.Get(ui - 1));
+			uiWalked = Get(uiWho)->uiWalked;
+			KeepBeside(uiWho);
+			Get(uiWho)->uiStood = (uint16)((Get(uiWho)->uiWalked != uiWalked) ? 0 : Get(uiWho)->uiStood);
 		}
 	}
 	TellTraffic();
@@ -1185,6 +1205,11 @@ void CCityWalkers::TellTraffic(void)
 			}
 		}
 	}
+	for (ui = 0; ui < masOthersInRoad.NumElements(); ui++)
+	{
+		mpcTraffic->AddInRoad(*masOthersInRoad.Get(ui));
+	}
+	masOthersInRoad.ReInit();
 }
 
 
@@ -1264,9 +1289,28 @@ bool CCityWalkers::IsByLift(uint16 uiWho) { return IsWalking(uiWho) && (FindLift
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityWalkers::GetLinePlace(SCityWalker* psWalker) { return MakeCityPlace(GetWalkFine(psWalker->GetLine()), psWalker->iStorey); }
-bool CCityWalkers::IsStood(uint16 uiWho) { return (Get(uiWho)->uiStood >= STOOD_TICKS) || (Get(uiWho)->uiPaceMost == PACE_WAITS) || Get(uiWho)->bStill || (!IsBeside(uiWho) && (Get(uiWho)->sPlace.x == Get(uiWho)->sNext.x) && (Get(uiWho)->sPlace.y == Get(uiWho)->sNext.y)); }
 void CCityWalkers::SetKeep(uint16 uiWho, int32 iKeep) { Get(uiWho)->sPassing.iKeep = (int16)iKeep; }
 void CCityWalkers::ClearStanders(void) { masStanders.ReInit(); }
+void CCityWalkers::AddInRoad(SInt32Vec2 sPlace) { masOthersInRoad.Add(&sPlace); }
 CCityPassing* CCityWalkers::GetPassing(void) { return &mcPassing; }
 size CCityWalkers::NumBlocked(void) const { return masBlocked.NumElements(); }
 SBlocked* CCityWalkers::GetBlocked(size uiBlocked) { return masBlocked.Get(uiBlocked); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They're on their way and aren't getting anywhere.  Whoever's beside somebody goes as that one does, whatever they were
+// waiting for or looking at before.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsStood(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = Get(uiWho);
+	if (IsBeside(uiWho))
+	{
+		return psWalker->uiStood >= STOOD_TICKS;
+	}
+	return (psWalker->uiStood >= STOOD_TICKS) || (psWalker->uiPaceMost == PACE_WAITS) || psWalker->bStill || ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y));
+}

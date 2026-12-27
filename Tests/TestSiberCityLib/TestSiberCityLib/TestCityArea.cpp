@@ -19,6 +19,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
@@ -27,6 +30,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SupportLib/PNGWriter.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
+
+
+#define TALL_ROUNDED	(2 * DEPTH_UNITS)	//As much nearer as this and it's really behind.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -123,6 +129,150 @@ void TestCityAreaMoved(void)
 		AssertInt(((i == 1) || (i == 2)) ? 0 : 95, sMiddle.y);
 		AssertTrue((abs(sOffset.x) <= CELL_HALF_WIDTH) && (abs(sOffset.y) <= LEVEL_HEIGHT));
 	}
+	pArea = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every pixel of a prop's picture is of one piece, and those of a higher one
+// are of fine cells that are higher.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPropPieces(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	CPropPictures*	pcProps;
+	SPropPicture*	psPicture;
+	CDepthPicture	cDepths;
+	CDepthPicture*	pcPieces;
+	size			ui;
+	int32			iHeight;
+	int32			iUp;
+	int32			iFineZ;
+	int32			iPiece;
+	int32			iMissing;
+	int32			iWrong;
+	int32			iSplit;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(4, 64, 64, 0);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	pcProps = cStore.GetPropPictures();
+	cDepths.Init();
+	iMissing = 0;
+	iWrong = 0;
+	iSplit = 0;
+	for (ui = 0; ui < pcProps->NumPictures(); ui += 7)
+	{
+		psPicture = pcProps->Get(ui);
+		iHeight = cMaker.mcGrid.GetPropTable()->Get(psPicture->uiProp)->iHeight;
+		iUp = (int32)(ui % PATTERN_SIZE);
+		pcPieces = pcProps->GetPieces(pcProps->FindSplit(ui, (uint8)iUp));
+		AssertPointer(pcPieces, pcProps->GetPieces(pcProps->FindSplit(ui, (uint8)iUp)));
+		DrawPropGuide(&psPicture->cColours, &psPicture->sCorner, cMaker.mcGrid.GetPropTable()->Get(psPicture->uiProp), psPicture->uiTurn, &cDepths);
+		for (y = 0; y < pcPieces->GetHeight(); y++)
+		{
+			for (x = 0; x < pcPieces->GetWidth(); x++)
+			{
+				iMissing += ((pcPieces->Get(x, y) != 0) == (psPicture->cColours.Get(x, y) != COLOUR_CLEAR)) ? 0 : 1;
+				if (cDepths.Get(x, y) == 0)
+				{
+					continue;
+				}
+				//How high it is by where it's seen and how near it is, which is within a fine cell of right.
+				iFineZ = ((cDepths.Get(x, y) - 1) * CELL_HALF_HEIGHT / (PATTERN_SIZE * DEPTH_UNITS) - (y + psPicture->sCorner.y)) / FINE_HEIGHT + iUp;
+				iPiece = pcPieces->Get(x, y) - 1;
+				iWrong += ((iFineZ + 1 < iPiece * PATTERN_SIZE) || (iFineZ - 1 >= (iPiece + 1) * PATTERN_SIZE) || (iPiece * PATTERN_SIZE >= iUp + iHeight)) ? 1 : 0;
+				iSplit += (iPiece > 0) ? 1 : 0;
+			}
+		}
+		cDepths.Kill();
+	}
+	AssertInt(0, iMissing);
+	AssertInt(0, iWrong);
+	AssertTrue(iSplit > 1000);
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever stands in a room is over the walls behind it, on both of the
+// storey's levels: nothing in its own game cell that's farther hides any of
+// it, however tall it is.  At its edges, where the pictures' depths are
+// rounded, what's hardly farther may.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestTallProps(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	Ptr<CCityArea>	pArea;
+	SAreaPicture*	psShown;
+	SPropPicture*	psProp;
+	CDepthPicture	cDepths;
+	SInt32Vec2		asPlaces[] = {SInt32Vec2(40, 40), SInt32Vec2(64, 48), SInt32Vec2(90, 30), SInt32Vec2(70, 70)};
+	size			uiPlace;
+	size			ui;
+	int32			iLevels;
+	int32			iHidden;
+	int32			iTall;
+	int32			iDepth;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(4, 128, 96, 0);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
+	cDepths.Init();
+	iHidden = 0;
+	iTall = 0;
+	for (uiPlace = 0; uiPlace < sizeof(asPlaces) / sizeof(asPlaces[0]); uiPlace++)
+	{
+		for (iLevels = 1; iLevels <= 4; iLevels++)
+		{
+			AssertTrue(pArea->Show(asPlaces[uiPlace], iLevels));
+			for (ui = 0; ui < pArea->NumShown(); ui++)
+			{
+				psShown = pArea->GetShown(ui);
+				if (!cStore.IsProp(psShown->uiPicture))
+				{
+					continue;
+				}
+				psProp = cStore.GetPropPictures()->Get(psShown->uiPicture - cStore.NumPatternPictures());
+				if (IsFlat(psProp->uiProp) || IsHung(psProp->uiProp) || (cMaker.mcGrid.GetPropTable()->Get(psProp->uiProp)->iHeight <= PATTERN_SIZE - PROP_FOOT) ||
+					(psShown->uiLevel + 1 >= iLevels) || (cMaker.mcGrid.GetPattern(psShown->uiX, psShown->uiY, cMaker.mcGrid.GetGroundLevel(psShown->uiX, psShown->uiY) + psShown->uiLevel + 1).uiPattern == PATTERN_AIR))
+				{
+					continue;
+				}
+				iTall++;
+				cStore.DrawDepths(&cDepths, psShown->uiPicture);
+				for (y = 0; y < cDepths.GetHeight(); y++)
+				{
+					for (x = 0; x < cDepths.GetWidth(); x++)
+					{
+						if ((cDepths.Get(x, y) != 0) && (psShown->sPlace.x + x >= 0) && (psShown->sPlace.y + y >= 0) && (psShown->sPlace.x + x < 640) && (psShown->sPlace.y + y < 480))
+						{
+							iDepth = psShown->iDepth + cDepths.Get(x, y) - 1;
+							iHidden += (pArea->GetDepths()->Get(psShown->sPlace.x + x, psShown->sPlace.y + y) <= iDepth - TALL_ROUNDED) ? 1 : 0;
+						}
+					}
+				}
+				cDepths.Kill();
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iTall), " tall things in rooms, ", IntToString(iHidden), " of their pixels hidden by what's behind them", NULL);
+	AssertTrue(iTall > 20);
+	AssertInt(0, iHidden);
 	pArea = NULL;
 	cStore.Kill();
 	cMaker.Kill();
@@ -314,6 +464,8 @@ void TestCityArea(void)
 
 	TestCityAreaDrawn();
 	TestCityAreaMoved();
+	TestPropPieces();
+	TestTallProps();
 	TestCityAreaDrop();
 	TestAreaGlow();
 

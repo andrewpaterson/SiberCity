@@ -112,6 +112,11 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_Pumps,	HK_None,	PR_WaterPump,	"a pump hand",	0,	PTA_Rounds,	PDR_Work,	WS_Always,	75,	125,	2,	SV_None},
 	{RK_Pumps,	HK_None,	PR_SwivelChair,	"a pump operator",	0,	PTA_WorkAtDesk,	PDR_Work,	WS_Always,	110,	180,	1,	SV_None},
 	{RK_Shrine,	HK_None,	PR_CandleRack,	"a shrine keeper",	0,	PTA_Work,	PDR_Street,	WS_ShopDay,	25,	60,	1,	SV_None},
+	//In the street.
+	{RK_None,	HK_None,	PR_FoodStall,	"a food seller",	0,	PTA_Work,	PDR_Work,	WS_Stall,	35,	70,	0,	SV_Stall},
+	{RK_None,	HK_None,	PR_NoodleBar,	"a noodle seller",	0,	PTA_Work,	PDR_Work,	WS_Stall,	35,	75,	0,	SV_Stall},
+	{RK_None,	HK_None,	PR_DumplingBar,	"a dumpling seller",	0,	PTA_Work,	PDR_Work,	WS_Stall,	35,	75,	0,	SV_Stall},
+	{RK_None,	HK_None,	PR_TeaCart,	"a tea seller",	0,	PTA_Work,	PDR_Work,	WS_Stall,	30,	55,	0,	SV_Stall},
 };
 
 
@@ -210,6 +215,11 @@ void MakeWorkHours(STimetableEntry* psDest, uint8 uiShifts, int32 iShift, uint32
 		psDest->uiDays = (uint8)(DAYS_ALL & ~(1 << (uiChance % 5)));
 		psDest->uiFrom = (uint16)(16 * 60 + 30 * (uiChance % 5));
 		psDest->uiTo = (uint16)((psDest->uiFrom + 8 * 60 + 30) % MINUTES_IN_DAY);
+		break;
+	case WS_Stall:
+		psDest->uiDays = (uint8)(DAYS_ALL & ~(1 << (uiChance % DAYS_IN_WEEK)));
+		psDest->uiFrom = (uint16)(((iShift == 0) ? 10 * 60 + 30 : 16 * 60) + 15 * (uiChance % 5));
+		psDest->uiTo = (uint16)((psDest->uiFrom + 10 * 60) % MINUTES_IN_DAY);
 		break;
 	default:
 		psDest->uiFrom = (uint16)(8 * 60 + 15 * (uiChance % 8));

@@ -438,7 +438,7 @@ static void TestWindows(CCityMaker* pcCity)
 	uiNight = CountLitRooms(pcCity, 3 * 60);
 	uiEvening = CountLitRooms(pcCity, 21 * 60);
 	AssertTrue(uiEvening > 100);
-	AssertTrue(uiNight * 2 < uiEvening);
+	AssertTrue(uiNight * 5 < uiEvening * 2);	//Some homes are empty, and whoever lives alone is often out in the evening.
 }
 
 

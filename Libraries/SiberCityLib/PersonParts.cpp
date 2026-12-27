@@ -126,32 +126,44 @@ SPartPixel GetPartPixel(ARGB32 sColour, ARGB32 sNear)
 //////////////////////////////////////////////////////////////////////////
 void CPersonParts::Init(const char* szDirectory)
 {
-	CColourPicture		cSheet;
+	CPictureReader		cReader;
+	CColourPicture*		pcSheet;
 	const SPersonSlot*	psSlot;
+	CChars				szFileName;
+	size				uiSheet;
 	int32				iSlot;
 	int32				iRow;
 	int32				iFrame;
 	uint8				uiStyle;
-	bool				bLoaded;
 
 	masParts.Init();
 	masPixels.Init();
 	mszProblems.Init();
+	cReader.Init();
+	for (iSlot = 0; (szDirectory != NULL) && (iSlot < PS_Max); iSlot++)
+	{
+		for (uiStyle = 0; uiStyle < gasPersonSlots[iSlot].uiStyles; uiStyle++)
+		{
+			GetPartFileName(&szFileName, szDirectory, (EPersonSlot)iSlot, uiStyle);
+			cReader.Add(szFileName.Text());
+			szFileName.Kill();
+		}
+	}
+	uiSheet = 0;
 	for (iSlot = 0; iSlot < PS_Max; iSlot++)
 	{
 		psSlot = &gasPersonSlots[iSlot];
 		mauiFirst[iSlot] = masParts.NumElements();
 		for (uiStyle = 0; uiStyle < psSlot->uiStyles; uiStyle++)
 		{
-			cSheet.Init();
-			bLoaded = (szDirectory != NULL) && LoadSheet(&cSheet, szDirectory, (EPersonSlot)iSlot, uiStyle);
+			pcSheet = (szDirectory != NULL) ? GetSheet(&cReader, uiSheet, psSlot) : NULL;
 			for (iRow = 0; iRow < PB_Max * PERSON_FACES; iRow++)
 			{
 				for (iFrame = 0; iFrame < psSlot->uiFrames; iFrame++)
 				{
-					if (bLoaded)
+					if (pcSheet != NULL)
 					{
-						AddPart(&cSheet, (EPersonSlot)iSlot, iRow, iFrame);
+						AddPart(pcSheet, (EPersonSlot)iSlot, iRow, iFrame);
 					}
 					else
 					{
@@ -159,9 +171,10 @@ void CPersonParts::Init(const char* szDirectory)
 					}
 				}
 			}
-			cSheet.Kill();
+			uiSheet++;
 		}
 	}
+	cReader.Kill();
 }
 
 
@@ -198,20 +211,13 @@ SPersonPart* CPersonParts::Get(EPersonSlot eSlot, uint8 uiStyle, uint8 uiBuild, 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's a sheet that can be used.
+// NULL if there isn't one that can be used.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPersonParts::LoadSheet(CColourPicture* pcSheet, const char* szDirectory, EPersonSlot eSlot, uint8 uiStyle)
+CColourPicture* CPersonParts::GetSheet(CPictureReader* pcReader, size uiSheet, const SPersonSlot* psSlot)
 {
-	const SPersonSlot*	psSlot;
-	CChars				szFileName;
-	bool				bRight;
 
-	psSlot = &gasPersonSlots[eSlot];
-	GetPartFileName(&szFileName, szDirectory, eSlot, uiStyle);
-	bRight = pcSheet->LoadSized(szFileName.Text(), psSlot->uiWidth * psSlot->uiFrames * 2, psSlot->uiHeight * PB_Max * PERSON_FACES, &mszProblems);
-	szFileName.Kill();
-	return bRight;
+	return pcReader->GetSized(uiSheet, psSlot->uiWidth * psSlot->uiFrames * 2, psSlot->uiHeight * PB_Max * PERSON_FACES, &mszProblems);
 }
 
 

@@ -118,9 +118,9 @@ uint16 CCityBehaviour::FindCompany(uint16 uiWho)
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = TOGETHER_NEAR;
 	psHousehold = GetHouseholdOf(uiWho);
-	for (ui = 0; ui < psHousehold->uiPeople; ui++)
+	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
 	{
-		ConsiderCompany(uiWho, (uint16)(psHousehold->uiFirst + ui), &uiNearest, &iNearest);
+		ConsiderCompany(uiWho, uiOther, &uiNearest, &iNearest);
 	}
 	for (ui = 0; (ui < TIES_EACH) && (uiNearest == BEHAVIOUR_NONE); ui++)
 	{

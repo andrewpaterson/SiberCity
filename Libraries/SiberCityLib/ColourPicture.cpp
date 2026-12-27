@@ -157,10 +157,20 @@ bool CColourPicture::Load(const char* szFileName)
 bool CColourPicture::LoadSized(const char* szFileName, int32 iWidth, int32 iHeight, CChars* pszProblems)
 {
 	CFileUtil	cFileUtil;
-	bool		bRead;
-	bool		bSized;
 
-	bRead = cFileUtil.Exists(szFileName) && Load(szFileName);
+	return KeepSized(cFileUtil.Exists(szFileName) && Load(szFileName), szFileName, iWidth, iHeight, pszProblems);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same, for one that's been read already if bRead.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CColourPicture::KeepSized(bool bRead, const char* szFileName, int32 iWidth, int32 iHeight, CChars* pszProblems)
+{
+	bool	bSized;
+
 	bSized = bRead && (miWidth == iWidth) && (miHeight == iHeight);
 	if (!bSized)
 	{

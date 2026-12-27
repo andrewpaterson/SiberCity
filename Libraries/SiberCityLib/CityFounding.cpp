@@ -115,6 +115,7 @@ void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
 	SPersonWear			sWear;
 	uint32				uiNone;
 	uint16				uiWho;
+	uint16				uiNamed;
 	size				ui;
 	uint8				uiMember;
 
@@ -135,6 +136,8 @@ void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
 			MakePersonWear(&sWear, HashMix32(mpcPeople->muiSeed * 7919 + uiWho), GetAgeOfWear(psPlanned->uiAge), psPlanned->bWoman);
 			sWear.uiLight = mpcPeople->GetPerson(uiWho)->uiColour;
 			mpcPeople->masLooks.Add(&sWear);
+			uiNamed = psHousehold->bFlatmates ? uiWho : psHousehold->uiFirst;
+			mpcPeople->mauiNamed.Add(&uiNamed);
 			mpcPeople->mauiBeds.Add(&uiNone);
 		}
 		mpcPeople->AddHousehold(psHousehold->uiDwelling, psHousehold->uiFirst, psHousehold->uiPeople, psHousehold->iMoney);
@@ -144,12 +147,19 @@ void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From one to another, if there's room for it.
+// From one to another, if there's room for it.  Family who work together are family first.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason)
 {
-	if ((uiWho != uiOther) && (uiOther < mpcPeople->NumWhos()) && (mpcPeople->GetCreature(uiOther)->uiAge != CAG_Baby || (uiKind == CTI_Family)) && (mpcPeople->mpTies->Find(uiWho, uiOther) == NULL))
+	SCreatureTie*	psTie;
+
+	if ((uiWho == uiOther) || (uiOther >= mpcPeople->NumWhos()) || ((mpcPeople->GetCreature(uiOther)->uiAge == CAG_Baby) && (uiKind != CTI_Family)))
+	{
+		return;
+	}
+	psTie = mpcPeople->mpTies->Find(uiWho, uiOther);
+	if ((psTie == NULL) || ((uiKind < CTI_Own) && (psTie->uiKind >= CTI_Own)))
 	{
 		mpcPeople->mpTies->Add(uiWho, uiOther, uiKind, (int8)mpcPeople->Random(iLeast, iMost), uiReason, mpcPeople->muiDay);
 	}
@@ -211,6 +221,10 @@ void CCityFounding::AddTies(CPeoplePlan* pcPlan)
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
 		psHousehold = pcPlan->GetHousehold(ui);
+		if (psHousehold->bPartners)
+		{
+			mpcPeople->AddCouple(psHousehold->uiFirst, (uint16)(psHousehold->uiFirst + 1), CU_Together);
+		}
 		for (uiOne = 0; uiOne < psHousehold->uiPeople; uiOne++)
 		{
 			uiWho = (uint16)(psHousehold->uiFirst + uiOne);
@@ -469,6 +483,7 @@ uint16 CCityFounding::AddPostIn(SCityWork* psWork, uint16 uiWage)
 	uint16				uiPost;
 	uint8				uiDress;
 	int16				iSooner;
+	int32				iShift;
 
 	psWork->uiPlaces--;
 	psWork->uiFilled++;
@@ -501,7 +516,8 @@ uint16 CCityFounding::AddPostIn(SCityWork* psWork, uint16 uiWage)
 			psWork->uiSpot++;
 		}
 	}
-	MakeWorkHours(&sHours, psKind->uiShifts, psWork->uiShift, HashMix32(mpcPeople->muiSeed * 149 + psWork->uiSpot * 2 + psWork->uiShift));
+	iShift = (psKind->uiShifts == WS_Stall) ? (mpcPeople->GetArea(psWork->uiArea)->bLate ? 1 : 0) : psWork->uiShift;
+	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->muiSeed * 149 + psWork->uiSpot * 2 + psWork->uiShift));
 	psWork->uiShift = (uint8)((psWork->uiShift + 1) % NumWorkShifts(psKind->uiShifts));
 	uiWage = (uint16)Lesser(Greater(uiWage, psKind->uiWageLeast), psKind->uiWageMost);
 	uiPost = AddPostAt(mpcPeople->GetSpot(psWork->uiSpot)->sPlace, &sHours, uiWage, psKind->uiDress, psKind->uiRank, psWork->uiSpot);
@@ -531,6 +547,14 @@ bool CCityFounding::IsPoliceWork(SCityWork* psWork)
 {
 	return (psWork->uiKind != WORK_KIND_NONE) && (GetWorkKind(psWork->uiKind)->uiDress == PDR_Police);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's at a food stall in the street.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::IsStallWork(SCityWork* psWork) { return (psWork->uiArea != BEHAVIOUR_NONE) && msParts.pcHomes->IsStall(psWork->uiArea); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -575,7 +599,7 @@ void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, ui
 			psKind = GetWorkKind(psWork->uiKind);
 			iAmiss = Greater(Greater((int32)psKind->uiWageLeast - uiWage, (int32)uiWage - psKind->uiWageMost), 0);
 			iFar += iAmiss * WAGE_AMISS;
-			iFar = IsShortOfStaff(psWork) ? iFar / SHOPS_FIRST : iFar;
+			iFar = (IsShortOfStaff(psWork) && !IsStallWork(psWork)) ? iFar / SHOPS_FIRST : iFar;
 		}
 		if ((iFar < iBest) && (mpcPeople->GetDistance(uiWho, sDoor, GetInsideOf(psLot)) <= WAY_MINUTES_MOST))
 		{
@@ -695,7 +719,7 @@ void CCityFounding::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFre
 //////////////////////////////////////////////////////////////////////////
 //
 // A shop that nobody was found for among those who live near has whoever's nearest and has no work.  The police come first,
-// as there are fewer of those than there are shops.
+// as there are fewer of those than there are shops, and the stalls in the street last.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::FillShops(CArrayTemplate<SCityWork>* pasWork)
@@ -717,12 +741,12 @@ void CCityFounding::FillShops(CArrayTemplate<SCityWork>* pasWork)
 			asFree.Add(&sFree);
 		}
 	}
-	for (i = 0; i < 2; i++)
+	for (i = 0; i < 3; i++)
 	{
 		for (ui = 0; ui < pasWork->NumElements(); ui++)
 		{
 			psWork = pasWork->Get(ui);
-			if (IsPoliceWork(psWork) == (i == 0))
+			if (i == (IsPoliceWork(psWork) ? 0 : (IsStallWork(psWork) ? 2 : 1)))
 			{
 				FillShop(psWork, &asFree);
 			}

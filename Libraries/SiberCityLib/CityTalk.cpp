@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
 #include "PersonClothes.h"
+#include "StandingHabits.h"
 
 
 #define TALK_MEET			160		//WALK_UNITS between two on their way who stop for each other,
@@ -213,6 +214,7 @@ bool CCityBehaviour::IsAtEase(uint16 uiWho)
 	case PTA_EatAtHome:
 	case PTA_EatOut:
 	case PTA_EatFromMachine:
+	case PTA_EatAtStall:
 	case PTA_Smoke:
 	case PTA_Drink:
 	case PTA_PlayCards:

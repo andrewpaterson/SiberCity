@@ -159,6 +159,10 @@ void CCityPeopleRecords::MakeHouseholds(void)
 		psHousehold = masHouseholds.Add();
 		memset(psHousehold, 0, sizeof(SCityHousehold));
 		psHousehold->sHousehold = *mpcPeople->GetHouseholds()->Get(ui);
+		if (psHousehold->sHousehold.uiDwelling == BEHAVIOUR_NONE)
+		{
+			continue;
+		}
 
 		psHome = masHomes.Get(masDwellings.Get(psHousehold->sHousehold.uiDwelling)->uiHome);
 		psHome->uiPeople = (uint16)(psHome->uiPeople + psHousehold->sHousehold.uiPeople);
@@ -187,7 +191,7 @@ void CCityPeopleRecords::MakePeople(void)
 		psPerson->sCreature = *mpcPeople->GetCreature(uiWho);
 		psPerson->sPlace = mpcPeople->GetPlace(uiWho);
 		psPerson->sWear = *mpcPeople->GetLook(uiWho);
-		psPerson->uiPad = 0;
+		psPerson->uiNext = mpcPeople->GetHouseholds()->GetNext(uiWho);
 
 		psTies = masTies.Add();
 		memset(psTies, 0, sizeof(SCityTies));

@@ -27,6 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "WayRooms.h"
 
 
+#define PACE_SLOWEST	17					//WALK_UNITS a tick: 20 is 1.4 m in a second.
+#define PACE_FASTEST	24
 #define RUN_FASTER		2					//Whoever runs than whoever walks.
 #define PACE_WAITS		1					//As good as standing.
 #define BESIDE_CATCH	(3 * WALK_UNITS)	//As far as this from whoever they walk beside, and that one goes at half their pace.
@@ -80,6 +82,7 @@ protected:
 	CArrayTemplate<SStander>	masStanders;
 	CArrayTemplate<SBlocked>	masBlocked;		//Since the last tick.
 	CArrayTemplate<SBlocked>	masShoves;		//The same: whoever came up out of the road, and whom they pushed.
+	CArrayTemplate<SInt32Vec2>	masOthersInRoad;	//Those who aren't walking and are there all the same, until the traffic's been told.
 	CArrayTemplate<SIndoorStep>	masRound;		//A way round somebody.
 	CArrayTemplate<SInt32Vec2>	masOther;		//Another way along the streets.
 
@@ -112,6 +115,7 @@ public:
 	void			SetKeep(uint16 uiWho, int32 iKeep);
 	void			ClearStanders(void);
 	void			AddStander(uint16 uiWho, SInt32Vec3 sPlace);
+	void			AddInRoad(SInt32Vec2 sPlace);
 	CCityPassing*	GetPassing(void);
 	size			NumBlocked(void) const;
 	SBlocked*		GetBlocked(size uiBlocked);
@@ -141,6 +145,7 @@ public:
 	SBlocked*		GetShove(size uiShove);
 	bool			Confront(uint16 uiWho, uint16 uiOther);
 	void			SetStill(uint16 uiWho, bool bStill);
+	void			StandAt(uint16 uiWho, SInt32Vec3 sFeet, int32 iStorey);
 	bool			IsStill(uint16 uiWho);
 	void			FaceWhat(uint16 uiWho, SInt32Vec3 sPlace);
 	bool			IsWayNear(uint16 uiWho, SInt32Vec3 sPlace, int32 iFar);

@@ -207,7 +207,13 @@
     <ClCompile Include="CityTalk.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityFights.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityTroubles.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityCouples.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityOnlookers.cpp">
@@ -323,6 +329,9 @@
     </ClCompile>
     <ClCompile Include="PersonClothes.cpp">
       <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PictureReader.cpp">
+      <Filter>Source\Pictures</Filter>
     </ClCompile>
     <ClCompile Include="PersonPaintings.cpp">
       <Filter>Source\People</Filter>
@@ -665,6 +674,9 @@
     <ClInclude Include="StandingHabits.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>
+    <ClInclude Include="CityFights.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
     <ClInclude Include="CityTroubles.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>
@@ -723,6 +735,9 @@
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="PictureStore.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PictureReader.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="PixelPicture.h">

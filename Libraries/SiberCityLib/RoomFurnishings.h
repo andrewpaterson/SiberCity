@@ -40,6 +40,7 @@ enum EFurnishing
 	FU_Ahead,		//Its back to the wall that those sat in the rows look to.
 	FU_Line,		//Its back to a wall, in a line with the others like it: evenly spaced, with a gap now and then.
 	FU_AtBed,		//Its back to a wall and next to a bed, one to each.
+	FU_ByDoor,		//Its back to a wall, as near the door as there's room.
 };
 
 

@@ -233,7 +233,10 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 		psPassing->uiHeld = 0;
 		if ((psPassing->sAside.x == 0) && (psPassing->sAside.y == 0))
 		{
-			Walk(psWalker, iPace);
+			if (!IsHeldInMiddle(psWalker, iPace))
+			{
+				Walk(psWalker, iPace);
+			}
 			return;
 		}
 	}

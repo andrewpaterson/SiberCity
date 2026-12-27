@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PROP_HASH_PRIME		0x01000193u
 #define CUP_WIDTH			4				//Pixels: a mug on a desk.
 #define CUP_HEIGHT			5
+#define PIECE_FAR			10				//Pixels: further than anything's painted outside its guide.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -157,6 +158,7 @@ void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 	mszProblems.Init();
 	masPictures.Init();
 	masThings.Init();
+	masSplits.Init();
 	for (ui = 0; ui < PR_Max; ui++)
 	{
 		AddProp(ui);
@@ -202,6 +204,11 @@ void CPropPictures::Kill(void)
 	{
 		masPictures.Get(ui)->cColours.Kill();
 	}
+	for (ui = 0; ui < masSplits.NumElements(); ui++)
+	{
+		masSplits.Get(ui)->cPieces.Kill();
+	}
+	masSplits.Kill();
 	masThings.Kill();
 	masPictures.Kill();
 	mszProblems.Kill();
@@ -367,6 +374,132 @@ void CPropPictures::DrawDepths(CDepthPicture* pcDest, size uiPicture)
 		}
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which piece each pixel is of.  What's painted outside the guide goes with
+// what's nearest to it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropPictures::DrawPieces(CDepthPicture* pcDest, size uiPicture, int32 iUp)
+{
+	SPropPicture*		psPicture;
+	SPropShape			sHigher;
+	CColourPicture		cGuide;
+	CDepthPicture		cWhole;
+	CDepthPicture		cHigher;
+	SInt32Vec2			sCorner;
+	uint16				uiNear;
+	int32				iPiece;
+	int32				iNear;
+	int32				iFar;
+	int32				x;
+	int32				y;
+	int32				i;
+	int32				j;
+
+	psPicture = Get(uiPicture);
+	sHigher = *mpcProps->Get(psPicture->uiProp);
+	cGuide.Init();
+	cWhole.Init();
+	cHigher.Init();
+	DrawPropGuide(&cGuide, &sCorner, &sHigher, psPicture->uiTurn, &cWhole);
+	pcDest->Init(cWhole.GetWidth(), cWhole.GetHeight());
+	pcDest->Fill((uint16)((iUp >> PATTERN_SHIFT) + 1));
+	for (iPiece = (iUp >> PATTERN_SHIFT) + 1; iPiece <= (iUp + sHigher.iHeight - 1) >> PATTERN_SHIFT; iPiece++)
+	{
+		//Of what's from this level up, what's still seen when all of it is there.
+		for (i = 0; i < iPiece * PATTERN_SIZE - iUp; i++)
+		{
+			memset(&sHigher.asCells[i >> PATTERN_SHIFT].auiKinds[GetFineIndex(0, 0, i & (PATTERN_SIZE - 1))], 0, PATTERN_SIZE * PATTERN_SIZE * sizeof(uint16));
+		}
+		DrawPropGuide(&cGuide, &sCorner, &sHigher, psPicture->uiTurn, &cHigher);
+		for (y = 0; y < pcDest->GetHeight(); y++)
+		{
+			for (x = 0; x < pcDest->GetWidth(); x++)
+			{
+				if ((cHigher.Get(x, y) != 0) && (cHigher.Get(x, y) == cWhole.Get(x, y)))
+				{
+					pcDest->Set(x, y, (uint16)(iPiece + 1));
+				}
+			}
+		}
+	}
+
+	for (y = 0; y < pcDest->GetHeight(); y++)
+	{
+		for (x = 0; x < pcDest->GetWidth(); x++)
+		{
+			if ((cWhole.Get(x, y) != 0) || (psPicture->cColours.Get(x, y) == COLOUR_CLEAR))
+			{
+				continue;
+			}
+			uiNear = pcDest->Get(x, y);
+			iNear = 2 * PIECE_FAR * PIECE_FAR + 1;
+			for (j = -PIECE_FAR; j <= PIECE_FAR; j++)
+			{
+				for (i = -PIECE_FAR; i <= PIECE_FAR; i++)
+				{
+					iFar = i * i + j * j;
+					if ((iFar < iNear) && (cWhole.Get(x + i, y + j) != 0))
+					{
+						iNear = iFar;
+						uiNear = pcDest->Get(x + i, y + j);
+					}
+				}
+			}
+			pcDest->Set(x, y, uiNear);
+		}
+	}
+	for (y = 0; y < pcDest->GetHeight(); y++)
+	{
+		for (x = 0; x < pcDest->GetWidth(); x++)
+		{
+			if (psPicture->cColours.Get(x, y) == COLOUR_CLEAR)
+			{
+				pcDest->Set(x, y, 0);
+			}
+		}
+	}
+	cHigher.Kill();
+	cWhole.Kill();
+	cGuide.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A picture split where the levels end for one that's put that high in its
+// own, made the first time.
+//
+//////////////////////////////////////////////////////////////////////////
+size CPropPictures::FindSplit(size uiPicture, uint8 uiUp)
+{
+	SPropSplit*	psSplit;
+	size		ui;
+
+	for (ui = 0; ui < masSplits.NumElements(); ui++)
+	{
+		psSplit = masSplits.Get(ui);
+		if ((psSplit->uiPicture == uiPicture) && (psSplit->uiUp == uiUp))
+		{
+			return ui;
+		}
+	}
+	psSplit = masSplits.Add();
+	psSplit->uiPicture = (uint16)uiPicture;
+	psSplit->uiUp = uiUp;
+	DrawPieces(&psSplit->cPieces, uiPicture, uiUp);
+	return ui;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CDepthPicture* CPropPictures::GetPieces(size uiSplit) { return &masSplits.Get(uiSplit)->cPieces; }
 
 
 //////////////////////////////////////////////////////////////////////////

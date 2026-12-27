@@ -84,7 +84,7 @@ DATA_OF_FIXED_WIDTH(SCityDwelling, 16);
 struct SCityHousehold
 {
 	SHousehold		sHousehold;
-	uint16			auiPad[8];
+	uint16			auiPad[4];
 };
 
 DATA_OF_FIXED_WIDTH(SCityHousehold, 64);
@@ -97,7 +97,7 @@ struct SCityPerson
 	SCreature		sCreature;
 	SPlace			sPlace;
 	SPersonWear		sWear;
-	uint16			uiPad;
+	uint16			uiNext;			//Whoever's next of the same household, BEHAVIOUR_NONE for the last of them.
 };
 
 DATA_OF_FIXED_WIDTH(SCityPerson, 64);

@@ -77,6 +77,9 @@
     <ClCompile Include="TestCityHelpers.cpp" />
     <ClCompile Include="TestCitySimulation.cpp" />
     <ClCompile Include="TestCityTraffic.cpp" />
+    <ClCompile Include="TestCityFights.cpp" />
+    <ClCompile Include="TestCityCouples.cpp" />
+    <ClCompile Include="TestCityStalls.cpp" />
     <ClCompile Include="TestCityTrouble.cpp" />
     <ClCompile Include="TestCityShops.cpp" />
     <ClCompile Include="TestCityView.cpp" />
@@ -116,6 +119,7 @@
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestGroundMaker.cpp" />
     <ClCompile Include="TestPeoplePictures.cpp" />
+    <ClCompile Include="TestPictureReader.cpp" />
     <ClCompile Include="TestPictures.cpp" />
     <ClCompile Include="TestPictureScreen.cpp" />
     <ClCompile Include="TestProgramOptions.cpp" />
@@ -146,6 +150,9 @@
     </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\SupportLib\SupportLib.vcxproj">
       <Project>{221022f1-b103-456a-8f55-721f33f2e26d}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\ThreadLib\ThreadLib.vcxproj">
+      <Project>{7269d64f-994a-4233-9add-bad415a07b64}</Project>
     </ProjectReference>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\TestLib\TestLib.vcxproj">
       <Project>{d06d265e-a503-42f8-a93a-a0a1c0b058ff}</Project>

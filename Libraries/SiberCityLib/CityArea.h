@@ -59,6 +59,7 @@ protected:
 	Ptr<CSpriteMap>		mpSprites;
 	Ptr<CMaps>			mpMaps;
 	CArray<CImageCel>	maCels;			//By the store's pictures, NULL until one is first seen.
+	CArray<CImageCel>	maPieces;		//PROP_PIECES for each split of the store's props, the same.
 	CAreaDepths			mcDepths;		//Not an object, nor is
 	CAreaGlow			mcGlow;			//the signs' light, which there's none of in a board's colours.
 	CArrayTemplate<SAreaPicture>	masShown;	//The farthest first.
@@ -95,8 +96,13 @@ public:
 protected:
 	bool			IsCut(int32 x, int32 y, int32 iLevel);
 	void			AddColumn(int32 x, int32 y, SInt32Vec2 sCity);
+	bool			AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel, SInt32Vec2 sCity);
+	int32			GetSplitLevel(int32 x, int32 y, const SCityProp* psProp);
+	bool			IsOnImage(size uiPicture, SInt32Vec2 sPlace);
+	void			AddShown(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
 	void			AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell, bool bFlat = false);
 	Ptr<CImageCel>	GetCel(size uiPicture);
+	Ptr<CImageCel>	GetPieceCel(size uiPicture, size uiSplit, int32 iPiece);
 };
 
 

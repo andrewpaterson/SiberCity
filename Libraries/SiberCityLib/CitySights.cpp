@@ -90,7 +90,7 @@ static ECitySight GetSightOf(uint16 uiTask)
 {
 	int32	i;
 
-	uiTask = IsArrestTask(uiTask) ? (uint16)PTA_Arrest : uiTask;
+	uiTask = IsArrestTask(uiTask) ? (uint16)PTA_Arrest : ((uiTask == PTA_EatAtStall) ? (uint16)PTA_EatOut : uiTask);
 	for (i = 0; (i < SG_Max) && ((uiTask == BEHAVIOUR_NONE) || (gasSightKinds[i].uiTask != uiTask)); i++)
 	{
 	}

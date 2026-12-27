@@ -53,11 +53,26 @@ void CCityBehaviour::FindOpen(void)
 			continue;
 		}
 		psKind = GetWorkOf(uiPost);
-		if ((psKind != NULL) && (psKind->uiOpens != SV_None) && IsDue(psPost->uiWho, 0) && (msParts.pcHomes->GetAreaAt(GetPlace(psPost->uiWho)) == psPost->uiWorkplace))
+		if ((psKind != NULL) && (psKind->uiOpens != SV_None) && IsDue(psPost->uiWho, 0) && IsAtShop(psPost->uiWho, psPost->uiWorkplace))
 		{
-			*mauiOpen.Get(psPost->uiWorkplace) = (uint16)(*mauiOpen.Get(psPost->uiWorkplace) | (1 << psKind->uiOpens));
+			*mauiOpen.Get(psPost->uiWorkplace) |= (uint32)1 << psKind->uiOpens;
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody's in a shop, or behind a stall or at its counter.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsAtShop(uint16 uiWho, uint16 uiShop)
+{
+	if (msParts.pcHomes->IsStall(uiShop))
+	{
+		return msParts.pcHomes->FindSpotAt(uiShop, GetPlace(uiWho)) != HOME_SPOTS_NONE;
+	}
+	return msParts.pcHomes->GetAreaAt(GetPlace(uiWho)) == uiShop;
 }
 
 
@@ -68,7 +83,7 @@ void CCityBehaviour::FindOpen(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsOpen(uint16 uiShop, uint8 uiService)
 {
-	return IsUnattended(uiService) || (((size)uiShop < mauiOpen.NumElements()) && ((*mauiOpen.Get(uiShop) & (1 << uiService)) != 0));
+	return IsUnattended(uiService) || (((size)uiShop < mauiOpen.NumElements()) && ((*mauiOpen.Get(uiShop) & ((uint32)1 << uiService)) != 0));
 }
 
 
@@ -96,7 +111,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 	{
 		return true;
 	}
-	return IsOpen(psOffer->uiArea, uiService) && ((uiService == SV_Eating) || (GetWorkArea(uiWho) == BEHAVIOUR_NONE));
+	return IsOpen(psOffer->uiArea, uiService) && ((uiService == SV_Eating) || (uiService == SV_Stall) || (GetWorkArea(uiWho) == BEHAVIOUR_NONE));
 }
 
 
@@ -385,7 +400,7 @@ uint16 CCityBehaviour::FindShopFor(uint16 uiWho, uint8 uiService)
 	int32	i;
 
 	uiShop = GetShopAt(GetPlace(uiWho));
-	if ((uiShop != BEHAVIOUR_NONE) && ((GetArea(uiShop)->uiServices & (1 << uiService)) != 0))
+	if ((uiShop != BEHAVIOUR_NONE) && ((GetArea(uiShop)->uiServices & ((uint32)1 << uiService)) != 0))
 	{
 		return uiShop;
 	}

@@ -34,12 +34,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SUPPER_LEVEL		90		//Hunger: whoever's no fuller than this has something before they go to bed,
 #define SUPPER_FAR			15		//if it's no more minutes away.
 #define SUPPER_URGENCY		200
+#define STALL_FAR			40		//Game cells on foot to a stall,
+#define SNACK_FAR			14		//or to one that somebody stops at on their way home, or on a walk.
+#define SNACK_LEVEL			185		//Hunger: whoever's no fuller than this may,
+#define SNACK_CHANCE		60		//in a hundred, the same all evening.
+#define TOILET_LEVEL		200		//Whoever's to serve at a stall goes before they set off, if they're below this.
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Shops that serve food and a vending machine in the street, those that aren't far.  One that is far only if there's nothing nearer and
-// nothing at home: whoever's walked for two hours for a meal has had to give up on it, more often than not.
+// Shops and stalls that serve food and a vending machine in the street, those that aren't far.  One that is far only if there's nothing
+// nearer and nothing at home: whoever's walked for two hours for a meal has had to give up on it, more often than not.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::LookForMeal(uint16 uiWho, CChooser* pcChooser)
@@ -61,6 +66,7 @@ void CCityBehaviour::LookForMeal(uint16 uiWho, CChooser* pcChooser)
 			LookAtMeal(uiWho, pcChooser, FindOfferIn(uiWho, uiShop, SV_Eating, BEHAVIOUR_NONE), &uiNearest, &uiLeast);
 		}
 	}
+	LookAtMeal(uiWho, pcChooser, FindStall(uiWho, STALL_FAR), &uiNearest, &uiLeast);
 	LookAtMeal(uiWho, pcChooser, FindStreetMachine(uiWho), &uiNearest, &uiLeast);
 	if ((uiNearest != ITEM_NONE) && (uiLeast > MEAL_FAR) && !HasFoodAtHome(uiWho))
 	{
@@ -91,6 +97,100 @@ void CCityBehaviour::LookAtMeal(uint16 uiWho, CChooser* pcChooser, uint32 uiOffe
 	{
 		*puiLeast = uiFar;
 		*puiNearest = uiOffer;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somewhere at the nearest that's open to where they are, and has room.  ITEM_NONE if that's further than so many game cells on foot.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityBehaviour::FindStall(uint16 uiWho, int32 iFarMost)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sCell;
+	uint32		uiOffer;
+	uint32		uiNearest;
+	uint16		uiDoor;
+	uint16		uiStall;
+	int32		iNearest;
+	int32		iFar;
+
+	uiDoor = msParts.pcWays->GetDoorOf(GetPlace(uiWho));
+	sFrom = (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetPlaceCell(GetPlace(uiWho));
+	uiNearest = ITEM_NONE;
+	iNearest = iFarMost + 1;
+	for (uiStall = msParts.pcHomes->GetFirstStall(); uiStall < msParts.pcHomes->GetOutdoors(); uiStall++)
+	{
+		if (!IsOpen(uiStall, SV_Stall))
+		{
+			continue;
+		}
+		sCell = msParts.pcHomes->GetShopDoor(uiStall);
+		iFar = abs(sCell.x - sFrom.x) + abs(sCell.y - sFrom.y);
+		uiOffer = (iFar < iNearest) ? FindOfferIn(uiWho, uiStall, SV_Stall, BEHAVIOUR_NONE) : ITEM_NONE;
+		if (uiOffer != ITEM_NONE)
+		{
+			iNearest = iFar;
+			uiNearest = uiOffer;
+		}
+	}
+	if ((uiNearest == ITEM_NONE) || (uiNearest == mpSteps->Get(uiWho)->sWant.uiOffer))
+	{
+		return uiNearest;
+	}
+	return msParts.pcPaths->IsWithin(sFrom, GetPlaceCell(mpOffers->Get(uiNearest)->sPlace), iFarMost) ? uiNearest : ITEM_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's a little hungry and sets off home, or goes for a walk, may have something at a stall that's near first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindSnack(uint16 uiWho, SWant* psWant)
+{
+	uint32	uiOffer;
+
+	if (((psWant->uiTask != CTA_GoHome) && (psWant->uiTask != PTA_Stroll)) || (GetCreature(uiWho)->uiAge < CAG_Teen) || (GetCreature(uiWho)->auiLevels[CN_Hunger] > SNACK_LEVEL) || IsHurried(uiWho) ||
+		(HashMix32(uiWho * 173u + muiDay) % 100 >= SNACK_CHANCE))
+	{
+		return;
+	}
+	uiOffer = FindStall(uiWho, SNACK_FAR);
+	if ((uiOffer != ITEM_NONE) && MayTake(uiWho, uiOffer))
+	{
+		psWant->Init(PTA_EatAtStall, psWant->uiStrength, uiOffer, BL_Need, CN_Hunger, BEHAVIOUR_NONE);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What whoever serves at one eats of their own, and where they can use a toilet: in a building that's near, or at home if
+// none is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::LookByStall(uint16 uiWho, uint16 uiStall, CChooser* pcChooser)
+{
+	uint16	uiToilet;
+
+	LookAtTask(pcChooser, uiStall, PTA_EatAtPost);
+	if (GetUrgency(uiWho, CN_Toilet) == 0)
+	{
+		return;
+	}
+	uiToilet = msParts.pcHomes->GetArea(uiStall)->uiToilet;
+	if (uiToilet != BEHAVIOUR_NONE)
+	{
+		LookAtTask(pcChooser, uiToilet, PTA_Toilet);
+		return;
+	}
+	LookAtTask(pcChooser, GetCreature(uiWho)->uiHome, PTA_Toilet);
+	if (GetHomeArea(uiWho)->uiShared != BEHAVIOUR_NONE)
+	{
+		LookAtTask(pcChooser, GetHomeArea(uiWho)->uiShared, PTA_Toilet);
 	}
 }
 
@@ -179,4 +279,56 @@ void CCityBehaviour::FindSupper(uint16 uiWho, SWant* psWant)
 	*psWant = sWant;
 	psWant->uiStrength = uiStrength;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// At home, by whoever's about to go to a stall, as there's seldom a toilet near it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindToiletFirst(uint16 uiWho, SWant* psWant)
+{
+	SWant	sWant;
+	uint16	uiPost;
+	uint8	auiUrgencies[CN_Num];
+	uint8	uiStrength;
+
+	uiPost = GetPerson(uiWho)->uiPost;
+	if ((psWant->sReason.uiLevel != BL_Duty) || !IsWorkTask(psWant->uiTask) || (uiPost == BEHAVIOUR_NONE) || (GetPost(uiPost)->uiWorkplace == POST_NO_WORKPLACE) || !msParts.pcHomes->IsStall(GetPost(uiPost)->uiWorkplace) ||
+		(GetCreature(uiWho)->auiLevels[CN_Toilet] >= TOILET_LEVEL) || !IsHome(uiWho))
+	{
+		return;
+	}
+	memset(auiUrgencies, 0, sizeof(auiUrgencies));
+	auiUrgencies[CN_Toilet] = SUPPER_URGENCY;
+	if (!ChooseAround(uiWho, auiUrgencies, &sWant) || (sWant.uiOffer == ITEM_NONE) || (GetDistance(uiWho, GetPlace(uiWho), mpOffers->Get(sWant.uiOffer)->sPlace) > SUPPER_FAR))
+	{
+		return;
+	}
+	uiStrength = psWant->uiStrength;
+	*psWant = sWant;
+	psWant->uiStrength = uiStrength;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're where they serve at a food stall.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsAtStall(uint16 uiWho)
+{
+	uint16	uiPost;
+
+	uiPost = GetPerson(uiWho)->uiPost;
+	return (uiPost != BEHAVIOUR_NONE) && (GetPost(uiPost)->uiWorkplace != POST_NO_WORKPLACE) && msParts.pcHomes->IsStall(GetPost(uiPost)->uiWorkplace) && IsAtPost(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsHoldingOn(uint16 uiWho) { return IsAtStall(uiWho); }
 

@@ -78,7 +78,7 @@ void CPeoplePlan::Make(CCityHomes* pcHomes, uint32 uiSeed, size uiMost)
 	for (ui = 0; ui < pcHomes->NumDwellings(); ui++)
 	{
 		uiBeds = (size)pcHomes->GetArea(ui)->uiBeds + pcHomes->GetArea(ui)->uiCots;
-		if ((mcRandom.Next(0, 9999) < iLived) && (masPeople.NumElements() + uiBeds <= uiMost))
+		if ((mcRandom.Next(0, 9999) < iLived) && (masPeople.NumElements() + uiBeds <= uiMost) && (!IsStudioForTwo(pcHomes->GetArea(ui)) || !IsLikely(STUDIOS_EMPTY)))
 		{
 			AddHousehold((uint16)ui);
 		}
@@ -96,6 +96,7 @@ size CPeoplePlan::NumHouseholds(void) const { return masHouseholds.NumElements()
 SPlannedPerson* CPeoplePlan::GetPerson(size uiPerson) { return masPeople.Get(uiPerson); }
 SPlannedHousehold* CPeoplePlan::GetHousehold(size uiHousehold) { return masHouseholds.Get(uiHousehold); }
 bool CPeoplePlan::IsLikely(int32 iPercent) { return mcRandom.Next(0, 99) < iPercent; }
+bool CPeoplePlan::IsStudioForTwo(SHomeArea* psArea) { return (psArea->uiKind == HK_Studio) && (psArea->uiBeds == 2) && (psArea->uiCots == 0); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -146,7 +147,7 @@ void CPeoplePlan::AddHousehold(uint16 uiDwelling)
 	sHousehold.bFlatmates = false;
 	sHousehold.iMoney = psTerms->uiMoneyLeast + mcRandom.Next(0, iRent * psTerms->uiWeeksMoney);
 	sHousehold.iMoney += mcRandom.Next(0, 60);
-	if ((psArea->uiBeds == 1) && (psArea->uiCots == 0))
+	if (((psArea->uiBeds == 1) && (psArea->uiCots == 0)) || (IsStudioForTwo(psArea) && IsLikely(STUDIOS_LET_TO_ONE)))
 	{
 		bWomanToo = IsLikely(50);	//One at a time, as which of a line's calls is made first isn't settled.
 		AddPerson(&sHousehold, (uint8)((!IsSleepersKind(psArea->uiKind) && (psArea->uiKind != HK_Caretaker) && IsLikely(14)) ? CAG_Old : CAG_Grown), bWomanToo);

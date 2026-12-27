@@ -62,7 +62,6 @@ static void TestPeopleReadBack(CCityBehaviour* pcPeople, CCityFile* pcFile)
 	uint32					uiWrong;
 	uint16					ui;
 	uint16					uiWho;
-	uint8					uiMember;
 
 	psLots = (const SCityLot*)pcFile->GetItems(CITY_SECTION_LOTS);
 	psLotHomes = (const SCityLotHomes*)pcFile->GetItems(CITY_SECTION_LOT_HOMES);
@@ -84,9 +83,8 @@ static void TestPeopleReadBack(CCityBehaviour* pcPeople, CCityFile* pcFile)
 			}
 			psHousehold = &psHouseholds[psDwellings[ui].sDwelling.uiHousehold].sHousehold;
 			uiInLot += psHousehold->uiPeople;
-			for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+			for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = psPeople[uiWho].uiNext)
 			{
-				uiWho = (uint16)(psHousehold->uiFirst + uiMember);
 				(*auiFound.Get(uiWho))++;
 				uiWrong += (memcmp(pcPeople->GetPerson(uiWho), &psPeople[uiWho].sPerson, sizeof(SPerson)) != 0) ? 1 : 0;
 				uiWrong += (memcmp(pcPeople->GetCreature(uiWho), &psPeople[uiWho].sCreature, sizeof(SCreature)) != 0) ? 1 : 0;
@@ -219,6 +217,8 @@ static void TestPeopleFileBroken(CCityFile* pcFile)
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sPerson.uiHousehold), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sPerson.uiPost), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sCreature.uiHome), (uint16)(1 + ((const SCityPerson*)pcFile->GetItems(CITY_SECTION_PEOPLE))->sCreature.uiHome));
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, uiNext), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, uiNext), 0);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sWear.auiStyles), 0xffff);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_TIES, offsetof(SCityTies, asTies[1].uiWho), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_POSTS, offsetof(SCityPost, sPost.uiWho), 60000);

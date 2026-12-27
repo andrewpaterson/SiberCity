@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/BehaviourStepper.h"
 #include "ProceduralLib/PersonWorld.h"
 #include "BaseLib/Chars.h"
+#include "CityFights.h"
 #include "CityHomes.h"
 #include "CityLayers.h"
 #include "CityPeopleFormat.h"
@@ -196,6 +197,7 @@ protected:
 	CCityWalkers					mcWalkers;
 	CStandingPlaces					mcStanding;
 	CCityTroubles					mcTroubles;
+	CCityFights						mcFights;		//Those that are watched.
 	CPeopleShown					mcShown;
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
@@ -206,6 +208,7 @@ protected:
 	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute.
 	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
+	CArrayTemplate<uint16>			mauiNamed;		//Whose number gave them their family name, the same.  They keep it wherever they live.
 	CArrayTemplate<uint32>			mauiBeds;		//The spot each sleeps at, the same.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
 	CArrayTemplate<uint32>			mauiPostSpots;	//By post, HOME_SPOTS_NONE for one that's somewhere not gone into.
@@ -213,7 +216,7 @@ protected:
 	CArrayTemplate<uint16>			mauiArrived;
 	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's
 													//looked for, and so never when it's saved.
-	CArrayTemplate<uint16>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
+	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.  Never so when it's saved.
 
@@ -227,6 +230,7 @@ public:
 	void				GoOn(const SCityParts* psParts);
 	const SCityParts*	GetParts(void);
 	uint32				GetSeed(void) const;	//The people's own, which is made from the city's.
+	uint16				GetNamed(uint16 uiWho);	//Whose number gave them their family name.
 
 	void				Tick(void);
 	void				SetShown(SInt32Vec2 sMiddle, int32 iFar);
@@ -239,6 +243,7 @@ public:
 	CPeopleShown*		GetPeopleShown(void);
 	CCityLayers*		GetLayers(void);
 	CCityTroubles*		GetTroubles(void);
+	CCityFights*		GetFightsSeen(void);
 	SOnlooker*			GetOnlooker(uint16 uiWho);
 	STalk*				GetTalk(uint16 uiWho);
 	bool				IsTalking(uint16 uiWho);
@@ -257,6 +262,7 @@ public:
 	void				TakeTurn(uint16 uiWho) override;
 	void				TakeSeenTurn(uint16 uiWho) override;
 	uint16				GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo) override;
+	uint16				GetWayToPost(uint16 uiWho) override;
 	SPlace				GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll) override;
 	bool				FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt) override;
 	bool				IsHome(uint16 uiWho) override;
@@ -281,6 +287,11 @@ public:
 	bool				IsOpen(uint16 uiShop, uint8 uiService);
 	uint16				FindVictim(uint16 uiWho) override;
 	uint16				FindWitness(uint16 uiWho, uint16 uiAgainst) override;
+	bool				MayFight(uint16 uiWho) override;
+	bool				MayPair(uint16 uiWho, uint16 uiOther) override;
+	bool				IsLetByBed(uint16 uiDwelling) override;
+	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
+	void				LearnWays(uint16 uiHousehold) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
 
 	uint32				GetTicks(void);
@@ -328,6 +339,9 @@ protected:
 	SPlace				FindStanding(uint16 uiWho);
 	SPlace				FindInQueue(uint16 uiWho);
 	void				LearnWay(uint16 uiWho);
+	void				MeasureWay(uint16 uiWho);
+	bool				LikesOwnSex(uint16 uiWho);
+	bool				HasPartnerHere(uint16 uiWho);
 	void				GivePost(uint16 uiWho, uint16 uiPost) override;
 	uint16				FindPost(uint16 uiWho) override;
 	void				FindSeat(uint16 uiWho, SStepAt* psAt);
@@ -367,6 +381,8 @@ protected:
 	void				PassHeld(void);
 	void				PassTogether(void);
 	void				PassOnlookers(void);
+	void				PassFightsSeen(void);
+	void				WatchFight(SFight* psFight);
 	void				FindTroubles(void);
 	void				TellTrouble(uint16 uiWho, uint16 uiOther, uint8 uiKind);
 	void				NoticeTrouble(uint16 uiWho);
@@ -404,8 +420,14 @@ protected:
 	bool				FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
 	void				LookForMeal(uint16 uiWho, CChooser* pcChooser);
 	void				LookAtMeal(uint16 uiWho, CChooser* pcChooser, uint32 uiOffer, uint32* puiNearest, uint16* puiLeast);
+	uint32				FindStall(uint16 uiWho, int32 iFarMost);
+	void				FindSnack(uint16 uiWho, SWant* psWant);
+	void				LookByStall(uint16 uiWho, uint16 uiStall, CChooser* pcChooser);
 	bool				HasFoodAtHome(uint16 uiWho);
 	void				FindSupper(uint16 uiWho, SWant* psWant);
+	void				FindToiletFirst(uint16 uiWho, SWant* psWant);
+	bool				IsAtStall(uint16 uiWho);
+	bool				IsHoldingOn(uint16 uiWho) override;
 	int32				GetTalkative(uint16 uiWho);
 	bool				CanStopToTalk(uint16 uiWho);
 	uint32				GetPairHash(uint16 uiWho, uint16 uiOther, uint32 uiSalt);
@@ -440,6 +462,7 @@ protected:
 	uint16				GetShopAt(SPlace sPlace);
 	uint16				FindShopFor(uint16 uiWho, uint8 uiService);
 	bool				FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
+	bool				IsAtShop(uint16 uiWho, uint16 uiShop);
 	SPlace				GetOutside(uint16 uiWho);
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
 };

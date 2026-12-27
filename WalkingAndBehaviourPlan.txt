@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 8 and 10
-Next: step 9 when the graphics session's repainting is committed, then step 11
+Status: in progress 2026-12-27 - everything that the user said on 2026-12-26 to build is built: police chases, Part 1, steps 1 to 11, 13 and 14
+Waiting: question 3 (people losing their work), and step 12 (gangs), which the user has to plan
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -27,14 +27,17 @@ Can be done after step 4, as it needs a place for each person to stand.
 - Step 7: onlookers, and fear in the streets
 - Step 8: talk, doing things together, visits, outdoors, families
 
-Waits for the graphics session. It's changing the same files for its repainting, and they're best changed once that's
-committed.
+Waited for the graphics session's repainting, which was committed on 2026-12-27.
 - Step 9: neat pod rooms, bigger common rooms, fewer people in pods, more homes for two. You hear the new split of
-  homes first. It moves up as soon as the files are free.
+  homes first.
 
 Planned now, and waits for other steps.
 - Step 10: walking in the road. Any time after steps 1 and 2.
 - Step 11: new couples form, part, and move in and out together. After steps 5, 8 and 9.
+
+Asked for on 2026-12-27.
+- Step 13: longer fights, and more of them. Any time.
+- Step 14: somebody serves at the food stalls. After step 9, as it takes people from those without work.
 
 Has to be planned with you first.
 - Step 12: gangs, which also need steps 4, 7 and 8
@@ -45,12 +48,18 @@ Each step is tested, looked at and committed by itself, and not pushed. Step 12 
 Questions for the user
 ----------------------
 They're added here as the steps are built, with what was done meanwhile.
-1. Should fights last longer, and be more common?  In a small city of 2,000 there are about 250 arguments a day, of 5 or 6
-   seconds as it's watched, but only 1 or 2 fights, of 4 seconds.  A crowd hardly has time to gather for one.
-   (a) fights of 10 to 15 seconds, and about 5 a day.  (b) as they are now.  Meanwhile: (b).
-2. Should somebody serve at the food stalls in the streets?  Some 80 stand in the small test city and nobody uses them.
-   (a) yes, each with a post of its own, so there's food nearer to people and more to see in the streets.  (b) no, they
-   stay as they are.  Meanwhile: (b); the vending machines in the streets are used now.
+1. Should fights last longer, and be more common?  Yes: 10 to 15 seconds, and about 5 a day in a small city (you,
+   2026-12-27).  Step 13.
+2. Should somebody serve at the food stalls in the streets?  Yes, at every one of them (you, 2026-12-27).  Step 14.
+3. Over a third of the grown people have lost their work after a month.  Should that be mended next?  It was so before step 11: in a
+   small city 150 grown people have no work on the first day and 640 after four weeks, with 675 of 1,488 posts empty.
+   They come late, and are dismissed for it.  What makes them late, as found on 2026-12-27:
+   - Many live two to four hours' walk from their work.  Each takes about the nearest post that's left when the city's made,
+     one after the other, so whoever's last gets what's far away.
+   - Some go out to eat a three-hour meal just before their hours begin.
+   - Whoever was ill when their hours began, and gets well in the middle of them, is marked as late.
+   - Some come over an hour early, aren't let in, and go home again.
+   Meanwhile nothing's been changed.  People without work are poor, so few new couples can pay for a home.
 
 
 Step 1: nobody in a chase waits for the lights (police chases, 7)
@@ -374,6 +383,30 @@ onto floor that can be walked to, there's a seat for about every 8 who sleep the
 and there are no heaps in pod rooms or common rooms. There are as many more homes for two as we settle on, with single
 people in most of them, and as many people in the city as now.
 
+Built 2026-12-27:
+- A room of pods is a rectangle (CRoomPlanner::CutBeds), four squares wide where it can be, and its pods are in rows that
+  face each other over an aisle two squares wide (CRoomFurnisher::PutPods).  Rooms narrower than four squares have an aisle
+  of one.  What's left over goes to the corridor, the washroom or the common room beside it, and to a pod room only
+  where there's nothing else.
+- Every pod's front is clear from end to end and is walked to from the room's door, or it isn't put there.  Nobody in a
+  pod room sleeps on anything else.  Lockers have a place by the door in rooms of 16 squares or more, and a shoe rack
+  wherever one goes.
+- Each storey's common rooms and washrooms are by how big it is: a seat for every 6 who sleep in pods and every 8 in
+  bunks (it was one for every 63 in pods), and a toilet for every 17 (one for about 70).
+- The new split, in three cities of 640 by 640, with as many people as there were, to within 2 in 100:
+    seed 2: 3,660 in pods (4,650), 3,840 in dormitories (2,740), 2,950 in studios (3,360)
+    Homes for two are about 2,580 (1,590).  About 430 are empty (100), and about 660 are let to one person (30).
+  Nearly all the new ones are studios with a second bed (STUDIOS_FOR_TWO), and there are more dormitories to make up
+  for the pods.  A studio's rent is the same with either, and whoever'd live in one can pay it alone.
+- Whoever moves takes the smallest home that's big enough, so those by themselves leave the bigger ones for couples and
+  families.
+- Street doors are as they were.  Of those late for work only about 2 in 100 were held up anywhere, by doors or
+  anything else.  People left too late: the way took a third longer than it was reckoned to.  They allow for it now.
+  At their post from 6:00 to 10:30: 69.0% (59.7% with the new rooms alone, and 67% before step 4).
+- Somebody who isn't being watched waits in the middle of a wide road as others do.  They used to walk on, and one was
+  under a stopped vehicle in TestCityTraffic.
+TestCityPods looks at every pod of a city, and TestCityHomes at who has the homes for two.
+
 Step 10: walking in the road
 ----------------------------
 When the pavement's too crowded, people walk in the road, and get out of the way of vehicles, running and pushing if
@@ -429,7 +462,7 @@ TestCityRoadside has it.  CCityTraffic says how soon something's by a place, and
   10.5 to 5.  Some 15 to 40 people are in the road at once then, and none at midday but to cross.
 - Nobody's been under a vehicle, traffic's no slower, and a tick takes at most 5% longer with a whole city in sight.
 - In a third city the crowds are in yards and alleys, away from any road, and it's no help there (34 squares of 39).
-- Not built: going round the outside of a parked car (they step up before it), and a fight that spills into the road (one
+- Not built: going round the outside of a parked car (they step up before it), and, until step 13, a fight that spills into the road (one
   lasts 4 seconds, see question 1).
 
 Found on the way:
@@ -493,7 +526,7 @@ Seeing it
 
 How it's built
 - A household is a run of people whose numbers follow each other, so today nobody can change households. It becomes a
-  list of whoever's in it. That goes in first and by itself, with the city behaving exactly as before.
+  list of whoever's in it. That goes in first and by itself, with the city behaving exactly as before. (Built 2026-12-27.)
 - It changes the city's file, so I'd agree the version number with the graphics session.
 - Whether two become a couple is looked at only when they've just spent time together, and parting once a week with
   the rent, so it costs next to nothing.
@@ -503,6 +536,82 @@ How it's built
 Done when: a test runs 8 weeks: about 10 couples form and 5 part a day, everyone's in exactly one household with a
 home and a bed, no money's lost or made by it, children are never left without a grown-up, and it's the same after
 saving and loading. You follow one couple from meeting to moving in, and one from quarrel to moving out.
+
+Built 2026-12-27: ProceduralLib's PersonCouples.cpp has all of it but which homes and beds there are, which is
+CityCouples.cpp in SiberCityLib.  TestPersonCouples and TestCityCouples have it.
+- Over three weeks in four small cities 86 couples formed, where your 10 a day would be 90, and 62 parted, where your 5
+  a day would be 73.  It differs a lot from one city to the next.
+- Everyone's in one household with a home and a bed of their own all along, and no child's without somebody grown.
+- A new home is one near where they work.  At first some were sent to homes nine hours' walk away.
+- Few new couples live together yet: 15 of those 86 within the three weeks, and it's a week at least before any would.  Many
+  of the rest have no work or owe rent (question 3).
+- One in ten of today's couples had met at work, and were only workmates to each other.  They're partners now.
+- Not built: the other one going along on moving day, staying over before they live together, and children visiting the
+  parent who's left on days off.  They seek that parent out as they do any friend.
+- Dormitories are let like any other home, and whoever leaves one keeps their work.
+
+Step 13: longer fights, and more of them
+----------------------------------------
+Fights last 10 to 15 seconds as it's watched, and there are about 5 a day in a small city of 2,000 (you, 2026-12-27).
+Today there are 1 or 2, of 4 seconds. The rest is mine.
+1. They push and swing at each other in turns, and circle a little, in the poses that are painted already.
+2. It ends when one of them has had enough and runs, when a friend or an officer pulls them apart, or when both are
+   spent. The one who runs goes straight across the road, as step 10 has it.
+3. A fight can spill off the pavement into the road. Vehicles stop for them, and they're back on it within 5 seconds.
+4. Whoever watches has time to come up (step 7), and an officer who's near time to get there.
+5. More of them come of quarrels that were there already, mostly between the hot-tempered. The rest of the city isn't
+   angrier for it, and as many are hurt or taken in for each fight as now.
+
+Done when: a test over five days in a small city has 3 to 7 fights a day, of 10 to 15 seconds each, with somebody
+watching most of those in the street, and traffic isn't held up for longer than by a push off the kerb.
+
+Built 2026-12-27: ProceduralLib's PersonFights.cpp says who fights, for how long and how it ends, and CCityFights
+(CityFights.cpp) moves the two of them about where it's watched.  TestCityFights and TestPeople have it.
+- About 5 a day for each 2,000 people over four small cities (from 2 to 6 in any one), from 1 or 2, of 11 to 15
+  seconds each, as it's watched or not. The hot-tempered go for somebody they don't like, where it had to be somebody
+  they can't abide. Whoever's had a fight leaves it at that for four days, or the same few would do most of them.
+- Before they fight each comes up to somewhere that both can walk straight to, and they're not moved past anything that
+  one of them can't get by.
+- About one fight in three ends with somebody pulling them apart.  They get hold of them after 10 seconds or so.
+- In the street some 6 in 10 are watched, by up to a dozen.  Early in the morning and late at night there's often nobody
+  about who could.  Those on their way to work stop for a fight, unless they're late.
+- About a third of those near a road get into it, for some 3 seconds, and only when nothing's about to come by.
+- Nobody on raised ground had seen a fight or an argument between people who weren't walking, as it was told of at height
+  nought.  Mended.
+- Whoever had stood in the street set off from the middle of their game cell, up to a metre away.  They set off from where
+  they stand now.
+- TestCityLettingOut adds up three cities: one crowded lift was enough to fail it in one (3.8%, where twelve cities have
+  1.9% and had 1.5% before step 9).
+
+
+Step 14: somebody serves at the food stalls
+-------------------------------------------
+Every food stall in the streets has somebody serving at it (you, 2026-12-27). Some 80 stand in the small test city. The
+rest is mine.
+1. Each stall is a post, with a place for whoever serves behind the counter and two or three in front for those who eat.
+   Its hours are those that people are about in: most from 11:00 to 21:00, and some by stations and bars until late.
+2. It's filled as other posts are, from those without work first. One that nobody can be found for stays shut.
+3. People eat there as they do at a food counter, standing, for less than indoors. It counts as a place to eat near them.
+4. A stall that's shut has nobody at it, and nobody goes there. No new pictures.
+5. The other stalls, of fish and of parts, stay as they are until you say so.
+
+Done when: a test finds each open stall with one person behind it in its hours, people eating at them at midday and in
+the evening, nobody going to one that's shut, and no more people hungry than before.
+
+Built 2026-12-27: COutdoorSpots::FindStalls finds the places at each, CCityHomes makes each a shop of its own, and
+CityMeals.cpp has who eats there.  TestCityStalls has it.
+- All four that sell food have somebody: the food stall, the noodle and dumpling bars and the tea cart.  In a city of 256
+  by 256 cells 71 of 72 are filled, and there's somebody behind the counter 85% of the time that there should be.  The
+  rest is mostly on their way to work or to a toilet.
+- Hours are 10 long from between 10:30 and 11:30, or from between 16:00 and 17:00 by a bar or a station.  Each is shut
+  one day a week, and while whoever serves is away from it.
+- Those who eat sit on the stools that are painted, or stand.  They look for the nearest stall that's open to where they
+  are.  Somebody who's a little hungry may stop at one on their way home or on a walk.
+- Few stalls have a toilet anywhere near.  Whoever serves goes before they leave home, needs it half as often while
+  they're there, and has an arrangement for the nearest one, in somebody's home if need be.  They eat behind the counter.
+- 53 in a thousand are hungry on the second day, where it was 59.
+- In a small city few stalls are near where people work, so it's mostly in the evening that they eat there.
+
 
 Step 12: gangs (to plan with you)
 ---------------------------------

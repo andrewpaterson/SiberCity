@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "HomeTables.h"
 #include "PersonDescription.h"
 #include "PersonReport.h"
+#include "ShopTables.h"
 
 
 #define REPORT_HABITS	4		//Those that aren't of a day.
@@ -89,6 +90,43 @@ void AppendPersonMarks(CChars* pszDest, SCreature* psCreature, SPerson* psPerson
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whom they're going out with if they don't live together, and that they're to move.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendCouple(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
+{
+	SCouple*	psCouple;
+	SMove*		psMove;
+	uint16		uiPartner;
+
+	psMove = pcPeople->FindMove(uiWho);
+	uiPartner = pcPeople->GetPartner(uiWho);
+	if (psMove != NULL)
+	{
+		pszDest->Append((psMove->uiWith != BEHAVIOUR_NONE) ? "; moving in with " : "; moving out");
+		if (psMove->uiWith != BEHAVIOUR_NONE)
+		{
+			AppendPersonName(pszDest, pcPeople, psMove->uiWith, pasLinks);
+		}
+	}
+	else if ((uiPartner != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiPartner)->uiHousehold != pcPeople->GetPerson(uiWho)->uiHousehold))
+	{
+		psCouple = pcPeople->FindCouple(uiWho);
+		if (pcPeople->FindMove(uiPartner) != NULL)
+		{
+			pszDest->Append("; ");
+			AppendPersonName(pszDest, pcPeople, uiPartner, pasLinks);
+			pszDest->Append(" is moving in with them");
+			return;
+		}
+		pszDest->Append(((psCouple != NULL) && pcPeople->IsLookingForHome(psCouple)) ? "; looking for a place with " : "; going out with ");
+		AppendPersonName(pszDest, pcPeople, uiPartner, pasLinks);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What kind of home they have, whom they share it with and what they've got between them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -116,8 +154,8 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 	else
 	{
 		pszDest->Append(", with ");
-		uiOther = psHousehold->uiFirst;
-		for (i = 0; i < iNamed; uiOther++)
+		i = 0;
+		for (uiOther = psHousehold->uiFirst; i < iNamed; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
 		{
 			if (uiOther == uiWho)
 			{
@@ -137,6 +175,7 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 			pszDest->Append(" and ")->Append(iOthers - iNamed)->Append(" more");
 		}
 	}
+	AppendCouple(pszDest, pcPeople, uiWho, pasLinks);
 	pszDest->Append((psHousehold->uiPeople > 1) ? "; between them " : "; ")->Append(psHousehold->iMoney)->Append(" in money");
 	if (psHousehold->uiWeeksOwed != 0)
 	{
@@ -189,7 +228,7 @@ void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 		pszDest->Append((psPost->uiWage != 0) ? "works at the " : "goes to the ");
 	}
 	uiStart = pszDest->Length();
-	pszDest->Append((uiLot != CITY_NONE) ? gaszLotUseNames[pcPeople->GetParts()->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse] : "street");
+	pszDest->Append(((uiLot != CITY_NONE) && ((psKind == NULL) || (psKind->uiOpens != SV_Stall))) ? gaszLotUseNames[pcPeople->GetParts()->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse] : "street");
 	pszDest->Append(" at ")->Append(sCell.x)->Append(", ")->Append(sCell.y);
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Post, uiWho);
 	pszDest->Append(", ");

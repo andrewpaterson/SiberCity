@@ -74,8 +74,10 @@
     <ClCompile Include="CityTogether.cpp" />
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
+    <ClCompile Include="CityCouples.cpp" />
     <ClCompile Include="CityOnlookers.cpp" />
     <ClCompile Include="CityTalk.cpp" />
+    <ClCompile Include="CityFights.cpp" />
     <ClCompile Include="CityTroubles.cpp" />
     <ClCompile Include="CityView.cpp" />
     <ClCompile Include="CityWaiting.cpp" />
@@ -149,6 +151,7 @@
     <ClCompile Include="VehiclePictures.cpp" />
     <ClCompile Include="ShopTables.cpp" />
     <ClCompile Include="CityShopping.cpp" />
+    <ClCompile Include="PictureReader.cpp" />
     <ClCompile Include="WalkerCompany.cpp" />
     <ClCompile Include="WalkerKerbs.cpp" />
     <ClCompile Include="WalkerLifts.cpp" />
@@ -229,6 +232,7 @@
     <ClInclude Include="RoomFurnishings.h" />
     <ClInclude Include="SeatSteps.h" />
     <ClInclude Include="StandingHabits.h" />
+    <ClInclude Include="CityFights.h" />
     <ClInclude Include="CityTroubles.h" />
     <ClInclude Include="StandingPlaces.h" />
     <ClInclude Include="LevelGauge.h" />
@@ -265,6 +269,7 @@
     <ClInclude Include="RoomParts.h" />
     <ClInclude Include="RoomPlanner.h" />
     <ClInclude Include="OutdoorSpots.h" />
+    <ClInclude Include="PictureReader.h" />
     <ClInclude Include="RoomSpots.h" />
     <ClInclude Include="ServiceParking.h" />
     <ClInclude Include="ShownPicture.h" />

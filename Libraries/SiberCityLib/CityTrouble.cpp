@@ -26,9 +26,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 
 
-#define ROB_FAR			8		//Game cells.
-#define SEE_FAR			10
-#define BESIDE_FAR		3		//Fine cells: how far apart two stand who are together.
+#define ROB_FAR				8		//Game cells.
+#define SEE_FAR				10
+#define BESIDE_FAR			3		//Fine cells: how far apart two stand who are together.
+#define FIGHT_BEGINS_FAR	3		//Game cells that one runs up to the other from.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -112,6 +113,120 @@ uint16 CCityBehaviour::FindWitness(uint16 uiWho, uint16 uiAgainst)
 		}
 	}
 	return uiFound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Not somebody with a child or a baby, nor on a stair, on a crossing, on a ride or on the way over to another building.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::MayFight(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+
+	if (!CPersonWorld::MayFight(uiWho) || IsShutIn(uiWho))
+	{
+		return false;
+	}
+	psWalker = mcWalkers.Get(uiWho);
+	if (mcWalkers.IsWalking(uiWho) && (((psWalker->uiLeg != WK_Hidden) && !mcWalkers.IsOnFoot(psWalker)) || (psWalker->uiLeg == WK_Over) || mcWalkers.IsCrossing(uiWho) || mcWalkers.IsInRoad(uiWho) || mcWalkers.IsOnStair(uiWho)))
+	{
+		return false;
+	}
+	return !HasChildAlong(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Has whoever's fighting where it's watched go at each other, from where they are now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::WatchFight(SFight* psFight)
+{
+	SInt32Vec3	sFeet;
+	SInt32Vec3	sOther;
+	SPlace		sPlace;
+	uint16		auiWhos[2];
+	int32		i;
+
+	if ((mcFights.FindOf(psFight->uiWho) != NULL) || IsGoing(psFight->uiWho) || (mpSteps->Get(psFight->uiOther)->sWant.uiTask != PTA_FightBack))
+	{
+		return;
+	}
+	auiWhos[0] = psFight->uiWho;
+	auiWhos[1] = psFight->uiOther;
+	for (i = 0; i < 2; i++)
+	{
+		sPlace = mcWalkers.IsWalking(auiWhos[i]) ? mcWalkers.GetPlace(auiWhos[i]) : GetPlace(auiWhos[i]);
+		if ((GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE) || !mcWalkers.IsShown(sPlace))
+		{
+			return;
+		}
+	}
+	if (!IsWithin(psFight->uiWho, psFight->uiOther, FIGHT_BEGINS_FAR))
+	{
+		return;
+	}
+	sFeet = GetFeet(psFight->uiWho);
+	sOther = GetFeet(psFight->uiOther);
+	for (i = 0; i < 2; i++)
+	{
+		mcWalkers.Stop(auiWhos[i]);
+		mcStanding.Leave(auiWhos[i]);
+		mpSteps->SetSeen(auiWhos[i], true);
+	}
+	mcFights.Add(psFight->uiWho, psFight->uiOther, psFight->uiBegan, sPlace, sFeet, sOther);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tick of the fights that are watched.  Those that are over, or that nobody watches any more, are left.  Whoever's in the road for a
+// moment is taken to be where they last were on the pavement.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassFightsSeen(void)
+{
+	SCityFight*		psSeen;
+	SCityFighter*	psFighter;
+	SFight*			psFight;
+	SInt32Vec2		sFine;
+	size			ui;
+	int32			i;
+
+	for (ui = mcFights.Num(); ui > 0; ui--)
+	{
+		psSeen = mcFights.Get(ui - 1);
+		psFight = FindFightOf(psSeen->asWho[0].uiWho);
+		if ((psFight == NULL) || (psFight->uiOther != psSeen->asWho[1].uiWho) || (psFight->uiBegan != psSeen->uiBegan) || !mcWalkers.IsShown(psSeen->sPlace))
+		{
+			mcFights.Remove(ui - 1);
+			continue;
+		}
+		psSeen->bHeld = IsParted(psFight);
+	}
+	for (ui = 0; ui < NumFights(); ui++)
+	{
+		WatchFight(GetFight(ui));
+	}
+	mcFights.Tick();
+	for (ui = 0; ui < mcFights.Num(); ui++)
+	{
+		psSeen = mcFights.Get(ui);
+		for (i = 0; i < 2; i++)
+		{
+			psFighter = &psSeen->asWho[i];
+			if (mcFights.IsInRoad(psFighter->sFeet))
+			{
+				mcWalkers.AddInRoad(psFighter->sFeet);
+				continue;
+			}
+			sFine.Init(psFighter->sFeet.x / WALK_UNITS, psFighter->sFeet.y / WALK_UNITS);
+			SetPlace(psFighter->uiWho, MakeCityPlace(sFine, psSeen->iStorey));
+		}
+	}
 }
 
 

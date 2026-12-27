@@ -77,23 +77,32 @@ SPaintedPixel GetPaintedPixel(ARGB32 sColour, ARGB32 sHow)
 //////////////////////////////////////////////////////////////////////////
 void CPersonPaintings::Init(const char* szDirectory)
 {
-	CColourPicture	cSheet;
+	CPictureReader	cReader;
+	CColourPicture*	pcSheet;
+	CChars			szFileName;
 	uint8			ui;
 
 	masParts.Init();
 	masPixels.Init();
 	mszProblems.Init();
+	cReader.Init();
+	for (ui = 0; (szDirectory != NULL) && (ui < PERSON_PAINTINGS); ui++)
+	{
+		GetPaintingFileName(&szFileName, szDirectory, ui);
+		cReader.Add(szFileName.Text());
+		szFileName.Kill();
+	}
 	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
 	{
-		cSheet.Init();
 		mauiFirst[ui] = masParts.NumElements();
-		mabRead[ui] = (szDirectory != NULL) && LoadSheet(&cSheet, szDirectory, ui);
+		pcSheet = (szDirectory != NULL) ? GetSheet(&cReader, ui) : NULL;
+		mabRead[ui] = pcSheet != NULL;
 		if (mabRead[ui])
 		{
-			AddSheet(&cSheet);
+			AddSheet(pcSheet);
 		}
-		cSheet.Kill();
 	}
+	cReader.Kill();
 }
 
 
@@ -138,20 +147,15 @@ SPersonPart* CPersonPaintings::Get(uint8 uiPainting, EPaintingPart ePart, uint8 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's a sheet that can be used.
+// NULL if there isn't one that can be used.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPersonPaintings::LoadSheet(CColourPicture* pcSheet, const char* szDirectory, uint8 uiPainting)
+CColourPicture* CPersonPaintings::GetSheet(CPictureReader* pcReader, uint8 uiPainting)
 {
-	CChars		szFileName;
 	SInt32Vec2	sSize;
-	bool		bRight;
 
 	sSize = GetPaintingSheetSize();
-	GetPaintingFileName(&szFileName, szDirectory, uiPainting);
-	bRight = pcSheet->LoadSized(szFileName.Text(), sSize.x, sSize.y, &mszProblems);
-	szFileName.Kill();
-	return bRight;
+	return pcReader->GetSized(uiPainting, sSize.x, sSize.y, &mszProblems);
 }
 
 

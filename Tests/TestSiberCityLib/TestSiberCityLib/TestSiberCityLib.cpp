@@ -40,6 +40,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestColourPicture) \
 	SUITE(TestPropPictures) \
 	SUITE(TestPropGroups) \
+	SUITE(TestPictureReader) \
 	SUITE(TestPeoplePictures) \
 	SUITE(TestProps) \
 	SUITE(TestVehicleColours) \
@@ -67,6 +68,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityShops) \
 	SUITE(TestCityWork) \
 	SUITE(TestCityTrouble) \
+	SUITE(TestCityFights) \
+	SUITE(TestCityStalls) \
+	SUITE(TestCityCouples) \
 	SUITE(TestServiceParking) \
 	SUITE(TestCityRides) \
 	SUITE(TestCityLayers) \

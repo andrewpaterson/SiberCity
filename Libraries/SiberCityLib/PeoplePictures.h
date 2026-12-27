@@ -30,7 +30,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PERSON_FRAMES			8		//Of a walk, two steps.
-#define PERSON_FRAME_UNITS		54		//How far someone walks in one, in WALK_UNITS.
+#define PERSON_FRAME_UNITS		54		//How far someone walks in one, in WALK_UNITS,
+#define PERSON_RUN_UNITS		72		//or runs: as far as the foot that's on the ground goes back in it.
 #define PERSON_PICTURE_WIDTH	68
 #define PERSON_PICTURE_HEIGHT	72
 #define PERSON_FEET_X			34		//Where on a picture the place they're at is, on the ground.
@@ -76,6 +77,7 @@ public:
 	const char*			GetProblems(void);
 	const char*			GetThingProblems(void);
 	const char*			GetPaintingProblems(void);
+	CPersonPaintings*	GetPaintings(void);
 
 protected:
 	SPersonPicture*		Clear(void);
@@ -93,6 +95,7 @@ protected:
 
 
 SPersonJoint	AddPersonJoints(SPersonJoint sOne, SPersonJoint sOther);
+uint32			GetFrameUnits(EPersonPose ePose);
 
 
 #endif // __PEOPLE_PICTURES_H__

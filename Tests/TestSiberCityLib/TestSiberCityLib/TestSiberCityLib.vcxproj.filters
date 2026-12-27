@@ -60,6 +60,15 @@
     <ClCompile Include="TestCityTraffic.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityFights.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCityCouples.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCityStalls.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityTrouble.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
@@ -76,6 +85,9 @@
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="TestPeoplePictures.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="TestPictureReader.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="TestCityFile.cpp">

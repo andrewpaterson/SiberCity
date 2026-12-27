@@ -28,6 +28,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define REACH_FLATS			6		//Game cells a flat may be deep, a house's room, and a room of pods or bunks.
 #define REACH_HOUSE			5
 #define REACH_BEDS			4
+#define STUDIOS_FOR_TWO		72		//Of 100 of them.
+#define DORMITORIES			12		//Of 100 low blocks of flats that are dormitories instead, and
+#define DORMITORIES_BY_WORK	58		//of 100 of those among the works.
+#define BEDS_WIDE			4		//Game cells a room of them is: two rows and what's between.
+#define BEDS_WASHROOM		13		//One of so many game cells of a storey of beds is a washroom's, and
+#define BEDS_COMMON			16		//of so many is somewhere to sit.
+#define BEDS_SHARED_LEAST	6		//Neither's made for less than this.
 #define WAY_WORTH			8		//How many more game cells a new way has to serve than it takes.
 #define STRIP_LEAST			3		//The least depth a flat has.
 #define HOUSE_STRIP_LEAST	2
@@ -295,7 +302,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 	{
 		return SP_House;
 	}
-	iDormitories = ((meDistrict == CD_LightIndustry) || (meDistrict == CD_Industry)) ? 45 : 8;
+	iDormitories = ((meDistrict == CD_LightIndustry) || (meDistrict == CD_Industry)) ? DORMITORIES_BY_WORK : DORMITORIES;
 	if ((mpsLot->iStoreys < PENTHOUSE_STOREYS) && (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_Dormitory) < iDormitories))
 	{
 		return SP_Dormitory;
@@ -409,6 +416,8 @@ void CRoomPlanner::PlanStorey(void)
 	{
 		MakeShacks();
 	}
+	miWashrooms = Greater(CountCells(PC_Free) / BEDS_WASHROOM, BEDS_SHARED_LEAST);
+	miCommons = Greater(CountCells(PC_Free) / BEDS_COMMON, BEDS_SHARED_LEAST);
 	if (mePlan == SP_Shop)
 	{
 		PlanShop();
@@ -1492,7 +1501,7 @@ void CRoomPlanner::CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeK
 	default:
 		asRooms[iRooms++] = {RK_Studio, 0, iWide, 0, PLAN_SIDE};
 		asRooms[iRooms++] = {RK_Bathroom, 0, (iDeep >= 4) ? 1 : 2, 0, (iDeep >= 4) ? 2 : 1};
-		iBeds = (eKind == HK_Caretaker) ? 2 : ((mcRandom.Next(0, 99) < 35) ? 2 : 1);
+		iBeds = (eKind == HK_Caretaker) ? 2 : ((mcRandom.Next(0, 99) < STUDIOS_FOR_TWO) ? 2 : 1);
 		break;
 	}
 
@@ -1506,20 +1515,45 @@ void CRoomPlanner::CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeK
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Rooms of beds, each storey with a washroom and somewhere to sit first.
+// Rooms of beds, each storey with washrooms and somewhere to sit first, as big as those who sleep there need.  A room of
+// pods is a rectangle, so that they're in straight rows.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::CutBeds(SPlanStrip* psStrip)
 {
 	ERoomKind	eKind;
+	int32*		piWanted;	//Game cells of what isn't for sleeping in.
 	int32		iFrom;
 	int32		iWide;
+	int32		iDepth;
+	int32		iCells;
 
 	for (iFrom = 0; iFrom < psStrip->iLength; iFrom += iWide)
 	{
-		iWide = FitWidth(psStrip, iFrom, mcRandom.Next(3, 4), FLAT_NARROWEST);
-		eKind = !HasRoom(RK_Washroom) ? RK_Washroom : (!HasRoom(RK_Common) ? RK_Common : ((mePlan == SP_Pods) ? RK_Pods : RK_Bunks));
-		FillRoom(psStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom(eKind, ((eKind == RK_Pods) || (eKind == RK_Bunks)) ? AddHome((eKind == RK_Pods) ? HK_Pods : HK_Dormitory, 0) : CITY_NONE));
+		//As far as it's all as deep, or FLAT_NARROWEST if that's further.
+		iDepth = psStrip->aiDepths[iFrom];
+		for (iWide = 1; (iFrom + iWide < psStrip->iLength) && (psStrip->bCore || (iWide < FLAT_NARROWEST) || (psStrip->aiDepths[iFrom + iWide] == iDepth)); iWide++)
+		{
+			iDepth = Lesser(iDepth, psStrip->aiDepths[iFrom + iWide]);
+		}
+		if (iWide < FLAT_NARROWEST)
+		{
+			return;		//What's left is found again if there's anything to be made of it.
+		}
+
+		piWanted = (miWashrooms > 0) ? &miWashrooms : ((miCommons > 0) ? &miCommons : NULL);
+		eKind = (piWanted == &miWashrooms) ? RK_Washroom : ((piWanted == &miCommons) ? RK_Common : ((mePlan == SP_Pods) ? RK_Pods : RK_Bunks));
+		if (!psStrip->bCore)
+		{
+			iCells = (piWanted != NULL) ? Greater((*piWanted + iDepth / 2) / iDepth, FLAT_NARROWEST) : BEDS_WIDE;
+			iWide = (iWide - iCells >= ((piWanted != NULL) ? FLAT_NARROWEST : BEDS_WIDE)) ? iCells : iWide;
+		}
+		if (piWanted != NULL)
+		{
+			*piWanted -= iWide * iDepth;
+			*piWanted = (*piWanted < BEDS_SHARED_LEAST) ? 0 : *piWanted;
+		}
+		FillRoom(psStrip, iFrom, iFrom + iWide, 0, (eKind == RK_Pods) ? iDepth : PLAN_SIDE, AddRoom(eKind, ((eKind == RK_Pods) || (eKind == RK_Bunks)) ? AddHome((eKind == RK_Pods) ? HK_Pods : HK_Dormitory, 0) : CITY_NONE));
 	}
 }
 
@@ -1886,7 +1920,7 @@ void CRoomPlanner::KeepTogether(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // To whatever room has the most beside it, a layer at a time, or to a way if
-// there's no room.
+// there's no room.  A room of pods only gets what nothing else is beside.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::GiveLeftOver(void)
@@ -1901,8 +1935,10 @@ void CRoomPlanner::GiveLeftOver(void)
 	int32		x;
 	int32		y;
 	bool		bGiven;
+	bool		bToPods;
 
-	do
+	bToPods = false;
+	for (;;)
 	{
 		bGiven = false;
 		memset(auiGiven, 0, sizeof(auiGiven));
@@ -1915,7 +1951,7 @@ void CRoomPlanner::GiveLeftOver(void)
 				{
 					sStep = GetSideStep((ECitySide)iSide);
 					uiBeside = Get(x + sStep.x, y + sStep.y);
-					if ((uiBeside != PC_Way) && ((uiBeside < PC_Room) || (uiBeside >= PC_Room + masRooms.NumElements())))
+					if ((uiBeside != PC_Way) && ((uiBeside < PC_Room) || (uiBeside >= PC_Room + masRooms.NumElements()) || (!bToPods && (masRooms.Get(uiBeside - PC_Room)->uiKind == RK_Pods))))
 					{
 						continue;
 					}
@@ -1944,8 +1980,12 @@ void CRoomPlanner::GiveLeftOver(void)
 				}
 			}
 		}
+		if (!bGiven && bToPods)
+		{
+			return;
+		}
+		bToPods = !bGiven;
 	}
-	while (bGiven);
 }
 
 

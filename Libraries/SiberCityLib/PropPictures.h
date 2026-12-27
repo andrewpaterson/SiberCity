@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PROP_PICTURE_SIDE		4		//Clear pixels round a prop's guide, for what's painted to be a little bigger than it.
 #define PROP_PICTURE_TOP		8
 #define PROP_PICTURE_BOTTOM		2
+#define PROP_PIECES				5		//The levels that any of a prop can be on, from the one it's put on.
 
 
 //One prop in one turn.
@@ -38,6 +39,16 @@ struct SPropPicture
 	bool			bFinished;	//It's not a guide.
 	SInt32Vec2		sCorner;	//Where its upper left is from the north west and lowest corner of the prop, on the screen.
 	CColourPicture	cColours;
+};
+
+
+//A prop's picture split by the city's levels, for one that's taller than what's left of its own: what's over it in its game cell
+//is drawn after the piece below and before the one that's level with it.
+struct SPropSplit
+{
+	uint16			uiPicture;
+	uint8			uiUp;		//How high its lowest fine cell is in the level it's put on.
+	CDepthPicture	cPieces;	//Which level each pixel is of, from that one, and one more.  0 where it's clear.
 };
 
 
@@ -73,6 +84,7 @@ protected:
 	CArrayTemplate<SPropPicture>	masPictures;
 	uint16							maauiPictures[PR_Max][PATTERN_TURNS];	//Which picture each turn has.
 	CArrayTemplate<SPropThing>		masThings;
+	CArrayTemplate<SPropSplit>		masSplits;		//Those that have been wanted.
 	CChars							mszDirectory;
 	CChars							mszProblems;
 
@@ -84,6 +96,8 @@ public:
 	SPropPicture*		Get(size uiPicture);
 	size				Find(uint16 uiProp, uint8 uiTurn);
 	void				DrawDepths(CDepthPicture* pcDest, size uiPicture);
+	size				FindSplit(size uiPicture, uint8 uiUp);
+	CDepthPicture*		GetPieces(size uiSplit);
 	const char*			GetProblems(void);
 
 	size				NumThings(void) const;
@@ -100,6 +114,7 @@ protected:
 	int32				GetParts(size uiThing, uint8 uiTurn, SPropPicture** apsParts, SInt32Vec2* asPlaces);
 	void				LoadFinished(size uiThing);
 	void				LoadDriven(size uiThing);
+	void				DrawPieces(CDepthPicture* pcDest, size uiPicture, int32 iUp);
 	void				CutSheet(CColourPicture* pcSheet, SPropSheet* psSheet, size uiThing);
 	void				CutOut(CColourPicture* pcSheet, SPropPicture** apsParts, SInt32Vec2* asPlaces, int32 iParts);
 };

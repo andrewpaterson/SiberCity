@@ -197,6 +197,8 @@ protected:
 	uint16						muiFirm;		//Whose rooms are being cut.  CITY_NONE if it has none yet.
 	uint16						mauiCells[PLAN_SIDE * PLAN_SIDE];	//EPlanCell, x + y * PLAN_SIDE from the lot's north west.
 	CArrayTemplate<SPlanRoom>	masRooms;
+	int32						miWashrooms;	//Game cells of them that a storey of beds has yet to have, and
+	int32						miCommons;		//of what's to sit in.
 
 public:
 	void			Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CCityRooms* pcRooms, CBuildingCrossings* pcCrossings);

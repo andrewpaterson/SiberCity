@@ -80,6 +80,10 @@ protected:
 	void			Furnish(size uiRoom, int32 iBeds, int32* piPut);
 	uint8			GetHomeKind(SCityRoom* psRoom);
 	int32			PutBeds(int32 iBeds);
+	int32			PutPods(void);
+	int32			PutPodRows(SInt32Vec2 sAcross, bool bPut);
+	bool			PutPod(int32 x, int32 y, uint8 uiTurn, bool bPut);
+	bool			IsPodPlace(int32 x, int32 y, uint8 uiTurn, int32 iAisle);
 	bool			PutBed(uint16 uiProp);
 	void			PutKind(const SFurnishing* psKind);
 	bool			PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed);
@@ -109,7 +113,7 @@ protected:
 	bool			CanFit(SFurnished* psThing);
 	bool			IsAllReached(SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	bool			IsThingReached(SFurnished* psThing);
-	bool			IsSideReached(SFurnished* psThing, int32 iSide);
+	bool			IsSideReached(SFurnished* psThing, int32 iSide, bool bAllAlong = false);
 
 	bool			IsWallAt(int32 x, int32 y, ECitySide eSide);
 	bool			IsStripFilled(int32 x, int32 y, ECitySide eSide);

@@ -40,7 +40,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STARE_TICKS				24		//That two stand there before one lets the other by,
 #define ARGUE_LEAST				60		//and that they argue for if they're both angry.
 #define ARGUE_MOST				160
-#define FIGHT_BLOCKED_ONE_IN	120		//Of the arguments of someone who's hot-tempered.
+#define FIGHT_BLOCKED_ONE_IN	250		//Of the arguments of someone who's hot-tempered.
 #define FIGHT_HELD				100		//Ticks that whoever's gone for stays there.
 #define BLOCKED_RESENTED		-6
 #define ROAD_FROM_BOLD			3		//How many there have to be in front of somebody until they'd sooner walk in the road: the bold,

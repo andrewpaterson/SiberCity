@@ -38,7 +38,8 @@ enum EHomeArea
 	HA_Shared,			//The rooms of a lot that are everybody's.
 	HA_Staff,			//What's in an office building for everyone who works there: its canteen, its guard's desk.
 	HA_Firm,			//One firm's rooms.
-	HA_Shop,			//One shop's rooms, or a hospital's, a police station's or a shrine's on one storey: anybody can come in.
+	HA_Shop,			//One shop's rooms, or a hospital's, a police station's or a shrine's on one storey: anybody can come in.  Or a food
+						//stall in the street, which has no home.
 	HA_Outdoors,		//The benches and vending machines in the streets, the yards and the parks, all in one.
 };
 
@@ -52,11 +53,13 @@ struct SHomeArea
 	uint16		uiHome;			//CITY_NONE but for a dwelling, a firm or a shop.
 	uint16		uiShared;		//The lot's area for a dwelling or for work, or BEHAVIOUR_NONE.
 	uint16		uiStaff;		//The same, of what's for those who work there.
-	uint16		uiServices;		//What a shop's for: a bit for each EShopService.
+	uint16		uiToilet;		//That with the toilet nearest to a stall, or BEHAVIOUR_NONE.
+	uint32		uiServices;		//What a shop's for: a bit for each EShopService.
 	uint8		uiArea;			//EHomeArea.
 	uint8		uiKind;			//EHomeKind.
 	uint8		uiBeds;			//How many can live there, not counting
 	uint8		uiCots;			//those who'd have one of these.
+	bool		bLate;			//A stall by a bar or the subway, which is there until the small hours.
 };
 
 
@@ -89,6 +92,7 @@ protected:
 	CArrayTemplate<uint16>		mauiNear;		//By lot, SHOPS_NEAR for each service, the nearest on foot first.
 	size						muiDwellings;
 	uint16						muiOutdoors;	//The area of what's out of doors.
+	uint16						muiStalls;		//The first that's a stall.  They're all together, up to muiOutdoors.
 
 public:
 	void		Init(void);
@@ -115,6 +119,9 @@ public:
 	uint16		GetAreaOf(uint16 uiHome);
 	uint16		GetAreaAt(SPlace sPlace);
 	uint16		GetOutdoors(void) const;
+	bool		IsStall(uint16 uiArea);
+	uint16		GetFirstStall(void) const;
+	SInt32Vec2	GetShopDoor(uint16 uiShop);
 	uint16		GetNearShop(uint16 uiLot, uint8 uiService, int32 iWhich);
 	uint32		PickSpot(uint16 uiArea, uint8 uiAt, uint32 uiChance);
 
@@ -140,6 +147,10 @@ protected:
 	void		SetServices(void);
 	void		AddCorner(uint16 uiHome);
 	void		AddOutdoors(void);
+	void		AddStalls(void);
+	uint16		FindLotBy(SInt32Vec2 sCell);
+	bool		IsNearBar(SInt32Vec2 sCell);
+	uint16		FindToilet(SInt32Vec2 sCell);
 	void		FindShops(void);
 };
 

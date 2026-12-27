@@ -26,12 +26,6 @@ def lying(n,b):
             if p in L and L[p]!=s and s in o:
                 o[s][p]=(near(c,P),min(d,o[L[p]][p][1]-.05))
                 if c in S:K.add((s,p))
-    if PEOPLE[n][3] in ONEPIECE:
-        for p,v in o["legs"].items():
-            if p not in o["top"] or v[1]>o["top"][p][1]:
-                o["top"][p]=v;K.discard(("top",p))
-                if ("legs",p) in K:K.add(("top",p))
-        o["legs"]={}
     X,Y=joint(n,"Lying",0,b);return {s:Part(m_,{p for t,p in K if t==s and p in m_}) for s,m_ in o.items()},(dx,dy),(X+dx,Y+dy)
 NEAR_=NEAR and [(i*i+j*j,i,j) for i in range(-3,4) for j in range(-3,4)]
 def headtags(n,q,b,px,X,Y):
@@ -101,6 +95,10 @@ def job(a):
                 if sum(c)<60:continue
                 if p in P["head"] and sum(P["head"][p][0])<60:P["head"][p]=(tuple(min(255,round(v*i/j)) for v,i,j in zip(c,to,of)),P["head"][p][1]);P["head"].skin.add(p)
                 if p not in P["head"] and p in P["top"]:P["head"][p]=(tuple(min(255,round(v*i/j)) for v,i,j in zip(c,to,of)),U[p][1] if p in U else P["top"][p][1]-.3);P["head"].skin.add(p)
+        if b and n in COLLARS and q!="Lying":
+            #The collar stands up behind the neck and not over the head, or there's hardly any of the head to be seen.
+            for p,(c,d) in list(P["top"].items()):
+                if p[1]-h[1]<4 and abs(p[0]-h[0])<10:P["top"][p]=(c,d-1.6)
         if n=="meshwoman" and not b:
             for p in [p for p,(c,d) in P["top"].items() if p[0]-s[0]-hx-32<-4 and p[1]-s[1]-hy-57<-12 and max(c)-min(c)<45 and sum(c)>150]:del P["top"][p]
         if n in DARKHANDS:
@@ -117,6 +115,7 @@ def job(a):
             if t!="pack":G.update((p,FLESH_) for p in missed(n,t,px,{p for p in px if G.get(p,FLESH_ if p in px.skin else OWN)==FLESH_}) if t!="head" or G.get(p)!=HAIR_)
             for p,(c,d) in px.items():
                 g=G.get(p,FLESH_ if p in px.skin else OWN);v=N[t,p]
+                if t=="legs" and n in("gangwoman2","suitman","meshman"):g=OWN        #Straps and scuffs: they've no skin there.
                 if W[p][1]!=t:v=min(v,N[W[p][1],p]-1)
                 o.setdefault((t,q,k),{})[p[0]-X,p[1]-Y]=(c,g,max(1,min(255,128+v-Z)))
     return n,b,o,T
@@ -129,11 +128,49 @@ def percent(n,s,g,c):
 def lit_(n):
     from newface import light
     return light(n,head(n,False))
+#Poses that came out wrong, with the top or the legs that the same person has in another: (who, from behind, pose, which, whose pose).
+#The gangs, and those in coats, suits and mesh, spread their arms when they should have reached in front of them.
+NEW=("coatman","coatwoman","suitwoman","suitman","suitwoman2","meshwoman","meshman","meshwoman2","gangwoman","gangman","gangwoman2","gangman2")
+LENT=[(n,b,"WalkingForward","top","StandingForward") for n in NEW for b in(False,True)]+[(n,False,"RunningForward","top","StandingForward") for n in NEW]+[
+    ("mechanic",False,"StandingToHead","top","LeaningToHead"),("mechanic",False,"StandingToHead","legs","Standing"),
+    ("mechanic",False,"StandingInPockets","top","LeaningInPockets"),("mechanic",False,"StandingInPockets","legs","Standing"),
+    ("bruiser",False,"StandingToHead","top","LeaningToHead"),("bruiser",False,"StandingToHead","legs","Standing"),
+    ("singer",False,"StandingInPockets","top","LeaningInPockets"),("singer",False,"StandingInPockets","legs","Standing"),
+    ("child",False,"CrouchingForward","top","CrouchingReaching"),
+    ("suitman",True,"Sitting","top","Standing"),("suitman",True,"SittingToHead","top","StandingToHead"),("suitman",True,"SittingReaching","top","StandingReaching"),
+    ("suitman",True,"Sitting","legs","SittingForward"),("suitman",True,"SittingToHead","legs","SittingForward"),("suitman",True,"SittingReaching","legs","SittingForward"),
+    ("gangwoman",True,"SittingForward","top","StandingForward"),("gangwoman2",True,"SittingForward","top","StandingForward"),
+    ("gangman2",False,"SittingForward","top","StandingForward"),("coatwoman",False,"SittingForward","top","StandingForward")]
+#Who leans with a foot up behind them that can't be seen: they've the legs they stand on, slanted.
+ONELEGGED=("suitwoman2","meshman","meshwoman2","gangman2")
+def slant(n,b,px,A,B):
+    """The legs of the pose whose place is A as those of a pose whose place is B."""
+    foot=lambda q:[sum(v)/2 for v in zip(*(place(L[s+" ankle"],b) for s in("r","l")))] if (L:=poses.legs(PEOPLE[n][0],*pose(q)[:2])) else None
+    f,g=foot("Standing"),foot("Leaning");o={};H=A[1]-f[1];low=max(y for x,y in px)
+    for y1 in range(min(y for x,y in px)-2,low+4):
+        t=(y1-g[1])/(B[1]-g[1]);y=round(f[1]+t*H);t=max(0,min(1.2,t));dx=round((1-t)*(g[0]-f[0])+t*(B[0]-A[0]));dn=(1-t)*(g[2]-f[2])+t*(B[2]-A[2])-B[2]+A[2]
+        for (x,v),(c,s,d) in px.items():
+            if v==y:o[x+dx,y1]=(c,s,max(1,min(255,round(d+dn))))
+    return o
+def lend(R):
+    for n,b,o,T in R:
+        for m,s,q,w,f in LENT:
+            if (m,s)!=(n,b):continue
+            for t in(("legs",) if w=="legs" else ("top","pack")):
+                if (t,f,0) in o:o[t,q,0]=o[t,f,0]
+            T[q,0]=T[f,0][:3]+T[q,0][3:] if w=="legs" else T[q,0][:3]+T[f,0][3:]
+        if n in ONELEGGED and not b:
+            for q in("Leaning","LeaningToHead","LeaningInPockets"):o["legs",q,0]=slant(n,b,o["legs","Standing",0],T["Standing",0],T[q,0])
+        if n=="coatwoman" and not b:        #The end of the arm that was there before the lent one.
+            q=o["legs","SittingForward",0]
+            for p in[p for p in q if p[0]<-5 and -13<p[1]<-7]:del q[p]
+    return R
 if __name__=="__main__":
     from multiprocessing import Pool
     C=pickle.load(open("made/cut.pickle","rb"));D={}
     for (n,q,b,k),v in C.items():D.setdefault((n,b),{})[q,k]=v
     with Pool(12) as p:R=p.map(job,[(n,b,v) for (n,b),v in D.items()],1)
+    R=lend(R)
     pickle.dump(R,open("made/game.pickle","wb"));E={}
     for n,b,o,T in R:
         for (t,q,k),px in o.items():

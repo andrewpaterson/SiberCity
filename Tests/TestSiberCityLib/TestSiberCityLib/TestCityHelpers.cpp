@@ -69,6 +69,61 @@ void FillTestGround(CCityGrid* pcGrid)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's on one level of a prop, the pixels of what's higher than all that
+// is shown over it as well.  If nothing's over it it's whole.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, int32 x, int32 y, int32 z, SCityProp* psProp, SInt32Vec2 sNorth)
+{
+	CDepthPicture*	pcPieces;
+	CBoardPicture*	pcPicture;
+	SInt32Vec2		sPlace;
+	size			uiPicture;
+	int32			iHigh;		//The highest level with something in it that any of it's on.
+	int32			iTop;
+	int32			iPiece;
+	int32			i;
+	int32			j;
+
+	iTop = psProp->uiLevel * PATTERN_SIZE + (psProp->uiHeight & PROP_HEIGHT_MASK) + pcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight - 1;
+	iHigh = psProp->uiLevel;
+	for (i = psProp->uiLevel + 1; (i <= iTop / PATTERN_SIZE) && (i < pcGrid->GetGroundLevel(x, y) + pArea->GetLevels()) && (i < pcGrid->GetLevels(x, y)); i++)
+	{
+		iHigh = (pcGrid->GetPattern(x, y, i).uiPattern != PATTERN_AIR) ? i : iHigh;
+	}
+	if ((z < psProp->uiLevel) || (z > iHigh))
+	{
+		return false;
+	}
+	if (pArea->IsPropCut(x, y, psProp))
+	{
+		return z == psProp->uiLevel;
+	}
+	pcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
+	pcPicture = pcStore->Get(uiPicture);
+	if (iHigh == psProp->uiLevel)
+	{
+		pcDest->Draw(pcPicture, sNorth.x + sPlace.x, sNorth.y + sPlace.y);
+		return true;
+	}
+	pcPieces = pcStore->GetPropPictures()->GetPieces(pcStore->GetPropPictures()->FindSplit(uiPicture - pcStore->NumPatternPictures(), (uint8)(psProp->uiHeight & PROP_HEIGHT_MASK)));
+	for (j = 0; j < pcPicture->GetHeight(); j++)
+	{
+		for (i = 0; i < pcPicture->GetWidth(); i++)
+		{
+			iPiece = psProp->uiLevel + pcPieces->Get(i, j) - 1;
+			if ((pcPieces->Get(i, j) != 0) && ((iPiece == z) || ((z == iHigh) && (iPiece > z))))
+			{
+				pcDest->Set(sNorth.x + sPlace.x + i, sNorth.y + sPlace.y + j, pcPicture->Get(i, j));
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The same area made by drawing the store's pictures one on another,
 // every column of the city in turn.
 //
@@ -77,7 +132,6 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 {
 	SInt32Vec2	sNorth;
 	SInt32Vec2	sPlace;
-	SInt32Vec2	sProp;
 	size		uiPicture;
 	size		uiPart;
 	size		uiProps;
@@ -111,15 +165,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				bThing = false;
 				for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 				{
-					if (psProp->uiLevel == z)
-					{
-						bThing = true;
-						if (!pArea->IsPropCut(x, y, psProp))
-						{
-							pcStore->FindProp(x, y, psProp, &uiPart, &sProp);
-							pcDest->Draw(pcStore->Get(uiPart), sNorth.x + sProp.x, sNorth.y + sProp.y);
-						}
-					}
+					bThing |= DrawExpectedProp(pcGrid, pcStore, pArea, pcDest, x, y, z, psProp, sNorth);
 					psProp++;
 				}
 				if (bCell && bThing && pcStore->FindPart(&uiPicture, bCut ? RP_CutFront : RP_Front))

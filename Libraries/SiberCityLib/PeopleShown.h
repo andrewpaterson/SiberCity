@@ -95,10 +95,15 @@ protected:
 	void		ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* puiPose, SPersonShown* psDest);
 	void		ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void		ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bAtSpot, uint8* puiPose, SPersonShown* psDest);
+	bool		ShowFighter(uint16 uiWho, SPersonShown* psDest);
 	void		ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest);
 	void		ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
 	void		ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
 };
+
+
+EPersonPose		GetPoseOf(uint8 uiPose);
+EPersonThing	GetThingOf(uint8 uiKind, uint8 uiState);
 
 
 #endif // __PEOPLE_SHOWN_H__

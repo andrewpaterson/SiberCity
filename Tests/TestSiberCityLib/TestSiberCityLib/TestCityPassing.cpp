@@ -468,6 +468,13 @@ static void TestPassingWayRound(STestPassing* psCity)
 }
 
 
+/** Whether what somebody's at would be put off by a way they gave up on: not a duty, nor sitting about or dressing where they were going. **/
+static bool IsPutOffByJam(const SWant* psWant)
+{
+	return (psWant->sReason.uiLevel != BL_Duty) && !IsTaskIdle(psWant->uiTask) && (psWant->uiTask != PTA_DressForStreet) && (psWant->uiTask != PTA_DressForHome) && (psWant->uiTask != PTA_DressForPost);
+}
+
+
 /** Two who are blocked get angry or intimidated and one of them's soon through, and nobody who has given up on a way goes back to it. **/
 static void TestCityMeetings(CCityMaker* pcMaker)
 {
@@ -520,7 +527,7 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 			*auiBlocked.Get(uiWho) = (pcWalkers->IsWalking(uiWho) && (pcWalkers->Get(uiWho)->sPassing.uiState == PS_Blocked)) ? (uint16)(*auiBlocked.Get(uiWho) + 1) : (uint16)0;
 			iLongest = Greater(iLongest, *auiBlocked.Get(uiWho));
 			iFedUp += psJam->bAvoided ? 1 : 0;
-			iBack += (psJam->bAvoided && pcWalkers->IsWalking(uiWho) && pcWalkers->Get(uiWho)->sGoal.Is(psJam->sGoal) && (pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel != BL_Duty)) ? 1 : 0;
+			iBack += (psJam->bAvoided && pcWalkers->IsWalking(uiWho) && pcWalkers->Get(uiWho)->sGoal.Is(psJam->sGoal) && IsPutOffByJam(&pcPeople->GetSteps()->Get(uiWho)->sWant)) ? 1 : 0;
 		}
 	}
 	AssertTrue(iBlocked > 0);

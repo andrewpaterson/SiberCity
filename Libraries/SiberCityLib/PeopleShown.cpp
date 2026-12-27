@@ -35,13 +35,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LEAN_SOME			4		//So does one in so many of the rest.
 #define SMOKE_AFTER			100		//Ticks of waiting out of doors before somebody lights up,
 #define SMOKE_AFTER_MORE	100		//and how much longer some take.
-#define SMOKE_DRAW			130		//Ticks from one draw on it to the next,
-#define SMOKE_DRAWS			45		//and how long their hand's at their mouth for.
-#define STEP_PACE			8		//WALK_UNITS a tick, for a step forward and back again,
-#define SHIFT_PACE			2		//and for a shift from one foot to the other,
-#define SHIFT_FAR			14		//that goes so far.
-#define SHIFT_FRAMES		6		//How much quicker than they get anywhere their feet go.
-#define TALK_TURN			50		//Ticks that one of them has the word for.
 #define HELD_YOUNGER		9		//Years: a child who's younger holds the hand of whoever they walk beside,
 #define HELD_FAR			112		//unless they're further off than this.
 #define ARGUE_TURN			10		//Ticks that one has their arms up for before the other does.
@@ -89,7 +82,7 @@ void CPeopleShown::Make(CCityBehaviour* pcPeople)
 // The one there's a picture of that's nearest to a step's (PERSON_POSE).
 //
 //////////////////////////////////////////////////////////////////////////
-static EPersonPose GetPoseOf(uint8 uiPose)
+EPersonPose GetPoseOf(uint8 uiPose)
 {
 	static const uint8	aauiPoses[CPO_Lying + 1][PAR_InPockets + 1] =
 	{
@@ -117,7 +110,7 @@ static EPersonPose GetPoseOf(uint8 uiPose)
 // What an item looks like, TH_None for one that isn't drawn.
 //
 //////////////////////////////////////////////////////////////////////////
-static EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
+EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
 {
 	switch (uiKind)
 	{
@@ -201,11 +194,14 @@ SItemShown* CPeopleShown::GetLying(size ui) { return masLying.Get(ui); }
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether they do nothing but stand there, in uiPose of a step.  Not whoever talks to somebody, or has something in hand to do.
+// Whoever hangs about still does while they've yet to see whether there's a better place for it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPeopleShown::IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose)
 {
+	uint16	uiTask;
 	uint8	uiArms;
+	bool	bStill;
 
 	if (psStep == NULL)
 	{
@@ -216,7 +212,9 @@ bool CPeopleShown::IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose)
 		return false;
 	}
 	uiArms = (uint8)(uiPose >> PERSON_ARMS_SHIFT);
-	return ((psStep->uiAct == TA_Do) || (psStep->uiAct == TA_Wait) || mpcPeople->IsQueuing(uiWho)) && ((uiArms == PAR_Down) || (uiArms == PAR_InPockets) || mpcPeople->IsWithoutCustomers(uiWho));
+	uiTask = mpcPeople->GetTaskOf(uiWho);
+	bStill = ((psStep->uiAct == TA_Go) || (psStep->uiAct == TA_Find)) && ((uiTask == PTA_SitAbout) || (uiTask == CTA_Linger));
+	return ((psStep->uiAct == TA_Do) || (psStep->uiAct == TA_Wait) || bStill || mpcPeople->IsQueuing(uiWho)) && ((uiArms == PAR_Down) || (uiArms == PAR_InPockets) || mpcPeople->IsWithoutCustomers(uiWho));
 }
 
 
@@ -356,10 +354,7 @@ void CPeopleShown::FaceThem(uint16 uiWho, uint8* puiFacing)
 bool CPeopleShown::ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest)
 {
 	STalk*	psTalk;
-	uint32	uiSince;
-	uint32	uiInto;
 	uint8	uiLegs;
-	uint8	uiArms;
 
 	psTalk = mpcPeople->GetTalk(uiWho);
 	if (psTalk->uiWith == BEHAVIOUR_NONE)
@@ -375,18 +370,7 @@ bool CPeopleShown::ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest)
 	{
 		return true;
 	}
-	uiSince = mpcPeople->GetTicks() - psTalk->uiFrom;
-	uiInto = uiSince % TALK_TURN;
-	uiArms = PAR_Down;
-	if (((uiSince / TALK_TURN) & 1) == ((uiWho < psTalk->uiWith) ? 0u : 1u))
-	{
-		uiArms = (uint8)((uiInto < 16) ? PAR_Forward : ((uiInto < 26) ? PAR_Down : ((uiInto < 38) ? PAR_Reaching : PAR_Down)));
-	}
-	else if (HashMix32(uiWho * 13u + uiSince / TALK_TURN) % 3 == 0)
-	{
-		uiArms = (uint8)(((uiInto > 20) && (uiInto < 40)) ? PAR_ToHead : PAR_Down);
-	}
-	*puiPose = PERSON_POSE(uiLegs, uiArms);
+	*puiPose = PERSON_POSE(uiLegs, GetTalkArms(uiWho, uiWho < psTalk->uiWith, mpcPeople->GetTicks() - psTalk->uiFrom));
 	return true;
 }
 
@@ -400,7 +384,7 @@ void CPeopleShown::ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDest)
 {
 	bool	bDraws;
 
-	bDraws = (mpcPeople->GetTicks() + HashMix32(uiWho)) % SMOKE_DRAW < SMOKE_DRAWS;
+	bDraws = IsDrawingOnSmoke(uiWho, mpcPeople->GetTicks());
 	psDest->uiSmoke = (uint8)(bDraws ? SK_AtMouth : SK_InHand);
 	*puiPose = PERSON_POSE(*puiPose & CREATURE_LEGS, bDraws ? PAR_ToHead : PAR_Down);
 }
@@ -414,13 +398,8 @@ void CPeopleShown::ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDest)
 //////////////////////////////////////////////////////////////////////////
 void CPeopleShown::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* puiPose, SPersonShown* psDest)
 {
-	SIdler	sIdler;
+	SIdler		sIdler;
 	SHabitNow	sHabit;
-	SInt32Vec2	sStep;
-	int32		iFar;
-	int32		iPace;
-	int32		iMost;
-	uint8		uiSide;
 
 	sIdler.uiWho = uiWho;
 	sIdler.uiTick = mpcPeople->GetTicks();
@@ -435,47 +414,11 @@ void CPeopleShown::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* 
 	{
 		return;
 	}
-	sStep = GetSideStep((ECitySide)psDest->uiFacing);
 	if ((sHabit.uiHabit == SH_Step) && (mpcWalkers->IsWalking(uiWho) || !mpcPeople->GetStanding()->CanStep(uiWho, mpcPeople->GetPlace(uiWho), psDest->uiFacing)))
 	{
 		sHabit.uiHabit = SH_ShiftFeet;
 	}
-	switch (sHabit.uiHabit)
-	{
-	case SH_Hands:
-		*puiPose = PERSON_POSE(*puiPose & CREATURE_LEGS, ((*puiPose >> PERSON_ARMS_SHIFT) == PAR_InPockets) ? PAR_Down : PAR_InPockets);
-		return;
-	case SH_Neck:
-		*puiPose = PERSON_POSE(*puiPose & CREATURE_LEGS, PAR_ToHead);
-		return;
-	case SH_Look:
-		uiSide = (uint8)(((sHabit.uiChance & 1) != 0) ? 1 : CS_Max - 1);
-		psDest->uiFacing = ((uiLook != CS_Max) && (uiLook != psDest->uiFacing)) ? uiLook : (uint8)((psDest->uiFacing + uiSide) & (CS_Max - 1));
-		return;
-	case SH_Reach:
-		*puiPose = PERSON_POSE(CPO_Standing, PAR_Reaching);
-		return;
-	case SH_Crouch:
-		*puiPose = PERSON_POSE(CPO_Crouching, PAR_Forward);
-		return;
-	case SH_Step:
-		iMost = WALK_UNITS;
-		iPace = STEP_PACE;
-		break;
-	default:
-		sStep = GetSideStep(GetSideAfter(psDest->uiFacing));
-		iMost = SHIFT_FAR;
-		iPace = SHIFT_PACE;
-		break;
-	}
-	iFar = Lesser(Lesser(sHabit.iInto, sHabit.iTicks - sHabit.iInto) * iPace, iMost);	//There, and back again.
-	psDest->sPlace.x += sStep.x * iFar;
-	psDest->sPlace.y += sStep.y * iFar;
-	if (iFar != iMost)
-	{
-		psDest->uiWalked = (uint32)(iFar * SHIFT_FRAMES);
-		*puiPose = PERSON_POSE(CPO_Dawdling, *puiPose >> PERSON_ARMS_SHIFT);
-	}
+	ShowStandingHabit(&sHabit, uiLook, puiPose, &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked);
 }
 
 
@@ -607,6 +550,11 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 		uiPose = (psDest->eCarried == TH_None) ? GetArguingPose(uiWho) : (uint8)PERSON_POSE(CPO_Standing, PAR_Forward);
 		ShowStopped(uiWho, &uiPose, psDest);
 	}
+	else if (((uiPose & CREATURE_LEGS) != CPO_Walking) && ((uiPose & CREATURE_LEGS) != CPO_Dawdling) && ((uiPose & CREATURE_LEGS) != CPO_Running))
+	{
+		//They've begun what they'll do there, and are still on their way over to it.
+		uiPose = (uint8)((uiPose & ~CREATURE_LEGS) | CPO_Walking);
+	}
 	psDest->ePose = GetPoseOf(uiPose);
 }
 
@@ -665,6 +613,35 @@ void CPeopleShown::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot*
 
 //////////////////////////////////////////////////////////////////////////
 //
+// False if they aren't in a fight that's watched.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::ShowFighter(uint16 uiWho, SPersonShown* psDest)
+{
+	CCityFights*	pcFights;
+	SCityFighter*	psFighter;
+	SInt32Vec2		sFine;
+	uint8			uiPose;
+
+	pcFights = mpcPeople->GetFightsSeen();
+	psFighter = mpcPeople->IsFighting(uiWho) ? pcFights->FindFighter(uiWho) : NULL;
+	if (psFighter == NULL)
+	{
+		return false;
+	}
+	sFine.Init(psFighter->sFeet.x / WALK_UNITS, psFighter->sFeet.y / WALK_UNITS);
+	uiPose = (psDest->eCarried == TH_None) ? psFighter->uiPose : (uint8)PERSON_POSE(psFighter->uiPose & CREATURE_LEGS, PAR_Forward);
+	psDest->iStorey = pcFights->FindOf(uiWho)->iStorey;
+	psDest->sPlace.Init(psFighter->sFeet.x, psFighter->sFeet.y, mpcPeople->GetParts()->pcWays->GetFloorHeight(sFine, psDest->iStorey));
+	psDest->uiFacing = psFighter->uiFacing;
+	psDest->uiWalked = psFighter->uiWalked;
+	psDest->ePose = GetPoseOf(uiPose);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How someone's to be drawn.  False if they can't be seen: they're somewhere that isn't gone into, or in a lift, or too far
 // from what's watched to be worked out, or a baby in someone's arms.
 //
@@ -703,6 +680,10 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psStep = mpcPeople->GetSteps()->GetStep(mpcPeople, uiWho);
 	uiPose = (psStep != NULL) ? psStep->uiPose : (uint8)PERSON_POSE(CPO_Standing, PAR_Down);
 	psWalker = mpcWalkers->Get(uiWho);
+	if (ShowFighter(uiWho, psDest))
+	{
+		return true;
+	}
 	if (mpcWalkers->IsSeen(uiWho))
 	{
 		ShowWalking(uiWho, uiPose, psDest);
@@ -754,7 +735,7 @@ bool CPeopleShown::GetShown(uint16 uiWho, SPersonShown* psDest)
 	{
 		return false;
 	}
-	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)mpcPeople->GetTicks(), psDest->iStorey, psDest->bOn, mpcWalkers->IsSeen(uiWho), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
+	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)mpcPeople->GetTicks(), psDest->iStorey, psDest->bOn, mpcWalkers->IsSeen(uiWho) || (mpcPeople->GetFightsSeen()->FindOf(uiWho) != NULL), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
 	{
 		psDest->ePose = GetPoseOf((uint8)PERSON_POSE(CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
 		psDest->uiSmoke = SK_None;

@@ -44,6 +44,7 @@ public:
 	bool			Save(const char* szFileName);
 	bool			Load(const char* szFileName);
 	bool			LoadSized(const char* szFileName, int32 iWidth, int32 iHeight, CChars* pszProblems = NULL);
+	bool			KeepSized(bool bRead, const char* szFileName, int32 iWidth, int32 iHeight, CChars* pszProblems);
 };
 
 

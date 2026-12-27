@@ -64,7 +64,7 @@ static void TestShopTables(void)
 			AssertTrue(GetServicePrice(uiTask, uiShop) < 100);
 		}
 	}
-	AssertInt(16, iDone);
+	AssertInt(17, iDone);
 	AssertInt(3, iFree);	//Pawning, borrowing and hanging about.
 	for (uiService = 0; uiService < SV_Num; uiService++)
 	{
@@ -113,7 +113,7 @@ static void TestShopAreas(CCityMaker* pcMaker, CCityHomes* pcHomes, CIndoorWays*
 		{
 			iShops++;
 			iFor += (psArea->uiServices != 0) ? 1 : 0;
-			iWrong += (pcHomes->GetAreaOf(psArea->uiHome) == uiArea) ? 0 : 1;
+			iWrong += (pcHomes->IsStall(uiArea) || (pcHomes->GetAreaOf(psArea->uiHome) == uiArea)) ? 0 : 1;
 			for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
 			{
 				if (pcHomes->GetSpot(uiSpot)->uiRoom != CITY_NONE)
@@ -140,7 +140,7 @@ static void TestShopAreas(CCityMaker* pcMaker, CCityHomes* pcHomes, CIndoorWays*
 				{
 					break;
 				}
-				sDoor = pcWays->GetDoor(pcWays->GetRoomWay(pcMaker->mcRooms.GetHome(pcHomes->GetArea(uiShop)->uiHome)->uiFirstRoom)->uiDoor)->sOutside;
+				sDoor = pcHomes->GetShopDoor(uiShop);
 				iFar = pcPaths->GetMeasured(sDoor);
 				iWrong += ((iFar >= iLast) && ((pcHomes->GetArea(uiShop)->uiServices & (1 << uiService)) != 0)) ? 0 : 1;
 				iLast = iFar;

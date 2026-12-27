@@ -833,6 +833,24 @@ void TestPersonPaintings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Feet that are on the ground go further back in one picture of a run than in one of a walk.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFrameUnits(void)
+{
+	int32	iPose;
+	bool	bRuns;
+
+	for (iPose = 0; iPose < PO_Max; iPose++)
+	{
+		bRuns = (iPose == PO_Running) || (iPose == PO_RunningForward);
+		AssertInt(bRuns ? 72 : 54, (int32)GetFrameUnits((EPersonPose)iPose));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPeoplePictures(void)
@@ -846,6 +864,7 @@ void TestPeoplePictures(void)
 	TestPersonWear();
 	TestWardrobes();
 	TestPersonPoses();
+	TestFrameUnits();
 	TestPersonThings();
 	TestPaintingTables();
 	TestPersonPaintings();

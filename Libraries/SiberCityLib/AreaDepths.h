@@ -38,7 +38,7 @@ public:
 	void	Kill(void);
 
 	void	Clear(void);
-	void	Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth);
+	void	Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, CDepthPicture* pcPieces = NULL, int32 iPiece = 0);
 
 	int32	GetWidth(void) const;
 	int32	GetHeight(void) const;
