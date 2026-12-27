@@ -19,8 +19,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
-#include "BuildingBuilder.h"
 #include "BuildingCrossings.h"
+#include "CityChance.h"
 #include "PropPlacer.h"
 
 
@@ -110,7 +110,7 @@ void CBuildingCrossings::PickOver(size uiRoad)
 	{
 		return;
 	}
-	iLength = psRoad->bAlongX ? psRoad->cRect.GetWidth() : psRoad->cRect.GetHeight();
+	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX);
 	iEnds = bAlley ? CROSSING_ENDS : CROSSING_STREET_ENDS;
 	for (iAlong = iEnds; iAlong < iLength - iEnds; iAlong++)
 	{
@@ -135,11 +135,11 @@ bool CBuildingCrossings::PickAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 	SRoomCrossing	sCrossing;
 	int32			iWide;
 
-	iWide = psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth();
-	sCrossing.asEnds[0].Init(psRoad->cRect.GetLeft() + (psRoad->bAlongX ? iAlong : -1), psRoad->cRect.GetTop() + (psRoad->bAlongX ? -1 : iAlong));
-	sCrossing.asEnds[1].Init(psRoad->cRect.GetLeft() + (psRoad->bAlongX ? iAlong : iWide), psRoad->cRect.GetTop() + (psRoad->bAlongX ? iWide : iAlong));
+	iWide = GetBreadth(&psRoad->cRect, psRoad->bAlongX);
+	sCrossing.asEnds[0] = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong, -1);
+	sCrossing.asEnds[1] = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong, iWide);
 	sCrossing.uiProp = uiProp;
-	sCrossing.uiSide = (uint8)(psRoad->bAlongX ? CS_South : CS_East);
+	sCrossing.uiSide = (uint8)GetSideOver(psRoad->bAlongX, true);
 	sCrossing.uiStorey = (uint8)iStorey;
 	if (!IsEnd(sCrossing.asEnds[0], iStorey) || !IsEnd(sCrossing.asEnds[1], iStorey) ||
 		(abs(GetGround(sCrossing.asEnds[0]) - GetGround(sCrossing.asEnds[1])) > ((uiProp == PR_Walkway) ? CROSSING_STEP : CROSSING_BRIDGE_STEP) * (iWide + 1)))

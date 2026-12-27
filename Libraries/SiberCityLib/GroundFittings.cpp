@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "CityChance.h"
 #include "GroundFittings.h"
 
 
@@ -207,9 +208,9 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 	if (iHigh == 2)
 	{
 		//The one of the two that's next after the other, going round from north by east.
-		iSide = (aiRises[(iSide + 1) & 3] >= 2) ? ((iSide + 1) & 3) : iSide;
+		iSide = (aiRises[GetSideAfter(iSide)] >= 2) ? GetSideAfter(iSide) : iSide;
 		iShape = 2;
-		iRise = Lesser(aiRises[iSide], aiRises[(iSide + 3) & 3]);
+		iRise = Lesser(aiRises[iSide], aiRises[GetSideBefore(iSide)]);
 		iHigh = (iRise >= 2) ? 1 : 2;
 	}
 	else if (iHigh > 2)
@@ -227,7 +228,7 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 		for (iCorner = 0; (iCorner < CS_Max) && (iHigh == 0); iCorner++)
 		{
 			sStep = GetSideStep((ECitySide)iCorner);
-			sNext = GetSideStep((ECitySide)((iCorner + 3) & 3));
+			sNext = GetSideStep(GetSideBefore(iCorner));
 			iRise = GetRise(x, y, x + sStep.x + sNext.x, y + sStep.y + sNext.y);
 			if (iRise >= 2)
 			{
@@ -456,14 +457,14 @@ bool CGroundFittings::PutFootBridge(int32 x, int32 y, bool bAlongX)
 
 	for (i = 0; i < 3; i++)
 	{
-		sCell.Init(x + (bAlongX ? i : 0), y + (bAlongX ? 0 : i));
+		sCell = SInt32Vec2(x, y) + GetPlaceAlong(bAlongX, i, 0);
 		if (!mpcOpen->IsOpen(sCell.x, sCell.y) || (mpcGrid->GetSlope(sCell.x, sCell.y) != SLOPE_FLAT) || ((i != 1) && (mpcGrid->GetProps(sCell.x, sCell.y, &psProp) != 0)) ||
 			((mpcOpen->GetCell(sCell.x, sCell.y)->uiYard == YK_Water) != (i == 1)) || (mpcGrid->GetGroundHeight(sCell.x, sCell.y) != mpcGrid->GetGroundHeight(x, y)))
 		{
 			return false;
 		}
 	}
-	return Put(x, y, PR_FootBridge, bAlongX ? (uint8)CS_North : (uint8)CS_West);
+	return Put(x, y, PR_FootBridge, (uint8)GetSideOver(bAlongX, false));
 }
 
 
@@ -592,8 +593,8 @@ bool CGroundFittings::PutLine(int32 x, int32 y, SLayoutLot* psLot)
 		return false;
 	}
 	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
-	iAcross = bAlongX ? (y - psLot->cRect.GetTop()) : (x - psLot->cRect.GetLeft());
-	iWide = bAlongX ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
+	iAcross = GetAcross(&psLot->cRect, bAlongX, x, y);
+	iWide = GetBreadth(&psLot->cRect, bAlongX);
 	return (iAcross == iWide / 2) && !mpcBuildings->IsBeforeDoor(x, y) && Put(x, y, uiProp, bAlongX ? CS_North : CS_East);
 }
 

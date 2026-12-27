@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Chars.h"
 #include "SupportLib/Int32Rect.h"
 #include "CityFormat.h"
+#include "CitySides.h"
 
 
 #define CITY_CELLS_IN_KILOMETRE		576		//A game cell is 1.75 m a side: 576 are 1,008 m.
@@ -227,7 +228,6 @@ protected:
 int32		Lesser(int32 i1, int32 i2);
 int32		Greater(int32 i1, int32 i2);
 bool		IsCarriageway(ECityGround eGround);
-SInt32Vec2	GetSideStep(ECitySide eSide);
 bool		IsLineUse(ELotUse eUse);
 int32		GetRandomCut(class CRandom* pcRandom, int32 iLength, int32 iPieces, int32 iGap, int32 iMinimum, int32 iMaximum);
 

@@ -433,11 +433,11 @@ void CCityGrid::PutVehicle(int32 x, int32 y, int32 iLevel, uint8 uiKind, uint8 u
 	SInt32Vec2	sBehind;
 	uint16		uiNose;
 
-	sBehind = GetSideStep((ECitySide)((eSide + 2) & 3));
+	sBehind = GetSideStep(GetOppositeSide(eSide));
 	uiNose = GetVehicleProp(uiKind, uiColour);
 	PutProp(x, y, iLevel, uiNose, (uint8)eSide);
-	LinkProp(x, y, (ECitySide)((eSide + 2) & 3));
-	PutProp(x + sBehind.x, y + sBehind.y, iLevel, GetOtherHalf(uiNose), (uint8)((eSide + 2) & 3));
+	LinkProp(x, y, GetOppositeSide(eSide));
+	PutProp(x + sBehind.x, y + sBehind.y, iLevel, GetOtherHalf(uiNose), (uint8)GetOppositeSide(eSide));
 	LinkProp(x + sBehind.x, y + sBehind.y, eSide);
 }
 

@@ -882,7 +882,7 @@ bool CRoomFloor::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 			if (IsInside(sNext) && !IsReached(sNext) && !IsAvoided(sNext) && (IsFree(sNext) || ((sNext.x == sFrom.x) && (sNext.y == sFrom.y))))
 			{
 				iCost = CanStand(sNext) ? 1 : SQUEEZE_COST;
-				uiFound = (uint32)GetIndex(sNext) * CS_Max + ((iSide + 2) & 3);
+				uiFound = (uint32)GetIndex(sNext) * CS_Max + GetOppositeSide(iSide);
 				amauiFound[(iNow + iCost) % (SQUEEZE_COST + 1)].Push(&uiFound);
 			}
 		}

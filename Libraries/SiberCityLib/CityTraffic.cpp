@@ -154,16 +154,6 @@ int32 GetSquareRoot(int32 iSquare)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsAlongX(uint8 uiSide)
-{
-	return (uiSide == CS_East) || (uiSide == CS_West);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 void CCityTraffic::Init(void)
 {
 	mpcCity = NULL;
@@ -425,7 +415,7 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 		}
 		if (psLane->uiTo != CITY_NONE)
 		{
-			masJunctions.Get(psLane->uiTo)->aauiIn[(eSide + 2) & 3][i] = uiLane;
+			masJunctions.Get(psLane->uiTo)->aauiIn[GetOppositeSide(eSide)][i] = uiLane;
 		}
 	}
 }
@@ -450,11 +440,11 @@ void CCityTraffic::AddMotorway(SLayoutLine* psLine)
 	int32			i;
 
 	uiFirst = masLanes.NumElements();
-	iMiddle = (psLine->bAlongX ? psLine->cRect.GetTop() + psLine->cRect.GetBottom() : psLine->cRect.GetLeft() + psLine->cRect.GetRight()) * TRAFFIC_CELL / 2;
-	iLength = (psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight()) * TRAFFIC_CELL;
+	iMiddle = (GetStart(&psLine->cRect, !psLine->bAlongX) + GetEnd(&psLine->cRect, !psLine->bAlongX)) * TRAFFIC_CELL / 2;
+	iLength = GetLength(&psLine->cRect, psLine->bAlongX) * TRAFFIC_CELL;
 	for (i = 0; i < 2 * TRAFFIC_LANES; i++)
 	{
-		eSide = psLine->bAlongX ? ((i < TRAFFIC_LANES) ? CS_East : CS_West) : ((i < TRAFFIC_LANES) ? CS_South : CS_North);
+		eSide = GetSideOn(psLine->bAlongX, i >= TRAFFIC_LANES);
 		sStep = GetSideStep(eSide);
 		iAcross = (2 * (TRAFFIC_LANES - i % TRAFFIC_LANES) - 1) * TRAFFIC_CELL;
 		psLane = masLanes.Add();
@@ -519,15 +509,15 @@ void CCityTraffic::AddSlip(SLayoutLine* psLine, SLayoutLot* psLot, size uiFirstL
 	psLane->iLength = SLIP_LENGTH * TRAFFIC_CELL;
 	psLane->sStart.x = psLine->bAlongX ? ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight()) * TRAFFIC_CELL : sMiddle.x;
 	psLane->sStart.y = psLine->bAlongX ? sMiddle.y : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom()) * TRAFFIC_CELL;
-	iFrom = psLine->bAlongX ? masLanes.Get(psLane->uiJoins)->sStart.x : masLanes.Get(psLane->uiJoins)->sStart.y;
-	psLane->iJoinsAt = Absolute((psLine->bAlongX ? psLane->sStart.x : psLane->sStart.y) - iFrom);
+	iFrom = GetAlongOf(masLanes.Get(psLane->uiJoins)->sStart, psLine->bAlongX);
+	psLane->iJoinsAt = Absolute(GetAlongOf(psLane->sStart, psLine->bAlongX) - iFrom);
 	if (psLane->uiRoad == TR_SlipUp)
 	{
 		masJunctions.Get(uiJunction)->aauiOut[psLane->uiSide][0] = uiLane;
 	}
 	else
 	{
-		masJunctions.Get(uiJunction)->aauiIn[(psLane->uiSide + 2) & 3][0] = uiLane;
+		masJunctions.Get(uiJunction)->aauiIn[GetOppositeSide(psLane->uiSide)][0] = uiLane;
 	}
 }
 
@@ -613,26 +603,26 @@ void CCityTraffic::SplitLanes(uint16 uiJunction, bool bAlongX)
 		psLane = masLanes.Get(ui);
 		sStep = GetSideStep((ECitySide)psLane->uiSide);
 		iMiddle = (psJunction->sMiddle.x - psLane->sStart.x) * sStep.x + (psJunction->sMiddle.y - psLane->sStart.y) * sStep.y;
-		iAway = bAlongX ? Absolute(psLane->sStart.y - psJunction->sMiddle.y) : Absolute(psLane->sStart.x - psJunction->sMiddle.x);
-		if ((psLane->uiRoad != TR_Street) || (IsAlongX(psLane->uiSide) != bAlongX) || (iAway >= (bAlongX ? psJunction->sHalf.y : psJunction->sHalf.x)) || (iMiddle <= 0) || (iMiddle >= psLane->iLength))
+		iAway = Absolute(GetAlongOf(psLane->sStart, !bAlongX) - GetAlongOf(psJunction->sMiddle, !bAlongX));
+		if ((psLane->uiRoad != TR_Street) || (IsAlongX(psLane->uiSide) != bAlongX) || (iAway >= GetAlongOf(psJunction->sHalf, !bAlongX)) || (iMiddle <= 0) || (iMiddle >= psLane->iLength))
 		{
 			continue;
 		}
 
-		iHalf = bAlongX ? psJunction->sHalf.x : psJunction->sHalf.y;
+		iHalf = GetAlongOf(psJunction->sHalf, bAlongX);
 		sRest = *psLane;
 		sRest.uiFrom = uiJunction;
 		sRest.sStart.Init(psLane->sStart.x + sStep.x * (iMiddle + iHalf), psLane->sStart.y + sStep.y * (iMiddle + iHalf));
 		sRest.iLength = psLane->iLength - iMiddle - iHalf;
 		psLane->uiTo = uiJunction;
 		psLane->iLength = iMiddle - iHalf;
-		psJunction->aauiIn[(psLane->uiSide + 2) & 3][psLane->uiLane] = (uint16)ui;
+		psJunction->aauiIn[GetOppositeSide(psLane->uiSide)][psLane->uiLane] = (uint16)ui;
 		uiRest = (uint16)masLanes.NumElements();
 		masLanes.Add(&sRest);
 		psJunction->aauiOut[sRest.uiSide][sRest.uiLane] = uiRest;
 		if (sRest.uiTo != CITY_NONE)
 		{
-			masJunctions.Get(sRest.uiTo)->aauiIn[(sRest.uiSide + 2) & 3][sRest.uiLane] = uiRest;
+			masJunctions.Get(sRest.uiTo)->aauiIn[GetOppositeSide(sRest.uiSide)][sRest.uiLane] = uiRest;
 		}
 	}
 }
@@ -834,7 +824,7 @@ bool CCityTraffic::CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 				return false;	//Its back is still on it.
 			}
 		}
-		else if ((((masLanes.Get(psVehicle->uiLane)->uiSide + 2) & 3) == iSide) || (masLanes.Get(psVehicle->uiNext)->uiSide == iSide))
+		else if ((GetOppositeSide(masLanes.Get(psVehicle->uiLane)->uiSide) == iSide) || (masLanes.Get(psVehicle->uiNext)->uiSide == iSide))
 		{
 			return false;
 		}
@@ -1768,7 +1758,7 @@ bool CCityTraffic::AskToCross(SCityVehicle* psVehicle)
 	{
 		return false;
 	}
-	if ((psJunction->aaiPeople[(psLane->uiSide + 2) & 3][0] > 0) || (psJunction->aaiPeople[masLanes.Get(psVehicle->uiNext)->uiSide][1] > 0))
+	if ((psJunction->aaiPeople[GetOppositeSide(psLane->uiSide)][0] > 0) || (psJunction->aaiPeople[masLanes.Get(psVehicle->uiNext)->uiSide][1] > 0))
 	{
 		return false;
 	}
@@ -1835,7 +1825,7 @@ void CCityTraffic::LetIn(SCityVehicle* psVehicle)
 	psJunction = masJunctions.Get(masLanes.Get(psVehicle->uiLane)->uiTo);
 	psJunction->auiVehicles[psJunction->iVehicles] = GetIndex(psVehicle);
 	psJunction->iVehicles++;
-	psJunction->aiWaited[(masLanes.Get(psVehicle->uiLane)->uiSide + 2) & 3] = 0;
+	psJunction->aiWaited[GetOppositeSide(masLanes.Get(psVehicle->uiLane)->uiSide)] = 0;
 	psJunction->aiWaited[masLanes.Get(psVehicle->uiNext)->uiSide] = 0;
 	psVehicle->bLetIn = true;
 	psVehicle->iWaited = 0;
@@ -2121,7 +2111,7 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 			}
 			if ((psVehicle->uiNext != CITY_NONE) && !psJunction->bLights)
 			{
-				iSide = (psLane->uiSide + 2) & 3;
+				iSide = GetOppositeSide(psLane->uiSide);
 				psJunction->aiWaited[iSide] = Lesser(psJunction->aiWaited[iSide] + 1, 3 * PEOPLE_GIVE_WAY);
 				iSide = masLanes.Get(psVehicle->uiNext)->uiSide;
 				psJunction->aiWaited[iSide] = Lesser(psJunction->aiWaited[iSide] + 1, 3 * PEOPLE_GIVE_WAY);

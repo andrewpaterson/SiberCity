@@ -20,7 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
-#include "BuildingBuilder.h"
+#include "CityChance.h"
 #include "RoomPlanner.h"
 
 
@@ -2174,7 +2174,7 @@ bool CRoomPlanner::FindRoofDoor(uint16 uiCell, SInt32Vec2* psPlace, ECitySide* p
 			for (iSide = 0; (iSide < CS_Max) && (Get(x, y) == uiCell); iSide++)
 			{
 				sStep = GetSideStep((ECitySide)iSide);
-				iChance = GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), 930 + iSide + miStorey * 4) + (((iSide == CS_South) || (iSide == CS_East)) ? 100 : 0);
+				iChance = GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), 930 + iSide + miStorey * 4) + (IsSeenSide(iSide) ? 100 : 0);
 				if (IsRoof(x + sStep.x, y + sStep.y) && (iChance > iMost))
 				{
 					iMost = iChance;
@@ -2198,7 +2198,7 @@ void CRoomPlanner::PutDoor(SInt32Vec2 sPlace, ECitySide eSide, bool bDoor)
 	SRoomCell*	psCell;
 	SInt32Vec2	sStep;
 
-	if ((eSide == CS_South) || (eSide == CS_East))
+	if (IsSeenSide(eSide))
 	{
 		sStep = GetSideStep(eSide);
 		sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);

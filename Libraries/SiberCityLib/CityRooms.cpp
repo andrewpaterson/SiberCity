@@ -353,13 +353,13 @@ uint8 CCityRooms::GetWall(int32 x, int32 y, int32 iStorey, ECitySide eSide)
 	SRoomCell*	psCell;
 	SInt32Vec2	sStep;
 
-	if ((eSide == CS_South) || (eSide == CS_East))
+	if (IsSeenSide(eSide))
 	{
 		//It's in the other cell.
 		sStep = GetSideStep(eSide);
 		x += sStep.x;
 		y += sStep.y;
-		eSide = (ECitySide)((eSide + 2) & 3);
+		eSide = GetOppositeSide(eSide);
 	}
 	psCell = GetCell(x, y, iStorey);
 	if ((psCell == NULL) || ((psCell->uiWalls & (1 << eSide)) == 0))

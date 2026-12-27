@@ -1748,7 +1748,7 @@ bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32
 
 	sAt = *psAt;
 	sAt.uiTurn = (uint8)((sAt.uiTurn + iSide) & 3);
-	sPlace.uiTurn = (uint8)((sAt.uiTurn + 2) & 3);
+	sPlace.uiTurn = (uint8)GetOppositeSide(sAt.uiTurn);
 	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[sPlace.uiTurn];
 	for (iGap = 0; iGap <= ((miAt > 1) ? SEAT_DRAWN_BACK : 0); iGap++)
 	{
@@ -2003,7 +2003,7 @@ void CRoomFurnisher::FindWallPlaces(uint16 uiProp, EFurnishing eHow, int32 x, in
 		return;
 	}
 	sSize = psShape->asSizes[eSide];
-	bUpright = (eSide == CS_East) || (eSide == CS_West);
+	bUpright = IsAlongX(eSide);
 	iIn = (IsStripFilled(x, y, eSide) ? 1 : 0) + ((eHow == FU_Manned) ? BEHIND_COUNTER : 0);
 	iFrom = IsStripFilled(x, y, bUpright ? CS_North : CS_West) ? 1 : 0;
 	iWidth = bUpright ? sSize.y : sSize.x;
@@ -2135,7 +2135,7 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 		iGap = ((uiTurn & 1) == 0) ? Greater(sCorner.x - psLast->sCorner.x - psLast->sSize.x, psLast->sCorner.x - sCorner.x - sSize.x) : Greater(sCorner.y - psLast->sCorner.y - psLast->sSize.y, psLast->sCorner.y - sCorner.y - sSize.y);
 		iWorth += (iGap < PATTERN_SIZE) ? 120 - iGap * 10 : 0;
 	}
-	else if ((eHow == FU_Opposite) && (((psLast->uiTurn + 2) & 3) == uiTurn))
+	else if ((eHow == FU_Opposite) && (GetOppositeSide(psLast->uiTurn) == uiTurn))
 	{
 		iGap = ((uiTurn & 1) == 0) ? abs(sCorner.x * 2 + sSize.x - psLast->sCorner.x * 2 - psLast->sSize.x) : abs(sCorner.y * 2 + sSize.y - psLast->sCorner.y * 2 - psLast->sSize.y);
 		iWorth += 140 - iGap * 4;

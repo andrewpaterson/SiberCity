@@ -423,13 +423,13 @@ void CCityPlanner::CutAcross(CInt32Rect* pcRect, bool bAlongX, SLayoutLine* psLi
 
 	iRoad = gasRoadKinds[CG_Street].iWidth;
 	asWaiting.Init();
-	sEnds.Init(bAlongX ? pcRect->GetTop() : pcRect->GetLeft(), bAlongX ? pcRect->GetBottom() : pcRect->GetRight());
-	sPiece.Init(bAlongX ? pcRect->GetTop() : pcRect->GetLeft(), bAlongX ? pcRect->GetBottom() : pcRect->GetRight());
+	sEnds.Init(GetStart(pcRect, !bAlongX), GetEnd(pcRect, !bAlongX));
+	sPiece = sEnds;
 	if (psLine != NULL)
 	{
-		sNext.Init(bAlongX ? psLine->cRect.GetBottom() : psLine->cRect.GetRight(), sPiece.y);
+		sNext.Init(GetEnd(&psLine->cRect, !bAlongX), sPiece.y);
 		asWaiting.Push(&sNext);
-		sPiece.y = bAlongX ? psLine->cRect.GetTop() : psLine->cRect.GetLeft();
+		sPiece.y = GetStart(&psLine->cRect, !bAlongX);
 	}
 	asWaiting.Push(&sPiece);
 	while (asWaiting.Pop(&sPiece))
@@ -439,9 +439,9 @@ void CCityPlanner::CutAcross(CInt32Rect* pcRect, bool bAlongX, SLayoutLine* psLi
 			pasPieces->Add(&sPiece);
 			continue;
 		}
-		cRect.Init(bAlongX ? pcRect->GetLeft() : sPiece.x, bAlongX ? sPiece.x : pcRect->GetTop(), bAlongX ? pcRect->GetRight() : sPiece.y, bAlongX ? sPiece.y : pcRect->GetBottom());
+		InitAlong(&cRect, bAlongX, GetStart(pcRect, bAlongX), GetEnd(pcRect, bAlongX), sPiece.x, sPiece.y);
 		iSplit = FindSplit(&cRect, bAlongX, (sPiece.x == sEnds.x) ? iLeastEnd : 0, (sPiece.y == sEnds.y) ? iLeastEnd : 0);
-		cRect.Init(bAlongX ? pcRect->GetLeft() : iSplit, bAlongX ? iSplit : pcRect->GetTop(), bAlongX ? pcRect->GetRight() : iSplit + iRoad, bAlongX ? iSplit + iRoad : pcRect->GetBottom());
+		InitAlong(&cRect, bAlongX, GetStart(pcRect, bAlongX), GetEnd(pcRect, bAlongX), iSplit, iSplit + iRoad);
 		mpcLayout->AddRoad(CG_Street, bAlongX, &cRect);
 		sNext.Init(iSplit + iRoad, sPiece.y);
 		asWaiting.Push(&sNext);
@@ -617,7 +617,7 @@ void CCityPlanner::SplitSuperblock(CInt32Rect* pcRect)
 	while (acWaiting.Pop(&cRect))
 	{
 		bAlongX = cRect.GetHeight() > cRect.GetWidth();
-		if ((bAlongX ? cRect.GetHeight() : cRect.GetWidth()) <= msLimits.iBlockMax)
+		if (GetBreadth(&cRect, bAlongX) <= msLimits.iBlockMax)
 		{
 			AddBlock(&cRect);
 			continue;
@@ -668,8 +668,8 @@ int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefo
 	aiClearest.Init();
 	iMost = -1;
 	iRoad = gasRoadKinds[CG_Street].iWidth;
-	iStart = bAlongX ? pcRect->GetTop() : pcRect->GetLeft();
-	iLength = bAlongX ? pcRect->GetHeight() : pcRect->GetWidth();
+	iStart = GetStart(pcRect, !bAlongX);
+	iLength = GetBreadth(pcRect, bAlongX);
 	for (iShort = 0; (iShort <= PLANNER_SHORT_CELLS) && (iMost < iRoad); iShort += PLANNER_SHORT_CELLS)
 	{
 		for (iFirst = msLimits.iBlockMin - iShort; iFirst <= iLength - iRoad - msLimits.iBlockMin + iShort; iFirst++)

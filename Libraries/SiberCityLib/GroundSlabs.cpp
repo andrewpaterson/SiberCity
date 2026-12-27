@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
-#include "BuildingBuilder.h"
+#include "CityChance.h"
 #include "FineKind.h"
 #include "GroundSlabs.h"
 

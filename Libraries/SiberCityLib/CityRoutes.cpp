@@ -19,7 +19,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
-#include "BuildingBuilder.h"
 #include "BuildingCrossings.h"
 #include "CityRoutes.h"
 

@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
-#include "BuildingBuilder.h"
 #include "RoomSpots.h"
 
 
@@ -354,7 +353,7 @@ SInt32Vec3 GetOnThing(SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, int32 
 	int32		iDeep;
 	bool		bAcross;
 
-	bAcross = (uiTurn == CS_North) || (uiTurn == CS_South);
+	bAcross = !IsAlongX(uiTurn);
 	iDeep = (bAcross ? sSize.y : sSize.x) * WALK_UNITS;
 	iOut = (iOut == 0) ? 0 : iDeep / 2 - iOut * QUARTER;	//How far to its back from its middle.
 	sBack = GetSideStep((ECitySide)uiTurn);
@@ -398,7 +397,7 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 
 	uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
 	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
-	iDeep = ((uiTurn == CS_North) || (uiTurn == CS_South)) ? sSize.y : sSize.x;
+	iDeep = !IsAlongX(uiTurn) ? sSize.y : sSize.x;
 	iPlaces = (psKind != NULL) ? psKind->uiPlaces : 1;
 	sSpot.uiOffer = ITEM_NONE;
 	sSpot.uiRoom = muiRoom;

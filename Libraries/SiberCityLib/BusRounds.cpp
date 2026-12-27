@@ -28,9 +28,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BUS_NEVER_LEFT	-1000000
 
 
-static int32 GetSign(int32 i) { return (i > 0) ? 1 : ((i < 0) ? -1 : 0); }
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -109,7 +106,7 @@ void CBusRounds::AddLanes(CCityMaker* pcCity, CCityTraffic* pcTraffic, uint16 ui
 		sStep = GetSideStep((ECitySide)psLane->uiSide);
 		sStart.Init(psLane->sStart.x / TRAFFIC_CELL, psLane->sStart.y / TRAFFIC_CELL);
 		if ((psLane->uiFrom == CITY_NONE) && (psLane->uiLane == 0) && (psLane->uiRoad == TR_Street) &&
-			(sStep.x == GetSign(psNext->uiX - psNode->uiX)) && (sStep.y == GetSign(psNext->uiY - psNode->uiY)) &&
+			(psLane->uiSide == GetSideTo(SInt32Vec2(psNode->uiX, psNode->uiY), SInt32Vec2(psNext->uiX, psNext->uiY))) &&
 			(Absolute((sStep.x == 0) ? sStart.x - psNode->uiX : sStart.y - psNode->uiY) <= BUS_KERB_FAR / TRAFFIC_CELL) &&
 			(Absolute((sStep.x == 0) ? sStart.y - psNode->uiY : sStart.x - psNode->uiX) <= 1))
 		{
@@ -138,7 +135,7 @@ void CBusRounds::AddLanes(CCityMaker* pcCity, CCityTraffic* pcTraffic, uint16 ui
 				if (((int32)psNode->uiX * TRAFFIC_CELL == psJunction->sMiddle.x) && ((int32)psNode->uiY * TRAFFIC_CELL == psJunction->sMiddle.y))
 				{
 					psNext = pcCity->mcRoads.GetNode(mpcLines->GetNodeOf(uiLine, iFound + 1));
-					iSide = (psNext->uiX == psNode->uiX) ? ((psNext->uiY < psNode->uiY) ? CS_North : CS_South) : ((psNext->uiX > psNode->uiX) ? CS_East : CS_West);
+					iSide = GetSideTo(SInt32Vec2(psNode->uiX, psNode->uiY), SInt32Vec2(psNext->uiX, psNext->uiY));
 					iNode = iFound;
 					break;
 				}

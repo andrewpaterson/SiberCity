@@ -96,13 +96,13 @@ void CCityRailway::Make(CCityMaker* pcCity)
 		return;
 	}
 
-	miLength = (mpsLine->bAlongX ? mpsLine->cRect.GetWidth() : mpsLine->cRect.GetHeight()) * TRAFFIC_CELL;
+	miLength = GetLength(&mpsLine->cRect, mpsLine->bAlongX) * TRAFFIC_CELL;
 	AddStops();
 	for (i = 0; i < 2 * TRAINS_EACH_WAY; i++)
 	{
 		psTrain = masTrains.Add();
 		memset(psTrain, 0, sizeof(SCityTrain));
-		psTrain->uiSide = (uint8)(mpsLine->bAlongX ? ((i % 2 == 0) ? CS_East : CS_West) : ((i % 2 == 0) ? CS_South : CS_North));
+		psTrain->uiSide = (uint8)(GetSideOn(mpsLine->bAlongX, i % 2 != 0));
 		psTrain->bRunning = true;
 		psTrain->iAlong = miLength * (i / 2 + 1) / TRAINS_EACH_WAY - mcRandom.Next(0, miLength / 4);
 		for (; (psTrain->uiStation < maiStops[0].NumElements()) && (*maiStops[GetWay(psTrain)].Get(psTrain->uiStation) < psTrain->iAlong); psTrain->uiStation++)
@@ -129,7 +129,7 @@ void CCityRailway::AddStops(void)
 	for (ui = 0; ui < mpcCity->mcLayout.GetStations()->NumElements(); ui++)
 	{
 		psStation = mpcCity->mcLayout.GetStations()->Get(ui);
-		iMiddle = (mpsLine->bAlongX ? psStation->cRect.GetLeft() + psStation->cRect.GetRight() : psStation->cRect.GetTop() + psStation->cRect.GetBottom()) * TRAFFIC_CELL / 2;
+		iMiddle = (GetStart(&psStation->cRect, mpsLine->bAlongX) + GetEnd(&psStation->cRect, mpsLine->bAlongX)) * TRAFFIC_CELL / 2;
 		for (iWay = 0; iWay < 2; iWay++)
 		{
 			iStop = ((iWay == 0) ? iMiddle : miLength - iMiddle) + TRAIN_LENGTH / 2;
@@ -303,7 +303,7 @@ bool CCityRailway::GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8
 
 	//The left of the two tracks, each two game cells wide.
 	sStep = GetSideStep((ECitySide)psTrain->uiSide);
-	iMiddle = (mpsLine->bAlongX ? mpsLine->cRect.GetTop() + mpsLine->cRect.GetBottom() : mpsLine->cRect.GetLeft() + mpsLine->cRect.GetRight()) * TRAFFIC_CELL / 2;
+	iMiddle = (GetStart(&mpsLine->cRect, !mpsLine->bAlongX) + GetEnd(&mpsLine->cRect, !mpsLine->bAlongX)) * TRAFFIC_CELL / 2;
 	iAlong = (GetWay(psTrain) == 0) ? iAlong : miLength - iAlong;
 	psPlace->x = mpsLine->bAlongX ? iAlong : iMiddle + sStep.y * TRAFFIC_CELL;
 	psPlace->y = mpsLine->bAlongX ? iMiddle - sStep.x * TRAFFIC_CELL : iAlong;

@@ -19,7 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
-#include "BuildingBuilder.h"
+#include "CityChance.h"
 #include "CityTraffic.h"
 #include "LineBuilder.h"
 #include "ServiceParking.h"
@@ -190,7 +190,7 @@ bool GetStreetProp(SStreetFeatures* psFeatures, uint16* puiProp, uint8* puiTurn)
 	}
 
 	//In an alley it's against the wall, across from the gutter.
-	*puiTurn = (psFeatures->uiLineSide + 2) & 3;
+	*puiTurn = GetOppositeSide(psFeatures->uiLineSide);
 	return true;
 }
 
@@ -379,7 +379,7 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 			}
 			for (iKerb = 0; iKerb < CS_Max; iKerb++)
 			{
-				eSide = (ECitySide)((iKerb + 1) & 3);
+				eSide = GetSideAfter(iKerb);
 				sStep = GetSideStep(eSide);
 				iChance = GetChance(x, y, PARKING_CHANCES);
 				if ((((sStep.x != 0) ? x : y) % PARKING_EVERY != 0) || (iChance >= 15 + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, PARKING_CHANCES + 1) * 7 / 10))
@@ -441,8 +441,8 @@ void CStreetBuilder::GetCarriagewayFeatures(int32 x, int32 y, SStreetFeatures* p
 	}
 
 	bAlongX = (psCell->uiMarks & LAYOUT_ALONG_X) != 0;
-	uiNear = bAlongX ? CS_North : CS_West;	//The side of the road that places across it are counted from.
-	uiFar = bAlongX ? CS_South : CS_East;
+	uiNear = GetSideOver(bAlongX, false);	//The side of the road that places across it are counted from.
+	uiFar = GetSideOver(bAlongX, true);
 	if ((psCell->uiMarks & LAYOUT_CROSSING) != 0)
 	{
 		psDest->uiLine = SL_Crossing;
@@ -451,7 +451,7 @@ void CStreetBuilder::GetCarriagewayFeatures(int32 x, int32 y, SStreetFeatures* p
 	}
 
 	psRoad = mpcLayout->GetRoads()->Get(psCell->uiRoad);
-	iAcross = (bAlongX ? (y - psRoad->cRect.GetTop()) : (x - psRoad->cRect.GetLeft())) - gasRoadKinds[psRoad->eKind].iPavement;
+	iAcross = GetAcross(&psRoad->cRect, bAlongX, x, y) - gasRoadKinds[psRoad->eKind].iPavement;
 	iAlong = bAlongX ? x : y;
 	if (psRoad->eKind == CG_Arterial)
 	{
@@ -495,8 +495,8 @@ void CStreetBuilder::GetAlleyFeatures(int32 x, int32 y, SStreetFeatures* psDest)
 
 	psCell = mpcLayout->GetCell(x, y);
 	psRoad = mpcLayout->GetRoads()->Get(psCell->uiRoad);
-	iAcross = psRoad->bAlongX ? (y - psRoad->cRect.GetTop()) : (x - psRoad->cRect.GetLeft());
-	iAlong = psRoad->bAlongX ? (x - psRoad->cRect.GetLeft()) : (y - psRoad->cRect.GetTop());
+	iAcross = GetAcross(&psRoad->cRect, psRoad->bAlongX, x, y);
+	iAlong = GetAlong(&psRoad->cRect, psRoad->bAlongX, x, y);
 	if (psRoad->bArcade)
 	{
 		psDest->uiGround = CG_Pavement;
@@ -510,7 +510,7 @@ void CStreetBuilder::GetAlleyFeatures(int32 x, int32 y, SStreetFeatures* psDest)
 	{
 		psDest->uiLineSide = (iAcross == 0) ? CS_East : CS_West;
 	}
-	if ((iAcross == 1) && ((psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth()) > 2))
+	if ((iAcross == 1) && (GetBreadth(&psRoad->cRect, psRoad->bAlongX) > 2))
 	{
 		return;		//In the middle, with no wall for anything to be against.
 	}
@@ -566,7 +566,7 @@ void CStreetBuilder::GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDe
 		}
 
 		//The corner this side starts at is between it and the side before.
-		sBefore = GetSideStep((ECitySide)((iSide + 3) & 3));
+		sBefore = GetSideStep(GetSideBefore(iSide));
 		if (!IsRoadway(x + sBefore.x, y + sBefore.y) && IsRoadway(x + sStep.x + sBefore.x, y + sStep.y + sBefore.y))
 		{
 			psDest->uiCorners |= iMask;
@@ -584,9 +584,9 @@ void CStreetBuilder::GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDe
 		//Between two crossings, at a junction's corner: the light is by the corner they share.
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
-			iMask = (1 << iSide) | (1 << ((iSide + 3) & 3));
+			iMask = (1 << iSide) | (1 << GetSideBefore(iSide));
 			sStep = GetSideStep((ECitySide)iSide);
-			if ((psDest->uiCrossings == iMask) && ((mpcLayout->GetGround(x + sStep.x, y + sStep.y) == CG_Arterial) || (mpcLayout->GetGround(x + GetSideStep((ECitySide)((iSide + 3) & 3)).x, y + GetSideStep((ECitySide)((iSide + 3) & 3)).y) == CG_Arterial)))
+			if ((psDest->uiCrossings == iMask) && ((mpcLayout->GetGround(x + sStep.x, y + sStep.y) == CG_Arterial) || (mpcLayout->GetGround(x + GetSideStep(GetSideBefore(iSide)).x, y + GetSideStep(GetSideBefore(iSide)).y) == CG_Arterial)))
 			{
 				psDest->uiThing = ST_TrafficLight;
 				psDest->uiThingSide = (uint8)iSide;
@@ -651,7 +651,7 @@ void CStreetBuilder::PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFea
 	int32			iAlong;
 	bool			bBusy;
 
-	iAlong = (((eKerb == CS_North) || (eKerb == CS_South)) ? x : y) + eKerb * 5;
+	iAlong = (!IsAlongX(eKerb) ? x : y) + eKerb * 5;
 	eDistrict = GetDistrictBehind(x, y, eKerb);
 	bBusy = (eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce);
 

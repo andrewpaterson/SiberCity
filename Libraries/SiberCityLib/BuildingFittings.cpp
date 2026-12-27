@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
 #include "BuildingFittings.h"
+#include "CityChance.h"
 
 
 #define STOREY_HEIGHT		(PATTERN_SIZE * LEVELS_IN_STOREY)
@@ -132,20 +133,6 @@ void CBuildingFittings::HangAll(void)
 int32 CBuildingFittings::GetLotChance(int32 iWhat)
 {
 	return GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), LOT_FITTINGS + iWhat);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CBuildingFittings::GetBeside(int32 x, int32 y, ECitySide eSide)
-{
-	SInt32Vec2	sBeside;
-
-	sBeside = GetSideStep(eSide);
-	sBeside.Init(x + sBeside.x, y + sBeside.y);
-	return sBeside;
 }
 
 
@@ -746,7 +733,7 @@ void CBuildingFittings::FitShopFront(int32 x, int32 y, ECitySide eSide)
 	}
 
 	//The end is where the next cell along isn't the same shop's.
-	sNext = GetBeside(x, y, (eSide == CS_South) ? CS_East : CS_South);
+	sNext = GetBeside(x, y, GetAlongSeen(eSide));
 	if ((!mpcBuildings->IsBuilt(sNext.x, sNext.y, 0) || (mpcBuildings->GetUnit(sNext.x, sNext.y) != mpcBuildings->GetUnit(x, y))) && IsWall(x, y, eSide, 1) && (GetLotChance(50 + iUnit) < 70))
 	{
 		if (GetLotChance(220 + iUnit) < 60)
@@ -955,7 +942,7 @@ void CBuildingFittings::HangTallSign(void)
 	{
 		for (x = mpsLot->cRect.GetRight() - 1; x >= mpsLot->cRect.GetLeft(); x--)
 		{
-			sNext = GetBeside(x, y, (eSide == CS_South) ? CS_East : CS_South);
+			sNext = GetBeside(x, y, GetAlongSeen(eSide));
 			if (IsWall(x, y, eSide, 1) && IsWall(x, y, eSide, 2) && !mpcBuildings->IsBuilt(sNext.x, sNext.y, 1) &&
 				Hang(x, y, eSide, 1, 4, (GetLotChance(103) < 65) ? GetNeon(x, y, eSide, (ENeon)(NE_BladeLong + GetLotChance(102) % NEON_LONG), 104) : (uint16)(PR_TallSign + GetLotChance(102) % PROP_TALL_SIGNS)))
 			{
@@ -994,7 +981,7 @@ void CBuildingFittings::HangScreen(void)
 			for (x = mpsLot->cRect.GetLeft() + 1; x < mpsLot->cRect.GetRight(); x++)
 			{
 				//The half to the left, seen from outside, is this one's to the south and the next one's to the east.
-				sNext = GetBeside(x, y, (eSide == CS_South) ? CS_East : CS_South);
+				sNext = GetBeside(x, y, GetAlongSeen(eSide));
 				iStorey = Lesser(mpcBuildings->GetStoreys(x, y), mpcBuildings->GetStoreys(sNext.x, sNext.y)) - 2;
 				if ((iStorey > 0) && IsWall(x, y, eSide, iStorey) && IsWall(sNext.x, sNext.y, eSide, iStorey) && IsWall(x, y, eSide, iStorey + 1) && IsWall(sNext.x, sNext.y, eSide, iStorey + 1) &&
 					(mpcLayout->GetCell(sNext.x, sNext.y)->uiLot == mpcLayout->GetCell(x, y)->uiLot))
@@ -1068,7 +1055,7 @@ void CBuildingFittings::Cross(size uiRoad)
 	int32			iChance;
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
-	iLength = psRoad->bAlongX ? psRoad->cRect.GetWidth() : psRoad->cRect.GetHeight();
+	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX);
 	for (iAlong = 2; (psRoad->eKind == CG_Alley) && (iAlong < iLength - 2); iAlong += ALLEY_EVERY)
 	{
 		iChance = GetChance((int32)uiRoad, iAlong, LOT_FITTINGS + 130);
@@ -1096,14 +1083,14 @@ void CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 	int32		iAcross;
 	int32		iPass;
 
-	iWidth = psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth();
+	iWidth = GetBreadth(&psRoad->cRect, psRoad->bAlongX);
 	uiTurn = psRoad->bAlongX ? CS_East : CS_North;
 	iHeight = 0;
 	for (iPass = 0; iPass < 2; iPass++)
 	{
 		for (iAcross = -1; iAcross <= iWidth; iAcross++)
 		{
-			sPlace.Init(psRoad->cRect.GetLeft() + (psRoad->bAlongX ? iAlong : iAcross), psRoad->cRect.GetTop() + (psRoad->bAlongX ? iAcross : iAlong));
+			sPlace = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong, iAcross);
 			if ((iAcross < 0) || (iAcross == iWidth))
 			{
 				if (!mpcBuildings->IsBuilt(sPlace.x, sPlace.y, iStorey))

@@ -228,8 +228,7 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 	{
 		return false;
 	}
-	sWall = GetSideStep((ECitySide)(psProp->uiPlace >> PROP_TURN_SHIFT));
-	sWall.Init(x + sWall.x, y + sWall.y);
+	sWall = GetBeside(x, y, (ECitySide)(psProp->uiPlace >> PROP_TURN_SHIFT));
 	if ((sWall.x < 0) || (sWall.y < 0) || (sWall.x >= mpcGrid->GetWidth()) || (sWall.y >= mpcGrid->GetDepth()))
 	{
 		return false;

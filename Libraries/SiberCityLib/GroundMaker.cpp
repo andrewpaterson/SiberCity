@@ -270,8 +270,8 @@ bool CGroundMaker::IsPlain(SLayoutRoad* psRoad, int32 iAlong)
 	int32			iFirst;
 	int32			iLast;
 
-	iFirst = psRoad->bAlongX ? psRoad->cRect.GetTop() : psRoad->cRect.GetLeft();
-	iLast = psRoad->bAlongX ? psRoad->cRect.GetBottom() : psRoad->cRect.GetRight();
+	iFirst = GetStart(&psRoad->cRect, !psRoad->bAlongX);
+	iLast = GetEnd(&psRoad->cRect, !psRoad->bAlongX);
 	for (iAcross = iFirst; iAcross < iLast; iAcross++)
 	{
 		mpcStreets->GetFeatures(psRoad->bAlongX ? iAlong : iAcross, psRoad->bAlongX ? iAcross : iAlong, &sFeatures);
@@ -321,10 +321,10 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 	int32*					piCost;
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
-	iFrom = psRoad->bAlongX ? psRoad->cRect.GetLeft() : psRoad->cRect.GetTop();
-	iLength = (psRoad->bAlongX ? psRoad->cRect.GetRight() : psRoad->cRect.GetBottom()) - iFrom;
-	iFirst = psRoad->bAlongX ? psRoad->cRect.GetTop() : psRoad->cRect.GetLeft();
-	iLast = psRoad->bAlongX ? psRoad->cRect.GetBottom() : psRoad->cRect.GetRight();
+	iFrom = GetStart(&psRoad->cRect, psRoad->bAlongX);
+	iLength = GetEnd(&psRoad->cRect, psRoad->bAlongX) - iFrom;
+	iFirst = GetStart(&psRoad->cRect, !psRoad->bAlongX);
+	iLast = GetEnd(&psRoad->cRect, !psRoad->bAlongX);
 	iMiddle = (iFirst + iLast) / 2;
 	iHeights = miRelief + 1;
 
@@ -350,10 +350,10 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 		}
 
 		//What both cover of this road's length and of its width, their edges included.
-		iOtherFrom = Greater(iFrom, psRoad->bAlongX ? psOther->cRect.GetLeft() : psOther->cRect.GetTop());
-		iOtherTo = Lesser(iFrom + iLength, psRoad->bAlongX ? psOther->cRect.GetRight() : psOther->cRect.GetBottom());
-		iOtherFirst = Greater(iFirst, psRoad->bAlongX ? psOther->cRect.GetTop() : psOther->cRect.GetLeft());
-		iOtherLast = Lesser(iLast, psRoad->bAlongX ? psOther->cRect.GetBottom() : psOther->cRect.GetRight());
+		iOtherFrom = Greater(iFrom, GetStart(&psOther->cRect, psRoad->bAlongX));
+		iOtherTo = Lesser(iFrom + iLength, GetEnd(&psOther->cRect, psRoad->bAlongX));
+		iOtherFirst = Greater(iFirst, GetStart(&psOther->cRect, !psRoad->bAlongX));
+		iOtherLast = Lesser(iLast, GetEnd(&psOther->cRect, !psRoad->bAlongX));
 		if ((iOtherFrom > iOtherTo) || (iOtherFirst > iOtherLast))
 		{
 			continue;
@@ -807,8 +807,8 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 
 		//The two corners at the ends of the side, and the next cell's that are at the same places.
 		psNext = mpcGrid->GetColumn(x + sStep.x, y + sStep.y);
-		iDrop = Greater(iDrop, GetCornerHeight(psColumn, (uint8)iSide) - GetCornerHeight(psNext, (uint8)((iSide + 3) & 3)));
-		iDrop = Greater(iDrop, GetCornerHeight(psColumn, (uint8)((iSide + 1) & 3)) - GetCornerHeight(psNext, (uint8)((iSide + 2) & 3)));
+		iDrop = Greater(iDrop, GetCornerHeight(psColumn, (uint8)iSide) - GetCornerHeight(psNext, (uint8)GetSideBefore(iSide)));
+		iDrop = Greater(iDrop, GetCornerHeight(psColumn, (uint8)GetSideAfter(iSide)) - GetCornerHeight(psNext, (uint8)GetOppositeSide(iSide)));
 	}
 	if (iDrop < 2)
 	{

@@ -94,7 +94,6 @@ protected:
 	int32	GetNeonChance(int32 iMost);
 	int32	GetDeadSigns(void);
 	uint16	GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon, int32 iWhat);
-	SInt32Vec2	GetBeside(int32 x, int32 y, ECitySide eSide);
 
 	bool	Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
 

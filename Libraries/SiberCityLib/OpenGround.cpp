@@ -19,6 +19,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "CityChance.h"
+#include "LotPlans.h"
 #include "OpenGround.h"
 
 

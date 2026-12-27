@@ -132,7 +132,7 @@ void CCityRides::AddStops(CCityMaker* pcCity)
 		memset(psStop, 0, sizeof(SRideStop));
 		psStop->asFeet[0].Init(psBusStop->uiX, psBusStop->uiY);
 		psStop->uiFeet = 1;
-		psStop->uiFacing = (uint8)((psBusStop->uiSide + 1) & 3);
+		psStop->uiFacing = (uint8)GetSideAfter(psBusStop->uiSide);
 		AddWaitingCells(psStop);
 	}
 }
@@ -203,7 +203,7 @@ void CCityRides::AddPlatforms(void)
 			memset(psStop, 0, sizeof(SRideStop));
 			psStop->uiPlatform = (uint8)(iWay + 1);
 			psStop->uiStation = (uint16)ui;
-			psStop->uiFacing = (uint8)(bAlongX ? ((iWay == 0) ? CS_South : CS_North) : ((iWay == 0) ? CS_West : CS_East));
+			psStop->uiFacing = (uint8)(bAlongX ? GetSideOver(true, iWay == 0) : GetSideOver(false, iWay != 0));
 			AddFoot(psStop, true);
 			AddFoot(psStop, false);
 		}

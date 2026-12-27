@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
 #include "BaseLib/StdRandom.h"
 #include "SiberCityLib/CityLayout.h"
 #include "TestLib/Assert.h"
@@ -216,12 +217,68 @@ void TestCityLayoutRandomCut(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The sides in turn, and what goes along x or along y by one set of sums.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCitySides(void)
+{
+	CInt32Rect	cRect;
+	CInt32Rect	cMade;
+	SInt32Vec2	sCell;
+	int32		iSide;
+	int32		i;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		AssertInt(iSide, GetOppositeSide(GetOppositeSide(iSide)));
+		AssertInt(iSide, GetSideBefore(GetSideAfter(iSide)));
+		AssertInt(GetOppositeSide(iSide), GetSideAfter(GetSideAfter(iSide)));
+		sCell = GetBeside(10, 20, (ECitySide)iSide);
+		AssertInt(iSide, GetSideTo(SInt32Vec2(10, 20), sCell));
+		AssertInt(1, abs(sCell.x - 10) + abs(sCell.y - 20));
+		sCell = GetSideAlong(iSide);
+		AssertInt(0, sCell.x * GetSideStep((ECitySide)iSide).x + sCell.y * GetSideStep((ECitySide)iSide).y);
+		AssertBool((iSide == CS_East) || (iSide == CS_South), IsSeenSide(iSide));
+	}
+	AssertInt(CS_North, GetSideOver(true, false));
+	AssertInt(CS_South, GetSideOver(true, true));
+	AssertInt(CS_West, GetSideOver(false, false));
+	AssertInt(CS_East, GetSideOver(false, true));
+	AssertInt(CS_East, GetSideOn(true, false));
+	AssertInt(CS_North, GetSideOn(false, true));
+
+	//A road of 30 by 4 either way round: each sum is the same along it, and there and back.
+	for (i = 0; i < 2; i++)
+	{
+		InitAlong(&cRect, i == 0, 5, 35, 8, 12);
+		AssertInt((i == 0) ? 30 : 4, cRect.GetWidth());
+		AssertInt((i == 0) ? 4 : 30, cRect.GetHeight());
+		AssertInt(30, GetLength(&cRect, i == 0));
+		AssertInt(4, GetBreadth(&cRect, i == 0));
+		AssertInt(5, GetStart(&cRect, i == 0));
+		AssertInt(35, GetEnd(&cRect, i == 0));
+		AssertInt(8, GetStart(&cRect, i != 0));
+		AssertInt(12, GetEnd(&cRect, i != 0));
+		sCell = GetCellAlong(&cRect, i == 0, 7, 3);
+		AssertInt(12, GetAlongOf(sCell, i == 0));
+		AssertInt(11, GetAlongOf(sCell, i != 0));
+		AssertInt(7, GetAlong(&cRect, i == 0, sCell.x, sCell.y));
+		AssertInt(3, GetAcross(&cRect, i == 0, sCell.x, sCell.y));
+		InitAlong(&cMade, i == 0, GetStart(&cRect, i == 0), GetEnd(&cRect, i == 0), GetStart(&cRect, i != 0), GetEnd(&cRect, i != 0));
+		AssertTrue((cMade.GetLeft() == cRect.GetLeft()) && (cMade.GetTop() == cRect.GetTop()) && (cMade.GetRight() == cRect.GetRight()) && (cMade.GetBottom() == cRect.GetBottom()));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityLayout(void)
 {
 	BeginTests();
 
+	TestCitySides();
 	TestCityLayoutEmpty();
 	TestCityLayoutTJunction();
 	TestCityLayoutCrossroads();

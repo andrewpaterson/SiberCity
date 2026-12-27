@@ -151,7 +151,7 @@ SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePo
 	bool				bMirror;
 
 	psPicture = Clear();
-	bMirror = (uiFacing == CS_South) || (uiFacing == CS_North);
+	bMirror = !IsAlongX(uiFacing);
 	uiFace = (uint8)(((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1);
 	if (mcPaintings.Find(psWear, &sPainted))
 	{
@@ -299,7 +299,7 @@ SPersonPicture* CPeoplePictures::DrawThing(EPersonThing eThing, uint8 uiFacing)
 	sPlace.iX = 0;
 	sPlace.iY = 0;
 	sPlace.iNear = 0;
-	DrawThingAt(psPicture, eThing, (uint8)(((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1), sPlace, (uiFacing == CS_South) || (uiFacing == CS_North));
+	DrawThingAt(psPicture, eThing, (uint8)(((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1), sPlace, !IsAlongX(uiFacing));
 	DrawOutline(psPicture);
 	return psPicture;
 }
@@ -487,7 +487,7 @@ void CPeoplePictures::DrawSmoke(SPersonPicture* psDest, uint8 uiSmoke, uint8 uiF
 	{
 		sEnd.Init(PERSON_FEET_X + aaiHands[iFace][0], PERSON_FEET_Y + aaiHands[iFace][1]);
 	}
-	if ((uiFacing == CS_South) || (uiFacing == CS_North))
+	if (!IsAlongX(uiFacing))
 	{
 		sEnd.x = 2 * PERSON_FEET_X - 1 - sEnd.x;
 		iBack = -iBack;

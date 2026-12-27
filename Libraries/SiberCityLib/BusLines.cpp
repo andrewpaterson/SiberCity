@@ -148,11 +148,7 @@ int32 CBusLines::GetSideTo(uint16 uiNode, uint16 uiNext)
 
 	psNode = mpcRoads->GetNode(uiNode);
 	psNext = mpcRoads->GetNode(uiNext);
-	if (psNode->uiX == psNext->uiX)
-	{
-		return (psNext->uiY < psNode->uiY) ? CS_North : CS_South;
-	}
-	return (psNext->uiX > psNode->uiX) ? CS_East : CS_West;
+	return ::GetSideTo(SInt32Vec2(psNode->uiX, psNode->uiY), SInt32Vec2(psNext->uiX, psNext->uiY));
 }
 
 
@@ -243,7 +239,7 @@ void CBusLines::FindFrom(uint16 uiStart)
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			uiEdge = GetDrivable(uiNode, iSide);
-			if ((uiEdge == CITY_NONE) || ((iFrom != CS_Max) && (iSide == ((iFrom + 2) & 3))))
+			if ((uiEdge == CITY_NONE) || ((iFrom != CS_Max) && (iSide == GetOppositeSide(iFrom))))
 			{
 				continue;
 			}
@@ -639,7 +635,7 @@ bool CBusLines::IsAtStop(SInt32Vec2 sCell)
 	{
 		psStop = masStops.Get(ui);
 		sStep = GetSideStep((ECitySide)psStop->uiSide);
-		sKerb = GetSideStep((ECitySide)((psStop->uiSide + 1) & 3));
+		sKerb = GetSideStep(GetSideAfter(psStop->uiSide));
 		iBack = (psStop->uiX - sCell.x) * sStep.x + (psStop->uiY - sCell.y) * sStep.y;
 		iOut = (sCell.x - psStop->uiX) * sKerb.x + (sCell.y - psStop->uiY) * sKerb.y;
 		if (((iOut == 0) && (iBack >= -1) && (iBack <= 0)) || ((iOut == 1) && (iBack >= -1) && (iBack <= 3)))

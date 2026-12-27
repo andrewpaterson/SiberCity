@@ -423,7 +423,7 @@ void MakePitchedRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern, con
 				}
 				if ((psFeatures->uiInside & (1 << iSide)) != 0)
 				{
-					iTop = Lesser(iTop, 2 + Greater(iFrom, GetFromSide(x, y, (ECitySide)((iSide + 1) & 3))) * 3 / 4);
+					iTop = Lesser(iTop, 2 + Greater(iFrom, GetFromSide(x, y, GetSideAfter(iSide))) * 3 / 4);
 				}
 			}
 			if (psFeatures->uiThing != RT_Sheet)

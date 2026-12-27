@@ -299,7 +299,7 @@ void CCityBehaviour::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8
 		iFar = Lesser(Lesser(sHabit.iInto, sHabit.iTicks - sHabit.iInto) * STEP_PACE, iMost);
 		break;
 	default:
-		sStep = GetSideStep((ECitySide)((psDest->uiFacing + 1) & (CS_Max - 1)));
+		sStep = GetSideStep(GetSideAfter(psDest->uiFacing));
 		iMost = SHIFT_FAR;
 		iFar = Lesser(Lesser(sHabit.iInto, sHabit.iTicks - sHabit.iInto) * SHIFT_PACE, iMost);
 		break;

@@ -299,7 +299,7 @@ void CPropPictures::ColourProp(uint16 uiProp)
 		if (uiProp == GetOtherHalf(GetVehicleProp(0, TAXI_COLOUR)))
 		{
 			//Its end is to the side it's turned to.
-			sForward = GetSideStep((ECitySide)((uiTurn + 2) & 3));
+			sForward = GetSideStep(GetOppositeSide(uiTurn));
 			sFine.Init(PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].x + sForward.x * TAXI_SIGN_PLACE, PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].y + sForward.y * TAXI_SIGN_PLACE, 0);
 			sFoot = GetFineScreenPlace(sFine);
 			sFoot.Init(sFoot.x - psPicture->sCorner.x, sFoot.y - TAXI_ROOF - psPicture->sCorner.y);
@@ -440,11 +440,11 @@ int32 CPropPictures::GetParts(size uiThing, uint8 uiTurn, SPropPicture** apsPart
 		return 1;
 	}
 
-	sStep = GetSideStep((ECitySide)((uiTurn + 2) & 3));
+	sStep = GetSideStep(GetOppositeSide(uiTurn));
 	iFirst = (sStep.x + sStep.y > 0) ? 0 : 1;
 	apsParts[iFirst] = Get(Find(psThing->uiProp, uiTurn));
 	asPlaces[iFirst] = apsParts[iFirst]->sCorner;
-	psBehind = Get(Find(psThing->uiBehind, (uiTurn + 2) & 3));
+	psBehind = Get(Find(psThing->uiBehind, (uint8)GetOppositeSide(uiTurn)));
 	sFine.Init(sStep.x * PATTERN_SIZE, sStep.y * PATTERN_SIZE, 0);
 	apsParts[1 - iFirst] = psBehind;
 	asPlaces[1 - iFirst] = GetFineScreenPlace(sFine);

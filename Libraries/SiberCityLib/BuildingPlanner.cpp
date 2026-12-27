@@ -19,8 +19,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
-#include "BuildingBuilder.h"
 #include "BuildingPlanner.h"
+#include "CityChance.h"
+#include "LotPlans.h"
 
 
 #define LOOK_NEAR		3		//Game cells, an alley's width.
@@ -61,6 +62,30 @@ const SBuildingKind	gasBuildingKinds[BK_Max] =
 	{"a row of houses",			10,		8,		{0, 0, 0,				0, 0, 0, 0, 90,		0, 0, 0,	0, 0, 0,	0}},
 	{"shacks",					6,		6,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0}},
 };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Moves a side of the rectangle in, if what's left is wide enough.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MoveSideIn(CInt32Rect* pcRect, ECitySide eSide, int32 iCells)
+{
+	int32	iWide;
+
+	iWide = !IsAlongX(eSide) ? pcRect->GetHeight() : pcRect->GetWidth();
+	if (iWide - iCells < BUILDING_NARROWEST)
+	{
+		return;
+	}
+	switch (eSide)
+	{
+	case CS_North:	pcRect->msTopLeft.y += iCells;		break;
+	case CS_East:	pcRect->msBottomRight.x -= iCells;	break;
+	case CS_South:	pcRect->msBottomRight.y -= iCells;	break;
+	default:		pcRect->msTopLeft.x += iCells;		break;
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -123,10 +148,10 @@ void CBuildingPlanner::Plan(size uiLot)
 	}
 
 	mcRandom.Init((uint32)(mpsLot->cRect.GetLeft() * 0x10001 + mpsLot->cRect.GetTop() * 769 + 5));
-	bAlongX = (mpsLot->eFront == CS_North) || (mpsLot->eFront == CS_South);
-	miLength = bAlongX ? mpsLot->cRect.GetWidth() : mpsLot->cRect.GetHeight();
-	miDepth = bAlongX ? mpsLot->cRect.GetHeight() : mpsLot->cRect.GetWidth();
-	mbStreetBehind = (mpsLot->eFront == CS_North) || (mpsLot->eFront == CS_West);
+	bAlongX = !IsAlongX(mpsLot->eFront);
+	miLength = GetLength(&mpsLot->cRect, bAlongX);
+	miDepth = GetBreadth(&mpsLot->cRect, bAlongX);
+	mbStreetBehind = !IsSeenSide(mpsLot->eFront);
 	miStoreysMost = mbStreetBehind ? LOW_STOREYS_FRONT : LOW_STOREYS;
 	muiStyle = gasLotPlans[mpsLot->eUse].auiStyles[GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), 1) & 3];
 

@@ -19,7 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
-#include "BuildingBuilder.h"
+#include "CityChance.h"
 #include "CityTraffic.h"
 #include "GroundMaker.h"
 #include "LineBuilder.h"
@@ -132,24 +132,22 @@ void CLineFittings::MoorAll(SLayoutLot* psLot, bool bDocks)
 	int32		iPick;
 
 	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
-	iLength = bAlongX ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
-	iWidth = bAlongX ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
+	iLength = GetLength(&psLot->cRect, bAlongX);
+	iWidth = GetBreadth(&psLot->cRect, bAlongX);
 	iEvery = bDocks ? DOCK_BARGE_EVERY : BARGE_EVERY;
 	for (iSide = 0; iSide < 2; iSide++)
 	{
 		iAcross = (iSide == 0) ? 0 : iWidth - BARGE_PIECE;
 		for (iAlong = 1; iAlong < iLength; iAlong += iEvery)
 		{
-			sCell.x = psLot->cRect.GetLeft() + (bAlongX ? iAlong : iAcross);
-			sCell.y = psLot->cRect.GetTop() + (bAlongX ? iAcross : iAlong);
+			sCell = GetCellAlong(&psLot->cRect, bAlongX, iAlong, iAcross);
 			iPick = GetChance(sCell.x, sCell.y, LINE_CHANCES);
 			if (iPick >= (bDocks ? 80 : 34))
 			{
 				continue;
 			}
-			sCell.x += bAlongX ? iPick % 3 : 0;
-			sCell.y += bAlongX ? 0 : iPick % 3;
-			eBow = bAlongX ? CS_East : CS_South;
+			sCell += GetPlaceAlong(bAlongX, iPick % 3, 0);
+			eBow = GetSideOn(bAlongX, false);
 			eBow = (GetChance(sCell.x, sCell.y, LINE_CHANCES + 1) < 50) ? GetOppositeSide(eBow) : eBow;
 			iPick = GetChance(sCell.x, sCell.y, LINE_CHANCES + 2);
 			for (iHolds = 1 + iPick % BARGE_HOLDS_MOST; (iHolds > 0) && !Moor(sCell, eBow, iHolds, (uint16)((iPick < 45) ? PR_BargeHold : (((iPick < 72) || bDocks) ? PR_BargeScrap : PR_HouseboatCabin))); iHolds--)
@@ -179,9 +177,9 @@ bool CLineFittings::Moor(SInt32Vec2 sCell, ECitySide eBow, int32 iHolds, uint16 
 	int32		y;
 
 	iPieces = iHolds + 2;
-	bAlongX = (eBow == CS_East) || (eBow == CS_West);
+	bAlongX = IsAlongX(eBow);
 	bFirstIsStern = (eBow == CS_East) || (eBow == CS_South);
-	uiTurn = (uint8)((eBow + 3) & 3);
+	uiTurn = (uint8)GetSideBefore(eBow);
 	for (y = 0; y < (bAlongX ? 1 : iPieces) * BARGE_PIECE; y++)
 	{
 		for (x = 0; x < (bAlongX ? iPieces : 1) * BARGE_PIECE; x++)
@@ -195,7 +193,7 @@ bool CLineFittings::Moor(SInt32Vec2 sCell, ECitySide eBow, int32 iHolds, uint16 
 
 	for (i = 0; i < iPieces; i++)
 	{
-		sPiece.Init(sCell.x + (bAlongX ? i * BARGE_PIECE : 0), sCell.y + (bAlongX ? 0 : i * BARGE_PIECE));
+		sPiece = sCell + GetPlaceAlong(bAlongX, i * BARGE_PIECE, 0);
 		uiProp = uiHold;
 		if ((i == 0) || (i == iPieces - 1))
 		{
@@ -234,17 +232,16 @@ void CLineFittings::PutLockGate(SLayoutLot* psLot)
 	int32		iAcross;
 
 	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
-	iLength = bAlongX ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
-	iWidth = bAlongX ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
+	iLength = GetLength(&psLot->cRect, bAlongX);
+	iWidth = GetBreadth(&psLot->cRect, bAlongX);
 	if ((GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), LINE_CHANCES + 20) >= 18) || (iLength < 12) || (iWidth & 1))
 	{
 		return;
 	}
 	for (iAcross = 0; iAcross < iWidth; iAcross += 2)
 	{
-		sCell.x = psLot->cRect.GetLeft() + (bAlongX ? iLength / 2 : iAcross);
-		sCell.y = psLot->cRect.GetTop() + (bAlongX ? iAcross : iLength / 2);
-		mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_LockGate, bAlongX ? (uint8)CS_West : (uint8)CS_North);
+		sCell = GetCellAlong(&psLot->cRect, bAlongX, iLength / 2, iAcross);
+		mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_LockGate, (uint8)GetSideOn(bAlongX, true));
 	}
 }
 
@@ -265,14 +262,13 @@ void CLineFittings::PutBoats(SLayoutLot* psLot)
 	int32		iPick;
 
 	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
-	iLength = bAlongX ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
-	iWidth = bAlongX ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
+	iLength = GetLength(&psLot->cRect, bAlongX);
+	iWidth = GetBreadth(&psLot->cRect, bAlongX);
 	for (iSide = 0; iSide < 2; iSide++)
 	{
 		for (iAlong = 1; iAlong < iLength - 1; iAlong += BOAT_EVERY)
 		{
-			sCell.x = psLot->cRect.GetLeft() + (bAlongX ? iAlong : iSide * (iWidth - 1));
-			sCell.y = psLot->cRect.GetTop() + (bAlongX ? iSide * (iWidth - 1) : iAlong);
+			sCell = GetCellAlong(&psLot->cRect, bAlongX, iAlong, iSide * (iWidth - 1));
 			iPick = GetChance(sCell.x, sCell.y, LINE_CHANCES + 21);
 			if (iPick < 38)
 			{
@@ -369,7 +365,7 @@ void CLineFittings::PutCranes(void)
 				if ((mpcLayout->GetGround(x + sStep.x * -1, y + sStep.y * -1) == CG_Alley) && (mpcLayout->GetGround(x + Absolute(sStep.y), y + Absolute(sStep.x)) == CG_Alley) &&
 					IsCanalWater(mpcLayout, x + sStep.x + Absolute(sStep.y), y + sStep.y + Absolute(sStep.x), &bDocks))
 				{
-					mcPlacer.PutThing(x - Absolute(sStep.x), y - Absolute(sStep.y), mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, PR_DockCrane, (uint8)((iSide + 3) & 3));
+					mcPlacer.PutThing(x - Absolute(sStep.x), y - Absolute(sStep.y), mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, PR_DockCrane, (uint8)GetSideBefore(iSide));
 				}
 			}
 		}
@@ -417,17 +413,16 @@ void CLineFittings::ParkUnder(SLayoutLot* psLot, bool bAlongX)
 	{
 		return;
 	}
-	iLength = bAlongX ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
-	iWidth = bAlongX ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
+	iLength = GetLength(&psLot->cRect, bAlongX);
+	iWidth = GetBreadth(&psLot->cRect, bAlongX);
 	for (iEdge = 0; iEdge < 2; iEdge++)
 	{
-		eOut = bAlongX ? ((iEdge == 0) ? CS_North : CS_South) : ((iEdge == 0) ? CS_West : CS_East);
+		eOut = GetSideOver(bAlongX, iEdge != 0);
 		sStep = GetSideStep(eOut);
 		iAcross = (iEdge == 0) ? 0 : iWidth - 1;
 		for (iAlong = 1; iAlong < iLength - 1; iAlong += PARKED_EVERY)
 		{
-			sNose.x = psLot->cRect.GetLeft() + (bAlongX ? iAlong : iAcross);
-			sNose.y = psLot->cRect.GetTop() + (bAlongX ? iAcross : iAlong);
+			sNose = GetCellAlong(&psLot->cRect, bAlongX, iAlong, iAcross);
 			if ((GetChance(sNose.x, sNose.y, LINE_CHANCES + 11) < 62) && IsClear(sNose.x, sNose.y, uiLot) && IsClear(sNose.x - sStep.x, sNose.y - sStep.y, uiLot))
 			{
 				uiKind = auiKinds[GetChance(sNose.x, sNose.y, LINE_CHANCES + 12) % sizeof(auiKinds)];
@@ -459,12 +454,12 @@ void CLineFittings::FitStation(SLayoutStation* psStation)
 	int32				i;
 
 	bAlongX = mpcLayout->GetLines()->Get(psStation->uiLine)->bAlongX;
-	iLength = bAlongX ? psStation->cRect.GetWidth() : psStation->cRect.GetHeight();
+	iLength = GetLength(&psStation->cRect, bAlongX);
 	iHeight = GROUND_LOWEST + gasLineKinds[LK_Railway].iHeight + PLATFORM_Z;
 	iThings = sizeof(auiThings) / sizeof(uint16);
 	for (i = 0; i < 2; i++)
 	{
-		eBack = bAlongX ? ((i == 0) ? CS_North : CS_South) : ((i == 0) ? CS_West : CS_East);
+		eBack = GetSideOver(bAlongX, i != 0);
 		for (iThing = 0; iThing < iThings; iThing++)
 		{
 			iAlong = (iThing + 1) * iLength / (iThings + 1);
@@ -493,8 +488,7 @@ bool CLineFittings::PutOnLine(SLayoutLine* psLine, int32 iAcross, int32 iAlong, 
 	SInt32Vec2	sCell;
 
 	iAcross += LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0);
-	sCell.x = psLine->cRect.GetLeft() + (psLine->bAlongX ? iAlong : iAcross);
-	sCell.y = psLine->cRect.GetTop() + (psLine->bAlongX ? iAcross : iAlong);
+	sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iAcross);
 	return mcPlacer.PutThing(sCell.x, sCell.y, GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight + iUp, uiProp, uiTurn);
 }
 
@@ -519,7 +513,7 @@ void CLineFittings::FitRailway(SLayoutLine* psLine)
 	{
 		return;
 	}
-	iLength = psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight();
+	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
 	iWidth = gasLineKinds[LK_Railway].iWidth - 2 * LINE_LANE_WIDTH;
 	for (iAlong = SIGNAL_EVERY / 2; iAlong < iLength; iAlong += SIGNAL_EVERY)
 	{
@@ -527,13 +521,13 @@ void CLineFittings::FitRailway(SLayoutLine* psLine)
 		for (ui = 0; ui < mpcLayout->GetStations()->NumElements(); ui++)
 		{
 			psStation = mpcLayout->GetStations()->Get(ui);
-			iFirst = psLine->bAlongX ? psStation->cRect.GetLeft() - psLine->cRect.GetLeft() : psStation->cRect.GetTop() - psLine->cRect.GetTop();
+			iFirst = GetStart(&psStation->cRect, psLine->bAlongX) - GetStart(&psLine->cRect, psLine->bAlongX);
 			bStation = bStation || ((mpcLayout->GetLines()->Get(psStation->uiLine) == psLine) && (iAlong >= iFirst - 1) && (iAlong <= iFirst + PLATFORM_LENGTH));
 		}
 		if (!bStation)
 		{
-			PutOnLine(psLine, 0, iAlong, SIGNAL_FOOT, PR_RailSignal, psLine->bAlongX ? (uint8)CS_North : (uint8)CS_West);
-			PutOnLine(psLine, iWidth - 1, iAlong, SIGNAL_FOOT, PR_RailSignal, psLine->bAlongX ? (uint8)CS_South : (uint8)CS_East);
+			PutOnLine(psLine, 0, iAlong, SIGNAL_FOOT, PR_RailSignal, (uint8)GetSideOver(psLine->bAlongX, false));
+			PutOnLine(psLine, iWidth - 1, iAlong, SIGNAL_FOOT, PR_RailSignal, (uint8)GetSideOver(psLine->bAlongX, true));
 		}
 	}
 }
@@ -555,7 +549,7 @@ void CLineFittings::FitMotorway(SLayoutLine* psLine)
 	{
 		return;
 	}
-	iLength = psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight();
+	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
 	iWidth = gasLineKinds[LK_Motorway].iWidth - 2 * (LINE_LANE_WIDTH + SLIP_WIDTH);
 	for (iAlong = GANTRY_EVERY / 2; iAlong < iLength; iAlong += GANTRY_EVERY)
 	{
@@ -564,7 +558,7 @@ void CLineFittings::FitMotorway(SLayoutLine* psLine)
 	for (iAlong = PHONE_EVERY / 3; iAlong < iLength; iAlong += PHONE_EVERY)
 	{
 		iSide = (iAlong / PHONE_EVERY) & 1;
-		PutOnLine(psLine, iSide * (iWidth - 1), iAlong, PROP_FOOT, PR_EmergencyPhone, (uint8)(psLine->bAlongX ? (iSide ? CS_South : CS_North) : (iSide ? CS_East : CS_West)));
+		PutOnLine(psLine, iSide * (iWidth - 1), iAlong, PROP_FOOT, PR_EmergencyPhone, (uint8)(GetSideOver(psLine->bAlongX, iSide != 0)));
 	}
 }
 
@@ -612,18 +606,17 @@ void CLineFittings::LightCrossings(SLayoutLine* psLine)
 	{
 		return;
 	}
-	iLength = psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight();
+	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
 	iFirst = LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0);
 	iWidth = gasLineKinds[psLine->eKind].iWidth - 2 * iFirst;
 	for (iAlong = 0; iAlong < iLength; iAlong++)
 	{
-		sCell.x = psLine->cRect.GetLeft() + (psLine->bAlongX ? iAlong : iFirst + iWidth);
-		sCell.y = psLine->cRect.GetTop() + (psLine->bAlongX ? iFirst + iWidth : iAlong);
+		sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iFirst + iWidth);
 		if ((mpcLayout->GetGround(sCell.x, sCell.y) == CG_Arterial) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Street) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement))
 		{
 			//One colour to a road.
 			uiProp = (uint16)(PR_NeonBowlPink + NE_Tube * NEON_COLOURS + GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, (int32)psLine->eKind, LINE_CHANCES + 30) % NEON_COLOURS);
-			mcPlacer.PutThing(sCell.x, sCell.y, GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight - CROSSING_TUBE_UP, uiProp, psLine->bAlongX ? (uint8)CS_North : (uint8)CS_West);
+			mcPlacer.PutThing(sCell.x, sCell.y, GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight - CROSSING_TUBE_UP, uiProp, (uint8)GetSideOver(psLine->bAlongX, false));
 		}
 	}
 }

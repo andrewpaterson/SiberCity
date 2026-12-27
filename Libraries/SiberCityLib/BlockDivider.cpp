@@ -87,10 +87,10 @@ void CBlockDivider::Divide(uint16 uiBlock, int32 iAlleyDepth)
 	muiBlock = uiBlock;
 	mcBlock = psBlock->cRect;
 	mbAlongX = mcBlock.GetWidth() >= mcBlock.GetHeight();
-	iLength = mbAlongX ? mcBlock.GetWidth() : mcBlock.GetHeight();
-	iDepth = mbAlongX ? mcBlock.GetHeight() : mcBlock.GetWidth();
-	bLowRoad = (mbAlongX ? mcBlock.GetTop() : mcBlock.GetLeft()) > 0;
-	bHighRoad = mbAlongX ? (mcBlock.GetBottom() < mpcLayout->GetDepth()) : (mcBlock.GetRight() < mpcLayout->GetWidth());
+	iLength = GetLength(&mcBlock, mbAlongX);
+	iDepth = GetBreadth(&mcBlock, mbAlongX);
+	bLowRoad = GetStart(&mcBlock, !mbAlongX) > 0;
+	bHighRoad = GetEnd(&mcBlock, !mbAlongX) < (mbAlongX ? mpcLayout->GetDepth() : mpcLayout->GetWidth());
 	if ((iDepth < iAlleyDepth) && !psBlock->bEdge)
 	{
 		DivideTwoRows(iLength, iDepth);

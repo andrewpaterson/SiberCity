@@ -109,28 +109,6 @@ bool IsCarriageway(ECityGround eGround)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One cell out of a cell by that side.
-//
-//////////////////////////////////////////////////////////////////////////
-SInt32Vec2 GetSideStep(ECitySide eSide)
-{
-	SInt32Vec2	sStep;
-
-	sStep.Init(0, 0);
-	switch (eSide)
-	{
-	case CS_North:	sStep.y = -1;	break;
-	case CS_East:	sStep.x = 1;	break;
-	case CS_South:	sStep.y = 1;	break;
-	case CS_West:	sStep.x = -1;	break;
-	default:		break;
-	}
-	return sStep;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The length of the first of iPieces that iLength is cut into, with
 // iGap between one and the next: at random, but within the limits and
 // leaving the others a length that is within theirs.  Where no such
@@ -294,12 +272,12 @@ void CCityLayout::StampPavement(uint16 uiRoad)
 
 	psRoad = masRoads.Get(uiRoad);
 	iPavement = gasRoadKinds[psRoad->eKind].iPavement;
-	iWidth = psRoad->bAlongX ? psRoad->cRect.GetHeight() : psRoad->cRect.GetWidth();
+	iWidth = GetBreadth(&psRoad->cRect, psRoad->bAlongX);
 	for (y = psRoad->cRect.GetTop(); y < psRoad->cRect.GetBottom(); y++)
 	{
 		for (x = psRoad->cRect.GetLeft(); x < psRoad->cRect.GetRight(); x++)
 		{
-			iAcross = psRoad->bAlongX ? (y - psRoad->cRect.GetTop()) : (x - psRoad->cRect.GetLeft());
+			iAcross = GetAcross(&psRoad->cRect, psRoad->bAlongX, x, y);
 			psCell = GetCell(x, y);
 			if (((iAcross < iPavement) || (iAcross >= iWidth - iPavement)) && (psCell->uiGround == CG_Lot))
 			{
@@ -496,7 +474,7 @@ uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
 		case CS_South:	y = pcRect->GetBottom();	break;
 		case CS_West:	x = pcRect->GetLeft() - 1;	break;
 		}
-		iLength = ((iSide == CS_North) || (iSide == CS_South)) ? pcRect->GetWidth() : pcRect->GetHeight();
+		iLength = !IsAlongX(iSide) ? pcRect->GetWidth() : pcRect->GetHeight();
 
 		psCell = GetCell(x, y);
 		eRoad = ((psCell != NULL) && (psCell->uiRoad != CITY_NONE)) ? masRoads.Get(psCell->uiRoad)->eKind : CG_Max;

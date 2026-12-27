@@ -845,7 +845,7 @@ void CCityWalkers::FaceTo(SCityWalker* psWalker, SInt32Vec3 sPlace)
 	{
 		return;
 	}
-	if ((psWalker->uiFacing == CS_East) || (psWalker->uiFacing == CS_West))
+	if (IsAlongX(psWalker->uiFacing))
 	{
 		bAlongX = abs(iX) * FACE_KEPT >= abs(iY) * (FACE_KEPT - 1);
 	}
@@ -853,7 +853,7 @@ void CCityWalkers::FaceTo(SCityWalker* psWalker, SInt32Vec3 sPlace)
 	{
 		bAlongX = abs(iX) * (FACE_KEPT - 1) > abs(iY) * FACE_KEPT;
 	}
-	psWalker->uiFacing = (uint8)(bAlongX ? ((iX >= 0) ? CS_East : CS_West) : ((iY >= 0) ? CS_South : CS_North));
+	psWalker->uiFacing = (uint8)GetSideOn(bAlongX, (bAlongX ? iX : iY) < 0);
 }
 
 
@@ -1594,7 +1594,7 @@ SInt32Vec2 CCityWalkers::GetAside(SCityWalker* psWith)
 {
 	SInt32Vec2	sAside;
 
-	sAside = GetSideStep((ECitySide)((psWith->uiFacing + 1) & (CS_Max - 1)));
+	sAside = GetSideStep(GetSideAfter(psWith->uiFacing));
 	return SInt32Vec2(psWith->sPlace.x + sAside.x * BESIDE_FAR, psWith->sPlace.y + sAside.y * BESIDE_FAR);
 }
 
@@ -2731,7 +2731,7 @@ uint8 CCityWalkers::FindLook(uint16 uiWho)
 	psWalker = Get(uiWho);
 	if (IsAtStop(uiWho))
 	{
-		return (uint8)((psWalker->uiFacing + 1) & (CS_Max - 1));		//They look at the road, and what drives there keeps left.
+		return (uint8)GetSideAfter(psWalker->uiFacing);		//They look at the road, and what drives there keeps left.
 	}
 	psLift = FindLift(psWalker);
 	if (psLift == NULL)

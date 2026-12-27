@@ -22,7 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/StringHelper.h"
-#include "BuildingBuilder.h"
+#include "CityChance.h"
 #include "Guide.h"
 #include "Facades.h"
 

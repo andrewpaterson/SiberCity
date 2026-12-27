@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "CityChance.h"
 #include "GroundFittings.h"
 #include "PropBoxes.h"
 #include "StreetFittings.h"
@@ -239,7 +240,7 @@ bool CStreetFittings::PutStopNear(size uiRun, SInt32Vec2 sMiddle, bool bShelter)
 
 	eSide = (ECitySide)mpcBuses->GetRun(uiRun)->uiSide;
 	sStep = GetSideStep(eSide);
-	sLeft = GetSideStep((ECitySide)((eSide + 3) & 3));
+	sLeft = GetSideStep(GetSideBefore(eSide));
 	for (i = 0; i <= 2 * STOP_TRIES; i++)
 	{
 		iAlong = ((i % 2 == 0) ? 1 : -1) * ((i + 1) / 2);
@@ -273,7 +274,7 @@ bool CStreetFittings::CanStopAt(SInt32Vec2 sCell, ECitySide eSide)
 	ECitySide		eKerb;
 	int32			i;
 
-	eKerb = (ECitySide)((eSide + 1) & 3);
+	eKerb = GetSideAfter(eSide);
 	sStep = GetSideStep(eSide);
 	sKerb = GetSideStep(eKerb);
 	for (i = -1; i <= STOP_BUS_LONG; i++)
@@ -319,7 +320,7 @@ bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
 	bool			bWall;
 
 	sShelter.uiProp = GetPropDesign(PR_BusShelter, GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, 0, STREET_CHANCES + 50));
-	eKerb = (ECitySide)((eSide + 1) & 3);
+	eKerb = GetSideAfter(eSide);
 	sStep = GetSideStep(eSide);
 	sLeft = GetSideStep(GetOppositeSide(eKerb));
 	for (iInland = 0; mpcLayout->GetGround(sCell.x + (iInland + 1) * sLeft.x, sCell.y + (iInland + 1) * sLeft.y) == CG_Pavement; iInland++);
@@ -382,7 +383,7 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 		return;
 	}
 	eKerb = (ECitySide)i;
-	iAlong = ((eKerb == CS_North) || (eKerb == CS_South)) ? x : y;
+	iAlong = !IsAlongX(eKerb) ? x : y;
 	if ((iAlong + GetChance(iAlong / PAVEMENT_EVERY, x + y - iAlong, STREET_CHANCES) % 3) % PAVEMENT_EVERY != 0)
 	{
 		return;
@@ -494,7 +495,7 @@ bool CStreetFittings::IsEmpty(int32 x, int32 y)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CStreetFittings::IsFaceSeen(ECitySide eBack) { return (eBack == CS_North) || (eBack == CS_West); }
+bool CStreetFittings::IsFaceSeen(ECitySide eBack) { return !IsSeenSide(eBack); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -569,12 +570,12 @@ void CStreetFittings::StringWires(size uiRoad)
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
 	bFar = GetChance((int32)uiRoad, 0, STREET_CHANCES + 50) < 75;
-	iLength = psRoad->bAlongX ? psRoad->cRect.GetWidth() : psRoad->cRect.GetHeight();
+	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX);
 	iAcross = bFar ? 0 : gasRoadKinds[psRoad->eKind].iWidth - 1;
-	eKerb = psRoad->bAlongX ? (bFar ? CS_South : CS_North) : (bFar ? CS_East : CS_West);
+	eKerb = GetSideOver(psRoad->bAlongX, bFar);
 
 	//The lots beside the middle of it say what kind of street it is.
-	sPlace.Init(psRoad->cRect.GetLeft() + (psRoad->bAlongX ? iLength / 2 : iAcross), psRoad->cRect.GetTop() + (psRoad->bAlongX ? iAcross : iLength / 2));
+	sPlace = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iLength / 2, iAcross);
 	if (GetChance((int32)uiRoad, 0, STREET_CHANCES + 51) >= gaiWireChances[GetDistrict(sPlace.x - GetSideStep(eKerb).x, sPlace.y - GetSideStep(eKerb).y)])
 	{
 		return;
@@ -583,7 +584,7 @@ void CStreetFittings::StringWires(size uiRoad)
 	{
 		for (iAlong = 0; iAlong < iLength; iAlong++)
 		{
-			sPlace.Init(psRoad->cRect.GetLeft() + (psRoad->bAlongX ? iAlong : iAcross), psRoad->cRect.GetTop() + (psRoad->bAlongX ? iAcross : iAlong));
+			sPlace = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong, iAcross);
 			if (((psRoad->bAlongX ? sPlace.x : sPlace.y) + eKerb * 5) % POLE_EVERY != POLE_FIRST)
 			{
 				continue;
@@ -614,7 +615,7 @@ void CStreetFittings::StringAt(int32 x, int32 y, ECitySide eKerb)
 	int32			iHeight;
 	int32			i;
 
-	sStep = GetSideStep(((eKerb == CS_North) || (eKerb == CS_South)) ? CS_East : CS_South);
+	sStep = GetSideStep(!IsAlongX(eKerb) ? CS_East : CS_South);
 	iHeight = mpcGrid->GetGroundHeight(x, y) + PROP_FOOT;
 	for (i = 0; i <= POLE_EVERY; i++)
 	{
@@ -649,7 +650,7 @@ void CStreetFittings::PutPole(int32 x, int32 y, ECitySide eKerb)
 	bool		bBefore;
 	bool		bAfter;
 
-	sStep = GetSideStep(((eKerb == CS_North) || (eKerb == CS_South)) ? CS_East : CS_South);
+	sStep = GetSideStep(!IsAlongX(eKerb) ? CS_East : CS_South);
 	bBefore = HasWire(x - sStep.x, y - sStep.y);
 	bAfter = HasWire(x + sStep.x, y + sStep.y);
 	if (!bBefore && !bAfter)
@@ -701,14 +702,14 @@ void CStreetFittings::DigUp(size uiRoad)
 	int32			i;
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
-	iLength = (psRoad->bAlongX ? psRoad->cRect.GetWidth() : psRoad->cRect.GetHeight()) - DIG_LENGTH;
+	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX) - DIG_LENGTH;
 	if ((iLength <= 0) || (GetChance((int32)uiRoad, 0, STREET_CHANCES + 40) >= 60))
 	{
 		return;
 	}
 	for (i = 0; i < DIG_TRIES; i++)
 	{
-		eKerb = (GetChance((int32)uiRoad, i, STREET_CHANCES + 41) < 50) ? (psRoad->bAlongX ? CS_North : CS_West) : (psRoad->bAlongX ? CS_South : CS_East);
+		eKerb = (GetChance((int32)uiRoad, i, STREET_CHANCES + 41) < 50) ? GetSideOver(psRoad->bAlongX, false) : GetSideOver(psRoad->bAlongX, true);
 		if (DigAt(psRoad, (GetChance((int32)uiRoad, i, STREET_CHANCES + 42) * 100 + GetChance((int32)uiRoad, i, STREET_CHANCES + 43)) % iLength, eKerb))
 		{
 			return;
@@ -743,13 +744,13 @@ bool CStreetFittings::DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb)
 	iAcross = ((eKerb == CS_North) || (eKerb == CS_West)) ? iFirst : gasRoadKinds[psRoad->eKind].iWidth - 1 - iFirst;
 	for (i = 0; i < DIG_LENGTH; i++)
 	{
-		asPlaces[i].Init(psRoad->cRect.GetLeft() + (psRoad->bAlongX ? iAlong + i : iAcross), psRoad->cRect.GetTop() + (psRoad->bAlongX ? iAcross : iAlong + i));
+		asPlaces[i] = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong + i, iAcross);
 		if (!mpcStreets->IsParking(asPlaces[i].x, asPlaces[i].y, eKerb) || !IsFree(asPlaces[i].x, asPlaces[i].y) || (mpcGrid->GetGroundHeight(asPlaces[i].x, asPlaces[i].y) != mpcGrid->GetGroundHeight(asPlaces[0].x, asPlaces[0].y)))
 		{
 			return false;
 		}
 	}
-	uiTurn = psRoad->bAlongX ? CS_West : CS_North;
+	uiTurn = GetSideOn(psRoad->bAlongX, true);
 	puiWorks = aauiWorks[GetChance(asPlaces[0].x, asPlaces[0].y, STREET_CHANCES + 44) % (sizeof(aauiWorks) / sizeof(aauiWorks[0]))];
 	for (i = 0; i < DIG_LENGTH; i++)
 	{

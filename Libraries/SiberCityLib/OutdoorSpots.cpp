@@ -20,7 +20,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
-#include "BuildingBuilder.h"
 #include "OutdoorSpots.h"
 
 
@@ -113,7 +112,7 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 
 	sSize = mpcGrid->GetPropTable()->Get(psKind->uiProp)->asSizes[uiTurn];
 	eBack = psKind->bFacesTurn ? GetOppositeSide((ECitySide)uiTurn) : (ECitySide)uiTurn;
-	iDeep = ((uiTurn == CS_North) || (uiTurn == CS_South)) ? sSize.y : sSize.x;
+	iDeep = !IsAlongX(uiTurn) ? sSize.y : sSize.x;
 	sSpot.uiOffer = ITEM_NONE;
 	sSpot.uiRoom = CITY_NONE;
 	sSpot.uiProp = psKind->uiProp;

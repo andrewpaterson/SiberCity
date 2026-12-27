@@ -135,8 +135,8 @@ void CRoadGraph::AddMeetings(uint16 uiRoad, CArrayTemplate<int32>* paiAlong)
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
 	pcRect = &psRoad->cRect;
-	iFrom = psRoad->bAlongX ? pcRect->GetLeft() : pcRect->GetTop();
-	iTo = psRoad->bAlongX ? pcRect->GetRight() : pcRect->GetBottom();
+	iFrom = GetStart(pcRect, psRoad->bAlongX);
+	iTo = GetEnd(pcRect, psRoad->bAlongX);
 	bStart = false;
 	bEnd = false;
 	for (ui = 0; ui < mpcLayout->GetRoads()->NumElements(); ui++)
@@ -150,9 +150,9 @@ void CRoadGraph::AddMeetings(uint16 uiRoad, CArrayTemplate<int32>* paiAlong)
 			continue;	//Along it, apart from it, or only corner to corner.
 		}
 
-		iMiddle = psRoad->bAlongX ? (pcOther->GetLeft() + pcOther->GetRight()) / 2 : (pcOther->GetTop() + pcOther->GetBottom()) / 2;
-		bStart = bStart || ((psRoad->bAlongX ? pcOther->GetLeft() : pcOther->GetTop()) <= iFrom);
-		bEnd = bEnd || ((psRoad->bAlongX ? pcOther->GetRight() : pcOther->GetBottom()) >= iTo);
+		iMiddle = (GetStart(pcOther, psRoad->bAlongX) + GetEnd(pcOther, psRoad->bAlongX)) / 2;
+		bStart = bStart || (GetStart(pcOther, psRoad->bAlongX) <= iFrom);
+		bEnd = bEnd || (GetEnd(pcOther, psRoad->bAlongX) >= iTo);
 		for (uiAt = 0; (uiAt < paiAlong->NumElements()) && (*paiAlong->Get(uiAt) < iMiddle); uiAt++)
 		{
 		}
@@ -191,8 +191,8 @@ void CRoadGraph::AddRoad(uint16 uiRoad)
 	int32					y;
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
-	iMiddle = psRoad->bAlongX ? (psRoad->cRect.GetTop() + psRoad->cRect.GetBottom()) / 2 : (psRoad->cRect.GetLeft() + psRoad->cRect.GetRight()) / 2;
-	iSide = psRoad->bAlongX ? CS_East : CS_South;
+	iMiddle = (GetStart(&psRoad->cRect, !psRoad->bAlongX) + GetEnd(&psRoad->cRect, !psRoad->bAlongX)) / 2;
+	iSide = GetSideOn(psRoad->bAlongX, false);
 	aiAlong.Init();
 	AddMeetings(uiRoad, &aiAlong);
 
@@ -207,8 +207,8 @@ void CRoadGraph::AddRoad(uint16 uiRoad)
 		psNode->uiFlags |= ((*aiAlong.Get(ui) == 0) || (*aiAlong.Get(ui) == (psRoad->bAlongX ? mpcLayout->GetWidth() : mpcLayout->GetDepth()) - 1)) ? CITY_NODE_WAY_OUT : 0;
 		if (ui > 0)
 		{
-			mbGood = mbGood && (psNode->auiEdges[(iSide + 2) & 3] == CITY_NONE) && (masNodes.Get(uiLast)->auiEdges[iSide] == CITY_NONE);
-			psNode->auiEdges[(iSide + 2) & 3] = (uint16)masEdges.NumElements();
+			mbGood = mbGood && (psNode->auiEdges[GetOppositeSide(iSide)] == CITY_NONE) && (masNodes.Get(uiLast)->auiEdges[iSide] == CITY_NONE);
+			psNode->auiEdges[GetOppositeSide(iSide)] = (uint16)masEdges.NumElements();
 			masNodes.Get(uiLast)->auiEdges[iSide] = (uint16)masEdges.NumElements();
 
 			psEdge = masEdges.Add();

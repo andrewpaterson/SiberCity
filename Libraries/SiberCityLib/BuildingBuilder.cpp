@@ -19,8 +19,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
-#include "BaseLib/PointerRemapper.h"
 #include "BuildingBuilder.h"
+#include "LotPlans.h"
+#include "CityChance.h"
 #include "OpenGround.h"
 #include "LineBuilder.h"
 #include "PropPlacer.h"
@@ -38,120 +39,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOOR_HIGHEST		9	//and above it with them.
 #define DOOR_STEPS			1000	//More than any wall is long, so a door goes where it needs none if there's anywhere.
 #define DOOR_CUT_OFF		2000
-
-
-const SLotPlan	gasLotPlans[] =
-{
-	//Styles.		Front, side, back yards.	Fence.	Podium.	Front.		Indoors.						Roof.
-	{{0, 0, 0, 0},	0, 0, 0,	YK_Earth,		false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Vacant.
-	{{0, 0, 0, 0},	0, 0, 0,	YK_Grass,		false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Park.
-	{{0, 0, 0, 0},	0, 0, 0,	YK_Tarmac,		false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Car park.
-	{{0, 1, 0, 1},	0, 0, 0,	YK_Slab,		false,	2,		WO_Window,	{IT_Desk, IT_Desk},				RT_AirConditioner},		//Offices.
-	{{7, 7, 0, 7},	1, 0, 2,	YK_Slab,		true,	0,		WO_Window,	{IT_Mainframe, IT_TapeDrive},	RT_AirConditioner},		//Data hall.
-	{{0, 5, 5, 2},	0, 0, 0,	YK_Slab,		false,	2,		WO_Shop,	{IT_Bunk, IT_Shelf},			RT_Vent},				//Hotel.
-	{{2, 5, 0, 3},	0, 0, 0,	YK_Slab,		false,	0,		WO_Shop,	{IT_Shelf, IT_Crate},			RT_Vent},				//Shops.
-	{{2, 3, 4, 4},	0, 0, 0,	YK_Grass,		false,	1,		WO_Window,	{IT_Bunk, IT_Shelf},			RT_Vent},				//Apartments.
-	{{2, 4, 2, 4},	3, 1, 0,	YK_Slab,		true,	0,		WO_Window,	{IT_Desk, IT_Bench},			RT_Vent},				//School.
-	{{5, 5, 5, 5},	2, 0, 0,	YK_Tarmac,		false,	0,		WO_Window,	{IT_Bunk, IT_Desk},				RT_Vent},				//Clinic.
-	{{0, 0, 0, 0},	0, 0, 3,	YK_Tarmac,		true,	0,		WO_Window,	{IT_Desk, IT_Bench},			RT_Dish},				//Police.
-	{{6, 3, 6, 6},	3, 1, 0,	YK_Slab,		true,	0,		WO_Shutter,	{IT_Machine, IT_Crate},			RT_Skylight},			//Factory.
-	{{6, 4, 6, 4},	3, 0, 0,	YK_Slab,		true,	0,		WO_Shutter,	{IT_Crate, IT_Shelf},			RT_Skylight},			//Warehouse.
-	{{7, 7, 7, 7},	2, 2, 2,	YK_Gravel,		true,	0,		WO_Shutter,	{IT_Machine, IT_Machine},		RT_Vent},				//Power station.
-	{{0, 0, 0, 0},	0, 0, 0,	YK_Slab,		false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Yard.
-	{{0, 0, 0, 0},	0, 0, 0,	YK_Water,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Canal.
-	{{2, 10, 6, 11},	0, 0, 0,	YK_Slab,			false,	0,		WO_Shutter,	{IT_None, IT_None},				RT_None},				//Railway arch.
-	{{0, 0, 0, 0},	0, 0, 0,	YK_Tarmac,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Under the motorway.
-	{{0, 0, 0, 0},	0, 0, 0,	YK_Tarmac,			false,	0,		WO_Window,	{IT_None, IT_None},				RT_None},				//Slip road.
-};
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// 0 to 99, always the same for the same place and iWhat, so that anything
-// can be asked about any cell in any order.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 GetChance(int32 x, int32 y, int32 iWhat)
-{
-	uint32	ui;
-
-	ui = (uint32)x * 0x9e3779b1u ^ (uint32)y * 0x85ebca77u ^ (uint32)iWhat * 0xc2b2ae3du;
-	ui ^= ui >> 15;
-	ui *= 0x2c1b3c6du;
-	ui ^= ui >> 12;
-	ui *= 0x297a2d39u;
-	ui ^= ui >> 15;
-	return (int32)(ui % 100);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Which of uiCount weights iChance falls to, each uiStride bytes after the
-// one before it, so that they may be a field of a table's rows.  iChance may
-// be anything from 0 up.  uiCount if they're all 0.
-//
-//////////////////////////////////////////////////////////////////////////
-size PickWeighted(const int32* piWeight, size uiStride, size uiCount, int32 iChance)
-{
-	const int32*	pi;
-	size			ui;
-	int32			iAll;
-
-	iAll = 0;
-	pi = piWeight;
-	for (ui = 0; ui < uiCount; ui++)
-	{
-		iAll += *pi;
-		pi = (const int32*)RemapSinglePointer(pi, uiStride);
-	}
-	if (iAll == 0)
-	{
-		return uiCount;
-	}
-	iChance %= iAll;
-	pi = piWeight;
-	for (ui = 0; iChance >= *pi; ui++)
-	{
-		iChance -= *pi;
-		pi = (const int32*)RemapSinglePointer(pi, uiStride);
-	}
-	return ui;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-ECitySide GetOppositeSide(ECitySide eSide)
-{
-	return (ECitySide)((eSide + 2) & 3);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Moves a side of the rectangle in, if what's left is wide enough.
-//
-//////////////////////////////////////////////////////////////////////////
-void MoveSideIn(CInt32Rect* pcRect, ECitySide eSide, int32 iCells)
-{
-	int32	iWide;
-
-	iWide = ((eSide == CS_North) || (eSide == CS_South)) ? pcRect->GetHeight() : pcRect->GetWidth();
-	if (iWide - iCells < BUILDING_NARROWEST)
-	{
-		return;
-	}
-	switch (eSide)
-	{
-	case CS_North:	pcRect->msTopLeft.y += iCells;		break;
-	case CS_East:	pcRect->msBottomRight.x -= iCells;	break;
-	case CS_South:	pcRect->msBottomRight.y -= iCells;	break;
-	default:		pcRect->msTopLeft.x += iCells;		break;
-	}
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -190,7 +77,7 @@ void GetPlaceInLot(SLayoutLot* psLot, int32 x, int32 y, int32* piAlong, int32* p
 //////////////////////////////////////////////////////////////////////////
 int32 GetFrontLength(SLayoutLot* psLot)
 {
-	return ((psLot->eFront == CS_North) || (psLot->eFront == CS_South)) ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
+	return !IsAlongX(psLot->eFront) ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
 }
 
 
@@ -560,8 +447,8 @@ int32 CBuildingBuilder::GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, 
 	case CS_South:	iIn = pcTier->GetBottom() - 1 - y;		break;
 	default:		iIn = x - pcTier->GetLeft();			break;
 	}
-	iAlong = ((eSide == CS_North) || (eSide == CS_South)) ? x - pcTier->GetLeft() : y - pcTier->GetTop();
-	iWide = ((eSide == CS_North) || (eSide == CS_South)) ? pcTier->GetHeight() : pcTier->GetWidth();
+	iAlong = !IsAlongX(eSide) ? x - pcTier->GetLeft() : y - pcTier->GetTop();
+	iWide = !IsAlongX(eSide) ? pcTier->GetHeight() : pcTier->GetWidth();
 	if ((iWide < BUILDING_NARROWEST) || (iIn >= ((iWide >= STEP_TWICE_WIDTH) ? 2 : 1)))
 	{
 		return 0;
@@ -811,7 +698,7 @@ void CBuildingBuilder::Build(void)
 //////////////////////////////////////////////////////////////////////////
 uint8 CBuildingBuilder::GetLook(int32 x, int32 y, SBuildingFeatures* psFeatures)
 {
-	if (((psFeatures->uiPart != BP_Storey) && (psFeatures->uiPart != BP_Roof)) || ((psFeatures->uiWalls & ((1 << CS_East) | (1 << CS_South))) == 0))
+	if (((psFeatures->uiPart != BP_Storey) && (psFeatures->uiPart != BP_Roof)) || ((psFeatures->uiWalls & SEEN_SIDES) == 0))
 	{
 		return LOOK_NONE;
 	}
@@ -1025,8 +912,7 @@ void CBuildingBuilder::HangSigns(void)
 			{
 				continue;
 			}
-			sStep = GetSideStep((ECitySide)sFeatures.uiSide);
-			sStep.Init(x + sStep.x, y + sStep.y);
+			sStep = GetBeside(x, y, (ECitySide)sFeatures.uiSide);
 			if (!mpcLayout->IsInside(sStep.x, sStep.y))
 			{
 				continue;
@@ -1250,7 +1136,7 @@ uint8 CBuildingBuilder::GetRoomFront(int32 x, int32 y, int32 iStorey, uint8 uiWa
 	uint16	uiRoom;
 	int32	iChance;
 
-	if ((uiWalls & ((1 << CS_East) | (1 << CS_South))) == 0)
+	if ((uiWalls & SEEN_SIDES) == 0)
 	{
 		return WF_Dark;
 	}
@@ -1410,7 +1296,7 @@ uint8 CBuildingBuilder::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingF
 	int32		iColumn;
 	bool		bLit;
 
-	uiSeen = psFeatures->uiWalls & ~psFeatures->uiBlank & ((1 << CS_East) | (1 << CS_South));
+	uiSeen = psFeatures->uiWalls & ~psFeatures->uiBlank & SEEN_SIDES;
 	if (uiSeen == 0)
 	{
 		return WF_Dark;
@@ -1603,8 +1489,8 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 		for (iSide = 0; iSide < CS_Max; iSide++)
 		{
 			sStep = GetSideStep((ECitySide)iSide);
-			sNext = GetSideStep((ECitySide)((iSide + 1) & 3));
-			if (((psDest->uiWalls & ((1 << iSide) | (1 << ((iSide + 1) & 3)))) == 0) && (GetStoreys(x + sStep.x + sNext.x, y + sStep.y + sNext.y) < iStoreys))
+			sNext = GetSideStep(GetSideAfter(iSide));
+			if (((psDest->uiWalls & ((1 << iSide) | (1 << GetSideAfter(iSide)))) == 0) && (GetStoreys(x + sStep.x + sNext.x, y + sStep.y + sNext.y) < iStoreys))
 			{
 				psDest->uiInside |= 1 << iSide;
 			}
@@ -1617,7 +1503,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	iAlong -= GetFrontLength(psLot) / 2;
 	if (psDest->uiFront != 0)
 	{
-		if ((psDest->uiWalls & ((1 << CS_East) | (1 << CS_South))) != 0)
+		if ((psDest->uiWalls & SEEN_SIDES) != 0)
 		{
 			return;		//What stood here would be drawn over the wall in front of it.
 		}
@@ -1782,7 +1668,7 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 	psLot = GetLot(x, y);
 	eBack = GetOppositeSide(psLot->eFront);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
-	iDeep = ((psLot->eFront == CS_North) || (psLot->eFront == CS_South)) ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
+	iDeep = !IsAlongX(psLot->eFront) ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
 	iRow = iBack % 6;
 	if ((iRow < 2) || (iAlong < 2) || (iAlong >= GetFrontLength(psLot) - 2) || (iBack - iRow + ((iRow < 4) ? 4 : 8) > iDeep))
 	{
@@ -1795,7 +1681,7 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 	if (!bCar)
 	{
 		psDest->uiThing = YT_BayLine;
-		psDest->uiSide = (uint8)((psLot->eFront + 1) & 3);
+		psDest->uiSide = (uint8)GetSideAfter(psLot->eFront);
 	}
 	else if ((iRow == 2) || (iRow == 5))
 	{
@@ -1838,7 +1724,7 @@ uint8 CBuildingBuilder::GetFences(int32 x, int32 y)
 		{
 			continue;
 		}
-		if ((psNext != NULL) && gasLotPlans[psNext->eUse].bFence && ((iSide == CS_South) || (iSide == CS_East)))
+		if ((psNext != NULL) && gasLotPlans[psNext->eUse].bFence && IsSeenSide(iSide))
 		{
 			continue;
 		}

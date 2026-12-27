@@ -28,22 +28,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 class COpenGround;
 
 
-//How a use's lots are built on.
-struct SLotPlan
-{
-	uint8			auiStyles[4];	//One of them, by chance.
-	int32			iFrontYard;		//Game cells left open at the front, sides and back.
-	int32			iSideYard;
-	int32			iBackYard;
-	EYardKind		eYard;
-	bool			bFence;
-	int32			iPodium;		//The storeys a tower stands on that fill the lot.  0: it has no tower.
-	EWallOpening	eFront;			//The ground storey's, beside the door.
-	uint8			auiIndoor[2];	//EIndoorThing.
-	ERoofThing		eRoof;			//As well as what's on any roof.
-};
-
-
 //How the outside walls of a building's unit are laid out: columns of windows, in every so many of them one of something else,
 //and a storey at the top or the bottom that isn't like the rest.
 struct SWallLayout
@@ -148,15 +132,6 @@ protected:
 	bool			IsPost(int32 x, int32 y);
 	bool			IsNearCore(int32 x, int32 y);
 };
-
-
-int32		GetChance(int32 x, int32 y, int32 iWhat);
-size		PickWeighted(const int32* piWeight, size uiStride, size uiCount, int32 iChance);
-ECitySide	GetOppositeSide(ECitySide eSide);
-void		MoveSideIn(CInt32Rect* pcRect, ECitySide eSide, int32 iCells);
-
-
-extern const SLotPlan	gasLotPlans[];
 
 
 #endif // __BUILDING_BUILDER_H__

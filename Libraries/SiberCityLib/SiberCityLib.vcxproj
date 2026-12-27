@@ -38,6 +38,7 @@
     <ClCompile Include="ChangingPictures.cpp" />
     <ClCompile Include="CityArea.cpp" />
     <ClCompile Include="CityBehaviour.cpp" />
+    <ClCompile Include="CityChance.cpp" />
     <ClCompile Include="CityFile.cpp" />
     <ClCompile Include="CityFormat.cpp" />
     <ClCompile Include="CityGrid.cpp" />
@@ -60,6 +61,7 @@
     <ClCompile Include="CityRoadside.cpp" />
     <ClCompile Include="CityRoutes.cpp" />
     <ClCompile Include="CitySchools.cpp" />
+    <ClCompile Include="CitySides.cpp" />
     <ClCompile Include="CitySights.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
     <ClCompile Include="CityTogether.cpp" />
@@ -85,6 +87,7 @@
     <ClCompile Include="HomeTables.cpp" />
     <ClCompile Include="IndoorWays.cpp" />
     <ClCompile Include="DoorTurns.cpp" />
+    <ClCompile Include="LotPlans.cpp" />
     <ClCompile Include="SeatSteps.cpp" />
     <ClCompile Include="StandingHabits.cpp" />
     <ClCompile Include="StandingPlaces.cpp" />
@@ -155,6 +158,7 @@
     <ClInclude Include="ChangingPictures.h" />
     <ClInclude Include="CityArea.h" />
     <ClInclude Include="CityBehaviour.h" />
+    <ClInclude Include="CityChance.h" />
     <ClInclude Include="CityFile.h" />
     <ClInclude Include="CityFormat.h" />
     <ClInclude Include="CityGrid.h" />
@@ -173,6 +177,7 @@
     <ClInclude Include="CityRides.h" />
     <ClInclude Include="CityRooms.h" />
     <ClInclude Include="CityRoutes.h" />
+    <ClInclude Include="CitySides.h" />
     <ClInclude Include="CitySights.h" />
     <ClInclude Include="CitySimulation.h" />
     <ClInclude Include="CityTraffic.h" />
@@ -190,6 +195,7 @@
     <ClInclude Include="HomeTables.h" />
     <ClInclude Include="IndoorWays.h" />
     <ClInclude Include="DoorTurns.h" />
+    <ClInclude Include="LotPlans.h" />
     <ClInclude Include="SeatSteps.h" />
     <ClInclude Include="StandingHabits.h" />
     <ClInclude Include="CityTroubles.h" />

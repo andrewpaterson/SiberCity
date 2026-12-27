@@ -213,18 +213,17 @@ void CLinePlanner::AddLineBlocks(uint16 uiLine)
 	SLayoutLine		sLine;
 	SLayoutBlock*	psBlock;
 	SLayoutCell*	psCell;
+	SInt32Vec2		sCell;
 	int32			iEnd;
 	int32			iAcross;
 	int32			iWidth;
 	int32			iFrom;
 	int32			iTo;
 	int32			iDeeper;
-	int32			x;
-	int32			y;
 
 	sLine = *mpcLayout->GetLines()->Get(uiLine);
-	iFrom = sLine.bAlongX ? sLine.cRect.GetLeft() : sLine.cRect.GetTop();
-	iEnd = sLine.bAlongX ? sLine.cRect.GetRight() : sLine.cRect.GetBottom();
+	iFrom = GetStart(&sLine.cRect, sLine.bAlongX);
+	iEnd = GetEnd(&sLine.cRect, sLine.bAlongX);
 	iWidth = gasLineKinds[sLine.eKind].iWidth;
 	while (iFrom < iEnd)
 	{
@@ -236,14 +235,7 @@ void CLinePlanner::AddLineBlocks(uint16 uiLine)
 			iDeeper = ((uiLine == 0) && (iTo == iEnd)) ? DOCK_DEPTH : 0;
 			psBlock = mpcLayout->GetBlocks()->Add();
 			memset(psBlock, 0, sizeof(SLayoutBlock));
-			if (sLine.bAlongX)
-			{
-				psBlock->cRect.Init(iFrom, sLine.cRect.GetTop(), iTo, sLine.cRect.GetBottom() + iDeeper);
-			}
-			else
-			{
-				psBlock->cRect.Init(sLine.cRect.GetLeft(), iFrom, sLine.cRect.GetRight() + iDeeper, iTo);
-			}
+			InitAlong(&psBlock->cRect, sLine.bAlongX, iFrom, iTo, GetStart(&sLine.cRect, !sLine.bAlongX), GetEnd(&sLine.cRect, !sLine.bAlongX) + iDeeper);
 			psBlock->eDistrict = CD_Max;
 			psBlock->uiDistrict = CITY_NONE;
 			psBlock->bEdge = (iFrom == 0) || (iTo == (sLine.bAlongX ? mpcLayout->GetWidth() : mpcLayout->GetDepth()));
@@ -256,9 +248,8 @@ void CLinePlanner::AddLineBlocks(uint16 uiLine)
 
 		for (iAcross = 0; iAcross < iWidth; iAcross++)
 		{
-			x = sLine.cRect.GetLeft() + (sLine.bAlongX ? iFrom - sLine.cRect.GetLeft() : iAcross);
-			y = sLine.cRect.GetTop() + (sLine.bAlongX ? iAcross : iFrom - sLine.cRect.GetTop());
-			psCell = mpcLayout->GetCell(x, y);
+			sCell = GetCellAlong(&sLine.cRect, sLine.bAlongX, iFrom - GetStart(&sLine.cRect, sLine.bAlongX), iAcross);
+			psCell = mpcLayout->GetCell(sCell.x, sCell.y);
 			psCell->uiMarks |= (psCell->uiRoad != CITY_NONE) ? LAYOUT_LINE : 0;
 			psCell->uiMarks |= ((psCell->uiRoad != CITY_NONE) && (sLine.eKind == LK_Canal) && (iAcross >= QUAY_WIDTH) && (iAcross < iWidth - QUAY_WIDTH)) ? LAYOUT_WATER : 0;
 		}
@@ -302,11 +293,11 @@ void CLinePlanner::AddStations(void)
 				continue;
 			}
 			psLine = mpcLayout->GetLines()->Get(psBlock->uiLine);
-			iLength = psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight();
-			iMiddle = psLine->bAlongX ? (psBlock->cRect.GetLeft() + psBlock->cRect.GetRight()) / 2 : (psBlock->cRect.GetTop() + psBlock->cRect.GetBottom()) / 2;
+			iLength = GetLength(&psLine->cRect, psLine->bAlongX);
+			iMiddle = (GetStart(&psBlock->cRect, psLine->bAlongX) + GetEnd(&psBlock->cRect, psLine->bAlongX)) / 2;
 			iAway = iLength * (2 * iStation + 1) / (2 * STATIONS_MOST) - iMiddle;
 			iAway = (iAway < 0) ? -iAway : iAway;
-			if (((psLine->bAlongX ? psBlock->cRect.GetWidth() : psBlock->cRect.GetHeight()) >= PLATFORM_LENGTH + 2 * STATION_STAIRS + 2) && ((uiBest == CITY_NONE) || (iAway < iBest)))
+			if ((GetLength(&psBlock->cRect, psLine->bAlongX) >= PLATFORM_LENGTH + 2 * STATION_STAIRS + 2) && ((uiBest == CITY_NONE) || (iAway < iBest)))
 			{
 				uiBest = (uint16)ui;
 				iBest = iAway;
@@ -350,8 +341,8 @@ void CLinePlanner::Divide(uint16 uiBlock)
 	muiBlock = uiBlock;
 	mcPiece = psBlock->cRect;
 	mbAlongX = mpcLayout->GetLines()->Get(psBlock->uiLine)->bAlongX;
-	iLength = mbAlongX ? mcPiece.GetWidth() : mcPiece.GetHeight();
-	iDepth = mbAlongX ? mcPiece.GetHeight() : mcPiece.GetWidth();
+	iLength = GetLength(&mcPiece, mbAlongX);
+	iDepth = GetBreadth(&mcPiece, mbAlongX);
 	switch (psBlock->eLine)
 	{
 	case LK_Canal:		DivideCanal(iLength, iDepth);	break;

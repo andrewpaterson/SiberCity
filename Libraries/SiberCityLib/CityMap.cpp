@@ -184,7 +184,7 @@ ELineKind GetMapLine(CCityLayout* pcLayout, int32 x, int32 y)
 		{
 			continue;
 		}
-		iAcross = psLine->bAlongX ? (y - psLine->cRect.GetTop()) : (x - psLine->cRect.GetLeft());
+		iAcross = GetAcross(&psLine->cRect, psLine->bAlongX, x, y);
 		iSide = LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0);
 		if ((iAcross >= iSide) && (iAcross < gasLineKinds[psLine->eKind].iWidth - iSide))
 		{

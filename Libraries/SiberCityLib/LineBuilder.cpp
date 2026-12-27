@@ -161,8 +161,8 @@ bool IsMotorwayPier(CCityLayout* pcLayout, int32 x, int32 y)
 		return false;
 	}
 	psLine = pcLayout->GetLines()->Get(pcLayout->GetBlocks()->Get(psLot->uiBlock)->uiLine);
-	iAcross = (psLine->bAlongX ? (y - psLine->cRect.GetTop()) : (x - psLine->cRect.GetLeft())) - LINE_LANE_WIDTH - SLIP_WIDTH;
-	iAlong = psLine->bAlongX ? (x - psLine->cRect.GetLeft()) : (y - psLine->cRect.GetTop());
+	iAcross = GetAcross(&psLine->cRect, psLine->bAlongX, x, y) - LINE_LANE_WIDTH - SLIP_WIDTH;
+	iAlong = GetAlong(&psLine->cRect, psLine->bAlongX, x, y);
 	iWidth = gasLineKinds[LK_Motorway].iWidth - 2 * (LINE_LANE_WIDTH + SLIP_WIDTH);
 	return (iAlong % PIER_EVERY == PIER_EVERY / 2) && ((iAcross == 1) || (iAcross == iWidth - 2));
 }
@@ -185,8 +185,8 @@ bool IsStationStairs(CCityLayout* pcLayout, int32 x, int32 y)
 	{
 		psStation = pcLayout->GetStations()->Get(ui);
 		bAlongX = pcLayout->GetLines()->Get(psStation->uiLine)->bAlongX;
-		iAcross = bAlongX ? (y - psStation->cRect.GetTop()) : (x - psStation->cRect.GetLeft());
-		iAlong = bAlongX ? (x - psStation->cRect.GetLeft()) : (y - psStation->cRect.GetTop());
+		iAcross = GetAcross(&psStation->cRect, bAlongX, x, y);
+		iAlong = GetAlong(&psStation->cRect, bAlongX, x, y);
 		if (((iAcross == LINE_LANE_WIDTH - 1) || (iAcross == gasLineKinds[LK_Railway].iWidth - LINE_LANE_WIDTH)) &&
 			(((iAlong < 0) && (iAlong >= -STATION_STAIRS)) || ((iAlong >= PLATFORM_LENGTH) && (iAlong < PLATFORM_LENGTH + STATION_STAIRS))))
 		{
@@ -519,7 +519,7 @@ void CLineBuilder::BuildSlip(size uiLot)
 	int32		y;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
-	mbTurned = (psLot->eFront == CS_East) || (psLot->eFront == CS_West);
+	mbTurned = IsAlongX(psLot->eFront);
 	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
 	{
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
@@ -527,8 +527,7 @@ void CLineBuilder::BuildSlip(size uiLot)
 			sCell.Init(x, y);
 			iAcross = mbTurned ? y - psLot->cRect.GetTop() : x - psLot->cRect.GetLeft();
 			eSide = mbTurned ? ((iAcross == 0) ? CS_North : CS_South) : ((iAcross == 0) ? CS_West : CS_East);
-			sBeside = GetSideStep(eSide);
-			sBeside.Init(x + sBeside.x, y + sBeside.y);
+			sBeside = GetBeside(x, y, eSide);
 			ClearPattern(&msPattern);
 			Fill(0, 0, ROAD_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, ROAD_SURFACE_Z + 1, FK_Asphalt);
 			if (!IsSlipTop(sCell) || (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
