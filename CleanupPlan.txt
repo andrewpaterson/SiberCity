@@ -1,0 +1,201 @@
+Status: planned 2026-12-27, nothing built but what's under "Changed already"; the steps are in the order they're to be built
+
+SiberCity: problems, duplication and smells, and a plan to mend them
+====================================================================
+
+
+What was read
+-------------
+
+- All of SiberCityLib, the viewer and MakeCity (92,000 lines) and the tests (20,000 lines), in nine parts, each read
+  from top to bottom, and the Analyse command over the three solutions (27 warnings, about 260 notes in SiberCity's
+  files).
+- About 280 findings. Each has its file, line, quoted code, how sure, and whether mending it keeps the city the same.
+  The nine reports are in `CleanupPlanReviews/` (A layout, B buildings, C rooms,
+  D grid and file and programs, E pictures, F props, G behaviour, H movement, I tests). Below, "E 2" is finding 2
+  of report E.
+- The findings are from reading. Only two things were run: the analyser, and a small program that showed the order
+  this g++ makes two random draws in (step 10).
+- As it stands: 228,201 tests pass in 54 suites (6 min 20 s in one process, 50 s side by side).
+
+Changed already, and kept
+-------------------------
+
+- Uncommitted, in the working tree.
+- CommonLibraries: `IsTaskIdle` and `IsTaskAtRest` added to ProceduralLib's PersonTasks (two files; the other files
+  changed in that checkout are another session's). It is committed before SiberCity's, as SiberCity calls them.
+- SiberCity, 55 files. By the step each belongs to:
+  - step 4: the test's own copy of the guide colour gone;
+  - step 13: 15 unused #includes gone (and the #includes that the files then needed, added);
+  - step 16: `PickWeighted`, called by two of the nine places;
+  - step 17: three asserts on Props.cpp's and PropGroups' tables, and the group chances' four salts named;
+  - step 19, nearly all of it: `GetItemPlace`, `FitGround`, `FillBoth`, the own-vehicle table, `IsOwnVehicle` /
+    `IsBigScreen` / `IsSign`, `GetVehicleInColour`, `GetPropName`, `GetRiseUnder`, PropBoxes.cpp's searches,
+    `PutThing` as two passes, two limits asserted in `scripts/propmodels/models.py`;
+  - step 24: the idle-task test in five places; step 26: `strcmp` to `StringCompare`.
+- `SiberCity.analysis` was rewritten by the analyser's run, as the IDE's run rewrites it.
+- Proved so far: all 54 suites pass and their logs' counts are the same. The rest is step 1.
+- Of the analyser's 27 warnings this settles 12. Left: the tests' three unused locals (step 3) and `CheckPosts` /
+  `CheckYoung` (4), the two `AddPart`s (20), `AddAlley` (21), `Init` / `Load` (24), the wardrobe's cloths (31),
+  and `MakeVehicleProp` (not to do).
+
+How each step is proved
+-----------------------
+
+- The suites, side by side, with every INFO line of the logs compared with the run before.
+- For a step that must keep the city: MakeCity built from the last commit beside MakeCity built from the working
+  tree, four runs (three seeds and the kinds), and every city file, map, view and printed line the same byte for
+  byte. It takes about eight minutes, so it is run after each step, not each edit.
+- What that doesn't cover: the viewer (steps 26 and 35), which has no test. It is checked by its `--snapshot`
+  pictures before and after, and what only a hand on the mouse shows is said to be unchecked.
+- A step that changes the city says which numbers moved and why, and the tests' numbers are changed with it. From
+  the first such step on, the byte for byte comparison is against the build before that step, not the last commit.
+- Only Linux (GCC, Release, 64-bit) is built here. Where a step could differ under MSVC it says so.
+- One change a commit, only when I'm told to commit.
+
+Stage 1: what's owed, and the tests made to be trusted
+------------------------------------------------------
+
+Why first: every later step leans on the suites and on the comparison, so both are made sound before the library
+is touched again.
+
+1. The proof owed for "Changed already": the last commit's four runs made again (one was given a wrong argument
+   and stopped early), the comparison, and the viewer and MakeCity built from this tree.
+2. The runner refuses a suite name it doesn't know, and each suite is named once (I 2, 25).
+3. Asserts that check less than they say: the squeeze count, `iFedUp`, `iStreet`, eight banners, four places with
+   no assert; a painting that isn't found; a `COpenGround` never inited (I 1-10). The analyser's "remove the local"
+   is wrong for two: assert them. A new assert that fails is a finding, not a test to weaken.
+4. The tests' own repeats that step 5 doesn't take: `CheckPosts` / `CheckYoung` and the fill loops, the minute
+   loop, "nobody jumps", the picture compares (I 15-24).
+5. One `TestCityHelpers.h/.cpp`: eight helpers travel by hand-written prototype, the city's parts are built up by
+   hand in eleven places and the builders' in ten (I 11-14).
+6. The nine suites that don't call `DropCutOff` are made to, as the simulation does, through step 5's helper;
+   their asserted counts are changed with a note of why. (The library isn't changed, so the city isn't.)
+
+Stage 2: real problems whose mending keeps the city
+---------------------------------------------------
+
+Why next: they're small, each stands alone, and none should be carried through the merges that follow. The ones
+that read freed or unset memory first.
+
+7. `CAreaChanges::Find` keeps pointers into an array that grows in the same loop: freed memory is read (E 1).
+8. `CPictureStore::Init` reads `masMade` before it's initialised (E 2).
+9. Members `Init` doesn't set (five classes); a seat's state carried over from the room before (C 6).
+10. Two random draws in one expression, in four places: C++ leaves their order open, so the same seed may give
+    another day under another compiler. Split in the order this g++ draws them, Linux's numbers stay. Whether
+    MSVC's stay isn't known until the suites run there (G 1).
+11. The city's file: `AreRegionsGood` reads past a damaged region before refusing it; `IsGood` lets some numbers
+    through; `WriteCity` narrows counts without looking and can write a file `Load` refuses (D P1-P3). The last
+    changes one thing: an oversized city is refused, where now a bad file is written.
+12. Arrays indexed with nothing to bound them, and what's latent: `SetPattern`'s level, `ChangingPictures`' stack
+    array, `PlanSheet`'s divide by zero; features read after `GetFeatures` said there were none; `GetOutside` on a
+    cell with no lot; a NULL fitting; a trouble's mark never taken off the paths; `CFootPaths::Make` twice; the
+    households' tests and `GetHomeCell`'s fallback; `Build` dropping the road graph's result; a kinds city's
+    district; 16-bit indices; a design taken to be one prop; people's depth; a float under "in whole numbers"; the
+    slabs' weights (D P4, P6; E 5-7, 9; B P5-P6; A P2, P4-P6, P8, P9; G 4-6, 8; H P6; F P5-P6).
+13. What nobody uses: fields, parameters, results, functions, dead branches, #includes. Before the merges, so
+    that less is merged. Kept on purpose: the file format's spare fields, the vehicle tails, `BS_GlassTower` and
+    the yard's car enumerators (the analyser is wrong about those).
+
+Stage 3: what the merges stand on
+---------------------------------
+
+Why here: these touch the most files with the simplest changes, and every merge after them is written in their
+terms. Done later, they'd be done twice.
+
+14. The general helpers (`GetChance`, `PickWeighted`, `GetOppositeSide`, the side's step) leave `BuildingBuilder.h`
+    for a header of their own, so the simulation stops including the building builder (A S4, B S4, C 27).
+15. Along and across: about 160 `bAlongX ? a : b` pairs in 13 files become six functions in that header; the
+    sides' arithmetic (`(e + 2) & 3`, the cell beside) likewise (A D1, D6; B D3; C 17, 20; H D9, S9).
+16. One pick by weight for the nine places that write it (A, F D1, H S8). The random numbers are still drawn where
+    they are drawn now.
+17. The chances' salts get names (some 200 bare numbers), each keeping its number, so that step 28 can see which
+    collide; tables are sized or asserted by their enums; the file format's sizes are asserted by the compiler;
+    `#define X 5 / 4` gets its brackets (B S2, A S3, C 32, D S2, G 27, H S6).
+
+Stage 4: duplication, each proved byte for byte
+-----------------------------------------------
+
+In the order a city is made and then lived in, so that each step's helpers are there for the next: what's stored,
+what's drawn, the layout, the buildings, the rooms, the people, how they move, the programs.
+
+18. The file: `AddRegions`, `AddProps` and `AddItems` are one function; an item's size is said once (D D1-D7).
+19. Props: built in "Changed already"; what's left is to go down F D1-D8 and S1 once more against the tree and
+    finish any place that still writes a range of the enum or an item's place by hand.
+20. Pictures: one copy of a picture for nine; one sheet loader for eight; the box of what's drawn (the two
+    `AddPart`s); the colour sums; the vehicles' names in three tables (E 11-24).
+21. Layout: `CBlockDivider` and `CLinePlanner` get a small base class for their five members and three functions
+    (decided: they are two users of one thing); a line's deck and height; the bus stop's footprint; from the kerb
+    across the pavement (A D2-D12).
+22. Buildings: a lot's front worked out in five places; a wall cell's facts found again by each of eleven
+    functions; the planner's shared opening lines; Facades' four pairs (B D1-D11).
+23. Rooms: the walk along a strip per kind of storey; the two door finders; a spot filled in three times; two
+    names for each mark that must be equal (C 10-20).
+24. Behaviour: "each spot of an area for a task" nine times; the machine and bench searches; "likes them back"
+    four times; the near shops; `Init` and `Load`'s sixteen lines; four accessors for 150 long chains (G 11-24).
+    The analyser's "swapped" `AddTie` arguments are right as they are.
+25. Movement: four sums on a place sixty times; what step of a leg; bus or train; the lanes, junctions and braking
+    in CityTraffic; the lights' round; FootPaths' neighbours (H D1-D12).
+26. The two programs: the viewer's keys through WindowLib's own input actions; arguments read one way, an unknown
+    one refused (which changes what a mistyped command line does, and no city); start-up marked as the sibling
+    apps mark theirs, as CommonLibraries has no function for it (D D8-D12, P5, S11).
+
+Stage 5: mends that change the city or the day (yes to all)
+-----------------------------------------------------------
+
+Why after the merges: each is then mended in one place. In the order a city is made, as an earlier one moves the
+numbers of all that follow, and the people last, as every change to the city moves their day. Several are "likely"
+from reading: each is first shown to happen (a count, or a place in a made city) before it is mended, and one that
+doesn't happen is left and said. Each is a commit of its own with the numbers that moved, reported together at the
+end.
+
+27. Layout: `FindSplit` counts first-pass places twice; `LevelYard` looks at the corners (A P1, P7).
+28. The salts that collide, in every file at once: a bus shelter's design and the wires' side; three files' 1100;
+    the buildings' three; the rooms' (A P3, B P4, C 32).
+29. Buildings: half a screen left hanging; the shop recess asks the wrong cell; gaps in pipes and fire escapes
+    (B P1-P3).
+30. Rooms: some rooms furnished twice; bins, boiler and caretaker made more than once; the open-plan room over a
+    shop gets only a bed; three lists of props disagree, so some work spots are dropped; one unusable place drops
+    those after it (C 1-5).
+31. Props and clothes: a one-cell gap in the ground mast; short hair in the men's set twice, where the second was
+    meant to be tied hair, so men pick from four as women do; the wardrobe's cloth rules lost the armour clause; a
+    top put on and not worn (F P1; E 3, 4, 10).
+32. Behaviour: the youngest of a household is taken to be its last member; `GetAreaAt` says no area for pods and
+    bunks; the talk hash (G 2, 3, 7).
+33. Movement: whoever walks beside another counts as standing; a bus out of the city "stands"; `GetPlace` once
+    arrived; `WouldHit`'s speed; a shunned cell entered sideways (H P1-P5). Two more are guesses to look into, not
+    mends: a lane shorter than half a vehicle, and the square root's limit.
+
+Stage 6: shape
+--------------
+
+Why last: these move the most code for the least proof, and are easier once the repeats are gone and the code has
+stopped changing under them.
+
+34. Long functions cut where the reports say (`PlanRoad`, `FindShown`, `WriteForPainting`, the furnisher's, more);
+    arguments kept in members (`mbFromHome`, `mbTicking`); `iHidden` meaning three things; eight arrays by person;
+    a group's item saying which item it stands on, not a height copied by hand (G 23, 25; H S2, S3; C 30; F S7).
+35. The big classes: `CCityBehaviour` (243 functions, 54 of them in four parts that move out as they are),
+    `CCityWalkers` (149), `CCityWindow`, `CBuildingBuilder`, CityFile's writer and reader. The reports say what
+    parts each falls into. Each a plan of its own, written when it's reached.
+36. Comments that say something the code doesn't (about 40, listed in each report), in one sweep, once the code
+    they're about has stopped moving.
+37. The end: the Analyse command run again and its counts set beside today's; all suites; the comparison; the
+    viewer and MakeCity built; and what's left said.
+
+Not to do
+---------
+
+- The analyser's extraction of `MakeVehicleProp` (nine bare numbers), its data clumps, merging
+  `PlanTerraces` / `PlanStilts` / `PlanMarketHall`, and its false findings (listed in each report's table).
+- The tables written by scripts (`PropBoxes.cpp`, `PeopleTables`, `PaintingTables`): changed in the scripts only.
+- What hangs, lies flat or is a wire as a column written by the props' script (F S2): only if props are still
+  being added.
+
+Decided
+-------
+
+- Step 21: a base class.
+- Step 6: the nine suites call `DropCutOff`.
+- Stage 5: yes to all.
+- Step 31: the men's fourth hair is tied hair.
