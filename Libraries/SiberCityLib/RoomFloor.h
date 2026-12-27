@@ -77,6 +77,10 @@ protected:
 	CArrayTemplate<uint32>		amauiFound[SQUEEZE_COST + 1];
 	SInt32Vec2					msAvoided;		//What the way that's being looked for isn't to go within miAvoided of, if that isn't 0.
 	int32						miAvoided;
+	CArrayTemplate<uint16>		mauiUnits;		//A storey's, by game cell: whose home, firm or shop it is, CITY_NONE where anybody may go.
+	uint16						muiFromUnit;	//Whose the ends of the way that's being looked for are.  It's not to go through anybody else's,
+	uint16						muiToUnit;
+	bool						mbOthers;		//unless this is set.
 
 public:
 	void			Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFloorPatterns* pcPatterns = NULL);
@@ -103,7 +107,7 @@ public:
 	bool			CanLay(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner);
 	void			Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bThere = true);
 
-	void			Reach(SInt32Vec2 sFrom, bool bSqueeze = false);
+	void			Reach(SInt32Vec2 sFrom, bool bSqueeze = false, bool bOthers = true);
 	void			ReachPast(SInt32Vec2 sFrom, SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	void			KeepReached(void);
 	void			PutBackReached(void);
@@ -113,6 +117,11 @@ public:
 protected:
 	void			LoadCells(SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	void			LoadCell(int32 x, int32 y);
+	void			LoadUnits(void);
+	uint16			FindUnit(int32 x, int32 y);
+	uint16			GetUnit(SInt32Vec2 sPlace) const;
+	bool			IsOthers(SInt32Vec2 sPlace) const;
+	bool			CanGoOn(SInt32Vec2 sPlace, SInt32Vec2 sNext) const;
 	bool			IsClear(const uint8* puiFilled) const;
 	bool			IsJoinedRound(size uiLost, SInt32Vec2 sCorner, SInt32Vec2 sEnd);
 	bool			SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo);

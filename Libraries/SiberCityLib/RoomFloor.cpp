@@ -130,6 +130,10 @@ void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFloorPatterns* pc
 	}
 	msAvoided.Init(0, 0);
 	miAvoided = 0;
+	mauiUnits.Init();
+	muiFromUnit = CITY_NONE;
+	muiToUnit = CITY_NONE;
+	mbOthers = true;
 	mauiReached.Init();
 	mauiKept.Init();
 	masDoors.Init();
@@ -153,6 +157,7 @@ void CRoomFloor::Kill(void)
 	masDoors.Kill();
 	mauiKept.Kill();
 	mauiReached.Kill();
+	mauiUnits.Kill();
 	mauiFilled.Kill();
 	mcOwnPatterns.Kill();
 	mpsRoom = NULL;
@@ -230,6 +235,94 @@ void CRoomFloor::LoadStorey(size uiLot, int32 iStorey)
 			*mauiFilled.Get(ui) = FLOOR_NARROW;
 		}
 	}
+	LoadUnits();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::LoadUnits(void)
+{
+	uint16	uiUnit;
+	int32	x;
+	int32	y;
+
+	for (y = msCorner.y / PATTERN_SIZE; y < (msCorner.y + msSize.y) / PATTERN_SIZE; y++)
+	{
+		for (x = msCorner.x / PATTERN_SIZE; x < (msCorner.x + msSize.x) / PATTERN_SIZE; x++)
+		{
+			uiUnit = FindUnit(x, y);
+			mauiUnits.Add(&uiUnit);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whose a game cell of the storey is.  An arcade's passage and a market hall are a shop's, but they're there to be walked through.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CRoomFloor::FindUnit(int32 x, int32 y)
+{
+	SRoomCell*	psCell;
+	uint16		uiHome;
+	uint8		uiFirstKind;
+
+	psCell = mpcRooms->GetCell(x, y, miStorey);
+	if ((mpcRooms->GetLotAt(x, y) != muiLot) || (psCell == NULL) || (psCell->uiRoom == CITY_NONE))
+	{
+		return CITY_NONE;
+	}
+	uiHome = mpcRooms->GetRoom(psCell->uiRoom)->uiHome;
+	if (uiHome == CITY_NONE)
+	{
+		return CITY_NONE;
+	}
+	uiFirstKind = mpcRooms->GetRoom(mpcRooms->GetHome(uiHome)->uiFirstRoom)->uiKind;
+	return ((uiFirstKind == RK_Passage) || (uiFirstKind == RK_Market)) ? CITY_NONE : uiHome;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of a fine cell of the storey that's loaded.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CRoomFloor::GetUnit(SInt32Vec2 sPlace) const
+{
+	return mauiUnits.GetData()[(size)((sPlace.y - msCorner.y) >> PATTERN_SHIFT) * (msSize.x >> PATTERN_SHIFT) + ((sPlace.x - msCorner.x) >> PATTERN_SHIFT)];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's somebody's who has neither end of the way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFloor::IsOthers(SInt32Vec2 sPlace) const
+{
+	uint16	uiUnit;
+
+	uiUnit = GetUnit(sPlace);
+	return (uiUnit != CITY_NONE) && (uiUnit != muiFromUnit) && (uiUnit != muiToUnit);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody may go from one fine cell to the next without going out of anybody's home, firm or shop.  Both are from the corner.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFloor::CanGoOn(SInt32Vec2 sPlace, SInt32Vec2 sNext) const
+{
+	uint16	uiUnit;
+
+	uiUnit = GetUnit(SInt32Vec2(msCorner.x + sPlace.x, msCorner.y + sPlace.y));
+	return (uiUnit == CITY_NONE) || (uiUnit == GetUnit(SInt32Vec2(msCorner.x + sNext.x, msCorner.y + sNext.y)));
 }
 
 
@@ -253,6 +346,7 @@ void CRoomFloor::LoadCells(SInt32Vec2 sCorner, SInt32Vec2 sSize)
 	mauiReached.AddNum(uiCells);
 	mauiReached.Zero();
 	masDoors.ReInit();
+	mauiUnits.ReInit();
 	for (y = sCorner.y; y < sCorner.y + sSize.y; y++)
 	{
 		for (x = sCorner.x; x < sCorner.x + sSize.x; x++)
@@ -629,10 +723,11 @@ void CRoomFloor::Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bTher
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Marks everywhere someone can walk to from a place, or squeeze to.
+// Marks everywhere someone can walk to from a place, or squeeze to.  Unless bOthers, a home, firm or shop of a storey is gone
+// into but not out of again, so what's marked is got to through nobody else's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomFloor::Reach(SInt32Vec2 sFrom, bool bSqueeze)
+void CRoomFloor::Reach(SInt32Vec2 sFrom, bool bSqueeze, bool bOthers)
 {
 	const uint8*	puiFilled;
 	uint8*			puiReached;
@@ -677,7 +772,7 @@ void CRoomFloor::Reach(SInt32Vec2 sFrom, bool bSqueeze)
 				continue;
 			}
 			uiNext = (size)sNext.y * msSize.x + sNext.x;
-			if ((puiReached[uiNext] == 0) && (bSqueeze ? (puiFilled[uiNext] != FLOOR_FILLED) : IsClear(puiFilled + uiNext)))
+			if ((puiReached[uiNext] == 0) && (bSqueeze ? (puiFilled[uiNext] != FLOOR_FILLED) : IsClear(puiFilled + uiNext)) && (bOthers || CanGoOn(sPlace, sNext)))
 			{
 				puiReached[uiNext] = REACHED;
 				psQueue[uiQueued] = sNext;
@@ -857,9 +952,27 @@ bool CRoomFloor::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 	pasDest->ReInit();
 	msAvoided = sAvoided;
 	miAvoided = iAvoided;
-	if (!IsInside(sFrom) || !IsInside(sTo) || !SearchWay(sFrom, sTo))
+	if (!IsInside(sFrom) || !IsInside(sTo))
 	{
 		return false;
+	}
+	mbOthers = mauiUnits.IsEmpty();
+	if (!mbOthers)
+	{
+		muiFromUnit = GetUnit(sFrom);
+		muiToUnit = GetUnit(sTo);
+	}
+	if (!SearchWay(sFrom, sTo))
+	{
+		if (mbOthers || (iAvoided != 0))
+		{
+			return false;
+		}
+		mbOthers = true;	//There's no other way.
+		if (!SearchWay(sFrom, sTo))
+		{
+			return false;
+		}
 	}
 
 	//The search was from the end, so it's followed from the start.
@@ -891,7 +1004,7 @@ bool CRoomFloor::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 // Whether it's too near what the way that's being looked for is to keep from.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFloor::IsAvoided(SInt32Vec2 sPlace) const { return (abs(sPlace.x - msAvoided.x) < miAvoided) && (abs(sPlace.y - msAvoided.y) < miAvoided); }
+bool CRoomFloor::IsAvoided(SInt32Vec2 sPlace) const { return ((abs(sPlace.x - msAvoided.x) < miAvoided) && (abs(sPlace.y - msAvoided.y) < miAvoided)) || (!mbOthers && IsOthers(sPlace)); }
 
 
 //////////////////////////////////////////////////////////////////////////

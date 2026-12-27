@@ -94,7 +94,47 @@ static bool FindInRoom(CCityMaker* pcMaker, CRoomFloor* pcFloor, size uiRoom, SP
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every room that has a door can be walked to from the street and back again.
+// How much of a line of a way is in homes, firms and shops that are neither end's, in fine cells, and in *piShop how much of that is in shops.
+// An arcade's passage and a market are anybody's.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountOthers(STestCity* psCity, SPlace sFrom, const SIndoorStep* psStep, uint16 uiFromHome, uint16 uiToHome, int32* piShop)
+{
+	CCityRooms*	pcRooms;
+	SInt32Vec2	sAt;
+	uint16		uiRoom;
+	uint16		uiHome;
+	uint8		uiKind;
+	int32		iSteps;
+	int32		iOthers;
+	int32		i;
+
+	pcRooms = &psCity->cMaker.mcRooms;
+	sAt = GetPlaceFine(sFrom);
+	iSteps = Greater(Greater(abs(psStep->sPlace.x - sAt.x), abs(psStep->sPlace.y - sAt.y)), 1);
+	iOthers = 0;
+	for (i = 0; (i <= iSteps) && (psStep->iStorey == GetPlaceStorey(sFrom)); i++)
+	{
+		uiRoom = psCity->cWays.GetRoomAt(MakeCityPlace(SInt32Vec2(sAt.x + (psStep->sPlace.x - sAt.x) * i / iSteps, sAt.y + (psStep->sPlace.y - sAt.y) * i / iSteps), psStep->iStorey));
+		uiHome = (uiRoom == CITY_NONE) ? CITY_NONE : pcRooms->GetRoom(uiRoom)->uiHome;
+		if ((uiHome != CITY_NONE) && (uiHome != uiFromHome) && (uiHome != uiToHome))
+		{
+			uiKind = pcRooms->GetRoom(pcRooms->GetHome(uiHome)->uiFirstRoom)->uiKind;
+			if ((uiKind != RK_Passage) && (uiKind != RK_Market))
+			{
+				iOthers++;
+				*piShop += (pcRooms->GetHome(uiHome)->uiKind == HK_Shop) ? 1 : 0;
+			}
+		}
+	}
+	return iOthers;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every room that has a door can be walked to from the street and back again, and
+// not through anybody else's rooms, but for what's over a shop that has the only stair.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestIndoorWaysHomes(void)
@@ -116,6 +156,11 @@ static void TestIndoorWaysHomes(void)
 	int32						iLifts;
 	int32						iStairs;
 	int32						iUp;
+	int32						iOthers;	//In the way to one room.
+	int32						iThrough;	//Rooms that are got to through somebody else's.
+	int32						iShop;
+	int32						iNotShop;
+	uint16						uiHome;
 
 	InitTestCity(&sCity, 2, 192, 160);
 	cFloor.Init(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms);
@@ -129,6 +174,8 @@ static void TestIndoorWaysHomes(void)
 	iStreet = 0;
 	iLifts = 0;
 	iStairs = 0;
+	iThrough = 0;
+	iNotShop = 0;
 	for (uiRoom = 0; uiRoom < sCity.cMaker.mcRooms.NumRooms(); uiRoom++)
 	{
 		if ((sCity.cWays.GetRoomWay(uiRoom)->uiDoor == CITY_NONE) || !FindInRoom(&sCity.cMaker, &cFloor, uiRoom, &sRoom))
@@ -146,16 +193,22 @@ static void TestIndoorWaysHomes(void)
 			iNone++;
 			continue;
 		}
+		uiHome = sCity.cMaker.mcRooms.GetRoom(uiRoom)->uiHome;
+		iOthers = 0;
+		iShop = 0;
 		sAt = sDoor;
 		for (ui = 0; ui < asWay.NumElements(); ui++)
 		{
 			iUp = abs(asWay.Get(ui)->iStorey - GetPlaceStorey(sAt));
+			iOthers += CountOthers(&sCity, sAt, asWay.Get(ui), uiHome, CITY_NONE, &iShop);
 			iLifts += asWay.Get(ui)->bLift ? 1 : 0;
 			iStairs += ((iUp == 1) && !asWay.Get(ui)->bLift) ? 1 : 0;
 			iWrong += ((iUp > 1) && !asWay.Get(ui)->bLift) ? 1 : 0;
 			sAt = MakeCityPlace(asWay.Get(ui)->sPlace, asWay.Get(ui)->iStorey);
 		}
 		iWrong += sAt.Is(sRoom) ? 0 : 1;
+		iThrough += (iOthers > 0) ? 1 : 0;
+		iNotShop += (iOthers > iShop) ? 1 : 0;
 		iBack += sCity.cWays.FindWay(&asWay, sRoom, sDoor) ? 0 : 1;
 	}
 	AssertTrue(iWays > 500);
@@ -163,6 +216,9 @@ static void TestIndoorWaysHomes(void)
 	AssertInt(0, iBack);
 	AssertInt(0, iWrong);
 	AssertInt(0, iStreet);
+	AssertInt(0, iNotShop);
+	AssertTrue(iThrough > 0);
+	AssertTrue(iThrough * 5 < iWays);
 	AssertTrue(iLifts > 20);
 	AssertTrue(iStairs > 100);
 

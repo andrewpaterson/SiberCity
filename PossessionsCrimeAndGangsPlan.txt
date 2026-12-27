@@ -333,4 +333,8 @@ Part 2, doors: as far as it's built
   storeys or more, and shops five game cells wide. The police, power stations and bureaux have steel ones, and the rest
   glass. Lifts' doors part in the middle too. Where there are steps up to a door it stays single.
 - Being painted: a sheet of double doors for each style of wall, and the single doors again without hinges and handles.
+- Nobody cuts through anybody else's home, firm or shop on the way to somewhere, and each room's way in from the street
+  is chosen the same way. An arcade's passage and a market hall are still for everybody. In three small cities 125 of
+  1,377 ways to work went through somebody else's, and 84 do now. All of those are to or from what's over a shop and
+  has its only stair inside it, so those who live or work up there will know the shop's code.
 - Shutters and garage doors don't move yet, as nobody walks through them. Part 4 has vans load at them.
