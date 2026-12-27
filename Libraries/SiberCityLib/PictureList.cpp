@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SPictureSurroundings
 {
 	uint32		uiPicture;
-	uint32		uiAround;		//A hash of the pictures at the 26 places round it.
+	uint32		uiAround;		//A hash of the pictures at the places round it.
 };
 
 
@@ -48,11 +48,22 @@ uint32 GetPictureKey(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One of a game cell and the cells round it, in the order they're drawn in.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 GetCellRound(SInt32Vec3 sPlace, int32 i)
+{
+	return SInt32Vec3(sPlace.x + (i / 3) % 3 - 1, sPlace.y + i / 9 - 1, sPlace.z + i % 3 - 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The most used first; two used alike by their hashes, so the order
 // doesn't depend on where they were found.
 //
 //////////////////////////////////////////////////////////////////////////
-int ComparePictureUses(const void* pv1, const void* pv2)
+static int ComparePictureUses(const void* pv1, const void* pv2)
 {
 	const SCityPicture*	ps1;
 	const SCityPicture*	ps2;
@@ -101,17 +112,50 @@ SCityPicture* CPictureList::Get(size uiPicture) { return masPictures.Get(uiPictu
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The pictures of everything on the grid but air.
+// What the pictures at a place and round it are, as a number: how high each
+// is counts from the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CPictureList::HashSurroundings(CCityGrid* pcGrid, SInt32Vec3 sPlace)
+{
+	STurnedPattern	sPattern;
+	SInt32Vec3		sAround;
+	uint32			auiAround[CELLS_ROUND];
+	int32			i;
+
+	for (i = 0; i < CELLS_ROUND; i++)
+	{
+		sAround = GetCellRound(sPlace, i);
+		sPattern = pcGrid->GetPattern(sAround.x, sAround.y, sAround.z - pcGrid->GetGroundLevel(sPlace.x, sPlace.y) + pcGrid->GetGroundLevel(sAround.x, sAround.y));
+		auiAround[i] = GetPictureKey(sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetSlope(sAround.x, sAround.y));
+	}
+	return HashBytes(auiAround, sizeof(auiAround));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pictures of everything on the grid but air.  Each is given the place
+// whose surroundings it's found in most often, the first of them, as a
+// picture made beside the pictures it's most often beside is the one that
+// joins best.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPictureList::Gather(CCityGrid* pcGrid)
 {
-	STurnedPattern	sPattern;
-	SInt32Vec3		sPlace;
-	int32			iLevels;
+	CHashMapTemplate<SPictureSurroundings, SSurroundingsUse>	cSurroundings;
+	SPictureSurroundings	sKey;
+	SSurroundingsUse*		psUse;
+	SCityPicture*			psPicture;
+	STurnedPattern			sPattern;
+	SInt32Vec3				sPlace;
+	size					ui;
+	bool					bAdded;
+	int32					iLevels;
 
 	Kill();
 	Init();
+	cSurroundings.Init();
 	for (sPlace.y = 0; sPlace.y < pcGrid->GetDepth(); sPlace.y++)
 	{
 		for (sPlace.x = 0; sPlace.x < pcGrid->GetWidth(); sPlace.x++)
@@ -120,14 +164,34 @@ void CPictureList::Gather(CCityGrid* pcGrid)
 			for (sPlace.z = 0; sPlace.z < iLevels; sPlace.z++)
 			{
 				sPattern = pcGrid->GetPattern(sPlace.x, sPlace.y, sPlace.z);
-				if (sPattern.uiPattern != PATTERN_AIR)
+				if (sPattern.uiPattern == PATTERN_AIR)
 				{
-					AddUse(pcGrid, sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetSlope(sPlace.x, sPlace.y), sPlace);
+					continue;
 				}
+				sKey.uiPicture = AddUse(pcGrid, sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetSlope(sPlace.x, sPlace.y), sPlace);
+				sKey.uiAround = HashSurroundings(pcGrid, sPlace);
+				psUse = cSurroundings.FindOrAdd(&sKey, &bAdded);
+				if (bAdded)
+				{
+					psUse->sPlace = sPlace;
+					psUse->uiUses = 0;
+				}
+				psUse->uiUses++;
 			}
 		}
 	}
-	PickPlaces(pcGrid);
+
+	for (ui = 0; ui < cSurroundings.NumElements(); ui++)
+	{
+		psPicture = masPictures.Get(cSurroundings.GetKey(ui)->uiPicture);
+		psUse = cSurroundings.GetValue(ui);
+		if (psUse->uiUses > psPicture->uiAlike)
+		{
+			psPicture->uiAlike = psUse->uiUses;
+			psPicture->sPlace = psUse->sPlace;
+		}
+	}
+	cSurroundings.Kill();
 	SortByUses();
 }
 
@@ -136,7 +200,7 @@ void CPictureList::Gather(CCityGrid* pcGrid)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureList::AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, uint8 uiSlope, SInt32Vec3 sPlace)
+uint32 CPictureList::AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, uint8 uiSlope, SInt32Vec3 sPlace)
 {
 	SCityPicture*	psPicture;
 	uint32*			puiFromPattern;
@@ -166,78 +230,7 @@ void CPictureList::AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, uin
 		*puiFromPattern = *puiIndex;
 	}
 	masPictures.Get(*puiFromPattern)->uiUses++;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Gives each picture the place whose surroundings it's found in most
-// often, the first of them.  A picture made beside the pictures it's most
-// often beside is the one that joins best.
-//
-//////////////////////////////////////////////////////////////////////////
-void CPictureList::PickPlaces(CCityGrid* pcGrid)
-{
-	CHashMapTemplate<SPictureSurroundings, SSurroundingsUse>	cSurroundings;
-	SPictureSurroundings		sKey;
-	SSurroundingsUse*			psUse;
-	SCityPicture*				psPicture;
-	STurnedPattern				sPattern;
-	SInt32Vec3					sPlace;
-	uint32						auiAround[27];
-	uint32						uiKey;
-	size						ui;
-	bool						bAdded;
-	int32						iLevels;
-	int32						i;
-	int32						x;
-	int32						y;
-
-	cSurroundings.Init();
-	for (sPlace.y = 0; sPlace.y < pcGrid->GetDepth(); sPlace.y++)
-	{
-		for (sPlace.x = 0; sPlace.x < pcGrid->GetWidth(); sPlace.x++)
-		{
-			iLevels = pcGrid->GetLevels(sPlace.x, sPlace.y);
-			for (sPlace.z = 0; sPlace.z < iLevels; sPlace.z++)
-			{
-				sPattern = pcGrid->GetPattern(sPlace.x, sPlace.y, sPlace.z);
-				if (sPattern.uiPattern == PATTERN_AIR)
-				{
-					continue;
-				}
-				uiKey = GetPictureKey(sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetSlope(sPlace.x, sPlace.y));
-				sKey.uiPicture = *mcFromPattern.Get(&uiKey);
-				for (i = 0; i < 27; i++)
-				{
-					x = sPlace.x + i % 3 - 1;
-					y = sPlace.y + (i / 3) % 3 - 1;
-					sPattern = pcGrid->GetPattern(x, y, sPlace.z + i / 9 - 1 - pcGrid->GetGroundLevel(sPlace.x, sPlace.y) + pcGrid->GetGroundLevel(x, y));
-					auiAround[i] = GetPictureKey(sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetSlope(x, y));
-				}
-				sKey.uiAround = HashBytes(auiAround, sizeof(auiAround));
-				psUse = cSurroundings.FindOrAdd(&sKey, &bAdded);
-				if (bAdded)
-				{
-					psUse->sPlace = sPlace;
-					psUse->uiUses = 0;
-				}
-				psUse->uiUses++;
-			}
-		}
-	}
-
-	for (ui = 0; ui < cSurroundings.NumElements(); ui++)
-	{
-		psPicture = masPictures.Get(cSurroundings.GetKey(ui)->uiPicture);
-		psUse = cSurroundings.GetValue(ui);
-		if (psUse->uiUses > psPicture->uiAlike)
-		{
-			psPicture->uiAlike = psUse->uiUses;
-			psPicture->sPlace = psUse->sPlace;
-		}
-	}
-	cSurroundings.Kill();
+	return *puiFromPattern;
 }
 
 

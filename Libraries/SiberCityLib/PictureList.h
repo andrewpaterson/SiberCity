@@ -23,6 +23,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityGrid.h"
 
 
+#define CELLS_ROUND		27		//A game cell and those that touch it, and
+#define CELL_MIDDLE		13		//which of them it is itself, in GetCellRound's order.
+
+
 //One picture the city needs: a pattern in a turn on ground of a slope.
 struct SCityPicture
 {
@@ -55,13 +59,14 @@ public:
 	SCityPicture*	Find(uint64 uiHash);
 
 protected:
-	void			AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, uint8 uiSlope, SInt32Vec3 sPlace);
-	void			PickPlaces(CCityGrid* pcGrid);
+	uint32			AddUse(CCityGrid* pcGrid, uint16 uiPattern, uint8 uiTurn, uint8 uiSlope, SInt32Vec3 sPlace);
+	uint32			HashSurroundings(CCityGrid* pcGrid, SInt32Vec3 sPlace);
 	void			SortByUses(void);
 };
 
 
-uint32	GetPictureKey(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
+uint32		GetPictureKey(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
+SInt32Vec3	GetCellRound(SInt32Vec3 sPlace, int32 i);
 
 
 #endif // __PICTURE_LIST_H__
