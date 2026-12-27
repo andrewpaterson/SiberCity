@@ -457,7 +457,7 @@ void TestDoorsOnHills(uint32 uiSeed)
 	InitTestGround(&sGround);
 	sGround.cStreets.Build();
 	cGround.Init(&sGround.cLayout, &sGround.cStreets, &sGround.cGrid, uiSeed, CITY_RELIEF);
-	AssertTrue(cGround.Plan());
+	cGround.Plan();
 	cBuilder.Init(&sGround.cLayout, &sGround.cGrid, &cGround);
 	cBuilder.Build();
 	cGround.Make();

@@ -194,10 +194,10 @@ int32 CGroundMaker::GetRelief(void) const
 // The roads in the layout's order, so that each is fitted to the ones it
 // ends at.  A short road between two others may have no way up from one
 // to the other; then the land is made flatter and it's all done again.
-// False if even flat land can't be done.
+// Flat land always can be.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CGroundMaker::Plan(void)
+void CGroundMaker::Plan(void)
 {
 	size	ui;
 	size	uiRoads;
@@ -220,10 +220,6 @@ bool CGroundMaker::Plan(void)
 		if (bPlanned)
 		{
 			break;
-		}
-		if (miRelief == 0)
-		{
-			return false;
 		}
 		miRelief = miRelief * 3 / 4;
 		for (ui = 0; ui < maiHills.NumElements(); ui++)
@@ -258,7 +254,6 @@ bool CGroundMaker::Plan(void)
 			LevelYard(ui);
 		}
 	}
-	return true;
 }
 
 

@@ -77,7 +77,6 @@ void CGroundFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings,
 	mpcOpen = pcOpen;
 	mpcGrid = pcGrid;
 	mcPlacer.Init(pcGrid);
-	muiBanks = 0;
 }
 
 
@@ -93,14 +92,6 @@ void CGroundFittings::Kill(void)
 	mpcBuildings = NULL;
 	mpcLayout = NULL;
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-size CGroundFittings::NumBanks(void) const { return muiBanks; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -153,9 +144,9 @@ void CGroundFittings::PutBanks(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			if ((mpcOpen->GetCell(x, y)->uiBank != 0) && PutBank(x, y))
+			if (mpcOpen->GetCell(x, y)->uiBank != 0)
 			{
-				muiBanks++;
+				PutBank(x, y);
 			}
 		}
 	}
@@ -185,7 +176,7 @@ int32 CGroundFittings::GetRise(int32 x, int32 y, int32 iX, int32 iY)
 // if it's round one, so it's turned from there.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CGroundFittings::PutBank(int32 x, int32 y)
+void CGroundFittings::PutBank(int32 x, int32 y)
 {
 	SInt32Vec2	sStep;
 	SInt32Vec2	sNext;
@@ -248,7 +239,7 @@ bool CGroundFittings::PutBank(int32 x, int32 y)
 	}
 	if ((iHigh != 1) || !IsBare(x, y))
 	{
-		return false;
+		return;
 	}
 
 	eFace = GetBankFace(x, y);
@@ -259,7 +250,7 @@ bool CGroundFittings::PutBank(int32 x, int32 y)
 	{
 		uiProp = (uint16)(PR_BankSteps2 + 2 * iRise + ((iChance < BANK_STEPS) ? 0 : 1));
 	}
-	return Put(x, y, uiProp, (uint8)iSide);
+	Put(x, y, uiProp, (uint8)iSide);
 }
 
 

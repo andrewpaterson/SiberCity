@@ -46,7 +46,6 @@ protected:
 	COpenGround*		mpcOpen;
 	CCityGrid*			mpcGrid;
 	CPropPlacer			mcPlacer;
-	size				muiBanks;
 
 public:
 	void		Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, COpenGround* pcOpen, CCityGrid* pcGrid);
@@ -56,10 +55,9 @@ public:
 	void		PutThings(void);
 	void		PutEdges(void);
 	void		PutLying(void);
-	size		NumBanks(void) const;
 
 protected:
-	bool		PutBank(int32 x, int32 y);
+	void		PutBank(int32 x, int32 y);
 	int32		GetRise(int32 x, int32 y, int32 iX, int32 iY);
 	EBankFace	GetBankFace(int32 x, int32 y);
 	bool		IsByLine(int32 x, int32 y);

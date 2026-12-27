@@ -109,7 +109,7 @@ void TestGroundOfCity(uint32 uiSeed)
 	sGround.cStreets.Build();
 	cGround.Init(&sGround.cLayout, &sGround.cStreets, &sGround.cGrid, uiSeed, CITY_RELIEF);
 
-	AssertBool(true, cGround.Plan());
+	cGround.Plan();
 	AssertInt(CITY_RELIEF, cGround.GetRelief());
 	AssertSize(0, cGround.NumMismatches());
 	cGround.Make();

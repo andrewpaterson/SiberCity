@@ -47,7 +47,7 @@ public:
 	size			muiDoorsCutOff;	//Those the ground outside is too high or too low for.
 	size			muiFurnishings;	//What stands in its rooms.
 	size			muiCrossingsBlocked;	//Parts of walkways and bridges that something was in the way of.
-	size			muiBanks;		//Game cells that go up to the next ground in one.
+	bool			mbRoadsGood;		//False if the roads can't be told as nodes and edges, which the traffic and the buses go by.
 	size			muiServiceVehicles;	//The city's own, parked where they belong.
 	size			muiRoomsCutOff;	//Homes, and rooms that are everybody's, that can't be got to.
 

@@ -74,7 +74,7 @@ public:
 	void	Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityGrid* pcGrid, uint32 uiSeed, int32 iRelief);
 	void	Kill(void);
 
-	bool	Plan(void);
+	void	Plan(void);
 	void	Make(void);
 
 	int32	GetLand(int32 x, int32 y);
