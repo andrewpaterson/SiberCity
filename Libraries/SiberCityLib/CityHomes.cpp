@@ -714,20 +714,13 @@ void CCityHomes::AddCorner(uint16 uiHome)
 	for (i = 0; i < 2; i++)
 	{
 		sFine.Init(psDoor->sOutside.x * PATTERN_SIZE + PATTERN_SIZE / 2 - CORNER_APART / 2 + i * CORNER_APART, psDoor->sOutside.y * PATTERN_SIZE + PATTERN_SIZE / 2 + i);
+		InitSpot(&sSpot, CITY_NONE, 0, SU_Floor);
+		SetSpotNeed(&sSpot, PTA_HangAbout, CN_Company, HANGING_WORTH);
 		sSpot.sPlace = MakeCityPlace(sFine, 0);
-		sSpot.sBody.Init(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(sFine, 0));
-		sSpot.uiOffer = ITEM_NONE;
-		sSpot.uiRoom = CITY_NONE;
-		sSpot.uiProp = 0;
-		sSpot.uiTask = PTA_HangAbout;
-		sSpot.uiNeed = CN_Company;
-		sSpot.uiAmount = HANGING_WORTH;
-		sSpot.uiAt = AT_Here;
-		sSpot.uiUse = SU_Floor;
+		sSpot.sBody = GetFineMiddle(sFine, mpcWays->GetFloorHeight(sFine, 0));
 		sSpot.uiFacing = (uint8)(i * 2 + 1);
 		sSpot.uiBodyFacing = sSpot.uiFacing;
 		sSpot.uiPlace = (uint8)i;
-		sSpot.uiRole = 0;
 		AddSpot(&sSpot);
 	}
 }

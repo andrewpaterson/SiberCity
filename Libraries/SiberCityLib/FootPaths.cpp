@@ -865,3 +865,11 @@ bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	return true;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The middle of a fine cell in WALK_UNITS, as high as iHigh is in them.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 GetFineMiddle(SInt32Vec2 sFine, int32 iHigh) { return SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, iHigh); }
+

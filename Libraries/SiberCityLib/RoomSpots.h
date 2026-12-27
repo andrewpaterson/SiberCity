@@ -107,10 +107,13 @@ protected:
 	bool		ReachRoom(void);
 	void		AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner);
 	void		AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner, const SSpotKind* psKind);
+	void		AddFloorSpot(CArrayTemplate<SRoomSpot>* pasDest, SRoomSpot* psSpot, SInt32Vec2 sStand, int32 iPlace, int32 iTurn);
 	void		AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom);
 };
 
 
+void				InitSpot(SRoomSpot* psSpot, uint16 uiRoom, uint16 uiProp, ESpotUse eUse);
+void				SetSpotNeed(SRoomSpot* psSpot, uint16 uiTask, uint8 uiNeed, uint8 uiAmount);
 bool				IsTelevision(uint16 uiProp);
 bool				IsLarder(uint16 uiProp);
 bool				IsWorkedFromBehind(uint16 uiProp);

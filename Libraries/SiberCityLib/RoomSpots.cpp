@@ -330,6 +330,36 @@ void CRoomSpots::Find(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiRoom)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One that answers no need, that no task asks for and that's nobody's own.
+//
+//////////////////////////////////////////////////////////////////////////
+void InitSpot(SRoomSpot* psSpot, uint16 uiRoom, uint16 uiProp, ESpotUse eUse)
+{
+	memset(psSpot, 0, sizeof(SRoomSpot));
+	psSpot->uiOffer = ITEM_NONE;
+	psSpot->uiRoom = uiRoom;
+	psSpot->uiProp = uiProp;
+	psSpot->uiTask = BEHAVIOUR_NONE;
+	psSpot->uiAt = AT_Here;
+	psSpot->uiUse = (uint8)eUse;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's done there, and how much of which need that meets.
+//
+//////////////////////////////////////////////////////////////////////////
+void SetSpotNeed(SRoomSpot* psSpot, uint16 uiTask, uint8 uiNeed, uint8 uiAmount)
+{
+	psSpot->uiTask = uiTask;
+	psSpot->uiNeed = uiNeed;
+	psSpot->uiAmount = uiAmount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A place on a thing, in WALK_UNITS: iAlong its middle to the east or the south and iOut from its back, which are in
 // quarters of a fine cell, as iHigh is over what it stands on.
 //
@@ -387,17 +417,14 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
 	iDeep = !IsAlongX(uiTurn) ? sSize.y : sSize.x;
 	iPlaces = (psKind != NULL) ? psKind->uiPlaces : 1;
-	sSpot.uiOffer = ITEM_NONE;
-	sSpot.uiRoom = muiRoom;
-	sSpot.uiProp = GetPlainProp(psProp->uiProp);
-	sSpot.uiTask = (psKind != NULL) ? psKind->uiTask : (uint16)BEHAVIOUR_NONE;
-	sSpot.uiNeed = (psKind != NULL) ? psKind->uiNeed : (uint8)0;
-	sSpot.uiAmount = (psKind != NULL) ? psKind->uiAmount : (uint8)0;
-	sSpot.uiAt = (psKind != NULL) ? psKind->uiAt : (uint8)AT_Here;
-	sSpot.uiUse = (uint8)((psKind != NULL) ? psKind->eUse : SU_Stand);
+	InitSpot(&sSpot, muiRoom, GetPlainProp(psProp->uiProp), (psKind != NULL) ? psKind->eUse : SU_Stand);
+	if (psKind != NULL)
+	{
+		SetSpotNeed(&sSpot, psKind->uiTask, psKind->uiNeed, psKind->uiAmount);
+		sSpot.uiAt = psKind->uiAt;
+	}
 	sSpot.uiFacing = (sSpot.uiUse == SU_Behind) ? (uint8)GetOppositeSide((ECitySide)uiTurn) : uiTurn;
 	sSpot.uiBodyFacing = (uint8)GetOppositeSide((ECitySide)GetPaintedTurn(psProp->uiProp, uiTurn));
-	sSpot.uiRole = 0;
 	bWork = (sSpot.uiAt == PAT_Round) || (sSpot.uiAt == PAT_Post);
 	for (i = 0; i < iPlaces; i++)
 	{
@@ -417,7 +444,7 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 		sSpot.sPlace = MakeCityPlace(sStand, mpcRooms->GetRoom(muiRoom)->uiStorey);
 		if ((sSpot.uiUse == SU_Stand) || (sSpot.uiUse == SU_Behind))
 		{
-			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, sCorner.z * WALK_UNITS);
+			sSpot.sBody = GetFineMiddle(sStand, sCorner.z * WALK_UNITS);
 		}
 		else
 		{
@@ -456,6 +483,26 @@ void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somewhere to stand on the floor, looking a different way from the one before
+// it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomSpots::AddFloorSpot(CArrayTemplate<SRoomSpot>* pasDest, SRoomSpot* psSpot, SInt32Vec2 sStand, int32 iPlace, int32 iTurn)
+{
+	int32	iStorey;
+
+	iStorey = mcFloor.GetStorey();
+	psSpot->uiPlace = (uint8)iPlace;
+	psSpot->uiFacing = (uint8)((iTurn * 3 + 1) & 3);
+	psSpot->uiBodyFacing = psSpot->uiFacing;
+	psSpot->sPlace = MakeCityPlace(sStand, iStorey);
+	psSpot->sBody = GetFineMiddle(sStand, mpcWays->GetFloorHeight(sStand, iStorey));
+	pasDest->Add(psSpot);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Apart from one another, so that those who only stand about don't do it in one place.  A club's is danced on.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -467,46 +514,26 @@ void CRoomSpots::AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom)
 	SInt32Vec2			sStand;
 	int32				i;
 
-	sSpot.uiOffer = ITEM_NONE;
-	sSpot.uiRoom = muiRoom;
-	sSpot.uiProp = 0;
-	sSpot.uiTask = BEHAVIOUR_NONE;
-	sSpot.uiNeed = 0;
-	sSpot.uiAmount = 0;
-	sSpot.uiAt = AT_Here;
-	sSpot.uiUse = SU_Floor;
-	sSpot.uiRole = 0;
+	InitSpot(&sSpot, muiRoom, 0, SU_Floor);
 	sMiddle = mcFloor.GetMiddle();
 	for (i = 0; i < ROOM_FLOOR_SPOTS; i++)
 	{
 		if (mcFloor.FindStand(SInt32Vec2(sMiddle.x + aaiApart[i][0], sMiddle.y + aaiApart[i][1]), &sStand, true))
 		{
-			sSpot.uiPlace = (uint8)i;
-			sSpot.uiFacing = (uint8)((i * 3 + 1) & 3);
-			sSpot.uiBodyFacing = sSpot.uiFacing;
-			sSpot.sPlace = MakeCityPlace(sStand, psRoom->uiStorey);
-			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(sStand, psRoom->uiStorey));
-			pasDest->Add(&sSpot);
+			AddFloorSpot(pasDest, &sSpot, sStand, i, i);
 		}
 	}
 	if (psRoom->uiKind != RK_Club)
 	{
 		return;
 	}
-	sSpot.uiTask = PTA_Dance;
-	sSpot.uiNeed = CN_Fun;
-	sSpot.uiAmount = DANCE_WORTH;
+	SetSpotNeed(&sSpot, PTA_Dance, CN_Fun, DANCE_WORTH);
 	for (i = 0; i < DANCE_ACROSS * DANCE_ACROSS; i++)
 	{
 		sStand.Init(sMiddle.x - DANCE_FAR + i % DANCE_ACROSS * DANCE_APART, sMiddle.y - DANCE_FAR + i / DANCE_ACROSS * DANCE_APART);
 		if (mcFloor.CanStand(sStand) && mcFloor.IsReached(sStand))
 		{
-			sSpot.uiPlace = (uint8)(ROOM_FLOOR_SPOTS + i);
-			sSpot.uiFacing = (uint8)((i * 3 + 1) & 3);
-			sSpot.uiBodyFacing = sSpot.uiFacing;
-			sSpot.sPlace = MakeCityPlace(sStand, psRoom->uiStorey);
-			sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(sStand, psRoom->uiStorey));
-			pasDest->Add(&sSpot);
+			AddFloorSpot(pasDest, &sSpot, sStand, ROOM_FLOOR_SPOTS + i, i);
 		}
 	}
 }

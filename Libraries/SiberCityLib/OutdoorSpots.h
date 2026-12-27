@@ -28,15 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //A thing that's used out of doors: a bench, or a vending machine.
 struct SOutdoorKind
 {
-	uint16	uiProp;
-	bool	bFacesTurn;		//Its front's the way that it's turned, or else its back is.
-	uint8	uiUse;			//ESpotUse.
-	uint16	uiTask;			//These are as SSpotKind has them.
-	uint8	uiNeed;
-	uint8	uiAmount;
-	uint8	uiPlaces;
-	uint8	uiApart;
-	uint8	uiOut;
+	SSpotKind	sKind;
+	bool		bFacesTurn;		//Its front's the way that it's turned, or else its back is.
 };
 
 
@@ -54,7 +47,7 @@ public:
 	void	Find(CArrayTemplate<SRoomSpot>* pasDest);
 
 protected:
-	void	AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psKind, uint8 uiTurn, SInt32Vec3 sCorner);
+	void	AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psOutdoor, uint8 uiTurn, SInt32Vec3 sCorner);
 	bool	FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psDest);
 };
 

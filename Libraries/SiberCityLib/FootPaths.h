@@ -90,5 +90,8 @@ protected:
 };
 
 
+SInt32Vec3	GetFineMiddle(SInt32Vec2 sFine, int32 iHigh);
+
+
 #endif // __FOOT_PATHS_H__
 

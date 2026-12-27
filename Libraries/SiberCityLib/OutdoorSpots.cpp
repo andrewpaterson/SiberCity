@@ -29,10 +29,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SOutdoorKind	gasOutdoorKinds[] =
 {
-//	 Prop					Faces	Use			Task					Need		Amount	Places	Apart	Out
-	{PR_ParkBench,			true,	SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		2,		6,		8},
-	{PR_StreetBench,		false,	SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		2,		6,		8},
-	{PR_VendingMachine,		false,	SU_Stand,	PTA_EatFromMachine,		CN_Hunger,	110,	1,		0,		0},
+//	 Prop					Use			Task					Need		Amount	At			Places	Apart	Out	High	Upper	Faces
+	{{PR_ParkBench,			SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		true},
+	{{PR_StreetBench,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		false},
+	{{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,		CN_Hunger,	110,	AT_Here,	1,		0,		0,	0,		0},		false},
 };
 
 
@@ -83,7 +83,7 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 				for (ui = 0; ui < NUM_ROWS(gasOutdoorKinds); ui++)
 				{
 					sCorner = mpcGrid->GetPropPlace(x, y, psProp);
-					if ((gasOutdoorKinds[ui].uiProp == GetPlainProp(psProp->uiProp)) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
+					if ((gasOutdoorKinds[ui].sKind.uiProp == GetPlainProp(psProp->uiProp)) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
 					{
 						AddThing(pasDest, &gasOutdoorKinds[ui], (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT), sCorner);
 					}
@@ -100,31 +100,26 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 // Its places are side by side, each with somewhere of its own before it.  One whose way's blocked is left out.
 //
 //////////////////////////////////////////////////////////////////////////
-void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psKind, uint8 uiTurn, SInt32Vec3 sCorner)
+void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psOutdoor, uint8 uiTurn, SInt32Vec3 sCorner)
 {
-	SRoomSpot	sSpot;
-	SInt32Vec3	sNear;
-	SInt32Vec2	sStand;
-	SInt32Vec2	sSize;
-	ECitySide	eBack;
-	int32		iDeep;
-	int32		iAlong;
-	int32		i;
+	const SSpotKind*	psKind;
+	SRoomSpot			sSpot;
+	SInt32Vec3			sNear;
+	SInt32Vec2			sStand;
+	SInt32Vec2			sSize;
+	ECitySide			eBack;
+	int32				iDeep;
+	int32				iAlong;
+	int32				i;
 
+	psKind = &psOutdoor->sKind;
 	sSize = mpcGrid->GetPropTable()->Get(psKind->uiProp)->asSizes[uiTurn];
-	eBack = psKind->bFacesTurn ? GetOppositeSide((ECitySide)uiTurn) : (ECitySide)uiTurn;
+	eBack = psOutdoor->bFacesTurn ? GetOppositeSide((ECitySide)uiTurn) : (ECitySide)uiTurn;
 	iDeep = !IsAlongX(uiTurn) ? sSize.y : sSize.x;
-	sSpot.uiOffer = ITEM_NONE;
-	sSpot.uiRoom = CITY_NONE;
-	sSpot.uiProp = psKind->uiProp;
-	sSpot.uiTask = psKind->uiTask;
-	sSpot.uiNeed = psKind->uiNeed;
-	sSpot.uiAmount = psKind->uiAmount;
-	sSpot.uiAt = AT_Here;
-	sSpot.uiUse = psKind->uiUse;
+	InitSpot(&sSpot, CITY_NONE, psKind->uiProp, psKind->eUse);
+	SetSpotNeed(&sSpot, psKind->uiTask, psKind->uiNeed, psKind->uiAmount);
 	sSpot.uiFacing = (uint8)eBack;
 	sSpot.uiBodyFacing = (uint8)GetOppositeSide(eBack);
-	sSpot.uiRole = 0;
 	for (i = 0; i < psKind->uiPlaces; i++)
 	{
 		iAlong = (i * 2 + 1 - (int32)psKind->uiPlaces) * (int32)psKind->uiApart;
@@ -133,13 +128,13 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 		{
 			sSpot.uiPlace = (uint8)i;
 			sSpot.sPlace = MakeCityPlace(sStand, 0);
-			if (psKind->uiUse == SU_Sit)
+			if (psKind->eUse == SU_Sit)
 			{
 				sSpot.sBody = GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, psKind->uiOut, 0);
 			}
 			else
 			{
-				sSpot.sBody.Init(sStand.x * WALK_UNITS + WALK_UNITS / 2, sStand.y * WALK_UNITS + WALK_UNITS / 2, mpcPaths->GetSurface(sStand.x, sStand.y));
+				sSpot.sBody = GetFineMiddle(sStand, mpcPaths->GetSurface(sStand.x, sStand.y));
 			}
 			pasDest->Add(&sSpot);
 		}
