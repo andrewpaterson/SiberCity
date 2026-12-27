@@ -426,6 +426,7 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 	int32			iStart;
 	int32			iStop;
 	int32			i;
+	bool			bAlongX;
 
 	psNode = mpcCity->mcRoads.GetNode(uiNode);
 	uiFrom = *mauiNodes.Get(uiNode);
@@ -451,11 +452,12 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 	psEnd = mpcCity->mcRoads.GetNode(uiEnd);
 	sStep = GetSideStep(eSide);
 	sMiddle.Init(psNode->uiX * TRAFFIC_CELL, psNode->uiY * TRAFFIC_CELL);
-	iStart = IsAlongX((uint8)eSide) ? sMiddle.x : sMiddle.y;
-	iStop = (IsAlongX((uint8)eSide) ? psEnd->uiX : psEnd->uiY) * TRAFFIC_CELL;
+	bAlongX = IsAlongX(eSide);
+	iStart = GetAlongOf(sMiddle, bAlongX);
+	iStop = GetAlongOf(SInt32Vec2(psEnd->uiX, psEnd->uiY), bAlongX) * TRAFFIC_CELL;
 	if (uiFrom != CITY_NONE)
 	{
-		iStart += IsAlongX((uint8)eSide) ? sStep.x * masJunctions.Get(uiFrom)->sHalf.x : sStep.y * masJunctions.Get(uiFrom)->sHalf.y;
+		iStart += GetAlongOf(sStep, bAlongX) * GetAlongOf(masJunctions.Get(uiFrom)->sHalf, bAlongX);
 	}
 	else if (iStart > 0)
 	{
@@ -463,7 +465,7 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 	}
 	if (*mauiNodes.Get(uiEnd) != CITY_NONE)
 	{
-		iStop -= IsAlongX((uint8)eSide) ? sStep.x * masJunctions.Get(*mauiNodes.Get(uiEnd))->sHalf.x : sStep.y * masJunctions.Get(*mauiNodes.Get(uiEnd))->sHalf.y;
+		iStop -= GetAlongOf(sStep, bAlongX) * GetAlongOf(masJunctions.Get(*mauiNodes.Get(uiEnd))->sHalf, bAlongX);
 	}
 	else if (iStop > 0)
 	{
@@ -479,7 +481,9 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 		psLane->uiFrom = uiFrom;
 		psLane->uiTo = *mauiNodes.Get(uiEnd);
 		psLane->iLength = Absolute(iStop - iStart);
-		psLane->sStart.Init((IsAlongX((uint8)eSide) ? iStart : sMiddle.x) + sStep.y * iAcross, (IsAlongX((uint8)eSide) ? sMiddle.y : iStart) - sStep.x * iAcross);
+		psLane->sStart = GetPlaceAlong(bAlongX, iStart, GetAlongOf(sMiddle, !bAlongX));
+		psLane->sStart.x += sStep.y * iAcross;
+		psLane->sStart.y -= sStep.x * iAcross;
 		if (uiFrom != CITY_NONE)
 		{
 			masJunctions.Get(uiFrom)->aauiOut[eSide][i] = uiLane;
@@ -520,8 +524,9 @@ void CCityTraffic::AddMotorway(SLayoutLine* psLine)
 		iAcross = (2 * (TRAFFIC_LANES - i % TRAFFIC_LANES) - 1) * TRAFFIC_CELL;
 		psLane = AddLane(eSide, CG_Arterial, i % TRAFFIC_LANES, TR_Motorway);
 		psLane->iLength = iLength;
-		psLane->sStart.x = psLine->bAlongX ? ((sStep.x > 0) ? 0 : iLength) : iMiddle + sStep.y * iAcross;
-		psLane->sStart.y = psLine->bAlongX ? iMiddle - sStep.x * iAcross : ((sStep.y > 0) ? 0 : iLength);
+		psLane->sStart = GetPlaceAlong(psLine->bAlongX, (i < TRAFFIC_LANES) ? 0 : iLength, iMiddle);
+		psLane->sStart.x += sStep.y * iAcross;
+		psLane->sStart.y -= sStep.x * iAcross;
 	}
 	for (ui = 0; ui < mpcCity->mcLayout.GetLots()->NumElements(); ui++)
 	{
