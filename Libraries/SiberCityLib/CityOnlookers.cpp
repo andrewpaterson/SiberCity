@@ -426,7 +426,7 @@ bool CCityBehaviour::IsClearToStand(uint16 uiWho)
 	SPlace	sPlace;
 
 	sPlace = mcWalkers.GetPlace(uiWho);
-	return (mcWalkers.Get(uiWho)->sPassing.uiState == PS_None) && !mcWalkers.IsOnStair(uiWho) && !mcWalkers.IsInRoad(uiWho) && mcStanding.IsOutOfTheWay(sPlace, msParts.pcWays->GetRoomAt(sPlace)) && IsLastInLine(uiWho);
+	return (mcWalkers.Get(uiWho)->sPassing.uiState == PS_None) && !mcWalkers.IsOnStair(uiWho) && !mcWalkers.IsInRoad(uiWho) && mcStanding.IsOutOfTheWay(sPlace, GetRoomAt(sPlace)) && IsLastInLine(uiWho);
 }
 
 

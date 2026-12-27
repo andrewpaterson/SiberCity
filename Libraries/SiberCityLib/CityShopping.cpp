@@ -76,7 +76,7 @@ void CCityBehaviour::FindOpen(void)
 	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
 	{
 		psPost = GetPost(uiPost);
-		if ((psPost->uiWho == BEHAVIOUR_NONE) || (psPost->uiWorkplace == POST_NO_WORKPLACE) || (msParts.pcHomes->GetArea(psPost->uiWorkplace)->uiArea != HA_Shop))
+		if ((psPost->uiWho == BEHAVIOUR_NONE) || (psPost->uiWorkplace == POST_NO_WORKPLACE) || (GetArea(psPost->uiWorkplace)->uiArea != HA_Shop))
 		{
 			continue;
 		}
@@ -120,7 +120,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 		return false;
 	}
 	uiService = GetServiceOf(psOffer->uiTask);
-	if ((uiService == SV_None) || (msParts.pcHomes->GetArea(psOffer->uiArea)->uiArea != HA_Shop))
+	if ((uiService == SV_None) || (GetArea(psOffer->uiArea)->uiArea != HA_Shop))
 	{
 		return true;
 	}
@@ -140,7 +140,7 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 	if ((psStep->uiAct == PAC_Pay) && (uiOffer != ITEM_NONE))
 	{
 		psOffer = mpOffers->Get(uiOffer);
-		if ((msParts.pcHomes->GetArea(psOffer->uiArea)->uiArea == HA_Shop) && (GetServiceOf(psOffer->uiTask) != SV_None) && !IsOpen(psOffer->uiArea, GetServiceOf(psOffer->uiTask)))
+		if ((GetArea(psOffer->uiArea)->uiArea == HA_Shop) && (GetServiceOf(psOffer->uiTask) != SV_None) && !IsOpen(psOffer->uiArea, GetServiceOf(psOffer->uiTask)))
 		{
 			return false;
 		}
@@ -159,7 +159,7 @@ uint16 CCityBehaviour::GetKnownLot(uint16 uiWho)
 	uint16	uiWork;
 
 	uiWork = GetWorkArea(uiWho);
-	return msParts.pcHomes->GetArea((uiWork != BEHAVIOUR_NONE) ? uiWork : GetCreature(uiWho)->uiHome)->uiLot;
+	return GetArea((uiWork != BEHAVIOUR_NONE) ? uiWork : GetCreature(uiWho)->uiHome)->uiLot;
 }
 
 
@@ -256,7 +256,7 @@ uint16 CCityBehaviour::GetShopAt(SPlace sPlace)
 	uint16	uiArea;
 
 	uiArea = msParts.pcHomes->GetAreaAt(sPlace);
-	return ((uiArea != BEHAVIOUR_NONE) && (msParts.pcHomes->GetArea(uiArea)->uiArea == HA_Shop)) ? uiArea : (uint16)BEHAVIOUR_NONE;
+	return ((uiArea != BEHAVIOUR_NONE) && (GetArea(uiArea)->uiArea == HA_Shop)) ? uiArea : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -300,7 +300,7 @@ void CCityBehaviour::LookAtTask(CChooser* pcChooser, uint16 uiArea, uint16 uiTas
 
 	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask, uiSpot))
 	{
-		pcChooser->LookAt(msParts.pcHomes->GetSpot(uiSpot)->uiOffer);
+		pcChooser->LookAt(GetSpot(uiSpot)->uiOffer);
 	}
 }
 
@@ -318,7 +318,7 @@ void CCityBehaviour::LookAroundTown(uint16 uiWho, CChooser* pcChooser)
 	uiArea = msParts.pcHomes->GetAreaAt(GetPlace(uiWho));
 	if ((uiArea != BEHAVIOUR_NONE) && (GetUrgency(uiWho, CN_Toilet) != 0))
 	{
-		psArea = msParts.pcHomes->GetArea(uiArea);
+		psArea = GetArea(uiArea);
 		if (psArea->uiLot != GetHomeArea(uiWho)->uiLot)
 		{
 			LookAtTask(pcChooser, uiArea, PTA_Toilet);
@@ -413,7 +413,7 @@ uint16 CCityBehaviour::FindShopFor(uint16 uiWho, uint8 uiService)
 	int32	i;
 
 	uiShop = GetShopAt(GetPlace(uiWho));
-	if ((uiShop != BEHAVIOUR_NONE) && ((msParts.pcHomes->GetArea(uiShop)->uiServices & (1 << uiService)) != 0))
+	if ((uiShop != BEHAVIOUR_NONE) && ((GetArea(uiShop)->uiServices & (1 << uiService)) != 0))
 	{
 		return uiShop;
 	}
@@ -466,7 +466,7 @@ bool CCityBehaviour::FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	}
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
-		psAt->sPlace = msParts.pcHomes->GetSpot(uiSpot)->sPlace;
+		psAt->sPlace = GetSpot(uiSpot)->sPlace;
 	}
 	return true;
 }
@@ -585,7 +585,7 @@ void CCityBehaviour::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFr
 
 	while (IsShortOfStaff(psWork) && !pasFree->IsEmpty())
 	{
-		psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
+		psLot = GetLot(psWork->uiLot);
 		sDoor.Init(psLot->uiDoorX, psLot->uiDoorY);
 		iBest = INT32_MAX;
 		uiBest = 0;
@@ -617,6 +617,6 @@ void CCityBehaviour::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFr
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsShortOfStaff(SCityWork* psWork)
 {
-	return (psWork->uiPlaces > 0) && (psWork->uiArea != BEHAVIOUR_NONE) && (msParts.pcHomes->GetArea(psWork->uiArea)->uiArea == HA_Shop) && (psWork->uiFilled < NumWorkShifts(GetWorkKind(psWork->uiKind)->uiShifts));
+	return (psWork->uiPlaces > 0) && (psWork->uiArea != BEHAVIOUR_NONE) && (GetArea(psWork->uiArea)->uiArea == HA_Shop) && (psWork->uiFilled < NumWorkShifts(GetWorkKind(psWork->uiKind)->uiShifts));
 }
 

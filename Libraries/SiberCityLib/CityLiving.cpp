@@ -42,7 +42,7 @@ SInt32Vec2 CCityBehaviour::GetDwellingCell(uint16 uiDwelling)
 {
 	SCityRoom*	psRoom;
 
-	psRoom = msParts.pcCity->mcRooms.GetRoom(msParts.pcCity->mcRooms.GetHome(msParts.pcHomes->GetArea(uiDwelling)->uiHome)->uiFirstRoom);
+	psRoom = msParts.pcCity->mcRooms.GetRoom(msParts.pcCity->mcRooms.GetHome(GetArea(uiDwelling)->uiHome)->uiFirstRoom);
 	return SInt32Vec2(psRoom->uiX, psRoom->uiY);
 }
 
@@ -60,7 +60,7 @@ void CCityBehaviour::SetRents(void)
 
 	for (ui = 0; ui < msParts.pcHomes->NumDwellings(); ui++)
 	{
-		psArea = msParts.pcHomes->GetArea(ui);
+		psArea = GetArea(ui);
 		iRent = GetListedRent(psArea->uiKind, psArea->uiBeds);
 		mpHouseholds->GetDwelling(ui)->uiRent = (uint16)((iRent * mcLayers.GetRentPart(GetDwellingCell(ui)) + RENT_AS_LISTED / 2) / RENT_AS_LISTED);
 	}

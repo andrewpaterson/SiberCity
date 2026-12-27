@@ -105,7 +105,7 @@ uint32 CCityBehaviour::FindStreetMachine(uint16 uiWho)
 	{
 		return ITEM_NONE;
 	}
-	psSpot = msParts.pcHomes->GetSpot(uiSpot);
+	psSpot = GetSpot(uiSpot);
 	if (psSpot->uiOffer == mpSteps->Get(uiWho)->sWant.uiOffer)
 	{
 		return psSpot->uiOffer;
@@ -129,7 +129,7 @@ bool CCityBehaviour::HasFoodAtHome(uint16 uiWho)
 		return false;
 	}
 	uiSpot = msParts.pcHomes->FindTaskSpot(GetCreature(uiWho)->uiHome, PTA_EatAtHome);
-	if ((uiSpot != HOME_SPOTS_NONE) && mpOffers->IsOn(msParts.pcHomes->GetSpot(uiSpot)->uiOffer, &mpItems) && mpOffers->CanTake(msParts.pcHomes->GetSpot(uiSpot)->uiOffer, uiWho, muiNow))
+	if ((uiSpot != HOME_SPOTS_NONE) && mpOffers->IsOn(GetSpot(uiSpot)->uiOffer, &mpItems) && mpOffers->CanTake(GetSpot(uiSpot)->uiOffer, uiWho, muiNow))
 	{
 		return true;
 	}
@@ -140,7 +140,7 @@ bool CCityBehaviour::HasFoodAtHome(uint16 uiWho)
 	}
 	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiShared, PTA_EatFromMachine); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiShared, PTA_EatFromMachine, uiSpot))
 	{
-		if (mpOffers->CanTake(msParts.pcHomes->GetSpot(uiSpot)->uiOffer, uiWho, muiNow))
+		if (mpOffers->CanTake(GetSpot(uiSpot)->uiOffer, uiWho, muiNow))
 		{
 			return true;
 		}

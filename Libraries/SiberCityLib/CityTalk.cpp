@@ -148,7 +148,7 @@ void CCityBehaviour::MeetInStreet(uint16 uiWho)
 		}
 		iFar = GetPassFar(mcWalkers.Get(uiWho)->sPlace, mcWalkers.Get(uiOther)->sPlace);
 		uiPair = HashMix32(muiSeed * 91 + (uint32)uiWho * uiOther + muiNow / 60 * 7919u);
-		if ((iFar > TALK_MEET) || (iFar < TALK_MEET_LEAST) || (mcWalkers.Get(uiWho)->iStorey != mcWalkers.Get(uiOther)->iStorey) || (msParts.pcWays->GetRoomAt(mcWalkers.GetPlace(uiWho)) != msParts.pcWays->GetRoomAt(mcWalkers.GetPlace(uiOther))) ||
+		if ((iFar > TALK_MEET) || (iFar < TALK_MEET_LEAST) || (mcWalkers.Get(uiWho)->iStorey != mcWalkers.Get(uiOther)->iStorey) || (GetRoomAt(mcWalkers.GetPlace(uiWho)) != GetRoomAt(mcWalkers.GetPlace(uiOther))) ||
 			((int32)(uiPair % 100) >= Lesser(GetTalkative(uiWho), GetTalkative(uiOther))) || !IsClearToStand(uiOther))
 		{
 			continue;
@@ -186,7 +186,7 @@ bool CCityBehaviour::IsAtEase(uint16 uiWho)
 	{
 		return false;
 	}
-	switch (mpSteps->Get(uiWho)->sWant.uiTask)
+	switch (GetTaskOf(uiWho))
 	{
 	case CTA_Linger:
 	case CTA_SeekOut:
@@ -234,7 +234,7 @@ bool CCityBehaviour::IsBesideToTalk(uint16 uiWho, uint16 uiOther)
 
 	sPlace = GetPlace(uiWho);
 	sTheirs = GetPlace(uiOther);
-	return (GetPlaceStorey(sPlace) == GetPlaceStorey(sTheirs)) && (GetPassFar(GetFeet(uiWho), GetFeet(uiOther)) <= (IsEitherWith(uiWho, uiOther) ? TALK_WITH : TALK_BESIDE)) && (msParts.pcWays->GetRoomAt(sPlace) == msParts.pcWays->GetRoomAt(sTheirs)) &&
+	return (GetPlaceStorey(sPlace) == GetPlaceStorey(sTheirs)) && (GetPassFar(GetFeet(uiWho), GetFeet(uiOther)) <= (IsEitherWith(uiWho, uiOther) ? TALK_WITH : TALK_BESIDE)) && (GetRoomAt(sPlace) == GetRoomAt(sTheirs)) &&
 		(msParts.pcWays->GetDoorOf(sPlace) == msParts.pcWays->GetDoorOf(sTheirs));
 }
 
@@ -251,11 +251,11 @@ void CCityBehaviour::TalkBeside(uint16 uiWho)
 	uint8	ui;
 	bool	bWith;
 
-	bWith = !mpSteps->IsFree(uiWho) && IsVisitTask(mpSteps->Get(uiWho)->sWant.uiTask);
+	bWith = IsVisitTask(GetTaskOf(uiWho));
 	uiOther = bWith ? GetThem(uiWho) : (uint16)BEHAVIOUR_NONE;
 	if (uiOther != BEHAVIOUR_NONE)
 	{
-		if ((mpSteps->Get(uiWho)->sWant.uiTask != PTA_KeepCompany) && !IsWith(uiOther, uiWho))
+		if ((GetTaskOf(uiWho) != PTA_KeepCompany) && !IsWith(uiOther, uiWho))
 		{
 			StayFor(uiOther, uiWho);
 		}
@@ -315,7 +315,7 @@ void CCityBehaviour::StayFor(uint16 uiWho, uint16 uiGuest)
 {
 	SWant	sWant;
 
-	if (!mpSteps->IsFree(uiWho) && !IsTaskIdle(mpSteps->Get(uiWho)->sWant.uiTask))
+	if (!mpSteps->IsFree(uiWho) && !IsTaskIdle(GetTaskOf(uiWho)))
 	{
 		return;
 	}
@@ -356,9 +356,9 @@ void CCityBehaviour::FindSeatByThem(uint16 uiWho, SStepAt* psAt)
 	uiSpot = (uiArea != BEHAVIOUR_NONE) ? msParts.pcHomes->FindSpot(uiArea, PAT_Seat) : HOME_SPOTS_NONE;
 	for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Seat, uiSpot))
 	{
-		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		psSpot = GetSpot(uiSpot);
 		iFar = msParts.pcWays->GetFar(sTheirs, psSpot->sPlace);
-		if ((iFar < iNearest) && !psSpot->sPlace.Is(sTheirs) && (msParts.pcWays->GetRoomAt(sTheirs) == msParts.pcWays->GetRoomAt(psSpot->sPlace)) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
+		if ((iFar < iNearest) && !psSpot->sPlace.Is(sTheirs) && (GetRoomAt(sTheirs) == GetRoomAt(psSpot->sPlace)) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
 		{
 			iNearest = iFar;
 			psAt->sPlace = psSpot->sPlace;
@@ -441,7 +441,7 @@ void CCityBehaviour::EndTalk(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsWith(uint16 uiWho, uint16 uiOther)
 {
-	return !mpSteps->IsFree(uiWho) && IsVisitTask(mpSteps->Get(uiWho)->sWant.uiTask) && (GetThem(uiWho) == uiOther);
+	return IsVisitTask(GetTaskOf(uiWho)) && (GetThem(uiWho) == uiOther);
 }
 
 
@@ -529,7 +529,7 @@ bool CCityBehaviour::CanSeekOut(uint16 uiWho, uint16 uiOther)
 	{
 		return false;
 	}
-	bStays = IsHome(uiOther) || (!mpSteps->IsFree(uiOther) && IsTaskSocial(mpSteps->Get(uiOther)->sWant.uiTask));
+	bStays = IsHome(uiOther) || (!mpSteps->IsFree(uiOther) && IsTaskSocial(GetTaskOf(uiOther)));
 	return bStays && (IsAtEase(uiOther) || (!mcWalkers.IsShown(GetPlace(uiOther)) && (mpSteps->IsFree(uiOther) || (mpSteps->Get(uiOther)->sWant.sReason.uiLevel == BL_Task))));
 }
 

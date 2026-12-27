@@ -333,6 +333,11 @@ public:
 protected:
 	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
+	SRoomSpot*			GetSpot(uint32 uiSpot);
+	SHomeArea*			GetArea(size uiArea);
+	SCityLot*			GetLot(size uiLot);
+	uint16				GetRoomAt(SPlace sPlace);
+	uint16				GetTaskOf(uint16 uiWho);
 	void				AddDwellings(void);
 	SInt32Vec2			GetDwellingCell(uint16 uiDwelling);
 	void				SetRents(void);

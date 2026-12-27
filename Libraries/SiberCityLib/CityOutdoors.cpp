@@ -113,7 +113,7 @@ bool CCityBehaviour::FindBench(uint16 uiWho, SWant* psWant)
 		{
 			return false;
 		}
-		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		psSpot = GetSpot(uiSpot);
 		if (msParts.pcPaths->IsWithin(sHome, GetPlaceCell(psSpot->sPlace), BENCH_FAR))
 		{
 			psWant->Init(PTA_SitOutside, OUT_STRENGTH, psSpot->uiOffer, BL_Need, CN_Fun, BEHAVIOUR_NONE);
@@ -145,7 +145,7 @@ uint32 CCityBehaviour::FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 s
 	iNearest = iMost + 1;
 	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask, uiSpot))
 	{
-		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		psSpot = GetSpot(uiSpot);
 		iFar = GetCellsApart(GetPlaceCell(psSpot->sPlace), sFrom);
 		if ((iFar > iPast) && (iFar < iNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && ((uiTask != PTA_SitOutside) || MayTake(uiWho, psSpot->uiOffer)))
 		{
@@ -188,7 +188,7 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 	bool		bFound;
 
 	psInvite = GetInvite(uiWho);
-	if ((psInvite->uiTask == PTA_Stroll) && (psInvite->uiBy != BEHAVIOUR_NONE) && !mpSteps->IsFree(psInvite->uiBy) && (mpSteps->Get(psInvite->uiBy)->sWant.uiTask == PTA_Stroll))
+	if ((psInvite->uiTask == PTA_Stroll) && (psInvite->uiBy != BEHAVIOUR_NONE) && (GetTaskOf(psInvite->uiBy) == PTA_Stroll))
 	{
 		return FindOutdoorPlace(uiWho, GetPlaceCell(mpSteps->Get(psInvite->uiBy)->sPlace), psAt);
 	}
@@ -227,7 +227,7 @@ bool CCityBehaviour::FindYard(uint16 uiWho, SStepAt* psAt)
 	sBy = GetPlaceCell(GetPlace(uiWho));
 	sFrom = sBy;
 	iFar = PLAY_ABOUT;
-	if (!msParts.pcPaths->IsYard(sBy.x, sBy.y) || (msParts.pcWays->GetRoomAt(GetPlace(uiWho)) != CITY_NONE))
+	if (!msParts.pcPaths->IsYard(sBy.x, sBy.y) || (GetRoomAt(GetPlace(uiWho)) != CITY_NONE))
 	{
 		uiOther = FindPlayingOut(uiWho);
 		sBy = (uiOther != BEHAVIOUR_NONE) ? GetPlaceCell(GetPlace(uiOther)) : sHome;
@@ -265,7 +265,7 @@ uint16 CCityBehaviour::FindPlayingOut(uint16 uiWho)
 	iNearest = PLAY_FAR + 1;
 	for (uiOther = 0; uiOther < NumWhos(); uiOther++)
 	{
-		if ((uiOther == uiWho) || mpSteps->IsFree(uiOther) || (mpSteps->Get(uiOther)->sWant.uiTask != PTA_PlayOutside) || (mpSteps->Get(uiOther)->uiStep == 0))
+		if ((uiOther == uiWho) || (GetTaskOf(uiOther) != PTA_PlayOutside) || (mpSteps->Get(uiOther)->uiStep == 0))
 		{
 			continue;
 		}

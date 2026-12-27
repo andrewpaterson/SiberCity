@@ -335,12 +335,24 @@ uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(ui
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's asked of the city's parts, and of what people are at, from everywhere here.  The task of somebody who's free is BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+SRoomSpot* CCityBehaviour::GetSpot(uint32 uiSpot) { return msParts.pcHomes->GetSpot(uiSpot); }
+SHomeArea* CCityBehaviour::GetArea(size uiArea) { return msParts.pcHomes->GetArea(uiArea); }
+SCityLot* CCityBehaviour::GetLot(size uiLot) { return msParts.pcCity->mcRecords.GetLot(uiLot); }
+uint16 CCityBehaviour::GetRoomAt(SPlace sPlace) { return msParts.pcWays->GetRoomAt(sPlace); }
+uint16 CCityBehaviour::GetTaskOf(uint16 uiWho) { return mpSteps->Get(uiWho)->sWant.uiTask; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The area of somebody's home: everybody has a household, and that has one.
 //
 //////////////////////////////////////////////////////////////////////////
 SHomeArea* CCityBehaviour::GetHomeArea(uint16 uiWho)
 {
-	return msParts.pcHomes->GetArea(GetCreature(uiWho)->uiHome);
+	return GetArea(GetCreature(uiWho)->uiHome);
 }
 
 
@@ -374,7 +386,7 @@ void CCityBehaviour::AddDwellings(void)
 	}
 	for (ui = 0; ui < msParts.pcHomes->NumDwellings(); ui++)
 	{
-		psArea = msParts.pcHomes->GetArea(ui);
+		psArea = GetArea(ui);
 		psTerms = &gasHomeTerms[psArea->uiKind];
 		psDwelling = mpHouseholds->GetDwelling(ui);
 		psDwelling->uiRung = psTerms->uiRung;
@@ -384,9 +396,9 @@ void CCityBehaviour::AddDwellings(void)
 		uiSpot = msParts.pcHomes->FindTaskSpot(ui, PTA_EatAtHome);
 		if (uiSpot != HOME_SPOTS_NONE)
 		{
-			sHolders.uiLarder = mpItems->AddHolder(msParts.pcHomes->GetSpot(uiSpot)->sPlace, HOLDER_LARDER, LARDER_ROOM);
-			sHolders.uiBin = mpItems->AddHolder(msParts.pcHomes->GetSpot(uiSpot)->sPlace, HOLDER_BIN, BIN_FULL + 3);
-			psOffer = mpOffers->Get(msParts.pcHomes->GetSpot(uiSpot)->uiOffer);
+			sHolders.uiLarder = mpItems->AddHolder(GetSpot(uiSpot)->sPlace, HOLDER_LARDER, LARDER_ROOM);
+			sHolders.uiBin = mpItems->AddHolder(GetSpot(uiSpot)->sPlace, HOLDER_BIN, BIN_FULL + 3);
+			psOffer = mpOffers->Get(GetSpot(uiSpot)->uiOffer);
 			psOffer->uiHolder = sHolders.uiLarder;
 			psOffer->uiItemKind = PIT_Food;
 		}
@@ -500,14 +512,14 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 	bool		bBig;
 
 	psHousehold = mpHouseholds->Get(uiHousehold);
-	psArea = msParts.pcHomes->GetArea(psHousehold->uiDwelling);
+	psArea = GetArea(psHousehold->uiDwelling);
 	for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
 	{
 		*mauiBeds.Get((size)psHousehold->uiFirst + uiMember) = HOME_SPOTS_NONE;
 	}
 	for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 	{
-		psSpot = msParts.pcHomes->GetSpot(ui);
+		psSpot = GetSpot(ui);
 		if ((psSpot->uiTask == PTA_GoToBed) || (psSpot->uiTask == PTA_PlayOnFloor))
 		{
 			mpOffers->Get(psSpot->uiOffer)->uiRole = HOME_NOBODYS;
@@ -520,7 +532,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 		uiMember = 0;
 		for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 		{
-			psSpot = msParts.pcHomes->GetSpot(ui);
+			psSpot = GetSpot(ui);
 			bBig = (psSpot->uiProp == PR_DoubleBed) || (psSpot->uiProp == PR_BigBed);
 			if ((psSpot->uiTask != PTA_GoToBed) || (mpOffers->Get(psSpot->uiOffer)->uiRole != HOME_NOBODYS) || ((uiPass == 0) && !bBig) || ((uiPass == 1) && bBig && (psSpot->uiPlace > 0)))
 			{
@@ -543,7 +555,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 		uiWho = (uint16)(psHousehold->uiFirst + uiMember);
 		for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 		{
-			psSpot = msParts.pcHomes->GetSpot(ui);
+			psSpot = GetSpot(ui);
 			if ((GetCreature(uiWho)->uiAge == CAG_Baby) && (psSpot->uiProp == PR_Cot))
 			{
 				*mauiBeds.Get(uiWho) = ui;
@@ -584,20 +596,20 @@ void CCityBehaviour::Settle(uint16 uiHousehold)
 		uiBed = GetBed(uiWho);
 		uiSpot = msParts.pcHomes->FindFloorSpot(psHousehold->uiDwelling, uiMember);
 		uiSpot = ((uiSpot == HOME_SPOTS_NONE) || (psCreature->uiAge == CAG_Baby)) ? uiBed : uiSpot;
-		uiSpot = (uiSpot == HOME_SPOTS_NONE) ? msParts.pcHomes->GetArea(psHousehold->uiDwelling)->uiFirstSpot : uiSpot;
-		psCreature->sHome = msParts.pcHomes->GetSpot(uiSpot)->sPlace;
+		uiSpot = (uiSpot == HOME_SPOTS_NONE) ? GetArea(psHousehold->uiDwelling)->uiFirstSpot : uiSpot;
+		psCreature->sHome = GetSpot(uiSpot)->sPlace;
 		if (GetPerson(uiWho)->uiWardrobe != ITEM_NONE)
 		{
 			//In the room they sleep in, if there's a wardrobe there.
-			sPlace = msParts.pcHomes->GetSpot((uiBed != HOME_SPOTS_NONE) ? uiBed : uiSpot)->sPlace;
+			sPlace = GetSpot((uiBed != HOME_SPOTS_NONE) ? uiBed : uiSpot)->sPlace;
 			uiWardrobe = msParts.pcHomes->FindSpot(psHousehold->uiDwelling, PAT_Wardrobe);
 			uiSpot = uiWardrobe;
-			while ((uiWardrobe != HOME_SPOTS_NONE) && (uiBed != HOME_SPOTS_NONE) && (msParts.pcHomes->GetSpot(uiWardrobe)->uiRoom != msParts.pcHomes->GetSpot(uiBed)->uiRoom))
+			while ((uiWardrobe != HOME_SPOTS_NONE) && (uiBed != HOME_SPOTS_NONE) && (GetSpot(uiWardrobe)->uiRoom != GetSpot(uiBed)->uiRoom))
 			{
 				uiWardrobe = msParts.pcHomes->FindSpot(psHousehold->uiDwelling, PAT_Wardrobe, uiWardrobe);
 			}
 			uiWardrobe = (uiWardrobe == HOME_SPOTS_NONE) ? uiSpot : uiWardrobe;
-			mpItems->GetHolder(GetPerson(uiWho)->uiWardrobe)->sPlace = (uiWardrobe != HOME_SPOTS_NONE) ? msParts.pcHomes->GetSpot(uiWardrobe)->sPlace : sPlace;
+			mpItems->GetHolder(GetPerson(uiWho)->uiWardrobe)->sPlace = (uiWardrobe != HOME_SPOTS_NONE) ? GetSpot(uiWardrobe)->sPlace : sPlace;
 		}
 	}
 }
@@ -697,7 +709,7 @@ void CCityBehaviour::AddTies(CPeoplePlan* pcPlan)
 		if (ui + 1 < pcPlan->NumHouseholds())
 		{
 			psNext = pcPlan->GetHousehold(ui + 1);
-			if (msParts.pcHomes->GetArea(psNext->uiDwelling)->uiLot == msParts.pcHomes->GetArea(psHousehold->uiDwelling)->uiLot)
+			if (GetArea(psNext->uiDwelling)->uiLot == GetArea(psHousehold->uiDwelling)->uiLot)
 			{
 				AddTie(uiWho, psNext->uiFirst, PTI_Neighbour, -25, 35, CTR_TimeTogether);
 				AddTie(psNext->uiFirst, uiWho, PTI_Neighbour, -25, 35, CTR_TimeTogether);
@@ -772,7 +784,7 @@ void CCityBehaviour::AddPosts(CPeoplePlan* pcPlan)
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
 		psHousehold = pcPlan->GetHousehold(ui);
-		uiKind = msParts.pcHomes->GetArea(psHousehold->uiDwelling)->uiKind;
+		uiKind = GetArea(psHousehold->uiDwelling)->uiKind;
 		uiAge = GetCreature((uint16)(psHousehold->uiFirst + psHousehold->uiPeople - 1))->uiAge;
 		bYoung = uiAge <= CAG_Child;
 		msParts.pcPaths->Measure(GetHomeCell(psHousehold->uiFirst));
@@ -816,7 +828,7 @@ void CCityBehaviour::AddPosts(CPeoplePlan* pcPlan)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsGoneInto(size uiLot)
 {
-	switch (msParts.pcCity->mcRecords.GetLot(uiLot)->uiUse)
+	switch (GetLot(uiLot)->uiUse)
 	{
 	case LU_Offices:
 	case LU_DataHall:
@@ -858,7 +870,7 @@ void CCityBehaviour::FindWorkplaces(CArrayTemplate<SCityWork>* pasWork)
 	sWork.uiLast = BEHAVIOUR_NONE;
 	for (ui = 0; ui < msParts.pcCity->mcRecords.NumLots(); ui++)
 	{
-		psLot = msParts.pcCity->mcRecords.GetLot(ui);
+		psLot = GetLot(ui);
 		if ((psLot->uiJobs > 0) && !IsGoneInto(ui) && msParts.pcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
 		{
 			sWork.uiLot = (uint16)ui;
@@ -872,7 +884,7 @@ void CCityBehaviour::FindWorkplaces(CArrayTemplate<SCityWork>* pasWork)
 	auiPosts.AddNum(NumWorkKinds());
 	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
 	{
-		psArea = msParts.pcHomes->GetArea(ui);
+		psArea = GetArea(ui);
 		if ((psArea->uiArea != HA_Staff) && (psArea->uiArea != HA_Firm) && (psArea->uiArea != HA_Shop))
 		{
 			continue;
@@ -933,7 +945,7 @@ void CCityBehaviour::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, u
 		{
 			continue;
 		}
-		psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
+		psLot = GetLot(psWork->uiLot);
 		iFar = GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
 		if (iFar > WAY_TO_POST_MOST * WORK_NEARER)
 		{
@@ -1002,7 +1014,7 @@ uint16 CCityBehaviour::AddPostIn(SCityWork* psWork, uint16 uiWage)
 	psWork->uiFilled++;
 	if (psWork->uiKind == WORK_KIND_NONE)
 	{
-		psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
+		psLot = GetLot(psWork->uiLot);
 		uiDress = GetPostDress(psLot->uiUse);
 		sHours.uiFrom = (uint16)((uiDress == PDR_Office) ? 8 * 60 + 15 * Random(0, 7) : ((uiDress == PDR_Work) ? 6 * 60 + 30 + 15 * Random(0, 8) : 8 * 60 + 15 * Random(0, 11)));
 		sHours.uiTo = (uint16)(sHours.uiFrom + 8 * 60 + 15 * Random(0, 6));
@@ -1022,7 +1034,7 @@ uint16 CCityBehaviour::AddPostIn(SCityWork* psWork, uint16 uiWage)
 	psKind = GetWorkKind(psWork->uiKind);
 	if (psWork->uiShift == 0)
 	{
-		psArea = msParts.pcHomes->GetArea(psWork->uiArea);
+		psArea = GetArea(psWork->uiArea);
 		psWork->uiSpot = (psWork->uiSpot == HOME_SPOTS_NONE) ? psArea->uiFirstSpot : psWork->uiSpot + 1;
 		while (msParts.pcHomes->GetWorkKindOf(psWork->uiSpot) != psWork->uiKind)
 		{
@@ -1032,7 +1044,7 @@ uint16 CCityBehaviour::AddPostIn(SCityWork* psWork, uint16 uiWage)
 	MakeWorkHours(&sHours, psKind->uiShifts, psWork->uiShift, HashMix32(muiSeed * 149 + psWork->uiSpot * 2 + psWork->uiShift));
 	psWork->uiShift = (uint8)((psWork->uiShift + 1) % NumWorkShifts(psKind->uiShifts));
 	uiWage = (uint16)Lesser(Greater(uiWage, psKind->uiWageLeast), psKind->uiWageMost);
-	uiPost = AddPostAt(msParts.pcHomes->GetSpot(psWork->uiSpot)->sPlace, &sHours, uiWage, psKind->uiDress, psKind->uiRank, psWork->uiSpot);
+	uiPost = AddPostAt(GetSpot(psWork->uiSpot)->sPlace, &sHours, uiWage, psKind->uiDress, psKind->uiRank, psWork->uiSpot);
 	GetPost(uiPost)->uiWorkplace = psWork->uiArea;
 	GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
 	return uiPost;
@@ -1099,7 +1111,7 @@ uint16 CCityBehaviour::GetLotOfPost(uint16 uiPost)
 	uiSpot = GetPostSpot(uiPost);
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
-		return msParts.pcCity->mcRooms.GetRoom(msParts.pcHomes->GetSpot(uiSpot)->uiRoom)->uiLot;
+		return msParts.pcCity->mcRooms.GetRoom(GetSpot(uiSpot)->uiRoom)->uiLot;
 	}
 	return FindLotInside(msParts.pcCity->mcRecords.GetLots(), GetPost(uiPost)->sPlace);
 }
@@ -1581,7 +1593,7 @@ SPlace CCityBehaviour::FindInQueue(uint16 uiWho)
 	uiSpot = msParts.pcHomes->GetSpotOfOffer(uiOffer);
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
-		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		psSpot = GetSpot(uiSpot);
 		iBack = mpOffers->GetPlaceInQueue(uiOffer, uiWho) * QUEUE_APART;
 		sBack = GetSideStep(GetOppositeSide((ECitySide)psSpot->uiFacing));
 		sFine = GetPlaceFine(sOffer);
@@ -1589,13 +1601,13 @@ SPlace CCityBehaviour::FindInQueue(uint16 uiWho)
 		if ((sFine.x >= 0) && (sFine.y >= 0))
 		{
 			sLine = MakeCityPlace(sFine, GetPlaceStorey(sOffer));
-			if ((msParts.pcWays->GetRoomAt(sLine) == msParts.pcWays->GetRoomAt(sOffer)) && mcStanding.CanStand(sLine) && mcStanding.IsFreeOfOthers(uiWho, sLine) && mcStanding.Take(uiWho, sLine))
+			if ((GetRoomAt(sLine) == GetRoomAt(sOffer)) && mcStanding.CanStand(sLine) && mcStanding.IsFreeOfOthers(uiWho, sLine) && mcStanding.Take(uiWho, sLine))
 			{
 				return sLine;
 			}
 		}
 	}
-	if (mcStanding.GetMine(uiWho, &sMine) && (msParts.pcWays->GetRoomAt(sMine) == msParts.pcWays->GetRoomAt(sOffer)) && !sMine.Is(sOffer))
+	if (mcStanding.GetMine(uiWho, &sMine) && (GetRoomAt(sMine) == GetRoomAt(sOffer)) && !sMine.Is(sOffer))
 	{
 		return sMine;			//Whoever was before them hasn't moved up yet, or there's no line.
 	}
@@ -1789,7 +1801,7 @@ SPlace CCityBehaviour::GetOutside(uint16 uiWho)
 	uiWork = GetWorkArea(uiWho);
 	if (uiWork != BEHAVIOUR_NONE)
 	{
-		psLot = msParts.pcCity->mcRecords.GetLot(msParts.pcHomes->GetArea(uiWork)->uiLot);
+		psLot = GetLot(GetArea(uiWork)->uiLot);
 		sCell.Init(psLot->uiDoorX, psLot->uiDoorY);
 	}
 	return MakeCellPlace(sCell);
@@ -1820,13 +1832,13 @@ uint32 CCityBehaviour::FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uin
 {
 	uint32	uiOther;
 
-	if ((uiSpot == HOME_SPOTS_NONE) || !IsAnothers(uiWho, msParts.pcHomes->GetSpot(uiSpot)->sPlace))
+	if ((uiSpot == HOME_SPOTS_NONE) || !IsAnothers(uiWho, GetSpot(uiSpot)->sPlace))
 	{
 		return uiSpot;
 	}
 	for (uiOther = msParts.pcHomes->FindSpot(uiArea, uiAt); uiOther != HOME_SPOTS_NONE; uiOther = msParts.pcHomes->FindSpot(uiArea, uiAt, uiOther))
 	{
-		if (!IsAnothers(uiWho, msParts.pcHomes->GetSpot(uiOther)->sPlace))
+		if (!IsAnothers(uiWho, GetSpot(uiOther)->sPlace))
 		{
 			return uiOther;
 		}
@@ -1847,7 +1859,7 @@ void CCityBehaviour::UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* p
 	uiSpot = (uiArea != BEHAVIOUR_NONE) ? FindFreeSpot(uiWho, uiArea, uiAt, msParts.pcHomes->FindSpot(uiArea, uiAt)) : HOME_SPOTS_NONE;
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
-		psAt->sPlace = msParts.pcHomes->GetSpot(uiSpot)->sPlace;
+		psAt->sPlace = GetSpot(uiSpot)->sPlace;
 	}
 }
 
@@ -1866,7 +1878,7 @@ void CCityBehaviour::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest,
 	uiSpot = (uiArea != BEHAVIOUR_NONE) ? msParts.pcHomes->FindSpot(uiArea, PAT_Seat) : HOME_SPOTS_NONE;
 	for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Seat, uiSpot))
 	{
-		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		psSpot = GetSpot(uiSpot);
 		uiFar = (uint16)(msParts.pcWays->GetFar(GetSeatSide(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + muiNow / 90) & 7) * 3));
 		if ((uiFar < *puiNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
 		{
@@ -1928,13 +1940,13 @@ void CCityBehaviour::FindRound(uint16 uiWho, SStepAt* psAt)
 	{
 		return;
 	}
-	bRounds = mpSteps->Get(uiWho)->sWant.uiTask == PTA_Rounds;
+	bRounds = GetTaskOf(uiWho) == PTA_Rounds;
 	uiFound = HOME_SPOTS_NONE;
 	uiSeen = 0;
 	uiChance = HashMix32(muiSeed + uiWho * 157u + ((uint32)muiNow << 16));
 	for (uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Round); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Round, uiSpot))
 	{
-		if ((bRounds || (msParts.pcWays->GetFar(GetPlace(uiWho), msParts.pcHomes->GetSpot(uiSpot)->sPlace) <= ROUND_NEAR)) && !IsAnothers(uiWho, msParts.pcHomes->GetSpot(uiSpot)->sPlace))
+		if ((bRounds || (msParts.pcWays->GetFar(GetPlace(uiWho), GetSpot(uiSpot)->sPlace) <= ROUND_NEAR)) && !IsAnothers(uiWho, GetSpot(uiSpot)->sPlace))
 		{
 			uiSeen++;
 			uiFound = (HashMix32(uiChance + uiSpot) % uiSeen == 0) ? uiSpot : uiFound;
@@ -1942,7 +1954,7 @@ void CCityBehaviour::FindRound(uint16 uiWho, SStepAt* psAt)
 	}
 	if (uiFound != HOME_SPOTS_NONE)
 	{
-		psAt->sPlace = msParts.pcHomes->GetSpot(uiFound)->sPlace;
+		psAt->sPlace = GetSpot(uiFound)->sPlace;
 	}
 }
 
@@ -1960,7 +1972,7 @@ void CCityBehaviour::FindBeat(uint16 uiWho, SStepAt* psAt)
 	int32		i;
 
 	uiPost = GetPerson(uiWho)->uiPost;
-	psLot = (uiPost != BEHAVIOUR_NONE) ? msParts.pcCity->mcRecords.GetLot(GetLotOfPost(uiPost)) : NULL;
+	psLot = (uiPost != BEHAVIOUR_NONE) ? GetLot(GetLotOfPost(uiPost)) : NULL;
 	for (i = 0; (psLot != NULL) && (i < BEAT_TRIES); i++)
 	{
 		sCell.x = psLot->uiDoorX + Random(-BEAT_FAR, BEAT_FAR);
@@ -1995,7 +2007,7 @@ uint32 CCityBehaviour::FindWorkOffice(uint16 uiWho)
 	uiNearest = WORK_OFFICE_FAR + 1;
 	for (ui = 0; ui < msParts.pcHomes->NumOffices(); ui++)
 	{
-		psSpot = msParts.pcHomes->GetSpot(msParts.pcHomes->GetOffice(ui));
+		psSpot = GetSpot(msParts.pcHomes->GetOffice(ui));
 		uiFar = GetDistance(uiWho, GetPlace(uiWho), psSpot->sPlace);
 		if (uiFar < uiNearest)
 		{
@@ -2040,7 +2052,7 @@ void CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 	if (uiWork != BEHAVIOUR_NONE)
 	{
 		FindSeatIn(uiWho, uiWork, &uiNearest, psAt);
-		FindSeatIn(uiWho, msParts.pcHomes->GetArea(uiWork)->uiStaff, &uiNearest, psAt);
+		FindSeatIn(uiWho, GetArea(uiWork)->uiStaff, &uiNearest, psAt);
 		return;
 	}
 	FindSeatIn(uiWho, GetCreature(uiWho)->uiHome, &uiNearest, psAt);
@@ -2144,7 +2156,7 @@ bool CCityBehaviour::IsHome(uint16 uiWho)
 	{
 		return false;
 	}
-	uiRoom = msParts.pcWays->GetRoomAt(GetPlace(uiWho));
+	uiRoom = GetRoomAt(GetPlace(uiWho));
 	if (uiRoom == CITY_NONE)
 	{
 		return false;
@@ -2170,7 +2182,7 @@ void CCityBehaviour::LookAround(uint16 uiWho, CChooser* pcChooser)
 	uiWork = GetWorkArea(uiWho);
 	if (uiWork != BEHAVIOUR_NONE)
 	{
-		psArea = msParts.pcHomes->GetArea(uiWork);
+		psArea = GetArea(uiWork);
 		if (psArea->uiArea == HA_Shop)
 		{
 			LookAtTask(pcChooser, uiWork, PTA_Toilet);
@@ -2224,7 +2236,7 @@ uint16 CCityBehaviour::GetPrice(uint32 uiOffer)
 	{
 		return PRICE_OF_MACHINE;
 	}
-	if (msParts.pcHomes->GetArea(psOffer->uiArea)->uiArea == HA_Staff)
+	if (GetArea(psOffer->uiArea)->uiArea == HA_Staff)
 	{
 		return PRICE_OF_CANTEEN;
 	}
@@ -2245,7 +2257,7 @@ uint32 CCityBehaviour::FindBedToRest(uint16 uiWho)
 	{
 		return ITEM_NONE;
 	}
-	psBed = msParts.pcHomes->GetSpot(GetBed(uiWho));
+	psBed = GetSpot(GetBed(uiWho));
 	return ((psBed->uiProp == PR_SleepingPods) && mpOffers->CanTake(psBed->uiOffer, uiWho, muiNow)) ? psBed->uiOffer : ITEM_NONE;
 }
 
@@ -2274,7 +2286,7 @@ bool CCityBehaviour::IsShutIn(uint16 uiWho)
 	{
 		return false;
 	}
-	return !IsTaskIdle(mpSteps->Get(uiOther)->sWant.uiTask);
+	return !IsTaskIdle(GetTaskOf(uiOther));
 }
 
 
@@ -2335,7 +2347,7 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 	if (psStep != NULL)
 	{
 		uiSpot = msParts.pcHomes->GetSpotOfOffer((psStep->uiAt == AT_Offer) ? psDoing->sWant.uiOffer : psDoing->uiFound);
-		if ((uiSpot != HOME_SPOTS_NONE) && msParts.pcHomes->GetSpot(uiSpot)->sPlace.Is(sPlace))
+		if ((uiSpot != HOME_SPOTS_NONE) && GetSpot(uiSpot)->sPlace.Is(sPlace))
 		{
 			return uiSpot;
 		}
@@ -2549,7 +2561,7 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psWalker = mcWalkers.Get(uiWho);
 	if (mcWalkers.IsSeen(uiWho))
 	{
-		if ((psDest->eCarried != TH_None) || (mcWalkers.IsBeside(uiWho) && IsArrestTask(mpSteps->Get(uiWho)->sWant.uiTask)))
+		if ((psDest->eCarried != TH_None) || (mcWalkers.IsBeside(uiWho) && IsArrestTask(GetTaskOf(uiWho))))
 		{
 			uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 		}
@@ -2594,11 +2606,11 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 	}
 
 	uiSpot = (psDest->bBaby && !IsAtPost(uiWho)) ? GetBed(uiWho) : FindSpotOf(uiWho);
-	psSpot = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetSpot(uiSpot) : NULL;
+	psSpot = (uiSpot != HOME_SPOTS_NONE) ? GetSpot(uiSpot) : NULL;
 	if ((psStep != NULL) && (psStep->uiAct == TA_Go))
 	{
 		//Whoever's where they're to rest already is still in there.
-		uiPose = ((mpSteps->Get(uiWho)->sWant.uiTask == PTA_RestInBed) && mpSteps->Get(uiWho)->sPlace.Is(sPlace)) ? PERSON_POSE(CPO_Lying, PAR_Forward) : PERSON_POSE(CPO_Standing, PAR_Down);
+		uiPose = ((GetTaskOf(uiWho) == PTA_RestInBed) && mpSteps->Get(uiWho)->sPlace.Is(sPlace)) ? PERSON_POSE(CPO_Lying, PAR_Forward) : PERSON_POSE(CPO_Standing, PAR_Down);
 	}
 	uiLegs = (uint8)(psDest->bBaby ? CPO_Lying : (uiPose & CREATURE_LEGS));
 	bOn = (psSpot != NULL) && (((uiLegs == CPO_Sitting) && (psSpot->uiUse == SU_Sit)) || ((uiLegs == CPO_Lying) && (psSpot->uiUse == SU_Lie)) || ((psStep != NULL) && (psStep->uiAct == TA_Do) && (psSpot->uiUse == SU_In)));
@@ -2624,7 +2636,7 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psDest->sPlace = GetFineMiddle(sFine, msParts.pcWays->GetFloorHeight(sFine, psDest->iStorey));
 	if (IsQueuing(uiWho) && (msParts.pcHomes->GetSpotOfOffer(mpSteps->Get(uiWho)->sWant.uiOffer) != HOME_SPOTS_NONE))
 	{
-		psSpot = msParts.pcHomes->GetSpot(msParts.pcHomes->GetSpotOfOffer(mpSteps->Get(uiWho)->sWant.uiOffer));
+		psSpot = GetSpot(msParts.pcHomes->GetSpotOfOffer(mpSteps->Get(uiWho)->sWant.uiOffer));
 	}
 	bAtSpot = (psSpot != NULL) && (psSpot->uiUse != SU_Floor);
 	psDest->uiFacing = bAtSpot ? psSpot->uiFacing : (uint8)(HashMix32(uiWho * 31u + (uint32)(sFine.y * 8191 + sFine.x)) & (CS_Max - 1));

@@ -197,7 +197,7 @@ bool CCityBehaviour::IsFreeToAsk(uint16 uiWho)
 	{
 		return true;
 	}
-	switch (mpSteps->Get(uiWho)->sWant.uiTask)
+	switch (GetTaskOf(uiWho))
 	{
 	case CTA_Linger:
 	case CTA_GoHome:
@@ -259,7 +259,7 @@ bool CCityBehaviour::IsInviteOver(uint16 uiWho)
 	bool		bAtIt;
 
 	psInvite = GetInvite(uiWho);
-	bAtIt = !mpSteps->IsFree(uiWho) && (mpSteps->Get(uiWho)->sWant.uiTask == psInvite->uiTask);
+	bAtIt = !mpSteps->IsFree(uiWho) && (GetTaskOf(uiWho) == psInvite->uiTask);
 	if (bAtIt)
 	{
 		psInvite->bBegun = true;
@@ -269,7 +269,7 @@ bool CCityBehaviour::IsInviteOver(uint16 uiWho)
 	{
 		return true;
 	}
-	uiTask = mpSteps->Get(psInvite->uiBy)->sWant.uiTask;
+	uiTask = GetTaskOf(psInvite->uiBy);
 	return (uiTask != psInvite->uiTask) && ((uiTask != PTA_EatAtHome) || (psInvite->uiTask != PTA_JoinMeal));
 }
 
@@ -309,7 +309,7 @@ bool CCityBehaviour::FindInvited(uint16 uiWho, SWant* psWant)
 
 	psInvite = GetInvite(uiWho);
 	uiNeed = (uint8)(((psInvite->uiTask == PTA_JoinMeal) || (psInvite->uiTask == PTA_EatOut)) ? CN_Hunger : ((psInvite->uiTask == PTA_Drink) ? CN_Company : CN_Fun));
-	uiOffer = (!mpSteps->IsFree(uiWho) && (mpSteps->Get(uiWho)->sWant.uiTask == psInvite->uiTask)) ? mpSteps->Get(uiWho)->sWant.uiOffer : ITEM_NONE;
+	uiOffer = (!mpSteps->IsFree(uiWho) && (GetTaskOf(uiWho) == psInvite->uiTask)) ? mpSteps->Get(uiWho)->sWant.uiOffer : ITEM_NONE;
 	if ((uiOffer == ITEM_NONE) && (psInvite->uiShop != BEHAVIOUR_NONE))
 	{
 		uiOffer = FindOfferIn(uiWho, psInvite->uiShop, GetServiceOf(psInvite->uiTask), psInvite->uiTask);
@@ -424,7 +424,7 @@ void CCityBehaviour::FindPlay(uint16 uiWho, SWant* psWant)
 	uiHome = GetCreature(uiWho)->uiHome;
 	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiHome, PTA_PlayOnFloor); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiHome, PTA_PlayOnFloor, uiSpot))
 	{
-		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		psSpot = GetSpot(uiSpot);
 		if (mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && MayTake(uiWho, psSpot->uiOffer))
 		{
 			psWant->Init(PTA_PlayOnFloor, PLAY_STRENGTH, psSpot->uiOffer, BL_Task, 0, BEHAVIOUR_NONE);
@@ -451,7 +451,7 @@ bool CCityBehaviour::IsSeenTo(uint16 uiWho, uint16 uiChild)
 	{
 		uiOther = (uint16)(psHousehold->uiFirst + ui);
 		psDoing = mpSteps->Get(uiOther);
-		if ((uiOther != uiWho) && !mpSteps->IsFree(uiOther) && ((psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && (psDoing->sWant.sReason.uiWho == uiChild))
+		if ((uiOther != uiWho) && ((psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && (psDoing->sWant.sReason.uiWho == uiChild))
 		{
 			return true;
 		}

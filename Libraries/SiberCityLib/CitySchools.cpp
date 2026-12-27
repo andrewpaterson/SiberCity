@@ -48,7 +48,7 @@ void CCityBehaviour::FindSchools(CArrayTemplate<SCitySchool>* pasSchools)
 
 	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
 	{
-		psArea = msParts.pcHomes->GetArea(ui);
+		psArea = GetArea(ui);
 		sSchool.uiLot = psArea->uiLot;
 		sSchool.uiArea = (uint16)ui;
 		sSchool.uiDesk = (psArea->uiKind == HK_School) ? msParts.pcHomes->FindSpot((uint16)ui, CPA_SchoolDesk) : HOME_SPOTS_NONE;
@@ -59,7 +59,7 @@ void CCityBehaviour::FindSchools(CArrayTemplate<SCitySchool>* pasSchools)
 	}
 	for (ui = 0; ui < msParts.pcCity->mcRecords.NumLots(); ui++)
 	{
-		psLot = msParts.pcCity->mcRecords.GetLot(ui);
+		psLot = GetLot(ui);
 		if ((psLot->uiUse == LU_School) && !IsGoneInto(ui) && msParts.pcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
 		{
 			sSchool.uiLot = (uint16)ui;
@@ -93,7 +93,7 @@ void CCityBehaviour::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSch
 	for (ui = 0; ui < pasSchools->NumElements(); ui++)
 	{
 		psSchool = pasSchools->Get(ui);
-		psLot = msParts.pcCity->mcRecords.GetLot(psSchool->uiLot);
+		psLot = GetLot(psSchool->uiLot);
 		iFar = GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		if ((iFar < iBest) && ((psSchool->uiArea == BEHAVIOUR_NONE) || (psSchool->uiDesk != HOME_SPOTS_NONE)))
 		{
@@ -106,7 +106,7 @@ void CCityBehaviour::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSch
 		return;
 	}
 	psHours = (GetCreature(uiWho)->uiAge == CAG_Child) ? &gsChildSchool : &gsTeenSchool;
-	sPlace = (psBest->uiDesk != HOME_SPOTS_NONE) ? msParts.pcHomes->GetSpot(psBest->uiDesk)->sPlace : GetInsideOf(msParts.pcCity->mcRecords.GetLot(psBest->uiLot));
+	sPlace = (psBest->uiDesk != HOME_SPOTS_NONE) ? GetSpot(psBest->uiDesk)->sPlace : GetInsideOf(GetLot(psBest->uiLot));
 	uiPost = AddPostAt(sPlace, psHours, 0, PDR_Office, 0, psBest->uiDesk);
 	if (psBest->uiArea != BEHAVIOUR_NONE)
 	{
@@ -132,14 +132,14 @@ void CCityBehaviour::AddCots(void)
 	sHours.uiDays = 0;
 	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
 	{
-		if (msParts.pcHomes->GetArea(ui)->uiKind != HK_School)
+		if (GetArea(ui)->uiKind != HK_School)
 		{
 			continue;
 		}
 		uiSpot = msParts.pcHomes->FindSpot((uint16)ui, CPA_NurseryCot);
 		for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot((uint16)ui, CPA_NurseryCot, uiSpot))
 		{
-			AddPostAt(msParts.pcHomes->GetSpot(uiSpot)->sPlace, &sHours, 0, PDR_Home, 0, uiSpot);
+			AddPostAt(GetSpot(uiSpot)->sPlace, &sHours, 0, PDR_Home, 0, uiSpot);
 		}
 	}
 }
@@ -211,7 +211,7 @@ uint16 CCityBehaviour::FindCot(uint16 uiBaby)
 	{
 		psPost = GetPost(uiPost);
 		uiSpot = GetPostSpot(uiPost);
-		if ((psPost->uiWho != BEHAVIOUR_NONE) || (psPost->uiWage != 0) || (uiSpot == HOME_SPOTS_NONE) || (msParts.pcHomes->GetSpot(uiSpot)->uiAt != CPA_NurseryCot))
+		if ((psPost->uiWho != BEHAVIOUR_NONE) || (psPost->uiWage != 0) || (uiSpot == HOME_SPOTS_NONE) || (GetSpot(uiSpot)->uiAt != CPA_NurseryCot))
 		{
 			continue;
 		}

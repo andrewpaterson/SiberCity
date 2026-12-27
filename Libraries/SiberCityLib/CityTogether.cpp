@@ -45,8 +45,8 @@ bool CCityBehaviour::IsSameWay(uint16 uiWho, uint16 uiOther)
 
 	sOne = mcWalkers.Get(uiWho)->sGoal;
 	sOther = mcWalkers.Get(uiOther)->sGoal;
-	bIn = msParts.pcWays->GetRoomAt(sOne) != CITY_NONE;
-	if (bIn != (msParts.pcWays->GetRoomAt(sOther) != CITY_NONE))
+	bIn = GetRoomAt(sOne) != CITY_NONE;
+	if (bIn != (GetRoomAt(sOther) != CITY_NONE))
 	{
 		return false;
 	}
@@ -68,7 +68,7 @@ bool CCityBehaviour::IsFreeToJoin(uint16 uiWho)
 	uint16			uiTask;
 
 	psWalker = mcWalkers.Get(uiWho);
-	uiTask = mpSteps->Get(uiWho)->sWant.uiTask;
+	uiTask = GetTaskOf(uiWho);
 	return mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg == WK_Street) && (psWalker->uiStep >= TOGETHER_CLEAR) && !psWalker->bRunning && !IsHurried(uiWho) && IsGoing(uiWho) && (masCompany.Get(uiWho)->uiLed != muiTicks) && (psWalker->sPassing.uiState == PS_None) && !IsArrestTask(uiTask) && (uiTask != PTA_BeHeld);
 }
 
@@ -202,7 +202,7 @@ void CCityBehaviour::PassTogether(void)
 		if (mcWalkers.IsBeside(uiWho))
 		{
 			uiOther = mcWalkers.Get(uiWho)->uiBeside;
-			if (!IsArrestTask(mpSteps->Get(uiWho)->sWant.uiTask) && (!mcWalkers.IsWalking(uiOther) || mcWalkers.Get(uiWho)->bRunning || mcWalkers.Get(uiOther)->bRunning || (mcWalkers.Get(uiOther)->uiLeg == WK_Indoors) || !IsSameWay(uiWho, uiOther)))
+			if (!IsArrestTask(GetTaskOf(uiWho)) && (!mcWalkers.IsWalking(uiOther) || mcWalkers.Get(uiWho)->bRunning || mcWalkers.Get(uiOther)->bRunning || (mcWalkers.Get(uiOther)->uiLeg == WK_Indoors) || !IsSameWay(uiWho, uiOther)))
 			{
 				mcWalkers.LeaveSide(uiWho);
 				continue;

@@ -134,7 +134,7 @@ bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest)
 		uiSpot = msParts.pcHomes->FindSpot((uint16)ui, PAT_Cell);
 		for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot((uint16)ui, PAT_Cell, uiSpot))
 		{
-			sPlace = msParts.pcHomes->GetSpot(uiSpot)->sPlace;
+			sPlace = GetSpot(uiSpot)->sPlace;
 			bTaken = false;
 			for (uiCase = 0; uiCase < NumCases(); uiCase++)
 			{
@@ -191,7 +191,7 @@ bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 		{
 			continue;		//Only if there's nowhere else.
 		}
-		if ((msParts.pcWays->GetRoomAt(sPlace) == msParts.pcWays->GetRoomAt(psAt->sPlace)) && (msParts.pcWays->CanStand(sPlace) || msParts.pcPaths->IsWalkable(sBeside.x / PATTERN_SIZE, sBeside.y / PATTERN_SIZE)))
+		if ((GetRoomAt(sPlace) == GetRoomAt(psAt->sPlace)) && (msParts.pcWays->CanStand(sPlace) || msParts.pcPaths->IsWalkable(sBeside.x / PATTERN_SIZE, sBeside.y / PATTERN_SIZE)))
 		{
 			psAt->sPlace = sPlace;
 			return true;

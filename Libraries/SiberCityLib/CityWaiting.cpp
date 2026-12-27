@@ -66,7 +66,7 @@ void CCityBehaviour::PassCustomers(void)
 		psStep = mpSteps->GetStep(this, uiWho);
 		if ((psStep != NULL) && (psStep->uiAt == AT_Offer) && (psStep->uiAct != TA_Go))
 		{
-			uiRoom = msParts.pcWays->GetRoomAt(mpOffers->Get(psDoing->sWant.uiOffer)->sPlace);
+			uiRoom = GetRoomAt(mpOffers->Get(psDoing->sWant.uiOffer)->sPlace);
 			if (uiRoom != CITY_NONE)
 			{
 				*mauiCustomers.Get(uiRoom) = muiTicks;
@@ -95,11 +95,11 @@ bool CCityBehaviour::IsWithoutCustomers(uint16 uiWho)
 	uint16				uiRoom;
 
 	psKind = GetWorkAtHand(uiWho);
-	if ((psKind == NULL) || (psKind->uiOpens == SV_None) || mpSteps->IsFree(uiWho) || (mpSteps->Get(uiWho)->sWant.uiTask != PTA_Work))
+	if ((psKind == NULL) || (psKind->uiOpens == SV_None) || (GetTaskOf(uiWho) != PTA_Work))
 	{
 		return false;
 	}
-	uiRoom = msParts.pcWays->GetRoomAt(GetPlace(uiWho));
+	uiRoom = GetRoomAt(GetPlace(uiWho));
 	return (uiRoom != CITY_NONE) && (muiTicks >= *mauiCustomers.Get(uiRoom) + SERVED_TICKS);
 }
 
@@ -204,7 +204,7 @@ bool CCityBehaviour::IsSmokingNow(uint16 uiWho, uint32 uiStood)
 
 	psPerson = GetPerson(uiWho);
 	return ((psPerson->uiHabits & HABIT_SMOKES) != 0) && !IsOnGuard(uiWho) && (uiStood >= SMOKE_AFTER + HashMix32(uiWho * 13u) % SMOKE_AFTER_MORE) && IsMinutePast(muiNow, (uint16)(psPerson->uiSmoked + SMOKE_EACH)) &&
-		(mcWalkers.IsAtStop(uiWho) || (!mcWalkers.IsWalking(uiWho) && (msParts.pcWays->GetRoomAt(GetPlace(uiWho)) == CITY_NONE)));
+		(mcWalkers.IsAtStop(uiWho) || (!mcWalkers.IsWalking(uiWho) && (GetRoomAt(GetPlace(uiWho)) == CITY_NONE)));
 }
 
 
@@ -273,7 +273,7 @@ void CCityBehaviour::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8
 	sIdler.bChild = GetCreature(uiWho)->uiAge == CAG_Child;
 	sIdler.bStraight = (psDest->eCarried != TH_None) || IsOnGuard(uiWho);
 	sIdler.bLate = IsHurried(uiWho);
-	sIdler.bBuying = !mcWalkers.IsWalking(uiWho) && IsQueuing(uiWho) && (mpSteps->Get(uiWho)->sWant.uiTask == PTA_Shop);
+	sIdler.bBuying = !mcWalkers.IsWalking(uiWho) && IsQueuing(uiWho) && (GetTaskOf(uiWho) == PTA_Shop);
 	sIdler.bFedUp = IsNearlyFedUp(uiWho);
 	if (!FindStandingHabit(&sIdler, &sHabit))
 	{
@@ -371,7 +371,7 @@ void CCityBehaviour::ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bA
 
 	bIdle = IsIdle(uiWho, psStep, *puiPose);
 	uiStood = (psStep != NULL) ? (uint32)Greater((int32)GetMinutesAt(uiWho) * TICKS_IN_MINUTE + (int32)(muiTicks - muiMinuteAt), (int32)mcStanding.GetStood(uiWho)) : STOOD_UNKNOWN;
-	bSmokes = (psStep != NULL) && (mpSteps->Get(uiWho)->sWant.uiTask == PTA_Smoke) && (psStep->uiAct == TA_Do);
+	bSmokes = (psStep != NULL) && (GetTaskOf(uiWho) == PTA_Smoke) && (psStep->uiAct == TA_Do);
 	bSmokes = bSmokes || (bIdle && (psDest->eCarried == TH_None) && IsSmokingNow(uiWho, uiStood));
 	if (bIdle && IsWithoutCustomers(uiWho))
 	{

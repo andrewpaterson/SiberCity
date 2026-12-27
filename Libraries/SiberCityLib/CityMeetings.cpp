@@ -127,7 +127,7 @@ bool CCityBehaviour::IsKeptOffRoad(uint16 uiWho)
 	uint8	uiAge;
 
 	uiAge = GetCreature(uiWho)->uiAge;
-	uiTask = mpSteps->IsFree(uiWho) ? (uint16)BEHAVIOUR_NONE : mpSteps->Get(uiWho)->sWant.uiTask;
+	uiTask = GetTaskOf(uiWho);
 	return (uiAge <= CAG_Child) || (uiAge == CAG_Old) || (uiTask == PTA_BeHeld) || (IsArrestTask(uiTask) && !mcWalkers.Get(uiWho)->bRunning) || HasChildAlong(uiWho);
 }
 
@@ -228,8 +228,8 @@ void CCityBehaviour::PassHeld(void)
 	for (ui = 0; ui < NumCases(); ui++)
 	{
 		psCase = GetCase(ui);
-		if ((psCase->uiState == CS_Caught) && (psCase->uiOfficer != BEHAVIOUR_NONE) && IsArrestTask(mpSteps->Get(psCase->uiOfficer)->sWant.uiTask) && (mpSteps->Get(psCase->uiOfficer)->sWant.sReason.uiWho == psCase->uiWho) &&
-			(mpSteps->Get(psCase->uiWho)->sWant.uiTask == PTA_BeHeld) && mcWalkers.IsWalking(psCase->uiOfficer) && !mcWalkers.IsBeside(psCase->uiOfficer) &&
+		if ((psCase->uiState == CS_Caught) && (psCase->uiOfficer != BEHAVIOUR_NONE) && IsArrestTask(GetTaskOf(psCase->uiOfficer)) && (mpSteps->Get(psCase->uiOfficer)->sWant.sReason.uiWho == psCase->uiWho) &&
+			(GetTaskOf(psCase->uiWho) == PTA_BeHeld) && mcWalkers.IsWalking(psCase->uiOfficer) && !mcWalkers.IsBeside(psCase->uiOfficer) &&
 			!mcWalkers.WalkBeside(psCase->uiOfficer, psCase->uiWho))
 		{
 			mcWalkers.WaitForOther(psCase->uiOfficer, psCase->uiWho);
@@ -719,8 +719,8 @@ bool CCityBehaviour::AppendMood(CChars* pszDest, uint16 uiWho, CArrayTemplate<SR
 		pszDest->Append(psMood->bJam ? "" : ", and going round");
 		if (!mpSteps->IsFree(uiWho))
 		{
-			pszDest->Append(": now ")->Append(GetTask(mpSteps->Get(uiWho)->sWant.uiTask)->szName);
-			pszDest->Append((IsGoing(uiWho) && (mpSteps->Get(uiWho)->sWant.uiTask != CTA_GoHome)) ? " (on the way there)" : "");
+			pszDest->Append(": now ")->Append(GetTask(GetTaskOf(uiWho))->szName);
+			pszDest->Append((IsGoing(uiWho) && (GetTaskOf(uiWho) != CTA_GoHome)) ? " (on the way there)" : "");
 		}
 		return true;
 	}
