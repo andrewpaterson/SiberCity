@@ -278,16 +278,11 @@ void CCityBehaviour::LookInShops(uint16 uiWho, CChooser* pcChooser, uint8 uiServ
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::LookAtTask(CChooser* pcChooser, uint16 uiArea, uint16 uiTask)
 {
-	SHomeArea*	psArea;
-	uint32		uiSpot;
+	uint32	uiSpot;
 
-	psArea = msParts.pcHomes->GetArea(uiArea);
-	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask, uiSpot))
 	{
-		if (msParts.pcHomes->GetSpot(uiSpot)->uiTask == uiTask)
-		{
-			pcChooser->LookAt(msParts.pcHomes->GetSpot(uiSpot)->uiOffer);
-		}
+		pcChooser->LookAt(msParts.pcHomes->GetSpot(uiSpot)->uiOffer);
 	}
 }
 

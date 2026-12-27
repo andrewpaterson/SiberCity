@@ -1212,10 +1212,10 @@ uint32 CCityHomes::FindSpot(uint16 uiArea, uint8 uiAt, uint32 uiAfter)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The first of an area's spots where something's done.
+// The first of an area's spots where something's done, or the next after uiAfter.
 //
 //////////////////////////////////////////////////////////////////////////
-uint32 CCityHomes::FindTaskSpot(uint16 uiArea, uint16 uiTask)
+uint32 CCityHomes::FindTaskSpot(uint16 uiArea, uint16 uiTask, uint32 uiAfter)
 {
 	SHomeArea*	psArea;
 	uint32		ui;
@@ -1225,7 +1225,7 @@ uint32 CCityHomes::FindTaskSpot(uint16 uiArea, uint16 uiTask)
 		return HOME_SPOTS_NONE;
 	}
 	psArea = masAreas.Get(uiArea);
-	for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
+	for (ui = (uiAfter == HOME_SPOTS_NONE) ? psArea->uiFirstSpot : uiAfter + 1; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 	{
 		if (masSpots.Get((size)ui)->uiTask == uiTask)
 		{

@@ -395,15 +395,15 @@ void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindPlay(uint16 uiWho, SWant* psWant)
 {
-	SHomeArea*	psHome;
 	SRoomSpot*	psSpot;
 	uint32		uiSpot;
+	uint16		uiHome;
 
-	psHome = GetHomeArea(uiWho);
-	for (uiSpot = psHome->uiFirstSpot; uiSpot < psHome->uiFirstSpot + psHome->uiSpots; uiSpot++)
+	uiHome = GetCreature(uiWho)->uiHome;
+	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiHome, PTA_PlayOnFloor); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiHome, PTA_PlayOnFloor, uiSpot))
 	{
 		psSpot = msParts.pcHomes->GetSpot(uiSpot);
-		if ((psSpot->uiTask == PTA_PlayOnFloor) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && MayTake(uiWho, psSpot->uiOffer))
+		if (mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && MayTake(uiWho, psSpot->uiOffer))
 		{
 			psWant->Init(PTA_PlayOnFloor, PLAY_STRENGTH, psSpot->uiOffer, BL_Task, 0, BEHAVIOUR_NONE);
 			return;

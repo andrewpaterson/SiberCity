@@ -90,42 +90,20 @@ void CCityBehaviour::LookForMeal(uint16 uiWho, CChooser* pcChooser)
 //////////////////////////////////////////////////////////////////////////
 uint32 CCityBehaviour::FindStreetMachine(uint16 uiWho)
 {
-	SHomeArea*	psArea;
 	SRoomSpot*	psSpot;
-	SInt32Vec2	sFrom;
-	SInt32Vec2	sCell;
 	uint32		uiSpot;
-	uint32		uiNearest;
-	uint16		uiDoor;
-	int32		iNearest;
-	int32		iFar;
 
-	sFrom = GetPlaceCell(GetPlace(uiWho));
-	psArea = msParts.pcHomes->GetArea(msParts.pcHomes->GetOutdoors());
-	uiNearest = ITEM_NONE;
-	iNearest = MACHINE_FAR + 1;
-	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+	uiSpot = FindOutdoorSpot(uiWho, PTA_EatFromMachine, GetPlaceCell(GetPlace(uiWho)), -1, MACHINE_FAR);
+	if (uiSpot == HOME_SPOTS_NONE)
 	{
-		psSpot = msParts.pcHomes->GetSpot(uiSpot);
-		if (psSpot->uiTask != PTA_EatFromMachine)
-		{
-			continue;
-		}
-		sCell = GetPlaceCell(psSpot->sPlace);
-		iFar = GetCellsApart(sCell, sFrom);
-		if ((iFar < iNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
-		{
-			iNearest = iFar;
-			uiNearest = psSpot->uiOffer;
-		}
+		return ITEM_NONE;
 	}
-	if ((uiNearest == ITEM_NONE) || (uiNearest == mpSteps->Get(uiWho)->sWant.uiOffer))
+	psSpot = msParts.pcHomes->GetSpot(uiSpot);
+	if (psSpot->uiOffer == mpSteps->Get(uiWho)->sWant.uiOffer)
 	{
-		return uiNearest;
+		return psSpot->uiOffer;
 	}
-	uiDoor = msParts.pcWays->GetDoorOf(GetPlace(uiWho));
-	sFrom = (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : sFrom;
-	return msParts.pcPaths->IsWithin(sFrom, GetPlaceCell(mpOffers->Get(uiNearest)->sPlace), MACHINE_FAR) ? uiNearest : ITEM_NONE;
+	return msParts.pcPaths->IsWithin(msParts.pcWays->GetStreetCell(GetPlace(uiWho)), GetPlaceCell(psSpot->sPlace), MACHINE_FAR) ? psSpot->uiOffer : ITEM_NONE;
 }
 
 
@@ -136,9 +114,8 @@ uint32 CCityBehaviour::FindStreetMachine(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::HasFoodAtHome(uint16 uiWho)
 {
-	SHomeArea*	psHome;
-	SHomeArea*	psShared;
-	uint32		uiSpot;
+	uint32	uiSpot;
+	uint16	uiShared;
 
 	if (GetWorkArea(uiWho) != BEHAVIOUR_NONE)
 	{
@@ -149,15 +126,14 @@ bool CCityBehaviour::HasFoodAtHome(uint16 uiWho)
 	{
 		return true;
 	}
-	psHome = GetHomeArea(uiWho);
-	if (psHome->uiShared == BEHAVIOUR_NONE)
+	uiShared = GetHomeArea(uiWho)->uiShared;
+	if (uiShared == BEHAVIOUR_NONE)
 	{
 		return false;
 	}
-	psShared = msParts.pcHomes->GetArea(psHome->uiShared);
-	for (uiSpot = psShared->uiFirstSpot; uiSpot < psShared->uiFirstSpot + psShared->uiSpots; uiSpot++)
+	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiShared, PTA_EatFromMachine); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiShared, PTA_EatFromMachine, uiSpot))
 	{
-		if ((msParts.pcHomes->GetSpot(uiSpot)->uiTask == PTA_EatFromMachine) && mpOffers->CanTake(msParts.pcHomes->GetSpot(uiSpot)->uiOffer, uiWho, muiNow))
+		if (mpOffers->CanTake(msParts.pcHomes->GetSpot(uiSpot)->uiOffer, uiWho, muiNow))
 		{
 			return true;
 		}

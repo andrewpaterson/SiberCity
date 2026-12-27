@@ -98,48 +98,62 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindBench(uint16 uiWho, SWant* psWant)
 {
-	SHomeArea*	psArea;
 	SRoomSpot*	psSpot;
 	SInt32Vec2	sHome;
-	SInt32Vec2	sCell;
 	uint32		uiSpot;
-	uint32		uiNearest;
-	int32		iNearest;
 	int32		iPast;
-	int32		iFar;
 	int32		i;
 
 	sHome = GetHomeCell(uiWho);
-	psArea = msParts.pcHomes->GetArea(msParts.pcHomes->GetOutdoors());
 	iPast = -1;
 	for (i = 0; i < BENCH_TRIES; i++)
 	{
-		uiNearest = HOME_SPOTS_NONE;
-		iNearest = BENCH_FAR + 1;
-		for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
-		{
-			psSpot = msParts.pcHomes->GetSpot(uiSpot);
-			sCell = GetPlaceCell(psSpot->sPlace);
-			iFar = GetCellsApart(sCell, sHome);
-			if ((psSpot->uiTask == PTA_SitOutside) && (iFar > iPast) && (iFar < iNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && MayTake(uiWho, psSpot->uiOffer))
-			{
-				iNearest = iFar;
-				uiNearest = uiSpot;
-			}
-		}
-		if (uiNearest == HOME_SPOTS_NONE)
+		uiSpot = FindOutdoorSpot(uiWho, PTA_SitOutside, sHome, iPast, BENCH_FAR);
+		if (uiSpot == HOME_SPOTS_NONE)
 		{
 			return false;
 		}
-		psSpot = msParts.pcHomes->GetSpot(uiNearest);
+		psSpot = msParts.pcHomes->GetSpot(uiSpot);
 		if (msParts.pcPaths->IsWithin(sHome, GetPlaceCell(psSpot->sPlace), BENCH_FAR))
 		{
 			psWant->Init(PTA_SitOutside, OUT_STRENGTH, psSpot->uiOffer, BL_Need, CN_Fun, BEHAVIOUR_NONE);
 			return true;
 		}
-		iPast = iNearest;
+		iPast = GetCellsApart(sHome, GetPlaceCell(psSpot->sPlace));
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest to sFrom of the city's outdoor spots for a task, further than iPast game cells and no further than iMost, that can be
+// taken.  HOME_SPOTS_NONE if there's none.  A bench isn't gone to past a jam that they turned back from; a machine is.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityBehaviour::FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost)
+{
+	SRoomSpot*	psSpot;
+	uint32		uiSpot;
+	uint32		uiNearest;
+	uint16		uiArea;
+	int32		iNearest;
+	int32		iFar;
+
+	uiArea = msParts.pcHomes->GetOutdoors();
+	uiNearest = HOME_SPOTS_NONE;
+	iNearest = iMost + 1;
+	for (uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindTaskSpot(uiArea, uiTask, uiSpot))
+	{
+		psSpot = msParts.pcHomes->GetSpot(uiSpot);
+		iFar = GetCellsApart(GetPlaceCell(psSpot->sPlace), sFrom);
+		if ((iFar > iPast) && (iFar < iNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && ((uiTask != PTA_SitOutside) || MayTake(uiWho, psSpot->uiOffer)))
+		{
+			iNearest = iFar;
+			uiNearest = uiSpot;
+		}
+	}
+	return uiNearest;
 }
 
 

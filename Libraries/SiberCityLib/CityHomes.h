@@ -108,7 +108,7 @@ public:
 	uint32		FindSpot(uint16 uiArea, uint8 uiAt, uint32 uiAfter = HOME_SPOTS_NONE);
 	uint32		FindSpotAt(uint16 uiArea, SPlace sPlace);
 	uint32		FindFloorSpot(uint16 uiArea, int32 iWhich);
-	uint32		FindTaskSpot(uint16 uiArea, uint16 uiTask);
+	uint32		FindTaskSpot(uint16 uiArea, uint16 uiTask, uint32 uiAfter = HOME_SPOTS_NONE);
 	uint8		GetWorkKindOf(uint32 uiSpot);
 	bool		IsWorkLot(size uiLot);
 	uint16		GetAreaOf(uint16 uiHome);
