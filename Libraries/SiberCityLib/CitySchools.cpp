@@ -93,9 +93,13 @@ void CCityBehaviour::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSch
 	for (ui = 0; ui < pasSchools->NumElements(); ui++)
 	{
 		psSchool = pasSchools->Get(ui);
+		if ((psSchool->uiArea != BEHAVIOUR_NONE) && (psSchool->uiDesk == HOME_SPOTS_NONE))
+		{
+			continue;	//Every desk's somebody's.
+		}
 		psLot = GetLot(psSchool->uiLot);
 		iFar = GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
-		if ((iFar < iBest) && ((psSchool->uiArea == BEHAVIOUR_NONE) || (psSchool->uiDesk != HOME_SPOTS_NONE)))
+		if (iFar < iBest)
 		{
 			iBest = iFar;
 			psBest = psSchool;

@@ -935,7 +935,7 @@ void CCityBehaviour::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, u
 
 	sDoor = GetOutside(uiWho);
 	uiWage = (uint16)Random((int16)gasHomeTerms[uiHomeKind].uiWageLeast, (int16)gasHomeTerms[uiHomeKind].uiWageMost);
-	mbFromHome = true;
+	SetFromHome(uiWho);
 	uiBest = 0;
 	iBest = INT32_MAX;
 	for (ui = 0; ui < pasWork->NumElements(); ui++)
@@ -1398,8 +1398,7 @@ uint16 CCityBehaviour::FindPost(uint16 uiWho)
 {
 	uint16	uiPost;
 
-	msParts.pcPaths->Measure(GetHomeCell(uiWho));
-	mbFromHome = true;
+	SetFromHome(uiWho);
 	uiPost = CPersonWorld::FindPost(uiWho);
 	mbFromHome = false;
 	return uiPost;
@@ -1696,6 +1695,18 @@ int32 CCityBehaviour::GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo
 	}
 	iTicks = msParts.pcRoutes->GetRides()->GetTicks(sFrom, sTo);
 	return (iTicks != INT32_MAX) ? Lesser(iWalk, iTicks * mcWalkers.Get(uiWho)->uiPace / WALK_UNITS) : iWalk;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Until mbFromHome is cleared every way that's asked for is taken to begin there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::SetFromHome(uint16 uiWho)
+{
+	msParts.pcPaths->Measure(GetHomeCell(uiWho));
+	mbFromHome = true;
 }
 
 

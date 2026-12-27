@@ -270,7 +270,7 @@ protected:
 	CArrayTemplate<uint32>			mauiPostSpots;	//By post, HOME_SPOTS_NONE for one that's somewhere not gone into.
 	CArrayTemplate<uint8>			mauiLonger;		//How long each's way to work or to school takes, in WAY_AS_RECKONED-ths of what's reckoned.
 	CArrayTemplate<uint16>			mauiArrived;
-	bool							mbFromHome;		//Ways are from someone's home, that the paths were last measured from, and measured and not reckoned: only while work's
+	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's
 													//looked for, and so never when it's saved.
 	CArrayTemplate<SItemShown>		masLying;		//Where it's watched.
 	CArrayTemplate<uint16>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
@@ -405,6 +405,7 @@ protected:
 	uint16				FindPost(uint16 uiWho) override;
 	void				FindSeat(uint16 uiWho, SStepAt* psAt);
 	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
+	void				SetFromHome(uint16 uiWho);
 	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo);
 	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	bool				IsDueAbout(uint16 uiWho);

@@ -184,7 +184,7 @@ void CCityBehaviour::PassTogether(void)
 	uint16					uiOther;
 	size					ui;
 
-	auiWalking.Init();
+	auiWalking.Init();		//Their own order changes as some of them go to each other's sides or leave them.
 	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
 	{
 		uiWho = mcWalkers.GetWalking(ui);
