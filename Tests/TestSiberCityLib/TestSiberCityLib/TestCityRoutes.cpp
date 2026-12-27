@@ -19,6 +19,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/BuildingCrossings.h"
 #include "SiberCityLib/CityMaker.h"
@@ -245,6 +247,83 @@ static void TestRoutesBetween(STestRoutes* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// From one room of a building to another there's a way that's seen on every leg, by the street if there's none inside.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoutesInOneLot(STestRoutes* psCity)
+{
+	CArrayTemplate<SRouteLeg>	asRoute;
+	CArrayTemplate<SIndoorStep>	asSteps;
+	CArrayTemplate<SInt32Vec2>	asWay;
+	SLotRooms*					psLot;
+	SCityRoom*					psFrom;
+	SCityRoom*					psTo;
+	SRouteLeg*					psLeg;
+	SInt32Vec2					sStand;
+	SPlace						sFrom;
+	SPlace						sTo;
+	size						uiLot;
+	size						uiFrom;
+	size						uiTo;
+	size						uiLeg;
+	int32						iTried;
+	int32						iWrong;
+	int32						iNoWay;
+	int32						iByStreet;
+
+	asRoute.Init();
+	asSteps.Init();
+	asWay.Init();
+	iTried = 0;
+	iWrong = 0;
+	iNoWay = 0;
+	iByStreet = 0;
+	for (uiLot = 0; uiLot < psCity->cMaker.mcRooms.NumLots(); uiLot++)
+	{
+		psLot = psCity->cMaker.mcRooms.GetLot(uiLot);
+		for (uiFrom = psLot->uiFirstRoom; uiFrom < (size)psLot->uiFirstRoom + psLot->uiRooms; uiFrom += 5)
+		{
+			uiTo = psLot->uiFirstRoom + (uiFrom * 7 + 3) % psLot->uiRooms;
+			psFrom = psCity->cMaker.mcRooms.GetRoom(uiFrom);
+			psTo = psCity->cMaker.mcRooms.GetRoom(uiTo);
+			sStand.Init(psFrom->uiX * PATTERN_SIZE + psFrom->uiWidth * PATTERN_SIZE / 2, psFrom->uiY * PATTERN_SIZE + psFrom->uiDepth * PATTERN_SIZE / 2);
+			sFrom = MakeCityPlace(sStand, psFrom->uiStorey);
+			sStand.Init(psTo->uiX * PATTERN_SIZE + psTo->uiWidth * PATTERN_SIZE / 2, psTo->uiY * PATTERN_SIZE + psTo->uiDepth * PATTERN_SIZE / 2);
+			sTo = MakeCityPlace(sStand, psTo->uiStorey);
+			if ((uiFrom == uiTo) || (psCity->cWays.GetDoorOf(sFrom) == CITY_NONE) || (psCity->cWays.GetDoorOf(sTo) == CITY_NONE) || !psCity->cWays.CanStand(sFrom) || !psCity->cWays.CanStand(sTo))
+			{
+				continue;
+			}
+			iTried++;
+			psCity->cRoutes.Plan(&asRoute, sFrom, sTo);
+			iWrong += CountBreaks(&asRoute, sFrom, sTo);
+			iByStreet += (asRoute.NumElements() > 1) ? 1 : 0;
+			for (uiLeg = 0; uiLeg < asRoute.NumElements(); uiLeg++)
+			{
+				psLeg = asRoute.Get(uiLeg);
+				if (psLeg->uiKind == RL_Indoors)
+				{
+					iNoWay += psCity->cWays.FindWay(&asSteps, psLeg->sFrom, psLeg->sTo) ? 0 : 1;
+				}
+				else if (psLeg->uiKind == RL_Street)
+				{
+					iNoWay += psCity->cPaths.FindWay(&asWay, GetPlaceCell(psLeg->sFrom), GetPlaceCell(psLeg->sTo)) ? 0 : 1;
+				}
+			}
+		}
+	}
+	gcLogger.Info2("From room to room of a building: ", IntToString(iTried), " ways, ", IntToString(iByStreet), " by the street, and ", IntToString(iNoWay), " parts of them with no way", NULL);
+	AssertTrue(iTried > 500);
+	AssertInt(0, iWrong);
+	AssertTrue(iNoWay * 200 <= iTried);
+	asWay.Kill();
+	asSteps.Kill();
+	asRoute.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -259,6 +338,7 @@ void TestCityRoutes(void)
 	sCity.cMaker.Make(4, 256, 256);
 	sCity.cPaths.Init();
 	sCity.cPaths.Make(&sCity.cMaker.mcLayout, &sCity.cMaker.mcGrid);
+	sCity.cPaths.DropCutOff();
 	sCity.cWays.Init();
 	sCity.cWays.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths);
 	sCity.cRoutes.Init();
@@ -267,6 +347,7 @@ void TestCityRoutes(void)
 	TestCrossings(&sCity);
 	TestRouteOver(&sCity);
 	TestRoutesBetween(&sCity);
+	TestRoutesInOneLot(&sCity);
 
 	sCity.cRoutes.Kill();
 	sCity.cWays.Kill();

@@ -36,6 +36,7 @@ struct SStreetDoor
 {
 	SInt32Vec2	sInside;		//The fine cell someone's at when they've come in,
 	SInt32Vec2	sOutside;		//and the game cell outside.
+	uint16		uiPart;			//The first of the doors that can be walked to from it without going out.
 };
 
 
@@ -89,6 +90,7 @@ public:
 	uint16			GetDoorOf(SPlace sPlace);
 	uint16			GetLotOf(SPlace sPlace);
 	bool			IsSameLot(SPlace sOne, SPlace sOther);
+	bool			IsSamePart(SPlace sOne, SPlace sOther);
 	size			NumNoWay(void) const;
 
 	bool			FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
@@ -105,6 +107,7 @@ protected:
 	void			AddDoors(size uiLot, CRoomFloor* pcFloor);
 	bool			IsWayOut(CRoomFloor* pcFloor, SInt32Vec2 sCell, ECitySide eSide);
 	void			ReachFromCore(SLotRooms* psLot, uint16 uiCore);
+	SPlace			GetStandNear(size uiLot, SPlace sPlace);
 	CRoomFloor*		GetFloor(size uiLot, int32 iStorey);
 	bool			AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void			AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlace, int32 iStorey, bool bLift, uint16 uiCore);

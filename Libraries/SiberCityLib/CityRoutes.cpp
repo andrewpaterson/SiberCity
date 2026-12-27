@@ -361,7 +361,7 @@ void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace 
 	pasDest->ReInit();
 	iOuts = FindEnds(asOut, sFrom);
 	iIns = FindEnds(asIn, sTo);
-	if (mpcWays->IsSameLot(sFrom, sTo) && (asOut[0].uiDoor != CITY_NONE) && (asIn[0].uiDoor != CITY_NONE))
+	if (mpcWays->IsSamePart(sFrom, sTo))
 	{
 		AddLeg(pasDest, RL_Indoors, sFrom, sTo);
 		return;

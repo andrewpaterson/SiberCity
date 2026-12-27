@@ -55,6 +55,7 @@ public:
 	void		Kill(void);
 
 	void		Make(CCityLayout* pcLayout, CCityGrid* pcGrid);
+	size		DropCutOff(void);
 
 	bool		IsWalkable(int32 x, int32 y);
 	bool		CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);

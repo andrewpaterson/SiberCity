@@ -163,6 +163,68 @@ void CFootPaths::FindSteps(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whatever can't be walked to from the most of the city isn't walkable at all, so that nobody lives, works or goes there: a yard
+// that's shut in, or one so far over or under the street that there's no stepping out of it.  Returns how many game cells that is.
+//
+//////////////////////////////////////////////////////////////////////////
+size CFootPaths::DropCutOff(void)
+{
+	CArrayTemplate<uint32>	auiPart;		//By game cell, the search that came to it.
+	uint32					uiNone;
+	uint32					uiBest;
+	size					uiMost;
+	size					uiPart;
+	size					uiDropped;
+	size					ui;
+	size					uiFrom;
+
+	uiNone = 0;
+	auiPart.Init();
+	for (ui = 0; ui < mauiWalkable.NumElements(); ui++)
+	{
+		auiPart.Add(&uiNone);
+	}
+	uiBest = 0;
+	uiMost = 0;
+	for (uiFrom = 0; uiFrom < mauiWalkable.NumElements(); uiFrom++)
+	{
+		if ((*mauiWalkable.Get(uiFrom) == 0) || (*auiPart.Get(uiFrom) != 0))
+		{
+			continue;
+		}
+		Reach(SInt32Vec2((int32)(uiFrom % msSize.x), (int32)(uiFrom / msSize.x)));
+		uiPart = 0;
+		for (ui = uiFrom; ui < mauiWalkable.NumElements(); ui++)
+		{
+			if (*mauiSearch.Get(ui) == muiSearch)
+			{
+				*auiPart.Get(ui) = muiSearch;
+				uiPart++;
+			}
+		}
+		if (uiPart > uiMost)
+		{
+			uiMost = uiPart;
+			uiBest = muiSearch;
+		}
+	}
+	uiDropped = 0;
+	for (ui = 0; ui < mauiWalkable.NumElements(); ui++)
+	{
+		if ((*mauiWalkable.Get(ui) != 0) && (*auiPart.Get(ui) != uiBest))
+		{
+			*mauiWalkable.Get(ui) = 0;
+			uiDropped++;
+		}
+	}
+	auiPart.Kill();
+	FindSteps();
+	return uiDropped;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::IsWalkable(int32 x, int32 y)

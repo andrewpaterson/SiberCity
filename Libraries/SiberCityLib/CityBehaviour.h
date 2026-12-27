@@ -27,6 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityLayers.h"
 #include "CityPeopleFormat.h"
 #include "CityWalkers.h"
+#include "SeatSteps.h"
+#include "StandingPlaces.h"
 #include "PeoplePlan.h"
 #include "PersonThings.h"
 #include "PersonWear.h"
@@ -61,6 +63,7 @@ struct SPersonShown
 	EPersonThing	eCarried;	//What they've in their hands.  A baby is one of these itself (TH_BabyLying), and nothing else of it counts.
 	bool			bBaby;
 	bool			bInside;	//In a sleeping pod, where nobody outside it sees them.
+	bool			bOn;		//On a seat or a bed, or in what they use, and not on the floor.
 };
 
 
@@ -149,6 +152,8 @@ DESTRUCTABLE(CCityBehaviour);
 protected:
 	SCityParts						msParts;
 	CCityWalkers					mcWalkers;
+	CStandingPlaces					mcStanding;
+	CSeatSteps						mcSeatSteps;
 	uint32						muiTicks;
 	CArrayTemplate<SCityMood>		masMoods;		//By who they are.
 	CArrayTemplate<SCityQuarrel>	masQuarrels;
@@ -179,6 +184,7 @@ public:
 	void				Tick(void);
 	void				SetShown(SInt32Vec2 sMiddle, int32 iFar);
 	bool				GetShown(uint16 uiWho, SPersonShown* psDest);
+	bool				FindShown(uint16 uiWho, SPersonShown* psDest);
 	bool				IsHeld(uint16 uiBaby);
 	SCityMood*			GetMood(uint16 uiWho);
 	size				NumLyingShown(void);
@@ -268,6 +274,9 @@ protected:
 	void				StartWalks(void);
 
 	void				Follow(uint16 uiWho);
+	SPlace				FindStanding(uint16 uiWho);
+	bool				IsQueuing(uint16 uiWho);
+	SPlace				FindInQueue(uint16 uiWho);
 	bool				IsGoing(uint16 uiWho);
 	void				LearnWay(uint16 uiWho);
 	void				GivePost(uint16 uiWho, uint16 uiPost) override;
@@ -279,7 +288,9 @@ protected:
 	uint16				GetWorkArea(uint16 uiWho);
 	void				FindRound(uint16 uiWho, SStepAt* psAt);
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);
-	void				UseSpot(uint16 uiArea, uint8 uiAt, SStepAt* psAt);
+	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
+	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
+	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
 	uint32				FindSpotOf(uint16 uiWho);
 	SHomeArea*			GetHomeArea(uint16 uiWho);
 	uint16				GetTended(uint16 uiWho);

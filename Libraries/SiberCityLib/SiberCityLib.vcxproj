@@ -74,6 +74,8 @@
     <ClCompile Include="HomeTables.cpp" />
     <ClCompile Include="IndoorWays.cpp" />
     <ClCompile Include="DoorTurns.cpp" />
+    <ClCompile Include="SeatSteps.cpp" />
+    <ClCompile Include="StandingPlaces.cpp" />
     <ClCompile Include="LevelGauge.cpp" />
     <ClCompile Include="LineBuilder.cpp" />
     <ClCompile Include="LineFittings.cpp" />
@@ -171,6 +173,8 @@
     <ClInclude Include="HomeTables.h" />
     <ClInclude Include="IndoorWays.h" />
     <ClInclude Include="DoorTurns.h" />
+    <ClInclude Include="SeatSteps.h" />
+    <ClInclude Include="StandingPlaces.h" />
     <ClInclude Include="LevelGauge.h" />
     <ClInclude Include="LineBuilder.h" />
     <ClInclude Include="LineFittings.h" />

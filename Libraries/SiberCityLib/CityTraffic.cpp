@@ -1114,6 +1114,14 @@ bool CCityTraffic::IsCovering(SCityVehicle* psVehicle, int32 iFar, int32 iWay, S
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How fast something that's to turn a corner may still go when it's so far from it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetTurningSpeed(int32 iFar) { return (iFar > 0) ? GetSquareRoot(TRAFFIC_TURN_SPEED * TRAFFIC_TURN_SPEED + 2 * TRAFFIC_BRAKE * iFar) : TRAFFIC_TURN_SPEED; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether someone who sets off in iAfter ticks from one place to another would be hit by a vehicle, however fast or slowly it goes on
 // until they're in front of it.  From then on it stops as soon as it can.
 //
@@ -1147,15 +1155,20 @@ bool CCityTraffic::WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec
 	iFar = Greater(Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y)), 1);
 	iTicks = iFar / Greater(iPace, 1) + PEOPLE_LOOK_TICKS;
 	iStops = INT32_MAX;
+	iMost = 0;
+	iFastest = psVehicle->iSpeed;
+	iTick = 0;
 	for (i = 0; i <= iTicks; i += PEOPLE_LOOK_TICKS)
 	{
-		iTick = i + iAfter;
 		iGone = Lesser(i * iPace, iFar);
 		sPlace.Init(sFrom.x + (sTo.x - sFrom.x) * iGone / iFar, sFrom.y + (sTo.y - sFrom.y) * iGone / iFar);
+		for (; iTick < i + iAfter; iTick++)
+		{
+			iFastest = Lesser(iFastest + TRAFFIC_QUICKEN, iTop);
+			iFastest = (iTurns >= 0) ? Lesser(iFastest, GetTurningSpeed(iTurns - iMost)) : iFastest;
+			iMost += iFastest;
+		}
 		iLeast = Lesser(psVehicle->iSpeed, TRAFFIC_TURN_SPEED) * iTick / 2;
-		iFastest = Lesser(psVehicle->iSpeed + iTick * TRAFFIC_QUICKEN, iTop);
-		iMost = Lesser(psVehicle->iSpeed * iTick + iTick * iTick * TRAFFIC_QUICKEN / 2, iTop * iTick);
-		iMost = (iTurns >= 0) ? Lesser(iMost, iTurns + TRAFFIC_TURN_SPEED * iTick) : iMost;
 		for (iAt = iLeast; iAt < Greater(iMost, iLeast) + PEOPLE_LOOK_FAR / 2; iAt += PEOPLE_LOOK_STEP)
 		{
 			if (IsCovering(psVehicle, iAt, iWay, sPlace, PEOPLE_CLEAR))

@@ -30,7 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define DASHING_PEOPLE			6000
 #define DASHING_TICKS			2400
-#define DASHING_LONGEST			60		//Ticks that someone who's running stands at a kerb.
+#define DASHING_LONGEST			100		//Ticks that someone who's running stands at a kerb: as long as something slow, which may speed up, takes to come by.
 #define DASHING_ANOTHER_ROAD	(12 * WALK_UNITS)	//As far over a road is another, on a bridge.
 
 

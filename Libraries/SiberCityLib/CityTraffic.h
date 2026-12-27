@@ -259,6 +259,7 @@ protected:
 	SInt32Vec2			GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2* psHeading);
 	bool				IsCovering(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2 sPlace, int32 iBeside);
 	int32				GetWayAhead(SCityVehicle* psVehicle);
+	int32				GetTurningSpeed(int32 iFar);
 	bool				WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter);
 	uint16				GetIndex(SCityVehicle* psVehicle);
 };

@@ -178,7 +178,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	uint16					auiLate[CASES_MOST];
 	uint16					uiLatest;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 14 * 60, 20000, 0);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 17 * 60, 20000, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	pcHomes = pSimulation->GetHomes();
 	sStation = FindStation(pcMaker);

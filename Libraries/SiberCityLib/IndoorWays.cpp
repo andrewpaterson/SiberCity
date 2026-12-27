@@ -195,6 +195,23 @@ bool CIndoorWays::IsSameLot(SPlace sOne, SPlace sOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether one can be got to from the other, on the ground at least, without going out into the street: a building's shops may
+// each have a door of their own and none between them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::IsSamePart(SPlace sOne, SPlace sOther)
+{
+	uint16	uiOne;
+	uint16	uiOther;
+
+	uiOne = GetDoorOf(sOne);
+	uiOther = GetDoorOf(sOther);
+	return IsSameLot(sOne, sOther) && (uiOne != CITY_NONE) && (uiOther != CITY_NONE) && (GetDoor(uiOne)->uiPart == GetDoor(uiOther)->uiPart);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which door each room of the ground storey and each stair is got to from, the
 // nearest of them that comes to it, and which stair the rooms over them are.
 //
@@ -222,6 +239,15 @@ void CIndoorWays::MakeLot(size uiLot)
 	for (uiDoor = uiFirst; uiDoor < masDoors.NumElements(); uiDoor++)
 	{
 		pcFloor->Reach(masDoors.Get(uiDoor)->sInside, true);
+		masDoors.Get(uiDoor)->uiPart = (uint16)uiDoor;
+		for (ui = uiFirst; ui < uiDoor; ui++)
+		{
+			if (pcFloor->IsReached(masDoors.Get(ui)->sInside))
+			{
+				masDoors.Get(uiDoor)->uiPart = masDoors.Get(ui)->uiPart;
+				break;
+			}
+		}
 		for (ui = psLot->uiFirstCore; ui < (size)psLot->uiFirstCore + psLot->uiCores; ui++)
 		{
 			psCore = mpcRooms->GetCore(ui);
@@ -310,6 +336,7 @@ void CIndoorWays::AddDoors(size uiLot, CRoomFloor* pcFloor)
 					sStep = GetSideStep((ECitySide)iSide);
 					sDoor.sInside = GetBesideWall(sCell, (ECitySide)iSide, -2);
 					sDoor.sOutside.Init(sCell.x + sStep.x, sCell.y + sStep.y);
+					sDoor.uiPart = CITY_NONE;
 					masDoors.Add(&sDoor);
 				}
 			}
@@ -488,6 +515,21 @@ void CIndoorWays::AddOnStair(uint16 uiCore) { (*mauiOnStairs.Get(uiCore))++; }
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where somebody who's on a stair, or against something, first gets to or last leaves: the place itself for anybody else.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace CIndoorWays::GetStandNear(size uiLot, SPlace sPlace)
+{
+	CRoomFloor*	pcFloor;
+	SInt32Vec2	sStand;
+
+	pcFloor = GetFloor(uiLot, GetPlaceStorey(sPlace));
+	return (pcFloor->CanStand(GetPlaceFine(sPlace)) || !pcFloor->FindStand(GetPlaceFine(sPlace), &sStand)) ? sPlace : MakeCityPlace(sStand, GetPlaceStorey(sPlace));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Between two places in one building, not counting the first of them.  False if
 // there's no way.
 //
@@ -519,7 +561,12 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 	}
 	iStorey = GetPlaceStorey(sFrom);
 	iTo = GetPlaceStorey(sTo);
-	sAt = GetPlaceFine(sFrom);
+	sTo = GetStandNear(uiLot, sTo);
+	sAt = GetPlaceFine(GetStandNear(uiLot, sFrom));
+	if ((sAt.x != GetPlaceFine(sFrom).x) || (sAt.y != GetPlaceFine(sFrom).y))
+	{
+		AddStep(pasDest, sAt, iStorey, false, CITY_NONE);
+	}
 	if (iStorey == iTo)
 	{
 		return AddLine(pasDest, uiLot, iStorey, sAt, GetPlaceFine(sTo));

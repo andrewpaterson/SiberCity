@@ -1,0 +1,69 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __STANDING_PLACES_H__
+#define __STANDING_PLACES_H__
+#include "BaseLib/HashMapTemplate.h"
+#include "CityHomes.h"
+#include "CityTraffic.h"
+#include "FootPaths.h"
+#include "IndoorWays.h"
+
+
+#define STANDING_NOBODY		0xffff
+
+
+//Who stands where, so that each has a place of their own: two fine cells from anybody else's, clear of doorways and of the floor
+//in front of whatever's used.  A place is somebody's from when they've come to it, or mean to, until they go somewhere else.
+class CStandingPlaces
+{
+protected:
+	CCityHomes*							mpcHomes;
+	CIndoorWays*						mpcWays;
+	CFootPaths*							mpcPaths;
+	CCityTraffic*						mpcTraffic;		//NULL if there's none.
+	CHashMapTemplate<SPlace, uint16>	mcWhos;			//By place.
+	CHashMapTemplate<SPlace, uint32>	mcFronts;		//A spot that somebody stands at to use it, by place.
+	CArrayTemplate<SPlace>				masMine;		//By person,
+	CArrayTemplate<bool>				mabMine;		//and whether they've one.
+
+public:
+	void		Init(void);
+	void		Kill(void);
+
+	void		Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths* pcPaths, CCityTraffic* pcTraffic, size uiPeople);
+
+	bool		Take(uint16 uiWho, SPlace sPlace);
+	void		Leave(uint16 uiWho);
+	bool		GetMine(uint16 uiWho, SPlace* psDest);
+	uint16		GetWho(SPlace sPlace);
+	bool		IsFront(SPlace sPlace);
+	bool		CanStand(SPlace sPlace);
+	bool		IsFreeOfOthers(uint16 uiWho, SPlace sPlace);
+	bool		FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest);
+
+protected:
+	bool		IsClear(uint16 uiWho, SPlace sPlace, uint16 uiRoom);
+	bool		IsByWall(SPlace sPlace);
+};
+
+
+#endif // __STANDING_PLACES_H__
+

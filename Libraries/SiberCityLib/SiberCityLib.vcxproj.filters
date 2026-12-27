@@ -204,6 +204,12 @@
     <ClCompile Include="DoorTurns.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="SeatSteps.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
+    <ClCompile Include="StandingPlaces.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="LevelGauge.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -489,6 +495,12 @@
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="DoorTurns.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="SeatSteps.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="StandingPlaces.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="LevelGauge.h">

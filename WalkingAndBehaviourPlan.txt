@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 3
-Next: step 4, one place, one person
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 4
+Next: step 5, walking together
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -67,7 +67,7 @@ CCityTraffic is asked whether the way over is clear (IsClear) and told of whoeve
 more sets out over a crossing once a runner is 2.5 seconds from it, so there's seldom anything left to weave past, and on
 a wide road they can let the rest by in the middle.  TestCityDashing has one in six of the people going to work run for
 two minutes: none is ever under a vehicle, no two vehicles touch, and of some 130 times over a road they stopped at a
-kerb 6 times, for less than a second.
+kerb 6 times.  The longest is 4 seconds, for a van that came on slowly behind another and might have speeded up.
 
 Step 2: letting people off first, and quicker stairs and doors (Part 2)
 -----------------------------------------------------------------------
@@ -141,6 +141,26 @@ Step 4: one place, one person (Part 3)
 
 Done when: nobody stands or sits in somebody else's place, nobody goes unseen for want of a way, and nobody jumps onto
 a seat.
+
+Built 2026-12-27:
+- CStandingPlaces knows who stands where.  Those who only stand about have a place of their own, two fine cells from
+  anybody else's, against a wall if there's one near, and not in a doorway or in front of what others use.  Whoever's
+  going to a cooker, washer, bin, shelf or till takes another if somebody's at the first, and waits if they're all
+  taken.
+- A queue is a line straight back from the counter, facing it.  Where there's no room for a line they stand near by.
+- Vanishing: some blocks at the city's edge open only onto yards that no street reaches.  Nobody lives, works or shops
+  there now (CFootPaths::DropCutOff).  Rooms of one building that aren't joined inside are gone between by the street.
+- People go over to a seat or a bed and back at a walk (CSeatSteps).  It's only how they're drawn.
+- Runners judge a gap in the traffic better: something that turns is reckoned to brake for its corner.
+Measured in a small city of 2,000: people in one place with another were 7 to 19 at a time and are 1 to 3, the most of
+them shopping at 21:00.  Those who went unseen for want of a way were 42 to 64 at a time; now it's none, or about one at
+18:00.  Nobody jumps onto a seat or a bed.  About 30 times in half an hour somebody still shifts a cell or two as they
+set off.
+At their post: 78.9% of the minutes from 10:30 to 15:00 (76.8% before) and 81.1% from 15:00 to 19:30 (79.3%), but only
+56% from 6:00 to 10:30 (67%).  That's the biggest building's one street door.  More than 200 used to lose jobs that they
+couldn't get to, and now they keep them and go: 666 come out by it in the morning, where 488 did.  Step 9 has to see to
+it.
+TestCityStanding checks it.
 
 Step 5: walking together (Part 4)
 ---------------------------------
@@ -226,7 +246,12 @@ not the pods in them.
      the better paid who have the spare bed.
    - When homes run short, couples and families come first for the empty ones. Nobody who's in one already is put out.
 
-Done when: every pod's door opens onto floor that can be walked to, there's a seat for about every 8 who sleep there,
+5. Wider street doors where many live or work (Claude, 2026-12-27). The biggest building of the small test city has 677
+   people behind one street door that's two fine cells wide, which lets out about 4 a minute. It has two more, but
+   they aren't joined to its homes. It needs a door twice as wide, or a way through to the others.
+
+Done when: people are at their post from 6:00 to 10:30 as much as they were before step 4 (67%), every pod's door opens
+onto floor that can be walked to, there's a seat for about every 8 who sleep there,
 and there are no heaps in pod rooms or common rooms. There are as many more homes for two as we settle on, with single
 people in most of them, and as many people in the city as now.
 
