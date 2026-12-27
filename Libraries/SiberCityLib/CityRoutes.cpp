@@ -132,7 +132,7 @@ SInt32Vec3 CCityRoutes::GetSpotOver(size uiCrossing, int32 iAcross)
 //////////////////////////////////////////////////////////////////////////
 SPlace GetStreetPlace(SInt32Vec2 sCell)
 {
-	return MakeCityPlace(SInt32Vec2(sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2, sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2), 0);
+	return MakeCellPlace(sCell);
 }
 
 
@@ -186,7 +186,7 @@ void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom
 	int32		iTicks;
 
 	iTicks = INT32_MAX;
-	if ((mpcRides != NULL) && (abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y) >= ROUTE_RIDE_FAR))
+	if ((mpcRides != NULL) && (GetCellsApart(sFrom, sTo) >= ROUTE_RIDE_FAR))
 	{
 		iTicks = mpcRides->FindStops(sFrom, sTo, &uiStop, &uiStopTo);
 	}

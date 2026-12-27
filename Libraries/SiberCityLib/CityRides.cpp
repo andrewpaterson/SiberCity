@@ -740,7 +740,7 @@ int32 CCityRides::GetTrainTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
 
 	sFrom = GetPlatformCell(masStops.Get(FindStop(uiLine, uiCall)), 0, 0);
 	sTo = GetPlatformCell(masStops.Get(FindStop(uiLine, uiCallTo)), 0, 0);
-	return RIDE_TRAIN_WAIT + RIDE_TRAIN_CLIMB + RIDE_TRAIN_TICKS(abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y)) + (uiCallTo - uiCall) * RIDE_TRAIN_STOP;
+	return RIDE_TRAIN_WAIT + RIDE_TRAIN_CLIMB + RIDE_TRAIN_TICKS(GetCellsApart(sFrom, sTo)) + (uiCallTo - uiCall) * RIDE_TRAIN_STOP;
 }
 
 

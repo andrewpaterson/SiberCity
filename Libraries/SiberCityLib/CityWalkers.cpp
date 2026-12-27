@@ -95,7 +95,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 static uint32 GetLiftDoor(uint16 uiCore, int32 iStorey) { return ((uint32)uiCore << 8) | (uint32)iStorey; }
 static uint32 GetRideDoor(uint16 uiRide, uint16 uiCall) { return (1u << 24) | ((uint32)uiRide << 8) | (uiCall & 0xffu); }
-static SInt32Vec3 GetFinePlace(SInt32Vec2 sFine, int32 iHigh) { return SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, iHigh); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -519,7 +518,7 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo)
 	}
 	else
 	{
-		Put(psWalker, SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(sFine, GetPlaceStorey(sFrom))));
+		Put(psWalker, GetFineMiddle(sFine, mpcWays->GetFloorHeight(sFine, GetPlaceStorey(sFrom))));
 	}
 	psWalker->uiLeg = WK_Indoors;
 	psWalker->iStorey = (int16)GetPlaceStorey(sFrom);
@@ -603,7 +602,7 @@ void CCityWalkers::StartOver(SCityWalker* psWalker)
 	if (!IsOnFoot(psWalker))
 	{
 		sFine = GetPlaceFine(psLeg->sFrom);
-		Put(psWalker, SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(sFine, GetPlaceStorey(psLeg->sFrom))));
+		Put(psWalker, GetFineMiddle(sFine, mpcWays->GetFloorHeight(sFine, GetPlaceStorey(psLeg->sFrom))));
 	}
 	psWalker->uiLeg = WK_Over;
 	psWalker->iStorey = psCrossing->sCrossing.uiStorey;
@@ -695,7 +694,7 @@ int32 CCityWalkers::GetWayLeft(SCityWalker* psWalker)
 	for (ui = psWalker->uiStep; ui < psWalker->asWay.NumElements(); ui++)
 	{
 		sTo = *psWalker->asWay.Get(ui);
-		iFar += abs(sTo.x - sAt.x) + abs(sTo.y - sAt.y);
+		iFar += GetCellsApart(sTo, sAt);
 		sAt = sTo;
 	}
 	return iFar;
@@ -794,7 +793,7 @@ bool CCityWalkers::IsWayNear(uint16 uiWho, SInt32Vec3 sPlace, int32 iFar)
 		}
 		else if (psWalker->asIndoors.Get(ui)->iStorey == psWalker->iStorey)
 		{
-			sTo = GetFinePlace(psWalker->asIndoors.Get(ui)->sPlace, psWalker->sPlace.z);
+			sTo = GetFineMiddle(psWalker->asIndoors.Get(ui)->sPlace, psWalker->sPlace.z);
 		}
 		else
 		{
@@ -867,7 +866,7 @@ void CCityWalkers::TakeIndoorStep(SCityWalker* psWalker)
 	SIndoorStep*	psStep;
 
 	psStep = psWalker->asIndoors.Get(psWalker->uiStep);
-	psWalker->sNext.Init(psStep->sPlace.x * WALK_UNITS + WALK_UNITS / 2, psStep->sPlace.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(psStep->sPlace, psStep->iStorey));
+	psWalker->sNext = GetFineMiddle(psStep->sPlace, mpcWays->GetFloorHeight(psStep->sPlace, psStep->iStorey));
 	if (psStep->bLift)
 	{
 		psWalker->iHidden = INDOOR_LIFT_TICKS + INDOOR_LIFT_STOREY * abs(psStep->iStorey - psWalker->iStorey);
@@ -1550,7 +1549,7 @@ void CCityWalkers::WaitForOther(uint16 uiWho, uint16 uiWith)
 	sGoal = GetPlaceCell(Get(uiWho)->sGoal);
 	sOne = GetPlaceCell(GetPlace(uiWho));
 	sOther = GetPlaceCell(GetPlace(uiWith));
-	bFirst = IsWalking(uiWith) ? (abs(sOne.x - sGoal.x) + abs(sOne.y - sGoal.y) <= abs(sOther.x - sGoal.x) + abs(sOther.y - sGoal.y)) : (Greater(abs(sOther.x - sGoal.x), abs(sOther.y - sGoal.y)) > WAIT_ARRIVED);
+	bFirst = IsWalking(uiWith) ? (GetCellsApart(sOne, sGoal) <= GetCellsApart(sOther, sGoal)) : (Greater(abs(sOther.x - sGoal.x), abs(sOther.y - sGoal.y)) > WAIT_ARRIVED);
 	Get(uiWho)->uiPaceMost = (bFirst && !IsCrossing(uiWho)) ? PACE_WAITS : 0;		//Not in the traffic's way.
 	Get(uiWith)->uiPaceMost = (!bFirst && !IsCrossing(uiWith)) ? PACE_WAITS : 0;
 }
@@ -1851,7 +1850,7 @@ void CCityWalkers::FindRoom(SCityWalker* psWalker)
 		for (ui = psWalker->uiStep; ui < psWalker->asIndoors.NumElements(); ui++)
 		{
 			psStep = psWalker->asIndoors.Get(ui);
-			sTo.Init(psStep->sPlace.x * WALK_UNITS + WALK_UNITS / 2, psStep->sPlace.y * WALK_UNITS + WALK_UNITS / 2, mpcWays->GetFloorHeight(psStep->sPlace, psStep->iStorey));
+			sTo = GetFineMiddle(psStep->sPlace, mpcWays->GetFloorHeight(psStep->sPlace, psStep->iStorey));
 			AddRoom(psWalker, psStep->bLift ? sTo : sFrom, sTo, (uint16)ui, psStep->iStorey, psStep->bLift ? 0 : ((psStep->iStorey != iStorey) ? LANE_ON_STAIR : -1));
 			iStorey = psStep->iStorey;
 			sFrom = sTo;
@@ -2010,7 +2009,7 @@ void CCityWalkers::TellDoors(SCityWalker* psWalker)
 	if (!psStep->bLift && (psWalker->uiStep > 0))
 	{
 		psStep = psWalker->asIndoors.Get(psWalker->uiStep - 1);
-		if (GetPassFar(psWalker->sPlace, GetFinePlace(psStep->sPlace, psWalker->sPlace.z)) >= LIFT_CLEAR)
+		if (GetPassFar(psWalker->sPlace, GetFineMiddle(psStep->sPlace, psWalker->sPlace.z)) >= LIFT_CLEAR)
 		{
 			return;
 		}
@@ -2041,7 +2040,7 @@ SIndoorStep* CCityWalkers::FindLift(SCityWalker* psWalker)
 		psStep = psWalker->asIndoors.Get(ui);
 		if (psStep->bLift)
 		{
-			return (GetPassFar(psWalker->sPlace, GetFinePlace(psStep->sPlace, psWalker->sPlace.z)) <= LIFT_QUEUE_FAR) ? psStep : NULL;
+			return (GetPassFar(psWalker->sPlace, GetFineMiddle(psStep->sPlace, psWalker->sPlace.z)) <= LIFT_QUEUE_FAR) ? psStep : NULL;
 		}
 	}
 	return NULL;
@@ -2058,7 +2057,7 @@ bool CCityWalkers::IsHeldAtLift(SCityWalker* psWalker)
 	SIndoorStep*	psLift;
 
 	psLift = FindLift(psWalker);
-	return (psLift != NULL) && (GetPassFar(psWalker->sPlace, GetFinePlace(psLift->sPlace, psWalker->sPlace.z)) <= LIFT_WAIT_FAR) && mcTurns.IsLettingOut(GetLiftDoor(psLift->uiCore, psWalker->iStorey), miTick);
+	return (psLift != NULL) && (GetPassFar(psWalker->sPlace, GetFineMiddle(psLift->sPlace, psWalker->sPlace.z)) <= LIFT_WAIT_FAR) && mcTurns.IsLettingOut(GetLiftDoor(psLift->uiCore, psWalker->iStorey), miTick);
 }
 
 
@@ -2076,7 +2075,7 @@ bool CCityWalkers::IsHeldAtPlace(SCityWalker* psWalker)
 	{
 		return false;
 	}
-	sGoal = GetFinePlace(GetPlaceFine(psWalker->sGoal), psWalker->sPlace.z);
+	sGoal = GetFineMiddle(GetPlaceFine(psWalker->sGoal), psWalker->sPlace.z);
 	if ((GetPassFar(psWalker->sPlace, sGoal) > PLACE_WAIT_FAR) || (mcPassing.FindStander(sGoal) == PASS_NONE))
 	{
 		return false;
@@ -2738,7 +2737,7 @@ uint8 CCityWalkers::FindLook(uint16 uiWho)
 	{
 		return CS_Max;
 	}
-	sLift = GetFinePlace(psLift->sPlace, psWalker->sPlace.z);
+	sLift = GetFineMiddle(psLift->sPlace, psWalker->sPlace.z);
 	if (abs(sLift.x - psWalker->sPlace.x) >= abs(sLift.y - psWalker->sPlace.y))
 	{
 		return (uint8)((sLift.x >= psWalker->sPlace.x) ? CS_East : CS_West);

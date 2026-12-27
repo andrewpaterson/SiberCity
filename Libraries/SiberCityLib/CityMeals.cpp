@@ -112,7 +112,7 @@ uint32 CCityBehaviour::FindStreetMachine(uint16 uiWho)
 			continue;
 		}
 		sCell = GetPlaceCell(psSpot->sPlace);
-		iFar = abs(sCell.x - sFrom.x) + abs(sCell.y - sFrom.y);
+		iFar = GetCellsApart(sCell, sFrom);
 		if ((iFar < iNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
 		{
 			iNearest = iFar;

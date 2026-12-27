@@ -166,6 +166,20 @@ uint16 CIndoorWays::GetDoorOf(SPlace sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The game cell of the street by a place's door, or the place's own if it's out there already.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CIndoorWays::GetStreetCell(SPlace sPlace)
+{
+	uint16	uiDoor;
+
+	uiDoor = GetDoorOf(sPlace);
+	return (uiDoor != CITY_NONE) ? GetDoor(uiDoor)->sOutside : GetPlaceCell(sPlace);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // CITY_NONE on a street, or for whoever's inside somewhere that can't be gone into.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -285,7 +299,7 @@ void CIndoorWays::KeepNearest(uint16* puiDoor, uint16 uiDoor, SInt32Vec2 sCell)
 	{
 		sOld = masDoors.Get(*puiDoor)->sOutside;
 		sNew = masDoors.Get(uiDoor)->sOutside;
-		if (abs(sNew.x - sCell.x) + abs(sNew.y - sCell.y) >= abs(sOld.x - sCell.x) + abs(sOld.y - sCell.y))
+		if (GetCellsApart(sNew, sCell) >= GetCellsApart(sOld, sCell))
 		{
 			return;
 		}
@@ -677,7 +691,7 @@ int32 CIndoorWays::GetFar(SPlace sFrom, SPlace sTo)
 
 	sOne = GetPlaceFine(sFrom);
 	sOther = GetPlaceFine(sTo);
-	iFar = abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y);
+	iFar = GetCellsApart(sOne, sOther);
 	iStoreys = abs(GetPlaceStorey(sFrom) - GetPlaceStorey(sTo));
 	return iFar + ((iStoreys > STAIR_STOREYS) ? LIFT_FAR + iStoreys * LIFT_FAR_STOREY : iStoreys * (STOREY_FAR + ROUND_FAR));
 }

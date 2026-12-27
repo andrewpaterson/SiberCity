@@ -1339,7 +1339,6 @@ void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
 {
 	SInt32Vec2	sHome;
 	SInt32Vec2	sWork;
-	uint16		uiDoor;
 	int32		iReckoned;
 	int32		iFar;
 
@@ -1353,11 +1352,10 @@ void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
 		return;
 	}
 	sHome = GetHomeCell(uiWho);
-	uiDoor = msParts.pcWays->GetDoorOf(GetPost(uiPost)->sPlace);
-	sWork = (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetPlaceCell(GetPost(uiPost)->sPlace);
+	sWork = msParts.pcWays->GetStreetCell(GetPost(uiPost)->sPlace);
 	msParts.pcPaths->Measure(sHome);
 	iFar = GetFarByAny(uiWho, sHome, sWork, WAY_WAITING(msParts.pcPaths->GetMeasured(sWork) * PATTERN_SIZE)) * WAY_AS_RECKONED;
-	iReckoned = Greater(GetFarByAny(uiWho, sHome, sWork, WAY_ROUND((abs(sHome.x - sWork.x) + abs(sHome.y - sWork.y)) * PATTERN_SIZE)), 1);
+	iReckoned = Greater(GetFarByAny(uiWho, sHome, sWork, WAY_ROUND(GetCellsApart(sHome, sWork) * PATTERN_SIZE)), 1);
 	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iFar / iReckoned, WAY_AS_RECKONED / 2), WAY_LONGEST);
 }
 
@@ -1659,7 +1657,7 @@ int32 CCityBehaviour::GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo
 {
 	int32	iTicks;
 
-	if ((msParts.pcRoutes == NULL) || (msParts.pcRoutes->GetRides() == NULL) || (abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y) < ROUTE_RIDE_FAR))
+	if ((msParts.pcRoutes == NULL) || (msParts.pcRoutes->GetRides() == NULL) || (GetCellsApart(sFrom, sTo) < ROUTE_RIDE_FAR))
 	{
 		return iWalk;
 	}
@@ -1706,18 +1704,16 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	else
 	{
 		iFar = 0;
-		sOne = GetPlaceCell(sFrom);
+		sOne = pcWays->GetStreetCell(sFrom);
 		uiDoor = pcWays->GetDoorOf(sFrom);
 		if (uiDoor != CITY_NONE)
 		{
-			sOne = pcWays->GetDoor(uiDoor)->sOutside;
 			iFar += pcWays->GetFar(sFrom, MakeCityPlace(pcWays->GetDoor(uiDoor)->sInside, 0));
 		}
-		sOther = GetPlaceCell(sTo);
+		sOther = pcWays->GetStreetCell(sTo);
 		uiDoor = pcWays->GetDoorOf(sTo);
 		if (uiDoor != CITY_NONE)
 		{
-			sOther = pcWays->GetDoor(uiDoor)->sOutside;
 			iFar += pcWays->GetFar(MakeCityPlace(pcWays->GetDoor(uiDoor)->sInside, 0), sTo);
 		}
 		iFar = WAY_ROUND_INDOORS(iFar);
@@ -1728,7 +1724,7 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 		else
 		{
 			uiPost = GetPerson(uiWho)->uiPost;
-			iStreets = GetFarByAny(uiWho, sOne, sOther, WAY_ROUND((abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y)) * PATTERN_SIZE));
+			iStreets = GetFarByAny(uiWho, sOne, sOther, WAY_ROUND(GetCellsApart(sOne, sOther) * PATTERN_SIZE));
 			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
 			{
 				iStreets = iStreets * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;
@@ -1779,7 +1775,7 @@ SPlace CCityBehaviour::GetOutside(uint16 uiWho)
 		psLot = msParts.pcCity->mcRecords.GetLot(msParts.pcHomes->GetArea(uiWork)->uiLot);
 		sCell.Init(psLot->uiDoorX, psLot->uiDoorY);
 	}
-	return MakeCityPlace(SInt32Vec2(sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2, sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2), 0);
+	return MakeCellPlace(sCell);
 }
 
 
@@ -1945,7 +1941,7 @@ void CCityBehaviour::FindBeat(uint16 uiWho, SStepAt* psAt)
 		sCell.y = psLot->uiDoorY + Random(-BEAT_FAR, BEAT_FAR);
 		if (msParts.pcPaths->IsWalkable(sCell.x, sCell.y))
 		{
-			psAt->sPlace = MakeCityPlace(SInt32Vec2(sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2, sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2), 0);
+			psAt->sPlace = MakeCellPlace(sCell);
 			return;
 		}
 	}
@@ -2248,7 +2244,7 @@ bool CCityBehaviour::IsShutIn(uint16 uiWho)
 		return false;
 	}
 	sFine = GetPlaceFine(sPlace);
-	uiOther = mcWalkers.GetPassing()->FindStander(SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, msParts.pcWays->GetFloorHeight(sFine, GetPlaceStorey(sPlace))));
+	uiOther = mcWalkers.GetPassing()->FindStander(GetFineMiddle(sFine, msParts.pcWays->GetFloorHeight(sFine, GetPlaceStorey(sPlace))));
 	if (uiOther == PASS_NONE)
 	{
 		return false;
@@ -2598,7 +2594,7 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 		uiPose = PERSON_POSE(CPO_Standing, uiPose >> PERSON_ARMS_SHIFT);	//There was nowhere to sit.
 	}
 	sFine = GetPlaceFine(sPlace);
-	psDest->sPlace.Init(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, msParts.pcWays->GetFloorHeight(sFine, psDest->iStorey));
+	psDest->sPlace = GetFineMiddle(sFine, msParts.pcWays->GetFloorHeight(sFine, psDest->iStorey));
 	if (IsQueuing(uiWho) && (msParts.pcHomes->GetSpotOfOffer(mpSteps->Get(uiWho)->sWant.uiOffer) != HOME_SPOTS_NONE))
 	{
 		psSpot = msParts.pcHomes->GetSpot(msParts.pcHomes->GetSpotOfOffer(mpSteps->Get(uiWho)->sWant.uiOffer));

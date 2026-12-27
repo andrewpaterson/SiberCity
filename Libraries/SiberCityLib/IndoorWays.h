@@ -88,6 +88,7 @@ public:
 	SRoomWay*		GetRoomWay(size uiRoom);
 	uint16			GetRoomAt(SPlace sPlace);
 	uint16			GetDoorOf(SPlace sPlace);
+	SInt32Vec2		GetStreetCell(SPlace sPlace);
 	uint16			GetLotOf(SPlace sPlace);
 	bool			IsSameLot(SPlace sOne, SPlace sOther);
 	bool			IsSamePart(SPlace sOne, SPlace sOther);

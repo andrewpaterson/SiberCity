@@ -31,9 +31,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 SPlace		MakeCityPlace(SInt32Vec2 sFine, int32 iStorey);
+SPlace		MakeCellPlace(SInt32Vec2 sCell, int32 iStorey = 0);
 SInt32Vec2	GetPlaceFine(SPlace sPlace);
 SInt32Vec2	GetPlaceCell(SPlace sPlace);
 int32		GetPlaceStorey(SPlace sPlace);
+int32		GetCellsApart(SInt32Vec2 sOne, SInt32Vec2 sOther);
 SPlace		GetInsideOf(const SCityLot* psLot);
 uint16		FindLotInside(CArrayTemplate<SCityLot>* pasLots, SPlace sPlace);
 

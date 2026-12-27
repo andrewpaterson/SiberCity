@@ -120,7 +120,7 @@ bool CCityBehaviour::FindBench(uint16 uiWho, SWant* psWant)
 		{
 			psSpot = msParts.pcHomes->GetSpot(uiSpot);
 			sCell = GetPlaceCell(psSpot->sPlace);
-			iFar = abs(sCell.x - sHome.x) + abs(sCell.y - sHome.y);
+			iFar = GetCellsApart(sCell, sHome);
 			if ((psSpot->uiTask == PTA_SitOutside) && (iFar > iPast) && (iFar < iNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && MayTake(uiWho, psSpot->uiOffer))
 			{
 				iNearest = iFar;
@@ -183,7 +183,7 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 	for (i = 0; (i < PLACE_TRIES) && (!bFound || !msParts.pcPaths->IsYard(sBest.x, sBest.y)); i++)
 	{
 		sCell = GetAnyNear(sHome, STROLL_FAR);
-		if ((abs(sCell.x - sHome.x) + abs(sCell.y - sHome.y) >= STROLL_NEAR) && msParts.pcPaths->IsWalkable(sCell.x, sCell.y) && (!bFound || msParts.pcPaths->IsYard(sCell.x, sCell.y)))
+		if ((GetCellsApart(sCell, sHome) >= STROLL_NEAR) && msParts.pcPaths->IsWalkable(sCell.x, sCell.y) && (!bFound || msParts.pcPaths->IsYard(sCell.x, sCell.y)))
 		{
 			sBest = sCell;
 			bFound = true;
@@ -256,7 +256,7 @@ uint16 CCityBehaviour::FindPlayingOut(uint16 uiWho)
 			continue;
 		}
 		sCell = GetPlaceCell(GetPlace(uiOther));
-		iFar = abs(sCell.x - sHome.x) + abs(sCell.y - sHome.y);
+		iFar = GetCellsApart(sCell, sHome);
 		if (iFar < iNearest)
 		{
 			iNearest = iFar;

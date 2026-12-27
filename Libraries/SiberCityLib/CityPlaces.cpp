@@ -42,6 +42,14 @@ SPlace MakeCityPlace(SInt32Vec2 sFine, int32 iStorey)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The middle of a game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace MakeCellPlace(SInt32Vec2 sCell, int32 iStorey) { return MakeCityPlace(SInt32Vec2(sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2, sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2), iStorey); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 GetPlaceFine(SPlace sPlace)
@@ -79,12 +87,21 @@ int32 GetPlaceStorey(SPlace sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far one cell is from another, going only along x and along y: game cells or
+// fine ones.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetCellsApart(SInt32Vec2 sOne, SInt32Vec2 sOther) { return abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Inside a lot's building that can't be gone into yet: it's by its door that they're near anyone.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace GetInsideOf(const SCityLot* psLot)
 {
-	return MakeCityPlace(SInt32Vec2(psLot->uiDoorX * PATTERN_SIZE + PATTERN_SIZE / 2, psLot->uiDoorY * PATTERN_SIZE + PATTERN_SIZE / 2), CITY_PLACE_INSIDE);
+	return MakeCellPlace(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY), CITY_PLACE_INSIDE);
 }
 
 

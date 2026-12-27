@@ -52,7 +52,7 @@ bool CCityBehaviour::IsSameWay(uint16 uiWho, uint16 uiOther)
 	}
 	sCell = GetPlaceCell(sOne);
 	sNear = GetPlaceCell(sOther);
-	return bIn ? msParts.pcWays->IsSamePart(sOne, sOther) : (abs(sCell.x - sNear.x) + abs(sCell.y - sNear.y) <= TOGETHER_GOALS);
+	return bIn ? msParts.pcWays->IsSamePart(sOne, sOther) : (GetCellsApart(sCell, sNear) <= TOGETHER_GOALS);
 }
 
 

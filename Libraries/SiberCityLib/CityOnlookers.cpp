@@ -175,7 +175,7 @@ SInt32Vec3 CCityBehaviour::GetFeet(uint16 uiWho)
 		return mcWalkers.Get(uiWho)->sPlace;
 	}
 	sFine = GetPlaceFine(GetPlace(uiWho));
-	return SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, 0);
+	return GetFineMiddle(sFine, 0);
 }
 
 

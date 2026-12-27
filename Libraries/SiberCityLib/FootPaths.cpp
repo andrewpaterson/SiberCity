@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include <string.h>
 #include "TableRows.h"
+#include "CityPlaces.h"
 #include "FootPaths.h"
 
 
@@ -613,7 +614,7 @@ bool CFootPaths::IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells)
 	CArrayTemplate<SInt32Vec2>	asWay;
 	bool						bWithin;
 
-	if (abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y) > iCells)
+	if (GetCellsApart(sFrom, sTo) > iCells)
 	{
 		return false;
 	}
