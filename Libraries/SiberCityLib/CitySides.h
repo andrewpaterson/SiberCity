@@ -57,6 +57,8 @@ int32		GetAcross(const CInt32Rect* pcRect, bool bAlongX, int32 x, int32 y);
 int32		GetAlongOf(SInt32Vec2 sPlace, bool bAlongX);
 SInt32Vec2	GetPlaceAlong(bool bAlongX, int32 iAlong, int32 iAcross);
 SInt32Vec2	GetCellAlong(const CInt32Rect* pcRect, bool bAlongX, int32 iAlong, int32 iAcross);
+int32		GetInFrom(const CInt32Rect* pcRect, ECitySide eSide, int32 x, int32 y);
+SInt32Vec2	GetCellInFrom(const CInt32Rect* pcRect, ECitySide eSide, int32 iAlong, int32 iIn);
 void		InitAlong(CInt32Rect* pcDest, bool bAlongX, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2);
 
 

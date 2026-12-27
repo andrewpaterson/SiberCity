@@ -775,3 +775,28 @@ void CCityLayout::Report(CChars* pszDest)
 	}
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A lot's size along its front, and back from it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetLotLength(const SLayoutLot* psLot) { return GetLength(&psLot->cRect, !IsAlongX(psLot->eFront)); }
+int32 GetLotDepth(const SLayoutLot* psLot) { return GetBreadth(&psLot->cRect, !IsAlongX(psLot->eFront)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far along the lot's front the cell is and how far back from it, and the
+// cell that's there.
+//
+//////////////////////////////////////////////////////////////////////////
+void GetPlaceInLot(const SLayoutLot* psLot, int32 x, int32 y, int32* piAlong, int32* piBack)
+{
+	*piAlong = GetAlong(&psLot->cRect, !IsAlongX(psLot->eFront), x, y);
+	*piBack = GetInFrom(&psLot->cRect, psLot->eFront, x, y);
+}
+
+
+SInt32Vec2 GetLotPlace(const SLayoutLot* psLot, int32 iAlong, int32 iBack) { return GetCellInFrom(&psLot->cRect, psLot->eFront, iAlong, iBack); }
+

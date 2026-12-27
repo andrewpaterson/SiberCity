@@ -324,6 +324,46 @@ static void TestCitySides(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A cell of a lot by how far along its front and how far back from it, whichever
+// side that's on, and the same back again.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityLotPlaces(void)
+{
+	SLayoutLot	sLot;
+	SInt32Vec2	sCell;
+	int32		iSide;
+	int32		iAlong;
+	int32		iBack;
+
+	memset(&sLot, 0, sizeof(SLayoutLot));
+	sLot.cRect.Init(10, 20, 17, 32);
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sLot.eFront = (ECitySide)iSide;
+		AssertInt(IsAlongX(iSide) ? 12 : 7, GetLotLength(&sLot));
+		AssertInt(IsAlongX(iSide) ? 7 : 12, GetLotDepth(&sLot));
+
+		//Straight out from the front is out of the lot, and straight back from it isn't.
+		sCell = GetLotPlace(&sLot, 3, 0);
+		AssertTrue(sLot.cRect.ContainsPoint(sCell.x, sCell.y));
+		AssertInt(0, GetInFrom(&sLot.cRect, (ECitySide)iSide, sCell.x, sCell.y));
+		sCell = GetBeside(sCell.x, sCell.y, (ECitySide)iSide);
+		AssertFalse(sLot.cRect.ContainsPoint(sCell.x, sCell.y));
+		AssertInt(-1, GetInFrom(&sLot.cRect, (ECitySide)iSide, sCell.x, sCell.y));
+
+		sCell = GetLotPlace(&sLot, 3, 5);
+		AssertInt(3, IsAlongX(iSide) ? sCell.y - 20 : sCell.x - 10);
+		GetPlaceInLot(&sLot, sCell.x, sCell.y, &iAlong, &iBack);
+		AssertInt(3, iAlong);
+		AssertInt(5, iBack);
+		AssertInt(GetLotDepth(&sLot) - 1 - 5, GetInFrom(&sLot.cRect, GetOppositeSide(iSide), sCell.x, sCell.y));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityLayout(void)
@@ -331,6 +371,7 @@ void TestCityLayout(void)
 	BeginTests();
 
 	TestCitySides();
+	TestCityLotPlaces();
 	TestCityLayoutEmpty();
 	TestCityLayoutWhatsAt();
 	TestCityLayoutTJunction();

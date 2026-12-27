@@ -43,46 +43,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-bool IsInRect(CInt32Rect* pcRect, int32 x, int32 y)
-{
-	return (x >= pcRect->GetLeft()) && (x < pcRect->GetRight()) && (y >= pcRect->GetTop()) && (y < pcRect->GetBottom());
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How far along the lot's front the cell is, and how far back from it.
-//
-//////////////////////////////////////////////////////////////////////////
-void GetPlaceInLot(SLayoutLot* psLot, int32 x, int32 y, int32* piAlong, int32* piBack)
-{
-	CInt32Rect*	pcRect;
-
-	pcRect = &psLot->cRect;
-	switch (psLot->eFront)
-	{
-	case CS_North:	*piAlong = x - pcRect->GetLeft();	*piBack = y - pcRect->GetTop();			break;
-	case CS_East:	*piAlong = y - pcRect->GetTop();	*piBack = pcRect->GetRight() - 1 - x;	break;
-	case CS_South:	*piAlong = x - pcRect->GetLeft();	*piBack = pcRect->GetBottom() - 1 - y;	break;
-	default:		*piAlong = y - pcRect->GetTop();	*piBack = x - pcRect->GetLeft();		break;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-int32 GetFrontLength(SLayoutLot* psLot)
-{
-	return !IsAlongX(psLot->eFront) ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The planner has every lot in turn, then blocks are stepped back.  The
 // ground is needed until it's killed, and so are the rooms, which are there
 // already but have nothing in them.
@@ -203,7 +163,7 @@ int32 CBuildingBuilder::FindUnitDoor(size uiLot, int32 iUnit)
 	iPlanned = masBuildings.Get(uiLot)->asUnits[iUnit].iDoorAlong;
 	iBest = iPlanned;
 	iBestCost = INT32_MAX;
-	for (iAlong = 0; iAlong < GetFrontLength(psLot); iAlong++)
+	for (iAlong = 0; iAlong < GetLotLength(psLot); iAlong++)
 	{
 		sPlace = GetWallPlace(psLot, iAlong);
 		if ((mpcLayout->GetLotAt(sPlace.x, sPlace.y) == psLot) && (GetCell(sPlace.x, sPlace.y)->uiUnit == iUnit))
@@ -232,8 +192,7 @@ SInt32Vec2 CBuildingBuilder::GetWallPlace(SLayoutLot* psLot, int32 iAlong)
 	SInt32Vec2	sPlace;
 
 	sStep = GetSideStep(GetOppositeSide(psLot->eFront));
-	sPlace.x = (sStep.x == 0) ? psLot->cRect.GetLeft() + iAlong : ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight() - 1);
-	sPlace.y = (sStep.y == 0) ? psLot->cRect.GetTop() + iAlong : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom() - 1);
+	sPlace = GetLotPlace(psLot, iAlong, 0);
 	while ((mpcLayout->GetLotAt(sPlace.x, sPlace.y) == psLot) && !IsBuilt(sPlace.x, sPlace.y, 0))
 	{
 		sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
@@ -253,8 +212,8 @@ int32 CBuildingBuilder::FindBackDoor(size uiLot, ECitySide eSide)
 	SBuildingFeatures	sFeatures;
 	SLayoutLot*			psLot;
 	SLayoutLot*			psNext;
-	SInt32Vec2			sStep;
 	SInt32Vec2			sPlace;
+	SInt32Vec2			sBeside;
 	int32				iFrom;
 	int32				iLength;
 	int32				iAlong;
@@ -263,21 +222,20 @@ int32 CBuildingBuilder::FindBackDoor(size uiLot, ECitySide eSide)
 	int32				iCost;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
-	sStep = GetSideStep(eSide);
-	iFrom = (sStep.x == 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetTop();
-	iLength = (sStep.x == 0) ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
+	iFrom = GetStart(&psLot->cRect, !IsAlongX(eSide));
+	iLength = GetLength(&psLot->cRect, !IsAlongX(eSide));
 	iBest = -1;
 	iBestCost = DOOR_CUT_OFF;
 	for (iAlong = 0; iAlong < iLength; iAlong++)
 	{
-		sPlace.x = (sStep.x == 0) ? iFrom + iAlong : ((sStep.x > 0) ? psLot->cRect.GetRight() - 1 : psLot->cRect.GetLeft());
-		sPlace.y = (sStep.y == 0) ? iFrom + iAlong : ((sStep.y > 0) ? psLot->cRect.GetBottom() - 1 : psLot->cRect.GetTop());
+		sPlace = GetCellInFrom(&psLot->cRect, eSide, iAlong, 0);
 		if (!IsBuilt(sPlace.x, sPlace.y, 0) || GetCoreFeatures(sPlace.x, sPlace.y, 0, &sFeatures))
 		{
 			continue;
 		}
-		psNext = mpcLayout->GetLotAt(sPlace.x + sStep.x, sPlace.y + sStep.y);
-		if ((mpcLayout->GetGround(sPlace.x + sStep.x, sPlace.y + sStep.y) == CG_Alley) || ((psNext != NULL) && (psNext->eUse == LU_Yard)))
+		sBeside = GetBeside(sPlace.x, sPlace.y, eSide);
+		psNext = mpcLayout->GetLotAt(sBeside.x, sBeside.y);
+		if ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Alley) || ((psNext != NULL) && (psNext->eUse == LU_Yard)))
 		{
 			iCost = GetDoorCost(sPlace.x, sPlace.y, eSide) + Absolute(iAlong - iLength / 2);
 			if (iCost < iBestCost)
@@ -439,15 +397,9 @@ int32 CBuildingBuilder::GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, 
 	int32		iDown;
 
 	pcTier = &psBuilding->acTiers[psBuilding->iTiers - 1];
-	switch (eSide)
-	{
-	case CS_North:	iIn = y - pcTier->GetTop();				break;
-	case CS_East:	iIn = pcTier->GetRight() - 1 - x;		break;
-	case CS_South:	iIn = pcTier->GetBottom() - 1 - y;		break;
-	default:		iIn = x - pcTier->GetLeft();			break;
-	}
-	iAlong = !IsAlongX(eSide) ? x - pcTier->GetLeft() : y - pcTier->GetTop();
-	iWide = !IsAlongX(eSide) ? pcTier->GetHeight() : pcTier->GetWidth();
+	iIn = GetInFrom(pcTier, eSide, x, y);
+	iAlong = GetAlong(pcTier, !IsAlongX(eSide), x, y);
+	iWide = GetLength(pcTier, IsAlongX(eSide));
 	if ((iWide < BUILDING_NARROWEST) || (iIn >= ((iWide >= STEP_TWICE_WIDTH) ? 2 : 1)))
 	{
 		return 0;
@@ -1486,7 +1438,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 
 	iChance = GetChance(x, y, CH_RoofThing);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
-	iAlong -= GetFrontLength(psLot) / 2;
+	iAlong -= GetLotLength(psLot) / 2;
 	if (psDest->uiFront != 0)
 	{
 		if ((psDest->uiWalls & SEEN_SIDES) != 0)
@@ -1645,7 +1597,6 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 	ECitySide	eBack;
 	int32		iAlong;
 	int32		iBack;
-	int32		iDeep;
 	int32		iRow;
 	int32		iChance;
 	int32		iKind;
@@ -1654,9 +1605,8 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 	psLot = mpcLayout->GetLotAt(x, y);
 	eBack = GetOppositeSide(psLot->eFront);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
-	iDeep = !IsAlongX(psLot->eFront) ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
 	iRow = iBack % 6;
-	if ((iRow < 2) || (iAlong < 2) || (iAlong >= GetFrontLength(psLot) - 2) || (iBack - iRow + ((iRow < 4) ? 4 : 8) > iDeep))
+	if ((iRow < 2) || (iAlong < 2) || (iAlong >= GetLotLength(psLot) - 2) || (iBack - iRow + ((iRow < 4) ? 4 : 8) > GetLotDepth(psLot)))
 	{
 		return;
 	}
@@ -1735,7 +1685,7 @@ bool CBuildingBuilder::IsNearCore(int32 x, int32 y)
 		return false;
 	}
 	cRect.Init(psUnit->sStair.x - 1, psUnit->sStair.y - 1, psUnit->sStair.x + 3, psUnit->sStair.y + 3);
-	return IsInRect(&cRect, x, y);
+	return cRect.ContainsPoint(x, y);
 }
 
 

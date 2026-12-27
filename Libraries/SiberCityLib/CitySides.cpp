@@ -142,6 +142,30 @@ SInt32Vec2 GetCellAlong(const CInt32Rect* pcRect, bool bAlongX, int32 iAlong, in
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far a cell is into a rectangle from one side of it, and the cell that's
+// so far in from it and so far along it, from its western or northern end.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetInFrom(const CInt32Rect* pcRect, ECitySide eSide, int32 x, int32 y)
+{
+	int32	iAcross;
+
+	iAcross = GetAlong(pcRect, IsAlongX(eSide), x, y);
+	return ((eSide == CS_North) || (eSide == CS_West)) ? iAcross : GetLength(pcRect, IsAlongX(eSide)) - 1 - iAcross;
+}
+
+
+SInt32Vec2 GetCellInFrom(const CInt32Rect* pcRect, ECitySide eSide, int32 iAlong, int32 iIn)
+{
+	int32	iAcross;
+
+	iAcross = ((eSide == CS_North) || (eSide == CS_West)) ? iIn : GetLength(pcRect, IsAlongX(eSide)) - 1 - iIn;
+	return GetCellAlong(pcRect, !IsAlongX(eSide), iAlong, iAcross);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // From iFrom to iTo along it, and between two places across.
 //
 //////////////////////////////////////////////////////////////////////////

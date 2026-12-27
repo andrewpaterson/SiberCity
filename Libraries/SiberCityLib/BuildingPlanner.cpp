@@ -129,7 +129,6 @@ void CBuildingPlanner::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CBuildingPlanner::Plan(size uiLot)
 {
-	bool	bAlongX;
 	int32	i;
 
 	mpsLot = mpcLayout->GetLots()->Get(uiLot);
@@ -148,9 +147,8 @@ void CBuildingPlanner::Plan(size uiLot)
 	}
 
 	mcRandom.Init((uint32)(mpsLot->cRect.GetLeft() * 0x10001 + mpsLot->cRect.GetTop() * 769 + 5));
-	bAlongX = !IsAlongX(mpsLot->eFront);
-	miLength = GetLength(&mpsLot->cRect, bAlongX);
-	miDepth = GetBreadth(&mpsLot->cRect, bAlongX);
+	miLength = GetLotLength(mpsLot);
+	miDepth = GetLotDepth(mpsLot);
 	mbStreetBehind = !IsSeenSide(mpsLot->eFront);
 	miStoreysMost = mbStreetBehind ? LOW_STOREYS_FRONT : LOW_STOREYS;
 	muiStyle = gasLotPlans[mpsLot->eUse].auiStyles[GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_BuildingStyle) & 3];
@@ -351,7 +349,7 @@ bool CBuildingPlanner::IsRoadBeside(bool bFar)
 {
 	SInt32Vec2	sPlace;
 
-	sPlace = GetPlace(bFar ? miLength : -1, 0);
+	sPlace = GetLotPlace(mpsLot, bFar ? miLength : -1, 0);
 	return mpcLayout->IsInside(sPlace.x, sPlace.y) && (mpcLayout->GetGround(sPlace.x, sPlace.y) == CG_Pavement);
 }
 
@@ -384,28 +382,6 @@ void CBuildingPlanner::AddUnit(int32 iDoorAlong)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The city's cell so far along the lot's front and back from it.
-//
-//////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CBuildingPlanner::GetPlace(int32 iAlong, int32 iBack)
-{
-	SInt32Vec2	sPlace;
-	CInt32Rect*	pcRect;
-
-	pcRect = &mpsLot->cRect;
-	switch (mpsLot->eFront)
-	{
-	case CS_North:	sPlace.Init(pcRect->GetLeft() + iAlong, pcRect->GetTop() + iBack);			break;
-	case CS_East:	sPlace.Init(pcRect->GetRight() - 1 - iBack, pcRect->GetTop() + iAlong);		break;
-	case CS_South:	sPlace.Init(pcRect->GetLeft() + iAlong, pcRect->GetBottom() - 1 - iBack);	break;
-	default:		sPlace.Init(pcRect->GetLeft() + iBack, pcRect->GetTop() + iAlong);			break;
-	}
-	return sPlace;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Builds on some of the lot, in place of what was there, as part of the
 // last unit.  What's outside the lot is left out.
 //
@@ -420,7 +396,7 @@ void CBuildingPlanner::Set(int32 iAlong, int32 iBack, int32 iWide, int32 iDeep, 
 	{
 		for (iA = Greater(iAlong, 0); iA < Lesser(iAlong + iWide, miLength); iA++)
 		{
-			sPlace = GetPlace(iA, iB);
+			sPlace = GetLotPlace(mpsLot, iA, iB);
 			SetCell(sPlace.x, sPlace.y, iLow, iStoreys, uiStyle, mpsBuilding->iUnits - 1);
 		}
 	}
@@ -856,7 +832,7 @@ void CBuildingPlanner::CutLoose(int32 iStoreys)
 	{
 		//Those got to have STOREY_REACHED on their unit for now.
 		asNext.Init();
-		sPlace = GetPlace(miLength / 2, miDepth / 2);
+		sPlace = GetLotPlace(mpsLot, miLength / 2, miDepth / 2);
 		asNext.Add(&sPlace);
 		mpasCells->Get((size)sPlace.y * mpcLayout->GetWidth() + sPlace.x)->uiUnit |= STOREY_REACHED;
 		for (uiNext = 0; uiNext < asNext.NumElements(); uiNext++)

@@ -122,7 +122,6 @@ protected:
 	void	AddUnit(int32 iDoorAlong);
 	void	Set(int32 iAlong, int32 iBack, int32 iWide, int32 iDeep, int32 iLow, int32 iStoreys, uint8 uiStyle);
 	void	SetCell(int32 x, int32 y, int32 iLow, int32 iStoreys, uint8 uiStyle, int32 iUnit);
-	SInt32Vec2	GetPlace(int32 iAlong, int32 iBack);
 	void	PickLooks(size uiLot);
 	bool	IsLookNear(size uiLot, int32 iUnit, uint8 uiLook, int32 iAlike);
 	void	PlaceCores(void);
