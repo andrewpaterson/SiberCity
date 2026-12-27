@@ -238,7 +238,7 @@ protected:
 	bool			IsNearWay(int32 x, int32 y, int32 iReach);
 	int32			CountNear(SInt32Vec2 sWay, SInt32Vec2 sStep, int32 iReach);
 	void			MakeShacks(void);
-	int32			Flood(int32 x, int32 y, uint16 uiFrom, uint16 uiTo);
+	int32			Flood(int32 x, int32 y, uint16 uiFrom, uint16 uiTo, bool* pbBesideWay = NULL);
 
 	bool			FindNextStrip(SPlanStrip* psDest, int32 iLeast);
 	bool			FindStrip(SPlanStrip* psDest, int32 iLeast, int32 iMost, bool bCore);

@@ -986,11 +986,10 @@ bool CRoomPlanner::AddWay(int32 iReach)
 //////////////////////////////////////////////////////////////////////////
 //
 // Changes a place that's one thing, and all of the same that joins it, to
-// another.  Returns how many there were, less 0x10000 if any was beside a
-// way.
+// another.  Returns how many there were, and whether any was beside a way.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CRoomPlanner::Flood(int32 x, int32 y, uint16 uiFrom, uint16 uiTo)
+int32 CRoomPlanner::Flood(int32 x, int32 y, uint16 uiFrom, uint16 uiTo, bool* pbBesideWay)
 {
 	int32		aiNext[PLAN_SIDE * PLAN_SIDE];
 	SInt32Vec2	sStep;
@@ -1019,7 +1018,11 @@ int32 CRoomPlanner::Flood(int32 x, int32 y, uint16 uiFrom, uint16 uiTo)
 			}
 		}
 	}
-	return iLast - (bWay ? 0x10000 : 0);
+	if (pbBesideWay != NULL)
+	{
+		*pbBesideWay = bWay;
+	}
+	return iLast;
 }
 
 
@@ -1038,6 +1041,7 @@ void CRoomPlanner::MakeShacks(void)
 	int32		iCells;
 	int32		x;
 	int32		y;
+	bool		bBesideWay;
 
 	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
 	{
@@ -1045,8 +1049,8 @@ void CRoomPlanner::MakeShacks(void)
 		{
 			if (Get(x, y) == PC_Free)
 			{
-				iCells = Flood(x, y, PC_Free, PLAN_SEEN);
-				if (iCells > 0)
+				iCells = Flood(x, y, PC_Free, PLAN_SEEN, &bBesideWay);
+				if (!bBesideWay)
 				{
 					Flood(x, y, PLAN_SEEN, PLAN_ONE);
 					if (((miStorey == 0) && (mePlan != SP_Shanty)) || IsOffices() || IsShops() || !FindRoofDoor(PLAN_ONE, &sPlace, &eSide))
@@ -1063,16 +1067,7 @@ void CRoomPlanner::MakeShacks(void)
 			}
 		}
 	}
-	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
-	{
-		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
-		{
-			if (Get(x, y) == PLAN_SEEN)
-			{
-				Set(x, y, PC_Free);
-			}
-		}
-	}
+	ChangeAll(PLAN_SEEN, PC_Free);
 }
 
 
@@ -1615,7 +1610,7 @@ void CRoomPlanner::FillRest(void)
 	{
 		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
 		{
-			if ((Get(x, y) == PC_Free) && ((Flood(x, y, PC_Free, PLAN_SEEN) & 0xffff) >= BIG_ROOM_LEAST))
+			if ((Get(x, y) == PC_Free) && (Flood(x, y, PC_Free, PLAN_SEEN) >= BIG_ROOM_LEAST))
 			{
 				Flood(x, y, PLAN_SEEN, AddRoom(GetBigRoom(), GetFirm()));
 			}
@@ -1817,50 +1812,40 @@ int32 CRoomPlanner::CountCells(uint16 uiCell)
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::KeepTogether(void)
 {
-	uint16	uiCell;
-	int32	iCells;
-	int32	iMost;
-	int32	iLeast;
-	int32	x;
-	int32	y;
+	SInt32Vec2	sBest;
+	uint16		uiCell;
+	uint8		uiKind;
+	int32		iCells;
+	int32		iMost;
+	int32		x;
+	int32		y;
 
 	for (uiCell = PC_Room; uiCell < PC_Room + masRooms.NumElements(); uiCell++)
 	{
+		//Each part of it's marked and the largest, or the first of those, is put back.
 		iMost = 0;
+		sBest.Init(0, 0);
 		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
 		{
 			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
 			{
 				if (Get(x, y) == uiCell)
 				{
-					iCells = Flood(x, y, uiCell, PLAN_ONE) & 0xffff;
-					iMost = Greater(iMost, iCells);
-					Flood(x, y, PLAN_ONE, (uint16)(PLAN_ONE - 1 - iCells));
+					iCells = Flood(x, y, uiCell, PLAN_ONE);
+					if (iCells > iMost)
+					{
+						iMost = iCells;
+						sBest.Init(x, y);
+					}
 				}
 			}
 		}
-		iLeast = ((masRooms.Get(uiCell - PC_Room)->uiKind == RK_Bedroom) || (masRooms.Get(uiCell - PC_Room)->uiKind == RK_Living)) ? 3 : 1;
-		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+		uiKind = masRooms.Get(uiCell - PC_Room)->uiKind;
+		if (iMost >= (((uiKind == RK_Bedroom) || (uiKind == RK_Living)) ? 3 : 1))
 		{
-			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
-			{
-				if ((iMost >= iLeast) && (Get(x, y) == PLAN_ONE - 1 - iMost))
-				{
-					Flood(x, y, (uint16)(PLAN_ONE - 1 - iMost), uiCell);
-					iMost = PLAN_SIDE * PLAN_SIDE;	//Only one of them if there are two as large.
-				}
-			}
+			Flood(sBest.x, sBest.y, PLAN_ONE, uiCell);
 		}
-		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
-		{
-			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
-			{
-				if ((Get(x, y) < PLAN_ONE) && (Get(x, y) >= PLAN_ONE - 1 - PLAN_SIDE * PLAN_SIDE))
-				{
-					Set(x, y, PC_Free);
-				}
-			}
-		}
+		ChangeAll(PLAN_ONE, PC_Free);
 	}
 }
 

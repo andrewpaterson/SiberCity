@@ -213,7 +213,7 @@ void CRoomPlanner::PlanShop(void)
 	{
 		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
 		{
-			iPart = (Get(x, y) == PC_Free) ? (Flood(x, y, PC_Free, PLAN_SEEN) & 0xffff) : 0;
+			iPart = (Get(x, y) == PC_Free) ? Flood(x, y, PC_Free, PLAN_SEEN) : 0;
 			if (iPart >= SHOP_BACK_LEAST)
 			{
 				uiRoom = AddRoom(((uiBack == CITY_NONE) && (psKind->uiBack != RK_None)) ? (ERoomKind)psKind->uiBack : RK_Stockroom, uiHome);
