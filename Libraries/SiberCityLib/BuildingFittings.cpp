@@ -959,45 +959,34 @@ void CBuildingFittings::HangGalleries(void)
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::HangFireEscape(ECitySide eSide)
 {
-	int32	iPlaces;
-	int32	iPass;
-	int32	iPlace;
-	int32	x;
-	int32	y;
+	CArrayTemplate<SInt32Vec2>	asPlaces;
+	SInt32Vec2					sPlace;
+	int32						x;
+	int32						y;
 
 	if (((mpsLot->eFront == eSide) && (mpsBuilding->eKind != BK_Court)) || (GetLotChance(CH_FireEscape + eSide) >= 75) || (mpsBuilding->eKind == BK_Capsules) || (mpsBuilding->eKind == BK_MachineHall))
 	{
 		return;
 	}
 
-	iPlaces = 0;
-	iPlace = 0;
-	for (iPass = 0; iPass < 2; iPass++)
+	asPlaces.Init();
+	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
 	{
-		for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 		{
-			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+			if ((mpcBuildings->GetStoreys(x, y) >= 2) && IsWallAbove(x, y, eSide))
 			{
-				if ((mpcBuildings->GetStoreys(x, y) < 2) || !IsWallAbove(x, y, eSide))
-				{
-					continue;
-				}
-				if (iPass == 0)
-				{
-					iPlaces++;
-				}
-				else if (iPlace == iPlaces * (30 + GetLotChance(CH_FireEscapePlace) % 40) / 100)
-				{
-					HangStoreys(x, y, eSide, PR_Max, PR_FireEscape);
-					return;
-				}
-				else
-				{
-					iPlace++;
-				}
+				sPlace.Init(x, y);
+				asPlaces.Add(&sPlace);
 			}
 		}
 	}
+	if (!asPlaces.IsEmpty())
+	{
+		sPlace = *asPlaces.Get(asPlaces.NumElements() * (30 + GetLotChance(CH_FireEscapePlace) % 40) / 100);
+		HangStoreys(sPlace.x, sPlace.y, eSide, PR_Max, PR_FireEscape);
+	}
+	asPlaces.Kill();
 }
 
 

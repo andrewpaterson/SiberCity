@@ -550,7 +550,7 @@ void CBuildingPlanner::PlaceCore(int32 iUnit)
 		for (x = sLow.x; x <= sHigh.x - UNIT_CORE; x++)
 		{
 			iFar = Absolute(x + UNIT_CORE / 2 - (sLow.x + sHigh.x) / 2) + Absolute(y + UNIT_CORE / 2 - (sLow.y + sHigh.y) / 2);
-			if (IsCoreClear(x, y, iUnit) && (iFar < iBest))
+			if ((iFar < iBest) && IsCoreClear(x, y, iUnit))
 			{
 				iBest = iFar;
 				sBest.Init(x, y);

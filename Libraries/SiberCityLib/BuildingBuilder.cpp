@@ -673,7 +673,9 @@ uint8 CBuildingBuilder::GetLook(int32 x, int32 y, SBuildingFeatures* psFeatures)
 void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 {
 	STurnedPattern		asLevels[CITY_LEVELS_MAX];
-	SBuildingFeatures	sFeatures;
+	SBuildingFeatures	asFeatures[CITY_LEVELS_MAX];
+	bool				abBuilt[CITY_LEVELS_MAX];	//Or it is only air.
+	SBuildingFeatures*	psFeatures;
 	SFinePattern		sPattern;
 	STurnedPattern*		psMade;
 	uint16				uiProp;
@@ -686,27 +688,30 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 	memset(asLevels, 0, iLevels * sizeof(STurnedPattern));
 	for (iLevel = 0; iLevel < iLevels; iLevel++)
 	{
-		if (!GetFeatures(x, y, iLevel, &sFeatures))
+		psFeatures = &asFeatures[iLevel];
+		abBuilt[iLevel] = GetFeatures(x, y, iLevel, psFeatures);
+		if (!abBuilt[iLevel])
 		{
-			continue;	//Air.
+			continue;
 		}
-		psMade = mcMade.FindOrAdd(&sFeatures, &bAdded);
+		psMade = mcMade.FindOrAdd(psFeatures, &bAdded);
 		if (bAdded)
 		{
-			MakeBuildingPattern(&sFeatures, &sPattern);
+			MakeBuildingPattern(psFeatures, &sPattern);
 			*psMade = mpcGrid->GetPatterns()->Add(&sPattern);
 		}
 		asLevels[iLevel] = *psMade;
-		asLevels[iLevel].uiLook = GetLook(x, y, &sFeatures);
+		asLevels[iLevel].uiLook = GetLook(x, y, psFeatures);
 	}
 	mpcGrid->SetColumn(x, y, asLevels, iLevels);
 	for (iLevel = 0; iLevel < iLevels; iLevel++)
 	{
-		if (GetFeatures(x, y, iLevel, &sFeatures) && GetBuildingProp(&sFeatures, &uiProp, &uiTurn) && !IsMotorwayPier(mpcLayout, x, y))
+		psFeatures = &asFeatures[iLevel];
+		if (abBuilt[iLevel] && GetBuildingProp(psFeatures, &uiProp, &uiTurn) && !IsMotorwayPier(mpcLayout, x, y))
 		{
 			PutThing(x, y, iLevel, uiProp, uiTurn);
 		}
-		else if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiUpper == 0) && (sFeatures.uiWalls == 0) && (sFeatures.uiThing == IT_None) && ((mpcRooms == NULL) || (mpcRooms->GetKind(x, y, iLevel / LEVELS_IN_STOREY) == RK_None)))
+		else if ((psFeatures->uiPart == BP_Storey) && (psFeatures->uiUpper == 0) && (psFeatures->uiWalls == 0) && (psFeatures->uiThing == IT_None) && ((mpcRooms == NULL) || (mpcRooms->GetKind(x, y, iLevel / LEVELS_IN_STOREY) == RK_None)))
 		{
 			PutLooseChair(x, y, iLevel);
 		}
@@ -1268,6 +1273,7 @@ uint8 CBuildingBuilder::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingF
 	uint8		uiSeen;
 	uint8		uiPiece;
 	int32		iColumn;
+	int32		iChance;
 	bool		bLit;
 
 	uiSeen = psFeatures->uiWalls & ~psFeatures->uiBlank & SEEN_SIDES;
@@ -1288,6 +1294,7 @@ uint8 CBuildingBuilder::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingF
 
 	psLot = mpcLayout->GetLotAt(x, y);
 	iColumn = (((uiSeen & (1 << CS_South)) != 0) ? x - psLot->cRect.GetLeft() : y - psLot->cRect.GetTop()) % sLayout.iBay;
+	iChance = GetChance(x, y, CH_LaidHatch + iStorey);
 	uiPiece = (((iColumn - sLayout.iFirst) & 1) != 0) ? sLayout.uiOther : sLayout.uiWindow;
 	if ((iStorey == GetStoreys(x, y) - 1) && (iStorey >= 2) && (sLayout.uiTop != WF_Dark))
 	{
@@ -1301,9 +1308,9 @@ uint8 CBuildingBuilder::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingF
 	{
 		uiPiece = sLayout.uiOdd;
 	}
-	else if (!bLit && (GetChance(x, y, CH_LaidHatch + iStorey) < 7))
+	else if (!bLit && (iChance < 7))
 	{
-		uiPiece = (GetChance(x, y, CH_LaidHatch + iStorey) < 3) ? WF_Hatch : WF_Boarded;
+		uiPiece = (iChance < 3) ? WF_Hatch : WF_Boarded;
 	}
 
 	switch (uiPiece)

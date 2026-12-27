@@ -18,7 +18,6 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include <stdlib.h>
 #include "BuildingCrossings.h"
 #include "CityChance.h"
 #include "PropPlacer.h"
@@ -145,7 +144,7 @@ bool CBuildingCrossings::PickAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 	sCrossing.uiSide = (uint8)GetSideOver(psRoad->bAlongX, true);
 	sCrossing.uiStorey = (uint8)iStorey;
 	if (!IsEnd(sCrossing.asEnds[0], iStorey) || !IsEnd(sCrossing.asEnds[1], iStorey) ||
-		(abs(GetGround(sCrossing.asEnds[0]) - GetGround(sCrossing.asEnds[1])) > ((uiProp == PR_Walkway) ? CROSSING_STEP : CROSSING_BRIDGE_STEP) * (iWide + 1)))
+		(Absolute(GetGround(sCrossing.asEnds[0]) - GetGround(sCrossing.asEnds[1])) > ((uiProp == PR_Walkway) ? CROSSING_STEP : CROSSING_BRIDGE_STEP) * (iWide + 1)))
 	{
 		return false;
 	}
