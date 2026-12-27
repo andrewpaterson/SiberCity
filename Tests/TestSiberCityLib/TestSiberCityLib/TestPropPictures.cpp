@@ -301,6 +301,49 @@ void TestPropsDrawn(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Each guide of those that are drawn together is what it is by itself.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPropGuidesTogether(void)
+{
+	CPropTable		cProps;
+	CPropPictures	cPictures;
+	CColourPicture	cAlone;
+	SPropPicture*	psPicture;
+	SInt32Vec2		sCorner;
+	size			ui;
+	int32			iWrong;
+	int32			i;
+
+	cProps.Init();
+	cPictures.Init(&cProps, NULL);
+	AssertTrue(cPictures.NumPictures() > PR_OtherColours);
+	cAlone.Init();
+	iWrong = 0;
+	for (ui = 0; ui < cPictures.NumPictures(); ui += 7)
+	{
+		psPicture = cPictures.Get(ui);
+		if ((psPicture->uiProp >= PR_OtherColours) && (psPicture->uiProp < PR_PoliceCarNose))
+		{
+			continue;	//They're coloured from another's.
+		}
+		DrawPropGuide(&cAlone, &sCorner, cProps.Get(psPicture->uiProp), psPicture->uiTurn, NULL);
+		iWrong += ((sCorner.x != psPicture->sCorner.x) || (sCorner.y != psPicture->sCorner.y)) ? 1 : 0;
+		iWrong += ((cAlone.GetWidth() != psPicture->cColours.GetWidth()) || (cAlone.GetHeight() != psPicture->cColours.GetHeight())) ? 1 : 0;
+		for (i = 0; (iWrong == 0) && (i < cAlone.GetWidth() * cAlone.GetHeight()); i++)
+		{
+			iWrong += (cAlone.Get(i % cAlone.GetWidth(), i / cAlone.GetWidth()) != psPicture->cColours.Get(i % cAlone.GetWidth(), i / cAlone.GetWidth())) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	cAlone.Kill();
+	cPictures.Kill();
+	cProps.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPropPictures(void)
@@ -314,6 +357,7 @@ void TestPropPictures(void)
 	AssertTrue(cFileUtil.TouchDir(TEST_PROP_PICTURES _FS_ "Props"));
 
 	TestPropGuides();
+	TestPropGuidesTogether();
 	TestPropSheets();
 	TestPropsDrawn();
 

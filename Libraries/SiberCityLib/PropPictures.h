@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PROP_PICTURES_H__
 #define __PROP_PICTURES_H__
+#include "PictureReader.h"
 #include "CityGrid.h"
 #include "Guide.h"
 
@@ -109,11 +110,14 @@ public:
 
 protected:
 	void				AddProp(uint16 uiProp);
+	void				DrawGuides(void);
+	static void			RunGuideJob(void* pvJob);
 	void				ColourProp(uint16 uiProp);
 	void				AddThing(uint16 uiProp, uint16 uiBehind, const char* szName);
 	int32				GetParts(size uiThing, uint8 uiTurn, SPropPicture** apsParts, SInt32Vec2* asPlaces);
-	void				LoadFinished(size uiThing);
-	void				LoadDriven(size uiThing);
+	void				LoadPainted(void);
+	void				CutFinished(CPictureReader* pcReader, size uiThing);
+	void				CutDriven(CPictureReader* pcReader, size uiThing);
 	void				DrawPieces(CDepthPicture* pcDest, size uiPicture, int32 iUp);
 	void				CutSheet(CColourPicture* pcSheet, SPropSheet* psSheet, size uiThing);
 	void				CutOut(CColourPicture* pcSheet, SPropPicture** apsParts, SInt32Vec2* asPlaces, int32 iParts);

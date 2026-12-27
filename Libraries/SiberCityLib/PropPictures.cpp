@@ -19,16 +19,28 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/NativeThread.h"
+#include "ThreadLib/WorkerThreadJobs.h"
 #include "PropPictures.h"
 #include "VehiclePictures.h"
 
 
 #define PROP_PARTS			2
+#define GUIDE_THREADS		8
 #define PROP_HASH_START		0x811c9dc5u		//32 bit FNV-1a's.
 #define PROP_HASH_PRIME		0x01000193u
 #define CUP_WIDTH			4				//Pixels: a mug on a desk.
 #define CUP_HEIGHT			5
 #define PIECE_FAR			10				//Pixels: further than anything's painted outside its guide.
+
+
+//A thread's share of the guides that are drawn at once.
+struct SGuideJob
+{
+	CPropPictures*	pcPictures;
+	size			uiFirst;	//Of those, and every uiEvery after it.
+	size			uiEvery;
+};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -174,16 +186,10 @@ void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 			AddThing(ui, PR_Max, mpcProps->Get(ui)->szName);
 		}
 	}
-	for (ui = 0; (szDirectory != NULL) && (ui < masThings.NumElements()); ui++)
+	DrawGuides();
+	if (szDirectory != NULL)
 	{
-		if (IsOwnVehicle(masThings.Get(ui)->uiProp))
-		{
-			LoadDriven(ui);
-		}
-		else
-		{
-			LoadFinished(ui);
-		}
+		LoadPainted();
 	}
 	for (ui = PR_OtherColours; ui < PR_PoliceCarNose; ui++)
 	{
@@ -220,7 +226,7 @@ void CPropPictures::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A picture for each of its turns that doesn't look like one before it,
-// and is ever seen.
+// and is ever seen.  None's drawn yet.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPropPictures::AddProp(uint16 uiProp)
@@ -262,8 +268,51 @@ void CPropPictures::AddProp(uint16 uiProp)
 			psPicture->uiTurn = uiTurn;
 			psPicture->bFinished = false;
 			psPicture->cColours.Init();
-			DrawPropGuide(&psPicture->cColours, &psPicture->sCorner, psShape, uiTurn, NULL);
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every picture's, on several threads: each is by itself, and only the props are looked at.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropPictures::DrawGuides(void)
+{
+	CWorkerThreadJobs	cJobs;
+	SGuideJob			asJobs[GUIDE_THREADS];
+	int32				iJobs;
+	int32				i;
+
+	iJobs = Greater(Lesser(NumHardwareThreads(), GUIDE_THREADS), 1);
+	cJobs.Init(iJobs);
+	for (i = 0; i < iJobs; i++)
+	{
+		asJobs[i].pcPictures = this;
+		asJobs[i].uiFirst = (size)i;
+		asJobs[i].uiEvery = (size)iJobs;
+		cJobs.Run(RunGuideJob, &asJobs[i]);
+	}
+	cJobs.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropPictures::RunGuideJob(void* pvJob)
+{
+	SGuideJob*		psJob;
+	SPropPicture*	psPicture;
+	size			ui;
+
+	psJob = (SGuideJob*)pvJob;
+	for (ui = psJob->uiFirst; ui < psJob->pcPictures->masPictures.NumElements(); ui += psJob->uiEvery)
+	{
+		psPicture = psJob->pcPictures->masPictures.Get(ui);
+		DrawPropGuide(&psPicture->cColours, &psPicture->sCorner, psJob->pcPictures->mpcProps->Get(psPicture->uiProp), psPicture->uiTurn, NULL);
 	}
 }
 
@@ -657,29 +706,65 @@ void CPropPictures::DrawSheet(CColourPicture* pcDest, size uiThing)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Replaces the guides of everything that's painted.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropPictures::LoadPainted(void)
+{
+	CPictureReader	cReader;	//In the things' order.
+	CChars			szFileName;
+	size			ui;
+
+	cReader.Init();
+	for (ui = 0; ui < masThings.NumElements(); ui++)
+	{
+		if (IsOwnVehicle(masThings.Get(ui)->uiProp))
+		{
+			GetPaintedFileName(&szFileName, mszDirectory.Text(), "Vehicles", masThings.Get(ui)->szName);
+		}
+		else
+		{
+			GetFileName(&szFileName, "Props", ui);
+		}
+		cReader.Add(szFileName.Text());
+		szFileName.Kill();
+	}
+	for (ui = 0; ui < masThings.NumElements(); ui++)
+	{
+		if (IsOwnVehicle(masThings.Get(ui)->uiProp))
+		{
+			CutDriven(&cReader, ui);
+		}
+		else
+		{
+			CutFinished(&cReader, ui);
+		}
+	}
+	cReader.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Replaces a thing's guides with its finished sheet, if there is one of
 // the right size.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPropPictures::LoadFinished(size uiThing)
+void CPropPictures::CutFinished(CPictureReader* pcReader, size uiThing)
 {
 	CFileUtil		cFileUtil;
-	CColourPicture	cSheet;
-	CChars			szFileName;
+	CColourPicture*	pcSheet;
 	SPropSheet		sSheet;
 
-	GetFileName(&szFileName, "Props", uiThing);
-	if (cFileUtil.Exists(szFileName.Text()))
+	if (cFileUtil.Exists(pcReader->GetFileName(uiThing)))
 	{
 		PlanSheet(&sSheet, uiThing);
-		cSheet.Init();
-		if (cSheet.LoadSized(szFileName.Text(), sSheet.sSize.x, sSheet.sSize.y, &mszProblems))
+		pcSheet = pcReader->GetSized(uiThing, sSheet.sSize.x, sSheet.sSize.y, &mszProblems);
+		if (pcSheet != NULL)
 		{
-			CutSheet(&cSheet, &sSheet, uiThing);
+			CutSheet(pcSheet, &sSheet, uiThing);
 		}
-		cSheet.Kill();
 	}
-	szFileName.Kill();
 }
 
 
@@ -689,12 +774,11 @@ void CPropPictures::LoadFinished(size uiThing)
 // roads are laid where a parked one's would be, and cut into its halves like any other's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPropPictures::LoadDriven(size uiThing)
+void CPropPictures::CutDriven(CPictureReader* pcReader, size uiThing)
 {
 	const SPropShape*	psShape;
-	CColourPicture		cDriven;
+	CColourPicture*		pcDriven;
 	CColourPicture		cSheet;
-	CChars				szFileName;
 	CInt32Rect			cBox;
 	SPropSheet			sSheet;
 	SInt32Vec3			sFine;
@@ -703,9 +787,8 @@ void CPropPictures::LoadDriven(size uiThing)
 	uint8				uiTurn;
 	int32				iTurn;
 
-	GetPaintedFileName(&szFileName, mszDirectory.Text(), "Vehicles", masThings.Get(uiThing)->szName);
-	cDriven.Init();
-	if (cDriven.LoadSized(szFileName.Text(), VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX))
+	pcDriven = pcReader->GetSized(uiThing, VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX, NULL);
+	if (pcDriven != NULL)
 	{
 		psShape = mpcProps->Get(masThings.Get(uiThing)->uiProp);
 		PlanSheet(&sSheet, uiThing);
@@ -719,13 +802,11 @@ void CPropPictures::LoadDriven(size uiThing)
 			sMiddle = GetFineScreenPlace(sFine);
 			sMiddle.Init(sMiddle.x + sSheet.asCorners[iTurn].x, sMiddle.y + sSheet.asCorners[iTurn].y);
 			GetSheetBox(&cBox, uiTurn * VEHICLE_HEADINGS_A_SIDE, VEHICLE_SHEET_ACROSS, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX);
-			cSheet.Draw(&cDriven, &cBox, sMiddle.x - VEHICLE_WHOLE_BOX_X, sMiddle.y - VEHICLE_WHOLE_BOX_Y);
+			cSheet.Draw(pcDriven, &cBox, sMiddle.x - VEHICLE_WHOLE_BOX_X, sMiddle.y - VEHICLE_WHOLE_BOX_Y);
 		}
 		CutSheet(&cSheet, &sSheet, uiThing);
 		cSheet.Kill();
 	}
-	cDriven.Kill();
-	szFileName.Kill();
 }
 
 
