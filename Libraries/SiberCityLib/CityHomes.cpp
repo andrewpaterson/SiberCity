@@ -54,6 +54,7 @@ void CCityHomes::Init(void)
 	mpcPaths = NULL;
 	masAreas.Init();
 	masSpots.Init();
+	mauiNextAlike.Init();
 	mauiTasks.Init();
 	mauiOffices.Init();
 	mauiServices.Init();
@@ -87,6 +88,7 @@ void CCityHomes::Kill(void)
 	mauiServices.Kill();
 	mauiOffices.Kill();
 	mauiTasks.Kill();
+	mauiNextAlike.Kill();
 	masSpots.Kill();
 	masAreas.Kill();
 }
@@ -167,6 +169,7 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	masFound.ReInit();
 	mauiFound.ReInit();
 
+	FindNextAlike();
 	mauiServices.AddNum(masSpots.NumElements());
 	for (ui = 0; ui < masSpots.NumElements(); ui++)
 	{
@@ -1419,7 +1422,46 @@ uint32 CCityHomes::FindSpot(uint16 uiArea, uint8 uiAt, uint32 uiAfter)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The first of an area's spots where something's done, or the next after uiAfter.
+// There are thousands of spots out of doors, and hungry people go through the few with a machine again and again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityHomes::FindNextAlike(void)
+{
+	CArrayTemplate<uint32>	auiLast;	//By task, the spot of the area that was found last.
+	SHomeArea*				psArea;
+	uint32*					puiLast;
+	uint32					uiNone;
+	uint32					uiSpot;
+	size					uiTask;
+	size					ui;
+
+	uiNone = HOME_SPOTS_NONE;
+	auiLast.Init();
+	mauiNextAlike.AddNum(masSpots.NumElements());
+	for (ui = 0; ui < masAreas.NumElements(); ui++)
+	{
+		psArea = masAreas.Get(ui);
+		auiLast.ReInit();
+		for (uiSpot = psArea->uiFirstSpot + psArea->uiSpots; uiSpot > psArea->uiFirstSpot; uiSpot--)
+		{
+			uiTask = masSpots.Get((size)uiSpot - 1)->uiTask;
+			uiTask = (uiTask == BEHAVIOUR_NONE) ? 0 : uiTask + 1;
+			while (auiLast.NumElements() <= uiTask)
+			{
+				auiLast.Add(&uiNone);
+			}
+			puiLast = auiLast.Get(uiTask);
+			*mauiNextAlike.Get((size)uiSpot - 1) = *puiLast;
+			*puiLast = uiSpot - 1;
+		}
+	}
+	auiLast.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first of an area's spots where something's done, or the next after uiAfter, which is one of them.
 //
 //////////////////////////////////////////////////////////////////////////
 uint32 CCityHomes::FindTaskSpot(uint16 uiArea, uint16 uiTask, uint32 uiAfter)
@@ -1430,6 +1472,10 @@ uint32 CCityHomes::FindTaskSpot(uint16 uiArea, uint16 uiTask, uint32 uiAfter)
 	if ((uiArea < mauiTasks.NumElements()) && (((*mauiTasks.Get(uiArea) >> (uiTask & 63)) & 1) == 0))
 	{
 		return HOME_SPOTS_NONE;
+	}
+	if ((uiAfter != HOME_SPOTS_NONE) && (uiAfter < mauiNextAlike.NumElements()))
+	{
+		return *mauiNextAlike.Get((size)uiAfter);
 	}
 	psArea = masAreas.Get(uiArea);
 	for (ui = (uiAfter == HOME_SPOTS_NONE) ? psArea->uiFirstSpot : uiAfter + 1; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)

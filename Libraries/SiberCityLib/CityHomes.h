@@ -83,6 +83,7 @@ protected:
 	CArrayTemplate<SRoomSpot>	masFound;		//Each room's, while they're made.
 	CArrayTemplate<uint32>		mauiFound;		//Where each room's start in it, and one more: where they end.
 	CArrayTemplate<uint32>		mauiOfferSpots;	//Which each offer is of.
+	CArrayTemplate<uint32>		mauiNextAlike;	//By spot, once they're made, the next of its area for the same task, or HOME_SPOTS_NONE.
 	CArrayTemplate<uint64>		mauiTasks;		//By area, once they're made, a bit for each task done in it, by its lowest six bits.
 	CArrayTemplate<uint8>		mauiServices;	//By spot, once they're made, the service that its task is of (GetServiceOf).
 	CArrayTemplate<uint8>		mauiWorkKinds;	//The same, what someone works as at it, or WORK_KIND_NONE.
@@ -133,6 +134,7 @@ protected:
 	void		MakeShared(uint16 uiLot);
 	void		MakeWork(uint16 uiLot, uint16 uiShared);
 	uint16		MakeStaff(uint16 uiLot, uint16 uiShared);
+	void		FindNextAlike(void);
 	uint8		FindWorkKindOf(uint32 uiSpot);
 	void		KeepMost(void);
 	void		AddArea(EHomeArea eArea, size uiLot, uint16 uiHome);
