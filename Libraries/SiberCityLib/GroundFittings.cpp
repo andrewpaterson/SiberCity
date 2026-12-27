@@ -185,22 +185,24 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 	int32		iRise;
 	int32		iShape;
 	int32		iSide;
-	int32		iCorner;
+	int32		i;
 	int32		iChance;
 	uint16		uiProp;
+	bool		bBank;
 
 	iHigh = 0;
 	iSide = 0;
-	for (iCorner = 0; iCorner < CS_Max; iCorner++)
+	for (i = 0; i < CS_Max; i++)
 	{
-		sStep = GetSideStep((ECitySide)iCorner);
-		aiRises[iCorner] = GetRise(x, y, x + sStep.x, y + sStep.y);
-		if (aiRises[iCorner] >= 2)
+		sStep = GetSideStep((ECitySide)i);
+		aiRises[i] = GetRise(x, y, x + sStep.x, y + sStep.y);
+		if (aiRises[i] >= 2)
 		{
 			iHigh++;
-			iSide = iCorner;
+			iSide = i;
 		}
 	}
+	bBank = iHigh == 1;
 	iShape = 0;
 	iRise = aiRises[iSide];
 	if (iHigh == 2)
@@ -209,34 +211,34 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 		iSide = (aiRises[GetSideAfter(iSide)] >= 2) ? GetSideAfter(iSide) : iSide;
 		iShape = 2;
 		iRise = Lesser(aiRises[iSide], aiRises[GetSideBefore(iSide)]);
-		iHigh = (iRise >= 2) ? 1 : 2;
+		bBank = iRise >= 2;
 	}
 	else if (iHigh > 2)
 	{
 		//A hole, which is filled to the lowest of what's round it.
-		for (iCorner = 0; iCorner < CS_Max; iCorner++)
+		for (i = 0; i < CS_Max; i++)
 		{
-			iRise = (aiRises[iCorner] >= 2) ? Lesser(iRise, aiRises[iCorner]) : iRise;
+			iRise = (aiRises[i] >= 2) ? Lesser(iRise, aiRises[i]) : iRise;
 		}
 		iShape = 3;
-		iHigh = 1;
+		bBank = true;
 	}
 	else if (iHigh == 0)
 	{
-		for (iCorner = 0; (iCorner < CS_Max) && (iHigh == 0); iCorner++)
+		for (i = 0; (i < CS_Max) && !bBank; i++)
 		{
-			sStep = GetSideStep((ECitySide)iCorner);
-			sNext = GetSideStep(GetSideBefore(iCorner));
+			sStep = GetSideStep((ECitySide)i);
+			sNext = GetSideStep(GetSideBefore(i));
 			iRise = GetRise(x, y, x + sStep.x + sNext.x, y + sStep.y + sNext.y);
 			if (iRise >= 2)
 			{
-				iHigh = 1;
-				iSide = iCorner;
+				bBank = true;
+				iSide = i;
 				iShape = 1;
 			}
 		}
 	}
-	if ((iHigh != 1) || !IsBare(x, y))
+	if (!bBank || !IsBare(x, y))
 	{
 		return;
 	}
@@ -426,7 +428,11 @@ void CGroundFittings::PutFootBridges(void)
 	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
 	{
 		psLot = mpcLayout->GetLots()->Get(ui);
-		bPut = (psLot->eUse != LU_Park) || (mpcOpen->GetParkPlan(ui) != PP_Pond);
+		if ((psLot->eUse != LU_Park) || (mpcOpen->GetParkPlan(ui) != PP_Pond))
+		{
+			continue;
+		}
+		bPut = false;
 		for (y = psLot->cRect.GetTop(); (y < psLot->cRect.GetBottom()) && !bPut; y++)
 		{
 			for (x = psLot->cRect.GetLeft(); (x < psLot->cRect.GetRight()) && !bPut; x++)
@@ -560,7 +566,7 @@ void CGroundFittings::PutLying(void)
 // something's on them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CGroundFittings::PutLine(int32 x, int32 y, SLayoutLot* psLot)
+bool CGroundFittings::PutTrack(int32 x, int32 y, SLayoutLot* psLot)
 {
 	ECityDistrict	eDistrict;
 	uint16			uiProp;
@@ -611,7 +617,7 @@ void CGroundFittings::PutLyingThing(int32 x, int32 y)
 	{
 		return;
 	}
-	if ((psLot != NULL) && PutLine(x, y, psLot))
+	if ((psLot != NULL) && PutTrack(x, y, psLot))
 	{
 		return;
 	}

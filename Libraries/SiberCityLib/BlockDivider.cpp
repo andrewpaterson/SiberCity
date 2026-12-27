@@ -109,6 +109,8 @@ void CBlockDivider::DivideByAlley(int32 iLength, int32 iDepth, bool bLowRoad, bo
 	int32	iSecond;
 	int32	iBend;
 	int32	iMove;
+	int32	iLow;
+	int32	iHigh;
 
 	iWidth = mpcRandom->Next(2, 3);
 	iFirst = (iDepth - iWidth) / 2 + mpcRandom->Next(-2, 2);
@@ -136,20 +138,12 @@ void CBlockDivider::DivideByAlley(int32 iLength, int32 iDepth, bool bLowRoad, bo
 	AddAlley(true, 0, iBend + iWidth, iFirst, iFirst + iWidth, false);
 	AddAlley(false, iBend, iBend + iWidth, Lesser(iFirst, iSecond) + iWidth, Greater(iFirst, iSecond), false);
 	AddAlley(true, iBend, iLength, iSecond, iSecond + iWidth, false);
-	if (iFirst < iSecond)
-	{
-		DivideStrip(0, iBend + iWidth, 0, iFirst, bLowRoad, true);
-		DivideStrip(iBend + iWidth, iLength, 0, iSecond, bLowRoad, true);
-		DivideStrip(0, iBend, iDepth, iFirst + iWidth, bHighRoad, true);
-		DivideStrip(iBend, iLength, iDepth, iSecond + iWidth, bHighRoad, true);
-	}
-	else
-	{
-		DivideStrip(0, iBend, 0, iFirst, bLowRoad, true);
-		DivideStrip(iBend, iLength, 0, iSecond, bLowRoad, true);
-		DivideStrip(0, iBend + iWidth, iDepth, iFirst + iWidth, bHighRoad, true);
-		DivideStrip(iBend + iWidth, iLength, iDepth, iSecond + iWidth, bHighRoad, true);
-	}
+	iLow = (iFirst < iSecond) ? iBend + iWidth : iBend;		//Where the strips on each side change depth.
+	iHigh = (iFirst < iSecond) ? iBend : iBend + iWidth;
+	DivideStrip(0, iLow, 0, iFirst, bLowRoad, true);
+	DivideStrip(iLow, iLength, 0, iSecond, bLowRoad, true);
+	DivideStrip(0, iHigh, iDepth, iFirst + iWidth, bHighRoad, true);
+	DivideStrip(iHigh, iLength, iDepth, iSecond + iWidth, bHighRoad, true);
 }
 
 
