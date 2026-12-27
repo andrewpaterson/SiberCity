@@ -78,6 +78,7 @@ public:
 	const char*			GetProblems(void);
 	const char*			GetThingProblems(void);
 	const char*			GetPaintingProblems(void);
+	CPersonPaintings*	GetPaintings(void);
 
 protected:
 	SPersonPicture*		Clear(void);

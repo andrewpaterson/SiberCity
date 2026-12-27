@@ -110,6 +110,7 @@ bool CStagePicture::IsStandingOut(void) { return mbStandsOut; }
 void CStagePicture::Restart(void) { msCamera.Init(0, 0); }
 Ptr<CImage> CStagePicture::MakeImage(void) { return mcPicture.MakeImage(LT_Transient); }
 const char* CStagePicture::GetProblems(void) { return mcPeople.GetProblems(); }
+CPersonPaintings* CStagePicture::GetPaintings(void) { return mcPeople.GetPaintings(); }
 
 
 //////////////////////////////////////////////////////////////////////////

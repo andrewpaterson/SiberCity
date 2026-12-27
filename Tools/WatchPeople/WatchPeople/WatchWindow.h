@@ -35,7 +35,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/WindowInputSource.h"
 #include "WindowLib/WindowTheme.h"
 #include "../../../SiberCity/SiberCity/AreaCanvasDraw.h"
+#include "PersonPieces.h"
 #include "PersonStage.h"
+#include "PiecesPanel.h"
 #include "StagePicture.h"
 
 
@@ -44,6 +46,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WATCH_ARGUMENT_WHO		"--who"			//Someone's number, which their looks come from.
 #define WATCH_ARGUMENT_AGE		"--age"			//EPersonAge.
 #define WATCH_ARGUMENT_WOMAN	"--woman"
+#define WATCH_ARGUMENT_TYPE		"--type"		//EBodyType, to be put together from these,
+#define WATCH_ARGUMENT_BUILD	"--build"		//EPersonBuild,
+#define WATCH_ARGUMENT_HEAD		"--head"		//each the name of one of gasPersonPaintings,
+#define WATCH_ARGUMENT_TOP		"--top"
+#define WATCH_ARGUMENT_LEGS		"--legs"
+#define WATCH_ARGUMENT_PACK		"--pack"		//or none.
 #define WATCH_ARGUMENT_SIDE		"--side"		//ECitySide.
 #define WATCH_ARGUMENT_SIZE		"--size"		//0 to WATCH_SIZES - 1.
 #define WATCH_ARGUMENT_STILL	"--still"		//The floor is, and they walk across it.
@@ -59,8 +67,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Somebody seen close up as they do one thing after another that people in the city do, on a floor of lines that shows
-//whether their feet stay where they're put.  What they do is chosen from the list, and the rest by the keys the window
-//says.
+//whether their feet stay where they're put.  What they do is chosen from the list, whose pieces they're put together from
+//on the panel, and the rest by the keys the window says.
 class CWatchWindow : public CObject
 {
 CONSTRUCTABLE(CWatchWindow);
@@ -72,6 +80,8 @@ protected:
 	Ptr<CFontColours>			mpFontColours;
 	Ptr<CWindowTheme>			mpTheme;
 	Ptr<CTreeContainer>			mpActs;
+	Ptr<CPiecesPanel>			mpPieces;
+	SPiecesChoice				msPieces;		//What the panel begins with.
 	Ptr<CCanvas>				mpCanvas;
 	Ptr<CAreaCanvasDraw>		mpDraw;
 	Ptr<CImage>					mpImage;		//The picture with its colours in the window's order.
@@ -108,11 +118,13 @@ public:
 	void	Tick(Ptr<CWindow> pWindow, int64 iMilliseconds);
 
 	void	ActSelected(void);
+	void	PieceChosen(void);
 	void	KeyDown(SComponentInputEvent* psEvent);
 
 protected:
 	void	ReadArguments(int argc, char* argv[]);
 	bool	ReadValue(const char* szArgument, const char* szValue);
+	bool	ReadPiece(const char* szArgument, const char* szValue);
 	void	AddComponents(void);
 	void	AddActs(void);
 	Ptr<CLabel>	MakeLabel(const char* szText, EThemeColour eColour);

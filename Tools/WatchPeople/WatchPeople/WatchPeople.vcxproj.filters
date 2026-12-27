@@ -18,6 +18,9 @@
     <ClCompile Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="PersonPieces.cpp">
+      <Filter>Source\Stage</Filter>
+    </ClCompile>
     <ClCompile Include="PersonStage.cpp">
       <Filter>Source\Stage</Filter>
     </ClCompile>
@@ -26,6 +29,9 @@
     </ClCompile>
     <ClCompile Include="StagePicture.cpp">
       <Filter>Source\Stage</Filter>
+    </ClCompile>
+    <ClCompile Include="PiecesPanel.cpp">
+      <Filter>Source\Window</Filter>
     </ClCompile>
     <ClCompile Include="WatchWindow.cpp">
       <Filter>Source\Window</Filter>
@@ -47,6 +53,9 @@
     <ClInclude Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.h">
       <Filter>Source\Window</Filter>
     </ClInclude>
+    <ClInclude Include="PersonPieces.h">
+      <Filter>Source\Stage</Filter>
+    </ClInclude>
     <ClInclude Include="PersonStage.h">
       <Filter>Source\Stage</Filter>
     </ClInclude>
@@ -55,6 +64,9 @@
     </ClInclude>
     <ClInclude Include="StagePicture.h">
       <Filter>Source\Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="PiecesPanel.h">
+      <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="WatchWindow.h">
       <Filter>Source\Window</Filter>

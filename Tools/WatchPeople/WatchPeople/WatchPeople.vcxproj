@@ -158,7 +158,9 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|GCC-x64'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.cpp" />
+    <ClCompile Include="PersonPieces.cpp" />
     <ClCompile Include="PersonStage.cpp" />
+    <ClCompile Include="PiecesPanel.cpp" />
     <ClCompile Include="StageActs.cpp" />
     <ClCompile Include="StagePicture.cpp" />
     <ClCompile Include="WatchWindow.cpp" />
@@ -166,7 +168,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.h" />
+    <ClInclude Include="PersonPieces.h" />
     <ClInclude Include="PersonStage.h" />
+    <ClInclude Include="PiecesPanel.h" />
     <ClInclude Include="StageActs.h" />
     <ClInclude Include="StagePicture.h" />
     <ClInclude Include="WatchWindow.h" />

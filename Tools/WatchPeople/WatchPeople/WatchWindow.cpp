@@ -48,9 +48,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WATCH_KEYS_TEXT			"Space: stop, and go on.   , and .: a tick back or forward.   - and =: slower, faster.   F: the floor moves, or they do.   Z: how near.   C: a floor of another colour than theirs.   R: from the beginning."
 #define WATCH_MORE_KEYS_TEXT	"T: turn.   N and B: the next person, or the one before.   A: age.   X: man or woman.   D: clothes.   [ and ]: how fast they walk."
 
-#define WATCH_WINDOW_WIDTH		1280
+#define WATCH_WINDOW_WIDTH		1628
 #define WATCH_WINDOW_HEIGHT		900
 #define WATCH_ACTS_WIDTH		320
+#define WATCH_PIECES_WIDTH		340
 #define WATCH_GAP				8
 #define WATCH_MOST_BEHIND		250		//Milliseconds.  Further than this it doesn't try to catch up.
 
@@ -71,6 +72,7 @@ void CWatchWindow::Init(void)
 
 	mcStage.Init();
 	mcPicture.Init(WATCH_PICTURES);
+	msPieces.Init();
 	muiAct = 0;
 	miSize = 1;
 	miSpeed = 0;
@@ -168,9 +170,48 @@ bool CWatchWindow::ReadValue(const char* szArgument, const char* szValue)
 	}
 	else
 	{
-		return false;
+		return ReadPiece(szArgument, szValue);
 	}
 	mcStage.SetPerson(&sPerson);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same, for what they're put together from.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWatchWindow::ReadPiece(const char* szArgument, const char* szValue)
+{
+	if (strcmp(szArgument, WATCH_ARGUMENT_TYPE) == 0)
+	{
+		msPieces.eType = (EBodyType)Greater(0, Lesser(atoi(szValue), BT_Max - 1));
+	}
+	else if (strcmp(szArgument, WATCH_ARGUMENT_BUILD) == 0)
+	{
+		msPieces.uiBuild = (uint8)Greater(0, Lesser(atoi(szValue), PB_Max - 1));
+	}
+	else if (strcmp(szArgument, WATCH_ARGUMENT_HEAD) == 0)
+	{
+		msPieces.auiPieces[PP_Head] = FindPiece(szValue);
+	}
+	else if (strcmp(szArgument, WATCH_ARGUMENT_TOP) == 0)
+	{
+		msPieces.auiPieces[PP_Top] = FindPiece(szValue);
+	}
+	else if (strcmp(szArgument, WATCH_ARGUMENT_LEGS) == 0)
+	{
+		msPieces.auiPieces[PP_Legs] = FindPiece(szValue);
+	}
+	else if (strcmp(szArgument, WATCH_ARGUMENT_PACK) == 0)
+	{
+		msPieces.auiPieces[PP_Pack] = FindPiece(szValue);
+	}
+	else
+	{
+		return false;
+	}
 	return true;
 }
 
@@ -202,6 +243,10 @@ bool CWatchWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pc
 		AddComponents();
 		SetSize(miSize);
 		AddActs();
+		if (msPieces.eType != BT_Any)
+		{
+			mpPieces->Choose(&msPieces);
+		}
 		while ((int32)mcStage.GetTick() < miStopTick)
 		{
 			mcStage.Tick();
@@ -229,7 +274,8 @@ bool CWatchWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pc
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What they can do is on the left, and they're on the right with what's to be said of them under them.
+// What they can do is on the left and whose pieces they have is on the right.  They're between them, with what's to be said
+// of them underneath.
 //
 //////////////////////////////////////////////////////////////////////////
 void CWatchWindow::AddComponents(void)
@@ -249,6 +295,11 @@ void CWatchWindow::AddComponents(void)
 	mpCanvas = OTMalloc<CCanvas>(mpWindow, mpDraw);
 	mpCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
 
+	mpPieces = OTMalloc<CPiecesPanel>(mpWindow, mpTheme, mpFontColours, mcPicture.GetPaintings());
+	mpPieces->GetChosenEvent()->Add(this, &CWatchWindow::PieceChosen);
+	mpPieces->SetDesiredSize(WATCH_PIECES_WIDTH, -1);
+	mpPieces->SetAlignment(CSH_Stretch, CSV_Stretch);
+
 	mpDoing = MakeLabel("", TC_BrightText);
 	mpWho = MakeLabel("", TC_Text);
 	mpNumbers = MakeLabel("", TC_Text);
@@ -256,14 +307,17 @@ void CWatchWindow::AddComponents(void)
 	pMain = OTMalloc<CGridContainer>(mpWindow);
 	pMain->SetInsets(WATCH_GAP, WATCH_GAP, WATCH_GAP, WATCH_GAP);
 	pMain->AddInputAction(IAF_AnyKeyDown, NULL, this, &CWatchWindow::KeyDown);  //Whichever of them has the focus.
+	pMain->SetCanGetFocus(true);  //A click on the picture or the words would leave nothing with it, and the keys going nowhere.
 	pMain->AddComponent(pScroll, 0, 0, 1, 1, 0, 1);
 	pMain->AddGap(1, 0, WATCH_GAP, 0);
 	pMain->AddComponent(mpCanvas, 2, 0, 1, 1, 1, 1);
-	pMain->AddComponent(mpDoing, 0, 1, 3, 1);
-	pMain->AddComponent(mpWho, 0, 2, 3, 1);
-	pMain->AddComponent(mpNumbers, 0, 3, 3, 1);
-	pMain->AddComponent(MakeLabel(WATCH_KEYS_TEXT, TC_Icon), 0, 4, 3, 1);
-	pMain->AddComponent(MakeLabel(WATCH_MORE_KEYS_TEXT, TC_Icon), 0, 5, 3, 1);
+	pMain->AddGap(3, 0, WATCH_GAP, 0);
+	pMain->AddComponent(mpPieces, 4, 0, 1, 1, 0, 1);
+	pMain->AddComponent(mpDoing, 0, 1, 5, 1);
+	pMain->AddComponent(mpWho, 0, 2, 5, 1);
+	pMain->AddComponent(mpNumbers, 0, 3, 5, 1);
+	pMain->AddComponent(MakeLabel(WATCH_KEYS_TEXT, TC_Icon), 0, 4, 5, 1);
+	pMain->AddComponent(MakeLabel(WATCH_MORE_KEYS_TEXT, TC_Icon), 0, 5, 5, 1);
 	mpWindow->SetContainer(pMain);
 }
 
@@ -332,6 +386,8 @@ void CWatchWindow::Class(void)
 	M_Pointer(mpFontColours);
 	M_Pointer(mpTheme);
 	M_Pointer(mpActs);
+	M_Pointer(mpPieces);
+	U_Data(SPiecesChoice, msPieces);
 	M_Pointer(mpCanvas);
 	M_Pointer(mpDraw);
 	M_Pointer(mpImage);
@@ -527,7 +583,8 @@ void CWatchWindow::ShowText(void)
 
 	sz.Clear();
 	sz.Append("Number ")->Append(psPerson->uiPerson)->Append(", ")->Append(gaszAges[psPerson->eAge])->Append((psPerson->eAge == AG_Child) ? "" : (psPerson->bWoman ? " woman" : " man"));
-	sz.Append(", in ")->Append(gaszDresses[mcStage.GetDressed()])->Append(", going ")->Append(gaszSides[mcStage.GetSide()])->Append(", at ")->Append(psPerson->iPace)->Append(" of a fine cell's 64 a tick");
+	sz.Append(", in ")->Append((psPerson->bGiven && (mcStage.GetDressed() == psPerson->eDress)) ? "what's been chosen for them" : gaszDresses[mcStage.GetDressed()])->Append(", going ")->Append(gaszSides[mcStage.GetSide()])->Append(", at ")->Append(psPerson->iPace)->Append(" of a fine cell's 64 a tick.   ");
+	AppendPieces(&sz, mcPicture.GetPaintings(), psShown->psWear);
 	mpWho->SetText(sz.Text());
 
 	sz.Clear();
@@ -563,6 +620,22 @@ void CWatchWindow::ActSelected(void)
 	muiAct = (size)iAct;
 	mcStage.SetAct(muiAct);
 	mcPicture.Restart();
+	Show();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They go on with what they were doing.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWatchWindow::PieceChosen(void)
+{
+	SStagePerson	sPerson;
+
+	sPerson = *mpPieces->GetChosen();
+	sPerson.iPace = mcStage.GetPerson()->iPace;
+	mcStage.SetPerson(&sPerson);
 	Show();
 }
 
@@ -642,7 +715,8 @@ bool CWatchWindow::Key(const char* szName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// False if it does nothing to who they are.
+// False if it does nothing to who they are.  The next person's the next on the panel's list, if there's one, and whoever's
+// changed in another way isn't from it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CWatchWindow::PersonKey(const char* szName)
@@ -650,26 +724,39 @@ bool CWatchWindow::PersonKey(const char* szName)
 	SStagePerson	sPerson;
 
 	sPerson = *mcStage.GetPerson();
+	if (mpPieces->IsChoosing() && ((StringCompare(szName, "N") == 0) || (StringCompare(szName, "B") == 0)))
+	{
+		mpPieces->Step((StringCompare(szName, "N") == 0) ? 1 : -1);
+		return true;
+	}
 	if (StringCompare(szName, "N") == 0)
 	{
 		sPerson.uiPerson++;
+		sPerson.bGiven = false;
 	}
 	else if (StringCompare(szName, "B") == 0)
 	{
 		sPerson.uiPerson -= (sPerson.uiPerson == 0) ? 0 : 1;
+		sPerson.bGiven = false;
 	}
 	else if (StringCompare(szName, "A") == 0)
 	{
 		sPerson.eAge = (EPersonAge)((sPerson.eAge + 1) % AG_Max);
+		sPerson.bGiven = false;
+		mpPieces->ChooseAnyone();
 	}
 	else if (StringCompare(szName, "X") == 0)
 	{
 		sPerson.bWoman = !sPerson.bWoman;
+		sPerson.bGiven = false;
+		mpPieces->ChooseAnyone();
 	}
 	else if (StringCompare(szName, "D") == 0)
 	{
 		sPerson.eDress = (EPersonDress)((sPerson.eDress + 1) % PDR_Num);
 		sPerson.eDress = (sPerson.eDress == PDR_Bare) ? PDR_Bed : sPerson.eDress;
+		sPerson.bGiven = false;
+		mpPieces->ChooseAnyone();
 	}
 	else if (StringCompare(szName, "[") == 0)
 	{

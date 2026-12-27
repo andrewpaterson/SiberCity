@@ -75,6 +75,7 @@ void CPersonStage::Init(void)
 	msPerson.bWoman = false;
 	msPerson.eDress = PDR_Street;
 	msPerson.iPace = (PACE_SLOWEST + PACE_FASTEST) / 2;
+	msPerson.bGiven = false;
 	muiSide = CS_East;
 	mcSeatSteps.Init();
 	msAct = GetStageAct(0);
@@ -153,6 +154,11 @@ SStageSeat* CPersonStage::GetSeat(void) { return mbSeat ? &msSeat : NULL; }
 void CPersonStage::Dress(EPersonDress eDress)
 {
 	meDressed = eDress;
+	if (msPerson.bGiven && (eDress == msPerson.eDress))
+	{
+		msWear = msPerson.sGiven;
+		return;
+	}
 	MakePersonWear(&msWear, msPerson.uiPerson, msPerson.eAge, msPerson.bWoman);
 	DressPerson(&msWear, msPerson.uiPerson, msPerson.eAge, (eDress == PDR_Bare) ? PDR_Wash : eDress);
 }

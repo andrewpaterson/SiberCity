@@ -59,6 +59,7 @@ public:
 	Ptr<CImage>			MakeImage(void);
 	void				CopyTo(Ptr<CImage> pImage);
 	const char*			GetProblems(void);
+	CPersonPaintings*	GetPaintings(void);
 
 protected:
 	void				ChooseBackground(const SPersonWear* psWear);

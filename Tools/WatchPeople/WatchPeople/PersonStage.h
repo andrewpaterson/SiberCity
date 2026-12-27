@@ -32,6 +32,8 @@ struct SStagePerson
 	bool		bWoman;
 	EPersonDress	eDress;
 	int32		iPace;		//WALK_UNITS a tick, when they walk.
+	bool		bGiven;		//They've sGiven on, and not what their number has for eDress.
+	SPersonWear	sGiven;
 };
 
 

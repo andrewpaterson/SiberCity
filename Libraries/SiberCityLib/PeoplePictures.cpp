@@ -100,6 +100,7 @@ void CPeoplePictures::Restart(void) { muiPictures = 0; }
 const char* CPeoplePictures::GetProblems(void) { return mcParts.GetProblems(); }
 const char* CPeoplePictures::GetThingProblems(void) { return mszProblems.Text(); }
 const char* CPeoplePictures::GetPaintingProblems(void) { return mcPaintings.GetProblems(); }
+CPersonPaintings* CPeoplePictures::GetPaintings(void) { return &mcPaintings; }
 
 
 //////////////////////////////////////////////////////////////////////////
