@@ -83,7 +83,7 @@ protected:
 	void		MakeTraffic(CCityMaker* pcCity);
 	void		MakeStations(CCityMaker* pcCity);
 	void		MakeLamps(CCityMaker* pcCity);
-	void		Spread(int32 iStep, size uiLine, size uiLines, size uiAlong);
+	void		Spread(size uiLines, size uiLineStep, size uiAlong, size uiStep);
 	void		SetPollution(void);
 	void		SetLandValue(void);
 };

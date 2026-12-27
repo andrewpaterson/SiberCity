@@ -24,30 +24,31 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LineBuilder.h"
 
 
-//A game cell is 3 square metres.  Where people live is for the rooms to say.
-const SLotPeople	gasLotPeople[] =
+//How many of the game cells of its floors, of 9 square metres, a use has for each who works there.  0: nobody does.  Where
+//people live is for the rooms to say.
+static const int32	gaiCellsEachJob[] =
 {
-	{0},		//Vacant.
-	{0},		//Park.
-	{0},		//Car park.
-	{6},		//Offices.
-	{20},	//Data hall.
-	{40},	//Hotel.
-	{12},	//Shops.
-	{0},		//Apartments.
-	{20},	//School.
-	{12},	//Clinic.
-	{10},	//Police.
-	{14},	//Factory.
-	{40},	//Warehouse.
-	{30},	//Power station.
-	{0},		//Yard.
-	{0},		//Canal.
-	{6},		//Railway arch.
-	{0},		//Under the motorway.
-	{0},		//Slip road.
+	0,	//Vacant.
+	0,	//Park.
+	0,	//Car park.
+	6,	//Offices.
+	20,	//Data hall.
+	40,	//Hotel.
+	12,	//Shops.
+	0,	//Apartments.
+	20,	//School.
+	12,	//Clinic.
+	10,	//Police.
+	14,	//Factory.
+	40,	//Warehouse.
+	30,	//Power station.
+	0,	//Yard.
+	0,	//Canal.
+	6,	//Railway arch.
+	0,	//Under the motorway.
+	0,	//Slip road.
 };
-static_assert(NUM_ROWS(gasLotPeople) == LU_Max, "A row for each use.");
+static_assert(NUM_ROWS(gaiCellsEachJob) == LU_Max, "A row for each use.");
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -56,6 +57,7 @@ static_assert(NUM_ROWS(gasLotPeople) == LU_Max, "A row for each use.");
 //////////////////////////////////////////////////////////////////////////
 void CCityRecords::Init(void)
 {
+	miRegionsAcross = 0;
 	msLayerSize.Init(0, 0);
 	muiLayerBytes = 0;
 	masLots.Init();
@@ -98,6 +100,7 @@ void CCityRecords::Make(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CG
 	MakeRegionLots(pcLayout);
 	MakeLines(pcLayout);
 
+	miRegionsAcross = pcLayout->GetWidth() >> REGION_SHIFT;
 	msLayerSize.Init(pcLayout->GetWidth() >> LAYER_SHIFT, pcLayout->GetDepth() >> LAYER_SHIFT);
 	muiLayerBytes = (size)GetLayerSectors((uint16)pcLayout->GetWidth(), (uint16)pcLayout->GetDepth()) * CITY_SECTOR_BYTES;
 	mauiLayers.AddNum(CITY_LAYERS * muiLayerBytes);
@@ -127,9 +130,9 @@ void CCityRecords::MakeServices(void)
 			continue;
 		}
 		psLot->uiServices = CITY_SERVICE_POWER | CITY_SERVICE_WATER | CITY_SERVICE_DATA;
-		for (y = psLot->uiY; y < psLot->uiY + psLot->uiDepth; y++)
+		for (y = psLot->uiY & ~(LAYER_CELLS - 1); y < psLot->uiY + psLot->uiDepth; y += LAYER_CELLS)
 		{
-			for (x = psLot->uiX; x < psLot->uiX + psLot->uiWidth; x++)
+			for (x = psLot->uiX & ~(LAYER_CELLS - 1); x < psLot->uiX + psLot->uiWidth; x += LAYER_CELLS)
 			{
 				SetLayer(CITY_LAYER_POWER, x, y, 255);
 				SetLayer(CITY_LAYER_WATER, x, y, 255);
@@ -183,17 +186,24 @@ void CCityRecords::MakeLines(CCityLayout* pcLayout)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// For so many game cells of floor.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountJobs(int32 iUse, int32 iCells) { return (gaiCellsEachJob[iUse] > 0) ? iCells / gaiCellsEachJob[iUse] : 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityRecords::MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CRoadGraph* pcRoads)
 {
-	const SLotPeople*	psPeople;
-	SLayoutLot*			psLot;
-	SCityLot*			psDest;
-	SInt32Vec2			sStep;
-	int32				iFloor;
-	int32				x;
-	int32				y;
+	SLayoutLot*	psLot;
+	SCityLot*	psDest;
+	SInt32Vec2	sStep;
+	int32		iFloor;
+	int32		x;
+	int32		y;
 
 	psLot = pcLayout->GetLots()->Get(uiLot);
 	psDest = masLots.Get(uiLot);
@@ -224,9 +234,8 @@ void CCityRecords::MakeLot(size uiLot, CCityLayout* pcLayout, CBuildingBuilder* 
 			iFloor += pcBuildings->GetFloors(x, y);
 		}
 	}
-	psPeople = &gasLotPeople[psLot->eUse];
 	psDest->uiHomes = (uint16)pcBuildings->GetRooms()->CountPeople(uiLot);
-	psDest->uiJobs = (uint16)((psPeople->iCellsEachJob > 0) ? iFloor / psPeople->iCellsEachJob : 0);
+	psDest->uiJobs = (uint16)CountJobs(psLot->eUse, iFloor);
 }
 
 
@@ -274,16 +283,15 @@ void CCityRecords::MakeRegionLots(CCityLayout* pcLayout)
 //////////////////////////////////////////////////////////////////////////
 void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings)
 {
-	const SLotPeople*	psPeople;
-	CCityRooms*			pcRooms;
-	SCityRoom*			psRoom;
-	uint16				uiLot;
-	size				uiHome;
-	int32				iJobs;		//In 256ths.
-	int32				iX;
-	int32				iY;
-	int32				x;
-	int32				y;
+	CCityRooms*	pcRooms;
+	SCityRoom*	psRoom;
+	uint16		uiLot;
+	size		uiHome;
+	int32		iJobs;		//In 256ths.
+	int32		iX;
+	int32		iY;
+	int32		x;
+	int32		y;
 
 	for (iY = 0; iY < msLayerSize.y; iY++)
 	{
@@ -297,8 +305,7 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 					uiLot = pcLayout->GetCell(x, y)->uiLot;
 					if (uiLot != CITY_NONE)
 					{
-						psPeople = &gasLotPeople[pcLayout->GetLots()->Get(uiLot)->eUse];
-						iJobs += (psPeople->iCellsEachJob > 0) ? pcBuildings->GetFloors(x, y) * 256 / psPeople->iCellsEachJob : 0;
+						iJobs += CountJobs(pcLayout->GetLots()->Get(uiLot)->eUse, pcBuildings->GetFloors(x, y) * 256);
 					}
 				}
 			}
@@ -339,7 +346,7 @@ uint16 CCityRecords::FindLot(int32 x, int32 y)
 {
 	size	uiRegion;
 
-	uiRegion = (size)(y >> REGION_SHIFT) * ((msLayerSize.x << LAYER_SHIFT) >> REGION_SHIFT) + (x >> REGION_SHIFT);
+	uiRegion = (size)(y >> REGION_SHIFT) * miRegionsAcross + (x >> REGION_SHIFT);
 	return FindCityLot(masLots.GetData(), mauiRegionLots.Get(uiRegion), mauiLotNumbers.GetData(), (uint16)x, (uint16)y);
 }
 

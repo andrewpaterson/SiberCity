@@ -98,6 +98,7 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 	uint16			uiOther;
 	int32			iOthers;
 	int32			iNamed;
+	int32			i;
 	size			uiStart;
 
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
@@ -115,24 +116,24 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 	{
 		pszDest->Append(", with ");
 		uiOther = psHousehold->uiFirst;
-		for (iOthers = 0; iOthers < iNamed; uiOther++)
+		for (i = 0; i < iNamed; uiOther++)
 		{
 			if (uiOther == uiWho)
 			{
 				continue;
 			}
-			AppendListed(pszDest, "", iOthers, (iNamed < psHousehold->uiPeople - 1) ? iNamed + 1 : iNamed);
+			AppendListed(pszDest, "", i, (iNamed < iOthers) ? iNamed + 1 : iNamed);
 			pcPeople->AppendName(pszDest, uiOther, pasLinks);
 			psTie = pcPeople->GetTies()->Find(uiWho, uiOther);
 			if (psTie != NULL)
 			{
 				pszDest->Append(" (")->Append(gaszPersonTies[psTie->uiKind])->Append(")");
 			}
-			iOthers++;
+			i++;
 		}
-		if (iNamed < psHousehold->uiPeople - 1)
+		if (iNamed < iOthers)
 		{
-			pszDest->Append(" and ")->Append(psHousehold->uiPeople - 1 - iNamed)->Append(" more");
+			pszDest->Append(" and ")->Append(iOthers - iNamed)->Append(" more");
 		}
 	}
 	pszDest->Append((psHousehold->uiPeople > 1) ? "; between them " : "; ")->Append(psHousehold->iMoney)->Append(" in money");

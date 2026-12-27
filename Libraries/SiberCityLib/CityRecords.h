@@ -26,18 +26,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "RoadGraph.h"
 
 
-//How many of the game cells of its floors a use has for each person who lives there, and who works there.  0: nobody.
-struct SLotPeople
-{
-	int32	iCellsEachJob;
-};
-
-
 //What a simulation of the city starts from, as the file has it: a record of each lot, which lots are in each region, and
 //the layers.  The generator fills in what follows from the buildings; the rest is 0, for the simulation to write.
 class CCityRecords
 {
 protected:
+	int32					miRegionsAcross;
 	SInt32Vec2				msLayerSize;
 	size					muiLayerBytes;
 	CArrayTemplate<SCityLot>	masLots;		//By the layout's numbers.
@@ -75,9 +69,6 @@ protected:
 	void		MakeLines(CCityLayout* pcLayout);
 	void		MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings);
 };
-
-
-extern const SLotPeople	gasLotPeople[];
 
 
 #endif // __CITY_RECORDS_H__

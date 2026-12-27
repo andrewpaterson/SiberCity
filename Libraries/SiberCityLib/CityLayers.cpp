@@ -36,7 +36,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CRIME_NEAR			3		//In the squares around where it happened it's one part in this of what it is there.
 #define CRIME_FADES			64		//One part in this goes each hour: half of it in two days.
 #define POLLUTION_TRAFFIC	3		//One part in this of a square's traffic is as bad as so much from works.
-#define POLLUTION_REACH		2		//Squares each way that it's spread over, twice.
+#define POLLUTION_REACH		2		//Squares each way that it's spread over,
+#define POLLUTION_TIMES		2		//and how many times.
+#define POLLUTION_PARTS		64		//Of one, while it's being spread.
 #define POLLUTION_HOW		3		//Times what's left once it's spread.
 #define STATION_NEAR		14		//Squares that a station's worth something for,
 #define STATION_WORTH		70		//and how much beside it.
@@ -231,13 +233,32 @@ size CCityLayers::GetSquare(SInt32Vec2 sCell)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How bad the air is from a use's lots.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetWorksHow(int32 iUse)
+{
+	size	ui;
+
+	for (ui = 0; ui < NUM_ROWS(gasLotWorks); ui++)
+	{
+		if (gasLotWorks[ui].uiUse == iUse)
+		{
+			return gasLotWorks[ui].uiHow;
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityLayers::MakeWorks(CCityMaker* pcCity)
 {
 	CArrayTemplate<uint32>	auiHow;
 	uint16					uiLot;
-	size					uiUse;
 	size					ui;
 	int32					x;
 	int32					y;
@@ -250,12 +271,9 @@ void CCityLayers::MakeWorks(CCityMaker* pcCity)
 		for (x = 0; x < pcCity->mcLayout.GetWidth(); x++)
 		{
 			uiLot = pcCity->mcLayout.GetCell(x, y)->uiLot;
-			for (uiUse = 0; (uiLot != CITY_NONE) && (uiUse < NUM_ROWS(gasLotWorks)); uiUse++)
+			if (uiLot != CITY_NONE)
 			{
-				if (pcCity->mcLayout.GetLots()->Get(uiLot)->eUse == gasLotWorks[uiUse].uiUse)
-				{
-					*auiHow.Get(GetSquare(SInt32Vec2(x, y))) += gasLotWorks[uiUse].uiHow;
-				}
+				*auiHow.Get(GetSquare(SInt32Vec2(x, y))) += GetWorksHow(pcCity->mcLayout.GetLots()->Get(uiLot)->eUse);
 			}
 		}
 	}
@@ -395,16 +413,18 @@ void CCityLayers::AddVehicle(SInt32Vec2 sCell)
 //////////////////////////////////////////////////////////////////////////
 void CCityLayers::AddPerson(SInt32Vec2 sCell, bool bPolice)
 {
-	uint16*	puiPassing;
-	uint8*	puiOut;
+	size	uiSquare;
 	int32	iX;
 	int32	iY;
 
-	puiPassing = mauiPassing.Get(GetSquare(sCell));
-	AddUpTo(puiPassing, PASSING_PERSON);
-	puiOut = mauiOut.Get(GetSquare(sCell));
-	AddUpTo(puiOut, 1);
-	for (iY = -LAYER_CELLS; bPolice && (iY <= LAYER_CELLS); iY += LAYER_CELLS)
+	uiSquare = GetSquare(sCell);
+	AddUpTo(mauiPassing.Get(uiSquare), PASSING_PERSON);
+	AddUpTo(mauiOut.Get(uiSquare), 1);
+	if (!bPolice)
+	{
+		return;
+	}
+	for (iY = -LAYER_CELLS; iY <= LAYER_CELLS; iY += LAYER_CELLS)
 	{
 		for (iX = -LAYER_CELLS; iX <= LAYER_CELLS; iX += LAYER_CELLS)
 		{
@@ -471,10 +491,11 @@ void CCityLayers::PassHour(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Each of a line of squares gets the mean of those near it along the line, POLLUTION_REACH each way.  Beyond the city's
-// edge it's as it is at it.
+// edge it's as it is at it.  There are uiLines lines of uiAlong squares: uiLineStep is from one line's first to the next's, and
+// uiStep from a square to the next in its line.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityLayers::Spread(int32 iStep, size uiLine, size uiLines, size uiAlong)
+void CCityLayers::Spread(size uiLines, size uiLineStep, size uiAlong, size uiStep)
 {
 	size	uiFirst;
 	size	uiAt;
@@ -484,10 +505,10 @@ void CCityLayers::Spread(int32 iStep, size uiLine, size uiLines, size uiAlong)
 
 	for (ui = 0; ui < uiLines; ui++)
 	{
-		uiFirst = ui * uiLine;
+		uiFirst = ui * uiLineStep;
 		for (uiAt = 0; uiAt < uiAlong; uiAt++)
 		{
-			*mauiLine.Get(uiAt) = *mauiSpread.Get(uiFirst + uiAt * iStep);
+			*mauiLine.Get(uiAt) = *mauiSpread.Get(uiFirst + uiAt * uiStep);
 		}
 		for (uiAt = 0; uiAt < uiAlong; uiAt++)
 		{
@@ -496,7 +517,7 @@ void CCityLayers::Spread(int32 iStep, size uiLine, size uiLines, size uiAlong)
 			{
 				iSum += *mauiLine.Get(Lesser(Greater((int32)uiAt + i, 0), (int32)uiAlong - 1));
 			}
-			*mauiSpread.Get(uiFirst + uiAt * iStep) = (uint16)(iSum / (2 * POLLUTION_REACH + 1));
+			*mauiSpread.Get(uiFirst + uiAt * uiStep) = (uint16)(iSum / (2 * POLLUTION_REACH + 1));
 		}
 	}
 }
@@ -514,16 +535,16 @@ void CCityLayers::SetPollution(void)
 
 	for (ui = 0; ui < mauiSpread.NumElements(); ui++)
 	{
-		*mauiSpread.Get(ui) = (uint16)((*mauiWorks.Get(ui) + *mauiTraffic.Get(ui) / POLLUTION_TRAFFIC) * 64);
+		*mauiSpread.Get(ui) = (uint16)((*mauiWorks.Get(ui) + *mauiTraffic.Get(ui) / POLLUTION_TRAFFIC) * POLLUTION_PARTS);
 	}
-	for (i = 0; i < 2; i++)
+	for (i = 0; i < POLLUTION_TIMES; i++)
 	{
-		Spread(1, msSize.x, msSize.y, msSize.x);
-		Spread(msSize.x, 1, msSize.x, msSize.y);
+		Spread(msSize.y, msSize.x, msSize.x, 1);
+		Spread(msSize.x, 1, msSize.y, msSize.x);
 	}
 	for (ui = 0; ui < mauiSpread.NumElements(); ui++)
 	{
-		*mauiPollution.Get(ui) = (uint8)Lesser(*mauiSpread.Get(ui) * POLLUTION_HOW / 64, 255);
+		*mauiPollution.Get(ui) = (uint8)Lesser(*mauiSpread.Get(ui) * POLLUTION_HOW / POLLUTION_PARTS, 255);
 	}
 }
 
