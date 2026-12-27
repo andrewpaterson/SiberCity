@@ -41,6 +41,7 @@
     <ClCompile Include="CityChance.cpp" />
     <ClCompile Include="CityFile.cpp" />
     <ClCompile Include="CityFormat.cpp" />
+    <ClCompile Include="CityFounding.cpp" />
     <ClCompile Include="CityGrid.cpp" />
     <ClCompile Include="CityHomes.cpp" />
     <ClCompile Include="CityLayers.cpp" />
@@ -167,6 +168,7 @@
     <ClInclude Include="CityChance.h" />
     <ClInclude Include="CityFile.h" />
     <ClInclude Include="CityFormat.h" />
+    <ClInclude Include="CityFounding.h" />
     <ClInclude Include="CityGrid.h" />
     <ClInclude Include="CityHomes.h" />
     <ClInclude Include="CityLayers.h" />

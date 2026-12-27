@@ -1,0 +1,964 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/HashOf.h"
+#include "BaseLib/IntegerHelper.h"
+#include "HomeTables.h"
+#include "PersonClothes.h"
+#include "ShopTables.h"
+#include "CityFounding.h"
+
+
+#define RUN_UP_MINUTES			75		//Of everyone's day before it's first seen.
+#define FIRST_DAY				7		//A Monday.  The week's rent is paid on it.
+#define WAGE_AMISS				2		//How much further off work seems for each of a day's wage that it's out by, in eighths of a game cell.
+#define SHOPS_FIRST				4		//How many times nearer a shop with nobody in it seems than it is.
+#define WAGE_LEAST				60		//Where a lot isn't gone into and has a post that nobody has.
+#define WAGE_MOST				130
+#define POSTS_TO_VACANCY		25		//How many there are to each that nobody has, to begin with.
+#define WAY_MINUTES_MOST		180		//From door to door, to work, for those who have some to begin with.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everyone that pcPlan has, on a Monday at uiMinute, each where they'd be.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::Make(CCityBehaviour* pcPeople, CPeoplePlan* pcPlan, uint16 uiMinute)
+{
+	mpcPeople = pcPeople;
+	msParts = *pcPeople->GetParts();
+	AddDwellings();
+	AddPeople(pcPlan);
+	AddPosts(pcPlan);
+	AddTies(pcPlan);
+	AddBelongings();
+	Begin(uiMinute);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kind, the rent and the holders of each home, whose number is that of its area.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddDwellings(void)
+{
+	const SHomeTerms*	psTerms;
+	SHomeHolders		sHolders;
+	SDwelling*			psDwelling;
+	SHomeArea*			psArea;
+	SOffer*				psOffer;
+	SRoomSpot*			psSpot;
+	uint32				uiSpot;
+	uint32				uiOffer;
+	uint16				ui;
+
+	for (uiOffer = 0; uiOffer < mpcPeople->mpOffers->NumOffers(); uiOffer++)
+	{
+		psOffer = mpcPeople->mpOffers->Get(uiOffer);
+		if ((psOffer->uiTask == PTA_GoToBed) || (psOffer->uiTask == PTA_PlayOnFloor))
+		{
+			psOffer->uiRole = HOME_NOBODYS;		//Until there's somebody to sleep there, or a child to play.
+		}
+	}
+	for (ui = 0; ui < msParts.pcHomes->NumDwellings(); ui++)
+	{
+		psArea = mpcPeople->GetArea(ui);
+		psTerms = &gasHomeTerms[psArea->uiKind];
+		psDwelling = mpcPeople->mpHouseholds->GetDwelling(ui);
+		psDwelling->uiRung = psTerms->uiRung;
+		psDwelling->uiBeds = (uint8)(psArea->uiBeds + psArea->uiCots);
+		sHolders.uiLarder = ITEM_NONE;
+		sHolders.uiBin = ITEM_NONE;
+		uiSpot = msParts.pcHomes->FindTaskSpot(ui, PTA_EatAtHome);
+		if (uiSpot != HOME_SPOTS_NONE)
+		{
+			psSpot = mpcPeople->GetSpot(uiSpot);
+			sHolders.uiLarder = mpcPeople->mpItems->AddHolder(psSpot->sPlace, HOLDER_LARDER, LARDER_ROOM);
+			sHolders.uiBin = mpcPeople->mpItems->AddHolder(psSpot->sPlace, HOLDER_BIN, BIN_FULL + 3);
+			psOffer = mpcPeople->mpOffers->Get(psSpot->uiOffer);
+			psOffer->uiHolder = sHolders.uiLarder;
+			psOffer->uiItemKind = PIT_Food;
+		}
+		mpcPeople->masHolders.Add(&sHolders);
+	}
+	mpcPeople->SetRents();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
+{
+	SPlannedHousehold*	psHousehold;
+	SPlannedPerson*		psPlanned;
+	SCreature*			psCreature;
+	SPersonWear			sWear;
+	uint32				uiNone;
+	uint16				uiWho;
+	size				ui;
+	uint8				uiMember;
+
+	uiNone = HOME_SPOTS_NONE;
+	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
+	{
+		psHousehold = pcPlan->GetHousehold(ui);
+		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		{
+			uiWho = (uint16)(psHousehold->uiFirst + uiMember);
+			psPlanned = pcPlan->GetPerson(uiWho);
+			psCreature = mpcPeople->GetCreature(uiWho);
+			psCreature->uiAge = psPlanned->uiAge;
+			psCreature->uiBorn = (uint16)(psPlanned->uiYears * 365 + mpcPeople->Random(0, 364));
+			mpcPeople->MakePersonality(uiWho, ((uiMember > 0) && !psHousehold->bFlatmates) ? psHousehold->uiFirst : (uint16)BEHAVIOUR_NONE);
+			mpcPeople->MakeNature(uiWho);
+			mpcPeople->GetPerson(uiWho)->uiColour = (uint8)mpcPeople->Random(0, PERSON_LIGHTS - 1);
+			MakePersonWear(&sWear, HashMix32(mpcPeople->muiSeed * 7919 + uiWho), GetAgeOfWear(psPlanned->uiAge), psPlanned->bWoman);
+			sWear.uiLight = mpcPeople->GetPerson(uiWho)->uiColour;
+			mpcPeople->masLooks.Add(&sWear);
+			mpcPeople->mauiBeds.Add(&uiNone);
+		}
+		mpcPeople->AddHousehold(psHousehold->uiDwelling, psHousehold->uiFirst, psHousehold->uiPeople, psHousehold->iMoney);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From one to another, if there's room for it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason)
+{
+	if ((uiWho != uiOther) && (uiOther < mpcPeople->NumWhos()) && (mpcPeople->GetCreature(uiOther)->uiAge != CAG_Baby || (uiKind == CTI_Family)) && (mpcPeople->mpTies->Find(uiWho, uiOther) == NULL))
+	{
+		mpcPeople->mpTies->Add(uiWho, uiOther, uiKind, (int8)mpcPeople->Random(iLeast, iMost), uiReason, mpcPeople->muiDay);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody whose number's no more than iFar from theirs, and so who lives not far away, however few there are.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityFounding::GetNearInNumber(uint16 uiWho, int16 iFar)
+{
+	int32	iOther;
+
+	iOther = ((int32)uiWho + mpcPeople->Random((int16)-iFar, iFar)) % (int32)mpcPeople->NumWhos();
+	return (uint16)((iOther < 0) ? iOther + mpcPeople->NumWhos() : iOther);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Before the rest of the family: there's only room for so many, and whoever has no tie to a baby doesn't see to it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddTiesToBabies(SPlannedHousehold* psHousehold, uint16 uiWho)
+{
+	uint16	uiOther;
+	uint8	ui;
+
+	for (ui = 0; ui < psHousehold->uiPeople; ui++)
+	{
+		uiOther = (uint16)(psHousehold->uiFirst + ui);
+		if (!psHousehold->bFlatmates && (mpcPeople->GetCreature(uiOther)->uiAge == CAG_Baby))
+		{
+			AddTie(uiWho, uiOther, CTI_Family, 35, 85, CTR_TimeTogether);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those they live with, some who live near and some who don't, and now and then somebody they can't abide.  Neither need
+// feel what the other does.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddTies(CPeoplePlan* pcPlan)
+{
+	SPlannedHousehold*	psHousehold;
+	SPlannedHousehold*	psNext;
+	uint16				uiWho;
+	uint16				uiOther;
+	size				ui;
+	int16				iFriends;
+	uint8				uiOne;
+	uint8				uiTwo;
+
+	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
+	{
+		psHousehold = pcPlan->GetHousehold(ui);
+		for (uiOne = 0; uiOne < psHousehold->uiPeople; uiOne++)
+		{
+			uiWho = (uint16)(psHousehold->uiFirst + uiOne);
+			AddTiesToBabies(psHousehold, uiWho);
+			for (uiTwo = 0; uiTwo < psHousehold->uiPeople; uiTwo++)
+			{
+				uiOther = (uint16)(psHousehold->uiFirst + uiTwo);
+				if (psHousehold->bFlatmates)
+				{
+					AddTie(uiWho, uiOther, PTI_Flatmate, -10, 45, CTR_TimeTogether);
+				}
+				else
+				{
+					AddTie(uiWho, uiOther, (uint8)((psHousehold->bPartners && (uiOne + uiTwo == 1)) ? CTI_Partner : CTI_Family), 35, 85, CTR_TimeTogether);
+				}
+			}
+		}
+	}
+	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
+	{
+		psHousehold = pcPlan->GetHousehold(ui);
+		uiWho = psHousehold->uiFirst;
+		if (ui + 1 < pcPlan->NumHouseholds())
+		{
+			psNext = pcPlan->GetHousehold(ui + 1);
+			if (mpcPeople->GetArea(psNext->uiDwelling)->uiLot == mpcPeople->GetArea(psHousehold->uiDwelling)->uiLot)
+			{
+				AddTie(uiWho, psNext->uiFirst, PTI_Neighbour, -25, 35, CTR_TimeTogether);
+				AddTie(psNext->uiFirst, uiWho, PTI_Neighbour, -25, 35, CTR_TimeTogether);
+			}
+		}
+		for (uiOne = 0; uiOne < psHousehold->uiPeople; uiOne++)
+		{
+			uiWho = (uint16)(psHousehold->uiFirst + uiOne);
+			for (iFriends = (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Baby) ? (int16)0 : mpcPeople->Random(0, 2); iFriends > 0; iFriends--)
+			{
+				uiOther = GetNearInNumber(uiWho, 300);
+				if (mpcPeople->GetCreature(uiOther)->uiAge == mpcPeople->GetCreature(uiWho)->uiAge)
+				{
+					AddTie(uiWho, uiOther, PTI_Friend, 25, 65, CTR_TimeTogether);
+					AddTie(uiOther, uiWho, PTI_Friend, 15, 65, CTR_TimeTogether);
+				}
+			}
+			if ((mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Teen) && (mpcPeople->Random(0, 99) < 6))
+			{
+				uiOther = GetNearInNumber(uiWho, 60);
+				AddTie(uiWho, uiOther, PTI_Neighbour, -80, -45, CTR_Quarrel);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they own, and where each household's things are.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddBelongings(void)
+{
+	SHousehold*	psHousehold;
+	SPerson*	psPerson;
+	SPlace		sNowhere;
+	uint8		uiDress;
+	uint16		uiWho;
+	uint16		ui;
+	int16		iItems;
+
+	sNowhere.Init(0, 0);
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		psPerson = mpcPeople->GetPerson(uiWho);
+		if (mpcPeople->GetCreature(uiWho)->uiAge != CAG_Baby)
+		{
+			psPerson->uiWardrobe = mpcPeople->mpItems->AddHolder(sNowhere, HOLDER_WARDROBE, CLOTHES_ROOM);
+			psPerson->uiWorn = mpcPeople->mpItems->AddHolder(sNowhere, HOLDER_WORN, PS_Max);
+			uiDress = (psPerson->uiPost != BEHAVIOUR_NONE) ? mpcPeople->GetPost(psPerson->uiPost)->uiDress : (uint8)PDR_Street;
+			FillWardrobe(&mpcPeople->mpItems, psPerson->uiWardrobe, mpcPeople->GetLook(uiWho), uiWho, GetAgeOfWear(mpcPeople->GetCreature(uiWho)->uiAge), uiDress);
+		}
+	}
+	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
+	{
+		mpcPeople->Settle(ui);
+		psHousehold = mpcPeople->mpHouseholds->Get(ui);
+		if (psHousehold->uiLarder != ITEM_NONE)
+		{
+			for (iItems = (int16)Lesser(mpcPeople->Random(psHousehold->uiPeople, (int16)(psHousehold->uiPeople * 6)), LARDER_ROOM); iItems > 0; iItems--)
+			{
+				mpcPeople->mpItems->AddHeld(PIT_Food, FOOD_RAW, psHousehold->uiLarder);
+			}
+			for (iItems = mpcPeople->Random(0, BIN_FULL - 1); iItems > 0; iItems--)
+			{
+				mpcPeople->mpItems->AddHeld(PIT_Rubbish, 0, psHousehold->uiBin);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether those who work in a lot do it in its rooms, and not somewhere inside that nobody sees.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::IsGoneInto(size uiLot)
+{
+	switch (mpcPeople->GetLot(uiLot)->uiUse)
+	{
+	case LU_Offices:
+	case LU_DataHall:
+	case LU_Shops:
+		return true;
+	case LU_Factory:
+	case LU_Warehouse:
+	case LU_PowerStation:
+	case LU_Police:
+	case LU_Clinic:
+	case LU_School:
+	case LU_Arch:
+		return msParts.pcHomes->IsWorkLot(uiLot);
+	default:
+		return false;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every desk, counter and machine that someone works at where the rooms are gone into, and so many places in each lot that
+// isn't gone into.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FindWorkplaces(CArrayTemplate<SCityWork>* pasWork)
+{
+	CArrayTemplate<uint16>	auiPosts;	//In an area, by kind.
+	SHomeArea*				psArea;
+	SCityLot*				psLot;
+	SCityWork				sWork;
+	uint32					uiSpot;
+	uint8					uiKind;
+	size					ui;
+
+	sWork.uiSpot = HOME_SPOTS_NONE;
+	sWork.uiShift = 0;
+	sWork.uiFilled = 0;
+	sWork.uiLast = BEHAVIOUR_NONE;
+	for (ui = 0; ui < msParts.pcCity->mcRecords.NumLots(); ui++)
+	{
+		psLot = mpcPeople->GetLot(ui);
+		if ((psLot->uiJobs > 0) && !IsGoneInto(ui) && msParts.pcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
+		{
+			sWork.uiLot = (uint16)ui;
+			sWork.uiArea = BEHAVIOUR_NONE;
+			sWork.uiKind = WORK_KIND_NONE;
+			sWork.uiPlaces = psLot->uiJobs;
+			pasWork->Add(&sWork);
+		}
+	}
+	auiPosts.Init();
+	auiPosts.AddNum(NumWorkKinds());
+	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		psArea = mpcPeople->GetArea(ui);
+		if ((psArea->uiArea != HA_Staff) && (psArea->uiArea != HA_Firm) && (psArea->uiArea != HA_Shop))
+		{
+			continue;
+		}
+		auiPosts.Zero();
+		for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+		{
+			uiKind = msParts.pcHomes->GetWorkKindOf(uiSpot);
+			if (uiKind != WORK_KIND_NONE)
+			{
+				(*auiPosts.Get(uiKind))++;
+			}
+		}
+		for (uiKind = 0; uiKind < NumWorkKinds(); uiKind++)
+		{
+			sWork.uiLot = psArea->uiLot;
+			sWork.uiArea = (uint16)ui;
+			sWork.uiKind = uiKind;
+			sWork.uiPlaces = (uint16)(*auiPosts.Get(uiKind) * NumWorkShifts(GetWorkKind(uiKind)->uiShifts));
+			if (sWork.uiPlaces > 0)
+			{
+				pasWork->Add(&sWork);
+			}
+		}
+	}
+	auiPosts.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The storeys of schools that have desks, and the schools that aren't gone into.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FindSchools(CArrayTemplate<SCitySchool>* pasSchools)
+{
+	SHomeArea*	psArea;
+	SCityLot*	psLot;
+	SCitySchool	sSchool;
+	size		ui;
+
+	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		psArea = mpcPeople->GetArea(ui);
+		sSchool.uiLot = psArea->uiLot;
+		sSchool.uiArea = (uint16)ui;
+		sSchool.uiDesk = (psArea->uiKind == HK_School) ? msParts.pcHomes->FindSpot((uint16)ui, CPA_SchoolDesk) : HOME_SPOTS_NONE;
+		if (sSchool.uiDesk != HOME_SPOTS_NONE)
+		{
+			pasSchools->Add(&sSchool);
+		}
+	}
+	for (ui = 0; ui < msParts.pcCity->mcRecords.NumLots(); ui++)
+	{
+		psLot = mpcPeople->GetLot(ui);
+		if ((psLot->uiUse == LU_School) && !IsGoneInto(ui) && msParts.pcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
+		{
+			sSchool.uiLot = (uint16)ui;
+			sSchool.uiArea = BEHAVIOUR_NONE;
+			sSchool.uiDesk = HOME_SPOTS_NONE;
+			pasSchools->Add(&sSchool);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of the city's own, with where it's worked at.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityFounding::AddPostAt(SPlace sPlace, const STimetableEntry* psHours, uint16 uiWage, uint8 uiDress, uint8 uiRank, uint32 uiSpot)
+{
+	uint16	uiPost;
+
+	uiPost = mpcPeople->AddPost(sPlace, psHours, uiWage, uiDress, uiRank);
+	mpcPeople->mauiPostSpots.Add(&uiSpot);
+	return uiPost;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next there is at a place of work, at uiWage or as near it as that work pays.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityFounding::AddPostIn(SCityWork* psWork, uint16 uiWage)
+{
+	const SWorkKind*	psKind;
+	SHomeArea*			psArea;
+	STimetableEntry		sHours;
+	SCityLot*			psLot;
+	uint16				uiPost;
+	uint8				uiDress;
+	int16				iSooner;
+
+	psWork->uiPlaces--;
+	psWork->uiFilled++;
+	if (psWork->uiKind == WORK_KIND_NONE)
+	{
+		psLot = mpcPeople->GetLot(psWork->uiLot);
+		uiDress = GetPostDress(psLot->uiUse);
+		sHours.uiFrom = (uint16)((uiDress == PDR_Office) ? 8 * 60 + 15 * mpcPeople->Random(0, 7) : ((uiDress == PDR_Work) ? 6 * 60 + 30 + 15 * mpcPeople->Random(0, 8) : 8 * 60 + 15 * mpcPeople->Random(0, 11)));
+		sHours.uiTo = (uint16)(sHours.uiFrom + 8 * 60 + 15 * mpcPeople->Random(0, 6));
+		sHours.uiDays = 0x1f;
+		if (uiDress != PDR_Office)
+		{
+			iSooner = mpcPeople->Random(0, DAYS_IN_WEEK - 1);
+			sHours.uiDays = (uint8)(((0x1f << iSooner) | (0x1f >> (DAYS_IN_WEEK - iSooner))) & DAYS_ALL);
+		}
+		sHours.uiWhat = 0;
+		sHours.uiStrength = 0;
+		sHours.uiChance = TIMETABLE_CERTAIN;
+		sHours.uiVary = 5;
+		return AddPostAt(GetInsideOf(psLot), &sHours, uiWage, uiDress, 0, HOME_SPOTS_NONE);
+	}
+
+	psKind = GetWorkKind(psWork->uiKind);
+	if (psWork->uiShift == 0)
+	{
+		psArea = mpcPeople->GetArea(psWork->uiArea);
+		psWork->uiSpot = (psWork->uiSpot == HOME_SPOTS_NONE) ? psArea->uiFirstSpot : psWork->uiSpot + 1;
+		while (msParts.pcHomes->GetWorkKindOf(psWork->uiSpot) != psWork->uiKind)
+		{
+			psWork->uiSpot++;
+		}
+	}
+	MakeWorkHours(&sHours, psKind->uiShifts, psWork->uiShift, HashMix32(mpcPeople->muiSeed * 149 + psWork->uiSpot * 2 + psWork->uiShift));
+	psWork->uiShift = (uint8)((psWork->uiShift + 1) % NumWorkShifts(psKind->uiShifts));
+	uiWage = (uint16)Lesser(Greater(uiWage, psKind->uiWageLeast), psKind->uiWageMost);
+	uiPost = AddPostAt(mpcPeople->GetSpot(psWork->uiSpot)->sPlace, &sHours, uiWage, psKind->uiDress, psKind->uiRank, psWork->uiSpot);
+	mpcPeople->GetPost(uiPost)->uiWorkplace = psWork->uiArea;
+	mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+	return uiPost;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a shop's, and there's an hour that nobody's there who should be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::IsShortOfStaff(SCityWork* psWork)
+{
+	return (psWork->uiPlaces > 0) && (psWork->uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(psWork->uiArea)->uiArea == HA_Shop) && (psWork->uiFilled < NumWorkShifts(GetWorkKind(psWork->uiKind)->uiShifts));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's what a constable or whoever's at the charge desk does.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::IsPoliceWork(SCityWork* psWork)
+{
+	return (psWork->uiKind != WORK_KIND_NONE) && (GetWorkKind(psWork->uiKind)->uiDress == PDR_Police);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// At about the nearest place of work that has room for one more and pays what those who live where they do have, where
+// they get to know someone.  A shop that would be shut without them comes before others.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, uint8 uiHomeKind)
+{
+	const SWorkKind*	psKind;
+	SCityWork*			psWork;
+	SCityLot*			psLot;
+	SPlace				sDoor;
+	uint16				uiWage;
+	size				uiBest;
+	size				ui;
+	int32				iFar;
+	int32				iAmiss;
+	int32				iBest;
+
+	sDoor = mpcPeople->GetOutside(uiWho);
+	uiWage = (uint16)mpcPeople->Random((int16)gasHomeTerms[uiHomeKind].uiWageLeast, (int16)gasHomeTerms[uiHomeKind].uiWageMost);
+	mpcPeople->SetFromHome(uiWho);
+	uiBest = 0;
+	iBest = INT32_MAX;
+	for (ui = 0; ui < pasWork->NumElements(); ui++)
+	{
+		psWork = pasWork->Get(ui);
+		if (psWork->uiPlaces == 0)
+		{
+			continue;
+		}
+		psLot = mpcPeople->GetLot(psWork->uiLot);
+		iFar = mpcPeople->GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
+		if (iFar > WAY_TO_POST_MOST * WORK_NEARER)
+		{
+			continue;
+		}
+		if (psWork->uiKind != WORK_KIND_NONE)
+		{
+			psKind = GetWorkKind(psWork->uiKind);
+			iAmiss = Greater(Greater((int32)psKind->uiWageLeast - uiWage, (int32)uiWage - psKind->uiWageMost), 0);
+			iFar += iAmiss * WAGE_AMISS;
+			iFar = IsShortOfStaff(psWork) ? iFar / SHOPS_FIRST : iFar;
+		}
+		if ((iFar < iBest) && (mpcPeople->GetDistance(uiWho, sDoor, GetInsideOf(psLot)) <= WAY_MINUTES_MOST))
+		{
+			iBest = iFar;
+			uiBest = ui;
+		}
+	}
+	mpcPeople->mbFromHome = false;
+	if (iBest == INT32_MAX)
+	{
+		return;
+	}
+	psWork = pasWork->Get(uiBest);
+	mpcPeople->GivePost(uiWho, AddPostIn(psWork, uiWage));
+	if (psWork->uiLast != BEHAVIOUR_NONE)
+	{
+		AddTie(uiWho, psWork->uiLast, PTI_Workmate, -20, 45, CTR_TimeTogether);
+		AddTie(psWork->uiLast, uiWho, PTI_Workmate, -20, 45, CTR_TimeTogether);
+	}
+	psWork->uiLast = uiWho;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A desk of their own at the nearest that has one, if they could get to it on foot or by bus.  The way is measured from their home already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools)
+{
+	const STimetableEntry*	psHours;
+	SCitySchool*			psSchool;
+	SCitySchool*			psBest;
+	SCityLot*				psLot;
+	SPlace					sPlace;
+	uint16					uiPost;
+	size					ui;
+	int32					iFar;
+	int32					iBest;
+
+	psBest = NULL;
+	iBest = WAY_TO_POST_MOST + 1;
+	for (ui = 0; ui < pasSchools->NumElements(); ui++)
+	{
+		psSchool = pasSchools->Get(ui);
+		if ((psSchool->uiArea != BEHAVIOUR_NONE) && (psSchool->uiDesk == HOME_SPOTS_NONE))
+		{
+			continue;	//Every desk's somebody's.
+		}
+		psLot = mpcPeople->GetLot(psSchool->uiLot);
+		iFar = mpcPeople->GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			psBest = psSchool;
+		}
+	}
+	if (psBest == NULL)
+	{
+		return;
+	}
+	psHours = (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Child) ? &gsChildSchool : &gsTeenSchool;
+	sPlace = (psBest->uiDesk != HOME_SPOTS_NONE) ? mpcPeople->GetSpot(psBest->uiDesk)->sPlace : GetInsideOf(mpcPeople->GetLot(psBest->uiLot));
+	uiPost = AddPostAt(sPlace, psHours, 0, PDR_Office, 0, psBest->uiDesk);
+	if (psBest->uiArea != BEHAVIOUR_NONE)
+	{
+		mpcPeople->GetPost(uiPost)->uiWorkplace = psBest->uiArea;
+		psBest->uiDesk = msParts.pcHomes->FindSpot(psBest->uiArea, CPA_SchoolDesk, psBest->uiDesk);
+	}
+	mpcPeople->GivePost(uiWho, uiPost);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who get a place there are taken out of pasFree.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree)
+{
+	const SWorkKind*	psKind;
+	SJobless*			psFree;
+	SCityLot*			psLot;
+	SInt32Vec2			sDoor;
+	size				uiBest;
+	size				ui;
+	int32				iFar;
+	int32				iBest;
+
+	while (IsShortOfStaff(psWork) && !pasFree->IsEmpty())
+	{
+		psLot = mpcPeople->GetLot(psWork->uiLot);
+		sDoor.Init(psLot->uiDoorX, psLot->uiDoorY);
+		iBest = INT32_MAX;
+		uiBest = 0;
+		for (ui = 0; ui < pasFree->NumElements(); ui++)
+		{
+			psFree = pasFree->Get(ui);
+			iFar = mpcPeople->GetFarByAny(psFree->uiWho, sDoor, psFree->sHome, GetCellsApart(psFree->sHome, sDoor) * PATTERN_SIZE) / PATTERN_SIZE;
+			if (iFar < iBest)
+			{
+				iBest = iFar;
+				uiBest = ui;
+			}
+		}
+		if (iBest > WAY_TO_POST_MOST)
+		{
+			return;
+		}
+		psKind = GetWorkKind(psWork->uiKind);
+		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
+		pasFree->RemoveAt(uiBest);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A shop that nobody was found for among those who live near has whoever's nearest and has no work.  The police come first,
+// as there are fewer of those than there are shops.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FillShops(CArrayTemplate<SCityWork>* pasWork)
+{
+	CArrayTemplate<SJobless>	asFree;
+	SJobless					sFree;
+	SCityWork*					psWork;
+	uint16						uiWho;
+	size						ui;
+	int32						i;
+
+	asFree.Init();
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		if ((mpcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE))
+		{
+			sFree.uiWho = uiWho;
+			sFree.sHome = mpcPeople->GetHomeCell(uiWho);
+			asFree.Add(&sFree);
+		}
+	}
+	for (i = 0; i < 2; i++)
+	{
+		for (ui = 0; ui < pasWork->NumElements(); ui++)
+		{
+			psWork = pasWork->Get(ui);
+			if (IsPoliceWork(psWork) == (i == 0))
+			{
+				FillShop(psWork, &asFree);
+			}
+		}
+	}
+	asFree.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's in charge of a firm that has people comes up from below, and a few of the desks that are left want
+// someone.  The rest are only desks.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddVacancies(CArrayTemplate<SCityWork>* pasWork)
+{
+	const SWorkKind*	psKind;
+	SCityWork*			psWork;
+	size				ui;
+	int32				iLeft;
+	int32				iWanted;
+
+	iLeft = 0;
+	for (ui = 0; ui < pasWork->NumElements(); ui++)
+	{
+		psWork = pasWork->Get(ui);
+		if ((psWork->uiKind == WORK_KIND_NONE) || (GetWorkKind(psWork->uiKind)->uiRank == 0))
+		{
+			iLeft += psWork->uiPlaces;
+			continue;
+		}
+		psKind = GetWorkKind(psWork->uiKind);
+		while (psWork->uiPlaces > 0)
+		{
+			mpcPeople->FillPost(AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)((psKind->uiWageLeast + psKind->uiWageMost) / 2))));
+		}
+	}
+	iWanted = (int32)mpcPeople->NumPosts() / POSTS_TO_VACANCY;
+	for (ui = 0; ui < pasWork->NumElements(); ui++)
+	{
+		psWork = pasWork->Get(ui);
+		for (; psWork->uiPlaces > 0; iLeft--)
+		{
+			if ((int32)(HashMix32(mpcPeople->muiSeed * 151 + (uint32)iLeft) % (uint32)iLeft) >= iWanted)
+			{
+				psWork->uiPlaces--;
+				continue;
+			}
+			iWanted--;
+			psKind = (psWork->uiKind != WORK_KIND_NONE) ? GetWorkKind(psWork->uiKind) : NULL;
+			AddPostIn(psWork, (psKind != NULL) ? (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost) : (uint16)mpcPeople->Random(WAGE_LEAST, WAGE_MOST));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A post at each of the city's nurseries' cots, that no baby has yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddCots(void)
+{
+	STimetableEntry	sHours;
+	uint32			uiSpot;
+	size			ui;
+
+	sHours = gsChildSchool;
+	sHours.uiDays = 0;
+	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		if (mpcPeople->GetArea(ui)->uiKind != HK_School)
+		{
+			continue;
+		}
+		uiSpot = msParts.pcHomes->FindSpot((uint16)ui, CPA_NurseryCot);
+		for (; uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot((uint16)ui, CPA_NurseryCot, uiSpot))
+		{
+			AddPostAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, 0, PDR_Home, 0, uiSpot);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somewhere to work for most who are grown, and a school for those who aren't, if there's one they could walk to.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
+{
+	CArrayTemplate<SCityWork>	asWork;
+	CArrayTemplate<SCitySchool>	asSchools;
+	SPlannedHousehold*			psHousehold;
+	uint16						uiWho;
+	uint8						uiAge;
+	uint8						uiKind;
+	uint8						uiMember;
+	uint8						uiLonger;
+	size						ui;
+	bool						bYoung;
+
+	uiLonger = WAY_AS_RECKONED;
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		mpcPeople->mauiLonger.Add(&uiLonger);
+	}
+	asWork.Init();
+	FindWorkplaces(&asWork);
+	asSchools.Init();
+	FindSchools(&asSchools);
+
+	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
+	{
+		psHousehold = pcPlan->GetHousehold(ui);
+		uiKind = mpcPeople->GetArea(psHousehold->uiDwelling)->uiKind;
+		bYoung = false;
+		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		{
+			bYoung = bYoung || (mpcPeople->GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge <= CAG_Child);
+		}
+		msParts.pcPaths->Measure(mpcPeople->GetHomeCell(psHousehold->uiFirst));
+		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		{
+			uiWho = (uint16)(psHousehold->uiFirst + uiMember);
+			uiAge = mpcPeople->GetCreature(uiWho)->uiAge;
+			if (uiAge == CAG_Grown)
+			{
+				if (bYoung && (uiMember == 1) && (mpcPeople->Random(0, 99) < 55))
+				{
+					continue;	//They look after whoever's small.
+				}
+				if (mpcPeople->Random(0, 99) >= gasHomeTerms[uiKind].uiJobless)
+				{
+					AddWork(uiWho, &asWork, uiKind);
+				}
+			}
+			else if ((uiAge == CAG_Child) || (uiAge == CAG_Teen))
+			{
+				AddSchool(uiWho, &asSchools);
+			}
+		}
+	}
+	FillShops(&asWork);
+	AddVacancies(&asWork);
+	AddCots();
+	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
+	{
+		mpcPeople->FitNursery((uint16)ui);
+	}
+	asSchools.Kill();
+	asWork.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// At work or at school in its hours, or else at home, as well fed and rested as most would be.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::PutWhereTheyAre(uint16 uiWho)
+{
+	SCreature*	psCreature;
+	uint16		uiUp;
+	uint8		ui;
+	int32		iTired;
+
+	psCreature = mpcPeople->GetCreature(uiWho);
+	uiUp = (uint16)((mpcPeople->muiMinute + 2 * MINUTES_IN_DAY - 7 * 60 - psCreature->iHours * 15) % MINUTES_IN_DAY);
+	iTired = (uiUp < 16 * 60) ? 245 - uiUp / 6 : 90 + (uiUp - 16 * 60) / 3;
+	for (ui = 0; ui < CN_Num; ui++)
+	{
+		psCreature->auiLevels[ui] = (uint8)mpcPeople->Random(110, 250);
+	}
+	psCreature->auiLevels[CN_Tiredness] = (uint8)Lesser(Greater(iTired + mpcPeople->Random(-15, 15), 20), 255);
+	psCreature->auiLevels[CN_Safety] = NEED_MET;
+	if (mpcPeople->IsDueAbout(uiWho))
+	{
+		mpcPeople->SetPlace(uiWho, mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sPlace);
+		mpcPeople->DressFor(uiWho, mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->uiDress);
+	}
+	else
+	{
+		mpcPeople->SetPlace(uiWho, psCreature->sHome);
+		if (psCreature->uiAge != CAG_Baby)
+		{
+			mpcPeople->DressFor(uiWho, (uint8)(mpcPeople->IsNight(uiWho) ? PDR_Bed : PDR_Home));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With nobody watching.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::PassTime(uint16 uiMinutes)
+{
+	uint16	uiWho;
+
+	for (; uiMinutes > 0; uiMinutes--)
+	{
+		mpcPeople->NextMinute();
+		for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+		{
+			mpcPeople->TakeTurn(uiWho);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everyone where they'd be some time before it, and then that time goes by, so that they're in the middle of things.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::Begin(uint16 uiMinute)
+{
+	uint16	uiWho;
+	int32	iFrom;
+
+	iFrom = FIRST_DAY * MINUTES_IN_DAY + uiMinute - 1 - RUN_UP_MINUTES;
+	mpcPeople->SetTime((uint16)(iFrom / MINUTES_IN_DAY), (uint16)(iFrom % MINUTES_IN_DAY));
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		//Not everyone who has no work last asked for some at the same time.
+		mpcPeople->GetPerson(uiWho)->uiAtPost = (uint16)(mpcPeople->muiNow - ((mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) ? mpcPeople->Random(0, 4 * MINUTES_IN_DAY) : 0));
+		PutWhereTheyAre(uiWho);
+	}
+	mpcPeople->mbRunningUp = true;
+	PassTime(RUN_UP_MINUTES);
+	mpcPeople->mbRunningUp = false;
+	mpcPeople->StartWalks();
+	mpcPeople->CountInRooms();
+}

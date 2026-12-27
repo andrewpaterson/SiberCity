@@ -1,0 +1,97 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __CITY_FOUNDING_H__
+#define __CITY_FOUNDING_H__
+#include "CityBehaviour.h"
+
+
+//Somewhere that still wants people: a lot that isn't gone into, or places of one kind in one firm.
+struct SCityWork
+{
+	uint16	uiLot;
+	uint16	uiArea;		//BEHAVIOUR_NONE for a lot.
+	uint8	uiKind;		//Of work, or WORK_KIND_NONE.
+	uint32	uiSpot;		//The last of its spots that's taken, or HOME_SPOTS_NONE.
+	uint8	uiShift;	//How many shifts of that one are, 0 for all of them.
+	uint16	uiPlaces;	//That are left,
+	uint16	uiFilled;	//and that aren't.
+	uint16	uiLast;		//The last who got one there, or BEHAVIOUR_NONE.
+};
+
+
+//Somebody who could work and has nowhere to.
+struct SJobless
+{
+	uint16		uiWho;
+	SInt32Vec2	sHome;	//The street by their door.
+};
+
+
+//Where children go: the rooms of one storey of a school, or a whole one that isn't gone into.
+struct SCitySchool
+{
+	uint16	uiLot;
+	uint16	uiArea;		//BEHAVIOUR_NONE for a lot.
+	uint32	uiDesk;		//The spot of the next that nobody has, HOME_SPOTS_NONE when there are no more.
+};
+
+
+//Puts the first people in a city: their homes, work, schools, ties and belongings, and has them in the middle of a day.  It's
+//made for that and dropped (CCityBehaviour::Init): whatever happens to them after it is CCityBehaviour's.
+class CCityFounding
+{
+protected:
+	CCityBehaviour*	mpcPeople;
+	SCityParts		msParts;
+
+public:
+	void		Make(CCityBehaviour* pcPeople, CPeoplePlan* pcPlan, uint16 uiMinute);
+
+protected:
+	void		AddDwellings(void);
+	void		AddPeople(CPeoplePlan* pcPlan);
+	void		AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason);
+	uint16		GetNearInNumber(uint16 uiWho, int16 iFar);
+	void		AddTiesToBabies(SPlannedHousehold* psHousehold, uint16 uiWho);
+	void		AddTies(CPeoplePlan* pcPlan);
+	void		AddBelongings(void);
+	bool		IsGoneInto(size uiLot);
+	void		FindWorkplaces(CArrayTemplate<SCityWork>* pasWork);
+	void		FindSchools(CArrayTemplate<SCitySchool>* pasSchools);
+	uint16		AddPostAt(SPlace sPlace, const STimetableEntry* psHours, uint16 uiWage, uint8 uiDress, uint8 uiRank, uint32 uiSpot);
+	uint16		AddPostIn(SCityWork* psWork, uint16 uiWage);
+	bool		IsShortOfStaff(SCityWork* psWork);
+	bool		IsPoliceWork(SCityWork* psWork);
+	void		AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, uint8 uiHomeKind);
+	void		AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools);
+	void		FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree);
+	void		FillShops(CArrayTemplate<SCityWork>* pasWork);
+	void		AddVacancies(CArrayTemplate<SCityWork>* pasWork);
+	void		AddCots(void);
+	void		AddPosts(CPeoplePlan* pcPlan);
+	void		PutWhereTheyAre(uint16 uiWho);
+	void		PassTime(uint16 uiMinutes);
+	void		Begin(uint16 uiMinute);
+};
+
+
+#endif // __CITY_FOUNDING_H__
+

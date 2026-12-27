@@ -105,6 +105,9 @@
     <ClCompile Include="CityFormat.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>
+    <ClCompile Include="CityFounding.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityGrid.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>
@@ -478,6 +481,9 @@
     </ClInclude>
     <ClInclude Include="CityFormat.h">
       <Filter>Source\Grid</Filter>
+    </ClInclude>
+    <ClInclude Include="CityFounding.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityGrid.h">
       <Filter>Source\Grid</Filter>

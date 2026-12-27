@@ -40,6 +40,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ONLOOK_TICKS	4		//Between looks at who's arguing or fighting.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
 #define TALK_LOOKS		32		//and for who has somebody to talk to where they are.
+#define WAY_AS_RECKONED	16		//Of how long a way takes, that it takes what's reckoned.
 
 
 //What the people of a city live among.  All of it outlives them.
@@ -63,37 +64,6 @@ struct SCompany
 	uint16	uiWaited;	//Ticks.
 
 	void	Init(void);
-};
-
-
-//Somewhere that still wants people: a lot that isn't gone into, or places of one kind in one firm.
-struct SCityWork
-{
-	uint16	uiLot;
-	uint16	uiArea;		//BEHAVIOUR_NONE for a lot.
-	uint8	uiKind;		//Of work, or WORK_KIND_NONE.
-	uint32	uiSpot;		//The last of its spots that's taken, or HOME_SPOTS_NONE.
-	uint8	uiShift;	//How many shifts of that one are, 0 for all of them.
-	uint16	uiPlaces;	//That are left,
-	uint16	uiFilled;	//and that aren't.
-	uint16	uiLast;		//The last who got one there, or BEHAVIOUR_NONE.
-};
-
-
-//Somebody who could work and has nowhere to.
-struct SJobless
-{
-	uint16		uiWho;
-	SInt32Vec2	sHome;	//The street by their door.
-};
-
-
-//Where children go: the rooms of one storey of a school, or a whole one that isn't gone into.
-struct SCitySchool
-{
-	uint16	uiLot;
-	uint16	uiArea;		//BEHAVIOUR_NONE for a lot.
-	uint32	uiDesk;		//The spot of the next that nobody has, HOME_SPOTS_NONE when there are no more.
 };
 
 
@@ -218,6 +188,7 @@ struct SCityQuarrel
 //somewhere else after as long as it would take.
 class CCityBehaviour : public CPersonWorld
 {
+friend class CCityFounding;
 CONSTRUCTABLE(CCityBehaviour);
 DESTRUCTABLE(CCityBehaviour);
 protected:
@@ -339,36 +310,16 @@ protected:
 	void				SetParts(const SCityParts* psParts);
 	SHomeArea*			GetArea(size uiArea);
 	SCityLot*			GetLot(size uiLot);
-	void				AddDwellings(void);
 	void				SetRents(void);
 	bool				IsInStreet(uint16 uiWho);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);
 	void				CountInRooms(void);
-	void				AddPeople(CPeoplePlan* pcPlan);
-	uint16				GetNearInNumber(uint16 uiWho, int16 iFar);
-	void				AddTiesToBabies(SPlannedHousehold* psHousehold, uint16 uiWho);
-	void				AddTies(CPeoplePlan* pcPlan);
-	void				AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason);
-	void				AddPosts(CPeoplePlan* pcPlan);
-	void				FindWorkplaces(CArrayTemplate<SCityWork>* pasWork);
-	void				AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, uint8 uiHomeKind);
-	uint16				AddPostIn(SCityWork* psWork, uint16 uiWage);
-	uint16				AddPostAt(SPlace sPlace, const STimetableEntry* psHours, uint16 uiWage, uint8 uiDress, uint8 uiRank, uint32 uiSpot);
-	void				AddVacancies(CArrayTemplate<SCityWork>* pasWork);
-	void				FindSchools(CArrayTemplate<SCitySchool>* pasSchools);
-	void				AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools);
-	void				AddCots(void);
 	bool				GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest);
 	uint16				FindCot(uint16 uiBaby);
 	void				FitNursery(uint16 uiHousehold);
-	bool				IsGoneInto(size uiLot);
 	SInt32Vec2			GetHomeCell(uint16 uiWho);
-	void				AddBelongings(void);
 	void				ShareBeds(uint16 uiHousehold);
-	void				Begin(uint16 uiMinute);
-	void				PutWhereTheyAre(uint16 uiWho);
-	void				PassTime(uint16 uiMinutes);
 	void				StartWalks(void);
 
 	void				Follow(uint16 uiWho);
@@ -488,10 +439,6 @@ protected:
 	uint16				GetShopAt(SPlace sPlace);
 	uint16				FindShopFor(uint16 uiWho, uint8 uiService);
 	bool				FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
-	void				FillShops(CArrayTemplate<SCityWork>* pasWork);
-	void				FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree);
-	bool				IsPoliceWork(SCityWork* psWork);
-	bool				IsShortOfStaff(SCityWork* psWork);
 	SPlace				GetOutside(uint16 uiWho);
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
 };
