@@ -76,6 +76,8 @@ public:
 	bool			CanStand(SInt32Vec2 sPlace);
 	size			NumDoors(void) const;
 	SInt32Vec2		GetDoor(size uiDoor);
+	SInt32Vec2		GetMiddle(void);
+	bool			FindStart(SInt32Vec2* psDest, bool bClear);
 	bool			FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest, bool bReached = false);
 	bool			FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void			SetAvoided(SInt32Vec2 sPlace, int32 iFar);

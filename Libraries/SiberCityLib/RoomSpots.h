@@ -104,7 +104,7 @@ public:
 	void		Find(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiRoom);
 
 protected:
-	bool		ReachRoom(SCityRoom* psRoom);
+	bool		ReachRoom(void);
 	void		AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner);
 	void		AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner, const SSpotKind* psKind);
 	void		AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom);

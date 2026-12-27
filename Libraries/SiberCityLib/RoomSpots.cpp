@@ -264,22 +264,11 @@ void CRoomSpots::Kill(void)
 // Marks what of the room can be walked to from its door.  False if none of it can.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomSpots::ReachRoom(SCityRoom* psRoom)
+bool CRoomSpots::ReachRoom(void)
 {
 	SInt32Vec2	sPlace;
-	size		ui;
 
-	for (ui = 0; ui < mcFloor.NumDoors(); ui++)
-	{
-		sPlace = mcFloor.GetDoor(ui);
-		if (mcFloor.CanStand(sPlace))
-		{
-			mcFloor.Reach(sPlace);
-			return true;
-		}
-	}
-	sPlace.Init(psRoom->uiX * PATTERN_SIZE + psRoom->uiWidth * PATTERN_SIZE / 2, psRoom->uiY * PATTERN_SIZE + psRoom->uiDepth * PATTERN_SIZE / 2);
-	if (!mcFloor.FindStand(sPlace, &sPlace))
+	if (!mcFloor.FindStart(&sPlace, true))
 	{
 		return false;
 	}
@@ -312,7 +301,7 @@ void CRoomSpots::Find(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiRoom)
 	}
 	muiRoom = uiRoom;
 	mcFloor.Load(uiRoom);
-	if (!ReachRoom(psRoom))
+	if (!ReachRoom())
 	{
 		return;
 	}
@@ -489,7 +478,7 @@ void CRoomSpots::AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom)
 	sSpot.uiAt = AT_Here;
 	sSpot.uiUse = SU_Floor;
 	sSpot.uiRole = 0;
-	sMiddle.Init(psRoom->uiX * PATTERN_SIZE + psRoom->uiWidth * PATTERN_SIZE / 2, psRoom->uiY * PATTERN_SIZE + psRoom->uiDepth * PATTERN_SIZE / 2);
+	sMiddle = mcFloor.GetMiddle();
 	for (i = 0; i < ROOM_FLOOR_SPOTS; i++)
 	{
 		if (mcFloor.FindStand(SInt32Vec2(sMiddle.x + aaiApart[i][0], sMiddle.y + aaiApart[i][1]), &sStand, true))

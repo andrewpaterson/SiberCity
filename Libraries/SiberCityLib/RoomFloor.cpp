@@ -400,6 +400,40 @@ bool CRoomFloor::IsClear(const uint8* puiFilled) const
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of the rectangle that the loaded room is within.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CRoomFloor::GetMiddle(void)
+{
+	return SInt32Vec2(mpsRoom->uiX * PATTERN_SIZE + mpsRoom->uiWidth * PATTERN_SIZE / 2, mpsRoom->uiY * PATTERN_SIZE + mpsRoom->uiDepth * PATTERN_SIZE / 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where the room's walked from: its first door, or the first that can still be
+// stood at if bClear, or as near its middle as there's room if it has none.
+// False if there's nowhere to stand.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFloor::FindStart(SInt32Vec2* psDest, bool bClear)
+{
+	size	ui;
+
+	for (ui = 0; ui < masDoors.NumElements(); ui++)
+	{
+		*psDest = GetDoor(ui);
+		if (!bClear || CanStand(*psDest))
+		{
+			return true;
+		}
+	}
+	return FindStand(GetMiddle(), psDest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The place nearest to one that someone can stand, or that they can and that
 // was reached.  False if there's none.
 //
