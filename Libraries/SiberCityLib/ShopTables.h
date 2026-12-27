@@ -42,6 +42,7 @@ enum EShopService
 	SV_Ward,
 	SV_Shrine,
 	SV_Street,		//Outside its door, or about its machines: somewhere to hang about.
+	SV_Stall,		//Something to eat, from a stall in the street.
 
 	SV_Num,
 	SV_None = SV_Num,

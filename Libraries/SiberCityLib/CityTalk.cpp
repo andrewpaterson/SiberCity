@@ -200,6 +200,7 @@ bool CCityBehaviour::IsAtEase(uint16 uiWho)
 	case PTA_EatAtHome:
 	case PTA_EatOut:
 	case PTA_EatFromMachine:
+	case PTA_EatAtStall:
 	case PTA_Smoke:
 	case PTA_Drink:
 	case PTA_PlayCards:

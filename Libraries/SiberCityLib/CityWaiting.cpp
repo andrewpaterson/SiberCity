@@ -106,11 +106,14 @@ bool CCityBehaviour::IsOnGuard(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether they do nothing but stand there, in uiPose of a step.  Not whoever talks to somebody, or has something in hand to do.
+// Whoever hangs about still does while they've yet to see whether there's a better place for it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose)
 {
+	uint16	uiTask;
 	uint8	uiArms;
+	bool	bStill;
 
 	if (psStep == NULL)
 	{
@@ -121,7 +124,9 @@ bool CCityBehaviour::IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose)
 		return false;
 	}
 	uiArms = (uint8)(uiPose >> PERSON_ARMS_SHIFT);
-	return ((psStep->uiAct == TA_Do) || (psStep->uiAct == TA_Wait) || IsQueuing(uiWho)) && ((uiArms == PAR_Down) || (uiArms == PAR_InPockets) || IsWithoutCustomers(uiWho));
+	uiTask = mpSteps->Get(uiWho)->sWant.uiTask;
+	bStill = ((psStep->uiAct == TA_Go) || (psStep->uiAct == TA_Find)) && ((uiTask == PTA_SitAbout) || (uiTask == CTA_Linger));
+	return ((psStep->uiAct == TA_Do) || (psStep->uiAct == TA_Wait) || bStill || IsQueuing(uiWho)) && ((uiArms == PAR_Down) || (uiArms == PAR_InPockets) || IsWithoutCustomers(uiWho));
 }
 
 

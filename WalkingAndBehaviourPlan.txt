@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 10, step 13
-Next: step 14 (staffed food stalls, which the user chose on 2026-12-27), then step 11, whose first part is built
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 10, 13 and 14
+Next: the rest of step 11 (couples form, part, and move in and out), whose first part is built
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -545,9 +545,9 @@ watching most of those in the street, and traffic isn't held up for longer than 
 
 Built 2026-12-27: ProceduralLib's PersonFights.cpp says who fights, for how long and how it ends, and CCityFights
 (CityFights.cpp) moves the two of them about where it's watched.  TestCityFights and TestPeople have it.
-- About 5 a day in a small city, from 1 or 2, of 11 to 15 seconds each, as it's watched or not.  The hot-tempered go for
-  somebody they don't like, where it had to be somebody they can't abide.  Whoever's had a fight leaves it at that for four
-  days, or the same few would do most of them.
+- About 5 a day for each 2,000 people over four small cities (from 2 to 6 in any one), from 1 or 2, of 11 to 15
+  seconds each, as it's watched or not. The hot-tempered go for somebody they don't like, where it had to be somebody
+  they can't abide. Whoever's had a fight leaves it at that for four days, or the same few would do most of them.
 - Before they fight each comes up to somewhere that both can walk straight to, and they're not moved past anything that
   one of them can't get by.
 - About one fight in three ends with somebody pulling them apart.  They get hold of them after 10 seconds or so.
@@ -575,6 +575,20 @@ rest is mine.
 
 Done when: a test finds each open stall with one person behind it in its hours, people eating at them at midday and in
 the evening, nobody going to one that's shut, and no more people hungry than before.
+
+Built 2026-12-27: COutdoorSpots::FindStalls finds the places at each, CCityHomes makes each a shop of its own, and
+CityMeals.cpp has who eats there.  TestCityStalls has it.
+- All four that sell food have somebody: the food stall, the noodle and dumpling bars and the tea cart.  In a city of 256
+  by 256 cells 71 of 72 are filled, and there's somebody behind the counter 85% of the time that there should be.  The
+  rest is mostly on their way to work or to a toilet.
+- Hours are 10 long from between 10:30 and 11:30, or from between 16:00 and 17:00 by a bar or a station.  Each is shut
+  one day a week, and while whoever serves is away from it.
+- Those who eat sit on the stools that are painted, or stand.  They look for the nearest stall that's open to where they
+  are.  Somebody who's a little hungry may stop at one on their way home or on a walk.
+- Few stalls have a toilet anywhere near.  Whoever serves goes before they leave home, needs it half as often while
+  they're there, and has an arrangement for the nearest one, in somebody's home if need be.  They eat behind the counter.
+- 53 in a thousand are hungry on the second day, where it was 59.
+- In a small city few stalls are near where people work, so it's mostly in the evening that they eat there.
 
 
 Step 12: gangs (to plan with you)

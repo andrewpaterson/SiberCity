@@ -69,7 +69,7 @@ void CCityBehaviour::FindOpen(void)
 {
 	const SWorkKind*	psKind;
 	SPost*				psPost;
-	uint16				uiNone;
+	uint32				uiNone;
 	uint16				uiPost;
 	size				ui;
 
@@ -90,11 +90,26 @@ void CCityBehaviour::FindOpen(void)
 			continue;
 		}
 		psKind = GetWorkOf(uiPost);
-		if ((psKind != NULL) && (psKind->uiOpens != SV_None) && IsDue(psPost->uiWho, 0) && (msParts.pcHomes->GetAreaAt(GetPlace(psPost->uiWho)) == psPost->uiWorkplace))
+		if ((psKind != NULL) && (psKind->uiOpens != SV_None) && IsDue(psPost->uiWho, 0) && IsAtShop(psPost->uiWho, psPost->uiWorkplace))
 		{
-			*mauiOpen.Get(psPost->uiWorkplace) = (uint16)(*mauiOpen.Get(psPost->uiWorkplace) | (1 << psKind->uiOpens));
+			*mauiOpen.Get(psPost->uiWorkplace) |= (uint32)1 << psKind->uiOpens;
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody's in a shop, or behind a stall or at its counter.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsAtShop(uint16 uiWho, uint16 uiShop)
+{
+	if (msParts.pcHomes->IsStall(uiShop))
+	{
+		return msParts.pcHomes->FindSpotAt(uiShop, GetPlace(uiWho)) != HOME_SPOTS_NONE;
+	}
+	return msParts.pcHomes->GetAreaAt(GetPlace(uiWho)) == uiShop;
 }
 
 
@@ -105,7 +120,7 @@ void CCityBehaviour::FindOpen(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsOpen(uint16 uiShop, uint8 uiService)
 {
-	return IsUnattended(uiService) || (((size)uiShop < mauiOpen.NumElements()) && ((*mauiOpen.Get(uiShop) & (1 << uiService)) != 0));
+	return IsUnattended(uiService) || (((size)uiShop < mauiOpen.NumElements()) && ((*mauiOpen.Get(uiShop) & ((uint32)1 << uiService)) != 0));
 }
 
 
@@ -133,7 +148,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 	{
 		return true;
 	}
-	return IsOpen(psOffer->uiArea, uiService) && ((uiService == SV_Eating) || (GetWorkArea(uiWho) == BEHAVIOUR_NONE));
+	return IsOpen(psOffer->uiArea, uiService) && ((uiService == SV_Eating) || (uiService == SV_Stall) || (GetWorkArea(uiWho) == BEHAVIOUR_NONE));
 }
 
 
@@ -403,7 +418,7 @@ uint16 CCityBehaviour::FindShopFor(uint16 uiWho, uint8 uiService)
 	if (uiShop != BEHAVIOUR_NONE)
 	{
 		psArea = msParts.pcHomes->GetArea(uiShop);
-		if ((psArea->uiArea == HA_Shop) && ((psArea->uiServices & (1 << uiService)) != 0))
+		if ((psArea->uiArea == HA_Shop) && ((psArea->uiServices & ((uint32)1 << uiService)) != 0))
 		{
 			return uiShop;
 		}
@@ -516,7 +531,7 @@ uint16 CCityBehaviour::GetWashPrice(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // A shop that nobody was found for among those who live near has whoever's nearest and has no work.  The police come first,
-// as there are fewer of those than there are shops.
+// as there are fewer of those than there are shops, and the stalls in the street last.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FillShops(CArrayTemplate<SCityWork>* pasWork)
@@ -539,10 +554,10 @@ void CCityBehaviour::FillShops(CArrayTemplate<SCityWork>* pasWork)
 			auiFree.Add(&uiWho);
 		}
 	}
-	for (ui = 0; ui < pasWork->NumElements() * 2; ui++)
+	for (ui = 0; ui < pasWork->NumElements() * 3; ui++)
 	{
 		psWork = pasWork->Get(ui % pasWork->NumElements());
-		if ((ui < pasWork->NumElements()) == IsPoliceWork(psWork))
+		if (ui / pasWork->NumElements() == (IsPoliceWork(psWork) ? 0u : (IsStallWork(psWork) ? 2u : 1u)))
 		{
 			FillShop(psWork, &auiFree, &asCells);
 		}
@@ -561,6 +576,14 @@ bool CCityBehaviour::IsPoliceWork(SCityWork* psWork)
 {
 	return (psWork->uiKind != WORK_KIND_NONE) && (GetWorkKind(psWork->uiKind)->uiDress == PDR_Police);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsStallWork(SCityWork* psWork) { return (psWork->uiArea != BEHAVIOUR_NONE) && msParts.pcHomes->IsStall(psWork->uiArea); }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -61,6 +61,7 @@ void TestCityHomes(void);
 void TestCityShops(void);
 void TestCityWork(void);
 void TestCityFights(void);
+void TestCityStalls(void);
 void TestCityTrouble(void);
 void TestServiceParking(void);
 void TestCityRides(void);
@@ -129,6 +130,7 @@ static const STestSuite	gasSuites[] =
 	{"TestCityWork",	TestCityWork},
 	{"TestCityTrouble",	TestCityTrouble},
 	{"TestCityFights",	TestCityFights},
+	{"TestCityStalls",	TestCityStalls},
 	{"TestServiceParking",	TestServiceParking},
 	{"TestCityRides",	TestCityRides},
 	{"TestCityLayers",	TestCityLayers},

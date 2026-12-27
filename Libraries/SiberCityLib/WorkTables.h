@@ -40,6 +40,7 @@ enum EWorkShifts
 	WS_Counter,		//A shop's, from early until late, so there are two again, and it's shut one day a week.
 	WS_ShopDay,		//The same but for one of them, by day.
 	WS_Late,		//The same, from the afternoon until the small hours.
+	WS_Stall,		//The same, from before midday until the evening, or later by the bars and the subway: iShift is 1 for those.
 };
 
 

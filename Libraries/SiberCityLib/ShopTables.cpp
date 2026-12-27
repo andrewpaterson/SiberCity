@@ -53,6 +53,7 @@ static const SServiceTask	gasServiceTasks[] =
 	{PTA_LieInWard,		SV_Ward,		60,					35,									0},
 	{PTA_Pray,			SV_Shrine,		1,					2,									0},
 	{PTA_HangAbout,		SV_Street,		0,					0,									0},
+	{PTA_EatAtStall,	SV_Stall,		PRICE_AT_STALL,		3,									QUEUE_AT_SHOPS},
 };
 
 

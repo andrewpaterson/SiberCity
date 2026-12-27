@@ -246,7 +246,7 @@ protected:
 	CArrayTemplate<uint16>			mauiArrived;
 	bool							mbFromHome;		//Ways from someone's home are measured, not reckoned, while work's looked for.
 	CArrayTemplate<SItemShown>		masLying;		//Where it's watched.
-	CArrayTemplate<uint16>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
+	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.
 
@@ -452,8 +452,14 @@ protected:
 	bool				FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
 	void				LookForMeal(uint16 uiWho, CChooser* pcChooser);
 	uint32				FindStreetMachine(uint16 uiWho);
+	uint32				FindStall(uint16 uiWho, int32 iFarMost);
+	void				FindSnack(uint16 uiWho, SWant* psWant);
+	void				LookByStall(uint16 uiWho, uint16 uiStall, CChooser* pcChooser);
 	bool				HasFoodAtHome(uint16 uiWho);
 	void				FindSupper(uint16 uiWho, SWant* psWant);
+	void				FindToiletFirst(uint16 uiWho, SWant* psWant);
+	bool				IsAtStall(uint16 uiWho);
+	bool				IsHoldingOn(uint16 uiWho) override;
 	bool				IsVisitTask(uint16 uiTask);
 	int32				GetTalkative(uint16 uiWho);
 	bool				CanStopToTalk(uint16 uiWho);
@@ -503,6 +509,8 @@ protected:
 	void				FillShops(CArrayTemplate<SCityWork>* pasWork);
 	void				FillShop(SCityWork* psWork, CArrayTemplate<uint16>* pauiFree, CArrayTemplate<SInt32Vec2>* pasCells);
 	bool				IsPoliceWork(SCityWork* psWork);
+	bool				IsStallWork(SCityWork* psWork);
+	bool				IsAtShop(uint16 uiWho, uint16 uiShop);
 	bool				IsShortOfStaff(SCityWork* psWork);
 	SPlace				GetOutside(uint16 uiWho);
 	bool				IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar);

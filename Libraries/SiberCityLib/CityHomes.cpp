@@ -37,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CARDS_WORTH		110
 #define HANGING_WORTH	100
 #define CORNER_APART	3		//Fine cells between those who hang about by a shop's door.
+#define BAR_NEAR		12		//Game cells from its door, the two ways together.
 #define BED_SEAT_HIGH	(WALK_UNITS * 3 / 4)	//How far over the floor someone's drawn who sits on a bed.
 
 
@@ -63,6 +64,7 @@ void CCityHomes::Init(void)
 	mauiNear.Init();
 	muiDwellings = 0;
 	muiOutdoors = BEHAVIOUR_NONE;
+	muiStalls = BEHAVIOUR_NONE;
 }
 
 
@@ -151,6 +153,7 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 			MakeWork((uint16)ui, *mauiSharedAreas.Get(ui));
 		}
 	}
+	AddStalls();
 	FindShops();
 	AddOutdoors();
 	masFound.Kill();
@@ -189,6 +192,7 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 size CCityHomes::NumDwellings(void) const { return muiDwellings; }
 size CCityHomes::NumAreas(void) const { return masAreas.NumElements(); }
 uint16 CCityHomes::GetOutdoors(void) const { return muiOutdoors; }
+uint16 CCityHomes::GetFirstStall(void) const { return muiStalls; }
 size CCityHomes::NumSpots(void) const { return masSpots.NumElements(); }
 size CCityHomes::NumOffices(void) const { return mauiOffices.NumElements(); }
 uint32 CCityHomes::GetOffice(size uiOffice) { return *mauiOffices.Get(uiOffice); }
@@ -309,11 +313,13 @@ void CCityHomes::AddArea(EHomeArea eArea, size uiLot, uint16 uiHome)
 	psArea->uiHome = uiHome;
 	psArea->uiShared = BEHAVIOUR_NONE;
 	psArea->uiStaff = BEHAVIOUR_NONE;
+	psArea->uiToilet = BEHAVIOUR_NONE;
 	psArea->uiServices = 0;
 	psArea->uiArea = (uint8)eArea;
 	psArea->uiKind = (uint8)((uiHome != CITY_NONE) ? mpcCity->mcRooms.GetHome(uiHome)->uiKind : HK_None);
 	psArea->uiBeds = 0;
 	psArea->uiCots = 0;
+	psArea->bLate = false;
 	if ((uiHome != CITY_NONE) && !IsSleepersKind(psArea->uiKind))
 	{
 		*mauiHomeAreas.Get(uiHome) = (uint16)(masAreas.NumElements() - 1);
@@ -750,6 +756,166 @@ void CCityHomes::AddOutdoors(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every food stall in the street that somebody can serve at, each with where they do it first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityHomes::AddStalls(void)
+{
+	CArrayTemplate<SRoomSpot>	asPlaces;
+	COutdoorSpots				cSpots;
+	SInt32Vec2					sCell;
+	uint16						uiLot;
+	size						ui;
+
+	asPlaces.Init();
+	cSpots.Init(&mpcCity->mcGrid, mpcPaths);
+	cSpots.FindStalls(&asPlaces);
+	muiStalls = (uint16)masAreas.NumElements();
+	uiLot = CITY_NONE;
+	for (ui = 0; ui < asPlaces.NumElements(); ui++)
+	{
+		if (asPlaces.Get(ui)->uiAt == PAT_Post)
+		{
+			sCell = GetPlaceCell(asPlaces.Get(ui)->sPlace);
+			uiLot = FindLotBy(sCell);
+			if (uiLot != CITY_NONE)
+			{
+				AddArea(HA_Shop, uiLot, CITY_NONE);
+				masAreas.Tail()->uiServices = (uint32)1 << SV_Stall;
+				masAreas.Tail()->uiToilet = FindToilet(sCell);
+				masAreas.Tail()->bLate = IsNearBar(sCell) || cSpots.IsNearSubway(sCell);
+			}
+		}
+		if (uiLot != CITY_NONE)
+		{
+			AddSpot(asPlaces.Get(ui));
+		}
+	}
+	cSpots.Kill();
+	asPlaces.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one whose door's the nearest.  CITY_NONE if the city has none that can be walked to.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityHomes::FindLotBy(SInt32Vec2 sCell)
+{
+	SCityLot*	psLot;
+	size		ui;
+	uint16		uiNearest;
+	int32		iNearest;
+	int32		iFar;
+
+	uiNearest = CITY_NONE;
+	iNearest = INT32_MAX;
+	for (ui = 0; ui < mpcCity->mcRooms.NumLots(); ui++)
+	{
+		psLot = mpcCity->mcRecords.GetLot(ui);
+		iFar = abs(sCell.x - psLot->uiDoorX) + abs(sCell.y - psLot->uiDoorY);
+		if ((iFar < iNearest) && mpcPaths->IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
+		{
+			iNearest = iFar;
+			uiNearest = (uint16)ui;
+		}
+	}
+	return uiNearest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityHomes::IsNearBar(SInt32Vec2 sCell)
+{
+	SInt32Vec2	sDoor;
+	size		ui;
+
+	for (ui = muiDwellings; ui < masAreas.NumElements(); ui++)
+	{
+		if ((masAreas.Get(ui)->uiServices & ((uint32)1 << SV_Bar)) != 0)
+		{
+			sDoor = GetShopDoor((uint16)ui);
+			if (abs(sCell.x - sDoor.x) + abs(sCell.y - sDoor.y) <= BAR_NEAR)
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The area with the nearest toilet on foot, by the street door of its building: somebody's home as well, as few buildings have one
+// for everybody.  Whoever serves at a stall has an arrangement with those who live there.  BEHAVIOUR_NONE if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityHomes::FindToilet(SInt32Vec2 sCell)
+{
+	SCityLot*	psLot;
+	uint32		uiSpot;
+	uint16		uiNearest;
+	size		ui;
+	int32		iNearest;
+	int32		iFar;
+	bool		bToilet;
+
+	mpcPaths->Measure(sCell);
+	uiNearest = BEHAVIOUR_NONE;
+	iNearest = FOOT_FAR_NONE;
+	for (ui = 0; ui < masAreas.NumElements(); ui++)
+	{
+		psLot = mpcCity->mcRecords.GetLot(masAreas.Get(ui)->uiLot);
+		iFar = mpcPaths->GetMeasured(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+		bToilet = false;
+		for (uiSpot = masAreas.Get(ui)->uiFirstSpot; (iFar < iNearest) && !bToilet && (uiSpot < masAreas.Get(ui)->uiFirstSpot + masAreas.Get(ui)->uiSpots); uiSpot++)
+		{
+			bToilet = masSpots.Get((size)uiSpot)->uiTask == PTA_Toilet;
+		}
+		if (bToilet)
+		{
+			iNearest = iFar;
+			uiNearest = (uint16)ui;
+		}
+	}
+	return uiNearest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether an area's a food stall in the street.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityHomes::IsStall(uint16 uiArea) { return (masAreas.Get(uiArea)->uiArea == HA_Shop) && (masAreas.Get(uiArea)->uiHome == CITY_NONE); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game cell in the street that a shop's gone into from, or where a stall is.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityHomes::GetShopDoor(uint16 uiShop)
+{
+	SHomeArea*	psShop;
+
+	psShop = masAreas.Get(uiShop);
+	if (psShop->uiHome == CITY_NONE)
+	{
+		return GetPlaceCell(masSpots.Get((size)psShop->uiFirstSpot)->sPlace);
+	}
+	return mpcWays->GetDoor(mpcWays->GetRoomWay(mpcCity->mcRooms.GetHome(psShop->uiHome)->uiFirstRoom)->uiDoor)->sOutside;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What the last area, a shop's, is for.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -765,7 +931,7 @@ void CCityHomes::SetServices(void)
 	{
 		psSpot = masSpots.Get((size)uiSpot);
 		uiService = (uint8)((psSpot->uiAt == PAT_Goods) ? SV_Food : ((psSpot->uiAt == PAT_Washer) ? SV_Laundry : GetServiceOf(psSpot->uiTask)));
-		psArea->uiServices = (uint16)(psArea->uiServices | ((uiService != SV_None) ? 1 << uiService : 0));
+		psArea->uiServices |= (uiService != SV_None) ? (uint32)1 << uiService : 0;
 	}
 }
 
@@ -817,7 +983,15 @@ uint8 CCityHomes::GetWorkKindOf(uint32 uiSpot)
 	SRoomSpot*	psSpot;
 
 	psSpot = masSpots.Get((size)uiSpot);
-	return (psSpot->uiAt == PAT_Post) ? FindWorkKind(mpcCity->mcRooms.GetRoom(psSpot->uiRoom)->uiKind, GetHomeKindOf(psSpot->uiRoom), psSpot->uiProp) : (uint8)WORK_KIND_NONE;
+	if (psSpot->uiAt != PAT_Post)
+	{
+		return WORK_KIND_NONE;
+	}
+	if (psSpot->uiRoom == CITY_NONE)
+	{
+		return FindWorkKind(RK_None, HK_None, psSpot->uiProp);
+	}
+	return FindWorkKind(mpcCity->mcRooms.GetRoom(psSpot->uiRoom)->uiKind, GetHomeKindOf(psSpot->uiRoom), psSpot->uiProp);
 }
 
 
@@ -1004,7 +1178,6 @@ void CCityHomes::FindShops(void)
 	CArrayTemplate<uint8>	abUsed;
 	SCityLot*				psLot;
 	SHomeArea*				psShop;
-	SStreetDoor*			psDoor;
 	uint16*					puiNear;
 	int32					aaiFar[SV_Num][SHOPS_NEAR];
 	uint16					uiNone;
@@ -1047,11 +1220,10 @@ void CCityHomes::FindShops(void)
 			{
 				continue;
 			}
-			psDoor = mpcWays->GetDoor(mpcWays->GetRoomWay(mpcCity->mcRooms.GetHome(psShop->uiHome)->uiFirstRoom)->uiDoor);
-			iFar = mpcPaths->GetMeasured(psDoor->sOutside);
+			iFar = mpcPaths->GetMeasured(GetShopDoor((uint16)uiShop));
 			for (uiService = 0; uiService < SV_Num; uiService++)
 			{
-				if (((psShop->uiServices & (1 << uiService)) == 0) || (iFar >= aaiFar[uiService][SHOPS_NEAR - 1]))
+				if (((psShop->uiServices & ((uint32)1 << uiService)) == 0) || (iFar >= aaiFar[uiService][SHOPS_NEAR - 1]))
 				{
 					continue;
 				}

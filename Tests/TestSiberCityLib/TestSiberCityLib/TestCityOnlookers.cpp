@@ -131,7 +131,7 @@ static void TestWaysRound(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 //
 // In the evening some of those who come by an argument stop to look: from a few steps off, out of the way, a dozen at most, and not
-// the timid or anybody who's due somewhere.  They go on when it's over.
+// the timid or anybody who's at work.  Those on an errand or on their way to work stop only for a fight.  They go on when it's over.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestStopping(CCityMaker* pcMaker)
@@ -206,7 +206,7 @@ static void TestStopping(CCityMaker* pcMaker)
 				iWatched += (psLook->uiDoes == OL_Watches) ? 1 : 0;
 				iKeptOff += (psLook->uiDoes == OL_KeepsOff) ? 1 : 0;
 				iTimid += ((psLook->uiDoes == OL_Watches) && (GetScaleSide(pcPeople->GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second)) ? 1 : 0;
-				iBusy += (pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty) ? 1 : 0;
+				iBusy += (pcPeople->IsWorking(uiWho) || ((pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty) && (psTrouble != NULL) && (psTrouble->uiKind != CTR_Brawl))) ? 1 : 0;
 				iNear += ((psTrouble != NULL) && (GetPassFar(psTrouble->sMiddle, pcWalkers->Get(uiWho)->sPlace) < ONLOOKERS_NEAREST)) ? 1 : 0;
 				iInWay += ((pSimulation->GetWays()->GetDoorOf(pcWalkers->GetPlace(uiWho)) == CITY_NONE) && pSimulation->GetTraffic()->IsOnCrossing(GetPlaceCell(pcWalkers->GetPlace(uiWho)))) ? 1 : 0;
 			}
@@ -235,7 +235,7 @@ static void TestStopping(CCityMaker* pcMaker)
 		iStill += ((*auiStood.Get(uiWho) & 2) != 0) ? 1 : 0;
 	}
 	gcLogger.Info2(IntToString(iWatched), " stopped to watch, at most ", IntToString(iMost), " at once, ", IntToString(iKeptOff), " to keep off and ", IntToString(iRound), " went round; ", IntToString(iTimid), " of them timid, ",
-		IntToString(iNear), " too near, ", IntToString(iInWay), " on a crossing, ", IntToString(iBusy), " on duty, ", IntToString(iLate), " ticks after it was over.  ", IntToString(iTurned), " of ", NULL);
+		IntToString(iNear), " too near, ", IntToString(iInWay), " on a crossing, ", IntToString(iBusy), " who had no time to, ", IntToString(iLate), " ticks after it was over.  ", IntToString(iTurned), " of ", NULL);
 	gcLogger.Info2(IntToString(iStill), " who stopped with an hour to go have gone on", NULL);
 	AssertTrue(iWatched > 10);
 	AssertTrue(iKeptOff > 0);

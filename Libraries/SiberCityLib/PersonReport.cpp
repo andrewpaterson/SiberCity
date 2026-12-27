@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPlaces.h"
 #include "HomeTables.h"
 #include "PersonReport.h"
+#include "ShopTables.h"
 
 
 #define REPORT_HABITS	4		//Those that aren't of a day.
@@ -194,7 +195,7 @@ void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 		pszDest->Append((psPost->uiWage != 0) ? "works at the " : "goes to the ");
 	}
 	uiStart = pszDest->Length();
-	pszDest->Append((uiLot != CITY_NONE) ? gaszLotUseNames[psParts->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse] : "street");
+	pszDest->Append(((uiLot != CITY_NONE) && ((psKind == NULL) || (psKind->uiOpens != SV_Stall))) ? gaszLotUseNames[psParts->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse] : "street");
 	pszDest->Append(" at ")->Append(sCell.x)->Append(", ")->Append(sCell.y);
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Post, uiWho);
 	pszDest->Append(", ");

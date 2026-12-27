@@ -155,7 +155,7 @@ void CCityBehaviour::Class(void)
 	U_Bool(mbFromHome);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
 	U_Unknown(CArrayTemplate<SItemShown>, masLying);
-	U_Unknown(CArrayTemplate<uint16>, mauiOpen);
+	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
 	M_Pointer(mpStepper);
 	U_Bool(mbRunningUp);
 }
@@ -938,7 +938,7 @@ void CCityBehaviour::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, u
 			psKind = GetWorkKind(psWork->uiKind);
 			iAmiss = Greater(Greater((int32)psKind->uiWageLeast - uiWage, (int32)uiWage - psKind->uiWageMost), 0);
 			iFar += iAmiss * WAGE_AMISS;
-			iFar = IsShortOfStaff(psWork) ? iFar / SHOPS_FIRST : iFar;
+			iFar = (IsShortOfStaff(psWork) && !IsStallWork(psWork)) ? iFar / SHOPS_FIRST : iFar;
 		}
 		if ((iFar < iBest) && (GetDistance(uiWho, sDoor, GetInsideOf(psLot)) <= WAY_MINUTES_MOST))
 		{
@@ -991,6 +991,7 @@ uint16 CCityBehaviour::AddPostIn(SCityWork* psWork, uint16 uiWage)
 	uint16				uiPost;
 	uint8				uiDress;
 	int16				iSooner;
+	int32				iShift;
 
 	psWork->uiPlaces--;
 	psWork->uiFilled++;
@@ -1023,7 +1024,8 @@ uint16 CCityBehaviour::AddPostIn(SCityWork* psWork, uint16 uiWage)
 			psWork->uiSpot++;
 		}
 	}
-	MakeWorkHours(&sHours, psKind->uiShifts, psWork->uiShift, HashMix32(muiSeed * 149 + psWork->uiSpot * 2 + psWork->uiShift));
+	iShift = (psKind->uiShifts == WS_Stall) ? (msParts.pcHomes->GetArea(psWork->uiArea)->bLate ? 1 : 0) : psWork->uiShift;
+	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(muiSeed * 149 + psWork->uiSpot * 2 + psWork->uiShift));
 	psWork->uiShift = (uint8)((psWork->uiShift + 1) % NumWorkShifts(psKind->uiShifts));
 	uiWage = (uint16)Lesser(Greater(uiWage, psKind->uiWageLeast), psKind->uiWageMost);
 	uiPost = AddPostAt(msParts.pcHomes->GetSpot(psWork->uiSpot)->sPlace, &sHours, uiWage, psKind->uiDress, psKind->uiRank, psWork->uiSpot);
@@ -1091,6 +1093,10 @@ uint16 CCityBehaviour::GetLotOfPost(uint16 uiPost)
 	uint32	uiSpot;
 
 	uiSpot = *mauiPostSpots.Get(uiPost);
+	if ((uiSpot != HOME_SPOTS_NONE) && (msParts.pcHomes->GetSpot(uiSpot)->uiRoom == CITY_NONE))
+	{
+		return msParts.pcHomes->GetArea(GetPost(uiPost)->uiWorkplace)->uiLot;
+	}
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
 		return msParts.pcCity->mcRooms.GetRoom(msParts.pcHomes->GetSpot(uiSpot)->uiRoom)->uiLot;
@@ -2195,12 +2201,16 @@ void CCityBehaviour::LookAround(uint16 uiWho, CChooser* pcChooser)
 		{
 			LookAtTask(pcChooser, uiWork, PTA_Toilet);
 			LookAtTask(pcChooser, uiWork, PTA_EatOut);
+			if (msParts.pcHomes->IsStall(uiWork))
+			{
+				LookByStall(uiWho, uiWork, pcChooser);
+			}
 		}
 		else
 		{
 			pcChooser->LookIn(uiWork);
 		}
-		bFed = (psArea->uiArea == HA_Shop) && IsOpen(uiWork, SV_Eating);
+		bFed = (psArea->uiArea == HA_Shop) && (IsOpen(uiWork, SV_Eating) || IsOpen(uiWork, SV_Stall));
 		if ((psArea->uiStaff != BEHAVIOUR_NONE) && (psArea->uiStaff != uiWork))
 		{
 			pcChooser->LookIn(psArea->uiStaff);

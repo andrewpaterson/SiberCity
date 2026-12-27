@@ -96,7 +96,8 @@ static ECitySight GetSightOf(uint16 uiTask)
 	case PTA_Drink:			return SG_Drinking;
 	case PTA_HangAbout:		return SG_HangingAbout;
 	case PTA_Pray:			return SG_Prayers;
-	case PTA_EatOut:		return SG_EatingOut;
+	case PTA_EatOut:
+	case PTA_EatAtStall:	return SG_EatingOut;
 	case PTA_Shop:			return SG_Shopping;
 	case PTA_FindWork:		return SG_Queue;
 	case PTA_LieInWard:		return SG_Ward;

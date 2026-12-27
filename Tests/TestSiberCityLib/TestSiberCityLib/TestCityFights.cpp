@@ -29,7 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define FIGHTS_PEOPLE		2000
-#define FIGHTS_DAYS			5
+#define FIGHTS_DAYS			3
 #define FIGHTS_LEAST		3					//A day,
 #define FIGHTS_MOST			7					//for as many as FIGHTS_PEOPLE.
 #define FIGHTS_WATCHED		90					//Minutes that a whole city's watched for,
@@ -57,10 +57,10 @@ struct SFightSeen
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Over five days there are 3 to 7 a day for each 2,000 people, of 10 to 15 minutes each.  Hardly any go on when somebody's got away.
+// Counts those of so many days in a city, and how many end before or after they should.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestFightsEachDay(void)
+static void CountFights(int32 iSeed, int32* piFights, int32* piPeople, int32* piShort, int32* piLong)
 {
 	CCityMaker				cMaker;
 	Ptr<CCitySimulation>	pSimulation;
@@ -70,21 +70,14 @@ static void TestFightsEachDay(void)
 	uint16					uiNone;
 	uint16					uiWho;
 	int32					iTick;
-	int32					iFights;
-	int32					iPeople;
-	int32					iShort;
-	int32					iLong;
 	size					ui;
 
-	iFights = 0;
-	iShort = 0;
-	iLong = 0;
 	uiNone = 0;
 	cMaker.Init();
-	cMaker.Make(2, 256, 256);
+	cMaker.Make(iSeed, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, FIGHTS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
-	iPeople = pcPeople->NumWhos();
+	*piPeople += pcPeople->NumWhos();
 	auiBegan.Init();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
@@ -101,27 +94,49 @@ static void TestFightsEachDay(void)
 		{
 			psFight = pcPeople->GetFight(ui);
 			uiWho = psFight->uiWho;
-			iFights += (*auiBegan.Get(uiWho) == 0) ? 1 : 0;
+			*piFights += (*auiBegan.Get(uiWho) == 0) ? 1 : 0;
 			(*auiBegan.Get(uiWho))++;
 		}
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			if ((*auiBegan.Get(uiWho) != 0) && !pcPeople->IsFighting(uiWho))
 			{
-				iShort += (*auiBegan.Get(uiWho) < 10) ? 1 : 0;
-				iLong += (*auiBegan.Get(uiWho) > 15) ? 1 : 0;
+				*piShort += (*auiBegan.Get(uiWho) < 10) ? 1 : 0;
+				*piLong += (*auiBegan.Get(uiWho) > 15) ? 1 : 0;
 				*auiBegan.Get(uiWho) = 0;
 			}
 		}
 	}
+	auiBegan.Kill();
+	pSimulation = NULL;
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There are 3 to 7 a day for each 2,000 people, of 10 to 15 minutes each.  Hardly any go on when somebody's got away.  One city may
+// have twice as many as another, so it's two together.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFightsEachDay(void)
+{
+	int32	iFights;
+	int32	iPeople;
+	int32	iShort;
+	int32	iLong;
+
+	iFights = 0;
+	iPeople = 0;
+	iShort = 0;
+	iLong = 0;
+	CountFights(2, &iFights, &iPeople, &iShort, &iLong);
+	CountFights(5, &iFights, &iPeople, &iShort, &iLong);
 	gcLogger.Info2(IntToString(iFights), " fights in ", IntToString(FIGHTS_DAYS), " days among ", IntToString(iPeople), " people, ", IntToString(iShort), " cut short", NULL);
 	AssertTrue(iFights * FIGHTS_PEOPLE >= FIGHTS_LEAST * FIGHTS_DAYS * iPeople);
 	AssertTrue(iFights * FIGHTS_PEOPLE <= FIGHTS_MOST * FIGHTS_DAYS * iPeople);
 	AssertTrue(iShort * 20 <= iFights);
 	AssertInt(0, iLong);
-	auiBegan.Kill();
-	pSimulation = NULL;
-	cMaker.Kill();
 }
 
 
