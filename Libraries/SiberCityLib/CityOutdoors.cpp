@@ -133,7 +133,7 @@ bool CCityBehaviour::FindBench(uint16 uiWho, SWant* psWant)
 //////////////////////////////////////////////////////////////////////////
 //
 // The nearest to sFrom of the city's outdoor spots for a task, further than iPast game cells and no further than iMost, that can be
-// taken.  HOME_SPOTS_NONE if there's none.  A bench isn't gone to past a jam that they turned back from; a machine is.
+// taken.  HOME_SPOTS_NONE if there's none.  None's past a jam that they turned back from.
 //
 //////////////////////////////////////////////////////////////////////////
 uint32 CCityBehaviour::FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost)
@@ -152,7 +152,7 @@ uint32 CCityBehaviour::FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 s
 	{
 		psSpot = GetSpot(uiSpot);
 		iFar = GetCellsApart(GetPlaceCell(psSpot->sPlace), sFrom);
-		if ((iFar > iPast) && (iFar < iNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && ((uiTask != PTA_SitOutside) || MayTake(uiWho, psSpot->uiOffer)))
+		if ((iFar > iPast) && (iFar < iNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && MayTake(uiWho, psSpot->uiOffer))
 		{
 			iNearest = iFar;
 			uiNearest = uiSpot;

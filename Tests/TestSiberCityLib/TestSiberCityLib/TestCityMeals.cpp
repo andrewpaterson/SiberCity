@@ -77,6 +77,49 @@ static void TestBabiesTied(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's turned back from a jam before a machine in the street doesn't go to that machine, until it's forgotten.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMachinesPastJams(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SCityJam				sBefore;
+	SCityJam*				psJam;
+	uint32					uiOffer;
+	uint16					uiWho;
+	int32					iFound;
+	int32					iWrong;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, MEALS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	iFound = 0;
+	iWrong = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		uiOffer = pcPeople->FindStreetMachine(uiWho);
+		if (uiOffer != ITEM_NONE)
+		{
+			iFound++;
+			psJam = pcPeople->GetJam(uiWho);
+			sBefore = *psJam;
+			psJam->sTurned = pcPeople->GetPlace(uiWho);
+			psJam->sBlocked = psJam->sTurned;
+			psJam->sGoal = pcPeople->GetOffers()->Get(uiOffer)->sPlace;
+			psJam->bAvoided = true;
+			iWrong += (pcPeople->FindStreetMachine(uiWho) == uiOffer) ? 1 : 0;
+			*psJam = sBefore;
+			iWrong += (pcPeople->FindStreetMachine(uiWho) == uiOffer) ? 0 : 1;
+		}
+	}
+	AssertTrue(iFound > 0);
+	AssertInt(0, iWrong);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // On the second day, when nobody has what they set out with any more, few are hungry.  Some have eaten from a machine in the street, and
 // hardly a baby's gone without.
 //
@@ -153,6 +196,7 @@ void TestCityMeals(void)
 	cMaker.Init();
 	cMaker.Make(5, 192, 160);
 	TestFed(&cMaker);
+	TestMachinesPastJams(&cMaker);
 	cMaker.Kill();
 
 	ObjectsKill(false);

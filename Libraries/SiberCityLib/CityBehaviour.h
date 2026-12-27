@@ -287,6 +287,7 @@ public:
 	uint32				GetTicksInMinute(void);
 	uint16				GetTaskOf(uint16 uiWho);
 	uint32				FindSpotOf(uint16 uiWho);
+	uint32				FindStreetMachine(uint16 uiWho);
 	SInt32Vec3			GetFeet(uint16 uiWho);
 	uint16				GetMinutesAt(uint16 uiWho);
 	uint16				GetRoomAt(SPlace sPlace);
@@ -403,7 +404,6 @@ protected:
 	bool				FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
 	void				LookForMeal(uint16 uiWho, CChooser* pcChooser);
 	void				LookAtMeal(uint16 uiWho, CChooser* pcChooser, uint32 uiOffer, uint32* puiNearest, uint16* puiLeast);
-	uint32				FindStreetMachine(uint16 uiWho);
 	bool				HasFoodAtHome(uint16 uiWho);
 	void				FindSupper(uint16 uiWho, SWant* psWant);
 	int32				GetTalkative(uint16 uiWho);
