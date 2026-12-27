@@ -49,7 +49,7 @@ protected:
 	uint32						muiSearch;
 	CArrayTemplate<uint16>		mauiFar;		//Game cells on foot from msMeasured, FOOT_FAR_NONE where there's no way.
 	SInt32Vec2					msMeasured;		//Outside the city if nothing's measured yet.
-	CArrayTemplate<uint64>		mauiStand;		//A bit for each fine cell of a game cell that someone can stand in,
+	CArrayTemplate<uint64>		mauiStand;		//A bit for each fine cell of a game cell that there's room for someone in,
 	CArrayTemplate<uint64>		mauiKnown;		//and one for each that's been looked at.
 	CArrayTemplate<int32>		maiHigh;		//Each game cell's surface, SURFACE_VARIES if it isn't the same all over, or SURFACE_UNKNOWN until it matters.
 	CArrayTemplate<uint8>		mauiTrouble;	//What each game cell's known for,

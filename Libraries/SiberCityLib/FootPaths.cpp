@@ -268,7 +268,7 @@ bool CFootPaths::IsRoad(int32 x, int32 y)
 // Whether nothing's parked there.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFootPaths::CanStandInRoad(SInt32Vec2 sFine) { return IsRoad(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) && IsClear(sFine.x, sFine.y); }
+bool CFootPaths::CanStandInRoad(SInt32Vec2 sFine) { return IsRoad(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) && HasRoom(sFine.x, sFine.y); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -715,18 +715,14 @@ bool CFootPaths::IsClear(int32 iFineX, int32 iFineY)
 	static const int32	aaiPlaces[][2] = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 	size				ui;
 	int32				iFeet;
-	int32				z;
 
 	iFeet = (FindSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS;
 	for (ui = 0; ui < NUM_ROWS(aaiPlaces); ui++)
 	{
 		//A kerb or a slope beside them is no higher than a step.
-		for (z = 1; z < PERSON_HEIGHT; z++)
+		if (mpcGrid->HasSolid(iFineX + aaiPlaces[ui][0], iFineY + aaiPlaces[ui][1], iFeet + 1, PERSON_HEIGHT - 1))
 		{
-			if (IsFineKindSolid(mpcGrid->GetKind(iFineX + aaiPlaces[ui][0], iFineY + aaiPlaces[ui][1], iFeet + z)))
-			{
-				return false;
-			}
+			return false;
 		}
 	}
 	return true;
@@ -735,12 +731,31 @@ bool CFootPaths::IsClear(int32 iFineX, int32 iFineY)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same anywhere, by what's known of the streets if it's there.
+// The same, looked at once for each fine cell, the first time that it matters, as nothing moves what's there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::HasRoom(int32 iFineX, int32 iFineY)
 {
-	return IsWalkable(iFineX >> PATTERN_SHIFT, iFineY >> PATTERN_SHIFT) ? CanStand(SInt32Vec2(iFineX, iFineY)) : IsClear(iFineX, iFineY);
+	size	uiCell;
+	uint64	uiBit;
+	int32	x;
+	int32	y;
+
+	static_assert(PATTERN_SIZE * PATTERN_SIZE <= 64, "There's a bit for each fine cell of a game cell.");
+	x = iFineX >> PATTERN_SHIFT;
+	y = iFineY >> PATTERN_SHIFT;
+	if (!mpcLayout->IsInside(x, y))
+	{
+		return IsClear(iFineX, iFineY);
+	}
+	uiCell = GetIndex(x, y);
+	uiBit = (uint64)1 << ((iFineY & (PATTERN_SIZE - 1)) * PATTERN_SIZE + (iFineX & (PATTERN_SIZE - 1)));
+	if ((*mauiKnown.Get(uiCell) & uiBit) == 0)
+	{
+		*mauiStand.Get(uiCell) |= IsClear(iFineX, iFineY) ? uiBit : (uint64)0;
+		*mauiKnown.Get(uiCell) |= uiBit;
+	}
+	return (*mauiStand.Get(uiCell) & uiBit) != 0;
 }
 
 
@@ -808,32 +823,10 @@ SInt32Vec3 CFootPaths::GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's room for somebody at a fine cell of the streets.  Each is looked at once, the first time that it matters.
+// Whether there's room for somebody at a fine cell of the streets.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFootPaths::CanStand(SInt32Vec2 sFine)
-{
-	size	uiCell;
-	uint64	uiBit;
-	int32	x;
-	int32	y;
-
-	static_assert(PATTERN_SIZE * PATTERN_SIZE <= 64, "There's a bit for each fine cell of a game cell.");
-	x = sFine.x >> PATTERN_SHIFT;
-	y = sFine.y >> PATTERN_SHIFT;
-	if (!IsWalkable(x, y))
-	{
-		return false;
-	}
-	uiCell = GetIndex(x, y);
-	uiBit = (uint64)1 << ((sFine.y & (PATTERN_SIZE - 1)) * PATTERN_SIZE + (sFine.x & (PATTERN_SIZE - 1)));
-	if ((*mauiKnown.Get(uiCell) & uiBit) == 0)
-	{
-		*mauiStand.Get(uiCell) |= IsClear(sFine.x, sFine.y) ? uiBit : (uint64)0;
-		*mauiKnown.Get(uiCell) |= uiBit;
-	}
-	return (*mauiStand.Get(uiCell) & uiBit) != 0;
-}
+bool CFootPaths::CanStand(SInt32Vec2 sFine) { return IsWalkable(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) && HasRoom(sFine.x, sFine.y); }
 
 
 //////////////////////////////////////////////////////////////////////////

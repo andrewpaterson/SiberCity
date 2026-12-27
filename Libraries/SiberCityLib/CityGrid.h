@@ -102,6 +102,7 @@ public:
 	uint16				GetKind(int32 iFineX, int32 iFineY, int32 iFineZ);
 	uint16				GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ);
 	uint16				GetPropKind(int32 iFineX, int32 iFineY, int32 iFineZ);
+	bool				HasSolid(int32 iFineX, int32 iFineY, int32 iFineZ, int32 iHigh);
 	bool				GetInFront(SInt32Vec3 sFine, SInt32Vec3* psDest);
 
 	size				NumRuns(void);

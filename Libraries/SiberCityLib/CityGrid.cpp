@@ -575,6 +575,31 @@ uint16 CCityGrid::GetPropKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether any of the iHigh fine cells from there up is solid.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityGrid::HasSolid(int32 iFineX, int32 iFineY, int32 iFineZ, int32 iHigh)
+{
+	uint16	uiKind;
+	int32	i;
+	bool	bProps;
+
+	bProps = HasProps(iFineX >> PATTERN_SHIFT, iFineY >> PATTERN_SHIFT);	//Hardly anywhere has any, so they're looked for once.
+	for (i = 0; i < iHigh; i++)
+	{
+		uiKind = GetPatternKind(iFineX, iFineY, iFineZ + i);
+		uiKind = ((uiKind == FK_Air) && bProps) ? GetPropKind(iFineX, iFineY, iFineZ + i) : uiKind;
+		if (IsFineKindSolid(uiKind))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The kind of the fine cell at a fine place: earth under the city's
 // ground, air outside it.  On a slope what's in the column is as much
 // higher as the ground is at the middle of that cell, to the nearest one.

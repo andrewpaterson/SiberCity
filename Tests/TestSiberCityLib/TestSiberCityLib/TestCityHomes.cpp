@@ -682,6 +682,32 @@ void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether anything's in the way of somebody whose feet are at iSurface, asked of every fine cell by itself.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsAnySolid(CCityGrid* pcGrid, SInt32Vec2 sFine, int32 iSurface)
+{
+	SInt32Vec2	sStep;
+	bool		bSolid;
+	int32		iSide;
+	int32		z;
+
+	bSolid = false;
+	for (z = (iSurface + WALK_UNITS / 2) / WALK_UNITS + 1; z < (iSurface + WALK_UNITS / 2) / WALK_UNITS + PERSON_HEIGHT; z++)
+	{
+		bSolid = bSolid || IsFineKindSolid(pcGrid->GetKind(sFine.x, sFine.y, z));
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			bSolid = bSolid || IsFineKindSolid(pcGrid->GetKind(sFine.x + sStep.x, sFine.y + sStep.y, z));
+		}
+	}
+	return bSolid;
+}
+
+
 //What the ground's like, looked at again each time.
 class CTestPaths : public CFootPaths
 {
@@ -693,8 +719,9 @@ public:
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's kept of how high the ground is and where there's room to stand is
-// what's there, the first time it's asked for and after.
+// What's kept of how high the ground is and where there's room to stand, on
+// the streets or in the road, is what's there, the first time it's asked for
+// and after.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestGroundKept(CCityMaker* pcMaker)
@@ -705,6 +732,7 @@ void TestGroundKept(CCityMaker* pcMaker)
 	int32		iWrong;
 	int32		iVaried;
 	int32		iBlocked;
+	int32		iRoad;
 	int32		iHigh;
 	int32		iTimes;
 	int32		x;
@@ -716,6 +744,7 @@ void TestGroundKept(CCityMaker* pcMaker)
 	iWrong = 0;
 	iVaried = 0;
 	iBlocked = 0;
+	iRoad = 0;
 	for (iTimes = 0; iTimes < 2; iTimes++)
 	{
 		for (y = 0; y < pcMaker->mcGrid.GetDepth(); y += 3)
@@ -729,6 +758,9 @@ void TestGroundKept(CCityMaker* pcMaker)
 					sFine.Init(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE);
 					iWrong += (cPaths.GetSurface(sFine.x, sFine.y) != cPaths.LookAtSurface(sFine.x, sFine.y)) ? 1 : 0;
 					iWrong += (cPaths.CanStand(sFine) != (cPaths.IsWalkable(x, y) && cPaths.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
+					iWrong += (cPaths.CanStandInRoad(sFine) != (cPaths.IsRoad(x, y) && cPaths.LookAtClear(sFine.x, sFine.y))) ? 1 : 0;
+					iWrong += (cPaths.LookAtClear(sFine.x, sFine.y) == IsAnySolid(&pcMaker->mcGrid, sFine, cPaths.LookAtSurface(sFine.x, sFine.y))) ? 1 : 0;
+					iRoad += (cPaths.IsRoad(x, y) && !cPaths.CanStandInRoad(sFine)) ? 1 : 0;
 					bVaried = bVaried || (cPaths.LookAtSurface(sFine.x, sFine.y) != iHigh);
 					iBlocked += (cPaths.IsWalkable(x, y) && !cPaths.CanStand(sFine)) ? 1 : 0;
 				}
@@ -744,6 +776,7 @@ void TestGroundKept(CCityMaker* pcMaker)
 	AssertInt(0, iWrong);
 	AssertTrue(iVaried > 20);
 	AssertTrue(iBlocked > 100);
+	AssertTrue(iRoad > 100);
 	cPaths.Kill();
 }
 
