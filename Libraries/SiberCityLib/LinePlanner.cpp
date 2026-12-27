@@ -122,8 +122,7 @@ SLayoutLine* CLinePlanner::FindLine(CInt32Rect* pcSuperblock, bool bAlongX)
 	for (ui = 0; ui < mpcLayout->GetLines()->NumElements(); ui++)
 	{
 		psLine = mpcLayout->GetLines()->Get(ui);
-		if ((psLine->bAlongX == bAlongX) && (psLine->cRect.GetLeft() < pcSuperblock->GetRight()) && (psLine->cRect.GetRight() > pcSuperblock->GetLeft()) &&
-			(psLine->cRect.GetTop() < pcSuperblock->GetBottom()) && (psLine->cRect.GetBottom() > pcSuperblock->GetTop()))
+		if ((psLine->bAlongX == bAlongX) && psLine->cRect.Intersect(pcSuperblock))
 		{
 			return psLine;
 		}
@@ -141,7 +140,6 @@ SLayoutLine* CLinePlanner::FindLine(CInt32Rect* pcSuperblock, bool bAlongX)
 bool CLinePlanner::IsTaken(uint16 uiLine, int32 iAlong)
 {
 	SLayoutLine*	psLine;
-	CInt32Rect*		pcOther;
 	uint16			ui;
 	int32			x;
 	int32			y;
@@ -151,8 +149,7 @@ bool CLinePlanner::IsTaken(uint16 uiLine, int32 iAlong)
 	y = psLine->bAlongX ? (psLine->cRect.GetTop() + psLine->cRect.GetBottom()) / 2 : iAlong;
 	for (ui = 0; ui < uiLine; ui++)
 	{
-		pcOther = &mpcLayout->GetLines()->Get(ui)->cRect;
-		if ((x >= pcOther->GetLeft()) && (x < pcOther->GetRight()) && (y >= pcOther->GetTop()) && (y < pcOther->GetBottom()))
+		if (mpcLayout->GetLines()->Get(ui)->cRect.ContainsPoint(x, y))
 		{
 			return true;
 		}
@@ -186,8 +183,8 @@ void CLinePlanner::AddBlocks(void)
 void CLinePlanner::AddLineBlocks(uint16 uiLine)
 {
 	SLayoutLine		sLine;
-	SLayoutBlock*	psBlock;
 	SLayoutCell*	psCell;
+	CInt32Rect		cRect;
 	SInt32Vec2		sCell;
 	int32			iEnd;
 	int32			iAcross;
@@ -208,15 +205,8 @@ void CLinePlanner::AddLineBlocks(uint16 uiLine)
 		if (iTo > iFrom)
 		{
 			iDeeper = ((uiLine == 0) && (iTo == iEnd)) ? DOCK_DEPTH : 0;
-			psBlock = mpcLayout->GetBlocks()->Add();
-			memset(psBlock, 0, sizeof(SLayoutBlock));
-			InitAlong(&psBlock->cRect, sLine.bAlongX, iFrom, iTo, GetStart(&sLine.cRect, !sLine.bAlongX), GetEnd(&sLine.cRect, !sLine.bAlongX) + iDeeper);
-			psBlock->eDistrict = CD_Max;
-			psBlock->uiDistrict = CITY_NONE;
-			psBlock->bEdge = (iFrom == 0) || (iTo == (sLine.bAlongX ? mpcLayout->GetWidth() : mpcLayout->GetDepth()));
-			psBlock->bDocks = iDeeper > 0;
-			psBlock->eLine = sLine.eKind;
-			psBlock->uiLine = uiLine;
+			InitAlong(&cRect, sLine.bAlongX, iFrom, iTo, GetStart(&sLine.cRect, !sLine.bAlongX), GetEnd(&sLine.cRect, !sLine.bAlongX) + iDeeper);
+			mpcLayout->AddBlock(&cRect, sLine.eKind, uiLine)->bDocks = iDeeper > 0;
 			iFrom = iTo;
 			continue;
 		}

@@ -183,6 +183,25 @@ void CCityPlanner::Plan(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// As few pieces as a length can be cut into, if none's longer than iMost and
+// there's iGap between them.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetFewestPieces(int32 iLength, int32 iMost, int32 iGap)
+{
+	int32	iPieces;
+
+	iPieces = 1;
+	while (iPieces * iMost + (iPieces - 1) * iGap < iLength)
+	{
+		iPieces++;
+	}
+	return iPieces;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The superblocks' starts and ends along one side of the city: as few as
 // their greatest length allows.
 //
@@ -196,11 +215,7 @@ void CCityPlanner::CutAxis(int32 iLength, CArrayTemplate<SInt32Vec2>* pasPieces)
 	int32		iPiece;
 
 	iRoad = gasRoadKinds[CG_Arterial].iWidth;
-	iPieces = 1;
-	while (iPieces * msLimits.iSuperblockMax + (iPieces - 1) * iRoad < iLength)
-	{
-		iPieces++;
-	}
+	iPieces = GetFewestPieces(iLength, msLimits.iSuperblockMax, iRoad);
 
 	iStart = 0;
 	for (; iPieces > 0; iPieces--)
@@ -589,11 +604,7 @@ bool CCityPlanner::CanCut(int32 iLength, int32 iShort) const
 	int32	iPieces;
 
 	iRoad = gasRoadKinds[CG_Street].iWidth;
-	iPieces = 1;
-	while (iPieces * msLimits.iBlockMax + (iPieces - 1) * iRoad < iLength)
-	{
-		iPieces++;
-	}
+	iPieces = GetFewestPieces(iLength, msLimits.iBlockMax, iRoad);
 	return iPieces * (msLimits.iBlockMin - iShort) + (iPieces - 1) * iRoad <= iLength;
 }
 
@@ -769,17 +780,7 @@ int32 CCityPlanner::GetClearance(int32 x, int32 y, int32 iStepX, int32 iStepY)
 //////////////////////////////////////////////////////////////////////////
 void CCityPlanner::AddBlock(CInt32Rect* pcRect)
 {
-	SLayoutBlock*	psBlock;
-
-	psBlock = mpcLayout->GetBlocks()->Add();
-	psBlock->cRect.Init(pcRect->GetLeft(), pcRect->GetTop(), pcRect->GetRight(), pcRect->GetBottom());
-	psBlock->eDistrict = CD_Max;
-	psBlock->uiDistrict = CITY_NONE;
-	psBlock->bDocks = false;
-	psBlock->eLine = LK_None;
-	psBlock->uiLine = CITY_NONE;
-	psBlock->bArterial = RoadRunsBeside(pcRect, CG_Arterial);
-	psBlock->bEdge = (pcRect->GetLeft() == 0) || (pcRect->GetTop() == 0) || (pcRect->GetRight() == mpcLayout->GetWidth()) || (pcRect->GetBottom() == mpcLayout->GetDepth());
+	mpcLayout->AddBlock(pcRect, LK_None, CITY_NONE)->bArterial = RoadRunsBeside(pcRect, CG_Arterial);
 }
 
 

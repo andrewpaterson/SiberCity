@@ -180,7 +180,7 @@ ELineKind GetMapLine(CCityLayout* pcLayout, int32 x, int32 y)
 	for (ui = 0; ui < pcLayout->GetLines()->NumElements(); ui++)
 	{
 		psLine = pcLayout->GetLines()->Get(ui);
-		if ((psLine->eKind == LK_Canal) || (psLine->eKind <= eLine) || (x < psLine->cRect.GetLeft()) || (x >= psLine->cRect.GetRight()) || (y < psLine->cRect.GetTop()) || (y >= psLine->cRect.GetBottom()))
+		if ((psLine->eKind == LK_Canal) || (psLine->eKind <= eLine) || !psLine->cRect.ContainsPoint(x, y))
 		{
 			continue;
 		}
@@ -223,13 +223,11 @@ static bool IsLandmark(ELotUse eUse)
 //////////////////////////////////////////////////////////////////////////
 static bool IsInStation(CCityLayout* pcLayout, int32 x, int32 y)
 {
-	CInt32Rect*	pcRect;
-	size		ui;
+	size	ui;
 
 	for (ui = 0; ui < pcLayout->GetStations()->NumElements(); ui++)
 	{
-		pcRect = &pcLayout->GetStations()->Get(ui)->cRect;
-		if ((x >= pcRect->GetLeft()) && (x < pcRect->GetRight()) && (y >= pcRect->GetTop()) && (y < pcRect->GetBottom()))
+		if (pcLayout->GetStations()->Get(ui)->cRect.ContainsPoint(x, y))
 		{
 			return true;
 		}

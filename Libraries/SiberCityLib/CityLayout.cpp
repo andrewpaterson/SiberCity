@@ -251,7 +251,7 @@ uint16 CCityLayout::AddRoad(ECityGround eKind, bool bAlongX, CInt32Rect* pcRect)
 	psRoad->eKind = eKind;
 	psRoad->bAlongX = bAlongX;
 	psRoad->bArcade = false;
-	psRoad->cRect.Init(pcRect->GetLeft(), pcRect->GetTop(), pcRect->GetRight(), pcRect->GetBottom());
+	psRoad->cRect = *pcRect;
 
 	StampPavement(uiRoad);
 	StampCarriageway(uiRoad);
@@ -313,7 +313,7 @@ void CCityLayout::StampCarriageway(uint16 uiRoad)
 
 	psRoad = masRoads.Get(uiRoad);
 	iPavement = gasRoadKinds[psRoad->eKind].iPavement;
-	cRect.Init(psRoad->cRect.GetLeft(), psRoad->cRect.GetTop(), psRoad->cRect.GetRight(), psRoad->cRect.GetBottom());
+	cRect = psRoad->cRect;
 	if (psRoad->eKind == CG_Alley)
 	{
 		iStart = 0;
@@ -440,6 +440,28 @@ void CCityLayout::MarkCrossings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Its district isn't known yet, nor what's beside it but the city's edge.
+//
+//////////////////////////////////////////////////////////////////////////
+SLayoutBlock* CCityLayout::AddBlock(const CInt32Rect* pcRect, ELineKind eLine, uint16 uiLine)
+{
+	SLayoutBlock*	psBlock;
+
+	psBlock = masBlocks.Add();
+	psBlock->cRect = *pcRect;
+	psBlock->eDistrict = CD_Max;
+	psBlock->uiDistrict = CITY_NONE;
+	psBlock->bArterial = false;
+	psBlock->bEdge = (pcRect->GetLeft() == 0) || (pcRect->GetTop() == 0) || (pcRect->GetRight() == msSize.x) || (pcRect->GetBottom() == msSize.y);
+	psBlock->bDocks = false;
+	psBlock->eLine = eLine;
+	psBlock->uiLine = uiLine;
+	return psBlock;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The front is the side on the largest road, the longer of two alike.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -457,7 +479,7 @@ uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
 
 	uiLot = (uint16)masLots.NumElements();
 	psLot = masLots.Add();
-	psLot->cRect.Init(pcRect->GetLeft(), pcRect->GetTop(), pcRect->GetRight(), pcRect->GetBottom());
+	psLot->cRect = *pcRect;
 	psLot->uiBlock = uiBlock;
 	psLot->uiDistrict = masBlocks.Get(uiBlock)->uiDistrict;
 	psLot->eUse = LU_Vacant;

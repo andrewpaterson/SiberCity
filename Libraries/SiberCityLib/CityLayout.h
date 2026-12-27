@@ -209,6 +209,7 @@ public:
 	CArrayLayoutStation*	GetStations(void);
 
 	uint16					AddRoad(ECityGround eKind, bool bAlongX, CInt32Rect* pcRect);
+	SLayoutBlock*			AddBlock(const CInt32Rect* pcRect, ELineKind eLine, uint16 uiLine);
 	uint16					AddLot(CInt32Rect* pcRect, uint16 uiBlock);
 	void					MarkCrossings(void);
 	void					SetDistricts(void);
