@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "FineKind.h"
 #include "PropBoxes.h"
+#include "TableRows.h"
 #include "RoomFurnisher.h"
 
 
@@ -1201,7 +1202,7 @@ int32 GetBedPlaces(uint16 uiProp)
 	size	ui;
 
 	uiProp = GetPlainProp(uiProp);
-	for (ui = 0; ui < sizeof(gasBeds) / sizeof(SBedKind); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasBeds); ui++)
 	{
 		if (gasBeds[ui].uiProp == uiProp)
 		{
@@ -1523,7 +1524,7 @@ void CRoomFurnisher::Furnish(size uiRoom, int32 iBeds, int32* piPut)
 	}
 	uiHome = GetHomeKind(psRoom);
 	bLast = !masThings.IsEmpty();
-	for (ui = 0; ui < sizeof(gasFurnishings) / sizeof(SFurnishing); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasFurnishings); ui++)
 	{
 		psKind = &gasFurnishings[ui];
 		if ((psKind->uiRoom != psRoom->uiKind) || ((psKind->uiHomes != 0) && ((psKind->uiHomes & HOME(uiHome)) == 0)) || (((psKind->eHow == FU_Seat) || (psKind->eHow == FU_Across) || (psKind->eHow == FU_Before)) && !bLast))

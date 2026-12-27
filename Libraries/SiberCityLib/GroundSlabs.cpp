@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileUtil.h"
 #include "CityChance.h"
 #include "FineKind.h"
+#include "TableRows.h"
 #include "GroundSlabs.h"
 
 
@@ -77,7 +78,7 @@ const SGroundSlab	gasGroundSlabs[] =
 //////////////////////////////////////////////////////////////////////////
 size NumGroundSlabs(void)
 {
-	return sizeof(gasGroundSlabs) / sizeof(SGroundSlab);
+	return NUM_ROWS(gasGroundSlabs);
 }
 
 

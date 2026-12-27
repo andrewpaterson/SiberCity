@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "TableRows.h"
 #include "BlockDivider.h"
 
 
@@ -42,6 +43,7 @@ const SBlockKind	gasBlockKinds[] =
 	{{14,	28},	34,	0},		//Light industry.
 	{{22,	40},	30,	0},		//Industry.
 };
+static_assert(NUM_ROWS(gasBlockKinds) == CD_Max, "A row for each district.");
 
 
 //////////////////////////////////////////////////////////////////////////

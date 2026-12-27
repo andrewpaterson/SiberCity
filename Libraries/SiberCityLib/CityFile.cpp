@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/DiskFile.h"
 #include "BuildingLooks.h"
+#include "TableRows.h"
 #include "CityFile.h"
 
 
@@ -921,7 +922,7 @@ bool CCityFile::AreSectionsGood(void)
 			return false;
 		}
 	}
-	for (ui = 0; ui < sizeof(aauiNeeded) / sizeof(aauiNeeded[0]); ui++)
+	for (ui = 0; ui < NUM_ROWS(aauiNeeded); ui++)
 	{
 		psSection = FindSection(aauiNeeded[ui][0]);
 		if ((psSection == NULL) || (psSection->uiItemBytes != aauiNeeded[ui][1]))

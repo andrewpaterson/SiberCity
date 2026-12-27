@@ -1027,7 +1027,7 @@ void CBuildingFittings::PutWorks(void)
 			{
 				mpcBuildings->GetFeatures(x, y, mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY, &sFeatures);
 				iHeight = mpcGrid->GetGroundHeight(x, y) + mpcBuildings->GetStoreys(x, y) * STOREY_HEIGHT + 2;
-				if ((sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && (sFeatures.uiThing < RT_Sheet) && mcPlacer.Put(x, y, iHeight, PR_Chimney, CS_North))
+				if ((sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && !IsPitchedRoof(sFeatures.uiThing) && mcPlacer.Put(x, y, iHeight, PR_Chimney, CS_North))
 				{
 					mcPlacer.Put(x, y, iHeight + mpcGrid->GetPropTable()->Get(PR_Chimney)->iHeight, PR_Chimney, CS_North);
 					iChimneys--;

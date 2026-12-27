@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/Objects.h"
 #include "CityMap.h"
+#include "TableRows.h"
 #include "LinePlanner.h"
 
 
@@ -38,6 +39,7 @@ static const SMapColour	gasGroundColours[] =
 	{52,	50,		54},	//Alley.
 	{132,	132,	136},	//Pavement.
 };
+static_assert(NUM_ROWS(gasGroundColours) == CG_Lot, "A row for each ground but a lot's.");
 
 
 static const char* const	gaszGroundNames[] =
@@ -47,6 +49,7 @@ static const char* const	gaszGroundNames[] =
 	"alley",
 	"pavement",
 };
+static_assert(NUM_ROWS(gaszGroundNames) == CG_Lot, "A name for each ground but a lot's.");
 
 
 static const SMapColour	gasDistrictColours[] =
@@ -58,6 +61,7 @@ static const SMapColour	gasDistrictColours[] =
 	{236,	216,	112},	//Light industry, and both are yellow.
 	{236,	172,	20},	//Industry.
 };
+static_assert(NUM_ROWS(gasDistrictColours) == CD_Max, "A row for each district.");
 
 
 static const SMapColour	gasLineColours[] =
@@ -67,6 +71,7 @@ static const SMapColour	gasLineColours[] =
 	{226,	122,	84},	//Railway, as its trains' stripe.
 	{206,	200,	176},	//Motorway.
 };
+static_assert(NUM_ROWS(gasLineColours) == LK_Max, "A row for each kind of line.");
 
 
 static const SMapColour	gsStationColour =	{72,	244,	228};
@@ -140,6 +145,7 @@ static const SMapColour	gasUseColours[] =
 	{150,	142,	130},	//Under the motorway.
 	{196,	186,	174},	//Slip road.
 };
+static_assert(NUM_ROWS(gasUseColours) == LU_Max, "A row for each use.");
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -360,7 +366,7 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 
 	if (eColours >= CMC_Traffic)
 	{
-		for (ui = 0; ui < sizeof(gasLayerKeys) / sizeof(gasLayerKeys[0]); ui++)
+		for (ui = 0; ui < NUM_ROWS(gasLayerKeys); ui++)
 		{
 			AddMapKey(pasDest, &gasLayerColours[eColours - CMC_Traffic].sColour, GetLayerPercent(gasLayerKeys[ui].iAmount), gasLayerKeys[ui].szName);
 		}
@@ -368,7 +374,7 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 	}
 	if (eColours == CMC_District)
 	{
-		for (ui = 0; ui < sizeof(gasDistrictColours) / sizeof(gasDistrictColours[0]); ui++)
+		for (ui = 0; ui < NUM_ROWS(gasDistrictColours); ui++)
 		{
 			AddMapKey(pasDest, &gasDistrictColours[ui], 100, gaszDistrictNames[ui]);
 		}
@@ -381,7 +387,7 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 		}
 	}
 	AddMapKey(pasDest, &gsStationColour, 100, "train station");
-	for (i = LK_Canal; i < (int32)(sizeof(gasLineColours) / sizeof(gasLineColours[0])); i++)
+	for (i = LK_Canal; i < (int32)NUM_ROWS(gasLineColours); i++)
 	{
 		AddMapKey(pasDest, &gasLineColours[i], 100, gasLineKinds[i].szName);
 	}

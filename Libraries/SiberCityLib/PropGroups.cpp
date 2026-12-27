@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityChance.h"
 #include "PropBoxes.h"
+#include "TableRows.h"
 #include "PropGroups.h"
 
 
@@ -276,7 +277,7 @@ uint8 GetItemPlace(const SGroupItem* psItem, int32 x, int32 y, bool bTurned, SIn
 size GetRoofGroups(const SPropGroup** ppasGroups)
 {
 	*ppasGroups = gasRoofGroups;
-	return sizeof(gasRoofGroups) / sizeof(SPropGroup);
+	return NUM_ROWS(gasRoofGroups);
 }
 
 
@@ -288,7 +289,7 @@ size GetRoofGroups(const SPropGroup** ppasGroups)
 size GetGroundGroups(const SPropGroup** ppasGroups)
 {
 	*ppasGroups = gasGroundGroups;
-	return sizeof(gasGroundGroups) / sizeof(SPropGroup);
+	return NUM_ROWS(gasGroundGroups);
 }
 
 
@@ -377,7 +378,7 @@ bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
 		return false;
 	}
 	mpcBuildings->GetFeatures(x, y, iStoreys * LEVELS_IN_STOREY, &sFeatures);
-	return (sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && (sFeatures.uiThing < RT_Sheet);
+	return (sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && !IsPitchedRoof(sFeatures.uiThing);
 }
 
 

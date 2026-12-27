@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
+#include "TableRows.h"
 #include "OutdoorSpots.h"
 
 
@@ -79,7 +80,7 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 		{
 			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
-				for (ui = 0; ui < sizeof(gasOutdoorKinds) / sizeof(SOutdoorKind); ui++)
+				for (ui = 0; ui < NUM_ROWS(gasOutdoorKinds); ui++)
 				{
 					sCorner = mpcGrid->GetPropPlace(x, y, psProp);
 					if ((gasOutdoorKinds[ui].uiProp == GetPlainProp(psProp->uiProp)) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))

@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
+#include "TableRows.h"
 #include "PropBoxes.h"
 
 
@@ -12381,7 +12382,7 @@ const SBoxedThing* GetBoxedThing(uint16 uiProp)
 
 	//The last whose first prop is no later.
 	uiLow = 0;
-	uiHigh = sizeof(gasThings) / sizeof(SBoxedThing);
+	uiHigh = NUM_ROWS(gasThings);
 	while (uiHigh - uiLow > 1)
 	{
 		uiMiddle = (uiLow + uiHigh) / 2;
@@ -12425,7 +12426,7 @@ static size FindFirstBox(uint16 uiProp)
 	size	uiMiddle;
 
 	uiLow = 0;
-	uiHigh = sizeof(gasBoxes) / sizeof(SPropBox);
+	uiHigh = NUM_ROWS(gasBoxes);
 	while (uiLow < uiHigh)
 	{
 		uiMiddle = (uiLow + uiHigh) / 2;
@@ -12451,7 +12452,7 @@ void MakeBoxedProp(uint16 uiProp, SFinePattern* pasLevels)
 	const SPropBox*	psBox;
 	size			ui;
 
-	for (ui = FindFirstBox(uiProp); (ui < sizeof(gasBoxes) / sizeof(SPropBox)) && (gasBoxes[ui].uiProp == uiProp); ui++)
+	for (ui = FindFirstBox(uiProp); (ui < NUM_ROWS(gasBoxes)) && (gasBoxes[ui].uiProp == uiProp); ui++)
 	{
 		psBox = &gasBoxes[ui];
 		FillLevels(pasLevels, psBox->auiLow[0], psBox->auiLow[1], psBox->auiLow[2] + PROP_FOOT, psBox->auiHigh[0], psBox->auiHigh[1], psBox->auiHigh[2] + PROP_FOOT, psBox->uiKind);

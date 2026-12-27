@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/StringHelper.h"
 #include "CityTraffic.h"
+#include "TableRows.h"
 #include "PropBoxes.h"
 
 
@@ -105,7 +106,7 @@ static const char*	gaszPropNames[] =
 };
 
 
-static_assert(sizeof(gaszPropNames) / sizeof(gaszPropNames[0]) == PR_Boxed, "Every prop before PR_Boxed has a name here, in EProp's order.");
+static_assert(NUM_ROWS(gaszPropNames) == PR_Boxed, "Every prop before PR_Boxed has a name here, in EProp's order.");
 static_assert((PROP_BLADE_SIGNS == 4) && (PROP_TALL_SIGNS == 3) && (SCREEN_SHOWS == 6), "The blade signs', tall signs' and screens' names are written out in gaszPropNames: as many as there are.");
 
 
@@ -126,7 +127,7 @@ static const SOwnVehicle	gasOwnVehicles[] =
 };
 
 
-static_assert(sizeof(gasOwnVehicles) / sizeof(gasOwnVehicles[0]) == (PR_Sign - PR_PoliceCarNose) / 2, "Each of the city's own vehicles has a row in gasOwnVehicles.");
+static_assert(NUM_ROWS(gasOwnVehicles) == (PR_Sign - PR_PoliceCarNose) / 2, "Each of the city's own vehicles has a row in gasOwnVehicles.");
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -694,7 +695,7 @@ uint16 GetVehicleProp(uint8 uiKind, uint8 uiColour)
 {
 	size	ui;
 
-	for (ui = 0; ui < sizeof(gasOwnVehicles) / sizeof(SOwnVehicle); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasOwnVehicles); ui++)
 	{
 		if (gasOwnVehicles[ui].uiKind == uiKind)
 		{
@@ -790,7 +791,7 @@ uint16 GetPropDesign(uint16 uiProp, int32 iPick)
 {
 	size	ui;
 
-	for (ui = 0; ui < sizeof(gasDesigns) / sizeof(SPropDesigns); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasDesigns); ui++)
 	{
 		if (gasDesigns[ui].uiProp == uiProp)
 		{
@@ -811,7 +812,7 @@ uint16 GetPlainProp(uint16 uiProp)
 {
 	size	ui;
 
-	for (ui = 0; ui < sizeof(gasDesigns) / sizeof(SPropDesigns); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasDesigns); ui++)
 	{
 		if ((uiProp >= gasDesigns[ui].uiFirst) && (uiProp < gasDesigns[ui].uiFirst + gasDesigns[ui].iMore))
 		{

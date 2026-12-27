@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "CityLayout.h"
+#include "TableRows.h"
 #include "PersonWear.h"
 
 
@@ -238,7 +239,7 @@ void DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonD
 	NextWear(&uiState);
 	psPicked = NULL;
 	iOften = 0;
-	for (ui = 0; ui < sizeof(gasOutfits) / sizeof(SOutfit); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasOutfits); ui++)
 	{
 		psOutfit = &gasOutfits[ui];
 		if (((psOutfit->uiDresses & WEAR_BIT(eDress)) != 0) && ((psOutfit->uiAges & WEAR_BIT(eAge)) != 0) && ((psOutfit->uiBuilds & WEAR_BIT(psWear->uiBuild)) != 0))
@@ -287,7 +288,7 @@ bool IsWornFor(EPersonDress eDress, EPersonAge eAge, uint8 uiBuild, uint8 uiTop,
 	uint32			uiStyles;
 	size			ui;
 
-	for (ui = 0; ui < sizeof(gasOutfits) / sizeof(SOutfit); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasOutfits); ui++)
 	{
 		psOutfit = &gasOutfits[ui];
 		if ((psOutfit->uiTop != uiTop) || ((psOutfit->uiDresses & WEAR_BIT(eDress)) == 0) || ((psOutfit->uiAges & WEAR_BIT(eAge)) == 0) || ((psOutfit->uiBuilds & WEAR_BIT(uiBuild)) == 0))

@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LinePlanner.h"
 #include "VehicleColours.h"
 #include "CityChance.h"
+#include "TableRows.h"
 #include "CityTraffic.h"
 
 
@@ -99,6 +100,7 @@ const SVehicleKind	gasVehicleKinds[] =
 	{"train start",		2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},
 	{"train back",		2 * TRAFFIC_CELL,	100,	0,	16, 12, 14},
 };
+static_assert(NUM_ROWS(gasVehicleKinds) == VK_Max, "A row for each kind of vehicle.");
 
 
 //////////////////////////////////////////////////////////////////////////

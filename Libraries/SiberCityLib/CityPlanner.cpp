@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/UnionFind.h"
 #include "CityChance.h"
+#include "TableRows.h"
 #include "CityPlanner.h"
 
 
@@ -51,6 +52,7 @@ const SDistrictKind	gasDistrictKinds[] =
 	{{4,	18,		34,		42,		40},	100,	{25,	110,	40,		110,	170,	320}},	//Light industry.
 	{{1,	22,		60,		90,		80},	100,	{0,		0,		0,		0,		0,		0}},	//Industry, which is put down first.
 };
+static_assert(NUM_ROWS(gasDistrictKinds) == CD_Max, "A row for each district.");
 
 
 //The storeys, then the weights in dense and light commerce, dense and light housing, light industry and industry.
@@ -76,6 +78,7 @@ const SLotUseKind	gasLotUseKinds[] =
 	{0,		0,	{0,		0,	0,	0,	0,	0},		0},
 	{0,		0,	{0,		0,	0,	0,	0,	0},		0},
 };
+static_assert(NUM_ROWS(gasLotUseKinds) == LU_Max, "A row for each use.");
 
 
 struct SBlockCost

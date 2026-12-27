@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Numbers.h"
 #include "CityPassing.h"
+#include "TableRows.h"
 #include "CityTraffic.h"
 
 
@@ -681,7 +682,7 @@ void CCityPassing::LookFrom(SPassed* psMe)
 
 	iBest = INT32_MAX;
 	iBestLane = psPassing->iLane;
-	for (ui = 0; ui < sizeof(aiEases) / sizeof(aiEases[0]); ui++)
+	for (ui = 0; ui < NUM_ROWS(aiEases); ui++)
 	{
 		iEase = (PASS_EASE_WHOLE - aiEases[ui]) * PASS_COST_EASE;
 		for (iLane = -PASS_LANE_MOST; (iLane <= PASS_LANE_MOST) && (iEase < iBest); iLane += PASS_LANE_STEP)

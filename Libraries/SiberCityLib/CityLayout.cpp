@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/StdRandom.h"
+#include "TableRows.h"
 #include "CityLayout.h"
 
 
@@ -41,6 +42,7 @@ const SLineKind	gasLineKinds[] =
 	{"railway",		8,	24},
 	{"motorway",	16,	48},
 };
+static_assert(NUM_ROWS(gasLineKinds) == LK_Max, "A row for each kind of line.");
 
 
 const char* const	gaszDistrictNames[] =
@@ -52,6 +54,7 @@ const char* const	gaszDistrictNames[] =
 	"light industry",
 	"industry",
 };
+static_assert(NUM_ROWS(gaszDistrictNames) == CD_Max, "A row for each district.");
 
 
 const char* const	gaszLotUseNames[] =
@@ -76,6 +79,7 @@ const char* const	gaszLotUseNames[] =
 	"under the motorway",
 	"slip road",
 };
+static_assert(NUM_ROWS(gaszLotUseNames) == LU_Max, "A row for each use.");
 
 
 //////////////////////////////////////////////////////////////////////////

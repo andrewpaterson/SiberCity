@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "CityRecords.h"
+#include "TableRows.h"
 #include "LineBuilder.h"
 
 
@@ -46,6 +47,7 @@ const SLotPeople	gasLotPeople[] =
 	{0},		//Under the motorway.
 	{0},		//Slip road.
 };
+static_assert(NUM_ROWS(gasLotPeople) == LU_Max, "A row for each use.");
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -239,6 +239,7 @@
     <ClInclude Include="ShownPicture.h" />
     <ClInclude Include="StreetBuilder.h" />
     <ClInclude Include="StreetFittings.h" />
+    <ClInclude Include="TableRows.h" />
     <ClInclude Include="TurningPictures.h" />
     <ClInclude Include="VehicleColours.h" />
     <ClInclude Include="VehiclePictures.h" />

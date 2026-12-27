@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include <string.h>
+#include "TableRows.h"
 #include "FootPaths.h"
 
 
@@ -706,7 +707,7 @@ bool CFootPaths::IsClear(int32 iFineX, int32 iFineY)
 	int32				z;
 
 	iFeet = (FindSurface(iFineX, iFineY) + WALK_UNITS / 2) / WALK_UNITS;
-	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
+	for (ui = 0; ui < NUM_ROWS(aaiPlaces); ui++)
 	{
 		//A kerb or a slope beside them is no higher than a step.
 		for (z = 1; z < PERSON_HEIGHT; z++)

@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "PeopleNames.h"
+#include "TableRows.h"
 
 
 //From everywhere, as the city's people are.
@@ -59,7 +60,7 @@ static const char* const	gaszFamilyNames[] =
 //////////////////////////////////////////////////////////////////////////
 const char* GetGivenName(uint32 uiNumber)
 {
-	return gaszGivenNames[uiNumber % (sizeof(gaszGivenNames) / sizeof(char*))];
+	return gaszGivenNames[uiNumber % NUM_ROWS(gaszGivenNames)];
 }
 
 
@@ -70,5 +71,5 @@ const char* GetGivenName(uint32 uiNumber)
 //////////////////////////////////////////////////////////////////////////
 const char* GetFamilyName(uint32 uiNumber)
 {
-	return gaszFamilyNames[uiNumber % (sizeof(gaszFamilyNames) / sizeof(char*))];
+	return gaszFamilyNames[uiNumber % NUM_ROWS(gaszFamilyNames)];
 }

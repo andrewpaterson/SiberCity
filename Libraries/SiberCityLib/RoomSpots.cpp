@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
+#include "TableRows.h"
 #include "RoomSpots.h"
 
 
@@ -221,7 +222,7 @@ bool IsWorkedFromBehind(uint16 uiProp)
 {
 	size	ui;
 
-	for (ui = 0; ui < sizeof(gasSpotKinds) / sizeof(SSpotKind); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasSpotKinds); ui++)
 	{
 		if ((gasSpotKinds[ui].uiProp == uiProp) && (gasSpotKinds[ui].eUse == SU_Behind))
 		{
@@ -456,7 +457,7 @@ void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp,
 		AddKind(pasDest, psProp, sCorner, NULL);
 		return;
 	}
-	for (ui = 0; ui < sizeof(gasSpotKinds) / sizeof(SSpotKind); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasSpotKinds); ui++)
 	{
 		if (gasSpotKinds[ui].uiProp == uiProp)
 		{

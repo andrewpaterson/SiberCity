@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFormat.h"
 #include "Props.h"
 #include "ShopTables.h"
+#include "TableRows.h"
 #include "WorkTables.h"
 
 
@@ -140,7 +141,7 @@ uint8 FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp)
 //
 //////////////////////////////////////////////////////////////////////////
 const SWorkKind* GetWorkKind(uint8 uiKind) { return &gasWorkKinds[uiKind]; }
-uint8 NumWorkKinds(void) { return (uint8)(sizeof(gasWorkKinds) / sizeof(SWorkKind)); }
+uint8 NumWorkKinds(void) { return (uint8)NUM_ROWS(gasWorkKinds); }
 
 
 //////////////////////////////////////////////////////////////////////////

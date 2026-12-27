@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "TableRows.h"
 #include "BuildingPatterns.h"
 
 
@@ -148,7 +149,7 @@ void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySid
 		FillSide(psPattern, eSide, 2, 5, 0, 1, 0, PATTERN_SIZE, FK_SteamPipe);
 		return;
 	}
-	if ((eFront >= WF_Panel) && (eFront < WF_Garage) && (psStyle->eWindow != WS_Curtain))
+	if (IsWallPiece(eFront) && (psStyle->eWindow != WS_Curtain))
 	{
 		MakeWallPiece(psPattern, psStyle, eSide, bUpper, eFront, uiGlass);
 		return;
@@ -458,7 +459,7 @@ void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		MakeSawTooth(psFeatures, psPattern, psStyle);
 		return;
 	}
-	if (psFeatures->uiThing >= RT_Sheet)
+	if (IsPitchedRoof(psFeatures->uiThing))
 	{
 		MakePitchedRoof(psFeatures, psPattern, psStyle);
 		return;
@@ -575,6 +576,7 @@ void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	static const uint16	auiGrounds[] = {FK_Earth, FK_Grass, FK_PavingSlab, FK_Concrete, FK_Asphalt, FK_Gravel, FK_Water, FK_PatchyGrass, FK_DryGrass};
+	static_assert(NUM_ROWS(auiGrounds) == YK_Max, "A ground for each kind of yard.");
 	ECitySide			eSide;
 	int32				iSide;
 
@@ -649,8 +651,11 @@ void MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 bool GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiTurn)
 {
 	static const uint16	auiIndoors[] = {PR_Max, PR_Max, PR_TerminalDesk, PR_Mainframe, PR_TapeDrive, PR_Shelf, PR_Bunk, PR_Machine, PR_IndoorBench, PR_Crates};
+	static_assert(NUM_ROWS(auiIndoors) == IT_Max, "A prop, or none, for each thing indoors.");
 	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max};
+	static_assert(NUM_ROWS(auiRoofs) == RT_Max, "A prop, or none, for each thing on a roof.");
 	static const uint16	auiYards[] = {PR_Max, PR_Max, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum, PR_Max};
+	static_assert(NUM_ROWS(auiYards) == YT_Max, "A prop, or none, for each thing in a yard.");
 
 	*puiProp = PR_Max;
 	*puiTurn = 0;

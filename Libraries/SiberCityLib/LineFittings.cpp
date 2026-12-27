@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingFittings.h"
 #include "LineFittings.h"
 #include "LinePlanner.h"
+#include "TableRows.h"
 #include "VehicleColours.h"
 
 
@@ -456,7 +457,7 @@ void CLineFittings::FitStation(SLayoutStation* psStation)
 	bAlongX = mpcLayout->GetLines()->Get(psStation->uiLine)->bAlongX;
 	iLength = GetLength(&psStation->cRect, bAlongX);
 	iHeight = GROUND_LOWEST + gasLineKinds[LK_Railway].iHeight + PLATFORM_Z;
-	iThings = sizeof(auiThings) / sizeof(uint16);
+	iThings = NUM_ROWS(auiThings);
 	for (i = 0; i < 2; i++)
 	{
 		eBack = GetSideOver(bAlongX, i != 0);

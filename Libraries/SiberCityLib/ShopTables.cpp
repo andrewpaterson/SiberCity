@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "HomeTables.h"
+#include "TableRows.h"
 #include "ShopTables.h"
 
 
@@ -65,7 +66,7 @@ static const SServiceTask* FindServiceTask(uint16 uiTask)
 {
 	size	ui;
 
-	for (ui = 0; ui < sizeof(gasServiceTasks) / sizeof(SServiceTask); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasServiceTasks); ui++)
 	{
 		if (gasServiceTasks[ui].uiTask == uiTask)
 		{

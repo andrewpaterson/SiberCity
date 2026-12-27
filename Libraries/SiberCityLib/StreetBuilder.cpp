@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "LineBuilder.h"
 #include "ServiceParking.h"
+#include "TableRows.h"
 #include "StreetBuilder.h"
 
 

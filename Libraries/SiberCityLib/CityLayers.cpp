@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityLayers.h"
 #include "CityMaker.h"
+#include "TableRows.h"
 #include "Props.h"
 
 
@@ -240,7 +241,7 @@ void CCityLayers::MakeWorks(CCityMaker* pcCity)
 		for (x = 0; x < pcCity->mcLayout.GetWidth(); x++)
 		{
 			uiLot = pcCity->mcLayout.GetCell(x, y)->uiLot;
-			for (uiUse = 0; (uiLot != CITY_NONE) && (uiUse < sizeof(gasLotWorks) / sizeof(gasLotWorks[0])); uiUse++)
+			for (uiUse = 0; (uiLot != CITY_NONE) && (uiUse < NUM_ROWS(gasLotWorks)); uiUse++)
 			{
 				if (pcCity->mcLayout.GetLots()->Get(uiLot)->eUse == gasLotWorks[uiUse].uiUse)
 				{

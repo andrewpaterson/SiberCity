@@ -695,6 +695,9 @@
     <ClInclude Include="StreetFittings.h">
       <Filter>Source\Building</Filter>
     </ClInclude>
+    <ClInclude Include="TableRows.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
     <ClInclude Include="TurningPictures.h">
       <Filter>Source\Area</Filter>
     </ClInclude>

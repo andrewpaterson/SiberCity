@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "TableRows.h"
 #include "FineKind.h"
 
 
@@ -315,6 +316,7 @@ const SFineKind	gasFineKinds[] =
 	{FK_DryGrass,						"dry grass",						62,		62,	44,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_CellBars,						"cell bars",						112,	130,	130,	FC_Wall,		KIND_SOLID | KIND_SEE_THROUGH | KIND_INSIDE, 0},
 };
+static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cell.");
 
 
 //////////////////////////////////////////////////////////////////////////

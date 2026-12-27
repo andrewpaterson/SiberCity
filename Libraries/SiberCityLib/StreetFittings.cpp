@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityChance.h"
 #include "GroundFittings.h"
 #include "PropBoxes.h"
+#include "TableRows.h"
 #include "StreetFittings.h"
 
 

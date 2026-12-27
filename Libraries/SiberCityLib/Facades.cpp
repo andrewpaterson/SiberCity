@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StringHelper.h"
 #include "CityChance.h"
 #include "Guide.h"
+#include "TableRows.h"
 #include "Facades.h"
 
 
@@ -98,7 +99,7 @@ static const SFrontPair		gasFrontPairs[] =
 //Where each style's fan was painted: its middle from the upper left of the storey, and how far its blades reach.
 struct SFanPlace
 {
-	const char*		szStyle;
+	EBuildingStyle	eStyle;
 	float			fX;
 	float			fY;
 	float			fRadius;
@@ -107,16 +108,16 @@ struct SFanPlace
 
 static const SFanPlace		gasFanPlaces[] =
 {
-	{"concrete slab",	22.5f,	48.0f,	14.0f},
-	{"rusted sheet",	20.5f,	47.5f,	12.5f},
-	{"riveted panels",	18.0f,	48.5f,	15.0f},
-	{"panel block",		21.5f,	47.5f,	16.0f},
-	{"glazed tile",		20.0f,	48.0f,	11.5f},
-	{"sheet steel",		18.5f,	49.0f,	14.0f},
-	{"armoured hall",	19.5f,	48.0f,	11.5f},
-	{"capsule shell",	19.7f,	47.7f,	12.5f},
-	{"ribbed concrete",	20.0f,	47.3f,	12.5f},
-	{"patched sheet",	20.7f,	48.0f,	14.0f},
+	{BS_ConcreteSlab,		22.5f,	48.0f,	14.0f},
+	{BS_RustedSheet,		20.5f,	47.5f,	12.5f},
+	{BS_RivetedPanels,		18.0f,	48.5f,	15.0f},
+	{BS_PanelBlock,			21.5f,	47.5f,	16.0f},
+	{BS_GlazedTile,			20.0f,	48.0f,	11.5f},
+	{BS_SheetSteel,			18.5f,	49.0f,	14.0f},
+	{BS_ArmouredHall,		19.5f,	48.0f,	11.5f},
+	{BS_CapsuleShell,		19.7f,	47.7f,	12.5f},
+	{BS_RibbedConcrete,		20.0f,	47.3f,	12.5f},
+	{BS_PatchedSheet,		20.7f,	48.0f,	14.0f},
 };
 
 
@@ -599,7 +600,7 @@ void CFacades::AddSheet(uint8 uiStyle, CColourPicture* pacPainted, const SFacade
 	{
 		AddWindow(aauiWindows[WF_Lit][iLevel], aauiWindows[WF_Blind][iLevel], aauiWindows[WF_Dark][iLevel], false);
 		AddWindow(aauiShops[WF_Lit][iLevel], SIZE_MAX, aauiShops[WF_Dark][iLevel], true);
-		for (i = 0; i < (int32)(sizeof(gasFrontPairs) / sizeof(SFrontPair)); i++)
+		for (i = 0; i < (int32)NUM_ROWS(gasFrontPairs); i++)
 		{
 			AddWindow(aauiWindows[gasFrontPairs[i].eLit][iLevel], SIZE_MAX, aauiWindows[gasFrontPairs[i].eDark][iLevel], false);
 		}
@@ -683,9 +684,9 @@ void CFacades::AddFan(uint8 uiStyle, size uiLower, size uiUpper)
 	size		ui;
 	int32		i;
 
-	for (ui = 0; ui < sizeof(gasFanPlaces) / sizeof(SFanPlace); ui++)
+	for (ui = 0; ui < NUM_ROWS(gasFanPlaces); ui++)
 	{
-		if (StringCompare(gasFanPlaces[ui].szStyle, gasBuildingStyles[uiStyle].szName) == 0)
+		if (gasFanPlaces[ui].eStyle == uiStyle)
 		{
 			sFan.auiFacades[0] = uiLower;
 			sFan.auiFacades[1] = uiUpper;

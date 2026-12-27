@@ -152,6 +152,10 @@ enum EWallFront
 };
 
 
+//Whether it's something that a building's layout has on a wall in place of its style's window.
+inline bool	IsWallPiece(int32 iFront) { return (iFront >= WF_Panel) && (iFront < WF_Garage); }
+
+
 enum ERoofThing
 {
 	RT_None,
@@ -166,7 +170,13 @@ enum ERoofThing
 	RT_Sheet,		//Going up from its edges for a game cell and flat from there, in sheet steel,
 	RT_Glass,		//in glass,
 	RT_LitGlass,	//or in glass that's lit from inside.
+
+	RT_Max,
 };
+
+
+//Whether the roof slopes, from its edges up.
+inline bool	IsPitchedRoof(int32 iThing) { return iThing >= RT_Sheet; }
 
 
 enum EIndoorThing
@@ -181,6 +191,8 @@ enum EIndoorThing
 	IT_Machine,
 	IT_Bench,
 	IT_Crate,
+
+	IT_Max,
 };
 
 
@@ -195,6 +207,8 @@ enum EYardKind
 	YK_Water,
 	YK_PatchyGrass,
 	YK_DryGrass,
+
+	YK_Max,
 };
 
 
@@ -216,6 +230,8 @@ enum EYardThing
 	YT_Rubbish,
 	YT_Drum,		//With a fire in it.
 	YT_Post,		//The foot of one, in the ground's pattern.
+
+	YT_Max,
 };
 
 
