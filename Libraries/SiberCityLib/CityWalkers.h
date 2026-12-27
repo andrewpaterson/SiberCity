@@ -232,7 +232,6 @@ protected:
 	int32			SkipRide(SCityWalker* psWalker, int32 iTicks);
 	int32			Step(SCityWalker* psWalker, int32 iPace);
 	bool			IsOnLine(SCityWalker* psWalker, SInt32Vec3 sLine);
-	int32			GetPart(int32 iLength, int32 iFar, int32 iWhole);
 	uint16			GetWho(SCityWalker* psWalker);
 	size			NumSteps(SCityWalker* psWalker);
 	SInt32Vec3		GetStepSpot(SCityWalker* psWalker, size uiStep);
@@ -276,6 +275,7 @@ protected:
 	SInt32Vec2		Glide(SCityWalker* psWalker, int32 iPace);
 	void			Meet(SCityWalker* psWalker);
 	void			Block(uint16 uiWho, uint16 uiOther);
+	void			StandBefore(SCityWalker* psWalker, uint16 uiOther);
 	bool			FindRefuge(SCityWalker* psWalker, SCityWalker* psOther, SRefuge* psDest);
 	bool			FindRefugeBeside(SInt32Vec3 sAt, SInt32Vec2 sLeft, SWayRoom* psRoom, SCityWalker* psOther, int16* piLane);
 	bool			TakeRefuge(SCityWalker* psWalker, SCityWalker* psOther);

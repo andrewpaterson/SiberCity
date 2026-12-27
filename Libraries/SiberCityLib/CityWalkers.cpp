@@ -89,6 +89,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CUT_WAIT				160		//Ticks that someone waits for a gap, before they go round by a crossing.
 
 
+static_assert((WALK_CELL_TICKS * PACE_SLOWEST <= TRAFFIC_CELL) && (WALK_CELL_TICKS * PACE_FASTEST >= TRAFFIC_CELL), "How long a game cell takes is reckoned for somebody who's neither the slowest nor the fastest.");
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // What a door's known by where people take turns: a lift's on a storey, or a bus's or train's at a stop.
@@ -1106,7 +1109,7 @@ void CCityWalkers::Walk(SCityWalker* psWalker, int32 iPace)
 // So much of a length as iFar is of iWhole.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityWalkers::GetPart(int32 iLength, int32 iFar, int32 iWhole) { return (int32)((int64)iLength * iFar / iWhole); }
+static int32 GetPart(int32 iLength, int32 iFar, int32 iWhole) { return (int32)((int64)iLength * iFar / iWhole); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -2171,18 +2174,17 @@ bool CCityWalkers::IsAtLift(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::TakeRoomOut(SCityWalker* psWalker)
 {
-	SInt32Vec2	sAside;
-	SInt32Vec3	sPlace;
-	int32		i;
+	static const SInt32Vec2	asAsides[] = {SInt32Vec2(0, 0), SInt32Vec2(LIFT_BESIDE, 0), SInt32Vec2(-LIFT_BESIDE, 0), SInt32Vec2(0, LIFT_BESIDE), SInt32Vec2(0, -LIFT_BESIDE)};
+	SInt32Vec3				sPlace;
+	size					ui;
 
-	for (i = 0; i < 5; i++)
+	for (ui = 0; ui < NUM_ROWS(asAsides); ui++)
 	{
-		sAside.Init(((i == 1) ? LIFT_BESIDE : 0) - ((i == 2) ? LIFT_BESIDE : 0), ((i == 3) ? LIFT_BESIDE : 0) - ((i == 4) ? LIFT_BESIDE : 0));
-		sPlace.Init(psWalker->sNext.x + sAside.x, psWalker->sNext.y + sAside.y, psWalker->sNext.z);
-		if (mcPassing.IsRoomAt(sPlace) && ((i == 0) || mpcWays->CanStand(MakeCityPlace(GetWalkFine(sPlace), psWalker->iStorey))))
+		sPlace.Init(psWalker->sNext.x + asAsides[ui].x, psWalker->sNext.y + asAsides[ui].y, psWalker->sNext.z);
+		if (mcPassing.IsRoomAt(sPlace) && ((ui == 0) || mpcWays->CanStand(MakeCityPlace(GetWalkFine(sPlace), psWalker->iStorey))))
 		{
 			psWalker->sPlace = sPlace;
-			psWalker->sPassing.sAside = sAside;
+			psWalker->sPassing.sAside = asAsides[ui];
 			return true;
 		}
 	}
@@ -2590,21 +2592,27 @@ bool CCityWalkers::IsBehindBlocked(uint16 uiWho)
 void CCityWalkers::Block(uint16 uiWho, uint16 uiOther)
 {
 	SBlocked*	psBlocked;
-	SPassing*	psPassing;
-	int32		i;
 
-	for (i = 0; i < 2; i++)
-	{
-		psPassing = &Get((i == 0) ? uiWho : uiOther)->sPassing;
-		psPassing->uiState = PS_Blocked;
-		psPassing->uiFor = (i == 0) ? uiOther : uiWho;
-		psPassing->uiLeft = (uint16)(BLOCKED_TICKS + i);
-		psPassing->uiHeld = 0;
-		FaceTo(Get((i == 0) ? uiWho : uiOther), Get((i == 0) ? uiOther : uiWho)->sPlace);
-	}
+	StandBefore(Get(uiWho), uiOther);
+	StandBefore(Get(uiOther), uiWho);
+	SetBlockedFor(uiWho, uiOther, BLOCKED_TICKS);
 	psBlocked = masBlocked.Add();
 	psBlocked->uiWho = uiWho;
 	psBlocked->uiOther = uiOther;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One of two who can't get by each other.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::StandBefore(SCityWalker* psWalker, uint16 uiOther)
+{
+	psWalker->sPassing.uiState = PS_Blocked;
+	psWalker->sPassing.uiFor = uiOther;
+	psWalker->sPassing.uiHeld = 0;
+	FaceTo(psWalker, Get(uiOther)->sPlace);
 }
 
 

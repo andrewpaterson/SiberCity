@@ -780,7 +780,7 @@ SInt32Vec3 CFootPaths::GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep)
 
 	//Hardly anywhere is anything in the way.
 	sBest = sKeep;
-	iBest = HasRoom(sCell.x * PATTERN_SIZE + sKeep.x, sCell.y * PATTERN_SIZE + sKeep.y) ? 0 : 0x7fffffff;
+	iBest = HasRoom(sCell.x * PATTERN_SIZE + sKeep.x, sCell.y * PATTERN_SIZE + sKeep.y) ? 0 : INT32_MAX;
 	for (y = 0; (iBest > 0) && (y < PATTERN_SIZE); y++)
 	{
 		for (x = 0; x < PATTERN_SIZE; x++)
@@ -812,6 +812,7 @@ bool CFootPaths::CanStand(SInt32Vec2 sFine)
 	int32	x;
 	int32	y;
 
+	static_assert(PATTERN_SIZE * PATTERN_SIZE <= 64, "There's a bit for each fine cell of a game cell.");
 	x = sFine.x >> PATTERN_SHIFT;
 	y = sFine.y >> PATTERN_SHIFT;
 	if (!IsWalkable(x, y))

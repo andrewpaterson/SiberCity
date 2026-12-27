@@ -41,6 +41,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PASS_LATER_PART		7		//What a meeting after that costs: one of so many parts.
 #define PASS_SQUEEZE_TICKS	30
 #define PASS_SLACK			4		//Of how near anybody gets, for where a step ends.
+#define PASS_ROUND_MOST		12		//How many may be held up each by the next, and the last by the first, for that to be found out.
 #define PASS_IN_HEAP		24		//Two are in one place if they're so much nearer than anybody gets.
 
 
@@ -787,7 +788,7 @@ uint16 CCityPassing::FindBlocker(uint16 uiWho)
 	int32		i;
 
 	uiBy = uiWho;
-	for (i = 0; i < PASS_NEAR; i++)
+	for (i = 0; i < PASS_ROUND_MOST; i++)
 	{
 		psPassed = Get(uiBy);
 		if (!IsWalker(uiBy) || (psPassed->psPassing->uiHeld == 0) || psPassed->bWaits)
@@ -847,7 +848,7 @@ bool CCityPassing::IsRoomAt(SInt32Vec3 sPlace)
 
 	for (ui = 0; ui < masPassed.NumElements(); ui++)
 	{
-		if ((GetPassFar(masPassed.Get(ui)->sPlace, sPlace) < PASS_NEAREST_CLOSE) && (abs(masPassed.Get(ui)->sPlace.z - sPlace.z) < PASS_HIGH))
+		if (GetPassFar(masPassed.Get(ui)->sPlace, sPlace) < PASS_NEAREST_CLOSE)
 		{
 			return false;
 		}
