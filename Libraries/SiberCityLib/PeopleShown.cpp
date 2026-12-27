@@ -115,7 +115,8 @@ EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
 	switch (uiKind)
 	{
 	case PIT_Food:		return (uiState == FOOD_COOKED) ? TH_Meal : TH_Food;
-	case PIT_Bag:		return TH_Bag;
+	case PIT_Bag:
+	case PIT_Valuable:	return TH_Bag;
 	case PIT_Rubbish:	return TH_Rubbish;
 	case PIT_Sack:		return TH_Sack;
 	case PIT_Washing:	return TH_Washing;

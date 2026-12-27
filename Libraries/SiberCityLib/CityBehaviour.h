@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
 #include "CityWalkers.h"
+#include "HomeThings.h"
 #include "StandingPlaces.h"
 #include "PeoplePlan.h"
 #include "PeopleShown.h"
@@ -227,6 +228,7 @@ protected:
 	CCityTroubles					mcTroubles;
 	CCityFights						mcFights;		//Those that are watched.
 	CPeopleShown					mcShown;
+	CHomeThings						mcThings;
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
 	uint32						muiMinuteAt;	//The tick that this minute began at.
@@ -246,6 +248,7 @@ protected:
 	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's
 													//looked for, and so never when it's saved.
 	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
+	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.  Never so when it's saved.
 
@@ -326,6 +329,13 @@ public:
 	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
 	void				LearnWays(uint16 uiHousehold) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
+	bool				GetThingTerms(uint8 uiThing, SThingTerms* psDest) override;
+	bool				IsThingFor(uint16 uiHousehold, uint8 uiThing) override;
+	uint32				FindShelf(SPlace sPlace) override;
+	void				ThingsChanged(uint16 uiHousehold) override;
+	CHomeThings*		GetHomeThings(void);
+	uint32				GetShelf(uint16 uiShop);
+	uint8				GetSoldAt(uint16 uiShop);
 
 	uint32				GetTicks(void);
 	uint32				GetTicksInMinute(void);
@@ -364,6 +374,13 @@ protected:
 	SHomeArea*			GetArea(size uiArea);
 	SCityLot*			GetLot(size uiLot);
 	void				SetRents(void);
+	void				ShowThings(void);
+	void				FindShelves(void);
+	void				AddShelves(void);
+	void				FillShelves(void);
+	void				FillShelf(uint32 uiShelf, uint8 uiSold);
+	void				PassThings(void);
+	bool				HasForFun(SOffer* psOffer, uint32 uiOffer);
 	bool				IsInStreet(uint16 uiWho);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);

@@ -1,0 +1,367 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/PersonReport.h"
+#include "TestCityHelpers.h"
+
+
+#define BELONGINGS_PEOPLE	1200
+#define BELONGINGS_FROM		(8 * 60)
+#define BELONGINGS_DAYS		4
+#define BELONGINGS_EACH		60		//Households that are made rich or poor.
+#define BELONGINGS_RICH		4000
+#define BELONGINGS_POOR		3
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each prop is one thing at most, each thing that can be seen is found by any of its props, and every kind of shop has
+// something.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestValuableTable(void)
+{
+	const SValuable*	psValuable;
+	uint8				uiSold;
+	uint8				uiThing;
+	uint8				ui;
+	int32				iOrnaments;
+
+	uiSold = 0;
+	iOrnaments = 0;
+	for (uiThing = 0; uiThing < VA_Num; uiThing++)
+	{
+		psValuable = GetValuable(uiThing);
+		AssertTrue(psValuable->uiWorth >= 40);
+		AssertTrue((psValuable->uiLiked > 0) && (psValuable->uiLiked <= 100));
+		AssertTrue((psValuable->uiSold == 0) || (psValuable->uiSize <= TZ_Armful));	//Nobody walks home with more.
+		uiSold |= psValuable->uiSold;
+		iOrnaments += IsOrnament(uiThing) ? 1 : 0;
+		for (ui = 0; ui < VALUABLE_PROPS; ui++)
+		{
+			if (psValuable->auiProps[ui] != 0)
+			{
+				AssertInt(uiThing, FindValuableOf(psValuable->auiProps[ui]));
+			}
+		}
+	}
+	AssertInt(20, iOrnaments);
+	AssertInt(SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET, uiSold);
+	AssertTrue(GetValuable(VA_Num) == NULL);
+	AssertInt(VALUABLE_NONE, FindValuableOf(0));
+	AssertInt(VALUABLE_NONE, FindValuableOf(PR_Sofa));
+	AssertInt(0, GetSoldIn(RK_Living));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of a city's props are gone for now.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountGone(CCityMaker* pcMaker)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		iGone;
+	int32		x;
+	int32		y;
+
+	iGone = 0;
+	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		{
+			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				iGone += ((psProp->uiState & PROP_GONE) != 0) ? 1 : 0;
+			}
+		}
+	}
+	return iGone;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everything in a home is seen if whoever lives there has it, and not if they don't.  Both happen.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckShown(CCityBehaviour* pcPeople)
+{
+	SHomeThing*	psThing;
+	uint64		uiHas;
+	uint16		uiHousehold;
+	uint16		uiDwelling;
+	size		ui;
+	int32		iWrong;
+	int32		iThere;
+	int32		iGone;
+	bool		bThere;
+
+	iWrong = 0;
+	iThere = 0;
+	iGone = 0;
+	for (uiDwelling = 0; uiDwelling < pcPeople->GetHouseholds()->NumDwellings(); uiDwelling++)
+	{
+		uiHousehold = pcPeople->GetHouseholds()->GetDwelling(uiDwelling)->uiHousehold;
+		uiHas = (uiHousehold != BEHAVIOUR_NONE) ? pcPeople->GetThings(uiHousehold) : (uint64)0;
+		for (ui = 0; ui < pcPeople->GetHomeThings()->NumThings(uiDwelling); ui++)
+		{
+			psThing = pcPeople->GetHomeThings()->GetThing(uiDwelling, ui);
+			bThere = (psThing->psProp->uiState & PROP_GONE) == 0;
+			iThere += bThere ? 1 : 0;
+			iGone += bThere ? 0 : 1;
+			iWrong += (bThere != ((uiHas & ((uint64)1 << psThing->uiThing)) != 0)) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2(IntToString(iThere), " things are seen in people's homes and ", IntToString(iGone), " places are empty", NULL);
+	AssertInt(0, iWrong);
+	AssertTrue(iThere > 50);
+	AssertTrue(iGone > 10);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A household with a television that's to be seen in its home, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindWithTelevision(CCityBehaviour* pcPeople, SHomeThing** ppsThing)
+{
+	SHomeThing*	psThing;
+	uint16		uiHousehold;
+	uint16		uiDwelling;
+	size		ui;
+
+	for (uiDwelling = 0; uiDwelling < pcPeople->GetHouseholds()->NumDwellings(); uiDwelling++)
+	{
+		uiHousehold = pcPeople->GetHouseholds()->GetDwelling(uiDwelling)->uiHousehold;
+		for (ui = 0; (uiHousehold != BEHAVIOUR_NONE) && (ui < pcPeople->GetHomeThings()->NumThings(uiDwelling)); ui++)
+		{
+			psThing = pcPeople->GetHomeThings()->GetThing(uiDwelling, ui);
+			if ((psThing->uiThing == VA_Television) && ((psThing->psProp->uiState & PROP_GONE) == 0))
+			{
+				*ppsThing = psThing;
+				return uiHousehold;
+			}
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A television that's taken goes from the room, the window hears of it if it's looking there, and it's said of whoever had it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestThingGone(CCityBehaviour* pcPeople)
+{
+	CChars		szText;
+	SHomeThing*	psThing;
+	SInt32Vec2	sElsewhere;
+	uint32		uiItem;
+	uint16		uiHousehold;
+
+	psThing = NULL;
+	uiHousehold = FindWithTelevision(pcPeople, &psThing);
+	AssertTrue(uiHousehold != BEHAVIOUR_NONE);
+	szText.Init();
+	AppendPersonThings(&szText, pcPeople, pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst);
+	AssertTrue(strstr(szText.Text(), "a television") != NULL);
+	szText.Kill();
+
+	pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 1);
+	AssertFalse(pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 1));
+	uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholds()->Get(uiHousehold)->uiThings);
+	while (pcPeople->GetItems()->GetState(uiItem) != VA_Television)
+	{
+		uiItem = pcPeople->GetItems()->GetNext(uiItem);
+	}
+	pcPeople->GetItems()->Remove(uiItem);
+	pcPeople->ThingsChanged(uiHousehold);
+	AssertInt(PROP_GONE, psThing->psProp->uiState);
+	AssertTrue(pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 1));
+
+	AssertTrue(pcPeople->AddThing(uiHousehold, VA_Television));
+	AssertInt(0, psThing->psProp->uiState);
+	sElsewhere.Init(psThing->sCell.x + 40, psThing->sCell.y);
+	AssertFalse(pcPeople->GetHomeThings()->TakeChanges(sElsewhere, 20));
+	AssertFalse(pcPeople->GetHomeThings()->TakeChanges(psThing->sCell, 20));	//It's been asked for once.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many things there are on shops' shelves.  Every shelf is found from where it stands.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountOnShelves(CCityBehaviour* pcPeople, CCityHomes* pcHomes, int32* piShelves)
+{
+	CItemStore*	pcItems;
+	uint32		uiShelf;
+	uint32		uiItem;
+	uint16		uiShop;
+	int32		iThings;
+
+	pcItems = pcPeople->GetItems();
+	iThings = 0;
+	*piShelves = 0;
+	for (uiShop = 0; uiShop < pcHomes->NumAreas(); uiShop++)
+	{
+		uiShelf = pcPeople->GetShelf(uiShop);
+		if (uiShelf == ITEM_NONE)
+		{
+			continue;
+		}
+		(*piShelves)++;
+		AssertTrue(pcPeople->GetSoldAt(uiShop) != 0);
+		AssertInt(HOLDER_SHELF, pcItems->GetHolder(uiShelf)->uiKind);
+		AssertInt((int32)uiShelf, (int32)pcPeople->FindShelf(pcItems->GetHolder(uiShelf)->sPlace));
+		for (uiItem = pcItems->GetFirstHeld(uiShelf); uiItem != ITEM_NONE; uiItem = pcItems->GetNext(uiItem))
+		{
+			AssertInt(PIT_Valuable, pcItems->GetKind(uiItem));
+			iThings++;
+		}
+	}
+	return iThings;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one has money and nothing of its own, the other the other way about.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeRich(CCityBehaviour* pcPeople, uint16 uiHousehold)
+{
+	SHousehold*	psHousehold;
+	uint32		uiItem;
+
+	psHousehold = pcPeople->GetHouseholds()->Get(uiHousehold);
+	for (uiItem = pcPeople->GetItems()->GetFirstHeld(psHousehold->uiThings); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetFirstHeld(psHousehold->uiThings))
+	{
+		pcPeople->GetItems()->Remove(uiItem);
+	}
+	pcPeople->ThingsChanged(uiHousehold);
+	psHousehold->iMoney = BELONGINGS_RICH;
+	psHousehold->uiDebt = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The poor pawn what they have and the rich buy what they haven't.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBoughtAndPawned(CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	SHousehold*		psHousehold;
+	uint16			auiRich[BELONGINGS_EACH];
+	uint16			auiPoor[BELONGINGS_EACH];
+	uint16			ui;
+	int32			iRich;
+	int32			iPoor;
+	int32			iBought;
+	int32			iPawned;
+	int32			iShelves;
+	int32			iBefore;
+	int32			iAfter;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	iRich = 0;
+	iPoor = 0;
+	for (ui = 0; ui < pcPeople->GetHouseholds()->NumHouseholds(); ui++)
+	{
+		psHousehold = pcPeople->GetHouseholds()->Get(ui);
+		if ((psHousehold->uiDwelling == BEHAVIOUR_NONE) || (pcPeople->GetCreature(psHousehold->uiFirst)->uiAge != CAG_Grown))
+		{
+			continue;
+		}
+		if ((iRich < BELONGINGS_EACH) && (ui % 2 == 0))
+		{
+			MakeRich(pcPeople, ui);
+			auiRich[iRich++] = ui;
+		}
+		else if ((iPoor < BELONGINGS_EACH) && (ui % 2 != 0) && (pcPeople->GetThings(ui) != 0))
+		{
+			psHousehold->iMoney = BELONGINGS_POOR;
+			auiPoor[iPoor++] = ui;
+		}
+	}
+	AssertInt(BELONGINGS_EACH, iRich);
+	AssertInt(BELONGINGS_EACH, iPoor);
+	iBefore = CountOnShelves(pcPeople, pcSimulation->GetHomes(), &iShelves);
+	AssertTrue(iShelves > 0);
+	AssertTrue(iBefore > iShelves * 5);
+
+	TickMinutes(pcSimulation, BELONGINGS_DAYS * MINUTES_IN_DAY);
+	iBought = 0;
+	iPawned = 0;
+	for (ui = 0; ui < BELONGINGS_EACH; ui++)
+	{
+		iBought += (pcPeople->GetThings(auiRich[ui]) != 0) ? 1 : 0;
+		iPawned += (pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholds()->Get(auiPoor[ui])->uiPledged) != ITEM_NONE) ? 1 : 0;
+	}
+	iAfter = CountOnShelves(pcPeople, pcSimulation->GetHomes(), &iShelves);
+	gcLogger.Info2("Of ", IntToString(BELONGINGS_EACH), " with money ", IntToString(iBought), " bought something, and of as many without ", IntToString(iPawned), " pawned something", NULL);
+	gcLogger.Info2(IntToString(iShelves), " shops had ", IntToString(iBefore), " things and have ", IntToString(iAfter), NULL);
+	AssertTrue(iBought > BELONGINGS_EACH / 4);
+	AssertTrue(iPawned > 3);
+	CheckShown(pcPeople);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityBelongings(void)
+{
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	pSimulation;
+
+	BeginTests();
+	ObjectsInit();
+
+	TestValuableTable();
+	cMaker.Init();
+	cMaker.Make(1, 256, 256);
+	AssertInt(0, CountGone(&cMaker));
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, BELONGINGS_FROM, BELONGINGS_PEOPLE);
+	AssertTrue(CountGone(&cMaker) > 0);
+	CheckShown(pSimulation->GetBehaviour());
+	TestThingGone(pSimulation->GetBehaviour());
+	TestBoughtAndPawned(&pSimulation);
+	pSimulation = NULL;
+	AssertInt(0, CountGone(&cMaker));	//As it was made.
+	cMaker.Kill();
+
+	ObjectsKill();
+	TestStatistics();
+}
+

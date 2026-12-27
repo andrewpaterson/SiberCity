@@ -219,7 +219,16 @@
     <ClCompile Include="CityTroubles.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityBelongings.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityCouples.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="HomeThings.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="Valuables.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityPosts.cpp">
@@ -657,6 +666,12 @@
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="HomeTables.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="HomeThings.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="Valuables.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="IndoorWays.h">

@@ -213,6 +213,8 @@ static void TestPeopleFileBroken(CCityFile* pcFile)
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_DWELLINGS, offsetof(SCityDwelling, uiHome), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_DWELLINGS, offsetof(SCityDwelling, uiHome), (uint16)(pcFile->FindSection(CITY_SECTION_HOMES)->uiItems - 1));	//Another lot's.
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_HOUSEHOLDS, offsetof(SCityHousehold, sHousehold.uiFirst), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_HOUSEHOLDS, offsetof(SCityHousehold, sHousehold.uiThings) + 2, 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_HOUSEHOLDS, offsetof(SCityHousehold, sHousehold.uiPledged) + 2, 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_HOUSEHOLDS, offsetof(SCityHousehold, sHousehold.uiFirst), 1 + ((const SCityHousehold*)pcFile->GetItems(CITY_SECTION_HOUSEHOLDS))->sHousehold.uiFirst);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sPerson.uiHousehold), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sPerson.uiPost), 60000);

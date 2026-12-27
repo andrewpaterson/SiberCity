@@ -579,7 +579,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 		szText.Kill();
 		szText.Init();
 		AppendPersonReport(&szText, pcPeople, uiWho);
-		AssertInt(1, (int32)szText.Occurrences('\n'));
+		AssertInt(2, (int32)szText.Occurrences('\n'));
 		AssertTrue((strstr(szText.Text(), "lives in the ") != NULL) || (strstr(szText.Text(), "has no home") != NULL));
 		AssertTrue(strstr(szText.Text(), " in money") != NULL);
 		uiPost = pcPeople->GetPerson(uiWho)->uiPost;

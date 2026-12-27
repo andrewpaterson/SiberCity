@@ -450,7 +450,7 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 	int32		iLast;
 	bool		bSplit;
 
-	if ((iLevel >= psProp->uiLevel + PROP_PIECES) || ((iLevel > psProp->uiLevel) && (iLevel > GetSplitLevel(x, y, psProp))))
+	if (((psProp->uiState & PROP_GONE) != 0) || (iLevel >= psProp->uiLevel + PROP_PIECES) || ((iLevel > psProp->uiLevel) && (iLevel > GetSplitLevel(x, y, psProp))))
 	{
 		return false;
 	}

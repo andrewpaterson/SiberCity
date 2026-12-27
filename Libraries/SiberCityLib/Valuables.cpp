@@ -1,0 +1,130 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/HashOf.h"
+#include "CityFormat.h"
+#include "Props.h"
+#include "TableRows.h"
+#include "Valuables.h"
+
+
+//In EValuable's order.
+static const SValuable	gasValuables[] =
+{
+	{"a watch",	120,	TZ_Pocket,	0,	65,	SOLD_PAWN,	{0}},
+	{"jewellery",	360,	TZ_Pocket,	2,	45,	SOLD_PAWN,	{0}},
+	{"a camera",	190,	TZ_Pocket,	1,	35,	SOLD_PAWN | SOLD_MARKET,	{0}},
+	{"a cassette player",	90,	TZ_Pocket,	0,	50,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{0}},
+	{"a tool box",	110,	TZ_Armful,	0,	30,	SOLD_PAWN | SOLD_MARKET,	{0}},
+	{"a radio",	90,	TZ_Armful,	0,	60,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{PR_Radio}},
+	{"a television",	260,	TZ_Armful,	0,	90,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{PR_Television, PR_TelevisionCrate}},
+	{"a big television",	900,	TZ_ForTwo,	2,	70,	0,	{PR_BigTelevision, PR_WallOfScreens}},
+	{"a record player",	320,	TZ_Armful,	2,	55,	SOLD_PAWN | SOLD_REPAIR,	{PR_HiFi}},
+	{"a tape recorder",	240,	TZ_Armful,	2,	35,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{PR_ReelRecorder}},
+	{"a home computer",	600,	TZ_Armful,	2,	45,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{PR_HomeComputer, PR_HomeTerminal}},
+	{"a synthesiser",	420,	TZ_Armful,	1,	20,	SOLD_PAWN | SOLD_REPAIR,	{PR_Synthesiser}},
+	{"a ham radio",	280,	TZ_Armful,	0,	20,	SOLD_REPAIR | SOLD_MARKET,	{PR_HamRadio}},
+	{"a sewing machine",	160,	TZ_Armful,	1,	25,	SOLD_PAWN | SOLD_MARKET,	{PR_SewingMachine}},
+	{"a fish tank",	200,	TZ_ForTwo,	2,	30,	0,	{PR_FishTank}},
+	{"a safe",	500,	TZ_ForTwo,	3,	30,	0,	{PR_Safe}},
+	{"a glowing bonsai",	2600,	TZ_Vanload,	3,	25,	0,	{PR_GlowingBonsai}},
+	{"a column of jellyfish",	5200,	TZ_Vanload,	3,	30,	0,	{PR_JellyfishColumn}},
+	{"a case of orchids",	3000,	TZ_Vanload,	3,	25,	0,	{PR_OrchidCase}},
+	{"a picture of living moss",	2200,	TZ_ForTwo,	3,	25,	0,	{PR_MossPicture}},
+	{"a chrome figure",	3400,	TZ_Vanload,	3,	25,	0,	{PR_ChromeFigure}},
+	{"a neon sculpture",	2400,	TZ_Vanload,	3,	30,	0,	{PR_NeonSculpture}},
+	{"a set of turning brass rings",	3000,	TZ_Vanload,	3,	25,	0,	{PR_BrassRings}},
+	{"a big painting",	6000,	TZ_ForTwo,	3,	35,	0,	{PR_BigPainting}},
+	{"an ancient stone head",	7500,	TZ_Vanload,	3,	20,	0,	{PR_StoneHead}},
+	{"golden samurai armour",	9000,	TZ_Vanload,	3,	20,	0,	{PR_SamuraiArmour}},
+	{"a pair of old swords",	6500,	TZ_ForTwo,	3,	20,	0,	{PR_OldSwords}},
+	{"a grand piano",	5500,	TZ_Vanload,	3,	25,	0,	{PR_GrandPiano}},
+	{"a crystal chandelier",	4200,	TZ_Vanload,	3,	30,	0,	{PR_CrystalChandelier}},
+	{"a brass planetarium",	4800,	TZ_Vanload,	3,	20,	0,	{PR_BrassPlanetarium}},
+	{"a jewelled egg",	8000,	TZ_Pocket,	3,	25,	SOLD_PAWN,	{PR_JewelledEgg}},
+	{"a gold clock",	2800,	TZ_Pocket,	3,	35,	SOLD_PAWN,	{PR_GoldClock}},
+	{"a jade dragon",	3600,	TZ_Pocket,	3,	30,	SOLD_PAWN,	{PR_JadeDragon}},
+	{"a porcelain vase",	2000,	TZ_Pocket,	3,	40,	SOLD_PAWN,	{PR_PorcelainVase}},
+	{"a silver tea set",	1500,	TZ_Pocket,	3,	40,	SOLD_PAWN,	{PR_SilverTeaSet}},
+	{"a meteorite",	4000,	TZ_Pocket,	3,	20,	SOLD_PAWN,	{PR_MeteoriteCase}},
+};
+
+
+static_assert(NUM_ROWS(gasValuables) == VA_Num, "There's one row for each EValuable");
+static_assert(VA_Num <= VALUABLES_MOST, "An item's state has room for them, and so has a bit for each");
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL past the last.
+//
+//////////////////////////////////////////////////////////////////////////
+const SValuable* GetValuable(uint8 uiThing) { return (uiThing < VA_Num) ? &gasValuables[uiThing] : NULL; }
+bool IsOrnament(uint8 uiThing) { return (uiThing >= VA_Bonsai) && (uiThing < VA_Num); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What something that stands in a home is to whoever lives there, or VALUABLE_NONE for what's only furniture.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 FindValuableOf(uint16 uiProp)
+{
+	uint8	uiThing;
+	uint8	ui;
+
+	for (uiThing = 0; uiThing < VA_Num; uiThing++)
+	{
+		for (ui = 0; ui < VALUABLE_PROPS; ui++)
+		{
+			if ((uiProp != 0) && (gasValuables[uiThing].auiProps[ui] == uiProp))
+			{
+				return uiThing;
+			}
+		}
+	}
+	return VALUABLE_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Always the same for one household.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsLikedBy(uint8 uiThing, uint16 uiHousehold) { return HashMix32((uint32)uiHousehold * VALUABLES_MOST + uiThing) % 100 < gasValuables[uiThing].uiLiked; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which SOLD_... a kind of room is, or 0 if nothing's sold in it that somebody would keep.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetSoldIn(uint8 uiRoom)
+{
+	switch (uiRoom)
+	{
+	case RK_PawnShop:	return SOLD_PAWN;
+	case RK_RepairShop:	return SOLD_REPAIR;
+	case RK_Market:		return SOLD_MARKET;
+	default:			return 0;
+	}
+}
+

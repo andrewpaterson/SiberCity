@@ -55,7 +55,7 @@ void CCityBehaviour::FindOpen(void)
 		psKind = GetWorkOf(uiPost);
 		if ((psKind != NULL) && (psKind->uiOpens != SV_None) && IsDue(psPost->uiWho, 0) && IsAtShop(psPost->uiWho, psPost->uiWorkplace))
 		{
-			*mauiOpen.Get(psPost->uiWorkplace) |= (uint32)1 << psKind->uiOpens;
+			*mauiOpen.Get(psPost->uiWorkplace) |= ((uint32)1 << psKind->uiOpens) | ((psKind->uiOpens == SV_Pawn) ? (uint32)1 << SV_Goods : 0);	//What's pawned there is sold there.
 		}
 	}
 }
@@ -102,7 +102,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 		return false;
 	}
 	psOffer = mpOffers->Get(uiOffer);
-	if (IsPastJam(uiWho, psOffer->sPlace) || IsKeptFromMeeting(uiWho, uiOffer))
+	if (IsPastJam(uiWho, psOffer->sPlace) || IsKeptFromMeeting(uiWho, uiOffer) || !HasForFun(psOffer, uiOffer))
 	{
 		return false;
 	}
@@ -371,7 +371,7 @@ uint32 CCityBehaviour::FindOffer(uint16 uiWho, uint16 uiTask)
 		{
 			continue;
 		}
-		uiOffer = FindOfferIn(uiWho, uiShop, uiService, uiTask);
+		uiOffer = FindOfferIn(uiWho, uiShop, uiService, GetTaskOffered(uiTask));
 		if ((uiOffer == ITEM_NONE) || !MayTake(uiWho, uiOffer))
 		{
 			continue;

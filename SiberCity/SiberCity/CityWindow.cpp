@@ -538,7 +538,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 		}
 		while ((miBehind >= CITY_WINDOW_TICK_MILLISECONDS) && ((miSnapshotTicks >= 0) || (GetDebugTickCount() - iFrom < CITY_WINDOW_MOST_AT_ONCE)));
 		Follow();
-		if (mcView.IsMoved())
+		if (mpSimulation->GetBehaviour()->GetHomeThings()->TakeChanges(mpArea->GetMiddle(), mpArea->GetReach()) || mcView.IsMoved())
 		{
 			ShowArea();
 		}

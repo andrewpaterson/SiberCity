@@ -5,13 +5,13 @@ import sys, os, re, pickle, multiprocessing
 HERE = os.path.dirname(os.path.abspath(__file__)) + "/"
 sys.path.insert(0, HERE)
 from iso import *
-import roofs, yards, indoors, outdoors
+import roofs, yards, indoors, outdoors, treasures
 LIBRARY = HERE + "../../Libraries/SiberCityLib/"
 PICKLE = HERE + "props.pickle"
 
 
 def everything():
-    return roofs.roofs() + yards.all_props() + outdoors.all_outdoors()
+    return roofs.roofs() + yards.all_props() + outdoors.all_outdoors() + treasures.treasures()
 
 
 def work(a):

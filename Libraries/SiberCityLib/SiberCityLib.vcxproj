@@ -75,7 +75,10 @@
     <ClCompile Include="CityAppointments.cpp" />
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
+    <ClCompile Include="CityBelongings.cpp" />
     <ClCompile Include="CityCouples.cpp" />
+    <ClCompile Include="HomeThings.cpp" />
+    <ClCompile Include="Valuables.cpp" />
     <ClCompile Include="CityPosts.cpp" />
     <ClCompile Include="CityOnlookers.cpp" />
     <ClCompile Include="CityTalk.cpp" />
@@ -227,6 +230,8 @@
     <ClInclude Include="GroundSlabs.h" />
     <ClInclude Include="Guide.h" />
     <ClInclude Include="HomeTables.h" />
+    <ClInclude Include="HomeThings.h" />
+    <ClInclude Include="Valuables.h" />
     <ClInclude Include="IndoorWays.h" />
     <ClInclude Include="DoorTurns.h" />
     <ClInclude Include="LayoutDivider.h" />

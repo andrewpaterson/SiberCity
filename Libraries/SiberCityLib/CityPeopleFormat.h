@@ -38,6 +38,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HOLDER_BIN				2
 #define HOLDER_WARDROBE			3
 #define HOLDER_WORN				4		//What somebody has on.  It has no place of its own.
+#define HOLDER_SHELF			5		//What a shop sells that people keep.
 
 
 //The one thing the section of the time has.
@@ -84,7 +85,6 @@ DATA_OF_FIXED_WIDTH(SCityDwelling, 16);
 struct SCityHousehold
 {
 	SHousehold		sHousehold;
-	uint16			auiPad[4];
 };
 
 DATA_OF_FIXED_WIDTH(SCityHousehold, 64);

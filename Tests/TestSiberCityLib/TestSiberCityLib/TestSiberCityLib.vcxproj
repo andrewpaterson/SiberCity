@@ -78,6 +78,7 @@
     <ClCompile Include="TestCitySimulation.cpp" />
     <ClCompile Include="TestCityTraffic.cpp" />
     <ClCompile Include="TestCityFights.cpp" />
+    <ClCompile Include="TestCityBelongings.cpp" />
     <ClCompile Include="TestCityCouples.cpp" />
     <ClCompile Include="TestCityDeciding.cpp" />
     <ClCompile Include="TestCityPosts.cpp" />

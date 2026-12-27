@@ -14,6 +14,7 @@ of its turns, in `Pictures/Props`. It needs nothing but Python 3.
 | `indoors.py`, `outdoors.py` | More for rooms, and more for streets, parks, yards, roofs, the canal and the lines, with other designs of lamps, bins and benches |
 | `features.py` | Slabs of ground, cliffs and the canal's walls painted over again |
 | `look.py` | A page of models to look at: `python look.py <out.png> <module> <function> ["its name" ...]` |
+| `treasures.py` | The ornaments of the rich |
 | `insides.py` | The walls, doors and floors of rooms: the sheets that are painted, and the pictures cut out of it |
 | `models.py` | Makes every model, and writes `PropBoxes.cpp` and the props' numbers in `Props.h` |
 | `pictures.py` | Guides to paint, and the finished sheets, with as much of a painting over the model as looks right |

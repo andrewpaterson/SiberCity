@@ -601,7 +601,7 @@ bool CCityFileChecker::AreHouseholdsGood(void)
 			continue;	//There isn't one of this number any more.
 		}
 		if (!IsNumberOf(psHousehold->uiDwelling, CITY_SECTION_DWELLINGS) || (psDwelling[psHousehold->uiDwelling].sDwelling.uiHousehold != ui) || (psHousehold->uiPeople == 0) ||
-			!IsHolderOrNone(psHousehold->uiLarder) || !IsHolderOrNone(psHousehold->uiBin))
+			!IsHolderOrNone(psHousehold->uiLarder) || !IsHolderOrNone(psHousehold->uiBin) || !IsHolderOrNone(psHousehold->uiThings) || !IsHolderOrNone(psHousehold->uiPledged))
 		{
 			return false;
 		}

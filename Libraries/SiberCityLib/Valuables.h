@@ -1,0 +1,98 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __VALUABLES_H__
+#define __VALUABLES_H__
+#include "ProceduralLib/PersonWorld.h"
+
+
+//What people in a city own beside their clothes, their food and what's built in: the state of an item that's a PIT_Valuable.
+enum EValuable
+{
+	VA_Watch,
+	VA_Jewellery,
+	VA_Camera,
+	VA_CassettePlayer,
+	VA_ToolBox,
+	VA_Radio,
+	VA_Television,
+	VA_BigTelevision,
+	VA_RecordPlayer,
+	VA_TapeRecorder,
+	VA_Computer,
+	VA_Synthesiser,
+	VA_HamRadio,
+	VA_SewingMachine,
+	VA_FishTank,
+	VA_Safe,
+	VA_Bonsai,			//The first ornament.  They're for the rich.
+	VA_Jellyfish,
+	VA_Orchids,
+	VA_MossPicture,
+	VA_ChromeFigure,
+	VA_NeonSculpture,
+	VA_BrassRings,
+	VA_Painting,
+	VA_StoneHead,
+	VA_SamuraiArmour,
+	VA_Swords,
+	VA_Piano,
+	VA_Chandelier,
+	VA_Planetarium,
+	VA_JewelledEgg,
+	VA_GoldClock,
+	VA_JadeDragon,
+	VA_Vase,
+	VA_TeaSet,
+	VA_Meteorite,
+
+	VA_Num,
+};
+
+
+#define VALUABLE_NONE		0xff
+#define VALUABLE_PROPS		2
+
+#define SOLD_PAWN			0x01	//Where a thing's sold: at a pawn shop, what others had before,
+#define SOLD_REPAIR			0x02	//at a repairer's
+#define SOLD_MARKET			0x04	//and in a market hall.
+
+
+struct SValuable
+{
+	const char*	szName;
+	uint16		uiWorth;
+	uint8		uiSize;						//EThingSize.
+	uint8		uiRung;						//Of the ladder of homes, the lowest that it's for.
+	uint8		uiLiked;					//How many of 100 households would have one.
+	uint8		uiSold;						//SOLD_...
+	uint16		auiProps[VALUABLE_PROPS];	//What it looks like in a room, 0 if it isn't seen there.
+};
+
+
+const SValuable*	GetValuable(uint8 uiThing);
+uint8				FindValuableOf(uint16 uiProp);
+bool				IsOrnament(uint8 uiThing);
+bool				IsLikedBy(uint8 uiThing, uint16 uiHousehold);
+uint8				GetSoldIn(uint8 uiRoom);
+
+
+#endif // __VALUABLES_H__
+

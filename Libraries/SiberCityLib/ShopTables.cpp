@@ -43,6 +43,8 @@ static const SServiceTask	gasServiceTasks[] =
 	{PTA_PlayCards,		SV_Cards,		15,					25,									0},
 	{PTA_BorrowMoney,	SV_Cards,		0,					0,									QUEUE_AT_SHOPS},
 	{PTA_Pawn,			SV_Pawn,		0,					0,									QUEUE_AT_SHOPS},
+	{PTA_Redeem,		SV_Pawn,		0,					0,									QUEUE_AT_SHOPS},
+	{PTA_BuyThing,		SV_Goods,		0,					0,									QUEUE_AT_SHOPS},
 	{PTA_BatheOut,		SV_Baths,		7,					6,									0},
 	{PTA_ShowerOut,		SV_Baths,		4,					3,									0},
 	{PTA_Haircut,		SV_Barber,		14,					16,									QUEUE_AT_SHOPS},

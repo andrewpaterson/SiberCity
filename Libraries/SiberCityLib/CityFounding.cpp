@@ -34,6 +34,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WAGE_LEAST			60	//Where a lot isn't gone into and has a post that nobody has.
 #define WAGE_MOST			130
 #define POSTS_TO_VACANCY	25	//How many there are to each that nobody has, to begin with.
+#define THING_OWNED			85	//Of 100 things there's a place for in somebody's home, how many they have,
+#define ORNAMENT_OWNED		70	//of those that are ornaments,
+#define SMALL_THING_OWNED	60	//and of what they'd like that's worth no more
+#define SMALL_THING_MOST	360	//than this.
 #define WAY_MINUTES_MOST	180	//From door to door, to work, for those who have some to begin with.
 
 
@@ -359,6 +363,49 @@ void CCityFounding::AddBelongings(void)
 			{
 				mpcPeople->mpItems->AddHeld(PIT_Rubbish, 0, psHousehold->uiBin);
 			}
+		}
+		AddThings(ui);
+	}
+	mpcPeople->AddShelves();
+	mpcPeople->FillShelves();
+	mpcPeople->ShowThings();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Most of what there's room for in their home, and some of what's small and that they'd like.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddThings(uint16 uiHousehold)
+{
+	const SValuable*	psValuable;
+	uint64				uiThere;
+	uint16				uiDwelling;
+	size				ui;
+	uint8				uiThing;
+	uint8				uiChance;
+
+	uiDwelling = mpcPeople->mpHouseholds->Get(uiHousehold)->uiDwelling;
+	uiThere = 0;
+	for (ui = 0; ui < mpcPeople->mcThings.NumThings(uiDwelling); ui++)
+	{
+		uiThere |= (uint64)1 << mpcPeople->mcThings.GetThing(uiDwelling, ui)->uiThing;
+	}
+	for (uiThing = 0; uiThing < VA_Num; uiThing++)
+	{
+		psValuable = GetValuable(uiThing);
+		if ((uiThere & ((uint64)1 << uiThing)) != 0)
+		{
+			uiChance = (uint8)(IsOrnament(uiThing) ? ORNAMENT_OWNED : THING_OWNED);
+		}
+		else
+		{
+			uiChance = (uint8)(((psValuable->uiWorth <= SMALL_THING_MOST) && (psValuable->uiSize <= TZ_Armful) && mpcPeople->IsThingFor(uiHousehold, uiThing)) ? SMALL_THING_OWNED : 0);
+		}
+		if (mpcPeople->Random(0, 99) < uiChance)
+		{
+			mpcPeople->AddThing(uiHousehold, uiThing);
 		}
 	}
 }

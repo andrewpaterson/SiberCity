@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define REPORT_NAMED	4		//Of those someone lives with.
+#define REPORT_THINGS	7		//Of what they own.
 
 
 //Who someone is, for whoever watches the city: what they're like, whom they live with and where, their money and their
@@ -31,6 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //live and where they work is added to it.
 void	AppendPersonMarks(CChars* pszDest, SCreature* psCreature, SPerson* psPerson);
 void	AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
+void	AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho);
 void	AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 void	AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 void	AppendMinuteOfDay(CChars* pszDest, int32 iMinute);

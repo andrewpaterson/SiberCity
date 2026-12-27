@@ -130,6 +130,8 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiArrived.Init();
 	mauiMay.Init();
 	mauiOpen.Init();
+	mauiShelves.Init();
+	mcThings.Init();
 }
 
 
@@ -192,6 +194,8 @@ void CCityBehaviour::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::Free(void)
 {
+	mcThings.Kill();
+	mauiShelves.Kill();
 	mauiOpen.Kill();
 	mauiArrived.Kill();
 	mauiMay.Kill();
@@ -266,6 +270,8 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	pOffers = OPMalloc<COfferTable>(NumWhos(), (uint16)psParts->pcHomes->NumAreas());
 	psParts->pcHomes->AddOffers(&pOffers);
 	SetParts(psParts);
+	FindShelves();
+	ShowThings();
 	FindOpen();
 	StartWalks();
 	CountInRooms();
@@ -297,6 +303,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
 	mcFights.Make(msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, &mcStanding, muiSeed);
 	mcShown.Make(this);
+	mcThings.Make(msParts.pcCity, msParts.pcHomes);
 	masNow.ReInit();
 	masNow.AddNum(NumWhos());
 	mauiMay.ReInit();
@@ -454,6 +461,7 @@ void CCityBehaviour::Settle(uint16 uiHousehold)
 	psHousehold->uiLarder = masHolders.Get(psHousehold->uiDwelling)->uiLarder;
 	psHousehold->uiBin = masHolders.Get(psHousehold->uiDwelling)->uiBin;
 	ShareBeds(uiHousehold);
+	ThingsChanged(uiHousehold);
 	uiMember = 0;
 	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
@@ -478,6 +486,7 @@ void CCityBehaviour::Settle(uint16 uiHousehold)
 			mpItems->GetHolder(GetPerson(uiWho)->uiWardrobe)->sPlace = (uiWardrobe != HOME_SPOTS_NONE) ? GetSpot(uiWardrobe)->sPlace : sPlace;
 		}
 	}
+	mpItems->GetHolder(psHousehold->uiThings)->sPlace = GetCreature(psHousehold->uiFirst)->sHome;
 }
 
 
@@ -642,6 +651,7 @@ void CCityBehaviour::NextMinute(void)
 			TellPaths();
 		}
 	}
+	PassThings();
 	FindOpen();
 	MakeAppointments();
 }

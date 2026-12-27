@@ -244,6 +244,83 @@ void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a household has of any worth, dearest first, and what's at a pawn shop.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendThings(CChars* pszDest, uint64 uiThings, int32 iMost)
+{
+	const SValuable*	psBest;
+	uint64				uiLeft;
+	uint8				uiThing;
+	uint8				uiBest;
+	int32				iThings;
+	int32				iNamed;
+	int32				i;
+
+	iThings = 0;
+	for (uiThing = 0; uiThing < VA_Num; uiThing++)
+	{
+		iThings += ((uiThings & ((uint64)1 << uiThing)) != 0) ? 1 : 0;
+	}
+	iNamed = Lesser(iThings, iMost);
+	uiLeft = uiThings;
+	for (i = 0; i < iNamed; i++)
+	{
+		psBest = NULL;
+		uiBest = 0;
+		for (uiThing = 0; uiThing < VA_Num; uiThing++)
+		{
+			if (((uiLeft & ((uint64)1 << uiThing)) != 0) && ((psBest == NULL) || (GetValuable(uiThing)->uiWorth > psBest->uiWorth)))
+			{
+				psBest = GetValuable(uiThing);
+				uiBest = uiThing;
+			}
+		}
+		uiLeft &= ~((uint64)1 << uiBest);
+		AppendListed(pszDest, psBest->szName, i, (iNamed < iThings) ? iNamed + 1 : iNamed);
+	}
+	if (iNamed < iThings)
+	{
+		pszDest->Append(" and ")->Append(iThings - iNamed)->Append(" more things");
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	SHousehold*	psHousehold;
+	uint64		uiThings;
+	uint64		uiPledged;
+	uint32		uiItem;
+
+	psHousehold = pcPeople->GetHouseholdOf(uiWho);
+	uiThings = pcPeople->GetThings(pcPeople->GetPerson(uiWho)->uiHousehold);
+	pszDest->Append((psHousehold->uiPeople > 1) ? "between them they own " : "owns ");
+	if (uiThings == 0)
+	{
+		pszDest->Append("nothing of any worth");
+	}
+	AppendThings(pszDest, uiThings, REPORT_THINGS);
+	uiPledged = 0;
+	for (uiItem = pcPeople->GetItems()->GetFirstHeld(psHousehold->uiPledged); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetNext(uiItem))
+	{
+		uiPledged |= (uint64)1 << pcPeople->GetItems()->GetState(uiItem);
+	}
+	if (uiPledged != 0)
+	{
+		pszDest->Append("; at the pawn shop: ");
+		AppendThings(pszDest, uiPledged, REPORT_THINGS);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // All of it on two lines: themselves, and their home.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -257,6 +334,8 @@ void AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho,
 	AppendPersonPost(pszDest, pcPeople, uiWho, pasLinks);
 	pszDest->Append("\n");
 	AppendPersonHome(pszDest, pcPeople, uiWho, pasLinks);
+	pszDest->Append("\n");
+	AppendPersonThings(pszDest, pcPeople, uiWho);
 }
 
 

@@ -98,6 +98,7 @@ protected:
 	void		AddTiesToBabies(SPlannedHousehold* psHousehold, uint16 uiWho);
 	void		AddTies(CPeoplePlan* pcPlan);
 	void		AddBelongings(void);
+	void		AddThings(uint16 uiHousehold);
 	bool		IsGoneInto(size uiLot);
 	void		FindWorkplaces(CArrayTemplate<SCityWork>* pasWork);
 	void		FindSchools(CArrayTemplate<SCitySchool>* pasSchools);

@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - parts 1 to 4 are being built, on the user's word that day; nothing of them is done yet
-Next: part 1, what people own
+Status: in progress 2026-12-27 - parts 1 to 4 are being built, on the user's word; part 1 is built but for the vehicles
+Next: who owns each parked vehicle (the rest of part 1), then part 2, doors
 Waiting on the user: nothing yet; what comes up is under "Questions for you"; parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -293,4 +293,22 @@ None yet.
 What was built
 ==============
 
-Nothing yet.
+Part 1, what people own (2026-12-27), but for the vehicles
+----------------------------------------------------------
+- There are 36 things to own: 16 everyday ones and the 20 ornaments. Valuables.cpp is the table of them: what each is
+  worth, how big it is, who'd have it, where it's sold and what it looks like in a room.
+- A home starts with most of what there's a place for in it, and a few small things. In a small city a household has
+  three on average, and one in fourteen has nothing by the end of two weeks.
+- What stands in a room is there only while whoever lives there owns it. So a pawned television is gone, and nobody
+  watches it. That goes for music and the home computer too.
+- Pawnshops, repair shops and market halls have shelves of things that somebody has made room for or sold. They run down
+  and are filled up once a week. People with money to spare go and buy what they'd like, and carry it home in a bag.
+- Clicking on somebody says what they and their household own, dearest first, and what's at the pawnshop.
+- Safes stand in some of the rich homes, and the ornaments in penthouses, houses and big open flats: about 540 places in
+  a big city.
+- The economy is as it was: after two weeks in three cities 33, 271 and 460 households owe rent, and it was 31, 253 and
+  453 before. One household in ten or so has something at the pawnshop by then.
+- Things that differ from the plan:
+  - There's no locker to see for those with only a bed. They own small things, but where they keep them isn't shown.
+  - The ornaments show as plain shapes until PixelLab has painted them.
+  - The moss picture doesn't change and the brass rings don't turn: a prop has one picture today.
