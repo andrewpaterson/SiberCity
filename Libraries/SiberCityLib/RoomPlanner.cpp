@@ -2048,14 +2048,13 @@ bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
 	SInt32Vec2	sPlace;
 	ECitySide	eSide;
 	size		uiBest;
-	size		uiBestFrom;
 	size		uiFrom;
 	size		ui;
 	int32		iBest;
 	int32		iCost;
 	bool		bWay;
 
-	//From the way, or the roof.
+	//From the way, or the roof.  The last door found is always the best room's, as only a better one's is looked for.
 	bWay = false;
 	for (;;)
 	{
@@ -2072,7 +2071,6 @@ bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
 		{
 			break;
 		}
-		FindDoor(PC_Way, (uint16)(PC_Room + uiBest), &sPlace, &eSide);
 		PutDoor(sPlace, eSide, true);
 		masRooms.Get(uiBest)->bReached = true;
 		bWay = true;
@@ -2099,7 +2097,6 @@ bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
 	{
 		iBest = INT32_MAX;
 		uiBest = 0;
-		uiBestFrom = 0;
 		for (ui = uiFirst; ui < uiEnd; ui++)
 		{
 			for (uiFrom = uiFirst; (uiFrom < uiEnd) && !masRooms.Get(ui)->bReached; uiFrom++)
@@ -2109,13 +2106,11 @@ bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
 				{
 					iBest = iCost;
 					uiBest = ui;
-					uiBestFrom = uiFrom;
 				}
 			}
 		}
 		if (iBest != INT32_MAX)
 		{
-			FindDoor((uint16)(PC_Room + uiBestFrom), (uint16)(PC_Room + uiBest), &sPlace, &eSide);
 			PutDoor(sPlace, eSide, IsOffices() || IsShops() || (masRooms.Get(uiBest)->uiKind == RK_Bathroom) || (masRooms.Get(uiBest)->uiKind == RK_Bedroom));
 			masRooms.Get(uiBest)->bReached = true;
 		}
@@ -2140,41 +2135,7 @@ bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
 // False if they aren't.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomPlanner::FindDoor(uint16 uiFrom, uint16 uiTo, SInt32Vec2* psPlace, ECitySide* peSide)
-{
-	SInt32Vec2	sStep;
-	uint32		uiMost;
-	uint32		uiHash;
-	int32		iSide;
-	int32		x;
-	int32		y;
-	bool		bFound;
-
-	uiMost = 0;
-	bFound = false;
-	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
-	{
-		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
-		{
-			for (iSide = 0; (iSide < CS_Max) && (Get(x, y) == uiFrom); iSide++)
-			{
-				sStep = GetSideStep((ECitySide)iSide);
-				if (Get(x + sStep.x, y + sStep.y) == uiTo)
-				{
-					uiHash = (uint32)GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), CH_Door + iSide + miStorey * 4);
-					if (!bFound || (uiHash > uiMost))
-					{
-						bFound = true;
-						uiMost = uiHash;
-						psPlace->Init(x, y);
-						*peSide = (ECitySide)iSide;
-					}
-				}
-			}
-		}
-	}
-	return bFound;
-}
+bool CRoomPlanner::FindDoor(uint16 uiFrom, uint16 uiTo, SInt32Vec2* psPlace, ECitySide* peSide) { return FindSide(uiFrom, uiTo, false, psPlace, peSide); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -2183,9 +2144,19 @@ bool CRoomPlanner::FindDoor(uint16 uiFrom, uint16 uiTo, SInt32Vec2* psPlace, ECi
 // on a side that's seen if there's any.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomPlanner::FindRoofDoor(uint16 uiCell, SInt32Vec2* psPlace, ECitySide* peSide)
+bool CRoomPlanner::FindRoofDoor(uint16 uiCell, SInt32Vec2* psPlace, ECitySide* peSide) { return FindSide(uiCell, PC_Outside, true, psPlace, peSide); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The side with the highest chance of all those that a room's game cells have
+// with uiTo beyond them, or a roof if bRoof.  Where it is isn't touched if there's
+// none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::FindSide(uint16 uiFrom, uint16 uiTo, bool bRoof, SInt32Vec2* psPlace, ECitySide* peSide)
 {
-	SInt32Vec2	sStep;
+	SInt32Vec2	sBeside;
 	int32		iMost;
 	int32		iChance;
 	int32		iSide;
@@ -2197,11 +2168,16 @@ bool CRoomPlanner::FindRoofDoor(uint16 uiCell, SInt32Vec2* psPlace, ECitySide* p
 	{
 		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
 		{
-			for (iSide = 0; (iSide < CS_Max) && (Get(x, y) == uiCell); iSide++)
+			for (iSide = 0; (iSide < CS_Max) && (Get(x, y) == uiFrom); iSide++)
 			{
-				sStep = GetSideStep((ECitySide)iSide);
-				iChance = GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), CH_RoofDoor + iSide + miStorey * 4) + (IsSeenSide(iSide) ? 100 : 0);
-				if (IsRoof(x + sStep.x, y + sStep.y) && (iChance > iMost))
+				sBeside = GetBeside(x, y, (ECitySide)iSide);
+				if (bRoof ? !IsRoof(sBeside.x, sBeside.y) : (Get(sBeside.x, sBeside.y) != uiTo))
+				{
+					continue;
+				}
+				iChance = GetChance(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), (bRoof ? CH_RoofDoor : CH_Door) + iSide + miStorey * 4);
+				iChance += (bRoof && IsSeenSide(iSide)) ? 100 : 0;
+				if (iChance > iMost)
 				{
 					iMost = iChance;
 					psPlace->Init(x, y);

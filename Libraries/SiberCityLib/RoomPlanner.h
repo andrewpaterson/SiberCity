@@ -279,6 +279,7 @@ protected:
 	bool			ReachRooms(size uiFirst, size uiEnd);
 	bool			FindDoor(uint16 uiFrom, uint16 uiTo, SInt32Vec2* psPlace, ECitySide* peSide);
 	bool			FindRoofDoor(uint16 uiCell, SInt32Vec2* psPlace, ECitySide* peSide);
+	bool			FindSide(uint16 uiFrom, uint16 uiTo, bool bRoof, SInt32Vec2* psPlace, ECitySide* peSide);
 	void			PutDoor(SInt32Vec2 sPlace, ECitySide eSide, bool bDoor);
 	void			PutRoofDoor(SInt32Vec2 sPlace, ECitySide eSide);
 	void			PutRoofDoors(void);
