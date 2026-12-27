@@ -72,6 +72,7 @@ protected:
 	CCityTraffic*				mpcTraffic;		//May be NULL.
 	CArrayTemplate<SCityWalker>	masWalkers;		//By who they are.
 	CArrayTemplate<uint16>		mauiWalking;	//Those who are.
+	CArrayTemplate<uint16>		mauiAtSides;	//Those of them who are beside somebody, and maybe some who were until this tick.
 	CArrayTemplate<uint16>		mauiWaiting;	//The first is next to have their way found.
 	SInt32Vec2					msShown;		//The middle of what's watched, a game cell,
 	int32						miShownFar;		//and how far it is to its edges.  -1 if nothing is.
@@ -125,6 +126,8 @@ public:
 	bool			WalkBeside(uint16 uiWho, uint16 uiWith);
 	void			WaitForOther(uint16 uiWho, uint16 uiWith);
 	bool			IsBeside(uint16 uiWho);
+	size			NumAtSides(void) const;
+	uint16			GetAtSide(size ui);
 	void			LeaveSide(uint16 uiWho);
 	void			SetPaceMost(uint16 uiWho, uint8 uiPaceMost);
 	int32			GetFarBack(uint16 uiWho, uint16 uiTo);

@@ -271,9 +271,9 @@ bool CCityBehaviour::HasChildAlong(uint16 uiWho)
 	{
 		return true;
 	}
-	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
+	for (ui = 0; ui < mcWalkers.NumAtSides(); ui++)
 	{
-		uiOther = mcWalkers.GetWalking(ui);
+		uiOther = mcWalkers.GetAtSide(ui);
 		if (mcWalkers.IsBeside(uiOther) && (mcWalkers.Get(uiOther)->uiBeside == uiWho) && (GetCreature(uiOther)->uiAge == CAG_Child))
 		{
 			return true;

@@ -124,6 +124,7 @@ void CCityWalkers::Init(void)
 	mpcTraffic = NULL;
 	masWalkers.Init();
 	mauiWalking.Init();
+	mauiAtSides.Init();
 	mauiWaiting.Init();
 	msShown.Init(0, 0);
 	miShownFar = -1;
@@ -162,6 +163,7 @@ void CCityWalkers::Kill(void)
 	mcTurns.Kill();
 	mcPassing.Kill();
 	mauiWaiting.Kill();
+	mauiAtSides.Kill();
 	mauiWalking.Kill();
 	masWalkers.Kill();
 }
@@ -203,6 +205,8 @@ SCityWalker* CCityWalkers::Get(uint16 uiWho) { return masWalkers.Get(uiWho); }
 bool CCityWalkers::IsWalking(uint16 uiWho) { return Get(uiWho)->uiLeg != WK_None; }
 size CCityWalkers::NumWalking(void) const { return mauiWalking.NumElements(); }
 uint16 CCityWalkers::GetWalking(size ui) { return *mauiWalking.Get(ui); }
+size CCityWalkers::NumAtSides(void) const { return mauiAtSides.NumElements(); }
+uint16 CCityWalkers::GetAtSide(size ui) { return *mauiAtSides.Get(ui); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1099,11 +1103,13 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 			pauiArrived->Add(&uiWho);
 		}
 	}
+	mauiAtSides.ReInit();
 	for (ui = mauiWalking.NumElements(); ui > 0; ui--)
 	{
 		uiWho = *mauiWalking.Get(ui - 1);
 		if (IsBeside(uiWho))
 		{
+			mauiAtSides.Add(&uiWho);
 			uiWalked = Get(uiWho)->uiWalked;
 			KeepBeside(uiWho);
 			Get(uiWho)->uiStood = (uint16)((Get(uiWho)->uiWalked != uiWalked) ? 0 : Get(uiWho)->uiStood);

@@ -74,6 +74,7 @@ bool CCityWalkers::WalkBeside(uint16 uiWho, uint16 uiWith)
 	}
 	psWalker->uiLeg = WK_Beside;
 	psWalker->uiBeside = uiWith;
+	mauiAtSides.Add(&uiWho);
 	psWalker->sPassing.uiState = PS_None;
 	psWith->uiPaceMost = (uint8)Lesser(psWalker->uiPace, psWith->uiPace);
 	return true;

@@ -70,6 +70,8 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	int32						iWithChild;
 	int32						iThere;
 	int32						iSlides;
+	int32						iUnlisted;
+	size						ui;
 	bool						bSlides;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TOGETHER_PEOPLE);
@@ -96,6 +98,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	iPairs = 0;
 	iWithChild = 0;
 	iSlides = 0;
+	iUnlisted = 0;
 	for (iTick = 0; iTick < TOGETHER_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
@@ -111,6 +114,10 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 			{
 				*auiHas.Get(uiWho) = 2;
 			}
+			for (ui = 0; pcWalkers->IsBeside(uiWho) && (ui < pcWalkers->NumAtSides()) && (pcWalkers->GetAtSide(ui) != uiWho); ui++)
+			{
+			}
+			iUnlisted += (pcWalkers->IsBeside(uiWho) && (ui == pcWalkers->NumAtSides())) ? 1 : 0;
 			if (!pcWalkers->IsBeside(uiWho) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_Arrest) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_ArrestIdly))
 			{
 				*auiWith.Get(uiWho) = BEHAVIOUR_NONE;
@@ -158,6 +165,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	AssertInt(0, iJumps);
 	AssertInt(0, iStood);
 	AssertInt(0, iSlides);
+	AssertInt(0, iUnlisted);
 	AssertTrue(iThere * 5 > iPairs * 2);
 	asWas.Kill();
 	auiSlid.Kill();
