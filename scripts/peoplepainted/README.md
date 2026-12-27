@@ -29,6 +29,7 @@ way is in `made`, which isn't kept.
 | `packs.py` | The packs that nobody painted has on, one sheet to a build: the guides, and what `gamesheets.py` cuts out of them |
 | `things.py` | What's carried and what lies about, painted over the shapes in `../peoplemodels/things.py`. Run `things.py cut` after that one |
 | `skincheck.py` | Whether anyone has more skin showing than their model has |
+| `faults.py` | Looks for what's wrong with everybody's walks and runs, and lists it worst first in `made/faults`, with pictures of what's suspected. About a third to a half of it is false alarms, so look before mending. `faults.py known` checks it still finds what's been found by eye |
 | `gamecheck.py`, `pale.py`, `crowdmix.py`, `zoom.py` | Pictures to look at: the game's people beside these, in other skins, and a mixed crowd |
 
 ## Somebody new
