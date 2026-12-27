@@ -424,8 +424,8 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 				{
 					if (psPicture->cColours.Get(x, y) != COLOUR_CLEAR)
 					{
-						iUnlike += (Absolute(psPicture->cDepths.Get(x, y) - VEHICLE_DEPTH_MIDDLE) <= ((iKind == VK_Bus) ? 3 : 2) * PATTERN_SIZE * DEPTH_UNITS) ? 0 : 1;
-						iFar += (psPicture->cDepths.Get(x, y) != VEHICLE_DEPTH_MIDDLE) ? 1 : 0;
+						iUnlike += (Absolute(psPicture->cDepths.Get(x, y) - MOVER_DEPTH_MIDDLE) <= ((iKind == VK_Bus) ? 3 : 2) * PATTERN_SIZE * DEPTH_UNITS) ? 0 : 1;
+						iFar += (psPicture->cDepths.Get(x, y) != MOVER_DEPTH_MIDDLE) ? 1 : 0;
 					}
 				}
 			}

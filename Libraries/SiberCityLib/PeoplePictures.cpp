@@ -272,7 +272,7 @@ void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear*
 		{
 			iX = PERSON_FEET_X + sJoint.iX + psPart->iLeft + x;
 			iX = bMirror ? 2 * PERSON_FEET_X - 1 - iX : iX;
-			iDepth = PERSON_DEPTH_MIDDLE + (psPixel->uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
+			iDepth = MOVER_DEPTH_MIDDLE + (psPixel->uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
 			if ((psPixel->sColour != COLOUR_CLEAR) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (iY >= 0) && (iY < PERSON_PICTURE_HEIGHT) && (iDepth >= psDest->cDepths.Get(iX, iY)))
 			{
 				sColour = (psPixel->uiTag == PT_Max) ? psPixel->sColour : ShadeColour(GetWearColour(psWear, PS_Head, (EPersonTag)psPixel->uiTag), psPixel->uiPercent, 100);
@@ -329,7 +329,7 @@ void CPeoplePictures::DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, u
 			iX = bMirror ? 2 * PERSON_FEET_X - 1 - iX : iX;
 			if (mcThings.Get(eThing, uiFace, x, y, &sColour, &uiNear) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (iY >= 0) && (iY < PERSON_PICTURE_HEIGHT))
 			{
-				iDepth = PERSON_DEPTH_MIDDLE + (uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
+				iDepth = MOVER_DEPTH_MIDDLE + (uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
 				if (iDepth >= psDest->cDepths.Get(iX, iY))
 				{
 					psDest->cColours.Set(iX, iY, sColour);
@@ -377,7 +377,7 @@ void CPeoplePictures::DrawPart(SPersonPicture* psDest, const SPersonWear* psWear
 		for (x = iLeft; x < iLeft + psPart->uiWidth; x++)
 		{
 			iX = bMirror ? 2 * PERSON_FEET_X - 1 - x : x;
-			iDepth = PERSON_DEPTH_MIDDLE + (psPixel->uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
+			iDepth = MOVER_DEPTH_MIDDLE + (psPixel->uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
 			if ((psPixel->uiTag != PT_Max) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (y >= 0) && (y < PERSON_PICTURE_HEIGHT) && (iDepth >= psDest->cDepths.Get(iX, y)))
 			{
 				psDest->cColours.Set(iX, y, ShadeColour(auiColours[psPixel->uiTag], psPixel->uiPercent, 100));
@@ -456,7 +456,7 @@ void CPeoplePictures::PutOver(SPersonPicture* psDest, int32 x, int32 y, ARGB32 s
 			sColour = sMixed;
 		}
 		psDest->cColours.Set(x, y, sColour);
-		psDest->cDepths.Set(x, y, (uint16)Greater((int32)psDest->cDepths.Get(x, y), PERSON_DEPTH_MIDDLE));
+		psDest->cDepths.Set(x, y, (uint16)Greater((int32)psDest->cDepths.Get(x, y), MOVER_DEPTH_MIDDLE));
 	}
 }
 

@@ -296,7 +296,7 @@ void TestPersonPoses(void)
 				{
 					iWrong += (psEast->cColours.Get(x, y) == psSouth->cColours.Get(PERSON_PICTURE_WIDTH - 1 - x, y)) ? 0 : 1;
 					iWrong += ((psEast->cColours.Get(x, y) != COLOUR_CLEAR) == (psEast->cDepths.Get(x, y) != 0)) ? 0 : 1;
-					iWrong += ((psEast->cDepths.Get(x, y) == 0) || (abs((int32)psEast->cDepths.Get(x, y) - PERSON_DEPTH_MIDDLE) < 6 * DEPTH_UNITS)) ? 0 : 1;
+					iWrong += ((psEast->cDepths.Get(x, y) == 0) || (abs((int32)psEast->cDepths.Get(x, y) - MOVER_DEPTH_MIDDLE) < 6 * DEPTH_UNITS)) ? 0 : 1;
 				}
 			}
 		}
@@ -365,7 +365,7 @@ void TestPersonThings(void)
 	psWith = cPeople.DrawThing(TH_Meal, CS_South);
 	AssertInt(60 + 32, (int32)psWith->cColours.NumDrawn());	//With its outline.
 	AssertInt((int32)0xff10e0f0, (int32)psWith->cColours.Get(PERSON_FEET_X, PERSON_FEET_Y));
-	AssertInt(PERSON_DEPTH_MIDDLE, psWith->cDepths.Get(PERSON_FEET_X, PERSON_FEET_Y));
+	AssertInt(MOVER_DEPTH_MIDDLE, psWith->cDepths.Get(PERSON_FEET_X, PERSON_FEET_Y));
 
 	MakePersonWear(&sWear, 11, AG_Grown, false);
 	sWear.auiStyles[PS_Pack] = PERSON_NO_PACK;

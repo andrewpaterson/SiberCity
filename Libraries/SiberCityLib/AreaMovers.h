@@ -31,7 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SAreaMover
 {
 	CColourPicture*	pcPicture;
-	CDepthPicture*	pcDepths;	//A vehicle's, or NULL: anything else is all as near as what it stands on.
+	CDepthPicture*	pcDepths;	//Someone's or a vehicle's.  NULL for what's all as near as the place that it's drawn at.
 	SInt32Vec2		sCorner;	//Where the picture's upper left is on the area.
 	int32			iDepth;		//As CAreaDepths'.
 	uint16			uiWho;		//BEHAVIOUR_NONE for whatever's no person.

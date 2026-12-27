@@ -483,7 +483,7 @@ void CVehiclePictures::DrawDepths(SVehiclePicture* psPicture, uint8 uiKind, uint
 			{
 				iNear = 0;
 				FindNearest(uiKind, uiHeading, psPicture->sCorner.x + x, psPicture->sCorner.y + y, &iNear);
-				psPicture->cDepths.Set(x, y, (uint16)(VEHICLE_DEPTH_MIDDLE + iNear * DEPTH_UNITS));
+				psPicture->cDepths.Set(x, y, (uint16)(MOVER_DEPTH_MIDDLE + iNear * DEPTH_UNITS));
 			}
 		}
 	}

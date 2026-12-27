@@ -59,6 +59,9 @@ class CDepthPicture : public CPixelPicture<uint16, 0>
 };
 
 
+#define MOVER_DEPTH_MIDDLE	0x4000	//How near the place that something that moves is drawn at is in its own picture, so that none of it is less than 0.
+
+
 SInt32Vec2	GetScreenPlace(int32 x, int32 y, int32 iFineHeight);
 int32		GetPictureHeight(uint8 uiSlope);
 void		DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlope, CArrayTemplate<SSeenKind>* pasSeen, CDepthPicture* pcDepths = NULL, CFacades* pcFacades = NULL, const SFinePattern* psWalls = NULL);

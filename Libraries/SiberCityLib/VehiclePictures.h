@@ -30,12 +30,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SVehiclePicture
 {
 	CColourPicture	cColours;
-	CDepthPicture	cDepths;	//From its middle, and VEHICLE_DEPTH_MIDDLE more so that they're never less than 0.
+	CDepthPicture	cDepths;	//From its middle, and MOVER_DEPTH_MIDDLE more so that they're never less than 0.
 	SInt32Vec2		sCorner;	//Where its upper left is from the vehicle's middle on the road.
 };
 
 
-#define VEHICLE_DEPTH_MIDDLE	0x4000
 
 //A sheet of the ways between the roads': 1, 2, 4 and 5, and under them 7, 8, 10 and 11.
 #define VEHICLE_BOX_WIDTH		136

@@ -27,12 +27,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonClothes.h"
 
 
-#define PERSON_DEPTH	(2 * DEPTH_UNITS)	//How much nearer than someone's feet something is before it's in front of them.
-#define VEHICLE_DEPTH	(2 * DEPTH_UNITS)	//The same for each part of a vehicle.
+#define MOVER_DEPTH		(2 * DEPTH_UNITS)	//How much nearer than each pixel of someone or of a vehicle something is before it's in front of it.
+#define FLAT_DEPTH		(2 * DEPTH_UNITS)	//The same for what's all as near as the place that it's drawn at: a plume, a dish.
 #define MARKED_COLOUR	0xff90d8f0			//Pale yellow, as the street's lamps are: red is the lowest byte.
 #define FOLLOWED_COLOUR	0xffe8d860			//Cyan.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
+
+
+static_assert(WALK_UNITS == DEPTH_UNITS, "How near somebody or a vehicle is, is where they are in WALK_UNITS, x and y added up.");
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -437,7 +440,7 @@ void CAreaMovers::FindTurning(Ptr<CCityArea> pArea, int32 iTick)
 //////////////////////////////////////////////////////////////////////////
 int32 CAreaMovers::GetDepthAt(SAreaMover* psMover, int32 x, int32 y)
 {
-	return psMover->iDepth + ((psMover->pcDepths != NULL) ? psMover->pcDepths->Get(x, y) - VEHICLE_DEPTH_MIDDLE + VEHICLE_DEPTH : PERSON_DEPTH);
+	return psMover->iDepth + ((psMover->pcDepths != NULL) ? psMover->pcDepths->Get(x, y) - MOVER_DEPTH_MIDDLE + MOVER_DEPTH : FLAT_DEPTH);
 }
 
 

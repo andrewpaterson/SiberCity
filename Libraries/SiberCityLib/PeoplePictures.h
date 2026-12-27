@@ -35,14 +35,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PERSON_PICTURE_HEIGHT	72
 #define PERSON_FEET_X			34		//Where on a picture the place they're at is, on the ground.
 #define PERSON_FEET_Y			56
-#define PERSON_DEPTH_MIDDLE		0x4000	//How near that place is.
 
 #define PEOPLE_PICTURES_MOST	2048	//At once.
 
 #define PERSON_OUTLINE_COLOUR	0xff0c0908	//Nearly black, and nothing else of anyone's is just this.
 
 
-//Someone put together, and how near each of their pixels is, from their feet's PERSON_DEPTH_MIDDLE and in DEPTH_UNITS.
+//Someone put together, and how near each of their pixels is, from their feet's MOVER_DEPTH_MIDDLE and in DEPTH_UNITS.
 struct SPersonPicture
 {
 	CColourPicture	cColours;
