@@ -30,6 +30,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define COLOUR_BLACK	0xff000000
 #define COLOUR_WHITE	0xffffffff
 
+#define ONCE_ROUND		6.2831853f	//In radians.
+
 
 //A picture in full colour, as pictures are painted and kept.
 class CColourPicture : public CPixelPicture<ARGB32, COLOUR_CLEAR>
@@ -54,6 +56,7 @@ struct SColourHue
 
 SColourHue	GetColourHue(ARGB32 sColour);
 ARGB32		ShadeColour(uint32 uiRGB, int32 iBrightness, int32 iOf);
+void		GetSheetBox(CInt32Rect* pcDest, int32 iBox, int32 iAcross, int32 iWidth, int32 iHeight);
 void		GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName);
 
 

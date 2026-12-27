@@ -131,15 +131,6 @@ void DrawPropGuide(CColourPicture* pcDest, SInt32Vec2* psCorner, const SPropShap
 }
 
 
-static void PutDriven(CColourPicture* pcSheet, int32 x, int32 y, uint32 uiColour)
-{
-	if ((uiColour != COLOUR_CLEAR) && (x >= 0) && (y >= 0) && (x < pcSheet->GetWidth()) && (y < pcSheet->GetHeight()))
-	{
-		pcSheet->Set(x, y, uiColour);
-	}
-}
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // The table outlives it.  szDirectory may be NULL, and then everything is
@@ -560,14 +551,13 @@ void CPropPictures::LoadDriven(size uiThing)
 	CColourPicture		cDriven;
 	CColourPicture		cSheet;
 	CChars				szFileName;
+	CInt32Rect			cBox;
 	SPropSheet			sSheet;
 	SInt32Vec3			sFine;
 	SInt32Vec2			sMiddle;
 	SInt32Vec2			sStep;
 	uint8				uiTurn;
 	int32				iTurn;
-	int32				x;
-	int32				y;
 
 	GetPaintedFileName(&szFileName, mszDirectory.Text(), "Vehicles", masThings.Get(uiThing)->szName);
 	cDriven.Init();
@@ -576,7 +566,6 @@ void CPropPictures::LoadDriven(size uiThing)
 		psShape = mpcProps->Get(masThings.Get(uiThing)->uiProp);
 		PlanSheet(&sSheet, uiThing);
 		cSheet.Init(sSheet.sSize.x, sSheet.sSize.y);
-		cSheet.Fill(COLOUR_CLEAR);
 		for (iTurn = 0; iTurn < sSheet.iTurns; iTurn++)
 		{
 			//Its middle on the road, where its halves meet, from its nose's corner.
@@ -585,13 +574,9 @@ void CPropPictures::LoadDriven(size uiThing)
 			sFine.Init(PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].x - sStep.x * PATTERN_SIZE / 2, PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].y - sStep.y * PATTERN_SIZE / 2, 0);
 			sMiddle = GetFineScreenPlace(sFine);
 			sMiddle.Init(sMiddle.x + sSheet.asCorners[iTurn].x, sMiddle.y + sSheet.asCorners[iTurn].y);
-			for (y = 0; y < VEHICLE_WHOLE_BOX; y++)
-			{
-				for (x = 0; x < VEHICLE_WHOLE_BOX; x++)
-				{
-					PutDriven(&cSheet, sMiddle.x - VEHICLE_WHOLE_BOX_X + x, sMiddle.y - VEHICLE_WHOLE_BOX_Y + y, cDriven.Get(uiTurn * 3 % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + x, uiTurn * 3 / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + y));
-				}
-			}
+			GetSheetBox(&cBox, uiTurn * VEHICLE_HEADINGS_A_SIDE, VEHICLE_SHEET_ACROSS, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX);
+			cSheet.Draw(&cDriven, &cBox, sMiddle.x - VEHICLE_WHOLE_BOX_X, sMiddle.y - VEHICLE_WHOLE_BOX_Y);
+
 		}
 		CutSheet(&cSheet, &sSheet, uiThing);
 		cSheet.Kill();

@@ -48,6 +48,7 @@ public:
 	void	Recolour(M tPixel);
 	void	Copy(CPixelPicture<M, CLEAR>* pcSource);
 	void	Draw(CPixelPicture<M, CLEAR>* pcSource, int32 iLeft, int32 iTop);
+	void	Draw(CPixelPicture<M, CLEAR>* pcSource, CInt32Rect* pcBox, int32 iLeft, int32 iTop);
 	size	NumDrawn(void);
 	bool	FindDrawn(CInt32Rect* pcDest, CInt32Rect* pcBox);
 };
@@ -197,6 +198,21 @@ void CPixelPicture<M, CLEAR>::Copy(CPixelPicture<M, CLEAR>* pcSource)
 template<class M, uint32 CLEAR>
 void CPixelPicture<M, CLEAR>::Draw(CPixelPicture<M, CLEAR>* pcSource, int32 iLeft, int32 iTop)
 {
+	CInt32Rect	cBox;
+
+	cBox.Init(pcSource->miWidth, pcSource->miHeight);
+	Draw(pcSource, &cBox, iLeft, iTop);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same of what's in a box of it, that's all inside it.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class M, uint32 CLEAR>
+void CPixelPicture<M, CLEAR>::Draw(CPixelPicture<M, CLEAR>* pcSource, CInt32Rect* pcBox, int32 iLeft, int32 iTop)
+{
 	M*		ptSource;
 	M*		ptDest;
 	int32	iFrom;
@@ -205,10 +221,10 @@ void CPixelPicture<M, CLEAR>::Draw(CPixelPicture<M, CLEAR>* pcSource, int32 iLef
 	int32	y;
 
 	iFrom = Greater(0, -iLeft);
-	iTo = Lesser(pcSource->miWidth, miWidth - iLeft);
-	for (y = Greater(0, -iTop); y < Lesser(pcSource->miHeight, miHeight - iTop); y++)
+	iTo = Lesser(pcBox->GetWidth(), miWidth - iLeft);
+	for (y = Greater(0, -iTop); y < Lesser(pcBox->GetHeight(), miHeight - iTop); y++)
 	{
-		ptSource = pcSource->GetRow(y);
+		ptSource = pcSource->GetRow(pcBox->GetTop() + y) + pcBox->GetLeft();
 		ptDest = GetRow(y + iTop);
 		for (x = iFrom; x < iTo; x++)
 		{

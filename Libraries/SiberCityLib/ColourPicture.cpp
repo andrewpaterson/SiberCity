@@ -162,6 +162,22 @@ bool CColourPicture::LoadSized(const char* szFileName, int32 iWidth, int32 iHeig
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where one of a sheet's boxes is, that are all of a size and iAcross in a row.
+//
+//////////////////////////////////////////////////////////////////////////
+void GetSheetBox(CInt32Rect* pcDest, int32 iBox, int32 iAcross, int32 iWidth, int32 iHeight)
+{
+	int32	iLeft;
+	int32	iTop;
+
+	iLeft = iBox % iAcross * iWidth;
+	iTop = iBox / iAcross * iHeight;
+	pcDest->Init(iLeft, iTop, iLeft + iWidth, iTop + iHeight);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Of a sheet in one of the folders in the folder of pictures.  It's named
 // for what's on it: a style of building, a kind of ground, a vehicle.
 //

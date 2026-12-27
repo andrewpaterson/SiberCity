@@ -314,7 +314,7 @@ bool CCityRailway::GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8
 	case TRAIN_CAR - 1:	*puiKind = (iPart == TRAIN_PARTS - 1) ? VK_TrainBack : VK_TrainEnd;	break;
 	default:			*puiKind = VK_TrainMiddle;											break;
 	}
-	*puiHeading = (uint8)(psTrain->uiSide * (VEHICLE_HEADINGS / CS_Max));
+	*puiHeading = (uint8)(psTrain->uiSide * VEHICLE_HEADINGS_A_SIDE);
 	return true;
 }
 

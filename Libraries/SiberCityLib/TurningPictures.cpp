@@ -45,6 +45,7 @@ static const STurningThing	gasTurningThings[TT_Max] =
 void CTurningPictures::Init(const char* szDirectory)
 {
 	CColourPicture	cSheet;
+	CInt32Rect		cBox;
 	CChars			szFileName;
 	int32			iThing;
 	int32			i;
@@ -64,7 +65,8 @@ void CTurningPictures::Init(const char* szDirectory)
 			maacFrames[iThing][i].Init(TURNING_BOX, TURNING_BOX);
 			if (mabLoaded[iThing])
 			{
-				maacFrames[iThing][i].Draw(&cSheet, -(i % TURNING_ACROSS) * TURNING_BOX, -(i / TURNING_ACROSS) * TURNING_BOX);
+				GetSheetBox(&cBox, i, TURNING_ACROSS, TURNING_BOX, TURNING_BOX);
+				maacFrames[iThing][i].Draw(&cSheet, &cBox, 0, 0);
 			}
 		}
 		cSheet.Kill();

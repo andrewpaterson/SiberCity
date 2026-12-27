@@ -142,7 +142,7 @@ void CPlumePictures::DrawFlame(CColourPicture* pcDest, int32 iFrame)
 	int32				x;
 	int32				y;
 
-	fTurn = (float)iFrame * 6.2831853f / (float)FLAME_FRAMES;
+	fTurn = (float)iFrame * ONCE_ROUND / (float)FLAME_FRAMES;
 	for (y = 0; y < FLAME_HEIGHT; y++)
 	{
 		for (x = 0; x < FLAME_WIDTH; x++)

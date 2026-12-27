@@ -51,6 +51,18 @@ struct SVehiclePicture
 #define VEHICLE_WHOLE_DOWN		3
 
 
+//How a sheet of the ways a vehicle goes is laid out, VEHICLE_SHEET_ACROSS in a row.
+struct SVehicleSheet
+{
+	int32	iWidth;			//Of the box each is in.
+	int32	iHeight;
+	int32	iMiddleX;		//Where the vehicle's middle on the road is in it.
+	int32	iMiddleY;
+	int32	iDown;
+	uint8	auiHeadings[VEHICLE_HEADINGS];
+};
+
+
 //Pictures of whole vehicles, for those that are driving.  A vehicle that's parked is two props, its nose and its tail; the
 //pictures of those are put together here for the four ways along the roads.  The ways between, as it goes round a corner,
 //are on a sheet of its own, <vehicle>.png in the folder Vehicles.  Without the sheet it's shown the nearest of the four.
@@ -68,13 +80,12 @@ public:
 
 protected:
 	void				JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, uint8 uiColour, ECitySide eSide);
-	void				LoadTurns(const char* szDirectory, uint8 uiKind);
+	void				LoadSheet(const char* szDirectory, uint8 uiKind, const SVehicleSheet* psSheet);
+	void				DrawBoxes(uint8 uiKind);
 	void				AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading);
-	void				CopyColours(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
-	void				LoadWhole(const char* szDirectory, uint8 uiKind);
 	void				DrawBox(SVehiclePicture* psPicture, uint8 uiKind, uint8 uiHeading);
-	void				CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, CInt32Rect* pcBox, SInt32Vec2 sMiddle);
-	bool				FindNearest(uint8 uiKind, uint8 uiHeading, int32 iX, int32 iY, int32* piNear);
+	void				CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, CInt32Rect* pcBox, int32 iMiddleX, int32 iMiddleY);
+	bool				FindNearest(uint8 uiKind, float fForwardX, float fForwardY, int32 iX, int32 iY, int32* piNear);
 	void				DrawDepths(SVehiclePicture* psPicture, uint8 uiKind, uint8 uiHeading);
 };
 

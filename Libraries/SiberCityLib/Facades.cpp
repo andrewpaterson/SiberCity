@@ -846,8 +846,8 @@ void CFacades::TurnFans(int32 iTurn)
 	int32			y;
 
 	iSheet = GetLookSheet(muiLook);
-	fCos = cosf((float)iTurn * 6.2831853f / (float)FAN_TURNS);
-	fSin = sinf((float)iTurn * 6.2831853f / (float)FAN_TURNS);
+	fCos = cosf((float)iTurn * ONCE_ROUND / (float)FAN_TURNS);
+	fSin = sinf((float)iTurn * ONCE_ROUND / (float)FAN_TURNS);
 	for (ui = 0; ui < masFans.NumElements(); ui++)
 	{
 		psFan = masFans.Get(ui);

@@ -37,6 +37,7 @@ class CCityMaker;
 #define TRAFFIC_LANES				2		//Each way, at most.
 #define TRAFFIC_CROSSING_VEHICLES	8		//In a junction at once, at most.
 #define VEHICLE_HEADINGS			12		//Ways a vehicle may point, clockwise from north, 30 degrees apart.
+#define VEHICLE_HEADINGS_A_SIDE		(VEHICLE_HEADINGS / CS_Max)
 
 
 //Those that also stand parked are first, in the order their props are.

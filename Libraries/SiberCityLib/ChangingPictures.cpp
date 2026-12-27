@@ -669,8 +669,8 @@ void CChangingPictures::TurnTopFan(CColourPicture* pacFrames, SPropPicture* psPr
 	sMiddle.Init(sMiddle.x - psProp->sCorner.x, sMiddle.y - psProp->sCorner.y);
 	for (i = 1; i < FAN_TURNS; i++)
 	{
-		fCos = cosf((float)i * 6.2831853f / (float)FAN_TURNS);
-		fSin = sinf((float)i * 6.2831853f / (float)FAN_TURNS);
+		fCos = cosf((float)i * ONCE_ROUND / (float)FAN_TURNS);
+		fSin = sinf((float)i * ONCE_ROUND / (float)FAN_TURNS);
 		for (y = 0; y < pacFrames[0].GetHeight(); y++)
 		{
 			for (x = 0; x < pacFrames[0].GetWidth(); x++)
