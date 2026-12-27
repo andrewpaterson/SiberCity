@@ -45,6 +45,21 @@ struct SPersonOutline
 };
 
 
+static const SPersonJoint	gsFeet = {0, 0, 0};		//What they stand on, or the place a thing's at.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone's seen from in front, 0, or from behind, 1.  Seen the
+// other way of each, they're mirrored.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetFace(uint8 uiFacing)
+{
+	return ((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1;
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // szDirectory may be NULL, and then everyone is drawn plainly.
@@ -71,7 +86,6 @@ void CPeoplePictures::Init(const char* szDirectory)
 
 
 //////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeoplePictures::Kill(void)
@@ -103,7 +117,6 @@ const char* CPeoplePictures::GetPaintingProblems(void) { return mcPaintings.GetP
 
 
 //////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 SPersonJoint AddPersonJoints(SPersonJoint sOne, SPersonJoint sOther)
@@ -152,7 +165,7 @@ SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePo
 
 	psPicture = Clear();
 	bMirror = !IsAlongX(uiFacing);
-	uiFace = (uint8)(((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1);
+	uiFace = GetFace(uiFacing);
 	if (mcPaintings.Find(psWear, &sPainted))
 	{
 		DrawPainted(psPicture, psWear, &sPainted, ePose, uiFace, uiFrame, eCarried, bMirror);
@@ -168,12 +181,10 @@ SPersonPicture* CPeoplePictures::Draw(const SPersonWear* psWear, EPersonPose ePo
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
 //////////////////////////////////////////////////////////////////////////
 void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* psWear, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror)
 {
 	const SPersonPose*	psPose;
-	SPersonJoint		sFeet;
 	SPersonJoint		sHips;
 	uint8				uiLegs;
 	uint8				uiArms;
@@ -181,12 +192,9 @@ void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* ps
 	psPose = &gasPersonPoses[ePose];
 	uiLegs = (uint8)(psPose->uiLegs + uiFrame % psPose->uiLegFrames);
 	uiArms = (uint8)(psPose->uiArms + uiFrame % psPose->uiArmFrames);
-	sFeet.iX = 0;
-	sFeet.iY = 0;
-	sFeet.iNear = 0;
 	sHips = gaaasPersonHips[psWear->uiBuild][uiFace][uiLegs];
-	DrawPart(psDest, psWear, PS_Legs, uiFace, uiLegs, sFeet, bMirror);
-	DrawPart(psDest, psWear, PS_Middle, uiFace, uiLegs, sFeet, bMirror);
+	DrawPart(psDest, psWear, PS_Legs, uiFace, uiLegs, gsFeet, bMirror);
+	DrawPart(psDest, psWear, PS_Middle, uiFace, uiLegs, gsFeet, bMirror);
 	DrawPart(psDest, psWear, PS_Top, uiFace, uiArms, sHips, bMirror);
 	if (psWear->auiStyles[PS_Pack] != PERSON_NO_PACK)
 	{
@@ -210,7 +218,6 @@ void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* ps
 void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psWear, const SPaintedWear* psPainted, EPersonPose ePose, uint8 uiFace, uint32 uiFrame, EPersonThing eCarried, bool bMirror)
 {
 	const SPersonPose*	psPose;
-	SPersonJoint		sFeet;
 	SPersonJoint		sHips;
 	SPersonJoint		sHead;
 	uint8				uiLegs;
@@ -219,13 +226,10 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	psPose = &gasPaintingPoses[ePose];
 	uiLegs = (uint8)(psPose->uiLegs + uiFrame % psPose->uiLegFrames);
 	uiTop = (uint8)(psPose->uiArms + uiFrame % psPose->uiArmFrames);
-	sFeet.iX = 0;
-	sFeet.iY = 0;
-	sFeet.iNear = 0;
 	sHips = gaaasPaintingJoints[psPainted->auiPaintings[PP_Legs]][uiFace][uiLegs].sHips;
 	sHead = AddPersonJoints(sHips, gaaasPaintingJoints[psPainted->auiPaintings[PP_Top]][uiFace][uiTop].sHead);
 	psDest->sHead = sHead;
-	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Legs], PP_Legs, uiFace, uiLegs, sFeet, bMirror);
+	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Legs], PP_Legs, uiFace, uiLegs, gsFeet, bMirror);
 	if (psPainted->auiPaintings[PP_Pack] != PAINTING_NONE)
 	{
 		DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Pack], PP_Pack, uiFace, uiTop, sHips, bMirror);
@@ -245,7 +249,27 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those of a painted part's pixels that are nearer than what's been drawn, or as near.
+// One pixel of theirs, from their feet, if it's nearer than what's been drawn there, or as near.  iNear is a part's
+// (SPartPixel) with its joint's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::PutNearer(SPersonPicture* psDest, int32 x, int32 y, bool bMirror, int32 iNear, ARGB32 sColour)
+{
+	int32	iDepth;
+
+	x = bMirror ? PERSON_FEET_X - 1 - x : PERSON_FEET_X + x;
+	y += PERSON_FEET_Y;
+	iDepth = MOVER_DEPTH_MIDDLE + (iNear - PERSON_NEAR_MIDDLE) * DEPTH_UNITS / PERSON_NEAR_UNITS;
+	if (iDepth >= psDest->cDepths.Get(x, y))
+	{
+		psDest->cColours.Set(x, y, sColour);
+		psDest->cDepths.Set(x, y, (uint16)iDepth);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, uint8 uiPainting, EPaintingPart ePart, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror)
@@ -253,9 +277,6 @@ void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear*
 	SPersonPart*	psPart;
 	SPaintedPixel*	psPixel;
 	ARGB32			sColour;
-	int32			iDepth;
-	int32			iX;
-	int32			iY;
 	int32			x;
 	int32			y;
 
@@ -267,17 +288,12 @@ void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear*
 	psPixel = mcPaintings.GetPixels(psPart);
 	for (y = 0; y < psPart->uiHeight; y++)
 	{
-		iY = PERSON_FEET_Y + sJoint.iY + psPart->iTop + y;
 		for (x = 0; x < psPart->uiWidth; x++)
 		{
-			iX = PERSON_FEET_X + sJoint.iX + psPart->iLeft + x;
-			iX = bMirror ? 2 * PERSON_FEET_X - 1 - iX : iX;
-			iDepth = MOVER_DEPTH_MIDDLE + (psPixel->uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
-			if ((psPixel->sColour != COLOUR_CLEAR) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (iY >= 0) && (iY < PERSON_PICTURE_HEIGHT) && (iDepth >= psDest->cDepths.Get(iX, iY)))
+			if (psPixel->sColour != COLOUR_CLEAR)
 			{
 				sColour = (psPixel->uiTag == PT_Max) ? psPixel->sColour : ScaleColour(GetColour(GetWearColour(psWear, PS_Head, (EPersonTag)psPixel->uiTag)), psPixel->uiPercent, 100);
-				psDest->cColours.Set(iX, iY, sColour);
-				psDest->cDepths.Set(iX, iY, (uint16)iDepth);
+				PutNearer(psDest, sJoint.iX + psPart->iLeft + x, sJoint.iY + psPart->iTop + y, bMirror, sJoint.iNear + psPixel->uiNear, sColour);
 			}
 			psPixel++;
 		}
@@ -293,13 +309,9 @@ void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear*
 SPersonPicture* CPeoplePictures::DrawThing(EPersonThing eThing, uint8 uiFacing)
 {
 	SPersonPicture*	psPicture;
-	SPersonJoint	sPlace;
 
 	psPicture = Clear();
-	sPlace.iX = 0;
-	sPlace.iY = 0;
-	sPlace.iNear = 0;
-	DrawThingAt(psPicture, eThing, (uint8)(((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1), sPlace, !IsAlongX(uiFacing));
+	DrawThingAt(psPicture, eThing, GetFace(uiFacing), gsFeet, !IsAlongX(uiFacing));
 	DrawOutline(psPicture);
 	return psPicture;
 }
@@ -307,34 +319,22 @@ SPersonPicture* CPeoplePictures::DrawThing(EPersonThing eThing, uint8 uiFacing)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those of its pixels that are nearer than what's been drawn, or as near.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeoplePictures::DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, uint8 uiFace, SPersonJoint sJoint, bool bMirror)
 {
 	ARGB32	sColour;
 	uint8	uiNear;
-	int32	iDepth;
-	int32	iX;
-	int32	iY;
 	int32	x;
 	int32	y;
 
 	for (y = 0; y < THING_HEIGHT; y++)
 	{
-		iY = PERSON_FEET_Y + sJoint.iY + y - THING_Y;
 		for (x = 0; x < THING_WIDTH; x++)
 		{
-			iX = PERSON_FEET_X + sJoint.iX + x - THING_X;
-			iX = bMirror ? 2 * PERSON_FEET_X - 1 - iX : iX;
-			if (mcThings.Get(eThing, uiFace, x, y, &sColour, &uiNear) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (iY >= 0) && (iY < PERSON_PICTURE_HEIGHT))
+			if (mcThings.Get(eThing, uiFace, x, y, &sColour, &uiNear))
 			{
-				iDepth = MOVER_DEPTH_MIDDLE + (uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
-				if (iDepth >= psDest->cDepths.Get(iX, iY))
-				{
-					psDest->cColours.Set(iX, iY, sColour);
-					psDest->cDepths.Set(iX, iY, (uint16)iDepth);
-				}
+				PutNearer(psDest, sJoint.iX + x - THING_X, sJoint.iY + y - THING_Y, bMirror, sJoint.iNear + uiNear, sColour);
 			}
 		}
 	}
@@ -343,8 +343,6 @@ void CPeoplePictures::DrawThingAt(SPersonPicture* psDest, EPersonThing eThing, u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those of a part's pixels that are nearer than what's been drawn, or as
-// near.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeoplePictures::DrawPart(SPersonPicture* psDest, const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror)
@@ -352,10 +350,6 @@ void CPeoplePictures::DrawPart(SPersonPicture* psDest, const SPersonWear* psWear
 	SPersonPart*	psPart;
 	SPartPixel*		psPixel;
 	ARGB32			asColours[PT_Max];
-	int32			iDepth;
-	int32			iLeft;
-	int32			iTop;
-	int32			iX;
 	int32			i;
 	int32			x;
 	int32			y;
@@ -370,18 +364,13 @@ void CPeoplePictures::DrawPart(SPersonPicture* psDest, const SPersonWear* psWear
 		return;
 	}
 	psPixel = mcParts.GetPixels(psPart);
-	iLeft = PERSON_FEET_X + sJoint.iX + psPart->iLeft;
-	iTop = PERSON_FEET_Y + sJoint.iY + psPart->iTop;
-	for (y = iTop; y < iTop + psPart->uiHeight; y++)
+	for (y = 0; y < psPart->uiHeight; y++)
 	{
-		for (x = iLeft; x < iLeft + psPart->uiWidth; x++)
+		for (x = 0; x < psPart->uiWidth; x++)
 		{
-			iX = bMirror ? 2 * PERSON_FEET_X - 1 - x : x;
-			iDepth = MOVER_DEPTH_MIDDLE + (psPixel->uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
-			if ((psPixel->uiTag != PT_Max) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (y >= 0) && (y < PERSON_PICTURE_HEIGHT) && (iDepth >= psDest->cDepths.Get(iX, y)))
+			if (psPixel->uiTag != PT_Max)
 			{
-				psDest->cColours.Set(iX, y, ScaleColour(asColours[psPixel->uiTag], psPixel->uiPercent, 100));
-				psDest->cDepths.Set(iX, y, (uint16)iDepth);
+				PutNearer(psDest, sJoint.iX + psPart->iLeft + x, sJoint.iY + psPart->iTop + y, bMirror, sJoint.iNear + psPixel->uiNear, ScaleColour(asColours[psPixel->uiTag], psPixel->uiPercent, 100));
 			}
 			psPixel++;
 		}
@@ -461,7 +450,7 @@ void CPeoplePictures::DrawSmoke(SPersonPicture* psDest, uint8 uiSmoke, uint8 uiF
 	int32				iUp;
 	int32				x;
 
-	iFace = ((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1;
+	iFace = GetFace(uiFacing);
 	iBack = (iFace == 0) ? -1 : 1;
 	if (uiSmoke == SK_AtMouth)
 	{

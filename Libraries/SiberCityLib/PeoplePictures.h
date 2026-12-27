@@ -87,6 +87,7 @@ protected:
 	void				DrawOutline(SPersonPicture* psDest);
 	void				DrawSmoke(SPersonPicture* psDest, uint8 uiSmoke, uint8 uiFacing, uint32 uiTick);
 	void				DrawHeldHand(SPersonPicture* psDest, const SPersonWear* psWear, SInt32Vec2 sFrom);
+	void				PutNearer(SPersonPicture* psDest, int32 x, int32 y, bool bMirror, int32 iNear, ARGB32 sColour);
 	void				PutOver(SPersonPicture* psDest, int32 x, int32 y, ARGB32 sColour);
 };
 
