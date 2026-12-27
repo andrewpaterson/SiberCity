@@ -426,6 +426,7 @@ protected:
 	void				AppendOnlook(CChars* pszDest, uint16 uiWho);
 	void				AppendRoadside(CChars* pszDest, uint16 uiWho);
 	void				PassTalks(void);
+	uint16				GetLiked(uint16 uiWho, uint8 uiTie, int8 iBackLeast);
 	void				AskAlong(uint16 uiWho);
 	bool				Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
 	bool				IsFreeToAsk(uint16 uiWho);
@@ -461,6 +462,7 @@ protected:
 	void				FindSeatByThem(uint16 uiWho, SStepAt* psAt);
 	void				EndTalk(uint16 uiWho);
 	bool				IsWith(uint16 uiWho, uint16 uiOther);
+	bool				IsEitherWith(uint16 uiWho, uint16 uiOther);
 	bool				ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void				FaceSide(SInt32Vec3 sFrom, SInt32Vec3 sTo, uint8* puiFacing);
 	uint16				FindCompany(uint16 uiWho);

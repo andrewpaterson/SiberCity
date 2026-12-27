@@ -130,11 +130,10 @@ bool CCityBehaviour::CanStopToTalk(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::MeetInStreet(uint16 uiWho)
 {
-	SCreatureTie*	psTie;
-	uint16			uiOther;
-	uint32			uiPair;
-	int32			iFar;
-	uint8			ui;
+	uint16	uiOther;
+	uint32	uiPair;
+	int32	iFar;
+	uint8	ui;
 
 	if (!CanStopToTalk(uiWho))
 	{
@@ -142,9 +141,8 @@ void CCityBehaviour::MeetInStreet(uint16 uiWho)
 	}
 	for (ui = 0; ui < TIES_EACH; ui++)
 	{
-		psTie = mpTies->Get(uiWho, ui);
-		uiOther = psTie->uiWho;
-		if ((uiOther == BEHAVIOUR_NONE) || (psTie->iFeeling < TIE_LIKED) || (mpTies->GetFeeling(uiOther, uiWho) < TIE_LIKED) || !CanStopToTalk(uiOther))
+		uiOther = GetLiked(uiWho, ui, TIE_LIKED);
+		if ((uiOther == BEHAVIOUR_NONE) || !CanStopToTalk(uiOther))
 		{
 			continue;
 		}
@@ -218,6 +216,14 @@ bool CCityBehaviour::IsAtEase(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether either of them has come to be with the other.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsEitherWith(uint16 uiWho, uint16 uiOther) { return IsWith(uiWho, uiOther) || IsWith(uiOther, uiWho); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Near enough to each other where they are, in one room.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -228,7 +234,7 @@ bool CCityBehaviour::IsBesideToTalk(uint16 uiWho, uint16 uiOther)
 
 	sPlace = GetPlace(uiWho);
 	sTheirs = GetPlace(uiOther);
-	return (GetPlaceStorey(sPlace) == GetPlaceStorey(sTheirs)) && (GetPassFar(GetFeet(uiWho), GetFeet(uiOther)) <= ((IsWith(uiWho, uiOther) || IsWith(uiOther, uiWho)) ? TALK_WITH : TALK_BESIDE)) && (msParts.pcWays->GetRoomAt(sPlace) == msParts.pcWays->GetRoomAt(sTheirs)) &&
+	return (GetPlaceStorey(sPlace) == GetPlaceStorey(sTheirs)) && (GetPassFar(GetFeet(uiWho), GetFeet(uiOther)) <= (IsEitherWith(uiWho, uiOther) ? TALK_WITH : TALK_BESIDE)) && (msParts.pcWays->GetRoomAt(sPlace) == msParts.pcWays->GetRoomAt(sTheirs)) &&
 		(msParts.pcWays->GetDoorOf(sPlace) == msParts.pcWays->GetDoorOf(sTheirs));
 }
 
@@ -241,10 +247,9 @@ bool CCityBehaviour::IsBesideToTalk(uint16 uiWho, uint16 uiOther)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::TalkBeside(uint16 uiWho)
 {
-	SCreatureTie*	psTie;
-	uint16			uiOther;
-	uint8			ui;
-	bool			bWith;
+	uint16	uiOther;
+	uint8	ui;
+	bool	bWith;
 
 	bWith = !mpSteps->IsFree(uiWho) && IsVisitTask(mpSteps->Get(uiWho)->sWant.uiTask);
 	uiOther = bWith ? GetThem(uiWho) : (uint16)BEHAVIOUR_NONE;
@@ -266,9 +271,8 @@ void CCityBehaviour::TalkBeside(uint16 uiWho)
 	}
 	for (ui = 0; ui < TIES_EACH; ui++)
 	{
-		psTie = mpTies->Get(uiWho, ui);
-		uiOther = psTie->uiWho;
-		if ((uiOther == BEHAVIOUR_NONE) || (psTie->iFeeling < TIE_LIKED) || (mpTies->GetFeeling(uiOther, uiWho) < 0) || IsTalking(uiOther) || (muiTicks < GetTalk(uiOther)->uiNext) || !IsAtEase(uiOther) || !IsBesideToTalk(uiWho, uiOther))
+		uiOther = GetLiked(uiWho, ui, 0);
+		if ((uiOther == BEHAVIOUR_NONE) || IsTalking(uiOther) || (muiTicks < GetTalk(uiOther)->uiNext) || !IsAtEase(uiOther) || !IsBesideToTalk(uiWho, uiOther))
 		{
 			continue;
 		}
@@ -413,7 +417,7 @@ void CCityBehaviour::EndTalk(uint16 uiWho)
 	psTalk = GetTalk(uiWho);
 	uiOther = psTalk->uiWith;
 	bStreet = psTalk->bStreet;
-	if ((muiTicks - psTalk->uiFrom >= TALK_COUNTS) && !IsWith(uiWho, uiOther) && !IsWith(uiOther, uiWho))
+	if ((muiTicks - psTalk->uiFrom >= TALK_COUNTS) && !IsEitherWith(uiWho, uiOther))
 	{
 		SpendTime(uiWho, uiOther);
 	}

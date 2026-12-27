@@ -69,6 +69,28 @@ SInvite* CCityBehaviour::GetInvite(uint16 uiWho) { return masInvites.Get(uiWho);
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whom one of somebody's ties is to, if they like them and are liked back at least so much.  BEHAVIOUR_NONE if not.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetLiked(uint16 uiWho, uint8 uiTie, int8 iBackLeast)
+{
+	SCreatureTie*	psTie;
+
+	psTie = mpTies->Get(uiWho, uiTie);
+	return ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TIE_LIKED) && (mpTies->GetFeeling(psTie->uiWho, uiWho) >= iBackLeast)) ? psTie->uiWho : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the rest of a household's asked to come and do at home, and not to go out for.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsDoneAtHome(uint16 uiTask) { return (uiTask == PTA_EatAtHome) || (uiTask == PTA_Television); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody who's just begun to cook, or gone to the television or set out for a bar or the like, asks others along.  Those who go
 // along with others don't.
 //
@@ -76,11 +98,11 @@ SInvite* CCityBehaviour::GetInvite(uint16 uiWho) { return masInvites.Get(uiWho);
 void CCityBehaviour::AskAlong(uint16 uiWho)
 {
 	SHousehold*		psHousehold;
-	SCreatureTie*	psTie;
 	SDoing*			psDoing;
 	uint16			uiTask;
 	uint16			uiShop;
 	uint16			uiGoing;
+	uint16			uiOther;
 	uint8			ui;
 	bool			bAtHome;
 
@@ -90,7 +112,7 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 		return;
 	}
 	uiTask = psDoing->sWant.uiTask;
-	bAtHome = (uiTask == PTA_EatAtHome) || (uiTask == PTA_Television);
+	bAtHome = IsDoneAtHome(uiTask);
 	if (!bAtHome && (uiTask != PTA_Stroll) && (((uiTask != PTA_EatOut) && !IsTaskSocial(uiTask)) || (psDoing->sWant.uiOffer == ITEM_NONE) || (GetWorkArea(uiWho) != BEHAVIOUR_NONE)))
 	{
 		return;
@@ -104,10 +126,10 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 	}
 	for (ui = 0; (ui < TIES_EACH) && !bAtHome && (uiGoing < ASK_MOST); ui++)
 	{
-		psTie = mpTies->Get(uiWho, ui);
-		if ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TIE_LIKED) && (mpTies->GetFeeling(psTie->uiWho, uiWho) >= TIE_LIKED) && (GetPerson(psTie->uiWho)->uiHousehold != GetPerson(uiWho)->uiHousehold))
+		uiOther = GetLiked(uiWho, ui, TIE_LIKED);
+		if ((uiOther != BEHAVIOUR_NONE) && (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold))
 		{
-			uiGoing = (uint16)(uiGoing + (Ask(uiWho, psTie->uiWho, uiTask, uiShop) ? 1 : 0));
+			uiGoing = (uint16)(uiGoing + (Ask(uiWho, uiOther, uiTask, uiShop) ? 1 : 0));
 		}
 	}
 }
@@ -125,7 +147,7 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 	bool		bAtHome;
 
 	psOther = GetCreature(uiOther);
-	bAtHome = (uiTask == PTA_EatAtHome) || (uiTask == PTA_Television);
+	bAtHome = IsDoneAtHome(uiTask);
 	if ((uiOther == uiWho) || (psOther->uiAge == CAG_Baby) || (mpTies->GetFeeling(uiOther, uiWho) < 0) || !IsFreeToAsk(uiOther) || !IsTaskForAge(uiTask, psOther->uiAge))
 	{
 		return false;
