@@ -61,6 +61,20 @@ enum ENeon
 #define NEON_LONG		2
 
 
+//A storey of a game cell's wall on one of the sides that's seen, with open air outside it.
+struct SWallCell
+{
+	int32				x;
+	int32				y;
+	ECitySide			eSide;
+	int32				iStorey;
+	int32				iAlong;			//Along the wall, from the lot's corner.
+	SInt32Vec2			sBeside;		//The game cell outside it, and
+	ECityGround			eBeside;		//what's on the ground there.
+	SBuildingFeatures	sFeatures;		//Of the storey's lower level.
+};
+
+
 //Hangs on the buildings what stands out from them or crosses between them: balconies, galleries, fire escapes, awnings,
 //ledges, buttresses, pipes as thick as a person,
 //signs, screens and pipes, and cables over alleys.  They're all props, so no pattern of
@@ -94,24 +108,28 @@ protected:
 	bool	IsIndustry(void);
 	int32	GetNeonChance(int32 iMost);
 	int32	GetDeadSigns(void);
+	uint16	GetNeon(const SWallCell* psWall, ENeon eNeon, int32 iWhat);
 	uint16	GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon, int32 iWhat);
 
 	bool	Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
+	bool	Hang(const SWallCell* psWall, int32 iUp, uint16 uiProp);
+	bool	HangAbove(const SWallCell* psWall, int32 iUp, uint16 uiProp);
 
 	void	ShapeWall(int32 x, int32 y, ECitySide eSide);
-	bool	StandAgainst(int32 x, int32 y, ECitySide eSide, uint16 uiFoot, uint16 uiMore);
+	bool	StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 uiMore);
+	bool	FindWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, SWallCell* psDest);
 	void	FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
-	void	EdgeWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
-	void	FitHomeWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong);
-	void	FitWorkWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong);
-	void	HangWallLamp(int32 x, int32 y, ECitySide eSide, int32 iAlong);
+	void	EdgeWall(const SWallCell* psWall);
+	void	FitHomeWall(const SWallCell* psWall);
+	void	FitWorkWall(const SWallCell* psWall);
+	void	HangWallLamp(const SWallCell* psWall);
 	void	HangCradle(void);
 	bool	IsDark(int32 x, int32 y, int32 iStorey);
-	void	FitShopFront(int32 x, int32 y, ECitySide eSide);
-	void	LightWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
-	void	WetUnder(int32 x, int32 y, ECitySide eSide, int32 iStorey);
-	void	PasteWall(int32 x, int32 y, ECitySide eSide);
-	void	FitPipes(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong);
+	void	FitShopFront(const SWallCell* psWall);
+	void	LightWall(const SWallCell* psWall);
+	void	WetUnder(const SWallCell* psWall);
+	void	PasteWall(const SWallCell* psWall);
+	void	FitPipes(const SWallCell* psWall);
 	void	HangGalleries(void);
 	void	HangFireEscape(ECitySide eSide);
 	void	HangTallSign(void);
