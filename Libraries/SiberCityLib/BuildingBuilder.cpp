@@ -90,7 +90,7 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMak
 	}
 	if (mpcRooms != NULL)
 	{
-		cCrossings.Init(pcLayout, &masCells, &masBuildings, mpcGround);
+		cCrossings.Init(pcLayout, &masCells, &masBuildings, mpcGround, mpcGrid);
 		cCrossings.Pick();
 		cRoomPlanner.Init(pcLayout, &masCells, mpcRooms, &cCrossings);
 		for (uiLot = 0; uiLot < masBuildings.NumElements(); uiLot++)

@@ -40,12 +40,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // All of them outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingCrossings::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayTemplate<SLotBuilding>* pasBuildings, CGroundMaker* pcGround)
+void CBuildingCrossings::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayTemplate<SLotBuilding>* pasBuildings, CGroundMaker* pcGround, CCityGrid* pcGrid)
 {
 	mpcLayout = pcLayout;
 	mpasCells = pasCells;
 	mpasBuildings = pasBuildings;
 	mpcGround = pcGround;
+	mpcGrid = pcGrid;
 	masPicked.Init();
 }
 
@@ -57,6 +58,7 @@ void CBuildingCrossings::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>*
 void CBuildingCrossings::Kill(void)
 {
 	masPicked.Kill();
+	mpcGrid = NULL;
 	mpcGround = NULL;
 	mpasBuildings = NULL;
 	mpasCells = NULL;
@@ -127,7 +129,8 @@ void CBuildingCrossings::PickOver(size uiRoad)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// If both sides of the road have a wall there that high, of buildings with stairs, and it's no steeper than it's to be.
+// If both sides of the road have a wall there that high, of buildings with stairs, it's no steeper than it's to be, and nothing
+// in the road's as high as that.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingCrossings::PickAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, uint16 uiProp)
@@ -146,7 +149,43 @@ bool CBuildingCrossings::PickAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 	{
 		return false;
 	}
+	if (!IsOverAll(&sCrossing))
+	{
+		return false;
+	}
 	masPicked.Add(&sCrossing);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it goes over the lamps and the lights that stand on the pavements.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingCrossings::IsOverAll(const SRoomCrossing* psCrossing)
+{
+	SInt32Vec2	sCell;
+	SInt32Vec2	sStep;
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		iFloor;
+	int32		i;
+
+	iFloor = Lesser(GetGround(psCrossing->asEnds[0]), GetGround(psCrossing->asEnds[1])) + psCrossing->uiStorey * LEVELS_IN_STOREY * PATTERN_SIZE;
+	sStep = GetSideStep((ECitySide)psCrossing->uiSide);
+	for (i = 1; i < GetCrossingWidth(psCrossing); i++)
+	{
+		sCell.Init(psCrossing->asEnds[0].x + sStep.x * i, psCrossing->asEnds[0].y + sStep.y * i);
+		for (uiProps = mpcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--)
+		{
+			if (GetGround(sCell) + PROP_FOOT + mpcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight > iFloor)
+			{
+				return false;
+			}
+			psProp++;
+		}
+	}
 	return true;
 }
 

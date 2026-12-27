@@ -320,6 +320,30 @@ static void TestRoutesInOneLot(STestCity* psCity)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nothing that stands in a street is in the way of what goes over it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCrossingsClear(void)
+{
+	CCityMaker	cMaker;
+	uint32		uiSeed;
+	size		uiCrossings;
+
+	uiCrossings = 0;
+	for (uiSeed = 5; uiSeed < 8; uiSeed++)
+	{
+		cMaker.Init();
+		cMaker.Make(uiSeed, 256, 256);
+		AssertSize(0, cMaker.muiCrossingsBlocked);
+		uiCrossings += cMaker.mcRooms.NumCrossings();
+		cMaker.Kill();
+	}
+	AssertTrue(uiCrossings > 20);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -338,6 +362,7 @@ void TestCityRoutes(void)
 	TestRoutesInOneLot(&sCity);
 
 	KillTestCity(&sCity);
+	TestCrossingsClear();
 	ObjectsKill(false);
 	TestStatistics();
 }

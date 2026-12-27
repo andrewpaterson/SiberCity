@@ -36,10 +36,11 @@ protected:
 	CArrayTemplate<SBuiltCell>*		mpasCells;
 	CArrayTemplate<SLotBuilding>*	mpasBuildings;
 	CGroundMaker*					mpcGround;		//NULL where it's all flat.
+	CCityGrid*						mpcGrid;		//Only the streets are in it so far.
 	CArrayTemplate<SRoomCrossing>	masPicked;
 
 public:
-	void			Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayTemplate<SLotBuilding>* pasBuildings, CGroundMaker* pcGround);
+	void			Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCells, CArrayTemplate<SLotBuilding>* pasBuildings, CGroundMaker* pcGround, CCityGrid* pcGrid);
 	void			Kill(void);
 
 	void			Pick(void);
@@ -51,6 +52,7 @@ protected:
 	void			PickOver(size uiRoad);
 	bool			PickAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, uint16 uiProp);
 	bool			IsEnd(SInt32Vec2 sCell, int32 iStorey);
+	bool			IsOverAll(const SRoomCrossing* psCrossing);
 	int32			GetGround(SInt32Vec2 sCell);
 };
 
