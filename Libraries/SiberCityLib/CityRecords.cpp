@@ -311,7 +311,7 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 	for (uiHome = 0; uiHome < pcRooms->NumHomes(); uiHome++)
 	{
 		psRoom = pcRooms->GetRoom(pcRooms->GetHome(uiHome)->uiFirstRoom);
-		AddToLayer(CITY_LAYER_POPULATION, psRoom->uiX, psRoom->uiY, IsHomeKind(pcRooms->GetHome(uiHome)->uiKind) ? pcRooms->GetHome(uiHome)->uiBeds : 0);
+		AddToLayer(CITY_LAYER_POPULATION, psRoom->uiX, psRoom->uiY, GetLivingIn(pcRooms->GetHome(uiHome)));
 	}
 }
 

@@ -253,7 +253,7 @@ void CCityHomes::MakeLot(size uiLot, CArrayTemplate<uint16>* pauiShared)
 	bool		bShared;
 
 	psLot = mpcCity->mcRooms.GetLot(uiLot);
-	if (psLot->uiFirstCell == UINT32_MAX)
+	if (!mpcCity->mcRooms.IsDivided(uiLot))
 	{
 		return;
 	}
@@ -594,7 +594,7 @@ bool CCityHomes::IsWorkLot(size uiLot)
 	size		ui;
 
 	psLot = mpcCity->mcRooms.GetLot(uiLot);
-	if (psLot->uiFirstCell == UINT32_MAX)
+	if (!mpcCity->mcRooms.IsDivided(uiLot))
 	{
 		return false;
 	}

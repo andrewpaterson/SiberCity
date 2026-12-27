@@ -117,6 +117,7 @@ public:
 	void			AddCrossing(SRoomCrossing* psCrossing);
 
 	SLotRooms*		GetLot(size uiLot);
+	bool			IsDivided(size uiLot);
 	CInt32Rect*		GetRect(size uiLot);
 	size			NumLots(void) const;
 	uint16			GetLotAt(int32 x, int32 y);
@@ -149,6 +150,7 @@ extern const char* const	gaszHomeNames[HK_Max];
 
 
 bool	IsHomeKind(uint8 uiKind);
+int32	GetLivingIn(const SCityHome* psHome);
 bool	IsFirmKind(uint8 uiKind);
 bool	IsOpenKind(uint8 uiKind);
 

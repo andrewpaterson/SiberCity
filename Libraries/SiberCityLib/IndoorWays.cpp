@@ -106,7 +106,7 @@ void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 	}
 	for (ui = 0; ui < pcRooms->NumLots(); ui++)
 	{
-		if (pcRooms->GetLot(ui)->uiFirstCell != UINT32_MAX)
+		if (pcRooms->IsDivided(ui))
 		{
 			MakeLot(ui);
 		}

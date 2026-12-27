@@ -156,6 +156,14 @@ const char* const	gaszHomeNames[HK_Max] =
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsHomeKind(uint8 uiKind) { return (uiKind > HK_None) && (uiKind < HK_Firm); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many can live in it: nobody does in a firm or a shop.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetLivingIn(const SCityHome* psHome) { return IsHomeKind(psHome->uiKind) ? psHome->uiBeds : 0; }
 bool IsFirmKind(uint8 uiKind) { return (uiKind >= HK_Firm) && (uiKind < HK_Max) && !IsOpenKind(uiKind); }
 bool IsOpenKind(uint8 uiKind) { return (uiKind == HK_Shop) || (uiKind == HK_Hospital) || (uiKind == HK_Shrine) || (uiKind == HK_Police); }
 
@@ -167,6 +175,8 @@ bool IsOpenKind(uint8 uiKind) { return (uiKind == HK_Shop) || (uiKind == HK_Hosp
 //////////////////////////////////////////////////////////////////////////
 void CCityRooms::Init(CCityLayout* pcLayout)
 {
+	size	ui;
+
 	mpcLayout = pcLayout;
 	masLots.Init();
 	masCells.Init();
@@ -177,7 +187,11 @@ void CCityRooms::Init(CCityLayout* pcLayout)
 	if (pcLayout->GetLots()->NumElements() > 0)
 	{
 		masLots.AddNum(pcLayout->GetLots()->NumElements());
-		memset(masLots.GetData(), 0xff, masLots.NumElements() * sizeof(SLotRooms));
+		masLots.Zero();
+		for (ui = 0; ui < masLots.NumElements(); ui++)
+		{
+			masLots.Get(ui)->uiFirstCell = UINT32_MAX;
+		}
 	}
 }
 
@@ -305,6 +319,14 @@ uint16 CCityRooms::GetLotAt(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether any of its buildings has rooms.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRooms::IsDivided(size uiLot) { return masLots.Get(uiLot)->uiFirstCell != UINT32_MAX; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // NULL if the place isn't in a lot that's divided, or is over all of it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -315,7 +337,7 @@ SRoomCell* CCityRooms::GetCell(int32 x, int32 y, int32 iStorey)
 	uint32			uiFirst;
 
 	psCell = mpcLayout->GetCell(x, y);
-	if ((psCell == NULL) || (psCell->uiLot == CITY_NONE) || (masLots.Get(psCell->uiLot)->uiFirstCell == UINT32_MAX))
+	if ((psCell == NULL) || (psCell->uiLot == CITY_NONE) || !IsDivided(psCell->uiLot))
 	{
 		return NULL;
 	}
@@ -422,9 +444,9 @@ int32 CCityRooms::CountPeople(size uiLot)
 
 	psLot = masLots.Get(uiLot);
 	iPeople = 0;
-	for (ui = 0; (psLot->uiFirstCell != UINT32_MAX) && (ui < psLot->uiHomes); ui++)
+	for (ui = 0; ui < psLot->uiHomes; ui++)
 	{
-		iPeople += IsHomeKind(masHomes.Get(psLot->uiFirstHome + ui)->uiKind) ? masHomes.Get(psLot->uiFirstHome + ui)->uiBeds : 0;
+		iPeople += GetLivingIn(masHomes.Get((size)psLot->uiFirstHome + ui));
 	}
 	return iPeople;
 }
@@ -482,7 +504,7 @@ void CCityRooms::Report(CChars* pszDest)
 	for (ui = 0; ui < masHomes.NumElements(); ui++)
 	{
 		aiHomes[masHomes.Get(ui)->uiKind]++;
-		iPeople += IsHomeKind(masHomes.Get(ui)->uiKind) ? masHomes.Get(ui)->uiBeds : 0;
+		iPeople += GetLivingIn(masHomes.Get(ui));
 	}
 	pszDest->Append((uint64)masRooms.NumElements())->Append(" rooms, and ")->Append((uint64)masHomes.NumElements())->Append(" homes for ")->Append(iPeople)->Append(" people:");
 	for (ui = 1; ui < HK_Max; ui++)
