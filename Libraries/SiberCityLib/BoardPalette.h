@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __BOARD_PALETTE_H__
 #define __BOARD_PALETTE_H__
+#include "BaseLib/Chars.h"
 #include "BaseLib/ArrayTemplate.h"
 #include "ColourPicture.h"
 
@@ -68,6 +69,7 @@ public:
 
 ARGB32		GetBoardColour(uint8 uiColour);
 void		GetSFT65Palette(SBoardPalette* psDest);
+void		WriteBoardPalette(CChars* pszDest);
 
 
 #endif // __BOARD_PALETTE_H__

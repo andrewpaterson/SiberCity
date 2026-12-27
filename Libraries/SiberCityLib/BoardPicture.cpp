@@ -29,26 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As a GIMP palette (.gpl), which Aseprite loads.
-//
-//////////////////////////////////////////////////////////////////////////
-void WriteBoardPalette(CChars* pszDest)
-{
-	ARGB32	sColour;
-	int32	i;
-
-	pszDest->Append("GIMP Palette\nName: SiberCity\nColumns: 16\n#\n");
-	for (i = 0; i < BOARD_COLOURS; i++)
-	{
-		sColour = GetBoardColour((uint8)i);
-		pszDest->Append((int32)Get8BitRedColour(sColour))->Append(" ")->Append((int32)Get8BitGreenColour(sColour))->Append(" ")->Append((int32)Get8BitBlueColour(sColour));
-		pszDest->Append("\tColour ")->Append(i)->Append("\n");
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // A picture in full colour made into the board's colours, woven where they
 // haven't got one near enough.  A thin line or a speck is solid, as there's
 // not enough of it to show a pattern.

@@ -96,6 +96,20 @@ SInt32Vec2 GetScreenPlace(int32 x, int32 y, int32 iFineHeight)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where the north west and lowest corner of a fine cell is on the screen, from the city's.  Half a pixel is the one above.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 GetFineScreenPlace(SInt32Vec3 sFine)
+{
+	SInt32Vec2	sPlace;
+
+	sPlace.Init((sFine.x - sFine.y) * CELL_HALF_WIDTH / PATTERN_SIZE, ((sFine.x + sFine.y) * CELL_HALF_HEIGHT >> PATTERN_SHIFT) - sFine.z * FINE_HEIGHT);
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 int32 GetPictureHeight(uint8 uiSlope)

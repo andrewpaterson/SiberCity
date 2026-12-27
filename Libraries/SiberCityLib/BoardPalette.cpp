@@ -71,6 +71,26 @@ void GetSFT65Palette(SBoardPalette* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The SFT65's as a GIMP palette (.gpl), which Aseprite loads.
+//
+//////////////////////////////////////////////////////////////////////////
+void WriteBoardPalette(CChars* pszDest)
+{
+	ARGB32	sColour;
+	int32	i;
+
+	pszDest->Append("GIMP Palette\nName: SiberCity\nColumns: 16\n#\n");
+	for (i = 0; i < BOARD_COLOURS; i++)
+	{
+		sColour = GetBoardColour((uint8)i);
+		pszDest->Append((int32)Get8BitRedColour(sColour))->Append(" ")->Append((int32)Get8BitGreenColour(sColour))->Append(" ")->Append((int32)Get8BitBlueColour(sColour));
+		pszDest->Append("\tColour ")->Append(i)->Append("\n");
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPaletteChooser::Init(void)

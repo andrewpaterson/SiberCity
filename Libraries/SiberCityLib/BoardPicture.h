@@ -28,9 +28,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PICTURE_CLEAR		0x100	//A pixel with nothing in it.
 
 
-void	WriteBoardPalette(CChars* pszDest);
-
-
 //A picture in a board's colours, each pixel one of them or clear.  It's shown in the SFT65's unless it's given the palette
 //it was made with.
 class CBoardPicture : public CPixelPicture<uint16, PICTURE_CLEAR>

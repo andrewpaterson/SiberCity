@@ -32,21 +32,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where the north west and lowest corner of a fine cell is on the screen,
-// from the city's.  Half a pixel is the one above.
-//
-//////////////////////////////////////////////////////////////////////////
-SInt32Vec2 GetFineScreenPlace(SInt32Vec3 sFine)
-{
-	SInt32Vec2	sPlace;
-
-	sPlace.Init((sFine.x - sFine.y) * CELL_HALF_WIDTH / PATTERN_SIZE, ((sFine.x + sFine.y) * CELL_HALF_HEIGHT >> PATTERN_SHIFT) - sFine.z * FINE_HEIGHT);
-	return sPlace;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Where on a prop's picture that is, in fine cells from the prop's corner.
 //
 //////////////////////////////////////////////////////////////////////////
