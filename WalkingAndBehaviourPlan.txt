@@ -670,12 +670,11 @@ How near couples live:
 - Most of the friends that people begin with live near them, and one in four anywhere.  Before, a friend could be from the
   other end of a small city.
 - Somebody who's asked says yes more often to one who lives near, and less often to one who lives far off.
-- Half of the new couples live within 20 minutes of each other, and three quarters within 29.  Before, half of the pairs of
+- Half of the new couples live within 21 minutes of each other, and three quarters within 31.  Before, half of the pairs of
   single people who liked each other lived more than 78 to 125 minutes apart, by city.
 What it changes otherwise:
-- Over three weeks in the four cities 150 couples formed, where your 10 a day would be 90, 88 parted and 51 moved in
-  together.  They ask each other out half as often since then (you, 2026-12-27: a bit less often), and that's still to be
-  counted.
+- Over three weeks in the four cities 120 couples formed, where your 10 a day would be 90, 65 parted and 41 moved in
+  together.  It was 150, 88 and 51 until they asked each other out half as often (you, 2026-12-27: a bit less often).
 - Those due at work are there as often as without it, and as many are worn out or hungry, to within a point.  They sleep
   as long, to within 5 minutes.  As many windows are lit in the evening, to within a tenth.
 - An arrangement isn't saved: a city that's opened again has none until the next morning.
