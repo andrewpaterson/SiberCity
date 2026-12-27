@@ -133,6 +133,8 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 	int32				iHeight;
 	int32				iTurned;
 	int32				i;
+	int32				j;
+	bool				bStands;
 
 	cPatterns.Init();
 	for (ui = 0; ui < uiGroups; ui++)
@@ -148,6 +150,12 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 				psItem = &pasGroups[ui].asItems[i];
 				uiTurn = GetItemPlace(psItem, 20, 20, iTurned != 0, &sCell, &sSize);
 				AssertTrue(cPlacer.PutThing(sCell.x, sCell.y, iHeight + psItem->uiUp, psItem->uiProp, uiTurn));
+				bStands = (psItem->uiUp == 0);
+				for (j = 0; j < i; j++)
+				{
+					bStands = bStands || (psItem->uiUp == pasGroups[ui].asItems[j].uiUp + cGrid.GetPropTable()->Get(pasGroups[ui].asItems[j].uiProp)->iHeight);
+				}
+				AssertTrue(bStands);		//On something, with no gap.
 			}
 			AssertTrue(i > 0);
 			cPlacer.Kill();

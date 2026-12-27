@@ -147,7 +147,7 @@ static const SPropGroup	gasGroundGroups[] =
 		{PR_WireFenceCorner, 0, 3, CS_West, 0}, {PR_WireFenceGate, 1, 3, CS_South, 0}, {PR_WireFence, 2, 3, CS_South, 0}, {PR_WireFenceCorner, 3, 3, CS_South, 0},
 		{PR_CradleDish, 1, 1, CS_North, 0}, {PR_Max}}, true},
 	{"ground mast",			{0,		0,		0,		0,		8,		6,		14,		0,		0},
-		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_LatticeMast, 0, 0, CS_North, 22}, {PR_MastTop, 0, 0, CS_North, 43}, {PR_JunctionBox, 1, 0, CS_North, 0}, {PR_Max}}},
+		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_LatticeMast, 0, 0, CS_North, 21}, {PR_MastTop, 0, 0, CS_North, 42}, {PR_JunctionBox, 1, 0, CS_North, 0}, {PR_Max}}},
 	{"camp",				{34,	4,		6,		0,		0,		6,		4,		0,		26},
 		{{PR_TarpShelter, 0, 0, CS_North, 0}, {PR_TarpShelter, 1, 0, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"dump",				{28,	0,		6,		4,		0,		8,		8,		0,		18},
