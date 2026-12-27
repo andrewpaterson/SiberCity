@@ -731,7 +731,7 @@ SInt32Vec2 CCityBehaviour::GetHomeCell(uint16 uiWho)
 
 	psHome = msParts.pcCity->mcRooms.GetHome(GetHomeArea(uiWho)->uiHome);
 	uiDoor = msParts.pcWays->GetRoomWay(psHome->uiFirstRoom)->uiDoor;
-	return (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : SInt32Vec2(psHome->uiFirstRoom, 0);
+	return (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetDwellingCell(GetCreature(uiWho)->uiHome);
 }
 
 
