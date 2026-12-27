@@ -2599,6 +2599,11 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 			uiPose = (psDest->eCarried == TH_None) ? GetArguingPose(uiWho) : (uint8)PERSON_POSE(CPO_Standing, PAR_Forward);
 			ShowStopped(uiWho, &uiPose, psDest);
 		}
+		else if (((uiPose & CREATURE_LEGS) != CPO_Walking) && ((uiPose & CREATURE_LEGS) != CPO_Dawdling) && ((uiPose & CREATURE_LEGS) != CPO_Running))
+		{
+			//They've begun what they'll do there, and are still on their way over to it.
+			uiPose = (uint8)((uiPose & ~CREATURE_LEGS) | CPO_Walking);
+		}
 		psDest->ePose = GetPoseOf(uiPose);
 		return true;
 	}

@@ -1445,9 +1445,12 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 	mbTicking = false;
 	for (ui = mauiWalking.NumElements(); ui > 0; ui--)
 	{
-		if (IsBeside(*mauiWalking.Get(ui - 1)))
+		uiWho = *mauiWalking.Get(ui - 1);
+		if (IsBeside(uiWho))
 		{
-			KeepBeside(*mauiWalking.Get(ui - 1));
+			uiWalked = Get(uiWho)->uiWalked;
+			KeepBeside(uiWho);
+			Get(uiWho)->uiStood = (uint16)((Get(uiWho)->uiWalked != uiWalked) ? 0 : Get(uiWho)->uiStood);
 		}
 	}
 	TellTraffic();
@@ -1729,13 +1732,31 @@ void CCityWalkers::LeaveSide(uint16 uiWho)
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec3 CCityWalkers::GetLine(SCityWalker* psWalker) { return SInt32Vec3(psWalker->sPlace.x - psWalker->sPassing.sAside.x, psWalker->sPlace.y - psWalker->sPassing.sAside.y, psWalker->sPlace.z); }
-bool CCityWalkers::IsStood(uint16 uiWho) { return (Get(uiWho)->uiStood >= STOOD_TICKS) || (Get(uiWho)->uiPaceMost == PACE_WAITS) || Get(uiWho)->bStill || (!IsBeside(uiWho) && (Get(uiWho)->sPlace.x == Get(uiWho)->sNext.x) && (Get(uiWho)->sPlace.y == Get(uiWho)->sNext.y)); }
 void CCityWalkers::SetKeep(uint16 uiWho, int32 iKeep) { Get(uiWho)->sPassing.iKeep = (int16)iKeep; }
 void CCityWalkers::ClearStanders(void) { masStanders.ReInit(); }
 void CCityWalkers::AddInRoad(SInt32Vec2 sPlace) { masOthersInRoad.Add(&sPlace); }
 CCityPassing* CCityWalkers::GetPassing(void) { return &mcPassing; }
 size CCityWalkers::NumBlocked(void) const { return masBlocked.NumElements(); }
 SBlocked* CCityWalkers::GetBlocked(size uiBlocked) { return masBlocked.Get(uiBlocked); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They're on their way and aren't getting anywhere.  Whoever's beside somebody goes as that one does, whatever they were
+// waiting for or looking at before.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsStood(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = Get(uiWho);
+	if (IsBeside(uiWho))
+	{
+		return psWalker->uiStood >= STOOD_TICKS;
+	}
+	return (psWalker->uiStood >= STOOD_TICKS) || (psWalker->uiPaceMost == PACE_WAITS) || psWalker->bStill || ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y));
+}
 
 
 //////////////////////////////////////////////////////////////////////////

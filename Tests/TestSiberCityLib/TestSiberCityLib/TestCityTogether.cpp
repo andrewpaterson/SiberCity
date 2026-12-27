@@ -32,12 +32,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TOGETHER_APART		(2 * WALK_UNITS)	//As far as this and they aren't side by side,
 #define TOGETHER_LOST		(4 * TRAFFIC_CELL)	//and as this and one's been left behind.
 #define TOGETHER_JUMP		(4 * WALK_UNITS)
+#define TOGETHER_SLIDE		5					//Moved in a tick by more than whoever waits creeps.
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // In the morning those who live together or like each other, and are going to the same place, walk there side by side: nobody's left
-// behind or taken anywhere else, and they all get there.
+// behind or taken anywhere else, and they all get there.  Nobody who's moving is drawn standing.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestWalkingTogether(CCityMaker* pcMaker)
@@ -48,7 +49,10 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	CArrayTemplate<uint16>		auiWith;	//By person, whom they were beside a tick ago, or BEHAVIOUR_NONE.
 	CArrayTemplate<uint8>		auiHas;		//1 if they've ever been beside somebody, and 2 once they've got there.
 	CArrayTemplate<uint8>		auiSeen;	//Whether they were, a tick ago.
+	CArrayTemplate<uint32>		auiWalked;	//How far they'd gone, a tick ago,
+	CArrayTemplate<uint8>		auiSlid;	//and whether they were drawn standing as they went.
 	CArrayTemplate<SInt32Vec3>	asWas;
+	SPersonShown				sShown;
 	SInt32Vec3					sNone;
 	SCityWalker*				psWalker;
 	SCityWalker*				psWith;
@@ -66,6 +70,8 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	int32						iPairs;
 	int32						iWithChild;
 	int32						iThere;
+	int32						iSlides;
+	bool						bSlides;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TOGETHER_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
@@ -74,6 +80,8 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	auiWith.Init();
 	auiHas.Init();
 	auiSeen.Init();
+	auiWalked.Init();
+	auiSlid.Init();
 	asWas.Init();
 	uiNobody = BEHAVIOUR_NONE;
 	uiNo = 0;
@@ -83,6 +91,8 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 		auiWith.Add(&uiNobody);
 		auiHas.Add(&uiNo);
 		auiSeen.Add(&uiNo);
+		auiSlid.Add(&uiNo);
+		auiWalked.Add(&pcWalkers->Get(uiWho)->uiWalked);
 		asWas.Add(&sNone);
 	}
 	iBeside = 0;
@@ -93,12 +103,18 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	iJumps = 0;
 	iPairs = 0;
 	iWithChild = 0;
+	iSlides = 0;
 	for (iTick = 0; iTick < TOGETHER_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			psWalker = pcWalkers->Get(uiWho);
+			//For a tick they may be, as they stop.
+			bSlides = pcWalkers->IsSeen(uiWho) && (psWalker->uiWalked >= *auiWalked.Get(uiWho) + TOGETHER_SLIDE) && pcPeople->GetShown(uiWho, &sShown) && (sShown.ePose < PO_Walking);
+			iSlides += (bSlides && (*auiSlid.Get(uiWho) != 0)) ? 1 : 0;
+			*auiSlid.Get(uiWho) = bSlides ? 1 : 0;
+			*auiWalked.Get(uiWho) = psWalker->uiWalked;
 			if (!pcWalkers->IsWalking(uiWho) && (*auiHas.Get(uiWho) == 1))
 			{
 				*auiHas.Get(uiWho) = 2;
@@ -139,7 +155,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 		*auiHas.Get(uiWho) = (*auiHas.Get(uiWho) != 0) ? 1 : 0;
 	}
 	gcLogger.Info2(IntToString(iPairs), " pairs walked together, ", IntToString(iWithChild), " of them a child with somebody older, for ", IntToString(iBeside), " ticks, ", IntToString(iApart), " of them not side by side; ",
-		IntToString(iLost), " lost, ", IntToString(iElsewhere), " to somewhere else, ", IntToString(iStrangers), " strangers and ", IntToString(iJumps), " jumps.  ", IntToString(iThere), " have got there", NULL);
+		IntToString(iLost), " lost, ", IntToString(iElsewhere), " to somewhere else, ", IntToString(iStrangers), " strangers and ", IntToString(iJumps), " jumps.  ", IntToString(iThere), " have got there.  Moved on standing: ", IntToString(iSlides), NULL);
 	AssertTrue(iPairs > 60);
 	AssertTrue(iWithChild > 10);
 	AssertTrue(iApart * 8 < iBeside);
@@ -147,8 +163,11 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	AssertInt(0, iElsewhere);
 	AssertInt(0, iStrangers);
 	AssertInt(0, iJumps);
+	AssertInt(0, iSlides);
 	AssertTrue(iThere > iPairs / 2);
 	asWas.Kill();
+	auiSlid.Kill();
+	auiWalked.Kill();
 	auiSeen.Kill();
 	auiHas.Kill();
 	auiWith.Kill();
