@@ -98,7 +98,7 @@ static void TestCityDashingWork(CCityMaker* pcMaker)
 				iOnPeople += IsUnderAny(pcTraffic, psWalker->sPlace) ? 1 : 0;
 			}
 			else if (((size)psWalker->uiStep + 1 < psWalker->asWay.NumElements()) && pcTraffic->IsOnCrossing(*psWalker->asWay.Get((size)psWalker->uiStep + 1)) &&
-				(pcWalkers->GetLine(psWalker).x == psWalker->sNext.x) && (pcWalkers->GetLine(psWalker).y == psWalker->sNext.y))
+				(psWalker->GetLine().x == psWalker->sNext.x) && (psWalker->GetLine().y == psWalker->sNext.y))
 			{
 				iKerbs += (*piAtKerb == 0) ? 1 : 0;
 				(*piAtKerb)++;

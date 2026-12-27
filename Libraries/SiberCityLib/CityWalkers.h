@@ -24,70 +24,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "DoorTurns.h"
 #include "CityRoutes.h"
 #include "CityTraffic.h"
+#include "WayRooms.h"
 
 
 #define RUN_FASTER		2					//Whoever runs than whoever walks.
 #define PACE_WAITS		1					//As good as standing.
 #define BESIDE_CATCH	(3 * WALK_UNITS)	//As far as this from whoever they walk beside, and that one goes at half their pace.
-
-
-//How someone's getting along.
-enum EWalkLeg
-{
-	WK_None,		//They aren't going anywhere.
-	WK_Waiting,		//For their way to be found.
-	WK_Indoors,
-	WK_Street,
-	WK_Over,		//On a walkway between two buildings.
-	WK_AtStop,		//Waiting for a bus or a train, or on their way up to it,
-	WK_GettingOn,
-	WK_Riding,		//on it, out of sight,
-	WK_GettingOff,	//and on their way down from the platform.
-	WK_Hidden,		//Indoors where nobody's looking, or in a closed bridge: they take the time it would.
-	WK_Beside,		//At somebody's side, wherever they go.
-};
-
-
-struct SCityWalker
-{
-	SPlace						sFrom;
-	SPlace						sGoal;
-	SInt32Vec3					sPlace;		//Where their feet are, in WALK_UNITS: as far aside of the line they follow as sPassing has them.
-	SInt32Vec3					sNext;		//Where they're walking to in a straight line.
-	SInt32Vec3					sLineFrom;	//Where that line began,
-	SInt32Vec3					sLineTo;	//and the sNext that it was to: another begins if that isn't sNext.
-	SInt32Vec2					sKeep;		//Which of a game cell's fine cells they keep to out of doors.
-	uint32						uiWalked;	//How far since they set off, for the walk's frames.
-	int32						iHidden;	//Ticks until they can be seen again: until they're there if their leg's hidden, or in a lift.
-	bool						bUnseen;	//They're beside somebody who can't be seen.
-	uint16						uiRoute;	//Which leg of the trip they're on, or as many as there are if they've got there.
-	uint16						uiRide;		//The vehicle they're on, if they're getting on or riding.
-	uint16						uiStep;		//Which of the way's game cells, of the steps indoors, of the crossing's cells or of the turns up to a stop sNext is.
-	int16						iStorey;
-	uint8						uiLeg;		//EWalkLeg.
-	uint8						uiPace;		//How far they walk in a tick, in WALK_UNITS.
-	uint8						uiFacing;	//ECitySide.
-	bool						bRunning;
-	bool						bGoingOn;	//They were walking already when they were given this way, and go on from where they are.
-	int32						iStopped;	//The tick that they were last stopped on while they walked.
-	uint16						uiStood;	//Ticks since they last moved.
-	uint16						uiWaited;		//Ticks that they've waited, on this way, for whoever's where they're going.
-	uint16						uiBeside;	//Whom they're beside, or PASS_NONE.
-	uint8						uiPaceMost;	//What they walk at so that whoever's beside them keeps up.  0 if nobody is.
-	uint8						uiShuns;	//What a street's known for, of 255, that they go round.  0 if they don't care.
-	uint8						uiRoadFrom;	//How many there have to be in front of them until they'd sooner walk in the road.  0 if they never would.
-	uint8						uiCutsFrom;	//How many game cells nearer it has to be until they cross where there's no crossing.  0 if they never would.
-	bool						bStill;		//They stand where they are, to look at something.
-	uint16						uiRoom;		//Of asRoom, the place that sNext is.
-	SPassing					sPassing;
-	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.
-	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
-	CArrayTemplate<SIndoorStep>	asIndoors;
-	CArrayTemplate<SWayRoom>	asRoom;		//Along the leg that they're on, if they're seen on it.
-
-	void	Init(CRandom* pcRandom);
-	void	Kill(void);
-};
 
 
 //Somewhere that someone can let another by.
@@ -132,6 +74,7 @@ protected:
 	SInt32Vec2					msShown;		//The middle of what's watched, a game cell,
 	int32						miShownFar;		//and how far it is to its edges.  -1 if nothing is.
 	int32						miTick;
+	CWayRooms					mcWayRooms;
 	CCityPassing				mcPassing;		//Those who are seen.
 	CDoorTurns					mcTurns;		//At the doors of lifts, and of what's ridden.
 	CArrayTemplate<SStander>	masStanders;
@@ -165,7 +108,6 @@ public:
 	size			NumWalking(void) const;
 	uint16			GetWalking(size ui);
 	bool			IsStood(uint16 uiWho);
-	SInt32Vec3		GetLine(SCityWalker* psWalker);
 
 	void			SetKeep(uint16 uiWho, int32 iKeep);
 	void			ClearStanders(void);
@@ -216,7 +158,6 @@ protected:
 	bool			IsCellShown(SInt32Vec2 sCell);
 	bool			IsGoingOn(SCityWalker* psWalker);
 	bool			IsOnPlatform(SCityWalker* psWalker);
-	SRouteLeg*		GetLeg(SCityWalker* psWalker);
 	void			StartLeg(SCityWalker* psWalker, uint16 uiRoute);
 	void			NextLeg(SCityWalker* psWalker);
 	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
@@ -238,21 +179,9 @@ protected:
 	int32			Step(SCityWalker* psWalker, int32 iPace);
 	bool			IsOnLine(SCityWalker* psWalker, SInt32Vec3 sLine);
 	uint16			GetWho(SCityWalker* psWalker);
-	size			NumSteps(SCityWalker* psWalker);
-	SInt32Vec3		GetStepSpot(SCityWalker* psWalker, size uiStep);
-	int32			GetKnownRoom(SCityWalker* psWalker, size uiStep);
 	void			Walk(SCityWalker* psWalker, int32 iPace);
 	void			Put(SCityWalker* psWalker, SInt32Vec3 sPlace);
 	void			Settle(SCityWalker* psWalker);
-	void			Straighten(CArrayTemplate<SInt32Vec2>* pasWay, SInt32Vec2 sKeep);
-	SInt32Vec2		GetMiddle(SCityWalker* psWalker);
-	SInt32Vec3		GetStreetSpot(SCityWalker* psWalker, size uiStep);
-	void			FindRoom(SCityWalker* psWalker);
-	void			AddRoom(SCityWalker* psWalker, SInt32Vec3 sFrom, SInt32Vec3 sTo, uint16 uiStep, int32 iStorey, int32 iKnown);
-	int32			GetRoomBeside(SCityWalker* psWalker, SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iStorey, int32 iSide);
-	size			GetRoomNow(SCityWalker* psWalker);
-	uint16			GetRoomOf(SCityWalker* psWalker, uint16 uiStep);
-	SInt32Vec2		GetLeftAt(SCityWalker* psWalker, size uiRoom);
 	void			LookAhead(void);
 	bool			IsWatched(SCityWalker* psWalker);
 	void			AddPassed(SCityWalker* psWalker);
@@ -264,7 +193,6 @@ protected:
 	int16			FindRoad(SCityWalker* psWalker, size uiRoom);
 	int16			GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iSide);
 	bool			IsOffKerb(SCityWalker* psWalker);
-	bool			IsInTraffic(SInt32Vec2 sCell);
 	void			CutAcross(SCityWalker* psWalker);
 	int32			FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, ECitySide eSide, size* puiTo);
 	bool			IsAtCut(SCityWalker* psWalker);

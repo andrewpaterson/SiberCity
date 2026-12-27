@@ -22,26 +22,26 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityWalkers.h"
 
 
-#define ROAD_OUT			104		//How far from the kerb they walk, between it and what drives by.
-#define ROAD_FAR			960		//They'd go so far over to get there.
-#define ROAD_STEP			32
-#define ROAD_PLACES			10		//There has to be room for so many places along the way until they step off,
-#define ROAD_KNOWN			20		//and it's known for as many as this.
-#define ROAD_CROWD_FAR		1536	//How far in front of them it's too full,
-#define ROAD_CROWD_WIDE		768		//and to each side.
-#define ROAD_AFTER			4		//Looks until they've had enough of it.
-#define ROAD_CLEAR			160		//Ticks that nothing may come by for, before they step off.
-#define ROAD_WARNED			100		//With no more than this they come up,
-#define ROAD_CLOSE			60		//and with no more than this they run.
-#define ROAD_LEAST			6		//Looks that they stay out for, if nothing comes.
-#define ROAD_OTHERS			256		//They don't step off right behind or before another who's there.
-#define ROAD_PUSH_AFTER		10		//Ticks until they push whoever's in their way.
-#define SHOVE_TICKS			6
-#define SHOVE_FAR			14		//In each of them.
-#define CONFRONT_FAR		512
-#define DOWN_STEP			24		//How fast they get down from the kerb, and up it.
-#define CUT_WIDE			8		//Game cells: the widest road that's crossed where there's no crossing.
-#define CUTS_MOST			4		//On one way.
+#define ROAD_OUT		104		//How far from the kerb they walk, between it and what drives by.
+#define ROAD_FAR		960		//They'd go so far over to get there.
+#define ROAD_STEP		32
+#define ROAD_PLACES		10		//There has to be room for so many places along the way until they step off,
+#define ROAD_KNOWN		20		//and it's known for as many as this.
+#define ROAD_CROWD_FAR	1536	//How far in front of them it's too full,
+#define ROAD_CROWD_WIDE	768		//and to each side.
+#define ROAD_AFTER		4		//Looks until they've had enough of it.
+#define ROAD_CLEAR		160		//Ticks that nothing may come by for, before they step off.
+#define ROAD_WARNED		100		//With no more than this they come up,
+#define ROAD_CLOSE		60		//and with no more than this they run.
+#define ROAD_LEAST		6		//Looks that they stay out for, if nothing comes.
+#define ROAD_OTHERS		256		//They don't step off right behind or before another who's there.
+#define ROAD_PUSH_AFTER	10		//Ticks until they push whoever's in their way.
+#define SHOVE_TICKS		6
+#define SHOVE_FAR		14		//In each of them.
+#define CONFRONT_FAR	512
+#define DOWN_STEP		24		//How fast they get down from the kerb, and up it.
+#define CUT_WIDE		8		//Game cells: the widest road that's crossed where there's no crossing.
+#define CUTS_MOST		4		//On one way.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -115,13 +115,13 @@ int16 CCityWalkers::FindRoad(SCityWalker* psWalker, size uiRoom)
 
 	psRoom = psWalker->asRoom.Get(uiRoom);
 	sCell = GetWalkCell(psRoom->sPlace);
-	if ((psRoom->iRoad == PASS_ROAD_UNKNOWN) && (IsInTraffic(sCell) || ((mpcRoutes->GetRides() != NULL) && mpcRoutes->GetRides()->IsByBusStop(sCell))))
+	if ((psRoom->iRoad == PASS_ROAD_UNKNOWN) && (mcWayRooms.IsInTraffic(sCell) || ((mpcRoutes->GetRides() != NULL) && mpcRoutes->GetRides()->IsByBusStop(sCell))))
 	{
 		psRoom->iRoad = 0;
 	}
 	if (psRoom->iRoad == PASS_ROAD_UNKNOWN)
 	{
-		sLeft = GetLeftAt(psWalker, uiRoom);
+		sLeft = mcWayRooms.GetLeftAt(psWalker, uiRoom);
 		iLeft = GetRoadBeside(psRoom->sPlace, sLeft, 1);
 		iRight = GetRoadBeside(psRoom->sPlace, sLeft, -1);
 		psRoom->iRoad = ((iLeft != 0) && ((iRight == 0) || (iLeft <= -iRight))) ? iLeft : iRight;
@@ -140,8 +140,8 @@ void CCityWalkers::LearnRoadAhead(SCityWalker* psWalker)
 	size	uiEnd;
 	size	ui;
 
-	uiEnd = Lesser(GetRoomNow(psWalker) + ROAD_KNOWN, psWalker->asRoom.NumElements());
-	for (ui = GetRoomNow(psWalker); ui < uiEnd; ui++)
+	uiEnd = Lesser(mcWayRooms.GetNow(psWalker) + ROAD_KNOWN, psWalker->asRoom.NumElements());
+	for (ui = mcWayRooms.GetNow(psWalker); ui < uiEnd; ui++)
 	{
 		FindRoad(psWalker, ui);
 	}
@@ -161,7 +161,7 @@ bool CCityWalkers::IsRoadAhead(SCityWalker* psWalker, int32 iPlaces)
 	int32	i;
 
 	LearnRoadAhead(psWalker);
-	uiNow = GetRoomNow(psWalker);
+	uiNow = mcWayRooms.GetNow(psWalker);
 	if (uiNow + ROAD_KNOWN > psWalker->asRoom.NumElements())
 	{
 		return false;		//They're nearly at the end of their way.
@@ -188,7 +188,7 @@ bool CCityWalkers::IsRoadAhead(SCityWalker* psWalker, int32 iPlaces)
 bool CCityWalkers::CanWalkInRoad(SCityWalker* psWalker)
 {
 	return (psWalker->uiRoadFrom != 0) && (psWalker->uiLeg == WK_Street) && IsWatched(psWalker) && mcPassing.IsWalker(GetWho(psWalker)) && (psWalker->uiPaceMost == 0) && !psWalker->bRunning && !psWalker->bStill &&
-		(psWalker->sPassing.uiState == PS_None) && !IsInTraffic(GetWalkCell(GetLine(psWalker))) && !psWalker->asRoom.IsEmpty();
+		(psWalker->sPassing.uiState == PS_None) && !mcWayRooms.IsInTraffic(GetWalkCell(psWalker->GetLine())) && !psWalker->asRoom.IsEmpty();
 }
 
 
@@ -216,9 +216,9 @@ bool CCityWalkers::WouldStepOff(SCityWalker* psWalker)
 	{
 		return false;
 	}
-	sLeft = GetLeftAt(psWalker, GetRoomNow(psWalker));
-	psRoom = psWalker->asRoom.Get(GetRoomNow(psWalker));
-	sAt = GetPassBeside(GetLine(psWalker), sLeft, psRoom->iRoad);
+	sLeft = mcWayRooms.GetLeftAt(psWalker, mcWayRooms.GetNow(psWalker));
+	psRoom = psWalker->asRoom.Get(mcWayRooms.GetNow(psWalker));
+	sAt = GetPassBeside(psWalker->GetLine(), sLeft, psRoom->iRoad);
 	return (mcPassing.CountInRoad(sAt, ROAD_OTHERS) == 0) && (mpcTraffic->GetTicksUntilBy(GetFlat(sAt), ROAD_CLEAR, &uiKind) == ROAD_CLEAR);
 }
 
@@ -399,14 +399,6 @@ bool CCityWalkers::Confront(uint16 uiWho, uint16 uiOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether vehicles drive there, be it a crossing or not.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsInTraffic(SInt32Vec2 sCell) { return (mpcTraffic != NULL) && (mpcTraffic->IsOnCrossing(sCell) || mpcPaths->IsRoad(sCell.x, sCell.y)); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Whether the next step's off the kerb where there's no crossing.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -414,7 +406,7 @@ bool CCityWalkers::IsAtCut(SCityWalker* psWalker)
 {
 	SInt32Vec2	sNext;
 
-	if ((mpcTraffic == NULL) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()) || IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
+	if ((mpcTraffic == NULL) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()) || mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
 	{
 		return false;
 	}
@@ -454,7 +446,7 @@ int32 CCityWalkers::FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, ECi
 			}
 		}
 	}
-	if ((iFar == 1) || (iFar > CUT_WIDE + 1) || !mpcPaths->IsWalkable(sCell.x, sCell.y) || IsInTraffic(sCell))
+	if ((iFar == 1) || (iFar > CUT_WIDE + 1) || !mpcPaths->IsWalkable(sCell.x, sCell.y) || mcWayRooms.IsInTraffic(sCell))
 	{
 		return 0;
 	}
@@ -496,7 +488,7 @@ void CCityWalkers::CutAcross(SCityWalker* psWalker)
 		uiBestTo = 0;
 		for (uiFrom = 0; uiFrom < psWalker->asWay.NumElements(); uiFrom++)
 		{
-			for (iSide = 0; (iSide < CS_Max) && !IsInTraffic(*psWalker->asWay.Get(uiFrom)); iSide++)
+			for (iSide = 0; (iSide < CS_Max) && !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(uiFrom)); iSide++)
 			{
 				iNearer = FindCut(&psWalker->asWay, uiFrom, (ECitySide)iSide, &uiTo);
 				if (iNearer > iMost)
@@ -533,12 +525,11 @@ void CCityWalkers::GoByCrossing(SCityWalker* psWalker)
 {
 	SInt32Vec2	sCell;
 
-	sCell = GetWalkCell(GetLine(psWalker));
-	if (IsInTraffic(sCell) || !mpcPaths->IsWalkable(sCell.x, sCell.y) || !mpcPaths->FindWay(&masOther, sCell, GetPlaceCell(GetLeg(psWalker)->sTo), psWalker->uiShuns))
+	sCell = GetWalkCell(psWalker->GetLine());
+	if (mcWayRooms.IsInTraffic(sCell) || !mpcPaths->IsWalkable(sCell.x, sCell.y) || !mpcPaths->FindWay(&masOther, sCell, GetPlaceCell(psWalker->GetLeg()->sTo), psWalker->uiShuns))
 	{
 		return;
 	}
 	psWalker->uiCutsFrom = 0;
 	TakeWay(psWalker, sCell);
 }
-

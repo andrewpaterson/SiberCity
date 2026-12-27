@@ -53,17 +53,17 @@ void CCityWalkers::FindKerbs(SCityWalker* psWalker, SInt32Vec2* psFrom, SInt32Ve
 	size		uiTo;
 
 	uiFrom = psWalker->uiStep;
-	while ((uiFrom > 0) && IsInTraffic(*psWalker->asWay.Get(uiFrom)))
+	while ((uiFrom > 0) && mcWayRooms.IsInTraffic(*psWalker->asWay.Get(uiFrom)))
 	{
 		uiFrom--;
 	}
 	uiTo = uiFrom + 1;
-	while ((uiTo + 1 < psWalker->asWay.NumElements()) && IsInTraffic(*psWalker->asWay.Get(uiTo)))
+	while ((uiTo + 1 < psWalker->asWay.NumElements()) && mcWayRooms.IsInTraffic(*psWalker->asWay.Get(uiTo)))
 	{
 		uiTo++;
 	}
-	sFrom = GetStreetSpot(psWalker, uiFrom);
-	sTo = GetStreetSpot(psWalker, uiTo);
+	sFrom = mcWayRooms.GetStreetSpot(psWalker, uiFrom);
+	sTo = mcWayRooms.GetStreetSpot(psWalker, uiTo);
 	psFrom->Init(sFrom.x + psWalker->sPassing.sAside.x, sFrom.y + psWalker->sPassing.sAside.y);
 	psTo->Init(sTo.x + psWalker->sPassing.sAside.x, sTo.y + psWalker->sPassing.sAside.y);
 }
@@ -82,7 +82,7 @@ bool CCityWalkers::CanDash(SCityWalker* psWalker, int32 iAfter)
 	int32		iPace;
 	bool		bCut;
 
-	if (IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) || !IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep + 1)))
+	if (mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) || !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep + 1)))
 	{
 		return true;
 	}
@@ -107,7 +107,7 @@ bool CCityWalkers::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
 	int32		iWide;
 	int32		iFar;
 
-	if (!DoesRun(psWalker) || (mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || (psWalker->uiStep == 0) || !IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
+	if (!DoesRun(psWalker) || (mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || (psWalker->uiStep == 0) || !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
 	{
 		return false;
 	}
@@ -132,6 +132,6 @@ bool CCityWalkers::IsNearKerb(SCityWalker* psWalker)
 	{
 		return false;
 	}
-	sLine = GetLine(psWalker);
-	return (GetWalkFar(psWalker->sNext, sLine) <= KERB_NEAR * GetPace(psWalker)) && !IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) && IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep + 1));
+	sLine = psWalker->GetLine();
+	return (GetWalkFar(psWalker->sNext, sLine) <= KERB_NEAR * GetPace(psWalker)) && !mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) && mcWayRooms.IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep + 1));
 }

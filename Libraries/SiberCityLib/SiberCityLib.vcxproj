@@ -148,6 +148,7 @@
     <ClCompile Include="WalkerLifts.cpp" />
     <ClCompile Include="WalkerMeetings.cpp" />
     <ClCompile Include="WalkerRides.cpp" />
+    <ClCompile Include="WayRooms.cpp" />
     <ClCompile Include="WorkTables.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -263,6 +264,7 @@
     <ClInclude Include="VehicleColours.h" />
     <ClInclude Include="VehiclePictures.h" />
     <ClInclude Include="ShopTables.h" />
+    <ClInclude Include="WayRooms.h" />
     <ClInclude Include="WorkTables.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

@@ -269,7 +269,7 @@ static void TestStraightLines(STestPassing* psCity)
 		sFrom.Init(0, 0, 0);
 		for (iTick = 0; (iTick < PASSING_TICKS) && pcWalkers->IsWalking(0); iTick++)
 		{
-			sLine = pcWalkers->GetLine(psWalker);
+			sLine = psWalker->GetLine();
 			if ((psWalker->uiLeg != WK_Street) || (sTo.x != psWalker->sNext.x) || (sTo.y != psWalker->sNext.y))
 			{
 				sFrom = sLine;

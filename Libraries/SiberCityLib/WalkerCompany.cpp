@@ -113,8 +113,8 @@ SInt32Vec2 CCityWalkers::GetBeside(SCityWalker* psWith)
 	{
 		return GetAside(psWith);
 	}
-	psRoom = psWith->asRoom.Get(GetRoomNow(psWith));
-	sLeft = GetLeftAt(psWith, GetRoomNow(psWith));
+	psRoom = psWith->asRoom.Get(mcWayRooms.GetNow(psWith));
+	sLeft = mcWayRooms.GetLeftAt(psWith, mcWayRooms.GetNow(psWith));
 	iLane = GetPassLane(psWith->sPassing.sAside, sLeft);
 	if (iLane - BESIDE_FAR >= -psRoom->iRight - BESIDE_TIGHT)
 	{
@@ -176,7 +176,7 @@ void CCityWalkers::KeepBeside(uint16 uiWho)
 	psWalker->sPassing.sAside.Init(0, 0);		//They're on a line of their own until they've caught up.
 	if (iFar <= BESIDE_CATCH)
 	{
-		psWalker->sPassing.sAside.Init(sTo.x - GetLine(psWith).x, sTo.y - GetLine(psWith).y);
+		psWalker->sPassing.sAside.Init(sTo.x - psWith->GetLine().x, sTo.y - psWith->GetLine().y);
 	}
 	mcPassing.Move(uiWho, psWalker->sPlace);
 }
