@@ -1460,6 +1460,10 @@ void CRoomFurnisher::FurnishAll(void)
 		{
 			for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
 			{
+				if (mpcRooms->GetRoom(uiRoom)->uiHome != uiHome)
+				{
+					continue;	//Everybody's, or another's, though it's among them.
+				}
 				uiKind = mpcRooms->GetRoom(uiRoom)->uiKind;
 				iBeds = 0;
 				if ((uiKind == RK_Bedroom) || (uiKind == RK_Studio) || (uiKind == RK_OpenPlan) || (uiKind == RK_Shack) || (uiKind == RK_Pods) || (uiKind == RK_Bunks) || (uiKind == RK_Squat))
