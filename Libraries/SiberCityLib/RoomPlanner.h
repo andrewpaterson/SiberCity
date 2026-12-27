@@ -34,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLAN_SEEN		0xfffe
 #define PLAN_LEFT_OVER	PLAN_SEEN
 #define PLAN_ONE		0xfffd
+#define PLAN_ROOF		0xfffc
 
 
 //What a game cell of the storey being planned is.  PC_Room and on are its rooms.
@@ -287,6 +288,8 @@ protected:
 	void			PutDoor(SInt32Vec2 sPlace, ECitySide eSide, bool bDoor);
 	void			PutRoofDoor(SInt32Vec2 sPlace, ECitySide eSide);
 	void			PutRoofDoors(void);
+	void			LetOutToShacks(void);
+	bool			IsComeOutOn(uint16 uiRoof, bool bWay);
 };
 
 

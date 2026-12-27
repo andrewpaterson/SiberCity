@@ -396,6 +396,7 @@ void TestCityRooms(void)
 	TestCityRoomsOfCity(1);
 	TestCityRoomsOfCity(2);
 	TestCityRoomsOfCity(3);
+	TestCityRoomsOfCity(7);
 
 	TestStatistics();
 }

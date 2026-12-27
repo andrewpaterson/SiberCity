@@ -453,6 +453,7 @@ void CRoomPlanner::PlanStorey(void)
 	WriteWalls();
 	PutDoors();
 	PutRoofDoors();
+	LetOutToShacks();
 }
 
 
@@ -2270,5 +2271,91 @@ void CRoomPlanner::PutRoofDoors(void)
 			PutRoofDoor(sPlace, eSide);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every roof that a shack's door is onto can be come out on from inside.  That's by a door of the way's if it's beside the
+// roof, so that nobody has to go through anyone's home, and otherwise by a room's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::LetOutToShacks(void)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sRoof;
+	ECitySide	eSide;
+	size		uiRoom;
+	size		ui;
+	int32		x;
+	int32		y;
+	bool		bDoor;
+
+	for (ui = 0; (miStorey > 0) && (ui < masRooms.NumElements()); ui++)
+	{
+		if ((masRooms.Get(ui)->uiKind != RK_Shack) || !FindRoofDoor((uint16)(PC_Room + ui), &sPlace, &eSide))
+		{
+			continue;
+		}
+		sRoof = GetBeside(sPlace.x, sPlace.y, eSide);
+		for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+		{
+			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+			{
+				if ((Get(x, y) == PC_Outside) && IsRoof(x, y))
+				{
+					Set(x, y, PLAN_ROOF);
+				}
+			}
+		}
+		Flood(sRoof.x, sRoof.y, PLAN_ROOF, PLAN_ONE);
+		bDoor = !IsComeOutOn(PLAN_ONE, true) && FindSide(PC_Way, PLAN_ONE, false, &sPlace, &eSide);
+		for (uiRoom = 0; !bDoor && !IsComeOutOn(PLAN_ONE, false) && (uiRoom < masRooms.NumElements()); uiRoom++)
+		{
+			bDoor = (masRooms.Get(uiRoom)->uiKind != RK_Shack) && FindSide((uint16)(PC_Room + uiRoom), PLAN_ONE, false, &sPlace, &eSide);
+		}
+		if (bDoor)
+		{
+			PutRoofDoor(sPlace, eSide);
+		}
+		ChangeAll(PLAN_ONE, PC_Outside);
+		ChangeAll(PLAN_ROOF, PC_Outside);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the way has a door onto a roof that's marked, or if not bWay anything has but a shack.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::IsComeOutOn(uint16 uiRoof, bool bWay)
+{
+	SInt32Vec2	sBeside;
+	uint16		uiCell;
+	int32		iSide;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			uiCell = Get(x, y);
+			if ((uiCell != PC_Way) && (bWay || (uiCell < PC_Room) || (uiCell >= PC_Room + masRooms.NumElements()) || (masRooms.Get(uiCell - PC_Room)->uiKind == RK_Shack)))
+			{
+				continue;
+			}
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				sBeside = GetBeside(x, y, (ECitySide)iSide);
+				if ((Get(sBeside.x, sBeside.y) == uiRoof) && (((GetRoomCell(x, y)->uiRoofDoors >> iSide) & 1) != 0))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
 }
 
