@@ -298,6 +298,16 @@ int32 CCityGrid::GetGroundHeight(int32 x, int32 y) { return GetBase(x, y) + GetG
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The level a storey's floor is in, and the height of that in fine cells: the
+// ground's own is the first.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityGrid::GetStoreyLevel(int32 x, int32 y, int32 iStorey) { return GetGroundLevel(x, y) + iStorey * LEVELS_IN_STOREY; }
+int32 CCityGrid::GetStoreyHeight(int32 x, int32 y, int32 iStorey) { return GetGroundHeight(x, y) + iStorey * LEVELS_IN_STOREY * PATTERN_SIZE; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the ground of two columns is as high and in the same level of each.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -207,7 +207,7 @@ bool CRoomFloor::IsInRoom(int32 x, int32 y)
 
 	if (mpsRoom == NULL)
 	{
-		iLevel = mpcGrid->GetGroundLevel(x, y) + miStorey * LEVELS_IN_STOREY;
+		iLevel = mpcGrid->GetStoreyLevel(x, y, miStorey);
 		return (mpcRooms->GetLotAt(x, y) == muiLot) && ((miStorey == 0) || (mpcGrid->GetPattern(x, y, iLevel).uiPattern != PATTERN_AIR) || (mpcGrid->GetPattern(x, y, iLevel - 1).uiPattern != PATTERN_AIR));
 	}
 	psCell = mpcRooms->GetCell(x, y, miStorey);
@@ -223,16 +223,15 @@ bool CRoomFloor::IsInRoom(int32 x, int32 y)
 void CRoomFloor::LoadCell(int32 x, int32 y)
 {
 	SCityProp*	psProp;
-	SInt32Vec2	sPlace;
+	SInt32Vec3	sPlace;
 	uint64		uiFilled;
 	uint8*		puiRow;
 	size		uiProps;
-	uint8		uiTurn;
 	int32		iLevel;
 	int32		i;
 	int32		j;
 
-	iLevel = mpcGrid->GetGroundLevel(x, y) + miStorey * LEVELS_IN_STOREY;
+	iLevel = mpcGrid->GetStoreyLevel(x, y, miStorey);
 	uiFilled = GetFilledIn(mpcGrid->GetPattern(x, y, iLevel));
 	puiRow = mauiFilled.GetData() + GetIndex(SInt32Vec2(x * PATTERN_SIZE, y * PATTERN_SIZE));
 	for (j = 0; j < PATTERN_SIZE; j++)
@@ -248,9 +247,8 @@ void CRoomFloor::LoadCell(int32 x, int32 y)
 	{
 		if (psProp->uiLevel == iLevel)
 		{
-			uiTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
-			sPlace.Init(x * PATTERN_SIZE + (psProp->uiPlace & PROP_PLACE_MASK), y * PATTERN_SIZE + ((psProp->uiPlace >> PROP_PLACE_Y_SHIFT) & PROP_PLACE_MASK));
-			Put(psProp->uiProp, uiTurn, sPlace);
+			sPlace = mpcGrid->GetPropPlace(x, y, psProp);
+			Put(psProp->uiProp, psProp->uiPlace >> PROP_TURN_SHIFT, SInt32Vec2(sPlace.x, sPlace.y));
 		}
 		psProp++;
 	}
@@ -294,7 +292,7 @@ uint64 CRoomFloor::GetFilledIn(STurnedPattern sPattern)
 		for (z = BODY_BOTTOM; z < BODY_TOP; z++)
 		{
 			uiKind = GetTurnedKind(psPattern, sPattern.uiTurn, i % PATTERN_SIZE, i / PATTERN_SIZE, z);
-			if ((uiKind != FK_Air) && ((mpsRoom != NULL) || ((uiKind != FK_InsideDoor) && (uiKind != FK_Door) && (uiKind != FK_SteelDoor) && (uiKind != FK_RevolvingDoor))))
+			if ((uiKind != FK_Air) && ((mpsRoom != NULL) || !IsDoorKind(uiKind)))
 			{
 				uiFilled |= (uint64)1 << i;
 			}
@@ -308,14 +306,30 @@ uint64 CRoomFloor::GetFilledIn(STurnedPattern sPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's in the middle of a side of a game cell, at the head of a door there.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CRoomFloor::GetSideKind(int32 x, int32 y, ECitySide eSide)
+{
+	STurnedPattern	sPattern;
+	int32			iX;
+	int32			iY;
+
+	sPattern = mpcGrid->GetPattern(x, y, mpcGrid->GetStoreyLevel(x, y, miStorey));
+	GetSidePlace(eSide, PATTERN_SIZE / 2, 0, &iX, &iY);
+	return GetTurnedKind(mpcGrid->GetPatterns()->Get(sPattern.uiPattern), sPattern.uiTurn, iX, iY, BODY_TOP - 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where someone is who's just come in from a side of a game cell, if there's
 // a way in there: from another room, from outside or up from the stair.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomFloor::AddDoor(int32 x, int32 y, ECitySide eSide)
 {
-	STurnedPattern	sPattern;
-	SInt32Vec2		sStep;
+	SInt32Vec2		sBeside;
 	SInt32Vec2		sPlace;
 	uint16			uiKind;
 	bool			bWay;
@@ -323,20 +337,18 @@ void CRoomFloor::AddDoor(int32 x, int32 y, ECitySide eSide)
 	int32			iY;
 	int32			i;
 
-	sStep = GetSideStep(eSide);
-	if (IsInRoom(x + sStep.x, y + sStep.y))
+	sBeside = GetBeside(x, y, eSide);
+	if (IsInRoom(sBeside.x, sBeside.y))
 	{
 		return;
 	}
-	bWay = (mpcRooms->GetKind(x + sStep.x, y + sStep.y, miStorey) != RK_None) && mpcRooms->CanPass(x, y, miStorey, eSide);
-	sPattern = mpcGrid->GetPattern(x, y, mpcGrid->GetGroundLevel(x, y) + miStorey * LEVELS_IN_STOREY);
-	GetSidePlace(eSide, PATTERN_SIZE / 2, 0, &iX, &iY);
-	uiKind = GetTurnedKind(mpcGrid->GetPatterns()->Get(sPattern.uiPattern), sPattern.uiTurn, iX, iY, BODY_TOP - 2);
-	if (((uiKind == FK_Door) || (uiKind == FK_SteelDoor) || (uiKind == FK_RevolvingDoor)))
+	bWay = (mpcRooms->GetKind(sBeside.x, sBeside.y, miStorey) != RK_None) && mpcRooms->CanPass(x, y, miStorey, eSide);
+	uiKind = GetSideKind(x, y, eSide);
+	if (IsStreetDoorKind(uiKind))
 	{
 		bWay = true;
 	}
-	else if (mpcRooms->GetKind(x + sStep.x, y + sStep.y, miStorey) != RK_None)
+	else if (mpcRooms->GetKind(sBeside.x, sBeside.y, miStorey) != RK_None)
 	{
 		//A wall that's another building's has no way through it.
 		bWay = bWay && ((uiKind == FK_Air) || ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0));
@@ -533,7 +545,7 @@ bool CRoomFloor::CanLay(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner)
 
 	x = sCorner.x >> PATTERN_SHIFT;
 	y = sCorner.y >> PATTERN_SHIFT;
-	iLevel = mpcGrid->GetGroundLevel(x, y) + miStorey * LEVELS_IN_STOREY;
+	iLevel = mpcGrid->GetStoreyLevel(x, y, miStorey);
 	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 	{
 		if (IsFlat(psProp->uiProp) && (psProp->uiLevel == iLevel))

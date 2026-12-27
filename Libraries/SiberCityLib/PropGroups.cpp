@@ -403,7 +403,7 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 	{
 		return false;
 	}
-	iHeight = mpcGrid->GetGroundHeight(x, y) + iStoreys * LEVELS_IN_STOREY * PATTERN_SIZE + PROP_FOOT;
+	iHeight = mpcGrid->GetStoreyHeight(x, y, iStoreys) + PROP_FOOT;
 	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
 		psItem = &psGroup->asItems[i];

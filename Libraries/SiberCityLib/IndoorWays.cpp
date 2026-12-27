@@ -454,7 +454,7 @@ int32 CIndoorWays::GetFloorHeight(SInt32Vec2 sFine, int32 iStorey)
 	{
 		return mpcPaths->GetSurface(sFine.x, sFine.y);
 	}
-	return (mpcGrid->GetGroundHeight(sCell.x, sCell.y) + iStorey * LEVELS_IN_STOREY * PATTERN_SIZE + PROP_FOOT) * WALK_UNITS;
+	return (mpcGrid->GetStoreyHeight(sCell.x, sCell.y, iStorey) + PROP_FOOT) * WALK_UNITS;
 }
 
 

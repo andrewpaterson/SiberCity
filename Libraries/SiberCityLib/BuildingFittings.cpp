@@ -333,7 +333,7 @@ bool CBuildingFittings::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, i
 	{
 		return false;
 	}
-	iHeight = mpcGrid->GetGroundHeight(x, y) + iStorey * STOREY_HEIGHT + iUp;
+	iHeight = mpcGrid->GetStoreyHeight(x, y, iStorey) + iUp;
 	if ((iHeight < mpcGrid->GetGroundHeight(sBeside.x, sBeside.y) + HEAD_ROOM) && (uiProp != PR_LoadingDock) && ((uiProp < PR_Posters) || (uiProp > PR_GraffitiTwo)) && !IsAtFoot(uiProp))
 	{
 		return false;
@@ -341,7 +341,7 @@ bool CBuildingFittings::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, i
 
 	//Where a walkway comes in there's no wall to hang anything on.
 	sMiddle.Init(x * PATTERN_SIZE + ((sBeside.x > x) ? PATTERN_SIZE - 1 : ((sBeside.x < x) ? 0 : PATTERN_SIZE / 2)), y * PATTERN_SIZE + ((sBeside.y > y) ? PATTERN_SIZE - 1 : ((sBeside.y < y) ? 0 : PATTERN_SIZE / 2)));
-	if ((iStorey > 0) && (mpcGrid->GetPatternKind(sMiddle.x, sMiddle.y, mpcGrid->GetGroundHeight(x, y) + iStorey * STOREY_HEIGHT + PATTERN_SIZE / 2) == FK_Air))
+	if ((iStorey > 0) && (mpcGrid->GetPatternKind(sMiddle.x, sMiddle.y, mpcGrid->GetStoreyHeight(x, y, iStorey) + PATTERN_SIZE / 2) == FK_Air))
 	{
 		return false;
 	}
@@ -1057,7 +1057,7 @@ void CBuildingFittings::PutWorks(void)
 			if ((mpcBuildings->GetStoreys(x, y) > 0) && (iChimneys > 0) && (iChance < 8))
 			{
 				mpcBuildings->GetFeatures(x, y, mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY, &sFeatures);
-				iHeight = mpcGrid->GetGroundHeight(x, y) + mpcBuildings->GetStoreys(x, y) * STOREY_HEIGHT + 2;
+				iHeight = mpcGrid->GetStoreyHeight(x, y, mpcBuildings->GetStoreys(x, y)) + 2;
 				if ((sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && !IsPitchedRoof(sFeatures.uiThing) && mcPlacer.Put(x, y, iHeight, PR_Chimney, CS_North))
 				{
 					mcPlacer.Put(x, y, iHeight + mpcGrid->GetPropTable()->Get(PR_Chimney)->iHeight, PR_Chimney, CS_North);
@@ -1128,8 +1128,8 @@ void CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 				{
 					return;
 				}
-				iHeight = (iAcross < 0) ? mpcGrid->GetGroundHeight(sPlace.x, sPlace.y) + iStorey * STOREY_HEIGHT + iUp : iHeight;
-				if (Absolute(mpcGrid->GetGroundHeight(sPlace.x, sPlace.y) + iStorey * STOREY_HEIGHT + iUp - iHeight) > 2)
+				iHeight = (iAcross < 0) ? mpcGrid->GetStoreyHeight(sPlace.x, sPlace.y, iStorey) + iUp : iHeight;
+				if (Absolute(mpcGrid->GetStoreyHeight(sPlace.x, sPlace.y, iStorey) + iUp - iHeight) > 2)
 				{
 					return;
 				}

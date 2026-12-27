@@ -71,6 +71,7 @@ public:
 	int32			GetStorey(void) const;
 	SCityRoom*		GetRoom(void) const;
 	bool			IsInRoom(int32 x, int32 y);
+	uint16			GetSideKind(int32 x, int32 y, ECitySide eSide);
 
 	bool			IsFree(SInt32Vec2 sPlace);
 	bool			CanStand(SInt32Vec2 sPlace);

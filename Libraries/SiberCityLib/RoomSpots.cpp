@@ -288,9 +288,8 @@ void CRoomSpots::Find(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiRoom)
 	SCityRoom*	psRoom;
 	SRoomCell*	psCell;
 	SCityProp*	psProp;
-	SInt32Vec3	sCorner;
 	size		uiProps;
-	int32		iFloor;
+	int32		iLevel;
 	int32		x;
 	int32		y;
 
@@ -314,13 +313,12 @@ void CRoomSpots::Find(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiRoom)
 			{
 				continue;
 			}
-			iFloor = mpcGrid->GetGroundHeight(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY * PATTERN_SIZE;
+			iLevel = mpcGrid->GetStoreyLevel(x, y, psRoom->uiStorey);
 			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
-				sCorner = mpcGrid->GetPropPlace(x, y, psProp);
-				if ((sCorner.z >= iFloor) && (sCorner.z < iFloor + PATTERN_SIZE))
+				if (psProp->uiLevel == iLevel)
 				{
-					AddThing(pasDest, psProp, sCorner);
+					AddThing(pasDest, psProp, mpcGrid->GetPropPlace(x, y, psProp));
 				}
 				psProp++;
 			}

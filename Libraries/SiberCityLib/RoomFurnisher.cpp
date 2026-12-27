@@ -2356,7 +2356,7 @@ bool CRoomFurnisher::TryPlace(uint16 uiProp, bool bUsed, SFurnishPlace* psPlace)
 		psPart = &asParts[i];
 		sCell.Init(psPart->sCorner.x >> PATTERN_SHIFT, psPart->sCorner.y >> PATTERN_SHIFT);
 		sFine.Init(psPart->sCorner.x & (PATTERN_SIZE - 1), psPart->sCorner.y & (PATTERN_SIZE - 1), mpcGrid->GetPropTable()->Get(psPart->uiProp)->iHomeHeight);
-		mpcGrid->AddProp(sCell.x, sCell.y, mpcGrid->GetGroundLevel(sCell.x, sCell.y) + mcFloor.GetRoom()->uiStorey * LEVELS_IN_STOREY, sFine, GetPropDesign(psPart->uiProp, iDesign), psPart->uiTurn);
+		mpcGrid->AddProp(sCell.x, sCell.y, mpcGrid->GetStoreyLevel(sCell.x, sCell.y, mcFloor.GetRoom()->uiStorey), sFine, GetPropDesign(psPart->uiProp, iDesign), psPart->uiTurn);
 		muiThings++;
 	}
 	return true;
@@ -2499,14 +2499,9 @@ bool CRoomFurnisher::IsWallAt(int32 x, int32 y, ECitySide eSide)
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFurnisher::IsStripFilled(int32 x, int32 y, ECitySide eSide)
 {
-	STurnedPattern	sPattern;
-	uint16			uiKind;
-	int32			iX;
-	int32			iY;
+	uint16	uiKind;
 
-	sPattern = mpcGrid->GetPattern(x, y, mpcGrid->GetGroundLevel(x, y) + mcFloor.GetRoom()->uiStorey * LEVELS_IN_STOREY);
-	GetSidePlace(eSide, PATTERN_SIZE / 2, 0, &iX, &iY);
-	uiKind = GetTurnedKind(mpcGrid->GetPatterns()->Get(sPattern.uiPattern), sPattern.uiTurn, iX, iY, PATTERN_SIZE - 2);
-	return (uiKind != FK_Air) && (uiKind != FK_InsideDoor) && (uiKind != FK_Door) && (uiKind != FK_SteelDoor) && (uiKind != FK_RevolvingDoor);
+	uiKind = mcFloor.GetSideKind(x, y, eSide);
+	return (uiKind != FK_Air) && !IsDoorKind(uiKind);
 }
 
