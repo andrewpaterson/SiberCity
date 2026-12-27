@@ -173,7 +173,7 @@ void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 	}
 	for (ui = 0; (szDirectory != NULL) && (ui < masThings.NumElements()); ui++)
 	{
-		if ((masThings.Get(ui)->uiProp >= PR_PoliceCarNose) && (masThings.Get(ui)->uiProp < PR_Sign))
+		if (IsOwnVehicle(masThings.Get(ui)->uiProp))
 		{
 			LoadDriven(ui);
 		}
@@ -282,7 +282,7 @@ void CPropPictures::ColourProp(uint16 uiProp)
 	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 	{
 		psPicture = Get(Find(uiProp, uiTurn));
-		psPainted = Get(Find((uint16)(GetVehicleProp(GetVehicleKind(uiProp), 0) + (IsTail(uiProp) ? 1 : 0)), uiTurn));
+		psPainted = Get(Find(GetVehicleInColour(uiProp, 0), uiTurn));
 		if (!psPainted->bFinished || (psPicture->uiTurn != uiTurn))
 		{
 			continue;

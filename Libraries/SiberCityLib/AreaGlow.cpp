@@ -48,7 +48,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 bool IsNeon(uint16 uiProp)
 {
-	return (uiProp >= PR_Sign) || ((uiProp >= PR_BladeSign) && (uiProp < PR_Walkway)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || (uiProp == PR_BasementSteps) || (uiProp == PR_SubwayEntrance) ||
+	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_Walkway)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || (uiProp == PR_BasementSteps) || (uiProp == PR_SubwayEntrance) ||
 		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard));
 }
 
@@ -208,7 +208,7 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture)
 	{
 		psSign->iMost = GLOW_MOST_TUBE;
 	}
-	else if ((psProp->uiProp >= PR_BigScreen) && (psProp->uiProp < PR_Walkway))
+	else if (IsBigScreen(psProp->uiProp))
 	{
 		psSign->iMost = GLOW_MOST_SCREEN;
 	}

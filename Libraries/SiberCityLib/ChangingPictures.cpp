@@ -336,7 +336,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PR_TrafficLight:	psPicture->eChange = PC_TrafficLight;	psPicture->iFrames = 1 + TL_Red + 1;		break;
 	case PR_Antenna:		psPicture->eChange = PC_Beacon;			psPicture->iFrames = 2;						break;
 	default:
-		if ((psProp->uiProp >= PR_BigScreen) && (psProp->uiProp < PR_Walkway))
+		if (IsBigScreen(psProp->uiProp))
 		{
 			psPicture->eChange = PC_Show;
 			psPicture->iFrames = SCREEN_SHOWS + 1;

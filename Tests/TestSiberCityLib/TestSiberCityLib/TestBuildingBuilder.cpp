@@ -810,7 +810,7 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 					iBare += (iBehind == 0) ? 1 : 0;
 					iLow += ((psProp->uiProp != PR_LoadingDock) && (sPlace.z < pcGrid->GetGroundHeight(x, y) + (IsBoxed(psProp->uiProp) ? PROP_FOOT : 10))) ? 1 : 0;
 				}
-				else if (psProp->uiProp >= PR_Sign)
+				else if (IsSign(psProp->uiProp))
 				{
 					sBack = GetSideStep((ECitySide)uiTurn);
 					for (i = 0; i < psShape->asSizes[uiTurn].x * psShape->asSizes[uiTurn].y; i++)

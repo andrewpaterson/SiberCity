@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropBoxes.h"
 
 
-static const char*	gaszPropNames[PR_Boxed] =
+static const char*	gaszPropNames[] =
 {
 	"lamp post",
 	"traffic light",
@@ -160,6 +160,18 @@ static void FillRound(SFinePattern* psPattern, int32 iBottom, int32 iHigh, int32
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A box, and the same on the other side of the middle from west to east.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FillBoth(SFinePattern* psPattern, int32 iLeft, int32 iTop, int32 iBottom, int32 iRight, int32 iFar, int32 iHigh, uint16 uiKind)
+{
+	FillPattern(psPattern, iLeft, iTop, iBottom, iRight, iFar, iHigh, uiKind);
+	FillPattern(psPattern, PATTERN_SIZE - iRight, iTop, iBottom, PATTERN_SIZE - iLeft, iFar, iHigh, uiKind);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What stands by a kerb to the north, or against an alley's wall.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -205,8 +217,7 @@ static void MakeStreetProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(&pasLevels[1], 2, 3, 1, 6, 4, 2, FK_BacklitSignBox);
 		break;
 	case PR_StreetBench:
-		FillPattern(&pasLevels[0], 1, 2, 2, 2, 4, 3, FK_SteelGirder);
-		FillPattern(&pasLevels[0], 6, 2, 2, 7, 4, 3, FK_SteelGirder);
+		FillBoth(&pasLevels[0], 1, 2, 2, 2, 4, 3, FK_SteelGirder);
 		FillPattern(&pasLevels[0], 1, 2, 3, 7, 4, 4, FK_Bench);
 		FillPattern(&pasLevels[0], 1, 2, 4, 7, 3, 6, FK_Bench);
 		break;
@@ -250,8 +261,7 @@ static void MakeYardProp(uint16 uiProp, SFinePattern* pasLevels)
 	case PR_ParkBench:
 		FillPattern(psCells, 1, 2, 3, 7, 4, 4, FK_Bench);
 		FillPattern(psCells, 1, 4, 3, 7, 5, 6, FK_Bench);
-		FillPattern(psCells, 1, 2, 2, 2, 5, 3, FK_SteelGirder);
-		FillPattern(psCells, 6, 2, 2, 7, 5, 3, FK_SteelGirder);
+		FillBoth(psCells, 1, 2, 2, 2, 5, 3, FK_SteelGirder);
 		break;
 	case PR_Rubbish:
 		FillPattern(psCells, 1, 1, 2, 5, 4, 3, FK_Rubbish);
@@ -275,8 +285,7 @@ static void FillRearWheels(SFinePattern* psCells)
 
 	for (y = 1; y <= 4; y += 3)
 	{
-		FillPattern(psCells, 0, y, 2, 1, y + 2, 4, FK_Wheel);
-		FillPattern(psCells, 7, y, 2, 8, y + 2, 4, FK_Wheel);
+		FillBoth(psCells, 0, y, 2, 1, y + 2, 4, FK_Wheel);
 	}
 }
 
@@ -298,19 +307,15 @@ static void MakeVehicleProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(psCells, 0, 0, 3, 8, 8, 5, FK_CarBody);
 		FillPattern(psCells, 1, 4, 5, 7, 8, 7, FK_Windscreen);
 		FillPattern(psCells, 1, 5, 7, 7, 8, 8, FK_CarBody);
-		FillPattern(psCells, 0, 2, 2, 1, 4, 4, FK_Wheel);
-		FillPattern(psCells, 7, 2, 2, 8, 4, 4, FK_Wheel);
-		FillPattern(psCells, 1, 0, 4, 2, 1, 5, FK_Headlight);
-		FillPattern(psCells, 6, 0, 4, 7, 1, 5, FK_Headlight);
+		FillBoth(psCells, 0, 2, 2, 1, 4, 4, FK_Wheel);
+		FillBoth(psCells, 1, 0, 4, 2, 1, 5, FK_Headlight);
 		break;
 	case PR_CarTail:
 		FillPattern(psCells, 0, 0, 3, 8, 8, 5, FK_CarBody);
 		FillPattern(psCells, 1, 2, 5, 7, 8, 7, FK_Windscreen);
 		FillPattern(psCells, 1, 3, 7, 7, 8, 8, FK_CarBody);
-		FillPattern(psCells, 0, 3, 2, 1, 5, 4, FK_Wheel);
-		FillPattern(psCells, 7, 3, 2, 8, 5, 4, FK_Wheel);
-		FillPattern(psCells, 1, 0, 4, 2, 1, 5, FK_TailLight);
-		FillPattern(psCells, 6, 0, 4, 7, 1, 5, FK_TailLight);
+		FillBoth(psCells, 0, 3, 2, 1, 5, 4, FK_Wheel);
+		FillBoth(psCells, 1, 0, 4, 2, 1, 5, FK_TailLight);
 		break;
 	case PR_SaloonNose:
 		//A wedge.
@@ -318,10 +323,8 @@ static void MakeVehicleProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(psCells, 0, 3, 4, 8, 8, 5, FK_CarBody);
 		FillPattern(psCells, 1, 5, 5, 7, 8, 6, FK_Windscreen);
 		FillPattern(psCells, 1, 7, 6, 7, 8, 7, FK_CarBody);
-		FillPattern(psCells, 0, 2, 2, 1, 4, 4, FK_Wheel);
-		FillPattern(psCells, 7, 2, 2, 8, 4, 4, FK_Wheel);
-		FillPattern(psCells, 1, 0, 3, 2, 1, 4, FK_Headlight);
-		FillPattern(psCells, 6, 0, 3, 7, 1, 4, FK_Headlight);
+		FillBoth(psCells, 0, 2, 2, 1, 4, 4, FK_Wheel);
+		FillBoth(psCells, 1, 0, 3, 2, 1, 4, FK_Headlight);
 		break;
 	case PR_SaloonTail:
 		FillPattern(psCells, 0, 0, 3, 8, 8, 5, FK_CarBody);
@@ -336,17 +339,14 @@ static void MakeVehicleProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(psCells, 0, 5, 5, 8, 8, 8, FK_CarBody);
 		FillPattern(&pasLevels[1], 0, 2, 0, 8, 8, 1, FK_CarBody);
 		FillPattern(&pasLevels[1], 2, 4, 1, 6, 7, 2, FK_VentGrille);
-		FillPattern(psCells, 0, 2, 2, 1, 4, 4, FK_Wheel);
-		FillPattern(psCells, 7, 2, 2, 8, 4, 4, FK_Wheel);
-		FillPattern(psCells, 0, 0, 4, 2, 1, 5, FK_Headlight);
-		FillPattern(psCells, 6, 0, 4, 8, 1, 5, FK_Headlight);
+		FillBoth(psCells, 0, 2, 2, 1, 4, 4, FK_Wheel);
+		FillBoth(psCells, 0, 0, 4, 2, 1, 5, FK_Headlight);
 		break;
 	case PR_VanTail:
 		FillPattern(psCells, 0, 0, 3, 8, 8, 8, FK_CarBody);
 		FillPattern(&pasLevels[1], 0, 1, 0, 8, 8, 1, FK_CarBody);
 		FillRearWheels(psCells);
-		FillPattern(psCells, 0, 0, 4, 1, 1, 6, FK_TailLight);
-		FillPattern(psCells, 7, 0, 4, 8, 1, 6, FK_TailLight);
+		FillBoth(psCells, 0, 0, 4, 1, 1, 6, FK_TailLight);
 		break;
 	case PR_TruckNose:
 		//The cab, and the front of what it carries.
@@ -358,18 +358,15 @@ static void MakeVehicleProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(psCells, 0, 7, 4, 8, 8, 8, FK_CorrugatedSteel);
 		FillPattern(&pasLevels[1], 0, 7, 0, 8, 8, 3, FK_CorrugatedSteel);
 		FillPattern(psCells, 1, 6, 3, 7, 8, 4, FK_SteelGirder);
-		FillPattern(psCells, 0, 2, 2, 1, 4, 5, FK_Wheel);
-		FillPattern(psCells, 7, 2, 2, 8, 4, 5, FK_Wheel);
-		FillPattern(psCells, 0, 0, 4, 2, 1, 5, FK_Headlight);
-		FillPattern(psCells, 6, 0, 4, 8, 1, 5, FK_Headlight);
+		FillBoth(psCells, 0, 2, 2, 1, 4, 5, FK_Wheel);
+		FillBoth(psCells, 0, 0, 4, 2, 1, 5, FK_Headlight);
 		break;
 	case PR_TruckTail:
 		FillPattern(psCells, 0, 0, 4, 8, 8, 8, FK_CorrugatedSteel);
 		FillPattern(&pasLevels[1], 0, 0, 0, 8, 8, 3, FK_CorrugatedSteel);
 		FillPattern(psCells, 1, 0, 3, 7, 8, 4, FK_SteelGirder);
 		FillRearWheels(psCells);
-		FillPattern(psCells, 1, 0, 3, 2, 1, 4, FK_TailLight);
-		FillPattern(psCells, 6, 0, 3, 7, 1, 4, FK_TailLight);
+		FillBoth(psCells, 1, 0, 3, 2, 1, 4, FK_TailLight);
 		break;
 	}
 }
@@ -410,8 +407,7 @@ static void MakeRoofProp(uint16 uiProp, SFinePattern* psCells)
 		FillPattern(psCells, 3, 1, 5, 5, 2, 7, FK_MicrowaveDish);
 		break;
 	case PR_Billboard:
-		FillPattern(psCells, 1, 2, 2, 2, 3, 8, FK_SteelGirder);
-		FillPattern(psCells, 6, 2, 2, 7, 3, 8, FK_SteelGirder);
+		FillBoth(psCells, 1, 2, 2, 2, 3, 8, FK_SteelGirder);
 		FillPattern(psCells, 0, 1, 4, 8, 2, 8, FK_RooftopBillboard);
 		break;
 	}
@@ -520,8 +516,7 @@ uint16 GetLevelsKind(const SFinePattern* pasLevels, int32 x, int32 y, int32 z)
 static void MakeBalcony(SFinePattern* psCells)
 {
 	FillPattern(psCells, 0, 0, 0, 8, 5, 1, FK_SteelGirder);
-	FillPattern(psCells, 0, 0, 1, 1, 5, 5, FK_CorrugatedSteel);
-	FillPattern(psCells, 7, 0, 1, 8, 5, 5, FK_CorrugatedSteel);
+	FillBoth(psCells, 0, 0, 1, 1, 5, 5, FK_CorrugatedSteel);
 	FillPattern(psCells, 0, 4, 1, 8, 5, 5, FK_CorrugatedSteel);
 }
 
@@ -612,8 +607,7 @@ static void MakeHungProp(uint16 uiProp, SFinePattern* pasLevels)
 		{
 			FillLevels(pasLevels, i + 1, 1, 1 + i * 2, i + 2, 3, 3 + i * 2, FK_FireEscapeStep);
 		}
-		FillPattern(psCells, 0, 4, 1, 1, 5, 5, FK_Railing);
-		FillPattern(psCells, 7, 4, 1, 8, 5, 5, FK_Railing);
+		FillBoth(psCells, 0, 4, 1, 1, 5, 5, FK_Railing);
 		FillPattern(psCells, 0, 4, 4, 8, 5, 5, FK_Railing);
 		break;
 	case PR_WallCooler:
@@ -632,8 +626,8 @@ static void MakeHungProp(uint16 uiProp, SFinePattern* pasLevels)
 	case PR_WallCables:
 		FillPattern(psCells, 0, 0, 0, 8, 1, 1, FK_CableBundle);
 		break;
-	default:
-		//The dock: a platform with a lip.
+	case PR_LoadingDock:
+		//A platform with a lip.
 		FillPattern(psCells, 0, 0, 0, 8, 5, 3, FK_Concrete);
 		FillPattern(psCells, 0, 5, 1, 8, 6, 3, FK_SteelGirder);
 		break;
@@ -657,8 +651,7 @@ static void MakeCrossingProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(&pasLevels[0], 0, 2, 0, 8, 6, 1, FK_CatwalkGrating);
 		for (i = 2; i <= 5; i += 3)
 		{
-			FillPattern(&pasLevels[0], 0, i, 1, 1, i + 1, 5, FK_Railing);
-			FillPattern(&pasLevels[0], 7, i, 1, 8, i + 1, 5, FK_Railing);
+			FillBoth(&pasLevels[0], 0, i, 1, 1, i + 1, 5, FK_Railing);
 			FillPattern(&pasLevels[0], 0, i, 4, 8, i + 1, 5, FK_Railing);
 		}
 		break;
@@ -677,8 +670,8 @@ static void MakeCrossingProp(uint16 uiProp, SFinePattern* pasLevels)
 			FillRound(&pasLevels[i], 0, PATTERN_SIZE, 26, FK_CoolingPipe);
 		}
 		break;
-	default:
-		//The tank, on legs.
+	case PR_Tank:
+		//On legs.
 		for (i = 0; i < 4; i++)
 		{
 			FillPattern(&pasLevels[0], 2 + (i & 1) * 3, 2 + (i >> 1) * 3, 0, 3 + (i & 1) * 3, 3 + (i >> 1) * 3, 3, FK_SteelGirder);
@@ -699,12 +692,14 @@ static void MakeCrossingProp(uint16 uiProp, SFinePattern* pasLevels)
 //////////////////////////////////////////////////////////////////////////
 uint16 GetVehicleProp(uint8 uiKind, uint8 uiColour)
 {
-	switch (uiKind)
+	size	ui;
+
+	for (ui = 0; ui < sizeof(gasOwnVehicles) / sizeof(SOwnVehicle); ui++)
 	{
-	case VK_Police:			return PR_PoliceCarNose;
-	case VK_Ambulance:		return PR_AmbulanceNose;
-	case VK_RubbishTruck:	return PR_RubbishTruckNose;
-	default:				break;
+		if (gasOwnVehicles[ui].uiKind == uiKind)
+		{
+			return (uint16)(PR_PoliceCarNose + ui * 2);
+		}
 	}
 	return (uint16)(((uiColour == 0) ? PR_CarNose : PR_OtherColours + (uiColour - 1) * VEHICLE_KINDS * 2) + uiKind * 2);
 }
@@ -712,9 +707,7 @@ uint16 GetVehicleProp(uint8 uiKind, uint8 uiColour)
 
 uint8 GetVehicleKind(uint16 uiVehicle)
 {
-	static const uint8	auiOwn[] = {VK_Police, VK_Ambulance, VK_RubbishTruck};
-
-	if (uiVehicle >= PR_PoliceCarNose)
+	if (IsOwnVehicle(uiVehicle))
 	{
 		return gasOwnVehicles[(uiVehicle - PR_PoliceCarNose) / 2].uiKind;
 	}
@@ -724,7 +717,18 @@ uint8 GetVehicleKind(uint16 uiVehicle)
 
 uint8 GetVehicleColour(uint16 uiVehicle)
 {
-	return (uint8)(((uiVehicle < PR_OtherColours) || (uiVehicle >= PR_PoliceCarNose)) ? 0 : 1 + (uiVehicle - PR_OtherColours) / (VEHICLE_KINDS * 2));
+	return (uint8)(((uiVehicle < PR_OtherColours) || IsOwnVehicle(uiVehicle)) ? 0 : 1 + (uiVehicle - PR_OtherColours) / (VEHICLE_KINDS * 2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same half of a vehicle of the same kind in another of its colours.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetVehicleInColour(uint16 uiVehicle, uint8 uiColour)
+{
+	return (uint16)(GetVehicleProp(GetVehicleKind(uiVehicle), uiColour) + (IsTail(uiVehicle) ? 1 : 0));
 }
 
 
@@ -736,6 +740,9 @@ bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walk
 bool IsWire(uint16 uiProp) { return (uiProp >= PR_StreetWires) && (uiProp < PR_WireFence); }
 bool IsFlat(uint16 uiProp) { return (uiProp >= PR_RugStripes) && (uiProp <= PR_FoodTray); }
 bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail)) || ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign)); }
+bool IsOwnVehicle(uint16 uiProp) { return (uiProp >= PR_PoliceCarNose) && (uiProp < PR_Sign); }
+bool IsBigScreen(uint16 uiProp) { return (uiProp >= PR_BigScreen) && (uiProp < PR_Walkway); }
+bool IsSign(uint16 uiProp) { return uiProp >= PR_Sign; }
 bool IsTail(uint16 uiVehicle) { return uiVehicle != GetVehicleProp(GetVehicleKind(uiVehicle), GetVehicleColour(uiVehicle)); }
 uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(IsTail(uiVehicle) ? uiVehicle - 1 : uiVehicle + 1); }
 
@@ -830,7 +837,7 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 	{
 		ClearPattern(&pasLevels[i]);
 	}
-	if (uiProp >= PR_Sign)
+	if (IsSign(uiProp))
 	{
 		//It hangs on the wall that's to the north of its game cell, and is lit on the other side.
 		FillPattern(&pasLevels[0], 1, 0, 4, 7, 1, 7, FK_BacklitSignBox);
@@ -838,7 +845,7 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 	}
 	else if (IsVehicle(uiProp))
 	{
-		uiShape = (uiProp < PR_PoliceCarNose) ? GetVehicleProp(GetVehicleKind(uiProp), 0) : ((uiProp < PR_AmbulanceNose) ? (uint16)PR_CarNose : (uint16)PR_TruckNose);
+		uiShape = IsOwnVehicle(uiProp) ? gasOwnVehicles[(uiProp - PR_PoliceCarNose) / 2].uiShape : GetVehicleProp(GetVehicleKind(uiProp), 0);
 		MakeVehicleProp((uint16)(uiShape + (IsTail(uiProp) ? 1 : 0)), pasLevels);
 	}
 	else if (IsBoxed(uiProp))
@@ -900,30 +907,54 @@ void CPropTable::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a prop's picture's file is called.
+//
+//////////////////////////////////////////////////////////////////////////
+static void GetPropName(char* szDest, size uiSize, uint16 uiProp)
+{
+	if (IsOwnVehicle(uiProp))
+	{
+		snprintf(szDest, uiSize, "%s %s", gasOwnVehicles[(uiProp - PR_PoliceCarNose) / 2].szName, IsTail(uiProp) ? "tail" : "nose");
+	}
+	else if (IsSign(uiProp))
+	{
+		snprintf(szDest, uiSize, "sign %d", (int)(uiProp - PR_Sign + 1));
+	}
+	else if (uiProp >= PR_OtherColours)
+	{
+		snprintf(szDest, uiSize, "%s %d", gaszPropNames[GetVehicleInColour(uiProp, 0)], (int)(GetVehicleColour(uiProp) + 1));
+	}
+	else if (IsBoxed(uiProp))
+	{
+		GetBoxedName(szDest, uiSize, uiProp);
+	}
+	else
+	{
+		snprintf(szDest, uiSize, "%s", gaszPropNames[uiProp]);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its cells as they're made, moved down so that the lowest is at the
+// bottom, and where its corner is in each turn.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPropTable::Add(uint16 uiProp)
 {
-	if (IsOwnVehicle(uiProp))
-	{
-		snprintf(psShape->szName, sizeof(psShape->szName), "%s", aszOwn[uiProp - PR_PoliceCarNose]);
-	}
-	else if ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign))
-	{
-		snprintf(psShape->szName, sizeof(psShape->szName), "%s %d", gaszPropNames[GetVehicleProp(GetVehicleKind(uiProp), 0) + (IsTail(uiProp) ? 1 : 0)], (int)(GetVehicleColour(uiProp) + 1));
-	}
-	else if (IsBoxed(uiProp))
-	{
-		GetBoxedName(psShape->szName, sizeof(psShape->szName), uiProp);
-	}
-	else if (uiProp < PR_Sign)
-	{
-		snprintf(psShape->szName, sizeof(psShape->szName), "%s", gaszPropNames[uiProp]);
-	}
-	else
-	{
-		snprintf(psShape->szName, sizeof(psShape->szName), "sign %d", (int)(uiProp - PR_Sign + 1));
-	}
+	SPropShape*			psShape;
+	SFinePattern		asLevels[PROP_LEVELS];
+	SInt32Vec3			sLow;
+	SInt32Vec3			sHigh;
+	uint8				uiTurn;
+	int32				x;
+	int32				y;
+	int32				z;
+
+	psShape = masShapes.Add();
+	memset(psShape, 0, sizeof(SPropShape));
+	GetPropName(psShape->szName, sizeof(psShape->szName), uiProp);
 
 	MakePropCells(uiProp, asLevels);
 	sLow.Init(PATTERN_SIZE, PATTERN_SIZE, PROP_LEVELS * PATTERN_SIZE);
@@ -967,9 +998,9 @@ void CPropTable::Add(uint16 uiProp)
 	psShape->asHomes[CS_East].Init(PATTERN_SIZE - sHigh.y, sLow.x);
 	psShape->asHomes[CS_South].Init(PATTERN_SIZE - sHigh.x, PATTERN_SIZE - sHigh.y);
 	psShape->asHomes[CS_West].Init(sLow.y, PATTERN_SIZE - sHigh.x);
-	for (x = 0; x < PATTERN_TURNS; x++)
+	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 	{
-		psShape->asSizes[x].Init(((x & 1) == 0) ? sHigh.x - sLow.x : sHigh.y - sLow.y, ((x & 1) == 0) ? sHigh.y - sLow.y : sHigh.x - sLow.x);
+		psShape->asSizes[uiTurn].Init(((uiTurn & 1) == 0) ? sHigh.x - sLow.x : sHigh.y - sLow.y, ((uiTurn & 1) == 0) ? sHigh.y - sLow.y : sHigh.x - sLow.x);
 	}
 }
 

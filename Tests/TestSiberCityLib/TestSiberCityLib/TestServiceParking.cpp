@@ -62,7 +62,7 @@ static void TestServiceVehicles(void)
 	{
 		for (x = 0; x < 256; x++)
 		{
-			if ((cMaker.mcGrid.GetProps(x, y, &psProp) == 0) || !IsVehicle(psProp->uiProp) || IsTail(psProp->uiProp) || (psProp->uiProp < PR_PoliceCarNose))
+			if ((cMaker.mcGrid.GetProps(x, y, &psProp) == 0) || !IsOwnVehicle(psProp->uiProp) || IsTail(psProp->uiProp))
 			{
 				continue;
 			}

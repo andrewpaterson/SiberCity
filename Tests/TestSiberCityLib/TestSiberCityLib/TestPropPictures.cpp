@@ -179,7 +179,7 @@ void TestPropSheets(void)
 	{
 		pcGuide = &cGuides.Get(ui)->cColours;
 		pcPicture = &cPictures.Get(ui)->cColours;
-		if ((cGuides.Get(ui)->uiProp >= PR_PoliceCarNose) && (cGuides.Get(ui)->uiProp < PR_Sign))
+		if (IsOwnVehicle(cGuides.Get(ui)->uiProp))
 		{
 			continue;	//Painted for when they're driving.
 		}

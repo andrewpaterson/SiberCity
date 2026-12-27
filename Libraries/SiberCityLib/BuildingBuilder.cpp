@@ -888,7 +888,7 @@ void CBuildingBuilder::PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, u
 	sNose = GetSideStep(GetOppositeSide((ECitySide)uiTurn));
 	sNose.Init(x + (IsTail(uiProp) ? sNose.x : 0), y + (IsTail(uiProp) ? sNose.y : 0));
 	uiColour = PickVehicleColour(GetVehicleKind(uiProp), GetChance(sNose.x, sNose.y, 850) * 3 / 4);
-	mpcGrid->PutProp(x, y, iLevel, (uint16)(GetVehicleProp(GetVehicleKind(uiProp), uiColour) + (IsTail(uiProp) ? 1 : 0)), uiTurn);
+	mpcGrid->PutProp(x, y, iLevel, GetVehicleInColour(uiProp, uiColour), uiTurn);
 	mpcGrid->LinkProp(x, y, GetOppositeSide((ECitySide)uiTurn));
 }
 

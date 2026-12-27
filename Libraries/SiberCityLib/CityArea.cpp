@@ -224,7 +224,7 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 	int32		iUp;
 	int32		iLevel;
 
-	if (((psProp->uiProp < PR_Sign) && !IsHung(psProp->uiProp)) || ((psProp->uiProp >= PR_Balcony) && (psProp->uiProp < PR_WallCooler)))
+	if ((!IsSign(psProp->uiProp) && !IsHung(psProp->uiProp)) || ((psProp->uiProp >= PR_Balcony) && (psProp->uiProp < PR_WallCooler)))
 	{
 		return false;
 	}

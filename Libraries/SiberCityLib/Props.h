@@ -943,6 +943,9 @@ protected:
 
 
 bool	IsVehicle(uint16 uiProp);
+bool	IsOwnVehicle(uint16 uiProp);	//One of the city's: the police's, an ambulance, a rubbish truck.
+bool	IsBigScreen(uint16 uiProp);
+bool	IsSign(uint16 uiProp);			//A shop's.
 bool	IsHung(uint16 uiProp);
 bool	IsWire(uint16 uiProp);		//Of a street's, high over whatever's under them.
 bool	IsFlat(uint16 uiProp);		//On a floor, and walked over.
@@ -952,6 +955,7 @@ uint16	GetOtherHalf(uint16 uiVehicle);
 uint16	GetVehicleProp(uint8 uiKind, uint8 uiColour);
 uint8	GetVehicleKind(uint16 uiVehicle);
 uint8	GetVehicleColour(uint16 uiVehicle);
+uint16	GetVehicleInColour(uint16 uiVehicle, uint8 uiColour);
 bool	IsTail(uint16 uiVehicle);
 void	MakePropCells(uint16 uiProp, SFinePattern* pasLevels);
 void	FillLevels(SFinePattern* pasLevels, int32 iLeft, int32 iTop, int32 iBottom, int32 iRight, int32 iFar, int32 iHigh, uint16 uiKind);
