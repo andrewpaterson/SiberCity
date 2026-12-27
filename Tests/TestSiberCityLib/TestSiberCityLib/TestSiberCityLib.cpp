@@ -18,68 +18,76 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <stdio.h>
 #include "BaseLib/LeakDetector.h"
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
 #include "BaseLib/GlobalDataTypesIO.h"
+#include "BaseLib/StringHelper.h"
 #include "TestLib/Assert.h"
 
 
-void TestCityLayout(void);
-void TestCityPlanner(void);
-void TestCityLines(void);
-void TestCityMap(void);
-void TestFinePattern(void);
-void TestCityGrid(void);
-void TestPropPictures(void);
-void TestPropGroups(void);
-void TestPeoplePictures(void);
-void TestProps(void);
-void TestVehicleColours(void);
-void TestStreetBuilder(void);
-void TestStreetFittings(void);
-void TestPictures(void);
-void TestPictureScreen(void);
-void TestFacades(void);
-void TestGroundSlabs(void);
-void TestOutdoors(void);
-void TestCityFile(void);
-void TestCityArea(void);
-void TestAreaChanges(void);
-void TestShownPicture(void);
-void TestLevelGauge(void);
-void TestCitySimulation(void);
-void TestCityTraffic(void);
-void TestBuildingBuilder(void);
-void TestCityRooms(void);
-void TestRoomParts(void);
-void TestRoomFurnisher(void);
-void TestIndoorWays(void);
-void TestCityHomes(void);
-void TestCityShops(void);
-void TestCityWork(void);
-void TestCityTrouble(void);
-void TestServiceParking(void);
-void TestCityRides(void);
-void TestCityLayers(void);
-void TestCityRoutes(void);
-void TestCityPassing(void);
-void TestCityRoadside(void);
-void TestCityMeals(void);
-void TestCityOutdoors(void);
-void TestCityInvites(void);
-void TestCityTalk(void);
-void TestCityOnlookers(void);
-void TestCityHabits(void);
-void TestCityTogether(void);
-void TestCityStanding(void);
-void TestCityPods(void);
-void TestCityLettingOut(void);
-void TestCityDashing(void);
-void TestCityPeopleFile(void);
-void TestGroundMaker(void);
-void TestCityRecords(void);
+//Every suite, in the order they're run.  One that isn't here isn't run.
+#define TEST_SUITES(SUITE) \
+	SUITE(TestCityLayout) \
+	SUITE(TestCityPlanner) \
+	SUITE(TestCityLines) \
+	SUITE(TestCityMap) \
+	SUITE(TestFinePattern) \
+	SUITE(TestCityGrid) \
+	SUITE(TestPropPictures) \
+	SUITE(TestPropGroups) \
+	SUITE(TestPeoplePictures) \
+	SUITE(TestProps) \
+	SUITE(TestVehicleColours) \
+	SUITE(TestStreetBuilder) \
+	SUITE(TestStreetFittings) \
+	SUITE(TestPictures) \
+	SUITE(TestPictureScreen) \
+	SUITE(TestFacades) \
+	SUITE(TestGroundSlabs) \
+	SUITE(TestOutdoors) \
+	SUITE(TestCityFile) \
+	SUITE(TestCityArea) \
+	SUITE(TestAreaChanges) \
+	SUITE(TestShownPicture) \
+	SUITE(TestLevelGauge) \
+	SUITE(TestCitySimulation) \
+	SUITE(TestCityTraffic) \
+	SUITE(TestBuildingBuilder) \
+	SUITE(TestCityRooms) \
+	SUITE(TestRoomParts) \
+	SUITE(TestRoomFurnisher) \
+	SUITE(TestIndoorWays) \
+	SUITE(TestCityHomes) \
+	SUITE(TestCityShops) \
+	SUITE(TestCityWork) \
+	SUITE(TestCityTrouble) \
+	SUITE(TestServiceParking) \
+	SUITE(TestCityRides) \
+	SUITE(TestCityLayers) \
+	SUITE(TestCityRoutes) \
+	SUITE(TestCityPassing) \
+	SUITE(TestCityRoadside) \
+	SUITE(TestCityMeals) \
+	SUITE(TestCityOutdoors) \
+	SUITE(TestCityInvites) \
+	SUITE(TestCityTalk) \
+	SUITE(TestCityOnlookers) \
+	SUITE(TestCityHabits) \
+	SUITE(TestCityTogether) \
+	SUITE(TestCityStanding) \
+	SUITE(TestCityPods) \
+	SUITE(TestCityLettingOut) \
+	SUITE(TestCityDashing) \
+	SUITE(TestCityPeopleFile) \
+	SUITE(TestGroundMaker) \
+	SUITE(TestCityRecords)
+
+
+#define DECLARE_SUITE(NAME)	void NAME(void);
+#define SUITE_ROW(NAME)		{#NAME, NAME},
 
 
 struct STestSuite
@@ -89,68 +97,41 @@ struct STestSuite
 };
 
 
+TEST_SUITES(DECLARE_SUITE)
+
+
 static const STestSuite	gasSuites[] =
 {
-	{"TestCityLayout",	TestCityLayout},
-	{"TestCityPlanner",	TestCityPlanner},
-	{"TestCityLines",	TestCityLines},
-	{"TestCityMap",	TestCityMap},
-	{"TestFinePattern",	TestFinePattern},
-	{"TestCityGrid",	TestCityGrid},
-	{"TestPropPictures",	TestPropPictures},
-	{"TestPropGroups",	TestPropGroups},
-	{"TestPeoplePictures",	TestPeoplePictures},
-	{"TestProps",	TestProps},
-	{"TestVehicleColours",	TestVehicleColours},
-	{"TestStreetBuilder",	TestStreetBuilder},
-	{"TestStreetFittings",	TestStreetFittings},
-	{"TestPictures",	TestPictures},
-	{"TestPictureScreen",	TestPictureScreen},
-	{"TestFacades",	TestFacades},
-	{"TestGroundSlabs",	TestGroundSlabs},
-	{"TestOutdoors",	TestOutdoors},
-	{"TestCityFile",	TestCityFile},
-	{"TestCityArea",	TestCityArea},
-	{"TestAreaChanges",	TestAreaChanges},
-	{"TestShownPicture",	TestShownPicture},
-	{"TestLevelGauge",	TestLevelGauge},
-	{"TestCitySimulation",	TestCitySimulation},
-	{"TestCityTraffic",	TestCityTraffic},
-	{"TestBuildingBuilder",	TestBuildingBuilder},
-	{"TestCityRooms",		TestCityRooms},
-	{"TestRoomParts",		TestRoomParts},
-	{"TestRoomFurnisher",	TestRoomFurnisher},
-	{"TestIndoorWays",	TestIndoorWays},
-	{"TestCityHomes",	TestCityHomes},
-	{"TestCityShops",	TestCityShops},
-	{"TestCityWork",	TestCityWork},
-	{"TestCityTrouble",	TestCityTrouble},
-	{"TestServiceParking",	TestServiceParking},
-	{"TestCityRides",	TestCityRides},
-	{"TestCityLayers",	TestCityLayers},
-	{"TestCityRoutes",	TestCityRoutes},
-	{"TestCityPassing",	TestCityPassing},
-	{"TestCityRoadside",	TestCityRoadside},
-	{"TestCityMeals",	TestCityMeals},
-	{"TestCityOutdoors",	TestCityOutdoors},
-	{"TestCityInvites",	TestCityInvites},
-	{"TestCityTalk",	TestCityTalk},
-	{"TestCityOnlookers",	TestCityOnlookers},
-	{"TestCityHabits",	TestCityHabits},
-	{"TestCityTogether",	TestCityTogether},
-	{"TestCityStanding",	TestCityStanding},
-	{"TestCityPods",	TestCityPods},
-	{"TestCityLettingOut",	TestCityLettingOut},
-	{"TestCityDashing",	TestCityDashing},
-	{"TestCityPeopleFile",	TestCityPeopleFile},
-	{"TestGroundMaker",	TestGroundMaker},
-	{"TestCityRecords",	TestCityRecords},
+	TEST_SUITES(SUITE_ROW)
 };
+
+
+#define NUM_SUITES	(sizeof(gasSuites) / sizeof(STestSuite))
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Runs all the suites, or those named.  Run from its own folder: it writes
+//
+//////////////////////////////////////////////////////////////////////////
+static const STestSuite* FindSuite(const char* szName)
+{
+	size	ui;
+
+	for (ui = 0; ui < NUM_SUITES; ui++)
+	{
+		if (StringCompare(gasSuites[ui].szName, szName) == 0)
+		{
+			return &gasSuites[ui];
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Runs all the suites, or those named, in the order of the table.  A name
+// that's no suite's runs none of them.  Run from its own folder: it writes
 // to Output there, so two runs at once need a folder each.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -161,6 +142,15 @@ int __cdecl main(int argc, char* argv[])
 	int		i;
 	bool	bRun;
 
+	for (i = 1; i < argc; i++)
+	{
+		if (FindSuite(argv[i]) == NULL)
+		{
+			printf("There's no suite %s\n", argv[i]);
+			return 2;
+		}
+	}
+
 	BreakOnAllocation(0);
 	InitTotalStatistics();
 
@@ -169,12 +159,12 @@ int __cdecl main(int argc, char* argv[])
 	MemoryInit();
 	DataIOInit();
 
-	for (ui = 0; ui < sizeof(gasSuites) / sizeof(gasSuites[0]); ui++)
+	for (ui = 0; ui < NUM_SUITES; ui++)
 	{
 		bRun = argc == 1;
 		for (i = 1; i < argc; i++)
 		{
-			bRun = bRun || (strcmp(argv[i], gasSuites[ui].szName) == 0);
+			bRun = bRun || (FindSuite(argv[i]) == &gasSuites[ui]);
 		}
 		if (bRun)
 		{
