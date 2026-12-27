@@ -291,59 +291,37 @@ bool CGroundMaker::IsPlain(SLayoutRoad* psRoad, int32 iAlong)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The heights along the road that keep nearest to the land in the fewest
-// steps, with those where it meets a road already planned the same as that
-// road's.  The best way to each height is found for every edge in turn,
-// then followed back.
+// Where along the road its height can change, and at which edges it's settled already: at the city's lowest, and where it
+// meets a road that's been planned before it.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CGroundMaker::PlanRoad(size uiRoad)
+void CGroundMaker::GetRoadLimits(size uiRoad, CArrayTemplate<uint8>* pauiPlain, CArrayTemplate<uint8>* pauiFixed)
 {
-	SLayoutRoad*			psRoad;
-	SLayoutRoad*			psOther;
-	SRoadProfile*			psProfile;
-	CArrayTemplate<uint8>	auiPlain;	//For each cell along it.
-	CArrayTemplate<uint8>	auiFixed;	//For each edge.
-	CArrayTemplate<int32>	aiCosts;	//For each height, at each edge.
-	CArrayTemplate<int8>	aiSteps;	//The step that came to it.
-	size					ui;
-	int32					iFrom;
-	int32					iLength;
-	int32					iFirst;
-	int32					iLast;
-	int32					iOtherFrom;
-	int32					iOtherTo;
-	int32					iOtherFirst;
-	int32					iOtherLast;
-	int32					iHeights;
-	int32					i;
-	int32					iHeight;
-	int32					iStep;
-	int32					iCost;
-	int32					iBest;
-	int32					iMiddle;
-	int32					iAway;
-	int32*					piCost;
+	SLayoutRoad*	psRoad;
+	SLayoutRoad*	psOther;
+	size			ui;
+	int32			iFrom;
+	int32			iLength;
+	int32			iFirst;
+	int32			iLast;
+	int32			iOtherFrom;
+	int32			iOtherTo;
+	int32			iOtherFirst;
+	int32			iOtherLast;
+	int32			i;
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
 	iFrom = GetStart(&psRoad->cRect, psRoad->bAlongX);
 	iLength = GetEnd(&psRoad->cRect, psRoad->bAlongX) - iFrom;
 	iFirst = GetStart(&psRoad->cRect, !psRoad->bAlongX);
 	iLast = GetEnd(&psRoad->cRect, !psRoad->bAlongX);
-	iMiddle = (iFirst + iLast) / 2;
-	iHeights = miRelief + 1;
-
-	auiPlain.Init();
-	auiFixed.Init();
-	aiCosts.Init();
-	aiSteps.Init();
 	for (i = 0; i < iLength; i++)
 	{
-		*auiPlain.Add() = IsPlain(psRoad, iFrom + i) ? 1 : 0;
+		*pauiPlain->Add() = IsPlain(psRoad, iFrom + i) ? 1 : 0;
 	}
 	for (i = 0; i <= iLength; i++)
 	{
-		*auiFixed.Add() = (psRoad->bAlongX ? IsLowest(iFrom + i, iFirst, iFrom + i, iLast) : IsLowest(iFirst, iFrom + i, iLast, iFrom + i)) ? GROUND_LOWEST : GROUND_NONE;
+		*pauiFixed->Add() = (psRoad->bAlongX ? IsLowest(iFrom + i, iFirst, iFrom + i, iLast) : IsLowest(iFirst, iFrom + i, iLast, iFrom + i)) ? GROUND_LOWEST : GROUND_NONE;
 	}
 
 	for (ui = 0; ui < mpcLayout->GetRoads()->NumElements(); ui++)
@@ -365,52 +343,103 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 		}
 		for (i = iOtherFrom; i < iOtherTo; i++)
 		{
-			*auiPlain.Get(i - iFrom) = 0;
+			*pauiPlain->Get(i - iFrom) = 0;
 		}
 		if (ui < uiRoad)
 		{
 			for (i = iOtherFrom; i <= iOtherTo; i++)
 			{
-				*auiFixed.Get(i - iFrom) = GetRoadHeight(ui, iOtherFirst);
+				*pauiFixed->Get(i - iFrom) = GetRoadHeight(ui, iOtherFirst);
 			}
 		}
 	}
+}
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What it costs to have come to each height at the next edge along, from what each cost at the last one, and the step that
+// each is come to by.  piLast is NULL at the first edge.  iLand is how high the land is there, in LAND_PARTS, and uiFixed the
+// only height it can be, or GROUND_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundMaker::GetEdgeCosts(int32* piLast, bool bPlain, int32 iLand, uint8 uiFixed, int32* piCosts, int8* piSteps)
+{
+	int32	iHeight;
+	int32	iBest;
+	int32	iStep;
+	int32	iAway;
+
+	for (iHeight = 0; iHeight <= miRelief; iHeight++)
+	{
+		iBest = (piLast == NULL) ? 0 : piLast[iHeight];
+		iStep = 0;
+		if ((piLast != NULL) && bPlain)
+		{
+			if ((iHeight > 0) && (piLast[iHeight - 1] + ROAD_STEP_COST < iBest))
+			{
+				iBest = piLast[iHeight - 1] + ROAD_STEP_COST;
+				iStep = 1;
+			}
+			if ((iHeight < miRelief) && (piLast[iHeight + 1] + ROAD_STEP_COST < iBest))
+			{
+				iBest = piLast[iHeight + 1] + ROAD_STEP_COST;
+				iStep = -1;
+			}
+		}
+		iAway = iLand - iHeight * LAND_PARTS;
+		piCosts[iHeight] = Lesser(iBest + iAway * iAway / LAND_PARTS, ROAD_IMPOSSIBLE);
+		if ((uiFixed != GROUND_NONE) && (uiFixed != iHeight + GROUND_LOWEST))
+		{
+			piCosts[iHeight] = ROAD_IMPOSSIBLE;
+		}
+		piSteps[iHeight] = (int8)iStep;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The heights along the road that keep nearest to the land in the fewest steps, with those where it meets a road already
+// planned the same as that road's.  The best way to each height is found for every edge in turn, then followed back.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundMaker::PlanRoad(size uiRoad)
+{
+	SLayoutRoad*			psRoad;
+	SRoadProfile*			psProfile;
+	CArrayTemplate<uint8>	auiPlain;	//For each cell along it.
+	CArrayTemplate<uint8>	auiFixed;	//For each edge.
+	CArrayTemplate<int32>	aiCosts;	//For each height, at each edge.
+	CArrayTemplate<int8>	aiSteps;	//The step that came to it.
+	int32					iFrom;
+	int32					iLength;
+	int32					iMiddle;
+	int32					iHeights;
+	int32					iHeight;
+	int32					iBest;
+	int32					iLand;
+	int32					i;
+	int32*					piCost;
+	bool					bPossible;
+
+	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
+	iFrom = GetStart(&psRoad->cRect, psRoad->bAlongX);
+	iLength = GetEnd(&psRoad->cRect, psRoad->bAlongX) - iFrom;
+	iMiddle = (GetStart(&psRoad->cRect, !psRoad->bAlongX) + GetEnd(&psRoad->cRect, !psRoad->bAlongX)) / 2;
+	iHeights = miRelief + 1;
+
+	auiPlain.Init();
+	auiFixed.Init();
+	aiCosts.Init();
+	aiSteps.Init();
+	GetRoadLimits(uiRoad, &auiPlain, &auiFixed);
 	aiCosts.AddNum((size)(iLength + 1) * iHeights);
 	aiSteps.AddNum((size)(iLength + 1) * iHeights);
 	for (i = 0; i <= iLength; i++)
 	{
-		for (iHeight = 0; iHeight < iHeights; iHeight++)
-		{
-			iBest = (i == 0) ? 0 : ROAD_IMPOSSIBLE;
-			iStep = 0;
-			if (i > 0)
-			{
-				piCost = aiCosts.Get((size)(i - 1) * iHeights);
-				iBest = piCost[iHeight];
-				if (*auiPlain.Get(i - 1) != 0)
-				{
-					if ((iHeight > 0) && (piCost[iHeight - 1] + ROAD_STEP_COST < iBest))
-					{
-						iBest = piCost[iHeight - 1] + ROAD_STEP_COST;
-						iStep = 1;
-					}
-					if ((iHeight < iHeights - 1) && (piCost[iHeight + 1] + ROAD_STEP_COST < iBest))
-					{
-						iBest = piCost[iHeight + 1] + ROAD_STEP_COST;
-						iStep = -1;
-					}
-				}
-			}
-			iAway = GetLand(psRoad->bAlongX ? iFrom + i : iMiddle, psRoad->bAlongX ? iMiddle : iFrom + i) - iHeight * LAND_PARTS;
-			iCost = Lesser(iBest + iAway * iAway / LAND_PARTS, ROAD_IMPOSSIBLE);
-			if ((*auiFixed.Get(i) != GROUND_NONE) && (*auiFixed.Get(i) != iHeight + GROUND_LOWEST))
-			{
-				iCost = ROAD_IMPOSSIBLE;
-			}
-			*aiCosts.Get((size)i * iHeights + iHeight) = iCost;
-			*aiSteps.Get((size)i * iHeights + iHeight) = (int8)iStep;
-		}
+		iLand = psRoad->bAlongX ? GetLand(iFrom + i, iMiddle) : GetLand(iMiddle, iFrom + i);
+		GetEdgeCosts((i == 0) ? NULL : aiCosts.Get((size)(i - 1) * iHeights), (i > 0) && (*auiPlain.Get(i - 1) != 0), iLand, *auiFixed.Get(i), aiCosts.Get((size)i * iHeights), aiSteps.Get((size)i * iHeights));
 	}
 
 	piCost = aiCosts.Get((size)iLength * iHeights);
@@ -419,8 +448,8 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 	{
 		iBest = (piCost[iHeight] < piCost[iBest]) ? iHeight : iBest;
 	}
-	iCost = piCost[iBest];
-	if (iCost < ROAD_IMPOSSIBLE)
+	bPossible = piCost[iBest] < ROAD_IMPOSSIBLE;
+	if (bPossible)
 	{
 		psProfile = masRoads.Add();
 		psProfile->iFrom = iFrom;
@@ -437,7 +466,7 @@ bool CGroundMaker::PlanRoad(size uiRoad)
 	aiCosts.Kill();
 	auiFixed.Kill();
 	auiPlain.Kill();
-	return iCost < ROAD_IMPOSSIBLE;
+	return bPossible;
 }
 
 

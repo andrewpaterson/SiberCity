@@ -87,6 +87,8 @@ public:
 
 protected:
 	void	KillRoads(void);
+	void	GetRoadLimits(size uiRoad, CArrayTemplate<uint8>* pauiPlain, CArrayTemplate<uint8>* pauiFixed);
+	void	GetEdgeCosts(int32* piLast, bool bPlain, int32 iLand, uint8 uiFixed, int32* piCosts, int8* piSteps);
 	bool	PlanRoad(size uiRoad);
 	bool	IsPlain(SLayoutRoad* psRoad, int32 iAlong);
 	bool	IsLowest(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom);
