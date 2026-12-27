@@ -34,12 +34,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_AFTER			100			//Ticks of waiting out of doors before somebody lights up,
 #define SMOKE_AFTER_MORE	100			//and how much longer some take.
 #define SMOKE_LASTS			700			//Until it counts as the smoke they'd have had.
-#define SMOKE_DRAW			130			//Ticks from one draw on it to the next,
-#define SMOKE_DRAWS			45			//and how long their hand's at their mouth for.
-#define STEP_PACE			8			//WALK_UNITS a tick, for a step forward and back again,
-#define SHIFT_PACE			2			//and for a shift from one foot to the other,
-#define SHIFT_FAR			14			//that goes so far.
-#define SHIFT_FRAMES		6			//How much quicker than they get anywhere their feet go.
 #define SERVED_TICKS		40			//Since somebody last stood at a counter.
 
 
@@ -236,7 +230,7 @@ void CCityBehaviour::ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDes
 {
 	bool	bDraws;
 
-	bDraws = (muiTicks + HashMix32(uiWho)) % SMOKE_DRAW < SMOKE_DRAWS;
+	bDraws = IsDrawingOnSmoke(uiWho, muiTicks);
 	psDest->uiSmoke = (uint8)(bDraws ? SK_AtMouth : SK_InHand);
 	*puiPose = PERSON_POSE(*puiPose & CREATURE_LEGS, bDraws ? PAR_ToHead : PAR_Down);
 }
@@ -250,12 +244,8 @@ void CCityBehaviour::ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDes
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* puiPose, SPersonShown* psDest)
 {
-	SIdler	sIdler;
+	SIdler		sIdler;
 	SHabitNow	sHabit;
-	SInt32Vec2	sStep;
-	int32		iFar;
-	int32		iMost;
-	uint8		uiSide;
 
 	sIdler.uiWho = uiWho;
 	sIdler.uiTick = muiTicks;
@@ -270,46 +260,11 @@ void CCityBehaviour::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8
 	{
 		return;
 	}
-	sStep = GetSideStep((ECitySide)psDest->uiFacing);
 	if ((sHabit.uiHabit == SH_Step) && (mcWalkers.IsWalking(uiWho) || !mcStanding.CanStep(uiWho, GetPlace(uiWho), psDest->uiFacing)))
 	{
 		sHabit.uiHabit = SH_ShiftFeet;
 	}
-	switch (sHabit.uiHabit)
-	{
-	case SH_Hands:
-		*puiPose = PERSON_POSE(*puiPose & CREATURE_LEGS, ((*puiPose >> PERSON_ARMS_SHIFT) == PAR_InPockets) ? PAR_Down : PAR_InPockets);
-		return;
-	case SH_Neck:
-		*puiPose = PERSON_POSE(*puiPose & CREATURE_LEGS, PAR_ToHead);
-		return;
-	case SH_Look:
-		uiSide = (uint8)(((sHabit.uiChance & 1) != 0) ? 1 : CS_Max - 1);
-		psDest->uiFacing = ((uiLook != CS_Max) && (uiLook != psDest->uiFacing)) ? uiLook : (uint8)((psDest->uiFacing + uiSide) & (CS_Max - 1));
-		return;
-	case SH_Reach:
-		*puiPose = PERSON_POSE(CPO_Standing, PAR_Reaching);
-		return;
-	case SH_Crouch:
-		*puiPose = PERSON_POSE(CPO_Crouching, PAR_Forward);
-		return;
-	case SH_Step:
-		iMost = WALK_UNITS;
-		iFar = Lesser(Lesser(sHabit.iInto, sHabit.iTicks - sHabit.iInto) * STEP_PACE, iMost);
-		break;
-	default:
-		sStep = GetSideStep((ECitySide)((psDest->uiFacing + 1) & (CS_Max - 1)));
-		iMost = SHIFT_FAR;
-		iFar = Lesser(Lesser(sHabit.iInto, sHabit.iTicks - sHabit.iInto) * SHIFT_PACE, iMost);
-		break;
-	}
-	psDest->sPlace.x += sStep.x * iFar;
-	psDest->sPlace.y += sStep.y * iFar;
-	if (iFar != iMost)
-	{
-		psDest->uiWalked = (uint32)(iFar * SHIFT_FRAMES);
-		*puiPose = PERSON_POSE(CPO_Dawdling, *puiPose >> PERSON_ARMS_SHIFT);
-	}
+	ShowStandingHabit(&sHabit, uiLook, puiPose, &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked);
 }
 
 

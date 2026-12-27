@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{417d1d18-fc56-5ec8-8c86-1006b9bceda8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\App">
+      <UniqueIdentifier>{a7873d63-2f72-5e45-86e9-b98879a010a2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Stage">
+      <UniqueIdentifier>{918118c2-0cc9-525e-a815-b00c24e4b434}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Window">
+      <UniqueIdentifier>{a9e923d7-e537-5892-aac1-904f9b4f5cc8}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonStage.cpp">
+      <Filter>Source\Stage</Filter>
+    </ClCompile>
+    <ClCompile Include="StageActs.cpp">
+      <Filter>Source\Stage</Filter>
+    </ClCompile>
+    <ClCompile Include="StagePicture.cpp">
+      <Filter>Source\Stage</Filter>
+    </ClCompile>
+    <ClCompile Include="WatchWindow.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="WatchWindowTick.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="WatchPeopleRef.cpp">
+      <Filter>Source\App</Filter>
+    </ClCompile>
+    <ClCompile Include="WatchPeople_Linux.cpp">
+      <Filter>Source\App</Filter>
+    </ClCompile>
+    <ClCompile Include="WatchPeople_Windows.cpp">
+      <Filter>Source\App</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonStage.h">
+      <Filter>Source\Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="StageActs.h">
+      <Filter>Source\Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="StagePicture.h">
+      <Filter>Source\Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="WatchWindow.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="WatchWindowTick.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

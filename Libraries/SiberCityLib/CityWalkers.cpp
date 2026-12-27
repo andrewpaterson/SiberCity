@@ -26,10 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define WALKER_WAYS_EACH_TICK	32		//Whoever is left over sets off on the next.
-#define RUN_FASTER			2
 #define RIDE_OFF_TICKS			8		//One in this many of those who get off does on each tick.
-#define PACE_SLOWEST			17		//WALK_UNITS a tick: 20 is 1.4 m in a second.
-#define PACE_FASTEST			24
 #define PACE_WAITS				1		//As good as standing.
 #define SHUNS_MARKED			255		//Only where there's trouble now.
 #define OTHER_WAY_MOST			16		//Game cells that a way round trouble is longer by.

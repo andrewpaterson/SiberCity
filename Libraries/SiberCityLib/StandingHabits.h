@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __STANDING_HABITS_H__
 #define __STANDING_HABITS_H__
+#include "BaseLib/Int32Vec3.h"
 #include "BaseLib/PrimitiveTypes.h"
 
 
@@ -70,6 +71,9 @@ struct SHabitNow
 
 
 bool	FindStandingHabit(const SIdler* psIdler, SHabitNow* psDest);
+void	ShowStandingHabit(const SHabitNow* psHabit, uint8 uiLook, uint8* puiPose, SInt32Vec3* psPlace, uint8* puiFacing, uint32* puiWalked);
+bool	IsDrawingOnSmoke(uint16 uiWho, uint32 uiTick);
+uint8	GetTalkArms(uint16 uiWho, bool bFirst, uint32 uiSince);
 
 
 #endif // __STANDING_HABITS_H__

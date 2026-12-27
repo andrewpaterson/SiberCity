@@ -26,6 +26,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 
 
+#define PACE_SLOWEST	17	//WALK_UNITS a tick: 20 is 1.4 m in a second.
+#define PACE_FASTEST	24
+#define RUN_FASTER		2	//Times that.
+
+
 //How someone's getting along.
 enum EWalkLeg
 {

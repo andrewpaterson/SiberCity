@@ -19,7 +19,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
+#include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/CreatureNeeds.h"
+#include "ProceduralLib/PersonTasks.h"
+#include "CityLayout.h"
+#include "FootPaths.h"
 #include "StandingHabits.h"
 
 
@@ -29,6 +33,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define HABIT_MORE			60		//and how much longer it may.
 #define HABIT_FED_UP_AFTER	60		//Whoever's fed up does another as long after that one.
 #define HABIT_LATE_STOOD	600		//Ticks that they've stood for before they look about more.
+#define STEP_PACE			8		//WALK_UNITS a tick, for a step forward and back again,
+#define SHIFT_PACE			2		//and for a shift from one foot to the other,
+#define SHIFT_FAR			14		//that goes so far.
+#define SHIFT_FRAMES		6		//How much quicker than they get anywhere their feet go.
+#define SMOKE_DRAW			130		//Ticks from one draw on a cigarette to the next,
+#define SMOKE_DRAWS			45		//and how long their hand's at their mouth for.
+#define TALK_TURN			50		//Ticks that one of two who talk has the word for.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -123,5 +134,91 @@ bool FindStandingHabit(const SIdler* psIdler, SHabitNow* psDest)
 	psDest->uiHabit = ChooseHabit(psIdler, uiChance >> 16, psIdler->uiStood - (uint32)psDest->iInto, !bSecond);
 	psDest->uiChance = HashMix32(uiChance + 1);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which way they look and where they are change only as they're drawn.  uiLook's where what they wait for comes from, or CS_Max.
+//
+//////////////////////////////////////////////////////////////////////////
+void ShowStandingHabit(const SHabitNow* psHabit, uint8 uiLook, uint8* puiPose, SInt32Vec3* psPlace, uint8* puiFacing, uint32* puiWalked)
+{
+	SInt32Vec2	sStep;
+	int32		iFar;
+	int32		iMost;
+	uint8		uiSide;
+
+	switch (psHabit->uiHabit)
+	{
+	case SH_None:
+		return;
+	case SH_Hands:
+		*puiPose = PERSON_POSE(*puiPose & CREATURE_LEGS, ((*puiPose >> PERSON_ARMS_SHIFT) == PAR_InPockets) ? PAR_Down : PAR_InPockets);
+		return;
+	case SH_Neck:
+		*puiPose = PERSON_POSE(*puiPose & CREATURE_LEGS, PAR_ToHead);
+		return;
+	case SH_Look:
+		uiSide = (uint8)(((psHabit->uiChance & 1) != 0) ? 1 : CS_Max - 1);
+		*puiFacing = ((uiLook != CS_Max) && (uiLook != *puiFacing)) ? uiLook : (uint8)((*puiFacing + uiSide) & (CS_Max - 1));
+		return;
+	case SH_Reach:
+		*puiPose = PERSON_POSE(CPO_Standing, PAR_Reaching);
+		return;
+	case SH_Crouch:
+		*puiPose = PERSON_POSE(CPO_Crouching, PAR_Forward);
+		return;
+	case SH_Step:
+		sStep = GetSideStep((ECitySide)*puiFacing);
+		iMost = WALK_UNITS;
+		iFar = Lesser(Lesser(psHabit->iInto, psHabit->iTicks - psHabit->iInto) * STEP_PACE, iMost);
+		break;
+	default:
+		sStep = GetSideStep((ECitySide)((*puiFacing + 1) & (CS_Max - 1)));
+		iMost = SHIFT_FAR;
+		iFar = Lesser(Lesser(psHabit->iInto, psHabit->iTicks - psHabit->iInto) * SHIFT_PACE, iMost);
+		break;
+	}
+	psPlace->x += sStep.x * iFar;
+	psPlace->y += sStep.y * iFar;
+	if (iFar != iMost)
+	{
+		*puiWalked = (uint32)(iFar * SHIFT_FRAMES);
+		*puiPose = PERSON_POSE(CPO_Dawdling, *puiPose >> PERSON_ARMS_SHIFT);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody with a cigarette has it at their mouth.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsDrawingOnSmoke(uint16 uiWho, uint32 uiTick)
+{
+	return (uiTick + HashMix32(uiWho)) % SMOKE_DRAW < SMOKE_DRAWS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the arms do of somebody who has been talking for uiSince ticks.  bFirst if they had the word first.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetTalkArms(uint16 uiWho, bool bFirst, uint32 uiSince)
+{
+	uint32	uiInto;
+
+	uiInto = uiSince % TALK_TURN;
+	if (((uiSince / TALK_TURN) & 1) == (bFirst ? 0u : 1u))
+	{
+		return (uint8)((uiInto < 16) ? PAR_Forward : ((uiInto < 26) ? PAR_Down : ((uiInto < 38) ? PAR_Reaching : PAR_Down)));
+	}
+	if (HashMix32(uiWho * 13u + uiSince / TALK_TURN) % 3 == 0)
+	{
+		return (uint8)(((uiInto > 20) && (uiInto < 40)) ? PAR_ToHead : PAR_Down);
+	}
+	return PAR_Down;
 }
 
