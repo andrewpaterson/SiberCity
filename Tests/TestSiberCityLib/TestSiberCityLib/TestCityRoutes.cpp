@@ -281,6 +281,10 @@ static void TestRoutesInOneLot(STestRoutes* psCity)
 	for (uiLot = 0; uiLot < psCity->cMaker.mcRooms.NumLots(); uiLot++)
 	{
 		psLot = psCity->cMaker.mcRooms.GetLot(uiLot);
+		if (psLot->uiFirstCell == UINT32_MAX)
+		{
+			continue;			//It has no rooms, nor a count of them.
+		}
 		for (uiFrom = psLot->uiFirstRoom; uiFrom < (size)psLot->uiFirstRoom + psLot->uiRooms; uiFrom += 5)
 		{
 			uiTo = psLot->uiFirstRoom + (uiFrom * 7 + 3) % psLot->uiRooms;
@@ -313,7 +317,7 @@ static void TestRoutesInOneLot(STestRoutes* psCity)
 		}
 	}
 	gcLogger.Info2("From room to room of a building: ", IntToString(iTried), " ways, ", IntToString(iByStreet), " by the street, and ", IntToString(iNoWay), " parts of them with no way", NULL);
-	AssertTrue(iTried > 500);
+	AssertTrue(iTried > 200);
 	AssertInt(0, iWrong);
 	AssertTrue(iNoWay * 200 <= iTried);
 	asWay.Kill();

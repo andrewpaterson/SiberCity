@@ -174,6 +174,8 @@ void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* p
 		psWalker->sGoal.Init(0, 0);
 		psWalker->sPlace.Init(0, 0, 0);
 		psWalker->sNext.Init(0, 0, 0);
+		psWalker->sLineFrom.Init(0, 0, 0);
+		psWalker->sLineTo.Init(0, 0, 0);
 		psWalker->sKeep.x = cRandom.Next(KEEP_FIRST, KEEP_LAST);
 		psWalker->sKeep.y = cRandom.Next(KEEP_FIRST, KEEP_LAST);
 		psWalker->uiWalked = 0;
@@ -861,6 +863,34 @@ void CCityWalkers::Walk(SCityWalker* psWalker, int32 iPace)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// So much of a length as iFar is of iWhole.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityWalkers::GetPart(int32 iLength, int32 iFar, int32 iWhole) { return (int32)((int64)iLength * iFar / iWhole); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're still on the straight line that they set out along to sNext.  Each step's worked out from where it began, as
+// little bits lost at every step would have them bow away from it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsOnLine(SCityWalker* psWalker, SInt32Vec3 sLine)
+{
+	SInt32Vec3	sWhole;
+	int32		iFar;
+	int32		iWhole;
+
+	sWhole.Init(psWalker->sNext.x - psWalker->sLineFrom.x, psWalker->sNext.y - psWalker->sLineFrom.y, psWalker->sNext.z - psWalker->sLineFrom.z);
+	iWhole = Greater(abs(sWhole.x), abs(sWhole.y));
+	iFar = Greater(abs(psWalker->sNext.x - sLine.x), abs(psWalker->sNext.y - sLine.y));
+	return (psWalker->sLineTo.x == psWalker->sNext.x) && (psWalker->sLineTo.y == psWalker->sNext.y) && (psWalker->sLineTo.z == psWalker->sNext.z) && (iWhole >= iFar) && (iFar > 0) &&
+		(abs(psWalker->sNext.x - GetPart(sWhole.x, iFar, iWhole) - sLine.x) <= 1) && (abs(psWalker->sNext.y - GetPart(sWhole.y, iFar, iWhole) - sLine.y) <= 1) && (abs(psWalker->sNext.z - GetPart(sWhole.z, iFar, iWhole) - sLine.z) <= 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Towards sNext.  Returns how much of iPace is left when they're there, or -1 if they aren't yet.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -870,6 +900,7 @@ int32 CCityWalkers::Step(SCityWalker* psWalker, int32 iPace)
 	SInt32Vec3	sLeft;
 	SInt32Vec2	sAside;
 	int32		iFar;
+	int32		iWhole;
 
 	sLine = GetLine(psWalker);
 	sAside = psWalker->sPassing.sAside;
@@ -881,7 +912,15 @@ int32 CCityWalkers::Step(SCityWalker* psWalker, int32 iPace)
 		psWalker->uiWalked += (uint32)iFar;
 		return iPace - iFar;
 	}
-	psWalker->sPlace.Init(sLine.x + sLeft.x * iPace / iFar + sAside.x, sLine.y + sLeft.y * iPace / iFar + sAside.y, sLine.z + sLeft.z * iPace / iFar);
+	if (!IsOnLine(psWalker, sLine))
+	{
+		psWalker->sLineFrom = sLine;
+		psWalker->sLineTo = psWalker->sNext;
+	}
+	sLeft.Init(psWalker->sNext.x - psWalker->sLineFrom.x, psWalker->sNext.y - psWalker->sLineFrom.y, psWalker->sNext.z - psWalker->sLineFrom.z);
+	iWhole = Greater(abs(sLeft.x), abs(sLeft.y));
+	iFar -= iPace;
+	psWalker->sPlace.Init(psWalker->sNext.x - GetPart(sLeft.x, iFar, iWhole) + sAside.x, psWalker->sNext.y - GetPart(sLeft.y, iFar, iWhole) + sAside.y, psWalker->sNext.z - GetPart(sLeft.z, iFar, iWhole));
 	psWalker->uiWalked += (uint32)iPace;
 	return -1;
 }

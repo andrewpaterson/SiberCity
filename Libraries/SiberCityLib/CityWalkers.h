@@ -49,6 +49,8 @@ struct SCityWalker
 	SPlace						sGoal;
 	SInt32Vec3					sPlace;		//Where their feet are, in WALK_UNITS: as far aside of the line they follow as sPassing has them.
 	SInt32Vec3					sNext;		//Where they're walking to in a straight line.
+	SInt32Vec3					sLineFrom;	//Where that line began,
+	SInt32Vec3					sLineTo;	//and the sNext that it was to: another begins if that isn't sNext.
 	SInt32Vec2					sKeep;		//Which of a game cell's fine cells they keep to out of doors.
 	uint32						uiWalked;	//How far since they set off, for the walk's frames.
 	int32						iHidden;	//Ticks until they can be seen again.
@@ -189,6 +191,8 @@ protected:
 	void			GoDown(SCityWalker* psWalker);
 	int32			SkipRide(SCityWalker* psWalker, int32 iTicks);
 	int32			Step(SCityWalker* psWalker, int32 iPace);
+	bool			IsOnLine(SCityWalker* psWalker, SInt32Vec3 sLine);
+	int32			GetPart(int32 iLength, int32 iFar, int32 iWhole);
 	uint16			GetWho(SCityWalker* psWalker);
 	void			TakeStepOver(SCityWalker* psWalker);
 	void			Walk(SCityWalker* psWalker, int32 iPace);

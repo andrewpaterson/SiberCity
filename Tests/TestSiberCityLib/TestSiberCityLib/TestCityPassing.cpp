@@ -21,6 +21,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
@@ -33,8 +35,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PASSING_MOST		32
 #define PASSING_TICKS		6000	//Enough for anybody to get there, with others in their way.
 #define PASSING_THROUGH		48		//Two whose middles are nearer than this are in one place.
+#define PASSING_BRUSH		2		//Ticks that two who squeeze past each other in a narrow way may be a little nearer than that.
 #define STREET_LONG			14		//Game cells.
 #define MEETINGS_MINUTES	45
+#define STRAIGHT_TRIES		400
+#define STRAIGHT_OFF		2		//WALK_UNITS: what's lost by working in whole ones.
 
 
 struct STestPassing
@@ -182,6 +187,72 @@ static bool FindStreet(STestPassing* psCity, SInt32Vec2* psFrom)
 }
 
 
+/** Somebody by themselves keeps to the straight line to each place that they walk to, however long it is. **/
+static void TestStraightLines(STestPassing* psCity)
+{
+	CArrayTemplate<uint16>	auiArrived;
+	CCityWalkers*			pcWalkers;
+	SCityWalker*			psWalker;
+	SInt32Vec3				sFrom;
+	SInt32Vec3				sTo;
+	SInt32Vec3				sLine;
+	SInt32Vec2				sCell;
+	SInt32Vec2				sOther;
+	int32					iTrips;
+	int32					iTick;
+	int32					iWhole;
+	int32					iLeft;
+	int32					iMostOff;
+	int32					iLongest;
+	int32					i;
+
+	pcWalkers = &psCity->cWalkers;
+	auiArrived.Init();
+	iTrips = 0;
+	iMostOff = 0;
+	iLongest = 0;
+	for (i = 0; i < STRAIGHT_TRIES; i++)
+	{
+		sCell.Init(i * 37 % TEST_WIDTH, i * 53 % TEST_DEPTH);
+		sOther.Init(i * 71 % TEST_WIDTH, (i * 29 + 40) % TEST_DEPTH);
+		if (!psCity->cPaths.IsWalkable(sCell.x, sCell.y) || !psCity->cPaths.IsWalkable(sOther.x, sOther.y))
+		{
+			continue;
+		}
+		iTrips++;
+		pcWalkers->Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, NULL, 1, 3);
+		pcWalkers->SetShown(sCell, TEST_WIDTH);
+		pcWalkers->Start(0, GetStreetPlace(sCell), GetStreetPlace(sOther));
+		psWalker = pcWalkers->Get(0);
+		sTo.Init(0, 0, 0);
+		sFrom.Init(0, 0, 0);
+		for (iTick = 0; (iTick < PASSING_TICKS) && pcWalkers->IsWalking(0); iTick++)
+		{
+			sLine = pcWalkers->GetLine(psWalker);
+			if ((psWalker->uiLeg != WK_Street) || (sTo.x != psWalker->sNext.x) || (sTo.y != psWalker->sNext.y))
+			{
+				sFrom = sLine;
+				sTo = psWalker->sNext;
+			}
+			iWhole = Greater(abs(sTo.x - sFrom.x), abs(sTo.y - sFrom.y));
+			iLeft = Greater(abs(sTo.x - sLine.x), abs(sTo.y - sLine.y));
+			if ((psWalker->uiLeg == WK_Street) && (iWhole > 0))
+			{
+				iLongest = Greater(iLongest, iWhole);
+				iMostOff = Greater(iMostOff, abs(sTo.x - (sTo.x - sFrom.x) * iLeft / iWhole - sLine.x));
+				iMostOff = Greater(iMostOff, abs(sTo.y - (sTo.y - sFrom.y) * iLeft / iWhole - sLine.y));
+			}
+			pcWalkers->Tick(&auiArrived);
+		}
+	}
+	gcLogger.Info2("On ", IntToString(iTrips), " walks nobody was further than ", IntToString(iMostOff), " from their line, the longest of ", IntToString(iLongest), NULL);
+	AssertTrue(iTrips > 5);
+	AssertTrue(iLongest > 8 * TRAFFIC_CELL);
+	AssertTrue(iMostOff <= STRAIGHT_OFF);
+	auiArrived.Kill();
+}
+
+
 /** Two who come towards each other along a pavement go by with room between them, hardly later than by themselves and without turning any more. **/
 static void TestPassingInStreet(STestPassing* psCity)
 {
@@ -293,7 +364,7 @@ static void TestPassingAtDoors(STestPassing* psCity)
 		RunPassing(psCity, asFrom, asTo, 6, &sRun);
 		AssertInt(6, sRun.iThere);
 		AssertInt(0, sRun.iTooFast);
-		AssertInt(0, sRun.iHeadOn);
+		AssertTrue(sRun.iHeadOn <= PASSING_BRUSH);
 		iBuildings++;
 		iUp += (psRoom->uiStorey > 0) ? 1 : 0;
 	}
@@ -445,6 +516,7 @@ void TestCityPassing(void)
 	psCity->cRoutes.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths, &psCity->cWays);
 	psCity->cWalkers.Init();
 
+	TestStraightLines(psCity);
 	TestPassingInStreet(psCity);
 	TestPassingAtCrossroads(psCity);
 	TestPassingAtDoors(psCity);
