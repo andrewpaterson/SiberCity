@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __PIXEL_PICTURE_H__
 #define __PIXEL_PICTURE_H__
 #include "BaseLib/ArrayTemplate.h"
+#include "SupportLib/Int32Rect.h"
 #include "CityLayout.h"
 
 
@@ -48,6 +49,7 @@ public:
 	void	Copy(CPixelPicture<M, CLEAR>* pcSource);
 	void	Draw(CPixelPicture<M, CLEAR>* pcSource, int32 iLeft, int32 iTop);
 	size	NumDrawn(void);
+	bool	FindDrawn(CInt32Rect* pcDest, CInt32Rect* pcBox);
 };
 
 
@@ -236,6 +238,41 @@ size CPixelPicture<M, CLEAR>::NumDrawn(void)
 		uiDrawn += (*maPixels.Get(ui) != CLEAR) ? 1 : 0;
 	}
 	return uiDrawn;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The least box that has every pixel in pcBox that isn't clear.  False, and
+// an empty one, if they all are.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class M, uint32 CLEAR>
+bool CPixelPicture<M, CLEAR>::FindDrawn(CInt32Rect* pcDest, CInt32Rect* pcBox)
+{
+	int32	x;
+	int32	y;
+	bool	bAny;
+
+	//Inside out, so that the first pixel sets all of it.
+	pcDest->Init(pcBox->GetRight(), pcBox->GetBottom(), pcBox->GetLeft(), pcBox->GetTop());
+	bAny = false;
+	for (y = pcBox->GetTop(); y < pcBox->GetBottom(); y++)
+	{
+		for (x = pcBox->GetLeft(); x < pcBox->GetRight(); x++)
+		{
+			if (Get(x, y) != CLEAR)
+			{
+				pcDest->GrowToContain(x, y);
+				bAny = true;
+			}
+		}
+	}
+	if (!bAny)
+	{
+		pcDest->Init();
+	}
+	return bAny;
 }
 
 

@@ -214,51 +214,42 @@ bool CPersonParts::LoadSheet(CColourPicture* pcSheet, const char* szDirectory, c
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A frame off a sheet, without the empty rows and columns round it.
+// A frame off a sheet, without the empty rows and columns round it.  Its joint is at (iJointX, iJointY) in its cell, and
+// pcDrawn is given where on the sheet it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void StartPersonPart(SPersonPart* psDest, CInt32Rect* pcDrawn, CColourPicture* pcSheet, CInt32Rect* pcCell, int32 iJointX, int32 iJointY, size uiFirst)
+{
+	pcSheet->FindDrawn(pcDrawn, pcCell);
+	psDest->uiFirst = uiFirst;
+	psDest->uiWidth = (uint8)pcDrawn->GetWidth();
+	psDest->uiHeight = (uint8)pcDrawn->GetHeight();
+	psDest->iLeft = (int8)(pcDrawn->GetLeft() - pcCell->GetLeft() - iJointX);
+	psDest->iTop = (int8)(pcDrawn->GetTop() - pcCell->GetTop() - iJointY);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPersonParts::AddPart(CColourPicture* pcSheet, EPersonSlot eSlot, int32 iRow, int32 iFrame)
 {
 	const SPersonSlot*	psSlot;
-	SPersonPart			sPart;
 	SPartPixel			sPixel;
-	SInt32Vec2			sLow;
-	SInt32Vec2			sHigh;
-	int32				iLeft;
-	int32				iTop;
-	int32				iNear;
+	CInt32Rect			cCell;
+	CInt32Rect			cDrawn;
 	int32				x;
 	int32				y;
 
 	psSlot = &gasPersonSlots[eSlot];
-	iLeft = iFrame * psSlot->uiWidth;
-	iTop = iRow * psSlot->uiHeight;
-	iNear = psSlot->uiFrames * psSlot->uiWidth;
-	sLow.Init(psSlot->uiWidth, psSlot->uiHeight);
-	sHigh.Init(-1, -1);
-	for (y = 0; y < psSlot->uiHeight; y++)
+	cCell.Init(iFrame * psSlot->uiWidth, iRow * psSlot->uiHeight, (iFrame + 1) * psSlot->uiWidth, (iRow + 1) * psSlot->uiHeight);
+	StartPersonPart(masParts.Add(), &cDrawn, pcSheet, &cCell, psSlot->uiLeft, psSlot->uiUp, masPixels.NumElements());
+	for (y = cDrawn.GetTop(); y < cDrawn.GetBottom(); y++)
 	{
-		for (x = 0; x < psSlot->uiWidth; x++)
+		for (x = cDrawn.GetLeft(); x < cDrawn.GetRight(); x++)
 		{
-			if (pcSheet->Get(iLeft + x, iTop + y) != COLOUR_CLEAR)
-			{
-				sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y));
-				sHigh.Init(Greater(sHigh.x, x), Greater(sHigh.y, y));
-			}
-		}
-	}
-
-	sPart.uiFirst = masPixels.NumElements();
-	sPart.uiWidth = (uint8)Greater(0, sHigh.x - sLow.x + 1);
-	sPart.uiHeight = (uint8)Greater(0, sHigh.y - sLow.y + 1);
-	sPart.iLeft = (int8)(sLow.x - psSlot->uiLeft);
-	sPart.iTop = (int8)(sLow.y - psSlot->uiUp);
-	masParts.Add(&sPart);
-	for (y = sLow.y; y <= sHigh.y; y++)
-	{
-		for (x = sLow.x; x <= sHigh.x; x++)
-		{
-			sPixel = GetPartPixel(pcSheet->Get(iLeft + x, iTop + y), pcSheet->Get(iLeft + iNear + x, iTop + y));
+			sPixel = GetPartPixel(pcSheet->Get(x, y), pcSheet->Get(pcSheet->GetWidth() / 2 + x, y));
 			masPixels.Add(&sPixel);
 		}
 	}

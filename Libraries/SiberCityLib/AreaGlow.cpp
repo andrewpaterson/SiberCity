@@ -140,16 +140,13 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture)
 {
 	SPropPicture*	psProp;
 	CDepthPicture	cDepths;
+	CInt32Rect		cBox;		//Of what's lit.
 	ARGB32			sColour;
 	int32			aiColour[3];
 	int32			aiSum[3];
 	int32			iMost;
 	int32			iLeast;
 	int32			iLit;
-	int32			iLeft;
-	int32			iRight;
-	int32			iTop;
-	int32			iBottom;
 	int32			i;
 	int32			x;
 	int32			y;
@@ -165,10 +162,7 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture)
 	memset(aiSum, 0, sizeof(aiSum));
 	iDepths = 0;
 	iLit = 0;
-	iLeft = psProp->cColours.GetWidth();
-	iTop = psProp->cColours.GetHeight();
-	iRight = 0;
-	iBottom = 0;
+	cBox.Init(psProp->cColours.GetWidth(), psProp->cColours.GetHeight(), 0, 0);
 	for (y = 0; y < psProp->cColours.GetHeight(); y++)
 	{
 		for (x = 0; x < psProp->cColours.GetWidth(); x++)
@@ -190,10 +184,7 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture)
 			}
 			iDepths += cDepths.Get(x, y) - 1;
 			iLit++;
-			iLeft = Lesser(iLeft, x);
-			iRight = Greater(iRight, x);
-			iTop = Lesser(iTop, y);
-			iBottom = Greater(iBottom, y);
+			cBox.GrowToContain(x, y);
 		}
 	}
 	cDepths.Kill();
@@ -212,8 +203,8 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture)
 	{
 		psSign->iMost = GLOW_MOST_SCREEN;
 	}
-	psSign->sMiddle.Init((iLeft + iRight) / 2, (iTop + iBottom) / 2);
-	psSign->sHalf.Init((iRight - iLeft) / 2 + 1, (iBottom - iTop) / 2 + 1);
+	psSign->sMiddle.Init((cBox.GetLeft() + cBox.GetRight() - 1) / 2, (cBox.GetTop() + cBox.GetBottom() - 1) / 2);
+	psSign->sHalf.Init((cBox.GetWidth() - 1) / 2 + 1, (cBox.GetHeight() - 1) / 2 + 1);
 	psSign->iDepth = (int32)(iDepths / iLit);
 	psSign->iReach = Lesser(SIGN_REACH + iLit / 60, SIGN_REACH_MOST);
 	iMost = Greater(1, Greater(aiSum[0], Greater(aiSum[1], aiSum[2])));

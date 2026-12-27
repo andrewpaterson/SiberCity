@@ -77,6 +77,7 @@ protected:
 
 void		GetPartFileName(CChars* pszDest, const char* szDirectory, EPersonSlot eSlot, uint8 uiStyle);
 SPartPixel	GetPartPixel(ARGB32 sColour, ARGB32 sNear);
+void		StartPersonPart(SPersonPart* psDest, CInt32Rect* pcDrawn, CColourPicture* pcSheet, CInt32Rect* pcCell, int32 iJointX, int32 iJointY, size uiFirst);
 
 
 #endif // __PERSON_PARTS_H__

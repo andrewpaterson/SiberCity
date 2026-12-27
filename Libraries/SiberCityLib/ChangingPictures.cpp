@@ -438,16 +438,15 @@ void CChangingPictures::AddFrames(SChangingPicture* psPicture, CColourPicture* p
 //////////////////////////////////////////////////////////////////////////
 void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 {
-	ARGB32	sColour;
-	int32	iLetters;	//Brighter than this: the upper third of how bright it gets.
-	int32	iLeft;
-	int32	iRight;
-	int32	iTop;
-	int32	iBottom;
-	int32	iPart;
-	int32	i;
-	int32	x;
-	int32	y;
+	ARGB32		sColour;
+	CInt32Rect	cLetters;
+	int32		iLetters;	//Brighter than this: the upper third of how bright it gets.
+	int32		iLong;
+	int32		iPart;
+	int32		i;
+	int32		x;
+	int32		y;
+	bool		bUpright;
 
 	iLetters = 0;
 	for (y = 0; y < pacFrames[0].GetHeight(); y++)
@@ -458,23 +457,19 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 		}
 	}
 	iLetters = iLetters * 7 / 10;
-	iLeft = pacFrames[0].GetWidth();
-	iRight = 0;
-	iTop = pacFrames[0].GetHeight();
-	iBottom = 0;
+	cLetters.Init(pacFrames[0].GetWidth(), pacFrames[0].GetHeight(), 0, 0);
 	for (y = 0; y < pacFrames[0].GetHeight(); y++)
 	{
 		for (x = 0; x < pacFrames[0].GetWidth(); x++)
 		{
 			if (GetMost(pacFrames[0].Get(x, y)) > iLetters)
 			{
-				iLeft = Lesser(iLeft, x);
-				iRight = Greater(iRight, x + 1);
-				iTop = Lesser(iTop, y);
-				iBottom = Greater(iBottom, y + 1);
+				cLetters.GrowToContain(x, y);
 			}
 		}
 	}
+	bUpright = cLetters.GetHeight() > cLetters.GetWidth();
+	iLong = Greater(cLetters.GetWidth(), Greater(cLetters.GetHeight(), 1));
 
 	for (i = 1; i <= NEON_LETTERS; i++)
 	{
@@ -489,7 +484,7 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 				}
 				if (GetMost(sColour) > iLetters)
 				{
-					iPart = (iBottom - iTop > iRight - iLeft) ? (y - iTop) * NEON_LETTERS / (iBottom - iTop) : (x - iLeft) * NEON_LETTERS / Greater(iRight - iLeft, 1);
+					iPart = (bUpright ? y - cLetters.GetTop() : x - cLetters.GetLeft()) * NEON_LETTERS / iLong;
 					pacFrames[i].Set(x, y, (iPart < i - 1) ? sColour : DimColour(sColour, 38));
 				}
 				else if (GetMost(sColour) - GetLeast(sColour) > 25)

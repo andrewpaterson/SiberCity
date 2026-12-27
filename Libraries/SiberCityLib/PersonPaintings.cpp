@@ -185,43 +185,23 @@ void CPersonPaintings::AddSheet(CColourPicture* pcSheet)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A frame off a sheet, without the empty rows and columns round it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPersonPaintings::AddPart(CColourPicture* pcSheet, const SPaintingCell* psCell, int32 iLeft, int32 iTop)
 {
-	SPersonPart		sPart;
 	SPaintedPixel	sPixel;
-	SInt32Vec2		sLow;
-	SInt32Vec2		sHigh;
+	CInt32Rect		cCell;
+	CInt32Rect		cDrawn;
 	int32			x;
 	int32			y;
 
-	sLow.Init(psCell->uiWidth, psCell->uiHeight);
-	sHigh.Init(-1, -1);
-	for (y = 0; y < psCell->uiHeight; y++)
+	cCell.Init(iLeft, iTop, iLeft + psCell->uiWidth, iTop + psCell->uiHeight);
+	StartPersonPart(masParts.Add(), &cDrawn, pcSheet, &cCell, psCell->uiLeft, psCell->uiUp, masPixels.NumElements());
+	for (y = cDrawn.GetTop(); y < cDrawn.GetBottom(); y++)
 	{
-		for (x = 0; x < psCell->uiWidth; x++)
+		for (x = cDrawn.GetLeft(); x < cDrawn.GetRight(); x++)
 		{
-			if (pcSheet->Get(iLeft + x, iTop + y) != COLOUR_CLEAR)
-			{
-				sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y));
-				sHigh.Init(Greater(sHigh.x, x), Greater(sHigh.y, y));
-			}
-		}
-	}
-
-	sPart.uiFirst = masPixels.NumElements();
-	sPart.uiWidth = (uint8)Greater(0, sHigh.x - sLow.x + 1);
-	sPart.uiHeight = (uint8)Greater(0, sHigh.y - sLow.y + 1);
-	sPart.iLeft = (int8)(sLow.x - psCell->uiLeft);
-	sPart.iTop = (int8)(sLow.y - psCell->uiUp);
-	masParts.Add(&sPart);
-	for (y = sLow.y; y <= sHigh.y; y++)
-	{
-		for (x = sLow.x; x <= sHigh.x; x++)
-		{
-			sPixel = GetPaintedPixel(pcSheet->Get(iLeft + x, iTop + y), pcSheet->Get(iLeft + pcSheet->GetWidth() / 2 + x, iTop + y));
+			sPixel = GetPaintedPixel(pcSheet->Get(x, y), pcSheet->Get(pcSheet->GetWidth() / 2 + x, y));
 			masPixels.Add(&sPixel);
 		}
 	}

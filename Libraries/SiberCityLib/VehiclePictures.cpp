@@ -302,38 +302,14 @@ void CVehiclePictures::CopyColours(uint8 uiKind, uint8 uiColour, uint8 uiHeading
 //////////////////////////////////////////////////////////////////////////
 void CVehiclePictures::CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, CInt32Rect* pcBox, SInt32Vec2 sMiddle)
 {
-	SInt32Vec2	sLow;
-	SInt32Vec2	sHigh;
-	int32		x;
-	int32		y;
+	CInt32Rect	cDrawn;
 
-	sLow.Init(pcBox->GetWidth(), pcBox->GetHeight());
-	sHigh.Init(0, 0);
-	for (y = 0; y < pcBox->GetHeight(); y++)
+	if (pcSheet->FindDrawn(&cDrawn, pcBox))
 	{
-		for (x = 0; x < pcBox->GetWidth(); x++)
-		{
-			if (pcSheet->Get(pcBox->GetLeft() + x, pcBox->GetTop() + y) != COLOUR_CLEAR)
-			{
-				sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y));
-				sHigh.Init(Greater(sHigh.x, x + 1), Greater(sHigh.y, y + 1));
-			}
-		}
-	}
-	if (sHigh.x == 0)
-	{
-		return;
-	}
-
-	psPicture->sCorner.Init(sLow.x - sMiddle.x, sLow.y - sMiddle.y);
-	psPicture->cColours.Kill();
-	psPicture->cColours.Init(sHigh.x - sLow.x, sHigh.y - sLow.y);
-	for (y = sLow.y; y < sHigh.y; y++)
-	{
-		for (x = sLow.x; x < sHigh.x; x++)
-		{
-			psPicture->cColours.Set(x - sLow.x, y - sLow.y, pcSheet->Get(pcBox->GetLeft() + x, pcBox->GetTop() + y));
-		}
+		psPicture->sCorner.Init(cDrawn.GetLeft() - pcBox->GetLeft() - sMiddle.x, cDrawn.GetTop() - pcBox->GetTop() - sMiddle.y);
+		psPicture->cColours.Kill();
+		psPicture->cColours.Init(cDrawn.GetWidth(), cDrawn.GetHeight());
+		psPicture->cColours.Draw(pcSheet, -cDrawn.GetLeft(), -cDrawn.GetTop());
 	}
 }
 
