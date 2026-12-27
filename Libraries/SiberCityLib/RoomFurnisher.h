@@ -73,6 +73,7 @@ public:
 	size			NumThings(void) const;
 
 protected:
+	void			FurnishHome(size uiHome);
 	void			Furnish(size uiRoom, int32 iBeds, int32* piPut);
 	uint8			GetHomeKind(SCityRoom* psRoom);
 	int32			PutBeds(int32 iBeds);

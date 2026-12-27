@@ -213,6 +213,14 @@ static bool IsDesk(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What there's a chair behind, for whoever's at it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsSatBehind(uint16 uiProp) { return (uiProp == PR_GuardDesk) || (uiProp == PR_EmploymentCounter); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Sat at from every side, where a desk is only from its front.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -282,50 +290,28 @@ size CRoomFurnisher::NumThings(void) const { return muiThings; }
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsSleptIn(uint8 uiKind)
+{
+	return (uiKind == RK_Bedroom) || (uiKind == RK_Studio) || (uiKind == RK_OpenPlan) || (uiKind == RK_Shack) || (uiKind == RK_Pods) || (uiKind == RK_Bunks) || (uiKind == RK_Squat);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A home's beds are shared out among the rooms of it that are slept in.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::FurnishAll(void)
 {
-	SCityHome*	psHome;
-	uint8		uiKind;
-	size		uiHome;
-	size		uiRoom;
-	int32		iRooms;
-	int32		iBeds;
-	int32		iPut;
-	int32		iAll;
-	int32		iPass;
+	size	uiHome;
+	size	uiRoom;
+	int32	iPut;
 
 	for (uiHome = 0; uiHome < mpcRooms->NumHomes(); uiHome++)
 	{
-		//Its rooms are counted, and then they're furnished.
-		psHome = mpcRooms->GetHome(uiHome);
-		iRooms = 0;
-		iAll = 0;
-		for (iPass = 0; iPass < 2; iPass++)
-		{
-			for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
-			{
-				if (mpcRooms->GetRoom(uiRoom)->uiHome != uiHome)
-				{
-					continue;	//Everybody's, or another's, though it's among them.
-				}
-				uiKind = mpcRooms->GetRoom(uiRoom)->uiKind;
-				iBeds = 0;
-				if ((uiKind == RK_Bedroom) || (uiKind == RK_Studio) || (uiKind == RK_OpenPlan) || (uiKind == RK_Shack) || (uiKind == RK_Pods) || (uiKind == RK_Bunks) || (uiKind == RK_Squat))
-				{
-					iRooms += (iPass == 0) ? 1 : -1;
-					iBeds = Greater((psHome->uiBeds - iAll + iRooms) / (iRooms + 1), 1);
-				}
-				if (iPass == 1)
-				{
-					Furnish(uiRoom, iBeds, &iPut);
-					iAll += iPut;
-				}
-			}
-		}
-		psHome->uiBeds = (uint8)iAll;
+		FurnishHome(uiHome);
 	}
 	for (uiRoom = 0; uiRoom < mpcRooms->NumRooms(); uiRoom++)
 	{
@@ -334,6 +320,48 @@ void CRoomFurnisher::FurnishAll(void)
 			Furnish(uiRoom, 0, &iPut);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Among its rooms there may be some that are everybody's, or another's.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::FurnishHome(size uiHome)
+{
+	SCityHome*	psHome;
+	size		uiRoom;
+	size		uiEnd;
+	int32		iRooms;		//That are slept in and still have no beds.
+	int32		iBeds;
+	int32		iPut;
+	int32		iAll;
+
+	psHome = mpcRooms->GetHome(uiHome);
+	uiEnd = (size)psHome->uiFirstRoom + psHome->uiRooms;
+	iRooms = 0;
+	for (uiRoom = psHome->uiFirstRoom; uiRoom < uiEnd; uiRoom++)
+	{
+		iRooms += ((mpcRooms->GetRoom(uiRoom)->uiHome == uiHome) && IsSleptIn(mpcRooms->GetRoom(uiRoom)->uiKind)) ? 1 : 0;
+	}
+	iAll = 0;
+	for (uiRoom = psHome->uiFirstRoom; uiRoom < uiEnd; uiRoom++)
+	{
+		if (mpcRooms->GetRoom(uiRoom)->uiHome != uiHome)
+		{
+			continue;
+		}
+		iBeds = 0;
+		if (IsSleptIn(mpcRooms->GetRoom(uiRoom)->uiKind))
+		{
+			iBeds = Greater((psHome->uiBeds - iAll + iRooms - 1) / iRooms, 1);
+			iRooms--;
+		}
+		Furnish(uiRoom, iBeds, &iPut);
+		iAll += iPut;
+	}
+	psHome->uiBeds = (uint8)iAll;
 }
 
 
@@ -449,7 +477,7 @@ void CRoomFurnisher::PutKind(const SFurnishing* psKind)
 	for (i = 0; (i < iMost) && PutOne(psKind->uiProp, eHow, IsUsed(psKind->uiProp)); i++)
 	{
 		miLine = (int32)masThings.NumElements() - 1;
-		if ((psKind->uiProp == PR_GuardDesk) || (psKind->uiProp == PR_EmploymentCounter))
+		if (IsSatBehind(psKind->uiProp))
 		{
 			PutSeats(PR_SwivelChair, 1, true);
 		}
@@ -554,28 +582,42 @@ bool CRoomFurnisher::PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed)
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::PutSeats(uint16 uiProp, int32 iMost, bool bAcross)
 {
-	bool	bDesk;
-	int32	iPut;
-	int32	iSide;
-	int32	i;
+	static const uint8	auiTable[] = {0, 2, 1, 3, 0, 2, 1, 3};	//Its front, its back and its ends, twice round.
+	static const uint8	auiDesk[] = {0};
+	static const uint8	auiAcross[] = {2, 2};
+	const uint8*		puiSides;
+	size				uiSides;
+	size				uiSide;
+	int32				iPut;
+	int32				i;
 
-	bDesk = !IsTable(masAt[0].uiProp);
 	iPut = 0;
-	if (bDesk && (uiProp == PR_BarStool))
+	puiSides = auiTable;
+	uiSides = NUM_ROWS(auiTable);
+	if (!IsTable(masAt[0].uiProp))
 	{
-		//Side by side along a counter's front.
-		while ((iPut < iMost) && PutSeat(uiProp, &masAt[0], 0, 1))
+		if (uiProp == PR_BarStool)
 		{
-			iPut++;
+			//Side by side along a counter's front.
+			while ((iPut < iMost) && PutSeat(uiProp, &masAt[0], 0, 1))
+			{
+				iPut++;
+			}
+			return;
 		}
-		return;
+		puiSides = auiDesk;
+		uiSides = NUM_ROWS(auiDesk);
 	}
-	for (iSide = bAcross ? 1 : (bDesk ? 2 : 0); iSide < (bAcross ? 6 : (bDesk ? 3 : 8)); iSide += bAcross ? 4 : 1)
+	if (bAcross)
+	{
+		puiSides = auiAcross;
+		uiSides = NUM_ROWS(auiAcross);
+	}
+	for (uiSide = 0; uiSide < uiSides; uiSide++)
 	{
 		for (i = 0; (i < miAt) && (iPut < iMost); i++)
 		{
-			//A seat's back is to the side it's on, and all the sides are gone round twice.
-			iPut += PutSeat(uiProp, &masAt[i], iSide * 2 + ((((iSide & 2) != 0) && !bDesk) ? 1 : 0)) ? 1 : 0;
+			iPut += PutSeat(uiProp, &masAt[i], puiSides[uiSide]) ? 1 : 0;
 		}
 	}
 }
@@ -603,7 +645,7 @@ bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32
 	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[sPlace.uiTurn];
 	for (iGap = 0; iGap <= ((miAt > 1) ? SEAT_DRAWN_BACK : 0); iGap++)
 	{
-		for (i = iAlong; i < 5; i++)
+		for (i = iAlong; i < (int32)NUM_ROWS(aiAlong); i++)
 		{
 			sPlace.sCorner = GetInFront(&sAt, sSize, iGap, aiAlong[i]);
 			if (TryPlace(uiProp, true, &sPlace))
