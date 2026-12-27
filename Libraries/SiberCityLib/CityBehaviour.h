@@ -65,6 +65,9 @@ struct SPersonShown
 	bool			bBaby;
 	bool			bInside;	//In a sleeping pod, where nobody outside it sees them.
 	bool			bOn;		//On a seat or a bed, or in what they use, and not on the floor.
+	uint8			uiSmoke;	//EPersonSmoke.
+	bool			bHeld;		//A young child whose hand is held,
+	SInt32Vec3		sHeldFrom;	//and where whoever holds it is from them.
 };
 
 
@@ -171,6 +174,7 @@ protected:
 	CArrayTemplate<SCityQuarrel>	masQuarrels;
 	CCityLayers						mcLayers;
 	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute.
+	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
 	CArrayTemplate<uint32>			mauiBeds;		//The spot each sleeps at, the same.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
@@ -328,6 +332,21 @@ protected:
 	void				PassHeld(void);
 	void				PassTogether(void);
 	uint16				FindCompany(uint16 uiWho);
+	void				PassCustomers(void);
+	void				PassSmokes(void);
+	bool				IsWithoutCustomers(uint16 uiWho);
+	bool				IsOnGuard(uint16 uiWho);
+	bool				IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose);
+	bool				IsNearlyFedUp(uint16 uiWho);
+	uint16				GetMinutesAt(uint16 uiWho);
+	bool				IsLeaner(uint16 uiWho);
+	bool				IsSmokingNow(uint16 uiWho, uint32 uiStood);
+	void				ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
+	void				ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* puiPose, SPersonShown* psDest);
+	void				ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
+	void				ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bAtSpot, uint8* puiPose, SPersonShown* psDest);
+	void				AppendWaiting(CChars* pszDest, uint16 uiWho);
+	bool				IsHandHeld(uint16 uiWho, SInt32Vec3* psFrom);
 	void				ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest);
 	bool				IsFreeToJoin(uint16 uiWho);
 	bool				IsSameWay(uint16 uiWho, uint16 uiOther);

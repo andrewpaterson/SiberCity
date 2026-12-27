@@ -22,6 +22,19 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define OUTLINE_MOST		600				//Pixels of one.
+#define SMOKE_PAPER		0xffd8e0e0	//Red's the lowest byte.
+#define SMOKE_GLOW		0xff2060e0
+#define SMOKE_BRIGHT	0xff60b0ff
+#define SMOKE_GREY		0x00c8c0b8
+#define SMOKE_THICK		150			//Of 255, just over the cigarette.
+#define SMOKE_WISP		9			//Pixels high.
+#define SMOKE_FLICKER	8			//Ticks.
+#define SMOKE_RISE		5			//The same, to a pixel,
+#define SMOKE_SWAY		9			//and before it bends the other way.
+#define HELD_SHOULDER	3			//Pixels from the middle of a child to their shoulder,
+#define HELD_HIGH		19			//that it's above their feet,
+#define HELD_HAND		20			//and that a grown-up's hand is above theirs.
+#define HELD_LEAST		3
 
 
 struct SPersonOutline
@@ -179,7 +192,8 @@ void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* ps
 	{
 		DrawPart(psDest, psWear, PS_Pack, uiFace, gauiPersonPackFrames[uiArms], sHips, bMirror);
 	}
-	DrawPart(psDest, psWear, PS_Head, uiFace, gauiPersonHeadFrames[uiArms], AddPersonJoints(sHips, gaaasPersonHeads[psWear->uiBuild][uiFace][uiArms]), bMirror);
+	psDest->sHead = AddPersonJoints(sHips, gaaasPersonHeads[psWear->uiBuild][uiFace][uiArms]);
+	DrawPart(psDest, psWear, PS_Head, uiFace, gauiPersonHeadFrames[uiArms], psDest->sHead, bMirror);
 	if (eCarried != TH_None)
 	{
 		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaasPersonHands[psWear->uiBuild][uiFace]), bMirror);
@@ -210,6 +224,7 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	sFeet.iNear = 0;
 	sHips = gaaasPaintingJoints[psPainted->auiPaintings[PP_Legs]][uiFace][uiLegs].sHips;
 	sHead = AddPersonJoints(sHips, gaaasPaintingJoints[psPainted->auiPaintings[PP_Top]][uiFace][uiTop].sHead);
+	psDest->sHead = sHead;
 	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Legs], PP_Legs, uiFace, uiLegs, sFeet, bMirror);
 	if (psPainted->auiPaintings[PP_Pack] != PAINTING_NONE)
 	{
@@ -411,6 +426,134 @@ void CPeoplePictures::DrawOutline(SPersonPicture* psDest)
 	{
 		psDest->cColours.Set(asPixels[i].uiX, asPixels[i].uiY, PERSON_OUTLINE_COLOUR);
 		psDest->cDepths.Set(asPixels[i].uiX, asPixels[i].uiY, asPixels[i].uiDepth);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over everything of theirs, as near as where they stand, and mixed with what's there if it can be seen through.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::PutOver(SPersonPicture* psDest, int32 x, int32 y, ARGB32 sColour)
+{
+	ARGB32	sUnder;
+	ARGB32	sMixed;
+	uint32	uiThick;
+	int32	i;
+
+	if ((x >= 0) && (x < PERSON_PICTURE_WIDTH) && (y >= 0) && (y < PERSON_PICTURE_HEIGHT))
+	{
+		sUnder = psDest->cColours.Get(x, y);
+		uiThick = sColour >> 24;
+		if ((sUnder != COLOUR_CLEAR) && (uiThick != 255))
+		{
+			sMixed = 0xff000000;
+			for (i = 0; i < 24; i += 8)
+			{
+				sMixed |= ((((sColour >> i) & 0xff) * uiThick + ((sUnder >> i) & 0xff) * (255 - uiThick)) / 255) << i;
+			}
+			sColour = sMixed;
+		}
+		psDest->cColours.Set(x, y, sColour);
+		psDest->cDepths.Set(x, y, (uint16)Greater((int32)psDest->cDepths.Get(x, y), PERSON_DEPTH_MIDDLE));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A cigarette with its end alight, and a wisp of smoke that goes up from it and is gone.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawSmoke(SPersonPicture* psDest, uint8 uiSmoke, uint8 uiFacing, uint32 uiTick)
+{
+	static const int8	aaiEnds[PERSON_FACES][2] = {{6, 5}, {-7, 5}};			//Where its end is if it's at the mouth, from the head's joint,
+	static const int8	aaiHands[PERSON_FACES][2] = {{-4, -16}, {-9, -20}};		//and if it's in the hand, from the feet.
+	SInt32Vec2			sEnd;
+	uint32				uiThick;
+	int32				iFace;
+	int32				iBack;
+	int32				iUp;
+	int32				x;
+
+	iFace = ((uiFacing == CS_East) || (uiFacing == CS_South)) ? 0 : 1;
+	iBack = (iFace == 0) ? -1 : 1;
+	if (uiSmoke == SK_AtMouth)
+	{
+		sEnd.Init(PERSON_FEET_X + psDest->sHead.iX + aaiEnds[iFace][0], PERSON_FEET_Y + psDest->sHead.iY + aaiEnds[iFace][1]);
+	}
+	else
+	{
+		sEnd.Init(PERSON_FEET_X + aaiHands[iFace][0], PERSON_FEET_Y + aaiHands[iFace][1]);
+	}
+	if ((uiFacing == CS_South) || (uiFacing == CS_North))
+	{
+		sEnd.x = 2 * PERSON_FEET_X - 1 - sEnd.x;
+		iBack = -iBack;
+	}
+	PutOver(psDest, sEnd.x + iBack, sEnd.y, SMOKE_PAPER);
+	PutOver(psDest, sEnd.x, sEnd.y, ((uiSmoke == SK_AtMouth) && (uiTick / SMOKE_FLICKER % 3 != 0)) ? SMOKE_BRIGHT : SMOKE_GLOW);
+	for (iUp = 0; iUp < SMOKE_WISP; iUp++)
+	{
+		x = sEnd.x + (int32)(((uint32)iUp + uiTick / SMOKE_SWAY) / 3 & 1);
+		if ((uiTick / SMOKE_RISE + SMOKE_WISP - (uint32)iUp) % 4 != 0)
+		{
+			uiThick = (uint32)(SMOKE_THICK * (SMOKE_WISP - iUp) / SMOKE_WISP);
+			PutOver(psDest, x, sEnd.y - 2 - iUp, SMOKE_GREY | (uiThick << 24));
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A child's arm that's up to the hand of whoever they walk beside, who's sFrom pixels away.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawHeldHand(SPersonPicture* psDest, const SPersonWear* psWear, SInt32Vec2 sFrom)
+{
+	uint32	uiSkin;
+	ARGB32	sColour;
+	int32	iSide;
+	int32	iSteps;
+	int32	i;
+	int32	x;
+	int32	y;
+
+	uiSkin = GetWearColour(psWear, PS_Top, PT_Skin);
+	sColour = 0xff000000 | ((uiSkin & 0xff) << 16) | (uiSkin & 0xff00) | ((uiSkin >> 16) & 0xff);
+	iSide = (sFrom.x >= 0) ? 1 : -1;
+	iSteps = Greater(abs(sFrom.x) - HELD_SHOULDER, HELD_LEAST);
+	for (i = 0; i <= iSteps; i++)
+	{
+		x = PERSON_FEET_X + iSide * (HELD_SHOULDER + i);
+		y = PERSON_FEET_Y - HELD_HIGH + (sFrom.y + HELD_HIGH - HELD_HAND) * i / iSteps;
+		PutOver(psDest, x, y - 1, PERSON_OUTLINE_COLOUR);
+		PutOver(psDest, x, y, sColour);
+		PutOver(psDest, x, y + 1, (i == iSteps) ? sColour : PERSON_OUTLINE_COLOUR);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What isn't part of any pose: a cigarette, and a hand that's held.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePictures::DrawTouches(SPersonPicture* psDest, const SPersonShown* psShown, uint32 uiTick)
+{
+	SInt32Vec2	sFrom;
+
+	if (psShown->uiSmoke != SK_None)
+	{
+		DrawSmoke(psDest, psShown->uiSmoke, psShown->uiFacing, uiTick);
+	}
+	if (psShown->bHeld)
+	{
+		sFrom.x = (psShown->sHeldFrom.x - psShown->sHeldFrom.y) * CELL_HALF_WIDTH / (PATTERN_SIZE * WALK_UNITS);
+		sFrom.y = (psShown->sHeldFrom.x + psShown->sHeldFrom.y) * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS);
+		DrawHeldHand(psDest, psShown->psWear, sFrom);
 	}
 }
 

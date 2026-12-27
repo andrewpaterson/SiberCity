@@ -168,6 +168,10 @@ public:
 	void			SetPaceMost(uint16 uiWho, uint8 uiPaceMost);
 	int32			GetFarBack(uint16 uiWho, uint16 uiTo);
 	bool			IsHeldUp(uint16 uiWho);
+	bool			IsAtStop(uint16 uiWho);
+	bool			IsAtPlatform(uint16 uiWho);
+	bool			IsByLift(uint16 uiWho);
+	uint8			FindLook(uint16 uiWho);
 	bool			IsBehindBlocked(uint16 uiWho);
 	bool			IsOnStair(uint16 uiWho);
 	bool			GoRound(uint16 uiWho, uint16 uiBy);

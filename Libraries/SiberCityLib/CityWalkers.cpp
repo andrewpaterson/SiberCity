@@ -2471,6 +2471,46 @@ bool CCityWalkers::IsHeldUp(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What they wait at, if they've stopped.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsAtStop(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_AtStop); }
+bool CCityWalkers::IsAtPlatform(uint16 uiWho) { return IsWalking(uiWho) && IsOnPlatform(Get(uiWho)); }
+bool CCityWalkers::IsByLift(uint16 uiWho) { return IsWalking(uiWho) && (FindLift(Get(uiWho)) != NULL); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The side that what they wait for comes from, or CS_Max if they don't wait for anything.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityWalkers::FindLook(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+	SIndoorStep*	psLift;
+	SInt32Vec3		sLift;
+
+	psWalker = Get(uiWho);
+	if (IsAtStop(uiWho))
+	{
+		return (uint8)((psWalker->uiFacing + 1) & (CS_Max - 1));		//They look at the road, and what drives there keeps left.
+	}
+	psLift = FindLift(psWalker);
+	if (psLift == NULL)
+	{
+		return CS_Max;
+	}
+	sLift = GetFinePlace(psLift->sPlace, psWalker->sPlace.z);
+	if (abs(sLift.x - psWalker->sPlace.x) >= abs(sLift.y - psWalker->sPlace.y))
+	{
+		return (uint8)((sLift.x >= psWalker->sPlace.x) ? CS_East : CS_West);
+	}
+	return (uint8)((sLift.y >= psWalker->sPlace.y) ? CS_South : CS_North);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////

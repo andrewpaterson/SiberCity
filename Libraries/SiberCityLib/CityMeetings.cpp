@@ -129,6 +129,8 @@ void CCityBehaviour::PassMoods(void)
 	if (muiTicks % WAITING_TICKS == 0)
 	{
 		PassWaiting();
+		PassCustomers();
+		PassSmokes();
 	}
 }
 

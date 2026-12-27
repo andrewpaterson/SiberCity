@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonClothes.h"
 
 
+#define HELD_APART				32		//WALK_UNITS further from whoever holds a child's hand than they walk, as they're drawn.
 #define STANDERS_TICKS			8		//Between looks for those who stand about.
 #define QUEUE_APART				2		//Fine cells between one in a queue and the next.
 #define PEOPLE_CARRY			3
@@ -87,6 +88,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	masQuarrels.Init();
 	mcLayers.Init();
 	mauiUp.Init();
+	mauiCustomers.Init();
 	masLooks.Init();
 	mauiBeds.Init();
 	masHolders.Init();
@@ -128,6 +130,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masQuarrels);
 	U_Unknown(CCityLayers, mcLayers);
 	U_Unknown(CArrayTemplate<uint8>, mauiUp);
+	U_Unknown(CArrayTemplate<uint32>, mauiCustomers);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
 	U_Unknown(CArrayTemplate<uint32>, mauiBeds);
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
@@ -157,6 +160,7 @@ void CCityBehaviour::Free(void)
 	masHolders.Kill();
 	mauiBeds.Kill();
 	masLooks.Kill();
+	mauiCustomers.Kill();
 	mauiUp.Kill();
 	mcLayers.Kill();
 	masQuarrels.Kill();
@@ -202,6 +206,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	masQuarrels.Init();
 	mcLayers.Init();
 	mauiUp.Init();
+	mauiCustomers.Init();
 	mauiArrived.Init();
 	masLying.Init();
 	mauiOpen.Init();
@@ -249,6 +254,9 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mauiUp.ReInit();
 	mauiUp.AddNum(msParts.pcCity->mcRooms.NumRooms());
 	mauiUp.Zero();
+	mauiCustomers.ReInit();
+	mauiCustomers.AddNum(msParts.pcCity->mcRooms.NumRooms());
+	mauiCustomers.Zero();
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
 	mcSeatSteps.Make(NumWhos());
@@ -1123,7 +1131,8 @@ void CCityBehaviour::PassTime(uint16 uiMinutes)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's going from one building to another is found somewhere on the way.
+// Whoever stays where they are has that place first, or somebody who was there before the city was saved might be put somewhere
+// else.  Whoever's going from one building to another is found somewhere on the way.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::StartWalks(void)
@@ -1132,7 +1141,17 @@ void CCityBehaviour::StartWalks(void)
 
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		PickUpWalk(uiWho);
+		if (!IsGoing(uiWho))
+		{
+			mcStanding.Take(uiWho, GetPlace(uiWho));
+		}
+	}
+	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
+	{
+		if (IsGoing(uiWho))
+		{
+			PickUpWalk(uiWho);
+		}
 	}
 }
 
@@ -1210,6 +1229,7 @@ void CCityBehaviour::Tick(void)
 		FindStanders();
 	}
 	muiTicks++;
+	mcStanding.SetTick(muiTicks);
 	mcWalkers.Tick(&mauiArrived);
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
@@ -1506,15 +1526,19 @@ SPlace CCityBehaviour::FindInQueue(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Where they stand while they're at what they do.  Mostly that's where it's done.  Somebody who only stands about has a place of
-// their own, not where another is and not in front of what others use.
+// their own, not where another is and not in front of what others use, and some of them go over to a wall that's near.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 {
 	const STaskStep*	psStep;
 	SDoing*				psDoing;
+	SInt32Vec2			sFine;
+	SInt32Vec2			sStep;
 	SPlace				sPlace;
 	SPlace				sMine;
+	int32				iFar;
+	uint8				uiSide;
 	bool				bIdle;
 	bool				bMine;
 
@@ -1535,6 +1559,14 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	bIdle = (psStep != NULL) && ((psDoing->sWant.uiTask == PTA_SitAbout) || (psDoing->sWant.uiTask == CTA_Linger) || (psDoing->sWant.uiTask == PTA_Smoke));
 	bIdle = bIdle && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE)) && !IsAtPost(uiWho);
 	bMine = mcStanding.GetMine(uiWho, &sMine);
+	if (bMine && bIdle && IsLeaner(uiWho) && mcStanding.FindWall(uiWho, sMine, &uiSide, &iFar) && (iFar != 0))
+	{
+		sStep = GetSideStep((ECitySide)uiSide);
+		sFine = GetPlaceFine(sMine);
+		sFine.Init(sFine.x + sStep.x * iFar, sFine.y + sStep.y * iFar);
+		sMine = MakeCityPlace(sFine, GetPlaceStorey(sMine));
+		bMine = mcStanding.Take(uiWho, sMine);
+	}
 	if (bMine && (!bIdle || !mcStanding.IsFront(sMine)))
 	{
 		return sMine;
@@ -2389,12 +2421,14 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 	SCityWalker*		psWalker;
 	SRoomSpot*			psSpot;
 	SInt32Vec2			sFine;
+	SInt32Vec2			sApart;
 	SPlace				sPlace;
 	uint32				uiSpot;
 	uint32				uiItem;
 	uint8				uiPose;
 	uint8				uiLegs;
 	bool				bOn;
+	bool				bAtSpot;
 
 	psDest->psWear = GetLook(uiWho);
 	psDest->bBaby = GetCreature(uiWho)->uiAge == CAG_Baby;
@@ -2402,6 +2436,9 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psDest->bRaised = false;
 	psDest->bInside = false;
 	psDest->bOn = false;
+	psDest->uiSmoke = SK_None;
+	psDest->bHeld = false;
+	psDest->sHeldFrom.Init(0, 0, 0);
 	psDest->eCarried = TH_None;
 	uiItem = mpItems->GetFirstCarried(uiWho);
 	if (uiItem != ITEM_NONE)
@@ -2426,7 +2463,22 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 		psDest->iStorey = psWalker->iStorey;
 		psDest->bRaised = mcWalkers.IsOnRide(psWalker);
 		psDest->uiWalked = psWalker->uiWalked;
-		psDest->ePose = mcWalkers.IsStood(uiWho) ? GetPoseOf((psDest->eCarried == TH_None) ? GetArguingPose(uiWho) : (uint8)PERSON_POSE(CPO_Standing, PAR_Forward)) : GetPoseOf(uiPose);
+		psDest->bHeld = (psDest->eCarried == TH_None) && IsHandHeld(uiWho, &psDest->sHeldFrom);
+		if (psDest->bHeld)
+		{
+			//At arm's length, or whoever's nearer would cover the hands.
+			sApart.Init(psDest->sHeldFrom.x * HELD_APART / Greater(abs(psDest->sHeldFrom.x) + abs(psDest->sHeldFrom.y), 1), psDest->sHeldFrom.y * HELD_APART / Greater(abs(psDest->sHeldFrom.x) + abs(psDest->sHeldFrom.y), 1));
+			psDest->sPlace.x -= sApart.x;
+			psDest->sPlace.y -= sApart.y;
+			psDest->sHeldFrom.x += sApart.x;
+			psDest->sHeldFrom.y += sApart.y;
+		}
+		if (mcWalkers.IsStood(uiWho))
+		{
+			uiPose = (psDest->eCarried == TH_None) ? GetArguingPose(uiWho) : (uint8)PERSON_POSE(CPO_Standing, PAR_Forward);
+			ShowStopped(uiWho, &uiPose, psDest);
+		}
+		psDest->ePose = GetPoseOf(uiPose);
 		return true;
 	}
 	sPlace = GetPlace(uiWho);
@@ -2473,7 +2525,12 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 	{
 		psSpot = msParts.pcHomes->GetSpot(msParts.pcHomes->GetSpotOfOffer(mpSteps->Get(uiWho)->sWant.uiOffer));
 	}
-	psDest->uiFacing = (uint8)(((psSpot != NULL) && (psSpot->uiUse != SU_Floor)) ? psSpot->uiFacing : ((HashMix32(uiWho) + (muiNow + uiWho) / 11) & 3));
+	bAtSpot = (psSpot != NULL) && (psSpot->uiUse != SU_Floor);
+	psDest->uiFacing = bAtSpot ? psSpot->uiFacing : (uint8)(HashMix32(uiWho * 31u + (uint32)(sFine.y * 8191 + sFine.x)) & (CS_Max - 1));
+	if (!psDest->bBaby)
+	{
+		ShowStanding(uiWho, psStep, bAtSpot, &uiPose, psDest);
+	}
 	FaceThem(uiWho, &psDest->uiFacing);
 	psDest->ePose = GetPoseOf(uiPose);
 	return true;
@@ -2494,6 +2551,7 @@ bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
 	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)muiTicks, psDest->iStorey, psDest->bOn, mcWalkers.IsSeen(uiWho), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
 	{
 		psDest->ePose = GetPoseOf((uint8)PERSON_POSE(CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
+		psDest->uiSmoke = SK_None;
 		psDest->bInside = false;
 		psDest->bOn = false;
 	}
@@ -2627,6 +2685,7 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SRep
 	}
 	pszDest->Append(GetTask(psWant->uiTask)->szName);
 	pszDest->Append((IsGoing(uiWho) && mcWalkers.IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
+	AppendWaiting(pszDest, uiWho);
 	switch (psWant->sReason.uiLevel)
 	{
 	case BL_Reaction:

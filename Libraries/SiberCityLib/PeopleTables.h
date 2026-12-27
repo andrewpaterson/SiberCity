@@ -198,6 +198,15 @@ enum EPersonPose
 };
 
 
+//Where somebody's cigarette is, which is drawn over their pose.
+enum EPersonSmoke
+{
+	SK_None,
+	SK_AtMouth,
+	SK_InHand,
+};
+
+
 #define PERSON_LEG_FRAMES		29
 #define PERSON_ARM_FRAMES		25
 #define PERSON_FACES			2		//Seen from the front, and from behind.

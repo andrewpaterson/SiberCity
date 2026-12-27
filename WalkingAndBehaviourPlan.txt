@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 5
-Next: step 6, small habits while waiting
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 6
+Next: step 7, onlookers, and fear in the streets
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -220,6 +220,27 @@ the whole time, and turns to a random side every 11 seconds or so. The rest is m
 Done when: at a queue, a stop and a lift nobody stands more than 25 seconds without moving, no three side by side do
 the same thing at once, and nobody turns more often than item 6 says. Queues move as fast as before, and nobody who
 leans blocks a door or an aisle. You watch all three.
+
+Built 2026-12-27:
+- Which habit and when comes from who they are and the time (StandingHabits.cpp).  Everybody who waits does one every
+  16 seconds, of 2 to 5 seconds, with 8 to 17 seconds of standing between them.  Whoever's nearly out of patience does
+  a second one after 3 seconds, and clicking on them says so.
+- A look to the side is towards where the bus comes from, or to the lift.  The random turning has gone.
+- Teenagers, the tired and 1 in 4 of the rest lean, if there's a wall within 6 fine cells of where they stand about.
+  They really go over there, so nobody else takes the place.  Those in a queue keep their place and don't lean.
+- Those who smoke anyway (35 in 100) do it at a stop too, when it's time for one.  35 seconds of it counts as the smoke
+  that they'd have had later.  The cigarette's end glows and has a wisp of smoke, for those who smoke at home as well.
+- Guards and police, and whoever has their hands full, only shift their feet and look round.  Whoever's behind a
+  counter with nobody to serve has their hands down and does the same things as everybody else.
+- A child under 9 holds the hand of the grown-up whom they walk beside, drawn over the poses.  They're drawn half a fine
+  cell further off, or the grown-up would cover the hands.
+- Not done: "no three alike" isn't enforced, it's only unlikely.  In the test's hour it never happened.
+Measured in a small city of 2,000: nobody who waited stood for 25 seconds without moving, or looked round twice in 8
+seconds.  4 lean, 5 smoke and 6 hold a hand at a time in the morning.  Attendance is as it was.  Working out everybody's
+pose in the whole city takes 0.5 to 1.3 ms, where it took 0.2 to 0.5.
+Also put right: somebody who stood still could be put somewhere else when a saved city was loaded, as nobody had a place
+yet (found by the graphics session).
+TestCityHabits checks it.
 
 Step 7: onlookers, and fear in the streets (Part 4)
 ---------------------------------------------------

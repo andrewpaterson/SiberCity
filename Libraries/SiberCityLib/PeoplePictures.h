@@ -47,6 +47,7 @@ struct SPersonPicture
 {
 	CColourPicture	cColours;
 	CDepthPicture	cDepths;
+	SPersonJoint	sHead;		//From their feet, before it's mirrored.
 };
 
 
@@ -72,6 +73,7 @@ public:
 	void				Restart(void);
 	SPersonPicture*		Draw(const SPersonWear* psWear, EPersonPose ePose, uint8 uiFacing, uint32 uiFrame, EPersonThing eCarried = TH_None);
 	SPersonPicture*		DrawThing(EPersonThing eThing, uint8 uiFacing);
+	void				DrawTouches(SPersonPicture* psDest, const SPersonShown* psShown, uint32 uiTick);
 	const char*			GetProblems(void);
 	const char*			GetThingProblems(void);
 	const char*			GetPaintingProblems(void);
@@ -84,6 +86,9 @@ protected:
 	void				DrawPaintedPart(SPersonPicture* psDest, const SPersonWear* psWear, uint8 uiPainting, EPaintingPart ePart, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);
 	void				DrawPart(SPersonPicture* psDest, const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiFace, uint8 uiFrame, SPersonJoint sJoint, bool bMirror);
 	void				DrawOutline(SPersonPicture* psDest);
+	void				DrawSmoke(SPersonPicture* psDest, uint8 uiSmoke, uint8 uiFacing, uint32 uiTick);
+	void				DrawHeldHand(SPersonPicture* psDest, const SPersonWear* psWear, SInt32Vec2 sFrom);
+	void				PutOver(SPersonPicture* psDest, int32 x, int32 y, ARGB32 sColour);
 };
 
 

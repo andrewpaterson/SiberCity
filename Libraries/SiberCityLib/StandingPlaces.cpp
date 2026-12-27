@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandingPlaces.h"
 
 
+#define WALL_FAR			6		//Fine cells that somebody goes over to a wall for at most,
+#define WALL_THICK			3		//and that are past the last of the floor before what's behind it, or more.
 #define STAND_APART			2		//Fine cells between one who stands and the next,
 #define STAND_FAR			14		//and how far from where they are they'd go for a place.
 #define STAND_FROM_DOOR		5		//Nobody stands as near as this to a street door, on the pavement before it,
@@ -46,6 +48,9 @@ void CStandingPlaces::Init(void)
 	mcFronts.Init();
 	masMine.Init();
 	mabMine.Init();
+	mauiSince.Init();
+	muiTick = 0;
+	masBy.Init();
 }
 
 
@@ -56,6 +61,8 @@ void CStandingPlaces::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CStandingPlaces::Kill(void)
 {
+	masBy.Kill();
+	mauiSince.Kill();
 	mabMine.Kill();
 	masMine.Kill();
 	mcFronts.Kill();
@@ -70,10 +77,11 @@ void CStandingPlaces::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CStandingPlaces::Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths* pcPaths, CCityTraffic* pcTraffic, size uiPeople)
 {
-	SPlace	sNone;
-	uint32	uiSpot;
-	size	ui;
-	bool	bNone;
+	SStandingBy	sBy;
+	SPlace		sNone;
+	uint32		uiSpot;
+	size		ui;
+	bool		bNone;
 
 	mpcHomes = pcHomes;
 	mpcWays = pcWays;
@@ -83,6 +91,9 @@ void CStandingPlaces::Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths*
 	mcFronts.ReInit();
 	masMine.ReInit();
 	mabMine.ReInit();
+	mauiSince.ReInit();
+	muiTick = 0;
+	masBy.ReInit();
 	for (uiSpot = 0; uiSpot < pcHomes->NumSpots(); uiSpot++)
 	{
 		if (pcHomes->GetSpot(uiSpot)->uiUse != SU_Floor)
@@ -92,10 +103,17 @@ void CStandingPlaces::Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths*
 	}
 	sNone.Init(0, 0);
 	bNone = false;
+	sBy.sPlace = sNone;
+	sBy.uiWall = CS_Max;
+	sBy.uiFar = 0;
+	sBy.uiFloor = 0;
+	sBy.bKnown = false;
 	for (ui = 0; ui < uiPeople; ui++)
 	{
 		masMine.Add(&sNone);
 		mabMine.Add(&bNone);
+		mauiSince.Add(&muiTick);
+		masBy.Add(&sBy);
 	}
 }
 
@@ -122,8 +140,18 @@ bool CStandingPlaces::Take(uint16 uiWho, SPlace sPlace)
 	mcWhos.Put(&sPlace, &uiWho);
 	*masMine.Get(uiWho) = sPlace;
 	*mabMine.Get(uiWho) = true;
+	*mauiSince.Get(uiWho) = muiTick;
 	return true;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long they've stood where they do, in ticks: 0 if the place isn't theirs.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStandingPlaces::SetTick(uint32 uiTick) { muiTick = uiTick; }
+uint32 CStandingPlaces::GetStood(uint16 uiWho) { return *mabMine.Get(uiWho) ? muiTick - *mauiSince.Get(uiWho) : 0; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -230,13 +258,24 @@ bool CStandingPlaces::IsFreeOfOthers(uint16 uiWho, SPlace sPlace)
 //////////////////////////////////////////////////////////////////////////
 bool CStandingPlaces::IsClear(uint16 uiWho, SPlace sPlace, uint16 uiRoom)
 {
+	return IsFreeOfOthers(uiWho, sPlace) && IsOutOfTheWay(sPlace, uiRoom);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's floor of that room that nobody uses anything from, and clear of its doors.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStandingPlaces::IsOutOfTheWay(SPlace sPlace, uint16 uiRoom)
+{
 	SInt32Vec2	sFine;
 	SInt32Vec2	sStep;
 	SPlace		sBeside;
 	uint16		uiBeside;
 	int32		iSide;
 
-	if ((mpcWays->GetRoomAt(sPlace) != uiRoom) || IsFront(sPlace) || !IsFreeOfOthers(uiWho, sPlace) || !CanStand(sPlace))
+	if ((mpcWays->GetRoomAt(sPlace) != uiRoom) || IsFront(sPlace) || !CanStand(sPlace))
 	{
 		return false;
 	}
@@ -331,5 +370,130 @@ bool CStandingPlaces::FindFree(uint16 uiWho, SPlace sNear, SPlace* psDest)
 		}
 	}
 	return iBest != INT32_MAX;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a wall there on that side, or floor.  Something that stands in the room isn't a wall.
+//
+//////////////////////////////////////////////////////////////////////////
+void CStandingPlaces::LookToSide(SPlace sPlace, uint8 uiSide, SStandingBy* psDest)
+{
+	SInt32Vec2	sFine;
+	SInt32Vec2	sStep;
+	SPlace		sBeyond;
+	int32		iStorey;
+	int32		iFar;
+
+	sFine = GetPlaceFine(sPlace);
+	iStorey = GetPlaceStorey(sPlace);
+	sStep = GetSideStep((ECitySide)uiSide);
+	for (iFar = 0; (iFar <= WALL_FAR) && CanStand(MakeCityPlace(SInt32Vec2(sFine.x + sStep.x * (iFar + 1), sFine.y + sStep.y * (iFar + 1)), iStorey)); iFar++)
+	{
+	}
+	psDest->uiFloor = (uint8)(psDest->uiFloor | ((iFar > 0) ? (1 << uiSide) : 0));
+	if ((iFar > WALL_FAR) || ((psDest->uiWall != CS_Max) && (iFar >= psDest->uiFar)))
+	{
+		return;
+	}
+	sBeyond = MakeCityPlace(SInt32Vec2(sFine.x + sStep.x * (iFar + WALL_THICK), sFine.y + sStep.y * (iFar + WALL_THICK)), iStorey);
+	if (mpcWays->GetRoomAt(sBeyond) != mpcWays->GetRoomAt(sPlace))
+	{
+		psDest->uiWall = uiSide;
+		psDest->uiFar = (uint8)iFar;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Walls don't move, so it's only looked for where they stand somewhere else than the last time.
+//
+//////////////////////////////////////////////////////////////////////////
+SStandingBy* CStandingPlaces::GetBy(uint16 uiWho, SPlace sPlace)
+{
+	SStandingBy*	psBy;
+	SInt32Vec2		sFine;
+	uint8			uiSide;
+
+	psBy = masBy.Get(uiWho);
+	if (psBy->bKnown && psBy->sPlace.Is(sPlace))
+	{
+		return psBy;
+	}
+	psBy->sPlace = sPlace;
+	psBy->uiWall = CS_Max;
+	psBy->uiFar = 0;
+	psBy->uiFloor = 0;
+	psBy->bKnown = true;
+	sFine = GetPlaceFine(sPlace);
+	if ((GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE) || (sFine.x < WALL_FAR + WALL_THICK) || (sFine.y < WALL_FAR + WALL_THICK))
+	{
+		return psBy;
+	}
+	for (uiSide = 0; uiSide < CS_Max; uiSide++)
+	{
+		LookToSide(sPlace, uiSide, psBy);
+	}
+	psBy->uiWall = ((psBy->uiFar == 0) || IsOutOfTheWay(GetBeforeWall(psBy), mpcWays->GetRoomAt(sPlace))) ? psBy->uiWall : (uint8)CS_Max;
+	return psBy;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The last of the floor before the wall that's near.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace CStandingPlaces::GetBeforeWall(SStandingBy* psBy)
+{
+	SInt32Vec2	sFine;
+	SInt32Vec2	sStep;
+
+	sFine = GetPlaceFine(psBy->sPlace);
+	sStep = GetSideStep((ECitySide)psBy->uiWall);
+	return MakeCityPlace(SInt32Vec2(sFine.x + sStep.x * psBy->uiFar, sFine.y + sStep.y * psBy->uiFar), GetPlaceStorey(psBy->sPlace));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The side of the nearest wall that they can get to in a step or two without being in anybody's way, and how many fine cells it
+// is to the one before it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStandingPlaces::FindWall(uint16 uiWho, SPlace sPlace, uint8* puiSide, int32* piFar)
+{
+	SStandingBy*	psBy;
+
+	psBy = GetBy(uiWho, sPlace);
+	if (psBy->uiWall == CS_Max)
+	{
+		return false;
+	}
+	*puiSide = psBy->uiWall;
+	*piFar = psBy->uiFar;
+	return (psBy->uiFar == 0) || IsFreeOfOthers(uiWho, GetBeforeWall(psBy));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they could be a step to that side for a moment.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStandingPlaces::CanStep(uint16 uiWho, SPlace sPlace, uint8 uiSide)
+{
+	SInt32Vec2	sFine;
+	SInt32Vec2	sStep;
+
+	if ((GetBy(uiWho, sPlace)->uiFloor & (1 << uiSide)) == 0)
+	{
+		return false;
+	}
+	sFine = GetPlaceFine(sPlace);
+	sStep = GetSideStep((ECitySide)uiSide);
+	return IsFreeOfOthers(uiWho, MakeCityPlace(SInt32Vec2(sFine.x + sStep.x, sFine.y + sStep.y), GetPlaceStorey(sPlace)));
 }
 

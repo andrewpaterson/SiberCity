@@ -59,6 +59,7 @@
     <ClCompile Include="CitySights.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
     <ClCompile Include="CityTogether.cpp" />
+    <ClCompile Include="CityWaiting.cpp" />
     <ClCompile Include="CityTraffic.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
     <ClCompile Include="CityPassing.cpp" />
@@ -76,6 +77,7 @@
     <ClCompile Include="IndoorWays.cpp" />
     <ClCompile Include="DoorTurns.cpp" />
     <ClCompile Include="SeatSteps.cpp" />
+    <ClCompile Include="StandingHabits.cpp" />
     <ClCompile Include="StandingPlaces.cpp" />
     <ClCompile Include="LevelGauge.cpp" />
     <ClCompile Include="LineBuilder.cpp" />
@@ -175,6 +177,7 @@
     <ClInclude Include="IndoorWays.h" />
     <ClInclude Include="DoorTurns.h" />
     <ClInclude Include="SeatSteps.h" />
+    <ClInclude Include="StandingHabits.h" />
     <ClInclude Include="StandingPlaces.h" />
     <ClInclude Include="LevelGauge.h" />
     <ClInclude Include="LineBuilder.h" />
