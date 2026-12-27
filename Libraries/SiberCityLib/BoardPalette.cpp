@@ -39,6 +39,7 @@ struct SPaletteWanted
 	SEyeColour	sEye;
 	ARGB32		sColour;
 	int64		iPixels;
+	int64		iWeight;		//The more there is of it the more, but not by as much.
 	int64		iOff;			//How far it is from the nearest chosen.
 };
 
@@ -171,6 +172,7 @@ void CPaletteChooser::Choose(SBoardPalette* psDest)
 		{
 			sWanted.sColour = masColours.Get(ui)->sColour;
 			sWanted.iPixels = masColours.Get(ui)->iPixels;
+			sWanted.iWeight = GetCubeRoot(sWanted.iPixels);
 			sWanted.iOff = 0;
 			GetEyeColour(sWanted.sColour, &sWanted.sEye);
 			asWanted.Add(&sWanted);
@@ -184,7 +186,7 @@ void CPaletteChooser::Choose(SBoardPalette* psDest)
 		for (ui = 0; ui < asWanted.NumElements(); ui++)
 		{
 			psWanted = asWanted.Get(ui);
-			iOff = (i == 0) ? psWanted->iPixels : psWanted->iOff * GetCubeRoot(psWanted->iPixels);
+			iOff = (i == 0) ? psWanted->iPixels : psWanted->iOff * psWanted->iWeight;
 			if (iOff > iWorst)
 			{
 				iWorst = iOff;

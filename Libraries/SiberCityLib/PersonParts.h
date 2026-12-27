@@ -69,7 +69,7 @@ public:
 	const char*		GetProblems(void);
 
 protected:
-	bool			LoadSheet(CColourPicture* pcSheet, const char* szDirectory, const SPersonSlot* psSlot, uint8 uiStyle);
+	bool			LoadSheet(CColourPicture* pcSheet, const char* szDirectory, EPersonSlot eSlot, uint8 uiStyle);
 	void			AddPart(CColourPicture* pcSheet, EPersonSlot eSlot, int32 iRow, int32 iFrame);
 	void			AddPlainPart(EPersonSlot eSlot);
 };

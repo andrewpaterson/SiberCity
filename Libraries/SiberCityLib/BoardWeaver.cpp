@@ -183,7 +183,7 @@ void CBoardWeaver::Init(const SBoardPalette* psPalette)
 		aaiLight[i][0] = GetLight(Get8BitRedColour(sColour));
 		aaiLight[i][1] = GetLight(Get8BitGreenColour(sColour));
 		aaiLight[i][2] = GetLight(Get8BitBlueColour(sColour));
-		GetEyeColour(sColour, &masBoard[i]);
+		GetEyeColour(aaiLight[i][0], aaiLight[i][1], aaiLight[i][2], &masBoard[i]);
 	}
 
 	masChoices.Init();

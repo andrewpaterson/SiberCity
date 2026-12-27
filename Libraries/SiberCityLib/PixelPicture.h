@@ -164,13 +164,15 @@ void CPixelPicture<M, CLEAR>::Fill(M tPixel)
 template<class M, uint32 CLEAR>
 void CPixelPicture<M, CLEAR>::Recolour(M tPixel)
 {
+	M*		ptPixels;
 	size	ui;
 
+	ptPixels = maPixels.GetData();
 	for (ui = 0; ui < maPixels.NumElements(); ui++)
 	{
-		if (*maPixels.Get(ui) != CLEAR)
+		if (ptPixels[ui] != CLEAR)
 		{
-			*maPixels.Get(ui) = tPixel;
+			ptPixels[ui] = tPixel;
 		}
 	}
 }
@@ -245,13 +247,15 @@ void CPixelPicture<M, CLEAR>::Draw(CPixelPicture<M, CLEAR>* pcSource, CInt32Rect
 template<class M, uint32 CLEAR>
 size CPixelPicture<M, CLEAR>::NumDrawn(void)
 {
+	M*		ptPixels;
 	size	uiDrawn;
 	size	ui;
 
+	ptPixels = maPixels.GetData();
 	uiDrawn = 0;
 	for (ui = 0; ui < maPixels.NumElements(); ui++)
 	{
-		uiDrawn += (*maPixels.Get(ui) != CLEAR) ? 1 : 0;
+		uiDrawn += (ptPixels[ui] != CLEAR) ? 1 : 0;
 	}
 	return uiDrawn;
 }

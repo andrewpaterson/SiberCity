@@ -587,7 +587,6 @@ void CPropPictures::LoadDriven(size uiThing)
 			sMiddle.Init(sMiddle.x + sSheet.asCorners[iTurn].x, sMiddle.y + sSheet.asCorners[iTurn].y);
 			GetSheetBox(&cBox, uiTurn * VEHICLE_HEADINGS_A_SIDE, VEHICLE_SHEET_ACROSS, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX);
 			cSheet.Draw(&cDriven, &cBox, sMiddle.x - VEHICLE_WHOLE_BOX_X, sMiddle.y - VEHICLE_WHOLE_BOX_Y);
-
 		}
 		CutSheet(&cSheet, &sSheet, uiThing);
 		cSheet.Kill();

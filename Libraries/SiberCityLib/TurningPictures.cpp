@@ -62,9 +62,11 @@ void CTurningPictures::Init(const char* szDirectory)
 		}
 		for (i = 0; i < TURNING_FRAMES; i++)
 		{
-			maacFrames[iThing][i].Init(TURNING_BOX, TURNING_BOX);
+			maacFrames[iThing][i].Init();
 			if (mabLoaded[iThing])
 			{
+				maacFrames[iThing][i].Kill();
+				maacFrames[iThing][i].Init(TURNING_BOX, TURNING_BOX);
 				GetSheetBox(&cBox, i, TURNING_ACROSS, TURNING_BOX, TURNING_BOX);
 				maacFrames[iThing][i].Draw(&cSheet, &cBox, 0, 0);
 			}
