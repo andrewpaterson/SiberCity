@@ -453,12 +453,12 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 		sNear = GetOnThing(sCorner, sSize, uiTurn, iAlong, (sSpot.uiUse == SU_Lie) ? 0 : ((sSpot.uiUse == SU_Behind) ? -6 : iDeep * 4 + 6), 0);
 		if (!mcFloor.FindStand(GetWalkFine(sNear), &sStand, true))
 		{
-			return;
+			continue;	//The others may still do.
 		}
 		iFar = abs(sNear.x / WALK_UNITS - sStand.x) + abs(sNear.y / WALK_UNITS - sStand.y);
 		if (((sSpot.uiUse == SU_Sit) && (psKind->uiOut != 0) && (sSpot.uiAt == PAT_Seat) && (iFar > SEAT_LEG_ROOM)) || (bWork && (iFar > WORK_REACH)))
 		{
-			return;
+			continue;	//The others may still do.
 		}
 		sSpot.uiPlace = (uint8)i;
 		sSpot.sPlace = MakeCityPlace(sStand, mpcRooms->GetRoom(muiRoom)->uiStorey);
