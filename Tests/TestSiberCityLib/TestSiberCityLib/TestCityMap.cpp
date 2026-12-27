@@ -26,12 +26,10 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityPlanner.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_MAP_FOLDER		"Output" _FS_ "CityMap"
-
-
-void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -52,7 +50,7 @@ void TestCityMapPictures(void)
 	int32			x;
 	int32			y;
 
-	MakeTestCity(&cLayout, 1);
+	PlanTestCity(&cLayout, 1);
 	pImage = DrawCityMap(&cLayout, CMC_District, 2, LT_Transient);
 	AssertInt(CITY_CELLS_IN_KILOMETRE * 2, pImage->GetWidth());
 	AssertInt(CITY_CELLS_IN_KILOMETRE * 2, pImage->GetHeight());
@@ -93,7 +91,7 @@ void TestCityMapKeys(void)
 	size						ui;
 	size						uiOther;
 
-	MakeTestCity(&cLayout, 1);
+	PlanTestCity(&cLayout, 1);
 	for (iColours = 0; iColours < CMC_Max; iColours++)
 	{
 		asKeys.Init();
@@ -176,7 +174,7 @@ void TestCityMapLandmarks(void)
 	int32						x;
 	int32						y;
 
-	MakeTestCity(&cLayout, 1);
+	PlanTestCity(&cLayout, 1);
 	memset(aiFound, 0, sizeof(aiFound));
 	iWrong = 0;
 	for (y = 0; y < cLayout.GetDepth(); y++)
@@ -257,7 +255,7 @@ void TestCityMapSheet(void)
 	psPixels = (ARGB32*)pImage->GetData();
 	for (iSeed = 0; iSeed < 12; iSeed++)
 	{
-		MakeTestCity(&cLayout, (uint32)iSeed);
+		PlanTestCity(&cLayout, (uint32)iSeed);
 		for (y = 0; y < iSize; y++)
 		{
 			for (x = 0; x < iSize; x++)

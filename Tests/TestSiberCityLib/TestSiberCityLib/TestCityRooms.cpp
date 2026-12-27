@@ -22,9 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/BuildingBuilder.h"
 #include "SiberCityLib/StreetBuilder.h"
 #include "TestLib/Assert.h"
-
-
-void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
+#include "TestCityHelpers.h"
 
 
 #define WALK_STOREYS	48
@@ -218,10 +216,7 @@ static int32 CountUnreached(CCityLayout* pcLayout, CBuildingBuilder* pcBuilder, 
 //////////////////////////////////////////////////////////////////////////
 static void TestCityRoomsOfCity(uint32 uiSeed)
 {
-	CCityLayout			cLayout;
-	CCityGrid			cGrid;
-	CPatternTable		cTable;
-	CStreetBuilder		cStreets;
+	STestGround			sGround;
 	CBuildingBuilder	cBuilder;
 	CCityRooms			cRooms;
 	SCityHome*			psHome;
@@ -238,21 +233,19 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 	int32				iTiny;
 	int32				i;
 
-	MakeTestCity(&cLayout, uiSeed);
-	cTable.Init();
-	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
-	cStreets.Init(&cLayout, &cGrid);
-	cStreets.Build();
-	cRooms.Init(&cLayout);
-	cBuilder.Init(&cLayout, &cGrid, NULL, &cRooms);
+	PlanTestCity(&sGround.cLayout, uiSeed);
+	InitTestGround(&sGround);
+	sGround.cStreets.Build();
+	cRooms.Init(&sGround.cLayout);
+	cBuilder.Init(&sGround.cLayout, &sGround.cGrid, NULL, &cRooms);
 	AssertSize(0, cBuilder.NumRoomsCutOff());
 
 	iUnreached = 0;
-	for (ui = 0; ui < cLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < sGround.cLayout.GetLots()->NumElements(); ui++)
 	{
 		if (cRooms.GetLot(ui)->uiFirstCell != UINT32_MAX)
 		{
-			iUnreached += CountUnreached(&cLayout, &cBuilder, &cRooms, ui);
+			iUnreached += CountUnreached(&sGround.cLayout, &cBuilder, &cRooms, ui);
 		}
 	}
 	AssertInt(0, iUnreached);
@@ -328,10 +321,7 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 
 	cBuilder.Kill();
 	cRooms.Kill();
-	cStreets.Kill();
-	cGrid.Kill();
-	cTable.Kill();
-	cLayout.Kill();
+	KillTestGround(&sGround);
 }
 
 

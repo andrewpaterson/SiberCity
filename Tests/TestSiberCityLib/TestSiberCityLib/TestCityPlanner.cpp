@@ -21,24 +21,10 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include <string.h>
 #include "SiberCityLib/CityPlanner.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_PLANNER_SEEDS	12
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed)
-{
-	CCityPlanner	cPlanner;
-
-	pcLayout->Init(CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE);
-	cPlanner.Init(pcLayout, uiSeed);
-	cPlanner.Plan();
-	cPlanner.Kill();
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -104,9 +90,9 @@ void TestCityPlannerSameSeed(void)
 	CCityLayout		cOther;
 	size			uiSize;
 
-	MakeTestCity(&cFirst, 3);
-	MakeTestCity(&cSecond, 3);
-	MakeTestCity(&cOther, 4);
+	PlanTestCity(&cFirst, 3);
+	PlanTestCity(&cSecond, 3);
+	PlanTestCity(&cOther, 4);
 
 	uiSize = (size)cFirst.GetWidth() * cFirst.GetDepth() * sizeof(SLayoutCell);
 	AssertInt(0, memcmp(cFirst.GetCell(0, 0), cSecond.GetCell(0, 0), uiSize));
@@ -140,7 +126,7 @@ void TestCityPlannerRoads(void)
 	InitCityLimits(&sLimits);
 	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
 	{
-		MakeTestCity(&cLayout, uiSeed);
+		PlanTestCity(&cLayout, uiSeed);
 		for (ui = 0; ui < cLayout.GetBlocks()->NumElements(); ui++)
 		{
 			psBlock = cLayout.GetBlocks()->Get(ui);
@@ -195,7 +181,7 @@ void TestCityPlannerStreetsMeetInLine(void)
 	iOverlapping = 0;
 	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
 	{
-		MakeTestCity(&cLayout, uiSeed);
+		PlanTestCity(&cLayout, uiSeed);
 		for (ui = 0; ui < cLayout.GetRoads()->NumElements(); ui++)
 		{
 			for (uj = 0; uj < cLayout.GetRoads()->NumElements(); uj++)
@@ -246,7 +232,7 @@ void TestCityPlannerLots(void)
 
 	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
 	{
-		MakeTestCity(&cLayout, uiSeed);
+		PlanTestCity(&cLayout, uiSeed);
 		iWithout = 0;
 		iSmall = 0;
 		iUncovered = 0;
@@ -303,7 +289,7 @@ void TestCityPlannerDistricts(void)
 	iSeen = 0;
 	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
 	{
-		MakeTestCity(&cLayout, uiSeed);
+		PlanTestCity(&cLayout, uiSeed);
 		memset(aiDistricts, 0, sizeof(aiDistricts));
 		memset(aiUses, 0, sizeof(aiUses));
 		for (ui = 0; ui < cLayout.GetDistricts()->NumElements(); ui++)

@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PersonReport.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TROUBLE_THEFTS		40
@@ -355,11 +356,8 @@ static void TestCitySights(CCityMaker* pcMaker)
 
 
 /** The same way at a run takes about half as long. **/
-static void TestCityRunning(CCityMaker* pcMaker)
+static void TestCityRunning(STestCity* psCity)
 {
-	CFootPaths		cPaths;
-	CIndoorWays		cWays;
-	CCityRoutes		cRoutes;
 	CCityWalkers	cWalkers;
 	SCityLot*		psLot;
 	SPlace			sFrom;
@@ -369,20 +367,14 @@ static void TestCityRunning(CCityMaker* pcMaker)
 	int32			iFound;
 	int32			i;
 
-	cPaths.Init();
-	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
-	cWays.Init();
-	cWays.Make(&pcMaker->mcGrid, &pcMaker->mcRooms, &cPaths);
-	cRoutes.Init();
-	cRoutes.Make(&pcMaker->mcGrid, &pcMaker->mcRooms, &cPaths, &cWays);
 	cWalkers.Init();
-	cWalkers.Make(&cPaths, &cWays, &cRoutes, NULL, 1, 1);
+	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, NULL, 1, 1);
 
 	iFound = 0;
-	for (ui = 0; (ui < pcMaker->mcRecords.NumLots()) && (iFound < 2); ui++)
+	for (ui = 0; (ui < psCity->cMaker.mcRecords.NumLots()) && (iFound < 2); ui++)
 	{
-		psLot = pcMaker->mcRecords.GetLot(ui);
-		if (cPaths.IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
+		psLot = psCity->cMaker.mcRecords.GetLot(ui);
+		if (psCity->cPaths.IsWalkable(psLot->uiDoorX, psLot->uiDoorY))
 		{
 			sFrom = (iFound == 0) ? MakeCityPlace(SInt32Vec2(psLot->uiDoorX * PATTERN_SIZE + 4, psLot->uiDoorY * PATTERN_SIZE + 4), 0) : sFrom;
 			sTo = MakeCityPlace(SInt32Vec2(psLot->uiDoorX * PATTERN_SIZE + 4, psLot->uiDoorY * PATTERN_SIZE + 4), 0);
@@ -407,9 +399,6 @@ static void TestCityRunning(CCityMaker* pcMaker)
 	AssertTrue((aiTicks[1] * 2 <= aiTicks[0] + 4) && (aiTicks[1] * 5 >= aiTicks[0] * 2));
 
 	cWalkers.Kill();
-	cRoutes.Kill();
-	cWays.Kill();
-	cPaths.Kill();
 }
 
 
@@ -420,19 +409,18 @@ static void TestCityRunning(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityTrouble(void)
 {
-	CCityMaker	cMaker;
+	STestCity	sCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
+	InitTestCity(&sCity, 2, 192, 160);
 
-	TestCityRunning(&cMaker);
-	TestCityThefts(&cMaker);
-	TestCitySights(&cMaker);
+	TestCityRunning(&sCity);
+	TestCityThefts(&sCity.cMaker);
+	TestCitySights(&sCity.cMaker);
 
-	cMaker.Kill();
+	KillTestCity(&sCity);
 	ObjectsKill(false);
 	TestStatistics();
 }

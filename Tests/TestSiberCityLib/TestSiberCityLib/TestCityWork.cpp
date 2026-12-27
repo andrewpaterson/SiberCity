@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PersonReport.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -380,31 +381,18 @@ static void TestCityAtWork(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityWork(void)
 {
-	CCityMaker	cMaker;
-	CFootPaths	cPaths;
-	CIndoorWays	cWays;
-	CCityHomes	cHomes;
+	STestCity	sCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
-	cWays.Init();
-	cWays.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths);
-	cHomes.Init();
-	cHomes.Make(&cMaker, &cWays, &cPaths);
+	InitTestCity(&sCity, 2, 192, 160);
 
 	TestWorkTables();
-	TestWorkplaces(&cHomes, &cWays, &cMaker.mcRooms);
-	TestCityAtWork(&cMaker);
+	TestWorkplaces(&sCity.cHomes, &sCity.cWays, &sCity.cMaker.mcRooms);
+	TestCityAtWork(&sCity.cMaker);
 
-	cHomes.Kill();
-	cWays.Kill();
-	cPaths.Kill();
-	cMaker.Kill();
+	KillTestCity(&sCity);
 	ObjectsKill(false);
 	TestStatistics();
 }

@@ -28,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityWalkers.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_WIDTH			128
@@ -42,12 +43,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define STRAIGHT_OFF		2		//WALK_UNITS: what's lost by working in whole ones.
 
 
-struct STestPassing
+struct STestPassing : public STestCity
 {
-	CCityMaker		cMaker;
-	CFootPaths		cPaths;
-	CIndoorWays		cWays;
-	CCityRoutes		cRoutes;
 	CCityWalkers	cWalkers;
 };
 
@@ -509,14 +506,7 @@ void TestCityPassing(void)
 	BeginTests();
 	ObjectsInit();
 	psCity = new STestPassing;
-	psCity->cMaker.Init();
-	psCity->cMaker.Make(4, TEST_WIDTH, TEST_DEPTH);
-	psCity->cPaths.Init();
-	psCity->cPaths.Make(&psCity->cMaker.mcLayout, &psCity->cMaker.mcGrid);
-	psCity->cWays.Init();
-	psCity->cWays.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths);
-	psCity->cRoutes.Init();
-	psCity->cRoutes.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths, &psCity->cWays);
+	InitTestCity(psCity, 4, TEST_WIDTH, TEST_DEPTH);
 	psCity->cWalkers.Init();
 
 	TestStraightLines(psCity);
@@ -527,10 +517,7 @@ void TestCityPassing(void)
 	TestCityMeetings(&psCity->cMaker);
 
 	psCity->cWalkers.Kill();
-	psCity->cRoutes.Kill();
-	psCity->cWays.Kill();
-	psCity->cPaths.Kill();
-	psCity->cMaker.Kill();
+	KillTestCity(psCity);
 	delete psCity;
 	ObjectsKill(false);
 	TestStatistics();

@@ -25,14 +25,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_PROP_PICTURES	"Output" _FS_ "PropPictures"
-
-
-void	FillTestGround(CCityGrid* pcGrid, CPatternTable* pcPatterns);
-void	DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, uint16 uiBehind);
-int32	CountDifferentPixels(Ptr<CImage> pImage, CBoardPicture* pcExpected);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -264,7 +260,7 @@ void TestPropsDrawn(void)
 
 	cPatterns.Init();
 	cGrid.Init(192, 64, &cPatterns);
-	FillTestGround(&cGrid, &cPatterns);
+	FillTestGround(&cGrid);
 	cList.Init();
 	cList.Gather(&cGrid);
 	cStore.Init(&cGrid, &cList, NULL);

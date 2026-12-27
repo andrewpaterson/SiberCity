@@ -29,6 +29,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_TRAFFIC_TICKS	3000
@@ -36,64 +37,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_TRAFFIC_LONGEST	(3 * 820)	//Ticks that a vehicle may stand still: three rounds of the lights, where the road's full.
 #define TEST_ANOTHER_ROAD	(12 * WALK_UNITS)	//As far over a road is another, on a bridge.
 #define TEST_TRAFFIC_PICTURES	"Output" _FS_ "Traffic"
-
-
-void	KeepColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiDest);
-int32	CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore);
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether a place is on the road that a vehicle covers, its nose and tail
-// a little short of the room it takes.
-//
-//////////////////////////////////////////////////////////////////////////
-bool IsUnderVehicle(SCityVehicle* psVehicle, int32 x, int32 y, int32 iWider)
-{
-	float	fAngle;
-	float	fForward;
-	float	fAside;
-	float	fX;
-	float	fY;
-
-	fAngle = (float)psVehicle->uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS;
-	fX = (float)(x - psVehicle->sPlace.x);
-	fY = (float)(y - psVehicle->sPlace.y);
-	fForward = fX * sinf(fAngle) - fY * cosf(fAngle);
-	fAside = fX * cosf(fAngle) + fY * sinf(fAngle);
-	return (fabsf(fForward) < (float)(TRAFFIC_CELL * 9 / 10 + iWider)) && (fabsf(fAside) < (float)(TRAFFIC_CELL / 2 + iWider));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether two cover any of the same road: a corner, a side's middle or the
-// middle of one is under the other.
-//
-//////////////////////////////////////////////////////////////////////////
-bool DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond)
-{
-	float	fAngle;
-	int32	iForward;
-	int32	iAside;
-	int32	x;
-	int32	y;
-
-	fAngle = (float)psFirst->uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS;
-	for (iForward = -1; iForward <= 1; iForward++)
-	{
-		for (iAside = -1; iAside <= 1; iAside++)
-		{
-			x = psFirst->sPlace.x + (int32)((float)iForward * sinf(fAngle) * TRAFFIC_CELL * 0.9f + (float)iAside * cosf(fAngle) * TRAFFIC_CELL * 0.5f);
-			y = psFirst->sPlace.y + (int32)(-(float)iForward * cosf(fAngle) * TRAFFIC_CELL * 0.9f + (float)iAside * sinf(fAngle) * TRAFFIC_CELL * 0.5f);
-			if (IsUnderVehicle(psSecond, x, y, 0))
-			{
-				return true;
-			}
-		}
-	}
-	return false;
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -292,7 +235,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 			for (uj = 0; uj < pcTraffic->NumVehicles(); uj++)
 			{
 				psOther = pcTraffic->GetVehicle(uj);
-				iOnPeople += ((psOther->uiLane != CITY_NONE) && (Absolute(psOther->sPlace.z - psWalker->sPlace.z) < TEST_ANOTHER_ROAD) && IsUnderVehicle(psOther, psWalker->sPlace.x, psWalker->sPlace.y, 0)) ? 1 : 0;
+				iOnPeople += ((psOther->uiLane != CITY_NONE) && (Absolute(psOther->sPlace.z - psWalker->sPlace.z) < TEST_ANOTHER_ROAD) && IsUnderVehicle(psOther, psWalker->sPlace.x, psWalker->sPlace.y)) ? 1 : 0;
 			}
 		}
 	}

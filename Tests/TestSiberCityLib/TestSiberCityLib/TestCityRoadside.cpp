@@ -28,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityWalkers.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define ROADSIDE_SIZE		384		//Big enough for wide streets, and pavements that fill up.
@@ -44,15 +45,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PEAK_LEAPS			80		//WALK_UNITS a tick: further than anybody runs.
 
 
-bool	IsUnderVehicle(SCityVehicle* psVehicle, int32 x, int32 y, int32 iWider);
-
-
-struct STestRoadside
+struct STestRoadside : public STestCity
 {
-	CCityMaker		cMaker;
-	CFootPaths		cPaths;
-	CIndoorWays		cWays;
-	CCityRoutes		cRoutes;
 	CCityWalkers	cWalkers;
 	CCityTraffic	cTraffic;
 };
@@ -83,7 +77,7 @@ static bool IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace)
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		if ((psVehicle->uiLane != CITY_NONE) && (abs(psVehicle->sPlace.z - sPlace.z) < 12 * WALK_UNITS) && IsUnderVehicle(psVehicle, sPlace.x, sPlace.y, 0))
+		if ((psVehicle->uiLane != CITY_NONE) && (abs(psVehicle->sPlace.z - sPlace.z) < 12 * WALK_UNITS) && IsUnderVehicle(psVehicle, sPlace.x, sPlace.y))
 		{
 			return true;
 		}
@@ -509,14 +503,7 @@ void TestCityRoadside(void)
 	BeginTests();
 	ObjectsInit();
 	psCity = new STestRoadside;
-	psCity->cMaker.Init();
-	psCity->cMaker.Make(2, ROADSIDE_SIZE, ROADSIDE_SIZE);
-	psCity->cPaths.Init();
-	psCity->cPaths.Make(&psCity->cMaker.mcLayout, &psCity->cMaker.mcGrid);
-	psCity->cWays.Init();
-	psCity->cWays.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths);
-	psCity->cRoutes.Init();
-	psCity->cRoutes.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths, &psCity->cWays);
+	InitTestCity(psCity, 2, ROADSIDE_SIZE, ROADSIDE_SIZE);
 	psCity->cWalkers.Init();
 	psCity->cTraffic.Init();
 	psCity->cTraffic.Make(&psCity->cMaker, &psCity->cPaths, ROADSIDE_VEHICLES);
@@ -529,10 +516,7 @@ void TestCityRoadside(void)
 
 	psCity->cTraffic.Kill();
 	psCity->cWalkers.Kill();
-	psCity->cRoutes.Kill();
-	psCity->cWays.Kill();
-	psCity->cPaths.Kill();
-	psCity->cMaker.Kill();
+	KillTestCity(psCity);
 	delete psCity;
 	ObjectsKill(false);
 	TestStatistics();

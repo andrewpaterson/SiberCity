@@ -25,14 +25,11 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_SLAB_PICTURES	"Output" _FS_ "GroundSlabs"
 #define TEST_SLAB_BLUE		20		//Of the first slab, and one more for each after it.
-
-
-void	DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, uint16 uiBehind);
-int32	CountDifferentPixels(Ptr<CImage> pImage, CBoardPicture* pcExpected);
 
 
 //////////////////////////////////////////////////////////////////////////

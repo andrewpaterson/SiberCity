@@ -26,15 +26,13 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/LinePlanner.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_LINES_SEEDS		12
 #define TEST_MOTORWAY_TICKS		2400
 #define TEST_TRAINS_TICKS		6000
 #define TEST_CLEARANCE			14		//Fine cells: the highest vehicle is 12.
-
-
-void	MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -61,7 +59,7 @@ void TestLinesPlanned(void)
 
 	for (uiSeed = 0; uiSeed < TEST_LINES_SEEDS; uiSeed++)
 	{
-		MakeTestCity(&cLayout, uiSeed);
+		PlanTestCity(&cLayout, uiSeed);
 		memset(aiKinds, 0, sizeof(aiKinds));
 		iOther = 0;
 		iRoads = 0;

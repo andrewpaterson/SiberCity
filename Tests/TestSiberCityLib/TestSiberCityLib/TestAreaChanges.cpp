@@ -25,10 +25,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
-
-
-void	KeepColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiDest);
-int32	CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore);
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////

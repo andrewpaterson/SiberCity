@@ -24,6 +24,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/StreetFittings.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -93,8 +94,7 @@ void TestStreetsFitted(void)
 
 	cMaker.Init();
 	cMaker.Make(3, 256, 192);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	InitTestPaths(&cPaths, &cMaker);
 	memset(aiProps, 0, sizeof(aiProps));
 	iPavement = 0;
 	iAlley = 0;

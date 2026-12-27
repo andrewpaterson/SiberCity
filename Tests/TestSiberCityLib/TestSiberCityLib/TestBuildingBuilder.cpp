@@ -29,9 +29,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/StreetBuilder.h"
 #include "TestLib/Assert.h"
-
-
-void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -75,17 +73,14 @@ void MakeTestLots(CCityLayout* pcLayout)
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingTiers(void)
 {
-	CCityLayout			cLayout;
-	CCityGrid			cGrid;
-	CPatternTable		cTable;
+	STestGround			sGround;
 	CBuildingBuilder	cBuilder;
 	SBuildingFeatures	sFeatures;
 	SLotBuilding*		psBuilding;
 
-	MakeTestLots(&cLayout);
-	cTable.Init();
-	cGrid.Init(48, 32, &cTable);
-	cBuilder.Init(&cLayout, &cGrid);
+	MakeTestLots(&sGround.cLayout);
+	InitTestGround(&sGround);
+	cBuilder.Init(&sGround.cLayout, &sGround.cGrid);
 
 	//A podium that fills the lot, a tower in from its edge, and a step near the top.
 	psBuilding = cBuilder.GetBuilding(0);
@@ -136,9 +131,7 @@ void TestBuildingTiers(void)
 	AssertBool(false, cBuilder.GetFeatures(0, 0, 0, &sFeatures));
 
 	cBuilder.Kill();
-	cGrid.Kill();
-	cTable.Kill();
-	cLayout.Kill();
+	KillTestGround(&sGround);
 }
 
 
@@ -207,27 +200,22 @@ int32 CountStairFaults(CCityGrid* pcGrid, SBuildingUnit* psUnit)
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingStair(void)
 {
-	CCityLayout			cLayout;
-	CCityGrid			cGrid;
-	CPatternTable		cTable;
+	STestGround			sGround;
 	CBuildingBuilder	cBuilder;
 	int32				iLot;
 
-	MakeTestLots(&cLayout);
-	cTable.Init();
-	cGrid.Init(48, 32, &cTable);
-	cBuilder.Init(&cLayout, &cGrid);
+	MakeTestLots(&sGround.cLayout);
+	InitTestGround(&sGround);
+	cBuilder.Init(&sGround.cLayout, &sGround.cGrid);
 	cBuilder.Build();
 
 	for (iLot = 0; iLot < 2; iLot++)
 	{
-		AssertInt(0, CountStairFaults(&cGrid, &cBuilder.GetBuilding(iLot)->asUnits[0]));
+		AssertInt(0, CountStairFaults(&sGround.cGrid, &cBuilder.GetBuilding(iLot)->asUnits[0]));
 	}
 
 	cBuilder.Kill();
-	cGrid.Kill();
-	cTable.Kill();
-	cLayout.Kill();
+	KillTestGround(&sGround);
 }
 
 
@@ -266,10 +254,7 @@ bool IsHeldUp(CCityGrid* pcGrid, CBuildingBuilder* pcBuilder, CInt32Rect* pcLot,
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingsOfCity(void)
 {
-	CCityLayout			cLayout;
-	CCityGrid			cGrid;
-	CPatternTable		cTable;
-	CStreetBuilder		cStreets;
+	STestGround			sGround;
 	CBuildingBuilder	cBuilder;
 	SBuildingFeatures	sFeatures;
 	SLayoutLot*			psLot;
@@ -295,12 +280,10 @@ void TestBuildingsOfCity(void)
 	int32				y;
 	int32				z;
 
-	MakeTestCity(&cLayout, 3);
-	cTable.Init();
-	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
-	cStreets.Init(&cLayout, &cGrid);
-	cStreets.Build();
-	cBuilder.Init(&cLayout, &cGrid);
+	PlanTestCity(&sGround.cLayout, 3);
+	InitTestGround(&sGround);
+	sGround.cStreets.Build();
+	cBuilder.Init(&sGround.cLayout, &sGround.cGrid);
 	cBuilder.Build();
 
 	memset(aiKinds, 0, sizeof(aiKinds));
@@ -312,9 +295,9 @@ void TestBuildingsOfCity(void)
 	iNoDoor = 0;
 	iBlocked = 0;
 	iBackDoors = 0;
-	for (uiLot = 0; uiLot < cLayout.GetLots()->NumElements(); uiLot++)
+	for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
 	{
-		psLot = cLayout.GetLots()->Get(uiLot);
+		psLot = sGround.cLayout.GetLots()->Get(uiLot);
 		psBuilding = cBuilder.GetBuilding(uiLot);
 		aiKinds[psBuilding->eKind]++;
 		memset(aiDoors, 0, sizeof(aiDoors));
@@ -329,7 +312,7 @@ void TestBuildingsOfCity(void)
 				{
 					continue;
 				}
-				iWrongHeight += (cGrid.GetLevels(x, y) == cBuilder.GetStoreys(x, y) * LEVELS_IN_STOREY + 1) ? 0 : 1;
+				iWrongHeight += (sGround.cGrid.GetLevels(x, y) == cBuilder.GetStoreys(x, y) * LEVELS_IN_STOREY + 1) ? 0 : 1;
 
 				//Through the west wall, or not a wall, all the way up; then the roof.
 				for (iStorey = 0; iStorey < cBuilder.GetStoreys(x, y); iStorey++)
@@ -338,15 +321,15 @@ void TestBuildingsOfCity(void)
 					{
 						for (z = Greater(iStorey * 16, 1); z < (iStorey + 1) * 16; z++)
 						{
-							iOpen += IsFineKindSolid(cGrid.GetKind(x * PATTERN_SIZE, y * PATTERN_SIZE + 3, z)) ? 0 : 1;
+							iOpen += IsFineKindSolid(sGround.cGrid.GetKind(x * PATTERN_SIZE, y * PATTERN_SIZE + 3, z)) ? 0 : 1;
 						}
 					}
 				}
-				iOpen += IsFineKindSolid(cGrid.GetKind(x * PATTERN_SIZE + 3, y * PATTERN_SIZE + 3, cBuilder.GetStoreys(x, y) * 16)) ? 0 : 1;
+				iOpen += IsFineKindSolid(sGround.cGrid.GetKind(x * PATTERN_SIZE + 3, y * PATTERN_SIZE + 3, cBuilder.GetStoreys(x, y) * 16)) ? 0 : 1;
 
 				if (!cBuilder.IsBuilt(x, y, 0))
 				{
-					iFloating += IsHeldUp(&cGrid, &cBuilder, &psLot->cRect, x, y) ? 0 : 1;
+					iFloating += IsHeldUp(&sGround.cGrid, &cBuilder, &psLot->cRect, x, y) ? 0 : 1;
 					continue;
 				}
 				cBuilder.GetFeatures(x, y, 0, &sFeatures);
@@ -360,9 +343,9 @@ void TestBuildingsOfCity(void)
 				else if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiOpening == WO_Door))
 				{
 					aiDoors[cBuilder.GetUnit(x, y) - psBuilding->asUnits]++;
-					for (iAlong = 1; cLayout.GetGround(x + sStep.x * iAlong, y + sStep.y * iAlong) == CG_Lot; iAlong++)
+					for (iAlong = 1; sGround.cLayout.GetGround(x + sStep.x * iAlong, y + sStep.y * iAlong) == CG_Lot; iAlong++)
 					{
-						iBlocked += CanStand(&cGrid, (x + sStep.x * iAlong) * PATTERN_SIZE + 4, (y + sStep.y * iAlong) * PATTERN_SIZE + 4, FLOOR_SURFACE_Z) ? 0 : 1;
+						iBlocked += CanStand(&sGround.cGrid, (x + sStep.x * iAlong) * PATTERN_SIZE + 4, (y + sStep.y * iAlong) * PATTERN_SIZE + 4, FLOOR_SURFACE_Z) ? 0 : 1;
 					}
 				}
 			}
@@ -372,7 +355,7 @@ void TestBuildingsOfCity(void)
 		{
 			iNoDoor += (aiDoors[i] == ((psBuilding->eKind == BK_Shanty) ? 0 : 1)) ? 0 : 1;	//Shacks have theirs by what they face.
 			iNoCore += ((psBuilding->asUnits[i].iStoreys > 1) && !psBuilding->asUnits[i].bCore) ? 1 : 0;
-			iNoClimb += psBuilding->asUnits[i].bCore ? CountStairFaults(&cGrid, &psBuilding->asUnits[i]) : 0;
+			iNoClimb += psBuilding->asUnits[i].bCore ? CountStairFaults(&sGround.cGrid, &psBuilding->asUnits[i]) : 0;
 		}
 	}
 	AssertInt(0, iWrongHeight);
@@ -383,17 +366,14 @@ void TestBuildingsOfCity(void)
 	AssertInt(0, iNoDoor);
 	AssertInt(0, iBlocked);
 	AssertTrue(iBackDoors > 100);
-	AssertBool(true, cTable.NumPatterns() < 2200);
+	AssertBool(true, sGround.cTable.NumPatterns() < 2200);
 	for (i = BK_Block; i < BK_Max; i++)
 	{
 		AssertTrue(aiKinds[i] >= 3);
 	}
 
 	cBuilder.Kill();
-	cStreets.Kill();
-	cGrid.Kill();
-	cTable.Kill();
-	cLayout.Kill();
+	KillTestGround(&sGround);
 }
 
 
@@ -457,10 +437,7 @@ bool CanWalkIn(CCityGrid* pcGrid, SInt32Vec2 sOutside, ECitySide eSide, int32 iF
 //////////////////////////////////////////////////////////////////////////
 void TestDoorsOnHills(uint32 uiSeed)
 {
-	CCityLayout			cLayout;
-	CCityGrid			cGrid;
-	CPatternTable		cTable;
-	CStreetBuilder		cStreets;
+	STestGround			sGround;
 	CGroundMaker		cGround;
 	CBuildingBuilder	cBuilder;
 	SBuildingFeatures	sFeatures;
@@ -476,14 +453,12 @@ void TestDoorsOnHills(uint32 uiSeed)
 	int32				x;
 	int32				y;
 
-	MakeTestCity(&cLayout, uiSeed);
-	cTable.Init();
-	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
-	cStreets.Init(&cLayout, &cGrid);
-	cStreets.Build();
-	cGround.Init(&cLayout, &cStreets, &cGrid, uiSeed, CITY_RELIEF);
+	PlanTestCity(&sGround.cLayout, uiSeed);
+	InitTestGround(&sGround);
+	sGround.cStreets.Build();
+	cGround.Init(&sGround.cLayout, &sGround.cStreets, &sGround.cGrid, uiSeed, CITY_RELIEF);
 	AssertTrue(cGround.Plan());
-	cBuilder.Init(&cLayout, &cGrid, &cGround);
+	cBuilder.Init(&sGround.cLayout, &sGround.cGrid, &cGround);
 	cBuilder.Build();
 	cGround.Make();
 	AssertSize(0, cBuilder.PutSteps());
@@ -493,9 +468,9 @@ void TestDoorsOnHills(uint32 uiSeed)
 	iBack = 0;
 	iSteps = 0;
 	iCutOff = 0;
-	for (uiLot = 0; uiLot < cLayout.GetLots()->NumElements(); uiLot++)
+	for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
 	{
-		psLot = cLayout.GetLots()->Get(uiLot);
+		psLot = sGround.cLayout.GetLots()->Get(uiLot);
 		iUnits += (cBuilder.GetBuilding(uiLot)->eKind != BK_Shanty) ? cBuilder.GetBuilding(uiLot)->iUnits : 0;
 		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
 		{
@@ -509,14 +484,14 @@ void TestDoorsOnHills(uint32 uiSeed)
 				iBack += (sFeatures.uiSide != psLot->eFront) ? 1 : 0;
 				sStep = GetSideStep((ECitySide)sFeatures.uiSide);
 				sOutside.Init(x, y);
-				while (cLayout.IsInside(sOutside.x, sOutside.y) && (cLayout.GetCell(sOutside.x, sOutside.y)->uiLot == uiLot))
+				while (sGround.cLayout.IsInside(sOutside.x, sOutside.y) && (sGround.cLayout.GetCell(sOutside.x, sOutside.y)->uiLot == uiLot))
 				{
 					sOutside.Init(sOutside.x + sStep.x, sOutside.y + sStep.y);
 				}
-				if (cLayout.IsInside(sOutside.x, sOutside.y) && (Absolute(cGrid.GetGroundHeight(x, y) - cGrid.GetGroundHeight(sOutside.x, sOutside.y)) > 2))
+				if (sGround.cLayout.IsInside(sOutside.x, sOutside.y) && (Absolute(sGround.cGrid.GetGroundHeight(x, y) - sGround.cGrid.GetGroundHeight(sOutside.x, sOutside.y)) > 2))
 				{
 					iSteps++;
-					iCutOff += CanWalkIn(&cGrid, sOutside, GetOppositeSide((ECitySide)sFeatures.uiSide), cGrid.GetGroundHeight(x, y) + PROP_FOOT) ? 0 : 1;
+					iCutOff += CanWalkIn(&sGround.cGrid, sOutside, GetOppositeSide((ECitySide)sFeatures.uiSide), sGround.cGrid.GetGroundHeight(x, y) + PROP_FOOT) ? 0 : 1;
 				}
 			}
 		}
@@ -528,10 +503,7 @@ void TestDoorsOnHills(uint32 uiSeed)
 
 	cBuilder.Kill();
 	cGround.Kill();
-	cStreets.Kill();
-	cGrid.Kill();
-	cTable.Kill();
-	cLayout.Kill();
+	KillTestGround(&sGround);
 }
 
 
@@ -621,9 +593,7 @@ void TestBuildingKinds(void)
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingSteps(void)
 {
-	CCityLayout			cLayout;
-	CCityGrid			cGrid;
-	CPatternTable		cTable;
+	STestGround			sGround;
 	CBuildingBuilder	cBuilder;
 	SBuildingFeatures	sFeatures;
 	SFinePattern		sPattern;
@@ -642,17 +612,16 @@ void TestBuildingSteps(void)
 	int32				x;
 	int32				y;
 
-	MakeTestCity(&cLayout, 3);
-	cTable.Init();
-	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
-	cBuilder.Init(&cLayout, &cGrid);
+	PlanTestCity(&sGround.cLayout, 3);
+	InitTestGround(&sGround);
+	cBuilder.Init(&sGround.cLayout, &sGround.cGrid);
 
 	iStepped = 0;
 	iWalls = 0;
 	iWrong = 0;
-	for (uiLot = 0; uiLot < cLayout.GetLots()->NumElements(); uiLot++)
+	for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
 	{
-		psLot = cLayout.GetLots()->Get(uiLot);
+		psLot = sGround.cLayout.GetLots()->Get(uiLot);
 		psBuilding = cBuilder.GetBuilding(uiLot);
 		if (psBuilding->iTiers == 0)
 		{
@@ -700,9 +669,7 @@ void TestBuildingSteps(void)
 	AssertTrue(iWalls > 100);
 
 	cBuilder.Kill();
-	cGrid.Kill();
-	cTable.Kill();
-	cLayout.Kill();
+	KillTestGround(&sGround);
 }
 
 
@@ -939,10 +906,7 @@ void TestPropsOfCity(void)
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingLooks(void)
 {
-	CCityLayout			cLayout;
-	CPatternTable		cTable;
-	CCityGrid			cGrid;
-	CStreetBuilder		cStreets;
+	STestGround			sGround;
 	CBuildingBuilder	cBuilder;
 	SBuildingFeatures	sFeatures;
 	SBuildingUnit*		psUnit;
@@ -959,12 +923,10 @@ void TestBuildingLooks(void)
 	int32				x;
 	int32				y;
 
-	MakeTestCity(&cLayout, 3);
-	cTable.Init();
-	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
-	cStreets.Init(&cLayout, &cGrid);
-	cStreets.Build();
-	cBuilder.Init(&cLayout, &cGrid);
+	PlanTestCity(&sGround.cLayout, 3);
+	InitTestGround(&sGround);
+	sGround.cStreets.Build();
+	cBuilder.Init(&sGround.cLayout, &sGround.cGrid);
 	cBuilder.Build();
 
 	memset(aiFronts, 0, sizeof(aiFronts));
@@ -973,9 +935,9 @@ void TestBuildingLooks(void)
 	iBeside = 0;
 	iUnseen = 0;
 	iWrongLook = 0;
-	for (y = 0; y < cLayout.GetDepth() - 1; y++)
+	for (y = 0; y < sGround.cLayout.GetDepth() - 1; y++)
 	{
-		for (x = 0; x < cLayout.GetWidth() - 1; x++)
+		for (x = 0; x < sGround.cLayout.GetWidth() - 1; x++)
 		{
 			if (!cBuilder.IsBuilt(x, y, 0))
 			{
@@ -1020,10 +982,7 @@ void TestBuildingLooks(void)
 	AssertInt(WF_Max, iFronts);
 
 	cBuilder.Kill();
-	cStreets.Kill();
-	cGrid.Kill();
-	cTable.Kill();
-	cLayout.Kill();
+	KillTestGround(&sGround);
 }
 
 

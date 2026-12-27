@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_PEOPLE_FOLDER	"Output" _FS_ "PeopleFile"
@@ -370,15 +371,11 @@ static void TestPeopleSaved(SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 void TestCityPeopleFile(void)
 {
+	STestCity				sCity;
 	CFileUtil				cFileUtil;
-	CCityMaker				cMaker;
 	CPictureStore			cStore;
 	CCityFile				cFile;
 	CCityPeopleRecords		cRecords;
-	CFootPaths				cPaths;
-	CIndoorWays				cWays;
-	CCityRoutes				cRoutes;
-	CCityHomes				cHomes;
 	SCityParts				sParts;
 	Ptr<CCityBehaviour>		pPeople;
 
@@ -388,31 +385,22 @@ void TestCityPeopleFile(void)
 	cFileUtil.RemoveDir(TEST_PEOPLE_FOLDER);
 	AssertTrue(cFileUtil.TouchDir(TEST_PEOPLE_FOLDER));
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
-	cWays.Init();
-	cWays.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths);
-	cRoutes.Init();
-	cRoutes.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths, &cWays);
-	cHomes.Init();
-	cHomes.Make(&cMaker, &cWays, &cPaths);
-	sParts.pcCity = &cMaker;
-	sParts.pcPaths = &cPaths;
-	sParts.pcWays = &cWays;
-	sParts.pcRoutes = &cRoutes;
-	sParts.pcHomes = &cHomes;
+	InitTestCity(&sCity, 2, 192, 160);
+	sParts.pcCity = &sCity.cMaker;
+	sParts.pcPaths = &sCity.cPaths;
+	sParts.pcWays = &sCity.cWays;
+	sParts.pcRoutes = &sCity.cRoutes;
+	sParts.pcHomes = &sCity.cHomes;
 	sParts.pcTraffic = NULL;
 
 	pPeople = MakePeople(&sParts, 12 * 60);
-	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	AssertTrue(WriteCity(&cMaker, &cStore, &pPeople, TEST_PEOPLE_FILE));
+	cStore.Init(&sCity.cMaker.mcGrid, &sCity.cMaker.mcPictures, NULL);
+	AssertTrue(WriteCity(&sCity.cMaker, &cStore, &pPeople, TEST_PEOPLE_FILE));
 	cStore.Kill();
 	cFile.Init();
 	AssertTrue(cFile.Load(TEST_PEOPLE_FILE));
 	cRecords.Init();
-	cRecords.Make(&cMaker, &pPeople);
+	cRecords.Make(&sCity.cMaker, &pPeople);
 	AssertSection(&cFile, CITY_SECTION_LOTS, &cRecords.masLots);
 	AssertSection(&cFile, CITY_SECTION_HOMES, &cRecords.masHomes);
 	AssertSection(&cFile, CITY_SECTION_HOUSEHOLDS, &cRecords.masHouseholds);
@@ -421,8 +409,8 @@ void TestCityPeopleFile(void)
 	AssertSection(&cFile, CITY_SECTION_POSTS, &cRecords.masPosts);
 	AssertSection(&cFile, CITY_SECTION_HOLDERS, &cRecords.masHolders);
 	cRecords.Kill();
-	TestPeopleReadBack(&cMaker, &pPeople, &cFile);
-	TestItemsReadBack(&cMaker, &pPeople, &cFile);
+	TestPeopleReadBack(&sCity.cMaker, &pPeople, &cFile);
+	TestItemsReadBack(&sCity.cMaker, &pPeople, &cFile);
 	TestPeopleFileBroken(&cFile);
 	cFile.Kill();
 	pPeople = NULL;
@@ -430,11 +418,7 @@ void TestCityPeopleFile(void)
 
 	TestPeopleSaved(&sParts);
 
-	cHomes.Kill();
-	cRoutes.Kill();
-	cWays.Kill();
-	cPaths.Kill();
-	cMaker.Kill();
+	KillTestCity(&sCity);
 	cFileUtil.RemoveDir(TEST_PEOPLE_FOLDER);
 	ORoot()->RemoveAll();
 	ObjectsFlush();

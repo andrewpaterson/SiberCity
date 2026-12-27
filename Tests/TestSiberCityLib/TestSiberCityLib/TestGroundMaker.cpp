@@ -24,9 +24,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/GroundMaker.h"
 #include "SiberCityLib/LinePlanner.h"
 #include "TestLib/Assert.h"
-
-
-void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -88,10 +86,7 @@ void TestGroundFoundation(void)
 //////////////////////////////////////////////////////////////////////////
 void TestGroundOfCity(uint32 uiSeed)
 {
-	CCityLayout			cLayout;
-	CCityGrid			cGrid;
-	CPatternTable		cTable;
-	CStreetBuilder		cStreets;
+	STestGround			sGround;
 	CGroundMaker		cGround;
 	SLayoutCell*		psCell;
 	SStreetFeatures		sFeatures;
@@ -109,12 +104,10 @@ void TestGroundOfCity(uint32 uiSeed)
 	int32				x;
 	int32				y;
 
-	MakeTestCity(&cLayout, uiSeed);
-	cTable.Init();
-	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
-	cStreets.Init(&cLayout, &cGrid);
-	cStreets.Build();
-	cGround.Init(&cLayout, &cStreets, &cGrid, uiSeed, CITY_RELIEF);
+	PlanTestCity(&sGround.cLayout, uiSeed);
+	InitTestGround(&sGround);
+	sGround.cStreets.Build();
+	cGround.Init(&sGround.cLayout, &sGround.cStreets, &sGround.cGrid, uiSeed, CITY_RELIEF);
 
 	AssertBool(true, cGround.Plan());
 	AssertInt(CITY_RELIEF, cGround.GetRelief());
@@ -128,29 +121,29 @@ void TestGroundOfCity(uint32 uiSeed)
 	iOnSlips = 0;
 	iHoles = 0;
 	iFoundations = 0;
-	for (y = 0; y < cLayout.GetDepth(); y++)
+	for (y = 0; y < sGround.cLayout.GetDepth(); y++)
 	{
-		for (x = 0; x < cLayout.GetWidth(); x++)
+		for (x = 0; x < sGround.cLayout.GetWidth(); x++)
 		{
-			psCell = cLayout.GetCell(x, y);
-			iLowest = Lesser(iLowest, cGrid.GetGroundHeight(x, y));
-			iHighest = Greater(iHighest, cGrid.GetGroundHeight(x, y));
-			iFoundations += (cGrid.GetGroundLevel(x, y) > 0) ? 1 : 0;
-			aiSlopes[cGrid.GetSlope(x, y)]++;
-			if ((psCell->uiLot != CITY_NONE) && (cLayout.GetLots()->Get(psCell->uiLot)->eUse == LU_Slip))
+			psCell = sGround.cLayout.GetCell(x, y);
+			iLowest = Lesser(iLowest, sGround.cGrid.GetGroundHeight(x, y));
+			iHighest = Greater(iHighest, sGround.cGrid.GetGroundHeight(x, y));
+			iFoundations += (sGround.cGrid.GetGroundLevel(x, y) > 0) ? 1 : 0;
+			aiSlopes[sGround.cGrid.GetSlope(x, y)]++;
+			if ((psCell->uiLot != CITY_NONE) && (sGround.cLayout.GetLots()->Get(psCell->uiLot)->eUse == LU_Slip))
 			{
-				iOnSlips += (cGrid.GetSlope(x, y) != SLOPE_FLAT) ? 1 : 0;
+				iOnSlips += (sGround.cGrid.GetSlope(x, y) != SLOPE_FLAT) ? 1 : 0;
 			}
-			else if (cGrid.GetSlope(x, y) != SLOPE_FLAT)
+			else if (sGround.cGrid.GetSlope(x, y) != SLOPE_FLAT)
 			{
-				cStreets.GetFeatures(x, y, &sFeatures);
+				sGround.cStreets.GetFeatures(x, y, &sFeatures);
 				iNotPlain += ((psCell->uiLot != CITY_NONE) || (sFeatures.uiThing != ST_None) || (sFeatures.uiLine == SL_Crossing)) ? 1 : 0;
 			}
 
 			//What a column has goes down at least to the next one's surface.
-			iDrop = (x + 1 < cLayout.GetWidth()) ? cGrid.GetBase(x, y) - cGrid.GetGroundHeight(x + 1, y) : 0;
+			iDrop = (x + 1 < sGround.cLayout.GetWidth()) ? sGround.cGrid.GetBase(x, y) - sGround.cGrid.GetGroundHeight(x + 1, y) : 0;
 			iHoles += (iDrop > 1) ? 1 : 0;
-			iDrop = (y + 1 < cLayout.GetDepth()) ? cGrid.GetBase(x, y) - cGrid.GetGroundHeight(x, y + 1) : 0;
+			iDrop = (y + 1 < sGround.cLayout.GetDepth()) ? sGround.cGrid.GetBase(x, y) - sGround.cGrid.GetGroundHeight(x, y + 1) : 0;
 			iHoles += (iDrop > 1) ? 1 : 0;
 		}
 	}
@@ -172,26 +165,23 @@ void TestGroundOfCity(uint32 uiSeed)
 	AssertBool(true, (aiSlopes[3] > 0) && (aiSlopes[6] > 0) && (aiSlopes[12] > 0) && (aiSlopes[9] > 0));
 
 	//The motorway's slip roads are the only lots that slope, and every other's door is within a step of the pavement before it.
-	for (ui = 0; ui < cLayout.GetLots()->NumElements(); ui++)
+	for (ui = 0; ui < sGround.cLayout.GetLots()->NumElements(); ui++)
 	{
-		SLayoutLot*	psLot = cLayout.GetLots()->Get(ui);
+		SLayoutLot*	psLot = sGround.cLayout.GetLots()->Get(ui);
 		SInt32Vec2	sStep = GetSideStep(psLot->eFront);
 
 		x = psLot->cRect.GetLeft() + ((sStep.x == 0) ? psLot->cRect.GetWidth() / 2 : ((sStep.x > 0) ? psLot->cRect.GetWidth() : -1));
 		y = psLot->cRect.GetTop() + ((sStep.y == 0) ? psLot->cRect.GetHeight() / 2 : ((sStep.y > 0) ? psLot->cRect.GetHeight() : -1));
-		if (cLayout.IsInside(x, y) && (psLot->eFrontRoad != CG_Max) && (!IsLineUse(psLot->eUse) || (psLot->eUse == LU_Arch)))
+		if (sGround.cLayout.IsInside(x, y) && (psLot->eFrontRoad != CG_Max) && (!IsLineUse(psLot->eUse) || (psLot->eUse == LU_Arch)))
 		{
-			iDrop = cGround.GetLotHeight(ui) - cGrid.GetGroundHeight(x, y);
+			iDrop = cGround.GetLotHeight(ui) - sGround.cGrid.GetGroundHeight(x, y);
 			iHoles += ((iDrop < 0) || (iDrop > 1)) ? 1 : 0;
 		}
 	}
 	AssertInt(0, iHoles);
 
 	cGround.Kill();
-	cStreets.Kill();
-	cGrid.Kill();
-	cTable.Kill();
-	cLayout.Kill();
+	KillTestGround(&sGround);
 }
 
 

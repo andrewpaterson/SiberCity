@@ -26,9 +26,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
-
-
-void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
+#include "TestCityHelpers.h"
 
 
 //Looks at every weave there is, to compare what's found by looking at a few.
@@ -574,7 +572,7 @@ void TestPictureStore(void)
 
 	sPainted = Set32BitColour((uint32)150, (uint32)90, (uint32)61, (uint32)255);
 	AssertTrue(cFileUtil.TouchDir(szDirectory));
-	MakeTestCity(&cLayout, 1);
+	PlanTestCity(&cLayout, 1);
 	cTable.Init();
 	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
 	cBuilder.Init(&cLayout, &cGrid);

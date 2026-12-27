@@ -73,6 +73,7 @@
     <ClCompile Include="TestBuildingBuilder.cpp" />
     <ClCompile Include="TestCityArea.cpp" />
     <ClCompile Include="TestAreaChanges.cpp" />
+    <ClCompile Include="TestCityHelpers.cpp" />
     <ClCompile Include="TestCitySimulation.cpp" />
     <ClCompile Include="TestCityTraffic.cpp" />
     <ClCompile Include="TestCityTrouble.cpp" />
@@ -148,6 +149,9 @@
     <ProjectReference Include="..\..\..\Libraries\SiberCityLib\SiberCityLib.vcxproj">
       <Project>{5b0c2f64-8d17-4a3e-9c52-7e4b1d90a6f3}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="TestCityHelpers.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

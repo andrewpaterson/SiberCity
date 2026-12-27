@@ -29,6 +29,7 @@
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityWalkers.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_RIDE_TICKS		20000
@@ -534,8 +535,7 @@ void TestCityRides(void)
 
 	sCity.cMaker.Init();
 	sCity.cMaker.Make(4, 320, 320);
-	sCity.cPaths.Init();
-	sCity.cPaths.Make(&sCity.cMaker.mcLayout, &sCity.cMaker.mcGrid);
+	InitTestPaths(&sCity.cPaths, &sCity.cMaker);
 	sCity.cWays.Init();
 	sCity.cWays.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths);
 	sCity.cTraffic.Init();

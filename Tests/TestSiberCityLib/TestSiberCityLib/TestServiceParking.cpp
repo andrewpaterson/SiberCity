@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/VehiclePictures.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_PARKED_PICTURES	"Output" _FS_ "Parked"
@@ -84,8 +85,7 @@ static void TestServiceVehicles(void)
 
 	cMaker.Init();
 	cMaker.Make(2, 256, 256);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	InitTestPaths(&cPaths, &cMaker);
 	memset(aiKinds, 0, sizeof(aiKinds));
 	iInLots = 0;
 	iWrong = 0;

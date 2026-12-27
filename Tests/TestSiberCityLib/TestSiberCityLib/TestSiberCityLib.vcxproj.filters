@@ -48,6 +48,9 @@
     <ClCompile Include="TestAreaChanges.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityHelpers.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="TestCitySimulation.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -209,5 +212,10 @@
     <None Include="Log.txt">
       <Filter>Output</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="TestCityHelpers.h">
+      <Filter>Source</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

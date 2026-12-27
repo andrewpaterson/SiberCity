@@ -30,6 +30,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_CITY_WIDTH		128
@@ -112,8 +113,7 @@ void TestFootPathsWays(void)
 
 	cMaker.Init();
 	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	InitTestPaths(&cPaths, &cMaker);
 	asWay.Init();
 	iWrong = 0;
 	iWays = 0;
@@ -183,8 +183,7 @@ void TestFootPathsSpots(void)
 
 	cMaker.Init();
 	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	InitTestPaths(&cPaths, &cMaker);
 	iOutside = 0;
 	iIn = 0;
 	iFloating = 0;
@@ -391,53 +390,6 @@ void TestSimulationSame(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-void KeepColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiDest)
-{
-	CImageAccessor*	pcColour;
-	uint32			uiColour;
-	int32			x;
-	int32			y;
-
-	pauiDest->Init();
-	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
-	for (y = 0; y < (int32)pImage->GetHeight(); y++)
-	{
-		for (x = 0; x < (int32)pImage->GetWidth(); x++)
-		{
-			uiColour = 0;
-			pcColour->Get(x, y, &uiColour);
-			pauiDest->Add(&uiColour);
-		}
-	}
-	pcColour->Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore)
-{
-	CArrayTemplate<uint32>	auiNow;
-	size					ui;
-	int32					iChanged;
-
-	KeepColours(pImage, &auiNow);
-	iChanged = 0;
-	for (ui = 0; ui < auiNow.NumElements(); ui++)
-	{
-		iChanged += (*auiNow.Get(ui) != *pauiBefore->Get(ui)) ? 1 : 0;
-	}
-	auiNow.Kill();
-	return iChanged;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Whoever's drawn is found where they are and nowhere else, and is outlined once they're marked, though what they're
 // behind hides the rest of them.
 //
@@ -604,8 +556,7 @@ void TestAreaMovers(void)
 	cMaker.Init();
 	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
+	InitTestPaths(&cPaths, &cMaker);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 0, 40, 0);
 	pcPeople = pSimulation->GetBehaviour();
 	AssertTrue(pcPeople->NumWhos() > 0);

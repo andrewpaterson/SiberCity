@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/FineKind.h"
 #include "SiberCityLib/IndoorWays.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -78,9 +79,7 @@ static bool FindInRoom(CCityMaker* pcMaker, CRoomFloor* pcFloor, size uiRoom, SP
 //////////////////////////////////////////////////////////////////////////
 static void TestIndoorWaysHomes(void)
 {
-	CCityMaker					cMaker;
-	CFootPaths					cPaths;
-	CIndoorWays					cWays;
+	STestCity					sCity;
 	CRoomFloor					cFloor;
 	CArrayTemplate<SIndoorStep>	asWay;
 	SStreetDoor*				psDoor;
@@ -97,15 +96,10 @@ static void TestIndoorWaysHomes(void)
 	int32						iStairs;
 	int32						iUp;
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
-	cWays.Init();
-	cWays.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths);
-	cFloor.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	InitTestCity(&sCity, 2, 192, 160);
+	cFloor.Init(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms);
 	asWay.Init();
-	AssertTrue(cWays.NumNoWay() <= 2);	//A shack on a roof that no stair comes out on.
+	AssertTrue(sCity.cWays.NumNoWay() <= 2);	//A shack on a roof that no stair comes out on.
 
 	iNone = 0;
 	iBack = 0;
@@ -113,17 +107,17 @@ static void TestIndoorWaysHomes(void)
 	iWrong = 0;
 	iLifts = 0;
 	iStairs = 0;
-	for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom++)
+	for (uiRoom = 0; uiRoom < sCity.cMaker.mcRooms.NumRooms(); uiRoom++)
 	{
-		if ((cWays.GetRoomWay(uiRoom)->uiDoor == CITY_NONE) || !FindInRoom(&cMaker, &cFloor, uiRoom, &sRoom))
+		if ((sCity.cWays.GetRoomWay(uiRoom)->uiDoor == CITY_NONE) || !FindInRoom(&sCity.cMaker, &cFloor, uiRoom, &sRoom))
 		{
 			continue;
 		}
 		iWays++;
-		psDoor = cWays.GetDoor(cWays.GetRoomWay(uiRoom)->uiDoor);
-		AssertTrue(cPaths.IsWalkable(psDoor->sOutside.x, psDoor->sOutside.y));
+		psDoor = sCity.cWays.GetDoor(sCity.cWays.GetRoomWay(uiRoom)->uiDoor);
+		AssertTrue(sCity.cPaths.IsWalkable(psDoor->sOutside.x, psDoor->sOutside.y));
 		sDoor = MakeCityPlace(psDoor->sInside, 0);
-		if (!cWays.FindWay(&asWay, sDoor, sRoom))
+		if (!sCity.cWays.FindWay(&asWay, sDoor, sRoom))
 		{
 			iNone++;
 			continue;
@@ -138,7 +132,7 @@ static void TestIndoorWaysHomes(void)
 			sAt = MakeCityPlace(asWay.Get(ui)->sPlace, asWay.Get(ui)->iStorey);
 		}
 		iWrong += sAt.Is(sRoom) ? 0 : 1;
-		iBack += cWays.FindWay(&asWay, sRoom, sDoor) ? 0 : 1;
+		iBack += sCity.cWays.FindWay(&asWay, sRoom, sDoor) ? 0 : 1;
 	}
 	AssertTrue(iWays > 500);
 	AssertInt(0, iNone);
@@ -149,9 +143,7 @@ static void TestIndoorWaysHomes(void)
 
 	asWay.Kill();
 	cFloor.Kill();
-	cWays.Kill();
-	cPaths.Kill();
-	cMaker.Kill();
+	KillTestCity(&sCity);
 }
 
 

@@ -26,12 +26,10 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_TURNING_PICTURES	"Output" _FS_ "Turning"
-
-
-void FillTestGround(CCityGrid* pcGrid, CPatternTable* pcPatterns);
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -98,7 +96,7 @@ void TestPutThing(void)
 
 	cPatterns.Init();
 	cGrid.Init(64, 64, &cPatterns);
-	FillTestGround(&cGrid, &cPatterns);
+	FillTestGround(&cGrid);
 	cPlacer.Init(&cGrid);
 	iHeight = cGrid.GetGroundHeight(20, 20) + PROP_FOOT;
 
@@ -142,7 +140,7 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 		for (iTurned = 0; iTurned < 2; iTurned++)
 		{
 			cGrid.Init(64, 64, &cPatterns);
-			FillTestGround(&cGrid, &cPatterns);
+			FillTestGround(&cGrid);
 			cPlacer.Init(&cGrid);
 			iHeight = cGrid.GetGroundHeight(20, 20) + PROP_FOOT;
 			for (i = 0; (i < PROP_GROUP_ITEMS) && (pasGroups[ui].asItems[i].uiProp != PR_Max); i++)

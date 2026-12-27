@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/ShopTables.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -305,31 +306,18 @@ static void TestCityGoesOut(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 void TestCityShops(void)
 {
-	CCityMaker	cMaker;
-	CFootPaths	cPaths;
-	CIndoorWays	cWays;
-	CCityHomes	cHomes;
+	STestCity	sCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
-	cWays.Init();
-	cWays.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths);
-	cHomes.Init();
-	cHomes.Make(&cMaker, &cWays, &cPaths);
+	InitTestCity(&sCity, 2, 192, 160);
 
 	TestShopTables();
-	TestShopAreas(&cMaker, &cHomes, &cWays, &cPaths);
-	TestCityGoesOut(&cMaker);
+	TestShopAreas(&sCity.cMaker, &sCity.cHomes, &sCity.cWays, &sCity.cPaths);
+	TestCityGoesOut(&sCity.cMaker);
 
-	cHomes.Kill();
-	cWays.Kill();
-	cPaths.Kill();
-	cMaker.Kill();
+	KillTestCity(&sCity);
 	ObjectsKill(false);
 	TestStatistics();
 }

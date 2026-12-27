@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/ShopTables.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -752,37 +753,24 @@ void TestTaskSpots(CCityHomes* pcHomes)
 //////////////////////////////////////////////////////////////////////////
 void TestCityHomes(void)
 {
-	CCityMaker	cMaker;
-	CFootPaths	cPaths;
-	CIndoorWays	cWays;
-	CCityHomes	cHomes;
+	STestCity	sCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	cMaker.Init();
-	cMaker.Make(2, 192, 160);
-	cPaths.Init();
-	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
-	cWays.Init();
-	cWays.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths);
-	cHomes.Init();
-	cHomes.Make(&cMaker, &cWays, &cPaths);
+	InitTestCity(&sCity, 2, 192, 160);
 
-	TestMeasured(&cPaths, &cWays, 192, 160);
-	TestGroundKept(&cMaker);
-	TestTaskSpots(&cHomes);
-	TestCityHomesSpots(&cHomes, &cWays);
-	TestCityHomesOffers(&cHomes);
-	TestPeoplePlan(&cHomes);
+	TestMeasured(&sCity.cPaths, &sCity.cWays, 192, 160);
+	TestGroundKept(&sCity.cMaker);
+	TestTaskSpots(&sCity.cHomes);
+	TestCityHomesSpots(&sCity.cHomes, &sCity.cWays);
+	TestCityHomesOffers(&sCity.cHomes);
+	TestPeoplePlan(&sCity.cHomes);
 	TestPersonMarks();
-	TestCityBehaviourAtHome(&cMaker);
-	TestWalksPickedUp(&cMaker);
+	TestCityBehaviourAtHome(&sCity.cMaker);
+	TestWalksPickedUp(&sCity.cMaker);
 
-	cHomes.Kill();
-	cWays.Kill();
-	cPaths.Kill();
-	cMaker.Kill();
+	KillTestCity(&sCity);
 	ObjectsKill(false);
 	TestStatistics();
 }

@@ -26,15 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityWalkers.h"
 #include "TestLib/Assert.h"
-
-
-struct STestRoutes
-{
-	CCityMaker		cMaker;
-	CFootPaths		cPaths;
-	CIndoorWays		cWays;
-	CCityRoutes		cRoutes;
-};
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -68,7 +60,7 @@ static int32 CountBreaks(CArrayTemplate<SRouteLeg>* pasRoute, SPlace sFrom, SPla
 
 
 /** A walkway joins two doors, by steps that can be walked up, and there's nothing on it to be walked through. **/
-static void TestCrossings(STestRoutes* psCity)
+static void TestCrossings(STestCity* psCity)
 {
 	CCityGrid*		pcGrid;
 	SRoomCrossing*	psCrossing;
@@ -118,7 +110,7 @@ static void TestCrossings(STestRoutes* psCity)
 
 
 /** From one building to the one over the road is by the walkway between them, and it's walked on from end to end. **/
-static void TestRouteOver(STestRoutes* psCity)
+static void TestRouteOver(STestCity* psCity)
 {
 	CArrayTemplate<SRouteLeg>	asRoute;
 	CCityWalkers				cWalkers;
@@ -184,7 +176,7 @@ static void TestRouteOver(STestRoutes* psCity)
 
 
 /** From any door to any other there's a way with no breaks, by another building only where that's shorter. **/
-static void TestRoutesBetween(STestRoutes* psCity)
+static void TestRoutesBetween(STestCity* psCity)
 {
 	CArrayTemplate<SRouteLeg>	asRoute;
 	CArrayTemplate<SInt32Vec2>	asWay;
@@ -250,7 +242,7 @@ static void TestRoutesBetween(STestRoutes* psCity)
 // From one room of a building to another there's a way that's seen on every leg, by the street if there's none inside.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestRoutesInOneLot(STestRoutes* psCity)
+static void TestRoutesInOneLot(STestCity* psCity)
 {
 	CArrayTemplate<SRouteLeg>	asRoute;
 	CArrayTemplate<SIndoorStep>	asSteps;
@@ -333,30 +325,19 @@ static void TestRoutesInOneLot(STestRoutes* psCity)
 //////////////////////////////////////////////////////////////////////////
 void TestCityRoutes(void)
 {
-	STestRoutes		sCity;
+	STestCity	sCity;
 
 	BeginTests();
 	ObjectsInit();
 
-	sCity.cMaker.Init();
-	sCity.cMaker.Make(4, 256, 256);
-	sCity.cPaths.Init();
-	sCity.cPaths.Make(&sCity.cMaker.mcLayout, &sCity.cMaker.mcGrid);
-	sCity.cPaths.DropCutOff();
-	sCity.cWays.Init();
-	sCity.cWays.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths);
-	sCity.cRoutes.Init();
-	sCity.cRoutes.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths, &sCity.cWays);
+	InitTestCity(&sCity, 4, 256, 256);
 
 	TestCrossings(&sCity);
 	TestRouteOver(&sCity);
 	TestRoutesBetween(&sCity);
 	TestRoutesInOneLot(&sCity);
 
-	sCity.cRoutes.Kill();
-	sCity.cWays.Kill();
-	sCity.cPaths.Kill();
-	sCity.cMaker.Kill();
+	KillTestCity(&sCity);
 	ObjectsKill(false);
 	TestStatistics();
 }

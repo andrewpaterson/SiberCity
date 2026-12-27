@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "SiberCityLib/CityGrid.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -82,31 +83,6 @@ void TestPropShapes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-void FillTestGround(CCityGrid* pcGrid, CPatternTable* pcPatterns)
-{
-	SFinePattern	sPattern;
-	STurnedPattern	sGround;
-	int32			x;
-	int32			y;
-
-	ClearPattern(&sPattern);
-	FillPattern(&sPattern, 0, 0, 0, 8, 8, 2, FK_Concrete);
-	sGround = pcPatterns->Add(&sPattern);
-	for (y = 0; y < pcGrid->GetDepth(); y++)
-	{
-		for (x = 0; x < pcGrid->GetWidth(); x++)
-		{
-			pcGrid->SetColumn(x, y, &sGround, 1);
-			pcGrid->SetGround(x, y, 10, SLOPE_FLAT);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // They're kept by column, level and from the back to the front, however
 // they were put there.
 //
@@ -123,7 +99,7 @@ void TestPropLists(void)
 	AssertSize(8, sizeof(SCityProp));
 	cPatterns.Init();
 	cGrid.Init(32, 32, &cPatterns);
-	FillTestGround(&cGrid, &cPatterns);
+	FillTestGround(&cGrid);
 	AssertSize(0, cGrid.GetProps(3, 3, &psProps));
 	AssertNull(psProps);
 	AssertSize(0, cGrid.GetProps(-1, 3, &psProps));
@@ -185,7 +161,7 @@ void TestPropPlaces(void)
 
 	cPatterns.Init();
 	cGrid.Init(16, 16, &cPatterns);
-	FillTestGround(&cGrid, &cPatterns);
+	FillTestGround(&cGrid);
 
 	cGrid.PutProp(3, 4, 0, PR_Bin, 0);
 	AssertSize(1, cGrid.GetProps(3, 4, &psProp));
