@@ -58,17 +58,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CITY_WINDOW_FASTEST			16		//Times the speed people walk at.
-#define CITY_WINDOW_START_MINUTE	480		//Of the day: eight in the morning, with most people on their way to work.
-
-#define CITY_WINDOW_ARGUMENT_SEED		"--seed"		//The city's seed.
-#define CITY_WINDOW_ARGUMENT_PLACE		"--place"		//"x,y" or "x,y,levels": the area to begin with.
-#define CITY_WINDOW_ARGUMENT_TIME		"--time"		//"hour:minute": when to begin.
-#define CITY_WINDOW_ARGUMENT_PASS		"--pass"		//Minutes that go by from then before anything's seen.
-#define CITY_WINDOW_ARGUMENT_WHO		"--who"			//The number of someone to follow.
-#define CITY_WINDOW_ARGUMENT_BOARD		"--board"		//SFT65 or HCP65: whose colours to begin with.
-#define CITY_WINDOW_ARGUMENT_MAP		"--map"			//The number of the map's colours to begin with (ECityMapColours).
-#define CITY_WINDOW_ARGUMENT_SNAPSHOT	"--snapshot"	//A file the window is saved to as a PNG.
-#define CITY_WINDOW_ARGUMENT_EXIT		"--exit"		//The window closes once the snapshot is saved.
 
 
 //A city in a window: on the left its map, and on the right one area of it, drawn once when it's chosen, with the people
@@ -91,7 +80,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //G goes to something that's going on, and to something else each time it's pressed (CCitySights).  If it's trouble,
 //whoever it's about is chosen and followed.
 //
-//Its arguments: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with; --time, "hour:minute",
+//Its arguments, which it doesn't open without understanding: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with; --time, "hour:minute",
 //when to begin; --pass, minutes that go by from then before anything's seen; --who, someone's number, to follow;
 //--board, SFT65 or HCP65, whose colours to begin with; --map, the number of the map's colours (ECityMapColours);
 //--snapshot <file> saves the window as a PNG there, and --exit then closes it, which is how it's looked at on the
@@ -201,9 +190,11 @@ public:
 	void	SlowerKey(SComponentInputEvent* psEvent);
 
 protected:
-	void	ReadArguments(int argc, char* argv[]);
-	void	ReadPlace(const char* szPlace);
-	void	ReadTime(const char* szTime);
+	bool	ReadArguments(int argc, char* argv[]);
+	bool	ReadArgument(int32 iOption, const char* szValue);
+	bool	ReadPlace(const char* szPlace);
+	bool	ReadTime(const char* szTime);
+	bool	ReadBoard(const char* szBoard);
 	void	AddComponents(void);
 	void	AddKeys(Ptr<CGridContainer> pMain);
 	Ptr<CLabel>	MakeKeysLabel(const char* szText);

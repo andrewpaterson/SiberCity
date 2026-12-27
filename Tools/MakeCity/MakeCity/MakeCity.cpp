@@ -39,15 +39,12 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PeoplePictures.h"
 #include "SiberCityLib/PictureScreen.h"
 #include "SiberCityLib/PictureStore.h"
+#include "SiberCityLib/ProgramOptions.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "SupportLib/PNGWriter.h"
 
 
-//MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>]
-//    [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]
-//    [--map <file>] [--rooms <x,y,storey>] [--homes <of each kind>] [--levels <how many>] [--where <a prop's number>]
-//
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  Kinds are every kind of building side by side,
 //and not a city.  With a folder of pictures, the finished ones
 //are read from its folder Finished and anything wrong with them is said; with --paint, the guides, sheets and masks of
@@ -73,7 +70,51 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //--rooms writes out the plan of a storey of the building a game cell is in.  Storey 0 is the ground's.
 #define MAKE_CITY_MAP_SCALE		2
 #define MAKE_CITY_VIEW_TICKS	2		//Between two pictures: 10 a second.
-#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>] [--map <file>] [--rooms <x,y,storey>] [--homes <of each kind>] [--levels <how many>] [--where <a prop's number>]\n"
+
+
+enum EMakeCityOption
+{
+	MCO_Make,
+	MCO_Seed,
+	MCO_Relief,
+	MCO_Pictures,
+	MCO_Paint,
+	MCO_Screen,
+	MCO_Cut,
+	MCO_Out,
+	MCO_View,
+	MCO_To,
+	MCO_Frames,
+	MCO_Minute,
+	MCO_Map,
+	MCO_Rooms,
+	MCO_Homes,
+	MCO_Levels,
+	MCO_Where,
+	MCO_Max,
+};
+
+
+static const SProgramOption	gasOptions[MCO_Max] =
+{
+	{"--make", "city|kinds"},
+	{"--seed", "<seed>"},
+	{"--relief", "<fine cells>"},
+	{"--pictures", "<folder>"},
+	{"--paint", "<most>"},
+	{"--screen", "<x,y>"},
+	{"--cut", "<file>"},
+	{"--out", "<file>"},
+	{"--view", "<x,y,width,height>"},
+	{"--to", "<the view's files>"},
+	{"--frames", "<how many>"},
+	{"--minute", "<of the day>"},
+	{"--map", "<file>"},
+	{"--rooms", "<x,y,storey>"},
+	{"--homes", "<of each kind>"},
+	{"--levels", "<how many>"},
+	{"--where", "<a prop's number>"},
+};
 
 
 struct SMakeCityOptions
@@ -105,16 +146,112 @@ struct SMakeCityOptions
 
 //////////////////////////////////////////////////////////////////////////
 //
+// False if what comes after it isn't what it wants.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ReadOption(SMakeCityOptions* psOptions, int32 iOption, const char* szValue)
+{
+	int32	iPaint;
+	int		x;
+	int		y;
+	int		iWidth;
+	int		iHeight;
+	int		iStorey;
+
+	switch (iOption)
+	{
+	case MCO_Make:
+		psOptions->bKinds = StringCompare(szValue, "kinds") == 0;
+		return psOptions->bKinds || (StringCompare(szValue, "city") == 0);
+
+	case MCO_Seed:
+		return ReadOptionSeed(szValue, &psOptions->uiSeed);
+
+	case MCO_Relief:
+		return ReadOptionNumber(szValue, 0, CITY_HEIGHTS_MOST, &psOptions->iRelief);
+
+	case MCO_Pictures:
+		psOptions->szPictures = szValue;
+		return true;
+
+	case MCO_Paint:
+		if (!ReadOptionNumber(szValue, 0, INT32_MAX, &iPaint))
+		{
+			return false;
+		}
+		psOptions->uiPaint = (size)iPaint;
+		return true;
+
+	case MCO_Screen:
+		psOptions->bScreen = sscanf(szValue, "%d,%d", &x, &y) == 2;
+		if (psOptions->bScreen)
+		{
+			psOptions->sScreen.Init(x, y);
+		}
+		return psOptions->bScreen;
+
+	case MCO_Cut:
+		psOptions->szCut = szValue;
+		return true;
+
+	case MCO_Out:
+		psOptions->szOut = szValue;
+		return true;
+
+	case MCO_View:
+		psOptions->bView = (sscanf(szValue, "%d,%d,%d,%d", &x, &y, &iWidth, &iHeight) == 4) && (iWidth > 0) && (iHeight > 0);
+		if (psOptions->bView)
+		{
+			psOptions->sView.Init(x, y);
+			psOptions->sViewSize.Init(iWidth, iHeight);
+		}
+		return psOptions->bView;
+
+	case MCO_To:
+		psOptions->szViewTo = szValue;
+		return true;
+
+	case MCO_Frames:
+		return ReadOptionNumber(szValue, 0, INT32_MAX, &psOptions->iFrames);
+
+	case MCO_Minute:
+		return ReadOptionNumber(szValue, 0, MINUTES_IN_DAY - 1, &psOptions->iMinute);
+
+	case MCO_Map:
+		psOptions->szMap = szValue;
+		return true;
+
+	case MCO_Rooms:
+		psOptions->bRooms = sscanf(szValue, "%d,%d,%d", &x, &y, &iStorey) == 3;
+		if (psOptions->bRooms)
+		{
+			psOptions->sRooms.Init(x, y);
+			psOptions->iStorey = iStorey;
+		}
+		return psOptions->bRooms;
+
+	case MCO_Homes:
+		return ReadOptionNumber(szValue, 0, INT32_MAX, &psOptions->iHomes);
+
+	case MCO_Levels:
+		return ReadOptionNumber(szValue, 0, CITY_LEVELS_MAX, &psOptions->iLevels);
+
+	case MCO_Where:
+		return ReadOptionNumber(szValue, 0, INT32_MAX, &psOptions->iWhere);
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 {
-	int	i;
-	int	x;
-	int	y;
-	int	iWidth;
-	int	iHeight;
-	int	iStorey;
+	const char*	szValue;
+	int32		iOption;
+	int			i;
 
 	psOptions->bKinds = false;
 	psOptions->uiSeed = 1;
@@ -127,88 +264,17 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	psOptions->bView = false;
 	psOptions->szViewTo = NULL;
 	psOptions->iFrames = 0;
-	psOptions->iMinute = 8 * 60;
+	psOptions->iMinute = SIMULATION_START_MINUTE;
 	psOptions->iLevels = CITY_LEVELS_MAX;
 	psOptions->iWhere = -1;
 	psOptions->szMap = NULL;
 	psOptions->bRooms = false;
 	psOptions->iHomes = 0;
-	for (i = 1; i + 1 < argc; i += 2)
+	i = 1;
+	while (i < argc)
 	{
-		if (StringCompare(argv[i], "--seed") == 0)
-		{
-			psOptions->uiSeed = (uint32)strtoul(argv[i + 1], NULL, 10);
-		}
-		else if ((StringCompare(argv[i], "--make") == 0) && ((StringCompare(argv[i + 1], "city") == 0) || (StringCompare(argv[i + 1], "kinds") == 0)))
-		{
-			psOptions->bKinds = StringCompare(argv[i + 1], "kinds") == 0;
-		}
-		else if (StringCompare(argv[i], "--relief") == 0)
-		{
-			psOptions->iRelief = (int32)strtoul(argv[i + 1], NULL, 10);
-		}
-		else if (StringCompare(argv[i], "--pictures") == 0)
-		{
-			psOptions->szPictures = argv[i + 1];
-		}
-		else if (StringCompare(argv[i], "--paint") == 0)
-		{
-			psOptions->uiPaint = (size)strtoul(argv[i + 1], NULL, 10);
-		}
-		else if ((StringCompare(argv[i], "--screen") == 0) && (sscanf(argv[i + 1], "%d,%d", &x, &y) == 2))
-		{
-			psOptions->bScreen = true;
-			psOptions->sScreen.Init(x, y);
-		}
-		else if (StringCompare(argv[i], "--cut") == 0)
-		{
-			psOptions->szCut = argv[i + 1];
-		}
-		else if (StringCompare(argv[i], "--out") == 0)
-		{
-			psOptions->szOut = argv[i + 1];
-		}
-		else if ((StringCompare(argv[i], "--view") == 0) && (sscanf(argv[i + 1], "%d,%d,%d,%d", &x, &y, &iWidth, &iHeight) == 4) && (iWidth > 0) && (iHeight > 0))
-		{
-			psOptions->bView = true;
-			psOptions->sView.Init(x, y);
-			psOptions->sViewSize.Init(iWidth, iHeight);
-		}
-		else if (StringCompare(argv[i], "--to") == 0)
-		{
-			psOptions->szViewTo = argv[i + 1];
-		}
-		else if (StringCompare(argv[i], "--levels") == 0)
-		{
-			psOptions->iLevels = atoi(argv[i + 1]);
-		}
-		else if (StringCompare(argv[i], "--where") == 0)
-		{
-			psOptions->iWhere = atoi(argv[i + 1]);
-		}
-		else if (StringCompare(argv[i], "--map") == 0)
-		{
-			psOptions->szMap = argv[i + 1];
-		}
-		else if (StringCompare(argv[i], "--homes") == 0)
-		{
-			psOptions->iHomes = atoi(argv[i + 1]);
-		}
-		else if ((StringCompare(argv[i], "--rooms") == 0) && (sscanf(argv[i + 1], "%d,%d,%d", &x, &y, &iStorey) == 3))
-		{
-			psOptions->bRooms = true;
-			psOptions->sRooms.Init(x, y);
-			psOptions->iStorey = (int32)iStorey;
-		}
-		else if (StringCompare(argv[i], "--frames") == 0)
-		{
-			psOptions->iFrames = (int32)strtoul(argv[i + 1], NULL, 10);
-		}
-		else if (StringCompare(argv[i], "--minute") == 0)
-		{
-			psOptions->iMinute = (int32)strtoul(argv[i + 1], NULL, 10);
-		}
-		else
+		iOption = ReadProgramOption(gasOptions, MCO_Max, argc, argv, &i, &szValue);
+		if (!ReadOption(psOptions, iOption, szValue))
 		{
 			return false;
 		}
@@ -217,7 +283,7 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	{
 		return false;
 	}
-	return (i == argc) && (((psOptions->uiPaint == 0) && !psOptions->bScreen) || (psOptions->szPictures != NULL));
+	return ((psOptions->uiPaint == 0) && !psOptions->bScreen) || (psOptions->szPictures != NULL);
 }
 
 
@@ -528,7 +594,7 @@ int __cdecl main(int argc, char* argv[])
 
 	if (!ReadOptions(argc, argv, &sOptions))
 	{
-		printf(MAKE_CITY_USAGE);
+		PrintUsage("MakeCity", gasOptions, MCO_Max);
 		return 1;
 	}
 

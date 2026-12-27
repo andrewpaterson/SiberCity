@@ -34,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define SIMULATION_TICKS_IN_SECOND	20		//Of walking.  The city's clock is faster: a minute of it is TICKS_IN_MINUTE.
 
+#define SIMULATION_START_MINUTE		(8 * 60)	//Of the day, where nobody says: most people are on their way to work.
 #define SIMULATION_PEOPLE_MOST		20000	//A city with homes for more has this many of them.
 
 
