@@ -211,6 +211,25 @@ static int32 CountUnreached(CCityLayout* pcLayout, CBuildingBuilder* pcBuilder, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many rooms of a kind a lot has.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountRooms(CCityRooms* pcRooms, size uiLot, ERoomKind eKind)
+{
+	size	ui;
+	int32	iCount;
+
+	iCount = 0;
+	for (ui = pcRooms->GetLot(uiLot)->uiFirstRoom; ui < (size)pcRooms->GetLot(uiLot)->uiFirstRoom + pcRooms->GetLot(uiLot)->uiRooms; ui++)
+	{
+		iCount += (pcRooms->GetRoom(ui)->uiKind == eKind) ? 1 : 0;
+	}
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every room of every home can be walked to, and a home has what it needs.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -225,6 +244,8 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 	size				ui;
 	size				uiRoom;
 	int32				iUnreached;
+	int32				iTwice;
+	int32				iUnits;
 	int32				iFirmBeds;
 	int32				iNoBeds;
 	int32				iNoSleep;
@@ -241,14 +262,18 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 	AssertSize(0, cBuilder.NumRoomsCutOff());
 
 	iUnreached = 0;
+	iTwice = 0;
 	for (ui = 0; ui < sGround.cLayout.GetLots()->NumElements(); ui++)
 	{
 		if (cRooms.GetLot(ui)->uiFirstCell != UINT32_MAX)
 		{
 			iUnreached += CountUnreached(&sGround.cLayout, &cBuilder, &cRooms, ui);
+			iUnits = cBuilder.GetBuilding(ui)->iUnits;
+			iTwice += ((CountRooms(&cRooms, ui, RK_Bins) > iUnits) || (CountRooms(&cRooms, ui, RK_Boiler) > iUnits)) ? 1 : 0;	//One of each to a stair.
 		}
 	}
 	AssertInt(0, iUnreached);
+	AssertInt(0, iTwice);
 
 	iFirmBeds = 0;
 	iNoBeds = 0;

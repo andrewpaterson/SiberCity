@@ -27,38 +27,54 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many can sleep in a home, by the beds that are there.
+// How many of a prop a room has, of any design, or places to sleep if it's PR_Max.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountInRoom(CCityMaker* pcMaker, size uiRoom, uint16 uiProp)
+{
+	SCityRoom*	psRoom;
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		iCount;
+	int32		x;
+	int32		y;
+
+	iCount = 0;
+	psRoom = pcMaker->mcRooms.GetRoom(uiRoom);
+	for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+	{
+		for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+		{
+			if (pcMaker->mcRooms.GetCell(x, y, psRoom->uiStorey)->uiRoom != uiRoom)
+			{
+				continue;
+			}
+			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if (psProp->uiLevel == pcMaker->mcGrid.GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY)
+				{
+					iCount += (uiProp == PR_Max) ? GetBedPlaces(psProp->uiProp) : ((GetPlainProp(psProp->uiProp) == uiProp) ? 1 : 0);
+				}
+			}
+		}
+	}
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 CountBeds(CCityMaker* pcMaker, SCityHome* psHome)
 {
-	SCityRoom*	psRoom;
-	SCityProp*	psProp;
-	size		uiRoom;
-	size		uiProps;
-	int32		iBeds;
-	int32		x;
-	int32		y;
+	size	uiRoom;
+	int32	iBeds;
 
 	iBeds = 0;
 	for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
 	{
-		psRoom = pcMaker->mcRooms.GetRoom(uiRoom);
-		for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
-		{
-			for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
-			{
-				if (pcMaker->mcRooms.GetCell(x, y, psRoom->uiStorey)->uiRoom != uiRoom)
-				{
-					continue;
-				}
-				for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--)
-				{
-					iBeds += (psProp->uiLevel == pcMaker->mcGrid.GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY) ? GetBedPlaces(psProp->uiProp) : 0;
-					psProp++;
-				}
-			}
-		}
+		iBeds += CountInRoom(pcMaker, uiRoom, PR_Max);
 	}
 	return iBeds;
 }
@@ -212,6 +228,49 @@ static void TestRoomFurnisherBeds(void)
 	AssertInLines(&cMaker, PR_RobotArm, 60);
 	AssertInLines(&cMaker, PR_Conveyor, 80);
 	AssertInLines(&cMaker, PR_AssemblyBench, 80);
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a room's to have one of it has no more of, and whoever lives in one big room can cook in it, over a shop as well.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomFurnisherOnce(void)
+{
+	CCityMaker	cMaker;
+	SCityRoom*	psRoom;
+	size		ui;
+	int32		iTwice;
+	int32		iLobbies;
+	int32		iOpenPlan;
+	int32		iNoCooker;
+
+	cMaker.Init();
+	cMaker.Make(1, 384, 384);
+	iTwice = 0;
+	iLobbies = 0;
+	iOpenPlan = 0;
+	iNoCooker = 0;
+	for (ui = 0; ui < cMaker.mcRooms.NumRooms(); ui++)
+	{
+		psRoom = cMaker.mcRooms.GetRoom(ui);
+		if (psRoom->uiKind == RK_Lobby)
+		{
+			iLobbies++;
+			iTwice += (CountInRoom(&cMaker, ui, PR_Letterboxes) > 1) ? 1 : 0;
+		}
+		if (psRoom->uiKind == RK_OpenPlan)
+		{
+			iOpenPlan++;
+			iNoCooker += (CountInRoom(&cMaker, ui, PR_Cooker) == 0) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iTwice);
+	AssertTrue(iNoCooker * 10 < iOpenPlan);		//One may have no room for it by the sink.
+	AssertTrue(iLobbies > 40);
+	AssertTrue(iOpenPlan > 10);
 	cMaker.Kill();
 }
 
@@ -730,6 +789,7 @@ void TestRoomFurnisher(void)
 	TestRoomFloorReachPast();
 	TestRoomFurnisherDesigns();
 	TestRoomFurnisherBeds();
+	TestRoomFurnisherOnce();
 	TestRoomFurnisherWays();
 
 	TestStatistics();
