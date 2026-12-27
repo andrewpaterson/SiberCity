@@ -844,12 +844,13 @@ bool CCityBehaviour::IsGoneInto(size uiLot)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindWorkplaces(CArrayTemplate<SCityWork>* pasWork)
 {
-	SHomeArea*	psArea;
-	SCityLot*	psLot;
-	SCityWork	sWork;
-	uint32		uiSpot;
-	uint8		uiKind;
-	size		ui;
+	CArrayTemplate<uint16>	auiPosts;	//In an area, by kind.
+	SHomeArea*				psArea;
+	SCityLot*				psLot;
+	SCityWork				sWork;
+	uint32					uiSpot;
+	uint8					uiKind;
+	size					ui;
 
 	sWork.uiSpot = HOME_SPOTS_NONE;
 	sWork.uiShift = 0;
@@ -867,6 +868,8 @@ void CCityBehaviour::FindWorkplaces(CArrayTemplate<SCityWork>* pasWork)
 			pasWork->Add(&sWork);
 		}
 	}
+	auiPosts.Init();
+	auiPosts.AddNum(NumWorkKinds());
 	for (ui = msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
 	{
 		psArea = msParts.pcHomes->GetArea(ui);
@@ -874,22 +877,28 @@ void CCityBehaviour::FindWorkplaces(CArrayTemplate<SCityWork>* pasWork)
 		{
 			continue;
 		}
+		auiPosts.Zero();
+		for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+		{
+			uiKind = msParts.pcHomes->GetWorkKindOf(uiSpot);
+			if (uiKind != WORK_KIND_NONE)
+			{
+				(*auiPosts.Get(uiKind))++;
+			}
+		}
 		for (uiKind = 0; uiKind < NumWorkKinds(); uiKind++)
 		{
 			sWork.uiLot = psArea->uiLot;
 			sWork.uiArea = (uint16)ui;
 			sWork.uiKind = uiKind;
-			sWork.uiPlaces = 0;
-			for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
-			{
-				sWork.uiPlaces = (uint16)(sWork.uiPlaces + ((msParts.pcHomes->GetWorkKindOf(uiSpot) == uiKind) ? NumWorkShifts(GetWorkKind(uiKind)->uiShifts) : 0));
-			}
+			sWork.uiPlaces = (uint16)(*auiPosts.Get(uiKind) * NumWorkShifts(GetWorkKind(uiKind)->uiShifts));
 			if (sWork.uiPlaces > 0)
 			{
 				pasWork->Add(&sWork);
 			}
 		}
 	}
+	auiPosts.Kill();
 }
 
 

@@ -56,6 +56,7 @@ void CCityHomes::Init(void)
 	mauiTasks.Init();
 	mauiOffices.Init();
 	mauiServices.Init();
+	mauiWorkKinds.Init();
 	masFound.Init();
 	mauiFound.Init();
 	mauiOfferSpots.Init();
@@ -80,6 +81,7 @@ void CCityHomes::Kill(void)
 	mauiOfferSpots.Kill();
 	mauiFound.Kill();
 	masFound.Kill();
+	mauiWorkKinds.Kill();
 	mauiServices.Kill();
 	mauiOffices.Kill();
 	mauiTasks.Kill();
@@ -102,6 +104,7 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	uint32					uiSpot;
 	uint32					uiFound;
 	uint16					uiNone;
+	uint8					uiKind;
 	size					ui;
 
 	Kill();
@@ -167,6 +170,8 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	for (ui = 0; ui < masSpots.NumElements(); ui++)
 	{
 		*mauiServices.Get(ui) = GetServiceOf(masSpots.Get(ui)->uiTask);
+		uiKind = FindWorkKindOf((uint32)ui);
+		mauiWorkKinds.Add(&uiKind);
 	}
 	for (ui = 0; ui < masAreas.NumElements(); ui++)
 	{
@@ -795,7 +800,7 @@ void CCityHomes::KeepMost(void)
 	psArea = masAreas.Tail();
 	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
 	{
-		uiKind = GetWorkKindOf(uiSpot);
+		uiKind = FindWorkKindOf(uiSpot);
 		if (uiKind == WORK_KIND_NONE)
 		{
 			continue;
@@ -812,10 +817,12 @@ void CCityHomes::KeepMost(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What someone works as at a spot, WORK_KIND_NONE for one that's not for that.
+// What someone works as at a spot, WORK_KIND_NONE for one that's not for that.  It's looked for while they're made, and
+// known after.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityHomes::GetWorkKindOf(uint32 uiSpot)
+uint8 CCityHomes::GetWorkKindOf(uint32 uiSpot) { return *mauiWorkKinds.Get((size)uiSpot); }
+uint8 CCityHomes::FindWorkKindOf(uint32 uiSpot)
 {
 	SRoomSpot*	psSpot;
 
