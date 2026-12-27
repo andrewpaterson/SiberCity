@@ -1989,10 +1989,10 @@ uint32 CCityBehaviour::FindWorkOffice(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 {
-	SHomeArea*	psWork;
-	SWant*		psWant;
-	uint16		uiNearest;
-	uint16		uiWork;
+	SWant*	psWant;
+	uint16	uiNearest;
+	uint16	uiShop;
+	uint16	uiWork;
 
 	uiNearest = BEHAVIOUR_NONE;
 	psWant = &mpSteps->Get(uiWho)->sWant;
@@ -2003,19 +2003,18 @@ void CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 	}
 	if (psWant->uiTask == PTA_Laundry)
 	{
-		uiWork = msParts.pcHomes->GetAreaAt(GetPlace(uiWho));
-		if ((uiWork != BEHAVIOUR_NONE) && (msParts.pcHomes->GetArea(uiWork)->uiArea == HA_Shop))
+		uiShop = GetShopAt(GetPlace(uiWho));
+		if (uiShop != BEHAVIOUR_NONE)
 		{
-			FindSeatIn(uiWho, uiWork, &uiNearest, psAt);
+			FindSeatIn(uiWho, uiShop, &uiNearest, psAt);
 			return;
 		}
 	}
 	uiWork = GetWorkArea(uiWho);
 	if (uiWork != BEHAVIOUR_NONE)
 	{
-		psWork = msParts.pcHomes->GetArea(uiWork);
 		FindSeatIn(uiWho, uiWork, &uiNearest, psAt);
-		FindSeatIn(uiWho, psWork->uiStaff, &uiNearest, psAt);
+		FindSeatIn(uiWho, msParts.pcHomes->GetArea(uiWork)->uiStaff, &uiNearest, psAt);
 		return;
 	}
 	FindSeatIn(uiWho, GetCreature(uiWho)->uiHome, &uiNearest, psAt);
@@ -2301,6 +2300,7 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 	SDoing*				psDoing;
 	uint32				uiSpot;
 	uint16				uiWork;
+	uint16				uiShop;
 	SPlace				sPlace;
 
 	sPlace = GetPlace(uiWho);
@@ -2323,10 +2323,10 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 	{
 		return msParts.pcHomes->FindSpotAt(uiWork, sPlace);
 	}
-	uiWork = msParts.pcHomes->GetAreaAt(sPlace);
-	if ((uiWork != BEHAVIOUR_NONE) && (msParts.pcHomes->GetArea(uiWork)->uiArea == HA_Shop))
+	uiShop = GetShopAt(sPlace);
+	if (uiShop != BEHAVIOUR_NONE)
 	{
-		return msParts.pcHomes->FindSpotAt(uiWork, sPlace);
+		return msParts.pcHomes->FindSpotAt(uiShop, sPlace);
 	}
 	uiSpot = msParts.pcHomes->FindSpotAt(GetCreature(uiWho)->uiHome, sPlace);
 	if ((uiSpot == HOME_SPOTS_NONE) && (GetHomeArea(uiWho)->uiShared != BEHAVIOUR_NONE))

@@ -244,6 +244,34 @@ uint32 CCityBehaviour::FindOfferIn(uint16 uiWho, uint16 uiShop, uint8 uiService,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One of those nearest to a lot, or BEHAVIOUR_NONE if there's none or it's shut.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetOpenShop(uint16 uiLot, uint8 uiService, int32 iWhich)
+{
+	uint16	uiShop;
+
+	uiShop = msParts.pcHomes->GetNearShop(uiLot, uiService, iWhich);
+	return ((uiShop != BEHAVIOUR_NONE) && IsOpen(uiShop, uiService)) ? uiShop : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The shop that a place is in, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetShopAt(SPlace sPlace)
+{
+	uint16	uiArea;
+
+	uiArea = msParts.pcHomes->GetAreaAt(sPlace);
+	return ((uiArea != BEHAVIOUR_NONE) && (msParts.pcHomes->GetArea(uiArea)->uiArea == HA_Shop)) ? uiArea : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // At each of the nearest that's open for something.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -257,8 +285,8 @@ void CCityBehaviour::LookInShops(uint16 uiWho, CChooser* pcChooser, uint8 uiServ
 	uiLot = GetKnownLot(uiWho);
 	for (i = 0; i < SHOPS_NEAR; i++)
 	{
-		uiShop = msParts.pcHomes->GetNearShop(uiLot, uiService, i);
-		if ((uiShop == BEHAVIOUR_NONE) || !IsOpen(uiShop, uiService))
+		uiShop = GetOpenShop(uiLot, uiService, i);
+		if (uiShop == BEHAVIOUR_NONE)
 		{
 			continue;
 		}
@@ -361,8 +389,8 @@ uint32 CCityBehaviour::FindOffer(uint16 uiWho, uint16 uiTask)
 	uiLot = GetKnownLot(uiWho);
 	for (i = 0; i < SHOPS_NEAR; i++)
 	{
-		uiShop = msParts.pcHomes->GetNearShop(uiLot, uiService, i);
-		if ((uiShop == BEHAVIOUR_NONE) || !IsOpen(uiShop, uiService))
+		uiShop = GetOpenShop(uiLot, uiService, i);
+		if (uiShop == BEHAVIOUR_NONE)
 		{
 			continue;
 		}
@@ -390,25 +418,20 @@ uint32 CCityBehaviour::FindOffer(uint16 uiWho, uint16 uiTask)
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::FindShopFor(uint16 uiWho, uint8 uiService)
 {
-	SHomeArea*	psArea;
-	uint16		uiShop;
-	uint16		uiLot;
-	int32		i;
+	uint16	uiShop;
+	uint16	uiLot;
+	int32	i;
 
-	uiShop = msParts.pcHomes->GetAreaAt(GetPlace(uiWho));
-	if (uiShop != BEHAVIOUR_NONE)
+	uiShop = GetShopAt(GetPlace(uiWho));
+	if ((uiShop != BEHAVIOUR_NONE) && ((msParts.pcHomes->GetArea(uiShop)->uiServices & (1 << uiService)) != 0))
 	{
-		psArea = msParts.pcHomes->GetArea(uiShop);
-		if ((psArea->uiArea == HA_Shop) && ((psArea->uiServices & (1 << uiService)) != 0))
-		{
-			return uiShop;
-		}
+		return uiShop;
 	}
 	uiLot = GetHomeArea(uiWho)->uiLot;
 	for (i = 0; i < SHOPS_NEAR; i++)
 	{
-		uiShop = msParts.pcHomes->GetNearShop(uiLot, uiService, i);
-		if ((uiShop != BEHAVIOUR_NONE) && IsOpen(uiShop, uiService))
+		uiShop = GetOpenShop(uiLot, uiService, i);
+		if (uiShop != BEHAVIOUR_NONE)
 		{
 			return uiShop;
 		}
@@ -500,13 +523,7 @@ uint16 CCityBehaviour::FindCompanion(uint16 uiWho)
 // Only at a laundrette.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::GetWashPrice(uint16 uiWho)
-{
-	uint16	uiArea;
-
-	uiArea = msParts.pcHomes->GetAreaAt(GetPlace(uiWho));
-	return (uint16)(((uiArea != BEHAVIOUR_NONE) && (msParts.pcHomes->GetArea(uiArea)->uiArea == HA_Shop)) ? PRICE_OF_WASH : 0);
-}
+uint16 CCityBehaviour::GetWashPrice(uint16 uiWho) { return (uint16)((GetShopAt(GetPlace(uiWho)) != BEHAVIOUR_NONE) ? PRICE_OF_WASH : 0); }
 
 
 //////////////////////////////////////////////////////////////////////////

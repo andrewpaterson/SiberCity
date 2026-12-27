@@ -446,6 +446,7 @@ protected:
 	uint16				FindPlayingOut(uint16 uiWho);
 	bool				FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
 	void				LookForMeal(uint16 uiWho, CChooser* pcChooser);
+	void				LookAtMeal(uint16 uiWho, CChooser* pcChooser, uint32 uiOffer, uint32* puiNearest, uint16* puiLeast);
 	uint32				FindStreetMachine(uint16 uiWho);
 	bool				HasFoodAtHome(uint16 uiWho);
 	void				FindSupper(uint16 uiWho, SWant* psWant);
@@ -494,6 +495,8 @@ protected:
 	void				LookInShops(uint16 uiWho, CChooser* pcChooser, uint8 uiService);
 	void				LookAtTask(CChooser* pcChooser, uint16 uiArea, uint16 uiTask);
 	void				LookAroundTown(uint16 uiWho, CChooser* pcChooser);
+	uint16				GetOpenShop(uint16 uiLot, uint8 uiService, int32 iWhich);
+	uint16				GetShopAt(SPlace sPlace);
 	uint16				FindShopFor(uint16 uiWho, uint8 uiService);
 	bool				FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
 	void				FillShops(CArrayTemplate<SCityWork>* pasWork);

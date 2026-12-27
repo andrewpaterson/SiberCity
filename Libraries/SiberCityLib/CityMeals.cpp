@@ -39,46 +39,53 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::LookForMeal(uint16 uiWho, CChooser* pcChooser)
 {
-	uint32	uiOffer;
 	uint32	uiNearest;
 	uint16	uiShop;
 	uint16	uiLot;
-	uint16	uiFar;
 	uint16	uiLeast;
 	int32	i;
 
 	uiLot = GetKnownLot(uiWho);
 	uiNearest = ITEM_NONE;
 	uiLeast = UINT16_MAX;
-	for (i = 0; i <= SHOPS_NEAR; i++)
+	for (i = 0; i < SHOPS_NEAR; i++)
 	{
-		if (i < SHOPS_NEAR)
+		uiShop = GetOpenShop(uiLot, SV_Eating, i);
+		if (uiShop != BEHAVIOUR_NONE)
 		{
-			uiShop = msParts.pcHomes->GetNearShop(uiLot, SV_Eating, i);
-			uiOffer = ((uiShop != BEHAVIOUR_NONE) && IsOpen(uiShop, SV_Eating)) ? FindOfferIn(uiWho, uiShop, SV_Eating, BEHAVIOUR_NONE) : ITEM_NONE;
-		}
-		else
-		{
-			uiOffer = FindStreetMachine(uiWho);
-		}
-		if (uiOffer == ITEM_NONE)
-		{
-			continue;
-		}
-		uiFar = GetDistance(uiWho, GetPlace(uiWho), mpOffers->Get(uiOffer)->sPlace);
-		if (uiFar <= MEAL_FAR)
-		{
-			pcChooser->LookAt(uiOffer);
-		}
-		if (uiFar < uiLeast)
-		{
-			uiLeast = uiFar;
-			uiNearest = uiOffer;
+			LookAtMeal(uiWho, pcChooser, FindOfferIn(uiWho, uiShop, SV_Eating, BEHAVIOUR_NONE), &uiNearest, &uiLeast);
 		}
 	}
+	LookAtMeal(uiWho, pcChooser, FindStreetMachine(uiWho), &uiNearest, &uiLeast);
 	if ((uiNearest != ITEM_NONE) && (uiLeast > MEAL_FAR) && !HasFoodAtHome(uiWho))
 	{
 		pcChooser->LookAt(uiNearest);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Has it looked at if it isn't far, and be the nearest if none's been nearer.  uiOffer may be ITEM_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::LookAtMeal(uint16 uiWho, CChooser* pcChooser, uint32 uiOffer, uint32* puiNearest, uint16* puiLeast)
+{
+	uint16	uiFar;
+
+	if (uiOffer == ITEM_NONE)
+	{
+		return;
+	}
+	uiFar = GetDistance(uiWho, GetPlace(uiWho), mpOffers->Get(uiOffer)->sPlace);
+	if (uiFar <= MEAL_FAR)
+	{
+		pcChooser->LookAt(uiOffer);
+	}
+	if (uiFar < *puiLeast)
+	{
+		*puiLeast = uiFar;
+		*puiNearest = uiOffer;
 	}
 }
 
