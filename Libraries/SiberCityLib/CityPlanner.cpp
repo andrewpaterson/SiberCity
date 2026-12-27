@@ -693,6 +693,10 @@ int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefo
 			{
 				continue;
 			}
+			if ((iShort > 0) && CanCut(iFirst, 0) && CanCut(iLength - iRoad - iFirst, 0))
+			{
+				continue;	//It has been looked at.
+			}
 			iPlace = iStart + iFirst;
 			if (bAlongX)
 			{
