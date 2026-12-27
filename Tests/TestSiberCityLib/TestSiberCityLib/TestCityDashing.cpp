@@ -32,7 +32,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DASHING_PEOPLE			6000
 #define DASHING_TICKS			2400
 #define DASHING_LONGEST			100		//Ticks that someone who's running stands at a kerb: as long as something slow, which may speed up, takes to come by.
-#define DASHING_ANOTHER_ROAD	(12 * WALK_UNITS)	//As far over a road is another, on a bridge.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -48,12 +47,9 @@ static void TestCityDashingWork(CCityMaker* pcMaker)
 	CCityTraffic*			pcTraffic;
 	CCityWalkers*			pcWalkers;
 	SCityWalker*			psWalker;
-	SCityVehicle*			psVehicle;
-	SCityVehicle*			psOther;
 	CArrayTemplate<int32>	aiAtKerb;
 	int32*					piAtKerb;
 	size					ui;
-	size					uj;
 	uint16					uiWho;
 	int32					iTick;
 	int32					iOnPeople;
@@ -63,18 +59,12 @@ static void TestCityDashingWork(CCityMaker* pcMaker)
 	int32					iWaited;
 	int32					iLongest;
 	int32					iStoodInRoad;
-	int32					iStill;
 	bool					bOnRoad;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, DASHING_PEOPLE);
 	pcTraffic = pSimulation->GetTraffic();
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
-	iStill = 0;
-	aiAtKerb.Init();
-	for (ui = 0; ui < pSimulation->GetBehaviour()->NumWhos(); ui++)
-	{
-		aiAtKerb.Add(&iStill);
-	}
+	InitFilled(&aiAtKerb, pSimulation->GetBehaviour()->NumWhos(), 0);
 	iOnPeople = 0;
 	iTouching = 0;
 	iInRoad = 0;
@@ -105,11 +95,7 @@ static void TestCityDashingWork(CCityMaker* pcMaker)
 				iInRoad++;
 				iStoodInRoad += (psWalker->uiStood > 0) ? 1 : 0;
 				*piAtKerb = 0;
-				for (uj = 0; uj < pcTraffic->NumVehicles(); uj++)
-				{
-					psVehicle = pcTraffic->GetVehicle(uj);
-					iOnPeople += ((psVehicle->uiLane != CITY_NONE) && (Absolute(psVehicle->sPlace.z - psWalker->sPlace.z) < DASHING_ANOTHER_ROAD) && IsUnderVehicle(psVehicle, psWalker->sPlace.x, psWalker->sPlace.y)) ? 1 : 0;
-				}
+				iOnPeople += IsUnderAny(pcTraffic, psWalker->sPlace) ? 1 : 0;
 			}
 			else if (((size)psWalker->uiStep + 1 < psWalker->asWay.NumElements()) && pcTraffic->IsOnCrossing(*psWalker->asWay.Get((size)psWalker->uiStep + 1)) &&
 				(pcWalkers->GetLine(psWalker).x == psWalker->sNext.x) && (pcWalkers->GetLine(psWalker).y == psWalker->sNext.y))
@@ -124,18 +110,7 @@ static void TestCityDashingWork(CCityMaker* pcMaker)
 				*piAtKerb = 0;
 			}
 		}
-		for (ui = 0; ((iTick & 7) == 0) && (ui < pcTraffic->NumVehicles()); ui++)
-		{
-			psVehicle = pcTraffic->GetVehicle(ui);
-			for (uj = ui + 1; (psVehicle->uiLane != CITY_NONE) && (uj < pcTraffic->NumVehicles()); uj++)
-			{
-				psOther = pcTraffic->GetVehicle(uj);
-				if ((psOther->uiLane != CITY_NONE) && (Absolute(psOther->sPlace.z - psVehicle->sPlace.z) < DASHING_ANOTHER_ROAD) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < 3 * TRAFFIC_CELL) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < 3 * TRAFFIC_CELL))
-				{
-					iTouching += (DoVehiclesTouch(psVehicle, psOther) || DoVehiclesTouch(psOther, psVehicle)) ? 1 : 0;
-				}
-			}
-		}
+		iTouching += ((iTick & 7) == 0) ? CountTouching(pcTraffic) : 0;
 	}
 	gcLogger.Info2("Those who ran were in the road for ", IntToString(iInRoad), " ticks, and stopped at a kerb ", IntToString(iKerbs), " times for ", IntToString(iWaited), ", at most ", IntToString(iLongest), NULL);
 	AssertInt(0, iOnPeople);

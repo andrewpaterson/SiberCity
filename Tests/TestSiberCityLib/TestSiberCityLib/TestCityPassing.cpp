@@ -127,7 +127,7 @@ static void RunPassing(STestPassing* psCity, SPlace* asFrom, SPlace* asTo, uint1
 			}
 			psRun->iTurns += ((auiFacing[ui] != 0xff) && (auiFacing[ui] != psWalker->uiFacing)) ? 1 : 0;
 			auiFacing[ui] = psWalker->uiFacing;
-			iFar = Greater(abs(psWalker->sPlace.x - asBefore[ui].x), abs(psWalker->sPlace.y - asBefore[ui].y));
+			iFar = GetWalkFar(psWalker->sPlace, asBefore[ui]);
 			psRun->iTooFast += ((iFar > psWalker->uiPace) && (iFar < 2 * TRAFFIC_CELL)) ? 1 : 0;
 			for (uiOther = (uint16)(ui + 1); uiOther < uiNum; uiOther++)
 			{
@@ -451,9 +451,7 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	pcPeople->SetShown(SInt32Vec2(64, 48), 100);
-	auiBlocked.Init();
-	auiBlocked.AddNum(pcPeople->NumWhos());
-	auiBlocked.Zero();
+	InitFilled(&auiBlocked, pcPeople->NumWhos(), (uint16)0);
 	iBlocked = 0;
 	iCalm = 0;
 	iLongest = 0;

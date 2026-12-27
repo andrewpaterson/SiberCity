@@ -41,23 +41,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether a section has what an array has.
-//
-//////////////////////////////////////////////////////////////////////////
-template<class M>
-static void AssertSection(CCityFile* pcFile, uint16 uiSection, CArrayTemplate<M>* pasExpected)
-{
-	const SCitySection*	psSection;
-
-	psSection = pcFile->FindSection(uiSection);
-	AssertSize(pasExpected->NumElements(), psSection->uiItems);
-	AssertInt(0, psSection->uiOffset % CITY_SECTOR_BYTES);
-	AssertTrue(memcmp(pasExpected->GetData(), pcFile->GetItems(uiSection), pasExpected->NumElements() * sizeof(M)) == 0);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Everyone and everything in the simulation is found in the file, starting from the lots.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -84,9 +67,7 @@ static void TestPeopleReadBack(CCityMaker* pcMaker, CCityBehaviour* pcPeople, CC
 	psDwellings = (const SCityDwelling*)pcFile->GetItems(CITY_SECTION_DWELLINGS);
 	psHouseholds = (const SCityHousehold*)pcFile->GetItems(CITY_SECTION_HOUSEHOLDS);
 	psPeople = (const SCityPerson*)pcFile->GetItems(CITY_SECTION_PEOPLE);
-	auiFound.Init();
-	auiFound.AddNum(pcPeople->NumWhos());
-	auiFound.Zero();
+	InitFilled(&auiFound, pcPeople->NumWhos(), (uint8)0);
 	uiWrong = 0;
 	uiWorkers = 0;
 	for (uiLot = 0; uiLot < pcFile->FindSection(CITY_SECTION_LOTS)->uiItems; uiLot++)
@@ -150,9 +131,7 @@ static void TestItemsReadBack(CCityMaker* pcMaker, CCityBehaviour* pcPeople, CCi
 	uint8					uiWhere;
 
 	psHolders = (const SItemHolder*)pcFile->GetItems(CITY_SECTION_HOLDERS);
-	auiHeld.Init();
-	auiHeld.AddNum((size)pcPeople->GetItems()->NumHolders());
-	auiHeld.Zero();
+	InitFilled(&auiHeld, (size)pcPeople->GetItems()->NumHolders(), (uint8)0);
 	uiItems = 0;
 	uiWrong = 0;
 	for (ui = 0; ui < pcMaker->mcGrid.NumRegions(); ui++)
@@ -194,23 +173,6 @@ static void TestItemsReadBack(CCityMaker* pcMaker, CCityBehaviour* pcPeople, CCi
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static bool LoadPeopleBytes(CCityFile* pcFile, CArrayTemplate<uint8>* pauiBytes)
-{
-	CFileBasic	cFile;
-	bool		bResult;
-
-	cFile.Init(MemoryFile(pauiBytes->GetData(), (filePos)pauiBytes->NumElements()));
-	bResult = pcFile->Load(&cFile);
-	cFile.Kill();
-	return bResult;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // A file is refused if what it says of its people can't be: here the number at an offset into a section's first item is one
 // there can't be.
 //
@@ -224,9 +186,9 @@ static void AssertRefused(CCityFile* pcFile, CArrayTemplate<uint8>* pauiBytes, u
 	memcpy(auiOld, puiAt, sizeof(auiOld));
 	puiAt[0] = (uint8)uiWrong;
 	puiAt[1] = (uint8)(uiWrong >> 8);
-	AssertFalse(LoadPeopleBytes(pcFile, pauiBytes));
+	AssertFalse(LoadBytes(pcFile, pauiBytes->GetData(), pauiBytes->NumElements()));
 	memcpy(puiAt, auiOld, sizeof(auiOld));
-	AssertTrue(LoadPeopleBytes(pcFile, pauiBytes));
+	AssertTrue(LoadBytes(pcFile, pauiBytes->GetData(), pauiBytes->NumElements()));
 }
 
 

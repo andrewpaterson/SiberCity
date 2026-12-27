@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TOGETHER_PEOPLE		2000
@@ -49,12 +50,9 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	CArrayTemplate<uint8>		auiHas;		//1 if they've ever been beside somebody, and 2 once they've got there.
 	CArrayTemplate<uint8>		auiSeen;	//Whether they were, a tick ago.
 	CArrayTemplate<SInt32Vec3>	asWas;
-	SInt32Vec3					sNone;
 	SCityWalker*				psWalker;
 	SCityWalker*				psWith;
-	uint16						uiNobody;
 	uint16						uiWho;
-	uint8						uiNo;
 	int32						iTick;
 	int32						iFar;
 	int32						iBeside;
@@ -70,21 +68,11 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TOGETHER_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
-	auiWith.Init();
-	auiHas.Init();
-	auiSeen.Init();
-	asWas.Init();
-	uiNobody = BEHAVIOUR_NONE;
-	uiNo = 0;
-	sNone.Init(0, 0, 0);
-	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
-	{
-		auiWith.Add(&uiNobody);
-		auiHas.Add(&uiNo);
-		auiSeen.Add(&uiNo);
-		asWas.Add(&sNone);
-	}
+	ShowWholeCity(pcPeople, pcMaker);
+	InitFilled(&auiWith, pcPeople->NumWhos(), (uint16)BEHAVIOUR_NONE);
+	InitFilled(&auiHas, pcPeople->NumWhos(), (uint8)0);
+	InitFilled(&auiSeen, pcPeople->NumWhos(), (uint8)0);
+	InitFilled(&asWas, pcPeople->NumWhos(), SInt32Vec3(0, 0, 0));
 	iBeside = 0;
 	iApart = 0;
 	iLost = 0;
@@ -119,11 +107,11 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 			}
 			else if (pcWalkers->IsSeen(uiWho) && (psWith->uiLeg == WK_Street) && (*auiSeen.Get(uiWho) != 0))
 			{
-				iFar = Greater(abs(psWalker->sPlace.x - psWith->sPlace.x), abs(psWalker->sPlace.y - psWith->sPlace.y));
+				iFar = GetWalkFar(psWalker->sPlace, psWith->sPlace);
 				iBeside++;
 				iApart += (iFar > TOGETHER_APART) ? 1 : 0;
 				iLost += (iFar > TOGETHER_LOST) ? 1 : 0;
-				iJumps += (Greater(abs(psWalker->sPlace.x - asWas.Get(uiWho)->x), abs(psWalker->sPlace.y - asWas.Get(uiWho)->y)) > TOGETHER_JUMP) ? 1 : 0;
+				iJumps += (GetWalkFar(psWalker->sPlace, *asWas.Get(uiWho)) > TOGETHER_JUMP) ? 1 : 0;
 			}
 			iElsewhere += ((iTick % 8 == 0) && pcWalkers->IsWalking(psWalker->uiBeside) && !pSimulation->GetWays()->IsSameLot(psWalker->sGoal, psWith->sGoal) &&
 				(abs(GetPlaceCell(psWalker->sGoal).x - GetPlaceCell(psWith->sGoal).x) + abs(GetPlaceCell(psWalker->sGoal).y - GetPlaceCell(psWith->sGoal).y) > 8)) ? 1 : 0;

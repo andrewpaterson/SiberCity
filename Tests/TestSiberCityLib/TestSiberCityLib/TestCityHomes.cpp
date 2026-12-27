@@ -232,9 +232,7 @@ static void CheckAtHome(CCityBehaviour* pcPeople, CCityHomes* pcHomes, CIndoorWa
 	int32					iNaked;
 	int32					iNotClothes;
 
-	auiTaken.Init();
-	auiTaken.AddNum(pcHomes->NumSpots());
-	auiTaken.Zero();
+	InitFilled(&auiTaken, pcHomes->NumSpots(), (uint8)0);
 	iShared = 0;
 	iElsewhere = 0;
 	iNaked = 0;

@@ -256,7 +256,7 @@ static void TestRiding(STestRides* psCity)
 			//They never jump while they're seen, and there's somewhere to stand wherever they'd be let off.
 			if (cWalkers.IsSeen(uiWho) && (uiLast != WK_Riding) && (uiLast != WK_None))
 			{
-				iWrong += (Greater(abs(psWalker->sPlace.x - sLast.x), abs(psWalker->sPlace.y - sLast.y)) > psWalker->uiPace) ? 1 : 0;
+				iWrong += (GetWalkFar(psWalker->sPlace, sLast) > psWalker->uiPace) ? 1 : 0;
 			}
 			if (psWalker->uiLeg == WK_Riding)
 			{
@@ -468,7 +468,7 @@ static void TestTrains(STestRides* psCity)
 			}
 			if (cWalkers.IsSeen(uiWho) && (auiLegs[uiWho] != WK_Riding) && (auiLegs[uiWho] != WK_None) && (auiLegs[uiWho] != WK_Waiting))
 			{
-				iWrong += (Greater(abs(psWalker->sPlace.x - asLast[uiWho].x), abs(psWalker->sPlace.y - asLast[uiWho].y)) > psWalker->uiPace) ? 1 : 0;
+				iWrong += (GetWalkFar(psWalker->sPlace, asLast[uiWho]) > psWalker->uiPace) ? 1 : 0;
 				iWrong += (abs(psWalker->sPlace.z - asLast[uiWho].z) > 2 * WALK_UNITS) ? 1 : 0;
 			}
 			auiLegs[uiWho] = psWalker->uiLeg;

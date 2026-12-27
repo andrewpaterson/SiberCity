@@ -32,6 +32,7 @@
 #include "SiberCityLib/Props.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -326,10 +327,7 @@ static void TestLivedIn(CCityMaker* pcCity)
 	AssertTrue((iLeast >= 68) && (iLeast < 98));
 	AssertTrue((iMost <= 131) && (iMost > 102));
 
-	for (i = 0; i < 20 * 40; i++)
-	{
-		pSimulation->Tick();
-	}
+	TickMinutes(&pSimulation, 40);
 	pcPeople->PutInRecords();
 	pcRecords = &pcCity->mcRecords;
 	uiPeople = 0;

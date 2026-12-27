@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TALKS_PEOPLE	2000
@@ -51,7 +52,6 @@ static void TestTalking(CCityMaker* pcMaker)
 	SInt32Vec3				sTo;
 	uint16					uiWho;
 	uint16					uiOther;
-	uint8					uiNo;
 	uint8					uiBefore;
 	uint8					uiSide;
 	int32					iTick;
@@ -71,13 +71,8 @@ static void TestTalking(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, TALKS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
-	auiWas.Init();
-	uiNo = 0;
-	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
-	{
-		auiWas.Add(&uiNo);
-	}
+	ShowWholeCity(pcPeople, pcMaker);
+	InitFilled(&auiWas, pcPeople->NumWhos(), (uint8)0);
 	iStreet = 0;
 	iBeside = 0;
 	iAlone = 0;

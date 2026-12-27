@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define INVITES_PEOPLE		2000
@@ -50,13 +51,10 @@ static void TestAlong(CCityMaker* pcMaker)
 	SInvite*				psInvite;
 	CArrayTemplate<uint16>	auiTask;	//By person, a minute ago.
 	CArrayTemplate<uint16>	auiSince;	//The same: the minutes that they've been at it.
-	uint16					uiNone;
-	uint16					uiNo;
 	uint16					uiWho;
 	uint16					uiTask;
 	uint16					uiThem;
 	int32					iMinute;
-	int32					iTick;
 	int32					iAlong;
 	int32					iMeals;
 	int32					iElsewhere;
@@ -74,15 +72,8 @@ static void TestAlong(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 16 * 60, INVITES_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcSteps = pcPeople->GetSteps();
-	auiTask.Init();
-	auiSince.Init();
-	uiNone = BEHAVIOUR_NONE;
-	uiNo = 0;
-	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
-	{
-		auiTask.Add(&uiNone);
-		auiSince.Add(&uiNo);
-	}
+	InitFilled(&auiTask, pcPeople->NumWhos(), (uint16)BEHAVIOUR_NONE);
+	InitFilled(&auiSince, pcPeople->NumWhos(), (uint16)0);
 	iAlong = 0;
 	iMeals = 0;
 	iElsewhere = 0;
@@ -97,14 +88,11 @@ static void TestAlong(CCityMaker* pcMaker)
 	iPlayWrong = 0;
 	for (iMinute = 0; iMinute < INVITES_MINUTES; iMinute++)
 	{
-		for (iTick = 0; iTick < SIMULATION_TICKS_IN_MINUTE; iTick++)
-		{
-			pSimulation->Tick();
-		}
+		TickMinutes(&pSimulation, 1);
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			psDoing = pcSteps->Get(uiWho);
-			uiTask = pcSteps->IsFree(uiWho) ? (uint16)BEHAVIOUR_NONE : psDoing->sWant.uiTask;
+			uiTask = psDoing->sWant.uiTask;
 			uiThem = psDoing->sWant.sReason.uiWho;
 			bNew = uiTask != *auiTask.Get(uiWho);
 			if (bNew && (*auiTask.Get(uiWho) == PTA_Visit))
@@ -134,7 +122,7 @@ static void TestAlong(CCityMaker* pcMaker)
 				iVisits += bNew ? 1 : 0;
 				iVisitWrong += (bNew && ((pcPeople->GetCreature(uiWho)->uiAge < CAG_Teen) || (pcPeople->GetPerson(uiWho)->uiHousehold == pcPeople->GetPerson(uiThem)->uiHousehold) || (pcPeople->GetMinuteOfDay() < INVITES_VISIT_FROM) ||
 					(pcPeople->GetMinuteOfDay() > INVITES_VISIT_UNTIL + 1))) ? 1 : 0;
-				iHosts += ((psDoing->uiStep == 3) && !pcSteps->IsFree(uiThem) && (pcSteps->Get(uiThem)->sWant.uiTask == PTA_KeepCompany)) ? 1 : 0;
+				iHosts += ((psDoing->uiStep == 3) && (pcSteps->Get(uiThem)->sWant.uiTask == PTA_KeepCompany)) ? 1 : 0;
 			}
 			else if (uiTask == PTA_PlayOnFloor)
 			{

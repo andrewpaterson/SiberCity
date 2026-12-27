@@ -35,7 +35,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_TRAFFIC_TICKS	3000
 #define TEST_TRAFFIC_PEOPLE	6000
 #define TEST_TRAFFIC_LONGEST	(3 * 820)	//Ticks that a vehicle may stand still: three rounds of the lights, where the road's full.
-#define TEST_ANOTHER_ROAD	(12 * WALK_UNITS)	//As far over a road is another, on a bridge.
 #define TEST_TRAFFIC_PICTURES	"Output" _FS_ "Traffic"
 
 
@@ -145,16 +144,13 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	CCityTraffic*			pcTraffic;
 	CArrayTemplate<int32>	aiStill;
 	SCityVehicle*			psVehicle;
-	SCityVehicle*			psOther;
 	CCityWalkers*			pcWalkers;
 	SCityWalker*			psWalker;
 	STrafficJunction*		psJunction;
 	SLayoutCell*			psCell;
 	ETrafficLight			eLight;
 	size					ui;
-	size					uj;
 	int32*					piStill;
-	int32					iStill;
 	int32					iTick;
 	int32					iTouching;
 	int32					iOffRoad;
@@ -172,12 +168,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	pcTraffic = pSimulation->GetTraffic();
 	AssertTrue((pcTraffic->NumVehicles() > 200) && (pcTraffic->NumVehicles() < TRAFFIC_VEHICLES_MOST));
 
-	iStill = 0;
-	aiStill.Init();
-	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
-	{
-		aiStill.Add(&iStill);
-	}
+	InitFilled(&aiStill, pcTraffic->NumVehicles(), 0);
 	iTouching = 0;
 	iOffRoad = 0;
 	iOnPeople = 0;
@@ -213,15 +204,9 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 				eLight = pcTraffic->GetLight(psJunction, (ECitySide)pcTraffic->GetLane(psVehicle->uiLane)->uiSide);
 				iAgainst += (eLight == TL_Red) ? 1 : 0;
 			}
-			for (uj = ui + 1; ((iTick & 3) == 0) && (uj < pcTraffic->NumVehicles()); uj++)
-			{
-				psOther = pcTraffic->GetVehicle(uj);
-				if ((psOther->uiLane != CITY_NONE) && (Absolute(psOther->sPlace.z - psVehicle->sPlace.z) < TEST_ANOTHER_ROAD) && (Absolute(psOther->sPlace.x - psVehicle->sPlace.x) < 3 * TRAFFIC_CELL) && (Absolute(psOther->sPlace.y - psVehicle->sPlace.y) < 3 * TRAFFIC_CELL))
-				{
-					iTouching += (DoVehiclesTouch(psVehicle, psOther) || DoVehiclesTouch(psOther, psVehicle)) ? 1 : 0;
-				}
-			}
+
 		}
+		iTouching += ((iTick & 3) == 0) ? CountTouching(pcTraffic) : 0;
 
 		pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
 		for (ui = 0; ((iTick & 15) == 0) && (ui < pcWalkers->NumWalking()); ui++)
@@ -232,11 +217,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 				continue;
 			}
 			iPeople++;
-			for (uj = 0; uj < pcTraffic->NumVehicles(); uj++)
-			{
-				psOther = pcTraffic->GetVehicle(uj);
-				iOnPeople += ((psOther->uiLane != CITY_NONE) && (Absolute(psOther->sPlace.z - psWalker->sPlace.z) < TEST_ANOTHER_ROAD) && IsUnderVehicle(psOther, psWalker->sPlace.x, psWalker->sPlace.y)) ? 1 : 0;
-			}
+			iOnPeople += IsUnderAny(pcTraffic, psWalker->sPlace) ? 1 : 0;
 		}
 	}
 

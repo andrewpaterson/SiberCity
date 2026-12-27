@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define PODS_PEOPLE			2000
@@ -48,12 +49,10 @@ static void TestPodsInTheEvening(CCityMaker* pcMaker)
 	CArrayTemplate<bool>		abRested;
 	SPersonShown				sShown;
 	SPersonShown				sOther;
-	bool						bNo;
 	uint16						uiWho;
 	uint16						uiRoom;
 	size						ui;
 	int32						iMinute;
-	int32						iTick;
 	int32						iLooks;
 	int32						iResting;
 	int32						iInside;
@@ -63,15 +62,10 @@ static void TestPodsInTheEvening(CCityMaker* pcMaker)
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 20 * 60 + 30, PODS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
-	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
+	ShowWholeCity(pcPeople, pcMaker);
 	asStood.Init();
 	abBusy.Init();
-	abRested.Init();
-	bNo = false;
-	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
-	{
-		abRested.Add(&bNo);
-	}
+	InitFilled(&abRested, pcPeople->NumWhos(), false);
 	iLooks = 0;
 	iResting = 0;
 	iInside = 0;
@@ -80,10 +74,7 @@ static void TestPodsInTheEvening(CCityMaker* pcMaker)
 	iCameOut = 0;
 	for (iMinute = 0; iMinute < PODS_MINUTES; iMinute++)
 	{
-		for (iTick = 0; iTick < SIMULATION_TICKS_IN_MINUTE; iTick++)
-		{
-			pSimulation->Tick();
-		}
+		TickMinutes(&pSimulation, 1);
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			iCameOut += (*abRested.Get(uiWho) && (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask != PTA_RestInBed)) ? 1 : 0;

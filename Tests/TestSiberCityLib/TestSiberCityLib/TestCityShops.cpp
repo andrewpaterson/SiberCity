@@ -168,17 +168,11 @@ static void CheckKeepers(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	uint32					uiSpot;
 	uint16					uiArea;
 	uint16					uiPost;
-	uint8					uiNone;
 	int32					iShops;
 	int32					iKept;
 	bool					bPosts;
 
-	abKept.Init();
-	uiNone = 0;
-	for (uiArea = 0; uiArea < pcHomes->NumAreas(); uiArea++)
-	{
-		abKept.Add(&uiNone);
-	}
+	InitFilled(&abKept, pcHomes->NumAreas(), (uint8)0);
 	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
 	{
 		psPost = pcPeople->GetPost(uiPost);
@@ -251,10 +245,7 @@ static void TestCityGoesOut(CCityMaker* pcMaker)
 	iInShops = 0;
 	for (iMinute = 0; iMinute < 10 * 60; iMinute++)
 	{
-		for (i = 0; i < TICKS_IN_MINUTE; i++)
-		{
-			pSimulation->Tick();
-		}
+		TickMinutes(&pSimulation, 1);
 		if (iMinute % 10 != 0)
 		{
 			continue;

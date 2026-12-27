@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define OUTDOORS_PEOPLE		2000
@@ -126,12 +127,10 @@ static void TestOut(CCityMaker* pcMaker)
 	CArrayTemplate<uint16>	auiTask;	//By person, a minute ago.
 	SPersonShown			sShown;
 	SInt32Vec2				sCell;
-	uint16					uiNone;
 	uint16					uiWho;
 	uint16					uiTask;
 	uint16					uiMinute;
 	int32					iMinute;
-	int32					iTick;
 	int32					iSat;
 	int32					iSatWrong;
 	int32					iStrolls;
@@ -147,12 +146,7 @@ static void TestOut(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, OUTDOORS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcSteps = pcPeople->GetSteps();
-	auiTask.Init();
-	uiNone = BEHAVIOUR_NONE;
-	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
-	{
-		auiTask.Add(&uiNone);
-	}
+	InitFilled(&auiTask, pcPeople->NumWhos(), (uint16)BEHAVIOUR_NONE);
 	iSat = 0;
 	iSatWrong = 0;
 	iStrolls = 0;
@@ -164,15 +158,12 @@ static void TestOut(CCityMaker* pcMaker)
 	iPlayWrong = 0;
 	for (iMinute = 0; iMinute < OUTDOORS_MINUTES; iMinute++)
 	{
-		for (iTick = 0; iTick < SIMULATION_TICKS_IN_MINUTE; iTick++)
-		{
-			pSimulation->Tick();
-		}
+		TickMinutes(&pSimulation, 1);
 		uiMinute = pcPeople->GetMinuteOfDay();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			psDoing = pcSteps->Get(uiWho);
-			uiTask = pcSteps->IsFree(uiWho) ? (uint16)BEHAVIOUR_NONE : psDoing->sWant.uiTask;
+			uiTask = psDoing->sWant.uiTask;
 			bNew = uiTask != *auiTask.Get(uiWho);
 			*auiTask.Get(uiWho) = uiTask;
 			if ((uiTask != PTA_SitOutside) && (uiTask != PTA_Stroll) && (uiTask != PTA_PlayOutside))

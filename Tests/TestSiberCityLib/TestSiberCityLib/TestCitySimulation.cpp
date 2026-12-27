@@ -312,9 +312,7 @@ void TestSimulationDay(void)
 
 	asBefore.Init();
 	asBefore.AddNum(pcPeople->NumWhos());
-	auiDone.Init();
-	auiDone.AddNum(pcPeople->NumWhos());
-	auiDone.Zero();
+	InitFilled(&auiDone, pcPeople->NumWhos(), (uint8)0);
 	iTooFast = 0;
 	iOffStreet = 0;
 	iWalking = 0;

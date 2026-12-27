@@ -19,6 +19,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
+#include <stdlib.h>
 #include "SiberCityLib/CityPlanner.h"
 #include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageChannel.h"
@@ -213,6 +214,32 @@ int32 CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+void TickMinutes(CCitySimulation* pcSimulation, int32 iMinutes)
+{
+	int32	i;
+
+	for (i = 0; i < iMinutes * TICKS_IN_MINUTE; i++)
+	{
+		pcSimulation->Tick();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody in it's seen, wherever they are.
+//
+//////////////////////////////////////////////////////////////////////////
+void ShowWholeCity(CCityBehaviour* pcPeople, CCityMaker* pcMaker)
+{
+	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether a place is on the road that a vehicle covers, its nose and tail
 // a little short of the room it takes.
 //
@@ -231,6 +258,28 @@ bool IsUnderVehicle(SCityVehicle* psVehicle, int32 x, int32 y)
 	fForward = fX * sinf(fAngle) - fY * cosf(fAngle);
 	fAside = fX * cosf(fAngle) + fY * sinf(fAngle);
 	return (fabsf(fForward) < (float)(TRAFFIC_CELL * 9 / 10)) && (fabsf(fAside) < (float)(TRAFFIC_CELL / 2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether any vehicle's over a place.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace)
+{
+	SCityVehicle*	psVehicle;
+	size			ui;
+
+	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+	{
+		psVehicle = pcTraffic->GetVehicle(ui);
+		if ((psVehicle->uiLane != CITY_NONE) && (abs(psVehicle->sPlace.z - sPlace.z) < TEST_ANOTHER_ROAD) && IsUnderVehicle(psVehicle, sPlace.x, sPlace.y))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
@@ -262,6 +311,36 @@ bool DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond)
 		}
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many vehicles, two and two, are on the same road.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CountTouching(CCityTraffic* pcTraffic)
+{
+	SCityVehicle*	psVehicle;
+	SCityVehicle*	psOther;
+	size			ui;
+	size			uiOther;
+	int32			iTouching;
+
+	iTouching = 0;
+	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+	{
+		psVehicle = pcTraffic->GetVehicle(ui);
+		for (uiOther = ui + 1; (psVehicle->uiLane != CITY_NONE) && (uiOther < pcTraffic->NumVehicles()); uiOther++)
+		{
+			psOther = pcTraffic->GetVehicle(uiOther);
+			if ((psOther->uiLane != CITY_NONE) && (abs(psOther->sPlace.z - psVehicle->sPlace.z) < TEST_ANOTHER_ROAD) && (GetWalkFar(psOther->sPlace, psVehicle->sPlace) < 3 * TRAFFIC_CELL))
+			{
+				iTouching += (DoVehiclesTouch(psVehicle, psOther) || DoVehiclesTouch(psOther, psVehicle)) ? 1 : 0;
+			}
+		}
+	}
+	return iTouching;
 }
 
 
@@ -336,4 +415,21 @@ void KillTestGround(STestGround* psGround)
 	psGround->cGrid.Kill();
 	psGround->cTable.Kill();
 	psGround->cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// False if what's in memory isn't a city's file.
+//
+//////////////////////////////////////////////////////////////////////////
+bool LoadBytes(CCityFile* pcFile, uint8* puiBytes, size uiBytes)
+{
+	CFileBasic	cFile;
+	bool		bResult;
+
+	cFile.Init(MemoryFile(puiBytes, (filePos)uiBytes));
+	bResult = pcFile->Load(&cFile);
+	cFile.Kill();
+	return bResult;
 }

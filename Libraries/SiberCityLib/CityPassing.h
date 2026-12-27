@@ -196,6 +196,7 @@ protected:
 };
 
 
+int32	GetWalkFar(SInt32Vec3 sOne, SInt32Vec3 sOther);
 int32	GetPassFar(SInt32Vec3 sOne, SInt32Vec3 sOther);
 int32	GetPassLane(SInt32Vec2 sAside, SInt32Vec2 sLeft);
 int32	GetPassAside(int32 iLane, int32 iLeft, int32 iRight);

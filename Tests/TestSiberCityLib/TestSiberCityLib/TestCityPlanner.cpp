@@ -46,9 +46,7 @@ int32 CountJoinedRoad(CCityLayout* pcLayout)
 	int32						i;
 
 	asWaiting.Init();
-	auiSeen.Init();
-	auiSeen.AddNum((size)pcLayout->GetWidth() * pcLayout->GetDepth());
-	auiSeen.Zero();
+	InitFilled(&auiSeen, (size)pcLayout->GetWidth() * pcLayout->GetDepth(), (uint8)0);
 
 	for (i = 0; pcLayout->GetGround(i % pcLayout->GetWidth(), i / pcLayout->GetWidth()) == CG_Lot; i++);
 	sCell.Init(i % pcLayout->GetWidth(), i / pcLayout->GetWidth());

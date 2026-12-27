@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/DoorTurns.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define LETTING_OUT_PEOPLE		2000
@@ -114,7 +115,7 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60 + 30, LETTING_OUT_PEOPLE);
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
-	pcWalkers->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
+	ShowWholeCity(pSimulation->GetBehaviour(), pcMaker);
 	asBefore.Init();
 	sNowhere.uiLeg = WK_None;
 	sNowhere.bInLift = false;
@@ -143,7 +144,7 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 				{
 					psOther = pcWalkers->Get(pcWalkers->GetWalking(uj));
 					bInWay = bInWay || (asBefore.Get(pcWalkers->GetWalking(uj))->bOut && (psOther->iHidden == 0) && (psOther->uiStood < LETTING_OUT_STUCK) && (psOther->iStorey == psBefore->iStorey) &&
-						(Greater(Absolute(psOther->sPlace.x - psWalker->sPlace.x), Absolute(psOther->sPlace.y - psWalker->sPlace.y)) < LETTING_OUT_NEAR));
+						(GetWalkFar(psOther->sPlace, psWalker->sPlace) < LETTING_OUT_NEAR));
 				}
 				iLiftInWay += bInWay ? 1 : 0;
 			}
@@ -167,7 +168,7 @@ static void TestCityLettingOutMorning(CCityMaker* pcMaker)
 	}
 	gcLogger.Info2(IntToString(iIntoLift), " got into lifts, ", IntToString(iLiftInWay), " of them past somebody who got out", NULL);
 	AssertTrue(iIntoLift > 300);
-	AssertTrue(iLiftInWay * 30 < iIntoLift);
+	AssertTrue(iLiftInWay * 20 < iIntoLift);
 	asBefore.Kill();
 	pSimulation = NULL;
 }

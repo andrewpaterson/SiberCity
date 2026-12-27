@@ -20,15 +20,22 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #ifndef __TEST_CITY_HELPERS_H__
 #define __TEST_CITY_HELPERS_H__
+#include <string.h>
 #include "SiberCityLib/CityArea.h"
+#include "SiberCityLib/CityFile.h"
 #include "SiberCityLib/CityHomes.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityRoutes.h"
+#include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityTraffic.h"
 #include "SiberCityLib/FootPaths.h"
 #include "SiberCityLib/IndoorWays.h"
 #include "SiberCityLib/PictureStore.h"
 #include "SiberCityLib/StreetBuilder.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_ANOTHER_ROAD	(12 * WALK_UNITS)	//As far over a road is another, on a bridge.
 
 
 struct STestCity
@@ -66,8 +73,58 @@ int32	CountDifferentPixels(Ptr<CImage> pImage, CBoardPicture* pcExpected);
 void	KeepColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiDest);
 int32	CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore);
 
+void	TickMinutes(CCitySimulation* pcSimulation, int32 iMinutes);
+void	ShowWholeCity(CCityBehaviour* pcPeople, CCityMaker* pcMaker);
+
+bool	LoadBytes(CCityFile* pcFile, uint8* puiBytes, size uiBytes);
+
 bool	IsUnderVehicle(SCityVehicle* psVehicle, int32 x, int32 y);
+bool	IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace);
 bool	DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond);
+int32	CountTouching(CCityTraffic* pcTraffic);
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An array with something for each of so many people, spots or whatever,
+// all the same to begin with.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class M>
+void InitFilled(CArrayTemplate<M>* paDest, size uiNum, M tValue)
+{
+	size	ui;
+
+	paDest->Init();
+	for (ui = 0; ui < uiNum; ui++)
+	{
+		paDest->Add(&tValue);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a section of a city's file has so many of something, as they are in memory.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class M>
+void AssertSection(CCityFile* pcFile, uint16 uiSection, const M* pasExpected, size uiExpected)
+{
+	const SCitySection*	psSection;
+
+	psSection = pcFile->FindSection(uiSection);
+	AssertSize(uiExpected, psSection->uiItems);
+	AssertInt(0, psSection->uiOffset % CITY_SECTOR_BYTES);
+	AssertTrue(memcmp(pasExpected, pcFile->GetItems(uiSection), uiExpected * sizeof(M)) == 0);
+}
+
+
+template<class M>
+void AssertSection(CCityFile* pcFile, uint16 uiSection, CArrayTemplate<M>* pasExpected)
+{
+	AssertSection(pcFile, uiSection, pasExpected->GetData(), pasExpected->NumElements());
+}
 
 
 #endif // __TEST_CITY_HELPERS_H__

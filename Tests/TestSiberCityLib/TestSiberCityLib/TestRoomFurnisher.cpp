@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/RoomFurnisher.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -359,9 +360,7 @@ static int32 CountWronglyReached(CRoomFloor* pcFloor, SInt32Vec2 sCorner, SInt32
 
 	pcFloor->Reach(sFrom, bSqueeze);
 	asFound.Init();
-	auiFound.Init();
-	auiFound.AddNum((size)sSize.x * sSize.y);
-	auiFound.Zero();
+	InitFilled(&auiFound, (size)sSize.x * sSize.y, (uint8)0);
 	if (bSqueeze ? pcFloor->IsFree(sFrom) : pcFloor->CanStand(sFrom))
 	{
 		*auiFound.Get((size)(sFrom.y - sCorner.y) * sSize.x + sFrom.x - sCorner.x) = 1;

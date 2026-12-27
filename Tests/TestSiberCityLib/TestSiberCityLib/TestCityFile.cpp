@@ -27,6 +27,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define TEST_FILE_FOLDER	"Output" _FS_ "File"
@@ -57,7 +58,6 @@ void TestCityFormatSizes(void)
 	AssertSize(8, sizeof(SCityProp));
 	AssertSize(24, sizeof(SCityPropKind));
 	AssertSize(12, sizeof(SCityPropPicture));
-	AssertInt(PROP_LEVELS, PROP_CLASS_BLOCKS);
 	AssertSize(8, offsetof(SCityPictureEntry, uiOffset));
 	AssertSize(8, offsetof(SCityPropPicture, uiOffset));
 	AssertSize(16, offsetof(SCityPropKind, auiPictures));
@@ -138,18 +138,16 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore, CCityFile
 	AssertSize(0, uiWrong);
 
 	//What the simulation has.  Each starts a sector.
-	AssertTrue(memcmp(pcMaker->mcRecords.GetLot(0), pcFile->GetItems(CITY_SECTION_LOTS), pcMaker->mcRecords.NumLots() * sizeof(SCityLot)) == 0);
-	AssertTrue(memcmp(pcMaker->mcRoads.GetNode(0), pcFile->GetItems(CITY_SECTION_NODES), pcMaker->mcRoads.NumNodes() * sizeof(SCityNode)) == 0);
-	AssertTrue(memcmp(pcMaker->mcRoads.GetEdge(0), pcFile->GetItems(CITY_SECTION_EDGES), pcMaker->mcRoads.NumEdges() * sizeof(SCityEdge)) == 0);
+	AssertSection(pcFile, CITY_SECTION_LOTS, pcMaker->mcRecords.GetLot(0), pcMaker->mcRecords.NumLots());
+	AssertSection(pcFile, CITY_SECTION_NODES, pcMaker->mcRoads.GetNode(0), pcMaker->mcRoads.NumNodes());
+	AssertSection(pcFile, CITY_SECTION_EDGES, pcMaker->mcRoads.GetEdge(0), pcMaker->mcRoads.NumEdges());
 	AssertTrue(memcmp(pcMaker->mcRecords.GetLayers()->GetData(), pcFile->GetItems(CITY_SECTION_LAYERS), pcMaker->mcRecords.GetLayers()->NumElements()) == 0);
 	AssertSize(pcMaker->mcLayout.GetLines()->NumElements(), pcFile->FindSection(CITY_SECTION_LINES)->uiItems);
-	AssertTrue(memcmp(pcMaker->mcRecords.GetLines()->GetData(), pcFile->GetItems(CITY_SECTION_LINES), pcMaker->mcRecords.GetLines()->NumElements() * sizeof(SCityLine)) == 0);
+	AssertSection(pcFile, CITY_SECTION_LINES, pcMaker->mcRecords.GetLines()->GetData(), pcMaker->mcRecords.GetLines()->NumElements());
 	AssertSize(pcMaker->mcLayout.GetStations()->NumElements(), pcFile->FindSection(CITY_SECTION_STATIONS)->uiItems);
-	AssertTrue(memcmp(pcMaker->mcRecords.GetStations()->GetData(), pcFile->GetItems(CITY_SECTION_STATIONS), pcMaker->mcRecords.GetStations()->NumElements() * sizeof(SCityStation)) == 0);
-	AssertSize(pcMaker->mcRooms.NumRooms(), pcFile->FindSection(CITY_SECTION_ROOMS)->uiItems);
-	AssertTrue(memcmp(pcMaker->mcRooms.GetRoom(0), pcFile->GetItems(CITY_SECTION_ROOMS), pcMaker->mcRooms.NumRooms() * sizeof(SCityRoom)) == 0);
-	AssertSize(pcMaker->mcRooms.NumHomes(), pcFile->FindSection(CITY_SECTION_HOMES)->uiItems);
-	AssertTrue(memcmp(pcMaker->mcRooms.GetHome(0), pcFile->GetItems(CITY_SECTION_HOMES), pcMaker->mcRooms.NumHomes() * sizeof(SCityHome)) == 0);
+	AssertSection(pcFile, CITY_SECTION_STATIONS, pcMaker->mcRecords.GetStations()->GetData(), pcMaker->mcRecords.GetStations()->NumElements());
+	AssertSection(pcFile, CITY_SECTION_ROOMS, pcMaker->mcRooms.GetRoom(0), pcMaker->mcRooms.NumRooms());
+	AssertSection(pcFile, CITY_SECTION_HOMES, pcMaker->mcRooms.GetHome(0), pcMaker->mcRooms.NumHomes());
 	AssertInt(0, pcFile->FindSection(CITY_SECTION_PEOPLE)->uiItems);
 	AssertInt(0, pcFile->FindSection(CITY_SECTION_TIME)->uiItems);
 	for (i = CITY_SECTION_LOTS; i <= CITY_SECTION_LAYERS; i++)
@@ -261,22 +259,6 @@ void TestCityFileProps(CCityMaker* pcMaker, CPictureStore* pcStore, CCityFile* p
 	}
 	AssertSize(0, uiWrong);
 	cPicture.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool LoadBytes(CCityFile* pcFile, uint8* puiBytes, size uiBytes)
-{
-	CFileBasic	cFile;
-	bool		bResult;
-
-	cFile.Init(MemoryFile(puiBytes, (filePos)uiBytes));
-	bResult = pcFile->Load(&cFile);
-	cFile.Kill();
-	return bResult;
 }
 
 

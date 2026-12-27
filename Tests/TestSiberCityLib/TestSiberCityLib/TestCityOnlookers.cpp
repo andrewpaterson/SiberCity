@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define ONLOOKERS_PEOPLE	2000
@@ -144,10 +145,7 @@ static void TestStopping(CCityMaker* pcMaker)
 	CArrayTemplate<uint32>	auiOver;	//By person, the ticks that they've stood for since it was over.
 	CArrayTemplate<uint8>	auiStood;	//The same: 1 if they stood a tick ago, 2 if they did with ONLOOKERS_REST to go, and 4 once they've gone on since.
 	CArrayTemplate<SInt32Vec3>	asStood;	//The same: where that was.
-	SInt32Vec3				sNone;
-	uint32					uiNone;
 	uint16					uiWho;
-	uint8					uiNo;
 	int32					iTick;
 	int32					iWatched;
 	int32					iKeptOff;
@@ -167,19 +165,10 @@ static void TestStopping(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60, ONLOOKERS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
-	auiOver.Init();
-	auiStood.Init();
-	asStood.Init();
-	sNone.Init(0, 0, 0);
-	uiNone = 0;
-	uiNo = 0;
-	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
-	{
-		auiOver.Add(&uiNone);
-		auiStood.Add(&uiNo);
-		asStood.Add(&sNone);
-	}
+	ShowWholeCity(pcPeople, pcMaker);
+	InitFilled(&auiOver, pcPeople->NumWhos(), (uint32)0);
+	InitFilled(&auiStood, pcPeople->NumWhos(), (uint8)0);
+	InitFilled(&asStood, pcPeople->NumWhos(), SInt32Vec3(0, 0, 0));
 	iWatched = 0;
 	iKeptOff = 0;
 	iRound = 0;

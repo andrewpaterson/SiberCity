@@ -204,12 +204,8 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	iBeside = 0;
 	iNear = 0;
 	uiLatest = 0;
-	auiLate.Init();
-	auiLate.AddNum(pcPeople->NumWhos());
-	auiLate.Zero();
-	abThere.Init();
-	abThere.AddNum(pcPeople->NumWhos());
-	abThere.Zero();
+	InitFilled(&auiLate, pcPeople->NumWhos(), (uint16)0);
+	InitFilled(&abThere, pcPeople->NumWhos(), false);
 	uiHeld = BEHAVIOUR_NONE;
 	for (iMinute = 0; (iMinute < TROUBLE_WAIT) && (uiHeld == BEHAVIOUR_NONE); iMinute++)
 	{
@@ -290,10 +286,7 @@ static void TestCitySights(CCityMaker* pcMaker)
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 19 * 60);
 	pcPeople = pSimulation->GetBehaviour();
-	for (i = 0; i < 90 * SIMULATION_TICKS_IN_MINUTE; i++)
-	{
-		pSimulation->Tick();
-	}
+	TickMinutes(&pSimulation, 90);
 
 	asAll.Init();
 	FindCitySights(pcPeople, &asAll);

@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/SeatSteps.h"
 #include "SiberCityLib/StandingPlaces.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define STANDING_PEOPLE		2000
@@ -159,7 +160,6 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 	CArrayTemplate<uint8>		auiWas;		//0 if they weren't seen, 1 on the floor and 2 on something.
 	CArrayTemplate<SPlace>		asStood;
 	SPersonShown				sShown;
-	SInt32Vec3					sNone;
 	SPlace						sPlace;
 	uint8						uiNow;
 	uint16						uiWho;
@@ -172,17 +172,11 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 20 * 60, STANDING_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
-	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
-	asWas.Init();
-	auiWas.Init();
+	ShowWholeCity(pcPeople, pcMaker);
 	asStood.Init();
-	sNone.Init(0, 0, 0);
 	uiNow = 0;
-	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
-	{
-		asWas.Add(&sNone);
-		auiWas.Add(&uiNow);
-	}
+	InitFilled(&asWas, pcPeople->NumWhos(), SInt32Vec3(0, 0, 0));
+	InitFilled(&auiWas, pcPeople->NumWhos(), (uint8)0);
 	iShared = 0;
 	iOnOff = 0;
 	iJumps = 0;
@@ -197,7 +191,7 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 			if ((uiNow != 0) && (*auiWas.Get(uiWho) != 0) && (uiNow != *auiWas.Get(uiWho)))
 			{
 				iOnOff++;
-				iJumps += (Greater(abs(sShown.sPlace.x - asWas.Get(uiWho)->x), abs(sShown.sPlace.y - asWas.Get(uiWho)->y)) > STANDING_JUMP) ? 1 : 0;
+				iJumps += (GetWalkFar(sShown.sPlace, *asWas.Get(uiWho)) > STANDING_JUMP) ? 1 : 0;
 			}
 			*auiWas.Get(uiWho) = uiNow;
 			if (uiNow != 0)

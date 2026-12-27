@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/StandingHabits.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define HABITS_PEOPLE		2000
@@ -196,7 +197,7 @@ static void TestHabitsOfACity(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60 + 30, HABITS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
-	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
+	ShowWholeCity(pcPeople, pcMaker);
 	asWas.Init();
 	memset(&sWas, 0, sizeof(SWasShown));
 	sWas.uiAhead = CS_Max;

@@ -24,6 +24,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFile.h"
 
 
+static_assert(PROP_LEVELS == PROP_CLASS_BLOCKS, "A prop has a block of classes in the file for each of its levels.");
+
+
 #define CITY_SECTIONS_MOST	40		//More than any version has, and as many as go in a sector with the header.
 
 

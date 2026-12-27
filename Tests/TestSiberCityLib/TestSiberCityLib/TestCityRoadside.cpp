@@ -66,28 +66,6 @@ struct SRoadsideRun
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether any vehicle's over a place.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace)
-{
-	SCityVehicle*	psVehicle;
-	size			ui;
-
-	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
-	{
-		psVehicle = pcTraffic->GetVehicle(ui);
-		if ((psVehicle->uiLane != CITY_NONE) && (abs(psVehicle->sPlace.z - sPlace.z) < 12 * WALK_UNITS) && IsUnderVehicle(psVehicle, sPlace.x, sPlace.y))
-		{
-			return true;
-		}
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Whether somebody's further out than those who brush the kerb as they round a corner.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -144,7 +122,7 @@ static void RunRoadside(STestRoadside* psCity, SPlace* asFrom, SPlace* asTo, uin
 			psRun->iOut += bOut ? 1 : 0;
 			psRun->iRan += (bOut && pcWalkers->IsRunning(ui)) ? 1 : 0;
 			psRun->iUnder += IsUnderAny(&psCity->cTraffic, psWalker->sPlace) ? 1 : 0;
-			psRun->iLeaps += (Greater(abs(psWalker->sPlace.x - asBefore[ui].x), abs(psWalker->sPlace.y - asBefore[ui].y)) > PEAK_LEAPS) ? 1 : 0;
+			psRun->iLeaps += (GetWalkFar(psWalker->sPlace, asBefore[ui]) > PEAK_LEAPS) ? 1 : 0;
 		}
 	}
 	auiArrived.Kill();
@@ -441,12 +419,12 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 	iUnder = 0;
 	iWrong = 0;
 	iUntold = 0;
-	for (iTick = 0; iTick < PEAK_WARM * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	for (iTick = 0; iTick < PEAK_WARM * TICKS_IN_MINUTE; iTick++)
 	{
 		pcPeople->SetShown(SInt32Vec2(ROADSIDE_SIZE / 2, ROADSIDE_SIZE / 2), 2 * ROADSIDE_SIZE);
 		pSimulation->Tick();
 	}
-	for (iTick = 0; iTick < PEAK_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	for (iTick = 0; iTick < PEAK_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
 		pcPeople->SetShown(SInt32Vec2(ROADSIDE_SIZE / 2, ROADSIDE_SIZE / 2), 2 * ROADSIDE_SIZE);
 		pSimulation->Tick();

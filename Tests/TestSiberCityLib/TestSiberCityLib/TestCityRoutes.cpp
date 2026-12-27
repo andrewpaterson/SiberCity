@@ -155,7 +155,7 @@ static void TestRouteOver(STestCity* psCity)
 				{
 					//They never jump.
 					iFar++;
-					iWrong += (Greater(abs(psWalker->sPlace.x - sLast.x), abs(psWalker->sPlace.y - sLast.y)) > psWalker->uiPace) ? 1 : 0;
+					iWrong += (GetWalkFar(psWalker->sPlace, sLast) > psWalker->uiPace) ? 1 : 0;
 					iWrong += (abs(psWalker->sPlace.z - sLast.z) > WALK_UNITS) ? 1 : 0;
 				}
 				sLast = psWalker->sPlace;

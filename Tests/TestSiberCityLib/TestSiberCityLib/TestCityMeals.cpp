@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
 
 
 #define MEALS_PEOPLE		1000
@@ -91,9 +92,7 @@ static void TestFed(CCityMaker* pcMaker)
 	CArrayTemplate<int32>	aiStarved;	//Minutes, by person.
 	uint32					uiSpot;
 	uint16					uiWho;
-	int32					iNone;
 	int32					iMinute;
-	int32					iTick;
 	int32					iStreet;
 	int32					iPeople;
 	int32					iHungry;	//Hungry minutes in a thousand.
@@ -105,20 +104,12 @@ static void TestFed(CCityMaker* pcMaker)
 	TestBabiesTied(pcPeople);
 	psOutdoors = pSimulation->GetHomes()->GetArea(pSimulation->GetHomes()->GetOutdoors());
 	iPeople = (int32)pcPeople->NumWhos();
-	aiStarved.Init();
-	iNone = 0;
-	for (uiWho = 0; uiWho < iPeople; uiWho++)
-	{
-		aiStarved.Add(&iNone);
-	}
+	InitFilled(&aiStarved, iPeople, 0);
 	iStreet = 0;
 	iHungry = 0;
 	for (iMinute = 0; iMinute < MEALS_MINUTES; iMinute++)
 	{
-		for (iTick = 0; iTick < SIMULATION_TICKS_IN_MINUTE; iTick++)
-		{
-			pSimulation->Tick();
-		}
+		TickMinutes(&pSimulation, 1);
 		for (uiWho = 0; uiWho < iPeople; uiWho++)
 		{
 			iHungry += ((iMinute >= MEALS_DAY) && (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] < MEALS_HUNGRY)) ? 1 : 0;

@@ -180,18 +180,12 @@ static void CheckPosts(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	uint32					uiSpot;
 	uint16					uiPost;
 	uint8					uiShift;
-	uint8					uiNone;
 	int32					iOffices;
 	int32					iHad;
 	int32					iTwice;
 	int32					iWrong;
 
-	auiShifts.Init();
-	uiNone = 0;
-	for (uiSpot = 0; uiSpot < pcHomes->NumSpots(); uiSpot++)
-	{
-		auiShifts.Add(&uiNone);
-	}
+	InitFilled(&auiShifts, pcHomes->NumSpots(), (uint8)0);
 	iOffices = 0;
 	iHad = 0;
 	iTwice = 0;
@@ -238,18 +232,12 @@ static void CheckYoung(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	uint16					uiWho;
 	uint16					uiPost;
 	uint8					uiAge;
-	uint8					uiNone;
 	uint8					uiMember;
 	int32					iDesks;
 	int32					iWrong;
 	int32					iUniforms;
 
-	auiTaken.Init();
-	uiNone = 0;
-	for (uiSpot = 0; uiSpot < pcHomes->NumSpots(); uiSpot++)
-	{
-		auiTaken.Add(&uiNone);
-	}
+	InitFilled(&auiTaken, pcHomes->NumSpots(), (uint8)0);
 	iDesks = 0;
 	iWrong = 0;
 	iUniforms = 0;
@@ -319,7 +307,6 @@ static void TestCityAtWork(CCityMaker* pcMaker)
 	int32					iSitting;
 	int32					iOnChair;
 	int32					iJobless;
-	int32					i;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 10 * 60 + 30, 20000, 0);
 	pcPeople = pSimulation->GetBehaviour();
@@ -365,10 +352,7 @@ static void TestCityAtWork(CCityMaker* pcMaker)
 	AssertTrue(iJobless > 0);
 
 	//They stay in the building when they've something to see to, or want a meal.
-	for (i = 0; i < 90 * TICKS_IN_MINUTE; i++)
-	{
-		pSimulation->Tick();
-	}
+	TickMinutes(&pSimulation, 90);
 	CheckPosts(pcPeople, pcHomes);
 	pSimulation = NULL;
 }

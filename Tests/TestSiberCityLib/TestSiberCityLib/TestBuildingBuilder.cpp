@@ -597,7 +597,6 @@ void TestBuildingSteps(void)
 	CBuildingBuilder	cBuilder;
 	SBuildingFeatures	sFeatures;
 	SFinePattern		sPattern;
-	SLayoutLot*			psLot;
 	SLotBuilding*		psBuilding;
 	CInt32Rect*			pcTier;
 	SInt32Vec2			sNext;
@@ -621,7 +620,6 @@ void TestBuildingSteps(void)
 	iWrong = 0;
 	for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
 	{
-		psLot = sGround.cLayout.GetLots()->Get(uiLot);
 		psBuilding = cBuilder.GetBuilding(uiLot);
 		if (psBuilding->iTiers == 0)
 		{
@@ -925,9 +923,7 @@ void TestBuildingLooks(void)
 
 	PlanTestCity(&sGround.cLayout, 3);
 	InitTestGround(&sGround);
-	sGround.cStreets.Build();
 	cBuilder.Init(&sGround.cLayout, &sGround.cGrid);
-	cBuilder.Build();
 
 	memset(aiFronts, 0, sizeof(aiFronts));
 	iAlike = 0;
