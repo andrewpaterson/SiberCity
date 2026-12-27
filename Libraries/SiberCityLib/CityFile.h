@@ -21,13 +21,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_FILE_H__
 #define __CITY_FILE_H__
 #include "BaseLib/FileBasic.h"
+#include "BoardPicture.h"
 #include "CityFormat.h"
-#include "CityMaker.h"
-#include "CityPeopleRecords.h"
-#include "PictureStore.h"
-
-
-bool	WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, CCityBehaviour* pcPeople, const char* szFileName);
+#include "CityPeopleFormat.h"
 
 
 //A city's file (CityFormat.h), read whole and checked, and what's in it as the boards see it.
@@ -43,6 +39,7 @@ public:
 	bool						Load(const char* szFileName);
 	bool						Load(CFileBasic* pcFile);
 
+	CArrayTemplate<uint8>*		GetBytes(void);
 	const SCityHeader*			GetHeader(void);
 	const SCitySection*			FindSection(uint16 uiSection);
 	const void*					GetItems(uint16 uiSection);
@@ -59,22 +56,6 @@ public:
 
 protected:
 	const void*					GetRegionBlock(uint16 uiIndex, uint16 uiSection, size uiRegion, uint16* puiCount);
-	bool						IsGood(void);
-	bool						AreSectionsGood(void);
-	bool						ArePicturesGood(void);
-	bool						AreRegionBlocksGood(uint16 uiIndex, uint16 uiSection, size uiBytesBefore, size uiItemBytes, uint16 uiMost);
-	bool						AreRegionsGood(void);
-	bool						ArePropsGood(void);
-	bool						AreRecordsGood(void);
-	bool						AreBusesGood(void);
-	bool						AreHomesGood(void);
-	bool						AreHouseholdsGood(void);
-	bool						ArePeopleGood(void);
-	bool						AreItemsGood(void);
-	bool						IsNumberOf(uint32 uiNumber, uint16 uiSection);
-	bool						IsNumberOrNone(uint16 uiNumber, uint16 uiSection);
-	bool						IsHolderOrNone(uint32 uiHolder);
-	bool						ArePixelsGood(uint32 uiOffset, uint16 uiBytes, int32 iRows, int32 iWidth);
 	void						UnpackRows(const uint8* puiPacked, int32 iFirst, int32 iRows, CBoardPicture* pcDest);
 };
 

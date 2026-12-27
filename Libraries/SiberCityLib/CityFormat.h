@@ -31,6 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define PATTERN_SHIFT		3
 #define PATTERN_SIZE		8		//Fine cells a side.
+#define PATTERN_TURNS		4
 
 
 #define REGION_SHIFT		4

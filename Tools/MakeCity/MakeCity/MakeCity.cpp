@@ -31,7 +31,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/TypeNames.h"
 #include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/AreaMovers.h"
-#include "SiberCityLib/CityFile.h"
+#include "SiberCityLib/CityFileWriter.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityReport.h"

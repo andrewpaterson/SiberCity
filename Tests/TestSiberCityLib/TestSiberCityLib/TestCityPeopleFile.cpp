@@ -23,6 +23,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/MemoryFile.h"
 #include "ProceduralLib/CreatureTies.h"
 #include "SiberCityLib/CityFile.h"
+#include "SiberCityLib/CityFileWriter.h"
+#include "SiberCityLib/CityPeopleRecords.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "StandardLib/NamedObjectFile.h"

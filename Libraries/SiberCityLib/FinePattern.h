@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PATTERN_CELLS		512
-#define PATTERN_TURNS		4
 #define PATTERN_AIR			0		//The pattern a table starts with, all air.
 
 

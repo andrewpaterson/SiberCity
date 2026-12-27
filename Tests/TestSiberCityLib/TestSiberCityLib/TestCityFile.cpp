@@ -24,6 +24,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/MemoryFile.h"
 #include "BaseLib/StdRandom.h"
 #include "SiberCityLib/CityFile.h"
+#include "SiberCityLib/CityFileWriter.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
