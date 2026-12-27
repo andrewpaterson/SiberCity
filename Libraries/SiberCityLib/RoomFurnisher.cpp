@@ -669,7 +669,7 @@ void CRoomFurnisher::KeepLast(uint16 uiProp)
 	int32		i;
 
 	sSize = GetThingSize(uiProp, masThings.Tail()->uiTurn);
-	miAt = Lesser(sSize.x * sSize.y, 4);
+	miAt = Lesser(sSize.x * sSize.y, THING_CELLS);
 	for (i = 0; i < miAt; i++)
 	{
 		masAt[i] = *masThings.Get(masThings.NumElements() - miAt + i);
@@ -1207,25 +1207,37 @@ void CRoomFurnisher::AddPlace(SInt32Vec2 sCorner, uint8 uiTurn, int32 iWorth)
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFurnisher::TryPlace(uint16 uiProp, bool bUsed, SFurnishPlace* psPlace)
 {
-	SFurnished	asParts[4];
+	SFurnished	asParts[THING_CELLS];
+	int32		iParts;
+
+	iParts = MakeParts(asParts, uiProp, bUsed, psPlace);
+	if ((iParts == 0) || !PutParts(asParts, iParts))
+	{
+		return false;
+	}
+	AddParts(asParts, iParts, uiProp);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What there'd be of it in each game cell, and how many of those there are: none if it doesn't fit.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomFurnisher::MakeParts(SFurnished* pasDest, uint16 uiProp, bool bUsed, const SFurnishPlace* psPlace)
+{
 	SFurnished*	psPart;
 	SInt32Vec2	sSize;
-	SInt32Vec2	sFirst;		//The north west of all its parts, and
-	SInt32Vec2	sEnd;		//past their south east.
 	SInt32Vec2	sHome;
-	SInt32Vec3	sFine;
-	SInt32Vec2	sCell;
-	bool		bFits;
-	int32		iDesign;
 	int32		iParts;
 	int32		i;
 
 	sSize = GetThingSize(uiProp, psPlace->uiTurn);
-	iParts = Lesser(sSize.x * sSize.y, 4);
-	bFits = true;
+	iParts = Lesser(sSize.x * sSize.y, THING_CELLS);
 	for (i = 0; i < iParts; i++)
 	{
-		psPart = &asParts[i];
+		psPart = &pasDest[i];
 		psPart->uiProp = (iParts > 1) ? GetThingPart(uiProp, psPlace->uiTurn, i % sSize.x, i / sSize.x) : uiProp;
 		psPart->uiTurn = psPlace->uiTurn;
 		psPart->bUsed = bUsed;
@@ -1236,46 +1248,76 @@ bool CRoomFurnisher::TryPlace(uint16 uiProp, bool bUsed, SFurnishPlace* psPlace)
 			sHome = mpcGrid->GetPropTable()->Get(psPart->uiProp)->asHomes[psPlace->uiTurn];
 			psPart->sCorner.Init(((psPlace->sCorner.x >> PATTERN_SHIFT) + i % sSize.x) * PATTERN_SIZE + sHome.x, ((psPlace->sCorner.y >> PATTERN_SHIFT) + i / sSize.x) * PATTERN_SIZE + sHome.y);
 		}
-		bFits = bFits && CanFit(psPart);
+		if (!CanFit(psPart))
+		{
+			return 0;
+		}
 	}
-	if (!bFits)
-	{
-		return false;
-	}
+	return iParts;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Puts them on the room's floor, unless something couldn't be got to any more.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::PutParts(SFurnished* pasParts, int32 iParts)
+{
+	SFurnished*	psPart;
+	SInt32Vec2	sFirst;		//The north west of all its parts, and
+	SInt32Vec2	sEnd;		//past their south east.
+	int32		i;
 
 	mcFloor.KeepReached();
-	sFirst = asParts[0].sCorner;
+	sFirst = pasParts[0].sCorner;
 	sEnd = sFirst;
 	for (i = 0; i < iParts; i++)
 	{
-		psPart = &asParts[i];
+		psPart = &pasParts[i];
 		sFirst.Init(Lesser(sFirst.x, psPart->sCorner.x), Lesser(sFirst.y, psPart->sCorner.y));
 		sEnd.Init(Greater(sEnd.x, psPart->sCorner.x + psPart->sSize.x), Greater(sEnd.y, psPart->sCorner.y + psPart->sSize.y));
 		Mark(psPart, true);
 		masThings.Add(psPart);
 	}
-	if (!IsAllReached(sFirst, SInt32Vec2(sEnd.x - sFirst.x, sEnd.y - sFirst.y)))
+	if (IsAllReached(sFirst, SInt32Vec2(sEnd.x - sFirst.x, sEnd.y - sFirst.y)))
 	{
-		mcFloor.PutBackReached();
-		for (i = iParts - 1; i >= 0; i--)
-		{
-			Mark(&asParts[i], false);
-			masThings.RemoveTail();
-		}
-		return false;
+		return true;
 	}
+	mcFloor.PutBackReached();
+	for (i = iParts - 1; i >= 0; i--)
+	{
+		Mark(&pasParts[i], false);
+		masThings.RemoveTail();
+	}
+	return false;
+}
 
-	//All of a room's of a kind are alike.
-	iDesign = mcFloor.GetRoom()->uiX * 31 + mcFloor.GetRoom()->uiY * 17 + mcFloor.GetRoom()->uiStorey * 7 + uiProp;
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To the city.  All of a room's of a kind are alike.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::AddParts(const SFurnished* pasParts, int32 iParts, uint16 uiProp)
+{
+	const SFurnished*	psPart;
+	SCityRoom*			psRoom;
+	SInt32Vec3			sFine;
+	SInt32Vec2			sCell;
+	int32				iDesign;
+	int32				i;
+
+	psRoom = mcFloor.GetRoom();
+	iDesign = psRoom->uiX * 31 + psRoom->uiY * 17 + psRoom->uiStorey * 7 + uiProp;
 	for (i = 0; i < iParts; i++)
 	{
-		psPart = &asParts[i];
+		psPart = &pasParts[i];
 		sCell.Init(psPart->sCorner.x >> PATTERN_SHIFT, psPart->sCorner.y >> PATTERN_SHIFT);
 		sFine.Init(psPart->sCorner.x & (PATTERN_SIZE - 1), psPart->sCorner.y & (PATTERN_SIZE - 1), mpcGrid->GetPropTable()->Get(psPart->uiProp)->iHomeHeight);
-		mpcGrid->AddProp(sCell.x, sCell.y, mpcGrid->GetStoreyLevel(sCell.x, sCell.y, mcFloor.GetRoom()->uiStorey), sFine, GetPropDesign(psPart->uiProp, iDesign), psPart->uiTurn);
+		mpcGrid->AddProp(sCell.x, sCell.y, mpcGrid->GetStoreyLevel(sCell.x, sCell.y, psRoom->uiStorey), sFine, GetPropDesign(psPart->uiProp, iDesign), psPart->uiTurn);
 		muiThings++;
 	}
-	return true;
 }
 
 

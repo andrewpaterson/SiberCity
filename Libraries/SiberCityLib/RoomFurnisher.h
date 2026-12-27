@@ -25,6 +25,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "RoomFurnishings.h"
 
 
+#define THING_CELLS		4		//Game cells that a thing's in at most.
+
+
 //Something that's been put in the room being furnished.
 struct SFurnished
 {
@@ -58,7 +61,7 @@ protected:
 	CRoomFloor						mcFloor;
 	CRandom							mcRandom;		//Each room's is by its place.
 	CArrayTemplate<SFurnished>		masThings;		//The room's.
-	SFurnished						masAt[4];		//The last of them that isn't a seat, a game cell of it each,
+	SFurnished						masAt[THING_CELLS];		//The last of them that isn't a seat, a game cell of it each,
 	int32							miAt;			//and how many of those it has.
 	CArrayTemplate<SFurnishPlace>	masPlaces;		//Where the next may go, the best first.
 	int32							miLine;			//Which of the room's things the next in a line goes on from, or -1 to begin one,
@@ -99,6 +102,9 @@ protected:
 	int32			GetBedsideWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn);
 	SFurnished*		FindLast(uint16 uiProp);
 	bool			TryPlace(uint16 uiProp, bool bUsed, SFurnishPlace* psPlace);
+	int32			MakeParts(SFurnished* pasDest, uint16 uiProp, bool bUsed, const SFurnishPlace* psPlace);
+	bool			PutParts(SFurnished* pasParts, int32 iParts);
+	void			AddParts(const SFurnished* pasParts, int32 iParts, uint16 uiProp);
 	void			Mark(SFurnished* psThing, bool bThere);
 	bool			CanFit(SFurnished* psThing);
 	bool			IsAllReached(SInt32Vec2 sCorner, SInt32Vec2 sSize);
