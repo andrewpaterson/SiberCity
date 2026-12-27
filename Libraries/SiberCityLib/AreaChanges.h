@@ -29,7 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //One picture in the area that changes, where it is and which of its pixels are seen.
 struct SAreaChange
 {
-	SChangingPicture*	psPicture;
+	size				uiPicture;	//The store's number of it.
 	SInt32Vec2			sPlace;		//Its upper left on the area.
 	uint16				uiX;		//The game cell it's in.
 	uint16				uiY;
@@ -62,6 +62,7 @@ public:
 
 	size			NumChanges(void) const;
 	SAreaChange*	GetChange(size uiChange);
+	SChangingPicture*	GetPicture(SAreaChange* psChange);
 
 protected:
 	int32			GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick);

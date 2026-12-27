@@ -98,6 +98,7 @@ void CAreaChanges::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 size CAreaChanges::NumChanges(void) const { return masChanges.NumElements(); }
 SAreaChange* CAreaChanges::GetChange(size uiChange) { return masChanges.Get(uiChange); }
+SChangingPicture* CAreaChanges::GetPicture(SAreaChange* psChange) { return mcPictures.Get(psChange->uiPicture); }		//Only until the next is asked for: there may be more of them then.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -126,7 +127,7 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 		{
 			continue;
 		}
-		sChange.psPicture = psPicture;
+		sChange.uiPicture = psShown->uiPicture;
 		sChange.sPlace = psShown->sPlace;
 		sChange.uiX = psShown->uiX;
 		sChange.uiY = psShown->uiY;
@@ -160,24 +161,26 @@ void CAreaChanges::Find(Ptr<CCityArea> pArea)
 //////////////////////////////////////////////////////////////////////////
 int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulation, int32 iTick)
 {
-	ETrafficLight	eLight;
-	uint32			uiOwn;
-	int32			iSort;
-	int32			iLate;		//How far it is from the others like it.
-	int32			iRound;
-	int32			iAt;
+	ETrafficLight		eLight;
+	SChangingPicture*	psPicture;
+	uint32				uiOwn;
+	int32				iSort;
+	int32				iLate;		//How far it is from the others like it.
+	int32				iRound;
+	int32				iAt;
 
+	psPicture = GetPicture(psChange);
 	uiOwn = psChange->uiOwn;
 	iSort = (int32)(uiOwn % 12);
 	iLate = (int32)((uiOwn >> 8) & 0xffff);
-	switch (psChange->psPicture->eChange)
+	switch (psPicture->eChange)
 	{
 	case PC_Window:
 		if (psChange->uiRoom != CITY_NONE)
 		{
-			return (pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) == psChange->psPicture->bDark) ? 1 : 0;
+			return (pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) == psPicture->bDark) ? 1 : 0;
 		}
-		if (psChange->psPicture->bDark)
+		if (psPicture->bDark)
 		{
 			return 0;
 		}
@@ -186,9 +189,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		return ((iSort < 5) && (iAt < iRound * (2 + iSort) / 10)) ? 1 : 0;
 
 	case PC_Shop:
-		if ((psChange->uiRoom != CITY_NONE) ? !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) : psChange->psPicture->bDark)
+		if ((psChange->uiRoom != CITY_NONE) ? !pcSimulation->GetBehaviour()->IsRoomLit(psChange->uiRoom) : psPicture->bDark)
 		{
-			return psChange->psPicture->iFrames - 1;
+			return psPicture->iFrames - 1;
 		}
 		if (iSort == 0)
 		{
@@ -198,7 +201,7 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		return ((iSort < 5) && (MixNumber(uiOwn + (uint32)(iTick / SHOP_TICKS)) % 3 == 0)) ? 1 : 0;	//Something's on its screens.
 
 	case PC_Fan:
-		return (iSort < 9) ? (iTick / (1 + iSort % 2) + iLate) % psChange->psPicture->iFrames : 0;
+		return (iSort < 9) ? (iTick / (1 + iSort % 2) + iLate) % psPicture->iFrames : 0;
 
 	case PC_Neon:
 		if (iSort < 5)
@@ -222,7 +225,7 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 
 	case PC_Show:
 		//Both its halves are alike.
-		iAt = iTick + psChange->psPicture->iLate;
+		iAt = iTick + psPicture->iLate;
 		return ((iAt % SHOW_TICKS) < SHOW_BETWEEN) ? SCREEN_SHOWS : (iAt / SHOW_TICKS) % SCREEN_SHOWS;
 
 	case PC_Beacon:
@@ -249,6 +252,7 @@ int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int3
 {
 	CImageAccessor*		pcColour;
 	SAreaChange*		psChange;
+	SChangingPicture*	psPicture;
 	SChangingPixel*		psPixel;
 	ARGB32				sColour;
 	uint8				auiColour[4];
@@ -270,12 +274,13 @@ int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int3
 			continue;
 		}
 		psChange->iFrame = iFrame;
+		psPicture = GetPicture(psChange);
 		iChanged++;
 		for (i = 0; i < psChange->iPixels; i++)
 		{
 			uiPixel = *mauiPixels.Get(psChange->uiFirst + i);
-			psPixel = psChange->psPicture->asPixels.Get(uiPixel);
-			sColour = *psChange->psPicture->asColours.Get(iFrame * psChange->psPicture->asPixels.NumElements() + uiPixel);
+			psPixel = psPicture->asPixels.Get(uiPixel);
+			sColour = *psPicture->asColours.Get(iFrame * psPicture->asPixels.NumElements() + uiPixel);
 			auiColour[0] = (uint8)(sColour & 0xff);
 			auiColour[1] = (uint8)((sColour >> 8) & 0xff);
 			auiColour[2] = (uint8)((sColour >> 16) & 0xff);

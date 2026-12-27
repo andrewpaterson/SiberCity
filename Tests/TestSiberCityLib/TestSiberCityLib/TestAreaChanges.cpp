@@ -166,7 +166,7 @@ void TestAreaChangesDraw(CCityMaker* pcMaker)
 	for (ui = 0; ui < cChanges.NumChanges(); ui++)
 	{
 		iPixels += cChanges.GetChange(ui)->iPixels;
-		iOutside += (cChanges.GetChange(ui)->iPixels <= (int32)cChanges.GetChange(ui)->psPicture->asPixels.NumElements()) ? 0 : 1;
+		iOutside += (cChanges.GetChange(ui)->iPixels <= (int32)cChanges.GetPicture(cChanges.GetChange(ui))->asPixels.NumElements()) ? 0 : 1;
 	}
 	AssertInt(0, iOutside);
 
