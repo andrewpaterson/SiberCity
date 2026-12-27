@@ -472,7 +472,7 @@ static void AddRegions(SCityFileParts* psParts, CCityGrid* pcGrid)
 	for (ui = 0; ui < pcGrid->NumRegions(); ui++)
 	{
 		psRegion = pcGrid->GetRegion(ui);
-		uiLargest = Greater(uiLargest, GetRegionBytes(psRegion->asRuns.NumElements()));
+		uiLargest = (size)Greater((int32)uiLargest, (int32)GetRegionBytes(psRegion->asRuns.NumElements()));
 		AddRegionBlock(psParts, &sBlocks, psRegion->asRuns.NumElements(), &psRegion->sColumns, sizeof(SCityRegionColumns));
 		AddBytes(&sBlocks.auiBytes, psRegion->asRuns.GetData(), psRegion->asRuns.NumElements() * sizeof(SCityRun));
 	}
