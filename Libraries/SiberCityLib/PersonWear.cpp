@@ -223,6 +223,16 @@ static uint8 GetTopCloth(EPersonDress eDress, uint8 uiTop, uint32* puiState)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOutfitFor(const SOutfit* psOutfit, EPersonDress eDress, EPersonAge eAge, uint8 uiBuild)
+{
+	return ((psOutfit->uiDresses & WEAR_BIT(eDress)) != 0) && ((psOutfit->uiAges & WEAR_BIT(eAge)) != 0) && ((psOutfit->uiBuilds & WEAR_BIT(uiBuild)) != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What someone would put on for something, always the same.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -242,7 +252,7 @@ void DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonD
 	for (ui = 0; ui < NUM_ROWS(gasOutfits); ui++)
 	{
 		psOutfit = &gasOutfits[ui];
-		if (((psOutfit->uiDresses & WEAR_BIT(eDress)) != 0) && ((psOutfit->uiAges & WEAR_BIT(eAge)) != 0) && ((psOutfit->uiBuilds & WEAR_BIT(psWear->uiBuild)) != 0))
+		if (IsOutfitFor(psOutfit, eDress, eAge, psWear->uiBuild))
 		{
 			iOften += psOutfit->uiOften;
 			iPicked = (int32)(NextWear(&uiState) % (uint32)iOften);
@@ -291,7 +301,7 @@ bool IsWornFor(EPersonDress eDress, EPersonAge eAge, uint8 uiBuild, uint8 uiTop,
 	for (ui = 0; ui < NUM_ROWS(gasOutfits); ui++)
 	{
 		psOutfit = &gasOutfits[ui];
-		if ((psOutfit->uiTop != uiTop) || ((psOutfit->uiDresses & WEAR_BIT(eDress)) == 0) || ((psOutfit->uiAges & WEAR_BIT(eAge)) == 0) || ((psOutfit->uiBuilds & WEAR_BIT(uiBuild)) == 0))
+		if ((psOutfit->uiTop != uiTop) || !IsOutfitFor(psOutfit, eDress, eAge, uiBuild))
 		{
 			continue;
 		}
