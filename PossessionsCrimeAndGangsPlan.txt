@@ -1,0 +1,296 @@
+Status: in progress 2026-12-27 - parts 1 to 4 are being built, on the user's word that day; nothing of them is done yet
+Next: part 1, what people own
+Waiting on the user: nothing yet; what comes up is under "Questions for you"; parts 5 to 12 wait for their word
+
+SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
+============================================================
+
+What it is
+----------
+
+- Steps 12 and 17 of WalkingAndBehaviourPlan.txt, planned with the user on 2026-12-27.  All that's under "What you've
+  decided" is the user's.  The numbers that aren't there are Claude's, to change on their word.
+
+There are twelve parts in three groups, in the order I'd build them. Each is tested, looked at and committed by
+itself, and not pushed.
+
+What this read-through changed
+------------------------------
+I counted a big city of 9,500 people, and some of what the plan took for granted wasn't so.
+- Most people have no room of their own. Of 7,400 households, 5,300 have a bed in a dormitory or a pod, and 400 a
+  shack or a squat. So they get a locker with a code for their things, and burglars go for the 1,700 with real homes.
+- About as many cars as real homes. One household in four or five having a car means nearly everybody with a home of
+  their own.
+- Too many wedge saloons. There are more of them than ordinary cars, so they can't be a sign of money. New cities
+  would have about one saloon to three cars.
+- Too many enforcers. Two on duty at every station would be 78 of them, against 113 police. They come by van, so I'd
+  base them at the four biggest stations only, which makes 24.
+- Children with one grown person. That's more than half of the 395 homes with children, so part 7 now says who takes
+  them in.
+- Enough people for the new jobs. Some 1,700 grown people have no work, and drivers, guards, tellers and medics need
+  about 400.
+
+What holds all through
+----------------------
+- Medicine is far ahead of ours, through the study of living things and not small computers. Whoever's reached in time
+  nearly always lives, so what kills is help that comes too late.
+- Children can die of illness or an accident. No shot, fight or crime touches them, and they're never armed or in a
+  gang. Medics and those at prayer are left alone too.
+- You can see it all. Clicking on a person, a vehicle or a shop says whose it is and what's happening. Later there's a
+  map of the gangs' streets, and a list of who died, where and of what.
+- It goes on everywhere, in the parts of the city you aren't watching too.
+
+A. Things and places
+====================
+
+1. What people own
+------------------
+- Everyday things: a radio, a television, a home computer, a synthesiser, a record player, a camera, a watch,
+  jewellery, a tool box, and in a few homes a safe. Each has an owner and a price, and a household has what it can
+  afford.
+- Where they are: what stands in a room is only seen while somebody there owns it. If it's stolen, pawned or sold it's
+  gone, and so is that evening's television. Those with only a bed keep a few small things in a locker.
+- Buying and pawning: pawnshops, repair shops and market halls sell them, and run out and fill up again. What's pawned
+  goes to the pawnshop, and comes back when it's paid for or is sold to somebody else after some weeks.
+- Moving and parting: their things go with them, and a couple who part each take their own.
+- Cars: every parked car has an owner from here on, though none moves until part 4.
+- Twenty ornaments for the rich, in the 110 or so penthouses, houses and big open flats:
+  - Living: a glowing bonsai under glass, a column of jellyfish, a case of orchids, and a picture of living moss
+    that slowly changes.
+  - Art: a chrome figure, a neon sculpture, brass rings that turn inside each other, a big abstract painting, and an
+    ancient stone head.
+  - Showpieces: gold samurai armour, a pair of old swords, a grand piano, a crystal chandelier, and a brass
+    planetarium.
+  - Small treasures: a jewelled egg, a gold clock, a jade dragon, a porcelain vase, a silver tea set, and a
+    meteorite under glass.
+  - One burglar can pocket the small treasures. The painting and the swords take two people, and the rest a van and
+    a crew.
+
+2. Doors that open, shut and lock
+---------------------------------
+- Today doors are only painted on: people walk through them shut, and nothing locks. All are single.
+- Buildings' doors slide left or right into the wall, and none swings. Shutters and garage doors go up.
+- Double doors slide apart, about twice as wide, for lobbies, lifts, big shops, clubs, stations, schools, banks,
+  police stations and hospitals.
+- They open as somebody comes up, stay open while anybody's in them, and shut behind them.
+- Locks have a code, on a pad of push buttons. Homes, pods, lockers, shops after hours and toilets have locks. Shacks
+  and squats have a poor one or none.
+- Who knows a code: the household, children too; those who work there; somebody who's been told it, such as a partner
+  or a close friend; and the caretaker, who lets in medics and police.
+- It's changed when somebody moves, when a couple part, or after a burglary. Whoever doesn't know the new one knocks
+  and waits.
+- People lock up when they go out and at night, and the forgetful sometimes don't.
+- The hard part: nobody may be sent by a door they can't open or be shut in for good, and some ways to work get longer
+  without the short cuts through other people's buildings.
+
+3. Money that's somewhere, and banks
+------------------------------------
+- A household's money is one number now. It's split into a little on each person, some at home, and the rest in the
+  bank, so that each kind of thief has something to take.
+- Banks are new: a hall with tellers, a vault and a guard. People pay their wages in and draw out what they need.
+
+4. Vehicles with a purpose
+--------------------------
+- Whose they are: households', a few of them taxis; shops' and firms' vans and trucks; the city's buses, police cars,
+  ambulances and rubbish trucks, with drivers whose job it is; and organised crime's, in the names of the places it
+  hides behind.
+- What they're for: work, shops, friends and family outings when it's quicker than walking; deliveries that fill the
+  shelves; and rubbish rounds. In three small cities half of those with work walk 100 minutes or more each way.
+- A trip: walk to the car, press the code, get in, drive, park as near as there's room, walk the rest, and come back
+  to it later. Only grown people drive, and children ride along.
+- Doors slide back along the side, and lift up on the wedge saloons. None swings out.
+- What it costs: to buy, and each week to run. Whoever can't pay sells it.
+- Room between them: 1.3 to 1.6 m at the lights and 90 cm in car parks, so that people can walk between. A car park
+  then holds about a third fewer.
+- Only real trips are seen, so it's busy when shifts change, and quiet in between and at night.
+- The hard part: parked vehicles are drawn as part of the ground and have to come loose from it, and there must be
+  free places to park in.
+
+5. A slum district, and a prison
+--------------------------------
+They're built together, so that the city's land only changes once.
+- The slum: by the factories, the railway, the canal or under the motorway, of patched steel, containers and pipes,
+  not wood. Homes are two to five storeys, stacked and leaning, with ladders and walkways. One person in ten lives
+  there: one slum in a small city, two in a big one.
+- Its streets: one or two go through, and the rest is crooked alleys, so police cars and ambulances stop at the edge.
+- Its life: shared taps and toilets, patchy power, food stalls, a cheap bar, a shrine, a pawnshop and a medic who
+  takes what people can pay. Most who live there work elsewhere, and help each other sooner than people in flats do.
+  There's little to steal.
+- The prison: a wall with towers, cells, a canteen, a workshop, a yard and a visiting room. By a rough reckoning it
+  holds about 50 in a big city, and a handful in a small one. It stands empty until part 9.
+
+B. Life and death
+=================
+
+6. Help that comes when it's called
+-----------------------------------
+- Half the people live over an hour and a half's walk from anywhere medical, and over two hours from a police station.
+  So ambulances and police cars drive there with lights on, and others make way.
+- People run to a call box in the street or a telephone in a shop. Officers have a radio on their back.
+- Police cars can chase a stolen one. Neither obeys the lights, and people jump out of the way.
+
+7. Badly hurt, and death
+------------------------
+- Badly hurt: they go down, and die in about an hour of city time without help. That's a minute watched.
+- Saved: a clinic's street medic keeps them alive until the ambulance comes with sealing foam and living blood. After
+  a day or so in a healing tank they leave with no lasting harm. It costs money, and those who can't pay owe the
+  hospital. A big city needs about 20 tanks.
+- At night: some clinics near the worst streets stay open. In the slums there's mostly only the medic, so more people
+  die there.
+- How many die, in a big city: about one a day by violence once there are weapons, and one every two or three days of
+  age, illness or accident. A child perhaps once in some weeks. The last two numbers are mine.
+- Accidents are falls, machines at work and vehicles: mostly stolen cars and chases, and once in a long while an
+  ordinary driver.
+- What's seen: they fall and lie still with a little blood on the ground, children too, and nothing worse. They're
+  covered, an officer stands by, and medics carry them away. Nobody's brought back.
+- What they leave: money, things and car go to their partner or family. With no family, the landlord sells them.
+- Children left with nobody: whoever they're closest to takes them in, family, a friend of their parent's or a
+  neighbour, brothers and sisters together. If there's no one, they take the train out of the city with a bag, and an
+  officer sees them to the station. If their parent was only in prison they come back when it's over.
+- The dead rest as ashes behind small lit doors in a wall at the shrine, where people visit them.
+- Newcomers come by train some days later. They're of all ages, families with children among them, as nobody's born or
+  grows older yet.
+
+8. Sadness and grief
+--------------------
+Nobody in the city is ever sad today. Sadness has a depth and somebody it's for, and fades week by week. The part
+about couples doesn't need death, so it could be built any time.
+- After a couple part, both are sad for some days, the one who was left more so, and their children too.
+- After a death: weeks for a partner, a parent or a child, some days for a close friend, and a day for workmates and
+  neighbours. Parents grieve longest, and some couples part over it.
+- The first day: they come to the hospital or the spot, and whoever's closest holds them.
+- The days after: they stay home without losing their work, sleep badly, eat little and sit in the dark. Friends
+  visit, bring food and sit with them.
+- The farewell: some days later at the shrine, in dark clothes, with candles.
+- Remembering: flowers at the spot, a visit to the wall at the shrine each week for a while, and one thing of the dead
+  person's that's never pawned or sold.
+- How they differ: some drink, some work harder, and some get angry, which in a gang starts a feud. Company makes it
+  pass faster.
+
+C. Crime
+========
+
+9. Crimes that need no gang
+---------------------------
+- How much, in a big city each day: about 20 shopliftings, 8 muggings, 6 burglaries and 3 car thefts. A small city has
+  fewer, by its size.
+- Shoplifting: something under a coat. The shopkeeper may notice, shout and give chase.
+- Burglary: one or two while everybody's out, with another on the look-out. They need the code, or see somebody press
+  it, find the door unlocked, or force it, which can be heard. A pawnshop that doesn't ask buys what they took.
+- Mugging: in an alley or a dark street, for what somebody has on them. Most hand it over, some run, and a few fight
+  back.
+- Car theft: taken for a joyride and left somewhere.
+- What stops them: stronger doors, guards in shops and banks, and neighbours who telephone.
+- Afterwards: a fine, some hours in the cells, or days to weeks in the prison. Those inside lose their work, and keep
+  their home if somebody pays the rent. What's found goes to the evidence room and then back to its owner. Victims
+  feel unsafe for some days, and nobody is robbed again and again.
+
+10. Weapons, police and enforcers
+---------------------------------
+They come together, so that there's never a gang nobody can stop.
+- Weapons are things people own: pipes, knives, pistols, shotguns and automatics. Most people have none, and most who
+  do only show it.
+- Heavy guns are for any grown person who can pay. They're dear, so it's gangs first, then the rich, a shopkeeper
+  who's been robbed twice, and somebody frightened. A burglar can carry one off. How dear they are is what keeps
+  deaths at about one a day.
+- Against the law, if somebody tells: having or firing a heavy gun is a crime, but only comes to anything if somebody
+  sees it and reports it. Then officers take the gun, and its owner goes to prison for some days. A shopkeeper who
+  shoots a robber loses the gun and pays a fine. With no witness, or one who's too frightened, nothing happens.
+- What they do: a shotgun is deadly close up, and an automatic hits several at once. Something solid stops both. Stray
+  shots hit walls, windows and the grown, and the marks stay for some days.
+- A shot is heard streets away. People run or get down, and life comes back within a day.
+- Police have a pistol, rubber bullets and a taser, and only shoot when they're shot at. Against heavy guns they keep
+  people away and call for an enforcer.
+- Enforcers are the police's only, always in heavy armour with a heavy weapon. They come by armoured van, then walk
+  and never run. Only an automatic held on them for long brings one down.
+
+11. Gangs and feuds
+-------------------
+- How many: in a big city two crime families with two gangs each, and four free gangs. In a small one, one family with
+  one gang, and one free gang. 15 to 30 people in each.
+- All gangs have a leader, a colour and streets of their own, and wear their colours when they're out. They live on
+  protection money and stolen goods: no drug, no lending and no gambling. Shopkeepers pay, or have their shop broken
+  up.
+- Free gangs live in the slums, where officers only come for a killing. They're poor, poorly armed and quick to fight,
+  and come and go.
+- Owned gangs work for organised crime for a wage. They live in good flats among people who don't know or don't ask,
+  and go to the slums to work.
+- Organised crime is a boss, a few lieutenants and a bookkeeper in the best homes, with a club or a bathhouse as a
+  front. They have a back-room doctor, a workshop that repaints stolen cars, people who bring in guns, and a few
+  officers they've bought, who can be found out.
+- Between them: a free gang pays, is bought up or is driven out. Its best are offered a wage.
+- Feuds: meeting a rival starts with a stare or a shove. A killing is paid back within days, and streets change hands
+  with who wins. Witnesses can be frightened into silence, and a detective asks round for some days.
+
+12. Organised crime's own jobs
+------------------------------
+- Home robbery, every two or three days: two to four force their way in while people are there, for a safe, an
+  ornament, or because somebody won't pay. The victims sleep badly for weeks, fit a stronger door or move.
+- Things to order: cars that are repainted and sold, vans with what's in them, and ornaments that turn up in a boss's
+  home.
+- Bank robbery, every week or two: days of watching, then a crew of four to six, a driver outside and minutes to empty
+  the vault. The bell brings the police and then an enforcer, and it ends in a car chase or a stand-off. The loss is
+  the bank's.
+
+New pictures, all in one place
+==============================
+How they get painted (you, 2026-12-27):
+- As each part starts, I add its new things to the city's own list of pictures (Pictures\Pictures.txt and PropGuides,
+  which MakeCity writes), and ask the graphics session to paint them. What isn't a prop, such as poses and doors, goes
+  to it in a message.
+- Until a thing is painted it shows as a plain block, so the behaviour doesn't have to wait for it. The part isn't
+  done until its pictures are in and gone from the list.
+- You'd see samples of anything with a new look first.
+- Tried first with four things that are plain blocks today: the swivel chair, the mainframe, the tape drive and the
+  billboard.
+
+What each part needs:
+- Part 1: the twenty ornaments, five of which move or glow, and lockers.
+- Part 2: every street door and indoor door as a sliding one, shut and open, single and double, with a pad.
+- Parts 3 to 5: the bank, every vehicle with a door open, the slum, and the prison.
+- Parts 6 to 8: call boxes, healing tanks, somebody covered, flowers and candles, and the wall of small doors at the
+  shrine; walking with the head down, and two people holding each other.
+- Parts 9 to 12: each weapon held, aimed and used; being hit; the enforcer and their van; and more gang colours, as
+  there are only two.
+
+Done when
+=========
+- The city still works: over four weeks in six small cities every household is whole, and as many people work, eat and
+  sleep as now. That holds for the slum and for those who grieve too.
+- The numbers are yours: crimes and deaths come out near what you chose, for the city's size.
+- Things add up: whatever's stolen, pawned or left behind is somewhere, or was sold.
+- Doors hold: nobody walks through a shut one or gets in without the code but by force, and everybody still gets home
+  and out again.
+- Vehicles make sense: each has an owner and a reason to be where it is, finds somewhere to park, and traffic flows as
+  well as now.
+- Help arrives: nine in ten of the badly hurt outside the slums are reached in time.
+- Tests show that no child is ever shot, attacked, robbed or armed, and that enforcers stop a gang with automatics
+  where officers can't.
+- It's as fast as before each part, or I say by how much it isn't.
+
+Before I start
+==============
+- The Optimisation session is making everybody decide at the same time on several threads, in the same code. I'd agree
+  the start with them, and run the long checks again once theirs is in.
+- A city saved by an older version isn't opened today, and I'd leave that so. Each change to what's saved means making
+  the city afresh.
+
+What you've decided
+===================
+Cars for one home in four or five. Quiet streets. Car doors that slide or lift. A slum for one person in ten. Crime
+and deaths as in parts 7, 9 and 12. Anybody can die, children only by illness or accident. Newcomers take their place,
+and nobody's brought back. People can be run over, seldom. A little blood, for children too. Enforcers for the police
+only. The number of gangs, and that they deal in protection and stolen goods only. Heavy guns for anyone who can pay.
+A few crooked officers. A prison building. All twenty ornaments. Sliding doors with codes. Grief, and sadness after
+parting. Children left alone go to whoever they're closest to, or leave by train. Ashes at the shrine. Heavy guns are
+against the law, but only if somebody sees and reports it.
+
+Questions for you
+=================
+
+None yet.
+
+What was built
+==============
+
+Nothing yet.

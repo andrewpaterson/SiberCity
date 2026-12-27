@@ -1,5 +1,5 @@
 Status: in progress 2026-12-27 - everything that the user has said to build is built: police chases, Part 1, steps 1 to 11, and 13 to 16
-Waiting: step 12 (gangs) and step 17 (people own cars), which the user has to plan
+Waiting: nothing; steps 12 (gangs) and 17 (people own cars) have a plan of their own, PossessionsCrimeAndGangsPlan.txt
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -680,41 +680,10 @@ What it changes otherwise:
 - An arrangement isn't saved: a city that's opened again has none until the next morning.
 
 
-Step 17: people own cars (to plan with you)
--------------------------------------------
-You asked whether people own cars (2026-12-27).  Nobody does: the cars on the road have nobody in particular in them, and
-the parked ones never leave.  It'd bring more friends within reach of each other, as you said, and shorten long ways to
-work.  This is a first sketch of mine to change, and nothing in it is settled:
-1. Who has one. The better off, one to a household, bought from savings.
-2. Where it's kept. By the kerb near home, or in a garage or under the motorway.
-3. When it's used. When it's quicker than going on foot or by bus, with whoever's going along.
-4. What it needs. Vehicles that go where somebody wants to be, a place to park there, and getting in and out.
-
-To settle when we plan it: how many have one, whether they can be stolen or break down, whether there are taxis, and what
-happens when there's nowhere to park.
-
-
-Step 12: gangs (to plan with you)
----------------------------------
-Gangs need planning out, as gang clothes are being painted (you, 2026-12-26, for later). This is a first sketch of
-mine to change, and nothing in it is settled:
-1. Who's in one. A few gangs of 10 to 30, mostly teenagers and the young and poor who are crooked or hot-tempered,
-   each with a leader. Being in one is a tie like any other: a kind, a feeling and a reason.
-2. Clothes. They wear their gang's style and colour when they're out, and not at work. Two are painted, for grown
-   people: the pink gang's and the green gang's.
-3. A patch of their own. Each has some streets, a place where they hang about and a rival. The city's record of
-   trouble by place already exists to build on.
-4. What they do. Hang about in groups, walk about together, take money from shops on their patch, steal, and see off
-   rivals.
-5. What others do. People who know a patch keep off it after dark, cross over from a group, and are intimidated sooner
-   in Part 1's meetings. Police patrol it more.
-6. How it changes. People join through friends, and leave for a job, a partner or after a spell in the cells. Patches
-   grow and shrink with who wins.
-7. It needs step 4 (places to stand), step 5 (walking as a group), and steps 7 and 8 (fear in the streets, friends and
-   talk).
-
-To settle when we plan it: how violent it gets, and whether anyone can die, as nobody does now; how many gangs;
-whether they deal in anything; and whether some police can be bought.
+Steps 12 and 17: gangs, and people who own cars
+-----------------------------------------------
+Planned with you on 2026-12-27 in a plan of their own, PossessionsCrimeAndGangsPlan.txt, with what people own, doors,
+banks, death and crime.
 
 
 Why: nobody looks at anyone else when walking. Counted today in seed 1, over the whole city, in the morning, at midday
