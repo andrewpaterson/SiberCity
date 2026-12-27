@@ -147,6 +147,7 @@ struct SCityVehicle
 	uint16		uiBehind;
 	uint16		uiLeaving;		//The junction it's still partly in, or CITY_NONE.
 	int32		iAlong;			//How far its middle is along the lane, or the way across the junction.
+	int32		iWay;			//How long that way is, once it has leave to cross.
 	int32		iSpeed;			//A tick.
 	int32		iWaited;		//How many ticks it has stood at a junction whose light it has.
 	int32		iPace;

@@ -1129,7 +1129,7 @@ SInt32Vec2 CCityTraffic::GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int3
 // How long its way across the junction it's in or let into is, or 0.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityTraffic::GetWayAhead(SCityVehicle* psVehicle) { return (psVehicle->bLetIn || psVehicle->bCrossing) ? GetWayLength(psVehicle->uiLane, psVehicle->uiNext) : 0; }
+int32 CCityTraffic::GetWayAhead(SCityVehicle* psVehicle) { return (psVehicle->bLetIn || psVehicle->bCrossing) ? psVehicle->iWay : 0; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1310,7 +1310,7 @@ int32 CCityTraffic::GetTicksUntilBy(SInt32Vec2 sPlace, int32 iMost, uint8* puiKi
 		if ((iFar < 0) && (psVehicle->uiNext != CITY_NONE) && (psLane->uiTo != CITY_NONE))
 		{
 			//Into the lane by a junction, which it may not have to stop at.
-			iFar = GetWayLength(psVehicle->uiLane, psVehicle->uiNext) - psVehicle->iAlong + (psVehicle->bCrossing ? 0 : psLane->iLength);
+			iFar = psVehicle->iWay - psVehicle->iAlong + (psVehicle->bCrossing ? 0 : psLane->iLength);
 			iFar = GetFarAhead(psVehicle, psVehicle->uiNext, iFar, sPlace);
 		}
 		if (iFar >= 0)
@@ -1720,7 +1720,7 @@ SInt32Vec2 CCityTraffic::GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, i
 bool CCityTraffic::IsInTheWay(uint16 uiFrom, uint16 uiTo, uint16 uiOtherFrom, uint16 uiOtherTo)
 {
 	SInt32Vec2	sPlace;
-	SInt32Vec2	sOther;
+	SInt32Vec2	asOther[WAY_PLACES + 1];
 	SInt32Vec2	sHeading;
 	int32		i;
 	int32		j;
@@ -1735,11 +1735,14 @@ bool CCityTraffic::IsInTheWay(uint16 uiFrom, uint16 uiTo, uint16 uiOtherFrom, ui
 	}
 	for (i = 0; i <= WAY_PLACES; i++)
 	{
+		asOther[i] = GetWayPlace(uiOtherFrom, uiOtherTo, i, WAY_PLACES, &sHeading);
+	}
+	for (i = 0; i <= WAY_PLACES; i++)
+	{
 		sPlace = GetWayPlace(uiFrom, uiTo, i, WAY_PLACES, &sHeading);
 		for (j = 0; j <= WAY_PLACES; j++)
 		{
-			sOther = GetWayPlace(uiOtherFrom, uiOtherTo, j, WAY_PLACES, &sHeading);
-			if ((sPlace.x - sOther.x) * (sPlace.x - sOther.x) + (sPlace.y - sOther.y) * (sPlace.y - sOther.y) < WAY_APART * WAY_APART)
+			if ((sPlace.x - asOther[j].x) * (sPlace.x - asOther[j].x) + (sPlace.y - asOther[j].y) * (sPlace.y - asOther[j].y) < WAY_APART * WAY_APART)
 			{
 				return true;
 			}
@@ -1883,6 +1886,7 @@ void CCityTraffic::LetIn(SCityVehicle* psVehicle)
 	psJunction->aiWaited[GetSideIn(psVehicle)] = 0;
 	psJunction->aiWaited[GetSideOut(psVehicle)] = 0;
 	psVehicle->bLetIn = true;
+	psVehicle->iWay = GetWayLength(psVehicle->uiLane, psVehicle->uiNext);
 	psVehicle->iWaited = 0;
 }
 
@@ -1928,7 +1932,6 @@ int32 CCityTraffic::GetRoom(SCityVehicle* psVehicle)
 	int32				iHalf;
 	int32				iRoom;
 	int32				iToEnd;
-	int32				iWay;
 	uint16				uiOther;
 	int32				iGap;
 	int32				i;
@@ -1966,7 +1969,6 @@ int32 CCityTraffic::GetRoom(SCityVehicle* psVehicle)
 	}
 
 	//Whoever went before it from this lane, and the last on the lane it's going to.
-	iWay = GetWayLength(psVehicle->uiLane, psVehicle->uiNext);
 	iToEnd = psVehicle->bCrossing ? -psVehicle->iAlong : psLane->iLength - psVehicle->iAlong;
 	iRoom = INT32_MAX;
 	psJunction = masJunctions.Get(psLane->uiTo);
@@ -1983,7 +1985,7 @@ int32 CCityTraffic::GetRoom(SCityVehicle* psVehicle)
 	if (psNext->uiLast != CITY_NONE)
 	{
 		psOther = masVehicles.Get(psNext->uiLast);
-		iGap = GetGap(psVehicle->uiKind, psOther->uiKind, iToEnd + iWay + psOther->iAlong);
+		iGap = GetGap(psVehicle->uiKind, psOther->uiKind, iToEnd + psVehicle->iWay + psOther->iAlong);
 		iRoom = Lesser(iRoom, iGap);
 	}
 	return iRoom;
@@ -2212,16 +2214,14 @@ void CCityTraffic::MoveOn(SCityVehicle* psVehicle)
 {
 	STrafficLane*	psLane;
 	uint16			uiJunction;
-	int32			iWay;
 
 	psLane = masLanes.Get(psVehicle->uiLane);
 	if (psVehicle->bCrossing)
 	{
-		iWay = GetWayLength(psVehicle->uiLane, psVehicle->uiNext);
-		if (psVehicle->iAlong >= iWay)
+		if (psVehicle->iAlong >= psVehicle->iWay)
 		{
 			uiJunction = psLane->uiTo;
-			AddVehicle(psVehicle, psVehicle->uiNext, psVehicle->iAlong - iWay);
+			AddVehicle(psVehicle, psVehicle->uiNext, psVehicle->iAlong - psVehicle->iWay);
 			psVehicle->uiLeaving = uiJunction;
 		}
 	}
@@ -2271,12 +2271,12 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 	psLane = masLanes.Get(psVehicle->uiLane);
 	if (psVehicle->bCrossing)
 	{
-		sPlace = GetWayPlace(psVehicle->uiLane, psVehicle->uiNext, psVehicle->iAlong, GetWayLength(psVehicle->uiLane, psVehicle->uiNext), &sHeading);
+		sPlace = GetWayPlace(psVehicle->uiLane, psVehicle->uiNext, psVehicle->iAlong, psVehicle->iWay, &sHeading);
 	}
 	else
 	{
 		sPlace = GetLanePlace(psVehicle->uiLane, psVehicle->iAlong);
-		sHeading = GetSideStep((ECitySide)masLanes.Get(psVehicle->uiLane)->uiSide);
+		sHeading = GetSideStep((ECitySide)psLane->uiSide);
 	}
 	psVehicle->uiHeading = GetNearestHeading(sHeading.x, sHeading.y);
 	x = Greater(0, Lesser(sPlace.x, mpcCity->mcLayout.GetWidth() * TRAFFIC_CELL - 1));
