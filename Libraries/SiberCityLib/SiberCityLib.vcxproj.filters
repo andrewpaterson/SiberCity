@@ -213,6 +213,9 @@
     <ClCompile Include="CityOnlookers.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityView.cpp">
+      <Filter>Source\Grid</Filter>
+    </ClCompile>
     <ClCompile Include="CityWaiting.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -595,6 +598,9 @@
     </ClInclude>
     <ClInclude Include="CityPassing.h">
       <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityView.h">
+      <Filter>Source\Grid</Filter>
     </ClInclude>
     <ClInclude Include="CityWalkers.h">
       <Filter>Source\Simulation</Filter>

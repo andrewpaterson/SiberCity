@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CityView.h"
 #include "SiberCityLib/PictureStore.h"
 #include "SiberCityLib/ShownPicture.h"
 #include "StandardLib/Object.h"
@@ -44,6 +45,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/WindowInputSource.h"
 #include "WindowLib/WindowTheme.h"
 #include "AreaCanvasDraw.h"
+#include "CityWindowOptions.h"
 #include "LevelsCanvasDraw.h"
 #include "MapCanvasDraw.h"
 #include "MapKeyPane.h"
@@ -55,8 +57,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_AREA_WIDTH		640
 #define CITY_WINDOW_AREA_HEIGHT		480
 #define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before --snapshot's picture is saved, so everything has been drawn.
-
-
 #define CITY_WINDOW_FASTEST			16		//Times the speed people walk at.
 
 
@@ -80,11 +80,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //G goes to something that's going on, and to something else each time it's pressed (CCitySights).  If it's trouble,
 //whoever it's about is chosen and followed.
 //
-//Its arguments, which it doesn't open without understanding: --seed, the city's seed; --place, "x,y" or "x,y,levels", the area to begin with; --time, "hour:minute",
-//when to begin; --pass, minutes that go by from then before anything's seen; --who, someone's number, to follow;
-//--board, SFT65 or HCP65, whose colours to begin with; --map, the number of the map's colours (ECityMapColours);
-//--snapshot <file> saves the window as a PNG there, and --exit then closes it, which is how it's looked at on the
-//reference screen (SiberCityRef).  The finished pictures are read from Pictures in the repository.
+//It doesn't open without understanding its arguments (SCityWindowOptions).  The finished pictures are read from Pictures in the
+//repository.
 class CCityWindow : public CObject
 {
 CONSTRUCTABLE(CCityWindow);
@@ -116,17 +113,13 @@ protected:
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
-	SInt32Vec2					msMiddle;
-	SInt32Vec2					msOffset;		//Of the area's middle from that cell's, in the area's pixels.
+	SCityWindowOptions			msOptions;		//As it was told, but its seed is that of the city there is.
+	CCityView					mcView;			//What the area's of.
 	SInt32Vec2					msPressed;		//Where in the area's canvas the drag began,
 	SInt32Vec2					msPressedMiddle;	//and what was in the middle then.
 	SInt32Vec2					msPressedOffset;
-	int32						miLevels;
-	int32						miStartMinute;	//Of the day.
-	int32						miPassMinutes;
 	int32						miSpeed;		//Times the speed people walk at.
 	int32						miBehind;		//Milliseconds the city's time is behind the window's.
-	uint32						muiSeed;
 	ECityMapColours				meMapColours;
 	bool						mbMapDrawn;		//The map's of this city and in these colours,
 	uint32						muiMapChanges;	//and what GetCityMapChanges gave when it was drawn.
@@ -134,20 +127,14 @@ protected:
 	EBoard						meColours;		//In whose colours the area is, or BD_Max for full colour.
 	bool						mbStopped;		//The city's time is.
 	bool						mbDragging;		//The map or the levels.
-	bool						mbMoved;		//And the area isn't drawn there yet.
 	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE.
 	uint16						muiFollowed;	//Whoever the area stays with, or BEHAVIOUR_NONE.
 	CChars						mszSight;		//What G last went to, until the area's moved by hand, or empty.
-	int32						miStorey;		//The one that's shown for someone or somewhere indoors, or -1.
-	int32						miLevelsOutside;	//How many are shown once it isn't.
 	bool						mbMade;			//There's a city, and what draws it.
 	bool						mbValid;
 	bool						mbInputs;		//The component input is set up.
 	bool						mbExit;			//The window stops at the next tick.
-	bool						mbSnapshotExit;	//The window stops once the snapshot is saved.
 	int32						miSnapshotTicks;	//-1 if no snapshot is to be saved.
-	int32						miStartWho;		//--who's, or -1.
-	CChars						mszSnapshot;	//--snapshot's file, or empty.
 
 public:
 	void	Init(void);
@@ -190,33 +177,23 @@ public:
 	void	SlowerKey(SComponentInputEvent* psEvent);
 
 protected:
-	bool	ReadArguments(int argc, char* argv[]);
-	bool	ReadArgument(int32 iOption, const char* szValue);
-	bool	ReadPlace(const char* szPlace);
-	bool	ReadTime(const char* szTime);
-	bool	ReadBoard(const char* szBoard);
 	void	AddComponents(void);
 	void	AddKeys(Ptr<CGridContainer> pMain);
 	Ptr<CLabel>	MakeKeysLabel(const char* szText);
 	void	MakeCity(void);
+	void	KillCity(void);
 	void	ShowArea(void);
 	void	StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);
-	void	MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset);
-	void	SetLevels(int32 iLevels);
-	void	ChooseLevels(int32 iLevels);
-	void	ShowStorey(int32 iStorey);
 	void	Simulate(int64 iMilliseconds);
 	void	ShowMovers(void);
 	void	ShowChanged(void);
 	void	Choose(uint16 uiWho);
 	void	SetFollowed(uint16 uiWho);
 	void	Follow(void);
+	void	GoToPerson(uint16 uiWho, bool bAlways);
 	void	FollowPointed(void);
 	void	GoToSight(void);
 	uint16	FindPointed(void);
-	void	GoToPerson(uint16 uiWho, bool bAlways);
-	void	GoToPlace(SPlace sPlace);
-	void	GoToPoint(SInt32Vec3 sPoint);
 	void	ShowPerson(void);
 	void	SetSpeed(int32 iSpeed);
 	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);

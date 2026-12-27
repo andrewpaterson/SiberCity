@@ -143,6 +143,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CityWindowOptions.cpp" />
     <ClCompile Include="SiberCity_Windows.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Reference|x64'">true</ExcludedFromBuild>
     </ClCompile>
@@ -169,6 +170,7 @@
   <ItemGroup>
     <ClInclude Include="AreaCanvasDraw.h" />
     <ClInclude Include="CityWindow.h" />
+    <ClInclude Include="CityWindowOptions.h" />
     <ClInclude Include="CityWindowTick.h" />
     <ClInclude Include="LevelsCanvasDraw.h" />
     <ClInclude Include="MapCanvasDraw.h" />

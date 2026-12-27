@@ -77,6 +77,7 @@
     <ClCompile Include="CityOnlookers.cpp" />
     <ClCompile Include="CityTalk.cpp" />
     <ClCompile Include="CityTroubles.cpp" />
+    <ClCompile Include="CityView.cpp" />
     <ClCompile Include="CityWaiting.cpp" />
     <ClCompile Include="CityTraffic.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
@@ -206,6 +207,7 @@
     <ClInclude Include="CityTally.h" />
     <ClInclude Include="CityTraffic.h" />
     <ClInclude Include="CityPassing.h" />
+    <ClInclude Include="CityView.h" />
     <ClInclude Include="CityWalkers.h" />
     <ClInclude Include="CliffPatterns.h" />
     <ClInclude Include="ColourPicture.h" />

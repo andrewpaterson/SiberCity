@@ -18,18 +18,14 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include "BaseLib/FileUtil.h"
-#include "BaseLib/StringHelper.h"
+#include "BaseLib/IntegerHelper.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/LevelGauge.h"
 #include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/PersonReport.h"
-#include "SiberCityLib/ProgramOptions.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageColourConverter.h"
@@ -51,41 +47,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_WIDTH				1280
 #define CITY_WINDOW_HEIGHT				1040
 #define CITY_WINDOW_GAP					6		//Between the map and what's over and under it.
-#define CITY_WINDOW_ALL_LEVELS			41		//The tallest building's storeys and its roof.
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
-#define CITY_WINDOW_NEAR				20		//Game cells from the middle that someone who can't be seen may be.
 #define CITY_WINDOW_TICK_MILLISECONDS	(1000 / SIMULATION_TICKS_IN_SECOND)
 #define CITY_WINDOW_MOST_BEHIND			250		//Milliseconds.  Further than this it doesn't try to catch up.
-
-
-enum ECityWindowOption
-{
-	CWO_Seed,
-	CWO_Place,
-	CWO_Time,
-	CWO_Pass,
-	CWO_Who,
-	CWO_Board,
-	CWO_Map,
-	CWO_Snapshot,
-	CWO_Exit,
-	CWO_Max,
-};
-
-
-//What each does is said in the window's class's comment.
-static const SProgramOption	gasOptions[CWO_Max] =
-{
-	{"--seed", "<seed>"},
-	{"--place", "<x,y>|<x,y,levels>"},
-	{"--time", "<hour:minute>"},
-	{"--pass", "<minutes>"},
-	{"--who", "<someone's number>"},
-	{"--board", "SFT65|HCP65"},
-	{"--map", "<its colours' number>"},
-	{"--snapshot", "<file>"},
-	{"--exit", NULL},
-};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -99,174 +63,31 @@ void CCityWindow::Init(void)
 
 	mcMaker.Init();
 	mbMade = false;
-	msMiddle.Init(CITY_WINDOW_MAP_WIDTH / 2, CITY_WINDOW_MAP_WIDTH / 2);
-	msOffset.Init(0, 0);
+	msOptions.Init();
+	mcView.Init(msOptions.sMiddle, msOptions.iLevels);
 	msPressed.Init(0, 0);
 	msPressedMiddle.Init(0, 0);
 	msPressedOffset.Init(0, 0);
-	miLevels = CITY_WINDOW_ALL_LEVELS;
-	miStartMinute = SIMULATION_START_MINUTE;
-	miPassMinutes = 0;
 	miSpeed = 1;
 	miBehind = 0;
-	muiSeed = 1;
-	meMapColours = CMC_District;
+	meMapColours = msOptions.eMapColours;
 	mbMapDrawn = false;
 	muiMapChanges = 0;
 	mbBoard = false;
-	meColours = BD_Max;
+	meColours = msOptions.eColours;
 	mbStopped = false;
 	mbDragging = false;
-	mbMoved = false;
 	muiChosen = BEHAVIOUR_NONE;
 	muiFollowed = BEHAVIOUR_NONE;
-	miStorey = -1;
-	miLevelsOutside = CITY_WINDOW_ALL_LEVELS;
 	mbValid = false;
 	mbInputs = false;
 	mbExit = false;
-	mbSnapshotExit = false;
 	miSnapshotTicks = -1;
-	miStartWho = -1;
 	mcSights.Init();
 	mcShown.Init();
 	mszSight.Init();
-	mszSnapshot.Init();
 
 	PostInit();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// False if one isn't among them, or isn't followed by what it wants.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityWindow::ReadArguments(int argc, char* argv[])
-{
-	const char*	szValue;
-	int32		iOption;
-	int			i;
-
-	i = 1;
-	while (i < argc)
-	{
-		iOption = ReadProgramOption(gasOptions, CWO_Max, argc, argv, &i, &szValue);
-		if (!ReadArgument(iOption, szValue))
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityWindow::ReadArgument(int32 iOption, const char* szValue)
-{
-	int32	iMapColours;
-
-	switch (iOption)
-	{
-	case CWO_Seed:
-		return ReadOptionSeed(szValue, &muiSeed);
-
-	case CWO_Place:
-		return ReadPlace(szValue);
-
-	case CWO_Time:
-		return ReadTime(szValue);
-
-	case CWO_Pass:
-		return ReadOptionNumber(szValue, 0, MINUTES_IN_DAY, &miPassMinutes);
-
-	case CWO_Who:
-		return ReadOptionNumber(szValue, 0, INT32_MAX, &miStartWho);
-
-	case CWO_Board:
-		return ReadBoard(szValue);
-
-	case CWO_Map:
-		if (!ReadOptionNumber(szValue, 0, CMC_Max - 1, &iMapColours))
-		{
-			return false;
-		}
-		meMapColours = (ECityMapColours)iMapColours;
-		return true;
-
-	case CWO_Snapshot:
-		mszSnapshot.Set(szValue);
-		miSnapshotTicks = CITY_WINDOW_SNAPSHOT_TICKS;
-		return true;
-
-	case CWO_Exit:
-		mbSnapshotExit = true;
-		return true;
-	}
-	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityWindow::ReadPlace(const char* szPlace)
-{
-	int		x;
-	int		y;
-	int		iLevels;
-	int		iRead;
-
-	iRead = sscanf(szPlace, "%d,%d,%d", &x, &y, &iLevels);
-	if (iRead < 2)
-	{
-		return false;
-	}
-	msMiddle.Init(x, y);
-	miLevels = (iRead == 3) ? iLevels : miLevels;
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityWindow::ReadTime(const char* szTime)
-{
-	int		iHour;
-	int		iMinute;
-
-	if ((sscanf(szTime, "%d:%d", &iHour, &iMinute) != 2) || (iHour < 0) || (iHour >= 24) || (iMinute < 0) || (iMinute >= 60))
-	{
-		return false;
-	}
-	miStartMinute = iHour * 60 + iMinute;
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityWindow::ReadBoard(const char* szBoard)
-{
-	if (StringCompare(szBoard, "SFT65") == 0)
-	{
-		meColours = BD_SFT65;
-		return true;
-	}
-	if (StringCompare(szBoard, "HCP65") == 0)
-	{
-		meColours = BD_HCP65;
-		return true;
-	}
-	return false;
 }
 
 
@@ -281,11 +102,14 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 	Ptr<CFont>				pWhite;
 	Ptr<CClearCanvasDraw>	pBackground;
 
-	if (!ReadArguments(argc, argv))
+	if (!ReadCityWindowOptions(argc, argv, &msOptions))
 	{
-		PrintUsage("SiberCity", gasOptions, CWO_Max);
 		return false;
 	}
+	mcView.Init(msOptions.sMiddle, msOptions.iLevels);
+	meColours = msOptions.eColours;
+	meMapColours = msOptions.eMapColours;
+	miSnapshotTicks = msOptions.szSnapshot.Empty() ? -1 : CITY_WINDOW_SNAPSHOT_TICKS;
 	pBackground = OTMalloc<CClearCanvasDraw>(0);  //Coloured once there is a theme.
 	mpWindow = OTMalloc<CWindow>("SiberCity", pcNativeFactory, OTMalloc<CCityWindowTick>(this), pBackground, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
 	mpWindow->SetContinuous(miSnapshotTicks >= 0);  //Otherwise nothing is drawn but when an area is chosen or its people move.
@@ -302,9 +126,9 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 
 		AddComponents();
 		MakeCity();
-		if (miStartWho >= 0)
+		if (msOptions.iWho >= 0)
 		{
-			Choose((uint16)Lesser(miStartWho, (int32)mpSimulation->GetBehaviour()->NumWhos() - 1));
+			Choose((uint16)Lesser(msOptions.iWho, (int32)mpSimulation->GetBehaviour()->NumWhos() - 1));
 			SetFollowed(muiChosen);
 			ShowPerson();
 		}
@@ -357,7 +181,7 @@ void CCityWindow::AddComponents(void)
 	mpMapKey = OTMalloc<CMapKeyPane>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Text)), mpTheme->GetColour(TC_Icon));
 	mpMapKey->SetInsets(CITY_WINDOW_GAP, 0, CITY_WINDOW_GAP, 0);
 
-	mpLevelsDraw = OTMalloc<CLevelsCanvasDraw>(CITY_WINDOW_ALL_LEVELS, mpTheme->GetColour(TC_Panel), mpTheme->GetColour(TC_Editor), mpTheme->GetColour(TC_DimText));
+	mpLevelsDraw = OTMalloc<CLevelsCanvasDraw>(CITY_VIEW_ALL_LEVELS, mpTheme->GetColour(TC_Panel), mpTheme->GetColour(TC_Editor), mpTheme->GetColour(TC_DimText));
 	mpLevels = OTMalloc<CCanvas>(mpWindow, mpLevelsDraw);
 	mpLevels->SetDesiredSize(CITY_WINDOW_LEVELS_WIDTH, CITY_WINDOW_MAP_WIDTH);
 	mpLevels->SetCanGetFocus(true);
@@ -437,6 +261,8 @@ void CCityWindow::Class(void)
 	U_Data(CPictureStore, mcStore);
 	M_Pointer(mpSimulation);
 	U_Data(CAreaMovers, mcMovers);
+	U_Data(CAreaChanges, mcChanges);
+	U_Data(CCitySights, mcSights);
 	M_Pointer(mpWindow);
 	M_Pointer(mpFontColours);
 	M_Pointer(mpTheme);
@@ -451,22 +277,19 @@ void CCityWindow::Class(void)
 	M_Pointer(mpLevelsDraw);
 	M_Pointer(mpArea);
 	M_Pointer(mpShown);
+	U_Data(CShownPicture, mcShown);
 	M_Pointer(mpStatus);
 	M_Pointer(mpPerson);
 	M_Pointer(mpInput);
 	M_Pointer(mpInputSource);
 	U_Data(CComponentInput, mcComponentInput);
-	U_Data(SInt32Vec2, msMiddle);
-	U_Data(SInt32Vec2, msOffset);
+	U_Data(SCityWindowOptions, msOptions);
+	U_Data(CCityView, mcView);
 	U_Data(SInt32Vec2, msPressed);
 	U_Data(SInt32Vec2, msPressedMiddle);
 	U_Data(SInt32Vec2, msPressedOffset);
-	U_Int32(miLevels);
-	U_Int32(miStartMinute);
-	U_Int32(miPassMinutes);
 	U_Int32(miSpeed);
 	U_Int32(miBehind);
-	U_UInt32(muiSeed);
 	U_Enum(meMapColours);
 	U_Bool(mbMapDrawn);
 	U_UInt32(muiMapChanges);
@@ -474,20 +297,14 @@ void CCityWindow::Class(void)
 	U_Enum(meColours);
 	U_Bool(mbStopped);
 	U_Bool(mbDragging);
-	U_Bool(mbMoved);
 	U_UInt16(muiChosen);
 	U_UInt16(muiFollowed);
 	U_String(mszSight);
-	U_Int32(miStorey);
-	U_Int32(miLevelsOutside);
 	U_Bool(mbMade);
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
 	U_Bool(mbExit);
-	U_Bool(mbSnapshotExit);
 	U_Int32(miSnapshotTicks);
-	U_Int32(miStartWho);
-	U_String(mszSnapshot);
 }
 
 
@@ -503,14 +320,9 @@ void CCityWindow::Free(void)
 	{
 		mcComponentInput.Kill();
 	}
-	if (mbMade)
-	{
-		mcChanges.Kill();
-		mcMovers.Kill();
-		mcStore.Kill();
-	}
+	KillCity();
 	mcMaker.Kill();
-	mszSnapshot.Kill();
+	msOptions.Kill();
 	mszSight.Kill();
 	mcSights.Kill();
 	mcShown.Kill();
@@ -565,7 +377,7 @@ bool CCityWindow::Run(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 {
-	if (mbMoved)
+	if (mcView.IsMoved())
 	{
 		ShowArea();
 	}
@@ -609,7 +421,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 			}
 		}
 		Follow();
-		if (mbMoved)
+		if (mcView.IsMoved())
 		{
 			ShowArea();
 		}
@@ -671,6 +483,22 @@ void CCityWindow::ShowChanged(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What draws the city there is, if there's one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::KillCity(void)
+{
+	if (mbMade)
+	{
+		mcChanges.Kill();
+		mcMovers.Kill();
+		mcStore.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The seed's city in place of the one there was, and the same place in it
 // shown.
 //
@@ -682,16 +510,11 @@ void CCityWindow::MakeCity(void)
 	mpArea = NULL;
 	mbMapDrawn = false;
 	mpSimulation = NULL;
-	if (mbMade)
-	{
-		mcChanges.Kill();
-		mcMovers.Kill();
-		mcStore.Kill();
-	}
-	mcMaker.Make(muiSeed);
+	KillCity();
+	mcMaker.Make(msOptions.uiSeed);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
-	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, miStartMinute);
-	for (i = 0; i < miPassMinutes * TICKS_IN_MINUTE; i++)
+	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, msOptions.iStartMinute);
+	for (i = 0; i < msOptions.iPassMinutes * TICKS_IN_MINUTE; i++)
 	{
 		mpSimulation->Tick();
 	}
@@ -701,7 +524,7 @@ void CCityWindow::MakeCity(void)
 	mcSights.Forget();
 	Choose(BEHAVIOUR_NONE);
 	SetFollowed(BEHAVIOUR_NONE);
-	ShowStorey(-1);
+	mcView.ShowStorey(-1);
 	ShowArea();
 }
 
@@ -715,18 +538,16 @@ void CCityWindow::ShowArea(void)
 {
 	int32	iDivide;
 
-	msMiddle.Init(Greater(0, Lesser(msMiddle.x, mcMaker.mcGrid.GetWidth() - 1)), Greater(0, Lesser(msMiddle.y, mcMaker.mcGrid.GetDepth() - 1)));
-	miLevels = Greater(1, Lesser(miLevels, CITY_WINDOW_ALL_LEVELS));
+	mcView.SetDrawn(&mcMaker.mcGrid);
 	iDivide = mbBoard ? 2 : 1;
 	if (mpArea.IsNull() || ((int32)mpArea->GetImage()->GetWidth() != CITY_WINDOW_AREA_WIDTH / iDivide))
 	{
 		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, CITY_WINDOW_AREA_WIDTH / iDivide, CITY_WINDOW_AREA_HEIGHT / iDivide, meColours);
 	}
-	mpArea->Show(msMiddle, miLevels, msOffset);
-	mbMoved = false;
+	mpArea->Show(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset());
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
 	mpShown = mpAreaDraw->GetCel()->GetSourceImage();
-	mpLevelsDraw->SetShown(miLevels);
+	mpLevelsDraw->SetShown(mcView.GetLevels());
 	mpLevels->Invalidate();
 	mcMovers.Forget();
 	mcChanges.Find(mpArea);
@@ -736,7 +557,7 @@ void CCityWindow::ShowArea(void)
 	{
 		ShowMap();
 	}
-	mpMapDraw->SetMark(mpMap, msMiddle);
+	mpMapDraw->SetMark(mpMap, mcView.GetMiddle());
 	ShowStatus();
 	ShowPerson();
 }
@@ -808,11 +629,13 @@ void CCityWindow::ShowStatus(void)
 	SLayoutLot*		psLot;
 	CCityBehaviour*	pcPeople;
 	CChars			szStatus;
+	SInt32Vec2		sMiddle;
 
+	sMiddle = mcView.GetMiddle();
 	pcPeople = mpSimulation->GetBehaviour();
 	szStatus.Init("City ");
-	szStatus.Append(muiSeed)->Append("   at ")->Append(msMiddle.x)->Append(", ")->Append(msMiddle.y)->Append(": ");
-	psCell = mcMaker.mcLayout.GetCell(msMiddle.x, msMiddle.y);
+	szStatus.Append(msOptions.uiSeed)->Append("   at ")->Append(sMiddle.x)->Append(", ")->Append(sMiddle.y)->Append(": ");
+	psCell = mcMaker.mcLayout.GetCell(sMiddle.x, sMiddle.y);
 	if ((psCell != NULL) && (psCell->uiLot != CITY_NONE))
 	{
 		psLot = mcMaker.mcLayout.GetLots()->Get(psCell->uiLot);
@@ -826,7 +649,7 @@ void CCityWindow::ShowStatus(void)
 	{
 		szStatus.Append("   here: ")->Append(mszSight.Text());
 	}
-	szStatus.Append("   ")->Append(miLevels)->Append(" levels shown   ");
+	szStatus.Append("   ")->Append(mcView.GetLevels())->Append(" levels shown   ");
 	mpSimulation->AppendTime(&szStatus);
 	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(miSpeed)->Append(": ");
 	szStatus.Append((uint64)pcPeople->NumWhos())->Append(" people, ")->Append((uint64)pcPeople->NumOut())->Append(" on their way, ")->Append((uint64)pcPeople->NumAtPosts())->Append(" at work or school, ")->Append((uint64)pcPeople->NumAsleep())->Append(" asleep   ");
@@ -858,7 +681,7 @@ void CCityWindow::MapPressed(int x, int y)
 {
 	SetFollowed(BEHAVIOUR_NONE);
 	StartDrag(mpMap, x, y);
-	MoveTo(SInt32Vec2(x, y), SInt32Vec2(0, 0));
+	mcView.MoveTo(SInt32Vec2(x, y), SInt32Vec2(0, 0));
 }
 
 
@@ -870,7 +693,7 @@ void CCityWindow::MapDragged(int x, int y)
 {
 	if (mbDragging)
 	{
-		MoveTo(SInt32Vec2(x, y), SInt32Vec2(0, 0));
+		mcView.MoveTo(SInt32Vec2(x, y), SInt32Vec2(0, 0));
 	}
 }
 
@@ -882,7 +705,7 @@ void CCityWindow::MapDragged(int x, int y)
 void CCityWindow::LevelsPressed(int x, int y)
 {
 	StartDrag(mpLevels, x, y);
-	ChooseLevels(GetGaugeLevelsAt(y, CITY_WINDOW_ALL_LEVELS, mpLevels->GetActualSize().y));
+	mcView.ChooseLevels(GetGaugeLevelsAt(y, CITY_VIEW_ALL_LEVELS, mpLevels->GetActualSize().y), muiFollowed != BEHAVIOUR_NONE);
 }
 
 
@@ -894,7 +717,7 @@ void CCityWindow::LevelsDragged(int x, int y)
 {
 	if (mbDragging)
 	{
-		ChooseLevels(GetGaugeLevelsAt(y, CITY_WINDOW_ALL_LEVELS, mpLevels->GetActualSize().y));
+		mcView.ChooseLevels(GetGaugeLevelsAt(y, CITY_VIEW_ALL_LEVELS, mpLevels->GetActualSize().y), muiFollowed != BEHAVIOUR_NONE);
 	}
 }
 
@@ -926,8 +749,8 @@ void CCityWindow::AreaGrabbed(int x, int y)
 {
 	SetFollowed(BEHAVIOUR_NONE);
 	msPressed.Init(x, y);
-	msPressedMiddle = msMiddle;
-	msPressedOffset = msOffset;
+	msPressedMiddle = mcView.GetMiddle();
+	msPressedOffset = mcView.GetOffset();
 	mpAreaCanvas->SetCursor(NC_Move);
 	ShowPerson();
 }
@@ -954,7 +777,7 @@ void CCityWindow::AreaDragged(int x, int y)
 	sMiddle = msPressedMiddle;
 	sOffset = msPressedOffset;
 	mpArea->Move(&sMiddle, &sOffset, SInt32Vec2(sFrom.x - sTo.x, sFrom.y - sTo.y));
-	MoveTo(sMiddle, sOffset);
+	mcView.MoveTo(sMiddle, sOffset);
 }
 
 
@@ -989,7 +812,7 @@ void CCityWindow::AreaLetGo(int x, int y)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::WheelTurned(SComponentInputEvent* psEvent)
 {
-	ChooseLevels(miLevels - psEvent->iDown);
+	mcView.ChooseLevels(mcView.GetLevels() - psEvent->iDown, muiFollowed != BEHAVIOUR_NONE);
 }
 
 
@@ -1016,9 +839,9 @@ void CCityWindow::LinkPressed(CRichView* pcView, const char* szTarget)
 	else
 	{
 		SetFollowed(BEHAVIOUR_NONE);
-		GoToPlace(GetReportLinkPlace(mpSimulation->GetBehaviour(), &sLink));
+		mcView.GoToPlace(&mpSimulation, mpArea, GetReportLinkPlace(mpSimulation->GetBehaviour(), &sLink));
 	}
-	mbMoved = true;
+	mcView.SetMoved();
 }
 
 
@@ -1059,6 +882,14 @@ void CCityWindow::Follow(void)
 		GoToPerson(muiFollowed, false);
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What G went to is seen in the street too, with no building in the way.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::GoToPerson(uint16 uiWho, bool bAlways) { mcView.GoToPerson(&mpSimulation, mpArea, uiWho, bAlways, !mszSight.Empty()); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1107,17 +938,17 @@ void CCityWindow::GoToSight(void)
 	{
 		SetFollowed(BEHAVIOUR_NONE);
 		AppendCitySight(&mszSight, &sSight);
-		GoToPlace(sSight.sPlace);
+		mcView.GoToPlace(&mpSimulation, mpArea, sSight.sPlace);
 		if ((sSight.uiKind == SG_Platform) || (sSight.uiKind == SG_BusQueue))
 		{
 			sPoint = mpSimulation->GetBehaviour()->GetWalkers()->Get(sSight.uiWho)->sPlace;
-			ShowStorey(sSight.iRaised / LEVELS_IN_STOREY);
-			SetLevels(sSight.iRaised + 1);  //A platform may be half a storey up.
-			GoToPoint(sPoint);
+			mcView.ShowStorey(sSight.iRaised / LEVELS_IN_STOREY);
+			mcView.SetLevels(sSight.iRaised + 1);  //A platform may be half a storey up.
+			mcView.GoToPoint(mpArea, sPoint);
 		}
-		else if (miStorey < 0)
+		else if (mcView.GetStorey() < 0)
 		{
-			ShowStorey(0);
+			mcView.ShowStorey(0);
 		}
 	}
 	ShowMovers();
@@ -1144,80 +975,6 @@ uint16 CCityWindow::FindPointed(void)
 	sPointer = mpWindow->GetFocus()->GetPointer();
 	sCanvas = mpAreaCanvas->GetPosition();
 	return mpAreaDraw->GetAreaPoint(mpAreaCanvas, sPointer.x - sCanvas.x, sPointer.y - sCanvas.y, &sPoint) ? mcMovers.FindWhoAt(mpArea, sPoint) : (uint16)BEHAVIOUR_NONE;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The area's moved to someone.  While they can't be seen, in a lift or in a building that isn't gone into, it's
-// where they are and shows as many levels as it did, and unless bAlways it's only moved if that's far.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::GoToPerson(uint16 uiWho, bool bAlways)
-{
-	CCityBehaviour*	pcPeople;
-	SPersonShown	sPerson;
-	SInt32Vec2		sPlace;
-	SInt32Vec2		sMiddle;
-	bool			bCut;		//In the street too, so that no building's in the way of what G went to.
-
-	pcPeople = mpSimulation->GetBehaviour();
-	if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson))
-	{
-		sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
-		bCut = !mszSight.Empty() && !sPerson.bRaised;
-		ShowStorey((bCut || (mpSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : -1);
-		GoToPoint(sPerson.sPlace);
-		return;
-	}
-	sMiddle = GetPlaceCell(pcPeople->GetWalkers()->IsWalking(uiWho) ? pcPeople->GetWalkers()->GetPlace(uiWho) : pcPeople->GetPlace(uiWho));
-	if (bAlways || (abs(sMiddle.x - msMiddle.x) > CITY_WINDOW_NEAR) || (abs(sMiddle.y - msMiddle.y) > CITY_WINDOW_NEAR))
-	{
-		MoveTo(sMiddle, SInt32Vec2(0, 0));
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The area's moved to somewhere people go.  A room's storey is shown, and all of a building that isn't gone into.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::GoToPlace(SPlace sPlace)
-{
-	SInt32Vec2	sFine;
-	int32		iStorey;
-
-	sFine = GetPlaceFine(sPlace);
-	iStorey = GetPlaceStorey(sPlace);
-	if ((iStorey == CITY_PLACE_INSIDE) || (mpSimulation->GetWays()->GetRoomAt(sPlace) == CITY_NONE))
-	{
-		ShowStorey(-1);
-		MoveTo(GetPlaceCell(sPlace), SInt32Vec2(0, 0));
-		return;
-	}
-	ShowStorey(iStorey);
-	GoToPoint(SInt32Vec3(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2, mpSimulation->GetWays()->GetFloorHeight(sFine, iStorey)));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A point in WALK_UNITS is brought to the middle of the area, however high it is.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::GoToPoint(SInt32Vec3 sPoint)
-{
-	SInt32Vec2	sPlace;
-	SInt32Vec2	sMiddle;
-	SInt32Vec2	sOffset;
-
-	sPlace = GetMoverPlace(mpArea, sPoint);
-	sPlace.Init(sPlace.x - (int32)mpArea->GetImage()->GetWidth() / 2, sPlace.y - (int32)mpArea->GetImage()->GetHeight() / 2);
-	sMiddle = mpArea->GetMiddle();  //Where it was drawn, as it may have been moved since.
-	sOffset = mpArea->GetOffset();
-	mpArea->Move(&sMiddle, &sOffset, sPlace);
-	MoveTo(sMiddle, sOffset);
 }
 
 
@@ -1281,73 +1038,13 @@ void CCityWindow::StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The area is drawn there at the next tick, if it isn't there already.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset)
-{
-	if ((sMiddle.x != msMiddle.x) || (sMiddle.y != msMiddle.y) || (sOffset.x != msOffset.x) || (sOffset.y != msOffset.y))
-	{
-		msMiddle = sMiddle;
-		msOffset = sOffset;
-		mbMoved = true;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The area is drawn with them at the next tick.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::SetLevels(int32 iLevels)
-{
-	if (iLevels != miLevels)
-	{
-		miLevels = iLevels;
-		mbMoved = true;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// By hand.  They're then kept, unless someone who's followed goes in, up, down or out.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::ChooseLevels(int32 iLevels)
-{
-	miStorey = (muiFollowed != BEHAVIOUR_NONE) ? miStorey : -1;
-	SetLevels(Greater(1, Lesser(iLevels, CITY_WINDOW_ALL_LEVELS)));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Looked down into, for someone or somewhere on it, or -1 for as many levels as there were before one was.  Nothing changes
-// while it's the same one, so the levels can be changed by hand meanwhile.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::ShowStorey(int32 iStorey)
-{
-	if (iStorey != miStorey)
-	{
-		miLevelsOutside = (miStorey < 0) ? miLevels : miLevelsOutside;
-		SetLevels((iStorey < 0) ? miLevelsOutside : iStorey * LEVELS_IN_STOREY + 1);
-		miStorey = iStorey;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The area's middle moves by so many game cells, and stays there whoever was followed.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::GoAlong(int32 x, int32 y)
 {
 	SetFollowed(BEHAVIOUR_NONE);
-	msMiddle.Init(msMiddle.x + x, msMiddle.y + y);
+	mcView.MoveBy(x, y);
 	ShowArea();
 }
 
@@ -1369,7 +1066,7 @@ void CCityWindow::GoDownKey(SComponentInputEvent* psEvent) { GoAlong(CITY_WINDOW
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::MoreLevelsKey(SComponentInputEvent* psEvent)
 {
-	ChooseLevels(miLevels + 1);
+	mcView.ChooseLevels(mcView.GetLevels() + 1, muiFollowed != BEHAVIOUR_NONE);
 	ShowArea();
 }
 
@@ -1380,7 +1077,7 @@ void CCityWindow::MoreLevelsKey(SComponentInputEvent* psEvent)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::FewerLevelsKey(SComponentInputEvent* psEvent)
 {
-	ChooseLevels(miLevels - 1);
+	mcView.ChooseLevels(mcView.GetLevels() - 1, muiFollowed != BEHAVIOUR_NONE);
 	ShowArea();
 }
 
@@ -1436,7 +1133,7 @@ void CCityWindow::BoardColoursKey(SComponentInputEvent* psEvent)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::NewCityKey(SComponentInputEvent* psEvent)
 {
-	muiSeed++;
+	msOptions.uiSeed++;
 	MakeCity();
 }
 
@@ -1485,9 +1182,9 @@ void CCityWindow::Snapshot(Ptr<CWindow> pWindow)
 
 	if (miSnapshotTicks == 0)
 	{
-		cFileUtil.TouchDir(mszSnapshot.Text(), true);
-		mbValid = SavePNG(pWindow->GetCanvas()->ReadPixels(), mszSnapshot.Text());  //Or the program says that it failed.
-		mbExit = mbExit || mbSnapshotExit;
+		cFileUtil.TouchDir(msOptions.szSnapshot.Text(), true);
+		mbValid = SavePNG(pWindow->GetCanvas()->ReadPixels(), msOptions.szSnapshot.Text());  //Or the program says that it failed.
+		mbExit = mbExit || msOptions.bExit;
 	}
 	miSnapshotTicks--;
 }

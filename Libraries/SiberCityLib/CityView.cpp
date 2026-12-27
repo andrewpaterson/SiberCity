@@ -1,0 +1,215 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include "BaseLib/IntegerHelper.h"
+#include "AreaMovers.h"
+#include "CityPlaces.h"
+#include "CityView.h"
+
+
+#define CITY_VIEW_NEAR		20		//Game cells from the middle that someone who can't be seen may be.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
+{
+	msMiddle = sMiddle;
+	msOffset.Init(0, 0);
+	miLevels = iLevels;
+	miStorey = -1;
+	miLevelsOutside = iLevels;
+	mbMoved = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityView::GetMiddle(void) const { return msMiddle; }
+SInt32Vec2 CCityView::GetOffset(void) const { return msOffset; }
+int32 CCityView::GetLevels(void) const { return miLevels; }
+int32 CCityView::GetStorey(void) const { return miStorey; }
+bool CCityView::IsMoved(void) const { return mbMoved; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The area's about to be drawn, no further out than the city's edge.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::SetDrawn(CCityGrid* pcGrid)
+{
+	msMiddle.Init(Greater(0, Lesser(msMiddle.x, pcGrid->GetWidth() - 1)), Greater(0, Lesser(msMiddle.y, pcGrid->GetDepth() - 1)));
+	miLevels = Greater(1, Lesser(miLevels, CITY_VIEW_ALL_LEVELS));
+	mbMoved = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's to be drawn again, wherever it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::SetMoved(void) { mbMoved = true; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's to be drawn there, if it isn't already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset)
+{
+	if ((sMiddle.x != msMiddle.x) || (sMiddle.y != msMiddle.y) || (sOffset.x != msOffset.x) || (sOffset.y != msOffset.y))
+	{
+		msMiddle = sMiddle;
+		msOffset = sOffset;
+		mbMoved = true;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::MoveBy(int32 x, int32 y) { MoveTo(SInt32Vec2(msMiddle.x + x, msMiddle.y + y), msOffset); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::SetLevels(int32 iLevels)
+{
+	if (iLevels != miLevels)
+	{
+		miLevels = iLevels;
+		mbMoved = true;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By hand.  They're then kept, unless someone who's followed (bFollows) goes in, up, down or out.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::ChooseLevels(int32 iLevels, bool bFollows)
+{
+	miStorey = bFollows ? miStorey : -1;
+	SetLevels(Greater(1, Lesser(iLevels, CITY_VIEW_ALL_LEVELS)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Looked down into, for someone or somewhere on it, or -1 for as many levels as there were before one was.  Nothing changes
+// // while it's the same one, so the levels can be changed by hand meanwhile.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::ShowStorey(int32 iStorey)
+{
+	if (iStorey != miStorey)
+	{
+		miLevelsOutside = (miStorey < 0) ? miLevels : miLevelsOutside;
+		SetLevels((iStorey < 0) ? miLevelsOutside : iStorey * LEVELS_IN_STOREY + 1);
+		miStorey = iStorey;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To someone.  While they can't be seen, in a lift or in a building that isn't gone into, it's where they are and shows as
+// // many levels as it did, and unless bAlways it's only moved if that's far.  With bCut their storey's looked down into in the
+// // street too, so that no building's in the way.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::GoToPerson(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, uint16 uiWho, bool bAlways, bool bCut)
+{
+	CCityBehaviour*	pcPeople;
+	SPersonShown	sPerson;
+	SInt32Vec2		sPlace;
+	SInt32Vec2		sMiddle;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson))
+	{
+		sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
+		bCut = bCut && !sPerson.bRaised;
+		ShowStorey((bCut || (pcSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : -1);
+		GoToPoint(pArea, sPerson.sPlace);
+		return;
+	}
+	sMiddle = GetPlaceCell(pcPeople->GetWalkers()->IsWalking(uiWho) ? pcPeople->GetWalkers()->GetPlace(uiWho) : pcPeople->GetPlace(uiWho));
+	if (bAlways || (abs(sMiddle.x - msMiddle.x) > CITY_VIEW_NEAR) || (abs(sMiddle.y - msMiddle.y) > CITY_VIEW_NEAR))
+	{
+		MoveTo(sMiddle, SInt32Vec2(0, 0));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To somewhere people go.  A room's storey is shown, and all of a building that isn't gone into.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::GoToPlace(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, SPlace sPlace)
+{
+	SInt32Vec2	sFine;
+	int32		iStorey;
+
+	sFine = GetPlaceFine(sPlace);
+	iStorey = GetPlaceStorey(sPlace);
+	if ((iStorey == CITY_PLACE_INSIDE) || (pcSimulation->GetWays()->GetRoomAt(sPlace) == CITY_NONE))
+	{
+		ShowStorey(-1);
+		MoveTo(GetPlaceCell(sPlace), SInt32Vec2(0, 0));
+		return;
+	}
+	ShowStorey(iStorey);
+	GoToPoint(pArea, GetFineMiddle(sFine, pcSimulation->GetWays()->GetFloorHeight(sFine, iStorey)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A point in WALK_UNITS is brought to the middle of the area, however high it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::GoToPoint(Ptr<CCityArea> pArea, SInt32Vec3 sPoint)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sOffset;
+
+	sPlace = GetMoverPlace(pArea, sPoint);
+	sPlace.Init(sPlace.x - (int32)pArea->GetImage()->GetWidth() / 2, sPlace.y - (int32)pArea->GetImage()->GetHeight() / 2);
+	sMiddle = pArea->GetMiddle();  //Where it was drawn, as it may have been moved since.
+	sOffset = pArea->GetOffset();
+	pArea->Move(&sMiddle, &sOffset, sPlace);
+	MoveTo(sMiddle, sOffset);
+}

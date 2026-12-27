@@ -1,0 +1,258 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include "SiberCityLib/AreaMovers.h"
+#include "SiberCityLib/CityPlaces.h"
+#include "SiberCityLib/CityView.h"
+#include "StandardLib/Objects.h"
+#include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
+
+
+#define TEST_VIEW_WIDTH		160
+#define TEST_VIEW_NEAR		20		//Game cells from the middle that someone who can't be seen may be.
+#define TEST_VIEW_PEOPLE	300
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There are as many levels again as there were before a storey was looked down into, however many storeys were since, and they
+// // can be changed by hand meanwhile.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityViewStoreys(void)
+{
+	CCityView	cView;
+
+	cView.Init(SInt32Vec2(10, 20), 15);
+	AssertInt(15, cView.GetLevels());
+	AssertInt(-1, cView.GetStorey());
+	AssertFalse(cView.IsMoved());
+
+	cView.ShowStorey(-1);
+	AssertInt(15, cView.GetLevels());
+	AssertFalse(cView.IsMoved());
+
+	cView.ShowStorey(2);
+	AssertInt(2 * LEVELS_IN_STOREY + 1, cView.GetLevels());
+	AssertInt(2, cView.GetStorey());
+	AssertTrue(cView.IsMoved());
+
+	cView.ShowStorey(0);
+	AssertInt(1, cView.GetLevels());
+	cView.ShowStorey(-1);
+	AssertInt(15, cView.GetLevels());
+	AssertInt(-1, cView.GetStorey());
+
+	//Whoever's followed stays on the same storey, so what's chosen by hand is kept until they leave it.
+	cView.ShowStorey(1);
+	cView.ChooseLevels(9, true);
+	AssertInt(9, cView.GetLevels());
+	AssertInt(1, cView.GetStorey());
+	cView.ShowStorey(1);
+	AssertInt(9, cView.GetLevels());
+	cView.ShowStorey(-1);
+	AssertInt(15, cView.GetLevels());
+
+	//With nobody followed what's chosen by hand stays.
+	cView.ShowStorey(1);
+	cView.ChooseLevels(9, false);
+	AssertInt(-1, cView.GetStorey());
+	cView.ShowStorey(-1);
+	AssertInt(9, cView.GetLevels());
+
+	cView.ChooseLevels(0, false);
+	AssertInt(1, cView.GetLevels());
+	cView.ChooseLevels(CITY_VIEW_ALL_LEVELS + 7, false);
+	AssertInt(CITY_VIEW_ALL_LEVELS, cView.GetLevels());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's only to be drawn again if it isn't there already, and never further out than the city's edge.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityViewMoves(CCityGrid* pcGrid)
+{
+	CCityView	cView;
+
+	cView.Init(SInt32Vec2(10, 20), 15);
+	cView.MoveTo(SInt32Vec2(10, 20), SInt32Vec2(0, 0));
+	cView.SetLevels(15);
+	AssertFalse(cView.IsMoved());
+	cView.MoveTo(SInt32Vec2(10, 20), SInt32Vec2(0, 1));
+	AssertTrue(cView.IsMoved());
+	cView.SetDrawn(pcGrid);
+	AssertFalse(cView.IsMoved());
+	AssertInt(1, cView.GetOffset().y);
+
+	cView.MoveBy(-30, 5);
+	AssertTrue(cView.IsMoved());
+	AssertInt(-20, cView.GetMiddle().x);
+	cView.SetDrawn(pcGrid);
+	AssertInt(0, cView.GetMiddle().x);
+	AssertInt(25, cView.GetMiddle().y);
+	cView.MoveBy(10000, 10000);
+	cView.SetDrawn(pcGrid);
+	AssertInt(pcGrid->GetWidth() - 1, cView.GetMiddle().x);
+	AssertInt(pcGrid->GetDepth() - 1, cView.GetMiddle().y);
+
+	cView.SetLevels(CITY_VIEW_ALL_LEVELS + 7);
+	cView.SetDrawn(pcGrid);
+	AssertInt(CITY_VIEW_ALL_LEVELS, cView.GetLevels());
+	cView.SetMoved();
+	AssertTrue(cView.IsMoved());
+}
+
+
+/** The area as it's looked at now. **/
+static void ShowView(CCityView* pcView, CCityGrid* pcGrid, Ptr<CCityArea> pArea)
+{
+	pcView->SetDrawn(pcGrid);
+	pArea->Show(pcView->GetMiddle(), pcView->GetLevels(), pcView->GetOffset());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever can be seen is in the middle of the area, on the storey they're on if they're in a room, and wherever anyone else is
+// // is near it.  High up by the city's northern edges they may not be, as the ground in the middle can't be past its edge.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	Ptr<CCityArea>			pArea;
+	CCityBehaviour*			pcPeople;
+	CCityView				cView;
+	SPersonShown			sPerson;
+	SInt32Vec2				sPlace;
+	SInt32Vec2				sCell;
+	SInt32Vec2				sMiddle;
+	int32					iWho;
+	int32					iPeople;
+	int32					iIndoors;
+	int32					iOutside;
+	int32					iHidden;
+	int32					iEdge;
+	int32					iOff;
+	int32					iWrongStorey;
+	int32					iFar;
+	bool					bEdge;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60);
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH, BD_Max);
+	pcPeople = pSimulation->GetBehaviour();
+	cView.Init(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), CITY_VIEW_ALL_LEVELS);
+	ShowView(&cView, &pcMaker->mcGrid, pArea);
+	iPeople = Lesser(TEST_VIEW_PEOPLE, (int32)pcPeople->NumWhos());
+	iIndoors = 0;
+	iOutside = 0;
+	iHidden = 0;
+	iEdge = 0;
+	iOff = 0;
+	iWrongStorey = 0;
+	iFar = 0;
+	for (iWho = 0; iWho < iPeople; iWho++)
+	{
+		cView.GoToPerson(&pSimulation, pArea, (uint16)iWho, false, false);
+		ShowView(&cView, &pcMaker->mcGrid, pArea);
+		if (pcPeople->GetPeopleShown()->GetShown((uint16)iWho, &sPerson))
+		{
+			sPlace = GetMoverPlace(pArea, sPerson.sPlace);
+			bEdge = (pArea->GetMiddle().x == 0) || (pArea->GetMiddle().y == 0);
+			iEdge += bEdge ? 1 : 0;
+			iOff += (!bEdge && ((abs(sPlace.x - TEST_VIEW_WIDTH / 2) > 1) || (abs(sPlace.y - TEST_VIEW_WIDTH / 2) > 1))) ? 1 : 0;
+			sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
+			if (pSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)
+			{
+				iIndoors++;
+				iWrongStorey += ((cView.GetStorey() == sPerson.iStorey) && (cView.GetLevels() == sPerson.iStorey * LEVELS_IN_STOREY + 1)) ? 0 : 1;
+			}
+			else
+			{
+				iOutside++;
+				iWrongStorey += ((cView.GetStorey() == -1) && (cView.GetLevels() == CITY_VIEW_ALL_LEVELS)) ? 0 : 1;
+				cView.GoToPerson(&pSimulation, pArea, (uint16)iWho, false, true);  //With no building in the way.
+				iWrongStorey += (cView.GetStorey() == (sPerson.bRaised ? -1 : sPerson.iStorey)) ? 0 : 1;
+			}
+		}
+		else
+		{
+			iHidden++;
+			sMiddle = cView.GetMiddle();
+			sCell = GetPlaceCell(pcPeople->GetWalkers()->IsWalking((uint16)iWho) ? pcPeople->GetWalkers()->GetPlace((uint16)iWho) : pcPeople->GetPlace((uint16)iWho));
+			iFar += ((abs(sCell.x - sMiddle.x) > TEST_VIEW_NEAR) || (abs(sCell.y - sMiddle.y) > TEST_VIEW_NEAR)) ? 1 : 0;
+			cView.GoToPerson(&pSimulation, pArea, (uint16)iWho, true, false);
+			iFar += ((cView.GetMiddle().x == sCell.x) && (cView.GetMiddle().y == sCell.y)) ? 0 : 1;
+		}
+	}
+	gcLogger.Info2("Looked at ", IntToString(iIndoors), " in rooms, ", IntToString(iOutside), " outside and ", IntToString(iHidden), " who can't be seen, with ", IntToString(iEdge), " at the edge", NULL);
+	AssertTrue(iIndoors > 0);
+	AssertTrue(iOutside > 0);
+	AssertTrue(iEdge < iIndoors + iOutside);
+	AssertInt(0, iOff);
+	AssertInt(0, iWrongStorey);
+	AssertInt(0, iFar);
+
+	//A room's storey is looked down into, and a building that isn't gone into is shown whole.
+	cView.ShowStorey(-1);
+	iWho = 0;
+	while ((iWho < iPeople) && (!pcPeople->GetPeopleShown()->GetShown((uint16)iWho, &sPerson) || (pSimulation->GetWays()->GetRoomAt(pcPeople->GetPlace((uint16)iWho)) == CITY_NONE)))
+	{
+		iWho++;
+	}
+	AssertTrue(iWho < iPeople);
+	cView.GoToPlace(&pSimulation, pArea, pcPeople->GetPlace((uint16)iWho));
+	AssertInt(GetPlaceStorey(pcPeople->GetPlace((uint16)iWho)), cView.GetStorey());
+	cView.GoToPlace(&pSimulation, pArea, GetInsideOf(pcMaker->mcRecords.GetLot(0)));
+	AssertInt(-1, cView.GetStorey());
+	AssertInt(CITY_VIEW_ALL_LEVELS, cView.GetLevels());
+	AssertInt(0, cView.GetOffset().x);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityView(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(2, 192, 160);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+
+	TestCityViewStoreys();
+	TestCityViewMoves(&cMaker.mcGrid);
+	TestCityViewPeople(&cMaker, &cStore);
+
+	cStore.Kill();
+	cMaker.Kill();
+	ObjectsKill(false);
+	TestStatistics();
+}
