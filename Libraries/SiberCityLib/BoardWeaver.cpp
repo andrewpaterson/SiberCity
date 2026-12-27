@@ -340,7 +340,7 @@ const SBoardWeave* CBoardWeaver::Get(ARGB32 sColour)
 {
 	SKeptWeave*	psKept;
 
-	psKept = masKept.Get(((sColour & 0xffffff) * 2654435761u >> 16) % WEAVES_KEPT);
+	psKept = masKept.Get((sColour & 0xffffff) * 2654435761u >> (32 - WEAVES_KEPT_BITS));
 	if (psKept->sColour != sColour)
 	{
 		Find(sColour, &psKept->sWeave);

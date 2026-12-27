@@ -24,7 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BoardPalette.h"
 
 
-#define WEAVES_KEPT				4096	//Of the colours lately asked for.
+#define WEAVES_KEPT_BITS		18
+#define WEAVES_KEPT				(1 << WEAVES_KEPT_BITS)	//Of the colours lately asked for: a city's pictures have about half as many.
 
 
 //How a colour is shown by the board's: a square of 2 by 2 pixels has uiQuarters of them, 2 at most, of one colour and the
