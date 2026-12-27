@@ -1,4 +1,4 @@
-Status: planned 2026-12-27, nothing built but what's under "Changed already"; the steps are in the order they're to be built
+Status: built 2026-12-27, all 37 steps, a commit or more each; what moved, what's left on purpose and what was decided last are at the end
 
 SiberCity: problems, duplication and smells, and a plan to mend them
 ====================================================================
@@ -199,3 +199,82 @@ Decided
 - Step 6: the nine suites call `DropCutOff`.
 - Stage 5: yes to all.
 - Step 31: the men's fourth hair is tied hair.
+
+Built
+-----
+
+- About 200 commits in SiberCity and two in CommonLibraries (`2fe4ecba3`, `1e5509d7e`), none pushed. About 251,900 tests pass
+  in 58 suites, where there were 228,201 in 54.
+- The analyser's 27 warnings in SiberCity are none, and its notes about 160 where they were about 260.
+- Steps 1-26 and 34-37 leave three seeds' cities, the kinds and 1,695 pictures byte for byte as they were, but for
+  what's under "Found on the way". The viewer's six snapshots are the same over step 35 and since.
+- Step 35: out of `CCityBehaviour` came `TallyCity`, `CPeopleShown`, `CCityFounding` and what's said of somebody
+  (PersonDescription); out of `CCityWalkers` `CWayRooms`, and its rides, kerbs, company, lifts and meetings are files
+  of their own; out of `CBuildingBuilder` `CBuildingFeatures` and the doors' file; CityFile is a writer, a reader and
+  a checker; out of `CCityWindow` `CCityView`, which is in the library and tested, and the command line's options.
+
+Found on the way
+----------------
+
+- The weaver was slow for pictures it had made before (`b45fa0c`).
+- Bridges between buildings ran into a lamp at 10 of 259 crossings (`12d1d88`), and a few shacks stood on roofs that
+  nobody could get to (`fd4eba4`): both mended.
+- Moving what's said of somebody gave everybody another name, as it went by the city's seed and not the people's. No
+  suite looked at a name; the viewer's snapshots showed it. Put back in `dcf3998`, with a test of three names.
+- Somebody on a high storey by the city's northern edges couldn't be brought to the middle of the viewer's area:
+  mended, 5 under "Asked at the end".
+
+What moved in stage 5
+---------------------
+
+By step. Counts are for cities 1, 2 and 7 unless it says otherwise.
+
+- 27: street places counted twice in 1, 1 and 0 of 34, 29 and 26 splits; yards levelled by a corner 2, 4 and 1.
+- 29: buttresses and pipes with gaps 70, 66 and 63, now none; fire escapes with gaps 17, 13 and 12, now none.
+- 30: rooms furnished twice 226, 244 and 266, now none; canteens with two counters 15 of 33, now none; an open-plan
+  home over a shop without a kitchen 19, 20 and 23, now none. In city 1 the things in rooms go from 175,448 to
+  174,460, its bins in the street from 2,275 to 2,015 and its serving counters from 242 to 185.
+- 31: a top put on and not worn in 139 of 57,984 dressings.
+- 32: the youngest wasn't the last member in 129 of 1,152 households with a small child; children are out to play 67
+  times where it was 75.
+- 33: somebody beside another was said to stand 2,052,773 times in a run; a vehicle went faster than was
+  reckoned 485 of 12,564 times. People dashing over the road 8,083 to 7,284; minutes on benches 8,609 to 9,514.
+- City 1's people: 14,757 to 14,587. Hungry on the second day in city 5: 73 to 89 in a thousand, as a lobby has one
+  vending machine where some had two or three.
+
+Never happens, and left
+-----------------------
+
+- Half a screen left hanging (B P1), a bus out of the city that "stands" (H P2), a lane shorter than half a vehicle
+  and the square root's limit (H, step 33).
+
+Left on purpose
+---------------
+
+- One table of every prop's traits (C 23): only `IsSatBehind` was added.
+- What hangs or lies flat as a column written by the props' script (F S2).
+- `GetWallLayout` once a unit, and the loop headers of `Cross`, `PickOver` and `TurnFans` (B S9).
+- `CCityBehaviour`'s street parts (talk, trouble, onlookers, company, waiting) are files and not classes of their own
+  (the second step of G 22), as are `CCityWalkers`' jobs: they share nearly all that they know of a person.
+- `TallyCity` still writes into the city's own records, and its comment says so.
+- The file format's spare fields, and the enumerators under step 13.
+
+Not run
+-------
+
+- MSVC: only Linux (GCC, Release, 64-bit) was built, and SiberCity_Windows.cpp was changed with the others.
+- UBSan (all 58 suites pass under ASan). CommonLibraries' analysis for its two commits.
+- The viewer by hand: its snapshots and its command line are checked, and its mouse and keys aren't.
+
+Asked at the end, and decided
+-----------------------------
+
+1. In lifts 18 of 471 get in past somebody who's got out (the test's bound is 1 in 20, and was 1 in 30, but watched
+   less closely): few enough.
+2. 25 to 130 of a kilometre's 20,000 or so rooms (0.3%) can't be walked to from any street, as before: mostly shacks
+   on shut-in waste ground, some houses' upper bedrooms, and shacks on roofs. They stay as they are.
+3. 89 in a thousand hungry on the second day is all right.
+4. A vending machine past a jam that somebody turned back from is passed over now, as a bench is (G 12). None of the
+   suites' numbers moved.
+5. The viewer's area goes past the city's edge for somebody high up there, so that whoever's followed or gone to is
+   always in the middle. By hand it still stops at the edge.
