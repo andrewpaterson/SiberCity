@@ -181,7 +181,6 @@ void CCityWalkers::Init(void)
 	masShoves.Init();
 	masRound.Init();
 	masOther.Init();
-	mbTicking = false;
 }
 
 
@@ -1369,12 +1368,21 @@ int32 CCityWalkers::SkipRide(SCityWalker* psWalker, int32 iTicks)
 // Someone who has just been started has been on their way for so long already.  True if they're there.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::Advance(uint16 uiWho, int32 iTicks)
-{
-	SCityWalker*	psWalker;
-	int32			iSkip;
+bool CCityWalkers::Advance(uint16 uiWho, int32 iTicks) { return AdvanceBy(Get(uiWho), iTicks, false); }
 
-	psWalker = Get(uiWho);
+
+//////////////////////////////////////////////////////////////////////////
+//
+// So many ticks of their way.  Among others, those who are seen look before they walk: whoever nobody has found those near them
+// for yet stays where they are, and nobody steps out of a lift into somebody.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOthers)
+{
+	uint16	uiWho;
+	int32	iSkip;
+
+	uiWho = GetWho(psWalker);
 	if (IsBeside(uiWho))
 	{
 		return false;
@@ -1399,7 +1407,7 @@ bool CCityWalkers::Advance(uint16 uiWho, int32 iTicks)
 			iSkip = Lesser(psWalker->iHidden, iTicks);
 			psWalker->iHidden -= iSkip;
 			iTicks -= iSkip;
-			if ((psWalker->iHidden == 0) && (psWalker->uiLeg == WK_Indoors) && mbTicking && !CanStepOut(psWalker))
+			if ((psWalker->iHidden == 0) && (psWalker->uiLeg == WK_Indoors) && bAmongOthers && !StepOut(psWalker))
 			{
 				psWalker->iHidden = 1;
 			}
@@ -1410,7 +1418,7 @@ bool CCityWalkers::Advance(uint16 uiWho, int32 iTicks)
 		}
 		else
 		{
-			if (!mbTicking || !IsWatched(psWalker) || mcPassing.IsWalker(uiWho))
+			if (!bAmongOthers || !IsWatched(psWalker) || mcPassing.IsWalker(uiWho))
 			{
 				WalkAmong(psWalker);
 			}
@@ -1429,11 +1437,12 @@ bool CCityWalkers::Advance(uint16 uiWho, int32 iTicks)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 {
-	uint32	uiWalked;
-	uint16	uiWho;
-	size	ui;
-	int32	iWays;
-	bool	bThere;
+	SCityWalker*	psWalker;
+	uint32			uiWalked;
+	uint16			uiWho;
+	size			ui;
+	int32			iWays;
+	bool			bThere;
 
 	pauiArrived->ReInit();
 	miTick++;
@@ -1455,26 +1464,25 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 	{
 		LookAhead();
 	}
-	mbTicking = true;
 	for (ui = mauiWalking.NumElements(); ui > 0; ui--)
 	{
 		uiWho = *mauiWalking.Get(ui - 1);
-		uiWalked = Get(uiWho)->uiWalked;
-		bThere = (Get(uiWho)->uiLeg != WK_Waiting) && Advance(uiWho, 1);
-		Get(uiWho)->uiStood = (uint16)((Get(uiWho)->uiWalked != uiWalked) ? 0 : Lesser(Get(uiWho)->uiStood + 1, STOOD_MOST));
-		if ((Get(uiWho)->uiStood == CUT_WAIT) && (Get(uiWho)->uiLeg == WK_Street) && IsAtCut(Get(uiWho)))
+		psWalker = Get(uiWho);
+		uiWalked = psWalker->uiWalked;
+		bThere = (psWalker->uiLeg != WK_Waiting) && AdvanceBy(psWalker, 1, true);
+		psWalker->uiStood = (uint16)((psWalker->uiWalked != uiWalked) ? 0 : Lesser(psWalker->uiStood + 1, STOOD_MOST));
+		if ((psWalker->uiStood == CUT_WAIT) && (psWalker->uiLeg == WK_Street) && IsAtCut(psWalker))
 		{
-			GoByCrossing(Get(uiWho));
+			GoByCrossing(psWalker);
 		}
 		if (bThere)
 		{
-			Settle(Get(uiWho));
-			Get(uiWho)->uiLeg = WK_None;
+			Settle(psWalker);
+			psWalker->uiLeg = WK_None;
 			mauiWalking.RemoveAt(ui - 1, false);
 			pauiArrived->Add(&uiWho);
 		}
 	}
-	mbTicking = false;
 	for (ui = mauiWalking.NumElements(); ui > 0; ui--)
 	{
 		if (IsBeside(*mauiWalking.Get(ui - 1)))
@@ -2122,11 +2130,11 @@ bool CCityWalkers::IsHeldAtLift(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they wait, close by, for somebody who's at the very place that they're going to.  They don't wait for ever,
-// and out of doors they'd be in the way of whoever goes in or out.
+// A tick more of waiting, close by, for somebody who's at the very place that they're going to, if they do.  They don't wait for
+// ever, and out of doors they'd be in the way of whoever goes in or out.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::IsHeldAtPlace(SCityWalker* psWalker)
+bool CCityWalkers::WaitAtPlace(SCityWalker* psWalker)
 {
 	SInt32Vec3	sGoal;
 
@@ -2157,10 +2165,11 @@ bool CCityWalkers::IsAtLift(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where somebody gets out of a lift: before the middle of its doors, or to either side if there's somebody there.
+// Puts them where they get out of a lift: before the middle of its doors, or to either side if there's somebody there.  False if
+// there's no room for them anywhere.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::FindRoomOut(SCityWalker* psWalker)
+bool CCityWalkers::TakeRoomOut(SCityWalker* psWalker)
 {
 	SInt32Vec2	sAside;
 	SInt32Vec3	sPlace;
@@ -2222,10 +2231,10 @@ void CCityWalkers::AddPassed(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Out of a lift.  They stay in it until there's room, for a while, and nobody else steps out in the same place.
+// Out of a lift, if they can.  They stay in it until there's room, for a while, and nobody else steps out in the same place.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityWalkers::CanStepOut(SCityWalker* psWalker)
+bool CCityWalkers::StepOut(SCityWalker* psWalker)
 {
 	SIndoorStep*	psStep;
 	bool			bRoom;
@@ -2237,7 +2246,7 @@ bool CCityWalkers::CanStepOut(SCityWalker* psWalker)
 	psStep = psWalker->asIndoors.Get(psWalker->uiStep);
 	if (psStep->bLift)
 	{
-		bRoom = !mcTurns.IsLettingIn(GetLiftDoor(psStep->uiCore, psStep->iStorey), miTick) && FindRoomOut(psWalker);
+		bRoom = !mcTurns.IsLettingIn(GetLiftDoor(psStep->uiCore, psStep->iStorey), miTick) && TakeRoomOut(psWalker);
 	}
 	else
 	{
@@ -2454,7 +2463,7 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 	{
 		iPace = (iPace + 1) / 2;		//So as not to have to stop.
 	}
-	else if (IsHeldInMiddle(psWalker, iPace) || IsHeldAtLift(psWalker) || IsHeldAtPlace(psWalker))
+	else if (IsHeldInMiddle(psWalker, iPace) || IsHeldAtLift(psWalker) || WaitAtPlace(psWalker))
 	{
 		bWaits = true;
 		iPace = 0;

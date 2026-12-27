@@ -127,7 +127,6 @@ protected:
 	SInt32Vec2					msShown;		//The middle of what's watched, a game cell,
 	int32						miShownFar;		//and how far it is to its edges.  -1 if nothing is.
 	int32						miTick;
-	bool						mbTicking;		//Everybody's walking a tick, and those who are seen look before they do.
 	CCityPassing				mcPassing;		//Those who are seen.
 	CDoorTurns					mcTurns;		//At the doors of lifts, and of what's ridden.
 	CArrayTemplate<SStander>	masStanders;
@@ -205,6 +204,7 @@ protected:
 	int32			GetPace(SCityWalker* psWalker);
 	int32			GetPaceAlone(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);
+	bool			AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOthers);
 	bool			IsThere(SCityWalker* psWalker);
 	bool			IsLineInRoad(SCityWalker* psWalker);
 	SPlace			GetLinePlace(SCityWalker* psWalker);
@@ -270,7 +270,7 @@ protected:
 	void			Shove(SCityWalker* psWalker, uint16 uiOther);
 	void			Stumble(SCityWalker* psWalker);
 	void			SetDown(SCityWalker* psWalker);
-	bool			CanStepOut(SCityWalker* psWalker);
+	bool			StepOut(SCityWalker* psWalker);
 	void			WalkAmong(SCityWalker* psWalker);
 	void			LimitStep(SCityWalker* psWalker, SInt32Vec3 sWas);
 	SInt32Vec2		Glide(SCityWalker* psWalker, int32 iPace);
@@ -291,9 +291,9 @@ protected:
 	bool			IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
 	SIndoorStep*	FindLift(SCityWalker* psWalker);
 	bool			IsHeldAtLift(SCityWalker* psWalker);
-	bool			IsHeldAtPlace(SCityWalker* psWalker);
+	bool			WaitAtPlace(SCityWalker* psWalker);
 	bool			IsAtLift(SCityWalker* psWalker);
-	bool			FindRoomOut(SCityWalker* psWalker);
+	bool			TakeRoomOut(SCityWalker* psWalker);
 	bool			IsBehindLift(SCityWalker* psWalker, uint16 uiBy);
 	void			TellDoors(SCityWalker* psWalker);
 	void			FindKerbs(SCityWalker* psWalker, SInt32Vec2* psFrom, SInt32Vec2* psTo);
