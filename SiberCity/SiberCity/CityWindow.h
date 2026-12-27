@@ -226,7 +226,6 @@ protected:
 	void	GoToPerson(uint16 uiWho, bool bAlways);
 	void	GoToPlace(SPlace sPlace);
 	void	GoToPoint(SInt32Vec3 sPoint);
-	bool	GetAreaPoint(int32 x, int32 y, SInt32Vec2* psPoint);
 	void	ShowPerson(void);
 	void	SetSpeed(int32 iSpeed);
 	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);

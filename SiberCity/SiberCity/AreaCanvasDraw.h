@@ -38,7 +38,10 @@ public:
 
 	void				InvalidatePart(Ptr<CCanvas> pCanvas, CInt32Rect* pcPart);
 
-	static SInt32Vec2	GetDrawnSize(SInt32Vec2 sArea, SInt32Vec2 sSpace);
+	bool				GetAreaPoint(Ptr<CCanvas> pCanvas, int32 x, int32 y, SInt32Vec2* psPoint);
+
+protected:
+	void				GetDrawn(Ptr<CCanvas> pCanvas, SInt32Vec2* psCorner, SInt32Vec2* psSize);
 };
 
 

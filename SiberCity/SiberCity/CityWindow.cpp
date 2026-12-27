@@ -837,7 +837,7 @@ void CCityWindow::AreaPressed(int x, int y)
 {
 	SInt32Vec2	sPoint;
 
-	if (GetAreaPoint(x, y, &sPoint))
+	if (mpAreaDraw->GetAreaPoint(mpAreaCanvas, x, y, &sPoint))
 	{
 		Choose(mcMovers.FindWhoAt(mpArea, sPoint));
 		ShowMovers();
@@ -876,7 +876,7 @@ void CCityWindow::AreaDragged(int x, int y)
 	SInt32Vec2	sMiddle;
 	SInt32Vec2	sOffset;
 
-	if (!GetAreaPoint(msPressed.x, msPressed.y, &sFrom) || !GetAreaPoint(x, y, &sTo))
+	if (!mpAreaDraw->GetAreaPoint(mpAreaCanvas, msPressed.x, msPressed.y, &sFrom) || !mpAreaDraw->GetAreaPoint(mpAreaCanvas, x, y, &sTo))
 	{
 		return;
 	}
@@ -948,30 +948,6 @@ void CCityWindow::LinkPressed(CRichView* pcView, const char* szTarget)
 		GoToPlace(GetReportLinkPlace(mpSimulation->GetBehaviour(), &sLink));
 	}
 	mbMoved = true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Which of the area's pixels is at a point on its canvas, though the area may not reach that far.  False if there isn't
-// room for the area.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityWindow::GetAreaPoint(int32 x, int32 y, SInt32Vec2* psPoint)
-{
-	SInt32Vec2	sArea;
-	SInt32Vec2	sSpace;
-	SInt32Vec2	sDrawn;
-
-	sArea.Init((int32)mpArea->GetImage()->GetWidth(), (int32)mpArea->GetImage()->GetHeight());
-	sSpace = mpAreaCanvas->GetActualSize();
-	sDrawn = CAreaCanvasDraw::GetDrawnSize(sArea, sSpace);
-	if ((sDrawn.x <= 0) || (sDrawn.y <= 0))
-	{
-		return false;
-	}
-	psPoint->Init((x - (sSpace.x - sDrawn.x) / 2) * sArea.x / sDrawn.x, (y - (sSpace.y - sDrawn.y) / 2) * sArea.y / sDrawn.y);
-	return true;
 }
 
 
@@ -1094,7 +1070,7 @@ uint16 CCityWindow::FindPointed(void)
 	}
 	sPointer = mpWindow->GetFocus()->GetPointer();
 	sCanvas = mpAreaCanvas->GetPosition();
-	return GetAreaPoint(sPointer.x - sCanvas.x, sPointer.y - sCanvas.y, &sPoint) ? mcMovers.FindWhoAt(mpArea, sPoint) : (uint16)BEHAVIOUR_NONE;
+	return mpAreaDraw->GetAreaPoint(mpAreaCanvas, sPointer.x - sCanvas.x, sPointer.y - sCanvas.y, &sPoint) ? mcMovers.FindWhoAt(mpArea, sPoint) : (uint16)BEHAVIOUR_NONE;
 }
 
 

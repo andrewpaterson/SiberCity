@@ -57,7 +57,7 @@ void CAreaCanvasDraw::Class(void)
 //////////////////////////////////////////////////////////////////////////
 bool CAreaCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 {
-	SInt32Vec2	sSpace;
+	SInt32Vec2	sCorner;
 	SInt32Vec2	sSize;
 
 	if (!pCanvas->IsValid())
@@ -72,9 +72,8 @@ bool CAreaCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 	{
 		return true;
 	}
-	sSpace = pCanvas->GetActualSize();
-	sSize = GetDrawnSize(GetDesiredSize(), sSpace);
-	return pCanvas->DrawCel((sSpace.x - sSize.x) / 2, (sSpace.y - sSize.y) / 2, sSize.x, sSize.y, mpCel);
+	GetDrawn(pCanvas, &sCorner, &sSize);
+	return pCanvas->DrawCel(sCorner.x, sCorner.y, sSize.x, sSize.y, mpCel);
 }
 
 
@@ -95,16 +94,13 @@ bool CAreaCanvasDraw::CanDrawPart(Ptr<CCanvas> pCanvas) { return true; }
 void CAreaCanvasDraw::InvalidatePart(Ptr<CCanvas> pCanvas, CInt32Rect* pcPart)
 {
 	CInt32Rect	cDrawn;
-	SInt32Vec2	sSpace;
 	SInt32Vec2	sArea;
 	SInt32Vec2	sSize;
 	SInt32Vec2	sCorner;
 	int32		iMore;
 
-	sSpace = pCanvas->GetActualSize();
 	sArea = GetDesiredSize();
-	sSize = GetDrawnSize(sArea, sSpace);
-	sCorner.Init((sSpace.x - sSize.x) / 2, (sSpace.y - sSize.y) / 2);
+	GetDrawn(pCanvas, &sCorner, &sSize);
 	iMore = (sSize.x % sArea.x == 0) ? 0 : 2;
 	cDrawn.Init(sCorner.x + pcPart->GetLeft() * sSize.x / sArea.x - iMore, sCorner.y + pcPart->GetTop() * sSize.y / sArea.y - iMore,
 		sCorner.x + pcPart->GetRight() * sSize.x / sArea.x + iMore, sCorner.y + pcPart->GetBottom() * sSize.y / sArea.y + iMore);
@@ -114,26 +110,57 @@ void CAreaCanvasDraw::InvalidatePart(Ptr<CCanvas> pCanvas, CInt32Rect* pcPart)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which of the area's pixels is at a point on its canvas, though the area may not reach that far.  False if there isn't room
+// for the area, or it isn't there yet.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CAreaCanvasDraw::GetDrawnSize(SInt32Vec2 sArea, SInt32Vec2 sSpace)
+bool CAreaCanvasDraw::GetAreaPoint(Ptr<CCanvas> pCanvas, int32 x, int32 y, SInt32Vec2* psPoint)
 {
+	SInt32Vec2	sArea;
 	SInt32Vec2	sSize;
+	SInt32Vec2	sCorner;
+
+	if (mpCel.IsNull())
+	{
+		return false;
+	}
+	sArea = GetDesiredSize();
+	GetDrawn(pCanvas, &sCorner, &sSize);
+	if ((sSize.x <= 0) || (sSize.y <= 0))
+	{
+		return false;
+	}
+	psPoint->Init((x - sCorner.x) * sArea.x / sSize.x, (y - sCorner.y) * sArea.y / sSize.y);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where in the canvas the area's top left corner is and how large it's drawn there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaCanvasDraw::GetDrawn(Ptr<CCanvas> pCanvas, SInt32Vec2* psCorner, SInt32Vec2* psSize)
+{
+	SInt32Vec2	sArea;
+	SInt32Vec2	sSpace;
 	int32		iTimes;
 
+	sArea = GetDesiredSize();
+	sSpace = pCanvas->GetActualSize();
 	iTimes = Lesser(sSpace.x / sArea.x, sSpace.y / sArea.y);
 	if (iTimes >= 1)
 	{
-		sSize.Init(sArea.x * iTimes, sArea.y * iTimes);
+		psSize->Init(sArea.x * iTimes, sArea.y * iTimes);
 	}
 	else if (sSpace.x * sArea.y < sSpace.y * sArea.x)
 	{
-		sSize.Init(sSpace.x, sSpace.x * sArea.y / sArea.x);
+		psSize->Init(sSpace.x, sSpace.x * sArea.y / sArea.x);
 	}
 	else
 	{
-		sSize.Init(sSpace.y * sArea.x / sArea.y, sSpace.y);
+		psSize->Init(sSpace.y * sArea.x / sArea.y, sSpace.y);
 	}
-	return sSize;
+	psCorner->Init((sSpace.x - psSize->x) / 2, (sSpace.y - psSize->y) / 2);
 }
 
