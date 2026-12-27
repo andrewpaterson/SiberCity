@@ -12,7 +12,7 @@ way is in `made`, which isn't kept.
 |---|---|
 | `painted` | What PixelLab painted: each person standing, their poses six to a sheet, and lying. A letter is another take |
 | `guides` | What each was painted from, with where every pose is on its sheet (`places.txt`, `arms.txt`, `lies.txt`) |
-| `walks` | The first frame of each walk and run, and the eight frames PixelLab made of it |
+| `walks` | The first frame of each walk and run, and the eight frames PixelLab made of it. The run from behind is in `painted` and `guides` instead |
 
 | File | What it does |
 |---|---|
@@ -21,7 +21,8 @@ way is in `made`, which isn't kept.
 | `pair.py`, `borrowhead.py`, `posesheet.py`, `armsheet.py`, `lying.py`, `anim.py` | The guides, in the order they're wanted |
 | `score.py` | How well each take kept to its guide; the best is used, figure by figure |
 | `cutout.py`, `mend.py`, `newface.py` | Each pose cut out, with its colours brought together, and put right where it went wrong |
-| `walks.py` | The same for the walks and runs |
+| `walks.py` | The same for the walks, and the run from in front |
+| `runs.py` | The run from behind: its guides (`runs.py guide <name>`), and the same for what's painted over them. PixelLab's animation turns whoever runs away from us to the side, so theirs is painted over the figure picture by picture, which keeps their backs to us and their feet on the way they go |
 | `trousers.py`, `seam.py` | Five people put right from behind. Only straight after the two above, as `make.py` does |
 | `cutparts.py`, `mixwalk.py`, `allparts.py` | Each picture cut into parts, with what was hidden of each filled in |
 | `gameparts.py`, `gamesheets.py` | The parts as the game has them, and its sheets and tables |
@@ -37,9 +38,10 @@ way is in `made`, which isn't kept.
 2. `pair.py`, then PixelLab's `edit` through `../pixellab.lua`, 1 generation: `painted/pair <name> x.png`.
    `borrowhead.py` instead, before and after, for whoever is to have a painted head on from the start.
 3. `posesheet.py <name>`, and an `edit` of each of the sheets in `guides`. `lying.py <name>` and one more.
-4. `cutout.py <name>`, `anim.py <name>`, then `animate` with 8 frames for each of the four in `walks`.
+4. `cutout.py <name>`, `anim.py <name>`, then `animate` with 8 frames for each in `walks` but `Running back`.
+   `runs.py guide <name>`, and an `edit` of both sheets: `painted/<name> run back 0 x.png` and `1`.
 5. Say what they can be worn as in `gamesheets.py`, and `make.py <name>`.
 
-It's 13 or 14 generations for a whole person. `skincheck.py`, and look at `pale.py <name>`, before they're used: cloth that's
+It's 14 or 15 generations for a whole person. `skincheck.py`, and look at `pale.py <name>`, before they're used: cloth that's
 near the colour of somebody's skin is easily taken for it. Skin that's missed stays pale on everybody. `LEATHER` in
 `gameparts.py` is for whoever wears something too like their skin.

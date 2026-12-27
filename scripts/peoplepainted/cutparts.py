@@ -68,6 +68,11 @@ def cut(n,b,px,M,h,X,Y,dx=0,dy=0,reach=2):
         #An aerial's the pack's.
         for x,y in L:
             if L[x,y]=="top" and y<Y-1 and not by(x,y,12) and least0(px[x,y],SKIN0)>70:L[x,y]="pack"
+    if n=="worker" and b:
+        #The band on the elbow that's beside the pack is the sleeve's: the pack has nothing so orange but its lamp.
+        for g in pieces([p for p,t in L.items() if t=="pack" and px[p][0]>px[p][2]*2+40]):
+            if len(g)>4 or max(x for x,y in g)>=max(x for (x,y),t in L.items() if t=="pack")-1:
+                for p in g:L[p]="top"
     #One pixel among others' is theirs.
     for _ in range(2):
         N=dict(L)
