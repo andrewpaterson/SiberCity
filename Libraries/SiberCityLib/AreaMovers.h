@@ -58,8 +58,6 @@ protected:
 	CVehiclePictures				mcVehicles;
 	CPlumePictures					mcPlumes;
 	CTurningPictures				mcTurning;
-	CPropPictures*					mpcProps;
-	CPropTable*						mpcShapes;
 	CPictureStore*					mpcStore;
 	CCityGrid*						mpcGrid;
 	bool							mbPlumes;

@@ -149,7 +149,7 @@ SChangingPicture* CChangingPictures::Get(size uiPicture)
 		}
 		if (mpcStore->IsProp(uiPicture))
 		{
-			LookAtProp(psPicture, mpcStore->GetPropPictures()->Get(uiPicture - mpcStore->NumPatternPictures()));
+			LookAtProp(psPicture, mpcStore->GetProp(uiPicture));
 		}
 		else if (!mpcStore->IsGround(uiPicture) || mpcStore->HasWall(uiPicture))
 		{
@@ -618,8 +618,6 @@ void CChangingPictures::MakeTrafficLight(CColourPicture* pacFrames)
 //////////////////////////////////////////////////////////////////////////
 void CChangingPictures::TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp)
 {
-	const SPropShape*	psShape;
-	SInt32Vec3			sTop;
 	SInt32Vec2			sMiddle;
 	ARGB32				sColour;
 	float				fCos;
@@ -630,10 +628,7 @@ void CChangingPictures::TurnTopFan(CColourPicture* pacFrames, SPropPicture* psPr
 	int32				x;
 	int32				y;
 
-	psShape = mpcProps->Get(psProp->uiProp);
-	sTop.Init(psShape->asSizes[psProp->uiTurn].x / 2, psShape->asSizes[psProp->uiTurn].y / 2, psShape->iHeight);
-	sMiddle = GetFineScreenPlace(sTop);
-	sMiddle.Init(sMiddle.x - psProp->sCorner.x, sMiddle.y - psProp->sCorner.y);
+	sMiddle = GetPlaceOn(psProp, GetTop(mpcProps->Get(psProp->uiProp), psProp->uiTurn));
 	for (i = 1; i < FAN_TURNS; i++)
 	{
 		fCos = cosf((float)i * ONCE_ROUND / (float)FAN_TURNS);

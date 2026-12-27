@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FLAT_DEPTH		(2 * DEPTH_UNITS)	//The same for what's all as near as the place that it's drawn at: a plume, a dish.
 #define MARKED_COLOUR	GetColour(0xf0d890)	//Pale yellow, as the street's lamps are.
 #define FOLLOWED_COLOUR	GetColour(0x60d8e8)	//Cyan.
+#define PLUMES_ONE_IN	3					//How many of the vents on roofs, and of the oil drums, have steam or a flame.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
 
@@ -49,8 +50,6 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 	mcVehicles.Init(pcGrid->GetPropTable(), pcStore->GetPropPictures(), szDirectory);
 	mcPlumes.Init();
 	mcTurning.Init(szDirectory);
-	mpcProps = pcStore->GetPropPictures();
-	mpcShapes = pcGrid->GetPropTable();
 	mpcStore = pcStore;
 	mpcGrid = pcGrid;
 	mbPlumes = true;
@@ -356,7 +355,6 @@ void CAreaMovers::FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway)
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 {
-	const SPropShape*	psShape;
 	SAreaPicture*		psShown;
 	SPropPicture*		psProp;
 	SAreaMover			sMover;
@@ -370,21 +368,20 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 	for (ui = 0; mbPlumes && (ui < pArea->NumShown()); ui++)
 	{
 		psShown = pArea->GetShown(ui);
-		if (!mpcStore->IsProp(psShown->uiPicture))
+		psProp = mpcStore->GetProp(psShown->uiPicture);
+		if (psProp == NULL)
 		{
 			continue;
 		}
-		psProp = mpcProps->Get(psShown->uiPicture - mpcStore->NumPatternPictures());
 		uiOwn = GetOwnNumber(psShown);
 		bFlame = psProp->uiProp == PR_OilDrum;
-		if ((psProp->uiProp != PR_SteamVent) && ((psProp->uiProp != PR_RoofVent) || (uiOwn % 3 != 0)) && (!bFlame || (uiOwn % 3 != 0)))
+		if ((psProp->uiProp != PR_SteamVent) && (((psProp->uiProp != PR_RoofVent) && !bFlame) || (uiOwn % PLUMES_ONE_IN != 0)))
 		{
 			continue;
 		}
-		psShape = mpcShapes->Get(psProp->uiProp);
-		sTop.Init(psShape->asSizes[psProp->uiTurn].x / 2, psShape->asSizes[psProp->uiTurn].y / 2, psShape->iHeight);
-		sPlace = GetFineScreenPlace(sTop);
-		sPlace.Init(psShown->sPlace.x + sPlace.x - psProp->sCorner.x, psShown->sPlace.y + sPlace.y - psProp->sCorner.y);
+		sTop = GetTop(mpcGrid->GetPropTable()->Get(psProp->uiProp), psProp->uiTurn);
+		sPlace = GetPlaceOn(psProp, sTop);
+		sPlace.Init(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y);
 		sMover.pcPicture = bFlame ? mcPlumes.GetFlame((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % FLAME_FRAMES) : mcPlumes.GetSteam((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % STEAM_FRAMES);
 		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + (bFlame ? 3 : 1));
 		sMover.iDepth = psShown->iDepth + (sTop.x + sTop.y) * DEPTH_UNITS;
@@ -412,20 +409,20 @@ void CAreaMovers::FindTurning(Ptr<CCityArea> pArea, int32 iTick)
 	for (ui = 0; ui < pArea->NumShown(); ui++)
 	{
 		psShown = pArea->GetShown(ui);
-		if (!mpcStore->IsProp(psShown->uiPicture))
+		psProp = mpcStore->GetProp(psShown->uiPicture);
+		if (psProp == NULL)
 		{
 			continue;
 		}
-		psProp = mpcProps->Get(psShown->uiPicture - mpcStore->NumPatternPictures());
 		sMover.pcPicture = mcTurning.Get(psProp->uiProp, psProp->uiTurn, iTick + (int32)(GetOwnNumber(psShown) % 1000));
 		if (sMover.pcPicture == NULL)
 		{
 			continue;
 		}
-		psShape = mpcShapes->Get(psProp->uiProp);
+		psShape = mpcGrid->GetPropTable()->Get(psProp->uiProp);
 		sMiddle.Init(PATTERN_SIZE / 2 - psShape->asHomes[psProp->uiTurn].x, PATTERN_SIZE / 2 - psShape->asHomes[psProp->uiTurn].y, 0);
-		sPlace = GetFineScreenPlace(sMiddle);
-		sMover.sCorner.Init(psShown->sPlace.x - psProp->sCorner.x + sPlace.x - TURNING_MIDDLE_X, psShown->sPlace.y - psProp->sCorner.y + sPlace.y - TURNING_MIDDLE_Y);
+		sPlace = GetPlaceOn(psProp, sMiddle);
+		sMover.sCorner.Init(psShown->sPlace.x + sPlace.x - TURNING_MIDDLE_X, psShown->sPlace.y + sPlace.y - TURNING_MIDDLE_Y);
 		sMover.iDepth = psShown->iDepth + (psShape->asSizes[psProp->uiTurn].x + psShape->asSizes[psProp->uiTurn].y) * DEPTH_UNITS;
 		AddMover(pArea, &sMover);
 	}

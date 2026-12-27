@@ -106,6 +106,8 @@ protected:
 
 
 SInt32Vec2	GetFineScreenPlace(SInt32Vec3 sFine);
+SInt32Vec2	GetPlaceOn(const SPropPicture* psPicture, SInt32Vec3 sFine);
+SInt32Vec3	GetTop(const SPropShape* psShape, uint8 uiTurn);
 void		DrawPropGuide(CColourPicture* pcDest, SInt32Vec2* psCorner, const SPropShape* psShape, uint8 uiTurn, CDepthPicture* pcDepths);
 
 

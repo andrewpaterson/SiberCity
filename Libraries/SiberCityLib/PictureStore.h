@@ -110,6 +110,7 @@ public:
 	uint8			GetLook(size uiPicture);
 	size			NumPatternPictures(void) const;
 	bool			IsProp(size uiPicture);
+	SPropPicture*	GetProp(size uiPicture);
 	CPropPictures*	GetPropPictures(void);
 	const SBoardPalette*	GetPalette(EBoard eBoard);
 	bool			IsFinished(size uiPicture);

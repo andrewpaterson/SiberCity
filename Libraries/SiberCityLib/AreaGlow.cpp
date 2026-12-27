@@ -120,10 +120,7 @@ SSignLight* CAreaGlow::GetSign(size uiPicture)
 	if (!psSign->bLooked)
 	{
 		psSign->bLooked = true;
-		if (mpcStore->IsProp(uiPicture))
-		{
-			LookAt(psSign, uiPicture);
-		}
+		LookAt(psSign, uiPicture);
 	}
 	return psSign;
 }
@@ -150,8 +147,8 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture)
 	int32			y;
 	int64			iDepths;
 
-	psProp = mpcStore->GetPropPictures()->Get(uiPicture - mpcStore->NumPatternPictures());
-	if (!IsNeon(psProp->uiProp))
+	psProp = mpcStore->GetProp(uiPicture);
+	if ((psProp == NULL) || !IsNeon(psProp->uiProp))
 	{
 		return;
 	}

@@ -47,6 +47,32 @@ SInt32Vec2 GetFineScreenPlace(SInt32Vec3 sFine)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where on a prop's picture that is, in fine cells from the prop's corner.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 GetPlaceOn(const SPropPicture* psPicture, SInt32Vec3 sFine)
+{
+	SInt32Vec2	sPlace;
+
+	sPlace = GetFineScreenPlace(sFine);
+	sPlace.Init(sPlace.x - psPicture->sCorner.x, sPlace.y - psPicture->sCorner.y);
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The middle of the top of a prop, in fine cells from its corner.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec3 GetTop(const SPropShape* psShape, uint8 uiTurn)
+{
+	return SInt32Vec3(psShape->asSizes[uiTurn].x / 2, psShape->asSizes[uiTurn].y / 2, psShape->iHeight);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Something without any fine cells, in the middle of the one it's in.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -283,8 +309,8 @@ void CPropPictures::ColourProp(uint16 uiProp)
 			//Its end is to the side it's turned to.
 			sForward = GetSideStep(GetOppositeSide(uiTurn));
 			sFine.Init(PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].x + sForward.x * TAXI_SIGN_PLACE, PATTERN_SIZE / 2 - psShape->asHomes[uiTurn].y + sForward.y * TAXI_SIGN_PLACE, 0);
-			sFoot = GetFineScreenPlace(sFine);
-			sFoot.Init(sFoot.x - psPicture->sCorner.x, sFoot.y - TAXI_ROOF - psPicture->sCorner.y);
+			sFoot = GetPlaceOn(psPicture, sFine);
+			sFoot.y -= TAXI_ROOF;
 			DrawTaxiSign(&psPicture->cColours, sFoot, (float)sForward.x, (float)sForward.y);
 		}
 	}
