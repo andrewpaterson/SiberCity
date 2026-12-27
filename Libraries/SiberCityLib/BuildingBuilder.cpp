@@ -20,11 +20,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BuildingBuilder.h"
+#include "BuildingCrossings.h"
 #include "CityChance.h"
 #include "LineBuilder.h"
 #include "LotPlans.h"
 #include "PropPlacer.h"
-#include "TableRows.h"
+#include "RoomPlanner.h"
 
 
 #define STEP_BAY			4	//Game cells along a wall that step back together.

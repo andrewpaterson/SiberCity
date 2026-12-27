@@ -88,7 +88,7 @@ void CCityWalkers::LookAhead(void)
 	mpcWays->ClearStairs();
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
 	{
-		TellDoors(Get(*mauiWalking.Get(ui)));
+		TellDoors(Get(GetWalking(ui)));
 	}
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
 	{
@@ -116,7 +116,7 @@ void CCityWalkers::LookAhead(void)
 	}
 	for (ui = 0; (mpcTraffic != NULL) && (ui < mauiWalking.NumElements()); ui++)
 	{
-		LookAtRoad(Get(*mauiWalking.Get(ui)));
+		LookAtRoad(Get(GetWalking(ui)));
 	}
 	mcPassing.Look();
 }

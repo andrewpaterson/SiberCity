@@ -375,11 +375,11 @@ bool COpenGround::IsFree(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From its north west cell.  False if there isn't room on the lot.  A tree
-// isn't on a path.
+// From its north west cell, if there's room on the lot.  A tree isn't on a
+// path.
 //
 //////////////////////////////////////////////////////////////////////////
-bool COpenGround::PutTwoByTwo(int32 x, int32 y, EOpenThing eThing)
+void COpenGround::PutTwoByTwo(int32 x, int32 y, EOpenThing eThing)
 {
 	int32	iX;
 	int32	iY;
@@ -391,14 +391,13 @@ bool COpenGround::PutTwoByTwo(int32 x, int32 y, EOpenThing eThing)
 		iY = y + i / 2;
 		if (!IsFree(iX, iY) || (mpcLayout->GetCell(iX, iY)->uiLot != mpcLayout->GetCell(x, y)->uiLot) || ((eThing == OT_Tree) && (GetCell(iX, iY)->uiYard == YK_Path)))
 		{
-			return false;
+			return;
 		}
 	}
 	for (i = 0; i < 4; i++)
 	{
 		GetCell(x + i % 2, y + i / 2)->uiThing = (i == 0) ? (uint8)eThing : (uint8)OT_TreePart;
 	}
-	return true;
 }
 
 

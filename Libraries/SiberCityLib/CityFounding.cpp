@@ -19,10 +19,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
-#include "BaseLib/IntegerHelper.h"
 #include "HomeTables.h"
 #include "PersonClothes.h"
-#include "ShopTables.h"
 #include "CityFounding.h"
 
 

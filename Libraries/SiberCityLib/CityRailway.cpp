@@ -20,7 +20,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityMaker.h"
 #include "CityRailway.h"
-#include "GroundMaker.h"
 
 
 #define TRAIN_SPEED			210		//A tick: 15 m a second.

@@ -117,10 +117,10 @@ protected:
 	bool	Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
 	bool	HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 uiFoot, uint16 uiProp);
 	bool	Hang(const SWallCell* psWall, int32 iUp, uint16 uiProp);
-	bool	HangAbove(const SWallCell* psWall, int32 iUp, uint16 uiProp);
+	void	HangAbove(const SWallCell* psWall, int32 iUp, uint16 uiProp);
 
 	void	ShapeWall(int32 x, int32 y, ECitySide eSide);
-	bool	StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 uiMore);
+	void	StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 uiMore);
 	bool	FindWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, SWallCell* psDest);
 	void	FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	void	EdgeWall(const SWallCell* psWall);

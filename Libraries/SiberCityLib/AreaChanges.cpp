@@ -19,7 +19,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "SupportLib/ImageAccessor.h"
-#include "SupportLib/ImageChannel.h"
 #include "AreaChanges.h"
 
 

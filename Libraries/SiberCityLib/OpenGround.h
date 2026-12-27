@@ -140,7 +140,7 @@ protected:
 	void			PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int32 y);
 	void			PlanGarden(size uiLot);
 	void			PlanGrass(int32 x, int32 y);
-	bool			PutTwoByTwo(int32 x, int32 y, EOpenThing eThing);
+	void			PutTwoByTwo(int32 x, int32 y, EOpenThing eThing);
 	bool			HasWaterNear(int32 x, int32 y);
 	bool			IsFree(int32 x, int32 y);
 };

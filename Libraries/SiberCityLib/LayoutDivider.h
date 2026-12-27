@@ -43,7 +43,7 @@ public:
 protected:
 	void	Start(uint16 uiBlock, bool bAlongX);
 	void	Turn(CInt32Rect* pcDest, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2);
-	uint16	AddAlley(bool bAlong, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, bool bArcade);
+	void	AddAlley(bool bAlong, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, bool bArcade);
 	uint16	AddLot(int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, ELotUse eUse);
 };
 

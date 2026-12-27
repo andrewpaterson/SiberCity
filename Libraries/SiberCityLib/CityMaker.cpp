@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BuildingCrossings.h"
 #include "BuildingFittings.h"
 #include "CityLayers.h"
 #include "CityPlanner.h"

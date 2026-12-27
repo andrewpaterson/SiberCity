@@ -408,7 +408,7 @@ bool CBuildingFittings::HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 ui
 // On the storey over the wall's, and on the wall's own.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::HangAbove(const SWallCell* psWall, int32 iUp, uint16 uiProp) { return Hang(psWall->x, psWall->y, psWall->eSide, psWall->iStorey + 1, iUp, uiProp); }
+void CBuildingFittings::HangAbove(const SWallCell* psWall, int32 iUp, uint16 uiProp) { Hang(psWall->x, psWall->y, psWall->eSide, psWall->iStorey + 1, iUp, uiProp); }
 bool CBuildingFittings::Hang(const SWallCell* psWall, int32 iUp, uint16 uiProp) { return Hang(psWall->x, psWall->y, psWall->eSide, psWall->iStorey, iUp, uiProp); }
 
 
@@ -508,14 +508,14 @@ void CBuildingFittings::ShapeWall(int32 x, int32 y, ECitySide eSide)
 // From the ground to the top of the wall, or not at all.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 uiMore)
+void CBuildingFittings::StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 uiMore)
 {
 	if (((psWall->sFeatures.uiOpening != WO_Window) && (psWall->sFeatures.uiOpening != WO_Blank) && (psWall->sFeatures.uiSide == psWall->eSide)) || mpcBuildings->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y) || ((psWall->eBeside == CG_Lot) && mpcBuildings->IsWay(psWall->sBeside.x, psWall->sBeside.y)) ||
 		(mpcGrid->GetGroundHeight(psWall->x, psWall->y) != mpcGrid->GetGroundHeight(psWall->sBeside.x, psWall->sBeside.y)) || !IsDarkAt(psWall->x, psWall->y, 0) || !IsDarkAbove(psWall->x, psWall->y) || !IsWallAbove(psWall->x, psWall->y, psWall->eSide))
 	{
-		return false;
+		return;
 	}
-	return HangStoreys(psWall->x, psWall->y, psWall->eSide, uiFoot, uiMore);
+	HangStoreys(psWall->x, psWall->y, psWall->eSide, uiFoot, uiMore);
 }
 
 

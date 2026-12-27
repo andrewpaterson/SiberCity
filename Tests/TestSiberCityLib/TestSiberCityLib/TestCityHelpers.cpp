@@ -367,6 +367,7 @@ void InitTestCity(STestCity* psCity, uint32 uiSeed, int32 iWidth, int32 iDepth)
 {
 	psCity->cMaker.Init();
 	psCity->cMaker.Make(uiSeed, iWidth, iDepth);
+	AssertTrue(psCity->cMaker.mbRoadsGood);
 	InitTestPaths(&psCity->cPaths, &psCity->cMaker);
 	psCity->cWays.Init();
 	psCity->cWays.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths);

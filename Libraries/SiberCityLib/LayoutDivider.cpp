@@ -79,7 +79,7 @@ void CLayoutDivider::Turn(CInt32Rect* pcDest, int32 iFrom, int32 iTo, int32 iAcr
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CLayoutDivider::AddAlley(bool bAlong, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, bool bArcade)
+void CLayoutDivider::AddAlley(bool bAlong, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, bool bArcade)
 {
 	CInt32Rect	cRect;
 	uint16		uiRoad;
@@ -87,7 +87,6 @@ uint16 CLayoutDivider::AddAlley(bool bAlong, int32 iFrom, int32 iTo, int32 iAcro
 	Turn(&cRect, iFrom, iTo, iAcross1, iAcross2);
 	uiRoad = mpcLayout->AddRoad(CG_Alley, bAlong == mbAlongX, &cRect);
 	mpcLayout->GetRoads()->Get(uiRoad)->bArcade = bArcade;
-	return uiRoad;
 }
 
 

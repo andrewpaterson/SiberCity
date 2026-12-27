@@ -129,10 +129,7 @@ static int32 GetLong(int32 iX, int32 iY)
 // The bigger of how far apart they are along x and along y, whatever their heights.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 GetWalkFar(SInt32Vec3 sOne, SInt32Vec3 sOther)
-{
-	return Greater(abs(sOne.x - sOther.x), abs(sOne.y - sOther.y));
-}
+int32 GetWalkFar(SInt32Vec3 sOne, SInt32Vec3 sOther) { return GetLongerWay(GetFlat(sOne), GetFlat(sOther)); }
 
 
 //////////////////////////////////////////////////////////////////////////

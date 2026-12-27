@@ -23,7 +23,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingPlanner.h"
 #include "GroundMaker.h"
 #include "BuildingFeatures.h"
-#include "RoomPlanner.h"
 
 
 #define DOOR_STEP_HEIGHT	2		//Fine cells a door may be above or below the ground outside and have no steps.

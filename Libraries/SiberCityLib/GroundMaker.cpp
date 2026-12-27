@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/StdRandom.h"
 #include "GroundMaker.h"
+#include "CliffPatterns.h"
 #include "LineBuilder.h"
 #include "LinePlanner.h"
 

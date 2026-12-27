@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
 #include "ShopTables.h"
-#include "HomeTables.h"
 
 
 #define LOCKERS_BY		61		//So that nobody has the same locker each time.

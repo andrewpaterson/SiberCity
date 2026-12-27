@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "PersonClothes.h"
 #include "ShopTables.h"
-#include "StandingHabits.h"
 
 
 #define WAITED_LONG			3			//Thirds of their patience: with 2 of them gone they're nearly out of it.

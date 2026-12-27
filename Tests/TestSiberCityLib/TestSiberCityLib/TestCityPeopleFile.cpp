@@ -46,7 +46,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // Everyone and everything in the simulation is found in the file, starting from the lots.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPeopleReadBack(CCityMaker* pcMaker, CCityBehaviour* pcPeople, CCityFile* pcFile)
+static void TestPeopleReadBack(CCityBehaviour* pcPeople, CCityFile* pcFile)
 {
 	const SCityLot*			psLots;
 	const SCityLotHomes*	psLotHomes;
@@ -375,7 +375,7 @@ void TestCityPeopleFile(void)
 	AssertSection(&cFile, CITY_SECTION_POSTS, &cRecords.masPosts);
 	AssertSection(&cFile, CITY_SECTION_HOLDERS, &cRecords.masHolders);
 	cRecords.Kill();
-	TestPeopleReadBack(&sCity.cMaker, &pPeople, &cFile);
+	TestPeopleReadBack(&pPeople, &cFile);
 	TestItemsReadBack(&sCity.cMaker, &pPeople, &cFile);
 	TestPeopleFileBroken(&cFile);
 	cFile.Kill();
