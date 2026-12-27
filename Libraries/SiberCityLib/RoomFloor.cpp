@@ -238,7 +238,7 @@ void CRoomFloor::LoadCell(int32 x, int32 y)
 	{
 		for (i = 0; i < PATTERN_SIZE; i++)
 		{
-			puiRow[i] = (uint8)(uiFilled & 1);
+			puiRow[i] = (uint8)(((uiFilled & 1) != 0) ? FLOOR_FILLED : FLOOR_FREE);
 			uiFilled >>= 1;
 		}
 		puiRow += msSize.x;
@@ -595,7 +595,7 @@ void CRoomFloor::Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bTher
 			{
 				if (mpcGrid->GetPropTable()->GetKind(uiProp, uiTurn, x, y, z) != FK_Air)
 				{
-					*mauiFilled.Get(GetIndex(sPlace)) = bThere ? 1 : 0;
+					*mauiFilled.Get(GetIndex(sPlace)) = (uint8)(bThere ? FLOOR_FILLED : FLOOR_FREE);
 					break;
 				}
 			}

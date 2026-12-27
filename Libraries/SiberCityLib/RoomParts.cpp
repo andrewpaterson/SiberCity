@@ -37,19 +37,16 @@ static bool HasOutsideWall(const SFinePattern* psPattern, ECitySide eSide)
 {
 	uint16	uiKind;
 	int32	i;
+	int32	x;
+	int32	y;
 	int32	z;
 
 	for (z = FLOOR_SURFACE_Z + 1; z < PATTERN_SIZE; z++)
 	{
 		for (i = 1; i < PATTERN_SIZE - 1; i++)
 		{
-			switch (eSide)
-			{
-			case CS_North:	uiKind = psPattern->auiKinds[GetFineIndex(i, 0, z)];					break;
-			case CS_East:	uiKind = psPattern->auiKinds[GetFineIndex(PATTERN_SIZE - 1, i, z)];	break;
-			case CS_South:	uiKind = psPattern->auiKinds[GetFineIndex(i, PATTERN_SIZE - 1, z)];	break;
-			default:		uiKind = psPattern->auiKinds[GetFineIndex(0, i, z)];					break;
-			}
+			GetSidePlace(eSide, i, 0, &x, &y);
+			uiKind = psPattern->auiKinds[GetFineIndex(x, y, z)];
 			if ((uiKind != FK_Air) && ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) == 0))
 			{
 				return true;

@@ -34,6 +34,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WORK_REACH		4					//The same.  Nobody works at what they can't get as near as this to.
 
 
+//What's only looked at, from in front of it.
+static const SSpotKind	gsLookedAt = {PR_Max, SU_Stand, BEHAVIOUR_NONE, 0, 0, AT_Here, 1, 0, 0, 0, 0};
+
+
 //A counter is one thing to whoever's before it and another to whoever's behind.
 static const SSpotKind	gasSpotKinds[] =
 {
@@ -416,7 +420,7 @@ static uint8 GetPaintedTurn(uint16 uiProp, uint8 uiTurn)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One for each of those who can use it at once, if it can be got to.  psKind is NULL for what's only looked at.
+// One for each of those who can use it at once, if it can be got to.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner, const SSpotKind* psKind)
@@ -436,13 +440,10 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 	uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
 	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
 	iDeep = !IsAlongX(uiTurn) ? sSize.y : sSize.x;
-	iPlaces = (psKind != NULL) ? psKind->uiPlaces : 1;
-	InitSpot(&sSpot, muiRoom, GetPlainProp(psProp->uiProp), (psKind != NULL) ? psKind->eUse : SU_Stand);
-	if (psKind != NULL)
-	{
-		SetSpotNeed(&sSpot, psKind->uiTask, psKind->uiNeed, psKind->uiAmount);
-		sSpot.uiAt = psKind->uiAt;
-	}
+	iPlaces = psKind->uiPlaces;
+	InitSpot(&sSpot, muiRoom, GetPlainProp(psProp->uiProp), psKind->eUse);
+	SetSpotNeed(&sSpot, psKind->uiTask, psKind->uiNeed, psKind->uiAmount);
+	sSpot.uiAt = psKind->uiAt;
 	sSpot.uiFacing = (sSpot.uiUse == SU_Behind) ? (uint8)GetOppositeSide((ECitySide)uiTurn) : uiTurn;
 	sSpot.uiBodyFacing = (uint8)GetOppositeSide((ECitySide)GetPaintedTurn(psProp->uiProp, uiTurn));
 	bWork = (sSpot.uiAt == PAT_Round) || (sSpot.uiAt == PAT_Post);
@@ -488,7 +489,7 @@ void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp,
 	uiProp = GetPlainProp(psProp->uiProp);
 	if (IsTelevision(uiProp) || (uiProp == PR_HomeTerminal))
 	{
-		AddKind(pasDest, psProp, sCorner, NULL);
+		AddKind(pasDest, psProp, sCorner, &gsLookedAt);
 		return;
 	}
 	for (ui = 0; ui < NUM_ROWS(gasSpotKinds); ui++)

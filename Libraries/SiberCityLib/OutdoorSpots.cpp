@@ -69,6 +69,7 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 {
 	SCityProp*	psProp;
 	SInt32Vec3	sCorner;
+	uint16		uiProp;
 	size		uiProps;
 	size		ui;
 	int32		x;
@@ -80,10 +81,11 @@ void COutdoorSpots::Find(CArrayTemplate<SRoomSpot>* pasDest)
 		{
 			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 			{
+				uiProp = GetPlainProp(psProp->uiProp);
+				sCorner = mpcGrid->GetPropPlace(x, y, psProp);
 				for (ui = 0; ui < NUM_ROWS(gasOutdoorKinds); ui++)
 				{
-					sCorner = mpcGrid->GetPropPlace(x, y, psProp);
-					if ((gasOutdoorKinds[ui].sKind.uiProp == GetPlainProp(psProp->uiProp)) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
+					if ((gasOutdoorKinds[ui].sKind.uiProp == uiProp) && (sCorner.z < mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE))
 					{
 						AddThing(pasDest, &gasOutdoorKinds[ui], (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT), sCorner);
 					}
