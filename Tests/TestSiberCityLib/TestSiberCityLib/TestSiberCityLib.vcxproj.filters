@@ -180,6 +180,9 @@
     <ClCompile Include="TestPictureScreen.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="TestProgramOptions.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestPropPictures.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>

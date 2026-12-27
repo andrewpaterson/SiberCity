@@ -85,7 +85,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityDashing) \
 	SUITE(TestCityPeopleFile) \
 	SUITE(TestGroundMaker) \
-	SUITE(TestCityRecords)
+	SUITE(TestCityRecords) \
+	SUITE(TestProgramOptions)
 
 
 #define DECLARE_SUITE(NAME)	void NAME(void);

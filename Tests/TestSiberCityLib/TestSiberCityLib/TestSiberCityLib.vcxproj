@@ -117,6 +117,7 @@
     <ClCompile Include="TestPeoplePictures.cpp" />
     <ClCompile Include="TestPictures.cpp" />
     <ClCompile Include="TestPictureScreen.cpp" />
+    <ClCompile Include="TestProgramOptions.cpp" />
     <ClCompile Include="TestPropPictures.cpp" />
     <ClCompile Include="TestPropGroups.cpp" />
     <ClCompile Include="TestProps.cpp" />

@@ -89,6 +89,7 @@
     <ClCompile Include="DoorTurns.cpp" />
     <ClCompile Include="LayoutDivider.cpp" />
     <ClCompile Include="LotPlans.cpp" />
+    <ClCompile Include="ProgramOptions.cpp" />
     <ClCompile Include="SeatSteps.cpp" />
     <ClCompile Include="StandingHabits.cpp" />
     <ClCompile Include="StandingPlaces.cpp" />
@@ -198,6 +199,7 @@
     <ClInclude Include="DoorTurns.h" />
     <ClInclude Include="LayoutDivider.h" />
     <ClInclude Include="LotPlans.h" />
+    <ClInclude Include="ProgramOptions.h" />
     <ClInclude Include="SeatSteps.h" />
     <ClInclude Include="StandingHabits.h" />
     <ClInclude Include="CityTroubles.h" />
