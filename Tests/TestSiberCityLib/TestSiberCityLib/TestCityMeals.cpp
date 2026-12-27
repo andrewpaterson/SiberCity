@@ -1,0 +1,170 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "TestLib/Assert.h"
+
+
+#define MEALS_PEOPLE		1000
+#define MEALS_DAY			(24 * 60)
+#define MEALS_MINUTES		(2 * MEALS_DAY)
+#define MEALS_HUNGRY		30
+#define MEALS_STARVED		(5 * 60)	//Minutes in all that a baby has nothing left.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's grown up has a tie to every baby of their family's, however big that is, or else they wouldn't see to it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBabiesTied(CCityBehaviour* pcPeople)
+{
+	SHousehold*		psHousehold;
+	SCreatureTie*	psTie;
+	uint16			uiBaby;
+	uint16			uiOther;
+	uint8			ui;
+	int32			iBabies;
+	int32			iUntied;
+
+	iBabies = 0;
+	iUntied = 0;
+	for (uiBaby = 0; uiBaby < pcPeople->NumWhos(); uiBaby++)
+	{
+		if (pcPeople->GetCreature(uiBaby)->uiAge != CAG_Baby)
+		{
+			continue;
+		}
+		iBabies++;
+		psHousehold = pcPeople->GetHouseholdOf(uiBaby);
+		for (ui = 0; ui < psHousehold->uiPeople; ui++)
+		{
+			uiOther = (uint16)(psHousehold->uiFirst + ui);
+			if (pcPeople->GetCreature(uiOther)->uiAge > CAG_Teen)
+			{
+				psTie = pcPeople->GetTies()->Find(uiOther, uiBaby);
+				iUntied += ((psTie != NULL) && (psTie->uiKind == CTI_Family)) ? 0 : 1;
+			}
+		}
+	}
+	AssertTrue(iBabies > 10);
+	AssertInt(0, iUntied);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the second day, when nobody has what they set out with any more, few are hungry.  Some have eaten from a machine in the street, and
+// hardly a baby's gone without.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFed(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CStepQueue*				pcSteps;
+	const STaskStep*		psStep;
+	SDoing*					psDoing;
+	SHomeArea*				psOutdoors;
+	CArrayTemplate<int32>	aiStarved;	//Minutes, by person.
+	uint32					uiSpot;
+	uint16					uiWho;
+	int32					iNone;
+	int32					iMinute;
+	int32					iTick;
+	int32					iStreet;
+	int32					iPeople;
+	int32					iHungry;	//Hungry minutes in a thousand.
+	int32					iUnfed;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 6 * 60, MEALS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcSteps = pcPeople->GetSteps();
+	TestBabiesTied(pcPeople);
+	psOutdoors = pSimulation->GetHomes()->GetArea(pSimulation->GetHomes()->GetOutdoors());
+	iPeople = (int32)pcPeople->NumWhos();
+	aiStarved.Init();
+	iNone = 0;
+	for (uiWho = 0; uiWho < iPeople; uiWho++)
+	{
+		aiStarved.Add(&iNone);
+	}
+	iStreet = 0;
+	iHungry = 0;
+	for (iMinute = 0; iMinute < MEALS_MINUTES; iMinute++)
+	{
+		for (iTick = 0; iTick < SIMULATION_TICKS_IN_MINUTE; iTick++)
+		{
+			pSimulation->Tick();
+		}
+		for (uiWho = 0; uiWho < iPeople; uiWho++)
+		{
+			iHungry += ((iMinute >= MEALS_DAY) && (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] < MEALS_HUNGRY)) ? 1 : 0;
+			*aiStarved.Get(uiWho) += (pcPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] == 0) ? 1 : 0;
+			psDoing = pcSteps->Get(uiWho);
+			psStep = pcSteps->GetStep(&*pcPeople, uiWho);
+			if ((psStep != NULL) && (psStep->uiAct == TA_Do) && (psDoing->sWant.uiTask == PTA_EatFromMachine) && (psDoing->sWant.uiOffer != ITEM_NONE))
+			{
+				uiSpot = pSimulation->GetHomes()->GetSpotOfOffer(psDoing->sWant.uiOffer);
+				iStreet += ((uiSpot >= psOutdoors->uiFirstSpot) && (uiSpot < psOutdoors->uiFirstSpot + psOutdoors->uiSpots)) ? 1 : 0;
+			}
+		}
+	}
+	iHungry = (int32)((int64)iHungry * 1000 / ((int64)iPeople * (MEALS_MINUTES - MEALS_DAY)));
+	iUnfed = 0;
+	for (uiWho = 0; uiWho < iPeople; uiWho++)
+	{
+		iUnfed += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Baby) && (*aiStarved.Get(uiWho) > MEALS_STARVED)) ? 1 : 0;
+	}
+	gcLogger.Info2("Hungry on the second day: ", IntToString(iHungry), " in a thousand.  ", IntToString(iStreet), " minutes at machines in the street.  ", IntToString(iUnfed), " babies went without for long", NULL);
+	AssertTrue(iHungry < 80);
+	AssertTrue(iStreet > 50);
+	AssertTrue(iUnfed <= 2);
+	aiStarved.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityMeals(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(3, 192, 160);
+	TestFed(&cMaker);
+	cMaker.Kill();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

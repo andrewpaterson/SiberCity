@@ -39,6 +39,7 @@ enum EHomeArea
 	HA_Staff,			//What's in an office building for everyone who works there: its canteen, its guard's desk.
 	HA_Firm,			//One firm's rooms.
 	HA_Shop,			//One shop's rooms, or a hospital's, a police station's or a shrine's on one storey: anybody can come in.
+	HA_Outdoors,		//The benches and vending machines in the streets, the yards and the parks, all in one.
 };
 
 
@@ -47,7 +48,7 @@ struct SHomeArea
 {
 	uint32		uiFirstSpot;	//Its spots are together.
 	uint16		uiSpots;
-	uint16		uiLot;
+	uint16		uiLot;			//CITY_NONE for what's out of doors.
 	uint16		uiHome;			//CITY_NONE but for a dwelling, a firm or a shop.
 	uint16		uiShared;		//The lot's area for a dwelling or for work, or BEHAVIOUR_NONE.
 	uint16		uiStaff;		//The same, of what's for those who work there.
@@ -84,8 +85,9 @@ protected:
 	CArrayTemplate<uint32>		mauiOffices;	//The spot in each work office where work's found.
 	CArrayTemplate<uint16>		mauiHomeAreas;	//By home: its area, or BEHAVIOUR_NONE.
 	CArrayTemplate<uint16>		mauiSharedAreas;	//The same, by lot.
-	CArrayTemplate<uint16>		mauiNear;		//By lot, SHOPS_NEAR for each service, the nearest first.
+	CArrayTemplate<uint16>		mauiNear;		//By lot, SHOPS_NEAR for each service, the nearest on foot first.
 	size						muiDwellings;
+	uint16						muiOutdoors;	//The area of what's out of doors.
 
 public:
 	void		Init(void);
@@ -111,6 +113,7 @@ public:
 	bool		IsWorkLot(size uiLot);
 	uint16		GetAreaOf(uint16 uiHome);
 	uint16		GetAreaAt(SPlace sPlace);
+	uint16		GetOutdoors(void) const;
 	uint16		GetNearShop(uint16 uiLot, uint8 uiService, int32 iWhich);
 	uint32		PickSpot(uint16 uiArea, uint8 uiAt, uint32 uiChance);
 
@@ -134,6 +137,7 @@ protected:
 	bool		SetForRoom(SRoomSpot* psSpot, uint8 uiRoom, int32 iChairs);
 	void		SetServices(void);
 	void		AddCorner(uint16 uiHome);
+	void		AddOutdoors(void);
 	void		FindShops(void);
 };
 

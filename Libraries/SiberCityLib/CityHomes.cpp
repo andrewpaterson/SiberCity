@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityHomes.h"
+#include "OutdoorSpots.h"
 #include "ShopTables.h"
 
 
@@ -61,6 +62,7 @@ void CCityHomes::Init(void)
 	mauiSharedAreas.Init();
 	mauiNear.Init();
 	muiDwellings = 0;
+	muiOutdoors = BEHAVIOUR_NONE;
 }
 
 
@@ -150,6 +152,7 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 		}
 	}
 	FindShops();
+	AddOutdoors();
 	masFound.Kill();
 	masFound.Init();
 	mauiFound.Kill();
@@ -185,6 +188,7 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 //////////////////////////////////////////////////////////////////////////
 size CCityHomes::NumDwellings(void) const { return muiDwellings; }
 size CCityHomes::NumAreas(void) const { return masAreas.NumElements(); }
+uint16 CCityHomes::GetOutdoors(void) const { return muiOutdoors; }
 size CCityHomes::NumSpots(void) const { return masSpots.NumElements(); }
 size CCityHomes::NumOffices(void) const { return mauiOffices.NumElements(); }
 uint32 CCityHomes::GetOffice(size uiOffice) { return *mauiOffices.Get(uiOffice); }
@@ -721,6 +725,31 @@ void CCityHomes::AddCorner(uint16 uiHome)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The last area: every bench and vending machine out of doors.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityHomes::AddOutdoors(void)
+{
+	CArrayTemplate<SRoomSpot>	asThings;
+	COutdoorSpots				cSpots;
+	size						ui;
+
+	muiOutdoors = (uint16)masAreas.NumElements();
+	AddArea(HA_Outdoors, CITY_NONE, CITY_NONE);
+	asThings.Init();
+	cSpots.Init(&mpcCity->mcGrid, mpcPaths);
+	cSpots.Find(&asThings);
+	cSpots.Kill();
+	for (ui = 0; ui < asThings.NumElements(); ui++)
+	{
+		AddSpot(asThings.Get(ui));
+	}
+	asThings.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What the last area, a shop's, is for.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1010,6 +1039,7 @@ void CCityHomes::FindShops(void)
 			continue;
 		}
 		psLot = mpcCity->mcRecords.GetLot(uiLot);
+		mpcPaths->Measure(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		for (uiShop = muiDwellings; uiShop < masAreas.NumElements(); uiShop++)
 		{
 			psShop = masAreas.Get(uiShop);
@@ -1018,7 +1048,7 @@ void CCityHomes::FindShops(void)
 				continue;
 			}
 			psDoor = mpcWays->GetDoor(mpcWays->GetRoomWay(mpcCity->mcRooms.GetHome(psShop->uiHome)->uiFirstRoom)->uiDoor);
-			iFar = abs(psDoor->sOutside.x - psLot->uiDoorX) + abs(psDoor->sOutside.y - psLot->uiDoorY);
+			iFar = mpcPaths->GetMeasured(psDoor->sOutside);
 			for (uiService = 0; uiService < SV_Num; uiService++)
 			{
 				if (((psShop->uiServices & (1 << uiService)) == 0) || (iFar >= aaiFar[uiService][SHOPS_NEAR - 1]))

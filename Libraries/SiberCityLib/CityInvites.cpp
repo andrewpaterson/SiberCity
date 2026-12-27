@@ -91,11 +91,11 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 	}
 	uiTask = psDoing->sWant.uiTask;
 	bAtHome = (uiTask == PTA_EatAtHome) || (uiTask == PTA_Television);
-	if (!bAtHome && (((uiTask != PTA_EatOut) && !IsTaskSocial(uiTask)) || (psDoing->sWant.uiOffer == ITEM_NONE) || (GetWorkArea(uiWho) != BEHAVIOUR_NONE)))
+	if (!bAtHome && (uiTask != PTA_Stroll) && (((uiTask != PTA_EatOut) && !IsTaskSocial(uiTask)) || (psDoing->sWant.uiOffer == ITEM_NONE) || (GetWorkArea(uiWho) != BEHAVIOUR_NONE)))
 	{
 		return;
 	}
-	uiShop = bAtHome ? (uint16)BEHAVIOUR_NONE : mpOffers->Get(psDoing->sWant.uiOffer)->uiArea;
+	uiShop = (bAtHome || (uiTask == PTA_Stroll)) ? (uint16)BEHAVIOUR_NONE : mpOffers->Get(psDoing->sWant.uiOffer)->uiArea;
 	uiGoing = 0;
 	psHousehold = GetHouseholdOf(uiWho);
 	for (ui = 0; (ui < psHousehold->uiPeople) && (bAtHome || (uiGoing < ASK_MOST)); ui++)
@@ -125,7 +125,7 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 	bool		bAtHome;
 
 	psOther = GetCreature(uiOther);
-	bAtHome = uiShop == BEHAVIOUR_NONE;
+	bAtHome = (uiTask == PTA_EatAtHome) || (uiTask == PTA_Television);
 	if ((uiOther == uiWho) || (psOther->uiAge == CAG_Baby) || (mpTies->GetFeeling(uiOther, uiWho) < 0) || !IsFreeToAsk(uiOther) || !IsTaskForAge(uiTask, psOther->uiAge))
 	{
 		return false;
@@ -138,7 +138,7 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 		}
 	}
 	else if (IsDue(uiOther, OUTING_MINUTES) || IsDue(uiOther, OUTING_MINUTES / 2) || (GetDistance(uiWho, GetPlace(uiWho), GetPlace(uiOther)) > ASK_FAR) || (psOther->uiBorn < ALONG_AGE * 365) ||
-		((psOther->uiAge < CAG_Teen) && ((uiTask != PTA_EatOut) || (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold))) || ((uiTask == PTA_EatOut) && (psOther->auiLevels[CN_Hunger] > MEAL_LEVEL)) ||
+		((psOther->uiAge < CAG_Teen) && (((uiTask != PTA_EatOut) && (uiTask != PTA_Stroll)) || (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold))) || ((uiTask == PTA_EatOut) && (psOther->auiLevels[CN_Hunger] > MEAL_LEVEL)) ||
 		((int32)(HashMix32(muiSeed * 95 + uiOther * 3u + muiNow / 60 * 7919u) % 100) >= GetTalkative(uiOther) + ((GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) ? 15 : 0)))
 	{
 		return false;
@@ -218,6 +218,8 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 			DressFirst(uiWho, psWant);
 		}
 	}
+	FindSupper(uiWho, psWant);
+	FindOutdoors(uiWho, psWant);
 	FindFamily(uiWho, psWant);
 	FindVisit(uiWho, psWant);
 }
@@ -294,7 +296,7 @@ bool CCityBehaviour::FindInvited(uint16 uiWho, SWant* psWant)
 			return false;
 		}
 	}
-	else if (uiOffer == ITEM_NONE)
+	else if ((uiOffer == ITEM_NONE) && (psInvite->uiTask != PTA_Stroll))
 	{
 		memset(auiUrgencies, 0, sizeof(auiUrgencies));
 		auiUrgencies[uiNeed] = ALONG_URGENCY;

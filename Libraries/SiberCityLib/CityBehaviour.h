@@ -332,6 +332,7 @@ protected:
 	void				PutWaitingInRecords(void);
 	void				AddPeople(CPeoplePlan* pcPlan);
 	uint16				GetNearInNumber(uint16 uiWho, int16 iFar);
+	void				AddTiesToBabies(SPlannedHousehold* psHousehold, uint16 uiWho);
 	void				AddTies(CPeoplePlan* pcPlan);
 	void				AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason);
 	void				AddPosts(CPeoplePlan* pcPlan);
@@ -428,6 +429,16 @@ protected:
 	void				FindFamily(uint16 uiWho, SWant* psWant);
 	void				FindPlay(uint16 uiWho, SWant* psWant);
 	bool				IsSeenTo(uint16 uiWho, uint16 uiChild);
+	void				FindOutdoors(uint16 uiWho, SWant* psWant);
+	bool				FindBench(uint16 uiWho, SWant* psWant);
+	bool				FindStroll(uint16 uiWho, SStepAt* psAt);
+	bool				FindYard(uint16 uiWho, SStepAt* psAt);
+	uint16				FindPlayingOut(uint16 uiWho);
+	bool				FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt);
+	void				LookForMeal(uint16 uiWho, CChooser* pcChooser);
+	uint32				FindStreetMachine(uint16 uiWho);
+	bool				HasFoodAtHome(uint16 uiWho);
+	void				FindSupper(uint16 uiWho, SWant* psWant);
 	bool				IsVisitTask(uint16 uiTask);
 	int32				GetTalkative(uint16 uiWho);
 	bool				CanStopToTalk(uint16 uiWho);

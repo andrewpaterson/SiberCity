@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 7
-Next: the rest of step 8, which is the outdoors, and then the hunger under step 8's "Found on the way"
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 8
+Next: step 10, and step 9 when the graphics session's repainting is committed, then step 11
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -48,6 +48,9 @@ They're added here as the steps are built, with what was done meanwhile.
 1. Should fights last longer, and be more common?  In a small city of 2,000 there are about 250 arguments a day, of 5 or 6
    seconds as it's watched, but only 1 or 2 fights, of 4 seconds.  A crowd hardly has time to gather for one.
    (a) fights of 10 to 15 seconds, and about 5 a day.  (b) as they are now.  Meanwhile: (b).
+2. Should somebody serve at the food stalls in the streets?  Some 80 stand in the small test city and nobody uses them.
+   (a) yes, each with a post of its own, so there's food nearer to people and more to see in the streets.  (b) no, they
+   stay as they are.  Meanwhile: (b); the vending machines in the streets are used now.
 
 
 Step 1: nobody in a chase waits for the lights (police chases, 7)
@@ -311,9 +314,30 @@ Found on the way:
   another child's school came first.  Mended: a baby comes before both.
 - People who only stand about turned their heads back and forth now and then, as how long they'd stood jumped once a
   minute.  Mended.
-- Hunger isn't kept up with, and wasn't before this step either (the graphics session noticed): from the second morning
-  on 6% to 17% of people are very hungry.  Most are on their way to eat, some for an hour or more, or went to bed
-  hungry.  Not mended yet: it comes after the outdoors.
+- Hunger wasn't kept up with, and wasn't before this step either (the graphics session noticed).  Mended, as below.
+
+Built 2026-12-27, the second part: COutdoorSpots (OutdoorSpots.cpp) finds the benches and the vending machines that stand
+in streets, yards and parks, and CityOutdoors.cpp, CCityBehaviour's, has who goes out.  TestCityOutdoors has it.
+- Whoever has nothing to do at home from 8:00 to 22:00 may sit on a bench near home, or go for a walk of 10 to 20 squares
+  each way and back, to a park if there's one.  Fewer do after dark, and the timid don't then.  A friend can come along.
+- Children from 6 to 12 run about in a yard or park near home, from 9:00 to 18:30.  School has a break every 50 minutes.
+- Parks can be walked in now.  Whatever's near home is near on foot: a railway or a canal may be in between.
+- At midday in the small city some 7 people sit on benches at a time and 40 to 50 are out for a walk.  In the late
+  afternoon 4 or 5 children are out.
+- The benches on station platforms aren't sat on for the sake of it: they're for those who wait.
+
+Hunger, built 2026-12-27: CityMeals.cpp, CCityBehaviour's, which TestCityMeals has over two days.
+- People set out for places to eat that took two hours and more to walk to, as how far off they were went by the straight
+  line, and gave up on the way.  Now a lot's nearest shops are its nearest on foot, and nobody goes further than 40
+  minutes for a meal unless there's nothing nearer and nothing at home.
+- The vending machines in the streets are used.  Whoever's going to bed hungry has what there is within a quarter of an
+  hour first.
+- A baby in a household of ten or more was never fed, as everybody has room for eight ties and it was left out of them.
+  Those to babies come first now.
+- Hungry on the second day: from 7% to 10% of people before, and 4% to 7% now.
+- People are at work or school as much as before: 56.9%, 60.8% and 55.4% on three mornings.
+- A baby whose only parent works, with no cot free at a nursery near them, is still by itself for some hours: 2 of 25 in
+  one city.
 
 Step 9: neat pod rooms, and more homes for two (Part 2)
 -------------------------------------------------------

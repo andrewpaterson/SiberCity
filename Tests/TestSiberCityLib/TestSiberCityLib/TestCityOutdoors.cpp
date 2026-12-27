@@ -1,0 +1,251 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "TestLib/Assert.h"
+
+
+#define OUTDOORS_PEOPLE		2000
+#define OUTDOORS_MINUTES	(24 * 60)	//From noon, so with an afternoon and a morning in it.
+#define OUTDOORS_REACH		(5 * WALK_UNITS)
+#define OUTDOORS_DARK		(19 * 60)
+#define OUTDOORS_LIGHT		(6 * 60)
+#define OUTDOORS_PLAY_FROM	(9 * 60)
+#define OUTDOORS_PLAY_UNTIL	(18 * 60 + 31)
+#define OUTDOORS_PLAY_AGE	(6 * 365)
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Benches in yards, parks and streets are places to sit, two on most, that can be walked up to from the front.  Vending machines are
+// places to stand and eat.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBenches(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityHomes*				pcHomes;
+	CFootPaths*				pcPaths;
+	SHomeArea*				psArea;
+	SRoomSpot*				psSpot;
+	SInt32Vec2				sFine;
+	SInt32Vec2				sCell;
+	SInt32Vec2				sStep;
+	uint32					uiSpot;
+	int32					iInYards;
+	int32					iInStreets;
+	int32					iMachines;
+	int32					iCutOff;
+	int32					iFar;
+	int32					iBehind;
+	int32					iOfferless;
+	int32					iX;
+	int32					iY;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, 10);
+	pcHomes = pSimulation->GetHomes();
+	pcPaths = pSimulation->GetPaths();
+	psArea = pcHomes->GetArea(pcHomes->GetOutdoors());
+	AssertInt(HA_Outdoors, psArea->uiArea);
+	AssertInt((int32)pcHomes->NumAreas() - 1, pcHomes->GetOutdoors());
+	iInYards = 0;
+	iInStreets = 0;
+	iMachines = 0;
+	iCutOff = 0;
+	iFar = 0;
+	iBehind = 0;
+	iOfferless = 0;
+	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+	{
+		psSpot = pcHomes->GetSpot(uiSpot);
+		sFine = GetPlaceFine(psSpot->sPlace);
+		sCell = GetPlaceCell(psSpot->sPlace);
+		iCutOff += pcPaths->CanStand(sFine) ? 0 : 1;
+		iOfferless += ((psSpot->uiOffer != ITEM_NONE) && (pcHomes->GetSpotOfOffer(psSpot->uiOffer) == uiSpot)) ? 0 : 1;
+		if (psSpot->uiTask == PTA_EatFromMachine)
+		{
+			iMachines++;
+			continue;
+		}
+		iInYards += pcPaths->IsYard(sCell.x, sCell.y) ? 1 : 0;
+		iInStreets += pcPaths->IsYard(sCell.x, sCell.y) ? 0 : 1;
+		iX = sFine.x * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.x;
+		iY = sFine.y * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.y;
+		iFar += (abs(iX) + abs(iY) > OUTDOORS_REACH) ? 1 : 0;
+		sStep = GetSideStep((ECitySide)psSpot->uiBodyFacing);
+		iBehind += (iX * sStep.x + iY * sStep.y > 0) ? 0 : 1;
+	}
+	gcLogger.Info2(IntToString(iInYards), " places to sit in yards and parks and ", IntToString(iInStreets), " in the streets, and ", IntToString(iMachines), " vending machines", NULL);
+	AssertTrue(iInYards > 100);
+	AssertTrue(iInStreets > 10);
+	AssertTrue(iMachines > 10);
+	AssertInt(0, iCutOff);
+	AssertInt(0, iFar);
+	AssertInt(0, iBehind);
+	AssertInt(0, iOfferless);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over a day people sit on benches, and are seen to, and go for strolls, some with somebody.  Children play in the yards by daylight.
+// Nobody timid sets out once it's dark.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestOut(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CStepQueue*				pcSteps;
+	const STaskStep*		psStep;
+	SDoing*					psDoing;
+	SRoomSpot*				psSpot;
+	CArrayTemplate<uint16>	auiTask;	//By person, a minute ago.
+	SPersonShown			sShown;
+	SInt32Vec2				sCell;
+	uint16					uiNone;
+	uint16					uiWho;
+	uint16					uiTask;
+	uint16					uiMinute;
+	int32					iMinute;
+	int32					iTick;
+	int32					iSat;
+	int32					iSatWrong;
+	int32					iStrolls;
+	int32					iAlong;
+	int32					iThere;
+	int32					iTimid;
+	int32					iPlays;
+	int32					iPlaying;
+	int32					iPlayWrong;
+	bool					bNew;
+	bool					bDoes;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, OUTDOORS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcSteps = pcPeople->GetSteps();
+	auiTask.Init();
+	uiNone = BEHAVIOUR_NONE;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		auiTask.Add(&uiNone);
+	}
+	iSat = 0;
+	iSatWrong = 0;
+	iStrolls = 0;
+	iAlong = 0;
+	iThere = 0;
+	iTimid = 0;
+	iPlays = 0;
+	iPlaying = 0;
+	iPlayWrong = 0;
+	for (iMinute = 0; iMinute < OUTDOORS_MINUTES; iMinute++)
+	{
+		for (iTick = 0; iTick < SIMULATION_TICKS_IN_MINUTE; iTick++)
+		{
+			pSimulation->Tick();
+		}
+		uiMinute = pcPeople->GetMinuteOfDay();
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			psDoing = pcSteps->Get(uiWho);
+			uiTask = pcSteps->IsFree(uiWho) ? (uint16)BEHAVIOUR_NONE : psDoing->sWant.uiTask;
+			bNew = uiTask != *auiTask.Get(uiWho);
+			*auiTask.Get(uiWho) = uiTask;
+			if ((uiTask != PTA_SitOutside) && (uiTask != PTA_Stroll) && (uiTask != PTA_PlayOutside))
+			{
+				continue;
+			}
+			if (bNew && ((uiMinute > OUTDOORS_DARK) || (uiMinute < OUTDOORS_LIGHT)) && (GetScaleSide(pcPeople->GetCreature(uiWho)->uiScales, CSC_Bold) == SS_Second) && (psDoing->sWant.sReason.uiLevel != BL_Tie))
+			{
+				iTimid++;
+			}
+			psStep = pcSteps->GetStep(&*pcPeople, uiWho);
+			bDoes = (psStep != NULL) && (psStep->uiAct == TA_Do) && !pcPeople->GetWalkers()->IsWalking(uiWho);
+			sCell = GetPlaceCell(pcPeople->GetPlace(uiWho));
+			if (uiTask == PTA_SitOutside)
+			{
+				psSpot = pSimulation->GetHomes()->GetSpot(pSimulation->GetHomes()->GetSpotOfOffer(psDoing->sWant.uiOffer));
+				if (bDoes && psSpot->sPlace.Is(pcPeople->GetPlace(uiWho)) && !pcPeople->IsTalking(uiWho) && pcPeople->FindShown(uiWho, &sShown) && sShown.bOn)
+				{
+					iSat++;
+					iSatWrong += ((sShown.sPlace.x == psSpot->sBody.x) && (sShown.sPlace.y == psSpot->sBody.y) && (sShown.uiFacing == psSpot->uiBodyFacing)) ? 0 : 1;
+				}
+			}
+			else if (uiTask == PTA_Stroll)
+			{
+				iStrolls += bNew ? 1 : 0;
+				iAlong += (bNew && (psDoing->sWant.sReason.uiLevel == BL_Tie)) ? 1 : 0;
+				iThere += bDoes ? 1 : 0;
+			}
+			else
+			{
+				iPlays += bNew ? 1 : 0;
+				iPlaying += bDoes ? 1 : 0;
+				iPlayWrong += (bDoes && !pSimulation->GetPaths()->IsYard(sCell.x, sCell.y)) ? 1 : 0;
+				iPlayWrong += (bNew && ((uiMinute < OUTDOORS_PLAY_FROM) || (uiMinute > OUTDOORS_PLAY_UNTIL))) ? 1 : 0;
+				iPlayWrong += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Child) && (pcPeople->GetCreature(uiWho)->uiBorn >= OUTDOORS_PLAY_AGE)) ? 0 : 1;
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iSat), " minutes on benches, ", IntToString(iSatWrong), " of them out of place.  ", IntToString(iStrolls), " strolls, ", IntToString(iAlong), " of them with somebody, and ", IntToString(iTimid), " set out timid in the dark.  ", NULL);
+	gcLogger.Info2("Children went out to play ", IntToString(iPlays), " times for ", IntToString(iPlaying), " minutes, ", IntToString(iPlayWrong), " that shouldn't be", NULL);
+	AssertTrue(iSat > 600);
+	AssertInt(0, iSatWrong);
+	AssertTrue(iStrolls > 100);
+	AssertTrue(iAlong > 0);
+	AssertTrue(iThere > 300);
+	AssertInt(0, iTimid);
+	AssertTrue(iPlays > 5);
+	AssertTrue(iPlaying > 30);
+	AssertInt(0, iPlayWrong);
+	auiTask.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityOutdoors(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(2, 192, 160);
+	TestBenches(&cMaker);
+	TestOut(&cMaker);
+	cMaker.Kill();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

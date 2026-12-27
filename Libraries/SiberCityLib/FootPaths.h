@@ -60,6 +60,7 @@ public:
 	size		DropCutOff(void);
 
 	bool		IsWalkable(int32 x, int32 y);
+	bool		IsYard(int32 x, int32 y);
 	bool		CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY);
 	bool		FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns = 0);
 	void		SetTrouble(int32 x, int32 y, uint8 uiTrouble);
@@ -70,6 +71,7 @@ public:
 	bool		IsReached(int32 x, int32 y);
 	void		Measure(SInt32Vec2 sFrom);
 	uint16		GetMeasured(SInt32Vec2 sTo);
+	bool		IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells);
 	int32		GetSurface(int32 iFineX, int32 iFineY);
 	SInt32Vec3	GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep);
 	bool		CanStand(SInt32Vec2 sFine);

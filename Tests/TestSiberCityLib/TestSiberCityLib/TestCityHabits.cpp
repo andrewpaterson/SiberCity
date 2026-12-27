@@ -29,7 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define HABITS_PEOPLE		2000
-#define HABITS_MINUTES		60
+#define HABITS_MINUTES		120
 #define HABITS_STILL_MOST	500		//Ticks that nobody stands for without doing anything: 25 seconds.
 #define HABITS_TURN_LEAST	160		//Between one look to the side and the next: 8 seconds.
 #define HABITS_BESIDE		3		//Fine cells.

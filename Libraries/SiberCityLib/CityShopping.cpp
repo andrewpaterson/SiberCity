@@ -316,7 +316,7 @@ void CCityBehaviour::LookAroundTown(uint16 uiWho, CChooser* pcChooser)
 	}
 	if (GetUrgency(uiWho, CN_Hunger) != 0)
 	{
-		LookInShops(uiWho, pcChooser, SV_Eating);
+		LookForMeal(uiWho, pcChooser);
 	}
 	if ((GetCreature(uiWho)->uiAge < CAG_Teen) || IsDue(uiWho, OUTING_MINUTES) || IsDue(uiWho, OUTING_MINUTES / 2))
 	{

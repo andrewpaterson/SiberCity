@@ -84,7 +84,7 @@ static void TestShopTables(void)
 // first.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestShopAreas(CCityMaker* pcMaker, CCityHomes* pcHomes, CIndoorWays* pcWays)
+static void TestShopAreas(CCityMaker* pcMaker, CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths* pcPaths)
 {
 	SHomeArea*	psArea;
 	SCityLot*	psLot;
@@ -123,7 +123,12 @@ static void TestShopAreas(CCityMaker* pcMaker, CCityHomes* pcHomes, CIndoorWays*
 			continue;
 		}
 		iWrong += (psArea->uiServices == 0) ? 0 : 1;
+		if (psArea->uiArea == HA_Outdoors)
+		{
+			continue;
+		}
 		psLot = pcMaker->mcRecords.GetLot(psArea->uiLot);
+		pcPaths->Measure(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
 		for (uiService = 0; uiService < SV_Num; uiService++)
 		{
 			iLast = 0;
@@ -135,7 +140,7 @@ static void TestShopAreas(CCityMaker* pcMaker, CCityHomes* pcHomes, CIndoorWays*
 					break;
 				}
 				sDoor = pcWays->GetDoor(pcWays->GetRoomWay(pcMaker->mcRooms.GetHome(pcHomes->GetArea(uiShop)->uiHome)->uiFirstRoom)->uiDoor)->sOutside;
-				iFar = abs(sDoor.x - psLot->uiDoorX) + abs(sDoor.y - psLot->uiDoorY);
+				iFar = pcPaths->GetMeasured(sDoor);
 				iWrong += ((iFar >= iLast) && ((pcHomes->GetArea(uiShop)->uiServices & (1 << uiService)) != 0)) ? 0 : 1;
 				iLast = iFar;
 				iNear++;
@@ -318,7 +323,7 @@ void TestCityShops(void)
 	cHomes.Make(&cMaker, &cWays, &cPaths);
 
 	TestShopTables();
-	TestShopAreas(&cMaker, &cHomes, &cWays);
+	TestShopAreas(&cMaker, &cHomes, &cWays, &cPaths);
 	TestCityGoesOut(&cMaker);
 
 	cHomes.Kill();

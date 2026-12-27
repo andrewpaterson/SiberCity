@@ -126,7 +126,7 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 		{
 			psCell = pcLayout->GetCell(x, y);
 			bWalkable = (((psCell->uiGround == CG_Pavement) || (psCell->uiGround == CG_Alley)) && HasSpot(x, y)) || ((psCell->uiMarks & LAYOUT_CROSSING) != 0);
-			if ((psCell->uiLot != CITY_NONE) && (pcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Yard))
+			if (IsYard(x, y))
 			{
 				bWalkable = IsClear(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2);
 			}
@@ -239,6 +239,30 @@ size CFootPaths::DropCutOff(void)
 bool CFootPaths::IsWalkable(int32 x, int32 y)
 {
 	return (x >= 0) && (y >= 0) && (x < msSize.x) && (y < msSize.y) && (*mauiWalkable.Get((size)y * msSize.x + x) != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ground of a yard that the buildings round it share, or of a park: open to anybody and clear of the traffic.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsYard(int32 x, int32 y)
+{
+	SLayoutCell*	psCell;
+	ELotUse			eUse;
+
+	if ((x < 0) || (y < 0) || (x >= msSize.x) || (y >= msSize.y))
+	{
+		return false;
+	}
+	psCell = mpcLayout->GetCell(x, y);
+	if (psCell->uiLot == CITY_NONE)
+	{
+		return false;
+	}
+	eUse = mpcLayout->GetLots()->Get(psCell->uiLot)->eUse;
+	return (eUse == LU_Yard) || (eUse == LU_Park);
 }
 
 
@@ -539,6 +563,27 @@ void CFootPaths::Measure(SInt32Vec2 sFrom)
 uint16 CFootPaths::GetMeasured(SInt32Vec2 sTo)
 {
 	return IsWalkable(sTo.x, sTo.y) ? *mauiFar.Get((size)sTo.y * msSize.x + sTo.x) : FOOT_FAR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the way there on foot is no longer than that: what's beside them can be a long way round, with a railway or a canal between.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells)
+{
+	CArrayTemplate<SInt32Vec2>	asWay;
+	bool						bWithin;
+
+	if (abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y) > iCells)
+	{
+		return false;
+	}
+	asWay.Init();
+	bWithin = FindWay(&asWay, sFrom, sTo) && (asWay.NumElements() <= (size)iCells + 1);
+	asWay.Kill();
+	return bWithin;
 }
 
 

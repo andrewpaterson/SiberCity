@@ -111,6 +111,9 @@
     <ClCompile Include="CityLiving.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityMeals.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityMeetings.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -160,6 +163,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityInvites.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityOutdoors.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityTalk.cpp">
@@ -326,6 +332,9 @@
     </ClCompile>
     <ClCompile Include="RoomPlannerWorks.cpp">
       <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="OutdoorSpots.cpp">
+      <Filter>Source\Indoors</Filter>
     </ClCompile>
     <ClCompile Include="RoomSpots.cpp">
       <Filter>Source\Indoors</Filter>
@@ -622,6 +631,9 @@
     </ClInclude>
     <ClInclude Include="RoomPlanner.h">
       <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="OutdoorSpots.h">
+      <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="RoomSpots.h">
       <Filter>Source\Indoors</Filter>

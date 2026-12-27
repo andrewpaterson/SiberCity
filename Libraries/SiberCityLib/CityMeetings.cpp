@@ -453,6 +453,7 @@ void CCityBehaviour::GiveUpWaiting(uint16 uiWho)
 		return;
 	}
 	psMood->bJam = true;
+	mcStanding.Leave(uiWho);		//Where they were going isn't theirs any more.
 	psMood->uiJamUntil = (uint16)(muiNow + JAM_MINUTES);
 	SetPlace(uiWho, psMood->sTurned);
 	if (!Reconsider(uiWho))

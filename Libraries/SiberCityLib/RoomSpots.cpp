@@ -347,7 +347,7 @@ void CRoomSpots::Find(CArrayTemplate<SRoomSpot>* pasDest, uint16 uiRoom)
 // quarters of a fine cell, as iHigh is over what it stands on.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec3 CRoomSpots::GetOnThing(SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, int32 iAlong, int32 iOut, int32 iHigh)
+SInt32Vec3 GetOnThing(SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, int32 iAlong, int32 iOut, int32 iHigh)
 {
 	SInt32Vec3	sDest;
 	SInt32Vec2	sBack;

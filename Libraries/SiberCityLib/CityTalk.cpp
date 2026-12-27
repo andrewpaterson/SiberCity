@@ -207,6 +207,8 @@ bool CCityBehaviour::IsAtEase(uint16 uiWho)
 	case PTA_Shop:
 	case PTA_FindWork:
 	case PTA_Laundry:
+	case PTA_SitOutside:
+	case PTA_Stroll:
 		return true;
 	default:
 		return false;

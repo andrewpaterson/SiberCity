@@ -621,6 +621,27 @@ uint16 CCityBehaviour::GetNearInNumber(uint16 uiWho, int16 iFar)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Before the rest of the family: there's only room for so many, and whoever has no tie to a baby doesn't see to it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::AddTiesToBabies(SPlannedHousehold* psHousehold, uint16 uiWho)
+{
+	uint16	uiOther;
+	uint8	ui;
+
+	for (ui = 0; ui < psHousehold->uiPeople; ui++)
+	{
+		uiOther = (uint16)(psHousehold->uiFirst + ui);
+		if (!psHousehold->bFlatmates && (GetCreature(uiOther)->uiAge == CAG_Baby))
+		{
+			AddTie(uiWho, uiOther, CTI_Family, 35, 85, CTR_TimeTogether);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those they live with, some who live near and some who don't, and now and then somebody they can't abide.  Neither need
 // feel what the other does.
 //
@@ -642,6 +663,7 @@ void CCityBehaviour::AddTies(CPeoplePlan* pcPlan)
 		for (uiOne = 0; uiOne < psHousehold->uiPeople; uiOne++)
 		{
 			uiWho = (uint16)(psHousehold->uiFirst + uiOne);
+			AddTiesToBabies(psHousehold, uiWho);
 			for (uiTwo = 0; uiTwo < psHousehold->uiPeople; uiTwo++)
 			{
 				uiOther = (uint16)(psHousehold->uiFirst + uiTwo);
@@ -1445,9 +1467,10 @@ bool CCityBehaviour::IsGoing(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::Follow(uint16 uiWho)
 {
-	SPlace	sFrom;
-	SPlace	sTo;
-	bool	bGoing;
+	const STaskStep*	psStep;
+	SPlace				sFrom;
+	SPlace				sTo;
+	bool				bGoing;
 
 	sFrom = GetPlace(uiWho);
 	bGoing = IsGoing(uiWho);
@@ -1475,7 +1498,8 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	{
 		mpSteps->Get(uiWho)->sPlace = sTo;		//They're in the queue already.
 	}
-	mcWalkers.SetRunning(uiWho, (mpSteps->GetStep(this, uiWho)->uiPose & CREATURE_LEGS) == CPO_Running);
+	psStep = mpSteps->GetStep(this, uiWho);
+	mcWalkers.SetRunning(uiWho, (psStep != NULL) && ((psStep->uiPose & CREATURE_LEGS) == CPO_Running));
 	if (mcWalkers.IsWalking(uiWho))
 	{
 		if (mcWalkers.Get(uiWho)->sGoal.Is(sTo))
@@ -2042,6 +2066,10 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Beat:
 		FindBeat(uiWho, psAt);
 		return true;
+	case PAT_Stroll:
+		return FindStroll(uiWho, psAt);
+	case PAT_Yard:
+		return FindYard(uiWho, psAt);
 	case PAT_Bins:
 		psAt->sPlace = GetOutside(uiWho);
 		UseSpot(uiWho, psArea->uiShared, PAT_Bins, psAt);
@@ -2135,7 +2163,7 @@ void CCityBehaviour::LookAround(uint16 uiWho, CChooser* pcChooser)
 		}
 		if (!bFed)
 		{
-			LookInShops(uiWho, pcChooser, SV_Eating);
+			LookForMeal(uiWho, pcChooser);
 		}
 		return;
 	}

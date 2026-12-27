@@ -71,7 +71,7 @@ void CountStepsFrom(CFootPaths* pcPaths, SInt32Vec2 sFrom, CArrayTemplate<int32>
 				for (iSide = 0; (*piSteps >= 0) && (iSide < CS_Max); iSide++)
 				{
 					sStep = GetSideStep((ECitySide)iSide);
-					if (pcPaths->IsWalkable(x + sStep.x, y + sStep.y))
+					if (pcPaths->IsWalkable(x + sStep.x, y + sStep.y) && pcPaths->CanStep(x, y, x + sStep.x, y + sStep.y))
 					{
 						piNext = paiSteps->Get((y + sStep.y) * TEST_CITY_WIDTH + x + sStep.x);
 						if ((*piNext < 0) || (*piNext > *piSteps + 1))
