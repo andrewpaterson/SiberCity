@@ -1621,7 +1621,7 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 		mcStanding.Take(uiWho, sPlace);
 		return sPlace;
 	}
-	bIdle = (psStep != NULL) && ((psDoing->sWant.uiTask == PTA_SitAbout) || (psDoing->sWant.uiTask == CTA_Linger) || (psDoing->sWant.uiTask == PTA_Smoke));
+	bIdle = (psStep != NULL) && (IsTaskIdle(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_Smoke));
 	bIdle = bIdle && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE)) && !IsAtPost(uiWho);
 	bMine = mcStanding.GetMine(uiWho, &sMine);
 	if (bMine && bIdle && IsLeaner(uiWho) && mcStanding.FindWall(uiWho, sMine, &uiSide, &iFar) && (iFar != 0))
@@ -2240,7 +2240,6 @@ bool CCityBehaviour::IsShutIn(uint16 uiWho)
 	SPlace			sPlace;
 	SInt32Vec2		sFine;
 	uint16			uiOther;
-	uint16			uiTask;
 
 	sPlace = GetPlace(uiWho);
 	if (!mcWalkers.IsShown(sPlace) || !FindShown(uiWho, &sShown) || !sShown.bInside)
@@ -2253,8 +2252,7 @@ bool CCityBehaviour::IsShutIn(uint16 uiWho)
 	{
 		return false;
 	}
-	uiTask = mpSteps->Get(uiOther)->sWant.uiTask;
-	return (uiTask != PTA_SitAbout) && (uiTask != CTA_Linger);
+	return !IsTaskIdle(mpSteps->Get(uiOther)->sWant.uiTask);
 }
 
 

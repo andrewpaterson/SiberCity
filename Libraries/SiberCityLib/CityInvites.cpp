@@ -348,7 +348,7 @@ void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
 	uint8		ui;
 	bool		bChild;
 
-	if ((GetCreature(uiWho)->uiAge == CAG_Teen) || !IsHome(uiWho) || (GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || ((psWant->uiTask != CTA_Linger) && (psWant->uiTask != PTA_SitAbout) && (psWant->uiTask != PTA_RestInBed)))
+	if ((GetCreature(uiWho)->uiAge == CAG_Teen) || !IsHome(uiWho) || (GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || !IsTaskAtRest(psWant->uiTask))
 	{
 		return;
 	}

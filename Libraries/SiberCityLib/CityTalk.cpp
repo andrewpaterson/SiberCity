@@ -311,7 +311,7 @@ void CCityBehaviour::StayFor(uint16 uiWho, uint16 uiGuest)
 {
 	SWant	sWant;
 
-	if (!mpSteps->IsFree(uiWho) && (mpSteps->Get(uiWho)->sWant.uiTask != CTA_Linger) && (mpSteps->Get(uiWho)->sWant.uiTask != PTA_SitAbout))
+	if (!mpSteps->IsFree(uiWho) && !IsTaskIdle(mpSteps->Get(uiWho)->sWant.uiTask))
 	{
 		return;
 	}

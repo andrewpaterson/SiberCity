@@ -669,7 +669,7 @@ bool CCityBehaviour::IsPutOff(uint16 uiWho, const SWant* psWant)
 	{
 		return IsPastJam(uiWho, GetPlace(psWant->sReason.uiWho));
 	}
-	return (psWant->uiTask != CTA_Linger) && (psWant->uiTask != PTA_SitAbout) && IsPastJam(uiWho, GetCreature(uiWho)->sHome);
+	return !IsTaskIdle(psWant->uiTask) && IsPastJam(uiWho, GetCreature(uiWho)->sHome);
 }
 
 

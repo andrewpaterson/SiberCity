@@ -62,7 +62,7 @@ void CCityBehaviour::FindOutdoors(uint16 uiWho, SWant* psWant)
 	bool		bDark;
 
 	psCreature = GetCreature(uiWho);
-	bIdle = (psWant->uiTask == CTA_Linger) || (psWant->uiTask == PTA_SitAbout) || (psWant->uiTask == PTA_RestInBed);
+	bIdle = IsTaskAtRest(psWant->uiTask);
 	if ((psCreature->uiAge == CAG_Baby) || (!bIdle && ((psCreature->uiAge != CAG_Child) || (psWant->uiTask != PTA_Television))) || (psCreature->uiUnwell != 0) || (muiMinute < OUT_FROM) || (muiMinute >= OUT_UNTIL) || IsNight(uiWho) || !IsHome(uiWho))
 	{
 		return;
