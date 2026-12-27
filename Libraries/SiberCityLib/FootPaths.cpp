@@ -96,6 +96,8 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	int32			y;
 	bool			bWalkable;
 
+	Kill();
+	Init();
 	mpcLayout = pcLayout;
 	mpcGrid = pcGrid;
 	msSize.Init(pcLayout->GetWidth(), pcLayout->GetDepth());
@@ -228,6 +230,7 @@ size CFootPaths::DropCutOff(void)
 	}
 	auiPart.Kill();
 	FindSteps();
+	msMeasured.Init(-1, -1);
 	return uiDropped;
 }
 
@@ -432,6 +435,13 @@ void CFootPaths::MarkTrouble(SInt32Vec2 sCell, bool bMark)
 		}
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::UnmarkTroubles(void) { mauiMarked.Zero(); }
 
 
 //////////////////////////////////////////////////////////////////////////

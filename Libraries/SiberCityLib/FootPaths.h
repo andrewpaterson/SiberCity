@@ -65,6 +65,7 @@ public:
 	bool		FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns = 0);
 	void		SetTrouble(int32 x, int32 y, uint8 uiTrouble);
 	void		MarkTrouble(SInt32Vec2 sCell, bool bMark);
+	void		UnmarkTroubles(void);
 	bool		IsMarked(SInt32Vec2 sCell);
 	bool		IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void		Reach(SInt32Vec2 sFrom);

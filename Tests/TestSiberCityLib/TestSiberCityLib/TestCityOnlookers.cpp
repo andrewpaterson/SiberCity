@@ -102,6 +102,9 @@ static void TestWaysRound(CCityMaker* pcMaker)
 		iRound += bMarked ? 0 : 1;
 		iFarther += (asRound.NumElements() > asShort.NumElements() + iIn * WAYS_LONGER) ? 1 : 0;
 		pcPaths->MarkTrouble(sMiddle, false);
+		iWrong += pcPaths->IsMarked(sMiddle) ? 1 : 0;
+		pcPaths->MarkTrouble(sMiddle, true);
+		pcPaths->UnmarkTroubles();
 		iWrong += (!pcPaths->IsMarked(sMiddle) && pcPaths->FindWay(&asRound, sFrom, sTo, 255) && (asRound.NumElements() == asShort.NumElements())) ? 0 : 1;
 
 		pcPaths->SetTrouble(sMiddle.x, sMiddle.y, WAYS_KNOWN_FOR);

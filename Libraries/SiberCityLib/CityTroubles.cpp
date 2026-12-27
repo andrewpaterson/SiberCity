@@ -47,13 +47,14 @@ void CCityTroubles::Kill(void) { masTroubles.Kill(); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// With nothing going on.  The paths have nothing marked yet.
+// With nothing going on, and nothing marked on the paths, whoever walked them before.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityTroubles::Make(CIndoorWays* pcWays, CFootPaths* pcPaths)
 {
 	mpcWays = pcWays;
 	mpcPaths = pcPaths;
+	mpcPaths->UnmarkTroubles();
 	masTroubles.ReInit();
 }
 
