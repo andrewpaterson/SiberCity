@@ -117,7 +117,8 @@ protected:
 	void			KeepLast(uint16 uiProp);
 	void			PutRows(uint16 uiProp, int32 iShare, bool bDesks);
 	void			PutRowCell(uint16 uiProp, int32 x, int32 y, uint8 uiTurn, bool bDesks);
-	bool			IsStretchFree(uint16 uiProp, SInt32Vec2 sFrom, uint8 uiTurn);
+	SInt32Vec2	GetRowCorner(uint16 uiProp, SInt32Vec2 sCell, uint8 uiTurn, bool bDesks, int32 iAlong);
+	bool			IsStretchFree(uint16 uiProp, SInt32Vec2 sFrom, uint8 uiTurn, bool bDesks);
 	uint8			GetRowTurn(SCityRoom* psRoom);
 
 	void			FindPlaces(uint16 uiProp, EFurnishing eHow);

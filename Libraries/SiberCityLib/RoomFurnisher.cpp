@@ -1813,7 +1813,7 @@ void CRoomFurnisher::PutRows(uint16 uiProp, int32 iShare, bool bDesks)
 			if ((iAlong % ROW_AISLE) == 0)
 			{
 				iOwed -= (iOwed >= 100) ? 100 : 0;
-				iOwed += IsStretchFree(uiProp, sCell, uiTurn) ? iFill : 0;
+				iOwed += IsStretchFree(uiProp, sCell, uiTurn, bDesks) ? iFill : 0;
 			}
 			if ((iOwed >= 100) && (iAlong % ROW_AISLE < ROW_STRETCH) && mcFloor.IsInRoom(sCell.x, sCell.y) && ((iShare == 100) || (mcRandom.Next(0, 99) >= ROW_GAP_CHANCE)))
 			{
@@ -1826,24 +1826,44 @@ void CRoomFurnisher::PutRows(uint16 uiProp, int32 iShare, bool bDesks)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far along a row it is from one to the next, and where the one that's iAlong a game cell of it goes: a desk is one fine
+// cell from the edge behind it, and anything else is in the middle.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetRowStep(uint16 uiProp) { return ((uiProp == PR_GameCabinet) || (uiProp == PR_SchoolDesk)) ? PATTERN_SIZE / 2 : PATTERN_SIZE; }
+
+
+SInt32Vec2 CRoomFurnisher::GetRowCorner(uint16 uiProp, SInt32Vec2 sCell, uint8 uiTurn, bool bDesks, int32 iAlong)
+{
+	SInt32Vec2	sSize;
+	int32		iStep;
+
+	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+	iStep = GetRowStep(uiProp);
+	if (!IsAlongX(uiTurn))
+	{
+		return SInt32Vec2(sCell.x * PATTERN_SIZE + iAlong + (iStep - sSize.x) / 2, sCell.y * PATTERN_SIZE + (bDesks ? 1 : (PATTERN_SIZE - sSize.y) / 2));
+	}
+	return SInt32Vec2(sCell.x * PATTERN_SIZE + (bDesks ? 1 : (PATTERN_SIZE - sSize.x) / 2), sCell.y * PATTERN_SIZE + iAlong + (iStep - sSize.y) / 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether there's room for one anywhere in a stretch of a row from sFrom.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFurnisher::IsStretchFree(uint16 uiProp, SInt32Vec2 sFrom, uint8 uiTurn)
+bool CRoomFurnisher::IsStretchFree(uint16 uiProp, SInt32Vec2 sFrom, uint8 uiTurn, bool bDesks)
 {
 	SInt32Vec2	sAlong;
 	SInt32Vec2	sCell;
-	SInt32Vec2	sSize;
-	SInt32Vec2	sCorner;
 	int32		i;
 
-	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
 	sAlong = GetSideAlong(uiTurn);
 	for (i = 0; i < ROW_STRETCH; i++)
 	{
 		sCell.Init(sFrom.x + sAlong.x * i, sFrom.y + sAlong.y * i);
-		sCorner.Init(sCell.x * PATTERN_SIZE + (PATTERN_SIZE - sSize.x) / 2, sCell.y * PATTERN_SIZE + (PATTERN_SIZE - sSize.y) / 2);
-		if (mcFloor.IsInRoom(sCell.x, sCell.y) && mcFloor.CanPut(uiProp, uiTurn, sCorner))
+		if (mcFloor.IsInRoom(sCell.x, sCell.y) && mcFloor.CanPut(uiProp, uiTurn, GetRowCorner(uiProp, sCell, uiTurn, bDesks, 0)))
 		{
 			return true;
 		}
@@ -1860,26 +1880,13 @@ bool CRoomFurnisher::IsStretchFree(uint16 uiProp, SInt32Vec2 sFrom, uint8 uiTurn
 void CRoomFurnisher::PutRowCell(uint16 uiProp, int32 x, int32 y, uint8 uiTurn, bool bDesks)
 {
 	SFurnishPlace	sPlace;
-	SInt32Vec2		sSize;
-	SInt32Vec2		sSpare;
-	int32			iStep;
 	int32			i;
 
-	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
-	iStep = ((uiProp == PR_GameCabinet) || (uiProp == PR_SchoolDesk)) ? PATTERN_SIZE / 2 : PATTERN_SIZE;
 	sPlace.uiTurn = uiTurn;
 	sPlace.iWorth = 0;
-	for (i = 0; i < PATTERN_SIZE; i += iStep)
+	for (i = 0; i < PATTERN_SIZE; i += GetRowStep(uiProp))
 	{
-		if (!IsAlongX(uiTurn))
-		{
-			sSpare.Init(i + (iStep - sSize.x) / 2, bDesks ? 1 : (PATTERN_SIZE - sSize.y) / 2);
-		}
-		else
-		{
-			sSpare.Init(bDesks ? 1 : (PATTERN_SIZE - sSize.x) / 2, i + (iStep - sSize.y) / 2);
-		}
-		sPlace.sCorner.Init(x * PATTERN_SIZE + sSpare.x, y * PATTERN_SIZE + sSpare.y);
+		sPlace.sCorner = GetRowCorner(uiProp, SInt32Vec2(x, y), uiTurn, bDesks, i);
 		if (TryPlace(uiProp, IsUsed(uiProp), &sPlace))
 		{
 			KeepLast(uiProp);
