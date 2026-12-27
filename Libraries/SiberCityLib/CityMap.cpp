@@ -161,6 +161,14 @@ static ARGB32 ScaleMapColour(const SMapColour* psColour, int32 iPercent)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Those after the uses' are of the layers.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsLayerMap(ECityMapColours eColours) { return eColours >= CMC_Traffic; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The highest of the lines that's there, over what it crosses.  The strips
 // have lanes and slip roads at their sides, which aren't the line, and the
 // canal's basin is outside its strip.
@@ -236,34 +244,50 @@ static bool IsInStation(CCityLayout* pcLayout, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What colour a game cell of the map is, before it's made brighter or darker, and which line it's of.  A station's the
-// railway's.
+// What colour a game cell of the map is, and how bright: the higher it's built the brighter, and half as bright where another
+// lot begins.  A station's the railway's.
 //
 //////////////////////////////////////////////////////////////////////////
-static const SMapColour* FindMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours, ELineKind* peLine)
+static const SMapColour* FindMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours, int32* piPercent)
 {
-	SLayoutLot*	psLot;
-	ECityGround	eGround;
+	SLayoutCell*	psCell;
+	SLayoutCell*	psWest;
+	SLayoutCell*	psNorth;
+	SLayoutLot*		psLot;
+	ELineKind		eLine;
 
+	*piPercent = 100;
 	if (IsInStation(pcLayout, x, y))
 	{
-		*peLine = LK_Railway;
 		return &gsStationColour;
 	}
-	*peLine = GetMapLine(pcLayout, x, y);
-	if (*peLine != LK_None)
+	eLine = GetMapLine(pcLayout, x, y);
+	if (eLine != LK_None)
 	{
-		return &gasLineColours[*peLine];
+		return &gasLineColours[eLine];
 	}
-	eGround = pcLayout->GetGround(x, y);
-	if (eGround != CG_Lot)
+	psCell = pcLayout->GetCell(x, y);
+	if (psCell->uiGround != CG_Lot)
 	{
-		return &gasGroundColours[eGround];
+		*piPercent = ((psCell->uiMarks & LAYOUT_CROSSING) != 0) ? 170 : 100;
+		return &gasGroundColours[psCell->uiGround];
 	}
 	psLot = pcLayout->GetLotAt(x, y);
 	if (psLot == NULL)
 	{
+		*piPercent = 60;
 		return &gasUseColours[LU_Vacant];
+	}
+
+	if (!IsLandmark(psLot->eUse))
+	{
+		*piPercent = (psLot->iStoreys > 5) ? 150 : 34 + psLot->iStoreys * 11;
+	}
+	psWest = pcLayout->GetCell(x - 1, y);
+	psNorth = pcLayout->GetCell(x, y - 1);
+	if (((psWest != NULL) && (psWest->uiLot != psCell->uiLot)) || ((psNorth != NULL) && (psNorth->uiLot != psCell->uiLot)))
+	{
+		*piPercent = *piPercent / 2;
 	}
 	if ((eColours == CMC_District) && (psLot->uiDistrict != CITY_NONE) && (psLot->eUse != LU_Yard) && !IsLandmark(psLot->eUse))
 	{
@@ -279,39 +303,10 @@ static const SMapColour* FindMapColour(CCityLayout* pcLayout, int32 x, int32 y, 
 //////////////////////////////////////////////////////////////////////////
 ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours)
 {
-	SLayoutCell*		psCell;
-	SLayoutCell*		psWest;
-	SLayoutCell*		psNorth;
-	SLayoutLot*			psLot;
 	const SMapColour*	psColour;
-	ELineKind			eLine;
 	int32				iPercent;
 
-	psColour = FindMapColour(pcLayout, x, y, eColours, &eLine);
-	if (eLine != LK_None)
-	{
-		return ScaleMapColour(psColour, 100);
-	}
-	psCell = pcLayout->GetCell(x, y);
-	if (psCell->uiGround != CG_Lot)
-	{
-		return ScaleMapColour(psColour, ((psCell->uiMarks & LAYOUT_CROSSING) != 0) ? 170 : 100);
-	}
-	if (psCell->uiLot == CITY_NONE)
-	{
-		return ScaleMapColour(psColour, 60);
-	}
-
-	psLot = pcLayout->GetLots()->Get(psCell->uiLot);
-	iPercent = 34 + psLot->iStoreys * 11;
-	iPercent = (psLot->iStoreys > 5) ? 150 : iPercent;
-	iPercent = IsLandmark(psLot->eUse) ? 100 : iPercent;
-	psWest = pcLayout->GetCell(x - 1, y);
-	psNorth = pcLayout->GetCell(x, y - 1);
-	if (((psWest != NULL) && (psWest->uiLot != psCell->uiLot)) || ((psNorth != NULL) && (psNorth->uiLot != psCell->uiLot)))
-	{
-		iPercent = iPercent / 2;
-	}
+	psColour = FindMapColour(pcLayout, x, y, eColours, &iPercent);
 	return ScaleMapColour(psColour, iPercent);
 }
 
@@ -323,9 +318,9 @@ ARGB32 GetCityMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours
 //////////////////////////////////////////////////////////////////////////
 ARGB32 GetCityMapKeyColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours)
 {
-	ELineKind	eLine;
+	int32	iPercent;
 
-	return ScaleMapColour(FindMapColour(pcLayout, x, y, eColours, &eLine), 100);
+	return ScaleMapColour(FindMapColour(pcLayout, x, y, eColours, &iPercent), 100);
 }
 
 
@@ -354,7 +349,7 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 	size	ui;
 	int32	i;
 
-	if (eColours >= CMC_Traffic)
+	if (IsLayerMap(eColours))
 	{
 		for (ui = 0; ui < NUM_ROWS(gasLayerKeys); ui++)
 		{
@@ -395,7 +390,7 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 //////////////////////////////////////////////////////////////////////////
 const char* GetCityMapNote(ECityMapColours eColours)
 {
-	return (eColours >= CMC_Traffic) ? "The brighter, the more of it.  Streets are darker." : "The brighter, the higher it's built, but for landmarks.";
+	return IsLayerMap(eColours) ? "The brighter, the more of it.  Streets are darker." : "The brighter, the higher it's built, but for landmarks.";
 }
 
 
@@ -406,7 +401,7 @@ const char* GetCityMapNote(ECityMapColours eColours)
 //////////////////////////////////////////////////////////////////////////
 uint32 GetCityMapChanges(ECityMapColours eColours, CCityLayers* pcLayers)
 {
-	return (eColours >= CMC_Traffic) ? pcLayers->GetChanges(gasLayerColours[eColours - CMC_Traffic].uiLayer) : 0;
+	return IsLayerMap(eColours) ? pcLayers->GetChanges(gasLayerColours[eColours - CMC_Traffic].uiLayer) : 0;
 }
 
 
@@ -432,21 +427,30 @@ static ARGB32 GetLayerColour(CCityLayout* pcLayout, CCityLayers* pcLayers, int32
 Ptr<CImage> DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 iScale, ELifetime eLifetime, CCityLayers* pcLayers)
 {
 	Ptr<CImage>		pImage;
-	ARGB32*			psPixels;
+	ARGB32*			psRow;
+	ARGB32			sColour;
 	int32			iWidth;
-	int32			iHeight;
 	int32			x;
 	int32			y;
+	int32			i;
 
 	iWidth = pcLayout->GetWidth() * iScale;
-	iHeight = pcLayout->GetDepth() * iScale;
-	pImage = MakeColourImage(eLifetime, iWidth, iHeight);
-	psPixels = (ARGB32*)pImage->GetData();
-	for (y = 0; y < iHeight; y++)
+	pImage = MakeColourImage(eLifetime, iWidth, pcLayout->GetDepth() * iScale);
+	for (y = 0; y < pcLayout->GetDepth(); y++)
 	{
-		for (x = 0; x < iWidth; x++)
+		//A row of its pixels, and then the same again below it for as many as the scale is.
+		psRow = (ARGB32*)pImage->GetData() + (size)y * iScale * iWidth;
+		for (x = 0; x < pcLayout->GetWidth(); x++)
 		{
-			psPixels[(size)y * iWidth + x] = (eColours >= CMC_Traffic) ? GetLayerColour(pcLayout, pcLayers, x / iScale, y / iScale, eColours) : GetCityMapColour(pcLayout, x / iScale, y / iScale, eColours);
+			sColour = IsLayerMap(eColours) ? GetLayerColour(pcLayout, pcLayers, x, y, eColours) : GetCityMapColour(pcLayout, x, y, eColours);
+			for (i = 0; i < iScale; i++)
+			{
+				psRow[x * iScale + i] = sColour;
+			}
+		}
+		for (i = 1; i < iScale; i++)
+		{
+			memcpy(psRow + (size)i * iWidth, psRow, iWidth * sizeof(ARGB32));
 		}
 	}
 	pImage->Changed();
