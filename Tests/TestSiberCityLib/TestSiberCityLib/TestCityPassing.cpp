@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityWalkers.h"
+#include "SiberCityLib/PersonDescription.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -509,7 +510,7 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 			iRunning = (pcWalkers->Get(psBlocked->uiWho)->bRunning != pcWalkers->Get(psBlocked->uiOther)->bRunning) ? 1 : 0;
 			iCalm += ((iRunning == 0) && ((pcPeople->GetMood(psBlocked->uiWho)->uiMood == CMO_None) || (pcPeople->GetMood(psBlocked->uiOther)->uiMood == CMO_None) || (pcPeople->GetMood(psBlocked->uiWho)->uiMood == CMO_FedUp))) ? 1 : 0;
 			szText.Init();
-			pcPeople->Describe(&szText, psBlocked->uiWho);
+			DescribePerson(&szText, pcPeople, psBlocked->uiWho);
 			iTold += (szText.Contains("angry with ") || szText.Contains("intimidated by ")) ? 1 : 0;
 			szText.Kill();
 		}

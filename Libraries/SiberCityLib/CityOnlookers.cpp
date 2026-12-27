@@ -507,24 +507,3 @@ void CCityBehaviour::TellPaths(void)
 		}
 	}
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Such as ", stopped to watch an argument".
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AppendOnlook(CChars* pszDest, uint16 uiWho)
-{
-	static const char*	aszTroubles[CTR_Num] = { "an argument", "a chase", "an arrest", "a fight" };
-	SOnlooker*			psLook;
-
-	psLook = GetOnlooker(uiWho);
-	if (!mcWalkers.IsWalking(uiWho) || (psLook->uiDoes == OL_Nothing) || ((psLook->uiDoes != OL_GoesRound) && !mcWalkers.IsStill(uiWho)))
-	{
-		return;
-	}
-	pszDest->Append((psLook->uiDoes == OL_GoesRound) ? ", going round " : ((psLook->uiDoes == OL_Watches) ? ", stopped to watch " : ", keeping away from "));
-	pszDest->Append(aszTroubles[psLook->uiKind]);
-}
-

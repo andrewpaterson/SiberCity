@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PersonClothes.h"
+#include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/PersonReport.h"
 #include "SiberCityLib/ShopTables.h"
 #include "StandardLib/Objects.h"
@@ -340,10 +341,10 @@ static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 		szText.Init();
 		szPlain.Init();
 		asLinks.Init();
-		pcPeople->Describe(&szPlain, uiWho);
+		DescribePerson(&szPlain, pcPeople, uiWho);
 		szPlain.Append("\n");
 		AppendPersonReport(&szPlain, pcPeople, uiWho);
-		pcPeople->Describe(&szText, uiWho, &asLinks);
+		DescribePerson(&szText, pcPeople, uiWho, &asLinks);
 		AssertInt(uiWho, asLinks.Get(0)->uiWho);
 		iNamed = -(int32)asLinks.NumElements();
 		szText.Append("\n");
@@ -364,7 +365,7 @@ static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 			{
 				szPlain.Kill();
 				szPlain.Init();
-				pcPeople->AppendName(&szPlain, psLink->uiWho);
+				AppendPersonName(&szPlain, pcPeople, psLink->uiWho);
 				iWrong += szPlain.Equals(szName.Text()) ? 0 : 1;
 				iWrong += GetReportLinkPlace(pcPeople, psLink).Is(pcPeople->GetPlace(psLink->uiWho)) ? 0 : 1;
 			}
@@ -534,7 +535,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho += 50)
 	{
 		szText.Init();
-		pcPeople->Describe(&szText, uiWho);
+		DescribePerson(&szText, pcPeople, uiWho);
 		AssertTrue(szText.Length() > 12);
 		szText.Kill();
 		szText.Init();

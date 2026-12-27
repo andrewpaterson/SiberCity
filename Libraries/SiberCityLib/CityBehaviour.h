@@ -344,12 +344,18 @@ public:
 	uint16				FindWitness(uint16 uiWho, uint16 uiAgainst) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
 
+	uint32				GetTicks(void);
+	uint16				GetTaskOf(uint16 uiWho);
+	bool				IsGoing(uint16 uiWho);
+	bool				IsHurried(uint16 uiWho);
+	bool				IsNearlyFedUp(uint16 uiWho);
+	bool				IsQueuing(uint16 uiWho);
+	bool				IsVisitTask(uint16 uiTask);
+	bool				IsWith(uint16 uiWho, uint16 uiOther);
+
 	size				NumOut(void);
 	size				NumAtPosts(void);
 	size				NumAsleep(void);
-	void				AppendName(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
-	void				Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
-	void				AppendWhatFor(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 
 protected:
 	void				InitUnsaved(void);
@@ -358,7 +364,6 @@ protected:
 	SHomeArea*			GetArea(size uiArea);
 	SCityLot*			GetLot(size uiLot);
 	uint16				GetRoomAt(SPlace sPlace);
-	uint16				GetTaskOf(uint16 uiWho);
 	void				AddDwellings(void);
 	void				SetRents(void);
 	bool				IsInStreet(uint16 uiWho);
@@ -393,9 +398,7 @@ protected:
 
 	void				Follow(uint16 uiWho);
 	SPlace				FindStanding(uint16 uiWho);
-	bool				IsQueuing(uint16 uiWho);
 	SPlace				FindInQueue(uint16 uiWho);
-	bool				IsGoing(uint16 uiWho);
 	void				LearnWay(uint16 uiWho);
 	void				GivePost(uint16 uiWho, uint16 uiPost) override;
 	uint16				FindPost(uint16 uiWho) override;
@@ -422,7 +425,6 @@ protected:
 	uint8				FindRoadFrom(uint16 uiWho);
 	uint8				FindCutsFrom(uint16 uiWho);
 	bool				IsKeptOffRoad(uint16 uiWho);
-	bool				IsHurried(uint16 uiWho);
 	void				PassMoods(void);
 	void				MeetBlocked(uint16 uiWho, uint16 uiOther);
 	uint8				FindAnger(uint16 uiWho, uint16 uiOther);
@@ -437,7 +439,6 @@ protected:
 	void				PassJam(uint16 uiWho);
 	bool				IsPastJam(uint16 uiWho, SPlace sPlace);
 	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
-	bool				AppendMood(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks);
 	uint8				GetArguingPose(uint16 uiWho);
 	void				PassHeld(void);
 	void				PassTogether(void);
@@ -459,8 +460,6 @@ protected:
 	uint8				FindShuns(uint16 uiWho);
 	void				TellPaths(void);
 	bool				IsDark(void);
-	void				AppendOnlook(CChars* pszDest, uint16 uiWho);
-	void				AppendRoadside(CChars* pszDest, uint16 uiWho);
 	void				PassTalks(void);
 	uint16				GetLiked(uint16 uiWho, uint8 uiTie, int8 iBackLeast);
 	void				AskAlong(uint16 uiWho);
@@ -486,7 +485,6 @@ protected:
 	uint32				FindStreetMachine(uint16 uiWho);
 	bool				HasFoodAtHome(uint16 uiWho);
 	void				FindSupper(uint16 uiWho, SWant* psWant);
-	bool				IsVisitTask(uint16 uiTask);
 	int32				GetTalkative(uint16 uiWho);
 	bool				CanStopToTalk(uint16 uiWho);
 	uint32				GetPairHash(uint16 uiWho, uint16 uiOther, uint32 uiSalt);
@@ -499,7 +497,6 @@ protected:
 	void				StayFor(uint16 uiWho, uint16 uiGuest);
 	void				FindSeatByThem(uint16 uiWho, SStepAt* psAt);
 	void				EndTalk(uint16 uiWho);
-	bool				IsWith(uint16 uiWho, uint16 uiOther);
 	bool				IsEitherWith(uint16 uiWho, uint16 uiOther);
 	bool				ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void				FaceSide(SInt32Vec3 sFrom, SInt32Vec3 sTo, uint8* puiFacing);
@@ -510,7 +507,6 @@ protected:
 	bool				IsWithoutCustomers(uint16 uiWho);
 	bool				IsOnGuard(uint16 uiWho);
 	bool				IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose);
-	bool				IsNearlyFedUp(uint16 uiWho);
 	uint16				GetMinutesAt(uint16 uiWho);
 	bool				IsLeaner(uint16 uiWho);
 	bool				IsSmokingNow(uint16 uiWho, uint32 uiStood);
@@ -521,7 +517,6 @@ protected:
 	void				ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
 	void				ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void				ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bAtSpot, uint8* puiPose, SPersonShown* psDest);
-	void				AppendWaiting(CChars* pszDest, uint16 uiWho);
 	bool				IsHandHeld(uint16 uiWho, SInt32Vec3* psFrom);
 	void				ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest);
 	bool				IsFreeToJoin(uint16 uiWho);

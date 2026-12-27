@@ -24,11 +24,11 @@
 //////////////////////////////////////////////////////////////////////////
 #include <string.h>
 #include "StandardLib/Objects.h"
-#include "SiberCityLib/CityTally.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CityTally.h"
 #include "SiberCityLib/HomeTables.h"
 #include "SiberCityLib/Props.h"
 #include "SupportLib/ImageChannel.h"

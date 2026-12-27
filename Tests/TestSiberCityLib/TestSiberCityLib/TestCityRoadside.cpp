@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/CityWalkers.h"
+#include "SiberCityLib/PersonDescription.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -440,7 +441,7 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 			if (pcWalkers->GetRoadside(uiWho) == RO_Out)
 			{
 				szText.Init();
-				pcPeople->Describe(&szText, uiWho, NULL);
+				DescribePerson(&szText, pcPeople, uiWho, NULL);
 				iUntold += (szText.Contains("walking in the road") || (pcPeople->GetMood(uiWho)->uiMood != CMO_None)) ? 0 : 1;
 				szText.Kill();
 			}

@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "CityMaker.h"
 #include "HomeTables.h"
-#include "LinePlanner.h"
 
 
 #define COWED_FEAR			30		//What it takes off how safe someone feels that they've just been intimidated.

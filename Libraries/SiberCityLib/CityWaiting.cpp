@@ -411,37 +411,3 @@ void CCityBehaviour::ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bA
 		ShowHabit(uiWho, uiStood, CS_Max, puiPose, psDest);
 	}
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Such as ", waiting for the lift, and running out of patience".
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AppendWaiting(CChars* pszDest, uint16 uiWho)
-{
-	const char*	szFor;
-
-	szFor = NULL;
-	if (mcWalkers.IsWalking(uiWho) && mcWalkers.IsSeen(uiWho) && !mcWalkers.IsStill(uiWho) && (mcWalkers.Get(uiWho)->uiStood >= HABIT_AFTER))
-	{
-		if (mcWalkers.IsAtStop(uiWho))
-		{
-			szFor = mcWalkers.IsAtPlatform(uiWho) ? ", waiting for a train" : ", waiting for a bus";
-		}
-		else
-		{
-			szFor = mcWalkers.IsByLift(uiWho) ? ", waiting for the lift" : (mcWalkers.IsHeldUp(uiWho) ? ", waiting behind others" : NULL);
-		}
-	}
-	else if (!mcWalkers.IsWalking(uiWho) && IsQueuing(uiWho))
-	{
-		szFor = ", waiting their turn";
-	}
-	if (szFor != NULL)
-	{
-		pszDest->Append(szFor);
-		pszDest->Append(IsNearlyFedUp(uiWho) ? ", and running out of patience" : "");
-	}
-}
-

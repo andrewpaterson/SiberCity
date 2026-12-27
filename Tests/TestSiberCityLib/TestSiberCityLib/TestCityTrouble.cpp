@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CitySights.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/PersonReport.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -254,7 +255,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		AssertInt(PO_Lying, sShown.ePose);
 		AssertInt(pcHomes->GetSpot(uiSpot)->sBody.x, sShown.sPlace.x);
 		szText.Init();
-		pcPeople->Describe(&szText, uiHeld);
+		DescribePerson(&szText, pcPeople, uiHeld);
 		AssertTrue(szText.Contains("held by the police"));
 		AssertTrue(szText.Contains(", for robbing ") || szText.Contains(", for hitting "));
 		szText.Kill();

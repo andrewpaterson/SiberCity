@@ -25,7 +25,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "CityBehaviour.h"
 #include "HomeTables.h"
-#include "PeopleNames.h"
 #include "PersonClothes.h"
 #include "ShopTables.h"
 
@@ -323,6 +322,7 @@ uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
 SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return &masNow.Get(uiWho)->sMood; }
 SCityJam* CCityBehaviour::GetJam(uint16 uiWho) { return &masNow.Get(uiWho)->sJam; }
 SCompany* CCityBehaviour::GetCompany(uint16 uiWho) { return &masNow.Get(uiWho)->sCompany; }
+uint32 CCityBehaviour::GetTicks(void) { return muiTicks; }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
 uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(uiPost); }
 
@@ -2782,128 +2782,4 @@ size CCityBehaviour::NumAsleep(void)
 		uiNum += IsAsleep(uiWho) ? 1 : 0;
 	}
 	return uiNum;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A family has one name, and flatmates each have their own.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AppendName(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
-{
-	SCreatureTie*	psTie;
-	uint16			uiFirst;
-	size			uiStart;
-
-	uiStart = pszDest->Length();
-	uiFirst = GetHouseholdOf(uiWho)->uiFirst;
-	psTie = mpTies->Find(uiWho, uiFirst);
-	uiFirst = ((psTie != NULL) && ((psTie->uiKind == CTI_Family) || (psTie->uiKind == CTI_Partner))) ? uiFirst : uiWho;
-	pszDest->Append(GetGivenName(HashMix32(muiSeed * 131 + uiWho)))->Append(" ")->Append(GetFamilyName(HashMix32(muiSeed * 137 + uiFirst)));
-	AddReportLink(pasLinks, pszDest, uiStart, RL_Person, uiWho);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What the police want or hold them for.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::AppendWhatFor(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
-{
-	SCase*	psCase;
-	uint8	ui;
-
-	for (ui = 0; ui < NumCases(); ui++)
-	{
-		psCase = GetCase(ui);
-		if ((psCase->uiWho == uiWho) && (psCase->uiState >= CS_Sent) && (psCase->uiAgainst != BEHAVIOUR_NONE))
-		{
-			pszDest->Append((psCase->uiKind == CK_Theft) ? ", for robbing " : ", for hitting ");
-			AppendName(pszDest, psCase->uiAgainst, pasLinks);
-			return;
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Such as "Mira Okafor, 34: watching television, bored".
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
-{
-	static const char*	aszNeeds[CN_Num] = { "hungry", "tired", "needing the toilet", "wanting a wash", "lonely", "bored", "frightened" };
-	SWant*				psWant;
-	SDoing*				psDoing;
-
-	AppendName(pszDest, uiWho, pasLinks);
-	pszDest->Append(", ")->Append((int)(GetCreature(uiWho)->uiBorn / 365))->Append(": ");
-	if (AppendMood(pszDest, uiWho, pasLinks))
-	{
-		return;
-	}
-	if (mpSteps->IsFree(uiWho))
-	{
-		pszDest->Append((GetCreature(uiWho)->uiAge != CAG_Baby) ? "doing nothing" : (IsAsleep(uiWho) ? "asleep" : "awake"));
-		return;
-	}
-	psDoing = mpSteps->Get(uiWho);
-	psWant = &psDoing->sWant;
-	if (IsArrestTask(psWant->uiTask) && (psDoing->uiStep > 0) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
-	{
-		pszDest->Append("taking ");
-		AppendName(pszDest, psWant->sReason.uiWho, pasLinks);
-		pszDest->Append(" to the cells");
-		AppendWhatFor(pszDest, psWant->sReason.uiWho, pasLinks);
-		return;
-	}
-	pszDest->Append(GetTask(psWant->uiTask)->szName);
-	pszDest->Append((IsGoing(uiWho) && mcWalkers.IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
-	AppendWaiting(pszDest, uiWho);
-	AppendOnlook(pszDest, uiWho);
-	AppendRoadside(pszDest, uiWho);
-	if (IsTalking(uiWho) && !IsWith(uiWho, GetTalk(uiWho)->uiWith))
-	{
-		pszDest->Append(", talking to ");
-		AppendName(pszDest, GetTalk(uiWho)->uiWith, pasLinks);
-	}
-	switch (psWant->sReason.uiLevel)
-	{
-	case BL_Reaction:
-		pszDest->Append((psWant->uiTask == CTA_Leave) ? ", avoiding " : ((psWant->uiTask == PTA_BeHeld) ? ", taken in by " : ": "));
-		break;
-	case BL_Need:
-		if (psWant->sReason.uiWhat < CN_Num)
-		{
-			pszDest->Append(", ")->Append(aszNeeds[psWant->sReason.uiWhat]);
-		}
-		return;
-	case BL_Duty:
-		if (psWant->sReason.uiWhat < PDU_Chore + PCH_Num)
-		{
-			pszDest->Append(", because ")->Append(gaszPersonDuties[psWant->sReason.uiWhat]);
-			if ((psWant->uiTask == PTA_Steal) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
-			{
-				pszDest->Append(": ");
-				AppendName(pszDest, psWant->sReason.uiWho, pasLinks);
-			}
-		}
-		return;
-	case BL_Tie:
-		pszDest->Append(((psWant->uiTask == PTA_SeeToBed) || IsVisitTask(psWant->uiTask)) ? ": " : (((GetInvite(uiWho)->uiTask == psWant->uiTask) || (psWant->uiTask == PTA_PlayWith)) ? ", with " : ", for "));
-		break;
-	default:
-		return;
-	}
-	if (psWant->sReason.uiWho != BEHAVIOUR_NONE)
-	{
-		AppendName(pszDest, psWant->sReason.uiWho, pasLinks);
-	}
-	if ((psWant->uiTask == PTA_BeHeld) || IsArrestTask(psWant->uiTask))
-	{
-		AppendWhatFor(pszDest, (psWant->uiTask == PTA_BeHeld) ? uiWho : psWant->sReason.uiWho, pasLinks);
-	}
 }

@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityPlaces.h"
 #include "HomeTables.h"
+#include "PersonDescription.h"
 #include "PersonReport.h"
 
 
@@ -123,7 +124,7 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 				continue;
 			}
 			AppendListed(pszDest, "", i, (iNamed < iOthers) ? iNamed + 1 : iNamed);
-			pcPeople->AppendName(pszDest, uiOther, pasLinks);
+			AppendPersonName(pszDest, pcPeople, uiOther, pasLinks);
 			psTie = pcPeople->GetTies()->Find(uiWho, uiOther);
 			if (psTie != NULL)
 			{

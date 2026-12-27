@@ -32,6 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CityReport.h"
 #include "SiberCityLib/LevelGauge.h"
+#include "SiberCityLib/PersonDescription.h"
 #include "SiberCityLib/PersonReport.h"
 #include "SiberCityLib/ProgramOptions.h"
 #include "StandardLib/ClassDefines.h"
@@ -837,7 +838,7 @@ void CCityWindow::ShowStatus(void)
 	if (muiFollowed != BEHAVIOUR_NONE)
 	{
 		szStatus.Append("following ");
-		pcPeople->AppendName(&szStatus, muiFollowed);
+		AppendPersonName(&szStatus, pcPeople, muiFollowed);
 		szStatus.Append("   ");
 	}
 	if (mszSight.Empty())  //There isn't room for both.
@@ -1245,7 +1246,7 @@ void CCityWindow::ShowPerson(void)
 	{
 		pcPeople = mpSimulation->GetBehaviour();
 		szPerson.Init();
-		pcPeople->Describe(&szPerson, muiChosen, &asLinks);
+		DescribePerson(&szPerson, pcPeople, muiChosen, &asLinks);
 		szPerson.Append((muiChosen == muiFollowed) ? "   (followed)\n" : "\n");
 		AppendPersonReport(&szPerson, pcPeople, muiChosen, &asLinks);
 		mpPerson->ShowReport(szPerson.Text(), &asLinks);
