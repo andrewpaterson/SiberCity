@@ -38,6 +38,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GLOW_BESIDE			250		//Pixels: a sign further than this from the area doesn't light any of it.
 #define GLOW_OWN			420		//How much of its own colour what's lit shows, and
 #define GLOW_OVER			44		//how much of the light's, of 256.
+#define GLOW_PARTS			8		//What's lit is measured in: so many to a fine cell, which is
+#define GLOW_CELL_WIDTH		(CELL_HALF_WIDTH / PATTERN_SIZE)	//as many pixels across as this and half as many down,
+#define GLOW_GROUND			12		//and in those parts, how far from the ground the wet of it is still seen.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -234,98 +237,104 @@ void CAreaGlow::Make(CAreaDepths* pcDepths)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where a pixel shows something is known from where it is and how near it
-// is, so how far that is from the sign is too.  It's worked out in eighths
-// of a fine cell.  A sign's own picture is where it was put from, its
-// bottom's middle being iGround over the ground.
+// How brightly a sign lights what a pixel shows, that's iNear from it along x + y in GLOW_PARTS, and so whatever's seen of
+// the sign in the ground there.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaGlow::GetLightAt(SGlowReach* psReach, int32 iNear, int32 x, int32 y)
+{
+	SSignLight*	psSign;
+	int32		iAside;		//Along x - y from the sign, and
+	int32		iHigh;		//up.
+	int32		iFar;
+	int32		iFade;
+	int32		iLight;
+
+	psSign = psReach->psSign;
+	iAside = (x - psReach->sMiddle.x) * GLOW_PARTS / GLOW_CELL_WIDTH;
+	iHigh = (iNear * GLOW_CELL_WIDTH / 2 - (y - psReach->sMiddle.y) * GLOW_PARTS) / FINE_HEIGHT;
+	if (((psSign->uiTurn == CS_North) ? (iNear - iAside) : (iNear + iAside)) / 2 < -SIGN_BEHIND * GLOW_PARTS)
+	{
+		return 0;
+	}
+
+	//Most of what's on the screen near a sign isn't near it, so that's found out first.
+	iLight = 0;
+	iFar = (iNear * iNear + iAside * iAside) / 2 + iHigh * iHigh;
+	if (iFar < psReach->iSquare)
+	{
+		iFade = (psReach->iSquare - iFar) / ((psReach->iSquare >> 8) + 1);
+		iLight = (iFade * iFade >> 8) * psSign->iMost >> 8;
+	}
+	if (psReach->bGround && (abs(iHigh - psReach->iGround) < GLOW_GROUND))
+	{
+		iLight += GetReflection(psSign, abs(x - psReach->sMiddle.x), abs(y - psReach->sMiddle.y - psReach->iMirror), y);
+	}
+	return iLight;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a pixel shows something is known from where it is and how near it is, so how far that is from the sign is too.  A
+// sign's own picture is where it was put from, its bottom's middle being iGround over the ground, and is as bright as it's
+// painted.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaGlow::Shed(SAreaLight* psLight, CAreaDepths* pcDepths)
 {
 	SSignLight*	psSign;
-	SInt32Vec2	sMiddle;
+	SGlowReach	sReach;
 	SInt32Vec2	sSize;
 	SInt32Vec2	sOwn;			//Of its own picture.
 	uint8*		puiLight;
 	int32*		piDepths;
-	int32		iMiddleDepth;
-	int32		iReach;			//In eighths.
-	int32		iReachSquare;
+	int32		iReach;
 	int32		iNearest;		//The most along x + y that anything lit is, on the ground that shines as well.
-	int32		iWide;
+	int32		iWide;			//Pixels.
 	int32		iUp;
 	int32		iAcross;
 	int32		iFrom;
 	int32		iTo;
-	int32		iMirror;		//How far down the screen from the sign what's seen of it in the ground is.
-	int32		iGround;		//The ground from the sign's middle, in eighths: below 0.
-	int32		iDepth;
-	int32		iNear;			//Along x + y, and
-	int32		iAside;			//along x - y, from the sign, and
-	int32		iHigh;			//up.
-	int32		iFar;
+	int32		iNear;
 	int32		iLight;
-	int32		iFade;
 	int32		i;
 	int32		x;
 	int32		y;
 
 	psSign = GetSign(psLight->uiPicture);
-	sMiddle.Init(psLight->sPlace.x + psSign->sMiddle.x, psLight->sPlace.y + psSign->sMiddle.y);
-	iMiddleDepth = psLight->iDepth + psSign->iDepth;
+	iReach = psSign->iReach * GLOW_PARTS;
+	sReach.psSign = psSign;
+	sReach.sMiddle.Init(psLight->sPlace.x + psSign->sMiddle.x, psLight->sPlace.y + psSign->sMiddle.y);
+	sReach.iSquare = iReach * iReach;
+	sReach.bGround = psLight->iGround > 0;
+	sReach.iGround = -(psLight->iGround * GLOW_PARTS + psSign->sHalf.y * GLOW_PARTS / FINE_HEIGHT);
+	sReach.iMirror = -sReach.iGround * FINE_HEIGHT * 2 / GLOW_PARTS;
+	iNearest = Greater(iReach * 3 / 2, (abs(sReach.iGround) + GLOW_GROUND) * FINE_HEIGHT + (sReach.iMirror + psSign->sHalf.y + REFLECTION_MORE) * GLOW_PARTS);
 	sSize = mpcStore->GetSize(psLight->uiPicture);
-	iReach = psSign->iReach * 8;
-	iReachSquare = iReach * iReach;
 	iWide = psSign->iReach * 7;
 	iUp = psSign->iReach * 8;
-	iGround = -(psLight->iGround * 8 + psSign->sHalf.y * 8 / FINE_HEIGHT);
-	iMirror = -iGround * FINE_HEIGHT * 2 / 8;
-	iNearest = Greater(iReach * 3 / 2, (abs(iGround) + 12) * FINE_HEIGHT + (iMirror + psSign->sHalf.y + REFLECTION_MORE) * 8);
-	for (y = Greater(0, sMiddle.y - iUp); y < Lesser(miHeight, sMiddle.y + Greater(iUp, iMirror + psSign->sHalf.y + 8)); y++)
+	for (y = Greater(0, sReach.sMiddle.y - iUp); y < Lesser(miHeight, sReach.sMiddle.y + Greater(iUp, sReach.iMirror + psSign->sHalf.y + 8)); y++)
 	{
 		//However near what's there is, it's further off than this lets it be outside a circle on the screen.
-		iAcross = iReachSquare - (y - sMiddle.y) * (y - sMiddle.y) * 5 / 4;
+		iAcross = sReach.iSquare - (y - sReach.sMiddle.y) * (y - sReach.sMiddle.y) * 5 / 4;
 		iAcross = (iAcross > 0) ? (int32)sqrtf((float)iAcross * 4 / 5) + 3 : 0;
-		iAcross = Lesser(iWide, (abs(y - sMiddle.y - iMirror) < psSign->sHalf.y + REFLECTION_MORE) ? Greater(iAcross, psSign->sHalf.x + 5) : iAcross);
-		iFrom = Greater(0, sMiddle.x - iAcross);
-		iTo = Lesser(miWidth, sMiddle.x + iAcross);
+		iAcross = Lesser(iWide, (abs(y - sReach.sMiddle.y - sReach.iMirror) < psSign->sHalf.y + REFLECTION_MORE) ? Greater(iAcross, psSign->sHalf.x + 5) : iAcross);
+		iFrom = Greater(0, sReach.sMiddle.x - iAcross);
+		iTo = Lesser(miWidth, sReach.sMiddle.x + iAcross);
 		puiLight = mauiLight.GetData() + ((size)y * miWidth + iFrom) * 3;
 		piDepths = pcDepths->GetRow(y);
 		for (x = iFrom; x < iTo; x++, puiLight += 3)
 		{
-			iDepth = piDepths[x];
-			if (iDepth < 0)
+			iNear = (piDepths[x] - psLight->iDepth - psSign->iDepth) / (DEPTH_UNITS / GLOW_PARTS);
+			if ((piDepths[x] < 0) || (abs(iNear) > iNearest))
 			{
 				continue;
 			}
-			iNear = (iDepth - iMiddleDepth) / (DEPTH_UNITS / 8);
-			if (abs(iNear) > iNearest)
-			{
-				continue;
-			}
-			iAside = (x - sMiddle.x) * 8 / 5;
-			iHigh = (iNear * 5 / 2 - (y - sMiddle.y) * 8) / FINE_HEIGHT;
-			if (((psSign->uiTurn == CS_North) ? (iNear - iAside) : (iNear + iAside)) / 2 < -SIGN_BEHIND * 8)
-			{
-				continue;
-			}
-
-			//Most of what's on the screen near a sign isn't near it, so that's found out first.
-			iLight = 0;
-			iFar = (iNear * iNear + iAside * iAside) / 2 + iHigh * iHigh;
-			if (iFar < iReachSquare)
-			{
-				iFade = (iReachSquare - iFar) / ((iReachSquare >> 8) + 1);
-				iLight = (iFade * iFade >> 8) * psSign->iMost >> 8;
-			}
-			if ((psLight->iGround > 0) && (abs(iHigh - iGround) < 12))
-			{
-				iLight += GetReflection(psSign, abs(x - sMiddle.x), abs(y - sMiddle.y - iMirror), y);
-			}
+			iLight = GetLightAt(&sReach, iNear, x, y);
 			sOwn.Init(x - psLight->sPlace.x, y - psLight->sPlace.y);
 			if ((iLight > 0) && ((sOwn.x < 0) || (sOwn.y < 0) || (sOwn.x >= sSize.x) || (sOwn.y >= sSize.y) || !pcDepths->IsSeen(psLight->uiPicture, psLight->sPlace.x, psLight->sPlace.y, psLight->iDepth, sOwn.x, sOwn.y)))
 			{
-				//Its own picture is as bright as it's painted.
 				for (i = 0; i < 3; i++)
 				{
 					puiLight[i] = (uint8)Lesser(255, puiLight[i] + (psSign->aiColour[i] * iLight >> 8));

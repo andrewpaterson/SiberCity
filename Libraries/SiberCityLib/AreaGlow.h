@@ -49,6 +49,18 @@ struct SAreaLight
 };
 
 
+//Where a sign in an area lights things.  How far things are from it is in GLOW_PARTS of a fine cell.
+struct SGlowReach
+{
+	SSignLight*	psSign;
+	SInt32Vec2	sMiddle;		//On the area.
+	int32		iSquare;		//How far it reaches, squared.
+	bool		bGround;		//It's over ground that it's seen in,
+	int32		iGround;		//which is this far up from its middle: less than 0.
+	int32		iMirror;		//How far down the screen from the sign what's seen of it in the ground is.
+};
+
+
 //The light that the signs in an area shed on what's near them: the wall they hang on, whoever goes by, and the wet ground
 //in front, which they're seen in upside down.  It isn't part of any picture, so a wall's is the same wherever it is.
 class CAreaGlow
@@ -76,6 +88,7 @@ public:
 protected:
 	SSignLight*		GetSign(size uiPicture);
 	void			LookAt(SSignLight* psSign, size uiPicture);
+	int32			GetLightAt(SGlowReach* psReach, int32 iNear, int32 x, int32 y);
 	void			Shed(SAreaLight* psLight, CAreaDepths* pcDepths);
 	int32			GetReflection(SSignLight* psSign, int32 iAside, int32 iDown, int32 y);
 };
