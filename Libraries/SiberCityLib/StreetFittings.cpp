@@ -156,23 +156,9 @@ void CStreetFittings::Kill(void)
 const SStreetFitting* PickStreetFitting(const SStreetFitting* pasFittings, size uiFittings, ECityDistrict eDistrict, int32 iChance)
 {
 	size	ui;
-	int32	iAll;
 
-	iAll = 0;
-	for (ui = 0; ui < uiFittings; ui++)
-	{
-		iAll += pasFittings[ui].aiWeights[eDistrict];
-	}
-	if (iAll == 0)
-	{
-		return NULL;
-	}
-	iChance %= iAll;
-	for (ui = 0; iChance >= pasFittings[ui].aiWeights[eDistrict]; ui++)
-	{
-		iChance -= pasFittings[ui].aiWeights[eDistrict];
-	}
-	return &pasFittings[ui];
+	ui = PickWeighted(&pasFittings->aiWeights[eDistrict], sizeof(SStreetFitting), uiFittings, iChance);
+	return (ui < uiFittings) ? &pasFittings[ui] : NULL;
 }
 
 

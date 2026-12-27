@@ -151,6 +151,7 @@ protected:
 
 
 int32		GetChance(int32 x, int32 y, int32 iWhat);
+size		PickWeighted(const int32* piWeight, size uiStride, size uiCount, int32 iChance);
 ECitySide	GetOppositeSide(ECitySide eSide);
 void		MoveSideIn(CInt32Rect* pcRect, ECitySide eSide, int32 iCells);
 

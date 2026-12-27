@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "BaseLib/PointerRemapper.h"
 #include "BuildingBuilder.h"
 #include "OpenGround.h"
 #include "LineBuilder.h"
@@ -81,6 +82,41 @@ int32 GetChance(int32 x, int32 y, int32 iWhat)
 	ui *= 0x297a2d39u;
 	ui ^= ui >> 15;
 	return (int32)(ui % 100);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of uiCount weights iChance falls to, each uiStride bytes after the
+// one before it, so that they may be a field of a table's rows.  iChance may
+// be anything from 0 up.  uiCount if they're all 0.
+//
+//////////////////////////////////////////////////////////////////////////
+size PickWeighted(const int32* piWeight, size uiStride, size uiCount, int32 iChance)
+{
+	const int32*	pi;
+	size			ui;
+	int32			iAll;
+
+	iAll = 0;
+	pi = piWeight;
+	for (ui = 0; ui < uiCount; ui++)
+	{
+		iAll += *pi;
+		pi = (const int32*)RemapSinglePointer(pi, uiStride);
+	}
+	if (iAll == 0)
+	{
+		return uiCount;
+	}
+	iChance %= iAll;
+	pi = piWeight;
+	for (ui = 0; iChance >= *pi; ui++)
+	{
+		iChance -= *pi;
+		pi = (const int32*)RemapSinglePointer(pi, uiStride);
+	}
+	return ui;
 }
 
 

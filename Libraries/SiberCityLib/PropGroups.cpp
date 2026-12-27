@@ -275,25 +275,9 @@ size GetGroundGroups(const SPropGroup** ppasGroups)
 const SPropGroup* PickGroup(const SPropGroup* pasGroups, size uiGroups, int32 iWhere, int32 iChance)
 {
 	size	ui;
-	int32	iAll;
 
-	iAll = 0;
-	for (ui = 0; ui < uiGroups; ui++)
-	{
-		iAll += pasGroups[ui].aiWeights[iWhere];
-	}
-	if (iAll == 0)
-	{
-		return NULL;
-	}
-	iChance %= iAll;
-	ui = 0;
-	while (iChance >= pasGroups[ui].aiWeights[iWhere])
-	{
-		iChance -= pasGroups[ui].aiWeights[iWhere];
-		ui++;
-	}
-	return &pasGroups[ui];
+	ui = PickWeighted(&pasGroups->aiWeights[iWhere], sizeof(SPropGroup), uiGroups, iChance);
+	return (ui < uiGroups) ? &pasGroups[ui] : NULL;
 }
 
 
