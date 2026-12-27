@@ -107,13 +107,16 @@ void COpenGround::Plan(void)
 	int32		x;
 	int32		y;
 
-	for (y = 0; (mpcGround != NULL) && (y < mpcLayout->GetDepth()); y++)
+	if (mpcGround != NULL)
 	{
-		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		for (y = 0; y < mpcLayout->GetDepth(); y++)
 		{
-			if (CanBank(x, y))
+			for (x = 0; x < mpcLayout->GetWidth(); x++)
 			{
-				PlanBank(x, y);
+				if (CanBank(x, y))
+				{
+					PlanBank(x, y);
+				}
 			}
 		}
 	}
@@ -640,7 +643,11 @@ void COpenGround::PlanGarden(size uiLot)
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
 		{
 			iChance = GetChance(x, y, CH_Garden);
-			if (((iChance >= iTrees) || !PutTwoByTwo(x, y, OT_Tree)) && (iChance >= 100 - iShrubs) && IsFree(x, y))
+			if (iChance < iTrees)
+			{
+				PutTwoByTwo(x, y, OT_Tree);
+			}
+			else if ((iChance >= 100 - iShrubs) && IsFree(x, y))
 			{
 				GetCell(x, y)->uiThing = (iChance == 99) ? (uint8)OT_Sapling : (uint8)OT_Shrub;
 			}

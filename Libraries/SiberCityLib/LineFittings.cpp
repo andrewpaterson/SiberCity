@@ -79,6 +79,7 @@ void CLineFittings::FitAll(void)
 {
 	SLayoutLot*		psLot;
 	SLayoutBlock*	psBlock;
+	SLayoutLine*	psLine;
 	size			ui;
 
 	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
@@ -100,9 +101,17 @@ void CLineFittings::FitAll(void)
 	PutQuayThings();
 	for (ui = 0; ui < mpcLayout->GetLines()->NumElements(); ui++)
 	{
-		FitRailway(mpcLayout->GetLines()->Get(ui));
-		FitMotorway(mpcLayout->GetLines()->Get(ui));
-		LightCrossings(mpcLayout->GetLines()->Get(ui));
+		psLine = mpcLayout->GetLines()->Get(ui);
+		if (psLine->eKind == LK_Railway)
+		{
+			FitRailway(psLine);
+			LightCrossings(psLine);
+		}
+		else if (psLine->eKind == LK_Motorway)
+		{
+			FitMotorway(psLine);
+			LightCrossings(psLine);
+		}
 	}
 	for (ui = 0; ui < mpcLayout->GetStations()->NumElements(); ui++)
 	{
@@ -121,6 +130,7 @@ void CLineFittings::MoorAll(SLayoutLot* psLot, bool bDocks)
 {
 	SInt32Vec2	sCell;
 	ECitySide	eBow;
+	uint16		uiHold;
 	bool		bAlongX;
 	int32		iLength;
 	int32		iWidth;
@@ -150,8 +160,11 @@ void CLineFittings::MoorAll(SLayoutLot* psLot, bool bDocks)
 			eBow = GetSideOn(bAlongX, false);
 			eBow = (GetChance(sCell.x, sCell.y, CH_MooredTurned) < 50) ? GetOppositeSide(eBow) : eBow;
 			iPick = GetChance(sCell.x, sCell.y, CH_MooredKind);
-			for (iHolds = 1 + iPick % BARGE_HOLDS_MOST; (iHolds > 0) && !Moor(sCell, eBow, iHolds, (uint16)((iPick < 45) ? PR_BargeHold : (((iPick < 72) || bDocks) ? PR_BargeScrap : PR_HouseboatCabin))); iHolds--)
+			uiHold = (iPick < 45) ? PR_BargeHold : (((iPick < 72) || bDocks) ? PR_BargeScrap : PR_HouseboatCabin);
+			iHolds = 1 + iPick % BARGE_HOLDS_MOST;
+			while ((iHolds > 0) && !Moor(sCell, eBow, iHolds, uiHold))
 			{
+				iHolds--;
 			}
 		}
 	}
@@ -298,7 +311,11 @@ void CLineFittings::PutQuayThings(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			for (iSide = 0; (iSide < CS_Max) && (mpcLayout->GetGround(x, y) == CG_Alley); iSide++)
+			if (mpcLayout->GetGround(x, y) != CG_Alley)
+			{
+				continue;
+			}
+			for (iSide = 0; iSide < CS_Max; iSide++)
 			{
 				sStep = GetSideStep((ECitySide)iSide);
 				if ((((sStep.x == 0) ? x : y) % QUAY_EVERY == 0) && IsCanalWater(mpcLayout, x + sStep.x, y + sStep.y))
@@ -346,7 +363,11 @@ void CLineFittings::PutCranes(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			for (iSide = 0; (iSide < CS_Max) && (mpcLayout->GetGround(x, y) == CG_Alley); iSide++)
+			if (mpcLayout->GetGround(x, y) != CG_Alley)
+			{
+				continue;
+			}
+			for (iSide = 0; iSide < CS_Max; iSide++)
 			{
 				sStep = GetSideStep((ECitySide)iSide);
 				iAlong = (sStep.x == 0) ? x : y;
@@ -501,10 +522,6 @@ void CLineFittings::FitRailway(SLayoutLine* psLine)
 	int32			iFirst;
 	bool			bStation;
 
-	if (psLine->eKind != LK_Railway)
-	{
-		return;
-	}
 	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
 	iWidth = GetDeckWidth(LK_Railway);
 	for (iAlong = SIGNAL_EVERY / 2; iAlong < iLength; iAlong += SIGNAL_EVERY)
@@ -537,10 +554,6 @@ void CLineFittings::FitMotorway(SLayoutLine* psLine)
 	int32	iAlong;
 	int32	iSide;
 
-	if (psLine->eKind != LK_Motorway)
-	{
-		return;
-	}
 	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
 	iWidth = GetDeckWidth(LK_Motorway);
 	for (iAlong = GANTRY_EVERY / 2; iAlong < iLength; iAlong += GANTRY_EVERY)
@@ -593,10 +606,6 @@ void CLineFittings::LightCrossings(SLayoutLine* psLine)
 	int32		iPast;
 	uint16		uiProp;
 
-	if (psLine->eKind == LK_Canal)
-	{
-		return;
-	}
 	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
 	iPast = gasLineKinds[psLine->eKind].iWidth - gasLineKinds[psLine->eKind].iMargin;
 	for (iAlong = 0; iAlong < iLength; iAlong++)
