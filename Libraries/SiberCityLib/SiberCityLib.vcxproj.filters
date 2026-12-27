@@ -309,6 +309,9 @@
     <ClCompile Include="LevelGauge.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="ViewFit.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="LineBuilder.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
@@ -693,6 +696,9 @@
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="LevelGauge.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewFit.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="LineBuilder.h">
