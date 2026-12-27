@@ -423,7 +423,7 @@ void CLineFittings::ParkUnder(SLayoutLot* psLot, bool bAlongX)
 			if ((GetChance(sNose.x, sNose.y, CH_ParkedUnderCar) < 62) && IsClear(sNose.x, sNose.y, uiLot) && IsClear(sNose.x - sStep.x, sNose.y - sStep.y, uiLot))
 			{
 				uiKind = auiKinds[GetChance(sNose.x, sNose.y, CH_ParkedUnderKind) % sizeof(auiKinds)];
-				mpcGrid->PutVehicle(sNose.x, sNose.y, mpcGrid->GetGroundLevel(sNose.x, sNose.y), uiKind, PickVehicleColour(uiKind, GetChance(sNose.x, sNose.y, CH_ParkedUnderColour) * 9 / 10), eOut);
+				ParkVehicle(mpcGrid, sNose.x, sNose.y, uiKind, GetChance(sNose.x, sNose.y, CH_ParkedUnderColour), eOut);
 			}
 		}
 	}

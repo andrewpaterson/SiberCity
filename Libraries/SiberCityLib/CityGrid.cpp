@@ -298,6 +298,17 @@ int32 CCityGrid::GetGroundHeight(int32 x, int32 y) { return GetBase(x, y) + GetG
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the ground of two columns is as high and in the same level of each.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityGrid::IsSameGround(int32 x, int32 y, int32 iOtherX, int32 iOtherY)
+{
+	return (GetGroundHeight(x, y) == GetGroundHeight(iOtherX, iOtherY)) && (GetGroundLevel(x, y) == GetGroundLevel(iOtherX, iOtherY));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Puts levels under a column that has none, the lowest first, its ground
 // staying at the height it's at.
 //

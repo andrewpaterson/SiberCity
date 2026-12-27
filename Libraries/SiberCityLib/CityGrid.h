@@ -85,6 +85,7 @@ public:
 	void				SetFoundation(int32 x, int32 y, int32 iLevels, const STurnedPattern* pasLevels);
 	int32				GetGroundLevel(int32 x, int32 y);
 	int32				GetGroundHeight(int32 x, int32 y);
+	bool				IsSameGround(int32 x, int32 y, int32 iOtherX, int32 iOtherY);
 
 	void				PutProp(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn);
 	void				AddProp(int32 x, int32 y, int32 iLevel, SInt32Vec3 sFine, uint16 uiProp, uint8 uiTurn);

@@ -173,7 +173,7 @@ size CServiceParking::ParkIn(size uiLot, uint8 uiKind)
 		for (x = psLot->cRect.GetLeft(); (x < psLot->cRect.GetRight()) && (uiParked < SERVICE_MOST); x++)
 		{
 			if (IsClear(x, y, uiLot, GetVehicleProp(uiKind, 0), psLot->eFront) && IsClear(x + sBehind.x, y + sBehind.y, uiLot, GetOtherHalf(GetVehicleProp(uiKind, 0)), GetOppositeSide(psLot->eFront)) &&
-				(mpcGrid->GetGroundHeight(x, y) == mpcGrid->GetGroundHeight(x + sBehind.x, y + sBehind.y)) && (mpcGrid->GetGroundLevel(x, y) == mpcGrid->GetGroundLevel(x + sBehind.x, y + sBehind.y)) &&
+				mpcGrid->IsSameGround(x, y, x + sBehind.x, y + sBehind.y) &&
 				!IsBesideAnother(x, y) && !IsBesideAnother(x + sBehind.x, y + sBehind.y))
 			{
 				Park(SInt32Vec2(x, y), GetVehicleProp(uiKind, 0), psLot->eFront);

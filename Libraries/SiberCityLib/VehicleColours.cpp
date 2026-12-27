@@ -21,8 +21,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include <stdlib.h>
 #include "BaseLib/IntegerHelper.h"
-#include "Guide.h"
+#include "CityGrid.h"
 #include "CityTraffic.h"
+#include "Guide.h"
 #include "Props.h"
 #include "VehicleColours.h"
 
@@ -31,6 +32,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TAXI_SIGN_DEEP		0.45f
 #define TAXI_SIGN_HIGH		7		//Pixels.
 #define TAXI_SIGN_STEPS		16
+
+#define PARKED_COLOURS		90		//Of 100: the chances that what's parked has its colour picked from.
 
 
 //What of a painted vehicle is its body: the hues it's painted in, how strong and how bright.
@@ -81,6 +84,18 @@ uint8 PickVehicleColour(uint8 uiKind, int32 iChance)
 		iChance -= gasVehicleColours[uiKind][uiColour].iPick;
 	}
 	return uiColour;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the ground there, in a colour by chance.  Its kind's last is rarer than
+// among those that are driving, as a car's is a taxi's.
+//
+//////////////////////////////////////////////////////////////////////////
+void ParkVehicle(CCityGrid* pcGrid, int32 x, int32 y, uint8 uiKind, int32 iChance, ECitySide eSide)
+{
+	pcGrid->PutVehicle(x, y, pcGrid->GetGroundLevel(x, y), uiKind, PickVehicleColour(uiKind, iChance * PARKED_COLOURS / 100), eSide);
 }
 
 

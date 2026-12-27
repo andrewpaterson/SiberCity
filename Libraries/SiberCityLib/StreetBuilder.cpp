@@ -355,7 +355,7 @@ uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 //////////////////////////////////////////////////////////////////////////
 void CStreetBuilder::Park(CBusLines* pcBuses)
 {
-	static const uint8	auiKinds[] = {0, 0, 0, 1, 1, 1, 2, 2, 3};
+	static const uint8	auiKinds[] = {VK_Car, VK_Car, VK_Car, VK_Saloon, VK_Saloon, VK_Saloon, VK_Van, VK_Van, VK_Truck};
 	SInt32Vec2			sStep;
 	SInt32Vec2			sBefore;
 	ECitySide			eSide;
@@ -393,11 +393,11 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 					bRoom = IsParking(x + i * sStep.x, y + i * sStep.y, (ECitySide)iKerb);
 				}
 				sBefore.Init(x - sStep.x, y - sStep.y);
-				if (bRoom && (mpcGrid->GetGroundHeight(x, y) == mpcGrid->GetGroundHeight(sBefore.x, sBefore.y)) && (mpcGrid->GetGroundLevel(x, y) == mpcGrid->GetGroundLevel(sBefore.x, sBefore.y)))
+				if (bRoom && mpcGrid->IsSameGround(x, y, sBefore.x, sBefore.y))
 				{
 					uiKind = GetParkedKind(x, y, (ECitySide)iKerb);
 					uiKind = (uiKind != VK_Max) ? uiKind : auiKinds[GetChance(x, y, CH_ParkedKind) % NUM_ROWS(auiKinds)];
-					mpcGrid->PutVehicle(x, y, mpcGrid->GetGroundLevel(x, y), uiKind, PickVehicleColour(uiKind, GetChance(x, y, CH_ParkedColour) * 9 / 10), eSide);
+					ParkVehicle(mpcGrid, x, y, uiKind, GetChance(x, y, CH_ParkedColour), eSide);
 				}
 			}
 		}

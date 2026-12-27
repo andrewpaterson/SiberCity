@@ -94,24 +94,24 @@ protected:
 	CHashMapTemplate<SStreetFeatures, STurnedPattern>	mcMade;
 
 public:
-	void	Init(CCityLayout* pcLayout, CCityGrid* pcGrid);
-	void	Kill(void);
+	void			Init(CCityLayout* pcLayout, CCityGrid* pcGrid);
+	void			Kill(void);
 
-	void	Build(void);
-	void	GetFeatures(int32 x, int32 y, SStreetFeatures* psDest);
-	void	Park(CBusLines* pcBuses);
-	int32	GetPavementDepth(int32 x, int32 y, ECitySide eKerb);
+	void			Build(void);
+	void			GetFeatures(int32 x, int32 y, SStreetFeatures* psDest);
+	void			Park(CBusLines* pcBuses);
+	int32			GetPavementDepth(int32 x, int32 y, ECitySide eKerb);
 	ECityDistrict	GetDistrictBehind(int32 x, int32 y, ECitySide eKerb);
-	bool	IsParking(int32 x, int32 y, ECitySide eKerb);
-	uint8	GetParkedKind(int32 x, int32 y, ECitySide eKerb);
+	bool			IsParking(int32 x, int32 y, ECitySide eKerb);
+	uint8			GetParkedKind(int32 x, int32 y, ECitySide eKerb);
 
 protected:
-	void	GetCarriagewayFeatures(int32 x, int32 y, SStreetFeatures* psDest);
-	void	GetAlleyFeatures(int32 x, int32 y, SStreetFeatures* psDest);
-	void	GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDest);
-	void	PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFeatures* psDest);
-	bool	IsRoadway(int32 x, int32 y);
-	bool	IsAlleyBehind(int32 x, int32 y, ECitySide eKerb);
+	void			GetCarriagewayFeatures(int32 x, int32 y, SStreetFeatures* psDest);
+	void			GetAlleyFeatures(int32 x, int32 y, SStreetFeatures* psDest);
+	void			GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDest);
+	void			PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFeatures* psDest);
+	bool			IsRoadway(int32 x, int32 y);
+	bool			IsAlleyBehind(int32 x, int32 y, ECitySide eKerb);
 };
 
 
