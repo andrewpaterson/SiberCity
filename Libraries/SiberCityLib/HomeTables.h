@@ -54,6 +54,7 @@ extern const STimetableEntry	gsTeenSchool;
 
 
 uint8	GetPostDress(uint8 uiUse);
+int32	GetListedRent(uint8 uiKind, uint8 uiBeds);
 
 
 #endif // __HOME_TABLES_H__

@@ -342,7 +342,7 @@ void CCityBehaviour::LookAroundTown(uint16 uiWho, CChooser* pcChooser)
 	{
 		LookForMeal(uiWho, pcChooser);
 	}
-	if ((GetCreature(uiWho)->uiAge < CAG_Teen) || IsDue(uiWho, OUTING_MINUTES) || IsDue(uiWho, OUTING_MINUTES / 2))
+	if ((GetCreature(uiWho)->uiAge < CAG_Teen) || IsDueSoon(uiWho))
 	{
 		return;
 	}

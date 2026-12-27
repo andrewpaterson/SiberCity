@@ -138,7 +138,7 @@ void CPeoplePlan::AddHousehold(uint16 uiDwelling)
 
 	psArea = mpcHomes->GetArea(uiDwelling);
 	psTerms = &gasHomeTerms[psArea->uiKind];
-	iRent = psTerms->uiRent * (psTerms->bEachBed ? psArea->uiBeds : 1);
+	iRent = GetListedRent(psArea->uiKind, psArea->uiBeds);
 	sHousehold.uiDwelling = uiDwelling;
 	sHousehold.uiFirst = (uint16)masPeople.NumElements();
 	sHousehold.uiPeople = 0;

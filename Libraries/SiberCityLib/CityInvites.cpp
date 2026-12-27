@@ -159,7 +159,7 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 			return false;
 		}
 	}
-	else if (IsDue(uiOther, OUTING_MINUTES) || IsDue(uiOther, OUTING_MINUTES / 2) || (GetDistance(uiWho, GetPlace(uiWho), GetPlace(uiOther)) > ASK_FAR) || (psOther->uiBorn < ALONG_AGE * 365) ||
+	else if (IsDueSoon(uiOther) || (GetDistance(uiWho, GetPlace(uiWho), GetPlace(uiOther)) > ASK_FAR) || (psOther->uiBorn < ALONG_AGE * 365) ||
 		((psOther->uiAge < CAG_Teen) && (((uiTask != PTA_EatOut) && (uiTask != PTA_Stroll)) || (GetPerson(uiOther)->uiHousehold != GetPerson(uiWho)->uiHousehold))) || ((uiTask == PTA_EatOut) && (psOther->auiLevels[CN_Hunger] > MEAL_LEVEL)) ||
 		((int32)(HashMix32(muiSeed * 95 + uiOther * 3u + muiNow / 60 * 7919u) % 100) >= GetTalkative(uiOther) + ((GetPerson(uiOther)->uiHousehold == GetPerson(uiWho)->uiHousehold) ? 15 : 0)))
 	{

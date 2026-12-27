@@ -1151,7 +1151,7 @@ void CCityBehaviour::PutWhereTheyAre(uint16 uiWho)
 	}
 	psCreature->auiLevels[CN_Tiredness] = (uint8)Lesser(Greater(iTired + Random(-15, 15), 20), 255);
 	psCreature->auiLevels[CN_Safety] = NEED_MET;
-	if (IsDue(uiWho, 0) || IsDue(uiWho, EARLY_MOST))
+	if (IsDueAbout(uiWho))
 	{
 		SetPlace(uiWho, GetPost(GetPerson(uiWho)->uiPost)->sPlace);
 		DressFor(uiWho, GetPost(GetPerson(uiWho)->uiPost)->uiDress);
@@ -1863,6 +1863,15 @@ void CCityBehaviour::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they're due at work or at school now or are early for it, and whether they are at some time that an outing would run on into.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsDueAbout(uint16 uiWho) { return IsDue(uiWho, 0) || IsDue(uiWho, EARLY_MOST); }
+bool CCityBehaviour::IsDueSoon(uint16 uiWho) { return IsDue(uiWho, OUTING_MINUTES) || IsDue(uiWho, OUTING_MINUTES / 2); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where they work or go to school, if it's in rooms that are gone into and they're there or about in its hours: BEHAVIOUR_NONE if not.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1870,7 +1879,7 @@ uint16 CCityBehaviour::GetWorkArea(uint16 uiWho)
 {
 	SPost*	psPost;
 
-	if ((GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) || (!IsDue(uiWho, 0) && !IsDue(uiWho, EARLY_MOST)))
+	if ((GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) || !IsDueAbout(uiWho))
 	{
 		return BEHAVIOUR_NONE;
 	}

@@ -74,3 +74,12 @@ uint8 GetPostDress(uint8 uiUse)
 		return PDR_Street;
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A week, for a home of a kind with so many beds, wherever it is.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetListedRent(uint8 uiKind, uint8 uiBeds) { return gasHomeTerms[uiKind].uiRent * (gasHomeTerms[uiKind].bEachBed ? uiBeds : 1); }
+

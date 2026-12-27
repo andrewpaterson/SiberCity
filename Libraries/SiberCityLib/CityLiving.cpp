@@ -54,16 +54,14 @@ SInt32Vec2 CCityBehaviour::GetDwellingCell(uint16 uiDwelling)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetRents(void)
 {
-	const SHomeTerms*	psTerms;
-	SHomeArea*			psArea;
-	uint16				ui;
-	int32				iRent;
+	SHomeArea*	psArea;
+	uint16		ui;
+	int32		iRent;
 
 	for (ui = 0; ui < msParts.pcHomes->NumDwellings(); ui++)
 	{
 		psArea = msParts.pcHomes->GetArea(ui);
-		psTerms = &gasHomeTerms[psArea->uiKind];
-		iRent = psTerms->uiRent * (psTerms->bEachBed ? psArea->uiBeds : 1);
+		iRent = GetListedRent(psArea->uiKind, psArea->uiBeds);
 		mpHouseholds->GetDwelling(ui)->uiRent = (uint16)((iRent * mcLayers.GetRentPart(GetDwellingCell(ui)) + RENT_AS_LISTED / 2) / RENT_AS_LISTED);
 	}
 }
@@ -283,6 +281,7 @@ void CCityBehaviour::PutPeopleInRecords(void)
 	SInt32Vec2		sCell;
 	uint16			uiWho;
 	uint16			uiPost;
+	uint16			uiLot;
 
 	pcRecords = &msParts.pcCity->mcRecords;
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
@@ -290,14 +289,23 @@ void CCityBehaviour::PutPeopleInRecords(void)
 		sCell = GetDwellingCell(GetHouseholdOf(uiWho)->uiDwelling);
 		pcRecords->AddToLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y, 1);
 		uiPost = GetPerson(uiWho)->uiPost;
-		if (IsJob(uiWho) && (GetLotOfPost(uiPost) != CITY_NONE))
+		uiLot = IsJob(uiWho) ? GetLotOfPost(uiPost) : (uint16)CITY_NONE;
+		if (uiLot != CITY_NONE)
 		{
-			psLot = pcRecords->GetLot(GetLotOfPost(uiPost));
+			psLot = pcRecords->GetLot(uiLot);
 			sCell.Init(psLot->uiX + psLot->uiWidth / 2, psLot->uiY + psLot->uiDepth / 2);
 			pcRecords->AddToLayer(CITY_LAYER_JOBS, sCell.x, sCell.y, 1);
 		}
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of the two counts that a road or a line has what goes uiSide on it is in.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetTrafficWay(uint8 uiSide) { return IsSeenSide(uiSide) ? 0 : 1; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -343,7 +351,7 @@ void CCityBehaviour::PutTrafficInRecords(void)
 			uiEdge = pcCity->mcRoads.FindEdge(psVehicle->sPlace.x / TRAFFIC_CELL, psVehicle->sPlace.y / TRAFFIC_CELL, &uiAlong);
 			if (uiEdge != CITY_NONE)
 			{
-				pcCity->mcRoads.GetEdge(uiEdge)->auiTraffic[((psLane->uiSide == CS_East) || (psLane->uiSide == CS_South)) ? 0 : 1]++;
+				pcCity->mcRoads.GetEdge(uiEdge)->auiTraffic[GetTrafficWay(psLane->uiSide)]++;
 			}
 		}
 	}
@@ -373,7 +381,7 @@ void CCityBehaviour::CountOnLine(uint8 uiKind, uint8 uiSide)
 	{
 		if (pasLines->Get(ui)->uiKind == uiKind)
 		{
-			pasLines->Get(ui)->auiTraffic[((uiSide == CS_East) || (uiSide == CS_South)) ? 0 : 1]++;
+			pasLines->Get(ui)->auiTraffic[GetTrafficWay(uiSide)]++;
 			return;
 		}
 	}

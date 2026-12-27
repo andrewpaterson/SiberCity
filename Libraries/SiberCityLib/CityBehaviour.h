@@ -370,6 +370,8 @@ protected:
 	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
 	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo);
 	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
+	bool				IsDueAbout(uint16 uiWho);
+	bool				IsDueSoon(uint16 uiWho);
 	uint16				GetWorkArea(uint16 uiWho);
 	void				FindRound(uint16 uiWho, SStepAt* psAt);
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);
@@ -469,6 +471,7 @@ protected:
 	uint16				FindCompany(uint16 uiWho);
 	void				PassCustomers(void);
 	void				PassSmokes(void);
+	const SWorkKind*	GetWorkAtHand(uint16 uiWho);
 	bool				IsWithoutCustomers(uint16 uiWho);
 	bool				IsOnGuard(uint16 uiWho);
 	bool				IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose);

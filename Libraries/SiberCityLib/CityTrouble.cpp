@@ -158,13 +158,13 @@ bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 {
-	static const int8	aaiBeside[CS_Max][2] = { {0, -1}, {1, 0}, {0, 1}, {-1, 0} };
-	SInt32Vec2			sFine;
-	SInt32Vec2			sBeside;
-	SPlace				sPlace;
-	uint16				uiThem;
-	int32				iStorey;
-	int32				i;
+	SInt32Vec2	sFine;
+	SInt32Vec2	sStep;
+	SInt32Vec2	sBeside;
+	SPlace		sPlace;
+	uint16		uiThem;
+	int32		iStorey;
+	int32		i;
 
 	uiThem = GetThem(uiWho);
 	if (uiThem == BEHAVIOUR_NONE)
@@ -180,7 +180,8 @@ bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 	sFine = GetPlaceFine(psAt->sPlace);
 	for (i = 0; i < CS_Max * 2; i++)
 	{
-		sBeside.Init(sFine.x + aaiBeside[(uiWho + i) & 3][0] * BESIDE_FAR, sFine.y + aaiBeside[(uiWho + i) & 3][1] * BESIDE_FAR);
+		sStep = GetSideStep((ECitySide)((uiWho + i) & (CS_Max - 1)));
+		sBeside.Init(sFine.x + sStep.x * BESIDE_FAR, sFine.y + sStep.y * BESIDE_FAR);
 		if ((sBeside.x < 0) || (sBeside.y < 0))
 		{
 			continue;
@@ -218,12 +219,5 @@ void CCityBehaviour::FaceThem(uint16 uiWho, uint8* puiFacing)
 	}
 	sFine = GetPlaceFine(GetPlace(uiWho));
 	sTheirs = GetPlaceFine(GetPlace(uiThem));
-	if (abs(sTheirs.x - sFine.x) > abs(sTheirs.y - sFine.y))
-	{
-		*puiFacing = (uint8)((sTheirs.x > sFine.x) ? CS_East : CS_West);
-	}
-	else if (sTheirs.y != sFine.y)
-	{
-		*puiFacing = (uint8)((sTheirs.y > sFine.y) ? CS_South : CS_North);
-	}
+	FaceSide(SInt32Vec3(sFine.x, sFine.y, 0), SInt32Vec3(sTheirs.x, sTheirs.y, 0), puiFacing);
 }

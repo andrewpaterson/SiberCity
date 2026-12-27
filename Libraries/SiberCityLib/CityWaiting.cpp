@@ -78,6 +78,14 @@ void CCityBehaviour::PassCustomers(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What they work as while they're at it, NULL if they aren't or it's somewhere that isn't gone into.
+//
+//////////////////////////////////////////////////////////////////////////
+const SWorkKind* CCityBehaviour::GetWorkAtHand(uint16 uiWho) { return IsAtPost(uiWho) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether they're behind a counter with nobody there to serve.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -86,7 +94,7 @@ bool CCityBehaviour::IsWithoutCustomers(uint16 uiWho)
 	const SWorkKind*	psKind;
 	uint16				uiRoom;
 
-	psKind = IsAtPost(uiWho) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL;
+	psKind = GetWorkAtHand(uiWho);
 	if ((psKind == NULL) || (psKind->uiOpens == SV_None) || mpSteps->IsFree(uiWho) || (mpSteps->Get(uiWho)->sWant.uiTask != PTA_Work))
 	{
 		return false;
@@ -105,7 +113,7 @@ bool CCityBehaviour::IsOnGuard(uint16 uiWho)
 {
 	const SWorkKind*	psKind;
 
-	psKind = IsAtPost(uiWho) ? GetWorkOf(GetPerson(uiWho)->uiPost) : NULL;
+	psKind = GetWorkAtHand(uiWho);
 	return (psKind != NULL) && ((psKind->uiDress == PDR_Police) || (psKind->uiRoom == RK_Reception));
 }
 
