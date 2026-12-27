@@ -142,6 +142,15 @@ struct SPassed
 };
 
 
+//Those who somebody minds, the nearest first, and where each will be at every time ahead.
+struct SPassNear
+{
+	SPassed*	apsNear[PASS_NEAR];
+	SInt32Vec3	aasPlaces[PASS_NEAR][PASS_SAMPLES + 1];
+	size		uiNear;
+};
+
+
 //Has people see one another early and get by: who'll be in whose way is found some seconds ahead, one of the two moves over a
 //little at a time or lets the other by, and neither turns to do it.  Only those who are seen are put in it.
 //
@@ -183,12 +192,12 @@ public:
 protected:
 	size		GetBucket(int32 iX, int32 iY) const;
 	void		LookFrom(SPassed* psMe);
-	size		FindNear(SPassed* psMe, SPassed** apsNear);
+	void		FindNear(SPassed* psMe, SPassNear* psDest);
 	bool		IsMinded(SPassed* psMe, SPassed* psOther);
 	void		FindPlaces(SPassed* psPassed, int32 iLane, int32 iEase, SInt32Vec3* asDest);
 	int32		GetSoon(SPassed* psMe, SPassed* psOther);
 	int32		GetMeeting(SInt32Vec3* asMe, SInt32Vec3* asOther, bool bClose, int32 iSoon, int32* piLater);
-	int32		GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassed** apsNear, SInt32Vec3 (*aasNear)[PASS_SAMPLES + 1], size uiNear, uint16* puiWorst);
+	int32		GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassNear* psNear, uint16* puiWorst);
 };
 
 

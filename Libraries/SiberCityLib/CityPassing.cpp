@@ -449,7 +449,7 @@ bool CCityPassing::IsMinded(SPassed* psMe, SPassed* psOther)
 // The nearest of those who are minded.
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityPassing::FindNear(SPassed* psMe, SPassed** apsNear)
+void CCityPassing::FindNear(SPassed* psMe, SPassNear* psDest)
 {
 	SPassed*	psOther;
 	size		auiSeen[9];
@@ -493,14 +493,14 @@ size CCityPassing::FindNear(SPassed* psMe, SPassed** apsNear)
 				for (ui = uiNear - 1; (ui > 0) && (aiFar[ui - 1] > iFar); ui--)
 				{
 					aiFar[ui] = aiFar[ui - 1];
-					apsNear[ui] = apsNear[ui - 1];
+					psDest->apsNear[ui] = psDest->apsNear[ui - 1];
 				}
 				aiFar[ui] = iFar;
-				apsNear[ui] = psOther;
+				psDest->apsNear[ui] = psOther;
 			}
 		}
 	}
-	return uiNear;
+	psDest->uiNear = uiNear;
 }
 
 
@@ -613,10 +613,10 @@ int32 CCityPassing::GetMeeting(SInt32Vec3* asMe, SInt32Vec3* asOther, bool bClos
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What meeting everybody who's near would cost, and whom they'd be in the way of the most.
+// What meeting everybody who's near would cost, and whom they'd be in the way of the most: that's not asked if puiWorst is NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityPassing::GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassed** apsNear, SInt32Vec3 (*aasNear)[PASS_SAMPLES + 1], size uiNear, uint16* puiWorst)
+int32 CCityPassing::GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassNear* psNear, uint16* puiWorst)
 {
 	SInt32Vec3	asMe[PASS_SAMPLES + 1];
 	int32		iCost;
@@ -624,24 +624,29 @@ int32 CCityPassing::GetCost(SPassed* psMe, int32 iLane, int32 iEase, SPassed** a
 	int32		iLater;
 	int32		iWasLater;
 	int32		iWorst;
+	uint16		uiWorst;
 	size		ui;
 
 	FindPlaces(psMe, iLane, iEase, asMe);
 	iCost = 0;
 	iLater = 0;
 	iWorst = 0;
-	*puiWorst = PASS_NONE;
-	for (ui = 0; ui < uiNear; ui++)
+	uiWorst = PASS_NONE;
+	for (ui = 0; ui < psNear->uiNear; ui++)
 	{
 		iWasLater = iLater;
-		iMeeting = GetMeeting(asMe, aasNear[ui], IsEitherClose(psMe, apsNear[ui]), GetSoon(psMe, apsNear[ui]), &iLater);
+		iMeeting = GetMeeting(asMe, psNear->aasPlaces[ui], IsEitherClose(psMe, psNear->apsNear[ui]), GetSoon(psMe, psNear->apsNear[ui]), &iLater);
 		iCost += iMeeting;
 		iMeeting = ((iMeeting == 0) && (iLater > iWasLater)) ? iLater : iMeeting;
 		if (iMeeting > iWorst)
 		{
 			iWorst = iMeeting;
-			*puiWorst = apsNear[ui]->uiWho;
+			uiWorst = psNear->apsNear[ui]->uiWho;
 		}
+	}
+	if (puiWorst != NULL)
+	{
+		*puiWorst = uiWorst;
 	}
 	return iCost + iLater;
 }
@@ -671,37 +676,34 @@ int32 CCityPassing::GetSoon(SPassed* psMe, SPassed* psOther)
 void CCityPassing::LookFrom(SPassed* psMe)
 {
 	static const int32	aiEases[] = {8, 7, 6, 4, 2, 0};
-	SPassed*			apsNear[PASS_NEAR];
-	SInt32Vec3			aasNear[PASS_NEAR][PASS_SAMPLES + 1];
+	SPassNear			sNear;
 	SPassing*			psPassing;
 	SPassing*			psTheirs;
-	size				uiNear;
 	size				ui;
 	int32				iKeep;
 	int32				iLane;
-	int32				iEase;
+	int32				iEaseCost;
 	int32				iCost;
 	int32				iBest;
 	int32				iBestLane;
 	uint16				uiInWay;
-	uint16				uiWorst;
 
 	psPassing = psMe->psPassing;
-	uiNear = FindNear(psMe, apsNear);
-	psPassing->uiNear = (uint8)uiNear;
-	psPassing->bCrowd = (uiNear >= PASS_CROWD) && (GetPassFar(psMe->sPlace, apsNear[PASS_CROWD - 1]->sPlace) < PASS_CROWD_FAR);
+	FindNear(psMe, &sNear);
+	psPassing->uiNear = (uint8)sNear.uiNear;
+	psPassing->bCrowd = (sNear.uiNear >= PASS_CROWD) && (GetPassFar(psMe->sPlace, sNear.apsNear[PASS_CROWD - 1]->sPlace) < PASS_CROWD_FAR);
 	iKeep = psPassing->bCrowd ? PASS_LANE_KEPT : psPassing->iKeep;		//In a crowd nobody strays.
-	for (ui = 0; ui < uiNear; ui++)
+	for (ui = 0; ui < sNear.uiNear; ui++)
 	{
-		psPassing->auiNear[ui] = apsNear[ui]->uiWho;
-		psTheirs = apsNear[ui]->psPassing;
-		FindPlaces(apsNear[ui], (psTheirs != NULL) ? psTheirs->iLane : 0, (psTheirs != NULL) ? psTheirs->uiEaseTo : 0, aasNear[ui]);
+		psPassing->auiNear[ui] = sNear.apsNear[ui]->uiWho;
+		psTheirs = sNear.apsNear[ui]->psPassing;
+		FindPlaces(sNear.apsNear[ui], (psTheirs != NULL) ? psTheirs->iLane : 0, (psTheirs != NULL) ? psTheirs->uiEaseTo : 0, sNear.aasPlaces[ui]);
 	}
 	if (psPassing->uiState != PS_None)
 	{
 		return;
 	}
-	if (psMe->bWaits || (GetCost(psMe, iKeep, PASS_EASE_WHOLE, apsNear, aasNear, uiNear, &uiInWay) == 0))
+	if (psMe->bWaits || (GetCost(psMe, iKeep, PASS_EASE_WHOLE, &sNear, &uiInWay) == 0))
 	{
 		psPassing->iLane = psMe->bWaits ? psPassing->iLane : (int16)iKeep;
 		psPassing->uiEaseTo = PASS_EASE_WHOLE;
@@ -713,15 +715,15 @@ void CCityPassing::LookFrom(SPassed* psMe)
 	iBestLane = psPassing->iLane;
 	for (ui = 0; ui < NUM_ROWS(aiEases); ui++)
 	{
-		iEase = (PASS_EASE_WHOLE - aiEases[ui]) * PASS_COST_EASE;
-		for (iLane = -PASS_LANE_MOST; (iLane <= PASS_LANE_MOST) && (iEase < iBest); iLane += PASS_LANE_STEP)
+		iEaseCost = (PASS_EASE_WHOLE - aiEases[ui]) * PASS_COST_EASE;
+		for (iLane = -PASS_LANE_MOST; (iLane <= PASS_LANE_MOST) && (iEaseCost < iBest); iLane += PASS_LANE_STEP)
 		{
 			if ((psPassing->uiRoadside == RO_Out) && (iLane != 0))
 			{
 				continue;		//There's only room for one there.
 			}
-			iCost = iEase + abs(iLane - iKeep) * PASS_COST_KEEP + abs(iLane - psPassing->iLane) * PASS_COST_CHANGE;
-			iCost += (iCost < iBest) ? GetCost(psMe, iLane, aiEases[ui], apsNear, aasNear, uiNear, &uiWorst) : 0;
+			iCost = iEaseCost + abs(iLane - iKeep) * PASS_COST_KEEP + abs(iLane - psPassing->iLane) * PASS_COST_CHANGE;
+			iCost += (iCost < iBest) ? GetCost(psMe, iLane, aiEases[ui], &sNear, NULL) : 0;
 			if (iCost < iBest)
 			{
 				iBest = iCost;
