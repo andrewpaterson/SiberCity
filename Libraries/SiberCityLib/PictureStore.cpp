@@ -72,7 +72,6 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 		psStored = masPictures.Add();
 		InitStored(psStored);
 		psStored->cColours.Init();
-		psStored->cColours.Copy(&mcProps.Get(ui)->cColours);
 		psStored->bFinished = mcProps.Get(ui)->bFinished;
 	}
 	LookAtList();
@@ -573,6 +572,10 @@ CColourPicture* CPictureStore::GetColours(size uiPicture)
 {
 	CColourPicture*	pcColours;
 
+	if (IsProp(uiPicture))
+	{
+		return &GetProp(uiPicture)->cColours;
+	}
 	pcColours = &masPictures.Get(uiPicture)->cColours;
 	if (pcColours->GetWidth() == 0)
 	{
@@ -580,7 +583,7 @@ CColourPicture* CPictureStore::GetColours(size uiPicture)
 		{
 			DrawPartPicture(pcColours, NULL, uiPicture);
 		}
-		else if (!IsProp(uiPicture))
+		else
 		{
 			DrawMade(pcColours, uiPicture);
 		}
@@ -640,7 +643,7 @@ SInt32Vec2 CPictureStore::GetSize(size uiPicture)
 	{
 		return SInt32Vec2(PICTURE_WIDTH, GetPictureHeight(mpcList->Get(uiPicture)->uiSlope));
 	}
-	pcColours = &masPictures.Get(uiPicture)->cColours;
+	pcColours = GetColours(uiPicture);
 	return SInt32Vec2(pcColours->GetWidth(), pcColours->GetHeight());
 }
 

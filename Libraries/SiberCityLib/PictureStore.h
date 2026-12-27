@@ -37,7 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 struct SStoredPicture
 {
-	CColourPicture	cColours;			//As it was painted, or its guide.
+	CColourPicture	cColours;			//As it was painted, or its guide.  A prop's is where the props' pictures are, and not here.
 	CBoardPicture	acPictures[BD_Max];	//The same in each board's colours.
 	bool			abWoven[BD_Max];	//Each of those has been made.
 	bool			bFinished;			//It's not a guide.
