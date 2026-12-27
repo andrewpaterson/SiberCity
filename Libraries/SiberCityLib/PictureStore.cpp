@@ -71,8 +71,7 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 		psStored->cColours.Draw(pcProp, 0, 0);
 		psStored->bFinished = mcProps.Get(ui)->bFinished;
 	}
-	MakePartPictures();
-	MakeSlabPictures();
+	LookAtList();
 	mbPalette = false;
 	for (ui = 0; ui < BD_Max; ui++)
 	{
@@ -83,42 +82,159 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All that any of the list's pictures have.
+// What may be made from each of the list's.  None of them is until it's
+// found somewhere.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPictureStore::MakePartPictures(void)
+void CPictureStore::LookAtList(void)
 {
-	SStoredPicture*	psStored;
 	SCityPicture*	psPicture;
-	SPartPicture	sPart;
 	SFinePattern	sTurned;
-	uint32			uiIndex;
 	size			ui;
+	uint8			uiParts;
 	int32			i;
 
-	masPartPictures.Init();
+	mcSlabs.Init(mszDirectory.Empty() ? NULL : mszDirectory.Text());
+	masMade.Init();
+	mcMadeIndices.Init();
 	mauiParts.Init();
+	mauiLitWalls.Init();
+	mauiSlabKinds.Init();
 	for (ui = 0; ui < NumPatternPictures(); ui++)
 	{
 		psPicture = mpcList->Get(ui);
 		TurnPattern(&sTurned, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn);
+		uiParts = 0;
 		for (i = 0; i < RP_Max; i++)
 		{
-			uiIndex = UINT32_MAX;
-			if ((psPicture->uiSlope == SLOPE_FLAT) && HasRoomPart(&sTurned, (ERoomPart)i))
-			{
-				uiIndex = (uint32)masPartPictures.NumElements();
-				sPart.uiPicture = ui;
-				sPart.ePart = (ERoomPart)i;
-				masPartPictures.Add(&sPart);
-				psStored = masPictures.Add();
-				InitStored(psStored);
-				psStored->cColours.Init();
-				psStored->bFinished = true;
-			}
-			mauiParts.Add(&uiIndex);
+			uiParts |= ((psPicture->uiSlope == SLOPE_FLAT) && HasRoomPart(&sTurned, (ERoomPart)i)) ? 1 << i : 0;
+		}
+		mauiParts.Add(&uiParts);
+		*mauiLitWalls.Add() = HasLitWall(&sTurned) ? 1 : 0;
+		*mauiSlabKinds.Add() = FindSlabKind(ui);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::HasLitWall(const SFinePattern* psTurned)
+{
+	uint16	auiEast[PATTERN_SIZE * PATTERN_SIZE];
+	uint16	auiSouth[PATTERN_SIZE * PATTERN_SIZE];
+	int32	i;
+
+	GetFacadeKinds(psTurned, CS_East, auiEast);
+	GetFacadeKinds(psTurned, CS_South, auiSouth);
+	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+	{
+		if (IsLitGlass(auiEast[i]) || IsLitGlass(auiSouth[i]))
+		{
+			return true;
 		}
 	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its index, and it's added if this is the first that's been asked for of
+// it.  Only its uiPicture, uiSlab, uiLook, uiWindows and uiPart are used.
+//
+//////////////////////////////////////////////////////////////////////////
+size CPictureStore::FindMade(const SMadePicture* psMade)
+{
+	SStoredPicture*	psStored;
+	SMadePicture	sAdded;
+	SMadePicture	sOther;
+	uint64			uiKey;
+	uint32			uiIndex;
+	uint32*			puiIndex;
+
+	uiKey = GetMadeKey(psMade);
+	puiIndex = mcMadeIndices.Get(&uiKey);
+	if (puiIndex != NULL)
+	{
+		return *puiIndex;
+	}
+
+	//What it's drawn from or measured by is there before it.
+	sAdded = *psMade;
+	sAdded.uiShape = sAdded.uiPicture;
+	sAdded.uiWhole = sAdded.uiPicture;
+	if ((sAdded.uiPart != RP_Max) && ((sAdded.uiLook != LOOK_NONE) || (sAdded.uiWindows != 0)))
+	{
+		sOther = sAdded;
+		sOther.uiPart = RP_Max;
+		sAdded.uiWhole = (uint32)FindMade(&sOther);
+		sOther = sAdded;
+		sOther.uiLook = LOOK_NONE;
+		sOther.uiWindows = 0;
+		sAdded.uiShape = (uint32)FindMade(&sOther);
+	}
+	uiIndex = (uint32)masPictures.NumElements();
+	if ((sAdded.uiPart != RP_Max) && (sAdded.uiShape == sAdded.uiPicture))
+	{
+		sAdded.uiShape = uiIndex;
+	}
+	mcMadeIndices.Put(&uiKey, &uiIndex);
+	masMade.Add(&sAdded);
+	psStored = masPictures.Add();
+	InitStored(psStored);
+	psStored->cColours.Init();
+	psStored->bFinished = true;
+	return uiIndex;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Has what's drawn after it be as a picture is made, and returns which of
+// the list's it's from.  StopMade puts it back.
+//
+//////////////////////////////////////////////////////////////////////////
+size CPictureStore::StartMade(size uiPicture)
+{
+	SMadePicture*	psMade;
+
+	if (uiPicture < GetFirstMade())
+	{
+		return uiPicture;
+	}
+	psMade = GetMade(uiPicture);
+	mcFacades.SetLook(psMade->uiLook, psMade->uiWindows);
+	if (psMade->uiSlab != 0)
+	{
+		mcFacades.LayGround(*mauiSlabKinds.Get(psMade->uiPicture), mcSlabs.Get(psMade->uiSlab - 1));
+	}
+	return psMade->uiPicture;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::StopMade(void)
+{
+	mcFacades.LayGround(FK_Air, NULL);
+	mcFacades.SetLook(LOOK_NONE, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CPictureStore::GetMadeKey(const SMadePicture* psMade)
+{
+	return (uint64)psMade->uiPicture << 32 | (uint64)psMade->uiSlab << 16 | (uint64)psMade->uiLook << 8 | (uint64)psMade->uiWindows << 4 | psMade->uiPart;
 }
 
 
@@ -132,17 +248,20 @@ void CPictureStore::MakePartPictures(void)
 void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture)
 {
 	CColourPicture	cGuide;
+	CColourPicture*	pcWhole;
 	SCityPicture*	psPicture;
-	SPartPicture*	psPart;
+	SMadePicture*	psMade;
 	SFinePattern	sTurned;
 	SFinePattern	sSome;
 	int32			x;
 	int32			y;
 
-	psPart = masPartPictures.Get(uiPicture - GetFirstPart());
-	psPicture = mpcList->Get(psPart->uiPicture);
+	psMade = GetMade(uiPicture);
+	psPicture = mpcList->Get(psMade->uiPicture);
 	TurnPattern(&sTurned, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn);
-	MakeRoomPart(&sSome, &sTurned, psPart->ePart);
+	MakeRoomPart(&sSome, &sTurned, (ERoomPart)psMade->uiPart);
+	pcWhole = ((pcDest != NULL) && (psMade->uiPart == RP_Front)) ? GetColours(psMade->uiWhole) : NULL;
+	StartMade(uiPicture);
 	cGuide.Init();
 	DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned);
 	if (pcDest != NULL)
@@ -150,83 +269,24 @@ void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDep
 		pcDest->Kill();
 		pcDest->Init(cGuide.GetWidth(), cGuide.GetHeight());
 		pcDest->Draw(&cGuide, 0, 0);
-		if (psPart->ePart == RP_CutFront)
+		if (psMade->uiPart == RP_CutFront)
 		{
 			MakeRoomPart(&sSome, &sTurned, RP_Cut);
 			DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, NULL, &mcFacades, &sTurned);
 		}
-		for (y = 0; (psPart->ePart != RP_Cut) && (y < pcDest->GetHeight()); y++)
+		for (y = 0; (psMade->uiPart != RP_Cut) && (y < pcDest->GetHeight()); y++)
 		{
 			for (x = 0; x < pcDest->GetWidth(); x++)
 			{
 				if (pcDest->Get(x, y) != COLOUR_CLEAR)
 				{
-					pcDest->Set(x, y, (psPart->ePart == RP_CutFront) ? cGuide.Get(x, y) : GetColours(psPart->uiPicture)->Get(x, y));
+					pcDest->Set(x, y, (psMade->uiPart == RP_CutFront) ? cGuide.Get(x, y) : pcWhole->Get(x, y));
 				}
 			}
 		}
 	}
+	StopMade();
 	cGuide.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Every part of a slab there is on any of the list's pictures of ground.
-//
-//////////////////////////////////////////////////////////////////////////
-void CPictureStore::MakeSlabPictures(void)
-{
-	SStoredPicture*	psStored;
-	STurnedPattern	sPattern;
-	SSlabPicture	sSlab;
-	uint64			uiKey;
-	uint32			uiIndex;
-	size			ui;
-	int32			iLevel;
-	int32			x;
-	int32			y;
-
-	mcSlabs.Init(mszDirectory.Empty() ? NULL : mszDirectory.Text());
-	masSlabPictures.Init();
-	mcSlabIndices.Init();
-	mauiSlabKinds.Init();
-	for (ui = 0; ui < NumPatternPictures(); ui++)
-	{
-		*mauiSlabKinds.Add() = FindSlabKind(ui);
-	}
-
-	for (y = 0; (mcSlabs.NumParts() != 0) && (y < mpcGrid->GetDepth()); y++)
-	{
-		for (x = 0; x < mpcGrid->GetWidth(); x++)
-		{
-			for (iLevel = mpcGrid->GetGroundLevel(x, y); iLevel < mpcGrid->GetLevels(x, y); iLevel++)
-			{
-				sPattern = mpcGrid->GetPattern(x, y, iLevel);
-				if (sPattern.uiPattern == PATTERN_AIR)
-				{
-					continue;
-				}
-				sSlab.uiPicture = GetIndex(FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y)));
-				sSlab.uiPart = FindSlabPart(sSlab.uiPicture, x, y, iLevel);
-				uiKey = GetSlabKey(sSlab.uiPicture, sSlab.uiPart);
-				if ((sSlab.uiPart != SLAB_NONE) && (mcSlabIndices.Get(&uiKey) == NULL))
-				{
-					uiIndex = (uint32)masSlabPictures.NumElements();
-					mcSlabIndices.Put(&uiKey, &uiIndex);
-					masSlabPictures.Add(&sSlab);
-				}
-			}
-		}
-	}
-
-	for (ui = 0; ui < masSlabPictures.NumElements(); ui++)
-	{
-		psStored = masPictures.Add();
-		InitStored(psStored);
-		psStored->cColours.Init();
-		psStored->bFinished = true;
-	}
 }
 
 
@@ -243,22 +303,6 @@ void CPictureStore::InitStored(SStoredPicture* psStored)
 	{
 		psStored->abWoven[i] = false;
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CPictureStore::DrawSlabPicture(size uiPicture)
-{
-	SSlabPicture*	psSlab;
-
-	psSlab = masSlabPictures.Get(uiPicture - GetFirstSlab());
-	mcFacades.LayGround(*mauiSlabKinds.Get(psSlab->uiPicture), mcSlabs.Get(psSlab->uiPart));
-	DrawGuideOf(&masPictures.Get(uiPicture)->cColours, psSlab->uiPicture);
-	mcFacades.LayGround(FK_Air, NULL);
 }
 
 
@@ -328,33 +372,59 @@ size CPictureStore::FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-uint64 CPictureStore::GetSlabKey(size uiPicture, size uiPart) { return (uint64)uiPicture << 32 | (uint32)uiPart; }
-size CPictureStore::NumToPaint(void) { return GetFirstPart(); }
-size CPictureStore::GetFirstPart(void) { return GetFirstSlab() - masPartPictures.NumElements(); }
-size CPictureStore::GetFirstSlab(void) { return masPictures.NumElements() - masSlabPictures.NumElements(); }
-bool CPictureStore::IsProp(size uiPicture) { return (uiPicture >= NumPatternPictures()) && (uiPicture < GetFirstPart()); }
-bool CPictureStore::HasSlab(size uiPicture) { return uiPicture >= GetFirstSlab(); }
-bool CPictureStore::IsPart(size uiPicture) { return (uiPicture >= GetFirstPart()) && !HasSlab(uiPicture); }
+size CPictureStore::NumToPaint(void) { return GetFirstMade(); }
+size CPictureStore::GetFirstMade(void) { return masPictures.NumElements() - masMade.NumElements(); }
+SMadePicture* CPictureStore::GetMade(size uiPicture) { return masMade.Get(uiPicture - GetFirstMade()); }
+bool CPictureStore::IsProp(size uiPicture) { return (uiPicture >= NumPatternPictures()) && (uiPicture < GetFirstMade()); }
+bool CPictureStore::HasSlab(size uiPicture) { return (uiPicture >= GetFirstMade()) && (GetMade(uiPicture)->uiSlab != 0); }
+bool CPictureStore::IsPart(size uiPicture) { return (uiPicture >= GetFirstMade()) && (GetMade(uiPicture)->uiPart != RP_Max); }
+size CPictureStore::GetListed(size uiPicture) { return (uiPicture >= GetFirstMade()) ? GetMade(uiPicture)->uiPicture : uiPicture; }
+uint8 CPictureStore::GetLook(size uiPicture) { return (uiPicture >= GetFirstMade()) ? GetMade(uiPicture)->uiLook : LOOK_NONE; }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The HCP65 shows people too, who aren't in any of these pictures.
+// The HCP65 shows people too, who aren't in any of these pictures.  Of
+// what's made from the list's there's one of each as it is where the list
+// has it, and every slab.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::ChoosePalette(void)
 {
 	CPaletteChooser	cChooser;
 	CPeoplePictures	cPeople;
+	CColourPicture	cSlab;
+	SInt32Vec3		sPlace;
+	SInt32Vec2		sScreen;
+	size			uiShown;
 	size			ui;
 	SPersonWear		sWear;
 	uint32			uiPerson;
+	int32			i;
 
 	cChooser.Init();
-	for (ui = 0; ui < masPictures.NumElements(); ui++)
+	for (ui = 0; ui < GetFirstMade(); ui++)
 	{
 		cChooser.Add(GetColours(ui));
 	}
+	for (ui = 0; ui < NumPatternPictures(); ui++)
+	{
+		sPlace = mpcList->Get(ui)->sPlace;
+		if (FindShownCell(sPlace.x, sPlace.y, sPlace.z, &uiShown, &sScreen) && (uiShown != ui))
+		{
+			cChooser.Add(GetColours(uiShown));
+		}
+	}
+	cSlab.Init(GROUND_WIDTH, GROUND_HEIGHT);
+	for (ui = 0; ui < mcSlabs.NumParts(); ui++)
+	{
+		for (i = 0; i < GROUND_WIDTH * GROUND_HEIGHT; i++)
+		{
+			cSlab.Set(i % GROUND_WIDTH, i / GROUND_WIDTH, mcSlabs.Get(ui)[i]);
+		}
+		cChooser.Add(&cSlab);
+	}
+	cSlab.Kill();
 	cPeople.Init(mszDirectory.Empty() ? NULL : mszDirectory.Text());
 	for (uiPerson = 0; uiPerson < PALETTE_PEOPLE; uiPerson++)
 	{
@@ -419,10 +489,10 @@ void CPictureStore::Kill(void)
 	masPictures.Kill();
 	mcProps.Kill();
 	mauiSlabKinds.Kill();
-	mcSlabIndices.Kill();
-	masSlabPictures.Kill();
+	mauiLitWalls.Kill();
 	mauiParts.Kill();
-	masPartPictures.Kill();
+	mcMadeIndices.Kill();
+	masMade.Kill();
 	mcSlabs.Kill();
 	mcFacades.Kill();
 	mszProblems.Kill();
@@ -492,17 +562,14 @@ CColourPicture* CPictureStore::GetColours(size uiPicture)
 	pcColours = &masPictures.Get(uiPicture)->cColours;
 	if (pcColours->GetWidth() == 0)
 	{
-		if (uiPicture < NumPatternPictures())
-		{
-			DrawGuideOf(pcColours, uiPicture);
-		}
-		else if (HasSlab(uiPicture))
-		{
-			DrawSlabPicture(uiPicture);
-		}
-		else if (IsPart(uiPicture))
+		if (IsPart(uiPicture))
 		{
 			DrawPartPicture(pcColours, NULL, uiPicture);
+		}
+		else if (!IsProp(uiPicture))
+		{
+			DrawGuideOf(pcColours, StartMade(uiPicture));
+			StopMade();
 		}
 	}
 	return pcColours;
@@ -512,12 +579,12 @@ CColourPicture* CPictureStore::GetColours(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 //
 // The picture that's the same shape and size, whose depths are used: ground
-// with a slab on it is as it is without.
+// with a slab on it is as it is without, and a wall whatever its look.
 //
 //////////////////////////////////////////////////////////////////////////
 size CPictureStore::GetShape(size uiPicture)
 {
-	return HasSlab(uiPicture) ? masSlabPictures.Get(uiPicture - GetFirstSlab())->uiPicture : uiPicture;
+	return (uiPicture >= GetFirstMade()) ? GetMade(uiPicture)->uiShape : uiPicture;
 }
 
 
@@ -528,18 +595,20 @@ size CPictureStore::GetShape(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 bool CPictureStore::FindPart(size* puiPicture, ERoomPart ePart)
 {
-	uint32	uiIndex;
+	SMadePicture	sMade;
 
-	if (*puiPicture >= NumPatternPictures())
+	if (IsProp(*puiPicture) || IsPart(*puiPicture) || HasSlab(*puiPicture) || ((*mauiParts.Get(GetListed(*puiPicture)) & (1 << ePart)) == 0))
 	{
 		return false;
 	}
-	uiIndex = *mauiParts.Get(*puiPicture * RP_Max + ePart);
-	if (uiIndex == UINT32_MAX)
+	memset(&sMade, 0, sizeof(SMadePicture));
+	sMade.uiPicture = (uint32)*puiPicture;
+	if (*puiPicture >= GetFirstMade())
 	{
-		return false;
+		sMade = *GetMade(*puiPicture);
 	}
-	*puiPicture = GetFirstPart() + uiIndex;
+	sMade.uiPart = (uint8)ePart;
+	*puiPicture = FindMade(&sMade);
 	return true;
 }
 
@@ -553,7 +622,7 @@ SInt32Vec2 CPictureStore::GetSize(size uiPicture)
 {
 	CColourPicture*	pcColours;
 
-	uiPicture = IsPart(uiPicture) ? masPartPictures.Get(uiPicture - GetFirstPart())->uiPicture : GetShape(uiPicture);
+	uiPicture = GetListed(uiPicture);
 	if (uiPicture < NumPatternPictures())
 	{
 		return SInt32Vec2(PICTURE_WIDTH, GetPictureHeight(mpcList->Get(uiPicture)->uiSlope));
@@ -579,7 +648,7 @@ CBoardPicture* CPictureStore::Get(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Ground with a slab on it isn't counted: it was never a guide to paint.
+// What's made from the list's isn't counted: it was never a guide to paint.
 //
 //////////////////////////////////////////////////////////////////////////
 size CPictureStore::NumFinished(void)
@@ -588,7 +657,7 @@ size CPictureStore::NumFinished(void)
 	size	uiFinished;
 
 	uiFinished = 0;
-	for (ui = 0; ui < GetFirstPart(); ui++)
+	for (ui = 0; ui < GetFirstMade(); ui++)
 	{
 		uiFinished += IsFinished(ui) ? 1 : 0;
 	}
@@ -736,24 +805,36 @@ bool CPictureStore::FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, S
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same, but ground that has slabs is the picture of it with the part of
-// one that's laid there.
+// The same, but as it's shown there: ground that has slabs with the part of
+// one that's laid there, and a building's walls in its look, any lit window
+// one of those it might be by its place.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPictureStore::FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace)
 {
-	uint64	uiKey;
-	size	uiPart;
+	SMadePicture	sMade;
+	size			uiPart;
 
 	if (!FindCell(x, y, iLevel, puiPicture, psPlace))
 	{
 		return false;
 	}
+	memset(&sMade, 0, sizeof(SMadePicture));
+	sMade.uiPicture = (uint32)*puiPicture;
+	sMade.uiPart = RP_Max;
 	uiPart = FindSlabPart(*puiPicture, x, y, iLevel);
-	if (uiPart != SLAB_NONE)
+	sMade.uiSlab = (uint16)((uiPart != SLAB_NONE) ? uiPart + 1 : 0);
+	if (!IsFinished(*puiPicture))
 	{
-		uiKey = GetSlabKey(*puiPicture, uiPart);
-		*puiPicture = GetFirstSlab() + *mcSlabIndices.Get(&uiKey);
+		sMade.uiLook = mpcGrid->GetPattern(x, y, iLevel).uiLook;
+		if ((sMade.uiLook != LOOK_NONE) && (*mauiLitWalls.Get(*puiPicture) != 0))
+		{
+			sMade.uiWindows = GetWindowsAt(x, y, (iLevel - mpcGrid->GetGroundLevel(x, y)) / LEVELS_IN_STOREY);
+		}
+	}
+	if ((sMade.uiSlab != 0) || (sMade.uiLook != LOOK_NONE))
+	{
+		*puiPicture = FindMade(&sMade);
 	}
 	return true;
 }
@@ -871,7 +952,7 @@ bool CPictureStore::IsGround(size uiPicture)
 {
 	SInt32Vec3	sPlace;
 
-	sPlace = mpcList->Get(uiPicture)->sPlace;
+	sPlace = mpcList->Get(GetListed(uiPicture))->sPlace;
 	return sPlace.z == mpcGrid->GetGroundLevel(sPlace.x, sPlace.y);
 }
 
@@ -900,7 +981,7 @@ void CPictureStore::GetSides(size uiPicture, uint16* puiEast, uint16* puiSouth)
 	SCityPicture*	psPicture;
 	SFinePattern	sTurned;
 
-	psPicture = mpcList->Get(uiPicture);
+	psPicture = mpcList->Get(GetListed(uiPicture));
 	TurnPattern(&sTurned, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn);
 	GetFacadeKinds(&sTurned, CS_East, puiEast);
 	GetFacadeKinds(&sTurned, CS_South, puiSouth);
@@ -933,7 +1014,7 @@ bool CPictureStore::HasFan(size uiPicture)
 	uint16	auiSouth[PATTERN_SIZE * PATTERN_SIZE];
 
 	GetSides(uiPicture, auiEast, auiSouth);
-	return !masPictures.Get(uiPicture)->bFinished && (mcFacades.HasFan(auiEast) || mcFacades.HasFan(auiSouth));
+	return !IsFinished(GetListed(uiPicture)) && (mcFacades.HasFan(auiEast) || mcFacades.HasFan(auiSouth));
 }
 
 
@@ -944,9 +1025,11 @@ bool CPictureStore::HasFan(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::DrawTurnedFan(CColourPicture* pcDest, size uiPicture, int32 iTurn)
 {
+	uiPicture = StartMade(uiPicture);
 	mcFacades.TurnFans(iTurn);
 	DrawGuideOf(pcDest, uiPicture);
 	mcFacades.TurnFans(0);
+	StopMade();
 }
 
 
@@ -961,7 +1044,7 @@ EWindowLight CPictureStore::GetWindowLight(size uiPicture)
 	uint16			auiSouth[PATTERN_SIZE * PATTERN_SIZE];
 	EWindowLight	eLight;
 
-	if (masPictures.Get(uiPicture)->bFinished)
+	if (IsFinished(GetListed(uiPicture)))
 	{
 		return WL_None;
 	}
@@ -979,7 +1062,8 @@ EWindowLight CPictureStore::GetWindowLight(size uiPicture)
 void CPictureStore::DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture)
 {
 	mcFacades.SwitchWindows(true);
-	DrawGuideOf(pcDest, uiPicture);
+	DrawGuideOf(pcDest, StartMade(uiPicture));
+	StopMade();
 	mcFacades.SwitchWindows(false);
 }
 

@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include "BaseLib/IntegerHelper.h"
 #include "SupportLib/ColourARGB32.h"
+#include "AreaGlow.h"
 #include "ChangingPictures.h"
 #include "CityTraffic.h"
 
@@ -108,16 +109,24 @@ static ARGB32 GetDarkGlass(ARGB32 sColour)
 //////////////////////////////////////////////////////////////////////////
 void CChangingPictures::Init(CPictureStore* pcStore, CPropTable* pcProps)
 {
-	SChangingPicture*	psPicture;
-	size				ui;
-
 	mpcStore = pcStore;
 	mpcProps = pcProps;
 	masPictures.Init();
-	masPictures.AddNum(pcStore->NumPictures());
-	for (ui = 0; ui < masPictures.NumElements(); ui++)
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The store has more pictures as more of the city is seen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::Reach(size uiPicture)
+{
+	SChangingPicture*	psPicture;
+
+	while (masPictures.NumElements() <= uiPicture)
 	{
-		psPicture = masPictures.Get(ui);
+		psPicture = masPictures.Add();
 		psPicture->bLookedAt = false;
 		psPicture->eChange = PC_None;
 		psPicture->iFrames = 0;
@@ -157,6 +166,7 @@ SChangingPicture* CChangingPictures::Get(size uiPicture)
 {
 	SChangingPicture*	psPicture;
 
+	Reach(uiPicture);
 	psPicture = masPictures.Get(uiPicture);
 	if (!psPicture->bLookedAt)
 	{
@@ -332,7 +342,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 			psPicture->iFrames = SCREEN_SHOWS + 1;
 			psPicture->iLate = (psProp->uiProp - PR_BigScreen) / 2 * SHOW_TICKS / SCREEN_SHOWS;
 		}
-		else if ((psProp->uiProp >= PR_Sign) || ((psProp->uiProp >= PR_BladeSign) && (psProp->uiProp < PR_BigScreen)))
+		else if (IsNeon(psProp->uiProp))
 		{
 			psPicture->eChange = PC_Neon;
 			psPicture->iFrames = 1 + NEON_LETTERS;

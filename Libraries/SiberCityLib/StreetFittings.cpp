@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "GroundFittings.h"
 #include "StreetFittings.h"
 
 
@@ -35,8 +36,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //How many places in a hundred have something.
-static const int32	gaiPavementChances[CD_Max] = {48, 74, 58, 40, 42, 26};
-static const int32	gaiAlleyChances[CD_Max] = {14, 26, 30, 20, 30, 26};
+static const int32	gaiPavementChances[CD_Max] = {58, 82, 68, 50, 54, 38};
+static const int32	gaiAlleyChances[CD_Max] = {18, 34, 38, 26, 38, 34};
 
 //How many streets in a hundred have wires along them.
 static const int32	gaiWireChances[CD_Max] = {10, 60, 80, 80, 85, 50};
@@ -65,6 +66,27 @@ static const SStreetFitting	gasPavementFittings[] =
 	{PR_BagPile,			FB_Kerb,		{0,		8,		12,		8,		8,			2}},
 	{PR_Bicycles,			FB_Kerb,		{0,		6,		12,		12,		2,			0}},
 	{PR_CrateStack,			FB_Wall,		{0,		6,		0,		0,		10,			8}},
+	{PR_StreetPlaneLush,	FB_Kerb,		{16,	10,		16,		20,		4,			2}},	//Each as it does there.
+	{PR_StreetGinkgoLush,	FB_Kerb,		{12,	8,		8,		8,		2,			0}},
+	{PR_StreetCherryLush,	FB_Kerb,		{8,		10,		6,		12,		0,			0}},
+	{PR_PlanterShrub,		FB_Either,	{12,	8,		6,		8,		0,			0}},
+	{PR_PlanterEmpty,		FB_Either,	{2,		4,		6,		2,		6,			6}},
+	{PR_Motorbike,			FB_Kerb,		{8,		12,		14,		12,		10,			6}},
+	{PR_Moped,				FB_Kerb,		{6,		10,		12,		12,		4,			2}},
+	{PR_CargoTrike,			FB_Kerb,		{0,		6,		4,		2,		6,			2}},
+	{PR_DeliveryCart,		FB_Either,	{2,		8,		2,		0,		8,			4}},
+	{PR_StreetFan,			FB_Wall,		{4,		6,		2,		0,		6,			6}},
+	{PR_RoadSign,			FB_Kerb,		{12,	12,		12,		12,		12,			14}},
+	{PR_NamePost,			FB_Kerb,		{8,		8,		8,		8,		6,			6}},
+	{PR_NeonTotem,			FB_Kerb,		{16,	18,		8,		2,		4,			2}},
+	{PR_SandwichBoard,		FB_Kerb,		{4,		14,		6,		2,		2,			0}},
+	{PR_MapStand,			FB_Kerb,		{8,		6,		4,		2,		0,			0}},
+	{PR_NewsTicker,			FB_Kerb,		{12,	8,		2,		0,		0,			0}},
+	{PR_BuskerKit,			FB_Wall,		{4,		8,		2,		0,		0,			0}},
+	{PR_BarrelTable,		FB_Either,	{0,		10,		6,		2,		4,			2}},
+	{PR_Cones,				FB_Kerb,		{2,		2,		4,		4,		6,			8}},
+	{PR_SubwayEntrance,		FB_Kerb,		{90,	60,		40,		12,		0,			10}},
+	{PR_BasementSteps,		FB_Wall,		{6,		10,		10,		4,		6,			0}},
 };
 
 
@@ -82,6 +104,16 @@ static const SStreetFitting	gasAlleyFittings[] =
 	{PR_VendingMachine,		FB_Either,	{6,		8,		8,		0,		2,			0}},
 	{PR_TyreStack,			FB_Wall,		{0,		0,		4,		4,		12,			6}},
 	{PR_Shrine,				FB_Either,	{0,		4,		8,		8,		0,			0}},
+	{PR_BasementSteps,		FB_Wall,		{8,		14,		12,		6,		8,			4}},
+	{PR_AlleyMattress,		FB_Wall,		{4,		8,		12,		6,		8,			4}},
+	{PR_ShoppingTrolley,	FB_Wall,		{2,		8,		10,		6,		4,			2}},
+	{PR_Motorbike,			FB_Wall,		{2,		6,		10,		8,		8,			4}},
+	{PR_DeliveryCart,		FB_Wall,		{4,		10,		2,		0,		8,			6}},
+	{PR_BarrelTable,		FB_Wall,		{0,		8,		6,		2,		4,			2}},
+	{PR_CableDrum,			FB_Wall,		{4,		2,		2,		2,		10,			14}},
+	{PR_StreetFan,			FB_Wall,		{6,		6,		4,		0,		6,			6}},
+	{PR_GasCylinders,		FB_Wall,		{2,		4,		2,		2,		10,			12}},
+	{PR_NeonTotem,			FB_Either,	{4,		8,		4,		0,		0,			0}},
 };
 
 
@@ -148,7 +180,7 @@ const SStreetFitting* PickStreetFitting(const SStreetFitting* pasFittings, size 
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CStreetFittings::FitAll(void)
+void CStreetFittings::FitAll(COpenGround* pcOpen)
 {
 	size	ui;
 	int32	x;
@@ -168,7 +200,7 @@ void CStreetFittings::FitAll(void)
 		{
 			if (mpcLayout->GetGround(x, y) == CG_Pavement)
 			{
-				FitPavement(x, y);
+				FitPavement(x, y, pcOpen);
 			}
 			else if (mpcLayout->GetGround(x, y) == CG_Alley)
 			{
@@ -289,16 +321,17 @@ bool CStreetFittings::CanStopAt(SInt32Vec2 sCell, ECitySide eSide)
 //////////////////////////////////////////////////////////////////////////
 bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
 {
-	static const SStreetFitting	sShelter = {PR_BusShelter, FB_Either, {1, 1, 1, 1, 1, 1}};
-	SInt32Vec2					sStep;
-	SInt32Vec2					sLeft;
-	SInt32Vec2					sPlace;
-	ECitySide					eKerb;
-	int32						iInland;
-	int32						iPass;
-	int32						iBack;
-	bool						bWall;
+	SStreetFitting	sShelter = {PR_BusShelter, FB_Either, {1, 1, 1, 1, 1, 1}};
+	SInt32Vec2		sStep;
+	SInt32Vec2		sLeft;
+	SInt32Vec2		sPlace;
+	ECitySide		eKerb;
+	int32			iInland;
+	int32			iPass;
+	int32			iBack;
+	bool			bWall;
 
+	sShelter.uiProp = GetPropDesign(PR_BusShelter, GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, 0, STREET_CHANCES + 50));
 	eKerb = (ECitySide)((eSide + 1) & 3);
 	sStep = GetSideStep(eSide);
 	sLeft = GetSideStep(GetOppositeSide(eKerb));
@@ -342,9 +375,9 @@ ECityDistrict CStreetFittings::GetDistrict(int32 x, int32 y)
 // doesn't fit where it's tried is given up for another.
 //
 //////////////////////////////////////////////////////////////////////////
-void CStreetFittings::FitPavement(int32 x, int32 y)
+void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 {
-	const SStreetFitting*	psFitting;
+	SStreetFitting			sFitting;
 	SStreetFeatures			sFeatures;
 	SInt32Vec2				sStep;
 	ECityDistrict			eDistrict;
@@ -376,9 +409,10 @@ void CStreetFittings::FitPavement(int32 x, int32 y)
 	}
 	for (i = 0; i < STREET_TRIES; i++)
 	{
-		psFitting = PickStreetFitting(gasPavementFittings, sizeof(gasPavementFittings) / sizeof(SStreetFitting), eDistrict, GetChance(x, y, STREET_CHANCES + 2 + i) * 100 + GetChance(x, y, STREET_CHANCES + 10 + i));
-		bWall = (psFitting->eBack == FB_Wall) || ((psFitting->eBack == FB_Either) && !IsFaceSeen(eKerb));
-		if (bWall ? PutOnPavement(x + iInland * sStep.x, y + iInland * sStep.y, GetOppositeSide(eKerb), psFitting) : PutOnPavement(x, y, eKerb, psFitting))
+		sFitting = *PickStreetFitting(gasPavementFittings, sizeof(gasPavementFittings) / sizeof(SStreetFitting), eDistrict, GetChance(x, y, STREET_CHANCES + 2 + i) * 100 + GetChance(x, y, STREET_CHANCES + 10 + i));
+		sFitting.uiProp = GetPropDesign(GetStreetTree(sFitting.uiProp, pcOpen->GetHealth(x, y)), GetChance(x, y, STREET_CHANCES + 20));
+		bWall = (sFitting.eBack == FB_Wall) || ((sFitting.eBack == FB_Either) && !IsFaceSeen(eKerb));
+		if (bWall ? PutOnPavement(x + iInland * sStep.x, y + iInland * sStep.y, GetOppositeSide(eKerb), &sFitting) : PutOnPavement(x, y, eKerb, &sFitting))
 		{
 			return;
 		}
@@ -518,7 +552,7 @@ void CStreetFittings::FitAlley(int32 x, int32 y)
 	psFitting = PickStreetFitting(gasAlleyFittings, sizeof(gasAlleyFittings) / sizeof(SStreetFitting), eDistrict, GetChance(x, y, STREET_CHANCES + 31) * 100 + GetChance(x, y, STREET_CHANCES + 32));
 	if ((psFitting->eBack != FB_Either) || IsFaceSeen(eWall))
 	{
-		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, psFitting->uiProp, (uint8)eWall);
+		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, GetPropDesign(psFitting->uiProp, GetChance(x, y, STREET_CHANCES + 33)), (uint8)eWall);
 	}
 }
 
@@ -696,11 +730,21 @@ void CStreetFittings::DigUp(size uiRoad)
 //////////////////////////////////////////////////////////////////////////
 bool CStreetFittings::DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb)
 {
-	SInt32Vec2	asPlaces[DIG_LENGTH];
-	uint8		uiTurn;
-	int32		iAcross;
-	int32		iFirst;
-	int32		i;
+	static const uint16	aauiWorks[][DIG_LENGTH] =
+	{
+		{PR_RoadBarrier,	PR_CableTrench,		PR_CableTrench,		PR_RoadBarrier},
+		{PR_RoadBarrier,	PR_LadderHole,		PR_TrestleLamp,		PR_Cones},
+		{PR_Cones,			PR_CementMixer,		PR_CableTrench,		PR_RoadBarrier},
+		{PR_RoadBarrier,	PR_LadderHole,		PR_SitePump,		PR_RoadBarrier},
+		{PR_Cones,			PR_CableDrum,		PR_CableTrench,		PR_RoadBarrier},
+		{PR_RoadBarrier,	PR_CableTrench,		PR_LightMast,		PR_Cones},
+	};
+	const uint16*		puiWorks;
+	SInt32Vec2			asPlaces[DIG_LENGTH];
+	uint8				uiTurn;
+	int32				iAcross;
+	int32				iFirst;
+	int32				i;
 
 	iFirst = gasRoadKinds[psRoad->eKind].iPavement;
 	iAcross = ((eKerb == CS_North) || (eKerb == CS_West)) ? iFirst : gasRoadKinds[psRoad->eKind].iWidth - 1 - iFirst;
@@ -713,9 +757,10 @@ bool CStreetFittings::DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb)
 		}
 	}
 	uiTurn = psRoad->bAlongX ? CS_West : CS_North;
+	puiWorks = aauiWorks[GetChance(asPlaces[0].x, asPlaces[0].y, STREET_CHANCES + 44) % (sizeof(aauiWorks) / sizeof(aauiWorks[0]))];
 	for (i = 0; i < DIG_LENGTH; i++)
 	{
-		mcPlacer.Put(asPlaces[i].x, asPlaces[i].y, mpcGrid->GetGroundHeight(asPlaces[i].x, asPlaces[i].y) + ROAD_SURFACE_Z + 1, ((i == 0) || (i == DIG_LENGTH - 1)) ? PR_RoadBarrier : PR_CableTrench, uiTurn);
+		mcPlacer.Put(asPlaces[i].x, asPlaces[i].y, mpcGrid->GetGroundHeight(asPlaces[i].x, asPlaces[i].y) + ROAD_SURFACE_Z + 1, puiWorks[i], uiTurn);
 	}
 	return true;
 }

@@ -21,6 +21,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/BoardWeaver.h"
+#include "SiberCityLib/BuildingLooks.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/Facades.h"
 #include "SiberCityLib/Guide.h"
@@ -223,7 +224,7 @@ void TestCliffWalls(void)
 				}
 				apsSeen[uiSeen] = psFacade;
 				uiSeen++;
-				AssertIntHex(Set32BitColour((uint32)(FACADE_SHEET_LEFT + (CLIFF_HEIGHTS - iLevels) * 2 * FACADE_WIDTH), (uint32)(FACADE_SHEET_TOP + (CLIFF_HEIGHTS - iLevels + iFromTop) * FACADE_HEIGHT), (uint32)TEST_FACADE_BLUE, (uint32)255), psFacade->asPixels[0]);
+				AssertIntHex(Set32BitColour((uint32)(FACADE_SHEET_LEFT + (CLIFF_HEIGHTS - iLevels) * 2 * FACADE_WIDTH), (uint32)(FACADE_SHEET_TOP + (CLIFF_HEIGHTS - iLevels + iFromTop) * FACADE_HEIGHT), (uint32)TEST_FACADE_BLUE, (uint32)255), psFacade->aasPixels[0][0]);
 				for (iTurn = 0; iTurn < PATTERN_TURNS; iTurn++)
 				{
 					TurnPattern(&sTurned, &sPattern, (uint8)iTurn);
@@ -681,15 +682,55 @@ void TestPaintedFans(void)
 	iChanged = 0;
 	for (i = 0; i < FACADE_WIDTH * FACADE_HEIGHT; i++)
 	{
-		iChanged += (psFacade->asPixels[i] != sBefore.asPixels[i]) ? 1 : 0;
+		iChanged += (psFacade->aasPixels[0][i] != sBefore.aasPixels[0][i]) ? 1 : 0;
 	}
 	AssertTrue((iChanged > 200) && (iChanged < 400));
-	AssertTrue(psFacade->asPixels[(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20] == sBefore.asPixels[(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20]);
-	AssertInt((int32)(sBefore.asPixels[23] & 0xff), (int32)(psFacade->asPixels[32] & 0xff));
-	AssertInt((int32)((sBefore.asPixels[23] >> 8) & 0xff) - 10, (int32)((psFacade->asPixels[32] >> 8) & 0xff));
+	AssertTrue(psFacade->aasPixels[0][(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20] == sBefore.aasPixels[0][(FACADE_HEIGHT - 1) * FACADE_WIDTH + 20]);
+	AssertInt((int32)(sBefore.aasPixels[0][23] & 0xff), (int32)(psFacade->aasPixels[0][32] & 0xff));
+	AssertInt((int32)((sBefore.aasPixels[0][23] >> 8) & 0xff) - 10, (int32)((psFacade->aasPixels[0][32] >> 8) & 0xff));
 	cFacades.TurnFans(0);
 	AssertInt(0, memcmp(&sBefore, psFacade, sizeof(SFacade)));
 	cFacades.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A look is a sheet and a colour.  What's dull is turned to the colour and
+// about as light as it was, and what's lit isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestWallTints(void)
+{
+	ARGB32	sGrey;
+	ARGB32	sLit;
+	ARGB32	sTinted;
+	uint8	uiLook;
+	int32	iSheet;
+	int32	iTint;
+	int32	iDifferent;
+	int32	iLight;
+
+	sGrey = Set32BitColour((uint32)70, (uint32)74, (uint32)76, (uint32)255);
+	sLit = Set32BitColour((uint32)250, (uint32)150, (uint32)60, (uint32)255);
+	AssertTrue(TintWall(sGrey, LOOK_NONE) == sGrey);
+	iDifferent = 0;
+	for (iSheet = 0; iSheet < LOOK_SHEETS; iSheet++)
+	{
+		for (iTint = 0; iTint < LOOK_TINTS; iTint++)
+		{
+			uiLook = MakeLook(iSheet, iTint);
+			AssertTrue((uiLook != LOOK_NONE) && (uiLook < BUILDING_LOOKS));
+			AssertInt(iSheet, GetLookSheet(uiLook));
+			AssertInt(iTint, GetLookTint(uiLook));
+			AssertTrue(TintWall(sLit, uiLook) == sLit);
+			sTinted = TintWall(sGrey, uiLook);
+			iDifferent += (sTinted != sGrey) ? 1 : 0;
+			iLight = (int32)((sTinted & 0xff) * 30 + ((sTinted >> 8) & 0xff) * 59 + ((sTinted >> 16) & 0xff) * 11) / 100;
+			AssertTrue((iLight > 45) && (iLight < 105));
+		}
+	}
+	AssertTrue(iDifferent >= (LOOK_TINTS - 1) * LOOK_SHEETS);
 }
 
 
@@ -716,6 +757,7 @@ void TestFacades(void)
 	TestFacadeSheets();
 	TestPaletteChosen();
 	TestBoardPalettes();
+	TestWallTints();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

@@ -456,6 +456,10 @@ bool CRoomFloor::CanPut(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner)
 	int32				y;
 	int32				z;
 
+	if (IsFlat(uiProp))
+	{
+		return CanLay(uiProp, uiTurn, sCorner);
+	}
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	for (y = 0; y < psShape->asSizes[uiTurn].y; y++)
 	{
@@ -477,7 +481,50 @@ bool CRoomFloor::CanPut(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Or takes it away again.  The city isn't changed.
+// Whether something flat can be on the floor there, which it can be under whatever stands on it, but not in a wall or on
+// something else that's flat.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFloor::CanLay(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sSize;
+	uint64		uiFilled;
+	size		uiProps;
+	int32		iLevel;
+	int32		iAt;
+	int32		x;
+	int32		y;
+	int32		i;
+
+	x = sCorner.x >> PATTERN_SHIFT;
+	y = sCorner.y >> PATTERN_SHIFT;
+	iLevel = mpcGrid->GetGroundLevel(x, y) + miStorey * LEVELS_IN_STOREY;
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		if (IsFlat(psProp->uiProp) && (psProp->uiLevel == iLevel))
+		{
+			return false;
+		}
+		psProp++;
+	}
+	uiFilled = GetFilledIn(mpcGrid->GetPattern(x, y, iLevel));
+	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+	for (i = 0; i < sSize.x * sSize.y; i++)
+	{
+		iAt = ((sCorner.y & (PATTERN_SIZE - 1)) + i / sSize.x) * PATTERN_SIZE + (sCorner.x & (PATTERN_SIZE - 1)) + i % sSize.x;
+		if (((uiFilled >> iAt) & 1) != 0)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Or takes it away again.  The city isn't changed.  What's flat is in nobody's way.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomFloor::Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bThere)
@@ -488,6 +535,10 @@ void CRoomFloor::Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bTher
 	int32				y;
 	int32				z;
 
+	if (IsFlat(uiProp))
+	{
+		return;
+	}
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	for (y = 0; y < psShape->asSizes[uiTurn].y; y++)
 	{

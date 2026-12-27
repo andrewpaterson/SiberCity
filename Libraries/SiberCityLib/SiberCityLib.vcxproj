@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClCompile Include="AreaChanges.cpp" />
     <ClCompile Include="AreaDepths.cpp" />
+    <ClCompile Include="AreaGlow.cpp" />
     <ClCompile Include="AreaMovers.cpp" />
     <ClCompile Include="BoardPalette.cpp" />
     <ClCompile Include="BoardPicture.cpp" />
@@ -29,6 +30,7 @@
     <ClCompile Include="BuildingBuilder.cpp" />
     <ClCompile Include="BuildingCrossings.cpp" />
     <ClCompile Include="BuildingFittings.cpp" />
+    <ClCompile Include="BuildingLooks.cpp" />
     <ClCompile Include="BuildingPatterns.cpp" />
     <ClCompile Include="BuildingPlanner.cpp" />
     <ClCompile Include="BusLines.cpp" />
@@ -106,6 +108,8 @@
     <ClCompile Include="PictureStore.cpp" />
     <ClCompile Include="PlumePictures.cpp" />
     <ClCompile Include="PropBoxes.cpp" />
+    <ClCompile Include="GroundFittings.cpp" />
+    <ClCompile Include="OpenGround.cpp" />
     <ClCompile Include="PropGroups.cpp" />
     <ClCompile Include="PropPictures.cpp" />
     <ClCompile Include="PropPlacer.cpp" />
@@ -134,6 +138,7 @@
   <ItemGroup>
     <ClInclude Include="AreaChanges.h" />
     <ClInclude Include="AreaDepths.h" />
+    <ClInclude Include="AreaGlow.h" />
     <ClInclude Include="AreaMovers.h" />
     <ClInclude Include="BoardPalette.h" />
     <ClInclude Include="BoardPicture.h" />
@@ -142,6 +147,7 @@
     <ClInclude Include="BuildingBuilder.h" />
     <ClInclude Include="BuildingCrossings.h" />
     <ClInclude Include="BuildingFittings.h" />
+    <ClInclude Include="BuildingLooks.h" />
     <ClInclude Include="BuildingPatterns.h" />
     <ClInclude Include="BuildingPlanner.h" />
     <ClInclude Include="BusLines.h" />
@@ -209,6 +215,8 @@
     <ClInclude Include="PixelPicture.h" />
     <ClInclude Include="PlumePictures.h" />
     <ClInclude Include="PropBoxes.h" />
+    <ClInclude Include="GroundFittings.h" />
+    <ClInclude Include="OpenGround.h" />
     <ClInclude Include="PropGroups.h" />
     <ClInclude Include="PropPictures.h" />
     <ClInclude Include="PropPlacer.h" />

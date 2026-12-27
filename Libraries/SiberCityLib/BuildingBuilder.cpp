@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BuildingBuilder.h"
+#include "OpenGround.h"
 #include "LineBuilder.h"
 #include "PropPlacer.h"
 
@@ -32,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SIGN_LOWEST			10	//Fine cells over the ground's bottom that a sign must be: a person and the ground.
 #define STEP_TWICE_WIDTH	8	//A tier as wide steps back twice.
 #define DOOR_STEP_HEIGHT	2	//Fine cells a door may be above or below the ground outside and have no steps,
+#define PITCHED_STOREYS		4	//The most a building with a roof that isn't flat has.
 #define DOOR_HIGHEST		9	//and above it with them.
 #define DOOR_STEPS			1000	//More than any wall is long, so a door goes where it needs none if there's anywhere.
 #define DOOR_CUT_OFF		2000
@@ -174,6 +176,7 @@ void CBuildingBuilder::Init(CCityLayout* pcLayout, CCityGrid* pcGrid, CGroundMak
 	mpcGrid = pcGrid;
 	mpcGround = pcGround;
 	mpcRooms = pcRooms;
+	mpcOpen = NULL;
 	muiRoomsCutOff = 0;
 	masBuildings.Init();
 	masCells.Init();
@@ -733,6 +736,14 @@ int32 CBuildingBuilder::GetLevels(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Before Build.  It outlives it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::SetOpenGround(COpenGround* pcOpen) { mpcOpen = pcOpen; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingBuilder::Build(void)
@@ -750,6 +761,21 @@ void CBuildingBuilder::Build(void)
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its building's look, if any of its outside walls can be seen.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingBuilder::GetLook(int32 x, int32 y, SBuildingFeatures* psFeatures)
+{
+	if (((psFeatures->uiPart != BP_Storey) && (psFeatures->uiPart != BP_Roof)) || ((psFeatures->uiWalls & ((1 << CS_East) | (1 << CS_South))) == 0))
+	{
+		return LOOK_NONE;
+	}
+	return GetUnit(x, y)->uiLook;
 }
 
 
@@ -784,6 +810,7 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 			*psMade = mpcGrid->GetPatterns()->Add(&sPattern);
 		}
 		asLevels[iLevel] = *psMade;
+		asLevels[iLevel].uiLook = GetLook(x, y, &sFeatures);
 	}
 	mpcGrid->SetColumn(x, y, asLevels, iLevels);
 	for (iLevel = 0; iLevel < iLevels; iLevel++)
@@ -954,7 +981,7 @@ void CBuildingBuilder::HangSigns(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Shop) || (sFeatures.uiFront != WF_Lit))
+			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Shop) || !IsLitFront(sFeatures.uiFront))
 			{
 				continue;
 			}
@@ -1095,6 +1122,7 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 	{
 		psDest->uiThing = GetIndoorThing(x, y, iStorey);
 	}
+	psDest->uiFront = GetLaidFront(x, y, iStorey, psDest);
 }
 
 
@@ -1119,6 +1147,7 @@ bool CBuildingBuilder::GetRoomFeatures(int32 x, int32 y, int32 iStorey, SBuildin
 	psDest->uiInside = (uint8)(psCell->uiWalls | ((psCell->uiDoors & 0x0f) << BUILDING_WAY_SHIFT));
 	psDest->uiInsideDoor = (uint8)(psCell->uiDoors >> ROOM_DOOR_SHIFT);
 	psDest->uiFinish = (psCell->uiWalls != 0) ? psKind->uiFinish : (uint8)0;
+	psDest->uiBars = GetBars(x, y, iStorey, psCell);
 	psDest->uiFloor = ((psDest->uiPart == BP_Storey) && (psDest->uiUpper == 0)) ? psKind->uiFloor : (uint8)0;
 	for (iSide = 0; (iSide < CS_Max) && (psDest->uiPart == BP_Storey) && (psDest->uiOpening == WO_Window); iSide++)
 	{
@@ -1129,6 +1158,44 @@ bool CBuildingBuilder::GetRoomFeatures(int32 x, int32 y, int32 iStorey, SBuildin
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A passage on the ground's storey is part of the lobby.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsWatchedFrom(uint8 uiKind) { return (uiKind == RK_Lobby) || (uiKind == RK_Corridor) || (uiKind == RK_ChargeRoom); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The sides of it with a wall that's between a cell and where it's watched from.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingBuilder::GetBars(int32 x, int32 y, int32 iStorey, SRoomCell* psCell)
+{
+	SRoomCell*	psBeside;
+	SInt32Vec2	sStep;
+	uint8		uiHere;
+	uint8		uiThere;
+	uint8		uiBars;
+	int32		iSide;
+
+	uiBars = 0;
+	uiHere = mpcRooms->GetRoom(psCell->uiRoom)->uiKind;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		psBeside = ((psCell->uiWalls & (1 << iSide)) != 0) ? mpcRooms->GetCell(x + sStep.x, y + sStep.y, iStorey) : NULL;
+		uiThere = ((psBeside != NULL) && (psBeside->uiRoom != CITY_NONE)) ? mpcRooms->GetRoom(psBeside->uiRoom)->uiKind : (uint8)RK_None;
+		if (((uiHere == RK_Cell) && IsWatchedFrom(uiThere)) || ((uiThere == RK_Cell) && IsWatchedFrom(uiHere)))
+		{
+			uiBars |= (uint8)(1 << iSide);
+		}
+	}
+	return uiBars;
 }
 
 
@@ -1237,6 +1304,121 @@ uint8 CBuildingBuilder::GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How a unit's outside walls are laid out, by its place alone.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingBuilder::GetWallLayout(int32 x, int32 y, SWallLayout* psDest)
+{
+	static const uint8	auiHomes[] = {WF_Tall, WF_Tall, WF_Cables, WF_Pipe, WF_Panel, WF_Vents};
+	static const uint8	auiWorks[] = {WF_Vents, WF_Cables, WF_Pipe, WF_Vents, WF_Panel, WF_Hatch};
+	static const uint8	auiOthers[] = {WF_Panel, WF_Vents, WF_Tall, WF_Cables, WF_Pipe, WF_Panel};
+	static const uint8	auiTops[] = {WF_Dark, WF_Dark, WF_Vents, WF_Small, WF_Panel};
+	static const uint8	auiBottoms[] = {WF_Dark, WF_Dark, WF_Small, WF_Vents, WF_Panel, WF_Small};
+	SLayoutLot*			psLot;
+	EWindowShape		eShape;
+	const uint8*		puiOdd;
+	int32				iAt;
+	int32				iUp;
+	int32				iChance;
+
+	psLot = GetLot(x, y);
+	iAt = psLot->cRect.GetLeft() * 8 + GetCell(x, y)->uiUnit;
+	iUp = psLot->cRect.GetTop();
+	eShape = gasBuildingStyles[GetCell(x, y)->uiStyle].eWindow;
+	memset(psDest, 0, sizeof(SWallLayout));
+	psDest->bWarm = GetChance(iAt, iUp, 1400) < 40;
+	psDest->bGarage = GetChance(iAt, iUp, 1401) < 50;
+	if (eShape == WS_Curtain)
+	{
+		return;
+	}
+	puiOdd = ((psLot->eUse == LU_Apartments) || (psLot->eUse == LU_Hotel)) ? auiHomes : ((gasLotPlans[psLot->eUse].eFront == WO_Shutter) ? auiWorks : auiOthers);
+	psDest->iBay = 3 + GetChance(iAt, iUp, 1402) % 4;
+	psDest->iFirst = GetChance(iAt, iUp, 1403) % psDest->iBay;
+	iChance = GetChance(iAt, iUp, 1404);
+	psDest->uiOdd = (iChance < 84) ? puiOdd[iChance / 14] : (uint8)WF_Dark;
+	psDest->uiTop = auiTops[GetChance(iAt, iUp, 1405) / 20];
+	iChance = GetChance(iAt, iUp, 1406);
+	psDest->uiBottom = (iChance < 90) ? auiBottoms[iChance / 15] : (uint8)WF_Dark;
+	iChance = GetChance(iAt, iUp, 1407);
+	psDest->uiWindow = (uint8)((iChance < 45) ? WF_Dark : ((iChance < 72) ? WF_Pair : ((iChance < 84) ? WF_Small : WF_Dark)));
+	psDest->uiOther = (uint8)((GetChance(iAt, iUp, 1408) < 25) ? ((psDest->uiWindow == WF_Dark) ? WF_Pair : WF_Dark) : psDest->uiWindow);
+	if (eShape == WS_Slot)
+	{
+		psDest->uiWindow = WF_Dark;		//One high up along the wall, whatever else there is.
+		psDest->uiOther = WF_Dark;
+		psDest->uiOdd = (psDest->uiOdd == WF_Tall) ? (uint8)WF_Vents : psDest->uiOdd;
+		psDest->uiTop = WF_Dark;
+		psDest->uiBottom = (psDest->uiBottom == WF_Small) ? (uint8)WF_Vents : psDest->uiBottom;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a wall that can be seen shows, from what it would if every building's
+// were laid out alike: its light, or a fan or a pipe there by chance.  What
+// can't be seen is all dark, as it needs no patterns of its own.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingBuilder::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psFeatures)
+{
+	SWallLayout	sLayout;
+	SLayoutLot*	psLot;
+	uint8		uiSeen;
+	uint8		uiPiece;
+	int32		iColumn;
+	bool		bLit;
+
+	uiSeen = psFeatures->uiWalls & ~psFeatures->uiBlank & ((1 << CS_East) | (1 << CS_South));
+	if (uiSeen == 0)
+	{
+		return WF_Dark;
+	}
+	GetWallLayout(x, y, &sLayout);
+	bLit = IsLitFront(psFeatures->uiFront);
+	if ((psFeatures->uiOpening == WO_Shop) || (psFeatures->uiOpening == WO_Shutter))
+	{
+		return (uint8)((psFeatures->uiOpening == WO_Shutter) ? (sLayout.bGarage ? WF_Garage : WF_Dark) : (bLit ? (sLayout.bWarm ? WF_Blind : WF_Lit) : WF_Dark));
+	}
+	if ((psFeatures->uiFront == WF_Fan) || (psFeatures->uiFront == WF_Pipe) || (sLayout.iBay == 0))
+	{
+		return psFeatures->uiFront;
+	}
+
+	psLot = GetLot(x, y);
+	iColumn = (((uiSeen & (1 << CS_South)) != 0) ? x - psLot->cRect.GetLeft() : y - psLot->cRect.GetTop()) % sLayout.iBay;
+	uiPiece = (((iColumn - sLayout.iFirst) & 1) != 0) ? sLayout.uiOther : sLayout.uiWindow;
+	if ((iStorey == GetStoreys(x, y) - 1) && (iStorey >= 2) && (sLayout.uiTop != WF_Dark))
+	{
+		uiPiece = sLayout.uiTop;
+	}
+	else if ((iStorey == 0) && (sLayout.uiBottom != WF_Dark))
+	{
+		uiPiece = sLayout.uiBottom;
+	}
+	else if ((iColumn == sLayout.iFirst) && (sLayout.uiOdd != WF_Dark))
+	{
+		uiPiece = sLayout.uiOdd;
+	}
+	else if (!bLit && (GetChance(x, y, 1500 + iStorey) < 7))
+	{
+		uiPiece = (GetChance(x, y, 1500 + iStorey) < 3) ? WF_Hatch : WF_Boarded;
+	}
+
+	switch (uiPiece)
+	{
+	case WF_Dark:	return psFeatures->uiFront;
+	case WF_Small:	return (uint8)(bLit ? WF_SmallLit : WF_Small);
+	case WF_Pair:	return (uint8)(bLit ? WF_PairLit : WF_Pair);
+	case WF_Tall:	return (uint8)(bLit ? WF_TallLit : WF_Tall);
+	default:		return uiPiece;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Things stand in every second row, so there's always a way between them,
 // and clear of the stair and the lift.
 //
@@ -1310,6 +1492,35 @@ bool CBuildingBuilder::GetCoreFeatures(int32 x, int32 y, int32 iStorey, SBuildin
 
 //////////////////////////////////////////////////////////////////////////
 //
+// RT_None for a flat one.  They're on low buildings, never where people go or by the railway.
+//
+//////////////////////////////////////////////////////////////////////////
+ERoofThing CBuildingBuilder::GetPitchedRoof(int32 x, int32 y)
+{
+	//How many in a hundred of each use have one, and of those how many of glass.
+	static const int32	aaiChances[LU_Max][2] = {{0, 0}, {0, 0}, {0, 0}, {10, 80}, {0, 0}, {0, 0}, {34, 45}, {24, 15}, {46, 30}, {16, 40}, {0, 0}, {30, 20}, {46, 15}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}};
+	SLayoutLot*			psLot;
+	int32				iLeft;
+	int32				iTop;
+
+	psLot = GetLot(x, y);
+	iLeft = psLot->cRect.GetLeft();
+	iTop = psLot->cRect.GetTop();
+	if ((GetUnit(x, y)->iStoreys > PITCHED_STOREYS) || (GetStoreys(x, y) != GetUnit(x, y)->iStoreys) || (GetChance(iLeft, iTop, 310) >= aaiChances[psLot->eUse][0]))
+	{
+		return RT_None;
+	}
+	if (GetChance(iLeft, iTop, 311) >= aaiChances[psLot->eUse][1])
+	{
+		return RT_Sheet;
+	}
+	//The light's on under some of it.
+	return ((GetChance(iLeft, iTop, 312) < 70) && (GetChance(x, y, 313) < 26)) ? RT_LitGlass : RT_Glass;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A parapet is where the building goes no higher beyond the cell.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1318,6 +1529,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	SLayoutLot*		psLot;
 	SLotBuilding*	psBuilding;
 	SInt32Vec2		sStep;
+	SInt32Vec2		sNext;
 	int32			iSide;
 	int32			iStoreys;
 	int32			iChance;
@@ -1342,6 +1554,21 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	{
 		psDest->uiThing = (((x - psLot->cRect.GetLeft()) & 1) == 0) ? RT_SawLow : RT_SawHigh;
 		psDest->uiWalls = 0;
+		return;
+	}
+
+	psDest->uiThing = (uint8)GetPitchedRoof(x, y);
+	if (psDest->uiThing != RT_None)
+	{
+		for (iSide = 0; iSide < CS_Max; iSide++)
+		{
+			sStep = GetSideStep((ECitySide)iSide);
+			sNext = GetSideStep((ECitySide)((iSide + 1) & 3));
+			if (((psDest->uiWalls & ((1 << iSide) | (1 << ((iSide + 1) & 3)))) == 0) && (GetStoreys(x + sStep.x + sNext.x, y + sStep.y + sNext.y) < iStoreys))
+			{
+				psDest->uiInside |= 1 << iSide;
+			}
+		}
 		return;
 	}
 
@@ -1386,6 +1613,17 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether COpenGround has something for there, or a terrace.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingBuilder::HasOpenThing(int32 x, int32 y)
+{
+	return (mpcOpen != NULL) && ((mpcOpen->GetCell(x, y)->uiThing != OT_None) || (mpcOpen->GetCell(x, y)->uiHeight != GROUND_NONE));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The ground of a lot that isn't built on.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1400,13 +1638,16 @@ void CBuildingBuilder::GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	iChance = GetChance(x, y, 400);
 	psDest->uiPart = BP_Yard;
 	psDest->uiYard = (uint8)psPlan->eYard;
+	if ((mpcOpen != NULL) && (mpcOpen->GetCell(x, y)->uiYard != YARD_AS_LOT))
+	{
+		psDest->uiYard = mpcOpen->GetCell(x, y)->uiYard;
+	}
 	switch (psLot->eUse)
 	{
 	case LU_Vacant:
-		psDest->uiThing = (iChance < 18) ? YT_Weeds : ((iChance < 20) ? YT_Rubbish : YT_None);
+		psDest->uiThing = ((iChance >= 20) || HasOpenThing(x, y)) ? (uint8)YT_None : ((iChance < 18) ? (uint8)YT_Weeds : (uint8)YT_Rubbish);
 		return;
 	case LU_Park:
-		GetParkFeatures(x, y, psDest);
 		return;
 	case LU_CarPark:
 		GetCarParkFeatures(x, y, psDest);
@@ -1440,14 +1681,7 @@ void CBuildingBuilder::GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	}
 	else if (psDest->uiWalls == 0)
 	{
-		if (psPlan->eYard == YK_Grass)
-		{
-			psDest->uiThing = (iChance < 15) ? YT_Tree : YT_None;
-		}
-		else
-		{
-			psDest->uiThing = (iChance < 2) ? YT_Rubbish : YT_None;
-		}
+		psDest->uiThing = ((iChance < 2) && (psPlan->eYard != YK_Grass)) ? YT_Rubbish : YT_None;
 	}
 }
 
@@ -1470,7 +1704,7 @@ void CBuildingBuilder::GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures
 	case CD_DenseHousing:
 	case CD_LightHousing:
 		psDest->uiYard = (GetChance(GetLot(x, y)->cRect.GetLeft(), GetLot(x, y)->cRect.GetTop(), 411) < 50) ? YK_Slab : YK_Earth;
-		psDest->uiThing = (iChance < 4) ? YT_Tree : ((iChance < 9) ? YT_Weeds : ((iChance < 11) ? YT_Bench : ((iChance < 12) ? YT_Rubbish : YT_None)));
+		psDest->uiThing = (iChance < 9) ? YT_Weeds : ((iChance < 11) ? YT_Bench : ((iChance < 12) ? YT_Rubbish : YT_None));
 		break;
 	case CD_LightIndustry:
 	case CD_Industry:
@@ -1482,43 +1716,8 @@ void CBuildingBuilder::GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures
 		psDest->uiThing = (iChance < 2) ? YT_Rubbish : YT_None;
 		break;
 	}
-	psDest->uiThing = IsBeforeDoor(x, y) ? (uint8)YT_None : psDest->uiThing;
+	psDest->uiThing = (IsBeforeDoor(x, y) || HasOpenThing(x, y)) ? (uint8)YT_None : psDest->uiThing;
 	psDest->uiSide = (psDest->uiThing == YT_Bench) ? (uint8)(GetChance(x, y, 412) & 3) : 0;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Two paths across it, with benches that face them, and trees.
-//
-//////////////////////////////////////////////////////////////////////////
-void CBuildingBuilder::GetParkFeatures(int32 x, int32 y, SBuildingFeatures* psDest)
-{
-	SLayoutLot*	psLot;
-	int32		iX;
-	int32		iY;
-
-	psLot = GetLot(x, y);
-	iX = x - (psLot->cRect.GetLeft() + psLot->cRect.GetWidth() / 2);
-	iY = y - (psLot->cRect.GetTop() + psLot->cRect.GetHeight() / 2);
-	if ((iX == 0) || (iY == 0))
-	{
-		psDest->uiYard = YK_Path;
-	}
-	else if ((iY == -1) && ((iX & 3) == 2))
-	{
-		psDest->uiThing = YT_Bench;
-		psDest->uiSide = CS_South;
-	}
-	else if ((iX == -1) && ((iY & 3) == 2))
-	{
-		psDest->uiThing = YT_Bench;
-		psDest->uiSide = CS_East;
-	}
-	else if (GetChance(x, y, 400) < 30)
-	{
-		psDest->uiThing = YT_Tree;
-	}
 }
 
 

@@ -135,6 +135,53 @@ static void AssertInLines(CCityMaker* pcMaker, uint16 uiProp, int32 iPercent)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Another design of something is put and used as the plain one is, so it takes up the same.  What's flat is no higher than
+// can be walked over.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomFurnisherDesigns(void)
+{
+	static const uint16	auiPlain[] = {PR_Sofa, PR_Armchair, PR_SingleBed, PR_KitchenTable, PR_KitchenChair, PR_Wardrobe, PR_StudyDesk, PR_Fridge, PR_Television};
+	CPropTable			cProps;
+	uint16				uiProp;
+	size				ui;
+	int32				iPick;
+	int32				iDesigns;
+
+	cProps.Init();
+	iDesigns = 0;
+	for (ui = 0; ui < sizeof(auiPlain) / sizeof(uint16); ui++)
+	{
+		AssertShort(auiPlain[ui], GetPropDesign(auiPlain[ui], 0));
+		AssertShort(auiPlain[ui], GetPlainProp(auiPlain[ui]));
+		AssertTrue(GetPropDesign(auiPlain[ui], 1) != auiPlain[ui]);
+		for (iPick = 0; iPick < 12; iPick++)
+		{
+			uiProp = GetPropDesign(auiPlain[ui], iPick);
+			AssertShort(auiPlain[ui], GetPlainProp(uiProp));
+			AssertInt(0, memcmp(cProps.Get(uiProp)->asCells, cProps.Get(auiPlain[ui])->asCells, sizeof(cProps.Get(uiProp)->asCells)));
+			iDesigns += ((iPick > 0) && (uiProp != auiPlain[ui]) && (GetPropDesign(auiPlain[ui], iPick - 1) == uiProp - 1)) ? 1 : 0;
+		}
+	}
+	AssertTrue(iDesigns > 0);
+	AssertInt(PR_Toilet, GetPropDesign(PR_Toilet, 5));
+	AssertInt(PR_Toilet, GetPlainProp(PR_Toilet));
+	AssertInt(1, GetBedPlaces(PR_SingleBed3));
+	AssertInt(0, GetBedPlaces(PR_Sofa2));
+
+	for (uiProp = PR_RugStripes; uiProp <= PR_FoodTray; uiProp++)
+	{
+		AssertTrue(IsFlat(uiProp));
+		AssertInt(1, cProps.Get(uiProp)->iHeight);
+	}
+	AssertFalse(IsFlat(PR_RugStripes - 1));
+	AssertFalse(IsFlat(PR_FoodTray + 1));
+	cProps.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every home has somewhere to sleep for all who live there, and what stands in a room is in some order.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -682,6 +729,7 @@ void TestRoomFurnisher(void)
 	TestRoomFloorReach();
 	TestRoomFloorEverywhere();
 	TestRoomFloorReachPast();
+	TestRoomFurnisherDesigns();
 	TestRoomFurnisherBeds();
 	TestRoomFurnisherWays();
 

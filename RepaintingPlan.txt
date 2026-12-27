@@ -1,6 +1,6 @@
-Status: in progress 2026-12-26 - started on the user's word that night, with the (a) option for each choice; nothing in it is built yet
-Next: the set-up, then the walls that vary and the neon
-Waiting on the user: nothing; pictures from before and after are kept for each of its stops, and commits wait on the user's word
+Status: built 2026-12-27, all but what's under "Left out" at the end; about 343 generations used of the 900 to 1,200 expected; committed, not pushed
+Next: whatever you'd have done differently, once you've looked
+Waiting on the user: a look at D:\SiberCityWork\before and after, and at the city
 
 Repainting SiberCity's props and features, like take two, with varied walls and real trees
 ==========================================================================================
@@ -167,3 +167,32 @@ For you to decide
    is more work.
 5. Where the neon goes: (a) thick in shopping and nightlife streets, some in housing, and little round works and parks,
    so there's a contrast, or (b) thick everywhere.
+
+What was built
+--------------
+- Walls: 3 painted sheets a style and more pieces for ten of the styles, a wall colour and a layout for each building, kept
+  in the city's file (version 25). Neighbours never have the same look.
+- Neon in six colours, leaning to a few in each street: signs, blades, banners, totems, tubes along walls, up corners,
+  round doors and under the lines, with light on the walls and the ground, and puddles under some of the lowest signs. The
+  light costs 12 to 42 ms of a 1920 by 1080 redraw that's 110 to 190 ms in all. It isn't worked out again until the view moves.
+- Banks of grass, dry earth, rubble and concrete, with steps and paths. Those by the canal and the lines are concrete.
+- Eight kinds of tree in five stages by the air, with shrubs, hedges, flower beds, and grass that goes the same way.
+- Roofs: pitched sheet, glass and lit glass, tank platforms, catwalks, gardens and shacks. Below ground: basement steps, 15
+  subway entrances and four sunken parks.
+- 788 things in all, that were 323. The new ones and nearly all of the old ones were painted twice and the better one used.
+- Rooms: no wood on walls, floors or doors. Doors are steel. Classrooms have desks in pairs.
+- Cells have bars and a barred door, a drain, a tray and tally marks.
+- Room walls, the ground's slabs, cliffs and the canal's walls were painted again, and the better parts of them used.
+
+Left out, and why
+-----------------
+- Vehicles (9). Their sheets have to agree from every side, and a painting of each side doesn't.
+- Trees are as their models are. PixelLab put pale outlines round the leaves, twice.
+- Plain asphalt, yards and water stay plain, as they're most of what's seen. Eight painted slabs came out worse than what
+  was there and weren't used.
+- Only 2 of the 6 police stations have cells, 4 each. The others have no room for them. People are locked up in
+  them, but the lamp isn't joined to that yet: it's always green. The red one is made.
+- Round windows and dead tram tracks. Street trees are in steel planters and not in pits.
+- An underpass that people walk down into. The ways under the railway and the motorway have lights instead.
+- Linux wasn't built or tested.
+- With the behaviour work up to fabf810, all 54 Windows suites pass.

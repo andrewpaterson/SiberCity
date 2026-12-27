@@ -3,7 +3,8 @@
 `Finished` holds the pictures that have been painted, each named by the hash of what it is a picture of. A city uses
 them where it has them and its guides, plain blocks of colour, for the rest.
 
-`Facades` holds the outside walls, a sheet for each style of building, and two of what's seen
+`Facades` holds the outside walls, three sheets for each style of building (`concrete slab`, `concrete slab 2` and
+`concrete slab 3`) and three more for most with what's less often in a wall (`concrete slab more`), and two of what's seen
 where the ground drops, `retaining walls` and `rock faces`, and the canal's sides, `canal walls`. `Grounds` holds the ground, a tile for each kind of
 it. The guides have them, so most of the city is painted by these few.
 
@@ -79,7 +80,8 @@ Guides and sheets are in each thing's true colours, with the joints between slab
 with the walls and the ground that are painted.
 
 Walls are painted first. Have PixelLab's edit redraw a sheet from `FacadeGuides`, for 1 generation, and save it under
-the same name in `Facades`. Say what each block is, ask for the style of the strip at the top, and say there's to be no
+the same name in `Facades`. `scripts/wallsheets` has what was painted and cuts it up so that a sheet has one plain wall all
+over. Say what each block is, ask for the style of the strip at the top, and say there's to be no
 rust, wires or stains, or it adds plenty. A pipe has to be the same at the top of its storey as at the bottom, and
 PixelLab ends it in a bend, so put that right by hand. Where a storey is on the sheet twice the first is used.
 The sheets of cliffs have one three levels high, one two and one a level high, each twice; a higher one has the middle of the
@@ -103,6 +105,13 @@ exactly where the guide is.
 
 The things on roofs, streets and yards were made that way, by `scripts/propmodels` (its README says how). To change one,
 change its model there and not its picture here, or the next one made writes over it.
+
+To see some of the city without starting the game, 900 by 700 pixels of it at 21:00 round the game cell 322, 277:
+
+    Tools\MakeCity\x64\Release\MakeCity.exe --pictures Pictures --view 322,277,900,700 --to view --minute 1260
+
+`--levels 2` cuts it off at the ground's storey, so that its rooms are seen, and `--make city --seed 1 --where 114` says where
+each of a prop is, by its number in `Props.h`.
 
 In Aseprite, with the PixelLab plugin (`scripts/README.md` says how Claude drives it):
 

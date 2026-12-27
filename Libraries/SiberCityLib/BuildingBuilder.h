@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "RoomPlanner.h"
 
 
+class COpenGround;
+
+
 //How a use's lots are built on.
 struct SLotPlan
 {
@@ -38,6 +41,22 @@ struct SLotPlan
 	EWallOpening	eFront;			//The ground storey's, beside the door.
 	uint8			auiIndoor[2];	//EIndoorThing.
 	ERoofThing		eRoof;			//As well as what's on any roof.
+};
+
+
+//How the outside walls of a building's unit are laid out: columns of windows, in every so many of them one of something else,
+//and a storey at the top or the bottom that isn't like the rest.
+struct SWallLayout
+{
+	int32	iBay;			//Game cells from one odd column to the next.  0 if every one of its walls is glass.
+	int32	iFirst;
+	uint8	uiOdd;			//EWallFront of the odd column, WF_Dark for one like the rest.
+	uint8	uiWindow;		//The dark one of its shape of window, and
+	uint8	uiOther;		//of every second column's.
+	uint8	uiTop;			//The highest storey's, or WF_Dark.
+	uint8	uiBottom;
+	bool	bWarm;			//Its shops are lit warmly.
+	bool	bGarage;		//Its shutters are doors.
 };
 
 
@@ -62,6 +81,7 @@ protected:
 	CCityGrid*											mpcGrid;
 	CGroundMaker*										mpcGround;		//Planned, or NULL if it's all level.
 	CCityRooms*											mpcRooms;		//NULL if no storey is to be divided.
+	COpenGround*										mpcOpen;		//NULL until what isn't built on is planned.
 	size												muiRoomsCutOff;
 	CArrayLotBuilding									masBuildings;	//One for each lot.
 	CArrayTemplate<SBuiltCell>							masCells;		//What's on each game cell.
@@ -74,6 +94,7 @@ public:
 	void			Build(void);
 	size			PutSteps(void);
 	void			HangSigns(void);
+	void			SetOpenGround(COpenGround* pcOpen);
 	SLotBuilding*	GetBuilding(size uiLot);
 	CCityRooms*		GetRooms(void);
 	size			NumRoomsCutOff(void) const;
@@ -97,6 +118,7 @@ protected:
 	int32			GetDrop(int32 x, int32 y, ECitySide eSide);
 	SInt32Vec2		GetOutside(int32 x, int32 y, ECitySide eSide);
 	void			BuildColumn(int32 x, int32 y);
+	uint8			GetLook(int32 x, int32 y, SBuildingFeatures* psFeatures);
 	void			PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn);
 	void			PutDesk(int32 x, int32 y, int32 iLevel);
 	void			PutLooseChair(int32 x, int32 y, int32 iLevel);
@@ -104,16 +126,20 @@ protected:
 	void			GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
 	bool			GetCoreFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
 	void			GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
+	ERoofThing		GetPitchedRoof(int32 x, int32 y);
 	void			GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
+	bool			HasOpenThing(int32 x, int32 y);
 	void			GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDest);
 	void			GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
-	void			GetParkFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	void			GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* psDest);
 	uint8			GetFences(int32 x, int32 y);
 	uint8			GetWallFront(int32 x, int32 y, int32 iStorey, bool bShop);
 	uint8			GetRoomFront(int32 x, int32 y, int32 iStorey, uint8 uiWalls);
 	bool			GetRoomFeatures(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
+	uint8			GetBars(int32 x, int32 y, int32 iStorey, SRoomCell* psCell);
 	uint8			GetIndoorThing(int32 x, int32 y, int32 iStorey);
+	void			GetWallLayout(int32 x, int32 y, SWallLayout* psDest);
+	uint8			GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psFeatures);
 
 	SLayoutLot*		GetLot(int32 x, int32 y);
 	SBuiltCell*		GetCell(int32 x, int32 y);

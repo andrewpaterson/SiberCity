@@ -251,11 +251,15 @@ enum EHomeKind
 #define GROUND_LEVELS_MOST	15
 
 
+#define RUN_TURN_MASK		0x03
+#define RUN_LOOK_SHIFT		2
+
+
 //The same pattern, in the same turn, for some levels of a column.
 struct SCityRun
 {
 	uint16		uiPattern;
-	uint8		uiTurn;
+	uint8		uiTurn;			//And up RUN_LOOK_SHIFT the look of the building it's of, which a board needn't know of.
 	uint8		uiLevels;
 };
 
@@ -310,7 +314,7 @@ struct SClassBlock
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			24
+#define CITY_FILE_VERSION			25
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512

@@ -150,8 +150,8 @@ void TestPropSheets(void)
 		iWrong += (((sSheet.sSize.x > PROP_SHEET_MOST) || (sSheet.sSize.y > PROP_SHEET_MOST)) && !IsBoxed(cGuides.GetThing(uiThing)->uiProp)) ? 1 : 0;
 		iWrong += ((sSheet.sSize.x % 4 != 0) || (sSheet.sSize.y % 4 != 0)) ? 1 : 0;
 		cGuides.GetFileName(&szFileName, "Props", uiThing);
-		uiCar = (strstr(szFileName.Text(), _FS_ "car ") != NULL) ? uiThing : uiCar;
-		uiBin = (strstr(szFileName.Text(), _FS_ "bin ") != NULL) ? uiThing : uiBin;
+		uiCar = (cGuides.GetThing(uiThing)->uiProp == PR_CarNose) ? uiThing : uiCar;
+		uiBin = (cGuides.GetThing(uiThing)->uiProp == PR_Bin) ? uiThing : uiBin;
 
 		//Its red is made a mark of where it's from, and so is a halo of one pixel.
 		cGuides.DrawSheet(&cSheet, uiThing);
@@ -266,7 +266,7 @@ void TestPropsDrawn(void)
 	int32			i;
 
 	cPatterns.Init();
-	cGrid.Init(64, 64, &cPatterns);
+	cGrid.Init(192, 64, &cPatterns);
 	FillTestGround(&cGrid, &cPatterns);
 	cList.Init();
 	cList.Gather(&cGrid);

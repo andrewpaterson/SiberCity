@@ -1,0 +1,86 @@
+{
+"canal walls": [
+2,
+0.5
+],
+"crazed asphalt": [
+0,
+0
+],
+"dry grass": [
+0,
+0
+],
+"grass": [
+2,
+0.45
+],
+"mended asphalt": [
+1,
+0.6
+],
+"neon water": [
+0,
+0
+],
+"oily water": [
+0,
+0
+],
+"patched roofing felt": [
+1,
+0.6
+],
+"patchy grass": [
+2,
+0.5
+],
+"puddled asphalt": [
+0,
+0
+],
+"retaining walls": [
+1,
+0.55
+],
+"rock faces": [
+1,
+0.5
+],
+"rubble ground": [
+0,
+0
+],
+"shell roof": [
+1,
+0.6
+],
+"stained yard": [
+1,
+0.6
+],
+"steel roof": [
+0,
+0
+],
+"walked roof gravel": [
+1,
+0.5
+],
+"waste ground": [
+2,
+0.6
+],
+"wet asphalt": [
+0,
+0
+],
+"wet cobble": [
+1,
+0.4
+],
+"worn asphalt": [
+1,
+0.6
+]
+}

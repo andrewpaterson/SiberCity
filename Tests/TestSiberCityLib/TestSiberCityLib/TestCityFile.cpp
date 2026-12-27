@@ -82,6 +82,7 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 	SClassBlock					sBlock;
 	size						ui;
 	size						uiWrong;
+	size						uiLooks;
 	int32						x;
 	int32						y;
 	int32						z;
@@ -107,6 +108,7 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 	}
 	AssertSize(0, uiWrong);
 
+	uiLooks = 0;
 	//As a board would find what's at a place, by the shared functions alone.
 	for (i = 0; i < 4000; i++)
 	{
@@ -117,7 +119,10 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore)
 		psRun = FindCityRun(cFile.GetRegionColumns(ui)->asColumns, cFile.GetRegionRuns(ui), (uint16)((x & 15) + (y & 15) * 16), (uint8)z);
 		sPattern = pcMaker->mcGrid.GetPattern(x, y, z);
 		uiWrong += (((psRun != NULL) ? psRun->uiPattern : PATTERN_AIR) != sPattern.uiPattern) ? 1 : 0;
+		uiWrong += ((psRun != NULL) && ((psRun->uiTurn >> RUN_LOOK_SHIFT) != sPattern.uiLook)) ? 1 : 0;
+		uiLooks += (sPattern.uiLook != 0) ? 1 : 0;
 	}
+	AssertTrue(uiLooks > 50);
 	AssertSize(0, uiWrong);
 
 	for (ui = 0; ui < pcMaker->mcPatterns.NumPatterns(); ui++)

@@ -44,19 +44,17 @@ struct SStoredPicture
 };
 
 
-//A picture of the list's with its ground another's.
-struct SSlabPicture
+//A picture of the list's as it's shown somewhere: with its ground a slab's, its walls as a building has them, or only some
+//of it.
+struct SMadePicture
 {
-	size	uiPicture;
-	size	uiPart;			//CGroundSlabs'.
-};
-
-
-//A picture of the list's that's only some of it.
-struct SPartPicture
-{
-	size		uiPicture;
-	ERoomPart	ePart;
+	uint32		uiPicture;		//The list's.
+	uint32		uiShape;		//One of the same shape and size with none of that but its part: it or another made one.
+	uint32		uiWhole;		//The one it's some of, if it's a part.
+	uint16		uiSlab;			//CGroundSlabs' part and 1, or 0.
+	uint8		uiLook;			//BuildingLooks.h's.
+	uint8		uiWindows;		//Which of the ways its lit windows are painted.
+	uint8		uiPart;			//ERoomPart, or RP_Max for all of it.
 };
 
 
@@ -64,11 +62,10 @@ struct SPartPicture
 //are the props' (CPropPictures), whether or not the city has any of them.  A guide is drawn when it's first asked for, as few
 //are ever seen, and they're put into a board's colours when they're first asked for in those.
 //
-//Then come the parts of the list's that have rooms in them (RoomParts.h), drawn when they're first asked for.
-//
-//Last are the pictures of ground and roofs with a slab's part on them, one for each picture and part that come together in
-//the city.  There are thousands and few are ever seen, so each is drawn when it's first asked for.
-//Only FindShownCell gives one of these; FindCell gives the list's.
+//Last are those that are made from the list's when they're first found: ground and roofs with a slab's part on them, walls in
+//their building's look with one of a number of windows, and parts of what has rooms in it (RoomParts.h).  A city has many
+//thousands and few are ever seen, so there are more pictures as more of the city is, and each is drawn when it's first asked
+//for.  Only FindShownCell and FindPart give one of these; FindCell gives the list's.
 //
 //A finished picture's file is its hash's 16 digits and .png in the folder Finished.  It's either the tile alone, or the
 //whole sheet the tile was painted in, which the tile is cut out of by the sheet's mask, any more of it staying as its
@@ -80,17 +77,17 @@ protected:
 	CCityGrid*							mpcGrid;
 	CPictureList*						mpcList;
 	CPropPictures						mcProps;
-	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them, as mcProps has, as masPartPictures and then as masSlabPictures.
+	CArrayTemplate<SStoredPicture>		masPictures;	//As the list has them, as mcProps has and then as masMade.
 	SBoardPalette						msPalette;		//The HCP65's, chosen from the pictures and the people's.
 	bool								mbPalette;		//It has been chosen.
 	CBoardWeaver						macWeavers[BD_Max];
 	bool								mabWeavers[BD_Max];	//Each of those has been started.
 	CFacades							mcFacades;		//The guides' painted walls and ground.
 	CGroundSlabs						mcSlabs;
-	CArrayTemplate<SPartPicture>		masPartPictures;
-	CArrayTemplate<uint32>				mauiParts;		//Of each of the list's, for each ERoomPart, which of those it is or UINT32_MAX.
-	CArrayTemplate<SSlabPicture>		masSlabPictures;
-	CHashMapTemplate<uint64, uint32>	mcSlabIndices;	//By GetSlabKey.
+	CArrayTemplate<SMadePicture>		masMade;
+	CHashMapTemplate<uint64, uint32>	mcMadeIndices;	//By GetMadeKey.
+	CArrayTemplate<uint8>				mauiParts;		//Of each of the list's, a bit for each ERoomPart it has.
+	CArrayTemplate<uint8>				mauiLitWalls;	//And whether it has a lit window that's seen from outside.
 	CArrayTemplate<uint16>				mauiSlabKinds;	//Of each of the list's, the kind of its ground that has slabs, or air.
 	CChars								mszDirectory;
 	CChars								mszProblems;	//A line for each finished picture that something is wrong with.
@@ -109,6 +106,8 @@ public:
 	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	size			GetIndex(SCityPicture* psPicture);
 	size			NumPictures(void) const;
+	size			GetListed(size uiPicture);
+	uint8			GetLook(size uiPicture);
 	size			NumPatternPictures(void) const;
 	bool			IsProp(size uiPicture);
 	CPropPictures*	GetPropPictures(void);
@@ -143,16 +142,18 @@ protected:
 	void			ChoosePalette(void);
 	void			InitStored(SStoredPicture* psStored);
 	void			WeavePicture(size uiPicture, EBoard eBoard);
-	void			DrawSlabPicture(size uiPicture);
-	void			MakePartPictures(void);
+	void			LookAtList(void);
 	void			DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture);
 	bool			LoadFinished(size uiPicture);
-	void			MakeSlabPictures(void);
 	uint16			FindSlabKind(size uiPicture);
 	size			FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel);
-	uint64			GetSlabKey(size uiPicture, size uiPart);
-	size			GetFirstPart(void);
-	size			GetFirstSlab(void);
+	bool			HasLitWall(const SFinePattern* psTurned);
+	size			FindMade(const SMadePicture* psMade);
+	uint64			GetMadeKey(const SMadePicture* psMade);
+	size			GetFirstMade(void);
+	SMadePicture*	GetMade(size uiPicture);
+	size			StartMade(size uiPicture);
+	void			StopMade(void);
 	void			GetSides(size uiPicture, uint16* puiEast, uint16* puiSouth);
 	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture);
 	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);

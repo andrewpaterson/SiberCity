@@ -9,6 +9,11 @@ of its turns, in `Pictures/Props`. It needs nothing but Python 3.
 | `iso.py` | The solids, what cells they fill, and how they look from the city's side |
 | `roofs.py`, `yards.py`, `lines.py` | The models: roofs, then streets, alleys and yards, and what's pasted on walls, then what's by the canal, the railway and the motorway |
 | `homes.py`, `offices.py`, `shops.py`, `works.py` | The models of what stands in the rooms people live in, in offices and machine rooms, in shops, bars and the like, and in works, police stations, hospitals, schools and the city's stations |
+| `trees.py`, `parks.py`, `ground.py`, `grass.py` | Trees and shrubs from dead to lush, what's in parks and squares, banks, fences, walls and what lies on the ground, and the slabs of grass |
+| `neon.py`, `walls.py` | Neon in six colours, and signs that are out; buttresses, ledges, pipes and the like on outside walls |
+| `indoors.py`, `outdoors.py` | More for rooms, and more for streets, parks, yards, roofs, the canal and the lines, with other designs of lamps, bins and benches |
+| `features.py` | Slabs of ground, cliffs and the canal's walls painted over again |
+| `look.py` | A page of models to look at: `python look.py <out.png> <module> <function> ["its name" ...]` |
 | `insides.py` | The walls, doors and floors of rooms: the sheets that are painted, and the pictures cut out of it |
 | `models.py` | Makes every model, and writes `PropBoxes.cpp` and the props' numbers in `Props.h` |
 | `pictures.py` | Guides to paint, and the finished sheets, with as much of a painting over the model as looks right |
@@ -33,6 +38,10 @@ To add a prop or change one, from this folder:
    if this is left out.
 5. `py -3 pictures.py finish`.
 
+A thing is painted twice over by calling its sheets `again <something>`: PixelLab's two takes are `... painted.png` and
+`... painted 2.png`, and `painted/better.json` says which one is used for each thing that isn't in its first. 0 is neither, but
+what was there before that. Trees aren't painted: PixelLab puts outlines round their leaves.
+
 A new prop is only seen once it's in a table: `gasRoofGroups` or `gasGroundGroups` in `PropGroups.cpp`, or
 `gasPavementFittings` or `gasAlleyFittings` in `StreetFittings.cpp`. What hangs on a wall is put there by
-`BuildingFittings.cpp`, and its name goes in `HUNG` in `pictures.py`, as only two of its turns are seen.
+`BuildingFittings.cpp`. What hangs has two turns and comes before `PR_PlaneLush`, and its name goes in `HUNG` in `pictures.py`, as only two of its turns are seen.

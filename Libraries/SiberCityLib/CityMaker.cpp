@@ -19,6 +19,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BuildingFittings.h"
+#include "CityLayers.h"
+#include "GroundFittings.h"
+#include "OpenGround.h"
 #include "PropGroups.h"
 #include "RoomFurnisher.h"
 #include "ServiceParking.h"
@@ -169,6 +172,9 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	CLineFittings		cLineFittings;
 	CRoomFurnisher		cFurnisher;
 	CServiceParking		cParking;
+	CCityLayers			cLayers;
+	COpenGround			cOpen;
+	CGroundFittings		cGroundFittings;
 	bool				bGround;
 
 	mcPatterns.Init();
@@ -188,6 +194,11 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	miRelief = cGround.GetRelief();
 	cBuildings.Init(&mcLayout, &mcGrid, bGround ? &cGround : NULL, &mcRooms);
 	muiRoomsCutOff = cBuildings.NumRoomsCutOff();
+	cLayers.Init();
+	cLayers.Make(this);
+	cOpen.Init(&mcLayout, &cBuildings, bGround ? &cGround : NULL, &cLayers);
+	cOpen.Plan();
+	cBuildings.SetOpenGround(&cOpen);
 	cBuildings.Build();
 	cFurnisher.Init(&mcGrid, &mcRooms);
 	cFurnisher.FurnishAll();
@@ -202,6 +213,9 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	}
 	muiDoorsCutOff = cBuildings.PutSteps();
 	muiCrossingsBlocked = PutCrossings(&mcGrid, &mcRooms);
+	cGroundFittings.Init(&mcLayout, &cBuildings, &cOpen, &mcGrid);
+	cGroundFittings.PutBanks();
+	muiBanks = cGroundFittings.NumBanks();
 
 	mcRoads.Make(&mcLayout);
 	mcBuses.Plan(&mcLayout, &mcRoads);
@@ -219,11 +233,17 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	cFittings.Init(&mcLayout, &cBuildings, &mcGrid);
 	cFittings.HangAll();
 	cFittings.Kill();
+	cGroundFittings.PutThings();
 	cGroups.Init(&mcLayout, &cBuildings, &mcGrid);
 	cGroups.FitRoofs();
 	cGroups.FitGrounds();
 	cGroups.Kill();
-	cStreetFittings.FitAll();
+	cGroundFittings.PutEdges();
+	cStreetFittings.FitAll(&cOpen);
+	cGroundFittings.PutLying();
+	cGroundFittings.Kill();
+	cOpen.Kill();
+	cLayers.Kill();
 	cStreetFittings.Kill();
 
 	mcRecords.Make(&mcLayout, &cBuildings, &cGround, &mcRoads);

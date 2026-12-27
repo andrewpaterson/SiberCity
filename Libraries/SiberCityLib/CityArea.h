@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/Maps.h"
 #include "SupportLib/SpriteMap.h"
 #include "AreaDepths.h"
+#include "AreaGlow.h"
 #include "PictureStore.h"
 
 
@@ -58,7 +59,8 @@ protected:
 	Ptr<CSpriteMap>		mpSprites;
 	Ptr<CMaps>			mpMaps;
 	CArray<CImageCel>	maCels;			//By the store's pictures, NULL until one is first seen.
-	CAreaDepths			mcDepths;		//Not an object.
+	CAreaDepths			mcDepths;		//Not an object, nor is
+	CAreaGlow			mcGlow;			//the signs' light, which there's none of in a board's colours.
 	CArrayTemplate<SAreaPicture>	masShown;	//The farthest first.
 	SInt32Vec2			msMiddle;		//The game cell in the middle of it,
 	SInt32Vec2			msOffset;		//and how many pixels right of that and below it the image's own middle is.
@@ -81,6 +83,7 @@ public:
 	int32			GetLevels(void) const;
 	size			NumSprites(void);
 	CAreaDepths*	GetDepths(void);
+	CAreaGlow*		GetGlow(void);
 	size			NumShown(void) const;
 	SAreaPicture*	GetShown(size uiShown);
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
@@ -89,7 +92,7 @@ public:
 protected:
 	bool			IsCut(int32 x, int32 y, int32 iLevel);
 	void			AddColumn(int32 x, int32 y);
-	void			AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);
+	void			AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell, bool bFlat = false);
 	Ptr<CImageCel>	GetCel(size uiPicture);
 };
 

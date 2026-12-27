@@ -11,8 +11,13 @@ sys.path.insert(0, HERE)
 from png import reada, writea
 PIC = HERE + "../../Pictures/"
 W = HERE + "painted/"
-HUNG = ("posters", "posters torn", "graffiti one", "graffiti two", "awning round", "awning lit", "awning slats", "wall riser", "wall louvres", "wall machine", "wall lamp", "wall cradle")
+HUNG = ("posters", "posters torn", "graffiti one", "graffiti two", "awning round", "awning lit", "awning slats", "wall riser", "wall louvres", "wall machine", "wall lamp", "wall cradle",
+        "wall ledge", "wall cornice", "wall buttress", "buttress foot", "wide pipe", "wide pipe foot", "warm pipe", "pipe run", "shop recess", "dead bowl", "dead words", "dead arrow", "dead blade words", "dead blade bars")
 BACK = (24, 30, 34)
+LETTERS = [a + b for a in ("", "a", "b", "c") for b in "abcdefghijklmnopqrstuvwxyz"]      #No capitals: Windows would take them for the small ones.
+
+
+def is_hung(name): return name in HUNG or name.startswith("neon ")
 
 
 def kind_turned(c, t):
@@ -36,10 +41,11 @@ def layout(p, i):
     sizes = [(x1 - x0, y1 - y0), (y1 - y0, x1 - x0)] * 2
     seen, T = [], []
     for t in range(4):
-        if p["name"] in HUNG and t in (1, 2): continue
+        if is_hung(p["name"]) and t in (1, 2): continue
+        if p["name"].startswith("neon upright ") and t != 0: continue      #Only up the corner that's seen.
         k = kind_turned(c, t); hx, hy = homes[t]
         k = {(x - hx, y - hy, z): f for (x, y, z), f in k.items()}
-        if k in seen and not p["name"] in HUNG: continue
+        if k in seen and not is_hung(p["name"]): continue
         seen.append(k)
         sx, sy = sizes[t]
         w, hh = (sx + sy) * 5 + 8, h * 6 + ((sx + sy) * 20 + 7) // 8 + 8 + 2
@@ -69,15 +75,25 @@ def load(): return {p["name"]: p for p in pickle.load(open(HERE + "props.pickle"
 
 
 def paints():
-    """{(name, turn): {(x, y): colour}} of what's been painted."""
+    """{(name, turn): {(x, y): colour}} of what's been painted.  What's been repainted is in REPAINTED too, and is the take better.json says, or none if that's 0."""
     o = {}
+    better = json.load(open(W + "better.json")) if os.path.exists(W + "better.json") else {}
     for f in sorted(glob.glob(W + "* where.json")):
-        g = f.replace(" where.json", " painted.png")
-        if not os.path.exists(g): continue
-        r = reada(g)
-        for name, t, X, Y, x0, y0, x1, y1 in json.load(open(f)):
-            o[name, t] = {(x, y): r[Y + y - y0][X + x - x0][:3] for y in range(y0, y1) for x in range(x0, x1)}
+        new = os.path.basename(f).startswith("again ")
+        for take in (1, 2, 3):
+            g = f.replace(" where.json", " painted.png" if take == 1 else " painted %d.png" % take)
+            if not os.path.exists(g): continue
+            r = None
+            for name, t, X, Y, x0, y0, x1, y1 in json.load(open(f)):
+                if new and better.get(name, 1) != take: continue
+                if not new and (take > 1 or (name, t) in REPAINTED): continue
+                r = r or reada(g)
+                if new: REPAINTED.add((name, t))
+                o[name, t] = {(x, y): r[Y + y - y0][X + x - x0][:3] for y in range(y0, y1) for x in range(x0, x1)}
     return o
+
+
+REPAINTED = set()
 
 
 def lum(c): return c[0] * .3 + c[1] * .59 + c[2] * .11
@@ -88,6 +104,7 @@ WEIGHT = {"big billboard": 1, "fish stall": .35, "dumpling bar": .45, "wall rise
           "fridge": .3, "kitchen counter": .3, "kitchen sink": .3, "shower": .3, "lockers": .4, "bath": .3, "toilet": .3, "washing machine": .3, "cooker": .4, "long table": .3, "generator": .3, "television": .45, "television crate": .4, "home terminal": .5, "sleeping pods": .25, "boiler": .25,
           "safe": .15, "water cooler": .2, "rolling shelves": .4, "chiller": .4, "switch rack": .4, "cable frame": .35, "tube station": .4, "left desk": .3, "lifted floor": .35, "time clock": .3, "tapped cables": .3, "board table": .3, "pool terminal": .4,
           "treatment couch": .35, "song table": .25, "booth table": .25, "repair bench": .4, "table game": .4, "bath pool": .45, "stock pots": .4, "bar counter": .45, "stacked sets": .5}
+AGAIN = {"hot plate": .3, "toilet": .3, "drinks cabinet": .3, "disk drives": .6}      #The same of what's repainted, if not .92.
 ALIKE = {"wire pole first": "wire pole", "wire pole last": "wire pole"}      #What's painted as another is.
 PLAIN = {("roof hut", 0), ("roof hut", 3), ("whip aerials", 0), ("dipole ring", 0), ("home aerials", 0), ("home aerials", 3), ("comb aerial", 0), ("comb aerial", 3), ("mesh dish", 0), ("bar scanner", 0)} | {(n, t) for n in ("kitchen island", "small fridge", "cupboard", "street bins") for t in (0, 3)}
 
@@ -96,7 +113,10 @@ def colours(p, t, paint):
     """What each pixel of the view is in the end."""
     v = p["views"][t]; o = outlined(v)
     q = paint.get((ALIKE.get(p["name"], p["name"]), t))
-    if q and (p["name"], t) not in PLAIN:
+    if q and (ALIKE.get(p["name"], p["name"]), t) in REPAINTED:
+        w = AGAIN.get(p["name"], .92)
+        for k, n in cleaned(v, q, o).items(): o[k] = tuple(int(a * w + e * (1 - w)) for a, e in zip(n, o[k]))
+    elif q and (p["name"], t) not in PLAIN:
         w = WEIGHT.get(p["name"], .62)
         for k, s in v.items():
             c, keep, wire = s[0], s[2], s[5]
@@ -135,6 +155,28 @@ def finish(names):
     print("done", "outside their pictures:", dict(n))
 
 
+def cleaned(v, q, o):
+    """A repainted view over its model's.  Rust that isn't the model's goes back to its colour, as light as what's round it was made."""
+    r = {}
+    for k, s in v.items():
+        c, keep, wire = s[0], s[2], s[5]
+        if keep or wire or k not in q: continue
+        n = q[k]
+        if (n[0] - n[2]) - (c[0] - c[2]) > 26 and n[0] > n[1]:
+            a = []
+            for y in range(-3, 4):
+                for x in range(-3, 4):
+                    b = (k[0] + x, k[1] + y)
+                    if b in v and b in q:
+                        m, e = q[b], v[b][0]
+                        if not ((m[0] - m[2]) - (e[0] - e[2]) > 26 and m[0] > m[1]): a.append(lum(m) / max(8, lum(e)))
+            a.sort(); f = max(.6, min(1.3, a[len(a) // 2])) if a else 1
+            n = tuple(max(0, min(255, int(e * f))) for e in c)
+        if any((k[0] + a, k[1] + b) not in v for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): n = tuple(min(a, e + 8) for a, e in zip(n, o[k]))
+        r[k] = tuple(int(a) for a in n)
+    return r
+
+
 def sheets(names, tag, strip):
     """Every turn that's painted, two for each thing (or as many as it has that differ), packed on 256 by 256."""
     P = load(); st = reada(strip)
@@ -164,9 +206,9 @@ def sheets(names, tag, strip):
         for k, c in outlined(P[a[0]]["views"][a[1]]).items(): page[Y + k[1] - a[3]][X + k[0] - a[2]] = tuple(c) + (255,)
         rec.append([a[0], a[1], X, Y] + list(a[2:])); s[2] += w + 7
     out = [(p, r) for p, r, _ in out]
-    for i, (_, r) in enumerate(out): print("abcdefghijkl"[i], ", ".join(sorted({q[0] for q in r})))
+    for i, (_, r) in enumerate(out): print(LETTERS[i], ", ".join(sorted({q[0] for q in r})))
     for i, (page, rec) in enumerate(out):
-        writea(W + "%s %s guide.png" % (tag, "abcdefghij"[i]), page); json.dump(rec, open(W + "%s %s where.json" % (tag, "abcdefghij"[i]), "w"))
+        writea(W + "%s %s guide.png" % (tag, LETTERS[i]), page); json.dump(rec, open(W + "%s %s where.json" % (tag, LETTERS[i]), "w"))
     print(len(out), "sheets", [len(r) for _, r in out])
 
 

@@ -24,7 +24,45 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropPlacer.h"
 
 
+#define NEON_COLOURS	6		//Pink, cyan, violet, green, red and amber.
+
+
+//The neon that's a prop in every one of its colours, in their order in Props.h.
+enum ENeon
+{
+	NE_Bowl,			//Flat on a wall, the first of NEON_FLAT.
+	NE_Eye,
+	NE_Dice,
+	NE_Glass,
+	NE_Arrow,
+	NE_Bolt,
+	NE_Cross,
+	NE_Words,
+	NE_MoreWords,
+
+	NE_BladeWords,		//Out over the pavement, the first of NEON_BLADES,
+	NE_BladeBowl,
+	NE_BladeArrow,
+	NE_BladeEye,
+	NE_BladeLong,		//and the first of NEON_LONG that are higher than a storey.
+	NE_BladeBars,
+	NE_Banner,			//Most of the way over an alley.
+
+	NE_Tube,			//Along a game cell of a wall.
+	NE_Doorway,
+	NE_Upright,			//A storey of a building's corner.
+
+	NE_Max,
+};
+
+
+#define NEON_FLAT		9
+#define NEON_BLADES		4
+#define NEON_LONG		2
+
+
 //Hangs on the buildings what stands out from them or crosses between them: balconies, galleries, fire escapes, awnings,
+//ledges, buttresses, pipes as thick as a person,
 //signs, screens and pipes, and cables over alleys.  They're all props, so no pattern of
 //the city is different for them.  It's done once the ground has its heights.
 //
@@ -53,17 +91,25 @@ protected:
 	bool	IsWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	bool	IsHome(void);
 	bool	IsIndustry(void);
+	int32	GetNeonChance(int32 iMost);
+	int32	GetDeadSigns(void);
+	uint16	GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon, int32 iWhat);
 	SInt32Vec2	GetBeside(int32 x, int32 y, ECitySide eSide);
 
 	bool	Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
 
+	void	ShapeWall(int32 x, int32 y, ECitySide eSide);
+	bool	StandAgainst(int32 x, int32 y, ECitySide eSide, uint16 uiFoot, uint16 uiMore);
 	void	FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
+	void	EdgeWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	void	FitHomeWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong);
 	void	FitWorkWall(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong);
 	void	HangWallLamp(int32 x, int32 y, ECitySide eSide, int32 iAlong);
 	void	HangCradle(void);
 	bool	IsDark(int32 x, int32 y, int32 iStorey);
 	void	FitShopFront(int32 x, int32 y, ECitySide eSide);
+	void	LightWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
+	void	WetUnder(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	void	PasteWall(int32 x, int32 y, ECitySide eSide);
 	void	FitPipes(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iAlong);
 	void	HangGalleries(void);

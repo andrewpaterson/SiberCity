@@ -43,7 +43,12 @@ def job(a):
                 for p in g:del px[p]
         for (x,y),c in h.items():
             v=px.get((x+dx,y+dy))
-            if y<=mid or v is None or far(v,c)<150 or name=="boilerwoman Running front":px[x+dx,y+dy]=c
+            if y<=mid or v is None or far(v,c)<150 or name in("boilerwoman Running front","suitman Walking front"):px[x+dx,y+dy]=c
+        if name=="suitman Walking front":
+            #A lamp that was painted on his forehead, and where his head's risen too far, a row or two less of his thighs.
+            for p in [p for p in px if (p[0]-dx,p[1]-dy) not in h and p[1]<=mid+dy and p[0]>=lx+dx and p not in first and px[p][0]>70 or p[1]<top+dy]:del px[p]
+            up=max(0,-3-dy);cy=max(y for x,y in px)-22
+            if up:px={(x,y+up if y<cy else y):c for (x,y),c in px.items() if not cy<=y<cy+up};dy+=up
         if n=="homewoman2":
             #Wisps of white hair that fly off behind the head.
             for p in [p for p in px if min(px[p])>95 and (p[0]-dx,p[1]-dy) not in h]:del px[p]

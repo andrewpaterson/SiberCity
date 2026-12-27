@@ -35,16 +35,93 @@ const SBuildingStyle	gasBuildingStyles[BS_Max] =
 	{"concrete slab",	FK_Concrete,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_Carpet,			FK_RoofGravel,		FK_CopingStone,	FK_InsidePlaster},
 	{"glass tower",		FK_MirroredGlass,			FK_SteelGirder,		FK_MirroredGlass,	WS_Curtain,	FK_Carpet,			FK_RoofGravel,		FK_SteelGirder,	FK_InsidePlaster},
 	{"rusted sheet",	FK_RustedCorrugatedSteel,	FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_RoofingFelt,		FK_CopingStone,	FK_InsideSheet},
-	{"riveted panels",	FK_RivetedPlate,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_WoodenFloor,		FK_RoofingFelt,		FK_CopingStone,	FK_InsidePlaster},
+	{"riveted panels",	FK_RivetedPlate,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_BareFloor,		FK_RoofingFelt,		FK_CopingStone,	FK_InsidePlaster},
 	{"panel block",		FK_CinderBlock,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_RoofingFelt,		FK_Concrete,	FK_InsidePlaster},
 	{"glazed tile",		FK_GlazedTile,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofingFelt,		FK_GlazedTile,	FK_InsidePlaster},
 	{"sheet steel",		FK_CorrugatedSteel,			FK_SteelGirder,		FK_WiredGlass,		WS_Slot,	FK_Concrete,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
 	{"armoured hall",	FK_RivetedPlate,			FK_VentGrille,		FK_GlassBlock,		WS_Slot,	FK_RaisedFloorTile,	FK_RoofGravel,		FK_RivetedPlate,	FK_InsideSheet},
 	{"capsule shell",	FK_CapsuleShell,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_FloorTile,		FK_CapsuleShell,	FK_CapsuleShell,	FK_InsidePlaster},
 	{"ribbed concrete",	FK_RibbedConcrete,			FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofGravel,		FK_RibbedConcrete,	FK_InsideConcrete},
-	{"patched sheet",	FK_PatchedSheet,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_WoodenFloor,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
+	{"patched sheet",	FK_PatchedSheet,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
 	{"works panels",	FK_WorksPanel,				FK_SteelGirder,		FK_WiredGlass,		WS_Curtain,	FK_Concrete,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
 };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a building's layout has on a wall in place of its style's window.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeWallPiece(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySide eSide, bool bUpper, EWallFront eFront, uint16 uiGlass)
+{
+	int32	iBottom;
+	int32	iTop;
+
+	iBottom = bUpper ? 0 : WINDOW_SILL_Z;
+	iTop = bUpper ? WINDOW_HEAD_Z : PATTERN_SIZE;
+	switch (eFront)
+	{
+	case WF_Vents:
+		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 3 : 4, bUpper ? 5 : 6, FK_VentGrille);
+		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : 7, bUpper ? 2 : PATTERN_SIZE, FK_VentGrille);
+		break;
+	case WF_Cables:
+		FillSide(psPattern, eSide, 3, 6, 0, 1, bUpper ? 0 : 1, PATTERN_SIZE, FK_CableBundle);
+		if (!bUpper)
+		{
+			FillSide(psPattern, eSide, 2, 7, 0, 1, 3, 6, FK_JunctionBox);
+		}
+		break;
+	case WF_Hatch:
+		if (!bUpper)
+		{
+			FillSide(psPattern, eSide, 1, 7, 0, 1, 2, PATTERN_SIZE, FK_SteelGirder);
+			FillSide(psPattern, eSide, 2, 6, 0, 1, 3, PATTERN_SIZE, FK_ServiceHatch);
+		}
+		else
+		{
+			FillSide(psPattern, eSide, 1, 7, 0, 1, 0, 2, FK_SteelGirder);
+			FillSide(psPattern, eSide, 2, 6, 0, 1, 0, 1, FK_ServiceHatch);
+		}
+		break;
+	case WF_Boarded:
+		FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, iTop, psStyle->uiFrame);
+		FillSide(psPattern, eSide, 2, 6, 0, 1, iBottom + (bUpper ? 0 : 1), iTop - (bUpper ? 1 : 0), FK_BoardedWindow);
+		break;
+	case WF_Small:
+	case WF_SmallLit:
+		if (bUpper)
+		{
+			FillSide(psPattern, eSide, 2, 6, 0, 1, 0, 4, psStyle->uiFrame);
+			FillSide(psPattern, eSide, 3, 5, 0, 1, 1, 3, uiGlass);
+		}
+		break;
+	case WF_Pair:
+	case WF_PairLit:
+		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, iTop, psStyle->uiFrame);
+		FillSide(psPattern, eSide, 1, 3, 0, 1, iBottom + (bUpper ? 0 : 1), iTop - (bUpper ? 1 : 0), uiGlass);
+		FillSide(psPattern, eSide, 5, 7, 0, 1, iBottom + (bUpper ? 0 : 1), iTop - (bUpper ? 1 : 0), uiGlass);
+		break;
+	case WF_Tall:
+	case WF_TallLit:
+		FillSide(psPattern, eSide, 2, 6, 0, 1, bUpper ? 0 : 2, bUpper ? 6 : PATTERN_SIZE, psStyle->uiFrame);
+		FillSide(psPattern, eSide, 3, 5, 0, 1, bUpper ? 0 : 3, bUpper ? 5 : PATTERN_SIZE, uiGlass);
+		break;
+	default:
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a light behind its window.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsLitFront(uint8 uiFront)
+{
+	return (uiFront == WF_Lit) || (uiFront == WF_Blind) || (uiFront == WF_SmallLit) || (uiFront == WF_PairLit) || (uiFront == WF_TallLit);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -57,7 +134,7 @@ void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySid
 	int32	iBottom;
 	int32	iTop;
 
-	uiGlass = (eFront == WF_Lit) ? FK_LitGlassPane : ((eFront == WF_Blind) ? FK_BlindLitGlassPane : psStyle->uiGlass);
+	uiGlass = (eFront == WF_Blind) ? FK_BlindLitGlassPane : (IsLitFront((uint8)eFront) ? FK_LitGlassPane : psStyle->uiGlass);
 	iBottom = bUpper ? 0 : WINDOW_SILL_Z;
 	iTop = bUpper ? WINDOW_HEAD_Z : PATTERN_SIZE;
 	if ((eFront == WF_Fan) && (psStyle->eWindow != WS_Curtain) && (psStyle->eWindow != WS_None))
@@ -69,6 +146,11 @@ void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, ECitySid
 	if ((eFront == WF_Pipe) && (psStyle->eWindow != WS_Curtain))
 	{
 		FillSide(psPattern, eSide, 2, 5, 0, 1, 0, PATTERN_SIZE, FK_SteamPipe);
+		return;
+	}
+	if ((eFront >= WF_Panel) && (eFront < WF_Garage) && (psStyle->eWindow != WS_Curtain))
+	{
+		MakeWallPiece(psPattern, psStyle, eSide, bUpper, eFront, uiGlass);
 		return;
 	}
 	switch (psStyle->eWindow)
@@ -125,15 +207,15 @@ void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySide eSide
 		break;
 	case WO_Shop:
 		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, bUpper ? 3 : PATTERN_SIZE, FK_SteelGirder);
-		if (eFront != WF_Lit)
+		if (!IsLitFront((uint8)eFront))
 		{
 			FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, bUpper ? 2 : PATTERN_SIZE, FK_RollerShutter);
 			break;
 		}
-		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : 4, bUpper ? 2 : PATTERN_SIZE, FK_CyanLitGlassPane);
+		FillSide(psPattern, eSide, 1, 7, 0, 1, bUpper ? 0 : 4, bUpper ? 2 : PATTERN_SIZE, (eFront == WF_Lit) ? FK_CyanLitGlassPane : FK_LitGlassPane);
 		break;
 	case WO_Shutter:
-		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, bUpper ? 5 : PATTERN_SIZE, FK_RollerShutter);
+		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, bUpper ? 5 : PATTERN_SIZE, (eFront == WF_Garage) ? FK_GarageDoor : FK_RollerShutter);
 		if (bUpper)
 		{
 			FillSide(psPattern, eSide, 0, 8, 0, 1, 5, 6, FK_SteelGirder);
@@ -203,6 +285,34 @@ void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All of a wall that's as wide as its game cell but the door in it.  A guide draws them as thin as they are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeBars(SFinePattern* psPattern, ECitySide eSide, int32 iBottom)
+{
+	uint16*	puiKind;
+	int32	i;
+	int32	x;
+	int32	y;
+	int32	z;
+
+	for (z = iBottom; z < PATTERN_SIZE; z++)
+	{
+		for (i = 0; i < PATTERN_SIZE; i++)
+		{
+			GetSidePlace(eSide, i, 0, &x, &y);
+			puiKind = &psPattern->auiKinds[GetFineIndex(x, y, z)];
+			if (((GetFineKind(*puiKind)->uiFlags & KIND_INSIDE) != 0) && (*puiKind != FK_InsideDoor))
+			{
+				*puiKind = FK_CellBars;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The walls between rooms, a fine cell thick, up to an outside wall and not
 // through it.  A door is as wide as an outside one, and shut unless it's
 // only a way.
@@ -233,6 +343,10 @@ void MakeInsideWalls(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 		{
 			FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z + 1 : PATTERN_SIZE, FK_DoorFrame);
 			FillSide(psPattern, eSide, 2, 6, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z : PATTERN_SIZE, ((psFeatures->uiInsideDoor & (1 << iSide)) != 0) ? FK_InsideDoor : FK_Air);
+		}
+		if ((psFeatures->uiBars & (1 << iSide)) != 0)
+		{
+			MakeBars(psPattern, eSide, iBottom);
 		}
 	}
 }
@@ -266,6 +380,69 @@ void MakeSawTooth(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far a fine cell is from a side of its game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetFromSide(int32 x, int32 y, ECitySide eSide)
+{
+	switch (eSide)
+	{
+	case CS_North:	return y;
+	case CS_East:	return PATTERN_SIZE - 1 - x;
+	case CS_South:	return PATTERN_SIZE - 1 - y;
+	default:		return x;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From each edge it goes up three fine cells in every four, to the top of its level.
+//
+//////////////////////////////////////////////////////////////////////////
+void MakePitchedRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern, const SBuildingStyle* psStyle)
+{
+	uint16	uiCover;
+	int32	iFrom;
+	int32	iSide;
+	int32	iTop;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < PATTERN_SIZE; y++)
+	{
+		for (x = 0; x < PATTERN_SIZE; x++)
+		{
+			iTop = PATTERN_SIZE;
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				iFrom = GetFromSide(x, y, (ECitySide)iSide);
+				if ((psFeatures->uiWalls & (1 << iSide)) != 0)
+				{
+					iTop = Lesser(iTop, 2 + iFrom * 3 / 4);
+				}
+				if ((psFeatures->uiInside & (1 << iSide)) != 0)
+				{
+					iTop = Lesser(iTop, 2 + Greater(iFrom, GetFromSide(x, y, (ECitySide)((iSide + 1) & 3))) * 3 / 4);
+				}
+			}
+			if (psFeatures->uiThing != RT_Sheet)
+			{
+				uiCover = (uint16)((((x & 3) == 0) || ((y & 3) == 0)) ? FK_SteelGirder : ((psFeatures->uiThing == RT_LitGlass) ? FK_LitGlassPane : FK_WiredGlass));
+			}
+			else
+			{
+				uiCover = ((x & 3) == 0) ? (uint16)FK_PatchedSheet : (uint16)FK_CorrugatedSteel;
+			}
+			FillPattern(psPattern, x, y, 1, x + 1, y + 1, iTop, psStyle->uiWall);
+			FillPattern(psPattern, x, y, iTop - 1, x + 1, y + 1, iTop, uiCover);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
@@ -279,6 +456,11 @@ void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	if ((psFeatures->uiThing == RT_SawLow) || (psFeatures->uiThing == RT_SawHigh))
 	{
 		MakeSawTooth(psFeatures, psPattern, psStyle);
+		return;
+	}
+	if (psFeatures->uiThing >= RT_Sheet)
+	{
+		MakePitchedRoof(psFeatures, psPattern, psStyle);
 		return;
 	}
 	FillPattern(psPattern, 0, 0, 1, 8, 8, 2, psStyle->uiRoof);
@@ -392,7 +574,7 @@ void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 //////////////////////////////////////////////////////////////////////////
 void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
-	static const uint16	auiGrounds[] = {FK_Earth, FK_Grass, FK_PavingSlab, FK_Concrete, FK_Asphalt, FK_Gravel, FK_Water};
+	static const uint16	auiGrounds[] = {FK_Earth, FK_Grass, FK_PavingSlab, FK_Concrete, FK_Asphalt, FK_Gravel, FK_Water, FK_PatchyGrass, FK_DryGrass};
 	ECitySide			eSide;
 	int32				iSide;
 
@@ -467,8 +649,8 @@ void MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 bool GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiTurn)
 {
 	static const uint16	auiIndoors[] = {PR_Max, PR_Max, PR_TerminalDesk, PR_Mainframe, PR_TapeDrive, PR_Shelf, PR_Bunk, PR_Machine, PR_IndoorBench, PR_Crates};
-	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max, PR_Max, PR_Max};
-	static const uint16	auiYards[] = {PR_Max, PR_Tree, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum, PR_Max};
+	static const uint16	auiRoofs[] = {PR_Max, PR_AirConditioner, PR_RoofVent, PR_Antenna, PR_Dish, PR_Billboard, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max, PR_Max};
+	static const uint16	auiYards[] = {PR_Max, PR_Max, PR_ParkBench, PR_CarNose, PR_CarTail, PR_SaloonNose, PR_SaloonTail, PR_VanNose, PR_VanTail, PR_TruckNose, PR_TruckTail, PR_Max, PR_Weeds, PR_Rubbish, PR_OilDrum, PR_Max};
 
 	*puiProp = PR_Max;
 	*puiTurn = 0;

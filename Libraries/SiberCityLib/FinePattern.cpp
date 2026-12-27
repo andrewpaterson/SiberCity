@@ -291,7 +291,7 @@ bool CPatternTable::Find(const SFinePattern* psPattern, STurnedPattern* psDest)
 		{
 			psDest->uiPattern = *puiPattern;
 			psDest->uiTurn = uiTurn;
-			psDest->uiPad = 0;
+			psDest->uiLook = 0;
 			return true;
 		}
 	}
@@ -313,7 +313,7 @@ STurnedPattern CPatternTable::Add(const SFinePattern* psPattern)
 		sPattern = *psPattern;
 		sTurned.uiPattern = (uint16)masPatterns.NumElements();
 		sTurned.uiTurn = 0;
-		sTurned.uiPad = 0;
+		sTurned.uiLook = 0;
 		masPatterns.Add(&sPattern);
 		mcIndices.Put(&sPattern, &sTurned.uiPattern);
 	}

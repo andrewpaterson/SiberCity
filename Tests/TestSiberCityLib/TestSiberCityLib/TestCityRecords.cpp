@@ -160,6 +160,8 @@ void TestCityLots(CCityMaker* pcMaker)
 	int32		iLayerHomes;
 	int32		iLayerJobs;
 	int32		iAway;
+	int32		iCell;
+	bool		bLevel;
 	int32		x;
 	int32		y;
 
@@ -184,7 +186,14 @@ void TestCityLots(CCityMaker* pcMaker)
 		iJobs += psLot->uiJobs;
 		uiWrong += ((psLot->uiUse == LU_Apartments) && (psLot->uiHomes == 0)) ? 1 : 0;
 		uiWrong += ((psLot->uiHomes > 0) && (psLot->uiUse != LU_Apartments) && (psLot->uiUse != LU_Hotel) && (psLot->uiUse != LU_Shops) && (psLot->uiUse != LU_Offices) && (psLot->uiUse != LU_Vacant)) ? 1 : 0;
-		uiWrong += ((pcMaker->mcGrid.GetGroundHeight(psLot->uiX, psLot->uiY) == psLot->uiHeight) || (psLot->uiUse == LU_Slip)) ? 0 : 1;
+
+		//A bank's terraces are lower or higher than the rest of it.
+		bLevel = psLot->uiUse == LU_Slip;
+		for (iCell = 0; !bLevel && (iCell < psLot->uiWidth * psLot->uiDepth); iCell++)
+		{
+			bLevel = pcMaker->mcGrid.GetGroundHeight(psLot->uiX + iCell % psLot->uiWidth, psLot->uiY + iCell / psLot->uiWidth) == psLot->uiHeight;
+		}
+		uiWrong += bLevel ? 0 : 1;
 		if (psLot->uiEdge == CITY_NONE)
 		{
 			uiWrong += ((psLot->uiUse == LU_Yard) || (IsLineUse((ELotUse)psLot->uiUse) && (psLot->uiUse != LU_Arch))) ? 0 : 1;	//One behind the buildings has no road beside it.

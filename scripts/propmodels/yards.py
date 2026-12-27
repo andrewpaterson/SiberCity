@@ -1,9 +1,9 @@
 # The streets', alleys' and yards' props.
 import random
-import homes, lines, offices, shops, works
+import homes, lines, neon, offices, shops, works, trees, parks, ground, walls, indoors
 from iso import *
 from roofs import *
-CLOTH = (96, 74, 78); BLUE = (62, 82, 100); TARP = (66, 84, 86); WOOD = (104, 86, 64); PAPER = (156, 150, 128); BAG = (30, 36, 40)
+CLOTH = (96, 74, 78); BLUE = (62, 82, 100); TARP = (66, 84, 86); WOOD = (83, 95, 93); PAPER = (156, 150, 128); BAG = (30, 36, 40)
 
 
 def bag(x, y, r, col=BAG): return [Ball((x, y, r * .75), r, col, "FK_Rubbish"), Cyl(2, (x, y), (.3, .5), r * 1.6, r * 1.6 + .6, mul(col, 1.3), None)]
@@ -71,7 +71,7 @@ def street():
     def kiosk(p, n):
         if n[1] > .5 and .9 < p[0] < 7.1 and 4 < p[2] < 8.2: return None
         return panels((74, 90, 84), 4)(p, n)
-    P.append(Prop("newsstand", [Box(.4, .4, 0, 7.6, 5, 9.4, kiosk, "FK_PublicTerminalBooth"), Box(.8, 3, 4, 7.2, 3.4, 8.3, lambda p, n: (240, 186, 104) if (p[2] % 1.4) > .3 else (96, 70, 50), "FK_LitGlassPane", keep=True),
+    P.append(Prop("newsstand", [Box(.4, .4, 0, 7.6, 5, 9.4, kiosk, "FK_PublicTerminalBooth"), Box(.8, 3, 4, 7.2, 3.4, 8.3, lambda p, n: (240, 186, 104) if (p[2] % 1.4) > .3 else (58, 72, 75), "FK_LitGlassPane", keep=True),
              Box(.2, 5, 3.4, 7.8, 6.6, 3.9, (112, 98, 72), "FK_Counter"), [Box(.6 + i * 1.15, 5.2, 3.9, 1.5 + i * 1.15, 6.3, 4.2, (PAPER, (128, 86, 78), PAPER, (84, 108, 112), (160, 140, 92), PAPER)[i]) for i in range(6)],
              [Quad((.5 + i * 1.8, 5.1, .6), (2 + i * 1.8, 5.1, .6), (.5 + i * 1.8, 5.1, 2.9), lambda u, v, c=c: c if v % 1.2 > .3 else (40, 48, 50)) for i, c in enumerate((PAPER, (150, 124, 84), (110, 124, 122), PAPER))],
              Box(0, 0, 9.4, 8, 6.8, 10, (60, 76, 78), "FK_CorrugatedSteel"), Box(1, 4.9, 8.4, 7, 5.3, 9.3, (111, 208, 212), "FK_BacklitSignBox", keep=True)]))
@@ -91,9 +91,9 @@ def street():
         return (40, 54, 54) if q % 1.9 < .3 or p[2] < .8 else (70, 90, 84)
     P.append(Prop("skip", [Box(.4, 1, .5, 7.6, 6, 5.4, skip, "FK_Bin"), Quad((.4, 6, 5.5), (3.9, 6, 5.5), (.4, 1, 6.4), (44, 56, 58), "FK_Bin"), Quad((4.1, 6, 5.5), (7.6, 6, 5.5), (4.1, 1, 6.4), (50, 62, 64), "FK_Bin"), [Cyl(0, (y, .5), .5, x, x + .5, BLACK) for x in (.8, 6.7) for y in (1.6, 5.4)], bag(5.6, 7, 1), Box(.8, 6.3, 0, 2.6, 7.6, 1.3, WOOD, "FK_CardboardBox")]))
     crate = lambda x, y, z, s, c: Box(x, y, z, x + s, y + s, z + s, lambda p, n: mul(c, .7) if (p[2] - z) % 1.3 < .25 else c, "FK_CardboardBox")
-    P.append(Prop("crate stack", [crate(.6, .8, 0, 3.4, WOOD), crate(4.2, .6, 0, 3, (96, 92, 74)), crate(1, 1, 3.4, 3, (112, 96, 70)), crate(4.4, 4, 0, 2.6, (84, 92, 88)), crate(1.2, 4.6, 0, 2.4, WOOD), crate(4.3, .8, 3, 2.6, (88, 78, 62))], sides=1))
-    slats = lambda p, n: (66, 54, 42) if n[2] > .5 and p[0] % 1.5 < .3 else ((52, 44, 36) if abs(n[2]) < .5 and p[2] % 1 < .4 else (122, 102, 76))
-    P.append(Prop("pallets", [Box(.8, 1, 0, 7.2, 6.8, 2.9, slats, "FK_WoodenFloor"), Quad((1, 7.6, 0), (6.4, 7.6, 0), (1.4, 7, 5.6), lambda u, v: None if v % 1.4 < .5 else (110, 92, 68), "FK_WoodenFloor")], sides=2))
+    P.append(Prop("crate stack", [crate(.6, .8, 0, 3.4, WOOD), crate(4.2, .6, 0, 3, (96, 92, 74)), crate(1, 1, 3.4, 3, (75, 93, 97)), crate(4.4, 4, 0, 2.6, (84, 92, 88)), crate(1.2, 4.6, 0, 2.4, WOOD), crate(4.3, .8, 3, 2.6, (74, 81, 85))], sides=1))
+    slats = lambda p, n: (44, 54, 58) if n[2] > .5 and p[0] % 1.5 < .3 else ((36, 44, 48) if abs(n[2]) < .5 and p[2] % 1 < .4 else (92, 106, 108))
+    P.append(Prop("pallets", [Box(.8, 1, 0, 7.2, 6.8, 2.9, slats, "FK_WoodenFloor"), Quad((1, 7.6, 0), (6.4, 7.6, 0), (1.4, 7, 5.6), lambda u, v: None if v % 1.4 < .5 else (73, 90, 93), "FK_WoodenFloor")], sides=2))
     wheel = lambda x, y, r=1.45: [Wire((x + r * math.cos(a), y, r + r * math.sin(a)), (x + r * math.cos(a + .4), y, r + r * math.sin(a + .4)), (96, 108, 104), "FK_BikeRack", thin=True) for a in [i * .4 for i in range(16)]]
     bike = lambda y, c: [wheel(1.8, y), wheel(6, y), [Wire(a, b, c, "FK_BikeRack") for a, b in (((1.8, y, 1.45), (3.2, y, 1.4)), ((3.2, y, 1.4), (5.2, y, 3.4)), ((1.8, y, 1.45), (2.8, y, 3.4)), ((2.8, y, 3.4), (3.2, y, 1.4)), ((2.8, y, 3.4), (5.2, y, 3.4)), ((6, y, 1.45), (5.1, y, 4.2)))], Wire((2.3, y, 3.9), (3.2, y, 3.9), (30, 34, 38), wide=2), Wire((5, y - .7, 4.3), (5, y + .7, 4.3), (140, 150, 140))]
     P.append(Prop("bicycles", [bike(2.4, (92, 140, 142)), bike(4.6, (172, 122, 72)), Wire((.4, 3.4, 0), (.4, 3.4, 3.4), STEEL, "FK_BikeRack", wide=2), Wire((7.6, 3.4, 0), (7.6, 3.4, 3.4), STEEL, "FK_BikeRack", wide=2), Wire((.4, 3.4, 3.4), (7.6, 3.4, 3.4), STEEL, "FK_BikeRack", wide=2)], sides=2))
@@ -147,7 +147,7 @@ def street():
     P.append(Prop("exchange cabinet", [Box(.8, .6, 0, 7.2, 4.2, 9, exch, "FK_PatchPanel"), Box(.6, .4, 9, 7.4, 4.4, 9.5, MID, "FK_JunctionBox"), Quad((7, 4.2, .6), (7.8, 7, .6), (7, 4.2, 8.4), (92, 104, 94), "FK_JunctionBox"), [Wire((x, 4.3, 2 + x * .3), (x + 1, 6.6, .1), c) for x, c in ((4.4, (170, 110, 62)), (5.2, (92, 150, 150)), (5.8, BLACK))]]))
     link = lambda u, v: (112, 130, 124) if v > 7.6 or v < .25 or u % 5.2 < .3 else ((70, 88, 88) if (u + v) % 1 < .2 or (u - v) % 1 < .2 else None)
     fins = lambda p, n: (50, 64, 66) if abs(n[2]) < .5 and (p[0] + p[1]) % .9 < .4 else (98, 112, 104)
-    P.append(Prop("substation", [Box(.4, .4, 0, 15.6, 15.6, .6, (72, 80, 76), "FK_Concrete"), Box(3, 4, .6, 8, 11, 7, fins, "FK_Transformer"), Box(10, 4, .6, 13, 8, 5.6, cab, "FK_FuseBox"), [q for x in (4, 5.5, 7) for q in (Cyl(2, (x, 6), .4, 7, 9.6, lambda p, n: (150, 104, 72) if p[2] % .8 < .5 else (90, 62, 48), "FK_Insulator"), Wire((x, 6, 9.6), (11.4, 6, 5.8 + (x - 4) * .2), BLACK))],
+    P.append(Prop("substation", [Box(.4, .4, 0, 15.6, 15.6, .6, (72, 80, 76), "FK_Concrete"), Box(3, 4, .6, 8, 11, 7, fins, "FK_Transformer"), Box(10, 4, .6, 13, 8, 5.6, cab, "FK_FuseBox"), [q for x in (4, 5.5, 7) for q in (Cyl(2, (x, 6), .4, 7, 9.6, lambda p, n: (106, 117, 122) if p[2] % .8 < .5 else (64, 70, 74), "FK_Insulator"), Wire((x, 6, 9.6), (11.4, 6, 5.8 + (x - 4) * .2), BLACK))],
              Quad((.4, 15.4, .6), (15.6, 15.4, .6), (.4, 15.4, 8.6), link, "FK_SubstationFence"), Quad((15.4, .6, .6), (15.4, 15.4, .6), (15.4, .6, 8.6), link, "FK_SubstationFence"), Quad((.6, .6, .6), (15.4, .6, .6), (.6, .6, 8.6), link, "FK_SubstationFence"), Quad((.6, .6, .6), (.6, 15.4, .6), (.6, .6, 8.6), link, "FK_SubstationFence"),
              Box(6.8, 15.45, 4, 9.2, 15.6, 6, lambda p, n: (32, 34, 36) if abs(p[0] - 8) + abs(p[2] - 5) < .6 else (226, 172, 72)), Wire((10, 9, .8), (8, 9, 3), BLACK, wide=2)], 2, 2, 1))
     return P
@@ -260,7 +260,7 @@ def stalls():
              [pole(x, 6.8, 0, 9, .25, (92, 104, 98), "FK_Pole") for x in (.7, 15.3)], Quad((0, 7.6, 8.8), (16, 7.6, 8.8), (0, .6, 10.8), tin, "FK_CorrugatedSteel"), Box(0, 7.4, 8.5, 16, 7.7, 8.9, (66, 78, 76)), loops,
              Ball((8, 6.2, 7.4), .6, (255, 214, 130), "FK_StreetLamp", keep=True), Wire((8, 6.2, 8), (8, 6.2, 9.2), BLACK)], 2, 1))
     #Tea from an urn on a cart, under an umbrella.
-    P.append(Prop("tea cart", [Box(1.2, 2.6, 1.6, 6.8, 5.6, 4, lambda p, n: (150, 112, 66) if n[1] > .5 and 2.2 < p[2] < 3.2 and 1.8 < p[0] < 6.2 else ((118, 124, 110) if n[2] > .5 else (70, 86, 84)), "FK_Counter"), [Cyl(1, (x, 1), 1, 5.6, 5.9, lambda p, n, x=x: (90, 100, 96) if math.hypot(p[0] - x, p[2] - 1) < .45 else (26, 30, 34), "FK_Wheel") for x in (2.2, 5.8)],
+    P.append(Prop("tea cart", [Box(1.2, 2.6, 1.6, 6.8, 5.6, 4, lambda p, n: (106, 121, 118) if n[1] > .5 and 2.2 < p[2] < 3.2 and 1.8 < p[0] < 6.2 else ((118, 124, 110) if n[2] > .5 else (70, 86, 84)), "FK_Counter"), [Cyl(1, (x, 1), 1, 5.6, 5.9, lambda p, n, x=x: (90, 100, 96) if math.hypot(p[0] - x, p[2] - 1) < .45 else (26, 30, 34), "FK_Wheel") for x in (2.2, 5.8)],
              Cyl(2, (2.6, 4), 1, 4, 6.2, lambda p, n: (88, 104, 100) if p[2] % .9 < .2 else (150, 158, 146), "FK_NoodleStandHotplate"), Cyl(2, (2.6, 4), (.8, .3), 6.2, 6.7, (120, 132, 122)), [Cyl(2, (4.4 + i * .8, 4.9), .3, 4, 4.6, c) for i, c in enumerate(((176, 160, 122), (92, 132, 134), (176, 160, 122)))],
              pole(4.6, 3.6, 4, 10.4, .2, (112, 104, 82), "FK_Pole"), Cyl(2, (4, 4), (3.9, .5), 9, 10.6, lambda p, n: (92, 64, 78) if (math.atan2(p[1] - 4, p[0] - 4) / (math.pi / 4)) % 2 < 1 else (128, 116, 96), "FK_PatchedSheet"),
              Ball((6.2, 5.4, 7.6), .6, (250, 190, 104), "FK_StreetLamp", keep=True), Wire((6.2, 5.4, 8.2), (6.2, 5.4, 9.2), BLACK), stool(1.4, 6.9), stool(6.4, 6.9), Wire((6.8, 3, 3.6), (7.8, 3, 4.2), STEEL, wide=2)]))
@@ -285,10 +285,10 @@ def more_hung():
     curve = [(.05 + 3.85 * math.cos(a), 1.9 * math.sin(a)) for a in [k * math.pi / 10 for k in range(6)]]
     P.append(Prop("awning round", [Quad((0,) + p, (8,) + p, (0,) + q, lambda u, v: (62, 48, 62) if u % 4 < .3 else (92, 70, 88), "FK_Leaves") for p, q in zip(curve, curve[1:])] + [Quad((0, 3.92, 0), (8, 3.92, 0), (0, 3.92, .6), lambda u, v: (116, 92, 108))], sides=2))
     P.append(Prop("awning lit", [Box(0, 0, 1.1, 8, 4.4, 1.9, lambda p, n: (52, 66, 68) if n[2] > .5 and p[0] % 4 < .25 else ((106, 122, 116) if n[1] > .5 else (74, 92, 90)), "FK_CorrugatedSteel"), Box(.5, 3.9, .7, 7.5, 4.45, 1.1, (180, 238, 236), "FK_FluorescentTube", keep=True)], sides=2))
-    P.append(Prop("awning slats", [[Quad((0, y + .75, 1.75 - y * .4), (8, y + .75, 1.75 - y * .4), (0, y, 2.0 - y * .4), lambda u, v: (112, 98, 74) if u % 2 > .15 else (72, 62, 50), "FK_CorrugatedSteel") for y in (0, .95, 1.9, 2.85)], [Wire((x, .05, 1.9), (x, 3.8, .3), (50, 48, 42), wide=2) for x in (.3, 4, 7.6)]], sides=2))
+    P.append(Prop("awning slats", [[Quad((0, y + .75, 1.75 - y * .4), (8, y + .75, 1.75 - y * .4), (0, y, 2.0 - y * .4), lambda u, v: (89, 101, 99) if u % 2 > .15 else (57, 65, 63), "FK_CorrugatedSteel") for y in (0, .95, 1.9, 2.85)], [Wire((x, .05, 1.9), (x, 3.8, .3), (50, 48, 42), wide=2) for x in (.3, 4, 7.6)]], sides=2))
 
     def box(p, n): return ((46, 60, 62) if n[1] > .5 and (p[2] < 11.3 or p[2] > 13.7 or abs(p[0] - 3.7) < .15) else (94, 108, 102))
-    P.append(Prop("wall riser", [[Cyl(2, (x, .7), r, 0, 16, c, "FK_Conduit") for x, r, c in ((2.4, .5, (110, 122, 114)), (3.8, .65, (72, 90, 90)), (5.2, .4, (98, 80, 64)))], [Box(1.6, 0, z, 6, .9, z + .5, (44, 58, 60)) for z in (2, 9)], Box(1.5, .1, 11, 5.9, 1.6, 14, box, "FK_JunctionBox"), Ball((5.2, 1.65, 13.2), .22, AMBER, keep=True)], sides=2))
+    P.append(Prop("wall riser", [[Cyl(2, (x, .7), r, 0, 16, c, "FK_Conduit") for x, r, c in ((2.4, .5, (110, 122, 114)), (3.8, .65, (72, 90, 90)), (5.2, .4, (78, 87, 82)))], [Box(1.6, 0, z, 6, .9, z + .5, (44, 58, 60)) for z in (2, 9)], Box(1.5, .1, 11, 5.9, 1.6, 14, box, "FK_JunctionBox"), Ball((5.2, 1.65, 13.2), .22, AMBER, keep=True)], sides=2))
     P.append(Prop("wall louvres", [Box(.8, 0, 0, 7.2, 1, 7, lambda p, n: (26, 34, 38) if n[1] > .5 and 1.4 < p[0] < 6.6 and .6 < p[2] < 6.4 and p[2] % 1 < .5 else (98, 112, 106), "FK_VentGrille"), Box(.5, 0, 7, 7.5, 1.6, 7.4, (72, 88, 88), "FK_VentGrille")], sides=2))
 
     def units(p, n):
@@ -327,4 +327,4 @@ def steps():
     return P
 
 
-def all_props(): return street() + wild() + overhead() + fences() + stalls() + steps() + lines.all_lines() + homes.all_homes() + offices.all_offices() + shops.all_shops() + works.all_works() + hung() + more_hung()
+def all_props(): return street() + wild() + overhead() + fences() + stalls() + steps() + lines.all_lines() + homes.all_homes() + offices.all_offices() + shops.all_shops() + works.all_works() + hung() + more_hung() + neon.all_neon() + walls.all_walls() + trees.all_trees() + parks.all_parks() + ground.all_ground() + indoors.all_indoors()

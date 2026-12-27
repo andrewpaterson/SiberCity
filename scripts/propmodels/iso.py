@@ -192,16 +192,17 @@ class Prop:
         o = {}
         filled = [q for q in s.solids if q.fk and not isinstance(q, Wire)]
         N = (1 / 6, .5, 5 / 6)
-        for z in range(0, 22):
-            for y in range(8 * s.d):
-                for x in range(8 * s.w):
-                    n = {}
-                    for i in N:
-                        for j in N:
-                            for k in N:
-                                for q in filled:
-                                    if q.has((x + i, y + j, z + k)): n[q.fk] = n.get(q.fk, 0) + 1
-                    if n and sum(n.values()) >= 9: o[x, y, z] = max(n, key=n.get)
+        count = {}
+        for q in filled:
+            P = around(q); lo, hi = [int(min(p[i] for p in P)) - 1 for i in range(3)], [int(max(p[i] for p in P)) + 2 for i in range(3)]
+            for z in range(max(0, lo[2]), min(22, hi[2])):
+                for y in range(max(0, lo[1]), min(8 * s.d, hi[1])):
+                    for x in range(max(0, lo[0]), min(8 * s.w, hi[0])):
+                        h = sum(q.has((x + i, y + j, z + k)) for i in N for j in N for k in N)
+                        if h: n = count.setdefault((x, y, z), {}); n[q.fk] = n.get(q.fk, 0) + h
+        for z, y, x in sorted((z, y, x) for x, y, z in count):
+            n = count[x, y, z]
+            if sum(n.values()) >= 9: o[x, y, z] = max(n, key=n.get)
         for q in s.solids:
             if isinstance(q, Wire) and q.fk and not q.thin:
                 a, b = q.ends()
@@ -234,17 +235,18 @@ def tvec(t, n):
     return ((x, y, z), (-y, x, z), (-x, -y, z), (y, -x, z))[t]
 
 
-def shoot(prop, t, sx, sy):
-    """What's at a screen place, from the turned prop's north west corner on the ground: t along the sight, point, normal, colour, solid."""
-    W, D = 8 * prop.w, 8 * prop.d
-    dd, e = sx / 5, sy / 2.5
-    o = north(t, ((e + dd) / 2, (e - dd) / 2, 0), W, D)
-    q = north(t, (1.2, 1.2, 1), 0, 0)
-    best = None
-    for s in prop.cast:
-        h = s.cast(o, q)
-        if h and (best is None or h[0] > best[0]): best = h + (s,)
-    return best
+def around(s):
+    """The corners of a box that a solid's in, as it's modelled."""
+    if isinstance(s, Box): lo, hi = zip(*s.b)
+    elif hasattr(s, "box"): lo, hi = (0, 0, 0), s.box
+    elif isinstance(s, Ball): lo, hi = [c - s.r for c in s.c], [c + s.r for c in s.c]
+    elif isinstance(s, Quad):
+        P = [[s.a[i] + g * s.u[i] + h * s.v[i] for i in range(3)] for g in (0, 1) for h in (0, 1)]
+        lo, hi = [min(p[i] for p in P) for i in range(3)], [max(p[i] for p in P) for i in range(3)]
+    else:
+        lo, hi = [0] * 3, [0] * 3; r = max(s.r); lo[s.x], hi[s.x] = min(s.a, s.b), max(s.a, s.b)
+        for i, c in zip(s.o, s.c): lo[i], hi[i] = c - r, c + r
+    return [s.turn((x, y, z), True) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
 
 
 def view(prop, t):
@@ -252,12 +254,18 @@ def view(prop, t):
     W, D = 8 * prop.w, 8 * prop.d
     TW, TD = (W, D) if t % 2 == 0 else (D, W)
     o, dep = {}, {}
-    for y in range(-22 * 6 - 6, int((TW + TD) * 2.5) + 6):
-        for x in range(-TD * 5 - 14, TW * 5 + 14):
-            h = shoot(prop, t, x + .5, y + .5)
-            if h:
-                k = max(.95, bright(tvec(t, h[2]))) if h[4].keep else bright(tvec(t, h[2]))
-                o[x, y] = (mul(h[3], k), h[1], h[2], h[4]); dep[x, y] = h[0]
+    #Each solid only where it could be seen; of two as near, the first.
+    q, near = north(t, (1.2, 1.2, 1), 0, 0), {}
+    for s in prop.cast:
+        P = [((p[0] - p[1]) * 5, (p[0] + p[1]) * 2.5 - p[2] * 6) for p in (turned(t, p, W, D) for p in around(s))]
+        for y in range(max(-22 * 6 - 6, int(min(p[1] for p in P)) - 2), min(int((TW + TD) * 2.5) + 6, int(max(p[1] for p in P)) + 3)):
+            for x in range(max(-TD * 5 - 14, int(min(p[0] for p in P)) - 2), min(TW * 5 + 14, int(max(p[0] for p in P)) + 3)):
+                dd, e = (x + .5) / 5, (y + .5) / 2.5
+                h = s.cast(north(t, ((e + dd) / 2, (e - dd) / 2, 0), W, D), q)
+                if h and ((x, y) not in near or h[0] > near[x, y][0]): near[x, y] = h + (s,)
+    for (x, y), h in near.items():
+        k = max(.95, bright(tvec(t, h[2]))) if h[4].keep else bright(tvec(t, h[2]))
+        o[x, y] = (mul(h[3], k), h[1], h[2], h[4]); dep[x, y] = h[0]
     for s in prop.solids:
         if not isinstance(s, Wire): continue
         a, b = (turned(t, p, W, D) for p in s.ends())

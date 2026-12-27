@@ -52,6 +52,18 @@ void TestPickStreetFitting(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a street that's dug up has in it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsRoadWork(uint16 uiProp)
+{
+	return (uiProp == PR_RoadBarrier) || (uiProp == PR_CableTrench) || (uiProp == PR_LadderHole) || (uiProp == PR_TrestleLamp) || (uiProp == PR_Cones) || (uiProp == PR_CementMixer) ||
+		(uiProp == PR_SitePump) || (uiProp == PR_CableDrum) || (uiProp == PR_LightMast);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Something always has clear ground beside it for whoever's walking by,
 // nothing is at a crossing, and only a street's kerb is dug up, with a
 // barrier at each end of the hole.
@@ -123,7 +135,10 @@ void TestStreetsFitted(void)
 				iCrossing += ((cMaker.mcLayout.GetCell(x, y)->uiMarks & LAYOUT_CROSSING) != 0) ? 1 : 0;
 				if ((eGround == CG_Arterial) || (eGround == CG_Street))
 				{
-					iStray += ((eGround == CG_Street) && ((psProp->uiProp == PR_RoadBarrier) || (psProp->uiProp == PR_CableTrench))) ? 0 : 1;
+					if (cMaker.mcGrid.GetPropPlace(x, y, psProp).z < cMaker.mcGrid.GetGroundHeight(x, y) + 2 * PATTERN_SIZE)	//And not on a bridge over it.
+					{
+						iStray += ((eGround == CG_Street) && IsRoadWork(psProp->uiProp)) ? 0 : 1;
+					}
 				}
 			}
 		}
@@ -135,7 +150,8 @@ void TestStreetsFitted(void)
 	AssertTrue(iPavement > 100);
 	AssertTrue(iAlley > 30);
 	AssertTrue(aiProps[PR_CableTrench] > 0);
-	AssertInt(aiProps[PR_CableTrench], aiProps[PR_RoadBarrier]);
+	AssertTrue(aiProps[PR_RoadBarrier] > 0);
+	AssertTrue(aiProps[PR_LadderHole] > 0);
 	AssertInt(aiProps[PR_FoodStall], aiProps[PR_FoodStall + 1]);
 	AssertInt(aiProps[PR_Substation], aiProps[PR_Substation + 3]);
 

@@ -289,6 +289,116 @@ void TestCityAreaDrop(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Neon lights what's round it and is itself as it was painted.  What's drawn
+// over the area later is lit where it's near, and nothing is without any.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaGlow(void)
+{
+	CCityMaker			cMaker;
+	CPictureStore		cStore;
+	Ptr<CCityArea>		pArea;
+	Ptr<CImage>			pImage;
+	CImageAccessor*		pcColour;
+	SAreaPicture*		psShown;
+	SPropPicture*		psProp;
+	uint8				auiColour[4];
+	uint8				auiLit[4];
+	uint8*				puiColour;
+	ARGB32				sColour;
+	size				ui;
+	bool				bFound;
+	int32				iChanged;
+	int32				iSeen;
+	int32				x;
+	int32				y;
+
+	AssertTrue(IsNeon(PR_Sign));
+	AssertTrue(IsNeon(PR_NeonBowlPink));
+	AssertTrue(IsNeon(PR_DeadBowl - 1));
+	AssertTrue(IsNeon(PR_BigScreen));
+	AssertFalse(IsNeon(PR_DeadBowl));
+	AssertFalse(IsNeon(PR_OtherColours));
+	AssertFalse(IsNeon(PR_LampPost));
+
+	cMaker.Init();
+	cMaker.Make(4, 128, 96, 0);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480, BD_Max);
+	bFound = false;
+	for (y = 10; (y < 86) && !bFound; y += 12)
+	{
+		for (x = 10; (x < 118) && !bFound; x += 12)
+		{
+			AssertTrue(pArea->Show(SInt32Vec2(x, y), 40));
+			bFound = pArea->GetGlow()->NumLights() > 12;
+		}
+	}
+	AssertTrue(bFound);
+
+	pImage = pArea->GetImage();
+	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	iChanged = 0;
+	iSeen = 0;
+	for (ui = 0; ui < pArea->NumShown(); ui++)
+	{
+		psShown = pArea->GetShown(ui);
+		if (!cStore.IsProp(psShown->uiPicture))
+		{
+			continue;
+		}
+		psProp = cStore.GetPropPictures()->Get(psShown->uiPicture - cStore.NumPatternPictures());
+		for (y = 0; IsNeon(psProp->uiProp) && (y < psProp->cColours.GetHeight()); y++)
+		{
+			for (x = 0; x < psProp->cColours.GetWidth(); x++)
+			{
+				sColour = psProp->cColours.Get(x, y);
+				if ((Greater((int32)(sColour & 0xff), (int32)((sColour >> 16) & 0xff)) >= 130) && pArea->GetDepths()->IsSeen(psShown->uiPicture, psShown->sPlace.x, psShown->sPlace.y, psShown->iDepth, x, y))
+				{
+					puiColour = (uint8*)pcColour->Get(psShown->sPlace.x + x, psShown->sPlace.y + y);
+					iSeen++;
+					iChanged += ((puiColour[0] == (sColour & 0xff)) && (puiColour[1] == ((sColour >> 8) & 0xff)) && (puiColour[2] == ((sColour >> 16) & 0xff))) ? 0 : 1;
+				}
+			}
+		}
+	}
+	pcColour->Kill();
+	AssertTrue(iSeen > 20);
+	AssertInt(0, iChanged);
+
+	//Grey is lighter somewhere and darker nowhere, and white never changes.
+	iSeen = 0;
+	iChanged = 0;
+	for (y = 0; y < 480; y++)
+	{
+		for (x = 0; x < 640; x++)
+		{
+			memset(auiColour, 60, sizeof(auiColour));
+			memset(auiLit, 255, sizeof(auiLit));
+			pArea->GetGlow()->Light(x, y, auiColour);
+			pArea->GetGlow()->Light(x, y, auiLit);
+			iSeen += (auiColour[0] + auiColour[1] + auiColour[2] > 200) ? 1 : 0;
+			iChanged += ((auiColour[0] < 60) || (auiColour[1] < 60) || (auiColour[2] < 60) || (auiLit[0] + auiLit[1] + auiLit[2] != 3 * 255)) ? 1 : 0;
+		}
+	}
+	AssertTrue(iSeen > 500);
+	AssertInt(0, iChanged);
+
+	pArea->GetGlow()->Clear();
+	AssertSize(0, pArea->GetGlow()->NumLights());
+	memset(auiColour, 60, sizeof(auiColour));
+	pArea->GetGlow()->Light(320, 240, auiColour);
+	AssertInt(60, auiColour[0]);
+
+	pImage = NULL;
+	pArea = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityArea(void)
@@ -300,6 +410,7 @@ void TestCityArea(void)
 	TestCityAreaDrawn();
 	TestCityAreaMoved();
 	TestCityAreaDrop();
+	TestAreaGlow();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

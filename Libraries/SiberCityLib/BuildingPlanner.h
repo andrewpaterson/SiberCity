@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __BUILDING_PLANNER_H__
 #define __BUILDING_PLANNER_H__
 #include "BaseLib/StdRandom.h"
+#include "BuildingLooks.h"
 #include "BuildingPatterns.h"
 
 
@@ -46,6 +47,7 @@ struct SBuildingUnit
 {
 	int32		iDoorAlong;		//The place along the lot's front its door is in line with.
 	int32		iStoreys;		//The highest of its cells.
+	uint8		uiLook;			//How its outside walls are painted (BuildingLooks.h).
 	bool		bCore;			//It has a stair, from the ground to its top storey.
 	bool		bLift;			//And a lift beside it.
 	SInt32Vec2	sStair;			//The foot of the flights; the head is the next cell away from eStairSide.
@@ -121,6 +123,8 @@ protected:
 	void	Set(int32 iAlong, int32 iBack, int32 iWide, int32 iDeep, int32 iLow, int32 iStoreys, uint8 uiStyle);
 	void	SetCell(int32 x, int32 y, int32 iLow, int32 iStoreys, uint8 uiStyle, int32 iUnit);
 	SInt32Vec2	GetPlace(int32 iAlong, int32 iBack);
+	void	PickLooks(size uiLot);
+	bool	IsLookNear(size uiLot, int32 iUnit, uint8 uiLook, int32 iAlike);
 	void	PlaceCores(void);
 	void	PlaceCore(int32 iUnit);
 	bool	IsCoreClear(int32 x, int32 y, int32 iUnit);

@@ -29,17 +29,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CAreaDepths::Init(CPictureStore* pcStore, int32 iWidth, int32 iHeight)
 {
-	size	ui;
-
 	mpcStore = pcStore;
 	miWidth = iWidth;
 	miHeight = iHeight;
 	macPictures.Init();
-	macPictures.AddNum(pcStore->NumPictures());
-	for (ui = 0; ui < macPictures.NumElements(); ui++)
-	{
-		macPictures.Get(ui)->Init();
-	}
 	maiDepths.Init();
 	maiDepths.AddNum((size)iWidth * iHeight);
 	Clear();
@@ -89,6 +82,10 @@ void CAreaDepths::Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth)
 	int32			y;
 
 	uiPicture = mpcStore->GetShape(uiPicture);
+	while (macPictures.NumElements() <= uiPicture)
+	{
+		macPictures.Add()->Init();
+	}
 	pcPicture = macPictures.Get(uiPicture);
 	if (pcPicture->GetWidth() == 0)
 	{
@@ -116,6 +113,7 @@ void CAreaDepths::Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth)
 int32 CAreaDepths::GetWidth(void) const { return miWidth; }
 int32 CAreaDepths::GetHeight(void) const { return miHeight; }
 int32 CAreaDepths::Get(int32 x, int32 y) { return *maiDepths.Get((size)y * miWidth + x); }
+int32* CAreaDepths::GetRow(int32 y) { return maiDepths.GetData() + (size)y * miWidth; }
 
 
 //////////////////////////////////////////////////////////////////////////

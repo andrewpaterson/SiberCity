@@ -328,6 +328,10 @@ enum EFineKind
 	FK_InsideNeon,
 	FK_TreadPlate,
 	FK_LitFloor,
+	FK_ServiceHatch,
+	FK_PatchyGrass,
+	FK_DryGrass,
+	FK_CellBars,
 
 	FK_Max,
 };

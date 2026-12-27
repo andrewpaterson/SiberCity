@@ -1,0 +1,697 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "OpenGround.h"
+
+
+#define SUNKEN_PARKS	60		//How many in a hundred gardens and squares have a court that's lower,
+#define SUNKEN_LEAST	13		//game cells either way at least,
+#define SUNKEN_FROM		3		//from how far inside the edge,
+#define SUNKEN_STEPS	3		//and how many steps down it is,
+#define SUNKEN_STEP		2		//in fine cells: what can be walked.
+#define OPEN_CHANCES		1700	//Added to what's asked of a place, so that no answer is the same as another's.
+#define AIR_CLEAN			100		//Of a place with nothing foul near it.
+#define AIR_WATER			14		//What water near by helps,
+#define AIR_PAVED			10		//and what paving all round harms.
+#define AIR_LUCK			26		//From the worst to the best.
+#define WATER_NEAR			4		//Game cells.
+#define BANKS_MOST			3		//Terraces, one above the other.
+#define TREE_EVERY			3
+#define POND_LEAST			9		//Game cells of a park, the shorter way.
+#define GARDEN_LEAST		8
+
+
+//The least a place's air is for a plant to do so well.  Any that has less than the last is dead.
+static const int32	gaiHealths[PH_Max - 1] = {84, 66, 46, 26};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The buildings are planned, and the ground.  All of these outlive it.
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CCityLayers* pcLayers)
+{
+	SOpenCell	sCell;
+	int32		i;
+
+	mpcLayout = pcLayout;
+	mpcBuildings = pcBuildings;
+	mpcGround = pcGround;
+	mpcLayers = pcLayers;
+	masCells.Init();
+	sCell.uiHeight = GROUND_NONE;
+	sCell.uiYard = YARD_AS_LOT;
+	sCell.uiThing = OT_None;
+	sCell.uiSide = 0;
+	sCell.uiBank = 0;
+	for (i = 0; i < pcLayout->GetWidth() * pcLayout->GetDepth(); i++)
+	{
+		masCells.Add(&sCell);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::Kill(void)
+{
+	masCells.Kill();
+	mpcLayers = NULL;
+	mpcGround = NULL;
+	mpcBuildings = NULL;
+	mpcLayout = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// (x, y) is inside the city.
+//
+//////////////////////////////////////////////////////////////////////////
+SOpenCell* COpenGround::GetCell(int32 x, int32 y)
+{
+	return masCells.Get((size)y * mpcLayout->GetWidth() + x);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::Plan(void)
+{
+	SLayoutLot*	psLot;
+	size		ui;
+	int32		x;
+	int32		y;
+
+	for (y = 0; (mpcGround != NULL) && (y < mpcLayout->GetDepth()); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			if (CanBank(x, y))
+			{
+				PlanBank(x, y);
+			}
+		}
+	}
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		psLot = mpcLayout->GetLots()->Get(ui);
+		if (psLot->eUse == LU_Park)
+		{
+			PlanPark(ui);
+		}
+		else if ((psLot->eUse == LU_Vacant) || (gasLotPlans[psLot->eUse].eYard == YK_Grass))
+		{
+			PlanGarden(ui);
+		}
+	}
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			PlanGrass(x, y);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a lot's ground with nothing built on it or over it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::IsOpen(int32 x, int32 y)
+{
+	uint16	uiLot;
+
+	if (!mpcLayout->IsInside(x, y))
+	{
+		return false;
+	}
+	uiLot = mpcLayout->GetCell(x, y)->uiLot;
+	return (uiLot != CITY_NONE) && !IsLineUse(mpcLayout->GetLots()->Get(uiLot)->eUse) && (mpcBuildings->GetStoreys(x, y) == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::HasWaterNear(int32 x, int32 y)
+{
+	uint16	uiLot;
+	int32	iX;
+	int32	iY;
+
+	for (iY = y - WATER_NEAR; iY <= y + WATER_NEAR; iY += 2)
+	{
+		for (iX = x - WATER_NEAR; iX <= x + WATER_NEAR; iX += 2)
+		{
+			uiLot = mpcLayout->IsInside(iX, iY) ? mpcLayout->GetCell(iX, iY)->uiLot : (uint16)CITY_NONE;
+			if ((uiLot != CITY_NONE) && ((mpcLayout->GetLots()->Get(uiLot)->eUse == LU_Canal) || (GetCell(iX, iY)->uiYard == YK_Water)))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How good a place is for what grows there: 0 to a little over AIR_CLEAN.
+// Good land is looked after.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 COpenGround::GetAir(int32 x, int32 y)
+{
+	SInt32Vec2	sCell;
+	uint16		uiLot;
+	int32		iAir;
+
+	sCell.Init(x, y);
+	uiLot = mpcLayout->GetCell(x, y)->uiLot;
+	iAir = AIR_CLEAN - mpcLayers->Get(CITY_LAYER_POLLUTION, sCell) * 3 / 5;
+	iAir += (mpcLayers->Get(CITY_LAYER_LAND_VALUE, sCell) - 110) / 6;
+	iAir += HasWaterNear(x, y) ? AIR_WATER : 0;
+	iAir -= ((uiLot == CITY_NONE) || (mpcLayout->GetLots()->Get(uiLot)->eUse == LU_Yard)) ? AIR_PAVED : 0;
+	return Greater(iAir, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+EPlantHealth COpenGround::GetHealthIn(int32 iAir)
+{
+	int32	i;
+
+	for (i = 0; (i < PH_Dead) && (iAir < gaiHealths[i]); i++)
+	{
+	}
+	return (EPlantHealth)i;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One plant's, with its own luck.
+//
+//////////////////////////////////////////////////////////////////////////
+EPlantHealth COpenGround::GetHealth(int32 x, int32 y)
+{
+	return GetHealthIn(GetAir(x, y) + GetChance(x, y, OPEN_CHANCES) * AIR_LUCK / 100 - AIR_LUCK / 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Ground that may go up or down: nobody's way in, and nothing's built
+// beside it that it would bury.  A yard is walked through, so there has to
+// be level ground beyond a bank there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::CanBank(int32 x, int32 y)
+{
+	SBuildingFeatures	sFeatures;
+	SLayoutLot*			psLot;
+	SInt32Vec2			sStep;
+	uint16				uiLot;
+	int32				iSide;
+
+	if (!IsOpen(x, y) || mpcBuildings->IsWay(x, y) || mpcBuildings->IsBeforeDoor(x, y))
+	{
+		return false;
+	}
+	uiLot = mpcLayout->GetCell(x, y)->uiLot;
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
+	if ((psLot->eUse == LU_CarPark) || (sFeatures.uiWalls != 0))
+	{
+		return false;
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		if (mpcBuildings->GetStoreys(x + sStep.x, y + sStep.y) > 0)
+		{
+			return false;
+		}
+		if ((psLot->eUse == LU_Yard) && mpcLayout->IsInside(x + sStep.x, y + sStep.y) && (mpcLayout->GetCell(x + sStep.x, y + sStep.y)->uiLot != uiLot) &&
+			(!mpcLayout->IsInside(x - 3 * sStep.x, y - 3 * sStep.y) || (mpcLayout->GetCell(x - 3 * sStep.x, y - 3 * sStep.y)->uiLot != uiLot)))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the next ground each way, as far off as a bank could reach.  Down to a
+// road the lot's own ground is cut away, and up to any that's higher it's
+// heaped.  A yard's isn't changed: it only has a bank where that's no more
+// than a rise over it.
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::PlanBank(int32 x, int32 y)
+{
+	SLayoutCell*	psNext;
+	SInt32Vec2		sNext;
+	SInt32Vec2		sStep;
+	uint16			uiLot;
+	int32			iOwn;
+	int32			iHeight;
+	int32			iNext;
+	int32			iFar;
+	int32			iSide;
+
+	GetCell(x, y)->uiBank = 1;
+	uiLot = mpcLayout->GetCell(x, y)->uiLot;
+	if (mpcLayout->GetLots()->Get(uiLot)->eUse == LU_Yard)
+	{
+		return;
+	}
+	iOwn = mpcGround->GetLotHeight(uiLot);
+	iHeight = iOwn;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		//To the lot's edge that way, if all between could be banks too.
+		sStep = GetSideStep((ECitySide)iSide);
+		sNext.Init(x + sStep.x, y + sStep.y);
+		for (iFar = 1; (iFar < BANKS_MOST) && mpcLayout->IsInside(sNext.x, sNext.y) && (mpcLayout->GetCell(sNext.x, sNext.y)->uiLot == uiLot) && CanBank(sNext.x, sNext.y); iFar++)
+		{
+			sNext.Init(sNext.x + sStep.x, sNext.y + sStep.y);
+		}
+		if (!mpcLayout->IsInside(sNext.x, sNext.y) || (mpcBuildings->GetStoreys(sNext.x, sNext.y) > 0))
+		{
+			continue;
+		}
+		psNext = mpcLayout->GetCell(sNext.x, sNext.y);
+		if ((psNext->uiLot == uiLot) || ((psNext->uiMarks & LAYOUT_WATER) != 0) || ((psNext->uiLot != CITY_NONE) && IsLineUse(mpcLayout->GetLots()->Get(psNext->uiLot)->eUse)))
+		{
+			continue;
+		}
+		iNext = mpcGround->GetHeight(sNext.x, sNext.y);
+		if (iNext >= iOwn + 2)
+		{
+			iHeight = Greater(iHeight, iNext - BANK_RISE * iFar);
+		}
+		else if ((iNext <= iOwn - 2) && (psNext->uiLot == CITY_NONE) && (iHeight <= iOwn))
+		{
+			iHeight = Lesser(iHeight, iNext + BANK_RISE * (iFar - 1));
+		}
+	}
+	if (iHeight != iOwn)
+	{
+		GetCell(x, y)->uiHeight = (uint8)iHeight;
+		mpcGround->SetCellHeight(x, y, (uint8)iHeight);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something can stand there: it's the lot's own level ground, with
+// nothing on it yet.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::IsFree(int32 x, int32 y)
+{
+	SOpenCell*	psCell;
+
+	if (!IsOpen(x, y) || mpcBuildings->IsWay(x, y) || mpcBuildings->IsBeforeDoor(x, y))
+	{
+		return false;
+	}
+	psCell = GetCell(x, y);
+	return (psCell->uiThing == OT_None) && (psCell->uiHeight == GROUND_NONE) && (psCell->uiYard != YK_Water);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From its north west cell.  False if there isn't room on the lot.  A tree
+// isn't on a path.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::PutTwoByTwo(int32 x, int32 y, EOpenThing eThing)
+{
+	int32	iX;
+	int32	iY;
+	int32	i;
+
+	for (i = 0; i < 4; i++)
+	{
+		iX = x + i % 2;
+		iY = y + i / 2;
+		if (!IsFree(iX, iY) || (mpcLayout->GetCell(iX, iY)->uiLot != mpcLayout->GetCell(x, y)->uiLot) || ((eThing == OT_Tree) && (GetCell(iX, iY)->uiYard == YK_Path)))
+		{
+			return false;
+		}
+	}
+	for (i = 0; i < 4; i++)
+	{
+		GetCell(x + i % 2, y + i / 2)->uiThing = (i == 0) ? (uint8)eThing : (uint8)OT_TreePart;
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A small one has no room for much, and in foul air nobody keeps a garden.
+//
+//////////////////////////////////////////////////////////////////////////
+EParkPlan COpenGround::GetParkPlan(size uiLot)
+{
+	CInt32Rect*	pcRect;
+	int32		iShort;
+	int32		iChance;
+	int32		iAir;
+
+	pcRect = &mpcLayout->GetLots()->Get(uiLot)->cRect;
+	iShort = Lesser(pcRect->GetWidth(), pcRect->GetHeight());
+	iChance = GetChance(pcRect->GetLeft(), pcRect->GetTop(), OPEN_CHANCES + 1);
+	iAir = GetAir(pcRect->GetLeft() + pcRect->GetWidth() / 2, pcRect->GetTop() + pcRect->GetHeight() / 2);
+	if ((iChance < 26) && (iShort >= POND_LEAST))
+	{
+		return PP_Pond;
+	}
+	if ((iChance < 52) && (iShort >= GARDEN_LEAST) && (GetHealthIn(iAir) <= PH_Thin))
+	{
+		return PP_Garden;
+	}
+	return (iChance < 70) ? PP_Grove : ((iChance < 84) ? PP_Square : PP_Cross);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The ground first, and what stands beside a path.  Then trees where
+// there's room left.
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::PlanPark(size uiLot)
+{
+	static const int32	aiTrees[PP_Max] = {58, 58, 34, 88, 0};
+	SLayoutLot*			psLot;
+	SOpenCell*			psCell;
+	EParkPlan			ePlan;
+	int32				iChance;
+	int32				x;
+	int32				y;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	ePlan = GetParkPlan(uiLot);
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			PlanParkCell(psLot, ePlan, x, y);
+		}
+	}
+	if ((ePlan == PP_Garden) || (ePlan == PP_Square))
+	{
+		PutTwoByTwo(psLot->cRect.GetLeft() + psLot->cRect.GetWidth() / 2 - 1, psLot->cRect.GetTop() + psLot->cRect.GetHeight() / 2 - 1, OT_Fountain);
+	}
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			psCell = GetCell(x, y);
+			iChance = GetChance(x, y, OPEN_CHANCES + 2);
+			if (((y - psLot->cRect.GetTop()) % TREE_EVERY == 0) && ((x + GetChance(0, y, OPEN_CHANCES + 3)) % TREE_EVERY == 0) && (iChance < aiTrees[ePlan]))
+			{
+				PutTwoByTwo(x, y, OT_Tree);
+			}
+			else if ((iChance >= 92) && (ePlan != PP_Square) && (psCell->uiYard != YK_Path) && IsFree(x, y))
+			{
+				psCell->uiThing = (iChance >= 98) ? (uint8)OT_Sapling : (uint8)OT_Shrub;
+			}
+		}
+	}
+	if (((ePlan == PP_Garden) || (ePlan == PP_Square)) && (mpcGround != NULL) && (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), OPEN_CHANCES + 8) < SUNKEN_PARKS))
+	{
+		SinkPark(uiLot);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iX and iY are from its middle.
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int32 y)
+{
+	SOpenCell*	psCell;
+	ECitySide	eSide;
+	int32		iX;
+	int32		iY;
+	int32		iWide;
+	int32		iDeep;
+	int32		iRound;
+	int32		iChance;
+	bool		bPath;
+	bool		bBeside;
+
+	psCell = GetCell(x, y);
+	if (psCell->uiHeight != GROUND_NONE)
+	{
+		return;		//A bank's.
+	}
+	iX = x - (psLot->cRect.GetLeft() + psLot->cRect.GetWidth() / 2);
+	iY = y - (psLot->cRect.GetTop() + psLot->cRect.GetHeight() / 2);
+	iChance = GetChance(x, y, OPEN_CHANCES + 4);
+	bPath = (iX == 0) || (iY == 0);
+	bBeside = (iX == -1) || (iY == -1);
+	eSide = (iY == -1) ? CS_South : CS_East;
+	switch (ePlan)
+	{
+	case PP_Pond:
+		//How far from the middle, squared, 100 at the water's edge.
+		iWide = Greater(psLot->cRect.GetWidth() / 2 - 3, 2);
+		iDeep = Greater(psLot->cRect.GetHeight() / 2 - 3, 2);
+		iRound = iX * iX * 100 / (iWide * iWide) + iY * iY * 100 / (iDeep * iDeep);
+		if (iRound <= 100)
+		{
+			psCell->uiYard = YK_Water;
+			psCell->uiThing = ((iRound > 45) && (iChance < 30)) ? (uint8)OT_Reeds : ((iChance > 86) ? (uint8)OT_Lilies : (uint8)OT_None);
+			return;
+		}
+		bPath = bPath || (iX * iX * 100 / ((iWide + 1) * (iWide + 1)) + iY * iY * 100 / ((iDeep + 1) * (iDeep + 1)) <= 120);
+		bBeside = (iY == -iDeep - 2) || (iX == -iWide - 2);
+		eSide = (iY == -iDeep - 2) ? CS_South : CS_East;
+		break;
+
+	case PP_Garden:
+		//Paths two wide, for the fountain where they meet.
+		bPath = bPath || bBeside;
+		bBeside = false;
+		if (!bPath && ((iX == 1) || (iX == -2) || (iY == 1) || (iY == -2)))
+		{
+			psCell->uiThing = (((iX + iY) & 3) == 0) ? (uint8)OT_Bench : (uint8)OT_FlowerBed;
+			psCell->uiSide = (iX == 1) ? (uint8)CS_West : ((iX == -2) ? (uint8)CS_East : ((iY == 1) ? (uint8)CS_North : (uint8)CS_South));
+			return;
+		}
+		break;
+
+	case PP_Grove:
+		//It goes a cell to one side or the other every third, by way of the cell between.
+		iRound = GetChance((iX + 60) / 3, psLot->cRect.GetLeft(), OPEN_CHANCES + 5) % 3 - 1;
+		iWide = ((iX + 60) % 3 == 0) ? (GetChance((iX + 60) / 3 - 1, psLot->cRect.GetLeft(), OPEN_CHANCES + 5) % 3 - 1) : iRound;
+		bPath = (iY >= Lesser(iRound, iWide)) && (iY <= Greater(iRound, iWide));
+		bBeside = iY == Lesser(iRound, iWide) - 1;
+		eSide = CS_South;
+		break;
+
+	case PP_Square:
+		psCell->uiYard = YK_Path;
+		if (((iX + 60) % 3 == 0) && ((iY + 60) % 3 == 0) && !mpcBuildings->IsBeforeDoor(x, y))
+		{
+			psCell->uiThing = OT_StreetTree;
+			return;
+		}
+		bPath = false;
+		bBeside = (iY + 60) % 3 == 0;
+		eSide = CS_South;
+		break;
+
+	default:
+		break;
+	}
+	if (bPath)
+	{
+		psCell->uiYard = YK_Path;
+	}
+	else if (bBeside && (((iX + iY) & 3) == 2) && IsFree(x, y))
+	{
+		psCell->uiThing = (iChance < 55) ? (uint8)OT_Bench : ((iChance < 88) ? (uint8)OT_Lamp : (uint8)OT_Bin);
+		psCell->uiSide = (uint8)eSide;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Down in steps that are walked, a game cell of each, to a court in the middle.  A tree on more than one of them goes.
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::SinkPark(size uiLot)
+{
+	SLayoutLot*	psLot;
+	int32		iFrom;
+	int32		iOwn;
+	int32		x;
+	int32		y;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	iOwn = mpcGround->GetLotHeight(uiLot);
+	if ((Lesser(psLot->cRect.GetWidth(), psLot->cRect.GetHeight()) < SUNKEN_LEAST) || (iOwn - SUNKEN_STEPS * SUNKEN_STEP < GROUND_LOWEST))
+	{
+		return;
+	}
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			iFrom = Lesser(Lesser(x - psLot->cRect.GetLeft(), psLot->cRect.GetRight() - 1 - x), Lesser(y - psLot->cRect.GetTop(), psLot->cRect.GetBottom() - 1 - y));
+			iFrom = Lesser(iFrom - SUNKEN_FROM + 1, SUNKEN_STEPS);
+			if ((iFrom > 0) && IsOpen(x, y))
+			{
+				GetCell(x, y)->uiHeight = (uint8)(iOwn - iFrom * SUNKEN_STEP);
+				mpcGround->SetCellHeight(x, y, GetCell(x, y)->uiHeight);
+				GetCell(x, y)->uiBank = 0;
+			}
+		}
+	}
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom() - 1; y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight() - 1; x++)
+		{
+			if ((GetCell(x, y)->uiThing == OT_Tree) && ((GetCell(x + 1, y)->uiHeight != GetCell(x, y)->uiHeight) || (GetCell(x, y + 1)->uiHeight != GetCell(x, y)->uiHeight) || (GetCell(x + 1, y + 1)->uiHeight != GetCell(x, y)->uiHeight)))
+			{
+				GetCell(x, y)->uiThing = OT_None;
+				GetCell(x + 1, y)->uiThing = OT_None;
+				GetCell(x, y + 1)->uiThing = OT_None;
+				GetCell(x + 1, y + 1)->uiThing = OT_None;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tree or two of a home's own, and a few on waste ground.
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::PlanGarden(size uiLot)
+{
+	SLayoutLot*	psLot;
+	int32		iTrees;
+	int32		iShrubs;
+	int32		iChance;
+	int32		x;
+	int32		y;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	iTrees = (psLot->eUse == LU_Vacant) ? 5 : 22;
+	iShrubs = (psLot->eUse == LU_Vacant) ? 8 : 14;
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		{
+			iChance = GetChance(x, y, OPEN_CHANCES + 7);
+			if (((iChance >= iTrees) || !PutTwoByTwo(x, y, OT_Tree)) && (iChance >= 100 - iShrubs) && IsFree(x, y))
+			{
+				GetCell(x, y)->uiThing = (iChance == 99) ? (uint8)OT_Sapling : (uint8)OT_Shrub;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Grass by the air, a few game cells together the same.  Where it's foulest
+// there's only earth.  Some grows on waste ground too.
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::PlanGrass(int32 x, int32 y)
+{
+	static const uint8	auiYards[PH_Max] = {YK_Grass, YK_Grass, YK_PatchyGrass, YK_DryGrass, YK_Earth};
+	SOpenCell*			psCell;
+	SLayoutLot*			psLot;
+
+	psCell = GetCell(x, y);
+	if (!IsOpen(x, y) || (psCell->uiYard != YARD_AS_LOT))
+	{
+		return;
+	}
+	psLot = mpcLayout->GetLots()->Get(mpcLayout->GetCell(x, y)->uiLot);
+	if (gasLotPlans[psLot->eUse].eYard == YK_Grass)
+	{
+		psCell->uiYard = auiYards[GetHealthIn(GetAir(x, y) + GetChance(x / 3, y / 3, OPEN_CHANCES + 8) * AIR_LUCK / 100 - AIR_LUCK / 2)];
+	}
+	else if ((psLot->eUse == LU_Vacant) && (GetChance(x / 3, y / 3, OPEN_CHANCES + 9) < GetAir(x, y) / 2))
+	{
+		psCell->uiYard = YK_DryGrass;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a lot has round it, the same on all of its sides.
+//
+//////////////////////////////////////////////////////////////////////////
+EOpenEdge COpenGround::GetEdge(size uiLot)
+{
+	SLayoutLot*	psLot;
+	int32		iChance;
+
+	psLot = mpcLayout->GetLots()->Get(uiLot);
+	iChance = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), OPEN_CHANCES + 10);
+	switch (psLot->eUse)
+	{
+	case LU_Park:
+		return (iChance < 36) ? OE_Railing : ((iChance < 66) ? OE_Hedge : ((iChance < 82) ? OE_LowWall : OE_None));
+	case LU_Apartments:
+		return (iChance < 34) ? OE_Hedge : ((iChance < 62) ? OE_LowWall : ((iChance < 72) ? OE_BrokenWall : ((iChance < 86) ? OE_Railing : OE_None)));
+	case LU_Vacant:
+		return (iChance < 34) ? OE_TornFence : ((iChance < 54) ? OE_BrokenWall : ((iChance < 74) ? OE_RazorFence : OE_None));
+	case LU_CarPark:
+		return (iChance < 70) ? OE_GuardRail : OE_LowWall;
+	default:
+		return OE_None;
+	}
+}
+

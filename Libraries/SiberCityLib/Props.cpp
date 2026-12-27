@@ -696,11 +696,87 @@ uint8 GetVehicleColour(uint16 uiVehicle)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walkway)) || ((uiProp >= PR_Posters) && (uiProp < PR_OtherColours)); }
+bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walkway)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)); }
 bool IsWire(uint16 uiProp) { return (uiProp >= PR_StreetWires) && (uiProp < PR_WireFence); }
+bool IsFlat(uint16 uiProp) { return (uiProp >= PR_RugStripes) && (uiProp <= PR_FoodTray); }
 bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail)) || ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign)); }
 bool IsTail(uint16 uiVehicle) { return uiVehicle != GetVehicleProp(GetVehicleKind(uiVehicle), GetVehicleColour(uiVehicle)); }
 uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(IsTail(uiVehicle) ? uiVehicle - 1 : uiVehicle + 1); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What comes in several designs that are all put and used the same: any of them by iPick, or itself.  They follow one
+// another, after the plain one that goes by its own name.
+//
+//////////////////////////////////////////////////////////////////////////
+struct SPropDesigns
+{
+	uint16	uiProp;
+	uint16	uiFirst;
+	int32	iMore;
+};
+
+
+static const SPropDesigns	gasDesigns[] =
+{
+	{PR_Sofa,			PR_Sofa2,			2},
+	{PR_Armchair,		PR_Armchair2,		2},
+	{PR_SingleBed,		PR_SingleBed2,		3},
+	{PR_KitchenTable,	PR_KitchenTable2,	2},
+	{PR_KitchenChair,	PR_KitchenChair2,	2},
+	{PR_Wardrobe,		PR_Wardrobe2,		2},
+	{PR_StudyDesk,		PR_StudyDesk2,		2},
+	{PR_Fridge,			PR_Fridge2,			2},
+	{PR_Television,		PR_Television2,		2},
+	{PR_LampPost,		PR_LampPost2,		2},
+	{PR_Bin,			PR_Bin2,			2},
+	{PR_StreetBench,	PR_StreetBench2,	2},
+	{PR_BusShelter,		PR_BusShelter2,		1},
+	{PR_FoodStall,		PR_FoodStall2,		1},
+	{PR_VendingMachine,	PR_VendingMachine2,	2},
+	{PR_Skip,			PR_Skip2,			1},
+	{PR_BagPile,		PR_BagPile2,		1},
+	{PR_Motorbike,		PR_Motorbike2,		1},
+	{PR_RoadSign,		PR_RoadSign2,		2},
+	{PR_NeonTotem,		PR_NeonTotem2,		1},
+};
+
+
+uint16 GetPropDesign(uint16 uiProp, int32 iPick)
+{
+	size	ui;
+
+	for (ui = 0; ui < sizeof(gasDesigns) / sizeof(SPropDesigns); ui++)
+	{
+		if (gasDesigns[ui].uiProp == uiProp)
+		{
+			iPick %= gasDesigns[ui].iMore + 1;
+			return (iPick == 0) ? uiProp : (uint16)(gasDesigns[ui].uiFirst + iPick - 1);
+		}
+	}
+	return uiProp;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one that a design is of.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetPlainProp(uint16 uiProp)
+{
+	size	ui;
+
+	for (ui = 0; ui < sizeof(gasDesigns) / sizeof(SPropDesigns); ui++)
+	{
+		if ((uiProp >= gasDesigns[ui].uiFirst) && (uiProp < gasDesigns[ui].uiFirst + gasDesigns[ui].iMore))
+		{
+			return gasDesigns[ui].uiProp;
+		}
+	}
+	return uiProp;
+}
 
 
 //////////////////////////////////////////////////////////////////////////

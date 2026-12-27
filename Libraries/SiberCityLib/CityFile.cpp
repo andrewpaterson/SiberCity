@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/DiskFile.h"
+#include "BuildingLooks.h"
 #include "CityFile.h"
 
 
@@ -1026,7 +1027,7 @@ bool CCityFile::AreRegionsGood(void)
 		}
 		for (uiItem = 0; uiItem < psEntry[ui].uiRuns; uiItem++)
 		{
-			if ((pasRuns[uiItem].uiPattern >= uiPatterns) || (pasRuns[uiItem].uiTurn >= PATTERN_TURNS))
+			if ((pasRuns[uiItem].uiPattern >= uiPatterns) || ((pasRuns[uiItem].uiTurn >> RUN_LOOK_SHIFT) >= BUILDING_LOOKS))
 			{
 				return false;
 			}

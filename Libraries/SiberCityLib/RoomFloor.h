@@ -81,6 +81,7 @@ public:
 	void			SetAvoided(SInt32Vec2 sPlace, int32 iFar);
 
 	bool			CanPut(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner);
+	bool			CanLay(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner);
 	void			Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bThere = true);
 
 	void			Reach(SInt32Vec2 sFrom, bool bSqueeze = false);

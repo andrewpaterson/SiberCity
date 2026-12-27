@@ -336,7 +336,7 @@ void CCityLayers::MakeLamps(CCityMaker* pcCity)
 		{
 			for (uiProps = pcCity->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
-				if ((psProp->uiProp != PR_LampPost) && (psProp->uiProp != PR_LampsAcross))
+				if ((GetPlainProp(psProp->uiProp) != PR_LampPost) && (psProp->uiProp != PR_LampsAcross))
 				{
 					continue;
 				}

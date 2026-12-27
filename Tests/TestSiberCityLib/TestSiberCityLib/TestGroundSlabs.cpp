@@ -125,8 +125,8 @@ void TestGroundSlabParts(void)
 	cSlabs.Init(TEST_SLAB_PICTURES);
 	AssertSize(NumGroundSlabs() * 2 * SLAB_PARTS, cSlabs.NumParts());
 	AssertTrue(cSlabs.HasSlabs(FK_Asphalt));
-	AssertFalse(cSlabs.HasSlabs(FK_Grass));
-	AssertSize(SLAB_NONE, cSlabs.Find(FK_Grass, 5, 5));
+	AssertFalse(cSlabs.HasSlabs(FK_Gravel));
+	AssertSize(SLAB_NONE, cSlabs.Find(FK_Gravel, 5, 5));
 	aiUses[0] = 0;
 	aiUses[1] = 0;
 	iWrong = 0;

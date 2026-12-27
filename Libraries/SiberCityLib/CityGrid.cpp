@@ -138,6 +138,7 @@ void CCityGrid::SetColumn(int32 x, int32 y, STurnedPattern* pasLevels, int32 iLe
 	SCityRegion*	psRegion;
 	SCityColumn*	pasColumns;
 	uint16			uiColumn;
+	uint8			uiTurn;
 	int32			iRuns;
 	int32			iOld;
 	int32			iLevel;
@@ -152,14 +153,15 @@ void CCityGrid::SetColumn(int32 x, int32 y, STurnedPattern* pasLevels, int32 iLe
 	iRuns = 0;
 	for (iLevel = 0; iLevel < iLevels; iLevel++)
 	{
-		if ((iRuns > 0) && (asRuns[iRuns - 1].uiPattern == pasLevels[iLevel].uiPattern) && (asRuns[iRuns - 1].uiTurn == pasLevels[iLevel].uiTurn))
+		uiTurn = (uint8)(pasLevels[iLevel].uiTurn | (pasLevels[iLevel].uiLook << RUN_LOOK_SHIFT));
+		if ((iRuns > 0) && (asRuns[iRuns - 1].uiPattern == pasLevels[iLevel].uiPattern) && (asRuns[iRuns - 1].uiTurn == uiTurn))
 		{
 			asRuns[iRuns - 1].uiLevels++;
 		}
 		else
 		{
 			asRuns[iRuns].uiPattern = pasLevels[iLevel].uiPattern;
-			asRuns[iRuns].uiTurn = pasLevels[iLevel].uiTurn;
+			asRuns[iRuns].uiTurn = uiTurn;
 			asRuns[iRuns].uiLevels = 1;
 			iRuns++;
 		}
@@ -224,7 +226,7 @@ STurnedPattern CCityGrid::GetPattern(int32 x, int32 y, int32 iLevel)
 
 	sPattern.uiPattern = PATTERN_AIR;
 	sPattern.uiTurn = 0;
-	sPattern.uiPad = 0;
+	sPattern.uiLook = 0;
 	if (IsInside(x, y) && (iLevel >= 0) && (iLevel < CITY_LEVELS_MAX))
 	{
 		uiColumn = GetRegionAndColumn(x, y, &psRegion);
@@ -232,7 +234,8 @@ STurnedPattern CCityGrid::GetPattern(int32 x, int32 y, int32 iLevel)
 		if (psRun != NULL)
 		{
 			sPattern.uiPattern = psRun->uiPattern;
-			sPattern.uiTurn = psRun->uiTurn;
+			sPattern.uiTurn = psRun->uiTurn & RUN_TURN_MASK;
+			sPattern.uiLook = psRun->uiTurn >> RUN_LOOK_SHIFT;
 		}
 	}
 	return sPattern;
@@ -402,6 +405,10 @@ bool CCityGrid::IsPropBehind(const SCityProp* psProp, const SCityProp* psOther)
 	SInt32Vec2			sSize;
 	int32				iTurn;
 
+	if (IsFlat(psProp->uiProp) != IsFlat(psOther->uiProp))
+	{
+		return IsFlat(psProp->uiProp);	//What's on a floor is under whatever stands on it.
+	}
 	psShape = mcProps.Get(psProp->uiProp);
 	iTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
 	sSize = psShape->asSizes[iTurn];
@@ -532,22 +539,25 @@ uint16 CCityGrid::GetPropKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 	SInt32Vec3	sPlace;
 	size		uiProps;
 	uint16		uiKind;
+	uint16		uiFlat;		//What's only under whatever else is there.
 	int32		x;
 	int32		y;
 
+	uiFlat = FK_Air;
 	x = iFineX >> PATTERN_SHIFT;
 	y = iFineY >> PATTERN_SHIFT;
 	for (uiProps = GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 	{
 		sPlace = GetPropPlace(x, y, psProp);
 		uiKind = mcProps.GetKind(psProp->uiProp, psProp->uiPlace >> PROP_TURN_SHIFT, iFineX - sPlace.x, iFineY - sPlace.y, iFineZ - sPlace.z);
-		if (uiKind != FK_Air)
+		if ((uiKind != FK_Air) && !IsFlat(psProp->uiProp))
 		{
 			return uiKind;
 		}
+		uiFlat = (uiKind != FK_Air) ? uiKind : uiFlat;
 		psProp++;
 	}
-	return FK_Air;
+	return uiFlat;
 }
 
 

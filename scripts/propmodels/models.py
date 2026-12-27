@@ -5,13 +5,13 @@ import sys, os, re, pickle, multiprocessing
 HERE = os.path.dirname(os.path.abspath(__file__)) + "/"
 sys.path.insert(0, HERE)
 from iso import *
-import roofs, yards
+import roofs, yards, indoors, outdoors
 LIBRARY = HERE + "../../Libraries/SiberCityLib/"
 PICKLE = HERE + "props.pickle"
 
 
 def everything():
-    return roofs.roofs() + yards.all_props()
+    return roofs.roofs() + yards.all_props() + outdoors.all_outdoors()
 
 
 def work(a):
@@ -66,7 +66,7 @@ def write_boxes():
     rows, things, enum, after = [], [], [], None
     for p in P:
         e = cname(p["name"]); n = p["w"] * p["d"]
-        enum.append("	%s%s," % (e, " = %s" % (after or "PR_Boxed")) if after is None or after[-1].isdigit() else "	%s," % e)
+        enum.append("	%s%s," % (e, " = %s" % (after or "PR_Boxed")) if after is None or " + " in after else "	%s," % e)
         after = "%s + %d" % (e, n) if n > 1 else e
         things.append('	{%s,	%d,	%d,	"%s"},' % (e, p["w"], p["d"], p["name"]))
         for i in range(n):
@@ -77,7 +77,7 @@ def write_boxes():
                 assert b[6] in kinds, b[6]
                 rows.append("	{%s%s,	{%d, %d, %d},	{%d, %d, %d},	%s}," % ((e, " + %d" % i if i else "") + b))
     first = "	PR_Boxed,			//The first that's made of the boxes in PropBoxes.cpp, some on more than one game cell.\n"
-    end = " = " + after if after[-1].isdigit() else ""
+    end = " = " + after if " + " in after else ""
     rewrite("Props.h", lambda s: between(between(s, first, "\n	PR_OtherColours", "\n".join(enum) + "\n"), "\n	PR_OtherColours", ",", end))
     rewrite("PropBoxes.cpp", lambda s: between(between(s, "gasThings[] =\n{\n", "\n};", "\n".join(things)), "gasBoxes[] =\n{\n", "\n};", "\n".join(rows)))
     print(len(P), "things", len(rows), "boxes")
@@ -87,11 +87,17 @@ if __name__ == "__main__":
     if sys.argv[1] == "work":
         P = everything()
         names = [p.name for p in P]
+        assert len(set(names)) == len(names), [n for n in names if names.count(n) > 1]
         old = {p["name"]: p for p in pickle.load(open(PICKLE, "rb"))} if os.path.exists(PICKLE) else {}
         todo = [i for i, n in enumerate(names) if n not in old or n in sys.argv[2:]]
         with multiprocessing.Pool(max(1, multiprocessing.cpu_count() // 2)) as pool:
             got = {(n, t): o for n, t, o in pool.imap_unordered(work, sorted(((i, t) for i in todo for t in range(5)), key=lambda a: -P[a[0]].w * P[a[0]].d), 1)}
-        for i in todo: old[names[i]] = dict(name=names[i], w=P[i].w, d=P[i].d, parts=P[i].parts(), cells=got[i, 4], views=[got[i, t] for t in range(4)])
+        for i in todo:
+            #Another design of something that's in rooms takes up what the first does, whatever it looks like.
+            first = re.fullmatch(r"(.+) \d", names[i])
+            if first and first[1] in names and (names[i] in [p.name for p in indoors.designs()] or first[1] in ("vending machine", "bag pile")):
+                got[i, 4] = got[names.index(first[1]), 4] if (names.index(first[1]), 4) in got else old[first[1]]["cells"]
+            old[names[i]] = dict(name=names[i], w=P[i].w, d=P[i].d, parts=P[i].parts(), cells=got[i, 4], views=[got[i, t] for t in range(4)])
         pickle.dump([old[n] for n in names], open(PICKLE, "wb"))
         print(len(names), "things,", len(todo), "made again")
     else: write_boxes()

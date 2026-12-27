@@ -25,7 +25,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Puts what belongs to a city's lines on them: barges on the canal, most of them at the docks, and cranes over those;
-//vehicles parked under the motorway; and signs, benches and machines on the railway's platforms.  The rest of what's under
+//boats, a lock gate and what's on the quays; vehicles
+//parked under the motorway; signals and the motorway's signs; and signs, benches and machines on the railway's platforms.  The rest of what's under
 //the motorway is CPropGroups', round these.
 class CLineFittings
 {
@@ -44,10 +45,19 @@ protected:
 	void	MoorAll(SLayoutLot* psLot, bool bDocks);
 	bool	Moor(SInt32Vec2 sCell, ECitySide eBow, int32 iHolds, uint16 uiHold);
 	bool	IsOpenWater(int32 x, int32 y);
+	bool	PutLockGate(SLayoutLot* psLot);
+	void	PutBoats(SLayoutLot* psLot);
+	void	PutQuayThings(void);
+	void	PutQuayThing(int32 x, int32 y, ECitySide eSide, bool bDocks);
 	void	PutCranes(void);
 	void	ParkUnder(SLayoutLot* psLot, bool bAlongX);
 	bool	IsClear(int32 x, int32 y, size uiLot);
 	void	FitStation(SLayoutStation* psStation);
+	void	FitRailway(SLayoutLine* psLine);
+	void	FitMotorway(SLayoutLine* psLine);
+	void	PutGantry(SLayoutLine* psLine, int32 iAlong);
+	void	LightCrossings(SLayoutLine* psLine);
+	bool	PutOnLine(SLayoutLine* psLine, int32 iAcross, int32 iAlong, int32 iUp, uint16 uiProp, uint8 uiTurn);
 };
 
 

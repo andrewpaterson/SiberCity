@@ -402,7 +402,7 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 	iPlaces = (psKind != NULL) ? psKind->uiPlaces : 1;
 	sSpot.uiOffer = ITEM_NONE;
 	sSpot.uiRoom = muiRoom;
-	sSpot.uiProp = psProp->uiProp;
+	sSpot.uiProp = GetPlainProp(psProp->uiProp);
 	sSpot.uiTask = (psKind != NULL) ? psKind->uiTask : (uint16)BEHAVIOUR_NONE;
 	sSpot.uiNeed = (psKind != NULL) ? psKind->uiNeed : (uint8)0;
 	sSpot.uiAmount = (psKind != NULL) ? psKind->uiAmount : (uint8)0;
@@ -449,15 +449,17 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 void CRoomSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner)
 {
 	size	ui;
+	uint16	uiProp;
 
-	if (IsTelevision(psProp->uiProp) || (psProp->uiProp == PR_HomeTerminal))
+	uiProp = GetPlainProp(psProp->uiProp);
+	if (IsTelevision(uiProp) || (uiProp == PR_HomeTerminal))
 	{
 		AddKind(pasDest, psProp, sCorner, NULL);
 		return;
 	}
 	for (ui = 0; ui < sizeof(gasSpotKinds) / sizeof(SSpotKind); ui++)
 	{
-		if (gasSpotKinds[ui].uiProp == psProp->uiProp)
+		if (gasSpotKinds[ui].uiProp == uiProp)
 		{
 			AddKind(pasDest, psProp, sCorner, &gasSpotKinds[ui]);
 		}

@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __STREET_FITTINGS_H__
 #include "BuildingBuilder.h"
 #include "BusLines.h"
+#include "OpenGround.h"
 #include "PropPlacer.h"
 #include "StreetBuilder.h"
 
@@ -61,13 +62,13 @@ public:
 	void			Kill(void);
 
 	void			PutStops(void);
-	void			FitAll(void);
+	void			FitAll(COpenGround* pcOpen);
 
 protected:
 	bool			PutStopNear(size uiRun, SInt32Vec2 sMiddle, bool bShelter);
 	bool			CanStopAt(SInt32Vec2 sCell, ECitySide eSide);
 	bool			PutShelter(SInt32Vec2 sCell, ECitySide eSide);
-	void			FitPavement(int32 x, int32 y);
+	void			FitPavement(int32 x, int32 y, COpenGround* pcOpen);
 	void			FitAlley(int32 x, int32 y);
 	void			StringWires(size uiRoad);
 	bool			StringAt(int32 x, int32 y, ECitySide eKerb);

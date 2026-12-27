@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Guide.h"
 
 
+#define CELL_BAR_RAIL		22		//Pixels up a level.
 #define GUIDE_FACES			3
 #define GUIDE_HEIGHT_STEPS	24		//Steps down the line of sight for each fine cell of height.
 #define GUIDE_ACROSS		40		//Of these in a fine cell, x and y go down two each step.
@@ -247,7 +248,7 @@ enum EFencePixel
 //////////////////////////////////////////////////////////////////////////
 bool IsFence(uint16 uiKind)
 {
-	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || (uiKind == FK_Railing);
+	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || (uiKind == FK_Railing) || (uiKind == FK_CellBars);
 }
 
 
@@ -281,6 +282,11 @@ EFencePixel GetFencePixel(const SFinePattern* psPattern, uint16 uiKind, int32 iF
 
 	iAcross = ((iFace == 1) ? PATTERN_SIZE * GUIDE_ACROSS - 1 - iY : iX) * CELL_HALF_WIDTH / (PATTERN_SIZE * GUIDE_ACROSS);
 	iUp = iHigh * FINE_HEIGHT / (2 * GUIDE_HEIGHT_STEPS);
+	if (uiKind == FK_CellBars)
+	{
+		//Two rails across bars that are nearer to each other than a hand.
+		return ((iUp == CELL_BAR_RAIL) || (iUp == CELL_BAR_RAIL + 1) || (iAcross % 4 == 0)) ? FP_Rail : ((iAcross % 4 == 1) ? FP_Wire : FP_Hole);
+	}
 	if ((iAcross % (CELL_HALF_WIDTH / 2) == 0) || ((iUp % FINE_HEIGHT == FINE_HEIGHT - 1) && ((z == PATTERN_SIZE - 1) || (psPattern->auiKinds[GetFineIndex(x, y, z + 1)] != uiKind))))
 	{
 		return FP_Rail;
@@ -372,7 +378,7 @@ bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePatte
 {
 	uint16	uiInside;
 
-	if ((GetFineKind(uiKind)->eClass == FC_Glass) && ((GetFineKind(uiKind)->uiFlags & KIND_LIT) != 0))
+	if (IsLitGlass(uiKind))
 	{
 		*psDest = GetBrightColour(FK_GlassPane, GetBrightness(FK_GlassPane, iFace));
 		return true;
@@ -442,7 +448,7 @@ bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePatt
 	{
 		return false;
 	}
-	*psDest = GetShadedColour(psFacade->asPixels[iDown * FACADE_WIDTH + iAcross], uiKind, iFace);
+	*psDest = GetShadedColour(pcFacades->GetWallColour(psFacade, iAcross, iDown), uiKind, iFace);
 	return true;
 }
 

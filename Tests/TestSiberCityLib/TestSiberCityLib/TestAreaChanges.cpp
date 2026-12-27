@@ -254,24 +254,33 @@ void TestPartsDontChange(CCityMaker* pcMaker)
 {
 	CPictureStore		cStore;
 	CChangingPictures	cChanging;
-	size				ui;
+	SInt32Vec2			sPlace;
+	size				uiPart;
 	size				uiParts;
 	size				uiProps;
 	size				uiChanging;
+	int32				x;
+	int32				y;
 
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
 	cChanging.Init(&cStore, pcMaker->mcGrid.GetPropTable());
 	uiParts = 0;
 	uiProps = 0;
 	uiChanging = 0;
-	for (ui = cStore.NumPatternPictures(); ui < cStore.NumPictures(); ui++)
+	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
 	{
-		uiProps += cStore.IsProp(ui) ? 1 : 0;
-		uiParts += cStore.IsPart(ui) ? 1 : 0;
-		uiChanging += (!cStore.IsProp(ui) && (cChanging.Get(ui) != NULL)) ? 1 : 0;
+		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		{
+			if (cStore.FindShownCell(x, y, pcMaker->mcGrid.GetGroundLevel(x, y), &uiPart, &sPlace) && cStore.FindPart(&uiPart, RP_Cut))
+			{
+				uiProps += cStore.IsProp(uiPart) ? 1 : 0;
+				uiParts += cStore.IsPart(uiPart) ? 1 : 0;
+				uiChanging += (cChanging.Get(uiPart) != NULL) ? 1 : 0;
+			}
+		}
 	}
 	AssertTrue(uiParts > 100);
-	AssertTrue(uiProps > 100);
+	AssertSize(0, uiProps);
 	AssertSize(0, uiChanging);
 	cChanging.Kill();
 	cStore.Kill();

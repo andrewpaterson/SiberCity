@@ -92,7 +92,15 @@ def job(a):
         hx,hy,hn=place(L["hips"],b);gx,gy,gn=place(A["head"],b);O={"legs":(32,57,0),"top":(32+hx+s[0],57+hy+s[1],hn),"pack":(32+hx+s[0],57+hy+s[1],hn),"head":h+(gn,)}
         T[q,k]=(hx+s[0],hy+s[1],hn,h[0]-O["top"][0],h[1]-O["top"][1],gn-hn)
         if b and n in COLLARS and q!="Lying":
-            for p in [p for p,(c,d) in P["head"].items() if p[1]-h[1]>-2 and not c[0]>c[2]*1.6]:c,d=P["head"].pop(p);P["top"][p]=(c,d+.3)
+            U={p:P["head"].pop(p) for p in [p for p,(c,d) in P["head"].items() if p[1]-h[1]>-2 and not c[0]>c[2]*1.6]};P["top"].update((p,(c,d+.3)) for p,(c,d) in U.items())
+            #Their head's whole under it, as a shaved one is, for when they've another's jacket on.
+            to=SKIN[PEOPLE[n][11]];of=SKIN[PEOPLE["bruiser"][11]]
+            H=head("bruiser",b);chin=max(y for x,y in H)-3
+            for (x,y),c in H.items():
+                p=(h[0]+x-(2 if y<=chin else 1),h[1]+y)      #Theirs are held a little to the left of it.
+                if sum(c)<60:continue
+                if p in P["head"] and sum(P["head"][p][0])<60:P["head"][p]=(tuple(min(255,round(v*i/j)) for v,i,j in zip(c,to,of)),P["head"][p][1]);P["head"].skin.add(p)
+                if p not in P["head"] and p in P["top"]:P["head"][p]=(tuple(min(255,round(v*i/j)) for v,i,j in zip(c,to,of)),U[p][1] if p in U else P["top"][p][1]-.3);P["head"].skin.add(p)
         if n=="meshwoman" and not b:
             for p in [p for p,(c,d) in P["top"].items() if p[0]-s[0]-hx-32<-4 and p[1]-s[1]-hy-57<-12 and max(c)-min(c)<45 and sum(c)>150]:del P["top"][p]
         if n in DARKHANDS:

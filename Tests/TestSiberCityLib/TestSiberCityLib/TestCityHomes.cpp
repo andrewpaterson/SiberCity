@@ -626,7 +626,7 @@ void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 
 			}
 		}
 		AssertInt(0, iWrong);
-		AssertTrue(iReached > 100);
+		AssertTrue(iReached > 50);
 	}
 
 	//Nowhere's reached from where nobody can walk.

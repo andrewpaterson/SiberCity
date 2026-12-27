@@ -73,11 +73,25 @@ static const SPropGroup	gasRoofGroups[] =
 		{{PR_RoofNeonCyan, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"billboard",			{0,		0,		0,		6,		0,		6,		14,		2,		0,		0,		0,		2,		2,		0,		0},
 		{{PR_BigBillboard, 0, 0, CS_North, 0}, {PR_Max}}},
+	{"garden",				{0,		0,		0,		8,		0,		18,		18,		30,		14,		10,		0,		2,		2,		0,		0},
+		{{PR_RoofGarden, 0, 0, CS_North, 0}, {PR_RoofGarden, 1, 0, CS_North, 0}, {PR_WaterDrum, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"shack",				{0,		0,		0,		0,		0,		4,		18,		24,		0,		0,		0,		6,		8,		0,		0},
+		{{PR_RoofShack, 0, 0, CS_North, 0}, {PR_WashingLine, 0, 1, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"washing",				{0,		0,		0,		0,		0,		8,		14,		30,		0,		2,		0,		0,		0,		0,		0},
+		{{PR_WashingLine, 0, 0, CS_North, 0}, {PR_WashingLine, 1, 0, CS_North, 0}, {PR_WashingLine, 0, 1, CS_North, 0}, {PR_Max}}},
+	{"lounge",				{0,		0,		0,		4,		0,		12,		14,		26,		4,		0,		0,		4,		4,		0,		0},
+		{{PR_RoofLounge, 0, 0, CS_North, 0}, {PR_RoofLounge, 0, 1, CS_South, 0}, {PR_RoofGarden, 1, 0, CS_North, 0}, {PR_Max}}},
+	{"tank platform",		{0,		0,		0,		6,		4,		14,		12,		26,		10,		12,		4,		24,		14,		14,		0},
+		{{PR_TankPlatform, 0, 0, CS_North, 0}, {PR_RoofPipes, 2, 0, CS_West, 0}, {PR_RoofPipes, 2, 1, CS_West, 0}, {PR_Max}}},
+	{"catwalk",				{0,		0,		0,		12,		18,		8,		8,		4,		6,		12,		8,		26,		14,		22,		0},
+		{{PR_RoofCatwalk, 0, 0, CS_North, 0}, {PR_RoofCatwalk, 2, 0, CS_North, 0}, {PR_BigCooler, 0, 1, CS_North, 0}, {PR_RoofCoolerRow, 2, 1, CS_North, 0}, {PR_Max}}},
+	{"tracking dish",		{0,		0,		0,		12,		24,		4,		0,		0,		2,		4,		20,		2,		0,		10,		0},
+		{{PR_TrackingDish, 0, 0, CS_North, 0}, {PR_ComputerCabinet, 2, 0, CS_West, 0}, {PR_DrumRelay, 2, 1, CS_North, 0}, {PR_Max}}},
 };
 
 
 //How many places in a hundred on each sort of open ground have a group.
-static const int32	gaiGroundChances[GP_Max] = {62, 66, 58, 46, 46, 60, 60, 20, 78};
+static const int32	gaiGroundChances[GP_Max] = {68, 72, 66, 54, 54, 72, 78, 44, 82};
 
 
 static const SPropGroup	gasGroundGroups[] =
@@ -133,13 +147,61 @@ static const SPropGroup	gasGroundGroups[] =
 	{"dump",				{28,	0,		6,		4,		0,		8,		8,		0,		18},
 		{{PR_BagPile, 0, 0, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_TyreStack, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"thicket",				{36,	0,		6,		10,		0,		2,		2,		0},
-		{{PR_Tree, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_Weeds, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_East, 0}, {PR_Weeds, 2, 1, CS_West, 0}, {PR_TallWeeds, 2, 0, CS_South, 0}, {PR_Max}}},
+		{{PR_SaplingThin, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_Weeds, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_East, 0}, {PR_Weeds, 2, 1, CS_West, 0}, {PR_TallWeeds, 2, 0, CS_South, 0}, {PR_Max}}},
 	{"loudspeakers",		{0,		6,		8,		4,		6,		6,		10,		8},
 		{{PR_Loudspeakers, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"freight",				{0,		0,		0,		0,		0,		14,		34,		0,		18},
 		{{PR_RustContainer, 0, 0, CS_North, 0}, {PR_TealContainer, 0, 1, CS_North, 0}, {PR_TealContainer, 0, 0, CS_North, 8}, {PR_Pallets, 0, 2, CS_North, 0}, {PR_Max}}},
 	{"shacks",				{8,		0,		0,		0,		0,		0,		0,		0,		40},
 		{{PR_Shack, 0, 0, CS_North, 0}, {PR_OilDrum, 2, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"motorbikes",			{0,		8,		14,		10,		8,		10,		4,		0,		14},
+		{{PR_Motorbike, 0, 0, CS_North, 0}, {PR_Moped, 1, 0, CS_North, 0}, {PR_Motorbike, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"burnt car",			{22,	0,		6,		2,		0,		8,		8,		0,		16},
+		{{PR_BurntCar, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_TyreStack, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"car on blocks",		{12,	0,		10,		14,		0,		16,		4,		0,		16},
+		{{PR_CarOnBlocks, 0, 0, CS_North, 0}, {PR_TyreStack, 1, 0, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"covered car",			{4,		4,		14,		22,		6,		10,		2,		0,		14},
+		{{PR_CoveredCar, 0, 0, CS_North, 0}, {PR_Max}}},
+	{"clamped van",			{2,		10,		6,		6,		12,		8,		4,		0,		10},
+		{{PR_ClampedVan, 0, 0, CS_South, 0}, {PR_Cones, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"cable works",			{6,		4,		4,		4,		12,		10,		14,		0,		6},
+		{{PR_CableDrum, 0, 0, CS_North, 0}, {PR_CableDrum, 1, 0, CS_West, 0}, {PR_SitePump, 0, 1, CS_North, 0}, {PR_LightMast, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"building work",		{10,	8,		10,		10,		10,		14,		12,		0,		2},
+		{{PR_Scaffolding, 0, 0, CS_North, 0}, {PR_CementMixer, 0, 1, CS_North, 0}, {PR_Pallets, 1, 1, CS_North, 0}, {PR_TrestleLamp, 2, 1, CS_North, 0}, {PR_Max}}},
+	{"steam pipes",			{0,		0,		0,		0,		6,		12,		22,		0,		0},
+		{{PR_SteamBridge, 0, 0, CS_North, 0}, {PR_SteamBridge, 2, 0, CS_North, 0}, {PR_SteamBridge, 4, 0, CS_North, 0}, {PR_Max}}},
+	{"steel pipes",			{4,		0,		0,		0,		0,		16,		26,		0,		10},
+		{{PR_SteelPipes, 0, 0, CS_North, 0}, {PR_SteelCoils, 0, 1, CS_North, 0}, {PR_Max}}},
+	{"steel coils",			{0,		0,		0,		0,		0,		12,		24,		0,		8},
+		{{PR_SteelCoils, 0, 0, CS_North, 0}, {PR_SteelCoils, 0, 1, CS_North, 0}, {PR_GasCylinders, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"gantry crane",		{0,		0,		0,		0,		0,		10,		26,		0,		0},
+		{{PR_GantryCrane, 0, 0, CS_North, 0}, {PR_CrateStack, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"conveyor",			{0,		0,		0,		0,		0,		8,		24,		0,		0},
+		{{PR_CoalConveyor, 0, 0, CS_North, 0}, {PR_OilDrum, 0, 1, CS_North, 0}, {PR_Max}}},
+	{"silo",				{0,		0,		0,		0,		0,		10,		26,		0,		0},
+		{{PR_Silo, 0, 0, CS_North, 0}, {PR_Silo, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"weighbridge",			{0,		0,		0,		0,		0,		8,		18,		0,		0},
+		{{PR_Weighbridge, 0, 0, CS_North, 0}, {PR_Cones, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"siding",				{4,		0,		0,		0,		0,		4,		16,		0,		4},
+		{{PR_BufferStop, 0, 0, CS_North, 0}, {PR_RelayCabinet, 1, 0, CS_North, 0}, {PR_SteelPipes, 0, 1, CS_North, 0}, {PR_Max}}},
+	{"road stores",			{4,		0,		0,		0,		4,		8,		10,		0,		22},
+		{{PR_CrashBarrels, 0, 0, CS_North, 0}, {PR_CrashBarrels, 1, 0, CS_North, 0}, {PR_Cones, 0, 1, CS_North, 0}, {PR_RoadSign, 1, 1, CS_North, 0}, {PR_Max}}},
+	{"trolleys",			{10,	12,		10,		4,		0,		0,		0,		0,		12},
+		{{PR_ShoppingTrolley, 0, 0, CS_North, 0}, {PR_AlleyMattress, 0, 1, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_Max}}},
+	{"drinks",				{0,		22,		14,		6,		10,		4,		0,		6,		12},
+		{{PR_FoodStall, 0, 0, CS_North, 0}, {PR_BarrelTable, 0, 1, CS_North, 0}, {PR_BarrelTable, 2, 1, CS_North, 0}, {PR_NeonTotem, 2, 0, CS_North, 0}, {PR_Max}}},
+	{"bandstand",			{0,		0,		4,		0,		2,		0,		0,		34},
+		{{PR_Bandstand, 0, 0, CS_North, 0}, {PR_ParkBench, 0, 3, CS_South, 0}, {PR_Max}}},
+	{"statue",				{0,		2,		2,		1,		8,		0,		0,		6},
+		{{PR_Statue, 0, 0, CS_North, 0}, {PR_Max}}},
+	{"picnic tables",		{0,		0,		18,		14,		2,		0,		0,		34},
+		{{PR_PicnicTable, 0, 0, CS_North, 0}, {PR_PicnicTable, 2, 1, CS_North, 0}, {PR_Max}}},
+	{"chess tables",		{0,		4,		16,		6,		6,		0,		0,		30},
+		{{PR_ChessTable, 0, 0, CS_North, 0}, {PR_ChessTable, 1, 0, CS_West, 0}, {PR_Max}}},
+	{"swings",				{4,		0,		24,		20,		0,		0,		0,		36},
+		{{PR_Swings, 0, 0, CS_North, 0}, {PR_Slide, 0, 2, CS_North, 0}, {PR_Max}}},
+	{"slide",				{2,		0,		18,		18,		0,		0,		0,		26},
+		{{PR_Slide, 0, 0, CS_North, 0}, {PR_ParkBench, 2, 0, CS_West, 0}, {PR_Max}}},
 };
 
 
@@ -306,7 +368,7 @@ bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
 		return false;
 	}
 	mpcBuildings->GetFeatures(x, y, iStoreys * LEVELS_IN_STOREY, &sFeatures);
-	return (sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels);
+	return (sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && (sFeatures.uiThing < RT_Sheet);
 }
 
 
@@ -347,7 +409,7 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 		{
 			bPut = bPut && IsOpenRoof(iX + j % sSize.x, iY + j / sSize.x, iStoreys);
 		}
-		bPut = bPut && mcPlacer.PutThing(iX, iY, iHeight + psItem->uiUp, psItem->uiProp, uiTurn);
+		bPut = bPut && mcPlacer.PutThing(iX, iY, iHeight + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(iX, iY, GROUP_CHANCES + 40)), uiTurn);
 		if ((i == 0) && !bPut)
 		{
 			return false;
@@ -433,7 +495,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 		return false;
 	}
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
-	if ((sFeatures.uiYard == YK_Path) || (sFeatures.uiThing == YT_Post) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || (mpcGrid->GetProps(x, y, &psProp) != 0))
+	if ((sFeatures.uiYard == YK_Path) || (sFeatures.uiYard == YK_Water) || (sFeatures.uiThing == YT_Post) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || (mpcGrid->GetProps(x, y, &psProp) != 0))
 	{
 		return false;
 	}
@@ -505,7 +567,7 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool 
 			//What's on another of the group is where that already is.
 			bPut = bPut && ((psItem->uiUp > 0) || IsOpenGround(iX + j % sSize.x, iY + j / sSize.x, uiLot)) && (mpcGrid->GetGroundHeight(iX + j % sSize.x, iY + j / sSize.x) == iHeight);
 		}
-		bPut = bPut && mcPlacer.PutThing(iX, iY, iHeight + PROP_FOOT + psItem->uiUp, psItem->uiProp, uiTurn);
+		bPut = bPut && mcPlacer.PutThing(iX, iY, iHeight + PROP_FOOT + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(iX, iY, GROUND_CHANCES + 40)), uiTurn);
 		if ((i == 0) && !bPut)
 		{
 			return false;

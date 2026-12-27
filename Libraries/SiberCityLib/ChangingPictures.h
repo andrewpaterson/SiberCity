@@ -82,6 +82,7 @@ public:
 	SChangingPicture*	Get(size uiPicture);
 
 protected:
+	void				Reach(size uiPicture);
 	void				LookAt(SChangingPicture* psPicture, size uiPicture);
 	void				MakeWindow(SChangingPicture* psPicture, size uiPicture, EWindowLight eLight);
 	void				LookAtProp(SChangingPicture* psPicture, SPropPicture* psProp);

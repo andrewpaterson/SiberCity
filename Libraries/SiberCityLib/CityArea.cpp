@@ -31,7 +31,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, int32 iHeight, EBoard eBoard)
 {
 	CInt32Rect	cRect;
-	size		ui;
 
 	PreInit();
 
@@ -42,12 +41,9 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	miLevels = 0;
 	meBoard = eBoard;
 	mcDepths.Init(pcStore, iWidth, iHeight);
+	mcGlow.Init(pcStore, iWidth, iHeight);
 	masShown.Init();
 	maCels.Init();
-	for (ui = 0; ui < pcStore->NumPictures(); ui++)
-	{
-		maCels.Add(NULL);
-	}
 
 	cRect.Init(0, 0, iWidth, iHeight);
 	mpSprites = OTMalloc<CSpriteMap>();
@@ -76,6 +72,7 @@ void CCityArea::Class(void)
 	U_Int32(miLevels);
 	U_Enum(meBoard);
 	U_Data(CAreaDepths, mcDepths);
+	U_Data(CAreaGlow, mcGlow);
 	U_Data(CArrayTemplate<SAreaPicture>, masShown);
 }
 
@@ -87,6 +84,7 @@ void CCityArea::Class(void)
 void CCityArea::Free(void)
 {
 	masShown.Kill();
+	mcGlow.Kill();
 	mcDepths.Kill();
 	mpcStore = NULL;
 	mpcGrid = NULL;
@@ -123,6 +121,7 @@ SInt32Vec2 CCityArea::GetOffset(void) const { return msOffset; }
 int32 CCityArea::GetLevels(void) const { return miLevels; }
 size CCityArea::NumSprites(void) { return mpSprites->NumSprites(); }
 CAreaDepths* CCityArea::GetDepths(void) { return &mcDepths; }
+CAreaGlow* CCityArea::GetGlow(void) { return &mcGlow; }
 size CCityArea::NumShown(void) const { return masShown.NumElements(); }
 SAreaPicture* CCityArea::GetShown(size uiShown) { return masShown.Get(uiShown); }
 
@@ -155,6 +154,10 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 {
 	Ptr<CImageCel>	pCel;
 
+	while ((size)maCels.NumElements() <= uiPicture)
+	{
+		maCels.Add(NULL);
+	}
 	pCel = maCels.Get(uiPicture);
 	if (pCel.IsNull())
 	{
@@ -168,10 +171,11 @@ Ptr<CImageCel> CCityArea::GetCel(size uiPicture)
 //////////////////////////////////////////////////////////////////////////
 //
 // A sprite, if any of it is on the image, for what's in a game cell.
-// iDepth is that of the corner the picture's depths are from.
+// iDepth is that of the corner the picture's depths are from.  What's flat is as deep as the floor under it, so that
+// whoever walks over it isn't in it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell)
+void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell, bool bFlat)
 {
 	SInt32Vec2		sSize;
 	SAreaPicture	sShown;
@@ -180,7 +184,10 @@ void CCityArea::AddPicture(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt
 	if ((sPlace.y < (int32)mpImage->GetHeight()) && (sPlace.y + sSize.y > 0) && (sPlace.x < (int32)mpImage->GetWidth()) && (sPlace.x + sSize.x > 0))
 	{
 		mpSprites->AddSprite(GetCel(uiPicture), sPlace.x, sPlace.y);
-		mcDepths.Add(uiPicture, sPlace.x, sPlace.y, iDepth);
+		if (!bFlat)
+		{
+			mcDepths.Add(uiPicture, sPlace.x, sPlace.y, iDepth);
+		}
 		sShown.uiPicture = uiPicture;
 		sShown.sPlace = sPlace;
 		sShown.iDepth = iDepth;
@@ -281,7 +288,11 @@ void CCityArea::AddColumn(int32 x, int32 y)
 				mpcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
 				sFine = mpcGrid->GetPropPlace(x, y, psProp);
 				sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
-				AddPicture(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sCell);
+				AddPicture(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sCell, IsFlat(psProp->uiProp));
+				if (meBoard == BD_Max)
+				{
+					mcGlow.Add(uiPicture, sPlace, (sFine.x + sFine.y) * DEPTH_UNITS, sFine.z - mpcGrid->GetGroundHeight(x, y) - PROP_FOOT);
+				}
 			}
 			psProp++;
 			uiProps--;
@@ -320,6 +331,7 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset)
 	iDown = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iLevels + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
 
 	mcDepths.Clear();
+	mcGlow.Clear();
 	masShown.ReInit();
 	mpSprites->Clear();
 	mpSprites->BeginChange();
@@ -333,7 +345,13 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset)
 	mpSprites->EndChange();
 
 	mpImage->Black();
-	return mpMaps->CreateCelBlitters() && mpMaps->Blit(false);
+	if (!mpMaps->CreateCelBlitters() || !mpMaps->Blit(false))
+	{
+		return false;
+	}
+	mcGlow.Make(&mcDepths);
+	mcGlow.Draw(mpImage);
+	return true;
 }
 
 

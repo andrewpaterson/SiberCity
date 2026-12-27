@@ -59,6 +59,7 @@ void CGroundMaker::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityG
 	masRoads.Init();
 	mauiCorners.Init();
 	mauiLots.Init();
+	mauiCells.Init();
 
 	macLowest.Init();
 	for (ui = 0; ui < pcLayout->GetLines()->NumElements(); ui++)
@@ -89,6 +90,7 @@ void CGroundMaker::Kill(void)
 	}
 	masRoads.Kill();
 	macLowest.Kill();
+	mauiCells.Kill();
 	mauiLots.Kill();
 	mauiCorners.Kill();
 	maiHills.Kill();
@@ -476,6 +478,38 @@ void CGroundMaker::RaiseLot(size uiLot, int32 iUp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A terrace: one cell of a lot at a height of its own.  Between Plan and
+// Make.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundMaker::SetCellHeight(int32 x, int32 y, uint8 uiHeight)
+{
+	size	ui;
+
+	for (ui = mauiCells.NumElements(); ui < (size)mpcLayout->GetWidth() * mpcLayout->GetDepth(); ui++)
+	{
+		*mauiCells.Add() = GROUND_NONE;
+	}
+	*mauiCells.Get((size)y * mpcLayout->GetWidth() + x) = uiHeight;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of a lot's.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CGroundMaker::GetCellHeight(int32 x, int32 y)
+{
+	uint8	uiHeight;
+
+	uiHeight = (mauiCells.NumElements() != 0) ? *mauiCells.Get((size)y * mpcLayout->GetWidth() + x) : (uint8)GROUND_NONE;
+	return (uiHeight != GROUND_NONE) ? uiHeight : GetLotHeight(mpcLayout->GetCell(x, y)->uiLot);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How high a game cell inside the city will be, its lowest corner if it's
 // on a slope.  Once it's planned.
 //
@@ -485,7 +519,7 @@ int32 CGroundMaker::GetHeight(int32 x, int32 y)
 	uint16	uiLot;
 
 	uiLot = mpcLayout->GetCell(x, y)->uiLot;
-	return (uiLot != CITY_NONE) ? GetLotHeight(uiLot) : Lesser(Lesser(GetCorner(x, y), GetCorner(x + 1, y)), Lesser(GetCorner(x, y + 1), GetCorner(x + 1, y + 1)));
+	return (uiLot != CITY_NONE) ? GetCellHeight(x, y) : Lesser(Lesser(GetCorner(x, y), GetCorner(x + 1, y)), Lesser(GetCorner(x, y + 1), GetCorner(x + 1, y + 1)));
 }
 
 
@@ -678,7 +712,7 @@ void CGroundMaker::SetCell(int32 x, int32 y)
 	}
 	else if (psCell->uiLot != CITY_NONE)
 	{
-		mpcGrid->SetGround(x, y, GetLotHeight(psCell->uiLot), SLOPE_FLAT);
+		mpcGrid->SetGround(x, y, GetCellHeight(x, y), SLOPE_FLAT);
 		return;
 	}
 	else

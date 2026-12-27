@@ -111,6 +111,28 @@ def kept(built,base,px):
     far=lambda a,b:min(300,sum(abs(p-q) for p,q in zip(a,b))) if a and b else 300
     d=[p for p in set(built)|set(base) if far(built.get(p),base.get(p))>60]
     return sum(far(px.get(p),built.get(p)) for p in d)<.8*sum(far(px.get(p),base.get(p)) for p in d)
+def suited(n,b,R):
+    """The suit's the same in every pose: the steel pad on the shoulder, the box and its lamp on the back, and nothing lit on the shins."""
+    orange=lambda c:c[0]>150 and c[0]>c[1]*1.7
+    def take(q,base,box):
+        """Those of base's pixels that are in a box, put where they'd be in q."""
+        (X,Y),(U,V)=joint(n,q,0,b),joint(n,base,0,b);x0,y0,x1,y1=box
+        return {(x+X-U,y+Y-V):c for (x,y),c in R[base].items() if x0<=x<=x1 and y0<=y<=y1}
+    if not b:
+        R["Standing"].update(take("Standing","Leaning",(17,20,25,25)))
+        for q in("Leaning","Walking","WalkingForward"):
+            lo=max(y for x,y in R[q])
+            for (x,y),c in list(R[q].items()):
+                if y>lo-14 and orange(c):R[q][x,y]=STEEL[2]
+        return
+    #From the shoulders down to the waist as he's strolling, with that arm down to its hand; the other arm's behind the box.
+    S=R["Standing"];T={**take("Standing","Dawdling",(0,16,79,34)),**take("Standing","Dawdling",(0,35,27,40))}
+    for x,y in list(S):
+        if (y<34 and (x,y) not in T and (y>20 or x<28 and y>15)) or (y<45 and (x>37 or x<24)):del S[x,y]
+    S.update({p:c for p,c in T.items() if not (p[1]<21 and p in S and S[p][0]>S[p][2]+25)})
+    for q in("Walking","WalkingForward"):
+        for w in(take(q,"Dawdling",(31,16,38,23)),take(q,"Dawdling",(31,24,36,32))):
+            R[q].update({p:c for p,c in w.items() if not c[0]>c[2]+25 or orange(c)})
 def job(a,painted_arms=True):
     from score import best
     n,b=a;s="back" if b else "front";P=pal(n);h=head(n,b);R={"Standing":painted(n,b)}
@@ -171,8 +193,12 @@ def job(a,painted_arms=True):
                 if y==hem+1 and x<=r or y==hem and x==l-1:px[x,y]=(8,10,14)
                 elif y>hem and grey(px[x,y]):px[x,y]=(38,42,50)
             for x in range(l,r+1):px[x,hem+1]=(8,10,14)
+    if n=="suitman":suited(n,b,R)
     for q,base in ARMS.items():
         if base in R:R[q]=swap(n,base,q,b,R[base],h)
+        if n=="suitman" and b and base=="Standing":
+            #What's beside the head comes with the arm, from a figure whose box is the other way round.
+            for p in [p for p in R[q] if p not in R[base] and p[1]<21]:del R[q][p]
     #Arms that were painted, where they kept to their guide.
     if painted_arms and not b and os.path.exists("guides/%s front 2 x.png"%n) and best(n,"front",2)[0]:
         v=best(n,"front",2)

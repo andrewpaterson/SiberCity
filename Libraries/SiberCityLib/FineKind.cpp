@@ -189,7 +189,7 @@ const SFineKind	gasFineKinds[] =
 	{FK_MicroficheReader,				"microfiche reader",				32,	45,	50,	FC_Machine,		KIND_SOLID | KIND_USED, 0},
 
 	//Displays and signs.
-	{FK_NeonTube,						"neon tube",						192,	142,		187,	FC_Display,		KIND_SOLID | KIND_LIT, 0},
+	{FK_NeonTube,						"neon tube",						192,	142,		187,	FC_Display,		KIND_LIT, 0},
 	{FK_BlueNeonTube,					"blue neon tube",					118,		191,	195,	FC_Display,		KIND_SOLID | KIND_LIT, 0},
 	{FK_NeonSign,						"neon sign",						192,	142,		187,	FC_Display,		KIND_SOLID | KIND_USED | KIND_LIT, 0},
 	{FK_FluorescentTube,				"fluorescent tube",					147,	201,	203,	FC_Display,		KIND_SOLID | KIND_LIT, 0},
@@ -310,6 +310,10 @@ const SFineKind	gasFineKinds[] =
 	{FK_InsideNeon,						"neon wall",						52,		58,		72,		FC_Wall,		KIND_SOLID | KIND_INSIDE, 0},
 	{FK_TreadPlate,						"tread plate",						50,		62,		68,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_LitFloor,						"lit floor",						112,	64,		104,	FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_ServiceHatch,					"service hatch",					36,		53,		58,	FC_Wall,		KIND_SOLID, 0},
+	{FK_PatchyGrass,					"patchy grass",						42,		66,	52,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_DryGrass,						"dry grass",						62,		62,	44,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_CellBars,						"cell bars",						112,	130,	130,	FC_Wall,		KIND_SOLID | KIND_SEE_THROUGH | KIND_INSIDE, 0},
 };
 
 

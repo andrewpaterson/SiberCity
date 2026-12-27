@@ -154,10 +154,6 @@ suitwoman,Walking,front,2,3
 suitwoman,Walking,back,-2,-1
 suitwoman,Running,front,2,2
 suitwoman,Running,back,-3,2
-suitman,Walking,front,2,3
-suitman,Walking,back,-2,1
-suitman,Running,front,0,2
-suitman,Running,back,-2,3
 meshwoman,Walking,front,1,2
 meshwoman,Walking,back,-2,1
 meshwoman,Running,front,-1,4
@@ -206,3 +202,7 @@ bareman,Walking,front,3,2
 bareman,Walking,back,-3,1
 bareman,Running,front,4,3
 bareman,Running,back,-5,3
+suitman,Walking,front,2,3
+suitman,Walking,back,-2,1
+suitman,Running,front,0,2
+suitman,Running,back,-2,3

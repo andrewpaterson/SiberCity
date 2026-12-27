@@ -1,0 +1,309 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "SiberCityLib/AreaGlow.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/LineBuilder.h"
+#include "SiberCityLib/OpenGround.h"
+#include "StandardLib/Objects.h"
+#include "TestLib/Assert.h"
+
+
+#define VEHICLE_TOP		14	//Fine cells over a road that something may drive under.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The best air first, and nothing's worse off for more of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPlantHealth(void)
+{
+	COpenGround	cOpen;
+	int32		iAir;
+	int32		aiHealths[PH_Max];
+
+	memset(aiHealths, 0, sizeof(aiHealths));
+	for (iAir = 0; iAir <= 200; iAir++)
+	{
+		aiHealths[cOpen.GetHealthIn(iAir)]++;
+		AssertTrue(cOpen.GetHealthIn(iAir + 1) <= cOpen.GetHealthIn(iAir));
+	}
+	AssertInt(PH_Dead, cOpen.GetHealthIn(0));
+	AssertInt(PH_Lush, cOpen.GetHealthIn(200));
+	for (iAir = 0; iAir < PH_Max; iAir++)
+	{
+		AssertTrue(aiHealths[iAir] > 0);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each design is of one thing that's plain itself.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPropDesigns(void)
+{
+	uint16	uiProp;
+	int32	iPick;
+	int32	iDesigns;
+
+	iDesigns = 0;
+	for (uiProp = 0; uiProp < PR_Max; uiProp++)
+	{
+		AssertInt(GetPlainProp(uiProp), GetPlainProp(GetPlainProp(uiProp)));
+		AssertInt(GetPlainProp(uiProp), GetPropDesign(GetPlainProp(uiProp), 0));
+		iDesigns += (GetPlainProp(uiProp) != uiProp) ? 1 : 0;
+		for (iPick = 0; iPick < 7; iPick++)
+		{
+			AssertInt(GetPlainProp(uiProp), GetPlainProp(GetPropDesign(GetPlainProp(uiProp), iPick)));
+		}
+	}
+	AssertInt(35, iDesigns);
+	AssertInt(PR_LampPost, GetPlainProp(PR_LampPost3));
+	AssertInt(PR_LampPost2, GetPropDesign(PR_LampPost, 1));
+	AssertInt(PR_LampPost3, GetPropDesign(PR_LampPost, 5));
+	AssertInt(PR_Hydrant, GetPropDesign(PR_Hydrant, 5));
+	AssertTrue(IsNeon(PR_NeonTotem));
+	AssertTrue(IsNeon(PR_NeonTotem2));
+	AssertFalse(IsNeon(PR_MapStand));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of what's out of doors is somewhere, and what floats is on water.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestOutdoorThings(CCityMaker* pcMaker)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	int32		aiProps[PR_Max];
+	int32		iNone;
+	int32		iDry;
+	int32		iWet;
+	int32		x;
+	int32		y;
+	int32		i;
+	bool		bDocks;
+	bool		bWater;
+	bool		bFloats;
+
+	memset(aiProps, 0, sizeof(aiProps));
+	iDry = 0;
+	iWet = 0;
+	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		{
+			bWater = IsCanalWater(&pcMaker->mcLayout, x, y, &bDocks);
+			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				aiProps[psProp->uiProp]++;
+				if ((psProp->uiProp >= PR_LampPost2) && (psProp->uiProp <= PR_BarrelTable))
+				{
+					bFloats = ((psProp->uiProp >= PR_RowingBoat) && (psProp->uiProp < PR_MooringPost)) || ((psProp->uiProp >= PR_LockGate) && (psProp->uiProp < PR_SteelPipes));
+					iDry += (bFloats && !bWater) ? 1 : 0;
+					iWet += (!bFloats && bWater && (pcMaker->mcGrid.GetPropPlace(x, y, psProp).z < pcMaker->mcGrid.GetGroundHeight(x, y) + 2 * PATTERN_SIZE)) ? 1 : 0;	//A bridge may be over it.
+				}
+			}
+		}
+	}
+	AssertInt(0, iDry);
+	AssertInt(0, iWet);
+	iNone = 0;
+	for (i = PR_LampPost2; i <= PR_BarrelTable; i++)
+	{
+		iNone += (aiProps[i] == 0) ? 1 : 0;
+	}
+	AssertInt(0, iNone);
+
+	//A street has one kind of lamp, and the city all of them.
+	AssertTrue(aiProps[PR_LampPost] > 100);
+	AssertTrue(aiProps[PR_LampPost2] > 100);
+	AssertTrue(aiProps[PR_LampPost3] > 100);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nothing's in the way of trains and vehicles, up to the height of those.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLinesAreClear(CCityMaker* pcMaker)
+{
+	SLayoutLine*	psLine;
+	SInt32Vec2		sFine;
+	size			ui;
+	int32			iBase;
+	int32			iWidth;
+	int32			iLength;
+	int32			iAcross;
+	int32			iAlong;
+	int32			iFirst;
+	int32			iBlocked;
+	int32			iLines;
+	int32			z;
+
+	iBlocked = 0;
+	iLines = 0;
+	for (ui = 0; ui < pcMaker->mcLayout.GetLines()->NumElements(); ui++)
+	{
+		psLine = pcMaker->mcLayout.GetLines()->Get(ui);
+		if (psLine->eKind == LK_Canal)
+		{
+			continue;
+		}
+		iLines++;
+		iFirst = (LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0)) * PATTERN_SIZE;
+		iWidth = gasLineKinds[psLine->eKind].iWidth * PATTERN_SIZE - 2 * iFirst;
+		iLength = (psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight()) * PATTERN_SIZE;
+		iBase = GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight;
+		for (iAlong = 0; iAlong < iLength; iAlong++)
+		{
+			for (iAcross = 4; iAcross < iWidth - 4; iAcross++)
+			{
+				sFine.x = psLine->cRect.GetLeft() * PATTERN_SIZE + (psLine->bAlongX ? iAlong : iFirst + iAcross);
+				sFine.y = psLine->cRect.GetTop() * PATTERN_SIZE + (psLine->bAlongX ? iFirst + iAcross : iAlong);
+				for (z = 3; z < VEHICLE_TOP; z++)
+				{
+					iBlocked += (pcMaker->mcGrid.GetPropKind(sFine.x, sFine.y, iBase + z) != FK_Air) ? 1 : 0;
+				}
+			}
+		}
+	}
+	AssertInt(2, iLines);
+	AssertInt(0, iBlocked);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every park of any size has trees and what else grows.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestParksAreGreen(CCityMaker* pcMaker)
+{
+	SLayoutLot*	psLot;
+	SCityProp*	psProp;
+	size		uiProps;
+	size		ui;
+	int32		iParks;
+	int32		iBare;
+	int32		iPlants;
+	int32		x;
+	int32		y;
+
+	iParks = 0;
+	iBare = 0;
+	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
+	{
+		psLot = pcMaker->mcLayout.GetLots()->Get(ui);
+		if ((psLot->eUse != LU_Park) || (psLot->cRect.GetWidth() < 12) || (psLot->cRect.GetHeight() < 12))
+		{
+			continue;
+		}
+		iPlants = 0;
+		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+		{
+			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+			{
+				for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+				{
+					iPlants += ((psProp->uiProp >= PR_PlaneLush) && (psProp->uiProp < PR_RugStripes)) ? 1 : 0;
+				}
+			}
+		}
+		iParks++;
+		iBare += (iPlants < 8) ? 1 : 0;
+	}
+	AssertTrue(iParks > 3);
+	AssertInt(0, iBare);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Some parks have a court that's lower, and it can be walked down to.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestSunkenParks(CCityMaker* pcMaker)
+{
+	SLayoutLot*	psLot;
+	size		ui;
+	int32		iSunken;
+	int32		iSteep;
+	int32		iOwn;
+	int32		iLow;
+	int32		x;
+	int32		y;
+
+	iSunken = 0;
+	iSteep = 0;
+	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
+	{
+		psLot = pcMaker->mcLayout.GetLots()->Get(ui);
+		x = psLot->cRect.GetLeft() + psLot->cRect.GetWidth() / 2;
+		y = psLot->cRect.GetTop() + psLot->cRect.GetHeight() / 2;
+		iOwn = pcMaker->mcGrid.GetGroundHeight(psLot->cRect.GetLeft(), psLot->cRect.GetTop());
+		iLow = pcMaker->mcGrid.GetGroundHeight(x, y);
+		if ((psLot->eUse != LU_Park) || (iLow != iOwn - 6))
+		{
+			continue;
+		}
+		iSunken++;
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight() - 1; x++)
+		{
+			iSteep += (abs(pcMaker->mcGrid.GetGroundHeight(x + 1, y) - pcMaker->mcGrid.GetGroundHeight(x, y)) > 2) ? 1 : 0;
+		}
+	}
+	AssertTrue(iSunken > 0);
+	AssertInt(0, iSteep);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestOutdoors(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+
+	TestPlantHealth();
+	TestPropDesigns();
+	cMaker.Init();
+	cMaker.Make(1);
+	TestOutdoorThings(&cMaker);
+	TestLinesAreClear(&cMaker);
+	TestParksAreGreen(&cMaker);
+	TestSunkenParks(&cMaker);
+	cMaker.Kill();
+
+	ObjectsKill();
+	TestStatistics();
+}
+

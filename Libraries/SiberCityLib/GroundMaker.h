@@ -67,6 +67,7 @@ protected:
 	CArrayRoadProfile		masRoads;
 	CArrayTemplate<uint8>	mauiCorners;	//The height of the ground at every corner of the roads' cells, or GROUND_NONE.
 	CArrayTemplate<uint8>	mauiLots;
+	CArrayTemplate<uint8>	mauiCells;		//The height of a lot's cell that isn't as high as the rest, or GROUND_NONE.
 	CArrayInt32Rect			macLowest;		//Ground that's kept at the lowest height.
 
 public:
@@ -81,6 +82,7 @@ public:
 	uint8	GetRoadHeight(size uiRoad, int32 iAlong);
 	uint8	GetLotHeight(size uiLot);
 	void	RaiseLot(size uiLot, int32 iUp);
+	void	SetCellHeight(int32 x, int32 y, uint8 uiHeight);
 	int32	GetHeight(int32 x, int32 y);
 	bool	IsLevel(int32 x, int32 y);
 	size	NumMismatches(void);
@@ -96,6 +98,7 @@ protected:
 	void	SetCell(int32 x, int32 y);
 	void	SetFoundation(int32 x, int32 y);
 	uint8	GetCorner(int32 x, int32 y);
+	uint8	GetCellHeight(int32 x, int32 y);
 };
 
 

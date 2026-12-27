@@ -136,6 +136,18 @@ enum EWallFront
 	WF_Fan,			//A cooling fan in its housing in place of the window.  A shop's is a shutter.
 	WF_Blind,		//Lit behind blinds.
 	WF_Pipe,		//No window, and a fat pipe going up.
+	WF_Panel,		//No window at all.
+	WF_Vents,		//Rows of louvres.
+	WF_Cables,		//A bundle of them going up, through a box at every storey.
+	WF_Hatch,		//A steel one that a man could get through.
+	WF_Boarded,
+	WF_Small,		//One that's small and high up,
+	WF_SmallLit,
+	WF_Pair,		//two narrow ones side by side,
+	WF_PairLit,
+	WF_Tall,		//and one the whole height of the storey, as a stair's is.
+	WF_TallLit,
+	WF_Garage,		//Only of a shutter's: a door of panels in place of it.  A shop's WF_Blind is one lit warmly.
 
 	WF_Max,
 };
@@ -152,6 +164,9 @@ enum ERoofThing
 	RT_Skylight,	//In the roof's pattern.
 	RT_SawLow,		//Half a tooth of a works' roof, going up to the east, in the pattern too.
 	RT_SawHigh,		//The other half, with glass down its east side.
+	RT_Sheet,		//Going up from its edges for a game cell and flat from there, in sheet steel,
+	RT_Glass,		//in glass,
+	RT_LitGlass,	//or in glass that's lit from inside.
 };
 
 
@@ -179,6 +194,8 @@ enum EYardKind
 	YK_Tarmac,
 	YK_Gravel,
 	YK_Water,
+	YK_PatchyGrass,
+	YK_DryGrass,
 };
 
 
@@ -218,17 +235,18 @@ struct SBuildingFeatures
 	uint8	uiThing;		//ERoofThing, EIndoorThing or EYardThing by the part.
 	uint8	uiYard;			//EYardKind.
 	uint8	uiBottom;		//The ground is under it, for a stair or a lift.
-	uint8	uiInside;		//The sides with an inside wall, north and west, and up BUILDING_WAY_SHIFT those of them with a way through.
+	uint8	uiInside;		//A roof's corners where only the game cell across from it is lower, each after its side; or the sides with an inside wall, north and west, and up BUILDING_WAY_SHIFT those of them with a way through.
 	uint8	uiInsideDoor;	//Those with a door in the way.
 	uint8	uiFinish;		//EInsideFinish.
 	uint8	uiFloor;		//EInsideFloor.
-	uint8	uiPad;
+	uint8	uiBars;			//Those inside walls that are bars, with their doors: a cell's.
 };
 
 
 #define BUILDING_WAY_SHIFT	4
 
 
+bool	IsLitFront(uint8 uiFront);
 void	MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern);
 bool	GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiTurn);
 

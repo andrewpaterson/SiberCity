@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StreetBuilder.h"
 
 
+#define STREET_DESIGNS			1190	//What GetChance is asked for.
 #define STREET_LAMP_EVERY		14		//Game cells: 24.5 m.
 #define STREET_BIN_EVERY		28
 #define STREET_HYDRANT_EVERY	56
@@ -250,7 +251,7 @@ void CStreetBuilder::Build(void)
 			mpcGrid->SetColumn(x, y, psMade, 1);
 			if (GetStreetProp(&sFeatures, &uiProp, &uiTurn))
 			{
-				mpcGrid->PutProp(x, y, 0, uiProp, uiTurn);
+				mpcGrid->PutProp(x, y, 0, GetPropDesign(uiProp, GetChance(mpcLayout->GetCell(x, y)->uiRoad, uiProp, STREET_DESIGNS)), uiTurn);
 			}
 		}
 	}

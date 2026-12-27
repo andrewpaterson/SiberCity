@@ -26,11 +26,12 @@ def plaster(x, y):
 
 
 def panel(x, y):
-    if y >= 78: return (52, 38, 32)
-    if y in (18, 50): return (118, 88, 62)
-    if y in (19, 51): return (50, 36, 30)
-    g = x % 10
-    return (46, 34, 28) if g == 0 else ((112, 82, 58) if g == 1 else ((92, 68, 50) if (x // 10) % 2 else (84, 60, 46)))
+    """Sheets of enamelled steel, with a strip over their joints."""
+    if y >= 78: return (38, 46, 48)
+    if y in (18, 50): return (112, 122, 114)
+    if y in (19, 51): return (44, 54, 56)
+    g = x % 20
+    return (46, 56, 58) if g == 0 else ((110, 120, 112) if g == 1 else ((84, 96, 92) if (x // 20) % 2 else (78, 90, 88)))
 
 
 def tiles(x, y):
@@ -57,7 +58,7 @@ def sheet(x, y):
 def glazed(x, y):
     if y >= 78: return (40, 48, 50)
     if x in (0, 39) or y in (0, 1, 47, 48): return (128, 138, 130) if y != 48 and x != 39 else (64, 74, 74)
-    if y > 48: return (96, 80, 58) if x % 13 else (66, 54, 42)
+    if y > 48: return (74, 88, 92) if x % 13 else (46, 56, 60)
     if y < 15: return (46, 54, 54) if y % 3 == 2 else (142, 140, 120)
     if x in (19, 20): return (118, 128, 120)
     return (78, 110, 112) if (x + y) % 34 in (3, 4, 5, 9) else (40, 62, 68)
@@ -76,15 +77,16 @@ def neon(x, y):
 
 
 def door(x, y):
-    """From the head down; the middle 20 columns are the door."""
+    """From the head down; the middle 20 columns are the door: steel, with a wired window and a lamp over it."""
     u = x - 10
     if not 0 <= u < 20: return (70, 78, 78)
-    if u in (0, 19): return (60, 38, 28)
-    if 40 <= y < 58 and 4 <= u < 16: return (84, 50, 34) if y in (40, 57) or u in (4, 15) else (116, 72, 48)
-    if 62 <= y < 76 and 4 <= u < 16: return (84, 50, 34) if y in (62, 75) or u in (4, 15) else (116, 72, 48)
-    if y in (59, 60) and u in (16, 17): return (210, 186, 120)
-    if y == 37 and 9 <= u < 12: return (222, 190, 112)
-    return (128, 80, 52) if y < 79 else (66, 74, 72)
+    if u in (0, 19): return (34, 42, 46)
+    if y in (33, 34) and 6 <= u < 14: return (126, 214, 204) if y == 33 else (74, 128, 126)
+    if 40 <= y < 52 and 6 <= u < 14: return (38, 46, 50) if y in (40, 51) or u in (6, 13) else ((86, 128, 128) if (u + y) % 4 else (58, 88, 90))
+    if 58 <= y < 76 and 3 <= u < 17: return (54, 64, 68) if y in (58, 75) or u in (3, 16) else (88, 102, 104)
+    if y in (55, 56) and u in (15, 16, 17): return (190, 172, 118)
+    if y >= 76 and y < 79: return (150, 122, 62) if (u + y) % 6 < 3 else (40, 44, 46)
+    return (78, 92, 96) if y < 79 else (66, 74, 72)
 
 
 def floors():
@@ -99,7 +101,7 @@ def floors():
         "patterned carpet": lambda u, v: (146, 98, 62) if min(abs(u % 4 - 2), abs(v % 4 - 2)) < .3 else ((112, 66, 50) if (int(u) // 2 + int(v) // 2) % 2 else (102, 58, 46)),
         "wooden floor": wood,
         "floor tile": lambda u, v: (58, 70, 70) if u % 2 < .14 or v % 2 < .14 else ((112, 126, 118) if (int(u) // 2 + int(v) // 2) % 2 else (92, 108, 104)),
-        "kitchen lino": lambda u, v: (142, 126, 88) if (int(u) + int(v)) % 2 else (96, 80, 58),
+        "kitchen lino": lambda u, v: (98, 106, 94) if (int(u) + int(v)) % 2 else (64, 74, 72),
         "bare floor": lambda u, v: (58, 66, 66) if u % 8 < .16 or v % 8 < .16 else (82, 92, 90),
         "tread plate": lambda u, v: (34, 42, 48) if u % 8 < .14 or v % 8 < .14 else ((116, 130, 134) if ((u + v) % 1.6 < .34 and (u - v) % 1.6 < .9) and (int((u - v) / 1.6) + int((u + v) / 1.6)) % 2 else (72, 86, 92)),
         "lit floor": lambda u, v: (22, 26, 34) if u % 4 < .3 or v % 4 < .3 or u % 4 > 3.75 or v % 4 > 3.75 else mul(((196, 62, 124), (44, 134, 150), (60, 58, 104), (168, 110, 52))[(int(u) // 4 + int(v) // 4 * 2) % 4], .92 - .1 * max(abs(u % 4 - 2), abs(v % 4 - 2))),
@@ -146,6 +148,23 @@ def sheet_of(n, strip):
 WEIGHT = {"lit floor": .2, "tread plate": .4}
 ASDRAWN = {"neon wall": range(12, 30)}
 
+#What's been painted again: which take, "painted/insides <n> again <take>.png", and how much of it shows.
+AGAIN = {"painted plaster": (2, .28), "wall panelling": (2, .3), "wall tiles": (1, .35), "bare concrete wall": (2, .4), "steel partition": (2, .65), "inside door": (2, .8),
+         "floor tile": (1, .5), "kitchen lino": (1, .5), "glazed partition": (1, .65)}
+
+
+def steel(c):
+    """Rust as steel that's as light; paint that's meant to be bright is left."""
+    if c[0] - c[2] <= 16 or c[0] <= c[1] or max(c) > 150: return c
+    l = c[0] * .3 + c[1] * .59 + c[2] * .11
+    return tuple(int(l * k) for k in (.92, 1.02, 1.03))
+
+
+def unlit(c):
+    """Orange paint made yellow enough not to be a lit window's light (IsWindowLight), or it goes dark when the lights do."""
+    if c[0] < 118 or c[0] - c[2] < 62 or c[0] - c[1] < 23: return tuple(c[:3])
+    return (c[0], c[0] - 21, c[2])
+
 
 def finish(n):
     f = HERE + "painted/insides %d painted.png" % n
@@ -153,20 +172,23 @@ def finish(n):
     os.makedirs(PIC + "Insides", exist_ok=True)
     for k, wall, (X, Y), p in pieces(n):
         w, h = (W, H) if wall else (FW, FH)
+        q = reada(HERE + "painted/insides %d again %d.png" % (n, AGAIN[k][0])) if k in AGAIN else r
+        much = AGAIN[k][1] if k in AGAIN else WEIGHT.get(k, .65)
 
         def at(x, y):
             c = p[x, y]
-            if not r: return c
+            if not q: return c
             #The edges are as they were drawn, so that one game cell's meet the next's.
             if wall: e = min(x, W - 1 - x) / 4
             else: u, v = fine(x, y); e = min(u, v, 8 - u, 8 - v) / .8
-            t = WEIGHT.get(k, .65) * min(1, e) * (y not in ASDRAWN.get(k, ()))
-            return tuple(int(a * t + b * (1 - t)) for a, b in zip(r[Y + y][X + x][:3], c))
+            if k == "inside door": e = min(x - 9, 30 - x)      #Only the door itself.
+            t = much * max(0, min(1, e)) * (y not in ASDRAWN.get(k, ()))
+            return tuple(int(a * t + b * (1 - t)) for a, b in zip(steel(q[Y + y][X + x][:3]) if k in AGAIN else q[Y + y][X + x][:3], c))
         o = [[(0, 0, 0, 255)] * w for _ in range(h)]
         for y in range(h):
             for x in range(w):
-                q = (x, min(y, FLOOR - 1)) if wall else ((x, y) if (x, y) in p else ((x + FW // 2) % FW, (y + FH // 2) % FH))
-                o[y][x] = at(*q) + (255,)
+                u = (x, min(y, FLOOR - 1)) if wall else ((x, y) if (x, y) in p else ((x + FW // 2) % FW, (y + FH // 2) % FH))
+                o[y][x] = (tuple(at(*u)[:3]) if k in ASDRAWN else unlit(at(*u))) + (255,)
         writea(PIC + ("Insides/" if wall else "Grounds/") + k + ".png", o)
 
 

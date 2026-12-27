@@ -651,6 +651,10 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 					{
 						auiColour[i] = (uint8)((((sPixel >> (8 * i)) & 0xff) * uiThick + sCovered.auiColour[i] * (255 - uiThick)) / 255);
 					}
+					if (!bMark && (uiThick == 255))
+					{
+						pArea->GetGlow()->Light(iX, iY, auiColour);
+					}
 					pcColour->Set(iX, iY, auiColour);
 				}
 			}

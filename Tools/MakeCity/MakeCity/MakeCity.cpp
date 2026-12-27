@@ -45,7 +45,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>]
 //    [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>]
-//    [--map <file>] [--rooms <x,y,storey>] [--homes <of each kind>]
+//    [--map <file>] [--rooms <x,y,storey>] [--homes <of each kind>] [--levels <how many>] [--where <a prop's number>]
 //
 //Makes a city from the seed (1 if it isn't given) and says how big it is.  Kinds are every kind of building side by side,
 //and not a city.  With a folder of pictures, the finished ones
@@ -63,12 +63,16 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //--map saves the whole city from above as a .png, coloured by what each lot is for, two pixels to a game cell.
 //
+//--levels is how many levels of buildings --view shows, from the ground up, so that what's in them is seen.
+//
+//--where writes out which game cells a prop is in, by its number in Props.h, and how high.
+//
 //--homes writes out where a few of each kind of home are, as --rooms has them.
 //
 //--rooms writes out the plan of a storey of the building a game cell is in.  Storey 0 is the ground's.
 #define MAKE_CITY_MAP_SCALE		2
 #define MAKE_CITY_VIEW_TICKS	2		//Between two pictures: 10 a second.
-#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>] [--map <file>] [--rooms <x,y,storey>] [--homes <of each kind>]\n"
+#define MAKE_CITY_USAGE		"MakeCity [--make city|kinds] [--seed <seed>] [--relief <fine cells>] [--pictures <folder>] [--paint <most>] [--screen <x,y>] [--cut <file>] [--out <file>] [--view <x,y,width,height> --to <files>] [--frames <how many>] [--minute <of the day>] [--map <file>] [--rooms <x,y,storey>] [--homes <of each kind>] [--levels <how many>] [--where <a prop's number>]\n"
 
 
 struct SMakeCityOptions
@@ -88,6 +92,8 @@ struct SMakeCityOptions
 	const char*	szViewTo;
 	int32		iFrames;		//0: one picture, without a number.
 	int32		iMinute;
+	int32		iLevels;
+	int32		iWhere;			//The number of a prop, or -1.
 	const char*	szMap;
 	bool		bRooms;
 	int32		iHomes;		//Of each kind, to say where they are.
@@ -121,6 +127,8 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	psOptions->szViewTo = NULL;
 	psOptions->iFrames = 0;
 	psOptions->iMinute = 8 * 60;
+	psOptions->iLevels = CITY_LEVELS_MAX;
+	psOptions->iWhere = -1;
 	psOptions->szMap = NULL;
 	psOptions->bRooms = false;
 	psOptions->iHomes = 0;
@@ -168,6 +176,14 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 		else if (strcmp(argv[i], "--to") == 0)
 		{
 			psOptions->szViewTo = argv[i + 1];
+		}
+		else if (strcmp(argv[i], "--levels") == 0)
+		{
+			psOptions->iLevels = atoi(argv[i + 1]);
+		}
+		else if (strcmp(argv[i], "--where") == 0)
+		{
+			psOptions->iWhere = atoi(argv[i + 1]);
 		}
 		else if (strcmp(argv[i], "--map") == 0)
 		{
@@ -294,7 +310,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cMovers.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
 	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y, BD_Max);
-	bResult = pArea->Show(psOptions->sView, CITY_LEVELS_MAX);
+	bResult = pArea->Show(psOptions->sView, psOptions->iLevels);
 	cChanges.Find(pArea);
 	iFrame = 0;
 	do
@@ -338,6 +354,33 @@ static bool PrintRooms(CCityMaker* pcMaker, SMakeCityOptions* psOptions)
 	printf("%s", szPlan.Text());
 	szPlan.Kill();
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void PrintWhere(CCityMaker* pcMaker, int32 iProp)
+{
+	SCityProp*	psProp;
+	size		uiNum;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < pcMaker->mcLayout.GetDepth(); y++)
+	{
+		for (x = 0; x < pcMaker->mcLayout.GetWidth(); x++)
+		{
+			for (uiNum = pcMaker->mcGrid.GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
+			{
+				if ((int32)psProp->uiProp == iProp)
+				{
+					printf("%d,%d,%d\n", (int)x, (int)y, (int)(pcMaker->mcGrid.GetPropPlace(x, y, psProp).z - pcMaker->mcGrid.GetGroundHeight(x, y)));
+				}
+			}
+		}
+	}
 }
 
 
@@ -449,6 +492,10 @@ static bool MakeCity(SMakeCityOptions* psOptions)
 	if (bResult)
 	{
 		PrintHomes(&cMaker, psOptions->iHomes);
+	}
+	if (bResult && (psOptions->iWhere >= 0))
+	{
+		PrintWhere(&cMaker, psOptions->iWhere);
 	}
 	if (bResult && psOptions->bRooms)
 	{

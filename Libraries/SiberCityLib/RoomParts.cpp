@@ -127,10 +127,17 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 	bool	bNear;
 	bool	bFar;
 	bool	bInside;
+	bool	bBars;
 	int32	x;
 	int32	y;
 	int32	z;
 
+	//Bars are seen through, so they're left as high as they are.
+	bBars = false;
+	for (z = 0; z < PATTERN_CELLS; z++)
+	{
+		bBars = bBars || (psPattern->auiKinds[z] == FK_CellBars);
+	}
 	bNorth = HasOutsideWall(psPattern, CS_North);
 	bEast = HasOutsideWall(psPattern, CS_East);
 	bSouth = HasOutsideWall(psPattern, CS_South);
@@ -146,7 +153,7 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 				bNear = !bInside && (z > FLOOR_SURFACE_Z) && ((bEast && (x == PATTERN_SIZE - 1)) || (bSouth && (y == PATTERN_SIZE - 1)));
 				bFar = (bNorth && (y == 0)) || (bWest && (x == 0));
 				if ((((ePart == RP_Front) || (ePart == RP_CutFront)) && !bNear) ||
-					(((ePart == RP_Cut) || (ePart == RP_CutFront)) && (z >= CUT_Z) && (bInside || (bNear && !bFar))))
+					(((ePart == RP_Cut) || (ePart == RP_CutFront)) && (z >= CUT_Z) && ((bInside && !bBars) || (bNear && !bFar))))
 				{
 					uiKind = FK_Air;
 				}

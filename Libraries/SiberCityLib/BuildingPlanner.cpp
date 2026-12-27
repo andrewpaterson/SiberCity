@@ -23,6 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingPlanner.h"
 
 
+#define LOOK_NEAR		3		//Game cells, an alley's width.
+#define LOOK_TRIES		(2 * (BUILDING_LOOKS - 1))
 #define TOWER_STOREYS		6	//A block higher than this is a tower on its podium, if there's room.
 #define STEPPED_STOREYS		14	//One higher than this is stepped in again.
 #define TOWER_INSET			2
@@ -142,6 +144,7 @@ void CBuildingPlanner::Plan(size uiLot)
 	default:				PlanBlock();		break;
 	}
 	PlaceCores();
+	PickLooks(uiLot);
 
 	mpsLot->iStoreys = 0;
 	for (i = 0; i < mpsBuilding->iUnits; i++)
@@ -244,6 +247,71 @@ bool CBuildingPlanner::HasNeighbourLike(size uiLot, EBuildingKind eKind)
 			if ((eKind != BK_Block) || (mpasCells->Get((size)sPlace.y * mpcLayout->GetWidth() + sPlace.x)->uiStyle == muiStyle))
 			{
 				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A look for each unit that no unit beside it has, nor any building near:
+// not even one of the same colour, if there's another.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PickLooks(size uiLot)
+{
+	int32	iUnit;
+	int32	iFirst;
+	int32	iTry;
+	uint8	uiLook;
+
+	for (iUnit = 0; iUnit < mpsBuilding->iUnits; iUnit++)
+	{
+		iFirst = GetChance(mpsLot->cRect.GetLeft() * 8 + iUnit, mpsLot->cRect.GetTop(), 4) * 100 + GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop() * 8 + iUnit, 5);
+		uiLook = LOOK_NONE;
+		for (iTry = 0; iTry < LOOK_TRIES; iTry++)
+		{
+			//7 is prime to how many looks there are, so every one of them comes up in as many tries.
+			uiLook = (uint8)(1 + (iFirst + iTry * 7) % (BUILDING_LOOKS - 1));
+			if (!IsLookNear(uiLot, iUnit, uiLook, (iTry < BUILDING_LOOKS - 1) ? LOOK_TINTS : BUILDING_LOOKS))
+			{
+				break;
+			}
+		}
+		mpsBuilding->asUnits[iUnit].uiLook = uiLook;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a unit of the lot's before this one, or of a lot that's no further
+// than a street's width away, has a look that's the same out of iAlike:
+// LOOK_TINTS for only its colour, or BUILDING_LOOKS for all of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingPlanner::IsLookNear(size uiLot, int32 iUnit, uint8 uiLook, int32 iAlike)
+{
+	SLayoutLot*		psOther;
+	SLotBuilding*	psBuilding;
+	size			ui;
+	int32			i;
+
+	for (ui = 0; ui <= uiLot; ui++)
+	{
+		psOther = mpcLayout->GetLots()->Get(ui);
+		psBuilding = mpasBuildings->Get(ui);
+		if ((psOther->cRect.GetLeft() <= mpsLot->cRect.GetRight() + LOOK_NEAR) && (psOther->cRect.GetRight() >= mpsLot->cRect.GetLeft() - LOOK_NEAR) &&
+			(psOther->cRect.GetTop() <= mpsLot->cRect.GetBottom() + LOOK_NEAR) && (psOther->cRect.GetBottom() >= mpsLot->cRect.GetTop() - LOOK_NEAR))
+		{
+			for (i = 0; i < ((ui == uiLot) ? iUnit : psBuilding->iUnits); i++)
+			{
+				if ((psBuilding->asUnits[i].uiLook - 1) % iAlike == (uiLook - 1) % iAlike)
+				{
+					return true;
+				}
 			}
 		}
 	}

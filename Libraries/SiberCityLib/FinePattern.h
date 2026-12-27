@@ -46,7 +46,7 @@ struct STurnedPattern
 {
 	uint16	uiPattern;
 	uint8	uiTurn;
-	uint8	uiPad;
+	uint8	uiLook;		//Of the building it's of (BuildingLooks.h), or 0.
 };
 
 

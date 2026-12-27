@@ -106,6 +106,7 @@
     <ClCompile Include="TestCityRoutes.cpp" />
     <ClCompile Include="TestFacades.cpp" />
     <ClCompile Include="TestGroundSlabs.cpp" />
+    <ClCompile Include="TestOutdoors.cpp" />
     <ClCompile Include="TestIndoorWays.cpp" />
     <ClCompile Include="TestLevelGauge.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />

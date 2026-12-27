@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 #include "GroundMaker.h"
 #include "LineBuilder.h"
+#include "BuildingFittings.h"
 #include "LineFittings.h"
 #include "VehicleColours.h"
 
@@ -34,6 +35,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DOCK_BARGE_EVERY	13
 #define CRANE_EVERY			11
 #define PARKED_EVERY		2
+#define BOAT_EVERY			9
+#define QUAY_EVERY			7
+#define SIGNAL_EVERY		29
+#define GANTRY_EVERY		42
+#define PHONE_EVERY			30
+#define CROSSING_TUBE_UP	6		//Fine cells under its rails or road that a tube is.
+#define SIGNAL_FOOT			3		//Fine cells over the ballast's bottom: on the girder.
+#define GANTRY_FOOT			4		//Fine cells over the road: on the barrier.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -77,7 +86,9 @@ void CLineFittings::FitAll(void)
 		psBlock = mpcLayout->GetBlocks()->Get(psLot->uiBlock);
 		if (psLot->eUse == LU_Canal)
 		{
+			PutLockGate(psLot);
 			MoorAll(psLot, psBlock->bDocks);
+			PutBoats(psLot);
 		}
 		else if (psLot->eUse == LU_Undercroft)
 		{
@@ -85,6 +96,13 @@ void CLineFittings::FitAll(void)
 		}
 	}
 	PutCranes();
+	PutQuayThings();
+	for (ui = 0; ui < mpcLayout->GetLines()->NumElements(); ui++)
+	{
+		FitRailway(mpcLayout->GetLines()->Get(ui));
+		FitMotorway(mpcLayout->GetLines()->Get(ui));
+		LightCrossings(mpcLayout->GetLines()->Get(ui));
+	}
 	for (ui = 0; ui < mpcLayout->GetStations()->NumElements(); ui++)
 	{
 		FitStation(mpcLayout->GetStations()->Get(ui));
@@ -133,7 +151,7 @@ void CLineFittings::MoorAll(SLayoutLot* psLot, bool bDocks)
 			eBow = bAlongX ? CS_East : CS_South;
 			eBow = (GetChance(sCell.x, sCell.y, LINE_CHANCES + 1) < 50) ? GetOppositeSide(eBow) : eBow;
 			iPick = GetChance(sCell.x, sCell.y, LINE_CHANCES + 2);
-			for (iHolds = 1 + iPick % BARGE_HOLDS_MOST; (iHolds > 0) && !Moor(sCell, eBow, iHolds, (iPick < 55) ? PR_BargeHold : PR_BargeScrap); iHolds--)
+			for (iHolds = 1 + iPick % BARGE_HOLDS_MOST; (iHolds > 0) && !Moor(sCell, eBow, iHolds, (uint16)((iPick < 45) ? PR_BargeHold : (((iPick < 72) || bDocks) ? PR_BargeScrap : PR_HouseboatCabin))); iHolds--)
 			{
 			}
 		}
@@ -198,6 +216,124 @@ bool CLineFittings::IsOpenWater(int32 x, int32 y)
 	bool		bDocks;
 
 	return IsCanalWater(mpcLayout, x, y, &bDocks) && (mpcGrid->GetProps(x, y, &psProp) == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From side to side of a stretch of water, in some of them.  Nothing's moored yet.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CLineFittings::PutLockGate(SLayoutLot* psLot)
+{
+	SInt32Vec2	sCell;
+	bool		bAlongX;
+	int32		iLength;
+	int32		iWidth;
+	int32		iAcross;
+
+	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
+	iLength = bAlongX ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
+	iWidth = bAlongX ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
+	if ((GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), LINE_CHANCES + 20) >= 18) || (iLength < 12) || (iWidth & 1))
+	{
+		return false;
+	}
+	for (iAcross = 0; iAcross < iWidth; iAcross += 2)
+	{
+		sCell.x = psLot->cRect.GetLeft() + (bAlongX ? iLength / 2 : iAcross);
+		sCell.y = psLot->cRect.GetTop() + (bAlongX ? iAcross : iLength / 2);
+		mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_LockGate, bAlongX ? (uint8)CS_West : (uint8)CS_North);
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Small ones by the sides, and what floats there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineFittings::PutBoats(SLayoutLot* psLot)
+{
+	SInt32Vec2	sCell;
+	bool		bAlongX;
+	int32		iLength;
+	int32		iWidth;
+	int32		iAlong;
+	int32		iSide;
+	int32		iPick;
+
+	bAlongX = psLot->cRect.GetWidth() >= psLot->cRect.GetHeight();
+	iLength = bAlongX ? psLot->cRect.GetWidth() : psLot->cRect.GetHeight();
+	iWidth = bAlongX ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
+	for (iSide = 0; iSide < 2; iSide++)
+	{
+		for (iAlong = 1; iAlong < iLength - 1; iAlong += BOAT_EVERY)
+		{
+			sCell.x = psLot->cRect.GetLeft() + (bAlongX ? iAlong : iSide * (iWidth - 1));
+			sCell.y = psLot->cRect.GetTop() + (bAlongX ? iSide * (iWidth - 1) : iAlong);
+			iPick = GetChance(sCell.x, sCell.y, LINE_CHANCES + 21);
+			if (iPick < 38)
+			{
+				if (IsOpenWater(sCell.x, sCell.y) && IsOpenWater(sCell.x + (bAlongX ? 1 : 0), sCell.y + (bAlongX ? 0 : 1)))
+				{
+					mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_RowingBoat, (uint8)((bAlongX ? CS_East : CS_North) + ((iPick & 1) ? 2 : 0)));
+				}
+			}
+			else if ((iPick < 72) && IsOpenWater(sCell.x, sCell.y))
+			{
+				mcPlacer.PutThing(sCell.x, sCell.y, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT, PR_FloatingRubbish, CS_North);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineFittings::PutQuayThings(void)
+{
+	SInt32Vec2	sStep;
+	bool		bDocks;
+	int32		iSide;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			for (iSide = 0; (iSide < CS_Max) && (mpcLayout->GetGround(x, y) == CG_Alley); iSide++)
+			{
+				sStep = GetSideStep((ECitySide)iSide);
+				if ((((sStep.x == 0) ? x : y) % QUAY_EVERY == 0) && IsCanalWater(mpcLayout, x + sStep.x, y + sStep.y, &bDocks))
+				{
+					PutQuayThing(x, y, (ECitySide)iSide, bDocks);
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With its back to the water, inside the railing if there is one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineFittings::PutQuayThing(int32 x, int32 y, ECitySide eSide, bool bDocks)
+{
+	SCityProp*	psProp;
+	int32		iPick;
+
+	iPick = GetChance(x, y, LINE_CHANCES + 22);
+	if ((iPick < 60) && (mpcGrid->GetProps(x, y, &psProp) == 0))
+	{
+		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, (uint16)((iPick < 22) ? PR_LifeRing : ((bDocks && (iPick < 42)) ? PR_QuayLadder : PR_MooringPost)), (uint8)eSide);
+	}
 }
 
 
@@ -341,6 +477,153 @@ void CLineFittings::FitStation(SLayoutStation* psStation)
 					break;
 				}
 			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Puts something over a line's rails or road: iAcross is from the west side of those, or the north, and iUp from the level
+// they're in.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CLineFittings::PutOnLine(SLayoutLine* psLine, int32 iAcross, int32 iAlong, int32 iUp, uint16 uiProp, uint8 uiTurn)
+{
+	SInt32Vec2	sCell;
+
+	iAcross += LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0);
+	sCell.x = psLine->cRect.GetLeft() + (psLine->bAlongX ? iAlong : iAcross);
+	sCell.y = psLine->cRect.GetTop() + (psLine->bAlongX ? iAcross : iAlong);
+	return mcPlacer.PutThing(sCell.x, sCell.y, GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight + iUp, uiProp, uiTurn);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Signals on the girders at the viaduct's sides, clear of trains, each to be seen by those that keep to its side.  There's
+// none at a station.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineFittings::FitRailway(SLayoutLine* psLine)
+{
+	SLayoutStation*	psStation;
+	size			ui;
+	int32			iLength;
+	int32			iWidth;
+	int32			iAlong;
+	int32			iFirst;
+	bool			bStation;
+
+	if (psLine->eKind != LK_Railway)
+	{
+		return;
+	}
+	iLength = psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight();
+	iWidth = gasLineKinds[LK_Railway].iWidth - 2 * LINE_LANE_WIDTH;
+	for (iAlong = SIGNAL_EVERY / 2; iAlong < iLength; iAlong += SIGNAL_EVERY)
+	{
+		bStation = false;
+		for (ui = 0; ui < mpcLayout->GetStations()->NumElements(); ui++)
+		{
+			psStation = mpcLayout->GetStations()->Get(ui);
+			iFirst = psLine->bAlongX ? psStation->cRect.GetLeft() - psLine->cRect.GetLeft() : psStation->cRect.GetTop() - psLine->cRect.GetTop();
+			bStation = bStation || ((mpcLayout->GetLines()->Get(psStation->uiLine) == psLine) && (iAlong >= iFirst - 1) && (iAlong <= iFirst + PLATFORM_LENGTH));
+		}
+		if (!bStation)
+		{
+			PutOnLine(psLine, 0, iAlong, SIGNAL_FOOT, PR_RailSignal, psLine->bAlongX ? (uint8)CS_North : (uint8)CS_West);
+			PutOnLine(psLine, iWidth - 1, iAlong, SIGNAL_FOOT, PR_RailSignal, psLine->bAlongX ? (uint8)CS_South : (uint8)CS_East);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Signs over it, and phones by its barriers.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineFittings::FitMotorway(SLayoutLine* psLine)
+{
+	int32	iLength;
+	int32	iWidth;
+	int32	iAlong;
+	int32	iSide;
+
+	if (psLine->eKind != LK_Motorway)
+	{
+		return;
+	}
+	iLength = psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight();
+	iWidth = gasLineKinds[LK_Motorway].iWidth - 2 * (LINE_LANE_WIDTH + SLIP_WIDTH);
+	for (iAlong = GANTRY_EVERY / 2; iAlong < iLength; iAlong += GANTRY_EVERY)
+	{
+		PutGantry(psLine, iAlong);
+	}
+	for (iAlong = PHONE_EVERY / 3; iAlong < iLength; iAlong += PHONE_EVERY)
+	{
+		iSide = (iAlong / PHONE_EVERY) & 1;
+		PutOnLine(psLine, iSide * (iWidth - 1), iAlong, PROP_FOOT, PR_EmergencyPhone, (uint8)(psLine->bAlongX ? (iSide ? CS_South : CS_North) : (iSide ? CS_East : CS_West)));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A leg on each barrier and between them two signs, one for each way that's driven, on the left.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineFittings::PutGantry(SLayoutLine* psLine, int32 iAlong)
+{
+	int32	iWidth;
+	int32	iMiddle;
+	uint8	uiTurn;
+
+	iWidth = gasLineKinds[LK_Motorway].iWidth - 2 * (LINE_LANE_WIDTH + SLIP_WIDTH);
+	uiTurn = psLine->bAlongX ? (uint8)CS_East : (uint8)CS_North;
+	if (!PutOnLine(psLine, 0, iAlong, GANTRY_FOOT, PR_GantryLeg, uiTurn))
+	{
+		return;
+	}
+	PutOnLine(psLine, iWidth - 1, iAlong, GANTRY_FOOT, PR_GantryLeg, (uint8)(uiTurn + 2));
+	for (iMiddle = 1; iMiddle + 1 < iWidth - 1; iMiddle += 2)
+	{
+		PutOnLine(psLine, iMiddle, iAlong, GANTRY_FOOT, PR_GantrySign, (iMiddle < iWidth / 2) ? uiTurn : (uint8)(uiTurn + 2));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Tubes along the side of a line that's seen, wherever a road goes under it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineFittings::LightCrossings(SLayoutLine* psLine)
+{
+	SInt32Vec2	sCell;
+	int32		iLength;
+	int32		iWidth;
+	int32		iAlong;
+	int32		iFirst;
+	uint16		uiProp;
+
+	if (psLine->eKind == LK_Canal)
+	{
+		return;
+	}
+	iLength = psLine->bAlongX ? psLine->cRect.GetWidth() : psLine->cRect.GetHeight();
+	iFirst = LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0);
+	iWidth = gasLineKinds[psLine->eKind].iWidth - 2 * iFirst;
+	for (iAlong = 0; iAlong < iLength; iAlong++)
+	{
+		sCell.x = psLine->cRect.GetLeft() + (psLine->bAlongX ? iAlong : iFirst + iWidth);
+		sCell.y = psLine->cRect.GetTop() + (psLine->bAlongX ? iFirst + iWidth : iAlong);
+		if ((mpcLayout->GetGround(sCell.x, sCell.y) == CG_Arterial) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Street) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement))
+		{
+			//One colour to a road.
+			uiProp = (uint16)(PR_NeonBowlPink + NE_Tube * NEON_COLOURS + GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, (int32)psLine->eKind, LINE_CHANCES + 30) % NEON_COLOURS);
+			mcPlacer.PutThing(sCell.x, sCell.y, GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight - CROSSING_TUBE_UP, uiProp, psLine->bAlongX ? (uint8)CS_North : (uint8)CS_West);
 		}
 	}
 }

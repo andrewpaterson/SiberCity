@@ -48,6 +48,7 @@ class CAreaChanges
 {
 protected:
 	CCityRooms*					mpcRooms;
+	CAreaGlow*					mpcGlow;		//The area's that they were last found in.
 	CChangingPictures			mcPictures;
 	CArrayTemplate<SAreaChange>	masChanges;
 	CArrayTemplate<uint16>		mauiPixels;		//Which of their pictures' pixels each has that are seen.

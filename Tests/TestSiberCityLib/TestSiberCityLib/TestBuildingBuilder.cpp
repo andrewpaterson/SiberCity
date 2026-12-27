@@ -22,6 +22,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "BaseLib/IntegerHelper.h"
 #include "SiberCityLib/GroundMaker.h"
 #include "SiberCityLib/BuildingBuilder.h"
+#include "SiberCityLib/BuildingFittings.h"
+#include "SiberCityLib/BuildingLooks.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityPlanner.h"
 #include "SiberCityLib/PropBoxes.h"
@@ -381,7 +383,7 @@ void TestBuildingsOfCity(void)
 	AssertInt(0, iNoDoor);
 	AssertInt(0, iBlocked);
 	AssertTrue(iBackDoors > 100);
-	AssertBool(true, cTable.NumPatterns() < 1500);
+	AssertBool(true, cTable.NumPatterns() < 2200);
 	for (i = BK_Block; i < BK_Max; i++)
 	{
 		AssertTrue(aiKinds[i] >= 3);
@@ -768,7 +770,7 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 						for (i = 0; i < psShape->asSizes[uiTurn].x; i++)
 						{
 							if ((pcProps->GetKind(psProp->uiProp, uiTurn, i, j, z) != FK_Air) &&
-								((pcGrid->GetPatternKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != FK_Air) || (pcGrid->GetPropKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != pcProps->GetKind(psProp->uiProp, uiTurn, i, j, z))))
+								((pcGrid->GetPatternKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != FK_Air) || (!IsFlat(psProp->uiProp) && (pcGrid->GetPropKind(sPlace.x + i, sPlace.y + j, sPlace.z + z) != pcProps->GetKind(psProp->uiProp, uiTurn, i, j, z)))))
 							{
 								iInside++;
 							}
@@ -839,9 +841,11 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 void TestPropsOfCity(void)
 {
 	CCityMaker	cMaker;
+	int32		j;
 	int32		aiProps[PR_Max];
 	uint16		uiNose;
 	int32		iSigns;
+	int32		iNone;
 	int32		iUsed;
 	int32		iHung;
 	int32		i;
@@ -893,16 +897,179 @@ void TestPropsOfCity(void)
 	{
 		AssertTrue(aiProps[i] > 0);
 	}
-	for (i = PR_Boxed; i < PR_OtherColours; i++)
+	for (i = PR_Boxed; i < PR_NeonBowlPink; i++)
 	{
 		AssertTrue(aiProps[i] > 0);
 	}
+	for (i = 0; i < NE_Max; i++)
+	{
+		//Every design of neon is somewhere, in one of its colours.
+		iHung = 0;
+		for (j = 0; j < NEON_COLOURS; j++)
+		{
+			iHung += aiProps[PR_NeonBowlPink + i * NEON_COLOURS + j];
+		}
+		AssertTrue(iHung > 0);
+	}
+	AssertInt(PR_NeonBowlPink + NE_Max * NEON_COLOURS, PR_DeadBowl);
+
+	//So is all that goes on a wall, and in a room, but for the lamp of a cell with someone in it.
+	iNone = 0;
+	for (i = PR_DeadBowl; i < PR_CellLampGreen; i++)
+	{
+		iNone += (((i < PR_PlaneLush) || (i >= PR_RugStripes)) && (aiProps[i] == 0)) ? 1 : 0;
+	}
+	AssertInt(1, iNone);
+	AssertInt(0, aiProps[PR_CellLampRed]);
 	iUsed = 0;
 	for (i = 0; i < PR_Max; i++)
 	{
 		iUsed += (aiProps[i] > 0) ? 1 : 0;
 	}
 	AssertTrue(iUsed > PR_Max * 3 / 4);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// No two buildings side by side, or across a street from each other, look
+// alike, and there are walls of every sort.  A wall that isn't seen has
+// nothing of its own.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestBuildingLooks(void)
+{
+	CCityLayout			cLayout;
+	CPatternTable		cTable;
+	CCityGrid			cGrid;
+	CStreetBuilder		cStreets;
+	CBuildingBuilder	cBuilder;
+	SBuildingFeatures	sFeatures;
+	SBuildingUnit*		psUnit;
+	SBuildingUnit*		psBeside;
+	int32				aiFronts[WF_Max];
+	int32				iAlike;
+	int32				iAlikeColour;
+	int32				iBeside;
+	int32				iUnseen;
+	int32				iWrongLook;
+	int32				iFronts;
+	int32				iStorey;
+	int32				i;
+	int32				x;
+	int32				y;
+
+	MakeTestCity(&cLayout, 3);
+	cTable.Init();
+	cGrid.Init(cLayout.GetWidth(), cLayout.GetDepth(), &cTable);
+	cStreets.Init(&cLayout, &cGrid);
+	cStreets.Build();
+	cBuilder.Init(&cLayout, &cGrid);
+	cBuilder.Build();
+
+	memset(aiFronts, 0, sizeof(aiFronts));
+	iAlike = 0;
+	iAlikeColour = 0;
+	iBeside = 0;
+	iUnseen = 0;
+	iWrongLook = 0;
+	for (y = 0; y < cLayout.GetDepth() - 1; y++)
+	{
+		for (x = 0; x < cLayout.GetWidth() - 1; x++)
+		{
+			if (!cBuilder.IsBuilt(x, y, 0))
+			{
+				continue;
+			}
+			psUnit = cBuilder.GetUnit(x, y);
+			psBeside = cBuilder.IsBuilt(x + 1, y, 0) ? cBuilder.GetUnit(x + 1, y) : psUnit;
+			iWrongLook += ((psUnit->uiLook != LOOK_NONE) && (psUnit->uiLook < BUILDING_LOOKS)) ? 0 : 1;
+			if (psBeside != psUnit)
+			{
+				iBeside++;
+				iAlike += (psUnit->uiLook == psBeside->uiLook) ? 1 : 0;
+				iAlikeColour += (GetLookTint(psUnit->uiLook) == GetLookTint(psBeside->uiLook)) ? 1 : 0;
+			}
+			for (iStorey = 0; iStorey < cBuilder.GetStoreys(x, y); iStorey++)
+			{
+				if (!cBuilder.GetFeatures(x, y, iStorey * LEVELS_IN_STOREY, &sFeatures) || (sFeatures.uiPart != BP_Storey))
+				{
+					continue;
+				}
+				if ((sFeatures.uiWalls & ~sFeatures.uiBlank & ((1 << CS_East) | (1 << CS_South))) == 0)
+				{
+					iUnseen += (sFeatures.uiFront == WF_Dark) ? 0 : 1;
+				}
+				else if (sFeatures.uiFront < WF_Max)
+				{
+					aiFronts[sFeatures.uiFront]++;
+				}
+			}
+		}
+	}
+	AssertTrue(iBeside > 100);
+	AssertInt(0, iWrongLook);
+	AssertInt(0, iAlike);
+	AssertTrue(iAlikeColour < iBeside / 10);
+	AssertInt(0, iUnseen);
+	iFronts = 0;
+	for (i = 0; i < WF_Max; i++)
+	{
+		iFronts += (aiFronts[i] > 10) ? 1 : 0;
+	}
+	AssertInt(WF_Max, iFronts);
+
+	cBuilder.Kill();
+	cStreets.Kill();
+	cGrid.Kill();
+	cTable.Kill();
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every cell of a police station has bars on a side, with its door in them, and they're seen through.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCellsHaveBars(void)
+{
+	CCityMaker	cMaker;
+	SCityRoom*	psRoom;
+	size		ui;
+	int32		iCells;
+	int32		iBarred;
+	int32		iBars;
+	int32		x;
+	int32		y;
+	int32		z;
+
+	cMaker.Init();
+	cMaker.Make(1, 576, 576);
+	iCells = 0;
+	iBarred = 0;
+	for (ui = 0; ui < cMaker.mcRooms.NumRooms(); ui++)
+	{
+		psRoom = cMaker.mcRooms.GetRoom(ui);
+		if (psRoom->uiKind != RK_Cell)
+		{
+			continue;
+		}
+		iCells++;
+		iBars = 0;
+		z = cMaker.mcGrid.GetGroundHeight(psRoom->uiX, psRoom->uiY) + psRoom->uiStorey * LEVELS_IN_STOREY * PATTERN_SIZE + PATTERN_SIZE / 2;
+		for (y = (psRoom->uiY - 1) * PATTERN_SIZE; y < (psRoom->uiY + psRoom->uiDepth + 1) * PATTERN_SIZE; y++)
+		{
+			for (x = (psRoom->uiX - 1) * PATTERN_SIZE; x < (psRoom->uiX + psRoom->uiWidth + 1) * PATTERN_SIZE; x++)
+			{
+				iBars += (cMaker.mcGrid.GetPatternKind(x, y, z) == FK_CellBars) ? 1 : 0;
+			}
+		}
+		iBarred += (iBars >= PATTERN_SIZE / 2) ? 1 : 0;
+	}
+	AssertTrue(iCells >= 8);
+	AssertInt(iCells, iBarred);
+	cMaker.Kill();
 }
 
 
@@ -923,6 +1090,8 @@ void TestBuildingBuilder(void)
 	TestDoorsOnHills(3);
 	TestBuildingKinds();
 	TestPropsOfCity();
+	TestBuildingLooks();
+	TestCellsHaveBars();
 
 	TestStatistics();
 }

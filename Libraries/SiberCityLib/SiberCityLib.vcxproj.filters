@@ -45,6 +45,9 @@
     <ClCompile Include="AreaDepths.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="AreaGlow.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="AreaMovers.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -67,6 +70,9 @@
       <Filter>Source\Building</Filter>
     </ClCompile>
     <ClCompile Include="BuildingFittings.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingLooks.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
     <ClCompile Include="BuildingPatterns.cpp">
@@ -300,6 +306,12 @@
     <ClCompile Include="PropBoxes.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="GroundFittings.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenGround.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="PropGroups.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -380,6 +392,9 @@
     <ClInclude Include="AreaDepths.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
+    <ClInclude Include="AreaGlow.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
     <ClInclude Include="AreaMovers.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
@@ -402,6 +417,9 @@
       <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="BuildingFittings.h">
+      <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="BuildingLooks.h">
       <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="BuildingPatterns.h">
@@ -604,6 +622,12 @@
     </ClInclude>
     <ClInclude Include="PropBoxes.h">
       <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="GroundFittings.h">
+      <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="OpenGround.h">
+      <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="PropGroups.h">
       <Filter>Source\Building</Filter>
