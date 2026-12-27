@@ -643,6 +643,7 @@ uint8			GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z);
 uint16			FindCityLot(const SCityLot* pasLots, const uint16* puiRegionLots, const uint16* puiLotNumbers, uint16 uiX, uint16 uiY);
 uint16			GetLayerSectors(uint16 uiWidth, uint16 uiDepth);
 uint8			GetGroundLevel(const SCityColumn* psColumn);
+size			GetRegionBytes(size uiRuns);
 uint8			GetGroundRise(uint8 uiSlope, uint8 uiHalfX, uint8 uiHalfY);
 
 

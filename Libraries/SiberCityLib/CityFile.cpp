@@ -45,6 +45,57 @@ struct SCityFileParts
 static_assert(sizeof(SCityHeader) + CITY_SECTIONS_MOST * sizeof(SCitySection) <= CITY_SECTOR_BYTES, "The header and as many sections as there can be are in the file's first sector.");
 
 
+//What the regions have of one sort, each region's from a sector's start.
+struct SRegionBlocks
+{
+	CArrayTemplate<SCityRegionEntry>	asEntries;
+	CArrayTemplate<uint8>				auiBytes;
+	uint16								uiMost;		//In one region.
+
+	void Init(void) { asEntries.Init(); auiBytes.Init(); uiMost = 0; }
+	void Kill(void) { auiBytes.Kill(); asEntries.Kill(); }
+};
+
+
+//Every section a city has, and the bytes of one of what's in it.
+static const uint16	gaauiSections[][2] =
+{
+	{CITY_SECTION_PATTERNS, sizeof(SCityPattern)},
+	{CITY_SECTION_CLASS_BLOCKS, sizeof(SClassBlock)},
+	{CITY_SECTION_PICTURES, sizeof(SCityPictureEntry)},
+	{CITY_SECTION_PIXELS, 1},
+	{CITY_SECTION_REGION_INDEX, sizeof(SCityRegionEntry)},
+	{CITY_SECTION_REGIONS, CITY_SECTOR_BYTES},
+	{CITY_SECTION_LOTS, sizeof(SCityLot)},
+	{CITY_SECTION_REGION_LOTS, sizeof(uint16)},
+	{CITY_SECTION_LOT_NUMBERS, sizeof(uint16)},
+	{CITY_SECTION_NODES, sizeof(SCityNode)},
+	{CITY_SECTION_EDGES, sizeof(SCityEdge)},
+	{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES},
+	{CITY_SECTION_PROP_KINDS, sizeof(SCityPropKind)},
+	{CITY_SECTION_PROP_PICTURES, sizeof(SCityPropPicture)},
+	{CITY_SECTION_PROP_INDEX, sizeof(SCityRegionEntry)},
+	{CITY_SECTION_PROPS, CITY_SECTOR_BYTES},
+	{CITY_SECTION_LINES, sizeof(SCityLine)},
+	{CITY_SECTION_STATIONS, sizeof(SCityStation)},
+	{CITY_SECTION_ROOMS, sizeof(SCityRoom)},
+	{CITY_SECTION_HOMES, sizeof(SCityHome)},
+	{CITY_SECTION_TIME, sizeof(SCityTime)},
+	{CITY_SECTION_LOT_HOMES, sizeof(SCityLotHomes)},
+	{CITY_SECTION_DWELLINGS, sizeof(SCityDwelling)},
+	{CITY_SECTION_HOUSEHOLDS, sizeof(SCityHousehold)},
+	{CITY_SECTION_PEOPLE, sizeof(SCityPerson)},
+	{CITY_SECTION_TIES, sizeof(SCityTies)},
+	{CITY_SECTION_POSTS, sizeof(SCityPost)},
+	{CITY_SECTION_HOLDERS, sizeof(SItemHolder)},
+	{CITY_SECTION_ITEM_INDEX, sizeof(SCityRegionEntry)},
+	{CITY_SECTION_ITEMS, CITY_SECTOR_BYTES},
+	{CITY_SECTION_BUS_STOPS, sizeof(SCityBusStop)},
+	{CITY_SECTION_BUS_LINES, sizeof(SCityBusLine)},
+	{CITY_SECTION_BUS_WAYS, sizeof(uint16)},
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Where the items start in the file: a sector on its own holds the header
@@ -79,16 +130,17 @@ uint8 Narrow8(SCityFileParts* psParts, size uiNumber)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Noughts to where the next of so many bytes starts.
 //
 //////////////////////////////////////////////////////////////////////////
-void PadItems(SCityFileParts* psParts, size uiMultiple)
+void PadBytes(CArrayTemplate<uint8>* pauiBytes, size uiMultiple)
 {
 	uint8	uiZero;
 
 	uiZero = 0;
-	while (psParts->auiItems.NumElements() % uiMultiple != 0)
+	while (pauiBytes->NumElements() % uiMultiple != 0)
 	{
-		psParts->auiItems.Add(&uiZero);
+		pauiBytes->Add(&uiZero);
 	}
 }
 
@@ -112,19 +164,97 @@ void AddBytes(CArrayTemplate<uint8>* pauiDest, const void* pv, size uiBytes)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What the file says that one of a section's items is.  0 if it has no such
+// section.
 //
 //////////////////////////////////////////////////////////////////////////
-void AddSection(SCityFileParts* psParts, uint16 uiSection, const void* pvItems, size uiItemBytes, size uiItems, size uiMultiple)
+uint16 GetSectionItemBytes(uint16 uiSection)
+{
+	size	ui;
+
+	for (ui = 0; ui < NUM_ROWS(gaauiSections); ui++)
+	{
+		if (gaauiSections[ui][0] == uiSection)
+		{
+			return gaauiSections[ui][1];
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void AddSection(SCityFileParts* psParts, uint16 uiSection, const void* pvItems, size uiItems, size uiMultiple)
 {
 	SCitySection*	psSection;
 
-	PadItems(psParts, uiMultiple);
+	PadBytes(&psParts->auiItems, uiMultiple);
 	psSection = psParts->asSections.Add();
 	psSection->uiSection = uiSection;
-	psSection->uiItemBytes = (uint16)uiItemBytes;
+	psSection->uiItemBytes = GetSectionItemBytes(uiSection);
 	psSection->uiItems = (uint32)uiItems;
 	psSection->uiOffset = GetItemsStart() + (uint32)psParts->auiItems.NumElements();
-	AddBytes(&psParts->auiItems, pvItems, uiItemBytes * uiItems);
+	AddBytes(&psParts->auiItems, pvItems, psSection->uiItemBytes * uiItems);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An array of what the section has.  The city isn't written if it's of
+// something else.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class M>
+void AddSection(SCityFileParts* psParts, uint16 uiSection, CArrayTemplate<M>* pasItems, size uiMultiple)
+{
+	psParts->bFits = psParts->bFits && (GetSectionItemBytes(uiSection) == sizeof(M));
+	AddSection(psParts, uiSection, pasItems->GetData(), pasItems->NumElements(), uiMultiple);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Bytes that are whole sectors, in a section that counts those.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddSectors(SCityFileParts* psParts, uint16 uiSection, CArrayTemplate<uint8>* pauiBytes)
+{
+	AddSection(psParts, uiSection, pauiBytes->GetData(), pauiBytes->NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next region's, from a sector's start, whether it has any or not.
+// uiCount is how many are in it.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddRegionBlock(SCityFileParts* psParts, SRegionBlocks* psBlocks, size uiCount, const void* pvItems, size uiBytes)
+{
+	SCityRegionEntry*	psEntry;
+
+	PadBytes(&psBlocks->auiBytes, CITY_SECTOR_BYTES);
+	psEntry = psBlocks->asEntries.Add();
+	psEntry->uiSector = Narrow16(psParts, psBlocks->auiBytes.NumElements() >> CITY_SECTOR_SHIFT);
+	psEntry->uiRuns = Narrow16(psParts, uiCount);
+	psBlocks->uiMost = Greater(psBlocks->uiMost, psEntry->uiRuns);
+	AddBytes(&psBlocks->auiBytes, pvItems, uiBytes);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where each region's are, and then all of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddRegionSections(SCityFileParts* psParts, uint16 uiIndex, uint16 uiSection, SRegionBlocks* psBlocks)
+{
+	PadBytes(&psBlocks->auiBytes, CITY_SECTOR_BYTES);
+	AddSection(psParts, uiIndex, &psBlocks->asEntries, 4);
+	AddSectors(psParts, uiSection, &psBlocks->auiBytes);
 }
 
 
@@ -305,8 +435,8 @@ void AddPropKinds(SCityFileParts* psParts, CPictureStore* pcStore, CPropTable* p
 		}
 		psPicture->uiBytes = Narrow16(psParts, pauiPixels->NumElements() - psPicture->uiOffset);
 	}
-	AddSection(psParts, CITY_SECTION_PROP_KINDS, asKinds.GetData(), sizeof(SCityPropKind), asKinds.NumElements(), 4);
-	AddSection(psParts, CITY_SECTION_PROP_PICTURES, asPictures.GetData(), sizeof(SCityPropPicture), asPictures.NumElements(), 4);
+	AddSection(psParts, CITY_SECTION_PROP_KINDS, &asKinds, 4);
+	AddSection(psParts, CITY_SECTION_PROP_PICTURES, &asPictures, 4);
 	asPictures.Kill();
 	asKinds.Kill();
 }
@@ -393,10 +523,10 @@ void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureStore* pc
 	}
 
 	AddPropKinds(psParts, pcStore, pcMaker->mcGrid.GetPropTable(), &asBlocks, &cBlocks, &auiPixels);
-	AddSection(psParts, CITY_SECTION_PATTERNS, asPatterns.GetData(), sizeof(SCityPattern), asPatterns.NumElements(), 4);
-	AddSection(psParts, CITY_SECTION_CLASS_BLOCKS, asBlocks.GetData(), sizeof(SClassBlock), asBlocks.NumElements(), 4);
-	AddSection(psParts, CITY_SECTION_PICTURES, asPictures.GetData(), sizeof(SCityPictureEntry), asPictures.NumElements(), 4);
-	AddSection(psParts, CITY_SECTION_PIXELS, auiPixels.GetData(), 1, auiPixels.NumElements(), 4);
+	AddSection(psParts, CITY_SECTION_PATTERNS, &asPatterns, 4);
+	AddSection(psParts, CITY_SECTION_CLASS_BLOCKS, &asBlocks, 4);
+	AddSection(psParts, CITY_SECTION_PICTURES, &asPictures, 4);
+	AddSection(psParts, CITY_SECTION_PIXELS, &auiPixels, 4);
 	cPacked.Kill();
 	cBlocks.Kill();
 	auiPixels.Kill();
@@ -412,74 +542,45 @@ void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureStore* pc
 //////////////////////////////////////////////////////////////////////////
 void AddRegions(SCityFileParts* psParts, CCityGrid* pcGrid)
 {
-	CArrayTemplate<SCityRegionEntry>	asEntries;
-	CArrayTemplate<uint8>				auiRegions;
-	SCityRegionEntry*					psEntry;
-	SCityRegion*						psRegion;
-	uint8								uiZero;
-	size								ui;
-	size								uiBytes;
+	SRegionBlocks	sBlocks;
+	SCityRegion*	psRegion;
+	size			uiLargest;
+	size			ui;
 
-	asEntries.Init();
-	auiRegions.Init();
-	uiZero = 0;
-	psParts->sHeader.uiLargestRegion = 0;
+	sBlocks.Init();
+	uiLargest = 0;
 	for (ui = 0; ui < pcGrid->NumRegions(); ui++)
 	{
 		psRegion = pcGrid->GetRegion(ui);
-		psEntry = asEntries.Add();
-		psEntry->uiSector = Narrow16(psParts, auiRegions.NumElements() >> CITY_SECTOR_SHIFT);
-		psEntry->uiRuns = Narrow16(psParts, psRegion->asRuns.NumElements());
-		uiBytes = sizeof(SCityRegionColumns) + psRegion->asRuns.NumElements() * sizeof(SCityRun);
-		psParts->sHeader.uiLargestRegion = (uiBytes > psParts->sHeader.uiLargestRegion) ? Narrow16(psParts, uiBytes) : psParts->sHeader.uiLargestRegion;
-		AddBytes(&auiRegions, &psRegion->sColumns, sizeof(SCityRegionColumns));
-		AddBytes(&auiRegions, psRegion->asRuns.GetData(), psRegion->asRuns.NumElements() * sizeof(SCityRun));
-		while (auiRegions.NumElements() % CITY_SECTOR_BYTES != 0)
-		{
-			auiRegions.Add(&uiZero);
-		}
+		uiLargest = Greater(uiLargest, GetRegionBytes(psRegion->asRuns.NumElements()));
+		AddRegionBlock(psParts, &sBlocks, psRegion->asRuns.NumElements(), &psRegion->sColumns, sizeof(SCityRegionColumns));
+		AddBytes(&sBlocks.auiBytes, psRegion->asRuns.GetData(), psRegion->asRuns.NumElements() * sizeof(SCityRun));
 	}
-	AddSection(psParts, CITY_SECTION_REGION_INDEX, asEntries.GetData(), sizeof(SCityRegionEntry), asEntries.NumElements(), 4);
-	AddSection(psParts, CITY_SECTION_REGIONS, auiRegions.GetData(), CITY_SECTOR_BYTES, auiRegions.NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
-	auiRegions.Kill();
-	asEntries.Kill();
+	psParts->sHeader.uiLargestRegion = Narrow16(psParts, uiLargest);
+	AddRegionSections(psParts, CITY_SECTION_REGION_INDEX, CITY_SECTION_REGIONS, &sBlocks);
+	sBlocks.Kill();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each region's props from a sector's start, whether it has any or not.
 //
 //////////////////////////////////////////////////////////////////////////
 void AddProps(SCityFileParts* psParts, CCityGrid* pcGrid)
 {
-	CArrayTemplate<SCityRegionEntry>	asEntries;
-	CArrayTemplate<uint8>				auiProps;
-	SCityRegionEntry*					psEntry;
-	SCityRegion*						psRegion;
-	uint8								uiZero;
-	size								ui;
+	SRegionBlocks				sBlocks;
+	CArrayTemplate<SCityProp>*	pasProps;
+	size						ui;
 
-	asEntries.Init();
-	auiProps.Init();
-	uiZero = 0;
+	sBlocks.Init();
 	for (ui = 0; ui < pcGrid->NumRegions(); ui++)
 	{
-		psRegion = pcGrid->GetRegion(ui);
-		psEntry = asEntries.Add();
-		psEntry->uiSector = Narrow16(psParts, auiProps.NumElements() >> CITY_SECTOR_SHIFT);
-		psEntry->uiRuns = Narrow16(psParts, psRegion->asProps.NumElements());
-		psParts->sHeader.uiMostProps = (psEntry->uiRuns > psParts->sHeader.uiMostProps) ? psEntry->uiRuns : psParts->sHeader.uiMostProps;
-		AddBytes(&auiProps, psRegion->asProps.GetData(), psRegion->asProps.NumElements() * sizeof(SCityProp));
-		while (auiProps.NumElements() % CITY_SECTOR_BYTES != 0)
-		{
-			auiProps.Add(&uiZero);
-		}
+		pasProps = &pcGrid->GetRegion(ui)->asProps;
+		AddRegionBlock(psParts, &sBlocks, pasProps->NumElements(), pasProps->GetData(), pasProps->NumElements() * sizeof(SCityProp));
 	}
-	AddSection(psParts, CITY_SECTION_PROP_INDEX, asEntries.GetData(), sizeof(SCityRegionEntry), asEntries.NumElements(), 4);
-	AddSection(psParts, CITY_SECTION_PROPS, auiProps.GetData(), CITY_SECTOR_BYTES, auiProps.NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
-	auiProps.Kill();
-	asEntries.Kill();
+	psParts->sHeader.uiMostProps = sBlocks.uiMost;
+	AddRegionSections(psParts, CITY_SECTION_PROP_INDEX, CITY_SECTION_PROPS, &sBlocks);
+	sBlocks.Kill();
 }
 
 
@@ -493,19 +594,19 @@ void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker, CCityPeopleRecords
 	CCityRecords*	pcRecords;
 
 	pcRecords = &pcMaker->mcRecords;
-	AddSection(psParts, CITY_SECTION_LOTS, pcPeople->masLots.GetData(), sizeof(SCityLot), pcPeople->masLots.NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_REGION_LOTS, pcRecords->GetRegionLots()->GetData(), sizeof(uint16), pcRecords->GetRegionLots()->NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_LOT_NUMBERS, pcRecords->GetLotNumbers()->GetData(), sizeof(uint16), pcRecords->GetLotNumbers()->NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_NODES, (pcMaker->mcRoads.NumNodes() > 0) ? pcMaker->mcRoads.GetNode(0) : NULL, sizeof(SCityNode), pcMaker->mcRoads.NumNodes(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_EDGES, (pcMaker->mcRoads.NumEdges() > 0) ? pcMaker->mcRoads.GetEdge(0) : NULL, sizeof(SCityEdge), pcMaker->mcRoads.NumEdges(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_LAYERS, pcRecords->GetLayers()->GetData(), CITY_SECTOR_BYTES, pcRecords->GetLayers()->NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_LINES, pcRecords->GetLines()->GetData(), sizeof(SCityLine), pcRecords->GetLines()->NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_STATIONS, pcRecords->GetStations()->GetData(), sizeof(SCityStation), pcRecords->GetStations()->NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_ROOMS, (pcMaker->mcRooms.NumRooms() > 0) ? pcMaker->mcRooms.GetRoom(0) : NULL, sizeof(SCityRoom), pcMaker->mcRooms.NumRooms(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_BUS_STOPS, pcMaker->mcBuses.GetStops()->GetData(), sizeof(SCityBusStop), pcMaker->mcBuses.NumStops(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_BUS_LINES, pcMaker->mcBuses.GetLines()->GetData(), sizeof(SCityBusLine), pcMaker->mcBuses.NumLines(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_BUS_WAYS, pcMaker->mcBuses.GetWays()->GetData(), sizeof(uint16), pcMaker->mcBuses.GetWays()->NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_HOMES, pcPeople->masHomes.GetData(), sizeof(SCityHome), pcPeople->masHomes.NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_LOTS, &pcPeople->masLots, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_REGION_LOTS, pcRecords->GetRegionLots(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_LOT_NUMBERS, pcRecords->GetLotNumbers(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_NODES, pcMaker->mcRoads.GetNodes(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_EDGES, pcMaker->mcRoads.GetEdges(), CITY_SECTOR_BYTES);
+	AddSectors(psParts, CITY_SECTION_LAYERS, pcRecords->GetLayers());
+	AddSection(psParts, CITY_SECTION_LINES, pcRecords->GetLines(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_STATIONS, pcRecords->GetStations(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_ROOMS, pcMaker->mcRooms.GetRooms(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BUS_STOPS, pcMaker->mcBuses.GetStops(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BUS_LINES, pcMaker->mcBuses.GetLines(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BUS_WAYS, pcMaker->mcBuses.GetWays(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_HOMES, &pcPeople->masHomes, CITY_SECTOR_BYTES);
 }
 
 
@@ -516,53 +617,38 @@ void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker, CCityPeopleRecords
 //////////////////////////////////////////////////////////////////////////
 void AddPeople(SCityFileParts* psParts, CCityPeopleRecords* pcPeople)
 {
-	AddSection(psParts, CITY_SECTION_TIME, pcPeople->masTime.GetData(), sizeof(SCityTime), pcPeople->masTime.NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_LOT_HOMES, pcPeople->masLotHomes.GetData(), sizeof(SCityLotHomes), pcPeople->masLotHomes.NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_DWELLINGS, pcPeople->masDwellings.GetData(), sizeof(SCityDwelling), pcPeople->masDwellings.NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_HOUSEHOLDS, pcPeople->masHouseholds.GetData(), sizeof(SCityHousehold), pcPeople->masHouseholds.NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_PEOPLE, pcPeople->masPeople.GetData(), sizeof(SCityPerson), pcPeople->masPeople.NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_TIES, pcPeople->masTies.GetData(), sizeof(SCityTies), pcPeople->masTies.NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_POSTS, pcPeople->masPosts.GetData(), sizeof(SCityPost), pcPeople->masPosts.NumElements(), CITY_SECTOR_BYTES);
-	AddSection(psParts, CITY_SECTION_HOLDERS, pcPeople->masHolders.GetData(), sizeof(SItemHolder), pcPeople->masHolders.NumElements(), CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_TIME, &pcPeople->masTime, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_LOT_HOMES, &pcPeople->masLotHomes, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_DWELLINGS, &pcPeople->masDwellings, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_HOUSEHOLDS, &pcPeople->masHouseholds, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_PEOPLE, &pcPeople->masPeople, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_TIES, &pcPeople->masTies, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_POSTS, &pcPeople->masPosts, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_HOLDERS, &pcPeople->masHolders, CITY_SECTOR_BYTES);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each region's items from a sector's start, whether it has any or not.
 //
 //////////////////////////////////////////////////////////////////////////
 void AddItems(SCityFileParts* psParts, CCityPeopleRecords* pcPeople)
 {
-	CArrayTemplate<SCityRegionEntry>	asEntries;
-	CArrayTemplate<uint8>				auiItems;
-	SCityRegionEntry*					psEntry;
-	uint32								uiFirst;
-	uint32								uiItems;
-	uint8								uiZero;
-	size								ui;
+	SRegionBlocks	sBlocks;
+	uint32			uiFirst;
+	uint32			uiItems;
+	size			ui;
 
-	asEntries.Init();
-	auiItems.Init();
-	uiZero = 0;
+	sBlocks.Init();
 	for (ui = 0; ui + 1 < pcPeople->mauiFirstItems.NumElements(); ui++)
 	{
 		uiFirst = *pcPeople->mauiFirstItems.Get(ui);
 		uiItems = *pcPeople->mauiFirstItems.Get(ui + 1) - uiFirst;
-		psEntry = asEntries.Add();
-		psEntry->uiSector = Narrow16(psParts, auiItems.NumElements() >> CITY_SECTOR_SHIFT);
-		psEntry->uiRuns = Narrow16(psParts, uiItems);
-		psParts->sHeader.uiMostItems = (psEntry->uiRuns > psParts->sHeader.uiMostItems) ? psEntry->uiRuns : psParts->sHeader.uiMostItems;
-		AddBytes(&auiItems, pcPeople->masItems.GetData() + uiFirst, (size)uiItems * sizeof(SItem));
-		while (auiItems.NumElements() % CITY_SECTOR_BYTES != 0)
-		{
-			auiItems.Add(&uiZero);
-		}
+		AddRegionBlock(psParts, &sBlocks, uiItems, pcPeople->masItems.GetData() + uiFirst, (size)uiItems * sizeof(SItem));
 	}
-	AddSection(psParts, CITY_SECTION_ITEM_INDEX, asEntries.GetData(), sizeof(SCityRegionEntry), asEntries.NumElements(), 4);
-	AddSection(psParts, CITY_SECTION_ITEMS, auiItems.GetData(), CITY_SECTOR_BYTES, auiItems.NumElements() >> CITY_SECTOR_SHIFT, CITY_SECTOR_BYTES);
-	auiItems.Kill();
-	asEntries.Kill();
+	psParts->sHeader.uiMostItems = sBlocks.uiMost;
+	AddRegionSections(psParts, CITY_SECTION_ITEM_INDEX, CITY_SECTION_ITEMS, &sBlocks);
+	sBlocks.Kill();
 }
 
 
@@ -630,7 +716,7 @@ bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, CCityBehaviour* pcPe
 	AddPeople(&sParts, &cPeople);
 	AddItems(&sParts, &cPeople);
 	cPeople.Kill();
-	PadItems(&sParts, CITY_SECTOR_BYTES);
+	PadBytes(&sParts.auiItems, CITY_SECTOR_BYTES);
 
 	sParts.sHeader.uiSections = (uint16)sParts.asSections.NumElements();
 	sParts.sHeader.uiFileBytes = GetItemsStart() + (uint32)sParts.auiItems.NumElements();
@@ -765,14 +851,29 @@ const void* CCityFile::GetItems(uint16 uiSection)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a region has of one sort, by where the index says it is.  puiCount is
+// how many are there.
+//
+//////////////////////////////////////////////////////////////////////////
+const void* CCityFile::GetRegionBlock(uint16 uiIndex, uint16 uiSection, size uiRegion, uint16* puiCount)
+{
+	const SCityRegionEntry*	psEntry;
+
+	psEntry = GetItems<SCityRegionEntry>(uiIndex) + uiRegion;
+	*puiCount = psEntry->uiRuns;
+	return GetItems<uint8>(uiSection) + ((size)psEntry->uiSector << CITY_SECTOR_SHIFT);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 const SCityRegionColumns* CCityFile::GetRegionColumns(size uiRegion)
 {
-	const SCityRegionEntry*	psEntry;
+	uint16	uiRuns;
 
-	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_REGION_INDEX) + uiRegion;
-	return (const SCityRegionColumns*)((const uint8*)GetItems(CITY_SECTION_REGIONS) + ((size)psEntry->uiSector << CITY_SECTOR_SHIFT));
+	return (const SCityRegionColumns*)GetRegionBlock(CITY_SECTION_REGION_INDEX, CITY_SECTION_REGIONS, uiRegion, &uiRuns);
 }
 
 
@@ -788,31 +889,18 @@ const SCityRun* CCityFile::GetRegionRuns(size uiRegion)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// puiProps is how many there are.
+// puiProps and puiItems are how many there are.
 //
 //////////////////////////////////////////////////////////////////////////
 const SCityProp* CCityFile::GetRegionProps(size uiRegion, uint16* puiProps)
 {
-	const SCityRegionEntry*	psEntry;
-
-	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_PROP_INDEX) + uiRegion;
-	*puiProps = psEntry->uiRuns;
-	return (const SCityProp*)((const uint8*)GetItems(CITY_SECTION_PROPS) + ((size)psEntry->uiSector << CITY_SECTOR_SHIFT));
+	return (const SCityProp*)GetRegionBlock(CITY_SECTION_PROP_INDEX, CITY_SECTION_PROPS, uiRegion, puiProps);
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-// puiItems is how many there are.
-//
-//////////////////////////////////////////////////////////////////////////
 const SItem* CCityFile::GetRegionItems(size uiRegion, uint16* puiItems)
 {
-	const SCityRegionEntry*	psEntry;
-
-	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_ITEM_INDEX) + uiRegion;
-	*puiItems = psEntry->uiRuns;
-	return (const SItem*)((const uint8*)GetItems(CITY_SECTION_ITEMS) + ((size)psEntry->uiSector << CITY_SECTOR_SHIFT));
+	return (const SItem*)GetRegionBlock(CITY_SECTION_ITEM_INDEX, CITY_SECTION_ITEMS, uiRegion, puiItems);
 }
 
 
@@ -822,7 +910,7 @@ const SItem* CCityFile::GetRegionItems(size uiRegion, uint16* puiItems)
 //////////////////////////////////////////////////////////////////////////
 const SCityPictureEntry* CCityFile::FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope)
 {
-	return FindCityPicture((const SCityPattern*)GetItems(CITY_SECTION_PATTERNS) + uiPattern, (const SCityPictureEntry*)GetItems(CITY_SECTION_PICTURES), uiTurn, uiSlope);
+	return FindCityPicture(GetItems<SCityPattern>(CITY_SECTION_PATTERNS) + uiPattern, GetItems<SCityPictureEntry>(CITY_SECTION_PICTURES), uiTurn, uiSlope);
 }
 
 
@@ -834,7 +922,7 @@ void CCityFile::Unpack(const SCityPictureEntry* psPicture, CBoardPicture* pcDest
 {
 	pcDest->Kill();
 	pcDest->Init(PICTURE_WIDTH, psPicture->uiHeight);
-	UnpackRows((const uint8*)GetItems(CITY_SECTION_PIXELS) + psPicture->uiOffset, psPicture->uiFirstRow, psPicture->uiRows, pcDest);
+	UnpackRows(GetItems<uint8>(CITY_SECTION_PIXELS) + psPicture->uiOffset, psPicture->uiFirstRow, psPicture->uiRows, pcDest);
 }
 
 
@@ -846,7 +934,7 @@ void CCityFile::Unpack(const SCityPropPicture* psPicture, CBoardPicture* pcDest)
 {
 	pcDest->Kill();
 	pcDest->Init(psPicture->uiWidth, psPicture->uiHeight);
-	UnpackRows((const uint8*)GetItems(CITY_SECTION_PIXELS) + psPicture->uiOffset, 0, psPicture->uiHeight, pcDest);
+	UnpackRows(GetItems<uint8>(CITY_SECTION_PIXELS) + psPicture->uiOffset, 0, psPicture->uiHeight, pcDest);
 }
 
 
@@ -903,14 +991,6 @@ bool CCityFile::IsGood(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCityFile::AreSectionsGood(void)
 {
-	static const uint16	aauiNeeded[][2] = {{CITY_SECTION_PATTERNS, sizeof(SCityPattern)}, {CITY_SECTION_CLASS_BLOCKS, sizeof(SClassBlock)}, {CITY_SECTION_PICTURES, sizeof(SCityPictureEntry)},
-		{CITY_SECTION_PIXELS, 1}, {CITY_SECTION_REGION_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_REGIONS, CITY_SECTOR_BYTES},
-		{CITY_SECTION_LOTS, sizeof(SCityLot)}, {CITY_SECTION_REGION_LOTS, sizeof(uint16)}, {CITY_SECTION_LOT_NUMBERS, sizeof(uint16)}, {CITY_SECTION_NODES, sizeof(SCityNode)}, {CITY_SECTION_EDGES, sizeof(SCityEdge)},
-		{CITY_SECTION_LAYERS, CITY_SECTOR_BYTES}, {CITY_SECTION_PROP_KINDS, sizeof(SCityPropKind)}, {CITY_SECTION_PROP_PICTURES, sizeof(SCityPropPicture)}, {CITY_SECTION_PROP_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_PROPS, CITY_SECTOR_BYTES},
-		{CITY_SECTION_LINES, sizeof(SCityLine)}, {CITY_SECTION_STATIONS, sizeof(SCityStation)}, {CITY_SECTION_ROOMS, sizeof(SCityRoom)}, {CITY_SECTION_HOMES, sizeof(SCityHome)},
-		{CITY_SECTION_TIME, sizeof(SCityTime)}, {CITY_SECTION_LOT_HOMES, sizeof(SCityLotHomes)}, {CITY_SECTION_DWELLINGS, sizeof(SCityDwelling)}, {CITY_SECTION_HOUSEHOLDS, sizeof(SCityHousehold)}, {CITY_SECTION_PEOPLE, sizeof(SCityPerson)},
-		{CITY_SECTION_TIES, sizeof(SCityTies)}, {CITY_SECTION_POSTS, sizeof(SCityPost)}, {CITY_SECTION_HOLDERS, sizeof(SItemHolder)}, {CITY_SECTION_ITEM_INDEX, sizeof(SCityRegionEntry)}, {CITY_SECTION_ITEMS, CITY_SECTOR_BYTES},
-		{CITY_SECTION_BUS_STOPS, sizeof(SCityBusStop)}, {CITY_SECTION_BUS_LINES, sizeof(SCityBusLine)}, {CITY_SECTION_BUS_WAYS, sizeof(uint16)}};
 	const SCitySection*	psSection;
 	size				ui;
 
@@ -922,10 +1002,10 @@ bool CCityFile::AreSectionsGood(void)
 			return false;
 		}
 	}
-	for (ui = 0; ui < NUM_ROWS(aauiNeeded); ui++)
+	for (ui = 0; ui < NUM_ROWS(gaauiSections); ui++)
 	{
-		psSection = FindSection(aauiNeeded[ui][0]);
-		if ((psSection == NULL) || (psSection->uiItemBytes != aauiNeeded[ui][1]))
+		psSection = FindSection(gaauiSections[ui][0]);
+		if ((psSection == NULL) || (psSection->uiItemBytes != gaauiSections[ui][1]))
 		{
 			return false;
 		}
@@ -953,7 +1033,7 @@ bool CCityFile::ArePixelsGood(uint32 uiOffset, uint16 uiBytes, int32 iRows, int3
 	{
 		return false;
 	}
-	puiPacked = (const uint8*)GetItems(CITY_SECTION_PIXELS) + uiOffset;
+	puiPacked = GetItems<uint8>(CITY_SECTION_PIXELS) + uiOffset;
 	iAt = 0;
 	for (; iRows > 0; iRows--)
 	{
@@ -984,11 +1064,12 @@ bool CCityFile::ArePicturesGood(void)
 	const SCityPattern*			psPattern;
 	const SCityPictureEntry*	psPicture;
 	uint32						uiPictures;
+	uint32						uiItems;
 	uint32						ui;
 
 	uiPictures = FindSection(CITY_SECTION_PICTURES)->uiItems;
-	psPattern = (const SCityPattern*)GetItems(CITY_SECTION_PATTERNS);
-	for (ui = 0; ui < FindSection(CITY_SECTION_PATTERNS)->uiItems; ui++)
+	psPattern = GetItems<SCityPattern>(CITY_SECTION_PATTERNS, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
 	{
 		if (((uint32)psPattern[ui].uiFirstPicture + psPattern[ui].uiPictures > uiPictures) || (psPattern[ui].uiOnlyClass >= FC_Max) ||
 			((psPattern[ui].uiClassBlock != CITY_CLASS_BLOCK_NONE) && (psPattern[ui].uiClassBlock >= FindSection(CITY_SECTION_CLASS_BLOCKS)->uiItems)))
@@ -997,7 +1078,7 @@ bool CCityFile::ArePicturesGood(void)
 		}
 	}
 
-	psPicture = (const SCityPictureEntry*)GetItems(CITY_SECTION_PICTURES);
+	psPicture = GetItems<SCityPictureEntry>(CITY_SECTION_PICTURES);
 	for (ui = 0; ui < uiPictures; ui++)
 	{
 		if ((psPicture[ui].uiFirstRow + psPicture[ui].uiRows > psPicture[ui].uiHeight))
@@ -1016,6 +1097,36 @@ bool CCityFile::ArePicturesGood(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every region has a block of one sort, inside its section and with no more
+// in it than uiMost.  Before those is uiBytesBefore.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFile::AreRegionBlocksGood(uint16 uiIndex, uint16 uiSection, size uiBytesBefore, size uiItemBytes, uint16 uiMost)
+{
+	const SCityRegionEntry*	psEntry;
+	uint64					uiBytes;
+	uint32					uiRegions;
+	uint32					ui;
+
+	psEntry = GetItems<SCityRegionEntry>(uiIndex, &uiRegions);
+	if (uiRegions != (uint32)GetHeader()->uiRegionsAcross * GetHeader()->uiRegionsDown)
+	{
+		return false;
+	}
+	uiBytes = (uint64)FindSection(uiSection)->uiItems << CITY_SECTOR_SHIFT;
+	for (ui = 0; ui < uiRegions; ui++)
+	{
+		if ((((uint64)psEntry[ui].uiSector << CITY_SECTOR_SHIFT) + uiBytesBefore + psEntry[ui].uiRuns * uiItemBytes > uiBytes) || (psEntry[ui].uiRuns > uiMost))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityFile::AreRegionsGood(void)
@@ -1023,29 +1134,22 @@ bool CCityFile::AreRegionsGood(void)
 	const SCityRegionEntry*	psEntry;
 	const SCityColumn*		pasColumns;
 	const SCityRun*			pasRuns;
-	uint64					uiBytes;
-	size					uiRegions;
+	uint32					uiRegions;
 	uint32					uiPatterns;
 	uint32					uiLevels;
 	uint32					uiRun;
 	size					ui;
 	size					uiItem;
 
-	uiRegions = (size)GetHeader()->uiRegionsAcross * GetHeader()->uiRegionsDown;
-	if (FindSection(CITY_SECTION_REGION_INDEX)->uiItems != uiRegions)
+	if (!AreRegionBlocksGood(CITY_SECTION_REGION_INDEX, CITY_SECTION_REGIONS, GetRegionBytes(0), sizeof(SCityRun), UINT16_MAX))
 	{
 		return false;
 	}
 
-	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_REGION_INDEX);
+	psEntry = GetItems<SCityRegionEntry>(CITY_SECTION_REGION_INDEX, &uiRegions);
 	uiPatterns = FindSection(CITY_SECTION_PATTERNS)->uiItems;
-	uiBytes = (uint64)FindSection(CITY_SECTION_REGIONS)->uiItems << CITY_SECTOR_SHIFT;
 	for (ui = 0; ui < uiRegions; ui++)
 	{
-		if (((uint64)psEntry[ui].uiSector << CITY_SECTOR_SHIFT) + sizeof(SCityRegionColumns) + psEntry[ui].uiRuns * sizeof(SCityRun) > uiBytes)
-		{
-			return false;
-		}
 		pasColumns = GetRegionColumns(ui)->asColumns;
 		pasRuns = GetRegionRuns(ui);
 		if ((pasColumns[0].uiFirstRun != 0) || (pasColumns[REGION_COLUMNS].uiFirstRun != psEntry[ui].uiRuns))
@@ -1090,9 +1194,7 @@ bool CCityFile::ArePropsGood(void)
 {
 	const SCityPropKind*	psKind;
 	const SCityPropPicture*	psPicture;
-	const SCityRegionEntry*	psEntry;
 	const SCityProp*		pasProps;
-	uint64					uiBytes;
 	uint32					uiKinds;
 	uint32					uiPictures;
 	uint32					uiBlocks;
@@ -1104,7 +1206,7 @@ bool CCityFile::ArePropsGood(void)
 	uiKinds = FindSection(CITY_SECTION_PROP_KINDS)->uiItems;
 	uiPictures = FindSection(CITY_SECTION_PROP_PICTURES)->uiItems;
 	uiBlocks = FindSection(CITY_SECTION_CLASS_BLOCKS)->uiItems;
-	psKind = (const SCityPropKind*)GetItems(CITY_SECTION_PROP_KINDS);
+	psKind = GetItems<SCityPropKind>(CITY_SECTION_PROP_KINDS);
 	for (ui = 0; ui < uiKinds; ui++)
 	{
 		for (i = 0; i < PROP_CLASS_BLOCKS; i++)
@@ -1122,7 +1224,7 @@ bool CCityFile::ArePropsGood(void)
 			}
 		}
 	}
-	psPicture = (const SCityPropPicture*)GetItems(CITY_SECTION_PROP_PICTURES);
+	psPicture = GetItems<SCityPropPicture>(CITY_SECTION_PROP_PICTURES);
 	for (ui = 0; ui < uiPictures; ui++)
 	{
 		if (!ArePixelsGood(psPicture[ui].uiOffset, psPicture[ui].uiBytes, psPicture[ui].uiHeight, psPicture[ui].uiWidth))
@@ -1131,18 +1233,12 @@ bool CCityFile::ArePropsGood(void)
 		}
 	}
 
-	if (FindSection(CITY_SECTION_PROP_INDEX)->uiItems != FindSection(CITY_SECTION_REGION_INDEX)->uiItems)
+	if (!AreRegionBlocksGood(CITY_SECTION_PROP_INDEX, CITY_SECTION_PROPS, 0, sizeof(SCityProp), GetHeader()->uiMostProps))
 	{
 		return false;
 	}
-	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_PROP_INDEX);
-	uiBytes = (uint64)FindSection(CITY_SECTION_PROPS)->uiItems << CITY_SECTOR_SHIFT;
-	for (ui = 0; ui < FindSection(CITY_SECTION_PROP_INDEX)->uiItems; ui++)
+	for (ui = 0; IsNumberOf(ui, CITY_SECTION_PROP_INDEX); ui++)
 	{
-		if ((((uint64)psEntry[ui].uiSector << CITY_SECTOR_SHIFT) + psEntry[ui].uiRuns * sizeof(SCityProp) > uiBytes) || (psEntry[ui].uiRuns > GetHeader()->uiMostProps))
-		{
-			return false;
-		}
 		pasProps = GetRegionProps(ui, &uiProps);
 		for (uiProp = 0; uiProp < uiProps; uiProp++)
 		{
@@ -1178,6 +1274,7 @@ bool CCityFile::AreRecordsGood(void)
 	uint32				uiNodes;
 	uint32				uiEdges;
 	uint32				uiRegions;
+	uint32				uiItems;
 	uint32				ui;
 	int32				iSide;
 
@@ -1192,7 +1289,7 @@ bool CCityFile::AreRecordsGood(void)
 		return false;
 	}
 
-	psLot = (const SCityLot*)GetItems(CITY_SECTION_LOTS);
+	psLot = GetItems<SCityLot>(CITY_SECTION_LOTS);
 	for (ui = 0; ui < uiLots; ui++)
 	{
 		if ((psLot[ui].uiX + psLot[ui].uiWidth > psHeader->uiWidth) || (psLot[ui].uiY + psLot[ui].uiDepth > psHeader->uiDepth) || (psLot[ui].uiUse >= LU_Max) || (psLot[ui].uiFront >= CS_Max) ||
@@ -1203,7 +1300,7 @@ bool CCityFile::AreRecordsGood(void)
 		}
 	}
 
-	puiFirsts = (const uint16*)GetItems(CITY_SECTION_REGION_LOTS);
+	puiFirsts = GetItems<uint16>(CITY_SECTION_REGION_LOTS);
 	for (ui = 0; ui < uiRegions; ui++)
 	{
 		if ((puiFirsts[ui] > puiFirsts[ui + 1]) || (puiFirsts[ui + 1] > uiNumbers))
@@ -1211,7 +1308,7 @@ bool CCityFile::AreRecordsGood(void)
 			return false;
 		}
 	}
-	puiNumbers = (const uint16*)GetItems(CITY_SECTION_LOT_NUMBERS);
+	puiNumbers = GetItems<uint16>(CITY_SECTION_LOT_NUMBERS);
 	for (ui = 0; ui < uiNumbers; ui++)
 	{
 		if (puiNumbers[ui] >= uiLots)
@@ -1220,7 +1317,7 @@ bool CCityFile::AreRecordsGood(void)
 		}
 	}
 
-	psNode = (const SCityNode*)GetItems(CITY_SECTION_NODES);
+	psNode = GetItems<SCityNode>(CITY_SECTION_NODES);
 	for (ui = 0; ui < uiNodes; ui++)
 	{
 		if ((psNode[ui].uiX > psHeader->uiWidth) || (psNode[ui].uiY > psHeader->uiDepth))
@@ -1235,7 +1332,7 @@ bool CCityFile::AreRecordsGood(void)
 			}
 		}
 	}
-	psEdge = (const SCityEdge*)GetItems(CITY_SECTION_EDGES);
+	psEdge = GetItems<SCityEdge>(CITY_SECTION_EDGES);
 	for (ui = 0; ui < uiEdges; ui++)
 	{
 		if ((psEdge[ui].uiFrom >= uiNodes) || (psEdge[ui].uiTo >= uiNodes) || (psEdge[ui].uiKind > CG_Alley) || ((psEdge[ui].uiSide != CS_South) && (psEdge[ui].uiSide != CS_East)))
@@ -1244,16 +1341,16 @@ bool CCityFile::AreRecordsGood(void)
 		}
 	}
 
-	psLine = (const SCityLine*)GetItems(CITY_SECTION_LINES);
-	for (ui = 0; ui < FindSection(CITY_SECTION_LINES)->uiItems; ui++)
+	psLine = GetItems<SCityLine>(CITY_SECTION_LINES, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
 	{
 		if ((psLine[ui].uiX + psLine[ui].uiWidth > psHeader->uiWidth) || (psLine[ui].uiY + psLine[ui].uiDepth > psHeader->uiDepth) || (psLine[ui].uiKind >= LK_Max))
 		{
 			return false;
 		}
 	}
-	psStation = (const SCityStation*)GetItems(CITY_SECTION_STATIONS);
-	for (ui = 0; ui < FindSection(CITY_SECTION_STATIONS)->uiItems; ui++)
+	psStation = GetItems<SCityStation>(CITY_SECTION_STATIONS, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
 	{
 		if ((psStation[ui].uiX + psStation[ui].uiWidth > psHeader->uiWidth) || (psStation[ui].uiY + psStation[ui].uiDepth > psHeader->uiDepth) || (psStation[ui].uiLine >= FindSection(CITY_SECTION_LINES)->uiItems))
 		{
@@ -1275,21 +1372,22 @@ bool CCityFile::AreBusesGood(void)
 	const SCityBusLine*	psLine;
 	const uint16*		puiWays;
 	uint32				uiWays;
+	uint32				uiItems;
 	uint32				ui;
 	uint32				uiAt;
 
-	psStop = (const SCityBusStop*)GetItems(CITY_SECTION_BUS_STOPS);
-	for (ui = 0; ui < FindSection(CITY_SECTION_BUS_STOPS)->uiItems; ui++)
+	psStop = GetItems<SCityBusStop>(CITY_SECTION_BUS_STOPS, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
 	{
 		if ((psStop[ui].uiX >= GetHeader()->uiWidth) || (psStop[ui].uiY >= GetHeader()->uiDepth) || (psStop[ui].uiSide >= CS_Max))
 		{
 			return false;
 		}
 	}
-	psLine = (const SCityBusLine*)GetItems(CITY_SECTION_BUS_LINES);
-	puiWays = (const uint16*)GetItems(CITY_SECTION_BUS_WAYS);
+	psLine = GetItems<SCityBusLine>(CITY_SECTION_BUS_LINES);
+	puiWays = GetItems<uint16>(CITY_SECTION_BUS_WAYS);
 	uiWays = FindSection(CITY_SECTION_BUS_WAYS)->uiItems;
-	for (ui = 0; ui < FindSection(CITY_SECTION_BUS_LINES)->uiItems; ui++)
+	for (ui = 0; IsNumberOf(ui, CITY_SECTION_BUS_LINES); ui++)
 	{
 		if ((uint32)psLine[ui].uiFirst + psLine[ui].uiNodes + psLine[ui].uiStops > uiWays)
 		{
@@ -1328,12 +1426,13 @@ bool CCityFile::AreHomesGood(void)
 	const SCityRoom*	psRoom;
 	const SCityHome*	psHome;
 	uint32				uiRooms;
+	uint32				uiItems;
 	uint32				ui;
 	uint16				uiHome;
 	uint8				uiRoom;
 
 	uiRooms = FindSection(CITY_SECTION_ROOMS)->uiItems;
-	psRoom = (const SCityRoom*)GetItems(CITY_SECTION_ROOMS);
+	psRoom = GetItems<SCityRoom>(CITY_SECTION_ROOMS);
 	for (ui = 0; ui < uiRooms; ui++)
 	{
 		if (!IsNumberOf(psRoom[ui].uiLot, CITY_SECTION_LOTS) || !IsNumberOrNone(psRoom[ui].uiHome, CITY_SECTION_HOMES) || (psRoom[ui].uiKind >= RK_Max) ||
@@ -1343,8 +1442,8 @@ bool CCityFile::AreHomesGood(void)
 		}
 	}
 
-	psHome = (const SCityHome*)GetItems(CITY_SECTION_HOMES);
-	for (ui = 0; ui < FindSection(CITY_SECTION_HOMES)->uiItems; ui++)
+	psHome = GetItems<SCityHome>(CITY_SECTION_HOMES, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
 	{
 		if (!IsNumberOf(psHome[ui].uiLot, CITY_SECTION_LOTS) || (psHome[ui].uiKind >= HK_Max) || (psHome[ui].uiRooms == 0) || ((uint32)psHome[ui].uiFirstRoom + psHome[ui].uiRooms > uiRooms))
 		{
@@ -1389,20 +1488,20 @@ bool CCityFile::AreHouseholdsGood(void)
 	uint8					uiMember;
 
 	uiDwellings = FindSection(CITY_SECTION_DWELLINGS)->uiItems;
-	psLotHomes = (const SCityLotHomes*)GetItems(CITY_SECTION_LOT_HOMES);
+	psLotHomes = GetItems<SCityLotHomes>(CITY_SECTION_LOT_HOMES);
 	if ((FindSection(CITY_SECTION_LOT_HOMES)->uiItems != FindSection(CITY_SECTION_LOTS)->uiItems) || ((uiDwellings > 0) && (FindSection(CITY_SECTION_TIME)->uiItems != 1)))
 	{
 		return false;
 	}
-	for (ui = 0; ui < FindSection(CITY_SECTION_LOT_HOMES)->uiItems; ui++)
+	for (ui = 0; IsNumberOf(ui, CITY_SECTION_LOT_HOMES); ui++)
 	{
 		if ((uint32)psLotHomes[ui].uiFirstDwelling + psLotHomes[ui].uiDwellings > uiDwellings)
 		{
 			return false;
 		}
 	}
-	psDwelling = (const SCityDwelling*)GetItems(CITY_SECTION_DWELLINGS);
-	psHome = (const SCityHome*)GetItems(CITY_SECTION_HOMES);
+	psDwelling = GetItems<SCityDwelling>(CITY_SECTION_DWELLINGS);
+	psHome = GetItems<SCityHome>(CITY_SECTION_HOMES);
 	for (ui = 0; ui < uiDwellings; ui++)
 	{
 		if (!IsNumberOf(psDwelling[ui].uiHome, CITY_SECTION_HOMES) || !IsNumberOrNone(psDwelling[ui].sDwelling.uiHousehold, CITY_SECTION_HOUSEHOLDS) ||
@@ -1411,7 +1510,7 @@ bool CCityFile::AreHouseholdsGood(void)
 			return false;
 		}
 	}
-	for (ui = 0; ui < FindSection(CITY_SECTION_LOT_HOMES)->uiItems; ui++)
+	for (ui = 0; IsNumberOf(ui, CITY_SECTION_LOT_HOMES); ui++)
 	{
 		for (uiOf = 0; uiOf < psLotHomes[ui].uiDwellings; uiOf++)
 		{
@@ -1422,10 +1521,10 @@ bool CCityFile::AreHouseholdsGood(void)
 		}
 	}
 
-	psPerson = (const SCityPerson*)GetItems(CITY_SECTION_PEOPLE);
-	for (ui = 0; ui < FindSection(CITY_SECTION_HOUSEHOLDS)->uiItems; ui++)
+	psPerson = GetItems<SCityPerson>(CITY_SECTION_PEOPLE);
+	for (ui = 0; IsNumberOf(ui, CITY_SECTION_HOUSEHOLDS); ui++)
 	{
-		psHousehold = &((const SCityHousehold*)GetItems(CITY_SECTION_HOUSEHOLDS))[ui].sHousehold;
+		psHousehold = &(GetItems<SCityHousehold>(CITY_SECTION_HOUSEHOLDS))[ui].sHousehold;
 		if (!IsNumberOf(psHousehold->uiDwelling, CITY_SECTION_DWELLINGS) || (psDwelling[psHousehold->uiDwelling].sDwelling.uiHousehold != ui) || (psHousehold->uiPeople == 0) ||
 			!IsNumberOf((uint32)psHousehold->uiFirst + psHousehold->uiPeople - 1, CITY_SECTION_PEOPLE) || !IsHolderOrNone(psHousehold->uiLarder) || !IsHolderOrNone(psHousehold->uiBin))
 		{
@@ -1455,12 +1554,13 @@ bool CCityFile::ArePeopleGood(void)
 	const SCityHousehold*	psHousehold;
 	const SCityPost*	psPost;
 	uint32				uiPeople;
+	uint32				uiItems;
 	uint32				ui;
 	uint8				uiTie;
 
 	uiPeople = FindSection(CITY_SECTION_PEOPLE)->uiItems;
-	psPerson = (const SCityPerson*)GetItems(CITY_SECTION_PEOPLE);
-	psHousehold = (const SCityHousehold*)GetItems(CITY_SECTION_HOUSEHOLDS);
+	psPerson = GetItems<SCityPerson>(CITY_SECTION_PEOPLE);
+	psHousehold = GetItems<SCityHousehold>(CITY_SECTION_HOUSEHOLDS);
 	for (ui = 0; ui < uiPeople; ui++)
 	{
 		if (!IsNumberOf(psPerson[ui].sPerson.uiHousehold, CITY_SECTION_HOUSEHOLDS) || (psPerson[ui].sCreature.uiHome != psHousehold[psPerson[ui].sPerson.uiHousehold].sHousehold.uiDwelling) || !IsNumberOrNone(psPerson[ui].sPerson.uiPost, CITY_SECTION_POSTS) || !IsHolderOrNone(psPerson[ui].sPerson.uiWardrobe) ||
@@ -1474,7 +1574,7 @@ bool CCityFile::ArePeopleGood(void)
 	{
 		return false;
 	}
-	psTies = (const SCityTies*)GetItems(CITY_SECTION_TIES);
+	psTies = GetItems<SCityTies>(CITY_SECTION_TIES);
 	for (ui = 0; ui < uiPeople; ui++)
 	{
 		for (uiTie = 0; uiTie < TIES_EACH; uiTie++)
@@ -1485,8 +1585,8 @@ bool CCityFile::ArePeopleGood(void)
 			}
 		}
 	}
-	psPost = (const SCityPost*)GetItems(CITY_SECTION_POSTS);
-	for (ui = 0; ui < FindSection(CITY_SECTION_POSTS)->uiItems; ui++)
+	psPost = GetItems<SCityPost>(CITY_SECTION_POSTS, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
 	{
 		if (!IsNumberOrNone(psPost[ui].sPost.uiWho, CITY_SECTION_PEOPLE))
 		{
@@ -1504,27 +1604,19 @@ bool CCityFile::ArePeopleGood(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCityFile::AreItemsGood(void)
 {
-	const SCityRegionEntry*	psEntry;
 	const SItem*			pasItems;
-	uint64					uiBytes;
 	uint32					uiWhose;
 	uint32					ui;
 	uint16					uiItems;
 	uint16					uiItem;
 	uint8					uiWhere;
 
-	if (FindSection(CITY_SECTION_ITEM_INDEX)->uiItems != FindSection(CITY_SECTION_REGION_INDEX)->uiItems)
+	if (!AreRegionBlocksGood(CITY_SECTION_ITEM_INDEX, CITY_SECTION_ITEMS, 0, sizeof(SItem), GetHeader()->uiMostItems))
 	{
 		return false;
 	}
-	psEntry = (const SCityRegionEntry*)GetItems(CITY_SECTION_ITEM_INDEX);
-	uiBytes = (uint64)FindSection(CITY_SECTION_ITEMS)->uiItems << CITY_SECTOR_SHIFT;
-	for (ui = 0; ui < FindSection(CITY_SECTION_ITEM_INDEX)->uiItems; ui++)
+	for (ui = 0; IsNumberOf(ui, CITY_SECTION_ITEM_INDEX); ui++)
 	{
-		if ((((uint64)psEntry[ui].uiSector << CITY_SECTOR_SHIFT) + psEntry[ui].uiRuns * sizeof(SItem) > uiBytes) || (psEntry[ui].uiRuns > GetHeader()->uiMostItems))
-		{
-			return false;
-		}
 		pasItems = GetRegionItems(ui, &uiItems);
 		for (uiItem = 0; uiItem < uiItems; uiItem++)
 		{

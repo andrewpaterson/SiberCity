@@ -46,6 +46,8 @@ public:
 	const SCityHeader*			GetHeader(void);
 	const SCitySection*			FindSection(uint16 uiSection);
 	const void*					GetItems(uint16 uiSection);
+	template<class M> const M*	GetItems(uint16 uiSection) { return (const M*)GetItems(uiSection); }
+	template<class M> const M*	GetItems(uint16 uiSection, uint32* puiItems) { *puiItems = FindSection(uiSection)->uiItems; return (const M*)GetItems(uiSection); }
 
 	const SCityRegionColumns*	GetRegionColumns(size uiRegion);
 	const SCityRun*				GetRegionRuns(size uiRegion);
@@ -56,9 +58,11 @@ public:
 	void						Unpack(const SCityPropPicture* psPicture, CBoardPicture* pcDest);
 
 protected:
+	const void*					GetRegionBlock(uint16 uiIndex, uint16 uiSection, size uiRegion, uint16* puiCount);
 	bool						IsGood(void);
 	bool						AreSectionsGood(void);
 	bool						ArePicturesGood(void);
+	bool						AreRegionBlocksGood(uint16 uiIndex, uint16 uiSection, size uiBytesBefore, size uiItemBytes, uint16 uiMost);
 	bool						AreRegionsGood(void);
 	bool						ArePropsGood(void);
 	bool						AreRecordsGood(void);

@@ -91,6 +91,9 @@ struct SLotRooms
 };
 
 
+typedef CArrayTemplate<SCityRoom>	CArrayCityRoom;
+
+
 //The rooms there are in the city's buildings, whose homes they are, and which room each game cell of each storey is in.
 class CCityRooms
 {
@@ -98,7 +101,7 @@ protected:
 	CCityLayout*				mpcLayout;
 	CArrayTemplate<SLotRooms>	masLots;
 	CArrayTemplate<SRoomCell>	masCells;
-	CArrayTemplate<SCityRoom>	masRooms;
+	CArrayCityRoom				masRooms;
 	CArrayTemplate<SCityHome>	masHomes;
 	CArrayTemplate<SRoomCore>	masCores;
 	CArrayTemplate<SRoomCrossing>	masCrossings;
@@ -125,6 +128,7 @@ public:
 	size			NumRooms(void) const;
 	size			NumHomes(void) const;
 	SCityRoom*		GetRoom(size uiRoom);
+	CArrayCityRoom*	GetRooms(void);
 	SCityHome*		GetHome(size uiHome);
 	SRoomCore*		GetCore(size uiCore);
 	size			NumCrossings(void) const;

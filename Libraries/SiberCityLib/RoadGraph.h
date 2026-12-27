@@ -40,21 +40,23 @@ protected:
 	bool					mbGood;
 
 public:
-	void		Init(void);
-	void		Kill(void);
+	void				Init(void);
+	void				Kill(void);
 
-	bool		Make(CCityLayout* pcLayout);
+	bool				Make(CCityLayout* pcLayout);
 
-	size		NumNodes(void) const;
-	size		NumEdges(void) const;
-	SCityNode*	GetNode(size uiNode);
-	SCityEdge*	GetEdge(size uiEdge);
-	uint16		FindEdge(int32 x, int32 y, uint16* puiAlong);
+	size				NumNodes(void) const;
+	size				NumEdges(void) const;
+	SCityNode*			GetNode(size uiNode);
+	CArrayCityNode*		GetNodes(void);
+	SCityEdge*			GetEdge(size uiEdge);
+	CArrayCityEdge*		GetEdges(void);
+	uint16				FindEdge(int32 x, int32 y, uint16* puiAlong);
 
 protected:
-	void		AddRoad(uint16 uiRoad);
-	void		AddMeetings(uint16 uiRoad, CArrayTemplate<int32>* paiAlong);
-	uint16		FindOrAddNode(int32 x, int32 y);
+	void				AddRoad(uint16 uiRoad);
+	void				AddMeetings(uint16 uiRoad, CArrayTemplate<int32>* paiAlong);
+	uint16				FindOrAddNode(int32 x, int32 y);
 };
 
 

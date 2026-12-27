@@ -121,6 +121,14 @@ uint8 GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of a region's columns with so many runs after them.
+//
+//////////////////////////////////////////////////////////////////////////
+size GetRegionBytes(size uiRuns) { return sizeof(SCityRegionColumns) + uiRuns * sizeof(SCityRun); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How much higher than its base sloping ground is, in sixteenths of a
 // step, at a place in half fine cells (0 to 16) from the game cell's
 // north west corner.  The ground is two triangles, bent across the

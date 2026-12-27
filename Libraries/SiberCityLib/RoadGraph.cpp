@@ -77,7 +77,9 @@ bool CRoadGraph::Make(CCityLayout* pcLayout)
 size CRoadGraph::NumNodes(void) const { return masNodes.NumElements(); }
 size CRoadGraph::NumEdges(void) const { return masEdges.NumElements(); }
 SCityNode* CRoadGraph::GetNode(size uiNode) { return masNodes.Get(uiNode); }
+CArrayCityNode* CRoadGraph::GetNodes(void) { return &masNodes; }
 SCityEdge* CRoadGraph::GetEdge(size uiEdge) { return masEdges.Get(uiEdge); }
+CArrayCityEdge* CRoadGraph::GetEdges(void) { return &masEdges; }
 
 
 //////////////////////////////////////////////////////////////////////////

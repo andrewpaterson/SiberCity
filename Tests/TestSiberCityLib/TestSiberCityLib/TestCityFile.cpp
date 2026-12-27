@@ -86,7 +86,7 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore, CCityFile
 		uiWrong += (memcmp(&psRegion->sColumns, pcFile->GetRegionColumns(ui), sizeof(SCityRegionColumns)) != 0) ? 1 : 0;
 		uiWrong += (memcmp(psRegion->asRuns.GetData(), pcFile->GetRegionRuns(ui), psRegion->asRuns.NumElements() * sizeof(SCityRun)) != 0) ? 1 : 0;
 		AssertTrue(((const uint8*)pcFile->GetRegionColumns(ui) - (const uint8*)pcFile->GetHeader()) % CITY_SECTOR_BYTES == 0);
-		AssertTrue(sizeof(SCityRegionColumns) + psRegion->asRuns.NumElements() * sizeof(SCityRun) <= pcFile->GetHeader()->uiLargestRegion);
+		AssertTrue(GetRegionBytes(psRegion->asRuns.NumElements()) <= pcFile->GetHeader()->uiLargestRegion);
 	}
 	AssertSize(0, uiWrong);
 

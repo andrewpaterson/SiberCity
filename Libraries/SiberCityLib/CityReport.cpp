@@ -72,7 +72,7 @@ void GetCitySizes(CCityGrid* pcGrid, CPictureList* pcPictures, SCitySizes* psDes
 			psDest->uiCells += (psRegion->asRuns.Get(uiRun)->uiPattern != PATTERN_AIR) ? psRegion->asRuns.Get(uiRun)->uiLevels : 0;
 		}
 		psDest->uiMostProps = (psRegion->asProps.NumElements() > psDest->uiMostProps) ? psRegion->asProps.NumElements() : psDest->uiMostProps;
-		uiBytes = sizeof(SCityRegionColumns) + psRegion->asRuns.NumElements() * sizeof(SCityRun);
+		uiBytes = GetRegionBytes(psRegion->asRuns.NumElements());
 		psDest->uiLargestRegion = (uiBytes > psDest->uiLargestRegion) ? uiBytes : psDest->uiLargestRegion;
 	}
 	psDest->uiColumnBytes = pcGrid->NumRegions() * sizeof(SCityRegionColumns);
