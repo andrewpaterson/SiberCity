@@ -169,14 +169,14 @@ static ARGB32 ScaleMapColour(const SMapColour* psColour, int32 iPercent)
 ELineKind GetMapLine(CCityLayout* pcLayout, int32 x, int32 y)
 {
 	SLayoutLine*	psLine;
-	SLayoutCell*	psCell;
+	SLayoutLot*		psLot;
 	ELineKind		eLine;
 	int32			iAcross;
 	int32			iSide;
 	size			ui;
 
-	psCell = pcLayout->GetCell(x, y);
-	eLine = ((psCell->uiLot != CITY_NONE) && (pcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Canal)) ? LK_Canal : LK_None;
+	psLot = pcLayout->GetLotAt(x, y);
+	eLine = ((psLot != NULL) && (psLot->eUse == LU_Canal)) ? LK_Canal : LK_None;
 	for (ui = 0; ui < pcLayout->GetLines()->NumElements(); ui++)
 	{
 		psLine = pcLayout->GetLines()->Get(ui);
@@ -244,8 +244,8 @@ static bool IsInStation(CCityLayout* pcLayout, int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 static const SMapColour* FindMapColour(CCityLayout* pcLayout, int32 x, int32 y, ECityMapColours eColours, ELineKind* peLine)
 {
-	SLayoutCell*	psCell;
-	SLayoutLot*		psLot;
+	SLayoutLot*	psLot;
+	ECityGround	eGround;
 
 	if (IsInStation(pcLayout, x, y))
 	{
@@ -257,16 +257,16 @@ static const SMapColour* FindMapColour(CCityLayout* pcLayout, int32 x, int32 y, 
 	{
 		return &gasLineColours[*peLine];
 	}
-	psCell = pcLayout->GetCell(x, y);
-	if (psCell->uiGround != CG_Lot)
+	eGround = pcLayout->GetGround(x, y);
+	if (eGround != CG_Lot)
 	{
-		return &gasGroundColours[psCell->uiGround];
+		return &gasGroundColours[eGround];
 	}
-	if (psCell->uiLot == CITY_NONE)
+	psLot = pcLayout->GetLotAt(x, y);
+	if (psLot == NULL)
 	{
 		return &gasUseColours[LU_Vacant];
 	}
-	psLot = pcLayout->GetLots()->Get(psCell->uiLot);
 	if ((eColours == CMC_District) && (psLot->uiDistrict != CITY_NONE) && (psLot->eUse != LU_Yard) && !IsLandmark(psLot->eUse))
 	{
 		return &gasDistrictColours[pcLayout->GetDistricts()->Get(psLot->uiDistrict)->eKind];

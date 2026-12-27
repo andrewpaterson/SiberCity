@@ -398,7 +398,7 @@ void CLinePlanner::DivideRailway(int32 iLength)
 //////////////////////////////////////////////////////////////////////////
 void CLinePlanner::DivideMotorway(int32 iLength)
 {
-	SLayoutCell*	psCell;
+	SLayoutRoad*	psRoad;
 	CInt32Rect		cRect;
 	int32			iWidth;
 	int32			iLow;
@@ -414,11 +414,11 @@ void CLinePlanner::DivideMotorway(int32 iLength)
 	AddAlley(true, 0, iLength, iWidth - LINE_LANE_WIDTH, iWidth, false);
 
 	Turn(&cRect, 0, iLength, iWidth / 2, iWidth / 2 + 1);
-	psCell = mpcLayout->GetCell(cRect.GetLeft() - (mbAlongX ? 1 : 0), cRect.GetTop() - (mbAlongX ? 0 : 1));
-	iLow = ((iLength >= SLIP_LENGTH) && (psCell != NULL) && (psCell->uiRoad != CITY_NONE) && (mpcLayout->GetRoads()->Get(psCell->uiRoad)->eKind == CG_Arterial)) ? SLIP_LENGTH : 0;
-	psCell = mpcLayout->GetCell(mbAlongX ? cRect.GetRight() : cRect.GetLeft(), mbAlongX ? cRect.GetTop() : cRect.GetBottom());
+	psRoad = mpcLayout->GetRoadAt(cRect.GetLeft() - (mbAlongX ? 1 : 0), cRect.GetTop() - (mbAlongX ? 0 : 1));
+	iLow = ((iLength >= SLIP_LENGTH) && (psRoad != NULL) && (psRoad->eKind == CG_Arterial)) ? SLIP_LENGTH : 0;
+	psRoad = mpcLayout->GetRoadAt(mbAlongX ? cRect.GetRight() : cRect.GetLeft(), mbAlongX ? cRect.GetTop() : cRect.GetBottom());
 	iHigh = iLength;
-	if ((iLength >= SLIP_LENGTH + iLow) && (psCell != NULL) && (psCell->uiRoad != CITY_NONE) && (mpcLayout->GetRoads()->Get(psCell->uiRoad)->eKind == CG_Arterial))
+	if ((iLength >= SLIP_LENGTH + iLow) && (psRoad != NULL) && (psRoad->eKind == CG_Arterial))
 	{
 		iHigh -= SLIP_LENGTH;
 	}

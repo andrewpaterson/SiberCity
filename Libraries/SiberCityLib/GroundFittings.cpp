@@ -262,8 +262,8 @@ void CGroundFittings::PutBank(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 bool CGroundFittings::IsByLine(int32 x, int32 y)
 {
+	SLayoutLot*	psLot;
 	SInt32Vec2	sStep;
-	uint16		uiLot;
 	int32		iSide;
 	int32		iFar;
 
@@ -272,12 +272,8 @@ bool CGroundFittings::IsByLine(int32 x, int32 y)
 		sStep = GetSideStep((ECitySide)iSide);
 		for (iFar = 1; iFar <= LINE_REACH; iFar++)
 		{
-			if (!mpcLayout->IsInside(x + sStep.x * iFar, y + sStep.y * iFar))
-			{
-				break;
-			}
-			uiLot = mpcLayout->GetCell(x + sStep.x * iFar, y + sStep.y * iFar)->uiLot;
-			if ((uiLot != CITY_NONE) && IsLineUse(mpcLayout->GetLots()->Get(uiLot)->eUse))
+			psLot = mpcLayout->GetLotAt(x + sStep.x * iFar, y + sStep.y * iFar);
+			if ((psLot != NULL) && IsLineUse(psLot->eUse))
 			{
 				return true;
 			}
@@ -299,8 +295,8 @@ EBankFace CGroundFittings::GetBankFace(int32 x, int32 y)
 	ECityDistrict	eDistrict;
 	EPlantHealth	eHealth;
 
-	psLot = mpcLayout->GetLots()->Get(mpcLayout->GetCell(x, y)->uiLot);
-	eDistrict = mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict;
+	psLot = mpcLayout->GetLotAt(x, y);
+	eDistrict = mpcLayout->GetDistrictOf(psLot);
 	if (IsByLine(x, y))
 	{
 		return BF_Concrete;
@@ -348,7 +344,7 @@ uint16 CGroundFittings::GetTree(int32 x, int32 y)
 	CInt32Rect*	pcRect;
 	int32		iKind;
 
-	pcRect = &mpcLayout->GetLots()->Get(mpcLayout->GetCell(x, y)->uiLot)->cRect;
+	pcRect = &mpcLayout->GetLotAt(x, y)->cRect;
 	iKind = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_LotTree + GetChance(x, y, CH_Tree) % 3) % TREE_KINDS;
 	return (uint16)(gauiTrees[iKind] + TREE_PROPS * mpcOpen->GetHealth(x, y));
 }
@@ -373,7 +369,7 @@ void CGroundFittings::PutOpenThing(int32 x, int32 y)
 	{
 		return;
 	}
-	pcRect = &mpcLayout->GetLots()->Get(mpcLayout->GetCell(x, y)->uiLot)->cRect;
+	pcRect = &mpcLayout->GetLotAt(x, y)->cRect;
 	iPick = GetChance(pcRect->GetLeft(), pcRect->GetTop(), CH_OpenThing);
 	eHealth = mpcOpen->GetHealth(x, y);
 	switch (psCell->uiThing)
@@ -578,7 +574,7 @@ bool CGroundFittings::PutLine(int32 x, int32 y, SLayoutLot* psLot)
 	int32			iWide;
 
 	iChance = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_WashingLine);
-	eDistrict = mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict;
+	eDistrict = mpcLayout->GetDistrictOf(psLot);
 	uiProp = PR_Max;
 	if ((psLot->eUse == LU_Yard) && ((eDistrict == CD_Industry) || (eDistrict == CD_LightIndustry)) && (iChance < 45))
 	{
@@ -614,7 +610,7 @@ void CGroundFittings::PutLyingThing(int32 x, int32 y)
 	size				ui;
 
 	psCell = mpcLayout->GetCell(x, y);
-	psLot = (psCell->uiLot != CITY_NONE) ? mpcLayout->GetLots()->Get(psCell->uiLot) : NULL;
+	psLot = mpcLayout->GetLotAt(x, y);
 	if ((psLot == NULL) ? ((psCell->uiMarks & LAYOUT_WATER) != 0) : (mpcOpen->IsOpen(x, y) && (mpcOpen->GetCell(x, y)->uiYard == YK_Water)))
 	{
 		return;
@@ -637,7 +633,7 @@ void CGroundFittings::PutLyingThing(int32 x, int32 y)
 		}
 		else if ((psLot->eUse == LU_Yard) || (psLot->eUse == LU_CarPark))
 		{
-			eDistrict = mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict;
+			eDistrict = mpcLayout->GetDistrictOf(psLot);
 			iChance -= ((eDistrict == CD_Industry) || (eDistrict == CD_LightIndustry)) ? psThing->uiWorks : psThing->uiYards;
 		}
 		if (iChance < 0)

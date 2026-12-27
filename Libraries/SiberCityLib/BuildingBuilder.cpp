@@ -166,7 +166,7 @@ void CBuildingBuilder::PlaceDoors(size uiLot)
 	for (i = 0; i < psBuilding->iUnits; i++)
 	{
 		sPlace = GetWallPlace(psLot, FindUnitDoor(uiLot, i));
-		iLowest = (GetLot(sPlace.x, sPlace.y) == psLot) ? Lesser(iLowest, GetDrop(sPlace.x, sPlace.y, psLot->eFront)) : iLowest;
+		iLowest = (mpcLayout->GetLotAt(sPlace.x, sPlace.y) == psLot) ? Lesser(iLowest, GetDrop(sPlace.x, sPlace.y, psLot->eFront)) : iLowest;
 	}
 	if (iLowest < -DOOR_STEP_HEIGHT)
 	{
@@ -206,7 +206,7 @@ int32 CBuildingBuilder::FindUnitDoor(size uiLot, int32 iUnit)
 	for (iAlong = 0; iAlong < GetFrontLength(psLot); iAlong++)
 	{
 		sPlace = GetWallPlace(psLot, iAlong);
-		if ((GetLot(sPlace.x, sPlace.y) == psLot) && (GetCell(sPlace.x, sPlace.y)->uiUnit == iUnit))
+		if ((mpcLayout->GetLotAt(sPlace.x, sPlace.y) == psLot) && (GetCell(sPlace.x, sPlace.y)->uiUnit == iUnit))
 		{
 			iCost = GetDoorCost(sPlace.x, sPlace.y, psLot->eFront) + Absolute(iAlong - iPlanned);
 			if (iCost < iBestCost)
@@ -234,7 +234,7 @@ SInt32Vec2 CBuildingBuilder::GetWallPlace(SLayoutLot* psLot, int32 iAlong)
 	sStep = GetSideStep(GetOppositeSide(psLot->eFront));
 	sPlace.x = (sStep.x == 0) ? psLot->cRect.GetLeft() + iAlong : ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight() - 1);
 	sPlace.y = (sStep.y == 0) ? psLot->cRect.GetTop() + iAlong : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom() - 1);
-	while ((GetLot(sPlace.x, sPlace.y) == psLot) && !IsBuilt(sPlace.x, sPlace.y, 0))
+	while ((mpcLayout->GetLotAt(sPlace.x, sPlace.y) == psLot) && !IsBuilt(sPlace.x, sPlace.y, 0))
 	{
 		sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
 	}
@@ -276,7 +276,7 @@ int32 CBuildingBuilder::FindBackDoor(size uiLot, ECitySide eSide)
 		{
 			continue;
 		}
-		psNext = GetLot(sPlace.x + sStep.x, sPlace.y + sStep.y);
+		psNext = mpcLayout->GetLotAt(sPlace.x + sStep.x, sPlace.y + sStep.y);
 		if ((mpcLayout->GetGround(sPlace.x + sStep.x, sPlace.y + sStep.y) == CG_Alley) || ((psNext != NULL) && (psNext->eUse == LU_Yard)))
 		{
 			iCost = GetDoorCost(sPlace.x, sPlace.y, eSide) + Absolute(iAlong - iLength / 2);
@@ -345,8 +345,8 @@ SInt32Vec2 CBuildingBuilder::GetOutside(int32 x, int32 y, ECitySide eSide)
 
 	sStep = GetSideStep(eSide);
 	sOutside.Init(x, y);
-	psLot = GetLot(x, y);
-	while (mpcLayout->IsInside(sOutside.x, sOutside.y) && (GetLot(sOutside.x, sOutside.y) == psLot))
+	psLot = mpcLayout->GetLotAt(x, y);
+	while (mpcLayout->IsInside(sOutside.x, sOutside.y) && (mpcLayout->GetLotAt(sOutside.x, sOutside.y) == psLot))
 	{
 		sOutside.Init(sOutside.x + sStep.x, sOutside.y + sStep.y);
 	}
@@ -455,7 +455,7 @@ int32 CBuildingBuilder::GetStepDown(SLotBuilding* psBuilding, int32 x, int32 y, 
 	}
 	sStep = GetSideStep(eSide);
 	sNext.Init(x + sStep.x * (iIn + 1), y + sStep.y * (iIn + 1));
-	if ((GetLot(sNext.x, sNext.y) != GetLot(x, y)) && (GetStoreys(sNext.x, sNext.y) > 0))
+	if ((mpcLayout->GetLotAt(sNext.x, sNext.y) != mpcLayout->GetLotAt(x, y)) && (GetStoreys(sNext.x, sNext.y) > 0))
 	{
 		return 0;
 	}
@@ -499,19 +499,6 @@ SLotBuilding* CBuildingBuilder::GetBuilding(size uiLot)
 //////////////////////////////////////////////////////////////////////////
 CCityRooms* CBuildingBuilder::GetRooms(void) { return mpcRooms; }
 size CBuildingBuilder::NumRoomsCutOff(void) const { return muiRoomsCutOff; }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-SLayoutLot* CBuildingBuilder::GetLot(int32 x, int32 y)
-{
-	SLayoutCell*	psCell;
-
-	psCell = mpcLayout->GetCell(x, y);
-	return ((psCell != NULL) && (psCell->uiLot != CITY_NONE)) ? mpcLayout->GetLots()->Get(psCell->uiLot) : NULL;
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -576,7 +563,7 @@ bool CBuildingBuilder::IsBuilt(int32 x, int32 y, int32 iStorey)
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingBuilder::IsSameUnit(int32 x, int32 y, int32 iOtherX, int32 iOtherY)
 {
-	return (GetLot(x, y) == GetLot(iOtherX, iOtherY)) && (GetCell(x, y)->uiUnit == GetCell(iOtherX, iOtherY)->uiUnit);
+	return (mpcLayout->GetLotAt(x, y) == mpcLayout->GetLotAt(iOtherX, iOtherY)) && (GetCell(x, y)->uiUnit == GetCell(iOtherX, iOtherY)->uiUnit);
 }
 
 
@@ -591,7 +578,7 @@ bool CBuildingBuilder::IsAtFront(int32 x, int32 y)
 	SLayoutLot*	psLot;
 	SInt32Vec2	sStep;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	if (psLot == NULL)
 	{
 		return false;
@@ -601,7 +588,7 @@ bool CBuildingBuilder::IsAtFront(int32 x, int32 y)
 	{
 		x += sStep.x;
 		y += sStep.y;
-		if (GetLot(x, y) != psLot)
+		if (mpcLayout->GetLotAt(x, y) != psLot)
 		{
 			return true;
 		}
@@ -632,12 +619,12 @@ bool CBuildingBuilder::IsPost(int32 x, int32 y)
 	{
 		return false;
 	}
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	iEdges = 0;
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
-		if ((GetLot(x + sStep.x, y + sStep.y) != psLot) || (GetStoreys(x + sStep.x, y + sStep.y) == 0))
+		if ((mpcLayout->GetLotAt(x + sStep.x, y + sStep.y) != psLot) || (GetStoreys(x + sStep.x, y + sStep.y) == 0))
 		{
 			iEdges |= 1 << iSide;
 		}
@@ -824,7 +811,7 @@ void CBuildingBuilder::PutLooseChair(int32 x, int32 y, int32 iLevel)
 	SInt32Vec3	sPlace;
 	int32		iChance;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	iChance = GetChance(x, y, CH_LooseChair + iLevel);
 	if ((iChance < 25) && (((y - psLot->cRect.GetTop()) & 1) != 0) && !IsNearCore(x, y) && ((gasLotPlans[psLot->eUse].auiIndoor[0] == IT_Desk) || (gasLotPlans[psLot->eUse].auiIndoor[1] == IT_Desk)))
 	{
@@ -943,7 +930,7 @@ bool CBuildingBuilder::GetFeatures(int32 x, int32 y, int32 iLevel, SBuildingFeat
 	int32	iStoreys;
 
 	memset(psDest, 0, sizeof(SBuildingFeatures));
-	if ((GetLot(x, y) == NULL) || (iLevel >= GetLevels(x, y)))
+	if ((mpcLayout->GetLotAt(x, y) == NULL) || (iLevel >= GetLevels(x, y)))
 	{
 		return false;
 	}
@@ -995,7 +982,7 @@ void CBuildingBuilder::GetStoreyFeatures(int32 x, int32 y, int32 iStorey, SBuild
 	int32		iAlong;
 	int32		iBack;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	psDest->uiPart = BP_Storey;
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
@@ -1168,7 +1155,7 @@ void CBuildingBuilder::GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDes
 	SInt32Vec2		sStep;
 	int32			iSide;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
@@ -1177,7 +1164,7 @@ void CBuildingBuilder::GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDes
 		{
 			continue;
 		}
-		if (((psNext->uiGround == CG_Alley) && mpcLayout->GetRoads()->Get(psNext->uiRoad)->bArcade) || ((GetLot(x + sStep.x, y + sStep.y) == psLot) && (masBuildings.Get(psNext->uiLot)->eKind == BK_MarketHall)))
+		if (((psNext->uiGround == CG_Alley) && mpcLayout->GetRoads()->Get(psNext->uiRoad)->bArcade) || ((mpcLayout->GetLotAt(x + sStep.x, y + sStep.y) == psLot) && (masBuildings.Get(psNext->uiLot)->eKind == BK_MarketHall)))
 		{
 			if (GetDrop(x, y, (ECitySide)iSide) < -DOOR_STEP_HEIGHT)
 			{
@@ -1187,7 +1174,7 @@ void CBuildingBuilder::GetBackOpening(int32 x, int32 y, SBuildingFeatures* psDes
 			psDest->uiSide = (uint8)iSide;
 			return;
 		}
-		if ((GetLot(x + sStep.x, y + sStep.y) != psLot) && (masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot)->aiBackDoors[iSide] == ((sStep.x == 0) ? x : y)))
+		if ((mpcLayout->GetLotAt(x + sStep.x, y + sStep.y) != psLot) && (masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot)->aiBackDoors[iSide] == ((sStep.x == 0) ? x : y)))
 		{
 			psDest->uiOpening = WO_Door;
 			psDest->uiSide = (uint8)iSide;
@@ -1247,7 +1234,7 @@ void CBuildingBuilder::GetWallLayout(int32 x, int32 y, SWallLayout* psDest)
 	int32				iUp;
 	int32				iChance;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	iAt = psLot->cRect.GetLeft() * 8 + GetCell(x, y)->uiUnit;
 	iUp = psLot->cRect.GetTop();
 	eShape = gasBuildingStyles[GetCell(x, y)->uiStyle].eWindow;
@@ -1312,7 +1299,7 @@ uint8 CBuildingBuilder::GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingF
 		return psFeatures->uiFront;
 	}
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	iColumn = (((uiSeen & (1 << CS_South)) != 0) ? x - psLot->cRect.GetLeft() : y - psLot->cRect.GetTop()) % sLayout.iBay;
 	uiPiece = (((iColumn - sLayout.iFirst) & 1) != 0) ? sLayout.uiOther : sLayout.uiWindow;
 	if ((iStorey == GetStoreys(x, y) - 1) && (iStorey >= 2) && (sLayout.uiTop != WF_Dark))
@@ -1356,7 +1343,7 @@ uint8 CBuildingBuilder::GetIndoorThing(int32 x, int32 y, int32 iStorey)
 	int32		iY;
 	int32		iChance;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	iX = x - psLot->cRect.GetLeft();
 	iY = y - psLot->cRect.GetTop();
 	if (((iY & 1) == 0) || IsNearCore(x, y))
@@ -1429,7 +1416,7 @@ ERoofThing CBuildingBuilder::GetPitchedRoof(int32 x, int32 y)
 	int32				iLeft;
 	int32				iTop;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	iLeft = psLot->cRect.GetLeft();
 	iTop = psLot->cRect.GetTop();
 	if ((GetUnit(x, y)->iStoreys > PITCHED_STOREYS) || (GetStoreys(x, y) != GetUnit(x, y)->iStoreys) || (GetChance(iLeft, iTop, CH_PitchedRoof) >= aaiChances[psLot->eUse][0]))
@@ -1462,7 +1449,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	int32			iAlong;
 	int32			iBack;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	psBuilding = masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot);
 	iStoreys = GetStoreys(x, y);
 	psDest->uiPart = BP_Roof;
@@ -1470,7 +1457,7 @@ void CBuildingBuilder::GetRoofFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
-		if ((GetLot(x + sStep.x, y + sStep.y) != psLot) || !IsSameUnit(x, y, x + sStep.x, y + sStep.y) || (GetStoreys(x + sStep.x, y + sStep.y) < iStoreys))
+		if ((mpcLayout->GetLotAt(x + sStep.x, y + sStep.y) != psLot) || !IsSameUnit(x, y, x + sStep.x, y + sStep.y) || (GetStoreys(x + sStep.x, y + sStep.y) < iStoreys))
 		{
 			psDest->uiWalls |= 1 << iSide;
 		}
@@ -1559,7 +1546,7 @@ void CBuildingBuilder::GetYardFeatures(int32 x, int32 y, SBuildingFeatures* psDe
 	SLayoutLot*		psLot;
 	int32			iChance;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	psPlan = &gasLotPlans[psLot->eUse];
 	iChance = GetChance(x, y, CH_YardThing);
 	psDest->uiPart = BP_Yard;
@@ -1623,13 +1610,13 @@ void CBuildingBuilder::GetSharedYardFeatures(int32 x, int32 y, SBuildingFeatures
 	ECityDistrict	eDistrict;
 	int32			iChance;
 
-	eDistrict = mpcLayout->GetBlocks()->Get(GetLot(x, y)->uiBlock)->eDistrict;
+	eDistrict = mpcLayout->GetDistrictOf(mpcLayout->GetLotAt(x, y));
 	iChance = GetChance(x, y, CH_SharedYardThing);
 	switch (eDistrict)
 	{
 	case CD_DenseHousing:
 	case CD_LightHousing:
-		psDest->uiYard = (GetChance(GetLot(x, y)->cRect.GetLeft(), GetLot(x, y)->cRect.GetTop(), CH_SharedYardSlab) < 50) ? YK_Slab : YK_Earth;
+		psDest->uiYard = (GetChance(mpcLayout->GetLotAt(x, y)->cRect.GetLeft(), mpcLayout->GetLotAt(x, y)->cRect.GetTop(), CH_SharedYardSlab) < 50) ? YK_Slab : YK_Earth;
 		psDest->uiThing = (iChance < 9) ? YT_Weeds : ((iChance < 11) ? YT_Bench : ((iChance < 12) ? YT_Rubbish : YT_None));
 		break;
 	case CD_LightIndustry:
@@ -1665,7 +1652,7 @@ void CBuildingBuilder::GetCarParkFeatures(int32 x, int32 y, SBuildingFeatures* p
 	int32		iKind;
 	bool		bCar;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	eBack = GetOppositeSide(psLot->eFront);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 	iDeep = !IsAlongX(psLot->eFront) ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
@@ -1710,7 +1697,7 @@ uint8 CBuildingBuilder::GetFences(int32 x, int32 y)
 	int32		iSide;
 	uint8		uiFences;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	if (!gasLotPlans[psLot->eUse].bFence)
 	{
 		return 0;
@@ -1719,7 +1706,7 @@ uint8 CBuildingBuilder::GetFences(int32 x, int32 y)
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
-		psNext = GetLot(x + sStep.x, y + sStep.y);
+		psNext = mpcLayout->GetLotAt(x + sStep.x, y + sStep.y);
 		if ((psNext == psLot) || (GetStoreys(x + sStep.x, y + sStep.y) > 0) || ((iSide == psLot->eFront) && IsWay(x, y)))
 		{
 			continue;
@@ -1768,7 +1755,7 @@ bool CBuildingBuilder::IsWay(int32 x, int32 y)
 	int32			iBack;
 	int32			iFromDoor;
 
-	psLot = GetLot(x, y);
+	psLot = mpcLayout->GetLotAt(x, y);
 	psBuilding = masBuildings.Get(mpcLayout->GetCell(x, y)->uiLot);
 	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 	if (!IsAtFront(x, y))
@@ -1782,7 +1769,7 @@ bool CBuildingBuilder::IsWay(int32 x, int32 y)
 	{
 		x += sStep.x;
 		y += sStep.y;
-		if (GetLot(x, y) != psLot)
+		if (mpcLayout->GetLotAt(x, y) != psLot)
 		{
 			return false;
 		}

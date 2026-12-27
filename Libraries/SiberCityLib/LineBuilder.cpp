@@ -116,22 +116,25 @@ void CLineBuilder::Build(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's a lot of the canal's, and whether that's at the docks.
+// Whether it's a lot of the canal's.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsCanalWater(CCityLayout* pcLayout, int32 x, int32 y, bool* pbDocks)
+bool IsCanalWater(CCityLayout* pcLayout, int32 x, int32 y)
 {
-	SLayoutCell*	psCell;
-	SLayoutLot*		psLot;
+	SLayoutLot*	psLot;
 
-	psCell = pcLayout->GetCell(x, y);
-	if ((psCell == NULL) || (psCell->uiLot == CITY_NONE))
-	{
-		return false;
-	}
-	psLot = pcLayout->GetLots()->Get(psCell->uiLot);
-	*pbDocks = pcLayout->GetBlocks()->Get(psLot->uiBlock)->bDocks;
-	return psLot->eUse == LU_Canal;
+	psLot = pcLayout->GetLotAt(x, y);
+	return (psLot != NULL) && (psLot->eUse == LU_Canal);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsDockWater(CCityLayout* pcLayout, int32 x, int32 y)
+{
+	return IsCanalWater(pcLayout, x, y) && pcLayout->GetBlocks()->Get(pcLayout->GetLotAt(x, y)->uiBlock)->bDocks;
 }
 
 
@@ -143,20 +146,14 @@ bool IsCanalWater(CCityLayout* pcLayout, int32 x, int32 y, bool* pbDocks)
 //////////////////////////////////////////////////////////////////////////
 bool IsMotorwayPier(CCityLayout* pcLayout, int32 x, int32 y)
 {
-	SLayoutCell*	psCell;
 	SLayoutLot*		psLot;
 	SLayoutLine*	psLine;
 	int32			iAcross;
 	int32			iAlong;
 	int32			iWidth;
 
-	psCell = pcLayout->GetCell(x, y);
-	if ((psCell == NULL) || (psCell->uiLot == CITY_NONE))
-	{
-		return false;
-	}
-	psLot = pcLayout->GetLots()->Get(psCell->uiLot);
-	if (psLot->eUse != LU_Undercroft)
+	psLot = pcLayout->GetLotAt(x, y);
+	if ((psLot == NULL) || (psLot->eUse != LU_Undercroft))
 	{
 		return false;
 	}
@@ -209,7 +206,6 @@ void CLineBuilder::BuildQuays(void)
 	int32		iLevel;
 	int32		iSide;
 	int32		iPost;
-	bool		bDocks;
 	bool		bEdge;
 
 	for (sCell.y = 0; sCell.y < mpcLayout->GetDepth(); sCell.y++)
@@ -225,7 +221,7 @@ void CLineBuilder::BuildQuays(void)
 			for (iSide = 0; iSide < CS_Max; iSide++)
 			{
 				sStep = GetSideStep((ECitySide)iSide);
-				if (!IsCanalWater(mpcLayout, sCell.x + sStep.x, sCell.y + sStep.y, &bDocks))
+				if (!IsCanalWater(mpcLayout, sCell.x + sStep.x, sCell.y + sStep.y))
 				{
 					continue;
 				}
@@ -234,7 +230,7 @@ void CLineBuilder::BuildQuays(void)
 					Read(sCell, iLevel);
 				}
 				bEdge = true;
-				if (bDocks)
+				if (IsDockWater(mpcLayout, sCell.x + sStep.x, sCell.y + sStep.y))
 				{
 					FillSide(&msPattern, (ECitySide)iSide, 0, PATTERN_SIZE, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_YellowRoadLine);
 					if ((sCell.x + sCell.y) % BOLLARD_EVERY == 0)
@@ -493,11 +489,10 @@ void CLineBuilder::BuildPier(SInt32Vec2 sCell, int32 iLevels)
 //////////////////////////////////////////////////////////////////////////
 bool CLineBuilder::IsSlipTop(SInt32Vec2 sCell)
 {
-	SLayoutCell*	psCell;
+	SLayoutLot*	psLot;
 
-	psCell = mpcLayout->GetCell(sCell.x, sCell.y);
-	return (psCell != NULL) && (psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Slip) &&
-		(mpcGrid->GetGroundHeight(sCell.x, sCell.y) == GROUND_LOWEST + gasLineKinds[LK_Motorway].iHeight);
+	psLot = mpcLayout->GetLotAt(sCell.x, sCell.y);
+	return (psLot != NULL) && (psLot->eUse == LU_Slip) && (mpcGrid->GetGroundHeight(sCell.x, sCell.y) == GROUND_LOWEST + gasLineKinds[LK_Motorway].iHeight);
 }
 
 

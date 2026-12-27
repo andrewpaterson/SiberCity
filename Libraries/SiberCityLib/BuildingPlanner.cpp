@@ -236,7 +236,7 @@ bool CBuildingPlanner::CanBe(EBuildingKind eKind)
 	}
 	if (eKind == BK_HouseRow)
 	{
-		eDistrict = mpcLayout->GetBlocks()->Get(mpsLot->uiBlock)->eDistrict;
+		eDistrict = mpcLayout->GetDistrictOf(mpsLot);
 		if ((eDistrict != CD_LightHousing) && ((eDistrict != CD_DenseHousing) || (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_HouseRow) >= HOUSE_ROW_CHANCE)))
 		{
 			return false;

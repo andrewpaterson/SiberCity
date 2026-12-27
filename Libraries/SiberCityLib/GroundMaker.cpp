@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/StdRandom.h"
 #include "GroundMaker.h"
+#include "LineBuilder.h"
 #include "LinePlanner.h"
 
 
@@ -630,26 +631,20 @@ void CGroundMaker::PlanLot(size uiLot)
 //////////////////////////////////////////////////////////////////////////
 void CGroundMaker::LevelYard(size uiLot)
 {
-	SLayoutLot*		psLot;
-	SLayoutLot*		psNext;
-	SLayoutCell*	psCell;
-	int32			x;
-	int32			y;
+	SLayoutLot*	psLot;
+	SLayoutLot*	psNext;
+	int32		x;
+	int32		y;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
 	for (y = psLot->cRect.GetTop() - 1; y <= psLot->cRect.GetBottom(); y++)
 	{
 		for (x = psLot->cRect.GetLeft() - 1; x <= psLot->cRect.GetRight(); x++)
 		{
-			psCell = mpcLayout->GetCell(x, y);
-			if ((psCell == NULL) || (psCell->uiLot == CITY_NONE))
+			psNext = mpcLayout->GetLotAt(x, y);
+			if ((psNext != NULL) && (psNext->eUse == LU_Yard) && (psNext->eFrontRoad != CG_Max))
 			{
-				continue;
-			}
-			psNext = mpcLayout->GetLots()->Get(psCell->uiLot);
-			if ((psNext->eUse == LU_Yard) && (psNext->eFrontRoad != CG_Max))
-			{
-				*mauiLots.Get(uiLot) = *mauiLots.Get(psCell->uiLot);
+				*mauiLots.Get(uiLot) = *mauiLots.Get(mpcLayout->GetCell(x, y)->uiLot);
 				return;
 			}
 		}
@@ -691,21 +686,21 @@ void CGroundMaker::Make(void)
 //////////////////////////////////////////////////////////////////////////
 void CGroundMaker::SetCell(int32 x, int32 y)
 {
-	SLayoutCell*	psCell;
-	uint8			auiCorners[4];
-	uint8			uiBase;
-	uint8			uiSlope;
-	int32			i;
+	SLayoutLot*	psLot;
+	uint8		auiCorners[4];
+	uint8		uiBase;
+	uint8		uiSlope;
+	int32		i;
 
-	psCell = mpcLayout->GetCell(x, y);
-	if ((psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Slip))
+	psLot = mpcLayout->GetLotAt(x, y);
+	if ((psLot != NULL) && (psLot->eUse == LU_Slip))
 	{
 		for (i = 0; i < 4; i++)
 		{
-			auiCorners[i] = (uint8)GetSlipHeight(mpcLayout->GetLots()->Get(psCell->uiLot), x + (((i == 1) || (i == 2)) ? 1 : 0), y + ((i >= 2) ? 1 : 0));
+			auiCorners[i] = (uint8)GetSlipHeight(psLot, x + (((i == 1) || (i == 2)) ? 1 : 0), y + ((i >= 2) ? 1 : 0));
 		}
 	}
-	else if (psCell->uiLot != CITY_NONE)
+	else if (psLot != NULL)
 	{
 		mpcGrid->SetGround(x, y, GetCellHeight(x, y), SLOPE_FLAT);
 		return;
@@ -762,7 +757,7 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 	SFinePattern	sPattern;
 	SCityColumn*	psColumn;
 	SCityColumn*	psNext;
-	SLayoutCell*	psCell;
+	SLayoutLot*		psLot;
 	SLayoutCell*	psNextCell;
 	SInt32Vec2		sStep;
 	ECliffKind		eKind;
@@ -772,8 +767,7 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 	int32			iDrop;
 	int32			i;
 
-	psCell = mpcLayout->GetCell(x, y);
-	if ((psCell->uiMarks & LAYOUT_WATER) != 0)
+	if ((mpcLayout->GetCell(x, y)->uiMarks & LAYOUT_WATER) != 0)
 	{
 		for (i = 0; i < 2; i++)
 		{
@@ -796,7 +790,7 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 		}
 
 		psNextCell = mpcLayout->GetCell(x + sStep.x, y + sStep.y);
-		bCanal = bCanal || ((psNextCell->uiMarks & LAYOUT_WATER) != 0) || ((psNextCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psNextCell->uiLot)->eUse == LU_Canal));
+		bCanal = bCanal || ((psNextCell->uiMarks & LAYOUT_WATER) != 0) || IsCanalWater(mpcLayout, x + sStep.x, y + sStep.y);
 
 		//Down to the water that's under a bridge.
 		if ((psNextCell->uiMarks & LAYOUT_WATER) != 0)
@@ -815,7 +809,8 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 		return;
 	}
 
-	eKind = ((psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->iStoreys == 0) && !IsLineUse(mpcLayout->GetLots()->Get(psCell->uiLot)->eUse)) ? CK_Rock : CK_Wall;
+	psLot = mpcLayout->GetLotAt(x, y);
+	eKind = ((psLot != NULL) && (psLot->iStoreys == 0) && !IsLineUse(psLot->eUse)) ? CK_Rock : CK_Wall;
 	eKind = bCanal ? CK_Canal : eKind;
 	iLevels = Lesser((iDrop - 1 + PATTERN_SIZE - 1) / PATTERN_SIZE, GROUND_LEVELS_MOST);
 	for (i = 0; i < iLevels; i++)

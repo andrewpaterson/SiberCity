@@ -49,6 +49,58 @@ void TestCityLayoutEmpty(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's at a game cell, on a road and on a lot, and where there's neither.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLayoutWhatsAt(void)
+{
+	CCityLayout			cLayout;
+	CInt32Rect			cRect;
+	SLayoutBlock*		psBlock;
+	SLayoutDistrict*	psDistrict;
+	uint16				uiLot;
+
+	cLayout.Init(40, 40);
+	cRect.Init(0, 10, 40, 16);
+	cLayout.AddRoad(CG_Street, true, &cRect);
+	cRect.Init(0, 16, 40, 40);
+	psBlock = cLayout.AddBlock(&cRect, LK_None, CITY_NONE);
+	AssertTrue(psBlock->bEdge);
+	AssertFalse(psBlock->bArterial);
+	AssertFalse(psBlock->bDocks);
+	AssertInt(CD_Max, psBlock->eDistrict);
+	AssertInt(CITY_NONE, psBlock->uiDistrict);
+	AssertInt(24, psBlock->cRect.GetHeight());
+	psBlock->eDistrict = CD_Industry;
+	psBlock->uiDistrict = 0;
+	psDistrict = cLayout.GetDistricts()->Add();
+	psDistrict->eKind = CD_Industry;
+	cRect.Init(4, 16, 12, 24);
+	uiLot = cLayout.AddLot(&cRect, 0);
+	cLayout.SetDistricts();
+
+	AssertPointer(cLayout.GetLots()->Get(uiLot), cLayout.GetLotAt(4, 16));
+	AssertPointer(cLayout.GetLots()->Get(uiLot), cLayout.GetLotAt(11, 23));
+	AssertNull(cLayout.GetLotAt(12, 23));
+	AssertNull(cLayout.GetLotAt(4, 15));
+	AssertNull(cLayout.GetLotAt(4, 40));
+	AssertPointer(cLayout.GetRoads()->Get(0), cLayout.GetRoadAt(4, 15));
+	AssertNull(cLayout.GetRoadAt(4, 16));
+	AssertNull(cLayout.GetRoadAt(-1, 15));
+	AssertInt(CD_Industry, cLayout.GetDistrictAt(30, 30, CD_LightHousing));
+	AssertInt(CD_LightHousing, cLayout.GetDistrictAt(4, 12, CD_LightHousing));
+	AssertInt(CD_LightHousing, cLayout.GetDistrictAt(40, 30, CD_LightHousing));
+	AssertInt(CD_Industry, cLayout.GetDistrictOf(cLayout.GetLotAt(4, 16)));
+
+	cRect.Init(10, 20, 20, 30);
+	AssertFalse(cLayout.AddBlock(&cRect, LK_Canal, 1)->bEdge);
+	AssertInt(1, cLayout.GetBlocks()->Get(1)->uiLine);
+	cLayout.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // An arterial along x with a street meeting it from the south.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -280,6 +332,7 @@ void TestCityLayout(void)
 
 	TestCitySides();
 	TestCityLayoutEmpty();
+	TestCityLayoutWhatsAt();
 	TestCityLayoutTJunction();
 	TestCityLayoutCrossroads();
 	TestCityLayoutAlley();

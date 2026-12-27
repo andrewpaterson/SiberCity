@@ -70,7 +70,8 @@ protected:
 };
 
 
-bool	IsCanalWater(CCityLayout* pcLayout, int32 x, int32 y, bool* pbDocks);
+bool	IsCanalWater(CCityLayout* pcLayout, int32 x, int32 y);
+bool	IsDockWater(CCityLayout* pcLayout, int32 x, int32 y);	//Of the canal's basin.
 bool	IsMotorwayPier(CCityLayout* pcLayout, int32 x, int32 y);
 bool	IsStationStairs(CCityLayout* pcLayout, int32 x, int32 y);
 

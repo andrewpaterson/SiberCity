@@ -200,6 +200,10 @@ public:
 	bool					IsInside(int32 x, int32 y) const;
 	SLayoutCell*			GetCell(int32 x, int32 y);
 	ECityGround				GetGround(int32 x, int32 y);
+	SLayoutLot*				GetLotAt(int32 x, int32 y);				//NULL outside the city and on a road.
+	SLayoutRoad*			GetRoadAt(int32 x, int32 y);			//NULL outside it and on a lot.
+	ECityDistrict			GetDistrictAt(int32 x, int32 y, ECityDistrict eNone);
+	ECityDistrict			GetDistrictOf(const SLayoutLot* psLot);	//Its block's.
 
 	CArrayLayoutRoad*		GetRoads(void);
 	CArrayLayoutBlock*		GetBlocks(void);

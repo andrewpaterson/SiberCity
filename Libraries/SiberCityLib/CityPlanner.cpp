@@ -737,7 +737,6 @@ int32 CCityPlanner::FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefo
 //////////////////////////////////////////////////////////////////////////
 int32 CCityPlanner::GetClearance(int32 x, int32 y, int32 iStepX, int32 iStepY)
 {
-	SLayoutCell*	psCell;
 	SLayoutRoad*	psRoad;
 	int32			iWidth;
 	int32			iRoad;
@@ -745,24 +744,23 @@ int32 CCityPlanner::GetClearance(int32 x, int32 y, int32 iStepX, int32 iStepY)
 	int32			iPlace;
 	int32			iClear;
 
-	psCell = mpcLayout->GetCell(x, y);
-	if ((psCell == NULL) || (psCell->uiRoad == CITY_NONE))
+	psRoad = mpcLayout->GetRoadAt(x, y);
+	if (psRoad == NULL)
 	{
 		return PLANNER_CLEAR_CELLS;
 	}
 
 	//The row of cells on the road's other side.
-	iWidth = gasRoadKinds[mpcLayout->GetRoads()->Get(psCell->uiRoad)->eKind].iWidth;
+	iWidth = gasRoadKinds[psRoad->eKind].iWidth;
 	x += iStepX * iWidth;
 	y += iStepY * iWidth;
 	iRoad = gasRoadKinds[CG_Street].iWidth;
 	iClear = PLANNER_CLEAR_CELLS;
 	for (i = -PLANNER_CLEAR_CELLS; i < iRoad + PLANNER_CLEAR_CELLS; i++)
 	{
-		psCell = (iStepX != 0) ? mpcLayout->GetCell(x, y + i) : mpcLayout->GetCell(x + i, y);
-		if ((psCell != NULL) && (psCell->uiRoad != CITY_NONE))
+		psRoad = (iStepX != 0) ? mpcLayout->GetRoadAt(x, y + i) : mpcLayout->GetRoadAt(x + i, y);
+		if (psRoad != NULL)
 		{
-			psRoad = mpcLayout->GetRoads()->Get(psCell->uiRoad);
 			iPlace = (iStepX != 0) ? psRoad->cRect.GetTop() : psRoad->cRect.GetLeft();
 			if ((psRoad->eKind != CG_Street) || (iPlace != ((iStepX != 0) ? y : x)))
 			{
@@ -791,7 +789,7 @@ void CCityPlanner::AddBlock(CInt32Rect* pcRect)
 //////////////////////////////////////////////////////////////////////////
 bool CCityPlanner::RoadRunsBeside(CInt32Rect* pcRect, ECityGround eKind)
 {
-	SLayoutCell*	psCell;
+	SLayoutRoad*	psRoad;
 	SInt32Vec2		sStep;
 	int32			iSide;
 	int32			x;
@@ -802,8 +800,8 @@ bool CCityPlanner::RoadRunsBeside(CInt32Rect* pcRect, ECityGround eKind)
 		sStep = GetSideStep((ECitySide)iSide);
 		x = (sStep.x > 0) ? pcRect->GetRight() : (pcRect->GetLeft() + sStep.x);
 		y = (sStep.y > 0) ? pcRect->GetBottom() : (pcRect->GetTop() + sStep.y);
-		psCell = mpcLayout->GetCell(x, y);
-		if ((psCell != NULL) && (psCell->uiRoad != CITY_NONE) && (mpcLayout->GetRoads()->Get(psCell->uiRoad)->eKind == eKind))
+		psRoad = mpcLayout->GetRoadAt(x, y);
+		if ((psRoad != NULL) && (psRoad->eKind == eKind))
 		{
 			return true;
 		}
@@ -1240,7 +1238,7 @@ void CCityPlanner::AddMissingUses(void)
 		for (ui = 0; (ui < pasLots->NumElements()) && (aiCount[iUse] < gasLotUseKinds[iUse].iAtLeast); ui++)
 		{
 			psLot = pasLots->Get(ui);
-			if ((mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict == iDistrict) && (gasLotUseKinds[psLot->eUse].iAtLeast == 0) && (psLot->eUse < LU_Yard))
+			if ((mpcLayout->GetDistrictOf(psLot) == iDistrict) && (gasLotUseKinds[psLot->eUse].iAtLeast == 0) && (psLot->eUse < LU_Yard))
 			{
 				auiLots.Add(&ui);
 			}

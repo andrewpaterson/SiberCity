@@ -105,7 +105,6 @@ void TestOutdoorThings(CCityMaker* pcMaker)
 	int32		x;
 	int32		y;
 	int32		i;
-	bool		bDocks;
 	bool		bWater;
 	bool		bFloats;
 
@@ -116,7 +115,7 @@ void TestOutdoorThings(CCityMaker* pcMaker)
 	{
 		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
 		{
-			bWater = IsCanalWater(&pcMaker->mcLayout, x, y, &bDocks);
+			bWater = IsCanalWater(&pcMaker->mcLayout, x, y);
 			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
 				aiProps[psProp->uiProp]++;

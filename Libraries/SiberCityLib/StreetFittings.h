@@ -81,7 +81,6 @@ protected:
 	bool			IsEmpty(int32 x, int32 y);
 	bool			IsFaceSeen(ECitySide eBack);
 	bool			IsPlainWall(int32 x, int32 y, ECitySide eSide);
-	ECityDistrict	GetDistrict(int32 x, int32 y);
 };
 
 

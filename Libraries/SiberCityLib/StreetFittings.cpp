@@ -341,24 +341,6 @@ bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The district of a lot, light housing if it's no lot.
-//
-//////////////////////////////////////////////////////////////////////////
-ECityDistrict CStreetFittings::GetDistrict(int32 x, int32 y)
-{
-	SLayoutCell*	psCell;
-
-	psCell = mpcLayout->GetCell(x, y);
-	if ((psCell == NULL) || (psCell->uiDistrict == CITY_NONE))
-	{
-		return CD_LightHousing;
-	}
-	return mpcLayout->GetDistricts()->Get(psCell->uiDistrict)->eKind;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // By a kerb, or on a wide pavement by the wall at the back of it.  What
 // doesn't fit where it's tried is given up for another.
 //
@@ -391,7 +373,7 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 
 	sStep = GetSideStep(GetOppositeSide(eKerb));
 	for (iInland = 0; mpcLayout->GetGround(x + (iInland + 1) * sStep.x, y + (iInland + 1) * sStep.y) == CG_Pavement; iInland++);
-	eDistrict = GetDistrict(x + (iInland + 1) * sStep.x, y + (iInland + 1) * sStep.y);
+	eDistrict = mpcLayout->GetDistrictAt(x + (iInland + 1) * sStep.x, y + (iInland + 1) * sStep.y, CD_LightHousing);
 	if (GetChance(x, y, CH_Pavement) >= gaiPavementChances[eDistrict])
 	{
 		return;
@@ -537,7 +519,7 @@ void CStreetFittings::FitAlley(int32 x, int32 y)
 	{
 		return;
 	}
-	eDistrict = GetDistrict(x + sStep.x, y + sStep.y);
+	eDistrict = mpcLayout->GetDistrictAt(x + sStep.x, y + sStep.y, CD_LightHousing);
 	if ((GetChance(x, y, CH_Alley) >= gaiAlleyChances[eDistrict]) || !IsFree(x, y) || !IsFree(x - sStep.x, y - sStep.y) ||
 		!IsFree(x - sStep.x + sStep.y, y - sStep.y + sStep.x) || !IsFree(x - sStep.x - sStep.y, y - sStep.y - sStep.x) || !IsPlainWall(x + sStep.x, y + sStep.y, GetOppositeSide(eWall)))
 	{
@@ -576,7 +558,7 @@ void CStreetFittings::StringWires(size uiRoad)
 
 	//The lots beside the middle of it say what kind of street it is.
 	sPlace = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iLength / 2, iAcross);
-	if (GetChance((int32)uiRoad, 0, CH_Wires) >= gaiWireChances[GetDistrict(sPlace.x - GetSideStep(eKerb).x, sPlace.y - GetSideStep(eKerb).y)])
+	if (GetChance((int32)uiRoad, 0, CH_Wires) >= gaiWireChances[mpcLayout->GetDistrictAt(sPlace.x - GetSideStep(eKerb).x, sPlace.y - GetSideStep(eKerb).y, CD_LightHousing)])
 	{
 		return;
 	}

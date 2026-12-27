@@ -212,9 +212,8 @@ bool CLineFittings::Moor(SInt32Vec2 sCell, ECitySide eBow, int32 iHolds, uint16 
 bool CLineFittings::IsOpenWater(int32 x, int32 y)
 {
 	SCityProp*	psProp;
-	bool		bDocks;
 
-	return IsCanalWater(mpcLayout, x, y, &bDocks) && (mpcGrid->GetProps(x, y, &psProp) == 0);
+	return IsCanalWater(mpcLayout, x, y) && (mpcGrid->GetProps(x, y, &psProp) == 0);
 }
 
 
@@ -293,7 +292,6 @@ void CLineFittings::PutBoats(SLayoutLot* psLot)
 void CLineFittings::PutQuayThings(void)
 {
 	SInt32Vec2	sStep;
-	bool		bDocks;
 	int32		iSide;
 	int32		x;
 	int32		y;
@@ -305,9 +303,9 @@ void CLineFittings::PutQuayThings(void)
 			for (iSide = 0; (iSide < CS_Max) && (mpcLayout->GetGround(x, y) == CG_Alley); iSide++)
 			{
 				sStep = GetSideStep((ECitySide)iSide);
-				if ((((sStep.x == 0) ? x : y) % QUAY_EVERY == 0) && IsCanalWater(mpcLayout, x + sStep.x, y + sStep.y, &bDocks))
+				if ((((sStep.x == 0) ? x : y) % QUAY_EVERY == 0) && IsCanalWater(mpcLayout, x + sStep.x, y + sStep.y))
 				{
-					PutQuayThing(x, y, (ECitySide)iSide, bDocks);
+					PutQuayThing(x, y, (ECitySide)iSide, IsDockWater(mpcLayout, x + sStep.x, y + sStep.y));
 				}
 			}
 		}
@@ -342,7 +340,6 @@ void CLineFittings::PutQuayThing(int32 x, int32 y, ECitySide eSide, bool bDocks)
 void CLineFittings::PutCranes(void)
 {
 	SInt32Vec2	sStep;
-	bool		bDocks;
 	int32		iSide;
 	int32		iAlong;
 	int32		x;
@@ -356,14 +353,14 @@ void CLineFittings::PutCranes(void)
 			{
 				sStep = GetSideStep((ECitySide)iSide);
 				iAlong = (sStep.x == 0) ? x : y;
-				if ((iAlong % CRANE_EVERY != 0) || !IsCanalWater(mpcLayout, x + sStep.x, y + sStep.y, &bDocks) || !bDocks)
+				if ((iAlong % CRANE_EVERY != 0) || !IsDockWater(mpcLayout, x + sStep.x, y + sStep.y))
 				{
 					continue;
 				}
 
 				//Modelled with its jib to the east, on two game cells each way and with the jib over a third.
 				if ((mpcLayout->GetGround(x + sStep.x * -1, y + sStep.y * -1) == CG_Alley) && (mpcLayout->GetGround(x + Absolute(sStep.y), y + Absolute(sStep.x)) == CG_Alley) &&
-					IsCanalWater(mpcLayout, x + sStep.x + Absolute(sStep.y), y + sStep.y + Absolute(sStep.x), &bDocks))
+					IsCanalWater(mpcLayout, x + sStep.x + Absolute(sStep.y), y + sStep.y + Absolute(sStep.x)))
 				{
 					mcPlacer.PutThing(x - Absolute(sStep.x), y - Absolute(sStep.y), mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, PR_DockCrane, (uint8)GetSideBefore(iSide));
 				}

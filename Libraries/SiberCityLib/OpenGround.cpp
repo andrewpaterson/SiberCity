@@ -146,14 +146,10 @@ void COpenGround::Plan(void)
 //////////////////////////////////////////////////////////////////////////
 bool COpenGround::IsOpen(int32 x, int32 y)
 {
-	uint16	uiLot;
+	SLayoutLot*	psLot;
 
-	if (!mpcLayout->IsInside(x, y))
-	{
-		return false;
-	}
-	uiLot = mpcLayout->GetCell(x, y)->uiLot;
-	return (uiLot != CITY_NONE) && !IsLineUse(mpcLayout->GetLots()->Get(uiLot)->eUse) && (mpcBuildings->GetStoreys(x, y) == 0);
+	psLot = mpcLayout->GetLotAt(x, y);
+	return (psLot != NULL) && !IsLineUse(psLot->eUse) && (mpcBuildings->GetStoreys(x, y) == 0);
 }
 
 
@@ -163,16 +159,16 @@ bool COpenGround::IsOpen(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 bool COpenGround::HasWaterNear(int32 x, int32 y)
 {
-	uint16	uiLot;
-	int32	iX;
-	int32	iY;
+	SLayoutLot*	psLot;
+	int32		iX;
+	int32		iY;
 
 	for (iY = y - WATER_NEAR; iY <= y + WATER_NEAR; iY += 2)
 	{
 		for (iX = x - WATER_NEAR; iX <= x + WATER_NEAR; iX += 2)
 		{
-			uiLot = mpcLayout->IsInside(iX, iY) ? mpcLayout->GetCell(iX, iY)->uiLot : (uint16)CITY_NONE;
-			if ((uiLot != CITY_NONE) && ((mpcLayout->GetLots()->Get(uiLot)->eUse == LU_Canal) || (GetCell(iX, iY)->uiYard == YK_Water)))
+			psLot = mpcLayout->GetLotAt(iX, iY);
+			if ((psLot != NULL) && ((psLot->eUse == LU_Canal) || (GetCell(iX, iY)->uiYard == YK_Water)))
 			{
 				return true;
 			}
@@ -190,16 +186,16 @@ bool COpenGround::HasWaterNear(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 int32 COpenGround::GetAir(int32 x, int32 y)
 {
+	SLayoutLot*	psLot;
 	SInt32Vec2	sCell;
-	uint16		uiLot;
 	int32		iAir;
 
 	sCell.Init(x, y);
-	uiLot = mpcLayout->GetCell(x, y)->uiLot;
+	psLot = mpcLayout->GetLotAt(x, y);
 	iAir = AIR_CLEAN - mpcLayers->Get(CITY_LAYER_POLLUTION, sCell) * 3 / 5;
 	iAir += (mpcLayers->Get(CITY_LAYER_LAND_VALUE, sCell) - 110) / 6;
 	iAir += HasWaterNear(x, y) ? AIR_WATER : 0;
-	iAir -= ((uiLot == CITY_NONE) || (mpcLayout->GetLots()->Get(uiLot)->eUse == LU_Yard)) ? AIR_PAVED : 0;
+	iAir -= ((psLot == NULL) || (psLot->eUse == LU_Yard)) ? AIR_PAVED : 0;
 	return Greater(iAir, 0);
 }
 
@@ -284,6 +280,7 @@ bool COpenGround::CanBank(int32 x, int32 y)
 void COpenGround::PlanBank(int32 x, int32 y)
 {
 	SLayoutCell*	psNext;
+	SLayoutLot*		psNextLot;
 	SInt32Vec2		sNext;
 	SInt32Vec2		sStep;
 	uint16			uiLot;
@@ -315,7 +312,8 @@ void COpenGround::PlanBank(int32 x, int32 y)
 			continue;
 		}
 		psNext = mpcLayout->GetCell(sNext.x, sNext.y);
-		if ((psNext->uiLot == uiLot) || ((psNext->uiMarks & LAYOUT_WATER) != 0) || ((psNext->uiLot != CITY_NONE) && IsLineUse(mpcLayout->GetLots()->Get(psNext->uiLot)->eUse)))
+		psNextLot = mpcLayout->GetLotAt(sNext.x, sNext.y);
+		if ((psNext->uiLot == uiLot) || ((psNext->uiMarks & LAYOUT_WATER) != 0) || ((psNextLot != NULL) && IsLineUse(psNextLot->eUse)))
 		{
 			continue;
 		}
@@ -657,7 +655,7 @@ void COpenGround::PlanGrass(int32 x, int32 y)
 	{
 		return;
 	}
-	psLot = mpcLayout->GetLots()->Get(mpcLayout->GetCell(x, y)->uiLot);
+	psLot = mpcLayout->GetLotAt(x, y);
 	if (gasLotPlans[psLot->eUse].eYard == YK_Grass)
 	{
 		psCell->uiYard = auiYards[GetHealthIn(GetAir(x, y) + GetChance(x / 3, y / 3, CH_GrassAir) * AIR_LUCK / 100 - AIR_LUCK / 2)];

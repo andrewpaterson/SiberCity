@@ -124,8 +124,6 @@ protected:
 	uint8			GetIndoorThing(int32 x, int32 y, int32 iStorey);
 	void			GetWallLayout(int32 x, int32 y, SWallLayout* psDest);
 	uint8			GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psFeatures);
-
-	SLayoutLot*		GetLot(int32 x, int32 y);
 	SBuiltCell*		GetCell(int32 x, int32 y);
 	bool			IsSameUnit(int32 x, int32 y, int32 iOtherX, int32 iOtherY);
 	bool			IsAtFront(int32 x, int32 y);

@@ -323,8 +323,8 @@ bool CStreetBuilder::IsParking(int32 x, int32 y, ECitySide eKerb)
 
 uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 {
+	SLayoutLot*	psLot;
 	SInt32Vec2	sStep;
-	size		uiLot;
 	uint8		uiKind;
 	int32		i;
 
@@ -335,10 +335,10 @@ uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 		{
 			return VK_Max;
 		}
-		uiLot = mpcLayout->GetCell(x + i * sStep.x, y + i * sStep.y)->uiLot;
-		if (uiLot != CITY_NONE)
+		psLot = mpcLayout->GetLotAt(x + i * sStep.x, y + i * sStep.y);
+		if (psLot != NULL)
 		{
-			uiKind = GetServiceVehicle(mpcLayout->GetLots()->Get(uiLot)->eUse);
+			uiKind = GetServiceVehicle(psLot->eUse);
 			return ((uiKind == VK_Police) || (uiKind == VK_Ambulance)) && (GetChance(x, y, CH_ParkedService) < SERVICE_CHANCE) ? uiKind : (uint8)VK_Max;
 		}
 	}
@@ -623,18 +623,12 @@ bool CStreetBuilder::IsAlleyBehind(int32 x, int32 y, ECitySide eKerb)
 //////////////////////////////////////////////////////////////////////////
 ECityDistrict CStreetBuilder::GetDistrictBehind(int32 x, int32 y, ECitySide eKerb)
 {
-	SLayoutCell*	psCell;
-	SInt32Vec2		sStep;
-	int32			i;
+	SInt32Vec2	sStep;
+	int32		i;
 
 	sStep = GetSideStep(eKerb);
 	for (i = 1; mpcLayout->GetGround(x - i * sStep.x, y - i * sStep.y) == CG_Pavement; i++);
-	psCell = mpcLayout->GetCell(x - i * sStep.x, y - i * sStep.y);
-	if ((psCell == NULL) || (psCell->uiDistrict == CITY_NONE))
-	{
-		return CD_LightHousing;
-	}
-	return mpcLayout->GetDistricts()->Get(psCell->uiDistrict)->eKind;
+	return mpcLayout->GetDistrictAt(x - i * sStep.x, y - i * sStep.y, CD_LightHousing);
 }
 
 

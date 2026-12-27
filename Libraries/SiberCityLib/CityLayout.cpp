@@ -237,6 +237,56 @@ ECityGround CCityLayout::GetGround(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+SLayoutLot* CCityLayout::GetLotAt(int32 x, int32 y)
+{
+	SLayoutCell*	psCell;
+
+	psCell = GetCell(x, y);
+	return ((psCell != NULL) && (psCell->uiLot != CITY_NONE)) ? masLots.Get(psCell->uiLot) : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SLayoutRoad* CCityLayout::GetRoadAt(int32 x, int32 y)
+{
+	SLayoutCell*	psCell;
+
+	psCell = GetCell(x, y);
+	return ((psCell != NULL) && (psCell->uiRoad != CITY_NONE)) ? masRoads.Get(psCell->uiRoad) : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// eNone outside the city, and on a road between districts.
+//
+//////////////////////////////////////////////////////////////////////////
+ECityDistrict CCityLayout::GetDistrictAt(int32 x, int32 y, ECityDistrict eNone)
+{
+	SLayoutCell*	psCell;
+
+	psCell = GetCell(x, y);
+	return ((psCell != NULL) && (psCell->uiDistrict != CITY_NONE)) ? masDistricts.Get(psCell->uiDistrict)->eKind : eNone;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+ECityDistrict CCityLayout::GetDistrictOf(const SLayoutLot* psLot)
+{
+	return masBlocks.Get(psLot->uiBlock)->eDistrict;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Adds a road that fills pcRect, which ends at the edges of roads added
 // before it (or crosses them), and marks its cells.  Returns its index.
 //
@@ -468,7 +518,7 @@ SLayoutBlock* CCityLayout::AddBlock(const CInt32Rect* pcRect, ELineKind eLine, u
 uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
 {
 	SLayoutLot*		psLot;
-	SLayoutCell*	psCell;
+	SLayoutRoad*	psRoad;
 	ECityGround		eRoad;
 	uint16			uiLot;
 	int32			iSide;
@@ -502,8 +552,8 @@ uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
 		}
 		iLength = !IsAlongX(iSide) ? pcRect->GetWidth() : pcRect->GetHeight();
 
-		psCell = GetCell(x, y);
-		eRoad = ((psCell != NULL) && (psCell->uiRoad != CITY_NONE)) ? masRoads.Get(psCell->uiRoad)->eKind : CG_Max;
+		psRoad = GetRoadAt(x, y);
+		eRoad = (psRoad != NULL) ? psRoad->eKind : CG_Max;
 		if ((eRoad < psLot->eFrontRoad) || ((eRoad == psLot->eFrontRoad) && (eRoad != CG_Max) && (iLength > iLongest)))
 		{
 			psLot->eFront = (ECitySide)iSide;
@@ -586,17 +636,17 @@ void CCityLayout::SetDistricts(void)
 //////////////////////////////////////////////////////////////////////////
 bool CCityLayout::IsSeen(int32 x, int32 y)
 {
-	SLayoutCell*	psCell;
-	int32			i;
+	SLayoutLot*	psLot;
+	int32		i;
 
 	for (i = 1;; i++)
 	{
-		psCell = GetCell(x + i, y + i);
-		if (psCell == NULL)
+		if (!IsInside(x + i, y + i))
 		{
 			return true;
 		}
-		if ((psCell->uiLot != CITY_NONE) && (masLots.Get(psCell->uiLot)->iStoreys * LAYOUT_STOREY_HIDES > i * 10))
+		psLot = GetLotAt(x + i, y + i);
+		if ((psLot != NULL) && (psLot->iStoreys * LAYOUT_STOREY_HIDES > i * 10))
 		{
 			return false;
 		}
@@ -611,11 +661,11 @@ bool CCityLayout::IsSeen(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 int32 CCityLayout::GetSeenPercent(void)
 {
-	SLayoutCell*	psCell;
-	int32			iCells;
-	int32			iSeen;
-	int32			x;
-	int32			y;
+	SLayoutLot*	psLot;
+	int32		iCells;
+	int32		iSeen;
+	int32		x;
+	int32		y;
 
 	iCells = 0;
 	iSeen = 0;
@@ -623,8 +673,8 @@ int32 CCityLayout::GetSeenPercent(void)
 	{
 		for (x = 0; x < msSize.x; x++)
 		{
-			psCell = GetCell(x, y);
-			if ((psCell->uiLot == CITY_NONE) || (masLots.Get(psCell->uiLot)->eUse == LU_Yard))
+			psLot = GetLotAt(x, y);
+			if ((psLot == NULL) || (psLot->eUse == LU_Yard))
 			{
 				iCells++;
 				iSeen += IsSeen(x, y) ? 1 : 0;
