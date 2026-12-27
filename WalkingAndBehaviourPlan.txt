@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 4
-Next: step 5, walking together
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 5
+Next: step 6, small habits while waiting
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -171,6 +171,21 @@ file where it's narrow, and wait for each other if they're parted. Others go rou
 Done when: couples, and children with a grown-up, get where they're going side by side, nobody's left behind, and
 trips take no longer than the slower one's own.
 
+Built 2026-12-27:
+- Those who live together or like each other, and are out of doors on their way to the same place, walk there side by
+  side at the slower one's pace (CCityBehaviour::PassTogether).  A grown-up leads a child.  Where it's narrow the second
+  walks behind.  The one ahead waits for the other for up to 10 seconds of a trip, if they're within 6 squares.
+- They begin once they're clear of the door that they came by, and part when they go indoors.  Two abreast in lobbies
+  and at street doors held everybody up behind them.  Whoever's late or running goes by themselves.
+- A young child doesn't hold a hand yet: no pose for it is painted.  Joined hands can be drawn over the poses, which
+  comes with step 6, as the cigarette's glow does.
+- Nobody walks two abreast with a third: a family of three goes as a pair and one by themselves.
+Measured in a small city of 2,000: 96 pairs in two and a half hours from 7:00, 21 of them a child with somebody older,
+side by side 95% of the time, and nobody left behind.  From 6:00 to 10:30 people are at work or school up to 2 points
+less of the time in three cities (56.1% from 56.6%, 61.1% from 63.1%, 54.6% from 54.8%), and in the afternoon as much as
+before.  The streets are about as crowded.
+TestCityTogether checks it.
+
 Step 6: small habits while waiting
 ----------------------------------
 People who stand and wait do small things (you, 2026-12-26): lean on a wall, light a cigarette, shift their feet, look
@@ -198,7 +213,8 @@ the whole time, and turns to a random side every 11 seconds or so. The rest is m
    turning goes.
 7. Never two alike. Which habit and when comes from who they are and the time, so neighbours aren't in step. Nothing's
    remembered or saved, it costs next to nothing, and it's the same if you look away and back.
-8. A lit cigarette isn't painted. A smoker's just a hand to the mouth now. A small glowing dot and a wisp of smoke,
+8. Joined hands of a young child and whoever they walk beside, drawn over the poses (from step 5).
+9. A lit cigarette isn't painted. A smoker's just a hand to the mouth now. A small glowing dot and a wisp of smoke,
    drawn over the pose, would do for everybody.
 
 Done when: at a queue, a stop and a lift nobody stands more than 25 seconds without moving, no three side by side do

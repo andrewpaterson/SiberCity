@@ -81,6 +81,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	mcWalkers.Init();
 	mcStanding.Init();
 	mcSeatSteps.Init();
+	masCompany.Init();
 	muiTicks = 0;
 	masMoods.Init();
 	masQuarrels.Init();
@@ -121,6 +122,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityWalkers, mcWalkers);
 	U_Unknown(CStandingPlaces, mcStanding);
 	U_Unknown(CSeatSteps, mcSeatSteps);
+	U_Unknown(CArrayTemplate<SCompany>, masCompany);
 	U_UInt32(muiTicks);
 	U_Unknown(CArrayTemplate<SCityMood>, masMoods);
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masQuarrels);
@@ -159,6 +161,7 @@ void CCityBehaviour::Free(void)
 	mcLayers.Kill();
 	masQuarrels.Kill();
 	masMoods.Kill();
+	masCompany.Kill();
 	mcSeatSteps.Kill();
 	mcStanding.Kill();
 	mcWalkers.Kill();
@@ -193,6 +196,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	mcWalkers.Init();
 	mcStanding.Init();
 	mcSeatSteps.Init();
+	masCompany.Init();
 	muiTicks = 0;
 	masMoods.Init();
 	masQuarrels.Init();
@@ -237,7 +241,8 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetParts(const SCityParts* psParts)
 {
-	uint16	uiWho;
+	SCompany	sCompany;
+	uint16		uiWho;
 
 	msParts = *psParts;
 	mcLayers.Make(msParts.pcCity);
@@ -247,12 +252,18 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
 	mcSeatSteps.Make(NumWhos());
+	sCompany.sGoal.Init(0, 0);
+	sCompany.uiLed = 0;
+	sCompany.uiWaits = 0;
+	sCompany.uiWaited = 0;
+	masCompany.ReInit();
 	masQuarrels.ReInit();
 	masMoods.ReInit();
 	masMoods.GrowToAtLeastNumElements(NumWhos());
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		GetMood(uiWho)->Init();
+		masCompany.Add(&sCompany);
 	}
 }
 
@@ -2406,7 +2417,7 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psWalker = mcWalkers.Get(uiWho);
 	if (mcWalkers.IsSeen(uiWho))
 	{
-		if ((psDest->eCarried != TH_None) || mcWalkers.IsBeside(uiWho))
+		if ((psDest->eCarried != TH_None) || (mcWalkers.IsBeside(uiWho) && IsArrestTask(mpSteps->Get(uiWho)->sWant.uiTask)))
 		{
 			uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 		}

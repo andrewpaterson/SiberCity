@@ -1,0 +1,179 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "TestLib/Assert.h"
+
+
+#define TOGETHER_PEOPLE		2000
+#define TOGETHER_MINUTES	150
+#define TOGETHER_APART		(2 * WALK_UNITS)	//As far as this and they aren't side by side,
+#define TOGETHER_LOST		(4 * TRAFFIC_CELL)	//and as this and one's been left behind.
+#define TOGETHER_JUMP		(4 * WALK_UNITS)
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the morning those who live together or like each other, and are going to the same place, walk there side by side: nobody's left
+// behind or taken anywhere else, and they all get there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWalkingTogether(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>		pSimulation;
+	CCityBehaviour*				pcPeople;
+	CCityWalkers*				pcWalkers;
+	CArrayTemplate<uint16>		auiWith;	//By person, whom they were beside a tick ago, or BEHAVIOUR_NONE.
+	CArrayTemplate<uint8>		auiHas;		//1 if they've ever been beside somebody, and 2 once they've got there.
+	CArrayTemplate<uint8>		auiSeen;	//Whether they were, a tick ago.
+	CArrayTemplate<SInt32Vec3>	asWas;
+	SInt32Vec3					sNone;
+	SCityWalker*				psWalker;
+	SCityWalker*				psWith;
+	uint16						uiNobody;
+	uint16						uiWho;
+	uint8						uiNo;
+	int32						iTick;
+	int32						iFar;
+	int32						iBeside;
+	int32						iApart;
+	int32						iLost;
+	int32						iElsewhere;
+	int32						iStrangers;
+	int32						iJumps;
+	int32						iPairs;
+	int32						iWithChild;
+	int32						iThere;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TOGETHER_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcWalkers = pcPeople->GetWalkers();
+	pcPeople->SetShown(SInt32Vec2(pcMaker->mcLayout.GetWidth() / 2, pcMaker->mcLayout.GetDepth() / 2), pcMaker->mcLayout.GetWidth());
+	auiWith.Init();
+	auiHas.Init();
+	auiSeen.Init();
+	asWas.Init();
+	uiNobody = BEHAVIOUR_NONE;
+	uiNo = 0;
+	sNone.Init(0, 0, 0);
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		auiWith.Add(&uiNobody);
+		auiHas.Add(&uiNo);
+		auiSeen.Add(&uiNo);
+		asWas.Add(&sNone);
+	}
+	iBeside = 0;
+	iApart = 0;
+	iLost = 0;
+	iElsewhere = 0;
+	iStrangers = 0;
+	iJumps = 0;
+	iPairs = 0;
+	iWithChild = 0;
+	for (iTick = 0; iTick < TOGETHER_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	{
+		pSimulation->Tick();
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			psWalker = pcWalkers->Get(uiWho);
+			if (!pcWalkers->IsWalking(uiWho) && (*auiHas.Get(uiWho) == 1))
+			{
+				*auiHas.Get(uiWho) = 2;
+			}
+			if (!pcWalkers->IsBeside(uiWho) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_Arrest) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_ArrestIdly))
+			{
+				*auiWith.Get(uiWho) = BEHAVIOUR_NONE;
+				continue;
+			}
+			psWith = pcWalkers->Get(psWalker->uiBeside);
+			if (*auiWith.Get(uiWho) != psWalker->uiBeside)
+			{
+				iPairs++;
+				iWithChild += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Child) != (pcPeople->GetCreature(psWalker->uiBeside)->uiAge == CAG_Child)) ? 1 : 0;
+				iStrangers += ((pcPeople->GetPerson(uiWho)->uiHousehold != pcPeople->GetPerson(psWalker->uiBeside)->uiHousehold) && (pcPeople->GetTies()->GetFeeling(uiWho, psWalker->uiBeside) < TIE_LIKED) &&
+					(pcPeople->GetTies()->GetFeeling(psWalker->uiBeside, uiWho) < TIE_LIKED)) ? 1 : 0;
+				*auiHas.Get(uiWho) = 1;
+			}
+			else if (pcWalkers->IsSeen(uiWho) && (psWith->uiLeg == WK_Street) && (*auiSeen.Get(uiWho) != 0))
+			{
+				iFar = Greater(abs(psWalker->sPlace.x - psWith->sPlace.x), abs(psWalker->sPlace.y - psWith->sPlace.y));
+				iBeside++;
+				iApart += (iFar > TOGETHER_APART) ? 1 : 0;
+				iLost += (iFar > TOGETHER_LOST) ? 1 : 0;
+				iJumps += (Greater(abs(psWalker->sPlace.x - asWas.Get(uiWho)->x), abs(psWalker->sPlace.y - asWas.Get(uiWho)->y)) > TOGETHER_JUMP) ? 1 : 0;
+			}
+			iElsewhere += ((iTick % 8 == 0) && pcWalkers->IsWalking(psWalker->uiBeside) && !pSimulation->GetWays()->IsSameLot(psWalker->sGoal, psWith->sGoal) &&
+				(abs(GetPlaceCell(psWalker->sGoal).x - GetPlaceCell(psWith->sGoal).x) + abs(GetPlaceCell(psWalker->sGoal).y - GetPlaceCell(psWith->sGoal).y) > 8)) ? 1 : 0;
+			*auiSeen.Get(uiWho) = pcWalkers->IsSeen(uiWho) ? 1 : 0;
+			*auiWith.Get(uiWho) = psWalker->uiBeside;
+			*asWas.Get(uiWho) = psWalker->sPlace;
+		}
+	}
+	iThere = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		iThere += (*auiHas.Get(uiWho) == 2) ? 1 : 0;
+		*auiHas.Get(uiWho) = (*auiHas.Get(uiWho) != 0) ? 1 : 0;
+	}
+	gcLogger.Info2(IntToString(iPairs), " pairs walked together, ", IntToString(iWithChild), " of them a child with somebody older, for ", IntToString(iBeside), " ticks, ", IntToString(iApart), " of them not side by side; ",
+		IntToString(iLost), " lost, ", IntToString(iElsewhere), " to somewhere else, ", IntToString(iStrangers), " strangers and ", IntToString(iJumps), " jumps.  ", IntToString(iThere), " have got there", NULL);
+	AssertTrue(iPairs > 60);
+	AssertTrue(iWithChild > 10);
+	AssertTrue(iApart * 8 < iBeside);
+	AssertInt(0, iLost);
+	AssertInt(0, iElsewhere);
+	AssertInt(0, iStrangers);
+	AssertInt(0, iJumps);
+	AssertTrue(iThere > iPairs / 2);
+	asWas.Kill();
+	auiSeen.Kill();
+	auiHas.Kill();
+	auiWith.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityTogether(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(2, 192, 160);
+	TestWalkingTogether(&cMaker);
+	cMaker.Kill();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

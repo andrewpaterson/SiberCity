@@ -58,6 +58,7 @@
     <ClCompile Include="CitySchools.cpp" />
     <ClCompile Include="CitySights.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
+    <ClCompile Include="CityTogether.cpp" />
     <ClCompile Include="CityTraffic.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
     <ClCompile Include="CityPassing.cpp" />

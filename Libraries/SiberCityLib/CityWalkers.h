@@ -144,6 +144,7 @@ public:
 	bool			IsWalking(uint16 uiWho);
 	bool			IsSeen(uint16 uiWho);
 	bool			IsCrossing(uint16 uiWho);
+	bool			IsOnFoot(SCityWalker* psWalker);
 	bool			IsOnRide(SCityWalker* psWalker);
 	bool			IsAboard(uint16 uiWho);
 	SPlace			GetPlace(uint16 uiWho);
@@ -163,6 +164,8 @@ public:
 	bool			WalkBeside(uint16 uiWho, uint16 uiWith);
 	void			WaitForOther(uint16 uiWho, uint16 uiWith);
 	bool			IsBeside(uint16 uiWho);
+	void			LeaveSide(uint16 uiWho);
+	void			SetPaceMost(uint16 uiWho, uint8 uiPaceMost);
 	int32			GetFarBack(uint16 uiWho, uint16 uiTo);
 	bool			IsHeldUp(uint16 uiWho);
 	bool			IsBehindBlocked(uint16 uiWho);
@@ -174,7 +177,6 @@ protected:
 	int32			GetPaceAlone(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);
 	bool			IsThere(SCityWalker* psWalker);
-	bool			IsOnFoot(SCityWalker* psWalker);
 	bool			IsGoingOn(SCityWalker* psWalker);
 	bool			IsOnPlatform(SCityWalker* psWalker);
 	SRouteLeg*		GetLeg(SCityWalker* psWalker);
@@ -240,7 +242,8 @@ protected:
 	void			Face(SCityWalker* psWalker);
 	void			TellTraffic(void);
 	void			KeepBeside(uint16 uiWho);
-	void			LeaveSide(uint16 uiWho);
+	SInt32Vec2		GetAside(SCityWalker* psWith);
+	SInt32Vec2		GetBeside(SCityWalker* psWith);
 };
 
 

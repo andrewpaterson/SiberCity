@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define OUTING_MINUTES	120		//They don't set out for fun when they're due somewhere sooner than this.
+#define TOGETHER_TICKS	8		//Between looks for who could walk together.
 
 
 //What the people of a city live among.  All of it outlives them.
@@ -64,6 +65,16 @@ struct SPersonShown
 	bool			bBaby;
 	bool			bInside;	//In a sleeping pod, where nobody outside it sees them.
 	bool			bOn;		//On a seat or a bed, or in what they use, and not on the floor.
+};
+
+
+//Who walks with whom.
+struct SCompany
+{
+	SPlace	sGoal;		//Of the trip that uiWaited is of.
+	uint32	uiLed;		//The tick that somebody was last found to be at their side, or they at somebody's,
+	uint32	uiWaits;	//and that they last waited, or were waited for.  0 if they don't.
+	uint16	uiWaited;	//Ticks.
 };
 
 
@@ -154,6 +165,7 @@ protected:
 	CCityWalkers					mcWalkers;
 	CStandingPlaces					mcStanding;
 	CSeatSteps						mcSeatSteps;
+	CArrayTemplate<SCompany>		masCompany;		//By person.
 	uint32						muiTicks;
 	CArrayTemplate<SCityMood>		masMoods;		//By who they are.
 	CArrayTemplate<SCityQuarrel>	masQuarrels;
@@ -314,6 +326,13 @@ protected:
 	bool				AppendMood(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks);
 	uint8				GetArguingPose(uint16 uiWho);
 	void				PassHeld(void);
+	void				PassTogether(void);
+	uint16				FindCompany(uint16 uiWho);
+	void				ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest);
+	bool				IsFreeToJoin(uint16 uiWho);
+	bool				IsSameWay(uint16 uiWho, uint16 uiOther);
+	bool				IsLeader(uint16 uiWho, uint16 uiOther);
+	bool				WaitForCompany(uint16 uiWho, uint16 uiOther);
 	void				PickUpWalk(uint16 uiWho);
 	void				FindGoing(void);
 	void				FindOpen(void);
