@@ -71,6 +71,15 @@ gasLotWorks[] =
 
 //////////////////////////////////////////////////////////////////////////
 //
+// As far as the most it holds.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddUpTo(uint8* puiSum, int32 iBy) { *puiSum = (uint8)Lesser(*puiSum + iBy, UINT8_MAX); }
+static void AddUpTo(uint16* puiSum, int32 iBy) { *puiSum = (uint16)Lesser(*puiSum + iBy, UINT16_MAX); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityLayers::Init(void)
@@ -277,11 +286,11 @@ void CCityLayers::MakeTraffic(CCityMaker* pcCity)
 			puiTraffic = mauiTraffic.Get(GetSquare(SInt32Vec2(x, y)));
 			if (uiGround == CG_Arterial)
 			{
-				*puiTraffic = (uint8)Lesser(*puiTraffic + TRAFFIC_ARTERIAL, 255);
+				AddUpTo(puiTraffic, TRAFFIC_ARTERIAL);
 			}
 			else if (uiGround == CG_Street)
 			{
-				*puiTraffic = (uint8)Lesser(*puiTraffic + TRAFFIC_STREET, 255);
+				AddUpTo(puiTraffic, TRAFFIC_STREET);
 			}
 		}
 	}
@@ -375,7 +384,7 @@ void CCityLayers::AddVehicle(SInt32Vec2 sCell)
 	uint16*	puiPassing;
 
 	puiPassing = mauiPassing.Get(GetSquare(sCell));
-	*puiPassing = (uint16)Lesser(*puiPassing + PASSING_VEHICLE, 0xffff);
+	AddUpTo(puiPassing, PASSING_VEHICLE);
 }
 
 
@@ -392,9 +401,9 @@ void CCityLayers::AddPerson(SInt32Vec2 sCell, bool bPolice)
 	int32	iY;
 
 	puiPassing = mauiPassing.Get(GetSquare(sCell));
-	*puiPassing = (uint16)Lesser(*puiPassing + PASSING_PERSON, 0xffff);
+	AddUpTo(puiPassing, PASSING_PERSON);
 	puiOut = mauiOut.Get(GetSquare(sCell));
-	*puiOut = (uint8)Lesser(*puiOut + 1, 255);
+	AddUpTo(puiOut, 1);
 	for (iY = -LAYER_CELLS; bPolice && (iY <= LAYER_CELLS); iY += LAYER_CELLS)
 	{
 		for (iX = -LAYER_CELLS; iX <= LAYER_CELLS; iX += LAYER_CELLS)

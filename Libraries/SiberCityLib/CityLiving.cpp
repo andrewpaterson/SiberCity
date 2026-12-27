@@ -288,13 +288,13 @@ void CCityBehaviour::PutPeopleInRecords(void)
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		sCell = GetDwellingCell(GetHouseholdOf(uiWho)->uiDwelling);
-		pcRecords->SetLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y, (uint8)Lesser(pcRecords->GetLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y) + 1, 255));
+		pcRecords->AddToLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y, 1);
 		uiPost = GetPerson(uiWho)->uiPost;
 		if (IsJob(uiWho) && (GetLotOfPost(uiPost) != CITY_NONE))
 		{
 			psLot = pcRecords->GetLot(GetLotOfPost(uiPost));
 			sCell.Init(psLot->uiX + psLot->uiWidth / 2, psLot->uiY + psLot->uiDepth / 2);
-			pcRecords->SetLayer(CITY_LAYER_JOBS, sCell.x, sCell.y, (uint8)Lesser(pcRecords->GetLayer(CITY_LAYER_JOBS, sCell.x, sCell.y) + 1, 255));
+			pcRecords->AddToLayer(CITY_LAYER_JOBS, sCell.x, sCell.y, 1);
 		}
 	}
 }

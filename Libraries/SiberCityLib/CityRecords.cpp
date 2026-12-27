@@ -57,6 +57,7 @@ static_assert(NUM_ROWS(gasLotPeople) == LU_Max, "A row for each use.");
 void CCityRecords::Init(void)
 {
 	msLayerSize.Init(0, 0);
+	muiLayerBytes = 0;
 	masLots.Init();
 	mauiRegionLots.Init();
 	mauiLotNumbers.Init();
@@ -98,7 +99,8 @@ void CCityRecords::Make(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CG
 	MakeLines(pcLayout);
 
 	msLayerSize.Init(pcLayout->GetWidth() >> LAYER_SHIFT, pcLayout->GetDepth() >> LAYER_SHIFT);
-	mauiLayers.AddNum((size)CITY_LAYERS * GetLayerSectors((uint16)pcLayout->GetWidth(), (uint16)pcLayout->GetDepth()) * CITY_SECTOR_BYTES);
+	muiLayerBytes = (size)GetLayerSectors((uint16)pcLayout->GetWidth(), (uint16)pcLayout->GetDepth()) * CITY_SECTOR_BYTES;
+	mauiLayers.AddNum(CITY_LAYERS * muiLayerBytes);
 	memset(mauiLayers.GetData(), 0, mauiLayers.NumElements());
 	MakePeopleLayers(pcLayout, pcBuildings);
 	MakeServices();
@@ -275,9 +277,7 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 	const SLotPeople*	psPeople;
 	CCityRooms*			pcRooms;
 	SCityRoom*			psRoom;
-	uint8*				puiCell;
 	uint16				uiLot;
-	size				uiLayerBytes;
 	size				uiHome;
 	int32				iJobs;		//In 256ths.
 	int32				iX;
@@ -285,7 +285,6 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 	int32				x;
 	int32				y;
 
-	uiLayerBytes = (size)GetLayerSectors((uint16)pcLayout->GetWidth(), (uint16)pcLayout->GetDepth()) * CITY_SECTOR_BYTES;
 	for (iY = 0; iY < msLayerSize.y; iY++)
 	{
 		for (iX = 0; iX < msLayerSize.x; iX++)
@@ -303,7 +302,7 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 					}
 				}
 			}
-			*mauiLayers.Get(CITY_LAYER_JOBS * uiLayerBytes + iY * msLayerSize.x + iX) = (uint8)Lesser(iJobs >> 8, 255);
+			SetLayer(CITY_LAYER_JOBS, iX << LAYER_SHIFT, iY << LAYER_SHIFT, (uint8)Lesser(iJobs >> 8, 255));
 		}
 	}
 
@@ -312,8 +311,7 @@ void CCityRecords::MakePeopleLayers(CCityLayout* pcLayout, CBuildingBuilder* pcB
 	for (uiHome = 0; uiHome < pcRooms->NumHomes(); uiHome++)
 	{
 		psRoom = pcRooms->GetRoom(pcRooms->GetHome(uiHome)->uiFirstRoom);
-		puiCell = mauiLayers.Get(CITY_LAYER_POPULATION * uiLayerBytes + (psRoom->uiY >> LAYER_SHIFT) * msLayerSize.x + (psRoom->uiX >> LAYER_SHIFT));
-		*puiCell = (uint8)Lesser(*puiCell + (IsHomeKind(pcRooms->GetHome(uiHome)->uiKind) ? pcRooms->GetHome(uiHome)->uiBeds : 0), 255);
+		AddToLayer(CITY_LAYER_POPULATION, psRoom->uiX, psRoom->uiY, IsHomeKind(pcRooms->GetHome(uiHome)->uiKind) ? pcRooms->GetHome(uiHome)->uiBeds : 0);
 	}
 }
 
@@ -353,10 +351,7 @@ uint16 CCityRecords::FindLot(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 size CCityRecords::FindLayerByte(uint8 uiLayer, int32 x, int32 y)
 {
-	size	uiLayerBytes;
-
-	uiLayerBytes = (size)GetLayerSectors((uint16)(msLayerSize.x << LAYER_SHIFT), (uint16)(msLayerSize.y << LAYER_SHIFT)) * CITY_SECTOR_BYTES;
-	return uiLayer * uiLayerBytes + (size)(y >> LAYER_SHIFT) * msLayerSize.x + (x >> LAYER_SHIFT);
+	return uiLayer * muiLayerBytes + (size)(y >> LAYER_SHIFT) * msLayerSize.x + (x >> LAYER_SHIFT);
 }
 
 
@@ -367,4 +362,5 @@ size CCityRecords::FindLayerByte(uint8 uiLayer, int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 uint8 CCityRecords::GetLayer(uint8 uiLayer, int32 x, int32 y) { return *mauiLayers.Get(FindLayerByte(uiLayer, x, y)); }
 void CCityRecords::SetLayer(uint8 uiLayer, int32 x, int32 y, uint8 uiValue) { *mauiLayers.Get(FindLayerByte(uiLayer, x, y)) = uiValue; }
+void CCityRecords::AddToLayer(uint8 uiLayer, int32 x, int32 y, int32 iBy) { SetLayer(uiLayer, x, y, (uint8)Lesser(GetLayer(uiLayer, x, y) + iBy, 255)); }		//Up to the most a byte holds.
 

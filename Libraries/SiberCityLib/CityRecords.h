@@ -39,6 +39,7 @@ class CCityRecords
 {
 protected:
 	SInt32Vec2				msLayerSize;
+	size					muiLayerBytes;
 	CArrayTemplate<SCityLot>	masLots;		//By the layout's numbers.
 	CArrayTemplate<uint16>	mauiRegionLots;		//Where each region's lots start in the next, and one more: where they end.
 	CArrayTemplate<uint16>	mauiLotNumbers;
@@ -57,6 +58,7 @@ public:
 	uint16		FindLot(int32 x, int32 y);
 	uint8		GetLayer(uint8 uiLayer, int32 x, int32 y);
 	void		SetLayer(uint8 uiLayer, int32 x, int32 y, uint8 uiValue);
+	void		AddToLayer(uint8 uiLayer, int32 x, int32 y, int32 iBy);
 
 	CArrayTemplate<SCityLot>*	GetLots(void);
 	CArrayTemplate<uint16>*		GetRegionLots(void);
