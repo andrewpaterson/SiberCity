@@ -88,7 +88,7 @@ public:
 	CSolid*		Picture(const SFloat64Vec3& a, const SFloat64Vec3& b, const SFloat64Vec3& c, const CTexture& cTexture, uint16 uiKind = FK_Air);
 	CSolid*		Wire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPaint& sColour, uint16 uiKind = FK_Air, int32 iWide = 1);
 	CSolid*		ThinWire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPaint& sColour, uint16 uiKind = FK_Air, int32 iWide = 1);
-	void		Ring(const SFloat64Vec3& sMiddle, float64 fRadius, const SPaint& sColour, uint16 uiKind = FK_Air, int32 iWires = 16, bool bThin = false);
+	void		Ring(const SFloat64Vec3& sMiddle, float64 fRadius, const SPaint& sColour, uint16 uiKind = FK_Air, int32 iWires = 16, bool bThin = false, int32 iWide = 1);
 	CSolid*		Room(float64 x0, float64 y0, float64 z0, float64 x1, float64 y1, float64 z1, uint16 uiKind);	//Fine cells with nothing to see.
 	CSolid*		Add(CSolid* pcSolid);
 	void		AddAll(CSolids* pcSolids);					//Takes them, and leaves it with none.

@@ -102,6 +102,7 @@
     <ClCompile Include="RoofModels.cpp" />
     <ClCompile Include="ShopModels.cpp" />
     <ClCompile Include="Solid.cpp" />
+    <ClCompile Include="TreasureModels.cpp" />
     <ClCompile Include="TreeModels.cpp" />
     <ClCompile Include="WallModels.cpp" />
     <ClCompile Include="WorksModels.cpp" />

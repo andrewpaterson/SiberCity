@@ -396,7 +396,7 @@ CSolid* CSolids::Room(float64 x0, float64 y0, float64 z0, float64 x1, float64 y1
 // A circle of wires, level.
 //
 //////////////////////////////////////////////////////////////////////////
-void CSolids::Ring(const SFloat64Vec3& sMiddle, float64 fRadius, const SPaint& sColour, uint16 uiKind, int32 iWires, bool bThin)
+void CSolids::Ring(const SFloat64Vec3& sMiddle, float64 fRadius, const SPaint& sColour, uint16 uiKind, int32 iWires, bool bThin, int32 iWide)
 {
 	SFloat64Vec3	sFrom;
 	SFloat64Vec3	sTo;
@@ -407,7 +407,7 @@ void CSolids::Ring(const SFloat64Vec3& sMiddle, float64 fRadius, const SPaint& s
 		sTo.Init(sMiddle.x + fRadius * cos(i * 2 * PI_64 / iWires), sMiddle.y + fRadius * sin(i * 2 * PI_64 / iWires), sMiddle.z);
 		if (i > 0)
 		{
-			Add(new(malloc(sizeof(CWire))) CWire(sFrom, sTo, sColour, uiKind, 1, bThin));
+			Add(new(malloc(sizeof(CWire))) CWire(sFrom, sTo, sColour, uiKind, iWide, bThin));
 		}
 		sFrom = sTo;
 	}

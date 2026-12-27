@@ -78,6 +78,9 @@
     <ClCompile Include="Solid.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
+    <ClCompile Include="TreasureModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="TreeModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
