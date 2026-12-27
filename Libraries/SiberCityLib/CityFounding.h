@@ -94,6 +94,7 @@ protected:
 	void		AddPeople(CPeoplePlan* pcPlan);
 	void		AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason);
 	uint16		GetNearInNumber(uint16 uiWho, int16 iFar);
+	uint16		FindFriend(uint16 uiWho);
 	void		AddTiesToBabies(SPlannedHousehold* psHousehold, uint16 uiWho);
 	void		AddTies(CPeoplePlan* pcPlan);
 	void		AddBelongings(void);

@@ -102,7 +102,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 		return false;
 	}
 	psOffer = mpOffers->Get(uiOffer);
-	if (IsPastJam(uiWho, psOffer->sPlace))
+	if (IsPastJam(uiWho, psOffer->sPlace) || IsKeptFromMeeting(uiWho, uiOffer))
 	{
 		return false;
 	}
@@ -478,6 +478,11 @@ uint16 CCityBehaviour::FindCompanion(uint16 uiWho)
 	if (psDoing->sWant.uiOffer == ITEM_NONE)
 	{
 		return BEHAVIOUR_NONE;
+	}
+	uiOther = GetAppointment(uiWho)->uiWith;
+	if ((uiOther != BEHAVIOUR_NONE) && HasMet(uiWho, uiOther) && HasMet(uiOther, uiWho))
+	{
+		return uiOther;
 	}
 	uiShop = mpOffers->Get(psDoing->sWant.uiOffer)->uiArea;
 	uiFound = BEHAVIOUR_NONE;

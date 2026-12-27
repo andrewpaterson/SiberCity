@@ -84,6 +84,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityMeals) \
 	SUITE(TestCityOutdoors) \
 	SUITE(TestCityInvites) \
+	SUITE(TestCityAppointments) \
 	SUITE(TestCityTalk) \
 	SUITE(TestCityOnlookers) \
 	SUITE(TestCityHabits) \

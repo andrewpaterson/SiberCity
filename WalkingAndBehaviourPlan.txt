@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - everything that the user has said to build is built: police chases, Part 1, steps 1 to 11, and 13 to 15
-Waiting: question 4 (couples), and step 12 (gangs), which the user has to plan
+Status: in progress 2026-12-27 - everything that the user has said to build is built: police chases, Part 1, steps 1 to 11, and 13 to 16
+Waiting: step 12 (gangs) and step 17 (people own cars), which the user has to plan
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -39,11 +39,13 @@ Asked for on 2026-12-27.
 - Step 13: longer fights, and more of them. Any time.
 - Step 14: somebody serves at the food stalls. After step 9, as it takes people from those without work.
 - Step 15: people keep their work. After step 11.
+- Step 16: friends who both work arrange to meet, and couples live near each other. After step 15.
 
 Has to be planned with you first.
 - Step 12: gangs, which also need steps 4, 7 and 8
+- Step 17: people own cars
 
-Each step is tested, looked at and committed by itself, and not pushed. Step 12 waits for the user to plan it.
+Each step is tested, looked at and committed by itself, and not pushed. Steps 12 and 17 wait for the user to plan them.
 
 
 Questions for the user
@@ -58,7 +60,7 @@ They're added here as the steps are built, with what was done meanwhile.
    would be 90.  In the four there are over 300 pairs of single people who like each other enough, but with both at work
    only about one pair in each city spends time together in a day.  Leaving out the early nights, or letting them see
    friends whatever time it is, hardly helps (45 and 36).  Should friends who both work arrange to meet, on an evening or
-   a day off?  Nothing's changed meanwhile.
+   a day off?  Yes, and couples should mostly be of two who live near each other (you, 2026-12-27).  Step 16.
 
 
 Step 1: nobody in a chase waits for the lights (police chases, 7)
@@ -544,7 +546,8 @@ CityCouples.cpp in SiberCityLib.  TestPersonCouples and TestCityCouples have it.
 - A new home is one near where they work.  At first some were sent to homes nine hours' walk away.
 - Few new couples live together yet: 15 of those 86 within the three weeks, and it's a week at least before any would.  Many
   of the rest have no work or owe rent (question 3).
-- With step 15 built 35 formed, 49 parted and 11 moved in together in the same three weeks (question 4).
+- With step 15 built 35 formed, 49 parted and 11 moved in together in the same three weeks (question 4).  Step 16
+  brings them up again.
 - One in ten of today's couples had met at work, and were only workmates to each other.  They're partners now.
 - Not built: the other one going along on moving day, staying over before they live together, and children visiting the
   parent who's left on days off.  They seek that parent out as they do any friend.
@@ -642,6 +645,54 @@ CityPosts.cpp in SiberCityLib shares the posts out.  TestCityPosts and TestPeopl
 - Those who are due at work are there 70% of the time, from 67%.  About as many are hungry or worn out as before.
 - From 19:00 to 21:00 up to 9% fewer of the homes' windows are lit than before, and later up to a third, as those who start
   early are in bed.
+
+
+Step 16: friends who both work arrange to meet
+----------------------------------------------
+Friends who both work arrange to meet on an evening or a day off, and couples are mostly of two who live near each other
+(you, 2026-12-27). The rest is mine.
+
+Done when: a test has most of those who arrange it meet, at an hour when neither's due at work; about 10 couples form a day
+in a big city; and nobody loses work or sleep over it.
+
+Built 2026-12-27: CityAppointments.cpp in SiberCityLib has it, and ProceduralLib the task (PTA_MeetUp).  TestCityAppointments
+and TestCityCouples have it.  Which friend, where and when:
+- Between 5:00 and 7:00 somebody with work asks a friend with work, every other day or so.  It's their partner if the two
+  live apart, or else whoever lives nearest of those they could be a couple with, or else any friend.
+- They meet by the door of somewhere to drink, eat, play machines, dance or sing, about half way between their homes, or
+  in a park, a yard or a street to talk.  Neither walks more than about 100 minutes.
+- It's on an hour from 12:00 to 20:00 when both are free for it, there and back, and sleep before work the next day.
+- They get up in time, begin nothing that can wait, and come early.  Whoever's there first waits up to 45 minutes.  Then
+  they go in together, or stand and talk if it's shut or full.
+- In four small cities 414 pairs arrange it on the first day and 240 of them meet.  59 go in somewhere.  Of those who don't
+  meet, one mostly came and the other was held up.
+How near couples live:
+- Most of the friends that people begin with live near them, and one in four anywhere.  Before, a friend could be from the
+  other end of a small city.
+- Somebody who's asked says yes more often to one who lives near, and less often to one who lives far off.
+- Half of the new couples live within 20 minutes of each other, and three quarters within 29.  Before, half of the pairs of
+  single people who liked each other lived more than 78 to 125 minutes apart, by city.
+What it changes otherwise:
+- Over three weeks in the four cities 150 couples formed, where your 10 a day would be 90, 88 parted and 51 moved in
+  together.  They ask each other out half as often since then (you, 2026-12-27: a bit less often), and that's still to be
+  counted.
+- Those due at work are there as often as without it, and as many are worn out or hungry, to within a point.  They sleep
+  as long, to within 5 minutes.  As many windows are lit in the evening, to within a tenth.
+- An arrangement isn't saved: a city that's opened again has none until the next morning.
+
+
+Step 17: people own cars (to plan with you)
+-------------------------------------------
+You asked whether people own cars (2026-12-27).  Nobody does: the cars on the road have nobody in particular in them, and
+the parked ones never leave.  It'd bring more friends within reach of each other, as you said, and shorten long ways to
+work.  This is a first sketch of mine to change, and nothing in it is settled:
+1. Who has one. The better off, one to a household, bought from savings.
+2. Where it's kept. By the kerb near home, or in a garage or under the motorway.
+3. When it's used. When it's quicker than going on foot or by bus, with whoever's going along.
+4. What it needs. Vehicles that go where somebody wants to be, a place to park there, and getting in and out.
+
+To settle when we plan it: how many have one, whether they can be stolen or break down, whether there are taxis, and what
+happens when there's nowhere to park.
 
 
 Step 12: gangs (to plan with you)

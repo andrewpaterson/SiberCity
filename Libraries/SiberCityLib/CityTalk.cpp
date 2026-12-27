@@ -224,6 +224,7 @@ bool CCityBehaviour::IsAtEase(uint16 uiWho)
 	case PTA_Laundry:
 	case PTA_SitOutside:
 	case PTA_Stroll:
+	case PTA_MeetUp:
 		return true;
 	default:
 		return false;
@@ -268,11 +269,11 @@ void CCityBehaviour::TalkBeside(uint16 uiWho)
 	uint8	ui;
 	bool	bWith;
 
-	bWith = IsVisitTask(GetTaskOf(uiWho));
+	bWith = IsVisitTask(GetTaskOf(uiWho)) || HasMet(uiWho, GetAppointment(uiWho)->uiWith);
 	uiOther = bWith ? GetThem(uiWho) : (uint16)BEHAVIOUR_NONE;
 	if (uiOther != BEHAVIOUR_NONE)
 	{
-		if ((GetTaskOf(uiWho) != PTA_KeepCompany) && !IsWith(uiOther, uiWho))
+		if (IsVisitTask(GetTaskOf(uiWho)) && (GetTaskOf(uiWho) != PTA_KeepCompany) && !IsWith(uiOther, uiWho))
 		{
 			StayFor(uiOther, uiWho);
 		}
@@ -458,7 +459,7 @@ void CCityBehaviour::EndTalk(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsWith(uint16 uiWho, uint16 uiOther)
 {
-	return IsVisitTask(GetTaskOf(uiWho)) && (GetThem(uiWho) == uiOther);
+	return (IsVisitTask(GetTaskOf(uiWho)) && (GetThem(uiWho) == uiOther)) || HasMet(uiWho, uiOther);
 }
 
 

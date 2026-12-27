@@ -251,7 +251,7 @@ void DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CAr
 		}
 		return;
 	case BL_Tie:
-		pszDest->Append(((psWant->uiTask == PTA_SeeToBed) || pcPeople->IsVisitTask(psWant->uiTask)) ? ": " : (((pcPeople->GetInvite(uiWho)->uiTask == psWant->uiTask) || (psWant->uiTask == PTA_PlayWith)) ? ", with " : ", for "));
+		pszDest->Append(((psWant->uiTask == PTA_SeeToBed) || pcPeople->IsVisitTask(psWant->uiTask)) ? ": " : (((pcPeople->GetInvite(uiWho)->uiTask == psWant->uiTask) || (pcPeople->GetAppointment(uiWho)->uiWith == psWant->sReason.uiWho) || (psWant->uiTask == PTA_PlayWith)) ? ", with " : ", for "));
 		break;
 	default:
 		return;

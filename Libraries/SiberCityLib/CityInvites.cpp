@@ -250,6 +250,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 			DressFirst(uiWho, psWant);
 		}
 	}
+	FindAppointment(uiWho, psWant);
 	FindSupper(uiWho, psWant);
 	FindToiletFirst(uiWho, psWant);
 	FindOutdoors(uiWho, psWant);
@@ -288,21 +289,17 @@ bool CCityBehaviour::IsInviteOver(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What a seat's to be near to: whoever asked them along, if they're there, or else where they are.
+// What a seat's to be near to: whoever asked them along or they've come with, if they're there, or else where they are.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityBehaviour::GetSeatSide(uint16 uiWho)
 {
-	SInvite*	psInvite;
-	SPlace		sPlace;
+	SPlace	sPlace;
+	uint16	uiOther;
 
-	psInvite = GetInvite(uiWho);
+	uiOther = (GetInvite(uiWho)->uiTask != BEHAVIOUR_NONE) ? GetInvite(uiWho)->uiBy : (GetAppointment(uiWho)->bMet ? GetAppointment(uiWho)->uiWith : (uint16)BEHAVIOUR_NONE);
 	sPlace = GetPlace(uiWho);
-	if ((psInvite->uiTask != BEHAVIOUR_NONE) && (msParts.pcHomes->GetAreaAt(sPlace) == msParts.pcHomes->GetAreaAt(GetPlace(psInvite->uiBy))))
-	{
-		return GetPlace(psInvite->uiBy);
-	}
-	return sPlace;
+	return ((uiOther != BEHAVIOUR_NONE) && (msParts.pcHomes->GetAreaAt(sPlace) == msParts.pcHomes->GetAreaAt(GetPlace(uiOther)))) ? GetPlace(uiOther) : sPlace;
 }
 
 

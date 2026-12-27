@@ -310,6 +310,56 @@ static void TestCouplesMove(CCitySimulation* pcSimulation)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static int32 GetHomesApart(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiOther) { return pcPeople->GetDistance(uiWho, pcPeople->GetCreature(uiWho)->sHome, pcPeople->GetCreature(uiOther)->sHome); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Most friends live near each other, and some don't: they're under two thirds as far apart as any two people are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFriendsLiveNear(CCityBehaviour* pcPeople)
+{
+	SCreatureTie*	psTie;
+	uint16			uiWho;
+	uint16			uiAnybody;
+	uint8			ui;
+	int32			iFriends;
+	int32			iApart;
+	int32			iFar;
+	int32			iAnyApart;
+
+	iFriends = 0;
+	iApart = 0;
+	iFar = 0;
+	iAnyApart = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		for (ui = 0; ui < TIES_EACH; ui++)
+		{
+			psTie = pcPeople->GetTies()->Get(uiWho, ui);
+			if ((psTie->uiWho == BEHAVIOUR_NONE) || (psTie->uiKind != PTI_Friend))
+			{
+				continue;
+			}
+			uiAnybody = (uint16)((uiWho * 7 + ui * 331 + 97) % pcPeople->NumWhos());
+			iFriends++;
+			iApart += GetHomesApart(pcPeople, uiWho, psTie->uiWho);
+			iFar += (GetHomesApart(pcPeople, uiWho, psTie->uiWho) > COUPLES_NEAR) ? 1 : 0;
+			iAnyApart += GetHomesApart(pcPeople, uiWho, uiAnybody);
+		}
+	}
+	AssertTrue(iFriends > 300);
+	AssertTrue(iFar > 10);
+	AssertTrue(iApart * 3 < iAnyApart * 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void TestCityCouples(void)
 {
 	CCityMaker				cMaker;
@@ -321,6 +371,7 @@ void TestCityCouples(void)
 	cMaker.Init();
 	cMaker.Make(1, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, COUPLES_FROM, COUPLES_PEOPLE);
+	TestFriendsLiveNear(pSimulation->GetBehaviour());
 	TestCouplesMove(&pSimulation);
 	pSimulation = NULL;
 	cMaker.Kill();

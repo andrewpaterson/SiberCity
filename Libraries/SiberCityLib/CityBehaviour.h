@@ -157,15 +157,42 @@ struct SInvite
 };
 
 
+//A friend that somebody's to meet later in the day, and each of the two has the other's.  It isn't saved.
+struct SAppointment
+{
+	uint16		uiWith;		//BEHAVIOUR_NONE if there's none.
+	uint16		uiTask;		//What they go in for, or BEHAVIOUR_NONE if they only talk where they meet.
+	uint16		uiShop;		//Where, or BEHAVIOUR_NONE.
+	SInt32Vec2	sCell;		//The game cell that they meet in, out of doors.
+	uint16		uiAt;		//The minute that they said,
+	uint16		uiMet;		//and the one that they met in.
+	bool		bMet;
+	bool		bIn;		//They've begun what they met for.
+	bool		bCounted;	//It's done them good.
+
+	void	Init(void);
+};
+
+
+//Minutes to where somebody could meet a friend.
+struct SMeetWays
+{
+	uint16	uiFromHome;
+	uint16	uiFromPost;
+	uint16	uiToPost;	//From home.
+};
+
+
 //What's known of somebody only for as long as the city's open: none of it is saved.
 struct SPersonNow
 {
-	SCityMood	sMood;
-	SCityJam	sJam;
-	SCompany	sCompany;
-	SOnlooker	sOnlooker;
-	STalk		sTalk;
-	SInvite		sInvite;
+	SCityMood		sMood;
+	SCityJam		sJam;
+	SCompany		sCompany;
+	SOnlooker		sOnlooker;
+	STalk			sTalk;
+	SInvite			sInvite;
+	SAppointment	sAppointment;
 
 	void	Init(void);
 };
@@ -248,6 +275,8 @@ public:
 	STalk*				GetTalk(uint16 uiWho);
 	bool				IsTalking(uint16 uiWho);
 	SInvite*			GetInvite(uint16 uiWho);
+	SAppointment*		GetAppointment(uint16 uiWho);
+	bool				HasMet(uint16 uiWho, uint16 uiOther);
 	bool				IsRoomLit(uint16 uiRoom);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
@@ -280,6 +309,7 @@ public:
 	bool				IsWorkOfficeNear(uint16 uiWho) override;
 	bool				MayTake(uint16 uiWho, uint32 uiOffer) override;
 	bool				DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
+	bool				IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
 	uint32				FindOffer(uint16 uiWho, uint16 uiTask) override;
 	uint16				FindCompanion(uint16 uiWho) override;
 	bool				CanSeekOut(uint16 uiWho, uint16 uiOther) override;
@@ -410,6 +440,25 @@ protected:
 	SPlace				GetSeatSide(uint16 uiWho);
 	bool				FindInvited(uint16 uiWho, SWant* psWant);
 	void				FindVisit(uint16 uiWho, SWant* psWant);
+	void				MakeAppointments(void);
+	void				MakeAppointment(uint16 uiWho);
+	uint16				FindNearestToPair(uint16 uiWho);
+	bool				SettleToMeet(uint16 uiWho, uint16 uiOther);
+	bool				MayMeet(uint16 uiWho);
+	bool				FindMeetingPlace(uint16 uiWho, uint16 uiOther, SAppointment* psDest);
+	bool				IsNearToMeet(uint16 uiWho, SInt32Vec2 sCell);
+	uint16				FindShopBetween(uint16 uiWho, uint16 uiOther, uint8 uiService);
+	uint16				FindNextShopBetween(SInt32Vec2 sOne, SInt32Vec2 sOther, uint8 uiService, int32* piLast);
+	bool				FindMeetingTime(uint16 uiWho, uint16 uiOther, SAppointment* psDest);
+	void				FindMeetWays(uint16 uiWho, SPlace sPlace, SMeetWays* psDest);
+	bool				IsFreeToMeet(uint16 uiWho, const SMeetWays* psWays, uint16 uiMinute);
+	bool				IsToBeOpen(uint16 uiShop, uint8 uiService, uint16 uiMinute);
+	bool				IsWaitingToMeet(uint16 uiWho);
+	int32				GetMinutesToSetOut(uint16 uiWho);
+	bool				IsKeptFromMeeting(uint16 uiWho, uint32 uiOffer);
+	void				FindAppointment(uint16 uiWho, SWant* psWant);
+	bool				FindMeeting(uint16 uiWho, SStepAt* psAt);
+	void				PassAppointment(uint16 uiWho);
 	void				FindFamily(uint16 uiWho, SWant* psWant);
 	void				FindPlay(uint16 uiWho, SWant* psWant);
 	bool				IsSeenTo(uint16 uiWho, uint16 uiChild);

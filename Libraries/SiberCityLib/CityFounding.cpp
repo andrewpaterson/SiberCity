@@ -24,6 +24,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFounding.h"
 
 
+#define FRIENDS_APART		300		//How far a friend's number is from theirs, at most.
+#define FRIENDS_LOOKS		8		//How many the nearest is taken of,
+#define FRIENDS_FAR_1_IN	4		//except for one friend in so many, who may live anywhere.
 #define RUN_UP_MINUTES		75	//Of everyone's day before it's first seen.
 #define FIRST_DAY			7	//A Monday.  The week's rent is paid on it.
 #define WAGE_AMISS			2	//How much further off work seems for each of a day's wage that it's out by, in eighths of a game cell.
@@ -183,6 +186,42 @@ uint16 CCityFounding::GetNearInNumber(uint16 uiWho, int16 iFar)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somebody of their age, who mostly lives near: the nearest of a few.  One in some is a friend from anywhere.  BEHAVIOUR_NONE if there's
+// nobody of their age among those that are looked at.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityFounding::FindFriend(uint16 uiWho)
+{
+	SInt32Vec2	sHome;
+	uint16		uiOther;
+	uint16		uiBest;
+	int32		iFar;
+	int32		iBest;
+	int32		iLooks;
+
+	sHome = mpcPeople->GetHomeCell(uiWho);
+	uiBest = BEHAVIOUR_NONE;
+	iBest = INT32_MAX;
+	for (iLooks = (mpcPeople->Random(1, FRIENDS_FAR_1_IN) == 1) ? 1 : FRIENDS_LOOKS; iLooks > 0; iLooks--)
+	{
+		uiOther = GetNearInNumber(uiWho, FRIENDS_APART);
+		if ((uiOther == uiWho) || (mpcPeople->GetCreature(uiOther)->uiAge != mpcPeople->GetCreature(uiWho)->uiAge) || (mpcPeople->GetPerson(uiOther)->uiHousehold == mpcPeople->GetPerson(uiWho)->uiHousehold))
+		{
+			continue;
+		}
+		iFar = GetCellsApart(sHome, mpcPeople->GetHomeCell(uiOther));
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			uiBest = uiOther;
+		}
+	}
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Before the rest of the family: there's only room for so many, and whoever has no tie to a baby doesn't see to it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -262,8 +301,8 @@ void CCityFounding::AddTies(CPeoplePlan* pcPlan)
 			uiWho = (uint16)(psHousehold->uiFirst + uiOne);
 			for (iFriends = (mpcPeople->GetCreature(uiWho)->uiAge == CAG_Baby) ? (int16)0 : mpcPeople->Random(0, 2); iFriends > 0; iFriends--)
 			{
-				uiOther = GetNearInNumber(uiWho, 300);
-				if (mpcPeople->GetCreature(uiOther)->uiAge == mpcPeople->GetCreature(uiWho)->uiAge)
+				uiOther = FindFriend(uiWho);
+				if (uiOther != BEHAVIOUR_NONE)
 				{
 					AddTie(uiWho, uiOther, PTI_Friend, 25, 65, CTR_TimeTogether);
 					AddTie(uiOther, uiWho, PTI_Friend, 15, 65, CTR_TimeTogether);

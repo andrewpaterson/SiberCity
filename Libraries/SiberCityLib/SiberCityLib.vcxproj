@@ -72,6 +72,7 @@
     <ClCompile Include="CitySimulation.cpp" />
     <ClCompile Include="CityTally.cpp" />
     <ClCompile Include="CityTogether.cpp" />
+    <ClCompile Include="CityAppointments.cpp" />
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
     <ClCompile Include="CityCouples.cpp" />

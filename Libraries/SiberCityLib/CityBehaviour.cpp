@@ -102,6 +102,7 @@ void SPersonNow::Init(void)
 	sOnlooker.Init();
 	sTalk.Init();
 	sInvite.Init();
+	sAppointment.Init();
 }
 
 
@@ -636,6 +637,7 @@ void CCityBehaviour::NextMinute(void)
 		}
 	}
 	FindOpen();
+	MakeAppointments();
 }
 
 
@@ -822,6 +824,7 @@ void CCityBehaviour::TakeTurn(uint16 uiWho)
 	CPersonWorld::TakeTurn(uiWho);
 	Follow(uiWho);
 	AskAlong(uiWho);
+	PassAppointment(uiWho);
 }
 
 
@@ -1533,6 +1536,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return FindStroll(uiWho, psAt);
 	case PAT_Yard:
 		return FindYard(uiWho, psAt);
+	case PAT_Meeting:
+		return FindMeeting(uiWho, psAt);
 	case PAT_Bins:
 		psAt->sPlace = GetOutside(uiWho);
 		UseSpot(uiWho, psArea->uiShared, PAT_Bins, psAt);
