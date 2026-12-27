@@ -43,8 +43,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define RECEPTION_DEEP		3
 #define MACHINE_WAY			7		//The most a way goes into a machine hall that has no stair.
 #define REACH_SHOPS			7
-#define PLAN_SEEN			0xfffe	//Marks while the storey is searched.
-#define PLAN_ONE			0xfffd
 
 
 static const SOfficeRoom	gasOfficeRooms[] =
@@ -399,7 +397,6 @@ void CRoomPlanner::PlanStorey(void)
 {
 	SPlanStrip	sStrip;
 	ERoomKind	eStore;
-	int32		iReach;
 	int32		iStores;
 
 	muiFirm = CITY_NONE;
@@ -413,7 +410,6 @@ void CRoomPlanner::PlanStorey(void)
 	{
 		MakeShacks();
 	}
-	iReach = GetReach();
 	if (mePlan == SP_Shop)
 	{
 		PlanShop();
@@ -430,11 +426,11 @@ void CRoomPlanner::PlanStorey(void)
 	{
 		CutOffices();
 	}
-	while (!IsOffices() && !IsShops() && (FindStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST, iReach, false) || FindStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST, iReach, true)))
+	while (!IsOffices() && !IsShops() && FindNextStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST))
 	{
 		CutStrip(&sStrip);
 	}
-	for (iStores = 0; !IsHouse() && !IsOffices() && !IsShops() && (iStores < 2) && FindStrip(&sStrip, 1, iReach, false) && (sStrip.iCells >= 2); iStores++)
+	for (iStores = 0; !IsHouse() && !IsOffices() && !IsShops() && (iStores < 2) && FindStrip(&sStrip, 1, GetReach(), false) && (sStrip.iCells >= 2); iStores++)
 	{
 		eStore = ((miStorey == 0) && (iStores == 0)) ? RK_Bins : (((miStorey == 0) && (iStores == 1)) ? RK_Boiler : RK_Store);
 		FillRoom(&sStrip, 0, Lesser(sStrip.iLength, 4), 0, STRIP_LEAST, AddRoom(eStore, CITY_NONE));
@@ -1046,6 +1042,15 @@ void CRoomPlanner::MakeShacks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The next to cut rooms from: one beside the ways, or if there's no more of
+// those one that's beside the stair for some of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::FindNextStrip(SPlanStrip* psDest, int32 iLeast) { return FindStrip(psDest, iLeast, GetReach(), false) || FindStrip(psDest, iLeast, GetReach(), true); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The strip with the most in it, beside a way and nowhere shallower than
 // iLeast.  Its depth is no more than iMost, or half of what's between it
 // and a way on the other side.  With bCore the stair may be some of what
@@ -1126,6 +1131,39 @@ bool CRoomPlanner::FindStrip(SPlanStrip* psDest, int32 iLeast, int32 iMost, bool
 		}
 	}
 	return psDest->iCells > 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How wide a room that's to be iWide is, along a strip from iFrom: all the way to
+// its end if what's left after it would be too narrow, or if some of it is
+// beside the stair.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomPlanner::FitWidth(const SPlanStrip* psStrip, int32 iFrom, int32 iWide, int32 iNarrowest)
+{
+	int32	iLeft;
+
+	iLeft = psStrip->iLength - iFrom;
+	return ((iLeft - iWide < iNarrowest) || psStrip->bCore) ? iLeft : iWide;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's only one game cell left along the strip.  It goes to the rooms
+// beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::LeaveNarrow(SPlanStrip* psStrip, int32 iFrom)
+{
+	if (psStrip->iLength - iFrom >= 2)
+	{
+		return false;
+	}
+	FillRoom(psStrip, iFrom, psStrip->iLength, 0, PLAN_SIDE, PLAN_LEFT_OVER);
+	return true;
 }
 
 
@@ -1283,7 +1321,6 @@ void CRoomPlanner::CutFlats(SPlanStrip* psStrip)
 	EHomeKind	eKind;
 	int32		iFrom;
 	int32		iWide;
-	int32		iLeft;
 
 	if (psStrip->bCore)
 	{
@@ -1300,10 +1337,8 @@ void CRoomPlanner::CutFlats(SPlanStrip* psStrip)
 	}
 	while (iFrom < psStrip->iLength)
 	{
-		iLeft = psStrip->iLength - iFrom;
-		eKind = PickFlat(iLeft, GetDepth(psStrip, iFrom, 5), &iWide);
-		iWide = Lesser(iWide, iLeft);
-		iWide = (iLeft - iWide < FLAT_NARROWEST) ? iLeft : iWide;
+		eKind = PickFlat(psStrip->iLength - iFrom, GetDepth(psStrip, iFrom, 5), &iWide);
+		iWide = FitWidth(psStrip, iFrom, iWide, FLAT_NARROWEST);
 		CutFlat(psStrip, iFrom, iWide, eKind, mcRandom.Next(0, 1) == 0);
 		iFrom += iWide;
 	}
@@ -1408,7 +1443,6 @@ void CRoomPlanner::CutBeds(SPlanStrip* psStrip)
 	size		ui;
 	int32		iFrom;
 	int32		iWide;
-	int32		iLeft;
 
 	bWashroom = false;
 	bCommon = false;
@@ -1419,9 +1453,7 @@ void CRoomPlanner::CutBeds(SPlanStrip* psStrip)
 	}
 	for (iFrom = 0; iFrom < psStrip->iLength; iFrom += iWide)
 	{
-		iLeft = psStrip->iLength - iFrom;
-		iWide = Lesser(iLeft, mcRandom.Next(3, 4));
-		iWide = ((iLeft - iWide < FLAT_NARROWEST) || psStrip->bCore) ? iLeft : iWide;
+		iWide = FitWidth(psStrip, iFrom, mcRandom.Next(3, 4), FLAT_NARROWEST);
 		eKind = !bWashroom ? RK_Washroom : (!bCommon ? RK_Common : ((mePlan == SP_Pods) ? RK_Pods : RK_Bunks));
 		bCommon = bCommon || (eKind == RK_Common);
 		bWashroom = true;
@@ -1562,32 +1594,25 @@ void CRoomPlanner::CutOffices(void)
 	size				uiFirmRooms;
 	int32				iFrom;
 	int32				iWide;
-	int32				iLeft;
 
 	uiNext = 0;
 	uiFirmRooms = 0;
-	while (FindStrip(&sStrip, HOUSE_STRIP_LEAST, GetReach(), false) || FindStrip(&sStrip, HOUSE_STRIP_LEAST, GetReach(), true))
+	while (FindNextStrip(&sStrip, HOUSE_STRIP_LEAST))
 	{
 		if ((mePlan == SP_Offices) && (muiFirm != CITY_NONE) && (masRooms.NumElements() - uiFirmRooms >= FIRM_ROOMS))
 		{
 			muiFirm = CITY_NONE;	//The next room's another's.
 			uiFirmRooms = masRooms.NumElements();
 		}
-		for (iFrom = 0; iFrom < sStrip.iLength; iFrom += iWide)
+		for (iFrom = 0; (iFrom < sStrip.iLength) && !LeaveNarrow(&sStrip, iFrom); iFrom += iWide)
 		{
-			iLeft = sStrip.iLength - iFrom;
-			if (iLeft < 2)
-			{
-				FillRoom(&sStrip, iFrom, sStrip.iLength, 0, PLAN_SIDE, PLAN_SEEN);
-				break;
-			}
 			while ((uiNext < OFFICE_ROOMS) && !IsOfficeRoom(&gasOfficeRooms[uiNext]))
 			{
 				uiNext++;
 			}
 			psRoom = (uiNext < OFFICE_ROOMS) ? &gasOfficeRooms[uiNext] : NULL;
 			iWide = (psRoom != NULL) ? psRoom->uiWide : mcRandom.Next(GetFirmStorey()->uiNarrowest, GetFirmStorey()->uiWidest);
-			iWide = ((iLeft - iWide < 2) || sStrip.bCore) ? iLeft : iWide;
+			iWide = FitWidth(&sStrip, iFrom, iWide, 2);
 			if (psRoom != NULL)
 			{
 				FillRoom(&sStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom((ERoomKind)psRoom->uiRoom, psRoom->bFirm ? GetFirm() : (uint16)CITY_NONE));
@@ -1824,7 +1849,7 @@ void CRoomPlanner::GiveLeftOver(void)
 			for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
 			{
 				iBest = 0;
-				for (iSide = 0; (iSide < CS_Max) && ((Get(x, y) == PC_Free) || (Get(x, y) == PLAN_SEEN)); iSide++)
+				for (iSide = 0; (iSide < CS_Max) && ((Get(x, y) == PC_Free) || (Get(x, y) == PLAN_LEFT_OVER)); iSide++)
 				{
 					sStep = GetSideStep((ECitySide)iSide);
 					uiBeside = Get(x + sStep.x, y + sStep.y);

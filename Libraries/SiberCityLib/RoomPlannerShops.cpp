@@ -28,8 +28,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHOP_BACK_LEAST		4		//Game cells that are worth a back room.
 #define SHOP_TOILET_LEAST	10		//That a room has for there to be toilets out of it.
 #define SHOP_FRONT_LEAST	2		//The least depth of a front, and of what's behind it.
-#define SHOP_FREE			0xfffd	//A mark while a front's found.
-#define SHOP_SEEN			0xfffe
 
 
 //							What's behind.	Least.	Most.	Front.	Weight.	Toilets.
@@ -200,26 +198,26 @@ void CRoomPlanner::PlanShop(void)
 		{
 			if ((Get(x, y) == PC_Free) && (GetFromFront(sDoor, x, y) < iFront))
 			{
-				Set(x, y, SHOP_FREE);
+				Set(x, y, PLAN_ONE);
 			}
 		}
 	}
-	if (Get(sDoor.x, sDoor.y) == SHOP_FREE)
+	if (Get(sDoor.x, sDoor.y) == PLAN_ONE)
 	{
-		Flood(sDoor.x, sDoor.y, SHOP_FREE, uiFront);
+		Flood(sDoor.x, sDoor.y, PLAN_ONE, uiFront);
 	}
-	ChangeAll(SHOP_FREE, PC_Free);
+	ChangeAll(PLAN_ONE, PC_Free);
 
 	uiBack = CITY_NONE;
 	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
 	{
 		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
 		{
-			iPart = (Get(x, y) == PC_Free) ? (Flood(x, y, PC_Free, SHOP_SEEN) & 0xffff) : 0;
+			iPart = (Get(x, y) == PC_Free) ? (Flood(x, y, PC_Free, PLAN_SEEN) & 0xffff) : 0;
 			if (iPart >= SHOP_BACK_LEAST)
 			{
 				uiRoom = AddRoom(((uiBack == CITY_NONE) && (psKind->uiBack != RK_None)) ? (ERoomKind)psKind->uiBack : RK_Stockroom, uiHome);
-				Flood(x, y, SHOP_SEEN, uiRoom);
+				Flood(x, y, PLAN_SEEN, uiRoom);
 				uiBack = (uiBack == CITY_NONE) ? uiRoom : uiBack;
 			}
 		}
@@ -306,26 +304,19 @@ void CRoomPlanner::CutShops(void)
 	SPlanStrip	sStrip;
 	int32		iFrom;
 	int32		iWide;
-	int32		iLeft;
 
-	while (FindStrip(&sStrip, SHOP_STRIP_LEAST, GetReach(), false) || FindStrip(&sStrip, SHOP_STRIP_LEAST, GetReach(), true))
+	while (FindNextStrip(&sStrip, SHOP_STRIP_LEAST))
 	{
-		for (iFrom = 0; iFrom < sStrip.iLength; iFrom += iWide)
+		for (iFrom = 0; (iFrom < sStrip.iLength) && !LeaveNarrow(&sStrip, iFrom); iFrom += iWide)
 		{
-			iLeft = sStrip.iLength - iFrom;
-			if (iLeft < 2)
-			{
-				FillRoom(&sStrip, iFrom, sStrip.iLength, 0, PLAN_SIDE, SHOP_SEEN);
-				break;
-			}
-			if ((masRooms.NumElements() < 2) && (iLeft >= 2 + SHOP_NARROWEST) && !sStrip.bCore)
+			if ((masRooms.NumElements() < 2) && (sStrip.iLength - iFrom >= 2 + SHOP_NARROWEST) && !sStrip.bCore)
 			{
 				iWide = 2;
 				FillRoom(&sStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom(masRooms.IsEmpty() ? RK_Toilets : ((miStorey == 0) ? RK_Bins : RK_Store), CITY_NONE));
 				continue;
 			}
 			iWide = (mcRandom.Next(0, 99) < SHOP_WIDE_CHANCE) ? mcRandom.Next(7, 11) : mcRandom.Next(SHOP_NARROWEST, 5);
-			iWide = ((iLeft - iWide < SHOP_NARROWEST) || sStrip.bCore) ? iLeft : iWide;
+			iWide = FitWidth(&sStrip, iFrom, iWide, SHOP_NARROWEST);
 			CutShop(&sStrip, iFrom, iWide);
 		}
 	}

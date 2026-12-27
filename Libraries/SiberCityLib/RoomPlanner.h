@@ -29,6 +29,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLAN_SIDE		64		//Game cells: more than any building is long.
 
 
+//Marks on the storey's cells while it's searched.  What's still seen once the rooms are cut was too little for one, and is
+//left over for those beside it.
+#define PLAN_SEEN		0xfffe
+#define PLAN_LEFT_OVER	PLAN_SEEN
+#define PLAN_ONE		0xfffd
+
+
 //What a game cell of the storey being planned is.  PC_Room and on are its rooms.
 enum EPlanCell
 {
@@ -228,7 +235,10 @@ protected:
 	void			MakeShacks(void);
 	int32			Flood(int32 x, int32 y, uint16 uiFrom, uint16 uiTo);
 
+	bool			FindNextStrip(SPlanStrip* psDest, int32 iLeast);
 	bool			FindStrip(SPlanStrip* psDest, int32 iLeast, int32 iMost, bool bCore);
+	int32			FitWidth(const SPlanStrip* psStrip, int32 iFrom, int32 iWide, int32 iNarrowest);
+	bool			LeaveNarrow(SPlanStrip* psStrip, int32 iFrom);
 	void			CutStrip(SPlanStrip* psStrip);
 	void			CutFlats(SPlanStrip* psStrip);
 	void			CutHouse(SPlanStrip* psStrip);
