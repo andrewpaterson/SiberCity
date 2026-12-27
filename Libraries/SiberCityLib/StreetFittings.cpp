@@ -364,6 +364,7 @@ ECityDistrict CStreetFittings::GetDistrict(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 {
+	const SStreetFitting*	psFitting;
 	SStreetFitting			sFitting;
 	SStreetFeatures			sFeatures;
 	SInt32Vec2				sStep;
@@ -396,7 +397,12 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 	}
 	for (i = 0; i < STREET_TRIES; i++)
 	{
-		sFitting = *PickStreetFitting(gasPavementFittings, sizeof(gasPavementFittings) / sizeof(SStreetFitting), eDistrict, GetChance(x, y, STREET_CHANCES + 2 + i) * 100 + GetChance(x, y, STREET_CHANCES + 10 + i));
+		psFitting = PickStreetFitting(gasPavementFittings, sizeof(gasPavementFittings) / sizeof(SStreetFitting), eDistrict, GetChance(x, y, STREET_CHANCES + 2 + i) * 100 + GetChance(x, y, STREET_CHANCES + 10 + i));
+		if (psFitting == NULL)
+		{
+			return;
+		}
+		sFitting = *psFitting;
 		sFitting.uiProp = GetPropDesign(GetStreetTree(sFitting.uiProp, pcOpen->GetHealth(x, y)), GetChance(x, y, STREET_CHANCES + 20));
 		bWall = (sFitting.eBack == FB_Wall) || ((sFitting.eBack == FB_Either) && !IsFaceSeen(eKerb));
 		if (bWall ? PutOnPavement(x + iInland * sStep.x, y + iInland * sStep.y, GetOppositeSide(eKerb), &sFitting) : PutOnPavement(x, y, eKerb, &sFitting))
@@ -537,7 +543,7 @@ void CStreetFittings::FitAlley(int32 x, int32 y)
 		return;
 	}
 	psFitting = PickStreetFitting(gasAlleyFittings, sizeof(gasAlleyFittings) / sizeof(SStreetFitting), eDistrict, GetChance(x, y, STREET_CHANCES + 31) * 100 + GetChance(x, y, STREET_CHANCES + 32));
-	if ((psFitting->eBack != FB_Either) || IsFaceSeen(eWall))
+	if ((psFitting != NULL) && ((psFitting->eBack != FB_Either) || IsFaceSeen(eWall)))
 	{
 		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, GetPropDesign(psFitting->uiProp, GetChance(x, y, STREET_CHANCES + 33)), (uint8)eWall);
 	}

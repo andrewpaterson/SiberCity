@@ -37,7 +37,7 @@ struct SBusRun
 //A way right across the city that a line might go.
 struct SBusWay
 {
-	uint16		uiFirst;	//Of its nodes.
+	size		uiFirst;	//Of its nodes.
 	uint16		uiNodes;
 	int32		iLength;
 	bool		bPicked;

@@ -493,7 +493,7 @@ void CPropPictures::PlanSheet(SPropSheet* psDest, size uiThing)
 		psDest->iTurns++;
 	}
 
-	iAcross = Lesser(psDest->iTurns, PROP_SHEET_MOST / sRoom.x);
+	iAcross = Greater(Lesser(psDest->iTurns, PROP_SHEET_MOST / sRoom.x), 1);
 	for (i = 0; i < psDest->iTurns; i++)
 	{
 		psDest->asCorners[i].Init((i % iAcross) * sRoom.x - asLows[i].x, (i / iAcross) * sRoom.y - asLows[i].y);
@@ -660,6 +660,7 @@ void CPropPictures::CutOut(CColourPicture* pcSheet, SPropPicture** apsParts, SIn
 	CDepthPicture*	pcTo;
 	CColourPicture*	pcColours;
 	uint16			uiOwner;
+	int32			iPasses;
 	int32			iPass;
 	int32			i;
 	int32			x;
@@ -681,7 +682,8 @@ void CPropPictures::CutOut(CColourPicture* pcSheet, SPropPicture** apsParts, SIn
 			}
 		}
 	}
-	for (iPass = 0; (iParts > 1) && (iPass < PROP_PICTURE_SIDE + PROP_PICTURE_TOP); iPass++)
+	iPasses = (iParts > 1) ? PROP_PICTURE_SIDE + PROP_PICTURE_TOP : 0;
+	for (iPass = 0; iPass < iPasses; iPass++)
 	{
 		pcFrom = &acOwners[iPass & 1];
 		pcTo = &acOwners[1 - (iPass & 1)];
@@ -706,7 +708,7 @@ void CPropPictures::CutOut(CColourPicture* pcSheet, SPropPicture** apsParts, SIn
 		{
 			for (x = 0; x < pcColours->GetWidth(); x++)
 			{
-				uiOwner = acOwners[0].Get(asPlaces[i].x + x, asPlaces[i].y + y);
+				uiOwner = acOwners[iPasses & 1].Get(asPlaces[i].x + x, asPlaces[i].y + y);
 				if ((iParts == 1) || (uiOwner == i + 1))
 				{
 					pcColours->Set(x, y, pcSheet->Get(asPlaces[i].x + x, asPlaces[i].y + y));

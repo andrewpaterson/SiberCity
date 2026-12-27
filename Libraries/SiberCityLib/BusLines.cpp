@@ -171,6 +171,10 @@ void CBusLines::Plan(CCityLayout* pcLayout, CRoadGraph* pcRoads)
 
 	mpcLayout = pcLayout;
 	mpcRoads = pcRoads;
+	if (pcRoads->NumNodes() * CS_Max >= CITY_NONE)
+	{
+		return;		//A node and a side are one 16 bit number while the lines are planned.
+	}
 	uiNodes = (uint16)pcRoads->NumNodes();
 	maiCosts.AddNum((size)uiNodes * CS_Max);
 	mauiBefore.AddNum((size)uiNodes * CS_Max);
@@ -315,7 +319,7 @@ void CBusLines::AddPossible(uint16 uiStart, uint16 uiEnd, int32 iShortest)
 		return;
 	}
 	psWay = masPossible.Add();
-	psWay->uiFirst = (uint16)uiFirst;
+	psWay->uiFirst = uiFirst;
 	psWay->uiNodes = (uint16)(mauiNodes.NumElements() - uiFirst);
 	psWay->iLength = iLength;
 	psWay->bPicked = false;

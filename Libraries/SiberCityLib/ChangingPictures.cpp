@@ -33,6 +33,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TOP_FAN_RADIUS			11.5f	//An air conditioner's, across the screen.
 
 
+static_assert((FAN_TURNS <= CHANGING_FRAMES_MOST) && (SHOP_FRAMES <= CHANGING_FRAMES_MOST) && (1 + NEON_LETTERS <= CHANGING_FRAMES_MOST) && (1 + SCREEN_FRAMES <= CHANGING_FRAMES_MOST) && (SCREEN_SHOWS + 1 <= CHANGING_FRAMES_MOST) &&
+	(1 + TL_Red + 1 <= CHANGING_FRAMES_MOST), "A changing picture's frames are made in an array of CHANGING_FRAMES_MOST.");
+static_assert(PROP_LEVELS * LEVEL_HEIGHT + CELL_HALF_HEIGHT * 2 <= UINT8_MAX, "SChangingPixel holds how far down a prop's picture a pixel is in 8 bits.");
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //

@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "BaseLib/Logger.h"
 #include "BuildingPatterns.h"
 #include "CityRooms.h"
 
@@ -248,6 +249,10 @@ uint16 CCityRooms::AddHome(SCityHome* psHome)
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityRooms::AddRoom(SCityRoom* psRoom)
 {
+	if (masRooms.NumElements() == CITY_NONE)
+	{
+		gcLogger.Error("CCityRooms: there are more rooms than their numbers hold");
+	}
 	masRooms.Add(psRoom);
 	masLots.Get(psRoom->uiLot)->uiRooms++;
 	return (uint16)(masRooms.NumElements() - 1);

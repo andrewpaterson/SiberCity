@@ -202,6 +202,10 @@ void CCityGrid::SetPattern(int32 x, int32 y, int32 iLevel, STurnedPattern sPatte
 	int32			iLevels;
 	int32			i;
 
+	if ((iLevel < 0) || (iLevel >= CITY_LEVELS_MAX))
+	{
+		return;
+	}
 	iLevels = Greater(GetLevels(x, y), iLevel + 1);
 	for (i = 0; i < iLevels; i++)
 	{

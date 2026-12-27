@@ -28,10 +28,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHOW_TICKS			160		//How long a big screen has a picture.
 
 
-//What a picture has in it that changes.
 #define SHOP_FRAMES			4
 
 
+//What a picture has in it that changes.
 enum EPictureChange
 {
 	PC_None,
@@ -53,7 +53,8 @@ struct SChangingPixel
 };
 
 
-//One picture's pixels that change, and what they are in each of its frames.  The first frame is always the picture itself.
+//One picture's pixels that change, and what they are in each of its frames.  The first frame is the picture itself, but for
+//a shop that's painted dark, whose first is it lit and whose last is itself.
 struct SChangingPicture
 {
 	bool							bLookedAt;

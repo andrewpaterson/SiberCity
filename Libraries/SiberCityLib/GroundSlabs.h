@@ -35,7 +35,7 @@ struct SGroundSlab
 {
 	uint16			uiKind;
 	const char*		szName;		//Its file in the folder Grounds.
-	int32			iWeight;	//Of the sum of its kind's.
+	int32			iWeight;	//Of 100: each kind's add up to that.
 };
 
 

@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "BaseLib/HashOf.h"
 #include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
 #include "ProceduralLib/CreatureNeeds.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityHomes.h"
@@ -153,6 +154,10 @@ void CCityHomes::Make(CCityMaker* pcCity, CIndoorWays* pcWays, CFootPaths* pcPat
 	}
 	FindShops();
 	AddOutdoors();
+	if (masAreas.NumElements() >= BEHAVIOUR_NONE)
+	{
+		gcLogger.Error("CCityHomes: there are more areas than their numbers hold");
+	}
 	masFound.Kill();
 	masFound.Init();
 	mauiFound.Kill();
@@ -331,6 +336,11 @@ void CCityHomes::AddSpot(const SRoomSpot* psSpot)
 	SRoomSpot	sSpot;
 
 	sSpot = *psSpot;
+	if (masAreas.Tail()->uiSpots == UINT16_MAX)
+	{
+		gcLogger.Error("CCityHomes: an area has more spots than its count holds");
+		return;
+	}
 	masSpots.Add(&sSpot);
 	masAreas.Tail()->uiSpots++;
 }

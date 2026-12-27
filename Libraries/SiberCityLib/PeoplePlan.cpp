@@ -65,6 +65,7 @@ void CPeoplePlan::Make(CCityHomes* pcHomes, uint32 uiSeed, size uiMost)
 	Kill();
 	Init();
 	mpcHomes = pcHomes;
+	uiMost = Lesser(uiMost, (size)BEHAVIOUR_NONE - 1);
 	mcRandom.Kill();
 	mcRandom.Init(uiSeed + 77);
 	uiBeds = 0;
