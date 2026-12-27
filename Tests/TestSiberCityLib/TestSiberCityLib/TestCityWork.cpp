@@ -238,7 +238,7 @@ static void CheckYoung(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	uint16					uiPost;
 	uint8					uiAge;
 	uint8					uiNone;
-	uint8					uiMember;
+	uint16					uiOther;
 	int32					iDesks;
 	int32					iWrong;
 	int32					iUniforms;
@@ -283,10 +283,10 @@ static void CheckYoung(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 			continue;
 		}
 		psHousehold = pcPeople->GetHouseholds()->Get(pcPeople->GetPerson(uiWho)->uiHousehold);
-		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
 		{
-			uiPost = pcPeople->GetPerson((uint16)(psHousehold->uiFirst + uiMember))->uiPost;
-			iWrong += ((pcPeople->GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge < CAG_Grown) || ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPost(uiPost)->uiWage != 0))) ? 0 : 1;
+			uiPost = pcPeople->GetPerson(uiOther)->uiPost;
+			iWrong += ((pcPeople->GetCreature(uiOther)->uiAge < CAG_Grown) || ((uiPost != BEHAVIOUR_NONE) && (pcPeople->GetPost(uiPost)->uiWage != 0))) ? 0 : 1;
 		}
 	}
 	auiTaken.Kill();

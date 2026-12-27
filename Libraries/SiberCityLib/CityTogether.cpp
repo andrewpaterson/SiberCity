@@ -108,6 +108,7 @@ uint16 CCityBehaviour::FindCompany(uint16 uiWho)
 {
 	SHousehold*		psHousehold;
 	SCreatureTie*	psTie;
+	uint16			uiOther;
 	uint16			uiNearest;
 	int32			iNearest;
 	uint8			ui;
@@ -117,9 +118,9 @@ uint16 CCityBehaviour::FindCompany(uint16 uiWho)
 	if (GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE)
 	{
 		psHousehold = GetHouseholdOf(uiWho);
-		for (ui = 0; ui < psHousehold->uiPeople; ui++)
+		for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
 		{
-			ConsiderCompany(uiWho, (uint16)(psHousehold->uiFirst + ui), &uiNearest, &iNearest);
+			ConsiderCompany(uiWho, uiOther, &uiNearest, &iNearest);
 		}
 	}
 	for (ui = 0; (ui < TIES_EACH) && (uiNearest == BEHAVIOUR_NONE); ui++)

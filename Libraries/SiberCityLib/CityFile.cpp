@@ -1336,6 +1336,7 @@ bool CCityFile::AreHouseholdsGood(void)
 	const SCityPerson*		psPerson;
 	uint32					uiDwellings;
 	uint32					ui;
+	uint16					uiWho;
 	uint8					uiMember;
 
 	uiDwellings = FindSection(CITY_SECTION_DWELLINGS)->uiItems;
@@ -1366,16 +1367,22 @@ bool CCityFile::AreHouseholdsGood(void)
 	{
 		psHousehold = &((const SCityHousehold*)GetItems(CITY_SECTION_HOUSEHOLDS))[ui].sHousehold;
 		if (!IsNumberOf(psHousehold->uiDwelling, CITY_SECTION_DWELLINGS) || (psDwelling[psHousehold->uiDwelling].sDwelling.uiHousehold != ui) || (psHousehold->uiPeople == 0) ||
-			!IsNumberOf((uint32)psHousehold->uiFirst + psHousehold->uiPeople - 1, CITY_SECTION_PEOPLE) || !IsHolderOrNone(psHousehold->uiLarder) || !IsHolderOrNone(psHousehold->uiBin))
+			!IsHolderOrNone(psHousehold->uiLarder) || !IsHolderOrNone(psHousehold->uiBin))
 		{
 			return false;
 		}
+		uiWho = psHousehold->uiFirst;
 		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
 		{
-			if (psPerson[psHousehold->uiFirst + uiMember].sPerson.uiHousehold != ui)
+			if (!IsNumberOf(uiWho, CITY_SECTION_PEOPLE) || (psPerson[uiWho].sPerson.uiHousehold != ui))
 			{
 				return false;
 			}
+			uiWho = psPerson[uiWho].uiNext;
+		}
+		if (uiWho != BEHAVIOUR_NONE)
+		{
+			return false;
 		}
 	}
 	return true;

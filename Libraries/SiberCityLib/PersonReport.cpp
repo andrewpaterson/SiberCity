@@ -121,8 +121,8 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 	else
 	{
 		pszDest->Append(", with ");
-		uiOther = psHousehold->uiFirst;
-		for (iOthers = 0; iOthers < iNamed; uiOther++)
+		iOthers = 0;
+		for (uiOther = psHousehold->uiFirst; iOthers < iNamed; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
 		{
 			if (uiOther == uiWho)
 			{

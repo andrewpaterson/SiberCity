@@ -1,5 +1,5 @@
 Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 8 and 10
-Next: step 9 when the graphics session's repainting is committed, then step 11
+Next: step 9, then steps 13 and 14 (longer fights and staffed food stalls, which the user chose on 2026-12-27), then step 11, whose first part is built
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -27,14 +27,17 @@ Can be done after step 4, as it needs a place for each person to stand.
 - Step 7: onlookers, and fear in the streets
 - Step 8: talk, doing things together, visits, outdoors, families
 
-Waits for the graphics session. It's changing the same files for its repainting, and they're best changed once that's
-committed.
+Waited for the graphics session's repainting, which was committed on 2026-12-27.
 - Step 9: neat pod rooms, bigger common rooms, fewer people in pods, more homes for two. You hear the new split of
-  homes first. It moves up as soon as the files are free.
+  homes first.
 
 Planned now, and waits for other steps.
 - Step 10: walking in the road. Any time after steps 1 and 2.
 - Step 11: new couples form, part, and move in and out together. After steps 5, 8 and 9.
+
+Asked for on 2026-12-27.
+- Step 13: longer fights, and more of them. Any time.
+- Step 14: somebody serves at the food stalls. After step 9, as it takes people from those without work.
 
 Has to be planned with you first.
 - Step 12: gangs, which also need steps 4, 7 and 8
@@ -45,12 +48,9 @@ Each step is tested, looked at and committed by itself, and not pushed. Step 12 
 Questions for the user
 ----------------------
 They're added here as the steps are built, with what was done meanwhile.
-1. Should fights last longer, and be more common?  In a small city of 2,000 there are about 250 arguments a day, of 5 or 6
-   seconds as it's watched, but only 1 or 2 fights, of 4 seconds.  A crowd hardly has time to gather for one.
-   (a) fights of 10 to 15 seconds, and about 5 a day.  (b) as they are now.  Meanwhile: (b).
-2. Should somebody serve at the food stalls in the streets?  Some 80 stand in the small test city and nobody uses them.
-   (a) yes, each with a post of its own, so there's food nearer to people and more to see in the streets.  (b) no, they
-   stay as they are.  Meanwhile: (b); the vending machines in the streets are used now.
+1. Should fights last longer, and be more common?  Yes: 10 to 15 seconds, and about 5 a day in a small city (you,
+   2026-12-27).  Step 13.
+2. Should somebody serve at the food stalls in the streets?  Yes, at every one of them (you, 2026-12-27).  Step 14.
 
 
 Step 1: nobody in a chase waits for the lights (police chases, 7)
@@ -493,7 +493,7 @@ Seeing it
 
 How it's built
 - A household is a run of people whose numbers follow each other, so today nobody can change households. It becomes a
-  list of whoever's in it. That goes in first and by itself, with the city behaving exactly as before.
+  list of whoever's in it. That goes in first and by itself, with the city behaving exactly as before. (Built 2026-12-27.)
 - It changes the city's file, so I'd agree the version number with the graphics session.
 - Whether two become a couple is looked at only when they've just spent time together, and parting once a week with
   the rent, so it costs next to nothing.
@@ -503,6 +503,37 @@ How it's built
 Done when: a test runs 8 weeks: about 10 couples form and 5 part a day, everyone's in exactly one household with a
 home and a bed, no money's lost or made by it, children are never left without a grown-up, and it's the same after
 saving and loading. You follow one couple from meeting to moving in, and one from quarrel to moving out.
+
+Step 13: longer fights, and more of them
+----------------------------------------
+Fights last 10 to 15 seconds as it's watched, and there are about 5 a day in a small city of 2,000 (you, 2026-12-27).
+Today there are 1 or 2, of 4 seconds. The rest is mine.
+1. They push and swing at each other in turns, and circle a little, in the poses that are painted already.
+2. It ends when one of them has had enough and runs, when a friend or an officer pulls them apart, or when both are
+   spent. The one who runs goes straight across the road, as step 10 has it.
+3. A fight can spill off the pavement into the road. Vehicles stop for them, and they're back on it within 5 seconds.
+4. Whoever watches has time to come up (step 7), and an officer who's near time to get there.
+5. More of them come of quarrels that were there already, mostly between the hot-tempered. The rest of the city isn't
+   angrier for it, and as many are hurt or taken in for each fight as now.
+
+Done when: a test over five days in a small city has 3 to 7 fights a day, of 10 to 15 seconds each, with somebody
+watching most of those in the street, and traffic isn't held up for longer than by a push off the kerb.
+
+
+Step 14: somebody serves at the food stalls
+-------------------------------------------
+Every food stall in the streets has somebody serving at it (you, 2026-12-27). Some 80 stand in the small test city. The
+rest is mine.
+1. Each stall is a post, with a place for whoever serves behind the counter and two or three in front for those who eat.
+   Its hours are those that people are about in: most from 11:00 to 21:00, and some by stations and bars until late.
+2. It's filled as other posts are, from those without work first. One that nobody can be found for stays shut.
+3. People eat there as they do at a food counter, standing, for less than indoors. It counts as a place to eat near them.
+4. A stall that's shut has nobody at it, and nobody goes there. No new pictures.
+5. The other stalls, of fish and of parts, stay as they are until you say so.
+
+Done when: a test finds each open stall with one person behind it in its hours, people eating at them at midday and in
+the evening, nobody going to one that's shut, and no more people hungry than before.
+
 
 Step 12: gangs (to plan with you)
 ---------------------------------

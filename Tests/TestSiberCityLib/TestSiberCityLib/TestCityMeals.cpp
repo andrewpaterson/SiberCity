@@ -45,7 +45,6 @@ static void TestBabiesTied(CCityBehaviour* pcPeople)
 	SCreatureTie*	psTie;
 	uint16			uiBaby;
 	uint16			uiOther;
-	uint8			ui;
 	int32			iBabies;
 	int32			iUntied;
 
@@ -59,9 +58,8 @@ static void TestBabiesTied(CCityBehaviour* pcPeople)
 		}
 		iBabies++;
 		psHousehold = pcPeople->GetHouseholdOf(uiBaby);
-		for (ui = 0; ui < psHousehold->uiPeople; ui++)
+		for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
 		{
-			uiOther = (uint16)(psHousehold->uiFirst + ui);
 			if (pcPeople->GetCreature(uiOther)->uiAge > CAG_Teen)
 			{
 				psTie = pcPeople->GetTies()->Find(uiOther, uiBaby);

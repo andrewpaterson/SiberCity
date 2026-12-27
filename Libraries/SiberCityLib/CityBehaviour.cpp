@@ -494,9 +494,9 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 
 	psHousehold = mpHouseholds->Get(uiHousehold);
 	psArea = msParts.pcHomes->GetArea(psHousehold->uiDwelling);
-	for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		*mauiBeds.Get((size)psHousehold->uiFirst + uiMember) = HOME_SPOTS_NONE;
+		*mauiBeds.Get(uiWho) = HOME_SPOTS_NONE;
 	}
 	for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 	{
@@ -506,11 +506,13 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			mpOffers->Get(psSpot->uiOffer)->uiRole = HOME_NOBODYS;
 		}
 	}
-	bPair = (psHousehold->uiPeople > 1) && (mpTies->Find(psHousehold->uiFirst, (uint16)(psHousehold->uiFirst + 1)) != NULL) && (mpTies->Find(psHousehold->uiFirst, (uint16)(psHousehold->uiFirst + 1))->uiKind == CTI_Partner);
+	uiWho = mpHouseholds->GetMember(uiHousehold, 1);
+	bPair = (uiWho != BEHAVIOUR_NONE) && (mpTies->Find(psHousehold->uiFirst, uiWho) != NULL) && (mpTies->Find(psHousehold->uiFirst, uiWho)->uiKind == CTI_Partner);
 	for (uiPass = bPair ? 0 : 1; uiPass < 3; uiPass++)
 	{
 		//Those two, then each in a bed of their own, and then whoever's left where there's a place.
 		uiMember = 0;
+		uiWho = psHousehold->uiFirst;
 		for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 		{
 			psSpot = msParts.pcHomes->GetSpot(ui);
@@ -519,21 +521,21 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			{
 				continue;
 			}
-			while ((uiMember < psHousehold->uiPeople) && ((*mauiBeds.Get((size)psHousehold->uiFirst + uiMember) != HOME_SPOTS_NONE) || (GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge == CAG_Baby)))
+			while ((uiWho != BEHAVIOUR_NONE) && ((*mauiBeds.Get(uiWho) != HOME_SPOTS_NONE) || (GetCreature(uiWho)->uiAge == CAG_Baby)))
 			{
+				uiWho = mpHouseholds->GetNext(uiWho);
 				uiMember++;
 			}
-			if ((uiMember >= psHousehold->uiPeople) || ((uiPass == 0) && (uiMember > 1)))
+			if ((uiWho == BEHAVIOUR_NONE) || ((uiPass == 0) && (uiMember > 1)))
 			{
 				break;
 			}
-			*mauiBeds.Get((size)psHousehold->uiFirst + uiMember) = ui;
+			*mauiBeds.Get(uiWho) = ui;
 			mpOffers->Get(psSpot->uiOffer)->uiRole = (uint8)(uiMember + 1);
 		}
 	}
-	for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		uiWho = (uint16)(psHousehold->uiFirst + uiMember);
 		for (ui = psArea->uiFirstSpot; ui < psArea->uiFirstSpot + psArea->uiSpots; ui++)
 		{
 			psSpot = msParts.pcHomes->GetSpot(ui);
@@ -570,12 +572,13 @@ void CCityBehaviour::Settle(uint16 uiHousehold)
 	psHousehold->uiLarder = masHolders.Get(psHousehold->uiDwelling)->uiLarder;
 	psHousehold->uiBin = masHolders.Get(psHousehold->uiDwelling)->uiBin;
 	ShareBeds(uiHousehold);
-	for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+	uiMember = 0;
+	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		uiWho = (uint16)(psHousehold->uiFirst + uiMember);
 		psCreature = GetCreature(uiWho);
 		uiBed = *mauiBeds.Get(uiWho);
 		uiSpot = msParts.pcHomes->FindFloorSpot(psHousehold->uiDwelling, uiMember);
+		uiMember++;
 		uiSpot = ((uiSpot == HOME_SPOTS_NONE) || (psCreature->uiAge == CAG_Baby)) ? uiBed : uiSpot;
 		uiSpot = (uiSpot == HOME_SPOTS_NONE) ? msParts.pcHomes->GetArea(psHousehold->uiDwelling)->uiFirstSpot : uiSpot;
 		psCreature->sHome = msParts.pcHomes->GetSpot(uiSpot)->sPlace;
@@ -2402,12 +2405,12 @@ uint16 CCityBehaviour::GetTended(uint16 uiWho)
 bool CCityBehaviour::IsHeld(uint16 uiBaby)
 {
 	SHousehold*	psHousehold;
-	uint8		uiMember;
+	uint16		uiWho;
 
 	psHousehold = GetHouseholdOf(uiBaby);
-	for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
-		if (GetTended((uint16)(psHousehold->uiFirst + uiMember)) == uiBaby)
+		if (GetTended(uiWho) == uiBaby)
 		{
 			return true;
 		}

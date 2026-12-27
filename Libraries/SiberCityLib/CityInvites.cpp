@@ -80,6 +80,7 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 	SDoing*			psDoing;
 	uint16			uiTask;
 	uint16			uiShop;
+	uint16			uiOther;
 	uint16			uiGoing;
 	uint8			ui;
 	bool			bAtHome;
@@ -98,9 +99,9 @@ void CCityBehaviour::AskAlong(uint16 uiWho)
 	uiShop = (bAtHome || (uiTask == PTA_Stroll)) ? (uint16)BEHAVIOUR_NONE : mpOffers->Get(psDoing->sWant.uiOffer)->uiArea;
 	uiGoing = 0;
 	psHousehold = GetHouseholdOf(uiWho);
-	for (ui = 0; (ui < psHousehold->uiPeople) && (bAtHome || (uiGoing < ASK_MOST)); ui++)
+	for (uiOther = psHousehold->uiFirst; (uiOther != BEHAVIOUR_NONE) && (bAtHome || (uiGoing < ASK_MOST)); uiOther = mpHouseholds->GetNext(uiOther))
 	{
-		uiGoing = (uint16)(uiGoing + (Ask(uiWho, (uint16)(psHousehold->uiFirst + ui), uiTask, uiShop) ? 1 : 0));
+		uiGoing = (uint16)(uiGoing + (Ask(uiWho, uiOther, uiTask, uiShop) ? 1 : 0));
 	}
 	for (ui = 0; (ui < TIES_EACH) && !bAtHome && (uiGoing < ASK_MOST); ui++)
 	{
@@ -345,7 +346,6 @@ void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
 	SDoing*		psDoing;
 	uint16		uiChild;
 	uint16		uiTask;
-	uint8		ui;
 	bool		bChild;
 
 	if ((GetCreature(uiWho)->uiAge == CAG_Teen) || !IsHome(uiWho) || (GetPerson(uiWho)->uiHousehold == BEHAVIOUR_NONE) || ((psWant->uiTask != CTA_Linger) && (psWant->uiTask != PTA_SitAbout) && (psWant->uiTask != PTA_RestInBed)))
@@ -358,9 +358,8 @@ void CCityBehaviour::FindFamily(uint16 uiWho, SWant* psWant)
 		return;
 	}
 	psHousehold = GetHouseholdOf(uiWho);
-	for (ui = 0; ui < psHousehold->uiPeople; ui++)
+	for (uiChild = psHousehold->uiFirst; uiChild != BEHAVIOUR_NONE; uiChild = mpHouseholds->GetNext(uiChild))
 	{
-		uiChild = (uint16)(psHousehold->uiFirst + ui);
 		if ((uiChild == uiWho) || (GetCreature(uiChild)->uiAge != CAG_Child) || !IsHome(uiChild) || mpSteps->IsFree(uiChild) || mcWalkers.IsWalking(uiChild) || (!bChild && IsSeenTo(uiWho, uiChild)))
 		{
 			continue;
@@ -422,12 +421,10 @@ bool CCityBehaviour::IsSeenTo(uint16 uiWho, uint16 uiChild)
 	SHousehold*	psHousehold;
 	SDoing*		psDoing;
 	uint16		uiOther;
-	uint8		ui;
 
 	psHousehold = GetHouseholdOf(uiChild);
-	for (ui = 0; ui < psHousehold->uiPeople; ui++)
+	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = mpHouseholds->GetNext(uiOther))
 	{
-		uiOther = (uint16)(psHousehold->uiFirst + ui);
 		psDoing = mpSteps->Get(uiOther);
 		if ((uiOther != uiWho) && !mpSteps->IsFree(uiOther) && ((psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && (psDoing->sWant.sReason.uiWho == uiChild))
 		{

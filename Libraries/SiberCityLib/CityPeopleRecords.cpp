@@ -187,7 +187,7 @@ void CCityPeopleRecords::MakePeople(void)
 		psPerson->sCreature = *mpcPeople->GetCreature(uiWho);
 		psPerson->sPlace = mpcPeople->GetPlace(uiWho);
 		psPerson->sWear = *mpcPeople->GetLook(uiWho);
-		psPerson->uiPad = 0;
+		psPerson->uiNext = mpcPeople->GetHouseholds()->GetNext(uiWho);
 
 		psTies = masTies.Add();
 		memset(psTies, 0, sizeof(SCityTies));
