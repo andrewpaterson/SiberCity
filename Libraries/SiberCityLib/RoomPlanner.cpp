@@ -540,6 +540,44 @@ SBuiltCell* CRoomPlanner::GetBuilt(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A game cell of the city's by its place in the lot, and what's written of one
+// in the lot, at the storey being planned.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CRoomPlanner::GetInLot(SInt32Vec2 sCell) { return SInt32Vec2(sCell.x - mpsLot->cRect.GetLeft(), sCell.y - mpsLot->cRect.GetTop()); }
+SRoomCell* CRoomPlanner::GetRoomCell(int32 x, int32 y) { return mpcRooms->GetCell(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), miStorey); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the unit being planned has that storey there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::IsBuilt(int32 x, int32 y, int32 iStorey)
+{
+	SBuiltCell*	psCell;
+
+	psCell = GetBuilt(x, y);
+	return (psCell != NULL) && (psCell->uiUnit == miUnit) && (iStorey >= psCell->uiLow) && (iStorey < psCell->uiStoreys);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's of the lot with nothing at the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::IsOpenGround(int32 x, int32 y)
+{
+	SBuiltCell*	psCell;
+
+	psCell = GetBuilt(x, y);
+	return (psCell != NULL) && ((psCell->uiStoreys == 0) || (psCell->uiLow > 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether what's outside the storey there is of the same lot and can be
 // stood on: a lower part's roof, or open ground.
 //
@@ -548,12 +586,12 @@ bool CRoomPlanner::IsRoof(int32 x, int32 y)
 {
 	SBuiltCell*	psCell;
 
-	psCell = GetBuilt(x, y);
-	if (psCell == NULL)
+	if (miStorey == 0)
 	{
-		return false;
+		return IsOpenGround(x, y);
 	}
-	return (miStorey == 0) ? ((psCell->uiStoreys == 0) || (psCell->uiLow > 0)) : ((psCell->uiStoreys == miStorey) && (psCell->uiUnit == miUnit));
+	psCell = GetBuilt(x, y);
+	return (psCell != NULL) && (psCell->uiStoreys == miStorey) && (psCell->uiUnit == miUnit);
 }
 
 
@@ -563,9 +601,9 @@ bool CRoomPlanner::IsRoof(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::LoadStorey(void)
 {
-	SBuiltCell*	psCell;
 	SInt32Vec2	sUp;
 	SInt32Vec2	sStair;
+	SInt32Vec2	sLift;
 	int32		x;
 	int32		y;
 
@@ -573,19 +611,19 @@ void CRoomPlanner::LoadStorey(void)
 	{
 		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
 		{
-			psCell = GetBuilt(x, y);
-			Set(x, y, ((psCell->uiUnit == miUnit) && (miStorey >= psCell->uiLow) && (miStorey < psCell->uiStoreys)) ? PC_Free : PC_Outside);
+			Set(x, y, IsBuilt(x, y, miStorey) ? PC_Free : PC_Outside);
 		}
 	}
 	if (mpsUnit->bCore)
 	{
 		sUp = GetSideStep(GetOppositeSide(mpsUnit->eStairSide));
-		sStair.Init(mpsUnit->sStair.x - mpsLot->cRect.GetLeft(), mpsUnit->sStair.y - mpsLot->cRect.GetTop());
+		sStair = GetInLot(mpsUnit->sStair);
 		Set(sStair.x, sStair.y, PC_Core);
 		Set(sStair.x + sUp.x, sStair.y + sUp.y, PC_Core);
 		if (mpsUnit->bLift)
 		{
-			Set(mpsUnit->sLift.x - mpsLot->cRect.GetLeft(), mpsUnit->sLift.y - mpsLot->cRect.GetTop(), PC_Core);
+			sLift = GetInLot(mpsUnit->sLift);
+			Set(sLift.x, sLift.y, PC_Core);
 		}
 	}
 }
@@ -601,11 +639,11 @@ void CRoomPlanner::LoadStorey(void)
 void CRoomPlanner::MakeWays(void)
 {
 	SInt32Vec2	sCore;
-	SInt32Vec2	sBack;
 	SInt32Vec2	sDoor;
 	bool		bAlongX;
 	int32		iMost;
 	int32		iSide;
+	int32		iAlong;
 	int32		x;
 	int32		y;
 
@@ -657,12 +695,10 @@ void CRoomPlanner::MakeWays(void)
 	}
 	for (iSide = 0; (miStorey == 0) && !IsHouse() && !IsWideOpen() && (iSide < CS_Max); iSide++)
 	{
-		sBack = GetSideStep((ECitySide)iSide);
 		if (mpsBuilding->aiBackDoors[iSide] >= 0)
 		{
-			x = (sBack.x == 0) ? mpsBuilding->aiBackDoors[iSide] - mpsLot->cRect.GetLeft() : ((sBack.x > 0) ? mpsLot->cRect.GetWidth() - 1 : 0);
-			y = (sBack.y == 0) ? mpsBuilding->aiBackDoors[iSide] - mpsLot->cRect.GetTop() : ((sBack.y > 0) ? mpsLot->cRect.GetHeight() - 1 : 0);
-			Connect(SInt32Vec2(x, y));
+			iAlong = mpsBuilding->aiBackDoors[iSide] - GetStart(&mpsLot->cRect, !IsAlongX(iSide));
+			Connect(GetInLot(GetCellInFrom(&mpsLot->cRect, (ECitySide)iSide, iAlong, 0)));
 		}
 	}
 	if (!IsHouse() && !IsWideOpen())
@@ -693,7 +729,7 @@ void CRoomPlanner::MakeWaysOver(void)
 		{
 			if (mpcLayout->GetCell(psCrossing->asEnds[iEnd].x, psCrossing->asEnds[iEnd].y)->uiLot == muiLot)
 			{
-				Connect(SInt32Vec2(psCrossing->asEnds[iEnd].x - mpsLot->cRect.GetLeft(), psCrossing->asEnds[iEnd].y - mpsLot->cRect.GetTop()));
+				Connect(GetInLot(psCrossing->asEnds[iEnd]));
 			}
 		}
 	}
@@ -712,9 +748,8 @@ SInt32Vec2 CRoomPlanner::GetFrontDoor(void)
 	SInt32Vec2	sPlace;
 
 	sStep = GetSideStep(GetOppositeSide(mpsLot->eFront));
-	sPlace.x = (sStep.x == 0) ? mpsUnit->iDoorAlong : ((sStep.x > 0) ? 0 : mpsLot->cRect.GetWidth() - 1);
-	sPlace.y = (sStep.y == 0) ? mpsUnit->iDoorAlong : ((sStep.y > 0) ? 0 : mpsLot->cRect.GetHeight() - 1);
-	while ((GetBuilt(sPlace.x, sPlace.y) != NULL) && ((GetBuilt(sPlace.x, sPlace.y)->uiStoreys == 0) || (GetBuilt(sPlace.x, sPlace.y)->uiLow > 0)))
+	sPlace = GetInLot(GetLotPlace(mpsLot, mpsUnit->iDoorAlong, 0));
+	while (IsOpenGround(sPlace.x, sPlace.y))
 	{
 		sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
 	}
@@ -1923,7 +1958,7 @@ void CRoomPlanner::WriteRooms(void)
 			{
 				if (Get(x, y) == uiCell)
 				{
-					psCell = mpcRooms->GetCell(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), miStorey);
+					psCell = GetRoomCell(x, y);
 					psCell->uiRoom = uiRoom;
 					sRoom.uiCells++;
 					iLeft = Lesser(iLeft, x);
@@ -2000,7 +2035,7 @@ void CRoomPlanner::WriteWalls(void)
 				uiThere = Get(x + sStep.x, y + sStep.y);
 				if ((uiThere != PC_Outside) && (uiThere != uiHere) && ((uiThere >= PC_Room) || (uiHere >= PC_Room)))
 				{
-					psCell = mpcRooms->GetCell(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop(), miStorey);
+					psCell = GetRoomCell(x, y);
 					psCell->uiWalls |= 1 << aeSides[i];
 				}
 			}
@@ -2192,33 +2227,18 @@ bool CRoomPlanner::FindSide(uint16 uiFrom, uint16 uiTo, bool bRoof, SInt32Vec2* 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In the inside wall on a side of a place, which may be the next one's.
+// In the inside wall on a side of a place.  If not bDoor it's a way through with
+// no door in it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::PutDoor(SInt32Vec2 sPlace, ECitySide eSide, bool bDoor)
-{
-	SRoomCell*	psCell;
-	SInt32Vec2	sStep;
-
-	if (IsSeenSide(eSide))
-	{
-		sStep = GetSideStep(eSide);
-		sPlace.Init(sPlace.x + sStep.x, sPlace.y + sStep.y);
-		eSide = GetOppositeSide(eSide);
-	}
-	psCell = mpcRooms->GetCell(sPlace.x + mpsLot->cRect.GetLeft(), sPlace.y + mpsLot->cRect.GetTop(), miStorey);
-	psCell->uiDoors |= (1 << eSide) | (bDoor ? (1 << (eSide + ROOM_DOOR_SHIFT)) : 0);
-}
+void CRoomPlanner::PutDoor(SInt32Vec2 sPlace, ECitySide eSide, bool bDoor) { mpcRooms->PutDoor(sPlace.x + mpsLot->cRect.GetLeft(), sPlace.y + mpsLot->cRect.GetTop(), miStorey, eSide, bDoor); }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::PutRoofDoor(SInt32Vec2 sPlace, ECitySide eSide)
-{
-	mpcRooms->GetCell(sPlace.x + mpsLot->cRect.GetLeft(), sPlace.y + mpsLot->cRect.GetTop(), miStorey)->uiRoofDoors |= 1 << eSide;
-}
+void CRoomPlanner::PutRoofDoor(SInt32Vec2 sPlace, ECitySide eSide) { GetRoomCell(sPlace.x, sPlace.y)->uiRoofDoors |= 1 << eSide; }
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -123,6 +123,7 @@ public:
 	SRoomCell*		GetCell(int32 x, int32 y, int32 iStorey);
 	uint8			GetKind(int32 x, int32 y, int32 iStorey);
 	uint8			GetWall(int32 x, int32 y, int32 iStorey, ECitySide eSide);
+	void			PutDoor(int32 x, int32 y, int32 iStorey, ECitySide eSide, bool bDoor);
 	bool			CanPass(int32 x, int32 y, int32 iStorey, ECitySide eSide);
 
 	size			NumRooms(void) const;
@@ -137,6 +138,9 @@ public:
 	int32			CountPeople(size uiLot);
 	void			DrawPlan(CChars* pszDest, size uiLot, int32 iStorey);
 	void			Report(CChars* pszDest);
+
+protected:
+	SRoomCell*		GetWallCell(int32 x, int32 y, int32 iStorey, ECitySide* peSide);
 };
 
 

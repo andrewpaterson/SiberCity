@@ -216,6 +216,10 @@ protected:
 	uint16			Get(int32 x, int32 y);
 	void			Set(int32 x, int32 y, uint16 uiCell);
 	SBuiltCell*		GetBuilt(int32 x, int32 y);
+	SInt32Vec2		GetInLot(SInt32Vec2 sCell);
+	SRoomCell*		GetRoomCell(int32 x, int32 y);
+	bool			IsBuilt(int32 x, int32 y, int32 iStorey);
+	bool			IsOpenGround(int32 x, int32 y);
 	bool			IsRoof(int32 x, int32 y);
 	bool			IsHouse(void);
 	bool			IsOffices(void);

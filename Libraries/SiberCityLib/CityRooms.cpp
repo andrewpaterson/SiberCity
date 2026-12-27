@@ -345,6 +345,41 @@ uint8 CCityRooms::GetKind(int32 x, int32 y, int32 iStorey)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The game cell that the wall on a side of one is kept with, and the side of
+// that it's on: a wall to the south or the east is the next cell's to the north
+// or the west.
+//
+//////////////////////////////////////////////////////////////////////////
+SRoomCell* CCityRooms::GetWallCell(int32 x, int32 y, int32 iStorey, ECitySide* peSide)
+{
+	SInt32Vec2	sBeside;
+
+	if (!IsSeenSide(*peSide))
+	{
+		return GetCell(x, y, iStorey);
+	}
+	sBeside = GetBeside(x, y, *peSide);
+	*peSide = GetOppositeSide(*peSide);
+	return GetCell(sBeside.x, sBeside.y, iStorey);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A way through the wall, with a door in it or not.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRooms::PutDoor(int32 x, int32 y, int32 iStorey, ECitySide eSide, bool bDoor)
+{
+	SRoomCell*	psCell;
+
+	psCell = GetWallCell(x, y, iStorey, &eSide);
+	psCell->uiDoors |= (1 << eSide) | (bDoor ? (1 << (eSide + ROOM_DOOR_SHIFT)) : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's between a game cell of a storey and the next one to a side of it:
 // ROOM_WALL_...
 //
@@ -352,17 +387,8 @@ uint8 CCityRooms::GetKind(int32 x, int32 y, int32 iStorey)
 uint8 CCityRooms::GetWall(int32 x, int32 y, int32 iStorey, ECitySide eSide)
 {
 	SRoomCell*	psCell;
-	SInt32Vec2	sStep;
 
-	if (IsSeenSide(eSide))
-	{
-		//It's in the other cell.
-		sStep = GetSideStep(eSide);
-		x += sStep.x;
-		y += sStep.y;
-		eSide = GetOppositeSide(eSide);
-	}
-	psCell = GetCell(x, y, iStorey);
+	psCell = GetWallCell(x, y, iStorey, &eSide);
 	if ((psCell == NULL) || ((psCell->uiWalls & (1 << eSide)) == 0))
 	{
 		return ROOM_WALL_NONE;

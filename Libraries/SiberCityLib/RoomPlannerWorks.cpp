@@ -71,18 +71,16 @@ bool CRoomPlanner::IsWorks(void)
 //////////////////////////////////////////////////////////////////////////
 int32 CRoomPlanner::CountStorey(int32 iStorey)
 {
-	SBuiltCell*	psCell;
-	int32		iCells;
-	int32		x;
-	int32		y;
+	int32	iCells;
+	int32	x;
+	int32	y;
 
 	iCells = 0;
 	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
 	{
 		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
 		{
-			psCell = GetBuilt(x, y);
-			iCells += ((psCell->uiUnit == miUnit) && (iStorey >= psCell->uiLow) && (iStorey < psCell->uiStoreys)) ? 1 : 0;
+			iCells += IsBuilt(x, y, iStorey) ? 1 : 0;
 		}
 	}
 	return iCells;
