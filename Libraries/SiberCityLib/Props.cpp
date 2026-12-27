@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "CityTraffic.h"
 #include "PropBoxes.h"
 
@@ -988,7 +989,7 @@ bool CPropTable::Find(const char* szName, uint16* puiProp)
 
 	for (ui = 0; ui < NumProps(); ui++)
 	{
-		if (strcmp(Get(ui)->szName, szName) == 0)
+		if (StringCompare(Get(ui)->szName, szName) == 0)
 		{
 			*puiProp = ui;
 			return true;

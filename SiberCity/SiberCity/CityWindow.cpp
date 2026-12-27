@@ -123,42 +123,42 @@ void CCityWindow::ReadArguments(int argc, char* argv[])
 
 	for (i = 1; i < argc; i++)
 	{
-		if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_EXIT) == 0)
+		if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_EXIT) == 0)
 		{
 			mbSnapshotExit = true;
 		}
 		else if (i + 1 < argc)
 		{
 			szValue = argv[i + 1];
-			if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_SEED) == 0)
+			if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_SEED) == 0)
 			{
 				muiSeed = (uint32)strtoul(szValue, NULL, 10);
 			}
-			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_PLACE) == 0)
+			else if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_PLACE) == 0)
 			{
 				ReadPlace(szValue);
 			}
-			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_TIME) == 0)
+			else if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_TIME) == 0)
 			{
 				ReadTime(szValue);
 			}
-			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_PASS) == 0)
+			else if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_PASS) == 0)
 			{
 				miPassMinutes = Greater(0, Lesser(atoi(szValue), SIMULATION_MINUTES_IN_DAY));
 			}
-			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_WHO) == 0)
+			else if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_WHO) == 0)
 			{
 				miStartWho = atoi(szValue);
 			}
-			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_BOARD) == 0)
+			else if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_BOARD) == 0)
 			{
-				meColours = (strcmp(szValue, "SFT65") == 0) ? BD_SFT65 : ((strcmp(szValue, "HCP65") == 0) ? BD_HCP65 : BD_Max);
+				meColours = (StringCompare(szValue, "SFT65") == 0) ? BD_SFT65 : ((StringCompare(szValue, "HCP65") == 0) ? BD_HCP65 : BD_Max);
 			}
-			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_MAP) == 0)
+			else if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_MAP) == 0)
 			{
 				meMapColours = (ECityMapColours)Greater(0, Lesser(atoi(szValue), CMC_Max - 1));
 			}
-			else if (strcmp(argv[i], CITY_WINDOW_ARGUMENT_SNAPSHOT) == 0)
+			else if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_SNAPSHOT) == 0)
 			{
 				mszSnapshot.Set(szValue);
 				miSnapshotTicks = CITY_WINDOW_SNAPSHOT_TICKS;

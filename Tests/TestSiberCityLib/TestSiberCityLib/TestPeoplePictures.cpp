@@ -20,6 +20,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/StringHelper.h"
 #include "SiberCityLib/PeoplePictures.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
@@ -485,7 +486,7 @@ uint8 FindPaintingNamed(const char* szName)
 
 	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
 	{
-		if (strcmp(gasPersonPaintings[ui].szName, szName) == 0)
+		if (StringCompare(gasPersonPaintings[ui].szName, szName) == 0)
 		{
 			return ui;
 		}

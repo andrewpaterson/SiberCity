@@ -26,6 +26,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/GlobalMemory.h"
 #include "BaseLib/LeakDetector.h"
 #include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/TypeNames.h"
 #include "SiberCityLib/AreaChanges.h"
@@ -134,76 +135,76 @@ static bool ReadOptions(int argc, char* argv[], SMakeCityOptions* psOptions)
 	psOptions->iHomes = 0;
 	for (i = 1; i + 1 < argc; i += 2)
 	{
-		if (strcmp(argv[i], "--seed") == 0)
+		if (StringCompare(argv[i], "--seed") == 0)
 		{
 			psOptions->uiSeed = (uint32)strtoul(argv[i + 1], NULL, 10);
 		}
-		else if ((strcmp(argv[i], "--make") == 0) && ((strcmp(argv[i + 1], "city") == 0) || (strcmp(argv[i + 1], "kinds") == 0)))
+		else if ((StringCompare(argv[i], "--make") == 0) && ((StringCompare(argv[i + 1], "city") == 0) || (StringCompare(argv[i + 1], "kinds") == 0)))
 		{
-			psOptions->bKinds = strcmp(argv[i + 1], "kinds") == 0;
+			psOptions->bKinds = StringCompare(argv[i + 1], "kinds") == 0;
 		}
-		else if (strcmp(argv[i], "--relief") == 0)
+		else if (StringCompare(argv[i], "--relief") == 0)
 		{
 			psOptions->iRelief = (int32)strtoul(argv[i + 1], NULL, 10);
 		}
-		else if (strcmp(argv[i], "--pictures") == 0)
+		else if (StringCompare(argv[i], "--pictures") == 0)
 		{
 			psOptions->szPictures = argv[i + 1];
 		}
-		else if (strcmp(argv[i], "--paint") == 0)
+		else if (StringCompare(argv[i], "--paint") == 0)
 		{
 			psOptions->uiPaint = (size)strtoul(argv[i + 1], NULL, 10);
 		}
-		else if ((strcmp(argv[i], "--screen") == 0) && (sscanf(argv[i + 1], "%d,%d", &x, &y) == 2))
+		else if ((StringCompare(argv[i], "--screen") == 0) && (sscanf(argv[i + 1], "%d,%d", &x, &y) == 2))
 		{
 			psOptions->bScreen = true;
 			psOptions->sScreen.Init(x, y);
 		}
-		else if (strcmp(argv[i], "--cut") == 0)
+		else if (StringCompare(argv[i], "--cut") == 0)
 		{
 			psOptions->szCut = argv[i + 1];
 		}
-		else if (strcmp(argv[i], "--out") == 0)
+		else if (StringCompare(argv[i], "--out") == 0)
 		{
 			psOptions->szOut = argv[i + 1];
 		}
-		else if ((strcmp(argv[i], "--view") == 0) && (sscanf(argv[i + 1], "%d,%d,%d,%d", &x, &y, &iWidth, &iHeight) == 4) && (iWidth > 0) && (iHeight > 0))
+		else if ((StringCompare(argv[i], "--view") == 0) && (sscanf(argv[i + 1], "%d,%d,%d,%d", &x, &y, &iWidth, &iHeight) == 4) && (iWidth > 0) && (iHeight > 0))
 		{
 			psOptions->bView = true;
 			psOptions->sView.Init(x, y);
 			psOptions->sViewSize.Init(iWidth, iHeight);
 		}
-		else if (strcmp(argv[i], "--to") == 0)
+		else if (StringCompare(argv[i], "--to") == 0)
 		{
 			psOptions->szViewTo = argv[i + 1];
 		}
-		else if (strcmp(argv[i], "--levels") == 0)
+		else if (StringCompare(argv[i], "--levels") == 0)
 		{
 			psOptions->iLevels = atoi(argv[i + 1]);
 		}
-		else if (strcmp(argv[i], "--where") == 0)
+		else if (StringCompare(argv[i], "--where") == 0)
 		{
 			psOptions->iWhere = atoi(argv[i + 1]);
 		}
-		else if (strcmp(argv[i], "--map") == 0)
+		else if (StringCompare(argv[i], "--map") == 0)
 		{
 			psOptions->szMap = argv[i + 1];
 		}
-		else if (strcmp(argv[i], "--homes") == 0)
+		else if (StringCompare(argv[i], "--homes") == 0)
 		{
 			psOptions->iHomes = atoi(argv[i + 1]);
 		}
-		else if ((strcmp(argv[i], "--rooms") == 0) && (sscanf(argv[i + 1], "%d,%d,%d", &x, &y, &iStorey) == 3))
+		else if ((StringCompare(argv[i], "--rooms") == 0) && (sscanf(argv[i + 1], "%d,%d,%d", &x, &y, &iStorey) == 3))
 		{
 			psOptions->bRooms = true;
 			psOptions->sRooms.Init(x, y);
 			psOptions->iStorey = (int32)iStorey;
 		}
-		else if (strcmp(argv[i], "--frames") == 0)
+		else if (StringCompare(argv[i], "--frames") == 0)
 		{
 			psOptions->iFrames = (int32)strtoul(argv[i + 1], NULL, 10);
 		}
-		else if (strcmp(argv[i], "--minute") == 0)
+		else if (StringCompare(argv[i], "--minute") == 0)
 		{
 			psOptions->iMinute = (int32)strtoul(argv[i + 1], NULL, 10);
 		}

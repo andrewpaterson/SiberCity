@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include <string.h>
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/StringHelper.h"
 #include "BuildingBuilder.h"
 #include "Guide.h"
 #include "Facades.h"
@@ -684,7 +685,7 @@ void CFacades::AddFan(uint8 uiStyle, size uiLower, size uiUpper)
 
 	for (ui = 0; ui < sizeof(gasFanPlaces) / sizeof(SFanPlace); ui++)
 	{
-		if (strcmp(gasFanPlaces[ui].szStyle, gasBuildingStyles[uiStyle].szName) == 0)
+		if (StringCompare(gasFanPlaces[ui].szStyle, gasBuildingStyles[uiStyle].szName) == 0)
 		{
 			sFan.auiFacades[0] = uiLower;
 			sFan.auiFacades[1] = uiUpper;
