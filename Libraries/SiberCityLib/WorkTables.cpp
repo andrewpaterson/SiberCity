@@ -20,6 +20,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "ProceduralLib/BehaviourWorld.h"
 #include "ProceduralLib/PersonTasks.h"
+#include "CityFormat.h"
+#include "Props.h"
+#include "ShopTables.h"
 #include "WorkTables.h"
 
 

@@ -22,7 +22,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __AREA_GLOW_H__
 #include "SupportLib/Image.h"
 #include "AreaDepths.h"
-#include "CityGrid.h"
 
 
 //What a sign gives off, found once from its picture.

@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __BUILDING_PATTERNS_H__
 #define __BUILDING_PATTERNS_H__
 #include "CityGrid.h"
-#include "CityLayout.h"
 
 
 #define FLOOR_SURFACE_Z		1		//A storey's floor is at the pavement's height, over a slab.

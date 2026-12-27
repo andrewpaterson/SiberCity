@@ -21,6 +21,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include <string.h>
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/FootPaths.h"
+#include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/StreetFittings.h"
 #include "TestLib/Assert.h"
 

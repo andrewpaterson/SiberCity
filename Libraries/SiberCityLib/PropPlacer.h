@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __PROP_PLACER_H__
 #define __PROP_PLACER_H__
 #include "CityGrid.h"
-#include "PropBoxes.h"
 
 
 //Puts props into a city where there's room for them, once its ground has its heights.

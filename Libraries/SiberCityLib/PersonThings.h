@@ -22,7 +22,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __PERSON_THINGS_H__
 #include "BaseLib/Chars.h"
 #include "ColourPicture.h"
-#include "PeopleTables.h"
 
 
 //What's small enough to be carried in front of someone.  A baby is one: it's no person made of parts.

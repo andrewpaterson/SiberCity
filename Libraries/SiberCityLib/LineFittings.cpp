@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "LineBuilder.h"
 #include "BuildingFittings.h"
 #include "LineFittings.h"
+#include "LinePlanner.h"
 #include "VehicleColours.h"
 
 

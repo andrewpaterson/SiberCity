@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "HomeTables.h"
 #include "PeopleNames.h"
 #include "PersonClothes.h"
+#include "ShopTables.h"
 
 
 #define HELD_APART				32		//WALK_UNITS further from whoever holds a child's hand than they walk, as they're drawn.

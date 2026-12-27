@@ -19,7 +19,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
-#include "BaseLib/IntegerHelper.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/GroundSlabs.h"

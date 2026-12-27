@@ -20,6 +20,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/Facades.h"
+#include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/PropGroups.h"
 #include "SiberCityLib/TurningPictures.h"
 #include "StandardLib/Objects.h"

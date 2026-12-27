@@ -22,7 +22,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_PEOPLE_FORMAT_H__
 #include "ProceduralLib/BehaviourItems.h"
 #include "ProceduralLib/PersonWorld.h"
-#include "CityFormat.h"
 #include "PersonWear.h"
 
 

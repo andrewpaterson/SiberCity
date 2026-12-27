@@ -22,6 +22,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/AreaGlow.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/LineBuilder.h"
+#include "SiberCityLib/LinePlanner.h"
 #include "SiberCityLib/OpenGround.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"

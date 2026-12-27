@@ -22,7 +22,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __LINE_BUILDER_H__
 #include "CityGrid.h"
 #include "CityLayout.h"
-#include "LinePlanner.h"
 
 
 #define RAILWAY_TRACK_CELLS	2		//A track's width in game cells, as is a lane's of the motorway.

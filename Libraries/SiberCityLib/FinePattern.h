@@ -23,7 +23,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/HashMapTemplate.h"
 #include "CityFormat.h"
-#include "CityLayout.h"
 #include "FineKind.h"
 
 

@@ -21,7 +21,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/MemoryFile.h"
-#include "BaseLib/StdRandom.h"
 #include "ProceduralLib/CreatureTies.h"
 #include "SiberCityLib/CityFile.h"
 #include "SiberCityLib/CityPlaces.h"

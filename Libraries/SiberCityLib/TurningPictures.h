@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __TURNING_PICTURES_H__
 #define __TURNING_PICTURES_H__
 #include "ColourPicture.h"
-#include "Props.h"
 
 
 #define TURNING_FRAMES		12

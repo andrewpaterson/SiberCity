@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "BaseLib/HashOf.h"
 #include "CityBehaviour.h"
+#include "ShopTables.h"
 #include "HomeTables.h"
 
 

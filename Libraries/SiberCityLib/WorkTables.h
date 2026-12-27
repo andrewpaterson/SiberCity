@@ -21,9 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __WORK_TABLES_H__
 #define __WORK_TABLES_H__
 #include "ProceduralLib/BehaviourTimetable.h"
-#include "CityFormat.h"
-#include "Props.h"
-#include "ShopTables.h"
 
 
 #define WORK_KIND_NONE		0xff
