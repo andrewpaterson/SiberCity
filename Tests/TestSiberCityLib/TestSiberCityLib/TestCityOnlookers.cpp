@@ -62,6 +62,7 @@ static void TestWaysRound(CCityMaker* pcMaker)
 	int32						iRound;
 	int32						iKnown;
 	int32						iIn;
+	int32						iStillIn;
 	int32						iFarther;
 	int32						iWrong;
 	bool						bMarked;
@@ -94,12 +95,13 @@ static void TestWaysRound(CCityMaker* pcMaker)
 		{
 			iIn += pcPaths->IsMarked(*asShort.Get(ui)) ? 1 : 0;
 		}
-		bMarked = false;
+		iStillIn = 0;
 		for (ui = 0; ui < asRound.NumElements(); ui++)
 		{
-			bMarked = bMarked || pcPaths->IsMarked(*asRound.Get(ui));
+			iStillIn += pcPaths->IsMarked(*asRound.Get(ui)) ? 1 : 0;
 		}
-		iRound += bMarked ? 0 : 1;
+		iRound += (iStillIn == 0) ? 1 : 0;
+		iWrong += ((int32)asRound.NumElements() + iStillIn * WAYS_LONGER > (int32)asShort.NumElements() + iIn * WAYS_LONGER) ? 1 : 0;
 		iFarther += (asRound.NumElements() > asShort.NumElements() + iIn * WAYS_LONGER) ? 1 : 0;
 		pcPaths->MarkTrouble(sMiddle, false);
 		iWrong += pcPaths->IsMarked(sMiddle) ? 1 : 0;

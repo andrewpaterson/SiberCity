@@ -31,6 +31,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Where people can walk in a city: its pavements, its alleys and its crossings.
+#define WAY_COSTS	3	//What a step may add: nothing, two more or four more.
+
+
 class CFootPaths
 {
 protected:
@@ -42,7 +45,7 @@ protected:
 	CArrayTemplate<uint32>		mauiReached;	//The game cells that Measure has come to, the nearest first.
 	CArrayTemplate<uint32>		mauiSearch;		//The search that last came to each game cell.
 	CArrayTemplate<uint8>		mauiFrom;		//The ECitySide it came from.
-	CArrayTemplate<uint32>		aauiFound[2];	//Still to look at: those for now, and those on a longer way.
+	CArrayTemplate<uint32>		aauiFound[WAY_COSTS];	//Still to look at: those for now, and those on a way that's two and four steps longer.
 	uint32						muiSearch;
 	CArrayTemplate<uint16>		mauiFar;		//Game cells on foot from msMeasured, FOOT_FAR_NONE where there's no way.
 	SInt32Vec2					msMeasured;		//Outside the city if nothing's measured yet.

@@ -38,6 +38,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::Init(void)
 {
+	int32	i;
+
 	mpcLayout = NULL;
 	mpcGrid = NULL;
 	msSize.Init(0, 0);
@@ -46,8 +48,10 @@ void CFootPaths::Init(void)
 	mauiReached.Init();
 	mauiSearch.Init();
 	mauiFrom.Init();
-	aauiFound[0].Init();
-	aauiFound[1].Init();
+	for (i = 0; i < WAY_COSTS; i++)
+	{
+		aauiFound[i].Init();
+	}
 	muiSearch = 0;
 	mauiFar.Init();
 	mauiStand.Init();
@@ -65,14 +69,18 @@ void CFootPaths::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::Kill(void)
 {
+	int32	i;
+
 	maiHigh.Kill();
 	mauiTrouble.Kill();
 	mauiMarked.Kill();
 	mauiKnown.Kill();
 	mauiStand.Kill();
 	mauiFar.Kill();
-	aauiFound[1].Kill();
-	aauiFound[0].Kill();
+	for (i = 0; i < WAY_COSTS; i++)
+	{
+		aauiFound[i].Kill();
+	}
 	mauiFrom.Kill();
 	mauiSearch.Kill();
 	mauiReached.Kill();
@@ -308,8 +316,9 @@ bool CFootPaths::CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY)
 // come from leads there.  How far a cell is from the end and how far it
 // is straight to the start, added, is never more than the way's length;
 // a step towards the start leaves that as it was and any other makes it
-// two more, so there are only two lots of cells to look at: those for
-// now and those for when it's two more.
+// two more, as one onto a cell that's shunned does whichever way it is:
+// so there are WAY_COSTS lots of cells to look at, those for now and
+// those for when it's two and four more.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
@@ -321,6 +330,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 	uint32		uiStart;
 	uint8		uiSteps;
 	int32		iNow;
+	int32		iEmpty;
 	int32		iSide;
 	int32		x;
 	int32		y;
@@ -337,18 +347,20 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 	uiStart = (uint32)GetIndex(sFrom.x, sFrom.y);
 	uiFound = (uint32)GetIndex(sTo.x, sTo.y) * CS_Max;
 	iNow = 0;
-	aauiFound[0].ReInit();
-	aauiFound[1].ReInit();
+	for (iEmpty = 0; iEmpty < WAY_COSTS; iEmpty++)
+	{
+		aauiFound[iEmpty].ReInit();
+	}
 	aauiFound[0].Push(&uiFound);
 	for (;;)
 	{
-		if (aauiFound[iNow].IsEmpty())
+		for (iEmpty = 0; aauiFound[iNow].IsEmpty(); iEmpty++)
 		{
-			iNow = 1 - iNow;
-			if (aauiFound[iNow].IsEmpty())
+			if (iEmpty == WAY_COSTS)
 			{
 				return false;
 			}
+			iNow = (iNow + 1) % WAY_COSTS;
 		}
 		aauiFound[iNow].Pop(&uiFound);
 		uiCell = uiFound / CS_Max;
@@ -377,7 +389,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 					bTowards = abs(x + sStep.x - sFrom.x) + abs(y + sStep.y - sFrom.y) < abs(x - sFrom.x) + abs(y - sFrom.y);
 					bShunned = (uiShuns != 0) && ((*mauiMarked.Get(uiCell) != 0) || (*mauiTrouble.Get(uiCell) >= uiShuns));
 					uiFound = uiCell * CS_Max + (iSide + 2) % CS_Max;
-					aauiFound[(bTowards && !bShunned) ? iNow : 1 - iNow].Push(&uiFound);
+					aauiFound[(iNow + (bTowards ? 0 : 1) + (bShunned ? 1 : 0)) % WAY_COSTS].Push(&uiFound);
 				}
 			}
 		}
