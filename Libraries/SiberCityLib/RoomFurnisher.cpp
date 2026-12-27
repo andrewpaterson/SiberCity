@@ -1755,8 +1755,7 @@ bool CRoomFurnisher::PutSeat(uint16 uiProp, SFurnished* psAt, int32 iSide, int32
 	{
 		for (i = iAlong; i < 5; i++)
 		{
-			sPlace.sCorner = GetInFront(&sAt, sSize, iGap);
-			sPlace.sCorner.Init(sPlace.sCorner.x + (((sAt.uiTurn & 1) == 0) ? aiAlong[i] : 0), sPlace.sCorner.y + (((sAt.uiTurn & 1) != 0) ? aiAlong[i] : 0));
+			sPlace.sCorner = GetInFront(&sAt, sSize, iGap, aiAlong[i]);
 			if (TryPlace(uiProp, true, &sPlace))
 			{
 				return true;
@@ -1847,15 +1846,17 @@ void CRoomFurnisher::PutRows(uint16 uiProp, int32 iShare, bool bDesks)
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFurnisher::IsStretchFree(uint16 uiProp, SInt32Vec2 sFrom, uint8 uiTurn)
 {
+	SInt32Vec2	sAlong;
 	SInt32Vec2	sCell;
 	SInt32Vec2	sSize;
 	SInt32Vec2	sCorner;
 	int32		i;
 
 	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
+	sAlong = GetSideAlong(uiTurn);
 	for (i = 0; i < ROW_STRETCH; i++)
 	{
-		sCell.Init(sFrom.x + ((uiTurn == CS_North) ? i : 0), sFrom.y + ((uiTurn == CS_North) ? 0 : i));
+		sCell.Init(sFrom.x + sAlong.x * i, sFrom.y + sAlong.y * i);
 		sCorner.Init(sCell.x * PATTERN_SIZE + (PATTERN_SIZE - sSize.x) / 2, sCell.y * PATTERN_SIZE + (PATTERN_SIZE - sSize.y) / 2);
 		if (mcFloor.IsInRoom(sCell.x, sCell.y) && mcFloor.CanPut(uiProp, uiTurn, sCorner))
 		{
@@ -1885,7 +1886,7 @@ void CRoomFurnisher::PutRowCell(uint16 uiProp, int32 x, int32 y, uint8 uiTurn, b
 	sPlace.iWorth = 0;
 	for (i = 0; i < PATTERN_SIZE; i += iStep)
 	{
-		if (uiTurn == CS_North)
+		if (!IsAlongX(uiTurn))
 		{
 			sSpare.Init(i + (iStep - sSize.x) / 2, bDesks ? 1 : (PATTERN_SIZE - sSize.y) / 2);
 		}
@@ -1909,12 +1910,13 @@ void CRoomFurnisher::PutRowCell(uint16 uiProp, int32 x, int32 y, uint8 uiTurn, b
 //////////////////////////////////////////////////////////////////////////
 //
 // Where something would be that's in front of a thing, in the middle of its
-// front with a gap between.
+// front or iAlong from that, with a gap between.
 //
 //////////////////////////////////////////////////////////////////////////
-SInt32Vec2 CRoomFurnisher::GetInFront(SFurnished* psThing, SInt32Vec2 sSize, int32 iGap)
+SInt32Vec2 CRoomFurnisher::GetInFront(SFurnished* psThing, SInt32Vec2 sSize, int32 iGap, int32 iAlong)
 {
 	SInt32Vec2	sDest;
+	SInt32Vec2	sAlong;
 
 	sDest.Init(psThing->sCorner.x + (psThing->sSize.x - sSize.x) / 2, psThing->sCorner.y + (psThing->sSize.y - sSize.y) / 2);
 	switch (psThing->uiTurn)
@@ -1924,7 +1926,8 @@ SInt32Vec2 CRoomFurnisher::GetInFront(SFurnished* psThing, SInt32Vec2 sSize, int
 	case CS_South:	sDest.y = psThing->sCorner.y - iGap - sSize.y;				break;
 	default:		sDest.x = psThing->sCorner.x + psThing->sSize.x + iGap;		break;
 	}
-	return sDest;
+	sAlong = GetSideAlong(psThing->uiTurn);
+	return SInt32Vec2(sDest.x + sAlong.x * iAlong, sDest.y + sAlong.y * iAlong);
 }
 
 
@@ -2093,6 +2096,21 @@ void CRoomFurnisher::FindMiddlePlaces(uint16 uiProp, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many ends of something along a wall have something right up against them, as
+// both have in a gap that it just fits and one has in a corner.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomFurnisher::CountEnds(SInt32Vec2 sCorner, SInt32Vec2 sSize, uint8 uiTurn)
+{
+	SInt32Vec2	sAlong;
+
+	sAlong = GetSideAlong(uiTurn);
+	return (!mcFloor.IsFree(SInt32Vec2(sCorner.x - sAlong.x, sCorner.y - sAlong.y)) ? 1 : 0) + (!mcFloor.IsFree(SInt32Vec2(sCorner.x + sAlong.x * sSize.x, sCorner.y + sAlong.y * sSize.y)) ? 1 : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's tall is best on the sides away from whoever's looking.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -2101,11 +2119,15 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 	const SPropShape*	psShape;
 	SFurnished*			psLast;
 	SInt32Vec2			sSize;
-	SInt32Vec2			sEnd;
 	bool				bNear;
 	bool				bTall;
 	int32				iWorth;
 	int32				iGap;
+	int32				iAt;
+	int32				iLastAt;
+	int32				iLong;
+	int32				iLastLong;
+	bool				bAlongX;	//The wall goes east and west.
 
 	if ((eHow == FU_Line) && (miLine >= 0))
 	{
@@ -2117,28 +2139,29 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 	}
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	sSize = psShape->asSizes[uiTurn];
-	bNear = (uiTurn == CS_East) || (uiTurn == CS_South);
+	bNear = IsSeenSide(uiTurn);
 	bTall = psShape->iHeight + psShape->iHomeHeight - PROP_FOOT > TALL_THING;
 	iWorth = mcRandom.Next(0, WORTH_BY_CHANCE - 1) - (bNear ? (bTall ? 70 : 25) : 0);
 
-	//In a corner there's something at one end of it.
-	sEnd.Init(sCorner.x + (((uiTurn & 1) == 0) ? -1 : 0), sCorner.y + (((uiTurn & 1) != 0) ? -1 : 0));
-	bNear = !mcFloor.IsFree(sEnd);
-	sEnd.Init(sCorner.x + (((uiTurn & 1) == 0) ? sSize.x : 0), sCorner.y + (((uiTurn & 1) != 0) ? sSize.y : 0));
-	iWorth += (bNear || !mcFloor.IsFree(sEnd)) ? (((eHow == FU_Corner) || (eHow == FU_Line)) ? 80 : 20) : 0;
+	iWorth += (CountEnds(sCorner, sSize, uiTurn) > 0) ? (((eHow == FU_Corner) || (eHow == FU_Line)) ? 80 : 20) : 0;
 	if (masThings.IsEmpty() || ((eHow != FU_Beside) && (eHow != FU_Opposite)))
 	{
 		return iWorth;
 	}
 	psLast = masThings.Tail();
+	bAlongX = !IsAlongX(uiTurn);
+	iAt = GetAlongOf(sCorner, bAlongX);
+	iLong = GetAlongOf(sSize, bAlongX);
+	iLastAt = GetAlongOf(psLast->sCorner, bAlongX);
+	iLastLong = GetAlongOf(psLast->sSize, bAlongX);
 	if ((eHow == FU_Beside) && (psLast->uiTurn == uiTurn))
 	{
-		iGap = ((uiTurn & 1) == 0) ? Greater(sCorner.x - psLast->sCorner.x - psLast->sSize.x, psLast->sCorner.x - sCorner.x - sSize.x) : Greater(sCorner.y - psLast->sCorner.y - psLast->sSize.y, psLast->sCorner.y - sCorner.y - sSize.y);
+		iGap = Greater(iAt - iLastAt - iLastLong, iLastAt - iAt - iLong);
 		iWorth += (iGap < PATTERN_SIZE) ? 120 - iGap * 10 : 0;
 	}
 	else if ((eHow == FU_Opposite) && (GetOppositeSide(psLast->uiTurn) == uiTurn))
 	{
-		iGap = ((uiTurn & 1) == 0) ? abs(sCorner.x * 2 + sSize.x - psLast->sCorner.x * 2 - psLast->sSize.x) : abs(sCorner.y * 2 + sSize.y - psLast->sCorner.y * 2 - psLast->sSize.y);
+		iGap = abs(iAt * 2 + iLong - iLastAt * 2 - iLastLong);
 		iWorth += 140 - iGap * 4;
 	}
 	return iWorth;
@@ -2155,7 +2178,6 @@ int32 CRoomFurnisher::GetLineWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTu
 {
 	SFurnished*		psThing;
 	SInt32Vec2		sSize;
-	SInt32Vec2		sEnd;
 	size			ui;
 	int32			iAlong;
 	int32			iBack;
@@ -2163,12 +2185,8 @@ int32 CRoomFurnisher::GetLineWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTu
 	bool			bUpright;	//The wall goes north and south.
 
 	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
-	bUpright = (uiTurn & 1) != 0;
-	iWorth = mcRandom.Next(0, WORTH_BY_CHANCE / 4);
-	sEnd.Init(sCorner.x + (bUpright ? 0 : -1), sCorner.y + (bUpright ? -1 : 0));
-	iWorth += !mcFloor.IsFree(sEnd) ? 40 : 0;
-	sEnd.Init(sCorner.x + (bUpright ? 0 : sSize.x), sCorner.y + (bUpright ? sSize.y : 0));
-	iWorth += !mcFloor.IsFree(sEnd) ? 40 : 0;
+	bUpright = IsAlongX(uiTurn);
+	iWorth = mcRandom.Next(0, WORTH_BY_CHANCE / 4) + CountEnds(sCorner, sSize, uiTurn) * 40;
 	for (ui = 0; ui < masThings.NumElements(); ui++)
 	{
 		//Those on the same wall have their backs to it, wherever it is in their game cells.
@@ -2458,18 +2476,15 @@ bool CRoomFurnisher::IsThingReached(SFurnished* psThing)
 bool CRoomFurnisher::IsSideReached(SFurnished* psThing, int32 iSide)
 {
 	SFurnished	sThing;
-	SInt32Vec2	sPlace;
 	int32		iAlong;
 	int32		iHalf;
 
 	sThing = *psThing;
 	sThing.uiTurn = (uint8)((psThing->uiTurn + iSide) & 3);
-	iHalf = (((sThing.uiTurn & 1) == 0) ? sThing.sSize.x : sThing.sSize.y) / 2;
+	iHalf = GetAlongOf(sThing.sSize, !IsAlongX(sThing.uiTurn)) / 2;
 	for (iAlong = -iHalf; iAlong <= iHalf; iAlong++)
 	{
-		sPlace = GetInFront(&sThing, SInt32Vec2(1, 1), 1);
-		sPlace.Init(sPlace.x + (((sThing.uiTurn & 1) == 0) ? iAlong : 0), sPlace.y + (((sThing.uiTurn & 1) != 0) ? iAlong : 0));
-		if (mcFloor.IsReached(sPlace))
+		if (mcFloor.IsReached(GetInFront(&sThing, SInt32Vec2(1, 1), 1, iAlong)))
 		{
 			return true;
 		}

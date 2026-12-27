@@ -319,7 +319,7 @@ void CIndoorWays::AddDoors(size uiLot, CRoomFloor* pcFloor)
 		{
 			for (iSide = 0; iSide < CS_Max; iSide++)
 			{
-				sAlong.Init(!IsAlongX(iSide) ? 1 : 0, !IsAlongX(iSide) ? 0 : 1);
+				sAlong = GetSideAlong(iSide);
 				if (IsWayOut(pcFloor, SInt32Vec2(x - sAlong.x, y - sAlong.y), (ECitySide)iSide))
 				{
 					continue;	//It's been seen from the first that's open.

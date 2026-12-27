@@ -125,6 +125,7 @@ protected:
 	void			FindMiddlePlaces(uint16 uiProp, int32 x, int32 y);
 	void			AddPlace(SInt32Vec2 sCorner, uint8 uiTurn, int32 iWorth);
 	int32			GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorner, uint8 uiTurn);
+	int32			CountEnds(SInt32Vec2 sCorner, SInt32Vec2 sSize, uint8 uiTurn);
 	int32			GetLineWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn);
 	int32			GetBedsideWorth(uint16 uiProp, SInt32Vec2 sCorner, uint8 uiTurn);
 	SFurnished*		FindLast(uint16 uiProp);
@@ -137,7 +138,7 @@ protected:
 
 	bool			IsWallAt(int32 x, int32 y, ECitySide eSide);
 	bool			IsStripFilled(int32 x, int32 y, ECitySide eSide);
-	SInt32Vec2		GetInFront(SFurnished* psThing, SInt32Vec2 sSize, int32 iGap);
+	SInt32Vec2		GetInFront(SFurnished* psThing, SInt32Vec2 sSize, int32 iGap, int32 iAlong = 0);
 };
 
 
