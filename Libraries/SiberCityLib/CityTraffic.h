@@ -216,6 +216,8 @@ public:
 
 protected:
 	void				AddJunctions(void);
+	STrafficJunction*	AddJunction(SInt32Vec2 sMiddle, SInt32Vec2 sHalf);
+	STrafficLane*		AddLane(ECitySide eSide, uint8 uiKind, int32 iLane, ETrafficRoad eRoad);
 	void				AddLanes(size uiNode, ECitySide eSide);
 	void				MarkCrossings(size uiJunction);
 	void				AddMotorway(SLayoutLine* psLine);

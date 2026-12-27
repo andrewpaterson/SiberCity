@@ -287,7 +287,6 @@ void CCityTraffic::AddJunctions(void)
 	size				ui;
 	int32				aiKinds[2];	//Of the roads along y, and along x.
 	int32				iSide;
-	int32				i;
 
 	for (ui = 0; ui < mpcCity->mcRoads.NumNodes(); ui++)
 	{
@@ -307,25 +306,65 @@ void CCityTraffic::AddJunctions(void)
 		{
 			uiJunction = (uint16)masJunctions.NumElements();
 			psNode = mpcCity->mcRoads.GetNode(ui);
-			psJunction = masJunctions.Add();
-			memset(psJunction, 0, sizeof(STrafficJunction));
-			psJunction->sMiddle.Init(psNode->uiX * TRAFFIC_CELL, psNode->uiY * TRAFFIC_CELL);
-			psJunction->sHalf.Init(gasRoadKinds[aiKinds[0]].iWidth * TRAFFIC_CELL / 2, gasRoadKinds[aiKinds[1]].iWidth * TRAFFIC_CELL / 2);
+			psJunction = AddJunction(SInt32Vec2(psNode->uiX * TRAFFIC_CELL, psNode->uiY * TRAFFIC_CELL), SInt32Vec2(gasRoadKinds[aiKinds[0]].iWidth * TRAFFIC_CELL / 2, gasRoadKinds[aiKinds[1]].iWidth * TRAFFIC_CELL / 2));
 			psJunction->bLights = (aiKinds[0] == CG_Arterial) || (aiKinds[1] == CG_Arterial);
 			psJunction->bMainAlongX = aiKinds[1] <= aiKinds[0];
 			psJunction->iMain = (aiKinds[0] == aiKinds[1]) ? LIGHTS_EQUAL : LIGHTS_MAIN;
 			psJunction->iLightsAt = uiJunction * 97 % LIGHTS_ROUND;
-			for (iSide = 0; iSide < CS_Max; iSide++)
-			{
-				for (i = 0; i < TRAFFIC_LANES; i++)
-				{
-					psJunction->aauiIn[iSide][i] = CITY_NONE;
-					psJunction->aauiOut[iSide][i] = CITY_NONE;
-				}
-			}
 		}
 		mauiNodes.Add(&uiJunction);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With no lanes yet.
+//
+//////////////////////////////////////////////////////////////////////////
+STrafficJunction* CCityTraffic::AddJunction(SInt32Vec2 sMiddle, SInt32Vec2 sHalf)
+{
+	STrafficJunction*	psJunction;
+	int32				iSide;
+	int32				i;
+
+	psJunction = masJunctions.Add();
+	memset(psJunction, 0, sizeof(STrafficJunction));
+	psJunction->sMiddle = sMiddle;
+	psJunction->sHalf = sHalf;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		for (i = 0; i < TRAFFIC_LANES; i++)
+		{
+			psJunction->aauiIn[iSide][i] = CITY_NONE;
+			psJunction->aauiOut[iSide][i] = CITY_NONE;
+		}
+	}
+	return psJunction;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From no junction and to none, with nothing on it.
+//
+//////////////////////////////////////////////////////////////////////////
+STrafficLane* CCityTraffic::AddLane(ECitySide eSide, uint8 uiKind, int32 iLane, ETrafficRoad eRoad)
+{
+	STrafficLane*	psLane;
+
+	psLane = masLanes.Add();
+	memset(psLane, 0, sizeof(STrafficLane));
+	psLane->uiFrom = CITY_NONE;
+	psLane->uiTo = CITY_NONE;
+	psLane->uiSide = (uint8)eSide;
+	psLane->uiKind = uiKind;
+	psLane->uiLane = (uint8)iLane;
+	psLane->uiRoad = (uint8)eRoad;
+	psLane->uiJoins = CITY_NONE;
+	psLane->uiFirst = CITY_NONE;
+	psLane->uiLast = CITY_NONE;
+	return psLane;
 }
 
 
@@ -400,18 +439,11 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 		//Left of the road's middle: what's left of east is north.
 		iAcross = (psEdge->uiKind == CG_Street) ? STREET_LANE : (2 * (psEdge->uiLanes - i) - 1) * TRAFFIC_CELL;
 		uiLane = (uint16)masLanes.NumElements();
-		psLane = masLanes.Add();
-		memset(psLane, 0, sizeof(STrafficLane));
+		psLane = AddLane(eSide, psEdge->uiKind, i, TR_Street);
 		psLane->uiFrom = uiFrom;
 		psLane->uiTo = *mauiNodes.Get(uiEnd);
-		psLane->uiSide = (uint8)eSide;
-		psLane->uiKind = psEdge->uiKind;
-		psLane->uiLane = (uint8)i;
 		psLane->iLength = Absolute(iStop - iStart);
 		psLane->sStart.Init((IsAlongX((uint8)eSide) ? iStart : sMiddle.x) + sStep.y * iAcross, (IsAlongX((uint8)eSide) ? sMiddle.y : iStart) - sStep.x * iAcross);
-		psLane->uiJoins = CITY_NONE;
-		psLane->uiFirst = CITY_NONE;
-		psLane->uiLast = CITY_NONE;
 		if (uiFrom != CITY_NONE)
 		{
 			masJunctions.Get(uiFrom)->aauiOut[eSide][i] = uiLane;
@@ -450,20 +482,10 @@ void CCityTraffic::AddMotorway(SLayoutLine* psLine)
 		eSide = GetSideOn(psLine->bAlongX, i >= TRAFFIC_LANES);
 		sStep = GetSideStep(eSide);
 		iAcross = (2 * (TRAFFIC_LANES - i % TRAFFIC_LANES) - 1) * TRAFFIC_CELL;
-		psLane = masLanes.Add();
-		memset(psLane, 0, sizeof(STrafficLane));
-		psLane->uiFrom = CITY_NONE;
-		psLane->uiTo = CITY_NONE;
-		psLane->uiSide = (uint8)eSide;
-		psLane->uiKind = CG_Arterial;
-		psLane->uiLane = (uint8)(i % TRAFFIC_LANES);
-		psLane->uiRoad = TR_Motorway;
+		psLane = AddLane(eSide, CG_Arterial, i % TRAFFIC_LANES, TR_Motorway);
 		psLane->iLength = iLength;
 		psLane->sStart.x = psLine->bAlongX ? ((sStep.x > 0) ? 0 : iLength) : iMiddle + sStep.y * iAcross;
 		psLane->sStart.y = psLine->bAlongX ? iMiddle - sStep.x * iAcross : ((sStep.y > 0) ? 0 : iLength);
-		psLane->uiJoins = CITY_NONE;
-		psLane->uiFirst = CITY_NONE;
-		psLane->uiLast = CITY_NONE;
 	}
 	for (ui = 0; ui < mpcCity->mcLayout.GetLots()->NumElements(); ui++)
 	{
@@ -488,6 +510,8 @@ void CCityTraffic::AddSlip(SLayoutLine* psLine, SLayoutLot* psLot, size uiFirstL
 	SInt32Vec2		sMiddle;
 	uint16			uiJunction;
 	uint16			uiLane;
+	uint16			uiJoins;
+	ECitySide		eSide;
 	bool			bFirstWay;
 	int32			iFrom;
 
@@ -496,19 +520,15 @@ void CCityTraffic::AddSlip(SLayoutLine* psLine, SLayoutLot* psLot, size uiFirstL
 	bFirstWay = psLine->bAlongX ? (sMiddle.y < masLanes.Get(uiFirstLane)->sStart.y) : (sMiddle.x > masLanes.Get(uiFirstLane)->sStart.x);
 
 	uiLane = (uint16)masLanes.NumElements();
-	psLane = masLanes.Add();
-	memset(psLane, 0, sizeof(STrafficLane));
-	psLane->uiJoins = (uint16)(uiFirstLane + (bFirstWay ? 0 : TRAFFIC_LANES));
-	psLane->uiSide = masLanes.Get(psLane->uiJoins)->uiSide;
-	psLane->uiKind = CG_Street;
-	psLane->uiRoad = (psLane->uiSide == psLot->eFront) ? TR_SlipDown : TR_SlipUp;
+	uiJoins = (uint16)(uiFirstLane + (bFirstWay ? 0 : TRAFFIC_LANES));
+	eSide = (ECitySide)masLanes.Get(uiJoins)->uiSide;
+	psLane = AddLane(eSide, CG_Street, 0, (eSide == psLot->eFront) ? TR_SlipDown : TR_SlipUp);
+	psLane->uiJoins = uiJoins;
 	psLane->uiFrom = (psLane->uiRoad == TR_SlipUp) ? uiJunction : CITY_NONE;
 	psLane->uiTo = (psLane->uiRoad == TR_SlipDown) ? uiJunction : CITY_NONE;
-	psLane->uiFirst = CITY_NONE;
-	psLane->uiLast = CITY_NONE;
 
 	//Its foot is the pavement it goes over, which is part of the junction.
-	sStep = GetSideStep((ECitySide)psLane->uiSide);
+	sStep = GetSideStep(eSide);
 	psLane->iLength = SLIP_LENGTH * TRAFFIC_CELL;
 	psLane->sStart.x = psLine->bAlongX ? ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight()) * TRAFFIC_CELL : sMiddle.x;
 	psLane->sStart.y = psLine->bAlongX ? sMiddle.y : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom()) * TRAFFIC_CELL;
@@ -539,8 +559,6 @@ uint16 CCityTraffic::AddSlipJunction(SLayoutLine* psLine, SLayoutLot* psLot)
 	SInt32Vec2			sStep;
 	SInt32Vec2			sMiddle;
 	uint16				ui;
-	int32				iSide;
-	int32				i;
 
 	sStep = GetSideStep(psLot->eFront);
 	sFoot.x = (sStep.x > 0) ? psLot->cRect.GetRight() : psLot->cRect.GetLeft() + sStep.x;
@@ -557,24 +575,13 @@ uint16 CCityTraffic::AddSlipJunction(SLayoutLine* psLine, SLayoutLot* psLot)
 		}
 	}
 
-	psJunction = masJunctions.Add();
-	memset(psJunction, 0, sizeof(STrafficJunction));
-	psJunction->sMiddle = sMiddle;
-	psJunction->sHalf.Init(gasRoadKinds[CG_Arterial].iWidth * TRAFFIC_CELL / 2, SLIP_WIDTH * TRAFFIC_CELL / 2);
+	psJunction = AddJunction(sMiddle, SInt32Vec2(gasRoadKinds[CG_Arterial].iWidth * TRAFFIC_CELL / 2, SLIP_WIDTH * TRAFFIC_CELL / 2));
 	if (!psLine->bAlongX)
 	{
 		psJunction->sHalf.Init(psJunction->sHalf.y, psJunction->sHalf.x);
 	}
 	psJunction->bMainAlongX = !psLine->bAlongX;
 	psJunction->bSlip = true;
-	for (iSide = 0; iSide < CS_Max; iSide++)
-	{
-		for (i = 0; i < TRAFFIC_LANES; i++)
-		{
-			psJunction->aauiIn[iSide][i] = CITY_NONE;
-			psJunction->aauiOut[iSide][i] = CITY_NONE;
-		}
-	}
 	SplitLanes(ui, !psLine->bAlongX);
 	return ui;
 }
