@@ -954,6 +954,8 @@ uint8	GetVehicleKind(uint16 uiVehicle);
 uint8	GetVehicleColour(uint16 uiVehicle);
 bool	IsTail(uint16 uiVehicle);
 void	MakePropCells(uint16 uiProp, SFinePattern* pasLevels);
+void	FillLevels(SFinePattern* pasLevels, int32 iLeft, int32 iTop, int32 iBottom, int32 iRight, int32 iFar, int32 iHigh, uint16 uiKind);
+uint16	GetLevelsKind(const SFinePattern* pasLevels, int32 x, int32 y, int32 z);
 
 
 #endif // __PROPS_H__

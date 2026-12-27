@@ -60,18 +60,23 @@ def rewrite(name, change):
     print(name, "changed" if new != old else "is the same")
 
 
+HIGHEST = 22  #PROP_LEVELS * PATTERN_SIZE - PROP_FOOT in Props.h: a prop has no cells from there up.
+
+
 def write_boxes():
     P = pickle.load(open(PICKLE, "rb"))
     kinds = set(re.findall(r"\bFK_\w+", open(LIBRARY + "FineKind.h", encoding="utf-8").read()))
     rows, things, enum, after = [], [], [], None
     for p in P:
         e = cname(p["name"]); n = p["w"] * p["d"]
+        #SPropShape's szName holds 23 letters, and GetBoxedName has " one" to " six" for the props of a thing.
+        assert n <= 6 and len(p["name"]) + (6 if n > 1 else 0) <= 23, p["name"]
         enum.append("	%s%s," % (e, " = %s" % (after or "PR_Boxed")) if after is None or " + " in after else "	%s," % e)
         after = "%s + %d" % (e, n) if n > 1 else e
         things.append('	{%s,	%d,	%d,	"%s"},' % (e, p["w"], p["d"], p["name"]))
         for i in range(n):
             X, Y = i % p["w"] * 8, i // p["w"] * 8
-            c = {(x - X, y - Y, z): f for (x, y, z), f in p["cells"].items() if X <= x < X + 8 and Y <= y < Y + 8 and z < 22}
+            c = {(x - X, y - Y, z): f for (x, y, z), f in p["cells"].items() if X <= x < X + 8 and Y <= y < Y + 8 and z < HIGHEST}
             assert c, (p["name"], i)
             for b in boxes(c):
                 assert b[6] in kinds, b[6]

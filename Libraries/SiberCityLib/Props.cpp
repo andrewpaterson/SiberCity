@@ -105,6 +105,30 @@ static const char*	gaszPropNames[PR_Boxed] =
 };
 
 
+static_assert(sizeof(gaszPropNames) / sizeof(gaszPropNames[0]) == PR_Boxed, "Every prop before PR_Boxed has a name here, in EProp's order.");
+static_assert((PROP_BLADE_SIGNS == 4) && (PROP_TALL_SIGNS == 3) && (SCREEN_SHOWS == 6), "The blade signs', tall signs' and screens' names are written out in gaszPropNames: as many as there are.");
+
+
+//The city's own vehicles, from PR_PoliceCarNose in EProp's order: a nose and a tail each, in one colour.
+struct SOwnVehicle
+{
+	uint8		uiKind;		//EVehicleKind.
+	uint16		uiShape;	//The nose that its own has the shape of.
+	const char*	szName;
+};
+
+
+static const SOwnVehicle	gasOwnVehicles[] =
+{
+	{VK_Police,			PR_CarNose,		"police car"},
+	{VK_Ambulance,		PR_TruckNose,	"ambulance"},
+	{VK_RubbishTruck,	PR_TruckNose,	"rubbish truck"},
+};
+
+
+static_assert(sizeof(gasOwnVehicles) / sizeof(gasOwnVehicles[0]) == (PR_Sign - PR_PoliceCarNose) / 2, "Each of the city's own vehicles has a row in gasOwnVehicles.");
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // A round of one kind about the middle of the pattern, iBottom up to
@@ -463,7 +487,7 @@ static void MakeIndoorProp(uint16 uiProp, SFinePattern* pasLevels)
 // FillPattern for what's higher than a level.
 //
 //////////////////////////////////////////////////////////////////////////
-static void FillLevels(SFinePattern* pasLevels, int32 iLeft, int32 iTop, int32 iBottom, int32 iRight, int32 iLow, int32 iHigh, uint16 uiKind)
+void FillLevels(SFinePattern* pasLevels, int32 iLeft, int32 iTop, int32 iBottom, int32 iRight, int32 iFar, int32 iHigh, uint16 uiKind)
 {
 	int32	i;
 
@@ -471,9 +495,20 @@ static void FillLevels(SFinePattern* pasLevels, int32 iLeft, int32 iTop, int32 i
 	{
 		if ((iBottom < (i + 1) * PATTERN_SIZE) && (iHigh > i * PATTERN_SIZE))
 		{
-			FillPattern(&pasLevels[i], iLeft, iTop, Greater(iBottom - i * PATTERN_SIZE, 0), iRight, iLow, Lesser(iHigh - i * PATTERN_SIZE, PATTERN_SIZE), uiKind);
+			FillPattern(&pasLevels[i], iLeft, iTop, Greater(iBottom - i * PATTERN_SIZE, 0), iRight, iFar, Lesser(iHigh - i * PATTERN_SIZE, PATTERN_SIZE), uiKind);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The kind of a fine cell of them, z from the bottom of the first.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetLevelsKind(const SFinePattern* pasLevels, int32 x, int32 y, int32 z)
+{
+	return pasLevels[z >> PATTERN_SHIFT].auiKinds[GetFineIndex(x, y, z & (PATTERN_SIZE - 1))];
 }
 
 
@@ -575,7 +610,7 @@ static void MakeHungProp(uint16 uiProp, SFinePattern* pasLevels)
 		FillPattern(psCells, 0, 0, 0, 8, 5, 1, FK_CatwalkGrating);
 		for (i = 0; i < 7; i++)
 		{
-			FillLevels(pasLevels, i + 1, 1, 1 + i * 2, i + 2 - i / 7, 3, 3 + i * 2, FK_FireEscapeStep);
+			FillLevels(pasLevels, i + 1, 1, 1 + i * 2, i + 2, 3, 3 + i * 2, FK_FireEscapeStep);
 		}
 		FillPattern(psCells, 0, 4, 1, 1, 5, 5, FK_Railing);
 		FillPattern(psCells, 7, 4, 1, 8, 5, 5, FK_Railing);
@@ -681,7 +716,7 @@ uint8 GetVehicleKind(uint16 uiVehicle)
 
 	if (uiVehicle >= PR_PoliceCarNose)
 	{
-		return auiOwn[(uiVehicle - PR_PoliceCarNose) / 2];
+		return gasOwnVehicles[(uiVehicle - PR_PoliceCarNose) / 2].uiKind;
 	}
 	return (uint8)((uiVehicle < PR_OtherColours) ? (uiVehicle - PR_CarNose) / 2 : (uiVehicle - PR_OtherColours) / 2 % VEHICLE_KINDS);
 }
@@ -869,19 +904,7 @@ void CPropTable::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CPropTable::Add(uint16 uiProp)
 {
-	static const char*	aszOwn[] = {"police car nose", "police car tail", "ambulance nose", "ambulance tail", "rubbish truck nose", "rubbish truck tail"};
-	SPropShape*			psShape;
-	SFinePattern		asLevels[PROP_LEVELS];
-	SInt32Vec3			sLow;
-	SInt32Vec3			sHigh;
-	uint16				uiKind;
-	int32				x;
-	int32				y;
-	int32				z;
-
-	psShape = masShapes.Add();
-	memset(psShape, 0, sizeof(SPropShape));
-	if ((uiProp >= PR_PoliceCarNose) && (uiProp < PR_Sign))
+	if (IsOwnVehicle(uiProp))
 	{
 		snprintf(psShape->szName, sizeof(psShape->szName), "%s", aszOwn[uiProp - PR_PoliceCarNose]);
 	}
@@ -911,7 +934,7 @@ void CPropTable::Add(uint16 uiProp)
 		{
 			for (x = 0; x < PATTERN_SIZE; x++)
 			{
-				if (asLevels[z >> PATTERN_SHIFT].auiKinds[GetFineIndex(x, y, z & (PATTERN_SIZE - 1))] != FK_Air)
+				if (GetLevelsKind(asLevels, x, y, z) != FK_Air)
 				{
 					sLow.Init(Lesser(sLow.x, x), Lesser(sLow.y, y), Lesser(sLow.z, z));
 					sHigh.Init(Greater(sHigh.x, x + 1), Greater(sHigh.y, y + 1), Greater(sHigh.z, z + 1));
@@ -934,8 +957,7 @@ void CPropTable::Add(uint16 uiProp)
 		{
 			for (x = 0; x < PATTERN_SIZE; x++)
 			{
-				uiKind = asLevels[z >> PATTERN_SHIFT].auiKinds[GetFineIndex(x, y, z & (PATTERN_SIZE - 1))];
-				psShape->asCells[(z - sLow.z) >> PATTERN_SHIFT].auiKinds[GetFineIndex(x, y, (z - sLow.z) & (PATTERN_SIZE - 1))] = uiKind;
+				psShape->asCells[(z - sLow.z) >> PATTERN_SHIFT].auiKinds[GetFineIndex(x, y, (z - sLow.z) & (PATTERN_SIZE - 1))] = GetLevelsKind(asLevels, x, y, z);
 			}
 		}
 	}

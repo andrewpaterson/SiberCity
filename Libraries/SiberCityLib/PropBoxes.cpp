@@ -22,6 +22,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropBoxes.h"
 
 
+//Both tables' rows, and EProp from PR_Boxed to PR_OtherColours in Props.h, are written by scripts/propmodels/models.py
+//(its "boxes"): change the models there.  The things are in EProp's order.
 static const SBoxedThing	gasThings[] =
 {
 	{PR_WaterTank,	2,	2,	"water tank"},
@@ -815,7 +817,7 @@ static const SBoxedThing	gasThings[] =
 };
 
 
-//By prop, each prop's from the ground up.
+//By prop, in EProp's order, each prop's from the ground up.
 static const SPropBox	gasBoxes[] =
 {
 	{PR_WaterTank,	{3, 3, 0},	{4, 4, 9},	FK_SteelGirder},
@@ -12368,18 +12370,31 @@ bool IsBoxed(uint16 uiProp) { return (uiProp >= PR_Boxed) && (uiProp < PR_OtherC
 //////////////////////////////////////////////////////////////////////////
 const SBoxedThing* GetBoxedThing(uint16 uiProp)
 {
-	size	ui;
+	size	uiLow;
+	size	uiHigh;
+	size	uiMiddle;
 
 	if (!IsBoxed(uiProp))
 	{
 		return NULL;
 	}
-	ui = 0;
-	while (gasThings[ui].uiProp + gasThings[ui].iWide * gasThings[ui].iDeep <= uiProp)
+
+	//The last whose first prop is no later.
+	uiLow = 0;
+	uiHigh = sizeof(gasThings) / sizeof(SBoxedThing);
+	while (uiHigh - uiLow > 1)
 	{
-		ui++;
+		uiMiddle = (uiLow + uiHigh) / 2;
+		if (gasThings[uiMiddle].uiProp <= uiProp)
+		{
+			uiLow = uiMiddle;
+		}
+		else
+		{
+			uiHigh = uiMiddle;
+		}
 	}
-	return &gasThings[ui];
+	return &gasThings[uiLow];
 }
 
 
@@ -12400,33 +12415,46 @@ void GetBoxedName(char* szDest, size uiSize, uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The first of a prop's boxes, or of the next prop's if it has none.
+//
+//////////////////////////////////////////////////////////////////////////
+static size FindFirstBox(uint16 uiProp)
+{
+	size	uiLow;
+	size	uiHigh;
+	size	uiMiddle;
+
+	uiLow = 0;
+	uiHigh = sizeof(gasBoxes) / sizeof(SPropBox);
+	while (uiLow < uiHigh)
+	{
+		uiMiddle = (uiLow + uiHigh) / 2;
+		if (gasBoxes[uiMiddle].uiProp < uiProp)
+		{
+			uiLow = uiMiddle + 1;
+		}
+		else
+		{
+			uiHigh = uiMiddle;
+		}
+	}
+	return uiLow;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeBoxedProp(uint16 uiProp, SFinePattern* pasLevels)
 {
 	const SPropBox*	psBox;
 	size			ui;
-	int32			x;
-	int32			y;
-	int32			z;
 
-	for (ui = 0; ui < sizeof(gasBoxes) / sizeof(SPropBox); ui++)
+	for (ui = FindFirstBox(uiProp); (ui < sizeof(gasBoxes) / sizeof(SPropBox)) && (gasBoxes[ui].uiProp == uiProp); ui++)
 	{
 		psBox = &gasBoxes[ui];
-		if (psBox->uiProp != uiProp)
-		{
-			continue;
-		}
-		for (z = psBox->auiLow[2] + PROP_FOOT; z < psBox->auiHigh[2] + PROP_FOOT; z++)
-		{
-			for (y = psBox->auiLow[1]; y < psBox->auiHigh[1]; y++)
-			{
-				for (x = psBox->auiLow[0]; x < psBox->auiHigh[0]; x++)
-				{
-					pasLevels[z >> PATTERN_SHIFT].auiKinds[GetFineIndex(x, y, z & (PATTERN_SIZE - 1))] = psBox->uiKind;
-				}
-			}
-		}
+		FillLevels(pasLevels, psBox->auiLow[0], psBox->auiLow[1], psBox->auiLow[2] + PROP_FOOT, psBox->auiHigh[0], psBox->auiHigh[1], psBox->auiHigh[2] + PROP_FOOT, psBox->uiKind);
 	}
 }
 
