@@ -39,6 +39,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FIGHT_BLOCKED_ONE_IN	120		//Of the arguments of someone who's hot-tempered.
 #define FIGHT_HELD				100		//Ticks that whoever's gone for stays there.
 #define BLOCKED_RESENTED		-6
+#define ROAD_FROM_BOLD			3		//How many there have to be in front of somebody until they'd sooner walk in the road: the bold,
+#define ROAD_FROM_EVEN			5		//most,
+#define ROAD_FROM_TIMID			8		//and the timid.
+#define CUTS_FROM_RUNNING		4		//How many game cells nearer it has to be until somebody crosses a road where there's no crossing: whoever runs,
+#define CUTS_FROM_HURRIED		6		//the late,
+#define CUTS_FROM_BOLD			8		//and the bold.
+#define PUSHED_RESENTED			-2
+#define PUSHED_ONE_IN			4		//Of the hot-tempered who are pushed don't put up with it,
+#define PUSHED_TICKS			60		//if they get to say so within this.
 #define MOOD_LASTS				80		//Ticks after it's over that clicking on them still tells of it.
 #define FEAR_LASTS				600
 #define WAITING_TICKS			20		//Between looks at who's behind others: a second.
@@ -108,6 +117,67 @@ int32 CCityBehaviour::FindKeep(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the road's no place for them: not for children, the old, whoever has a child with them, nor for whoever's taken in and the
+// officer who does it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsKeptOffRoad(uint16 uiWho)
+{
+	uint16	uiTask;
+	uint8	uiAge;
+
+	uiAge = GetCreature(uiWho)->uiAge;
+	uiTask = mpSteps->IsFree(uiWho) ? (uint16)BEHAVIOUR_NONE : mpSteps->Get(uiWho)->sWant.uiTask;
+	return (uiAge <= CAG_Child) || (uiAge == CAG_Old) || (uiTask == PTA_BeHeld) || (IsArrestTask(uiTask) && !mcWalkers.Get(uiWho)->bRunning) || HasChildAlong(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many game cells nearer it has to be until somebody goes straight over a road where there's no crossing, or 0 if they never
+// would: those in a chase or running from something, the late and the bold.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::FindCutsFrom(uint16 uiWho)
+{
+	if (IsKeptOffRoad(uiWho))
+	{
+		return 0;
+	}
+	if (mcWalkers.Get(uiWho)->bRunning)
+	{
+		return CUTS_FROM_RUNNING;
+	}
+	if (IsHurried(uiWho))
+	{
+		return CUTS_FROM_HURRIED;
+	}
+	return (uint8)((GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold) == SS_First) ? CUTS_FROM_BOLD : 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many there have to be in front of somebody on a pavement until they'd sooner walk in the road, or 0 if they never would.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::FindRoadFrom(uint16 uiWho)
+{
+	EScaleSide	eBold;
+	int32		iFrom;
+
+	if (IsKeptOffRoad(uiWho))
+	{
+		return 0;
+	}
+	eBold = GetScaleSide(GetCreature(uiWho)->uiScales, CSC_Bold);
+	iFrom = (eBold == SS_First) ? ROAD_FROM_BOLD : ((eBold == SS_Second) ? ROAD_FROM_TIMID : ROAD_FROM_EVEN);
+	return (uint8)(iFrom - (IsHurried(uiWho) ? 1 : 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A tick of what people make of those in their way.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -130,6 +200,7 @@ void CCityBehaviour::PassMoods(void)
 		PassTalks();
 	}
 	PassQuarrels();
+	PassPushes();
 	for (ui = 0; ui < mcWalkers.NumBlocked(); ui++)
 	{
 		sBlocked = *mcWalkers.GetBlocked(ui);
@@ -304,6 +375,43 @@ void CCityBehaviour::PassQuarrels(void)
 			continue;
 		}
 		mcWalkers.GiveWay(sQuarrel.uiWho, sQuarrel.uiOther);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's pushed aside by somebody who gets up out of the road likes them a little less.  The hot-tempered may have it out with
+// them, once they're both on the pavement.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassPushes(void)
+{
+	SCityQuarrel	sPushed;
+	SBlocked		sShove;
+	size			ui;
+
+	for (ui = 0; ui < mcWalkers.NumShoves(); ui++)
+	{
+		sShove = *mcWalkers.GetShove(ui);
+		Resent(sShove.uiOther, sShove.uiWho, PUSHED_RESENTED, CTR_Quarrel);
+		SetMood(sShove.uiOther, CMO_Pushed, sShove.uiWho, 0);
+		if ((GetScaleSide(GetCreature(sShove.uiOther)->uiScales, CSC_Calm) == SS_Second) && (Random(1, PUSHED_ONE_IN) == 1))
+		{
+			sPushed.uiWho = sShove.uiOther;
+			sPushed.uiOther = sShove.uiWho;
+			sPushed.uiTicks = PUSHED_TICKS;
+			sPushed.bFight = false;
+			masPushed.Add(&sPushed);
+		}
+	}
+	for (ui = masPushed.NumElements(); ui > 0; ui--)
+	{
+		sPushed = *masPushed.Get(ui - 1);
+		if (mcWalkers.Confront(sPushed.uiWho, sPushed.uiOther) || (--masPushed.Get(ui - 1)->uiTicks == 0))
+		{
+			masPushed.RemoveAt(ui - 1, false);
+		}
 	}
 }
 
@@ -612,8 +720,45 @@ bool CCityBehaviour::AppendMood(CChars* pszDest, uint16 uiWho, CArrayTemplate<SR
 		}
 		return true;
 	}
-	pszDest->Append((psMood->uiMood == CMO_Angry) ? "angry with " : "intimidated by ");
+	pszDest->Append((psMood->uiMood == CMO_Pushed) ? "annoyed with " : ((psMood->uiMood == CMO_Angry) ? "angry with " : "intimidated by "));
 	AppendName(pszDest, psMood->uiAbout, pasLinks);
-	pszDest->Append(", who's in the way");
+	pszDest->Append((psMood->uiMood == CMO_Pushed) ? ", who pushed past them" : ", who's in the way");
 	return true;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they're in the road for.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::AppendRoadside(CChars* pszDest, uint16 uiWho)
+{
+	const char*	szKind;
+	uint8		uiBy;
+
+	if (!mcWalkers.IsInRoad(uiWho))
+	{
+		return;
+	}
+	if (mcWalkers.GetRoadside(uiWho) == RO_None)
+	{
+		pszDest->Append(mcWalkers.Get(uiWho)->bRunning ? ", running across the road" : (IsHurried(uiWho) ? ", dashing across, as they're late" : ", dashing across the road"));
+		return;
+	}
+	uiBy = mcWalkers.Get(uiWho)->sPassing.uiRoadBy;
+	if (mcWalkers.GetRoadside(uiWho) == RO_Out)
+	{
+		pszDest->Append(", walking in the road, as the pavement's full");
+	}
+	else if (uiBy < VK_Max)
+	{
+		szKind = gasVehicleKinds[uiBy].szName;
+		pszDest->Append((szKind[0] == 'a') ? ", getting out of an " : ", getting out of a ")->Append(szKind)->Append("'s way");
+	}
+	else
+	{
+		pszDest->Append(", getting back up on the pavement");
+	}
+}
+

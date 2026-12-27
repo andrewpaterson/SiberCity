@@ -124,6 +124,7 @@ enum ECityMood
 	CMO_Angry,
 	CMO_Cowed,
 	CMO_FedUp,		//With waiting behind others.
+	CMO_Pushed,		//By somebody who got up out of the road.
 };
 
 
@@ -231,6 +232,7 @@ protected:
 	uint32						muiMinuteAt;	//The tick that this minute began at.
 	CArrayTemplate<SCityMood>		masMoods;		//By who they are.
 	CArrayTemplate<SCityQuarrel>	masQuarrels;
+	CArrayTemplate<SCityQuarrel>	masPushed;		//Those who'll have it out with whoever pushed them, if they get to in time.
 	CCityLayers						mcLayers;
 	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute.
 	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
@@ -381,12 +383,16 @@ protected:
 	void				FindStanders(void);
 
 	int32				FindKeep(uint16 uiWho);
+	uint8				FindRoadFrom(uint16 uiWho);
+	uint8				FindCutsFrom(uint16 uiWho);
+	bool				IsKeptOffRoad(uint16 uiWho);
 	bool				IsHurried(uint16 uiWho);
 	void				PassMoods(void);
 	void				MeetBlocked(uint16 uiWho, uint16 uiOther);
 	uint8				FindAnger(uint16 uiWho, uint16 uiOther);
 	void				SetMood(uint16 uiWho, uint8 uiMood, uint16 uiAbout, uint32 uiTicks);
 	void				PassQuarrels(void);
+	void				PassPushes(void);
 	void				PassWaiting(void);
 	uint16				GetPatience(uint16 uiWho);
 	bool				IsLastInLine(uint16 uiWho);
@@ -418,6 +424,7 @@ protected:
 	void				TellPaths(void);
 	bool				IsDark(void);
 	void				AppendOnlook(CChars* pszDest, uint16 uiWho);
+	void				AppendRoadside(CChars* pszDest, uint16 uiWho);
 	void				PassTalks(void);
 	void				AskAlong(uint16 uiWho);
 	bool				Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);

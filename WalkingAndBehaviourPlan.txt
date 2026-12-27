@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1 and steps 1 to 8
-Next: step 10, and step 9 when the graphics session's repainting is committed, then step 11
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 8 and 10
+Next: step 9 when the graphics session's repainting is committed, then step 11
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -418,6 +418,25 @@ Done when: at 8:00 there are half as many squares with 5 or more people. In a te
 nobody's ever driven through, nobody's in the road where there's room on the pavement, and traffic's slowed by no more
 than a tenth. At a quiet hour nobody's in the road but to cross it. You watch it at 8:00 on a main road and on a
 street.
+
+Built 2026-12-27: CityRoadside.cpp, CCityWalkers' and SPassing's, and who would is in CityMeetings.cpp, CCityBehaviour's.
+TestCityRoadside has it.  CCityTraffic says how soon something's by a place, and whether a road's clear of everything.
+- The bold step off with 3 or more people in front of them, most with 5 and the timid with 8, one fewer if they're late.
+- Crossing where there's no crossing: whoever runs does it if it's 4 squares nearer, the late 6 and the bold 8.  They run
+  over, and go round by the crossing if there's been no gap for 8 seconds.  It's seldom: crossings are close together.
+- At 8:00 in a city of 384 by 384 the squares with 5 or more people walking in them went from 16.5 to 7.5, and in another
+  from 5.5 to 2.5.  With those who wait for a bus or to cross, all squares with 5 or more went from 24 to 20.5 and from
+  10.5 to 5.  Some 15 to 40 people are in the road at once then, and none at midday but to cross.
+- Nobody's been under a vehicle, traffic's no slower, and a tick takes at most 5% longer with a whole city in sight.
+- In a third city the crowds are in yards and alleys, away from any road, and it's no help there (34 squares of 39).
+- Not built: going round the outside of a parked car (they step up before it), and a fight that spills into the road (one
+  lasts 4 seconds, see question 1).
+
+Found on the way:
+- Whoever waited for somebody they were to walk with did it in the middle of a crossing too, and held up the traffic for
+  minutes: an officer and whoever they'd caught.  They get over first now.
+- Somebody who was let go before the other had caught up with them walked on two squares beside the street.  Mended.
+
 
 Step 11: new couples form, part, and move in and out together
 -------------------------------------------------------------

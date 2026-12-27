@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/Numbers.h"
 #include "CityPassing.h"
+#include "CityTraffic.h"
 
 
 #define PASS_BUCKET_WIDE	3072	//WALK_UNITS: as far as two who walk towards each other see.
@@ -73,6 +74,13 @@ void SPassing::Clear(void)
 	uiEaseTo = PASS_EASE_WHOLE;
 	uiSqueeze = 0;
 	uiSideways = 0;
+	uiRoadside = RO_None;
+	uiRoadFor = 0;
+	uiRoadBy = VK_Max;
+	bRoadRuns = false;
+	uiShoved = 0;
+	sShove.Init(0, 0);
+	iDown = 0;
 	bCrowd = false;
 	uiNear = 0;
 }
@@ -144,6 +152,17 @@ int32 GetPassAside(int32 iLane, int32 iLeft, int32 iRight)
 int32 GetPassOver(int32 iPace, bool bStands)
 {
 	return Greater(iPace / (bStands ? PASS_ASIDE_STOOD : PASS_ASIDE_PART), 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far to the left of the line they're to be: in the road if that's where they walk and there's room, or else as far as a lane is.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetPassTo(SPassing* psPassing, int32 iLane, int32 iLeft, int32 iRight, int32 iRoad)
+{
+	return ((psPassing->uiRoadside == RO_Out) && (iRoad != 0) && (iRoad != PASS_ROAD_UNKNOWN)) ? iRoad : GetPassAside(iLane, iLeft, iRight);
 }
 
 
@@ -254,6 +273,7 @@ SPassed* CCityPassing::Add(uint16 uiWho, SPassing* psPassing, SInt32Vec3 sPlace,
 		psPassed->asAt[i].sLeft.Init(0, 0);
 		psPassed->asAt[i].iLeft = 0;
 		psPassed->asAt[i].iRight = 0;
+		psPassed->asAt[i].iRoad = 0;
 	}
 	puiBucket = &mauiBuckets[GetBucket(sPlace.x / PASS_BUCKET_WIDE, sPlace.y / PASS_BUCKET_WIDE)];
 	psPassed->uiNext = *puiBucket;
@@ -306,6 +326,7 @@ void CCityPassing::FindAhead(SPassed* psPassed, SInt32Vec3 sLine, CArrayTemplate
 		psAt->sLeft = sLeft;
 		psAt->iLeft = (psRoom != NULL) ? psRoom->iLeft : (int16)0;
 		psAt->iRight = (psRoom != NULL) ? psRoom->iRight : (int16)0;
+		psAt->iRoad = ((psRoom != NULL) && (psRoom->iRoad != PASS_ROAD_UNKNOWN)) ? psRoom->iRoad : (int16)0;
 	}
 	psPassed->sGoal = sLine;
 }
@@ -468,16 +489,16 @@ void CCityPassing::FindPlaces(SPassed* psPassed, int32 iLane, int32 iEase, SInt3
 		return;
 	}
 	iNow = GetPassLane(psPassed->psPassing->sAside, psPassed->asAt[0].sLeft);
-	iOver = GetPassOver(psPassed->iPace, iEase == 0) * PASS_SAMPLE_TICKS;
+	iOver = GetPassOver(psPassed->iPace, (iEase == 0) || (psPassed->psPassing->uiRoadside != RO_None)) * PASS_SAMPLE_TICKS;
 	for (i = 1; i <= PASS_SAMPLES; i++)
 	{
 		iAt = i * iEase / PASS_EASE_WHOLE;
 		iPart = i * iEase % PASS_EASE_WHOLE;
 		psAt = &psPassed->asAt[iAt];
 		psTo = &psPassed->asAt[Lesser(iAt + 1, PASS_SAMPLES)];
-		iAside = GetPassAside(iLane, psAt->iLeft, psAt->iRight);
+		iAside = GetPassTo(psPassed->psPassing, iLane, psAt->iLeft, psAt->iRight, psAt->iRoad);
 		iNow = (iNow < iAside) ? Lesser(iNow + iOver, iAside) : Greater(iNow - iOver, iAside);
-		iAside = Lesser(Greater(iNow, -psAt->iRight), psAt->iLeft);
+		iAside = (psPassed->psPassing->uiRoadside == RO_None) ? Lesser(Greater(iNow, -psAt->iRight), psAt->iLeft) : iNow;
 		asDest[i].Init(psAt->sPlace.x + (psTo->sPlace.x - psAt->sPlace.x) * iPart / PASS_EASE_WHOLE + psAt->sLeft.x * iAside / 256,
 			psAt->sPlace.y + (psTo->sPlace.y - psAt->sPlace.y) * iPart / PASS_EASE_WHOLE + psAt->sLeft.y * iAside / 256, psAt->sPlace.z);
 	}
@@ -659,6 +680,10 @@ void CCityPassing::LookFrom(SPassed* psMe)
 		iEase = (PASS_EASE_WHOLE - aiEases[ui]) * PASS_COST_EASE;
 		for (iLane = -PASS_LANE_MOST; (iLane <= PASS_LANE_MOST) && (iEase < iBest); iLane += PASS_LANE_STEP)
 		{
+			if ((psPassing->uiRoadside == RO_Out) && (iLane != 0))
+			{
+				continue;		//There's only room for one there.
+			}
 			iCost = iEase + abs(iLane - iKeep) * PASS_COST_KEEP + abs(iLane - psPassing->iLane) * PASS_COST_CHANGE;
 			iCost += (iCost < iBest) ? GetCost(psMe, iLane, aiEases[ui], apsNear, aasNear, uiNear, &uiWorst) : 0;
 			if (iCost < iBest)
@@ -835,5 +860,73 @@ void CCityPassing::Squeeze(SPassing* psPassing)
 	{
 		muiSqueezes++;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They get by, whoever's there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPassing::Push(SPassing* psPassing)
+{
+	psPassing->uiSqueeze = PASS_SQUEEZE_TICKS;
+	psPassing->uiHeld = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of those they mind are in front of them on the pavement, no further off than iFar nor than iWide from their line.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityPassing::CountAhead(uint16 uiWho, int32 iFar, int32 iWide)
+{
+	SPassed*	psMe;
+	SPassed*	psOther;
+	SInt32Vec2	sLeft;
+	size		ui;
+	int32		iAhead;
+	int32		iCount;
+	int32		iX;
+	int32		iY;
+
+	psMe = Get(uiWho);
+	sLeft = psMe->asAt[0].sLeft;
+	iCount = 0;
+	for (ui = 0; ui < psMe->psPassing->uiNear; ui++)
+	{
+		psOther = Get(psMe->psPassing->auiNear[ui]);
+		if ((psOther == NULL) || ((psOther->psPassing != NULL) && (psOther->psPassing->uiRoadside == RO_Out)))
+		{
+			continue;
+		}
+		iX = psOther->sPlace.x - psMe->sPlace.x + psMe->psPassing->sAside.x;
+		iY = psOther->sPlace.y - psMe->sPlace.y + psMe->psPassing->sAside.y;
+		iAhead = (iY * sLeft.x - iX * sLeft.y) / 256;
+		iCount += ((iAhead > 0) && (iAhead <= iFar) && (abs(iX * sLeft.x + iY * sLeft.y) / 256 <= iWide)) ? 1 : 0;
+	}
+	return iCount;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many walk in the road within so far of a place.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityPassing::CountInRoad(SInt32Vec3 sPlace, int32 iFar)
+{
+	SPassed*	psPassed;
+	size		ui;
+	int32		iCount;
+
+	iCount = 0;
+	for (ui = 0; ui < masPassed.NumElements(); ui++)
+	{
+		psPassed = masPassed.Get(ui);
+		iCount += ((psPassed->psPassing != NULL) && (psPassed->psPassing->uiRoadside != RO_None) && (GetPassFar(psPassed->sPlace, sPlace) < iFar)) ? 1 : 0;
+	}
+	return iCount;
 }
 

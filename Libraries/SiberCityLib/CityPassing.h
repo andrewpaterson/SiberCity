@@ -46,6 +46,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PASS_NEAR			12					//As many others are minded at once.
 #define PASS_BUCKETS		256
 #define PASS_NONE			0xffff
+#define PASS_ROAD_UNKNOWN	INT16_MAX
 
 
 //How someone's getting on with whoever's in their way.
@@ -58,12 +59,23 @@ enum EPassState
 };
 
 
+//What someone does about a pavement that's too full for them.
+enum ERoadside
+{
+	RO_None,
+	RO_Out,			//They walk along the edge of the road beside it,
+	RO_Back,		//or are on their way up from there.
+};
+
+
 //A place along a way, and how much room there is beside it.
 struct SWayRoom
 {
 	SInt32Vec3	sPlace;			//WALK_UNITS.
 	int16		iLeft;			//How far to each side of it someone can walk.
 	int16		iRight;
+	int16		iRoad;			//How far to the left someone can walk along the edge of the road, or to the right if it's less than 0.  0 if they
+								//can't, and PASS_ROAD_UNKNOWN until it matters.
 	uint16		uiStep;			//The step of the way that it's on.
 };
 
@@ -84,6 +96,13 @@ struct SPassing
 	uint8		uiEaseTo;		//and are about to.
 	uint8		uiSqueeze;		//Ticks more that they push by whoever's in their way.
 	uint8		uiSideways;		//Ticks more that they turn sideways to get by.
+	uint8		uiRoadside;		//ERoadside,
+	uint8		uiRoadFor;		//and how many looks they've been at it, or have found the pavement too full.
+	uint8		uiRoadBy;		//EVehicleKind: what they get out of the way of, VK_Max for nothing.
+	bool		bRoadRuns;		//It's close by.
+	uint8		uiShoved;		//Ticks more that they stumble to one side,
+	SInt32Vec2	sShove;			//so far in each.
+	int16		iDown;			//How far under their line they are, in the road.
 	bool		bCrowd;			//There are so many about that they brush by one another.
 	uint8		uiNear;			//How many they mind.
 	uint16		auiNear[PASS_NEAR];
@@ -101,6 +120,7 @@ struct SPassAt
 	SInt32Vec2	sLeft;			//To the left of the way there, 256 long.
 	int16		iLeft;			//The room to each side.
 	int16		iRight;
+	int16		iRoad;			//As SWayRoom has it, or 0 if it isn't known.
 };
 
 
@@ -158,6 +178,9 @@ public:
 	bool		IsRoomAt(SInt32Vec3 sPlace);
 	uint16		FindStander(SInt32Vec3 sPlace);
 	void		Squeeze(SPassing* psPassing);
+	void		Push(SPassing* psPassing);
+	int32		CountAhead(uint16 uiWho, int32 iFar, int32 iWide);
+	int32		CountInRoad(SInt32Vec3 sPlace, int32 iFar);
 	size		NumSqueezes(void) const;
 	size		NumBrushes(void) const;
 
@@ -177,6 +200,7 @@ int32	GetPassFar(SInt32Vec3 sOne, SInt32Vec3 sOther);
 int32	GetPassLane(SInt32Vec2 sAside, SInt32Vec2 sLeft);
 int32	GetPassAside(int32 iLane, int32 iLeft, int32 iRight);
 int32	GetPassOver(int32 iPace, bool bStands);
+int32	GetPassTo(SPassing* psPassing, int32 iLane, int32 iLeft, int32 iRight, int32 iRoad);
 
 
 #endif // __CITY_PASSING_H__

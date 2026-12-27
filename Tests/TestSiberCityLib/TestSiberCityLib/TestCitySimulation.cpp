@@ -271,7 +271,7 @@ void TestSimulationDay(void)
 	{
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			asBefore.Get(uiWho)->z = (pcWalkers->Get(uiWho)->uiLeg == WK_Street) ? (pcWalkers->Get(uiWho)->bRunning ? 2 : 1) : 0;
+			asBefore.Get(uiWho)->z = (pcWalkers->Get(uiWho)->uiLeg == WK_Street) ? (pcWalkers->IsRunning(uiWho) ? 2 : 1) : 0;
 			asBefore.Get(uiWho)->x = pcWalkers->Get(uiWho)->sPlace.x;
 			asBefore.Get(uiWho)->y = pcWalkers->Get(uiWho)->sPlace.y;
 		}
@@ -281,12 +281,13 @@ void TestSimulationDay(void)
 			uiWho = pcWalkers->GetWalking(ui);
 			psWalker = pcWalkers->Get(uiWho);
 			psBefore = asBefore.Get(uiWho);
-			iPace = psWalker->uiPace * (psWalker->bRunning ? 2 : psBefore->z);
+			iPace = psWalker->uiPace * (pcWalkers->IsRunning(uiWho) ? 2 : psBefore->z);
 			if ((psWalker->uiLeg == WK_Street) && (psBefore->z != 0) && (psWalker->uiWalked > (uint32)iPace))
 			{
 				iWalking++;
 				bOnStreet = pSimulation->GetPaths()->IsWalkable(psWalker->sPlace.x / (PATTERN_SIZE * WALK_UNITS), psWalker->sPlace.y / (PATTERN_SIZE * WALK_UNITS));
 				bOnStreet = bOnStreet || pSimulation->GetPaths()->CanStand(SInt32Vec2(psWalker->sPlace.x / WALK_UNITS, psWalker->sPlace.y / WALK_UNITS));		//They've stepped aside.
+				bOnStreet = bOnStreet || (pcWalkers->IsRunning(uiWho) && pSimulation->GetPaths()->IsRoad(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL));		//Straight over a road.
 				iOffStreet += bOnStreet ? 0 : 1;
 				iTooFast += ((abs(psWalker->sPlace.x - psBefore->x) > iPace) || (abs(psWalker->sPlace.y - psBefore->y) > iPace)) ? 1 : 0;
 			}

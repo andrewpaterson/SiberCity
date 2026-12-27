@@ -147,6 +147,9 @@
     <ClCompile Include="CityRooms.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="CityRoadside.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityRoutes.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

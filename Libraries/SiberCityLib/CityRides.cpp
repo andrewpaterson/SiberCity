@@ -403,6 +403,39 @@ SRideNear* CCityRides::GetNear(SInt32Vec2 sCell) { return masNear.Get(((size)sCe
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether people wait there for a bus, or get on or off.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRides::IsByBusStop(SInt32Vec2 sCell)
+{
+	SRideStop*	psStop;
+	size		ui;
+	int32		i;
+
+	for (ui = 0; ui < masCells.NumElements(); ui++)
+	{
+		if ((masCells.Get(ui)->x == sCell.x) && (masCells.Get(ui)->y == sCell.y))
+		{
+			return true;
+		}
+	}
+	for (ui = 0; ui < masStops.NumElements(); ui++)
+	{
+		psStop = masStops.Get(ui);
+		for (i = 0; (psStop->uiPlatform == 0) && (i < psStop->uiFeet); i++)
+		{
+			if ((psStop->asFeet[i].x == sCell.x) && (psStop->asFeet[i].y == sCell.y))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which of its feet is the nearer.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -91,6 +91,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	muiMinuteAt = 0;
 	masMoods.Init();
 	masQuarrels.Init();
+	masPushed.Init();
 	mcLayers.Init();
 	mauiUp.Init();
 	mauiCustomers.Init();
@@ -138,6 +139,7 @@ void CCityBehaviour::Class(void)
 	U_UInt32(muiMinuteAt);
 	U_Unknown(CArrayTemplate<SCityMood>, masMoods);
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masQuarrels);
+	U_Unknown(CArrayTemplate<SCityQuarrel>, masPushed);
 	U_Unknown(CCityLayers, mcLayers);
 	U_Unknown(CArrayTemplate<uint8>, mauiUp);
 	U_Unknown(CArrayTemplate<uint32>, mauiCustomers);
@@ -173,6 +175,7 @@ void CCityBehaviour::Free(void)
 	mauiCustomers.Kill();
 	mauiUp.Kill();
 	mcLayers.Kill();
+	masPushed.Kill();
 	masQuarrels.Kill();
 	masMoods.Kill();
 	masCompany.Kill();
@@ -223,6 +226,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	muiMinuteAt = 0;
 	masMoods.Init();
 	masQuarrels.Init();
+	masPushed.Init();
 	mcLayers.Init();
 	mauiUp.Init();
 	mauiCustomers.Init();
@@ -293,6 +297,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	masInvites.AddNum(NumWhos());
 	TellPaths();
 	masQuarrels.ReInit();
+	masPushed.ReInit();
 	masMoods.ReInit();
 	masMoods.GrowToAtLeastNumElements(NumWhos());
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
@@ -1516,6 +1521,8 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	mpSteps->SetSeen(uiWho, true);
 	mcWalkers.SetKeep(uiWho, FindKeep(uiWho));
 	mcWalkers.SetShuns(uiWho, FindShuns(uiWho));
+	mcWalkers.SetRoadFrom(uiWho, FindRoadFrom(uiWho));
+	mcWalkers.SetCutsFrom(uiWho, FindCutsFrom(uiWho));
 	mcWalkers.Start(uiWho, sFrom, sTo);
 }
 
@@ -2524,7 +2531,9 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 		{
 			uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 		}
+		uiPose = mcWalkers.IsRunning(uiWho) ? (uint8)((uiPose & ~CREATURE_LEGS) | CPO_Running) : uiPose;
 		psDest->sPlace = psWalker->sPlace;
+		psDest->sPlace.z -= psWalker->sPassing.iDown;
 		psDest->uiFacing = psWalker->uiFacing;
 		psDest->iStorey = psWalker->iStorey;
 		psDest->bRaised = mcWalkers.IsOnRide(psWalker);
@@ -2760,6 +2769,7 @@ void CCityBehaviour::Describe(CChars* pszDest, uint16 uiWho, CArrayTemplate<SRep
 	pszDest->Append((IsGoing(uiWho) && mcWalkers.IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
 	AppendWaiting(pszDest, uiWho);
 	AppendOnlook(pszDest, uiWho);
+	AppendRoadside(pszDest, uiWho);
 	if (IsTalking(uiWho) && !IsWith(uiWho, GetTalk(uiWho)->uiWith))
 	{
 		pszDest->Append(", talking to ");

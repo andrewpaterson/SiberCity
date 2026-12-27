@@ -244,6 +244,32 @@ bool CFootPaths::IsWalkable(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where vehicles drive and nobody's meant to walk: not a crossing, nor where two roads meet.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsRoad(int32 x, int32 y)
+{
+	SLayoutCell*	psCell;
+
+	if ((x < 0) || (y < 0) || (x >= msSize.x) || (y >= msSize.y))
+	{
+		return false;
+	}
+	psCell = mpcLayout->GetCell(x, y);
+	return ((psCell->uiGround == CG_Street) || (psCell->uiGround == CG_Arterial)) && ((psCell->uiMarks & LAYOUT_CROSSING) == 0) && ((psCell->uiMarks & (LAYOUT_ALONG_X | LAYOUT_ALONG_Y)) != (LAYOUT_ALONG_X | LAYOUT_ALONG_Y));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether nothing's parked there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::CanStandInRoad(SInt32Vec2 sFine) { return IsRoad(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) && IsClear(sFine.x, sFine.y); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The ground of a yard that the buildings round it share, or of a park: open to anybody and clear of the traffic.
 //
 //////////////////////////////////////////////////////////////////////////

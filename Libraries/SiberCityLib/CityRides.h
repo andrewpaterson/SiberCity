@@ -91,6 +91,7 @@ public:
 
 	size		NumStops(void) const;
 	SRideStop*	GetStop(size uiStop);
+	bool		IsByBusStop(SInt32Vec2 sCell);
 	SInt32Vec2	GetFoot(size uiStop, SInt32Vec2 sNear);
 	int32		NumTurns(size uiStop);
 	SInt32Vec3	GetTurn(size uiStop, SInt32Vec2 sFoot, int32 iTurn, uint32 uiWho, SInt32Vec2 sKeep);

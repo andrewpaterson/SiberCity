@@ -1,0 +1,525 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
+#include <string.h>
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CityWalkers.h"
+#include "TestLib/Assert.h"
+
+
+#define ROADSIDE_SIZE		384		//Big enough for wide streets, and pavements that fill up.
+#define ROADSIDE_VEHICLES	230
+#define ROADSIDE_TRIED		40		//Vehicles that are met.
+#define ROADSIDE_MOST		28
+#define ROADSIDE_LONG		20		//Game cells that they all walk along a pavement for.
+#define ROADSIDE_STREETS	8
+#define ROADSIDE_TICKS		4000
+#define ROADSIDE_CUTS		40
+#define PEAK_WARM			10		//City minutes until it's watched, and for how many.
+#define PEAK_MINUTES		8
+#define PEAK_LEAPS			80		//WALK_UNITS a tick: further than anybody runs.
+
+
+bool	IsUnderVehicle(SCityVehicle* psVehicle, int32 x, int32 y, int32 iWider);
+
+
+struct STestRoadside
+{
+	CCityMaker		cMaker;
+	CFootPaths		cPaths;
+	CIndoorWays		cWays;
+	CCityRoutes		cRoutes;
+	CCityWalkers	cWalkers;
+	CCityTraffic	cTraffic;
+};
+
+
+struct SRoadsideRun
+{
+	int32	iThere;
+	int32	iTicks;			//Until the last was.
+	int32	iOut;			//Ticks that somebody was in the road.
+	int32	iRan;
+	int32	iPushes;
+	int32	iUnder;			//And under a vehicle.
+	int32	iLeaps;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether any vehicle's over a place.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace)
+{
+	SCityVehicle*	psVehicle;
+	size			ui;
+
+	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+	{
+		psVehicle = pcTraffic->GetVehicle(ui);
+		if ((psVehicle->uiLane != CITY_NONE) && (abs(psVehicle->sPlace.z - sPlace.z) < 12 * WALK_UNITS) && IsUnderVehicle(psVehicle, sPlace.x, sPlace.y, 0))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody sets off, with traffic about.
+//
+//////////////////////////////////////////////////////////////////////////
+static void RunRoadside(STestRoadside* psCity, SPlace* asFrom, SPlace* asTo, uint16 uiNum, uint8 uiRoadFrom, uint8 uiCutsFrom, SRoadsideRun* psRun)
+{
+	CArrayTemplate<uint16>	auiArrived;
+	CCityWalkers*			pcWalkers;
+	SCityWalker*			psWalker;
+	SInt32Vec3				asBefore[ROADSIDE_MOST];
+	uint16					ui;
+
+	memset(psRun, 0, sizeof(SRoadsideRun));
+	pcWalkers = &psCity->cWalkers;
+	pcWalkers->Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, &psCity->cTraffic, uiNum, 3);
+	pcWalkers->SetShown(GetPlaceCell(asFrom[0]), 60);
+	auiArrived.Init();
+	for (ui = 0; ui < uiNum; ui++)
+	{
+		pcWalkers->SetRoadFrom(ui, uiRoadFrom);
+		pcWalkers->SetCutsFrom(ui, uiCutsFrom);
+		pcWalkers->Start(ui, asFrom[ui], asTo[ui]);
+	}
+	for (; (psRun->iTicks < ROADSIDE_TICKS) && (psRun->iThere < uiNum); psRun->iTicks++)
+	{
+		for (ui = 0; ui < uiNum; ui++)
+		{
+			asBefore[ui] = pcWalkers->Get(ui)->sPlace;
+		}
+		pcWalkers->Tick(&auiArrived);
+		psCity->cTraffic.Tick();
+		psRun->iThere += (int32)auiArrived.NumElements();
+		psRun->iPushes += (int32)pcWalkers->NumShoves();
+		for (ui = 0; ui < uiNum; ui++)
+		{
+			psWalker = pcWalkers->Get(ui);
+			if (!pcWalkers->IsInRoad(ui))
+			{
+				continue;
+			}
+			psRun->iOut++;
+			psRun->iRan += pcWalkers->IsRunning(ui) ? 1 : 0;
+			psRun->iUnder += IsUnderAny(&psCity->cTraffic, psWalker->sPlace) ? 1 : 0;
+			psRun->iLeaps += (Greater(abs(psWalker->sPlace.x - asBefore[ui].x), abs(psWalker->sPlace.y - asBefore[ui].y)) > PEAK_LEAPS) ? 1 : 0;
+		}
+	}
+	auiArrived.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The next stretch of pavement along x that has a road right beside it all the way.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindRoadside(STestRoadside* psCity, SInt32Vec2* psFrom)
+{
+	int32	i;
+	int32	iSide;
+	bool	bClear;
+
+	for (psFrom->y++; psFrom->y < ROADSIDE_SIZE - 1; psFrom->y++)
+	{
+		for (; psFrom->x + ROADSIDE_LONG < ROADSIDE_SIZE; psFrom->x++)
+		{
+			for (iSide = -1; iSide <= 1; iSide += 2)
+			{
+				bClear = true;
+				for (i = 0; bClear && (i < ROADSIDE_LONG); i++)
+				{
+					bClear = psCity->cPaths.IsWalkable(psFrom->x + i, psFrom->y) && !psCity->cTraffic.IsOnCrossing(SInt32Vec2(psFrom->x + i, psFrom->y)) && psCity->cPaths.IsRoad(psFrom->x + i, psFrom->y + iSide);
+				}
+				if (bClear)
+				{
+					return true;
+				}
+			}
+		}
+		psFrom->x = 0;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's plenty of its lane left in front of a vehicle, and nothing else on that.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasLaneAhead(CCityTraffic* pcTraffic, SCityVehicle* psVehicle)
+{
+	STrafficLane*	psLane;
+	SCityVehicle*	psOther;
+	SInt32Vec2		sStep;
+	size			ui;
+
+	psLane = pcTraffic->GetLane(psVehicle->uiLane);
+	sStep = GetSideStep((ECitySide)psLane->uiSide);
+	if (psVehicle->bCrossing || (psVehicle->iAlong < 0) || (psVehicle->iAlong + 14 * TRAFFIC_CELL > psLane->iLength) ||
+		(psVehicle->sPlace.x != psLane->sStart.x + sStep.x * psVehicle->iAlong) || (psVehicle->sPlace.y != psLane->sStart.y + sStep.y * psVehicle->iAlong))
+	{
+		return false;
+	}
+	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+	{
+		psOther = pcTraffic->GetVehicle(ui);
+		if ((psOther != psVehicle) && (psOther->uiLane == psVehicle->uiLane) && (psOther->iAlong > psVehicle->iAlong) && (psOther->iAlong < psVehicle->iAlong + 14 * TRAFFIC_CELL))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+/** What's to come by somebody at the edge of a road doesn't come much sooner than is said, which it would if it was held up. **/
+static void TestTicksUntilBy(STestRoadside* psCity)
+{
+	CCityTraffic*	pcTraffic;
+	SCityVehicle*	psVehicle;
+	STrafficLane*	psLane;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sPlace;
+	size			ui;
+	uint8			uiKind;
+	int32			iSaid;
+	int32			iTicks;
+	int32			iTried;
+	int32			iSooner;
+
+	pcTraffic = &psCity->cTraffic;
+	pcTraffic->ClearPeople();
+	iTried = 0;
+	iSooner = 0;
+	for (ui = 0; (ui < pcTraffic->NumVehicles()) && (iTried < ROADSIDE_TRIED); ui++)
+	{
+		psVehicle = pcTraffic->GetVehicle(ui);
+		if (psVehicle->uiLane == CITY_NONE)
+		{
+			continue;
+		}
+		psLane = pcTraffic->GetLane(psVehicle->uiLane);
+		if (!HasLaneAhead(pcTraffic, psVehicle))
+		{
+			continue;
+		}
+		sStep = GetSideStep((ECitySide)psLane->uiSide);
+		sPlace.Init(psVehicle->sPlace.x + sStep.x * 10 * TRAFFIC_CELL + sStep.y * 4 * WALK_UNITS, psVehicle->sPlace.y + sStep.y * 10 * TRAFFIC_CELL - sStep.x * 4 * WALK_UNITS);
+		uiKind = VK_Max;
+		iSaid = pcTraffic->GetTicksUntilBy(sPlace, 200, &uiKind);
+		AssertTrue(iSaid < 200);
+		AssertTrue(uiKind < VK_Max);
+		for (iTicks = 0; (iTicks < 400) && !IsUnderAny(pcTraffic, SInt32Vec3(sPlace.x, sPlace.y, psVehicle->sPlace.z)); iTicks++)
+		{
+			pcTraffic->Tick();
+		}
+		iTried++;
+		iSooner += (iTicks < iSaid * 2 / 3) ? 1 : 0;
+	}
+	AssertTrue(iTried > 20);
+	AssertInt(0, iSooner);
+}
+
+
+/** Vehicles stop for whoever stands in their lane, wherever that is, and drive on once they're gone. **/
+static void TestStopsForPeople(STestRoadside* psCity)
+{
+	CCityTraffic*	pcTraffic;
+	SCityVehicle*	psVehicle;
+	STrafficLane*	psLane;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sPlace;
+	size			ui;
+	int32			iTick;
+	int32			iTried;
+	int32			iUnder;
+	int32			iStopped;
+	int32			iGoesOn;
+
+	pcTraffic = &psCity->cTraffic;
+	iTried = 0;
+	iUnder = 0;
+	iStopped = 0;
+	iGoesOn = 0;
+	for (ui = 0; (ui < pcTraffic->NumVehicles()) && (iTried < ROADSIDE_TRIED); ui++)
+	{
+		psVehicle = pcTraffic->GetVehicle(ui);
+		if (psVehicle->uiLane == CITY_NONE)
+		{
+			continue;
+		}
+		psLane = pcTraffic->GetLane(psVehicle->uiLane);
+		if (!HasLaneAhead(pcTraffic, psVehicle))
+		{
+			continue;
+		}
+		sStep = GetSideStep((ECitySide)psLane->uiSide);
+		sPlace.Init(psVehicle->sPlace.x + sStep.x * 10 * TRAFFIC_CELL, psVehicle->sPlace.y + sStep.y * 10 * TRAFFIC_CELL);
+		for (iTick = 0; iTick < 300; iTick++)
+		{
+			pcTraffic->ClearPeople();
+			pcTraffic->AddInRoad(sPlace);
+			pcTraffic->Tick();
+			iUnder += IsUnderAny(pcTraffic, SInt32Vec3(sPlace.x, sPlace.y, psVehicle->sPlace.z)) ? 1 : 0;
+		}
+		iTried++;
+		iStopped += (psVehicle->iSpeed == 0) ? 1 : 0;
+		pcTraffic->ClearPeople();
+		for (iTick = 0; iTick < 40; iTick++)
+		{
+			pcTraffic->Tick();
+		}
+		iGoesOn += (psVehicle->iSpeed > 0) ? 1 : 0;
+	}
+	AssertTrue(iTried > 20);
+	AssertInt(0, iUnder);
+	AssertTrue(iStopped >= iTried * 9 / 10);		//Some change lanes and get by.
+	AssertTrue(iGoesOn >= iTried * 8 / 10);
+}
+
+
+/** Those who all go one way along a pavement and are met by as many step off into the road, if they would, and get there. **/
+static void TestFullPavements(STestRoadside* psCity)
+{
+	SRoadsideRun	sRun;
+	SRoadsideRun	sKept;
+	SPlace			asFrom[ROADSIDE_MOST];
+	SPlace			asTo[ROADSIDE_MOST];
+	SInt32Vec2		sFrom;
+	int32			iStreets;
+	int32			iOut;
+	int32			iPushes;
+	int32			iRan;
+	int32			i;
+
+	sFrom.Init(0, 0);
+	iOut = 0;
+	iPushes = 0;
+	iRan = 0;
+	for (iStreets = 0; (iStreets < ROADSIDE_STREETS) && FindRoadside(psCity, &sFrom); iStreets++)
+	{
+		for (i = 0; i < ROADSIDE_MOST; i++)
+		{
+			asFrom[i] = GetStreetPlace(SInt32Vec2((i & 1) ? sFrom.x + ROADSIDE_LONG - 1 - i / 8 : sFrom.x + i / 8, sFrom.y));
+			asTo[i] = GetStreetPlace(SInt32Vec2((i & 1) ? sFrom.x : sFrom.x + ROADSIDE_LONG - 1, sFrom.y));
+		}
+		RunRoadside(psCity, asFrom, asTo, ROADSIDE_MOST, 0, 0, &sKept);
+		AssertInt(ROADSIDE_MOST, sKept.iThere);
+		AssertInt(0, sKept.iOut);
+		RunRoadside(psCity, asFrom, asTo, ROADSIDE_MOST, 3, 0, &sRun);
+		AssertInt(ROADSIDE_MOST, sRun.iThere);
+		AssertInt(0, sRun.iUnder);
+		AssertInt(0, sRun.iLeaps);
+		iOut += sRun.iOut;
+		iPushes += sRun.iPushes;
+		iRan += sRun.iRan;
+	}
+	gcLogger.Info2(IntToString(iStreets), " full pavements: in the road for ", IntToString(iOut), " ticks, ", IntToString(iRan), " of them at a run, with ", IntToString(iPushes), " pushes", NULL);
+	AssertInt(ROADSIDE_STREETS, iStreets);
+	AssertTrue(iOut > 500);
+	AssertTrue(iRan > 0);
+	AssertTrue(iPushes > 0);
+}
+
+
+/** Somebody who's in a hurry goes straight over a road, at a run and when nothing's coming, and anybody else by the crossing. **/
+static void TestCuttingAcross(STestRoadside* psCity)
+{
+	SRoadsideRun	sRun;
+	SRoadsideRun	sKept;
+	SPlace			sFrom;
+	SPlace			sTo;
+	int32			iTried;
+	int32			iOver;
+	int32			iSooner;
+	int32			iWide;
+	int32			x;
+	int32			y;
+
+	iTried = 0;
+	iOver = 0;
+	iSooner = 0;
+	for (y = 4; (y < ROADSIDE_SIZE - 12) && (iTried < ROADSIDE_CUTS); y++)
+	{
+		for (x = 4 + y % 11; (x < ROADSIDE_SIZE - 4) && (iTried < ROADSIDE_CUTS); x += 11)
+		{
+			for (iWide = 0; (iWide <= 8) && psCity->cPaths.IsRoad(x, y + 1 + iWide); iWide++)
+			{
+			}
+			if ((iWide < 2) || (iWide > 8) || !psCity->cPaths.IsWalkable(x, y) || !psCity->cPaths.IsWalkable(x, y + 1 + iWide) || psCity->cTraffic.IsOnCrossing(SInt32Vec2(x, y)) || psCity->cTraffic.IsOnCrossing(SInt32Vec2(x, y + 1 + iWide)))
+			{
+				continue;
+			}
+			sFrom = GetStreetPlace(SInt32Vec2(x, y));
+			sTo = GetStreetPlace(SInt32Vec2(x, y + 1 + iWide));
+			RunRoadside(psCity, &sFrom, &sTo, 1, 0, 0, &sKept);
+			RunRoadside(psCity, &sFrom, &sTo, 1, 0, 6, &sRun);
+			AssertInt(0, sKept.iOut);
+			AssertTrue(sRun.iThere >= sKept.iThere);
+			AssertInt(0, sRun.iUnder);
+			AssertInt(0, sRun.iLeaps);
+			AssertInt(sRun.iOut, sRun.iRan);
+			iTried++;
+			iOver += (sRun.iOut > 0) ? 1 : 0;
+			iSooner += ((sRun.iOut > 0) && (sRun.iTicks < sKept.iTicks)) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2(IntToString(iOver), " of ", IntToString(iTried), " went straight over, ", IntToString(iSooner), " of them sooner than by the crossing", NULL);
+	AssertInt(ROADSIDE_CUTS, iTried);
+	AssertTrue(iOver > ROADSIDE_CUTS / 3);
+	AssertTrue(iSooner >= iOver * 9 / 10);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Eight minutes of a big city: how many walked in the road by choice.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityWalkers*			pcWalkers;
+	SCityWalker*			psWalker;
+	CChars					szText;
+	uint16					uiWho;
+	int32					iTick;
+	int32					iOut;
+	int32					iUnder;
+	int32					iWrong;
+	int32					iUntold;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, iMinute, 100000);
+	pcPeople = pSimulation->GetBehaviour();
+	pcWalkers = pcPeople->GetWalkers();
+	iOut = 0;
+	iUnder = 0;
+	iWrong = 0;
+	iUntold = 0;
+	for (iTick = 0; iTick < PEAK_WARM * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	{
+		pcPeople->SetShown(SInt32Vec2(ROADSIDE_SIZE / 2, ROADSIDE_SIZE / 2), 2 * ROADSIDE_SIZE);
+		pSimulation->Tick();
+	}
+	for (iTick = 0; iTick < PEAK_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	{
+		pcPeople->SetShown(SInt32Vec2(ROADSIDE_SIZE / 2, ROADSIDE_SIZE / 2), 2 * ROADSIDE_SIZE);
+		pSimulation->Tick();
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			if (!pcWalkers->IsInRoad(uiWho))
+			{
+				continue;
+			}
+			psWalker = pcWalkers->Get(uiWho);
+			iOut += (pcWalkers->GetRoadside(uiWho) == RO_Out) ? 1 : 0;
+			iUnder += IsUnderAny(pSimulation->GetTraffic(), psWalker->sPlace) ? 1 : 0;
+			iWrong += ((pcPeople->GetCreature(uiWho)->uiAge <= CAG_Child) || (pcPeople->GetCreature(uiWho)->uiAge == CAG_Old)) ? 1 : 0;
+			if (pcWalkers->GetRoadside(uiWho) == RO_Out)
+			{
+				szText.Init();
+				pcPeople->Describe(&szText, uiWho, NULL);
+				iUntold += (szText.Contains("walking in the road") || (pcPeople->GetMood(uiWho)->uiMood != CMO_None)) ? 0 : 1;
+				szText.Kill();
+			}
+		}
+	}
+	AssertInt(0, iUnder);
+	AssertInt(0, iWrong);
+	AssertInt(0, iUntold);
+	pSimulation = NULL;
+	return iOut;
+}
+
+
+/** In the morning rush people walk in the road where the pavements are full, and at midday hardly anybody does. **/
+static void TestRushHour(CCityMaker* pcMaker)
+{
+	int32	iMorning;
+	int32	iMidday;
+
+	iMorning = WatchRoads(pcMaker, 8 * 60);
+	iMidday = WatchRoads(pcMaker, 12 * 60);
+	gcLogger.Info2("In the road for ", IntToString(iMorning), " ticks in the morning, and ", IntToString(iMidday), " at midday", NULL);
+	AssertTrue(iMorning > 1000);
+	AssertTrue(iMidday < iMorning / 50);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityRoadside(void)
+{
+	STestRoadside*	psCity;
+
+	BeginTests();
+	ObjectsInit();
+	psCity = new STestRoadside;
+	psCity->cMaker.Init();
+	psCity->cMaker.Make(2, ROADSIDE_SIZE, ROADSIDE_SIZE);
+	psCity->cPaths.Init();
+	psCity->cPaths.Make(&psCity->cMaker.mcLayout, &psCity->cMaker.mcGrid);
+	psCity->cWays.Init();
+	psCity->cWays.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths);
+	psCity->cRoutes.Init();
+	psCity->cRoutes.Make(&psCity->cMaker.mcGrid, &psCity->cMaker.mcRooms, &psCity->cPaths, &psCity->cWays);
+	psCity->cWalkers.Init();
+	psCity->cTraffic.Init();
+	psCity->cTraffic.Make(&psCity->cMaker, &psCity->cPaths, ROADSIDE_VEHICLES);
+
+	TestTicksUntilBy(psCity);
+	TestStopsForPeople(psCity);
+	TestFullPavements(psCity);
+	TestCuttingAcross(psCity);
+	TestRushHour(&psCity->cMaker);
+
+	psCity->cTraffic.Kill();
+	psCity->cWalkers.Kill();
+	psCity->cRoutes.Kill();
+	psCity->cWays.Kill();
+	psCity->cPaths.Kill();
+	psCity->cMaker.Kill();
+	delete psCity;
+	ObjectsKill(false);
+	TestStatistics();
+}
+

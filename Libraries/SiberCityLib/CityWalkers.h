@@ -69,6 +69,8 @@ struct SCityWalker
 	uint16						uiBeside;	//Whom they're beside, or PASS_NONE.
 	uint8						uiPaceMost;	//What they walk at so that whoever's beside them keeps up.  0 if nobody is.
 	uint8						uiShuns;	//What a street's known for, of 255, that they go round.  0 if they don't care.
+	uint8						uiRoadFrom;	//How many there have to be in front of them until they'd sooner walk in the road.  0 if they never would.
+	uint8						uiCutsFrom;	//How many game cells nearer it has to be until they cross where there's no crossing.  0 if they never would.
 	bool						bStill;		//They stand where they are, to look at something.
 	uint16						uiRoom;		//Of asRoom, the place that sNext is.
 	SPassing					sPassing;
@@ -126,6 +128,7 @@ protected:
 	CDoorTurns					mcTurns;		//At the doors of lifts, and of what's ridden.
 	CArrayTemplate<SStander>	masStanders;
 	CArrayTemplate<SBlocked>	masBlocked;		//Since the last tick.
+	CArrayTemplate<SBlocked>	masShoves;		//The same: whoever came up out of the road, and whom they pushed.
 	CArrayTemplate<SIndoorStep>	masRound;		//A way round somebody.
 	CArrayTemplate<SInt32Vec2>	masOther;		//Another way along the streets.
 
@@ -179,6 +182,14 @@ public:
 	bool			IsOnStair(uint16 uiWho);
 	bool			GoRound(uint16 uiWho, uint16 uiBy);
 	void			SetShuns(uint16 uiWho, uint8 uiShuns);
+	void			SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom);
+	void			SetCutsFrom(uint16 uiWho, uint8 uiCutsFrom);
+	uint8			GetRoadside(uint16 uiWho);
+	bool			IsInRoad(uint16 uiWho);
+	bool			IsRunning(uint16 uiWho);
+	size			NumShoves(void) const;
+	SBlocked*		GetShove(size uiShove);
+	bool			Confront(uint16 uiWho, uint16 uiOther);
 	void			SetStill(uint16 uiWho, bool bStill);
 	bool			IsStill(uint16 uiWho);
 	void			FaceWhat(uint16 uiWho, SInt32Vec3 sPlace);
@@ -200,6 +211,7 @@ protected:
 	void			StartOver(SCityWalker* psWalker);
 	void			StartStreet(SCityWalker* psWalker);
 	void			LayWay(SCityWalker* psWalker, bool bSkipFirst);
+	void			TakeWay(SCityWalker* psWalker, SInt32Vec2 sCell);
 	int32			GetWayLeft(SCityWalker* psWalker);
 	void			StartRide(SCityWalker* psWalker);
 	void			Ride(SCityWalker* psWalker);
@@ -227,6 +239,23 @@ protected:
 	void			LookAhead(void);
 	bool			IsWatched(SCityWalker* psWalker);
 	void			AddPassed(SCityWalker* psWalker);
+	void			LookAtRoad(SCityWalker* psWalker);
+	bool			WouldStepOff(SCityWalker* psWalker);
+	bool			CanWalkInRoad(SCityWalker* psWalker);
+	bool			IsRoadAhead(SCityWalker* psWalker, int32 iPlaces);
+	int16			FindRoad(SCityWalker* psWalker, size uiRoom);
+	int16			GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iSide);
+	bool			IsOffKerb(SCityWalker* psWalker);
+	bool			IsInTraffic(SInt32Vec2 sCell);
+	void			CutAcross(SCityWalker* psWalker);
+	int32			FindCut(CArrayTemplate<SInt32Vec2>* pasWay, size uiFrom, ECitySide eSide, size* puiTo);
+	bool			IsAtCut(SCityWalker* psWalker);
+	void			GoByCrossing(SCityWalker* psWalker);
+	void			EndRoadside(SCityWalker* psWalker);
+	void			ComeUp(SCityWalker* psWalker);
+	void			Shove(SCityWalker* psWalker, uint16 uiOther);
+	void			Stumble(SCityWalker* psWalker);
+	void			SetDown(SCityWalker* psWalker);
 	bool			CanStepOut(SCityWalker* psWalker);
 	void			WalkAmong(SCityWalker* psWalker);
 	void			LimitStep(SCityWalker* psWalker, SInt32Vec3 sWas);

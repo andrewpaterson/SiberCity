@@ -55,6 +55,7 @@
     <ClCompile Include="CityReport.cpp" />
     <ClCompile Include="CityRides.cpp" />
     <ClCompile Include="CityRooms.cpp" />
+    <ClCompile Include="CityRoadside.cpp" />
     <ClCompile Include="CityRoutes.cpp" />
     <ClCompile Include="CitySchools.cpp" />
     <ClCompile Include="CitySights.cpp" />

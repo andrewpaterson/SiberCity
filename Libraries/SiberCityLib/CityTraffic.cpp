@@ -72,6 +72,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PEOPLE_LOOK_FAR			(24 * TRAFFIC_CELL)		//Vehicles further off than this don't matter to them.
 #define PEOPLE_LOOK_TICKS		4
 #define PEOPLE_LOOK_STEP		384
+#define PEOPLE_NEAR_LANE		200		//Whoever's nearer than this to what drives by would sooner be out of its way.
 
 #define SLIP_TOP				(SLIP_LENGTH - SLIP_FOOT - gasLineKinds[LK_Motorway].iHeight)	//Game cells of it that are level with the motorway.
 #define SLIP_PICKED				40		//Of 100: how many leave the motorway by a slip road they come to.
@@ -1189,10 +1190,10 @@ bool CCityTraffic::WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether someone who sets off in iAfter ticks from one place to another isn't hit by anything that's on its way across a junction
-// already.
+// already, or if bAnywhere by anything at all.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityTraffic::IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter)
+bool CCityTraffic::IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere)
 {
 	SCityVehicle*	psVehicle;
 	size			ui;
@@ -1201,7 +1202,7 @@ bool CCityTraffic::IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 
 	{
 		psVehicle = masVehicles.Get(ui);
 		if ((psVehicle->uiLane == CITY_NONE) || (abs(psVehicle->sPlace.x - sFrom.x) > PEOPLE_LOOK_FAR) || (abs(psVehicle->sPlace.y - sFrom.y) > PEOPLE_LOOK_FAR) ||
-			(!psVehicle->bLetIn && !psVehicle->bCrossing && (psVehicle->uiLeaving == CITY_NONE)))
+			(!bAnywhere && !psVehicle->bLetIn && !psVehicle->bCrossing && (psVehicle->uiLeaving == CITY_NONE)))
 		{
 			continue;
 		}
@@ -1211,6 +1212,80 @@ bool CCityTraffic::IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far a vehicle still goes along a lane until its front's by a place beside it, with iBefore until it's at the lane's start.
+// Less than 0 if it doesn't come by there, or has.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetFarAhead(SCityVehicle* psVehicle, uint16 uiLane, int32 iBefore, SInt32Vec2 sPlace)
+{
+	STrafficLane*		psLane;
+	const SVehicleKind*	psKind;
+	SInt32Vec2			sStep;
+	int32				iAlong;
+	int32				iAside;
+	int32				iFar;
+
+	psLane = masLanes.Get(uiLane);
+	psKind = &gasVehicleKinds[psVehicle->uiKind];
+	sStep = GetSideStep((ECitySide)psLane->uiSide);
+	iAlong = (sPlace.x - psLane->sStart.x) * sStep.x + (sPlace.y - psLane->sStart.y) * sStep.y;
+	iAside = (sPlace.x - psLane->sStart.x) * sStep.y - (sPlace.y - psLane->sStart.y) * sStep.x;
+	iFar = iBefore + iAlong;
+	if ((iAlong < 0) || (iAlong > psLane->iLength) || (abs(iAside) >= psKind->iWide * WALK_UNITS / 2 + PEOPLE_NEAR_LANE) || (iFar < -psKind->iLength / 2))
+	{
+		return -1;
+	}
+	return Greater(iFar - psKind->iLength / 2, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Until the next vehicle's by somebody who's at the edge of the road, if it doesn't have to stop.  iMost if none is for as long as
+// that.  puiKind is what it is.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetTicksUntilBy(SInt32Vec2 sPlace, int32 iMost, uint8* puiKind)
+{
+	SCityVehicle*	psVehicle;
+	STrafficLane*	psLane;
+	size			ui;
+	int32			iFar;
+	int32			iTicks;
+	int32			iSoonest;
+
+	iSoonest = iMost;
+	for (ui = 0; ui < masVehicles.NumElements(); ui++)
+	{
+		psVehicle = masVehicles.Get(ui);
+		if ((psVehicle->uiLane == CITY_NONE) || (abs(psVehicle->sPlace.x - sPlace.x) + abs(psVehicle->sPlace.y - sPlace.y) > iMost * TRAFFIC_MAIN_SPEED * 5 / 4 + 4 * TRAFFIC_CELL))
+		{
+			continue;
+		}
+		psLane = masLanes.Get(psVehicle->uiLane);
+		iFar = psVehicle->bCrossing ? -1 : GetFarAhead(psVehicle, psVehicle->uiLane, -psVehicle->iAlong, sPlace);
+		if ((iFar < 0) && (psVehicle->uiNext != CITY_NONE) && (psLane->uiTo != CITY_NONE))
+		{
+			//Into the lane by a junction, which it may not have to stop at.
+			iFar = GetWayLength(psVehicle->uiLane, psVehicle->uiNext) - psVehicle->iAlong + (psVehicle->bCrossing ? 0 : psLane->iLength);
+			iFar = GetFarAhead(psVehicle, psVehicle->uiNext, iFar, sPlace);
+		}
+		if (iFar >= 0)
+		{
+			iTicks = iFar / Greater(Greater(psVehicle->iSpeed, GetLaneSpeed(psLane) * 2 / 3), 1);		//It may only have been held up.
+			if (iTicks < iSoonest)
+			{
+				iSoonest = iTicks;
+				*puiKind = psVehicle->uiKind;
+			}
+		}
+	}
+	return iSoonest;
 }
 
 

@@ -75,6 +75,8 @@ public:
 	int32		GetSurface(int32 iFineX, int32 iFineY);
 	SInt32Vec3	GetSpot(SInt32Vec2 sCell, SInt32Vec2 sKeep);
 	bool		CanStand(SInt32Vec2 sFine);
+	bool		IsRoad(int32 x, int32 y);
+	bool		CanStandInRoad(SInt32Vec2 sFine);
 	bool		IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 
 protected:

@@ -198,7 +198,8 @@ public:
 	bool				IsOnCrossing(SInt32Vec2 sCell);
 	bool				CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void				AddInRoad(SInt32Vec2 sPlace);
-	bool				IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter);
+	bool				IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter, bool bAnywhere);
+	int32				GetTicksUntilBy(SInt32Vec2 sPlace, int32 iMost, uint8* puiKind);
 
 	uint16				FindBusAt(uint16 uiLine, uint16 uiCall);
 	void				HoldBus(uint16 uiBus);
@@ -259,6 +260,7 @@ protected:
 	SInt32Vec2			GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2* psHeading);
 	bool				IsCovering(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2 sPlace, int32 iBeside);
 	int32				GetWayAhead(SCityVehicle* psVehicle);
+	int32				GetFarAhead(SCityVehicle* psVehicle, uint16 uiLane, int32 iBefore, SInt32Vec2 sPlace);
 	int32				GetTurningSpeed(int32 iFar);
 	bool				WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 iAfter);
 	uint16				GetIndex(SCityVehicle* psVehicle);
