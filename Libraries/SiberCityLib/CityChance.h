@@ -23,14 +23,21 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/PrimitiveTypes.h"
 
 
+#define CHANCE_SIDES	4	//ECitySide's.
+#define CHANCE_STOREYS	32	//More than any building has.
+#define CHANCE_UNITS	6	//BUILDING_UNITS.
+#define CHANCE_SIGNS	32	//More than ENeon has.
+#define CHANCE_GROUP	50	//What PropGroups asks of a place for a group.
+
+
 //What each chance is of.  A place gives the same answer to the same number, so two of a place that have one number go
-//together.
+//together, and no two here have.
 enum EChance
 {
 	//How a lot's building is laid out.
 	CH_BuildingStyle				= 1,
 	CH_Shacks						= 2,
-	CH_ShopHatch					= 2,
+	CH_ShopHatch					= 6,
 	CH_HouseRow						= 3,
 	CH_Looks						= 4,
 	CH_LooksLow						= 5,
@@ -38,7 +45,7 @@ enum EChance
 	//What's seen of its storeys, its roofs and its yards.
 	CH_BlankFront					= 90,
 	CH_Front						= 100,	//And its storey.
-	CH_RoomFront					= 120,
+	CH_RoomFront					= 180,
 	CH_IndoorThing					= 200,	//And its storey.
 	CH_RoofThing					= 300,
 	CH_PitchedRoof					= 310,
@@ -50,10 +57,10 @@ enum EChance
 	CH_SharedYardSlab				= 411,
 	CH_BenchTurn					= 412,
 	CH_StepDown						= 500,	//And its side.
-	CH_ParkedCar					= 500,
-	CH_ParkedCarKind				= 501,
+	CH_ParkedCar					= 510,
+	CH_ParkedCarKind				= 511,
 	CH_Desk							= 600,	//And its level.
-	CH_LooseChair					= 600,	//And its level.
+	CH_LooseChair					= 650,	//And its level.
 	CH_FrontPatch					= 700,	//And its storey.
 	CH_Sign							= 800,
 	CH_StandingCarColour			= 850,
@@ -75,110 +82,10 @@ enum EChance
 	CH_FirstOffice					= 902,
 	CH_OfficePlan					= 903,
 	CH_HouseAgency					= 905,
-	CH_FlatsAgency					= 905,
-	CH_Door							= 910,	//And its side, and 4 for each storey.
-	CH_RoofDoor						= 930,	//The same.
+	CH_FlatsAgency					= 906,
 	CH_WorksPlan					= 930,
 	CH_Arch							= 931,
 	CH_OfficeRoom					= 940,	//And the room.
-
-	//What's between two buildings, and the slabs of the ground.
-	CH_Crossing						= 940,
-	CH_Slab							= 900,
-	CH_SlabMirrored					= 901,
-
-	//What's fitted to a building.
-	CH_BalconyEvery					= 901,
-	CH_Balconies					= 902,
-	CH_HomeWall						= 910,	//And its storey.
-	CH_ShopFront					= 930,
-	CH_Awning						= 940,	//And its unit, as those below.
-	CH_BladeSign					= 950,
-	CH_BladeSignKind				= 960,
-	CH_WorksPipes					= 970,	//And its side.
-	CH_WorksPipesStorey				= 975,	//And its side.
-	CH_SheetPipes					= 980,	//And its side, and 4 for each storey.
-	CH_FireEscape					= 990,	//And its side.
-	CH_FireEscapePlace				= 995,
-	CH_TallSign						= 1000,
-	CH_TallSignSide					= 1001,
-	CH_TallSignKind					= 1002,
-	CH_TallSignNeon					= 1003,
-	CH_TallSignColour				= 1004,
-	CH_Screen						= 1010,
-	CH_ScreenShow					= 1011,
-	CH_ScreenSide					= 1012,
-	CH_Chimneys						= 1020,
-	CH_Tanks						= 1021,
-	CH_WorksThing					= 1022,
-	CH_OverRoad						= 1030,
-	CH_Poster						= 1050,	//And its side.
-	CH_WorkWallEvery				= 1070,	//And its side.
-	CH_WorkWallThings				= 1072,	//And its side.
-	CH_WallLamps					= 1074,	//And its side.
-	CH_Cradle						= 1076,
-	CH_CradleSide					= 1077,
-	CH_CradlePlace					= 1078,
-	CH_WorkWall						= 1080,	//And its storey.
-	CH_NeonStreet					= 1100,
-	CH_FootTube						= 1110,
-	CH_FootTubeColour				= 1111,
-	CH_TopTube						= 1112,
-	CH_TopTubeColour				= 1113,
-	CH_NeonDoorway					= 1114,
-	CH_NeonDoorwayColour			= 1115,
-	CH_NeonCorner					= 1116,
-	CH_NeonCornerColour				= 1117,
-	CH_WetWall						= 1118,
-	CH_NeonBlade					= 1120,	//And its unit.
-	CH_NeonBladeColour				= 1130,	//And its unit.
-	CH_ShopNeon						= 1140,
-	CH_ShopNeonKind					= 1141,
-	CH_ShopNeonColour				= 1142,	//And its unit, and up to 3.
-	CH_NeonBanner					= 1150,
-	CH_NeonBannerUp					= 1151,
-	CH_NeonBannerColour				= 1152,	//And up to 3.
-	CH_WallNeon						= 1160,
-	CH_FlatNeonKind					= 1161,
-	CH_FlatNeonColour				= 1162,	//And up to 6.
-	CH_LongNeonKind					= 1163,
-	CH_LongNeonColour				= 1164,	//And up to 6.
-	CH_DeadSign						= 1170,	//And the sign.
-	CH_Piers						= 1180,
-	CH_PiersEvery					= 1181,
-	CH_WidePipesEvery				= 1183,	//And its side.
-	CH_WidePipes					= 1185,	//And its side.
-	CH_WidePipeKind					= 1190,
-	CH_TopEdge						= 1190,
-	CH_WorksLedge					= 1191,	//And its side.
-	CH_WorksLedgeStorey				= 1193,
-	CH_LedgesEvery					= 1194,
-	CH_Ledges						= 1195,
-	CH_ShopShutter					= 1196,	//And its unit.
-
-	//The groups of things on a roof and on the ground, with CHANCE_PICK and those after it.
-	CH_RoofGroup					= 1000,
-	CH_GroundGroup					= 1100,
-
-	//What's along the lines, on the water and under them.
-	CH_Moored						= 1100,
-	CH_MooredTurned					= 1101,
-	CH_MooredKind					= 1102,
-	CH_ParkedUnder					= 1110,
-	CH_ParkedUnderCar				= 1111,
-	CH_ParkedUnderKind				= 1112,
-	CH_ParkedUnderColour			= 1113,
-	CH_LockGate						= 1120,
-	CH_RowingBoat					= 1121,
-	CH_QuayThing					= 1122,
-	CH_CrossingTube					= 1130,
-
-	//What's parked by the kerb.
-	CH_Parked						= 1100,
-	CH_ParkedStreet					= 1101,
-	CH_ParkedKind					= 1102,
-	CH_ParkedColour					= 1103,
-	CH_ParkedService				= 1104,
 
 	//What's along the streets.
 	CH_StreetDesign					= 1190,
@@ -197,7 +104,7 @@ enum EChance
 	CH_DugUpPlaceLow				= 1243,
 	CH_DugUpWorks					= 1244,
 	CH_ShelterDesign				= 1250,
-	CH_WiresFar						= 1250,
+	CH_WiresFar						= 1252,
 	CH_Wires						= 1251,
 
 	//The open ground.
@@ -209,7 +116,7 @@ enum EChance
 	CH_ParkPath						= 1705,
 	CH_Garden						= 1707,
 	CH_SunkenPark					= 1708,
-	CH_GrassAir						= 1708,
+	CH_GrassAir						= 1711,
 	CH_VacantGrass					= 1709,
 	CH_OpenEdge						= 1710,
 
@@ -223,6 +130,110 @@ enum EChance
 	CH_LyingThing					= 1820,
 	CH_WashingLine					= 1821,
 	CH_LyingThingTurn				= 1822,
+
+	//From here on nobody picks a number by hand: each comes after the one before, and after as many as that one goes on for.
+
+	//The doors within its rooms.
+	CH_Door							= 2000,	//And its side, and 4 for each storey.
+	CH_RoofDoor						= CH_Door + CHANCE_SIDES * CHANCE_STOREYS,	//The same.
+
+	//What's between two buildings, and the slabs of the ground.
+	CH_Crossing						= CH_RoofDoor + CHANCE_SIDES * CHANCE_STOREYS,
+	CH_Slab,
+	CH_SlabMirrored,
+
+	//What's fitted to a building.
+	CH_BalconyEvery,
+	CH_Balconies,
+	CH_HomeWall,	//And its storey.
+	CH_ShopFront					= CH_HomeWall + CHANCE_STOREYS,
+	CH_Awning,	//And its unit.
+	CH_BladeSign					= CH_Awning + CHANCE_UNITS,	//And its unit.
+	CH_BladeSignKind				= CH_BladeSign + CHANCE_UNITS,	//And its unit.
+	CH_WorksPipes					= CH_BladeSignKind + CHANCE_UNITS,	//And its side.
+	CH_WorksPipesStorey				= CH_WorksPipes + CHANCE_SIDES,	//And its side.
+	CH_SheetPipes					= CH_WorksPipesStorey + CHANCE_SIDES,	//And its side, and 4 for each storey.
+	CH_FireEscape					= CH_SheetPipes + CHANCE_SIDES * CHANCE_STOREYS,	//And its side.
+	CH_FireEscapePlace				= CH_FireEscape + CHANCE_SIDES,
+	CH_TallSign,
+	CH_TallSignSide,
+	CH_TallSignKind,
+	CH_TallSignNeon,
+	CH_TallSignColour,
+	CH_Screen,
+	CH_ScreenShow,
+	CH_ScreenSide,
+	CH_Chimneys,
+	CH_Tanks,
+	CH_WorksThing,
+	CH_OverRoad,
+	CH_Poster,	//And its side.
+	CH_WorkWallEvery				= CH_Poster + CHANCE_SIDES,	//And its side.
+	CH_WorkWallThings				= CH_WorkWallEvery + CHANCE_SIDES,	//And its side.
+	CH_WallLamps					= CH_WorkWallThings + CHANCE_SIDES,	//And its side.
+	CH_Cradle						= CH_WallLamps + CHANCE_SIDES,
+	CH_CradleSide,
+	CH_CradlePlace,
+	CH_WorkWall,	//And its storey.
+	CH_NeonStreet					= CH_WorkWall + CHANCE_STOREYS,
+	CH_FootTube,
+	CH_FootTubeColour,
+	CH_TopTube,
+	CH_TopTubeColour,
+	CH_NeonDoorway,
+	CH_NeonDoorwayColour,
+	CH_NeonCorner,
+	CH_NeonCornerColour,
+	CH_WetWall,
+	CH_NeonBlade,	//And its unit.
+	CH_NeonBladeColour				= CH_NeonBlade + CHANCE_UNITS,	//And its unit.
+	CH_ShopNeon						= CH_NeonBladeColour + CHANCE_UNITS,
+	CH_ShopNeonKind,
+	CH_ShopNeonColour,	//And its unit, and up to 3.
+	CH_NeonBanner					= CH_ShopNeonColour + CHANCE_UNITS + 3,
+	CH_NeonBannerUp,
+	CH_NeonBannerColour,	//And up to 3.
+	CH_WallNeon						= CH_NeonBannerColour + 4,
+	CH_FlatNeonKind,
+	CH_FlatNeonColour,	//And up to 6.
+	CH_LongNeonKind					= CH_FlatNeonColour + 7,
+	CH_LongNeonColour,	//And up to 6.
+	CH_DeadSign						= CH_LongNeonColour + 7,	//And the sign.
+	CH_Piers						= CH_DeadSign + CHANCE_SIGNS,
+	CH_PiersEvery,
+	CH_WidePipesEvery,	//And its side.
+	CH_WidePipes					= CH_WidePipesEvery + CHANCE_SIDES,	//And its side.
+	CH_WidePipeKind					= CH_WidePipes + CHANCE_SIDES,
+	CH_TopEdge,
+	CH_WorksLedge,	//And its side.
+	CH_WorksLedgeStorey				= CH_WorksLedge + CHANCE_SIDES,
+	CH_LedgesEvery,
+	CH_Ledges,
+	CH_ShopShutter,	//And its unit.
+
+	//The groups of things on a roof and on the ground, with CHANCE_PICK and those after it.
+	CH_RoofGroup					= CH_ShopShutter + CHANCE_UNITS,
+	CH_GroundGroup					= CH_RoofGroup + CHANCE_GROUP,
+
+	//What's along the lines, on the water and under them.
+	CH_Moored						= CH_GroundGroup + CHANCE_GROUP,
+	CH_MooredTurned,
+	CH_MooredKind,
+	CH_ParkedUnder,
+	CH_ParkedUnderCar,
+	CH_ParkedUnderKind,
+	CH_ParkedUnderColour,
+	CH_LockGate,
+	CH_RowingBoat,
+	CH_QuayThing,
+	CH_CrossingTube,
+
+	//What's parked by the kerb.
+	CH_Parked,
+	CH_ParkedStreet,
+	CH_ParkedKind,
+	CH_ParkedColour,
+	CH_ParkedService,
 };
 
 
