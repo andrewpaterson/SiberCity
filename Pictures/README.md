@@ -52,7 +52,7 @@ vehicle at (88, 112) of each. The two lamps on a roof are exactly (224, 74, 60) 
 pixels that flash.
 
 A train is five more such sheets, each a length of a car: its front, its middle, a car's end and the next one's start,
-and its back. `scripts/propmodels/train.py` makes them from a model.
+and its back. `PaintCity train` makes them from a model.
 
 `Turning` holds what turns on a roof, twelve ways round, 30 degrees apart: 384 by 288, 4 boxes by 3 of 96 by 96, with the
 middle of the game cell it stands on at (48, 88) of each. It's shown in place of the prop of that name.
@@ -97,7 +97,7 @@ tiles have there. It's repeated everywhere, so it must be nearly plain.
 A slab, in `Grounds` too, is 240 by 120: 3 by 3 game cells of asphalt, a yard's concrete, an alley, waste ground or a
 roof painted together, with cracks, repairs, grates and puddles. `gasGroundSlabs` in `GroundSlabs.cpp` has their names and how often each is laid. Where a
 kind has slabs they're shown in place of its tile. Half are laid mirrored, so there can be no lettering on one.
-The canal's water is four such slabs and an oily one, made by `scripts/propmodels/water.py`: no ripple crosses a slab's
+The canal's water is four such slabs and an oily one, made by `PaintCity grounds water`: no ripple crosses a slab's
 edge, so they need no matching.
 
 A prop is painted like a wall: have PixelLab's edit redraw its sheet from `PropGuides`, for 1 generation, and save it at
@@ -106,7 +106,7 @@ guide. Several props' guides fit on one sheet of 256 by 256, on a dark plain bac
 PixelLab keeps a guide's steps, so what should slope or be round is better painted over a smooth picture of it, drawn
 exactly where the guide is.
 
-The things on roofs, streets and yards were made that way, by `scripts/propmodels` (its README says how). To change one,
+The things on roofs, streets and yards were made that way, by `Tools/PaintCity` (`scripts/propmodels/README.md` says how). To change one,
 change its model there and not its picture here, or the next one made writes over it.
 
 To see some of the city without starting the game, 900 by 700 pixels of it at 21:00 round the game cell 322, 277:

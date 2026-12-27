@@ -1,11 +1,11 @@
-Status: in progress 2026-12-27 — steps 2 and 3 are built: the roofs' 22 props are the same as Python's, every cell and pixel
-Next: the other models (step 4), turned into C++ by a script from the Python's syntax tree and compared the same way
+Status: in progress 2026-12-28 — steps 2 to 4 are built, and propmodels' Python is gone: every table and picture is the same
+Next: peoplemodels and wallsheets (step 5)
 
 PaintCity: the Python that makes SiberCity's pictures as one C++ program
 =======================================================================
 
 Aim: Tools/PaintCity does every job that the scripts in scripts/propmodels, peoplemodels, peoplepainted and wallsheets do,
-with the same results, by a command for each: PaintCity <props|models|people|walls> <command> [names].  Left out:
+with the same results, by a command for each: PaintCity <props|grounds|insides|train|people|walls> <command> [names].  Left out:
 sibercity.py, and the Lua that runs inside Aseprite.
 
 The user's decisions (2026-12-27)
@@ -35,6 +35,9 @@ Steps
    0.4 seconds, so there's no file of them kept, as props.pickle was.  "PaintCity props save <file>" writes them as text to
    compare with another's.
 4. The other models, then models.py's tables, pictures.py, plain.py, features, grass, insides, train, water and look.
+   Done: 808 props and the four plain ones, 6,925,058 pixels of the 808 before they're painted; every finished sheet, guide,
+   slab, wall and train, and both tables.  "props finish" does them all in about 4 seconds; Python took two minutes, from a
+   file of views that took it 12 to make.  png.py stays for the scripts of steps 5 and 6.
 5. peoplemodels, and wallsheets.
 6. peoplepainted, in the order make.py runs it, then faults.py and the pictures to look at.
 7. Everything from clean, the game built with it, and people looked at in WatchPeople.  The READMEs and Pictures/README.md.
@@ -50,6 +53,8 @@ What was found
   sum with a correction: sqrt(x * x + y * y) differs from them once in three times.  Its % takes the sign of what it divides by.
 - random.Random("text") is seeded with the text and its SHA-512 as one long number.
 - Python's round() takes a half to the even number.
+- The wet fountain's upper basin is painted as the dry one's, as a Python lambda in a loop has the loop's last value.  It's been
+  kept, so that the pictures are the same.
 - lines.py's Prism isn't known to iso.py's around(), so "models.py work" crashes on "barge bow" and "barge stern", and from
   clean.  Nobody saw it, as props.pickle was added to a few at a time.  The reference gives Prism a box.
 - "models.py work" takes 12 minutes from clean on this machine, not the README's "about a minute".

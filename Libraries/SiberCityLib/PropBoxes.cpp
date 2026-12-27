@@ -23,8 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropBoxes.h"
 
 
-//Both tables' rows, and EProp from PR_Boxed to PR_OtherColours in Props.h, are written by scripts/propmodels/models.py
-//(its "boxes"): change the models there.  The things are in EProp's order.
+//Both tables' rows, and EProp from PR_Boxed to PR_OtherColours in Props.h, are written by "PaintCity props
+//boxes": change the models there, in Tools/PaintCity.  The things are in EProp's order.
 static const SBoxedThing	gasThings[] =
 {
 	{PR_WaterTank,	2,	2,	"water tank"},

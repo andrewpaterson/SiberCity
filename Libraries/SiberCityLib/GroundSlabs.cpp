@@ -44,14 +44,14 @@ const SGroundSlab	gasGroundSlabs[] =
 	{FK_Earth,		"waste ground slab",	60},
 	{FK_Earth,		"rubble ground slab",	40},
 
-	{FK_Grass,		"grass slab",			70},	//Made by scripts/propmodels/grass.py.
+	{FK_Grass,		"grass slab",			70},	//Made by "PaintCity grounds grass".
 	{FK_Grass,		"flowered grass slab",	30},
 	{FK_PatchyGrass,	"patchy grass slab",	55},
 	{FK_PatchyGrass,	"worn patchy grass slab",	45},
 	{FK_DryGrass,	"dry grass slab",		55},
 	{FK_DryGrass,	"worn dry grass slab",	45},
 
-	{FK_Water,		"water slab",			80},	//Made by scripts/propmodels/water.py.
+	{FK_Water,		"water slab",			80},	//Made by "PaintCity grounds water".
 	{FK_Water,		"lit water slab",		6},
 	{FK_Water,		"lamplit water slab",	5},
 	{FK_Water,		"neon water slab",		5},
