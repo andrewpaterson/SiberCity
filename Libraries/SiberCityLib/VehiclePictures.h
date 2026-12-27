@@ -71,7 +71,6 @@ protected:
 	void				LoadTurns(const char* szDirectory, uint8 uiKind);
 	void				AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading);
 	void				CopyColours(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
-	void				CopyDepths(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
 	void				LoadWhole(const char* szDirectory, uint8 uiKind);
 	void				DrawBox(SVehiclePicture* psPicture, uint8 uiKind, uint8 uiHeading);
 	void				CutTurn(CColourPicture* pcSheet, SVehiclePicture* psPicture, CInt32Rect* pcBox, SInt32Vec2 sMiddle);

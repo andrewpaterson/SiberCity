@@ -36,7 +36,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* szDirectory)
 {
 	SStoredPicture*	psStored;
-	CColourPicture*	pcProp;
 	CFileUtil		cFileUtil;
 	CChars			szFinished;
 	size			ui;
@@ -72,9 +71,8 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	{
 		psStored = masPictures.Add();
 		InitStored(psStored);
-		pcProp = &mcProps.Get(ui)->cColours;
-		psStored->cColours.Init(pcProp->GetWidth(), pcProp->GetHeight());
-		psStored->cColours.Draw(pcProp, 0, 0);
+		psStored->cColours.Init();
+		psStored->cColours.Copy(&mcProps.Get(ui)->cColours);
 		psStored->bFinished = mcProps.Get(ui)->bFinished;
 	}
 	LookAtList();
@@ -267,9 +265,7 @@ void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDep
 	DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades, &sTurned);
 	if (pcDest != NULL)
 	{
-		pcDest->Kill();
-		pcDest->Init(cGuide.GetWidth(), cGuide.GetHeight());
-		pcDest->Draw(&cGuide, 0, 0);
+		pcDest->Copy(&cGuide);
 		if (psMade->uiPart == RP_CutFront)
 		{
 			MakeRoomPart(&sSome, &sTurned, RP_Cut);

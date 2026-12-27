@@ -275,8 +275,6 @@ void CPropPictures::ColourProp(uint16 uiProp)
 	SInt32Vec2			sFoot;
 	SInt32Vec2			sForward;
 	uint8				uiTurn;
-	int32				x;
-	int32				y;
 
 	psShape = mpcProps->Get(uiProp);
 	for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
@@ -288,13 +286,7 @@ void CPropPictures::ColourProp(uint16 uiProp)
 			continue;
 		}
 		psPicture->bFinished = true;
-		for (y = 0; y < psPicture->cColours.GetHeight(); y++)
-		{
-			for (x = 0; x < psPicture->cColours.GetWidth(); x++)
-			{
-				psPicture->cColours.Set(x, y, psPainted->cColours.Get(x, y));
-			}
-		}
+		psPicture->cColours.Copy(&psPainted->cColours);
 		ColourVehicle(&psPicture->cColours, GetVehicleKind(uiProp), GetVehicleColour(uiProp));
 		if (uiProp == GetOtherHalf(GetVehicleProp(0, TAXI_COLOUR)))
 		{

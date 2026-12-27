@@ -277,9 +277,7 @@ bool CPictureScreen::CutOut(CColourPicture* pcDest, CColourPicture* pcPainted, s
 
 	uiCell = (uint32)(psCell - masCells.Get(0)) + 1;
 	pcColours = mpcStore->GetColours(uiPicture);
-	pcDest->Kill();
-	pcDest->Init(pcColours->GetWidth(), pcColours->GetHeight());
-	pcDest->Draw(pcColours, 0, 0);
+	pcDest->Copy(pcColours);
 	for (y = 0; y < pcColours->GetHeight(); y++)
 	{
 		iScreenY = psCell->sPlace.y + y;

@@ -45,6 +45,7 @@ public:
 	M*		GetRow(int32 y);
 	void	Fill(M tPixel);
 	void	Recolour(M tPixel);
+	void	Copy(CPixelPicture<M, CLEAR>* pcSource);
 	void	Draw(CPixelPicture<M, CLEAR>* pcSource, int32 iLeft, int32 iTop);
 	size	NumDrawn(void);
 };
@@ -169,6 +170,20 @@ void CPixelPicture<M, CLEAR>::Recolour(M tPixel)
 			*maPixels.Get(ui) = tPixel;
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// This one becomes the same as another.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class M, uint32 CLEAR>
+void CPixelPicture<M, CLEAR>::Copy(CPixelPicture<M, CLEAR>* pcSource)
+{
+	Kill();
+	Init(pcSource->miWidth, pcSource->miHeight);
+	memcpy(maPixels.GetData(), pcSource->maPixels.GetData(), maPixels.ByteSize());
 }
 
 

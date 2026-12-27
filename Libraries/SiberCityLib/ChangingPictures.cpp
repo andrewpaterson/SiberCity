@@ -245,8 +245,8 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 			mpcStore->DrawTurnedFan(&acFrames[i], uiPicture, i);
 			continue;
 		}
-		acFrames[i].Init(pcColours->GetWidth(), pcColours->GetHeight());
-		acFrames[i].Draw(pcColours, 0, 0);
+		acFrames[i].Init();
+		acFrames[i].Copy(pcColours);
 		for (y = 0; (i > 0) && (y < pcColours->GetHeight()); y++)
 		{
 			for (x = 0; x < pcColours->GetWidth(); x++)
@@ -297,13 +297,13 @@ void CChangingPictures::MakeWindow(SChangingPicture* psPicture, size uiPicture, 
 	pcLit = psPicture->bDark ? &cSwitched : pcColours;
 	for (i = 0; i < iFrames; i++)
 	{
-		acFrames[i].Init(pcColours->GetWidth(), pcColours->GetHeight());
+		acFrames[i].Init();
 		if (psPicture->eChange == PC_Window)
 		{
-			acFrames[i].Draw((i == 0) ? pcColours : &cSwitched, 0, 0);
+			acFrames[i].Copy((i == 0) ? pcColours : &cSwitched);
 			continue;
 		}
-		acFrames[i].Draw((i < SHOP_FRAMES - 1) ? pcLit : (psPicture->bDark ? pcColours : &cSwitched), 0, 0);
+		acFrames[i].Copy((i < SHOP_FRAMES - 1) ? pcLit : (psPicture->bDark ? pcColours : &cSwitched));
 		for (y = 0; ((i == 1) || (i == 2)) && (y < pcLit->GetHeight()); y++)
 		{
 			for (x = 0; x < pcLit->GetWidth(); x++)
@@ -361,8 +361,8 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 
 	for (i = 0; i < psPicture->iFrames; i++)
 	{
-		acFrames[i].Init(psProp->cColours.GetWidth(), psProp->cColours.GetHeight());
-		acFrames[i].Draw(&psProp->cColours, 0, 0);
+		acFrames[i].Init();
+		acFrames[i].Copy(&psProp->cColours);
 	}
 	switch (psPicture->eChange)
 	{

@@ -81,7 +81,7 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 				}
 				if ((iColour > 0) && ((iKind != VK_Car) || (iColour != TAXI_COLOUR)))
 				{
-					CopyDepths((uint8)iKind, (uint8)iColour, (uint8)i);
+					psPicture->cDepths.Copy(&maaasPictures[iKind][0][i].cDepths);	//They're all as near as the painted one.
 				}
 				else
 				{
@@ -297,34 +297,7 @@ void CVehiclePictures::CopyColours(uint8 uiKind, uint8 uiColour, uint8 uiHeading
 	psFrom = &maaasPictures[uiKind][0][uiHeading];
 	psTo = &maaasPictures[uiKind][uiColour][uiHeading];
 	psTo->sCorner = psFrom->sCorner;
-	psTo->cColours.Kill();
-	psTo->cColours.Init(psFrom->cColours.GetWidth(), psFrom->cColours.GetHeight());
-	memcpy(psTo->cColours.GetRow(0), psFrom->cColours.GetRow(0), (size)psFrom->cColours.GetWidth() * psFrom->cColours.GetHeight() * sizeof(ARGB32));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// All the colours of a kind are as near as the painted one.
-//
-//////////////////////////////////////////////////////////////////////////
-void CVehiclePictures::CopyDepths(uint8 uiKind, uint8 uiColour, uint8 uiHeading)
-{
-	CDepthPicture*	pcFrom;
-	CDepthPicture*	pcTo;
-	int32			x;
-	int32			y;
-
-	pcFrom = &maaasPictures[uiKind][0][uiHeading].cDepths;
-	pcTo = &maaasPictures[uiKind][uiColour][uiHeading].cDepths;
-	pcTo->Init(pcFrom->GetWidth(), pcFrom->GetHeight());
-	for (y = 0; y < pcFrom->GetHeight(); y++)
-	{
-		for (x = 0; x < pcFrom->GetWidth(); x++)
-		{
-			pcTo->Set(x, y, pcFrom->Get(x, y));
-		}
-	}
+	psTo->cColours.Copy(&psFrom->cColours);
 }
 
 
