@@ -1,0 +1,228 @@
+Status: not started 2026-12-27 - the script that finds the faults (section 1) is built and committed; no picture has been changed
+Next: the fixes, sections 2 to 9, beginning from the top of the script's list; the mesh man's walk from behind is a trial
+Waiting on the user: the word to start on the pictures; then a look at every changed face, and at the mesh man's walk
+
+SiberCity's painted people: the faults in how they walk and run, and mending them
+=================================================================================
+
+"You" is the user, "I" is Claude.  The numbers of people are the ones in the person viewer (Tools\WatchPeople).
+
+All of it is done in `scripts/peoplepainted` and the sheets are made again from there. Only the walks from behind may
+need PixelLab.
+
+1. A script that finds the faults
+---------------------------------
+Built and tried. No pictures were changed. The sections after it wait for your word.
+
+- `scripts/peoplepainted/faults.py`. It only reads what the game draws from, and takes about half a minute for all 52
+  people with their pictures.
+  - `faults.py` does everybody, `faults.py guard docker` only those, and `faults.py known` checks that it still finds
+    what you've found by eye.
+  - It writes `made/faults/list.txt`, worst first, and a picture for each person with the suspect pixels in colour under
+    each step.
+- It looks at everybody walking and running, from in front and behind, all eight steps. Standing and sitting come later.
+- The figure they were painted over says which limb each pixel is part of, so every limb is judged by itself. The
+  checks:
+  1. Changes: a limb's colours, brightness or skin jump between steps by more than the pose explains. Small bright spots
+     and markings that move are looked for too.
+  2. Filled in: hidden parts that show under somebody else's clothes and don't match the rest.
+  3. Scraps: bits of trousers in a top, and hair or chins left on a top.
+  4. Skin and hair marked where the figure has none, odd eyes, and eyes under goggles.
+  5. In front: head pixels that go in front of and behind the top, for every head on every top.
+  6. In front against behind, walking against running, the stride, and skirts that split.
+- It finds all 24 of the faults of yours I tested it on. I tuned it on those 24, so the trial below is the fairer test.
+- Trial on nine people: workwoman, mesh man, suit man, teenager, gang man 2 and scavenger, which you've complained of,
+  and guard, courier and docker, which you haven't. It suspected 57 pieces. By my eye 32 are real, 22 of them in the top
+  28. The bottom half of the list is mostly false alarms.
+- On everybody it suspects 391 of 676 pieces. That's too many to fix blindly, so we'd work from the top and look at each
+  before changing it.
+- What it's weak at: thin far legs called missing, hidden hips that hardly show, open coats called split, and strides of
+  the tight suits when running.
+- What it can't do is judge looks, so faces, poses and stiffness still need your eye and mine.
+
+New faults it found that aren't in the sections below:
+- The seer walks in a jacket and trousers but runs in a long robe.
+- The medic man's coat flashes nearly white at steps 2 and 8, from behind.
+- The singer's gloves and the pink trim of the dress aren't the same walking and running.
+- The docker's steel gauntlet is white walking and dark running from in front. From behind, both hands are gloved when
+  the near one's bare in front. The trousers have rust patches only when running.
+- The guard has a red belt only when running from behind, and it's gone at step 1.
+- The gang man's running jacket has a tuft of his pink hair left on it, which floats above anybody else's head.
+- The badge on gang man 2's back is another shape at step 1.
+- The collar or chin of many heads goes in and out of other people's tops from in front too, not only long hair from
+  behind.
+
+2. Flickering hair
+------------------
+- Cause: from behind, each step decides pixel by pixel whether hair or back is in front.
+- The script's fifth check covers this for walks and runs. Add the other actions to it.
+- In `gameparts.py`, put hair that hangs below the neck in front of the back and shoulders in every step.
+- An arm raised to the head still goes in front of the hair.
+- Run the check again, then fix what's left. People in their own clothes come first: the woman in vest and shorts (15
+  pixels), the coat woman (13) and the loader (10).
+- On the gang woman's hair: dye the one brown pixel, and take out the dark line across it near the neck.
+
+3. Eyes
+-------
+- Pattern: the gang woman's. A wide brow, a near-black eye right under it, and two pixels of skin between the eyes.
+- Leave alone the eyes PixelLab painted well: the gang members and the second suit woman. The second gang man's face is
+  only lightened enough to read once his collar's gone.
+- No eyes under goggles: the pilot and the medic in overalls get plain cheeks in their own skin colour.
+- Even up those goggles' lenses and give them a thin bridge.
+- Redo by hand the lost or messy ones: children, teenager, mechanic, docker, worker, seer and whoever shares their
+  heads.
+- The drifter's head only needs a tiny fix (you said so on number 37): make both eyes the same dark colour. Four others
+  share it.
+- Try that same tiny fix first on the other plain faces: executive, singer, punk, bruiser, operator, grandmother,
+  student, courier, loader and whoever shares their heads. Only redraw the ones that still look wrong.
+- Narrow faces may only have room for one pixel between the eyes. The brow and the dark eye still apply.
+- Cause of odd eyes: each eye is taken for hair, skin or neither, so it changes with the wearer. On 21 people the two
+  eyes don't match, and on 8 both take the hair dye. No eye should change with hair or skin.
+- You look at a before and after sheet of every face before they go into the game.
+
+4. Walks from behind
+--------------------
+- Seen on number 32: the mesh woman's top with the second mesh woman's legs.
+- Legs: the feet are wide apart at step 4 (24 pixels, usually 16) and together at step 7 (8, usually 15), so she
+  lurches. One boot goes black at step 7, and the mesh thigh comes and goes.
+- Back: the vest is plain at steps 3 and 7, but has a V neck with steel in it at the others, as if it were her front.
+  Its shape changes too.
+- Seen on number 0, grown: the suited man's legs. The orange stripe is 3 pixels at step 1 and 19 at step 3. It's on one
+  leg or both, down the front or the side, and the boots change with it.
+- One stripe for each leg, on the outside, the same length in every step, and boots of one shape and colour.
+- The same stride fault is in all ten in tight suits, mesh and gang clothes, and in the coat woman. The coat man and the
+  man in the white coat have it less.
+- Their backs change as well: the gang badges, the suited man's stripes and pack, and the suited woman's trousers and
+  boots.
+- Agreed: the ten in tight suits, mesh and gang clothes get their walk from behind built from one set of pieces each.
+  Everybody's bare arms are built the same way (section 6).
+  - The pieces are the person's best-painted back, upper arm, forearm, hand, thigh, shin and boot. The same ones are
+    used in all eight steps, moved and turned to fit the pose everybody else walks with.
+  - Joints and shading are tidied by hand, so nobody looks like a jointed doll.
+- Trial first: the mesh man. You see his old and new walks side by side before anybody else is done. If he looks stiff,
+  stop and choose again.
+- Coats, skirts and towels keep a picture for each step, because they swing. Only the back and arms are shared.
+- Everybody else keeps their painted steps, and only what's wrong is corrected. If the checks show somebody is as bad as
+  the ten, they get pieces too.
+- PixelLab only where somebody has no good piece to start from, and I ask you first each time.
+- Check stride widths against everybody else's, then watch each walk in the viewer. Check the same people's runs too.
+
+5. Skin that pops
+-----------------
+- Seen on number 32, old: the work woman's top, on somebody with pale skin.
+- Cause: the rust patches on her clothes are nearly her own skin colour, so a few are taken as skin. They turn pale with
+  the wearer's skin, and different ones do in each step.
+- From behind, bits by her gloved hand and on her sleeve blink. From in front it's scraps of trouser patch beside her
+  hand, cut into the top by mistake.
+- Seen again on number 13, from in front, on the runner's plain trousers. The runner's legs have no rust or skin on them
+  at all, so every bit of it comes with the top.
+- Her steel sleeve shrinks from 15 bright pixels to 2 or 3 at steps 5 and 6, so it blinks too. Keep its shape through
+  the whole stride.
+- Fix hers: only her bare forearm and hand are skin, and the patches stay rust in every step. The trouser scraps go back
+  to her legs.
+- Then put every top on somebody else's plain legs, in every action, and take off any scraps of its own trousers it
+  brought along.
+- Then put everybody in the palest and the darkest skin, and list skin that comes and goes in small bits, in every
+  action. Mesh is left out of the count, because its skin is meant to be in dots.
+- Look first at the grandmother, operator, teenager, bruiser, drifter and mechanic, which had the most small bits in a
+  first count.
+
+6. Arms and hands
+-----------------
+- Seen on number 0, a teen: the vest-and-shorts man's top (`homeman`), from behind. In his bare arms:
+  - The near forearm is wide and straight at step 5, thin and slanted at step 8, and at steps 4 and 6 has a second strip
+    of skin beside it.
+  - The far forearm is a flat slab at steps 1 and 2, has holes in it at steps 3 and 8, and is a short stump at steps 4
+    to 7.
+  - There are no hands: the arms just stop. A black line cuts each forearm off from its sleeve.
+  - The near arm sticks straight out at step 1. Everybody does this from behind, because they were all painted over the
+    same figure's pose.
+- Fix the pose for everybody, from behind only: swing the arm forward less, so it hangs down and a little ahead. From in
+  front it stays as it is.
+- Then make one upper arm, forearm and hand for each person, with the same width and length in every step, and place
+  them by the pose. Bare arms first: the two in vest and shorts, both in towels, both bare, the mesh people, the singer
+  and the children.
+- The far arm goes behind the body and shows as much as the pose says, with no holes.
+- Check that each arm's width, length and hand stay the same in every step.
+- Seen on number 0, grown: the mesh man's top, from behind.
+  - The far shoulder pokes up beside his neck at steps 3 and 7, and is behind the head or lower in the others.
+  - A patch of skin at the back of his neck shows below the hair at some steps and not at others.
+  - The far mesh arm is nearly black at step 1 and skin-coloured at step 2.
+  - A thin stick of skin points out beside his gauntlet at steps 3, 4, 6 and 7.
+- Fix: both shoulders keep one height against the neck in every step. The mesh is one brightness for each arm. The hand
+  under the gauntlet is one shape.
+- Seen on number 4, old: the mechanic's top, from in front.
+  - The bare right forearm and hand are a plain narrow block at steps 1 and 2 and a wide mitt at steps 4 to 6. At step 8
+    they're in two pieces. Their skin goes from 13 pixels to 37.
+  - The rolled-up cuff is taken as skin at steps 3, 7 and 8, so it changes colour too, and at step 7 a stray bit hangs
+    beside the hand.
+  - The steel sleeve on the other arm shrinks to its orange light at step 5, as the work woman's does.
+- Bare arms are built from one set of pieces in both views, not only from behind. A first count of the walk from in
+  front has twelve tops whose near arm changes this much: singer, punk, mechanic, pilot, work woman, the vest-and-shorts
+  man, both women in home clothes, the child in home clothes, the child in a dress, and both mesh women.
+- Seen on number 5, a teen: the scavenger's top, from in front.
+  - PixelLab painted part of his near hand white, as if it were lit steel: four white pixels at step 5, and one at steps
+    4, 6, 7 and 8. There's white on it from behind too.
+  - Hardly any hand is left at steps 2 and 3, where the cut took most of it off.
+  - The bright spot on his steel shoulder moves about from step to step. Give it one place.
+- Fix: a hand is skin or glove and nothing else, the same in every step.
+- Then look for white or steel touching bare hands on everybody. A first count of walks and runs has the singer, the
+  home woman, the office woman, the mesh people, the gang women, the runner, the bruiser and the docker. Some of it will
+  be real cuffs and gauntlets, which stay.
+- Seen on number 37, a teen: the teenager's top, from in front.
+- The near hand is one pixel at steps 1, 2 and 8 and up to six at the others. At step 6 it's in two pieces, and a stray
+  bit of skin hangs below it at steps 3 and 7.
+- The far hand is missing at step 7, and its cuff changes shape.
+- From behind her hands are dark, as if gloved, though they're bare from in front.
+- Fix: one hand shape and one cuff for each arm, moved with the arm through every step, in both views.
+- Then count the hands' pixels in every step for everybody, and look at whoever changes most.
+
+7. Skirts
+---------
+- Seen on number 17, grown: the teenager's skirt, under the grandmother's jacket.
+- Cause: the teenager's own long blazer hid the top half of the skirt when it was painted. My scripts filled that half
+  in with plain colour, which shows under any shorter jacket.
+  - A flat grey patch comes up on the hip at steps 4 to 6, with none of the pleats.
+  - In the long stride at step 5 the skirt opens down the middle into two flaps, like a coat, and hardly reads as a
+    skirt.
+  - It's blue and pleated from in front, and plain grey from behind.
+  - A few pixels of skin are left on the hip where a hand was painted.
+- The other skirts, from in front:
+  - The singer's dress and the operator's skirt divide between the legs in the long strides, like shorts. The operator's
+    knees are one pale and one brown.
+  - The grandmother's skirt has brown patches that move about. Her legs are in boots from in front and bare from behind.
+- Fix: finish each skirt from waist to hem, in one cloth and one pattern, in both views. It stays in one piece in every
+  step: the hem widens with the stride and never splits.
+- Both legs under it match in colour, and so do the front and back views. Take off every bit of skin left at the hip.
+- Check every skirt under the shortest jacket, and everybody's trousers too, since their hips were filled in the same
+  way.
+
+8. Gang heads that bring their collar
+-------------------------------------
+- Seen on number 4, old: the second gang man's head, from in front, on the mechanic's top.
+- Cause: the stand-up collar of his own jacket was cut out with his head, and nearly all of it is taken for skin. It
+  makes a ring of flesh round his face, like a second head behind it.
+- It's wrong in his own jacket too, but hard to see there because everything is dark.
+- Fix: the collar goes back to the jacket, in front as it already does from behind. The head gets plain sides, an ear
+  and a jaw.
+- The first gang man has the same fault behind his cheek. The two gang women keep small dark bits of collar beside the
+  neck. Take those off as well.
+- Then look at every head on a plain light top, in the palest skin, for anything else that came with it.
+
+9. Smaller faults
+-----------------
+- Pilot: the shoulder plate is in only some pictures of the run from behind.
+- Singer: the steel pieces and boots differ between poses.
+- Coat woman: a dark belt line in walking pictures 2 and 4.
+- Look at the seven people not yet checked standing from in front: three gang members, both in towels and both bare.
+
+10. Checking
+------------
+- Look at every changed head in all four directions, in several skins and hair colours, and in the viewer.
+- Build everything that uses the sheets and run the Windows suites. Linux is left to the full sweep.
+- Commit only when you say, and don't push.
+
+Decided (you, 2026-12-27)
+-------------------------
+1. The arm that swings straight out from behind is lowered for everybody, from behind only.
+2. PixelLab where somebody has no good piece to start from: I ask you first each time.
