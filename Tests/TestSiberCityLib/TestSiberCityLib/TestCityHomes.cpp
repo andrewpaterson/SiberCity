@@ -684,6 +684,66 @@ void TestMeasured(CFootPaths* pcPaths, CIndoorWays* pcWays, int32 iWidth, int32 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far everywhere is from each of a list is the same as from that one by itself, where some are in it twice, some can't be
+// walked from and there are more than are kept.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestMeasuredTogether(CCityMaker* pcMaker)
+{
+	CFootPaths					cTogether;
+	CFootPaths					cAlone;
+	CArrayTemplate<SInt32Vec2>	asFrom;
+	SInt32Vec2					sCell;
+	size						ui;
+	int32						iWidth;
+	int32						iCells;
+	int32						iWrong;
+	int32						iReached;
+	int32						i;
+
+	InitTestPaths(&cTogether, pcMaker);
+	InitTestPaths(&cAlone, pcMaker);
+	iWidth = pcMaker->mcGrid.GetWidth();
+	iCells = iWidth * pcMaker->mcGrid.GetDepth();
+	asFrom.Init();
+	for (i = 0; i < FOOT_MEASURES * 5; i++)
+	{
+		sCell.Init((i / 2 * 211) % iCells % iWidth, (i / 2 * 211) % iCells / iWidth);
+		asFrom.Add(&sCell);
+	}
+	iWrong = 0;
+	iReached = 0;
+	for (ui = 0; ui < asFrom.NumElements(); ui++)
+	{
+		cTogether.Measure(&asFrom, ui);
+		cAlone.Measure(*asFrom.Get(ui));
+		for (i = (int32)(ui % 7); i < iCells; i += 7)
+		{
+			sCell.Init(i % iWidth, i / iWidth);
+			iWrong += (cTogether.GetMeasured(sCell) != cAlone.GetMeasured(sCell)) ? 1 : 0;
+			iReached += (cTogether.GetMeasured(sCell) != FOOT_FAR_NONE) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iReached > 10000);
+
+	//One that was measured long ago isn't kept, and is the same again.
+	cTogether.Measure(*asFrom.Get(0));
+	cAlone.Measure(*asFrom.Get(0));
+	for (i = 0; i < iCells; i++)
+	{
+		sCell.Init(i % iWidth, i / iWidth);
+		iWrong += (cTogether.GetMeasured(sCell) != cAlone.GetMeasured(sCell)) ? 1 : 0;
+	}
+	AssertInt(0, iWrong);
+	asFrom.Kill();
+	cAlone.Kill();
+	cTogether.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether anything's in the way of somebody whose feet are at iSurface, asked of every fine cell by itself.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -855,6 +915,7 @@ void TestCityHomes(void)
 
 	TestMeasured(&sCity.cPaths, &sCity.cWays, 192, 160);
 	TestGroundKept(&sCity.cMaker);
+	TestMeasuredTogether(&sCity.cMaker);
 	TestTaskSpots(&sCity.cHomes);
 	TestCityHomesSpots(&sCity.cHomes, &sCity.cWays);
 	TestCityHomesOffers(&sCity.cHomes);

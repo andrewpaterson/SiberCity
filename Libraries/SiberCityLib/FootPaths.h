@@ -28,6 +28,16 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WALK_UNITS		64		//In a fine cell, each way.
 #define PERSON_HEIGHT	8		//Fine cells.
 #define FOOT_FAR_NONE	0xffff
+#define FOOT_MEASURES	64		//Places that how far it is from is kept for.
+
+
+//How far it is on foot from one game cell to every other.
+struct SFootMeasure
+{
+	CArrayTemplate<uint16>	auiFar;		//Game cells, FOOT_FAR_NONE where there's no way.
+	SInt32Vec2				sFrom;
+	uint32					uiUsed;		//When it last was, 0 if nothing's been measured.
+};
 
 
 //Where people can walk in a city: its pavements, its alleys and its crossings.
@@ -42,13 +52,13 @@ protected:
 	SInt32Vec2					msSize;
 	CArrayTemplate<uint8>		mauiWalkable;	//For each game cell.
 	CArrayTemplate<uint8>		mauiSteps;		//For each, a bit for each ECitySide that can be stepped to.
-	CArrayTemplate<uint32>		mauiReached;	//The game cells that Measure has come to, the nearest first.
 	CArrayTemplate<uint32>		mauiSearch;		//The search that last came to each game cell.
 	CArrayTemplate<uint8>		mauiFrom;		//The ECitySide it came from.
 	CArrayTemplate<uint32>		aauiFound[WAY_COSTS];	//Still to look at: those for now, and those on a way that's two and four steps longer.
 	uint32						muiSearch;
-	CArrayTemplate<uint16>		mauiFar;		//Game cells on foot from msMeasured, FOOT_FAR_NONE where there's no way.
-	SInt32Vec2					msMeasured;		//Outside the city if nothing's measured yet.
+	CArrayTemplate<SFootMeasure>	masMeasures;	//FOOT_MEASURES of them, the last that were asked for.
+	SFootMeasure*				mpsMeasured;	//The one that GetMeasured is of.
+	uint32						muiMeasured;	//How many times any was asked for.
 	CArrayTemplate<uint64>		mauiStand;		//A bit for each fine cell of a game cell that there's room for someone in,
 	CArrayTemplate<uint64>		mauiKnown;		//and one for each that's been looked at.
 	CArrayTemplate<int32>		maiHigh;		//Each game cell's surface, SURFACE_VARIES if it isn't the same all over, or SURFACE_UNKNOWN until it matters.
@@ -74,6 +84,7 @@ public:
 	size		Reach(SInt32Vec2 sFrom);
 	bool		IsReached(int32 x, int32 y);
 	void		Measure(SInt32Vec2 sFrom);
+	void		Measure(CArrayTemplate<SInt32Vec2>* pasFrom, size uiFrom);
 	uint16		GetMeasured(SInt32Vec2 sTo);
 	bool		IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells);
 	int32		GetSurface(int32 iFineX, int32 iFineY);
@@ -92,6 +103,12 @@ protected:
 	bool		HasRoom(int32 iFineX, int32 iFineY);
 	bool		HasSpot(int32 x, int32 y);
 	void		FindSteps(void);
+	void		ForgetMeasures(void);
+	SFootMeasure*	FindMeasure(SInt32Vec2 sFrom);
+	SFootMeasure*	TakeMeasure(SInt32Vec2 sFrom);
+	void		MeasureTogether(CArrayTemplate<SFootMeasure*>* papsMeasures);
+	void		FillMeasure(SFootMeasure* psMeasure, uint32* puiReached) const;
+	static void	RunMeasureJob(void* pvJob);
 };
 
 

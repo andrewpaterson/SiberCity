@@ -845,7 +845,9 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	CArrayTemplate<SCityWork>	asWork;
 	CArrayTemplate<SCitySchool>	asSchools;
 	CArrayTemplate<SWorkmates>	asWorkmates;
+	CArrayTemplate<SInt32Vec2>	asHomes;	//By household.
 	SPlannedHousehold*			psHousehold;
+	SInt32Vec2					sHome;
 	uint16						uiWho;
 	uint8						uiAge;
 	uint8						uiKind;
@@ -864,6 +866,12 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	asSchools.Init();
 	FindSchools(&asSchools);
 	asWorkmates.Init();
+	asHomes.Init();
+	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
+	{
+		sHome = mpcPeople->GetHomeCell(pcPlan->GetHousehold(ui)->uiFirst);
+		asHomes.Add(&sHome);
+	}
 
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
@@ -874,7 +882,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 		{
 			bYoung = bYoung || (mpcPeople->GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge <= CAG_Child);
 		}
-		msParts.pcPaths->Measure(mpcPeople->GetHomeCell(psHousehold->uiFirst));
+		msParts.pcPaths->Measure(&asHomes, ui);
 		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
 		{
 			uiWho = (uint16)(psHousehold->uiFirst + uiMember);
@@ -905,6 +913,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	{
 		mpcPeople->FitNursery((uint16)ui);
 	}
+	asHomes.Kill();
 	asWorkmates.Kill();
 	asSchools.Kill();
 	asWork.Kill();
@@ -918,15 +927,30 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::MeasureEveryWay(void)
 {
-	uint16	uiWho;
+	CArrayTemplate<uint16>		auiWho;		//Those who have a post,
+	CArrayTemplate<SInt32Vec2>	asHomes;	//and where each lives.
+	SInt32Vec2					sHome;
+	uint16						uiWho;
+	size						ui;
 
+	auiWho.Init();
+	asHomes.Init();
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
 		if (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)
 		{
-			mpcPeople->MeasureWay(uiWho);
+			sHome = mpcPeople->GetHomeCell(uiWho);
+			auiWho.Add(&uiWho);
+			asHomes.Add(&sHome);
 		}
 	}
+	for (ui = 0; ui < auiWho.NumElements(); ui++)
+	{
+		msParts.pcPaths->Measure(&asHomes, ui);
+		mpcPeople->MeasureWay(*auiWho.Get(ui));
+	}
+	asHomes.Kill();
+	auiWho.Kill();
 }
 
 

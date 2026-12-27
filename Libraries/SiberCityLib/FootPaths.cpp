@@ -22,6 +22,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "TableRows.h"
 #include "CityPlaces.h"
+#include "BaseLib/NativeThread.h"
+#include "ThreadLib/WorkerThreadJobs.h"
 #include "FootPaths.h"
 
 
@@ -30,6 +32,18 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WALK_STEP_HEIGHT	2	//Fine cells.
 #define SURFACE_UNKNOWN		INT32_MIN
 #define SURFACE_VARIES		(INT32_MIN + 1)
+#define MEASURE_THREADS		8
+
+
+//A thread's share of what's measured at once.
+struct SMeasureJob
+{
+	CFootPaths*						pcPaths;
+	CArrayTemplate<SFootMeasure*>*	papsMeasures;
+	size							uiFirst;		//Of those, and every uiEvery after it.
+	size							uiEvery;
+	CArrayTemplate<uint32>			auiReached;		//The game cells that it's come to, the nearest first.
+};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -45,7 +59,6 @@ void CFootPaths::Init(void)
 	msSize.Init(0, 0);
 	mauiWalkable.Init();
 	mauiSteps.Init();
-	mauiReached.Init();
 	mauiSearch.Init();
 	mauiFrom.Init();
 	for (i = 0; i < WAY_COSTS; i++)
@@ -53,13 +66,14 @@ void CFootPaths::Init(void)
 		aauiFound[i].Init();
 	}
 	muiSearch = 0;
-	mauiFar.Init();
+	masMeasures.Init();
+	mpsMeasured = NULL;
+	muiMeasured = 0;
 	mauiStand.Init();
 	mauiKnown.Init();
 	maiHigh.Init();
 	mauiTrouble.Init();
 	mauiMarked.Init();
-	msMeasured.Init(-1, -1);
 }
 
 
@@ -69,6 +83,7 @@ void CFootPaths::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::Kill(void)
 {
+	size	ui;
 	int32	i;
 
 	maiHigh.Kill();
@@ -76,14 +91,17 @@ void CFootPaths::Kill(void)
 	mauiMarked.Kill();
 	mauiKnown.Kill();
 	mauiStand.Kill();
-	mauiFar.Kill();
+	for (ui = 0; ui < masMeasures.NumElements(); ui++)
+	{
+		masMeasures.Get(ui)->auiFar.Kill();
+	}
+	masMeasures.Kill();
 	for (i = 0; i < WAY_COSTS; i++)
 	{
 		aauiFound[i].Kill();
 	}
 	mauiFrom.Kill();
 	mauiSearch.Kill();
-	mauiReached.Kill();
 	mauiSteps.Kill();
 	mauiWalkable.Kill();
 }
@@ -114,11 +132,15 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	uiCells = (size)msSize.x * msSize.y;
 	mauiWalkable.AddNum(uiCells);
 	mauiSteps.AddNum(uiCells);
-	mauiReached.AddNum(uiCells);
 	mauiSearch.AddNum(uiCells);
 	mauiSearch.Zero();
 	mauiFrom.AddNum(uiCells);
-	mauiFar.AddNum(uiCells);
+	masMeasures.AddNum(FOOT_MEASURES);
+	for (ui = 0; ui < FOOT_MEASURES; ui++)
+	{
+		masMeasures.Get(ui)->auiFar.Init();
+	}
+	ForgetMeasures();
 	mauiStand.AddNum(uiCells);
 	mauiKnown.AddNum(uiCells);
 	mauiStand.Zero();
@@ -222,7 +244,7 @@ size CFootPaths::DropCutOff(void)
 		}
 	}
 	FindSteps();
-	msMeasured.Init(-1, -1);
+	ForgetMeasures();
 	return uiDropped;
 }
 
@@ -560,29 +582,208 @@ bool CFootPaths::IsReached(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How far it is on foot from one game cell to every other.  Nothing's done if that was the last one that was measured from.
+// Nothing's known of how far anywhere is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::ForgetMeasures(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < masMeasures.NumElements(); ui++)
+	{
+		masMeasures.Get(ui)->uiUsed = 0;
+	}
+	mpsMeasured = NULL;
+	muiMeasured = 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL if it isn't kept.
+//
+//////////////////////////////////////////////////////////////////////////
+SFootMeasure* CFootPaths::FindMeasure(SInt32Vec2 sFrom)
+{
+	SFootMeasure*	psMeasure;
+	size			ui;
+
+	for (ui = 0; ui < FOOT_MEASURES; ui++)
+	{
+		psMeasure = masMeasures.Get(ui);
+		if ((psMeasure->uiUsed != 0) && (psMeasure->sFrom.x == sFrom.x) && (psMeasure->sFrom.y == sFrom.y))
+		{
+			return psMeasure;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one that hasn't been asked for the longest, to be filled from somewhere else.
+//
+//////////////////////////////////////////////////////////////////////////
+SFootMeasure* CFootPaths::TakeMeasure(SInt32Vec2 sFrom)
+{
+	SFootMeasure*	psOldest;
+	size			ui;
+
+	psOldest = masMeasures.Get(0);
+	for (ui = 1; ui < FOOT_MEASURES; ui++)
+	{
+		psOldest = (masMeasures.Get(ui)->uiUsed < psOldest->uiUsed) ? masMeasures.Get(ui) : psOldest;
+	}
+	if (psOldest->auiFar.NumElements() == 0)
+	{
+		psOldest->auiFar.AddNum((size)msSize.x * msSize.y);
+	}
+	psOldest->sFrom = sFrom;
+	return psOldest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far it is on foot from one game cell to every other, for GetMeasured.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::Measure(SInt32Vec2 sFrom)
 {
-	SInt32Vec2	sStep;
-	uint8*		puiSteps;
-	uint16*		puiFar;
-	uint32*		puiReached;
-	int32		aiNext[CS_Max];
-	uint32		uiCell;
-	uint32		uiNext;
-	int32		iSide;
-	size		uiReached;
-	size		ui;
+	CArrayTemplate<SInt32Vec2>	asFrom;
 
-	if ((sFrom.x == msMeasured.x) && (sFrom.y == msMeasured.y))
+	mpsMeasured = FindMeasure(sFrom);
+	if (mpsMeasured == NULL)
 	{
-		return;
+		asFrom.Init();
+		asFrom.Add(&sFrom);
+		Measure(&asFrom, 0);
+		asFrom.Kill();
 	}
-	msMeasured = sFrom;
-	memset(mauiFar.GetData(), 0xff, mauiFar.NumElements() * sizeof(uint16));	//FOOT_FAR_NONE.
-	if (!IsWalkable(sFrom.x, sFrom.y))
+	muiMeasured++;
+	mpsMeasured->uiUsed = muiMeasured;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same from one of a list that's gone through in order: if it isn't known then it's measured with the next of them, on
+// several threads.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::Measure(CArrayTemplate<SInt32Vec2>* pasFrom, size uiFrom)
+{
+	CArrayTemplate<SFootMeasure*>	apsNew;
+	SFootMeasure*					psMeasure;
+	size							uiPlaces;
+	size							ui;
+
+	muiMeasured++;
+	mpsMeasured = FindMeasure(*pasFrom->Get(uiFrom));
+	if (mpsMeasured == NULL)
+	{
+		apsNew.Init();
+		uiPlaces = 0;
+		for (ui = uiFrom; (ui < pasFrom->NumElements()) && (uiPlaces < FOOT_MEASURES); ui++)
+		{
+			psMeasure = FindMeasure(*pasFrom->Get(ui));
+			if (psMeasure == NULL)
+			{
+				psMeasure = TakeMeasure(*pasFrom->Get(ui));
+				psMeasure->uiUsed = 0;
+				apsNew.Add(&psMeasure);
+			}
+			uiPlaces += (psMeasure->uiUsed != muiMeasured) ? 1 : 0;
+			psMeasure->uiUsed = muiMeasured;		//So that it isn't taken for one of the others.
+		}
+		MeasureTogether(&apsNew);
+		mpsMeasured = *apsNew.Get(0);
+		apsNew.Kill();
+	}
+	mpsMeasured->uiUsed = muiMeasured;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each is by itself, and only reads what's known of the city.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::MeasureTogether(CArrayTemplate<SFootMeasure*>* papsMeasures)
+{
+	CWorkerThreadJobs	cJobs;
+	SMeasureJob			asJobs[MEASURE_THREADS];
+	size				uiJobs;
+	size				ui;
+
+	uiJobs = (size)Lesser(Lesser(NumHardwareThreads(), MEASURE_THREADS), (int32)papsMeasures->NumElements());
+	for (ui = 0; ui < uiJobs; ui++)
+	{
+		asJobs[ui].pcPaths = this;
+		asJobs[ui].papsMeasures = papsMeasures;
+		asJobs[ui].uiFirst = ui;
+		asJobs[ui].uiEvery = uiJobs;
+		asJobs[ui].auiReached.Init();
+		asJobs[ui].auiReached.AddNum((size)msSize.x * msSize.y);
+	}
+	if (uiJobs == 1)
+	{
+		RunMeasureJob(&asJobs[0]);
+	}
+	else
+	{
+		cJobs.Init((int)uiJobs);
+		for (ui = 0; ui < uiJobs; ui++)
+		{
+			cJobs.Run(RunMeasureJob, &asJobs[ui]);
+		}
+		cJobs.Kill();
+	}
+	for (ui = 0; ui < uiJobs; ui++)
+	{
+		asJobs[ui].auiReached.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::RunMeasureJob(void* pvJob)
+{
+	SMeasureJob*	psJob;
+	size			ui;
+
+	psJob = (SMeasureJob*)pvJob;
+	for (ui = psJob->uiFirst; ui < psJob->papsMeasures->NumElements(); ui += psJob->uiEvery)
+	{
+		psJob->pcPaths->FillMeasure(*psJob->papsMeasures->Get(ui), psJob->auiReached.GetData());
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// puiReached has room for every game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::FillMeasure(SFootMeasure* psMeasure, uint32* puiReached) const
+{
+	SInt32Vec2		sStep;
+	const uint8*	puiSteps;
+	uint16*			puiFar;
+	int32			aiNext[CS_Max];
+	uint32			uiCell;
+	uint32			uiNext;
+	int32			iSide;
+	size			uiReached;
+	size			ui;
+
+	puiFar = psMeasure->auiFar.GetData();
+	memset(puiFar, 0xff, psMeasure->auiFar.NumElements() * sizeof(uint16));	//FOOT_FAR_NONE.
+	if (!mpcLayout->IsInside(psMeasure->sFrom.x, psMeasure->sFrom.y) || (mauiWalkable.GetData()[GetIndex(psMeasure->sFrom.x, psMeasure->sFrom.y)] == 0))
 	{
 		return;
 	}
@@ -593,9 +794,7 @@ void CFootPaths::Measure(SInt32Vec2 sFrom)
 		aiNext[iSide] = sStep.y * msSize.x + sStep.x;
 	}
 	puiSteps = mauiSteps.GetData();
-	puiFar = mauiFar.GetData();
-	puiReached = mauiReached.GetData();
-	uiCell = (uint32)GetIndex(sFrom.x, sFrom.y);
+	uiCell = (uint32)GetIndex(psMeasure->sFrom.x, psMeasure->sFrom.y);
 	puiFar[uiCell] = 0;
 	puiReached[0] = uiCell;
 	uiReached = 1;
@@ -623,7 +822,7 @@ void CFootPaths::Measure(SInt32Vec2 sFrom)
 //////////////////////////////////////////////////////////////////////////
 uint16 CFootPaths::GetMeasured(SInt32Vec2 sTo)
 {
-	return IsWalkable(sTo.x, sTo.y) ? *mauiFar.Get(GetIndex(sTo.x, sTo.y)) : FOOT_FAR_NONE;
+	return IsWalkable(sTo.x, sTo.y) ? *mpsMeasured->auiFar.Get(GetIndex(sTo.x, sTo.y)) : FOOT_FAR_NONE;
 }
 
 

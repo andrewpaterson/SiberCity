@@ -299,7 +299,18 @@ void CCityRides::AddNear(void)
 	size		uiOther;
 	uint16		uiFar;
 	uint8		uiFoot;
+	size		uiMeasured;
+	CArrayTemplate<SInt32Vec2>	asFeet;		//Every stop's.
 
+	asFeet.Init();
+	for (uiStop = 0; uiStop < masStops.NumElements(); uiStop++)
+	{
+		for (uiFoot = 0; uiFoot < masStops.Get(uiStop)->uiFeet; uiFoot++)
+		{
+			asFeet.Add(&masStops.Get(uiStop)->asFeet[uiFoot]);
+		}
+	}
+	uiMeasured = 0;
 	sNear.uiStop = CITY_NONE;
 	sNear.uiFar = RIDE_FAR_NONE;
 	for (ui = 0; ui < (size)msSize.x * msSize.y * RIDE_NEAREST; ui++)
@@ -320,7 +331,8 @@ void CCityRides::AddNear(void)
 		for (uiFoot = 0; uiFoot < psStop->uiFeet; uiFoot++)
 		{
 			sFoot = psStop->asFeet[uiFoot];
-			mpcPaths->Measure(sFoot);
+			mpcPaths->Measure(&asFeet, uiMeasured);
+			uiMeasured++;
 			for (sCell.y = Greater(0, sFoot.y - RIDE_NEAR_FAR); sCell.y < Lesser(msSize.y, sFoot.y + RIDE_NEAR_FAR + 1); sCell.y++)
 			{
 				for (sCell.x = Greater(0, sFoot.x - RIDE_NEAR_FAR); sCell.x < Lesser(msSize.x, sFoot.x + RIDE_NEAR_FAR + 1); sCell.x++)
@@ -342,6 +354,7 @@ void CCityRides::AddNear(void)
 			}
 		}
 	}
+	asFeet.Kill();
 }
 
 

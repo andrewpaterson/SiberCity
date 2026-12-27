@@ -764,21 +764,35 @@ void CCityHomes::AddOutdoors(void)
 void CCityHomes::AddStalls(void)
 {
 	CArrayTemplate<SRoomSpot>	asPlaces;
+	CArrayTemplate<SInt32Vec2>	asPosts;	//Where those who serve stand.
 	COutdoorSpots				cSpots;
 	SInt32Vec2					sCell;
 	uint16						uiLot;
+	size						uiPost;
 	size						ui;
 
 	asPlaces.Init();
 	cSpots.Init(&mpcCity->mcGrid, mpcPaths);
 	cSpots.FindStalls(&asPlaces);
+	asPosts.Init();
+	for (ui = 0; ui < asPlaces.NumElements(); ui++)
+	{
+		if (asPlaces.Get(ui)->uiAt == PAT_Post)
+		{
+			sCell = GetPlaceCell(asPlaces.Get(ui)->sPlace);
+			asPosts.Add(&sCell);
+		}
+	}
+	uiPost = 0;
 	muiStalls = (uint16)masAreas.NumElements();
 	uiLot = CITY_NONE;
 	for (ui = 0; ui < asPlaces.NumElements(); ui++)
 	{
 		if (asPlaces.Get(ui)->uiAt == PAT_Post)
 		{
-			sCell = GetPlaceCell(asPlaces.Get(ui)->sPlace);
+			sCell = *asPosts.Get(uiPost);
+			mpcPaths->Measure(&asPosts, uiPost);
+			uiPost++;
 			uiLot = FindLotBy(sCell);
 			if (uiLot != CITY_NONE)
 			{
@@ -793,6 +807,7 @@ void CCityHomes::AddStalls(void)
 			AddSpot(asPlaces.Get(ui));
 		}
 	}
+	asPosts.Kill();
 	cSpots.Kill();
 	asPlaces.Kill();
 }
@@ -1179,7 +1194,9 @@ void CCityHomes::AddMainFloor(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityHomes::FindShops(void)
 {
-	CArrayTemplate<uint8>	abUsed;
+	CArrayTemplate<uint8>		abUsed;
+	CArrayTemplate<SInt32Vec2>	asDoors;	//Of the lots that are used, in order.
+	SInt32Vec2				sDoor;
 	SCityLot*				psLot;
 	SHomeArea*				psShop;
 	uint16*					puiNear;
@@ -1189,6 +1206,7 @@ void CCityHomes::FindShops(void)
 	uint8					uiUsed;
 	size					uiLot;
 	size					uiShop;
+	size					uiDoor;
 	size					ui;
 	int32					iFar;
 	int32					i;
@@ -1204,6 +1222,17 @@ void CCityHomes::FindShops(void)
 	{
 		*abUsed.Get(masAreas.Get(ui)->uiLot) = 1;
 	}
+	asDoors.Init();
+	for (uiLot = 0; uiLot < abUsed.NumElements(); uiLot++)
+	{
+		if (*abUsed.Get(uiLot) != 0)
+		{
+			psLot = mpcCity->mcRecords.GetLot(uiLot);
+			sDoor.Init(psLot->uiDoorX, psLot->uiDoorY);
+			asDoors.Add(&sDoor);
+		}
+	}
+	uiDoor = 0;
 	for (uiLot = 0; uiLot < mpcCity->mcRooms.NumLots(); uiLot++)
 	{
 		for (i = 0; i < SV_Num * SHOPS_NEAR; i++)
@@ -1215,8 +1244,8 @@ void CCityHomes::FindShops(void)
 		{
 			continue;
 		}
-		psLot = mpcCity->mcRecords.GetLot(uiLot);
-		mpcPaths->Measure(SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+		mpcPaths->Measure(&asDoors, uiDoor);
+		uiDoor++;
 		for (uiShop = muiDwellings; uiShop < masAreas.NumElements(); uiShop++)
 		{
 			psShop = masAreas.Get(uiShop);
@@ -1242,6 +1271,7 @@ void CCityHomes::FindShops(void)
 			}
 		}
 	}
+	asDoors.Kill();
 	abUsed.Kill();
 }
 

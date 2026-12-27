@@ -108,7 +108,7 @@ void CCityFounding::MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiW
 	psDest->uiAcross = asWork.NumElements();
 	for (ui = 0; ui < asHomes.NumElements(); ui++)
 	{
-		msParts.pcPaths->Measure(*asHomes.Get(ui));
+		msParts.pcPaths->Measure(&asHomes, ui);
 		for (uiTo = 0; uiTo < asWork.NumElements(); uiTo++)
 		{
 			uiFar = (uint16)Lesser(mpcPeople->GetFarByAny(0, *asHomes.Get(ui), *asWork.Get(uiTo), (int32)msParts.pcPaths->GetMeasured(*asWork.Get(uiTo)) * PATTERN_SIZE) / PATTERN_SIZE, SWAP_FAR_MOST);
