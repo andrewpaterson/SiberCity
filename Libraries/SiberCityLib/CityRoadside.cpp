@@ -140,7 +140,7 @@ void CCityWalkers::LearnRoadAhead(SCityWalker* psWalker)
 	size	uiEnd;
 	size	ui;
 
-	uiEnd = Lesser(mcWayRooms.GetNow(psWalker) + ROAD_KNOWN, psWalker->asRoom.NumElements());
+	uiEnd = (size)Lesser((int32)mcWayRooms.GetNow(psWalker) + ROAD_KNOWN, (int32)psWalker->asRoom.NumElements());
 	for (ui = mcWayRooms.GetNow(psWalker); ui < uiEnd; ui++)
 	{
 		FindRoad(psWalker, ui);
