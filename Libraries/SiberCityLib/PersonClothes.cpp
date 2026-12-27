@@ -216,6 +216,7 @@ void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SP
 {
 	EPersonSlot	eSlot;
 	uint32		uiItem;
+	uint32		uiMiddle;
 	uint8		uiTop;
 	uint8		uiCloth;
 
@@ -244,19 +245,15 @@ void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SP
 	{
 		return;		//They've nothing for it, and wear what anyone would.
 	}
+	uiTop = GetClothesStyle(pcItems->GetKind(uiItem));
+	uiCloth = IsOneCloth(uiTop) ? (uint8)(pcItems->GetState(uiItem) & CLOTHES_CLOTH_MASK) : (uint8)PERSON_CLOTHS;
+	uiMiddle = PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Middle, uiTop, uiCloth, uiChance >> 3);
+	if (uiMiddle == ITEM_NONE)
+	{
+		return;		//The same, and the top stays where it is.
+	}
 	PutOn(pcItems, uiItem, uiWorn, psWear);
-	uiTop = psWear->auiStyles[PS_Top];
-	uiCloth = IsOneCloth(uiTop) ? psWear->auiCloths[PS_Top] : (uint8)PERSON_CLOTHS;
-	uiItem = PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Middle, uiTop, uiCloth, uiChance >> 3);
-	if (uiItem != ITEM_NONE)
-	{
-		PutOn(pcItems, uiItem, uiWorn, psWear);
-	}
-	else
-	{
-		DressPerson(psWear, uiPerson, eAge, (EPersonDress)uiDress);
-		return;
-	}
+	PutOn(pcItems, uiMiddle, uiWorn, psWear);
 	uiItem = PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Legs, uiTop, PERSON_CLOTHS, uiChance >> 5);
 	if (uiItem != ITEM_NONE)
 	{
