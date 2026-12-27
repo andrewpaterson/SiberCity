@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/Chars.h"
 #include "ColourPicture.h"
+#include "PictureReader.h"
 #include "PeopleTables.h"
 
 
@@ -69,7 +70,7 @@ public:
 	const char*		GetProblems(void);
 
 protected:
-	bool			LoadSheet(CColourPicture* pcSheet, const char* szDirectory, const SPersonSlot* psSlot, uint8 uiStyle);
+	CColourPicture*	GetSheet(CPictureReader* pcReader, size uiSheet, const SPersonSlot* psSlot);
 	void			AddPart(CColourPicture* pcSheet, EPersonSlot eSlot, int32 iRow, int32 iFrame);
 	void			AddPlainPart(EPersonSlot eSlot);
 };

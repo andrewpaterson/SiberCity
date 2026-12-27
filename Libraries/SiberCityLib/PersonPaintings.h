@@ -68,7 +68,7 @@ public:
 	const char*		GetProblems(void);
 
 protected:
-	bool			LoadSheet(CColourPicture* pcSheet, const char* szDirectory, uint8 uiPainting);
+	CColourPicture*	GetSheet(CPictureReader* pcReader, uint8 uiPainting);
 	void			AddSheet(CColourPicture* pcSheet);
 	void			AddPart(CColourPicture* pcSheet, const SPaintingCell* psCell, int32 iLeft, int32 iTop);
 	uint8			Pick(const SPersonWear* psWear, EPersonSlot eSlot, uint8 uiTop);

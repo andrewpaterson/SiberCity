@@ -85,6 +85,9 @@
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\SupportLib\SupportLib.vcxproj">
       <Project>{221022f1-b103-456a-8f55-721f33f2e26d}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\ThreadLib\ThreadLib.vcxproj">
+      <Project>{7269d64f-994a-4233-9add-bad415a07b64}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\..\..\Libraries\SiberCityLib\SiberCityLib.vcxproj">
       <Project>{5b0c2f64-8d17-4a3e-9c52-7e4b1d90a6f3}</Project>
     </ProjectReference>

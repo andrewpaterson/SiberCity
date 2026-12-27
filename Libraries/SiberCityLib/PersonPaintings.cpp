@@ -18,7 +18,6 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "BaseLib/FileUtil.h"
 #include "PersonPaintings.h"
 
 
@@ -79,23 +78,32 @@ SPaintedPixel GetPaintedPixel(ARGB32 sColour, ARGB32 sHow)
 //////////////////////////////////////////////////////////////////////////
 void CPersonPaintings::Init(const char* szDirectory)
 {
-	CColourPicture	cSheet;
+	CPictureReader	cReader;
+	CColourPicture*	pcSheet;
+	CChars			szFileName;
 	uint8			ui;
 
 	masParts.Init();
 	masPixels.Init();
 	mszProblems.Init();
+	cReader.Init();
+	for (ui = 0; (szDirectory != NULL) && (ui < PERSON_PAINTINGS); ui++)
+	{
+		GetPaintingFileName(&szFileName, szDirectory, ui);
+		cReader.Add(szFileName.Text());
+		szFileName.Kill();
+	}
 	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
 	{
-		cSheet.Init();
 		mauiFirst[ui] = masParts.NumElements();
-		mabRead[ui] = (szDirectory != NULL) && LoadSheet(&cSheet, szDirectory, ui);
+		pcSheet = (szDirectory != NULL) ? GetSheet(&cReader, ui) : NULL;
+		mabRead[ui] = pcSheet != NULL;
 		if (mabRead[ui])
 		{
-			AddSheet(&cSheet);
+			AddSheet(pcSheet);
 		}
-		cSheet.Kill();
 	}
+	cReader.Kill();
 }
 
 
@@ -140,30 +148,26 @@ SPersonPart* CPersonPaintings::Get(uint8 uiPainting, EPaintingPart ePart, uint8 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's a sheet that can be used.
+// NULL if there isn't one that can be used.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPersonPaintings::LoadSheet(CColourPicture* pcSheet, const char* szDirectory, uint8 uiPainting)
+CColourPicture* CPersonPaintings::GetSheet(CPictureReader* pcReader, uint8 uiPainting)
 {
-	CFileUtil	cFileUtil;
-	CChars		szFileName;
-	SInt32Vec2	sSize;
-	bool		bRight;
+	CColourPicture*	pcSheet;
+	SInt32Vec2		sSize;
 
 	sSize = GetPaintingSheetSize();
-	GetPaintingFileName(&szFileName, szDirectory, uiPainting);
-	bRight = cFileUtil.Exists(szFileName.Text()) && pcSheet->Load(szFileName.Text());
-	if (!bRight)
+	pcSheet = pcReader->Get(uiPainting);
+	if (pcSheet == NULL)
 	{
-		mszProblems.Append(szFileName.Text())->Append(": can't be read\n");
+		mszProblems.Append(pcReader->GetFileName(uiPainting))->Append(": can't be read\n");
 	}
 	else if ((pcSheet->GetWidth() != sSize.x) || (pcSheet->GetHeight() != sSize.y))
 	{
-		mszProblems.Append(szFileName.Text())->Append(": isn't the size of its frames\n");
-		bRight = false;
+		mszProblems.Append(pcReader->GetFileName(uiPainting))->Append(": isn't the size of its frames\n");
+		pcSheet = NULL;
 	}
-	szFileName.Kill();
-	return bRight;
+	return pcSheet;
 }
 
 

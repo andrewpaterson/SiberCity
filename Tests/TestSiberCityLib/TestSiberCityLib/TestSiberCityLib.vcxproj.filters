@@ -66,6 +66,9 @@
     <ClCompile Include="TestPeoplePictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestPictureReader.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityFile.cpp">
       <Filter>Source\Grid</Filter>
     </ClCompile>

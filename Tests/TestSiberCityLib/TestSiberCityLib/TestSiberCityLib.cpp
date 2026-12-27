@@ -34,6 +34,7 @@ void TestFinePattern(void);
 void TestCityGrid(void);
 void TestPropPictures(void);
 void TestPropGroups(void);
+void TestPictureReader(void);
 void TestPeoplePictures(void);
 void TestProps(void);
 void TestVehicleColours(void);
@@ -99,6 +100,7 @@ static const STestSuite	gasSuites[] =
 	{"TestCityGrid",	TestCityGrid},
 	{"TestPropPictures",	TestPropPictures},
 	{"TestPropGroups",	TestPropGroups},
+	{"TestPictureReader",	TestPictureReader},
 	{"TestPeoplePictures",	TestPeoplePictures},
 	{"TestProps",	TestProps},
 	{"TestVehicleColours",	TestVehicleColours},

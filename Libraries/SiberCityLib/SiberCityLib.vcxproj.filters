@@ -276,6 +276,9 @@
     <ClCompile Include="PersonClothes.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
+    <ClCompile Include="PictureReader.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="PersonPaintings.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
@@ -612,6 +615,9 @@
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="PictureStore.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PictureReader.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="PixelPicture.h">

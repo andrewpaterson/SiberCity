@@ -19,7 +19,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
-#include "BaseLib/FileUtil.h"
 #include "PersonParts.h"
 
 
@@ -126,32 +125,44 @@ SPartPixel GetPartPixel(ARGB32 sColour, ARGB32 sNear)
 //////////////////////////////////////////////////////////////////////////
 void CPersonParts::Init(const char* szDirectory)
 {
-	CColourPicture		cSheet;
+	CPictureReader		cReader;
+	CColourPicture*		pcSheet;
 	const SPersonSlot*	psSlot;
+	CChars				szFileName;
+	size				uiSheet;
 	int32				iSlot;
 	int32				iRow;
 	int32				iFrame;
 	uint8				uiStyle;
-	bool				bLoaded;
 
 	masParts.Init();
 	masPixels.Init();
 	mszProblems.Init();
+	cReader.Init();
+	for (iSlot = 0; (szDirectory != NULL) && (iSlot < PS_Max); iSlot++)
+	{
+		for (uiStyle = 0; uiStyle < gasPersonSlots[iSlot].uiStyles; uiStyle++)
+		{
+			GetPartFileName(&szFileName, szDirectory, (EPersonSlot)iSlot, uiStyle);
+			cReader.Add(szFileName.Text());
+			szFileName.Kill();
+		}
+	}
+	uiSheet = 0;
 	for (iSlot = 0; iSlot < PS_Max; iSlot++)
 	{
 		psSlot = &gasPersonSlots[iSlot];
 		mauiFirst[iSlot] = masParts.NumElements();
 		for (uiStyle = 0; uiStyle < psSlot->uiStyles; uiStyle++)
 		{
-			cSheet.Init();
-			bLoaded = (szDirectory != NULL) && LoadSheet(&cSheet, szDirectory, psSlot, uiStyle);
+			pcSheet = (szDirectory != NULL) ? GetSheet(&cReader, uiSheet, psSlot) : NULL;
 			for (iRow = 0; iRow < PB_Max * PERSON_FACES; iRow++)
 			{
 				for (iFrame = 0; iFrame < psSlot->uiFrames; iFrame++)
 				{
-					if (bLoaded)
+					if (pcSheet != NULL)
 					{
-						AddPart(&cSheet, (EPersonSlot)iSlot, iRow, iFrame);
+						AddPart(pcSheet, (EPersonSlot)iSlot, iRow, iFrame);
 					}
 					else
 					{
@@ -159,9 +170,10 @@ void CPersonParts::Init(const char* szDirectory)
 					}
 				}
 			}
-			cSheet.Kill();
+			uiSheet++;
 		}
 	}
+	cReader.Kill();
 }
 
 
@@ -198,28 +210,24 @@ SPersonPart* CPersonParts::Get(EPersonSlot eSlot, uint8 uiStyle, uint8 uiBuild, 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's a sheet that can be used.
+// NULL if there isn't one that can be used.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPersonParts::LoadSheet(CColourPicture* pcSheet, const char* szDirectory, const SPersonSlot* psSlot, uint8 uiStyle)
+CColourPicture* CPersonParts::GetSheet(CPictureReader* pcReader, size uiSheet, const SPersonSlot* psSlot)
 {
-	CFileUtil	cFileUtil;
-	CChars		szFileName;
-	bool		bRight;
+	CColourPicture*	pcSheet;
 
-	GetPartFileName(&szFileName, szDirectory, (EPersonSlot)(psSlot - gasPersonSlots), uiStyle);
-	bRight = cFileUtil.Exists(szFileName.Text()) && pcSheet->Load(szFileName.Text());
-	if (!bRight)
+	pcSheet = pcReader->Get(uiSheet);
+	if (pcSheet == NULL)
 	{
-		mszProblems.Append(szFileName.Text())->Append(": can't be read\n");
+		mszProblems.Append(pcReader->GetFileName(uiSheet))->Append(": can't be read\n");
 	}
 	else if ((pcSheet->GetWidth() != psSlot->uiWidth * psSlot->uiFrames * 2) || (pcSheet->GetHeight() != psSlot->uiHeight * PB_Max * PERSON_FACES))
 	{
-		mszProblems.Append(szFileName.Text())->Append(": isn't the size of its frames\n");
-		bRight = false;
+		mszProblems.Append(pcReader->GetFileName(uiSheet))->Append(": isn't the size of its frames\n");
+		pcSheet = NULL;
 	}
-	szFileName.Kill();
-	return bRight;
+	return pcSheet;
 }
 
 

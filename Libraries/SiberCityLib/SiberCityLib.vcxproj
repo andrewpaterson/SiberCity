@@ -133,6 +133,7 @@
     <ClCompile Include="VehiclePictures.cpp" />
     <ClCompile Include="ShopTables.cpp" />
     <ClCompile Include="CityShopping.cpp" />
+    <ClCompile Include="PictureReader.cpp" />
     <ClCompile Include="WorkTables.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -228,6 +229,7 @@
     <ClInclude Include="RoomParts.h" />
     <ClInclude Include="RoomPlanner.h" />
     <ClInclude Include="OutdoorSpots.h" />
+    <ClInclude Include="PictureReader.h" />
     <ClInclude Include="RoomSpots.h" />
     <ClInclude Include="ServiceParking.h" />
     <ClInclude Include="ShownPicture.h" />
