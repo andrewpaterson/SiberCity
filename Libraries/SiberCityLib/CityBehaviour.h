@@ -277,6 +277,7 @@ public:
 	bool				DressFor(uint16 uiWho, uint8 uiDress) override;
 	void				Settle(uint16 uiHousehold) override;
 	uint32				FindWorkOffice(uint16 uiWho) override;
+	bool				IsWorkOfficeNear(uint16 uiWho) override;
 	bool				MayTake(uint16 uiWho, uint32 uiOffer) override;
 	bool				DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer) override;
 	uint32				FindOffer(uint16 uiWho, uint16 uiTask) override;

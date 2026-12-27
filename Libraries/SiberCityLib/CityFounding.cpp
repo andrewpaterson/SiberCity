@@ -48,6 +48,7 @@ void CCityFounding::Make(CCityBehaviour* pcPeople, CPeoplePlan* pcPlan, uint16 u
 	AddPosts(pcPlan);
 	AddTies(pcPlan);
 	AddBelongings();
+	MeasureEveryWay();
 	Begin(uiMinute);
 }
 
@@ -559,15 +560,16 @@ bool CCityFounding::IsStallWork(SCityWork* psWork) { return (psWork->uiArea != B
 
 //////////////////////////////////////////////////////////////////////////
 //
-// At about the nearest place of work that has room for one more and pays what those who live where they do have, where
-// they get to know someone.  A shop that would be shut without them comes before others.
+// At about the nearest place of work that has room for one more and pays what those who live where they do have.  A shop that
+// would be shut without them comes before others.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, uint8 uiHomeKind)
+void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CArrayTemplate<SWorkmates>* pasWorkmates, uint8 uiHomeKind)
 {
 	const SWorkKind*	psKind;
 	SCityWork*			psWork;
 	SCityLot*			psLot;
+	SWorkmates			sWorkmates;
 	SPlace				sDoor;
 	uint16				uiWage;
 	size				uiBest;
@@ -613,13 +615,14 @@ void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, ui
 		return;
 	}
 	psWork = pasWork->Get(uiBest);
-	mpcPeople->GivePost(uiWho, AddPostIn(psWork, uiWage));
-	if (psWork->uiLast != BEHAVIOUR_NONE)
+	sWorkmates.uiPost = AddPostIn(psWork, uiWage);
+	sWorkmates.uiBefore = psWork->uiLast;
+	mpcPeople->GivePost(uiWho, sWorkmates.uiPost);
+	if (sWorkmates.uiBefore != BEHAVIOUR_NONE)
 	{
-		AddTie(uiWho, psWork->uiLast, PTI_Workmate, -20, 45, CTR_TimeTogether);
-		AddTie(psWork->uiLast, uiWho, PTI_Workmate, -20, 45, CTR_TimeTogether);
+		pasWorkmates->Add(&sWorkmates);
 	}
-	psWork->uiLast = uiWho;
+	psWork->uiLast = sWorkmates.uiPost;
 }
 
 
@@ -841,6 +844,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 {
 	CArrayTemplate<SCityWork>	asWork;
 	CArrayTemplate<SCitySchool>	asSchools;
+	CArrayTemplate<SWorkmates>	asWorkmates;
 	SPlannedHousehold*			psHousehold;
 	uint16						uiWho;
 	uint8						uiAge;
@@ -859,6 +863,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	FindWorkplaces(&asWork);
 	asSchools.Init();
 	FindSchools(&asSchools);
+	asWorkmates.Init();
 
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
@@ -882,7 +887,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 				}
 				if (mpcPeople->Random(0, 99) >= gasHomeTerms[uiKind].uiJobless)
 				{
-					AddWork(uiWho, &asWork, uiKind);
+					AddWork(uiWho, &asWork, &asWorkmates, uiKind);
 				}
 			}
 			else if ((uiAge == CAG_Child) || (uiAge == CAG_Teen))
@@ -892,14 +897,36 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 		}
 	}
 	FillShops(&asWork);
+	ShareOutWork();
+	AddWorkmates(&asWorkmates);
 	AddVacancies(&asWork);
 	AddCots();
 	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
 	{
 		mpcPeople->FitNursery((uint16)ui);
 	}
+	asWorkmates.Kill();
 	asSchools.Kill();
 	asWork.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Once everybody has the post that they begin with, and somewhere to sleep.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::MeasureEveryWay(void)
+{
+	uint16	uiWho;
+
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		if (mpcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)
+		{
+			mpcPeople->MeasureWay(uiWho);
+		}
+	}
 }
 
 

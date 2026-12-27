@@ -33,7 +33,7 @@ struct SCityWork
 	uint8	uiShift;	//How many shifts of that one are, 0 for all of them.
 	uint16	uiPlaces;	//That are left,
 	uint16	uiFilled;	//and that aren't.
-	uint16	uiLast;		//The last who got one there, or BEHAVIOUR_NONE.
+	uint16	uiLast;		//The last post there that somebody got, or BEHAVIOUR_NONE.
 };
 
 
@@ -42,6 +42,30 @@ struct SJobless
 {
 	uint16		uiWho;
 	SInt32Vec2	sHome;	//The street by their door.
+};
+
+
+//How far it is to everyone's work from everyone's home, in game cells.
+struct SWorkWays
+{
+	CArrayTemplate<uint16>	auiHome;	//By person: the row that they live at,
+	CArrayTemplate<uint16>	auiWork;	//and the column that they work at.
+	CArrayTemplate<uint16>	auiFar;		//By row, then by column.
+	size					uiAcross;
+
+	void	Init(size uiWhos);
+	void	Kill(void);
+
+	int32	Get(uint16 uiWho, uint16 uiWorks);
+	int32	GetSquared(uint16 uiWho, uint16 uiWorks);
+};
+
+
+//Two posts at one place of work, whose people know each other.
+struct SWorkmates
+{
+	uint16	uiPost;
+	uint16	uiBefore;
 };
 
 
@@ -81,13 +105,20 @@ protected:
 	bool		IsShortOfStaff(SCityWork* psWork);
 	bool		IsPoliceWork(SCityWork* psWork);
 	bool		IsStallWork(SCityWork* psWork);
-	void		AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, uint8 uiHomeKind);
+	void		AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CArrayTemplate<SWorkmates>* pasWorkmates, uint8 uiHomeKind);
 	void		AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools);
 	void		FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree);
 	void		FillShops(CArrayTemplate<SCityWork>* pasWork);
+	void		ShareOutWork(void);
+	void		MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiWorkers);
+	uint16		AddCellOnce(CArrayTemplate<SInt32Vec2>* pasCells, SInt32Vec2 sCell);
+	uint16		FindSwap(uint16 uiWho, CArrayTemplate<uint16>* pauiWorkers, SWorkWays* psWays, size uiFirst, size uiEvery);
+	void		SwapPosts(uint16 uiWho, uint16 uiOther);
+	void		AddWorkmates(CArrayTemplate<SWorkmates>* pasWorkmates);
 	void		AddVacancies(CArrayTemplate<SCityWork>* pasWork);
 	void		AddCots(void);
 	void		AddPosts(CPeoplePlan* pcPlan);
+	void		MeasureEveryWay(void);
 	void		PutWhereTheyAre(uint16 uiWho);
 	void		PassTime(uint16 uiMinutes);
 	void		Begin(uint16 uiMinute);

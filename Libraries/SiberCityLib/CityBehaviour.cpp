@@ -35,9 +35,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLACE_LISTS				4096	//That what's left lying is shared out among.
 #define WAY_ROUND(FAR)			((FAR) * 5 / 4)	//Straight there, and the ways round and waiting to cross.
 #define WAY_ROUND_INDOORS(FAR)	((FAR) * 5 / 4)	//The ways round there, and the others who are about.
-#define WAY_LONGER_ONE_IN		3				//The way to work is taken to be longer by one part in so many,
+#define WAY_LONGER_ONE_IN		6				//The way to work is taken to be longer by one part in so many,
 #define WAY_SPARE				10				//and so many minutes,
-#define WAY_ALLOWED_MOST		210				//but nobody allows more than this for it.
+#define WAY_ALLOWED_MOST		240				//but nobody allows more than this for it.
 #define FAR_MOST				60000
 #define WAY_WAITING(FAR)		((FAR) * 9 / 8)	//The way itself, and waiting to cross.
 #define WAY_LONGEST				64
@@ -732,17 +732,19 @@ void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::MeasureWay(uint16 uiWho)
 {
-	SInt32Vec2	sHome;
-	SInt32Vec2	sWork;
-	int32		iReckoned;
-	int32		iFar;
+	SPlace	sHome;
+	SPlace	sPost;
+	int32	iReckoned;
+	int32	iMeasured;
 
-	sHome = GetHomeCell(uiWho);
-	sWork = msParts.pcWays->GetStreetCell(GetPost(GetPerson(uiWho)->uiPost)->sPlace);
-	msParts.pcPaths->Measure(sHome);
-	iFar = GetFarByAny(uiWho, sHome, sWork, WAY_WAITING(msParts.pcPaths->GetMeasured(sWork) * PATTERN_SIZE)) * WAY_AS_RECKONED;
-	iReckoned = Greater(GetFarByAny(uiWho, sHome, sWork, WAY_ROUND(GetCellsApart(sHome, sWork) * PATTERN_SIZE)), 1);
-	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iFar / iReckoned, WAY_AS_RECKONED / 2), WAY_LONGEST);
+	sHome = GetCreature(uiWho)->sHome;
+	sPost = GetPost(GetPerson(uiWho)->uiPost)->sPlace;
+	*mauiLonger.Get(uiWho) = WAY_AS_RECKONED;
+	iReckoned = GetDistance(uiWho, sHome, sPost);
+	SetFromHome(uiWho);
+	iMeasured = GetDistance(uiWho, sHome, sPost);
+	mbFromHome = false;
+	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iMeasured * WAY_AS_RECKONED / Greater(iReckoned, 1), WAY_AS_RECKONED / 2), WAY_LONGEST);
 }
 
 
@@ -1122,7 +1124,6 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	uint16			uiDoor;
 	uint16			uiPost;
 	int32			iFar;		//In fine cells.
-	int32			iStreets;
 
 	if (sFrom.Is(sTo))
 	{
@@ -1156,13 +1157,11 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 		else
 		{
 			uiPost = GetPerson(uiWho)->uiPost;
-			iStreets = GetFarByAny(uiWho, sOne, sOther, WAY_ROUND(GetCellsApart(sOne, sOther) * PATTERN_SIZE));
+			iFar += GetFarByAny(uiWho, sOne, sOther, WAY_ROUND(GetCellsApart(sOne, sOther) * PATTERN_SIZE));
 			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
 			{
-				iStreets = iStreets * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;
-				iFar = iFar * Greater(*mauiLonger.Get(uiWho), WAY_AS_RECKONED) / WAY_AS_RECKONED;		//It may be there that they're held up.
+				iFar = iFar * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;
 			}
-			iFar += iStreets;
 		}
 	}
 	iFar = iFar * WALK_UNITS / (mcWalkers.Get(uiWho)->uiPace * TICKS_IN_MINUTE);
@@ -1419,6 +1418,26 @@ uint32 CCityBehaviour::FindWorkOffice(uint16 uiWho)
 		}
 	}
 	return ((muiMinute + uiNearest >= WORK_OFFICE_OPENS) && (muiMinute + uiNearest < WORK_OFFICE_SHUTS)) ? uiBest : ITEM_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsWorkOfficeNear(uint16 uiWho)
+{
+	size	ui;
+
+	for (ui = 0; ui < msParts.pcHomes->NumOffices(); ui++)
+	{
+		if (GetDistance(uiWho, GetCreature(uiWho)->sHome, msParts.pcHomes->GetSpot(msParts.pcHomes->GetOffice(ui))->sPlace) <= WORK_OFFICE_FAR)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
