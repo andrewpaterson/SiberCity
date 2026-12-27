@@ -135,7 +135,7 @@ static void ShowView(CCityView* pcView, CCityGrid* pcGrid, Ptr<CCityArea> pArea)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whoever can be seen is in the middle of the area, on the storey they're on if they're in a room, and wherever anyone else is
-// // is near it.  High up by the city's northern edges they may not be, as the ground in the middle can't be past its edge.
+// // is near it.  High up by the city's northern edges that's past the city, and the view comes back from there.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
@@ -157,7 +157,11 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	int32					iOff;
 	int32					iWrongStorey;
 	int32					iFar;
+	int32					iUnseen;
+	int32					iWrongEdge;
 	bool					bEdge;
+	SInt32Vec2				sOffset;
+	CCityView				cBack;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, TEST_VIEW_WIDTH, TEST_VIEW_WIDTH, BD_Max);
@@ -170,6 +174,8 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	iHidden = 0;
 	iEdge = 0;
 	iOff = 0;
+	iUnseen = 0;
+	iWrongEdge = 0;
 	iWrongStorey = 0;
 	iFar = 0;
 	for (iWho = 0; iWho < (int32)pcPeople->NumWhos(); iWho += iStep)
@@ -179,9 +185,15 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 		if (pcPeople->GetPeopleShown()->GetShown((uint16)iWho, &sPerson))
 		{
 			sPlace = GetMoverPlace(pArea, sPerson.sPlace);
-			bEdge = (pArea->GetMiddle().x == 0) || (pArea->GetMiddle().y == 0);
+			iOff += ((abs(sPlace.x - TEST_VIEW_WIDTH / 2) > 1) || (abs(sPlace.y - TEST_VIEW_WIDTH / 2) > 1)) ? 1 : 0;
+			iUnseen += (pArea->GetDepths()->Get(TEST_VIEW_WIDTH / 2, TEST_VIEW_WIDTH / 2) == 0) ? 1 : 0;
+			sOffset = cView.GetOffset();
+			cBack = cView;
+			cBack.ComeBack();
+			bEdge = (cBack.GetOffset().x != sOffset.x) || (cBack.GetOffset().y != sOffset.y);
 			iEdge += bEdge ? 1 : 0;
-			iOff += (!bEdge && ((abs(sPlace.x - TEST_VIEW_WIDTH / 2) > 1) || (abs(sPlace.y - TEST_VIEW_WIDTH / 2) > 1))) ? 1 : 0;
+			iWrongEdge += (bEdge == cBack.IsMoved()) ? 0 : 1;
+			iWrongEdge += (!bEdge || (cBack.GetMiddle().x == 0) || (cBack.GetMiddle().y == 0)) ? 0 : 1;
 			sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
 			if (pSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)
 			{
@@ -206,11 +218,13 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 			iFar += ((cView.GetMiddle().x == sCell.x) && (cView.GetMiddle().y == sCell.y)) ? 0 : 1;
 		}
 	}
-	gcLogger.Info2("Looked at ", IntToString(iIndoors), " in rooms, ", IntToString(iOutside), " outside and ", IntToString(iHidden), " who can't be seen, with ", IntToString(iEdge), " at the edge", NULL);
+	gcLogger.Info2("Looked at ", IntToString(iIndoors), " in rooms, ", IntToString(iOutside), " outside and ", IntToString(iHidden), " who can't be seen, with ", IntToString(iEdge), " past the edge", NULL);
 	AssertTrue(iIndoors > 0);
 	AssertTrue(iOutside > 0);
-	AssertTrue(iEdge < iIndoors + iOutside);
+	AssertTrue(iEdge > 0);
 	AssertInt(0, iOff);
+	AssertInt(0, iUnseen);
+	AssertInt(0, iWrongEdge);
 	AssertInt(0, iWrongStorey);
 	AssertInt(0, iFar);
 

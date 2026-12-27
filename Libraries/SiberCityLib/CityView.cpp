@@ -36,6 +36,7 @@ void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 {
 	msMiddle = sMiddle;
 	msOffset.Init(0, 0);
+	msPast.Init(0, 0);
 	miLevels = iLevels;
 	miStorey = -1;
 	miLevelsOutside = iLevels;
@@ -48,7 +49,7 @@ void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityView::GetMiddle(void) const { return msMiddle; }
-SInt32Vec2 CCityView::GetOffset(void) const { return msOffset; }
+SInt32Vec2 CCityView::GetOffset(void) const { return SInt32Vec2(msOffset.x + msPast.x, msOffset.y + msPast.y); }
 int32 CCityView::GetLevels(void) const { return miLevels; }
 int32 CCityView::GetStorey(void) const { return miStorey; }
 bool CCityView::IsMoved(void) const { return mbMoved; }
@@ -80,15 +81,28 @@ void CCityView::SetMoved(void) { mbMoved = true; }
 // It's to be drawn there, if it isn't already.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityView::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset)
+void CCityView::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset) { Put(sMiddle, sOffset, SInt32Vec2(0, 0)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::Put(SInt32Vec2 sMiddle, SInt32Vec2 sOffset, SInt32Vec2 sPast)
 {
-	if ((sMiddle.x != msMiddle.x) || (sMiddle.y != msMiddle.y) || (sOffset.x != msOffset.x) || (sOffset.y != msOffset.y))
-	{
-		msMiddle = sMiddle;
-		msOffset = sOffset;
-		mbMoved = true;
-	}
+	mbMoved = mbMoved || (sMiddle.x != msMiddle.x) || (sMiddle.y != msMiddle.y) || (sOffset.x + sPast.x != GetOffset().x) || (sOffset.y + sPast.y != GetOffset().y);
+	msMiddle = sMiddle;
+	msOffset = sOffset;
+	msPast = sPast;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From past the city's edge, if it's there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::ComeBack(void) { MoveTo(msMiddle, msOffset); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -197,7 +211,7 @@ void CCityView::GoToPlace(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, S
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A point in WALK_UNITS is brought to the middle of the area, however high it is.
+// A point in WALK_UNITS is brought to the middle of the area, however high it is and however near the city's edge.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityView::GoToPoint(Ptr<CCityArea> pArea, SInt32Vec3 sPoint)
@@ -205,11 +219,12 @@ void CCityView::GoToPoint(Ptr<CCityArea> pArea, SInt32Vec3 sPoint)
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sMiddle;
 	SInt32Vec2	sOffset;
+	SInt32Vec2	sPast;
 
 	sPlace = GetMoverPlace(pArea, sPoint);
 	sPlace.Init(sPlace.x - (int32)pArea->GetImage()->GetWidth() / 2, sPlace.y - (int32)pArea->GetImage()->GetHeight() / 2);
 	sMiddle = pArea->GetMiddle();  //Where it was drawn, as it may have been moved since.
 	sOffset = pArea->GetOffset();
-	pArea->Move(&sMiddle, &sOffset, sPlace);
-	MoveTo(sMiddle, sOffset);
+	pArea->Move(&sMiddle, &sOffset, sPlace, &sPast);
+	Put(sMiddle, sOffset, sPast);
 }

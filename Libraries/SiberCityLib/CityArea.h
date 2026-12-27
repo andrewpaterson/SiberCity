@@ -76,7 +76,7 @@ public:
 	bool			Load(CObjectReader* pcFile) override;
 
 	bool			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0));
-	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy);
+	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy, SInt32Vec2* psPast = NULL);
 	Ptr<CImage>		GetImage(void) const;
 	SInt32Vec2		GetMiddle(void) const;
 	SInt32Vec2		GetOffset(void) const;

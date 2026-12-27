@@ -369,12 +369,14 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset)
 // A middle and its offset, moved by that many of the image's pixels, to
 // the game cell whose ground is there then.  It's kept in the city.  The
 // ground's height there isn't known before the cell is, so it's looked for
-// a few times; whichever it ends at, the offset is from that one.
+// a few times; whichever it ends at, the offset is from that one.  psPast is
+// given how many pixels past the city's edge it would have gone.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityArea::Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy)
+void CCityArea::Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy, SInt32Vec2* psPast)
 {
 	SInt32Vec2	sPlace;
+	SInt32Vec2	sWanted;
 	SInt32Vec2	sGround;
 	SInt32Vec2	sParts;
 	int32		iHeight;
@@ -392,8 +394,13 @@ void CCityArea::Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy)
 		sParts.Init(Greater(0, Lesser(sParts.x, mpcGrid->GetWidth() * PICTURE_WIDTH - 1)), Greater(0, Lesser(sParts.y, mpcGrid->GetDepth() * PICTURE_WIDTH - 1)));
 		psMiddle->Init(sParts.x / PICTURE_WIDTH, sParts.y / PICTURE_WIDTH);
 	}
+	sWanted = sPlace;
 	sPlace.Init((sParts.x - sParts.y) / 2, (sParts.x + sParts.y) / 4 - CELL_HALF_HEIGHT - iHeight * FINE_HEIGHT);
 	sGround = GetScreenPlace(psMiddle->x, psMiddle->y, mpcGrid->GetGroundHeight(psMiddle->x, psMiddle->y));
 	psOffset->Init(sPlace.x - sGround.x, sPlace.y - sGround.y);
+	if (psPast != NULL)
+	{
+		psPast->Init(sWanted.x - sPlace.x, sWanted.y - sPlace.y);
+	}
 }
 

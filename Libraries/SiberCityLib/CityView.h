@@ -29,11 +29,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //Which part of a city is looked at, and how many of its levels are shown.  Where someone or somewhere indoors is looked at
 //their storey's looked down into, and once they aren't there are as many levels again as there were before.
+//
+//The ground in the middle is always the city's, but for a point that's gone to: one that's high up by the edge is in the middle
+//with what's past the city beneath it, until the view's moved.
 class CCityView
 {
 protected:
 	SInt32Vec2	msMiddle;
-	SInt32Vec2	msOffset;			//Of the area's middle from that cell's, in the area's pixels.
+	SInt32Vec2	msOffset;			//Of the area's middle from that cell's, in the area's pixels,
+	SInt32Vec2	msPast;				//and how much further it is for somewhere high up by the city's edge, or 0.
 	int32		miLevels;
 	int32		miStorey;			//The one that's shown for someone or somewhere indoors, or -1.
 	int32		miLevelsOutside;	//How many are shown once it isn't.
@@ -52,12 +56,16 @@ public:
 	void		GoToPoint(Ptr<CCityArea> pArea, SInt32Vec3 sPoint);
 	void		SetMoved(void);
 	void		SetDrawn(CCityGrid* pcGrid);
+	void		ComeBack(void);
 
 	SInt32Vec2	GetMiddle(void) const;
 	SInt32Vec2	GetOffset(void) const;
 	int32		GetLevels(void) const;
 	int32		GetStorey(void) const;
 	bool		IsMoved(void) const;
+
+protected:
+	void		Put(SInt32Vec2 sMiddle, SInt32Vec2 sOffset, SInt32Vec2 sPast);
 };
 
 

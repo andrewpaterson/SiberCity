@@ -524,6 +524,7 @@ void CCityWindow::MakeCity(void)
 	Choose(BEHAVIOUR_NONE);
 	SetFollowed(BEHAVIOUR_NONE);
 	mcView.ShowStorey(-1);
+	mcView.ComeBack();
 	ShowArea();
 }
 
