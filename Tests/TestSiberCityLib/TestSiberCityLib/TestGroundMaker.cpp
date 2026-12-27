@@ -89,6 +89,8 @@ void TestGroundOfCity(uint32 uiSeed)
 	STestGround			sGround;
 	CGroundMaker		cGround;
 	SLayoutCell*		psCell;
+	SLayoutLot*			psYard;
+	SLayoutLot*			psNext;
 	SStreetFeatures		sFeatures;
 	size				ui;
 	int32				aiSlopes[SLOPES];
@@ -100,9 +102,12 @@ void TestGroundOfCity(uint32 uiSeed)
 	int32				iHoles;
 	int32				iFoundations;
 	int32				iDrop;
+	int32				iSteps;
+	int32				iBeside;
 	int32				i;
 	int32				x;
 	int32				y;
+	bool				bLevel;
 
 	PlanTestCity(&sGround.cLayout, uiSeed);
 	InitTestGround(&sGround);
@@ -179,6 +184,36 @@ void TestGroundOfCity(uint32 uiSeed)
 		}
 	}
 	AssertInt(0, iHoles);
+
+	//A yard with no road is at the height of one with a road that it shares a side with.
+	iSteps = 0;
+	for (ui = 0; ui < sGround.cLayout.GetLots()->NumElements(); ui++)
+	{
+		psYard = sGround.cLayout.GetLots()->Get(ui);
+		iBeside = 0;
+		bLevel = false;
+		for (i = 0; (psYard->eFrontRoad == CG_Max) && (i < 2 * (psYard->cRect.GetWidth() + psYard->cRect.GetHeight())); i++)
+		{
+			if (i < 2 * psYard->cRect.GetWidth())
+			{
+				x = psYard->cRect.GetLeft() + i / 2;
+				y = ((i & 1) == 0) ? psYard->cRect.GetTop() - 1 : psYard->cRect.GetBottom();
+			}
+			else
+			{
+				x = ((i & 1) == 0) ? psYard->cRect.GetLeft() - 1 : psYard->cRect.GetRight();
+				y = psYard->cRect.GetTop() + (i - 2 * psYard->cRect.GetWidth()) / 2;
+			}
+			psNext = sGround.cLayout.GetLotAt(x, y);
+			if ((psNext != NULL) && (psNext->eUse == LU_Yard) && (psNext->eFrontRoad != CG_Max))
+			{
+				iBeside++;
+				bLevel = bLevel || (cGround.GetLotHeight(ui) == cGround.GetLotHeight(sGround.cLayout.GetCell(x, y)->uiLot));
+			}
+		}
+		iSteps += ((iBeside > 0) && !bLevel) ? 1 : 0;
+	}
+	AssertInt(0, iSteps);
 
 	cGround.Kill();
 	KillTestGround(&sGround);

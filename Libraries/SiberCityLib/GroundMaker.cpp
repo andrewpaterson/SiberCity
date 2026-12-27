@@ -639,12 +639,20 @@ void CGroundMaker::LevelYard(size uiLot)
 	SLayoutLot*	psNext;
 	int32		x;
 	int32		y;
+	bool		bBesideX;
+	bool		bBesideY;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
 	for (y = psLot->cRect.GetTop() - 1; y <= psLot->cRect.GetBottom(); y++)
 	{
 		for (x = psLot->cRect.GetLeft() - 1; x <= psLot->cRect.GetRight(); x++)
 		{
+			bBesideX = (x < psLot->cRect.GetLeft()) || (x >= psLot->cRect.GetRight());
+			bBesideY = (y < psLot->cRect.GetTop()) || (y >= psLot->cRect.GetBottom());
+			if (bBesideX == bBesideY)
+			{
+				continue;	//In the yard, or only touching a corner of it.
+			}
 			psNext = mpcLayout->GetLotAt(x, y);
 			if ((psNext != NULL) && (psNext->eUse == LU_Yard) && (psNext->eFrontRoad != CG_Max))
 			{
