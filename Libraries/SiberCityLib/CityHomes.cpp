@@ -1095,7 +1095,7 @@ uint16 CCityHomes::GetAreaOf(uint16 uiHome) { return *mauiHomeAreas.Get(uiHome);
 
 //////////////////////////////////////////////////////////////////////////
 //
-// That of the room a place is in: what's shared if the room's nobody's.  BEHAVIOUR_NONE in the street.
+// That of the room a place is in: what's shared if the room's nobody's, or is one of beds.  BEHAVIOUR_NONE in the street.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityHomes::GetAreaAt(SPlace sPlace)
@@ -1113,7 +1113,11 @@ uint16 CCityHomes::GetAreaAt(SPlace sPlace)
 		return BEHAVIOUR_NONE;
 	}
 	psRoom = mpcCity->mcRooms.GetRoom(uiRoom);
-	return (psRoom->uiHome != CITY_NONE) ? GetAreaOf(psRoom->uiHome) : *mauiSharedAreas.Get(psRoom->uiLot);
+	if ((psRoom->uiHome != CITY_NONE) && !IsSleepersKind(mpcCity->mcRooms.GetHome(psRoom->uiHome)->uiKind))
+	{
+		return GetAreaOf(psRoom->uiHome);
+	}
+	return *mauiSharedAreas.Get(psRoom->uiLot);
 }
 
 

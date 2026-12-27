@@ -65,6 +65,7 @@ static void TestCityHomesSpots(CCityHomes* pcHomes, CIndoorWays* pcWays)
 	int32		iNoFood;
 	int32		iNoFloor;
 	int32		iNoShops;
+	int32		iNoArea;	//Spots that are said to be in another's.
 
 	iWrongRoom = 0;
 	iTooFar = 0;
@@ -74,6 +75,7 @@ static void TestCityHomesSpots(CCityHomes* pcHomes, CIndoorWays* pcWays)
 	iNoFood = 0;
 	iNoFloor = 0;
 	iNoShops = 0;
+	iNoArea = 0;
 	AssertTrue(pcHomes->NumDwellings() > 300);
 	for (ui = 0; ui < pcHomes->NumDwellings(); ui++)
 	{
@@ -84,6 +86,7 @@ static void TestCityHomesSpots(CCityHomes* pcHomes, CIndoorWays* pcWays)
 			psSpot = pcHomes->GetSpot(uiSpot);
 			iBeds += (psSpot->uiTask == PTA_GoToBed) ? 1 : 0;
 			iWrongRoom += (pcWays->GetRoomAt(psSpot->sPlace) != psSpot->uiRoom) ? 1 : 0;
+			iNoArea += (pcHomes->GetAreaAt(psSpot->sPlace) != (IsSleepersKind(psArea->uiKind) ? psArea->uiShared : ui)) ? 1 : 0;
 			sFine = GetPlaceFine(psSpot->sPlace);
 			iFar = abs(sFine.x * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.x) + abs(sFine.y * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.y);
 			iTooFar += (iFar > 11 * WALK_UNITS) ? 1 : 0;
@@ -106,6 +109,7 @@ static void TestCityHomesSpots(CCityHomes* pcHomes, CIndoorWays* pcWays)
 	AssertInt(0, iTooFewBeds);
 	AssertInt(0, iNoFloor);
 	AssertInt(0, iNoShops);
+	AssertInt(0, iNoArea);
 	AssertTrue(iNoToilet * 50 < (int32)pcHomes->NumDwellings());
 	AssertTrue(iNoWash * 50 < (int32)pcHomes->NumDwellings());
 	AssertTrue(iNoFood * 50 < (int32)pcHomes->NumDwellings());
