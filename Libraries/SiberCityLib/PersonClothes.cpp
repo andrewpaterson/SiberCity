@@ -218,7 +218,6 @@ void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SP
 	uint32		uiItem;
 	uint8		uiTop;
 	uint8		uiCloth;
-	bool		bOne;
 
 	for (uiItem = pcItems->GetFirstHeld(uiWorn); uiItem != ITEM_NONE; uiItem = pcItems->GetFirstHeld(uiWorn))
 	{
@@ -247,8 +246,7 @@ void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SP
 	}
 	PutOn(pcItems, uiItem, uiWorn, psWear);
 	uiTop = psWear->auiStyles[PS_Top];
-	bOne = (uiTop >= WT_Coat) || (uiTop == WT_SuitJacket) || (uiTop == WT_TightSuit) || (uiTop == WT_GangJacket);
-	uiCloth = bOne ? psWear->auiCloths[PS_Top] : (uint8)PERSON_CLOTHS;
+	uiCloth = IsOneCloth(uiTop) ? psWear->auiCloths[PS_Top] : (uint8)PERSON_CLOTHS;
 	uiItem = PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Middle, uiTop, uiCloth, uiChance >> 3);
 	if (uiItem != ITEM_NONE)
 	{
@@ -259,13 +257,11 @@ void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SP
 		DressPerson(psWear, uiPerson, eAge, (EPersonDress)uiDress);
 		return;
 	}
-	psWear->auiCloths[PS_Middle] = bOne ? uiCloth : psWear->auiCloths[PS_Middle];
 	uiItem = PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Legs, uiTop, PERSON_CLOTHS, uiChance >> 5);
 	if (uiItem != ITEM_NONE)
 	{
 		PutOn(pcItems, uiItem, uiWorn, psWear);
 	}
-	psWear->auiCloths[PS_Legs] = psWear->auiCloths[PS_Middle];
 
 	psWear->auiStyles[PS_Head] = psWear->uiOwnHair;
 	uiItem = ((uiChance >> 7) % 100 < HAT_PERCENT) ? PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Head, uiTop, PERSON_CLOTHS, uiChance >> 9) : ITEM_NONE;
@@ -273,10 +269,7 @@ void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SP
 	{
 		PutOn(pcItems, uiItem, uiWorn, psWear);
 	}
-	if ((psWear->auiStyles[PS_Head] == WH_Hood) || (psWear->auiStyles[PS_Head] == WH_SchoolCap))
-	{
-		psWear->auiCloths[PS_Head] = psWear->auiCloths[PS_Top];
-	}
+	MatchCloths(psWear);
 	psWear->auiStyles[PS_Pack] = PERSON_NO_PACK;
 	uiItem = ((uiChance >> 11) % 100 < PACK_PERCENT) ? PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Pack, uiTop, PERSON_CLOTHS, uiChance >> 13) : ITEM_NONE;
 	if (uiItem != ITEM_NONE)

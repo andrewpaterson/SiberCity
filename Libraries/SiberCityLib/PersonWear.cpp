@@ -233,6 +233,38 @@ static bool IsOutfitFor(const SOutfit* psOutfit, EPersonDress eDress, EPersonAge
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What goes down over the hips, or is a suit: it's all one with what's under it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsOneCloth(uint8 uiTop)
+{
+	return (uiTop >= WT_Coat) || (uiTop == WT_SuitJacket) || (uiTop == WT_TightSuit) || (uiTop == WT_GangJacket);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's of the same cloth as something else that's worn has that.
+//
+//////////////////////////////////////////////////////////////////////////
+void MatchCloths(SPersonWear* psWear)
+{
+	uint8	uiTop;
+	uint8	uiHead;
+
+	uiTop = psWear->auiStyles[PS_Top];
+	uiHead = psWear->auiStyles[PS_Head];
+	psWear->auiCloths[PS_Middle] = psWear->auiCloths[IsOneCloth(uiTop) ? PS_Top : PS_Middle];
+	psWear->auiCloths[PS_Legs] = psWear->auiCloths[PS_Middle];
+	if ((uiHead == WH_Hood) || (uiHead == WH_SchoolCap) || (uiTop == WT_Armour))
+	{
+		psWear->auiCloths[PS_Head] = psWear->auiCloths[PS_Top];
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What someone would put on for something, always the same.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -275,15 +307,7 @@ void DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonD
 	psWear->auiCloths[PS_Middle] = gauiTrouserCloths[NextWear(&uiState) % sizeof(gauiTrouserCloths)];
 	psWear->auiCloths[PS_Head] = (uint8)(NextWear(&uiState) % PERSON_CLOTHS);
 	psWear->auiCloths[PS_Pack] = (uint8)(NextWear(&uiState) % PERSON_CLOTHS);
-	if ((psPicked->uiTop >= WT_Coat) || (psPicked->uiTop == WT_SuitJacket) || (psPicked->uiTop == WT_TightSuit) || (psPicked->uiTop == WT_GangJacket))
-	{
-		psWear->auiCloths[PS_Middle] = psWear->auiCloths[PS_Top];		//All one.
-	}
-	if ((psWear->auiStyles[PS_Head] == WH_Hood) || (psWear->auiStyles[PS_Head] == WH_SchoolCap) || (psPicked->uiTop == WT_Armour))
-	{
-		psWear->auiCloths[PS_Head] = psWear->auiCloths[PS_Top];
-	}
-	psWear->auiCloths[PS_Legs] = psWear->auiCloths[PS_Middle];
+	MatchCloths(psWear);
 }
 
 

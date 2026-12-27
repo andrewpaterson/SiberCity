@@ -59,6 +59,8 @@ enum EPersonAge
 
 
 void	MakePersonWear(SPersonWear* psDest, uint32 uiPerson, EPersonAge eAge, bool bWoman);
+bool	IsOneCloth(uint8 uiTop);
+void	MatchCloths(SPersonWear* psWear);
 void	DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonDress eDress);
 bool	IsWornFor(EPersonDress eDress, EPersonAge eAge, uint8 uiBuild, uint8 uiTop, EPersonSlot eSlot, uint8 uiStyle);
 bool	IsWearRight(const SPersonWear* psWear);
