@@ -245,6 +245,7 @@ protected:
 	int32			FitWidth(const SPlanStrip* psStrip, int32 iFrom, int32 iWide, int32 iNarrowest);
 	bool			LeaveNarrow(SPlanStrip* psStrip, int32 iFrom);
 	void			CutStrip(SPlanStrip* psStrip);
+	bool			HasRoom(ERoomKind eKind);
 	void			CutFlats(SPlanStrip* psStrip);
 	void			CutHouse(SPlanStrip* psStrip);
 	void			CutBeds(SPlanStrip* psStrip);

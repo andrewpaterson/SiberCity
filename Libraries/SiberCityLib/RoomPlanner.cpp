@@ -432,7 +432,7 @@ void CRoomPlanner::PlanStorey(void)
 	}
 	for (iStores = 0; !IsHouse() && !IsOffices() && !IsShops() && (iStores < 2) && FindStrip(&sStrip, 1, GetReach(), false) && (sStrip.iCells >= 2); iStores++)
 	{
-		eStore = ((miStorey == 0) && (iStores == 0)) ? RK_Bins : (((miStorey == 0) && (iStores == 1)) ? RK_Boiler : RK_Store);
+		eStore = ((miStorey == 0) && !HasRoom(RK_Bins)) ? RK_Bins : (((miStorey == 0) && !HasRoom(RK_Boiler)) ? RK_Boiler : RK_Store);
 		FillRoom(&sStrip, 0, Lesser(sStrip.iLength, 4), 0, STRIP_LEAST, AddRoom(eStore, CITY_NONE));
 	}
 	KeepTogether();
@@ -1348,6 +1348,26 @@ EHomeKind CRoomPlanner::PickFlat(int32 iWide, int32 iDeep, int32* piWide)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the storey has one of the kind so far.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::HasRoom(ERoomKind eKind)
+{
+	size	ui;
+
+	for (ui = 0; ui < masRooms.NumElements(); ui++)
+	{
+		if (masRooms.Get(ui)->uiKind == eKind)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One flat after another, or a single one round the back of the stair.  The
 // ground storey has the bins, the boiler and the caretaker first.
 //
@@ -1364,7 +1384,7 @@ void CRoomPlanner::CutFlats(SPlanStrip* psStrip)
 		return;
 	}
 	iFrom = 0;
-	if ((miStorey == 0) && (masRooms.IsEmpty() || (masRooms.Get(0)->uiKind != RK_Bins)) && (psStrip->iLength >= 10))
+	if ((miStorey == 0) && !HasRoom(RK_Bins) && (psStrip->iLength >= 10))
 	{
 		FillRoom(psStrip, 0, 2, 0, PLAN_SIDE, AddRoom(RK_Bins, CITY_NONE));
 		FillRoom(psStrip, 2, 4, 0, PLAN_SIDE, AddRoom(RK_Boiler, CITY_NONE));
@@ -1474,25 +1494,13 @@ void CRoomPlanner::CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeK
 void CRoomPlanner::CutBeds(SPlanStrip* psStrip)
 {
 	ERoomKind	eKind;
-	bool		bWashroom;
-	bool		bCommon;
-	size		ui;
 	int32		iFrom;
 	int32		iWide;
 
-	bWashroom = false;
-	bCommon = false;
-	for (ui = 0; ui < masRooms.NumElements(); ui++)
-	{
-		bWashroom = bWashroom || (masRooms.Get(ui)->uiKind == RK_Washroom);
-		bCommon = bCommon || (masRooms.Get(ui)->uiKind == RK_Common);
-	}
 	for (iFrom = 0; iFrom < psStrip->iLength; iFrom += iWide)
 	{
 		iWide = FitWidth(psStrip, iFrom, mcRandom.Next(3, 4), FLAT_NARROWEST);
-		eKind = !bWashroom ? RK_Washroom : (!bCommon ? RK_Common : ((mePlan == SP_Pods) ? RK_Pods : RK_Bunks));
-		bCommon = bCommon || (eKind == RK_Common);
-		bWashroom = true;
+		eKind = !HasRoom(RK_Washroom) ? RK_Washroom : (!HasRoom(RK_Common) ? RK_Common : ((mePlan == SP_Pods) ? RK_Pods : RK_Bunks));
 		FillRoom(psStrip, iFrom, iFrom + iWide, 0, PLAN_SIDE, AddRoom(eKind, ((eKind == RK_Pods) || (eKind == RK_Bunks)) ? AddHome((eKind == RK_Pods) ? HK_Pods : HK_Dormitory, 0) : CITY_NONE));
 	}
 }
