@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPlaces.h"
 #include "CitySights.h"
 #include "IndoorWays.h"
+#include "TableRows.h"
 
 
 #define SIGHT_BLOCK			16		//Game cells: how far those in the street may be from each other to be together.
@@ -32,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 struct SSightKind
 {
+	uint16		uiTask;		//That those who are part of it are doing, or BEHAVIOUR_NONE for those who only wait.
 	const char*	szName;
 	const char*	szComing;	//Before it happens, and
 	int32		iComing;	//what it's worth then: about as much as a gathering, as it may be long in coming.
@@ -40,28 +42,32 @@ struct SSightKind
 };
 
 
-static const SSightKind		gasSightKinds[SG_Max] =
+//By ECitySight.
+static const SSightKind		gasSightKinds[] =
 {
-	{"a fight",						"someone going to pick a fight",	130,	1000,	0},
-	{"an arrest",					"the police after someone",			140,	900,	0},
-	{"a theft",						"someone out to steal",				100,	800,	0},
-	{"someone being taken in",		"someone being taken in",			120,	0,		0},
-	{"dancing",						NULL,	0,		20,	10},
-	{"singing",						NULL,	0,		20,	10},
-	{"playing cards",				NULL,	0,		20,	8},
-	{"playing the machines",		NULL,	0,		15,	7},
-	{"drinking",					NULL,	0,		10,	7},
-	{"hanging about",				NULL,	0,		15,	6},
-	{"at prayer",					NULL,	0,		10,	6},
-	{"eating out",					NULL,	0,		5,	5},
-	{"shopping",					NULL,	0,		0,	5},
-	{"looking for work",			NULL,	0,		5,	4},
-	{"waiting for a bus",			NULL,	0,		5,	4},
-	{"waiting for a train",			NULL,	0,		0,	2},	//There's often a roof in the way of a platform.
-	{"in hospital",					NULL,	0,		5,	3},
-	{"at work",						NULL,	0,		0,	2},
-	{"at school",					NULL,	0,		0,	2},
+	{PTA_Fight,			"a fight",						"someone going to pick a fight",		130,	1000,	0},
+	{PTA_Arrest,		"an arrest",					"the police after someone",				140,	900,	0},
+	{PTA_Steal,			"a theft",						"someone out to steal",					100,	800,	0},
+	{PTA_BeHeld,		"someone being taken in",		"someone being taken in",				120,	0,		0},
+	{PTA_Dance,			"dancing",						NULL,									0,		20,		10},
+	{PTA_Sing,			"singing",						NULL,									0,		20,		10},
+	{PTA_PlayCards,		"playing cards",				NULL,									0,		20,		8},
+	{PTA_PlayMachine,	"playing the machines",			NULL,									0,		15,		7},
+	{PTA_Drink,			"drinking",						NULL,									0,		10,		7},
+	{PTA_HangAbout,		"hanging about",				NULL,									0,		15,		6},
+	{PTA_Pray,			"at prayer",					NULL,									0,		10,		6},
+	{PTA_EatOut,		"eating out",					NULL,									0,		5,		5},
+	{PTA_Shop,			"shopping",						NULL,									0,		0,		5},
+	{PTA_FindWork,		"looking for work",				NULL,									0,		5,		4},
+	{BEHAVIOUR_NONE,	"waiting for a bus",			NULL,									0,		5,		4},
+	{BEHAVIOUR_NONE,	"waiting for a train",			NULL,									0,		0,		2},	//There's often a roof in the way of a platform.
+	{PTA_LieInWard,		"in hospital",					NULL,									0,		5,		3},
+	{PTA_Work,			"at work",						NULL,									0,		0,		2},
+	{PTA_Study,			"at school",					NULL,									0,		0,		2},
 };
+
+
+static_assert(NUM_ROWS(gasSightKinds) == SG_Max, "Each of ECitySight has a row.");
 
 
 //Those doing one thing in one place.
@@ -82,28 +88,13 @@ struct SSightCount
 //////////////////////////////////////////////////////////////////////////
 static ECitySight GetSightOf(uint16 uiTask)
 {
-	switch (uiTask)
+	int32	i;
+
+	uiTask = IsArrestTask(uiTask) ? (uint16)PTA_Arrest : uiTask;
+	for (i = 0; (i < SG_Max) && ((uiTask == BEHAVIOUR_NONE) || (gasSightKinds[i].uiTask != uiTask)); i++)
 	{
-	case PTA_Fight:			return SG_Fight;
-	case PTA_Arrest:
-	case PTA_ArrestIdly:	return SG_Arrest;
-	case PTA_Steal:			return SG_Theft;
-	case PTA_BeHeld:		return SG_Held;
-	case PTA_Dance:			return SG_Dancing;
-	case PTA_Sing:			return SG_Singing;
-	case PTA_PlayCards:		return SG_Cards;
-	case PTA_PlayMachine:	return SG_Games;
-	case PTA_Drink:			return SG_Drinking;
-	case PTA_HangAbout:		return SG_HangingAbout;
-	case PTA_Pray:			return SG_Prayers;
-	case PTA_EatOut:		return SG_EatingOut;
-	case PTA_Shop:			return SG_Shopping;
-	case PTA_FindWork:		return SG_Queue;
-	case PTA_LieInWard:		return SG_Ward;
-	case PTA_Work:			return SG_Working;
-	case PTA_Study:			return SG_School;
-	default:				return SG_Max;
 	}
+	return (ECitySight)i;
 }
 
 
@@ -217,7 +208,7 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 	asCounts.Zero();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		eKind = pcPeople->GetSteps()->IsFree(uiWho) ? SG_Max : GetSightOf(pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask);
+		eKind = GetSightOf(pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask);
 		if (eKind < SG_Gathering)
 		{
 			AddTrouble(pcPeople, uiWho, eKind, pasDest);
@@ -226,7 +217,7 @@ void FindCitySights(CCityBehaviour* pcPeople, CArrayTemplate<SCitySight>* pasDes
 		sPlace = GetSightPlace(pcPeople, uiWho);
 		if (pcWalkers->IsWalking(uiWho))
 		{
-			eKind = (pcWalkers->Get(uiWho)->uiLeg != WK_AtStop) ? SG_Max : (pcWalkers->IsAboard(uiWho) ? SG_Platform : SG_BusQueue);
+			eKind = !pcWalkers->IsAtStop(uiWho) ? SG_Max : (pcWalkers->IsAtPlatform(uiWho) ? SG_Platform : SG_BusQueue);
 		}
 		if ((eKind == SG_Max) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
 		{
@@ -291,8 +282,7 @@ void CCitySights::Kill(void) { masSeen.Kill(); }
 //////////////////////////////////////////////////////////////////////////
 void CCitySights::Forget(void)
 {
-	masSeen.Kill();
-	masSeen.Init();
+	masSeen.ReInit();
 }
 
 
