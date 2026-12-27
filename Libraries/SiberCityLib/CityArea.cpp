@@ -119,6 +119,9 @@ Ptr<CImage> CCityArea::GetImage(void) const { return mpImage; }
 SInt32Vec2 CCityArea::GetMiddle(void) const { return msMiddle; }
 SInt32Vec2 CCityArea::GetOffset(void) const { return msOffset; }
 int32 CCityArea::GetLevels(void) const { return miLevels; }
+int32 CCityArea::GetWidth(void) { return mcDepths.GetWidth(); }
+int32 CCityArea::GetHeight(void) { return mcDepths.GetHeight(); }
+int32 CCityArea::GetReach(void) { return mcDepths.GetWidth() / CELL_HALF_WIDTH + mcDepths.GetHeight() / CELL_HALF_HEIGHT; }	//Game cells: nothing further from its middle than this, either way, is on it.
 size CCityArea::NumSprites(void) { return mpSprites->NumSprites(); }
 CAreaDepths* CCityArea::GetDepths(void) { return &mcDepths; }
 CAreaGlow* CCityArea::GetGlow(void) { return &mcGlow; }

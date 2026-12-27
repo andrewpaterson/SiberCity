@@ -162,7 +162,7 @@ bool CAreaMovers::IsNear(Ptr<CCityArea> pArea, SInt32Vec3 sPlace)
 	int32		iFar;
 
 	sMiddle = pArea->GetMiddle();
-	iFar = (pArea->GetDepths()->GetWidth() / CELL_HALF_WIDTH + pArea->GetDepths()->GetHeight() / CELL_HALF_HEIGHT) * PATTERN_SIZE * WALK_UNITS;
+	iFar = pArea->GetReach() * PATTERN_SIZE * WALK_UNITS;
 	return (abs(sPlace.x - sMiddle.x * PATTERN_SIZE * WALK_UNITS) <= iFar) && (abs(sPlace.y - sMiddle.y * PATTERN_SIZE * WALK_UNITS) <= iFar);
 }
 
@@ -177,8 +177,8 @@ bool CAreaMovers::IsPersonOn(Ptr<CCityArea> pArea, SInt32Vec3 sPlace)
 	SInt32Vec2	sFeet;
 
 	sFeet = GetMoverPlace(pArea, sPlace);
-	return (sFeet.x > PERSON_FEET_X - PERSON_PICTURE_WIDTH) && (sFeet.x < pArea->GetDepths()->GetWidth() + PERSON_FEET_X) &&
-		(sFeet.y > PERSON_FEET_Y - PERSON_PICTURE_HEIGHT) && (sFeet.y < pArea->GetDepths()->GetHeight() + PERSON_FEET_Y);
+	return (sFeet.x > PERSON_FEET_X - PERSON_PICTURE_WIDTH) && (sFeet.x < pArea->GetWidth() + PERSON_FEET_X) &&
+		(sFeet.y > PERSON_FEET_Y - PERSON_PICTURE_HEIGHT) && (sFeet.y < pArea->GetHeight() + PERSON_FEET_Y);
 }
 
 
@@ -208,8 +208,8 @@ void CAreaMovers::AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover, uint16 uiW
 	size	uiPlace;
 
 	psMover->uiWho = uiWho;
-	if ((psMover->sCorner.x + psMover->pcPicture->GetWidth() > 0) && (psMover->sCorner.x < pArea->GetDepths()->GetWidth()) &&
-		(psMover->sCorner.y + psMover->pcPicture->GetHeight() > 0) && (psMover->sCorner.y < pArea->GetDepths()->GetHeight()))
+	if ((psMover->sCorner.x + psMover->pcPicture->GetWidth() > 0) && (psMover->sCorner.x < pArea->GetWidth()) &&
+		(psMover->sCorner.y + psMover->pcPicture->GetHeight() > 0) && (psMover->sCorner.y < pArea->GetHeight()))
 	{
 		for (uiPlace = masSeen.NumElements(); (uiPlace > 0) && (masSeen.Get(uiPlace - 1)->iDepth > psMover->iDepth); uiPlace--)
 		{
@@ -240,6 +240,25 @@ void CAreaMovers::AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SIn
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A picture of a vehicle, or of some of a train, whose middle on the road is at a place.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace)
+{
+	SAreaMover	sMover;
+	SInt32Vec2	sMiddle;
+
+	sMiddle = GetMoverPlace(pArea, sPlace);
+	sMover.pcPicture = &psPicture->cColours;
+	sMover.pcDepths = &psPicture->cDepths;
+	sMover.sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);
+	sMover.iDepth = sPlace.x + sPlace.y;
+	AddMover(pArea, &sMover);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Everyone who can be seen in the area: out of doors, and in the rooms of the storeys it shows.  And what lies
 // about there.
 //
@@ -254,7 +273,7 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 	size			ui;
 
 	pcPeople = pcSimulation->GetBehaviour();
-	pcPeople->SetShown(pArea->GetMiddle(), pArea->GetDepths()->GetWidth() / CELL_HALF_WIDTH + pArea->GetDepths()->GetHeight() / CELL_HALF_HEIGHT);
+	pcPeople->SetShown(pArea->GetMiddle(), pArea->GetReach());
 	mcPeople.Restart();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
@@ -287,26 +306,17 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, int32 iTick)
 {
-	SAreaMover			sMover;
-	SCityVehicle*		psVehicle;
-	SVehiclePicture*	psPicture;
-	SInt32Vec2			sMiddle;
-	uint8				uiColour;
-	size				ui;
+	SCityVehicle*	psVehicle;
+	uint8			uiColour;
+	size			ui;
 
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
 		if ((psVehicle->uiLane != CITY_NONE) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace))
 		{
-			sMiddle = GetMoverPlace(pArea, psVehicle->sPlace);
 			uiColour = HasBeacons(psVehicle->uiKind) ? GetBeaconColour(psVehicle->uiColour, iTick + (int32)ui * 7) : psVehicle->uiColour;
-			psPicture = mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading);
-			sMover.pcPicture = &psPicture->cColours;
-			sMover.pcDepths = &psPicture->cDepths;
-			sMover.sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);
-			sMover.iDepth = psVehicle->sPlace.x + psVehicle->sPlace.y;
-			AddMover(pArea, &sMover);
+			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading), psVehicle->sPlace);
 		}
 	}
 }
@@ -319,14 +329,11 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, in
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway)
 {
-	SAreaMover			sMover;
-	SVehiclePicture*	psPicture;
-	SInt32Vec3			sPlace;
-	SInt32Vec2			sMiddle;
-	uint8				uiKind;
-	uint8				uiHeading;
-	size				ui;
-	int32				iPart;
+	SInt32Vec3	sPlace;
+	uint8		uiKind;
+	uint8		uiHeading;
+	size		ui;
+	int32		iPart;
 
 	for (ui = 0; ui < pcRailway->NumTrains(); ui++)
 	{
@@ -334,13 +341,7 @@ void CAreaMovers::FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway)
 		{
 			if (pcRailway->GetPart(ui, iPart, &sPlace, &uiKind, &uiHeading) && IsNear(pArea, sPlace) && IsBelowTop(pArea, sPlace))
 			{
-				sMiddle = GetMoverPlace(pArea, sPlace);
-				psPicture = mcVehicles.Get(uiKind, 0, uiHeading);
-				sMover.pcPicture = &psPicture->cColours;
-				sMover.pcDepths = &psPicture->cDepths;
-				sMover.sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);
-				sMover.iDepth = sPlace.x + sPlace.y;
-				AddMover(pArea, &sMover);
+				AddVehicle(pArea, mcVehicles.Get(uiKind, 0, uiHeading), sPlace);
 			}
 		}
 	}
@@ -452,7 +453,7 @@ bool CAreaMovers::IsSeenAt(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2
 
 	x = sPoint.x - psMover->sCorner.x;
 	y = sPoint.y - psMover->sCorner.y;
-	return (sPoint.x >= 0) && (sPoint.y >= 0) && (sPoint.x < pArea->GetDepths()->GetWidth()) && (sPoint.y < pArea->GetDepths()->GetHeight()) &&
+	return (sPoint.x >= 0) && (sPoint.y >= 0) && (sPoint.x < pArea->GetWidth()) && (sPoint.y < pArea->GetHeight()) &&
 		(psMover->pcPicture->Get(x, y) != COLOUR_CLEAR) && (pArea->GetDepths()->Get(sPoint.x, sPoint.y) <= GetDepthAt(psMover, x, y));
 }
 
@@ -617,7 +618,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 			{
 				iX = psMover->sCorner.x + x;
 				sPixel = psMover->pcPicture->Get(x, y);
-				if ((sPixel == COLOUR_CLEAR) || (iX < 0) || (iY < 0) || (iX >= pArea->GetDepths()->GetWidth()) || (iY >= pArea->GetDepths()->GetHeight()))
+				if ((sPixel == COLOUR_CLEAR) || (iX < 0) || (iY < 0) || (iX >= pArea->GetWidth()) || (iY >= pArea->GetHeight()))
 				{
 					continue;
 				}

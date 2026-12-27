@@ -81,6 +81,9 @@ public:
 	SInt32Vec2		GetMiddle(void) const;
 	SInt32Vec2		GetOffset(void) const;
 	int32			GetLevels(void) const;
+	int32			GetWidth(void);
+	int32			GetHeight(void);
+	int32			GetReach(void);
 	size			NumSprites(void);
 	CAreaDepths*	GetDepths(void);
 	CAreaGlow*		GetGlow(void);
