@@ -38,6 +38,7 @@ struct SPaint
 SPaint	Rgb(int32 r, int32 g, int32 b);
 SPaint	Open(void);
 SPaint	Times(const SPaint& sPaint, float64 f);						//Lighter or darker.
+SPaint	Else(const SPaint& sPaint, const SPaint& sElse);			//The second where the first is open.
 SPaint	Blend(const SPaint& sFrom, const SPaint& sTo, float64 f);	//f of the way from one to the other.
 
 
@@ -78,11 +79,12 @@ public:
 			CPaint(const SPaint& sColour);
 			CPaint(const CPaint& cPaint);
 			template<class F>
-			CPaint(const F& tFunction);
+			CPaint(F tFunction);
 			~CPaint();
 	CPaint&	operator = (const CPaint& cPaint);
 
 	SPaint	Get(const SFloat64Vec3& p, const SFloat64Vec3& n) const;
+	bool	IsSet(void) const;		//Whether it's anything but open everywhere.
 
 protected:
 	void	Hold(CPaintFunction* pcFunction);
@@ -95,11 +97,26 @@ protected:
 //
 //////////////////////////////////////////////////////////////////////////
 template<class F>
-CPaint::CPaint(const F& tFunction)
+CPaint::CPaint(F tFunction)
 {
 	msColour = Open();
 	Hold(new(malloc(sizeof(CPaintFunctionOf<F>))) CPaintFunctionOf<F>(tFunction));
 }
+
+
+//What's on a flat face by how far along it and up it: a lambda taking (float64 u, float64 v), or one colour.
+class CTexture
+{
+protected:
+	CPaint	mcPaint;
+
+public:
+			CTexture(const SPaint& sColour) : mcPaint(sColour) {}
+			template<class F>
+			CTexture(F tFunction) : mcPaint([tFunction](const SFloat64Vec3& p, const SFloat64Vec3& n) { return tFunction(p.x, p.y); }) {}
+
+	SPaint	Get(float64 u, float64 v) const { return mcPaint.Get(SFloat64Vec3(u, v, 0), SFloat64Vec3(0, 0, 0)); }
+};
 
 
 #endif // __PAINT_H__

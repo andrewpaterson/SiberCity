@@ -15,6 +15,24 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BankModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="CanalModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="Clump.cpp">
+      <Filter>Source\Models</Filter>
+    </ClCompile>
+    <ClCompile Include="GroundModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="HomeModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="IndoorModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="Model.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
@@ -24,11 +42,26 @@
     <ClCompile Include="Models.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
+    <ClCompile Include="NeonModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="OfficeModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="OutdoorModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="Paint.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
     <ClCompile Include="PaintCity.cpp">
       <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="ParkModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="Prism.cpp">
+      <Filter>Source\Models</Filter>
     </ClCompile>
     <ClCompile Include="PropCommands.cpp">
       <Filter>Source\Props</Filter>
@@ -37,23 +70,50 @@
       <Filter>Source\Math</Filter>
     </ClCompile>
     <ClCompile Include="RoofModels.cpp">
-      <Filter>Source\Models</Filter>
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="ShopModels.cpp">
+      <Filter>Source\Props</Filter>
     </ClCompile>
     <ClCompile Include="Solid.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
+    <ClCompile Include="TreeModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="WallModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="WorksModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="YardModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Clump.h">
+      <Filter>Source\Models</Filter>
+    </ClInclude>
     <ClInclude Include="Model.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
     <ClInclude Include="ModelPaints.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
+    <ClInclude Include="ModelParts.h">
+      <Filter>Source\Models</Filter>
+    </ClInclude>
     <ClInclude Include="Models.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
+    <ClInclude Include="NeonModels.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
     <ClInclude Include="Paint.h">
+      <Filter>Source\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="Prism.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
     <ClInclude Include="PropCommands.h">
@@ -64,6 +124,9 @@
     </ClInclude>
     <ClInclude Include="Solid.h">
       <Filter>Source\Models</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeModels.h">
+      <Filter>Source\Props</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

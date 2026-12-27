@@ -78,6 +78,16 @@ SPaint Times(const SPaint& sPaint, float64 f)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+SPaint Else(const SPaint& sPaint, const SPaint& sElse)
+{
+	return sPaint.bOpen ? sElse : sPaint;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 SPaint Blend(const SPaint& sFrom, const SPaint& sTo, float64 f)
 {
 	return Rgb((int32)(sFrom.r + (sTo.r - sFrom.r) * f), (int32)(sFrom.g + (sTo.g - sFrom.g) * f), (int32)(sFrom.b + (sTo.b - sFrom.b) * f));
@@ -192,4 +202,14 @@ void CPaint::Release(void)
 SPaint CPaint::Get(const SFloat64Vec3& p, const SFloat64Vec3& n) const
 {
 	return (mpcFunction != NULL) ? mpcFunction->Get(p, n) : msColour;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPaint::IsSet(void) const
+{
+	return (mpcFunction != NULL) || !msColour.bOpen;
 }

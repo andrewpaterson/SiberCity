@@ -27,6 +27,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 //The sums that Python does in its own way, to the last bit: the pictures were made with them, and a prop's file is named after
 //its cells, so one that comes out a cell different isn't found.
 float64	PyMod(float64 f, float64 fBy);		//As its % is: the sign of what it's divided by.
+int32	PyRemainder(int32 i, int32 iBy);			//The same of whole numbers: never below 0 if iBy isn't.
 float64	PySquare(float64 f);				//Its f ** 2, which isn't always f * f.
 float64	PyHypot(float64 x, float64 y);
 float64	PyDist(const SFloat64Vec3& a, const SFloat64Vec3& b);

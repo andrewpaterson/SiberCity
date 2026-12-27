@@ -69,22 +69,14 @@ public:
 };
 
 
-//A prop as solids: one game cell, or a few, and up to 22 fine cells high.  From it come the prop's fine cells and its picture
-//in each of its turns.
-class CModel
+//Small shapes in the order they were put in: a prop's, or some of them on their way to one.
+class CSolids
 {
-public:
-	CChars						mszName;
-	int32						miWide;			//Game cells, x and then y.
-	int32						miDeep;
-	int32						miSides;
-	bool						mbTiesByPlace;	//See TakeTiesByPlace.
-
 protected:
 	CArrayTemplatePtr<CSolid>	mapcSolids;
 
 public:
-	void		Init(const char* szName, int32 iWide, int32 iDeep, int32 iSides);
+	void		Init(void);
 	void		Kill(void);
 
 	CSolid*		Box(float64 x0, float64 y0, float64 z0, float64 x1, float64 y1, float64 z1, const CPaint& cPaint, uint16 uiKind = FK_Air);
@@ -93,19 +85,40 @@ public:
 	CSolid*		Ball(const SFloat64Vec3& sMiddle, float64 fRadius, const CPaint& cPaint, uint16 uiKind = FK_Air);
 	CSolid*		Dish(const SFloat64Vec3& sMiddle, float64 fRadius, const SFloat64Vec3& sWay, float64 fDegrees, const CPaint& cPaint, uint16 uiKind = FK_Air);
 	CSolid*		Quad(const SFloat64Vec3& a, const SFloat64Vec3& b, const SFloat64Vec3& c, const CPaint& cPaint, uint16 uiKind = FK_Air);
-	template<class F>
-	CSolid*		Picture(const SFloat64Vec3& a, const SFloat64Vec3& b, const SFloat64Vec3& c, const F& tFunction, uint16 uiKind = FK_Air);
+	CSolid*		Picture(const SFloat64Vec3& a, const SFloat64Vec3& b, const SFloat64Vec3& c, const CTexture& cTexture, uint16 uiKind = FK_Air);
 	CSolid*		Wire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPaint& sColour, uint16 uiKind = FK_Air, int32 iWide = 1);
 	CSolid*		ThinWire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPaint& sColour, uint16 uiKind = FK_Air, int32 iWide = 1);
 	void		Ring(const SFloat64Vec3& sMiddle, float64 fRadius, const SPaint& sColour, uint16 uiKind = FK_Air, int32 iWires = 16, bool bThin = false);
+	CSolid*		Room(float64 x0, float64 y0, float64 z0, float64 x1, float64 y1, float64 z1, uint16 uiKind);	//Fine cells with nothing to see.
 	CSolid*		Add(CSolid* pcSolid);
+	void		AddAll(CSolids* pcSolids);					//Takes them, and leaves it with none.
+	void		Shrink(float64 fAcross, float64 fUp, float64 fHigh);	//See ShrinkPoint.
+
+	size		NumSolids(void) const;
+	CSolid*		GetSolid(size ui);
+};
+
+
+//A prop as solids: one game cell, or a few, and up to 22 fine cells high.  From it come the prop's fine cells and its picture
+//in each of its turns.
+class CModel : public CSolids
+{
+public:
+	CChars						mszName;
+	int32						miWide;			//Game cells, x and then y.
+	int32						miDeep;
+	int32						miSides;
+	bool						mbTiesByPlace;	//See TakeTiesByPlace.
+	CModel*						mpcCellsOf;		//Or NULL.
+
+	void		Init(const char* szName, int32 iWide, int32 iDeep, int32 iSides);
+	void		Kill(void);
 
 	void		TakeTiesByPlace(void);
+	void		TakeCellsOf(CModel* pcModel);			//Another design of it takes up what it does, whatever it looks like.
 
 	int32		NumParts(void) const;
 	void		GetPartName(CChars* pszDest, int32 iPart) const;		//Initialises it.
-	size		NumSolids(void) const;
-	CSolid*		GetSolid(size ui);
 
 	void		FillCells(uint16* auiKinds);							//EFineKind, NumCells of them.
 	size		NumCells(void) const;
@@ -120,30 +133,8 @@ protected:
 
 
 SFloat64Vec3	TurnPoint(int32 iTurn, const SFloat64Vec3& p, float64 fWide, float64 fDeep);
+float64			GetBrightness(const SFloat64Vec3& n);		//How light something is by the way it faces.
 SFloat64Vec3	TurnPointBack(int32 iTurn, const SFloat64Vec3& p, float64 fWide, float64 fDeep);
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// tFunction says what's at a place on it: (float64 u, float64 v), in fine cells from its corner along each edge.
-//
-//////////////////////////////////////////////////////////////////////////
-template<class F>
-CSolid* CModel::Picture(const SFloat64Vec3& a, const SFloat64Vec3& b, const SFloat64Vec3& c, const F& tFunction, uint16 uiKind)
-{
-	CQuad*	pcQuad;
-
-	pcQuad = new(malloc(sizeof(CQuad))) CQuad(a, b, c, Open(), uiKind);
-	pcQuad->mcPaint = CPaint([pcQuad, tFunction](const SFloat64Vec3& p, const SFloat64Vec3& n)
-	{
-		float64	u;
-		float64	v;
-
-		pcQuad->GetPlace(p, &u, &v);
-		return tFunction(u, v);
-	});
-	return Add(pcQuad);
-}
 
 
 #endif // __MODEL_H__

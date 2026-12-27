@@ -21,9 +21,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __MODEL_PAINTS_H__
 #define __MODEL_PAINTS_H__
 #include "Model.h"
+#include "PythonMath.h"
 
 
 #define PI_MODEL	3.141592653589793
+#define MODEL_LIST	8
 
 
 //The colours that most props are made in.
@@ -49,16 +51,27 @@ const SPaint	gsGreen		= {110, 200, 120, false};
 typedef SFloat64Vec3	SPoint;
 
 
-//Dark slots on the upright sides, from fLow to fHigh, and only within so much of the sides if fTo is past fFrom.
-struct SGrille
+//A few numbers, or colours, that a paint can hold and that are given one after another: SNumbers(2.3, 4.6).
+struct SNumbers
 {
-	SPaint	sDark;
-	float64	fStep;
-	float64	fLow;
-	float64	fHigh;
-	float64	fMargin;
-	float64	fFrom;
-	float64	fTo;
+	int32	iNum;
+	float64	af[MODEL_LIST];
+
+	template<class... Args>
+	SNumbers(Args... args) : iNum((int32)sizeof...(args)), af{(float64)args...} {}
+
+	float64	Nearest(float64 f) const;									//How far the nearest is from f.
+	bool	IsPast(float64 f, float64 fFrom, float64 fTo) const;		//Whether f is between so much and so much more than any.
+};
+
+
+struct SPaints
+{
+	int32	iNum;
+	SPaint	as[MODEL_LIST];
+
+	template<class... Args>
+	SPaints(const SPaint& sFirst, Args... args) : iNum((int32)sizeof...(args) + 1), as{sFirst, args...} {}
 };
 
 
@@ -67,11 +80,13 @@ CPaint	GrillePaint(const SPaint& sBase, float64 fStep, float64 fLow, float64 fHi
 CPaint	PanelPaint(const SPaint& sBase, float64 fStep = 4, const SPaint& sSeam = {48, 62, 64, false});
 CPaint	MeshPaint(const SPaint& sWire, const SPaint& sBack);
 
-CSolid*	AddPole(CModel* pcModel, float64 x, float64 y, float64 fFrom, float64 fTo, float64 fRadius = .35, const CPaint& cPaint = gsSteel, uint16 uiKind = FK_Pole);
-CSolid*	AddLamp(CModel* pcModel, float64 x, float64 y, float64 z, float64 fRadius = .6, const SPaint& sColour = gsRed, uint16 uiKind = FK_WarningBeacon);
-void	AddLattice(CModel* pcModel, float64 x, float64 y, float64 fWideBelow, float64 fWideAbove, float64 fFrom, float64 fTo, float64 fStep);
-void	AddYagi(CModel* pcModel, float64 x, float64 y, float64 z, float64 fLength, int32 iRods, float64 fRod, const SPaint& sColour = {128, 142, 134, false}, float64 fDegrees = 0, bool bTall = false);
+CSolid*	AddPole(CSolids* pcParts, float64 x, float64 y, float64 fFrom, float64 fTo, float64 fRadius = .35, const CPaint& cPaint = gsSteel, uint16 uiKind = FK_Pole);
+CSolid*	AddLamp(CSolids* pcParts, float64 x, float64 y, float64 z, float64 fRadius = .6, const SPaint& sColour = gsRed, uint16 uiKind = FK_WarningBeacon);
+void	AddLattice(CSolids* pcParts, float64 x, float64 y, float64 fWideBelow, float64 fWideAbove, float64 fFrom, float64 fTo, float64 fStep);
+void	AddYagi(CSolids* pcParts, float64 x, float64 y, float64 z, float64 fLength, int32 iRods, float64 fRod, const SPaint& sColour = {128, 142, 134, false}, float64 fDegrees = 0, bool bTall = false);
 SPaint	GetLetters(const char* szText, const SPaint& sColour, float64 fWide, float64 fHigh, float64 u, float64 v, float64 fGap = .5);
+CTexture	LettersTexture(const char* szText, const SPaint& sColour, float64 fWide, float64 fHigh, float64 fGap = .5);
+const SPaint&	Choice(CPythonRandom* pcRandom, const SPaints& sPaints);
 
 
 #endif // __MODEL_PAINTS_H__

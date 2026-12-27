@@ -81,24 +81,45 @@
     <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
   </PropertyGroup>
   <ItemGroup>
+    <ClCompile Include="BankModels.cpp" />
+    <ClCompile Include="CanalModels.cpp" />
+    <ClCompile Include="Clump.cpp" />
+    <ClCompile Include="GroundModels.cpp" />
+    <ClCompile Include="HomeModels.cpp" />
+    <ClCompile Include="IndoorModels.cpp" />
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="ModelPaints.cpp" />
     <ClCompile Include="Models.cpp" />
+    <ClCompile Include="NeonModels.cpp" />
+    <ClCompile Include="OfficeModels.cpp" />
+    <ClCompile Include="OutdoorModels.cpp" />
     <ClCompile Include="Paint.cpp" />
     <ClCompile Include="PaintCity.cpp" />
+    <ClCompile Include="ParkModels.cpp" />
+    <ClCompile Include="Prism.cpp" />
     <ClCompile Include="PropCommands.cpp" />
     <ClCompile Include="PythonMath.cpp" />
     <ClCompile Include="RoofModels.cpp" />
+    <ClCompile Include="ShopModels.cpp" />
     <ClCompile Include="Solid.cpp" />
+    <ClCompile Include="TreeModels.cpp" />
+    <ClCompile Include="WallModels.cpp" />
+    <ClCompile Include="WorksModels.cpp" />
+    <ClCompile Include="YardModels.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Clump.h" />
     <ClInclude Include="Model.h" />
     <ClInclude Include="ModelPaints.h" />
+    <ClInclude Include="ModelParts.h" />
     <ClInclude Include="Models.h" />
+    <ClInclude Include="NeonModels.h" />
     <ClInclude Include="Paint.h" />
+    <ClInclude Include="Prism.h" />
     <ClInclude Include="PropCommands.h" />
     <ClInclude Include="PythonMath.h" />
     <ClInclude Include="Solid.h" />
+    <ClInclude Include="TreeModels.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">

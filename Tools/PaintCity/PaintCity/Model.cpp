@@ -173,13 +173,8 @@ bool CModelView::FindSeen(int32* piLeft, int32* piTop, int32* piRight, int32* pi
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CModel::Init(const char* szName, int32 iWide, int32 iDeep, int32 iSides)
+void CSolids::Init(void)
 {
-	mszName.Init(szName);
-	miWide = iWide;
-	miDeep = iDeep;
-	miSides = iSides;
-	mbTiesByPlace = false;
 	mapcSolids.Init();
 }
 
@@ -188,7 +183,7 @@ void CModel::Init(const char* szName, int32 iWide, int32 iDeep, int32 iSides)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CModel::Kill(void)
+void CSolids::Kill(void)
 {
 	CSolid*	pcSolid;
 	size	ui;
@@ -200,6 +195,71 @@ void CModel::Kill(void)
 		free(pcSolid);
 	}
 	mapcSolids.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CSolids::Shrink(float64 fAcross, float64 fUp, float64 fHigh)
+{
+	size	ui;
+
+	for (ui = 0; ui < NumSolids(); ui++)
+	{
+		GetSolid(ui)->Shrink(fAcross, fUp, fHigh);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size CSolids::NumSolids(void) const { return mapcSolids.NumElements(); }
+CSolid* CSolids::GetSolid(size ui) { return mapcSolids.GetPtr(ui); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CSolids::AddAll(CSolids* pcSolids)
+{
+	size	ui;
+
+	for (ui = 0; ui < pcSolids->mapcSolids.NumElements(); ui++)
+	{
+		mapcSolids.Add(pcSolids->mapcSolids.GetPtr(ui));
+	}
+	pcSolids->mapcSolids.ReInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CModel::Init(const char* szName, int32 iWide, int32 iDeep, int32 iSides)
+{
+	mszName.Init(szName);
+	miWide = iWide;
+	miDeep = iDeep;
+	miSides = iSides;
+	mbTiesByPlace = false;
+	mpcCellsOf = NULL;
+	CSolids::Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CModel::Kill(void)
+{
+	CSolids::Kill();
 	mszName.Kill();
 }
 
@@ -208,7 +268,7 @@ void CModel::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CModel::Add(CSolid* pcSolid)
+CSolid* CSolids::Add(CSolid* pcSolid)
 {
 	mapcSolids.Add(pcSolid);
 	return pcSolid;
@@ -219,7 +279,7 @@ CSolid* CModel::Add(CSolid* pcSolid)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CModel::Box(float64 x0, float64 y0, float64 z0, float64 x1, float64 y1, float64 z1, const CPaint& cPaint, uint16 uiKind)
+CSolid* CSolids::Box(float64 x0, float64 y0, float64 z0, float64 x1, float64 y1, float64 z1, const CPaint& cPaint, uint16 uiKind)
 {
 	return Add(new(malloc(sizeof(CBox))) CBox(SFloat64Vec3(x0, y0, z0), SFloat64Vec3(x1, y1, z1), cPaint, uiKind));
 }
@@ -229,7 +289,7 @@ CSolid* CModel::Box(float64 x0, float64 y0, float64 z0, float64 x1, float64 y1, 
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CModel::Cylinder(int32 iAxis, float64 fFirst, float64 fSecond, float64 fRadius, float64 fFrom, float64 fTo, const CPaint& cPaint, uint16 uiKind)
+CSolid* CSolids::Cylinder(int32 iAxis, float64 fFirst, float64 fSecond, float64 fRadius, float64 fFrom, float64 fTo, const CPaint& cPaint, uint16 uiKind)
 {
 	return Cone(iAxis, fFirst, fSecond, fRadius, fRadius, fFrom, fTo, cPaint, uiKind);
 }
@@ -239,7 +299,7 @@ CSolid* CModel::Cylinder(int32 iAxis, float64 fFirst, float64 fSecond, float64 f
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CModel::Cone(int32 iAxis, float64 fFirst, float64 fSecond, float64 fRadiusFrom, float64 fRadiusTo, float64 fFrom, float64 fTo, const CPaint& cPaint, uint16 uiKind)
+CSolid* CSolids::Cone(int32 iAxis, float64 fFirst, float64 fSecond, float64 fRadiusFrom, float64 fRadiusTo, float64 fFrom, float64 fTo, const CPaint& cPaint, uint16 uiKind)
 {
 	return Add(new(malloc(sizeof(CCylinder))) CCylinder(iAxis, fFirst, fSecond, fRadiusFrom, fRadiusTo, fFrom, fTo, cPaint, uiKind));
 }
@@ -249,7 +309,7 @@ CSolid* CModel::Cone(int32 iAxis, float64 fFirst, float64 fSecond, float64 fRadi
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CModel::Ball(const SFloat64Vec3& sMiddle, float64 fRadius, const CPaint& cPaint, uint16 uiKind)
+CSolid* CSolids::Ball(const SFloat64Vec3& sMiddle, float64 fRadius, const CPaint& cPaint, uint16 uiKind)
 {
 	return Add(new(malloc(sizeof(CBall))) CBall(sMiddle, fRadius, cPaint, uiKind));
 }
@@ -259,7 +319,7 @@ CSolid* CModel::Ball(const SFloat64Vec3& sMiddle, float64 fRadius, const CPaint&
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CModel::Dish(const SFloat64Vec3& sMiddle, float64 fRadius, const SFloat64Vec3& sWay, float64 fDegrees, const CPaint& cPaint, uint16 uiKind)
+CSolid* CSolids::Dish(const SFloat64Vec3& sMiddle, float64 fRadius, const SFloat64Vec3& sWay, float64 fDegrees, const CPaint& cPaint, uint16 uiKind)
 {
 	CBall*	pcBall;
 
@@ -273,7 +333,7 @@ CSolid* CModel::Dish(const SFloat64Vec3& sMiddle, float64 fRadius, const SFloat6
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CModel::Quad(const SFloat64Vec3& a, const SFloat64Vec3& b, const SFloat64Vec3& c, const CPaint& cPaint, uint16 uiKind)
+CSolid* CSolids::Quad(const SFloat64Vec3& a, const SFloat64Vec3& b, const SFloat64Vec3& c, const CPaint& cPaint, uint16 uiKind)
 {
 	return Add(new(malloc(sizeof(CQuad))) CQuad(a, b, c, cPaint, uiKind));
 }
@@ -283,7 +343,7 @@ CSolid* CModel::Quad(const SFloat64Vec3& a, const SFloat64Vec3& b, const SFloat6
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CModel::Wire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPaint& sColour, uint16 uiKind, int32 iWide)
+CSolid* CSolids::Wire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPaint& sColour, uint16 uiKind, int32 iWide)
 {
 	return Add(new(malloc(sizeof(CWire))) CWire(a, b, sColour, uiKind, iWide, false));
 }
@@ -293,9 +353,41 @@ CSolid* CModel::Wire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPaint&
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CModel::ThinWire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPaint& sColour, uint16 uiKind, int32 iWide)
+CSolid* CSolids::ThinWire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPaint& sColour, uint16 uiKind, int32 iWide)
 {
 	return Add(new(malloc(sizeof(CWire))) CWire(a, b, sColour, uiKind, iWide, true));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// cTexture says what's at a place on it, in fine cells from its corner along each edge.
+//
+//////////////////////////////////////////////////////////////////////////
+CSolid* CSolids::Picture(const SFloat64Vec3& a, const SFloat64Vec3& b, const SFloat64Vec3& c, const CTexture& cTexture, uint16 uiKind)
+{
+	CQuad*	pcQuad;
+
+	pcQuad = new(malloc(sizeof(CQuad))) CQuad(a, b, c, Open(), uiKind);
+	pcQuad->mcPaint = CPaint([pcQuad, cTexture](const SFloat64Vec3& p, const SFloat64Vec3& n)
+	{
+		float64	u;
+		float64	v;
+
+		pcQuad->GetPlace(p, &u, &v);
+		return cTexture.Get(u, v);
+	});
+	return Add(pcQuad);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CSolid* CSolids::Room(float64 x0, float64 y0, float64 z0, float64 x1, float64 y1, float64 z1, uint16 uiKind)
+{
+	return Box(x0, y0, z0, x1, y1, z1, Open(), uiKind);
 }
 
 
@@ -304,7 +396,7 @@ CSolid* CModel::ThinWire(const SFloat64Vec3& a, const SFloat64Vec3& b, const SPa
 // A circle of wires, level.
 //
 //////////////////////////////////////////////////////////////////////////
-void CModel::Ring(const SFloat64Vec3& sMiddle, float64 fRadius, const SPaint& sColour, uint16 uiKind, int32 iWires, bool bThin)
+void CSolids::Ring(const SFloat64Vec3& sMiddle, float64 fRadius, const SPaint& sColour, uint16 uiKind, int32 iWires, bool bThin)
 {
 	SFloat64Vec3	sFrom;
 	SFloat64Vec3	sTo;
@@ -338,9 +430,17 @@ void CModel::TakeTiesByPlace(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void CModel::TakeCellsOf(CModel* pcModel)
+{
+	mpcCellsOf = pcModel;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 int32 CModel::NumParts(void) const { return miWide * miDeep; }
-size CModel::NumSolids(void) const { return mapcSolids.NumElements(); }
-CSolid* CModel::GetSolid(size ui) { return mapcSolids.GetPtr(ui); }
 size CModel::NumCells(void) const { return (size)miWide * MODEL_CELLS * miDeep * MODEL_CELLS * MODEL_HIGHEST; }
 
 
@@ -448,6 +548,12 @@ void CModel::FillCells(uint16* auiKinds)
 	int32			i;
 	int32			j;
 	size			ui;
+
+	if (mpcCellsOf != NULL)
+	{
+		mpcCellsOf->FillCells(auiKinds);
+		return;
+	}
 
 	aiMost[0] = miWide * MODEL_CELLS;
 	aiMost[1] = miDeep * MODEL_CELLS;
@@ -598,7 +704,7 @@ static SFloat64Vec3 TurnWay(int32 iTurn, const SFloat64Vec3& n)
 // How light something is by the way it faces.
 //
 //////////////////////////////////////////////////////////////////////////
-static float64 GetBrightness(const SFloat64Vec3& n)
+float64 GetBrightness(const SFloat64Vec3& n)
 {
 	float64	x;
 	float64	y;

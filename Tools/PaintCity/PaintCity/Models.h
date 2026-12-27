@@ -41,7 +41,23 @@ public:
 };
 
 
+void	AddEveryModel(CModels* pcModels);			//All of these, in that order.
 void	AddRoofModels(CModels* pcModels);
+void	AddYardModels(CModels* pcModels);
+void	AddCanalModels(CModels* pcModels);
+void	AddHomeModels(CModels* pcModels);
+void	AddOfficeModels(CModels* pcModels);
+void	AddShopModels(CModels* pcModels);
+void	AddWorksModels(CModels* pcModels);
+void	AddHungModels(CModels* pcModels);
+void	AddNeonModels(CModels* pcModels);
+void	AddWallModels(CModels* pcModels);
+void	AddTreeModels(CModels* pcModels);
+void	AddParkModels(CModels* pcModels);
+void	AddBankModels(CModels* pcModels);
+void	AddGroundModels(CModels* pcModels);
+void	AddIndoorModels(CModels* pcModels);
+void	AddOutdoorModels(CModels* pcModels);
 void	AddTurningModels(CModels* pcModels, int32 iTurns);
 
 

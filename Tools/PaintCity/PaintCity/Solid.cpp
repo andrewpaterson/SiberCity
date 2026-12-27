@@ -130,9 +130,9 @@ CSolid* CSolid::Turn(float64 fDegrees, float64 x, float64 y)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* CSolid::Keep(void)
+CSolid* CSolid::Keep(bool bKeepIt)
 {
-	mbKeep = true;
+	mbKeep = bKeepIt;
 	return this;
 }
 
@@ -776,3 +776,68 @@ void CWire::GetBounds(SFloat64Vec3* psLow, SFloat64Vec3* psHigh) const
 	psLow->Init(PyLesser(msFrom.x, msTo.x), PyLesser(msFrom.y, msTo.y), PyLesser(msFrom.z, msTo.z));
 	psHigh->Init(PyGreater(msFrom.x, msTo.x), PyGreater(msFrom.y, msTo.y), PyGreater(msFrom.z, msTo.z));
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SFloat64Vec3 ShrinkPoint(const SFloat64Vec3& p, float64 fAcross, float64 fUp, float64 fHigh)
+{
+	return SFloat64Vec3(4 + (p.x - 8) * fAcross, 4 + (p.y - 8) * fAcross, fUp + p.z * fHigh);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CSolid::Shrink(float64 fAcross, float64 fUp, float64 fHigh)
+{
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only one that stands upright.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCylinder::Shrink(float64 fAcross, float64 fUp, float64 fHigh)
+{
+	SFloat64Vec3	p;
+
+	if (miAxis != 2)
+	{
+		return;
+	}
+	p = ShrinkPoint(SFloat64Vec3(mfFirst, mfSecond, 0), fAcross, fUp, fHigh);
+	mfFirst = p.x;
+	mfSecond = p.y;
+	mfFrom = fUp + mfFrom * fHigh;
+	mfTo = fUp + mfTo * fHigh;
+	mfRadiusFrom = mfRadiusFrom * fAcross * 1.1;
+	mfRadiusTo = mfRadiusTo * fAcross * 1.1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CBall::Shrink(float64 fAcross, float64 fUp, float64 fHigh)
+{
+	msMiddle = ShrinkPoint(msMiddle, fAcross, fUp, fHigh);
+	mfRadius = PyGreater(.3, mfRadius * fAcross * 1.1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CWire::Shrink(float64 fAcross, float64 fUp, float64 fHigh)
+{
+	msFrom = ShrinkPoint(msFrom, fAcross, fUp, fHigh);
+	msTo = ShrinkPoint(msTo, fAcross, fUp, fHigh);
+}
+

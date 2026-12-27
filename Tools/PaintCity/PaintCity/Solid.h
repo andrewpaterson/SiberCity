@@ -65,13 +65,14 @@ public:
 	virtual			~CSolid();
 
 	CSolid*			Turn(float64 fDegrees, float64 x, float64 y);
-	CSolid*			Keep(void);
+	CSolid*			Keep(bool bKeepIt = true);
 	SFloat64Vec3	GetTurned(const SFloat64Vec3& p, bool bBack, bool bDirection) const;
 	bool			Cast(SSolidSeen* psSeen, const SFloat64Vec3& o, const SFloat64Vec3& d) const;
 	bool			Has(const SFloat64Vec3& p) const;
 	void			GetCorners(SFloat64Vec3* asCorners) const;		//Eight, of a box it's in.
 
 	virtual bool	IsWire(void) const;
+	virtual void	Shrink(float64 fAcross, float64 fUp, float64 fHigh);		//As ShrinkPoint does.
 
 protected:
 	virtual int32	Hits(SSolidHit* asHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const = 0;
@@ -113,6 +114,7 @@ protected:
 
 public:
 			CCylinder(int32 iAxis, float64 fFirst, float64 fSecond, float64 fRadiusFrom, float64 fRadiusTo, float64 fFrom, float64 fTo, const CPaint& cPaint, uint16 uiKind);
+	void	Shrink(float64 fAcross, float64 fUp, float64 fHigh) override;
 
 protected:
 	int32	Hits(SSolidHit* asHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const override;
@@ -133,6 +135,7 @@ protected:
 
 public:
 			CBall(const SFloat64Vec3& sMiddle, float64 fRadius, const CPaint& cPaint, uint16 uiKind);
+	void	Shrink(float64 fAcross, float64 fUp, float64 fHigh) override;
 	void	Cap(const SFloat64Vec3& sWay, float64 fDegrees);
 
 protected:
@@ -179,6 +182,7 @@ public:
 
 			CWire(const SFloat64Vec3& sFrom, const SFloat64Vec3& sTo, const SPaint& sColour, uint16 uiKind, int32 iWide, bool bThin);
 	bool	IsWire(void) const override;
+	void	Shrink(float64 fAcross, float64 fUp, float64 fHigh) override;
 
 protected:
 	int32	Hits(SSolidHit* asHits, const SFloat64Vec3& o, const SFloat64Vec3& d) const override;
@@ -189,6 +193,9 @@ protected:
 
 float64	GetAxis(const SFloat64Vec3& v, int32 iAxis);
 void	SetAxis(SFloat64Vec3* pv, int32 iAxis, float64 f);
+
+//From 2 by 2 game cells to the middle of one: fAcross as wide, fHigh as high and then fUp from the ground.
+SFloat64Vec3	ShrinkPoint(const SFloat64Vec3& p, float64 fAcross, float64 fUp, float64 fHigh);
 
 
 #endif // __SOLID_H__

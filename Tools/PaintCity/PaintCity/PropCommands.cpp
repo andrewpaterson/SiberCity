@@ -229,7 +229,7 @@ bool RunPropCommand(int iArguments, char** aszArguments)
 		return false;
 	}
 	cModels.Init();
-	AddRoofModels(&cModels);
+	AddEveryModel(&cModels);
 	bResult = SaveModels(&cModels, aszArguments[1]);
 	cModels.Kill();
 	return bResult;

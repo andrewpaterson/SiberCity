@@ -103,3 +103,29 @@ CModel* CModels::Get(const char* szName)
 	}
 	return NULL;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void AddEveryModel(CModels* pcModels)
+{
+	AddRoofModels(pcModels);
+	AddYardModels(pcModels);
+	AddCanalModels(pcModels);
+	AddHomeModels(pcModels);
+	AddOfficeModels(pcModels);
+	AddShopModels(pcModels);
+	AddWorksModels(pcModels);
+	AddHungModels(pcModels);
+	AddNeonModels(pcModels);
+	AddWallModels(pcModels);
+	AddTreeModels(pcModels);
+	AddParkModels(pcModels);
+	AddBankModels(pcModels);
+	AddGroundModels(pcModels);
+	AddIndoorModels(pcModels);
+	AddOutdoorModels(pcModels);
+}
+

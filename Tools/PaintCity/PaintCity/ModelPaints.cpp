@@ -21,7 +21,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include "SiberCityLib/CityLayout.h"
 #include "BaseLib/StringHelper.h"
-#include "PythonMath.h"
 #include "ModelPaints.h"
 
 
@@ -139,9 +138,9 @@ CPaint MeshPaint(const SPaint& sWire, const SPaint& sBack)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* AddPole(CModel* pcModel, float64 x, float64 y, float64 fFrom, float64 fTo, float64 fRadius, const CPaint& cPaint, uint16 uiKind)
+CSolid* AddPole(CSolids* pcParts, float64 x, float64 y, float64 fFrom, float64 fTo, float64 fRadius, const CPaint& cPaint, uint16 uiKind)
 {
-	return pcModel->Cylinder(2, x, y, fRadius, fFrom, fTo, cPaint, uiKind);
+	return pcParts->Cylinder(2, x, y, fRadius, fFrom, fTo, cPaint, uiKind);
 }
 
 
@@ -149,9 +148,9 @@ CSolid* AddPole(CModel* pcModel, float64 x, float64 y, float64 fFrom, float64 fT
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CSolid* AddLamp(CModel* pcModel, float64 x, float64 y, float64 z, float64 fRadius, const SPaint& sColour, uint16 uiKind)
+CSolid* AddLamp(CSolids* pcParts, float64 x, float64 y, float64 z, float64 fRadius, const SPaint& sColour, uint16 uiKind)
 {
-	return pcModel->Ball(SPoint(x, y, z), fRadius, sColour, uiKind)->Keep();
+	return pcParts->Ball(SPoint(x, y, z), fRadius, sColour, uiKind)->Keep();
 }
 
 
@@ -160,7 +159,7 @@ CSolid* AddLamp(CModel* pcModel, float64 x, float64 y, float64 z, float64 fRadiu
 // A four legged mast of angle iron.
 //
 //////////////////////////////////////////////////////////////////////////
-void AddLattice(CModel* pcModel, float64 x, float64 y, float64 fWideBelow, float64 fWideAbove, float64 fFrom, float64 fTo, float64 fStep)
+void AddLattice(CSolids* pcParts, float64 x, float64 y, float64 fWideBelow, float64 fWideAbove, float64 fFrom, float64 fTo, float64 fStep)
 {
 	const int32	aaiLegs[4][2] = {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
 	const int32	aaiSides[3][4] = {{-1, 1, 1, 1}, {1, 1, 1, -1}, {-1, -1, 1, -1}};		//From one leg to another.
@@ -180,7 +179,7 @@ void AddLattice(CModel* pcModel, float64 x, float64 y, float64 fWideBelow, float
 
 	for (i = 0; i < 4; i++)
 	{
-		pcModel->Wire(GetLeg(aaiLegs[i][0], aaiLegs[i][1], fFrom), GetLeg(aaiLegs[i][0], aaiLegs[i][1], fTo), (i != 0) ? sFront : sBack, FK_SteelGirder);
+		pcParts->Wire(GetLeg(aaiLegs[i][0], aaiLegs[i][1], fFrom), GetLeg(aaiLegs[i][0], aaiLegs[i][1], fTo), (i != 0) ? sFront : sBack, FK_SteelGirder);
 	}
 	for (i = 0; i < PyRound((fTo - fFrom) / fStep); i++)
 	{
@@ -190,9 +189,9 @@ void AddLattice(CModel* pcModel, float64 x, float64 y, float64 fWideBelow, float
 		{
 			piSide = aaiSides[j];
 			sColour = (j == 0) ? sFront : sBack;
-			pcModel->ThinWire(GetLeg(piSide[0], piSide[1], a), GetLeg(piSide[2], piSide[3], b), sColour);
-			pcModel->ThinWire(GetLeg(piSide[2], piSide[3], a), GetLeg(piSide[0], piSide[1], b), sColour);
-			pcModel->ThinWire(GetLeg(piSide[0], piSide[1], b), GetLeg(piSide[2], piSide[3], b), sColour);
+			pcParts->ThinWire(GetLeg(piSide[0], piSide[1], a), GetLeg(piSide[2], piSide[3], b), sColour);
+			pcParts->ThinWire(GetLeg(piSide[2], piSide[3], a), GetLeg(piSide[0], piSide[1], b), sColour);
+			pcParts->ThinWire(GetLeg(piSide[0], piSide[1], b), GetLeg(piSide[2], piSide[3], b), sColour);
 		}
 	}
 }
@@ -203,7 +202,7 @@ void AddLattice(CModel* pcModel, float64 x, float64 y, float64 fWideBelow, float
 // A comb: a boom along x with rods across it.
 //
 //////////////////////////////////////////////////////////////////////////
-void AddYagi(CModel* pcModel, float64 x, float64 y, float64 z, float64 fLength, int32 iRods, float64 fRod, const SPaint& sColour, float64 fDegrees, bool bTall)
+void AddYagi(CSolids* pcParts, float64 x, float64 y, float64 z, float64 fLength, int32 iRods, float64 fRod, const SPaint& sColour, float64 fDegrees, bool bTall)
 {
 	float64	c;
 	float64	s;
@@ -215,7 +214,7 @@ void AddYagi(CModel* pcModel, float64 x, float64 y, float64 z, float64 fLength, 
 
 	c = cos(PyRadians(fDegrees));
 	s = sin(PyRadians(fDegrees));
-	pcModel->Wire(SPoint(x - c * fLength / 2, y - s * fLength / 2, z), SPoint(x + c * fLength / 2, y + s * fLength / 2, z), sColour, FK_Aerial);
+	pcParts->Wire(SPoint(x - c * fLength / 2, y - s * fLength / 2, z), SPoint(x + c * fLength / 2, y + s * fLength / 2, z), sColour, FK_Aerial);
 	for (i = 0; i < iRods; i++)
 	{
 		k = -fLength / 2 + fLength * i / (iRods - 1);
@@ -224,11 +223,11 @@ void AddYagi(CModel* pcModel, float64 x, float64 y, float64 z, float64 fLength, 
 		fY = y + s * k;
 		if (bTall)
 		{
-			pcModel->ThinWire(SPoint(fX, fY, z - r), SPoint(fX, fY, z + r), sColour, FK_Aerial);
+			pcParts->ThinWire(SPoint(fX, fY, z - r), SPoint(fX, fY, z + r), sColour, FK_Aerial);
 		}
 		else
 		{
-			pcModel->ThinWire(SPoint(fX + s * r, fY - c * r, z), SPoint(fX - s * r, fY + c * r, z), sColour, FK_Aerial);
+			pcParts->ThinWire(SPoint(fX + s * r, fY - c * r, z), SPoint(fX - s * r, fY + c * r, z), sColour, FK_Aerial);
 		}
 	}
 }
@@ -263,4 +262,61 @@ SPaint GetLetters(const char* szText, const SPaint& sColour, float64 fWide, floa
 	}
 	szRow = gaaszGlyphs[szText[iLetter] - 'a'][iRow];
 	return (szRow[Lesser(GLYPH_COLUMNS - 1, (int32)(x / fGlyph * GLYPH_COLUMNS))] == '1') ? sColour : Open();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CTexture LettersTexture(const char* szText, const SPaint& sColour, float64 fWide, float64 fHigh, float64 fGap)
+{
+	return CTexture([=](float64 u, float64 v) { return GetLetters(szText, sColour, fWide, fHigh, u, v, fGap); });
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const SPaint& Choice(CPythonRandom* pcRandom, const SPaints& sPaints)
+{
+	return sPaints.as[pcRandom->Below(sPaints.iNum)];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+float64 SNumbers::Nearest(float64 f) const
+{
+	float64	fNearest;
+	int32	i;
+
+	fNearest = fabs(f - af[0]);
+	for (i = 1; i < iNum; i++)
+	{
+		fNearest = PyLesser(fNearest, fabs(f - af[i]));
+	}
+	return fNearest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool SNumbers::IsPast(float64 f, float64 fFrom, float64 fTo) const
+{
+	int32	i;
+
+	for (i = 0; i < iNum; i++)
+	{
+		if ((fFrom < f - af[i]) && (f - af[i] < fTo))
+		{
+			return true;
+		}
+	}
+	return false;
 }
