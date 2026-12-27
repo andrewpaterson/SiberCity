@@ -115,6 +115,21 @@ int32 CPropPlacer::GetPartHeight(uint16 uiPart, int32 iStandsOn)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far the ground's slope lifts a prop that's where it usually is in the
+// game cell, in fine cells.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CPropPlacer::GetRise(int32 x, int32 y, uint16 uiProp, uint8 uiTurn)
+{
+	const SPropShape*	psShape;
+
+	psShape = mpcGrid->GetPropTable()->Get(uiProp);
+	return GetRiseUnder(mpcGrid->GetSlope(x, y), psShape->asHomes[uiTurn], psShape->asSizes[uiTurn]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The level it's in, and where in that its corner is.  False if there
 // isn't room for it there.
 //
@@ -126,11 +141,7 @@ bool CPropPlacer::FindPlace(int32 x, int32 y, int32 iHeight, uint16 uiProp, uint
 
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	psPlace->Init(x * PATTERN_SIZE + psShape->asHomes[uiTurn].x, y * PATTERN_SIZE + psShape->asHomes[uiTurn].y, iHeight);
-	iUp = iHeight - mpcGrid->GetBase(x, y);
-	if (mpcGrid->GetSlope(x, y) != SLOPE_FLAT)
-	{
-		iUp -= GetRiseUnder(mpcGrid->GetSlope(x, y), psShape->asHomes[uiTurn], psShape->asSizes[uiTurn]);
-	}
+	iUp = iHeight - mpcGrid->GetBase(x, y) - GetRise(x, y, uiProp, uiTurn);
 	if ((iUp < 0) || ((iUp >> PATTERN_SHIFT) + PROP_LEVELS >= CITY_LEVELS_MAX) || !HasRoom(x, y, *psPlace, uiProp, uiTurn))
 	{
 		return false;

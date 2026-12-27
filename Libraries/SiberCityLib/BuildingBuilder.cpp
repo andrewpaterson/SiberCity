@@ -835,14 +835,14 @@ void CBuildingBuilder::HangSigns(void)
 {
 	SBuildingFeatures	sFeatures;
 	SCityProp*			psProps;
-	SInt32Vec2			sStep;
+	SInt32Vec2			sBeside;
 	SInt32Vec3			sPlace;
 	const SPropShape*	psShape;
 	CPropPlacer			cPlacer;
 	uint8				uiTurn;
 	size				uiProps;
 	int32				iHeight;
-	int32				iRise;
+	int32				iUp;
 	int32				x;
 	int32				y;
 
@@ -856,20 +856,19 @@ void CBuildingBuilder::HangSigns(void)
 			{
 				continue;
 			}
-			sStep = GetBeside(x, y, (ECitySide)sFeatures.uiSide);
-			if (!mpcLayout->IsInside(sStep.x, sStep.y))
+			sBeside = GetBeside(x, y, (ECitySide)sFeatures.uiSide);
+			if (!mpcLayout->IsInside(sBeside.x, sBeside.y))
 			{
 				continue;
 			}
 			uiTurn = (uint8)GetOppositeSide((ECitySide)sFeatures.uiSide);
-			sPlace.Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, 0);
-			iRise = GetRiseUnder(mpcGrid->GetSlope(sStep.x, sStep.y), psShape->asHomes[uiTurn], psShape->asSizes[uiTurn]);
-			iHeight = mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + SIGN_Z - mpcGrid->GetGroundHeight(sStep.x, sStep.y) - iRise;
-			uiProps = mpcGrid->GetProps(sStep.x, sStep.y, &psProps);
-			if ((iHeight >= SIGN_LOWEST) && (iHeight <= PROP_HEIGHT_MASK) && (uiProps < 2) && cPlacer.CanPut(sStep.x, sStep.y, mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + SIGN_Z, PR_Sign, uiTurn))
+			iUp = mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE + SIGN_Z;
+			iHeight = iUp - mpcGrid->GetGroundHeight(sBeside.x, sBeside.y) - cPlacer.GetRise(sBeside.x, sBeside.y, PR_Sign, uiTurn);
+			uiProps = mpcGrid->GetProps(sBeside.x, sBeside.y, &psProps);
+			if ((iHeight >= SIGN_LOWEST) && (iHeight <= PROP_HEIGHT_MASK) && (uiProps < 2) && cPlacer.CanPut(sBeside.x, sBeside.y, iUp, PR_Sign, uiTurn))
 			{
-				sPlace.z = iHeight;
-				mpcGrid->AddProp(sStep.x, sStep.y, mpcGrid->GetGroundLevel(sStep.x, sStep.y), sPlace, (uint16)(PR_Sign + GetChance(x, y, CH_Sign) % PROP_SIGNS), uiTurn);
+				sPlace.Init(psShape->asHomes[uiTurn].x, psShape->asHomes[uiTurn].y, iHeight);
+				mpcGrid->AddProp(sBeside.x, sBeside.y, mpcGrid->GetGroundLevel(sBeside.x, sBeside.y), sPlace, (uint16)(PR_Sign + GetChance(x, y, CH_Sign) % PROP_SIGNS), uiTurn);
 			}
 		}
 	}
