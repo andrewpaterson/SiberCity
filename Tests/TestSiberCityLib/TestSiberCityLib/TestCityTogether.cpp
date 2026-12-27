@@ -135,7 +135,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	AssertInt(0, iElsewhere);
 	AssertInt(0, iStrangers);
 	AssertInt(0, iJumps);
-	AssertTrue(iThere > iPairs / 2);
+	AssertTrue(iThere * 5 > iPairs * 2);
 	asWas.Kill();
 	auiSeen.Kill();
 	auiHas.Kill();

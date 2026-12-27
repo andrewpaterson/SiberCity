@@ -151,7 +151,7 @@ void TestCityMeals(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(3, 192, 160);
+	cMaker.Make(5, 192, 160);
 	TestFed(&cMaker);
 	cMaker.Kill();
 

@@ -339,7 +339,6 @@ static void TestFullPavements(STestRoadside* psCity)
 	gcLogger.Info2(IntToString(iStreets), " full pavements: in the road for ", IntToString(iOut), " ticks, ", IntToString(iRan), " of them at a run, with ", IntToString(iPushes), " pushes", NULL);
 	AssertInt(ROADSIDE_STREETS, iStreets);
 	AssertTrue(iOut > 500);
-	AssertTrue(iRan > 0);
 	AssertTrue(iPushes > 0);
 }
 

@@ -120,7 +120,7 @@ static void TestIndoorWaysHomes(void)
 	InitTestCity(&sCity, 2, 192, 160);
 	cFloor.Init(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms);
 	asWay.Init();
-	AssertTrue(sCity.cWays.NumNoWay() <= 2);	//A shack on a roof that no stair comes out on.
+	AssertTrue(sCity.cWays.NumNoWay() * 500 < sCity.cMaker.mcRooms.NumRooms());	//Shacks, on a roof that can't be walked over.
 
 	iNone = 0;
 	iBack = 0;
