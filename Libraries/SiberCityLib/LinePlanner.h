@@ -20,8 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __LINE_PLANNER_H__
 #define __LINE_PLANNER_H__
-#include "BaseLib/StdRandom.h"
-#include "CityLayout.h"
+#include "LayoutDivider.h"
 
 
 #define DOCK_DEPTH			14		//How much wider the canal is at its corner, in game cells.
@@ -49,19 +48,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //Every road that comes to a line crosses it.  What's left of its strip between them is a block of its own, divided into
 //quays and water, or into lanes and the ground under what runs above.
-class CLinePlanner
+class CLinePlanner : public CLayoutDivider
 {
-protected:
-	CCityLayout*	mpcLayout;
-	CRandom*		mpcRandom;
-	uint16			muiBlock;		//The one that's being divided,
-	CInt32Rect		mcPiece;
-	bool			mbAlongX;		//and which way its line goes.
-
 public:
-	void			Init(CCityLayout* pcLayout, CRandom* pcRandom);
-	void			Kill(void);
-
 	void			AddLines(int32 iRailway, SInt32Vec2 sCanal, int32 iMotorway, bool bTurned);
 	bool			FindCorner(CInt32Rect* pcSuperblock, CInt32Rect* pcFirst, CInt32Rect* pcSecond);
 	SLayoutLine*	FindLine(CInt32Rect* pcSuperblock, bool bAlongX);
@@ -77,10 +66,6 @@ protected:
 	void			DivideRailway(int32 iLength);
 	void			DivideMotorway(int32 iLength);
 	void			OpenSlip(int32 iAlong, int32 iAcross);
-
-	void			Turn(CInt32Rect* pcDest, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2);
-	void			AddLane(bool bAlong, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, bool bPaved);
-	uint16			AddLot(int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, ELotUse eUse);
 };
 
 

@@ -46,31 +46,6 @@ void TurnRect(CInt32Rect* pcRect)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CLinePlanner::Init(CCityLayout* pcLayout, CRandom* pcRandom)
-{
-	mpcLayout = pcLayout;
-	mpcRandom = pcRandom;
-	muiBlock = CITY_NONE;
-	mcPiece.Init(0, 0, 0, 0);
-	mbAlongX = true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CLinePlanner::Kill(void)
-{
-	mpcRandom = NULL;
-	mpcLayout = NULL;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 void CLinePlanner::AddLine(ELineKind eKind, bool bAlongX, int32 iLeft, int32 iTop, int32 iRight, int32 iBottom, bool bTurned)
 {
 	SLayoutLine*	psLine;
@@ -338,11 +313,9 @@ void CLinePlanner::Divide(uint16 uiBlock)
 	int32			iDepth;
 
 	psBlock = mpcLayout->GetBlocks()->Get(uiBlock);
-	muiBlock = uiBlock;
-	mcPiece = psBlock->cRect;
-	mbAlongX = mpcLayout->GetLines()->Get(psBlock->uiLine)->bAlongX;
-	iLength = GetLength(&mcPiece, mbAlongX);
-	iDepth = GetBreadth(&mcPiece, mbAlongX);
+	Start(uiBlock, mpcLayout->GetLines()->Get(psBlock->uiLine)->bAlongX);
+	iLength = GetLength(&mcBlock, mbAlongX);
+	iDepth = GetBreadth(&mcBlock, mbAlongX);
 	switch (psBlock->eLine)
 	{
 	case LK_Canal:		DivideCanal(iLength, iDepth);	break;
@@ -369,25 +342,25 @@ void CLinePlanner::DivideCanal(int32 iLength, int32 iDepth)
 	int32			y;
 
 	iWater = iDepth - QUAY_WIDTH;
-	AddLane(true, 0, iLength, 0, QUAY_WIDTH, true);
+	AddAlley(true, 0, iLength, 0, QUAY_WIDTH, true);
 	if (mpcLayout->GetBlocks()->Get(muiBlock)->bDocks)
 	{
-		AddLane(false, iLength - QUAY_WIDTH, iLength, QUAY_WIDTH, iDepth, true);
+		AddAlley(false, iLength - QUAY_WIDTH, iLength, QUAY_WIDTH, iDepth, true);
 		iBridge = iLength - gasLineKinds[LK_Canal].iWidth + QUAY_WIDTH;
-		AddLane(true, 0, iBridge, iWater, iDepth, true);
+		AddAlley(true, 0, iBridge, iWater, iDepth, true);
 		AddLot(0, iLength - QUAY_WIDTH, QUAY_WIDTH, iWater, LU_Canal);
 		AddLot(iBridge, iLength - QUAY_WIDTH, iWater, iDepth, LU_Canal);
 		return;
 	}
 
-	AddLane(true, 0, iLength, iWater, iDepth, true);
+	AddAlley(true, 0, iLength, iWater, iDepth, true);
 	if (iLength < FOOTBRIDGE_LEAST)
 	{
 		AddLot(0, iLength, QUAY_WIDTH, iWater, LU_Canal);
 		return;
 	}
 	iBridge = iLength * mpcRandom->Next(40, 60) / 100;
-	AddLane(false, iBridge, iBridge + FOOTBRIDGE_WIDTH, QUAY_WIDTH, iWater, true);
+	AddAlley(false, iBridge, iBridge + FOOTBRIDGE_WIDTH, QUAY_WIDTH, iWater, true);
 	Turn(&cRect, iBridge, iBridge + FOOTBRIDGE_WIDTH, QUAY_WIDTH, iWater);
 	for (y = cRect.GetTop(); y < cRect.GetBottom(); y++)
 	{
@@ -415,8 +388,8 @@ void CLinePlanner::DivideRailway(int32 iLength)
 	int32	i;
 
 	iWidth = gasLineKinds[LK_Railway].iWidth;
-	AddLane(true, 0, iLength, 0, LINE_LANE_WIDTH, false);
-	AddLane(true, 0, iLength, iWidth - LINE_LANE_WIDTH, iWidth, false);
+	AddAlley(true, 0, iLength, 0, LINE_LANE_WIDTH, false);
+	AddAlley(true, 0, iLength, iWidth - LINE_LANE_WIDTH, iWidth, false);
 	iArches = Greater((iLength + ARCH_LENGTH / 2) / ARCH_LENGTH, 1);
 	for (i = 0; i < iArches; i++)
 	{
@@ -447,8 +420,8 @@ void CLinePlanner::DivideMotorway(int32 iLength)
 	int32			i;
 
 	iWidth = gasLineKinds[LK_Motorway].iWidth;
-	AddLane(true, 0, iLength, 0, LINE_LANE_WIDTH, false);
-	AddLane(true, 0, iLength, iWidth - LINE_LANE_WIDTH, iWidth, false);
+	AddAlley(true, 0, iLength, 0, LINE_LANE_WIDTH, false);
+	AddAlley(true, 0, iLength, iWidth - LINE_LANE_WIDTH, iWidth, false);
 
 	Turn(&cRect, 0, iLength, iWidth / 2, iWidth / 2 + 1);
 	psCell = mpcLayout->GetCell(cRect.GetLeft() - (mbAlongX ? 1 : 0), cRect.GetTop() - (mbAlongX ? 0 : 1));
@@ -519,54 +492,5 @@ void CLinePlanner::OpenSlip(int32 iAlong, int32 iAcross)
 			psCell->uiMarks = (uint8)(LAYOUT_LINE | LAYOUT_CROSSING | (mbAlongX ? LAYOUT_ALONG_X : LAYOUT_ALONG_Y));
 		}
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A place in the piece, from along it and across it to the city's cells.
-//
-//////////////////////////////////////////////////////////////////////////
-void CLinePlanner::Turn(CInt32Rect* pcDest, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2)
-{
-	if (mbAlongX)
-	{
-		pcDest->Init(mcPiece.GetLeft() + iFrom, mcPiece.GetTop() + iAcross1, mcPiece.GetLeft() + iTo, mcPiece.GetTop() + iAcross2);
-	}
-	else
-	{
-		pcDest->Init(mcPiece.GetLeft() + iAcross1, mcPiece.GetTop() + iFrom, mcPiece.GetLeft() + iAcross2, mcPiece.GetTop() + iTo);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CLinePlanner::AddLane(bool bAlong, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, bool bPaved)
-{
-	CInt32Rect	cRect;
-	uint16		uiRoad;
-
-	Turn(&cRect, iFrom, iTo, iAcross1, iAcross2);
-	uiRoad = mpcLayout->AddRoad(CG_Alley, bAlong == mbAlongX, &cRect);
-	mpcLayout->GetRoads()->Get(uiRoad)->bArcade = bPaved;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-uint16 CLinePlanner::AddLot(int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, ELotUse eUse)
-{
-	CInt32Rect	cRect;
-	uint16		uiLot;
-
-	Turn(&cRect, iFrom, iTo, iAcross1, iAcross2);
-	uiLot = mpcLayout->AddLot(&cRect, muiBlock);
-	mpcLayout->GetLots()->Get(uiLot)->eUse = eUse;
-	return uiLot;
 }
 

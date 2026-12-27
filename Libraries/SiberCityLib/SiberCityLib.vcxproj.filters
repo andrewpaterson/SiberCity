@@ -243,6 +243,9 @@
     <ClCompile Include="DoorTurns.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="LayoutDivider.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="LotPlans.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -562,6 +565,9 @@
     </ClInclude>
     <ClInclude Include="DoorTurns.h">
       <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="LayoutDivider.h">
+      <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="LotPlans.h">
       <Filter>Source\Building</Filter>

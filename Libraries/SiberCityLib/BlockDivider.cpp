@@ -48,31 +48,6 @@ static_assert(NUM_ROWS(gasBlockKinds) == CD_Max, "A row for each district.");
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-void CBlockDivider::Init(CCityLayout* pcLayout, CRandom* pcRandom)
-{
-	mpcLayout = pcLayout;
-	mpcRandom = pcRandom;
-	muiBlock = CITY_NONE;
-	mcBlock.Init(0, 0, 0, 0);
-	mbAlongX = true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CBlockDivider::Kill(void)
-{
-	mpcRandom = NULL;
-	mpcLayout = NULL;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Its district is needed first.  A block on the city's edge always has an
 // alley, as lots along the edge have no other road.
 //
@@ -86,9 +61,7 @@ void CBlockDivider::Divide(uint16 uiBlock, int32 iAlleyDepth)
 	bool			bHighRoad;
 
 	psBlock = mpcLayout->GetBlocks()->Get(uiBlock);
-	muiBlock = uiBlock;
-	mcBlock = psBlock->cRect;
-	mbAlongX = mcBlock.GetWidth() >= mcBlock.GetHeight();
+	Start(uiBlock, psBlock->cRect.GetWidth() >= psBlock->cRect.GetHeight());
 	iLength = GetLength(&mcBlock, mbAlongX);
 	iDepth = GetBreadth(&mcBlock, mbAlongX);
 	bLowRoad = GetStart(&mcBlock, !mbAlongX) > 0;
@@ -346,60 +319,5 @@ void CBlockDivider::AddPiece(SBlockStrip* psStrip, int32 iFrom, int32 iTo)
 bool CBlockDivider::IsLikely(int32 iPercent)
 {
 	return mpcRandom->Next(0, 99) < iPercent;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A place in the block, from along it and across it to the city's cells.
-// The two edges across may be either way round.
-//
-//////////////////////////////////////////////////////////////////////////
-void CBlockDivider::Turn(CInt32Rect* pcDest, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2)
-{
-	int32	iLow;
-	int32	iHigh;
-
-	iLow = Lesser(iAcross1, iAcross2);
-	iHigh = Greater(iAcross1, iAcross2);
-	if (mbAlongX)
-	{
-		pcDest->Init(mcBlock.GetLeft() + iFrom, mcBlock.GetTop() + iLow, mcBlock.GetLeft() + iTo, mcBlock.GetTop() + iHigh);
-	}
-	else
-	{
-		pcDest->Init(mcBlock.GetLeft() + iLow, mcBlock.GetTop() + iFrom, mcBlock.GetLeft() + iHigh, mcBlock.GetTop() + iTo);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CBlockDivider::AddAlley(bool bAlong, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, bool bArcade)
-{
-	CInt32Rect	cRect;
-	uint16		uiRoad;
-
-	Turn(&cRect, iFrom, iTo, iAcross1, iAcross2);
-	uiRoad = mpcLayout->AddRoad(CG_Alley, bAlong == mbAlongX, &cRect);
-	mpcLayout->GetRoads()->Get(uiRoad)->bArcade = bArcade;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A lot that's to be built on is vacant until its use is picked.
-//
-//////////////////////////////////////////////////////////////////////////
-void CBlockDivider::AddLot(int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, ELotUse eUse)
-{
-	CInt32Rect	cRect;
-	uint16		uiLot;
-
-	Turn(&cRect, iFrom, iTo, iAcross1, iAcross2);
-	uiLot = mpcLayout->AddLot(&cRect, muiBlock);
-	mpcLayout->GetLots()->Get(uiLot)->eUse = eUse;
 }
 

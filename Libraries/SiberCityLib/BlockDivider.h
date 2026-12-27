@@ -20,8 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __BLOCK_DIVIDER_H__
 #define __BLOCK_DIVIDER_H__
-#include "BaseLib/StdRandom.h"
-#include "CityLayout.h"
+#include "LayoutDivider.h"
 
 
 //How long a lot may be along its road, by its district.
@@ -59,21 +58,9 @@ struct SBlockStrip
 //there may be a gap: an arcade, or a yard that goes from the street to the alley.
 //
 //Every lot that's built on is on a road or an alley, whatever yards are beside it.
-//
-//It's all worked out along the block and across it, and turned to the way the block lies when it's put on the layout.
-class CBlockDivider
+class CBlockDivider : public CLayoutDivider
 {
-protected:
-	CCityLayout*	mpcLayout;
-	CRandom*		mpcRandom;
-	uint16			muiBlock;
-	CInt32Rect		mcBlock;
-	bool			mbAlongX;
-
 public:
-	void	Init(CCityLayout* pcLayout, CRandom* pcRandom);
-	void	Kill(void);
-
 	void	Divide(uint16 uiBlock, int32 iAlleyDepth);
 
 protected:
@@ -85,9 +72,6 @@ protected:
 	void	AddPiece(SBlockStrip* psStrip, int32 iFrom, int32 iTo);
 
 	bool	IsLikely(int32 iPercent);
-	void	Turn(CInt32Rect* pcDest, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2);
-	void	AddAlley(bool bAlong, int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, bool bArcade);
-	void	AddLot(int32 iFrom, int32 iTo, int32 iAcross1, int32 iAcross2, ELotUse eUse);
 };
 
 
