@@ -58,6 +58,14 @@ struct SMadePicture
 };
 
 
+//The two sides of a pattern that can be seen, each a row of fine cells for each of its heights.
+struct SPatternSides
+{
+	uint16	auiEast[PATTERN_SIZE * PATTERN_SIZE];
+	uint16	auiSouth[PATTERN_SIZE * PATTERN_SIZE];
+};
+
+
 //The pictures of a city: for each in its list the finished one, if a folder has it, and otherwise its guide.  After those
 //are the props' (CPropPictures), whether or not the city has any of them.  A guide is drawn when it's first asked for, as few
 //are ever seen, and they're put into a board's colours when they're first asked for in those.
@@ -132,10 +140,10 @@ public:
 	bool			FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
 	bool			FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPicture, SInt32Vec2* psPlace);
 	void			FindProp(int32 x, int32 y, const SCityProp* psProp, size* puiPicture, SInt32Vec2* psPlace);
-	void			DrawProps(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
-	void			DrawProps(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
-	void			DrawCell(CBoardPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
-	void			DrawCell(CColourPicture* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
+	template<class P>
+	void			DrawProps(P* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
+	template<class P>
+	void			DrawCell(P* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel);
 	void			DrawSheet(CColourPicture* pcDest, size uiPicture);
 	void			DrawMask(CColourPicture* pcDest, size uiPicture);
 
@@ -148,18 +156,71 @@ protected:
 	bool			LoadFinished(size uiPicture);
 	uint16			FindSlabKind(size uiPicture);
 	size			FindSlabPart(size uiPicture, int32 x, int32 y, int32 iLevel);
-	bool			HasLitWall(const SFinePattern* psTurned);
+	bool			HasLitWall(size uiPicture);
 	size			FindMade(const SMadePicture* psMade);
 	uint64			GetMadeKey(const SMadePicture* psMade);
 	size			GetFirstMade(void);
 	SMadePicture*	GetMade(size uiPicture);
 	size			StartMade(size uiPicture);
 	void			StopMade(void);
-	void			GetSides(size uiPicture, uint16* puiEast, uint16* puiSouth);
-	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture);
+	void			GetTurned(SFinePattern* psDest, size uiPicture);
+	void			GetSides(SPatternSides* psDest, size uiPicture);
+	SInt32Vec2		GetPlace(SInt32Vec3 sCell);
+	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTemplate<SSeenKind>* pasSeen = NULL);
+	void			DrawMade(CColourPicture* pcDest, size uiPicture);
+	CBoardPicture*	GetFor(CBoardPicture* pcDest, size uiPicture);
+	CColourPicture*	GetFor(CColourPicture* pcDest, size uiPicture);
+	const char*		GetDirectory(void);
 	void			GetFileName(CChars* pszDest, const char* szFolder, size uiPicture, const char* szEnd);
 	bool			WriteText(const char* szName, CChars* psz);
 };
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The props that stand on one level of a column, once that level is
+// drawn, as DrawCell does it: in a board's colours or in full colour, as
+// pcDest is.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class P>
+void CPictureStore::DrawProps(P* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+	size		uiProps;
+
+	for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+	{
+		if (psProp->uiLevel == iLevel)
+		{
+			FindProp(x, y, psProp, &uiPicture, &sPlace);
+			pcDest->Draw(GetFor(pcDest, uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
+		}
+		psProp++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A game cell's picture onto one whose (iLeft, iTop) is where the city's
+// northern corner is.  Cells are drawn from the farthest to the nearest,
+// and each column from the ground up.
+//
+//////////////////////////////////////////////////////////////////////////
+template<class P>
+void CPictureStore::DrawCell(P* pcDest, int32 iLeft, int32 iTop, int32 x, int32 y, int32 iLevel)
+{
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+
+	if (FindShownCell(x, y, iLevel, &uiPicture, &sPlace))
+	{
+		pcDest->Draw(GetFor(pcDest, uiPicture), iLeft + sPlace.x, iTop + sPlace.y);
+	}
+}
 
 
 #endif // __PICTURE_STORE_H__
