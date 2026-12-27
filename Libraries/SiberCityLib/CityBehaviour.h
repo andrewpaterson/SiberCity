@@ -110,6 +110,14 @@ struct SCityWork
 };
 
 
+//Somebody who could work and has nowhere to.
+struct SJobless
+{
+	uint16		uiWho;
+	SInt32Vec2	sHome;	//The street by their door.
+};
+
+
 //Where children go: the rooms of one storey of a school, or a whole one that isn't gone into.
 struct SCitySchool
 {
@@ -507,7 +515,7 @@ protected:
 	uint16				FindShopFor(uint16 uiWho, uint8 uiService);
 	bool				FindInShop(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
 	void				FillShops(CArrayTemplate<SCityWork>* pasWork);
-	void				FillShop(SCityWork* psWork, CArrayTemplate<uint16>* pauiFree, CArrayTemplate<SInt32Vec2>* pasCells);
+	void				FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree);
 	bool				IsPoliceWork(SCityWork* psWork);
 	bool				IsShortOfStaff(SCityWork* psWork);
 	SPlace				GetOutside(uint16 uiWho);

@@ -524,34 +524,35 @@ uint16 CCityBehaviour::GetWashPrice(uint16 uiWho) { return (uint16)((GetShopAt(G
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FillShops(CArrayTemplate<SCityWork>* pasWork)
 {
-	CArrayTemplate<SInt32Vec2>	asCells;
-	CArrayTemplate<uint16>		auiFree;
+	CArrayTemplate<SJobless>	asFree;
+	SJobless					sFree;
 	SCityWork*					psWork;
-	SInt32Vec2					sCell;
 	uint16						uiWho;
 	size						ui;
+	int32						i;
 
-	asCells.Init();
-	auiFree.Init();
+	asFree.Init();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		if ((GetCreature(uiWho)->uiAge == CAG_Grown) && (GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE))
 		{
-			sCell = GetHomeCell(uiWho);
-			asCells.Add(&sCell);
-			auiFree.Add(&uiWho);
+			sFree.uiWho = uiWho;
+			sFree.sHome = GetHomeCell(uiWho);
+			asFree.Add(&sFree);
 		}
 	}
-	for (ui = 0; ui < pasWork->NumElements() * 2; ui++)
+	for (i = 0; i < 2; i++)
 	{
-		psWork = pasWork->Get(ui % pasWork->NumElements());
-		if ((ui < pasWork->NumElements()) == IsPoliceWork(psWork))
+		for (ui = 0; ui < pasWork->NumElements(); ui++)
 		{
-			FillShop(psWork, &auiFree, &asCells);
+			psWork = pasWork->Get(ui);
+			if (IsPoliceWork(psWork) == (i == 0))
+			{
+				FillShop(psWork, &asFree);
+			}
 		}
 	}
-	auiFree.Kill();
-	asCells.Kill();
+	asFree.Kill();
 }
 
 
@@ -568,27 +569,30 @@ bool CCityBehaviour::IsPoliceWork(SCityWork* psWork)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those who get a place there are taken out of the two arrays.
+// Those who get a place there are taken out of pasFree.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FillShop(SCityWork* psWork, CArrayTemplate<uint16>* pauiFree, CArrayTemplate<SInt32Vec2>* pasCells)
+void CCityBehaviour::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree)
 {
 	const SWorkKind*	psKind;
+	SJobless*			psFree;
 	SCityLot*			psLot;
+	SInt32Vec2			sDoor;
 	size				uiBest;
 	size				ui;
 	int32				iFar;
 	int32				iBest;
 
-	while (IsShortOfStaff(psWork) && !pauiFree->IsEmpty())
+	while (IsShortOfStaff(psWork) && !pasFree->IsEmpty())
 	{
 		psLot = msParts.pcCity->mcRecords.GetLot(psWork->uiLot);
+		sDoor.Init(psLot->uiDoorX, psLot->uiDoorY);
 		iBest = INT32_MAX;
 		uiBest = 0;
-		for (ui = 0; ui < pauiFree->NumElements(); ui++)
+		for (ui = 0; ui < pasFree->NumElements(); ui++)
 		{
-			iFar = abs(pasCells->Get(ui)->x - psLot->uiDoorX) + abs(pasCells->Get(ui)->y - psLot->uiDoorY);
-			iFar = GetFarByAny(*pauiFree->Get(ui), SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY), *pasCells->Get(ui), iFar * PATTERN_SIZE) / PATTERN_SIZE;
+			psFree = pasFree->Get(ui);
+			iFar = GetFarByAny(psFree->uiWho, sDoor, psFree->sHome, GetCellsApart(psFree->sHome, sDoor) * PATTERN_SIZE) / PATTERN_SIZE;
 			if (iFar < iBest)
 			{
 				iBest = iFar;
@@ -600,9 +604,8 @@ void CCityBehaviour::FillShop(SCityWork* psWork, CArrayTemplate<uint16>* pauiFre
 			return;
 		}
 		psKind = GetWorkKind(psWork->uiKind);
-		GivePost(*pauiFree->Get(uiBest), AddPostIn(psWork, (uint16)Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
-		pauiFree->RemoveAt(uiBest);
-		pasCells->RemoveAt(uiBest);
+		GivePost(pasFree->Get(uiBest)->uiWho, AddPostIn(psWork, (uint16)Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
+		pasFree->RemoveAt(uiBest);
 	}
 }
 
