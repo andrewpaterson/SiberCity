@@ -788,8 +788,11 @@ void CCityBehaviour::AddPosts(CPeoplePlan* pcPlan)
 	{
 		psHousehold = pcPlan->GetHousehold(ui);
 		uiKind = GetArea(psHousehold->uiDwelling)->uiKind;
-		uiAge = GetCreature((uint16)(psHousehold->uiFirst + psHousehold->uiPeople - 1))->uiAge;
-		bYoung = uiAge <= CAG_Child;
+		bYoung = false;
+		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
+		{
+			bYoung = bYoung || (GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge <= CAG_Child);
+		}
 		msParts.pcPaths->Measure(GetHomeCell(psHousehold->uiFirst));
 		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
 		{
