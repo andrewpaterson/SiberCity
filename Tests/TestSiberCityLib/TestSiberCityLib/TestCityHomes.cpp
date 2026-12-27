@@ -20,6 +20,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include <string.h>
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PersonClothes.h"
@@ -160,7 +162,7 @@ static void TestCityHomesOffers(CCityHomes* pcHomes)
 //////////////////////////////////////////////////////////////////////////
 //
 // Homes, but for a few of them, have as many people as they've beds for and no more; whoever's a child lives with
-// someone who isn't; and no more people are made than are wanted.
+// someone who isn't; and no more people are made than are wanted.  Of the studios for two, some are empty and many are one person's.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPeoplePlan(CCityHomes* pcHomes)
@@ -175,6 +177,9 @@ static void TestPeoplePlan(CCityHomes* pcHomes)
 	int32				iMinders;
 	int32				iYoung;
 	int32				iApart;
+	int32				iForTwo;
+	int32				iForTwoLived;
+	int32				iForTwoAlone;
 	uint16				uiNext;
 
 	cPlan.Init();
@@ -183,6 +188,14 @@ static void TestPeoplePlan(CCityHomes* pcHomes)
 	iCrowded = 0;
 	iAlone = 0;
 	iApart = 0;
+	iForTwo = 0;
+	iForTwoLived = 0;
+	iForTwoAlone = 0;
+	for (ui = 0; ui < pcHomes->NumDwellings(); ui++)
+	{
+		psArea = pcHomes->GetArea(ui);
+		iForTwo += ((psArea->uiKind == HK_Studio) && (psArea->uiBeds == 2) && (psArea->uiCots == 0)) ? 1 : 0;
+	}
 	uiNext = 0;
 	for (ui = 0; ui < cPlan.NumHouseholds(); ui++)
 	{
@@ -191,6 +204,11 @@ static void TestPeoplePlan(CCityHomes* pcHomes)
 		iCrowded += ((psHousehold->uiPeople == 0) || (psHousehold->uiPeople > psArea->uiBeds + psArea->uiCots)) ? 1 : 0;
 		iApart += (psHousehold->uiFirst != uiNext) ? 1 : 0;
 		uiNext = (uint16)(uiNext + psHousehold->uiPeople);
+		if ((psArea->uiKind == HK_Studio) && (psArea->uiBeds == 2) && (psArea->uiCots == 0))
+		{
+			iForTwoLived++;
+			iForTwoAlone += (psHousehold->uiPeople == 1) ? 1 : 0;
+		}
 		iMinders = 0;
 		iYoung = 0;
 		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
@@ -204,6 +222,10 @@ static void TestPeoplePlan(CCityHomes* pcHomes)
 	AssertInt(0, iAlone);
 	AssertInt(0, iApart);
 	AssertSize(uiNext, cPlan.NumPeople());
+	gcLogger.Info2("Studios for two: ", IntToString(iForTwo), ", ", IntToString(iForTwoLived), " of them lived in and ", IntToString(iForTwoAlone), " of those by one person", NULL);
+	AssertTrue(iForTwo > 50);
+	AssertTrue((iForTwoLived * 100 >= iForTwo * 65) && (iForTwoLived * 100 <= iForTwo * 92));
+	AssertTrue((iForTwoAlone * 100 >= iForTwoLived * 33) && (iForTwoAlone * 100 <= iForTwoLived * 65));
 
 	cPlan.Make(pcHomes, 5, 300);
 	AssertTrue((cPlan.NumPeople() <= 300) && (cPlan.NumPeople() > 200));

@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 8 and 10
-Next: step 9, then steps 13 and 14 (longer fights and staffed food stalls, which the user chose on 2026-12-27), then step 11, whose first part is built
+Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 10
+Next: steps 13 and 14 (longer fights and staffed food stalls, which the user chose on 2026-12-27), then step 11, whose first part is built
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -373,6 +373,30 @@ Done when: people are at their post from 6:00 to 10:30 as much as they were befo
 onto floor that can be walked to, there's a seat for about every 8 who sleep there,
 and there are no heaps in pod rooms or common rooms. There are as many more homes for two as we settle on, with single
 people in most of them, and as many people in the city as now.
+
+Built 2026-12-27:
+- A room of pods is a rectangle (CRoomPlanner::CutBeds), four squares wide where it can be, and its pods are in rows that
+  face each other over an aisle two squares wide (CRoomFurnisher::PutPods).  Rooms narrower than four squares have an aisle
+  of one.  What's left over goes to the corridor, the washroom or the common room beside it, and to a pod room only
+  where there's nothing else.
+- Every pod's front is clear from end to end and is walked to from the room's door, or it isn't put there.  Nobody in a
+  pod room sleeps on anything else.  Lockers have a place by the door in rooms of 16 squares or more, and a shoe rack
+  wherever one goes.
+- Each storey's common rooms and washrooms are by how big it is: a seat for every 6 who sleep in pods and every 8 in
+  bunks (it was one for every 63 in pods), and a toilet for every 17 (one for about 70).
+- The new split, in three cities of 640 by 640, with as many people as there were, to within 2 in 100:
+    seed 2: 3,660 in pods (4,650), 3,840 in dormitories (2,740), 2,950 in studios (3,360)
+    Homes for two are about 2,580 (1,590).  About 430 are empty (100), and about 660 are let to one person (30).
+  Nearly all the new ones are studios with a second bed (STUDIOS_FOR_TWO), and there are more dormitories to make up
+  for the pods.  A studio's rent is the same with either, and whoever'd live in one can pay it alone.
+- Whoever moves takes the smallest home that's big enough, so those by themselves leave the bigger ones for couples and
+  families.
+- Street doors are as they were.  Of those late for work only about 2 in 100 were held up anywhere, by doors or
+  anything else.  People left too late: the way took a third longer than it was reckoned to.  They allow for it now.
+  At their post from 6:00 to 10:30: 69.0% (59.7% with the new rooms alone, and 67% before step 4).
+- Somebody who isn't being watched waits in the middle of a wide road as others do.  They used to walk on, and one was
+  under a stopped vehicle in TestCityTraffic.
+TestCityPods looks at every pod of a city, and TestCityHomes at who has the homes for two.
 
 Step 10: walking in the road
 ----------------------------

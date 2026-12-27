@@ -39,6 +39,8 @@ struct SHomeTerms
 
 
 #define HOMES_EMPTY			6		//Of 100 homes.
+#define STUDIOS_EMPTY		16		//Of 100 studios for two that are empty as well, so that there's somewhere for two who'd live together.
+#define STUDIOS_LET_TO_ONE	45		//Of 100 of the rest of them.
 #define PRICE_OF_MACHINE	9		//A meal from a machine,
 #define PRICE_OF_CANTEEN	7		//at work,
 #define PRICE_EATING_OUT	12		//and at a counter, from this to

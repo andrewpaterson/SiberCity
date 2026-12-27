@@ -36,6 +36,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WORTH_OF_LINE		300		//Going on with a line, before how far along it is: more than any other wall can be.
 #define LINE_GAP_CHANCE		10		//Of 100, that one's left out of a line.
 #define ROW_GAP_CHANCE		6		//The same, of a row.
+#define PODS_AISLE			2		//Game cells between two rows of pods that face each other.
+#define PODS_LOCKERS		16		//Lockers have a place in a room of this many game cells or more, and where a pod won't go in a smaller one.
 #define ROW_STRETCH			(ROW_AISLE - 1)	//Game cells of a row between one way through it and the next.
 
 
@@ -310,18 +312,24 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_Bunks,	0,	PR_Radiator,	FU_Wall,	70,	0,	1,	0},
 	{RK_Bunks,	0,	PR_FuseCabinet,	FU_Wall,	30,	0,	1,	0},
 	{RK_Bunks,	0,	PR_ClothesPile,	FU_Corner,	60,	0,	2,	10},
-	{RK_Pods,	0,	PR_Lockers,	FU_Wall,	70,	6,	1,	0},
-	{RK_Pods,	0,	PR_ShoeRack,	FU_Wall,	50,	5,	1,	0},
+	{RK_Pods,	0,	PR_ShoeRack,	FU_ByDoor,	100,	6,	1,	0},
 	{RK_Common,	(HOME(HK_Pods)),	PR_FrontDesk,	FU_Wall,	100,	0,	1,	0},
 	{RK_Common,	(HOME(HK_Pods)),	PR_SwivelChair,	FU_Corner,	40,	0,	1,	0},
 	{RK_Common,	(HOME(HK_Pods)),	PR_VendingMachine,	FU_Wall,	100,	0,	1,	0},
-	{RK_Common,	(HOME(HK_Pods)),	PR_Sofa,	FU_Wall,	80,	0,	1,	0},
+	{RK_Common,	(HOME(HK_Pods)),	PR_Sofa,	FU_Wall,	100,	0,	1,	0},
 	{RK_Common,	(HOME(HK_Pods)),	PR_Television,	FU_Opposite,	90,	0,	1,	0},
-	{RK_Common,	(HOME(HK_Pods)),	PR_LowTable,	FU_Middle,	40,	10,	1,	0},
+	{RK_Common,	(HOME(HK_Pods)),	PR_WaitingBench,	FU_Wall,	100,	0,	4,	6},
+	{RK_Common,	(HOME(HK_Pods)),	PR_LongTable,	FU_Middle,	100,	9,	1,	0},
+	{RK_Common,	(HOME(HK_Pods)),	PR_KitchenStool,	FU_Seat,	100,	9,	4,	0},
+	{RK_Common,	(HOME(HK_Pods)),	PR_LongTable,	FU_Middle,	100,	18,	1,	0},
+	{RK_Common,	(HOME(HK_Pods)),	PR_KitchenStool,	FU_Seat,	100,	18,	4,	0},
 	{RK_Common,	(HOME(HK_Pods)),	PR_ShoeRack,	FU_Wall,	70,	0,	1,	0},
 	{RK_Common,	(HOME(HK_Pods)),	PR_BigPlant,	FU_Corner,	60,	0,	1,	0},
-	{RK_Common,	(HOME(HK_Dormitory)),	PR_LongTable,	FU_Middle,	100,	8,	3,	10},
+	{RK_Common,	(HOME(HK_Dormitory)),	PR_WaitingBench,	FU_Wall,	100,	0,	4,	7},
+	{RK_Common,	(HOME(HK_Dormitory)),	PR_LongTable,	FU_Middle,	100,	8,	1,	0},
 	{RK_Common,	(HOME(HK_Dormitory)),	PR_KitchenStool,	FU_Seat,	100,	8,	4,	0},
+	{RK_Common,	(HOME(HK_Dormitory)),	PR_LongTable,	FU_Middle,	100,	18,	1,	0},
+	{RK_Common,	(HOME(HK_Dormitory)),	PR_KitchenStool,	FU_Seat,	100,	18,	4,	0},
 	{RK_Common,	(HOME(HK_Dormitory)),	PR_Television,	FU_Wall,	90,	0,	1,	0},
 	{RK_Common,	(HOME(HK_Dormitory)),	PR_NoticeBoard,	FU_Wall,	90,	0,	1,	0},
 	{RK_Common,	(HOME(HK_Dormitory)),	PR_KitchenSink,	FU_Wall,	90,	0,	1,	0},
@@ -1517,7 +1525,7 @@ void CRoomFurnisher::Furnish(size uiRoom, int32 iBeds, int32* piPut)
 
 	if (iBeds > 0)
 	{
-		*piPut = PutBeds(iBeds);
+		*piPut = (psRoom->uiKind == RK_Pods) ? PutPods() : PutBeds(iBeds);
 	}
 	uiHome = GetHomeKind(psRoom);
 	bLast = true;
@@ -1626,11 +1634,7 @@ int32 CRoomFurnisher::PutBeds(int32 iBeds)
 	while (bMore && (iPut < iBeds))
 	{
 		uiProp = PR_SingleBed;
-		if (psRoom->uiKind == RK_Pods)
-		{
-			uiProp = PR_SleepingPods;
-		}
-		else if (psRoom->uiKind == RK_Bunks)
+		if (psRoom->uiKind == RK_Bunks)
 		{
 			uiProp = PR_BunkBed;
 		}
@@ -1665,10 +1669,167 @@ int32 CRoomFurnisher::PutBeds(int32 iBeds)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Rows of pods that face each other, or stand back to back, whichever way across the room there are the most of them.
+// Nobody sleeps there on anything else.  Returns how many can sleep in them.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomFurnisher::PutPods(void)
+{
+	static const SInt32Vec2	asAcross[] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+	int32					iMost;
+	int32					iBest;
+	int32					iPods;
+	int32					i;
+	bool					bLockers;
+
+	bLockers = (mcFloor.GetRoom()->uiCells >= PODS_LOCKERS) && PutOne(PR_Lockers, FU_ByDoor, true);
+	iMost = 0;
+	iBest = 0;
+	for (i = 0; i < CS_Max; i++)
+	{
+		iPods = PutPodRows(asAcross[i], false);
+		if (iPods > iMost)
+		{
+			iMost = iPods;
+			iBest = i;
+		}
+	}
+	iPods = (iMost == 0) ? 0 : PutPodRows(asAcross[iBest], true);
+	if (!bLockers)
+	{
+		PutOne(PR_Lockers, FU_ByDoor, true);
+	}
+	return iPods * GetBedPlaces(PR_SleepingPods);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From one side of the room to the other: a row, an aisle, and a row that faces the first.  Where there's more room there's
+// one behind that with its own aisle, and so on.  Returns how many there are, or how many there might be if they aren't put.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomFurnisher::PutPodRows(SInt32Vec2 sAcross, bool bPut)
+{
+	SCityRoom*	psRoom;
+	SInt32Vec2	sFirst;
+	SInt32Vec2	sCell;
+	uint8		uiAhead;	//The side that a pod's back is to if it faces across, and
+	uint8		uiBack;		//if it faces back.
+	int32		iAcross;
+	int32		iAlong;
+	int32		iAisle;
+	int32		iRow;
+	int32		iPods;
+	int32		i;
+	bool		bBack;
+
+	psRoom = mcFloor.GetRoom();
+	iAcross = (sAcross.x != 0) ? psRoom->uiWidth : psRoom->uiDepth;
+	iAlong = (sAcross.x != 0) ? psRoom->uiDepth : psRoom->uiWidth;
+	sFirst.Init(psRoom->uiX + ((sAcross.x < 0) ? iAcross - 1 : 0), psRoom->uiY + ((sAcross.y < 0) ? iAcross - 1 : 0));
+	uiAhead = (uint8)((sAcross.x != 0) ? ((sAcross.x > 0) ? CS_West : CS_East) : ((sAcross.y > 0) ? CS_North : CS_South));
+	uiBack = (uint8)((uiAhead + 2) & 3);
+	iAisle = Lesser(PODS_AISLE, iAcross - 2);
+	iPods = 0;
+	bBack = false;
+	for (iRow = 0; (iRow < iAcross) && (iAisle > 0); )
+	{
+		for (i = 0; i < iAlong; i++)
+		{
+			sCell.Init(sFirst.x + sAcross.x * iRow + abs(sAcross.y) * i, sFirst.y + sAcross.y * iRow + abs(sAcross.x) * i);
+			if (IsPodPlace(sCell.x, sCell.y, bBack ? uiBack : uiAhead, iAisle))
+			{
+				iPods += PutPod(sCell.x, sCell.y, bBack ? uiBack : uiAhead, bPut) ? 1 : 0;
+			}
+		}
+		if (bBack)
+		{
+			iRow++;		//The next is back to back with it.
+		}
+		else if (iAcross - iRow >= 2 * (iAisle + 1) + 1)
+		{
+			iRow += iAisle + 1;
+		}
+		else
+		{
+			//The last that faces back is by the other wall, however wide that leaves the aisle.
+			iRow = (iRow + iAisle < iAcross - 1) ? iAcross - 1 : iAcross;
+		}
+		bBack = !bBack;
+	}
+	return iPods;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a pod might be in a game cell: it's in the room with an aisle before it, and there's room for one beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::IsPodPlace(int32 x, int32 y, uint8 uiTurn, int32 iAisle)
+{
+	SInt32Vec2	sBack;
+	SInt32Vec2	sBeside;
+	int32		iSide;
+	int32		i;
+	bool		bBeside;
+
+	sBack = GetSideStep((ECitySide)uiTurn);
+	sBeside = GetSideStep((ECitySide)((uiTurn + 1) & 3));
+	bBeside = false;
+	for (iSide = -1; iSide <= 1; iSide++)
+	{
+		for (i = -iAisle; (i <= 0) && mcFloor.IsInRoom(x + sBeside.x * iSide + sBack.x * i, y + sBeside.y * iSide + sBack.y * i); i++)
+		{
+		}
+		if ((iSide == 0) && (i <= 0))
+		{
+			return false;
+		}
+		bBeside = bBeside || ((iSide != 0) && (i > 0));
+	}
+	return bBeside;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its back is as near the wall as it goes.  If it isn't put, this is whether there's room for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::PutPod(int32 x, int32 y, uint8 uiTurn, bool bPut)
+{
+	SFurnishPlace	sPlace;
+	SInt32Vec2		sSize;
+	int32			iX;
+	int32			iY;
+
+	sSize = mpcGrid->GetPropTable()->Get(PR_SleepingPods)->asSizes[uiTurn];
+	iX = IsStripFilled(x, y, CS_West) ? 1 : 0;
+	iY = IsStripFilled(x, y, CS_North) ? 1 : 0;
+	if (uiTurn == CS_East)
+	{
+		iX = PATTERN_SIZE - sSize.x - (IsStripFilled(x, y, CS_East) ? 1 : 0);
+	}
+	else if (uiTurn == CS_South)
+	{
+		iY = PATTERN_SIZE - sSize.y - (IsStripFilled(x, y, CS_South) ? 1 : 0);
+	}
+	sPlace.sCorner.Init(x * PATTERN_SIZE + iX, y * PATTERN_SIZE + iY);
+	sPlace.uiTurn = uiTurn;
+	sPlace.iWorth = 0;
+	return bPut ? TryPlace(PR_SleepingPods, true, &sPlace) : mcFloor.CanPut(PR_SleepingPods, uiTurn, sPlace.sCorner);
+}
+
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They're in lines where a room's for nothing but sleeping many.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFurnisher::PutBed(uint16 uiProp) { return PutOne(uiProp, ((mcFloor.GetRoom()->uiKind == RK_Pods) || (mcFloor.GetRoom()->uiKind == RK_Bunks)) ? FU_Line : FU_Corner, true); }
+bool CRoomFurnisher::PutBed(uint16 uiProp) { return PutOne(uiProp, (mcFloor.GetRoom()->uiKind == RK_Bunks) ? FU_Line : FU_Corner, true); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -2114,6 +2275,10 @@ int32 CRoomFurnisher::GetWorth(uint16 uiProp, EFurnishing eHow, SInt32Vec2 sCorn
 	{
 		return GetBedsideWorth(uiProp, sCorner, uiTurn);
 	}
+	if (eHow == FU_ByDoor)
+	{
+		return (mcFloor.NumDoors() > 0) ? -abs(sCorner.x - mcFloor.GetDoor(0).x) - abs(sCorner.y - mcFloor.GetDoor(0).y) : 0;
+	}
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
 	sSize = psShape->asSizes[uiTurn];
 	bNear = (uiTurn == CS_East) || (uiTurn == CS_South);
@@ -2444,7 +2609,7 @@ bool CRoomFurnisher::IsAllReached(SInt32Vec2 sCorner, SInt32Vec2 sSize)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether someone can stand right up against it, on a side it's used from.  A counter that's served from has to be got
-// behind as well.
+// behind as well, and a pod's front is clear from one end to the other.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFurnisher::IsThingReached(SFurnished* psThing)
@@ -2454,6 +2619,10 @@ bool CRoomFurnisher::IsThingReached(SFurnished* psThing)
 	if (IsCounter(psThing->uiProp))
 	{
 		return IsSideReached(psThing, 0) && IsSideReached(psThing, 2);
+	}
+	if (psThing->uiProp == PR_SleepingPods)
+	{
+		return IsSideReached(psThing, 0, true);
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
@@ -2472,10 +2641,10 @@ bool CRoomFurnisher::IsThingReached(SFurnished* psThing)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The one that's so many quarter turns from its front.
+// The one that's so many quarter turns from its front: somewhere along it, or everywhere.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFurnisher::IsSideReached(SFurnished* psThing, int32 iSide)
+bool CRoomFurnisher::IsSideReached(SFurnished* psThing, int32 iSide, bool bAllAlong)
 {
 	SFurnished	sThing;
 	SInt32Vec2	sPlace;
@@ -2484,17 +2653,17 @@ bool CRoomFurnisher::IsSideReached(SFurnished* psThing, int32 iSide)
 
 	sThing = *psThing;
 	sThing.uiTurn = (uint8)((psThing->uiTurn + iSide) & 3);
-	iHalf = (((sThing.uiTurn & 1) == 0) ? sThing.sSize.x : sThing.sSize.y) / 2;
+	iHalf = (((sThing.uiTurn & 1) == 0) ? sThing.sSize.x : sThing.sSize.y) / 2 - (bAllAlong ? 1 : 0);	//Whoever stands there takes up a fine cell on each side.
 	for (iAlong = -iHalf; iAlong <= iHalf; iAlong++)
 	{
 		sPlace = GetInFront(&sThing, SInt32Vec2(1, 1), 1);
 		sPlace.Init(sPlace.x + (((sThing.uiTurn & 1) == 0) ? iAlong : 0), sPlace.y + (((sThing.uiTurn & 1) != 0) ? iAlong : 0));
-		if (mcFloor.IsReached(sPlace))
+		if (mcFloor.IsReached(sPlace) != bAllAlong)
 		{
-			return true;
+			return !bAllAlong;
 		}
 	}
-	return false;
+	return bAllAlong;
 }
 
 

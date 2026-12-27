@@ -286,6 +286,7 @@ public:
 	void				TakeTurn(uint16 uiWho) override;
 	void				TakeSeenTurn(uint16 uiWho) override;
 	uint16				GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo) override;
+	uint16				GetWayToPost(uint16 uiWho) override;
 	SPlace				GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll) override;
 	bool				FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt) override;
 	bool				IsHome(uint16 uiWho) override;

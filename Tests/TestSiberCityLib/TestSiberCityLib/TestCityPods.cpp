@@ -24,12 +24,14 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/RoomFloor.h"
 #include "TestLib/Assert.h"
 
 
 #define PODS_PEOPLE			2000
 #define PODS_MINUTES		90
 #define PODS_LOOKS			5		//Minutes between one look at them all and the next.
+#define PODS_SIDE			256		//Game cells the city whose pods are looked at one by one is.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -138,6 +140,137 @@ static void TestPodsInTheEvening(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether whoever's come in at the room's door can stand anywhere along a pod's front, right up against it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsFrontClear(CCityMaker* pcMaker, CRoomFloor* pcFloor, SInt32Vec3 sCorner, uint8 uiTurn)
+{
+	SInt32Vec2	sSize;
+	SInt32Vec2	sFront;
+	int32		i;
+
+	sSize = pcMaker->mcGrid.GetPropTable()->Get(PR_SleepingPods)->asSizes[uiTurn];
+	for (i = 1; i < (((uiTurn & 1) == 0) ? sSize.x : sSize.y) - 1; i++)
+	{
+		switch (uiTurn)
+		{
+		case CS_North:	sFront.Init(sCorner.x + i, sCorner.y + sSize.y + 1);	break;
+		case CS_East:	sFront.Init(sCorner.x - 2, sCorner.y + i);				break;
+		case CS_South:	sFront.Init(sCorner.x + i, sCorner.y - 2);				break;
+		default:		sFront.Init(sCorner.x + sSize.x + 1, sCorner.y + i);	break;
+		}
+		if (!pcFloor->IsReached(sFront))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every pod's front is clear from end to end and is got to from the room's door, there's nothing else to sleep on, and none stands by
+// itself.  Those who sleep there have somewhere to sit and to wash.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPodRooms(CCityMaker* pcMaker)
+{
+	CRoomFloor	cFloor;
+	SCityRoom*	psRoom;
+	SCityProp*	psProps;
+	uint16		uiKind;
+	size		uiRoom;
+	size		uiProps;
+	size		ui;
+	int32		iLevel;
+	int32		iPods;
+	int32		iHere;
+	int32		iBlocked;
+	int32		iOtherBeds;
+	int32		iAlone;
+	int32		iRooms;
+	int32		iLockers;
+	int32		iSeats;
+	int32		iToilets;
+	int32		iBunks;
+	int32		x;
+	int32		y;
+
+	cFloor.Init(&pcMaker->mcGrid, &pcMaker->mcRooms);
+	iPods = 0;
+	iBlocked = 0;
+	iOtherBeds = 0;
+	iAlone = 0;
+	iRooms = 0;
+	iLockers = 0;
+	iSeats = 0;
+	iToilets = 0;
+	iBunks = 0;
+	for (uiRoom = 0; uiRoom < pcMaker->mcRooms.NumRooms(); uiRoom++)
+	{
+		psRoom = pcMaker->mcRooms.GetRoom(uiRoom);
+		if ((psRoom->uiKind != RK_Pods) && (psRoom->uiKind != RK_Bunks) && (psRoom->uiKind != RK_Common) && (psRoom->uiKind != RK_Washroom))
+		{
+			continue;
+		}
+		if (psRoom->uiKind == RK_Pods)
+		{
+			iRooms++;
+			cFloor.Load(uiRoom);
+			AssertTrue(cFloor.NumDoors() > 0);
+			cFloor.Reach(cFloor.GetDoor(0));
+		}
+		iHere = 0;
+		for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+		{
+			for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+			{
+				iLevel = pcMaker->mcGrid.GetGroundLevel(x, y) + psRoom->uiStorey * LEVELS_IN_STOREY;
+				uiProps = (pcMaker->mcRooms.GetCell(x, y, psRoom->uiStorey)->uiRoom == uiRoom) ? pcMaker->mcGrid.GetProps(x, y, &psProps) : 0;
+				for (ui = 0; ui < uiProps; ui++)
+				{
+					uiKind = GetPlainProp(psProps[ui].uiProp);
+					if (psProps[ui].uiLevel != iLevel)
+					{
+						continue;
+					}
+					iSeats += ((psRoom->uiKind == RK_Common) && (uiKind == PR_WaitingBench)) ? 3 : 0;
+					iSeats += ((psRoom->uiKind == RK_Common) && (uiKind == PR_Sofa)) ? 2 : 0;
+					iSeats += ((psRoom->uiKind == RK_Common) && ((uiKind == PR_KitchenStool) || (uiKind == PR_SwivelChair))) ? 1 : 0;
+					iToilets += ((psRoom->uiKind == RK_Washroom) && (uiKind == PR_Toilet)) ? 1 : 0;
+					iBunks += ((psRoom->uiKind == RK_Bunks) && (uiKind == PR_BunkBed)) ? 1 : 0;
+					if (psRoom->uiKind == RK_Pods)
+					{
+						iOtherBeds += ((uiKind == PR_BunkBed) || (uiKind == PR_SingleBed) || (uiKind == PR_DoubleBed) || (uiKind == PR_Mattress)) ? 1 : 0;
+						iLockers += (uiKind == PR_Lockers) ? 1 : 0;
+						if (uiKind == PR_SleepingPods)
+						{
+							iHere++;
+							iBlocked += IsFrontClear(pcMaker, &cFloor, pcMaker->mcGrid.GetPropPlace(x, y, &psProps[ui]), (uint8)(psProps[ui].uiPlace >> PROP_TURN_SHIFT)) ? 0 : 1;
+						}
+					}
+				}
+			}
+		}
+		iPods += iHere;
+		iAlone += (iHere == 1) ? 1 : 0;
+	}
+	gcLogger.Info2("Pods: ", IntToString(iPods), " in ", IntToString(iRooms), " rooms, ", IntToString(iLockers), " of them with lockers, and ", IntToString(iBunks), " bunks, with ", IntToString(iSeats), " seats and ", IntToString(iToilets), " toilets", NULL);
+	AssertTrue(iPods > 200);
+	AssertInt(0, iBlocked);
+	AssertInt(0, iOtherBeds);
+	AssertInt(0, iAlone);
+	AssertTrue(iLockers * 2 > iRooms);
+	AssertTrue((iPods + iBunks) * 2 <= iSeats * 9);
+	AssertTrue((iPods + iBunks) * 2 <= iToilets * 25);
+	cFloor.Kill();
+}
+
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -151,6 +284,11 @@ void TestCityPods(void)
 	cMaker.Init();
 	cMaker.Make(2, 160, 160);
 	TestPodsInTheEvening(&cMaker);
+	cMaker.Kill();
+
+	cMaker.Init();
+	cMaker.Make(2, PODS_SIDE, PODS_SIDE);
+	TestPodRooms(&cMaker);
 	cMaker.Kill();
 
 	ObjectsKill(false);

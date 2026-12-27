@@ -38,6 +38,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FIRST_DAY				7		//A Monday.  The week's rent is paid on it.
 #define WAY_LONGER				5 / 4	//Than straight there: the ways round, and waiting to cross.
 #define WAY_LONGER_INDOORS		5 / 4	//The ways round there, and the others who are about.
+#define WAY_LONGER_ONE_IN	3		//The way to work is taken to be longer by one part in so many,
+#define WAY_SPARE			10		//and so many minutes,
+#define WAY_ALLOWED_MOST	210		//but nobody allows more than this for it.
 #define FAR_MOST				60000
 #define WAY_AS_RECKONED			16
 #define WAY_WAITING				9 / 8	//Than the way itself, for waiting to cross.
@@ -1679,6 +1682,22 @@ int32 CCityBehaviour::GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo)
 {
 	return GetFarByAny(uiWho, GetHomeCell(uiWho), sTo, (int32)msParts.pcPaths->GetMeasured(sTo) * PATTERN_SIZE) / PATTERN_SIZE;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The way to work takes longer than it's reckoned to, with the stairs, the lifts, the crossings and whoever's in the way, and
+// they've been there often enough to know.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetWayToPost(uint16 uiWho)
+{
+	uint16	uiTravel;
+
+	uiTravel = CPersonWorld::GetWayToPost(uiWho);
+	return (uint16)Lesser(uiTravel + uiTravel / WAY_LONGER_ONE_IN + WAY_SPARE, WAY_ALLOWED_MOST);
+}
+
 
 
 //////////////////////////////////////////////////////////////////////////
