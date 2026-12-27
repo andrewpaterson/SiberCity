@@ -104,6 +104,19 @@ const SVehicleKind	gasVehicleKinds[] =
 static_assert(NUM_ROWS(gasVehicleKinds) == VK_Max, "A row for each kind of vehicle.");
 
 
+//What a junction's lights are at, in the order that they go round.
+enum ELightPhase
+{
+	LP_Main,		//The larger road goes,
+	LP_MainClear,
+	LP_Other,		//then the other,
+	LP_OtherClear,
+	LP_Walk,		//and then everybody on foot.
+	LP_WalkClear,
+	LP_Max,
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // The way of VEHICLE_HEADINGS nearest to that of x and y.
@@ -695,24 +708,45 @@ void CCityTraffic::MarkCrossings(size uiJunction)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// And how many ticks are left of it, with this one.
+//
+//////////////////////////////////////////////////////////////////////////
+static ELightPhase GetPhase(STrafficJunction* psJunction, int32 iTick, int32* piLeft)
+{
+	const int32	aiLong[LP_Max] = {psJunction->iMain, LIGHTS_CLEAR, LIGHTS_BOTH - psJunction->iMain, LIGHTS_CLEAR, LIGHTS_WALK, LIGHTS_WALK_CLEAR};
+	int32		iPhase;
+
+	*piLeft = aiLong[0] - (iTick + psJunction->iLightsAt) % LIGHTS_ROUND;
+	for (iPhase = 0; *piLeft <= 0; iPhase++)
+	{
+		*piLeft += aiLong[iPhase + 1];
+	}
+	return (ELightPhase)iPhase;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The lights of a junction's road that goes that way.
 //
 //////////////////////////////////////////////////////////////////////////
 ETrafficLight CCityTraffic::GetLight(STrafficJunction* psJunction, ECitySide eSide)
 {
-	int32	iTick;
+	ELightPhase	ePhase;
+	ELightPhase	eGreen;
+	int32		iLeft;
 
 	if (!psJunction->bLights)
 	{
 		return TL_Green;
 	}
-	iTick = (miTick + psJunction->iLightsAt) % LIGHTS_ROUND;
-	if (IsAlongX((uint8)eSide) != psJunction->bMainAlongX)
+	ePhase = GetPhase(psJunction, miTick, &iLeft);
+	eGreen = (IsAlongX((uint8)eSide) == psJunction->bMainAlongX) ? LP_Main : LP_Other;
+	if (ePhase == eGreen)
 	{
-		iTick = (iTick + LIGHTS_ROUND - psJunction->iMain - LIGHTS_CLEAR) % LIGHTS_ROUND;
-		return (iTick < (LIGHTS_BOTH - psJunction->iMain)) ? TL_Green : ((iTick < (LIGHTS_BOTH - psJunction->iMain) + LIGHTS_AMBER) ? TL_Amber : TL_Red);
+		return TL_Green;
 	}
-	return (iTick < psJunction->iMain) ? TL_Green : ((iTick < psJunction->iMain + LIGHTS_AMBER) ? TL_Amber : TL_Red);
+	return ((ePhase == eGreen + 1) && (iLeft > LIGHTS_CLEAR - LIGHTS_AMBER)) ? TL_Amber : TL_Red;
 }
 
 
@@ -825,7 +859,6 @@ bool CCityTraffic::CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	STrafficLane*		psLane;
 	uint16				uiCrossing;
 	int32				iSide;
-	int32				iTick;
 	int32				iLeft;
 	int32				i;
 
@@ -855,8 +888,7 @@ bool CCityTraffic::CanCross(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 
 	if (psJunction->bLights)
 	{
-		iTick = (miTick + psJunction->iLightsAt) % LIGHTS_ROUND - LIGHTS_BOTH - 2 * LIGHTS_CLEAR;
-		return (iTick >= 0) && (iTick < LIGHTS_WALK);
+		return GetPhase(psJunction, miTick, &iLeft) == LP_Walk;
 	}
 
 	if (psJunction->aiWaited[iSide] > PEOPLE_GIVE_WAY)
@@ -2270,7 +2302,8 @@ void CCityTraffic::LetBusesBy(void)
 	STrafficLane*		psLane;
 	SCityVehicle*		psBus;
 	size				ui;
-	int32				iTick;
+	ELightPhase			ePhase;
+	int32				iLeft;
 	uint8				uiGreen;
 
 	for (ui = 0; ui < masJunctions.NumElements(); ui++)
@@ -2298,19 +2331,18 @@ void CCityTraffic::LetBusesBy(void)
 		{
 			continue;
 		}
-		iTick = (miTick + psJunction->iLightsAt) % LIGHTS_ROUND;
-		uiGreen = (iTick < psJunction->iMain) ? 1 : (((iTick >= psJunction->iMain + LIGHTS_CLEAR) && (iTick < LIGHTS_BOTH + LIGHTS_CLEAR)) ? 2 : 0);
+		ePhase = GetPhase(psJunction, miTick, &iLeft);
+		uiGreen = (ePhase == LP_Main) ? 1 : ((ePhase == LP_Other) ? 2 : 0);
 		if (uiGreen == 0)
 		{
 			psJunction->iHeld = 0;
 			continue;
 		}
-		iTick = ((uiGreen == 1) ? psJunction->iMain : LIGHTS_BOTH + LIGHTS_CLEAR) - 1 - iTick;
 		if ((psJunction->uiBuses != 0) && ((psJunction->uiBuses & uiGreen) == 0))
 		{
-			psJunction->iLightsAt = (psJunction->iLightsAt + Lesser(iTick, LIGHTS_BUS_HURRY - 1)) % LIGHTS_ROUND;
+			psJunction->iLightsAt = (psJunction->iLightsAt + Lesser(iLeft, LIGHTS_BUS_HURRY) - 1) % LIGHTS_ROUND;
 		}
-		else if ((psJunction->uiBuses == uiGreen) && (iTick == 0) && (psJunction->iHeld < LIGHTS_BUS_HELD))
+		else if ((psJunction->uiBuses == uiGreen) && (iLeft == 1) && (psJunction->iHeld < LIGHTS_BUS_HELD))
 		{
 			psJunction->iLightsAt = (psJunction->iLightsAt + LIGHTS_ROUND - 1) % LIGHTS_ROUND;
 			psJunction->iHeld++;
