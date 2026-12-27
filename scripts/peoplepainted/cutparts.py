@@ -159,13 +159,7 @@ def cut(n,b,px,M,h,X,Y,dx=0,dy=0,reach=2):
     BARE={t:{p for p,(c,d) in M[t].items() if c in SKIN0} for t in("top","legs") if t in M}
     K={(t,x,y) for t,x,y in K if t in BARE and any((x+i,y+j) in BARE[t] for e,i,j in NEAR if e<=(13 if reach>2 else 5))}
     K={(t,x,y) for t,x,y in K if not(t in o and (x,y) in o[t] and shirt(n,o[t][x,y][0]))}
-    if PEOPLE[n][3] in ONEPIECE:
-        #All one piece.
-        for p,v in o["legs"].items():
-            if p not in o["top"] or v[1]>o["top"][p][1]:
-                o["top"][p]=v;K.discard(("top",)+p)
-                if ("legs",)+p in K:K.add(("top",)+p)
-        o["legs"]={}
+    #A dress's skirt stays with the legs, so that they walk whatever pose the arms are in.
     #Which of it is skin goes with the part.
     return {s:Part(m,{(x,y) for t,x,y in K if t==s and (x,y) in m}) for s,m in o.items()}
 class Part(dict):

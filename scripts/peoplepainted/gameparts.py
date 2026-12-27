@@ -26,12 +26,6 @@ def lying(n,b):
             if p in L and L[p]!=s and s in o:
                 o[s][p]=(near(c,P),min(d,o[L[p]][p][1]-.05))
                 if c in S:K.add((s,p))
-    if PEOPLE[n][3] in ONEPIECE:
-        for p,v in o["legs"].items():
-            if p not in o["top"] or v[1]>o["top"][p][1]:
-                o["top"][p]=v;K.discard(("top",p))
-                if ("legs",p) in K:K.add(("top",p))
-        o["legs"]={}
     X,Y=joint(n,"Lying",0,b);return {s:Part(m_,{p for t,p in K if t==s and p in m_}) for s,m_ in o.items()},(dx,dy),(X+dx,Y+dy)
 NEAR_=NEAR and [(i*i+j*j,i,j) for i in range(-3,4) for j in range(-3,4)]
 def headtags(n,q,b,px,X,Y):
