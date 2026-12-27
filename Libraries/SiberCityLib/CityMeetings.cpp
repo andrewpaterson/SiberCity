@@ -683,5 +683,43 @@ bool CCityBehaviour::IsPutOff(uint16 uiWho, const SWant* psWant)
 	{
 		return IsPastJam(uiWho, GetPlace(psWant->sReason.uiWho));
 	}
-	return !IsTaskIdle(psWant->uiTask) && IsPastJam(uiWho, GetCreature(uiWho)->sHome);
+	return !IsTaskIdle(psWant->uiTask) && IsPastJam(uiWho, GetTaskPlace(uiWho, psWant->uiTask));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they go for a task that's about neither an offer nor anybody, as near as can be told: their wardrobe if it's to dress,
+// outside to smoke, or else home.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace CCityBehaviour::GetTaskPlace(uint16 uiWho, uint16 uiTask)
+{
+	SPlace	sPlace;
+	uint32	uiWardrobe;
+
+	if (uiTask == PTA_Smoke)
+	{
+		return mcStanding.FindFree(uiWho, GetOutside(uiWho), &sPlace) ? sPlace : GetOutside(uiWho);
+	}
+	uiWardrobe = GetPerson(uiWho)->uiWardrobe;
+	return (IsDressTask(uiTask) && (uiWardrobe != ITEM_NONE)) ? mpItems->GetHolder(uiWardrobe)->sPlace : GetCreature(uiWho)->sHome;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's going home, to dress or out to smoke past a way that they gave up on waits where they are until it's clear, unless
+// it's for a duty.  Offers, seats and friends that are past it aren't chosen to begin with.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PutOff(uint16 uiWho, SWant* psWant)
+{
+	bool	bWaits;
+
+	bWaits = (psWant->uiTask == CTA_GoHome) || (psWant->uiTask == PTA_Smoke) || IsDressTask(psWant->uiTask);
+	if (bWaits && (psWant->sReason.uiLevel != BL_Duty) && IsPutOff(uiWho, psWant))
+	{
+		psWant->Init(CTA_Linger, STRENGTH_IDLE, ITEM_NONE, BL_Task, 0, BEHAVIOUR_NONE);
+	}
 }

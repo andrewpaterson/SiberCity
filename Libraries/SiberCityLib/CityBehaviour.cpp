@@ -1268,7 +1268,7 @@ void CCityBehaviour::UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// An area's nearest that's free, if it's nearer than *puiNearest.
+// An area's nearest that's free, if it's nearer than *puiNearest.  None that's past a way that they gave up on.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt)
@@ -1282,7 +1282,7 @@ void CCityBehaviour::FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest,
 	{
 		psSpot = GetSpot(uiSpot);
 		uiFar = (uint16)(msParts.pcWays->GetFar(GetSeatSide(uiWho), psSpot->sPlace) + ((HashMix32(uiWho * 7 + uiSpot + muiNow / 90) & 7) * 3));
-		if ((uiFar < *puiNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow))
+		if ((uiFar < *puiNearest) && mpOffers->CanTake(psSpot->uiOffer, uiWho, muiNow) && !IsPastJam(uiWho, psSpot->sPlace))
 		{
 			*puiNearest = uiFar;
 			psAt->sPlace = psSpot->sPlace;

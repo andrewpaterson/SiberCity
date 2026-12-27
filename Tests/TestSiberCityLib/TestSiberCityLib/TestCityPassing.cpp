@@ -40,6 +40,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PASSING_BRUSH		2		//Ticks that two who squeeze past each other in a narrow way may be a little nearer than that.
 #define STREET_LONG			14		//Game cells.
 #define MEETINGS_MINUTES	150		//Of an evening: until some have given up on a way.
+#define JAMMED_MINUTES		30
 #define STRAIGHT_TRIES		400
 #define STRAIGHT_OFF		2		//WALK_UNITS: what's lost by working in whole ones.
 
@@ -468,14 +469,7 @@ static void TestPassingWayRound(STestPassing* psCity)
 }
 
 
-/** Whether what somebody's at would be put off by a way they gave up on: not a duty, nor sitting about or dressing where they were going. **/
-static bool IsPutOffByJam(const SWant* psWant)
-{
-	return (psWant->sReason.uiLevel != BL_Duty) && !IsTaskIdle(psWant->uiTask) && (psWant->uiTask != PTA_DressForStreet) && (psWant->uiTask != PTA_DressForHome) && (psWant->uiTask != PTA_DressForPost);
-}
-
-
-/** Two who are blocked get angry or intimidated and one of them's soon through, and nobody who has given up on a way goes back to it. **/
+/** Two who are blocked get angry or intimidated and one of them's soon through, and nobody who has given up on a way goes back to it but for a duty. **/
 static void TestCityMeetings(CCityMaker* pcMaker)
 {
 	Ptr<CCitySimulation>	pSimulation;
@@ -527,7 +521,7 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 			*auiBlocked.Get(uiWho) = (pcWalkers->IsWalking(uiWho) && (pcWalkers->Get(uiWho)->sPassing.uiState == PS_Blocked)) ? (uint16)(*auiBlocked.Get(uiWho) + 1) : (uint16)0;
 			iLongest = Greater(iLongest, *auiBlocked.Get(uiWho));
 			iFedUp += psJam->bAvoided ? 1 : 0;
-			iBack += (psJam->bAvoided && pcWalkers->IsWalking(uiWho) && pcWalkers->Get(uiWho)->sGoal.Is(psJam->sGoal) && IsPutOffByJam(&pcPeople->GetSteps()->Get(uiWho)->sWant)) ? 1 : 0;
+			iBack += (psJam->bAvoided && pcWalkers->IsWalking(uiWho) && pcWalkers->Get(uiWho)->sGoal.Is(psJam->sGoal) && (pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel != BL_Duty)) ? 1 : 0;
 		}
 	}
 	AssertTrue(iBlocked > 0);
@@ -537,6 +531,63 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 	AssertTrue(iFedUp > 0);
 	AssertInt(0, iBack);
 	auiBlocked.Kill();
+	pSimulation = NULL;
+}
+
+
+/** How many set out for home in some minutes, of those who weren't going there. **/
+static int32 CountGoingHome(CCitySimulation* pcSimulation, int32 iMinutes)
+{
+	CCityBehaviour*			pcPeople;
+	CArrayTemplate<uint8>	auiGoing;
+	uint16					uiWho;
+	int32					iTick;
+	int32					iHome;
+	bool					bGoing;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	InitFilled(&auiGoing, pcPeople->NumWhos(), (uint8)1);
+	iHome = 0;
+	for (iTick = 0; iTick <= iMinutes * TICKS_IN_MINUTE; iTick++)
+	{
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			bGoing = !pcPeople->GetSteps()->IsFree(uiWho) && (pcPeople->GetTaskOf(uiWho) == CTA_GoHome);
+			iHome += (bGoing && (*auiGoing.Get(uiWho) == 0)) ? 1 : 0;
+			*auiGoing.Get(uiWho) = bGoing ? 1 : 0;
+		}
+		pcSimulation->Tick();
+	}
+	auiGoing.Kill();
+	return iHome;
+}
+
+
+/** Nobody sets out for home by a way that they've given up on, until they've forgotten about it. **/
+static void TestHomePastJam(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SCityJam*				psJam;
+	uint16					uiWho;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 18 * 60, 4000, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		psJam = pcPeople->GetJam(uiWho);
+		psJam->sTurned = pcPeople->GetPlace(uiWho);
+		psJam->sBlocked = psJam->sTurned;
+		psJam->sGoal = pcPeople->GetCreature(uiWho)->sHome;
+		psJam->uiUntil = (uint16)(pcPeople->GetNow() + 2 * JAMMED_MINUTES);
+		psJam->bAvoided = true;
+	}
+	AssertInt(0, CountGoingHome(&pSimulation, JAMMED_MINUTES));
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		pcPeople->GetJam(uiWho)->bAvoided = false;
+	}
+	AssertTrue(CountGoingHome(&pSimulation, JAMMED_MINUTES) > 10);
 	pSimulation = NULL;
 }
 
@@ -563,6 +614,7 @@ void TestCityPassing(void)
 	TestPassingAtDoors(psCity);
 	TestPassingWayRound(psCity);
 	TestCityMeetings(&psCity->cMaker);
+	TestHomePastJam(&psCity->cMaker);
 
 	psCity->cWalkers.Kill();
 	KillTestCity(psCity);

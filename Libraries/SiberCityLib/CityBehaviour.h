@@ -379,6 +379,8 @@ protected:
 	void				PassJam(uint16 uiWho);
 	bool				IsPastJam(uint16 uiWho, SPlace sPlace);
 	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
+	SPlace				GetTaskPlace(uint16 uiWho, uint16 uiTask);
+	void				PutOff(uint16 uiWho, SWant* psWant) override;
 	void				PassHeld(void);
 	void				PassTogether(void);
 	void				PassOnlookers(void);
