@@ -1182,7 +1182,8 @@ bool CCityTraffic::WouldHit(SCityVehicle* psVehicle, SInt32Vec2 sFrom, SInt32Vec
 	int32		i;
 
 	iWay = GetWayAhead(psVehicle);
-	iTop = GetLaneSpeed(masLanes.Get(psVehicle->uiLane)) * gasVehicleKinds[psVehicle->uiKind].iPace / 100;
+	iTop = GetLaneSpeed(masLanes.Get(psVehicle->uiLane));
+	iTop = ((iWay > 0) ? Greater(iTop, GetLaneSpeed(masLanes.Get(psVehicle->uiNext))) : iTop) * psVehicle->iPace / 100;
 
 	//How far it goes until it's at a corner, which it goes round slowly.
 	iTurns = -1;
