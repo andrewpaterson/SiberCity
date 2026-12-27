@@ -24,6 +24,7 @@
 //////////////////////////////////////////////////////////////////////////
 #include <string.h>
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/CityTally.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityPlaces.h"
@@ -328,7 +329,7 @@ static void TestLivedIn(CCityMaker* pcCity)
 	AssertTrue((iMost <= 131) && (iMost > 102));
 
 	TickMinutes(&pSimulation, 40);
-	pcPeople->PutInRecords();
+	TallyCity(pcCity, pcPeople);
 	pcRecords = &pcCity->mcRecords;
 	uiPeople = 0;
 	uiJobs = 0;

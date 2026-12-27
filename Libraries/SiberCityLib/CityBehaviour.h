@@ -305,11 +305,12 @@ public:
 	bool				IsTalking(uint16 uiWho);
 	SInvite*			GetInvite(uint16 uiWho);
 	bool				IsRoomLit(uint16 uiRoom);
-	void				PutInRecords(void);
 	SPersonWear*		GetLook(uint16 uiWho);
 	uint32				GetBed(uint16 uiWho);
 	SHomeHolders*		GetHolders(uint16 uiDwelling);
+	SInt32Vec2			GetDwellingCell(uint16 uiDwelling);
 	uint16				GetLotOfPost(uint16 uiPost);
+	uint16				GetLotOfJob(uint16 uiWho);
 	uint32				GetPostSpot(uint16 uiPost);
 	const SWorkKind*	GetWorkOf(uint16 uiPost);
 
@@ -359,16 +360,11 @@ protected:
 	uint16				GetRoomAt(SPlace sPlace);
 	uint16				GetTaskOf(uint16 uiWho);
 	void				AddDwellings(void);
-	SInt32Vec2			GetDwellingCell(uint16 uiDwelling);
 	void				SetRents(void);
 	bool				IsInStreet(uint16 uiWho);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);
 	void				CountInRooms(void);
-	void				PutPeopleInRecords(void);
-	void				PutTrafficInRecords(void);
-	void				CountOnLine(uint8 uiKind, uint8 uiSide);
-	void				PutWaitingInRecords(void);
 	void				AddPeople(CPeoplePlan* pcPlan);
 	uint16				GetNearInNumber(uint16 uiWho, int16 iFar);
 	void				AddTiesToBabies(SPlannedHousehold* psHousehold, uint16 uiWho);

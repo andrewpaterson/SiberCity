@@ -64,6 +64,7 @@
     <ClCompile Include="CitySides.cpp" />
     <ClCompile Include="CitySights.cpp" />
     <ClCompile Include="CitySimulation.cpp" />
+    <ClCompile Include="CityTally.cpp" />
     <ClCompile Include="CityTogether.cpp" />
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
@@ -183,6 +184,7 @@
     <ClInclude Include="CitySides.h" />
     <ClInclude Include="CitySights.h" />
     <ClInclude Include="CitySimulation.h" />
+    <ClInclude Include="CityTally.h" />
     <ClInclude Include="CityTraffic.h" />
     <ClInclude Include="CityPassing.h" />
     <ClInclude Include="CityWalkers.h" />

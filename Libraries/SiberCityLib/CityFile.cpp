@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/DiskFile.h"
 #include "BuildingLooks.h"
 #include "TableRows.h"
+#include "CityTally.h"
 #include "CityFile.h"
 
 
@@ -702,7 +703,7 @@ bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, CCityBehaviour* pcPe
 	MakeHeader(&sParts, pcMaker);
 	if (pcPeople != NULL)
 	{
-		pcPeople->PutInRecords();
+		TallyCity(pcMaker, pcPeople);
 	}
 	cPeople.Init();
 	cPeople.Make(pcMaker, pcPeople);
