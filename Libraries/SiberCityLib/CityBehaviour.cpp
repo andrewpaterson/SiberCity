@@ -299,6 +299,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 //
 //////////////////////////////////////////////////////////////////////////
 const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
+uint32 CCityBehaviour::GetSeed(void) const { return muiSeed; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CStandingPlaces* CCityBehaviour::GetStanding(void) { return &mcStanding; }
 CPeopleShown* CCityBehaviour::GetPeopleShown(void) { return &mcShown; }

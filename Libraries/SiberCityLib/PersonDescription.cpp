@@ -38,7 +38,7 @@ void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 	size			uiStart;
 
 	uiStart = pszDest->Length();
-	uiSeed = pcPeople->GetParts()->pcCity->muiSeed;
+	uiSeed = pcPeople->GetSeed();
 	uiFirst = pcPeople->GetHouseholdOf(uiWho)->uiFirst;
 	psTie = pcPeople->GetTies()->Find(uiWho, uiFirst);
 	uiFirst = ((psTie != NULL) && ((psTie->uiKind == CTI_Family) || (psTie->uiKind == CTI_Partner))) ? uiFirst : uiWho;

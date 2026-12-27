@@ -149,7 +149,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	SInt32Vec2				sCell;
 	SInt32Vec2				sMiddle;
 	int32					iWho;
-	int32					iPeople;
+	int32					iStep;
 	int32					iIndoors;
 	int32					iOutside;
 	int32					iHidden;
@@ -164,7 +164,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	pcPeople = pSimulation->GetBehaviour();
 	cView.Init(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), CITY_VIEW_ALL_LEVELS);
 	ShowView(&cView, &pcMaker->mcGrid, pArea);
-	iPeople = Lesser(TEST_VIEW_PEOPLE, (int32)pcPeople->NumWhos());
+	iStep = Greater(1, (int32)pcPeople->NumWhos() / TEST_VIEW_PEOPLE);  //From all over the city.
 	iIndoors = 0;
 	iOutside = 0;
 	iHidden = 0;
@@ -172,7 +172,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	iOff = 0;
 	iWrongStorey = 0;
 	iFar = 0;
-	for (iWho = 0; iWho < iPeople; iWho++)
+	for (iWho = 0; iWho < (int32)pcPeople->NumWhos(); iWho += iStep)
 	{
 		cView.GoToPerson(&pSimulation, pArea, (uint16)iWho, false, false);
 		ShowView(&cView, &pcMaker->mcGrid, pArea);
@@ -217,11 +217,11 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	//A room's storey is looked down into, and a building that isn't gone into is shown whole.
 	cView.ShowStorey(-1);
 	iWho = 0;
-	while ((iWho < iPeople) && (!pcPeople->GetPeopleShown()->GetShown((uint16)iWho, &sPerson) || (pSimulation->GetWays()->GetRoomAt(pcPeople->GetPlace((uint16)iWho)) == CITY_NONE)))
+	while ((iWho < (int32)pcPeople->NumWhos()) && (!pcPeople->GetPeopleShown()->GetShown((uint16)iWho, &sPerson) || (pSimulation->GetWays()->GetRoomAt(pcPeople->GetPlace((uint16)iWho)) == CITY_NONE)))
 	{
 		iWho++;
 	}
-	AssertTrue(iWho < iPeople);
+	AssertTrue(iWho < (int32)pcPeople->NumWhos());
 	cView.GoToPlace(&pSimulation, pArea, pcPeople->GetPlace((uint16)iWho));
 	AssertInt(GetPlaceStorey(pcPeople->GetPlace((uint16)iWho)), cView.GetStorey());
 	cView.GoToPlace(&pSimulation, pArea, GetInsideOf(pcMaker->mcRecords.GetLot(0)));

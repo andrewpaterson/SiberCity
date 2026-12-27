@@ -318,6 +318,22 @@ static void TestPersonMarks(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Someone has the same name every time their city's made.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPersonName(CCityBehaviour* pcPeople, uint16 uiWho, const char* szExpected)
+{
+	CChars	szName;
+
+	szName.Init();
+	AppendPersonName(&szName, pcPeople, uiWho);
+	AssertString(szExpected, szName.Text());
+	szName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Each link's text is a name, and is of whoever or whatever it names: the first is whoever the report's of, and the text is
 // the same without them.  Everyone who lives with them and is named is linked, and their home and work are where they are.
 //
@@ -547,6 +563,9 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 		szText.Kill();
 	}
 	TestReportLinks(pcPeople, pSimulation->GetWays());
+	TestPersonName(pcPeople, 0, "Vikram Xu");
+	TestPersonName(pcPeople, 1, "Sami Dvorak");
+	TestPersonName(pcPeople, 300, "Kofi Quispe");
 	for (i = 0; i < 200; i++)
 	{
 		pSimulation->Tick();

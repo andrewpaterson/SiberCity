@@ -226,6 +226,7 @@ public:
 	bool				Load(CObjectReader* pcFile) override;
 	void				GoOn(const SCityParts* psParts);
 	const SCityParts*	GetParts(void);
+	uint32				GetSeed(void) const;	//The people's own, which is made from the city's.
 
 	void				Tick(void);
 	void				SetShown(SInt32Vec2 sMiddle, int32 iFar);
