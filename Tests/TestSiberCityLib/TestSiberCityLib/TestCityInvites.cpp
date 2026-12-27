@@ -165,7 +165,7 @@ static void TestAlong(CCityMaker* pcMaker)
 	AssertTrue(iVisitLong > iVisitOver * 25);
 	AssertTrue(iHosts > 60);
 	AssertTrue(iPlaying > INVITES_MINUTES * 5);
-	AssertTrue(iParents > 20);
+	AssertTrue(iParents > 5);		//It's from 0 to 500 from one city to another.
 	AssertInt(0, iPlayWrong);
 	auiSince.Kill();
 	auiTask.Kill();

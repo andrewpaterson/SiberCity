@@ -217,7 +217,7 @@ void CCityBehaviour::PassMoods(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// An officer walks right beside whoever they're taking in.
+// An officer walks right beside whoever they're taking in, and not whom they've locked up before.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::PassHeld(void)
@@ -228,7 +228,7 @@ void CCityBehaviour::PassHeld(void)
 	for (ui = 0; ui < NumCases(); ui++)
 	{
 		psCase = GetCase(ui);
-		if ((psCase->uiState == CS_Caught) && (psCase->uiOfficer != BEHAVIOUR_NONE) && IsArrestTask(mpSteps->Get(psCase->uiOfficer)->sWant.uiTask) &&
+		if ((psCase->uiState == CS_Caught) && (psCase->uiOfficer != BEHAVIOUR_NONE) && IsArrestTask(mpSteps->Get(psCase->uiOfficer)->sWant.uiTask) && (mpSteps->Get(psCase->uiOfficer)->sWant.sReason.uiWho == psCase->uiWho) &&
 			(mpSteps->Get(psCase->uiWho)->sWant.uiTask == PTA_BeHeld) && mcWalkers.IsWalking(psCase->uiOfficer) && !mcWalkers.IsBeside(psCase->uiOfficer) &&
 			!mcWalkers.WalkBeside(psCase->uiOfficer, psCase->uiWho))
 		{

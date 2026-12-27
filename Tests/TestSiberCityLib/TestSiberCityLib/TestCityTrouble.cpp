@@ -100,14 +100,15 @@ static int32 RobSome(CCityBehaviour* pcPeople, SInt32Vec2 sStation)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many ticks officers have been at the side of whom they've caught, and how many of those a pace from them.
+// How many ticks officers have been at the side of whom they've caught since they first got there, and how many of those a pace from them.
 //
 //////////////////////////////////////////////////////////////////////////
-static void CheckEscorts(CCityBehaviour* pcPeople, int32* piBeside, int32* piNear)
+static void CheckEscorts(CCityBehaviour* pcPeople, bool* pabThere, int32* piBeside, int32* piNear)
 {
 	CCityWalkers*	pcWalkers;
 	SCase*			psCase;
 	uint8			ui;
+	bool			bNear;
 
 	pcWalkers = pcPeople->GetWalkers();
 	for (ui = 0; ui < pcPeople->NumCases(); ui++)
@@ -115,10 +116,13 @@ static void CheckEscorts(CCityBehaviour* pcPeople, int32* piBeside, int32* piNea
 		psCase = pcPeople->GetCase(ui);
 		if ((psCase->uiState != CS_Caught) || (psCase->uiOfficer == BEHAVIOUR_NONE) || !pcWalkers->IsBeside(psCase->uiOfficer) || !pcWalkers->IsSeen(psCase->uiOfficer))
 		{
+			pabThere[ui] = false;
 			continue;
 		}
-		(*piBeside)++;
-		*piNear += (GetPassFar(pcWalkers->Get(psCase->uiOfficer)->sPlace, pcWalkers->Get(psCase->uiWho)->sPlace) <= 2 * WALK_UNITS) ? 1 : 0;
+		bNear = GetPassFar(pcWalkers->Get(psCase->uiOfficer)->sPlace, pcWalkers->Get(psCase->uiWho)->sPlace) <= 2 * WALK_UNITS;
+		pabThere[ui] = pabThere[ui] || bNear;
+		*piBeside += pabThere[ui] ? 1 : 0;
+		*piNear += bNear ? 1 : 0;
 	}
 }
 
@@ -177,6 +181,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	int32					iTaken;
 	uint16					auiLate[CASES_MOST];
 	uint16					uiLatest;
+	bool					abThere[CASES_MOST];
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 17 * 60, 20000, 0);
 	pcPeople = pSimulation->GetBehaviour();
@@ -191,6 +196,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	iNear = 0;
 	uiLatest = 0;
 	memset(auiLate, 0, sizeof(auiLate));
+	memset(abThere, 0, sizeof(abThere));
 	uiHeld = BEHAVIOUR_NONE;
 	for (iMinute = 0; (iMinute < TROUBLE_WAIT) && (uiHeld == BEHAVIOUR_NONE); iMinute++)
 	{
@@ -202,7 +208,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		{
 			pSimulation->Tick();
 			CheckChases(pcPeople, auiLate, &iChased);
-			CheckEscorts(pcPeople, &iBeside, &iNear);
+			CheckEscorts(pcPeople, abThere, &iBeside, &iNear);
 			for (ui = 0; ui < CASES_MOST; ui++)
 			{
 				uiLatest = (auiLate[ui] > uiLatest) ? auiLate[ui] : uiLatest;
@@ -217,7 +223,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	AssertTrue(uiMost > 0);
 	AssertTrue(iChased > 0);
 	AssertTrue(iBeside > 0);
-	AssertTrue(iNear >= iBeside * 8 / 10);
+	AssertTrue(iNear >= iBeside * 95 / 100);
 	AssertTrue(uiLatest <= CHASE_LATEST);
 	AssertTrue(uiHeld != BEHAVIOUR_NONE);
 	if (uiHeld != BEHAVIOUR_NONE)

@@ -36,6 +36,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define ROADSIDE_MOST		28
 #define ROADSIDE_LONG		20		//Game cells that they all walk along a pavement for.
 #define ROADSIDE_STREETS	8
+#define ROADSIDE_BRUSH		32
 #define ROADSIDE_TICKS		4000
 #define ROADSIDE_CUTS		40
 #define PEAK_WARM			10		//City minutes until it's watched, and for how many.
@@ -93,6 +94,18 @@ static bool IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody's further out than those who brush the kerb as they round a corner.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsWellOut(CFootPaths* pcPaths, SInt32Vec3 sPlace)
+{
+	return !pcPaths->IsWalkable((sPlace.x - ROADSIDE_BRUSH) / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL) && !pcPaths->IsWalkable((sPlace.x + ROADSIDE_BRUSH) / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL) &&
+		!pcPaths->IsWalkable(sPlace.x / TRAFFIC_CELL, (sPlace.y - ROADSIDE_BRUSH) / TRAFFIC_CELL) && !pcPaths->IsWalkable(sPlace.x / TRAFFIC_CELL, (sPlace.y + ROADSIDE_BRUSH) / TRAFFIC_CELL);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Everybody sets off, with traffic about.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -103,6 +116,7 @@ static void RunRoadside(STestRoadside* psCity, SPlace* asFrom, SPlace* asTo, uin
 	SCityWalker*			psWalker;
 	SInt32Vec3				asBefore[ROADSIDE_MOST];
 	uint16					ui;
+	bool					bOut;
 
 	memset(psRun, 0, sizeof(SRoadsideRun));
 	pcWalkers = &psCity->cWalkers;
@@ -132,8 +146,9 @@ static void RunRoadside(STestRoadside* psCity, SPlace* asFrom, SPlace* asTo, uin
 			{
 				continue;
 			}
-			psRun->iOut++;
-			psRun->iRan += pcWalkers->IsRunning(ui) ? 1 : 0;
+			bOut = IsWellOut(&psCity->cPaths, psWalker->sPlace);
+			psRun->iOut += bOut ? 1 : 0;
+			psRun->iRan += (bOut && pcWalkers->IsRunning(ui)) ? 1 : 0;
 			psRun->iUnder += IsUnderAny(&psCity->cTraffic, psWalker->sPlace) ? 1 : 0;
 			psRun->iLeaps += (Greater(abs(psWalker->sPlace.x - asBefore[ui].x), abs(psWalker->sPlace.y - asBefore[ui].y)) > PEAK_LEAPS) ? 1 : 0;
 		}
