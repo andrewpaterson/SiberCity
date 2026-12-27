@@ -20,7 +20,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageAccessor.h"
-#include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageChannel.h"
 #include "AreaChanges.h"
 #include "AreaMovers.h"
@@ -141,7 +140,7 @@ void CAreaMovers::Erase(Ptr<CImage> pImage)
 
 	if (!masCovered.IsEmpty())
 	{
-		pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+		pcColour = CreateColourAccessor(pImage);
 		for (ui = masCovered.NumElements(); ui > 0; ui--)
 		{
 			psPixel = masCovered.Get(ui - 1);
@@ -525,17 +524,13 @@ uint16 CAreaMovers::FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
 //////////////////////////////////////////////////////////////////////////
 Ptr<CImage> MakePreviewImage(void)
 {
+	CColourPicture	cBlack;
 	Ptr<CImage>		pImage;
-	ARGB32*			psPixels;
-	size			ui;
 
-	pImage = OTMalloc<CImage>((uint32)PERSON_PICTURE_WIDTH, (uint32)PERSON_PICTURE_HEIGHT, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
-	psPixels = (ARGB32*)pImage->GetData();
-	for (ui = 0; ui < PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT; ui++)
-	{
-		psPixels[ui] = COLOUR_BLACK;
-	}
-	pImage->Changed();
+	cBlack.Init(PERSON_PICTURE_WIDTH, PERSON_PICTURE_HEIGHT);
+	cBlack.Fill(COLOUR_BLACK);
+	pImage = cBlack.MakeImage(LT_Transient);
+	cBlack.Kill();
 	return pImage;
 }
 
@@ -573,7 +568,7 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint
 		}
 		psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, CS_East) : mcPeople.Draw(&sWear, sPerson.ePose, CS_East, sPerson.uiWalked / PERSON_FRAME_UNITS, sPerson.eCarried);
 	}
-	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	pcColour = CreateColourAccessor(pImage);
 	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
 	{
 		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
@@ -613,7 +608,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	FindTrains(pArea, pcSimulation->GetRailway());
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());
-	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	pcColour = CreateColourAccessor(pImage);
 	sCovered.sColour = COLOUR_BLACK;
 	for (ui = 0; ui < masSeen.NumElements(); ui++)
 	{

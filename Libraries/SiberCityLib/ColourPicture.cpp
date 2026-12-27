@@ -30,6 +30,29 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of red, green, blue and opacity, whose pixels are ARGB32s.
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CImage> MakeColourImage(ELifetime eLifetime, int32 iWidth, int32 iHeight)
+{
+	return OLMalloc<CImage>(eLifetime, (uint32)iWidth, (uint32)iHeight, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Gets and sets the red, green and blue of an ARGB32, whatever order the
+// image has them in, and leaves the rest of it as it was.
+//
+//////////////////////////////////////////////////////////////////////////
+CImageAccessor* CreateColourAccessor(Ptr<CImage> pImage)
+{
+	return CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // With opacity, none where it's clear.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -37,7 +60,7 @@ Ptr<CImage> CColourPicture::MakeImage(ELifetime eLifetime)
 {
 	Ptr<CImage>	pImage;
 
-	pImage = OLMalloc<CImage>(eLifetime, (uint32)miWidth, (uint32)miHeight, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
+	pImage = MakeColourImage(eLifetime, miWidth, miHeight);
 	memcpy(pImage->GetData(), maPixels.GetData(), maPixels.NumElements() * sizeof(ARGB32));
 	pImage->Changed();
 	return pImage;
@@ -72,7 +95,7 @@ void CColourPicture::SetFromImage(Ptr<CImage> pImage)
 	}
 	else
 	{
-		pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+		pcColour = CreateColourAccessor(pImage);
 	}
 	pcOpacity = pImage->HasChannel(IMAGE_OPACITY) ? CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_OPACITY, CHANNEL_STOP) : NULL;
 

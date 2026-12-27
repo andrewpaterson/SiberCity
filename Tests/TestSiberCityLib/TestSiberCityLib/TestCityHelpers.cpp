@@ -21,7 +21,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include <math.h>
 #include <stdlib.h>
 #include "SiberCityLib/CityPlanner.h"
-#include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestCityHelpers.h"
 
@@ -148,7 +147,7 @@ int32 CountDifferentPixels(Ptr<CImage> pImage, CBoardPicture* pcExpected)
 	int32			y;
 
 	iWrong = 0;
-	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	pcColour = CreateColourAccessor(pImage);
 	for (y = 0; y < pcExpected->GetHeight(); y++)
 	{
 		for (x = 0; x < pcExpected->GetWidth(); x++)
@@ -176,7 +175,7 @@ void KeepColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiDest)
 	int32			y;
 
 	pauiDest->Init();
-	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	pcColour = CreateColourAccessor(pImage);
 	for (y = 0; y < (int32)pImage->GetHeight(); y++)
 	{
 		for (x = 0; x < (int32)pImage->GetWidth(); x++)

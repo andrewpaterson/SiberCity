@@ -23,7 +23,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageAccessor.h"
-#include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageChannel.h"
 #include "SupportLib/PNGWriter.h"
 #include "TestLib/Assert.h"
@@ -243,7 +242,7 @@ void TestAreaGlow(void)
 	AssertTrue(bFound);
 
 	pImage = pArea->GetImage();
-	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	pcColour = CreateColourAccessor(pImage);
 	iChanged = 0;
 	iSeen = 0;
 	for (ui = 0; ui < pArea->NumShown(); ui++)

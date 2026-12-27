@@ -19,7 +19,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "SupportLib/ImageAccessor.h"
-#include "SupportLib/ImageAccessorCreator.h"
 #include "SupportLib/ImageChannel.h"
 #include "AreaChanges.h"
 
@@ -261,7 +260,7 @@ int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int3
 	int32				iChanged;
 	int32				i;
 
-	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	pcColour = CreateColourAccessor(pImage);
 	iChanged = 0;
 	for (ui = 0; ui < masChanges.NumElements(); ui++)
 	{

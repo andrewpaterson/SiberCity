@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
-#include "SupportLib/ImageAccessorCreator.h"
 #include "AreaGlow.h"
 
 
@@ -420,7 +419,7 @@ void CAreaGlow::Draw(Ptr<CImage> pImage)
 	{
 		return;
 	}
-	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
+	pcColour = CreateColourAccessor(pImage);
 	sColour = COLOUR_BLACK;
 	puiLight = mauiLight.GetData();
 	for (y = 0; y < miHeight; y++)

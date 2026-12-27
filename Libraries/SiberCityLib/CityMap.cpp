@@ -444,7 +444,7 @@ Ptr<CImage> DrawCityMap(CCityLayout* pcLayout, ECityMapColours eColours, int32 i
 
 	iWidth = pcLayout->GetWidth() * iScale;
 	iHeight = pcLayout->GetDepth() * iScale;
-	pImage = OLMalloc<CImage>(eLifetime, (uint32)iWidth, (uint32)iHeight, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
+	pImage = MakeColourImage(eLifetime, iWidth, iHeight);
 	psPixels = (ARGB32*)pImage->GetData();
 	for (y = 0; y < iHeight; y++)
 	{

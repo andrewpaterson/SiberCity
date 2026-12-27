@@ -135,7 +135,7 @@ Ptr<CImage> CBoardPicture::MakeImage(ELifetime eLifetime, const SBoardPalette* p
 	uint16		uiPixel;
 	size		ui;
 
-	pImage = OLMalloc<CImage>(eLifetime, (uint32)miWidth, (uint32)miHeight, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
+	pImage = MakeColourImage(eLifetime, miWidth, miHeight);
 	psPixels = (ARGB32*)pImage->GetData();
 	for (ui = 0; ui < maPixels.NumElements(); ui++)
 	{
