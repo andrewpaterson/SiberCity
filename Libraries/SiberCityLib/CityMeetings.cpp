@@ -76,12 +76,22 @@ void SCityMood::Init(void)
 	uiUntil = 0;
 	uiFearUntil = 0;
 	uiWaited = 0;
-	bOnStair = false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SCityJam::Init(void)
+{
 	sTurned.Init(0, 0);
-	sJam.Init(0, 0);
+	sBlocked.Init(0, 0);
 	sGoal.Init(0, 0);
-	uiJamUntil = 0;
-	bJam = false;
+	bOnStair = false;
+	uiUntil = 0;
+	bAvoided = false;
 }
 
 
@@ -534,25 +544,25 @@ bool CCityBehaviour::IsInTheWay(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::GiveUpWaiting(uint16 uiWho)
 {
-	SCityMood*	psMood;
-	SCityMood	sBefore;
+	SCityJam*	psJam;
+	SCityJam	sBefore;
 	uint16		uiBy;
 
-	psMood = GetMood(uiWho);
-	psMood->uiWaited = 0;
+	GetMood(uiWho)->uiWaited = 0;
 	uiBy = mcWalkers.Get(uiWho)->sPassing.uiHeldBy;
 	if (!mcWalkers.IsWalking(uiBy))
 	{
 		return;
 	}
-	sBefore = *psMood;
-	psMood->bOnStair = mcWalkers.IsOnStair(uiBy) || mcWalkers.IsOnStair(uiWho);
-	psMood->sTurned = mcWalkers.GetPlace(uiWho);
-	psMood->sJam = mcWalkers.GetPlace(uiBy);
-	psMood->sGoal = mcWalkers.Get(uiWho)->sGoal;
+	psJam = GetJam(uiWho);
+	sBefore = *psJam;
+	psJam->bOnStair = mcWalkers.IsOnStair(uiBy) || mcWalkers.IsOnStair(uiWho);
+	psJam->sTurned = mcWalkers.GetPlace(uiWho);
+	psJam->sBlocked = mcWalkers.GetPlace(uiBy);
+	psJam->sGoal = mcWalkers.Get(uiWho)->sGoal;
 	if (mcWalkers.GoRound(uiWho, uiBy))
 	{
-		psMood->bJam = false;
+		psJam->bAvoided = false;
 		SetMood(uiWho, CMO_FedUp, BEHAVIOUR_NONE, 0);
 		return;
 	}
@@ -560,13 +570,13 @@ void CCityBehaviour::GiveUpWaiting(uint16 uiWho)
 	{
 		return;
 	}
-	psMood->bJam = true;
+	psJam->bAvoided = true;
 	mcStanding.Leave(uiWho);		//Where they were going isn't theirs any more.
-	psMood->uiJamUntil = (uint16)(muiNow + JAM_MINUTES);
-	SetPlace(uiWho, psMood->sTurned);
+	psJam->uiUntil = (uint16)(muiNow + JAM_MINUTES);
+	SetPlace(uiWho, psJam->sTurned);
 	if (!Reconsider(uiWho))
 	{
-		*psMood = sBefore;		//There's nothing else that they'd rather do.
+		*psJam = sBefore;		//There's nothing else that they'd rather do.
 		return;
 	}
 	SetMood(uiWho, CMO_FedUp, BEHAVIOUR_NONE, 0);
@@ -581,23 +591,23 @@ void CCityBehaviour::GiveUpWaiting(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::PassJam(uint16 uiWho)
 {
-	SCityMood*	psMood;
+	SCityJam*	psJam;
 	SInt32Vec2	sFine;
 	uint16		uiOther;
 	size		ui;
 	int32		iHeld;
 
-	psMood = GetMood(uiWho);
-	if (!psMood->bJam)
+	psJam = GetJam(uiWho);
+	if (!psJam->bAvoided)
 	{
 		return;
 	}
-	sFine = GetPlaceFine(psMood->sJam);
+	sFine = GetPlaceFine(psJam->sBlocked);
 	iHeld = 0;
 	for (ui = 0; ui < mcWalkers.NumWalking(); ui++)
 	{
 		uiOther = mcWalkers.GetWalking(ui);
-		if (mcWalkers.IsHeldUp(uiOther) && (abs(mcWalkers.Get(uiOther)->iStorey - GetPlaceStorey(psMood->sJam)) <= 1) &&
+		if (mcWalkers.IsHeldUp(uiOther) && (abs(mcWalkers.Get(uiOther)->iStorey - GetPlaceStorey(psJam->sBlocked)) <= 1) &&
 			(abs(mcWalkers.Get(uiOther)->sPlace.x - sFine.x * WALK_UNITS) < JAM_NEAR) && (abs(mcWalkers.Get(uiOther)->sPlace.y - sFine.y * WALK_UNITS) < JAM_NEAR))
 		{
 			iHeld++;
@@ -605,9 +615,9 @@ void CCityBehaviour::PassJam(uint16 uiWho)
 	}
 	if (iHeld >= JAM_CLEAR_UNDER)
 	{
-		psMood->uiJamUntil = (uint16)(muiNow + JAM_MINUTES);
+		psJam->uiUntil = (uint16)(muiNow + JAM_MINUTES);
 	}
-	psMood->bJam = !IsMinutePast(muiNow, psMood->uiJamUntil);
+	psJam->bAvoided = !IsMinutePast(muiNow, psJam->uiUntil);
 }
 
 
@@ -618,37 +628,37 @@ void CCityBehaviour::PassJam(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsPastJam(uint16 uiWho, SPlace sPlace)
 {
-	SCityMood*		psMood;
+	SCityJam*		psJam;
 	CIndoorWays*	pcWays;
 	SInt32Vec2		sTurned;
 	SInt32Vec2		sJam;
 	SInt32Vec2		sTo;
 	int32			iUp;
 
-	psMood = GetMood(uiWho);
-	if (!psMood->bJam)
+	psJam = GetJam(uiWho);
+	if (!psJam->bAvoided)
 	{
 		return false;
 	}
 	pcWays = msParts.pcWays;
-	if (sPlace.Is(psMood->sGoal))
+	if (sPlace.Is(psJam->sGoal))
 	{
 		return true;
 	}
-	if (pcWays->GetLotOf(psMood->sTurned) != CITY_NONE)
+	if (pcWays->GetLotOf(psJam->sTurned) != CITY_NONE)
 	{
-		if (!pcWays->IsSameLot(psMood->sTurned, sPlace))
+		if (!pcWays->IsSameLot(psJam->sTurned, sPlace))
 		{
-			return !pcWays->IsSameLot(psMood->sTurned, psMood->sGoal);
+			return !pcWays->IsSameLot(psJam->sTurned, psJam->sGoal);
 		}
-		iUp = GetPlaceStorey(psMood->sGoal) - GetPlaceStorey(psMood->sTurned);
-		if (psMood->bOnStair || (iUp != 0))
+		iUp = GetPlaceStorey(psJam->sGoal) - GetPlaceStorey(psJam->sTurned);
+		if (psJam->bOnStair || (iUp != 0))
 		{
-			return (GetPlaceStorey(sPlace) - GetPlaceStorey(psMood->sTurned)) * iUp > 0;
+			return (GetPlaceStorey(sPlace) - GetPlaceStorey(psJam->sTurned)) * iUp > 0;
 		}
 	}
-	sTurned = GetPlaceFine(psMood->sTurned);
-	sJam = GetPlaceFine(psMood->sJam);
+	sTurned = GetPlaceFine(psJam->sTurned);
+	sJam = GetPlaceFine(psJam->sBlocked);
 	sTo = GetPlaceFine(sPlace);
 	return (sJam.x - sTurned.x) * (sTo.x - sJam.x) + (sJam.y - sTurned.y) * (sTo.y - sJam.y) > 0;
 }
@@ -711,8 +721,8 @@ bool CCityBehaviour::AppendMood(CChars* pszDest, uint16 uiWho, CArrayTemplate<SR
 	}
 	if (psMood->uiMood == CMO_FedUp)
 	{
-		pszDest->Append(psMood->bOnStair ? "fed up waiting on the stairs" : "fed up waiting behind others");
-		pszDest->Append(psMood->bJam ? "" : ", and going round");
+		pszDest->Append(GetJam(uiWho)->bOnStair ? "fed up waiting on the stairs" : "fed up waiting behind others");
+		pszDest->Append(GetJam(uiWho)->bAvoided ? "" : ", and going round");
 		if (!mpSteps->IsFree(uiWho))
 		{
 			pszDest->Append(": now ")->Append(GetTask(GetTaskOf(uiWho))->szName);

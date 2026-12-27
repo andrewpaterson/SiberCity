@@ -89,7 +89,7 @@ void CCityBehaviour::PassOnlookers(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SOnlooker* CCityBehaviour::GetOnlooker(uint16 uiWho) { return masOnlookers.Get(uiWho); }
+SOnlooker* CCityBehaviour::GetOnlooker(uint16 uiWho) { return &masNow.Get(uiWho)->sOnlooker; }
 CCityTroubles* CCityBehaviour::GetTroubles(void) { return &mcTroubles; }
 
 

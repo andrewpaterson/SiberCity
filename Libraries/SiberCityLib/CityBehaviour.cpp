@@ -102,6 +102,22 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void SPersonNow::Init(void)
+{
+	sMood.Init();
+	sJam.Init();
+	sCompany.Init();
+	sOnlooker.Init();
+	sTalk.Init();
+	sInvite.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What isn't saved, but for mcLayers, that saves itself.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -110,14 +126,10 @@ void CCityBehaviour::InitUnsaved(void)
 	mcWalkers.Init();
 	mcStanding.Init();
 	mcSeatSteps.Init();
-	masCompany.Init();
 	mcTroubles.Init();
-	masOnlookers.Init();
-	masTalks.Init();
-	masInvites.Init();
+	masNow.Init();
 	muiTicks = 0;
 	muiMinuteAt = 0;
-	masMoods.Init();
 	masQuarrels.Init();
 	masPushed.Init();
 	mcLayers.Init();
@@ -156,14 +168,10 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CCityWalkers, mcWalkers);
 	U_Unknown(CStandingPlaces, mcStanding);
 	U_Unknown(CSeatSteps, mcSeatSteps);
-	U_Unknown(CArrayTemplate<SCompany>, masCompany);
 	U_Unknown(CCityTroubles, mcTroubles);
-	U_Unknown(CArrayTemplate<SOnlooker>, masOnlookers);
-	U_Unknown(CArrayTemplate<STalk>, masTalks);
-	U_Unknown(CArrayTemplate<SInvite>, masInvites);
+	U_Unknown(CArrayTemplate<SPersonNow>, masNow);
 	U_UInt32(muiTicks);
 	U_UInt32(muiMinuteAt);
-	U_Unknown(CArrayTemplate<SCityMood>, masMoods);
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masQuarrels);
 	U_Unknown(CArrayTemplate<SCityQuarrel>, masPushed);
 	U_Unknown(CCityLayers, mcLayers);
@@ -203,11 +211,7 @@ void CCityBehaviour::Free(void)
 	mcLayers.Kill();
 	masPushed.Kill();
 	masQuarrels.Kill();
-	masMoods.Kill();
-	masCompany.Kill();
-	masInvites.Kill();
-	masTalks.Kill();
-	masOnlookers.Kill();
+	masNow.Kill();
 	mcTroubles.Kill();
 	mcSeatSteps.Kill();
 	mcStanding.Kill();
@@ -293,27 +297,15 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
 	mcSeatSteps.Make(NumWhos());
-	masCompany.ReInit();
-	masCompany.AddNum(NumWhos());
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
-	masOnlookers.ReInit();
-	masOnlookers.AddNum(NumWhos());
-	masTalks.ReInit();
-	masTalks.AddNum(NumWhos());
-	masInvites.ReInit();
-	masInvites.AddNum(NumWhos());
+	masNow.ReInit();
+	masNow.AddNum(NumWhos());
 	TellPaths();
 	masQuarrels.ReInit();
 	masPushed.ReInit();
-	masMoods.ReInit();
-	masMoods.AddNum(NumWhos());
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		GetMood(uiWho)->Init();
-		masCompany.Get(uiWho)->Init();
-		GetOnlooker(uiWho)->Init();
-		GetTalk(uiWho)->Init();
-		GetInvite(uiWho)->Init();
+		masNow.Get(uiWho)->Init();
 	}
 }
 
@@ -328,7 +320,9 @@ CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
-SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return masMoods.Get(uiWho); }
+SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return &masNow.Get(uiWho)->sMood; }
+SCityJam* CCityBehaviour::GetJam(uint16 uiWho) { return &masNow.Get(uiWho)->sJam; }
+SCompany* CCityBehaviour::GetCompany(uint16 uiWho) { return &masNow.Get(uiWho)->sCompany; }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
 uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(uiPost); }
 

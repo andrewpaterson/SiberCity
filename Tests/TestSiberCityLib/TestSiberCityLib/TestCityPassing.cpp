@@ -475,7 +475,7 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 	CCityWalkers*			pcWalkers;
 	CArrayTemplate<uint16>	auiBlocked;		//Ticks that each has been.
 	SBlocked*				psBlocked;
-	SCityMood*				psMood;
+	SCityJam*				psJam;
 	CChars					szText;
 	size					ui;
 	uint16					uiWho;
@@ -515,11 +515,11 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 		}
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			psMood = pcPeople->GetMood(uiWho);
+			psJam = pcPeople->GetJam(uiWho);
 			*auiBlocked.Get(uiWho) = (pcWalkers->IsWalking(uiWho) && (pcWalkers->Get(uiWho)->sPassing.uiState == PS_Blocked)) ? (uint16)(*auiBlocked.Get(uiWho) + 1) : (uint16)0;
 			iLongest = Greater(iLongest, *auiBlocked.Get(uiWho));
-			iFedUp += psMood->bJam ? 1 : 0;
-			iBack += (psMood->bJam && pcWalkers->IsWalking(uiWho) && pcWalkers->Get(uiWho)->sGoal.Is(psMood->sGoal) && (pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel != BL_Duty)) ? 1 : 0;
+			iFedUp += psJam->bAvoided ? 1 : 0;
+			iBack += (psJam->bAvoided && pcWalkers->IsWalking(uiWho) && pcWalkers->Get(uiWho)->sGoal.Is(psJam->sGoal) && (pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel != BL_Duty)) ? 1 : 0;
 		}
 	}
 	AssertTrue(iBlocked > 0);

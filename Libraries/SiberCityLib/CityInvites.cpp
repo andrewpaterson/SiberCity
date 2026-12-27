@@ -64,7 +64,7 @@ void SInvite::Init(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SInvite* CCityBehaviour::GetInvite(uint16 uiWho) { return masInvites.Get(uiWho); }
+SInvite* CCityBehaviour::GetInvite(uint16 uiWho) { return &masNow.Get(uiWho)->sInvite; }
 
 
 //////////////////////////////////////////////////////////////////////////

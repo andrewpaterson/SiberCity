@@ -69,7 +69,7 @@ bool CCityBehaviour::IsFreeToJoin(uint16 uiWho)
 
 	psWalker = mcWalkers.Get(uiWho);
 	uiTask = GetTaskOf(uiWho);
-	return mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg == WK_Street) && (psWalker->uiStep >= TOGETHER_CLEAR) && !psWalker->bRunning && !IsHurried(uiWho) && IsGoing(uiWho) && (masCompany.Get(uiWho)->uiLed != muiTicks) && (psWalker->sPassing.uiState == PS_None) && !IsArrestTask(uiTask) && (uiTask != PTA_BeHeld);
+	return mcWalkers.IsOnFoot(psWalker) && (psWalker->uiLeg == WK_Street) && (psWalker->uiStep >= TOGETHER_CLEAR) && !psWalker->bRunning && !IsHurried(uiWho) && IsGoing(uiWho) && (GetCompany(uiWho)->uiLed != muiTicks) && (psWalker->sPassing.uiState == PS_None) && !IsArrestTask(uiTask) && (uiTask != PTA_BeHeld);
 }
 
 
@@ -155,8 +155,8 @@ void CCityBehaviour::WaitForCompany(uint16 uiWho, uint16 uiOther)
 	SCompany*	psOne;
 	SCompany*	psOther;
 
-	psOne = masCompany.Get(uiWho);
-	psOther = masCompany.Get(uiOther);
+	psOne = GetCompany(uiWho);
+	psOther = GetCompany(uiOther);
 	if ((mcWalkers.Get(uiWho)->uiLeg != WK_Street) || (mcWalkers.Get(uiOther)->uiLeg != WK_Street) || mcWalkers.IsCrossing(uiWho) || mcWalkers.IsCrossing(uiOther) ||
 		(psOne->uiWaited >= TOGETHER_WAIT) || (psOther->uiWaited >= TOGETHER_WAIT))
 	{
@@ -193,7 +193,7 @@ void CCityBehaviour::PassTogether(void)
 	for (ui = 0; ui < auiWalking.NumElements(); ui++)
 	{
 		uiWho = *auiWalking.Get(ui);
-		psCompany = masCompany.Get(uiWho);
+		psCompany = GetCompany(uiWho);
 		if (!psCompany->sGoal.Is(mcWalkers.Get(uiWho)->sGoal))
 		{
 			psCompany->sGoal = mcWalkers.Get(uiWho)->sGoal;
@@ -207,22 +207,22 @@ void CCityBehaviour::PassTogether(void)
 				mcWalkers.LeaveSide(uiWho);
 				continue;
 			}
-			masCompany.Get(uiOther)->uiLed = muiTicks;
+			GetCompany(uiOther)->uiLed = muiTicks;
 		}
 	}
 	for (ui = 0; ui < auiWalking.NumElements(); ui++)
 	{
 		uiWho = *auiWalking.Get(ui);
-		psCompany = masCompany.Get(uiWho);
+		psCompany = GetCompany(uiWho);
 		uiOther = (mcWalkers.IsWalking(uiWho) && (psCompany->uiWaits != muiTicks) && IsFreeToJoin(uiWho)) ? FindCompany(uiWho) : (uint16)BEHAVIOUR_NONE;
 		if (uiOther != BEHAVIOUR_NONE)
 		{
 			if (IsLeader(uiWho, uiOther) ? mcWalkers.WalkBeside(uiOther, uiWho) : mcWalkers.WalkBeside(uiWho, uiOther))
 			{
-				masCompany.Get(uiWho)->uiLed = muiTicks;
-				masCompany.Get(uiOther)->uiLed = muiTicks;
-				masCompany.Get(uiWho)->uiWaits = 0;
-				masCompany.Get(uiOther)->uiWaits = 0;
+				GetCompany(uiWho)->uiLed = muiTicks;
+				GetCompany(uiOther)->uiLed = muiTicks;
+				GetCompany(uiWho)->uiWaits = 0;
+				GetCompany(uiOther)->uiWaits = 0;
 				continue;
 			}
 			WaitForCompany(uiWho, uiOther);

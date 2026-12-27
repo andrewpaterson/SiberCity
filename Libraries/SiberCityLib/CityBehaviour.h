@@ -147,12 +147,20 @@ struct SCityMood
 	uint32	uiUntil;		//and the tick that it's over.
 	uint32	uiFearUntil;	//The tick that they feel as safe again as they did.
 	uint16	uiWaited;		//Seconds that they've been behind others, more or less.
-	bool	bOnStair;		//Where they gave up waiting:
-	SPlace	sTurned;		//where they were themselves,
-	SPlace	sJam;			//who was in the way,
+
+	void	Init(void);
+};
+
+
+//Where somebody gave up waiting behind others.
+struct SCityJam
+{
+	SPlace	sTurned;		//Where they were themselves,
+	SPlace	sBlocked;		//who was in the way,
 	SPlace	sGoal;			//and where they were going.
-	uint16	uiJamUntil;		//They don't go back that way before this minute,
-	bool	bJam;			//if this is so.
+	bool	bOnStair;		//One of the two was on a stair.
+	uint16	uiUntil;		//They don't go back that way before this minute,
+	bool	bAvoided;		//if this is so.
 
 	void	Init(void);
 };
@@ -208,6 +216,20 @@ struct SInvite
 };
 
 
+//What's known of somebody only for as long as the city's open: none of it is saved.
+struct SPersonNow
+{
+	SCityMood	sMood;
+	SCityJam	sJam;
+	SCompany	sCompany;
+	SOnlooker	sOnlooker;
+	STalk		sTalk;
+	SInvite		sInvite;
+
+	void	Init(void);
+};
+
+
 //Two who stand before each other, and who'll give way.
 struct SCityQuarrel
 {
@@ -233,14 +255,10 @@ protected:
 	CCityWalkers					mcWalkers;
 	CStandingPlaces					mcStanding;
 	CSeatSteps						mcSeatSteps;
-	CArrayTemplate<SCompany>		masCompany;		//By person.
 	CCityTroubles					mcTroubles;
-	CArrayTemplate<SOnlooker>		masOnlookers;	//By person.
-	CArrayTemplate<STalk>			masTalks;		//The same.
-	CArrayTemplate<SInvite>			masInvites;		//The same.
+	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
 	uint32						muiMinuteAt;	//The tick that this minute began at.
-	CArrayTemplate<SCityMood>		masMoods;		//By who they are.
 	CArrayTemplate<SCityQuarrel>	masQuarrels;
 	CArrayTemplate<SCityQuarrel>	masPushed;		//Those who'll have it out with whoever pushed them, if they get to in time.
 	CCityLayers						mcLayers;
@@ -275,6 +293,8 @@ public:
 	bool				FindShown(uint16 uiWho, SPersonShown* psDest);
 	bool				IsHeld(uint16 uiBaby);
 	SCityMood*			GetMood(uint16 uiWho);
+	SCityJam*			GetJam(uint16 uiWho);
+	SCompany*			GetCompany(uint16 uiWho);
 	size				NumLyingShown(void);
 	SItemShown*			GetLyingShown(size ui);
 	CCityWalkers*		GetWalkers(void);

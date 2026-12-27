@@ -90,7 +90,7 @@ void CCityBehaviour::PassTalks(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-STalk* CCityBehaviour::GetTalk(uint16 uiWho) { return masTalks.Get(uiWho); }
+STalk* CCityBehaviour::GetTalk(uint16 uiWho) { return &masNow.Get(uiWho)->sTalk; }
 bool CCityBehaviour::IsTalking(uint16 uiWho) { return GetTalk(uiWho)->uiWith != BEHAVIOUR_NONE; }
 
 
