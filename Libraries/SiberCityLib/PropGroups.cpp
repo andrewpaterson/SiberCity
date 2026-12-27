@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GROUP_TRIES		4
 #define GROUND_EVERY	5
 #define GROUND_TRIES	5
+#define GROUP_NOT_PUT	INT32_MIN	//For the height of the top of one of a group's things.
 
 //What's asked of a place, after CH_RoofGroup or CH_GroundGroup: whether it has a group is asked with nothing more.
 #define CHANCE_PICK		10		//Which group, the hundreds, and as many more as there are tries,
@@ -56,7 +57,7 @@ static const SPropGroup	gasRoofGroups[] =
 	{"scanners",			{0,		0,		0,		6,		8,		4,		3,		0,		0,		2,		16,		6,		6,		12,		0},
 		{{PR_MeshDish, 0, 0, CS_North, 0}, {PR_RoofHut, 1, 0, CS_North, 0}, {PR_BarScanner, 2, 1, CS_West, 0}, {PR_Max}}},
 	{"mast",				{0,		0,		0,		14,		14,		8,		4,		2,		0,		4,		14,		8,		4,		12,		0},
-		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_MastTop, 0, 0, CS_North, 21}, {PR_ComputerCabinet, 1, 0, CS_North, 0}, {PR_DrumRelay, 0, 1, CS_North, 0}, {PR_Max}}},
+		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_MastTop, 0, 0, CS_North, 1}, {PR_ComputerCabinet, 1, 0, CS_North, 0}, {PR_DrumRelay, 0, 1, CS_North, 0}, {PR_Max}}},
 	{"relays",				{0,		0,		0,		12,		12,		8,		6,		2,		4,		8,		14,		6,		8,		10,		0},
 		{{PR_DrumRelay, 0, 0, CS_North, 0}, {PR_DipoleRing, 1, 0, CS_North, 0}, {PR_WhipAerials, 0, 1, CS_North, 0}, {PR_CombAerial, 2, 1, CS_North, 0}, {PR_Max}}},
 	{"aerials",				{0,		0,		0,		8,		6,		10,		10,		8,		6,		8,		14,		4,		6,		6,		0},
@@ -147,7 +148,7 @@ static const SPropGroup	gasGroundGroups[] =
 		{PR_WireFenceCorner, 0, 3, CS_West, 0}, {PR_WireFenceGate, 1, 3, CS_South, 0}, {PR_WireFence, 2, 3, CS_South, 0}, {PR_WireFenceCorner, 3, 3, CS_South, 0},
 		{PR_CradleDish, 1, 1, CS_North, 0}, {PR_Max}}, true},
 	{"ground mast",			{0,		0,		0,		0,		8,		6,		14,		0,		0},
-		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_LatticeMast, 0, 0, CS_North, 21}, {PR_MastTop, 0, 0, CS_North, 42}, {PR_JunctionBox, 1, 0, CS_North, 0}, {PR_Max}}},
+		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_LatticeMast, 0, 0, CS_North, 1}, {PR_MastTop, 0, 0, CS_North, 2}, {PR_JunctionBox, 1, 0, CS_North, 0}, {PR_Max}}},
 	{"camp",				{34,	4,		6,		0,		0,		6,		4,		0,		26},
 		{{PR_TarpShelter, 0, 0, CS_North, 0}, {PR_TarpShelter, 1, 0, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"dump",				{28,	0,		6,		4,		0,		8,		8,		0,		18},
@@ -157,7 +158,7 @@ static const SPropGroup	gasGroundGroups[] =
 	{"loudspeakers",		{0,		6,		8,		4,		6,		6,		10,		8,		0},
 		{{PR_Loudspeakers, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"freight",				{0,		0,		0,		0,		0,		14,		34,		0,		18},
-		{{PR_RustContainer, 0, 0, CS_North, 0}, {PR_TealContainer, 0, 1, CS_North, 0}, {PR_TealContainer, 0, 0, CS_North, 8}, {PR_Pallets, 0, 2, CS_North, 0}, {PR_Max}}},
+		{{PR_RustContainer, 0, 0, CS_North, 0}, {PR_TealContainer, 0, 1, CS_North, 0}, {PR_TealContainer, 0, 0, CS_North, 1}, {PR_Pallets, 0, 2, CS_North, 0}, {PR_Max}}},
 	{"shacks",				{8,		0,		0,		0,		0,		0,		0,		0,		40},
 		{{PR_Shack, 0, 0, CS_North, 0}, {PR_OilDrum, 2, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"motorbikes",			{0,		8,		14,		10,		8,		10,		4,		0,		14},
@@ -394,7 +395,9 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 	uint8				uiTurn;
 	bool				bPut;
 	int32				iStoreys;
+	int32				aiTops[PROP_GROUP_ITEMS];
 	int32				iHeight;
+	int32				iFoot;
 	int32				i;
 	int32				j;
 
@@ -408,12 +411,14 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 	{
 		psItem = &psGroup->asItems[i];
 		uiTurn = GetItemPlace(psItem, x, y, bTurned, &sCell, &sSize);
-		bPut = true;
+		iFoot = (psItem->uiOn == 0) ? iHeight : aiTops[psItem->uiOn - 1];
+		bPut = (iFoot != GROUP_NOT_PUT);
 		for (j = 0; j < sSize.x * sSize.y; j++)
 		{
 			bPut = bPut && IsOpenRoof(sCell.x + j % sSize.x, sCell.y + j / sSize.x, iStoreys);
 		}
-		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iHeight + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, CH_RoofGroup + CHANCE_DESIGN)), uiTurn);
+		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iFoot, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, CH_RoofGroup + CHANCE_DESIGN)), uiTurn);
+		aiTops[i] = bPut ? iFoot + mpcGrid->GetPropTable()->Get(psItem->uiProp)->iHeight : GROUP_NOT_PUT;
 		if ((i == 0) && !bPut)
 		{
 			return false;
@@ -550,7 +555,9 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool 
 	size				uiLot;
 	uint8				uiTurn;
 	bool				bPut;
+	int32				aiTops[PROP_GROUP_ITEMS];
 	int32				iHeight;
+	int32				iFoot;
 	int32				i;
 	int32				j;
 
@@ -575,13 +582,15 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool 
 	{
 		psItem = &psGroup->asItems[i];
 		uiTurn = GetItemPlace(psItem, x, y, bTurned, &sCell, &sSize);
-		bPut = true;
+		iFoot = (psItem->uiOn == 0) ? iHeight + PROP_FOOT : aiTops[psItem->uiOn - 1];
+		bPut = (iFoot != GROUP_NOT_PUT);
 		for (j = 0; j < sSize.x * sSize.y; j++)
 		{
 			//What's on another of the group is where that already is.
-			bPut = bPut && ((psItem->uiUp > 0) || IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot)) && (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) == iHeight);
+			bPut = bPut && ((psItem->uiOn > 0) || IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot)) && (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) == iHeight);
 		}
-		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iHeight + PROP_FOOT + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, CH_GroundGroup + CHANCE_DESIGN)), uiTurn);
+		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iFoot, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, CH_GroundGroup + CHANCE_DESIGN)), uiTurn);
+		aiTops[i] = bPut ? iFoot + mpcGrid->GetPropTable()->Get(psItem->uiProp)->iHeight : GROUP_NOT_PUT;
 		if ((i == 0) && !bPut)
 		{
 			return false;

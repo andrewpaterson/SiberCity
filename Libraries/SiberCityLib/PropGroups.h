@@ -34,7 +34,7 @@ struct SGroupItem
 	uint8			uiX;
 	uint8			uiY;
 	uint8			uiTurn;
-	uint8			uiUp;		//Fine cells over what the group stands on.
+	uint8			uiOn;		//Which of the group's things before it it stands on, the first being 1.  0: what the group does.
 };
 
 

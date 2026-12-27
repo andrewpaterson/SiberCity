@@ -130,11 +130,11 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 	SInt32Vec2			sSize;
 	size				ui;
 	uint8				uiTurn;
+	int32				aiTops[PROP_GROUP_ITEMS];
 	int32				iHeight;
+	int32				iFoot;
 	int32				iTurned;
 	int32				i;
-	int32				j;
-	bool				bStands;
 
 	cPatterns.Init();
 	for (ui = 0; ui < uiGroups; ui++)
@@ -149,13 +149,15 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 			{
 				psItem = &pasGroups[ui].asItems[i];
 				uiTurn = GetItemPlace(psItem, 20, 20, iTurned != 0, &sCell, &sSize);
-				AssertTrue(cPlacer.PutThing(sCell.x, sCell.y, iHeight + psItem->uiUp, psItem->uiProp, uiTurn));
-				bStands = (psItem->uiUp == 0);
-				for (j = 0; j < i; j++)
+				AssertTrue(psItem->uiOn <= i);		//It's there already, and under it.
+				if (psItem->uiOn > 0)
 				{
-					bStands = bStands || (psItem->uiUp == pasGroups[ui].asItems[j].uiUp + cGrid.GetPropTable()->Get(pasGroups[ui].asItems[j].uiProp)->iHeight);
+					AssertInt(pasGroups[ui].asItems[psItem->uiOn - 1].uiX, psItem->uiX);
+					AssertInt(pasGroups[ui].asItems[psItem->uiOn - 1].uiY, psItem->uiY);
 				}
-				AssertTrue(bStands);		//On something, with no gap.
+				iFoot = (psItem->uiOn == 0) ? iHeight : aiTops[psItem->uiOn - 1];
+				AssertTrue(cPlacer.PutThing(sCell.x, sCell.y, iFoot, psItem->uiProp, uiTurn));
+				aiTops[i] = iFoot + cGrid.GetPropTable()->Get(psItem->uiProp)->iHeight;
 			}
 			AssertTrue(i > 0);
 			cPlacer.Kill();

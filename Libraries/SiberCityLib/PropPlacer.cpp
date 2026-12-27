@@ -77,25 +77,22 @@ bool CPropPlacer::PutThing(int32 x, int32 y, int32 iStandsOn, uint16 uiProp, uin
 {
 	SInt32Vec2	sSize;
 	uint16		uiPart;
-	int32		iPass;
 	int32		i;
 
 	//All of it is tried before any is put.
 	sSize = GetThingSize(uiProp, uiTurn);
-	for (iPass = 0; iPass < 2; iPass++)
+	for (i = 0; i < sSize.x * sSize.y; i++)
 	{
-		for (i = 0; i < sSize.x * sSize.y; i++)
+		uiPart = GetThingPart(uiProp, uiTurn, i % sSize.x, i / sSize.x);
+		if (!CanPut(x + i % sSize.x, y + i / sSize.x, GetPartHeight(uiPart, iStandsOn), uiPart, uiTurn))
 		{
-			uiPart = GetThingPart(uiProp, uiTurn, i % sSize.x, i / sSize.x);
-			if (iPass == 1)
-			{
-				Put(x + i % sSize.x, y + i / sSize.x, GetPartHeight(uiPart, iStandsOn), uiPart, uiTurn);
-			}
-			else if (!CanPut(x + i % sSize.x, y + i / sSize.x, GetPartHeight(uiPart, iStandsOn), uiPart, uiTurn))
-			{
-				return false;
-			}
+			return false;
 		}
+	}
+	for (i = 0; i < sSize.x * sSize.y; i++)
+	{
+		uiPart = GetThingPart(uiProp, uiTurn, i % sSize.x, i / sSize.x);
+		Put(x + i % sSize.x, y + i / sSize.x, GetPartHeight(uiPart, iStandsOn), uiPart, uiTurn);
 	}
 	return true;
 }
