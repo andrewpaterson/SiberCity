@@ -630,7 +630,7 @@ void CCityWindow::MakeCity(void)
 	KillCity();
 	mcMaker.Make(msOptions.uiSeed);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
-	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, msOptions.iStartMinute);
+	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, msOptions.iStartMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, msOptions.iThreads);
 	for (i = 0; i < msOptions.iPassMinutes * TICKS_IN_MINUTE; i++)
 	{
 		mpSimulation->Tick();

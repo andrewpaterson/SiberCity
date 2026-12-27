@@ -196,6 +196,7 @@ static void TestPodRooms(CCityMaker* pcMaker)
 	iRooms = 0;
 	iLockers = 0;
 	iSeats = 0;
+	psProps = NULL;
 	iToilets = 0;
 	iBunks = 0;
 	for (uiRoom = 0; uiRoom < pcMaker->mcRooms.NumRooms(); uiRoom++)

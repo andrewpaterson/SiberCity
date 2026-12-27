@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityMaker.h"
 #include "CityRailway.h"
 #include "CityRoutes.h"
+#include "CityThreads.h"
 #include "CityTraffic.h"
 #include "FootPaths.h"
 #include "IndoorWays.h"
@@ -39,7 +40,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //What goes on in a city: people live in it (CCityBehaviour), vehicles drive about (CCityTraffic), and trains run
-//(CCityRailway).  The same city always goes the same way, wherever nobody looks.  It only reads the city.
+//(CCityRailway).  The same city always goes the same way, wherever nobody looks and however many threads it has.  It only
+//reads the city.
 //
 //It's the PC's, to try the city with: how the machines with a W65C816 do it is still to be planned.
 class CCitySimulation : public CObject
@@ -47,7 +49,8 @@ class CCitySimulation : public CObject
 CONSTRUCTABLE(CCitySimulation);
 DESTRUCTABLE(CCitySimulation);
 protected:
-	CFootPaths						mcPaths;		//These six aren't objects.
+	CCityThreads					mcThreads;		//These eight aren't objects.
+	CFootPaths						mcPaths;
 	CIndoorWays						mcWays;
 	CCityRoutes						mcRoutes;
 	CCityRides 						mcRides;
@@ -61,7 +64,7 @@ protected:
 	int32							miTicks;		//Since it was made.
 
 public:
-	void			Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost = SIMULATION_PEOPLE_MOST, size uiVehiclesMost = TRAFFIC_VEHICLES_MOST);
+	void			Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost = SIMULATION_PEOPLE_MOST, size uiVehiclesMost = TRAFFIC_VEHICLES_MOST, int32 iThreads = 1);
 	void			Class(void) override;
 	void			Free(void) override;
 

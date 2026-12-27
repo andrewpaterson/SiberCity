@@ -80,6 +80,7 @@
     <ClCompile Include="CityOnlookers.cpp" />
     <ClCompile Include="CityTalk.cpp" />
     <ClCompile Include="CityFights.cpp" />
+    <ClCompile Include="CityThreads.cpp" />
     <ClCompile Include="CityTroubles.cpp" />
     <ClCompile Include="CityView.cpp" />
     <ClCompile Include="CityWaiting.cpp" />
@@ -238,6 +239,7 @@
     <ClInclude Include="SeatSteps.h" />
     <ClInclude Include="StandingHabits.h" />
     <ClInclude Include="CityFights.h" />
+    <ClInclude Include="CityThreads.h" />
     <ClInclude Include="CityTroubles.h" />
     <ClInclude Include="StandingPlaces.h" />
     <ClInclude Include="LevelGauge.h" />

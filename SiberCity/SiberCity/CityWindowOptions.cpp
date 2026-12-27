@@ -19,11 +19,15 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
+#include "BaseLib/NativeThread.h"
 #include "BaseLib/StringHelper.h"
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/ProgramOptions.h"
 #include "CityWindowOptions.h"
+
+
+#define CITY_WINDOW_THREADS		6	//As many as help, where the machine runs that many at once.
 
 
 enum ECityWindowOption
@@ -32,6 +36,7 @@ enum ECityWindowOption
 	CWO_Place,
 	CWO_Time,
 	CWO_Pass,
+	CWO_Threads,
 	CWO_Who,
 	CWO_Board,
 	CWO_Map,
@@ -48,6 +53,7 @@ static const SProgramOption	gasOptions[CWO_Max] =
 	{"--place", "<x,y>|<x,y,levels>"},
 	{"--time", "<hour:minute>"},
 	{"--pass", "<minutes>"},
+	{"--threads", "<number>"},
 	{"--who", "<someone's number>"},
 	{"--board", "SFT65|HCP65"},
 	{"--map", "<its colours' number>"},
@@ -68,6 +74,7 @@ void SCityWindowOptions::Init(void)
 	iLevels = CITY_VIEW_ALL_LEVELS;
 	iStartMinute = SIMULATION_START_MINUTE;
 	iPassMinutes = 0;
+	iThreads = Lesser(NumHardwareThreads(), CITY_WINDOW_THREADS);
 	iWho = -1;
 	eColours = BD_Max;
 	eMapColours = CMC_District;
@@ -165,6 +172,9 @@ static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* p
 
 	case CWO_Pass:
 		return ReadOptionNumber(szValue, 0, MINUTES_IN_DAY, &psOptions->iPassMinutes);
+
+	case CWO_Threads:
+		return ReadOptionNumber(szValue, 1, CITY_THREADS_MOST, &psOptions->iThreads);
 
 	case CWO_Who:
 		return ReadOptionNumber(szValue, 0, INT32_MAX, &psOptions->iWho);

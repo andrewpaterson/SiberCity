@@ -26,15 +26,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The city outlives it.  It begins on the first day at iMinute, with everyone where they'd be.
+// The city outlives it.  It begins on the first day at iMinute, with everyone where they'd be.  iThreads is how many work at
+// it, with whoever calls Tick.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost, size uiVehiclesMost)
+void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost, size uiVehiclesMost, int32 iThreads)
 {
 	Ptr<CCityBehaviour>	pBehaviour;
 	CPeoplePlan			cPlan;
 	SCityParts			sParts;
 
+	mcThreads.Init(iThreads);
 	mcPaths.Init();
 	mcWays.Init();
 	mcRides.Init();
@@ -46,7 +48,7 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	miMinute = iMinute % MINUTES_IN_DAY;
 	miTick = 0;
 	miTicks = 0;
-	mcPaths.Make(&pcCity->mcLayout, &pcCity->mcGrid);
+	mcPaths.Make(&pcCity->mcLayout, &pcCity->mcGrid, &mcThreads);
 	mcPaths.DropCutOff();
 	mcWays.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths);
 	mcHomes.Make(pcCity, &mcWays, &mcPaths);
@@ -79,6 +81,7 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 //////////////////////////////////////////////////////////////////////////
 void CCitySimulation::Class(void)
 {
+	U_Unknown(CCityThreads, mcThreads);
 	U_Unknown(CFootPaths, mcPaths);
 	U_Unknown(CIndoorWays, mcWays);
 	U_Unknown(CCityRides, mcRides);
@@ -108,6 +111,7 @@ void CCitySimulation::Free(void)
 	mcRides.Kill();
 	mcWays.Kill();
 	mcPaths.Kill();
+	mcThreads.Kill();
 }
 
 

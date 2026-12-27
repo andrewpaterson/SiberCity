@@ -150,6 +150,9 @@
     <ClCompile Include="TestCityTalk.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityThreads.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityOnlookers.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

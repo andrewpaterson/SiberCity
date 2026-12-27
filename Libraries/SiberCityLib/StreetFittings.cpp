@@ -661,6 +661,7 @@ bool CStreetFittings::HasWire(int32 x, int32 y)
 	SCityProp*	psProp;
 	size		uiProps;
 
+	psProp = NULL;
 	for (uiProps = mpcLayout->IsInside(x, y) ? mpcGrid->GetProps(x, y, &psProp) : 0; uiProps > 0; uiProps--)
 	{
 		if (IsWire(psProp->uiProp))

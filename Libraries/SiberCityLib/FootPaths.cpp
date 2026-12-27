@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "TableRows.h"
 #include "CityPlaces.h"
+#include "BaseLib/Atomic.h"
 #include "BaseLib/NativeThread.h"
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "FootPaths.h"
@@ -30,9 +31,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TROUBLE_AROUND			2		//Game cells on every side of trouble that are kept off.
 #define STRAIGHT_CLEAR	20		//WALK_UNITS to each side of a straight way that have to be clear, so that it cuts no corner.
 #define WALK_STEP_HEIGHT	2	//Fine cells.
-#define SURFACE_UNKNOWN		INT32_MIN
-#define SURFACE_VARIES		(INT32_MIN + 1)
+#define SURFACE_VARIES		INT32_MIN
 #define MEASURE_THREADS		8
+#define ROOM_ROWS			4			//Of game cells, that one thread looks for room in at a time.
+#define WITHIN_NONE			0			//Nothing that's asked is.
+#define WITHIN_CELL_BITS	24
+#define WITHIN_FAR_BITS		15
 
 
 //A thread's share of what's measured at once.
@@ -53,25 +57,30 @@ struct SMeasureJob
 void CFootPaths::Init(void)
 {
 	int32	i;
+	int32	j;
 
 	mpcLayout = NULL;
 	mpcGrid = NULL;
 	msSize.Init(0, 0);
 	mauiWalkable.Init();
 	mauiSteps.Init();
-	mauiSearch.Init();
-	masWithin.Init();
-	mauiFrom.Init();
-	for (i = 0; i < WAY_COSTS; i++)
+	mauiWithin.Init();
+	for (i = 0; i < CITY_THREADS_MOST; i++)
 	{
-		aauiFound[i].Init();
+		masSearches[i].auiSearch.Init();
+		masSearches[i].auiFrom.Init();
+		for (j = 0; j < WAY_COSTS; j++)
+		{
+			masSearches[i].aauiFound[j].Init();
+		}
+		masSearches[i].uiSearch = 0;
 	}
-	muiSearch = 0;
 	masMeasures.Init();
 	mpsMeasured = NULL;
 	muiMeasured = 0;
+	mauiKept.Init();
 	mauiStand.Init();
-	mauiKnown.Init();
+	masLayers.Init();
 	maiHigh.Init();
 	mauiTrouble.Init();
 	mauiMarked.Init();
@@ -86,24 +95,29 @@ void CFootPaths::Kill(void)
 {
 	size	ui;
 	int32	i;
+	int32	j;
 
 	maiHigh.Kill();
+	masLayers.Kill();
 	mauiTrouble.Kill();
 	mauiMarked.Kill();
-	mauiKnown.Kill();
 	mauiStand.Kill();
+	mauiKept.Kill();
 	for (ui = 0; ui < masMeasures.NumElements(); ui++)
 	{
 		masMeasures.Get(ui)->auiFar.Kill();
 	}
 	masMeasures.Kill();
-	for (i = 0; i < WAY_COSTS; i++)
+	for (i = 0; i < CITY_THREADS_MOST; i++)
 	{
-		aauiFound[i].Kill();
+		for (j = 0; j < WAY_COSTS; j++)
+		{
+			masSearches[i].aauiFound[j].Kill();
+		}
+		masSearches[i].auiFrom.Kill();
+		masSearches[i].auiSearch.Kill();
 	}
-	mauiFrom.Kill();
-	masWithin.Kill();
-	mauiSearch.Kill();
+	mauiWithin.Kill();
 	mauiSteps.Kill();
 	mauiWalkable.Kill();
 }
@@ -113,15 +127,14 @@ void CFootPaths::Kill(void)
 //
 // Pavements and alleys but for where there's no way past what stands there,
 // crossings, and yards where nothing's in the way.  The layout and the grid
-// outlive it.
+// outlive it.  pcThreads, if there are any, are only for making it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
+void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid, CCityThreads* pcThreads)
 {
 	SLayoutCell*	psCell;
 	size			uiCells;
 	size			ui;
-	int32			iUnknown;
 	int32			x;
 	int32			y;
 	bool			bWalkable;
@@ -134,29 +147,21 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	uiCells = (size)msSize.x * msSize.y;
 	mauiWalkable.AddNum(uiCells);
 	mauiSteps.AddNum(uiCells);
-	mauiSearch.AddNum(uiCells);
-	mauiSearch.Zero();
-	mauiFrom.AddNum(uiCells);
-	masWithin.AddNum(FOOT_WITHINS);
+	mauiWithin.AddNum(FOOT_WITHINS);
 	masMeasures.AddNum(FOOT_MEASURES);
 	for (ui = 0; ui < FOOT_MEASURES; ui++)
 	{
 		masMeasures.Get(ui)->auiFar.Init();
 	}
 	ForgetMeasures();
+	mauiKept.AddNum(uiCells);
+	mauiKept.Zero();
 	mauiStand.AddNum(uiCells);
-	mauiKnown.AddNum(uiCells);
-	mauiStand.Zero();
-	mauiKnown.Zero();
 	mauiTrouble.AddNum(uiCells);
 	mauiTrouble.Zero();
 	mauiMarked.AddNum(uiCells);
 	mauiMarked.Zero();
-	iUnknown = SURFACE_UNKNOWN;
-	for (ui = 0; ui < uiCells; ui++)
-	{
-		maiHigh.Add(&iUnknown);
-	}
+	maiHigh.AddNum(uiCells);
 	for (y = 0; y < msSize.y; y++)
 	{
 		for (x = 0; x < msSize.x; x++)
@@ -170,6 +175,16 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 			*mauiWalkable.Get(GetIndex(x, y)) = bWalkable ? 1 : 0;
 		}
 	}
+	FindLayers();
+	if (pcThreads != NULL)
+	{
+		pcThreads->Share(ShareRoom, this, (size)msSize.y, ROOM_ROWS);
+	}
+	else
+	{
+		ShareRoom(this, 0, (size)msSize.y);
+	}
+	masLayers.ReInit();
 	FindSteps();
 }
 
@@ -210,38 +225,60 @@ void CFootPaths::FindSteps(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of whichever of the city's threads is asking.
+//
+//////////////////////////////////////////////////////////////////////////
+SFootSearch* CFootPaths::GetSearch(void)
+{
+	SFootSearch*	psSearch;
+
+	psSearch = &masSearches[GetCityThread()];
+	if (psSearch->auiSearch.NumElements() == 0)
+	{
+		psSearch->auiSearch.AddNum(mauiWalkable.NumElements());
+		psSearch->auiSearch.Zero();
+		psSearch->auiFrom.AddNum(mauiWalkable.NumElements());
+	}
+	return psSearch;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whatever can't be walked to from the most of the city isn't walkable at all, so that nobody lives, works or goes there: a yard
 // that's shut in, or one so far over or under the street that there's no stepping out of it.  Returns how many game cells that is.
 //
 //////////////////////////////////////////////////////////////////////////
 size CFootPaths::DropCutOff(void)
 {
-	uint32	uiBefore;	//The last search that was made before these, each of which marks a part of the city as its own.
-	uint32	uiBest;
-	size	uiMost;
-	size	uiPart;
-	size	uiDropped;
-	size	ui;
+	SFootSearch*	psSearch;
+	uint32			uiBefore;	//The last search that was made before these, each of which marks a part of the city as its own.
+	uint32			uiBest;
+	size			uiMost;
+	size			uiPart;
+	size			uiDropped;
+	size			ui;
 
-	uiBefore = muiSearch;
+	psSearch = GetSearch();
+	uiBefore = psSearch->uiSearch;
 	uiBest = 0;
 	uiMost = 0;
 	for (ui = 0; ui < mauiWalkable.NumElements(); ui++)
 	{
-		if ((*mauiWalkable.Get(ui) != 0) && (*mauiSearch.Get(ui) <= uiBefore))
+		if ((*mauiWalkable.Get(ui) != 0) && (*psSearch->auiSearch.Get(ui) <= uiBefore))
 		{
 			uiPart = Reach(SInt32Vec2((int32)(ui % msSize.x), (int32)(ui / msSize.x)));
 			if (uiPart > uiMost)
 			{
 				uiMost = uiPart;
-				uiBest = muiSearch;
+				uiBest = psSearch->uiSearch;
 			}
 		}
 	}
 	uiDropped = 0;
 	for (ui = 0; ui < mauiWalkable.NumElements(); ui++)
 	{
-		if ((*mauiWalkable.Get(ui) != 0) && (*mauiSearch.Get(ui) != uiBest))
+		if ((*mauiWalkable.Get(ui) != 0) && (*psSearch->auiSearch.Get(ui) != uiBest))
 		{
 			*mauiWalkable.Get(ui) = 0;
 			uiDropped++;
@@ -341,13 +378,15 @@ bool CFootPaths::CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY)
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
 {
-	SInt32Vec2	sStep;
-	SInt32Vec2	sCell;
+	SFootSearch*	psSearch;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sCell;
 
 	if (!SearchWay(sFrom, sTo, uiShuns, INT32_MAX))
 	{
 		return false;
 	}
+	psSearch = GetSearch();
 	pasDest->ReInit();
 	sCell = sFrom;
 	for (;;)
@@ -357,7 +396,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 		{
 			return true;
 		}
-		sStep = GetSideStep((ECitySide)*mauiFrom.Get(GetIndex(sCell.x, sCell.y)));
+		sStep = GetSideStep((ECitySide)*psSearch->auiFrom.Get(GetIndex(sCell.x, sCell.y)));
 		sCell.Init(sCell.x + sStep.x, sCell.y + sStep.y);
 	}
 }
@@ -365,7 +404,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Leaves in mauiFrom which side each game cell of a shortest way goes on by.  False if there's none, or if it would take more
+// Leaves in auiFrom which side each game cell of a shortest way goes on by.  False if there's none, or if it would take more
 // than iMost steps, a shunned cell counting as two more.
 //
 // It's searched for from the end, so that following where each cell was
@@ -379,6 +418,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int32 iMost)
 {
+	SFootSearch*	psSearch;
 	SInt32Vec2	sStep;
 	uint32		uiFound;	//A cell, and the side of it that it was come to from.
 	uint32		uiCell;
@@ -399,19 +439,20 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int3
 	}
 
 	//A cell is marked when it's looked at, not when it's found, as a shorter way to it may be found first.
-	muiSearch++;
+	psSearch = GetSearch();
+	psSearch->uiSearch++;
 	uiStart = (uint32)GetIndex(sFrom.x, sFrom.y);
 	uiFound = (uint32)GetIndex(sTo.x, sTo.y) * CS_Max;
 	iNow = 0;
 	iLeft = iMost - GetCellsApart(sFrom, sTo);
 	for (iEmpty = 0; iEmpty < WAY_COSTS; iEmpty++)
 	{
-		aauiFound[iEmpty].ReInit();
+		psSearch->aauiFound[iEmpty].ReInit();
 	}
-	aauiFound[0].Push(&uiFound);
+	psSearch->aauiFound[0].Push(&uiFound);
 	for (;;)
 	{
-		for (iEmpty = 0; aauiFound[iNow].IsEmpty(); iEmpty++)
+		for (iEmpty = 0; psSearch->aauiFound[iNow].IsEmpty(); iEmpty++)
 		{
 			iLeft -= 2;
 			if ((iEmpty == WAY_COSTS) || (iLeft < 0))
@@ -420,14 +461,14 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int3
 			}
 			iNow = (iNow + 1) % WAY_COSTS;
 		}
-		aauiFound[iNow].Pop(&uiFound);
+		psSearch->aauiFound[iNow].Pop(&uiFound);
 		uiCell = uiFound / CS_Max;
-		if (*mauiSearch.Get(uiCell) == muiSearch)
+		if (*psSearch->auiSearch.Get(uiCell) == psSearch->uiSearch)
 		{
 			continue;
 		}
-		*mauiSearch.Get(uiCell) = muiSearch;
-		*mauiFrom.Get(uiCell) = (uint8)(uiFound % CS_Max);
+		*psSearch->auiSearch.Get(uiCell) = psSearch->uiSearch;
+		*psSearch->auiFrom.Get(uiCell) = (uint8)(uiFound % CS_Max);
 		uiSteps = *mauiSteps.Get(uiCell);
 		if (uiCell == uiStart)
 		{
@@ -442,12 +483,12 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int3
 			if (((uiSteps >> iSide) & 1) != 0)
 			{
 				uiCell = (uint32)GetIndex(x + sStep.x, y + sStep.y);
-				if (*mauiSearch.Get(uiCell) != muiSearch)
+				if (*psSearch->auiSearch.Get(uiCell) != psSearch->uiSearch)
 				{
 					bTowards = abs(x + sStep.x - sFrom.x) + abs(y + sStep.y - sFrom.y) < abs(x - sFrom.x) + abs(y - sFrom.y);
 					bShunned = (uiShuns != 0) && ((*mauiMarked.Get(uiCell) != 0) || (*mauiTrouble.Get(uiCell) >= uiShuns));
 					uiFound = uiCell * CS_Max + (iSide + 2) % CS_Max;
-					aauiFound[(iNow + (bTowards ? 0 : 1) + (bShunned ? 1 : 0)) % WAY_COSTS].Push(&uiFound);
+					psSearch->aauiFound[(iNow + (bTowards ? 0 : 1) + (bShunned ? 1 : 0)) % WAY_COSTS].Push(&uiFound);
 				}
 			}
 		}
@@ -535,6 +576,7 @@ bool CFootPaths::IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 //////////////////////////////////////////////////////////////////////////
 size CFootPaths::Reach(SInt32Vec2 sFrom)
 {
+	SFootSearch*	psSearch;
 	SInt32Vec2	sStep;
 	size		uiReached;
 	uint32		uiCell;
@@ -543,18 +585,19 @@ size CFootPaths::Reach(SInt32Vec2 sFrom)
 	int32		x;
 	int32		y;
 
-	muiSearch++;
-	aauiFound[0].ReInit();
+	psSearch = GetSearch();
+	psSearch->uiSearch++;
+	psSearch->aauiFound[0].ReInit();
 	uiReached = 0;
 	if (IsWalkable(sFrom.x, sFrom.y))
 	{
 		uiCell = (uint32)GetIndex(sFrom.x, sFrom.y);
-		*mauiSearch.Get(uiCell) = muiSearch;
-		aauiFound[0].Push(&uiCell);
+		*psSearch->auiSearch.Get(uiCell) = psSearch->uiSearch;
+		psSearch->aauiFound[0].Push(&uiCell);
 	}
-	while (!aauiFound[0].IsEmpty())
+	while (!psSearch->aauiFound[0].IsEmpty())
 	{
-		aauiFound[0].Pop(&uiCell);
+		psSearch->aauiFound[0].Pop(&uiCell);
 		uiReached++;
 		uiSteps = *mauiSteps.Get(uiCell);
 		x = (int32)(uiCell % msSize.x);
@@ -563,10 +606,10 @@ size CFootPaths::Reach(SInt32Vec2 sFrom)
 		{
 			sStep = GetSideStep((ECitySide)iSide);
 			uiCell = (uint32)GetIndex(x + sStep.x, y + sStep.y);
-			if ((((uiSteps >> iSide) & 1) != 0) && (*mauiSearch.Get(uiCell) != muiSearch))
+			if ((((uiSteps >> iSide) & 1) != 0) && (*psSearch->auiSearch.Get(uiCell) != psSearch->uiSearch))
 			{
-				*mauiSearch.Get(uiCell) = muiSearch;
-				aauiFound[0].Push(&uiCell);
+				*psSearch->auiSearch.Get(uiCell) = psSearch->uiSearch;
+				psSearch->aauiFound[0].Push(&uiCell);
 			}
 		}
 	}
@@ -580,7 +623,10 @@ size CFootPaths::Reach(SInt32Vec2 sFrom)
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::IsReached(int32 x, int32 y)
 {
-	return mpcLayout->IsInside(x, y) && (*mauiSearch.Get(GetIndex(x, y)) == muiSearch);
+	SFootSearch*	psSearch;
+
+	psSearch = GetSearch();
+	return mpcLayout->IsInside(x, y) && (*psSearch->auiSearch.Get(GetIndex(x, y)) == psSearch->uiSearch);
 }
 
 
@@ -838,40 +884,61 @@ uint16 CFootPaths::GetMeasured(SInt32Vec2 sTo)
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells)
 {
-	SFootWithin*	psWithin;
-	uint32			uiHash;
+	lsize*	puiWithin;
+	uint64	uiAsked;
+	uint64	uiWithin;
 
 	if (GetCellsApart(sFrom, sTo) > iCells)
 	{
 		return false;
 	}
-	uiHash = HashMix32((uint32)(sFrom.y * msSize.x + sFrom.x) + HashMix32((uint32)(sTo.y * msSize.x + sTo.x) + HashMix32((uint32)iCells)));
-	psWithin = masWithin.Get(uiHash % FOOT_WITHINS);
-	if ((psWithin->iCells != iCells) || (psWithin->sFrom.x != sFrom.x) || (psWithin->sFrom.y != sFrom.y) || (psWithin->sTo.x != sTo.x) || (psWithin->sTo.y != sTo.y))
+	uiAsked = GetWithinAsked(sFrom, sTo, iCells);
+	if (uiAsked == WITHIN_NONE)
 	{
-		psWithin->sFrom = sFrom;
-		psWithin->sTo = sTo;
-		psWithin->iCells = iCells;
-		psWithin->bWithin = SearchWay(sFrom, sTo, 0, iCells);
+		return SearchWay(sFrom, sTo, 0, iCells);
 	}
-	return psWithin->bWithin;
+	puiWithin = (lsize*)mauiWithin.Get(HashMix32((uint32)uiAsked + HashMix32((uint32)(uiAsked >> 32))) % FOOT_WITHINS);
+	uiWithin = AtomicLoadSize(puiWithin);
+	if ((uiWithin >> 1) != uiAsked)
+	{
+		uiWithin = (uiAsked << 1) | (SearchWay(sFrom, sTo, 0, iCells) ? 1 : 0);
+		AtomicStoreSize(puiWithin, (lsize)uiWithin);	//Whole, as another thread may be reading it.
+	}
+	return (uiWithin & 1) != 0;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// What was asked in one number, or WITHIN_NONE if it won't go into one.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFootPaths::ForgetWithin(void)
+uint64 CFootPaths::GetWithinAsked(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells) const
 {
-	size	ui;
+	size	uiFrom;
+	size	uiTo;
 
-	for (ui = 0; ui < masWithin.NumElements(); ui++)
+	static_assert(2 * WITHIN_CELL_BITS + WITHIN_FAR_BITS + 1 <= 64, "And the answer goes with them.");
+	if (!mpcLayout->IsInside(sFrom.x, sFrom.y) || !mpcLayout->IsInside(sTo.x, sTo.y) || (iCells + 1 >= (1 << WITHIN_FAR_BITS)))
 	{
-		masWithin.Get(ui)->iCells = -1;
+		return WITHIN_NONE;
 	}
+	uiFrom = GetIndex(sFrom.x, sFrom.y);
+	uiTo = GetIndex(sTo.x, sTo.y);
+	if (((uiFrom | uiTo) >> WITHIN_CELL_BITS) != 0)
+	{
+		return WITHIN_NONE;
+	}
+	return (((uint64)uiFrom << WITHIN_CELL_BITS | uiTo) << WITHIN_FAR_BITS) | (uint64)(iCells + 1);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::ForgetWithin(void) { mauiWithin.Zero(); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -891,32 +958,193 @@ int32 CFootPaths::GetSurface(int32 iFineX, int32 iFineY)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A whole game cell's, or SURFACE_VARIES.  Each is looked at once, the
-// first time that it matters, as nothing moves the ground.
+// A whole game cell's, or SURFACE_VARIES, as it also is where nobody walks.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CFootPaths::FindHigh(int32 x, int32 y)
-{
-	int32*	piHigh;
-	int32	i;
+int32 CFootPaths::FindHigh(int32 x, int32 y) { return (mpcLayout->IsInside(x, y) && (*mauiKept.Get(GetIndex(x, y)) != 0)) ? *maiHigh.Get(GetIndex(x, y)) : SURFACE_VARIES; }
 
-	if (!mpcLayout->IsInside(x, y))
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::FindLayers(void)
+{
+	const SFinePattern*	psPattern;
+	SSolidLayers*		psLayers;
+	size				uiSolid;
+	size				ui;
+	int32				z;
+	int32				i;
+
+	masLayers.ReInit();
+	masLayers.AddNum(mpcGrid->GetPatterns()->NumPatterns());
+	for (ui = 0; ui < masLayers.NumElements(); ui++)
 	{
-		return SURFACE_VARIES;
-	}
-	piHigh = maiHigh.Get(GetIndex(x, y));
-	if (*piHigh == SURFACE_UNKNOWN)
-	{
-		*piHigh = FindSurface(x * PATTERN_SIZE, y * PATTERN_SIZE);
-		for (i = 1; (*piHigh != SURFACE_VARIES) && (i < PATTERN_SIZE * PATTERN_SIZE); i++)
+		psPattern = mpcGrid->GetPatterns()->Get((uint16)ui);
+		psLayers = masLayers.Get(ui);
+		psLayers->uiAny = 0;
+		psLayers->uiAll = 0;
+		for (z = 0; z < PATTERN_SIZE; z++)
 		{
-			if (FindSurface(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE) != *piHigh)
+			uiSolid = 0;
+			for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
 			{
-				*piHigh = SURFACE_VARIES;
+				uiSolid += IsFineKindSolid(psPattern->auiKinds[GetFineIndex(i % PATTERN_SIZE, i / PATTERN_SIZE, z)]) ? 1 : 0;
 			}
+			psLayers->uiAny |= (uint8)((uiSolid > 0) ? 1 << z : 0);
+			psLayers->uiAll |= (uint8)((uiSolid == PATTERN_SIZE * PATTERN_SIZE) ? 1 << z : 0);
 		}
 	}
-	return *piHigh;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether all of a game cell's as solid as the rest of it at a height, and
+// if so whether that's solid.  False too where it takes more than a glance:
+// on a slope, underground and among props.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsLayerEven(int32 x, int32 y, int32 iFineZ, bool* pbSolid)
+{
+	SSolidLayers*	psLayers;
+	int32			iUp;
+
+	iUp = iFineZ - mpcGrid->GetBase(x, y);
+	if (!mpcGrid->IsInside(x, y) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || (iUp < 0) || mpcGrid->HasProps(x, y))
+	{
+		return false;
+	}
+	psLayers = masLayers.Get(mpcGrid->GetPattern(x, y, iUp >> PATTERN_SHIFT).uiPattern);
+	iUp &= PATTERN_SIZE - 1;
+	*pbSolid = ((psLayers->uiAll >> iUp) & 1) != 0;
+	return *pbSolid || (((psLayers->uiAny >> iUp) & 1) == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether nothing's solid in iHigh fine cells of a game cell from iFineZ up, as far as a glance goes.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsAir(int32 x, int32 y, int32 iFineZ, int32 iHigh)
+{
+	int32	z;
+	bool	bSolid;
+
+	for (z = iFineZ; z < iFineZ + iHigh; z++)
+	{
+		if (!IsLayerEven(x, y, z, &bSolid) || bSolid)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's kept of each game cell of a row that people walk or vehicles drive
+// on, before any do: how high it is, and where in it there's room for
+// someone.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::FindRoom(int32 y)
+{
+	uint64	uiStand;
+	int32	iHigh;
+	int32	x;
+	int32	i;
+	bool	bSolid;
+
+	static_assert(PATTERN_SIZE * PATTERN_SIZE <= 64, "There's a bit for each fine cell of a game cell.");
+	for (x = 0; x < msSize.x; x++)
+	{
+		if (!IsWalkable(x, y) && !IsRoad(x, y))
+		{
+			continue;
+		}
+		iHigh = FindSurface(x * PATTERN_SIZE, y * PATTERN_SIZE);
+		for (i = IsLayerEven(x, y, mpcGrid->GetGroundHeight(x, y) + 1, &bSolid) ? PATTERN_SIZE * PATTERN_SIZE : 1; (iHigh != SURFACE_VARIES) && (i < PATTERN_SIZE * PATTERN_SIZE); i++)
+		{
+			iHigh = (FindSurface(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE) == iHigh) ? iHigh : SURFACE_VARIES;
+		}
+		uiStand = 0;
+		if (iHigh != SURFACE_VARIES)
+		{
+			uiStand = FindRoomOnLevel(x, y, iHigh);
+		}
+		else
+		{
+			for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+			{
+				uiStand |= IsClear(x * PATTERN_SIZE + i % PATTERN_SIZE, y * PATTERN_SIZE + i / PATTERN_SIZE) ? (uint64)1 << i : (uint64)0;
+			}
+		}
+		*maiHigh.Get(GetIndex(x, y)) = iHigh;
+		*mauiStand.Get(GetIndex(x, y)) = uiStand;
+		*mauiKept.Get(GetIndex(x, y)) = 1;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What IsClear gives for each fine cell of a game cell that's as high all over.  Each column is only looked at once, although
+// up to five places are beside it, and not at all where nothing stands.
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CFootPaths::FindRoomOnLevel(int32 x, int32 y, int32 iHigh)
+{
+	bool	abSolid[(PATTERN_SIZE + 2) * (PATTERN_SIZE + 2)];	//With the columns beside the game cell.
+	bool	abAny[3][3];										//Whether anything may be solid in it, and in those beside it.
+	uint64	uiStand;
+	int32	iFeet;
+	int32	iAt;
+	int32	iAcross;
+	int32	i;
+	int32	j;
+
+	iFeet = (iHigh + WALK_UNITS / 2) / WALK_UNITS;
+	for (i = 0; i < 9; i++)
+	{
+		abAny[i / 3][i % 3] = ((i & 1) != 0 || (i == 4)) && !IsAir(x + i % 3 - 1, y + i / 3 - 1, iFeet + 1, PERSON_HEIGHT - 1);	//Nobody's corners touch anything.
+	}
+	iAcross = PATTERN_SIZE + 2;
+	for (j = 0; j < iAcross; j++)
+	{
+		for (i = 0; i < iAcross; i++)
+		{
+			abSolid[j * iAcross + i] = abAny[(j + PATTERN_SIZE - 1) / PATTERN_SIZE][(i + PATTERN_SIZE - 1) / PATTERN_SIZE] && mpcGrid->HasSolid(x * PATTERN_SIZE + i - 1, y * PATTERN_SIZE + j - 1, iFeet + 1, PERSON_HEIGHT - 1);
+		}
+	}
+	uiStand = 0;
+	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+	{
+		iAt = (i / PATTERN_SIZE + 1) * iAcross + i % PATTERN_SIZE + 1;
+		if (!abSolid[iAt] && !abSolid[iAt - 1] && !abSolid[iAt + 1] && !abSolid[iAt - iAcross] && !abSolid[iAt + iAcross])
+		{
+			uiStand |= (uint64)1 << i;
+		}
+	}
+	return uiStand;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::ShareRoom(void* pvPaths, size uiFrom, size uiEnd)
+{
+	size	ui;
+
+	for (ui = uiFrom; ui < uiEnd; ui++)
+	{
+		((CFootPaths*)pvPaths)->FindRoom((int32)ui);
+	}
 }
 
 
@@ -970,31 +1198,21 @@ bool CFootPaths::IsClear(int32 iFineX, int32 iFineY)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same, looked at once for each fine cell, the first time that it matters, as nothing moves what's there.
+// The same as was found when the city was made, as nothing moves what's there.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::HasRoom(int32 iFineX, int32 iFineY)
 {
-	size	uiCell;
-	uint64	uiBit;
 	int32	x;
 	int32	y;
 
-	static_assert(PATTERN_SIZE * PATTERN_SIZE <= 64, "There's a bit for each fine cell of a game cell.");
 	x = iFineX >> PATTERN_SHIFT;
 	y = iFineY >> PATTERN_SHIFT;
-	if (!mpcLayout->IsInside(x, y))
+	if (!mpcLayout->IsInside(x, y) || (*mauiKept.Get(GetIndex(x, y)) == 0))
 	{
 		return IsClear(iFineX, iFineY);
 	}
-	uiCell = GetIndex(x, y);
-	uiBit = (uint64)1 << ((iFineY & (PATTERN_SIZE - 1)) * PATTERN_SIZE + (iFineX & (PATTERN_SIZE - 1)));
-	if ((*mauiKnown.Get(uiCell) & uiBit) == 0)
-	{
-		*mauiStand.Get(uiCell) |= IsClear(iFineX, iFineY) ? uiBit : (uint64)0;
-		*mauiKnown.Get(uiCell) |= uiBit;
-	}
-	return (*mauiStand.Get(uiCell) & uiBit) != 0;
+	return ((*mauiStand.Get(GetIndex(x, y)) >> ((iFineY & (PATTERN_SIZE - 1)) * PATTERN_SIZE + (iFineX & (PATTERN_SIZE - 1)))) & 1) != 0;
 }
 
 
