@@ -211,9 +211,10 @@ int32 GetBrightness(uint16 uiKind, int32 iFace)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A kind's colour in a guide, of 100 of its brightness.
 //
 //////////////////////////////////////////////////////////////////////////
-ARGB32 GetBrightColour(uint16 uiKind, int32 iPercent)
+ARGB32 GetGuideColour(uint16 uiKind, int32 iPercent)
 {
 	const SFineKind*	psKind;
 
@@ -229,7 +230,7 @@ ARGB32 GetBrightColour(uint16 uiKind, int32 iPercent)
 //////////////////////////////////////////////////////////////////////////
 ARGB32 GetSideColour(uint16 uiKind, ECitySide eSide)
 {
-	return GetBrightColour(uiKind, GetBrightness(uiKind, (eSide == CS_East) ? 1 : 2));
+	return GetGuideColour(uiKind, GetBrightness(uiKind, (eSide == CS_East) ? 1 : 2));
 }
 
 
@@ -380,7 +381,7 @@ bool GetInsideColour(SGuideWalls* psWalls, CFacades* pcFacades, const SFinePatte
 
 	if (IsLitGlass(uiKind))
 	{
-		*psDest = GetBrightColour(FK_GlassPane, GetBrightness(FK_GlassPane, iFace));
+		*psDest = GetGuideColour(FK_GlassPane, GetBrightness(FK_GlassPane, iFace));
 		return true;
 	}
 	uiInside = (uiKind == FK_DoorFrame) ? (uint16)FK_InsideDoor : uiKind;
@@ -590,7 +591,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 				{
 					if (eFence != FP_Hole)
 					{
-						sColour = GetBrightColour(uiKind, (eFence == FP_Rail) ? 100 : GUIDE_WIRE_PERCENT);
+						sColour = GetGuideColour(uiKind, (eFence == FP_Rail) ? 100 : GUIDE_WIRE_PERCENT);
 					}
 					else if (!GetPaintedColour(&sWalls, pcFacades, (psWalls != NULL) ? psWalls : &sTurned, uiKind, iFace, iX, iY, iHigh, x, y, z, &sColour))
 					{
@@ -599,7 +600,7 @@ void DrawGuide(CColourPicture* pcDest, const SFinePattern* psPattern, uint8 uiTu
 						{
 							iBright = iBright * GUIDE_JOINT_PERCENT / 100;
 						}
-						sColour = GetBrightColour(uiKind, iBright);
+						sColour = GetGuideColour(uiKind, iBright);
 					}
 					pcDest->Set(iPixelX, iPixelY, sColour);
 					if (pasSeen != NULL)

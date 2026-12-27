@@ -33,20 +33,6 @@ void MakeTestCity(CCityLayout* pcLayout, uint32 uiSeed);
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A kind's colour in a guide, of 100 of its brightness.
-//
-//////////////////////////////////////////////////////////////////////////
-ARGB32 GetGuideColour(uint16 uiKind, int32 iPercent)
-{
-	const SFineKind*	psKind;
-
-	psKind = GetFineKind(uiKind);
-	return Set32BitColour((uint32)(psKind->uiRed * iPercent / 100), (uint32)(psKind->uiGreen * iPercent / 100), (uint32)(psKind->uiBlue * iPercent / 100), (uint32)255);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestBoardColours(void)
