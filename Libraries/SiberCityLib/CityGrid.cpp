@@ -39,6 +39,7 @@ void CCityGrid::Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns)
 
 	mpcPatterns = pcPatterns;
 	mcProps.Init();
+	mcOrder.Init(&mcProps);
 	msRegions.Init((iWidth + REGION_SIZE - 1) >> REGION_SHIFT, (iDepth + REGION_SIZE - 1) >> REGION_SHIFT);
 	msSize.Init(msRegions.x << REGION_SHIFT, msRegions.y << REGION_SHIFT);
 	masRegions.Init();
@@ -72,6 +73,7 @@ void CCityGrid::Kill(void)
 		masRegions.Get(ui)->asRuns.Kill();
 	}
 	masRegions.Kill();
+	mcOrder.Kill();
 	mcProps.Kill();
 	mpcPatterns = NULL;
 }
@@ -373,8 +375,7 @@ void CCityGrid::PutProp(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiT
 
 //////////////////////////////////////////////////////////////////////////
 //
-// sFine is in the level's game cell.  It's put before the first of that
-// level's props that it's behind.
+// sFine is in the level's game cell.  That level's props are kept in the order that they're drawn in.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityGrid::AddProp(int32 x, int32 y, int32 iLevel, SInt32Vec3 sFine, uint16 uiProp, uint8 uiTurn)
@@ -382,6 +383,7 @@ void CCityGrid::AddProp(int32 x, int32 y, int32 iLevel, SInt32Vec3 sFine, uint16
 	SCityRegion*	psRegion;
 	SCityProp*		psOther;
 	SCityProp		sProp;
+	uint16			uiFirst;	//Of the level's.
 	uint16			uiAt;
 
 	sProp.uiColumn = (uint8)GetRegionAndColumn(x, y, &psRegion);
@@ -392,40 +394,18 @@ void CCityGrid::AddProp(int32 x, int32 y, int32 iLevel, SInt32Vec3 sFine, uint16
 	sProp.uiState = 0;
 	sProp.uiPad = 0;
 
-	for (uiAt = FindColumnProp(psRegion->asProps.GetData(), (uint16)psRegion->asProps.NumElements(), sProp.uiColumn); uiAt < psRegion->asProps.NumElements(); uiAt++)
+	uiFirst = FindColumnProp(psRegion->asProps.GetData(), (uint16)psRegion->asProps.NumElements(), sProp.uiColumn);
+	for (uiAt = uiFirst; uiAt < psRegion->asProps.NumElements(); uiAt++)
 	{
 		psOther = psRegion->asProps.Get(uiAt);
-		if ((psOther->uiColumn != sProp.uiColumn) || (psOther->uiLevel > sProp.uiLevel) || ((psOther->uiLevel == sProp.uiLevel) && IsPropBehind(&sProp, psOther)))
+		if ((psOther->uiColumn != sProp.uiColumn) || (psOther->uiLevel > sProp.uiLevel))
 		{
 			break;
 		}
+		uiFirst = (psOther->uiLevel < sProp.uiLevel) ? (uint16)(uiAt + 1) : uiFirst;
 	}
 	psRegion->asProps.InsertBlockAt(&sProp, 1, uiAt);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether all of it is on the far side of the other, or under it, both
-// being in the same level.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityGrid::IsPropBehind(const SCityProp* psProp, const SCityProp* psOther)
-{
-	const SPropShape*	psShape;
-	SInt32Vec2			sSize;
-	int32				iTurn;
-
-	if (IsFlat(psProp->uiProp) != IsFlat(psOther->uiProp))
-	{
-		return IsFlat(psProp->uiProp);	//What's on a floor is under whatever stands on it.
-	}
-	psShape = mcProps.Get(psProp->uiProp);
-	iTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
-	sSize = psShape->asSizes[iTurn];
-	return ((psProp->uiPlace & PROP_PLACE_MASK) + sSize.x <= (psOther->uiPlace & PROP_PLACE_MASK)) ||
-		(((psProp->uiPlace >> PROP_PLACE_Y_SHIFT) & PROP_PLACE_MASK) + sSize.y <= ((psOther->uiPlace >> PROP_PLACE_Y_SHIFT) & PROP_PLACE_MASK)) ||
-		((psProp->uiHeight & PROP_HEIGHT_MASK) + psShape->iHeight <= (psOther->uiHeight & PROP_HEIGHT_MASK));
+	mcOrder.Sort(psRegion->asProps.Get(uiFirst), (size)uiAt + 1 - uiFirst);
 }
 
 

@@ -208,6 +208,83 @@ void TestPropPlaces(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Adds four props to a game cell in each order that there is, and counts those in which they aren't as they're given: the first's
+// to be drawn first, and so on.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountWrongOrders(CCityGrid* pcGrid, const uint16* auiProps, const SInt32Vec3* asPlaces)
+{
+	SCityProp*	psProps;
+	int32		aiOrder[4];
+	int32		iOrder;
+	int32		iWrong;
+	int32		i;
+
+	iWrong = 0;
+	for (iOrder = 0; iOrder < 4 * 4 * 4 * 4; iOrder++)
+	{
+		for (i = 0; i < 4; i++)
+		{
+			aiOrder[i] = (iOrder >> (i * 2)) & 3;
+		}
+		if (((1 << aiOrder[0]) | (1 << aiOrder[1]) | (1 << aiOrder[2]) | (1 << aiOrder[3])) != 0xf)
+		{
+			continue;
+		}
+		pcGrid->GetRegion(0)->asProps.ReInit();
+		for (i = 0; i < 4; i++)
+		{
+			pcGrid->AddProp(5, 9, 0, asPlaces[aiOrder[i]], auiProps[aiOrder[i]], 0);
+		}
+		AssertSize(4, pcGrid->GetProps(5, 9, &psProps));
+		for (i = 0; i < 4; i++)
+		{
+			iWrong += (psProps[i].uiProp == auiProps[i]) ? 0 : 1;
+		}
+	}
+	return iWrong;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whichever order they're put in, what's behind is drawn before what's in front of it: a table after the chair that's behind it and
+// before those in front, though two of the chairs could be either way round, and a radiator before the plant whose pot is at
+// the end of it, though each is in the other's box.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPropOrder(void)
+{
+	CPatternTable	cPatterns;
+	CCityGrid		cGrid;
+	SCityProp*		psProps;
+	uint16			auiTable[] = {PR_KitchenChair, PR_KitchenTable2, PR_KitchenChair2, PR_Bin};
+	SInt32Vec3		asTable[] = {SInt32Vec3(3, 0, 2), SInt32Vec3(2, 2, 2), SInt32Vec3(1, 6, 2), SInt32Vec3(6, 6, 2)};
+	uint16			auiPlant[] = {PR_RugStripes, PR_Radiator, PR_BigPlant, PR_KitchenChair};
+	SInt32Vec3		asPlant[] = {SInt32Vec3(0, 0, 2), SInt32Vec3(0, 1, 3), SInt32Vec3(5, 1, 2), SInt32Vec3(6, 6, 2)};
+
+	cPatterns.Init();
+	cGrid.Init(16, 16, &cPatterns);
+	FillTestGround(&cGrid);
+	AssertInt(0, CountWrongOrders(&cGrid, auiTable, asTable));
+	AssertInt(0, CountWrongOrders(&cGrid, auiPlant, asPlant));
+
+	//What's on another level stays with it.
+	cGrid.AddProp(5, 9, 2, SInt32Vec3(5, 1, 2), PR_BigPlant, 0);
+	cGrid.AddProp(5, 9, 1, SInt32Vec3(5, 1, 2), PR_BigPlant, 0);
+	cGrid.AddProp(5, 9, 2, SInt32Vec3(0, 1, 3), PR_Radiator, 0);
+	AssertSize(7, cGrid.GetProps(5, 9, &psProps));
+	AssertInt(1, psProps[4].uiLevel);
+	AssertInt(PR_Radiator, psProps[5].uiProp);
+	AssertInt(2, psProps[5].uiLevel);
+	AssertInt(PR_BigPlant, psProps[6].uiProp);
+	cGrid.Kill();
+	cPatterns.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestProps(void)
@@ -217,6 +294,7 @@ void TestProps(void)
 	TestPropShapes();
 	TestPropLists();
 	TestPropPlaces();
+	TestPropOrder();
 
 	TestStatistics();
 }

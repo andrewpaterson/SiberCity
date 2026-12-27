@@ -281,6 +281,110 @@ void TestTallProps(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many pixels of what's drawn first are hidden by what's farther, by twice a fine cell or more, and how many it would be if the
+// other were first.
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec2 CountHidden(CPictureStore* pcStore, CCityGrid* pcGrid, SInt32Vec2 sCell, SCityProp* psFirst, SCityProp* psSecond)
+{
+	CDepthPicture	cFirst;
+	CDepthPicture	cSecond;
+	SInt32Vec2		sFirst;
+	SInt32Vec2		sSecond;
+	SInt32Vec2		sHidden;
+	SInt32Vec3		sFine;
+	SInt32Vec3		sOther;
+	size			uiFirst;
+	size			uiSecond;
+	int32			iDepth;
+	int32			x;
+	int32			y;
+
+	pcStore->FindProp(sCell.x, sCell.y, psFirst, &uiFirst, &sFirst);
+	pcStore->FindProp(sCell.x, sCell.y, psSecond, &uiSecond, &sSecond);
+	sFine = pcGrid->GetPropPlace(sCell.x, sCell.y, psFirst);
+	sOther = pcGrid->GetPropPlace(sCell.x, sCell.y, psSecond);
+	cFirst.Init();
+	cSecond.Init();
+	pcStore->DrawDepths(&cFirst, uiFirst);
+	pcStore->DrawDepths(&cSecond, uiSecond);
+	sHidden.Init(0, 0);
+	sFirst.Init(sFirst.x - sSecond.x, sFirst.y - sSecond.y);
+	for (y = Greater(0, -sFirst.y); y < Lesser(cFirst.GetHeight(), cSecond.GetHeight() - sFirst.y); y++)
+	{
+		for (x = Greater(0, -sFirst.x); x < Lesser(cFirst.GetWidth(), cSecond.GetWidth() - sFirst.x); x++)
+		{
+			if ((cFirst.Get(x, y) != 0) && (cSecond.Get(sFirst.x + x, sFirst.y + y) != 0))
+			{
+				iDepth = cFirst.Get(x, y) - cSecond.Get(sFirst.x + x, sFirst.y + y) + (sFine.x + sFine.y - sOther.x - sOther.y) * DEPTH_UNITS;
+				sHidden.x += (iDepth >= TALL_ROUNDED) ? 1 : 0;
+				sHidden.y += (iDepth <= -TALL_ROUNDED) ? 1 : 0;
+			}
+		}
+	}
+	cSecond.Kill();
+	cFirst.Kill();
+	return sHidden;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of what stands on one level of a game cell, all over a city, hardly any is hidden by what's behind it that wouldn't be hidden as
+// much the other way round.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPropsInOrder(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	SCityProp*		psProps;
+	SInt32Vec2		sHidden;
+	size			uiProps;
+	size			ui;
+	size			uiOther;
+	int32			iPairs;
+	int32			iHidden;
+	int32			iLeast;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(4, 128, 96, 0);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	iPairs = 0;
+	iHidden = 0;
+	iLeast = 0;
+	for (y = 0; y < cMaker.mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < cMaker.mcGrid.GetWidth(); x++)
+		{
+			uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+			for (ui = 0; ui < uiProps; ui++)
+			{
+				for (uiOther = ui + 1; (uiOther < uiProps) && (psProps[uiOther].uiLevel == psProps[ui].uiLevel); uiOther++)
+				{
+					if (!IsFlat(psProps[ui].uiProp) && !IsFlat(psProps[uiOther].uiProp))
+					{
+						sHidden = CountHidden(&cStore, &cMaker.mcGrid, SInt32Vec2(x, y), &psProps[ui], &psProps[uiOther]);
+						iPairs++;
+						iHidden += sHidden.x;
+						iLeast += Lesser(sHidden.x, sHidden.y);
+					}
+				}
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iPairs), " pairs of things in the same place, ", IntToString(iHidden), " pixels hidden by what's behind, ", IntToString(iLeast), " at the least", NULL);
+	AssertTrue(iPairs > 1000);
+	AssertTrue(iHidden <= iLeast + iLeast / 10);
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The highest drop there is in open ground of a hilly city, with all that
 // stands on it cut away: the wall under it and the ground below leave
 // nothing to be seen between them.
@@ -466,6 +570,7 @@ void TestCityArea(void)
 	TestCityAreaMoved();
 	TestPropPieces();
 	TestTallProps();
+	TestPropsInOrder();
 	TestCityAreaDrop();
 	TestAreaGlow();
 

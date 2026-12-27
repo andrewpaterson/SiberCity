@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_GRID_H__
 #include "BaseLib/Int32Vec3.h"
 #include "CityFormat.h"
+#include "PropOrder.h"
 #include "Props.h"
 
 
@@ -57,6 +58,7 @@ protected:
 	CArrayTemplate<SCityRegion>	masRegions;
 	CPatternTable*				mpcPatterns;
 	CPropTable					mcProps;
+	CPropOrder					mcOrder;
 
 public:
 	void				Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns);
@@ -107,7 +109,6 @@ public:
 
 protected:
 	uint16				GetRegionAndColumn(int32 x, int32 y, SCityRegion** ppsRegion);
-	bool				IsPropBehind(const SCityProp* psProp, const SCityProp* psOther);
 };
 
 

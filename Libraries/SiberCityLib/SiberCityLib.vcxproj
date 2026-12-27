@@ -103,6 +103,7 @@
     <ClCompile Include="PeopleShown.cpp" />
     <ClCompile Include="PersonDescription.cpp" />
     <ClCompile Include="ProgramOptions.cpp" />
+    <ClCompile Include="PropOrder.cpp" />
     <ClCompile Include="RoomFurnishings.cpp" />
     <ClCompile Include="SeatSteps.cpp" />
     <ClCompile Include="StandingHabits.cpp" />
@@ -230,6 +231,7 @@
     <ClInclude Include="PeopleShown.h" />
     <ClInclude Include="PersonDescription.h" />
     <ClInclude Include="ProgramOptions.h" />
+    <ClInclude Include="PropOrder.h" />
     <ClInclude Include="RoomFurnishings.h" />
     <ClInclude Include="SeatSteps.h" />
     <ClInclude Include="StandingHabits.h" />

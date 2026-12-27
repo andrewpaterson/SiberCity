@@ -291,6 +291,9 @@
     <ClCompile Include="ProgramOptions.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="PropOrder.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="RoomFurnishings.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -667,6 +670,9 @@
     </ClInclude>
     <ClInclude Include="ProgramOptions.h">
       <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="PropOrder.h">
+      <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="RoomFurnishings.h">
       <Filter>Source\Building</Filter>
