@@ -114,6 +114,7 @@ protected:
 	CGroundMaker*				mpcGround;		//NULL if it's all level.
 	CCityLayers*				mpcLayers;
 	CArrayTemplate<SOpenCell>	masCells;
+	CArrayTemplate<uint8>		mauiPlans;		//EParkPlan, by lot: only a park's means anything.
 
 public:
 	void			Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGroundMaker* pcGround, CCityLayers* pcLayers);
@@ -133,6 +134,7 @@ protected:
 	EPlantHealth	GetHealthWith(int32 x, int32 y, int32 iChance);
 	bool			CanBank(int32 x, int32 y);
 	void			PlanBank(int32 x, int32 y);
+	EParkPlan		PickParkPlan(size uiLot);
 	void			PlanPark(size uiLot);
 	void			SinkPark(size uiLot);
 	void			PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int32 y);

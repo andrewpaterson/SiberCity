@@ -50,7 +50,7 @@ protected:
 	void	PutQuayThings(void);
 	void	PutQuayThing(int32 x, int32 y, ECitySide eSide, bool bDocks);
 	void	PutCranes(void);
-	void	ParkUnder(SLayoutLot* psLot, bool bAlongX);
+	void	ParkUnder(size uiLot, bool bAlongX);
 	bool	IsClear(int32 x, int32 y, size uiLot);
 	void	FitStation(SLayoutStation* psStation);
 	void	FitRailway(SLayoutLine* psLine);

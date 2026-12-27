@@ -25,6 +25,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define BAY_LENGTH			20
 #define FOOTBRIDGE_WIDTH	2
 #define FOOTBRIDGE_LEAST	50		//A length of canal as long as this has one half way.
+#define LINE_CANAL_IN		0		//Which of the lines the canal's two legs are, as AddLines adds them: to where it turns,
+#define LINE_CANAL_ON		1		//and on from there.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -97,9 +99,9 @@ bool CLinePlanner::FindCorner(CInt32Rect* pcSuperblock, CInt32Rect* pcFirst, CIn
 	{
 		return false;
 	}
-	psLine = mpcLayout->GetLines()->Get(0);
+	psLine = mpcLayout->GetLines()->Get(LINE_CANAL_IN);
 	*pcFirst = psLine->cRect;
-	*pcSecond = mpcLayout->GetLines()->Get(1)->cRect;
+	*pcSecond = mpcLayout->GetLines()->Get(LINE_CANAL_ON)->cRect;
 	if (psLine->bAlongX)
 	{
 		return (pcFirst->GetRight() > pcSuperblock->GetLeft()) && (pcFirst->GetRight() < pcSuperblock->GetRight()) && (pcFirst->GetTop() >= pcSuperblock->GetTop()) && (pcFirst->GetTop() < pcSuperblock->GetBottom());
@@ -203,7 +205,7 @@ void CLinePlanner::AddLineBlocks(uint16 uiLine)
 		}
 		if (iTo > iFrom)
 		{
-			iDeeper = ((uiLine == 0) && (iTo == iEnd)) ? DOCK_DEPTH : 0;
+			iDeeper = ((uiLine == LINE_CANAL_IN) && (iTo == iEnd)) ? DOCK_DEPTH : 0;
 			InitAlong(&cRect, sLine.bAlongX, iFrom, iTo, GetStart(&sLine.cRect, !sLine.bAlongX), GetEnd(&sLine.cRect, !sLine.bAlongX) + iDeeper);
 			mpcLayout->AddBlock(&cRect, sLine.eKind, uiLine)->bDocks = iDeeper > 0;
 			iFrom = iTo;

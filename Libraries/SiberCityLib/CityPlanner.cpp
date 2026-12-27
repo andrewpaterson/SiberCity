@@ -295,7 +295,7 @@ void CCityPlanner::PlanStreets(void)
 		}
 		else
 		{
-			SplitSuperblock(&cRect);
+			SplitSuperblock(&cRect, false);
 		}
 	}
 	mcLines.AddBlocks();
@@ -516,7 +516,7 @@ void CCityPlanner::SplitByLines(CInt32Rect* pcRect, SLayoutLine* psAlongX, SLayo
 		for (ui = 0; ui < asAcross.NumElements(); ui++)
 		{
 			cRect.Init(asAcross.Get(ui)->x, asDown.Get(uj)->x, asAcross.Get(ui)->y, asDown.Get(uj)->y);
-			SplitSuperblock(&cRect);
+			SplitSuperblock(&cRect, false);
 		}
 	}
 	asDown.Kill();
@@ -574,9 +574,8 @@ void CCityPlanner::SplitAtCorner(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32
 		{
 			TurnRect(&acBlocks[i]);
 		}
-		SplitSuperblock(&acBlocks[i]);
+		SplitSuperblock(&acBlocks[i], i == 3);
 	}
-	mpcLayout->GetBlocks()->Get(mpcLayout->GetBlocks()->NumElements() - 1)->bDocks = true;
 }
 
 
@@ -615,7 +614,7 @@ bool CCityPlanner::CanCut(int32 iLength, int32 iShort) const
 // so a street ends at the streets cut before it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityPlanner::SplitSuperblock(CInt32Rect* pcRect)
+void CCityPlanner::SplitSuperblock(CInt32Rect* pcRect, bool bDocks)
 {
 	CArrayTemplate<CInt32Rect>	acWaiting;
 	CInt32Rect					cRect;
@@ -634,7 +633,7 @@ void CCityPlanner::SplitSuperblock(CInt32Rect* pcRect)
 		bAlongX = cRect.GetHeight() > cRect.GetWidth();
 		if (GetBreadth(&cRect, bAlongX) <= msLimits.iBlockMax)
 		{
-			AddBlock(&cRect);
+			AddBlock(&cRect, bDocks);
 			continue;
 		}
 
@@ -780,9 +779,13 @@ int32 CCityPlanner::GetClearance(int32 x, int32 y, int32 iStepX, int32 iStepY)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityPlanner::AddBlock(CInt32Rect* pcRect)
+void CCityPlanner::AddBlock(CInt32Rect* pcRect, bool bDocks)
 {
-	mpcLayout->AddBlock(pcRect, LK_None, CITY_NONE)->bArterial = RoadRunsBeside(pcRect, CG_Arterial);
+	SLayoutBlock*	psBlock;
+
+	psBlock = mpcLayout->AddBlock(pcRect, LK_None, CITY_NONE);
+	psBlock->bArterial = RoadRunsBeside(pcRect, CG_Arterial);
+	psBlock->bDocks = bDocks;
 }
 
 

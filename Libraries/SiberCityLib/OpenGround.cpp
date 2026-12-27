@@ -38,6 +38,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TREE_EVERY			3
 #define POND_LEAST			9		//Game cells of a park, the shorter way.
 #define GARDEN_LEAST		8
+#define PARK_HALF			60		//More than any park has either side of its middle, so that no place in it's less than nothing.  In threes.
 
 
 //The least a place's air is for a plant to do so well.  Any that has less than the last is dead.
@@ -59,6 +60,7 @@ void COpenGround::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGr
 	mpcGround = pcGround;
 	mpcLayers = pcLayers;
 	masCells.Init();
+	mauiPlans.Init();
 	sCell.uiHeight = GROUND_NONE;
 	sCell.uiYard = YARD_AS_LOT;
 	sCell.uiThing = OT_None;
@@ -77,6 +79,7 @@ void COpenGround::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CGr
 //////////////////////////////////////////////////////////////////////////
 void COpenGround::Kill(void)
 {
+	mauiPlans.Kill();
 	masCells.Kill();
 	mpcLayers = NULL;
 	mpcGround = NULL;
@@ -120,6 +123,8 @@ void COpenGround::Plan(void)
 			}
 		}
 	}
+	mauiPlans.AddNum(mpcLayout->GetLots()->NumElements());
+	mauiPlans.Zero();
 	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
 	{
 		psLot = mpcLayout->GetLots()->Get(ui);
@@ -399,10 +404,18 @@ bool COpenGround::PutTwoByTwo(int32 x, int32 y, EOpenThing eThing)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How a park's laid out, once they're planned.
+//
+//////////////////////////////////////////////////////////////////////////
+EParkPlan COpenGround::GetParkPlan(size uiLot) { return (EParkPlan)*mauiPlans.Get(uiLot); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A small one has no room for much, and in foul air nobody keeps a garden.
 //
 //////////////////////////////////////////////////////////////////////////
-EParkPlan COpenGround::GetParkPlan(size uiLot)
+EParkPlan COpenGround::PickParkPlan(size uiLot)
 {
 	CInt32Rect*	pcRect;
 	int32		iShort;
@@ -442,7 +455,8 @@ void COpenGround::PlanPark(size uiLot)
 	int32				y;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
-	ePlan = GetParkPlan(uiLot);
+	ePlan = PickParkPlan(uiLot);
+	*mauiPlans.Get(uiLot) = (uint8)ePlan;
 	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
 	{
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
@@ -538,8 +552,8 @@ void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int3
 
 	case PP_Grove:
 		//It goes a cell to one side or the other every third, by way of the cell between.
-		iRound = GetChance((iX + 60) / 3, psLot->cRect.GetLeft(), CH_ParkPath) % 3 - 1;
-		iWide = ((iX + 60) % 3 == 0) ? (GetChance((iX + 60) / 3 - 1, psLot->cRect.GetLeft(), CH_ParkPath) % 3 - 1) : iRound;
+		iRound = GetChance((iX + PARK_HALF) / 3, psLot->cRect.GetLeft(), CH_ParkPath) % 3 - 1;
+		iWide = ((iX + PARK_HALF) % 3 == 0) ? (GetChance((iX + PARK_HALF) / 3 - 1, psLot->cRect.GetLeft(), CH_ParkPath) % 3 - 1) : iRound;
 		bPath = (iY >= Lesser(iRound, iWide)) && (iY <= Greater(iRound, iWide));
 		bBeside = iY == Lesser(iRound, iWide) - 1;
 		eSide = CS_South;
@@ -547,13 +561,13 @@ void COpenGround::PlanParkCell(SLayoutLot* psLot, EParkPlan ePlan, int32 x, int3
 
 	case PP_Square:
 		psCell->uiYard = YK_Path;
-		if (((iX + 60) % 3 == 0) && ((iY + 60) % 3 == 0) && !mpcBuildings->IsBeforeDoor(x, y))
+		if (((iX + PARK_HALF) % 3 == 0) && ((iY + PARK_HALF) % 3 == 0) && !mpcBuildings->IsBeforeDoor(x, y))
 		{
 			psCell->uiThing = OT_StreetTree;
 			return;
 		}
 		bPath = false;
-		bBeside = (iY + 60) % 3 == 0;
+		bBeside = (iY + PARK_HALF) % 3 == 0;
 		eSide = CS_South;
 		break;
 

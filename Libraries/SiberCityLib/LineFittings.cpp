@@ -94,7 +94,7 @@ void CLineFittings::FitAll(void)
 		}
 		else if (psLot->eUse == LU_Undercroft)
 		{
-			ParkUnder(psLot, mpcLayout->GetLines()->Get(psBlock->uiLine)->bAlongX);
+			ParkUnder(ui, mpcLayout->GetLines()->Get(psBlock->uiLine)->bAlongX);
 		}
 	}
 	PutCranes();
@@ -407,13 +407,13 @@ bool CLineFittings::IsClear(int32 x, int32 y, size uiLot)
 // side along both edges with their noses out.
 //
 //////////////////////////////////////////////////////////////////////////
-void CLineFittings::ParkUnder(SLayoutLot* psLot, bool bAlongX)
+void CLineFittings::ParkUnder(size uiLot, bool bAlongX)
 {
 	static const uint8	auiKinds[] = {VK_Car, VK_Car, VK_Saloon, VK_Saloon, VK_Van, VK_Van, VK_Van, VK_Truck};
+	SLayoutLot*			psLot;
 	SInt32Vec2			sNose;
 	SInt32Vec2			sStep;
 	ECitySide			eOut;
-	size				uiLot;
 	uint8				uiKind;
 	int32				iLength;
 	int32				iWidth;
@@ -421,7 +421,7 @@ void CLineFittings::ParkUnder(SLayoutLot* psLot, bool bAlongX)
 	int32				iAcross;
 	int32				iEdge;
 
-	uiLot = mpcLayout->GetCell(psLot->cRect.GetLeft(), psLot->cRect.GetTop())->uiLot;
+	psLot = mpcLayout->GetLots()->Get(uiLot);
 	if (GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_ParkedUnder) >= 45)
 	{
 		return;

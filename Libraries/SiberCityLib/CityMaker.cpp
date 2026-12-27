@@ -20,11 +20,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BuildingFittings.h"
 #include "CityLayers.h"
+#include "CityPlanner.h"
 #include "GroundFittings.h"
+#include "LineBuilder.h"
+#include "LineFittings.h"
 #include "OpenGround.h"
 #include "PropGroups.h"
 #include "RoomFurnisher.h"
 #include "ServiceParking.h"
+#include "StreetBuilder.h"
 #include "StreetFittings.h"
 #include "CityMaker.h"
 
@@ -34,10 +38,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define KINDS_WIDTH			16
 #define KINDS_LOT_DEPTH		14
 #define KINDS_DEPTH			(KINDS_LOT_DEPTH * 2 + 8)	//With a street between two lots, and an alley.
-#include "CityPlanner.h"
-#include "LineBuilder.h"
-#include "LineFittings.h"
-#include "StreetBuilder.h"
 
 
 //////////////////////////////////////////////////////////////////////////

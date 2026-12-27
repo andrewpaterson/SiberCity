@@ -109,12 +109,12 @@ protected:
 	void	SplitByLines(CInt32Rect* pcRect, SLayoutLine* psAlongX, SLayoutLine* psAlongY);
 	void	SplitAtCorner(CInt32Rect* pcRect, CInt32Rect* pcFirst, CInt32Rect* pcSecond);
 	void	CutAcross(CInt32Rect* pcRect, bool bAlongX, SLayoutLine* psLine, int32 iLeastEnd, CArrayTemplate<SInt32Vec2>* pasPieces);
-	void	SplitSuperblock(CInt32Rect* pcRect);
+	void	SplitSuperblock(CInt32Rect* pcRect, bool bDocks);
 	int32	FindSplit(CInt32Rect* pcRect, bool bAlongX, int32 iLeastBefore, int32 iLeastAfter);
 	bool	CanCut(int32 iLength, int32 iShort) const;
 	bool	CanEnd(int32 iLength, int32 iLeast) const;
 	int32	GetClearance(int32 x, int32 y, int32 iStepX, int32 iStepY);
-	void	AddBlock(CInt32Rect* pcRect);
+	void	AddBlock(CInt32Rect* pcRect, bool bDocks);
 	bool	RoadRunsBeside(CInt32Rect* pcRect, ECityGround eKind);
 
 	int32	GetDepthPercent(CInt32Rect* pcRect);
