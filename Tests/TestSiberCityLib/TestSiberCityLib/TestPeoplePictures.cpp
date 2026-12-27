@@ -181,6 +181,7 @@ void TestPersonWear(void)
 	int32		iBare;
 	int32		iTight;
 	int32		iUnlike;
+	int32		iTied;			//Men with their hair tied.
 	int32		i;
 	int32		j;
 
@@ -189,6 +190,7 @@ void TestPersonWear(void)
 	iBare = 0;
 	iTight = 0;
 	iUnlike = 0;
+	iTied = 0;
 	for (uiPerson = 0; uiPerson < TEST_PEOPLE; uiPerson++)
 	{
 		iAge = (int32)(uiPerson % AG_Max);
@@ -196,6 +198,7 @@ void TestPersonWear(void)
 		MakePersonWear(&sAgain, uiPerson, (EPersonAge)iAge, (uiPerson & 8) != 0);
 		iWrong += (memcmp(&sWear, &sAgain, sizeof(SPersonWear)) == 0) ? 0 : 1;
 		iWrong += ((sWear.uiBuild == PB_Child) == (iAge == AG_Child)) ? 0 : 1;
+		iTied += (((uiPerson & 8) == 0) && (sWear.uiOwnHair == WH_TiedHair)) ? 1 : 0;
 		for (iDress = 0; iDress < PDR_Num; iDress++)
 		{
 			DressPerson(&sWear, uiPerson, (EPersonAge)iAge, (EPersonDress)iDress);
@@ -229,6 +232,7 @@ void TestPersonWear(void)
 	AssertInt(0, iWrong);
 	AssertTrue(iBare > 0);
 	AssertTrue(iTight > 0);
+	AssertTrue((iTied > TEST_PEOPLE / 12) && (iTied < TEST_PEOPLE / 6));
 	AssertInt(TEST_PEOPLE, iUnlike);
 
 	//Somebody wears each thing there is, but for a baby's sling.

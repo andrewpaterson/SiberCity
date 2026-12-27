@@ -189,7 +189,7 @@ void MakePersonWear(SPersonWear* psDest, uint32 uiPerson, EPersonAge eAge, bool 
 	}
 	psDest->uiLight = (uint8)(NextWear(&uiState) % PERSON_LIGHTS);
 	psDest->uiTrim = (uint8)(NextWear(&uiState) % PERSON_TRIMS);
-	psDest->uiOwnHair = PickWear(bWoman ? (WEAR_BIT(WH_LongHair) | WEAR_BIT(WH_Bob) | WEAR_BIT(WH_TiedHair) | WEAR_BIT(WH_ShortHair)) : (WEAR_BIT(WH_ShortHair) | WEAR_BIT(WH_ShortHair) | WEAR_BIT(WH_Shaved) | WEAR_BIT(WH_LongHair)), &uiState);
+	psDest->uiOwnHair = PickWear(bWoman ? (WEAR_BIT(WH_LongHair) | WEAR_BIT(WH_Bob) | WEAR_BIT(WH_TiedHair) | WEAR_BIT(WH_ShortHair)) : (WEAR_BIT(WH_ShortHair) | WEAR_BIT(WH_TiedHair) | WEAR_BIT(WH_Shaved) | WEAR_BIT(WH_LongHair)), &uiState);
 	if ((eAge != AG_Child) && (eAge != AG_Old) && (NextWear(&uiState) % 100 < 7))
 	{
 		psDest->uiOwnHair = WH_Mohawk;
