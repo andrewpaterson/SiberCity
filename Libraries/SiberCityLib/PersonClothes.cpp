@@ -39,6 +39,8 @@ static const uint8	gauiSlotFirst[PS_Max + 1] =
 	WL_Max + WM_Max + WT_Max + WP_Max,
 	WL_Max + WM_Max + WT_Max + WP_Max + WH_Max,
 };
+static_assert((PS_Legs == 0) && (PS_Middle == 1) && (PS_Top == 2) && (PS_Pack == 3) && (PS_Head == 4) && (PS_Max == 5), "The slots' styles are added up in the slots' order.");
+static_assert(PIT_Own + WL_Max + WM_Max + WT_Max + WP_Max + WH_Max <= UINT8_MAX + 1, "An item's kind is 8 bits, whatever clothes it is.");
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -141,33 +143,47 @@ void FillWardrobe(CItemStore* pcItems, uint32 uiWardrobe, const SPersonWear* psW
 }
 
 
+//Who's dressing, from what and for what.
+struct SDressing
+{
+	CItemStore*			pcItems;
+	uint32				uiWardrobe;
+	uint32				uiWorn;
+	SPersonWear*		psWear;
+	EPersonAge			eAge;
+	EPersonDress		eDress;
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // One of what they own for a slot that goes with a top, or of the tops if uiTop is WT_Max: something clean if there is
 // any, and if it's in one with the top of the same cloth.  ITEM_NONE if they've nothing.
 //
 //////////////////////////////////////////////////////////////////////////
-static uint32 PickClothes(CItemStore* pcItems, uint32 uiWardrobe, const SPersonWear* psWear, EPersonAge eAge, uint8 uiDress, EPersonSlot eSlot, uint8 uiTop, uint8 uiCloth, uint32 uiChance)
+static uint32 PickClothes(const SDressing* psDressing, EPersonSlot eSlot, uint8 uiTop, uint8 uiCloth, uint32 uiChance)
 {
-	uint32	uiItem;
-	uint32	uiSkip;
-	uint32	uiBest;
-	uint8	uiStyle;
-	int32	iWorth;
-	int32	iBest;
-	int32	iAsGood;
+	CItemStore*	pcItems;
+	uint32		uiItem;
+	uint32		uiSkip;
+	uint32		uiBest;
+	uint8		uiStyle;
+	int32		iWorth;
+	int32		iBest;
+	int32		iAsGood;
 
+	pcItems = psDressing->pcItems;
 	uiBest = ITEM_NONE;
 	iBest = -1;
 	iAsGood = 0;
-	for (uiItem = pcItems->GetFirstHeld(uiWardrobe); uiItem != ITEM_NONE; uiItem = pcItems->GetNext(uiItem))
+	for (uiItem = pcItems->GetFirstHeld(psDressing->uiWardrobe); uiItem != ITEM_NONE; uiItem = pcItems->GetNext(uiItem))
 	{
 		if (GetClothesSlot(pcItems->GetKind(uiItem)) != eSlot)
 		{
 			continue;
 		}
 		uiStyle = GetClothesStyle(pcItems->GetKind(uiItem));
-		if (!IsWornFor((EPersonDress)uiDress, eAge, psWear->uiBuild, (uiTop == WT_Max) ? uiStyle : uiTop, eSlot, uiStyle))
+		if (!IsWornFor(psDressing->eDress, psDressing->eAge, psDressing->psWear->uiBuild, (uiTop == WT_Max) ? uiStyle : uiTop, eSlot, uiStyle))
 		{
 			continue;
 		}
@@ -195,14 +211,18 @@ static uint32 PickClothes(CItemStore* pcItems, uint32 uiWardrobe, const SPersonW
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void PutOn(CItemStore* pcItems, uint32 uiItem, uint32 uiWorn, SPersonWear* psWear)
+static void PutOn(const SDressing* psDressing, uint32 uiItem)
 {
-	EPersonSlot	eSlot;
+	CItemStore*		pcItems;
+	SPersonWear*	psWear;
+	EPersonSlot		eSlot;
 
+	pcItems = psDressing->pcItems;
+	psWear = psDressing->psWear;
 	eSlot = GetClothesSlot(pcItems->GetKind(uiItem));
 	psWear->auiStyles[eSlot] = GetClothesStyle(pcItems->GetKind(uiItem));
 	psWear->auiCloths[eSlot] = (uint8)(pcItems->GetState(uiItem) & CLOTHES_CLOTH_MASK);
-	pcItems->PutIn(uiItem, uiWorn);
+	pcItems->PutIn(uiItem, psDressing->uiWorn);
 }
 
 
@@ -214,6 +234,7 @@ static void PutOn(CItemStore* pcItems, uint32 uiItem, uint32 uiWorn, SPersonWear
 //////////////////////////////////////////////////////////////////////////
 void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, uint8 uiDress, uint32 uiChance)
 {
+	SDressing	sDressing;
 	EPersonSlot	eSlot;
 	uint32		uiItem;
 	uint32		uiMiddle;
@@ -239,38 +260,46 @@ void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SP
 		return;
 	}
 
+	sDressing.pcItems = pcItems;
+	sDressing.uiWardrobe = uiWardrobe;
+	sDressing.uiWorn = uiWorn;
+	sDressing.psWear = psWear;
+	sDressing.eAge = eAge;
+	sDressing.eDress = (EPersonDress)uiDress;
 	DressPerson(psWear, uiPerson, eAge, (EPersonDress)uiDress);
-	uiItem = PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Top, WT_Max, PERSON_CLOTHS, uiChance);
+
+	//Each choice goes by other bits of the chance.
+	uiItem = PickClothes(&sDressing, PS_Top, WT_Max, PERSON_CLOTHS, uiChance);
 	if (uiItem == ITEM_NONE)
 	{
 		return;		//They've nothing for it, and wear what anyone would.
 	}
 	uiTop = GetClothesStyle(pcItems->GetKind(uiItem));
 	uiCloth = IsOneCloth(uiTop) ? (uint8)(pcItems->GetState(uiItem) & CLOTHES_CLOTH_MASK) : (uint8)PERSON_CLOTHS;
-	uiMiddle = PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Middle, uiTop, uiCloth, uiChance >> 3);
+	uiMiddle = PickClothes(&sDressing, PS_Middle, uiTop, uiCloth, uiChance >> 3);
 	if (uiMiddle == ITEM_NONE)
 	{
 		return;		//The same, and the top stays where it is.
 	}
-	PutOn(pcItems, uiItem, uiWorn, psWear);
-	PutOn(pcItems, uiMiddle, uiWorn, psWear);
-	uiItem = PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Legs, uiTop, PERSON_CLOTHS, uiChance >> 5);
+	PutOn(&sDressing, uiItem);
+	PutOn(&sDressing, uiMiddle);
+	uiItem = PickClothes(&sDressing, PS_Legs, uiTop, PERSON_CLOTHS, uiChance >> 5);
 	if (uiItem != ITEM_NONE)
 	{
-		PutOn(pcItems, uiItem, uiWorn, psWear);
+		PutOn(&sDressing, uiItem);
 	}
 
 	psWear->auiStyles[PS_Head] = psWear->uiOwnHair;
-	uiItem = ((uiChance >> 7) % 100 < HAT_PERCENT) ? PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Head, uiTop, PERSON_CLOTHS, uiChance >> 9) : ITEM_NONE;
+	uiItem = ((uiChance >> 7) % 100 < HAT_PERCENT) ? PickClothes(&sDressing, PS_Head, uiTop, PERSON_CLOTHS, uiChance >> 9) : ITEM_NONE;
 	if (uiItem != ITEM_NONE)
 	{
-		PutOn(pcItems, uiItem, uiWorn, psWear);
+		PutOn(&sDressing, uiItem);
 	}
 	MatchCloths(psWear);
 	psWear->auiStyles[PS_Pack] = PERSON_NO_PACK;
-	uiItem = ((uiChance >> 11) % 100 < PACK_PERCENT) ? PickClothes(pcItems, uiWardrobe, psWear, eAge, uiDress, PS_Pack, uiTop, PERSON_CLOTHS, uiChance >> 13) : ITEM_NONE;
+	uiItem = ((uiChance >> 11) % 100 < PACK_PERCENT) ? PickClothes(&sDressing, PS_Pack, uiTop, PERSON_CLOTHS, uiChance >> 13) : ITEM_NONE;
 	if (uiItem != ITEM_NONE)
 	{
-		PutOn(pcItems, uiItem, uiWorn, psWear);
+		PutOn(&sDressing, uiItem);
 	}
 }
