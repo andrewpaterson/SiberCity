@@ -231,7 +231,7 @@ void CRoomPlanner::Plan(size uiLot, SLotBuilding* psBuilding)
 	{
 		return;
 	}
-	meDistrict = mpcLayout->GetBlocks()->Get(mpsLot->uiBlock)->eDistrict;
+	meDistrict = mpcLayout->GetDistrictOf(mpsLot);
 	mcRandom.Init((uint32)(mpsLot->cRect.GetLeft() * 0x10003 + mpsLot->cRect.GetTop() * 977 + 11));
 	mpcRooms->AddLot(uiLot);
 	for (iUnit = 0; iUnit < psBuilding->iUnits; iUnit++)

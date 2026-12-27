@@ -158,7 +158,7 @@ protected:
 	void			AddCliffSheet(ECliffKind eKind, CColourPicture* pacPainted);
 	size			AddFacade(const SFinePattern* psPattern, CColourPicture* pacPainted, SInt32Vec2 sPlace);
 	void			AddFan(uint8 uiStyle, size uiLower, size uiUpper);
-	void			AddWindow(size uiLit, size uiBlind, size uiDark, bool bShop);
+	SPaintedWindow*	AddWindow(size uiLit, size uiBlind, size uiDark, bool bShop);
 	void			AddWarmShop(size uiLit, const SFinePattern* psDark);
 	void			PaintWall(size uiFacade, const ARGB32* pasPixels);
 	void			AddGrounds(const char* szDirectory);

@@ -275,12 +275,23 @@ void DrawCliffSheet(CColourPicture* pcDest, ECliffKind eKind)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The styles' come first and then the cliffs'.
+// With the strip above it.  Its name is in two parts.
 //
 //////////////////////////////////////////////////////////////////////////
-static const char* GetSheetName(size uiSheet)
+static bool WriteSheet(CColourPicture* pcSheet, CColourPicture* pcStrip, const char* szPictures, const char* szName, const char* szMore)
 {
-	return (uiSheet < NumBuildingStyles()) ? gasBuildingStyles[uiSheet].szName : gaszCliffNames[uiSheet - NumBuildingStyles()];
+	CChars	szSheet;
+	CChars	szFileName;
+	bool	bResult;
+
+	pcSheet->Draw(pcStrip, 0, 0);
+	szSheet.Init(szName);
+	szSheet.Append(szMore);
+	GetPaintedFileName(&szFileName, szPictures, "FacadeGuides", szSheet.Text());
+	bResult = pcSheet->Save(szFileName.Text());
+	szFileName.Kill();
+	szSheet.Kill();
+	return bResult;
 }
 
 
@@ -295,7 +306,6 @@ bool WriteFacadeSheets(const char* szPictures)
 	CFileUtil		cFileUtil;
 	CColourPicture	cSheet;
 	CColourPicture	cStrip;
-	CChars			szSheet;
 	CChars			szName;
 	size			ui;
 	bool			bResult;
@@ -316,30 +326,17 @@ bool WriteFacadeSheets(const char* szPictures)
 
 	bResult = true;
 	cSheet.Init();
-	for (ui = 0; ui < NumBuildingStyles() * 2 + CK_Max; ui++)
+	for (ui = 0; ui < NumBuildingStyles(); ui++)
 	{
-		if (ui < NumBuildingStyles() + CK_Max)
-		{
-			szSheet.Init(GetSheetName(ui));
-		}
-		else
-		{
-			szSheet.Init(GetSheetName(ui - NumBuildingStyles() - CK_Max));
-			szSheet.Append(MORE_SHEET);
-		}
-		if ((ui >= NumBuildingStyles()) && (ui < NumBuildingStyles() + CK_Max))
-		{
-			DrawCliffSheet(&cSheet, (ECliffKind)(ui - NumBuildingStyles()));
-		}
-		else
-		{
-			DrawFacadeSheet(&cSheet, (uint8)((ui < NumBuildingStyles()) ? ui : ui - NumBuildingStyles() - CK_Max), ui >= NumBuildingStyles());
-		}
-		cSheet.Draw(&cStrip, 0, 0);
-		GetPaintedFileName(&szName, szPictures, "FacadeGuides", szSheet.Text());
-		bResult = cSheet.Save(szName.Text()) && bResult;
-		szName.Kill();
-		szSheet.Kill();
+		DrawFacadeSheet(&cSheet, (uint8)ui, false);
+		bResult = WriteSheet(&cSheet, &cStrip, szPictures, gasBuildingStyles[ui].szName, "") && bResult;
+		DrawFacadeSheet(&cSheet, (uint8)ui, true);
+		bResult = WriteSheet(&cSheet, &cStrip, szPictures, gasBuildingStyles[ui].szName, MORE_SHEET) && bResult;
+	}
+	for (ui = 0; ui < CK_Max; ui++)
+	{
+		DrawCliffSheet(&cSheet, (ECliffKind)ui);
+		bResult = WriteSheet(&cSheet, &cStrip, szPictures, gaszCliffNames[ui], "") && bResult;
 	}
 	cSheet.Kill();
 	cStrip.Kill();
@@ -398,6 +395,37 @@ static void LoadSheet(CColourPicture* pcDest, const char* szDirectory, const cha
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All LOOK_SHEETS of them.  False if there isn't a first, and then none of
+// them is any use.  KillSheets is for both.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool LoadSheets(CColourPicture* pacDest, const char* szDirectory, const char* szSheet)
+{
+	int32	i;
+
+	for (i = 0; i < LOOK_SHEETS; i++)
+	{
+		LoadSheet(&pacDest[i], szDirectory, szSheet, i);
+	}
+	return pacDest[0].GetWidth() != 0;
+}
+
+
+static void KillSheets(CColourPicture* pacSheets)
+{
+	int32	i;
+
+	for (i = 0; i < LOOK_SHEETS; i++)
+	{
+		pacSheets[i].Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every style's second sheet is after every style's first, as a storey that two
+// have is painted as the first of them.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFacades::AddSheets(const char* szDirectory)
@@ -405,48 +433,32 @@ void CFacades::AddSheets(const char* szDirectory)
 	CColourPicture	acPainted[LOOK_SHEETS];
 	CChars			szName;
 	size			ui;
-	int32			i;
 
-	for (ui = 0; ui < NumBuildingStyles() + CK_Max; ui++)
-	{
-		for (i = 0; i < LOOK_SHEETS; i++)
-		{
-			LoadSheet(&acPainted[i], szDirectory, GetSheetName(ui), i);
-		}
-		if (acPainted[0].GetWidth() != 0)
-		{
-			if (ui < NumBuildingStyles())
-			{
-				AddSheet((uint8)ui, acPainted, gasFacadeStoreys);
-			}
-			else
-			{
-				AddCliffSheet((ECliffKind)(ui - NumBuildingStyles()), acPainted);
-			}
-		}
-		for (i = 0; i < LOOK_SHEETS; i++)
-		{
-			acPainted[i].Kill();
-		}
-	}
-
-	//After every style's first, as a storey that two have is painted as the first of them.
 	for (ui = 0; ui < NumBuildingStyles(); ui++)
 	{
-		szName.Init(GetSheetName(ui));
-		szName.Append(MORE_SHEET);
-		for (i = 0; i < LOOK_SHEETS; i++)
+		if (LoadSheets(acPainted, szDirectory, gasBuildingStyles[ui].szName))
 		{
-			LoadSheet(&acPainted[i], szDirectory, szName.Text(), i);
+			AddSheet((uint8)ui, acPainted, gasFacadeStoreys);
 		}
-		if (acPainted[0].GetWidth() != 0)
+		KillSheets(acPainted);
+	}
+	for (ui = 0; ui < CK_Max; ui++)
+	{
+		if (LoadSheets(acPainted, szDirectory, gaszCliffNames[ui]))
+		{
+			AddCliffSheet((ECliffKind)ui, acPainted);
+		}
+		KillSheets(acPainted);
+	}
+	for (ui = 0; ui < NumBuildingStyles(); ui++)
+	{
+		szName.Init(gasBuildingStyles[ui].szName);
+		szName.Append(MORE_SHEET);
+		if (LoadSheets(acPainted, szDirectory, szName.Text()))
 		{
 			AddSheet((uint8)ui, acPainted, gasMoreStoreys);
 		}
-		for (i = 0; i < LOOK_SHEETS; i++)
-		{
-			acPainted[i].Kill();
-		}
+		KillSheets(acPainted);
 		szName.Kill();
 	}
 }
@@ -468,31 +480,44 @@ void CFacades::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A kind's picture in one of the folders, row by row.  False if it isn't there
+// in that size.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool LoadPainted(const char* szDirectory, const char* szFolder, uint16 uiKind, int32 iWidth, int32 iHeight, ARGB32* pasDest)
+{
+	CColourPicture	cPainted;
+	CChars			szName;
+	int32			i;
+	bool			bLoaded;
+
+	GetPaintedFileName(&szName, szDirectory, szFolder, GetFineKind(uiKind)->szWords);
+	cPainted.Init();
+	bLoaded = cPainted.LoadSized(szName.Text(), iWidth, iHeight);
+	for (i = 0; bLoaded && (i < iWidth * iHeight); i++)
+	{
+		pasDest[i] = cPainted.Get(i % iWidth, i / iWidth) | COLOUR_OPAQUE;
+	}
+	cPainted.Kill();
+	szName.Kill();
+	return bLoaded;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CFacades::AddGrounds(const char* szDirectory)
 {
-	CColourPicture	cPainted;
 	SPaintedGround	sGround;
-	CChars			szName;
-	uint16			uiKind;
-	int32			i;
 
-	for (uiKind = 0; uiKind < FK_Max; uiKind++)
+	for (sGround.uiKind = 0; sGround.uiKind < FK_Max; sGround.uiKind++)
 	{
-		GetPaintedFileName(&szName, szDirectory, "Grounds", GetFineKind(uiKind)->szWords);
-		cPainted.Init();
-		if (cPainted.LoadSized(szName.Text(), GROUND_WIDTH, GROUND_HEIGHT))
+		if (LoadPainted(szDirectory, "Grounds", sGround.uiKind, GROUND_WIDTH, GROUND_HEIGHT, sGround.asPixels))
 		{
-			sGround.uiKind = uiKind;
-			for (i = 0; i < GROUND_WIDTH * GROUND_HEIGHT; i++)
-			{
-				sGround.asPixels[i] = cPainted.Get(i % GROUND_WIDTH, i / GROUND_WIDTH) | COLOUR_OPAQUE;
-			}
 			masGrounds.Add(&sGround);
 		}
-		cPainted.Kill();
-		szName.Kill();
 	}
 }
 
@@ -504,31 +529,14 @@ void CFacades::AddGrounds(const char* szDirectory)
 //////////////////////////////////////////////////////////////////////////
 void CFacades::AddInsides(const char* szDirectory)
 {
-	CColourPicture	cPainted;
 	SPaintedInside	sInside;
-	CChars			szName;
-	uint16			uiKind;
-	int32			i;
 
-	for (uiKind = 0; uiKind < FK_Max; uiKind++)
+	for (sInside.uiKind = 0; sInside.uiKind < FK_Max; sInside.uiKind++)
 	{
-		if ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) == 0)
+		if (((GetFineKind(sInside.uiKind)->uiFlags & KIND_INSIDE) != 0) && LoadPainted(szDirectory, "Insides", sInside.uiKind, FACADE_WIDTH, FACADE_HEIGHT * 2, sInside.asPixels))
 		{
-			continue;
-		}
-		GetPaintedFileName(&szName, szDirectory, "Insides", GetFineKind(uiKind)->szWords);
-		cPainted.Init();
-		if (cPainted.LoadSized(szName.Text(), FACADE_WIDTH, FACADE_HEIGHT * 2))
-		{
-			sInside.uiKind = uiKind;
-			for (i = 0; i < FACADE_WIDTH * FACADE_HEIGHT * 2; i++)
-			{
-				sInside.asPixels[i] = cPainted.Get(i % FACADE_WIDTH, i / FACADE_WIDTH) | COLOUR_OPAQUE;
-			}
 			masInsides.Add(&sInside);
 		}
-		cPainted.Kill();
-		szName.Kill();
 	}
 }
 
@@ -704,16 +712,16 @@ bool CFacades::HasFan(const uint16* puiKinds)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One level of a style's.  It's no use without a lit one and a dark one.
+// One level of a style's.  It's no use without a lit one and a dark one: NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFacades::AddWindow(size uiLit, size uiBlind, size uiDark, bool bShop)
+SPaintedWindow* CFacades::AddWindow(size uiLit, size uiBlind, size uiDark, bool bShop)
 {
 	SPaintedWindow*	psWindow;
 
 	if ((uiLit == SIZE_MAX) || (uiDark == SIZE_MAX))
 	{
-		return;
+		return NULL;
 	}
 	psWindow = masWindows.Add();
 	psWindow->uiLit = uiLit;
@@ -723,6 +731,7 @@ void CFacades::AddWindow(size uiLit, size uiBlind, size uiDark, bool bShop)
 	memcpy(psWindow->aasLit, masFacades.Get(uiLit)->aasPixels, sizeof(psWindow->aasLit));
 	memcpy(psWindow->aasBlind, masFacades.Get((uiBlind == SIZE_MAX) ? uiLit : uiBlind)->aasPixels, sizeof(psWindow->aasBlind));
 	memcpy(psWindow->aasDark, masFacades.Get(uiDark)->aasPixels, sizeof(psWindow->aasDark));
+	return psWindow;
 }
 
 
@@ -739,18 +748,11 @@ void CFacades::AddWarmShop(size uiLit, const SFinePattern* psDark)
 
 	GetFacadeKinds(psDark, CS_South, auiKinds);
 	psFacade = Find(auiKinds);
-	if (psFacade == NULL)
+	if (psFacade != NULL)
 	{
-		return;
+		psWindow = AddWindow(uiLit, SIZE_MAX, (size)(psFacade - masFacades.GetData()), true);
+		psWindow->uiDark = SIZE_MAX;
 	}
-	psWindow = masWindows.Add();
-	psWindow->uiLit = uiLit;
-	psWindow->uiBlind = SIZE_MAX;
-	psWindow->uiDark = SIZE_MAX;
-	psWindow->bShop = true;
-	memcpy(psWindow->aasLit, masFacades.Get(uiLit)->aasPixels, sizeof(psWindow->aasLit));
-	memcpy(psWindow->aasBlind, psWindow->aasLit, sizeof(psWindow->aasBlind));
-	memcpy(psWindow->aasDark, psFacade->aasPixels, sizeof(psWindow->aasDark));
 }
 
 

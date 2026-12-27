@@ -436,7 +436,7 @@ EGroundPlace CPropGroups::GetGroundPlace(SLayoutLot* psLot)
 
 	if (psLot->eUse == LU_Yard)
 	{
-		return aeDistricts[mpcLayout->GetBlocks()->Get(psLot->uiBlock)->eDistrict];
+		return aeDistricts[mpcLayout->GetDistrictOf(psLot)];
 	}
 	return aeUses[psLot->eUse];
 }
