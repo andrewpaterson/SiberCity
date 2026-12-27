@@ -19,7 +19,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
-#include "BaseLib/FileUtil.h"
 #include "PersonParts.h"
 
 
@@ -203,21 +202,11 @@ SPersonPart* CPersonParts::Get(EPersonSlot eSlot, uint8 uiStyle, uint8 uiBuild, 
 //////////////////////////////////////////////////////////////////////////
 bool CPersonParts::LoadSheet(CColourPicture* pcSheet, const char* szDirectory, const SPersonSlot* psSlot, uint8 uiStyle)
 {
-	CFileUtil	cFileUtil;
 	CChars		szFileName;
 	bool		bRight;
 
 	GetPartFileName(&szFileName, szDirectory, (EPersonSlot)(psSlot - gasPersonSlots), uiStyle);
-	bRight = cFileUtil.Exists(szFileName.Text()) && pcSheet->Load(szFileName.Text());
-	if (!bRight)
-	{
-		mszProblems.Append(szFileName.Text())->Append(": can't be read\n");
-	}
-	else if ((pcSheet->GetWidth() != psSlot->uiWidth * psSlot->uiFrames * 2) || (pcSheet->GetHeight() != psSlot->uiHeight * PB_Max * PERSON_FACES))
-	{
-		mszProblems.Append(szFileName.Text())->Append(": isn't the size of its frames\n");
-		bRight = false;
-	}
+	bRight = pcSheet->LoadSized(szFileName.Text(), psSlot->uiWidth * psSlot->uiFrames * 2, psSlot->uiHeight * PB_Max * PERSON_FACES, &mszProblems);
 	szFileName.Kill();
 	return bRight;
 }

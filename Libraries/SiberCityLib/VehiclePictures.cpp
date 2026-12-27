@@ -20,7 +20,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <string.h>
-#include "BaseLib/FileUtil.h"
 #include "BaseLib/IntegerHelper.h"
 #include "CityLayout.h"
 #include "Facades.h"
@@ -28,10 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define VEHICLE_NEAREST		(3 * PATTERN_SIZE)	//Fine cells, more than any part of a vehicle is from its middle.
-
-
-//The sheets' names, by EVehicleKind.
-static const char*	gaszVehicleKinds[VK_Max] = {"car", "wedge saloon", "van", "truck", "police car", "bus", "ambulance", "rubbish truck", "train front", "train middle", "train end", "train start", "train back"};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -140,7 +135,6 @@ SVehiclePicture* CVehiclePictures::Get(uint8 uiKind, uint8 uiColour, uint8 uiHea
 void CVehiclePictures::LoadTurns(const char* szDirectory, uint8 uiKind)
 {
 	static const uint8	auiHeadings[VEHICLE_SHEET_ACROSS * VEHICLE_SHEET_DOWN] = {1, 2, 4, 5, 7, 8, 10, 11};
-	CFileUtil			cFileUtil;
 	CColourPicture		cSheet;
 	CChars				szFileName;
 	SVehiclePicture*	psPicture;
@@ -149,9 +143,9 @@ void CVehiclePictures::LoadTurns(const char* szDirectory, uint8 uiKind)
 	uint8				uiColour;
 	int32				i;
 
-	GetPaintedFileName(&szFileName, szDirectory, "Vehicles", gaszVehicleKinds[uiKind]);
+	GetPaintedFileName(&szFileName, szDirectory, "Vehicles", gasVehicleKinds[uiKind].szName);
 	cSheet.Init();
-	if (cFileUtil.Exists(szFileName.Text()) && cSheet.Load(szFileName.Text()) && (cSheet.GetWidth() == VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH) && (cSheet.GetHeight() == VEHICLE_SHEET_DOWN * VEHICLE_BOX_HEIGHT))
+	if (cSheet.LoadSized(szFileName.Text(), VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH, VEHICLE_SHEET_DOWN * VEHICLE_BOX_HEIGHT))
 	{
 		sMiddle.Init(VEHICLE_BOX_X, VEHICLE_BOX_Y);
 		for (i = 0; i < VEHICLE_SHEET_ACROSS * VEHICLE_SHEET_DOWN; i++)
@@ -181,7 +175,6 @@ void CVehiclePictures::LoadTurns(const char* szDirectory, uint8 uiKind)
 //////////////////////////////////////////////////////////////////////////
 void CVehiclePictures::LoadWhole(const char* szDirectory, uint8 uiKind)
 {
-	CFileUtil			cFileUtil;
 	CColourPicture		cSheet;
 	CChars				szFileName;
 	SVehiclePicture*	psPicture;
@@ -195,8 +188,8 @@ void CVehiclePictures::LoadWhole(const char* szDirectory, uint8 uiKind)
 	bSheet = false;
 	if (szDirectory != NULL)
 	{
-		GetPaintedFileName(&szFileName, szDirectory, "Vehicles", gaszVehicleKinds[uiKind]);
-		bSheet = cFileUtil.Exists(szFileName.Text()) && cSheet.Load(szFileName.Text()) && (cSheet.GetWidth() == VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX) && (cSheet.GetHeight() == VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX);
+		GetPaintedFileName(&szFileName, szDirectory, "Vehicles", gasVehicleKinds[uiKind].szName);
+		bSheet = cSheet.LoadSized(szFileName.Text(), VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX);
 		szFileName.Kill();
 	}
 

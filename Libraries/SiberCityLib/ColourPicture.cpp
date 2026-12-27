@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "BaseLib/FileUtil.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageAccessor.h"
 #include "SupportLib/ImageAccessorCreator.h"
@@ -121,6 +122,54 @@ bool CColourPicture::Load(const char* szFileName)
 	}
 	SetFromImage(pImage);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only one that's that size: nothing is in it otherwise, and what's wrong
+// is added to pszProblems, if it isn't NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CColourPicture::LoadSized(const char* szFileName, int32 iWidth, int32 iHeight, CChars* pszProblems)
+{
+	CFileUtil	cFileUtil;
+	bool		bRead;
+	bool		bSized;
+
+	bRead = cFileUtil.Exists(szFileName) && Load(szFileName);
+	bSized = bRead && (miWidth == iWidth) && (miHeight == iHeight);
+	if (!bSized)
+	{
+		Kill();
+		Init();
+		if (pszProblems != NULL)
+		{
+			pszProblems->Append(szFileName);
+			if (bRead)
+			{
+				pszProblems->Append(": isn't the size it should be, ")->Append(iWidth)->Append(" by ")->Append(iHeight)->Append("\n");
+			}
+			else
+			{
+				pszProblems->Append(": can't be read\n");
+			}
+		}
+	}
+	return bSized;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of a sheet in one of the folders in the folder of pictures.  It's named
+// for what's on it: a style of building, a kind of ground, a vehicle.
+//
+//////////////////////////////////////////////////////////////////////////
+void GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName)
+{
+	pszDest->Init(szDirectory);
+	pszDest->Append(_FS_)->Append(szFolder)->Append(_FS_)->Append(szName)->Append(".png");
 }
 
 

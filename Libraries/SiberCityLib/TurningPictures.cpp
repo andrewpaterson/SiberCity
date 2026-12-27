@@ -18,7 +18,6 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "BaseLib/FileUtil.h"
 #include "Facades.h"
 #include "TurningPictures.h"
 
@@ -45,7 +44,6 @@ static const STurningThing	gasTurningThings[TT_Max] =
 //////////////////////////////////////////////////////////////////////////
 void CTurningPictures::Init(const char* szDirectory)
 {
-	CFileUtil		cFileUtil;
 	CColourPicture	cSheet;
 	CChars			szFileName;
 	int32			iThing;
@@ -58,7 +56,7 @@ void CTurningPictures::Init(const char* szDirectory)
 		if (szDirectory != NULL)
 		{
 			GetPaintedFileName(&szFileName, szDirectory, "Turning", gasTurningThings[iThing].szName);
-			mabLoaded[iThing] = cFileUtil.Exists(szFileName.Text()) && cSheet.Load(szFileName.Text()) && (cSheet.GetWidth() == TURNING_ACROSS * TURNING_BOX) && (cSheet.GetHeight() == TURNING_FRAMES / TURNING_ACROSS * TURNING_BOX);
+			mabLoaded[iThing] = cSheet.LoadSized(szFileName.Text(), TURNING_ACROSS * TURNING_BOX, TURNING_FRAMES / TURNING_ACROSS * TURNING_BOX);
 			szFileName.Kill();
 		}
 		for (i = 0; i < TURNING_FRAMES; i++)

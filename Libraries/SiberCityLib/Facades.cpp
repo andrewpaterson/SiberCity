@@ -123,18 +123,6 @@ static const SFanPlace		gasFanPlaces[] =
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A style's name is its sheet's, and a kind's its ground's.
-//
-//////////////////////////////////////////////////////////////////////////
-void GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName)
-{
-	pszDest->Init(szDirectory);
-	pszDest->Append(_FS_)->Append(szFolder)->Append(_FS_)->Append(szName)->Append(".png");
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // One of a sheet's storeys facing south, its lower or upper level.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -392,7 +380,6 @@ void CFacades::Init(const char* szDirectory)
 //////////////////////////////////////////////////////////////////////////
 static void LoadSheet(CColourPicture* pcDest, const char* szDirectory, const char* szSheet, int32 iSheet)
 {
-	CFileUtil	cFileUtil;
 	CChars		szName;
 	CChars		szFileName;
 
@@ -403,11 +390,7 @@ static void LoadSheet(CColourPicture* pcDest, const char* szDirectory, const cha
 	}
 	GetPaintedFileName(&szFileName, szDirectory, "Facades", szName.Text());
 	pcDest->Init();
-	if (cFileUtil.Exists(szFileName.Text()) && (!pcDest->Load(szFileName.Text()) || (pcDest->GetWidth() != FACADE_SHEET_SIZE) || (pcDest->GetHeight() != FACADE_SHEET_SIZE)))
-	{
-		pcDest->Kill();
-		pcDest->Init();
-	}
+	pcDest->LoadSized(szFileName.Text(), FACADE_SHEET_SIZE, FACADE_SHEET_SIZE);
 	szFileName.Kill();
 	szName.Kill();
 }
@@ -489,7 +472,6 @@ void CFacades::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CFacades::AddGrounds(const char* szDirectory)
 {
-	CFileUtil		cFileUtil;
 	CColourPicture	cPainted;
 	SPaintedGround	sGround;
 	CChars			szName;
@@ -499,20 +481,17 @@ void CFacades::AddGrounds(const char* szDirectory)
 	for (uiKind = 0; uiKind < FK_Max; uiKind++)
 	{
 		GetPaintedFileName(&szName, szDirectory, "Grounds", GetFineKind(uiKind)->szWords);
-		if (cFileUtil.Exists(szName.Text()))
+		cPainted.Init();
+		if (cPainted.LoadSized(szName.Text(), GROUND_WIDTH, GROUND_HEIGHT))
 		{
-			cPainted.Init();
-			if (cPainted.Load(szName.Text()) && (cPainted.GetWidth() == GROUND_WIDTH) && (cPainted.GetHeight() == GROUND_HEIGHT))
+			sGround.uiKind = uiKind;
+			for (i = 0; i < GROUND_WIDTH * GROUND_HEIGHT; i++)
 			{
-				sGround.uiKind = uiKind;
-				for (i = 0; i < GROUND_WIDTH * GROUND_HEIGHT; i++)
-				{
-					sGround.asPixels[i] = cPainted.Get(i % GROUND_WIDTH, i / GROUND_WIDTH) | COLOUR_BLACK;
-				}
-				masGrounds.Add(&sGround);
+				sGround.asPixels[i] = cPainted.Get(i % GROUND_WIDTH, i / GROUND_WIDTH) | COLOUR_BLACK;
 			}
-			cPainted.Kill();
+			masGrounds.Add(&sGround);
 		}
+		cPainted.Kill();
 		szName.Kill();
 	}
 }
@@ -525,7 +504,6 @@ void CFacades::AddGrounds(const char* szDirectory)
 //////////////////////////////////////////////////////////////////////////
 void CFacades::AddInsides(const char* szDirectory)
 {
-	CFileUtil		cFileUtil;
 	CColourPicture	cPainted;
 	SPaintedInside	sInside;
 	CChars			szName;
@@ -539,20 +517,17 @@ void CFacades::AddInsides(const char* szDirectory)
 			continue;
 		}
 		GetPaintedFileName(&szName, szDirectory, "Insides", GetFineKind(uiKind)->szWords);
-		if (cFileUtil.Exists(szName.Text()))
+		cPainted.Init();
+		if (cPainted.LoadSized(szName.Text(), FACADE_WIDTH, FACADE_HEIGHT * 2))
 		{
-			cPainted.Init();
-			if (cPainted.Load(szName.Text()) && (cPainted.GetWidth() == FACADE_WIDTH) && (cPainted.GetHeight() == FACADE_HEIGHT * 2))
+			sInside.uiKind = uiKind;
+			for (i = 0; i < FACADE_WIDTH * FACADE_HEIGHT * 2; i++)
 			{
-				sInside.uiKind = uiKind;
-				for (i = 0; i < FACADE_WIDTH * FACADE_HEIGHT * 2; i++)
-				{
-					sInside.asPixels[i] = cPainted.Get(i % FACADE_WIDTH, i / FACADE_WIDTH) | COLOUR_BLACK;
-				}
-				masInsides.Add(&sInside);
+				sInside.asPixels[i] = cPainted.Get(i % FACADE_WIDTH, i / FACADE_WIDTH) | COLOUR_BLACK;
 			}
-			cPainted.Kill();
+			masInsides.Add(&sInside);
 		}
+		cPainted.Kill();
 		szName.Kill();
 	}
 }

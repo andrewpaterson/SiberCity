@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __COLOUR_PICTURE_H__
 #define __COLOUR_PICTURE_H__
+#include "BaseLib/Chars.h"
 #include "SupportLib/ColourARGB32.h"
 #include "SupportLib/Image.h"
 #include "PixelPicture.h"
@@ -38,6 +39,7 @@ public:
 	void			SetFromImage(Ptr<CImage> pImage);
 	bool			Save(const char* szFileName);
 	bool			Load(const char* szFileName);
+	bool			LoadSized(const char* szFileName, int32 iWidth, int32 iHeight, CChars* pszProblems = NULL);
 };
 
 
@@ -52,6 +54,7 @@ struct SColourHue
 
 SColourHue	GetColourHue(ARGB32 sColour);
 ARGB32		ShadeColour(uint32 uiRGB, int32 iBrightness, int32 iOf);
+void		GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName);
 
 
 #endif // __COLOUR_PICTURE_H__

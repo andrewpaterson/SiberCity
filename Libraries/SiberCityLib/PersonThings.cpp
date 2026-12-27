@@ -18,7 +18,6 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "BaseLib/FileUtil.h"
 #include "PeopleTables.h"
 #include "PersonThings.h"
 
@@ -30,7 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CPersonThings::Init(const char* szDirectory, CChars* pszProblems)
 {
-	CFileUtil	cFileUtil;
 	CChars		szFileName;
 
 	mcSheet.Init();
@@ -39,21 +37,8 @@ void CPersonThings::Init(const char* szDirectory, CChars* pszProblems)
 	{
 		return;
 	}
-	szFileName.Init(szDirectory);
-	cFileUtil.AppendToPath(&szFileName, "People");
-	cFileUtil.AppendToPath(&szFileName, "Things.png");
-	if (!cFileUtil.Exists(szFileName.Text()) || !mcSheet.Load(szFileName.Text()))
-	{
-		pszProblems->Append(szFileName.Text())->Append(": can't be read\n");
-	}
-	else if ((mcSheet.GetWidth() != THING_WIDTH * TH_Max * 2) || (mcSheet.GetHeight() != THING_HEIGHT * PERSON_FACES))
-	{
-		pszProblems->Append(szFileName.Text())->Append(": isn't the size of its things\n");
-	}
-	else
-	{
-		mbLoaded = true;
-	}
+	GetPaintedFileName(&szFileName, szDirectory, "People", "Things");
+	mbLoaded = mcSheet.LoadSized(szFileName.Text(), THING_WIDTH * TH_Max * 2, THING_HEIGHT * PERSON_FACES, pszProblems);
 	szFileName.Kill();
 }
 

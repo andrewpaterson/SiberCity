@@ -168,7 +168,6 @@ protected:
 
 bool	IsLitGlass(uint16 uiKind);
 uint8	GetWindowsAt(int32 x, int32 y, int32 iStorey);
-void	GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName);
 size	NumBuildingStyles(void);
 void	GetFacadeKinds(const SFinePattern* psPattern, ECitySide eSide, uint16* puiDest);
 void	DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle, bool bMore = false);

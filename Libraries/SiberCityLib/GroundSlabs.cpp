@@ -18,7 +18,6 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "BaseLib/FileUtil.h"
 #include "CityChance.h"
 #include "FineKind.h"
 #include "TableRows.h"
@@ -122,7 +121,6 @@ void CGroundSlabs::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 bool CGroundSlabs::Load(const char* szDirectory, const char* szName)
 {
-	CFileUtil		cFileUtil;
 	CColourPicture	cPainted;
 	CChars			szFileName;
 	SSlabPart*		psPart;
@@ -137,7 +135,7 @@ bool CGroundSlabs::Load(const char* szDirectory, const char* szName)
 
 	GetPaintedFileName(&szFileName, szDirectory, "Grounds", szName);
 	cPainted.Init();
-	bResult = cFileUtil.Exists(szFileName.Text()) && cPainted.Load(szFileName.Text()) && (cPainted.GetWidth() == SLAB_WIDTH) && (cPainted.GetHeight() == SLAB_HEIGHT);
+	bResult = cPainted.LoadSized(szFileName.Text(), SLAB_WIDTH, SLAB_HEIGHT);
 	for (iPart = 0; bResult && (iPart < 2 * SLAB_PARTS); iPart++)
 	{
 		bMirrored = iPart >= SLAB_PARTS;

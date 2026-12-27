@@ -18,7 +18,6 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include "BaseLib/FileUtil.h"
 #include "PersonPaintings.h"
 
 
@@ -28,8 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void GetPaintingFileName(CChars* pszDest, const char* szDirectory, uint8 uiPainting)
 {
-	pszDest->Init(szDirectory);
-	pszDest->Append(_FS_ "People" _FS_ "Painted" _FS_)->Append(gasPersonPaintings[uiPainting].szName)->Append(".png");
+	GetPaintedFileName(pszDest, szDirectory, "People" _FS_ "Painted", gasPersonPaintings[uiPainting].szName);
 }
 
 
@@ -145,23 +143,13 @@ SPersonPart* CPersonPaintings::Get(uint8 uiPainting, EPaintingPart ePart, uint8 
 //////////////////////////////////////////////////////////////////////////
 bool CPersonPaintings::LoadSheet(CColourPicture* pcSheet, const char* szDirectory, uint8 uiPainting)
 {
-	CFileUtil	cFileUtil;
 	CChars		szFileName;
 	SInt32Vec2	sSize;
 	bool		bRight;
 
 	sSize = GetPaintingSheetSize();
 	GetPaintingFileName(&szFileName, szDirectory, uiPainting);
-	bRight = cFileUtil.Exists(szFileName.Text()) && pcSheet->Load(szFileName.Text());
-	if (!bRight)
-	{
-		mszProblems.Append(szFileName.Text())->Append(": can't be read\n");
-	}
-	else if ((pcSheet->GetWidth() != sSize.x) || (pcSheet->GetHeight() != sSize.y))
-	{
-		mszProblems.Append(szFileName.Text())->Append(": isn't the size of its frames\n");
-		bRight = false;
-	}
+	bRight = pcSheet->LoadSized(szFileName.Text(), sSize.x, sSize.y, &mszProblems);
 	szFileName.Kill();
 	return bRight;
 }

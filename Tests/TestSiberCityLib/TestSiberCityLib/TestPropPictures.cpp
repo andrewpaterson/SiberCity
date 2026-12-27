@@ -226,7 +226,7 @@ void TestPropSheets(void)
 	AssertTrue(cSheet.Save(szFileName.Text()));
 	szFileName.Kill();
 	cPictures.Init(&cProps, TEST_PROP_PICTURES);
-	AssertTrue(strstr(cPictures.GetProblems(), "isn't its guide's size") != NULL);
+	AssertTrue(strstr(cPictures.GetProblems(), "isn't the size it should be") != NULL);
 	AssertFalse(cPictures.Get(cPictures.Find(PR_Bin, 0))->bFinished);
 	AssertTrue(cPictures.Get(cPictures.Find(PR_Tree, 0))->bFinished);
 	cPictures.Kill();

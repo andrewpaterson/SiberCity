@@ -148,7 +148,6 @@ static void PutDriven(CColourPicture* pcSheet, int32 x, int32 y, uint32 uiColour
 //////////////////////////////////////////////////////////////////////////
 void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 {
-	static const char*	aszVehicles[] = {"car", "wedge saloon", "van", "truck", "police car", "bus", "ambulance", "rubbish truck"};	//By EVehicleKind.
 	uint16				ui;
 
 	mpcProps = pcProps;
@@ -163,7 +162,7 @@ void CPropPictures::Init(CPropTable* pcProps, const char* szDirectory)
 		{
 			if ((GetVehicleColour(ui) == 0) && !IsTail(ui))
 			{
-				AddThing(ui, GetOtherHalf(ui), aszVehicles[GetVehicleKind(ui)]);
+				AddThing(ui, GetOtherHalf(ui), gasVehicleKinds[GetVehicleKind(ui)].szName);
 			}
 		}
 		else
@@ -539,15 +538,7 @@ void CPropPictures::LoadFinished(size uiThing)
 	{
 		PlanSheet(&sSheet, uiThing);
 		cSheet.Init();
-		if (!cSheet.Load(szFileName.Text()))
-		{
-			mszProblems.Append(szFileName.Text())->Append(": can't be read\n");
-		}
-		else if ((cSheet.GetWidth() != sSheet.sSize.x) || (cSheet.GetHeight() != sSheet.sSize.y))
-		{
-			mszProblems.Append(szFileName.Text())->Append(": isn't its guide's size\n");
-		}
-		else
+		if (cSheet.LoadSized(szFileName.Text(), sSheet.sSize.x, sSheet.sSize.y, &mszProblems))
 		{
 			CutSheet(&cSheet, &sSheet, uiThing);
 		}
@@ -566,7 +557,6 @@ void CPropPictures::LoadFinished(size uiThing)
 void CPropPictures::LoadDriven(size uiThing)
 {
 	const SPropShape*	psShape;
-	CFileUtil			cFileUtil;
 	CColourPicture		cDriven;
 	CColourPicture		cSheet;
 	CChars				szFileName;
@@ -579,10 +569,9 @@ void CPropPictures::LoadDriven(size uiThing)
 	int32				x;
 	int32				y;
 
-	szFileName.Init(mszDirectory.Text());
-	szFileName.Append(_FS_ "Vehicles" _FS_)->Append(masThings.Get(uiThing)->szName)->Append(".png");
+	GetPaintedFileName(&szFileName, mszDirectory.Text(), "Vehicles", masThings.Get(uiThing)->szName);
 	cDriven.Init();
-	if (cFileUtil.Exists(szFileName.Text()) && cDriven.Load(szFileName.Text()) && (cDriven.GetWidth() == VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX) && (cDriven.GetHeight() == VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX))
+	if (cDriven.LoadSized(szFileName.Text(), VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX))
 	{
 		psShape = mpcProps->Get(masThings.Get(uiThing)->uiProp);
 		PlanSheet(&sSheet, uiThing);
