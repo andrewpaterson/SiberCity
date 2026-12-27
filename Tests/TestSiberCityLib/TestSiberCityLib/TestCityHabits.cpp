@@ -33,7 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define HABITS_STILL_MOST	500		//Ticks that nobody stands for without doing anything: 25 seconds.
 #define HABITS_TURN_LEAST	160		//Between one look to the side and the next: 8 seconds.
 #define HABITS_BESIDE		3		//Fine cells.
-#define HABITS_LONG			(10 * 60 * SIMULATION_TICKS_IN_MINUTE)
+#define HABITS_LONG			(10 * 60 * TICKS_IN_MINUTE)
 
 
 //Somebody as they were drawn a tick ago.
@@ -93,7 +93,7 @@ static void TestHabitsOfOne(uint16 uiWho, bool bChild, bool bStraight, bool bFed
 		{
 			aiTimes[sHabit.uiHabit]++;
 			AssertInt(0, sHabit.iInto);
-			AssertTrue((sHabit.iTicks >= 2 * SIMULATION_TICKS_IN_MINUTE) && (sHabit.iTicks <= 6 * SIMULATION_TICKS_IN_MINUTE));
+			AssertTrue((sHabit.iTicks >= 2 * TICKS_IN_MINUTE) && (sHabit.iTicks <= 6 * TICKS_IN_MINUTE));
 		}
 		if ((sHabit.uiHabit != uiWas) && (sHabit.uiHabit == SH_Look))
 		{
@@ -216,7 +216,7 @@ static void TestHabitsOfACity(CCityMaker* pcMaker)
 	iThree = 0;
 	iHeld = 0;
 	iBadHeld = 0;
-	for (iTick = 0; iTick < HABITS_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	for (iTick = 0; iTick < HABITS_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
@@ -274,7 +274,7 @@ static void TestHabitsOfACity(CCityMaker* pcMaker)
 			psWas->bIdle = true;
 			psWas->sShown = sShown;
 		}
-		for (uiWho = 0; (iTick % SIMULATION_TICKS_IN_MINUTE == 0) && (uiWho < pcPeople->NumWhos()); uiWho++)
+		for (uiWho = 0; (iTick % TICKS_IN_MINUTE == 0) && (uiWho < pcPeople->NumWhos()); uiWho++)
 		{
 			psWas = asWas.Get(uiWho);
 			iThree += (psWas->bIdle && (psWas->sShown.ePose != PO_Standing) && IsOneOfThree(&asWas, uiWho)) ? 1 : 0;

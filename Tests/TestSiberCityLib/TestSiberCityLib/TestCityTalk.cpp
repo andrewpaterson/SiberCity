@@ -89,7 +89,7 @@ static void TestTalking(CCityMaker* pcMaker)
 	iStuck = 0;
 	iLiked = 0;
 	iWentOn = 0;
-	for (iTick = 0; iTick < TALKS_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	for (iTick = 0; iTick < TALKS_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)

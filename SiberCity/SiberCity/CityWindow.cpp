@@ -144,7 +144,7 @@ void CCityWindow::ReadArguments(int argc, char* argv[])
 			}
 			else if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_PASS) == 0)
 			{
-				miPassMinutes = Greater(0, Lesser(atoi(szValue), SIMULATION_MINUTES_IN_DAY));
+				miPassMinutes = Greater(0, Lesser(atoi(szValue), MINUTES_IN_DAY));
 			}
 			else if (StringCompare(argv[i], CITY_WINDOW_ARGUMENT_WHO) == 0)
 			{
@@ -202,7 +202,7 @@ void CCityWindow::ReadTime(const char* szTime)
 
 	if (sscanf(szTime, "%d:%d", &iHour, &iMinute) == 2)
 	{
-		miStartMinute = Greater(0, Lesser(iHour * 60 + iMinute, SIMULATION_MINUTES_IN_DAY - 1));
+		miStartMinute = Greater(0, Lesser(iHour * 60 + iMinute, MINUTES_IN_DAY - 1));
 	}
 }
 
@@ -593,7 +593,7 @@ void CCityWindow::MakeCity(void)
 	mcMaker.Make(muiSeed);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
 	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, miStartMinute);
-	for (i = 0; i < miPassMinutes * SIMULATION_TICKS_IN_MINUTE; i++)
+	for (i = 0; i < miPassMinutes * TICKS_IN_MINUTE; i++)
 	{
 		mpSimulation->Tick();
 	}

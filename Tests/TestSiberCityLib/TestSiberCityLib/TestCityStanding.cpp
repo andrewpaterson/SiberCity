@@ -186,7 +186,7 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 	iShared = 0;
 	iOnOff = 0;
 	iJumps = 0;
-	for (iTick = 0; iTick < STANDING_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	for (iTick = 0; iTick < STANDING_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
 		asStood.ReInit();
@@ -204,7 +204,7 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 			{
 				*asWas.Get(uiWho) = sShown.sPlace;
 			}
-			if ((iTick % (SIMULATION_TICKS_IN_MINUTE * 5) != 0) || (uiNow != 1) || pcPeople->GetWalkers()->IsWalking(uiWho))
+			if ((iTick % (TICKS_IN_MINUTE * 5) != 0) || (uiNow != 1) || pcPeople->GetWalkers()->IsWalking(uiWho))
 			{
 				continue;
 			}

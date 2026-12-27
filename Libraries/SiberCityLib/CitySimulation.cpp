@@ -42,7 +42,7 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	mcTraffic.Init();
 	mcRailway.Init();
 	miDay = 1;
-	miMinute = iMinute % SIMULATION_MINUTES_IN_DAY;
+	miMinute = iMinute % MINUTES_IN_DAY;
 	miTick = 0;
 	miTicks = 0;
 	mcPaths.Make(&pcCity->mcLayout, &pcCity->mcGrid);
@@ -180,11 +180,11 @@ void CCitySimulation::Tick(void)
 
 	miTicks++;
 	miTick++;
-	if (miTick == SIMULATION_TICKS_IN_MINUTE)
+	if (miTick == TICKS_IN_MINUTE)
 	{
 		miTick = 0;
 		miMinute++;
-		if (miMinute == SIMULATION_MINUTES_IN_DAY)
+		if (miMinute == MINUTES_IN_DAY)
 		{
 			miMinute = 0;
 			miDay++;

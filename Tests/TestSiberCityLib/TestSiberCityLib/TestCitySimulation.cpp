@@ -318,7 +318,7 @@ void TestSimulationDay(void)
 	iTooFast = 0;
 	iOffStreet = 0;
 	iWalking = 0;
-	for (iTick = 0; iTick < SIMULATION_MINUTES_IN_DAY * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	for (iTick = 0; iTick < MINUTES_IN_DAY * TICKS_IN_MINUTE; iTick++)
 	{
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
@@ -343,7 +343,7 @@ void TestSimulationDay(void)
 				iTooFast += ((abs(psWalker->sPlace.x - psBefore->x) > iPace) || (abs(psWalker->sPlace.y - psBefore->y) > iPace)) ? 1 : 0;
 			}
 		}
-		for (uiWho = 0; (iTick % SIMULATION_TICKS_IN_MINUTE == 0) && (uiWho < pcPeople->NumWhos()); uiWho++)
+		for (uiWho = 0; (iTick % TICKS_IN_MINUTE == 0) && (uiWho < pcPeople->NumWhos()); uiWho++)
 		{
 			*auiDone.Get(uiWho) |= pcPeople->IsAtPost(uiWho) ? 1 : 0;
 			*auiDone.Get(uiWho) |= pcPeople->IsAsleep(uiWho) ? 2 : 0;

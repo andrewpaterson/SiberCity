@@ -298,7 +298,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 
 	pPeople = MakePeople(psParts, 8 * 60);
 	ORoot()->Add(pPeople);
-	for (i = 0; i < 20 * 30 + 7; i++)
+	for (i = 0; i < 30 * TICKS_IN_MINUTE + 7; i++)
 	{
 		pPeople->Tick();
 	}
@@ -347,7 +347,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertTrue(cBefore.mauiFirstItems.Equals(&cAfter.mauiFirstItems));
 	AssertSize(uiOut, pPeople->NumOut());
 
-	for (i = 0; i < 20 * 60 * 10; i++)
+	for (i = 0; i < 10 * 60 * TICKS_IN_MINUTE; i++)
 	{
 		pPeople->Tick();
 	}

@@ -190,7 +190,7 @@ static void TestStopping(CCityMaker* pcMaker)
 	iLate = 0;
 	iMost = 0;
 	iTurned = 0;
-	for (iTick = 0; iTick < ONLOOKERS_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	for (iTick = 0; iTick < ONLOOKERS_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
@@ -210,7 +210,7 @@ static void TestStopping(CCityMaker* pcMaker)
 				iNear += ((psTrouble != NULL) && (GetPassFar(psTrouble->sMiddle, pcWalkers->Get(uiWho)->sPlace) < ONLOOKERS_NEAREST)) ? 1 : 0;
 				iInWay += ((pSimulation->GetWays()->GetDoorOf(pcWalkers->GetPlace(uiWho)) == CITY_NONE) && pSimulation->GetTraffic()->IsOnCrossing(GetPlaceCell(pcWalkers->GetPlace(uiWho)))) ? 1 : 0;
 			}
-			*auiStood.Get(uiWho) = (uint8)((*auiStood.Get(uiWho) & 6) | (bStill ? 1 : 0) | ((bStill && (iTick < (ONLOOKERS_MINUTES - ONLOOKERS_REST) * SIMULATION_TICKS_IN_MINUTE)) ? 2 : 0));
+			*auiStood.Get(uiWho) = (uint8)((*auiStood.Get(uiWho) & 6) | (bStill ? 1 : 0) | ((bStill && (iTick < (ONLOOKERS_MINUTES - ONLOOKERS_REST) * TICKS_IN_MINUTE)) ? 2 : 0));
 			if (bStill)
 			{
 				*asStood.Get(uiWho) = pcWalkers->Get(uiWho)->sPlace;

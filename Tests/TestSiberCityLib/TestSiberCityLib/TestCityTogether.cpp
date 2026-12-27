@@ -93,7 +93,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	iJumps = 0;
 	iPairs = 0;
 	iWithChild = 0;
-	for (iTick = 0; iTick < TOGETHER_MINUTES * SIMULATION_TICKS_IN_MINUTE; iTick++)
+	for (iTick = 0; iTick < TOGETHER_MINUTES * TICKS_IN_MINUTE; iTick++)
 	{
 		pSimulation->Tick();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
