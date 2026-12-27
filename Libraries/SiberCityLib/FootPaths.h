@@ -68,7 +68,7 @@ public:
 	void		UnmarkTroubles(void);
 	bool		IsMarked(SInt32Vec2 sCell);
 	bool		IsInSight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
-	void		Reach(SInt32Vec2 sFrom);
+	size		Reach(SInt32Vec2 sFrom);
 	bool		IsReached(int32 x, int32 y);
 	void		Measure(SInt32Vec2 sFrom);
 	uint16		GetMeasured(SInt32Vec2 sTo);
@@ -81,6 +81,7 @@ public:
 	bool		IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo);
 
 protected:
+	size		GetIndex(int32 x, int32 y) const;
 	int32		FindSurface(int32 iFineX, int32 iFineY);
 	int32		FindHigh(int32 x, int32 y);
 	bool		IsClear(int32 iFineX, int32 iFineY);
