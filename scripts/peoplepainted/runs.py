@@ -6,8 +6,6 @@ import glob,os,re,sys
 from cutout import *
 from score import score,split
 Q="Running"
-#Whose picture's from which sheet, where the outlines don't say it: a pack or a sign that's missing, or cloth of another colour.
-PICK={"drifter":{2:0},"worker":{8:1},"loader":{8:3},"mechanic":{1:2,2:2,3:2,4:2},"docker":{8:2},"scavenger":{8:2},"student":{8:2},"boilerwoman":{2:0},"medicwoman":{2:0,4:0},"medicman":{2:0},"coatman":{2:0},"meshman":{1:0,2:0,4:0}}
 def guides(a):
     n,again=a;h=head(n,True);o=[]
     for s,K in([again] if again else [(0,(1,2,3,4)),(1,(5,6,7,8))]):
@@ -16,8 +14,6 @@ def guides(a):
             k-=1;px,l,u=fit(headed(n,Q,k,True,h)[0]);cells.append(px);o.append("%s,%d,%d,%d,%d,%d"%(n,k+1,s,i+1,l,u))
         lay(cells,"guides/%s run back %d x.png"%(n,s))
     return o
-#A picture that has its top from another sheet than its legs, as that one has the pack.
-TOPS={"worker":{8:3}}
 def takes(n,s):
     #In a towel, or in nothing, the figure does as it is.
     if n in BATHERS:return ["guides/%s run back %d x.png"%(n,s)]
@@ -29,29 +25,46 @@ def legs(g,p):
         for dy in(-1,0,1):q={(x+dx,y+dy) for x,y in p if y+dy>m};b=max(b,len(G&q)/max(1,len(G|q)))
     return b
 def has(n):return bool(takes(n,0) and takes(n,1))
+#Pictures whose tops aren't used, as (sheet, picture): a box, a bag or a sign that's missing, or cloth of another colour.
+SPOILT={"mechanic":[(0,1),(0,2),(0,3),(0,4)],"loader":[(1,8),(4,1),(4,2),(4,8)],"gangwoman":[(4,1)],"schoolchild":[(4,1)]}
+#And those whose legs aren't.
+LAME={"schoolchild":[(2,1),(4,1)]}
+def arms(g,p,who):
+    """How well a picture's top keeps to the guide's, from the head's joint: its outline, its colours, and whether the pack's there."""
+    R=lambda q:{k for k in q if 2<=k[1]<=17};G=R(g);b=max(len(G&q)/max(1,len(G|q)) for dx in(-1,0,1) for q in[R({(x+dx,y) for x,y in p})])
+    far=lambda a,c:min(150,sum(abs(p-r) for p,r in zip(a,c)));hue=lambda c:[v/(sum(c)+30) for v in c]
+    K=[k for k in G if k in p and who.get(k)=="top" and max(g[k])>30];c=sum(min(1.,3*sum(abs(u-v) for u,v in zip(hue(g[k]),hue(p[k])))) for k in K)/max(1,len(K))
+    B=[k for k in g if who.get(k)=="pack" and max(g[k])>30];d=sum(far(g[k],p.get(k,(0,0,0))) for k in B)/len(B)/150 if len(B)>12 else 0
+    return b-.5*c-.5*d,b
 def job(n):
-    P=pal(n);h=head(n,True);top=min(y for x,y in h);out=[];odd=[];T={};boxes={}
+    P=pal(n);h=head(n,True);top=min(y for x,y in h);out=[];odd=[];L={};T={};boxes={};W={};far=lambda a,c:min(300,sum(abs(p-r) for p,r in zip(a,c))) if a else 300
+    for k in range(1,9):
+        X,Y=joint(n,Q,k-1,True);px,who=headed(n,Q,k-1,True,h);W[k]={(x-X,y-Y):c for (x,y),c in px.items()},{(x-X,y-Y):w for (x,y),w in who.items()}
     for l in open("guides/runs.txt"):
         m,k,s,i,left,up=l.strip().split(",")
         if m!=n:continue
-        k,s,i,left,up=map(int,(k,s,i,left,up));g=split("guides/%s run back %d x.png"%(n,s))[i]
-        if TOPS.get(n,{}).get(k)==s:over={(x+left,y+up):c for (x,y),c in split(takes(n,s)[0])[i].items()}
-        if PICK.get(n,{}).get(k,s)!=s:continue
+        k,s,i,left,up=map(int,(k,s,i,left,up));X,Y=joint(n,Q,k-1,True);g,who=W[k]
         for f in takes(n,s):
             t=split(f)[i]
-            if t:w=legs(g,clean(dict(t)));v=score(g,t);T.setdefault(k,[]).append((v[0]+w,w,v,t,left,up))
+            if not t:continue
+            #From the head's joint, moved to where its head is the finished one's place.
+            t={(x+left-X,y+up-Y):c for (x,y),c in clean(dict(t)).items()}
+            _,i_,j=min((sum(far(t.get((x+i_,y+j)),c) for (x,y),c in h.items())/len(h)+4*(abs(i_)+abs(j)),i_,j) for i_ in range(-3,4) for j in range(-3,4))
+            t={(x-i_,y-j):c for (x,y),c in t.items()}
+            if (s,k) not in LAME.get(n,()):L.setdefault(k,[]).append((legs(g,t),s,t))
+            #The arms swing back the way they came, so the pictures on either side of the fifth have the same ones.
+            if (s,k) in SPOILT.get(n,()):continue
+            for z in {k,10-k if k>1 else k}:T.setdefault(z,[]).append(arms(g,t,who)+(k,s,t))
     for k in range(1,9):
-        _,w,v,t,left,up=max(T[k],key=lambda v:v[0])
-        if w<.66:odd.append("%d (legs %.2f, outline %.2f, colours %.2f)"%(k,w,v[1],v[3]))
-        px={(x+left,y+up):c for (x,y),c in clean(dict(t)).items()};X,Y=joint(n,Q,k-1,True)
-        if k in TOPS.get(n,{}):px={**{p:c for p,c in px.items() if p[1]>=Y+16},**{p:c for p,c in over.items() if p[1]<Y+16}}
-        #Put where its head is the finished one's place.
-        far=lambda a,c:min(300,sum(abs(p-r) for p,r in zip(a,c))) if a else 300
-        _,i,j=min((sum(far(px.get((X+x+i,Y+y+j)),c) for (x,y),c in h.items())/len(h)+4*(abs(i)+abs(j)),i,j) for i in range(-3,4) for j in range(-3,4))
-        px={(x-i,y-j):c for (x,y),c in px.items()};_,who=person(n,*pose(Q,k-1),True,who=True)
+        v,s,lower=max(L[k],key=lambda v:v[0]);_,w,k1,s1,upper=max(T[k],key=lambda v:v[0]);X,Y=joint(n,Q,k-1,True);_,who=W[k]
+        if v<.66 or w<.8:odd.append("%d (legs %.2f of %d, arms %.2f of picture %d's %d)"%(k,v,s,w,k1,s1))
+        from people import place
+        a=pose(Q,k-1);waist=57+place(poses.legs(PEOPLE[n][0],a[0],a[1])["hips"],True)[1]-Y;whole=PEOPLE[n][3] in ONEPIECE
+        #A coat's skirts go with the legs.
+        mine=lambda p:p[1]<waist if whole or p not in who else who[p] in("top","head","pack")
+        px={p:c for p,c in lower.items() if not mine(p)};px.update((p,c) for p,c in upper.items() if mine(p));px={(x+X,y+Y):c for (x,y),c in px.items()}
         for (x,y),c in h.items():
-            p=(X+x,Y+y)
-            if who.get(p,"head")=="head":px[p]=c
+            if who.get((x,y),"head")=="head":px[X+x,Y+y]=c
         if n=="student":P=[c for c in P if c[1]<=c[2]+16 or abs(c[0]-c[1])>=20] #Grey trousers, and never olive.
         if n=="child":
             #The box on the back, which wasn't painted in all of them.

@@ -101,6 +101,10 @@ def job(a):
                 if sum(c)<60:continue
                 if p in P["head"] and sum(P["head"][p][0])<60:P["head"][p]=(tuple(min(255,round(v*i/j)) for v,i,j in zip(c,to,of)),P["head"][p][1]);P["head"].skin.add(p)
                 if p not in P["head"] and p in P["top"]:P["head"][p]=(tuple(min(255,round(v*i/j)) for v,i,j in zip(c,to,of)),U[p][1] if p in U else P["top"][p][1]-.3);P["head"].skin.add(p)
+        if b and n in COLLARS and q!="Lying":
+            #The collar stands up behind the neck and not over the head, or there's hardly any of the head to be seen.
+            for p,(c,d) in list(P["top"].items()):
+                if p[1]-h[1]<4 and abs(p[0]-h[0])<10:P["top"][p]=(c,d-1.6)
         if n=="meshwoman" and not b:
             for p in [p for p,(c,d) in P["top"].items() if p[0]-s[0]-hx-32<-4 and p[1]-s[1]-hy-57<-12 and max(c)-min(c)<45 and sum(c)>150]:del P["top"][p]
         if n in DARKHANDS:

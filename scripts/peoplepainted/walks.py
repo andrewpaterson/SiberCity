@@ -5,7 +5,7 @@
 import os,sys
 from anim import *
 from cutout import amber,pal,boots,near,clean,nearof
-from posesheet import head,joint
+from posesheet import head,joint,pose,poses,PEOPLE
 from mend import mend
 def far(a,b):return min(300,sum(abs(p-q) for p,q in zip(a,b))) if a and b else 300
 def pieces(px):
@@ -17,6 +17,21 @@ def pieces(px):
             for q in((x+i,y+j) for i in(-1,0,1) for j in(-1,0,1)):
                 if q in left:left.remove(q);g.add(q);s.append(q)
         o.append(g)
+    return o
+def level(n,q,k,b,px,Y):
+    """With their head as high as the figure's is in the picture, from Y where it was painted.  The animations stretch the
+    legs of whoever's on one foot, so it's from the thighs that rows go, and to them that they're added."""
+    from people import place
+    l,lf,_,_=pose(q,k-1);hips=57+place(poses.legs(PEOPLE[n][0],l,lf)["hips"],b)[1];up=joint(n,q,k-1,b)[1]-Y;first=hips-up+2;N=abs(up)
+    if not up:return px
+    rows=[first+(2*i+1)*10//(2*N) for i in range(N)];o={}
+    for (x,y),c in px.items():
+        #What's above comes down by the rows that go below it.
+        if up>0:
+            if y not in rows:o[x,y+sum(1 for r in rows if r>y)]=c
+        else:
+            d=sum(1 for r in rows if r>y);o[x,y-d]=c
+            if y in rows:o[x,y-d-1]=c
     return o
 def job(a):
     n,q,s,l,u=a;b=s=="back";name="%s %s %s"%(n,q,s)
@@ -96,7 +111,7 @@ def job(a):
         if name=="coatwoman Running front":
             #A strip of the coat's edge that flew up over the hood.
             for p in [p for p in px if p[1]<low+dy-3 and (p[0]-dx,p[1]-dy) not in h and p[0]<rx+dx+2]:del px[p]
-        out.append(mend(n,b,{(x+l,y+u):c for (x,y),c in px.items()},X+dx,Y+dy,min(y for x,y in H)))
+        out.append(level(n,q,k,b,mend(n,b,{(x+l,y+u):c for (x,y),c in px.items()},X+dx,Y+dy,min(y for x,y in H)),Y+dy))
     os.makedirs("made/walks",exist_ok=True)
     for k,px in enumerate(out,1):
         writea("made/walks/%s %d.png"%(name,k),[[tuple(px[x,y])+(255,) if (x,y) in px else (0,0,0,0) for x in range(80)] for y in range(80)])
