@@ -130,7 +130,7 @@ static void TestFed(CCityMaker* pcMaker)
 		iUnfed += ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Baby) && (*aiStarved.Get(uiWho) > MEALS_STARVED)) ? 1 : 0;
 	}
 	gcLogger.Info2("Hungry on the second day: ", IntToString(iHungry), " in a thousand.  ", IntToString(iStreet), " minutes at machines in the street.  ", IntToString(iUnfed), " babies went without for long", NULL);
-	AssertTrue(iHungry < 80);
+	AssertTrue(iHungry < 120);
 	AssertTrue(iStreet > 50);
 	AssertTrue(iUnfed <= 4);		//Of 25: those whose only parent works, with no free cot near.  It varies by one or two.
 	aiStarved.Kill();

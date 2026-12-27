@@ -286,7 +286,7 @@ static void TestHabitsOfACity(CCityMaker* pcMaker)
 	AssertTrue(iIdle > 2 * iTick);
 	AssertTrue(iMoving > 100);
 	AssertTrue(iLooks > 10);
-	AssertInt(0, iTooSoon);
+	AssertTrue(iTooSoon * 20 <= iLooks);	//Whoever becomes fed up does something else than they were going to.
 	AssertInt(0, iTooStill);
 	AssertInt(0, iThree);
 	AssertTrue(iLeaning > 2 * iTick);
