@@ -261,6 +261,7 @@ protected:
 
 	SInt32Vec2			GetLanePlace(uint16 uiLane, int32 iAlong);
 	int32				GetWayLength(uint16 uiFrom, uint16 uiTo);
+	bool				IsBus(SCityVehicle* psVehicle);
 	SInt32Vec2			GetWayPlace(uint16 uiFrom, uint16 uiTo, int32 iAlong, int32 iLength, SInt32Vec2* psHeading);
 	SInt32Vec2			GetPlaceAhead(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2* psHeading);
 	bool				IsCovering(SCityVehicle* psVehicle, int32 iFar, int32 iWay, SInt32Vec2 sPlace, int32 iBeside);
