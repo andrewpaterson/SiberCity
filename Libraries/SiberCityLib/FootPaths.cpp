@@ -312,6 +312,36 @@ bool CFootPaths::CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY)
 // The game cells of a shortest way from one to another, both ends in it.
 // False if there's none.
 //
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sCell;
+
+	if (!SearchWay(sFrom, sTo, uiShuns, INT32_MAX))
+	{
+		return false;
+	}
+	pasDest->ReInit();
+	sCell = sFrom;
+	for (;;)
+	{
+		*pasDest->Add() = sCell;
+		if ((sCell.x == sTo.x) && (sCell.y == sTo.y))
+		{
+			return true;
+		}
+		sStep = GetSideStep((ECitySide)*mauiFrom.Get(GetIndex(sCell.x, sCell.y)));
+		sCell.Init(sCell.x + sStep.x, sCell.y + sStep.y);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Leaves in mauiFrom which side each game cell of a shortest way goes on by.  False if there's none, or if it would take more
+// than iMost steps, a shunned cell counting as two more.
+//
 // It's searched for from the end, so that following where each cell was
 // come from leads there.  How far a cell is from the end and how far it
 // is straight to the start, added, is never more than the way's length;
@@ -321,15 +351,15 @@ bool CFootPaths::CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY)
 // those for when it's two and four more.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
+bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int32 iMost)
 {
 	SInt32Vec2	sStep;
-	SInt32Vec2	sCell;
 	uint32		uiFound;	//A cell, and the side of it that it was come to from.
 	uint32		uiCell;
 	uint32		uiStart;
 	uint8		uiSteps;
 	int32		iNow;
+	int32		iLeft;		//How many more steps the way may take than it would straight there, from those that are looked at now.
 	int32		iEmpty;
 	int32		iSide;
 	int32		x;
@@ -347,6 +377,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 	uiStart = (uint32)GetIndex(sFrom.x, sFrom.y);
 	uiFound = (uint32)GetIndex(sTo.x, sTo.y) * CS_Max;
 	iNow = 0;
+	iLeft = iMost - GetCellsApart(sFrom, sTo);
 	for (iEmpty = 0; iEmpty < WAY_COSTS; iEmpty++)
 	{
 		aauiFound[iEmpty].ReInit();
@@ -356,7 +387,8 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 	{
 		for (iEmpty = 0; aauiFound[iNow].IsEmpty(); iEmpty++)
 		{
-			if (iEmpty == WAY_COSTS)
+			iLeft -= 2;
+			if ((iEmpty == WAY_COSTS) || (iLeft < 0))
 			{
 				return false;
 			}
@@ -373,7 +405,7 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 		uiSteps = *mauiSteps.Get(uiCell);
 		if (uiCell == uiStart)
 		{
-			break;
+			return true;
 		}
 
 		x = (int32)(uiCell % msSize.x);
@@ -393,19 +425,6 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 				}
 			}
 		}
-	}
-
-	pasDest->ReInit();
-	sCell = sFrom;
-	for (;;)
-	{
-		*pasDest->Add() = sCell;
-		if ((sCell.x == sTo.x) && (sCell.y == sTo.y))
-		{
-			return true;
-		}
-		sStep = GetSideStep((ECitySide)*mauiFrom.Get(GetIndex(sCell.x, sCell.y)));
-		sCell.Init(sCell.x + sStep.x, sCell.y + sStep.y);
 	}
 }
 
@@ -613,20 +632,7 @@ uint16 CFootPaths::GetMeasured(SInt32Vec2 sTo)
 // Whether the way there on foot is no longer than that: what's beside them can be a long way round, with a railway or a canal between.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFootPaths::IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells)
-{
-	CArrayTemplate<SInt32Vec2>	asWay;
-	bool						bWithin;
-
-	if (GetCellsApart(sFrom, sTo) > iCells)
-	{
-		return false;
-	}
-	asWay.Init();
-	bWithin = FindWay(&asWay, sFrom, sTo) && (asWay.NumElements() <= (size)iCells + 1);
-	asWay.Kill();
-	return bWithin;
-}
+bool CFootPaths::IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells) { return (GetCellsApart(sFrom, sTo) <= iCells) && SearchWay(sFrom, sTo, 0, iCells); }
 
 
 //////////////////////////////////////////////////////////////////////////

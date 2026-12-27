@@ -85,6 +85,7 @@ public:
 
 protected:
 	size		GetIndex(int32 x, int32 y) const;
+	bool		SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int32 iMost);
 	int32		FindSurface(int32 iFineX, int32 iFineY);
 	int32		FindHigh(int32 x, int32 y);
 	bool		IsClear(int32 iFineX, int32 iFineY);

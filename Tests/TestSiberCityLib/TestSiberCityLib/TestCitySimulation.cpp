@@ -151,6 +151,7 @@ static void TestPathsJoined(void)
 //
 // Ways are as short as they can be, every step is to the game cell beside
 // the last and can be walked on, and there's none where there's none.
+// One's within as many steps as it takes and not within one fewer.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestFootPathsWays(void)
@@ -167,6 +168,7 @@ void TestFootPathsWays(void)
 	int32						iSteps;
 	int32						iWrong;
 	int32						iWays;
+	int32						iRound;
 	int32						iCell;
 
 	cMaker.Init();
@@ -175,6 +177,7 @@ void TestFootPathsWays(void)
 	asWay.Init();
 	iWrong = 0;
 	iWays = 0;
+	iRound = 0;
 	AssertFalse(cPaths.IsWalkable(-1, 0));
 	AssertFalse(cPaths.IsWalkable(0, TEST_CITY_DEPTH));
 	for (uiFrom = 0; uiFrom < sizeof(aaiFrom) / sizeof(aaiFrom[0]); uiFrom++)
@@ -190,6 +193,9 @@ void TestFootPathsWays(void)
 		{
 			sTo.Init(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH);
 			iSteps = *aiSteps.Get(iCell);
+			iWrong += (cPaths.IsWithin(sFrom, sTo, (iSteps >= 0) ? iSteps : TEST_CITY_WIDTH * TEST_CITY_DEPTH) != (iSteps >= 0)) ? 1 : 0;
+			iWrong += cPaths.IsWithin(sFrom, sTo, iSteps - 1) ? 1 : 0;
+			iRound += (iSteps > GetCellsApart(sFrom, sTo)) ? 1 : 0;
 			if (cPaths.FindWay(&asWay, sFrom, sTo) != (iSteps >= 0))
 			{
 				iWrong++;
@@ -211,6 +217,7 @@ void TestFootPathsWays(void)
 	}
 	AssertInt(0, iWrong);
 	AssertTrue(iWays > 500);
+	AssertTrue(iRound > 20);
 	asWay.Kill();
 	cPaths.Kill();
 	cMaker.Kill();
