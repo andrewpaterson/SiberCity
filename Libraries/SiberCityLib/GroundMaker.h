@@ -27,7 +27,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define CITY_RELIEF			64					//From the lowest ground to the highest, in fine cells: 14 m.
-#define GROUND_LOWEST		(2 * PATTERN_SIZE)	//The canal's water is as far under the lowest ground as this.
 #define GROUND_NONE			0xff
 
 

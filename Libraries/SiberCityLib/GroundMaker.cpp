@@ -795,7 +795,7 @@ void CGroundMaker::SetFoundation(int32 x, int32 y)
 		//Down to the water that's under a bridge.
 		if ((psNextCell->uiMarks & LAYOUT_WATER) != 0)
 		{
-			iDrop = Greater(iDrop, GetCornerHeight(psColumn, (uint8)iSide) - (GROUND_LOWEST + gasLineKinds[LK_Canal].iHeight));
+			iDrop = Greater(iDrop, GetCornerHeight(psColumn, (uint8)iSide) - GetLineHeight(LK_Canal));
 			continue;
 		}
 

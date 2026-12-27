@@ -90,11 +90,11 @@ void CLineBuilder::Build(void)
 				sCell = GetCell(iAcross, iAlong);
 				if (mpsLine->eKind == LK_Railway)
 				{
-					BuildRailway(iAcross - LINE_LANE_WIDTH, sCell);
+					BuildRailway(iAcross - gasLineKinds[LK_Railway].iMargin, sCell);
 				}
 				else
 				{
-					BuildMotorway(iAcross - LINE_LANE_WIDTH - SLIP_WIDTH, iAlong, sCell);
+					BuildMotorway(iAcross - gasLineKinds[LK_Motorway].iMargin, iAlong, sCell);
 				}
 			}
 		}
@@ -158,9 +158,9 @@ bool IsMotorwayPier(CCityLayout* pcLayout, int32 x, int32 y)
 		return false;
 	}
 	psLine = pcLayout->GetLines()->Get(pcLayout->GetBlocks()->Get(psLot->uiBlock)->uiLine);
-	iAcross = GetAcross(&psLine->cRect, psLine->bAlongX, x, y) - LINE_LANE_WIDTH - SLIP_WIDTH;
+	iAcross = GetAcross(&psLine->cRect, psLine->bAlongX, x, y) - gasLineKinds[LK_Motorway].iMargin;
 	iAlong = GetAlong(&psLine->cRect, psLine->bAlongX, x, y);
-	iWidth = gasLineKinds[LK_Motorway].iWidth - 2 * (LINE_LANE_WIDTH + SLIP_WIDTH);
+	iWidth = GetDeckWidth(LK_Motorway);
 	return (iAlong % PIER_EVERY == PIER_EVERY / 2) && ((iAcross == 1) || (iAcross == iWidth - 2));
 }
 
@@ -276,7 +276,7 @@ SInt32Vec2 CLineBuilder::GetCell(int32 iAcross, int32 iAlong)
 //////////////////////////////////////////////////////////////////////////
 int32 CLineBuilder::GetLineLevel(SInt32Vec2 sCell, ELineKind eKind)
 {
-	return (GROUND_LOWEST + gasLineKinds[eKind].iHeight - mpcGrid->GetBase(sCell.x, sCell.y)) / PATTERN_SIZE;
+	return (GetLineHeight(eKind) - mpcGrid->GetBase(sCell.x, sCell.y)) / PATTERN_SIZE;
 }
 
 
@@ -348,7 +348,7 @@ void CLineBuilder::BuildRailway(int32 iAcross, SInt32Vec2 sCell)
 	bool	bMirror;
 	bool	bEdge;
 
-	iWidth = gasLineKinds[LK_Railway].iWidth - 2 * LINE_LANE_WIDTH;
+	iWidth = GetDeckWidth(LK_Railway);
 	if ((iAcross < 0) || (iAcross >= iWidth))
 	{
 		return;
@@ -397,7 +397,7 @@ void CLineBuilder::BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 	int32			iFold;		//From the nearer side.
 	bool			bMirror;
 
-	iWidth = gasLineKinds[LK_Motorway].iWidth - 2 * (LINE_LANE_WIDTH + SLIP_WIDTH);
+	iWidth = GetDeckWidth(LK_Motorway);
 	if ((iAcross < 0) || (iAcross >= iWidth))
 	{
 		return;
@@ -435,7 +435,7 @@ void CLineBuilder::BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 	switch (iFold)
 	{
 	case 0:
-		sBeside = GetCell(LINE_LANE_WIDTH + SLIP_WIDTH + (bMirror ? iWidth : -1), iAlong);
+		sBeside = GetCell(gasLineKinds[LK_Motorway].iMargin + (bMirror ? iWidth : -1), iAlong);
 		if (IsSlipTop(sBeside))
 		{
 			Mirror(0, 0, ROAD_SURFACE_Z, 1, PATTERN_SIZE / 2, ROAD_SURFACE_Z + 1, FK_PaintedRoadLine, bMirror);
@@ -492,7 +492,7 @@ bool CLineBuilder::IsSlipTop(SInt32Vec2 sCell)
 	SLayoutLot*	psLot;
 
 	psLot = mpcLayout->GetLotAt(sCell.x, sCell.y);
-	return (psLot != NULL) && (psLot->eUse == LU_Slip) && (mpcGrid->GetGroundHeight(sCell.x, sCell.y) == GROUND_LOWEST + gasLineKinds[LK_Motorway].iHeight);
+	return (psLot != NULL) && (psLot->eUse == LU_Slip) && (mpcGrid->GetGroundHeight(sCell.x, sCell.y) == GetLineHeight(LK_Motorway));
 }
 
 

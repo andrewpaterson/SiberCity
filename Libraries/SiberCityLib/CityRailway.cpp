@@ -307,7 +307,7 @@ bool CCityRailway::GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8
 	iAlong = (GetWay(psTrain) == 0) ? iAlong : miLength - iAlong;
 	psPlace->x = mpsLine->bAlongX ? iAlong : iMiddle + sStep.y * TRAFFIC_CELL;
 	psPlace->y = mpsLine->bAlongX ? iMiddle - sStep.x * TRAFFIC_CELL : iAlong;
-	psPlace->z = (GROUND_LOWEST + gasLineKinds[LK_Railway].iHeight + TRAIN_RAIL_Z) * WALK_UNITS;
+	psPlace->z = (GetLineHeight(LK_Railway) + TRAIN_RAIL_Z) * WALK_UNITS;
 	switch (iPart % TRAIN_CAR)
 	{
 	case 0:				*puiKind = (iPart == 0) ? VK_TrainFront : VK_TrainStart;				break;

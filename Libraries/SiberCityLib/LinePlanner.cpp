@@ -21,7 +21,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "LinePlanner.h"
 
 
-#define QUAY_WIDTH			3
 #define ARCH_LENGTH			8		//About this, and a bay under the motorway.
 #define BAY_LENGTH			20
 #define FOOTBRIDGE_WIDTH	2

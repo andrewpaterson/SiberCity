@@ -452,7 +452,7 @@ void CLineFittings::FitStation(SLayoutStation* psStation)
 
 	bAlongX = mpcLayout->GetLines()->Get(psStation->uiLine)->bAlongX;
 	iLength = GetLength(&psStation->cRect, bAlongX);
-	iHeight = GROUND_LOWEST + gasLineKinds[LK_Railway].iHeight + PLATFORM_Z;
+	iHeight = GetLineHeight(LK_Railway) + PLATFORM_Z;
 	iThings = NUM_ROWS(auiThings);
 	for (i = 0; i < 2; i++)
 	{
@@ -484,9 +484,9 @@ bool CLineFittings::PutOnLine(SLayoutLine* psLine, int32 iAcross, int32 iAlong, 
 {
 	SInt32Vec2	sCell;
 
-	iAcross += LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0);
+	iAcross += gasLineKinds[psLine->eKind].iMargin;
 	sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iAcross);
-	return mcPlacer.PutThing(sCell.x, sCell.y, GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight + iUp, uiProp, uiTurn);
+	return mcPlacer.PutThing(sCell.x, sCell.y, GetLineHeight(psLine->eKind) + iUp, uiProp, uiTurn);
 }
 
 
@@ -511,7 +511,7 @@ void CLineFittings::FitRailway(SLayoutLine* psLine)
 		return;
 	}
 	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
-	iWidth = gasLineKinds[LK_Railway].iWidth - 2 * LINE_LANE_WIDTH;
+	iWidth = GetDeckWidth(LK_Railway);
 	for (iAlong = SIGNAL_EVERY / 2; iAlong < iLength; iAlong += SIGNAL_EVERY)
 	{
 		bStation = false;
@@ -547,7 +547,7 @@ void CLineFittings::FitMotorway(SLayoutLine* psLine)
 		return;
 	}
 	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
-	iWidth = gasLineKinds[LK_Motorway].iWidth - 2 * (LINE_LANE_WIDTH + SLIP_WIDTH);
+	iWidth = GetDeckWidth(LK_Motorway);
 	for (iAlong = GANTRY_EVERY / 2; iAlong < iLength; iAlong += GANTRY_EVERY)
 	{
 		PutGantry(psLine, iAlong);
@@ -571,7 +571,7 @@ void CLineFittings::PutGantry(SLayoutLine* psLine, int32 iAlong)
 	int32	iMiddle;
 	uint8	uiTurn;
 
-	iWidth = gasLineKinds[LK_Motorway].iWidth - 2 * (LINE_LANE_WIDTH + SLIP_WIDTH);
+	iWidth = GetDeckWidth(LK_Motorway);
 	uiTurn = psLine->bAlongX ? (uint8)CS_East : (uint8)CS_North;
 	if (!PutOnLine(psLine, 0, iAlong, GANTRY_FOOT, PR_GantryLeg, uiTurn))
 	{
@@ -594,9 +594,8 @@ void CLineFittings::LightCrossings(SLayoutLine* psLine)
 {
 	SInt32Vec2	sCell;
 	int32		iLength;
-	int32		iWidth;
 	int32		iAlong;
-	int32		iFirst;
+	int32		iPast;
 	uint16		uiProp;
 
 	if (psLine->eKind == LK_Canal)
@@ -604,16 +603,15 @@ void CLineFittings::LightCrossings(SLayoutLine* psLine)
 		return;
 	}
 	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
-	iFirst = LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0);
-	iWidth = gasLineKinds[psLine->eKind].iWidth - 2 * iFirst;
+	iPast = gasLineKinds[psLine->eKind].iWidth - gasLineKinds[psLine->eKind].iMargin;
 	for (iAlong = 0; iAlong < iLength; iAlong++)
 	{
-		sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iFirst + iWidth);
+		sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iPast);
 		if ((mpcLayout->GetGround(sCell.x, sCell.y) == CG_Arterial) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Street) || (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement))
 		{
 			//One colour to a road.
 			uiProp = (uint16)(PR_NeonBowlPink + NE_Tube * NEON_COLOURS + GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, (int32)psLine->eKind, CH_CrossingTube) % NEON_COLOURS);
-			mcPlacer.PutThing(sCell.x, sCell.y, GROUND_LOWEST + gasLineKinds[psLine->eKind].iHeight - CROSSING_TUBE_UP, uiProp, (uint8)GetSideOver(psLine->bAlongX, false));
+			mcPlacer.PutThing(sCell.x, sCell.y, GetLineHeight(psLine->eKind) - CROSSING_TUBE_UP, uiProp, (uint8)GetSideOver(psLine->bAlongX, false));
 		}
 	}
 }

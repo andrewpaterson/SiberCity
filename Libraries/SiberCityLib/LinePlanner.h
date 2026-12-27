@@ -27,8 +27,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DOCK_BLOCK_LEAST	44		//The least depth of the block behind.
 #define SLIP_LENGTH			54		//A slip road's: level at both ends, and as steep between as a road may be.
 #define SLIP_FOOT			2
-#define SLIP_WIDTH			2
-#define LINE_LANE_WIDTH		2		//Of the lanes along the railway and the motorway.
 #define STATIONS_MOST		4
 #define PLATFORM_LENGTH		26		//Three cars and a little.
 #define STATION_STAIRS		4		//How long the stairs are at each end of a platform.

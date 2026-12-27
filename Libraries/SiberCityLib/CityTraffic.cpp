@@ -2225,7 +2225,7 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 	psVehicle->uiHeading = GetNearestHeading(sHeading.x, sHeading.y);
 	x = Greater(0, Lesser(sPlace.x, mpcCity->mcLayout.GetWidth() * TRAFFIC_CELL - 1));
 	y = Greater(0, Lesser(sPlace.y, mpcCity->mcLayout.GetDepth() * TRAFFIC_CELL - 1));
-	psVehicle->sPlace.Init(sPlace.x, sPlace.y, (psLane->uiRoad == TR_Motorway) ? (GROUND_LOWEST + gasLineKinds[LK_Motorway].iHeight + 1) * WALK_UNITS : mpcPaths->GetSurface(x / WALK_UNITS, y / WALK_UNITS));
+	psVehicle->sPlace.Init(sPlace.x, sPlace.y, (psLane->uiRoad == TR_Motorway) ? (GetLineHeight(LK_Motorway) + 1) * WALK_UNITS : mpcPaths->GetSurface(x / WALK_UNITS, y / WALK_UNITS));
 	if (psVehicle->iAside != 0)
 	{
 		sStep = GetSideStep((ECitySide)psLane->uiSide);

@@ -172,7 +172,6 @@ ELineKind GetMapLine(CCityLayout* pcLayout, int32 x, int32 y)
 	SLayoutLot*		psLot;
 	ELineKind		eLine;
 	int32			iAcross;
-	int32			iSide;
 	size			ui;
 
 	psLot = pcLayout->GetLotAt(x, y);
@@ -184,9 +183,8 @@ ELineKind GetMapLine(CCityLayout* pcLayout, int32 x, int32 y)
 		{
 			continue;
 		}
-		iAcross = GetAcross(&psLine->cRect, psLine->bAlongX, x, y);
-		iSide = LINE_LANE_WIDTH + ((psLine->eKind == LK_Motorway) ? SLIP_WIDTH : 0);
-		if ((iAcross >= iSide) && (iAcross < gasLineKinds[psLine->eKind].iWidth - iSide))
+		iAcross = GetAcross(&psLine->cRect, psLine->bAlongX, x, y) - gasLineKinds[psLine->eKind].iMargin;
+		if ((iAcross >= 0) && (iAcross < GetDeckWidth(psLine->eKind)))
 		{
 			eLine = psLine->eKind;
 		}

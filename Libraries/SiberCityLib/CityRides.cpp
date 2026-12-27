@@ -275,7 +275,7 @@ SInt32Vec3 CCityRides::GetPlatformPlace(SRideStop* psStop, int32 iAcross, int32 
 	sPlace.y = (bAlongX && bFar) ? psStation->cRect.GetBottom() * PATTERN_SIZE - 1 - y : psStation->cRect.GetTop() * PATTERN_SIZE + y;
 	sPlace.x = sPlace.x * WALK_UNITS + WALK_UNITS / 2;
 	sPlace.y = sPlace.y * WALK_UNITS + WALK_UNITS / 2;
-	sPlace.z = (GROUND_LOWEST + gasLineKinds[LK_Railway].iHeight + PLATFORM_Z) * WALK_UNITS;
+	sPlace.z = (GetLineHeight(LK_Railway) + PLATFORM_Z) * WALK_UNITS;
 	return sPlace;
 }
 

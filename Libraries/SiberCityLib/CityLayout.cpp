@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/StdRandom.h"
 #include "TableRows.h"
 #include "CityLayout.h"
+#include "FinePattern.h"
 
 
 #define LAYOUT_STOREY_HIDES		24	//Tenths of the game cells diagonally behind a storey that it hides: 96 pixels, at 40 to a cell.
@@ -37,10 +38,10 @@ const SRoadKind	gasRoadKinds[] =
 
 const SLineKind	gasLineKinds[] =
 {
-	{"none",		0,	0},
-	{"canal",		14,	-16},
-	{"railway",		8,	24},
-	{"motorway",	16,	48},
+	{"none",		0,	0,								0},
+	{"canal",		14,	QUAY_WIDTH,						-16},
+	{"railway",		8,	LINE_LANE_WIDTH,				24},
+	{"motorway",	16,	LINE_LANE_WIDTH + SLIP_WIDTH,	48},
 };
 static_assert(NUM_ROWS(gasLineKinds) == LK_Max, "A row for each kind of line.");
 
@@ -98,6 +99,28 @@ int32 Greater(int32 i1, int32 i2) { return (i1 > i2) ? i1 : i2; }
 bool IsLineUse(ELotUse eUse)
 {
 	return eUse >= LU_Canal;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How wide a line itself is, between what's along it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetDeckWidth(ELineKind eKind)
+{
+	return gasLineKinds[eKind].iWidth - 2 * gasLineKinds[eKind].iMargin;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The height of what runs on it, or of its water, in fine cells.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetLineHeight(ELineKind eKind)
+{
+	return GROUND_LOWEST + gasLineKinds[eKind].iHeight;
 }
 
 

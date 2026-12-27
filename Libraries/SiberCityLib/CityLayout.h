@@ -79,10 +79,17 @@ enum ELineKind
 };
 
 
+#define LINE_LANE_WIDTH		2					//Of the lanes along the railway and the motorway.
+#define SLIP_WIDTH			2
+#define QUAY_WIDTH			3
+#define GROUND_LOWEST		(2 * PATTERN_SIZE)	//In fine cells.  The canal's water is as far under the lowest ground as this.
+
+
 struct SLineKind
 {
 	const char*		szName;
 	int32			iWidth;		//The strip of ground it has, in game cells: with its quays, or the lanes along it.
+	int32			iMargin;	//How much of that is at each side of what it is itself, its deck or its water.
 	int32			iHeight;	//Its water's, or that of what runs on it, in fine cells over the city's lowest ground, which all of its strip is at.
 };
 
@@ -234,6 +241,8 @@ int32		Lesser(int32 i1, int32 i2);
 int32		Greater(int32 i1, int32 i2);
 bool		IsCarriageway(ECityGround eGround);
 bool		IsLineUse(ELotUse eUse);
+int32		GetDeckWidth(ELineKind eKind);
+int32		GetLineHeight(ELineKind eKind);
 int32		GetRandomCut(class CRandom* pcRandom, int32 iLength, int32 iPieces, int32 iGap, int32 iMinimum, int32 iMaximum);
 
 
