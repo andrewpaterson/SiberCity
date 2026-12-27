@@ -115,7 +115,7 @@ uint8 GetGroundLevel(const SCityColumn* psColumn)
 //////////////////////////////////////////////////////////////////////////
 uint8 GetCornerHeight(const SCityColumn* psColumn, uint8 uiCorner)
 {
-	return psColumn->uiBase + GetGroundLevel(psColumn) * 8 + ((psColumn->uiSlope >> uiCorner) & 1);
+	return psColumn->uiBase + GetGroundLevel(psColumn) * PATTERN_SIZE + ((psColumn->uiSlope >> uiCorner) & 1);
 }
 
 
@@ -187,7 +187,8 @@ uint8 GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z)
 {
 	uint8	uiPair;
 
-	uiPair = psBlock->auiClasses[((uint16)z << 5) | (y << 2) | (x >> 1)];
+	//Two to a byte.
+	uiPair = psBlock->auiClasses[((((uint16)z << PATTERN_SHIFT) | y) << (PATTERN_SHIFT - 1)) | (x >> 1)];
 	return ((x & 1) != 0) ? (uiPair >> 4) : (uiPair & 15);
 }
 

@@ -25,9 +25,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFile.h"
 
 
-static_assert(PROP_LEVELS == PROP_CLASS_BLOCKS, "A prop has a block of classes in the file for each of its levels.");
-
-
 #define CITY_SECTIONS_MOST	40		//More than any version has, and as many as go in a sector with the header.
 #define CITY_ITEMS_ALIGNED	4		//Bytes.  Every section starts at a multiple of this at least.
 
@@ -414,7 +411,7 @@ void AddPropKinds(SCityFileParts* psParts, CPictureStore* pcStore, CPropTable* p
 		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 		{
 			psKind->auiHomes[uiTurn] = (uint8)(psShape->asHomes[uiTurn].x | (psShape->asHomes[uiTurn].y << PROP_PLACE_Y_SHIFT));
-			psKind->auiSizes[uiTurn] = (uint8)(psShape->asSizes[uiTurn].x | (psShape->asSizes[uiTurn].y << 4));
+			psKind->auiSizes[uiTurn] = (uint8)(psShape->asSizes[uiTurn].x | (psShape->asSizes[uiTurn].y << PROP_SIZE_DEEP_SHIFT));
 			psKind->auiPictures[uiTurn] = (uint16)pcStore->GetPropPictures()->Find((uint16)ui, uiTurn);
 		}
 	}

@@ -230,7 +230,7 @@ void TestCityFileProps(CCityMaker* pcMaker, CPictureStore* pcStore, CCityFile* p
 		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 		{
 			uiWrong += (((psKind[ui].auiHomes[uiTurn] & PROP_PLACE_MASK) != psShape->asHomes[uiTurn].x) || ((psKind[ui].auiHomes[uiTurn] >> PROP_PLACE_Y_SHIFT) != psShape->asHomes[uiTurn].y)) ? 1 : 0;
-			uiWrong += (((psKind[ui].auiSizes[uiTurn] & 15) != psShape->asSizes[uiTurn].x) || ((psKind[ui].auiSizes[uiTurn] >> 4) != psShape->asSizes[uiTurn].y)) ? 1 : 0;
+			uiWrong += (((psKind[ui].auiSizes[uiTurn] & 15) != psShape->asSizes[uiTurn].x) || ((psKind[ui].auiSizes[uiTurn] >> PROP_SIZE_DEEP_SHIFT) != psShape->asSizes[uiTurn].y)) ? 1 : 0;
 
 			psPicture = (const SCityPropPicture*)pcFile->GetItems(CITY_SECTION_PROP_PICTURES) + psKind[ui].auiPictures[uiTurn];
 			psColours = pcStore->GetPropPictures()->Get(pcStore->GetPropPictures()->Find((uint16)ui, uiTurn));

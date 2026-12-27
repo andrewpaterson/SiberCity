@@ -25,7 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 
 
-#define PROP_LEVELS		3		//As high as a lamp post.
+#define PROP_LEVELS		PROP_CLASS_BLOCKS
 #define PROP_FOOT		2		//The height of the ground's top, or a floor's or a roof's, in fine cells: what a prop stands on.
 #define PROP_SIGNS		16		//Shops' signs: all one shape, each with its own picture.
 #define PROP_BLADE_SIGNS	4

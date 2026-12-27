@@ -29,6 +29,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //is used as it is.  Nothing here allocates, and nothing here is one machine's alone.
 
 
+#define PATTERN_SHIFT		3
+#define PATTERN_SIZE		8		//Fine cells a side.
+
+
 #define REGION_SHIFT		4
 #define REGION_SIZE			16		//Game cells a side.
 #define REGION_COLUMNS		256
@@ -101,6 +105,19 @@ enum ELotUse
 	LU_Slip,		//A slip road, from a street up to the motorway.
 
 	LU_Max,
+};
+
+
+//What goes right across the city, over or under its streets.
+enum ELineKind
+{
+	LK_None,
+
+	LK_Canal,
+	LK_Railway,		//On a viaduct.
+	LK_Motorway,	//On piers, higher still.
+
+	LK_Max,
 };
 
 
@@ -425,7 +442,8 @@ struct SCityPictureEntry
 DATA_OF_FIXED_WIDTH(SCityPictureEntry, 12);
 
 
-#define PROP_CLASS_BLOCKS			3		//As many levels as the highest prop has.
+#define PROP_CLASS_BLOCKS			3		//As many levels as the highest prop has: a lamp post.
+#define PROP_SIZE_DEEP_SHIFT		4
 
 
 //What a prop is.  Its fine cells are given not turned, by the north side of a game cell with its lowest at the bottom, and
@@ -436,7 +454,7 @@ struct SCityPropKind
 	uint8		uiHeight;							//In fine cells.
 	uint8		uiPad;
 	uint8		auiHomes[4];						//By turn, where its corner is in the game cell its cells are given in, as uiPlace.
-	uint8		auiSizes[4];						//By turn, how many fine cells it's across and deep: x | y << 4.
+	uint8		auiSizes[4];						//By turn, how many fine cells it's across and deep: x | y << PROP_SIZE_DEEP_SHIFT.
 	uint16		auiPictures[4];						//By turn.
 };
 DATA_OF_FIXED_WIDTH(SCityPropKind, 24);

@@ -26,8 +26,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "FineKind.h"
 
 
-#define PATTERN_SHIFT		3
-#define PATTERN_SIZE		8		//Fine cells a side.
 #define PATTERN_CELLS		512
 #define PATTERN_TURNS		4
 #define PATTERN_AIR			0		//The pattern a table starts with, all air.

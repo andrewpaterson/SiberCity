@@ -65,19 +65,6 @@ struct SLayoutRoad
 };
 
 
-//What goes right across the city, over or under its streets.
-enum ELineKind
-{
-	LK_None,
-
-	LK_Canal,
-	LK_Railway,		//On a viaduct.
-	LK_Motorway,	//On piers, higher still.
-
-	LK_Max,
-};
-
-
 #define LINE_LANE_WIDTH		2					//Of the lanes along the railway and the motorway.
 #define SLIP_WIDTH			2
 #define QUAY_WIDTH			3
