@@ -27,18 +27,36 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StreetBuilder.h"
 
 
-#define STREET_LAMP_EVERY		14		//Game cells: 24.5 m.
-#define STREET_BIN_EVERY		28
-#define STREET_HYDRANT_EVERY	56
-#define STREET_TERMINAL_EVERY	56
-#define STREET_BENCH_EVERY		28
-#define STREET_METER_EVERY		7
 #define STREET_DRAIN_EVERY		16
 #define STREET_MANHOLE_EVERY	37
 #define STREET_RUBBISH_EVERY	11
 #define STREET_VENT_EVERY		29
 #define PARKING_EVERY			3	//A vehicle's two game cells and some room.
 #define SERVICE_CHANCE			65		//Of what's at the kerb outside a police station or a hospital being theirs.
+
+
+#define KP_Quiet	1		//Behind which pavements: the homes' and industry's,
+#define KP_Busy		2		//and the commerce's.
+#define KP_All		(KP_Quiet | KP_Busy)
+
+
+//What stands by a kerb, and where along it: the first that has a place there is what does.
+static const struct
+{
+	uint8	uiThing;	//EStreetThing.
+	uint8	uiWhere;	//KP_...
+	int32	iEvery;		//Game cells, of 1.75 m.
+	int32	iAt;		//How far into those.
+}
+gasKerbThings[] =
+{
+	{ST_Lamp,		KP_All,		14,	0},
+	{ST_Bin,		KP_All,		28,	5},
+	{ST_Hydrant,	KP_All,		56,	19},
+	{ST_Terminal,	KP_Busy,	56,	36},
+	{ST_Bench,		KP_Quiet,	28,	8},
+	{ST_Meter,		KP_Busy,	7,	3},
+};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -50,20 +68,20 @@ void MakeCarriageway(SStreetFeatures* psFeatures, SFinePattern* psGround)
 	ECitySide	eSide;
 	int32		iSide;
 
-	FillPattern(psGround, 0, 0, ROAD_SURFACE_Z, 8, 8, ROAD_SURFACE_Z + 1, FK_Asphalt);
+	FillPattern(psGround, 0, 0, ROAD_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, ROAD_SURFACE_Z + 1, FK_Asphalt);
 
 	eSide = (ECitySide)psFeatures->uiLineSide;
 	switch (psFeatures->uiLine)
 	{
 	case SL_Centre:
-		FillSide(psGround, eSide, 0, 8, 0, 1, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_YellowRoadLine);
+		FillSide(psGround, eSide, 0, PATTERN_SIZE, 0, 1, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_YellowRoadLine);
 		break;
 	case SL_Dashes:
 		FillSide(psGround, eSide, 0, 4, 0, 1, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_PaintedRoadLine);
 		break;
 	case SL_Crossing:
-		FillSide(psGround, eSide, 0, 8, 1, 3, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_CrossingStripe);
-		FillSide(psGround, eSide, 0, 8, 5, 7, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_CrossingStripe);
+		FillSide(psGround, eSide, 0, PATTERN_SIZE, 1, 3, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_CrossingStripe);
+		FillSide(psGround, eSide, 0, PATTERN_SIZE, 5, 7, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_CrossingStripe);
 		break;
 	}
 
@@ -71,7 +89,7 @@ void MakeCarriageway(SStreetFeatures* psFeatures, SFinePattern* psGround)
 	{
 		if ((psFeatures->uiKerbs & (1 << iSide)) != 0)
 		{
-			FillSide(psGround, (ECitySide)iSide, 0, 8, 0, 1, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_Gutter);
+			FillSide(psGround, (ECitySide)iSide, 0, PATTERN_SIZE, 0, 1, ROAD_SURFACE_Z, ROAD_SURFACE_Z + 1, FK_Gutter);
 		}
 	}
 
@@ -94,9 +112,9 @@ void MakeCarriageway(SStreetFeatures* psFeatures, SFinePattern* psGround)
 //////////////////////////////////////////////////////////////////////////
 void MakeAlley(SStreetFeatures* psFeatures, SFinePattern* psGround)
 {
-	FillPattern(psGround, 0, 0, 0, 8, 8, PAVEMENT_SURFACE_Z, FK_Asphalt);
-	FillPattern(psGround, 0, 0, PAVEMENT_SURFACE_Z, 8, 8, PAVEMENT_SURFACE_Z + 1, FK_Cobble);
-	FillSide(psGround, (ECitySide)psFeatures->uiLineSide, 0, 8, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_Gutter);
+	FillPattern(psGround, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z, FK_Asphalt);
+	FillPattern(psGround, 0, 0, PAVEMENT_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z + 1, FK_Cobble);
+	FillSide(psGround, (ECitySide)psFeatures->uiLineSide, 0, PATTERN_SIZE, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_Gutter);
 }
 
 
@@ -111,14 +129,14 @@ void MakePavement(SStreetFeatures* psFeatures, SFinePattern* psGround)
 	int32		iMask;
 	uint16		uiKerb;
 
-	FillPattern(psGround, 0, 0, 0, 8, 8, PAVEMENT_SURFACE_Z, FK_Concrete);
-	FillPattern(psGround, 0, 0, PAVEMENT_SURFACE_Z, 8, 8, PAVEMENT_SURFACE_Z + 1, FK_PavingSlab);
+	FillPattern(psGround, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z, FK_Concrete);
+	FillPattern(psGround, 0, 0, PAVEMENT_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z + 1, FK_PavingSlab);
 
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		if ((psFeatures->uiCrossings & (1 << iSide)) != 0)
 		{
-			FillSide(psGround, (ECitySide)iSide, 0, 8, 1, 3, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_TactilePaving);
+			FillSide(psGround, (ECitySide)iSide, 0, PATTERN_SIZE, 1, 3, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, FK_TactilePaving);
 		}
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
@@ -128,7 +146,7 @@ void MakePavement(SStreetFeatures* psFeatures, SFinePattern* psGround)
 		if ((psFeatures->uiKerbs & iMask) != 0)
 		{
 			uiKerb = ((psFeatures->uiDropped & iMask) != 0) ? FK_DroppedKerb : FK_ConcreteKerb;
-			FillSide(psGround, eSide, 0, 8, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, uiKerb);
+			FillSide(psGround, eSide, 0, PATTERN_SIZE, 0, 1, PAVEMENT_SURFACE_Z, PAVEMENT_SURFACE_Z + 1, uiKerb);
 		}
 		if ((psFeatures->uiCorners & iMask) != 0)
 		{
@@ -159,7 +177,7 @@ void MakeStreetPattern(SStreetFeatures* psFeatures, SFinePattern* psPattern)
 		MakePavement(psFeatures, psPattern);
 		break;
 	default:
-		FillPattern(psPattern, 0, 0, 0, 8, 8, PAVEMENT_SURFACE_Z + 1, FK_Earth);
+		FillPattern(psPattern, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, PAVEMENT_SURFACE_Z + 1, FK_Earth);
 		break;
 	}
 }
@@ -321,6 +339,11 @@ bool CStreetBuilder::IsParking(int32 x, int32 y, ECitySide eKerb)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// What's left outside the lot behind the pavement, if that has vehicles of its own: VK_Max if it doesn't.
+//
+//////////////////////////////////////////////////////////////////////////
 uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 {
 	SLayoutLot*	psLot;
@@ -339,7 +362,7 @@ uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 		if (psLot != NULL)
 		{
 			uiKind = GetServiceVehicle(psLot->eUse);
-			return ((uiKind == VK_Police) || (uiKind == VK_Ambulance)) && (GetChance(x, y, CH_ParkedService) < SERVICE_CHANCE) ? uiKind : (uint8)VK_Max;
+			return (((uiKind == VK_Police) || (uiKind == VK_Ambulance)) && (GetChance(x, y, CH_ParkedService) < SERVICE_CHANCE)) ? uiKind : (uint8)VK_Max;
 		}
 	}
 	return VK_Max;
@@ -661,41 +684,23 @@ ECityDistrict CStreetBuilder::GetDistrictBehind(int32 x, int32 y, ECitySide eKer
 void CStreetBuilder::PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFeatures* psDest)
 {
 	ECityDistrict	eDistrict;
+	uint8			uiWhere;
 	int32			iAlong;
-	bool			bBusy;
+	size			ui;
 
 	iAlong = (!IsAlongX(eKerb) ? x : y) + eKerb * 5;
 	eDistrict = GetDistrictBehind(x, y, eKerb);
-	bBusy = (eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce);
+	uiWhere = ((eDistrict == CD_DenseCommerce) || (eDistrict == CD_LightCommerce)) ? KP_Busy : KP_Quiet;
 
-	psDest->uiThingSide = (uint8)eKerb;
-	if (iAlong % STREET_LAMP_EVERY == 0)
+	psDest->uiThingSide = 0;
+	for (ui = 0; ui < NUM_ROWS(gasKerbThings); ui++)
 	{
-		psDest->uiThing = ST_Lamp;
-	}
-	else if (iAlong % STREET_BIN_EVERY == 5)
-	{
-		psDest->uiThing = ST_Bin;
-	}
-	else if (iAlong % STREET_HYDRANT_EVERY == 19)
-	{
-		psDest->uiThing = ST_Hydrant;
-	}
-	else if (bBusy && (iAlong % STREET_TERMINAL_EVERY == 36))
-	{
-		psDest->uiThing = ST_Terminal;
-	}
-	else if (!bBusy && (iAlong % STREET_BENCH_EVERY == 8))
-	{
-		psDest->uiThing = ST_Bench;
-	}
-	else if (bBusy && (iAlong % STREET_METER_EVERY == 3))
-	{
-		psDest->uiThing = ST_Meter;
-	}
-	else
-	{
-		psDest->uiThingSide = 0;
+		if (((gasKerbThings[ui].uiWhere & uiWhere) != 0) && (iAlong % gasKerbThings[ui].iEvery == gasKerbThings[ui].iAt))
+		{
+			psDest->uiThing = gasKerbThings[ui].uiThing;
+			psDest->uiThingSide = (uint8)eKerb;
+			return;
+		}
 	}
 }
 
