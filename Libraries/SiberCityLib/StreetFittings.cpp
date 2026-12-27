@@ -308,7 +308,6 @@ bool CStreetFittings::CanStopAt(SInt32Vec2 sCell, ECitySide eSide)
 //////////////////////////////////////////////////////////////////////////
 bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
 {
-	SStreetFitting	sShelter = {PR_BusShelter, FB_Either, {1, 1, 1, 1, 1, 1}};
 	SInt32Vec2		sStep;
 	SInt32Vec2		sLeft;
 	SInt32Vec2		sPlace;
@@ -316,9 +315,10 @@ bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
 	int32			iInland;
 	int32			iPass;
 	int32			iBack;
+	uint16			uiProp;
 	bool			bWall;
 
-	sShelter.uiProp = GetPropDesign(PR_BusShelter, GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, 0, CH_ShelterDesign));
+	uiProp = GetPropDesign(PR_BusShelter, GetChance(mpcLayout->GetCell(sCell.x, sCell.y)->uiRoad, 0, CH_ShelterDesign));
 	eKerb = GetSideAfter(eSide);
 	sStep = GetSideStep(eSide);
 	sLeft = GetSideStep(GetOppositeSide(eKerb));
@@ -329,7 +329,7 @@ bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
 		bWall = (iPass == 0) != IsFaceSeen(eKerb);
 		iBack = ((sStep.x > 0) || (sStep.y > 0)) ? 2 : 1;
 		sPlace.Init(sCell.x - iBack * sStep.x + (bWall ? iInland * sLeft.x : 0), sCell.y - iBack * sStep.y + (bWall ? iInland * sLeft.y : 0));
-		if (PutOnPavement(sPlace.x, sPlace.y, bWall ? GetOppositeSide(eKerb) : eKerb, &sShelter))
+		if (PutOnPavement(sPlace.x, sPlace.y, bWall ? GetOppositeSide(eKerb) : eKerb, uiProp))
 		{
 			return true;
 		}
@@ -347,13 +347,13 @@ bool CStreetFittings::PutShelter(SInt32Vec2 sCell, ECitySide eSide)
 void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 {
 	const SStreetFitting*	psFitting;
-	SStreetFitting			sFitting;
 	SStreetFeatures			sFeatures;
 	SInt32Vec2				sStep;
 	ECityDistrict			eDistrict;
 	ECitySide				eKerb;
 	int32					iAlong;
 	int32					iInland;
+	uint16					uiProp;
 	bool					bWall;
 	int32					i;
 
@@ -384,10 +384,9 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 		{
 			return;
 		}
-		sFitting = *psFitting;
-		sFitting.uiProp = GetPropDesign(GetStreetTree(sFitting.uiProp, pcOpen->GetHealth(x, y)), GetChance(x, y, CH_PavementDesign));
-		bWall = (sFitting.eBack == FB_Wall) || ((sFitting.eBack == FB_Either) && !IsFaceSeen(eKerb));
-		if (bWall ? PutOnPavement(x + iInland * sStep.x, y + iInland * sStep.y, GetOppositeSide(eKerb), &sFitting) : PutOnPavement(x, y, eKerb, &sFitting))
+		uiProp = GetPropDesign(GetStreetTree(psFitting->uiProp, pcOpen->GetHealth(x, y)), GetChance(x, y, CH_PavementDesign));
+		bWall = (psFitting->eBack == FB_Wall) || ((psFitting->eBack == FB_Either) && !IsFaceSeen(eKerb));
+		if (bWall ? PutOnPavement(x + iInland * sStep.x, y + iInland * sStep.y, GetOppositeSide(eKerb), uiProp) : PutOnPavement(x, y, eKerb, uiProp))
 		{
 			return;
 		}
@@ -401,36 +400,40 @@ void CStreetFittings::FitPavement(int32 x, int32 y, COpenGround* pcOpen)
 // long.  False if there's no room, or none is left to walk by.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, const SStreetFitting* psFitting)
+bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 uiProp)
 {
 	SStreetFeatures	sFeatures;
 	SInt32Vec2		sSize;
 	SInt32Vec2		sBack;
 	SInt32Vec2		sDeep;
 	int32			iDeep;
-	int32			i;
+	int32			iX;
+	int32			iY;
 
-	sSize = GetThingSize(psFitting->uiProp, (uint8)eBack);
+	sSize = GetThingSize(uiProp, (uint8)eBack);
 	sBack = GetSideStep(eBack);
-	sDeep = mpcGrid->GetPropTable()->Get(psFitting->uiProp)->asSizes[eBack];
+	sDeep = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[eBack];
 	iDeep = (sBack.x != 0) ? sDeep.x : sDeep.y;
-	for (i = 0; i < sSize.x * sSize.y; i++)
+	for (iY = y; iY < y + sSize.y; iY++)
 	{
-		mpcStreets->GetFeatures(x + i % sSize.x, y + i / sSize.x, &sFeatures);
-		if (!IsFree(x + i % sSize.x, y + i / sSize.x) || (sFeatures.uiGround != CG_Pavement) || (sFeatures.uiDropped != 0) || (sFeatures.uiCorners != 0) || (mpcGrid->GetGroundHeight(x + i % sSize.x, y + i / sSize.x) != mpcGrid->GetGroundHeight(x, y)))
+		for (iX = x; iX < x + sSize.x; iX++)
 		{
-			return false;
-		}
-		if ((mpcLayout->GetGround(x + i % sSize.x + sBack.x, y + i / sSize.x + sBack.y) == CG_Lot) && !IsPlainWall(x + i % sSize.x + sBack.x, y + i / sSize.x + sBack.y, GetOppositeSide(eBack)))
-		{
-			return false;
-		}
-		if ((iDeep > PATTERN_SIZE - PASSING_ROOM) && (!IsFree(x + i % sSize.x - sBack.x, y + i / sSize.x - sBack.y) || (mpcLayout->GetGround(x + i % sSize.x - sBack.x, y + i / sSize.x - sBack.y) != CG_Pavement)))
-		{
-			return false;
+			mpcStreets->GetFeatures(iX, iY, &sFeatures);
+			if (!IsFree(iX, iY) || (sFeatures.uiGround != CG_Pavement) || (sFeatures.uiDropped != 0) || (sFeatures.uiCorners != 0) || (mpcGrid->GetGroundHeight(iX, iY) != mpcGrid->GetGroundHeight(x, y)))
+			{
+				return false;
+			}
+			if ((mpcLayout->GetGround(iX + sBack.x, iY + sBack.y) == CG_Lot) && !IsPlainWall(iX + sBack.x, iY + sBack.y, GetOppositeSide(eBack)))
+			{
+				return false;
+			}
+			if ((iDeep > PATTERN_SIZE - PASSING_ROOM) && (!IsFree(iX - sBack.x, iY - sBack.y) || (mpcLayout->GetGround(iX - sBack.x, iY - sBack.y) != CG_Pavement)))
+			{
+				return false;
+			}
 		}
 	}
-	return mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, psFitting->uiProp, (uint8)eBack);
+	return mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, uiProp, (uint8)eBack);
 }
 
 
