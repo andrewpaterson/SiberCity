@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PERSON_HEIGHT	8		//Fine cells.
 #define FOOT_FAR_NONE	0xffff
 #define FOOT_MEASURES	64		//Places that how far it is from is kept for.
+#define FOOT_WITHINS	8192	//Answers to whether somewhere's near enough that are kept.
 
 
 //How far it is on foot from one game cell to every other.
@@ -37,6 +38,16 @@ struct SFootMeasure
 	CArrayTemplate<uint16>	auiFar;		//Game cells, FOOT_FAR_NONE where there's no way.
 	SInt32Vec2				sFrom;
 	uint32					uiUsed;		//When it last was, 0 if nothing's been measured.
+};
+
+
+//Whether the way from one game cell to another is short enough.
+struct SFootWithin
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+	int32		iCells;		//The most it may be, or -1 if nothing's kept here.
+	bool		bWithin;
 };
 
 
@@ -59,6 +70,7 @@ protected:
 	CArrayTemplate<SFootMeasure>	masMeasures;	//FOOT_MEASURES of them, the last that were asked for.
 	SFootMeasure*				mpsMeasured;	//The one that GetMeasured is of.
 	uint32						muiMeasured;	//How many times any was asked for.
+	CArrayTemplate<SFootWithin>	masWithin;		//FOOT_WITHINS of them, each where its hash puts it, over whichever was there.
 	CArrayTemplate<uint64>		mauiStand;		//A bit for each fine cell of a game cell that there's room for someone in,
 	CArrayTemplate<uint64>		mauiKnown;		//and one for each that's been looked at.
 	CArrayTemplate<int32>		maiHigh;		//Each game cell's surface, SURFACE_VARIES if it isn't the same all over, or SURFACE_UNKNOWN until it matters.
@@ -104,6 +116,7 @@ protected:
 	bool		HasSpot(int32 x, int32 y);
 	void		FindSteps(void);
 	void		ForgetMeasures(void);
+	void		ForgetWithin(void);
 	SFootMeasure*	FindMeasure(SInt32Vec2 sFrom);
 	SFootMeasure*	TakeMeasure(SInt32Vec2 sFrom);
 	void		MeasureTogether(CArrayTemplate<SFootMeasure*>* papsMeasures);

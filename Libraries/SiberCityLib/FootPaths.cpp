@@ -60,6 +60,7 @@ void CFootPaths::Init(void)
 	mauiWalkable.Init();
 	mauiSteps.Init();
 	mauiSearch.Init();
+	masWithin.Init();
 	mauiFrom.Init();
 	for (i = 0; i < WAY_COSTS; i++)
 	{
@@ -101,6 +102,7 @@ void CFootPaths::Kill(void)
 		aauiFound[i].Kill();
 	}
 	mauiFrom.Kill();
+	masWithin.Kill();
 	mauiSearch.Kill();
 	mauiSteps.Kill();
 	mauiWalkable.Kill();
@@ -135,6 +137,7 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid)
 	mauiSearch.AddNum(uiCells);
 	mauiSearch.Zero();
 	mauiFrom.AddNum(uiCells);
+	masWithin.AddNum(FOOT_WITHINS);
 	masMeasures.AddNum(FOOT_MEASURES);
 	for (ui = 0; ui < FOOT_MEASURES; ui++)
 	{
@@ -201,6 +204,7 @@ void CFootPaths::FindSteps(void)
 			*mauiSteps.Get(GetIndex(x, y)) = uiSteps;
 		}
 	}
+	ForgetWithin();
 }
 
 
@@ -829,9 +833,45 @@ uint16 CFootPaths::GetMeasured(SInt32Vec2 sTo)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether the way there on foot is no longer than that: what's beside them can be a long way round, with a railway or a canal between.
+// People ask it of the same places every minute that they're hungry, and it's always the same.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFootPaths::IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells) { return (GetCellsApart(sFrom, sTo) <= iCells) && SearchWay(sFrom, sTo, 0, iCells); }
+bool CFootPaths::IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells)
+{
+	SFootWithin*	psWithin;
+	uint32			uiHash;
+
+	if (GetCellsApart(sFrom, sTo) > iCells)
+	{
+		return false;
+	}
+	uiHash = HashMix32((uint32)(sFrom.y * msSize.x + sFrom.x) + HashMix32((uint32)(sTo.y * msSize.x + sTo.x) + HashMix32((uint32)iCells)));
+	psWithin = masWithin.Get(uiHash % FOOT_WITHINS);
+	if ((psWithin->iCells != iCells) || (psWithin->sFrom.x != sFrom.x) || (psWithin->sFrom.y != sFrom.y) || (psWithin->sTo.x != sTo.x) || (psWithin->sTo.y != sTo.y))
+	{
+		psWithin->sFrom = sFrom;
+		psWithin->sTo = sTo;
+		psWithin->iCells = iCells;
+		psWithin->bWithin = SearchWay(sFrom, sTo, 0, iCells);
+	}
+	return psWithin->bWithin;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::ForgetWithin(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < masWithin.NumElements(); ui++)
+	{
+		masWithin.Get(ui)->iCells = -1;
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -113,6 +113,20 @@ static int32 CountWalkable(CFootPaths* pcPaths)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's said to be a way from a game cell to where it is itself only if it can be walked on.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsWithinItself(CFootPaths* pcPaths, int32 iCell)
+{
+	SInt32Vec2	sCell;
+
+	sCell.Init(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH);
+	return pcPaths->IsWithin(sCell, sCell, 0) == pcPaths->IsWalkable(sCell.x, sCell.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What can't be walked to from the rest is dropped, and nothing else is: a
 // second look finds no more.
 //
@@ -124,6 +138,7 @@ static void TestPathsJoined(void)
 	size		uiDropped;
 	int32		iBefore;
 	int32		iAfter;
+	int32		iWrong;
 	int32		i;
 
 	cMaker.Init();
@@ -131,8 +146,18 @@ static void TestPathsJoined(void)
 	cPaths.Init();
 	cPaths.Make(&cMaker.mcLayout, &cMaker.mcGrid);
 	iBefore = CountWalkable(&cPaths);
+	iWrong = 0;
+	for (i = 0; i < TEST_CITY_WIDTH * TEST_CITY_DEPTH; i++)
+	{
+		iWrong += IsWithinItself(&cPaths, i) ? 0 : 1;
+	}
 	uiDropped = cPaths.DropCutOff();
 	iAfter = CountWalkable(&cPaths);
+	for (i = 0; i < TEST_CITY_WIDTH * TEST_CITY_DEPTH; i++)
+	{
+		iWrong += IsWithinItself(&cPaths, i) ? 0 : 1;	//What was kept from before it is forgotten.
+	}
+	AssertInt(0, iWrong);
 	AssertTrue(uiDropped > 0);
 	AssertSize((size)(iBefore - iAfter), uiDropped);
 	AssertTrue(iAfter > iBefore * 8 / 10);
@@ -193,6 +218,9 @@ void TestFootPathsWays(void)
 		{
 			sTo.Init(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH);
 			iSteps = *aiSteps.Get(iCell);
+			iWrong += (cPaths.IsWithin(sFrom, sTo, (iSteps >= 0) ? iSteps : TEST_CITY_WIDTH * TEST_CITY_DEPTH) != (iSteps >= 0)) ? 1 : 0;
+			iWrong += cPaths.IsWithin(sFrom, sTo, iSteps - 1) ? 1 : 0;
+			//Again, from what's kept.
 			iWrong += (cPaths.IsWithin(sFrom, sTo, (iSteps >= 0) ? iSteps : TEST_CITY_WIDTH * TEST_CITY_DEPTH) != (iSteps >= 0)) ? 1 : 0;
 			iWrong += cPaths.IsWithin(sFrom, sTo, iSteps - 1) ? 1 : 0;
 			iRound += (iSteps > GetCellsApart(sFrom, sTo)) ? 1 : 0;
