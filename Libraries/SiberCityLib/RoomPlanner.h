@@ -222,6 +222,7 @@ protected:
 	bool			IsBuilt(int32 x, int32 y, int32 iStorey);
 	bool			IsOpenGround(int32 x, int32 y);
 	bool			IsRoof(int32 x, int32 y);
+	void			CutHomes(void);
 	bool			IsHouse(void);
 	bool			IsOffices(void);
 	bool			IsWideOpen(void);
@@ -229,6 +230,7 @@ protected:
 
 	void			LoadStorey(void);
 	void			MakeWays(void);
+	void			MakeWay(SInt32Vec2 sPlace);
 	void			MakeWaysOver(void);
 	bool			Connect(SInt32Vec2 sTo);
 	SInt32Vec2		GetFrontDoor(void);
@@ -267,7 +269,7 @@ protected:
 	int32			GetFromFront(SInt32Vec2 sDoor, int32 x, int32 y);
 	void			PlanShop(void);
 	void			ChangeAll(uint16 uiFrom, uint16 uiTo);
-	void			PutToilets(uint16 uiBack, uint16 uiFront, uint16 uiHome);
+	void			PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, uint16 uiHome);
 	void			CutShops(void);
 	void			CutShop(SPlanStrip* psStrip, int32 iFrom, int32 iWide);
 	uint16			AddRoom(ERoomKind eKind, uint16 uiHome);
@@ -279,10 +281,14 @@ protected:
 	void			GiveLeftOver(void);
 	int32			CountCells(uint16 uiCell);
 
+	ERoomKind		GetWayKind(void);
 	void			WriteRooms(void);
 	void			WriteWalls(void);
 	void			PutDoors(void);
 	bool			ReachRooms(size uiFirst, size uiEnd);
+	bool			ReachFromWay(size uiFirst, size uiEnd);
+	void			ReachFromRoof(size uiFirst, size uiEnd);
+	bool			ReachFromRooms(size uiFirst, size uiEnd);
 	bool			FindDoor(uint16 uiFrom, uint16 uiTo, SInt32Vec2* psPlace, ECitySide* peSide);
 	bool			FindRoofDoor(uint16 uiCell, SInt32Vec2* psPlace, ECitySide* peSide);
 	bool			FindSide(uint16 uiFrom, uint16 uiTo, bool bRoof, SInt32Vec2* psPlace, ECitySide* peSide);

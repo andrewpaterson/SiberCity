@@ -124,7 +124,7 @@ static const SOfficeRoom	gasOfficeRooms[] =
 };
 
 
-//From SP_OfficeGround on, in order.
+//Each plan from SP_OfficeGround on.
 static const SFirmStorey	gasFirmStoreys[] =
 {
 	{SP_OfficeGround,	HK_Firm,		RK_Office,		2,	3},
@@ -153,6 +153,9 @@ static const SFirmStorey	gasFirmStoreys[] =
 	{SP_Pumps,			HK_Station,		RK_Pumps,		0,	0},
 	{SP_Loft,			HK_None,		RK_PlantRoom,	0,	0},
 };
+
+
+static_assert(NUM_ROWS(gasFirmStoreys) == SP_Max - SP_OfficeGround, "Each plan from SP_OfficeGround on has a row");
 
 
 #define OFFICE_ROOMS		NUM_ROWS(gasOfficeRooms)
@@ -395,10 +398,6 @@ void CRoomPlanner::PlanUnit(int32 iUnit)
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::PlanStorey(void)
 {
-	SPlanStrip	sStrip;
-	ERoomKind	eStore;
-	int32		iStores;
-
 	muiFirm = CITY_NONE;
 	masRooms.ReInit();
 	LoadStorey();
@@ -426,14 +425,9 @@ void CRoomPlanner::PlanStorey(void)
 	{
 		CutOffices();
 	}
-	while (!IsOffices() && !IsShops() && FindNextStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST))
+	if (!IsOffices() && !IsShops())
 	{
-		CutStrip(&sStrip);
-	}
-	for (iStores = 0; !IsHouse() && !IsOffices() && !IsShops() && (iStores < 2) && FindStrip(&sStrip, 1, GetReach(), false) && (sStrip.iCells >= 2); iStores++)
-	{
-		eStore = ((miStorey == 0) && !HasRoom(RK_Bins)) ? RK_Bins : (((miStorey == 0) && !HasRoom(RK_Boiler)) ? RK_Boiler : RK_Store);
-		FillRoom(&sStrip, 0, Lesser(sStrip.iLength, 4), 0, STRIP_LEAST, AddRoom(eStore, CITY_NONE));
+		CutHomes();
 	}
 	KeepTogether();
 	if (IsWideOpen())
@@ -454,6 +448,29 @@ void CRoomPlanner::PlanStorey(void)
 	PutDoors();
 	PutRoofDoors();
 	LetOutToShacks();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One after another along each strip, and what's everybody's in what's left of a building that isn't a house.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::CutHomes(void)
+{
+	SPlanStrip	sStrip;
+	ERoomKind	eStore;
+	int32		iStores;
+
+	while (FindNextStrip(&sStrip, IsHouse() ? HOUSE_STRIP_LEAST : STRIP_LEAST))
+	{
+		CutStrip(&sStrip);
+	}
+	for (iStores = 0; !IsHouse() && (iStores < 2) && FindStrip(&sStrip, 1, GetReach(), false) && (sStrip.iCells >= 2); iStores++)
+	{
+		eStore = ((miStorey == 0) && !HasRoom(RK_Bins)) ? RK_Bins : (((miStorey == 0) && !HasRoom(RK_Boiler)) ? RK_Boiler : RK_Store);
+		FillRoom(&sStrip, 0, Lesser(sStrip.iLength, 4), 0, STRIP_LEAST, AddRoom(eStore, CITY_NONE));
+	}
 }
 
 
@@ -656,10 +673,7 @@ void CRoomPlanner::MakeWays(void)
 		{
 			for (x = bAlongX ? 0 : 1; x < UNIT_CORE; x++)
 			{
-				if (Get(sCore.x + x, sCore.y + y) == PC_Free)
-				{
-					Set(sCore.x + x, sCore.y + y, PC_Way);
-				}
+				MakeWay(SInt32Vec2(sCore.x + x, sCore.y + y));
 			}
 		}
 	}
@@ -670,9 +684,9 @@ void CRoomPlanner::MakeWays(void)
 	if (miStorey == 0)
 	{
 		sDoor = GetFrontDoor();
-		if (!mpsUnit->bCore && (Get(sDoor.x, sDoor.y) == PC_Free))
+		if (!mpsUnit->bCore)
 		{
-			Set(sDoor.x, sDoor.y, PC_Way);
+			MakeWay(sDoor);
 		}
 		Connect(sDoor);
 		if (IsOffices() || IsShops())
@@ -708,6 +722,20 @@ void CRoomPlanner::MakeWays(void)
 	}
 	while (!IsWideOpen() && AddWay(GetReach()))
 	{
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// If it's nothing yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::MakeWay(SInt32Vec2 sPlace)
+{
+	if (Get(sPlace.x, sPlace.y) == PC_Free)
+	{
+		Set(sPlace.x, sPlace.y, PC_Way);
 	}
 }
 
@@ -767,7 +795,6 @@ SInt32Vec2 CRoomPlanner::GetFrontDoor(void)
 void CRoomPlanner::MakeReception(SInt32Vec2 sDoor)
 {
 	SInt32Vec2	sIn;
-	SInt32Vec2	sPlace;
 	int32		iLong;
 	int32		iAcross;
 	int32		i;
@@ -777,11 +804,7 @@ void CRoomPlanner::MakeReception(SInt32Vec2 sDoor)
 	{
 		for (i = 0; i < RECEPTION_DEEP; i++)
 		{
-			sPlace.Init(sDoor.x + sIn.x * i + abs(sIn.y) * (iAcross - 1), sDoor.y + sIn.y * i + abs(sIn.x) * (iAcross - 1));
-			if (Get(sPlace.x, sPlace.y) == PC_Free)
-			{
-				Set(sPlace.x, sPlace.y, PC_Way);
-			}
+			MakeWay(SInt32Vec2(sDoor.x + sIn.x * i + abs(sIn.y) * (iAcross - 1), sDoor.y + sIn.y * i + abs(sIn.x) * (iAcross - 1)));
 		}
 	}
 	iLong = Lesser(((sIn.x == 0) ? mpsLot->cRect.GetHeight() : mpsLot->cRect.GetWidth()) * 2 / 3, RECEPTION_DEEP + MACHINE_WAY);
@@ -1585,7 +1608,17 @@ void CRoomPlanner::CutBesideBig(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-const SFirmStorey* CRoomPlanner::GetFirmStorey(void) { return &gasFirmStoreys[mePlan - SP_OfficeGround]; }
+const SFirmStorey* CRoomPlanner::GetFirmStorey(void)
+{
+	size	ui;
+
+	ui = 0;
+	while (gasFirmStoreys[ui].uiPlan != mePlan)
+	{
+		ui++;
+	}
+	return &gasFirmStoreys[ui];
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1918,6 +1951,42 @@ void CRoomPlanner::GiveLeftOver(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What a way that's everybody's is.
+//
+//////////////////////////////////////////////////////////////////////////
+ERoomKind CRoomPlanner::GetWayKind(void)
+{
+	if (mePlan == SP_Arcade)
+	{
+		return RK_Passage;
+	}
+	if (miStorey > 0)
+	{
+		return RK_Corridor;
+	}
+	return (IsOffices() && !IsWorks() && (mePlan != SP_Market)) ? RK_Reception : RK_Lobby;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many a home is to have, now that a room of it's as large as it is.  Where many sleep it's by that.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountBeds(const SCityRoom* psRoom, int32 iBeds)
+{
+	switch (psRoom->uiKind)
+	{
+	case RK_Squat:	return Greater(iBeds, Lesser(psRoom->uiCells / 8 + 2, 10));
+	case RK_Pods:	return psRoom->uiCells;
+	case RK_Bunks:	return psRoom->uiCells * 2 / 3;
+	default:		return iBeds;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The way and the stair are rooms too, and a house's own if all of it is
 // one home.  They're before the rest, so a home's rooms are together.
 //
@@ -1975,8 +2044,7 @@ void CRoomPlanner::WriteRooms(void)
 		sRoom.uiStorey = (uint8)miStorey;
 		if (uiCell == PC_Way)
 		{
-			sRoom.uiKind = (uint8)(bOwn ? RK_Hall : ((miStorey == 0) ? ((IsOffices() && !IsWorks() && (mePlan != SP_Market)) ? RK_Reception : RK_Lobby) : RK_Corridor));
-			sRoom.uiKind = (uint8)((mePlan == SP_Arcade) ? RK_Passage : sRoom.uiKind);
+			sRoom.uiKind = (uint8)(bOwn ? RK_Hall : GetWayKind());
 			sRoom.uiHome = bOwn ? muiHouse : (uint16)CITY_NONE;
 		}
 		else if (uiCell == PC_Core)
@@ -1995,8 +2063,7 @@ void CRoomPlanner::WriteRooms(void)
 			psHome = mpcRooms->GetHome(sRoom.uiHome);
 			psHome->uiFirstRoom = (psHome->uiFirstRoom == CITY_NONE) ? uiRoom : psHome->uiFirstRoom;
 			psHome->uiRooms = (uint8)(uiRoom - psHome->uiFirstRoom + 1);
-			psHome->uiBeds = (uint8)((sRoom.uiKind == RK_Squat) ? Greater(psHome->uiBeds, Lesser(sRoom.uiCells / 8 + 2, 10)) : psHome->uiBeds);
-			psHome->uiBeds = (uint8)((sRoom.uiKind == RK_Pods) ? sRoom.uiCells : ((sRoom.uiKind == RK_Bunks) ? sRoom.uiCells * 2 / 3 : psHome->uiBeds));
+			psHome->uiBeds = (uint8)CountBeds(&sRoom, psHome->uiBeds);
 		}
 	}
 }
@@ -2073,20 +2140,44 @@ void CRoomPlanner::PutDoors(void)
 //////////////////////////////////////////////////////////////////////////
 bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
 {
+	size	ui;
+
+	if (!ReachFromWay(uiFirst, uiEnd) && !IsHouse() && !IsShops())
+	{
+		ReachFromRoof(uiFirst, uiEnd);
+	}
+	while (ReachFromRooms(uiFirst, uiEnd))
+	{
+	}
+	for (ui = uiFirst; ui < uiEnd; ui++)
+	{
+		if (!masRooms.Get(ui)->bReached && (CountCells((uint16)(PC_Room + ui)) > 0))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// False if none of them's beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::ReachFromWay(size uiFirst, size uiEnd)
+{
 	SPlanRoom*	psRoom;
 	SInt32Vec2	sPlace;
 	ECitySide	eSide;
 	size		uiBest;
-	size		uiFrom;
 	size		ui;
-	int32		iBest;
-	int32		iCost;
 	bool		bWay;
 
-	//From the way, or the roof.  The last door found is always the best room's, as only a better one's is looked for.
 	bWay = false;
-	for (;;)
+	do
 	{
+		//The last door found is always the best room's, as only a better one's is looked for.
 		uiBest = SIZE_MAX;
 		for (ui = uiFirst; ui < uiEnd; ui++)
 		{
@@ -2098,61 +2189,75 @@ bool CRoomPlanner::ReachRooms(size uiFirst, size uiEnd)
 		}
 		if (uiBest == SIZE_MAX)
 		{
-			break;
+			return bWay;
 		}
 		PutDoor(sPlace, eSide, true);
 		masRooms.Get(uiBest)->bReached = true;
 		bWay = true;
-		if (!IsHouse() && !IsOffices() && (mePlan != SP_Shop))
-		{
-			break;
-		}
 	}
-	if (!bWay && !IsHouse() && !IsShops())
-	{
-		for (ui = uiFirst; (ui < uiEnd) && (uiBest == SIZE_MAX); ui++)
-		{
-			if (FindRoofDoor((uint16)(PC_Room + ui), &sPlace, &eSide))
-			{
-				uiBest = ui;
-				PutRoofDoor(sPlace, eSide);
-				masRooms.Get(ui)->bReached = true;
-			}
-		}
-	}
+	while (IsHouse() || IsOffices() || (mePlan == SP_Shop));
+	return true;
+}
 
-	//From one that's been got to.
-	do
-	{
-		iBest = INT32_MAX;
-		uiBest = 0;
-		for (ui = uiFirst; ui < uiEnd; ui++)
-		{
-			for (uiFrom = uiFirst; (uiFrom < uiEnd) && !masRooms.Get(ui)->bReached; uiFrom++)
-			{
-				iCost = gasRoomKinds[masRooms.Get(uiFrom)->uiKind].uiDoorway;
-				if (masRooms.Get(uiFrom)->bReached && (iCost < iBest) && FindDoor((uint16)(PC_Room + uiFrom), (uint16)(PC_Room + ui), &sPlace, &eSide))
-				{
-					iBest = iCost;
-					uiBest = ui;
-				}
-			}
-		}
-		if (iBest != INT32_MAX)
-		{
-			PutDoor(sPlace, eSide, IsOffices() || IsShops() || (masRooms.Get(uiBest)->uiKind == RK_Bathroom) || (masRooms.Get(uiBest)->uiKind == RK_Bedroom));
-			masRooms.Get(uiBest)->bReached = true;
-		}
-	}
-	while (iBest != INT32_MAX);
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first of them that has a roof beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::ReachFromRoof(size uiFirst, size uiEnd)
+{
+	SInt32Vec2	sPlace;
+	ECitySide	eSide;
+	size		ui;
 
 	for (ui = uiFirst; ui < uiEnd; ui++)
 	{
-		if (!masRooms.Get(ui)->bReached && (CountCells((uint16)(PC_Room + ui)) > 0))
+		if (FindRoofDoor((uint16)(PC_Room + ui), &sPlace, &eSide))
 		{
-			return false;
+			PutRoofDoor(sPlace, eSide);
+			masRooms.Get(ui)->bReached = true;
+			return;
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One more, from the best to go through of those that have been got to.  False if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::ReachFromRooms(size uiFirst, size uiEnd)
+{
+	SPlanRoom*	psBest;
+	SInt32Vec2	sPlace;
+	ECitySide	eSide;
+	size		uiFrom;
+	size		ui;
+	int32		iBest;
+	int32		iCost;
+
+	iBest = INT32_MAX;
+	psBest = NULL;
+	for (ui = uiFirst; ui < uiEnd; ui++)
+	{
+		for (uiFrom = uiFirst; (uiFrom < uiEnd) && !masRooms.Get(ui)->bReached; uiFrom++)
+		{
+			iCost = gasRoomKinds[masRooms.Get(uiFrom)->uiKind].uiDoorway;
+			if (masRooms.Get(uiFrom)->bReached && (iCost < iBest) && FindDoor((uint16)(PC_Room + uiFrom), (uint16)(PC_Room + ui), &sPlace, &eSide))
+			{
+				iBest = iCost;
+				psBest = masRooms.Get(ui);
+			}
+		}
+	}
+	if (psBest == NULL)
+	{
+		return false;
+	}
+	PutDoor(sPlace, eSide, IsOffices() || IsShops() || (psBest->uiKind == RK_Bathroom) || (psBest->uiKind == RK_Bedroom));
+	psBest->bReached = true;
 	return true;
 }
 

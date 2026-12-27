@@ -226,7 +226,7 @@ void CRoomPlanner::PlanShop(void)
 	uiRoom = ((uiBack != CITY_NONE) && (CountCells(uiBack) >= SHOP_TOILET_LEAST)) ? uiBack : uiFront;
 	if (psKind->bToilets && (CountCells(uiRoom) >= SHOP_TOILET_LEAST))
 	{
-		PutToilets(uiRoom, uiFront, uiHome);
+		PutToilets(sDoor, uiRoom, uiFront, uiHome);
 	}
 	masRooms.Get(uiFront - PC_Room)->bReached = !mpsUnit->bCore;	//Its door's the street's.
 }
@@ -238,7 +238,7 @@ void CRoomPlanner::PlanShop(void)
 // not the room, and beside the way or the front if there's one that is.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomPlanner::PutToilets(uint16 uiBack, uint16 uiFront, uint16 uiHome)
+void CRoomPlanner::PutToilets(SInt32Vec2 sDoor, uint16 uiBack, uint16 uiFront, uint16 uiHome)
 {
 	SInt32Vec2	sBest;
 	SInt32Vec2	sBestNext;
@@ -263,7 +263,7 @@ void CRoomPlanner::PutToilets(uint16 uiBack, uint16 uiFront, uint16 uiHome)
 			for (iTurned = 0; iTurned < 2; iTurned++)
 			{
 				sNext.Init(x + iTurned, y + 1 - iTurned);
-				if ((Get(x, y) != uiBack) || (Get(sNext.x, sNext.y) != uiBack) || (GetFromFront(GetFrontDoor(), x, y) < SHOP_FRONT_LEAST))
+				if ((Get(x, y) != uiBack) || (Get(sNext.x, sNext.y) != uiBack) || (GetFromFront(sDoor, x, y) < SHOP_FRONT_LEAST))
 				{
 					continue;
 				}
