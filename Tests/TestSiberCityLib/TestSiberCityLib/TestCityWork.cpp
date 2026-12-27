@@ -340,7 +340,7 @@ static void TestCityAtWork(CCityMaker* pcMaker)
 			iSitting++;
 			iOnChair += ((sShown.sPlace.x == psSpot->sBody.x) && (sShown.sPlace.y == psSpot->sBody.y) && (sShown.uiFacing == psSpot->uiBodyFacing)) ? 1 : 0;
 			szText.Init();
-			AppendPersonReport(&szText, pcPeople, pcPeople->GetParts(), uiWho);
+			AppendPersonReport(&szText, pcPeople, uiWho);
 			AssertTrue(strstr(szText.Text(), pcPeople->GetWorkOf(uiPost)->szName) != NULL);
 			szText.Kill();
 		}

@@ -1170,7 +1170,7 @@ void CCityWindow::ShowPerson(void)
 		szPerson.Init();
 		pcPeople->Describe(&szPerson, muiChosen, &asLinks);
 		szPerson.Append((muiChosen == muiFollowed) ? "   (followed)\n" : "\n");
-		AppendPersonReport(&szPerson, pcPeople, pcPeople->GetParts(), muiChosen, &asLinks);
+		AppendPersonReport(&szPerson, pcPeople, muiChosen, &asLinks);
 		mpPerson->ShowReport(szPerson.Text(), &asLinks);
 		szPerson.Kill();
 	}

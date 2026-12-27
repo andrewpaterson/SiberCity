@@ -91,7 +91,7 @@ void AppendPersonMarks(CChars* pszDest, SCreature* psCreature, SPerson* psPerson
 // What kind of home they have, whom they share it with and what they've got between them.
 //
 //////////////////////////////////////////////////////////////////////////
-void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
+void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
 	SHousehold*		psHousehold;
 	SCreatureTie*	psTie;
@@ -103,7 +103,7 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
 	pszDest->Append("lives in the ");
 	uiStart = pszDest->Length();
-	pszDest->Append(gaszHomeNames[psParts->pcHomes->GetArea(psHousehold->uiDwelling)->uiKind]);
+	pszDest->Append(gaszHomeNames[pcPeople->GetParts()->pcHomes->GetArea(psHousehold->uiDwelling)->uiKind]);
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Home, uiWho);
 	iOthers = psHousehold->uiPeople - 1;
 	iNamed = Lesser(iOthers, REPORT_NAMED);
@@ -148,9 +148,9 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 // An hour of the day, as 08:30.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AppendMinute(CChars* pszDest, uint16 uiMinute)
+void AppendMinuteOfDay(CChars* pszDest, int32 iMinute)
 {
-	pszDest->Append((uiMinute < 600) ? "0" : "")->Append((int)(uiMinute / 60))->Append((uiMinute % 60 < 10) ? ":0" : ":")->Append((int)(uiMinute % 60));
+	pszDest->Append((iMinute < 10 * 60) ? "0" : "")->Append(iMinute / 60)->Append((iMinute % 60 < 10) ? ":0" : ":")->Append(iMinute % 60);
 }
 
 
@@ -159,7 +159,7 @@ static void AppendMinute(CChars* pszDest, uint16 uiMinute)
 // Where they work or go to school, and when.
 //
 //////////////////////////////////////////////////////////////////////////
-void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
+void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
 	const SWorkKind*	psKind;
 	SPost*				psPost;
@@ -187,13 +187,13 @@ void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 		pszDest->Append((psPost->uiWage != 0) ? "works at the " : "goes to the ");
 	}
 	uiStart = pszDest->Length();
-	pszDest->Append((uiLot != CITY_NONE) ? gaszLotUseNames[psParts->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse] : "street");
+	pszDest->Append((uiLot != CITY_NONE) ? gaszLotUseNames[pcPeople->GetParts()->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse] : "street");
 	pszDest->Append(" at ")->Append(sCell.x)->Append(", ")->Append(sCell.y);
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Post, uiWho);
 	pszDest->Append(", ");
-	AppendMinute(pszDest, psPost->sHours.uiFrom);
+	AppendMinuteOfDay(pszDest, psPost->sHours.uiFrom);
 	pszDest->Append(" to ");
-	AppendMinute(pszDest, psPost->sHours.uiTo);
+	AppendMinuteOfDay(pszDest, psPost->sHours.uiTo);
 	if (psPost->uiWage != 0)
 	{
 		pszDest->Append(", for ")->Append((int)psPost->uiWage)->Append(" a day");
@@ -206,16 +206,16 @@ void AppendPersonPost(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 // All of it on two lines: themselves, and their home.
 //
 //////////////////////////////////////////////////////////////////////////
-void AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, const SCityParts* psParts, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
+void AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
 	size	uiLength;
 
 	uiLength = pszDest->Length();
 	AppendPersonMarks(pszDest, pcPeople->GetCreature(uiWho), pcPeople->GetPerson(uiWho));
 	pszDest->Append((pszDest->Length() > uiLength) ? ".   " : "");
-	AppendPersonPost(pszDest, pcPeople, psParts, uiWho, pasLinks);
+	AppendPersonPost(pszDest, pcPeople, uiWho, pasLinks);
 	pszDest->Append("\n");
-	AppendPersonHome(pszDest, pcPeople, psParts, uiWho, pasLinks);
+	AppendPersonHome(pszDest, pcPeople, uiWho, pasLinks);
 }
 
 

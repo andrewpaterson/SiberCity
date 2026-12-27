@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "CitySimulation.h"
+#include "PersonReport.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -156,13 +157,8 @@ int32 CCitySimulation::GetMinute(void) const { return miMinute; }
 //////////////////////////////////////////////////////////////////////////
 void CCitySimulation::AppendTime(CChars* pszDest) const
 {
-	int32	iHour;
-	int32	iMinute;
-
-	iHour = miMinute / 60;
-	iMinute = miMinute % 60;
-	pszDest->Append("day ")->Append(miDay)->Append((iHour < 10) ? ", 0" : ", ")->Append(iHour);
-	pszDest->Append((iMinute < 10) ? ":0" : ":")->Append(iMinute);
+	pszDest->Append("day ")->Append(miDay)->Append(", ");
+	AppendMinuteOfDay(pszDest, miMinute);
 }
 
 

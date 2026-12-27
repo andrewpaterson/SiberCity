@@ -338,12 +338,12 @@ static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 		asLinks.Init();
 		pcPeople->Describe(&szPlain, uiWho);
 		szPlain.Append("\n");
-		AppendPersonReport(&szPlain, pcPeople, pcPeople->GetParts(), uiWho);
+		AppendPersonReport(&szPlain, pcPeople, uiWho);
 		pcPeople->Describe(&szText, uiWho, &asLinks);
 		AssertInt(uiWho, asLinks.Get(0)->uiWho);
 		iNamed = -(int32)asLinks.NumElements();
 		szText.Append("\n");
-		AppendPersonReport(&szText, pcPeople, pcPeople->GetParts(), uiWho, &asLinks);
+		AppendPersonReport(&szText, pcPeople, uiWho, &asLinks);
 		AssertString(szPlain.Text(), szText.Text());
 
 		memset(aiLinks, 0, sizeof(aiLinks));
@@ -534,7 +534,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 		AssertTrue(szText.Length() > 12);
 		szText.Kill();
 		szText.Init();
-		AppendPersonReport(&szText, pcPeople, pcPeople->GetParts(), uiWho);
+		AppendPersonReport(&szText, pcPeople, uiWho);
 		AssertInt(1, (int32)szText.Occurrences('\n'));
 		AssertTrue((strstr(szText.Text(), "lives in the ") != NULL) || (strstr(szText.Text(), "has no home") != NULL));
 		AssertTrue(strstr(szText.Text(), " in money") != NULL);
