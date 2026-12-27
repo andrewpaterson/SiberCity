@@ -19,6 +19,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
@@ -31,6 +34,61 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's on one level of a prop, the pixels of what's higher than all that
+// is shown over it as well.  If nothing's over it it's whole.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, int32 x, int32 y, int32 z, SCityProp* psProp, SInt32Vec2 sNorth)
+{
+	CDepthPicture*	pcPieces;
+	CBoardPicture*	pcPicture;
+	SInt32Vec2		sPlace;
+	size			uiPicture;
+	int32			iHigh;		//The highest level with something in it that any of it's on.
+	int32			iTop;
+	int32			iPiece;
+	int32			i;
+	int32			j;
+
+	iTop = psProp->uiLevel * PATTERN_SIZE + (psProp->uiHeight & PROP_HEIGHT_MASK) + pcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight - 1;
+	iHigh = psProp->uiLevel;
+	for (i = psProp->uiLevel + 1; (i <= iTop / PATTERN_SIZE) && (i < pcGrid->GetGroundLevel(x, y) + pArea->GetLevels()) && (i < pcGrid->GetLevels(x, y)); i++)
+	{
+		iHigh = (pcGrid->GetPattern(x, y, i).uiPattern != PATTERN_AIR) ? i : iHigh;
+	}
+	if ((z < psProp->uiLevel) || (z > iHigh))
+	{
+		return false;
+	}
+	if (pArea->IsPropCut(x, y, psProp))
+	{
+		return z == psProp->uiLevel;
+	}
+	pcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
+	pcPicture = pcStore->Get(uiPicture);
+	if (iHigh == psProp->uiLevel)
+	{
+		pcDest->Draw(pcPicture, sNorth.x + sPlace.x, sNorth.y + sPlace.y);
+		return true;
+	}
+	pcPieces = pcStore->GetPropPictures()->GetPieces(pcStore->GetPropPictures()->FindSplit(uiPicture - pcStore->NumPatternPictures(), (uint8)(psProp->uiHeight & PROP_HEIGHT_MASK)));
+	for (j = 0; j < pcPicture->GetHeight(); j++)
+	{
+		for (i = 0; i < pcPicture->GetWidth(); i++)
+		{
+			iPiece = psProp->uiLevel + pcPieces->Get(i, j) - 1;
+			if ((pcPieces->Get(i, j) != 0) && ((iPiece == z) || ((z == iHigh) && (iPiece > z))))
+			{
+				pcDest->Set(sNorth.x + sPlace.x + i, sNorth.y + sPlace.y + j, pcPicture->Get(i, j));
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The same area made by drawing the store's pictures one on another,
 // every column of the city in turn.
 //
@@ -39,7 +97,6 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 {
 	SInt32Vec2	sNorth;
 	SInt32Vec2	sPlace;
-	SInt32Vec2	sProp;
 	size		uiPicture;
 	size		uiPart;
 	size		uiProps;
@@ -73,15 +130,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				bThing = false;
 				for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 				{
-					if (psProp->uiLevel == z)
-					{
-						bThing = true;
-						if (!pArea->IsPropCut(x, y, psProp))
-						{
-							pcStore->FindProp(x, y, psProp, &uiPart, &sProp);
-							pcDest->Draw(pcStore->Get(uiPart), sNorth.x + sProp.x, sNorth.y + sProp.y);
-						}
-					}
+					bThing |= DrawExpectedProp(pcGrid, pcStore, pArea, pcDest, x, y, z, psProp, sNorth);
 					psProp++;
 				}
 				if (bCell && bThing && pcStore->FindPart(&uiPicture, bCut ? RP_CutFront : RP_Front))
@@ -217,6 +266,149 @@ void TestCityAreaMoved(void)
 		AssertInt(((i == 1) || (i == 2)) ? 0 : 95, sMiddle.y);
 		AssertTrue((abs(sOffset.x) <= CELL_HALF_WIDTH) && (abs(sOffset.y) <= LEVEL_HEIGHT));
 	}
+	pArea = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every pixel of a prop's picture is of one piece, and those of a higher one
+// are of fine cells that are higher.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestPropPieces(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	CPropPictures*	pcProps;
+	SPropPicture*	psPicture;
+	CDepthPicture	cDepths;
+	CDepthPicture*	pcPieces;
+	size			ui;
+	int32			iHeight;
+	int32			iUp;
+	int32			iFineZ;
+	int32			iPiece;
+	int32			iMissing;
+	int32			iWrong;
+	int32			iSplit;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(4, 64, 64, 0);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	pcProps = cStore.GetPropPictures();
+	cDepths.Init();
+	iMissing = 0;
+	iWrong = 0;
+	iSplit = 0;
+	for (ui = 0; ui < pcProps->NumPictures(); ui += 7)
+	{
+		psPicture = pcProps->Get(ui);
+		iHeight = cMaker.mcGrid.GetPropTable()->Get(psPicture->uiProp)->iHeight;
+		iUp = (int32)(ui % PATTERN_SIZE);
+		pcPieces = pcProps->GetPieces(pcProps->FindSplit(ui, (uint8)iUp));
+		AssertPointer(pcPieces, pcProps->GetPieces(pcProps->FindSplit(ui, (uint8)iUp)));
+		DrawPropGuide(&psPicture->cColours, &psPicture->sCorner, cMaker.mcGrid.GetPropTable()->Get(psPicture->uiProp), psPicture->uiTurn, &cDepths);
+		for (y = 0; y < pcPieces->GetHeight(); y++)
+		{
+			for (x = 0; x < pcPieces->GetWidth(); x++)
+			{
+				iMissing += ((pcPieces->Get(x, y) != 0) == (psPicture->cColours.Get(x, y) != COLOUR_CLEAR)) ? 0 : 1;
+				if (cDepths.Get(x, y) == 0)
+				{
+					continue;
+				}
+				//How high it is by where it's seen and how near it is, which is within a fine cell of right.
+				iFineZ = ((cDepths.Get(x, y) - 1) * CELL_HALF_HEIGHT / (PATTERN_SIZE * DEPTH_UNITS) - (y + psPicture->sCorner.y)) / FINE_HEIGHT + iUp;
+				iPiece = pcPieces->Get(x, y) - 1;
+				iWrong += ((iFineZ + 1 < iPiece * PATTERN_SIZE) || (iFineZ - 1 >= (iPiece + 1) * PATTERN_SIZE) || (iPiece * PATTERN_SIZE >= iUp + iHeight)) ? 1 : 0;
+				iSplit += (iPiece > 0) ? 1 : 0;
+			}
+		}
+		cDepths.Kill();
+	}
+	AssertInt(0, iMissing);
+	AssertInt(0, iWrong);
+	AssertTrue(iSplit > 1000);
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever stands in a room is over the walls behind it, on both of the
+// storey's levels: nothing in its own game cell that's farther hides any of
+// it, however tall it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestTallProps(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	Ptr<CCityArea>	pArea;
+	SAreaPicture*	psShown;
+	SPropPicture*	psProp;
+	CDepthPicture	cDepths;
+	SInt32Vec2		asPlaces[] = {SInt32Vec2(40, 40), SInt32Vec2(64, 48), SInt32Vec2(90, 30), SInt32Vec2(70, 70)};
+	size			uiPlace;
+	size			ui;
+	int32			iLevels;
+	int32			iHidden;
+	int32			iTall;
+	int32			iDepth;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(4, 128, 96, 0);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
+	cDepths.Init();
+	iHidden = 0;
+	iTall = 0;
+	for (uiPlace = 0; uiPlace < sizeof(asPlaces) / sizeof(asPlaces[0]); uiPlace++)
+	{
+		for (iLevels = 1; iLevels <= 4; iLevels++)
+		{
+			AssertTrue(pArea->Show(asPlaces[uiPlace], iLevels));
+			for (ui = 0; ui < pArea->NumShown(); ui++)
+			{
+				psShown = pArea->GetShown(ui);
+				if (!cStore.IsProp(psShown->uiPicture))
+				{
+					continue;
+				}
+				psProp = cStore.GetPropPictures()->Get(psShown->uiPicture - cStore.NumPatternPictures());
+				if (IsFlat(psProp->uiProp) || IsHung(psProp->uiProp) || (cMaker.mcGrid.GetPropTable()->Get(psProp->uiProp)->iHeight <= PATTERN_SIZE - PROP_FOOT) ||
+					(psShown->uiLevel + 1 >= iLevels) || (cMaker.mcGrid.GetPattern(psShown->uiX, psShown->uiY, cMaker.mcGrid.GetGroundLevel(psShown->uiX, psShown->uiY) + psShown->uiLevel + 1).uiPattern == PATTERN_AIR))
+				{
+					continue;
+				}
+				iTall++;
+				cStore.DrawDepths(&cDepths, psShown->uiPicture);
+				for (y = 0; y < cDepths.GetHeight(); y++)
+				{
+					for (x = 0; x < cDepths.GetWidth(); x++)
+					{
+						if ((cDepths.Get(x, y) != 0) && (psShown->sPlace.x + x >= 0) && (psShown->sPlace.y + y >= 0) && (psShown->sPlace.x + x < 640) && (psShown->sPlace.y + y < 480))
+						{
+							iDepth = psShown->iDepth + cDepths.Get(x, y) - 1;
+							iHidden += (pArea->GetDepths()->Get(psShown->sPlace.x + x, psShown->sPlace.y + y) < iDepth) ? 1 : 0;
+						}
+					}
+				}
+				cDepths.Kill();
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iTall), " tall things in rooms, ", IntToString(iHidden), " of their pixels hidden by what's behind them", NULL);
+	AssertTrue(iTall > 20);
+	AssertInt(0, iHidden);
 	pArea = NULL;
 	cStore.Kill();
 	cMaker.Kill();
@@ -409,6 +601,8 @@ void TestCityArea(void)
 
 	TestCityAreaDrawn();
 	TestCityAreaMoved();
+	TestPropPieces();
+	TestTallProps();
 	TestCityAreaDrop();
 	TestAreaGlow();
 

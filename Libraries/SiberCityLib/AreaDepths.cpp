@@ -70,13 +70,14 @@ void CAreaDepths::Clear(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A game cell's picture over those already there, as it's drawn.  iDepth
-// is its northern corner's.
+// is its northern corner's.  With pcPieces it's only that piece of it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDepths::Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth)
+void CAreaDepths::Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth, CDepthPicture* pcPieces, int32 iPiece)
 {
 	CDepthPicture*	pcPicture;
 	uint16*			puiSource;
+	uint16*			puiPieces;
 	int32*			piDest;
 	int32			x;
 	int32			y;
@@ -94,10 +95,11 @@ void CAreaDepths::Add(size uiPicture, int32 iLeft, int32 iTop, int32 iDepth)
 	for (y = Greater(0, -iTop); y < Lesser(pcPicture->GetHeight(), miHeight - iTop); y++)
 	{
 		puiSource = pcPicture->GetRow(y);
+		puiPieces = (pcPieces != NULL) ? pcPieces->GetRow(y) : NULL;
 		piDest = maiDepths.GetData() + (size)(iTop + y) * miWidth;
 		for (x = Greater(0, -iLeft); x < Lesser(pcPicture->GetWidth(), miWidth - iLeft); x++)
 		{
-			if (puiSource[x] != 0)
+			if ((puiSource[x] != 0) && ((puiPieces == NULL) || (puiPieces[x] == iPiece + 1)))
 			{
 				piDest[iLeft + x] = iDepth + puiSource[x] - 1;
 			}
