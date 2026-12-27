@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 #include "SiberCityLib/CityLayout.h"
 #include "PythonMath.h"
 #include "Model.h"
@@ -86,6 +87,37 @@ void CModelView::Init(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom)
 void CModelView::Kill(void)
 {
 	masPixels.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Rows are moved up over what goes, so none's written over before it's moved.
+//
+//////////////////////////////////////////////////////////////////////////
+void CModelView::Crop(void)
+{
+	int32	iLeft;
+	int32	iTop;
+	int32	iRight;
+	int32	iBottom;
+	int32	y;
+
+	if (!FindSeen(&iLeft, &iTop, &iRight, &iBottom))
+	{
+		Kill();
+		Init(0, 0, 0, 0);
+		return;
+	}
+	for (y = iTop; y < iBottom; y++)
+	{
+		memmove(masPixels.Get((size)(y - iTop) * (iRight - iLeft)), Get(iLeft, y), (iRight - iLeft) * sizeof(SViewPixel));
+	}
+	miLeft = iLeft;
+	miTop = iTop;
+	miWidth = iRight - iLeft;
+	miHeight = iBottom - iTop;
+	masPixels.Resize((size)miWidth * miHeight);
 }
 
 
@@ -249,6 +281,8 @@ void CModel::Init(const char* szName, int32 iWide, int32 iDeep, int32 iSides)
 	miSides = iSides;
 	mbTiesByPlace = false;
 	mpcCellsOf = NULL;
+	masCells = NULL;
+	miCells = 0;
 	CSolids::Init();
 }
 
@@ -440,6 +474,47 @@ void CModel::TakeCellsOf(CModel* pcModel)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void CModel::TakeCells(const SModelBox* asCells, int32 iCells)
+{
+	masCells = asCells;
+	miCells = iCells;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CModel::FillBoxes(uint16* auiKinds)
+{
+	const SModelBox*	psBox;
+	int32				x;
+	int32				y;
+	int32				z;
+	int32				i;
+
+	memset(auiKinds, 0, NumCells() * sizeof(uint16));
+	for (i = 0; i < miCells; i++)
+	{
+		psBox = &masCells[i];
+		for (z = psBox->z0; z < psBox->z1; z++)
+		{
+			for (y = psBox->y0; y < psBox->y1; y++)
+			{
+				for (x = psBox->x0; x < psBox->x1; x++)
+				{
+					auiKinds[GetCellIndex(x, y, z)] = psBox->uiKind;
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 int32 CModel::NumParts(void) const { return miWide * miDeep; }
 size CModel::NumCells(void) const { return (size)miWide * MODEL_CELLS * miDeep * MODEL_CELLS * MODEL_HIGHEST; }
 
@@ -552,6 +627,11 @@ void CModel::FillCells(uint16* auiKinds)
 	if (mpcCellsOf != NULL)
 	{
 		mpcCellsOf->FillCells(auiKinds);
+		return;
+	}
+	if (masCells != NULL)
+	{
+		FillBoxes(auiKinds);
 		return;
 	}
 
@@ -783,6 +863,7 @@ void CModel::SetPixel(SViewPixel* psPixel, const SPaint& sColour, const SFloat64
 	psPixel->bWire = pcSolid->IsWire();
 	psPixel->bTurned = pcSolid->mbTurned;
 	psPixel->uiPart = (uint8)((int32)floor(y / MODEL_CELLS) * miWide + (int32)floor(x / MODEL_CELLS));
+	psPixel->fAlong = p.x;
 	psPixel->sColour = sColour;
 }
 
@@ -900,6 +981,7 @@ void CModel::Draw(CModelView* pcView, int32 iTurn)
 	free(afNear);
 	free(apcNear);
 	free(asNear);
+	pcView->Crop();
 }
 
 

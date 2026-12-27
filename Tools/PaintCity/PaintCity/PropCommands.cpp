@@ -21,127 +21,49 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "BaseLib/NativeThread.h"
+#include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityLayout.h"
-#include "ThreadLib/WorkerThreadJobs.h"
-#include "Models.h"
+#include "Commands.h"
 #include "PropCommands.h"
+#include "PropSheets.h"
+#include "PropTables.h"
 
 
-#define PROP_THREADS	32
+#define TURNING_WAYS		12		//Round a circle, in rows of so many.
+#define TURNING_ACROSS		4
+#define TURNING_BOX			96
+#define TURNING_MIDDLE_X	48		//Where the middle of its game cell is in each.
+#define TURNING_MIDDLE_Y	88
+
+#define PAGE_WIDE			1000
+#define PAGE_EDGE			6
+#define PAGE_GAP			8
+
+#define PLAIN_SHEETS		"again plain "
+#define PLAIN_WIDE			240
+#define PLAIN_LARGER		3
 
 
-//How a prop's made to look, in all its turns.
-struct SDrawnModel
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void SaveCells(FILE* pf, SDrawnModel* psDrawn)
 {
-	uint16*		auiKinds;
-	CModelView	acViews[MODEL_TURNS];
-};
-
-
-//One thread's share of them: every uiEvery'th from uiFirst.
-struct SDrawJob
-{
-	CModels*		pcModels;
-	SDrawnModel*	asDrawn;
-	size			uiFirst;
-	size			uiEvery;
-};
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void RunDrawJob(void* pvJob)
-{
-	SDrawJob*	psJob;
-	CModel*		pcModel;
-	size		ui;
-	int32		iTurn;
-
-	psJob = (SDrawJob*)pvJob;
-	for (ui = psJob->uiFirst; ui < psJob->pcModels->NumModels(); ui += psJob->uiEvery)
-	{
-		pcModel = psJob->pcModels->Get(ui);
-		psJob->asDrawn[ui].auiKinds = (uint16*)malloc(pcModel->NumCells() * sizeof(uint16));
-		pcModel->FillCells(psJob->asDrawn[ui].auiKinds);
-		for (iTurn = 0; iTurn < MODEL_TURNS; iTurn++)
-		{
-			pcModel->Draw(&psJob->asDrawn[ui].acViews[iTurn], iTurn);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Each prop's cells and views, on every thread there is.
-//
-//////////////////////////////////////////////////////////////////////////
-static SDrawnModel* DrawModels(CModels* pcModels)
-{
-	CWorkerThreadJobs	cJobs;
-	SDrawJob			asJobs[PROP_THREADS];
-	SDrawnModel*		asDrawn;
-	int32				iJobs;
-	int32				i;
-
-	asDrawn = (SDrawnModel*)calloc(pcModels->NumModels(), sizeof(SDrawnModel));
-	iJobs = Greater(Lesser(NumHardwareThreads(), PROP_THREADS), 1);
-	cJobs.Init(iJobs);
-	for (i = 0; i < iJobs; i++)
-	{
-		asJobs[i].pcModels = pcModels;
-		asJobs[i].asDrawn = asDrawn;
-		asJobs[i].uiFirst = (size)i;
-		asJobs[i].uiEvery = (size)iJobs;
-		cJobs.Run(RunDrawJob, &asJobs[i]);
-	}
-	cJobs.Kill();
-	return asDrawn;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void KillDrawn(CModels* pcModels, SDrawnModel* asDrawn)
-{
-	size	ui;
-	int32	iTurn;
-
-	for (ui = 0; ui < pcModels->NumModels(); ui++)
-	{
-		free(asDrawn[ui].auiKinds);
-		for (iTurn = 0; iTurn < MODEL_TURNS; iTurn++)
-		{
-			asDrawn[ui].acViews[iTurn].Kill();
-		}
-	}
-	free(asDrawn);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void SaveCells(FILE* pf, CModel* pcModel, uint16* auiKinds)
-{
+	CModel*	pcModel;
 	int32	x;
 	int32	y;
 	int32	z;
 	uint16	uiKind;
 
+	pcModel = psDrawn->pcModel;
 	for (z = 0; z < MODEL_HIGHEST; z++)
 	{
 		for (y = 0; y < pcModel->miDeep * MODEL_CELLS; y++)
 		{
 			for (x = 0; x < pcModel->miWide * MODEL_CELLS; x++)
 			{
-				uiKind = auiKinds[pcModel->GetCellIndex(x, y, z)];
+				uiKind = psDrawn->auiKinds[pcModel->GetCellIndex(x, y, z)];
 				if (uiKind != MODEL_NO_KIND)
 				{
 					fprintf(pf, "c %d %d %d %d\n", (int)x, (int)y, (int)z, (int)uiKind);
@@ -182,34 +104,38 @@ static void SaveView(FILE* pf, CModelView* pcView, int32 iTurn)
 // One line for each prop, each of its cells that has something and each pixel seen of it, to compare with another's.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool SaveModels(CModels* pcModels, const char* szFile)
+static bool SaveProps(int iArguments, char** aszArguments)
 {
-	SDrawnModel*	asDrawn;
-	CModel*			pcModel;
+	CModels			cModels;
+	CDrawnModels	cDrawn;
+	SDrawnModel*	psDrawn;
 	FILE*			pf;
 	size			ui;
 	int32			iTurn;
 
-	pf = fopen(szFile, "wb");
+	pf = fopen(aszArguments[0], "wb");
 	if (pf == NULL)
 	{
-		printf("%s: can't be written\n", szFile);
+		printf("%s: can't be written\n", aszArguments[0]);
 		return false;
 	}
-	asDrawn = DrawModels(pcModels);
-	for (ui = 0; ui < pcModels->NumModels(); ui++)
+	cModels.Init();
+	AddEveryModel(&cModels);
+	cDrawn.Init(&cModels, iArguments - 1, &aszArguments[1]);
+	for (ui = 0; ui < cDrawn.NumDrawn(); ui++)
 	{
-		pcModel = pcModels->Get(ui);
-		fprintf(pf, "prop %s;%d %d\n", pcModel->mszName.Text(), (int)pcModel->miWide, (int)pcModel->miDeep);
-		SaveCells(pf, pcModel, asDrawn[ui].auiKinds);
+		psDrawn = cDrawn.Get(ui);
+		fprintf(pf, "prop %s;%d %d\n", psDrawn->pcModel->mszName.Text(), (int)psDrawn->pcModel->miWide, (int)psDrawn->pcModel->miDeep);
+		SaveCells(pf, psDrawn);
 		for (iTurn = 0; iTurn < MODEL_TURNS; iTurn++)
 		{
-			SaveView(pf, &asDrawn[ui].acViews[iTurn], iTurn);
+			SaveView(pf, &psDrawn->acViews[iTurn], iTurn);
 		}
 	}
 	fclose(pf);
-	KillDrawn(pcModels, asDrawn);
-	printf("%s has %d props\n", szFile, (int)pcModels->NumModels());
+	printf("%s has %d props\n", aszArguments[0], (int)cDrawn.NumDrawn());
+	cDrawn.Kill();
+	cModels.Kill();
 	return true;
 }
 
@@ -218,19 +144,448 @@ static bool SaveModels(CModels* pcModels, const char* szFile)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool RunPropCommand(int iArguments, char** aszArguments)
+static bool WriteBoxes(int iArguments, char** aszArguments)
 {
-	CModels	cModels;
-	bool	bResult;
+	CModels			cModels;
+	CDrawnModels	cDrawn;
+	bool			bResult;
 
-	if ((iArguments != 2) || (strcmp(aszArguments[0], "save") != 0))
-	{
-		printf("PaintCity props save <file>	: every prop's cells and pixels as text, to compare with another's\n");
-		return false;
-	}
 	cModels.Init();
 	AddEveryModel(&cModels);
-	bResult = SaveModels(&cModels, aszArguments[1]);
+	cDrawn.Init(&cModels);
+	bResult = WritePropTables(&cDrawn);
+	cDrawn.Kill();
 	cModels.Kill();
 	return bResult;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether each is a prop's, and says which isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool AreNames(CModels* pcModels, int iNames, char** aszNames)
+{
+	int	i;
+
+	for (i = 0; i < iNames; i++)
+	{
+		if (pcModels->Get(aszNames[i]) == NULL)
+		{
+			printf("nothing's called %s\n", aszNames[i]);
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool Finish(int iArguments, char** aszArguments)
+{
+	CModels			cModels;
+	CDrawnModels	cDrawn;
+	CPropPaintings	cPaintings;
+	bool			bResult;
+
+	cModels.Init();
+	AddEveryModel(&cModels);
+	if (!AreNames(&cModels, iArguments, aszArguments))
+	{
+		cModels.Kill();
+		return false;
+	}
+	bResult = cPaintings.Init();
+	if (bResult)
+	{
+		cDrawn.Init(&cModels, iArguments, aszArguments);
+		bResult = FinishProps(&cDrawn, &cPaintings);
+		cDrawn.Kill();
+	}
+	cPaintings.Kill();
+	cModels.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawGuides(int iArguments, char** aszArguments)
+{
+	CModels			cModels;
+	CDrawnModels	cDrawn;
+	bool			bResult;
+
+	cModels.Init();
+	AddEveryModel(&cModels);
+	cDrawn.Init(&cModels);
+	bResult = DrawPropGuides(&cDrawn, aszArguments[0], aszArguments[1], iArguments - 2, &aszArguments[2]);
+	cDrawn.Kill();
+	cModels.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only the part of it that turns.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawWay(CSheet* pcSheet, CModel* pcModel, int32 iWay)
+{
+	CModelView	cView;
+	SViewPixel*	psPixel;
+	int32		x;
+	int32		y;
+
+	pcModel->Draw(&cView, 0);
+	for (y = cView.GetTop(); y < cView.GetBottom(); y++)
+	{
+		for (x = cView.GetLeft(); x < cView.GetRight(); x++)
+		{
+			psPixel = cView.Get(x, y);
+			psPixel->bSeen = psPixel->bSeen && psPixel->bTurned;
+		}
+	}
+	OutlineView(&cView);
+	for (y = cView.GetTop(); y < cView.GetBottom(); y++)
+	{
+		for (x = cView.GetLeft(); x < cView.GetRight(); x++)
+		{
+			if (cView.IsSeen(x, y))
+			{
+				pcSheet->SetPaint(iWay % TURNING_ACROSS * TURNING_BOX + x + TURNING_MIDDLE_X, iWay / TURNING_ACROSS * TURNING_BOX + y - MODEL_CELLS * 5 / 2 + TURNING_MIDDLE_Y, cView.Get(x, y)->sColour);
+			}
+		}
+	}
+	cView.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawTurning(int iArguments, char** aszArguments)
+{
+	const char* const	aszNames[] = {"mesh dish", "bar scanner"};
+	CFileUtil			cFileUtil;
+	CModels				cModels;
+	CSheet				cSheet;
+	CChars				szName;
+	bool				bResult;
+	int32				iWay;
+	size				ui;
+
+	cModels.Init();
+	AddTurningModels(&cModels, TURNING_WAYS);
+	cFileUtil.TouchDir(PICTURES_FOLDER "Turning");
+	bResult = true;
+	for (ui = 0; ui < 2; ui++)
+	{
+		cSheet.Init(TURNING_ACROSS * TURNING_BOX, TURNING_WAYS / TURNING_ACROSS * TURNING_BOX);
+		for (iWay = 0; iWay < TURNING_WAYS; iWay++)
+		{
+			szName.Init(aszNames[ui]);
+			szName.Append(" ")->Append(iWay);
+			DrawWay(&cSheet, cModels.Get(szName.Text()), iWay);
+			szName.Kill();
+		}
+		szName.Init(PICTURES_FOLDER "Turning/");
+		szName.Append(aszNames[ui])->Append(".png");
+		bResult = cSheet.SaveChanged(szName.Text()) && bResult;
+		szName.Kill();
+		cSheet.Kill();
+	}
+	cModels.Kill();
+	printf("what turns is drawn\n");
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How some models look, side by side, or draws them on pcPage if it isn't NULL. Gives how high a page that is.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 LayOutPage(CSheet* pcPage, CDrawnModels* pcDrawn)
+{
+	CModelView*	pcView;
+	int32		iLeft;
+	int32		iTop;
+	int32		iRight;
+	int32		iBottom;
+	int32		iAcross;
+	int32		iDown;
+	int32		iHigh;
+	int32		x;
+	int32		y;
+	size		ui;
+
+	iAcross = PAGE_EDGE;
+	iDown = PAGE_EDGE;
+	iHigh = 0;
+	for (ui = 0; ui < pcDrawn->NumDrawn(); ui++)
+	{
+		pcView = &pcDrawn->Get(ui)->acViews[0];
+		pcView->FindSeen(&iLeft, &iTop, &iRight, &iBottom);
+		if (iAcross + iRight - iLeft > PAGE_WIDE)
+		{
+			iAcross = PAGE_EDGE;
+			iDown += iHigh + PAGE_GAP;
+			iHigh = 0;
+		}
+		for (y = iTop; (pcPage != NULL) && (y < iBottom); y++)
+		{
+			for (x = iLeft; x < iRight; x++)
+			{
+				if (pcView->IsSeen(x, y))
+				{
+					pcPage->SetPaint(iAcross + x - iLeft, iDown + y - iTop, pcView->Get(x, y)->sColour);
+				}
+			}
+		}
+		iAcross += iRight - iLeft + PAGE_GAP;
+		iHigh = Greater(iHigh, iBottom - iTop);
+	}
+	return iDown + iHigh + PAGE_EDGE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those whose names start with any of these.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddNamesStarting(CArrayTemplate<char*>* paszDest, CModels* pcModels, int iStarts, char** aszStarts)
+{
+	char*	szName;
+	size	ui;
+	int		i;
+
+	for (ui = 0; ui < pcModels->NumModels(); ui++)
+	{
+		szName = pcModels->Get(ui)->mszName.Text();
+		for (i = 0; i < iStarts; i++)
+		{
+			if (strncmp(szName, aszStarts[i], strlen(aszStarts[i])) == 0)
+			{
+				paszDest->Add(&szName);
+				break;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool Look(int iArguments, char** aszArguments)
+{
+	CArrayTemplate<char*>	aszNames;
+	CModels					cModels;
+	CDrawnModels			cDrawn;
+	CSheet					cPage;
+	bool					bResult;
+
+	cModels.Init();
+	AddEveryModel(&cModels);
+	aszNames.Init();
+	AddNamesStarting(&aszNames, &cModels, iArguments - 1, &aszArguments[1]);
+	if ((iArguments > 1) && (aszNames.NumElements() == 0))
+	{
+		printf("nothing's called that\n");
+		aszNames.Kill();
+		cModels.Kill();
+		return false;
+	}
+	cDrawn.Init(&cModels, (int32)aszNames.NumElements(), aszNames.GetData());
+	cPage.Init(PAGE_WIDE + 10, LayOutPage(NULL, &cDrawn));
+	cPage.Fill(Set32BitColour((uint8)38, (uint8)48, (uint8)52));
+	LayOutPage(&cPage, &cDrawn);
+	bResult = cPage.SaveChanged(aszArguments[0]);
+	printf("%d models\n", (int)cDrawn.NumDrawn());
+	cPage.Kill();
+	cDrawn.Kill();
+	aszNames.Kill();
+	cModels.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's been painted of the oldest props. A tape drive's back is the mainframe's.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool InitPlainPaintings(CPropPaintings* pcPaintings)
+{
+	bool	bResult;
+
+	bResult = pcPaintings->Init(PLAIN_SHEETS);
+	pcPaintings->CopyTurn("mainframe", "tape drive", 1);
+	pcPaintings->CopyTurn("mainframe", "tape drive", 2);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool SavePlainPage(CDrawnModels* pcDrawn, const char* szFile)
+{
+	SSheetPlan	asPlans[MODEL_TURNS];
+	SSheetTurn*	psTurn;
+	CModelView*	pcView;
+	CSheet		cPage;
+	int32		iHigh;
+	int32		x;
+	int32		y;
+	int32		i;
+	size		ui;
+	bool		bResult;
+
+	iHigh = 0;
+	for (ui = 0; ui < pcDrawn->NumDrawn(); ui++)
+	{
+		PlanPropSheet(&asPlans[ui], pcDrawn->Get(ui), 0);
+		iHigh += asPlans[ui].iHeight;
+	}
+	cPage.Init(PLAIN_WIDE * PLAIN_LARGER, iHigh * PLAIN_LARGER);
+	cPage.Fill(Set32BitColour((uint8)24, (uint8)30, (uint8)34));
+	iHigh = 0;
+	for (ui = 0; ui < pcDrawn->NumDrawn(); ui++)
+	{
+		for (i = 0; i < asPlans[ui].iTurns; i++)
+		{
+			psTurn = &asPlans[ui].asTurns[i];
+			pcView = &pcDrawn->Get(ui)->acViews[psTurn->iTurn];
+			for (y = 0; y < psTurn->iHeight * PLAIN_LARGER; y++)
+			{
+				for (x = 0; x < psTurn->iWidth * PLAIN_LARGER; x++)
+				{
+					if (pcView->IsSeen(psTurn->iViewLeft + x / PLAIN_LARGER, psTurn->iViewTop + y / PLAIN_LARGER))
+					{
+						cPage.SetPaint(psTurn->iLeft * PLAIN_LARGER + x, (iHigh + psTurn->iTop) * PLAIN_LARGER + y, pcView->Get(psTurn->iViewLeft + x / PLAIN_LARGER, psTurn->iViewTop + y / PLAIN_LARGER)->sColour);
+					}
+				}
+			}
+		}
+		iHigh += asPlans[ui].iHeight;
+	}
+	bResult = cPage.SaveChanged(szFile);
+	cPage.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool LookPlain(CDrawnModels* pcDrawn, const char* szFile)
+{
+	CPropPaintings	cPaintings;
+	SDrawnModel*	psDrawn;
+	bool			bResult;
+	size			ui;
+	int32			iTurn;
+
+	bResult = InitPlainPaintings(&cPaintings);
+	for (ui = 0; bResult && (ui < pcDrawn->NumDrawn()); ui++)
+	{
+		psDrawn = pcDrawn->Get(ui);
+		for (iTurn = 0; iTurn < MODEL_TURNS; iTurn++)
+		{
+			PaintView(&psDrawn->acViews[iTurn], psDrawn->pcModel->mszName.Text(), iTurn, &cPaintings);
+		}
+	}
+	bResult = bResult && SavePlainPage(pcDrawn, szFile);
+	cPaintings.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FinishPlain(CDrawnModels* pcDrawn)
+{
+	CPropPaintings	cPaintings;
+	bool			bResult;
+
+	bResult = InitPlainPaintings(&cPaintings) && FinishProps(pcDrawn, &cPaintings);
+	cPaintings.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool RunPlain(int iArguments, char** aszArguments)
+{
+	char			aszNames[4][20] = {"swivel chair:0123", "mainframe:0123", "tape drive:03", "billboard:0123"};
+	char*			apszNames[4] = {aszNames[0], aszNames[1], aszNames[2], aszNames[3]};
+	CModels			cModels;
+	CDrawnModels	cDrawn;
+	bool			bResult;
+
+	cModels.Init();
+	AddPlainModels(&cModels);
+	cDrawn.Init(&cModels);
+	if ((iArguments == 2) && (strcmp(aszArguments[0], "look") == 0))
+	{
+		bResult = LookPlain(&cDrawn, aszArguments[1]);
+	}
+	else if ((iArguments == 2) && (strcmp(aszArguments[0], "guides") == 0))
+	{
+		bResult = DrawPropGuides(&cDrawn, "again plain", aszArguments[1], 4, apszNames);
+	}
+	else if (strcmp(aszArguments[0], "finish") == 0)
+	{
+		bResult = FinishPlain(&cDrawn);
+	}
+	else
+	{
+		printf("PaintCity props plain look <out.png>, guides <strip.png> or finish\n");
+		bResult = false;
+	}
+	cDrawn.Kill();
+	cModels.Kill();
+	return bResult;
+}
+
+
+static const SCommand	gasPropCommands[] =
+{
+	{"boxes",	0,	WriteBoxes,		"",								"the tables in SiberCityLib's PropBoxes.cpp and the props' numbers in its Props.h, from their models"},
+	{"guides",	3,	DrawGuides,		"<tag> <strip.png> <names...>",	"guides to paint, several props on each.  A name may end in its turns: \"roof hut:03\""},
+	{"finish",	0,	Finish,			"[names...]",					"Pictures/Props, painted where there's a painting"},
+	{"turning",	0,	DrawTurning,	"",								"Pictures/Turning, what turns twelve ways round"},
+	{"plain",	1,	RunPlain,		"look <out.png> | guides <strip.png> | finish",	"the swivel chair, mainframe, tape drive and billboard, whose cells are in Props.cpp"},
+	{"look",	1,	Look,			"<out.png> [names...]",			"a page of models: those whose names start so"},
+	{"save",	1,	SaveProps,		"<file> [names...]",			"their cells and pixels as text, to compare with another's"},
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool RunPropCommand(int iArguments, char** aszArguments)
+{
+	return RunCommand(gasPropCommands, sizeof(gasPropCommands) / sizeof(SCommand), "props ", iArguments, aszArguments);
+}
+

@@ -40,6 +40,7 @@ struct SViewPixel
 	bool			bWire;
 	bool			bTurned;	//It's of what turns.
 	uint8			uiPart;		//The game cell it's in, row by row from the north west.
+	float64			fAlong;		//How far east on the model it's of.
 	SPaint			sColour;
 };
 
@@ -57,6 +58,8 @@ protected:
 public:
 	void		Init(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom);
 	void		Kill(void);
+
+	void		Crop(void);						//To the least box that has all that's seen.
 
 	int32		GetLeft(void) const;
 	int32		GetTop(void) const;
@@ -99,6 +102,19 @@ public:
 };
 
 
+//Some of a prop's fine cells, one past the last being the second corner.
+struct SModelBox
+{
+	int32	x0;
+	int32	y0;
+	int32	z0;
+	int32	x1;
+	int32	y1;
+	int32	z1;
+	uint16	uiKind;
+};
+
+
 //A prop as solids: one game cell, or a few, and up to 22 fine cells high.  From it come the prop's fine cells and its picture
 //in each of its turns.
 class CModel : public CSolids
@@ -110,12 +126,16 @@ public:
 	int32						miSides;
 	bool						mbTiesByPlace;	//See TakeTiesByPlace.
 	CModel*						mpcCellsOf;		//Or NULL.
+	const SModelBox*			masCells;		//Or NULL.
+	int32						miCells;
 
 	void		Init(const char* szName, int32 iWide, int32 iDeep, int32 iSides);
 	void		Kill(void);
 
 	void		TakeTiesByPlace(void);
 	void		TakeCellsOf(CModel* pcModel);			//Another design of it takes up what it does, whatever it looks like.
+
+	void		TakeCells(const SModelBox* asCells, int32 iCells);	//These, the later over the others, and not its solids'.  They aren't copied.
 
 	int32		NumParts(void) const;
 	void		GetPartName(CChars* pszDest, int32 iPart) const;		//Initialises it.
@@ -126,6 +146,7 @@ public:
 	void		Draw(CModelView* pcView, int32 iTurn);					//Initialises it.
 
 protected:
+	void		FillBoxes(uint16* auiKinds);
 	void		FindEdges(int32 iTurn, int32* piLeft, int32* piTop, int32* piRight, int32* piBottom);
 	void		DrawWire(CModelView* pcView, float64* afNear, CWire* pcWire, int32 iTurn);
 	void		SetPixel(SViewPixel* psPixel, const SPaint& sColour, const SFloat64Vec3& p, const SFloat64Vec3& n, CSolid* pcSolid);

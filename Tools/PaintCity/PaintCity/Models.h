@@ -60,6 +60,7 @@ void	AddIndoorModels(CModels* pcModels);
 void	AddOutdoorModels(CModels* pcModels);
 void	AddTreasureModels(CModels* pcModels);
 void	AddTurningModels(CModels* pcModels, int32 iTurns);
+void	AddPlainModels(CModels* pcModels);			//Not among those.
 
 
 #endif // __MODELS_H__

@@ -28,48 +28,20 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/TypeNames.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
+#include "Commands.h"
+#include "Grounds.h"
+#include "Insides.h"
 #include "PropCommands.h"
+#include "Train.h"
 
 
-typedef bool (*PaintCommand)(int iArguments, char** aszArguments);
-
-
-//What the first word on the command line can be.
-struct SPaintCommand
+static const SCommand	gasCommands[] =
 {
-	const char*		szName;
-	PaintCommand	fRun;
-	const char*		szWhat;
+	{"props",	0,	RunPropCommand,		"<command>",	"the props' models, their tables and their finished sheets"},
+	{"grounds",	0,	RunGroundCommand,	"<command>",	"slabs of ground and water, and the cliffs' and the canal's walls"},
+	{"insides",	0,	RunInsideCommand,	"<command>",	"the walls and floors of rooms"},
+	{"train",	0,	DrawTrain,			"[folder]",		"the railway's train, Pictures/Vehicles"},
 };
-
-
-static const SPaintCommand	gasCommands[] =
-{
-	{"props",	RunPropCommand,	"the props' models, their tables and their finished sheets"},
-};
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static bool PaintCity(int argc, char* argv[])
-{
-	size	ui;
-
-	for (ui = 0; (argc > 1) && (ui < sizeof(gasCommands) / sizeof(SPaintCommand)); ui++)
-	{
-		if (strcmp(argv[1], gasCommands[ui].szName) == 0)
-		{
-			return gasCommands[ui].fRun(argc - 2, &argv[2]);
-		}
-	}
-	for (ui = 0; ui < sizeof(gasCommands) / sizeof(SPaintCommand); ui++)
-	{
-		printf("PaintCity %s <command>	: %s\n", gasCommands[ui].szName, gasCommands[ui].szWhat);
-	}
-	return false;
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -88,7 +60,7 @@ int __cdecl main(int argc, char* argv[])
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
-	bResult = PaintCity(argc, argv);
+	bResult = RunCommand(gasCommands, sizeof(gasCommands) / sizeof(SCommand), "", argc - 1, &argv[1]);
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

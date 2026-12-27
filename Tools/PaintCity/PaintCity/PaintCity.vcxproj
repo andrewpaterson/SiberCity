@@ -84,9 +84,14 @@
     <ClCompile Include="BankModels.cpp" />
     <ClCompile Include="CanalModels.cpp" />
     <ClCompile Include="Clump.cpp" />
+    <ClCompile Include="Commands.cpp" />
+    <ClCompile Include="DrawnModels.cpp" />
+    <ClCompile Include="GrassAndWater.cpp" />
     <ClCompile Include="GroundModels.cpp" />
+    <ClCompile Include="Grounds.cpp" />
     <ClCompile Include="HomeModels.cpp" />
     <ClCompile Include="IndoorModels.cpp" />
+    <ClCompile Include="Insides.cpp" />
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="ModelPaints.cpp" />
     <ClCompile Include="Models.cpp" />
@@ -96,12 +101,20 @@
     <ClCompile Include="Paint.cpp" />
     <ClCompile Include="PaintCity.cpp" />
     <ClCompile Include="ParkModels.cpp" />
+    <ClCompile Include="PlainModels.cpp" />
     <ClCompile Include="Prism.cpp" />
     <ClCompile Include="PropCommands.cpp" />
+    <ClCompile Include="PropGuides.cpp" />
+    <ClCompile Include="PropPainter.cpp" />
+    <ClCompile Include="PropPaintings.cpp" />
+    <ClCompile Include="PropSheets.cpp" />
+    <ClCompile Include="PropTables.cpp" />
     <ClCompile Include="PythonMath.cpp" />
     <ClCompile Include="RoofModels.cpp" />
+    <ClCompile Include="Sheet.cpp" />
     <ClCompile Include="ShopModels.cpp" />
     <ClCompile Include="Solid.cpp" />
+    <ClCompile Include="Train.cpp" />
     <ClCompile Include="TreasureModels.cpp" />
     <ClCompile Include="TreeModels.cpp" />
     <ClCompile Include="WallModels.cpp" />
@@ -110,6 +123,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Clump.h" />
+    <ClInclude Include="Commands.h" />
+    <ClInclude Include="DrawnModels.h" />
+    <ClInclude Include="Grounds.h" />
+    <ClInclude Include="Insides.h" />
     <ClInclude Include="Model.h" />
     <ClInclude Include="ModelPaints.h" />
     <ClInclude Include="ModelParts.h" />
@@ -118,8 +135,13 @@
     <ClInclude Include="Paint.h" />
     <ClInclude Include="Prism.h" />
     <ClInclude Include="PropCommands.h" />
+    <ClInclude Include="PropPaintings.h" />
+    <ClInclude Include="PropSheets.h" />
+    <ClInclude Include="PropTables.h" />
     <ClInclude Include="PythonMath.h" />
+    <ClInclude Include="Sheet.h" />
     <ClInclude Include="Solid.h" />
+    <ClInclude Include="Train.h" />
     <ClInclude Include="TreeModels.h" />
   </ItemGroup>
   <ItemGroup>
