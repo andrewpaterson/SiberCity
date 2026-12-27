@@ -31,7 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define RIDE_BUS_CELL_TICKS	10		//How long a bus takes for each game cell, with its stops and the lights.
 #define RIDE_BUS_WAIT		450		//Ticks that people wait for one, on the whole.
 #define RIDE_BUS_HOLDS		40		//People.
-#define RIDE_TRAIN_CELL_TICKS	5 / 2	//A train's, but for its stops,
+#define RIDE_TRAIN_TICKS(CELLS)	((CELLS) * 5 / 2)	//A train's, but for its stops,
 #define RIDE_TRAIN_STOP		270		//what each of those takes, with slowing down for it,
 #define RIDE_TRAIN_WAIT		700		//how long it's waited for,
 #define RIDE_TRAIN_CLIMB	300		//and how long the stairs and the platform take, up and down.
@@ -740,7 +740,7 @@ int32 CCityRides::GetTrainTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
 
 	sFrom = GetPlatformCell(masStops.Get(FindStop(uiLine, uiCall)), 0, 0);
 	sTo = GetPlatformCell(masStops.Get(FindStop(uiLine, uiCallTo)), 0, 0);
-	return RIDE_TRAIN_WAIT + RIDE_TRAIN_CLIMB + (abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y)) * RIDE_TRAIN_CELL_TICKS + (uiCallTo - uiCall) * RIDE_TRAIN_STOP;
+	return RIDE_TRAIN_WAIT + RIDE_TRAIN_CLIMB + RIDE_TRAIN_TICKS(abs(sFrom.x - sTo.x) + abs(sFrom.y - sTo.y)) + (uiCallTo - uiCall) * RIDE_TRAIN_STOP;
 }
 
 

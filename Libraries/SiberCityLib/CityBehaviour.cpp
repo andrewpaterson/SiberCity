@@ -37,11 +37,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLACE_LISTS				4096	//That what's left lying is shared out among.
 #define RUN_UP_MINUTES			75		//Of everyone's day before it's first seen.
 #define FIRST_DAY				7		//A Monday.  The week's rent is paid on it.
-#define WAY_LONGER				5 / 4	//Than straight there: the ways round, and waiting to cross.
-#define WAY_LONGER_INDOORS		5 / 4	//The ways round there, and the others who are about.
+#define WAY_ROUND(FAR)			((FAR) * 5 / 4)	//Straight there, and the ways round and waiting to cross.
+#define WAY_ROUND_INDOORS(FAR)	((FAR) * 5 / 4)	//The ways round there, and the others who are about.
 #define FAR_MOST				60000
 #define WAY_AS_RECKONED			16
-#define WAY_WAITING				9 / 8	//Than the way itself, for waiting to cross.
+#define WAY_WAITING(FAR)		((FAR) * 9 / 8)	//The way itself, and waiting to cross.
 #define WAY_LONGEST				64
 #define WAY_LEARNT_FROM			20		//Minutes.  Nothing's learnt from less of a walk.
 #define ROUND_NEAR				40		//Fine cells from their desk that those who work at one go to see to something.
@@ -1356,8 +1356,8 @@ void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
 	uiDoor = msParts.pcWays->GetDoorOf(GetPost(uiPost)->sPlace);
 	sWork = (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetPlaceCell(GetPost(uiPost)->sPlace);
 	msParts.pcPaths->Measure(sHome);
-	iFar = GetFarByAny(uiWho, sHome, sWork, msParts.pcPaths->GetMeasured(sWork) * PATTERN_SIZE * WAY_WAITING) * WAY_AS_RECKONED;
-	iReckoned = Greater(GetFarByAny(uiWho, sHome, sWork, (abs(sHome.x - sWork.x) + abs(sHome.y - sWork.y)) * PATTERN_SIZE * WAY_LONGER), 1);
+	iFar = GetFarByAny(uiWho, sHome, sWork, WAY_WAITING(msParts.pcPaths->GetMeasured(sWork) * PATTERN_SIZE)) * WAY_AS_RECKONED;
+	iReckoned = Greater(GetFarByAny(uiWho, sHome, sWork, WAY_ROUND((abs(sHome.x - sWork.x) + abs(sHome.y - sWork.y)) * PATTERN_SIZE)), 1);
 	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iFar / iReckoned, WAY_AS_RECKONED / 2), WAY_LONGEST);
 }
 
@@ -1701,7 +1701,7 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	pcWays = msParts.pcWays;
 	if (pcWays->IsSameLot(sFrom, sTo))
 	{
-		iFar = pcWays->GetFar(sFrom, sTo) * WAY_LONGER_INDOORS;
+		iFar = WAY_ROUND_INDOORS(pcWays->GetFar(sFrom, sTo));
 	}
 	else
 	{
@@ -1720,15 +1720,15 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 			sOther = pcWays->GetDoor(uiDoor)->sOutside;
 			iFar += pcWays->GetFar(MakeCityPlace(pcWays->GetDoor(uiDoor)->sInside, 0), sTo);
 		}
-		iFar = iFar * WAY_LONGER_INDOORS;
+		iFar = WAY_ROUND_INDOORS(iFar);
 		if (mbFromHome)
 		{
-			iFar += GetFarByAny(uiWho, sOne, sOther, msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE * WAY_WAITING);
+			iFar += GetFarByAny(uiWho, sOne, sOther, WAY_WAITING(msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE));
 		}
 		else
 		{
 			uiPost = GetPerson(uiWho)->uiPost;
-			iStreets = GetFarByAny(uiWho, sOne, sOther, (abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y)) * PATTERN_SIZE * WAY_LONGER);
+			iStreets = GetFarByAny(uiWho, sOne, sOther, WAY_ROUND((abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y)) * PATTERN_SIZE));
 			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
 			{
 				iStreets = iStreets * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;
