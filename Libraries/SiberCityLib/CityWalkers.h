@@ -250,6 +250,7 @@ protected:
 	void			LookAtRoad(SCityWalker* psWalker);
 	bool			WouldStepOff(SCityWalker* psWalker);
 	bool			CanWalkInRoad(SCityWalker* psWalker);
+	void			LearnRoadAhead(SCityWalker* psWalker);
 	bool			IsRoadAhead(SCityWalker* psWalker, int32 iPlaces);
 	int16			FindRoad(SCityWalker* psWalker, size uiRoom);
 	int16			GetRoadBeside(SInt32Vec3 sPlace, SInt32Vec2 sLeft, int32 iSide);

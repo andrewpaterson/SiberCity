@@ -132,33 +132,51 @@ int16 CCityWalkers::FindRoad(SCityWalker* psWalker, size uiRoom)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How much there is of the road at each of the places ahead that's to be known, or as many as they've left.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::LearnRoadAhead(SCityWalker* psWalker)
+{
+	size	uiEnd;
+	size	ui;
+
+	uiEnd = Lesser(GetRoomNow(psWalker) + ROAD_KNOWN, psWalker->asRoom.NumElements());
+	for (ui = GetRoomNow(psWalker); ui < uiEnd; ui++)
+	{
+		FindRoad(psWalker, ui);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether there's room at the edge of the road, on one side all along, for so many places ahead.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsRoadAhead(SCityWalker* psWalker, int32 iPlaces)
 {
 	size	uiNow;
-	size	uiEnd;
-	size	ui;
-	int16	iFirst;
+	int16	iBefore;
 	int16	iRoad;
-	bool	bRoom;
+	int32	i;
 
+	LearnRoadAhead(psWalker);
 	uiNow = GetRoomNow(psWalker);
-	uiEnd = uiNow + ROAD_KNOWN;
-	bRoom = uiEnd <= psWalker->asRoom.NumElements();		//Or else they're nearly at the end of their way.
-	uiEnd = bRoom ? uiEnd : psWalker->asRoom.NumElements();
-	iFirst = 0;
-	for (ui = uiNow; ui < uiEnd; ui++)
+	if (uiNow + ROAD_KNOWN > psWalker->asRoom.NumElements())
 	{
-		iRoad = FindRoad(psWalker, ui);
-		if (ui < uiNow + iPlaces)
-		{
-			bRoom = bRoom && (iRoad != 0) && ((iFirst == 0) || ((iRoad > 0) == (iFirst > 0)));
-			iFirst = iRoad;
-		}
+		return false;		//They're nearly at the end of their way.
 	}
-	return bRoom;
+	iBefore = 0;
+	for (i = 0; i < iPlaces; i++)
+	{
+		iRoad = FindRoad(psWalker, uiNow + i);
+		if ((iRoad == 0) || ((iBefore != 0) && ((iRoad > 0) != (iBefore > 0))))
+		{
+			return false;
+		}
+		iBefore = iRoad;
+	}
+	return true;
 }
 
 
@@ -250,7 +268,7 @@ void CCityWalkers::LookAtRoad(SCityWalker* psWalker)
 		}
 		else
 		{
-			IsRoadAhead(psWalker, 0);		//So that it's known where something's parked.
+			LearnRoadAhead(psWalker);		//So that it's known where something's parked.
 		}
 	}
 	if ((psPassing->uiRoadside == RO_Back) && !IsOffKerb(psWalker))
