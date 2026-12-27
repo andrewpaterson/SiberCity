@@ -238,17 +238,10 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 
 	CPersonWorld::FindWant(uiWho, psWant);
 	psInvite = GetInvite(uiWho);
-	if (psInvite->uiTask != BEHAVIOUR_NONE)
+	if ((psInvite->uiTask != BEHAVIOUR_NONE) && (psWant->sReason.uiLevel != BL_Reaction) && FindInvited(uiWho, &sWant))
 	{
-		if (IsInviteOver(uiWho))
-		{
-			psInvite->Init();
-		}
-		else if ((psWant->sReason.uiLevel != BL_Reaction) && FindInvited(uiWho, &sWant))
-		{
-			KeepStronger(psWant, &sWant);
-			DressFirst(uiWho, psWant);
-		}
+		KeepStronger(psWant, &sWant);
+		DressFirst(uiWho, psWant);
 	}
 	FindAppointment(uiWho, psWant);
 	FindSupper(uiWho, psWant);
@@ -257,6 +250,21 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	FindSnack(uiWho, psWant);
 	FindFamily(uiWho, psWant);
 	FindVisit(uiWho, psWant);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::SettleBefore(uint16 uiWho)
+{
+	if ((GetInvite(uiWho)->uiTask != BEHAVIOUR_NONE) && IsInviteOver(uiWho))
+	{
+		GetInvite(uiWho)->Init();
+	}
+	SettleAppointment(uiWho);
 }
 
 

@@ -63,6 +63,7 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	sParts.pcRoutes = &mcRoutes;
 	sParts.pcHomes = &mcHomes;
 	sParts.pcTraffic = &mcTraffic;
+	sParts.pcThreads = &mcThreads;
 	cPlan.Init();
 	cPlan.Make(&mcHomes, pcCity->muiSeed, uiPeopleMost);
 	pBehaviour = OPMalloc<CCityBehaviour>(&sParts, &cPlan, (uint16)miMinute);

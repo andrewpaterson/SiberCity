@@ -48,6 +48,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define IN_BED_STEP				3		//Of PTA_LieInWard.
 #define AT_WORK_FAR				20		//Minutes from their post that someone's still at work.
 #define WORK_OFFICE_FAR			200		//Minutes that they'd go to be found a post.
+#define WANTS_EACH				16		//Of those who take a turn, how many a thread sees to at a time.
 #define WORK_OFFICE_OPENS		(8 * 60 + 30)
 #define WORK_OFFICE_SHUTS		(16 * 60)
 
@@ -804,7 +805,7 @@ void CCityBehaviour::LearnWay(uint16 uiWho)
 // it, and there's no getting off a bus between stops.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::TakeTurn(uint16 uiWho)
+bool CCityBehaviour::StartTurn(uint16 uiWho)
 {
 	PassJam(uiWho);
 	if (mcWalkers.IsWalking(uiWho))
@@ -812,20 +813,81 @@ void CCityBehaviour::TakeTurn(uint16 uiWho)
 		if (mcWalkers.IsCrossing(uiWho) || mcWalkers.IsAboard(uiWho))
 		{
 			PassMinute(uiWho);
-			return;
+			return false;
 		}
 		SetPlace(uiWho, mcWalkers.GetPlace(uiWho));
 	}
 	else if (IsShutIn(uiWho))
 	{
 		PassMinute(uiWho);
-		return;
+		return false;
 	}
-	CPersonWorld::TakeTurn(uiWho);
+	return CPersonWorld::StartTurn(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::EndTurn(uint16 uiWho)
+{
+	CPersonWorld::EndTurn(uiWho);
 	Follow(uiWho);
 	AskAlong(uiWho);
 	PassAppointment(uiWho);
 }
+
+
+//Whose wants are being shared out.
+struct SShareWants
+{
+	CCityBehaviour*	pcPeople;
+	uint16			uiFrom;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::ShareWants(void* pvWants, size uiFrom, size uiEnd)
+{
+	SShareWants*	psWants;
+
+	psWants = (SShareWants*)pvWants;
+	psWants->pcPeople->FindWantsOf((uint16)(psWants->uiFrom + uiFrom), (uint16)(psWants->uiFrom + uiEnd));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Shared out among the city's threads.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindWants(uint16 uiFrom, uint16 uiEnd)
+{
+	SShareWants	sWants;
+
+	if (msParts.pcThreads == NULL)
+	{
+		FindWantsOf(uiFrom, uiEnd);
+		return;
+	}
+	sWants.pcPeople = this;
+	sWants.uiFrom = uiFrom;
+	msParts.pcThreads->Share(ShareWants, &sWants, (size)(uiEnd - uiFrom), WANTS_EACH);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::GetDecider(void) { return (uint8)GetCityThread(); }
 
 
 //////////////////////////////////////////////////////////////////////////

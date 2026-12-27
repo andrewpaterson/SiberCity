@@ -358,6 +358,7 @@ void TestCityPeopleFile(void)
 	sParts.pcRoutes = &sCity.cRoutes;
 	sParts.pcHomes = &sCity.cHomes;
 	sParts.pcTraffic = NULL;
+	sParts.pcThreads = NULL;
 
 	pPeople = MakePeople(&sParts, 12 * 60);
 	cStore.Init(&sCity.cMaker.mcGrid, &sCity.cMaker.mcPictures, NULL);

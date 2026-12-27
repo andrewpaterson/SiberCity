@@ -518,6 +518,58 @@ bool CCityBehaviour::IsKeptFromMeeting(uint16 uiWho, uint32 uiOffer)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where they are, or could be, at what the two of them were to do together, or ITEM_NONE if there's no room for them or it's shut.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityBehaviour::FindAppointmentOffer(uint16 uiWho)
+{
+	SAppointment*	psAppointment;
+	uint32			uiOffer;
+
+	psAppointment = GetAppointment(uiWho);
+	if (GetTaskOf(uiWho) == psAppointment->uiTask)
+	{
+		return mpSteps->Get(uiWho)->sWant.uiOffer;
+	}
+	uiOffer = FindOfferIn(uiWho, psAppointment->uiShop, GetServiceOf(psAppointment->uiTask), psAppointment->uiTask);
+	return ((uiOffer != ITEM_NONE) && MayTake(uiWho, uiOffer) && (GetHouseholdOf(uiWho)->iMoney >= (int32)GetPrice(uiOffer))) ? uiOffer : ITEM_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's over once they've been in and come out.  If they can't go in they stay outside and talk, and so does the other if they
+// aren't in yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::SettleAppointment(uint16 uiWho)
+{
+	SAppointment*	psAppointment;
+	SAppointment*	psOther;
+
+	psAppointment = GetAppointment(uiWho);
+	if ((psAppointment->uiWith == BEHAVIOUR_NONE) || !psAppointment->bMet || (psAppointment->uiTask == BEHAVIOUR_NONE) || IsAsleep(uiWho) || (GetCreature(uiWho)->uiUnwell != 0))
+	{
+		return;
+	}
+	if (psAppointment->bIn && (GetTaskOf(uiWho) != psAppointment->uiTask))
+	{
+		psAppointment->Init();
+	}
+	else if (FindAppointmentOffer(uiWho) == ITEM_NONE)
+	{
+		psAppointment->uiTask = BEHAVIOUR_NONE;
+		psOther = GetAppointment(psAppointment->uiWith);
+		if ((psOther->uiWith == uiWho) && !psOther->bIn)
+		{
+			psOther->uiTask = BEHAVIOUR_NONE;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They set out in time to be there, and once both are they go in, if they were to and there's room for them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -544,35 +596,10 @@ void CCityBehaviour::FindAppointment(uint16 uiWho, SWant* psWant)
 	}
 	else if (psAppointment->bMet && (psAppointment->uiTask != BEHAVIOUR_NONE))
 	{
-		if (GetTaskOf(uiWho) == psAppointment->uiTask)
-		{
-			uiOffer = mpSteps->Get(uiWho)->sWant.uiOffer;
-		}
-		else if (psAppointment->bIn)
-		{
-			psAppointment->Init();
-			return;
-		}
-		else
-		{
-			uiOffer = FindOfferIn(uiWho, psAppointment->uiShop, GetServiceOf(psAppointment->uiTask), psAppointment->uiTask);
-			if ((uiOffer != ITEM_NONE) && (!MayTake(uiWho, uiOffer) || (GetHouseholdOf(uiWho)->iMoney < (int32)GetPrice(uiOffer))))
-			{
-				uiOffer = ITEM_NONE;
-			}
-		}
+		uiOffer = FindAppointmentOffer(uiWho);
 		if (uiOffer != ITEM_NONE)
 		{
 			sWant.Init(psAppointment->uiTask, MEET_STRENGTH, uiOffer, BL_Tie, CN_Company, psAppointment->uiWith);
-		}
-		else
-		{
-			//There's no room, or it's shut: they stay outside and talk, and so does the other if they aren't in yet.
-			psAppointment->uiTask = BEHAVIOUR_NONE;
-			if ((GetAppointment(psAppointment->uiWith)->uiWith == uiWho) && !GetAppointment(psAppointment->uiWith)->bIn)
-			{
-				GetAppointment(psAppointment->uiWith)->uiTask = BEHAVIOUR_NONE;
-			}
 		}
 	}
 	KeepStronger(psWant, &sWant);

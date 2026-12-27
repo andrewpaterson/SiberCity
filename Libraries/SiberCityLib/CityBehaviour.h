@@ -52,7 +52,8 @@ struct SCityParts
 	CIndoorWays*	pcWays;
 	CCityRoutes*	pcRoutes;
 	CCityHomes*		pcHomes;
-	CCityTraffic*	pcTraffic;		//May be NULL.
+	CCityTraffic*	pcTraffic;		//May be NULL,
+	CCityThreads*	pcThreads;		//and so may this, for whatever's done by whoever asks.
 };
 
 
@@ -288,7 +289,7 @@ public:
 	const SWorkKind*	GetWorkOf(uint16 uiPost);
 
 	void				NextMinute(void) override;
-	void				TakeTurn(uint16 uiWho) override;
+	uint8				GetDecider(void) override;
 	void				TakeSeenTurn(uint16 uiWho) override;
 	uint16				GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo) override;
 	uint16				GetWayToPost(uint16 uiWho) override;
@@ -350,6 +351,13 @@ public:
 	size				NumAsleep(void);
 
 protected:
+	bool				StartTurn(uint16 uiWho) override;
+	void				EndTurn(uint16 uiWho) override;
+	void				SettleBefore(uint16 uiWho) override;
+	void				FindWants(uint16 uiFrom, uint16 uiEnd) override;
+	static void			ShareWants(void* pvWants, size uiFrom, size uiEnd);
+	void				SettleAppointment(uint16 uiWho);
+	uint32				FindAppointmentOffer(uint16 uiWho);
 	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
 	SHomeArea*			GetArea(size uiArea);
