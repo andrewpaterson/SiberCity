@@ -17,6 +17,7 @@ of its turns, in `Pictures/Props`. It needs nothing but Python 3.
 | `insides.py` | The walls, doors and floors of rooms: the sheets that are painted, and the pictures cut out of it |
 | `models.py` | Makes every model, and writes `PropBoxes.cpp` and the props' numbers in `Props.h` |
 | `pictures.py` | Guides to paint, and the finished sheets, with as much of a painting over the model as looks right |
+| `plain.py` | The swivel chair, mainframe, tape drive and billboard, whose cells are in `Props.cpp`: a model of each to paint over, and their finished sheets |
 | `train.py` | The railway's trains, all twelve ways round: `Pictures/Vehicles/train ....png` |
 | `water.py` | The canal's water: `Pictures/Grounds/... water slab.png` |
 | `painted` | What PixelLab made of the guides, and where each thing is on them |

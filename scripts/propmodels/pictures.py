@@ -74,11 +74,11 @@ def bounds(v): return min(a for a, b in v), min(b for a, b in v), max(a for a, b
 def load(): return {p["name"]: p for p in pickle.load(open(HERE + "props.pickle", "rb"))}
 
 
-def paints():
+def paints(tag=""):
     """{(name, turn): {(x, y): colour}} of what's been painted.  What's been repainted is in REPAINTED too, and is the take better.json says, or none if that's 0."""
     o = {}
     better = json.load(open(W + "better.json")) if os.path.exists(W + "better.json") else {}
-    for f in sorted(glob.glob(W + "* where.json")):
+    for f in sorted(glob.glob(W + tag + "* where.json")):
         new = os.path.basename(f).startswith("again ")
         for take in (1, 2, 3):
             g = f.replace(" where.json", " painted.png" if take == 1 else " painted %d.png" % take)
@@ -104,7 +104,7 @@ WEIGHT = {"big billboard": 1, "fish stall": .35, "dumpling bar": .45, "wall rise
           "fridge": .3, "kitchen counter": .3, "kitchen sink": .3, "shower": .3, "lockers": .4, "bath": .3, "toilet": .3, "washing machine": .3, "cooker": .4, "long table": .3, "generator": .3, "television": .45, "television crate": .4, "home terminal": .5, "sleeping pods": .25, "boiler": .25,
           "safe": .15, "water cooler": .2, "rolling shelves": .4, "chiller": .4, "switch rack": .4, "cable frame": .35, "tube station": .4, "left desk": .3, "lifted floor": .35, "time clock": .3, "tapped cables": .3, "board table": .3, "pool terminal": .4,
           "treatment couch": .35, "song table": .25, "booth table": .25, "repair bench": .4, "table game": .4, "bath pool": .45, "stock pots": .4, "bar counter": .45, "stacked sets": .5}
-AGAIN = {"hot plate": .3, "toilet": .3, "drinks cabinet": .3, "disk drives": .6}      #The same of what's repainted, if not .92.
+AGAIN = {"hot plate": .3, "toilet": .3, "drinks cabinet": .3, "disk drives": .6, "billboard": .4}      #The same of what's repainted, if not .92.
 ALIKE = {"wire pole first": "wire pole", "wire pole last": "wire pole"}      #What's painted as another is.
 PLAIN = {("roof hut", 0), ("roof hut", 3), ("whip aerials", 0), ("dipole ring", 0), ("home aerials", 0), ("home aerials", 3), ("comb aerial", 0), ("comb aerial", 3), ("mesh dish", 0), ("bar scanner", 0)} | {(n, t) for n in ("kitchen island", "small fridge", "cupboard", "street bins") for t in (0, 3)}
 
