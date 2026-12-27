@@ -92,7 +92,7 @@ void COpenGround::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 SOpenCell* COpenGround::GetCell(int32 x, int32 y)
 {
-	return masCells.Get((size)y * mpcLayout->GetWidth() + x);
+	return masCells.Get(mpcLayout->GetCellIndex(x, y));
 }
 
 

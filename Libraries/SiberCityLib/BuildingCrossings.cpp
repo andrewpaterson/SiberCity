@@ -168,7 +168,7 @@ bool CBuildingCrossings::IsEnd(SInt32Vec2 sCell, int32 iStorey)
 		return false;
 	}
 	psBuilding = mpasBuildings->Get(uiLot);
-	psCell = mpasCells->Get((size)sCell.y * mpcLayout->GetWidth() + sCell.x);
+	psCell = mpasCells->Get(mpcLayout->GetCellIndex(sCell.x, sCell.y));
 	return (psCell->uiLow <= iStorey) && (psCell->uiStoreys > iStorey) && (psBuilding->iUnits > 0) && psBuilding->asUnits[psCell->uiUnit].bCore &&
 		(psBuilding->eKind != BK_HouseRow) && (psBuilding->eKind != BK_ShopRow) && (psBuilding->eKind != BK_Small) && (psBuilding->eKind != BK_Shanty);
 }

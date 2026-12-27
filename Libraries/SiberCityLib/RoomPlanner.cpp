@@ -538,7 +538,7 @@ SBuiltCell* CRoomPlanner::GetBuilt(int32 x, int32 y)
 	{
 		return NULL;
 	}
-	return mpasCells->Get((size)(y + mpsLot->cRect.GetTop()) * mpcLayout->GetWidth() + x + mpsLot->cRect.GetLeft());
+	return mpasCells->Get(mpcLayout->GetCellIndex(x + mpsLot->cRect.GetLeft(), y + mpsLot->cRect.GetTop()));
 }
 
 

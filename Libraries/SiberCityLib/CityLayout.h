@@ -205,6 +205,7 @@ public:
 	int32					GetDepth(void) const;
 	bool					IsInside(int32 x, int32 y) const;
 	SLayoutCell*			GetCell(int32 x, int32 y);
+	size					GetCellIndex(int32 x, int32 y);
 	ECityGround				GetGround(int32 x, int32 y);
 	SLayoutLot*				GetLotAt(int32 x, int32 y);				//NULL outside the city and on a road.
 	SLayoutRoad*			GetRoadAt(int32 x, int32 y);			//NULL outside it and on a lot.

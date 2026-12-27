@@ -251,8 +251,17 @@ bool CCityLayout::IsInside(int32 x, int32 y) const
 //////////////////////////////////////////////////////////////////////////
 SLayoutCell* CCityLayout::GetCell(int32 x, int32 y)
 {
-	return IsInside(x, y) ? masCells.Get((size)y * msSize.x + x) : NULL;
+	return IsInside(x, y) ? masCells.Get(GetCellIndex(x, y)) : NULL;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a cell inside the city is in an array with one of something for each of
+// them, row by row.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityLayout::GetCellIndex(int32 x, int32 y) { return (size)y * msSize.x + x; }
 
 
 //////////////////////////////////////////////////////////////////////////

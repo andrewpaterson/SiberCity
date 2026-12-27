@@ -490,7 +490,7 @@ void CGroundMaker::SetCellHeight(int32 x, int32 y, uint8 uiHeight)
 	{
 		*mauiCells.Add() = GROUND_NONE;
 	}
-	*mauiCells.Get((size)y * mpcLayout->GetWidth() + x) = uiHeight;
+	*mauiCells.Get(mpcLayout->GetCellIndex(x, y)) = uiHeight;
 }
 
 
@@ -503,7 +503,7 @@ uint8 CGroundMaker::GetCellHeight(int32 x, int32 y)
 {
 	uint8	uiHeight;
 
-	uiHeight = (mauiCells.NumElements() != 0) ? *mauiCells.Get((size)y * mpcLayout->GetWidth() + x) : (uint8)GROUND_NONE;
+	uiHeight = (mauiCells.NumElements() != 0) ? *mauiCells.Get(mpcLayout->GetCellIndex(x, y)) : (uint8)GROUND_NONE;
 	return (uiHeight != GROUND_NONE) ? uiHeight : GetLotHeight(mpcLayout->GetCell(x, y)->uiLot);
 }
 

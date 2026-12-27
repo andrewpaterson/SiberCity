@@ -667,7 +667,7 @@ void CCityTraffic::MarkCrossings(size uiJunction)
 			{
 				iSide = (y * TRAFFIC_CELL < psJunction->sMiddle.y) ? CS_North : CS_South;
 			}
-			*mauiCrossings.Get((size)y * mpcCity->mcLayout.GetWidth() + x) = (uint16)(uiJunction * CS_Max + iSide);
+			*mauiCrossings.Get(mpcCity->mcLayout.GetCellIndex(x, y)) = (uint16)(uiJunction * CS_Max + iSide);
 		}
 	}
 }
@@ -748,7 +748,7 @@ void CCityTraffic::ClearPeople(void)
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityTraffic::GetCrossing(SInt32Vec2 sCell)
 {
-	return (!mauiCrossings.IsEmpty() && mpcCity->mcLayout.IsInside(sCell.x, sCell.y)) ? *mauiCrossings.Get((size)sCell.y * mpcCity->mcLayout.GetWidth() + sCell.x) : CITY_NONE;
+	return (!mauiCrossings.IsEmpty() && mpcCity->mcLayout.IsInside(sCell.x, sCell.y)) ? *mauiCrossings.Get(mpcCity->mcLayout.GetCellIndex(sCell.x, sCell.y)) : CITY_NONE;
 }
 
 

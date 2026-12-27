@@ -264,7 +264,7 @@ bool CBuildingPlanner::HasNeighbourLike(size uiLot, EBuildingKind eKind)
 			(psOther->cRect.GetTop() <= mpsLot->cRect.GetBottom() + 3) && (psOther->cRect.GetBottom() >= mpsLot->cRect.GetTop() - 3))
 		{
 			sPlace.Init((psOther->cRect.GetLeft() + psOther->cRect.GetRight()) / 2, (psOther->cRect.GetTop() + psOther->cRect.GetBottom()) / 2);
-			if ((eKind != BK_Block) || (mpasCells->Get((size)sPlace.y * mpcLayout->GetWidth() + sPlace.x)->uiStyle == muiStyle))
+			if ((eKind != BK_Block) || (GetCell(sPlace.x, sPlace.y)->uiStyle == muiStyle))
 			{
 				return true;
 			}
@@ -405,13 +405,21 @@ void CBuildingPlanner::Set(int32 iAlong, int32 iBack, int32 iWide, int32 iDeep, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of anywhere in the city.
+//
+//////////////////////////////////////////////////////////////////////////
+SBuiltCell* CBuildingPlanner::GetCell(int32 x, int32 y) { return mpasCells->Get(mpcLayout->GetCellIndex(x, y)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingPlanner::SetCell(int32 x, int32 y, int32 iLow, int32 iStoreys, uint8 uiStyle, int32 iUnit)
 {
 	SBuiltCell*	psCell;
 
-	psCell = mpasCells->Get((size)y * mpcLayout->GetWidth() + x);
+	psCell = GetCell(x, y);
 	psCell->uiLow = (uint8)iLow;
 	psCell->uiStoreys = (uint8)iStoreys;
 	psCell->uiStyle = uiStyle;
@@ -435,7 +443,7 @@ void CBuildingPlanner::PlaceCores(void)
 	{
 		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 		{
-			psCell = mpasCells->Get((size)y * mpcLayout->GetWidth() + x);
+			psCell = GetCell(x, y);
 			if (psCell->uiStoreys > 0)
 			{
 				psUnit = &mpsBuilding->asUnits[psCell->uiUnit];
@@ -536,7 +544,7 @@ bool CBuildingPlanner::IsCoreClear(int32 x, int32 y, int32 iUnit)
 
 	for (i = 0; i < UNIT_CORE * UNIT_CORE; i++)
 	{
-		psCell = mpasCells->Get((size)(y + i / UNIT_CORE) * mpcLayout->GetWidth() + x + i % UNIT_CORE);
+		psCell = GetCell(x + i % UNIT_CORE, y + i / UNIT_CORE);
 		if ((psCell->uiUnit != iUnit) || (psCell->uiLow != 0) || (psCell->uiStoreys != mpsBuilding->asUnits[iUnit].iStoreys))
 		{
 			return false;
@@ -834,7 +842,7 @@ void CBuildingPlanner::CutLoose(int32 iStoreys)
 		asNext.Init();
 		sPlace = GetLotPlace(mpsLot, miLength / 2, miDepth / 2);
 		asNext.Add(&sPlace);
-		mpasCells->Get((size)sPlace.y * mpcLayout->GetWidth() + sPlace.x)->uiUnit |= STOREY_REACHED;
+		GetCell(sPlace.x, sPlace.y)->uiUnit |= STOREY_REACHED;
 		for (uiNext = 0; uiNext < asNext.NumElements(); uiNext++)
 		{
 			for (iSide = 0; iSide < CS_Max; iSide++)
@@ -845,7 +853,7 @@ void CBuildingPlanner::CutLoose(int32 iStoreys)
 				{
 					continue;
 				}
-				psCell = mpasCells->Get((size)sPlace.y * mpcLayout->GetWidth() + sPlace.x);
+				psCell = GetCell(sPlace.x, sPlace.y);
 				if ((iStorey >= psCell->uiLow) && (iStorey < psCell->uiStoreys) && ((psCell->uiUnit & STOREY_REACHED) == 0))
 				{
 					psCell->uiUnit |= STOREY_REACHED;
@@ -859,7 +867,7 @@ void CBuildingPlanner::CutLoose(int32 iStoreys)
 		{
 			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 			{
-				psCell = mpasCells->Get((size)y * mpcLayout->GetWidth() + x);
+				psCell = GetCell(x, y);
 				if (((psCell->uiUnit & STOREY_REACHED) == 0) && (iStorey >= psCell->uiLow) && (iStorey < psCell->uiStoreys))
 				{
 					psCell->uiStoreys = (uint8)((iStorey == psCell->uiLow) ? 0 : iStorey);

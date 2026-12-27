@@ -125,6 +125,8 @@ protected:
 	void			GetWallLayout(int32 x, int32 y, SWallLayout* psDest);
 	uint8			GetLaidFront(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psFeatures);
 	SBuiltCell*		GetCell(int32 x, int32 y);
+	SLotBuilding*	GetBuildingAt(int32 x, int32 y);
+	bool			HasBackDoor(int32 x, int32 y, ECitySide eSide);
 	bool			IsSameUnit(int32 x, int32 y, int32 iOtherX, int32 iOtherY);
 	bool			IsAtFront(int32 x, int32 y);
 	bool			IsPost(int32 x, int32 y);
