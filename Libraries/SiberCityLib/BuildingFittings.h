@@ -114,7 +114,9 @@ protected:
 	uint16	GetNeon(const SWallCell* psWall, ENeon eNeon, int32 iWhat);
 	uint16	GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon, int32 iWhat);
 
+	bool	CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
 	bool	Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
+	bool	HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 uiFoot, uint16 uiProp);
 	bool	Hang(const SWallCell* psWall, int32 iUp, uint16 uiProp);
 	bool	HangAbove(const SWallCell* psWall, int32 iUp, uint16 uiProp);
 

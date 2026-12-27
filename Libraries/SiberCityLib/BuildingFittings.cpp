@@ -302,11 +302,11 @@ static bool IsAtFoot(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On the outside of the cell's wall on that side, iUp from the bottom of
-// the storey.  False if it can't be there.
+// Whether something can be on the outside of the cell's wall on that side, iUp from the bottom of
+// the storey.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp)
+bool CBuildingFittings::CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp)
 {
 	SInt32Vec2	sBeside;
 	SInt32Vec2	sMiddle;
@@ -345,7 +345,58 @@ bool CBuildingFittings::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, i
 	{
 		return false;
 	}
-	return mcPlacer.Put(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide));
+	return mcPlacer.CanPut(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// False if it can't be there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp)
+{
+	SInt32Vec2	sBeside;
+
+	if (!CanHang(x, y, eSide, iStorey, iUp, uiProp))
+	{
+		return false;
+	}
+	sBeside = GetBeside(x, y, eSide);
+	return mcPlacer.Put(sBeside.x, sBeside.y, mpcGrid->GetStoreyHeight(x, y, iStorey) + iUp, uiProp, (uint8)GetOppositeSide(eSide));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One for every storey over the ground's, with uiFoot at the bottom if it isn't PR_Max.  All of them, or none and false.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 uiFoot, uint16 uiProp)
+{
+	int32	iStorey;
+
+	if ((uiFoot != PR_Max) && !CanHang(x, y, eSide, 0, PROP_FOOT, uiFoot))
+	{
+		return false;
+	}
+	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+	{
+		if (!CanHang(x, y, eSide, iStorey, 0, uiProp))
+		{
+			return false;
+		}
+	}
+
+	if (uiFoot != PR_Max)
+	{
+		Hang(x, y, eSide, 0, PROP_FOOT, uiFoot);
+	}
+	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+	{
+		Hang(x, y, eSide, iStorey, 0, uiProp);
+	}
+	return true;
 }
 
 
@@ -456,22 +507,12 @@ void CBuildingFittings::ShapeWall(int32 x, int32 y, ECitySide eSide)
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingFittings::StandAgainst(const SWallCell* psWall, uint16 uiFoot, uint16 uiMore)
 {
-	int32	iStorey;
-
 	if (((psWall->sFeatures.uiOpening != WO_Window) && (psWall->sFeatures.uiOpening != WO_Blank) && (psWall->sFeatures.uiSide == psWall->eSide)) || mpcBuildings->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y) || ((psWall->eBeside == CG_Lot) && mpcBuildings->IsWay(psWall->sBeside.x, psWall->sBeside.y)) ||
 		(mpcGrid->GetGroundHeight(psWall->x, psWall->y) != mpcGrid->GetGroundHeight(psWall->sBeside.x, psWall->sBeside.y)) || !IsDark(psWall->x, psWall->y, 0) || !IsDark(psWall->x, psWall->y, 1) || !IsWallAbove(psWall->x, psWall->y, psWall->eSide))
 	{
 		return false;
 	}
-	if (!Hang(psWall, PROP_FOOT, uiFoot))
-	{
-		return false;
-	}
-	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(psWall->x, psWall->y); iStorey++)
-	{
-		Hang(psWall->x, psWall->y, psWall->eSide, iStorey, 0, uiMore);
-	}
-	return true;
+	return HangStoreys(psWall->x, psWall->y, psWall->eSide, uiFoot, uiMore);
 }
 
 
@@ -898,9 +939,8 @@ void CBuildingFittings::HangGalleries(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One down the side walls of what's higher than a storey, from its top to
-// the one over the ground: at a place along the wall that's the same for
-// every storey.
+// One down the side walls of what's higher than a storey, from its top to the one over the ground: at a place along the wall
+// that's the same for every storey.  There's none if something's in its way there.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::HangFireEscape(ECitySide eSide)
@@ -908,7 +948,6 @@ void CBuildingFittings::HangFireEscape(ECitySide eSide)
 	int32	iPlaces;
 	int32	iPass;
 	int32	iPlace;
-	int32	iStorey;
 	int32	x;
 	int32	y;
 
@@ -935,10 +974,7 @@ void CBuildingFittings::HangFireEscape(ECitySide eSide)
 				}
 				else if (iPlace == iPlaces * (30 + GetLotChance(CH_FireEscapePlace) % 40) / 100)
 				{
-					for (iStorey = mpcBuildings->GetStoreys(x, y) - 1; iStorey > 0; iStorey--)
-					{
-						Hang(x, y, eSide, iStorey, 0, PR_FireEscape);
-					}
+					HangStoreys(x, y, eSide, PR_Max, PR_FireEscape);
 					return;
 				}
 				else
@@ -1040,6 +1076,7 @@ void CBuildingFittings::PutWorks(void)
 	int32				iTanks;
 	int32				iChance;
 	int32				iHeight;
+	int32				iHalf;			//A chimney is two of them.
 	int32				x;
 	int32				y;
 
@@ -1048,6 +1085,7 @@ void CBuildingFittings::PutWorks(void)
 		return;
 	}
 	iChimneys = (mpsLot->eUse == LU_PowerStation) ? 3 : ((mpsLot->eUse == LU_Factory) ? 1 + GetLotChance(CH_Chimneys) % 2 : 0);
+	iHalf = mpcGrid->GetPropTable()->Get(PR_Chimney)->iHeight;
 	iTanks = 1 + GetLotChance(CH_Tanks) % 3;
 	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
 	{
@@ -1058,9 +1096,10 @@ void CBuildingFittings::PutWorks(void)
 			{
 				mpcBuildings->GetFeatures(x, y, mpcBuildings->GetStoreys(x, y) * LEVELS_IN_STOREY, &sFeatures);
 				iHeight = mpcGrid->GetStoreyHeight(x, y, mpcBuildings->GetStoreys(x, y)) + 2;
-				if ((sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && !IsPitchedRoof(sFeatures.uiThing) && mcPlacer.Put(x, y, iHeight, PR_Chimney, CS_North))
+				if ((sFeatures.uiWalls == 0) && (sFeatures.uiStyle != BS_WorksPanels) && !IsPitchedRoof(sFeatures.uiThing) && mcPlacer.CanPut(x, y, iHeight, PR_Chimney, CS_North) && mcPlacer.CanPut(x, y, iHeight + iHalf, PR_Chimney, CS_North))
 				{
-					mcPlacer.Put(x, y, iHeight + mpcGrid->GetPropTable()->Get(PR_Chimney)->iHeight, PR_Chimney, CS_North);
+					mcPlacer.Put(x, y, iHeight, PR_Chimney, CS_North);
+					mcPlacer.Put(x, y, iHeight + iHalf, PR_Chimney, CS_North);
 					iChimneys--;
 				}
 			}

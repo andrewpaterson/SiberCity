@@ -673,6 +673,70 @@ void TestBuildingSteps(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What goes up a wall is there for every storey of it with none left out, and over its foot if it has one.  Returns how many
+// there are.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CheckWholeWalls(CCityMaker* pcMaker)
+{
+	SCityProp*	psProp;
+	size		uiNum;
+	uint16		uiProp;
+	int32		aiPieces[CS_Max * 2];	//Fire escapes' and then what's over a foot, by the side their wall is on.
+	int32		aiLowest[CS_Max * 2];
+	int32		aiHighest[CS_Max * 2];
+	int32		aiFeet[CS_Max];
+	int32		iFound;
+	int32		iGaps;
+	int32		iUp;
+	int32		i;
+	int32		x;
+	int32		y;
+
+	iFound = 0;
+	iGaps = 0;
+	for (y = 0; y < pcMaker->mcLayout.GetDepth(); y++)
+	{
+		for (x = 0; x < pcMaker->mcLayout.GetWidth(); x++)
+		{
+			memset(aiPieces, 0, sizeof(aiPieces));
+			memset(aiFeet, 0, sizeof(aiFeet));
+			for (uiNum = pcMaker->mcGrid.GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
+			{
+				uiProp = psProp->uiProp;
+				i = psProp->uiPlace >> PROP_TURN_SHIFT;
+				if ((uiProp == PR_ButtressFoot) || (uiProp == PR_WidePipeFoot))
+				{
+					aiFeet[i]++;
+				}
+				if ((uiProp != PR_FireEscape) && (uiProp != PR_WallButtress) && (uiProp != PR_WidePipe) && (uiProp != PR_WarmPipe))
+				{
+					continue;
+				}
+				i += (uiProp == PR_FireEscape) ? 0 : CS_Max;
+				iUp = pcMaker->mcGrid.GetPropPlace(x, y, psProp).z;
+				aiLowest[i] = (aiPieces[i] == 0) ? iUp : Lesser(aiLowest[i], iUp);
+				aiHighest[i] = (aiPieces[i] == 0) ? iUp : Greater(aiHighest[i], iUp);
+				aiPieces[i]++;
+			}
+			for (i = 0; i < CS_Max * 2; i++)
+			{
+				if (aiPieces[i] > 0)
+				{
+					iFound++;
+					iGaps += (aiHighest[i] - aiLowest[i] == (aiPieces[i] - 1) * LEVELS_IN_STOREY * PATTERN_SIZE) ? 0 : 1;
+				}
+				iGaps += ((i >= CS_Max) && (aiPieces[i] > 0) && (aiFeet[i - CS_Max] == 0)) ? 1 : 0;	//What has one storey is only its foot.
+			}
+		}
+	}
+	AssertInt(0, iGaps);
+	return iFound;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A whole city's props, added to how many there are of each: none has a
 // fine cell that's in the ground, a wall or another prop, a car's halves are
 // each other's, and a sign or anything else that's hung has a wall at its back
@@ -826,6 +890,7 @@ void TestPropsOfCity(void)
 	cMaker.Init();
 	cMaker.Make(1);
 	CheckCityProps(&cMaker, aiProps);
+	AssertTrue(CheckWholeWalls(&cMaker) > 100);
 	cMaker.Kill();
 	for (i = 1; i <= 3; i++)
 	{
