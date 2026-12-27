@@ -36,8 +36,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void CIndoorWays::Init(void)
 {
-	int32	i;
-
 	mpcGrid = NULL;
 	mpcRooms = NULL;
 	mpcPaths = NULL;
@@ -46,11 +44,8 @@ void CIndoorWays::Init(void)
 	mauiCoreDoors.Init();
 	mauiOnStairs.Init();
 	masLine.Init();
-	for (i = 0; i < INDOOR_FLOORS; i++)
-	{
-		macFloors[i].Init(NULL, NULL);
-		mauiUsed[i] = 0;
-}
+	mcPatterns.Init(NULL);
+	masFloors.Init();
 	muiUses = 0;
 	muiNoWay = 0;
 }
@@ -62,17 +57,29 @@ void CIndoorWays::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CIndoorWays::Kill(void)
 {
-	int32	i;
-
-	for (i = 0; i < INDOOR_FLOORS; i++)
-	{
-		macFloors[i].Kill();
-	}
+	ForgetFloors();
 	masLine.Kill();
 	mauiOnStairs.Kill();
 	mauiCoreDoors.Kill();
 	masRooms.Kill();
 	masDoors.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::ForgetFloors(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < masFloors.NumElements(); ui++)
+	{
+		masFloors.Get(ui)->cFloor.Kill();
+	}
+	masFloors.Kill();
+	mcPatterns.Kill();
 }
 
 
@@ -86,17 +93,18 @@ void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 	SRoomWay	sNone;
 	uint16		uiNobody;
 	size		ui;
-	int32		i;
 
 	Kill();
 	Init();
 	mpcGrid = pcGrid;
 	mpcRooms = pcRooms;
 	mpcPaths = pcPaths;
-	for (i = 0; i < INDOOR_FLOORS; i++)
+	mcPatterns.Init(pcGrid->GetPatterns());
+	masFloors.AddNum(INDOOR_ROWS * INDOOR_BESIDE);
+	for (ui = 0; ui < masFloors.NumElements(); ui++)
 	{
-		macFloors[i].Kill();
-		macFloors[i].Init(pcGrid, pcRooms);
+		masFloors.Get(ui)->cFloor.Init(pcGrid, pcRooms, &mcPatterns);
+		masFloors.Get(ui)->uiUsed = 0;
 	}
 	sNone.uiCore = CITY_NONE;
 	sNone.uiDoor = CITY_NONE;
@@ -440,23 +448,25 @@ SInt32Vec2 GetBesideWall(SInt32Vec2 sCell, ECitySide eSide, int32 iOut)
 //////////////////////////////////////////////////////////////////////////
 CRoomFloor* CIndoorWays::GetFloor(size uiLot, int32 iStorey)
 {
-	int32	iOldest;
-	int32	i;
+	SIndoorFloor*	psRow;
+	SIndoorFloor*	psOldest;
+	int32			i;
 
-	iOldest = 0;
 	muiUses++;
-	for (i = 0; i < INDOOR_FLOORS; i++)
+	psRow = masFloors.Get((size)(HashMix32((uint32)uiLot * CITY_LEVELS_MAX + (uint32)iStorey) % INDOOR_ROWS) * INDOOR_BESIDE);
+	psOldest = psRow;
+	for (i = 0; i < INDOOR_BESIDE; i++)
 	{
-		if ((mauiUsed[i] != 0) && (macFloors[i].GetLot() == uiLot) && (macFloors[i].GetStorey() == iStorey))
+		if ((psRow[i].uiUsed != 0) && (psRow[i].cFloor.GetLot() == uiLot) && (psRow[i].cFloor.GetStorey() == iStorey))
 		{
-			mauiUsed[i] = muiUses;
-			return &macFloors[i];
+			psRow[i].uiUsed = muiUses;
+			return &psRow[i].cFloor;
 		}
-		iOldest = (mauiUsed[i] < mauiUsed[iOldest]) ? i : iOldest;
+		psOldest = (psRow[i].uiUsed < psOldest->uiUsed) ? &psRow[i] : psOldest;
 	}
-	mauiUsed[iOldest] = muiUses;
-	macFloors[iOldest].LoadStorey(uiLot, iStorey);
-	return &macFloors[iOldest];
+	psOldest->uiUsed = muiUses;
+	psOldest->cFloor.LoadStorey(uiLot, iStorey);
+	return &psOldest->cFloor;
 }
 
 

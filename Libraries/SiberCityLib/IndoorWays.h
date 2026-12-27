@@ -25,7 +25,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "RoomFloor.h"
 
 
-#define INDOOR_FLOORS		12		//Storeys that are kept, the last to have been walked on.
+#define INDOOR_ROWS			256		//A storey that's walked on is kept in one of these rows, by which it is,
+#define INDOOR_BESIDE		4		//with the others of that row that were walked on last.
 #define INDOOR_LIFT_TICKS	30		//Of waiting for one,
 #define INDOOR_LIFT_STOREY	8		//and of going by each storey.
 #define STAIR_BUSY			10		//With so many on a stair, even those who go only a storey take the lift.
@@ -58,6 +59,14 @@ struct SIndoorStep
 };
 
 
+//A storey that's kept.
+struct SIndoorFloor
+{
+	CRoomFloor	cFloor;
+	uint32		uiUsed;		//When it last was, 0 if there's none.
+};
+
+
 //What a way isn't to go by.
 struct SIndoorShun
 {
@@ -79,8 +88,8 @@ protected:
 	CArrayTemplate<SRoomWay>	masRooms;					//By the city's rooms.
 	CArrayTemplate<uint16>		mauiCoreDoors;				//By its cores.
 	CArrayTemplate<uint16>		mauiOnStairs;				//How many people are, by its cores.
-	CRoomFloor					macFloors[INDOOR_FLOORS];
-	uint32						mauiUsed[INDOOR_FLOORS];	//When each last was.
+	CFloorPatterns				mcPatterns;					//All the storeys'.
+	CArrayTemplate<SIndoorFloor>	masFloors;				//INDOOR_BESIDE for each of INDOOR_ROWS.
 	uint32						muiUses;
 	size						muiNoWay;					//Rooms that can't be got to.
 	CArrayTemplate<SInt32Vec2>	masLine;
@@ -111,6 +120,7 @@ public:
 	int32			GetFloorHeight(SInt32Vec2 sFine, int32 iStorey);
 
 protected:
+	void			ForgetFloors(void);
 	void			MakeLot(size uiLot);
 	void			KeepNearest(uint16* puiDoor, uint16 uiDoor, SInt32Vec2 sCell);
 	void			AddDoors(size uiLot, CRoomFloor* pcFloor);

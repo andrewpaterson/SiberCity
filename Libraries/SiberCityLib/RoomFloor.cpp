@@ -34,10 +34,83 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Both outlive it.
+// They outlive it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
+void CFloorPatterns::Init(CPatternTable* pcPatterns)
+{
+	mpcPatterns = pcPatterns;
+	mauiFilled.Init();
+	mauiKnown.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFloorPatterns::Kill(void)
+{
+	mauiKnown.Kill();
+	mauiFilled.Kill();
+	mpcPatterns = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What has something in someone's way.  A storey's doors are walked through, and a room's are the end of it.
+//
+//////////////////////////////////////////////////////////////////////////
+uint64 CFloorPatterns::GetFilled(STurnedPattern sPattern, bool bRoom)
+{
+	const SFinePattern*	psPattern;
+	uint64				uiFilled;
+	uint64				uiNone;
+	uint16				uiKind;
+	uint8				uiUnknown;
+	size				uiIndex;
+	int32				i;
+	int32				z;
+
+	uiIndex = ((size)sPattern.uiPattern * PATTERN_TURNS + sPattern.uiTurn) * 2 + (bRoom ? 1 : 0);
+	uiNone = 0;
+	uiUnknown = 0;
+	while (mauiFilled.NumElements() <= uiIndex)
+	{
+		mauiFilled.Add(&uiNone);
+		mauiKnown.Add(&uiUnknown);
+	}
+	if (*mauiKnown.Get(uiIndex) != 0)
+	{
+		return *mauiFilled.Get(uiIndex);
+	}
+
+	psPattern = mpcPatterns->Get(sPattern.uiPattern);
+	uiFilled = 0;
+	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
+	{
+		for (z = BODY_BOTTOM; z < BODY_TOP; z++)
+		{
+			uiKind = GetTurnedKind(psPattern, sPattern.uiTurn, i % PATTERN_SIZE, i / PATTERN_SIZE, z);
+			if ((uiKind != FK_Air) && (bRoom || !IsDoorKind(uiKind)))
+			{
+				uiFilled |= (uint64)1 << i;
+			}
+		}
+	}
+	*mauiFilled.Get(uiIndex) = uiFilled;
+	*mauiKnown.Get(uiIndex) = 1;
+	return uiFilled;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They all outlive it.  pcPatterns may be NULL, and then it finds out for itself what's in the way in each.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFloorPatterns* pcPatterns)
 {
 	int32	i;
 
@@ -48,8 +121,8 @@ void CRoomFloor::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 	miStorey = 0;
 	msCorner.Init(0, 0);
 	msSize.Init(0, 0);
-	mauiPatterns.Init();
-	mauiKnown.Init();
+	mcOwnPatterns.Init((pcGrid != NULL) ? pcGrid->GetPatterns() : NULL);
+	mpcPatterns = (pcPatterns != NULL) ? pcPatterns : &mcOwnPatterns;
 	mauiFilled.Init();
 	for (i = 0; i <= SQUEEZE_COST; i++)
 	{
@@ -81,8 +154,7 @@ void CRoomFloor::Kill(void)
 	mauiKept.Kill();
 	mauiReached.Kill();
 	mauiFilled.Kill();
-	mauiKnown.Kill();
-	mauiPatterns.Kill();
+	mcOwnPatterns.Kill();
 	mpsRoom = NULL;
 	mpcRooms = NULL;
 	mpcGrid = NULL;
@@ -232,7 +304,7 @@ void CRoomFloor::LoadCell(int32 x, int32 y)
 	int32		j;
 
 	iLevel = mpcGrid->GetStoreyLevel(x, y, miStorey);
-	uiFilled = GetFilledIn(mpcGrid->GetPattern(x, y, iLevel));
+	uiFilled = mpcPatterns->GetFilled(mpcGrid->GetPattern(x, y, iLevel), mpsRoom != NULL);
 	puiRow = mauiFilled.GetData() + GetIndex(SInt32Vec2(x * PATTERN_SIZE, y * PATTERN_SIZE));
 	for (j = 0; j < PATTERN_SIZE; j++)
 	{
@@ -252,55 +324,6 @@ void CRoomFloor::LoadCell(int32 x, int32 y)
 		}
 		psProp++;
 	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// A bit for each fine cell across, and then down, that has something in someone's way.  A
-// storey's doors are walked through, and a room's are the end of it.
-//
-//////////////////////////////////////////////////////////////////////////
-uint64 CRoomFloor::GetFilledIn(STurnedPattern sPattern)
-{
-	const SFinePattern*	psPattern;
-	uint64				uiFilled;
-	uint64				uiNone;
-	uint16				uiKind;
-	uint8				uiUnknown;
-	size				uiIndex;
-	int32				i;
-	int32				z;
-
-	uiIndex = ((size)sPattern.uiPattern * PATTERN_TURNS + sPattern.uiTurn) * 2 + ((mpsRoom != NULL) ? 1 : 0);
-	uiNone = 0;
-	uiUnknown = 0;
-	while (mauiPatterns.NumElements() <= uiIndex)
-	{
-		mauiPatterns.Add(&uiNone);
-		mauiKnown.Add(&uiUnknown);
-	}
-	if (*mauiKnown.Get(uiIndex) != 0)
-	{
-		return *mauiPatterns.Get(uiIndex);
-	}
-
-	psPattern = mpcGrid->GetPatterns()->Get(sPattern.uiPattern);
-	uiFilled = 0;
-	for (i = 0; i < PATTERN_SIZE * PATTERN_SIZE; i++)
-	{
-		for (z = BODY_BOTTOM; z < BODY_TOP; z++)
-		{
-			uiKind = GetTurnedKind(psPattern, sPattern.uiTurn, i % PATTERN_SIZE, i / PATTERN_SIZE, z);
-			if ((uiKind != FK_Air) && ((mpsRoom != NULL) || !IsDoorKind(uiKind)))
-			{
-				uiFilled |= (uint64)1 << i;
-			}
-		}
-	}
-	*mauiPatterns.Get(uiIndex) = uiFilled;
-	*mauiKnown.Get(uiIndex) = 1;
-	return uiFilled;
 }
 
 
@@ -554,7 +577,7 @@ bool CRoomFloor::CanLay(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner)
 		}
 		psProp++;
 	}
-	uiFilled = GetFilledIn(mpcGrid->GetPattern(x, y, iLevel));
+	uiFilled = mpcPatterns->GetFilled(mpcGrid->GetPattern(x, y, iLevel), mpsRoom != NULL);
 	sSize = mpcGrid->GetPropTable()->Get(uiProp)->asSizes[uiTurn];
 	for (i = 0; i < sSize.x * sSize.y; i++)
 	{

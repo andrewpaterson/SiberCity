@@ -35,6 +35,23 @@ enum EFloorCell
 };
 
 
+//What's in the way in each pattern, a bit for each fine cell across and then down.  Each is looked at once, the first time that
+//it matters, and any number of floors can share what's been found.
+class CFloorPatterns
+{
+protected:
+	CPatternTable*				mpcPatterns;
+	CArrayTemplate<uint64>		mauiFilled;		//By the pattern, its turn and whether it's a room's.
+	CArrayTemplate<uint8>		mauiKnown;		//Which of those have been found.
+
+public:
+	void	Init(CPatternTable* pcPatterns);
+	void	Kill(void);
+
+	uint64	GetFilled(STurnedPattern sPattern, bool bRoom);
+};
+
+
 //Where on a room's floor someone can stand and what they can walk to, a fine cell at a time: past its walls and what stands
 //in it.  Someone takes up a square of three fine cells, and is where the middle of it is.  Places are in the city's fine cells.
 //
@@ -50,8 +67,8 @@ protected:
 	int32						miStorey;
 	SInt32Vec2					msCorner;		//Its north west, and
 	SInt32Vec2					msSize;			//how many fine cells it's across and deep, some of them other rooms'.
-	CArrayTemplate<uint64>		mauiPatterns;	//What's in the way in each pattern, by its turn and whether it's a room that's loaded, a bit for each fine cell.
-	CArrayTemplate<uint8>		mauiKnown;		//Which of those have been found.
+	CFloorPatterns				mcOwnPatterns;	//For when none were given to it.
+	CFloorPatterns*				mpcPatterns;
 	CArrayTemplate<uint8>		mauiFilled;		//EFloorCell: filled if there's something on it, or it isn't the room's.
 	CArrayTemplate<uint8>		mauiReached;	//Or for a way, 1 + the ECitySide that each was come to from.
 	CArrayTemplate<uint8>		mauiKept;		//What was reached when that was last kept.
@@ -62,7 +79,7 @@ protected:
 	int32						miAvoided;
 
 public:
-	void			Init(CCityGrid* pcGrid, CCityRooms* pcRooms);
+	void			Init(CCityGrid* pcGrid, CCityRooms* pcRooms, CFloorPatterns* pcPatterns = NULL);
 	void			Kill(void);
 
 	void			Load(size uiRoom);
@@ -96,7 +113,6 @@ public:
 protected:
 	void			LoadCells(SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	void			LoadCell(int32 x, int32 y);
-	uint64			GetFilledIn(STurnedPattern sPattern);
 	bool			IsClear(const uint8* puiFilled) const;
 	bool			IsJoinedRound(size uiLost, SInt32Vec2 sCorner, SInt32Vec2 sEnd);
 	bool			SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo);

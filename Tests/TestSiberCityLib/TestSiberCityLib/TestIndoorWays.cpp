@@ -174,6 +174,68 @@ static void TestIndoorWaysHomes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where there's room to stand on a storey is the same each time it's asked, whichever others were kept or dropped since.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestIndoorWaysKept(void)
+{
+	STestCity	sCity;
+	CRoomFloor	cFloor;
+	SCityRoom*	psRoom;
+	CInt32Rect*	pcRect;
+	SInt32Vec2	sFine;
+	size		uiRoom;
+	size		uiLot;
+	int32		iTimes;
+	int32		iWrong;
+	int32		iStand;
+	int32		iAbove;
+	int32		i;
+
+	InitTestCity(&sCity, 2, 192, 160);
+	cFloor.Init(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms);
+	iWrong = 0;
+	iStand = 0;
+	iAbove = 0;
+	for (iTimes = 0; iTimes < 2; iTimes++)
+	{
+		for (uiRoom = 0; uiRoom < sCity.cMaker.mcRooms.NumRooms(); uiRoom += 3)
+		{
+			psRoom = sCity.cMaker.mcRooms.GetRoom(uiRoom);
+			if ((cFloor.GetLot() != psRoom->uiLot) || (cFloor.GetStorey() != psRoom->uiStorey))
+			{
+				cFloor.LoadStorey(psRoom->uiLot, psRoom->uiStorey);
+			}
+			pcRect = sCity.cMaker.mcRooms.GetRect(psRoom->uiLot);
+			for (i = 0; i < pcRect->GetWidth() * pcRect->GetHeight() * PATTERN_SIZE; i++)
+			{
+				sFine.Init(pcRect->GetLeft() * PATTERN_SIZE + i * 5 % (pcRect->GetWidth() * PATTERN_SIZE), pcRect->GetTop() * PATTERN_SIZE + i * 3 % (pcRect->GetHeight() * PATTERN_SIZE));
+				iWrong += (sCity.cWays.CanStand(MakeCityPlace(sFine, psRoom->uiStorey)) != cFloor.CanStand(sFine)) ? 1 : 0;
+				iStand += cFloor.CanStand(sFine) ? 1 : 0;
+			}
+		}
+
+		//Far more storeys than are kept, most of them up in the air over a building, in place of all of those.
+		for (uiLot = 0; uiLot < sCity.cMaker.mcRooms.NumLots(); uiLot++)
+		{
+			pcRect = sCity.cMaker.mcRooms.GetRect(uiLot);
+			for (i = 1; i < CITY_PLACE_INSIDE; i++)
+			{
+				iAbove += sCity.cWays.CanStand(MakeCityPlace(SInt32Vec2(pcRect->GetLeft() * PATTERN_SIZE + 4, pcRect->GetTop() * PATTERN_SIZE + 4), i)) ? 0 : 1;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iStand > 10000);
+	AssertTrue(iAbove > INDOOR_ROWS * INDOOR_BESIDE * 2);
+
+	cFloor.Kill();
+	KillTestCity(&sCity);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -183,6 +245,7 @@ void TestIndoorWays(void)
 
 	TestCityPlaces();
 	TestIndoorWaysHomes();
+	TestIndoorWaysKept();
 
 	TestStatistics();
 }
