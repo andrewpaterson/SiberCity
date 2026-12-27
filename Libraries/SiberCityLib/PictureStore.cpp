@@ -49,6 +49,12 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	masPictures.Init();
 	masPictures.AddNum(pcList->NumPictures());
 	mcFacades.Init(szDirectory);
+	mcSlabs.Init(mszDirectory.Empty() ? NULL : mszDirectory.Text());
+	masMade.Init();
+	mcMadeIndices.Init();
+	mauiParts.Init();
+	mauiLitWalls.Init();
+	mauiSlabKinds.Init();
 	szFinished.Init(mszDirectory.Text());
 	szFinished.Append(_FS_)->Append("Finished");
 	bAny = (szDirectory != NULL) && cFileUtil.IsDirectory(szFinished.Text());
@@ -73,6 +79,7 @@ void CPictureStore::Init(CCityGrid* pcGrid, CPictureList* pcList, const char* sz
 	}
 	LookAtList();
 	mbPalette = false;
+	memset(&msPalette, 0, sizeof(SBoardPalette));
 	for (ui = 0; ui < BD_Max; ui++)
 	{
 		mabWeavers[ui] = false;
@@ -94,12 +101,6 @@ void CPictureStore::LookAtList(void)
 	uint8			uiParts;
 	int32			i;
 
-	mcSlabs.Init(mszDirectory.Empty() ? NULL : mszDirectory.Text());
-	masMade.Init();
-	mcMadeIndices.Init();
-	mauiParts.Init();
-	mauiLitWalls.Init();
-	mauiSlabKinds.Init();
 	for (ui = 0; ui < NumPatternPictures(); ui++)
 	{
 		psPicture = mpcList->Get(ui);
