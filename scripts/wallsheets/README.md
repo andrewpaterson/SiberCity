@@ -17,5 +17,5 @@ painted into sheets that go together. It's run from the repository's own folder.
 | `PaintCity walls finish [styles...]` | Cuts `painted` into `Pictures/Facades`, every style's or only those |
 | `PaintCity walls show <out.png> <sheets...>` | Sheets side by side, twice the size |
 
-`walls finish` (`WallComposer.cpp`) finds a style's plain wall among its cells, evens out its light, makes rust into steel, and puts each piece
-on it, so that a sheet has one wall all over and a storey goes on into the next.
+`walls finish` (`WallComposer.cpp`) finds a style's plain wall among its cells, evens out its light, makes rust into steel, and
+puts each piece on it, so that a sheet has one wall all over and a storey goes on into the next.

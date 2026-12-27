@@ -83,9 +83,9 @@ Guides and sheets are in each thing's true colours, with the joints between slab
 with the walls and the ground that are painted.
 
 Walls are painted first. Have PixelLab's edit redraw a sheet from `FacadeGuides`, for 1 generation, and save it under
-the same name in `Facades`. `scripts/wallsheets` has what was painted and cuts it up so that a sheet has one plain wall all
-over. Say what each block is, ask for the style of the strip at the top, and say there's to be no
-rust, wires or stains, or it adds plenty. A pipe has to be the same at the top of its storey as at the bottom, and
+the same name in `Facades`. `scripts/wallsheets` has what was painted, and `PaintCity walls finish` cuts it up so
+that a sheet has one plain wall all over. Say what each block is, ask for the style of the strip at the top, and say there's to
+be no rust, wires or stains, or it adds plenty. A pipe has to be the same at the top of its storey as at the bottom, and
 PixelLab ends it in a bend, so put that right by hand. Where a storey is on the sheet twice the first is used.
 The sheets of cliffs have one three levels high, one two and one a level high, each twice; a higher one has the middle of the
 first again. Each has to go on into itself from side to side, as it's repeated along the whole of a cliff. A wall on the screen
