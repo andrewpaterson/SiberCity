@@ -109,6 +109,7 @@ struct SPassing
 
 	void	Init(void);
 	void	Clear(void);
+	void	EndMeeting(void);
 	bool	IsClose(void) const;
 };
 

@@ -330,9 +330,8 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	psWalker->uiWalked = psWalker->bGoingOn ? psWalker->uiWalked : 0;
 	psWalker->uiStood = psWalker->bGoingOn ? psWalker->uiStood : (uint16)0;
 	psWalker->uiWaited = 0;
-	psWalker->sPassing.uiState = PS_None;
+	psWalker->sPassing.EndMeeting();
 	EndRoadside(psWalker);		//Their new way takes them up from it.
-	psWalker->sPassing.uiHeld = 0;
 	psWalker->uiPaceMost = 0;
 	psWalker->bStill = false;
 	psWalker->sPassing.uiHeldBy = PASS_NONE;
@@ -348,13 +347,13 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 //////////////////////////////////////////////////////////////////////////
 int32 CCityWalkers::GetPace(SCityWalker* psWalker)
 {
-	if ((psWalker->uiPaceMost != 0) && !psWalker->bRunning && !psWalker->sPassing.bRoadRuns)
+	if ((psWalker->uiPaceMost != 0) && !DoesRun(psWalker))
 	{
 		return Lesser(psWalker->uiPaceMost, psWalker->uiPace);
 	}
 	return GetPaceAlone(psWalker);
 }
-int32 CCityWalkers::GetPaceAlone(SCityWalker* psWalker) { return (psWalker->bRunning || psWalker->sPassing.bRoadRuns) ? psWalker->uiPace * RUN_FASTER : psWalker->uiPace; }
+int32 CCityWalkers::GetPaceAlone(SCityWalker* psWalker) { return DoesRun(psWalker) ? psWalker->uiPace * RUN_FASTER : psWalker->uiPace; }
 void CCityWalkers::SetRunning(uint16 uiWho, bool bRunning) { Get(uiWho)->bRunning = bRunning; }
 void CCityWalkers::SetShuns(uint16 uiWho, uint8 uiShuns) { Get(uiWho)->uiShuns = uiShuns; }
 bool CCityWalkers::IsStill(uint16 uiWho) { return IsWalking(uiWho) && Get(uiWho)->bStill; }
@@ -485,6 +484,31 @@ void CCityWalkers::StartLeg(SCityWalker* psWalker, uint16 uiRoute)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// They're at the end of the leg that they're on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::NextLeg(SCityWalker* psWalker) { StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On foot to a place, as a step of a way indoors.
+//
+//////////////////////////////////////////////////////////////////////////
+static SIndoorStep MakeFootStep(SPlace sPlace)
+{
+	SIndoorStep	sStep;
+
+	sStep.sPlace = GetPlaceFine(sPlace);
+	sStep.iStorey = (int16)GetPlaceStorey(sPlace);
+	sStep.bLift = false;
+	sStep.uiCore = CITY_NONE;
+	return sStep;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Through a building.  Someone who has been walking goes on to where it begins from where they are.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -501,17 +525,14 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo)
 		psWalker->iHidden = GetHiddenTicks(psWalker, sFrom, sTo);
 		return;
 	}
-	sFine = GetPlaceFine(sFrom);
 	if (bOnFoot)
 	{
-		sStep.sPlace = sFine;
-		sStep.iStorey = (int16)GetPlaceStorey(sFrom);
-		sStep.bLift = false;
-		sStep.uiCore = CITY_NONE;
+		sStep = MakeFootStep(sFrom);
 		psWalker->asIndoors.InsertAt(&sStep, 0);
 	}
 	else
 	{
+		sFine = GetPlaceFine(sFrom);
 		Put(psWalker, GetFineMiddle(sFine, mpcWays->GetFloorHeight(sFine, GetPlaceStorey(sFrom))));
 	}
 	psWalker->uiLeg = WK_Indoors;
@@ -519,7 +540,7 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo)
 	psWalker->iHidden = 0;
 	if (psWalker->asIndoors.IsEmpty())
 	{
-		StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1));
+		NextLeg(psWalker);
 		return;
 	}
 	TakeIndoorStep(psWalker);
@@ -755,14 +776,9 @@ bool CCityWalkers::GoAnotherWay(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::TakeWay(SCityWalker* psWalker, SInt32Vec2 sCell)
 {
-	size	ui;
-
 	GetLeg(psWalker)->sFrom = GetStreetPlace(sCell);
 	psWalker->asWay.ReInit();
-	for (ui = 0; ui < masOther.NumElements(); ui++)
-	{
-		psWalker->asWay.Add(masOther.Get(ui));
-	}
+	psWalker->asWay.InsertArrayAfterEnd(&masOther);
 	psWalker->uiStep = 0;
 	psWalker->asRoom.ReInit();
 	psWalker->uiRoom = 0;
@@ -900,7 +916,7 @@ void CCityWalkers::TakeStep(SCityWalker* psWalker)
 	psWalker->uiRoom = GetRoomOf(psWalker, psWalker->uiStep);
 	if (psWalker->uiStep >= NumSteps(psWalker))
 	{
-		StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1));
+		NextLeg(psWalker);
 	}
 	else if (psWalker->uiLeg == WK_Indoors)
 	{
@@ -1003,7 +1019,7 @@ bool CCityWalkers::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
 	int32		iWide;
 	int32		iFar;
 
-	if ((!psWalker->bRunning && !psWalker->sPassing.bRoadRuns) || (mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || (psWalker->uiStep == 0) || !IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
+	if (!DoesRun(psWalker) || (mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || (psWalker->uiStep == 0) || !IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
 	{
 		return false;
 	}
@@ -1125,22 +1141,31 @@ int32 CCityWalkers::Step(SCityWalker* psWalker, int32 iPace)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::StartRide(SCityWalker* psWalker)
 {
-	CCityRides*	pcRides;
-	SInt32Vec2	sFoot;
-
-	pcRides = mpcRoutes->GetRides();
-	sFoot = GetPlaceCell(GetLeg(psWalker)->sFrom);
 	if (!IsOnFoot(psWalker))
 	{
-		psWalker->sPlace = mpcPaths->GetSpot(sFoot, psWalker->sKeep);
+		psWalker->sPlace = mpcPaths->GetSpot(GetPlaceCell(GetLeg(psWalker)->sFrom), psWalker->sKeep);
 	}
 	Settle(psWalker);
 	psWalker->uiStep = 0;
-	psWalker->sNext = pcRides->GetTurn(pcRides->FindStop(GetLeg(psWalker)->uiLine, GetLeg(psWalker)->uiCall), sFoot, 0, GetWho(psWalker), psWalker->sKeep);
 	psWalker->uiLeg = WK_AtStop;
 	psWalker->uiRide = CITY_NONE;
 	psWalker->iStorey = 0;
 	psWalker->iHidden = 0;
+	TakeTurn(psWalker, GetLeg(psWalker)->uiCall, GetLeg(psWalker)->sFrom);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To the turn that uiStep is on the way up to where one waits at a stop, from the foot of that.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::TakeTurn(SCityWalker* psWalker, uint16 uiCall, SPlace sFoot)
+{
+	CCityRides*	pcRides;
+
+	pcRides = mpcRoutes->GetRides();
+	psWalker->sNext = pcRides->GetTurn(pcRides->FindStop(GetLeg(psWalker)->uiLine, uiCall), GetPlaceCell(sFoot), psWalker->uiStep, GetWho(psWalker), psWalker->sKeep);
 	Face(psWalker);
 }
 
@@ -1195,14 +1220,12 @@ void CCityWalkers::WaitForRide(SCityWalker* psWalker)
 {
 	CCityRides*	pcRides;
 	SRouteLeg*	psLeg;
-	SInt32Vec2	sFoot;
 	uint16		uiStop;
 	uint16		uiRide;
 	int32		iTurns;
 
 	pcRides = mpcRoutes->GetRides();
 	psLeg = GetLeg(psWalker);
-	sFoot = GetPlaceCell(psLeg->sFrom);
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCall);
 	iTurns = pcRides->NumTurns(uiStop);
 	uiRide = (psWalker->uiStep == iTurns - 1) ? pcRides->FindStanding(psLeg->uiLine, psLeg->uiCall) : (uint16)CITY_NONE;
@@ -1214,7 +1237,7 @@ void CCityWalkers::WaitForRide(SCityWalker* psWalker)
 	{
 		psWalker->uiRide = uiRide;
 		psWalker->uiLeg = WK_GettingOn;
-		psWalker->sNext = pcRides->GetDoors(uiStop, sFoot, GetWho(psWalker), psWalker->sKeep);
+		psWalker->sNext = pcRides->GetDoors(uiStop, GetPlaceCell(psLeg->sFrom), GetWho(psWalker), psWalker->sKeep);
 		Face(psWalker);
 	}
 	else if (Step(psWalker, GetPace(psWalker)) >= 0)
@@ -1225,8 +1248,7 @@ void CCityWalkers::WaitForRide(SCityWalker* psWalker)
 			return;
 		}
 		psWalker->uiStep++;
-		psWalker->sNext = pcRides->GetTurn(uiStop, sFoot, psWalker->uiStep, GetWho(psWalker), psWalker->sKeep);
-		Face(psWalker);
+		TakeTurn(psWalker, psLeg->uiCall, psLeg->sFrom);
 	}
 }
 
@@ -1248,7 +1270,7 @@ void CCityWalkers::LeaveRide(SCityWalker* psWalker)
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCallTo);
 	if (pcRides->NumTurns(uiStop) == 1)
 	{
-		StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1));
+		NextLeg(psWalker);
 		return;
 	}
 	psWalker->uiLeg = WK_GettingOff;
@@ -1266,23 +1288,17 @@ void CCityWalkers::LeaveRide(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::GoDown(SCityWalker* psWalker)
 {
-	CCityRides*	pcRides;
-	SRouteLeg*	psLeg;
-
 	if (Step(psWalker, GetPace(psWalker)) < 0)
 	{
 		return;
 	}
 	if (psWalker->uiStep == 0)
 	{
-		StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1));
+		NextLeg(psWalker);
 		return;
 	}
-	pcRides = mpcRoutes->GetRides();
-	psLeg = GetLeg(psWalker);
 	psWalker->uiStep--;
-	psWalker->sNext = pcRides->GetTurn(pcRides->FindStop(psLeg->uiLine, psLeg->uiCallTo), GetPlaceCell(psLeg->sTo), psWalker->uiStep, GetWho(psWalker), psWalker->sKeep);
-	Face(psWalker);
+	TakeTurn(psWalker, GetLeg(psWalker)->uiCallTo, GetLeg(psWalker)->sTo);
 }
 
 
@@ -1303,7 +1319,7 @@ int32 CCityWalkers::SkipRide(SCityWalker* psWalker, int32 iTicks)
 	iRide = pcRides->GetRideTicks(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo);
 	if (iRide <= iTicks)
 	{
-		StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1));
+		NextLeg(psWalker);
 		return iRide;
 	}
 	psWalker->uiRide = pcRides->FindBetween(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo);
@@ -1356,7 +1372,7 @@ bool CCityWalkers::Advance(uint16 uiWho, int32 iTicks)
 			}
 			if ((psWalker->iHidden == 0) && (psWalker->uiLeg == WK_Hidden))
 			{
-				StartLeg(psWalker, (uint16)(psWalker->uiRoute + 1));
+				NextLeg(psWalker);
 			}
 		}
 		else
@@ -2562,12 +2578,10 @@ void CCityWalkers::GiveWay(uint16 uiWho, uint16 uiTo)
 
 	psWalker = Get(uiWho);
 	psOther = Get(uiTo);
-	psWalker->sPassing.uiState = PS_None;
-	psWalker->sPassing.uiHeld = 0;
+	psWalker->sPassing.EndMeeting();
 	if (psOther->sPassing.uiState == PS_Blocked)
 	{
-		psOther->sPassing.uiState = PS_None;
-		psOther->sPassing.uiHeld = 0;
+		psOther->sPassing.EndMeeting();
 	}
 	if (!mcPassing.IsWalker(uiWho) || !mcPassing.IsWalker(uiTo) || !IsOnFoot(psWalker) || !IsOnFoot(psOther) || TakeRefuge(psWalker, psOther))
 	{
@@ -2820,22 +2834,15 @@ bool CCityWalkers::GoRound(uint16 uiWho, uint16 uiBy)
 	{
 		return false;
 	}
-	sStep.sPlace = GetPlaceFine(sFrom);
-	sStep.iStorey = (int16)GetPlaceStorey(sFrom);
-	sStep.bLift = false;
-	sStep.uiCore = CITY_NONE;
+	sStep = MakeFootStep(sFrom);
 	psWalker->asIndoors.ReInit();
 	psWalker->asIndoors.Add(&sStep);
-	for (ui = 0; ui < masRound.NumElements(); ui++)
-	{
-		psWalker->asIndoors.Add(masRound.Get(ui));
-	}
+	psWalker->asIndoors.InsertArrayAfterEnd(&masRound);
 	psLeg->sFrom = sFrom;
 	psWalker->iStorey = sStep.iStorey;
 	psWalker->uiStep = 0;
 	psWalker->asRoom.ReInit();
-	psWalker->sPassing.uiState = PS_None;
-	psWalker->sPassing.uiHeld = 0;
+	psWalker->sPassing.EndMeeting();
 	psWalker->sPassing.uiHeldBy = PASS_NONE;
 	TakeIndoorStep(psWalker);
 	return true;
@@ -3025,8 +3032,7 @@ void CCityWalkers::StandAside(SCityWalker* psWalker)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::EndAside(SCityWalker* psWalker)
 {
-	psWalker->sPassing.uiState = PS_None;
-	psWalker->sPassing.uiHeld = 0;
+	psWalker->sPassing.EndMeeting();
 	psWalker->sPassing.uiHeldBy = PASS_NONE;
 	Face(psWalker);
 }

@@ -197,6 +197,7 @@ public:
 	bool			GoAnotherWay(uint16 uiWho);
 
 protected:
+	bool			DoesRun(SCityWalker* psWalker);
 	int32			GetPace(SCityWalker* psWalker);
 	int32			GetPaceAlone(SCityWalker* psWalker);
 	void			Begin(uint16 uiWho);
@@ -208,6 +209,7 @@ protected:
 	bool			IsOnPlatform(SCityWalker* psWalker);
 	SRouteLeg*		GetLeg(SCityWalker* psWalker);
 	void			StartLeg(SCityWalker* psWalker, uint16 uiRoute);
+	void			NextLeg(SCityWalker* psWalker);
 	void			StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
 	int32			GetHiddenTicks(SCityWalker* psWalker, SPlace sFrom, SPlace sTo);
 	void			FindHidden(void);
@@ -219,6 +221,7 @@ protected:
 	void			StartRide(SCityWalker* psWalker);
 	void			Ride(SCityWalker* psWalker);
 	void			WaitForRide(SCityWalker* psWalker);
+	void			TakeTurn(SCityWalker* psWalker, uint16 uiCall, SPlace sFoot);
 	void			LeaveRide(SCityWalker* psWalker);
 	void			GoDown(SCityWalker* psWalker);
 	int32			SkipRide(SCityWalker* psWalker, int32 iTicks);
