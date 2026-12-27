@@ -65,6 +65,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
 #define CITY_WINDOW_TICK_MILLISECONDS	(1000 / SIMULATION_TICKS_IN_SECOND)
 #define CITY_WINDOW_MOST_BEHIND			250		//Milliseconds.  Further than this it doesn't try to catch up.
+#define CITY_WINDOW_MOST_AT_ONCE		30		//Milliseconds the city goes on for before it's drawn, however far behind it is.
 
 
 //Times the speed people walk at, that + and - go through.
@@ -91,6 +92,7 @@ void CCityWindow::Init(void)
 	msPressedOffset.Init(0, 0);
 	msPressedScroll.Init(0, 0);
 	miSpeed = 0;
+	miDone = 0;
 	miBehind = 0;
 	meMapColours = msOptions.eMapColours;
 	mbMapDrawn = false;
@@ -397,6 +399,7 @@ void CCityWindow::Class(void)
 	U_Data(SInt32Vec2, msPressedOffset);
 	U_Data(SInt32Vec2, msPressedScroll);
 	U_Int32(miSpeed);
+	U_Int32(miDone);
 	U_Int32(miBehind);
 	U_Enum(meMapColours);
 	U_Bool(mbMapDrawn);
@@ -509,25 +512,31 @@ void CCityWindow::Tick(Ptr<CWindow> pWindow, int64 iMilliseconds)
 //////////////////////////////////////////////////////////////////////////
 //
 // The city's time goes on by the window's, and if anything happened the
-// people are drawn where they are now.
+// people are drawn where they are now.  Where it can't keep up the city goes
+// slower than it was asked to, but is drawn as often.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::Simulate(int64 iMilliseconds)
 {
+	int64	iFrom;
 	int32	iMinute;
-	int32	i;
 
 	iMinute = mpSimulation->GetMinute();
 	miBehind = (iMilliseconds > CITY_WINDOW_MOST_BEHIND - miBehind) ? CITY_WINDOW_MOST_BEHIND : miBehind + (int32)iMilliseconds;
 	if (miBehind >= CITY_WINDOW_TICK_MILLISECONDS)
 	{
-		for (; miBehind >= CITY_WINDOW_TICK_MILLISECONDS; miBehind -= CITY_WINDOW_TICK_MILLISECONDS)
+		iFrom = GetDebugTickCount();
+		do
 		{
-			for (i = 0; i < gaiCitySpeeds[miSpeed]; i++)
+			mpSimulation->Tick();
+			miDone++;
+			if (miDone >= gaiCitySpeeds[miSpeed])
 			{
-				mpSimulation->Tick();
+				miDone = 0;
+				miBehind -= CITY_WINDOW_TICK_MILLISECONDS;
 			}
 		}
+		while ((miBehind >= CITY_WINDOW_TICK_MILLISECONDS) && ((miSnapshotTicks >= 0) || (GetDebugTickCount() - iFrom < CITY_WINDOW_MOST_AT_ONCE)));
 		Follow();
 		if (mcView.IsMoved())
 		{

@@ -135,6 +135,7 @@ protected:
 	SInt32Vec2					msPressedOffset;
 	SInt32Vec2					msPressedScroll;	//The map's when a drag began there.
 	int32						miSpeed;		//Which of gaiCitySpeeds.
+	int32						miDone;			//Of the city's ticks that go by in the window's next, how many have.
 	int32						miBehind;		//Milliseconds the city's time is behind the window's.
 	ECityMapColours				meMapColours;
 	bool						mbMapDrawn;		//The map's of this city and in these colours,
