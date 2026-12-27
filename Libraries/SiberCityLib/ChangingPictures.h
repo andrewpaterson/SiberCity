@@ -26,8 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define NEON_LETTERS		4		//How many parts of a sign come on one after another.
 #define SCREEN_FRAMES		4
 #define SHOW_TICKS			160		//How long a big screen has a picture.
-
-
+#define WINDOW_FRAMES		2
 #define SHOP_FRAMES			4
 
 

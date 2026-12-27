@@ -30,6 +30,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GLOW_LEAST				60		//How far a lit pixel's brightest of red, green and blue is from its least.
 #define GLOW_BRIGHT				145		//And how bright that is.
 #define TOP_FAN_RADIUS			11.5f	//An air conditioner's, across the screen.
+#define SHOP_DIM_PERCENT		82		//Of a shop's light, when something's on its screens,
+#define SHOP_FAINT_PERCENT		45		//and when its tube is going.
 
 
 static_assert((FAN_TURNS <= CHANGING_FRAMES_MOST) && (SHOP_FRAMES <= CHANGING_FRAMES_MOST) && (1 + NEON_LETTERS <= CHANGING_FRAMES_MOST) && (1 + SCREEN_FRAMES <= CHANGING_FRAMES_MOST) && (SCREEN_SHOWS + 1 <= CHANGING_FRAMES_MOST) &&
@@ -161,6 +163,88 @@ SChangingPicture* CChangingPictures::Get(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The second and third frames of a shop's: dimmer than it is lit, wherever its light is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DimShop(CColourPicture* pcFrame, CColourPicture* pcLit, int32 iPercent)
+{
+	ARGB32	sColour;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pcLit->GetHeight(); y++)
+	{
+		for (x = 0; x < pcLit->GetWidth(); x++)
+		{
+			sColour = pcLit->Get(x, y);
+			if (IsShopLight(sColour))
+			{
+				pcFrame->Set(x, y, ScaleColour(sColour, iPercent, 100));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A window that's lit, with nobody behind it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DarkenWindow(CColourPicture* pcFrame, CColourPicture* pcLit)
+{
+	ARGB32	sColour;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < pcLit->GetHeight(); y++)
+	{
+		for (x = 0; x < pcLit->GetWidth(); x++)
+		{
+			sColour = pcLit->Get(x, y);
+			if (IsWindowLight(sColour))
+			{
+				pcFrame->Set(x, y, GetDarkGlass(sColour));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each the same as a picture, to be changed.
+//
+//////////////////////////////////////////////////////////////////////////
+static void InitFrames(CColourPicture* pacFrames, int32 iFrames, CColourPicture* pcPicture)
+{
+	int32	i;
+
+	for (i = 0; i < iFrames; i++)
+	{
+		pacFrames[i].Init();
+		pacFrames[i].Copy(pcPicture);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void KillFrames(CColourPicture* pacFrames, int32 iFrames)
+{
+	int32	i;
+
+	for (i = 0; i < iFrames; i++)
+	{
+		pacFrames[i].Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Some of a building.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -169,8 +253,6 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 	CColourPicture	acFrames[CHANGING_FRAMES_MOST];
 	CColourPicture*	pcColours;
 	EWindowLight	eLight;
-	ARGB32			sColour;
-	bool			bFan;
 	int32			iFrames;
 	int32			iOrange;
 	int32			iCyan;
@@ -178,62 +260,54 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 	int32			x;
 	int32			y;
 
-	pcColours = mpcStore->GetColours(uiPicture);
-	iOrange = 0;
-	iCyan = 0;
-	for (y = 0; y < pcColours->GetHeight(); y++)
-	{
-		for (x = 0; x < pcColours->GetWidth(); x++)
-		{
-			iOrange += IsWindowLight(pcColours->Get(x, y)) ? 1 : 0;
-			iCyan += IsShopLight(pcColours->Get(x, y)) ? 1 : 0;
-		}
-	}
 	eLight = mpcStore->GetWindowLight(uiPicture);
 	if (eLight != WL_None)
 	{
 		MakeWindow(psPicture, uiPicture, eLight);
 		return;
 	}
-	bFan = mpcStore->HasFan(uiPicture);
-	if (!bFan && (iOrange < CHANGING_FEWEST) && (iCyan < CHANGING_FEWEST))
+	pcColours = mpcStore->GetColours(uiPicture);
+	if (mpcStore->HasFan(uiPicture))
 	{
-		return;
-	}
-
-	psPicture->eChange = bFan ? PC_Fan : ((iOrange >= iCyan) ? PC_Window : PC_Shop);
-	iFrames = bFan ? FAN_TURNS : ((psPicture->eChange == PC_Window) ? 2 : 3);
-	for (i = 0; i < iFrames; i++)
-	{
-		if (bFan && (i > 0))
+		psPicture->eChange = PC_Fan;
+		iFrames = FAN_TURNS;
+		InitFrames(acFrames, iFrames, pcColours);
+		for (i = 1; i < iFrames; i++)
 		{
-			acFrames[i].Init();
 			mpcStore->DrawTurnedFan(&acFrames[i], uiPicture, i);
-			continue;
 		}
-		acFrames[i].Init();
-		acFrames[i].Copy(pcColours);
-		for (y = 0; (i > 0) && (y < pcColours->GetHeight()); y++)
+	}
+	else
+	{
+		iOrange = 0;
+		iCyan = 0;
+		for (y = 0; y < pcColours->GetHeight(); y++)
 		{
 			for (x = 0; x < pcColours->GetWidth(); x++)
 			{
-				sColour = pcColours->Get(x, y);
-				if ((psPicture->eChange == PC_Window) && IsWindowLight(sColour))
-				{
-					acFrames[i].Set(x, y, GetDarkGlass(sColour));
-				}
-				else if ((psPicture->eChange == PC_Shop) && IsShopLight(sColour))
-				{
-					acFrames[i].Set(x, y, ScaleColour(sColour, (i == 1) ? 82 : 45, 100));
-				}
+				iOrange += IsWindowLight(pcColours->Get(x, y)) ? 1 : 0;
+				iCyan += IsShopLight(pcColours->Get(x, y)) ? 1 : 0;
 			}
+		}
+		if ((iOrange < CHANGING_FEWEST) && (iCyan < CHANGING_FEWEST))
+		{
+			return;
+		}
+		psPicture->eChange = (iOrange >= iCyan) ? PC_Window : PC_Shop;
+		iFrames = (psPicture->eChange == PC_Window) ? WINDOW_FRAMES : SHOP_FRAMES - 1;	//Not painted dark, it has no frame of that.
+		InitFrames(acFrames, iFrames, pcColours);
+		if (psPicture->eChange == PC_Window)
+		{
+			DarkenWindow(&acFrames[1], pcColours);
+		}
+		else
+		{
+			DimShop(&acFrames[1], pcColours, SHOP_DIM_PERCENT);
+			DimShop(&acFrames[2], pcColours, SHOP_FAINT_PERCENT);
 		}
 	}
 	AddFrames(psPicture, acFrames, iFrames);
-	for (i = 0; i < iFrames; i++)
-	{
-		acFrames[i].Kill();
-	}
+	KillFrames(acFrames, iFrames);
 }
 
 
@@ -248,45 +322,31 @@ void CChangingPictures::MakeWindow(SChangingPicture* psPicture, size uiPicture, 
 	CColourPicture	cSwitched;
 	CColourPicture*	pcColours;
 	CColourPicture*	pcLit;
-	ARGB32			sColour;
 	int32			iFrames;
-	int32			i;
-	int32			x;
-	int32			y;
 
-	pcColours = mpcStore->GetColours(uiPicture);
 	cSwitched.Init();
 	mpcStore->DrawSwitchedWindow(&cSwitched, uiPicture);
-	psPicture->eChange = ((eLight == WL_Lit) || (eLight == WL_Dark)) ? PC_Window : PC_Shop;
+	pcColours = mpcStore->GetColours(uiPicture);		//Last, as drawing the other may make more pictures.
 	psPicture->bDark = (eLight == WL_Dark) || (eLight == WL_ShopDark);
-	iFrames = (psPicture->eChange == PC_Window) ? 2 : SHOP_FRAMES;
-	pcLit = psPicture->bDark ? &cSwitched : pcColours;
-	for (i = 0; i < iFrames; i++)
+	if ((eLight == WL_Lit) || (eLight == WL_Dark))
 	{
-		acFrames[i].Init();
-		if (psPicture->eChange == PC_Window)
-		{
-			acFrames[i].Copy((i == 0) ? pcColours : &cSwitched);
-			continue;
-		}
-		acFrames[i].Copy((i < SHOP_FRAMES - 1) ? pcLit : (psPicture->bDark ? pcColours : &cSwitched));
-		for (y = 0; ((i == 1) || (i == 2)) && (y < pcLit->GetHeight()); y++)
-		{
-			for (x = 0; x < pcLit->GetWidth(); x++)
-			{
-				sColour = pcLit->Get(x, y);
-				if (IsShopLight(sColour))
-				{
-					acFrames[i].Set(x, y, ScaleColour(sColour, (i == 1) ? 82 : 45, 100));
-				}
-			}
-		}
+		psPicture->eChange = PC_Window;
+		iFrames = WINDOW_FRAMES;
+		InitFrames(acFrames, iFrames, pcColours);
+		acFrames[1].Copy(&cSwitched);
+	}
+	else
+	{
+		psPicture->eChange = PC_Shop;
+		iFrames = SHOP_FRAMES;
+		pcLit = psPicture->bDark ? &cSwitched : pcColours;
+		InitFrames(acFrames, iFrames, pcLit);
+		DimShop(&acFrames[1], pcLit, SHOP_DIM_PERCENT);
+		DimShop(&acFrames[2], pcLit, SHOP_FAINT_PERCENT);
+		acFrames[SHOP_FRAMES - 1].Copy(psPicture->bDark ? pcColours : &cSwitched);
 	}
 	AddFrames(psPicture, acFrames, iFrames);
-	for (i = 0; i < iFrames; i++)
-	{
-		acFrames[i].Kill();
-	}
+	KillFrames(acFrames, iFrames);
 	cSwitched.Kill();
 }
 
@@ -298,7 +358,6 @@ void CChangingPictures::MakeWindow(SChangingPicture* psPicture, size uiPicture, 
 void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* psProp)
 {
 	CColourPicture	acFrames[CHANGING_FRAMES_MOST];
-	int32			i;
 
 	switch (psProp->uiProp)
 	{
@@ -325,11 +384,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 		break;
 	}
 
-	for (i = 0; i < psPicture->iFrames; i++)
-	{
-		acFrames[i].Init();
-		acFrames[i].Copy(&psProp->cColours);
-	}
+	InitFrames(acFrames, psPicture->iFrames, &psProp->cColours);
 	switch (psPicture->eChange)
 	{
 	case PC_Neon:			MakeNeon(acFrames);				break;
@@ -340,10 +395,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	default:				MakeBeacon(acFrames);			break;
 	}
 	AddFrames(psPicture, acFrames, psPicture->iFrames);
-	for (i = 0; i < psPicture->iFrames; i++)
-	{
-		acFrames[i].Kill();
-	}
+	KillFrames(acFrames, psPicture->iFrames);
 }
 
 
