@@ -239,6 +239,7 @@ protected:
 	CArrayTemplate<uint8>			mauiUp;			//How many are awake in each room, as it was at the minute.
 	CArrayTemplate<uint32>			mauiCustomers;	//By room, the tick that somebody was last at a counter in it.
 	CArrayTemplate<SPersonWear>		masLooks;		//By who they are.
+	CArrayTemplate<uint16>			mauiNamed;		//Whose number gave them their family name, the same.  They keep it wherever they live.
 	CArrayTemplate<uint32>			mauiBeds;		//The spot each sleeps at, the same.
 	CArrayTemplate<SHomeHolders>	masHolders;		//By dwelling.
 	CArrayTemplate<uint32>			mauiPostSpots;	//By post, HOME_SPOTS_NONE for one that's somewhere not gone into.
@@ -315,6 +316,10 @@ public:
 	uint16				FindVictim(uint16 uiWho) override;
 	uint16				FindWitness(uint16 uiWho, uint16 uiAgainst) override;
 	bool				MayFight(uint16 uiWho) override;
+	bool				MayPair(uint16 uiWho, uint16 uiOther) override;
+	bool				IsLetByBed(uint16 uiDwelling) override;
+	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
+	void				LearnWays(uint16 uiHousehold) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
 
 	size				NumOut(void);
@@ -369,6 +374,9 @@ protected:
 	SPlace				FindInQueue(uint16 uiWho);
 	bool				IsGoing(uint16 uiWho);
 	void				LearnWay(uint16 uiWho);
+	void				MeasureWay(uint16 uiWho);
+	bool				LikesOwnSex(uint16 uiWho);
+	bool				HasPartnerHere(uint16 uiWho);
 	void				GivePost(uint16 uiWho, uint16 uiPost) override;
 	uint16				FindPost(uint16 uiWho) override;
 	bool				FindSeat(uint16 uiWho, SStepAt* psAt);

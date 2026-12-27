@@ -89,6 +89,43 @@ void AppendPersonMarks(CChars* pszDest, SCreature* psCreature, SPerson* psPerson
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whom they're going out with if they don't live together, and that they're to move.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendCouple(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
+{
+	SCouple*	psCouple;
+	SMove*		psMove;
+	uint16		uiPartner;
+
+	psMove = pcPeople->FindMove(uiWho);
+	uiPartner = pcPeople->GetPartner(uiWho);
+	if (psMove != NULL)
+	{
+		pszDest->Append((psMove->uiWith != BEHAVIOUR_NONE) ? "; moving in with " : "; moving out");
+		if (psMove->uiWith != BEHAVIOUR_NONE)
+		{
+			pcPeople->AppendName(pszDest, psMove->uiWith, pasLinks);
+		}
+	}
+	else if ((uiPartner != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiPartner)->uiHousehold != pcPeople->GetPerson(uiWho)->uiHousehold))
+	{
+		psCouple = pcPeople->FindCouple(uiWho);
+		if (pcPeople->FindMove(uiPartner) != NULL)
+		{
+			pszDest->Append("; ");
+			pcPeople->AppendName(pszDest, uiPartner, pasLinks);
+			pszDest->Append(" is moving in with them");
+			return;
+		}
+		pszDest->Append(((psCouple != NULL) && pcPeople->IsLookingForHome(psCouple)) ? "; looking for a place with " : "; going out with ");
+		pcPeople->AppendName(pszDest, uiPartner, pasLinks);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What kind of home they have, whom they share it with and what they've got between them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -143,6 +180,7 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, const SCityPart
 			pszDest->Append(" and ")->Append(psHousehold->uiPeople - 1 - iNamed)->Append(" more");
 		}
 	}
+	AppendCouple(pszDest, pcPeople, uiWho, pasLinks);
 	pszDest->Append((psHousehold->uiPeople > 1) ? "; between them " : "; ")->Append(psHousehold->iMoney)->Append(" in money");
 	if (psHousehold->uiWeeksOwed != 0)
 	{

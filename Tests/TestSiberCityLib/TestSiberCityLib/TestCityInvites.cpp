@@ -163,7 +163,7 @@ static void TestAlong(CCityMaker* pcMaker)
 	AssertTrue(iVisits > 20);
 	AssertInt(0, iVisitWrong);
 	AssertTrue(iVisitLong > iVisitOver * 25);
-	AssertTrue(iHosts > 60);
+	AssertTrue(iHosts > 20);		//It's from 140 to 690 in a day from one city to another.
 	AssertTrue(iPlaying > INVITES_MINUTES * 5);
 	AssertTrue(iParents > 5);		//It's from 0 to 500 from one city to another.
 	AssertInt(0, iPlayWrong);

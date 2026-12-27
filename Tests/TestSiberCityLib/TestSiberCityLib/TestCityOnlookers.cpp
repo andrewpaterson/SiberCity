@@ -70,6 +70,13 @@ static void TestWaysRound(CCityMaker* pcMaker)
 	asShort.Init();
 	asRound.Init();
 	cRandom.Init(5);
+	for (sMiddle.y = 0; sMiddle.y < pcMaker->mcLayout.GetDepth(); sMiddle.y++)
+	{
+		for (sMiddle.x = 0; sMiddle.x < pcMaker->mcLayout.GetWidth(); sMiddle.x++)
+		{
+			pcPaths->SetTrouble(sMiddle.x, sMiddle.y, 0);		//There's been a fight or a theft or two already.
+		}
+	}
 	iWays = 0;
 	iRound = 0;
 	iKnown = 0;

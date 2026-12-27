@@ -432,6 +432,7 @@ EPersonThing CPersonStage::GetCarriedAfter(const STaskStep* psStep)
 	case PAC_ServeDrink:
 		return TH_Drink;
 	case PAC_Buy:
+	case PAC_Pack:
 		return TH_Bag;
 	case PAC_EmptyBin:
 		return TH_Sack;

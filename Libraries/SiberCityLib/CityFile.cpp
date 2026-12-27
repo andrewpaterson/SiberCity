@@ -1366,6 +1366,10 @@ bool CCityFile::AreHouseholdsGood(void)
 	for (ui = 0; ui < FindSection(CITY_SECTION_HOUSEHOLDS)->uiItems; ui++)
 	{
 		psHousehold = &((const SCityHousehold*)GetItems(CITY_SECTION_HOUSEHOLDS))[ui].sHousehold;
+		if ((psHousehold->uiDwelling == BEHAVIOUR_NONE) && (psHousehold->uiPeople == 0))
+		{
+			continue;	//There isn't one of this number any more.
+		}
 		if (!IsNumberOf(psHousehold->uiDwelling, CITY_SECTION_DWELLINGS) || (psDwelling[psHousehold->uiDwelling].sDwelling.uiHousehold != ui) || (psHousehold->uiPeople == 0) ||
 			!IsHolderOrNone(psHousehold->uiLarder) || !IsHolderOrNone(psHousehold->uiBin))
 		{

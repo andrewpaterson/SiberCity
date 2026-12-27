@@ -100,6 +100,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	mauiUp.Init();
 	mauiCustomers.Init();
 	masLooks.Init();
+	mauiNamed.Init();
 	mauiBeds.Init();
 	masHolders.Init();
 	mauiPostSpots.Init();
@@ -148,6 +149,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint8>, mauiUp);
 	U_Unknown(CArrayTemplate<uint32>, mauiCustomers);
 	U_Unknown(CArrayTemplate<SPersonWear>, masLooks);
+	U_Unknown(CArrayTemplate<uint16>, mauiNamed);
 	U_Unknown(CArrayTemplate<uint32>, mauiBeds);
 	U_Unknown(CArrayTemplate<SHomeHolders>, masHolders);
 	U_Unknown(CArrayTemplate<uint32>, mauiPostSpots);
@@ -175,6 +177,7 @@ void CCityBehaviour::Free(void)
 	mauiPostSpots.Kill();
 	masHolders.Kill();
 	mauiBeds.Kill();
+	mauiNamed.Kill();
 	masLooks.Kill();
 	mauiCustomers.Kill();
 	mauiUp.Kill();
@@ -204,6 +207,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 {
 	ReturnOnFalse(CPersonWorld::Save(pcFile));
 	ReturnOnFalse(masLooks.Write(pcFile));
+	ReturnOnFalse(mauiNamed.Write(pcFile));
 	ReturnOnFalse(mauiBeds.Write(pcFile));
 	ReturnOnFalse(masHolders.Write(pcFile));
 	ReturnOnFalse(mauiPostSpots.Write(pcFile));
@@ -241,6 +245,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	mauiOpen.Init();
 	ReturnOnFalse(CPersonWorld::Load(pcFile));
 	ReturnOnFalse(masLooks.Read(pcFile));
+	ReturnOnFalse(mauiNamed.Read(pcFile));
 	ReturnOnFalse(mauiBeds.Read(pcFile));
 	ReturnOnFalse(masHolders.Read(pcFile));
 	ReturnOnFalse(mauiPostSpots.Read(pcFile));
@@ -409,6 +414,7 @@ void CCityBehaviour::AddPeople(CPeoplePlan* pcPlan)
 	SPersonWear			sWear;
 	uint32				uiNone;
 	uint16				uiWho;
+	uint16				uiNamed;
 	size				ui;
 	uint8				uiMember;
 
@@ -429,6 +435,8 @@ void CCityBehaviour::AddPeople(CPeoplePlan* pcPlan)
 			MakePersonWear(&sWear, HashMix32(muiSeed * 7919 + uiWho), GetAgeOfWear(psPlanned->uiAge), psPlanned->bWoman);
 			sWear.uiLight = GetPerson(uiWho)->uiColour;
 			masLooks.Add(&sWear);
+			uiNamed = psHousehold->bFlatmates ? uiWho : psHousehold->uiFirst;
+			mauiNamed.Add(&uiNamed);
 			mauiBeds.Add(&uiNone);
 		}
 		AddHousehold(psHousehold->uiDwelling, psHousehold->uiFirst, psHousehold->uiPeople, psHousehold->iMoney);
@@ -496,7 +504,6 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 	uint16		uiWho;
 	uint8		uiMember;
 	uint8		uiPass;
-	bool		bPair;
 	bool		bBig;
 
 	psHousehold = mpHouseholds->Get(uiHousehold);
@@ -513,9 +520,7 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			mpOffers->Get(psSpot->uiOffer)->uiRole = HOME_NOBODYS;
 		}
 	}
-	uiWho = mpHouseholds->GetMember(uiHousehold, 1);
-	bPair = (uiWho != BEHAVIOUR_NONE) && (mpTies->Find(psHousehold->uiFirst, uiWho) != NULL) && (mpTies->Find(psHousehold->uiFirst, uiWho)->uiKind == CTI_Partner);
-	for (uiPass = bPair ? 0 : 1; uiPass < 3; uiPass++)
+	for (uiPass = 0; uiPass < 3; uiPass++)
 	{
 		//Those two, then each in a bed of their own, and then whoever's left where there's a place.
 		uiMember = 0;
@@ -528,12 +533,12 @@ void CCityBehaviour::ShareBeds(uint16 uiHousehold)
 			{
 				continue;
 			}
-			while ((uiWho != BEHAVIOUR_NONE) && ((*mauiBeds.Get(uiWho) != HOME_SPOTS_NONE) || (GetCreature(uiWho)->uiAge == CAG_Baby)))
+			while ((uiWho != BEHAVIOUR_NONE) && ((*mauiBeds.Get(uiWho) != HOME_SPOTS_NONE) || (GetCreature(uiWho)->uiAge == CAG_Baby) || ((uiPass == 0) && !HasPartnerHere(uiWho))))
 			{
 				uiWho = mpHouseholds->GetNext(uiWho);
 				uiMember++;
 			}
-			if ((uiWho == BEHAVIOUR_NONE) || ((uiPass == 0) && (uiMember > 1)))
+			if (uiWho == BEHAVIOUR_NONE)
 			{
 				break;
 			}
@@ -608,12 +613,12 @@ void CCityBehaviour::Settle(uint16 uiHousehold)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From one to another, if there's room for it.
+// From one to another, if there's room for it.  Family who work together are family first.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLeast, int16 iMost, uint8 uiReason)
 {
-	if ((uiWho != uiOther) && (uiOther < NumWhos()) && (GetCreature(uiOther)->uiAge != CAG_Baby || (uiKind == CTI_Family)) && (mpTies->Find(uiWho, uiOther) == NULL))
+	if ((uiWho != uiOther) && (uiOther < NumWhos()) && (GetCreature(uiOther)->uiAge != CAG_Baby || (uiKind == CTI_Family)) && ((mpTies->Find(uiWho, uiOther) == NULL) || ((uiKind < CTI_Own) && (mpTies->Find(uiWho, uiOther)->uiKind >= CTI_Own))))
 	{
 		mpTies->Add(uiWho, uiOther, uiKind, (int8)Random(iLeast, iMost), uiReason, muiDay);
 	}
@@ -675,6 +680,10 @@ void CCityBehaviour::AddTies(CPeoplePlan* pcPlan)
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
 		psHousehold = pcPlan->GetHousehold(ui);
+		if (psHousehold->bPartners)
+		{
+			AddCouple(psHousehold->uiFirst, (uint16)(psHousehold->uiFirst + 1), CU_Together);
+		}
 		for (uiOne = 0; uiOne < psHousehold->uiPeople; uiOne++)
 		{
 			uiWho = (uint16)(psHousehold->uiFirst + uiOne);
@@ -1353,24 +1362,36 @@ void CCityBehaviour::FindStanders(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
 {
-	SInt32Vec2	sHome;
-	SInt32Vec2	sWork;
-	uint16		uiDoor;
-	int32		iReckoned;
-	int32		iFar;
-
 	CPersonWorld::GivePost(uiWho, uiPost);
 	if (GetCreature(uiWho)->uiAge >= CAG_Grown)
 	{
 		FitNursery(GetPerson(uiWho)->uiHousehold);
 	}
-	if (uiPost == BEHAVIOUR_NONE)
+	if (uiPost != BEHAVIOUR_NONE)
 	{
-		return;
+		MeasureWay(uiWho);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long the way to their post is, against what would be reckoned.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::MeasureWay(uint16 uiWho)
+{
+	SInt32Vec2	sHome;
+	SInt32Vec2	sWork;
+	SPlace		sPost;
+	uint16		uiDoor;
+	int32		iReckoned;
+	int32		iFar;
+
+	sPost = GetPost(GetPerson(uiWho)->uiPost)->sPlace;
 	sHome = GetHomeCell(uiWho);
-	uiDoor = msParts.pcWays->GetDoorOf(GetPost(uiPost)->sPlace);
-	sWork = (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetPlaceCell(GetPost(uiPost)->sPlace);
+	uiDoor = msParts.pcWays->GetDoorOf(sPost);
+	sWork = (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetPlaceCell(sPost);
 	msParts.pcPaths->Measure(sHome);
 	iFar = GetFarByAny(uiWho, sHome, sWork, msParts.pcPaths->GetMeasured(sWork) * PATTERN_SIZE * WAY_WAITING) * WAY_AS_RECKONED;
 	iReckoned = Greater(GetFarByAny(uiWho, sHome, sWork, (abs(sHome.x - sWork.x) + abs(sHome.y - sWork.y)) * PATTERN_SIZE * WAY_LONGER), 1);
@@ -2758,15 +2779,10 @@ size CCityBehaviour::NumAsleep(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::AppendName(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
-	SCreatureTie*	psTie;
-	uint16			uiFirst;
-	size			uiStart;
+	size	uiStart;
 
 	uiStart = pszDest->Length();
-	uiFirst = GetHouseholdOf(uiWho)->uiFirst;
-	psTie = mpTies->Find(uiWho, uiFirst);
-	uiFirst = ((psTie != NULL) && ((psTie->uiKind == CTI_Family) || (psTie->uiKind == CTI_Partner))) ? uiFirst : uiWho;
-	pszDest->Append(GetGivenName(HashMix32(muiSeed * 131 + uiWho)))->Append(" ")->Append(GetFamilyName(HashMix32(muiSeed * 137 + uiFirst)));
+	pszDest->Append(GetGivenName(HashMix32(muiSeed * 131 + uiWho)))->Append(" ")->Append(GetFamilyName(HashMix32(muiSeed * 137 + *mauiNamed.Get(uiWho))));
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Person, uiWho);
 }
 

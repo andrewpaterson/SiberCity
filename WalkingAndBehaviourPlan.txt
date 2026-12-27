@@ -1,5 +1,5 @@
-Status: in progress 2026-12-27 - the user said on 2026-12-26 to build everything up to step 11; done: police chases, Part 1, steps 1 to 10, 13 and 14
-Next: the rest of step 11 (couples form, part, and move in and out), whose first part is built
+Status: in progress 2026-12-27 - everything that the user said on 2026-12-26 to build is built: police chases, Part 1, steps 1 to 11, 13 and 14
+Waiting: question 3 (people losing their work), and step 12 (gangs), which the user has to plan
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -51,6 +51,15 @@ They're added here as the steps are built, with what was done meanwhile.
 1. Should fights last longer, and be more common?  Yes: 10 to 15 seconds, and about 5 a day in a small city (you,
    2026-12-27).  Step 13.
 2. Should somebody serve at the food stalls in the streets?  Yes, at every one of them (you, 2026-12-27).  Step 14.
+3. Over a third of the grown people have lost their work after a month.  Should that be mended next?  It was so before step 11: in a
+   small city 150 grown people have no work on the first day and 640 after four weeks, with 675 of 1,488 posts empty.
+   They come late, and are dismissed for it.  What makes them late, as found on 2026-12-27:
+   - Many live two to four hours' walk from their work.  Each takes about the nearest post that's left when the city's made,
+     one after the other, so whoever's last gets what's far away.
+   - Some go out to eat a three-hour meal just before their hours begin.
+   - Whoever was ill when their hours began, and gets well in the middle of them, is marked as late.
+   - Some come over an hour early, aren't let in, and go home again.
+   Meanwhile nothing's been changed.  People without work are poor, so few new couples can pay for a home.
 
 
 Step 1: nobody in a chase waits for the lights (police chases, 7)
@@ -527,6 +536,19 @@ How it's built
 Done when: a test runs 8 weeks: about 10 couples form and 5 part a day, everyone's in exactly one household with a
 home and a bed, no money's lost or made by it, children are never left without a grown-up, and it's the same after
 saving and loading. You follow one couple from meeting to moving in, and one from quarrel to moving out.
+
+Built 2026-12-27: ProceduralLib's PersonCouples.cpp has all of it but which homes and beds there are, which is
+CityCouples.cpp in SiberCityLib.  TestPersonCouples and TestCityCouples have it.
+- Over three weeks in four small cities 86 couples formed, where your 10 a day would be 90, and 62 parted, where your 5
+  a day would be 73.  It differs a lot from one city to the next.
+- Everyone's in one household with a home and a bed of their own all along, and no child's without somebody grown.
+- A new home is one near where they work.  At first some were sent to homes nine hours' walk away.
+- Few new couples live together yet: 15 of those 86 within the three weeks, and it's a week at least before any would.  Many
+  of the rest have no work or owe rent (question 3).
+- One in ten of today's couples had met at work, and were only workmates to each other.  They're partners now.
+- Not built: the other one going along on moving day, staying over before they live together, and children visiting the
+  parent who's left on days off.  They seek that parent out as they do any friend.
+- Dormitories are let like any other home, and whoever leaves one keeps their work.
 
 Step 13: longer fights, and more of them
 ----------------------------------------
