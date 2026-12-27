@@ -235,6 +235,9 @@ void TestGroundRise(void)
 	AssertInt(0, GetGroundRise(SLOPE_NORTH_WEST, 12, 12));
 	AssertInt(8, GetGroundRise(SLOPE_NORTH_WEST, 4, 4));
 	AssertInt(16, GetGroundRise(SLOPES - 1, 7, 9));
+	AssertInt(0, GetWholeRise(7));
+	AssertInt(1, GetWholeRise(8));
+	AssertInt(1, GetWholeRise(GROUND_RISE_PARTS));
 }
 
 

@@ -688,8 +688,8 @@ int32 CFootPaths::FindSurface(int32 iFineX, int32 iFineY)
 	iMask = PATTERN_SIZE - 1;
 	z = mpcGrid->GetGroundHeight(x, y) + 1;
 	iRise = GetGroundRise(mpcGrid->GetSlope(x, y), (uint8)((iFineX & iMask) * 2 + 1), (uint8)((iFineY & iMask) * 2 + 1));
-	z += (IsFineKindSolid(mpcGrid->GetKind(iFineX, iFineY, z + ((iRise + 8) >> 4)))) ? 1 : 0;
-	return z * WALK_UNITS + iRise * WALK_UNITS / 16;
+	z += IsFineKindSolid(mpcGrid->GetKind(iFineX, iFineY, z + GetWholeRise(iRise))) ? 1 : 0;
+	return z * WALK_UNITS + iRise * WALK_UNITS / GROUND_RISE_PARTS;
 }
 
 

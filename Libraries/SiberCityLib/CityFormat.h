@@ -247,6 +247,7 @@ enum EHomeKind
 #define SLOPE_SOUTH_EAST	0x04
 #define SLOPE_SOUTH_WEST	0x08
 #define SLOPES				16
+#define GROUND_RISE_PARTS	16			//Of a fine cell, that GetGroundRise is in.
 #define SLOPE_MASK			0x0f
 #define GROUND_LEVEL_SHIFT	4		//The rest of a column's uiSlope: how many of its levels are under the ground.
 #define GROUND_LEVELS_MOST	15
@@ -645,6 +646,7 @@ uint16			GetLayerSectors(uint16 uiWidth, uint16 uiDepth);
 uint8			GetGroundLevel(const SCityColumn* psColumn);
 size			GetRegionBytes(size uiRuns);
 uint8			GetGroundRise(uint8 uiSlope, uint8 uiHalfX, uint8 uiHalfY);
+int32			GetWholeRise(int32 iRise);
 
 
 #endif // __CITY_FORMAT_H__

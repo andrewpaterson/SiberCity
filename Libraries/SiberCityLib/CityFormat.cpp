@@ -129,8 +129,8 @@ size GetRegionBytes(size uiRuns) { return sizeof(SCityRegionColumns) + uiRuns * 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How much higher than its base sloping ground is, in sixteenths of a
-// step, at a place in half fine cells (0 to 16) from the game cell's
+// How much higher than its base sloping ground is, in parts of a fine
+// cell (GROUND_RISE_PARTS), at a place in half fine cells (0 to 16) from the game cell's
 // north west corner.  The ground is two triangles, bent across the
 // diagonal whose ends are alike; it's worked out from the corners each
 // time and not stored.
@@ -164,6 +164,17 @@ uint8 GetGroundRise(uint8 uiSlope, uint8 uiHalfX, uint8 uiHalfY)
 		return (uint8)(iNorthWest * 16 + (iNorthEast - iNorthWest) * iX + (iSouthWest - iNorthWest) * iY);
 	}
 	return (uint8)(iSouthEast * 16 + (iSouthWest - iSouthEast) * (16 - iX) + (iNorthEast - iSouthEast) * (16 - iY));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What it comes to in fine cells, to the nearest.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetWholeRise(int32 iRise)
+{
+	return (iRise + GROUND_RISE_PARTS / 2) / GROUND_RISE_PARTS;
 }
 
 

@@ -485,7 +485,7 @@ size CCityGrid::GetProps(int32 x, int32 y, SCityProp** ppsProps)
 //////////////////////////////////////////////////////////////////////////
 int32 GetRiseUnder(uint8 uiSlope, SInt32Vec2 sCorner, SInt32Vec2 sSize)
 {
-	return (GetGroundRise(uiSlope, (uint8)(sCorner.x * 2 + sSize.x), (uint8)(sCorner.y * 2 + sSize.y)) + 8) >> 4;
+	return GetWholeRise(GetGroundRise(uiSlope, (uint8)(sCorner.x * 2 + sSize.x), (uint8)(sCorner.y * 2 + sSize.y)));
 }
 
 
