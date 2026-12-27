@@ -750,6 +750,27 @@ uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(IsTail(uiVehicle) ? uiVe
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsNeonTube(uint16 uiProp)
+{
+	return ((uiProp >= PR_NeonTubePink) && (uiProp < PR_NeonDoorwayPink)) || ((uiProp >= PR_NeonUprightPink) && (uiProp < PR_DeadBowl));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsNeon(uint16 uiProp)
+{
+	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_Walkway)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || (uiProp == PR_BasementSteps) || (uiProp == PR_SubwayEntrance) ||
+		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What comes in several designs that are all put and used the same: any of them by iPick, or itself.  They follow one
 // another, after the plain one that goes by its own name.
 //

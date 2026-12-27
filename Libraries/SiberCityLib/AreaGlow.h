@@ -81,7 +81,6 @@ protected:
 };
 
 
-bool	IsNeon(uint16 uiProp);
 
 
 #endif // __AREA_GLOW_H__

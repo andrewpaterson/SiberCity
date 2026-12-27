@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include "BaseLib/IntegerHelper.h"
 #include "SupportLib/ColourARGB32.h"
-#include "AreaGlow.h"
 #include "ChangingPictures.h"
 #include "CityTraffic.h"
 

@@ -42,18 +42,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's a sign or a tube that's lit in colours.
-//
-//////////////////////////////////////////////////////////////////////////
-bool IsNeon(uint16 uiProp)
-{
-	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_Walkway)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || (uiProp == PR_BasementSteps) || (uiProp == PR_SubwayEntrance) ||
-		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The store outlives it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -184,7 +172,7 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture)
 	psSign->bLit = true;
 	psSign->uiTurn = psProp->uiTurn;
 	psSign->iMost = GLOW_MOST;
-	if (((psProp->uiProp >= PR_NeonTubePink) && (psProp->uiProp < PR_NeonDoorwayPink)) || ((psProp->uiProp >= PR_NeonUprightPink) && (psProp->uiProp < PR_DeadBowl)))
+	if (IsNeonTube(psProp->uiProp))
 	{
 		psSign->iMost = GLOW_MOST_TUBE;
 	}
