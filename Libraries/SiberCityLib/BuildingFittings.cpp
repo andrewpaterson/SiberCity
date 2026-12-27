@@ -43,6 +43,26 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define ALLEY_EVERY			6	//Game cells between the places something may cross an alley.
 
 
+//What's on the walls of each kind of district.
+struct SDistrictWalls
+{
+	int32	iNeon;		//Of 100: how much of the most neon there could be there is.
+	int32	iDead;		//Of 100: how many signs have gone out, more where nobody has the money to mend them.
+	int32	iPosters;	//Of 100: how many cells of wall have a poster or something sprayed on, and twice that in an alley.
+};
+
+
+static const SDistrictWalls	gasDistrictWalls[CD_Max] =
+{
+	{100,	8,		4},		//CD_DenseCommerce
+	{100,	6,		16},	//CD_LightCommerce
+	{55,	18,		16},	//CD_DenseHousing
+	{35,	26,		9},		//CD_LightHousing
+	{22,	45,		16},	//CD_LightIndustry
+	{8,		55,		9},		//CD_Industry
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // All of these outlive it.  The ground has its heights and the shops their
@@ -179,16 +199,23 @@ bool CBuildingFittings::IsIndustry(void) { return (mpsLot->eUse == LU_Factory) |
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Of the lot's district.
+//
+//////////////////////////////////////////////////////////////////////////
+const SDistrictWalls* CBuildingFittings::GetDistrictWalls(void) { return &gasDistrictWalls[mpcLayout->GetDistrictOf(mpsLot)]; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How likely this building is to have some neon, of 100: iMost where shops
 // and hotels are thickest, less among homes, and nearly none in works.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CBuildingFittings::GetNeonChance(int32 iMost)
 {
-	static const int32	aiParts[CD_Max] = {100, 100, 55, 35, 22, 8};	//Of iMost, in each district.
-	int32				iPart;
+	int32	iPart;
 
-	iPart = aiParts[mpcLayout->GetBlocks()->Get(mpsLot->uiBlock)->eDistrict];
+	iPart = GetDistrictWalls()->iNeon;
 	switch (mpsLot->eUse)
 	{
 	case LU_Shops:
@@ -201,20 +228,6 @@ int32 CBuildingFittings::GetNeonChance(int32 iMost)
 	default:			iPart = iPart * 3 / 10;		break;
 	}
 	return iMost * iPart / 100;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Of a hundred, how many have gone out: more where nobody has the money to
-// mend them.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CBuildingFittings::GetDeadSigns(void)
-{
-	static const int32	aiDead[CD_Max] = {8, 6, 18, 26, 45, 55};	//In each district.
-
-	return aiDead[mpcLayout->GetBlocks()->Get(mpsLot->uiBlock)->eDistrict];
 }
 
 
@@ -256,7 +269,7 @@ uint16 CBuildingFittings::GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon
 		}
 	}
 	iChance = GetLotChance(iWhat);
-	if (GetChance(x, y, CH_DeadSign + eNeon) < GetDeadSigns())
+	if (GetChance(x, y, CH_DeadSign + eNeon) < GetDistrictWalls()->iDead)
 	{
 		switch (eNeon)
 		{
@@ -790,9 +803,8 @@ void CBuildingFittings::FitShopFront(const SWallCell* psWall)
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::PasteWall(const SWallCell* psWall)
 {
-	static const int32	aiChances[CD_Max] = {4, 16, 16, 9, 16, 9};
-	int32				iChance;
-	int32				iMost;
+	int32	iChance;
+	int32	iMost;
 
 	if ((psWall->sFeatures.uiSide == psWall->eSide) && ((psWall->sFeatures.uiOpening == WO_Door) || ((psWall->sFeatures.uiOpening == WO_Shop) && (psWall->sFeatures.uiFront != WF_Fan))))
 	{
@@ -802,7 +814,7 @@ void CBuildingFittings::PasteWall(const SWallCell* psWall)
 	{
 		return;
 	}
-	iMost = aiChances[mpcLayout->GetBlocks()->Get(mpsLot->uiBlock)->eDistrict] * ((psWall->eBeside == CG_Alley) ? 2 : 1);
+	iMost = GetDistrictWalls()->iPosters * ((psWall->eBeside == CG_Alley) ? 2 : 1);
 	if ((psWall->eBeside == CG_Alley) && (GetChance(psWall->x, psWall->y, CH_NeonBanner) < GetNeonChance(16)))
 	{
 		HangAbove(psWall, 1 + GetChance(psWall->x, psWall->y, CH_NeonBannerUp) % 6, GetNeon(psWall, NE_Banner, CH_NeonBannerColour + ((psWall->x + psWall->y) & 3)));

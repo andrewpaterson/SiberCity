@@ -61,6 +61,9 @@ enum ENeon
 #define NEON_LONG		2
 
 
+struct SDistrictWalls;
+
+
 //A storey of a game cell's wall on one of the sides that's seen, with open air outside it.
 struct SWallCell
 {
@@ -106,8 +109,8 @@ protected:
 	bool	IsWallAbove(int32 x, int32 y, ECitySide eSide);
 	bool	IsHome(void);
 	bool	IsIndustry(void);
+	const SDistrictWalls*	GetDistrictWalls(void);
 	int32	GetNeonChance(int32 iMost);
-	int32	GetDeadSigns(void);
 	uint16	GetNeon(const SWallCell* psWall, ENeon eNeon, int32 iWhat);
 	uint16	GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon, int32 iWhat);
 
