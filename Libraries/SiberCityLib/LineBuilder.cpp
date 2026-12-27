@@ -389,7 +389,7 @@ void CLineBuilder::BuildRailway(int32 iAcross, SInt32Vec2 sCell)
 //////////////////////////////////////////////////////////////////////////
 void CLineBuilder::BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 {
-	SLayoutCell*	psCell;
+	SLayoutLot*		psLot;
 	SInt32Vec2		sBeside;
 	SFinePattern	sBeams;
 	int32			iWidth;
@@ -417,11 +417,11 @@ void CLineBuilder::BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 	{
 		Mirror(4, 0, 0, 7, PATTERN_SIZE, 3, FK_SteelGirder, bMirror);
 	}
-	psCell = mpcLayout->GetCell(sCell.x, sCell.y);
-	if ((iAlong % PIER_EVERY == PIER_EVERY / 2) && (psCell->uiLot != CITY_NONE) && (mpcLayout->GetLots()->Get(psCell->uiLot)->eUse == LU_Undercroft))
+	psLot = mpcLayout->GetLotAt(sCell.x, sCell.y);
+	if ((iAlong % PIER_EVERY == PIER_EVERY / 2) && (psLot != NULL) && (psLot->eUse == LU_Undercroft))
 	{
 		Fill(0, (PATTERN_SIZE - PIER_LENGTH) / 2, 0, PATTERN_SIZE, (PATTERN_SIZE + PIER_LENGTH) / 2, 3, FK_ConcreteColumn);
-		if (iFold == 1)
+		if (IsMotorwayPier(mpcLayout, sCell.x, sCell.y))
 		{
 			sBeams = msPattern;
 			BuildPier(sCell, iLevel - 1);
@@ -547,6 +547,7 @@ void CLineBuilder::BuildStation(SLayoutStation* psStation)
 	int32	iFrom;
 	int32	iAcross;
 	int32	iAlong;
+	int32	iSide;
 	int32	i;
 
 	mpsLine = mpcLayout->GetLines()->Get(psStation->uiLine);
@@ -561,11 +562,14 @@ void CLineBuilder::BuildStation(SLayoutStation* psStation)
 			BuildPlatform(iAcross, iAlong, GetCell(iAcross, iFrom + iAlong));
 		}
 	}
-	for (i = 0; i < 2 * STATION_STAIRS; i++)
+	for (iSide = 0; iSide < 2; iSide++)
 	{
-		iAcross = (i < STATION_STAIRS) ? LINE_LANE_WIDTH - 1 : iWidth - LINE_LANE_WIDTH;
-		BuildStairs(iAcross, i % STATION_STAIRS, true, GetCell(iAcross, iFrom - 1 - i % STATION_STAIRS));
-		BuildStairs(iAcross, i % STATION_STAIRS, false, GetCell(iAcross, iFrom + PLATFORM_LENGTH + i % STATION_STAIRS));
+		iAcross = (iSide == 0) ? LINE_LANE_WIDTH - 1 : iWidth - LINE_LANE_WIDTH;
+		for (i = 0; i < STATION_STAIRS; i++)
+		{
+			BuildStairs(iAcross, i, true, GetCell(iAcross, iFrom - 1 - i));
+			BuildStairs(iAcross, i, false, GetCell(iAcross, iFrom + PLATFORM_LENGTH + i));
+		}
 	}
 }
 
