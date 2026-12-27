@@ -31,9 +31,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CLIFFS_ALIKE	(FACADE_SHEET_ACROSS / CLIFF_HEIGHTS)	//Of each height on a sheet.  The first is the one that's used.
 
 
-#define MORE_SHEET	" more"
-
-
 //What a sheet's storeys are, the upper storeys' in the upper row and the ground's in the lower.  Some are there twice so
 //that PixelLab sees a row of them: the first is the one that's used.
 struct SFacadeStorey
@@ -77,6 +74,41 @@ static const SFacadeStorey	gasMoreStoreys[FACADE_SHEET_ACROSS * FACADE_SHEET_DOW
 	{WO_Window,		WF_TallLit},
 	{WO_Shutter,	WF_Garage},
 	{WO_Shop,		WF_Blind},
+};
+
+
+//And on its third, <style> doors.png.
+static const SFacadeStorey	gasDoorStoreys[FACADE_SHEET_ACROSS * FACADE_SHEET_DOWN] =
+{
+	{WO_Window,		WF_Dark},
+	{WO_Window,		WF_Lit},
+	{WO_Blank,		WF_Dark},
+	{WO_Window,		WF_Dark},
+	{WO_Window,		WF_Lit},
+	{WO_Blank,		WF_Dark},
+
+	{WO_Blank,		WF_Dark},
+	{WO_DoubleDoor,	WF_Dark},
+	{WO_Blank,		WF_Dark},
+	{WO_Blank,		WF_Dark},
+	{WO_DoubleDoor,	WF_Lit},
+	{WO_Blank,		WF_Dark},
+};
+
+
+//What each of a style's sheets has on it, and what follows the style in its name.
+struct SFacadeSheet
+{
+	const SFacadeStorey*	pasStoreys;
+	const char*				szEnd;
+};
+
+
+static const SFacadeSheet	gasFacadeSheets[FS_Max] =
+{
+	{gasFacadeStoreys,	""},
+	{gasMoreStoreys,	" more"},
+	{gasDoorStoreys,	" doors"},
 };
 
 
@@ -205,10 +237,10 @@ static SInt32Vec2 GetSheetPlace(size uiStorey, bool bUpper)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A style's sheet, or its second, to be painted: its storeys side by side.
+// One of a style's sheets, to be painted: its storeys side by side.
 //
 //////////////////////////////////////////////////////////////////////////
-void DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle, bool bMore)
+void DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle, EFacadeSheet eSheet)
 {
 	SFinePattern	sPattern;
 	size			ui;
@@ -221,7 +253,7 @@ void DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle, bool bMore)
 	{
 		for (iLevel = 0; iLevel < 2; iLevel++)
 		{
-			MakeFacadePattern(&sPattern, uiStyle, bMore ? &gasMoreStoreys[ui] : &gasFacadeStoreys[ui], iLevel == 1);
+			MakeFacadePattern(&sPattern, uiStyle, &gasFacadeSheets[eSheet].pasStoreys[ui], iLevel == 1);
 			DrawSheetPattern(pcDest, &sPattern, GetSheetPlace(ui, iLevel == 1));
 		}
 	}
@@ -308,6 +340,7 @@ bool WriteFacadeSheets(const char* szPictures)
 	CColourPicture	cStrip;
 	CChars			szName;
 	size			ui;
+	int32			iSheet;
 	bool			bResult;
 
 	szName.Init(szPictures);
@@ -328,10 +361,11 @@ bool WriteFacadeSheets(const char* szPictures)
 	cSheet.Init();
 	for (ui = 0; ui < NumBuildingStyles(); ui++)
 	{
-		DrawFacadeSheet(&cSheet, (uint8)ui, false);
-		bResult = WriteSheet(&cSheet, &cStrip, szPictures, gasBuildingStyles[ui].szName, "") && bResult;
-		DrawFacadeSheet(&cSheet, (uint8)ui, true);
-		bResult = WriteSheet(&cSheet, &cStrip, szPictures, gasBuildingStyles[ui].szName, MORE_SHEET) && bResult;
+		for (iSheet = 0; iSheet < FS_Max; iSheet++)
+		{
+			DrawFacadeSheet(&cSheet, (uint8)ui, (EFacadeSheet)iSheet);
+			bResult = WriteSheet(&cSheet, &cStrip, szPictures, gasBuildingStyles[ui].szName, gasFacadeSheets[iSheet].szEnd) && bResult;
+		}
 	}
 	for (ui = 0; ui < CK_Max; ui++)
 	{
@@ -433,6 +467,7 @@ void CFacades::AddSheets(const char* szDirectory)
 	CColourPicture	acPainted[LOOK_SHEETS];
 	CChars			szName;
 	size			ui;
+	int32			iSheet;
 
 	for (ui = 0; ui < NumBuildingStyles(); ui++)
 	{
@@ -450,16 +485,19 @@ void CFacades::AddSheets(const char* szDirectory)
 		}
 		KillSheets(acPainted);
 	}
-	for (ui = 0; ui < NumBuildingStyles(); ui++)
+	for (iSheet = FS_More; iSheet < FS_Max; iSheet++)
 	{
-		szName.Init(gasBuildingStyles[ui].szName);
-		szName.Append(MORE_SHEET);
-		if (LoadSheets(acPainted, szDirectory, szName.Text()))
+		for (ui = 0; ui < NumBuildingStyles(); ui++)
 		{
-			AddSheet((uint8)ui, acPainted, gasMoreStoreys);
+			szName.Init(gasBuildingStyles[ui].szName);
+			szName.Append(gasFacadeSheets[iSheet].szEnd);
+			if (LoadSheets(acPainted, szDirectory, szName.Text()))
+			{
+				AddSheet((uint8)ui, acPainted, gasFacadeSheets[iSheet].pasStoreys);
+			}
+			KillSheets(acPainted);
+			szName.Kill();
 		}
-		KillSheets(acPainted);
-		szName.Kill();
 	}
 }
 

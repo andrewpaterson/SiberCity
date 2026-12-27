@@ -74,7 +74,7 @@ which writes for the 20 most used pictures not yet made:
 - `Guides`: the picture's guide alone (80 by 88, 6 taller on a slope).
 - `Pictures.txt`: every picture the city needs, the most used first, with how often it is used and the words to give
   PixelLab.
-- `FacadeGuides`: every style's sheet of walls, 256 by 256.
+- `FacadeGuides`: every style's sheets of walls, 256 by 256: its own, ` more` and ` doors`, which has the double doors.
 - `PropGuides`: every prop's sheet, on a clear background: one picture for each way it's turned that looks different, side
   by side. A vehicle is on one sheet, its two halves together, and is cut in two as it's read.
 - `Palette.gpl`: the 256 colours of the SFT65, for Aseprite's Load Palette. Pictures are not painted in it.

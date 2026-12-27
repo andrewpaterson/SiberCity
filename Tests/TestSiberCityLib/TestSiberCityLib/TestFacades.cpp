@@ -521,6 +521,10 @@ void TestFacadeSheets(void)
 		szFileName.Append(gasBuildingStyles[ui].szName)->Append(".png");
 		AssertTrue(cFileUtil.Exists(szFileName.Text()));
 		szFileName.Kill();
+		szFileName.Init(TEST_FACADE_PICTURES _FS_ "FacadeGuides" _FS_);
+		szFileName.Append(gasBuildingStyles[ui].szName)->Append(" doors.png");
+		AssertTrue(cFileUtil.Exists(szFileName.Text()));
+		szFileName.Kill();
 	}
 
 	cSheet.Init();

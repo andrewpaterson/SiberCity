@@ -532,7 +532,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 		if (mpcLayout->IsInside(x + sStep.x, y + sStep.y) && mpcBuildings->IsBuilt(x + sStep.x, y + sStep.y, 0))
 		{
 			mpcBuildings->GetFeatures(x + sStep.x, y + sStep.y, 0, &sFeatures);
-			if (((sFeatures.uiOpening == WO_Door) || (sFeatures.uiOpening == WO_Shutter)) && (sFeatures.uiSide == GetOppositeSide((ECitySide)iSide)))
+			if ((IsDoorOpening(sFeatures.uiOpening) || (sFeatures.uiOpening == WO_Shutter)) && (sFeatures.uiSide == GetOppositeSide((ECitySide)iSide)))
 			{
 				return false;
 			}

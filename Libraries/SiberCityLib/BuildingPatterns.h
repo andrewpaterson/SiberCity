@@ -121,6 +121,7 @@ enum EWallOpening
 {
 	WO_Window,
 	WO_Door,
+	WO_DoubleDoor,	//Two leaves that slide apart, in steel, or in glass if its front's WF_Lit.
 	WO_Shop,		//A shop's window, which has a small sign over it, or its shutter down.
 	WO_Shutter,		//As wide as a lorry, with its neighbours.
 	WO_Blank,		//Another building is against it.
@@ -267,6 +268,7 @@ bool	GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiT
 
 
 extern const SBuildingStyle		gasBuildingStyles[BS_Max];
+bool	IsDoorOpening(uint8 uiOpening);
 
 
 #endif // __BUILDING_PATTERNS_H__

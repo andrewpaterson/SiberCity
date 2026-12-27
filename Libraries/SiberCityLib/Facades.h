@@ -43,6 +43,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GROUND_HEIGHT			40
 
 
+//The sheets of a style's walls.
+enum EFacadeSheet
+{
+	FS_First,
+	FS_More,
+	FS_Doors,		//Double ones.
+
+	FS_Max,
+};
+
+
 struct SFacadeStorey;
 
 
@@ -170,7 +181,7 @@ bool	IsLitGlass(uint16 uiKind);
 uint8	GetWindowsAt(int32 x, int32 y, int32 iStorey);
 size	NumBuildingStyles(void);
 void	GetFacadeKinds(const SFinePattern* psPattern, ECitySide eSide, uint16* puiDest);
-void	DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle, bool bMore = false);
+void	DrawFacadeSheet(CColourPicture* pcDest, uint8 uiStyle, EFacadeSheet eSheet = FS_First);
 void	DrawCliffSheet(CColourPicture* pcDest, ECliffKind eKind);
 bool	WriteFacadeSheets(const char* szPictures);
 

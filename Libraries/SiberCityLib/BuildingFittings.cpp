@@ -861,7 +861,7 @@ void CBuildingFittings::PasteWall(const SWallCell* psWall)
 	int32	iChance;
 	int32	iMost;
 
-	if ((psWall->sFeatures.uiSide == psWall->eSide) && ((psWall->sFeatures.uiOpening == WO_Door) || ((psWall->sFeatures.uiOpening == WO_Shop) && (psWall->sFeatures.uiFront != WF_Fan))))
+	if ((psWall->sFeatures.uiSide == psWall->eSide) && (IsDoorOpening(psWall->sFeatures.uiOpening) || ((psWall->sFeatures.uiOpening == WO_Shop) && (psWall->sFeatures.uiFront != WF_Fan))))
 	{
 		return;
 	}

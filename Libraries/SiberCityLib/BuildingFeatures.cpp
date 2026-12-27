@@ -26,6 +26,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 
 
+#define DOUBLE_DOOR_STOREYS	4	//A block of flats as high as this has a double door,
+#define DOUBLE_DOOR_WIDE	5	//and a shop as many game cells across.
+
+
 #define BEACON_STOREYS	12
 #define PITCHED_STOREYS	4									//The most a building with a roof that isn't flat has.
 #define CAR_PARK_LANE	2									//Game cells wide, and
@@ -142,7 +146,7 @@ void CBuildingFeatures::GetStorey(int32 x, int32 y, int32 iStorey, SBuildingFeat
 		GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
 		if ((iAlong == mpcBuildings->GetUnit(x, y)->iDoorAlong) && (psBuilding->eKind != BK_Shanty))
 		{
-			psDest->uiOpening = WO_Door;
+			psDest->uiOpening = (uint8)(HasDoubleDoor(x, y) ? WO_DoubleDoor : WO_Door);
 		}
 		else if ((psBuilding->eOpening != WO_Shutter) || mpcBuildings->IsWay(x, y))
 		{
@@ -180,6 +184,59 @@ void CBuildingFeatures::GetStorey(int32 x, int32 y, int32 iStorey, SBuildingFeat
 		psDest->uiThing = GetIndoorThing(x, y, iStorey);
 	}
 	psDest->uiFront = GetLaidFront(x, y, iStorey, psDest);
+	if (psDest->uiOpening == WO_DoubleDoor)
+	{
+		psDest->uiFront = (uint8)(((psLot->eUse == LU_Police) || (psLot->eUse == LU_DataHall) || (psLot->eUse == LU_PowerStation) || (((1 << psLot->eFront) & SEEN_SIDES) == 0)) ? WF_Dark : WF_Lit);		//Steel, or glass.
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a building's way in at the front is a double door: where many go in and out, and a shop's that's wide.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFeatures::HasDoubleDoor(int32 x, int32 y)
+{
+	SLayoutLot*	psLot;
+	SInt32Vec2	sAlong;
+	int32		iDrop;
+	int32		iWide;
+	int32		iBy;
+	int32		i;
+
+	psLot = mpcLayout->GetLotAt(x, y);
+	iDrop = mpcBuildings->GetDrop(x, y, psLot->eFront);
+	if (Absolute(iDrop) > DOOR_STEP_HEIGHT)
+	{
+		return false;	//Steps are as wide as a single one.
+	}
+	switch (psLot->eUse)
+	{
+	case LU_Offices:
+	case LU_DataHall:
+	case LU_Hotel:
+	case LU_School:
+	case LU_Clinic:
+	case LU_Police:
+	case LU_PowerStation:
+		return true;
+	case LU_Apartments:
+		return mpcBuildings->GetUnit(x, y)->iStoreys >= DOUBLE_DOOR_STOREYS;
+	case LU_Shops:
+		sAlong = GetSideAlong(psLot->eFront);
+		iWide = 1;
+		for (iBy = -1; iBy <= 1; iBy += 2)
+		{
+			for (i = 1; (i < DOUBLE_DOOR_WIDE) && mpcBuildings->IsBuilt(x + sAlong.x * i * iBy, y + sAlong.y * i * iBy, 0) && mpcBuildings->IsSameUnit(x, y, x + sAlong.x * i * iBy, y + sAlong.y * i * iBy); i++)
+			{
+				iWide++;
+			}
+		}
+		return iWide >= DOUBLE_DOOR_WIDE;
+	default:
+		return false;
+	}
 }
 
 

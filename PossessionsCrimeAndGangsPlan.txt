@@ -328,4 +328,9 @@ Part 2, doors: as far as it's built
 - People walk into a lift and out of it. Before, they vanished in front of its shut doors.
 - Nothing had to be painted for it: a door's own pixels slide along its wall. CAreaDoors does it, and it's only how the
   city's drawn, so nothing people do has changed.
+- Double doors slide apart, and are half as wide again as single ones, as one fills its game cell. They're the way in at
+  the front of offices, hotels, schools, clinics, police stations, power stations, computer bureaux, flats of four
+  storeys or more, and shops five game cells wide. The police, power stations and bureaux have steel ones, and the rest
+  glass. Lifts' doors part in the middle too. Where there are steps up to a door it stays single.
+- Being painted: a sheet of double doors for each style of wall, and the single doors again without hinges and handles.
 - Shutters and garage doors don't move yet, as nobody walks through them. Part 4 has vans load at them.

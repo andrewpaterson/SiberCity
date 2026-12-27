@@ -120,7 +120,8 @@ void TestBuildingTiers(void)
 
 	//The door is in the middle of the front, on the ground only.
 	cBuilder.GetFeatures(12, 19, 0, &sFeatures);
-	AssertInt(WO_Door, sFeatures.uiOpening);
+	AssertInt(WO_DoubleDoor, sFeatures.uiOpening);
+	AssertInt(WF_Lit, sFeatures.uiFront);
 	AssertInt(CS_South, sFeatures.uiSide);
 	cBuilder.GetFeatures(12, 19, 2, &sFeatures);
 	AssertInt(WO_Window, sFeatures.uiOpening);
@@ -333,14 +334,14 @@ void TestBuildingsOfCity(void)
 					continue;
 				}
 				cBuilder.GetFeatures(x, y, 0, &sFeatures);
-				if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiOpening == WO_Door) && (sFeatures.uiSide != psLot->eFront))
+				if ((sFeatures.uiPart == BP_Storey) && IsDoorOpening(sFeatures.uiOpening) && (sFeatures.uiSide != psLot->eFront))
 				{
 					//One at the back or side, on an alley or a yard.
 					sBack = GetSideStep((ECitySide)sFeatures.uiSide);
 					iBackDoors++;
 					iBlocked += cBuilder.IsBuilt(x + sBack.x, y + sBack.y, 0) ? 1 : 0;
 				}
-				else if ((sFeatures.uiPart == BP_Storey) && (sFeatures.uiOpening == WO_Door))
+				else if ((sFeatures.uiPart == BP_Storey) && IsDoorOpening(sFeatures.uiOpening))
 				{
 					aiDoors[cBuilder.GetUnit(x, y) - psBuilding->asUnits]++;
 					for (iAlong = 1; sGround.cLayout.GetGround(x + sStep.x * iAlong, y + sStep.y * iAlong) == CG_Lot; iAlong++)
@@ -450,6 +451,9 @@ void TestDoorsOnHills(uint32 uiSeed)
 	int32				iBack;
 	int32				iSteps;
 	int32				iCutOff;
+	int32				iDouble;
+	int32				iBackDouble;
+	int32				iWideSteps;
 	int32				x;
 	int32				y;
 
@@ -467,6 +471,9 @@ void TestDoorsOnHills(uint32 uiSeed)
 	iUnits = 0;
 	iBack = 0;
 	iSteps = 0;
+	iDouble = 0;
+	iBackDouble = 0;
+	iWideSteps = 0;
 	iCutOff = 0;
 	for (uiLot = 0; uiLot < sGround.cLayout.GetLots()->NumElements(); uiLot++)
 	{
@@ -476,12 +483,14 @@ void TestDoorsOnHills(uint32 uiSeed)
 		{
 			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
 			{
-				if (!cBuilder.GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Door))
+				if (!cBuilder.GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || !IsDoorOpening(sFeatures.uiOpening))
 				{
 					continue;
 				}
 				iFront += (sFeatures.uiSide == psLot->eFront) ? 1 : 0;
 				iBack += (sFeatures.uiSide != psLot->eFront) ? 1 : 0;
+				iDouble += (sFeatures.uiOpening == WO_DoubleDoor) ? 1 : 0;
+				iBackDouble += ((sFeatures.uiOpening == WO_DoubleDoor) && (sFeatures.uiSide != psLot->eFront)) ? 1 : 0;
 				sStep = GetSideStep((ECitySide)sFeatures.uiSide);
 				sOutside.Init(x, y);
 				while (sGround.cLayout.IsInside(sOutside.x, sOutside.y) && (sGround.cLayout.GetCell(sOutside.x, sOutside.y)->uiLot == uiLot))
@@ -491,12 +500,17 @@ void TestDoorsOnHills(uint32 uiSeed)
 				if (sGround.cLayout.IsInside(sOutside.x, sOutside.y) && (Absolute(sGround.cGrid.GetGroundHeight(x, y) - sGround.cGrid.GetGroundHeight(sOutside.x, sOutside.y)) > 2))
 				{
 					iSteps++;
+					iWideSteps += (sFeatures.uiOpening == WO_DoubleDoor) ? 1 : 0;
 					iCutOff += CanWalkIn(&sGround.cGrid, sOutside, GetOppositeSide((ECitySide)sFeatures.uiSide), sGround.cGrid.GetGroundHeight(x, y) + PROP_FOOT) ? 0 : 1;
 				}
 			}
 		}
 	}
 	AssertInt(iUnits, iFront);
+	AssertTrue(iDouble > 50);
+	AssertTrue(iDouble < iFront * 2 / 3);
+	AssertInt(0, iBackDouble);
+	AssertInt(0, iWideSteps);
 	AssertTrue(iBack > 100);
 	AssertTrue(iSteps > 10);
 	AssertInt(0, iCutOff);

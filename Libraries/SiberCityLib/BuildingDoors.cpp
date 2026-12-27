@@ -290,7 +290,7 @@ size CBuildingBuilder::PutSteps(void)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
-			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || (sFeatures.uiOpening != WO_Door) || (GetBuildingAt(x, y)->eKind == BK_Shanty))
+			if (!GetFeatures(x, y, 0, &sFeatures) || (sFeatures.uiPart != BP_Storey) || !IsDoorOpening(sFeatures.uiOpening) || (GetBuildingAt(x, y)->eKind == BK_Shanty))
 			{
 				continue;
 			}

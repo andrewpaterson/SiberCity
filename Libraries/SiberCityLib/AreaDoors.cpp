@@ -154,6 +154,7 @@ void CAreaDoors::AddDoor(SAreaPicture* psShown, ECitySide eSide)
 	psDoor->uiY = psShown->uiY;
 	psDoor->iStorey = (int16)(psShown->uiLevel / LEVELS_IN_STOREY);
 	psDoor->uiSide = (uint8)eSide;
+	psDoor->bDouble = mpcStore->HasDoubleDoor(psShown->uiPicture, eSide);
 	psDoor->bBack = (MixNumber(((uint32)psShown->uiX << 16) + ((uint32)psShown->uiY << 2) + eSide) & 1) != 0;
 }
 
@@ -412,6 +413,7 @@ void CAreaDoors::MakePixels(SAreaDoor* psDoor, Ptr<CCityArea> pArea)
 	SInt32Vec2		sSize;
 	SInt32Vec2		sEnd;
 	size			uiShown;
+	size			ui;
 	int32			iPictures;
 	int32			i;
 
@@ -450,6 +452,16 @@ void CAreaDoors::MakePixels(SAreaDoor* psDoor, Ptr<CCityArea> pArea)
 	{
 		AddLeaf(psDoor, pArea, apsShown[i], &acDepths[i]);
 	}
+	psDoor->iLeft = psDoor->sSize.x;
+	psDoor->iRight = 0;
+	for (ui = 0; ui < psDoor->asPixels.NumElements(); ui++)
+	{
+		if (psDoor->asPixels.Get(ui)->bLeaf)
+		{
+			psDoor->iLeft = Lesser(psDoor->iLeft, (int32)(ui % psDoor->sSize.x));
+			psDoor->iRight = Greater(psDoor->iRight, (int32)(ui % psDoor->sSize.x) + 1);
+		}
+	}
 	for (uiShown = 0; uiShown < pArea->NumShown(); uiShown++)
 	{
 		psShown = pArea->GetShown(uiShown);
@@ -481,16 +493,21 @@ void CAreaDoors::DrawDoor(SAreaDoor* psDoor, Ptr<CCityArea> pArea, CImageAccesso
 {
 	SDoorPixel*	psPixel;
 	SDoorPixel*	psFrom;
-	SInt32Vec2	sBy;
 	SInt32Vec2	sFrom;
 	ARGB32		sColour;
+	int32		iMiddle;	//Where its halves meet, or an end of it if it's in one.
+	int32		iWide;		//Of the wider half.
+	int32		iBy;		//Pixels across, two for each one that a wall goes up or down.
+	int32		iDown;
+	int32		iWay;
 	int32		x;
 	int32		y;
 	bool		bLeaf;
 
-	//A door's PATTERN_SIZE / 2 fine cells wide, each CELL_HALF_WIDTH / PATTERN_SIZE pixels across, and goes down one for every two across.
-	sBy.y = (psDoor->bBack ? -1 : 1) * psDoor->iOpen * CELL_HALF_HEIGHT / (2 * DOOR_SLIDE_TICKS);
-	sBy.x = GetSideAlong(psDoor->uiSide).x != 0 ? 2 * sBy.y : -2 * sBy.y;
+	iMiddle = psDoor->bDouble ? (psDoor->iLeft + psDoor->iRight) / 2 : ((psDoor->bBack == (GetSideAlong(psDoor->uiSide).x != 0)) ? psDoor->iRight : psDoor->iLeft);
+	iWide = Greater(psDoor->iRight - iMiddle, iMiddle - psDoor->iLeft);
+	iBy = (iWide + 1) * psDoor->iOpen / DOOR_SLIDE_TICKS / 2 * 2;
+	iDown = (GetSideAlong(psDoor->uiSide).x != 0) ? iBy / 2 : -iBy / 2;
 	for (y = 0; y < psDoor->sSize.y; y++)
 	{
 		for (x = 0; x < psDoor->sSize.x; x++)
@@ -500,8 +517,9 @@ void CAreaDoors::DrawDoor(SAreaDoor* psDoor, Ptr<CCityArea> pArea, CImageAccesso
 			{
 				continue;
 			}
-			sFrom.Init(x - sBy.x, y - sBy.y);
-			bLeaf = (sFrom.x >= 0) && (sFrom.y >= 0) && (sFrom.x < psDoor->sSize.x) && (sFrom.y < psDoor->sSize.y);
+			iWay = (x < iMiddle) ? -1 : 1;
+			sFrom.Init(x - iWay * iBy, y - iWay * iDown);
+			bLeaf = (sFrom.y >= 0) && (sFrom.y < psDoor->sSize.y) && ((iWay < 0) ? ((sFrom.x >= 0) && (sFrom.x < iMiddle)) : ((sFrom.x >= iMiddle) && (sFrom.x < psDoor->sSize.x)));
 			psFrom = bLeaf ? psDoor->asPixels.Get((size)sFrom.y * psDoor->sSize.x + sFrom.x) : psPixel;
 			bLeaf = bLeaf && psFrom->bLeaf;
 			sColour = bLeaf ? psFrom->sLeaf : psPixel->sGap;

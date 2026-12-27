@@ -1078,6 +1078,40 @@ uint8 CPictureStore::GetDoorSides(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the door on that side of a picture is in two halves: it's wider than a single one, or it's a lift's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::HasDoubleDoor(size uiPicture, ECitySide eSide)
+{
+	const SFinePattern*	psPattern;
+	SCityPicture*		psPicture;
+	uint16				uiKind;
+	int32				x;
+	int32				y;
+	int32				z;
+
+	psPicture = mpcList->Get(GetListed(uiPicture));
+	psPattern = mpcGrid->GetPatterns()->Get(psPicture->uiPattern);
+	for (z = 0; z <= PATTERN_SIZE / 2; z += PATTERN_SIZE / 2)
+	{
+		GetSidePlace(eSide, 1, 0, &x, &y);
+		uiKind = GetTurnedKind(psPattern, psPicture->uiTurn, x, y, z);
+		if (IsSlidingDoorKind(uiKind))
+		{
+			return true;
+		}
+		GetSidePlace(eSide, PATTERN_SIZE / 2, 0, &x, &y);
+		if (GetTurnedKind(psPattern, psPicture->uiTurn, x, y, z) == FK_LiftDoor)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A picture as it is with nothing in the doorway on one of its sides.  The lift's there if it's that one's.
 //
 //////////////////////////////////////////////////////////////////////////

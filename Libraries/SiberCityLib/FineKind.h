@@ -332,6 +332,7 @@ enum EFineKind
 	FK_PatchyGrass,
 	FK_DryGrass,
 	FK_CellBars,
+	FK_GlassDoor,
 
 	FK_Max,
 };

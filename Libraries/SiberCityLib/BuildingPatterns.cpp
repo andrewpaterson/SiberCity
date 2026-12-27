@@ -184,6 +184,14 @@ static void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, E
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsDoorOpening(uint8 uiOpening) { return (uiOpening == WO_Door) || (uiOpening == WO_DoubleDoor); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The ground storey's way in, or its front, over the wall that's there.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -200,6 +208,18 @@ static void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySid
 		if (bUpper)
 		{
 			FillSide(psPattern, eSide, 2, 6, 0, 1, 5, 6, FK_FluorescentTube);
+		}
+		else
+		{
+			FillSide(psPattern, eSide, 7, 8, 0, 1, 5, 6, FK_KeypadLock);
+		}
+		break;
+	case WO_DoubleDoor:
+		FillSide(psPattern, eSide, 0, 8, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z + 1 : PATTERN_SIZE, FK_SteelGirder);
+		FillSide(psPattern, eSide, 1, 7, 0, 1, iBottom, bUpper ? DOOR_HEAD_Z : PATTERN_SIZE, (eFront == WF_Lit) ? FK_GlassDoor : FK_Door);
+		if (bUpper)
+		{
+			FillSide(psPattern, eSide, 1, 7, 0, 1, 5, 6, FK_FluorescentTube);
 		}
 		else
 		{

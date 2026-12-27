@@ -51,12 +51,15 @@ struct SAreaDoor
 	int16						iStorey;
 	uint8						uiSide;			//ECitySide.
 	bool						bBack;			//It slides north or west, and not south or east.
+	bool						bDouble;		//In two halves that slide apart.
 	bool						bMade;			//Its pixels have been found, as they are when it first opens.
 	int32						iOpen;			//Of DOOR_SLIDE_TICKS.
 	int32						iDrawn;			//The iOpen it was last drawn with.
 	int32						iWanted;		//The tick that somebody last wanted it open on.
 	SInt32Vec2					sCorner;		//The upper left of its pixels on the area.
 	SInt32Vec2					sSize;
+	int32						iLeft;			//Where its own begin across those,
+	int32						iRight;			//and where they end.
 	CArrayTemplate<SDoorPixel>	asPixels;		//sSize of them.
 
 	void	Init(void);
