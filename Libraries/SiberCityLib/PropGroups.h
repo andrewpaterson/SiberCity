@@ -38,8 +38,6 @@ struct SGroupItem
 };
 
 
-//Things that belong together, the farthest from the viewer first.  The first is always there; any of the others is left out
-//where there isn't room.
 //The sorts of open ground that have groups.
 enum EGroundPlace
 {
@@ -57,6 +55,8 @@ enum EGroundPlace
 };
 
 
+//Things that belong together, the farthest from the viewer first.  The first is always there; any of the others is left out
+//where there isn't room.
 struct SPropGroup
 {
 	const char*		szName;
@@ -66,7 +66,11 @@ struct SPropGroup
 };
 
 
-//Puts groups of things on a city's roofs, so that machines, tanks and aerials stand together with bare roof between.
+static_assert((int32)GP_Max <= (int32)LU_Max, "A group's weights are by ELotUse on a roof and by EGroundPlace on the ground: the one array must hold either.");
+
+
+//Puts groups of things on a city's roofs and on its open ground, so that machines, tanks and aerials stand together with bare
+//roof between, and a yard has what belongs in it.
 class CPropGroups
 {
 protected:
@@ -86,6 +90,7 @@ protected:
 	void			FitRoof(SLayoutLot* psLot);
 	bool			IsOpenRoof(int32 x, int32 y, int32 iStoreys);
 	bool			PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned);
+	void			FitGround(SLayoutLot* psLot);
 	EGroundPlace	GetGroundPlace(SLayoutLot* psLot);
 	bool			IsOpenGround(int32 x, int32 y, size uiLot);
 	bool			PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned);
@@ -94,6 +99,7 @@ protected:
 
 const SPropGroup*	PickGroup(const SPropGroup* pasGroups, size uiGroups, int32 iWhere, int32 iChance);
 uint8				GetTurnTurned(uint16 uiProp, uint8 uiTurn);
+uint8				GetItemPlace(const SGroupItem* psItem, int32 x, int32 y, bool bTurned, SInt32Vec2* psCell, SInt32Vec2* psSize);
 size				GetRoofGroups(const SPropGroup** ppasGroups);
 size				GetGroundGroups(const SPropGroup** ppasGroups);
 

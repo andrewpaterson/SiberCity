@@ -29,6 +29,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GROUND_EVERY	5
 #define GROUND_TRIES	5
 
+//What's asked of a place, after GROUP_CHANCES or GROUND_CHANCES: whether it has a group is asked with nothing more.
+#define CHANCE_PICK		10		//Which group, the hundreds, and as many more as there are tries,
+#define CHANCE_PICK_LOW	20		//and the rest of it.
+#define CHANCE_TURNED	30
+#define CHANCE_DESIGN	40		//Which of a thing's designs, asked of the thing's own place.
+
 
 //How many places in a hundred that could have a group have one.
 static const int32	gaiRoofChances[LU_Max] = {0, 0, 0, 62, 90, 66, 64, 72, 45, 55, 85, 62, 42, 80, 0};
@@ -115,40 +121,40 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_DumplingBar, 0, 0, CS_North, 0}, {PR_TeaCart, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"noodle bar",			{0,		18,		10,		0,		10,		6,		0,		4,		6},
 		{{PR_NoodleBar, 0, 0, CS_North, 0}, {PR_VendingMachine, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"corner",				{0,		18,		14,		8,		14,		4,		0,		8},
+	{"corner",				{0,		18,		14,		8,		14,		4,		0,		8,		0},
 		{{PR_PhoneBooth, 0, 0, CS_North, 0}, {PR_Newsstand, 1, 0, CS_North, 0}, {PR_VendingMachine, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"bank",				{0,		10,		6,		4,		16,		0,		0,		0},
+	{"bank",				{0,		10,		6,		4,		16,		0,		0,		0,		0},
 		{{PR_CashMachine, 0, 0, CS_North, 0}, {PR_PhoneBooth, 1, 0, CS_North, 0}, {PR_CameraPole, 0, 1, CS_North, 0}, {PR_Max}}},
-	{"playground",			{6,		0,		26,		22,		0,		0,		0,		18},
+	{"playground",			{6,		0,		26,		22,		0,		0,		0,		18,		0},
 		{{PR_ScrapClimber, 0, 0, CS_North, 0}, {PR_ParkBench, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"hoop",				{12,	4,		24,		22,		0,		4,		0,		14,		8},
 		{{PR_BasketballHoop, 0, 0, CS_North, 0}, {PR_Max}}},
-	{"washing",				{0,		4,		30,		36,		0,		0,		0,		0},
+	{"washing",				{0,		4,		30,		36,		0,		0,		0,		0,		0},
 		{{PR_WashingLine, 0, 0, CS_North, 0}, {PR_WashingLine, 1, 0, CS_North, 0}, {PR_WashingLine, 0, 2, CS_North, 0}, {PR_Max}}},
 	{"shrine",				{6,		8,		14,		20,		6,		0,		0,		28,		2},
 		{{PR_Shrine, 0, 0, CS_North, 0}, {PR_ParkBench, 0, 2, CS_South, 0}, {PR_Max}}},
-	{"bicycles",			{0,		8,		20,		14,		10,		4,		4,		18},
+	{"bicycles",			{0,		8,		20,		14,		10,		4,		4,		18,		0},
 		{{PR_Bicycles, 0, 0, CS_North, 0}, {PR_Bicycles, 1, 0, CS_North, 0}, {PR_Bicycles, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"guards",				{0,		0,		0,		0,		26,		4,		16,		0},
+	{"guards",				{0,		0,		0,		0,		26,		4,		16,		0,		0},
 		{{PR_GuardBooth, 0, 0, CS_North, 0}, {PR_CameraPole, 1, 0, CS_North, 0}, {PR_Bollards, 0, 1, CS_North, 0}, {PR_Bollards, 1, 1, CS_North, 0}, {PR_Max}}},
-	{"substation",			{4,		6,		8,		8,		12,		12,		20,		0},
+	{"substation",			{4,		6,		8,		8,		12,		12,		20,		0,		0},
 		{{PR_Substation, 0, 0, CS_North, 0}, {PR_JunctionBox, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"exchange",			{0,		6,		8,		4,		14,		4,		4,		0},
+	{"exchange",			{0,		6,		8,		4,		14,		4,		4,		0,		0},
 		{{PR_ExchangeCabinet, 0, 0, CS_North, 0}, {PR_ExchangeCabinet, 1, 0, CS_North, 0}, {PR_JunctionBox, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"ground dish",			{0,		0,		0,		0,		24,		6,		18,		0},
+	{"ground dish",			{0,		0,		0,		0,		24,		6,		18,		0,		0},
 		{{PR_WireFenceCorner, 0, 0, CS_North, 0}, {PR_WireFence, 1, 0, CS_North, 0}, {PR_WireFence, 2, 0, CS_North, 0}, {PR_WireFenceCorner, 3, 0, CS_East, 0},
 		{PR_WireFence, 0, 1, CS_West, 0}, {PR_WireFence, 0, 2, CS_West, 0}, {PR_WireFence, 3, 1, CS_East, 0}, {PR_WireFence, 3, 2, CS_East, 0},
 		{PR_WireFenceCorner, 0, 3, CS_West, 0}, {PR_WireFenceGate, 1, 3, CS_South, 0}, {PR_WireFence, 2, 3, CS_South, 0}, {PR_WireFenceCorner, 3, 3, CS_South, 0},
 		{PR_CradleDish, 1, 1, CS_North, 0}, {PR_Max}}, true},
-	{"ground mast",			{0,		0,		0,		0,		8,		6,		14,		0},
+	{"ground mast",			{0,		0,		0,		0,		8,		6,		14,		0,		0},
 		{{PR_LatticeMast, 0, 0, CS_North, 0}, {PR_LatticeMast, 0, 0, CS_North, 22}, {PR_MastTop, 0, 0, CS_North, 43}, {PR_JunctionBox, 1, 0, CS_North, 0}, {PR_Max}}},
 	{"camp",				{34,	4,		6,		0,		0,		6,		4,		0,		26},
 		{{PR_TarpShelter, 0, 0, CS_North, 0}, {PR_TarpShelter, 1, 0, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"dump",				{28,	0,		6,		4,		0,		8,		8,		0,		18},
 		{{PR_BagPile, 0, 0, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_TyreStack, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_North, 0}, {PR_Max}}},
-	{"thicket",				{36,	0,		6,		10,		0,		2,		2,		0},
+	{"thicket",				{36,	0,		6,		10,		0,		2,		2,		0,		0},
 		{{PR_SaplingThin, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_Weeds, 0, 1, CS_North, 0}, {PR_TallWeeds, 1, 1, CS_East, 0}, {PR_Weeds, 2, 1, CS_West, 0}, {PR_TallWeeds, 2, 0, CS_South, 0}, {PR_Max}}},
-	{"loudspeakers",		{0,		6,		8,		4,		6,		6,		10,		8},
+	{"loudspeakers",		{0,		6,		8,		4,		6,		6,		10,		8,		0},
 		{{PR_Loudspeakers, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"freight",				{0,		0,		0,		0,		0,		14,		34,		0,		18},
 		{{PR_RustContainer, 0, 0, CS_North, 0}, {PR_TealContainer, 0, 1, CS_North, 0}, {PR_TealContainer, 0, 0, CS_North, 8}, {PR_Pallets, 0, 2, CS_North, 0}, {PR_Max}}},
@@ -190,17 +196,17 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_ShoppingTrolley, 0, 0, CS_North, 0}, {PR_AlleyMattress, 0, 1, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_Max}}},
 	{"drinks",				{0,		22,		14,		6,		10,		4,		0,		6,		12},
 		{{PR_FoodStall, 0, 0, CS_North, 0}, {PR_BarrelTable, 0, 1, CS_North, 0}, {PR_BarrelTable, 2, 1, CS_North, 0}, {PR_NeonTotem, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"bandstand",			{0,		0,		4,		0,		2,		0,		0,		34},
+	{"bandstand",			{0,		0,		4,		0,		2,		0,		0,		34,		0},
 		{{PR_Bandstand, 0, 0, CS_North, 0}, {PR_ParkBench, 0, 3, CS_South, 0}, {PR_Max}}},
-	{"statue",				{0,		2,		2,		1,		8,		0,		0,		6},
+	{"statue",				{0,		2,		2,		1,		8,		0,		0,		6,		0},
 		{{PR_Statue, 0, 0, CS_North, 0}, {PR_Max}}},
-	{"picnic tables",		{0,		0,		18,		14,		2,		0,		0,		34},
+	{"picnic tables",		{0,		0,		18,		14,		2,		0,		0,		34,		0},
 		{{PR_PicnicTable, 0, 0, CS_North, 0}, {PR_PicnicTable, 2, 1, CS_North, 0}, {PR_Max}}},
-	{"chess tables",		{0,		4,		16,		6,		6,		0,		0,		30},
+	{"chess tables",		{0,		4,		16,		6,		6,		0,		0,		30,		0},
 		{{PR_ChessTable, 0, 0, CS_North, 0}, {PR_ChessTable, 1, 0, CS_West, 0}, {PR_Max}}},
-	{"swings",				{4,		0,		24,		20,		0,		0,		0,		36},
+	{"swings",				{4,		0,		24,		20,		0,		0,		0,		36,		0},
 		{{PR_Swings, 0, 0, CS_North, 0}, {PR_Slide, 0, 2, CS_North, 0}, {PR_Max}}},
-	{"slide",				{2,		0,		18,		18,		0,		0,		0,		26},
+	{"slide",				{2,		0,		18,		18,		0,		0,		0,		26,		0},
 		{{PR_Slide, 0, 0, CS_North, 0}, {PR_ParkBench, 2, 0, CS_West, 0}, {PR_Max}}},
 };
 
@@ -241,6 +247,24 @@ void CPropGroups::Kill(void)
 uint8 GetTurnTurned(uint16 uiProp, uint8 uiTurn)
 {
 	return (uint8)((uiProp == PR_WireFenceCorner) ? (CS_Max - uiTurn) % CS_Max : CS_West - uiTurn);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where an item goes when its group's corner is at (x, y): its north west
+// game cell, how many game cells it covers, and its turn.  In a group that's
+// turned, what was to the east is to the south.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetItemPlace(const SGroupItem* psItem, int32 x, int32 y, bool bTurned, SInt32Vec2* psCell, SInt32Vec2* psSize)
+{
+	uint8	uiTurn;
+
+	uiTurn = bTurned ? GetTurnTurned(psItem->uiProp, psItem->uiTurn) : psItem->uiTurn;
+	psCell->Init(x + (bTurned ? psItem->uiY : psItem->uiX), y + (bTurned ? psItem->uiX : psItem->uiY));
+	*psSize = GetThingSize(psItem->uiProp, uiTurn);
+	return uiTurn;
 }
 
 
@@ -325,9 +349,9 @@ void CPropGroups::FitRoof(SLayoutLot* psLot)
 			//Where one doesn't fit another may.
 			for (i = 0; i < GROUP_TRIES; i++)
 			{
-				iPick = GetChance(x, y, GROUP_CHANCES + 10 + i) * 100 + GetChance(x, y, GROUP_CHANCES + 20 + i);
+				iPick = GetChance(x, y, GROUP_CHANCES + CHANCE_PICK + i) * 100 + GetChance(x, y, GROUP_CHANCES + CHANCE_PICK_LOW + i);
 				psGroup = PickGroup(gasRoofGroups, sizeof(gasRoofGroups) / sizeof(SPropGroup), psLot->eUse, iPick);
-				if ((psGroup == NULL) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, GROUP_CHANCES + 30) < 50))
+				if ((psGroup == NULL) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, GROUP_CHANCES + CHANCE_TURNED) < 50))
 				{
 					break;
 				}
@@ -365,13 +389,12 @@ bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
 bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned)
 {
 	const SGroupItem*	psItem;
+	SInt32Vec2			sCell;
 	SInt32Vec2			sSize;
 	uint8				uiTurn;
 	bool				bPut;
 	int32				iStoreys;
 	int32				iHeight;
-	int32				iX;
-	int32				iY;
 	int32				i;
 	int32				j;
 
@@ -384,16 +407,13 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
 		psItem = &psGroup->asItems[i];
-		uiTurn = bTurned ? GetTurnTurned(psItem->uiProp, psItem->uiTurn) : psItem->uiTurn;
-		iX = x + (bTurned ? psItem->uiY : psItem->uiX);
-		iY = y + (bTurned ? psItem->uiX : psItem->uiY);
-		sSize = GetThingSize(psItem->uiProp, uiTurn);
+		uiTurn = GetItemPlace(psItem, x, y, bTurned, &sCell, &sSize);
 		bPut = true;
 		for (j = 0; j < sSize.x * sSize.y; j++)
 		{
-			bPut = bPut && IsOpenRoof(iX + j % sSize.x, iY + j / sSize.x, iStoreys);
+			bPut = bPut && IsOpenRoof(sCell.x + j % sSize.x, sCell.y + j / sSize.x, iStoreys);
 		}
-		bPut = bPut && mcPlacer.PutThing(iX, iY, iHeight + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(iX, iY, GROUP_CHANCES + 40)), uiTurn);
+		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iHeight + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, GROUP_CHANCES + CHANCE_DESIGN)), uiTurn);
 		if ((i == 0) && !bPut)
 		{
 			return false;
@@ -429,31 +449,50 @@ EGroundPlace CPropGroups::GetGroundPlace(SLayoutLot* psLot)
 //////////////////////////////////////////////////////////////////////////
 void CPropGroups::FitGrounds(void)
 {
+	size	ui;
+
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		FitGround(mpcLayout->GetLots()->Get(ui));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As FitRoof, over the whole of a lot: what's built on isn't open ground.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::FitGround(SLayoutLot* psLot)
+{
 	const SPropGroup*	psGroup;
-	SLayoutLot*			psLot;
 	EGroundPlace		ePlace;
-	size				ui;
 	int32				iPick;
 	int32				x;
 	int32				y;
 	int32				i;
 
-	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	ePlace = GetGroundPlace(psLot);
+	if (ePlace == GP_Max)
 	{
-		psLot = mpcLayout->GetLots()->Get(ui);
-		ePlace = GetGroundPlace(psLot);
-		for (y = psLot->cRect.GetTop(); (y < psLot->cRect.GetBottom()) && (ePlace != GP_Max); y += GROUND_EVERY)
+		return;
+	}
+	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y += GROUND_EVERY)
+	{
+		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x += GROUND_EVERY)
 		{
-			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x += GROUND_EVERY)
+			if (GetChance(x, y, GROUND_CHANCES) >= gaiGroundChances[ePlace])
 			{
-				for (i = 0; (i < GROUND_TRIES) && (GetChance(x, y, GROUND_CHANCES) < gaiGroundChances[ePlace]); i++)
+				continue;
+			}
+
+			for (i = 0; i < GROUND_TRIES; i++)
+			{
+				iPick = GetChance(x, y, GROUND_CHANCES + CHANCE_PICK + i) * 100 + GetChance(x, y, GROUND_CHANCES + CHANCE_PICK_LOW + i);
+				psGroup = PickGroup(gasGroundGroups, sizeof(gasGroundGroups) / sizeof(SPropGroup), ePlace, iPick);
+				if ((psGroup == NULL) || PutOnGround(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, GROUND_CHANCES + CHANCE_TURNED) < 50))
 				{
-					iPick = GetChance(x, y, GROUND_CHANCES + 10 + i) * 100 + GetChance(x, y, GROUND_CHANCES + 20 + i);
-					psGroup = PickGroup(gasGroundGroups, sizeof(gasGroundGroups) / sizeof(SPropGroup), ePlace, iPick);
-					if (PutOnGround(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, GROUND_CHANCES + 30) < 50))
-					{
-						break;
-					}
+					break;
 				}
 			}
 		}
@@ -507,13 +546,12 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned)
 {
 	const SGroupItem*	psItem;
+	SInt32Vec2			sCell;
 	SInt32Vec2			sSize;
 	size				uiLot;
 	uint8				uiTurn;
 	bool				bPut;
 	int32				iHeight;
-	int32				iX;
-	int32				iY;
 	int32				i;
 	int32				j;
 
@@ -525,14 +563,10 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool 
 	iHeight = mpcGrid->GetGroundHeight(x, y);
 	for (i = 0; psGroup->bWhole && (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
-		//Turned, its sides change places but it covers the same ground.
-		psItem = &psGroup->asItems[i];
-		sSize = GetThingSize(psItem->uiProp, CS_North);
+		GetItemPlace(&psGroup->asItems[i], x, y, bTurned, &sCell, &sSize);
 		for (j = 0; j < sSize.x * sSize.y; j++)
 		{
-			iX = x + (bTurned ? psItem->uiY + j / sSize.x : psItem->uiX + j % sSize.x);
-			iY = y + (bTurned ? psItem->uiX + j % sSize.x : psItem->uiY + j / sSize.x);
-			if (!IsOpenGround(iX, iY, uiLot) || (mpcGrid->GetGroundHeight(iX, iY) != iHeight))
+			if (!IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot) || (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) != iHeight))
 			{
 				return false;
 			}
@@ -541,17 +575,14 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool 
 	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
 		psItem = &psGroup->asItems[i];
-		uiTurn = bTurned ? GetTurnTurned(psItem->uiProp, psItem->uiTurn) : psItem->uiTurn;
-		iX = x + (bTurned ? psItem->uiY : psItem->uiX);
-		iY = y + (bTurned ? psItem->uiX : psItem->uiY);
-		sSize = GetThingSize(psItem->uiProp, uiTurn);
+		uiTurn = GetItemPlace(psItem, x, y, bTurned, &sCell, &sSize);
 		bPut = true;
 		for (j = 0; j < sSize.x * sSize.y; j++)
 		{
 			//What's on another of the group is where that already is.
-			bPut = bPut && ((psItem->uiUp > 0) || IsOpenGround(iX + j % sSize.x, iY + j / sSize.x, uiLot)) && (mpcGrid->GetGroundHeight(iX + j % sSize.x, iY + j / sSize.x) == iHeight);
+			bPut = bPut && ((psItem->uiUp > 0) || IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot)) && (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) == iHeight);
 		}
-		bPut = bPut && mcPlacer.PutThing(iX, iY, iHeight + PROP_FOOT + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(iX, iY, GROUND_CHANCES + 40)), uiTurn);
+		bPut = bPut && mcPlacer.PutThing(sCell.x, sCell.y, iHeight + PROP_FOOT + psItem->uiUp, GetPropDesign(psItem->uiProp, GetChance(sCell.x, sCell.y, GROUND_CHANCES + CHANCE_DESIGN)), uiTurn);
 		if ((i == 0) && !bPut)
 		{
 			return false;

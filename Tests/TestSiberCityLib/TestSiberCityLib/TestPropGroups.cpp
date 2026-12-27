@@ -128,7 +128,10 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 	CCityGrid			cGrid;
 	CPropPlacer			cPlacer;
 	const SGroupItem*	psItem;
+	SInt32Vec2			sCell;
+	SInt32Vec2			sSize;
 	size				ui;
+	uint8				uiTurn;
 	int32				iHeight;
 	int32				iTurned;
 	int32				i;
@@ -145,14 +148,8 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 			for (i = 0; (i < PROP_GROUP_ITEMS) && (pasGroups[ui].asItems[i].uiProp != PR_Max); i++)
 			{
 				psItem = &pasGroups[ui].asItems[i];
-				if (iTurned == 0)
-				{
-					AssertTrue(cPlacer.PutThing(20 + psItem->uiX, 20 + psItem->uiY, iHeight + psItem->uiUp, psItem->uiProp, psItem->uiTurn));
-				}
-				else
-				{
-					AssertTrue(cPlacer.PutThing(20 + psItem->uiY, 20 + psItem->uiX, iHeight + psItem->uiUp, psItem->uiProp, GetTurnTurned(psItem->uiProp, psItem->uiTurn)));
-				}
+				uiTurn = GetItemPlace(psItem, 20, 20, iTurned != 0, &sCell, &sSize);
+				AssertTrue(cPlacer.PutThing(sCell.x, sCell.y, iHeight + psItem->uiUp, psItem->uiProp, uiTurn));
 			}
 			AssertTrue(i > 0);
 			cPlacer.Kill();
