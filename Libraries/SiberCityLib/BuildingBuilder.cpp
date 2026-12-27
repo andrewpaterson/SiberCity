@@ -459,7 +459,7 @@ SInt32Vec2 CBuildingBuilder::GetOutside(int32 x, int32 y, ECitySide eSide)
 	sStep = GetSideStep(eSide);
 	sOutside.Init(x, y);
 	psLot = GetLot(x, y);
-	while (GetLot(sOutside.x, sOutside.y) == psLot)
+	while (mpcLayout->IsInside(sOutside.x, sOutside.y) && (GetLot(sOutside.x, sOutside.y) == psLot))
 	{
 		sOutside.Init(sOutside.x + sStep.x, sOutside.y + sStep.y);
 	}
@@ -705,6 +705,10 @@ bool CBuildingBuilder::IsAtFront(int32 x, int32 y)
 	SInt32Vec2	sStep;
 
 	psLot = GetLot(x, y);
+	if (psLot == NULL)
+	{
+		return false;
+	}
 	sStep = GetSideStep(psLot->eFront);
 	for (;;)
 	{

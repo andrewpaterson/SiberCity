@@ -105,6 +105,7 @@ enum EInsideFloor
 //What a game cell of a lot is.
 enum EBuildingPart
 {
+	BP_None,		//Nothing's there.
 	BP_Storey,		//Some of a storey: floor, with walls on the outside.
 	BP_Roof,
 	BP_StairFoot,	//The lower half of a flight of stairs, going up away from its side.
