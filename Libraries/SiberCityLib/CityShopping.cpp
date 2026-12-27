@@ -70,19 +70,9 @@ void CCityBehaviour::FindOpen(void)
 {
 	const SWorkKind*	psKind;
 	SPost*				psPost;
-	uint16				uiNone;
 	uint16				uiPost;
-	size				ui;
 
-	uiNone = 0;
-	while (mauiOpen.NumElements() < msParts.pcHomes->NumAreas())
-	{
-		mauiOpen.Add(&uiNone);
-	}
-	for (ui = 0; ui < mauiOpen.NumElements(); ui++)
-	{
-		*mauiOpen.Get(ui) = 0;
-	}
+	mauiOpen.Zero();
 	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
 	{
 		psPost = GetPost(uiPost);

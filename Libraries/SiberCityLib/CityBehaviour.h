@@ -82,6 +82,8 @@ struct SCompany
 	uint32	uiLed;		//The tick that somebody was last found to be at their side, or they at somebody's,
 	uint32	uiWaits;	//and that they last waited, or were waited for.  0 if they don't.
 	uint16	uiWaited;	//Ticks.
+
+	void	Init(void);
 };
 
 
@@ -320,6 +322,7 @@ public:
 	void				AppendWhatFor(CChars* pszDest, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks = NULL);
 
 protected:
+	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
 	void				AddDwellings(void);
 	SInt32Vec2			GetDwellingCell(uint16 uiDwelling);

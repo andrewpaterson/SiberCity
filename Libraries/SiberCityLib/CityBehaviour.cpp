@@ -80,6 +80,33 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	PreInit();
 	CPersonWorld::Init(uiPeople, psParts->pcCity->muiSeed, (uint16)psParts->pcHomes->NumDwellings(), pItems, pOffers);
 	mpStepper = pStepper;
+	InitUnsaved();
+	masLooks.Init();
+	mauiBeds.Init();
+	masHolders.Init();
+	mauiPostSpots.Init();
+	mauiLonger.Init();
+	mbFromHome = false;
+	mbRunningUp = false;
+	SetParts(psParts);
+	msParts.pcHomes->AddOffers(&mpOffers);
+	AddDwellings();
+	AddPeople(pcPlan);
+	AddPosts(pcPlan);
+	AddTies(pcPlan);
+	AddBelongings();
+	Begin(uiMinute);
+	PostInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What isn't saved, but for mcLayers, that saves itself.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::InitUnsaved(void)
+{
 	mcWalkers.Init();
 	mcStanding.Init();
 	mcSeatSteps.Init();
@@ -96,25 +123,23 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	mcLayers.Init();
 	mauiUp.Init();
 	mauiCustomers.Init();
-	masLooks.Init();
-	mauiBeds.Init();
-	masHolders.Init();
-	mauiPostSpots.Init();
-	mauiLonger.Init();
-	mbFromHome = false;
 	mauiArrived.Init();
 	masLying.Init();
 	mauiOpen.Init();
-	mbRunningUp = false;
-	SetParts(psParts);
-	msParts.pcHomes->AddOffers(&mpOffers);
-	AddDwellings();
-	AddPeople(pcPlan);
-	AddPosts(pcPlan);
-	AddTies(pcPlan);
-	AddBelongings();
-	Begin(uiMinute);
-	PostInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They walk with nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+void SCompany::Init(void)
+{
+	sGoal.Init(0, 0);
+	uiLed = 0;
+	uiWaits = 0;
+	uiWaited = 0;
 }
 
 
@@ -215,25 +240,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::Load(CObjectReader* pcFile)
 {
-	mcWalkers.Init();
-	mcStanding.Init();
-	mcSeatSteps.Init();
-	masCompany.Init();
-	mcTroubles.Init();
-	masOnlookers.Init();
-	masTalks.Init();
-	masInvites.Init();
-	muiTicks = 0;
-	muiMinuteAt = 0;
-	masMoods.Init();
-	masQuarrels.Init();
-	masPushed.Init();
-	mcLayers.Init();
-	mauiUp.Init();
-	mauiCustomers.Init();
-	mauiArrived.Init();
-	masLying.Init();
-	mauiOpen.Init();
+	InitUnsaved();
 	ReturnOnFalse(CPersonWorld::Load(pcFile));
 	ReturnOnFalse(masLooks.Read(pcFile));
 	ReturnOnFalse(mauiBeds.Read(pcFile));
@@ -270,8 +277,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetParts(const SCityParts* psParts)
 {
-	SCompany	sCompany;
-	uint16		uiWho;
+	uint16	uiWho;
 
 	msParts = *psParts;
 	mcLayers.Make(msParts.pcCity);
@@ -281,14 +287,14 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mauiCustomers.ReInit();
 	mauiCustomers.AddNum(msParts.pcCity->mcRooms.NumRooms());
 	mauiCustomers.Zero();
+	mauiOpen.ReInit();
+	mauiOpen.AddNum(msParts.pcHomes->NumAreas());
+	mauiOpen.Zero();
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
 	mcSeatSteps.Make(NumWhos());
-	sCompany.sGoal.Init(0, 0);
-	sCompany.uiLed = 0;
-	sCompany.uiWaits = 0;
-	sCompany.uiWaited = 0;
 	masCompany.ReInit();
+	masCompany.AddNum(NumWhos());
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
 	masOnlookers.ReInit();
 	masOnlookers.AddNum(NumWhos());
@@ -300,11 +306,11 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	masQuarrels.ReInit();
 	masPushed.ReInit();
 	masMoods.ReInit();
-	masMoods.GrowToAtLeastNumElements(NumWhos());
+	masMoods.AddNum(NumWhos());
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		GetMood(uiWho)->Init();
-		masCompany.Add(&sCompany);
+		masCompany.Get(uiWho)->Init();
 		GetOnlooker(uiWho)->Init();
 		GetTalk(uiWho)->Init();
 		GetInvite(uiWho)->Init();
