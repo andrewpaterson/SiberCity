@@ -475,7 +475,7 @@ static void TestWalksPickedUp(CCityMaker* pcMaker)
 		uiWho = *auiGoing.Get(ui);
 		psWalker = pcPeople->GetWalkers()->Get(uiWho);
 		AssertTrue(pcPeople->GetWalkers()->IsWalking(uiWho));
-		AssertTrue(pcPeople->GetShown(uiWho, &sShown) || (psWalker->iHidden > 0) || psWalker->bUnseen || (psWalker->uiRoute >= psWalker->asRoute.NumElements()));	//In a lift, or just there.
+		AssertTrue(pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) || (psWalker->iHidden > 0) || psWalker->bUnseen || (psWalker->uiRoute >= psWalker->asRoute.NumElements()));	//In a lift, or just there.
 		iOnTheirWay += (psWalker->uiWalked > 0) ? 1 : 0;
 	}
 	AssertTrue(iOnTheirWay > 0);
@@ -526,7 +526,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 		{
 			iTried++;
 			iHeld += pcPeople->IsHeld(uiWho) ? 1 : 0;
-			iShown += pcPeople->GetShown(uiWho, &sShown) ? 1 : 0;
+			iShown += pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) ? 1 : 0;
 		}
 	}
 	gcLogger.Info2(IntToString(iTried), " of ", IntToString((int32)pcPeople->NumWhos()), " at home and not walking", NULL);
@@ -560,7 +560,7 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 	iAbed = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
-		if (pcPeople->GetShown(uiWho, &sShown))
+		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown))
 		{
 			AssertTrue(!sShown.bInside || (sShown.ePose == PO_Lying));
 			iInside += sShown.bInside ? 1 : 0;

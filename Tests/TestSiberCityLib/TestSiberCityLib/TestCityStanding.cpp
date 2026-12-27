@@ -186,7 +186,7 @@ static void TestOnePlaceEach(CCityMaker* pcMaker)
 		asStood.ReInit();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
-			bSeen = (pcPeople->GetWalkers()->IsShown(pcPeople->GetPlace(uiWho)) || pcPeople->GetWalkers()->IsSeen(uiWho)) && pcPeople->GetShown(uiWho, &sShown) && !sShown.bBaby && !sShown.bRaised;
+			bSeen = (pcPeople->GetWalkers()->IsShown(pcPeople->GetPlace(uiWho)) || pcPeople->GetWalkers()->IsSeen(uiWho)) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) && !sShown.bBaby && !sShown.bRaised;
 			uiNow = (uint8)(bSeen ? (sShown.bOn ? 2 : 1) : 0);
 			if ((uiNow != 0) && (*auiWas.Get(uiWho) != 0) && (uiNow != *auiWas.Get(uiWho)))
 			{

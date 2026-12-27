@@ -252,6 +252,9 @@
     <ClCompile Include="LotPlans.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="PeopleShown.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="PersonDescription.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -586,6 +589,9 @@
     </ClInclude>
     <ClInclude Include="LotPlans.h">
       <Filter>Source\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleShown.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="PersonDescription.h">
       <Filter>Source\Simulation</Filter>

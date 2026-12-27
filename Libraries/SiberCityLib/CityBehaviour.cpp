@@ -29,7 +29,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ShopTables.h"
 
 
-#define HELD_APART				32		//WALK_UNITS further from whoever holds a child's hand than they walk, as they're drawn.
 #define STANDERS_TICKS			8		//Between looks for those who stand about.
 #define QUEUE_APART				2		//Fine cells between one in a queue and the next.
 #define PEOPLE_CARRY			3
@@ -124,8 +123,8 @@ void CCityBehaviour::InitUnsaved(void)
 {
 	mcWalkers.Init();
 	mcStanding.Init();
-	mcSeatSteps.Init();
 	mcTroubles.Init();
+	mcShown.Init();
 	masNow.Init();
 	muiTicks = 0;
 	muiMinuteAt = 0;
@@ -135,7 +134,6 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiUp.Init();
 	mauiCustomers.Init();
 	mauiArrived.Init();
-	masLying.Init();
 	mauiOpen.Init();
 }
 
@@ -166,8 +164,8 @@ void CCityBehaviour::Class(void)
 	U_Unknown(SCityParts, msParts);
 	U_Unknown(CCityWalkers, mcWalkers);
 	U_Unknown(CStandingPlaces, mcStanding);
-	U_Unknown(CSeatSteps, mcSeatSteps);
 	U_Unknown(CCityTroubles, mcTroubles);
+	U_Unknown(CPeopleShown, mcShown);
 	U_Unknown(CArrayTemplate<SPersonNow>, masNow);
 	U_UInt32(muiTicks);
 	U_UInt32(muiMinuteAt);
@@ -183,7 +181,6 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint8>, mauiLonger);
 	U_Bool(mbFromHome);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
-	U_Unknown(CArrayTemplate<SItemShown>, masLying);
 	U_Unknown(CArrayTemplate<uint16>, mauiOpen);
 	M_Pointer(mpStepper);
 	U_Bool(mbRunningUp);
@@ -198,7 +195,6 @@ void CCityBehaviour::Class(void)
 void CCityBehaviour::Free(void)
 {
 	mauiOpen.Kill();
-	masLying.Kill();
 	mauiArrived.Kill();
 	mauiLonger.Kill();
 	mauiPostSpots.Kill();
@@ -211,8 +207,8 @@ void CCityBehaviour::Free(void)
 	masPushed.Kill();
 	masQuarrels.Kill();
 	masNow.Kill();
+	mcShown.Kill();
 	mcTroubles.Kill();
-	mcSeatSteps.Kill();
 	mcStanding.Kill();
 	mcWalkers.Kill();
 	CPersonWorld::Free();
@@ -295,8 +291,8 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mauiOpen.Zero();
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
-	mcSeatSteps.Make(NumWhos());
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
+	mcShown.Make(this);
 	masNow.ReInit();
 	masNow.AddNum(NumWhos());
 	TellPaths();
@@ -316,6 +312,8 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 //////////////////////////////////////////////////////////////////////////
 const SCityParts* CCityBehaviour::GetParts(void) { return &msParts; }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
+CStandingPlaces* CCityBehaviour::GetStanding(void) { return &mcStanding; }
+CPeopleShown* CCityBehaviour::GetPeopleShown(void) { return &mcShown; }
 CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }
@@ -323,6 +321,7 @@ SCityMood* CCityBehaviour::GetMood(uint16 uiWho) { return &masNow.Get(uiWho)->sM
 SCityJam* CCityBehaviour::GetJam(uint16 uiWho) { return &masNow.Get(uiWho)->sJam; }
 SCompany* CCityBehaviour::GetCompany(uint16 uiWho) { return &masNow.Get(uiWho)->sCompany; }
 uint32 CCityBehaviour::GetTicks(void) { return muiTicks; }
+uint32 CCityBehaviour::GetTicksInMinute(void) { return muiTicks - muiMinuteAt; }
 SHomeHolders* CCityBehaviour::GetHolders(uint16 uiDwelling) { return masHolders.Get(uiDwelling); }
 uint32 CCityBehaviour::GetPostSpot(uint16 uiPost) { return *mauiPostSpots.Get(uiPost); }
 
@@ -1295,7 +1294,7 @@ void CCityBehaviour::SetShown(SInt32Vec2 sMiddle, int32 iFar)
 {
 	if (mcWalkers.SetShown(sMiddle, iFar))
 	{
-		FindLying();
+		mcShown.FindLying();
 		FindGoing();
 	}
 }
@@ -1318,7 +1317,7 @@ void CCityBehaviour::Tick(void)
 	if (uiMinute != muiMinute)
 	{
 		muiMinuteAt = muiTicks;
-		FindLying();
+		mcShown.FindLying();
 	}
 	if (muiTicks % STANDERS_TICKS == 0)
 	{
@@ -1358,7 +1357,7 @@ void CCityBehaviour::FindStanders(void)
 	mcWalkers.ClearStanders();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		if (!mcWalkers.IsSeen(uiWho) && mcWalkers.IsShown(GetPlace(uiWho)) && FindShown(uiWho, &sShown) &&
+		if (!mcWalkers.IsSeen(uiWho) && mcWalkers.IsShown(GetPlace(uiWho)) && mcShown.FindShown(uiWho, &sShown) &&
 			((sShown.ePose < PO_Sitting) || (sShown.ePose > PO_SittingReaching)) && (sShown.ePose != PO_Lying) && !sShown.bInside && !sShown.bBaby)
 		{
 			mcWalkers.AddStander(uiWho, sShown.sPlace);
@@ -1663,7 +1662,7 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	bIdle = (psStep != NULL) && (IsTaskIdle(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_Smoke));
 	bIdle = bIdle && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE)) && !IsAtPost(uiWho);
 	bMine = mcStanding.GetMine(uiWho, &sMine);
-	if (bMine && bIdle && IsLeaner(uiWho) && mcStanding.FindWall(uiWho, sMine, &uiSide, &iFar) && (iFar != 0))
+	if (bMine && bIdle && mcShown.IsLeaner(uiWho) && mcStanding.FindWall(uiWho, sMine, &uiSide, &iFar) && (iFar != 0))
 	{
 		sStep = GetSideStep((ECitySide)uiSide);
 		sFine = GetPlaceFine(sMine);
@@ -2299,7 +2298,7 @@ bool CCityBehaviour::IsShutIn(uint16 uiWho)
 	uint16			uiOther;
 
 	sPlace = GetPlace(uiWho);
-	if (!mcWalkers.IsShown(sPlace) || !FindShown(uiWho, &sShown) || !sShown.bInside)
+	if (!mcWalkers.IsShown(sPlace) || !mcShown.FindShown(uiWho, &sShown) || !sShown.bInside)
 	{
 		return false;
 	}
@@ -2401,34 +2400,6 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The one there's a picture of that's nearest to a step's (PERSON_POSE).
-//
-//////////////////////////////////////////////////////////////////////////
-EPersonPose GetPoseOf(uint8 uiPose)
-{
-	static const uint8	aauiPoses[CPO_Lying + 1][PAR_InPockets + 1] =
-	{
-		//Down.			Forward.				To the head.		Reaching.				In pockets.
-		{PO_Standing,	PO_StandingForward,		PO_StandingToHead,	PO_StandingReaching,	PO_StandingInPockets},
-		{PO_Leaning,	PO_Leaning,				PO_LeaningToHead,	PO_Leaning,				PO_LeaningInPockets},
-		{PO_Walking,	PO_WalkingForward,		PO_WalkingToHead,	PO_WalkingForward,		PO_WalkingInPockets},
-		{PO_Dawdling,	PO_Dawdling,			PO_DawdlingToHead,	PO_Dawdling,			PO_DawdlingInPockets},
-		{PO_Running,	PO_RunningForward,		PO_Running,			PO_RunningForward,		PO_Running},
-		{PO_Sitting,	PO_SittingForward,		PO_SittingToHead,	PO_SittingReaching,		PO_Sitting},
-		{PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingReaching,	PO_CrouchingForward},
-		{PO_Lying,		PO_Lying,				PO_Lying,			PO_Lying,				PO_Lying},
-	};
-	uint8	uiLegs;
-	uint8	uiArms;
-
-	uiLegs = (uint8)(uiPose & CREATURE_LEGS);
-	uiArms = (uint8)(uiPose >> PERSON_ARMS_SHIFT);
-	return (EPersonPose)aauiPoses[(uiLegs > CPO_Lying) ? CPO_Standing : uiLegs][(uiArms > PAR_InPockets) ? PAR_Down : uiArms];
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The baby that someone's seeing to or carrying at this moment, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -2470,269 +2441,6 @@ bool CCityBehaviour::IsHeld(uint16 uiBaby)
 		}
 	}
 	return false;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// What an item looks like, TH_None for one that isn't drawn.
-//
-//////////////////////////////////////////////////////////////////////////
-EPersonThing GetThingOf(uint8 uiKind, uint8 uiState)
-{
-	switch (uiKind)
-	{
-	case PIT_Food:		return (uiState == FOOD_COOKED) ? TH_Meal : TH_Food;
-	case PIT_Bag:		return TH_Bag;
-	case PIT_Rubbish:	return TH_Rubbish;
-	case PIT_Sack:		return TH_Sack;
-	case PIT_Washing:	return TH_Washing;
-	case PIT_Drink:		return TH_Drink;
-	default:			return TH_None;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Everything that lies about near what's watched.  Two things in one place are a little apart.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindLying(void)
-{
-	CItemStore*	pcItems;
-	SItemShown	sItem;
-	SInt32Vec2	sFine;
-	SPlace		sPlace;
-	uint32		uiItem;
-	uint32		uiApart;
-
-	pcItems = &mpItems;
-	masLying.ReInit();
-	for (uiItem = 0; uiItem < pcItems->GetItemsEnd(); uiItem++)
-	{
-		if (!pcItems->IsItem(uiItem) || (pcItems->GetWhere(uiItem) != IW_Lying))
-		{
-			continue;
-		}
-		sPlace = pcItems->GetPlace(uiItem);
-		sItem.eThing = GetThingOf(pcItems->GetKind(uiItem), pcItems->GetState(uiItem));
-		if ((sItem.eThing == TH_None) || !mcWalkers.IsShown(sPlace) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
-		{
-			continue;
-		}
-		sFine = GetPlaceFine(sPlace);
-		uiApart = HashMix32(uiItem);
-		sItem.iStorey = GetPlaceStorey(sPlace);
-		sItem.sPlace.Init(sFine.x * WALK_UNITS + (int32)(uiApart % WALK_UNITS), sFine.y * WALK_UNITS + (int32)(uiApart / WALK_UNITS % WALK_UNITS), msParts.pcWays->GetFloorHeight(sFine, sItem.iStorey));
-		masLying.Add(&sItem);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-size CCityBehaviour::NumLyingShown(void) { return masLying.NumElements(); }
-SItemShown* CCityBehaviour::GetLyingShown(size ui) { return masLying.Get(ui); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// How someone's to be drawn.  False if they can't be seen: they're somewhere that isn't gone into, or in a lift, or too far
-// from what's watched to be worked out, or a baby in someone's arms.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
-{
-	const STaskStep*	psStep;
-	SCityWalker*		psWalker;
-	SRoomSpot*			psSpot;
-	SPlace				sPlace;
-	uint32				uiSpot;
-	uint32				uiItem;
-	uint8				uiPose;
-	uint8				uiLegs;
-	bool				bOn;
-
-	psDest->psWear = GetLook(uiWho);
-	psDest->bBaby = GetCreature(uiWho)->uiAge == CAG_Baby;
-	psDest->uiWalked = 0;
-	psDest->bRaised = false;
-	psDest->bInside = false;
-	psDest->bOn = false;
-	psDest->uiSmoke = SK_None;
-	psDest->bHeld = false;
-	psDest->sHeldFrom.Init(0, 0, 0);
-	psDest->eCarried = TH_None;
-	uiItem = mpItems->GetFirstCarried(uiWho);
-	if (uiItem != ITEM_NONE)
-	{
-		psDest->eCarried = GetThingOf(mpItems->GetKind(uiItem), mpItems->GetState(uiItem));
-	}
-	if (GetTended(uiWho) != BEHAVIOUR_NONE)
-	{
-		psDest->eCarried = TH_BabyHeld;
-	}
-	psStep = mpSteps->GetStep(this, uiWho);
-	uiPose = (psStep != NULL) ? psStep->uiPose : (uint8)PERSON_POSE(CPO_Standing, PAR_Down);
-	psWalker = mcWalkers.Get(uiWho);
-	if (mcWalkers.IsSeen(uiWho))
-	{
-		ShowWalking(uiWho, uiPose, psDest);
-		return true;
-	}
-	sPlace = GetPlace(uiWho);
-	if (((psWalker->uiLeg != WK_None) && (psWalker->uiLeg != WK_Waiting)) || (GetPlaceStorey(sPlace) == CITY_PLACE_INSIDE))
-	{
-		return false;
-	}
-
-	if (psDest->bBaby && IsHeld(uiWho))
-	{
-		return false;
-	}
-	if (psDest->eCarried == TH_BabyHeld)
-	{
-		uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
-	}
-
-	uiSpot = (psDest->bBaby && !IsAtPost(uiWho)) ? GetBed(uiWho) : FindSpotOf(uiWho);
-	psSpot = (uiSpot != HOME_SPOTS_NONE) ? GetSpot(uiSpot) : NULL;
-	if ((psStep != NULL) && (psStep->uiAct == TA_Go))
-	{
-		//Whoever's where they're to rest already is still in there.
-		uiPose = ((GetTaskOf(uiWho) == PTA_RestInBed) && mpSteps->Get(uiWho)->sPlace.Is(sPlace)) ? PERSON_POSE(CPO_Lying, PAR_Forward) : PERSON_POSE(CPO_Standing, PAR_Down);
-	}
-	uiLegs = (uint8)(psDest->bBaby ? CPO_Lying : (uiPose & CREATURE_LEGS));
-	bOn = (psSpot != NULL) && (((uiLegs == CPO_Sitting) && (psSpot->uiUse == SU_Sit)) || ((uiLegs == CPO_Lying) && (psSpot->uiUse == SU_Lie)) || ((psStep != NULL) && (psStep->uiAct == TA_Do) && (psSpot->uiUse == SU_In)));
-	psDest->iStorey = GetPlaceStorey(sPlace);
-	if (bOn)
-	{
-		ShowOnSpot(uiWho, psSpot, uiPose, psDest);
-		return true;
-	}
-	ShowOnFloor(uiWho, psStep, psSpot, uiPose, psDest);
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Somebody on their way, in the pose of what they're at but for what they carry and how fast they go.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
-{
-	SCityWalker*	psWalker;
-	SInt32Vec2		sApart;
-	int32			iFar;
-
-	psWalker = mcWalkers.Get(uiWho);
-	if ((psDest->eCarried != TH_None) || (mcWalkers.IsBeside(uiWho) && IsArrestTask(GetTaskOf(uiWho))))
-	{
-		uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
-	}
-	uiPose = mcWalkers.IsRunning(uiWho) ? (uint8)((uiPose & ~CREATURE_LEGS) | CPO_Running) : uiPose;
-	psDest->sPlace = psWalker->sPlace;
-	psDest->sPlace.z -= psWalker->sPassing.iDown;
-	psDest->uiFacing = psWalker->uiFacing;
-	psDest->iStorey = psWalker->iStorey;
-	psDest->bRaised = mcWalkers.IsOnRide(psWalker);
-	psDest->uiWalked = psWalker->uiWalked;
-	psDest->bHeld = (psDest->eCarried == TH_None) && IsHandHeld(uiWho, &psDest->sHeldFrom);
-	if (psDest->bHeld)
-	{
-		//At arm's length, or whoever's nearer would cover the hands.
-		iFar = Greater(abs(psDest->sHeldFrom.x) + abs(psDest->sHeldFrom.y), 1);
-		sApart.Init(psDest->sHeldFrom.x * HELD_APART / iFar, psDest->sHeldFrom.y * HELD_APART / iFar);
-		psDest->sPlace.x -= sApart.x;
-		psDest->sPlace.y -= sApart.y;
-		psDest->sHeldFrom.x += sApart.x;
-		psDest->sHeldFrom.y += sApart.y;
-	}
-	if (mcWalkers.IsStood(uiWho))
-	{
-		uiPose = (psDest->eCarried == TH_None) ? GetArguingPose(uiWho) : (uint8)PERSON_POSE(CPO_Standing, PAR_Forward);
-		ShowStopped(uiWho, &uiPose, psDest);
-	}
-	psDest->ePose = GetPoseOf(uiPose);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Somebody on a seat or a bed, or in what they use.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest)
-{
-	psDest->bOn = true;
-	psDest->sPlace = psSpot->sBody;
-	psDest->uiFacing = psSpot->uiBodyFacing;
-	psDest->ePose = psDest->bBaby ? PO_Lying : GetPoseOf(uiPose);
-	psDest->bInside = psSpot->uiProp == PR_SleepingPods;
-	if (!psDest->bBaby && ((uiPose & CREATURE_LEGS) == CPO_Sitting) && ShowTalk(uiWho, &uiPose, psDest))
-	{
-		psDest->ePose = GetPoseOf(uiPose);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Somebody on the floor: at psSpot, or in the queue for it, or by nothing if that's NULL.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest)
-{
-	SInt32Vec2	sFine;
-	uint32		uiSpot;
-	bool		bAtSpot;
-
-	if (!psDest->bBaby && ((uiPose & CREATURE_LEGS) == CPO_Sitting))
-	{
-		uiPose = PERSON_POSE(CPO_Standing, uiPose >> PERSON_ARMS_SHIFT);	//There was nowhere to sit.
-	}
-	sFine = GetPlaceFine(GetPlace(uiWho));
-	psDest->sPlace = GetFineMiddle(sFine, msParts.pcWays->GetFloorHeight(sFine, psDest->iStorey));
-	uiSpot = IsQueuing(uiWho) ? msParts.pcHomes->GetSpotOfOffer(mpSteps->Get(uiWho)->sWant.uiOffer) : HOME_SPOTS_NONE;
-	psSpot = (uiSpot != HOME_SPOTS_NONE) ? GetSpot(uiSpot) : psSpot;
-	bAtSpot = (psSpot != NULL) && (psSpot->uiUse != SU_Floor);
-	psDest->uiFacing = bAtSpot ? psSpot->uiFacing : (uint8)(HashMix32(uiWho * 31u + (uint32)(sFine.y * 8191 + sFine.x)) & (CS_Max - 1));
-	if (!psDest->bBaby)
-	{
-		ShowStanding(uiWho, psStep, bAtSpot, &uiPose, psDest);
-	}
-	if (!ShowTalk(uiWho, &uiPose, psDest))
-	{
-		FaceThem(uiWho, &psDest->uiFacing);
-	}
-	psDest->ePose = GetPoseOf(uiPose);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// As they're to be drawn now.  They step over to a seat or a bed from the floor before it, and off it again.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::GetShown(uint16 uiWho, SPersonShown* psDest)
-{
-	if (!FindShown(uiWho, psDest))
-	{
-		return false;
-	}
-	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)muiTicks, psDest->iStorey, psDest->bOn, mcWalkers.IsSeen(uiWho), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
-	{
-		psDest->ePose = GetPoseOf((uint8)PERSON_POSE(CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
-		psDest->uiSmoke = SK_None;
-		psDest->bInside = false;
-		psDest->bOn = false;
-	}
-	return true;
 }
 
 

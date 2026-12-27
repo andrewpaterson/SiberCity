@@ -26,8 +26,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TOGETHER_NEAR		(6 * TRAFFIC_CELL)		//How far from each other they are at most for one to wait for the other,
 #define TOGETHER_WAIT		200						//and for how many ticks of a trip.
 #define TOGETHER_CLEAR		5						//Game cells out from the door that they came by, so that nobody behind them is held up in it.
-#define HELD_YOUNGER		9						//Years: a child who's younger holds the hand of whoever they walk beside,
-#define HELD_FAR			112						//unless they're further off than this.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -238,31 +236,3 @@ void CCityBehaviour::PassTogether(void)
 	}
 	auiWalking.Kill();
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether a young child has their hand held by the one they walk beside, and where that one is from them.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsHandHeld(uint16 uiWho, SInt32Vec3* psFrom)
-{
-	SCityWalker*	psChild;
-	SCityWalker*	psWith;
-	uint16			uiWith;
-
-	if (!mcWalkers.IsBeside(uiWho) || (GetCreature(uiWho)->uiAge != CAG_Child) || (GetCreature(uiWho)->uiBorn >= HELD_YOUNGER * 365))
-	{
-		return false;
-	}
-	psChild = mcWalkers.Get(uiWho);
-	uiWith = psChild->uiBeside;
-	psWith = mcWalkers.Get(uiWith);
-	if ((GetCreature(uiWith)->uiAge == CAG_Child) || !mcWalkers.IsSeen(uiWith) || (mpItems->GetFirstCarried(uiWith) != ITEM_NONE) || (GetTended(uiWith) != BEHAVIOUR_NONE) || (GetPassFar(psChild->sPlace, psWith->sPlace) > HELD_FAR))
-	{
-		return false;
-	}
-	psFrom->Init(psWith->sPlace.x - psChild->sPlace.x, psWith->sPlace.y - psChild->sPlace.y, psWith->sPlace.z - psChild->sPlace.z);
-	return true;
-}
-

@@ -251,7 +251,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 		AssertBool(iTaken < iCells, pcPeople->FindCell(uiHeld, &sCell));
 		AssertTrue((iTaken >= iCells) || !sCell.Is(sPlace));
 		AssertTrue(pcPeople->IsServed(uiHeld));
-		AssertTrue(pcPeople->GetShown(uiHeld, &sShown));
+		AssertTrue(pcPeople->GetPeopleShown()->GetShown(uiHeld, &sShown));
 		AssertInt(PO_Lying, sShown.ePose);
 		AssertInt(pcHomes->GetSpot(uiSpot)->sBody.x, sShown.sPlace.x);
 		szText.Init();

@@ -199,25 +199,3 @@ bool CCityBehaviour::FindBesideThem(uint16 uiWho, SStepAt* psAt)
 	}
 	return true;
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Towards whom their task's about, if they're by them.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FaceThem(uint16 uiWho, uint8* puiFacing)
-{
-	SInt32Vec2	sFine;
-	SInt32Vec2	sTheirs;
-	uint16		uiThem;
-
-	uiThem = mpSteps->IsFree(uiWho) ? (uint16)BEHAVIOUR_NONE : GetThem(uiWho);
-	if ((uiThem == BEHAVIOUR_NONE) || !IsWithin(uiWho, uiThem, 1))
-	{
-		return;
-	}
-	sFine = GetPlaceFine(GetPlace(uiWho));
-	sTheirs = GetPlaceFine(GetPlace(uiThem));
-	FaceSide(SInt32Vec3(sFine.x, sFine.y, 0), SInt32Vec3(sTheirs.x, sTheirs.y, 0), puiFacing);
-}

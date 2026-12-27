@@ -92,9 +92,9 @@ static void TestPodsInTheEvening(CCityMaker* pcMaker)
 			if (*abRested.Get(uiWho))
 			{
 				iResting++;
-				iInside += (pcPeople->GetShown(uiWho, &sShown) && sShown.bInside) ? 1 : 0;
+				iInside += (pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) && sShown.bInside) ? 1 : 0;
 			}
-			else if (pcPeople->GetShown(uiWho, &sOther) && !sOther.bInside && !pcPeople->GetWalkers()->IsWalking(uiWho))
+			else if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sOther) && !sOther.bInside && !pcPeople->GetWalkers()->IsWalking(uiWho))
 			{
 				uiRoom = pSimulation->GetWays()->GetRoomAt(pcPeople->GetPlace(uiWho));
 				if ((uiRoom != CITY_NONE) && (pcMaker->mcRooms.GetRoom(uiRoom)->uiKind == RK_Pods))

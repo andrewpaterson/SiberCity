@@ -1167,7 +1167,7 @@ void CCityWindow::GoToPerson(uint16 uiWho, bool bAlways)
 	bool			bCut;		//In the street too, so that no building's in the way of what G went to.
 
 	pcPeople = mpSimulation->GetBehaviour();
-	if (pcPeople->GetShown(uiWho, &sPerson))
+	if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson))
 	{
 		sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
 		bCut = !mszSight.Empty() && !sPerson.bRaised;

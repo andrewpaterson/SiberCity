@@ -281,16 +281,16 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 		{
 			continue;
 		}
-		if (pcPeople->GetShown(uiWho, &sPerson) && !sPerson.bInside && (sPerson.iStorey * LEVELS_IN_STOREY < pArea->GetLevels()) && (!sPerson.bRaised || IsBelowTop(pArea, sPerson.sPlace)) && IsPersonOn(pArea, sPerson.sPlace))
+		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson) && !sPerson.bInside && (sPerson.iStorey * LEVELS_IN_STOREY < pArea->GetLevels()) && (!sPerson.bRaised || IsBelowTop(pArea, sPerson.sPlace)) && IsPersonOn(pArea, sPerson.sPlace))
 		{
 			psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, sPerson.uiFacing) : mcPeople.Draw(sPerson.psWear, sPerson.ePose, sPerson.uiFacing, sPerson.uiWalked / PERSON_FRAME_UNITS, sPerson.eCarried);
 			mcPeople.DrawTouches(psPicture, &sPerson, (uint32)pcSimulation->GetTicks());
 			AddPerson(pArea, psPicture, sPerson.sPlace, sPerson.bBaby ? COT_DEPTH : 0, uiWho);
 		}
 	}
-	for (ui = 0; ui < pcPeople->NumLyingShown(); ui++)
+	for (ui = 0; ui < pcPeople->GetPeopleShown()->NumLying(); ui++)
 	{
-		psItem = pcPeople->GetLyingShown(ui);
+		psItem = pcPeople->GetPeopleShown()->GetLying(ui);
 		if ((psItem->iStorey * LEVELS_IN_STOREY < pArea->GetLevels()) && IsPersonOn(pArea, psItem->sPlace))
 		{
 			AddPerson(pArea, mcPeople.DrawThing(psItem->eThing, CS_East), psItem->sPlace, 0, BEHAVIOUR_NONE);
@@ -555,7 +555,7 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint
 	psPicture = NULL;
 	if (uiWho != BEHAVIOUR_NONE)
 	{
-		if (!pcPeople->GetShown(uiWho, &sPerson))
+		if (!pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson))
 		{
 			sPerson.ePose = (sPerson.eCarried != TH_None) ? PO_StandingForward : PO_Standing;
 		}

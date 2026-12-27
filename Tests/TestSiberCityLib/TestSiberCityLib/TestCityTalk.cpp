@@ -123,7 +123,7 @@ static void TestTalking(CCityMaker* pcMaker)
 			}
 			iStreet++;
 			iLiked += (pcPeople->GetTies()->GetFeeling(uiWho, uiOther) >= TIE_LIKED) ? 1 : 0;
-			if (pcPeople->FindShown(uiWho, &sShown))
+			if (pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown))
 			{
 				uiSide = (uint8)((abs(sTo.x - sFrom.x) > abs(sTo.y - sFrom.y)) ? ((sTo.x > sFrom.x) ? CS_East : CS_West) : ((sTo.y > sFrom.y) ? CS_South : CS_North));
 				iAway += (sShown.uiFacing == uiSide) ? 0 : 1;

@@ -444,30 +444,6 @@ void CCityBehaviour::EndOnlook(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those who are only standing or waiting there look too.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindTroubleSide(uint16 uiWho, uint8* puiFacing)
-{
-	SCityTrouble*	psTrouble;
-	SInt32Vec3		sFeet;
-
-	if (mcTroubles.Num() == 0)
-	{
-		return;
-	}
-	sFeet = GetFeet(uiWho);
-	psTrouble = mcTroubles.FindInSight(uiWho, mcWalkers.IsWalking(uiWho) ? mcWalkers.GetPlace(uiWho) : GetPlace(uiWho), sFeet);
-	if (psTrouble == NULL)
-	{
-		return;
-	}
-	FaceSide(sFeet, psTrouble->sMiddle, puiFacing);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // What a street has to be known for before they go round it on their way, of 255, or 0 if they never do.
 //
 //////////////////////////////////////////////////////////////////////////

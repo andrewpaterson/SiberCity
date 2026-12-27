@@ -28,10 +28,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
 #include "CityWalkers.h"
-#include "SeatSteps.h"
 #include "StandingPlaces.h"
 #include "PeoplePlan.h"
-#include "PersonThings.h"
+#include "PeopleShown.h"
 #include "PersonWear.h"
 #include "ReportLink.h"
 
@@ -55,26 +54,6 @@ struct SCityParts
 };
 
 
-//Someone as they're to be drawn.
-struct SPersonShown
-{
-	SPersonWear*	psWear;
-	SInt32Vec3		sPlace;		//In WALK_UNITS: their feet, or what's under their hips if they sit, or their middle if they lie.
-	EPersonPose		ePose;
-	uint32			uiWalked;	//For the frames of a walk.
-	int32			iStorey;
-	bool			bRaised;	//On the way to or from a train: whether they're seen goes by how high they are, not by a storey.
-	uint8			uiFacing;	//ECitySide.
-	EPersonThing	eCarried;	//What they've in their hands.  A baby is one of these itself (TH_BabyLying), and nothing else of it counts.
-	bool			bBaby;
-	bool			bInside;	//In a sleeping pod, where nobody outside it sees them.
-	bool			bOn;		//On a seat or a bed, or in what they use, and not on the floor.
-	uint8			uiSmoke;	//EPersonSmoke.
-	bool			bHeld;		//A young child whose hand is held,
-	SInt32Vec3		sHeldFrom;	//and where whoever holds it is from them.
-};
-
-
 //Who walks with whom.
 struct SCompany
 {
@@ -84,15 +63,6 @@ struct SCompany
 	uint16	uiWaited;	//Ticks.
 
 	void	Init(void);
-};
-
-
-//Something that lies about.
-struct SItemShown
-{
-	SInt32Vec3		sPlace;		//In WALK_UNITS.
-	EPersonThing	eThing;
-	int32			iStorey;
 };
 
 
@@ -254,8 +224,8 @@ protected:
 	SCityParts						msParts;
 	CCityWalkers					mcWalkers;
 	CStandingPlaces					mcStanding;
-	CSeatSteps						mcSeatSteps;
 	CCityTroubles					mcTroubles;
+	CPeopleShown					mcShown;
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
 	uint32						muiMinuteAt;	//The tick that this minute began at.
@@ -272,7 +242,6 @@ protected:
 	CArrayTemplate<uint16>			mauiArrived;
 	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's
 													//looked for, and so never when it's saved.
-	CArrayTemplate<SItemShown>		masLying;		//Where it's watched.
 	CArrayTemplate<uint16>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.  Never so when it's saved.
@@ -289,15 +258,13 @@ public:
 
 	void				Tick(void);
 	void				SetShown(SInt32Vec2 sMiddle, int32 iFar);
-	bool				GetShown(uint16 uiWho, SPersonShown* psDest);
-	bool				FindShown(uint16 uiWho, SPersonShown* psDest);
 	bool				IsHeld(uint16 uiBaby);
 	SCityMood*			GetMood(uint16 uiWho);
 	SCityJam*			GetJam(uint16 uiWho);
 	SCompany*			GetCompany(uint16 uiWho);
-	size				NumLyingShown(void);
-	SItemShown*			GetLyingShown(size ui);
 	CCityWalkers*		GetWalkers(void);
+	CStandingPlaces*	GetStanding(void);
+	CPeopleShown*		GetPeopleShown(void);
 	CCityLayers*		GetLayers(void);
 	CCityTroubles*		GetTroubles(void);
 	SOnlooker*			GetOnlooker(uint16 uiWho);
@@ -345,7 +312,17 @@ public:
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
 
 	uint32				GetTicks(void);
+	uint32				GetTicksInMinute(void);
 	uint16				GetTaskOf(uint16 uiWho);
+	uint32				FindSpotOf(uint16 uiWho);
+	SInt32Vec3			GetFeet(uint16 uiWho);
+	uint16				GetMinutesAt(uint16 uiWho);
+	uint16				GetRoomAt(SPlace sPlace);
+	SRoomSpot*			GetSpot(uint32 uiSpot);
+	uint16				GetTended(uint16 uiWho);
+	bool				IsOnGuard(uint16 uiWho);
+	bool				IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar);
+	bool				IsWithoutCustomers(uint16 uiWho);
 	bool				IsGoing(uint16 uiWho);
 	bool				IsHurried(uint16 uiWho);
 	bool				IsNearlyFedUp(uint16 uiWho);
@@ -360,10 +337,8 @@ public:
 protected:
 	void				InitUnsaved(void);
 	void				SetParts(const SCityParts* psParts);
-	SRoomSpot*			GetSpot(uint32 uiSpot);
 	SHomeArea*			GetArea(size uiArea);
 	SCityLot*			GetLot(size uiLot);
-	uint16				GetRoomAt(SPlace sPlace);
 	void				AddDwellings(void);
 	void				SetRents(void);
 	bool				IsInStreet(uint16 uiWho);
@@ -415,10 +390,7 @@ protected:
 	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
 	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
-	uint32				FindSpotOf(uint16 uiWho);
 	SHomeArea*			GetHomeArea(uint16 uiWho);
-	uint16				GetTended(uint16 uiWho);
-	void				FindLying(void);
 	void				FindStanders(void);
 
 	int32				FindKeep(uint16 uiWho);
@@ -439,13 +411,11 @@ protected:
 	void				PassJam(uint16 uiWho);
 	bool				IsPastJam(uint16 uiWho, SPlace sPlace);
 	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
-	uint8				GetArguingPose(uint16 uiWho);
 	void				PassHeld(void);
 	void				PassTogether(void);
 	void				PassOnlookers(void);
 	void				FindTroubles(void);
 	void				TellTrouble(uint16 uiWho, uint16 uiOther, uint8 uiKind);
-	SInt32Vec3			GetFeet(uint16 uiWho);
 	void				NoticeTrouble(uint16 uiWho);
 	uint8				ChooseOnlook(uint16 uiWho, SCityTrouble* psTrouble);
 	bool				HasChildAlong(uint16 uiWho);
@@ -456,7 +426,6 @@ protected:
 	bool				IsClearToStand(uint16 uiWho);
 	bool				StandStill(uint16 uiWho, SInt32Vec3 sLookAt);
 	void				EndOnlook(uint16 uiWho);
-	void				FindTroubleSide(uint16 uiWho, uint8* puiFacing);
 	uint8				FindShuns(uint16 uiWho);
 	void				TellPaths(void);
 	bool				IsDark(void);
@@ -498,26 +467,10 @@ protected:
 	void				FindSeatByThem(uint16 uiWho, SStepAt* psAt);
 	void				EndTalk(uint16 uiWho);
 	bool				IsEitherWith(uint16 uiWho, uint16 uiOther);
-	bool				ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
-	void				FaceSide(SInt32Vec3 sFrom, SInt32Vec3 sTo, uint8* puiFacing);
 	uint16				FindCompany(uint16 uiWho);
 	void				PassCustomers(void);
 	void				PassSmokes(void);
 	const SWorkKind*	GetWorkAtHand(uint16 uiWho);
-	bool				IsWithoutCustomers(uint16 uiWho);
-	bool				IsOnGuard(uint16 uiWho);
-	bool				IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose);
-	uint16				GetMinutesAt(uint16 uiWho);
-	bool				IsLeaner(uint16 uiWho);
-	bool				IsSmokingNow(uint16 uiWho, uint32 uiStood);
-	void				ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
-	void				ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* puiPose, SPersonShown* psDest);
-	void				ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest);
-	void				ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
-	void				ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
-	void				ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
-	void				ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bAtSpot, uint8* puiPose, SPersonShown* psDest);
-	bool				IsHandHeld(uint16 uiWho, SInt32Vec3* psFrom);
 	void				ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest);
 	bool				IsFreeToJoin(uint16 uiWho);
 	bool				IsSameWay(uint16 uiWho, uint16 uiOther);
@@ -540,14 +493,8 @@ protected:
 	bool				IsPoliceWork(SCityWork* psWork);
 	bool				IsShortOfStaff(SCityWork* psWork);
 	SPlace				GetOutside(uint16 uiWho);
-	bool				IsWithin(uint16 uiWho, uint16 uiOther, int32 iFar);
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
-	void				FaceThem(uint16 uiWho, uint8* puiFacing);
 };
-
-
-EPersonPose		GetPoseOf(uint8 uiPose);
-EPersonThing	GetThingOf(uint8 uiKind, uint8 uiState);
 
 
 #endif // __CITY_BEHAVIOUR_H__

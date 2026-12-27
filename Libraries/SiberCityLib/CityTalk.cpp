@@ -37,7 +37,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TALK_LIVELY			85		//Of 100 times that they could, how often the lively stop,
 #define TALK_EVEN			55		//those who are nothing in particular,
 #define TALK_QUIET			20		//and the solitary.
-#define TALK_TURN			50		//Ticks that one of them has the word for.
 #define COMPANY_STRENGTH	45		//How much whoever's sought out would sooner stay where they are.
 #define SOUGHT_SPARE		45		//Minutes until they're due somewhere, or nobody goes to be with them.
 #define SEAT_BY_THEM		9		//Fine cells from somebody that a seat's still by them.
@@ -462,69 +461,6 @@ bool CCityBehaviour::IsWith(uint16 uiWho, uint16 uiOther)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsVisitTask(uint16 uiTask) { return (uiTask == CTA_SeekOut) || (uiTask == PTA_KeepCompany) || (uiTask == PTA_Visit); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// One of them has the word and then the other, with their hands as much as anything.  Those on their feet turn to each other.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest)
-{
-	STalk*	psTalk;
-	uint32	uiSince;
-	uint32	uiInto;
-	uint8	uiLegs;
-	uint8	uiArms;
-
-	psTalk = GetTalk(uiWho);
-	if (psTalk->uiWith == BEHAVIOUR_NONE)
-	{
-		return false;
-	}
-	if (!psDest->bOn)
-	{
-		FaceSide(GetFeet(uiWho), GetFeet(psTalk->uiWith), &psDest->uiFacing);
-	}
-	uiLegs = (uint8)((psDest->bOn && ((*puiPose & CREATURE_LEGS) == CPO_Sitting)) ? CPO_Sitting : CPO_Standing);
-	if (psDest->eCarried != TH_None)
-	{
-		return true;
-	}
-	uiSince = muiTicks - psTalk->uiFrom;
-	uiInto = uiSince % TALK_TURN;
-	uiArms = PAR_Down;
-	if (((uiSince / TALK_TURN) & 1) == ((uiWho < psTalk->uiWith) ? 0u : 1u))
-	{
-		uiArms = (uint8)((uiInto < 16) ? PAR_Forward : ((uiInto < 26) ? PAR_Down : ((uiInto < 38) ? PAR_Reaching : PAR_Down)));
-	}
-	else if (HashMix32(uiWho * 13u + uiSince / TALK_TURN) % 3 == 0)
-	{
-		uiArms = (uint8)(((uiInto > 20) && (uiInto < 40)) ? PAR_ToHead : PAR_Down);
-	}
-	*puiPose = PERSON_POSE(uiLegs, uiArms);
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The side that one place is on from another.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FaceSide(SInt32Vec3 sFrom, SInt32Vec3 sTo, uint8* puiFacing)
-{
-	if ((sFrom.x == sTo.x) && (sFrom.y == sTo.y))
-	{
-		return;
-	}
-	if (abs(sTo.x - sFrom.x) > abs(sTo.y - sFrom.y))
-	{
-		*puiFacing = (uint8)((sTo.x > sFrom.x) ? CS_East : CS_West);
-		return;
-	}
-	*puiFacing = (uint8)((sTo.y > sFrom.y) ? CS_South : CS_North);
-}
 
 
 //////////////////////////////////////////////////////////////////////////

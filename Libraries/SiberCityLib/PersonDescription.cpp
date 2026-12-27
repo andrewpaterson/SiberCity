@@ -33,14 +33,16 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
 	SCreatureTie*	psTie;
+	uint32			uiSeed;
 	uint16			uiFirst;
 	size			uiStart;
 
 	uiStart = pszDest->Length();
+	uiSeed = pcPeople->GetParts()->pcCity->muiSeed;
 	uiFirst = pcPeople->GetHouseholdOf(uiWho)->uiFirst;
 	psTie = pcPeople->GetTies()->Find(uiWho, uiFirst);
 	uiFirst = ((psTie != NULL) && ((psTie->uiKind == CTI_Family) || (psTie->uiKind == CTI_Partner))) ? uiFirst : uiWho;
-	pszDest->Append(GetGivenName(HashMix32(pcPeople->GetParts()->pcCity->muiSeed * 131 + uiWho)))->Append(" ")->Append(GetFamilyName(HashMix32(pcPeople->GetParts()->pcCity->muiSeed * 137 + uiFirst)));
+	pszDest->Append(GetGivenName(HashMix32(uiSeed * 131 + uiWho)))->Append(" ")->Append(GetFamilyName(HashMix32(uiSeed * 137 + uiFirst)));
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Person, uiWho);
 }
 

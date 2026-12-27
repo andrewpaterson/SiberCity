@@ -35,7 +35,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STARE_TICKS				24		//That two stand there before one lets the other by,
 #define ARGUE_LEAST				60		//and that they argue for if they're both angry.
 #define ARGUE_MOST				160
-#define ARGUE_TURN				10		//Ticks that one has their arms up for before the other does.
 #define FIGHT_BLOCKED_ONE_IN	120		//Of the arguments of someone who's hot-tempered.
 #define FIGHT_HELD				100		//Ticks that whoever's gone for stays there.
 #define BLOCKED_RESENTED		-6
@@ -680,26 +679,4 @@ bool CCityBehaviour::IsPutOff(uint16 uiWho, const SWant* psWant)
 		return IsPastJam(uiWho, GetPlace(psWant->sReason.uiWho));
 	}
 	return !IsTaskIdle(psWant->uiTask) && IsPastJam(uiWho, GetCreature(uiWho)->sHome);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Two who argue have their arms up in turn.
-//
-//////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::GetArguingPose(uint16 uiWho)
-{
-	SCityMood*	psMood;
-
-	psMood = GetMood(uiWho);
-	if ((mcWalkers.Get(uiWho)->sPassing.uiState != PS_Blocked) || (psMood->uiMood != CMO_Angry) || (psMood->uiUntil <= muiTicks) || (psMood->uiAbout == BEHAVIOUR_NONE))
-	{
-		return PERSON_POSE(CPO_Standing, PAR_Down);
-	}
-	if (((muiTicks / ARGUE_TURN + ((uiWho < psMood->uiAbout) ? 1 : 0)) & 1) == 0)
-	{
-		return PERSON_POSE(CPO_Standing, PAR_Down);
-	}
-	return ((muiTicks / ARGUE_TURN & 2) == 0) ? (uint8)PERSON_POSE(CPO_Standing, PAR_Reaching) : (uint8)PERSON_POSE(CPO_Standing, PAR_ToHead);
 }

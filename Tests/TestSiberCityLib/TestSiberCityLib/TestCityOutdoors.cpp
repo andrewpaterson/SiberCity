@@ -180,7 +180,7 @@ static void TestOut(CCityMaker* pcMaker)
 			if (uiTask == PTA_SitOutside)
 			{
 				psSpot = pSimulation->GetHomes()->GetSpot(pSimulation->GetHomes()->GetSpotOfOffer(psDoing->sWant.uiOffer));
-				if (bDoes && psSpot->sPlace.Is(pcPeople->GetPlace(uiWho)) && !pcPeople->IsTalking(uiWho) && pcPeople->FindShown(uiWho, &sShown) && sShown.bOn)
+				if (bDoes && psSpot->sPlace.Is(pcPeople->GetPlace(uiWho)) && !pcPeople->IsTalking(uiWho) && pcPeople->GetPeopleShown()->FindShown(uiWho, &sShown) && sShown.bOn)
 				{
 					iSat++;
 					iSatWrong += ((sShown.sPlace.x == psSpot->sBody.x) && (sShown.sPlace.y == psSpot->sBody.y) && (sShown.uiFacing == psSpot->uiBodyFacing)) ? 0 : 1;

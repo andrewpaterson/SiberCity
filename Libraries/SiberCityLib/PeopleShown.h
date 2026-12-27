@@ -1,0 +1,105 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __PEOPLE_SHOWN_H__
+#define __PEOPLE_SHOWN_H__
+#include "CityWalkers.h"
+#include "PersonThings.h"
+#include "PersonWear.h"
+#include "SeatSteps.h"
+
+
+class CCityBehaviour;
+
+
+//Someone as they're to be drawn.
+struct SPersonShown
+{
+	SPersonWear*	psWear;
+	SInt32Vec3		sPlace;		//In WALK_UNITS: their feet, or what's under their hips if they sit, or their middle if they lie.
+	EPersonPose		ePose;
+	uint32			uiWalked;	//For the frames of a walk.
+	int32			iStorey;
+	bool			bRaised;	//On the way to or from a train: whether they're seen goes by how high they are, not by a storey.
+	uint8			uiFacing;	//ECitySide.
+	EPersonThing	eCarried;	//What they've in their hands.  A baby is one of these itself (TH_BabyLying), and nothing else of it counts.
+	bool			bBaby;
+	bool			bInside;	//In a sleeping pod, where nobody outside it sees them.
+	bool			bOn;		//On a seat or a bed, or in what they use, and not on the floor.
+	uint8			uiSmoke;	//EPersonSmoke.
+	bool			bHeld;		//A young child whose hand is held,
+	SInt32Vec3		sHeldFrom;	//and where whoever holds it is from them.
+};
+
+
+//Something that lies about.
+struct SItemShown
+{
+	SInt32Vec3		sPlace;		//In WALK_UNITS.
+	EPersonThing	eThing;
+	int32			iStorey;
+};
+
+
+//How everyone in a city is to be drawn, and what lies about near what's watched.  It changes nothing of what they do: what
+//small things they get up to while they wait and which way they look are only how they're drawn.
+class CPeopleShown
+{
+protected:
+	CCityBehaviour*				mpcPeople;
+	CCityWalkers*				mpcWalkers;
+	CSeatSteps					mcSeatSteps;
+	CArrayTemplate<SItemShown>	masLying;
+
+public:
+	void		Init(void);
+	void		Kill(void);
+
+	void		Make(CCityBehaviour* pcPeople);
+
+	bool		GetShown(uint16 uiWho, SPersonShown* psDest);
+	bool		FindShown(uint16 uiWho, SPersonShown* psDest);
+
+	void		FindLying(void);
+	size		NumLying(void);
+	SItemShown*	GetLying(size ui);
+
+	bool		IsLeaner(uint16 uiWho);
+	bool		IsSmokingNow(uint16 uiWho, uint32 uiStood);
+
+protected:
+	bool		IsIdle(uint16 uiWho, const STaskStep* psStep, uint8 uiPose);
+	bool		IsHandHeld(uint16 uiWho, SInt32Vec3* psFrom);
+	uint8		GetArguingPose(uint16 uiWho);
+	void		FindTroubleSide(uint16 uiWho, uint8* puiFacing);
+	void		FaceThem(uint16 uiWho, uint8* puiFacing);
+	bool		ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
+	void		ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
+	void		ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* puiPose, SPersonShown* psDest);
+	void		ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
+	void		ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bAtSpot, uint8* puiPose, SPersonShown* psDest);
+	void		ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest);
+	void		ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
+	void		ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
+};
+
+
+#endif // __PEOPLE_SHOWN_H__
+

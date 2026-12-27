@@ -223,7 +223,7 @@ static void TestHabitsOfACity(CCityMaker* pcMaker)
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			psWas = asWas.Get(uiWho);
-			if (!pcPeople->GetShown(uiWho, &sShown))
+			if (!pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown))
 			{
 				psWas->bIdle = false;
 				continue;

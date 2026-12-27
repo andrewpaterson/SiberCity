@@ -557,7 +557,7 @@ static void TestPreview(CAreaMovers* pcMovers, CCityBehaviour* pcPeople)
 	iDrawn = CountPreview(pImage);
 	AssertTrue((iDrawn > 300) && (iDrawn < 2500));
 
-	pcPeople->GetShown(uiWho, &sShown);
+	pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown);
 	psWear = sShown.psWear;
 	sKept = *psWear;
 	DressPerson(psWear, uiWho, AG_Grown, PDR_Home);
@@ -653,7 +653,7 @@ void TestAreaMovers(void)
 	pcPeople->GetWalkers()->Start(0, sNowhere, sNowhere);
 	psPerson->uiLeg = WK_Street;
 	psPerson->sNext.Init(0, 0, 0);
-	AssertTrue(pcPeople->GetShown(0, &sShown));
+	AssertTrue(pcPeople->GetPeopleShown()->GetShown(0, &sShown));
 	iDrawn = (int32)cPictures.Draw(sShown.psWear, sShown.ePose, sShown.uiFacing, 0)->cColours.NumDrawn();
 	AssertTrue(iDrawn > 300);
 	iWhole = 0;
