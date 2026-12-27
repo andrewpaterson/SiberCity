@@ -174,6 +174,20 @@ void CRoomPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCe
 	muiCutOff = 0;
 	memset(maiShops, 0, sizeof(maiShops));
 	miStations = 0;
+	muiLot = 0;
+	mpsLot = NULL;
+	mpsBuilding = NULL;
+	meDistrict = CD_Max;
+	mpsUnit = NULL;
+	miUnit = 0;
+	miStorey = 0;
+	mePlan = SP_Open;
+	muiHouse = CITY_NONE;
+	miHouseStorey = 0;
+	miHouseStoreys = 0;
+	mbHouseBath = false;
+	muiFirm = CITY_NONE;
+	memset(mauiCells, 0, sizeof(mauiCells));
 }
 
 

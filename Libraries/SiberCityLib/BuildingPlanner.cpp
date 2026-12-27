@@ -76,6 +76,11 @@ void CBuildingPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* p
 	mpasBuildings = pasBuildings;
 	mpsLot = NULL;
 	mpsBuilding = NULL;
+	miLength = 0;
+	miDepth = 0;
+	miStoreysMost = 0;
+	mbStreetBehind = false;
+	muiStyle = 0;
 }
 
 

@@ -1403,6 +1403,7 @@ void CRoomFurnisher::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 	mcRandom.Init(1);
 	masThings.Init();
 	masPlaces.Init();
+	miAt = 0;
 	miLine = -1;
 	miLineStep = PATTERN_SIZE;
 	muiThings = 0;
@@ -1514,13 +1515,14 @@ void CRoomFurnisher::Furnish(size uiRoom, int32 iBeds, int32* piPut)
 	}
 	masThings.Kill();
 	masThings.Init();
+	miAt = 0;
 
 	if (iBeds > 0)
 	{
 		*piPut = PutBeds(iBeds);
 	}
 	uiHome = GetHomeKind(psRoom);
-	bLast = true;
+	bLast = !masThings.IsEmpty();
 	for (ui = 0; ui < sizeof(gasFurnishings) / sizeof(SFurnishing); ui++)
 	{
 		psKind = &gasFurnishings[ui];
