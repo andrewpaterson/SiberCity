@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "OpenGround.h"
 #include "LineBuilder.h"
 #include "PropPlacer.h"
+#include "TableRows.h"
 
 
 #define BEACON_STOREYS		12
@@ -37,6 +38,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define DOOR_STEP_HEIGHT	2	//Fine cells a door may be above or below the ground outside and have no steps,
 #define PITCHED_STOREYS		4	//The most a building with a roof that isn't flat has.
 #define DOOR_HIGHEST		9	//and above it with them.
+#define ODD_EACH			14	//Of 100 units, how many have each of the odd pieces of wall there may be,
+#define BOTTOM_EACH			15	//and of those along the bottom.  The rest have none.
 #define DOOR_STEPS			1000	//More than any wall is long, so a door goes where it needs none if there's anywhere.
 #define DOOR_CUT_OFF		2000
 
@@ -1196,6 +1199,7 @@ void CBuildingBuilder::GetWallLayout(int32 x, int32 y, SWallLayout* psDest)
 	static const uint8	auiOthers[] = {WF_Panel, WF_Vents, WF_Tall, WF_Cables, WF_Pipe, WF_Panel};
 	static const uint8	auiTops[] = {WF_Dark, WF_Dark, WF_Vents, WF_Small, WF_Panel};
 	static const uint8	auiBottoms[] = {WF_Dark, WF_Dark, WF_Small, WF_Vents, WF_Panel, WF_Small};
+	static_assert((NUM_ROWS(auiWorks) == NUM_ROWS(auiHomes)) && (NUM_ROWS(auiOthers) == NUM_ROWS(auiHomes)), "One of them is picked by the same chance.");
 	SLayoutLot*			psLot;
 	EWindowShape		eShape;
 	const uint8*		puiOdd;
@@ -1214,14 +1218,14 @@ void CBuildingBuilder::GetWallLayout(int32 x, int32 y, SWallLayout* psDest)
 	{
 		return;
 	}
-	puiOdd = ((psLot->eUse == LU_Apartments) || (psLot->eUse == LU_Hotel)) ? auiHomes : ((gasLotPlans[psLot->eUse].eFront == WO_Shutter) ? auiWorks : auiOthers);
+	puiOdd = IsLivedIn(psLot->eUse) ? auiHomes : ((gasLotPlans[psLot->eUse].eFront == WO_Shutter) ? auiWorks : auiOthers);
 	psDest->iBay = 3 + GetChance(iAt, iUp, CH_WallBay) % 4;
 	psDest->iFirst = GetChance(iAt, iUp, CH_WallFirst) % psDest->iBay;
 	iChance = GetChance(iAt, iUp, CH_WallOdd);
-	psDest->uiOdd = (iChance < 84) ? puiOdd[iChance / 14] : (uint8)WF_Dark;
-	psDest->uiTop = auiTops[GetChance(iAt, iUp, CH_WallTop) / 20];
+	psDest->uiOdd = (iChance < (int32)NUM_ROWS(auiHomes) * ODD_EACH) ? puiOdd[iChance / ODD_EACH] : (uint8)WF_Dark;
+	psDest->uiTop = auiTops[GetChance(iAt, iUp, CH_WallTop) * (int32)NUM_ROWS(auiTops) / 100];
 	iChance = GetChance(iAt, iUp, CH_WallBottom);
-	psDest->uiBottom = (iChance < 90) ? auiBottoms[iChance / 15] : (uint8)WF_Dark;
+	psDest->uiBottom = (iChance < (int32)NUM_ROWS(auiBottoms) * BOTTOM_EACH) ? auiBottoms[iChance / BOTTOM_EACH] : (uint8)WF_Dark;
 	iChance = GetChance(iAt, iUp, CH_WallWindow);
 	psDest->uiWindow = (uint8)((iChance < 45) ? WF_Dark : ((iChance < 72) ? WF_Pair : ((iChance < 84) ? WF_Small : WF_Dark)));
 	psDest->uiOther = (uint8)((GetChance(iAt, iUp, CH_WallOther) < 25) ? ((psDest->uiWindow == WF_Dark) ? WF_Pair : WF_Dark) : psDest->uiWindow);
@@ -1379,22 +1383,20 @@ bool CBuildingBuilder::GetCoreFeatures(int32 x, int32 y, int32 iStorey, SBuildin
 //////////////////////////////////////////////////////////////////////////
 ERoofThing CBuildingBuilder::GetPitchedRoof(int32 x, int32 y)
 {
-	//How many in a hundred of each use have one, and of those how many of glass.
-	static const int32	aaiChances[LU_Max][2] = {{0, 0}, {0, 0}, {0, 0}, {10, 80}, {0, 0}, {0, 0}, {34, 45}, {24, 15}, {46, 30}, {16, 40}, {0, 0}, {30, 20}, {46, 15}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}};
-	SBuildingUnit*		psUnit;
-	SLayoutLot*			psLot;
-	int32				iLeft;
-	int32				iTop;
+	SBuildingUnit*	psUnit;
+	SLayoutLot*		psLot;
+	int32			iLeft;
+	int32			iTop;
 
 	psLot = mpcLayout->GetLotAt(x, y);
 	psUnit = GetUnit(x, y);
 	iLeft = psLot->cRect.GetLeft();
 	iTop = psLot->cRect.GetTop();
-	if ((psUnit->iStoreys > PITCHED_STOREYS) || (GetStoreys(x, y) != psUnit->iStoreys) || (GetChance(iLeft, iTop, CH_PitchedRoof) >= aaiChances[psLot->eUse][0]))
+	if ((psUnit->iStoreys > PITCHED_STOREYS) || (GetStoreys(x, y) != psUnit->iStoreys) || (GetChance(iLeft, iTop, CH_PitchedRoof) >= gasLotPlans[psLot->eUse].iPitched))
 	{
 		return RT_None;
 	}
-	if (GetChance(iLeft, iTop, CH_GlassRoof) >= aaiChances[psLot->eUse][1])
+	if (GetChance(iLeft, iTop, CH_GlassRoof) >= gasLotPlans[psLot->eUse].iGlass)
 	{
 		return RT_Sheet;
 	}

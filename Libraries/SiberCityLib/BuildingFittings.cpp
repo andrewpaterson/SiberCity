@@ -21,6 +21,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BuildingFittings.h"
 #include "CityChance.h"
+#include "LotPlans.h"
+#include "TableRows.h"
 
 
 #define STOREY_HEIGHT		(PATTERN_SIZE * LEVELS_IN_STOREY)
@@ -193,7 +195,7 @@ bool CBuildingFittings::IsWallAbove(int32 x, int32 y, ECitySide eSide)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CBuildingFittings::IsHome(void) { return (mpsLot->eUse == LU_Apartments) || (mpsLot->eUse == LU_Hotel); }
+bool CBuildingFittings::IsHome(void) { return IsLivedIn(mpsLot->eUse); }
 bool CBuildingFittings::IsIndustry(void) { return (mpsLot->eUse == LU_Factory) || (mpsLot->eUse == LU_Warehouse) || (mpsLot->eUse == LU_PowerStation) || (mpsLot->eUse == LU_DataHall); }
 
 

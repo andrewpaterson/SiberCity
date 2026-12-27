@@ -37,10 +37,15 @@ struct SLotPlan
 	EWallOpening	eFront;			//The ground storey's, beside the door.
 	uint8			auiIndoor[2];	//EIndoorThing.
 	ERoofThing		eRoof;			//As well as what's on any roof.
+	int32			iPitched;		//Of 100 low buildings, how many have a roof that isn't flat,
+	int32			iGlass;			//and of 100 of those, how many have one of glass.
 };
 
 
 extern const SLotPlan	gasLotPlans[];
+
+
+inline bool	IsLivedIn(int32 iUse) { return (iUse == LU_Apartments) || (iUse == LU_Hotel); }
 
 
 #endif // __LOT_PLANS_H__
