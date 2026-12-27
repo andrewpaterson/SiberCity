@@ -176,14 +176,7 @@ void CCityGrid::SetColumn(int32 x, int32 y, STurnedPattern* pasLevels, int32 iLe
 	}
 	if (iRuns > 0)
 	{
-		if (pasColumns[uiColumn].uiFirstRun == psRegion->asRuns.NumElements())
-		{
-			psRegion->asRuns.InsertBlockAfterEnd(asRuns, iRuns);
-		}
-		else
-		{
-			psRegion->asRuns.InsertBlockAt(asRuns, iRuns, pasColumns[uiColumn].uiFirstRun);
-		}
+		psRegion->asRuns.InsertBlockAt(asRuns, iRuns, pasColumns[uiColumn].uiFirstRun);
 	}
 	for (ui = uiColumn + 1; (iRuns != iOld) && (ui <= REGION_COLUMNS); ui++)
 	{
@@ -386,14 +379,7 @@ void CCityGrid::AddProp(int32 x, int32 y, int32 iLevel, SInt32Vec3 sFine, uint16
 			break;
 		}
 	}
-	if (uiAt == psRegion->asProps.NumElements())
-	{
-		psRegion->asProps.Add(&sProp);
-	}
-	else
-	{
-		psRegion->asProps.InsertBlockAt(&sProp, 1, uiAt);
-	}
+	psRegion->asProps.InsertBlockAt(&sProp, 1, uiAt);
 }
 
 
