@@ -263,6 +263,7 @@ void CCityBehaviour::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8
 	SHabitNow	sHabit;
 	SInt32Vec2	sStep;
 	int32		iFar;
+	int32		iPace;
 	int32		iMost;
 	uint8		uiSide;
 
@@ -304,14 +305,15 @@ void CCityBehaviour::ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8
 		return;
 	case SH_Step:
 		iMost = WALK_UNITS;
-		iFar = Lesser(Lesser(sHabit.iInto, sHabit.iTicks - sHabit.iInto) * STEP_PACE, iMost);
+		iPace = STEP_PACE;
 		break;
 	default:
 		sStep = GetSideStep(GetSideAfter(psDest->uiFacing));
 		iMost = SHIFT_FAR;
-		iFar = Lesser(Lesser(sHabit.iInto, sHabit.iTicks - sHabit.iInto) * SHIFT_PACE, iMost);
+		iPace = SHIFT_PACE;
 		break;
 	}
+	iFar = Lesser(Lesser(sHabit.iInto, sHabit.iTicks - sHabit.iInto) * iPace, iMost);	//There, and back again.
 	psDest->sPlace.x += sStep.x * iFar;
 	psDest->sPlace.y += sStep.y * iFar;
 	if (iFar != iMost)

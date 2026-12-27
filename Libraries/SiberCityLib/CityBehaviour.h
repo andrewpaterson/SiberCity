@@ -498,6 +498,9 @@ protected:
 	bool				IsSmokingNow(uint16 uiWho, uint32 uiStood);
 	void				ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void				ShowHabit(uint16 uiWho, uint32 uiStood, uint8 uiLook, uint8* puiPose, SPersonShown* psDest);
+	void				ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest);
+	void				ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
+	void				ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest);
 	void				ShowStopped(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void				ShowStanding(uint16 uiWho, const STaskStep* psStep, bool bAtSpot, uint8* puiPose, SPersonShown* psDest);
 	void				AppendWaiting(CChars* pszDest, uint16 uiWho);
