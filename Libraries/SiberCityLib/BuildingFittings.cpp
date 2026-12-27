@@ -806,7 +806,7 @@ void CBuildingFittings::FitShopFront(const SWallCell* psWall)
 
 	//Some are set back behind a frame that stands out over the pavement.
 	iUnit = (int32)(mpcBuildings->GetUnit(psWall->x, psWall->y) - mpsBuilding->asUnits);
-	if ((GetLotChance(CH_ShopShutter + iUnit) < 22) && !mpcBuildings->IsBeforeDoor(psWall->x, psWall->y))
+	if ((GetLotChance(CH_ShopShutter + iUnit) < 22) && !mpcBuildings->IsBeforeDoor(psWall->sBeside.x, psWall->sBeside.y))
 	{
 		Hang(psWall, PROP_FOOT, PR_ShopRecess);
 	}
