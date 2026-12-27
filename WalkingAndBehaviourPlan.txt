@@ -1,5 +1,5 @@
 Status: in progress 2026-12-27 - everything that the user has said to build is built: police chases, Part 1, steps 1 to 11, and 13 to 15
-Waiting: step 12 (gangs), which the user has to plan
+Waiting: question 4 (couples), and step 12 (gangs), which the user has to plan
 
 SiberCity Walking and Behaviour Plan
 ====================================
@@ -54,6 +54,11 @@ They're added here as the steps are built, with what was done meanwhile.
 2. Should somebody serve at the food stalls in the streets?  Yes, at every one of them (you, 2026-12-27).  Step 14.
 3. Over a third of the grown people have lost their work after a month.  Should that be mended next?  Yes, mend it (you,
    2026-12-27).  Step 15.
+4. Since people keep their work fewer couples form: 35 in three weeks in four small cities, from 86, where your 10 a day
+   would be 90.  In the four there are over 300 pairs of single people who like each other enough, but with both at work
+   only about one pair in each city spends time together in a day.  Leaving out the early nights, or letting them see
+   friends whatever time it is, hardly helps (45 and 36).  Should friends who both work arrange to meet, on an evening or
+   a day off?  Nothing's changed meanwhile.
 
 
 Step 1: nobody in a chase waits for the lights (police chases, 7)
@@ -539,6 +544,7 @@ CityCouples.cpp in SiberCityLib.  TestPersonCouples and TestCityCouples have it.
 - A new home is one near where they work.  At first some were sent to homes nine hours' walk away.
 - Few new couples live together yet: 15 of those 86 within the three weeks, and it's a week at least before any would.  Many
   of the rest have no work or owe rent (question 3).
+- With step 15 built 35 formed, 49 parted and 11 moved in together in the same three weeks (question 4).
 - One in ten of today's couples had met at work, and were only workmates to each other.  They're partners now.
 - Not built: the other one going along on moving day, staying over before they live together, and children visiting the
   parent who's left on days off.  They seek that parent out as they do any friend.
