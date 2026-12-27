@@ -28,8 +28,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define POSTS_PEOPLE	1200
 #define POSTS_FROM		(4 * 60)
 #define POSTS_DAYS		6
-#define POSTS_WAY_MEAN	130		//Minutes to work, for all of them together.
+#define POSTS_WAY_MEAN	160		//Minutes to work, for all of them together.
 #define POSTS_WAY_MOST	240		//As far as this and it's soon lost.
+#define POSTS_LOST_1_IN	25		//Of those with work.  Some lose theirs and are looking at any time, and at first there may be nobody who is.
 
 
 struct SToWork
@@ -131,8 +132,8 @@ static void TestPostsShared(CCityBehaviour* pcPeople, CArrayTemplate<SToWork>* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Some days later as many have work as did, or more, and what they've learnt of the way there is about what they first took it
-// to be.
+// Some days later nearly everybody still has the work they had and hardly more are without any, and what they've learnt of the
+// way there is about what they first took it to be.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPostsKept(CCitySimulation* pcSimulation, CArrayTemplate<SToWork>* pasToWork)
@@ -152,7 +153,7 @@ static void TestPostsKept(CCitySimulation* pcSimulation, CArrayTemplate<SToWork>
 	{
 		pcSimulation->Tick();
 	}
-	AssertTrue(CountWithout(pcPeople) <= iWithout);
+	AssertTrue((CountWithout(pcPeople) - iWithout) * POSTS_LOST_1_IN < (int32)pasToWork->NumElements());
 
 	iKept = 0;
 	iFirst = 0;
@@ -167,17 +168,17 @@ static void TestPostsKept(CCitySimulation* pcSimulation, CArrayTemplate<SToWork>
 			iNow += GetWayToWork(pcPeople, psToWork->uiWho);
 		}
 	}
-	AssertTrue(iKept * 10 > (int32)pasToWork->NumElements() * 8);
+	AssertTrue(iKept * 10 > (int32)pasToWork->NumElements() * 9);
 	AssertTrue((iNow * 5 > iFirst * 4) && (iNow * 4 < iFirst * 5));
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In a city that may have nowhere to ask for work.
+// Each city's a suite of its own, so that they can be run at the same time.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityPosts(void)
+static void TestPostsInCity(int32 iSeed)
 {
 	CCityMaker				cMaker;
 	Ptr<CCitySimulation>	pSimulation;
@@ -187,7 +188,7 @@ void TestCityPosts(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(2, 256, 256);
+	cMaker.Make(iSeed, 256, 256);
 	asToWork.Init();
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, POSTS_FROM, POSTS_PEOPLE);
 	TestPostsShared(pSimulation->GetBehaviour(), &asToWork);
@@ -200,3 +201,26 @@ void TestCityPosts(void)
 	TestStatistics();
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where it's further to work than in most.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPostsFar(void) { TestPostsInCity(1); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where everybody has work to begin with.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPostsFull(void) { TestPostsInCity(4); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where there's nowhere to ask for work.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityPostsNoOffice(void) { TestPostsInCity(7); }

@@ -72,7 +72,9 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityFights) \
 	SUITE(TestCityStalls) \
 	SUITE(TestCityCouples) \
-	SUITE(TestCityPosts) \
+	SUITE(TestCityPostsFar) \
+	SUITE(TestCityPostsFull) \
+	SUITE(TestCityPostsNoOffice) \
 	SUITE(TestServiceParking) \
 	SUITE(TestCityRides) \
 	SUITE(TestCityLayers) \

@@ -628,9 +628,11 @@ CityPosts.cpp in SiberCityLib shares the posts out.  TestCityPosts and TestPeopl
 - Being ill isn't held against anybody.  A mark's forgotten after three days instead of a week, and they may be away for
   150 minutes instead of 90, as toilets and meals are often over 20 minutes' walk from where they work.
 - Some cities have no employment office, or none that's near.  There they hear of work after four days without.
-- In six small cities 920 grown people had no work on the first day and 882 after four weeks.  Three have fewer than they
-  began with, one has as many, and two have more: 240 and now 287, 76 and now 115.  There are always some who've lost their
-  work and are looking.
+- In six small cities 1,026 grown people had no work on the first day and 916 after four weeks, counted again after the
+  clean-up.  Four have fewer than they began with, and two have more: 246 and now 284, 80 and now 98.  There are always
+  some who've lost their work and are looking.
+- The test has three cities, each a suite of its own: where it's furthest to work, where all have work to begin with, and
+  where there's no employment office.  Over six days at least nine in ten keep the work they had.
 - Those who are due at work are there 70% of the time, from 67%.  About as many are hungry or worn out as before.
 - From 19:00 to 21:00 up to 9% fewer of the homes' windows are lit than before, and later up to a third, as those who start
   early are in bed.
