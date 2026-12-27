@@ -18,6 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+//////////////////////////////////////////////////////////////////////////
+//
+// How it is to live in a city: how safe and how dark a street is, how healthy a home, what it costs, and how many are about.
+//
+//////////////////////////////////////////////////////////////////////////
 #include "CityBehaviour.h"
 #include "CityMaker.h"
 #include "HomeTables.h"

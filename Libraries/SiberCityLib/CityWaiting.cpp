@@ -18,6 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+//////////////////////////////////////////////////////////////////////////
+//
+// What somebody does while they wait or stand at work: who has customers, who smokes, and who's nearly had enough.
+//
+//////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
 #include "PersonClothes.h"

@@ -600,6 +600,32 @@ void CCityBehaviour::SetShown(SInt32Vec2 sMiddle, int32 iFar)
 
 
 //////////////////////////////////////////////////////////////////////////
+// The city goes on with its people, but for what's only counted while they're run up to when it begins.
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::NextMinute(void)
+{
+	if ((muiDay % DAYS_IN_WEEK == DAYS_IN_WEEK - 1) && (muiMinute == MINUTES_IN_DAY - 1))
+	{
+		SetRents();		//They're paid the day after.
+	}
+	CPersonWorld::NextMinute();
+	if (!mbRunningUp)
+	{
+		CountPassing();
+		CountInRooms();
+		if (muiMinute % 60 == 0)
+		{
+			mcLayers.PassHour();
+			TellPaths();
+		}
+	}
+	FindOpen();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
 //
 // A twentieth of a second.
 //

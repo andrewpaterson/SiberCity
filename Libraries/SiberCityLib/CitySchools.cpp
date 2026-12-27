@@ -20,8 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 //////////////////////////////////////////////////////////////////////////
 //
-// Where a city's young are by day: the desks of its schools, and the cots of its nurseries.  The rest of CCityBehaviour is in
-// CityBehaviour.cpp and CityShopping.cpp.
+// Where a city's young are by day: the desks of its schools, and the cots of its nurseries.
 //
 //////////////////////////////////////////////////////////////////////////
 #include "CityBehaviour.h"

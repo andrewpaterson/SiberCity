@@ -18,6 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+//////////////////////////////////////////////////////////////////////////
+//
+// Whom somebody asks along to what they're off to do, who's free to go, and who visits, eats with or plays with whom.
+//
+//////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
 #include "ShopTables.h"

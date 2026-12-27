@@ -45,7 +45,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 const SBuildingKind	gasBuildingKinds[BK_Max] =
 {
-	//							Front.	Deep.	Vacant,	park, car park.	Offices, data hall, hotel, shops, apartments, school, clinic, police, factory, warehouse, power station, yard, canal, railway arch.
+	//							Front.	Deep.	Vacant,	park, car park.	Offices, data hall, hotel, shops, apartments, school, clinic, police, factory, warehouse, power station, yard, canal, railway arch.  None's under the motorway or a slip road.
 	{"any",						0,		0,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0}},
 	{"a plain block",			0,		0,		{1, 1, 1,				40, 30, 15, 12, 10,	50, 40, 60,	20, 35, 60,	1,	0, 1}},
 	{"a row of shops",			10,		8,		{0, 0, 0,				0, 0, 0, 42, 0,		0, 0, 0,	0, 0, 0,	0}},

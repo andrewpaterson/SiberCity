@@ -18,6 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+//////////////////////////////////////////////////////////////////////////
+//
+// Trouble as whoever's near it takes it: who keeps off, who stops to look and for how long, and what becomes known of the place.
+//
+//////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
 

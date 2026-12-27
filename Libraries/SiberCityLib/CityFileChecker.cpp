@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFileChecker.h"
 
 
+static_assert(CITY_NONE == BEHAVIOUR_NONE, "CCityFileChecker::IsNumberOrNone is asked about both.");
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -474,7 +477,7 @@ bool CCityFileChecker::AreBusesGood(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Of an item that a section has.
+// Of an item that a section has.  Nobody and nothing are the same number in a city's records as in its people's.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityFileChecker::IsNumberOf(uint32 uiNumber, uint16 uiSection) { return uiNumber < mpcFile->FindSection(uiSection)->uiItems; }

@@ -21,7 +21,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 //
 // What people do in the shops of a city: which are open, which of them they'd go to, and where in them each thing's done.
-// The rest of CCityBehaviour is in CityBehaviour.cpp.
 //
 //////////////////////////////////////////////////////////////////////////
 #include <stdlib.h>
@@ -33,32 +32,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define LOCKERS_BY		61		//So that nobody has the same locker each time.
 #define NOT_AT_IT		2		//Steps before someone's at what they came for.
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::NextMinute(void)
-{
-	if ((muiDay % DAYS_IN_WEEK == DAYS_IN_WEEK - 1) && (muiMinute == MINUTES_IN_DAY - 1))
-	{
-		SetRents();		//They're paid the day after.
-	}
-	CPersonWorld::NextMinute();
-	if (!mbRunningUp)
-	{
-		CountPassing();
-		CountInRooms();
-		if (muiMinute % 60 == 0)
-		{
-			mcLayers.PassHour();
-			TellPaths();
-		}
-	}
-	FindOpen();
-}
 
 
 //////////////////////////////////////////////////////////////////////////

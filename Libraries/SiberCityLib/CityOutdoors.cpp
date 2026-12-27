@@ -18,6 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+//////////////////////////////////////////////////////////////////////////
+//
+// What somebody with nothing to do goes out for: a bench, a stroll, or a yard to play in.
+//
+//////////////////////////////////////////////////////////////////////////
 #include "BaseLib/IntegerHelper.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityBehaviour.h"

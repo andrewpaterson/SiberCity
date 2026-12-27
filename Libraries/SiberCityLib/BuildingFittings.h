@@ -79,9 +79,8 @@ struct SWallCell
 
 
 //Hangs on the buildings what stands out from them or crosses between them: balconies, galleries, fire escapes, awnings,
-//ledges, buttresses, pipes as thick as a person,
-//signs, screens and pipes, and cables over alleys.  They're all props, so no pattern of
-//the city is different for them.  It's done once the ground has its heights.
+//ledges, buttresses, pipes, some as thick as a person, signs, screens, and cables over alleys.  They're all props, so no
+//pattern of the city is different for them.  It's done once the ground has its heights.
 //
 //Only a wall that faces south or east is seen, so only those have any.  Nothing is hung where there isn't room for it, or
 //over another building's ground, or lower than a person over ground that's walked on.

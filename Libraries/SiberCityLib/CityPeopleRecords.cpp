@@ -72,7 +72,7 @@ void CCityPeopleRecords::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Without any people there are the city's lots and homes, and nothing else.
+// Without any people there are the city's lots and homes, and that nobody lives in any lot and nothing lies in any region.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityPeopleRecords::Make(CCityMaker* pcCity, CCityBehaviour* pcPeople)

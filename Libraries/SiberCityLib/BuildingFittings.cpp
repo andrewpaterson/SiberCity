@@ -472,8 +472,8 @@ void CBuildingFittings::FitWall(int32 x, int32 y, ECitySide eSide, int32 iStorey
 //
 // What a whole wall has that goes down to the ground: buttresses with as
 // many game cells between them all along it, or one or two pipes as thick
-// as a person up it.  They go up it before anything else is hung there, and
-// not over a window that's lit.
+// as a person up it.  What's largest is already hung, and they go up it
+// before the rest, but not over a window that's lit.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::ShapeWall(int32 x, int32 y, ECitySide eSide)

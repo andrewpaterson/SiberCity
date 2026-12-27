@@ -365,7 +365,8 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 #define CITY_SECTION_ROOMS			19	//SCityRoom.
 #define CITY_SECTION_HOMES			20	//SCityHome.
 
-//The people (CityPeopleFormat.h).  In a city that nobody lives in yet these have nothing in them.
+//The people (CityPeopleFormat.h).  In a city that nobody lives in yet these have nothing in them, but for a
+//row for every lot in CITY_SECTION_LOT_HOMES and for every region in CITY_SECTION_ITEM_INDEX.
 #define CITY_SECTION_TIME			21	//SCityTime: when all this is.
 #define CITY_SECTION_LOT_HOMES		22	//SCityLotHomes, by lot.
 #define CITY_SECTION_DWELLINGS		23	//SCityDwelling, a lot's together.

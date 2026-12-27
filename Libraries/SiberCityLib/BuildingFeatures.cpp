@@ -556,7 +556,7 @@ bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 
 //////////////////////////////////////////////////////////////////////////
 //
-// RT_None for a flat one.  They're on low buildings, never where people go or by the railway.
+// RT_None for a flat one.  They're on low buildings, on as many of those of each use as gasLotPlans has it (iPitched).
 //
 //////////////////////////////////////////////////////////////////////////
 ERoofThing CBuildingFeatures::GetPitchedRoof(int32 x, int32 y)

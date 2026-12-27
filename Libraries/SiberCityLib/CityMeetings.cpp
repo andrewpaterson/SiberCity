@@ -18,6 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+//////////////////////////////////////////////////////////////////////////
+//
+// What comes of two who are in each other's way, of a jam and of waiting in a queue: who gives way, pushes past, gives up or gets angry.
+//
+//////////////////////////////////////////////////////////////////////////
 #include <stdlib.h>
 #include "BaseLib/HashOf.h"
 #include "BaseLib/IntegerHelper.h"

@@ -797,7 +797,7 @@ void CCityRides::Hold(uint16 uiVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One that has left the first of two of a line's calls and hasn't come to the second, with room in it.
+// One that has left the first of two of a line's calls and hasn't left the second, with room in it.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityRides::FindBetween(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)

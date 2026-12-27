@@ -20,8 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 //////////////////////////////////////////////////////////////////////////
 //
-// Who's near enough to be robbed or to see it, and where the police hold whom they've caught.  The rest of CCityBehaviour is
-// in CityBehaviour.cpp, CitySchools.cpp and CityShopping.cpp.
+// Who's near enough to be robbed or to see it, and where the police hold whom they've caught.
 //
 //////////////////////////////////////////////////////////////////////////
 #include "CityBehaviour.h"

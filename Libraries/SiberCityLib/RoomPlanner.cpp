@@ -2265,8 +2265,7 @@ bool CRoomPlanner::ReachFromRooms(size uiFirst, size uiEnd)
 //////////////////////////////////////////////////////////////////////////
 //
 // A place where two rooms, or a room and the way, are side by side: one of
-// them by chance, that has a wall going on to one side of it at least.
-// False if they aren't.
+// them by chance.  False if they aren't.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRoomPlanner::FindDoor(uint16 uiFrom, uint16 uiTo, SInt32Vec2* psPlace, ECitySide* peSide) { return FindSide(uiFrom, uiTo, false, psPlace, peSide); }
