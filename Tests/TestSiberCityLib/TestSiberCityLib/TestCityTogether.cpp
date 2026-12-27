@@ -61,6 +61,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	int32						iElsewhere;
 	int32						iStrangers;
 	int32						iJumps;
+	int32						iStood;		//Ticks that they're said to have stood while they walked.
 	int32						iPairs;
 	int32						iWithChild;
 	int32						iThere;
@@ -79,6 +80,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	iElsewhere = 0;
 	iStrangers = 0;
 	iJumps = 0;
+	iStood = 0;
 	iPairs = 0;
 	iWithChild = 0;
 	for (iTick = 0; iTick < TOGETHER_MINUTES * TICKS_IN_MINUTE; iTick++)
@@ -112,6 +114,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 				iApart += (iFar > TOGETHER_APART) ? 1 : 0;
 				iLost += (iFar > TOGETHER_LOST) ? 1 : 0;
 				iJumps += (GetWalkFar(psWalker->sPlace, *asWas.Get(uiWho)) > TOGETHER_JUMP) ? 1 : 0;
+				iStood += ((GetWalkFar(psWalker->sPlace, *asWas.Get(uiWho)) > 0) && (psWalker->uiStood > 0)) ? 1 : 0;
 			}
 			iElsewhere += ((iTick % 8 == 0) && pcWalkers->IsWalking(psWalker->uiBeside) && !pSimulation->GetWays()->IsSameLot(psWalker->sGoal, psWith->sGoal) &&
 				(abs(GetPlaceCell(psWalker->sGoal).x - GetPlaceCell(psWith->sGoal).x) + abs(GetPlaceCell(psWalker->sGoal).y - GetPlaceCell(psWith->sGoal).y) > 8)) ? 1 : 0;
@@ -135,6 +138,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	AssertInt(0, iElsewhere);
 	AssertInt(0, iStrangers);
 	AssertInt(0, iJumps);
+	AssertInt(0, iStood);
 	AssertTrue(iThere * 5 > iPairs * 2);
 	asWas.Kill();
 	auiSeen.Kill();
