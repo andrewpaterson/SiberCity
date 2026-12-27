@@ -702,7 +702,7 @@ void TestGroundKept(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where each task's done in each area is the first of its spots for it.
+// Where each task's done in each area is the first of its spots for it, and the rest are gone on to from there in turn.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestTaskSpots(CCityHomes* pcHomes)
@@ -710,13 +710,16 @@ void TestTaskSpots(CCityHomes* pcHomes)
 	SHomeArea*	psArea;
 	uint32		uiSpot;
 	uint32		uiFirst;
+	uint32		uiNext;
 	uint16		uiTask;
 	size		ui;
 	int32		iWrong;
 	int32		iFound;
+	int32		iAfter;
 
 	iWrong = 0;
 	iFound = 0;
+	iAfter = 0;
 	for (ui = 0; ui < pcHomes->NumAreas(); ui++)
 	{
 		psArea = pcHomes->GetArea(ui);
@@ -728,11 +731,23 @@ void TestTaskSpots(CCityHomes* pcHomes)
 				uiFirst = (pcHomes->GetSpot(uiSpot)->uiTask == uiTask) ? uiSpot : uiFirst;
 			}
 			iWrong += (pcHomes->FindTaskSpot((uint16)ui, uiTask) != uiFirst) ? 1 : 0;
+			uiNext = uiFirst;
+			for (uiSpot = uiFirst; (uiFirst != HOME_SPOTS_NONE) && (uiSpot < psArea->uiFirstSpot + psArea->uiSpots); uiSpot++)
+			{
+				if (pcHomes->GetSpot(uiSpot)->uiTask == uiTask)
+				{
+					iWrong += (uiNext != uiSpot) ? 1 : 0;
+					uiNext = pcHomes->FindTaskSpot((uint16)ui, uiTask, uiSpot);
+					iAfter += (uiNext != HOME_SPOTS_NONE) ? 1 : 0;
+				}
+			}
+			iWrong += (uiNext != HOME_SPOTS_NONE) ? 1 : 0;
 			iFound += (uiFirst != HOME_SPOTS_NONE) ? 1 : 0;
 		}
 	}
 	AssertInt(0, iWrong);
 	AssertTrue(iFound > 1000);
+	AssertTrue(iAfter > 100);
 
 	iWrong = 0;
 	for (uiSpot = 0; uiSpot < (uint32)pcHomes->NumSpots(); uiSpot++)

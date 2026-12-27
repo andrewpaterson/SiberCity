@@ -87,8 +87,7 @@ int32 GetPlaceStorey(SPlace sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How far one cell is from another, going only along x and along y: game cells or
-// fine ones.
+// How far one cell is from another, going only along x and along y: game cells or fine ones.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 GetCellsApart(SInt32Vec2 sOne, SInt32Vec2 sOther) { return abs(sOne.x - sOther.x) + abs(sOne.y - sOther.y); }

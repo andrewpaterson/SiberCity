@@ -43,7 +43,27 @@ static void TestCityPlaces(void)
 	AssertInt(37, GetPlaceStorey(sPlace));
 	AssertInt(CITY_PLACE_INSIDE, GetPlaceStorey(MakeCityPlace(SInt32Vec2(0, 0), CITY_PLACE_INSIDE)));
 	AssertFalse(sPlace.Is(MakeCityPlace(SInt32Vec2(4607, 3001), 36)));
+
+	sPlace = MakeCellPlace(SInt32Vec2(575, 375), 3);
+	AssertInt(575 * PATTERN_SIZE + PATTERN_SIZE / 2, GetPlaceFine(sPlace).x);
+	AssertInt(375 * PATTERN_SIZE + PATTERN_SIZE / 2, GetPlaceFine(sPlace).y);
+	AssertInt(575, GetPlaceCell(sPlace).x);
+	AssertInt(375, GetPlaceCell(sPlace).y);
+	AssertInt(3, GetPlaceStorey(sPlace));
+	AssertInt(0, GetPlaceStorey(MakeCellPlace(SInt32Vec2(575, 375))));
+
+	AssertInt(0, GetCellsApart(SInt32Vec2(5, 9), SInt32Vec2(5, 9)));
+	AssertInt(7, GetCellsApart(SInt32Vec2(5, 9), SInt32Vec2(2, 13)));
+	AssertInt(7, GetCellsApart(SInt32Vec2(2, 13), SInt32Vec2(5, 9)));
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsAt(SInt32Vec2 sOne, SInt32Vec2 sOther) { return (sOne.x == sOther.x) && (sOne.y == sOther.y); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -92,6 +112,7 @@ static void TestIndoorWaysHomes(void)
 	int32						iBack;
 	int32						iWays;
 	int32						iWrong;
+	int32						iStreet;	//Places whose street isn't the one by their door.
 	int32						iLifts;
 	int32						iStairs;
 	int32						iUp;
@@ -105,6 +126,7 @@ static void TestIndoorWaysHomes(void)
 	iBack = 0;
 	iWays = 0;
 	iWrong = 0;
+	iStreet = 0;
 	iLifts = 0;
 	iStairs = 0;
 	for (uiRoom = 0; uiRoom < sCity.cMaker.mcRooms.NumRooms(); uiRoom++)
@@ -117,6 +139,8 @@ static void TestIndoorWaysHomes(void)
 		psDoor = sCity.cWays.GetDoor(sCity.cWays.GetRoomWay(uiRoom)->uiDoor);
 		AssertTrue(sCity.cPaths.IsWalkable(psDoor->sOutside.x, psDoor->sOutside.y));
 		sDoor = MakeCityPlace(psDoor->sInside, 0);
+		iStreet += IsAt(sCity.cWays.GetStreetCell(sRoom), psDoor->sOutside) ? 0 : 1;
+		iStreet += IsAt(sCity.cWays.GetStreetCell(MakeCellPlace(psDoor->sOutside)), psDoor->sOutside) ? 0 : 1;
 		if (!sCity.cWays.FindWay(&asWay, sDoor, sRoom))
 		{
 			iNone++;
@@ -138,6 +162,7 @@ static void TestIndoorWaysHomes(void)
 	AssertInt(0, iNone);
 	AssertInt(0, iBack);
 	AssertInt(0, iWrong);
+	AssertInt(0, iStreet);
 	AssertTrue(iLifts > 20);
 	AssertTrue(iStairs > 100);
 
