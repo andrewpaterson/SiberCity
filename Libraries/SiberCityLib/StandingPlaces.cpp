@@ -45,11 +45,8 @@ void CStandingPlaces::Init(void)
 	mpcTraffic = NULL;
 	mcWhos.Init();
 	mcFronts.Init();
-	masMine.Init();
-	mabMine.Init();
-	mauiSince.Init();
+	masStanders.Init();
 	muiTick = 0;
-	masBy.Init();
 }
 
 
@@ -60,10 +57,7 @@ void CStandingPlaces::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CStandingPlaces::Kill(void)
 {
-	masBy.Kill();
-	mauiSince.Kill();
-	mabMine.Kill();
-	masMine.Kill();
+	masStanders.Kill();
 	mcFronts.Kill();
 	mcWhos.Kill();
 }
@@ -76,22 +70,17 @@ void CStandingPlaces::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 void CStandingPlaces::Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths* pcPaths, CCityTraffic* pcTraffic, size uiPeople)
 {
-	SStandingBy	sBy;
-	SPlace		sNone;
-	uint32		uiSpot;
-	size		ui;
-	bool		bNone;
+	SStandingPlace	sNone;
+	uint32			uiSpot;
+	size			ui;
 
 	mpcWays = pcWays;
 	mpcPaths = pcPaths;
 	mpcTraffic = pcTraffic;
 	mcWhos.ReInit();
 	mcFronts.ReInit();
-	masMine.ReInit();
-	mabMine.ReInit();
-	mauiSince.ReInit();
+	masStanders.ReInit();
 	muiTick = 0;
-	masBy.ReInit();
 	for (uiSpot = 0; uiSpot < pcHomes->NumSpots(); uiSpot++)
 	{
 		if (pcHomes->GetSpot(uiSpot)->uiUse != SU_Floor)
@@ -99,19 +88,17 @@ void CStandingPlaces::Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths*
 			mcFronts.Put(&pcHomes->GetSpot(uiSpot)->sPlace, &uiSpot);
 		}
 	}
-	sNone.Init(0, 0);
-	bNone = false;
-	sBy.sPlace = sNone;
-	sBy.uiWall = CS_Max;
-	sBy.uiFar = 0;
-	sBy.uiFloor = 0;
-	sBy.bKnown = false;
+	sNone.sPlace.Init(0, 0);
+	sNone.bMine = false;
+	sNone.uiSince = 0;
+	sNone.sBy.sPlace = sNone.sPlace;
+	sNone.sBy.uiWall = CS_Max;
+	sNone.sBy.uiFar = 0;
+	sNone.sBy.uiFloor = 0;
+	sNone.sBy.bKnown = false;
 	for (ui = 0; ui < uiPeople; ui++)
 	{
-		masMine.Add(&sNone);
-		mabMine.Add(&bNone);
-		mauiSince.Add(&muiTick);
-		masBy.Add(&sBy);
+		masStanders.Add(&sNone);
 	}
 }
 
@@ -123,22 +110,22 @@ void CStandingPlaces::Make(CCityHomes* pcHomes, CIndoorWays* pcWays, CFootPaths*
 //////////////////////////////////////////////////////////////////////////
 bool CStandingPlaces::Take(uint16 uiWho, SPlace sPlace)
 {
-	uint16*	puiWho;
+	SStandingPlace*	psStander;
 
-	if (*mabMine.Get(uiWho) && masMine.Get(uiWho)->Is(sPlace))
+	psStander = masStanders.Get(uiWho);
+	if (psStander->bMine && psStander->sPlace.Is(sPlace))
 	{
 		return true;
 	}
 	Leave(uiWho);
-	puiWho = mcWhos.Get(&sPlace);
-	if (puiWho != NULL)
+	if (mcWhos.HasKey(&sPlace))
 	{
 		return false;
 	}
 	mcWhos.Put(&sPlace, &uiWho);
-	*masMine.Get(uiWho) = sPlace;
-	*mabMine.Get(uiWho) = true;
-	*mauiSince.Get(uiWho) = muiTick;
+	psStander->sPlace = sPlace;
+	psStander->bMine = true;
+	psStander->uiSince = muiTick;
 	return true;
 }
 
@@ -149,7 +136,7 @@ bool CStandingPlaces::Take(uint16 uiWho, SPlace sPlace)
 //
 //////////////////////////////////////////////////////////////////////////
 void CStandingPlaces::SetTick(uint32 uiTick) { muiTick = uiTick; }
-uint32 CStandingPlaces::GetStood(uint16 uiWho) { return *mabMine.Get(uiWho) ? muiTick - *mauiSince.Get(uiWho) : 0; }
+uint32 CStandingPlaces::GetStood(uint16 uiWho) { return masStanders.Get(uiWho)->bMine ? muiTick - masStanders.Get(uiWho)->uiSince : 0; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -159,10 +146,13 @@ uint32 CStandingPlaces::GetStood(uint16 uiWho) { return *mabMine.Get(uiWho) ? mu
 //////////////////////////////////////////////////////////////////////////
 void CStandingPlaces::Leave(uint16 uiWho)
 {
-	if (*mabMine.Get(uiWho))
+	SStandingPlace*	psStander;
+
+	psStander = masStanders.Get(uiWho);
+	if (psStander->bMine)
 	{
-		mcWhos.Remove(masMine.Get(uiWho));
-		*mabMine.Get(uiWho) = false;
+		mcWhos.Remove(&psStander->sPlace);
+		psStander->bMine = false;
 	}
 }
 
@@ -174,8 +164,8 @@ void CStandingPlaces::Leave(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CStandingPlaces::GetMine(uint16 uiWho, SPlace* psDest)
 {
-	*psDest = *masMine.Get(uiWho);
-	return *mabMine.Get(uiWho);
+	*psDest = masStanders.Get(uiWho)->sPlace;
+	return masStanders.Get(uiWho)->bMine;
 }
 
 
@@ -277,14 +267,18 @@ bool CStandingPlaces::IsOutOfTheWay(SPlace sPlace, uint16 uiRoom)
 	{
 		return false;
 	}
+	if (uiRoom == CITY_NONE)
+	{
+		return true;
+	}
 	sFine = GetPlaceFine(sPlace);
-	for (iSide = 0; (uiRoom != CITY_NONE) && (iSide < CS_Max); iSide++)
+	if ((sFine.x < STAND_FROM_ROOM) || (sFine.y < STAND_FROM_ROOM))
+	{
+		return false;
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
-		if ((sFine.x < STAND_FROM_ROOM) || (sFine.y < STAND_FROM_ROOM))
-		{
-			return false;
-		}
 		sBeside = MakeCityPlace(SInt32Vec2(sFine.x + sStep.x * STAND_FROM_ROOM, sFine.y + sStep.y * STAND_FROM_ROOM), GetPlaceStorey(sPlace));
 		uiBeside = mpcWays->GetRoomAt(sBeside);
 		if ((uiBeside != uiRoom) && mpcWays->CanStand(sBeside))
@@ -308,10 +302,14 @@ bool CStandingPlaces::IsByWall(SPlace sPlace)
 	int32		iSide;
 
 	sFine = GetPlaceFine(sPlace);
+	if ((sFine.x <= 0) || (sFine.y <= 0))
+	{
+		return false;
+	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		sStep = GetSideStep((ECitySide)iSide);
-		if ((sFine.x > 0) && (sFine.y > 0) && !CanStand(MakeCityPlace(SInt32Vec2(sFine.x + sStep.x, sFine.y + sStep.y), GetPlaceStorey(sPlace))))
+		if (!CanStand(MakeCityPlace(SInt32Vec2(sFine.x + sStep.x, sFine.y + sStep.y), GetPlaceStorey(sPlace))))
 		{
 			return true;
 		}
@@ -415,7 +413,7 @@ SStandingBy* CStandingPlaces::GetBy(uint16 uiWho, SPlace sPlace)
 	SInt32Vec2		sFine;
 	uint8			uiSide;
 
-	psBy = masBy.Get(uiWho);
+	psBy = &masStanders.Get(uiWho)->sBy;
 	if (psBy->bKnown && psBy->sPlace.Is(sPlace))
 	{
 		return psBy;

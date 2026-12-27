@@ -41,6 +41,16 @@ struct SStandingBy
 };
 
 
+//Where one of the people stands.
+struct SStandingPlace
+{
+	SPlace		sPlace;
+	bool		bMine;		//Whether it's theirs.  If not they've none.
+	uint32		uiSince;	//The tick that they took it.
+	SStandingBy	sBy;		//It isn't worked out again until they stand elsewhere.
+};
+
+
 //Who stands where, so that each has a place of their own: two fine cells from anybody else's, clear of doorways and of the floor
 //in front of whatever's used.  A place is somebody's from when they've come to it, or mean to, until they go somewhere else.
 class CStandingPlaces
@@ -51,11 +61,8 @@ protected:
 	CCityTraffic*						mpcTraffic;		//NULL if there's none.
 	CHashMapTemplate<SPlace, uint16>	mcWhos;			//By place.
 	CHashMapTemplate<SPlace, uint32>	mcFronts;		//A spot that somebody stands at to use it, by place.
-	CArrayTemplate<SPlace>				masMine;		//By person,
-	CArrayTemplate<bool>				mabMine;		//and whether they've one.
-	CArrayTemplate<uint32>				mauiSince;		//The same: the tick that they took it.
+	CArrayTemplate<SStandingPlace>		masStanders;	//By person.
 	uint32								muiTick;		//Now.
-	CArrayTemplate<SStandingBy>			masBy;			//The same: it isn't worked out again until they stand elsewhere.
 
 public:
 	void		Init(void);
