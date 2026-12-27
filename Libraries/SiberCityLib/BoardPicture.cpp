@@ -41,7 +41,7 @@ void WriteBoardPalette(CChars* pszDest)
 	for (i = 0; i < BOARD_COLOURS; i++)
 	{
 		sColour = GetBoardColour((uint8)i);
-		pszDest->Append((int32)(sColour & 0xff))->Append(" ")->Append((int32)((sColour >> 8) & 0xff))->Append(" ")->Append((int32)((sColour >> 16) & 0xff));
+		pszDest->Append((int32)Get8BitRedColour(sColour))->Append(" ")->Append((int32)Get8BitGreenColour(sColour))->Append(" ")->Append((int32)Get8BitBlueColour(sColour));
 		pszDest->Append("\tColour ")->Append(i)->Append("\n");
 	}
 }

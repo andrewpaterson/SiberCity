@@ -219,7 +219,7 @@ ARGB32 GetGuideColour(uint16 uiKind, int32 iPercent)
 	const SFineKind*	psKind;
 
 	psKind = GetFineKind(uiKind);
-	return Set32BitColour((uint32)(psKind->uiRed * iPercent / 100), (uint32)(psKind->uiGreen * iPercent / 100), (uint32)(psKind->uiBlue * iPercent / 100), (uint32)255);
+	return ScaleColour(Set32BitColour(psKind->uiRed, psKind->uiGreen, psKind->uiBlue), iPercent, 100);
 }
 
 
@@ -339,10 +339,7 @@ void FindGuideWalls(SGuideWalls* psDest, const SFinePattern* psPattern, CFacades
 //////////////////////////////////////////////////////////////////////////
 ARGB32 GetShadedColour(ARGB32 sColour, uint16 uiKind, int32 iFace)
 {
-	int32	iPercent;
-
-	iPercent = GetBrightness(uiKind, iFace) * 100 / GetBrightness(uiKind, 2);
-	return Set32BitColour((uint32)((sColour & 0xff) * iPercent / 100), (uint32)(((sColour >> 8) & 0xff) * iPercent / 100), (uint32)(((sColour >> 16) & 0xff) * iPercent / 100), (uint32)255);
+	return ScaleColour(sColour, GetBrightness(uiKind, iFace) * 100 / GetBrightness(uiKind, 2), 100);
 }
 
 

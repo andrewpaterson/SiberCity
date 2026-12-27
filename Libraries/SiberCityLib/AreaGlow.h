@@ -69,7 +69,7 @@ public:
 	void			Add(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, int32 iGround);
 	void			Make(CAreaDepths* pcDepths);
 	void			Draw(Ptr<CImage> pImage);
-	void			Light(int32 x, int32 y, uint8* puiColour);
+	void			Light(int32 x, int32 y, ARGB32* psColour);
 
 	size			NumLights(void) const;
 

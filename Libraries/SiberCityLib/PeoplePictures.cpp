@@ -22,10 +22,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define OUTLINE_MOST		600				//Pixels of one.
-#define SMOKE_PAPER		0xffd8e0e0	//Red's the lowest byte.
-#define SMOKE_GLOW		0xff2060e0
-#define SMOKE_BRIGHT	0xff60b0ff
-#define SMOKE_GREY		0x00c8c0b8
+#define SMOKE_PAPER		GetColour(0xe0e0d8)
+#define SMOKE_GLOW		GetColour(0xe06020)
+#define SMOKE_BRIGHT	GetColour(0xffb060)
+#define SMOKE_GREY		GetColour(0xb8c0c8)
 #define SMOKE_THICK		150			//Of 255, just over the cigarette.
 #define SMOKE_WISP		9			//Pixels high.
 #define SMOKE_FLICKER	8			//Ticks.
@@ -275,7 +275,7 @@ void CPeoplePictures::DrawPaintedPart(SPersonPicture* psDest, const SPersonWear*
 			iDepth = MOVER_DEPTH_MIDDLE + (psPixel->uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
 			if ((psPixel->sColour != COLOUR_CLEAR) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (iY >= 0) && (iY < PERSON_PICTURE_HEIGHT) && (iDepth >= psDest->cDepths.Get(iX, iY)))
 			{
-				sColour = (psPixel->uiTag == PT_Max) ? psPixel->sColour : ShadeColour(GetWearColour(psWear, PS_Head, (EPersonTag)psPixel->uiTag), psPixel->uiPercent, 100);
+				sColour = (psPixel->uiTag == PT_Max) ? psPixel->sColour : ScaleColour(GetColour(GetWearColour(psWear, PS_Head, (EPersonTag)psPixel->uiTag)), psPixel->uiPercent, 100);
 				psDest->cColours.Set(iX, iY, sColour);
 				psDest->cDepths.Set(iX, iY, (uint16)iDepth);
 			}
@@ -351,7 +351,7 @@ void CPeoplePictures::DrawPart(SPersonPicture* psDest, const SPersonWear* psWear
 {
 	SPersonPart*	psPart;
 	SPartPixel*		psPixel;
-	uint32			auiColours[PT_Max];
+	ARGB32			asColours[PT_Max];
 	int32			iDepth;
 	int32			iLeft;
 	int32			iTop;
@@ -362,7 +362,7 @@ void CPeoplePictures::DrawPart(SPersonPicture* psDest, const SPersonWear* psWear
 
 	for (i = 0; i < PT_Max; i++)
 	{
-		auiColours[i] = GetWearColour(psWear, eSlot, (EPersonTag)i);
+		asColours[i] = GetColour(GetWearColour(psWear, eSlot, (EPersonTag)i));
 	}
 	psPart = mcParts.Get(eSlot, psWear->auiStyles[eSlot], psWear->uiBuild, uiFace, uiFrame);
 	if ((psPart->uiWidth == 0) || (psPart->uiHeight == 0))
@@ -380,7 +380,7 @@ void CPeoplePictures::DrawPart(SPersonPicture* psDest, const SPersonWear* psWear
 			iDepth = MOVER_DEPTH_MIDDLE + (psPixel->uiNear - PERSON_NEAR_MIDDLE + sJoint.iNear) * DEPTH_UNITS / PERSON_NEAR_UNITS;
 			if ((psPixel->uiTag != PT_Max) && (iX >= 0) && (iX < PERSON_PICTURE_WIDTH) && (y >= 0) && (y < PERSON_PICTURE_HEIGHT) && (iDepth >= psDest->cDepths.Get(iX, y)))
 			{
-				psDest->cColours.Set(iX, y, ShadeColour(auiColours[psPixel->uiTag], psPixel->uiPercent, 100));
+				psDest->cColours.Set(iX, y, ScaleColour(asColours[psPixel->uiTag], psPixel->uiPercent, 100));
 				psDest->cDepths.Set(iX, y, (uint16)iDepth);
 			}
 			psPixel++;
@@ -438,26 +438,10 @@ void CPeoplePictures::DrawOutline(SPersonPicture* psDest)
 void CPeoplePictures::PutOver(SPersonPicture* psDest, int32 x, int32 y, ARGB32 sColour)
 {
 	ARGB32	sUnder;
-	ARGB32	sMixed;
-	uint32	uiThick;
-	int32	i;
 
-	if ((x >= 0) && (x < PERSON_PICTURE_WIDTH) && (y >= 0) && (y < PERSON_PICTURE_HEIGHT))
-	{
-		sUnder = psDest->cColours.Get(x, y);
-		uiThick = sColour >> 24;
-		if ((sUnder != COLOUR_CLEAR) && (uiThick != 255))
-		{
-			sMixed = 0xff000000;
-			for (i = 0; i < 24; i += 8)
-			{
-				sMixed |= ((((sColour >> i) & 0xff) * uiThick + ((sUnder >> i) & 0xff) * (255 - uiThick)) / 255) << i;
-			}
-			sColour = sMixed;
-		}
-		psDest->cColours.Set(x, y, sColour);
-		psDest->cDepths.Set(x, y, (uint16)Greater((int32)psDest->cDepths.Get(x, y), MOVER_DEPTH_MIDDLE));
-	}
+	sUnder = psDest->cColours.Get(x, y);
+	psDest->cColours.Set(x, y, (sUnder != COLOUR_CLEAR) ? MixColour(sColour, sUnder) : sColour);
+	psDest->cDepths.Set(x, y, (uint16)Greater((int32)psDest->cDepths.Get(x, y), MOVER_DEPTH_MIDDLE));
 }
 
 
@@ -500,7 +484,7 @@ void CPeoplePictures::DrawSmoke(SPersonPicture* psDest, uint8 uiSmoke, uint8 uiF
 		if ((uiTick / SMOKE_RISE + SMOKE_WISP - (uint32)iUp) % 4 != 0)
 		{
 			uiThick = (uint32)(SMOKE_THICK * (SMOKE_WISP - iUp) / SMOKE_WISP);
-			PutOver(psDest, x, sEnd.y - 2 - iUp, SMOKE_GREY | (uiThick << 24));
+			PutOver(psDest, x, sEnd.y - 2 - iUp, (SMOKE_GREY & ~COLOUR_OPAQUE) | Set8BitAlphaColour(uiThick));
 		}
 	}
 }
@@ -513,7 +497,6 @@ void CPeoplePictures::DrawSmoke(SPersonPicture* psDest, uint8 uiSmoke, uint8 uiF
 //////////////////////////////////////////////////////////////////////////
 void CPeoplePictures::DrawHeldHand(SPersonPicture* psDest, const SPersonWear* psWear, SInt32Vec2 sFrom)
 {
-	uint32	uiSkin;
 	ARGB32	sColour;
 	int32	iSide;
 	int32	iSteps;
@@ -521,8 +504,7 @@ void CPeoplePictures::DrawHeldHand(SPersonPicture* psDest, const SPersonWear* ps
 	int32	x;
 	int32	y;
 
-	uiSkin = GetWearColour(psWear, PS_Top, PT_Skin);
-	sColour = 0xff000000 | ((uiSkin & 0xff) << 16) | (uiSkin & 0xff00) | ((uiSkin >> 16) & 0xff);
+	sColour = GetColour(GetWearColour(psWear, PS_Top, PT_Skin));
 	iSide = (sFrom.x >= 0) ? 1 : -1;
 	iSteps = Greater(abs(sFrom.x) - HELD_SHOULDER, HELD_LEAST);
 	for (i = 0; i <= iSteps; i++)

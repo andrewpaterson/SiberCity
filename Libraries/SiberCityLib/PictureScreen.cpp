@@ -287,7 +287,7 @@ bool CPictureScreen::CutOut(CColourPicture* pcDest, CColourPicture* pcPainted, s
 			puiOwner = GetOwner(iScreenX, iScreenY);
 			if ((puiOwner != NULL) && (*puiOwner == uiCell))
 			{
-				pcDest->Set(x, y, pcPainted->Get(iScreenX, iScreenY) | COLOUR_BLACK);
+				pcDest->Set(x, y, pcPainted->Get(iScreenX, iScreenY) | COLOUR_OPAQUE);
 			}
 		}
 	}

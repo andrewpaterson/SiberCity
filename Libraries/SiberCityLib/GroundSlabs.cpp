@@ -146,7 +146,7 @@ bool CGroundSlabs::Load(const char* szDirectory, const char* szName)
 		psPart = masParts.Add();
 		for (i = 0; i < GROUND_WIDTH * GROUND_HEIGHT; i++)
 		{
-			psPart->asPixels[i] = cPainted.Get(bMirrored ? (SLAB_WIDTH - 1 - iLeft - i % GROUND_WIDTH) : (iLeft + i % GROUND_WIDTH), iTop + i / GROUND_WIDTH) | COLOUR_BLACK;
+			psPart->asPixels[i] = cPainted.Get(bMirrored ? (SLAB_WIDTH - 1 - iLeft - i % GROUND_WIDTH) : (iLeft + i % GROUND_WIDTH), iTop + i / GROUND_WIDTH) | COLOUR_OPAQUE;
 		}
 	}
 	cPainted.Kill();

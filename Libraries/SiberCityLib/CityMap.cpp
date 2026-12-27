@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "StandardLib/Objects.h"
 #include "CityMap.h"
+#include "ColourPicture.h"
 #include "TableRows.h"
 #include "LinePlanner.h"
 
@@ -152,16 +153,9 @@ static_assert(NUM_ROWS(gasUseColours) == LU_Max, "A row for each use.");
 //
 //
 //////////////////////////////////////////////////////////////////////////
-ARGB32 ScaleMapColour(const SMapColour* psColour, int32 iPercent)
+static ARGB32 ScaleMapColour(const SMapColour* psColour, int32 iPercent)
 {
-	int32	iRed;
-	int32	iGreen;
-	int32	iBlue;
-
-	iRed = Lesser(psColour->uiRed * iPercent / 100, 255);
-	iGreen = Lesser(psColour->uiGreen * iPercent / 100, 255);
-	iBlue = Lesser(psColour->uiBlue * iPercent / 100, 255);
-	return Set32BitColour((uint32)iRed, (uint32)iGreen, (uint32)iBlue, (uint32)255);
+	return ScaleColour(Set32BitColour(psColour->uiRed, psColour->uiGreen, psColour->uiBlue), iPercent, 100);
 }
 
 

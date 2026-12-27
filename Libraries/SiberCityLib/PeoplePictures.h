@@ -38,7 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define PEOPLE_PICTURES_MOST	2048	//At once.
 
-#define PERSON_OUTLINE_COLOUR	0xff0c0908	//Nearly black, and nothing else of anyone's is just this.
+#define PERSON_OUTLINE_COLOUR	GetColour(0x08090c)	//Nearly black, and nothing else of anyone's is just this.
 
 
 //Someone put together, and how near each of their pixels is, from their feet's MOVER_DEPTH_MIDDLE and in DEPTH_UNITS.

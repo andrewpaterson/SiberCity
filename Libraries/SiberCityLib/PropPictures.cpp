@@ -61,7 +61,7 @@ static void DrawCup(CColourPicture* pcDest, int32 iLeft, int32 iTop)
 		for (x = 0; x < CUP_WIDTH; x++)
 		{
 			uiGrey = (y == 0) ? 90 : ((x < CUP_WIDTH - 1) ? 190 : 120);
-			pcDest->Set(iLeft + x, iTop + y, Set32BitColour(uiGrey, uiGrey, uiGrey, (uint32)255));
+			pcDest->Set(iLeft + x, iTop + y, Set32BitColour(uiGrey, uiGrey, uiGrey));
 		}
 	}
 }

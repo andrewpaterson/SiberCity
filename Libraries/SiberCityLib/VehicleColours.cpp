@@ -126,11 +126,11 @@ void ColourVehicle(CColourPicture* pcPicture, uint8 uiKind, uint8 uiColour)
 			}
 			if ((sHue.iHue >= psBody->iHueFrom) && (sHue.iHue <= psBody->iHueTo) && (sHue.iStrength >= psBody->iStrengthFrom) && (sHue.iStrength <= psBody->iStrengthTo) && (sHue.iBrightness <= psBody->iBrightnessTo))
 			{
-				pcPicture->Set(x, y, ShadeColour(psColour->uiBody, sHue.iBrightness, psBody->iGiven));
+				pcPicture->Set(x, y, ScaleColour(GetColour(psColour->uiBody), sHue.iBrightness, psBody->iGiven));
 			}
 			else if (psColour->bAmber && (sHue.iHue >= 170) && (sHue.iHue <= 195) && (sHue.iStrength >= 30) && (sHue.iBrightness > 135))
 			{
-				pcPicture->Set(x, y, ShadeColour(0xe0aa62, sHue.iBrightness, 212));
+				pcPicture->Set(x, y, ScaleColour(GetColour(0xe0aa62), sHue.iBrightness, 212));
 			}
 		}
 	}
@@ -180,8 +180,8 @@ void SetBeacons(CColourPicture* pcPicture, uint8 uiColour)
 	{
 		return;
 	}
-	sRed = Set32BitColour((uint32)224, (uint32)74, (uint32)60, (uint32)255);
-	sBlue = Set32BitColour((uint32)90, (uint32)176, (uint32)232, (uint32)255);
+	sRed = GetColour(0xe04a3c);
+	sBlue = GetColour(0x5ab0e8);
 	for (y = 0; y < pcPicture->GetHeight(); y++)
 	{
 		for (x = 0; x < pcPicture->GetWidth(); x++)
@@ -189,11 +189,11 @@ void SetBeacons(CColourPicture* pcPicture, uint8 uiColour)
 			sPixel = pcPicture->Get(x, y);
 			if (sPixel == sRed)
 			{
-				pcPicture->Set(x, y, (uiColour == BEACON_RED) ? Set32BitColour((uint32)255, (uint32)96, (uint32)74, (uint32)255) : Set32BitColour((uint32)84, (uint32)32, (uint32)34, (uint32)255));
+				pcPicture->Set(x, y, (uiColour == BEACON_RED) ? GetColour(0xff604a) : GetColour(0x542022));
 			}
 			else if (sPixel == sBlue)
 			{
-				pcPicture->Set(x, y, (uiColour == BEACON_BLUE) ? Set32BitColour((uint32)132, (uint32)214, (uint32)255, (uint32)255) : Set32BitColour((uint32)30, (uint32)56, (uint32)84, (uint32)255));
+				pcPicture->Set(x, y, (uiColour == BEACON_BLUE) ? GetColour(0x84d6ff) : GetColour(0x1e3854));
 			}
 		}
 	}
@@ -238,9 +238,9 @@ void DrawTaxiSign(CColourPicture* pcPicture, SInt32Vec2 sFoot, float fForwardX, 
 				{
 					continue;
 				}
-				sColour = ((iAlong == 4) && (abs(iAcross) < TAXI_SIGN_STEPS - 1)) ? Set32BitColour((uint32)246, (uint32)204, (uint32)112, (uint32)255) : Set32BitColour((uint32)176, (uint32)130, (uint32)62, (uint32)255);
-				sColour = (iUp <= 1) ? Set32BitColour((uint32)30, (uint32)26, (uint32)22, (uint32)255) : sColour;
-				sColour = (iUp == TAXI_SIGN_HIGH) ? Set32BitColour((uint32)255, (uint32)236, (uint32)178, (uint32)255) : sColour;
+				sColour = ((iAlong == 4) && (abs(iAcross) < TAXI_SIGN_STEPS - 1)) ? GetColour(0xf6cc70) : GetColour(0xb0823e);
+				sColour = (iUp <= 1) ? GetColour(0x1e1a16) : sColour;
+				sColour = (iUp == TAXI_SIGN_HIGH) ? GetColour(0xffecb2) : sColour;
 				pcPicture->Set(iX, iY, sColour);
 			}
 		}

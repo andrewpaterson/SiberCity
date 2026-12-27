@@ -83,7 +83,7 @@ void CColourPicture::SetFromImage(Ptr<CImage> pImage)
 			if ((pcOpacity == NULL) || (*(uint8*)pcOpacity->Get(x, y) >= 128))
 			{
 				puiColour = (uint8*)pcColour->Get(x, y);
-				Set(x, y, Set32BitColour((uint32)puiColour[0], (uint32)puiColour[iGreen], (uint32)puiColour[iBlue], (uint32)255));
+				Set(x, y, Set32BitColour(puiColour[0], puiColour[iGreen], puiColour[iBlue]));
 			}
 		}
 	}
@@ -207,8 +207,8 @@ SColourHue GetColourHue(ARGB32 sColour)
 	iBlue = Get8BitBlueColour(sColour);
 	sHue.iHue = 0;
 	sHue.iStrength = 0;
-	sHue.iBrightness = Greater(iRed, Greater(iGreen, iBlue));
-	iRange = sHue.iBrightness - Lesser(iRed, Lesser(iGreen, iBlue));
+	sHue.iBrightness = GetBrightest(sColour);
+	iRange = GetSpread(sColour);
 	if (iRange == 0)
 	{
 		return sHue;
@@ -232,18 +232,82 @@ SColourHue GetColourHue(ARGB32 sColour)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// uiRGB made darker or lighter by as much as iBrightness is than iOf.
+// An opaque colour from one that's written with red highest, as 0xff0000.
 //
 //////////////////////////////////////////////////////////////////////////
-ARGB32 ShadeColour(uint32 uiRGB, int32 iBrightness, int32 iOf)
+ARGB32 GetColour(uint32 uiRGB)
+{
+	return COLOUR_OPAQUE | ((uiRGB & 0xff) << RGBA32_BLUE_SHIFT) | (uiRGB & 0xff00) | ((uiRGB >> 16) & 0xff);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of its red, green and blue, how much there is of the most.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetBrightest(ARGB32 sColour)
+{
+	return Greater((int32)Get8BitRedColour(sColour), Greater((int32)Get8BitGreenColour(sColour), (int32)Get8BitBlueColour(sColour)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much more there is of the most of them than of the least: 0 for a grey.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetSpread(ARGB32 sColour)
+{
+	return GetBrightest(sColour) - Lesser((int32)Get8BitRedColour(sColour), Lesser((int32)Get8BitGreenColour(sColour), (int32)Get8BitBlueColour(sColour)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a pixel is of something that gives light, by being so bright and
+// so far from grey.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsLitColour(ARGB32 sColour, int32 iBright, int32 iColoured)
+{
+	return (sColour != COLOUR_CLEAR) && (GetBrightest(sColour) >= iBright) && (GetSpread(sColour) >= iColoured);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Made darker or lighter by as much as iBrightness is than iOf, and opaque.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 ScaleColour(ARGB32 sColour, int32 iBrightness, int32 iOf)
 {
 	int32	iRed;
 	int32	iGreen;
 	int32	iBlue;
 
-	iRed = Lesser((int32)((uiRGB >> 16) & 0xff) * iBrightness / iOf, 255);
-	iGreen = Lesser((int32)((uiRGB >> 8) & 0xff) * iBrightness / iOf, 255);
-	iBlue = Lesser((int32)(uiRGB & 0xff) * iBrightness / iOf, 255);
-	return Set32BitColour((uint32)iRed, (uint32)iGreen, (uint32)iBlue, (uint32)255);
+	iRed = Lesser(Get8BitRedColour(sColour) * iBrightness / iOf, 255);
+	iGreen = Lesser(Get8BitGreenColour(sColour) * iBrightness / iOf, 255);
+	iBlue = Lesser(Get8BitBlueColour(sColour) * iBrightness / iOf, 255);
+	return Set32BitColour((uint32)iRed, (uint32)iGreen, (uint32)iBlue);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's seen where one that can be partly seen through is over another,
+// which can't.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 MixColour(ARGB32 sOver, ARGB32 sUnder)
+{
+	uint32	uiThick;
+	uint32	uiThin;
+
+	uiThick = Get8BitAlphaColour(sOver);
+	uiThin = 255 - uiThick;
+	return Set32BitColour((Get8BitRedColour(sOver) * uiThick + Get8BitRedColour(sUnder) * uiThin) / 255,
+		(Get8BitGreenColour(sOver) * uiThick + Get8BitGreenColour(sUnder) * uiThin) / 255,
+		(Get8BitBlueColour(sOver) * uiThick + Get8BitBlueColour(sUnder) * uiThin) / 255);
 }
 

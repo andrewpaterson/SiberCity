@@ -50,7 +50,7 @@ struct SPaletteWanted
 //////////////////////////////////////////////////////////////////////////
 ARGB32 GetBoardColour(uint8 uiColour)
 {
-	return Set32BitColour((uint32)gauiBoardRedGreen[uiColour & 7], (uint32)gauiBoardRedGreen[(uiColour >> 3) & 7], (uint32)gauiBoardBlue[uiColour >> 6], (uint32)255);
+	return Set32BitColour(gauiBoardRedGreen[uiColour & 7], gauiBoardRedGreen[(uiColour >> 3) & 7], gauiBoardBlue[uiColour >> 6]);
 }
 
 
@@ -112,9 +112,9 @@ void CPaletteChooser::Add(CColourPicture* pcPicture)
 			sColour = pcPicture->Get(x, y);
 			if (sColour != COLOUR_CLEAR)
 			{
-				uiRed = (sColour & 0xff) >> (8 - COUNTED_BITS);
-				uiGreen = ((sColour >> 8) & 0xff) >> (8 - COUNTED_BITS);
-				uiBlue = ((sColour >> 16) & 0xff) >> (8 - COUNTED_BITS);
+				uiRed = Get8BitRedColour(sColour) >> (8 - COUNTED_BITS);
+				uiGreen = Get8BitGreenColour(sColour) >> (8 - COUNTED_BITS);
+				uiBlue = Get8BitBlueColour(sColour) >> (8 - COUNTED_BITS);
 				psCounted = masColours.Get((size)((uiRed << (COUNTED_BITS * 2)) | (uiGreen << COUNTED_BITS) | uiBlue));
 				if (psCounted->iPixels == 0)
 				{

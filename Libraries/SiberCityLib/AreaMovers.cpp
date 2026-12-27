@@ -29,8 +29,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define MOVER_DEPTH		(2 * DEPTH_UNITS)	//How much nearer than each pixel of someone or of a vehicle something is before it's in front of it.
 #define FLAT_DEPTH		(2 * DEPTH_UNITS)	//The same for what's all as near as the place that it's drawn at: a plume, a dish.
-#define MARKED_COLOUR	0xff90d8f0			//Pale yellow, as the street's lamps are: red is the lowest byte.
-#define FOLLOWED_COLOUR	0xffe8d860			//Cyan.
+#define MARKED_COLOUR	GetColour(0xf0d890)	//Pale yellow, as the street's lamps are.
+#define FOLLOWED_COLOUR	GetColour(0x60d8e8)	//Cyan.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
 
@@ -145,7 +145,7 @@ void CAreaMovers::Erase(Ptr<CImage> pImage)
 		for (ui = masCovered.NumElements(); ui > 0; ui--)
 		{
 			psPixel = masCovered.Get(ui - 1);
-			pcColour->Set(psPixel->uiX, psPixel->uiY, psPixel->auiColour);
+			pcColour->Set(psPixel->uiX, psPixel->uiY, &psPixel->sColour);
 		}
 		pcColour->Kill();
 		masCovered.ReInit();
@@ -556,9 +556,6 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint
 	SPersonShown	sPerson;
 	SPersonWear		sWear;
 	ARGB32			sPixel;
-	uint8			auiColour[4];
-	uint32			uiThick;
-	int32			i;
 	int32			x;
 	int32			y;
 
@@ -577,18 +574,12 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint
 		psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, CS_East) : mcPeople.Draw(&sWear, sPerson.ePose, CS_East, sPerson.uiWalked / PERSON_FRAME_UNITS, sPerson.eCarried);
 	}
 	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
-	auiColour[3] = 0;
 	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
 	{
 		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
 		{
-			sPixel = (psPicture != NULL) ? psPicture->cColours.Get(x, y) : COLOUR_CLEAR;
-			uiThick = sPixel >> 24;
-			for (i = 0; i < 3; i++)
-			{
-				auiColour[i] = (uint8)(((sPixel >> (8 * i)) & 0xff) * uiThick / 255);
-			}
-			pcColour->Set(x, y, auiColour);
+			sPixel = MixColour((psPicture != NULL) ? psPicture->cColours.Get(x, y) : COLOUR_CLEAR, COLOUR_BLACK);
+			pcColour->Set(x, y, &sPixel);
 		}
 	}
 	pcColour->Kill();
@@ -608,11 +599,9 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	SAreaMover*		psMover;
 	SCoveredPixel	sCovered;
 	ARGB32			sPixel;
-	uint8			auiColour[4];
 	size			ui;
-	uint32			uiThick;
 	bool			bMark;
-	int32			i;
+	bool			bLit;
 	int32			iX;
 	int32			iY;
 	int32			x;
@@ -625,8 +614,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());
 	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
-	sCovered.auiColour[3] = 0;
-	auiColour[3] = 0;
+	sCovered.sColour = COLOUR_BLACK;
 	for (ui = 0; ui < masSeen.NumElements(); ui++)
 	{
 		psMover = masSeen.Get(ui);
@@ -647,18 +635,15 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 				{
 					sCovered.uiX = (uint16)iX;
 					sCovered.uiY = (uint16)iY;
-					pcColour->Get(iX, iY, sCovered.auiColour);
+					pcColour->Get(iX, iY, &sCovered.sColour);
 					masCovered.Add(&sCovered);
-					uiThick = sPixel >> 24;
-					for (i = 0; i < 3; i++)
+					bLit = !bMark && (Get8BitAlphaColour(sPixel) == 255);
+					sPixel = MixColour(sPixel, sCovered.sColour);
+					if (bLit)
 					{
-						auiColour[i] = (uint8)((((sPixel >> (8 * i)) & 0xff) * uiThick + sCovered.auiColour[i] * (255 - uiThick)) / 255);
+						pArea->GetGlow()->Light(iX, iY, &sPixel);
 					}
-					if (!bMark && (uiThick == 255))
-					{
-						pArea->GetGlow()->Light(iX, iY, auiColour);
-					}
-					pcColour->Set(iX, iY, auiColour);
+					pcColour->Set(iX, iY, &sPixel);
 				}
 			}
 		}

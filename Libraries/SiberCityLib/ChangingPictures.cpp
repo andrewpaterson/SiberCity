@@ -40,45 +40,12 @@ static_assert(PROP_LEVELS * LEVEL_HEIGHT + CELL_HALF_HEIGHT * 2 <= UINT8_MAX, "S
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-static int32 GetRed(ARGB32 sColour) { return (int32)(sColour & 0xff); }
-static int32 GetGreen(ARGB32 sColour) { return (int32)((sColour >> 8) & 0xff); }
-static int32 GetBlue(ARGB32 sColour) { return (int32)((sColour >> 16) & 0xff); }
-static int32 GetMost(ARGB32 sColour) { return Greater(GetRed(sColour), Greater(GetGreen(sColour), GetBlue(sColour))); }
-static int32 GetLeast(ARGB32 sColour) { return Lesser(GetRed(sColour), Lesser(GetGreen(sColour), GetBlue(sColour))); }
-static ARGB32 MakeColour(int32 iRed, int32 iGreen, int32 iBlue) { return Set32BitColour((uint32)iRed, (uint32)iGreen, (uint32)iBlue, (uint32)255); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static ARGB32 DimColour(ARGB32 sColour, int32 iPercent)
-{
-	return MakeColour(GetRed(sColour) * iPercent / 100, GetGreen(sColour) * iPercent / 100, GetBlue(sColour) * iPercent / 100);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether a pixel is of a lamp or a screen, of any colour.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsGlowing(ARGB32 sColour)
-{
-	return (sColour != COLOUR_CLEAR) && (GetMost(sColour) >= GLOW_BRIGHT) && (GetMost(sColour) - GetLeast(sColour) >= GLOW_LEAST);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The orange of a lit window.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsWindowLight(ARGB32 sColour)
 {
-	return (sColour != COLOUR_CLEAR) && (GetRed(sColour) >= 120) && (GetRed(sColour) - GetBlue(sColour) >= 65) && (GetRed(sColour) - GetGreen(sColour) >= 25);
+	return (sColour != COLOUR_CLEAR) && (Get8BitRedColour(sColour) >= 120) && (Get8BitRedColour(sColour) - Get8BitBlueColour(sColour) >= 65) && (Get8BitRedColour(sColour) - Get8BitGreenColour(sColour) >= 25);
 }
 
 
@@ -89,7 +56,7 @@ static bool IsWindowLight(ARGB32 sColour)
 //////////////////////////////////////////////////////////////////////////
 static bool IsShopLight(ARGB32 sColour)
 {
-	return (sColour != COLOUR_CLEAR) && (GetGreen(sColour) >= 110) && (GetGreen(sColour) - GetRed(sColour) >= 35) && (GetBlue(sColour) - GetRed(sColour) >= 25);
+	return (sColour != COLOUR_CLEAR) && (Get8BitGreenColour(sColour) >= 110) && (Get8BitGreenColour(sColour) - Get8BitRedColour(sColour) >= 35) && (Get8BitBlueColour(sColour) - Get8BitRedColour(sColour) >= 25);
 }
 
 
@@ -103,8 +70,8 @@ static ARGB32 GetDarkGlass(ARGB32 sColour)
 {
 	int32	iBright;
 
-	iBright = (GetRed(sColour) * 3 + GetGreen(sColour) * 6 + GetBlue(sColour)) / 10;
-	return MakeColour(9 + iBright * 10 / 255, 18 + iBright * 20 / 255, 25 + iBright * 22 / 255);
+	iBright = (Get8BitRedColour(sColour) * 3 + Get8BitGreenColour(sColour) * 6 + Get8BitBlueColour(sColour)) / 10;
+	return Set32BitColour((uint32)(9 + iBright * 10 / 255), (uint32)(18 + iBright * 20 / 255), (uint32)(25 + iBright * 22 / 255));
 }
 
 
@@ -258,7 +225,7 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 				}
 				else if ((psPicture->eChange == PC_Shop) && IsShopLight(sColour))
 				{
-					acFrames[i].Set(x, y, DimColour(sColour, (i == 1) ? 82 : 45));
+					acFrames[i].Set(x, y, ScaleColour(sColour, (i == 1) ? 82 : 45, 100));
 				}
 			}
 		}
@@ -311,7 +278,7 @@ void CChangingPictures::MakeWindow(SChangingPicture* psPicture, size uiPicture, 
 				sColour = pcLit->Get(x, y);
 				if (IsShopLight(sColour))
 				{
-					acFrames[i].Set(x, y, DimColour(sColour, (i == 1) ? 82 : 45));
+					acFrames[i].Set(x, y, ScaleColour(sColour, (i == 1) ? 82 : 45, 100));
 				}
 			}
 		}
@@ -453,7 +420,7 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 	{
 		for (x = 0; x < pacFrames[0].GetWidth(); x++)
 		{
-			iLetters = Greater(iLetters, GetMost(pacFrames[0].Get(x, y)));
+			iLetters = Greater(iLetters, GetBrightest(pacFrames[0].Get(x, y)));
 		}
 	}
 	iLetters = iLetters * 7 / 10;
@@ -462,7 +429,7 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 	{
 		for (x = 0; x < pacFrames[0].GetWidth(); x++)
 		{
-			if (GetMost(pacFrames[0].Get(x, y)) > iLetters)
+			if (GetBrightest(pacFrames[0].Get(x, y)) > iLetters)
 			{
 				cLetters.GrowToContain(x, y);
 			}
@@ -482,14 +449,14 @@ void CChangingPictures::MakeNeon(CColourPicture* pacFrames)
 				{
 					continue;
 				}
-				if (GetMost(sColour) > iLetters)
+				if (GetBrightest(sColour) > iLetters)
 				{
 					iPart = (bUpright ? y - cLetters.GetTop() : x - cLetters.GetLeft()) * NEON_LETTERS / iLong;
-					pacFrames[i].Set(x, y, (iPart < i - 1) ? sColour : DimColour(sColour, 38));
+					pacFrames[i].Set(x, y, (iPart < i - 1) ? sColour : ScaleColour(sColour, 38, 100));
 				}
-				else if (GetMost(sColour) - GetLeast(sColour) > 25)
+				else if (GetSpread(sColour) > 25)
 				{
-					pacFrames[i].Set(x, y, DimColour(sColour, 60 + 10 * (i - 1)));
+					pacFrames[i].Set(x, y, ScaleColour(sColour, 60 + 10 * (i - 1), 100));
 				}
 			}
 		}
@@ -519,9 +486,9 @@ void CChangingPictures::MakeScreen(CColourPicture* pacFrames)
 			{
 				sColour = pacFrames[0].Get(x, y);
 				iRow = y + i;
-				if (IsGlowing(sColour) && (GetGreen(sColour) > GetRed(sColour) + GLOW_LEAST) && ((iRow & 1) == 0) && ((x + (iRow / 2 % 2) * 4) % 9 < 6))
+				if (IsLitColour(sColour, GLOW_BRIGHT, GLOW_LEAST) && (Get8BitGreenColour(sColour) > Get8BitRedColour(sColour) + GLOW_LEAST) && ((iRow & 1) == 0) && ((x + (iRow / 2 % 2) * 4) % 9 < 6))
 				{
-					pacFrames[i].Set(x, y, DimColour(sColour, 32));
+					pacFrames[i].Set(x, y, ScaleColour(sColour, 32, 100));
 				}
 			}
 		}
@@ -564,9 +531,9 @@ void CChangingPictures::MakeShow(CColourPicture* pacFrames, SPropPicture* psProp
 	{
 		for (x = 0; x < pacFrames[SCREEN_SHOWS].GetWidth(); x++)
 		{
-			if ((pacFrames[0].Get(x, y) != COLOUR_CLEAR) && (GetMost(pacFrames[0].Get(x, y)) > 95))
+			if ((pacFrames[0].Get(x, y) != COLOUR_CLEAR) && (GetBrightest(pacFrames[0].Get(x, y)) > 95))
 			{
-				pacFrames[SCREEN_SHOWS].Set(x, y, DimColour(pacFrames[0].Get(x, y), ((y / 5) & 1) ? 30 : 55));
+				pacFrames[SCREEN_SHOWS].Set(x, y, ScaleColour(pacFrames[0].Get(x, y), ((y / 5) & 1) ? 30 : 55, 100));
 			}
 		}
 	}
@@ -586,9 +553,9 @@ void CChangingPictures::MakeBeacon(CColourPicture* pacFrames)
 	{
 		for (x = 0; x < pacFrames[1].GetWidth(); x++)
 		{
-			if (IsGlowing(pacFrames[1].Get(x, y)))
+			if (IsLitColour(pacFrames[1].Get(x, y), GLOW_BRIGHT, GLOW_LEAST))
 			{
-				pacFrames[1].Set(x, y, DimColour(pacFrames[1].Get(x, y), 30));
+				pacFrames[1].Set(x, y, ScaleColour(pacFrames[1].Get(x, y), 30, 100));
 			}
 		}
 	}
@@ -626,7 +593,7 @@ void CChangingPictures::MakeTrafficLight(CColourPicture* pacFrames)
 	}
 	for (i = 0; i <= TL_Red; i++)
 	{
-		sLamp = (i == TL_Red) ? MakeColour(238, 70, 52) : ((i == TL_Amber) ? MakeColour(247, 178, 74) : MakeColour(104, 236, 172));
+		sLamp = (i == TL_Red) ? GetColour(0xee4634) : ((i == TL_Amber) ? GetColour(0xf7b24a) : GetColour(0x68ecac));
 		for (y = iFirst; y <= iLast; y++)
 		{
 			for (x = 0; x < pacFrames[0].GetWidth(); x++)
@@ -635,7 +602,7 @@ void CChangingPictures::MakeTrafficLight(CColourPicture* pacFrames)
 				{
 					bUpper = 2 * y <= iFirst + iLast;
 					bOn = (i == TL_Amber) || (bUpper == (i == TL_Red));
-					pacFrames[1 + i].Set(x, y, bOn ? sLamp : MakeColour(30, 32, 34));
+					pacFrames[1 + i].Set(x, y, bOn ? sLamp : GetColour(0x1e2022));
 				}
 			}
 		}

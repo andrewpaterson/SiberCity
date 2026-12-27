@@ -158,15 +158,15 @@ void CPlumePictures::DrawFlame(CColourPicture* pcDest, int32 iFrame)
 			}
 			if (fHeat > 0.45f)
 			{
-				pcDest->Set(x, y, Set32BitColour((uint32)252, (uint32)226, (uint32)142, (uint32)255));
+				pcDest->Set(x, y, GetColour(0xfce28e));
 			}
 			else if (fHeat > 0.2f)
 			{
-				pcDest->Set(x, y, Set32BitColour((uint32)243, (uint32)160, (uint32)66, (uint32)255));
+				pcDest->Set(x, y, GetColour(0xf3a042));
 			}
 			else if (fHeat > 0.0f)
 			{
-				pcDest->Set(x, y, Set32BitColour((uint32)196, (uint32)80, (uint32)44, (uint32)255));
+				pcDest->Set(x, y, GetColour(0xc4502c));
 			}
 		}
 	}

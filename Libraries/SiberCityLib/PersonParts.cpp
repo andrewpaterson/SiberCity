@@ -87,17 +87,15 @@ SPartPixel GetPartPixel(ARGB32 sColour, ARGB32 sNear)
 	sPixel.uiTag = PT_Max;
 	sPixel.uiPercent = 0;
 	sPixel.uiNear = 0;
-	if ((sColour >> 24) < 128)
+	if (Get8BitAlphaColour(sColour) < 128)
 	{
 		return sPixel;
 	}
 
-	iMost = 1;
-	for (i = 0; i < 3; i++)
-	{
-		aiColour[i] = (int32)((sColour >> (8 * i)) & 0xff);
-		iMost = Greater(iMost, aiColour[i]);
-	}
+	aiColour[0] = Get8BitRedColour(sColour);
+	aiColour[1] = Get8BitGreenColour(sColour);
+	aiColour[2] = Get8BitBlueColour(sColour);
+	iMost = Greater(1, GetBrightest(sColour));
 	for (uiTag = 0; uiTag < PT_Max; uiTag++)
 	{
 		bSame = true;
@@ -110,7 +108,7 @@ SPartPixel GetPartPixel(ARGB32 sColour, ARGB32 sNear)
 		{
 			sPixel.uiTag = uiTag;
 			sPixel.uiPercent = (uint8)(iMost * 100 / PERSON_FULL_COLOUR);
-			sPixel.uiNear = (uint8)(sNear & 0xff);
+			sPixel.uiNear = Get8BitRedColour(sNear);
 			return sPixel;
 		}
 	}

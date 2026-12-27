@@ -142,10 +142,9 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture)
 	CDepthPicture	cDepths;
 	CInt32Rect		cBox;		//Of what's lit.
 	ARGB32			sColour;
-	int32			aiColour[3];
 	int32			aiSum[3];
 	int32			iMost;
-	int32			iLeast;
+	int32			iGrey;
 	int32			iLit;
 	int32			i;
 	int32			x;
@@ -168,20 +167,14 @@ void CAreaGlow::LookAt(SSignLight* psSign, size uiPicture)
 		for (x = 0; x < psProp->cColours.GetWidth(); x++)
 		{
 			sColour = psProp->cColours.Get(x, y);
-			for (i = 0; i < 3; i++)
-			{
-				aiColour[i] = (int32)((sColour >> (8 * i)) & 0xff);
-			}
-			iMost = Greater(aiColour[0], Greater(aiColour[1], aiColour[2]));
-			iLeast = Lesser(aiColour[0], Lesser(aiColour[1], aiColour[2]));
-			if ((sColour == COLOUR_CLEAR) || (iMost < SIGN_BRIGHT) || (iMost - iLeast < SIGN_COLOURED) || (x >= cDepths.GetWidth()) || (y >= cDepths.GetHeight()) || (cDepths.Get(x, y) == 0))
+			if (!IsLitColour(sColour, SIGN_BRIGHT, SIGN_COLOURED) || (cDepths.Get(x, y) == 0))
 			{
 				continue;
 			}
-			for (i = 0; i < 3; i++)
-			{
-				aiSum[i] += aiColour[i] - iLeast * 3 / 4;		//Its light is deeper in colour than the tube itself.
-			}
+			iGrey = (GetBrightest(sColour) - GetSpread(sColour)) * 3 / 4;		//Its light is deeper in colour than the tube itself.
+			aiSum[0] += Get8BitRedColour(sColour) - iGrey;
+			aiSum[1] += Get8BitGreenColour(sColour) - iGrey;
+			aiSum[2] += Get8BitBlueColour(sColour) - iGrey;
 			iDepths += cDepths.Get(x, y) - 1;
 			iLit++;
 			cBox.GrowToContain(x, y);
@@ -387,10 +380,10 @@ int32 CAreaGlow::GetReflection(SSignLight* psSign, int32 iAside, int32 iDown, in
 // stays as it is.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaGlow::Light(int32 x, int32 y, uint8* puiColour)
+void CAreaGlow::Light(int32 x, int32 y, ARGB32* psColour)
 {
+	uint8*	puiColour;
 	uint8*	puiLight;
-	int32	iMost;
 	int32	i;
 
 	puiLight = mauiLight.GetData() + ((size)y * miWidth + x) * 3;
@@ -398,14 +391,14 @@ void CAreaGlow::Light(int32 x, int32 y, uint8* puiColour)
 	{
 		return;
 	}
-	iMost = Greater(puiColour[0], Greater(puiColour[1], puiColour[2]));
-	if (iMost >= SIGN_BRIGHT)
+	if (GetBrightest(*psColour) >= SIGN_BRIGHT)
 	{
 		return;
 	}
+	puiColour = (uint8*)psColour;
 	for (i = 0; i < 3; i++)
 	{
-		puiColour[i] = (uint8)Lesser(255, puiColour[i] + ((puiLight[i] * (puiColour[i] * GLOW_OWN / 256 + GLOW_OVER * 256 / 256)) >> 8));
+		puiColour[i] = (uint8)Lesser(255, puiColour[i] + ((puiLight[i] * (puiColour[i] * GLOW_OWN / 256 + GLOW_OVER)) >> 8));
 	}
 }
 
@@ -419,7 +412,7 @@ void CAreaGlow::Draw(Ptr<CImage> pImage)
 {
 	CImageAccessor*	pcColour;
 	uint8*			puiLight;
-	uint8			auiColour[4];
+	ARGB32			sColour;
 	int32			x;
 	int32			y;
 
@@ -428,7 +421,7 @@ void CAreaGlow::Draw(Ptr<CImage> pImage)
 		return;
 	}
 	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
-	auiColour[3] = 0;
+	sColour = COLOUR_BLACK;
 	puiLight = mauiLight.GetData();
 	for (y = 0; y < miHeight; y++)
 	{
@@ -436,9 +429,9 @@ void CAreaGlow::Draw(Ptr<CImage> pImage)
 		{
 			if ((puiLight[0] | puiLight[1] | puiLight[2]) != 0)
 			{
-				pcColour->Get(x, y, auiColour);
-				Light(x, y, auiColour);
-				pcColour->Set(x, y, auiColour);
+				pcColour->Get(x, y, &sColour);
+				Light(x, y, &sColour);
+				pcColour->Set(x, y, &sColour);
 			}
 		}
 	}

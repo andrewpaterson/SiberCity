@@ -487,7 +487,7 @@ void CFacades::AddGrounds(const char* szDirectory)
 			sGround.uiKind = uiKind;
 			for (i = 0; i < GROUND_WIDTH * GROUND_HEIGHT; i++)
 			{
-				sGround.asPixels[i] = cPainted.Get(i % GROUND_WIDTH, i / GROUND_WIDTH) | COLOUR_BLACK;
+				sGround.asPixels[i] = cPainted.Get(i % GROUND_WIDTH, i / GROUND_WIDTH) | COLOUR_OPAQUE;
 			}
 			masGrounds.Add(&sGround);
 		}
@@ -523,7 +523,7 @@ void CFacades::AddInsides(const char* szDirectory)
 			sInside.uiKind = uiKind;
 			for (i = 0; i < FACADE_WIDTH * FACADE_HEIGHT * 2; i++)
 			{
-				sInside.asPixels[i] = cPainted.Get(i % FACADE_WIDTH, i / FACADE_WIDTH) | COLOUR_BLACK;
+				sInside.asPixels[i] = cPainted.Get(i % FACADE_WIDTH, i / FACADE_WIDTH) | COLOUR_OPAQUE;
 			}
 			masInsides.Add(&sInside);
 		}
@@ -638,7 +638,7 @@ size CFacades::AddFacade(const SFinePattern* psPattern, CColourPicture* pacPaint
 		{
 			for (x = 0; x < FACADE_WIDTH; x++)
 			{
-				sFacade.aasPixels[i][y * FACADE_WIDTH + x] = pcPainted->Get(sPlace.x + x, sPlace.y + y) | COLOUR_BLACK;
+				sFacade.aasPixels[i][y * FACADE_WIDTH + x] = pcPainted->Get(sPlace.x + x, sPlace.y + y) | COLOUR_OPAQUE;
 			}
 		}
 	}

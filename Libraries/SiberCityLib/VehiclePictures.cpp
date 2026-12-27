@@ -239,7 +239,7 @@ void CVehiclePictures::DrawBox(SVehiclePicture* psPicture, uint8 uiKind, uint8 u
 		{
 			if (FindNearest(uiKind, fForwardX, fForwardY, x - VEHICLE_WHOLE_BOX_X, y - VEHICLE_WHOLE_BOX_Y, &iNear))
 			{
-				cPicture.Set(x, y, ShadeColour(0x5c6f74, 200 - y, 160));
+				cPicture.Set(x, y, ScaleColour(GetColour(0x5c6f74), 200 - y, 160));
 			}
 		}
 	}

@@ -84,9 +84,9 @@ ARGB32 TintWall(ARGB32 sColour, uint8 uiLook)
 	aiTint[0] = psTint->uiRed;
 	aiTint[1] = psTint->uiGreen;
 	aiTint[2] = psTint->uiBlue;
-	aiWas[0] = (int32)(sColour & 0xff);
-	aiWas[1] = (int32)((sColour >> 8) & 0xff);
-	aiWas[2] = (int32)((sColour >> 16) & 0xff);
+	aiWas[0] = Get8BitRedColour(sColour);
+	aiWas[1] = Get8BitGreenColour(sColour);
+	aiWas[2] = Get8BitBlueColour(sColour);
 	iBright = (aiWas[0] * 3 + aiWas[1] * 6 + aiWas[2]) / 10;
 	iTint = (aiTint[0] * 3 + aiTint[1] * 6 + aiTint[2]) / 10;
 	iApart = Greater(Greater(aiWas[0], aiWas[1]), aiWas[2]) - Lesser(Lesser(aiWas[0], aiWas[1]), aiWas[2]);
@@ -97,6 +97,6 @@ ARGB32 TintWall(ARGB32 sColour, uint8 uiLook)
 		aiIs[i] = aiTint[i] * iBright * (TINT_MIDDLE + iTint) / (2 * TINT_MIDDLE * iTint);
 		aiIs[i] = Lesser((aiWas[i] * (100 - iPercent) + aiIs[i] * iPercent) / 100, 255);
 	}
-	return Set32BitColour((uint32)aiIs[0], (uint32)aiIs[1], (uint32)aiIs[2], (uint32)255);
+	return Set32BitColour((uint32)aiIs[0], (uint32)aiIs[1], (uint32)aiIs[2]);
 }
 

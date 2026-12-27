@@ -43,7 +43,7 @@ struct SCoveredPixel
 {
 	uint16		uiX;
 	uint16		uiY;
-	uint8		auiColour[4];
+	ARGB32		sColour;
 };
 
 

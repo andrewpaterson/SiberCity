@@ -732,8 +732,8 @@ void TestPersonPaintings(void)
 			sHips = gaaasPaintingJoints[uiPunk][0][psPose->uiLegs + uiFrame % psPose->uiLegFrames].sHips;
 			sHead = AddPersonJoints(sHips, gaaasPaintingJoints[uiPunk][0][psPose->uiArms + uiFrame % psPose->uiArmFrames].sHead);
 			iWrong += (psEast->cColours.Get(PERSON_FEET_X, PERSON_FEET_Y) == Set32BitColour((uint32)10, (uint32)20, (uint32)30, (uint32)255)) ? 0 : 1;
-			iWrong += (psEast->cColours.Get(PERSON_FEET_X + sHips.iX, PERSON_FEET_Y + sHips.iY) == ShadeColour(GetWearColour(&sWear, PS_Head, PT_Skin), 100, 100)) ? 0 : 1;
-			iWrong += (psEast->cColours.Get(PERSON_FEET_X + sHead.iX, PERSON_FEET_Y + sHead.iY) == ShadeColour(GetWearColour(&sWear, PS_Head, PT_Hair), 100, 100)) ? 0 : 1;
+			iWrong += (psEast->cColours.Get(PERSON_FEET_X + sHips.iX, PERSON_FEET_Y + sHips.iY) == GetColour(GetWearColour(&sWear, PS_Head, PT_Skin))) ? 0 : 1;
+			iWrong += (psEast->cColours.Get(PERSON_FEET_X + sHead.iX, PERSON_FEET_Y + sHead.iY) == GetColour(GetWearColour(&sWear, PS_Head, PT_Hair))) ? 0 : 1;
 			iWrong += (psSouth->cColours.Get(PERSON_FEET_X - 1 - sHead.iX, PERSON_FEET_Y + sHead.iY) == psEast->cColours.Get(PERSON_FEET_X + sHead.iX, PERSON_FEET_Y + sHead.iY)) ? 0 : 1;
 		}
 	}

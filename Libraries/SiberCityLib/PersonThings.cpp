@@ -68,6 +68,6 @@ bool CPersonThings::Get(EPersonThing eThing, uint8 uiFace, int32 x, int32 y, ARG
 	x += eThing * THING_WIDTH;
 	y += uiFace * THING_HEIGHT;
 	*psColour = mcSheet.Get(x, y);
-	*puiNear = (uint8)(mcSheet.Get(x + TH_Max * THING_WIDTH, y) & 0xff);
+	*puiNear = Get8BitRedColour(mcSheet.Get(x + TH_Max * THING_WIDTH, y));
 	return *psColour != COLOUR_CLEAR;
 }

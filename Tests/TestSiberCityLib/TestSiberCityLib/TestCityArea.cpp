@@ -209,8 +209,7 @@ void TestAreaGlow(void)
 	CImageAccessor*		pcColour;
 	SAreaPicture*		psShown;
 	SPropPicture*		psProp;
-	uint8				auiColour[4];
-	uint8				auiLit[4];
+	ARGB32			sLit;
 	uint8*				puiColour;
 	ARGB32				sColour;
 	size				ui;
@@ -280,12 +279,12 @@ void TestAreaGlow(void)
 	{
 		for (x = 0; x < 640; x++)
 		{
-			memset(auiColour, 60, sizeof(auiColour));
-			memset(auiLit, 255, sizeof(auiLit));
-			pArea->GetGlow()->Light(x, y, auiColour);
-			pArea->GetGlow()->Light(x, y, auiLit);
-			iSeen += (auiColour[0] + auiColour[1] + auiColour[2] > 200) ? 1 : 0;
-			iChanged += ((auiColour[0] < 60) || (auiColour[1] < 60) || (auiColour[2] < 60) || (auiLit[0] + auiLit[1] + auiLit[2] != 3 * 255)) ? 1 : 0;
+			sColour = GetColour(0x3c3c3c);
+			sLit = COLOUR_WHITE;
+			pArea->GetGlow()->Light(x, y, &sColour);
+			pArea->GetGlow()->Light(x, y, &sLit);
+			iSeen += (Get8BitRedColour(sColour) + Get8BitGreenColour(sColour) + Get8BitBlueColour(sColour) > 200) ? 1 : 0;
+			iChanged += ((GetBrightest(sColour) - GetSpread(sColour) < 60) || (sLit != COLOUR_WHITE)) ? 1 : 0;
 		}
 	}
 	AssertTrue(iSeen > 500);
@@ -293,9 +292,9 @@ void TestAreaGlow(void)
 
 	pArea->GetGlow()->Clear();
 	AssertSize(0, pArea->GetGlow()->NumLights());
-	memset(auiColour, 60, sizeof(auiColour));
-	pArea->GetGlow()->Light(320, 240, auiColour);
-	AssertInt(60, auiColour[0]);
+	sColour = GetColour(0x3c3c3c);
+	pArea->GetGlow()->Light(320, 240, &sColour);
+	AssertInt(60, GetBrightest(sColour));
 
 	pImage = NULL;
 	pArea = NULL;

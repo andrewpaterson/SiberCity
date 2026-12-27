@@ -106,7 +106,7 @@ void GetEyeColour(int64 iRed, int64 iGreen, int64 iBlue, SEyeColour* psDest)
 //////////////////////////////////////////////////////////////////////////
 void GetEyeColour(ARGB32 sColour, SEyeColour* psDest)
 {
-	GetEyeColour(GetLight((int32)(sColour & 0xff)), GetLight((int32)((sColour >> 8) & 0xff)), GetLight((int32)((sColour >> 16) & 0xff)), psDest);
+	GetEyeColour(GetLight(Get8BitRedColour(sColour)), GetLight(Get8BitGreenColour(sColour)), GetLight(Get8BitBlueColour(sColour)), psDest);
 }
 
 
@@ -180,9 +180,9 @@ void CBoardWeaver::Init(const SBoardPalette* psPalette)
 	for (i = 0; i < BOARD_COLOURS; i++)
 	{
 		sColour = psPalette->asColours[i];
-		aaiLight[i][0] = GetLight((int32)(sColour & 0xff));
-		aaiLight[i][1] = GetLight((int32)((sColour >> 8) & 0xff));
-		aaiLight[i][2] = GetLight((int32)((sColour >> 16) & 0xff));
+		aaiLight[i][0] = GetLight(Get8BitRedColour(sColour));
+		aaiLight[i][1] = GetLight(Get8BitGreenColour(sColour));
+		aaiLight[i][2] = GetLight(Get8BitBlueColour(sColour));
 		GetEyeColour(sColour, &masBoard[i]);
 	}
 

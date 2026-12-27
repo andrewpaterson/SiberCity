@@ -27,7 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define COLOUR_CLEAR	0			//A pixel with nothing in it: every other one is opaque.
-#define COLOUR_BLACK	0xff000000
+#define COLOUR_OPAQUE	0xff000000	//What every other one has in it.
+#define COLOUR_BLACK	COLOUR_OPAQUE
 #define COLOUR_WHITE	0xffffffff
 
 #define ONCE_ROUND		6.2831853f	//In radians.
@@ -55,7 +56,12 @@ struct SColourHue
 
 
 SColourHue	GetColourHue(ARGB32 sColour);
-ARGB32		ShadeColour(uint32 uiRGB, int32 iBrightness, int32 iOf);
+ARGB32		GetColour(uint32 uiRGB);
+int32		GetBrightest(ARGB32 sColour);
+int32		GetSpread(ARGB32 sColour);
+bool		IsLitColour(ARGB32 sColour, int32 iBright, int32 iColoured);
+ARGB32		ScaleColour(ARGB32 sColour, int32 iBrightness, int32 iOf);
+ARGB32		MixColour(ARGB32 sOver, ARGB32 sUnder);
 void		GetSheetBox(CInt32Rect* pcDest, int32 iBox, int32 iAcross, int32 iWidth, int32 iHeight);
 void		GetPaintedFileName(CChars* pszDest, const char* szDirectory, const char* szFolder, const char* szName);
 

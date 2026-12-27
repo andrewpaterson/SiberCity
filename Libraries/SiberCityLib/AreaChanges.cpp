@@ -255,7 +255,6 @@ int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int3
 	SChangingPicture*	psPicture;
 	SChangingPixel*		psPixel;
 	ARGB32				sColour;
-	uint8				auiColour[4];
 	uint16				uiPixel;
 	size				ui;
 	int32				iFrame;
@@ -263,7 +262,6 @@ int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int3
 	int32				i;
 
 	pcColour = CImageAccessorCreator::Create(&pImage, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, CHANNEL_STOP);
-	auiColour[3] = 0;
 	iChanged = 0;
 	for (ui = 0; ui < masChanges.NumElements(); ui++)
 	{
@@ -281,11 +279,8 @@ int32 CAreaChanges::Draw(Ptr<CImage> pImage, CCitySimulation* pcSimulation, int3
 			uiPixel = *mauiPixels.Get(psChange->uiFirst + i);
 			psPixel = psPicture->asPixels.Get(uiPixel);
 			sColour = *psPicture->asColours.Get(iFrame * psPicture->asPixels.NumElements() + uiPixel);
-			auiColour[0] = (uint8)(sColour & 0xff);
-			auiColour[1] = (uint8)((sColour >> 8) & 0xff);
-			auiColour[2] = (uint8)((sColour >> 16) & 0xff);
-			mpcGlow->Light(psChange->sPlace.x + psPixel->uiX, psChange->sPlace.y + psPixel->uiY, auiColour);
-			pcColour->Set(psChange->sPlace.x + psPixel->uiX, psChange->sPlace.y + psPixel->uiY, auiColour);
+			mpcGlow->Light(psChange->sPlace.x + psPixel->uiX, psChange->sPlace.y + psPixel->uiY, &sColour);
+			pcColour->Set(psChange->sPlace.x + psPixel->uiX, psChange->sPlace.y + psPixel->uiY, &sColour);
 		}
 	}
 	pcColour->Kill();
