@@ -1,7 +1,7 @@
 # walks.py [<person>...]: the animated walks and runs cleaned.  Reads a/<person> <pose> <side> frame<n> x.png and
 # writes w/<person> <pose> <side> <n>.png, 80 by 80 with the feet's place at (32, 57) as in crowd/, then
 # walks <Walking|Running>.png to look at, and says which frames are worth a look.
-# The run from behind is runs.py's, for whoever has been painted for it.
+# The run from behind is runs.py's, and so is any walk, for whoever has been painted for it.
 import os,sys
 from anim import *
 from cutout import amber,pal,boots,near,clean,nearof
@@ -121,7 +121,7 @@ if __name__=="__main__":
     who=sys.argv[1:] or list(PEOPLE)
     J=[l.strip().split(",") for l in open("walks/places.txt")]
     from runs import has
-    J=[(n,q,s,int(l),int(u)) for n,q,s,l,u in J if n in who and not(q=="Running" and s=="back" and has(n))]
+    J=[(n,q,s,int(l),int(u)) for n,q,s,l,u in J if n in who and not((q,s)!=("Running","front") and has(n,"run" if q=="Running" else "walk",s))]
     with Pool(12) as p:r=p.map(job,J,1)
     for name,out,odd in r:
         if out and (odd or len(out)<8):print(name,len(out),"frames;",", ".join(odd))
