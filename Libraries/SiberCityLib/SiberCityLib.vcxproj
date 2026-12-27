@@ -90,6 +90,7 @@
     <ClCompile Include="LayoutDivider.cpp" />
     <ClCompile Include="LotPlans.cpp" />
     <ClCompile Include="ProgramOptions.cpp" />
+    <ClCompile Include="RoomFurnishings.cpp" />
     <ClCompile Include="SeatSteps.cpp" />
     <ClCompile Include="StandingHabits.cpp" />
     <ClCompile Include="StandingPlaces.cpp" />
@@ -200,6 +201,7 @@
     <ClInclude Include="LayoutDivider.h" />
     <ClInclude Include="LotPlans.h" />
     <ClInclude Include="ProgramOptions.h" />
+    <ClInclude Include="RoomFurnishings.h" />
     <ClInclude Include="SeatSteps.h" />
     <ClInclude Include="StandingHabits.h" />
     <ClInclude Include="CityTroubles.h" />

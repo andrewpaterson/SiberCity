@@ -22,40 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __ROOM_FURNISHER_H__
 #include "BaseLib/StdRandom.h"
 #include "RoomFloor.h"
-
-
-//How a thing is put in a room.
-enum EFurnishing
-{
-	FU_Wall,		//Its back to a wall.  If there are to be more than one they're FU_Line, but for what's best spread about.
-	FU_Corner,		//The same, and in a corner if there's one free.
-	FU_Beside,		//The same, and next to the last thing that was put, as a cooker is to a sink.
-	FU_Opposite,	//The same, facing the last thing: a television and a sofa.
-	FU_Middle,		//Out in the room, all of it that's more than a game cell too.
-	FU_Before,		//In front of the last thing, with room to get by.
-	FU_Seat,		//Up against the last thing, facing it: at each side of a table, or the front of a desk.
-	FU_Across,		//The same, on the far side of a desk from its own seat.
-	FU_Manned,		//A counter a little out from a wall, with a seat or room to stand behind it.
-	FU_Rows,		//In rows across the room, uiMost of 100 of the places there are.
-	FU_DeskRows,	//The same, with a seat to each.
-	FU_Ahead,		//Its back to the wall that those sat in the rows look to.
-	FU_Line,		//Its back to a wall, in a line with the others like it: evenly spaced, with a gap now and then.
-	FU_AtBed,		//Its back to a wall and next to a bed, one to each.
-};
-
-
-//One of the things there may be in a kind of room.
-struct SFurnishing
-{
-	uint8			uiRoom;		//ERoomKind.
-	uint32			uiHomes;	//A bit for each EHomeKind that has it, or 0 for them all.
-	uint16			uiProp;
-	EFurnishing		eHow;
-	uint8			uiChance;	//Of 100.
-	uint8			uiLeast;	//Not in a room of fewer game cells than this.
-	uint8			uiMost;		//How many there are at most.
-	uint8			uiEach;		//If not 0, there's one for every this many game cells, up to uiMost.
-};
+#include "RoomFurnishings.h"
 
 
 //Something that's been put in the room being furnished.

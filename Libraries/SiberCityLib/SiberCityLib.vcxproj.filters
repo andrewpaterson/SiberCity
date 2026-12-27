@@ -252,6 +252,9 @@
     <ClCompile Include="ProgramOptions.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="RoomFurnishings.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="SeatSteps.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
@@ -577,6 +580,9 @@
     </ClInclude>
     <ClInclude Include="ProgramOptions.h">
       <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="RoomFurnishings.h">
+      <Filter>Source\Building</Filter>
     </ClInclude>
     <ClInclude Include="SeatSteps.h">
       <Filter>Source\Indoors</Filter>
