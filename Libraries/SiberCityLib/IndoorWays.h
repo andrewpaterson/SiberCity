@@ -58,6 +58,15 @@ struct SIndoorStep
 };
 
 
+//What a way isn't to go by.
+struct SIndoorShun
+{
+	SPlace	sPlace;		//On its storey it's to go no nearer to there
+	int32	iFar;		//than this many fine cells, if that isn't 0.
+	bool	bStair;		//It's not to go by any stair.
+};
+
+
 //Ways inside the buildings that are divided into rooms: round what stands there, through the doors, up and down the stairs
 //or in the lift, and out to the street.
 class CIndoorWays
@@ -75,7 +84,6 @@ protected:
 	uint32						muiUses;
 	size						muiNoWay;					//Rooms that can't be got to.
 	CArrayTemplate<SInt32Vec2>	masLine;
-	bool						mbNoStair;					//While a way round one is looked for.
 
 public:
 	void			Init(void);
@@ -110,7 +118,10 @@ protected:
 	void			ReachFromCore(SLotRooms* psLot, uint16 uiCore);
 	SPlace			GetStandNear(size uiLot, SPlace sPlace);
 	CRoomFloor*		GetFloor(size uiLot, int32 iStorey);
-	bool			AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	bool			FindWayBy(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, const SIndoorShun* psShun);
+	bool			AddLiftWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun);
+	bool			AddStairWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun);
+	bool			AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo, const SIndoorShun* psShun);
 	void			AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlace, int32 iStorey, bool bLift, uint16 uiCore);
 };
 

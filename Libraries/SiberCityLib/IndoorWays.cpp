@@ -50,7 +50,6 @@ void CIndoorWays::Init(void)
 	{
 		macFloors[i].Init(NULL, NULL);
 		mauiUsed[i] = 0;
-		mbNoStair = false;
 }
 	muiUses = 0;
 	muiNoWay = 0;
@@ -225,6 +224,14 @@ bool CIndoorWays::IsSamePart(SPlace sOne, SPlace sOther)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where somebody stands to go up it.
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec2 GetStairFoot(const SRoomCore* psCore) { return GetBesideWall(psCore->sStair, psCore->eStairSide, 2); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which door each room of the ground storey and each stair is got to from, the
 // nearest of them that comes to it, and which stair the rooms over them are.
 //
@@ -264,7 +271,7 @@ void CIndoorWays::MakeLot(size uiLot)
 		for (ui = psLot->uiFirstCore; ui < (size)psLot->uiFirstCore + psLot->uiCores; ui++)
 		{
 			psCore = mpcRooms->GetCore(ui);
-			if (pcFloor->IsReached(GetBesideWall(psCore->sStair, psCore->eStairSide, 2)))
+			if (pcFloor->IsReached(GetStairFoot(psCore)))
 			{
 				KeepNearest(mauiCoreDoors.Get(ui), (uint16)uiDoor, psCore->sStair);
 			}
@@ -395,7 +402,7 @@ void CIndoorWays::ReachFromCore(SLotRooms* psLot, uint16 uiCore)
 	for (iStorey = 1; iStorey < psCore->iStoreys; iStorey++)
 	{
 		pcFloor = GetFloor(uiLot, iStorey);
-		pcFloor->Reach(GetBesideWall(psCore->sStair, psCore->eStairSide, 2), true);
+		pcFloor->Reach(GetStairFoot(psCore), true);
 		for (ui = psLot->uiFirstRoom; ui < (size)psLot->uiFirstRoom + psLot->uiRooms; ui++)
 		{
 			psWay = masRooms.Get(ui);
@@ -493,11 +500,13 @@ void CIndoorWays::AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlac
 // Over one storey.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CIndoorWays::AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+bool CIndoorWays::AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo, const SIndoorShun* psShun)
 {
 	size	ui;
+	int32	iAvoided;
 
-	if (!GetFloor(uiLot, iStorey)->FindWay(&masLine, sFrom, sTo))
+	iAvoided = (GetPlaceStorey(psShun->sPlace) == iStorey) ? psShun->iFar : 0;
+	if (!GetFloor(uiLot, iStorey)->FindWay(&masLine, sFrom, sTo, GetPlaceFine(psShun->sPlace), iAvoided))
 	{
 		return false;
 	}
@@ -549,26 +558,32 @@ SPlace CIndoorWays::GetStandNear(size uiLot, SPlace sPlace)
 //////////////////////////////////////////////////////////////////////////
 bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo)
 {
+	SIndoorShun	sShun;
+
+	sShun.sPlace = sFrom;
+	sShun.iFar = 0;
+	sShun.bStair = false;
+	return FindWayBy(pasDest, sFrom, sTo, &sShun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::FindWayBy(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, const SIndoorShun* psShun)
+{
 	SRoomCore*	psCore;
-	SInt32Vec2	sCell;
 	SInt32Vec2	sAt;
-	SInt32Vec2	sBefore;
-	SInt32Vec2	sFoot;
-	SInt32Vec2	sHead;
-	SInt32Vec2	sAfter;
-	SInt32Vec2	sLift;
 	uint16		uiRoom;
 	uint16		uiLot;
 	uint16		uiCore;
 	int32		iStorey;
 	int32		iTo;
-	int32		iUp;
 
 	pasDest->ReInit();
-	sCell = GetPlaceCell(sFrom);
-	uiLot = mpcRooms->GetLotAt(sCell.x, sCell.y);
-	sCell = GetPlaceCell(sTo);
-	if ((uiLot == CITY_NONE) || (uiLot != mpcRooms->GetLotAt(sCell.x, sCell.y)))
+	uiLot = GetLotOf(sFrom);
+	if ((uiLot == CITY_NONE) || (uiLot != GetLotOf(sTo)))
 	{
 		return false;
 	}
@@ -580,53 +595,93 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 	{
 		AddStep(pasDest, sAt, iStorey, false, CITY_NONE);
 	}
-	if (iStorey == iTo)
+	if (iStorey != iTo)
 	{
-		return AddLine(pasDest, uiLot, iStorey, sAt, GetPlaceFine(sTo));
-	}
-
-	uiRoom = GetRoomAt((iStorey > iTo) ? sFrom : sTo);
-	if ((uiRoom == CITY_NONE) || (masRooms.Get(uiRoom)->uiCore == CITY_NONE))
-	{
-		return false;
-	}
-	uiCore = masRooms.Get(uiRoom)->uiCore;
-	psCore = mpcRooms->GetCore(uiCore);
-	if (mbNoStair && !psCore->bLift)
-	{
-		return false;
-	}
-	if (psCore->bLift && (mbNoStair || (abs(iTo - iStorey) > STAIR_STOREYS) || (*mauiOnStairs.Get(uiCore) >= STAIR_BUSY)))
-	{
-		sLift = GetBesideWall(psCore->sLift, psCore->eLiftSide, 2);
-		if (!AddLine(pasDest, uiLot, iStorey, sAt, sLift))
+		uiRoom = GetRoomAt((iStorey > iTo) ? sFrom : sTo);
+		if ((uiRoom == CITY_NONE) || (masRooms.Get(uiRoom)->uiCore == CITY_NONE))
 		{
 			return false;
 		}
-		AddStep(pasDest, sLift, iTo, true, uiCore);
-		return AddLine(pasDest, uiLot, iTo, sLift, GetPlaceFine(sTo));
+		uiCore = masRooms.Get(uiRoom)->uiCore;
+		psCore = mpcRooms->GetCore(uiCore);
+		if (psCore->bLift && (psShun->bStair || (abs(iTo - iStorey) > STAIR_STOREYS) || (*mauiOnStairs.Get(uiCore) >= STAIR_BUSY)))
+		{
+			if (!AddLiftWay(pasDest, uiCore, iStorey, &sAt, iTo, psShun))
+			{
+				return false;
+			}
+		}
+		else if (psShun->bStair || !AddStairWay(pasDest, uiCore, iStorey, &sAt, iTo, psShun))
+		{
+			return false;
+		}
 	}
+	return AddLine(pasDest, uiLot, iTo, sAt, GetPlaceFine(sTo), psShun);
+}
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To the lift from psAt, and out of it on another storey, which is where they are then.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::AddLiftWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun)
+{
+	SRoomCore*	psCore;
+	SInt32Vec2	sLift;
+
+	psCore = mpcRooms->GetCore(uiCore);
+	sLift = GetBesideWall(psCore->sLift, psCore->eLiftSide, 2);
+	if (!AddLine(pasDest, mpcRooms->GetLotAt(psCore->sStair.x, psCore->sStair.y), iStorey, *psAt, sLift, psShun))
+	{
+		return false;
+	}
+	AddStep(pasDest, sLift, iTo, true, uiCore);
+	*psAt = sLift;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same by the stair, a flight at a time.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::AddStairWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun)
+{
+	SRoomCore*	psCore;
+	ECitySide	eHeadSide;
+	SInt32Vec2	sHeadCell;
+	SInt32Vec2	sBefore;	//On the floor by its foot,
+	SInt32Vec2	sFoot;		//its ends,
+	SInt32Vec2	sHead;
+	SInt32Vec2	sAfter;		//and on the floor by its head.
+	uint16		uiLot;
+	int32		iUp;
+
+	psCore = mpcRooms->GetCore(uiCore);
+	uiLot = mpcRooms->GetLotAt(psCore->sStair.x, psCore->sStair.y);
+	eHeadSide = GetOppositeSide(psCore->eStairSide);
+	sHeadCell = GetSideStep(eHeadSide);
+	sHeadCell.Init(psCore->sStair.x + sHeadCell.x, psCore->sStair.y + sHeadCell.y);
+	sBefore = GetStairFoot(psCore);
 	sFoot = GetBesideWall(psCore->sStair, psCore->eStairSide, 0);
-	sHead = GetSideStep(GetOppositeSide(psCore->eStairSide));
-	sHead.Init(psCore->sStair.x + sHead.x, psCore->sStair.y + sHead.y);
-	sAfter = GetBesideWall(sHead, GetOppositeSide(psCore->eStairSide), 2);
-	sHead = GetBesideWall(sHead, GetOppositeSide(psCore->eStairSide), 0);
-	sBefore = GetBesideWall(psCore->sStair, psCore->eStairSide, 2);
+	sHead = GetBesideWall(sHeadCell, eHeadSide, 0);
+	sAfter = GetBesideWall(sHeadCell, eHeadSide, 2);
 	iUp = (iTo > iStorey) ? 1 : -1;
 	while (iStorey != iTo)
 	{
-		if (!AddLine(pasDest, uiLot, iStorey, sAt, (iUp > 0) ? sBefore : sAfter))
+		if (!AddLine(pasDest, uiLot, iStorey, *psAt, (iUp > 0) ? sBefore : sAfter, psShun))
 		{
 			return false;
 		}
 		AddStep(pasDest, (iUp > 0) ? sFoot : sHead, iStorey, false, CITY_NONE);
 		AddStep(pasDest, (iUp > 0) ? sHead : sFoot, iStorey + iUp, false, uiCore);
-		sAt = (iUp > 0) ? sAfter : sBefore;
-		AddStep(pasDest, sAt, iStorey + iUp, false, CITY_NONE);
+		*psAt = (iUp > 0) ? sAfter : sBefore;
+		AddStep(pasDest, *psAt, iStorey + iUp, false, CITY_NONE);
 		iStorey += iUp;
 	}
-	return AddLine(pasDest, uiLot, iTo, sAt, GetPlaceFine(sTo));
+	return true;
 }
 
 
@@ -638,28 +693,16 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 //////////////////////////////////////////////////////////////////////////
 bool CIndoorWays::FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair)
 {
-	CRoomFloor*	pcFloor;
+	SIndoorShun	sShun;
 	SInt32Vec2	sAt;
 	SInt32Vec2	sBy;
-	uint16		uiLot;
-	int32		iFar;
-	bool		bFound;
 
-	uiLot = GetLotOf(sFrom);
-	if (uiLot == CITY_NONE)
-	{
-		return false;
-	}
-	pcFloor = GetFloor(uiLot, GetPlaceStorey(sAvoided));
-	mbNoStair = bStair;
 	sAt = GetPlaceFine(sFrom);
 	sBy = GetPlaceFine(sAvoided);
-	iFar = Lesser(Greater(Greater(abs(sAt.x - sBy.x), abs(sAt.y - sBy.y)), 1), AVOIDED_FAR);	//They may be nearer already.
-	pcFloor->SetAvoided(sBy, bStair ? 0 : iFar);
-	bFound = FindWay(pasDest, sFrom, sTo);
-	pcFloor->SetAvoided(sBy, 0);
-	mbNoStair = false;
-	return bFound;
+	sShun.sPlace = sAvoided;
+	sShun.iFar = bStair ? 0 : Lesser(Greater(Greater(abs(sAt.x - sBy.x), abs(sAt.y - sBy.y)), 1), AVOIDED_FAR);	//They may be nearer already.
+	sShun.bStair = bStair;
+	return FindWayBy(pasDest, sFrom, sTo, &sShun);
 }
 
 

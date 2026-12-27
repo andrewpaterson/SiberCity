@@ -58,7 +58,7 @@ protected:
 	CArrayTemplate<SInt32Vec2>	masDoors;
 	CArrayTemplate<SInt32Vec2>	masQueue;
 	CArrayTemplate<uint32>		amauiFound[SQUEEZE_COST + 1];
-	SInt32Vec2					msAvoided;		//What a way isn't to go within miAvoided of, if that isn't 0.
+	SInt32Vec2					msAvoided;		//What the way that's being looked for isn't to go within miAvoided of, if that isn't 0.
 	int32						miAvoided;
 
 public:
@@ -80,8 +80,7 @@ public:
 	SInt32Vec2		GetMiddle(void);
 	bool			FindStart(SInt32Vec2* psDest, bool bClear);
 	bool			FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest, bool bReached = false);
-	bool			FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo);
-	void			SetAvoided(SInt32Vec2 sPlace, int32 iFar);
+	bool			FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, SInt32Vec2 sAvoided = SInt32Vec2(0, 0), int32 iAvoided = 0);
 
 	bool			CanPut(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner);
 	bool			CanLay(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner);

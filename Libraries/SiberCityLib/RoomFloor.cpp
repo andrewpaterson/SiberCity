@@ -819,10 +819,11 @@ bool CRoomFloor::IsRoomReached(size uiRoom)
 //
 // From one place to another over what's loaded, as the ends of straight lines, the
 // first of which is sFrom's own and isn't there.  Squeezing past something counts
-// as going SQUEEZE_COST times as far.
+// as going SQUEEZE_COST times as far.  It goes no nearer to sAvoided than iAvoided, if that
+// isn't 0, and there's none that ends there.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CRoomFloor::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo)
+bool CRoomFloor::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, SInt32Vec2 sAvoided, int32 iAvoided)
 {
 	SInt32Vec2	sPlace;
 	SInt32Vec2	sStep;
@@ -831,6 +832,8 @@ bool CRoomFloor::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 	size		uiFar;
 
 	pasDest->ReInit();
+	msAvoided = sAvoided;
+	miAvoided = iAvoided;
 	if (!IsInside(sFrom) || !IsInside(sTo) || !SearchWay(sFrom, sTo))
 	{
 		return false;
@@ -862,16 +865,9 @@ bool CRoomFloor::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What ways are to keep further from than that, until it's 0 again.  A way that ends there has none.
+// Whether it's too near what the way that's being looked for is to keep from.
 //
 //////////////////////////////////////////////////////////////////////////
-void CRoomFloor::SetAvoided(SInt32Vec2 sPlace, int32 iFar)
-{
-	msAvoided = sPlace;
-	miAvoided = iFar;
-}
-
-
 bool CRoomFloor::IsAvoided(SInt32Vec2 sPlace) const { return (abs(sPlace.x - msAvoided.x) < miAvoided) && (abs(sPlace.y - msAvoided.y) < miAvoided); }
 
 
