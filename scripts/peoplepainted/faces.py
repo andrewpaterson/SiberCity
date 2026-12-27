@@ -18,7 +18,7 @@ DRAWN={
  "worker":(-2,3,(".mbbmb","mlelem","mlllmb")),
 }
 #Goggles pushed up from the eyes.  Y, O and D are the lens, k its frame.
-GOGGLES=(-1,-2,("YYOkYO","OODkOD","DDDbDD","lllmll","llllll"))
+GOGGLES=(-2,-2,("mlllmlm","mmbbmbb","kYOOkYO","kODDkOD","mlllmlm","mmllbbm"))
 LENS={"Y":(255,204,128),"O":(255,146,36),"D":(236,100,20),"k":(38,34,36)}
 def like(n):
     """Whose painted head it is."""
@@ -37,7 +37,13 @@ def face(n,h):
                 elif k=="e":put(X+i,Y+j,EYE,0)
                 else:put(X+i,Y+j,shade(L,k) if k!="b" else shade(L,"b"),1)
     if pilots(n):
+        #Over the eyes, no taller than two eyes, with the strap level with them; and hair where they were pushed up to.
         rows(*GOGGLES)
+        for p in((2,-3),(3,-3),(4,-3)):
+            if p in o and (2,-4) in o:o[p]=((76,52,44),2,o[p][2])
+        for x in(-5,-4,-3):
+            for y,c in((-1,(76,52,44)),(0,(44,52,60)),(1,(44,52,60))):
+                if (x,y) in o:o[x,y]=(c,2 if y<0 else 0,o[x,y][2])
         for p in((5,-1),(5,0),(5,1)):put(*p,LENS["k"],0)
     elif w in DRAWN:rows(*DRAWN[w])
     elif w in PLAIN:
@@ -148,6 +154,43 @@ def gang(n,h,B):
         if y>=(5 if n=="gangman" else 4) and g==1:o[x+(n=="gangman"),y]=(tuple(min(255,round(a*i/j)) for a,i,j in zip(c,s,of)),1,v)
     o=painted(o,n,EYES_[n])
     return o,C
+#--- the hard hats
+HAT={"H":(244,160,29),"M":(179,122,26),"D":(136,96,32)}
+def hats(D):
+    """The worker's hat a row lower on him, with his chin off his chest, and the same hat from behind; and the boiler woman's own head in a smaller one, where she had his."""
+    k="head","Standing",0;o,T=D["worker",False];h=o[k];V=h[0,0][2];U=h[0,8][2]
+    up={(x,y-(y>-1)):v for (x,y),v in h.items() if y!=-1};up.update({(x,8):h[x,8] for x in range(-1,3)});o[k]=up
+    front={p:v[0] for p,v in up.items() if p[1]<0};back={}
+    for (x,y),c in front.items():
+        #No lamp at the back.
+        back[-x,y]=c if c in HAT.values() else HAT["D" if (x+1,y) not in front else "M" if (x+2,y) not in front else "H"]
+    def on(h,t,low):
+        """h in a hat, t, with nothing of what it had on above the row under it."""
+        v=h[0,0][2];r={p:c for p,c in h.items() if p[1]>low}
+        r.update({p:(c,0,v) for p,c in t.items()});return r
+    b=D["worker",True][0];h=dict(b[k])
+    for (x,y),(c,g,v) in list(h.items()):
+        #What was under the old one's edge is hair.
+        if y in range(5):
+            if g==2 and y>2:continue
+            if -4<=x<=4 and y<3:h[x,y]=((44,28,20),2,v)
+            else:del h[x,y]
+    b[k]=on(h,{(x,y+1):c for (x,y),c in back.items()},0)
+    rows={-8:-7,-6:-6,-5:-5,-4:-4,-3:-3,-2:-2,-1:-1}
+    def small(t,m):
+        r={}
+        for (x,y),c in t.items():
+            x*=m
+            if y in rows and x not in(-3,0):r[(x+(x<-3)-(x>0))*m,rows[y]]=c
+        return r
+    for q,t,m in((False,front,1),(True,back,-1)):
+        o=D["boilerwoman",q][0];o[k]=on(o[k],small(t,m),-1)
+    #Her suit was up to her chin, so its collar's open in front.
+    o,T=D["boilerwoman",False]
+    for (s,q,i),t in o.items():
+        if s!="top" or q=="Lying" or (q,i) not in T:continue
+        X,Y=T[q,i][3:5]
+        for x,y in [(x,y) for x,y in t if y-Y<=4 and x-X>=-1 or y-Y==5 and 0<=x-X<=2 or y-Y==6 and 0<=x-X<=1]:del t[x,y]
 #The take each is out of, where his joint is in it, and which pixels of each row are his head.
 HEADS={
  "gangman":("faces d left",224,{-8:(0,2),-7:(-1,3),-6:(-2,4),-5:(-2,3),-4:(-3,4),-3:(-3,4),-2:(-3,4),-1:(-4,4),0:(-4,4),1:(-4,4),2:(-3,4),3:(-1,4),4:(-1,3)}),

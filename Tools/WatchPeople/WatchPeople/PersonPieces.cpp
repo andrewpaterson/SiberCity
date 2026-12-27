@@ -36,6 +36,10 @@ struct SBodyTypeWear
 };
 
 
+//All there are but nothing on.
+static const EPersonDress	gaeDresses[] = {PDR_Street, PDR_Work, PDR_Office, PDR_Police, PDR_Medical, PDR_Home, PDR_Wash, PDR_Bed};
+
+
 static const SBodyTypeWear	gasBodyTypes[BT_Max] =
 {
 	{
@@ -74,6 +78,12 @@ static const SBodyTypeWear	gasBodyTypes[BT_Max] =
 		PAINTING_BIT(WM_Armour),
 		{NULL, "Armour", "Pack", NULL},
 	},
+	{
+		"Nothing on",
+		PAINTING_BIT(WT_Bare),
+		PAINTING_BIT(WM_Bare),
+		{NULL, "Body", NULL, "Head"},
+	},
 };
 
 
@@ -99,7 +109,7 @@ const char* GetPieceName(EBodyType eType, EPaintingPart ePart) { return gasBodyT
 
 //////////////////////////////////////////////////////////////////////////
 //
-// BT_Any for somebody who's none of them: whoever has nothing on isn't one.
+// BT_Any for somebody who's none of them.
 //
 //////////////////////////////////////////////////////////////////////////
 EBodyType GetBodyType(const SPersonWear* psWear)
@@ -171,7 +181,7 @@ void AppendPiece(CChars* pszDest, uint8 uiPainting, EBodyType eType, EPaintingPa
 	psSlot = &gasPersonSlots[aeSlots[ePart]];
 	uiStyles = GetPieceStyles(uiPainting, eType, ePart);
 	pszDest->Append(gasPersonPaintings[uiPainting].szName);
-	if ((eType == BT_Towel) && (ePart == PP_Top))
+	if (((eType == BT_Towel) || (eType == BT_Bare)) && (ePart == PP_Top))
 	{
 		return;		//It's bare as a top, and there's nothing else to say.
 	}
@@ -279,11 +289,10 @@ bool IsPutTogetherAs(CPersonPaintings* pcPaintings, const SPersonWear* psWear, c
 //////////////////////////////////////////////////////////////////////////
 void FindPeopleOf(CPersonPaintings* pcPaintings, const SPiecesChoice* psChoice, CArrayTemplate<SStagePerson>* pasDest)
 {
-	static const EPersonDress	aeDresses[] = {PDR_Street, PDR_Work, PDR_Office, PDR_Police, PDR_Medical, PDR_Home, PDR_Wash, PDR_Bed};
-	SStagePerson				sPerson;
-	SPersonWear					sWear;
-	int32						iAge;
-	size						ui;
+	SStagePerson	sPerson;
+	SPersonWear		sWear;
+	int32			iAge;
+	size			ui;
 
 	memset(&sPerson, 0, sizeof(SStagePerson));
 	sPerson.bWoman = psChoice->uiBuild == PB_Woman;
@@ -291,15 +300,25 @@ void FindPeopleOf(CPersonPaintings* pcPaintings, const SPiecesChoice* psChoice, 
 	{
 		for (iAge = AG_Child; iAge < AG_Max; iAge++)
 		{
-			if ((iAge == AG_Child) != (psChoice->uiBuild == PB_Child))
+			if (((iAge == AG_Child) != (psChoice->uiBuild == PB_Child)) || ((psChoice->eType == BT_Bare) && (iAge < AG_Grown)))
 			{
 				continue;
 			}
 			sPerson.eAge = (EPersonAge)iAge;
 			MakePersonWear(&sWear, sPerson.uiPerson, sPerson.eAge, sPerson.bWoman);
-			for (ui = 0; ui < sizeof(aeDresses) / sizeof(EPersonDress); ui++)
+			if (psChoice->eType == BT_Bare)
 			{
-				sPerson.eDress = aeDresses[ui];
+				sPerson.eDress = PDR_Bare;
+				DressPerson(&sWear, sPerson.uiPerson, sPerson.eAge, sPerson.eDress);
+				if (IsPutTogetherAs(pcPaintings, &sWear, psChoice))
+				{
+					pasDest->Add(&sPerson);
+				}
+				continue;
+			}
+			for (ui = 0; ui < sizeof(gaeDresses) / sizeof(EPersonDress); ui++)
+			{
+				sPerson.eDress = gaeDresses[ui];
 				DressPerson(&sWear, sPerson.uiPerson, sPerson.eAge, sPerson.eDress);
 				if (IsPutTogetherAs(pcPaintings, &sWear, psChoice))
 				{
@@ -309,6 +328,25 @@ void FindPeopleOf(CPersonPaintings* pcPaintings, const SPiecesChoice* psChoice, 
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Any of the first PIECES_NUMBERS numbers, as likely to be a man as a woman or a child, at any age and in any clothes.  Their
+// pace isn't set.
+//
+//////////////////////////////////////////////////////////////////////////
+void PickAnyone(CRandom* pcRandom, SStagePerson* psPerson)
+{
+	int32	iBuild;
+
+	iBuild = pcRandom->Next(0, PB_Max - 1);
+	psPerson->uiPerson = (uint32)pcRandom->Next(0, PIECES_NUMBERS - 1);
+	psPerson->eAge = (iBuild == PB_Child) ? AG_Child : (EPersonAge)pcRandom->Next(AG_Teen, AG_Max - 1);
+	psPerson->bWoman = iBuild == PB_Woman;
+	psPerson->eDress = gaeDresses[pcRandom->Next(0, sizeof(gaeDresses) / sizeof(EPersonDress) - 1)];
+	psPerson->bGiven = false;
 }
 
 
@@ -489,7 +527,7 @@ bool MakePersonOf(CPersonPaintings* pcPaintings, const SPiecesChoice* psChoice, 
 
 	psPerson->eAge = (psChoice->uiBuild == PB_Child) ? AG_Child : AG_Grown;
 	psPerson->bWoman = psChoice->uiBuild == PB_Woman;
-	psPerson->eDress = (psChoice->eType == BT_Towel) ? PDR_Wash : PDR_Street;
+	psPerson->eDress = (psChoice->eType == BT_Towel) ? PDR_Wash : ((psChoice->eType == BT_Bare) ? PDR_Bare : PDR_Street);
 	MakePersonWear(&sWear, psPerson->uiPerson, psPerson->eAge, psPerson->bWoman);
 	sWear.auiStyles[PS_Pack] = PERSON_NO_PACK;
 	if (!WearChosenBody(pcPaintings, psChoice, &sWear) || !WearChosenHead(pcPaintings, psChoice, &sWear))

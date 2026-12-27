@@ -149,11 +149,15 @@ SStageSeat* CPersonStage::GetSeat(void) { return mbSeat ? &msSeat : NULL; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever would have nothing on has a towel, as in the viewer's picture of whoever's chosen.
+// Whoever has nothing on for a part of what they do has a towel, as in the viewer's picture of whoever's chosen.  Only somebody
+// grown who's been chosen with nothing on is without one.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPersonStage::Dress(EPersonDress eDress)
 {
+	bool	bBare;
+
+	bBare = (eDress == PDR_Bare) && (msPerson.eDress == PDR_Bare) && (msPerson.eAge >= AG_Grown);
 	meDressed = eDress;
 	if (msPerson.bGiven && (eDress == msPerson.eDress))
 	{
@@ -161,7 +165,7 @@ void CPersonStage::Dress(EPersonDress eDress)
 		return;
 	}
 	MakePersonWear(&msWear, msPerson.uiPerson, msPerson.eAge, msPerson.bWoman);
-	DressPerson(&msWear, msPerson.uiPerson, msPerson.eAge, (eDress == PDR_Bare) ? PDR_Wash : eDress);
+	DressPerson(&msWear, msPerson.uiPerson, msPerson.eAge, ((eDress == PDR_Bare) && !bBare) ? PDR_Wash : eDress);
 }
 
 

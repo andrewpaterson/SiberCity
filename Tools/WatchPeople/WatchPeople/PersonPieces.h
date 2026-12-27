@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PERSON_PIECES_H__
 #define __PERSON_PIECES_H__
+#include "BaseLib/StdRandom.h"
 #include "SiberCityLib/PersonPaintings.h"
 #include "PersonStage.h"
 
@@ -38,6 +39,7 @@ enum EBodyType
 	BT_OneGarment,		//A head, and something in one from the neck down.
 	BT_Towel,			//The same, with nothing else on.
 	BT_Armour,			//All one person's.
+	BT_Bare,			//A head, and a body with nothing on.  Only whoever's grown.
 
 	BT_Max,
 };
@@ -64,6 +66,7 @@ void		AppendPieces(CChars* pszDest, CPersonPaintings* pcPaintings, const SPerson
 
 bool		IsPutTogetherAs(CPersonPaintings* pcPaintings, const SPersonWear* psWear, const SPiecesChoice* psChoice);
 void		FindPeopleOf(CPersonPaintings* pcPaintings, const SPiecesChoice* psChoice, CArrayTemplate<SStagePerson>* pasDest);
+void		PickAnyone(CRandom* pcRandom, SStagePerson* psPerson);
 bool		MakePersonOf(CPersonPaintings* pcPaintings, const SPiecesChoice* psChoice, SStagePerson* psPerson);
 
 

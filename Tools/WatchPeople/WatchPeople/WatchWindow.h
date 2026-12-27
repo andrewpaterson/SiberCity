@@ -52,6 +52,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WATCH_ARGUMENT_TOP		"--top"
 #define WATCH_ARGUMENT_LEGS		"--legs"
 #define WATCH_ARGUMENT_PACK		"--pack"		//or none.
+#define WATCH_ARGUMENT_PICK		"--pick"		//How many times P is as good as pressed.
 #define WATCH_ARGUMENT_SIDE		"--side"		//ECitySide.
 #define WATCH_ARGUMENT_SIZE		"--size"		//0 to WATCH_SIZES - 1.
 #define WATCH_ARGUMENT_STILL	"--still"		//The floor is, and they walk across it.
@@ -91,11 +92,13 @@ protected:
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
+	CRandom						mcRandom;		//Who P has next.
 	size						muiAct;
 	int32						miSize;
 	int32						miSpeed;		//WATCH_SLOWEST to WATCH_FASTEST: 0 is the city's.
 	int32						miBehind;		//Milliseconds the stage is behind the window.
 	int32						miStopTick;		//--tick's, or -1.
+	int32						miPicks;		//--pick's.
 	bool						mbStopped;
 	bool						mbListed;		//The list has been scrolled to what it begins with.
 	bool						mbValid;

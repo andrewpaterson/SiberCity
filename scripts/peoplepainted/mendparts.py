@@ -226,15 +226,42 @@ def same(a):
                     c=painted_([e for e in S],*where(w,J,b))
                     if c:t[x,y]=c+(v[2],)
     return n,b,r
+#The step whose chest or back somebody's others are painted from, where it's not the one that's most like the figure's: (who, from behind, gait): steps.
+TRUNK={}
+def trunk(a):
+    """A top's chest or back, painted the same in every step, out of the one that it came out best in; and nothing sticks out of it in only some of them."""
+    n,b,o,T,F=a;r={}
+    for q in GAITS:
+        S=samples(n,b,q,o,T,{k:F[q,k] for k in STEPS},"top").get("body",[]);K=TRUNK.get((n,b,q),())
+        if not S:continue
+        S=[v for k in K for v in S if v[1]==k]+[v for v in S if v[1] not in K];A={};N={}
+        for k in STEPS:
+            O,J=low_(n)[k] if b and q=="Walking" else F[q,k];X,Y=32+T[q,k][0],57+T[q,k][1];t=r["top",q,k]=dict(o["top",q,k]);M=O["top"];x0,y0,_=seen(J["neck"],b)
+            for (x,y),v in list(t.items()):
+                w=M.get((x+X,y+Y))
+                if w and w[0]=="body":
+                    c=painted_(S,*where(w,J,b))
+                    if c:t[x,y]=c+(v[2],)
+                elif not w:
+                    e=next((M[x+X+i,y+Y+j][0] for e,i,j in NEAR if (x+X+i,y+Y+j) in M),"")
+                    if e=="body":A.setdefault((round(x+X-x0),round(y+Y-y0)),[]).append((k,(x,y)))
+        for p,l in A.items():
+            if sum(len(A.get((p[0]+i,p[1]+j),())) for i in(-1,0,1) for j in(-1,0,1))<14 and len(l)<4:
+                for k,m in l:r["top",q,k].pop(m,None)
+    return n,b,r
 def loose(a):
     """What's left over: bits of a top that hang on nothing where the figure has none, and bits of a hand that were cut into the legs."""
-    n,b,o,T,F=a;r={}
+    n,b,o,T,F=a;r={};N=bared(n,F);N=N+tuple(z[0]+" hand" for z in N)
     for (q,k),(O,J) in F.items():
         was={p for p,v in O["top"].items() if v[0]=="l hand"} if b and q=="Walking" else ()
         if b and q=="Walking":O=low_(n)[k][0]
         X,Y,Z=T[q,k][:3];t=dict(o["top",q,k]);M=O["top"];L=dict(o["legs",q,k]);G=O["legs"]
+        #An arm that's been made whole was painted somewhere else.
+        for x,y in [p for p in t if N and not any((p[0]+X+32+i,p[1]+Y+57+j) in M for e,i,j in NEAR if e<=2)]:
+            z=min((((x+X+32-i)**2+(y+Y+57-j)**2,v[0]) for (i,j),v in M.items() if v[0]))[1]
+            if z in N:del t[x,y]
         for g in sorted(bits_(set(t)),key=len)[:-1]:
-            if len(g)<10 and not any((x+X+32+i,y+Y+57+j) in M for x,y in g for e,i,j in NEAR if e<=2):
+            if len(g)<40 and not any((x+X+32+i,y+Y+57+j) in M for x,y in g for e,i,j in NEAR if e<=2):
                 for p in g:del t[p]
         if was:
             #Where the hand was before the arm was lowered.
@@ -289,6 +316,7 @@ def heads(R):
             for g in sorted(bits_(set(t)),key=len)[:-1]:
                 if len(g)<3:
                     for p in g:del t[p]
+    faces.hats(D)
 def mended(R):
     from multiprocessing import Pool
     G=figures();D={(n,b):(o,T) for n,b,o,T in R};B={n:id(PEOPLE[n][0]) for n in PEOPLE};H=("head","Standing",0);Z={}
@@ -304,6 +332,7 @@ def mended(R):
         for n,b,r in p.map(hands_,[a+(C[a[0]],a[0] in SKIRTS) for a in legs(W) if not(a[1] and a[0] in WHOLE)],2):D[n,b][0].update(r)
     small=lambda A:[(n,b,{f:o[f] for f in o if f[0]=="top" and f[1] in GAITS},T,F,z) for n,b,o,T,F,z in A]
     with Pool(FEW) as p:
+        for n,b,r in p.map(trunk,[a for a in legs([n for n in PEOPLE if n not in BATHERS and PEOPLE[n][3] not in ONEPIECE]) if not(a[1] and a[0] in WHOLE)],1):D[n,b][0].update(r)
         for n,b,r in p.map(same,[a for a in legs(PEOPLE) if a[:2] in SAME],1):D[n,b][0].update(r)
         for n,b,r in p.map(loose,legs(PEOPLE),2):D[n,b][0].update(r)
         for n,b,r in p.map(collars,small(J()),2):D[n,b][0].update(r)

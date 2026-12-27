@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/GlobalDataTypesIO.h"
 #include "BaseLib/GlobalMemory.h"
@@ -46,7 +47,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WATCH_INPUT_DIRECTORY	"../../../../CommonLibraries/Libraries/WinInputLib/xml"
 
 #define WATCH_KEYS_TEXT			"Space: stop, and go on.   , and .: a tick back or forward.   - and =: slower, faster.   F: the floor moves, or they do.   Z: how near.   C: a floor of another colour than theirs.   R: from the beginning."
-#define WATCH_MORE_KEYS_TEXT	"T: turn.   N and B: the next person, or the one before.   A: age.   X: man or woman.   D: clothes.   [ and ]: how fast they walk."
+#define WATCH_MORE_KEYS_TEXT	"T: turn.   P: somebody at random, of the type if one's chosen.   N and B: the next person, or the one before.   A: age.   X: man or woman.   D: clothes.   [ and ]: how fast they walk."
 
 #define WATCH_WINDOW_WIDTH		1628
 #define WATCH_WINDOW_HEIGHT		900
@@ -73,11 +74,13 @@ void CWatchWindow::Init(void)
 	mcStage.Init();
 	mcPicture.Init(WATCH_PICTURES);
 	msPieces.Init();
+	mcRandom.Init((uint32)time(NULL));
 	muiAct = 0;
 	miSize = 1;
 	miSpeed = 0;
 	miBehind = 0;
 	miStopTick = -1;
+	miPicks = 0;
 	mbStopped = false;
 	mbListed = false;
 	mbValid = false;
@@ -163,6 +166,10 @@ bool CWatchWindow::ReadValue(const char* szArgument, const char* szValue)
 	{
 		miStopTick = Greater(0, atoi(szValue));
 	}
+	else if (strcmp(szArgument, WATCH_ARGUMENT_PICK) == 0)
+	{
+		miPicks = Greater(0, atoi(szValue));
+	}
 	else if (strcmp(szArgument, WATCH_ARGUMENT_SNAPSHOT) == 0)
 	{
 		mszSnapshot.Set(szValue);
@@ -246,6 +253,10 @@ bool CWatchWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pc
 		if (msPieces.eType != BT_Any)
 		{
 			mpPieces->Choose(&msPieces);
+		}
+		for (; miPicks > 0; miPicks--)
+		{
+			PersonKey("P");
 		}
 		while ((int32)mcStage.GetTick() < miStopTick)
 		{
@@ -397,11 +408,13 @@ void CWatchWindow::Class(void)
 	M_Pointer(mpInput);
 	M_Pointer(mpInputSource);
 	U_Data(CComponentInput, mcComponentInput);
+	U_Unknown(CRandom, mcRandom);
 	U_Size(muiAct);
 	U_Int32(miSize);
 	U_Int32(miSpeed);
 	U_Int32(miBehind);
 	U_Int32(miStopTick);
+	U_Int32(miPicks);
 	U_Bool(mbStopped);
 	U_Bool(mbListed);
 	U_Bool(mbValid);
@@ -427,6 +440,7 @@ void CWatchWindow::Free(void)
 	}
 	mcPicture.Kill();
 	mcStage.Kill();
+	mcRandom.Kill();
 	mszSnapshot.Kill();
 }
 
@@ -583,7 +597,7 @@ void CWatchWindow::ShowText(void)
 
 	sz.Clear();
 	sz.Append("Number ")->Append(psPerson->uiPerson)->Append(", ")->Append(gaszAges[psPerson->eAge])->Append((psPerson->eAge == AG_Child) ? "" : (psPerson->bWoman ? " woman" : " man"));
-	sz.Append(", in ")->Append((psPerson->bGiven && (mcStage.GetDressed() == psPerson->eDress)) ? "what's been chosen for them" : gaszDresses[mcStage.GetDressed()])->Append(", going ")->Append(gaszSides[mcStage.GetSide()])->Append(", at ")->Append(psPerson->iPace)->Append(" of a fine cell's 64 a tick.   ");
+	sz.Append(", in ")->Append((psPerson->bGiven && (mcStage.GetDressed() == psPerson->eDress)) ? "what's been chosen for them" : (((mcStage.GetDressed() == PDR_Bare) && (psPerson->eDress == PDR_Bare)) ? "nothing" : gaszDresses[mcStage.GetDressed()]))->Append(", going ")->Append(gaszSides[mcStage.GetSide()])->Append(", at ")->Append(psPerson->iPace)->Append(" of a fine cell's 64 a tick.   ");
 	AppendPieces(&sz, mcPicture.GetPaintings(), psShown->psWear);
 	mpWho->SetText(sz.Text());
 
@@ -729,7 +743,16 @@ bool CWatchWindow::PersonKey(const char* szName)
 		mpPieces->Step((StringCompare(szName, "N") == 0) ? 1 : -1);
 		return true;
 	}
-	if (StringCompare(szName, "N") == 0)
+	if (mpPieces->IsChoosing() && (StringCompare(szName, "P") == 0))
+	{
+		mpPieces->Pick(&mcRandom);
+		return true;
+	}
+	if (StringCompare(szName, "P") == 0)
+	{
+		PickAnyone(&mcRandom, &sPerson);
+	}
+	else if (StringCompare(szName, "N") == 0)
 	{
 		sPerson.uiPerson++;
 		sPerson.bGiven = false;
@@ -769,6 +792,10 @@ bool CWatchWindow::PersonKey(const char* szName)
 	else
 	{
 		return false;
+	}
+	if (!mpPieces->IsChoosing() && (sPerson.eDress == PDR_Bare))
+	{
+		sPerson.eDress = PDR_Street;		//Only the panel has them with nothing on.
 	}
 	mcStage.SetPerson(&sPerson);
 	return true;

@@ -1,4 +1,4 @@
-Status: the walks and runs are mended and in the game's sheets, 2026-12-27 - faces with two pixels between the eyes, hair, collars, skirts, hands, bare arms, and the ten's walks from behind
+Status: the walks and runs are mended and in the game's sheets, 2026-12-27 - faces with two pixels between the eyes, hair, collars, skirts, hands, bare arms, chests and backs, and the ten's walks from behind
 Next: section 11, the small things left
 Waiting on the user: a look at everybody in the game or the people viewer
 
@@ -233,8 +233,16 @@ New faults it found that aren't in the sections below:
   trousers went from 78 to 16, hair in front and behind from 77 to 6, and eyes from 33 to 2.
 - faults.py known looks at the pictures as they were before mending (made/unmended.pickle), as that's where they are.
 - Faces cost 24 generations. Nothing else needed any.
+- What you saw in the viewer afterwards, and what was done:
+  - Chests and backs changed from step to step, and an old bit of arm hung behind the mesh people as they ran. Each
+    chest and back is now painted from one step's, and those bits are gone.
+  - The pilot's goggles were up on his brow and made him look like a fly. They're over his eyes, and half as tall.
+  - The boiler woman had the worker's head, a man's, in his big hat, with the chin on her collar. She has her own face,
+    a smaller hat and an open collar.
+  - The worker's own hat sits a row lower, and is the same hat from behind.
+- The viewer has a key, P, for somebody at random, of the type if one's chosen. It has a type for nothing on, which is
+  only ever somebody grown.
 - Left, all small:
-  - The worker's helmet is rounder from behind than his new one is from in front.
   - The singer's steel and boots still differ between standing, leaning and sitting.
   - Only walks and runs were mended. Hair and hands in the other poses are as they were.
 

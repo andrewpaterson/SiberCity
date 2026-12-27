@@ -31,7 +31,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const char* const	gaszBuilds[PB_Max] = { "Man", "Woman", "Child" };
 static const char* const	gaszPieceAges[AG_Max] = { "child", "teen", "grown", "old" };
-static const char* const	gaszPieceDresses[PDR_Num] = { "for the street", "for work", "for the office or school", "for the police", "for a hospital", "for home", "for washing", "for washing", "for bed" };
+static const char* const	gaszPieceDresses[PDR_Num] = { "for the street", "for work", "for the office or school", "for the police", "for a hospital", "for home", "for washing", "in nothing", "for bed" };
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -243,6 +243,24 @@ void CPiecesPanel::Step(int32 iBy)
 	if ((iNode >= 0) && (iNode < mpPeople->NumNodes()))
 	{
 		mpPeople->SelectNode(iNode);
+		mpPeople->ShowRow(mpPeople->GetSelected());
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Any other one on the list.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPiecesPanel::Pick(CRandom* pcRandom)
+{
+	int32	iPeople;
+
+	iPeople = mpPeople->NumNodes();
+	if (iPeople > 1)
+	{
+		mpPeople->SelectNode((mpPeople->GetSelectedNode() + pcRandom->Next(1, iPeople - 1)) % iPeople);
 		mpPeople->ShowRow(mpPeople->GetSelected());
 	}
 }

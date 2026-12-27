@@ -77,6 +77,7 @@ public:
 	bool				IsChoosing(void);
 	const SStagePerson*	GetChosen(void);
 	void				Step(int32 iBy);
+	void				Pick(CRandom* pcRandom);
 	CComponentEvent<CPiecesPanel>*	GetChosenEvent(void);
 
 	void				TypeSelected(void);

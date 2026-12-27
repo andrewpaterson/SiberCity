@@ -35,27 +35,23 @@ AS.update({"homeman":([],[],["shorts"]),"homechild":([],[],["slim trousers"])})
 ALONE=("guard","guardwoman")
 #Those whose head is somebody else's, and isn't wanted twice, and what it's worn as if it is.
 HEADS_AS={n:[] for n in HEADOF};HEADS_AS["guardwoman"]=["visor","helmet"];HEADS_AS["boilerwoman"]=["lamp helmet","helmet"]
-#Whose head goes on a sheet in place of its own.
-HEAD_FROM={"boilerwoman":"worker"}
 #What's only worn in one cloth, and by whoever has nothing on their feet or sandals.
 MEDICAL=("medicwoman","medicman","medicoveralls")
 AT_HOME=("homewoman","homewoman2","homeman","robeman","robewoman","homechild")+BATHERS
 def bits(p,s):return " | ".join("PAINTING_BIT(%s)"%w for w in dict.fromkeys(words(p,s))) or "0"
-def sheet_of(n,R,H=None):
-    own=n;H=H or R
+def sheet_of(n,R):
     w=max(CELL[t][2]*(len(FRAMES) if t!="head" else 2) for t in ROWS);h=sum(CELL[t][3] for t in ROWS)*2
     page=[[(0,0,0,0)]*(w*2) for _ in range(h)];top=0
     for t in ROWS:
         l,u,cw,ch=CELL[t]
         for b in(False,True):
             for i,f in enumerate(FRAMES if t!="head" else HEADS):
-                n=HEAD_FROM.get(own,own) if t=="head" else own
-                for (x,y),(c,g,v) in (H if t=="head" else R)[b][0].get((t,)+f,{}).items():
+                for (x,y),(c,g,v) in R[b][0].get((t,)+f,{}).items():
                     if not(0<=x+l<cw and 0<=y+u<ch):print(n,t,f,b,"goes past the edge",x,y);continue
                     page[top+y+u][i*cw+x+l]=tuple(c)+(255,)
                     page[top+y+u][w+i*cw+x+l]=(v,(0,128,255)[g],0 if g==OWN else percent(n,t,g,c),255)
             top+=ch
-    writea(OUT+own+".png",page)
+    writea(OUT+n+".png",page)
 HEADER="""#ifndef __PAINTING_TABLES_H__
 #define __PAINTING_TABLES_H__
 #include "PeopleTables.h"
@@ -151,7 +147,7 @@ if __name__=="__main__":
     from packs import PACKS,cut
     os.makedirs(OUT,exist_ok=True)
     with Pool(12) as p:
-        p.starmap(sheet_of,[(n,D[n],D[HEAD_FROM.get(n,n)]) for n in PEOPLE if n in D],1)
+        p.starmap(sheet_of,[(n,D[n]) for n in PEOPLE if n in D],1)
         for n,R in zip(PACKS,p.map(cut,PACKS,1)):D["pack "+n]=R
         p.starmap(sheet_of,[("pack "+n,D["pack "+n]) for n in PACKS],1)
     tables(D);print(len(D),"sheets")
