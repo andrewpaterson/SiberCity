@@ -37,27 +37,12 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The structs are what the boards' compiler lays out: nothing is where a
-// PC would pad it.
+// Nothing in the structs is where a PC would pad it.  Their sizes are
+// asserted where they're declared.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityFormatSizes(void)
 {
-	AssertSize(12, sizeof(SCitySection));
-	AssertSize(32, sizeof(SCityHeader));
-	AssertSize(8, sizeof(SCityPattern));
-	AssertSize(12, sizeof(SCityPictureEntry));
-	AssertSize(4, sizeof(SCityRegionEntry));
-	AssertSize(32, sizeof(SCityLot));
-	AssertSize(16, sizeof(SCityNode));
-	AssertSize(16, sizeof(SCityEdge));
-	AssertSize(16, sizeof(SCityLine));
-	AssertSize(16, sizeof(SCityStation));
-	AssertSize(16, sizeof(SCityRoom));
-	AssertSize(16, sizeof(SCityHome));
-	AssertSize(8, sizeof(SCityProp));
-	AssertSize(24, sizeof(SCityPropKind));
-	AssertSize(12, sizeof(SCityPropPicture));
 	AssertSize(8, offsetof(SCityPictureEntry, uiOffset));
 	AssertSize(8, offsetof(SCityPropPicture, uiOffset));
 	AssertSize(16, offsetof(SCityPropKind, auiPictures));

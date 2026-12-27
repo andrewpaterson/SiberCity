@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __CITY_FORMAT_H__
 #define __CITY_FORMAT_H__
 #include "BaseLib/PrimitiveTypes.h"
+#include "BaseLib/DataOnDisk.h"
 
 
 //The city as the machine that runs it holds it, and as its file has it: plain structs with nothing in them but whole
@@ -262,6 +263,7 @@ struct SCityRun
 	uint8		uiTurn;			//And up RUN_LOOK_SHIFT the look of the building it's of, which a board needn't know of.
 	uint8		uiLevels;
 };
+DATA_OF_FIXED_WIDTH(SCityRun, 4);
 
 
 //What stands on one square of ground: its runs, from the ground up, are from uiFirstRun to the next column's.  Above the
@@ -272,6 +274,7 @@ struct SCityColumn
 	uint8		uiBase;			//How high the bottom of its first level is, in fine cells: its ground, but for a foundation.
 	uint8		uiSlope;		//SLOPE_... flags, and its foundation's levels (GetGroundLevel).
 };
+DATA_OF_FIXED_WIDTH(SCityColumn, 4);
 
 
 //A region is a block of the game grid that is read and held as one: these columns, x first, with one more after them
@@ -280,6 +283,7 @@ struct SCityRegionColumns
 {
 	SCityColumn	asColumns[REGION_COLUMNS + 1];
 };
+DATA_OF_FIXED_WIDTH(SCityRegionColumns, 1028);
 
 
 //Something that stands on a column and is no part of its patterns.  A region's are in the order of their columns, those
@@ -294,6 +298,7 @@ struct SCityProp
 	uint8		uiState;		//The simulation's.
 	uint8		uiPad;
 };
+DATA_OF_FIXED_WIDTH(SCityProp, 8);
 
 
 #define PROP_PLACE_MASK		0x07
@@ -309,6 +314,7 @@ struct SClassBlock
 {
 	uint8		auiClasses[CLASS_BLOCK_BYTES];
 };
+DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 
 
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
@@ -364,6 +370,7 @@ struct SCitySection
 	uint32		uiItems;
 	uint32		uiOffset;		//From the file's start.
 };
+DATA_OF_FIXED_WIDTH(SCitySection, 12);
 
 
 struct SCityHeader
@@ -383,6 +390,7 @@ struct SCityHeader
 	uint16		uiMostProps;		//In a region.
 	uint16		uiMostItems;		//The same.
 };
+DATA_OF_FIXED_WIDTH(SCityHeader, 32);
 
 
 #define CITY_CLASS_BLOCK_NONE		0xffff
@@ -396,6 +404,7 @@ struct SCityPattern
 	uint16		uiFirstPicture;
 	uint16		uiPad;
 };
+DATA_OF_FIXED_WIDTH(SCityPattern, 8);
 
 
 //A picture of a pattern, in one turn and on one slope.  It's PICTURE_WIDTH across.  Packed, each row that has anything in
@@ -412,6 +421,7 @@ struct SCityPictureEntry
 	uint16		uiBytes;
 	uint32		uiOffset;		//From CITY_SECTION_PIXELS' start.  Two that look the same have one.
 };
+DATA_OF_FIXED_WIDTH(SCityPictureEntry, 12);
 
 
 #define PROP_CLASS_BLOCKS			3		//As many levels as the highest prop has.
@@ -428,6 +438,7 @@ struct SCityPropKind
 	uint8		auiSizes[4];						//By turn, how many fine cells it's across and deep: x | y << 4.
 	uint16		auiPictures[4];						//By turn.
 };
+DATA_OF_FIXED_WIDTH(SCityPropKind, 24);
 
 
 //A prop's picture, packed as a pattern's but for having all its rows.
@@ -440,6 +451,7 @@ struct SCityPropPicture
 	uint16		uiBytes;
 	uint32		uiOffset;		//From CITY_SECTION_PIXELS' start.
 };
+DATA_OF_FIXED_WIDTH(SCityPropPicture, 12);
 
 
 struct SCityRegionEntry
@@ -447,6 +459,7 @@ struct SCityRegionEntry
 	uint16		uiSector;		//From CITY_SECTION_REGIONS' start.
 	uint16		uiRuns;
 };
+DATA_OF_FIXED_WIDTH(SCityRegionEntry, 4);
 
 
 //What a simulation reads and writes.  All are as many bytes as go into a sector, so that one can be changed on the card
@@ -476,6 +489,7 @@ struct SCityLot
 	uint8		uiCondition;
 	uint16		uiPad;
 };
+DATA_OF_FIXED_WIDTH(SCityLot, 32);
 
 
 #define CITY_SERVICE_POWER			0x01
@@ -497,6 +511,7 @@ struct SCityRoom
 	uint16		uiCells;		//How many game cells it is.
 	uint16		uiState;		//The simulation's.
 };
+DATA_OF_FIXED_WIDTH(SCityRoom, 16);
 
 
 //Where someone lives, or some do who each have a bed there.
@@ -512,6 +527,7 @@ struct SCityHome
 	uint16		uiState;
 	uint16		auiPad[2];
 };
+DATA_OF_FIXED_WIDTH(SCityHome, 16);
 
 
 #define CITY_NODE_WAY_OUT			0x01	//The road leaves the city here.
@@ -527,6 +543,7 @@ struct SCityNode
 	uint8		uiFlags;		//CITY_NODE_...
 	uint16		uiState;		//The simulation's: its lights.
 };
+DATA_OF_FIXED_WIDTH(SCityNode, 16);
 
 
 //A length of road from one node to another, southwards or eastwards.
@@ -542,6 +559,7 @@ struct SCityEdge
 	uint16		auiTraffic[2];	//On it from uiFrom, and from uiTo.
 	uint16		uiPad;
 };
+DATA_OF_FIXED_WIDTH(SCityEdge, 16);
 
 
 //The canal, the railway or the motorway: straight, right across the city or as long as a leg of the canal.
@@ -557,6 +575,7 @@ struct SCityLine
 	uint8		uiCondition;	//The simulation's, as is all after.
 	uint16		auiTraffic[2];	//Eastwards or southwards, and back.
 };
+DATA_OF_FIXED_WIDTH(SCityLine, 16);
 
 
 //Where trains stop.
@@ -572,6 +591,7 @@ struct SCityStation
 	uint16		auiWaiting[2];	//How many are, on the north or west platform and on the other.
 	uint16		uiPad;
 };
+DATA_OF_FIXED_WIDTH(SCityStation, 16);
 
 
 //Where buses stop: the pavement by their front doors.
@@ -583,6 +603,7 @@ struct SCityBusStop
 	uint8		uiCondition;	//The simulation's, as is all after.
 	uint16		uiWaiting;		//How many are.
 };
+DATA_OF_FIXED_WIDTH(SCityBusStop, 8);
 
 
 //One way along a line of buses, from one way out of the city to another.  The way back is the next, or the one before if
@@ -594,6 +615,7 @@ struct SCityBusLine
 	uint16		uiStops;
 	uint16		uiPad;
 };
+DATA_OF_FIXED_WIDTH(SCityBusLine, 8);
 
 
 //A layer has a byte for each square of game cells this many a side, x first.
