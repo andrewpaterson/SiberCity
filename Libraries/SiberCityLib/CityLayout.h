@@ -33,7 +33,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //How wide a kind of road is, in game cells, its pavements included.
 struct SRoadKind
 {
-	const char*		szName;
 	int32			iWidth;		//An alley may be a cell wider.
 	int32			iPavement;	//Each side's.
 };

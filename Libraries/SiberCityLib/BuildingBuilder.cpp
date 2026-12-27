@@ -300,7 +300,6 @@ int32 CBuildingBuilder::FindBackDoor(size uiLot, ECitySide eSide)
 int32 CBuildingBuilder::GetDoorCost(int32 x, int32 y, ECitySide eSide)
 {
 	SInt32Vec2	sOutside;
-	SCityProp*	psProp;
 	int32		iDrop;
 
 	iDrop = GetDrop(x, y, eSide);
@@ -309,7 +308,7 @@ int32 CBuildingBuilder::GetDoorCost(int32 x, int32 y, ECitySide eSide)
 		return 0;
 	}
 	sOutside = GetOutside(x, y, eSide);
-	return ((iDrop > 0) && (iDrop <= DOOR_HIGHEST) && mpcGround->IsLevel(sOutside.x, sOutside.y) && (mpcGrid->GetProps(sOutside.x, sOutside.y, &psProp) == 0)) ? DOOR_STEPS : DOOR_CUT_OFF;
+	return ((iDrop > 0) && (iDrop <= DOOR_HIGHEST) && mpcGround->IsLevel(sOutside.x, sOutside.y) && !mpcGrid->HasProps(sOutside.x, sOutside.y)) ? DOOR_STEPS : DOOR_CUT_OFF;
 }
 
 

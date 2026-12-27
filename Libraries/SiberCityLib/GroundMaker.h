@@ -86,6 +86,7 @@ public:
 	size	NumMismatches(void);
 
 protected:
+	void	KillRoads(void);
 	bool	PlanRoad(size uiRoad);
 	bool	IsPlain(SLayoutRoad* psRoad, int32 iAlong);
 	bool	IsLowest(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom);

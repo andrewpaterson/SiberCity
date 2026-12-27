@@ -83,13 +83,7 @@ void CGroundMaker::Init(CCityLayout* pcLayout, CStreetBuilder* pcStreets, CCityG
 //////////////////////////////////////////////////////////////////////////
 void CGroundMaker::Kill(void)
 {
-	size	ui;
-
-	for (ui = 0; ui < masRoads.NumElements(); ui++)
-	{
-		masRoads.Get(ui)->auiHeights.Kill();
-	}
-	masRoads.Kill();
+	KillRoads();
 	macLowest.Kill();
 	mauiCells.Kill();
 	mauiLots.Kill();
@@ -98,6 +92,22 @@ void CGroundMaker::Kill(void)
 	mpcGrid = NULL;
 	mpcStreets = NULL;
 	mpcLayout = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundMaker::KillRoads(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < masRoads.NumElements(); ui++)
+	{
+		masRoads.Get(ui)->auiHeights.Kill();
+	}
+	masRoads.Kill();
 }
 
 
@@ -207,11 +217,7 @@ void CGroundMaker::Plan(void)
 	uiRoads = mpcLayout->GetRoads()->NumElements();
 	for (;;)
 	{
-		for (ui = 0; ui < masRoads.NumElements(); ui++)
-		{
-			masRoads.Get(ui)->auiHeights.Kill();
-		}
-		masRoads.Kill();
+		KillRoads();
 		masRoads.Init();
 		bPlanned = true;
 		for (ui = 0; (ui < uiRoads) && bPlanned; ui++)
@@ -229,8 +235,7 @@ void CGroundMaker::Plan(void)
 		}
 	}
 
-	mauiCorners.Kill();
-	mauiCorners.Init();
+	mauiCorners.ReInit();
 	mauiCorners.AddNum((size)(mpcLayout->GetWidth() + 1) * (mpcLayout->GetDepth() + 1));
 	for (ui = 0; ui < mauiCorners.NumElements(); ui++)
 	{
@@ -241,8 +246,7 @@ void CGroundMaker::Plan(void)
 		SetRoadCorners(ui);
 	}
 
-	mauiLots.Kill();
-	mauiLots.Init();
+	mauiLots.ReInit();
 	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
 	{
 		mauiLots.Add();

@@ -30,9 +30,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 const SRoadKind	gasRoadKinds[] =
 {
-	{"arterial",	12,	2},		//Four lanes of 3.5 m.
-	{"street",		6,	1},		//Two.
-	{"alley",		2,	0},
+	{12,	2},		//Four lanes of 3.5 m.
+	{6,		1},		//Two.
+	{2,		0},
 };
 
 
@@ -44,6 +44,17 @@ const SLineKind	gasLineKinds[] =
 	{"motorway",	16,	LINE_LANE_WIDTH + SLIP_WIDTH,	48},
 };
 static_assert(NUM_ROWS(gasLineKinds) == LK_Max, "A row for each kind of line.");
+
+
+static const char* const	gaszGroundNames[] =
+{
+	"arterial",
+	"street",
+	"alley",
+	"pavement",
+	"lot",
+};
+static_assert(NUM_ROWS(gaszGroundNames) == CG_Max, "A name for each kind of ground.");
 
 
 const char* const	gaszDistrictNames[] =
@@ -716,8 +727,6 @@ int32 CCityLayout::GetSeenPercent(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityLayout::Report(CChars* pszDest)
 {
-	static const char* const	aszGround[] = {"arterial", "street", "alley", "pavement", "lot"};
-
 	int32				aiGround[CG_Max];
 	int32				aiLots[LU_Max];
 	int32				aiHighest[LU_Max];
@@ -748,7 +757,7 @@ void CCityLayout::Report(CChars* pszDest)
 	pszDest->Append((uint32)masDistricts.NumElements())->Append(" districts\n");
 	for (ui = 0; ui < CG_Max; ui++)
 	{
-		pszDest->Append("  ")->Append(aszGround[ui])->Append(": ")->Append(aiGround[ui])->Append(" cells, ");
+		pszDest->Append("  ")->Append(gaszGroundNames[ui])->Append(": ")->Append(aiGround[ui])->Append(" cells, ");
 		pszDest->Append((int32)((int64)aiGround[ui] * 100 / iTotal))->Append("%\n");
 	}
 	pszDest->Append("  ")->Append(GetSeenPercent())->Append("% of the roads, alleys and yards can be seen\n");

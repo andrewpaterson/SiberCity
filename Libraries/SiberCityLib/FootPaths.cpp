@@ -740,10 +740,9 @@ bool CFootPaths::HasRoom(int32 iFineX, int32 iFineY)
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::HasSpot(int32 x, int32 y)
 {
-	SCityProp*	psProp;
 	int32		i;
 
-	if (mpcGrid->GetProps(x, y, &psProp) == 0)
+	if (!mpcGrid->HasProps(x, y))
 	{
 		return true;
 	}

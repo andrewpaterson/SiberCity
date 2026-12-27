@@ -510,7 +510,6 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 {
 	SBuildingFeatures	sFeatures;
 	SInt32Vec2			sStep;
-	SCityProp*			psProp;
 	int32				iSide;
 
 	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcBuildings->IsBuilt(x, y, 0) || mpcBuildings->IsWay(x, y))
@@ -518,7 +517,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 		return false;
 	}
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
-	if ((sFeatures.uiYard == YK_Path) || (sFeatures.uiYard == YK_Water) || (sFeatures.uiThing == YT_Post) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || (mpcGrid->GetProps(x, y, &psProp) != 0))
+	if ((sFeatures.uiYard == YK_Path) || (sFeatures.uiYard == YK_Water) || (sFeatures.uiThing == YT_Post) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || mpcGrid->HasProps(x, y))
 	{
 		return false;
 	}

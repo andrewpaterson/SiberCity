@@ -93,8 +93,7 @@ void CGroundSlabs::Init(const char* szDirectory)
 	{
 		if (!Load(szDirectory, gasGroundSlabs[ui].szName))
 		{
-			masParts.Kill();
-			masParts.Init();
+			masParts.ReInit();
 			return;
 		}
 	}

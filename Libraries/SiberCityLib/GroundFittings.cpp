@@ -126,9 +126,7 @@ bool CGroundFittings::Put(int32 x, int32 y, uint16 uiProp, uint8 uiTurn)
 //////////////////////////////////////////////////////////////////////////
 bool CGroundFittings::IsBare(int32 x, int32 y)
 {
-	SCityProp*	psProp;
-
-	return mpcLayout->IsInside(x, y) && (mpcGrid->GetSlope(x, y) == SLOPE_FLAT) && (mpcGrid->GetProps(x, y, &psProp) == 0);
+	return mpcLayout->IsInside(x, y) && (mpcGrid->GetSlope(x, y) == SLOPE_FLAT) && !mpcGrid->HasProps(x, y);
 }
 
 
@@ -447,14 +445,13 @@ void CGroundFittings::PutFootBridges(void)
 //////////////////////////////////////////////////////////////////////////
 bool CGroundFittings::PutFootBridge(int32 x, int32 y, bool bAlongX)
 {
-	SCityProp*	psProp;
 	SInt32Vec2	sCell;
 	int32		i;
 
 	for (i = 0; i < 3; i++)
 	{
 		sCell = SInt32Vec2(x, y) + GetPlaceAlong(bAlongX, i, 0);
-		if (!mpcOpen->IsOpen(sCell.x, sCell.y) || (mpcGrid->GetSlope(sCell.x, sCell.y) != SLOPE_FLAT) || ((i != 1) && (mpcGrid->GetProps(sCell.x, sCell.y, &psProp) != 0)) ||
+		if (!mpcOpen->IsOpen(sCell.x, sCell.y) || (mpcGrid->GetSlope(sCell.x, sCell.y) != SLOPE_FLAT) || ((i != 1) && mpcGrid->HasProps(sCell.x, sCell.y)) ||
 			((mpcOpen->GetCell(sCell.x, sCell.y)->uiYard == YK_Water) != (i == 1)) || (mpcGrid->GetGroundHeight(sCell.x, sCell.y) != mpcGrid->GetGroundHeight(x, y)))
 		{
 			return false;
@@ -473,7 +470,6 @@ bool CGroundFittings::PutFootBridge(int32 x, int32 y, bool bAlongX)
 void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 {
 	SBuildingFeatures	sFeatures;
-	SCityProp*			psProp;
 	SLayoutLot*			psLot;
 	SInt32Vec2			sStep;
 	EOpenEdge			eEdge;
@@ -489,7 +485,7 @@ void CGroundFittings::PutEdge(int32 x, int32 y, ECitySide eSide)
 		return;
 	}
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
-	if (((sFeatures.uiWalls & (1 << eSide)) != 0) || mpcBuildings->IsWay(x, y) || mpcBuildings->IsBeforeDoor(x, y) || (mpcGrid->GetProps(x, y, &psProp) != 0))
+	if (((sFeatures.uiWalls & (1 << eSide)) != 0) || mpcBuildings->IsWay(x, y) || mpcBuildings->IsBeforeDoor(x, y) || mpcGrid->HasProps(x, y))
 	{
 		return;
 	}

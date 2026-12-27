@@ -489,6 +489,18 @@ size CCityGrid::GetProps(int32 x, int32 y, SCityProp** ppsProps)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityGrid::HasProps(int32 x, int32 y)
+{
+	SCityProp*	psProp;
+
+	return GetProps(x, y, &psProp) > 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many fine cells higher than its base sloping ground is under the
 // middle of what's sSize fine cells from sCorner in its game cell, to the
 // nearest: how far a slope lifts what stands on it.

@@ -43,14 +43,14 @@ static const SMapColour	gasGroundColours[] =
 static_assert(NUM_ROWS(gasGroundColours) == CG_Lot, "A row for each ground but a lot's.");
 
 
-static const char* const	gaszGroundNames[] =
+static const char* const	gaszKeyNames[] =
 {
 	"main road",
 	"street",
 	"alley",
 	"pavement",
 };
-static_assert(NUM_ROWS(gaszGroundNames) == CG_Lot, "A name for each ground but a lot's.");
+static_assert(NUM_ROWS(gaszKeyNames) == CG_Lot, "A name for each ground but a lot's.");
 
 
 static const SMapColour	gasDistrictColours[] =
@@ -383,7 +383,7 @@ void GetCityMapKey(ECityMapColours eColours, CArrayTemplate<SCityMapKey>* pasDes
 	}
 	for (i = CG_Arterial; i <= CG_Pavement; i++)
 	{
-		AddMapKey(pasDest, &gasGroundColours[i], 100, gaszGroundNames[i]);
+		AddMapKey(pasDest, &gasGroundColours[i], 100, gaszKeyNames[i]);
 	}
 }
 

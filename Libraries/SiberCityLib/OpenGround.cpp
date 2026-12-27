@@ -222,7 +222,18 @@ EPlantHealth COpenGround::GetHealthIn(int32 iAir)
 //////////////////////////////////////////////////////////////////////////
 EPlantHealth COpenGround::GetHealth(int32 x, int32 y)
 {
-	return GetHealthIn(GetAir(x, y) + GetChance(x, y, CH_PlantAir) * AIR_LUCK / 100 - AIR_LUCK / 2);
+	return GetHealthWith(x, y, GetChance(x, y, CH_PlantAir));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With so much luck, 0 to 99.
+//
+//////////////////////////////////////////////////////////////////////////
+EPlantHealth COpenGround::GetHealthWith(int32 x, int32 y, int32 iChance)
+{
+	return GetHealthIn(GetAir(x, y) + iChance * AIR_LUCK / 100 - AIR_LUCK / 2);
 }
 
 
@@ -658,7 +669,7 @@ void COpenGround::PlanGrass(int32 x, int32 y)
 	psLot = mpcLayout->GetLotAt(x, y);
 	if (gasLotPlans[psLot->eUse].eYard == YK_Grass)
 	{
-		psCell->uiYard = auiYards[GetHealthIn(GetAir(x, y) + GetChance(x / 3, y / 3, CH_GrassAir) * AIR_LUCK / 100 - AIR_LUCK / 2)];
+		psCell->uiYard = auiYards[GetHealthWith(x, y, GetChance(x / 3, y / 3, CH_GrassAir))];
 	}
 	else if ((psLot->eUse == LU_Vacant) && (GetChance(x / 3, y / 3, CH_VacantGrass) < GetAir(x, y) / 2))
 	{

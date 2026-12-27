@@ -211,9 +211,7 @@ bool CLineFittings::Moor(SInt32Vec2 sCell, ECitySide eBow, int32 iHolds, uint16 
 //////////////////////////////////////////////////////////////////////////
 bool CLineFittings::IsOpenWater(int32 x, int32 y)
 {
-	SCityProp*	psProp;
-
-	return IsCanalWater(mpcLayout, x, y) && (mpcGrid->GetProps(x, y, &psProp) == 0);
+	return IsCanalWater(mpcLayout, x, y) && !mpcGrid->HasProps(x, y);
 }
 
 
@@ -320,11 +318,10 @@ void CLineFittings::PutQuayThings(void)
 //////////////////////////////////////////////////////////////////////////
 void CLineFittings::PutQuayThing(int32 x, int32 y, ECitySide eSide, bool bDocks)
 {
-	SCityProp*	psProp;
 	int32		iPick;
 
 	iPick = GetChance(x, y, CH_QuayThing);
-	if ((iPick < 60) && (mpcGrid->GetProps(x, y, &psProp) == 0))
+	if ((iPick < 60) && !mpcGrid->HasProps(x, y))
 	{
 		mcPlacer.PutThing(x, y, mpcGrid->GetGroundHeight(x, y) + PROP_FOOT, (uint16)((iPick < 22) ? PR_LifeRing : ((bDocks && (iPick < 42)) ? PR_QuayLadder : PR_MooringPost)), (uint8)eSide);
 	}
@@ -378,9 +375,7 @@ void CLineFittings::PutCranes(void)
 //////////////////////////////////////////////////////////////////////////
 bool CLineFittings::IsClear(int32 x, int32 y, size uiLot)
 {
-	SCityProp*	psProp;
-
-	return mpcLayout->IsInside(x, y) && (mpcLayout->GetCell(x, y)->uiLot == uiLot) && (mpcGrid->GetProps(x, y, &psProp) == 0) &&
+	return mpcLayout->IsInside(x, y) && (mpcLayout->GetCell(x, y)->uiLot == uiLot) && !mpcGrid->HasProps(x, y) &&
 		(mpcGrid->GetPatternKind(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2, mpcGrid->GetGroundHeight(x, y) + PATTERN_SIZE) == FK_Air);
 }
 

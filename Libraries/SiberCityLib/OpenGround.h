@@ -130,6 +130,7 @@ public:
 	static EPlantHealth	GetHealthIn(int32 iAir);
 
 protected:
+	EPlantHealth	GetHealthWith(int32 x, int32 y, int32 iChance);
 	bool			CanBank(int32 x, int32 y);
 	void			PlanBank(int32 x, int32 y);
 	void			PlanPark(size uiLot);
