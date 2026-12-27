@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPassing.h"
 #include "DoorTurns.h"
 #include "CityRoutes.h"
+#include "CityThreads.h"
 #include "CityTraffic.h"
 #include "WayRooms.h"
 
@@ -60,6 +61,16 @@ struct SStander
 };
 
 
+//What the traffic's told of one who's walking.
+struct SWalkerTold
+{
+	SInt32Vec2	sCell;		//Where they are,
+	SInt32Vec2	sGoing;		//and the next that they're in.
+	bool		bStreet;	//Or there's nothing to tell.
+	bool		bInRoad;
+};
+
+
 //Everybody who's on their way somewhere: out of one building, along the streets and into another.  The streets are walked
 //by everyone, as traffic waits for them.  Indoors is walked where the city's being watched, and anywhere else only
 //takes as long as it would.
@@ -83,6 +94,8 @@ protected:
 	CArrayTemplate<SStander>	masStanders;
 	CArrayTemplate<SBlocked>	masBlocked;		//Since the last tick.
 	CArrayTemplate<SBlocked>	masShoves;		//The same: whoever came up out of the road, and whom they pushed.
+	CCityThreads*				mpcThreads;		//May be NULL.
+	CArrayTemplate<SWalkerTold>	masTold;		//Of each of those who are walking, in their order.
 	CArrayTemplate<SInt32Vec2>	masOthersInRoad;	//Those who aren't walking and are there all the same, until the traffic's been told.
 	CArrayTemplate<SIndoorStep>	masRound;		//A way round somebody.
 	CArrayTemplate<SInt32Vec2>	masOther;		//Another way along the streets.
@@ -91,7 +104,7 @@ public:
 	void			Init(void);
 	void			Kill(void);
 
-	void			Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* pcRoutes, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed);
+	void			Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* pcRoutes, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed, CCityThreads* pcThreads = NULL);
 	bool			SetShown(SInt32Vec2 sMiddle, int32 iFar);
 	bool			IsShown(SPlace sPlace);
 
@@ -243,6 +256,8 @@ protected:
 	bool			IsNearKerb(SCityWalker* psWalker);
 	void			Face(SCityWalker* psWalker);
 	void			TellTraffic(void);
+	void			FindTold(SCityWalker* psWalker, SWalkerTold* psTold);
+	static void		ShareTold(void* pvWalkers, size uiFrom, size uiEnd);
 	void			KeepBeside(uint16 uiWho);
 	SInt32Vec2		GetAside(SCityWalker* psWith);
 	SInt32Vec2		GetBeside(SCityWalker* psWith);

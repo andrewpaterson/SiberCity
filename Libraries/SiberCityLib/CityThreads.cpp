@@ -207,3 +207,19 @@ void CCityThreads::TakeParts(void)
 //////////////////////////////////////////////////////////////////////////
 int32 CCityThreads::NumThreads(void) const { return (int32)masThreads.NumElements() + 1; }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever asks does all of it if pcThreads is NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+void ShareAmong(CCityThreads* pcThreads, CityShareFunction fShare, void* pvData, size uiParts, size uiEach)
+{
+	if (pcThreads == NULL)
+	{
+		fShare(pvData, 0, uiParts);
+		return;
+	}
+	pcThreads->Share(fShare, pvData, uiParts, uiEach);
+}
+

@@ -242,6 +242,7 @@ protected:
 	CArrayTemplate<uint32>			mauiPostSpots;	//By post, HOME_SPOTS_NONE for one that's somewhere not gone into.
 	CArrayTemplate<uint8>			mauiLonger;		//How long each's way to work or to school takes, in WAY_AS_RECKONED-ths of what's reckoned.
 	CArrayTemplate<uint16>			mauiArrived;
+	CArrayTemplate<uint8>			mauiMay;		//By who they are: whether there may be something for them, which several threads look for at a time.
 	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's
 													//looked for, and so never when it's saved.
 	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
@@ -421,6 +422,8 @@ protected:
 	void				PutOff(uint16 uiWho, SWant* psWant) override;
 	void				PassHeld(void);
 	void				PassTogether(void);
+	bool				MayJoin(uint16 uiWho);
+	static void			ShareMayJoin(void* pvWalking, size uiFrom, size uiEnd);
 	void				PassOnlookers(void);
 	void				PassFightsSeen(void);
 	void				WatchFight(SFight* psFight);
@@ -440,6 +443,8 @@ protected:
 	void				TellPaths(void);
 	bool				IsDark(void);
 	void				PassTalks(void);
+	bool				MayTalk(uint16 uiWho);
+	static void			ShareMayTalk(void* pvPeople, size uiFrom, size uiEnd);
 	uint16				GetLiked(uint16 uiWho, uint8 uiTie, int8 iBackLeast);
 	void				AskAlong(uint16 uiWho);
 	bool				Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiShop);
@@ -492,9 +497,12 @@ protected:
 	bool				CanStopToTalk(uint16 uiWho);
 	uint32				GetPairHash(uint16 uiWho, uint16 uiOther, uint32 uiSalt);
 	void				MeetInStreet(uint16 uiWho);
+	bool				MayMeet(uint16 uiWho, uint16 uiOther);
 	bool				IsAtEase(uint16 uiWho);
 	bool				IsBesideToTalk(uint16 uiWho, uint16 uiOther);
 	void				TalkBeside(uint16 uiWho);
+	bool				IsWithThem(uint16 uiWho);
+	uint16				FindBeside(uint16 uiWho);
 	void				BeginTalk(uint16 uiWho, uint16 uiOther, uint32 uiTicks, bool bStreet);
 	void				PassTalk(uint16 uiWho);
 	void				StayFor(uint16 uiWho, uint16 uiGuest);

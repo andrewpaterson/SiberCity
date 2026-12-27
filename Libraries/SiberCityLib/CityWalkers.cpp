@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityWalkers.h"
 
 
+#define WALKERS_EACH			64		//How many a thread sees to at a time.
 #define WALKER_WAYS_EACH_TICK	32		//Whoever is left over sets off on the next.
 #define SHUNS_MARKED			255		//Only where there's trouble now.
 #define OTHER_WAY_MOST			16		//Game cells that a way round trouble is longer by.
@@ -135,6 +136,8 @@ void CCityWalkers::Init(void)
 	masStanders.Init();
 	masBlocked.Init();
 	masShoves.Init();
+	mpcThreads = NULL;
+	masTold.Init();
 	masOthersInRoad.Init();
 	masRound.Init();
 	masOther.Init();
@@ -157,6 +160,7 @@ void CCityWalkers::Kill(void)
 	masRound.Kill();
 	masOther.Kill();
 	masOthersInRoad.Kill();
+	masTold.Kill();
 	masShoves.Kill();
 	masBlocked.Kill();
 	masStanders.Kill();
@@ -174,7 +178,7 @@ void CCityWalkers::Kill(void)
 // Nobody's going anywhere.  The four outlive it, and pcTraffic may be NULL.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* pcRoutes, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed)
+void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* pcRoutes, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed, CCityThreads* pcThreads)
 {
 	CRandom	cRandom;
 	size	ui;
@@ -185,6 +189,7 @@ void CCityWalkers::Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* p
 	mpcWays = pcWays;
 	mpcRoutes = pcRoutes;
 	mpcTraffic = pcTraffic;
+	mpcThreads = pcThreads;
 	cRandom.Init(uiSeed);
 	for (ui = 0; ui < uiPeople; ui++)
 	{
@@ -1181,36 +1186,25 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::TellTraffic(void)
 {
-	SCityWalker*	psWalker;
-	SInt32Vec2		sCell;
-	SInt32Vec2		sGoing;
+	SWalkerTold*	psTold;
 	size			ui;
 
 	if (mpcTraffic == NULL)
 	{
 		return;
 	}
+	masTold.GrowToAtLeastNumElements(mauiWalking.NumElements());
+	ShareAmong(mpcThreads, ShareTold, this, mauiWalking.NumElements(), WALKERS_EACH);
 	mpcTraffic->ClearPeople();
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
 	{
-		psWalker = Get(*mauiWalking.Get(ui));
-		if (psWalker->uiLeg == WK_Street)
+		psTold = masTold.Get(ui);
+		if (psTold->bStreet)
 		{
-			//The next they're in, which is after the one they're stepping into if they're already there.
-			sCell = GetWalkCell(psWalker->GetLine());
-			sGoing = GetWalkCell(psWalker->sNext);
-			if ((sCell.x == sGoing.x) && (sCell.y == sGoing.y) && (mpcTraffic->IsOnCrossing(sCell)) && ((size)psWalker->uiStep + 1 < psWalker->asWay.NumElements()))
+			mpcTraffic->AddPerson(psTold->sCell, psTold->sGoing);
+			if (psTold->bInRoad)
 			{
-				sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);
-			}
-			if (IsNearKerb(psWalker))
-			{
-				sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);		//Nothing more sets out across the way they're coming.
-			}
-			mpcTraffic->AddPerson(sCell, sGoing);
-			if ((psWalker->bRunning && mpcTraffic->IsOnCrossing(sCell)) || IsOffKerb(psWalker))
-			{
-				mpcTraffic->AddInRoad(GetFlat(psWalker->sPlace));
+				mpcTraffic->AddInRoad(GetFlat(Get(*mauiWalking.Get(ui))->sPlace));
 			}
 		}
 	}
@@ -1219,6 +1213,51 @@ void CCityWalkers::TellTraffic(void)
 		mpcTraffic->AddInRoad(*masOthersInRoad.Get(ui));
 	}
 	masOthersInRoad.ReInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By any of the city's threads, each for other walkers.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::ShareTold(void* pvWalkers, size uiFrom, size uiEnd)
+{
+	CCityWalkers*	pcWalkers;
+	size			ui;
+
+	pcWalkers = (CCityWalkers*)pvWalkers;
+	for (ui = uiFrom; ui < uiEnd; ui++)
+	{
+		pcWalkers->FindTold(pcWalkers->Get(*pcWalkers->mauiWalking.Get(ui)), pcWalkers->masTold.Get(ui));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It changes nothing but what's kept of their own kerb.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
+{
+	psTold->bStreet = psWalker->uiLeg == WK_Street;
+	if (!psTold->bStreet)
+	{
+		return;
+	}
+	//The next they're in, which is after the one they're stepping into if they're already there.
+	psTold->sCell = GetWalkCell(psWalker->GetLine());
+	psTold->sGoing = GetWalkCell(psWalker->sNext);
+	if ((psTold->sCell.x == psTold->sGoing.x) && (psTold->sCell.y == psTold->sGoing.y) && (mpcTraffic->IsOnCrossing(psTold->sCell)) && ((size)psWalker->uiStep + 1 < psWalker->asWay.NumElements()))
+	{
+		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);
+	}
+	if (IsNearKerb(psWalker))
+	{
+		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);		//Nothing more sets out across the way they're coming.
+	}
+	psTold->bInRoad = (psWalker->bRunning && mpcTraffic->IsOnCrossing(psTold->sCell)) || IsOffKerb(psWalker);
 }
 
 

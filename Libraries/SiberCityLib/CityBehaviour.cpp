@@ -128,6 +128,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiUp.Init();
 	mauiCustomers.Init();
 	mauiArrived.Init();
+	mauiMay.Init();
 	mauiOpen.Init();
 }
 
@@ -177,6 +178,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint8>, mauiLonger);
 	U_Bool(mbFromHome);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
+	U_Unknown(CArrayTemplate<uint8>, mauiMay);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
 	M_Pointer(mpStepper);
 	U_Bool(mbRunningUp);
@@ -192,6 +194,7 @@ void CCityBehaviour::Free(void)
 {
 	mauiOpen.Kill();
 	mauiArrived.Kill();
+	mauiMay.Kill();
 	mauiLonger.Kill();
 	mauiPostSpots.Kill();
 	masHolders.Kill();
@@ -289,13 +292,15 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mauiOpen.ReInit();
 	mauiOpen.AddNum(msParts.pcHomes->NumAreas());
 	mauiOpen.Zero();
-	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed);
+	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed, msParts.pcThreads);
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
 	mcFights.Make(msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, &mcStanding, muiSeed);
 	mcShown.Make(this);
 	masNow.ReInit();
 	masNow.AddNum(NumWhos());
+	mauiMay.ReInit();
+	mauiMay.AddNum(NumWhos());
 	TellPaths();
 	masQuarrels.ReInit();
 	masPushed.ReInit();
@@ -871,14 +876,9 @@ void CCityBehaviour::FindWants(uint16 uiFrom, uint16 uiEnd)
 {
 	SShareWants	sWants;
 
-	if (msParts.pcThreads == NULL)
-	{
-		FindWantsOf(uiFrom, uiEnd);
-		return;
-	}
 	sWants.pcPeople = this;
 	sWants.uiFrom = uiFrom;
-	msParts.pcThreads->Share(ShareWants, &sWants, (size)(uiEnd - uiFrom), WANTS_EACH);
+	ShareAmong(msParts.pcThreads, ShareWants, &sWants, (size)(uiEnd - uiFrom), WANTS_EACH);
 }
 
 

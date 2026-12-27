@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 
 
+#define JOINERS_EACH			64		//How many a thread sees to at a time.
 #define TOGETHER_GOALS		4						//Game cells between where two are going who may go there together.
 #define TOGETHER_NEAR		(6 * TRAFFIC_CELL)		//How far from each other they are at most for one to wait for the other,
 #define TOGETHER_WAIT		200						//and for how many ticks of a trip.
@@ -173,6 +174,43 @@ void CCityBehaviour::WaitForCompany(uint16 uiWho, uint16 uiOther)
 }
 
 
+//Those who are walking, as they're shared out.
+struct SShareWalking
+{
+	CCityBehaviour*			pcPeople;
+	CArrayTemplate<uint16>*	pauiWalking;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::MayJoin(uint16 uiWho) { return mcWalkers.IsWalking(uiWho) && (GetCompany(uiWho)->uiWaits != muiTicks) && IsFreeToJoin(uiWho); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's anybody for them to walk with, as things are.  It only reads.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::ShareMayJoin(void* pvWalking, size uiFrom, size uiEnd)
+{
+	SShareWalking*	psWalking;
+	CCityBehaviour*	pcPeople;
+	uint16			uiWho;
+	size			ui;
+
+	psWalking = (SShareWalking*)pvWalking;
+	pcPeople = psWalking->pcPeople;
+	for (ui = uiFrom; ui < uiEnd; ui++)
+	{
+		uiWho = *psWalking->pauiWalking->Get(ui);
+		*pcPeople->mauiMay.Get(uiWho) = (pcPeople->MayJoin(uiWho) && (pcPeople->FindCompany(uiWho) != BEHAVIOUR_NONE)) ? 1 : 0;
+	}
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Those who live together or like each other, and are on their way to the same place, go there side by side.  They part when they go
@@ -182,6 +220,7 @@ void CCityBehaviour::WaitForCompany(uint16 uiWho, uint16 uiOther)
 void CCityBehaviour::PassTogether(void)
 {
 	CArrayTemplate<uint16>	auiWalking;
+	SShareWalking			sWalking;
 	SCompany*				psCompany;
 	uint16					uiWho;
 	uint16					uiOther;
@@ -213,11 +252,14 @@ void CCityBehaviour::PassTogether(void)
 			GetCompany(uiOther)->uiLed = muiTicks;
 		}
 	}
+	sWalking.pcPeople = this;
+	sWalking.pauiWalking = &auiWalking;
+	ShareAmong(msParts.pcThreads, ShareMayJoin, &sWalking, auiWalking.NumElements(), JOINERS_EACH);
 	for (ui = 0; ui < auiWalking.NumElements(); ui++)
 	{
 		uiWho = *auiWalking.Get(ui);
 		psCompany = GetCompany(uiWho);
-		uiOther = (mcWalkers.IsWalking(uiWho) && (psCompany->uiWaits != muiTicks) && IsFreeToJoin(uiWho)) ? FindCompany(uiWho) : (uint16)BEHAVIOUR_NONE;
+		uiOther = ((*mauiMay.Get(uiWho) != 0) && MayJoin(uiWho)) ? FindCompany(uiWho) : (uint16)BEHAVIOUR_NONE;
 		if (uiOther != BEHAVIOUR_NONE)
 		{
 			if (IsLeader(uiWho, uiOther) ? mcWalkers.WalkBeside(uiOther, uiWho) : mcWalkers.WalkBeside(uiWho, uiOther))

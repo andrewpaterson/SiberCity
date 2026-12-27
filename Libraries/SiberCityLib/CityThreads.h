@@ -76,6 +76,7 @@ protected:
 
 
 int32	GetCityThread(void);
+void	ShareAmong(CCityThreads* pcThreads, CityShareFunction fShare, void* pvData, size uiParts, size uiEach);
 
 
 #endif // __CITY_THREADS_H__
