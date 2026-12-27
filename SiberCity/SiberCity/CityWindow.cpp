@@ -628,6 +628,10 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 		if (mpSimulation->GetMinute() != iMinute)
 		{
 			ShowStatus();
+			if (muiChosen != BEHAVIOUR_NONE)
+			{
+				ShowPerson();
+			}
 		}
 	}
 }
@@ -738,6 +742,7 @@ void CCityWindow::ShowArea(void)
 	}
 	mpMapDraw->SetMark(mpMap, msMiddle);
 	ShowStatus();
+	ShowPerson();
 }
 
 
@@ -845,7 +850,6 @@ void CCityWindow::ShowStatus(void)
 	}
 	mpStatus->SetText(szStatus.Text());
 	szStatus.Kill();
-	ShowPerson();
 }
 
 
@@ -1076,6 +1080,7 @@ void CCityWindow::FollowPointed(void)
 	Follow();
 	ShowMovers();
 	ShowStatus();
+	ShowPerson();
 }
 
 
@@ -1121,6 +1126,7 @@ void CCityWindow::GoToSight(void)
 	}
 	ShowMovers();
 	ShowStatus();
+	ShowPerson();
 }
 
 
