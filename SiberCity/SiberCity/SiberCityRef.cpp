@@ -23,7 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "WinRefLib/WinRefWindowFactory.h"
 #include "WinRefLib/WinRefInput.h"
-#include "CityWindow.h"
+#include "SiberCityProgram.h"
 
 
 //The reference screen: a common developer's.
@@ -45,7 +45,7 @@ int __cdecl main(int argc, char* argv[])
 {
 	bool	bResult;
 
-	InitCityWindowGlobals();
+	InitProgramGlobals();
 
 	{
 		Ptr<CWinRefWindowFactory>	pNativeFactory;
@@ -66,7 +66,7 @@ int __cdecl main(int argc, char* argv[])
 		pNativeFactory = NULL;
 	}
 
-	KillCityWindowGlobals();
+	KillProgramGlobals();
 	return bResult ? 0 : 1;
 }
 

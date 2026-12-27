@@ -24,7 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "X11Lib/X11WindowFactory.h"
 #include "X11Lib/X11Input.h"
-#include "CityWindow.h"
+#include "SiberCityProgram.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -37,7 +37,7 @@ int main(int argc, char* argv[])
 {
 	bool	bResult;
 
-	InitCityWindowGlobals();
+	InitProgramGlobals();
 
 	{
 		Ptr<CX11WindowFactory>	pNativeFactory;
@@ -61,7 +61,7 @@ int main(int argc, char* argv[])
 		pNativeFactory = NULL;
 	}
 
-	KillCityWindowGlobals();
+	KillProgramGlobals();
 	return bResult ? 0 : 1;
 }
 

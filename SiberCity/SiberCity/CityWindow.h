@@ -228,10 +228,6 @@ protected:
 };
 
 
-void	InitCityWindowGlobals(void);
-void	KillCityWindowGlobals(void);
-bool	RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[]);
-
 
 #endif // __CITY_WINDOW_H__
 

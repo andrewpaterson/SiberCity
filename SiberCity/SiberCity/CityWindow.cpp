@@ -22,12 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include <string.h>
 #include "BaseLib/FileUtil.h"
-#include "BaseLib/GlobalDataTypesIO.h"
-#include "BaseLib/GlobalMemory.h"
-#include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
-#include "BaseLib/TypeConverter.h"
-#include "BaseLib/TypeNames.h"
 #include "SiberCityLib/CityMap.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/CityReport.h"
@@ -1496,64 +1491,3 @@ void CCityWindow::Snapshot(Ptr<CWindow> pWindow)
 	}
 	miSnapshotTicks--;
 }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void InitCityWindowGlobals(void)
-{
-	gcLogger.Init();
-	TypesInit();
-	TypeConverterInit();
-	MemoryInit();
-	DataIOInit();
-	ObjectsInit();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-//noinspection DuplicatedCode: each program ends what it started, the other way round.
-void KillCityWindowGlobals(void)
-{
-	ObjectsFlush();
-	ObjectsKill();
-	DataIOKill();
-	MemoryKill();
-	TypeConverterKill();
-	TypesKill();
-	gcLogger.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The root holds the window while it runs on the host's window factory
-// and input.  szInputDirectory has WinInputLib's XML device descriptions.
-//
-//////////////////////////////////////////////////////////////////////////
-//noinspection DuplicatedCode: Melee's window's: each app is rooted while it runs, and they share no base.
-bool RunCityWindow(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[])
-{
-	Ptr<CCityWindow>	pWindow;
-	bool				bResult;
-
-	//Validating every object each time one changes is too slow for the text's glyphs.  They are validated once at the end.
-	gcObjects.DisableValidation();
-
-	pWindow = OTMalloc<CCityWindow>();
-	ORoot()->Add(pWindow);
-	bResult = pWindow->Setup(pcNativeFactory, pcNativeInput, szInputDirectory, argc, argv);
-	bResult = bResult && pWindow->Run();
-	ORoot()->Remove(pWindow);
-	pWindow = NULL;
-
-	gcObjects.EnableValidation();
-	gcObjects.ValidateObjectsConsistency();
-	return bResult;
-}
-

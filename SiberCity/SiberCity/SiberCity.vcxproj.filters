@@ -33,6 +33,9 @@
     <ClCompile Include="PersonPane.cpp">
       <Filter>Source\Window</Filter>
     </ClCompile>
+    <ClCompile Include="SiberCityProgram.cpp">
+      <Filter>Source\App</Filter>
+    </ClCompile>
     <ClCompile Include="SiberCityRef.cpp">
       <Filter>Source\App</Filter>
     </ClCompile>
@@ -64,6 +67,9 @@
     </ClInclude>
     <ClInclude Include="PersonPane.h">
       <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="SiberCityProgram.h">
+      <Filter>Source\App</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

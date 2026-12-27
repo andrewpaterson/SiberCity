@@ -149,6 +149,7 @@
     <ClCompile Include="SiberCity_Linux.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Reference|GCC-x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="SiberCityProgram.cpp" />
     <ClCompile Include="SiberCityRef.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
@@ -173,6 +174,7 @@
     <ClInclude Include="MapCanvasDraw.h" />
     <ClInclude Include="MapKeyPane.h" />
     <ClInclude Include="PersonPane.h" />
+    <ClInclude Include="SiberCityProgram.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">

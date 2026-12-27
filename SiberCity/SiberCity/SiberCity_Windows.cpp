@@ -26,7 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "WinGdiLib/WinGDIWindowFactory.h"
 #include "WinInputLib/WinInput.h"
-#include "CityWindow.h"
+#include "SiberCityProgram.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -40,7 +40,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 	bool	bResult;
 
 	BreakOnAllocation(0);
-	InitCityWindowGlobals();
+	InitProgramGlobals();
 
 	{
 		Ptr<CWinGDIWindowFactory>	pNativeFactory;
@@ -62,7 +62,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		pNativeFactory = NULL;
 	}
 
-	KillCityWindowGlobals();
+	KillProgramGlobals();
 	LeakDetection();
 	return bResult ? 0 : 1;
 }
