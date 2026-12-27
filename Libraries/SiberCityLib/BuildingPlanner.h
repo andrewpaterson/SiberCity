@@ -120,11 +120,17 @@ protected:
 	uint8	PickStyle(const uint8* puiStyles, int32 iStyles, int32 iNot);
 
 	void	AddUnit(int32 iDoorAlong);
+	void	AddWholeUnit(void);
+	int32	LimitStoreys(int32 iLeast, int32 iMore, int32 iMost);
+	int32	GetWorksYard(void);
+	int32	GetRowUnits(void);
+	void	SetCoreBox(int32 iStoreys, uint8 uiStyle);
 	void	Set(int32 iAlong, int32 iBack, int32 iWide, int32 iDeep, int32 iLow, int32 iStoreys, uint8 uiStyle);
 	SBuiltCell*	GetCell(int32 x, int32 y);
 	void	SetCell(int32 x, int32 y, int32 iLow, int32 iStoreys, uint8 uiStyle, int32 iUnit);
 	void	PickLooks(size uiLot);
-	bool	IsLookNear(size uiLot, int32 iUnit, uint8 uiLook, int32 iAlike);
+	bool	IsLookNear(size uiLot, int32 iUnit, uint8 uiLook, bool bColour);
+	bool	IsLotNear(SLayoutLot* psOther);
 	void	PlaceCores(void);
 	void	PlaceCore(int32 iUnit);
 	bool	IsCoreClear(int32 x, int32 y, int32 iUnit);
