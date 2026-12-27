@@ -151,6 +151,26 @@ bool CBuildingFittings::IsWall(int32 x, int32 y, ECitySide eSide, int32 iStorey)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's a wall there at every storey over the ground's, if there are any.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsWallAbove(int32 x, int32 y, ECitySide eSide)
+{
+	int32	iStorey;
+
+	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
+	{
+		if (!IsWall(x, y, eSide, iStorey))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingFittings::IsHome(void) { return (mpsLot->eUse == LU_Apartments) || (mpsLot->eUse == LU_Hotel); }
@@ -398,16 +418,9 @@ bool CBuildingFittings::StandAgainst(int32 x, int32 y, ECitySide eSide, uint16 u
 	sBeside = GetBeside(x, y, eSide);
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
 	if (((sFeatures.uiOpening != WO_Window) && (sFeatures.uiOpening != WO_Blank) && (sFeatures.uiSide == eSide)) || mpcBuildings->IsBeforeDoor(sBeside.x, sBeside.y) || ((mpcLayout->GetGround(sBeside.x, sBeside.y) == CG_Lot) && mpcBuildings->IsWay(sBeside.x, sBeside.y)) ||
-		(mpcGrid->GetGroundHeight(x, y) != mpcGrid->GetGroundHeight(sBeside.x, sBeside.y)) || !IsDark(x, y, 0) || !IsDark(x, y, 1))
+		(mpcGrid->GetGroundHeight(x, y) != mpcGrid->GetGroundHeight(sBeside.x, sBeside.y)) || !IsDark(x, y, 0) || !IsDark(x, y, 1) || !IsWallAbove(x, y, eSide))
 	{
 		return false;
-	}
-	for (iStorey = 1; iStorey < mpcBuildings->GetStoreys(x, y); iStorey++)
-	{
-		if (!IsWall(x, y, eSide, iStorey))
-		{
-			return false;
-		}
 	}
 	if (!Hang(x, y, eSide, 0, PROP_FOOT, uiFoot))
 	{
@@ -890,10 +903,7 @@ void CBuildingFittings::HangFireEscape(ECitySide eSide)
 		{
 			for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 			{
-				for (iStorey = 1; (iStorey < mpcBuildings->GetStoreys(x, y)) && IsWall(x, y, eSide, iStorey); iStorey++)
-				{
-				}
-				if ((mpcBuildings->GetStoreys(x, y) < 2) || (iStorey < mpcBuildings->GetStoreys(x, y)))
+				if ((mpcBuildings->GetStoreys(x, y) < 2) || !IsWallAbove(x, y, eSide))
 				{
 					continue;
 				}
