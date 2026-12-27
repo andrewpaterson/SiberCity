@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "RoomPlanner.h"
 
 
+#define DOOR_STEP_HEIGHT	2		//Fine cells a door may be above or below the ground outside and have no steps.
+
+
 class COpenGround;
 
 

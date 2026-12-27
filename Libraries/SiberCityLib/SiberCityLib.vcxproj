@@ -29,6 +29,7 @@
     <ClCompile Include="BlockDivider.cpp" />
     <ClCompile Include="BuildingBuilder.cpp" />
     <ClCompile Include="BuildingCrossings.cpp" />
+    <ClCompile Include="BuildingDoors.cpp" />
     <ClCompile Include="BuildingFittings.cpp" />
     <ClCompile Include="BuildingLooks.cpp" />
     <ClCompile Include="BuildingPatterns.cpp" />
