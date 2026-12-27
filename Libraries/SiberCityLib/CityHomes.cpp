@@ -1112,7 +1112,7 @@ uint16 CCityHomes::GetAreaAt(SPlace sPlace)
 		return BEHAVIOUR_NONE;
 	}
 	psRoom = mpcCity->mcRooms.GetRoom(uiRoom);
-	return (psRoom->uiHome != CITY_NONE) ? *mauiHomeAreas.Get(psRoom->uiHome) : *mauiSharedAreas.Get(psRoom->uiLot);
+	return (psRoom->uiHome != CITY_NONE) ? GetAreaOf(psRoom->uiHome) : *mauiSharedAreas.Get(psRoom->uiLot);
 }
 
 

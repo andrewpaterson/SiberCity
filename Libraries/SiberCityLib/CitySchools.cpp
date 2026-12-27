@@ -210,7 +210,7 @@ uint16 CCityBehaviour::FindCot(uint16 uiBaby)
 	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
 	{
 		psPost = GetPost(uiPost);
-		uiSpot = *mauiPostSpots.Get(uiPost);
+		uiSpot = GetPostSpot(uiPost);
 		if ((psPost->uiWho != BEHAVIOUR_NONE) || (psPost->uiWage != 0) || (uiSpot == HOME_SPOTS_NONE) || (msParts.pcHomes->GetSpot(uiSpot)->uiAt != CPA_NurseryCot))
 		{
 			continue;

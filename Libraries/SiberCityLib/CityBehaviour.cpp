@@ -575,7 +575,7 @@ void CCityBehaviour::Settle(uint16 uiHousehold)
 	{
 		uiWho = (uint16)(psHousehold->uiFirst + uiMember);
 		psCreature = GetCreature(uiWho);
-		uiBed = *mauiBeds.Get(uiWho);
+		uiBed = GetBed(uiWho);
 		uiSpot = msParts.pcHomes->FindFloorSpot(psHousehold->uiDwelling, uiMember);
 		uiSpot = ((uiSpot == HOME_SPOTS_NONE) || (psCreature->uiAge == CAG_Baby)) ? uiBed : uiSpot;
 		uiSpot = (uiSpot == HOME_SPOTS_NONE) ? msParts.pcHomes->GetArea(psHousehold->uiDwelling)->uiFirstSpot : uiSpot;
@@ -1081,7 +1081,7 @@ uint16 CCityBehaviour::GetLotOfPost(uint16 uiPost)
 {
 	uint32	uiSpot;
 
-	uiSpot = *mauiPostSpots.Get(uiPost);
+	uiSpot = GetPostSpot(uiPost);
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
 		return msParts.pcCity->mcRooms.GetRoom(msParts.pcHomes->GetSpot(uiSpot)->uiRoom)->uiLot;
@@ -1097,9 +1097,11 @@ uint16 CCityBehaviour::GetLotOfPost(uint16 uiPost)
 //////////////////////////////////////////////////////////////////////////
 const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 {
+	uint32	uiSpot;
 	uint8	uiKind;
 
-	uiKind = (*mauiPostSpots.Get(uiPost) != HOME_SPOTS_NONE) ? msParts.pcHomes->GetWorkKindOf(*mauiPostSpots.Get(uiPost)) : (uint8)WORK_KIND_NONE;
+	uiSpot = GetPostSpot(uiPost);
+	uiKind = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetWorkKindOf(uiSpot) : (uint8)WORK_KIND_NONE;
 	return (uiKind != WORK_KIND_NONE) ? GetWorkKind(uiKind) : NULL;
 }
 
@@ -1224,7 +1226,7 @@ void CCityBehaviour::PickUpWalk(uint16 uiWho)
 	Follow(uiWho);
 	if (mcWalkers.IsWalking(uiWho))
 	{
-		mcWalkers.Advance(uiWho, (uint16)(muiNow - mpSteps->Get(uiWho)->uiBegan) * TICKS_IN_MINUTE);
+		mcWalkers.Advance(uiWho, GetMinutesAt(uiWho) * TICKS_IN_MINUTE);
 	}
 }
 
@@ -2224,11 +2226,11 @@ uint32 CCityBehaviour::FindBedToRest(uint16 uiWho)
 {
 	SRoomSpot*	psBed;
 
-	if (!IsHome(uiWho) || (*mauiBeds.Get(uiWho) == HOME_SPOTS_NONE) || (GetTended(uiWho) != BEHAVIOUR_NONE))
+	if (!IsHome(uiWho) || (GetBed(uiWho) == HOME_SPOTS_NONE) || (GetTended(uiWho) != BEHAVIOUR_NONE))
 	{
 		return ITEM_NONE;
 	}
-	psBed = msParts.pcHomes->GetSpot(*mauiBeds.Get(uiWho));
+	psBed = msParts.pcHomes->GetSpot(GetBed(uiWho));
 	return ((psBed->uiProp == PR_SleepingPods) && mpOffers->CanTake(psBed->uiOffer, uiWho, muiNow)) ? psBed->uiOffer : ITEM_NONE;
 }
 
@@ -2323,9 +2325,10 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 			return uiSpot;
 		}
 	}
-	if (IsAtPost(uiWho) && (*mauiPostSpots.Get(GetPerson(uiWho)->uiPost) != HOME_SPOTS_NONE))
+	uiSpot = IsAtPost(uiWho) ? GetPostSpot(GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
+	if (uiSpot != HOME_SPOTS_NONE)
 	{
-		return *mauiPostSpots.Get(GetPerson(uiWho)->uiPost);
+		return uiSpot;
 	}
 	uiWork = GetWorkArea(uiWho);
 	if (uiWork != BEHAVIOUR_NONE)
@@ -2575,7 +2578,7 @@ bool CCityBehaviour::FindShown(uint16 uiWho, SPersonShown* psDest)
 		uiPose = PERSON_POSE(uiPose & CREATURE_LEGS, PAR_Forward);
 	}
 
-	uiSpot = (psDest->bBaby && !IsAtPost(uiWho)) ? *mauiBeds.Get(uiWho) : FindSpotOf(uiWho);
+	uiSpot = (psDest->bBaby && !IsAtPost(uiWho)) ? GetBed(uiWho) : FindSpotOf(uiWho);
 	psSpot = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetSpot(uiSpot) : NULL;
 	if ((psStep != NULL) && (psStep->uiAct == TA_Go))
 	{
