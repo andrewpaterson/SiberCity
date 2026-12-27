@@ -137,7 +137,7 @@ The PC's viewer and simulator (done 2026-12-24)
 - The simulation (`CCitySimulation`): people live in the lots' homes, 20,000 of them at most, leave for work in the
   morning and walk back later, along the pavements, alleys and crossings (`CFootPaths`, which finds a shortest way). The
   clock goes faster than they walk, a minute to a second, so a walk of a few streets takes an hour or more and the
-  streets stay busy. The same city always goes the same way. Space stops time; + and - change its speed, to 16 times.
+  streets stay busy. The same city always goes the same way. Space stops time; + and - change its speed, to 18 times.
 - People are drawn over the area, which is still drawn only once (`CAreaPeople`): the pixels they cover are kept and put
   back. What is in front of them hides them, from a depth kept for each pixel (`CAreaDepths`). A finished picture is
   taken to have its guide's shape, so where it was painted another shape someone can be hidden a few pixels wrongly.

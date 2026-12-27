@@ -67,6 +67,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_MOST_BEHIND			250		//Milliseconds.  Further than this it doesn't try to catch up.
 
 
+//Times the speed people walk at, that + and - go through.
+static const int32 gaiCitySpeeds[] = {1, 2, 3, 4, 6, 8, 10, 14, 18};
+
+#define CITY_NUM_SPEEDS		((int32)(sizeof(gaiCitySpeeds) / sizeof(gaiCitySpeeds[0])))
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Before it is set up.
@@ -84,7 +90,7 @@ void CCityWindow::Init(void)
 	msPressedMiddle.Init(0, 0);
 	msPressedOffset.Init(0, 0);
 	msPressedScroll.Init(0, 0);
-	miSpeed = 1;
+	miSpeed = 0;
 	miBehind = 0;
 	meMapColours = msOptions.eMapColours;
 	mbMapDrawn = false;
@@ -517,7 +523,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 	{
 		for (; miBehind >= CITY_WINDOW_TICK_MILLISECONDS; miBehind -= CITY_WINDOW_TICK_MILLISECONDS)
 		{
-			for (i = 0; i < miSpeed; i++)
+			for (i = 0; i < gaiCitySpeeds[miSpeed]; i++)
 			{
 				mpSimulation->Tick();
 			}
@@ -766,7 +772,7 @@ void CCityWindow::ShowStatus(void)
 	pcPeople = mpSimulation->GetBehaviour();
 	szStatus.Init();
 	mpSimulation->AppendTime(&szStatus);
-	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(miSpeed)->Append("\n");
+	szStatus.Append(mbStopped ? ", stopped" : "")->Append(", speed ")->Append(gaiCitySpeeds[miSpeed])->Append("\n");
 	sMiddle = mcView.GetMiddle();
 	szStatus.Append("At ")->Append(sMiddle.x)->Append(", ")->Append(sMiddle.y)->Append(": ");
 	psCell = mcMaker.mcLayout.GetCell(sMiddle.x, sMiddle.y);
@@ -1319,18 +1325,18 @@ void CCityWindow::StopKey(SComponentInputEvent* psEvent)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::FasterKey(SComponentInputEvent* psEvent) { SetSpeed(miSpeed * 4); }
-void CCityWindow::SlowerKey(SComponentInputEvent* psEvent) { SetSpeed(miSpeed / 4); }
+void CCityWindow::FasterKey(SComponentInputEvent* psEvent) { SetSpeed(miSpeed + 1); }
+void CCityWindow::SlowerKey(SComponentInputEvent* psEvent) { SetSpeed(miSpeed - 1); }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// Which of gaiCitySpeeds, or the nearest there is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::SetSpeed(int32 iSpeed)
 {
-	miSpeed = Greater(1, Lesser(iSpeed, CITY_WINDOW_FASTEST));
+	miSpeed = Greater(0, Lesser(iSpeed, CITY_NUM_SPEEDS - 1));
 	ShowStatus();
 }
 

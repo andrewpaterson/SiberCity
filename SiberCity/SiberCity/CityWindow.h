@@ -60,7 +60,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_LEAST_HEIGHT	480
 #define CITY_WINDOW_BOARD_WIDTH		320		//The boards' screens.
 #define CITY_WINDOW_BOARD_HEIGHT	240
-#define CITY_WINDOW_FASTEST			16		//Times the speed people walk at.
 #define CITY_WINDOW_SNAPSHOT_TICKS	10		//Before --snapshot's picture is saved, so everything has been drawn.
 
 
@@ -135,7 +134,7 @@ protected:
 	SInt32Vec2					msPressedMiddle;	//and what was in the middle then.
 	SInt32Vec2					msPressedOffset;
 	SInt32Vec2					msPressedScroll;	//The map's when a drag began there.
-	int32						miSpeed;		//Times the speed people walk at.
+	int32						miSpeed;		//Which of gaiCitySpeeds.
 	int32						miBehind;		//Milliseconds the city's time is behind the window's.
 	ECityMapColours				meMapColours;
 	bool						mbMapDrawn;		//The map's of this city and in these colours,
