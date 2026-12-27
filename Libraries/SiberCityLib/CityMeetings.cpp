@@ -297,6 +297,8 @@ void CCityBehaviour::MeetBlocked(uint16 uiWho, uint16 uiOther)
 	SCityQuarrel	sQuarrel;
 	uint16			auiWhos[2];
 	int32			iTicks;
+	int32			iMine;
+	int32			iTheirs;
 	int32			i;
 	bool			abAngry[2];
 	bool			bHot;
@@ -320,7 +322,9 @@ void CCityBehaviour::MeetBlocked(uint16 uiWho, uint16 uiOther)
 	if (abAngry[0] && abAngry[1])
 	{
 		iTicks = Random(ARGUE_LEAST, ARGUE_MOST);
-		i = (GetMood(uiWho)->uiAnger + Random(0, 60) < GetMood(uiOther)->uiAnger + Random(0, 60)) ? 0 : 1;
+		iMine = GetMood(uiWho)->uiAnger + Random(0, 60);			//One at a time, as which of a line's calls is made first isn't settled.
+		iTheirs = GetMood(uiOther)->uiAnger + Random(0, 60);
+		i = (iMine < iTheirs) ? 0 : 1;
 		bHot = GetScaleSide(GetCreature(auiWhos[1 - i])->uiScales, CSC_Calm) == SS_Second;
 		sQuarrel.bFight = bHot && (Random(1, FIGHT_BLOCKED_ONE_IN) == 1);
 	}

@@ -438,6 +438,7 @@ protected:
 	bool				IsSeenTo(uint16 uiWho, uint16 uiChild);
 	void				FindOutdoors(uint16 uiWho, SWant* psWant);
 	bool				FindBench(uint16 uiWho, SWant* psWant);
+	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);
 	bool				FindStroll(uint16 uiWho, SStepAt* psAt);
 	bool				FindYard(uint16 uiWho, SStepAt* psAt);
 	uint16				FindPlayingOut(uint16 uiWho);

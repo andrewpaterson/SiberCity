@@ -145,6 +145,21 @@ bool CCityBehaviour::FindBench(uint16 uiWho, SWant* psWant)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Any game cell that's no further from another than that each way, in the city or not.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityBehaviour::GetAnyNear(SInt32Vec2 sCell, int32 iFar)
+{
+	SInt32Vec2	sNear;
+
+	sNear.y = sCell.y + Random(-iFar, iFar);		//One at a time, as which of a line's calls is made first isn't settled.
+	sNear.x = sCell.x + Random(-iFar, iFar);
+	return sNear;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where whoever asked them along goes, or else anywhere that's a walk from home, a park or a yard if there's one.  False if that's
 // a long way round.
 //
@@ -167,7 +182,7 @@ bool CCityBehaviour::FindStroll(uint16 uiWho, SStepAt* psAt)
 	bFound = false;
 	for (i = 0; (i < PLACE_TRIES) && (!bFound || !msParts.pcPaths->IsYard(sBest.x, sBest.y)); i++)
 	{
-		sCell.Init(sHome.x + Random(-STROLL_FAR, STROLL_FAR), sHome.y + Random(-STROLL_FAR, STROLL_FAR));
+		sCell = GetAnyNear(sHome, STROLL_FAR);
 		if ((abs(sCell.x - sHome.x) + abs(sCell.y - sHome.y) >= STROLL_NEAR) && msParts.pcPaths->IsWalkable(sCell.x, sCell.y) && (!bFound || msParts.pcPaths->IsYard(sCell.x, sCell.y)))
 		{
 			sBest = sCell;
@@ -207,7 +222,7 @@ bool CCityBehaviour::FindYard(uint16 uiWho, SStepAt* psAt)
 	}
 	for (i = 0; i < PLACE_TRIES; i++)
 	{
-		sCell.Init(sBy.x + Random(-iFar, iFar), sBy.y + Random(-iFar, iFar));
+		sCell = GetAnyNear(sBy, iFar);
 		if (msParts.pcPaths->IsYard(sCell.x, sCell.y) && msParts.pcPaths->IsWithin(sFrom, sCell, PLAY_WAY) && FindOutdoorPlace(uiWho, sCell, psAt))
 		{
 			return true;
@@ -259,12 +274,15 @@ uint16 CCityBehaviour::FindPlayingOut(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindOutdoorPlace(uint16 uiWho, SInt32Vec2 sCell, SStepAt* psAt)
 {
-	SPlace	sPlace;
-	int32	i;
+	SInt32Vec2	sFine;
+	SPlace		sPlace;
+	int32		i;
 
 	for (i = 0; i < CELL_TRIES; i++)
 	{
-		sPlace = MakeCityPlace(SInt32Vec2(sCell.x * PATTERN_SIZE + Random(0, PATTERN_SIZE - 1), sCell.y * PATTERN_SIZE + Random(0, PATTERN_SIZE - 1)), 0);
+		sFine.y = sCell.y * PATTERN_SIZE + Random(0, PATTERN_SIZE - 1);		//One at a time, as in GetAnyNear.
+		sFine.x = sCell.x * PATTERN_SIZE + Random(0, PATTERN_SIZE - 1);
+		sPlace = MakeCityPlace(sFine, 0);
 		if (mcStanding.IsFreeOfOthers(uiWho, sPlace) && mcStanding.IsOutOfTheWay(sPlace, CITY_NONE) && !IsPastJam(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;
