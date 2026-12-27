@@ -739,3 +739,19 @@ int32 CIndoorWays::GetFar(SPlace sFrom, SPlace sTo)
 	return iFar + ((iStoreys > STAIR_STOREYS) ? LIFT_FAR + iStoreys * LIFT_FAR_STOREY : iStoreys * (STOREY_FAR + ROUND_FAR));
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On foot to a place, as a step of a way indoors.
+//
+//////////////////////////////////////////////////////////////////////////
+SIndoorStep MakeFootStep(SPlace sPlace)
+{
+	SIndoorStep	sStep;
+
+	sStep.sPlace = GetPlaceFine(sPlace);
+	sStep.iStorey = (int16)GetPlaceStorey(sPlace);
+	sStep.bLift = false;
+	sStep.uiCore = CITY_NONE;
+	return sStep;
+}

@@ -1,0 +1,230 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "CityWalkers.h"
+
+
+#define RIDE_OFF_TICKS		8	//One in this many of those who get off does on each tick.
+#define RIDE_CLEAR_TICKS	12	//From when someone's got off until others get on.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a bus's or train's door at a stop is known by where people take turns.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint32 GetRideDoor(uint16 uiRide, uint16 uiCall) { return (1u << 24) | ((uint32)uiRide << 8) | (uiCall & 0xffu); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To somewhere near the stop, or up on the platform, to wait.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::StartRide(SCityWalker* psWalker)
+{
+	if (!IsOnFoot(psWalker))
+	{
+		psWalker->sPlace = mpcPaths->GetSpot(GetPlaceCell(GetLeg(psWalker)->sFrom), psWalker->sKeep);
+	}
+	Settle(psWalker);
+	psWalker->uiStep = 0;
+	psWalker->uiLeg = WK_AtStop;
+	psWalker->uiRide = CITY_NONE;
+	psWalker->iStorey = 0;
+	psWalker->iHidden = 0;
+	TakeTurn(psWalker, GetLeg(psWalker)->uiCall, GetLeg(psWalker)->sFrom);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To the turn that uiStep is on the way up to where one waits at a stop, from the foot of that.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::TakeTurn(SCityWalker* psWalker, uint16 uiCall, SPlace sFoot)
+{
+	CCityRides*	pcRides;
+
+	pcRides = mpcRoutes->GetRides();
+	psWalker->sNext = pcRides->GetTurn(pcRides->FindStop(GetLeg(psWalker)->uiLine, uiCall), GetPlaceCell(sFoot), psWalker->uiStep, GetWho(psWalker), psWalker->sKeep);
+	Face(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A tick of waiting, getting on, being carried along or getting off.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::Ride(SCityWalker* psWalker)
+{
+	CCityRides*	pcRides;
+	SRouteLeg*	psLeg;
+
+	pcRides = mpcRoutes->GetRides();
+	psLeg = GetLeg(psWalker);
+	switch (psWalker->uiLeg)
+	{
+	case WK_AtStop:
+		WaitForRide(psWalker);
+		return;
+	case WK_GettingOn:
+		pcRides->Hold(psWalker->uiRide);
+		if ((Step(psWalker, GetPace(psWalker)) >= 0) || (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCall) != psWalker->uiRide))
+		{
+			psWalker->uiLeg = WK_Riding;
+		}
+		return;
+	case WK_Riding:
+		if (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide)
+		{
+			mcTurns.LetOut(GetRideDoor(psWalker->uiRide, psLeg->uiCallTo), miTick, RIDE_CLEAR_TICKS);
+			if ((miTick + GetWho(psWalker)) % RIDE_OFF_TICKS == 0)
+			{
+				LeaveRide(psWalker);
+			}
+		}
+		return;
+	default:
+		GoDown(psWalker);
+		return;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They're where they wait, or go on up to it, and get on as soon as they can.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::WaitForRide(SCityWalker* psWalker)
+{
+	CCityRides*	pcRides;
+	SRouteLeg*	psLeg;
+	uint16		uiStop;
+	uint16		uiRide;
+	int32		iTurns;
+
+	pcRides = mpcRoutes->GetRides();
+	psLeg = GetLeg(psWalker);
+	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCall);
+	iTurns = pcRides->NumTurns(uiStop);
+	uiRide = (psWalker->uiStep == iTurns - 1) ? pcRides->FindStanding(psLeg->uiLine, psLeg->uiCall) : (uint16)CITY_NONE;
+	if (uiRide != CITY_NONE)
+	{
+		mcTurns.Open(GetRideDoor(uiRide, psLeg->uiCall), miTick, RIDE_CLEAR_TICKS);
+	}
+	if ((uiRide != CITY_NONE) && !mcTurns.IsLettingOut(GetRideDoor(uiRide, psLeg->uiCall), miTick) && pcRides->GetOn(uiRide))
+	{
+		psWalker->uiRide = uiRide;
+		psWalker->uiLeg = WK_GettingOn;
+		psWalker->sNext = pcRides->GetDoors(uiStop, GetPlaceCell(psLeg->sFrom), GetWho(psWalker), psWalker->sKeep);
+		Face(psWalker);
+	}
+	else if (Step(psWalker, GetPace(psWalker)) >= 0)
+	{
+		if (psWalker->uiStep == iTurns - 1)
+		{
+			psWalker->uiFacing = pcRides->GetStop(uiStop)->uiFacing;
+			return;
+		}
+		psWalker->uiStep++;
+		TakeTurn(psWalker, psLeg->uiCall, psLeg->sFrom);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They get off a few at a time, on to the pavement or on to a platform.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::LeaveRide(SCityWalker* psWalker)
+{
+	CCityRides*	pcRides;
+	SRouteLeg*	psLeg;
+	uint16		uiStop;
+
+	pcRides = mpcRoutes->GetRides();
+	psLeg = GetLeg(psWalker);
+	pcRides->GetOff(psWalker->uiRide);
+	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCallTo);
+	if (pcRides->NumTurns(uiStop) == 1)
+	{
+		NextLeg(psWalker);
+		return;
+	}
+	psWalker->uiLeg = WK_GettingOff;
+	psWalker->uiStep = (uint16)pcRides->NumTurns(uiStop);
+	psWalker->sPlace = pcRides->GetDoors(uiStop, GetPlaceCell(psLeg->sTo), GetWho(psWalker), psWalker->sKeep);
+	psWalker->sNext = psWalker->sPlace;
+	GoDown(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the same turns as they'd come up by, the last first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::GoDown(SCityWalker* psWalker)
+{
+	if (Step(psWalker, GetPace(psWalker)) < 0)
+	{
+		return;
+	}
+	if (psWalker->uiStep == 0)
+	{
+		NextLeg(psWalker);
+		return;
+	}
+	psWalker->uiStep--;
+	TakeTurn(psWalker, GetLeg(psWalker)->uiCallTo, GetLeg(psWalker)->sTo);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone who has been on their way for some time already: they've ridden it all, or are on something that's between the
+// two stops now, or still wait.  Returns how many of the ticks that took.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityWalkers::SkipRide(SCityWalker* psWalker, int32 iTicks)
+{
+	CCityRides*	pcRides;
+	SRouteLeg*	psLeg;
+	int32		iRide;
+
+	pcRides = mpcRoutes->GetRides();
+	psLeg = GetLeg(psWalker);
+	iRide = pcRides->GetRideTicks(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo);
+	if (iRide <= iTicks)
+	{
+		NextLeg(psWalker);
+		return iRide;
+	}
+	psWalker->uiRide = pcRides->FindBetween(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo);
+	if ((psWalker->uiRide != CITY_NONE) && pcRides->GetOn(psWalker->uiRide))
+	{
+		psWalker->uiLeg = WK_Riding;
+	}
+	return iTicks;
+}

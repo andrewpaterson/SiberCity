@@ -26,6 +26,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityTraffic.h"
 
 
+#define RUN_FASTER		2					//Whoever runs than whoever walks.
+#define PACE_WAITS		1					//As good as standing.
+#define BESIDE_CATCH	(3 * WALK_UNITS)	//As far as this from whoever they walk beside, and that one goes at half their pace.
+
+
 //How someone's getting along.
 enum EWalkLeg
 {

@@ -1,0 +1,137 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "CityWalkers.h"
+
+
+#define KERB_NEAR	50					//Ticks from a kerb that someone who's running looks how to get across the road,
+#define ROAD_WIDE	(7 * TRAFFIC_CELL)	//Wide enough to stand in the middle of, between those who go one way and the other.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they're at a kerb and can't cross the road yet.  Whoever's running doesn't mind the lights, but only what's coming.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::MustWait(SCityWalker* psWalker)
+{
+	if ((mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()))
+	{
+		return false;
+	}
+	return (psWalker->bRunning || IsAtCut(psWalker)) ? !CanDash(psWalker, 0) : !mpcTraffic->CanCross(*psWalker->asWay.Get(psWalker->uiStep), *psWalker->asWay.Get(psWalker->uiStep + 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The places on both sides of the crossing that they're on, or that their way's next step is onto.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::FindKerbs(SCityWalker* psWalker, SInt32Vec2* psFrom, SInt32Vec2* psTo)
+{
+	SInt32Vec3	sFrom;
+	SInt32Vec3	sTo;
+	size		uiFrom;
+	size		uiTo;
+
+	uiFrom = psWalker->uiStep;
+	while ((uiFrom > 0) && IsInTraffic(*psWalker->asWay.Get(uiFrom)))
+	{
+		uiFrom--;
+	}
+	uiTo = uiFrom + 1;
+	while ((uiTo + 1 < psWalker->asWay.NumElements()) && IsInTraffic(*psWalker->asWay.Get(uiTo)))
+	{
+		uiTo++;
+	}
+	sFrom = GetStreetSpot(psWalker, uiFrom);
+	sTo = GetStreetSpot(psWalker, uiTo);
+	psFrom->Init(sFrom.x + psWalker->sPassing.sAside.x, sFrom.y + psWalker->sPassing.sAside.y);
+	psTo->Init(sTo.x + psWalker->sPassing.sAside.x, sTo.y + psWalker->sPassing.sAside.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone who's at a kerb in iAfter ticks can run across the road there, or as far as the middle of a wide one.  True if it isn't
+// a kerb.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::CanDash(SCityWalker* psWalker, int32 iAfter)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+	int32		iPace;
+	bool		bCut;
+
+	if (IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) || !IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep + 1)))
+	{
+		return true;
+	}
+	FindKerbs(psWalker, &sFrom, &sTo);
+	iPace = psWalker->uiPace * RUN_FASTER;
+	bCut = IsAtCut(psWalker);
+	return mpcTraffic->IsClear(sFrom, sTo, iPace, iAfter, bCut) || ((GetLongerWay(sTo, sFrom) >= ROAD_WIDE) &&
+		mpcTraffic->IsClear(sFrom, SInt32Vec2((sFrom.x + sTo.x) / 2, (sFrom.y + sTo.y) / 2), iPace, iAfter, bCut));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone who's running would come to the middle of a wide road this tick, and has to let something by there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsHeldInMiddle(SCityWalker* psWalker, int32 iPace)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+	SInt32Vec3	sPlace;
+	int32		iWide;
+	int32		iFar;
+
+	if (!DoesRun(psWalker) || (mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || (psWalker->uiStep == 0) || !IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)))
+	{
+		return false;
+	}
+	FindKerbs(psWalker, &sFrom, &sTo);
+	sPlace = psWalker->sPlace;
+	iWide = GetLongerWay(sTo, sFrom);
+	iFar = GetLongerWay(GetFlat(sPlace), sFrom);
+	return (iWide >= ROAD_WIDE) && (iFar <= iWide / 2) && (iFar + iPace > iWide / 2) && !mpcTraffic->IsClear(GetFlat(sPlace), sTo, iPace, 0, mpcPaths->IsRoad(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone who's running is about to cross a road.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsNearKerb(SCityWalker* psWalker)
+{
+	SInt32Vec3	sLine;
+
+	if ((mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || ((size)psWalker->uiStep + 1 >= psWalker->asWay.NumElements()) || (!psWalker->bRunning && !IsAtCut(psWalker)))
+	{
+		return false;
+	}
+	sLine = GetLine(psWalker);
+	return (GetWalkFar(psWalker->sNext, sLine) <= KERB_NEAR * GetPace(psWalker)) && !IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep)) && IsInTraffic(*psWalker->asWay.Get(psWalker->uiStep + 1));
+}

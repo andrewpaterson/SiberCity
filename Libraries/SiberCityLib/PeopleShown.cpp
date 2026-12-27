@@ -26,25 +26,25 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleShown.h"
 
 
-#define HELD_APART			32			//WALK_UNITS further from whoever holds a child's hand than they walk, as they're drawn.
-#define STOOD_UNKNOWN		2000		//Ticks, for whoever has nothing to do and has stood for who knows how long.
-#define LEAN_AFTER			80			//Ticks before anybody leans on a wall,
-#define LEAN_AFTER_MORE		80			//and how much longer some take.
-#define LEAN_AGAINST		12			//How much nearer to it than the middle of a fine cell they are then.
-#define LEAN_TIRED			90			//As tired as this and they do.
-#define LEAN_SOME			4			//So does one in so many of the rest.
-#define SMOKE_AFTER			100			//Ticks of waiting out of doors before somebody lights up,
-#define SMOKE_AFTER_MORE	100			//and how much longer some take.
-#define SMOKE_DRAW			130			//Ticks from one draw on it to the next,
-#define SMOKE_DRAWS			45			//and how long their hand's at their mouth for.
-#define STEP_PACE			8			//WALK_UNITS a tick, for a step forward and back again,
-#define SHIFT_PACE			2			//and for a shift from one foot to the other,
-#define SHIFT_FAR			14			//that goes so far.
-#define SHIFT_FRAMES		6			//How much quicker than they get anywhere their feet go.
-#define TALK_TURN			50			//Ticks that one of them has the word for.
-#define HELD_YOUNGER		9			//Years: a child who's younger holds the hand of whoever they walk beside,
-#define HELD_FAR			112			//unless they're further off than this.
-#define ARGUE_TURN			10			//Ticks that one has their arms up for before the other does.
+#define HELD_APART			32		//WALK_UNITS further from whoever holds a child's hand than they walk, as they're drawn.
+#define STOOD_UNKNOWN		2000	//Ticks, for whoever has nothing to do and has stood for who knows how long.
+#define LEAN_AFTER			80		//Ticks before anybody leans on a wall,
+#define LEAN_AFTER_MORE		80		//and how much longer some take.
+#define LEAN_AGAINST		12		//How much nearer to it than the middle of a fine cell they are then.
+#define LEAN_TIRED			90		//As tired as this and they do.
+#define LEAN_SOME			4		//So does one in so many of the rest.
+#define SMOKE_AFTER			100		//Ticks of waiting out of doors before somebody lights up,
+#define SMOKE_AFTER_MORE	100		//and how much longer some take.
+#define SMOKE_DRAW			130		//Ticks from one draw on it to the next,
+#define SMOKE_DRAWS			45		//and how long their hand's at their mouth for.
+#define STEP_PACE			8		//WALK_UNITS a tick, for a step forward and back again,
+#define SHIFT_PACE			2		//and for a shift from one foot to the other,
+#define SHIFT_FAR			14		//that goes so far.
+#define SHIFT_FRAMES		6		//How much quicker than they get anywhere their feet go.
+#define TALK_TURN			50		//Ticks that one of them has the word for.
+#define HELD_YOUNGER		9		//Years: a child who's younger holds the hand of whoever they walk beside,
+#define HELD_FAR			112		//unless they're further off than this.
+#define ARGUE_TURN			10		//Ticks that one has their arms up for before the other does.
 
 
 //////////////////////////////////////////////////////////////////////////

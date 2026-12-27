@@ -26,14 +26,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFounding.h"
 
 
-#define RUN_UP_MINUTES			75		//Of everyone's day before it's first seen.
-#define FIRST_DAY				7		//A Monday.  The week's rent is paid on it.
-#define WAGE_AMISS				2		//How much further off work seems for each of a day's wage that it's out by, in eighths of a game cell.
-#define SHOPS_FIRST				4		//How many times nearer a shop with nobody in it seems than it is.
-#define WAGE_LEAST				60		//Where a lot isn't gone into and has a post that nobody has.
-#define WAGE_MOST				130
-#define POSTS_TO_VACANCY		25		//How many there are to each that nobody has, to begin with.
-#define WAY_MINUTES_MOST		180		//From door to door, to work, for those who have some to begin with.
+#define RUN_UP_MINUTES		75	//Of everyone's day before it's first seen.
+#define FIRST_DAY			7	//A Monday.  The week's rent is paid on it.
+#define WAGE_AMISS			2	//How much further off work seems for each of a day's wage that it's out by, in eighths of a game cell.
+#define SHOPS_FIRST			4	//How many times nearer a shop with nobody in it seems than it is.
+#define WAGE_LEAST			60	//Where a lot isn't gone into and has a post that nobody has.
+#define WAGE_MOST			130
+#define POSTS_TO_VACANCY	25	//How many there are to each that nobody has, to begin with.
+#define WAY_MINUTES_MOST	180	//From door to door, to work, for those who have some to begin with.
 
 
 //////////////////////////////////////////////////////////////////////////

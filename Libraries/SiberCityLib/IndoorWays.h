@@ -127,6 +127,7 @@ protected:
 
 
 SInt32Vec2	GetBesideWall(SInt32Vec2 sCell, ECitySide eSide, int32 iOut);
+SIndoorStep	MakeFootStep(SPlace sPlace);
 
 
 #endif // __INDOOR_WAYS_H__
