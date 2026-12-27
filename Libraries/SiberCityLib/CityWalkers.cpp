@@ -558,7 +558,7 @@ void CCityWalkers::FindHidden(void)
 	{
 		uiWho = *mauiWalking.Get(ui);
 		psWalker = Get(uiWho);
-		if ((psWalker->uiLeg != WK_Hidden) || (GetLeg(psWalker)->uiKind != RL_Indoors))
+		if ((psWalker->uiLeg != WK_Hidden) || IsThere(psWalker) || (GetLeg(psWalker)->uiKind != RL_Indoors))	//Whoever's there has no leg any more.
 		{
 			continue;
 		}
