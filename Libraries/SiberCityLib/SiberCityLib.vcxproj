@@ -83,6 +83,7 @@
     <ClCompile Include="CityCouples.cpp" />
     <ClCompile Include="CityDoors.cpp" />
     <ClCompile Include="HomeThings.cpp" />
+    <ClCompile Include="LotWays.cpp" />
     <ClCompile Include="OwnedVehicles.cpp" />
     <ClCompile Include="PersonCard.cpp" />
     <ClCompile Include="Valuables.cpp" />
@@ -253,6 +254,7 @@
     <ClInclude Include="Guide.h" />
     <ClInclude Include="HomeTables.h" />
     <ClInclude Include="HomeThings.h" />
+    <ClInclude Include="LotWays.h" />
     <ClInclude Include="OwnedVehicles.h" />
     <ClInclude Include="PersonCard.h" />
     <ClInclude Include="Valuables.h" />

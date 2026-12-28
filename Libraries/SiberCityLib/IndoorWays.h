@@ -93,14 +93,12 @@ protected:
 	uint32						muiUses;
 	size						muiNoWay;					//Rooms that can't be got to.
 	CArrayTemplate<SInt32Vec2>	masLine;
-	CArrayTemplate<uint16>		mauiRoomsLeft;				//Of the lot that's being made, those no door or stair has been found for,
-	CArrayTemplate<uint16>		mauiCoresLeft;				//and its stairs.
 
 public:
 	void			Init(void);
 	void			Kill(void);
 
-	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths);
+	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CCityThreads* pcThreads = NULL);
 
 	size			NumDoors(void) const;
 	SStreetDoor*	GetDoor(size uiDoor);
@@ -126,14 +124,7 @@ public:
 
 protected:
 	void			ForgetFloors(void);
-	void			MakeLot(size uiLot);
-	void			FindPart(size uiFirst, size uiDoor, CRoomFloor* pcFloor);
-	void			FindLeft(SLotRooms* psLot, bool bGround);
-	void			ReachFromDoors(size uiLot, size uiFirst, bool bOthers);
-	void			KeepNearest(uint16* puiDoor, uint16 uiDoor, SInt32Vec2 sCell);
-	void			AddDoors(size uiLot, CRoomFloor* pcFloor);
-	bool			IsWayOut(CRoomFloor* pcFloor, SInt32Vec2 sCell, ECitySide eSide);
-	void			ReachFromCore(uint16 uiCore, bool bOthers);
+	void			MakeLots(CCityThreads* pcThreads);
 	SPlace			GetStandNear(size uiLot, SPlace sPlace);
 	CRoomFloor*		GetFloor(size uiLot, int32 iStorey);
 	bool			FindWayBy(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, const SIndoorShun* psShun);
@@ -147,6 +138,7 @@ protected:
 };
 
 
+SInt32Vec2	GetStairFoot(const SRoomCore* psCore);
 SInt32Vec2	GetBesideWall(SInt32Vec2 sCell, ECitySide eSide, int32 iOut);
 SIndoorStep	MakeFootStep(SPlace sPlace);
 

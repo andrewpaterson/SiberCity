@@ -243,6 +243,9 @@
     <ClCompile Include="HomeThings.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="LotWays.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="OwnedVehicles.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -736,6 +739,9 @@
     </ClInclude>
     <ClInclude Include="HomeThings.h">
       <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="LotWays.h">
+      <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="OwnedVehicles.h">
       <Filter>Source\Simulation</Filter>

@@ -20,8 +20,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityThreads.h"
 #include "SiberCityLib/FineKind.h"
 #include "SiberCityLib/IndoorWays.h"
+#include "SiberCityLib/TableRows.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -292,6 +294,72 @@ static void TestIndoorWaysKept(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many doors and rooms two makings of the same ways don't have alike.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountUnlike(CIndoorWays* pcOne, CIndoorWays* pcOther, size uiRooms)
+{
+	SStreetDoor*	psOne;
+	SStreetDoor*	psOther;
+	size			ui;
+	int32			iUnlike;
+
+	iUnlike = 0;
+	for (ui = 0; ui < pcOne->NumDoors(); ui++)
+	{
+		psOne = pcOne->GetDoor(ui);
+		psOther = pcOther->GetDoor(ui);
+		iUnlike += (IsAt(psOne->sInside, psOther->sInside) && IsAt(psOne->sOutside, psOther->sOutside) && (psOne->uiPart == psOther->uiPart)) ? 0 : 1;
+	}
+	for (ui = 0; ui < uiRooms; ui++)
+	{
+		iUnlike += ((pcOne->GetRoomWay(ui)->uiDoor == pcOther->GetRoomWay(ui)->uiDoor) && (pcOne->GetRoomWay(ui)->uiCore == pcOther->GetRoomWay(ui)->uiCore)) ? 0 : 1;
+	}
+	return iUnlike;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// However many threads find them, the doors and the ways to every room are the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestIndoorWaysThreads(void)
+{
+	static const int32	aiThreads[] = {2, 8};
+	CCityMaker			cMaker;
+	CFootPaths			cPaths;
+	CIndoorWays			cAlone;
+	CIndoorWays			cShared;
+	CCityThreads		cThreads;
+	size				ui;
+
+	cMaker.Init();
+	cMaker.Make(3, 192, 160);
+	InitTestPaths(&cPaths, &cMaker);
+	cAlone.Init();
+	cAlone.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths);
+	AssertTrue(cAlone.NumDoors() > 50);
+	cShared.Init();
+	for (ui = 0; ui < NUM_ROWS(aiThreads); ui++)
+	{
+		cThreads.Init(aiThreads[ui]);
+		cShared.Make(&cMaker.mcGrid, &cMaker.mcRooms, &cPaths, &cThreads);
+		cThreads.Kill();
+		AssertSize(cAlone.NumDoors(), cShared.NumDoors());
+		AssertSize(cAlone.NumCores(), cShared.NumCores());
+		AssertSize(cAlone.NumNoWay(), cShared.NumNoWay());
+		AssertInt(0, CountUnlike(&cAlone, &cShared, cMaker.mcRooms.NumRooms()));
+	}
+	cShared.Kill();
+	cAlone.Kill();
+	cPaths.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the place that's found to stand is the first of the nearest, going by every place in the room from its north west.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -379,6 +447,7 @@ void TestIndoorWays(void)
 	TestCityPlaces();
 	TestIndoorWaysHomes();
 	TestIndoorWaysKept();
+	TestIndoorWaysThreads();
 	TestFindStand();
 
 	TestStatistics();

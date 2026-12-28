@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "LotWays.h"
 #include "IndoorWays.h"
 
 
@@ -44,8 +45,6 @@ void CIndoorWays::Init(void)
 	mauiCoreDoors.Init();
 	mauiOnStairs.Init();
 	masLine.Init();
-	mauiRoomsLeft.Init();
-	mauiCoresLeft.Init();
 	mcPatterns.Init(NULL);
 	masFloors.Init();
 	muiUses = 0;
@@ -60,8 +59,6 @@ void CIndoorWays::Init(void)
 void CIndoorWays::Kill(void)
 {
 	ForgetFloors();
-	mauiCoresLeft.Kill();
-	mauiRoomsLeft.Kill();
 	masLine.Kill();
 	mauiOnStairs.Kill();
 	mauiCoreDoors.Kill();
@@ -89,10 +86,10 @@ void CIndoorWays::ForgetFloors(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All three outlive it.
+// The grid, the rooms and the paths outlive it.  pcThreads, if there are any, are only for making it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths)
+void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CCityThreads* pcThreads)
 {
 	SRoomWay	sNone;
 	uint16		uiNobody;
@@ -116,13 +113,7 @@ void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 	{
 		masRooms.Add(&sNone);
 	}
-	for (ui = 0; ui < pcRooms->NumLots(); ui++)
-	{
-		if (pcRooms->IsDivided(ui))
-		{
-			MakeLot(ui);
-		}
-	}
+	MakeLots(pcThreads);
 	uiNobody = 0;
 	for (ui = 0; ui < mauiCoreDoors.NumElements(); ui++)
 	{
@@ -132,6 +123,53 @@ void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 	{
 		muiNoWay += ((masRooms.Get(ui)->uiDoor == CITY_NONE) && (pcRooms->GetRoom(ui)->uiKind != RK_Core) && (pcRooms->GetRoom(ui)->uiKind != RK_Store)) ? 1 : 0;	//A store may be shut up.
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The doors to the street of every lot that's divided, in the lots' order, and by which each of their rooms and stairs is got to.  Each
+// thread finds those of its lots as if it had no others, so the doors are only numbered here.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIndoorWays::MakeLots(CCityThreads* pcThreads)
+{
+	SLotWaysShare	sShare;
+	SLotRooms*		psLot;
+	SLotDoors*		psDoors;
+	size			ui;
+	uint16			uiNone;
+	int32			i;
+
+	uiNone = CITY_NONE;
+	sShare.asLots.Init();
+	for (ui = 0; ui < mpcRooms->NumLots(); ui++)
+	{
+		if (mpcRooms->IsDivided(ui))
+		{
+			psLot = mpcRooms->GetLot(ui);
+			while (mauiCoreDoors.NumElements() < (size)psLot->uiFirstCore + psLot->uiCores)
+			{
+				mauiCoreDoors.Add(&uiNone);
+			}
+			sShare.asLots.Add()->uiLot = ui;
+		}
+	}
+	for (i = 0; i < CITY_THREADS_MOST; i++)
+	{
+		sShare.acWays[i].Init(mpcGrid, mpcRooms, mpcPaths, &masRooms, &mauiCoreDoors);
+	}
+	ShareAmong(pcThreads, CLotWays::ShareLots, &sShare, sShare.asLots.NumElements(), LOTS_EACH);
+	for (ui = 0; ui < sShare.asLots.NumElements(); ui++)
+	{
+		psDoors = sShare.asLots.Get(ui);
+		sShare.acWays[psDoors->iThread].AddTo(psDoors, &masDoors);
+	}
+	for (i = 0; i < CITY_THREADS_MOST; i++)
+	{
+		sShare.acWays[i].Kill();
+	}
+	sShare.asLots.Kill();
 }
 
 
@@ -242,274 +280,7 @@ bool CIndoorWays::IsSamePart(SPlace sOne, SPlace sOther)
 // Where somebody stands to go up it.
 //
 //////////////////////////////////////////////////////////////////////////
-static SInt32Vec2 GetStairFoot(const SRoomCore* psCore) { return GetBesideWall(psCore->sStair, psCore->eStairSide, 2); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Which door each room of the ground storey and each stair is got to from, the
-// nearest of them that comes to it, and which stair the rooms over them are.
-// None's through anybody else's rooms if there's another way.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIndoorWays::MakeLot(size uiLot)
-{
-	SLotRooms*	psLot;
-	size		uiFirst;
-	size		uiDoor;
-	size		ui;
-	uint16		uiNone;
-	int32		iOthers;
-
-	psLot = mpcRooms->GetLot(uiLot);
-	uiNone = CITY_NONE;
-	while (mauiCoreDoors.NumElements() < (size)psLot->uiFirstCore + psLot->uiCores)
-	{
-		mauiCoreDoors.Add(&uiNone);
-	}
-	uiFirst = masDoors.NumElements();
-	AddDoors(uiLot, GetFloor(uiLot, 0));
-	for (uiDoor = uiFirst; uiDoor < masDoors.NumElements(); uiDoor++)
-	{
-		FindPart(uiFirst, uiDoor, GetFloor(uiLot, 0));
-	}
-	for (iOthers = 0; iOthers < 2; iOthers++)
-	{
-		FindLeft(psLot, true);
-		ReachFromDoors(uiLot, uiFirst, iOthers != 0);
-	}
-	for (iOthers = 0; iOthers < 2; iOthers++)
-	{
-		FindLeft(psLot, false);
-		for (ui = 0; (ui < psLot->uiCores) && !mauiRoomsLeft.IsEmpty(); ui++)
-		{
-			ReachFromCore((uint16)(psLot->uiFirstCore + ui), iOthers != 0);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The first of a lot's doors that can be walked to from another without going out.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIndoorWays::FindPart(size uiFirst, size uiDoor, CRoomFloor* pcFloor)
-{
-	size	ui;
-
-	pcFloor->Reach(masDoors.Get(uiDoor)->sInside, true);
-	masDoors.Get(uiDoor)->uiPart = (uint16)uiDoor;
-	for (ui = uiFirst; ui < uiDoor; ui++)
-	{
-		if (pcFloor->IsReached(masDoors.Get(ui)->sInside))
-		{
-			masDoors.Get(uiDoor)->uiPart = masDoors.Get(ui)->uiPart;
-			return;
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The ground storey's rooms and the stairs that there's no door for yet, or the rooms over them that there's no stair for.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIndoorWays::FindLeft(SLotRooms* psLot, bool bGround)
-{
-	size	ui;
-	uint16	uiLeft;
-
-	mauiRoomsLeft.ReInit();
-	mauiCoresLeft.ReInit();
-	for (ui = 0; ui < psLot->uiRooms; ui++)
-	{
-		uiLeft = (uint16)(psLot->uiFirstRoom + ui);
-		if (((mpcRooms->GetRoom(uiLeft)->uiStorey == 0) == bGround) && ((bGround ? masRooms.Get(uiLeft)->uiDoor : masRooms.Get(uiLeft)->uiCore) == CITY_NONE))
-		{
-			mauiRoomsLeft.Add(&uiLeft);
-		}
-	}
-	for (ui = 0; bGround && (ui < psLot->uiCores); ui++)
-	{
-		uiLeft = (uint16)(psLot->uiFirstCore + ui);
-		if (*mauiCoreDoors.Get(uiLeft) == CITY_NONE)
-		{
-			mauiCoresLeft.Add(&uiLeft);
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Finds the nearest door for each room and stair that's left, through other people's rooms too if bOthers.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIndoorWays::ReachFromDoors(size uiLot, size uiFirst, bool bOthers)
-{
-	CRoomFloor*	pcFloor;
-	SRoomCore*	psCore;
-	SCityRoom*	psRoom;
-	size		uiDoor;
-	size		ui;
-	uint16		uiLeft;
-
-	if (mauiRoomsLeft.IsEmpty() && mauiCoresLeft.IsEmpty())
-	{
-		return;
-	}
-	pcFloor = GetFloor(uiLot, 0);
-	for (uiDoor = uiFirst; uiDoor < masDoors.NumElements(); uiDoor++)
-	{
-		pcFloor->Reach(masDoors.Get(uiDoor)->sInside, true, bOthers);
-		for (ui = 0; ui < mauiCoresLeft.NumElements(); ui++)
-		{
-			uiLeft = *mauiCoresLeft.Get(ui);
-			psCore = mpcRooms->GetCore(uiLeft);
-			if (pcFloor->IsReached(GetStairFoot(psCore)))
-			{
-				KeepNearest(mauiCoreDoors.Get(uiLeft), (uint16)uiDoor, psCore->sStair);
-			}
-		}
-		for (ui = 0; ui < mauiRoomsLeft.NumElements(); ui++)
-		{
-			uiLeft = *mauiRoomsLeft.Get(ui);
-			psRoom = mpcRooms->GetRoom(uiLeft);
-			if (pcFloor->IsRoomReached(uiLeft))
-			{
-				KeepNearest(&masRooms.Get(uiLeft)->uiDoor, (uint16)uiDoor, SInt32Vec2(psRoom->uiX + psRoom->uiWidth / 2, psRoom->uiY + psRoom->uiDepth / 2));
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The nearer of two doors to a game cell.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIndoorWays::KeepNearest(uint16* puiDoor, uint16 uiDoor, SInt32Vec2 sCell)
-{
-	SInt32Vec2	sOld;
-	SInt32Vec2	sNew;
-
-	if (*puiDoor != CITY_NONE)
-	{
-		sOld = masDoors.Get(*puiDoor)->sOutside;
-		sNew = masDoors.Get(uiDoor)->sOutside;
-		if (GetCellsApart(sNew, sCell) >= GetCellsApart(sOld, sCell))
-		{
-			return;
-		}
-	}
-	*puiDoor = uiDoor;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Wherever the lot's edge can be walked through to the street: a door in a wall, a
-// gap in a fence, or the middle of a side that's open.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIndoorWays::AddDoors(size uiLot, CRoomFloor* pcFloor)
-{
-	SStreetDoor		sDoor;
-	SInt32Vec2		sAlong;
-	SInt32Vec2		sCell;
-	SInt32Vec2		sStep;
-	CInt32Rect*		pcRect;
-	int32			iSide;
-	int32			iOpen;
-	int32			x;
-	int32			y;
-
-	pcRect = mpcRooms->GetRect(uiLot);
-	for (y = pcRect->GetTop(); y < pcRect->GetBottom(); y++)
-	{
-		for (x = pcRect->GetLeft(); x < pcRect->GetRight(); x++)
-		{
-			for (iSide = 0; iSide < CS_Max; iSide++)
-			{
-				sAlong = GetSideAlong(iSide);
-				if (IsWayOut(pcFloor, SInt32Vec2(x - sAlong.x, y - sAlong.y), (ECitySide)iSide))
-				{
-					continue;	//It's been seen from the first that's open.
-				}
-				iOpen = 0;
-				while (IsWayOut(pcFloor, SInt32Vec2(x + sAlong.x * iOpen, y + sAlong.y * iOpen), (ECitySide)iSide))
-				{
-					iOpen++;
-				}
-				if (iOpen > 0)
-				{
-					sCell.Init(x + sAlong.x * (iOpen / 2), y + sAlong.y * (iOpen / 2));
-					sStep = GetSideStep((ECitySide)iSide);
-					sDoor.sInside = GetBesideWall(sCell, (ECitySide)iSide, -2);
-					sDoor.sOutside.Init(sCell.x + sStep.x, sCell.y + sStep.y);
-					sDoor.uiPart = CITY_NONE;
-					masDoors.Add(&sDoor);
-				}
-			}
-		}
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether a side of a game cell is where someone can walk out of the lot.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CIndoorWays::IsWayOut(CRoomFloor* pcFloor, SInt32Vec2 sCell, ECitySide eSide)
-{
-	SInt32Vec2	sStep;
-	SInt32Vec2	sOut;
-
-	sStep = GetSideStep(eSide);
-	sOut.Init(sCell.x + sStep.x, sCell.y + sStep.y);
-	return mpcPaths->IsWalkable(sOut.x, sOut.y) && (mpcRooms->GetLotAt(sOut.x, sOut.y) != pcFloor->GetLot()) && mpcPaths->CanStep(sCell.x, sCell.y, sOut.x, sOut.y) &&
-		pcFloor->IsFree(GetBesideWall(sCell, eSide, 0)) && pcFloor->IsFree(GetBesideWall(sCell, eSide, -1)) && pcFloor->CanStand(GetBesideWall(sCell, eSide, -2));
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Finds which of the rooms over the ground storey that are left are got to from a
-// stair's head, or from the lift.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIndoorWays::ReachFromCore(uint16 uiCore, bool bOthers)
-{
-	SRoomCore*	psCore;
-	SRoomWay*	psWay;
-	CRoomFloor*	pcFloor;
-	size		uiLot;
-	size		ui;
-	uint16		uiRoom;
-	int32		iStorey;
-
-	psCore = mpcRooms->GetCore(uiCore);
-	uiLot = mpcRooms->GetLotAt(psCore->sStair.x, psCore->sStair.y);
-	for (iStorey = 1; iStorey < psCore->iStoreys; iStorey++)
-	{
-		pcFloor = GetFloor(uiLot, iStorey);
-		pcFloor->Reach(GetStairFoot(psCore), true, bOthers);
-		for (ui = 0; ui < mauiRoomsLeft.NumElements(); ui++)
-		{
-			uiRoom = *mauiRoomsLeft.Get(ui);
-			psWay = masRooms.Get(uiRoom);
-			if ((mpcRooms->GetRoom(uiRoom)->uiStorey == iStorey) && (psWay->uiCore == CITY_NONE) && pcFloor->IsRoomReached(uiRoom))
-			{
-				psWay->uiCore = uiCore;
-				psWay->uiDoor = *mauiCoreDoors.Get(uiCore);
-			}
-		}
-	}
-}
+SInt32Vec2 GetStairFoot(const SRoomCore* psCore) { return GetBesideWall(psCore->sStair, psCore->eStairSide, 2); }
 
 
 //////////////////////////////////////////////////////////////////////////
