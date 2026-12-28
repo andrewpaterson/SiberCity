@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
 #include "CityMaker.h"
 #include "GroundMaker.h"
 #include "LinePlanner.h"
@@ -392,7 +393,7 @@ STrafficJunction* CCityTraffic::AddJunction(SInt32Vec2 sMiddle, SInt32Vec2 sHalf
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From no junction and to none, with nothing on it.
+// From no junction and to none, with nothing on it.  NULL if it can't be added.
 //
 //////////////////////////////////////////////////////////////////////////
 STrafficLane* CCityTraffic::AddLane(ECitySide eSide, uint8 uiKind, int32 iLane, ETrafficRoad eRoad)
@@ -400,6 +401,11 @@ STrafficLane* CCityTraffic::AddLane(ECitySide eSide, uint8 uiKind, int32 iLane, 
 	STrafficLane*	psLane;
 
 	psLane = masLanes.Add();
+	if (psLane == NULL)
+	{
+		gcLogger.Error("CCityTraffic: a lane can't be added");
+		return NULL;
+	}
 	memset(psLane, 0, sizeof(STrafficLane));
 	psLane->uiFrom = CITY_NONE;
 	psLane->uiTo = CITY_NONE;
@@ -488,6 +494,10 @@ void CCityTraffic::AddLanes(size uiNode, ECitySide eSide)
 		iAcross = (psEdge->uiKind == CG_Street) ? STREET_LANE : (2 * (psEdge->uiLanes - i) - 1) * TRAFFIC_CELL;
 		uiLane = (uint16)masLanes.NumElements();
 		psLane = AddLane(eSide, psEdge->uiKind, i, TR_Street);
+		if (psLane == NULL)
+		{
+			return;
+		}
 		psLane->uiFrom = uiFrom;
 		psLane->uiTo = *mauiNodes.Get(uiEnd);
 		psLane->iLength = Absolute(iStop - iStart);
@@ -533,6 +543,10 @@ void CCityTraffic::AddMotorway(SLayoutLine* psLine)
 		sStep = GetSideStep(eSide);
 		iAcross = (2 * (TRAFFIC_LANES - i % TRAFFIC_LANES) - 1) * TRAFFIC_CELL;
 		psLane = AddLane(eSide, CG_Arterial, i % TRAFFIC_LANES, TR_Motorway);
+		if (psLane == NULL)
+		{
+			return;
+		}
 		psLane->iLength = iLength;
 		psLane->sStart = GetPlaceAlong(psLine->bAlongX, (i < TRAFFIC_LANES) ? 0 : iLength, iMiddle);
 		psLane->sStart.x += sStep.y * iAcross;
@@ -574,6 +588,10 @@ void CCityTraffic::AddSlip(SLayoutLine* psLine, SLayoutLot* psLot, size uiFirstL
 	uiJoins = (uint16)(uiFirstLane + (bFirstWay ? 0 : TRAFFIC_LANES));
 	eSide = (ECitySide)masLanes.Get(uiJoins)->uiSide;
 	psLane = AddLane(eSide, CG_Street, 0, (eSide == psLot->eFront) ? TR_SlipDown : TR_SlipUp);
+	if (psLane == NULL)
+	{
+		return;
+	}
 	psLane->uiJoins = uiJoins;
 	psLane->uiFrom = (psLane->uiRoad == TR_SlipUp) ? uiJunction : CITY_NONE;
 	psLane->uiTo = (psLane->uiRoad == TR_SlipDown) ? uiJunction : CITY_NONE;
@@ -971,6 +989,11 @@ void CCityTraffic::AddVehicles(size uiMost)
 				continue;
 			}
 			psVehicle = masVehicles.Add();
+			if (psVehicle == NULL)
+			{
+				gcLogger.Error("CCityTraffic: a vehicle can't be added");
+				return;
+			}
 			memset(psVehicle, 0, sizeof(SCityVehicle));
 			psVehicle->uiLine = CITY_NONE;
 			psVehicle->uiTrip = CITY_NONE;
@@ -1033,6 +1056,11 @@ void CCityTraffic::AddBuses(size uiMost)
 				if ((masVehicles.NumElements() < uiMost) && (masLanes.Get(uiLane)->iLength > 2 * BUS_ENDS * TRAFFIC_CELL) && IsClearAt(uiLane, iAlong, VK_Bus))
 				{
 					psBus = masVehicles.Add();
+					if (psBus == NULL)
+					{
+						gcLogger.Error("CCityTraffic: a bus can't be added");
+						return;
+					}
 					memset(psBus, 0, sizeof(SCityVehicle));
 					psBus->uiKind = VK_Bus;
 					psBus->uiTrip = CITY_NONE;

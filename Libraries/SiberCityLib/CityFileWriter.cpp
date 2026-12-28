@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/DiskFile.h"
+#include "BaseLib/Logger.h"
 #include "BuildingLooks.h"
 #include "CityFileSections.h"
 #include "CityPeopleRecords.h"
@@ -399,6 +400,12 @@ static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureSt
 	{
 		psFine = pcMaker->mcPatterns.Get((uint16)ui);
 		psPattern = asPatterns.Add();
+		if (psPattern == NULL)
+		{
+			gcLogger.Error("WriteCity: a pattern can't be added");
+			psParts->bFits = false;
+			break;
+		}
 		memset(psPattern, 0, sizeof(SCityPattern));
 		psPattern->uiClassBlock = CITY_CLASS_BLOCK_NONE;
 		psPattern->uiFirstPicture = Narrow16(psParts, asPictures.NumElements());

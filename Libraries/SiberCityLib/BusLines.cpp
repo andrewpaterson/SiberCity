@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
 #include "BusLines.h"
 
 
@@ -568,8 +569,13 @@ void CBusLines::AddStop(size uiRun, SInt32Vec2 sCell)
 	{
 		psRun->uiFirst = (uint16)masStops.NumElements();
 	}
-	psRun->uiStops++;
 	psStop = masStops.Add();
+	if (psStop == NULL)
+	{
+		gcLogger.Error("CBusLines: a stop can't be added");
+		return;
+	}
+	psRun->uiStops++;
 	memset(psStop, 0, sizeof(SCityBusStop));
 	psStop->uiX = (uint16)sCell.x;
 	psStop->uiY = (uint16)sCell.y;

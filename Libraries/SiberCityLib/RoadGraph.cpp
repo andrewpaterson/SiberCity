@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "BaseLib/Logger.h"
 #include "RoadGraph.h"
 
 
@@ -84,7 +85,7 @@ CArrayCityEdge* CRoadGraph::GetEdges(void) { return &masEdges; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Roads that meet from both sides at the same place share a node.
+// Roads that meet from both sides at the same place share a node.  CITY_NONE if it can't be added.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CRoadGraph::FindOrAddNode(int32 x, int32 y)
@@ -102,6 +103,12 @@ uint16 CRoadGraph::FindOrAddNode(int32 x, int32 y)
 		}
 	}
 	psNode = masNodes.Add();
+	if (psNode == NULL)
+	{
+		gcLogger.Error("CRoadGraph: a node can't be added");
+		mbGood = false;
+		return CITY_NONE;
+	}
 	memset(psNode, 0, sizeof(SCityNode));
 	psNode->uiX = (uint16)x;
 	psNode->uiY = (uint16)y;
@@ -204,16 +211,25 @@ void CRoadGraph::AddRoad(uint16 uiRoad)
 		x = psRoad->bAlongX ? *aiAlong.Get(ui) : iMiddle;
 		y = psRoad->bAlongX ? iMiddle : *aiAlong.Get(ui);
 		uiNode = FindOrAddNode(x, y);
+		if (uiNode == CITY_NONE)
+		{
+			break;
+		}
 		psNode = masNodes.Get(uiNode);
 		psNode->uiKinds |= 1 << psRoad->eKind;
 		psNode->uiFlags |= ((*aiAlong.Get(ui) == 0) || (*aiAlong.Get(ui) == (psRoad->bAlongX ? mpcLayout->GetWidth() : mpcLayout->GetDepth()) - 1)) ? CITY_NODE_WAY_OUT : 0;
 		if (ui > 0)
 		{
 			mbGood = mbGood && (psNode->auiEdges[GetOppositeSide(iSide)] == CITY_NONE) && (masNodes.Get(uiLast)->auiEdges[iSide] == CITY_NONE);
-			psNode->auiEdges[GetOppositeSide(iSide)] = (uint16)masEdges.NumElements();
-			masNodes.Get(uiLast)->auiEdges[iSide] = (uint16)masEdges.NumElements();
-
 			psEdge = masEdges.Add();
+			if (psEdge == NULL)
+			{
+				gcLogger.Error("CRoadGraph: an edge can't be added");
+				mbGood = false;
+				break;
+			}
+			psNode->auiEdges[GetOppositeSide(iSide)] = (uint16)(masEdges.NumElements() - 1);
+			masNodes.Get(uiLast)->auiEdges[iSide] = (uint16)(masEdges.NumElements() - 1);
 			memset(psEdge, 0, sizeof(SCityEdge));
 			psEdge->uiFrom = uiLast;
 			psEdge->uiTo = uiNode;
