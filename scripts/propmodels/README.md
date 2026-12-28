@@ -43,6 +43,7 @@ A picture that hasn't changed isn't written again.
 | `DealerModels` | A car dealer's. The plinth is half of one: two make a whole, the second turned round. Its neon cars are in `NeonModels` |
 | `SlumModels` | The slum's: balconies, awnings, signs and a ladder on its walls, walkways and washing over its alleys, a shared tap and toilet, and what's on its roofs |
 | `PrisonModels` | The prison's: its wall, towers, gate and sign, and the bunks, canteen tables and visiting booths inside |
+| `AmbulanceModels` | The ambulance's stretcher, somebody under a sheet, and patches of blood on the ground |
 | `BrokenModels` | Televisions and works machines once they break. Each takes the cells of the working one, to stand in its place |
 | `PlainModels` | The four whose cells are in `Props.cpp` |
 | `BackModels` | The backs of what has a front: a table says which props have one, and whether it's a cabinet's, a machine's, a television's, a padded one or a board |

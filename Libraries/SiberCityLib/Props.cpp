@@ -740,7 +740,7 @@ bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_
 bool IsOwnVehicle(uint16 uiProp) { return (uiProp >= PR_PoliceCarNose) && (uiProp < PR_Sign); }
 bool IsBigScreen(uint16 uiProp) { return (uiProp >= PR_BigScreen) && (uiProp < PR_CablesAcross); }
 bool IsSign(uint16 uiProp) { return uiProp >= PR_Sign; }
-bool IsNobodys(uint16 uiProp) { return ((uiProp >= PR_Puddle) && (uiProp <= PR_BrokenGlass)) || (uiProp == PR_Weeds) || (uiProp == PR_TallWeeds); }
+bool IsNobodys(uint16 uiProp) { return ((uiProp >= PR_Puddle) && (uiProp <= PR_BrokenGlass)) || (uiProp == PR_Weeds) || (uiProp == PR_TallWeeds) || ((uiProp >= PR_BloodPatch) && (uiProp <= PR_BloodSpots)); }
 bool IsStall(uint16 uiProp) { return (uiProp == PR_FoodStall) || (uiProp == PR_FoodStall + 1) || (uiProp == PR_NoodleBar) || (uiProp == PR_NoodleBar + 1) || (uiProp == PR_Newsstand) || (uiProp == PR_MarketTable) || (uiProp == PR_MarketElectronics) || ((uiProp >= PR_FishStall) && (uiProp < PR_StepsTwo)); }
 bool IsTail(uint16 uiVehicle) { return uiVehicle != GetVehicleProp(GetVehicleKind(uiVehicle), GetVehicleColour(uiVehicle)); }
 uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(IsTail(uiVehicle) ? uiVehicle - 1 : uiVehicle + 1); }

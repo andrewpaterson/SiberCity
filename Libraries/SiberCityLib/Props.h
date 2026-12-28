@@ -960,6 +960,12 @@ enum EProp
 	PR_CanteenTable,
 	PR_VisitingBooth = PR_CanteenTable + 2,
 	PR_PrisonSign,
+	PR_Stretcher,
+	PR_CoveredBody,
+	PR_CoveredChild,
+	PR_BloodPatch,
+	PR_LongBloodPatch,
+	PR_BloodSpots,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
@@ -1018,7 +1024,7 @@ bool	IsNeon(uint16 uiProp);			//A sign or a tube that's lit in colours.
 bool	IsNeonTube(uint16 uiProp);
 bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsHung(uint16 uiProp);
-bool	IsNobodys(uint16 uiProp);		//What the weather and the years have left, which isn't a thing: a puddle, weeds.
+bool	IsNobodys(uint16 uiProp);		//What's been left there and isn't a thing: a puddle, weeds, blood.
 bool	IsStall(uint16 uiProp);			//Something that somebody sells from out of doors.
 bool	IsOnWallFace(uint16 uiProp);
 bool	IsSteps(uint16 uiProp);			//Up to a door.
