@@ -24,6 +24,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityLayout.h"
 
 
+#define BOOT_ROWS		9			//How high boots are from the lowest of their column,
+#define BOOT_REACH		13			//and from the lowest of all: the farther boot is higher up a picture.
+#define SHOE_ROWS		4
+#define SHIN_LIGHTER	90			//Than the dark boots they were painted in.
+#define WALK_STEPS		8
 #define STRIPE_SPOTS	20
 #define SMOOTH_ROUNDS	3
 #define AROUND			9			//Of a place and the 8 beside it.
@@ -738,6 +743,178 @@ void CPoseMender::StripeSleeve(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static bool IsBoot(const CGamePixels& cLegs, const SPixelOf<SGamePaint>& s)
+{
+	int32	yLow;
+
+	yLow = cLegs.GetLow();
+	if ((s.t.uiWhose != PW_Own) || (s.y <= yLow - BOOT_REACH))
+	{
+		return false;
+	}
+	while ((yLow > s.y) && (cLegs.Get(s.x, yLow) == NULL))
+	{
+		yLow--;
+	}
+	return s.y > yLow - BOOT_ROWS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsSameClothes(EFigurePose ePose)
+{
+	return (ePose != FP_Walking) && (ePose != FP_Lying);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasBoots(const char* szLegs) { return (strcmp(szLegs, "bare") != 0) && (strcmp(szLegs, "sandals") != 0); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever sits, leans or crouches with their back to us has a hem or a knee as low as their boots, and so has whoever crouches in
+// a skirt or a coat.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasLowHem(EFigurePose ePose, bool bBack, bool bSkirt)
+{
+	if ((ePose == FP_CrouchingForward) || (ePose == FP_CrouchingReaching))
+	{
+		return bBack || bSkirt;
+	}
+	return bBack && (((ePose >= FP_Leaning) && (ePose <= FP_LeaningInPockets)) || ((ePose >= FP_Sitting) && (ePose <= FP_SittingReaching)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPoseMender::MatchBoots(void)
+{
+	CPaints			cColours;
+	CGamePixels*	pcLegs;
+	CGamePixels		cLegs;
+	int32			i;
+
+	for (i = 0; i < WALK_STEPS; i++)
+	{
+		pcLegs = GetPart(CP_Legs, FP_Walking, i);
+		for (const SPaint& s : TakeColours(*pcLegs, [&](const SPixelOf<SGamePaint>& s) { return IsBoot(*pcLegs, s) && (s.y > pcLegs->GetLow() - BOOT_ROWS); }))
+		{
+			cColours.Add(s);
+		}
+	}
+	for (i = 0; i < PERSON_FRAMES; i++)
+	{
+		if (IsSameClothes(GetFramePose(i)) && !HasLowHem(GetFramePose(i), mbBack, HasSkirt(mePerson)))
+		{
+			pcLegs = &mpsGame->as[i].ac[CP_Legs];
+			cLegs = *pcLegs;
+			Recolour(pcLegs, cColours, [&](const SPixelOf<SGamePaint>& s) { return IsBoot(cLegs, s); });
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPoseMender::BareShins(void)
+{
+	CPaints			cSkin;
+	CGamePixels*	pcLegs;
+	CGamePixels		cLegs;
+	SPaint			sBest;
+	int32			iLight;
+	int32			i;
+
+	cSkin = TakeColours(*GetPart(CP_Legs, FP_Walking), [](const SPixelOf<SGamePaint>& s) { return s.t.uiWhose == PW_Skin; });
+	if (cSkin.IsEmpty())
+	{
+		return;
+	}
+	for (i = 0; i < PERSON_FRAMES; i++)
+	{
+		if (GetFramePose(i) == FP_Lying)
+		{
+			continue;
+		}
+		pcLegs = &mpsGame->as[i].ac[CP_Legs];
+		cLegs = *pcLegs;
+		for (SPixelOf<SGamePaint>& s : *pcLegs)
+		{
+			if (!IsBoot(cLegs, s) || !IsGrey(s.t.sPaint) || (MostOf(s.t.sPaint) < 34) || (cLegs.Get(s.x, s.y + SHOE_ROWS) == NULL))
+			{
+				continue;
+			}
+			iLight = SumOf(s.t.sPaint) + SHIN_LIGHTER;
+			sBest = cSkin[0];
+			for (const SPaint& sSkin : cSkin)
+			{
+				sBest = (abs(SumOf(sSkin) - iLight) < abs(SumOf(sBest) - iLight)) ? sSkin : sBest;
+			}
+			s.t.sPaint = sBest;
+			s.t.uiWhose = PW_Skin;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Not what's steel or lit on it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsCloth(const CGamePixels& cPart, const SPixelOf<SGamePaint>& s, bool bLegs)
+{
+	return (s.t.uiWhose == PW_Own) && !IsLitBlue(s.t.sPaint) && !IsGrey(s.t.sPaint) && !(bLegs && IsBoot(cPart, s));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPoseMender::MatchCoat(void)
+{
+	const ECutPart	aeParts[] = {CP_Legs, CP_Top};
+	CPaints			cColours;
+	CGamePixels*	pcPart;
+	CGamePixels		cPart;
+	bool			bLegs;
+	int32			i;
+
+	for (ECutPart ePart : aeParts)
+	{
+		bLegs = ePart == CP_Legs;
+		pcPart = GetPart(ePart, FP_Walking);
+		cColours = TakeColours(*pcPart, [&](const SPixelOf<SGamePaint>& s) { return IsCloth(*pcPart, s, bLegs); });
+		for (i = 0; i < PERSON_FRAMES; i++)
+		{
+			if (IsSameClothes(GetFramePose(i)))
+			{
+				pcPart = &mpsGame->as[i].ac[ePart];
+				cPart = *pcPart;
+				Recolour(pcPart, cColours, [&](const SPixelOf<SGamePaint>& s) { return IsCloth(cPart, s, bLegs); });
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CPoseMender::ReddenDress(void)
 {
 	CPaints	cRed;
@@ -838,6 +1015,18 @@ void CPoseMender::Mend(void)
 	else
 	{
 		MendFront();
+	}
+	if (HasBoots(gasPaintedPeople[mePerson].szLegs))
+	{
+		MatchBoots();
+	}
+	if (mePerson == PN_Singer)
+	{
+		BareShins();
+	}
+	if ((mePerson == PN_Seer) || (mePerson == PN_Medicwoman))
+	{
+		MatchCoat();
 	}
 }
 

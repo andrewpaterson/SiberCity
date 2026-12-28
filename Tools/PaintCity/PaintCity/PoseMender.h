@@ -59,6 +59,9 @@ protected:
 	void			SmoothThigh(void);									//Whoever's legs are bare, walking from behind: black specks, where the hand in front of it was cut away.
 	void			StripeSleeve(void);									//The lit stripe down the office woman's near one, that was painted in only some steps of her run.
 	void			StripeArm(CGamePixels* pcTop, const SArmJoints* psArm, const SPoint& sHips, const SPaint& sStripe) const;
+	void			MatchBoots(void);									//In every pose they're the colours they are walking.
+	void			BareShins(void);									//The singer has shoes on, and was painted with boots in some poses.
+	void			MatchCoat(void);									//The same, for whoever's coat was painted two colours.
 	void			ReddenDress(void);
 	void			ReddenGown(void);									//It's one red all the way down, from behind.
 
