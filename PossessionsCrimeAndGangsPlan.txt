@@ -1,5 +1,5 @@
-Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; part 1 is built, and part 2 but for its pictures
-Next: part 3's banks; where money is, is built
+Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 and 3 are built, and part 2 but for its pictures
+Next: part 4, vehicles with a purpose
 Waiting on the user: the look of the painted doors, under "Questions for you"; parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -357,7 +357,7 @@ Part 2, doors (2026-12-28), but for their pictures
   - Only what's watched has doors that hold. Where nobody's looking people are taken to be let in.
 - Shutters and garage doors don't move yet, as nobody walks through them. Part 4 has vans load at them.
 
-Part 3, money: as far as it's built
+Part 3, money and banks (2026-12-28)
 -----------------------------------
 - What a household has is still one sum. Of that, so much is in each one's pocket and so much at home, in cash, and the
   rest is in the bank.
@@ -369,4 +369,24 @@ Part 3, money: as far as it's built
 - Thieves in the street only get what's in somebody's pocket, and nothing if there's nothing there.
 - Clicking on somebody says how much is on them, at home and in the bank.
 - The economy is as it was: after two weeks in three cities 34, 266 and 460 households owe rent, and it was 33, 271 and
-  460 before. Cash piles up at home, to 11,000 in one, until there are banks to take it to.
+  460 before.
+- Banks are a kind of shop with a front room and a vault behind: four in a small city. Each has a counter with tellers,
+  a guard, a queue between rope posts, a desk for slips, and in the vault a round door, deposit boxes and a trolley.
+- They're open into the evening, in two shifts, as most people work by day. Nobody sets out for one that would be shut
+  by the time they're there.
+- With more than 250 at home one of a household takes it to the bank, all but 80. With under 20 they fetch some. On the
+  way it's all in their pocket, which is what a mugger will want.
+- Two weeks in three cities: 26, 273 and 432 households owe rent, as before. Cash no longer piles up: a third to a half
+  of all money is at home, and the rest is in the bank.
+- Between a quarter and a half of households still have over 300 at home then. In the hours that a bank's open they're
+  mostly asleep or at work, or it's too far. More branches would be the mend, if you want fewer such homes.
+- Some still turn back on the way, as it's over an hour's walk for many: about one in six in two cities, and two in five
+  in one with its banks far off. They do when they're worn out or have somebody to meet.
+- Those with money to spend buy something first, and bank what's left.
+- A new kind of shop changes what every new city looks like. That brought out two older faults, mended with this:
+  - Babies were left with nobody where both parents work and there's no cot for them. Now one of them stays at home, or
+    doesn't ask for work until there's a cot. In eight cities 10 of 72 babies go hungry for long, and it was 23.
+  - There was no way between the upstairs of two homes in one house. Now it's down one stair and up the other. In five
+    cities 3 of 3,150 ways can't be found, and it was 33.
+- Files of cities from before this don't open (version 32).
+- The bank's six pictures are plain until SiberCity Graphics has painted them.
