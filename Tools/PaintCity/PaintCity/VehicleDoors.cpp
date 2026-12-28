@@ -51,6 +51,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WING_WINDOW_OUT		0.8
 #define WING_WINDOW_DOWN	1.1
 #define WING_DOOR_DOWN		2.2
+#define WING_LIGHT			1.45	//How much lighter its outside is once it faces the sky, as the roof does.
+#define WING_WINDOW			0.38		//How much of a wing its window is.
 
 #define WING_OUTSIDE		2			//More than how far down its lining anything is.
 #define WING_RIM			2			//Pixels round its lining that are painted.
@@ -152,7 +154,7 @@ static const SVehicleDoor	gasDoors[] =
 	{VK_Saloon, DW_Wing,
 		{{{75.5, 75.5}, {82, 71.5}, {89, 71.5}, {99, 77}, {99, 86}, {80, 95.5}, {79.5, 86}, DOOR_NO_POINT}, {{46, 69}, {56, 70.5}, {64, 89.5}, {61, 91}, {61, 98.5}, {42, 89}, {42, 81}, DOOR_NO_POINT}},
 		{{80, 95.5}, {42, 89}}, {{76, 75}, {47, 68}},
-		{52, 102}, {{DOOR_NO_POINT, DOOR_NO_POINT}, {DOOR_NO_POINT, DOOR_NO_POINT}},
+		{52, 84}, {{DOOR_NO_POINT, DOOR_NO_POINT}, {DOOR_NO_POINT, DOOR_NO_POINT}},
 		{
 			{-1, 6, 0, 9, -3, 0, {34, 36, 40}},
 			{-.8, .3, .5, 3, 0, 3.2, {126, 110, 84}}, {-.8, 2.6, .5, 3, 0, 1, {126, 110, 84}},
@@ -324,14 +326,18 @@ static SPaint LookInside(const SVehicleDoor* psDoor, int32 iView, float64 x, flo
 //////////////////////////////////////////////////////////////////////////
 //
 // Where on a shut wing what's at that pixel was, or nowhere.  Its window and what's below that are each flat, and the nearer is the
-// one that's farther out.  *pfLining is how far down the inside of the
-// door it is, from below the window at 0 to 1, or less than 0 on the window's inside.  It's left as it was on the outside.
+// one that's farther out.  Open, they're drawn as one flat panel, or the window's inside would be seen beside the door's outside.
+// *pfLining is how far down the inside of the door it is, from below the window at 0 to 1, or less than 0 on the window's inside.
+// It's left as it was on the outside.
 //
 //////////////////////////////////////////////////////////////////////////
 static SDoorPoint FindOnWing(const SVehicleDoor* psDoor, int32 iView, int32 iStage, float64 x, float64 y, float64* pfLining)
 {
 	static const float64	aafParts[2][4] = {{0, 0, WING_WINDOW_OUT, WING_WINDOW_DOWN}, {WING_WINDOW_OUT, WING_WINDOW_DOWN, 0, WING_DOOR_DOWN}};
+	static const float64	aafFlat[2][4] = {{0, 0, WING_WINDOW_OUT * WING_WINDOW, (WING_WINDOW_DOWN + WING_DOOR_DOWN) * WING_WINDOW},
+											 {WING_WINDOW_OUT * WING_WINDOW, (WING_WINDOW_DOWN + WING_DOOR_DOWN) * WING_WINDOW, WING_WINDOW_OUT * (1 - WING_WINDOW), (WING_WINDOW_DOWN + WING_DOOR_DOWN) * (1 - WING_WINDOW)}};
 	const float64*			afPart;
+	const float64*			afTurned;
 	SDoorPoint				sBest;
 	SDoorPoint				sPoint;
 	float64					fSlope;
@@ -362,12 +368,13 @@ static SDoorPoint FindOnWing(const SVehicleDoor* psDoor, int32 iView, int32 iSta
 	{
 		//Where the part starts and how far it goes, on the screen, now that it's turned.
 		afPart = aafParts[i];
-		fOut = afPart[0] * fCos + afPart[1] * fSin;
-		fDown = afPart[1] * fCos - afPart[0] * fSin;
+		afTurned = (iStage == DOOR_STAGES - 1) ? aafFlat[i] : afPart;
+		fOut = afTurned[0] * fCos + afTurned[1] * fSin;
+		fDown = afTurned[1] * fCos - afTurned[0] * fSin;
 		fFromX = fOut * fOutX;
 		fFromY = fOut * DOOR_DOWN + fDown * DOOR_HIGH;
-		fToX = (afPart[2] * fCos + afPart[3] * fSin) * fOutX;
-		fToY = (afPart[2] * fCos + afPart[3] * fSin) * DOOR_DOWN + (afPart[3] * fCos - afPart[2] * fSin) * DOOR_HIGH;
+		fToX = (afTurned[2] * fCos + afTurned[3] * fSin) * fOutX;
+		fToY = (afTurned[2] * fCos + afTurned[3] * fSin) * DOOR_DOWN + (afTurned[3] * fCos - afTurned[2] * fSin) * DOOR_HIGH;
 		fPart = ((x - fFromX) * fSlope - (y - fFromY) * DOOR_ALONG) / (fToX * fSlope - fToY * DOOR_ALONG);
 		fAlong = (x - fFromX - fPart * fToX) / DOOR_ALONG;
 		if ((fPart < 0) || (fPart > 1))
@@ -498,6 +505,10 @@ static void DrawMovedDoor(CSheet* pcDest, CSheet* pcShut, const SVehicleDoor* ps
 			}
 			iFrom = bMirror ? (VEHICLE_BOX_WIDTH - 1 - (int32)sShut.x) : (int32)sShut.x;
 			sPaint = pcShut->IsClear(iFrom, (int32)sShut.y) ? gsDoorEdge : pcShut->GetPaint(iFrom, (int32)sShut.y);
+			if ((psDoor->eWay == DW_Wing) && (iStage == DOOR_STAGES - 1) && (GetLuminance(sPaint) >= WING_GLASS))
+			{
+				sPaint = Truncate(Lesser((int32)(sPaint.r * WING_LIGHT), 255), Lesser((int32)(sPaint.g * WING_LIGHT), 255), Lesser((int32)(sPaint.b * WING_LIGHT), 255));
+			}
 			pcDest->SetPaint(x, y, PaintWing(psDoor->aasEdges[iView], sShut, fLining, sPaint));
 		}
 	}
