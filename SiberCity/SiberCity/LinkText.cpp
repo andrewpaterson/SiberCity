@@ -18,7 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
-#include <string.h>
+#include "BaseLib/StringHelper.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "WindowLib/Window.h"
@@ -94,7 +94,7 @@ bool CLinkText::IsShown(CCardText* pcText)
 	SReportLink*	psLink;
 	size			ui;
 
-	if ((strcmp(GetText(), pcText->szText.Text()) != 0) || (masLinks.NumElements() != pcText->asLinks.NumElements()))
+	if ((StringCompare(GetText(), pcText->szText.Text()) != 0) || (masLinks.NumElements() != pcText->asLinks.NumElements()))
 	{
 		return false;
 	}
