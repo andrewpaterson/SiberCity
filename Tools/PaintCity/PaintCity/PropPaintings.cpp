@@ -186,14 +186,22 @@ bool CPropPaintings::ReadJSON(CJSONDocument* pcDest, const char* szFileName)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which of its takes is used.
+// Which of its takes is used. One turn's may be another than the rest's, and is called "<name>:<turn>".
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CPropPaintings::GetBetter(const char* szName)
+int32 CPropPaintings::GetBetter(const char* szName, int32 iTurn)
 {
+	CChars	szOne;
 	size	uiNode;
 
-	uiNode = mcBetter.GetMember(mcBetter.GetRoot(), szName);
+	szOne.Init(szName);
+	szOne.Append(":")->Append(iTurn);
+	uiNode = mcBetter.GetMember(mcBetter.GetRoot(), szOne.Text());
+	szOne.Kill();
+	if (uiNode == JSON_NONE)
+	{
+		uiNode = mcBetter.GetMember(mcBetter.GetRoot(), szName);
+	}
 	return (uiNode != JSON_NONE) ? atoi(mcBetter.GetText(uiNode)) : 1;
 }
 
@@ -266,7 +274,7 @@ bool CPropPaintings::AddTake(CJSONDocument* pcWhere, const char* szPicture, bool
 			aiPlaces[i] = atoi(pcWhere->GetText(uiNode));
 		}
 		psOld = Get(szName, aiPlaces[PP_Turn]);
-		if (bAgain ? (GetBetter(szName) != iTake) : ((iTake > 1) || ((psOld != NULL) && psOld->bAgain)))
+		if (bAgain ? (GetBetter(szName, aiPlaces[PP_Turn]) != iTake) : ((iTake > 1) || ((psOld != NULL) && psOld->bAgain)))
 		{
 			continue;
 		}

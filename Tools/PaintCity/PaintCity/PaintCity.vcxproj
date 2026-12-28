@@ -81,6 +81,7 @@
     <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
   </PropertyGroup>
   <ItemGroup>
+    <ClCompile Include="BackModels.cpp" />
     <ClCompile Include="BankModels.cpp" />
     <ClCompile Include="CanalModels.cpp" />
     <ClCompile Include="Clump.cpp" />

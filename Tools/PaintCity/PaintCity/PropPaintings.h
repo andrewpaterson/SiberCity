@@ -54,7 +54,7 @@ public:
 
 protected:
 	bool			ReadJSON(CJSONDocument* pcDest, const char* szFileName);
-	int32			GetBetter(const char* szName);
+	int32			GetBetter(const char* szName, int32 iTurn);
 	bool			AddSheet(const char* szSheet);
 	bool			AddTake(CJSONDocument* pcWhere, const char* szPicture, bool bAgain, int32 iTake);
 	void			AddPainting(CSheet* pcSheet, const char* szName, const int32* aiPlaces, bool bAgain);

@@ -129,5 +129,6 @@ void AddEveryModel(CModels* pcModels)
 	AddOutdoorModels(pcModels);
 	AddTreasureModels(pcModels);
 	AddMoneyModels(pcModels);
+	AddBacks(pcModels);
 }
 

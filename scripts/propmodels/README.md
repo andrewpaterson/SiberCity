@@ -34,6 +34,7 @@ A picture that hasn't changed isn't written again.
 | `TreasureModels` | The ornaments of the rich |
 | `MoneyModels` | What's in banks |
 | `PlainModels` | The four whose cells are in `Props.cpp` |
+| `BackModels` | The backs of what has a front: a table says which props have one, and whether it's a cabinet's, a machine's, a television's, a padded one or a board |
 
 A model is in fine cells, 8 to a game cell: x east, y south, z up, with its front to the south. A part that `Keep` is called on
 is lit and is never painted over.
@@ -54,7 +55,14 @@ To add a prop or change one:
 
 A thing is painted twice over by calling its sheets `again <something>`: PixelLab's two takes are `... painted.png` and
 `... painted 2.png`, and `painted/better.json` says which one is used for each thing that isn't in its first. 0 is neither, but
-what was there before that. Trees aren't painted: PixelLab puts outlines round their leaves.
+what was there before that. A key that ends in a turn, as `"radio:2"` does, is for that turn only. What isn't in a sheet's
+`where.json` isn't used, so a thing whose two takes are both bad can be taken out of it. Trees aren't painted: PixelLab puts
+outlines round their leaves.
+
+Turns 1 and 2 of a prop are its backs, and they're painted as well: ask for their guides with `"its name:12"`. PixelLab paints a
+front on a plain back, as soon as it's told or can see what the thing is, so what's on a back is in its model (`BackModels`) and
+PixelLab only finishes it. Look at a painted back for screens, doors and lamps before it's used, and for whether it's still in
+the guide's place, as one that has moved gets ragged edges. `again backs` and `again rears` are the sheets of them.
 
 How much of a painting shows is in `PropPainter.cpp`: `gasFirstWeights` and `gasAgainWeights`, for those that aren't like the
 rest, and `gasUnpainted`, whose first paintings aren't used in some turns. The things in its `gaszCut` have the outline they
