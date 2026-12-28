@@ -31,10 +31,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 struct SGroupItem
 {
 	uint16			uiProp;		//PR_Max after the last.
-	uint8			uiX;
-	uint8			uiY;
-	uint8			uiTurn;
-	uint8			uiOn;		//Which of the group's things before it it stands on, the first being 1.  0: what the group does.
+	uint8			uiX = 0;
+	uint8			uiY = 0;
+	uint8			uiTurn = 0;
+	uint8			uiOn = 0;	//Which of the group's things before it it stands on, the first being 1.  0: what the group does.
 };
 
 
@@ -62,7 +62,7 @@ struct SPropGroup
 	const char*		szName;
 	int32			aiWeights[LU_Max];	//How often it's picked: on a roof by what the lot is used for, and on the ground by its EGroundPlace.
 	SGroupItem		asItems[PROP_GROUP_ITEMS];
-	bool			bWhole;				//It's put where there's room for all of it, or not at all.
+	bool			bWhole = false;		//It's put where there's room for all of it, or not at all.
 };
 
 
