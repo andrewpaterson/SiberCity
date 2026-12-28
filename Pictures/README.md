@@ -70,6 +70,10 @@ A train is five more such sheets, each a length of a car: its front, its middle,
 and its back. `PaintCity train` makes them from a model, into `scripts/propmodels/painted`, and `vehicles carriers` then makes
 each one's inside, outside and doors as it does the bus's. Run both, in that order, after changing the model.
 
+Cars, vans, trucks, police cars, ambulances and rubbish trucks are seen into as well. `<name> inside.png`, laid out as `bus.png`
+is, has only what's behind their glass. The game cuts the windows out of the painted pictures just where it has something, in every
+colour, so they're painted with their glass. After painting one anew, look at its panes in PaintCity's `CarInsides.cpp`.
+
 `Turning` holds what turns on a roof, twelve ways round, 30 degrees apart: 384 by 288, 4 boxes by 3 of 96 by 96, with the
 middle of the game cell it stands on at (48, 88) of each. It's shown over the prop of that name, whose own picture has only
 what the part stands on. The brass rings of the rich are there too, 24 ways round for each of the four turns, one turn after

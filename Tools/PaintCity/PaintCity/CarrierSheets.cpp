@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityTraffic.h"
 #include "SiberCityLib/TableRows.h"
 #include "SiberCityLib/VehiclePictures.h"
+#include "CarInsides.h"
 #include "Model.h"
 #include "PythonMath.h"
 #include "Sheet.h"
@@ -104,14 +105,6 @@ struct SShellPlace
 	EShellFace	eFace;
 	float64		fAlong;		//As SShellGlass has it.
 	float64		z;
-};
-
-
-//A line that's looked along, in fine cells along a vehicle, across it and up.
-struct SCarrierLine
-{
-	SFloat64Vec3	o;
-	SFloat64Vec3	d;
 };
 
 
@@ -292,7 +285,7 @@ static const SCarrierShell	gasShells[] =
 // The way through a pixel of a sheet's box to the eye, from the road up, for a vehicle of a heading.
 //
 //////////////////////////////////////////////////////////////////////////
-static void FindLine(int32 x, int32 y, uint8 uiHeading, SCarrierLine* psLine)
+void FindCarrierLine(int32 x, int32 y, uint8 uiHeading, SCarrierLine* psLine)
 {
 	float64	fForwardX;
 	float64	fForwardY;
@@ -641,10 +634,10 @@ static void AddInside(CSolids* pcInside, const SCarrierShell* psShell, const SCa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest of what's in it.  Dark where there's nothing.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-static SPaint PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 uiHeading)
+SPaint PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 uiHeading, const SPaint& sNothing)
 {
 	SSolidSeen	sSeen;
 	SSolidSeen	sNear;
@@ -653,7 +646,7 @@ static SPaint PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 u
 	size		ui;
 
 	sNear.t = -1000;
-	sPaint = gsFrame;
+	sPaint = sNothing;
 	for (ui = 0; ui < pcInside->NumSolids(); ui++)
 	{
 		if (pcInside->GetSolid(ui)->Cast(&sSeen, psLine->o, psLine->d) && (sSeen.t > sNear.t))
@@ -687,7 +680,7 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 
 	cBox.Init(uiHeading % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, uiHeading / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, (uiHeading % VEHICLE_SHEET_ACROSS + 1) * VEHICLE_WHOLE_BOX, (uiHeading / VEHICLE_SHEET_ACROSS + 1) * VEHICLE_WHOLE_BOX);
 	cInside.Init();
-	FindLine(0, 0, uiHeading, &sLine);
+	FindCarrierLine(0, 0, uiHeading, &sLine);
 	AddInside(&cInside, psShell, &sLine);
 	for (y = 0; y < VEHICLE_WHOLE_BOX; y++)
 	{
@@ -697,7 +690,7 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 			{
 				continue;
 			}
-			FindLine(x, y, uiHeading, &sLine);
+			FindCarrierLine(x, y, uiHeading, &sLine);
 			sPlace = FindShellPlace(psShell, &sLine);
 			sPaint = pcPainted->GetPaint(cBox.GetLeft() + x, cBox.GetTop() + y);
 			psGlass = FindGlass(psShell, &sPlace, false);
@@ -724,7 +717,7 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 			}
 			if ((pcInside != NULL) && (sPlace.eFace != SF_None))
 			{
-				pcInside->SetPaint(cBox.GetLeft() + x, cBox.GetTop() + y, PaintInside(&cInside, &sLine, uiHeading));
+				pcInside->SetPaint(cBox.GetLeft() + x, cBox.GetTop() + y, PaintInside(&cInside, &sLine, uiHeading, gsFrame));
 			}
 		}
 	}
@@ -736,7 +729,7 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool SaveCarrierSheet(CSheet* pcSheet, const char* szVehicle, const char* szWhich)
+bool SaveCarrierSheet(CSheet* pcSheet, const char* szVehicle, const char* szWhich)
 {
 	CChars	szFileName;
 	bool	bResult;
@@ -818,5 +811,5 @@ bool DrawCarrierSheets(int iArguments, char** aszArguments)
 	{
 		bResult = DrawCarrierSheet(&gasShells[ui]) && bResult;
 	}
-	return bResult;
+	return DrawCarInsides() && bResult;
 }

@@ -77,6 +77,7 @@ struct SVehicleSheet
 //
 //What people are seen riding in (SCarrier) has its inside on another sheet, <vehicle> inside.png, and holes in its own for windows.
 //Its <vehicle> doors.png has all of its outside with its doors half open and wide, for the four ways along the roads that it stops in.
+//The inside of what isn't walked in, a car or a van, is only what's behind its glass, and the holes are cut there.
 //
 //What a door that's open changes is on another sheet, <vehicle> doors.png, and is drawn over a vehicle that's parked.
 class CVehiclePictures
@@ -89,7 +90,7 @@ protected:
 	SVehiclePicture		maaaasDoors[VEHICLE_DOOR_KINDS][VEHICLE_COLOURS][VD_Max * VEHICLE_DOOR_STAGES][CS_Max];
 
 public:
-	void				Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory);
+	void				Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory, bool bSeenInto = true);
 	void				Kill(void);
 
 	SVehiclePicture*	Get(uint8 uiKind, uint8 uiColour, uint8 uiHeading, uint8 uiDoors = 0);
@@ -102,6 +103,7 @@ protected:
 	void				LoadInside(const char* szDirectory, uint8 uiKind);
 	void				LoadOpen(const char* szDirectory, uint8 uiKind, CColourPicture* pcInsides);
 	void				CutInside(CColourPicture* pcInsides, SVehiclePicture* psInside, SVehiclePicture* psOutside, uint8 uiKind, uint8 uiHeading);
+	void				CutWindows(uint8 uiKind, uint8 uiHeading);
 	void				LoadDoors(const char* szDirectory, uint8 uiKind);
 	void				DrawBoxes(uint8 uiKind);
 	void				AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading);

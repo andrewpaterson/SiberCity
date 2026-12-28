@@ -48,7 +48,8 @@ struct SCarrierPlace
 
 //Anything that people ride in.  It's drawn as its inside, then whoever's in it from the farthest to the nearest, then its outside, whose
 //windows are holes.  <vehicle> inside.png is the first of those and <vehicle>.png the last, and PaintCity puts a seat in the inside
-//wherever somebody sits here.  So another kind needs its pictures and a row of the table, and nothing else.
+//wherever somebody sits here.  So another kind needs its pictures and a row of the table, and nothing else.  What isn't walked in has no
+//holes in <vehicle>.png: they're cut wherever there's any of its inside.
 struct SCarrier
 {
 	uint8					uiKind;		//EVehicleKind.
@@ -57,6 +58,7 @@ struct SCarrier
 	int16					iDoor;		//How far along it the door is that people get in by,
 	int16					iSide;		//how far across it its side is there,
 	int16					iFloor;		//and how high they walk in it.
+	bool					bWalkedIn;	//If not, there are only seats, and they get in and out by the doors beside them (CVehicleDoors).
 };
 
 
@@ -68,13 +70,14 @@ struct SCarrierPart
 	uint8			uiHeading;
 	uint8			uiColour;
 	uint8			uiDoors;	//How far they're open: 0 for shut, or up to CARRIER_DOOR_STAGES.
+	bool			bOutsider;	//If nobody from the city's at its wheel, somebody else is.  Otherwise nobody is then.
 };
 
 
 //Which place of what somebody's in.
 struct SCarried
 {
-	uint16	uiVehicle;	//As the CCityRides number them, or CITY_NONE,
+	uint16	uiVehicle;	//As the CCityRides number them, with the COwnedVehicles after those, or CITY_NONE,
 	uint8	uiPart;		//of its lengths,
 	uint8	uiPlace;	//and of that one's SCarrier's.
 	int32	iSince;		//The behaviour's tick that they got in on, and walk to it from.  Long ago for whoever was in it already.
@@ -104,7 +107,7 @@ public:
 protected:
 	void		GiveDrivers(const SCarrier* psCarrier, SCarried* psDest);
 	bool		FindFree(CCityBehaviour* pcPeople, uint16 uiVehicle, uint16 uiWho, bool bGettingOn, SCarried* psDest);
-	uint8		FindFreeIn(const SCarrier* psCarrier, uint16 uiVehicle, int32 iPart, uint16 uiWho);
+	uint8		FindFreeIn(const SCarrier* psCarrier, uint16 uiVehicle, int32 iPart, uint32 uiFirst);
 };
 
 
@@ -119,6 +122,8 @@ SInt32Vec3		GetCarrierPlace(const SCarrierPlace* psPlace, SInt32Vec3 sVehicle, u
 uint8			GetCarrierFacing(const SCarrierPlace* psPlace, uint8 uiHeading);
 
 uint16			GetVehicleOf(CCityBehaviour* pcPeople, uint16 uiWho);
+uint16			GetOwnedNumber(CCityBehaviour* pcPeople, uint16 uiOwned);
+uint16			GetOwnedOf(CCityBehaviour* pcPeople, uint16 uiVehicle);
 
 //Whoever's at the wheel of what nobody in the city drives: a person who doesn't live in it, the same one whenever that vehicle's seen.
 void			MakeOutsiderWear(SPersonWear* psDest, uint32 uiSeed, uint16 uiVehicle);

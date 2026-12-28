@@ -20,7 +20,24 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CARRIER_SHEETS_H__
 #define __CARRIER_SHEETS_H__
+#include "BaseLib/Float64Vec3.h"
+#include "Sheet.h"
 
+
+class CSolids;
+
+
+//A line that's looked along, in fine cells along a vehicle, across it and up.
+struct SCarrierLine
+{
+	SFloat64Vec3	o;
+	SFloat64Vec3	d;
+};
+
+
+void	FindCarrierLine(int32 x, int32 y, uint8 uiHeading, SCarrierLine* psLine);				//Through a pixel of a sheet's box to the eye.
+SPaint	PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 uiHeading, const SPaint& sNothing);	//The nearest of what's in it, or sNothing.
+bool	SaveCarrierSheet(CSheet* pcSheet, const char* szVehicle, const char* szWhich);
 
 bool	DrawCarrierSheets(int iArguments, char** aszArguments);	//The insides of what people ride in, and its outsides with their windows cut out, in Pictures/Vehicles.
 

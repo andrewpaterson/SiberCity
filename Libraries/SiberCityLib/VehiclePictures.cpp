@@ -48,10 +48,10 @@ static void GetForward(uint8 uiHeading, float* pfX, float* pfY)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// szDirectory may be NULL.
+// szDirectory may be NULL.  Without bSeenInto the windows of what isn't walked in are as they're painted, as PaintCity needs them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory)
+void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory, bool bSeenInto)
 {
 	SVehiclePicture*	psPicture;
 	int32				iKind;
@@ -81,7 +81,7 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 	}
 	for (iKind = 0; (iKind < VEHICLE_DOOR_KINDS) && (szDirectory != NULL); iKind++)
 	{
-		if (GetCarrier((uint8)iKind) == NULL)
+		if (!GetCarrier((uint8)iKind)->bWalkedIn)
 		{
 			LoadDoors(szDirectory, (uint8)iKind);
 		}
@@ -117,7 +117,7 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 			psPicture->cDepths.Init();
 			psPicture->sCorner.Init(0, 0);
 		}
-		if ((szDirectory != NULL) && (GetCarrier((uint8)iKind) != NULL))
+		if ((szDirectory != NULL) && (bSeenInto || GetCarrier((uint8)iKind)->bWalkedIn))
 		{
 			LoadInside(szDirectory, (uint8)iKind);
 		}
@@ -353,6 +353,7 @@ void CVehiclePictures::LoadInside(const char* szDirectory, uint8 uiKind)
 	CColourPicture		cSheet;
 	CChars				szName;
 	CChars				szFileName;
+	CInt32Rect			cBox;
 	uint8				uiHeading;
 
 	szName.Init(gasVehicleKinds[uiKind].szName);
@@ -363,13 +364,61 @@ void CVehiclePictures::LoadInside(const char* szDirectory, uint8 uiKind)
 	{
 		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
 		{
+			if (!GetCarrier(uiKind)->bWalkedIn)
+			{
+				GetSheetBox(&cBox, uiHeading, VEHICLE_SHEET_ACROSS, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX);
+				CutTurn(&cSheet, &maasInsides[uiKind][uiHeading], &cBox, VEHICLE_WHOLE_BOX_X, VEHICLE_WHOLE_BOX_Y);
+				CutWindows(uiKind, uiHeading);
+				continue;
+			}
 			CutInside(&cSheet, &maasInsides[uiKind][uiHeading], &maaasPictures[uiKind][0][uiHeading], uiKind, uiHeading);
 		}
-		LoadOpen(szDirectory, uiKind, &cSheet);
+		if (GetCarrier(uiKind)->bWalkedIn)
+		{
+			LoadOpen(szDirectory, uiKind, &cSheet);
+		}
 	}
 	cSheet.Kill();
 	szFileName.Kill();
 	szName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Holes in its picture, in all of its colours, wherever its inside is seen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::CutWindows(uint8 uiKind, uint8 uiHeading)
+{
+	SVehiclePicture*	psInside;
+	SVehiclePicture*	psOutside;
+	SInt32Vec2			sFrom;
+	uint8				uiColour;
+	int32				x;
+	int32				y;
+
+	psInside = &maasInsides[uiKind][uiHeading];
+	if (psInside->cColours.GetWidth() == 0)
+	{
+		return;
+	}
+	DrawDepths(psInside, uiKind, uiHeading);
+	for (uiColour = 0; uiColour < VEHICLE_COLOURS; uiColour++)
+	{
+		psOutside = &maaasPictures[uiKind][uiColour][uiHeading];
+		sFrom.Init(psInside->sCorner.x - psOutside->sCorner.x, psInside->sCorner.y - psOutside->sCorner.y);
+		for (y = Greater(0, -sFrom.y); y < Lesser(psInside->cColours.GetHeight(), psOutside->cColours.GetHeight() - sFrom.y); y++)
+		{
+			for (x = Greater(0, -sFrom.x); x < Lesser(psInside->cColours.GetWidth(), psOutside->cColours.GetWidth() - sFrom.x); x++)
+			{
+				if (psInside->cColours.Get(x, y) != COLOUR_CLEAR)
+				{
+					psOutside->cColours.Set(x + sFrom.x, y + sFrom.y, COLOUR_CLEAR);
+				}
+			}
+		}
+	}
 }
 
 

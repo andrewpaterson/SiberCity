@@ -1,5 +1,5 @@
-Status: steps 1 to 4 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
-Next: step 5, cars and the rest
+Status: steps 1 to 5 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
+Next: step 6, lifts
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -122,6 +122,13 @@ What comes of it:
    - Cars are only five or six fine cells high and somebody sitting is over six, so heads may not fit under the roof.
      They'd sit lower, with their legs hidden by the floor. The car and the wedge saloon are tried first and shown to
      the user. If heads don't fit, they stay closed.
+   - Built 2026-12-28, all seven at once: the look of the car and the saloon is question 3. Heads do fit, at the windows,
+     when they sit a little lower than a person would.
+   - The windows are cut out of the painted pictures as the game loads them, so those didn't change, and what's behind
+     each is a picture of its own (PaintCity's CarInsides). An owned vehicle has one number, driven or parked.
+   - Whoever a taxi's for sits in its back. Whoever there's no seat for, as a patient in an ambulance, isn't shown yet
+     (step 7). A press on a head gives their card, and one on the rest of a car gives the car's.
+   - The busiest street takes 3.3 ms to draw, as before, and the crowded station 7.9 ms where it took 7.6.
 6. Lifts.
    - Each lift gets a real car that goes from storey to storey, stops, fills up and is shared. People wait for it to
      come.
@@ -192,3 +199,5 @@ Nothing waits for these: each has been built the way it says, and is easy to cha
 2. Work at night. 58 fewer people in city 1 and 84 in city 2 have work since there are no rides at night, about one in
    a hundred, as nobody without work lives near enough to it. Say if that's too many. Those with far to go to work are
    also wearier: of 30 households with the money for a car and a need of one, about 4 buy it in five days, where 7 did.
+3. The car and the wedge saloon. You wanted to see them before the rest were made. They came out well enough that I went
+   on, so all seven kinds can be looked at together: ~/tmp/transport-step5. Say if any should be done differently.

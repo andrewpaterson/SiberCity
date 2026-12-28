@@ -49,7 +49,8 @@ struct SAreaMover
 	uint16			uiAtWheel;	//A vehicle that somebody who lives in the city drives, with people in it: who does.  BEHAVIOUR_NONE for anything else.
 	CColourPicture*	pcWithin;	//If they're riding, what's seen of the inside of what they're in: they're only drawn there.  NULL for anything else.
 	SInt32Vec2		sWithin;	//Where that's upper left is on the area.
-	bool			bMark;		//Only the outline of whoever's marked, over what they ride in.
+	bool			bMark;		//Only the outline of whoever's marked, over what they ride in,
+	int32			iRows;		//and only so many rows of it.  0 for all of them.
 	uint16			uiParts;	//If it's ridden in, how many are drawn in its place, itself among them,
 	size			uiFirst;	//and which of masParts is the first.
 
@@ -124,7 +125,7 @@ protected:
 	void	AddCarriedIn(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, SAreaMover* psOutside, int32 iTick);
 	void	AddCarried(SAreaMover* psCarrier, SAreaMover* psCarried);
 	void	FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
-	void	FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles);
+	void	FindParked(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	FindOpenDoors(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles, CVehicleDoors* pcDoors);
 	void	FindTrains(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);

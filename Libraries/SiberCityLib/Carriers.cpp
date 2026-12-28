@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityRides.h"
 #include "CityTraffic.h"
 #include "MoverOrder.h"
+#include "OwnedVehicles.h"
 #include "PeopleNames.h"
 #include "TableRows.h"
 #include "Carriers.h"
@@ -108,18 +109,54 @@ static const SCarrierPlace	gasTrainFrontPlaces[] =
 };
 
 
+//Two in front and two behind, whose heads are at the windows and as near to them as they can be, or its pillars would hide them.  A car's
+//lower than they are, so that puts them under the road, but only what's behind its glass is seen.
+#define CAR_PLACES(FRONT, BACK, ACROSS, HIGH)	\
+	{CELLS(FRONT),	CELLS(ACROSS),		CELLS(HIGH),	CS_North,	PO_SittingForward,	true},	\
+	{CELLS(FRONT),	CELLS(-(ACROSS)),	CELLS(HIGH),	CS_North,	PO_Sitting,			false},	\
+	{CELLS(BACK),	CELLS(-(ACROSS)),	CELLS(HIGH),	CS_North,	PO_Sitting,			false},	\
+	{CELLS(BACK),	CELLS(ACROSS),		CELLS(HIGH),	CS_North,	PO_Sitting,			false}
+
+#define CAB_PLACES(ALONG, ACROSS, HIGH)	\
+	{CELLS(ALONG),	CELLS(ACROSS),		CELLS(HIGH),	CS_North,	PO_SittingForward,	true},	\
+	{CELLS(ALONG),	CELLS(-(ACROSS)),	CELLS(HIGH),	CS_North,	PO_Sitting,			false}
+
+
+static const SCarrierPlace	gasCarPlaces[] = {CAR_PLACES(1.4, -2.5, 2.2, -2.1)};
+static const SCarrierPlace	gasSaloonPlaces[] = {CAR_PLACES(.4, -3.2, 2.1, -2.8)};
+static const SCarrierPlace	gasPolicePlaces[] = {CAR_PLACES(.8, -2.8, 2.2, -2)};
+static const SCarrierPlace	gasVanPlaces[] = {CAB_PLACES(4.7, 2.3, -1.8)};
+static const SCarrierPlace	gasTruckPlaces[] = {CAB_PLACES(5.9, 2.4, -1.2)};
+static const SCarrierPlace	gasAmbulancePlaces[] = {CAB_PLACES(4.5, 2.2, -.9)};
+
+
+//There's room for one more between them.
+static const SCarrierPlace	gasRubbishPlaces[] =
+{
+	CAB_PLACES(5.8, 2.4, -.9),
+	{CELLS(5.8),	CELLS(0.0),		CELLS(-.9),	CS_North,	PO_Sitting,	false},
+};
+
+
 static bool IsSeat(const SCarrierPlace* psPlace) { return (psPlace->uiPose == PO_Sitting) || (psPlace->uiPose == PO_SittingForward); }
 
 
 static const SCarrier	gasCarriers[] =
 {
-	//Kind.				Places.													Door.			Side.			Floor.
-	{VK_Bus,			gasBusPlaces,			NUM_ROWS(gasBusPlaces),			CELLS(5.3),		CELLS(-3.4),	FLOOR_HIGH},
-	{VK_TrainFront,		gasTrainFrontPlaces,	NUM_ROWS(gasTrainFrontPlaces),	CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH},
-	{VK_TrainMiddle,	gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH},
-	{VK_TrainEnd,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH},
-	{VK_TrainStart,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH},
-	{VK_TrainBack,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH},
+	//Kind.				Places.													Door.			Side.			Floor.				Walked in.
+	{VK_Car,			gasCarPlaces,			NUM_ROWS(gasCarPlaces),			0,				0,				0,					false},
+	{VK_Saloon,			gasSaloonPlaces,		NUM_ROWS(gasSaloonPlaces),		0,				0,				0,					false},
+	{VK_Van,			gasVanPlaces,			NUM_ROWS(gasVanPlaces),			0,				0,				0,					false},
+	{VK_Truck,			gasTruckPlaces,			NUM_ROWS(gasTruckPlaces),		0,				0,				0,					false},
+	{VK_Police,			gasPolicePlaces,		NUM_ROWS(gasPolicePlaces),		0,				0,				0,					false},
+	{VK_Ambulance,		gasAmbulancePlaces,		NUM_ROWS(gasAmbulancePlaces),	0,				0,				0,					false},
+	{VK_RubbishTruck,	gasRubbishPlaces,		NUM_ROWS(gasRubbishPlaces),		0,				0,				0,					false},
+	{VK_Bus,			gasBusPlaces,			NUM_ROWS(gasBusPlaces),			CELLS(5.3),		CELLS(-3.4),	FLOOR_HIGH,			true},
+	{VK_TrainFront,		gasTrainFrontPlaces,	NUM_ROWS(gasTrainFrontPlaces),	CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
+	{VK_TrainMiddle,	gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
+	{VK_TrainEnd,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
+	{VK_TrainStart,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
+	{VK_TrainBack,		gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
 };
 
 
@@ -201,7 +238,64 @@ uint8 GetCarrierDoors(int32 iStood, int32 iStands)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-int32 NumCarrierParts(CCityBehaviour* pcPeople, uint16 uiVehicle) { return (uiVehicle >= pcPeople->GetParts()->pcTraffic->NumVehicles()) ? TRAIN_PARTS : 1; }
+int32 NumCarrierParts(CCityBehaviour* pcPeople, uint16 uiVehicle) { return ((uiVehicle >= pcPeople->GetParts()->pcTraffic->NumVehicles()) && (GetOwnedOf(pcPeople, uiVehicle) == BEHAVIOUR_NONE)) ? TRAIN_PARTS : 1; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those that somebody in the city owns come after the trains.  Each keeps its number whether it's driven or parked.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetOwnedNumber(CCityBehaviour* pcPeople, uint16 uiOwned)
+{
+	return (uint16)(pcPeople->GetParts()->pcTraffic->NumVehicles() + pcPeople->GetParts()->pcRoutes->GetRides()->GetRailway()->NumTrains() + uiOwned);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of the COwnedVehicles it is, or BEHAVIOUR_NONE if it's a bus, a train or what drives through the city.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetOwnedOf(CCityBehaviour* pcPeople, uint16 uiVehicle)
+{
+	uint16	uiFirst;
+
+	uiFirst = GetOwnedNumber(pcPeople, 0);
+	return (uiVehicle >= uiFirst) ? (uint16)(uiVehicle - uiFirst) : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where it's parked, or which of the traffic it is while it's driven.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool GetOwnedPart(CCityBehaviour* pcPeople, uint16 uiOwned, SCarrierPart* psDest)
+{
+	SOwnedVehicle*	psVehicle;
+	SCityVehicle*	psDriven;
+	uint16			uiTraffic;
+
+	psVehicle = pcPeople->GetVehicles()->Get(uiOwned);
+	uiTraffic = pcPeople->GetDrives()->GetTraffic(uiOwned);
+	psDest->psCarrier = GetCarrier(psVehicle->uiKind);
+	psDest->uiColour = psVehicle->uiColour;
+	psDest->uiDoors = 0;
+	psDest->bOutsider = false;
+	if (uiTraffic != CITY_NONE)
+	{
+		psDriven = pcPeople->GetParts()->pcTraffic->GetVehicle(uiTraffic);
+		psDest->sPlace = psDriven->sPlace;
+		psDest->uiHeading = psDriven->uiHeading;
+	}
+	else
+	{
+		psDest->sPlace = pcPeople->GetVehicles()->GetMiddle(psVehicle);
+		psDest->uiHeading = (uint8)(pcPeople->GetVehicles()->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE);
+	}
+	return psDest->psCarrier != NULL;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -216,7 +310,12 @@ bool GetCarrierPart(CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, SCa
 	SCityVehicle*	psVehicle;
 	size			uiTrain;
 
+	if (GetOwnedOf(pcPeople, uiVehicle) != BEHAVIOUR_NONE)
+	{
+		return GetOwnedPart(pcPeople, GetOwnedOf(pcPeople, uiVehicle), psDest);
+	}
 	pcTraffic = pcPeople->GetParts()->pcTraffic;
+	psDest->bOutsider = true;
 	if (uiVehicle < pcTraffic->NumVehicles())
 	{
 		psVehicle = pcTraffic->GetVehicle(uiVehicle);
@@ -239,7 +338,7 @@ bool GetCarrierPart(CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, SCa
 //////////////////////////////////////////////////////////////////////////
 //
 // Where somebody is so many ticks after they got in, on their way from the door to their place: in to the middle of the aisle, along it, and
-// across.  False once they're there.
+// across.  False once they're there, or if it isn't walked in.
 //
 //////////////////////////////////////////////////////////////////////////
 bool GetCarrierWalk(const SCarrier* psCarrier, uint8 uiPlace, int32 iTicks, SCarrierPlace* psDest, uint32* puiWalked)
@@ -249,6 +348,11 @@ bool GetCarrierWalk(const SCarrier* psCarrier, uint8 uiPlace, int32 iTicks, SCar
 	int32					iGone;
 	int32					iPart;
 
+	*puiWalked = 0;
+	if (!psCarrier->bWalkedIn)
+	{
+		return false;
+	}
 	psPlace = &psCarrier->asPlaces[uiPlace];
 	aiFar[0] = -psCarrier->iSide;
 	aiFar[1] = psPlace->iAlong - psCarrier->iDoor;
@@ -304,7 +408,7 @@ uint8 GetCarrierFacing(const SCarrierPlace* psPlace, uint8 uiHeading)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Which bus or train they're riding in, or whoever they're beside is, as the CCityRides number them.  CITY_NONE if it's none.
+// What they're riding in, or whoever they're beside is, numbered as SCarried has it.  CITY_NONE if it's nothing.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 GetVehicleOf(CCityBehaviour* pcPeople, uint16 uiWho)
@@ -316,7 +420,15 @@ uint16 GetVehicleOf(CCityBehaviour* pcPeople, uint16 uiWho)
 	{
 		psWalker = pcPeople->GetWalkers()->Get(psWalker->uiBeside);
 	}
-	return ((pcPeople->GetParts()->pcTraffic != NULL) && (psWalker->uiLeg == WK_Riding)) ? psWalker->uiRide : (uint16)CITY_NONE;
+	if (pcPeople->GetParts()->pcTraffic == NULL)
+	{
+		return CITY_NONE;
+	}
+	if (psWalker->uiLeg == WK_Driving)
+	{
+		return GetOwnedNumber(pcPeople, psWalker->GetLeg()->uiLine);
+	}
+	return (psWalker->uiLeg == WK_Riding) ? psWalker->uiRide : (uint16)CITY_NONE;
 }
 
 
@@ -377,6 +489,7 @@ void CCarried::Find(CCityBehaviour* pcPeople)
 	SCarried		sCarried;
 	SCarrierPart	sPart;
 	uint16			uiVehicle;
+	uint16			uiOwned;
 	uint16			uiWho;
 	bool			bGettingOn;
 	size			ui;
@@ -406,9 +519,15 @@ void CCarried::Find(CCityBehaviour* pcPeople)
 		sCarried.uiPart = 0;
 		sCarried.uiPlace = CARRIER_PLACE_NONE;
 		sCarried.iSince = bGettingOn ? (int32)pcPeople->GetTicks() : IN_LONG_AGO;
-		if (pcWalkers->GetWheel(uiWho) == uiVehicle)
+		uiOwned = GetOwnedOf(pcPeople, uiVehicle);
+		if ((uiOwned != BEHAVIOUR_NONE) ? (pcPeople->GetDrives()->GetDriver(uiOwned) == uiWho) : (pcWalkers->GetWheel(uiWho) == uiVehicle))
 		{
 			GiveDrivers(sPart.psCarrier, &sCarried);
+		}
+		else if (uiOwned != BEHAVIOUR_NONE)
+		{
+			//Beside the driver first, but in the back of a taxi.  Whoever there's no seat for is in the back of a van, out of sight.
+			sCarried.uiPlace = FindFreeIn(sPart.psCarrier, uiVehicle, 0, pcPeople->GetVehicles()->IsTaxi(pcPeople->GetVehicles()->Get(uiOwned)) ? 2 : 1);
 		}
 		else
 		{
@@ -464,7 +583,7 @@ bool CCarried::FindFree(CCityBehaviour* pcPeople, uint16 uiVehicle, uint16 uiWho
 		}
 		GetCarrierPart(pcPeople, uiVehicle, iPart, &sPart);
 		psDest->uiPart = (uint8)iPart;
-		psDest->uiPlace = (sPart.psCarrier == NULL) ? (uint8)CARRIER_PLACE_NONE : FindFreeIn(sPart.psCarrier, uiVehicle, iPart, uiWho);
+		psDest->uiPlace = (sPart.psCarrier == NULL) ? (uint8)CARRIER_PLACE_NONE : FindFreeIn(sPart.psCarrier, uiVehicle, iPart, HashMix32(uiWho));
 		if (psDest->uiPlace != CARRIER_PLACE_NONE)
 		{
 			return true;
@@ -476,10 +595,11 @@ bool CCarried::FindFree(CCityBehaviour* pcPeople, uint16 uiVehicle, uint16 uiWho
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each looks from another place on, or they'd all sit at one end of it.  They sit if there's a seat, and stand if there isn't.
+// The first from uiFirst on, which is another for each in a bus, or they'd all sit at one end of it.  They sit if there's a seat, and stand if
+// there isn't.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCarried::FindFreeIn(const SCarrier* psCarrier, uint16 uiVehicle, int32 iPart, uint16 uiWho)
+uint8 CCarried::FindFreeIn(const SCarrier* psCarrier, uint16 uiVehicle, int32 iPart, uint32 uiFirst)
 {
 	SCarried*	psCarried;
 	uint32		uiTaken;
@@ -497,7 +617,7 @@ uint8 CCarried::FindFreeIn(const SCarrier* psCarrier, uint16 uiVehicle, int32 iP
 	uiStanding = CARRIER_PLACE_NONE;
 	for (uiTried = 0; uiTried < psCarrier->uiPlaces; uiTried++)
 	{
-		uiPlace = (uint8)((HashMix32(uiWho) % psCarrier->uiPlaces + uiTried) % psCarrier->uiPlaces);
+		uiPlace = (uint8)((uiFirst % psCarrier->uiPlaces + uiTried) % psCarrier->uiPlaces);
 		if (psCarrier->asPlaces[uiPlace].bDriver || ((uiTaken & (1u << uiPlace)) != 0))
 		{
 			continue;

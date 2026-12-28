@@ -62,6 +62,7 @@ void SAreaMover::Init(void)
 	pcWithin = NULL;
 	sWithin.Init(0, 0);
 	bMark = false;
+	iRows = 0;
 	uiParts = 0;
 	uiFirst = 0;
 }
@@ -534,6 +535,7 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 	SPersonWear				sWear;
 	SAreaMover				sOutside;
 	SAreaMover				sPart;
+	uint16					uiOwned;
 	uint8					uiKind;
 	size					uiOutside;
 	size					ui;
@@ -543,16 +545,28 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 		return false;
 	}
 	uiKind = sCarrier.psCarrier->uiKind;
+	uiOwned = GetOwnedOf(pcPeople, uiVehicle);
+	if ((uiOwned != BEHAVIOUR_NONE) && HasBeacons(uiKind) && pcPeople->GetVehicles()->IsDriven(uiOwned))
+	{
+		sCarrier.uiColour = GetBeaconColour(sCarrier.uiColour, iTick + (int32)uiOwned * 7);
+	}
 	MakeVehicle(pArea, &sOutside, mcVehicles.Get(uiKind, sCarrier.uiColour, sCarrier.uiHeading, sCarrier.uiDoors), sCarrier.sPlace, uiKind, sCarrier.uiHeading);
-	sOutside.uiAtWheel = pcPeople->GetPeopleShown()->GetCarried()->FindDriver(sCarrier.psCarrier, uiVehicle, iPart);
-	sOutside.uiDriven = (sOutside.uiAtWheel == BEHAVIOUR_NONE) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+	if (uiOwned != BEHAVIOUR_NONE)
+	{
+		sOutside.uiVehicle = uiOwned;	//It's pressed for itself, and whoever's in it where they're seen.
+	}
+	else
+	{
+		sOutside.uiAtWheel = pcPeople->GetPeopleShown()->GetCarried()->FindDriver(sCarrier.psCarrier, uiVehicle, iPart);
+		sOutside.uiDriven = (sOutside.uiAtWheel == BEHAVIOUR_NONE) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+	}
 	sOutside.uiFirst = masParts.NumElements();
 	MakeVehicle(pArea, &sPart, mcVehicles.GetInside(uiKind, sCarrier.uiHeading, sCarrier.uiDoors), sCarrier.sPlace, uiKind, sCarrier.uiHeading);
 	masParts.Add(&sPart);
 	for (ui = 0; ui < sCarrier.psCarrier->uiPlaces; ui++)
 	{
 		psPlace = &sCarrier.psCarrier->asPlaces[ui];
-		if (psPlace->bDriver && (sOutside.uiAtWheel == BEHAVIOUR_NONE))
+		if (psPlace->bDriver && sCarrier.bOutsider && (sOutside.uiAtWheel == BEHAVIOUR_NONE))
 		{
 			MakeOutsiderWear(&sWear, pcPeople->GetSeed(), uiVehicle);
 			MakePerson(pArea, &sPart, mcPeople.Draw(&sWear, (EPersonPose)psPlace->uiPose, GetCarrierFacing(psPlace, sCarrier.uiHeading), 0), GetCarrierPlace(psPlace, sCarrier.sPlace, sCarrier.uiHeading), 0);
@@ -560,7 +574,10 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 			AddCarried(&sOutside, &sPart);
 		}
 	}
-	AddCarriedIn(pArea, pcPeople, uiVehicle, iPart, &sOutside, iTick);
+	if ((uiOwned == BEHAVIOUR_NONE) || (pcPeople->GetDrives()->GetState(uiOwned) != DR_None))
+	{
+		AddCarriedIn(pArea, pcPeople, uiVehicle, iPart, &sOutside, iTick);
+	}
 	masParts.Add(&sOutside);
 	uiOutside = masParts.NumElements() - 1;
 	for (ui = sOutside.uiFirst; ui < uiOutside; ui++)
@@ -568,7 +585,8 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 		sPart = *masParts.Get(ui);
 		if (GetMark(&sPart) != COLOUR_CLEAR)
 		{
-			sPart.bMark = true;		//Again, over all of it.
+			sPart.bMark = true;		//Again, over all of it, but in a car only down to the bottom of its windows, as their legs would be in the road.
+			sPart.iRows = sCarrier.psCarrier->bWalkedIn ? 0 : Greater(1, sPart.sWithin.y + sPart.pcWithin->GetHeight() - sPart.sCorner.y);
 			sPart.pcWithin = NULL;
 			masParts.Add(&sPart);
 		}
@@ -615,6 +633,7 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulati
 {
 	CCityTraffic*	pcTraffic;
 	SCityVehicle*	psVehicle;
+	uint16			uiOwned;
 	uint8			uiColour;
 	size			ui;
 
@@ -622,10 +641,14 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulati
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		if (pcTraffic->IsAbout(psVehicle) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace) && !AddCarrier(pArea, pcSimulation->GetBehaviour(), (uint16)ui, 0, pcSimulation->GetTicks()))
+		if (pcTraffic->IsAbout(psVehicle) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace))
 		{
-			uiColour = HasBeacons(psVehicle->uiKind) ? GetBeaconColour(psVehicle->uiColour, pcSimulation->GetTicks() + (int32)ui * 7) : psVehicle->uiColour;
-			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading, (psVehicle->uiTrip != CITY_NONE) ? pcSimulation->GetBehaviour()->GetDrives()->FindDriven((uint16)ui) : (uint16)BEHAVIOUR_NONE, (psVehicle->uiTrip != CITY_NONE) ? (uint16)BEHAVIOUR_NONE : (uint16)ui);
+			uiOwned = (psVehicle->uiTrip != CITY_NONE) ? pcSimulation->GetBehaviour()->GetDrives()->FindDriven((uint16)ui) : (uint16)BEHAVIOUR_NONE;
+			if (!AddCarrier(pArea, pcSimulation->GetBehaviour(), (uiOwned != BEHAVIOUR_NONE) ? GetOwnedNumber(pcSimulation->GetBehaviour(), uiOwned) : (uint16)ui, 0, pcSimulation->GetTicks()))
+			{
+				uiColour = HasBeacons(psVehicle->uiKind) ? GetBeaconColour(psVehicle->uiColour, pcSimulation->GetTicks() + (int32)ui * 7) : psVehicle->uiColour;
+				AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading, uiOwned, (psVehicle->uiTrip != CITY_NONE) ? (uint16)BEHAVIOUR_NONE : (uint16)ui);
+			}
 		}
 	}
 }
@@ -636,18 +659,22 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulati
 // Those that stand in their places in the area, which aren't in its picture as they may drive off.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles)
+void CAreaMovers::FindParked(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
 {
+	CCityBehaviour*	pcPeople;
+	COwnedVehicles*	pcVehicles;
 	SOwnedVehicle*	psVehicle;
 	SInt32Vec3		sMiddle;
 	uint8			uiHeading;
 	size			ui;
 
+	pcPeople = pcSimulation->GetBehaviour();
+	pcVehicles = pcPeople->GetVehicles();
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
 		psVehicle = pcVehicles->Get(ui);
 		sMiddle = pcVehicles->GetMiddle(psVehicle);
-		if (!pcVehicles->IsDriven(ui) && IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle))
+		if (!pcVehicles->IsDriven(ui) && IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle) && !AddCarrier(pArea, pcPeople, GetOwnedNumber(pcPeople, (uint16)ui), 0, pcSimulation->GetTicks()))
 		{
 			uiHeading = (uint8)(pcVehicles->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE);
 			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, uiHeading), sMiddle, psVehicle->uiKind, uiHeading, (uint16)ui);
@@ -1276,6 +1303,10 @@ void CAreaMovers::DrawMover(CImageAccessor* pcColour, Ptr<CCityArea> pArea, SAre
 	pcDepths = pArea->GetDepths();
 	sFrom.Init(Greater(0, -psMover->sCorner.x), Greater(0, -psMover->sCorner.y));
 	sTo.Init(Lesser(psMover->pcPicture->GetWidth(), pArea->GetWidth() - psMover->sCorner.x), Lesser(psMover->pcPicture->GetHeight(), pArea->GetHeight() - psMover->sCorner.y));
+	if (psMover->iRows > 0)
+	{
+		sTo.y = Lesser(sTo.y, psMover->iRows);
+	}
 	if (psMover->pcWithin != NULL)
 	{
 		sFrom.x = Greater(sFrom.x, psMover->sWithin.x - psMover->sCorner.x);
@@ -1334,7 +1365,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	masParts.ReInit();
 	FindPeople(pArea, pcSimulation);
 	FindVehicles(pArea, pcSimulation);
-	FindParked(pArea, pcSimulation->GetBehaviour()->GetVehicles());
+	FindParked(pArea, pcSimulation);
 	FindOpenDoors(pArea, pcSimulation->GetBehaviour()->GetVehicles(), pcSimulation->GetBehaviour()->GetDrives()->GetDoors());
 	FindTrains(pArea, pcSimulation);
 	FindPlumes(pArea, pcSimulation->GetTicks());

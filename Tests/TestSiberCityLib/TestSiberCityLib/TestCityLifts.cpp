@@ -21,9 +21,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
+#include "SiberCityLib/Carriers.h"
 #include "SiberCityLib/CityDrives.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/OwnedVehicles.h"
+#include "SiberCityLib/PeopleShown.h"
 #include "SiberCityLib/WorkTables.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -51,6 +53,7 @@ struct STestLifts
 	int32	iWards;			//and the same of ambulances.
 	int32	iCalled;
 	int32	iWrong;
+	int32	iNotBehind;	//Who aren't in the back of the taxi that they're driven in.
 	int32	iMet;		//Who are very ill and have been met by whoever drives an ambulance.
 	int32	iRung;
 	int32	iInBed;		//Who were brought to a ward,
@@ -111,6 +114,7 @@ static void LookAtLifts(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSee
 	COwnedVehicles*	pcVehicles;
 	SLift*			psLift;
 	SCityDrive*		psDrive;
+	SCarried*		psCarried;
 	size			ui;
 	uint16			uiVehicle;
 	bool			bTaxi;
@@ -158,6 +162,9 @@ static void LookAtLifts(CCityBehaviour* pcPeople, CArrayTemplate<uint8>* pauiSee
 			*pauiSeen->Get(psDrive->auiRiders[1]) |= TEST_LIFTS_DRIVEN;
 			(bTaxi ? psSeen->iTaxis : psSeen->iWards)++;
 			psSeen->iWrong += (!bTaxi && (pcPeople->GetTaskOf(psDrive->auiRiders[1]) != PTA_LieInWard)) ? 1 : 0;
+			pcPeople->GetPeopleShown()->FindCarried();
+			psCarried = pcPeople->GetPeopleShown()->GetCarried()->Get(psDrive->auiRiders[1]);
+			psSeen->iNotBehind += (bTaxi && ((psCarried->uiVehicle != GetOwnedNumber(pcPeople, uiVehicle)) || (GetCarrier(VK_Car)->asPlaces[psCarried->uiPlace].iAlong > 0))) ? 1 : 0;
 		}
 	}
 }
@@ -282,6 +289,7 @@ static void TestLifts(CCityMaker* pcMaker)
 	}
 	gcLogger.Info2(IntToString(sSeen.iCalled), " called for somebody to drive them: ", IntToString(sSeen.iTaxis), " went by taxi and ", IntToString(sSeen.iWards), " by ambulance, whose drivers met ", IntToString(sSeen.iMet), "; ", IntToString(sSeen.iRung), " were rung for, ", IntToString(sSeen.iInBed), " got to a bed and ", IntToString(sSeen.iGaveUp), " didn't", NULL);
 	AssertInt(0, sSeen.iWrong);
+	AssertInt(0, sSeen.iNotBehind);
 	AssertTrue(sSeen.iTaxis > 3);
 	AssertTrue(sSeen.iMet > 0);
 	AssertTrue(sSeen.iRung > 0);

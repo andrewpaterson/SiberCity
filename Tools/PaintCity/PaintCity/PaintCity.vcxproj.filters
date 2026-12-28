@@ -333,6 +333,9 @@
     <ClCompile Include="Train.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="CarInsides.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="CarrierSheets.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -588,6 +591,9 @@
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="Train.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="CarInsides.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="CarrierSheets.h">

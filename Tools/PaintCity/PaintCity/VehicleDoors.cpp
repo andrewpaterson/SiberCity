@@ -120,7 +120,7 @@ struct SPaintedDoor
 #define LOOK_ACROSS			6
 
 
-//The vehicles as the game has them.
+//The vehicles as they're painted, with nothing to be seen through their glass.
 class CParkedPictures
 {
 protected:
@@ -752,7 +752,7 @@ void CParkedPictures::Init(void)
 {
 	mcProps.Init();
 	mcPictures.Init(&mcProps, "Pictures");
-	mcVehicles.Init(&mcProps, &mcPictures, "Pictures");
+	mcVehicles.Init(&mcProps, &mcPictures, "Pictures", false);
 }
 
 

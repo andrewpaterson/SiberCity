@@ -111,6 +111,7 @@ public:
 	void		GetIn(uint16 uiVehicle, uint16 uiWho);
 	void		Leave(uint16 uiVehicle, uint16 uiWho);
 	uint16		FindDriven(uint16 uiTraffic);
+	uint16		GetTraffic(uint16 uiVehicle);
 	uint16		GetDriver(uint16 uiVehicle);
 	bool		IsAtWheel(uint16 uiWho);
 	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);

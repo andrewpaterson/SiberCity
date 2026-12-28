@@ -20,8 +20,12 @@ Only if the user wants it
 - The inside of the bus. It's drawn from a model (PaintCity's "vehicles carriers"), in flat colours, and looks right
   through the windows and the open doors. About 12 pictures.
 - The inside of the trains, for the same reason: five lengths, each from the four sides a railway goes. About 20 pictures.
+- The insides of cars, vans, trucks, police cars, ambulances and rubbish trucks, for the same reason. Only what's behind
+  the glass is seen, a seat or two, so it'd gain little. About 12 pictures for each of the seven.
 
 Looked at, and fine as it is
 ----------------------------
 - The outside of the bus. Its windows were cut out of the painted one, and only their frames were drawn in again.
+- The outsides of the cars and the rest. Their windows are cut out as the game loads them, and their glass had streaks and
+  frames painted on that stay.
 - The outside of the trains, with their doors shut and open: it's drawn from a model, and always was.

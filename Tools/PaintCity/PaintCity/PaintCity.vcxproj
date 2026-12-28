@@ -184,6 +184,7 @@
     <ClCompile Include="TreasureModels.cpp" />
     <ClCompile Include="TreeModels.cpp" />
     <ClCompile Include="TurfPaints.cpp" />
+    <ClCompile Include="CarInsides.cpp" />
     <ClCompile Include="CarrierSheets.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
     <ClCompile Include="WallComposer.cpp" />
@@ -270,6 +271,7 @@
     <ClInclude Include="Train.h" />
     <ClInclude Include="TreeModels.h" />
     <ClInclude Include="TurfPaints.h" />
+    <ClInclude Include="CarInsides.h" />
     <ClInclude Include="CarrierSheets.h" />
     <ClInclude Include="VehicleDoors.h" />
     <ClInclude Include="SlumWalls.h" />
