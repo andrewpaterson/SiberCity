@@ -938,8 +938,56 @@ static void TestPreviewTurned(CAreaMovers* pcMovers, CPeoplePictures* pcPictures
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody's seen from behind on a swivel chair, which has its back in front of them then.  The other small chairs aren't
+// tried, as nothing's painted here and their guides are blocks that hide nearly all of whoever's on them, who's seen through them.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsBehindChairsBack(SPersonShown* psShown) { return (psShown->uiOn == PR_SwivelChair) && ((psShown->uiFacing == CS_North) || (psShown->uiFacing == CS_West)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many pixels of all of somebody's picture are of what they wear, by how many aren't the same as they were in what they had
+// on before.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountWorn(CPeoplePictures* pcPictures, SPersonShown* psShown, SPersonWear* psBefore)
+{
+	CColourPicture	cBefore;
+	SPersonPicture*	psPicture;
+	int32			iWorn;
+	int32			x;
+	int32			y;
+
+	pcPictures->Restart();
+	cBefore.Init(PERSON_PICTURE_WIDTH, PERSON_PICTURE_HEIGHT);
+	psPicture = pcPictures->Draw(psBefore, psShown->ePose, psShown->uiFacing, 0, psShown->eCarried);
+	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			cBefore.Set(x, y, psPicture->cColours.Get(x, y));
+		}
+	}
+	psPicture = pcPictures->Draw(psShown->psWear, psShown->ePose, psShown->uiFacing, 0, psShown->eCarried);
+	iWorn = 0;
+	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			iWorn += (cBefore.Get(x, y) != psPicture->cColours.Get(x, y)) ? 1 : 0;
+		}
+	}
+	cBefore.Kill();
+	return iWorn;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever's sitting or lying has what they're on in their preview with them, whichever of the city's it is.  How many of those
-// are in a sleeping pod.
+// are in a sleeping pod.  A swivel chair's back covers a good part of whoever's seen from behind
+// on it.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 TestPreviewOn(CCityMaker* pcMaker, CPeoplePictures* pcPictures, CAreaMovers* pcMovers, Ptr<CCityArea> pArea, int32 iMinute)
@@ -956,12 +1004,18 @@ static int32 TestPreviewOn(CCityMaker* pcMaker, CPeoplePictures* pcPictures, CAr
 	int32					iAlone;
 	int32					iUnseen;
 	int32					iKinds;
+	int32					iBehind;
+	int32					iCovered;
+	int32					iWorn;
+	int32					iSeen;
 	bool					abKinds[PR_Max];
 	CArrayTemplate<uint32>	auiDressed;
 	SPersonWear				sKept;
 
 	pImage = MakePreviewImage(TEST_PREVIEW_GROUND);
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, iMinute, 1500, 0);
+	iBehind = 0;
+	iCovered = 0;
 	pcPeople = pSimulation->GetBehaviour();
 	ShowWholeCity(pcPeople, pcMaker);
 	memset(abKinds, 0, sizeof(abKinds));
@@ -1000,19 +1054,27 @@ static int32 TestPreviewOn(CCityMaker* pcMaker, CPeoplePictures* pcPictures, CAr
 			sShown.psWear->auiCloths[ui] = (uint8)((sKept.auiCloths[ui] + 7) % PERSON_CLOTHS);
 		}
 		pcMovers->DrawPreview(pImage, pArea, &pSimulation, uiWho, TEST_PREVIEW_GROUND);
+		iWorn = CountWorn(pcPictures, &sShown, &sKept);
 		*sShown.psWear = sKept;
-		if (CountChangedColours(pImage, &auiDressed) < 40)
+		iSeen = CountChangedColours(pImage, &auiDressed);
+		if (iSeen < 40)
 		{
 			iUnseen++;
 			gcLogger.Info2("Unseen on a ", pcMaker->mcGrid.GetPropTable()->Get(sShown.uiOn)->szName, NULL);
 		}
+		if (IsBehindChairsBack(&sShown))
+		{
+			iBehind++;
+			iCovered += (iSeen * 5 < iWorn * 4) ? 1 : 0;
+		}
 		auiDressed.Kill();
 	}
-	gcLogger.Info2("Previews of ", IntToString(iOn), " on ", IntToString(iKinds), " kinds of things, ", IntToString(iInside), " of them in a pod", NULL);
+	gcLogger.Info2("Previews of ", IntToString(iOn), " on ", IntToString(iKinds), " kinds of things, ", IntToString(iInside), " of them in a pod, ", IntToString(iBehind), " from behind on a swivel chair", NULL);
 	AssertTrue(iOn > 20);
 	AssertTrue(iKinds >= 4);
 	AssertInt(0, iAlone);
 	AssertInt(0, iUnseen);
+	AssertInt(iBehind, iCovered);
 	pSimulation = NULL;
 	return iInside;
 }

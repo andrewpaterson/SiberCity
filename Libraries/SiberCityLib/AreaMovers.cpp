@@ -34,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define MOVER_HALF		WALK_UNITS			//Half as wide as the room that someone takes, or a plume, or a dish,
 #define MOVER_HIGH		(PATTERN_SIZE * WALK_UNITS)	//and how high.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
+#define CHAIR_BACK_DEPTH	(2 * DEPTH_UNITS)	//How much further off whoever has the back of a small chair in front of them is.
 
 
 static_assert(WALK_UNITS == DEPTH_UNITS, "How near somebody or a vehicle is, is where they are in WALK_UNITS, x and y added up.");
@@ -379,10 +380,26 @@ SPersonPicture* CAreaMovers::DrawPerson(SPersonShown* psShown, int32 iTick)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How much nearer than their place they're drawn.
+// Whether it's a small chair with a back, which is nearer to whoever sits on it than MOVER_DEPTH.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CAreaMovers::GetPersonNearer(SPersonShown* psPerson) { return psPerson->bBaby ? COT_DEPTH : 0; }
+static bool IsSmallChair(uint16 uiProp) { return (uiProp == PR_KitchenChair) || (uiProp == PR_SteelChair) || (uiProp == PR_SwivelChair) || (uiProp == PR_HighBackedChair); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much nearer than their place they're drawn.  Whoever's seen from behind on a small chair is further, so that its back is
+// in front of theirs.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaMovers::GetPersonNearer(SPersonShown* psPerson)
+{
+	if (psPerson->bBaby)
+	{
+		return COT_DEPTH;
+	}
+	return (psPerson->bOn && IsSmallChair(psPerson->uiOn) && ((psPerson->uiFacing == CS_North) || (psPerson->uiFacing == CS_West))) ? -CHAIR_BACK_DEPTH : 0;
+}
 
 
 //////////////////////////////////////////////////////////////////////////
