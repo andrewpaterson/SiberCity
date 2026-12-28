@@ -114,13 +114,13 @@ static void MakeWallLadder(CModels* pcModels)
 	pcModel->Room(2, 0, 0, 6, 2, 16, FK_FireEscapeStep);
 	for (i = 0; i < 2; i++)
 	{
-		pcModel->Box(2.3 + i * 3, .9, 0, 2.7 + i * 3, 1.4, 16, Rgb(186, 156, 84), FK_Railing);
+		pcModel->Box(2.3 + i * 3, .9, 0, 2.7 + i * 3, 1.4, 16, gsBrushed, FK_Railing);
 		pcModel->Box(2.3 + i * 3, 0, 3, 2.7 + i * 3, 1, 3.4, gsMid);
 		pcModel->Box(2.3 + i * 3, 0, 11, 2.7 + i * 3, 1, 11.4, gsMid);
 	}
 	for (i = 0; i < 8; i++)
 	{
-		pcModel->Box(2.7, 1, i * 2 + .8, 5.3, 1.3, i * 2 + 1.2, Rgb(214, 184, 106), FK_FireEscapeStep);
+		pcModel->Box(2.7, 1, i * 2 + .8, 5.3, 1.3, i * 2 + 1.2, gsShopsChrome, FK_FireEscapeStep);
 	}
 }
 
