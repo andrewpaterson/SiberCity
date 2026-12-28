@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define TROUBLE_AROUND			2		//Game cells on every side of trouble that are kept off.
 #define STRAIGHT_CLEAR	20		//WALK_UNITS to each side of a straight way that have to be clear, so that it cuts no corner.
+#define STRAIGHT_STRETCH	16	//Half fine cells of a straight way that are looked at together where nothing's in the way: a game cell's length.
 #define WALK_STEP_HEIGHT	2	//Fine cells.
 #define SURFACE_VARIES		INT32_MIN
 #define MEASURE_THREADS		8
@@ -1288,7 +1289,95 @@ bool CFootPaths::CanStand(SInt32Vec2 sFine) { return IsWalkable(sFine.x >> PATTE
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether someone can walk straight from one fine cell to another, over ground that's as high all the way.
+// How far a straight way has got after iStep of its iSteps, in WALK_UNITS from the city's corner.
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec2 GetAlongStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iStep, int32 iSteps)
+{
+	return SInt32Vec2(sFrom.x * WALK_UNITS + WALK_UNITS / 2 + (sTo.x - sFrom.x) * WALK_UNITS * iStep / iSteps, sFrom.y * WALK_UNITS + WALK_UNITS / 2 + (sTo.y - sFrom.y) * WALK_UNITS * iStep / iSteps);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The bits of mauiStand for the fine cells of a game cell from one to another, both of them within it.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint64 GetStandBits(int32 iLeft, int32 iNear, int32 iRight, int32 iFar)
+{
+	uint64	uiRow;
+	uint64	uiBits;
+	int32	y;
+
+	uiRow = (((uint64)1 << (iRight - iLeft + 1)) - 1) << iLeft;
+	uiBits = 0;
+	for (y = iNear; y <= iFar; y++)
+	{
+		uiBits |= uiRow << (y * PATTERN_SIZE);
+	}
+	return uiBits;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room, and it's all iHigh, in every fine cell from one to another.  A game cell's are looked at together.  If it's
+// false there may still be room on a straight way between them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsOpen(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iHigh)
+{
+	uint64	uiBits;
+	size	ui;
+	int32	iLast;
+	int32	x;
+	int32	y;
+
+	iLast = PATTERN_SIZE - 1;
+	for (y = sFrom.y >> PATTERN_SHIFT; y <= (sTo.y >> PATTERN_SHIFT); y++)
+	{
+		for (x = sFrom.x >> PATTERN_SHIFT; x <= (sTo.x >> PATTERN_SHIFT); x++)
+		{
+			if (!IsWalkable(x, y))
+			{
+				return false;
+			}
+			ui = GetIndex(x, y);
+			uiBits = GetStandBits(Greater(sFrom.x - x * PATTERN_SIZE, 0), Greater(sFrom.y - y * PATTERN_SIZE, 0), Lesser(sTo.x - x * PATTERN_SIZE, iLast), Lesser(sTo.y - y * PATTERN_SIZE, iLast));
+			if ((*mauiKept.Get(ui) == 0) || (*maiHigh.Get(ui) != iHigh) || ((*mauiStand.Get(ui) & uiBits) != uiBits))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same of a stretch of a straight way, as wide as has to be clear, between two places on it in WALK_UNITS.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsStretchOpen(SInt32Vec2 sOne, SInt32Vec2 sOther, bool bAcross, int32 iHigh)
+{
+	SInt32Vec2	sFrom;
+	SInt32Vec2	sTo;
+	int32		x;
+	int32		y;
+
+	x = bAcross ? 0 : STRAIGHT_CLEAR;
+	y = bAcross ? STRAIGHT_CLEAR : 0;
+	sFrom.Init((Lesser(sOne.x, sOther.x) - x) / WALK_UNITS, (Lesser(sOne.y, sOther.y) - y) / WALK_UNITS);
+	sTo.Init((Greater(sOne.x, sOther.x) + x) / WALK_UNITS, (Greater(sOne.y, sOther.y) + y) / WALK_UNITS);
+	return IsOpen(sFrom, sTo, iHigh);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone can walk straight from one fine cell to another, over ground that's as high all the way.  Only the stretches that
+// aren't open are looked at a fine cell at a time.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
@@ -1298,6 +1387,7 @@ bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	SInt32Vec2	sFine;
 	int32		iHigh;
 	int32		iSteps;
+	int32		iEnd;
 	int32		iSide;
 	int32		i;
 	bool		bAcross;
@@ -1307,9 +1397,19 @@ bool CFootPaths::IsStraight(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 	asLast[1].Init(-1, -1);
 	bAcross = abs(sTo.x - sFrom.x) >= abs(sTo.y - sFrom.y);
 	iSteps = GetLongerWay(sTo, sFrom) * 2;
+	iEnd = 0;
 	for (i = 1; i <= iSteps; i++)
 	{
-		sAt.Init(sFrom.x * WALK_UNITS + WALK_UNITS / 2 + (sTo.x - sFrom.x) * WALK_UNITS * i / iSteps, sFrom.y * WALK_UNITS + WALK_UNITS / 2 + (sTo.y - sFrom.y) * WALK_UNITS * i / iSteps);
+		if (i > iEnd)
+		{
+			iEnd = Lesser(i + STRAIGHT_STRETCH - 1, iSteps);
+			if (IsStretchOpen(GetAlongStraight(sFrom, sTo, i, iSteps), GetAlongStraight(sFrom, sTo, iEnd, iSteps), bAcross, iHigh))
+			{
+				i = iEnd;
+				continue;
+			}
+		}
+		sAt = GetAlongStraight(sFrom, sTo, i, iSteps);
 		for (iSide = -STRAIGHT_CLEAR; iSide <= STRAIGHT_CLEAR; iSide += 2 * STRAIGHT_CLEAR)
 		{
 			sFine.Init((sAt.x + (bAcross ? 0 : iSide)) / WALK_UNITS, (sAt.y + (bAcross ? iSide : 0)) / WALK_UNITS);

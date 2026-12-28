@@ -122,6 +122,8 @@ protected:
 	bool		IsClear(int32 iFineX, int32 iFineY);
 	bool		HasRoom(int32 iFineX, int32 iFineY);
 	bool		HasSpot(int32 x, int32 y);
+	bool		IsOpen(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iHigh);
+	bool		IsStretchOpen(SInt32Vec2 sOne, SInt32Vec2 sOther, bool bAcross, int32 iHigh);
 	void		FindLayers(void);
 	bool		IsLayerEven(int32 x, int32 y, int32 iFineZ, bool* pbSolid);
 	bool		IsAir(int32 x, int32 y, int32 iFineZ, int32 iHigh);
