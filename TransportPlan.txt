@@ -1,0 +1,101 @@
+Status: not started 2026-12-28 - planned with the user that day
+Next: step 1, the platform and one bus
+Waiting on the user: their word to start step 1
+
+SiberCity Transport Plan: seeing people as they move
+====================================================
+
+What it is
+----------
+- One way of showing real people inside anything that carries them: buses, trains, cars, lifts and whatever comes
+  later. Then buses and trains get owners, fares, staff and hours.
+- Splitting what carries people into a base and a top is the user's idea, and so is making it a platform for all of
+  them. What's under "What you've decided" is the user's too. The rest is Claude's, to change on their word.
+- Each step is tested and committed by itself, and not pushed.
+
+What was checked on 2026-12-28
+------------------------------
+From the code and the plans, without running the city:
+- A bus is one picture for each of the twelve ways it points, with the same dark figures always in its windows. A
+  train's lengths are the same. Whoever rides is out of sight.
+- Cars, taxis, vans, delivery trucks, rubbish trucks, police cars and ambulances on the streets have real drivers.
+  Buses, trains and the motorway's through traffic, up to 150 vehicles at once, have nobody.
+- There's no lift car. Each person vanishes at the doors for as long as the ride would take, each alone.
+- Buses and trains are free, nobody owns them, and they run the same all day and night.
+
+A. The platform: carriers
+=========================
+A carrier is anything people ride in. Every kind is described the same way, so a new one needs pictures and a table
+row, not new drawing code.
+- Base: floor, empty seats, controls and the inside of the far walls, lit warm where it glows at night.
+- Places: each seat or standing spot, with where it is, which way it faces and how they sit or stand. One may be the
+  driver's.
+- Top: roof and near walls. Windows are holes with solid light streaks, and nothing is half see-through, which suits
+  the boards.
+- Doors: open and shut, drawn with the top.
+- Who's in it: everyone has a place of their own until they get out. They're drawn between base and top from farthest
+  to nearest, in their own clothes, and can be pressed, marked and followed.
+
+1. The platform and one bus. The top is today's painted bus with its windows cut out and the painted figures gone. The
+   base comes from a new model of the inside.
+   - People are painted facing four ways and a bus points twelve, so on a corner each takes the nearest of the four.
+     The user looks at a turning bus before the next step.
+   - Trains and through traffic get an outsider at the wheel: a made-up person who doesn't live in the city, always
+     the same one for that vehicle. Pressing them says so. Buses have one too, until step 3.
+2. Every bus. All twelve ways, doors open at stops, and people standing in the aisle. A bus holds 40 now, and the limit
+   becomes what really fits.
+3. Bus drivers. Real people from the city, with posts at the depots. They change over at a stop near theirs, and a bus
+   without one doesn't run. A guess is up to 30 buses in a big city, so some 60 drivers. The buses are counted before
+   any posts are added.
+4. Trains. The same for each length of a car. They're already made from a model, so the split is made there.
+5. Cars, taxis, vans, trucks, police cars, ambulances and rubbish trucks. Who's in each is already known. Parked ones
+   show empty seats.
+   - Cars are only five or six fine cells high, so heads may not fit under the roof. The car and the wedge saloon are
+     tried first and shown to the user.
+6. Lifts.
+   - Each lift gets a real car that goes from storey to storey, stops, fills up and is shared. People wait for it to
+     come.
+   - It's seen through its open doors. Some of the tallest towers also get a glass lift on an outside wall, where
+     people are seen all the way up.
+   - Lifts nobody's watching keep today's simple timing, so the city doesn't slow down.
+7. Later, each a small job: goods lifts, window cleaners' cradles, barges, crane cabs, a patient in an ambulance,
+   prisoners in a police car.
+
+B. Buses and trains as a service
+================================
+8. Measure. Rides, waits, buses and full buses over a day in seeds 1 and 2, as the last count was before cars and
+   taxis.
+9. Owners and fares. They belong to the city, and fares go into its purse. A bus costs 1 and a train 2, against 3 or
+   more for a taxi. Children and pensioners ride free, and whoever can't pay walks.
+10. Hours. More buses at rush hour, fewer in the evening, and no buses or trains from midnight to five. Whoever misses
+    the last one walks or takes a taxi, so the streets are riskier at night.
+    - Work that starts or ends in those hours is looked for by how long it takes on foot, by car or by taxi. Some night
+      workers will have to live nearer or change jobs, and how many is to be reported to the user.
+11. Station staff. A ticket seller and a platform attendant at each station. Train drivers stay outsiders, and their
+    pay leaves the city.
+12. The world outside. People come by train for the day and leave again. Newcomers, in part 8 of
+    PossessionsCrimeAndGangsPlan.txt, use the same way in.
+13. Life on board. Dozing past a stop, regulars who get to know each other, buskers at stations, and a few fare
+    dodgers. Pickpockets wait for part 10 of that plan.
+
+What it touches
+---------------
+- Part A: VehiclePictures, AreaMovers, PeopleShown, CityRides, CityDrives, PaintCity's models, CityTraffic and
+  WorkTables for step 3, and WalkerLifts for step 6.
+- Part B: CityRides, CityTraffic, CityRailway, CityMoney, WorkTables, and a new version of the city's file.
+- Money and ownership are being changed for PossessionsCrimeAndGangsPlan.txt at the same time. Who does steps 3 and 6
+  and Part B is to be agreed with that session. Steps 1, 2, 4 and 5 can go at any time.
+- The insides may cost some PixelLab generations, to be reported.
+
+Done when
+---------
+- Whoever is seen in a carrier is really in it, and an empty one looks empty.
+- The busiest street and tower draw about as fast as before, measured before and after each step.
+- Nobody's stranded when the service stops, and all money still adds up. No fewer people have work, but for those the
+  night hours cost their jobs. The Windows suites pass.
+
+What you've decided (2026-12-28)
+--------------------------------
+- Glass lifts go on the outside of some of the tallest towers. The rest are seen only through their doors.
+- The city runs both buses and trains, helped by tax.
+- No buses at night until five.
