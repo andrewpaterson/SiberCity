@@ -231,6 +231,9 @@
     <ClCompile Include="CityTroubles.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityCars.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityBelongings.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -487,6 +490,9 @@
       <Filter>Source\Layout</Filter>
     </ClCompile>
     <ClCompile Include="ServiceParking.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="DealerPlaces.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
     <ClCompile Include="ShownPicture.cpp">
@@ -918,6 +924,9 @@
       <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="ServiceParking.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="DealerPlaces.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="ShownPicture.h">

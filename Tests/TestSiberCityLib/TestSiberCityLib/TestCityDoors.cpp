@@ -210,7 +210,7 @@ static void TestDoorsKnown(CCityMaker* pcMaker)
 			iShutOut += ((uiUnit != CITY_NONE) && !pcPeople->KnowsCode(uiWho, uiUnit)) ? 1 : 0;
 		}
 		uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature((uint16)((uiWho + 500) % pcPeople->NumWhos()))->uiHome)->uiHome;
-		if (pcCodes->HasLock(uiUnit) && (uiUnit != psArea->uiHome))
+		if (pcCodes->HasLock(uiUnit) && (uiUnit != psArea->uiHome) && !pcPeople->IsLetInAnywhere(uiWho))		//As the police and medics are.
 		{
 			iStrangers++;
 			iKnown += pcPeople->KnowsCode(uiWho, uiUnit) ? 1 : 0;

@@ -31,7 +31,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define LOCKERS_BY		61		//So that nobody has the same locker each time.
 #define NOT_AT_IT		2		//Steps before someone's at what they came for.
-#define OPEN_STILL		150		//Minutes, that a bank has to be open for if anybody's to set out for it.
+#define OPEN_STILL		150		//Minutes, that a bank has to be open for if anybody's to set out for it,
+#define OPEN_STILL_CARS	330		//and a car dealer.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -55,13 +56,17 @@ void CCityBehaviour::FindOpen(void)
 			continue;
 		}
 		psKind = GetWorkOf(uiPost);
-		if ((psKind != NULL) && (psKind->uiOpens != SV_None) && IsDue(psPost->uiWho, 0) && IsAtShop(psPost->uiWho, psPost->uiWorkplace))
+		if ((psKind == NULL) || (psKind->uiOpens == SV_None))
+		{
+			continue;
+		}
+		if (IsDue(psPost->uiWho, (uint16)((psKind->uiOpens == SV_Cars) ? OPEN_STILL_CARS : OPEN_STILL)))
+		{
+			*mauiOpenStill.Get(psPost->uiWorkplace) |= (uint32)1 << psKind->uiOpens;		//By whoever's there then.
+		}
+		if (IsDue(psPost->uiWho, 0) && IsAtShop(psPost->uiWho, psPost->uiWorkplace))
 		{
 			*mauiOpen.Get(psPost->uiWorkplace) |= ((uint32)1 << psKind->uiOpens) | ((psKind->uiOpens == SV_Pawn) ? (uint32)1 << SV_Goods : 0);	//What's pawned there is sold there.
-			if (IsDue(psPost->uiWho, OPEN_STILL))
-			{
-				*mauiOpenStill.Get(psPost->uiWorkplace) |= (uint32)1 << psKind->uiOpens;
-			}
 		}
 	}
 }
@@ -117,7 +122,7 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 	{
 		return true;
 	}
-	if ((uiService == SV_Bank) && (mpSteps->Get(uiWho)->sWant.uiOffer != uiOffer) && ((*mauiOpenStill.Get(psOffer->uiArea) & ((uint32)1 << SV_Bank)) == 0))
+	if (((uiService == SV_Bank) || (uiService == SV_Cars)) && (mpSteps->Get(uiWho)->sWant.uiOffer != uiOffer) && ((*mauiOpenStill.Get(psOffer->uiArea) & ((uint32)1 << uiService)) == 0))
 	{
 		return false;		//It'd be shut by the time that they were there.
 	}
@@ -134,7 +139,7 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 {
 	SOffer*	psOffer;
 
-	if (((psStep->uiAct == PAC_Pay) || (psStep->uiAct == PAC_Bank)) && (uiOffer != ITEM_NONE))
+	if (((psStep->uiAct == PAC_Pay) || (psStep->uiAct == PAC_Bank) || (psStep->uiAct == PAC_SellCar) || (psStep->uiAct == PAC_BuyCar)) && (uiOffer != ITEM_NONE))
 	{
 		psOffer = mpOffers->Get(uiOffer);
 		if ((GetArea(psOffer->uiArea)->uiArea == HA_Shop) && (GetServiceOf(psOffer->uiTask) != SV_None) && !IsOpen(psOffer->uiArea, GetServiceOf(psOffer->uiTask)))
@@ -382,7 +387,7 @@ uint32 CCityBehaviour::FindOffer(uint16 uiWho, uint16 uiTask)
 			continue;
 		}
 		uiOffer = FindOfferIn(uiWho, uiShop, uiService, GetTaskOffered(uiTask));
-		if ((uiOffer == ITEM_NONE) || !MayTake(uiWho, uiOffer))
+		if ((uiOffer == ITEM_NONE) || !MayTake(uiWho, uiOffer) || (IsCarTask(uiTask) && !IsCarDealtWith(uiWho, uiTask, uiShop)))
 		{
 			continue;
 		}

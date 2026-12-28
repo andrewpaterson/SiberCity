@@ -130,8 +130,18 @@ enum EBuildingKind
 	BK_Small,
 	BK_HouseRow,
 	BK_Shanty,
+	BK_Showroom,	//A car dealer's.
 
 	BK_Max,
+};
+
+
+//What a lot is to a car dealer: where they sell, or the car park beside it, which has the cars that they've for sale.
+enum EDealer
+{
+	DL_None,
+	DL_Smart,
+	DL_Cheap,		//Used cars, under strings of lamps.
 };
 
 
@@ -145,6 +155,7 @@ struct SLayoutLot
 	int32			iStoreys;	//0 where nothing is built.
 	ECitySide		eFront;		//The side its door is on.
 	ECityGround		eFrontRoad;
+	EDealer			eDealer;
 };
 
 

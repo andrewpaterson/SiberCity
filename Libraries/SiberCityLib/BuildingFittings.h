@@ -138,6 +138,8 @@ protected:
 	void	HangGalleries(void);
 	void	HangFireEscape(ECitySide eSide);
 	void	HangTallSign(void);
+	void	HangDealerSigns(void);
+	bool	HangDealerSign(ECitySide eSide, uint16 uiProp);
 	void	HangScreen(void);
 	void	PutWorks(void);
 	void	Cross(size uiRoad);

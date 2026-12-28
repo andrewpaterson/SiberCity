@@ -382,6 +382,16 @@ public:
 	void				Deliver(uint16 uiWho) override;
 	bool				Collect(uint16 uiWho) override;
 	bool				TakeFare(uint16 uiWho) override;
+	uint16				GetCarCost(uint16 uiHousehold) override;
+	bool				IsCarToSell(uint16 uiHousehold) override;
+	bool				IsTimeToBuyCar(uint16 uiHousehold) override;
+	bool				SellCar(uint16 uiWho) override;
+	bool				BuyCar(uint16 uiWho) override;
+	uint16				GetDealerFor(uint16 uiWho);
+	int32				GetCarBudget(uint16 uiHousehold);
+	bool				IsFarToWork(uint16 uiHousehold);
+	uint16				FindCarAt(uint16 uiDealer, int32 iMost);
+	bool				IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer);
 	void				ThingsChanged(uint16 uiHousehold) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	COwnedVehicles*		GetVehicles(void);

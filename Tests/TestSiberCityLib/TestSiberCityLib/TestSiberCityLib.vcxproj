@@ -139,6 +139,7 @@
     <ClCompile Include="TestParkingPlaces.cpp" />
     <ClCompile Include="TestDriveWays.cpp" />
     <ClCompile Include="TestCityDrives.cpp" />
+    <ClCompile Include="TestCityDealers.cpp" />
     <ClCompile Include="TestCityDeliveries.cpp" />
     <ClCompile Include="TestCityLifts.cpp" />
     <ClCompile Include="TestServiceParking.cpp" />

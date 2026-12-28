@@ -37,6 +37,7 @@ enum EVehicleOwner
 	VO_Household,
 	VO_Work,		//A firm's, a shop's or a works'.
 	VO_City,		//The police's, a hospital's or the refuse collectors'.
+	VO_Dealer,		//For sale, in one of the places that are kept for that.
 };
 
 
@@ -47,6 +48,14 @@ struct SCommute
 	SInt32Vec2	sWork;
 	int32		iFar;		//Between them, 0 if nobody goes to any,
 	int32		iTicks;		//and how long it takes without a car.
+};
+
+
+//Somewhere that a dealer's cars stand.
+struct SSalePlace
+{
+	uint16	uiPlace;
+	uint16	uiDealer;	//Their shop's area.
 };
 
 
@@ -63,6 +72,7 @@ protected:
 	CArrayTemplate<uint8>			mauiDriven;		//By vehicle: 1 while it's on its way to its place.
 	CArrayTemplate<uint16>			mauiOf;			//By household, as far as any has one: its first, or BEHAVIOUR_NONE.
 	CArrayTemplate<uint16>			mauiOfPosts;	//By post, the same: what whoever has it drives.
+	CArrayTemplate<SSalePlace>		masSales;
 
 public:
 	void			Init(void);
@@ -77,6 +87,15 @@ public:
 	bool			IsTaxi(const SOwnedVehicle* psVehicle);
 	void			SetPost(uint16 uiVehicle, int32 iShift, uint16 uiPost);
 	void			Give(uint16 uiHousehold, uint16 uiInto);
+	void			SetOwner(uint16 uiVehicle, EVehicleOwner eOwner, uint16 uiOwner);
+
+	void			FindDealers(CCityHomes* pcHomes);
+	size			NumSales(void) const;
+	SSalePlace*		GetSale(size ui);
+	int32			NumOwnedBy(uint8 uiOwnerKind, uint16 uiOwner);
+	uint16			GetDealerAt(uint16 uiPlace);
+	uint16			FindPlaceToSell(uint16 uiDealer);
+	uint16			GetAsked(uint8 uiKind, uint16 uiPlace);
 
 	size			NumVehicles(void) const;
 	size			NumPlaces(void) const;
@@ -102,7 +121,6 @@ public:
 
 protected:
 	void			AddCitys(CCityHomes* pcHomes, uint32 uiSeed);
-	int32			NumOwnedBy(uint8 uiOwnerKind, uint16 uiOwner);
 	uint16			FindKeeper(CCityHomes* pcHomes, uint16 uiPlace, uint8 uiKind);
 	void			AddWork(CCityHomes* pcHomes, uint32 uiSeed);
 	void			AddCommuters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, CArrayTemplate<uint16>* pauiAtWork, uint32 uiSeed);
@@ -113,6 +131,8 @@ protected:
 	void			FindOwners(void);
 	void			AddOwner(uint16 uiVehicle);
 	void			PutIn(CArrayTemplate<uint16>* pauiOf, uint16 ui, uint16 uiVehicle);
+	void			AddForSale(uint32 uiSeed);
+	uint16			FindDealer(CCityHomes* pcHomes, uint16 uiPlace);
 	size			NumFree(void);
 	bool			IsFree(uint16 uiPlace);
 };

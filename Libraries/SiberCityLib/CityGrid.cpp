@@ -448,16 +448,20 @@ void CCityGrid::PutVehicle(int32 x, int32 y, int32 iLevel, uint8 uiKind, uint8 u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The rest of the column's one prop is in the next cell on that side.
+// The rest of the vehicle that's in the column is in the next cell on that side.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityGrid::LinkProp(int32 x, int32 y, ECitySide eSide)
 {
 	SCityProp*	psProp;
+	size		uiProps;
 
-	if (GetProps(x, y, &psProp) > 0)
+	for (uiProps = GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 	{
-		psProp->uiHeight = (uint8)((psProp->uiHeight & PROP_HEIGHT_MASK) | PROP_HEIGHT_LINKED | (eSide << PROP_LINK_SHIFT));
+		if (IsVehicle(psProp->uiProp))
+		{
+			psProp->uiHeight = (uint8)((psProp->uiHeight & PROP_HEIGHT_MASK) | PROP_HEIGHT_LINKED | (eSide << PROP_LINK_SHIFT));
+		}
 	}
 }
 

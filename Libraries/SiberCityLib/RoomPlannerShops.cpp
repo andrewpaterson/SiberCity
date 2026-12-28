@@ -51,6 +51,10 @@ static const SShopKind	gasShopKinds[SHOP_KINDS] =
 };
 
 
+//The only thing that's ever in a building of its own kind.
+static const SShopKind	gsShowroom = {RK_Showroom,	RK_Office,	1,	400,	66,	1,	true};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -187,7 +191,7 @@ void CRoomPlanner::PlanShop(void)
 			iStair = ((Get(x, y) == PC_Way) && ((iStair == 0) || (GetFromFront(sDoor, x, y) < iStair))) ? GetFromFront(sDoor, x, y) + 1 : iStair;
 		}
 	}
-	psKind = (mpsLot->eUse == LU_Arch) ? PickArch(iCells) : PickShop(iCells);
+	psKind = (mpsBuilding->eKind == BK_Showroom) ? &gsShowroom : ((mpsLot->eUse == LU_Arch) ? PickArch(iCells) : PickShop(iCells));
 	iFront = Greater(Greater(iDeep * psKind->uiFrontShare / 100, iStair), SHOP_FRONT_LEAST);
 	iFront = ((psKind->uiBack == RK_None) || (iDeep - iFront < SHOP_FRONT_LEAST)) ? iDeep : iFront;
 

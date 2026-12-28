@@ -19,11 +19,13 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "CityTraffic.h"
 #include "FineKind.h"
 #include "PropBoxes.h"
 #include "TableRows.h"
 #include "RoomFurnisher.h"
 #include "RoomSpots.h"
+#include "VehicleColours.h"
 
 
 #define FURNISH_TRIES		40		//Of the best places for a thing.
@@ -41,6 +43,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PODS_AISLE			2		//Game cells between two rows of pods that face each other.
 #define PODS_LOCKERS		16		//Lockers have a place in a room of this many game cells or more, and where a pod won't go in a smaller one.
 #define ROW_STRETCH			(ROW_AISLE - 1)	//Game cells of a row between one way through it and the next.
+#define PLINTH_CELLS		34		//A showroom has a car on a plinth for every so many game cells,
+#define PLINTHS_MOST		2
+#define PLINTH_TRIES		60		//Of the places nearest the middle of it.
+#define PLINTH_LONG			4		//Game cells, along the car that's on it,
+#define PLINTH_WIDE			3		//and across.
+#define SHOWN_COLOURS		72		//Of 100: those of PickVehicleColour that aren't a taxi's.
 
 
 //The beds there are and how many each is for.
@@ -219,7 +227,7 @@ static bool IsDesk(uint16 uiProp)
 // What there's a chair behind, for whoever's at it.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsSatBehind(uint16 uiProp) { return (uiProp == PR_GuardDesk) || (uiProp == PR_EmploymentCounter); }
+static bool IsSatBehind(uint16 uiProp) { return (uiProp == PR_GuardDesk) || (uiProp == PR_EmploymentCounter) || (uiProp == PR_SalesDesk); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -413,6 +421,10 @@ void CRoomFurnisher::PutInCity(size uiFrom, size uiEnd)
 	{
 		psProp = masProps.Get(ui);
 		mpcGrid->AddProp(psProp->sCell.x, psProp->sCell.y, psProp->sCell.z, psProp->sFine, psProp->uiProp, psProp->uiTurn);
+		if (IsVehicle(psProp->uiProp))
+		{
+			mpcGrid->LinkProp(psProp->sCell.x, psProp->sCell.y, GetOppositeSide((ECitySide)psProp->uiTurn));
+		}
 	}
 }
 
@@ -496,6 +508,10 @@ void CRoomFurnisher::Furnish(size uiRoom, int32 iBeds, int32* piPut)
 	if (iBeds > 0)
 	{
 		*piPut = (psRoom->uiKind == RK_Pods) ? PutPods() : PutBeds(iBeds);
+	}
+	if (psRoom->uiKind == RK_Showroom)
+	{
+		PutPlinths();
 	}
 	uiHome = GetHomeKind(psRoom);
 	bLast = !masThings.IsEmpty();
@@ -792,6 +808,148 @@ bool CRoomFurnisher::PutPod(int32 x, int32 y, uint8 uiTurn, bool bPut)
 	return bPut ? TryPlace(PR_SleepingPods, true, &sPlace) : CanPut(PR_SleepingPods, uiTurn, sPlace.sCorner);
 }
 
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One for every so many game cells of a showroom, as near its middle as there's room, and each with a car on it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::PutPlinths(void)
+{
+	SCityRoom*	psRoom;
+	SInt32Vec2	sBest;
+	bool		bAlongX;
+	int32		iPlinths;
+	int32		iTried;
+	int32		iWorth;
+	int32		iBest;
+	int32		iLast;
+	int32		x;
+	int32		y;
+
+	psRoom = mcFloor.GetRoom();
+	bAlongX = psRoom->uiWidth >= psRoom->uiDepth;
+	iPlinths = Lesser(psRoom->uiCells / PLINTH_CELLS, PLINTHS_MOST);
+	iLast = INT32_MAX;
+	for (iTried = 0; (iTried < PLINTH_TRIES) && (iPlinths > 0); iTried++)
+	{
+		//The best place that hasn't been tried.
+		iBest = INT32_MIN;
+		sBest.Init(0, 0);
+		for (y = psRoom->uiY; y < psRoom->uiY + psRoom->uiDepth; y++)
+		{
+			for (x = psRoom->uiX; x < psRoom->uiX + psRoom->uiWidth; x++)
+			{
+				iWorth = GetPlinthWorth(x, y, bAlongX);
+				if ((iWorth > iBest) && (iWorth < iLast))
+				{
+					iBest = iWorth;
+					sBest.Init(x, y);
+				}
+			}
+		}
+		if (iBest == INT32_MIN)
+		{
+			return;
+		}
+		iLast = iBest;
+		iPlinths -= PutPlinth(sBest.x, sBest.y, bAlongX) ? 1 : 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near the middle of the room one would be, from its north west game cell.  No two are the same.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomFurnisher::GetPlinthWorth(int32 x, int32 y, bool bAlongX)
+{
+	SCityRoom*	psRoom;
+	int32		iFar;
+
+	psRoom = mcFloor.GetRoom();
+	iFar = abs(x * 2 + (bAlongX ? PLINTH_LONG : PLINTH_WIDE) - psRoom->uiX * 2 - psRoom->uiWidth) + abs(y * 2 + (bAlongX ? PLINTH_WIDE : PLINTH_LONG) - psRoom->uiY * 2 - psRoom->uiDepth);
+	return -(iFar * psRoom->uiWidth * psRoom->uiDepth + (y - psRoom->uiY) * psRoom->uiWidth + x - psRoom->uiX);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Both its halves, the second turned round, from its north west game cell.  False if there isn't room for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::PutPlinth(int32 x, int32 y, bool bAlongX)
+{
+	SFurnished			asParts[PLINTH_LONG * PLINTH_WIDE];
+	const SPropShape*	psShape;
+	SFurnished*			psPart;
+	SInt32Vec2			sSize;
+	SInt32Vec2			sFrom;
+	uint8				uiTurn;
+	int32				iHalf;
+	int32				iParts;
+	int32				i;
+
+	iParts = 0;
+	for (iHalf = 0; iHalf < 2; iHalf++)
+	{
+		uiTurn = (uint8)((bAlongX ? CS_North : CS_East) + iHalf * 2);
+		sSize = GetThingSize(PR_CarPlinth, uiTurn);
+		sFrom.Init(x + (bAlongX ? iHalf * sSize.x : 0), y + (bAlongX ? 0 : iHalf * sSize.y));
+		for (i = 0; i < sSize.x * sSize.y; i++)
+		{
+			psPart = &asParts[iParts];
+			psPart->uiProp = GetThingPart(PR_CarPlinth, uiTurn, i % sSize.x, i / sSize.x);
+			psShape = mpcGrid->GetPropTable()->Get(psPart->uiProp);
+			psPart->uiTurn = uiTurn;
+			psPart->bUsed = false;
+			psPart->sSize = psShape->asSizes[uiTurn];
+			psPart->sCorner.Init((sFrom.x + i % sSize.x) * PATTERN_SIZE + psShape->asHomes[uiTurn].x, (sFrom.y + i / sSize.x) * PATTERN_SIZE + psShape->asHomes[uiTurn].y);
+			if (!CanFit(psPart))
+			{
+				return false;
+			}
+			iParts++;
+		}
+	}
+	if (!PutParts(asParts, iParts))
+	{
+		return false;
+	}
+	AddParts(asParts, iParts, PR_CarPlinth);
+	AddShownCar(x, y, bAlongX);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the middle of a plinth, from whose north west game cell it is.  Its nose is to the east or the south, where it's seen from.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::AddShownCar(int32 x, int32 y, bool bAlongX)
+{
+	const SPropShape*	psShape;
+	SRoomProp			sProp;
+	uint16				uiNose;
+	uint8				uiKind;
+	int32				i;
+
+	uiKind = (mcRandom.Next(0, 99) < 50) ? (uint8)VK_Saloon : (uint8)VK_Car;
+	uiNose = GetVehicleProp(uiKind, PickVehicleColour(uiKind, mcRandom.Next(0, SHOWN_COLOURS - 1)));
+	for (i = 1; i <= 2; i++)
+	{
+		sProp.uiProp = (i == 1) ? GetOtherHalf(uiNose) : uiNose;
+		sProp.uiTurn = (uint8)(bAlongX ? ((i == 1) ? CS_West : CS_East) : ((i == 1) ? CS_North : CS_South));
+		psShape = mpcGrid->GetPropTable()->Get(sProp.uiProp);
+		sProp.sCell.Init(x + (bAlongX ? i : 1), y + (bAlongX ? 1 : i), 0);
+		sProp.sCell.z = mpcGrid->GetStoreyLevel(sProp.sCell.x, sProp.sCell.y, mcFloor.GetRoom()->uiStorey);
+		sProp.sFine.Init(psShape->asHomes[sProp.uiTurn].x, psShape->asHomes[sProp.uiTurn].y, psShape->iHomeHeight + 1);
+		masProps.Add(&sProp);
+	}
+}
 
 
 //////////////////////////////////////////////////////////////////////////

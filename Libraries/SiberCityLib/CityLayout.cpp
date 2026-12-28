@@ -580,6 +580,7 @@ uint16 CCityLayout::AddLot(CInt32Rect* pcRect, uint16 uiBlock)
 	psLot->iStoreys = 0;
 	psLot->eFront = CS_North;
 	psLot->eFrontRoad = CG_Max;
+	psLot->eDealer = DL_None;
 
 	iLongest = 0;
 	for (iSide = 0; iSide < CS_Max; iSide++)

@@ -104,6 +104,10 @@ protected:
 	bool			PutPod(int32 x, int32 y, uint8 uiTurn, bool bPut);
 	bool			IsPodPlace(int32 x, int32 y, uint8 uiTurn, int32 iAisle);
 	bool			PutBed(uint16 uiProp);
+	void			PutPlinths(void);
+	int32			GetPlinthWorth(int32 x, int32 y, bool bAlongX);
+	bool			PutPlinth(int32 x, int32 y, bool bAlongX);
+	void			AddShownCar(int32 x, int32 y, bool bAlongX);
 	void			PutKind(const SFurnishing* psKind);
 	bool			PutOne(uint16 uiProp, EFurnishing eHow, bool bUsed);
 	void			PutSeats(uint16 uiProp, int32 iMost, bool bAcross);

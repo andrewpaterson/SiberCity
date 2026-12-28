@@ -45,6 +45,7 @@ enum EShopService
 	SV_Stall,		//Something to eat, from a stall in the street.
 	SV_Goods,		//Something to keep.
 	SV_Bank,		//Cash paid in, or drawn out.
+	SV_Cars,		//Bought and sold.
 
 	SV_Num,
 	SV_None = SV_Num,

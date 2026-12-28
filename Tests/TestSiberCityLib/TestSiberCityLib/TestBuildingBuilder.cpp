@@ -805,7 +805,7 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 				psShape = pcProps->Get(psProp->uiProp);
 				uiTurn = psProp->uiPlace >> PROP_TURN_SHIFT;
 				sPlace = pcGrid->GetPropPlace(x, y, psProp);
-				aiProps[psProp->uiProp]++;
+				aiProps[psProp->uiProp] += (IsVehicle(psProp->uiProp) && ((psProp->uiState & PROP_GONE) == 0)) ? 0 : 1;		//Those that a car dealer shows are of any kind.
 				for (z = 0; z < psShape->iHeight; z++)
 				{
 					for (j = 0; j < psShape->asSizes[uiTurn].y; j++)

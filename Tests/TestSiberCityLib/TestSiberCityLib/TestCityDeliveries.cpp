@@ -87,7 +87,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
 		psVehicle = pcVehicles->Get(ui);
-		iWrong += ((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) == (psVehicle->uiOwnerKind == VO_Household)) ? 0 : 1;
+		iWrong += ((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) == ((psVehicle->uiOwnerKind == VO_Household) || (psVehicle->uiOwnerKind == VO_Dealer))) ? 0 : 1;
 		uiPost = psVehicle->auiPosts[0];
 		if ((uiPost == BEHAVIOUR_NONE) || pcVehicles->IsTaxi(psVehicle))
 		{

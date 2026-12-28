@@ -28,7 +28,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every place is where its nose and its tail are held in the ground, never to be seen, and there's nothing of a vehicle anywhere else.
+// Every place is where its nose and its tail are held in the ground, never to be seen, and there's nothing of a vehicle anywhere else but on a
+// car dealer's plinths, where it is seen.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPlacesHeld(CCityMaker* pcMaker)
@@ -36,32 +37,46 @@ static void TestPlacesHeld(CCityMaker* pcMaker)
 	CArrayTemplate<SParkingPlace>*	pasPlaces;
 	SParkingPlace*					psPlace;
 	SCityProp*						psProp;
+	SRoomCell*						psCell;
 	SInt32Vec2						sTail;
 	SInt32Vec3						sMiddle;
 	size							uiProps;
 	size							ui;
 	int32							iHalves;
 	int32							iSeen;
+	int32							iShown;
 	int32							iWrong;
 	int32							x;
 	int32							y;
 
 	iHalves = 0;
 	iSeen = 0;
+	iShown = 0;
 	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
 	{
 		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
 		{
 			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
-				iHalves += IsVehicle(psProp->uiProp) ? 1 : 0;
-				iSeen += (IsVehicle(psProp->uiProp) && ((psProp->uiState & PROP_GONE) == 0)) ? 1 : 0;
+				if (!IsVehicle(psProp->uiProp))
+				{
+					continue;
+				}
+				psCell = pcMaker->mcRooms.GetCell(x, y, 0);
+				if ((psCell != NULL) && (psCell->uiRoom != CITY_NONE) && (pcMaker->mcRooms.GetRoom(psCell->uiRoom)->uiKind == RK_Showroom))
+				{
+					iShown += ((psProp->uiState & PROP_GONE) == 0) ? 1 : 0;
+					continue;
+				}
+				iHalves++;
+				iSeen += ((psProp->uiState & PROP_GONE) == 0) ? 1 : 0;
 			}
 		}
 	}
 	pasPlaces = pcMaker->mcGrid.GetParking();
 	AssertInt((int32)pasPlaces->NumElements() * 2, iHalves);
 	AssertInt(0, iSeen);
+	AssertInt(0, iShown & 1);
 	iWrong = 0;
 	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
 	{

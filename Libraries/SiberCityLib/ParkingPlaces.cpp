@@ -72,8 +72,56 @@ static uint8 GetAside(CCityLayout* pcLayout, int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether what's in a game cell is on a car dealer's plinth, and stays there.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOnPlinth(CCityGrid* pcGrid, int32 x, int32 y)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+
+	for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		if ((psProp->uiProp >= PR_CarPlinth) && (psProp->uiProp < PR_SalesDesk))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether only what a car dealer sells stands there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsKeptForSale(uint8 uiKeptFor) { return (uiKeptFor == PARKING_FOR_SALE) || (uiKeptFor == PARKING_FOR_OLD); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For anybody, or for what's for sale in the car park that a dealer has.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetParkingFor(CCityLayout* pcLayout, int32 x, int32 y)
+{
+	SLayoutLot*	psLot;
+
+	psLot = pcLayout->GetLotAt(x, y);
+	if ((psLot == NULL) || (psLot->eDealer == DL_None))
+	{
+		return PARKING_FOR_ANY;
+	}
+	return (uint8)((psLot->eDealer == DL_Cheap) ? PARKING_FOR_OLD : PARKING_FOR_SALE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // While the city's made a vehicle stands in every place, for what's put there afterwards to keep off it.  This is once it's all made:
-// they're gone for good, and what's kept is where they were.  Those that are the city's own say that only its own go there.
+// they're gone for good, and what's kept is where they were.  Those that are the city's own say that only its own go there, and a car
+// dealer's that only what's for sale does.
 //
 //////////////////////////////////////////////////////////////////////////
 void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
@@ -91,7 +139,7 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
 		{
 			for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
-				if (!IsVehicle(psProp->uiProp))
+				if (!IsVehicle(psProp->uiProp) || IsOnPlinth(pcGrid, x, y))
 				{
 					continue;
 				}
@@ -103,7 +151,7 @@ void FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid)
 					sPlace.uiLevel = psProp->uiLevel;
 					sPlace.uiFacing = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
 					sPlace.uiAside = GetAside(pcLayout, x, y);
-					sPlace.uiKeptFor = IsOwnVehicle(psProp->uiProp) ? GetVehicleKind(psProp->uiProp) : (uint8)PARKING_FOR_ANY;
+					sPlace.uiKeptFor = IsOwnVehicle(psProp->uiProp) ? GetVehicleKind(psProp->uiProp) : GetParkingFor(pcLayout, x, y);
 					pcGrid->GetParking()->Add(&sPlace);
 				}
 			}

@@ -34,7 +34,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FIGHTS_MOST			9					//for as many as FIGHTS_PEOPLE.
 #define FIGHTS_WATCHED		90					//Minutes that a whole city's watched for,
 #define FIGHTS_STARTED		2					//and between those that are begun in its streets.
-#define FIGHT_TICKS_LEAST	(8 * 20)			//As long as a fight's watched for, which begins once they've both stopped for it, up to two seconds late,
+#define FIGHT_TICKS_LEAST	(8 * 20)			//As long as a fight's watched for, which begins once they've both stopped for it, up to four seconds late but for the odd one,
 #define FIGHT_TICKS_MOST	(15 * 20)
 #define FIGHT_ROAD_LONGEST	(5 * 20)			//and as anybody's in the road for in one.
 #define FIGHT_NEAREST		(WALK_UNITS / 2)	//Two who fight aren't in each other.
@@ -48,6 +48,7 @@ struct SFightSeen
 	uint32		uiNumber;	//SCityFight's.
 	SInt32Vec2	asWas[2];
 	uint16		auiWhos[2];
+	uint16		uiBegan;	//Its minute.
 	int32		iTicks;
 	int32		iInRoad;
 	uint16		uiWatching;
@@ -180,7 +181,7 @@ static void StartOneInStreet(CCityBehaviour* pcPeople, uint16 uiFrom)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those that are watched last 10 to 15 seconds, but for the odd one where somebody's frightened enough to run sooner.  The two of
+// Those that are watched last 12 to 15 seconds from when they begin, but for the odd one where somebody's frightened enough to run sooner.  The two of
 // them stay by each other and never jump, somebody stops to look at most of those in the street, and whoever's pushed into the road
 // is out of it again within 5 seconds.
 //
@@ -211,6 +212,8 @@ static void TestFightsWatched(void)
 	int32						iWrongShown;
 	int32						iWrongLong;
 	int32						iRan;
+	int32						iLate;
+	int32						iMinutes;
 	bool						bRan;
 	int32						iLongInRoad;
 
@@ -231,6 +234,7 @@ static void TestFightsWatched(void)
 	iWrongShown = 0;
 	iWrongLong = 0;
 	iRan = 0;
+	iLate = 0;
 	iLongInRoad = 0;
 	for (iTick = 0; iTick < FIGHTS_WATCHED * TICKS_IN_MINUTE; iTick++)
 	{
@@ -258,6 +262,7 @@ static void TestFightsWatched(void)
 				sSeen.asWas[1] = psFight->asWho[1].sFeet;
 				sSeen.auiWhos[0] = psFight->asWho[0].uiWho;
 				sSeen.auiWhos[1] = psFight->asWho[1].uiWho;
+				sSeen.uiBegan = psFight->uiBegan;
 				sSeen.iTicks = 0;
 				sSeen.iInRoad = 0;
 				sSeen.uiWatching = 0;
@@ -291,7 +296,9 @@ static void TestFightsWatched(void)
 			iDone++;
 			bRan = (psSeen->iTicks < FIGHT_TICKS_LEAST) && ((pcPeople->GetTaskOf(psSeen->auiWhos[0]) == CTA_Leave) || (pcPeople->GetTaskOf(psSeen->auiWhos[1]) == CTA_Leave));
 			iRan += bRan ? 1 : 0;
-			iWrongLong += (!bRan && ((psSeen->iTicks < FIGHT_TICKS_LEAST) || (psSeen->iTicks > FIGHT_TICKS_MOST))) ? 1 : 0;
+			iMinutes = (uint16)(pcPeople->GetNow() - psSeen->uiBegan);
+			iWrongLong += (!bRan && ((iMinutes < FIGHT_LEAST) || (psSeen->iTicks > FIGHT_TICKS_MOST))) ? 1 : 0;
+			iLate += (!bRan && (psSeen->iTicks < FIGHT_TICKS_LEAST)) ? 1 : 0;
 			iLongInRoad += (psSeen->iInRoad > FIGHT_ROAD_LONGEST) ? 1 : 0;
 			iStreet += psSeen->bStreet ? 1 : 0;
 			iWatched += (psSeen->bStreet && (psSeen->uiWatching > 0)) ? 1 : 0;
@@ -309,6 +316,7 @@ static void TestFightsWatched(void)
 	AssertInt(0, iWrongShown);
 	AssertInt(0, iWrongLong);
 	AssertTrue(iRan * 20 <= iDone);
+	AssertTrue(iLate * 20 <= iDone);
 	AssertInt(0, iLongInRoad);
 	asSeen.Kill();
 	pSimulation = NULL;

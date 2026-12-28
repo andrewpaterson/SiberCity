@@ -691,6 +691,20 @@ bool CCityFounding::IsPoliceWork(SCityWork* psWork)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's at one of the few banks and car dealers that a city has.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::IsRareWork(SCityWork* psWork)
+{
+	uint8	uiOpens;
+
+	uiOpens = (psWork->uiKind != WORK_KIND_NONE) ? GetWorkKind(psWork->uiKind)->uiOpens : (uint8)SV_None;
+	return (uiOpens == SV_Bank) || (uiOpens == SV_Cars);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether it's at a food stall in the street.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -924,8 +938,8 @@ void CCityFounding::FindJobless(CArrayTemplate<SJobless>* pasFree)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A shop that nobody was found for among those who live near has whoever's nearest and has no work.  The police come first,
-// as there are fewer of those than there are shops, and the stalls in the street last.
+// A shop that nobody was found for among those who live near has whoever's nearest and has no work.  The police,
+// the banks and the car dealers come first, as there are fewer of those than there are shops, and the stalls in the street last.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::FillShops(CArrayTemplate<SCityWork>* pasWork)
@@ -942,7 +956,7 @@ void CCityFounding::FillShops(CArrayTemplate<SCityWork>* pasWork)
 		for (ui = 0; ui < pasWork->NumElements(); ui++)
 		{
 			psWork = pasWork->Get(ui);
-			if (i == (IsPoliceWork(psWork) ? 0 : (IsStallWork(psWork) ? 2 : 1)))
+			if (i == ((IsPoliceWork(psWork) || IsRareWork(psWork)) ? 0 : (IsStallWork(psWork) ? 2 : 1)))
 			{
 				FillShop(psWork, &asFree);
 			}

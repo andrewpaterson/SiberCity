@@ -400,7 +400,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	SDwelling*				psDwelling;
 	CChars					szText;
 	size					ui;
-	int32					aiOwners[VO_City + 1];
+	int32					aiOwners[VO_Dealer + 1];
 	int32					iWrong;
 	int32					iWithHome;
 	int32					iWithHomeAndCar;
@@ -422,7 +422,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		iWrong += (pcVehicles->FindAt(SInt32Vec2(psPlace->uiX, psPlace->uiY)) != psVehicle) ? 1 : 0;
 		iWrong += (pcVehicles->FindAt(GetTailCell(psPlace)) != psVehicle) ? 1 : 0;
 		psPlace = pcVehicles->GetPlace((psVehicle->uiOwnPlace != BEHAVIOUR_NONE) ? psVehicle->uiOwnPlace : psVehicle->uiPlace);
-		iWrong += (psPlace->uiKeptFor != ((psVehicle->uiOwnerKind == VO_City) ? psVehicle->uiKind : PARKING_FOR_ANY)) ? 1 : 0;
+		iWrong += ((psVehicle->uiOwnerKind != VO_Dealer) && (psPlace->uiKeptFor != ((psVehicle->uiOwnerKind == VO_City) ? psVehicle->uiKind : PARKING_FOR_ANY))) ? 1 : 0;		//TestCityDealers has those.
 		if (psVehicle->uiOwnerKind == VO_Household)
 		{
 			iWrong += ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon)) ? 1 : 0;
@@ -435,7 +435,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		{
 			iWrong += ((pcHomes->GetArea(psVehicle->uiOwner)->uiArea != HA_Firm) && (pcHomes->GetArea(psVehicle->uiOwner)->uiArea != HA_Shop)) ? 1 : 0;
 		}
-		else
+		else if (psVehicle->uiOwnerKind == VO_City)
 		{
 			iWrong += (psVehicle->uiKind < VEHICLE_KINDS) ? 1 : 0;
 		}

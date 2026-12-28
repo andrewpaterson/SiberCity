@@ -30,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BANK_PATHS			9		//and how many a path that feet have made.
 #define LINE_REACH			5		//How many game cells from a line banks are concrete.
 #define TREE_KINDS			11
+#define DEALER_PRICES		3		//Game cells from one price to the next in a car dealer's yard.
 #define TREE_PROPS			4		//One for each of its game cells.
 
 
@@ -324,6 +325,7 @@ void CGroundFittings::PutThings(void)
 	int32	y;
 
 	PutFootBridges();
+	PutDealerYards();
 	for (y = 0; y < mpcLayout->GetDepth(); y++)
 	{
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
@@ -331,6 +333,58 @@ void CGroundFittings::PutThings(void)
 			PutOpenThing(x, y);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Strings of lamps along the front of a cheap car dealer's yard with prices behind them, but for the way in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGroundFittings::PutDealerYards(void)
+{
+	SLayoutLot*	psLot;
+	SInt32Vec2	sFirst;
+	SInt32Vec2	sNext;
+	size		ui;
+	int32		i;
+
+	for (ui = 0; ui < mpcLayout->GetLots()->NumElements(); ui++)
+	{
+		psLot = mpcLayout->GetLots()->Get(ui);
+		if ((psLot->eKind != BK_Showroom) || (psLot->eDealer != DL_Cheap))
+		{
+			continue;
+		}
+		for (i = 0; i + 1 < GetLotLength(psLot); i += 2)
+		{
+			sFirst = GetLotPlace(psLot, i, 0);
+			sNext = GetLotPlace(psLot, i + 1, 0);
+			if (IsYardFree(sFirst) && IsYardFree(sNext))
+			{
+				Put(Lesser(sFirst.x, sNext.x), Lesser(sFirst.y, sNext.y), PR_LampString, (uint8)(IsAlongX(psLot->eFront) ? CS_East : CS_North));
+			}
+		}
+		for (i = 1; i < GetLotLength(psLot); i += DEALER_PRICES)
+		{
+			sFirst = GetLotPlace(psLot, i, 1);
+			if (IsYardFree(sFirst))
+			{
+				Put(sFirst.x, sFirst.y, PR_PriceStand, (uint8)GetOppositeSide(psLot->eFront));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's nothing there, nor a way in over it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGroundFittings::IsYardFree(SInt32Vec2 sCell)
+{
+	return IsBare(sCell.x, sCell.y) && !mpcBuildings->IsBuilt(sCell.x, sCell.y, 0) && !mpcBuildings->IsWay(sCell.x, sCell.y) && !mpcBuildings->IsBeforeDoor(sCell.x, sCell.y);
 }
 
 

@@ -65,8 +65,8 @@ static void TestShopTables(void)
 			AssertTrue(GetServicePrice(uiTask, uiShop) < 100);
 		}
 	}
-	AssertInt(20, iDone);
-	AssertInt(6, iFree);	//Pawning, borrowing, hanging about, the bank, and what costs what the thing's worth: getting it back or buying it.
+	AssertInt(22, iDone);
+	AssertInt(8, iFree);	//Pawning, borrowing, hanging about, the bank, and what costs what the thing's worth: getting it back or buying it, and a car.
 	for (uiService = 0; uiService < SV_Num; uiService++)
 	{
 		AssertTrue(abDone[uiService] || (uiService == SV_Food) || (uiService == SV_Laundry));

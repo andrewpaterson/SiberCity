@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "HomeTables.h"
 #include "OwnedVehicles.h"
 #include "ParkingPlaces.h"
+#include "ShopTables.h"
 #include "TableRows.h"
 #include "VehicleColours.h"
 
@@ -43,6 +44,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CARS_COLOURS		72		//Of 100: the chances that a car's colour is picked from, as its last is a taxi's.
 
 #define HOMES_TO_A_CAR		4		//At least.
+#define PRICE_OF_CAR		800		//As a dealer asks,
+#define PRICE_OF_SALOON		2000
+#define PRICE_OLD			60		//and so many hundredths of it for one that has been driven for years.
+#define FOR_SALE_FULL		50		//How many of 100 places at a dealer's have something in them, to begin with.
+#define FOR_SALE_SALOONS	30		//Of 100 of them,
+#define FOR_SALE_OLD		10		//and of the old ones.
+
 #define CAR_IN_BED			25		//Of 100 households in each kind of home, how many have a car.
 #define CAR_IN_STUDIO		85
 #define CAR_IN_FLAT			92
@@ -94,6 +102,7 @@ void COwnedVehicles::Init(void)
 	mauiDriven.Init();
 	mauiOf.Init();
 	mauiOfPosts.Init();
+	masSales.Init();
 }
 
 
@@ -104,6 +113,7 @@ void COwnedVehicles::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::Kill(void)
 {
+	masSales.Kill();
 	mauiOfPosts.Kill();
 	mauiOf.Kill();
 	mauiDriven.Kill();
@@ -332,7 +342,7 @@ bool COwnedVehicles::Add(uint16 uiPlace, uint8 uiKind, EVehicleOwner eOwner, uin
 	sVehicle.uiOwner = uiOwner;
 	sVehicle.auiPosts[0] = BEHAVIOUR_NONE;
 	sVehicle.auiPosts[1] = BEHAVIOUR_NONE;
-	sVehicle.uiOwnPlace = (eOwner == VO_Household) ? (uint16)BEHAVIOUR_NONE : uiPlace;
+	sVehicle.uiOwnPlace = ((eOwner == VO_Household) || (eOwner == VO_Dealer)) ? (uint16)BEHAVIOUR_NONE : uiPlace;
 	*mauiParked.Get(uiPlace) = (uint16)masVehicles.NumElements();
 	if (sVehicle.uiOwnPlace != BEHAVIOUR_NONE)
 	{
@@ -432,7 +442,7 @@ void COwnedVehicles::AddCitys(CCityHomes* pcHomes, uint32 uiSeed)
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
 		uiKind = GetPlace(ui)->uiKeptFor;
-		if (uiKind == PARKING_FOR_ANY)
+		if ((uiKind == PARKING_FOR_ANY) || IsKeptForSale(uiKind))
 		{
 			continue;
 		}
@@ -515,7 +525,7 @@ uint16 COwnedVehicles::FindKeeper(CCityHomes* pcHomes, uint16 uiPlace, uint8 uiK
 //////////////////////////////////////////////////////////////////////////
 //
 // A car for most who can pay for one, as long as there are places.  Those who'd drive to work have one first.  Then those who've somewhere near home to keep it, and of them the richest choose first and
-// have saloons.
+// have saloons.  The dealers have some others for sale.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
@@ -561,6 +571,7 @@ void COwnedVehicles::MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHousehol
 	{
 		Release(*auiAtWork.Get(uiOf));
 	}
+	AddForSale(uiSeed);
 	auiDwellings.Kill();
 	auiAtWork.Kill();
 }
@@ -731,6 +742,168 @@ void COwnedVehicles::Give(uint16 uiHousehold, uint16 uiInto)
 		}
 	}
 	FindOwners();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's theirs from now on, wherever it stands.
+//
+//////////////////////////////////////////////////////////////////////////
+void COwnedVehicles::SetOwner(uint16 uiVehicle, EVehicleOwner eOwner, uint16 uiOwner)
+{
+	masVehicles.Get(uiVehicle)->uiOwnerKind = (uint8)eOwner;
+	masVehicles.Get(uiVehicle)->uiOwner = uiOwner;
+	FindOwners();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whose each place is that's kept for what's for sale.  Those that can't be driven to are left out.
+//
+//////////////////////////////////////////////////////////////////////////
+void COwnedVehicles::FindDealers(CCityHomes* pcHomes)
+{
+	SSalePlace	sSale;
+	uint16		ui;
+
+	masSales.ReInit();
+	for (ui = 0; (ui < mauiParked.NumElements()) && (mpcDriveWays != NULL); ui++)
+	{
+		sSale.uiPlace = ui;
+		sSale.uiDealer = (IsKeptForSale(GetPlace(ui)->uiKeptFor) && mpcDriveWays->IsReached(ui)) ? FindDealer(pcHomes, ui) : (uint16)BEHAVIOUR_NONE;
+		if (sSale.uiDealer != BEHAVIOUR_NONE)
+		{
+			masSales.Add(&sSale);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest shop to it that sells cars.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::FindDealer(CCityHomes* pcHomes, uint16 uiPlace)
+{
+	SParkingPlace*	psPlace;
+	SHomeArea*		psArea;
+	uint16			uiBest;
+	uint16			ui;
+	int32			iFar;
+	int32			iBest;
+
+	psPlace = GetPlace(uiPlace);
+	uiBest = BEHAVIOUR_NONE;
+	iBest = INT32_MAX;
+	for (ui = (uint16)pcHomes->NumDwellings(); ui < pcHomes->NumAreas(); ui++)
+	{
+		psArea = pcHomes->GetArea(ui);
+		if ((psArea->uiArea != HA_Shop) || (psArea->uiSpots == 0) || ((psArea->uiServices & ((uint32)1 << SV_Cars)) == 0))
+		{
+			continue;
+		}
+		iFar = GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcHomes->GetSpot(psArea->uiFirstSpot)->sPlace));
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			uiBest = ui;
+		}
+	}
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+size COwnedVehicles::NumSales(void) const { return masSales.NumElements(); }
+SSalePlace* COwnedVehicles::GetSale(size ui) { return masSales.Get(ui); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whose place it is to sell cars from, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::GetDealerAt(uint16 uiPlace)
+{
+	size	ui;
+
+	for (ui = 0; ui < masSales.NumElements(); ui++)
+	{
+		if (masSales.Get(ui)->uiPlace == uiPlace)
+		{
+			return masSales.Get(ui)->uiDealer;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a dealer has room for one more, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::FindPlaceToSell(uint16 uiDealer)
+{
+	size	ui;
+
+	for (ui = 0; ui < masSales.NumElements(); ui++)
+	{
+		if ((masSales.Get(ui)->uiDealer == uiDealer) && (GetParked(masSales.Get(ui)->uiPlace) == BEHAVIOUR_NONE))
+		{
+			return masSales.Get(ui)->uiPlace;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a dealer asks for a kind of vehicle in one of their places.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::GetAsked(uint8 uiKind, uint16 uiPlace)
+{
+	uint16	uiPrice;
+
+	uiPrice = (uint16)((uiKind == VK_Saloon) ? PRICE_OF_SALOON : PRICE_OF_CAR);
+	return (GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_OLD) ? (uint16)((uint32)uiPrice * PRICE_OLD / 100) : uiPrice;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// About half of the dealers' places have a car in them.
+//
+//////////////////////////////////////////////////////////////////////////
+void COwnedVehicles::AddForSale(uint32 uiSeed)
+{
+	SSalePlace*	psSale;
+	size		ui;
+	uint32		uiChance;
+	uint8		uiKind;
+	bool		bOld;
+
+	for (ui = 0; ui < masSales.NumElements(); ui++)
+	{
+		psSale = masSales.Get(ui);
+		uiChance = HashMix32(uiSeed * 419 + psSale->uiPlace);
+		if ((GetParked(psSale->uiPlace) != BEHAVIOUR_NONE) || ((int32)(uiChance % 100) >= FOR_SALE_FULL))
+		{
+			continue;
+		}
+		bOld = GetPlace(psSale->uiPlace)->uiKeptFor == PARKING_FOR_OLD;
+		uiKind = (uint8)(((int32)((uiChance >> 8) % 100) < (bOld ? FOR_SALE_OLD : FOR_SALE_SALOONS)) ? VK_Saloon : VK_Car);
+		Add(psSale->uiPlace, uiKind, VO_Dealer, psSale->uiDealer, PickVehicleColour(uiKind, (int32)((uiChance >> 16) % ((uiKind == VK_Saloon) ? PARKED_COLOURS : CARS_COLOURS))));
+	}
 }
 
 

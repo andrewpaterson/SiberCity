@@ -65,12 +65,14 @@ protected:
 	uint16		GetTree(int32 x, int32 y);
 	void		PutEdge(int32 x, int32 y, ECitySide eSide);
 	void		PutFootBridges(void);
+	void		PutDealerYards(void);
 	bool		PutFootBridge(int32 x, int32 y, bool bAlongX);
 	uint16		GetEdgeProp(EOpenEdge eEdge, int32 x, int32 y);
 	void		PutLyingThing(int32 x, int32 y);
 	bool		PutTrack(int32 x, int32 y, SLayoutLot* psLot);
 	bool		Put(int32 x, int32 y, uint16 uiProp, uint8 uiTurn);
 	bool		IsBare(int32 x, int32 y);
+	bool		IsYardFree(SInt32Vec2 sCell);
 };
 
 

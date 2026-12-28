@@ -417,6 +417,9 @@ void AppendVehicleReport(CChars* pszDest, CCityBehaviour* pcPeople, const SOwned
 	case VO_Work:
 		pszDest->Append("one of the ")->Append(gaszHomeNames[pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind])->Append(" near by");
 		break;
+	case VO_Dealer:
+		pszDest->Append("a car dealer, who asks ")->Append((int32)pcPeople->GetVehicles()->GetAsked(psVehicle->uiKind, psVehicle->uiPlace))->Append(" for it");
+		break;
 	default:
 		pszDest->Append((psVehicle->uiKind == VK_Police) ? "the police" : ((psVehicle->uiKind == VK_Ambulance) ? "a hospital" : "the city"));
 		break;

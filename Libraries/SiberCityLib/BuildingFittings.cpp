@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BuildingFittings.h"
 #include "CityChance.h"
 #include "LotPlans.h"
+#include "PropBoxes.h"
 #include "TableRows.h"
 
 
@@ -43,6 +44,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define NEON_UP				3
 #define CORNICE_UP			14	//At the very top of a storey.
 #define PIPE_RUN_UP			9
+#define DEALER_SIGN_UP		4	//A car in neon, in the storey over the windows.
 #define ALLEY_EVERY			6	//Game cells between the places something may cross an alley.
 
 
@@ -119,6 +121,7 @@ void CBuildingFittings::HangAll(void)
 		{
 			continue;
 		}
+		HangDealerSigns();
 		HangScreen();
 		HangTallSign();
 		HangFireEscape(CS_South);
@@ -1020,6 +1023,63 @@ void CBuildingFittings::HangTallSign(void)
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A car in neon over a car dealer's windows, on each side that's seen.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::HangDealerSigns(void)
+{
+	uint16	uiProp;
+
+	if (mpsBuilding->eKind == BK_Showroom)
+	{
+		uiProp = (uint16)((mpsLot->eDealer == DL_Cheap) ? PR_NeonOldCar : PR_NeonCar);
+		HangDealerSign(CS_South, uiProp);
+		HangDealerSign(CS_East, uiProp);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As near the middle of that side as there's a flat wall for both halves of it.  False if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::HangDealerSign(ECitySide eSide, uint16 uiProp)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sBest;
+	uint16		uiFirst;
+	uint16		uiSecond;
+	uint8		uiTurn;
+	int32		iFar;
+	int32		iBest;
+	int32		x;
+	int32		y;
+
+	uiTurn = (uint8)GetOppositeSide(eSide);
+	sStep.Init(IsAlongX(eSide) ? 0 : 1, IsAlongX(eSide) ? 1 : 0);
+	uiFirst = GetThingPart(uiProp, uiTurn, 0, 0);
+	uiSecond = GetThingPart(uiProp, uiTurn, sStep.x, sStep.y);
+	iBest = INT32_MAX;
+	sBest.Init(0, 0);
+	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
+	{
+		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
+		{
+			iFar = IsAlongX(eSide) ? abs(y * 2 + 2 - mpsLot->cRect.GetTop() - mpsLot->cRect.GetBottom()) : abs(x * 2 + 2 - mpsLot->cRect.GetLeft() - mpsLot->cRect.GetRight());
+			if ((iFar < iBest) && IsWall(x, y, eSide, 1) && IsWall(x + sStep.x, y + sStep.y, eSide, 1) && CanHang(x, y, eSide, 1, DEALER_SIGN_UP, uiFirst) && CanHang(x + sStep.x, y + sStep.y, eSide, 1, DEALER_SIGN_UP, uiSecond))
+			{
+				iBest = iFar;
+				sBest.Init(x, y);
+			}
+		}
+	}
+	return (iBest != INT32_MAX) && Hang(sBest.x, sBest.y, eSide, 1, DEALER_SIGN_UP, uiFirst) && Hang(sBest.x + sStep.x, sBest.y + sStep.y, eSide, 1, DEALER_SIGN_UP, uiSecond);
 }
 
 

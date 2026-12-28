@@ -125,11 +125,11 @@ uint16 CCityDrives::GetTheirs(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's their work's, which they don't leave behind and go any other way.  And where it belongs: the street door of where its driver works, or of
-// their home.
+// Whether it's their work's or they're selling or have just bought it, and they don't leave it behind and go any other way.  And where it belongs: the
+// street door of where its driver works, or of their home.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return mpcPeople->GetWorkVehicle(uiWho) == uiVehicle; }
+bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return (mpcPeople->GetWorkVehicle(uiWho) == uiVehicle) || IsCarTask(mpcPeople->GetTaskOf(uiWho)); }
 SInt32Vec2 CCityDrives::GetBase(uint16 uiVehicle, uint16 uiWho)
 {
 	if (mpcVehicles->Get(uiVehicle)->uiOwnerKind == VO_Household)
@@ -180,7 +180,7 @@ int32 CCityDrives::Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 
 		return iOtherwise;
 	}
 	psFoot = mpcWays->GetFoot(uiPlace);
-	if (GetCellsApart(psFoot->sCell, sTo) < DRIVE_THERE)
+	if ((GetCellsApart(psFoot->sCell, sTo) < DRIVE_THERE) && !IsCarTask(mpcPeople->GetTaskOf(uiWho)))
 	{
 		return iOtherwise;
 	}
@@ -282,17 +282,36 @@ bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 i
 
 	iSpare = GetSpare(uiWho, psDest->uiVehicle, sTo);
 	iOtherwise += IsForWork(psDest->uiVehicle, uiWho) ? DRIVE_FOR_WORK : iSpare;
-	if (((iSpare == 0) && (GetCellsApart(sFrom, sTo) < DRIVE_NEAR)) || (Reckon(uiWho, sFrom, sTo, iOtherwise) == iOtherwise))
+	if (((iSpare == 0) && (GetCellsApart(sFrom, sTo) < DRIVE_NEAR) && !IsCarTask(mpcPeople->GetTaskOf(uiWho))) || (Reckon(uiWho, sFrom, sTo, iOtherwise) == iOtherwise))
 	{
 		return false;
 	}
-	psDest->uiTo = mpcVehicles->FindPlaceFor(psDest->uiVehicle, sTo, IsForWork(psDest->uiVehicle, uiWho) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR, GetCellsApart(GetBase(psDest->uiVehicle, uiWho), sTo) <= DRIVE_BASE);
+	psDest->uiTo = FindPlaceTo(uiWho, psDest->uiVehicle, sTo);
 	if ((psDest->uiTo == BEHAVIOUR_NONE) || (mpcWays->GetTrouble(psDest->uiFrom, psDest->uiTo, sFrom, sTo) >= iOtherwise))
 	{
 		return false;
 	}
 	Take(uiWho, psDest);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they'd leave it, near a game cell of the streets, or BEHAVIOUR_NONE.  A dealer has places for what they sell there, and it stays in one if
+// it's there already.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityDrives::FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
+{
+	uint16	uiDealer;
+
+	if (mpcPeople->GetTaskOf(uiWho) == PTA_SellCar)
+	{
+		uiDealer = mpcPeople->GetDealerFor(uiWho);
+		return (mpcVehicles->GetDealerAt(mpcVehicles->Get(uiVehicle)->uiPlace) != uiDealer) ? mpcVehicles->FindPlaceToSell(uiDealer) : (uint16)BEHAVIOUR_NONE;
+	}
+	return mpcVehicles->FindPlaceFor(uiVehicle, sTo, IsForWork(uiVehicle, uiWho) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR, GetCellsApart(GetBase(uiVehicle, uiWho), sTo) <= DRIVE_BASE);
 }
 
 

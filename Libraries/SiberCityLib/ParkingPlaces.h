@@ -33,6 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 void		FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid);
 SInt32Vec2	GetTailCell(const SParkingPlace* psPlace);
 SInt32Vec3	GetParkedMiddle(CCityGrid* pcGrid, const SParkingPlace* psPlace);
+bool		IsKeptForSale(uint8 uiKeptFor);
 
 
 #endif // __PARKING_PLACES_H__

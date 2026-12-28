@@ -61,6 +61,7 @@ const SBuildingKind	gasBuildingKinds[BK_Max] =
 	{"a small one",				10,		10,		{0, 0, 0,				0, 0, 0, 10, 0,		0, 0, 15,	0, 8, 0,	0}},
 	{"a row of houses",			10,		8,		{0, 0, 0,				0, 0, 0, 0, 90,		0, 0, 0,	0, 0, 0,	0}},
 	{"shacks",					6,		6,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0}},
+	{"a showroom",				10,		10,		{0, 0, 0,				0, 0, 0, 1, 0,		0, 0, 0,	0, 0, 0,	0}},	//Only on a lot that's a dealer's.
 };
 
 
@@ -169,6 +170,7 @@ void CBuildingPlanner::Plan(size uiLot)
 	case BK_Small:			PlanSmall();		break;
 	case BK_HouseRow:		PlanHouseRow();		break;
 	case BK_Shanty:			PlanShanty();		break;
+	case BK_Showroom:		PlanShowroom();		break;
 	default:				PlanBlock();		break;
 	}
 	PlaceCores();
@@ -224,7 +226,7 @@ bool CBuildingPlanner::CanBe(EBuildingKind eKind)
 {
 	ECityDistrict	eDistrict;
 
-	if ((mpsLot->iStoreys > LOW_STOREYS) && (eKind != BK_Block))
+	if (((mpsLot->iStoreys > LOW_STOREYS) && (eKind != BK_Block)) || (eKind == BK_Showroom))
 	{
 		return false;
 	}
@@ -765,6 +767,32 @@ void CBuildingPlanner::PlanShanty(void)
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A car dealer's: glass along the front with offices over it, or for a cheap one a low shed at the back of its yard, with a second storey in
+// the middle that has its sign.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanShowroom(void)
+{
+	int32	iWide;
+	int32	iDeep;
+
+	mpsBuilding->eOpening = WO_Shop;
+	AddWholeUnit();
+	if (mpsLot->eDealer == DL_Cheap)
+	{
+		iDeep = Lesser(miDepth - 4, 7);
+		Set(miLength / 2 - 4, miDepth - iDeep - 1, 8, iDeep, 0, 1, BS_PatchedSheet);
+		Set(miLength / 2 - UNIT_CORE / 2, miDepth - iDeep - 1, UNIT_CORE, iDeep, 0, 2, BS_PatchedSheet);
+		return;
+	}
+	iWide = Lesser(miLength - 2, 13);
+	iDeep = Lesser(miDepth - 2, 11);
+	Set((miLength - iWide) / 2, 1, iWide, iDeep, 0, 2, BS_GlazedTile);
 }
 
 

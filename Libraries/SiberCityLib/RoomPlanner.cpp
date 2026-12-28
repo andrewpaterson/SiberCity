@@ -260,7 +260,11 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 
 	if (mpsLot->eUse == LU_Shops)
 	{
-		if ((mpsBuilding->eKind == BK_Small) && (iStorey > 0))
+		if ((mpsBuilding->eKind == BK_Showroom) && ((iStorey == 0) || (mpsLot->eDealer != DL_Cheap)))
+		{
+			return (iStorey == 0) ? SP_Shop : SP_Agencies;
+		}
+		if (((mpsBuilding->eKind == BK_Small) || (mpsBuilding->eKind == BK_Showroom)) && (iStorey > 0))
 		{
 			return SP_Flats;	//There may be no more there than the head of the stair.
 		}

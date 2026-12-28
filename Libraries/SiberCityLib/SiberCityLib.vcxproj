@@ -80,6 +80,7 @@
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
     <ClCompile Include="CityBelongings.cpp" />
+    <ClCompile Include="CityCars.cpp" />
     <ClCompile Include="CityDeliveries.cpp" />
     <ClCompile Include="CityCouples.cpp" />
     <ClCompile Include="CityDoors.cpp" />
@@ -168,6 +169,7 @@
     <ClCompile Include="RoomSpots.cpp" />
     <ClCompile Include="ParkingPlaces.cpp" />
     <ClCompile Include="ServiceParking.cpp" />
+    <ClCompile Include="DealerPlaces.cpp" />
     <ClCompile Include="ShownPicture.cpp" />
     <ClCompile Include="StreetBuilder.cpp" />
     <ClCompile Include="StreetFittings.cpp" />
@@ -314,6 +316,7 @@
     <ClInclude Include="RoomSpots.h" />
     <ClInclude Include="ParkingPlaces.h" />
     <ClInclude Include="ServiceParking.h" />
+    <ClInclude Include="DealerPlaces.h" />
     <ClInclude Include="ShownPicture.h" />
     <ClInclude Include="StreetBuilder.h" />
     <ClInclude Include="StreetFittings.h" />

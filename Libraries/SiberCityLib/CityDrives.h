@@ -92,6 +92,7 @@ public:
 	int32		Skip(uint16 uiVehicle);
 
 	bool		IsRider(uint16 uiVehicle, uint16 uiWho);
+	uint8		GetState(uint16 uiVehicle);
 	bool		IsThere(uint16 uiVehicle);
 	bool		IsUnderWay(uint16 uiVehicle);
 	void		GetIn(uint16 uiVehicle, uint16 uiWho);
@@ -106,9 +107,9 @@ public:
 
 protected:
 	SCityDrive*	GetDrive(uint16 uiVehicle);
-	uint8		GetState(uint16 uiVehicle);
 	uint16		GetTheirs(uint16 uiWho);
 	bool		IsForWork(uint16 uiVehicle, uint16 uiWho);
+	uint16		FindPlaceTo(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);
 	SInt32Vec2	GetBase(uint16 uiVehicle, uint16 uiWho);
 	bool		MayDrive(uint16 uiWho);
 	bool		Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo);

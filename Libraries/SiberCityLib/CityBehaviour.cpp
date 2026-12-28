@@ -336,6 +336,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcThings.Make(msParts.pcCity, msParts.pcHomes);
 	mcCodes.FindOuter(&msParts.pcCity->mcRooms, msParts.pcWays);
 	mcVehicles.SetGrid(&msParts.pcCity->mcGrid, ((msParts.pcTraffic != NULL) && (msParts.pcTraffic->NumTrips() > 0)) ? msParts.pcTraffic->GetDriveWays() : NULL);
+	mcVehicles.FindDealers(msParts.pcHomes);
 	mcDrives.Make(this, &mcVehicles, msParts.pcTraffic);
 	masLifts.ReInit();
 	mcWalkers.SetDrives(&mcDrives);

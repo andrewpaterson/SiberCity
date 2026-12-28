@@ -111,6 +111,7 @@ protected:
 	bool		IsPoliceWork(SCityWork* psWork);
 	bool		IsStallWork(SCityWork* psWork);
 	void		FindRides(SInt32Vec2 sHome, CArrayTemplate<SCityWork>* pasWork);
+	bool		IsRareWork(SCityWork* psWork);
 	void		AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CArrayTemplate<SWorkmates>* pasWorkmates, uint8 uiHomeKind);
 	void		AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools);
 	void		FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree);

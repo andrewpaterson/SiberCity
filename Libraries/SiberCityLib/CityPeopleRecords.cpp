@@ -256,7 +256,10 @@ void CCityPeopleRecords::MakeVehicles(void)
 	{
 		masVehicles.Add(mpcPeople->GetVehicles()->Get(ui));
 		psVehicle = masVehicles.Tail();
-		psVehicle->uiOwner = (psVehicle->uiOwnerKind == VO_Work) ? mpcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiHome : psVehicle->uiOwner;
+		if ((psVehicle->uiOwnerKind != VO_Household) && (psVehicle->uiOwner != BEHAVIOUR_NONE))
+		{
+			psVehicle->uiOwner = mpcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiHome;
+		}
 	}
 }
 

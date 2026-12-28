@@ -192,6 +192,7 @@ enum ERoomKind
 	RK_Pharmacy,
 	RK_Bank,			//Its tellers and those they serve, and
 	RK_Vault,			//where what they pay in goes.
+	RK_Showroom,		//A car dealer's.
 	RK_Market,			//A hall of stalls.
 
 	RK_FactoryFloor,	//Lines of machines.
@@ -343,12 +344,14 @@ struct SParkingPlace
 	uint8		uiLevel;		//and which level of that column's it stands on.
 	uint8		uiFacing;		//ECitySide.
 	uint8		uiAside;		//How many fine cells further east or south it is than that, across the way it points.
-	uint8		uiKeptFor;		//The EVehicleKind that only stands there, or PARKING_FOR_ANY.
+	uint8		uiKeptFor;		//The EVehicleKind that only stands there, PARKING_FOR_ANY, or one of PARKING_FOR_SALE.
 };
 DATA_OF_FIXED_WIDTH(SParkingPlace, 8);
 
 
 #define PARKING_FOR_ANY		0xff
+#define PARKING_FOR_SALE	0xfe	//Only for what a car dealer has for sale,
+#define PARKING_FOR_OLD		0xfd	//or one that sells cars which have been driven for years.
 
 
 //A pattern's fine cells as their classes, two to a byte: x first, the even one in the low half, then y, then z.

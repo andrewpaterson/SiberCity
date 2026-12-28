@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 to 3 are built, and part 4 is begun
-Next: part 4: car doors, and what cars cost, with dealers
+Next: part 4: the doors of vehicles, shutters and garage doors
 Waiting on the user: parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -523,4 +523,20 @@ Taxis and ambulances (2026-12-28):
 - Three ordinary cars in 75 were painted as taxis by mistake. Now only taxis are.
 - Not done: ambulances with their lights on, and carrying somebody out who can't walk. Those are for part 6.
 
-Still to come: car doors, and what cars cost, with the dealers.
+What cars cost, and car dealers, are built (2026-12-28):
+- A car costs its household 15 a week and a saloon 30. A taxi pays for itself.
+- One dealer in a small city and up to three in a big one, the second of them cheap. Each is a showroom with a neon car
+  on it, one or two cars on plinths, and a desk, next to a car park with 15 to 60 places where the cars for sale stand.
+  The cheap one has lamps and price stands instead of a smart front. About half its places are filled to begin with.
+- A car's 800 and a saloon 2,000, or 60% of that at the cheap one. A dealer gives half of what they'll ask.
+- Whoever owes rent or has less than 50 left sells theirs. So does whoever has a second one, or has little money and
+  nobody who works far away, though they only think of it one day in ten.
+- Whoever has none, owes nothing, has somebody working 60 cells away or more and would still have four weeks' rent and
+  100 left buys the best that they can pay for.
+- Going there takes hours, so they do it on a day off, before they're tired. The dealer has to be open, from 7:00 to
+  23:15 where there's staff enough.
+- To begin with more are sold than bought: a big city sells 11 on the first day and 4 a day after that, as those who
+  can't keep one get rid of it. Buying starts after about a week, once some have saved enough.
+- A city too small to have a building beside a car park has no dealer.
+
+Still to come: the doors of vehicles, shutters and garage doors.
