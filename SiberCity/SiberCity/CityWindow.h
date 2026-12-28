@@ -74,8 +74,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //Everything else is in panes over the area's corners (CCornerContainer), which are dragged by their titles to other corners,
 //or beside one another, and resized by their inner sides: the map at the bottom right; what there is to say of the city at
 //the top left; whoever's chosen at the bottom left, while someone is, and what they know and own beside them, once that's
-//opened; and what the map's colours are and what the keys do, at the top right, which H shows and hides.  All but the last are
-//always as high as one another.
+//opened; and what the map's colours are and what the keys do, at the top right, which H shows and hides.  Along the
+//top all but the last are as high as one another, and so are those along the bottom.
 //
 //The map's pane shows about a third of it each way, round where the area is, and more if it's made larger.  A press on the map
 //chooses the area, and dragging there takes it along.  Beside the map in its pane is a gauge of the city's levels, which is
@@ -190,7 +190,6 @@ public:
 	void	TabPressed(CTabComponent* pcTab);
 	void	FollowPressed(CButton* pcButton);
 	void	BelongingsPressed(CButton* pcButton);
-	void	PaneResizing(CCornerPane* pcPane);
 	void	PersonClosed(CCornerPane* pcPane);
 	void	BelongingsClosed(CCornerPane* pcPane);
 	void	LetGo(int x, int y);

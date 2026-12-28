@@ -60,7 +60,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_CITY_WIDTH			300		//The panes' insides, until they're resized.
 #define CITY_WINDOW_PERSON_WIDTH		480
 #define CITY_WINDOW_BELONGINGS_WIDTH	480
-#define CITY_WINDOW_PANE_HEIGHT			PERSON_PANE_HEIGHT	//Of the city's, the person's with what they know and own, and the map's.
+#define CITY_WINDOW_PANE_HEIGHT			PERSON_PANE_HEIGHT	//Of the city's, the person's with what they know and own, and the map's, to begin with.
 #define CITY_WINDOW_FONT				"Resources/InterVariable.ttf"
 #define CITY_WINDOW_FONT_SIZE			13.0f
 #define CITY_WINDOW_BOLD				600.0f	//The weight of it.
@@ -273,7 +273,7 @@ void CCityWindow::AddPanes(void)
 	pMap->AddComponent(mpLevels, 1, 0, 1, 1, 0, 1);
 	mpMapPane = AddPane("", pMap, false, CRN_BottomRight);
 	mpMapPane->SetContentSize(CITY_WINDOW_MAP_SHOWN + CITY_WINDOW_LEVELS_WIDTH, CITY_WINDOW_PANE_HEIGHT);
-	mpMapPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
+	mpMapPane->SetSharesHeight(true);
 
 	mpStatus = MakeLabel(TC_Text, "");
 	pCity = OTMalloc<CGridContainer>(mpWindow);
@@ -281,7 +281,7 @@ void CCityWindow::AddPanes(void)
 	pCity->AddComponent(mpStatus, 0, 0, 1, 1, 1, 1);
 	mpCityPane = AddPane("", pCity, false, CRN_TopLeft);
 	mpCityPane->SetContentSize(CITY_WINDOW_CITY_WIDTH, CITY_WINDOW_PANE_HEIGHT);
-	mpCityPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
+	mpCityPane->SetSharesHeight(true);
 
 	mpPerson = OTMalloc<CPersonPane>(mpWindow, mpTheme, mpFontFamily);
 	mpPerson->GetGoToEvent()->Add(this, &CCityWindow::LinkPressed);
@@ -290,7 +290,7 @@ void CCityWindow::AddPanes(void)
 	mpPerson->GetBelongingsButton()->GetClickEvent()->Add(this, &CCityWindow::BelongingsPressed);
 	mpPersonPane = AddPane("", mpPerson, true, CRN_BottomLeft);
 	mpPersonPane->SetContentSize(CITY_WINDOW_PERSON_WIDTH, CITY_WINDOW_PANE_HEIGHT);
-	mpPersonPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
+	mpPersonPane->SetSharesHeight(true);
 	mpPersonPane->GetClosedEvent()->Add(this, &CCityWindow::PersonClosed);
 	mpPersonPane->SetShown(false);
 
@@ -298,7 +298,7 @@ void CCityWindow::AddPanes(void)
 	mpBelongings->GetGoToEvent()->Add(this, &CCityWindow::LinkPressed);
 	mpBelongingsPane = AddPane("Knows & owns", mpBelongings, true, CRN_BottomLeft);
 	mpBelongingsPane->SetContentSize(CITY_WINDOW_BELONGINGS_WIDTH, CITY_WINDOW_PANE_HEIGHT);
-	mpBelongingsPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
+	mpBelongingsPane->SetSharesHeight(true);
 	mpBelongingsPane->GetClosedEvent()->Add(this, &CCityWindow::BelongingsClosed);
 	mpBelongingsPane->SetShown(false);
 
@@ -1026,23 +1026,6 @@ void CCityWindow::LinkPressed(CComponent* pcFrom, const SReportLink* psLink)
 		}
 	}
 	mcView.SetMoved();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The city's, the person's with what they know and own, and the map's are always as high as one another.
-//
-//////////////////////////////////////////////////////////////////////////
-void CCityWindow::PaneResizing(CCornerPane* pcPane)
-{
-	int32	iHeight;
-
-	iHeight = pcPane->GetSize().y;
-	mpCityPane->SetSize(mpCityPane->GetSize().x, iHeight);
-	mpPersonPane->SetSize(mpPersonPane->GetSize().x, iHeight);
-	mpBelongingsPane->SetSize(mpBelongingsPane->GetSize().x, iHeight);
-	mpMapPane->SetSize(mpMapPane->GetSize().x, iHeight);
 }
 
 
