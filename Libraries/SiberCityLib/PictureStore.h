@@ -123,6 +123,7 @@ public:
 	const SBoardPalette*	GetPalette(EBoard eBoard);
 	bool			IsFinished(size uiPicture);
 	bool			IsGround(size uiPicture);
+	bool			HasYellowLine(size uiPicture);
 	bool			HasSlab(size uiPicture);
 	bool			IsPart(size uiPicture);
 	bool			HasWall(size uiPicture);

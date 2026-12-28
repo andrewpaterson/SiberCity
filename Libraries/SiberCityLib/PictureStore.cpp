@@ -914,6 +914,28 @@ bool CPictureStore::IsGround(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether some of a road is in it, that may be up on piers.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPictureStore::HasYellowLine(size uiPicture)
+{
+	const SFinePattern*	psPattern;
+	size				ui;
+
+	psPattern = mpcGrid->GetPatterns()->Get(mpcList->Get(GetListed(uiPicture))->uiPattern);
+	for (ui = 0; ui < PATTERN_CELLS; ui++)
+	{
+		if (psPattern->auiKinds[ui] == FK_YellowRoadLine)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The guide, though the picture is finished.
 //
 //////////////////////////////////////////////////////////////////////////

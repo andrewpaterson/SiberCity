@@ -152,7 +152,7 @@ SChangingPicture* CChangingPictures::Get(size uiPicture)
 		{
 			LookAtProp(psPicture, mpcStore->GetProp(uiPicture));
 		}
-		else if (!mpcStore->IsGround(uiPicture) || mpcStore->HasWall(uiPicture))
+		else if ((!mpcStore->IsGround(uiPicture) && !mpcStore->HasYellowLine(uiPicture)) || mpcStore->HasWall(uiPicture))
 		{
 			LookAt(psPicture, uiPicture);	//A road's orange is paint.
 		}
