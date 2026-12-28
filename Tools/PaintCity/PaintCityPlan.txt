@@ -21,9 +21,8 @@ The user's decisions (2026-12-27)
 The tree
 --------
 
-D:\gameengine\SiberCityPaintCity has SiberCity (branch paintcity) and CommonLibraries (detached at master), worktrees both, so
-its builds share nothing with anybody else's.  Reference beside them is a copy of the commit in Reference/commit.txt where
-the Python is run from clean, for its results to be compared with.  It isn't in git.
+It was built in a tree of its own, D:\gameengine\SiberCityPaintCity, with a copy of commit f8e255d where the Python was run from
+clean, for its results to be compared with.  The user had both removed once it was finished.  The Python's in git at that commit.
 
 Steps
 -----
