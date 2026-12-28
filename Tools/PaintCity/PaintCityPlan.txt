@@ -1,6 +1,6 @@
 Status: finished 2026-12-28 — PaintCity does all that the Python did, and that's gone
 Next: nothing
-Waiting: the user's look at three sheets that are out of date (see step 6)
+Waiting: nothing
 
 PaintCity: the Python that makes SiberCity's pictures as one C++ program
 =======================================================================
@@ -49,8 +49,8 @@ Steps
    minutes, and "people faults known" takes 21 where it took 280.  From clean, every sheet, both tables, all 4,638 faults
    with their pictures, every guide with the lists of places, and the pictures to look at are the same as Python's from clean.
    Three committed sheets aren't: Painted/meshman.png (86 pixels), suitwoman.png (2,943) and suitwoman2.png (18,692) were
-   made from models and walks that were out of date in the folder made, by the Python too.  They're left as they were until
-   the user has seen both.
+   made from models and walks that were out of date in the folder made, by the Python too.  The user
+   has seen both, and those that PaintCity makes are committed now.
 7. Everything from clean, the game built with it, and people looked at in WatchPeople.  The READMEs and Pictures/README.md.
    Done.  From a copy of main with what's made taken out: "props boxes", MakeCity with "--make kinds --paint 1" for the props'
    and the walls' guides, then every "finish", "turning", train, "people everyone" and "people things".  1,094 props' sheets,
