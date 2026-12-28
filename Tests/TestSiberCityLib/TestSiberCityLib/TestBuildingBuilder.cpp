@@ -889,6 +889,7 @@ void TestPropsOfCity(void)
 	uint16		uiNose;
 	int32		iSigns;
 	int32		iNone;
+	int32		iSlums;
 	int32		iUsed;
 	int32		iHung;
 	int32		i;
@@ -959,13 +960,23 @@ void TestPropsOfCity(void)
 	}
 	AssertInt(PR_NeonBowlPink + NE_Max * NEON_COLOURS, PR_DeadBowl);
 
-	//So is all that goes on a wall, and in a room, but for the lamp of a cell with someone in it.
+	//So is all that goes on a wall, and in a room, but for the lamp of a cell with someone in it and what's the slum's, as no
+	//slum is built yet: once one is, its things are to be somewhere too.
 	iNone = 0;
+	iSlums = 0;
 	for (i = PR_DeadBowl; i < PR_CellLampGreen; i++)
 	{
-		iNone += (((i < PR_PlaneLush) || (i >= PR_RugStripes)) && (aiProps[i] == 0)) ? 1 : 0;
+		if ((i >= PR_ScrapBalcony) && (i < PR_PlaneLush))
+		{
+			iSlums += aiProps[i];
+		}
+		else
+		{
+			iNone += (((i < PR_PlaneLush) || (i >= PR_RugStripes)) && (aiProps[i] == 0)) ? 1 : 0;
+		}
 	}
 	AssertInt(1, iNone);
+	AssertInt(0, iSlums);
 	AssertInt(0, aiProps[PR_CellLampRed]);
 	iUsed = 0;
 	for (i = 0; i < PR_Max; i++)
