@@ -1178,16 +1178,32 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 // Along the streets as fine cells of walking, that it's iWalk of on foot: less if there's a bus that's sooner.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk)
-{
-	int32	iTicks;
+int32 CCityBehaviour::GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk) { return GetFarOrRide(uiWho, iWalk, GetRideTicks(sFrom, sTo)); }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long it takes by bus or train, or INT32_MAX if it can't be gone by any or is too near for it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetRideTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
 	if ((msParts.pcRoutes == NULL) || (msParts.pcRoutes->GetRides() == NULL) || (GetCellsApart(sFrom, sTo) < ROUTE_RIDE_FAR))
 	{
-		return iWalk;
+		return INT32_MAX;
 	}
-	iTicks = msParts.pcRoutes->GetRides()->GetTicks(sFrom, sTo);
-	return (iTicks != INT32_MAX) ? Lesser(iWalk, iTicks * mcWalkers.Get(uiWho)->uiPace / WALK_UNITS) : iWalk;
+	return msParts.pcRoutes->GetRides()->GetTicks(sFrom, sTo);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far it is on foot, or as good as if the ride is sooner for them.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetFarOrRide(uint16 uiWho, int32 iWalk, int32 iRide)
+{
+	return (iRide != INT32_MAX) ? Lesser(iWalk, iRide * mcWalkers.Get(uiWho)->uiPace / WALK_UNITS) : iWalk;
 }
 
 
@@ -1196,13 +1212,12 @@ int32 CCityBehaviour::GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo
 // The same, or by their own car if they can have that and would sooner.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetFarForThem(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk)
+int32 CCityBehaviour::GetFarForThem(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk) { return GetFarByCar(uiWho, sFrom, sTo, GetFarByAny(uiWho, sFrom, sTo, iWalk)); }
+int32 CCityBehaviour::GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iFar)
 {
-	int32	iFar;
 	int32	iTicks;
 	int32	iByCar;
 
-	iFar = GetFarByAny(uiWho, sFrom, sTo, iWalk);
 	iTicks = iFar * WALK_UNITS / mcWalkers.Get(uiWho)->uiPace;
 	iByCar = mcDrives.Reckon(uiWho, sFrom, sTo, iTicks);
 	return (iByCar != iTicks) ? iByCar * mcWalkers.Get(uiWho)->uiPace / WALK_UNITS : iFar;
@@ -1228,7 +1243,14 @@ void CCityBehaviour::SetFromHome(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 int32 CCityBehaviour::GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo)
 {
-	return GetFarForThem(uiWho, GetHomeCell(uiWho), sTo, (int32)msParts.pcPaths->GetMeasured(sTo) * PATTERN_SIZE) / PATTERN_SIZE;
+	SInt32Vec2	sHome;
+
+	sHome = GetHomeCell(uiWho);
+	return GetFarFromHome(uiWho, sHome, sTo, GetRideTicks(sHome, sTo));
+}
+int32 CCityBehaviour::GetFarFromHome(uint16 uiWho, SInt32Vec2 sHome, SInt32Vec2 sTo, int32 iRide)
+{
+	return GetFarByCar(uiWho, sHome, sTo, GetFarOrRide(uiWho, (int32)msParts.pcPaths->GetMeasured(sTo) * PATTERN_SIZE, iRide)) / PATTERN_SIZE;
 }
 
 

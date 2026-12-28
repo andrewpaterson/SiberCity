@@ -452,6 +452,10 @@ protected:
 	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
 	void				SetFromHome(uint16 uiWho);
 	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo);
+	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sHome, SInt32Vec2 sTo, int32 iRide);
+	int32				GetRideTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	int32				GetFarOrRide(uint16 uiWho, int32 iWalk, int32 iRide);
+	int32				GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iFar);
 	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	int32				GetFarForThem(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	bool				IsDueAbout(uint16 uiWho);

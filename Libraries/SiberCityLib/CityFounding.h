@@ -85,6 +85,8 @@ class CCityFounding
 protected:
 	CCityBehaviour*	mpcPeople;
 	SCityParts		msParts;
+	SInt32Vec2		msRidesFrom;	//The front door that maiRides are from: most who look for work leave by the same one as whoever did before.
+	CArrayTemplate<int32>	maiRides;	//How long it takes from there to each workplace by bus or train (GetRideTicks).
 
 public:
 	void		Make(CCityBehaviour* pcPeople, CPeoplePlan* pcPlan, uint16 uiMinute);
@@ -108,6 +110,7 @@ protected:
 	bool		IsShortOfStaff(SCityWork* psWork);
 	bool		IsPoliceWork(SCityWork* psWork);
 	bool		IsStallWork(SCityWork* psWork);
+	void		FindRides(SInt32Vec2 sHome, CArrayTemplate<SCityWork>* pasWork);
 	void		AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CArrayTemplate<SWorkmates>* pasWorkmates, uint8 uiHomeKind);
 	void		AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools);
 	void		FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree);

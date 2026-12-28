@@ -690,6 +690,31 @@ bool CCityFounding::IsStallWork(SCityWork* psWork) { return (psWork->uiArea != B
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How long the ride is from somebody's front door to each workplace, if that isn't known already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FindRides(SInt32Vec2 sHome, CArrayTemplate<SCityWork>* pasWork)
+{
+	SCityLot*	psLot;
+	size		ui;
+
+	if ((maiRides.NumElements() == pasWork->NumElements()) && (msRidesFrom.x == sHome.x) && (msRidesFrom.y == sHome.y))
+	{
+		return;
+	}
+	msRidesFrom = sHome;
+	maiRides.ReInit();
+	maiRides.AddNum(pasWork->NumElements());
+	for (ui = 0; ui < pasWork->NumElements(); ui++)
+	{
+		psLot = mpcPeople->GetLot(pasWork->Get(ui)->uiLot);
+		*maiRides.Get(ui) = mpcPeople->GetRideTicks(sHome, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // At about the nearest place of work that has room for one more and pays what those who live where they do have.  A shop that
 // would be shut without them comes before others.
 //
@@ -701,6 +726,7 @@ void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 	SCityLot*			psLot;
 	SWorkmates			sWorkmates;
 	SPlace				sDoor;
+	SInt32Vec2			sHome;
 	uint16				uiWage;
 	size				uiBest;
 	size				ui;
@@ -711,6 +737,8 @@ void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 	sDoor = mpcPeople->GetOutside(uiWho);
 	uiWage = (uint16)mpcPeople->Random((int16)gasHomeTerms[uiHomeKind].uiWageLeast, (int16)gasHomeTerms[uiHomeKind].uiWageMost);
 	mpcPeople->SetFromHome(uiWho);
+	sHome = mpcPeople->GetHomeCell(uiWho);
+	FindRides(sHome, pasWork);
 	uiBest = 0;
 	iBest = INT32_MAX;
 	for (ui = 0; ui < pasWork->NumElements(); ui++)
@@ -721,7 +749,7 @@ void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 			continue;
 		}
 		psLot = mpcPeople->GetLot(psWork->uiLot);
-		iFar = mpcPeople->GetFarFromHome(uiWho, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
+		iFar = mpcPeople->GetFarFromHome(uiWho, sHome, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY), *maiRides.Get(ui)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
 		if (iFar > WAY_TO_POST_MOST * WORK_NEARER)
 		{
 			continue;
@@ -1143,6 +1171,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	{
 		mpcPeople->mauiLonger.Add(&uiLonger);
 	}
+	maiRides.Init();
 	asWork.Init();
 	FindWorkplaces(&asWork);
 	asSchools.Init();
@@ -1202,6 +1231,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	asWorkmates.Kill();
 	asSchools.Kill();
 	asWork.Kill();
+	maiRides.Kill();
 }
 
 
