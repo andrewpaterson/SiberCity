@@ -514,6 +514,7 @@ void CLineBuilder::BuildSlip(size uiLot)
 	int32		y;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
+	mpcGrid->AddRaisedRoad(&psLot->cRect, GROUND_LOWEST);
 	mbTurned = IsAlongX(psLot->eFront);
 	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
 	{

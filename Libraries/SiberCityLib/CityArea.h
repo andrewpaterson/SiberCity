@@ -91,10 +91,12 @@ public:
 	size			NumShown(void) const;
 	SAreaPicture*	GetShown(size uiShown);
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
+	int32			GetTop(int32 x, int32 y);
 	SAreaPicture*	FindShownAt(SInt32Vec2 sPoint);
 	bool			IsPropCut(int32 x, int32 y, const SCityProp* psProp);
 
 protected:
+	int32			GetEndLevel(int32 x, int32 y);
 	bool			IsCut(int32 x, int32 y, int32 iLevel);
 	void			AddColumn(int32 x, int32 y, SInt32Vec2 sCity);
 	bool			AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel, SInt32Vec2 sCity);

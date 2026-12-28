@@ -20,11 +20,14 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
+#include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/GroundMaker.h"
 #include "SiberCityLib/LinePlanner.h"
+#include "SiberCityLib/TableRows.h"
 #include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -355,6 +358,99 @@ void TestTrains(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A slip road is shown as high as the motorway it goes to is, and not all of it whatever's shown: its road up to there, and
+// from there on its wall, cut off level.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestSlipRoadsCut(CCityMaker* pcMaker)
+{
+	static const int32	aiLevels[] = {1, 2, 5, 6, 7, 40};
+	CPictureStore	cStore;
+	Ptr<CCityArea>	pArea;
+	SLayoutLot*		psLot;
+	SAreaPicture*	psShown;
+	SInt32Vec2		sPlace;
+	int32			aaiHighest[SLIP_LENGTH][SLIP_LENGTH];
+	int32			iTop;
+	int32			iGround;
+	int32			iWrongTops;
+	int32			iWrong;
+	int32			iRoad;
+	int32			iCut;
+	int32			x;
+	int32			y;
+	size			uiLot;
+	size			uiShown;
+	size			ui;
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 2600, 2000);
+	for (uiLot = 0; uiLot < pcMaker->mcLayout.GetLots()->NumElements(); uiLot++)
+	{
+		if (pcMaker->mcLayout.GetLots()->Get(uiLot)->eUse == LU_Slip)
+		{
+			break;
+		}
+	}
+	psLot = pcMaker->mcLayout.GetLots()->Get(uiLot);
+	for (ui = 0; ui < NUM_ROWS(aiLevels); ui++)
+	{
+		pArea->Show(SInt32Vec2((psLot->cRect.GetLeft() + psLot->cRect.GetRight()) / 2, (psLot->cRect.GetTop() + psLot->cRect.GetBottom()) / 2), aiLevels[ui]);
+		for (y = 0; y < SLIP_LENGTH; y++)
+		{
+			for (x = 0; x < SLIP_LENGTH; x++)
+			{
+				aaiHighest[y][x] = pArea->GetHeight();
+			}
+		}
+		for (uiShown = 0; uiShown < pArea->NumShown(); uiShown++)
+		{
+			psShown = pArea->GetShown(uiShown);
+			if ((pcMaker->mcLayout.GetLotAt(psShown->uiX, psShown->uiY) == psLot) && !cStore.IsProp(psShown->uiPicture))
+			{
+				x = psShown->uiX - psLot->cRect.GetLeft();
+				y = psShown->uiY - psLot->cRect.GetTop();
+				aaiHighest[y][x] = Lesser(aaiHighest[y][x], psShown->sPlace.y);
+			}
+		}
+
+		iTop = GROUND_LOWEST + aiLevels[ui] * PATTERN_SIZE;
+		iWrongTops = 0;
+		iWrong = 0;
+		iRoad = 0;
+		iCut = 0;
+		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+		{
+			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+			{
+				iGround = pcMaker->mcGrid.GetGroundHeight(x, y);
+				iWrongTops += ((iGround >= GROUND_LOWEST + 2) && (pArea->GetTop(x, y) != iTop)) ? 1 : 0;
+				sPlace = pArea->GetPlace(x, y, (iGround < iTop) ? iGround : iTop - PATTERN_SIZE);
+				sPlace.y += 2 * CELL_HALF_HEIGHT - GetPictureHeight(pcMaker->mcGrid.GetSlope(x, y));
+				if ((sPlace.x >= 0) && (sPlace.x < pArea->GetWidth() - PICTURE_WIDTH) && (sPlace.y >= 0) && (sPlace.y < pArea->GetHeight() - PICTURE_WIDTH))
+				{
+					iWrong += (aaiHighest[y - psLot->cRect.GetTop()][x - psLot->cRect.GetLeft()] == sPlace.y) ? 0 : 1;
+					iRoad += (iGround < iTop) ? 1 : 0;
+					iCut += (iGround < iTop) ? 0 : 1;
+				}
+			}
+		}
+		AssertInt(0, iWrongTops);
+		AssertInt(0, iWrong);
+		AssertTrue(iRoad + iCut == SLIP_LENGTH * SLIP_WIDTH);
+		AssertBool(aiLevels[ui] * PATTERN_SIZE <= gasLineKinds[LK_Motorway].iHeight, iCut > 0);
+	}
+
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityLines(void)
@@ -363,16 +459,19 @@ void TestCityLines(void)
 
 	BeginTests();
 	ObjectsInit();
+	ImageChannelDescriptorInit();
 
 	TestLinesPlanned();
 
 	cMaker.Init();
 	cMaker.Make(1);
 	TestLinesBuilt(&cMaker);
+	TestSlipRoadsCut(&cMaker);
 	TestMotorwayTraffic(&cMaker);
 	TestTrains(&cMaker);
 	cMaker.Kill();
 
+	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 	TestStatistics();
 }

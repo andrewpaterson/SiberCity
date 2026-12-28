@@ -40,6 +40,14 @@ struct SCityRegion
 };
 
 
+//Ground that's a road on its way up to one on piers, with a wall under it.
+struct SRaisedRoad
+{
+	CInt32Rect	cRect;
+	int32		iFrom;		//How high the ground beside it is, in fine cells.
+};
+
+
 //The city a game cell at a time: which pattern, in which turn, is at each square and level, and how high each square's
 //ground is.  It's kept as regions of columns of runs, which is how the file and the machines that run the city have it
 //(CityFormat.h), and read by the same functions.
@@ -60,6 +68,7 @@ protected:
 	CPropTable					mcProps;
 	CPropOrder					mcOrder;
 	CArrayTemplate<SParkingPlace>	masParking;		//Where vehicles can stand, a row of the city at a time.
+	CArrayTemplate<SRaisedRoad>	masRaisedRoads;
 
 public:
 	void				Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns);
@@ -88,6 +97,8 @@ public:
 	void				SetFoundation(int32 x, int32 y, int32 iLevels, const STurnedPattern* pasLevels);
 	int32				GetGroundLevel(int32 x, int32 y);
 	int32				GetGroundHeight(int32 x, int32 y);
+	void				AddRaisedRoad(CInt32Rect* pcRect, int32 iFrom);
+	int32				GetHeightFrom(int32 x, int32 y);
 	int32				GetStoreyLevel(int32 x, int32 y, int32 iStorey);
 	int32				GetStoreyHeight(int32 x, int32 y, int32 iStorey);
 	bool				IsSameGround(int32 x, int32 y, int32 iOtherX, int32 iOtherY);

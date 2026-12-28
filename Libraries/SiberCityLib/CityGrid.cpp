@@ -43,6 +43,7 @@ void CCityGrid::Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns)
 	msRegions.Init((iWidth + REGION_SIZE - 1) >> REGION_SHIFT, (iDepth + REGION_SIZE - 1) >> REGION_SHIFT);
 	msSize.Init(msRegions.x << REGION_SHIFT, msRegions.y << REGION_SHIFT);
 	masParking.Init();
+	masRaisedRoads.Init();
 	masRegions.Init();
 	masRegions.AddNum((size)msRegions.x * msRegions.y);
 	for (ui = 0; ui < masRegions.NumElements(); ui++)
@@ -74,6 +75,7 @@ void CCityGrid::Kill(void)
 		masRegions.Get(ui)->asRuns.Kill();
 	}
 	masRegions.Kill();
+	masRaisedRoads.Kill();
 	masParking.Kill();
 	mcOrder.Kill();
 	mcProps.Kill();
@@ -299,6 +301,44 @@ uint8 CCityGrid::GetBase(int32 x, int32 y) { return IsInside(x, y) ? GetColumn(x
 uint8 CCityGrid::GetSlope(int32 x, int32 y) { return IsInside(x, y) ? GetColumn(x, y)->uiSlope & SLOPE_MASK : SLOPE_FLAT; }
 int32 CCityGrid::GetGroundLevel(int32 x, int32 y) { return IsInside(x, y) ? ::GetGroundLevel(GetColumn(x, y)) : 0; }
 int32 CCityGrid::GetGroundHeight(int32 x, int32 y) { return GetBase(x, y) + GetGroundLevel(x, y) * PATTERN_SIZE; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A road whose ground goes up from what's beside it, as a building does.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityGrid::AddRaisedRoad(CInt32Rect* pcRect, int32 iFrom)
+{
+	SRaisedRoad*	psRoad;
+
+	psRoad = masRaisedRoads.Add();
+	psRoad->cRect = *pcRect;
+	psRoad->iFrom = iFrom;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The height that how high something is in a column is counted from: its
+// ground, or on a raised road the ground beside it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityGrid::GetHeightFrom(int32 x, int32 y)
+{
+	SRaisedRoad*	psRoad;
+	size			ui;
+
+	for (ui = (GetGroundLevel(x, y) > 0) ? 0 : masRaisedRoads.NumElements(); ui < masRaisedRoads.NumElements(); ui++)
+	{
+		psRoad = masRaisedRoads.Get(ui);
+		if ((x >= psRoad->cRect.GetLeft()) && (x < psRoad->cRect.GetRight()) && (y >= psRoad->cRect.GetTop()) && (y < psRoad->cRect.GetBottom()))
+		{
+			return psRoad->iFrom;
+		}
+	}
+	return GetGroundHeight(x, y);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
