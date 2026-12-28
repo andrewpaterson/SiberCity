@@ -152,7 +152,7 @@ static const SVehicleDoor	gasDoors[] =
 	{VK_Saloon, DW_Wing,
 		{{{75.5, 75.5}, {82, 71.5}, {89, 71.5}, {99, 77}, {99, 86}, {80, 95.5}, {79.5, 86}, DOOR_NO_POINT}, {{46, 69}, {56, 70.5}, {64, 89.5}, {61, 91}, {61, 98.5}, {42, 89}, {42, 81}, DOOR_NO_POINT}},
 		{{80, 95.5}, {42, 89}}, {{76, 75}, {47, 68}},
-		{92, 152}, {{DOOR_NO_POINT, DOOR_NO_POINT}, {DOOR_NO_POINT, DOOR_NO_POINT}},
+		{52, 102}, {{DOOR_NO_POINT, DOOR_NO_POINT}, {DOOR_NO_POINT, DOOR_NO_POINT}},
 		{
 			{-1, 6, 0, 9, -3, 0, {34, 36, 40}},
 			{-.8, .3, .5, 3, 0, 3.2, {126, 110, 84}}, {-.8, 2.6, .5, 3, 0, 1, {126, 110, 84}},
