@@ -469,7 +469,7 @@ static void TestPassingWayRound(STestPassing* psCity)
 }
 
 
-/** Two who are blocked get angry or intimidated and one of them's soon through, and nobody who has given up on a way goes back to it but for a duty. **/
+/** Two who are blocked get angry or intimidated and one of them's soon through, and nobody who has given up on a way goes back to it but for a duty or when they run from somebody. **/
 static void TestCityMeetings(CCityMaker* pcMaker)
 {
 	Ptr<CCitySimulation>	pSimulation;
@@ -480,6 +480,7 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 	SCityJam*				psJam;
 	CChars					szText;
 	size					ui;
+	uint8					uiLevel;		//EBehaviourLevel.
 	uint16					uiWho;
 	int32					iTick;
 	int32					iBlocked;
@@ -518,10 +519,11 @@ static void TestCityMeetings(CCityMaker* pcMaker)
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			psJam = pcPeople->GetJam(uiWho);
+			uiLevel = pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel;
 			*auiBlocked.Get(uiWho) = (pcWalkers->IsWalking(uiWho) && (pcWalkers->Get(uiWho)->sPassing.uiState == PS_Blocked)) ? (uint16)(*auiBlocked.Get(uiWho) + 1) : (uint16)0;
 			iLongest = Greater(iLongest, *auiBlocked.Get(uiWho));
 			iFedUp += psJam->bAvoided ? 1 : 0;
-			iBack += (psJam->bAvoided && pcWalkers->IsWalking(uiWho) && pcWalkers->Get(uiWho)->sGoal.Is(psJam->sGoal) && (pcPeople->GetSteps()->Get(uiWho)->sWant.sReason.uiLevel != BL_Duty)) ? 1 : 0;
+			iBack += (psJam->bAvoided && pcWalkers->IsWalking(uiWho) && pcWalkers->Get(uiWho)->sGoal.Is(psJam->sGoal) && (uiLevel != BL_Duty) && (uiLevel != BL_Reaction)) ? 1 : 0;
 		}
 	}
 	AssertTrue(iBlocked > 0);
