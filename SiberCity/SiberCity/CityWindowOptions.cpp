@@ -21,7 +21,6 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include "BaseLib/NativeThread.h"
 #include "BaseLib/StringHelper.h"
-#include "SiberCityLib/CityView.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/ProgramOptions.h"
 #include "CityWindowOptions.h"
@@ -71,7 +70,7 @@ void SCityWindowOptions::Init(void)
 {
 	uiSeed = 1;
 	sMiddle.Init(CITY_CELLS_IN_KILOMETRE / 2, CITY_CELLS_IN_KILOMETRE / 2);
-	iLevels = CITY_VIEW_ALL_LEVELS;
+	iLevels = 1;		//The ground floor, looked down into.
 	iStartMinute = SIMULATION_START_MINUTE;
 	iPassMinutes = 0;
 	iThreads = Lesser(NumHardwareThreads(), CITY_WINDOW_THREADS);

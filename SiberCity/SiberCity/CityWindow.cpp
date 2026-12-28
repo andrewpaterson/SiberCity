@@ -822,7 +822,7 @@ void CCityWindow::ShowStatus(void)
 	{
 		szStatus.Append("street");
 	}
-	szStatus.Append("\n")->Append(mcView.GetLevels())->Append(" levels shown\n");
+	szStatus.Append("\n")->Append(mcView.GetLevels())->Append((mcView.GetLevels() == 1) ? " level shown\n" : " levels shown\n");
 	szStatus.Append((uint64)pcPeople->NumWhos())->Append(" people, ")->Append((uint64)pcPeople->NumOut())->Append(" on their way,\n");
 	szStatus.Append((uint64)pcPeople->NumAtPosts())->Append(" at work or school, ")->Append((uint64)pcPeople->NumAsleep())->Append(" asleep\n");
 	if (!mszSight.Empty())
