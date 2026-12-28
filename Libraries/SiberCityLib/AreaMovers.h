@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityArea.h"
 #include "MoverOrder.h"
 #include "PeoplePictures.h"
+#include "PersonPreview.h"
 #include "PlumePictures.h"
 #include "TurningPictures.h"
 #include "VehiclePictures.h"
@@ -75,6 +76,7 @@ protected:
 	CVehiclePictures				mcVehicles;
 	CPlumePictures					mcPlumes;
 	CTurningPictures				mcTurning;
+	CPersonPreview					mcPreview;
 	CPictureStore*					mpcStore;
 	CCityGrid*						mpcGrid;
 	bool							mbPlumes;
@@ -105,11 +107,13 @@ public:
 	uint16	FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
 	uint16	FindDriverAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
 	uint16	FindVehicleAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
-	void	DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint16 uiWho, ARGB32 sBackground);
+	void	DrawPreview(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, uint16 uiWho, ARGB32 sBackground);
 
 protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	bool	IsPersonSeen(Ptr<CCityArea> pArea, SPersonShown* psPerson);
 	SPersonPicture*	DrawPerson(SPersonShown* psShown, int32 iTick);
+	int32	GetPersonNearer(SPersonShown* psPerson);
 	void	MakePerson(Ptr<CCityArea> pArea, SAreaMover* psDest, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer);
 	void	AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer, uint16 uiWho);
 	void	MakeVehicle(Ptr<CCityArea> pArea, SAreaMover* psDest, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading);
@@ -141,7 +145,6 @@ protected:
 };
 
 
-Ptr<CImage>	MakePreviewImage(ARGB32 sBackground);
 SInt32Vec2	GetMoverPlace(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 
 

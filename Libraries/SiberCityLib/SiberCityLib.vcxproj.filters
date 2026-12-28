@@ -453,6 +453,9 @@
     <ClCompile Include="PersonThings.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
+    <ClCompile Include="PersonPreview.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="PersonWear.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
@@ -903,6 +906,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="PersonThings.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonPreview.h">
       <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="PersonWear.h">

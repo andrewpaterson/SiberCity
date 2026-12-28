@@ -135,7 +135,7 @@ void CPersonPane::AddPersonPart(void)
 	mpPictureDraw->SetCel(OTMalloc<CImageCel>(mpImage));
 	mpPictureDraw->SetTimes(PERSON_PANE_TIMES);
 	OTMallocHeld<CCanvas>(mpPicture, mpWindow, mpPictureDraw);
-	mpPicture->SetDesiredSize(PERSON_PICTURE_WIDTH * PERSON_PANE_TIMES, 0);
+	mpPicture->SetDesiredSize(PREVIEW_WIDTH * PERSON_PANE_TIMES, 0);
 	mpPicture->SetAlignment(CSH_Left, CSV_Stretch);
 
 	pLeft = OTMalloc<CGridContainer>(mpWindow);
@@ -203,7 +203,7 @@ Ptr<CGridContainer> CPersonPane::MakeNeeds(void)
 
 	sStyle.Init(false, false, PERSON_PANE_NEED_SIZE, mpTheme->GetColour(TC_Text));
 	pNeeds = OTMalloc<CGridContainer>(mpWindow);
-	pNeeds->SetDesiredSize(PERSON_PICTURE_WIDTH * PERSON_PANE_TIMES, PERSON_PANE_NEEDS_HEIGHT);
+	pNeeds->SetDesiredSize(PREVIEW_WIDTH * PERSON_PANE_TIMES, PERSON_PANE_NEEDS_HEIGHT);
 	for (i = 0; i < CARD_NEEDS; i++)
 	{
 		iColumn = i % PERSON_PANE_NEED_COLUMNS;
@@ -299,9 +299,9 @@ Ptr<CLinkText> CPersonPane::MakeText(float32 fPixelSize, bool bBold, EThemeColou
 // As they are now, or nobody for BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPersonPane::ShowPicture(CAreaMovers* pcMovers, CCityBehaviour* pcPeople, uint16 uiWho)
+void CPersonPane::ShowPicture(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, uint16 uiWho)
 {
-	pcMovers->DrawPreview(mpImage, pcPeople, uiWho, msBackground);
+	pcMovers->DrawPreview(mpImage, pArea, pcSimulation, uiWho, msBackground);
 	mpPicture->Invalidate();
 }
 

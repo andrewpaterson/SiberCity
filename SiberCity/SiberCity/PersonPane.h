@@ -86,7 +86,7 @@ public:
 	void				Class(void) override;
 	void				Free(void) override;
 
-	void				ShowPicture(CAreaMovers* pcMovers, CCityBehaviour* pcPeople, uint16 uiWho);
+	void				ShowPicture(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, uint16 uiWho);
 	void				ShowPerson(CPersonCard* pcCard, CCityBehaviour* pcPeople, bool bFollowed, bool bBelongings);
 	void				ShowVehicle(CVehicleCard* pcCard);
 	void				ShowOutsider(COutsiderCard* pcCard);

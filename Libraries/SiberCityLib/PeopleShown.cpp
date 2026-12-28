@@ -592,6 +592,7 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 void CPeopleShown::ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPersonShown* psDest)
 {
 	psDest->bOn = true;
+	psDest->uiOn = (psSpot->uiUse != SU_In) ? psSpot->uiProp : (uint16)PR_Max;
 	psDest->sPlace = psSpot->sBody;
 	psDest->uiFacing = psSpot->uiBodyFacing;
 	psDest->ePose = psDest->bBaby ? PO_Lying : GetPoseOf(uiPose);
@@ -689,6 +690,7 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psDest->bRaised = false;
 	psDest->bInside = false;
 	psDest->bOn = false;
+	psDest->uiOn = PR_Max;
 	psDest->uiAboard = CITY_NONE;
 	psDest->uiSmoke = SK_None;
 	psDest->bHeld = false;

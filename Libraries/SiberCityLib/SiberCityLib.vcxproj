@@ -156,6 +156,7 @@
     <ClCompile Include="PersonParts.cpp" />
     <ClCompile Include="PersonReport.cpp" />
     <ClCompile Include="PersonThings.cpp" />
+    <ClCompile Include="PersonPreview.cpp" />
     <ClCompile Include="PersonWear.cpp" />
     <ClCompile Include="PictureList.cpp" />
     <ClCompile Include="PictureScreen.cpp" />
@@ -309,6 +310,7 @@
     <ClInclude Include="PersonParts.h" />
     <ClInclude Include="PersonReport.h" />
     <ClInclude Include="PersonThings.h" />
+    <ClInclude Include="PersonPreview.h" />
     <ClInclude Include="PersonWear.h" />
     <ClInclude Include="PictureList.h" />
     <ClInclude Include="PictureScreen.h" />

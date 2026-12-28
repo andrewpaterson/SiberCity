@@ -724,7 +724,7 @@ static int32 CountPreview(Ptr<CImage> pImage, ARGB32 sBackground)
 
 	psPixels = (ARGB32*)pImage->GetData();
 	iDrawn = 0;
-	for (ui = 0; ui < PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT; ui++)
+	for (ui = 0; ui < PREVIEW_WIDTH * PREVIEW_HEIGHT; ui++)
 	{
 		iDrawn += (psPixels[ui] != sBackground) ? 1 : 0;
 	}
@@ -746,22 +746,22 @@ static void CheckPreviewLight(Ptr<CImage> pImage, ARGB32 sBackground)
 	int32	iIs;
 
 	psPixels = (ARGB32*)pImage->GetData();
-	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	for (y = 0; y < PREVIEW_HEIGHT; y++)
 	{
-		AssertTrue(psPixels[y * PERSON_PICTURE_WIDTH] == sBackground);
-		AssertTrue(psPixels[(y + 1) * PERSON_PICTURE_WIDTH - 1] == sBackground);
+		AssertTrue(psPixels[y * PREVIEW_WIDTH] == sBackground);
+		AssertTrue(psPixels[(y + 1) * PREVIEW_WIDTH - 1] == sBackground);
 	}
-	for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+	for (x = 0; x < PREVIEW_WIDTH; x++)
 	{
 		AssertTrue(psPixels[x] == sBackground);
-		AssertTrue(psPixels[(PERSON_PICTURE_HEIGHT - 1) * PERSON_PICTURE_WIDTH + x] == sBackground);
+		AssertTrue(psPixels[(PREVIEW_HEIGHT - 1) * PREVIEW_WIDTH + x] == sBackground);
 	}
 
 	//Along the ground from the left, till whoever's standing there might be.
 	iWas = Get8BitRedColour(sBackground);
-	for (x = 0; x < PERSON_FEET_X - 16; x++)
+	for (x = 0; x < PREVIEW_FEET_X - 16; x++)
 	{
-		iIs = Get8BitRedColour(psPixels[PERSON_FEET_Y * PERSON_PICTURE_WIDTH + x]);
+		iIs = Get8BitRedColour(psPixels[PREVIEW_FEET_Y * PREVIEW_WIDTH + x]);
 		AssertTrue(iIs >= iWas);
 		iWas = iIs;
 	}
@@ -771,49 +771,282 @@ static void CheckPreviewLight(Ptr<CImage> pImage, ARGB32 sBackground)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A preview's all of someone from the front wherever they are, though they're somewhere they can't be seen, and in what
-// they'd wear at home if they've nothing on.  Whoever it's of is the same on anything it's drawn on, and for nobody it's only that.
+// How many pixels of a preview are whoever's in it and what they're on, whatever it's drawn on.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestPreview(CAreaMovers* pcMovers, CCityBehaviour* pcPeople)
+static int32 CountInPreview(CAreaMovers* pcMovers, Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, uint16 uiWho)
 {
-	Ptr<CImage>				pImage;
 	CArrayTemplate<uint32>	auiBefore;
+	int32					iDrawn;
+
+	pcMovers->DrawPreview(pImage, pArea, pcSimulation, uiWho, COLOUR_BLACK);
+	KeepColours(pImage, &auiBefore);
+	pcMovers->DrawPreview(pImage, pArea, pcSimulation, uiWho, TEST_PREVIEW_GROUND);
+	iDrawn = PREVIEW_WIDTH * PREVIEW_HEIGHT - CountChangedColours(pImage, &auiBefore);
+	auiBefore.Kill();
+	return iDrawn;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's in a preview is all of the picture that's drawn of them in the city: turned as they are there, and with nothing on if
+// they've nothing on.  How many of their pixels aren't the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountPreviewUnlike(Ptr<CImage> pImage, SPersonPicture* psPicture)
+{
+	ARGB32*	psPixels;
+	ARGB32	sPixel;
+	int32	iUnlike;
+	int32	x;
+	int32	y;
+
+	psPixels = (ARGB32*)pImage->GetData();
+	iUnlike = 0;
+	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			sPixel = psPicture->cColours.Get(x, y);
+			if (Get8BitAlphaColour(sPixel) == 255)
+			{
+				iUnlike += (psPixels[(y + PREVIEW_FEET_Y - PERSON_FEET_Y) * PREVIEW_WIDTH + x + PREVIEW_FEET_X - PERSON_FEET_X] != sPixel) ? 1 : 0;
+			}
+		}
+	}
+	return iUnlike;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A preview's all of someone as they are, though they're somewhere they can't be seen.  Whoever it's of is the same on anything
+// it's drawn on, and for nobody it's only that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPreview(CAreaMovers* pcMovers, CPeoplePictures* pcPictures, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*			pcPeople;
+	Ptr<CImage>				pImage;
 	SPersonShown			sShown;
 	SPersonWear*			psWear;
 	SPersonWear				sKept;
 	uint16					uiWho;
 	int32					iDrawn;
+	int32					i;
 
+	pcPeople = pcSimulation->GetBehaviour();
 	pImage = MakePreviewImage(TEST_PREVIEW_GROUND);
 	AssertInt(0, CountPreview(pImage, TEST_PREVIEW_GROUND));
 	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (GetAgeOfWear(pcPeople->GetCreature(uiWho)->uiAge) != AG_Grown); uiWho++)
 	{
 	}
 	pcPeople->GetWalkers()->Stop(uiWho);
-	pcMovers->DrawPreview(pImage, pcPeople, uiWho, COLOUR_BLACK);
-	KeepColours(pImage, &auiBefore);
-	pcMovers->DrawPreview(pImage, pcPeople, uiWho, TEST_PREVIEW_GROUND);
-	iDrawn = PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT - CountChangedColours(pImage, &auiBefore);
-	auiBefore.Kill();
+	iDrawn = CountInPreview(pcMovers, pImage, pArea, pcSimulation, uiWho);
 	CheckPreviewLight(pImage, TEST_PREVIEW_GROUND);
 	AssertTrue((iDrawn > 300) && (iDrawn < 2500));
 
-	pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown);
+	AssertFalse(pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown));
 	psWear = sShown.psWear;
 	sKept = *psWear;
-	DressPerson(psWear, uiWho, AG_Grown, PDR_Home);
-	pcMovers->DrawPreview(pImage, pcPeople, uiWho, TEST_PREVIEW_GROUND);
-	KeepColours(pImage, &auiBefore);
-	DressPerson(psWear, uiWho, AG_Grown, PDR_Bare);
-	AssertInt(WT_Bare, psWear->auiStyles[PS_Top]);
-	pcMovers->DrawPreview(pImage, pcPeople, uiWho, TEST_PREVIEW_GROUND);
-	AssertInt(0, CountChangedColours(pImage, &auiBefore));
-	auiBefore.Kill();
+	for (i = 0; i < 2; i++)
+	{
+		DressPerson(psWear, uiWho, AG_Grown, (i == 0) ? PDR_Home : PDR_Bare);
+		AssertBool(i == 1, psWear->auiStyles[PS_Top] == WT_Bare);
+		pcMovers->DrawPreview(pImage, pArea, pcSimulation, uiWho, TEST_PREVIEW_GROUND);
+		pcPictures->Restart();
+		AssertInt(0, CountPreviewUnlike(pImage, pcPictures->Draw(psWear, (sShown.eCarried != TH_None) ? PO_StandingForward : PO_Standing, CS_East, 0, sShown.eCarried)));
+	}
 	*psWear = sKept;
 
-	pcMovers->DrawPreview(pImage, pcPeople, BEHAVIOUR_NONE, TEST_PREVIEW_GROUND);
+	pcMovers->DrawPreview(pImage, pArea, pcSimulation, BEHAVIOUR_NONE, TEST_PREVIEW_GROUND);
 	AssertInt(0, CountPreview(pImage, TEST_PREVIEW_GROUND));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's out is turned in a preview as they're turned in the city, and they're the same there pixel for pixel but where
+// something's in front of them, in the light of a sign too.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPreviewTurned(CAreaMovers* pcMovers, CPeoplePictures* pcPictures, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, uint16 uiWho, CArrayTemplate<uint32>* pauiBefore)
+{
+	Ptr<CImage>		pImage;
+	SPersonShown	sShown;
+	SPersonPicture*	psPicture;
+	SCityWalker*	psWalker;
+	CArrayTemplate<uint32>	auiArea;
+	CArrayTemplate<uint32>	auiPreview;
+	SInt32Vec2		sFeet;
+	SInt32Vec2		sAt;
+	size			uiAt;
+	uint8			uiFaced;
+	uint8			auiSeen[CS_Max];
+	int32			iSame;
+	int32			iSeen;
+	int32			i;
+	int32			x;
+	int32			y;
+
+	pImage = MakePreviewImage(TEST_PREVIEW_GROUND);
+	memset(auiSeen, 0, sizeof(auiSeen));
+	psWalker = pcSimulation->GetBehaviour()->GetWalkers()->Get(uiWho);
+	uiFaced = psWalker->uiFacing;
+	for (i = 0; i < CS_Max; i++)
+	{
+		psWalker->uiFacing = (uint8)i;
+		AssertTrue(pcSimulation->GetBehaviour()->GetPeopleShown()->GetShown(uiWho, &sShown));
+		auiSeen[sShown.uiFacing] = 1;
+		pcMovers->Forget();
+		pcMovers->Draw(pArea->GetImage(), pArea, pcSimulation);
+		pcMovers->DrawPreview(pImage, pArea, pcSimulation, uiWho, TEST_PREVIEW_GROUND);
+		pcPictures->Restart();
+		psPicture = pcPictures->Draw(sShown.psWear, sShown.ePose, sShown.uiFacing, sShown.uiWalked / GetFrameUnits(sShown.ePose), sShown.eCarried);
+		sFeet = GetMoverPlace(pArea, sShown.sPlace);
+		KeepColours(pArea->GetImage(), &auiArea);
+		KeepColours(pImage, &auiPreview);
+		iSame = 0;
+		iSeen = 0;
+		for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+		{
+			for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+			{
+				sAt.Init(sFeet.x - PERSON_FEET_X + x, sFeet.y - PERSON_FEET_Y + y);
+				if ((Get8BitAlphaColour(psPicture->cColours.Get(x, y)) == 255) && (sAt.x >= 0) && (sAt.y >= 0) && (sAt.x < pArea->GetWidth()) && (sAt.y < pArea->GetHeight()))
+				{
+					uiAt = (size)sAt.y * pArea->GetWidth() + sAt.x;
+					if (*pauiBefore->Get(uiAt) != *auiArea.Get(uiAt))
+					{
+						iSeen++;
+						iSame += (*auiArea.Get(uiAt) == *auiPreview.Get((size)(y + PREVIEW_FEET_Y - PERSON_FEET_Y) * PREVIEW_WIDTH + x + PREVIEW_FEET_X - PERSON_FEET_X)) ? 1 : 0;
+					}
+				}
+			}
+		}
+		AssertTrue(iSeen > 200);
+		AssertInt(iSeen, iSame);
+		pcMovers->Erase(pArea->GetImage());
+		auiPreview.Kill();
+		auiArea.Kill();
+	}
+	psWalker->uiFacing = uiFaced;
+	AssertInt(CS_Max, auiSeen[CS_North] + auiSeen[CS_East] + auiSeen[CS_South] + auiSeen[CS_West]);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's sitting or lying has what they're on in their preview with them, whichever of the city's it is.  How many of those
+// are in a sleeping pod.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 TestPreviewOn(CCityMaker* pcMaker, CPeoplePictures* pcPictures, CAreaMovers* pcMovers, Ptr<CCityArea> pArea, int32 iMinute)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	Ptr<CImage>				pImage;
+	SPersonShown			sShown;
+	SPersonPicture*			psPicture;
+	uint16					uiWho;
+	size					ui;
+	int32					iOn;
+	int32					iInside;
+	int32					iAlone;
+	int32					iUnseen;
+	int32					iKinds;
+	bool					abKinds[PR_Max];
+	CArrayTemplate<uint32>	auiDressed;
+	SPersonWear				sKept;
+
+	pImage = MakePreviewImage(TEST_PREVIEW_GROUND);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, iMinute, 1500, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	ShowWholeCity(pcPeople, pcMaker);
+	memset(abKinds, 0, sizeof(abKinds));
+	iOn = 0;
+	iInside = 0;
+	iAlone = 0;
+	iUnseen = 0;
+	iKinds = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if (!pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) || (sShown.uiOn == PR_Max) || sShown.bBaby || (abKinds[sShown.uiOn] && (uiWho % 8 != 0)))
+		{
+			continue;
+		}
+		iKinds += abKinds[sShown.uiOn] ? 0 : 1;
+		abKinds[sShown.uiOn] = true;
+		pcPictures->Restart();
+		psPicture = pcPictures->Draw(sShown.psWear, sShown.ePose, sShown.uiFacing, 0, sShown.eCarried);
+		iOn++;
+		iInside += sShown.bInside ? 1 : 0;
+		if (CountInPreview(pcMovers, pImage, pArea, &pSimulation, uiWho) < (int32)psPicture->cColours.NumDrawn() + 60)
+		{
+			iAlone++;
+			gcLogger.Info2("Alone on a ", pcMaker->mcGrid.GetPropTable()->Get(sShown.uiOn)->szName, NULL);
+		}
+
+		//They're seen, whatever they're on, if the colours of what they wear are.
+		if ((sShown.ePose == PO_Lying) || (sShown.psWear->auiStyles[PS_Top] == WT_Bare))
+		{
+			continue;
+		}
+		KeepColours(pImage, &auiDressed);
+		sKept = *sShown.psWear;
+		for (ui = 0; ui < PS_Max; ui++)
+		{
+			sShown.psWear->auiCloths[ui] = (uint8)((sKept.auiCloths[ui] + 7) % PERSON_CLOTHS);
+		}
+		pcMovers->DrawPreview(pImage, pArea, &pSimulation, uiWho, TEST_PREVIEW_GROUND);
+		*sShown.psWear = sKept;
+		if (CountChangedColours(pImage, &auiDressed) < 40)
+		{
+			iUnseen++;
+			gcLogger.Info2("Unseen on a ", pcMaker->mcGrid.GetPropTable()->Get(sShown.uiOn)->szName, NULL);
+		}
+		auiDressed.Kill();
+	}
+	gcLogger.Info2("Previews of ", IntToString(iOn), " on ", IntToString(iKinds), " kinds of things, ", IntToString(iInside), " of them in a pod", NULL);
+	AssertTrue(iOn > 20);
+	AssertTrue(iKinds >= 4);
+	AssertInt(0, iAlone);
+	AssertInt(0, iUnseen);
+	pSimulation = NULL;
+	return iInside;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By night and by day, in a city that has pods.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPreviewsOn(void)
+{
+	CCityMaker			cMaker;
+	CPictureStore		cStore;
+	CPeoplePictures		cPictures;
+	CAreaMovers			cMovers;
+	Ptr<CCityArea>		pArea;
+
+	cMaker.Init();
+	cMaker.Make(2, 160, 160);
+	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cPictures.Init(NULL);
+	cMovers.Init(&cMaker.mcGrid, &cStore, NULL);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 160, 160, BD_Max);
+	AssertTrue(pArea->Show(SInt32Vec2(80, 80), 40));
+	AssertTrue(TestPreviewOn(&cMaker, &cPictures, &cMovers, pArea, 2 * 60) > 0);
+	TestPreviewOn(&cMaker, &cPictures, &cMovers, pArea, 13 * 60);
+	gcObjects.EnableValidation();
+	pArea = NULL;
+	cMovers.Kill();
+	cPictures.Kill();
+	cStore.Kill();
+	cMaker.Kill();
 }
 
 
@@ -921,6 +1154,10 @@ void TestAreaMovers(void)
 				iTried++;
 				cMovers.Erase(pArea->GetImage());
 				AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
+				if (iChanged > iDrawn * 9 / 10)
+				{
+					TestPreviewTurned(&cMovers, &cPictures, pArea, &pSimulation, 0, &auiBefore);
+				}
 				auiBefore.Kill();
 			}
 		}
@@ -948,7 +1185,7 @@ void TestAreaMovers(void)
 		}
 	}
 	AssertTrue(iInside > 3);
-	TestPreview(&cMovers, pcPeople);
+	TestPreview(&cMovers, &cPictures, pArea, &pSimulation);
 
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
@@ -978,6 +1215,7 @@ void TestCitySimulation(void)
 	TestSimulationDay();
 	TestSimulationSame();
 	TestAreaMovers();
+	TestPreviewsOn();
 
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);

@@ -43,7 +43,8 @@ struct SPersonShown
 	EPersonThing	eCarried;	//What they've in their hands.  A baby is one of these itself (TH_BabyLying), and nothing else of it counts.
 	bool			bBaby;
 	bool			bInside;	//In a sleeping pod, where nobody outside it sees them.
-	bool			bOn;		//On a seat or a bed, or in what they use, and not on the floor.
+	bool			bOn;		//On a seat or a bed, or in what they use, and not on the floor,
+	uint16			uiOn;		//and then the prop that they sit or lie on.  PR_Max if they stand in it, or it's in a vehicle.
 	uint16			uiAboard;	//Which of the traffic's vehicles they're seen riding in, or CITY_NONE.
 	uint8			uiSmoke;	//EPersonSmoke.
 	bool			bHeld;		//A young child whose hand is held,

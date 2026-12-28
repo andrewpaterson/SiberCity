@@ -23,7 +23,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageChannel.h"
 #include "AreaChanges.h"
 #include "AreaMovers.h"
-#include "PersonClothes.h"
 
 
 #define MOVER_DEPTH		(2 * DEPTH_UNITS)	//How much nearer than each pixel of someone or of a vehicle something is before it's in front of it.
@@ -32,8 +31,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FOLLOWED_COLOUR	GetColour(0x60d8e8)	//Cyan.
 #define PLUMES_ONE_IN	3					//How many of the vents on roofs, and of the oil drums, have steam or a flame.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
-#define PREVIEW_LIGHT			40			//How much of the light under someone in a preview is white where they stand, of 255.
-#define PREVIEW_LIGHT_RADIUS	30			//Pixels along the ground.
 #define MOVER_HALF		WALK_UNITS			//Half as wide as the room that someone takes, or a plume, or a dish,
 #define MOVER_HIGH		(PATTERN_SIZE * WALK_UNITS)	//and how high.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
@@ -78,6 +75,7 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 	mcVehicles.Init(pcGrid->GetPropTable(), pcStore->GetPropPictures(), szDirectory);
 	mcPlumes.Init();
 	mcTurning.Init(szDirectory);
+	mcPreview.Init(pcGrid, pcStore);
 	mpcStore = pcStore;
 	mpcGrid = pcGrid;
 	mbPlumes = true;
@@ -103,6 +101,7 @@ void CAreaMovers::Kill(void)
 	masParts.Kill();
 	masSeen.Kill();
 	masFound.Kill();
+	mcPreview.Kill();
 	mcTurning.Kill();
 	mcPlumes.Kill();
 	mcVehicles.Kill();
@@ -141,10 +140,10 @@ SInt32Vec2 GetMoverPlace(Ptr<CCityArea> pArea, SInt32Vec3 sPlace)
 	SInt32Vec2	sNorth;
 	SInt32Vec2	sFeet;
 
-	//More than it can be is added before dividing, so that it's always rounded the same way.
 	sNorth = pArea->GetPlace(0, 0, 0);
-	sFeet.x = sNorth.x + ((sPlace.x - sPlace.y) + 0x1000000) * CELL_HALF_WIDTH / (PATTERN_SIZE * WALK_UNITS) - 0x1000000 / (PATTERN_SIZE * WALK_UNITS) * CELL_HALF_WIDTH;
-	sFeet.y = sNorth.y + (sPlace.x + sPlace.y) * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS) - sPlace.z * FINE_HEIGHT / WALK_UNITS;
+	sFeet = GetWalkScreenPlace(sPlace);
+	sFeet.x += sNorth.x;
+	sFeet.y += sNorth.y;
 	return sFeet;
 }
 
@@ -354,6 +353,18 @@ void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, S
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether someone's drawn by themselves in the area: on a storey that it shows, and neither inside something nor riding.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaMovers::IsPersonSeen(Ptr<CCityArea> pArea, SPersonShown* psPerson)
+{
+	return !psPerson->bInside && (psPerson->uiAboard == CITY_NONE) && (psPerson->iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, psPerson->sPlace)) && (!psPerson->bRaised || IsBelowTop(pArea, psPerson->sPlace)) && IsPersonOn(pArea, psPerson->sPlace);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone put together as they are now, with what they've in their hands.
 //
 //////////////////////////////////////////////////////////////////////////
 SPersonPicture* CAreaMovers::DrawPerson(SPersonShown* psShown, int32 iTick)
@@ -364,6 +375,14 @@ SPersonPicture* CAreaMovers::DrawPerson(SPersonShown* psShown, int32 iTick)
 	mcPeople.DrawTouches(psPicture, psShown, (uint32)iTick);
 	return psPicture;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much nearer than their place they're drawn.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaMovers::GetPersonNearer(SPersonShown* psPerson) { return psPerson->bBaby ? COT_DEPTH : 0; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -390,9 +409,9 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 		{
 			continue;
 		}
-		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson) && !sPerson.bInside && (sPerson.uiAboard == CITY_NONE) && (sPerson.iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, sPerson.sPlace)) && (!sPerson.bRaised || IsBelowTop(pArea, sPerson.sPlace)) && IsPersonOn(pArea, sPerson.sPlace))
+		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson) && IsPersonSeen(pArea, &sPerson))
 		{
-			AddPerson(pArea, DrawPerson(&sPerson, pcSimulation->GetTicks()), sPerson.sPlace, sPerson.bBaby ? COT_DEPTH : 0, uiWho);
+			AddPerson(pArea, DrawPerson(&sPerson, pcSimulation->GetTicks()), sPerson.sPlace, GetPersonNearer(&sPerson), uiWho);
 		}
 	}
 	for (ui = 0; ui < pcPeople->GetPeopleShown()->NumLying(); ui++)
@@ -970,90 +989,33 @@ uint16 CAreaMovers::FindVehicleAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All of sBackground, and the size of a picture of someone.
-//
-//////////////////////////////////////////////////////////////////////////
-Ptr<CImage> MakePreviewImage(ARGB32 sBackground)
-{
-	CColourPicture	cEmpty;
-	Ptr<CImage>		pImage;
-
-	cEmpty.Init(PERSON_PICTURE_WIDTH, PERSON_PICTURE_HEIGHT);
-	cEmpty.Fill(sBackground);
-	pImage = cEmpty.MakeImage(LT_Transient);
-	cEmpty.Kill();
-	return pImage;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// sBackground with a soft light on the ground round the feet of whoever's on it: twice as wide as it's deep, as the city's
-// ground is, and less of it the further from them it is.
-//
-//////////////////////////////////////////////////////////////////////////
-static ARGB32 GetPreviewGround(ARGB32 sBackground, int32 x, int32 y)
-{
-	int32	iFar;
-	int32	iLight;
-
-	x -= PERSON_FEET_X;
-	y = (y - PERSON_FEET_Y) * 2;
-	iFar = x * x + y * y;
-	if (iFar >= PREVIEW_LIGHT_RADIUS * PREVIEW_LIGHT_RADIUS)
-	{
-		return sBackground;
-	}
-	iLight = PREVIEW_LIGHT - PREVIEW_LIGHT * iFar / (PREVIEW_LIGHT_RADIUS * PREVIEW_LIGHT_RADIUS);
-	return MixColour(Set32BitColour((uint32)255, (uint32)255, (uint32)255, (uint32)iLight), sBackground);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Someone by themselves on sBackground, lit from above, or only it for nobody, on an image of MakePreviewImage's with its
-// colours in any order.  They're
-// doing what they're doing in the city but are always seen from the front, and where they can't be seen there they stand.
-// Whoever's washing is shown in what they'd wear at home.
+// Someone as they are in the area, by themselves on sBackground and lit from above, or only it for nobody, on an image of
+// MakePreviewImage's.  Where they can't be seen there they stand, and are seen from the front.
 //
 // It's drawn after the area is, as that begins the pictures of people again.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint16 uiWho, ARGB32 sBackground)
+void CAreaMovers::DrawPreview(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, uint16 uiWho, ARGB32 sBackground)
 {
-	CImageAccessor*	pcColour;
 	SPersonPicture*	psPicture;
 	SPersonShown	sPerson;
-	SPersonWear		sWear;
-	ARGB32			sPixel;
-	int32			x;
-	int32			y;
+	bool			bShown;
 
-	psPicture = NULL;
-	if (uiWho != BEHAVIOUR_NONE)
+	if (uiWho == BEHAVIOUR_NONE)
 	{
-		if (!pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson))
-		{
-			sPerson.ePose = (sPerson.eCarried != TH_None) ? PO_StandingForward : PO_Standing;
-		}
-		sWear = *sPerson.psWear;
-		if (sWear.auiStyles[PS_Top] == WT_Bare)
-		{
-			DressPerson(&sWear, uiWho, GetAgeOfWear(pcPeople->GetCreature(uiWho)->uiAge), PDR_Home);
-		}
-		psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, CS_East) : mcPeople.Draw(&sWear, sPerson.ePose, CS_East, sPerson.uiWalked / GetFrameUnits(sPerson.ePose), sPerson.eCarried);
+		mcPreview.Draw(pImage, pArea, NULL, NULL, 0, false, sBackground);
+		return;
 	}
-	pcColour = CreateColourAccessor(pImage);
-	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	bShown = pcSimulation->GetBehaviour()->GetPeopleShown()->GetShown(uiWho, &sPerson);
+	if (!bShown)
 	{
-		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
-		{
-			sPixel = (psPicture != NULL) ? MixColour(psPicture->cColours.Get(x, y), GetPreviewGround(sBackground, x, y)) : sBackground;
-			pcColour->Set(x, y, &sPixel);
-		}
+		sPerson.sPlace.Init(0, 0, 0);
+		sPerson.uiFacing = CS_East;
+		sPerson.uiOn = PR_Max;
+		sPerson.ePose = (sPerson.eCarried != TH_None) ? PO_StandingForward : PO_Standing;
 	}
-	pcColour->Kill();
-	pImage->Changed();
+	psPicture = DrawPerson(&sPerson, pcSimulation->GetTicks());
+	mcPreview.Draw(pImage, pArea, &sPerson, psPicture, MOVER_DEPTH + GetPersonNearer(&sPerson), bShown && IsPersonSeen(pArea, &sPerson), sBackground);
 }
 
 

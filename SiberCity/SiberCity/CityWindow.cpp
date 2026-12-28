@@ -603,7 +603,7 @@ void CCityWindow::ShowMovers(void)
 	mcMovers.Draw(mpShown, mpArea, &mpSimulation);
 	mpShown->Changed();
 	ShowChanged();
-	mpPerson->ShowPicture(&mcMovers, mpSimulation->GetBehaviour(), muiChosen);
+	mpPerson->ShowPicture(&mcMovers, mpArea, &mpSimulation, muiChosen);
 }
 
 

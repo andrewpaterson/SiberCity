@@ -1,0 +1,439 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "SupportLib/ImageAccessorCreator.h"
+#include "CityArea.h"
+#include "PersonPreview.h"
+
+
+#define PREVIEW_LIGHT			40		//How much of the light under someone is white where they stand, of 255.
+#define PREVIEW_LIGHT_RADIUS	30		//Pixels along the ground.
+#define PREVIEW_THROUGH			110		//How much of what someone's seen through is seen over them, of 255.
+#define PREVIEW_SEEN_PARTS		4		//They are if less than one part of this many of them would be seen in front of it.
+#define PREVIEW_SITTING_UP		38		//Pixels from what's under someone who sits to the top of their head,
+#define PREVIEW_LYING_UP		14		//or who lies there.
+#define PREVIEW_ASIDE			20		//Either way of that,
+#define PREVIEW_DOWN			8		//and below it.
+#define ON_NEAR					WALK_UNITS	//As far outside a thing as somebody on it can be.
+#define ON_LEVELS_UP			8		//Fine cells over the foot of it: the upper of two bunks is this high.
+#define ON_NONE					((size)-1)
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPreview::Init(CCityGrid* pcGrid, CPictureStore* pcStore)
+{
+	mpcGrid = pcGrid;
+	mpcStore = pcStore;
+	muiOn = ON_NONE;
+	mcOnDepths.Init();
+	msOnFrom.Init(0, 0);
+	msOnTo.Init(0, 0);
+	mpsPerson = NULL;
+	msPerson.Init(0, 0);
+	miPerson = 0;
+	mbOn = false;
+	mbThrough = false;
+	msOn.Init(0, 0);
+	miOn = 0;
+	msCorner.Init(0, 0);
+	msFoot.Init(0, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPreview::Kill(void)
+{
+	mcOnDepths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a place, someone's feet or a vehicle's middle, is on the screen from the city's northern corner.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 GetWalkScreenPlace(SInt32Vec3 sPlace)
+{
+	SInt32Vec2	sScreen;
+
+	//More than it can be is added before dividing, so that it's always rounded the same way.
+	sScreen.x = ((sPlace.x - sPlace.y) + 0x1000000) * CELL_HALF_WIDTH / (PATTERN_SIZE * WALK_UNITS) - 0x1000000 / (PATTERN_SIZE * WALK_UNITS) * CELL_HALF_WIDTH;
+	sScreen.y = (sPlace.x + sPlace.y) * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS) - sPlace.z * FINE_HEIGHT / WALK_UNITS;
+	return sScreen;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of sBackground.
+//
+//////////////////////////////////////////////////////////////////////////
+Ptr<CImage> MakePreviewImage(ARGB32 sBackground)
+{
+	CColourPicture	cEmpty;
+	Ptr<CImage>		pImage;
+
+	cEmpty.Init(PREVIEW_WIDTH, PREVIEW_HEIGHT);
+	cEmpty.Fill(sBackground);
+	pImage = cEmpty.MakeImage(LT_Transient);
+	cEmpty.Kill();
+	return pImage;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// sBackground with a soft light on the ground round its middle, that's x and y pixels away: twice as wide as it's deep, as the
+// city's ground is, and less of it the further away it is.
+//
+//////////////////////////////////////////////////////////////////////////
+static ARGB32 GetPreviewGround(ARGB32 sBackground, int32 x, int32 y)
+{
+	int32	iFar;
+	int32	iLight;
+
+	iFar = x * x + y * y * 4;
+	if (iFar >= PREVIEW_LIGHT_RADIUS * PREVIEW_LIGHT_RADIUS)
+	{
+		return sBackground;
+	}
+	iLight = PREVIEW_LIGHT - PREVIEW_LIGHT * iFar / (PREVIEW_LIGHT_RADIUS * PREVIEW_LIGHT_RADIUS);
+	return MixColour(Set32BitColour((uint32)255, (uint32)255, (uint32)255, (uint32)iLight), sBackground);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far a place is outside iLong fine cells from iFrom, in WALK_UNITS.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetOutside(int32 iPlace, int32 iFrom, int32 iLong)
+{
+	return Greater(0, Greater(iFrom * WALK_UNITS - iPlace, iPlace - (iFrom + iLong) * WALK_UNITS));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The seat or the bed that someone's on, and the game cell it's in.  A stall's stools are of either half of it.  NULL if it
+// isn't there.
+//
+//////////////////////////////////////////////////////////////////////////
+SCityProp* CPersonPreview::FindOn(SPersonShown* psPerson, SInt32Vec2* psCell)
+{
+	SCityProp*	psProp;
+	SCityProp*	psBest;
+	SInt32Vec3	sCorner;
+	SInt32Vec2	sSize;
+	SInt32Vec2	sCell;
+	size		uiProps;
+	uint16		uiProp;
+	int32		iFar;
+	int32		iBest;
+	int32		iUp;
+	int32		x;
+	int32		y;
+
+	psBest = NULL;
+	iBest = ON_NEAR + 1;
+	sCell.Init(psPerson->sPlace.x / (PATTERN_SIZE * WALK_UNITS), psPerson->sPlace.y / (PATTERN_SIZE * WALK_UNITS));
+	for (y = Greater(0, sCell.y - 1); y <= Lesser(mpcGrid->GetDepth() - 1, sCell.y + 1); y++)
+	{
+		for (x = Greater(0, sCell.x - 1); x <= Lesser(mpcGrid->GetWidth() - 1, sCell.x + 1); x++)
+		{
+			for (uiProps = mpcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				uiProp = GetPlainProp(psProp->uiProp);
+				if (((psProp->uiState & PROP_GONE) != 0) || ((uiProp != psPerson->uiOn) && (!IsStall(psPerson->uiOn) || (uiProp != psPerson->uiOn + 1))))
+				{
+					continue;
+				}
+				sCorner = mpcGrid->GetPropPlace(x, y, psProp);
+				sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[psProp->uiPlace >> PROP_TURN_SHIFT];
+				iFar = Greater(GetOutside(psPerson->sPlace.x, sCorner.x, sSize.x), GetOutside(psPerson->sPlace.y, sCorner.y, sSize.y));
+				iUp = psPerson->sPlace.z - sCorner.z * WALK_UNITS;
+				if ((iFar < iBest) && (iUp >= -WALK_UNITS) && (iUp <= ON_LEVELS_UP * WALK_UNITS))
+				{
+					iBest = iFar;
+					psBest = psProp;
+					psCell->Init(x, y);
+				}
+			}
+		}
+	}
+	return psBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near each pixel of what someone's on is, and how much of its picture it takes, till somebody's on something else.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPreview::KeepOn(size uiPicture)
+{
+	int32	x;
+	int32	y;
+
+	if (uiPicture == muiOn)
+	{
+		return;
+	}
+	muiOn = uiPicture;
+	mcOnDepths.Kill();
+	mcOnDepths.Init();
+	mpcStore->DrawDepths(&mcOnDepths, uiPicture);
+	msOnFrom.Init(mcOnDepths.GetWidth(), mcOnDepths.GetHeight());
+	msOnTo.Init(0, 0);
+	for (y = 0; y < mcOnDepths.GetHeight(); y++)
+	{
+		for (x = 0; x < mcOnDepths.GetWidth(); x++)
+		{
+			if (mcOnDepths.Get(x, y) != 0)
+			{
+				msOnFrom.Init(Lesser(msOnFrom.x, x), Lesser(msOnFrom.y, y));
+				msOnTo.Init(Greater(msOnTo.x, x + 1), Greater(msOnTo.y, y + 1));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPreview::SetOn(SPersonShown* psPerson)
+{
+	SCityProp*	psProp;
+	SInt32Vec3	sCorner;
+	SInt32Vec2	sSize;
+	SInt32Vec2	sCell;
+	size		uiPicture;
+
+	psProp = (psPerson->uiOn != PR_Max) ? FindOn(psPerson, &sCell) : NULL;
+	mbOn = psProp != NULL;
+	mbThrough = psPerson->bInside;
+	if (!mbOn)
+	{
+		return;
+	}
+	mpcStore->FindProp(sCell.x, sCell.y, psProp, &uiPicture, &msOn);
+	KeepOn(uiPicture);
+	sCorner = mpcGrid->GetPropPlace(sCell.x, sCell.y, psProp);
+	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[psProp->uiPlace >> PROP_TURN_SHIFT];
+	miOn = (sCorner.x + sCorner.y) * DEPTH_UNITS;
+	mbThrough = mbThrough || IsHidden();
+	msFoot = GetFineScreenPlace(SInt32Vec3(sCorner.x + sSize.x / 2, sCorner.y + sSize.y / 2, sCorner.z));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether what they're on is in front of nearly all of them, as a noodle bar's back is.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPersonPreview::IsHidden(void)
+{
+	SInt32Vec2	sAt;
+	int32		iDrawn;
+	int32		iSeen;
+	int32		x;
+	int32		y;
+
+	iDrawn = 0;
+	iSeen = 0;
+	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			if (mpsPerson->cColours.Get(x, y) != COLOUR_CLEAR)
+			{
+				sAt.Init(msPerson.x + x - msOn.x, msPerson.y + y - msOn.y);
+				iDrawn++;
+				iSeen += (GetOnDepth(sAt) <= GetPersonDepth(x, y)) ? 1 : 0;
+			}
+		}
+	}
+	return iSeen * PREVIEW_SEEN_PARTS < iDrawn;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How near a pixel of what they're on is, as the area's depths are, or -1 where there's none of it.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CPersonPreview::GetOnDepth(SInt32Vec2 sAt)
+{
+	if (!mbOn || (sAt.x < 0) || (sAt.y < 0) || (sAt.x >= mcOnDepths.GetWidth()) || (sAt.y >= mcOnDepths.GetHeight()) || (mcOnDepths.Get(sAt.x, sAt.y) == 0))
+	{
+		return -1;
+	}
+	return miOn + mcOnDepths.Get(sAt.x, sAt.y) - 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same of a pixel of their own picture.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CPersonPreview::GetPersonDepth(int32 x, int32 y) { return miPerson + mpsPerson->cDepths.Get(x, y) - MOVER_DEPTH_MIDDLE; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's on nothing always has their feet at the same place.  What somebody's on is in the middle with them, and if there
+// isn't room for all of it, what's left out is as far from them as it can be.
+//
+// They're taken to be as large as anybody is, and not as they are now, so that nothing moves when only an arm does.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPreview::SetCorner(SPersonShown* psPerson, SInt32Vec2 sFeet)
+{
+	int32	iUp;
+	int32	iTop;
+	int32	iBottom;
+
+	if (!mbOn)
+	{
+		msFoot = sFeet;
+		msCorner.Init(sFeet.x - PREVIEW_FEET_X, sFeet.y - PREVIEW_FEET_Y);
+		return;
+	}
+	iUp = (psPerson->ePose == PO_Lying) ? PREVIEW_LYING_UP : PREVIEW_SITTING_UP;
+	iTop = Lesser(msOn.y + msOnFrom.y, sFeet.y - iUp);
+	iBottom = Greater(msOn.y + msOnTo.y, sFeet.y + PREVIEW_DOWN);
+	msCorner.x = msOn.x + (msOnFrom.x + msOnTo.x - PREVIEW_WIDTH) / 2;
+	msCorner.x = Greater(sFeet.x + PREVIEW_ASIDE - PREVIEW_WIDTH, Lesser(sFeet.x - PREVIEW_ASIDE, msCorner.x));
+	msCorner.y = (iTop + iBottom - PREVIEW_HEIGHT) / 2;
+	msCorner.y = Greater(sFeet.y + PREVIEW_DOWN - PREVIEW_HEIGHT, Lesser(sFeet.y - iUp, msCorner.y));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone and what they're on at a point of the screen, whichever's nearer in front, as CAreaMovers draws them.  If they're
+// bLit it's in the light that falls on them in the area, where they're seen in it.
+//
+//////////////////////////////////////////////////////////////////////////
+ARGB32 CPersonPreview::GetPixel(Ptr<CCityArea> pArea, SInt32Vec2 sPoint, bool bLit, ARGB32 sGround)
+{
+	SInt32Vec2	sNorth;
+	SInt32Vec2	sAt;
+	ARGB32		sOn;
+	ARGB32		sPerson;
+	ARGB32		sPixel;
+	int32		iOn;
+	int32		iPerson;
+	int32		iNearest;
+
+	sOn = COLOUR_CLEAR;
+	sAt.Init(sPoint.x - msOn.x, sPoint.y - msOn.y);
+	iOn = GetOnDepth(sAt);
+	if (iOn >= 0)
+	{
+		sOn = mpcStore->GetColours(muiOn)->Get(sAt.x, sAt.y);
+	}
+	sPerson = COLOUR_CLEAR;
+	iPerson = -1;
+	sAt.Init(sPoint.x - msPerson.x, sPoint.y - msPerson.y);
+	if ((sAt.x >= 0) && (sAt.y >= 0) && (sAt.x < PERSON_PICTURE_WIDTH) && (sAt.y < PERSON_PICTURE_HEIGHT))
+	{
+		sPerson = mpsPerson->cColours.Get(sAt.x, sAt.y);
+		iPerson = GetPersonDepth(sAt.x, sAt.y);
+	}
+
+	sPixel = MixColour(sOn, sGround);
+	iNearest = iOn;
+	if ((sPerson != COLOUR_CLEAR) && (mbThrough || (iOn <= iPerson)))
+	{
+		sPixel = MixColour(sPerson, sPixel);
+		iNearest = iPerson;
+		if (mbThrough && (sOn != COLOUR_CLEAR))
+		{
+			sPixel = MixColour(Set32BitColour((uint32)Get8BitRedColour(sOn), (uint32)Get8BitGreenColour(sOn), (uint32)Get8BitBlueColour(sOn), (uint32)PREVIEW_THROUGH), sPixel);
+		}
+	}
+	if (bLit && (iNearest >= 0))
+	{
+		sNorth = pArea->GetPlace(0, 0, 0);
+		sAt.Init(sNorth.x + sPoint.x, sNorth.y + sPoint.y);
+		if ((sAt.x >= 0) && (sAt.y >= 0) && (sAt.x < pArea->GetWidth()) && (sAt.y < pArea->GetHeight()) && (pArea->GetDepths()->Get(sAt.x, sAt.y) <= iNearest))
+		{
+			pArea->GetGlow()->Light(sAt.x, sAt.y, &sPixel);
+		}
+	}
+	return sPixel;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone and what they're on, or only sBackground if psPicture's NULL, on an image of MakePreviewImage's with its colours in any
+// order.  psPicture's what CAreaMovers draws of them in the area, iNearer than where they are, and bLit is whether it does.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPreview::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, SPersonShown* psPerson, SPersonPicture* psPicture, int32 iNearer, bool bLit, ARGB32 sBackground)
+{
+	CImageAccessor*	pcColour;
+	SInt32Vec2		sFeet;
+	SInt32Vec2		sPoint;
+	ARGB32			sPixel;
+	int32			x;
+	int32			y;
+
+	mpsPerson = psPicture;
+	if (mpsPerson != NULL)
+	{
+		sFeet = GetWalkScreenPlace(psPerson->sPlace);
+		msPerson.Init(sFeet.x - PERSON_FEET_X, sFeet.y - PERSON_FEET_Y);
+		miPerson = psPerson->sPlace.x + psPerson->sPlace.y + iNearer;
+		SetOn(psPerson);
+		SetCorner(psPerson, sFeet);
+	}
+	pcColour = CreateColourAccessor(pImage);
+	for (y = 0; y < PREVIEW_HEIGHT; y++)
+	{
+		for (x = 0; x < PREVIEW_WIDTH; x++)
+		{
+			sPixel = sBackground;
+			if (mpsPerson != NULL)
+			{
+				sPoint.Init(msCorner.x + x, msCorner.y + y);
+				sPixel = GetPixel(pArea, sPoint, bLit, GetPreviewGround(sBackground, sPoint.x - msFoot.x, sPoint.y - msFoot.y));
+			}
+			pcColour->Set(x, y, &sPixel);
+		}
+	}
+	pcColour->Kill();
+	pImage->Changed();
+}
+
