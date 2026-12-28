@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{099ea600-1450-513b-bc60-69b9912183d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Tree">
+      <UniqueIdentifier>{bfa88b10-a747-53d1-b3aa-fcc30c2b73b2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Window">
+      <UniqueIdentifier>{50fc2af4-9b1a-55f9-a19e-0a24397c6a7f}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="GrownTree.cpp">
+      <Filter>Source\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="StagedTree.cpp">
+      <Filter>Source\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeBarks.cpp">
+      <Filter>Source\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeBuilder.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeBuilder_Linux.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeBuilder_Windows.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeDrawer.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeKinds.cpp">
+      <Filter>Source\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreePanel.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="TreePicture.cpp">
+      <Filter>Source\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeSettings.cpp">
+      <Filter>Source\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeTracer.cpp">
+      <Filter>Source\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeWindow.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeWindowTick.cpp">
+      <Filter>Source\Window</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="GrownTree.h">
+      <Filter>Source\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="StagedTree.h">
+      <Filter>Source\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeBarks.h">
+      <Filter>Source\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeDrawer.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeKinds.h">
+      <Filter>Source\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreePanel.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="TreePicture.h">
+      <Filter>Source\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeSettings.h">
+      <Filter>Source\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeTracer.h">
+      <Filter>Source\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeWindow.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeWindowTick.h">
+      <Filter>Source\Window</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\README.md" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,253 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TreeBuilder
+
+Codaphela TreeBuilder is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TreeBuilder is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <math.h>
+#include "BaseLib/Logger.h"
+#include "StandardLib/ClassDefines.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/MeshEditor.h"
+#include "ProceduralLib/Leaf.h"
+#include "SiberCityLib/CityLayout.h"
+#include "GrownTree.h"
+
+
+#define TREE_LEAST_SIZE	0.01f	//One that's no size at all would have no fit.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CGrownTree::Init(const STreeKind* psKind, const STreeSettings* psSettings, bool bCoarse, int32* piStop)
+{
+	PreInit();
+	mpsKind = psKind;
+	msSettings = *psSettings;
+	mbCoarse = bCoarse;
+	maiParts.Init();
+	Grow(piStop);
+	mbWhole = !mpTree->IsStopped();
+	Measure();
+	if (mbWhole)
+	{
+		FindParts();
+	}
+	PostInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CGrownTree::Class(void)
+{
+	Transient();
+	U_Pointer(mpsKind);
+	M_Pointer(mpTree);
+	M_Pointer(mpMesh);
+	U_Unknown(CArrayLargeInt, maiParts);
+	U_Data(STreeSettings, msSettings);
+	U_Bool(mbCoarse);
+	U_Bool(mbWhole);
+	U_Float32(mfHigh);
+	U_Float32(mfWide);
+}
+
+
+void CGrownTree::Free(void) { maiParts.Kill(); }
+const STreeKind* CGrownTree::GetKind(void) const { return mpsKind; }
+Ptr<CMeshTree> CGrownTree::GetTree(void) { return mpTree; }
+Ptr<CMesh> CGrownTree::GetMesh(void) { return mpMesh; }
+int32 CGrownTree::GetSeed(void) const { return (int32)msSettings.afValues[MTS_Seed]; }
+bool CGrownTree::IsCoarse(void) const { return mbCoarse; }
+bool CGrownTree::IsWhole(void) const { return mbWhole; }
+bool CGrownTree::IsGrownFrom(const STreeKind* psKind, const STreeSettings* psSettings) const { return (psKind == mpsKind) && psSettings->Equals(&msSettings); }
+int32 CGrownTree::GetPart(int32 iFace) { return maiParts.GetValue(iFace); }
+float32 CGrownTree::GetFit(void) const { return fminf(mpsKind->fHigh / mfHigh, mpsKind->fWide / mfWide); }
+float32 CGrownTree::GetHigh(void) const { return mfHigh; }
+float32 CGrownTree::GetWide(void) const { return mfWide; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CGrownTree::GetSheet(int32 iFace)
+{
+	int32	iSlot;
+
+	iSlot = mpMesh->mcMaterials.mcFaces.GetValue(iFace);
+	return (iSlot < PSL_NumSlots) ? (int32)MGH_NumSheets : iSlot - PSL_NumSlots;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CGrownTree::Grow(int32* piStop)
+{
+	Ptr<CMeshEditor>	pEditor;
+
+	mpTree = OTMalloc<CMeshTree>();
+	msSettings.GiveTo(&mpTree);
+	mpTree->SetCoarse(mbCoarse);
+	mpTree->SetStop(piStop);
+
+	pEditor = OTMalloc<CMeshEditor>(OTMalloc<CMesh>());
+	pEditor->mcModifiers.InsertModifier(0, mpTree);
+	mpMesh = pEditor->GetOutput();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CGrownTree::Measure(void)
+{
+	SFloat32Vec3*	psPosition;
+	int				i;
+
+	mfHigh = TREE_LEAST_SIZE;
+	mfWide = TREE_LEAST_SIZE;
+	for (i = 0; i < mpMesh->NumCorners(); i++)
+	{
+		psPosition = mpMesh->GetPosition(i);
+		mfHigh = fmaxf(mfHigh, psPosition->y);
+		mfWide = fmaxf(mfWide, hypotf(psPosition->x, psPosition->z));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How thick a stem is that CMeshTree makes solid and not a tube, or 0 if none is.  It's a share of the thickest trunk, when there's more than one
+// tree.
+//
+//////////////////////////////////////////////////////////////////////////
+float32 CGrownTree::GetLeastSolid(void)
+{
+	CGrowth*	pcGrowth;
+	float32		fThickest;
+	lsize		u;
+	int32		i;
+
+	for (i = 0; (i < mpMesh->NumFaces()) && (GetSheet(i) != MGH_NumSheets); i++)
+	{
+	}
+	if (i == mpMesh->NumFaces())
+	{
+		return 0.0f;
+	}
+	pcGrowth = mpTree->GetGrowth();
+	fThickest = 0.0f;
+	for (u = 0; (u < pcGrowth->NumPoints()) && (pcGrowth->GetPoint(u)->iParent == -1); u++)
+	{
+		fThickest = fmaxf(fThickest, pcGrowth->GetPoint(u)->fRadius);
+	}
+	return (float32)mpTree->GetParameterValue(MTS_Solid) * fThickest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The stems that have a tube, in the order CMeshWood adds them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGrownTree::FindTubes(CArrayInt* paiStems)
+{
+	CStems*	pcStems;
+	SStem*	psStem;
+	float32	fLeast;
+	int32	iSolid;
+	lsize	u;
+
+	pcStems = mpTree->GetStems();
+	fLeast = GetLeastSolid();
+	for (u = 0; u < pcStems->NumStems(); u++)
+	{
+		psStem = pcStems->GetStem(u);
+		iSolid = (fLeast > 0.0f) ? pcStems->NumThicker(psStem, fLeast) : 0;
+		if (psStem->iNum - ((iSolid < 2) ? 0 : iSolid - 1) >= 2)
+		{
+			paiStems->Add((int)u);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every leaf has as many faces as any other, one after another, and so has every petal.  A tube shares no corner with the one before, so one
+// starts at each face whose corners are all new.
+//
+//////////////////////////////////////////////////////////////////////////
+void CGrownTree::FindParts(void)
+{
+	CArrayInt	aiStems;
+	CLeaf		acLeaves[2];
+	SLeaf		sLeaf;
+	SFlower		sFlower;
+	int*		piCorners;
+	int32		aiFaces[MGH_NumSheets];
+	int32		iSheet;
+	int32		iTubes;
+	int			iLast;
+	int			i;
+
+	GetMeshLeafSettings(&sLeaf, &mpTree, MTS_LeafWidth);
+	GetMeshFlowerSettings(&sFlower, &mpTree, MTS_FlowerSize);
+	acLeaves[0].Init(&sLeaf, 1, 0);
+	acLeaves[1].Init(&sFlower.sPetal, 1, 0);
+	aiStems.Init();
+	FindTubes(&aiStems);
+	memset(aiFaces, 0, sizeof(aiFaces));
+	iTubes = 0;
+	iLast = -1;
+	for (i = 0; i < mpMesh->NumFaces(); i++)
+	{
+		iSheet = GetSheet(i);
+		if (iSheet == MGH_Twigs)
+		{
+			piCorners = mpMesh->GetFaceCorners(i);
+			iTubes += ((piCorners[0] > iLast) && (piCorners[1] > iLast) && (piCorners[2] > iLast)) ? 1 : 0;
+			iLast = Greater(iLast, Greater(piCorners[0], Greater(piCorners[1], piCorners[2])));
+			maiParts.Add((iTubes <= (int32)aiStems.NumElements()) ? aiStems.GetValue(iTubes - 1) : TREE_NO_PART);
+		}
+		else if ((iSheet == MGH_Leaves) || (iSheet == MGH_Petals))
+		{
+			maiParts.Add(aiFaces[iSheet] / (int32)acLeaves[(iSheet == MGH_Leaves) ? 0 : 1].NumFaces());
+			aiFaces[iSheet]++;
+		}
+		else
+		{
+			maiParts.Add(TREE_NO_PART);
+		}
+	}
+	if (iTubes != (int32)aiStems.NumElements())
+	{
+		gcLogger.Error2(__METHOD__, " A ", mpsKind->szName, " has ", IntToString(iTubes), " twigs and should have ", IntToString((int32)aiStems.NumElements()), ".", NULL);
+	}
+	aiStems.Kill();
+	acLeaves[1].Kill();
+	acLeaves[0].Kill();
+}

@@ -1,0 +1,379 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TreeBuilder
+
+Codaphela TreeBuilder is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TreeBuilder is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdio.h>
+#include <string.h>
+#include "BaseLib/FileUtil.h"
+#include "BaseLib/GlobalDataTypesIO.h"
+#include "BaseLib/GlobalMemory.h"
+#include "BaseLib/LeakDetector.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "BaseLib/TypeConverter.h"
+#include "BaseLib/TypeNames.h"
+#include "StandardLib/Objects.h"
+#include "SupportLib/ImageChannel.h"
+#include "SiberCityLib/ProgramOptions.h"
+#include "TreePicture.h"
+#include "TreeWindow.h"
+
+
+//Draws the city's trees, as references to paint and model them from.
+//
+//With nothing on its command line it's a window to play with a tree in (CTreeWindow).
+//
+//With anything on it there's no window.  It draws a picture of a tree, on a clear ground, and ends.  --kind says which tree, and any of its settings
+//may be told too, by its name (AppendSettingOption).
+//
+//--kind, --stage and --turn may each be all: a picture for every one of the city's kinds, or for every stage, or one picture of all the turns.
+#define TREE_BUILDER_FOLDER	"Pictures" _FS_ "Trees"
+#define TREE_BUILDER_SCALE	4
+#define TREE_BUILDER_RAYS	48
+#define TREE_BUILDER_ALL	"all"
+#define TREE_BUILDER_NONE	-1
+
+
+enum ETreeBuilderOption
+{
+	TBO_Kind,
+	TBO_Stage,
+	TBO_Turn,
+	TBO_Scale,
+	TBO_Rays,
+	TBO_To,
+	TBO_Max,
+};
+
+
+static const SProgramOption	gasOptions[TBO_Max] =
+{
+	{"--kind", "plane|poplar|willow|pine|birch|oak|ginkgo|cherry|fir|bush|all"},
+	{"--stage", "lush|well|thin|dying|dead|all"},
+	{"--turn", "<1 to 4>|all"},
+	{"--scale", "<1 to 16>"},
+	{"--rays", "<1 to 4096>"},
+	{"--to", "<folder>|<file>.png"},
+};
+
+
+struct STreeBuilderOptions
+{
+	const char*		szTo;
+	int32			iKind;		//TREE_BUILDER_NONE for all of them, as the stage is.
+	int32			iStage;
+	int32			iTurn;
+	STreeDrawing	sDrawing;
+	bool			bKind;		//It was told a kind.
+	bool			abSettings[MESH_GENERATOR_SETTINGS];	//The settings that aren't to be the kind's own,
+	float64			afSettings[MESH_GENERATOR_SETTINGS];	//and what they are.
+};
+
+
+static bool IsAll(const char* szValue) { return StringCompare(szValue, TREE_BUILDER_ALL) == 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// False if what comes after it isn't what it wants.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ReadOption(STreeBuilderOptions* psOptions, int32 iOption, const char* szValue)
+{
+	switch (iOption)
+	{
+	case TBO_Kind:
+		psOptions->bKind = true;
+		psOptions->iKind = FindTreeKind(szValue);
+		return (psOptions->iKind != TREE_BUILDER_NONE) || IsAll(szValue);
+
+	case TBO_Stage:
+		psOptions->iStage = FindTreeStage(szValue);
+		return (psOptions->iStage != TREE_BUILDER_NONE) || IsAll(szValue);
+
+	case TBO_Turn:
+		if (IsAll(szValue))
+		{
+			psOptions->iTurn = TREE_ALL_TURNS;
+			return true;
+		}
+		if (!ReadOptionNumber(szValue, 1, TREE_TURNS, &psOptions->iTurn))
+		{
+			return false;
+		}
+		psOptions->iTurn--;
+		return true;
+
+	case TBO_Scale:
+		return ReadOptionNumber(szValue, 1, TREE_MOST_SCALE, &psOptions->sDrawing.iScale);
+
+	case TBO_Rays:
+		return ReadOptionNumber(szValue, 1, TREE_MOST_RAYS, &psOptions->sDrawing.iRays);
+
+	case TBO_To:
+		psOptions->szTo = szValue;
+		return szValue[0] != 0;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsPictureName(const char* szTo)
+{
+	size	uiLength;
+
+	uiLength = strlen(szTo);
+	return (uiLength > 4) && (StringCompare(&szTo[uiLength - 4], ".png") == 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void PrintHelp(CMeshTree* pcTree)
+{
+	const SMeshModifierParameter*	psParameter;
+	CChars							szName;
+	int32							i;
+
+	PrintUsage("TreeBuilder", gasOptions, TBO_Max);
+	printf("\nand any of the tree's settings, to have in place of its kind's own:\n");
+	for (i = 0; i < pcTree->NumParameters(); i++)
+	{
+		psParameter = pcTree->GetParameter(i);
+		szName.Init();
+		AppendSettingOption(&szName, psParameter->szName);
+		printf("  %-16s <%g to %.8g>%s%s\n", szName.Text(), psParameter->fMinimum, psParameter->fMaximum, (psParameter->eKind == MMPK_Whole) ? ", whole" : "", (psParameter->eUnits == MMPU_Degrees) ? ", in degrees" : "");
+		szName.Kill();
+	}
+	printf("\nWith nothing at all it opens a window to play with a tree in.\n");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A setting's option isn't in the table: pcTree's own table has it.  False, having said what's wrong, if they won't do.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ReadOptions(int argc, char* argv[], CMeshTree* pcTree, STreeBuilderOptions* psOptions)
+{
+	const char*	szOption;
+	const char*	szValue;
+	int32		iOption;
+	int32		iSetting;
+	bool		bResult;
+	int			i;
+
+	i = 1;
+	while (i < argc)
+	{
+		szOption = argv[i];
+		iSetting = FindSettingOption(pcTree, szOption);
+		if (iSetting != -1)
+		{
+			psOptions->abSettings[iSetting] = true;
+			bResult = (i + 1 < argc) && ReadSettingOption(pcTree, iSetting, argv[i + 1], &psOptions->afSettings[iSetting]);
+			i += 2;
+		}
+		else
+		{
+			iOption = ReadProgramOption(gasOptions, TBO_Max, argc, argv, &i, &szValue);
+			bResult = ReadOption(psOptions, iOption, szValue);
+		}
+		if (!bResult)
+		{
+			PrintHelp(pcTree);
+			printf("\n%s isn't an option, or it doesn't have a value that it can be.\n", szOption);
+			return false;
+		}
+	}
+	if (!psOptions->bKind)
+	{
+		PrintHelp(pcTree);
+		printf("\nThere's no --kind to say which tree to draw.\n");
+		return false;
+	}
+	if (IsPictureName(psOptions->szTo) && ((psOptions->iKind == TREE_BUILDER_NONE) || (psOptions->iStage == TREE_BUILDER_NONE)))
+	{
+		printf("There's more than one picture, so --to has to be a folder.\n");
+		return false;
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool BuildPicture(Ptr<CGrownTree> pGrown, CTreeTracer* pcTracer, STreePicture* psPicture, const char* szTo)
+{
+	Ptr<CStagedTree>	pStaged;
+	CColourPicture		cPicture;
+	CChars				szFileName;
+	bool				bResult;
+
+	pStaged = OTMalloc<CStagedTree>(pGrown, GetTreeStage(psPicture->iStage));
+	cPicture.Init();
+	pcTracer->Begin(&pStaged, pGrown->GetFit(), psPicture->iTurn, psPicture->sDrawing.iScale);
+	pcTracer->AddRays(&cPicture, psPicture->sDrawing.iRays, NULL);
+	szFileName.Init(szTo);
+	if (!IsPictureName(szTo))
+	{
+		szFileName.Append(_FS_);
+		AppendPictureName(&szFileName, psPicture);
+	}
+	bResult = cPicture.Save(szFileName.Text());
+	printf(bResult ? "%s\n" : "%s: can't be written\n", szFileName.Text());
+	fflush(stdout);
+	szFileName.Kill();
+	cPicture.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool BuildKind(int32 iKind, CTreeTracer* pcTracer, STreeBuilderOptions* psOptions)
+{
+	const STreeKind*	psKind;
+	Ptr<CGrownTree>		pGrown;
+	STreePicture		sPicture;
+	bool				bResult;
+	int32				i;
+
+	psKind = GetTreeKind(iKind);
+	sPicture.iKind = iKind;
+	sPicture.iTurn = psOptions->iTurn;
+	sPicture.sDrawing = psOptions->sDrawing;
+	sPicture.sSettings.Init(psKind);
+	for (i = 0; i < MESH_GENERATOR_SETTINGS; i++)
+	{
+		sPicture.sSettings.afValues[i] = psOptions->abSettings[i] ? psOptions->afSettings[i] : sPicture.sSettings.afValues[i];
+	}
+
+	pGrown = OTMalloc<CGrownTree>(psKind, &sPicture.sSettings);
+	printf("%s: %d faces, %.1f fine cells high of %.1f and %.1f wide of %.1f\n", psKind->szName, pGrown->GetMesh()->NumFaces(), pGrown->GetHigh() * pGrown->GetFit(), psKind->fHigh,
+		pGrown->GetWide() * pGrown->GetFit(), psKind->fWide);
+	bResult = true;
+	for (i = 0; bResult && (i < NumTreeStages()); i++)
+	{
+		if ((psOptions->iStage == TREE_BUILDER_NONE) || (psOptions->iStage == i))
+		{
+			sPicture.iStage = i;
+			bResult = BuildPicture(pGrown, pcTracer, &sPicture, psOptions->szTo);
+		}
+	}
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool BuildTrees(STreeBuilderOptions* psOptions)
+{
+	CTreeTracer	cTracer;
+	CFileUtil	cFileUtil;
+	bool		bResult;
+	int32		i;
+
+	cFileUtil.TouchDir(psOptions->szTo, IsPictureName(psOptions->szTo));
+	cTracer.Init();
+	if (psOptions->iKind != TREE_BUILDER_NONE)
+	{
+		bResult = BuildKind(psOptions->iKind, &cTracer, psOptions);
+	}
+	else
+	{
+		bResult = true;
+		for (i = 0; bResult && (i < NumCityTreeKinds()); i++)
+		{
+			bResult = BuildKind(i, &cTracer, psOptions);
+		}
+	}
+	cTracer.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool RunTreeBuilder(int argc, char* argv[])
+{
+	STreeBuilderOptions	sOptions;
+	Ptr<CMeshTree>		pTree;
+
+	memset(&sOptions, 0, sizeof(sOptions));
+	sOptions.szTo = TREE_BUILDER_FOLDER;
+	sOptions.sDrawing.iScale = TREE_BUILDER_SCALE;
+	sOptions.sDrawing.iRays = TREE_BUILDER_RAYS;
+	if (argc <= 1)
+	{
+		return OpenTreeWindow(&sOptions.sDrawing);
+	}
+
+	pTree = OTMalloc<CMeshTree>();
+	if (!ReadOptions(argc, argv, &pTree, &sOptions))
+	{
+		return false;
+	}
+	return BuildTrees(&sOptions);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int __cdecl main(int argc, char* argv[])
+{
+	bool	bResult;
+
+	gcLogger.Init((const char*)NULL);
+	TypesInit();
+	TypeConverterInit();
+	MemoryInit();
+	DataIOInit();
+	ObjectsInit();
+	ImageChannelDescriptorInit();
+
+	bResult = RunTreeBuilder(argc, argv);
+
+	ImageChannelDescriptorKill();
+	ObjectsFlush();
+	ObjectsKill(false);
+	DataIOKill();
+	MemoryKill();
+	TypeConverterKill();
+	TypesKill();
+	LeakDetection();
+	gcLogger.Kill();
+	return bResult ? 0 : 1;
+}
