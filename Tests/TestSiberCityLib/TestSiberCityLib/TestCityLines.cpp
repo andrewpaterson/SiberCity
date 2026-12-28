@@ -650,7 +650,7 @@ void TestMergeEnds(CCityMaker* pcMaker)
 	uint16				uiKind;
 
 	pcGrid = &pcMaker->mcGrid;
-	cStore.Init(pcGrid, &pcMaker->mcPictures, ".." _FS_ ".." _FS_ "Pictures");
+	cStore.Init(pcGrid, &pcMaker->mcPictures, ".." _FS_ ".." _FS_ ".." _FS_ "Pictures");
 	for (ui = 0; pcMaker->mcLayout.GetLines()->Get(ui)->eKind != LK_Motorway; ui++)
 	{
 	}
