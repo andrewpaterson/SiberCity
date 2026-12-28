@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __AREA_MOVERS_H__
 #define __AREA_MOVERS_H__
 #include "CityArea.h"
+#include "MoverOrder.h"
 #include "PeoplePictures.h"
 #include "PlumePictures.h"
 #include "TurningPictures.h"
@@ -37,6 +38,8 @@ struct SAreaMover
 	CDepthPicture*	pcDepths;	//Someone's or a vehicle's.  NULL for what's all as near as the place that it's drawn at.
 	SInt32Vec2		sCorner;	//Where the picture's upper left is on the area.
 	int32			iDepth;		//As CAreaDepths'.
+	SMoverBox		sBox;		//The room it takes, which says what else that moves is behind it.
+	bool			bLong;		//It's longer than it's wide, and its iDepth isn't enough to say.
 	uint16			uiWho;		//BEHAVIOUR_NONE for whatever's no person,
 	uint16			uiVehicle;	//and for whatever isn't somebody's vehicle, which this is the COwnedVehicles' number of.
 };
@@ -65,7 +68,9 @@ protected:
 	CPictureStore*					mpcStore;
 	CCityGrid*						mpcGrid;
 	bool							mbPlumes;
-	CArrayTemplate<SAreaMover>		masSeen;		//The farthest first.
+	CArrayTemplate<SAreaMover>		masFound;		//By iDepth.
+	CArrayTemplate<SAreaMover>		masSeen;		//The same, as they're drawn: each after whatever it's in front of.
+	CArrayTemplate<uint8>			mauiPut;		//Which of those found are in it already, or about to be.
 	CArrayTemplate<SCoveredPixel>	masCovered;
 	uint16							muiMarked;		//Who's outlined, or BEHAVIOUR_NONE,
 	uint16							muiFollowed;	//and who's outlined in another colour, if it's somebody else.
@@ -80,6 +85,7 @@ public:
 	void	Erase(Ptr<CImage> pImage);
 	void	Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	size	NumSeen(void) const;
+	size	NumWrong(void);
 
 	void	SetMarked(uint16 uiWho);
 	void	SetFollowed(uint16 uiWho);
@@ -90,14 +96,17 @@ public:
 protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer, uint16 uiWho);
-	void	AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint16 uiVehicle = BEHAVIOUR_NONE);
+	void	AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading, uint16 uiVehicle = BEHAVIOUR_NONE);
 	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, CCityDrives* pcDrives, int32 iTick);
 	void	FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles);
 	void	FindOpenDoors(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles, CVehicleDoors* pcDoors);
 	void	FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
+	void	AddOnProp(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sFoot);
 	void	AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover, uint16 uiWho = BEHAVIOUR_NONE);
+	bool	IsBehind(SAreaMover* psMover, SAreaMover* psOther);
+	void	PutInOrder(size uiFound);
 	void	DrawMover(CImageAccessor* pcColour, Ptr<CCityArea> pArea, SAreaMover* psMover);
 	int32	GetDepthAt(SAreaMover* psMover, int32 x, int32 y);
 	bool	IsSeenAt(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sPoint);

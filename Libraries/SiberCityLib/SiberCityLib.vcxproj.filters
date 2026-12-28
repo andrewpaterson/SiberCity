@@ -54,6 +54,9 @@
     <ClCompile Include="AreaMovers.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="MoverOrder.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="BelongingsCard.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -576,6 +579,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="AreaMovers.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="MoverOrder.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="BelongingsCard.h">

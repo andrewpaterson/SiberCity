@@ -87,6 +87,7 @@
     <ClCompile Include="TestCityTrouble.cpp" />
     <ClCompile Include="TestCityShops.cpp" />
     <ClCompile Include="TestCityView.cpp" />
+    <ClCompile Include="TestMoverOrder.cpp" />
     <ClCompile Include="TestCityWork.cpp" />
     <ClCompile Include="TestCityFile.cpp" />
     <ClCompile Include="TestCityGrid.cpp" />

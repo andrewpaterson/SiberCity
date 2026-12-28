@@ -34,6 +34,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
 #define PREVIEW_LIGHT			40			//How much of the light under someone in a preview is white where they stand, of 255.
 #define PREVIEW_LIGHT_RADIUS	30			//Pixels along the ground.
+#define MOVER_HALF		WALK_UNITS			//Half as wide as the room that someone takes, or a plume, or a dish,
+#define MOVER_HIGH		(PATTERN_SIZE * WALK_UNITS)	//and how high.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
 
 
@@ -55,7 +57,9 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 	mpcStore = pcStore;
 	mpcGrid = pcGrid;
 	mbPlumes = true;
+	masFound.Init();
 	masSeen.Init();
+	mauiPut.Init();
 	masCovered.Init();
 	muiMarked = BEHAVIOUR_NONE;
 	muiFollowed = BEHAVIOUR_NONE;
@@ -69,7 +73,9 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 void CAreaMovers::Kill(void)
 {
 	masCovered.Kill();
+	mauiPut.Kill();
 	masSeen.Kill();
+	masFound.Kill();
 	mcTurning.Kill();
 	mcPlumes.Kill();
 	mcVehicles.Kill();
@@ -229,7 +235,7 @@ SInt32Vec2 CAreaMovers::GetCellAt(SInt32Vec3 sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Keeps it, in order from the farthest, if any of it is on the area.
+// Keeps it, by how near its middle is, if any of it is on the area.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover, uint16 uiWho)
@@ -240,10 +246,10 @@ void CAreaMovers::AddMover(Ptr<CCityArea> pArea, SAreaMover* psMover, uint16 uiW
 	if ((psMover->sCorner.x + psMover->pcPicture->GetWidth() > 0) && (psMover->sCorner.x < pArea->GetWidth()) &&
 		(psMover->sCorner.y + psMover->pcPicture->GetHeight() > 0) && (psMover->sCorner.y < pArea->GetHeight()))
 	{
-		for (uiPlace = masSeen.NumElements(); (uiPlace > 0) && (masSeen.Get(uiPlace - 1)->iDepth > psMover->iDepth); uiPlace--)
+		for (uiPlace = masFound.NumElements(); (uiPlace > 0) && (masFound.Get(uiPlace - 1)->iDepth > psMover->iDepth); uiPlace--)
 		{
 		}
-		masSeen.InsertAt(psMover, uiPlace);
+		masFound.InsertAt(psMover, uiPlace);
 	}
 }
 
@@ -263,6 +269,8 @@ void CAreaMovers::AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SIn
 	sMover.pcDepths = &psPicture->cDepths;
 	sMover.sCorner.Init(sFeet.x - PERSON_FEET_X, sFeet.y - PERSON_FEET_Y);
 	sMover.iDepth = sPlace.x + sPlace.y + iNearer;
+	sMover.sBox.Init(sPlace, MOVER_HALF, MOVER_HIGH);
+	sMover.bLong = false;
 	sMover.uiVehicle = BEHAVIOUR_NONE;
 	AddMover(pArea, &sMover, uiWho);
 }
@@ -273,16 +281,20 @@ void CAreaMovers::AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SIn
 // A picture of a vehicle, or of some of a train, whose middle on the road is at a place.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint16 uiVehicle)
+void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading, uint16 uiVehicle)
 {
-	SAreaMover	sMover;
-	SInt32Vec2	sMiddle;
+	const SVehicleKind*	psKind;
+	SAreaMover			sMover;
+	SInt32Vec2			sMiddle;
 
+	psKind = &gasVehicleKinds[uiKind];
 	sMiddle = GetMoverPlace(pArea, sPlace);
 	sMover.pcPicture = &psPicture->cColours;
 	sMover.pcDepths = &psPicture->cDepths;
 	sMover.sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);
 	sMover.iDepth = sPlace.x + sPlace.y;
+	sMover.sBox.Init(sPlace, uiHeading, psKind->iLong, psKind->iWide, psKind->iHigh);
+	sMover.bLong = true;
 	sMover.uiVehicle = uiVehicle;
 	AddMover(pArea, &sMover);
 }
@@ -347,7 +359,7 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, CC
 		if (pcTraffic->IsAbout(psVehicle) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace))
 		{
 			uiColour = HasBeacons(psVehicle->uiKind) ? GetBeaconColour(psVehicle->uiColour, iTick + (int32)ui * 7) : psVehicle->uiColour;
-			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading), psVehicle->sPlace, (psVehicle->uiTrip != CITY_NONE) ? pcDrives->FindDriven((uint16)ui) : (uint16)BEHAVIOUR_NONE);
+			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading, (psVehicle->uiTrip != CITY_NONE) ? pcDrives->FindDriven((uint16)ui) : (uint16)BEHAVIOUR_NONE);
 		}
 	}
 }
@@ -362,6 +374,7 @@ void CAreaMovers::FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles)
 {
 	SOwnedVehicle*	psVehicle;
 	SInt32Vec3		sMiddle;
+	uint8			uiHeading;
 	size			ui;
 
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
@@ -370,7 +383,8 @@ void CAreaMovers::FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles)
 		sMiddle = pcVehicles->GetMiddle(psVehicle);
 		if (!pcVehicles->IsDriven(ui) && IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle))
 		{
-			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, (uint8)(pcVehicles->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE)), sMiddle, (uint16)ui);
+			uiHeading = (uint8)(pcVehicles->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE);
+			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, uiHeading), sMiddle, psVehicle->uiKind, uiHeading, (uint16)ui);
 		}
 	}
 }
@@ -420,7 +434,7 @@ void CAreaMovers::FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway)
 		{
 			if (pcRailway->GetPart(ui, iPart, &sPlace, &uiKind, &uiHeading) && IsNear(pArea, sPlace) && IsBelowTop(pArea, sPlace))
 			{
-				AddVehicle(pArea, mcVehicles.Get(uiKind, 0, uiHeading), sPlace);
+				AddVehicle(pArea, mcVehicles.Get(uiKind, 0, uiHeading), sPlace, uiKind, uiHeading);
 			}
 		}
 	}
@@ -466,7 +480,7 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 		sMover.pcPicture = bFlame ? mcPlumes.GetFlame((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % FLAME_FRAMES) : mcPlumes.GetSteam((uint32)(iTick / PLUME_FRAME_TICKS) + uiOwn % STEAM_FRAMES);
 		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + (bFlame ? 3 : 1));
 		sMover.iDepth = psShown->iDepth + (sTop.x + sTop.y) * DEPTH_UNITS;
-		AddMover(pArea, &sMover);
+		AddOnProp(pArea, &sMover, sPlace);
 	}
 }
 
@@ -506,8 +520,98 @@ void CAreaMovers::FindTurning(Ptr<CCityArea> pArea, int32 iTick)
 		sPlace = GetPlaceOn(psProp, sMiddle);
 		sMover.sCorner.Init(psShown->sPlace.x + sPlace.x - TURNING_MIDDLE_X, psShown->sPlace.y + sPlace.y - TURNING_MIDDLE_Y);
 		sMover.iDepth = psShown->iDepth + (psShape->asSizes[psProp->uiTurn].x + psShape->asSizes[psProp->uiTurn].y) * DEPTH_UNITS;
-		AddMover(pArea, &sMover);
+		AddOnProp(pArea, &sMover, SInt32Vec2(psShown->sPlace.x + sPlace.x, psShown->sPlace.y + sPlace.y));
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's on a prop, whose foot is at a pixel of the area: how near it is says where in the city that is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddOnProp(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sFoot)
+{
+	SInt32Vec2	sNorth;
+	SInt32Vec3	sPlace;
+	int32		iAcross;
+
+	sNorth = pArea->GetPlace(0, 0, 0);
+	iAcross = (sFoot.x - sNorth.x) * PATTERN_SIZE * WALK_UNITS / CELL_HALF_WIDTH;
+	sPlace.x = (psMover->iDepth + iAcross) / 2;
+	sPlace.y = (psMover->iDepth - iAcross) / 2;
+	sPlace.z = (psMover->iDepth * CELL_HALF_HEIGHT / (PATTERN_SIZE * WALK_UNITS) - (sFoot.y - sNorth.y)) * WALK_UNITS / FINE_HEIGHT;
+	psMover->sBox.Init(sPlace, MOVER_HALF, MOVER_HIGH);
+	psMover->bLong = false;
+	AddMover(pArea, psMover);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether some of one's picture is over the other's and the other is in
+// front.  For two that aren't long it's by how near their middles are.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaMovers::IsBehind(SAreaMover* psMover, SAreaMover* psOther)
+{
+	if ((psMover->sCorner.x >= psOther->sCorner.x + psOther->pcPicture->GetWidth()) || (psOther->sCorner.x >= psMover->sCorner.x + psMover->pcPicture->GetWidth()) ||
+		(psMover->sCorner.y >= psOther->sCorner.y + psOther->pcPicture->GetHeight()) || (psOther->sCorner.y >= psMover->sCorner.y + psMover->pcPicture->GetHeight()))
+	{
+		return false;
+	}
+	if (!psMover->bLong && !psOther->bLong)
+	{
+		return psMover->iDepth < psOther->iDepth;
+	}
+	return CompareMoverBoxes(&psMover->sBox, &psOther->sBox) < 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that was found is drawn next, after all that are behind it and
+// haven't been.  If several are each behind the next all the way round,
+// there's no right order, and whichever was come to first is on top.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::PutInOrder(size uiFound)
+{
+	size	ui;
+
+	*mauiPut.Get(uiFound) = 1;
+	for (ui = 0; ui < masFound.NumElements(); ui++)
+	{
+		if ((*mauiPut.Get(ui) == 0) && IsBehind(masFound.Get(ui), masFound.Get(uiFound)))
+		{
+			PutInOrder(ui);
+		}
+	}
+	masSeen.Add(masFound.Get(uiFound));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many times one was drawn before another that's behind it, the last
+// time they were.
+//
+//////////////////////////////////////////////////////////////////////////
+size CAreaMovers::NumWrong(void)
+{
+	size	uiWrong;
+	size	uiFirst;
+	size	ui;
+
+	uiWrong = 0;
+	for (uiFirst = 0; uiFirst < masSeen.NumElements(); uiFirst++)
+	{
+		for (ui = uiFirst + 1; ui < masSeen.NumElements(); ui++)
+		{
+			uiWrong += IsBehind(masSeen.Get(ui), masSeen.Get(uiFirst)) ? 1 : 0;
+		}
+	}
+	return uiWrong;
 }
 
 
@@ -774,6 +878,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	CImageAccessor*	pcColour;
 	size			ui;
 
+	masFound.ReInit();
 	masSeen.ReInit();
 	FindPeople(pArea, pcSimulation);
 	FindVehicles(pArea, pcSimulation->GetTraffic(), pcSimulation->GetBehaviour()->GetDrives(), pcSimulation->GetTicks());
@@ -782,6 +887,16 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	FindTrains(pArea, pcSimulation->GetRailway());
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());
+	mauiPut.ReInit();
+	mauiPut.AddNum(masFound.NumElements());
+	mauiPut.Zero();
+	for (ui = 0; ui < masFound.NumElements(); ui++)
+	{
+		if (*mauiPut.Get(ui) == 0)
+		{
+			PutInOrder(ui);
+		}
+	}
 	pcColour = CreateColourAccessor(pImage);
 	for (ui = 0; ui < masSeen.NumElements(); ui++)
 	{

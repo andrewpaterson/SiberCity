@@ -90,6 +90,9 @@
     <ClCompile Include="TestCityView.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestMoverOrder.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityWork.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>

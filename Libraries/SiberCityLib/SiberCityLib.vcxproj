@@ -87,6 +87,7 @@
     <ClCompile Include="HomeThings.cpp" />
     <ClCompile Include="LotWays.cpp" />
     <ClCompile Include="OwnedVehicles.cpp" />
+    <ClCompile Include="MoverOrder.cpp" />
     <ClCompile Include="PersonCard.cpp" />
     <ClCompile Include="Valuables.cpp" />
     <ClCompile Include="CityPosts.cpp" />
@@ -268,6 +269,7 @@
     <ClInclude Include="HomeThings.h" />
     <ClInclude Include="LotWays.h" />
     <ClInclude Include="OwnedVehicles.h" />
+    <ClInclude Include="MoverOrder.h" />
     <ClInclude Include="PersonCard.h" />
     <ClInclude Include="Valuables.h" />
     <ClInclude Include="IndoorWays.h" />
