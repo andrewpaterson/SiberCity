@@ -122,10 +122,16 @@ What you've said (2026-12-28):
 - Some 20 to 30 corporations in a big city own the factories, warehouses, offices, big shops and most of the blocks of
   flats, each with a rich owner in a penthouse or a house.
 - Houses, penthouses and big flats belong to the people in them, furniture included. Other homes are let furnished.
+- A thing is owned, stolen, lost or nobody's, as below.
 
 How it is today:
-- Only the 36 kinds of things to own, and vehicles, are anybody's. Beds, machines, counters and desks are nobody's.
-- A firm's van belongs to its place of work, and no person owns that. 44 of a big city's 1,900 vehicles are nobody's.
+- What's somebody's: cash, clothes, food at home, the 36 kinds of things to own, and vehicles. A firm's van belongs to
+  its place of work, though, and no person owns that.
+- What isn't: some 174,000 things in a big city's rooms and 95,000 outside. In rooms that's 73,000 in homes that are
+  let, 9,000 in the big homes, 4,000 in shacks and squats, 48,000 in firms and works, 14,000 in shops, 19,000 in
+  lobbies, corridors and shared kitchens, and 6,500 in the city's own buildings. Outside it's 23,000 in streets and
+  parks, and 72,000 in yards, on roofs and walls, in car parks and on empty lots. Buildings and land have no owner.
+- Things can be sold or pawned, are shared out when a couple parts, and cash can be stolen. Nothing else can be lost.
 - Money comes from nowhere and goes nowhere: wages are made up on the day, and what's paid in a shop or as rent is gone.
 - A big city has about 690 firms and works, 770 shops and 330 stalls.
 
@@ -141,7 +147,17 @@ What I'd build:
   them belongs to whoever lives there.
 - Buildings: each other one belongs to a corporation or a person too, and that's who the rent is for.
 - The city's own: streets, lamps, parks, police stations, schools, hospitals and the shrines, with all that's in them.
-- Vehicles: those that are nobody's go to the city or to a corporation, so that every one has an owner.
+- Yards, roofs, outside walls, car parks and empty lots: whoever owns the building or the land, and the same
+  goes for lobbies, corridors and shared kitchens. Puddles, weeds, mud and broken glass aren't things, and stay nobody's.
+- Whose it is and who has it are two facts, so a thing is one of four:
+  - Owned: its owner has it, or it's in their place.
+  - Stolen: still its owner's, but somebody else has it. The police can give it back.
+  - Lost: still its owner's, but it's lying somewhere. Whoever finds it hands it in to the police or keeps it, by how
+    honest they are, and the owner can go and ask for it.
+  - Nobody's: thrown out, abandoned, or its owner's gone and left no heir. Anybody can take it, which gives
+    scavengers something to do.
+- What part 5 itself has is losing, finding, throwing out and taking what's nobody's. Stealing things comes in part 10,
+  and leaving them to somebody in part 8.
 - What you see: clicking on a thing says whose it is and who owns that corporation, and clicking on a person says what
   they own. Clicking on things in rooms is new, as only people and vehicles can be clicked on today.
 - The hard part: the money has to balance, so that businesses don't all fail or pile it up. Factories, offices and
@@ -338,6 +354,7 @@ Questions for you
 None are open. What you answered on 2026-12-28:
 - Part 5: money flows through the corporations too. Small shops and stalls are owned by a person outright, and the big
   places by 20 to 30 corporations with rich owners. Big homes are owned by those in them, and the rest let furnished.
+  A thing can be owned, stolen, lost or nobody's.
 - Car dealers: yes, in this round of work. They're written into part 4 above.
 - The motorway keeps its through traffic now that the vehicles that just drove about are gone: it passes from one edge of the city
   to the other, less of it at night, and never turns off into the streets.
