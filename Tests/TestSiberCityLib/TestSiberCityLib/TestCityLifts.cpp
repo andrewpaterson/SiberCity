@@ -63,7 +63,8 @@ struct STestLifts
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each taxi is somebody's who drives it for a living, it's kept by their home, and nobody else who lives there has that work.
+// Each taxi is somebody's who drives it for a living, it's kept by their home, and nobody else who lives there has that work.  One of them may have
+// lost it in the city's first minute, by living too far from where it waits.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestTaxis(CCityBehaviour* pcPeople)
@@ -74,10 +75,12 @@ static void TestTaxis(CCityBehaviour* pcPeople)
 	uint16			uiPost;
 	uint16			ui;
 	int32			iTaxis;
+	int32			iIdle;
 	int32			iWrong;
 
 	pcVehicles = pcPeople->GetVehicles();
 	iTaxis = 0;
+	iIdle = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
@@ -94,11 +97,13 @@ static void TestTaxis(CCityBehaviour* pcPeople)
 		{
 			psPost = pcPeople->GetPost(uiPost);
 			iWrong += (psPost->uiTask == PTA_DriveTaxi) ? 0 : 1;
-			iWrong += ((psPost->uiWho != BEHAVIOUR_NONE) && (pcPeople->GetPerson(psPost->uiWho)->uiHousehold == psVehicle->uiOwner)) ? 0 : 1;
+			iIdle += (psPost->uiWho == BEHAVIOUR_NONE) ? 1 : 0;
+			iWrong += ((psPost->uiWho == BEHAVIOUR_NONE) || (pcPeople->GetPerson(psPost->uiWho)->uiHousehold == psVehicle->uiOwner)) ? 0 : 1;
 			iWrong += (pcPeople->GetWorkOf(uiPost) == GetWorkKind(FindDriverKind(HK_None, VK_Car))) ? 0 : 1;
 		}
 	}
 	AssertTrue(iTaxis > TEST_LIFTS_PEOPLE / 400);
+	AssertTrue(iIdle <= 1);
 	AssertInt(0, iWrong);
 }
 

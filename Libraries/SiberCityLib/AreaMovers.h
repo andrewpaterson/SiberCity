@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __AREA_MOVERS_H__
 #include "Carriers.h"
 #include "CityArea.h"
+#include "LiftPictures.h"
 #include "MoverOrder.h"
 #include "PeoplePictures.h"
 #include "PersonPreview.h"
@@ -51,6 +52,7 @@ struct SAreaMover
 	SInt32Vec2		sWithin;	//Where that's upper left is on the area.
 	bool			bMark;		//Only the outline of whoever's marked, over what they ride in,
 	int32			iRows;		//and only so many rows of it.  0 for all of them.
+	uint16			uiGlassLift;	//Whoever's in a glass lift: its core.  CITY_NONE for anything else.
 	uint16			uiParts;	//If it's ridden in, how many are drawn in its place, itself among them,
 	size			uiFirst;	//and which of masParts is the first.
 
@@ -79,12 +81,14 @@ protected:
 	CPlumePictures					mcPlumes;
 	CTurningPictures				mcTurning;
 	CPersonPreview					mcPreview;
+	CLiftPictures					mcLifts;
 	CPictureStore*					mpcStore;
 	CCityGrid*						mpcGrid;
 	bool							mbPlumes;
 	CArrayTemplate<SAreaMover>		masFound;		//By iDepth.
 	CArrayTemplate<SAreaMover>		masSeen;		//The same, as they're drawn: each after whatever it's in front of.
 	CArrayTemplate<SAreaMover>		masParts;		//Of what's ridden in, one after another: its inside, whoever's in it from the farthest, and its outside.
+	CArrayTemplate<SAreaMover>		masRiders;		//Whoever's in a glass lift, until it's found.
 	CArrayTemplate<uint8>			mauiPut;		//Which of those found are in it already, or about to be.
 	CArrayTemplate<SCoveredPixel>	masCovered;
 	uint16							muiMarked;		//Who's outlined, or BEHAVIOUR_NONE,
@@ -128,6 +132,10 @@ protected:
 	void	FindParked(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	FindOpenDoors(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles, CVehicleDoors* pcDoors);
 	void	FindTrains(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	int32	GetBehindGlass(Ptr<CCityArea> pArea, CIndoorWays* pcWays, SPersonShown* psShown);
+	void	FindGlassLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	MakeLiftPart(Ptr<CCityArea> pArea, SAreaMover* psDest, SRoomCore* psCore, ELiftPicture ePicture, int32 iHigh);
+	void	AddGlassLift(Ptr<CCityArea> pArea, SRoomCore* psCore, uint16 uiCore, SLiftCar* psCar, int32 iHigh);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople);

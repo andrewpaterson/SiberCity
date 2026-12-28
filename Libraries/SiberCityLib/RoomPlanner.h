@@ -218,6 +218,7 @@ protected:
 	bool			IsWorks(void);
 	int32			CountStorey(int32 iStorey);
 	void			PlanUnit(int32 iUnit);
+	int32			GetGlassStoreys(void);
 	void			PlanStorey(void);
 
 	uint16			Get(int32 x, int32 y);

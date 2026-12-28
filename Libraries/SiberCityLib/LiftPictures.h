@@ -1,0 +1,72 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __LIFT_PICTURES_H__
+#define __LIFT_PICTURES_H__
+#include "CityFormat.h"
+#include "ColourPicture.h"
+#include "Guide.h"
+
+
+class CPictureStore;
+
+
+//What a glass lift's car is drawn as: its floor and the walls behind whoever's in it, and then the frame that's in front of them.
+enum ELiftPicture
+{
+	LP_Shut,
+	LP_Open,		//The same with its doors open.
+	LP_Frame,
+
+	LP_Max,
+};
+
+
+#define LIFT_PICTURE_HEIGHT	(PICTURE_HEIGHT + PATTERN_SIZE * FINE_HEIGHT)
+#define LIFT_CORNER_X		(PICTURE_WIDTH / 2)						//Where the northern corner of its game cell is in one, at the storey's foot.
+#define LIFT_CORNER_Y		(2 * PATTERN_SIZE * FINE_HEIGHT)
+
+
+struct SLiftPicture
+{
+	CColourPicture	cColours;
+	CDepthPicture	cDepths;	//From that corner, and MOVER_DEPTH_MIDDLE more.
+};
+
+
+//The car of a glass lift, put together out of the city's own kinds of fine cell, with its doors to the north or to the west.
+class CLiftPictures
+{
+protected:
+	SLiftPicture	maasPictures[CS_Max][LP_Max];	//By the side that its doors are on.  Empty but for those two.
+
+public:
+	void			Init(CPictureStore* pcStore);
+	void			Kill(void);
+
+	SLiftPicture*	Get(ECitySide eDoors, ELiftPicture ePicture);
+
+protected:
+	void			Make(CPictureStore* pcStore, ECitySide eDoors, ELiftPicture ePicture);
+};
+
+
+#endif // __LIFT_PICTURES_H__
+

@@ -300,6 +300,7 @@ CInt32Rect* CCityRooms::GetRect(size uiLot) { return &mpcLayout->GetLots()->Get(
 size CCityRooms::NumLots(void) const { return masLots.NumElements(); }
 size CCityRooms::NumRooms(void) const { return masRooms.NumElements(); }
 size CCityRooms::NumHomes(void) const { return masHomes.NumElements(); }
+size CCityRooms::NumCores(void) const { return masCores.NumElements(); }
 SCityRoom* CCityRooms::GetRoom(size uiRoom) { return masRooms.Get(uiRoom); }
 CArrayCityRoom* CCityRooms::GetRooms(void) { return &masRooms; }
 SCityHome* CCityRooms::GetHome(size uiHome) { return masHomes.Get(uiHome); }

@@ -31,6 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define INDOOR_LIFT_STOREY	8		//and of going by each storey.
 #define STAIR_BUSY			10		//With so many on a stair, even those who go only a storey take the lift,
 #define LIFT_BUSY			4		//unless so many wait for that.
+#define LIFT_GLASS_FURTHER	112		//Fine cells more that they'd go to a glass one.
 
 
 //A door between a building and the street, or a gap in the fence round it.
@@ -108,6 +109,7 @@ public:
 	SRoomWay*		GetRoomWay(size uiRoom);
 	size			NumCores(void) const;
 	SRoomCore*		GetCore(size uiCore);
+	uint16			GetCoreOf(SPlace sPlace);
 	uint16			GetRoomAt(SPlace sPlace);
 	uint16			GetHomeOf(uint16 uiRoom);
 	uint16			GetDoorOf(SPlace sPlace);
@@ -134,8 +136,8 @@ protected:
 	CRoomFloor*		GetFloor(size uiLot, int32 iStorey);
 	bool			FindWayBy(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, const SIndoorShun* psShun);
 	SInt32Vec2		AddStart(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiLot, SPlace sFrom);
-	uint16			GetCoreOf(SPlace sPlace);
 	bool			AddCoreWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun);
+	uint16			FindLiftFrom(uint16 uiCore, SInt32Vec2 sAt, int32 iHighest);
 	bool			AddLiftWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun);
 	bool			AddStairWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun);
 	bool			AddLine(CArrayTemplate<SIndoorStep>* pasDest, size uiLot, int32 iStorey, SInt32Vec2 sFrom, SInt32Vec2 sTo, const SIndoorShun* psShun);

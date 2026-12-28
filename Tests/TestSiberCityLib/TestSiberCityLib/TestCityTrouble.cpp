@@ -218,7 +218,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	InitFilled(&auiWalked, pcPeople->NumWhos(), (uint32)0);
 	InitFilled(&abThere, pcPeople->NumWhos(), false);
 	uiHeld = BEHAVIOUR_NONE;
-	for (iMinute = 0; (iMinute < TROUBLE_WAIT) && ((uiHeld == BEHAVIOUR_NONE) || (iChased == 0) || !pcPeople->IsLockedUp(uiHeld)); iMinute++)		//Whoever's sent first may be one who doesn't run.
+	for (iMinute = 0; (iMinute < TROUBLE_WAIT) && ((uiHeld == BEHAVIOUR_NONE) || (iChased == 0) || (iBeside == 0)); iMinute++)		//Whoever's sent first may be one who doesn't run.
 	{
 		if ((iMinute % 60 == 0) && (iMinute > 0))
 		{
@@ -231,6 +231,7 @@ static void TestCityThefts(CCityMaker* pcMaker)
 			CheckEscorts(pcPeople, &abThere, &auiWalked, &iBeside, &iNear, &iSlides);
 		}
 		uiMost = (pcPeople->NumCases() > uiMost) ? pcPeople->NumCases() : uiMost;
+		uiHeld = BEHAVIOUR_NONE;
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			uiHeld = pcPeople->IsLockedUp(uiWho) ? uiWho : uiHeld;

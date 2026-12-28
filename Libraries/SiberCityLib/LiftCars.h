@@ -26,13 +26,15 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define LIFT_CAR_HOLDS		9		//As many as there are gasLiftPlaces.
-#define LIFT_STOREY_TICKS	4		//That one takes to go by a storey.
+#define LIFT_STOREY_TICKS	4		//That one takes to go by a storey,
+#define LIFT_GLASS_TICKS	12		//and that a glass one does, for it to be seen on its way.
 #define LIFT_OPEN_TICKS		10		//Until its doors are open, as long as CAreaDoors takes to slide them,
 #define LIFT_SHUT_TICKS		11		//and until they're shut again.
 #define LIFT_QUIET_TICKS	5		//It goes on once nobody's got in or out for so long,
 #define LIFT_HELD_MOST		60		//or for so long if there's somebody who can't get to it.
 #define LIFT_IDLE_MOST		400		//Ticks until one that nobody's called is forgotten.
 #define LIFT_STOREYS_MOST	32		//Higher ones aren't seen to move: there's a bit for each storey.
+#define LIFT_STOREY_HIGH	(LEVELS_IN_STOREY * PATTERN_SIZE * WALK_UNITS)
 #define LIFT_CAR_NONE		0xffff
 #define LIFT_PLACE_NONE		0xff
 
@@ -61,8 +63,11 @@ struct SLiftCar
 	uint32	uiTo;			//A bit for each storey that somebody in it goes to,
 	uint32	uiToNow;		//and the same since the last tick.
 	int32	iUsed;			//The tick that somebody last was in it or called it.
+	bool	bGlass;			//It's seen wherever it is, so it's never forgotten.
 
-	void	Init(uint16 uiCoreOf, int32 iStoreyAt, int32 iTick);
+	void	Init(uint16 uiCoreOf, bool bGlassOne, int32 iStoreyAt, int32 iTick);
+	int32	GetStoreyTicks(void) const;
+	int32	GetHeight(void) const;	//Of its floor over the ground storey's, in WALK_UNITS.
 };
 
 
@@ -122,6 +127,7 @@ public:
 
 	size		NumCars(void) const;
 	SLiftCar*	GetCar(size uiCar);
+	SLiftCar*	FindCar(uint16 uiCore);
 
 protected:
 	SLiftCalls*	FindCalls(uint16 uiCore);

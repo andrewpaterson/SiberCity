@@ -108,6 +108,7 @@ protected:
 	int32	GetLotChance(int32 iWhat);
 	bool	IsWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	bool	IsWallAbove(int32 x, int32 y, ECitySide eSide);
+	bool	IsByGlassLift(int32 x, int32 y);
 	bool	IsHome(void);
 	bool	IsIndustry(void);
 	const SDistrictWalls*	GetDistrictWalls(void);

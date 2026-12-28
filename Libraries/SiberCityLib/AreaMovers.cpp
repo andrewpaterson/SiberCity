@@ -35,6 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIGHTS_ALL		63					//and all of it.
 #define MOVER_HALF		WALK_UNITS			//Half as wide as the room that someone takes, or a plume, or a dish,
 #define MOVER_HIGH		(PATTERN_SIZE * WALK_UNITS)	//and how high.
+#define SHAFT_FAR		(3 * WALK_UNITS)	//Somebody who's so near the back of a glass lift's shaft, or nearer, isn't to be seen through it.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
 #define CHAIR_BACK_DEPTH	(2 * DEPTH_UNITS)	//How much further off whoever has the back of a small chair in front of them is.
 
@@ -63,6 +64,7 @@ void SAreaMover::Init(void)
 	sWithin.Init(0, 0);
 	bMark = false;
 	iRows = 0;
+	uiGlassLift = CITY_NONE;
 	uiParts = 0;
 	uiFirst = 0;
 }
@@ -81,12 +83,14 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 	mcPlumes.Init();
 	mcTurning.Init(szDirectory);
 	mcPreview.Init(pcGrid, pcStore);
+	mcLifts.Init(pcStore);
 	mpcStore = pcStore;
 	mpcGrid = pcGrid;
 	mbPlumes = true;
 	masFound.Init();
 	masSeen.Init();
 	masParts.Init();
+	masRiders.Init();
 	mauiPut.Init();
 	masCovered.Init();
 	muiMarked = BEHAVIOUR_NONE;
@@ -103,9 +107,11 @@ void CAreaMovers::Kill(void)
 {
 	masCovered.Kill();
 	mauiPut.Kill();
+	masRiders.Kill();
 	masParts.Kill();
 	masSeen.Kill();
 	masFound.Kill();
+	mcLifts.Kill();
 	mcPreview.Kill();
 	mcTurning.Kill();
 	mcPlumes.Kill();
@@ -436,8 +442,35 @@ void CAreaMovers::AddProp(Ptr<CCityArea> pArea, SPropShown* psShown)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How much farther somebody is than where they stand, if they're close behind the wall of a glass lift's shaft: it's thin, and nothing else of the
+// building is in front of it.  Not on the highest storey that's shown, which is looked down into.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaMovers::GetBehindGlass(Ptr<CCityArea> pArea, CIndoorWays* pcWays, SPersonShown* psShown)
+{
+	SRoomCore*	psGlass;
+	uint16		uiCore;
+	SInt32Vec2	sIn;		//How far it is to the shaft, to the east and to the south.
+
+	if (((psShown->iStorey + 1) * LEVELS_IN_STOREY >= GetLevelsAt(pArea, psShown->sPlace)) || psShown->bRaised)
+	{
+		return 0;
+	}
+	uiCore = pcWays->GetCoreOf(MakeCityPlace(SInt32Vec2(psShown->sPlace.x / WALK_UNITS, psShown->sPlace.y / WALK_UNITS), psShown->iStorey));
+	if ((uiCore == CITY_NONE) || (pcWays->GetCore(uiCore)->uiGlass == CITY_NONE))
+	{
+		return 0;
+	}
+	psGlass = pcWays->GetCore(pcWays->GetCore(uiCore)->uiGlass);
+	sIn.Init(psGlass->sLift.x * TRAFFIC_CELL - psShown->sPlace.x, psGlass->sLift.y * TRAFFIC_CELL - psShown->sPlace.y);
+	return ((sIn.x > -TRAFFIC_CELL) && (sIn.x <= SHAFT_FAR) && (sIn.y > -TRAFFIC_CELL) && (sIn.y <= SHAFT_FAR)) ? SHAFT_FAR : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Everyone who can be seen in the area: out of doors, and in the rooms of the storeys it shows.  And what lies
-// about there.  Whoever's riding is found with what they ride in.
+// about there.  Whoever's riding is found with what they ride in, and whoever's in a glass lift is kept until that is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
@@ -445,6 +478,7 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 	CCityBehaviour*	pcPeople;
 	SPersonShown	sPerson;
 	SPropShown		sProp;
+	SAreaMover		sRider;
 	SItemShown*		psItem;
 	uint16			uiWho;
 	size			ui;
@@ -461,7 +495,15 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 		}
 		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson) && IsPersonSeen(pArea, &sPerson))
 		{
-			AddPerson(pArea, DrawPerson(&sPerson, pcSimulation->GetTicks()), sPerson.sPlace, GetPersonNearer(&sPerson), uiWho);
+			if (sPerson.uiGlassLift != CITY_NONE)
+			{
+				MakePerson(pArea, &sRider, DrawPerson(&sPerson, pcSimulation->GetTicks()), sPerson.sPlace, 0);
+				sRider.uiWho = uiWho;
+				sRider.uiGlassLift = sPerson.uiGlassLift;
+				masRiders.Add(&sRider);
+				continue;
+			}
+			AddPerson(pArea, DrawPerson(&sPerson, pcSimulation->GetTicks()), sPerson.sPlace, GetPersonNearer(&sPerson) - (sPerson.bBaby ? 0 : GetBehindGlass(pArea, pcSimulation->GetWays(), &sPerson)), uiWho);
 			if (pcPeople->GetPeopleShown()->FindBag(uiWho, &sPerson, &sProp))
 			{
 				AddProp(pArea, &sProp);
@@ -734,6 +776,98 @@ void CAreaMovers::FindTrains(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The car of every glass lift in the area with a storey that's shown there, with whoever's in it.  One that nobody has called yet stands at the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::FindGlassLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
+{
+	CIndoorWays*	pcWays;
+	SRoomCore*		psCore;
+	SLiftCar*		psCar;
+	SInt32Vec3		sCorner;
+	size			ui;
+
+	pcWays = pcSimulation->GetWays();
+	for (ui = 0; ui < pcWays->NumCores(); ui++)
+	{
+		psCore = pcWays->GetCore(ui);
+		sCorner.Init(psCore->sLift.x * TRAFFIC_CELL, psCore->sLift.y * TRAFFIC_CELL, 0);
+		if (!psCore->bGlass || !IsNear(pArea, sCorner))
+		{
+			continue;
+		}
+		psCar = pcSimulation->GetBehaviour()->GetWalkers()->GetLifts()->FindCar((uint16)ui);
+		sCorner.z = (psCar != NULL) ? psCar->GetHeight() : 0;
+		if (sCorner.z < GetLevelsAt(pArea, sCorner) * PATTERN_SIZE * WALK_UNITS)
+		{
+			AddGlassLift(pArea, psCore, (uint16)ui, psCar, sCorner.z);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A picture of a glass lift's car, or of its frame, so high over the ground storey.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::MakeLiftPart(Ptr<CCityArea> pArea, SAreaMover* psDest, SRoomCore* psCore, ELiftPicture ePicture, int32 iHigh)
+{
+	SLiftPicture*	psPicture;
+	SInt32Vec3		sPlace;
+	SInt32Vec2		sCorner;
+
+	psPicture = mcLifts.Get(psCore->eLiftSide, ePicture);
+	sPlace.Init(psCore->sLift.x * TRAFFIC_CELL, psCore->sLift.y * TRAFFIC_CELL, mpcGrid->GetStoreyHeight(psCore->sLift.x, psCore->sLift.y, 0) * WALK_UNITS + iHigh);
+	sCorner = GetMoverPlace(pArea, sPlace);
+	psDest->Init();
+	psDest->pcPicture = &psPicture->cColours;
+	psDest->pcDepths = &psPicture->cDepths;
+	psDest->sCorner.Init(sCorner.x - LIFT_CORNER_X, sCorner.y - LIFT_CORNER_Y);
+	psDest->iDepth = sPlace.x + sPlace.y;
+	psDest->sBox.Init(SInt32Vec3(sPlace.x + TRAFFIC_CELL / 2, sPlace.y + TRAFFIC_CELL / 2, sPlace.z), TRAFFIC_CELL / 2, LIFT_STOREY_HIGH);
+	psDest->bLong = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The car, whoever's in it from the farthest to the nearest, and what of it's in front of them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddGlassLift(Ptr<CCityArea> pArea, SRoomCore* psCore, uint16 uiCore, SLiftCar* psCar, int32 iHigh)
+{
+	SAreaMover	sFrame;
+	SAreaMover	sPart;
+	size		uiPlace;
+	size		ui;
+
+	MakeLiftPart(pArea, &sFrame, psCore, LP_Frame, iHigh);
+	sFrame.uiFirst = masParts.NumElements();
+	MakeLiftPart(pArea, &sPart, psCore, ((psCar != NULL) && (psCar->uiState != LC_Shut)) ? LP_Open : LP_Shut, iHigh);
+	masParts.Add(&sPart);
+	for (ui = 0; ui < masRiders.NumElements(); ui++)
+	{
+		sPart = *masRiders.Get(ui);
+		if (sPart.uiGlassLift != uiCore)
+		{
+			continue;
+		}
+		sPart.sBox = sFrame.sBox;
+		sPart.bLong = true;
+		for (uiPlace = masParts.NumElements(); (uiPlace > sFrame.uiFirst + 1) && (masParts.Get(uiPlace - 1)->iDepth > sPart.iDepth); uiPlace--)
+		{
+		}
+		masParts.InsertAt(&sPart, uiPlace);
+	}
+	masParts.Add(&sFrame);
+	sFrame.uiParts = (uint16)(masParts.NumElements() - sFrame.uiFirst);
+	AddMover(pArea, &sFrame);
 }
 
 
@@ -1363,11 +1497,13 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	masFound.ReInit();
 	masSeen.ReInit();
 	masParts.ReInit();
+	masRiders.ReInit();
 	FindPeople(pArea, pcSimulation);
 	FindVehicles(pArea, pcSimulation);
 	FindParked(pArea, pcSimulation);
 	FindOpenDoors(pArea, pcSimulation->GetBehaviour()->GetVehicles(), pcSimulation->GetBehaviour()->GetDrives()->GetDoors());
 	FindTrains(pArea, pcSimulation);
+	FindGlassLifts(pArea, pcSimulation);
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());
 	FindFilled(pArea, pcSimulation->GetBehaviour());

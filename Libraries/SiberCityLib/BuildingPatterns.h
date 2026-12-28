@@ -113,7 +113,7 @@ enum EBuildingPart
 	BP_StairFoot,	//The lower half of a flight of stairs, going up away from its side.
 	BP_StairHead,
 	BP_StairWell,	//Over the lower half of the last flight.
-	BP_Lift,		//Its doors are on its side.
+	BP_Lift,		//Its doors are on its side.  Those of its walls that are outside ones are glass.
 	BP_Yard,		//Open ground.
 	BP_Post,		//Under what's built with its ground storey open.
 };

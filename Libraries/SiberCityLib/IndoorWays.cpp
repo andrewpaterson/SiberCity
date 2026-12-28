@@ -527,9 +527,34 @@ bool CIndoorWays::AddCoreWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore
 	}
 	if (mpcRooms->GetCore(uiCore)->bLift && !psShun->bLift && (psShun->bStair || (abs(iTo - iStorey) > STAIR_STOREYS) || ((*mauiOnStairs.Get(uiCore) >= STAIR_BUSY) && (*mauiAtLifts.Get(uiCore) < LIFT_BUSY))))
 	{
-		return AddLiftWay(pasDest, uiCore, iStorey, psAt, iTo, psShun);
+		return AddLiftWay(pasDest, FindLiftFrom(uiCore, *psAt, Greater(iStorey, iTo)), iStorey, psAt, iTo, psShun) || AddLiftWay(pasDest, uiCore, iStorey, psAt, iTo, psShun);
 	}
 	return !psShun->bStair && AddStairWay(pasDest, uiCore, iStorey, psAt, iTo, psShun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of a building's lifts they'd take from there, by its core or its glass lift's.  They'd go a little further for that, as there's something to see from
+// it, but not if others wait there, or if it doesn't go as high as they start or end.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CIndoorWays::FindLiftFrom(uint16 uiCore, SInt32Vec2 sAt, int32 iHighest)
+{
+	SRoomCore*	psCore;
+	SRoomCore*	psGlass;
+	SInt32Vec2	sLift;
+	SInt32Vec2	sGlass;
+
+	psCore = mpcRooms->GetCore(uiCore);
+	if ((psCore->uiGlass == CITY_NONE) || (iHighest >= mpcRooms->GetCore(psCore->uiGlass)->iStoreys) || (*mauiAtLifts.Get(psCore->uiGlass) >= LIFT_BUSY))
+	{
+		return uiCore;
+	}
+	psGlass = mpcRooms->GetCore(psCore->uiGlass);
+	sLift = GetBesideWall(psCore->sLift, psCore->eLiftSide, 2);
+	sGlass = GetBesideWall(psGlass->sLift, psGlass->eLiftSide, 2);
+	return (abs(sGlass.x - sAt.x) + abs(sGlass.y - sAt.y) <= abs(sLift.x - sAt.x) + abs(sLift.y - sAt.y) + LIFT_GLASS_FURTHER) ? psCore->uiGlass : uiCore;
 }
 
 

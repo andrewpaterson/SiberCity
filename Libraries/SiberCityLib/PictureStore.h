@@ -111,6 +111,7 @@ public:
 	bool			FindPart(size* puiPicture, ERoomPart ePart);
 	SInt32Vec2		GetSize(size uiPicture);
 	void			DrawDepths(CDepthPicture* pcDest, size uiPicture);
+	void			DrawPattern(CColourPicture* pcDest, CDepthPicture* pcDepths, const SFinePattern* psPattern);
 	SCityPicture*	FindPicture(uint16 uiPattern, uint8 uiTurn, uint8 uiSlope);
 	size			GetIndex(SCityPicture* psPicture);
 	size			NumPictures(void) const;

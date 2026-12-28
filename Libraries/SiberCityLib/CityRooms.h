@@ -66,6 +66,8 @@ struct SRoomCore
 	SInt32Vec2	sLift;
 	ECitySide	eLiftSide;		//The one it's got into from.
 	int32		iStoreys;
+	bool		bGlass;			//It's a glass lift, and has the stairs that it's nearest to: those of the core before it.
+	uint16		uiGlass;		//The core that's the glass lift of the same building, or CITY_NONE.
 };
 
 
@@ -138,6 +140,7 @@ public:
 
 	size			NumRooms(void) const;
 	size			NumHomes(void) const;
+	size			NumCores(void) const;
 	SCityRoom*		GetRoom(size uiRoom);
 	ELotUse			GetUse(const SCityRoom* psRoom);
 	CArrayCityRoom*	GetRooms(void);

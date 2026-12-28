@@ -82,17 +82,30 @@ void TestBuildingTiers(void)
 	InitTestGround(&sGround);
 	cBuilder.Init(&sGround.cLayout, &sGround.cGrid);
 
-	//A podium that fills the lot, a tower in from its edge, and a step near the top.
+	//A podium that fills the lot, a tower in from its edges but for the two that are seen, and a step near the top.
 	psBuilding = cBuilder.GetBuilding(0);
 	AssertInt(3, psBuilding->iTiers);
 	AssertInt(2, cBuilder.GetStoreys(4, 4));
-	AssertInt(13, cBuilder.GetStoreys(6, 6));
-	AssertInt(20, cBuilder.GetStoreys(10, 10));
+	AssertInt(2, cBuilder.GetStoreys(6, 6));
+	AssertInt(13, cBuilder.GetStoreys(8, 8));
+	AssertInt(20, cBuilder.GetStoreys(14, 14));
 	AssertInt(0, cBuilder.GetStoreys(4, 3));
-	AssertInt(41, cBuilder.GetLevels(10, 10));
+	AssertInt(41, cBuilder.GetLevels(14, 14));
 	AssertInt(1, psBuilding->iUnits);
 	AssertBool(true, psBuilding->asUnits[0].bCore);
 	AssertInt(20, cBuilder.GetStoreys(psBuilding->asUnits[0].sStair.x, psBuilding->asUnits[0].sStair.y));
+
+	//There's a glass lift up the corner that those two meet at, where the shop that's against it is no higher.
+	AssertBool(true, psBuilding->asUnits[0].bGlass);
+	AssertInt(19, psBuilding->asUnits[0].sGlass.x);
+	AssertInt(19, psBuilding->asUnits[0].sGlass.y);
+	cBuilder.GetFeatures(19, 19, 0, &sFeatures);
+	AssertInt(BP_Lift, sFeatures.uiPart);
+	AssertInt(CS_West, sFeatures.uiSide);
+	AssertInt(1 << CS_South, sFeatures.uiWalls);
+	cBuilder.GetFeatures(19, 19, 4, &sFeatures);
+	AssertInt((1 << CS_South) | (1 << CS_East), sFeatures.uiWalls);
+	AssertBool(false, cBuilder.GetBuilding(1)->asUnits[0].bGlass);
 
 	//Where the shop stands against the podium neither has windows; the podium's other walls do.
 	AssertBool(true, cBuilder.GetFeatures(19, 10, 0, &sFeatures));
@@ -113,9 +126,9 @@ void TestBuildingTiers(void)
 	AssertInt(0, sFeatures.uiWalls);
 	cBuilder.GetFeatures(4, 10, 4, &sFeatures);
 	AssertInt(1 << CS_West, sFeatures.uiWalls);
-	cBuilder.GetFeatures(6, 10, 3, &sFeatures);
+	cBuilder.GetFeatures(8, 12, 3, &sFeatures);
 	AssertInt(0, sFeatures.uiWalls);
-	cBuilder.GetFeatures(6, 10, 4, &sFeatures);
+	cBuilder.GetFeatures(8, 12, 4, &sFeatures);
 	AssertInt(1 << CS_West, sFeatures.uiWalls);
 
 	//The door is in the middle of the front, on the ground only.

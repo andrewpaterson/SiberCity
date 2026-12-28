@@ -1213,6 +1213,14 @@ void CPictureStore::DrawOpened(CColourPicture* pcDest, CDepthPicture* pcDepths, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One that isn't the city's, with the painted walls and floors that its kinds have.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::DrawPattern(CColourPicture* pcDest, CDepthPicture* pcDepths, const SFinePattern* psPattern) { DrawGuide(pcDest, psPattern, 0, SLOPE_FLAT, NULL, pcDepths, &mcFacades); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How near what a picture shows is.  A finished one is taken to be of the
 // same shape as its guide, but nothing's there where it's clear, and what
 // it has outside the guide is as near as what's under that in it.

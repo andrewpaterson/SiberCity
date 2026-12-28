@@ -318,6 +318,20 @@ static bool IsAtFoot(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nothing hangs on a glass lift, or on either side of it where it would be in front of whoever's in there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsByGlassLift(int32 x, int32 y)
+{
+	SBuildingUnit*	psUnit;
+
+	psUnit = mpcBuildings->GetUnit(x, y);
+	return psUnit->bGlass && (abs(x - psUnit->sGlass.x) + abs(y - psUnit->sGlass.y) <= 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether something can be on the outside of the cell's wall on that side, iUp from the bottom of
 // the storey.
 //
@@ -331,7 +345,7 @@ bool CBuildingFittings::CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	int32		iTop;
 
 	sBeside = GetBeside(x, y, eSide);
-	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) <= CG_Street))
+	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) <= CG_Street) || IsByGlassLift(x, y))
 	{
 		return false;
 	}

@@ -54,6 +54,9 @@ struct SBuildingUnit
 	ECitySide	eStairSide;
 	SInt32Vec2	sLift;
 	ECitySide	eLiftSide;
+	bool		bGlass;			//And one with glass walls, up the corner of it that's nearest to whoever looks at the city.
+	SInt32Vec2	sGlass;
+	ECitySide	eGlassSide;		//Its doors, which are towards the rest of the storey.
 };
 
 
@@ -133,6 +136,7 @@ protected:
 	bool	IsLotNear(SLayoutLot* psOther);
 	void	PlaceCores(void);
 	void	PlaceCore(int32 iUnit);
+	void	PlaceGlassLift(void);
 	bool	IsCoreClear(int32 x, int32 y, int32 iUnit);
 
 	void	PlanBlock(void);

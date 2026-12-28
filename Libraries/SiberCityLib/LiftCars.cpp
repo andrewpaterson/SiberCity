@@ -44,7 +44,7 @@ static_assert(NUM_ROWS(gasLiftPlaces) == LIFT_CAR_HOLDS, "A place for everybody 
 // Shut, with nobody in it.
 //
 //////////////////////////////////////////////////////////////////////////
-void SLiftCar::Init(uint16 uiCoreOf, int32 iStoreyAt, int32 iTick)
+void SLiftCar::Init(uint16 uiCoreOf, bool bGlassOne, int32 iStoreyAt, int32 iTick)
 {
 	uiCore = uiCoreOf;
 	uiState = LC_Shut;
@@ -59,7 +59,10 @@ void SLiftCar::Init(uint16 uiCoreOf, int32 iStoreyAt, int32 iTick)
 	uiTo = 0;
 	uiToNow = 0;
 	iUsed = iTick;
+	bGlass = bGlassOne;
 }
+int32 SLiftCar::GetStoreyTicks(void) const { return bGlass ? LIFT_GLASS_TICKS : LIFT_STOREY_TICKS; }
+int32 SLiftCar::GetHeight(void) const { return iStorey * LIFT_STOREY_HIGH + iWay * iGone * LIFT_STOREY_HIGH / GetStoreyTicks(); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -110,10 +113,30 @@ SLiftCar* CLiftCars::GetCar(size uiCar) { return masCars.Get(uiCar); }
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The first of a lift's, or NULL if it has none.
+//
+//////////////////////////////////////////////////////////////////////////
+SLiftCar* CLiftCars::FindCar(uint16 uiCore)
+{
+	size	ui;
+
+	for (ui = 0; ui < masCars.NumElements(); ui++)
+	{
+		if (masCars.Get(ui)->uiCore == uiCore)
+		{
+			return masCars.Get(ui);
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many cars go up and down in it, and the middle of where somebody stands in one.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 GetNumLiftCars(SRoomCore* psCore) { return 1 + psCore->iStoreys / LIFT_CAR_STOREYS; }
+int32 GetNumLiftCars(SRoomCore* psCore) { return psCore->bGlass ? 1 : 1 + psCore->iStoreys / LIFT_CAR_STOREYS; }
 SInt32Vec2 GetLiftPlace(SRoomCore* psCore, uint8 uiPlace)
 {
 	SInt32Vec2	sIn;
@@ -179,7 +202,7 @@ void CLiftCars::AddCars(uint16 uiCore, SRoomCore* psCore, int32 iTick)
 	}
 	for (i = 0; i < GetNumLiftCars(psCore); i++)
 	{
-		GetUnusedCar()->Init(uiCore, i * psCore->iStoreys / GetNumLiftCars(psCore), iTick);
+		GetUnusedCar()->Init(uiCore, psCore->bGlass, i * psCore->iStoreys / GetNumLiftCars(psCore), iTick);
 	}
 }
 
@@ -452,7 +475,7 @@ void CLiftCars::Move(SLiftCar* psCar)
 		}
 	}
 	psCar->iGone++;
-	if (psCar->iGone >= LIFT_STOREY_TICKS)
+	if (psCar->iGone >= psCar->GetStoreyTicks())
 	{
 		psCar->iStorey = (int16)(psCar->iStorey + psCar->iWay);
 		psCar->iGone = 0;
@@ -513,7 +536,7 @@ void CLiftCars::Tick(int32 iTick)
 		{
 			continue;
 		}
-		if ((psCar->uiState == LC_Shut) && (iTick - psCar->iUsed > LIFT_IDLE_MOST))
+		if ((psCar->uiState == LC_Shut) && !psCar->bGlass && (iTick - psCar->iUsed > LIFT_IDLE_MOST))
 		{
 			psCar->uiCore = CITY_NONE;
 		}

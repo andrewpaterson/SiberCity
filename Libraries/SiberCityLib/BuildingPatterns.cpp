@@ -582,7 +582,17 @@ static void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
-		FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, PATTERN_SIZE, FK_Concrete);
+		if ((psFeatures->uiWalls & (1 << iSide)) == 0)
+		{
+			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, PATTERN_SIZE, FK_Concrete);
+		}
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		if ((psFeatures->uiWalls & (1 << iSide)) != 0)
+		{
+			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, PATTERN_SIZE, FK_LiftGlass);
+		}
 	}
 	FillSide(psPattern, eSide, 2, 6, 0, 1, bUpper ? 0 : 2, bUpper ? 3 : PATTERN_SIZE, FK_LiftDoor);
 	if (!bUpper)

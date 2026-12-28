@@ -62,6 +62,8 @@ static void MakeCore(SRoomCore* psCore, int32 iStoreys)
 	psCore->sLift.Init(4, 5);
 	psCore->eLiftSide = CS_South;
 	psCore->iStoreys = iStoreys;
+	psCore->bGlass = false;
+	psCore->uiGlass = CITY_NONE;
 }
 
 
@@ -153,6 +155,52 @@ static void TestOneRide(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A glass one has a single car however high it is, which takes longer by each storey, goes up evenly and is still there when nobody has wanted it for long.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestGlassRide(void)
+{
+	CLiftCars	cLifts;
+	SRoomCore	sCore;
+	STestRider	sRider;
+	SLiftCar*	psCar;
+	int32		iTick;
+	int32		iLast;
+	int32		iMost;
+	int32		iRode;
+
+	MakeCore(&sCore, 20);
+	sCore.bGlass = true;
+	AssertInt(1, GetNumLiftCars(&sCore));
+	cLifts.Init();
+	sRider = {0, 10, LIFT_CAR_NONE, LIFT_PLACE_NONE, false, 0};
+	iLast = 0;
+	iMost = 0;
+	iRode = 0;
+	for (iTick = 1; !sRider.bThere && (iTick < 1000); iTick++)
+	{
+		PassRiders(&cLifts, &sCore, &sRider, 1, iTick);
+		psCar = cLifts.FindCar(TEST_LIFT_CORE);
+		iMost = Greater(iMost, abs(psCar->GetHeight() - iLast));
+		iRode += (psCar->GetHeight() != iLast) ? 1 : 0;
+		iLast = psCar->GetHeight();
+	}
+	AssertTrue(sRider.bThere);
+	AssertInt(10 * LIFT_STOREY_HIGH, iLast);
+	AssertInt(10 * LIFT_GLASS_TICKS, iRode);
+	AssertTrue(iMost <= LIFT_STOREY_HIGH / LIFT_GLASS_TICKS + 1);
+	for (; iTick < 3 * LIFT_IDLE_MOST; iTick++)
+	{
+		cLifts.Tick(iTick);
+	}
+	AssertInt(10, cLifts.FindCar(TEST_LIFT_CORE)->iStorey);
+	AssertNull(cLifts.FindCar(TEST_LIFT_CORE + 1));
+	cLifts.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Many go up and down a high one at once.  They all get there, no two have the same place, no more are in a car than there's room for, and there's
 // never more than one car at a storey's doors.
 //
@@ -216,7 +264,7 @@ static void TestManyRides(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In a city that's being watched whoever's seen in a car is in one that stands at that storey with its doors open, and is in the lift's own game
+// In a city that's being watched whoever's seen in a car is in one that stands at that storey with its doors open, or a glass one, and is in the lift's own game
 // cell.  Everybody who gets in gets out where they were going, and nobody waits for ever.  A lift that isn't watched has no cars.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -285,7 +333,7 @@ static void TestLiftsWatched(CCityMaker* pcMaker)
 			if (pcWalkers->FindInLift(uiWho, 0, &sWalk))
 			{
 				iSeen++;
-				iWrong += ((psCar->uiState != LC_Shut) && (psCar->iStorey == sWalk.iStorey) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) && (sShown.iStorey == sWalk.iStorey)) ? 0 : 1;
+				iWrong += (((psCar->uiState != LC_Shut) || psCar->bGlass) && (psCar->iStorey == sWalk.iStorey) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) && (sShown.iStorey == sWalk.iStorey)) ? 0 : 1;
 				sLift = pSimulation->GetWays()->GetCore(sWalk.uiCore)->sLift;
 				iStood += sWalk.bStands ? 1 : 0;
 				iWrong += (sWalk.bStands && ((sWalk.sPlace.x / TRAFFIC_CELL != sLift.x) || (sWalk.sPlace.y / TRAFFIC_CELL != sLift.y))) ? 1 : 0;
@@ -331,6 +379,7 @@ void TestLiftCars(void)
 	ObjectsInit();
 
 	TestOneRide();
+	TestGlassRide();
 	TestManyRides();
 	cMaker.Init();
 	cMaker.Make(1, 256, 256);

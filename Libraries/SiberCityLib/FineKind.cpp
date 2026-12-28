@@ -320,6 +320,7 @@ const SFineKind	gasFineKinds[] =
 	{FK_WeldedPlate,					"welded plate",						72,		82,		80,		FC_Wall,		KIND_SOLID, 0},
 	{FK_OldCapsule,						"old capsule",						142,	142,	126,	FC_Wall,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_TinRoof,						"tin roof",							80,		92,		88,		FC_Wall,		KIND_SOLID, 0},
+	{FK_LiftGlass,						"clear glass in a steel frame",		96,		118,	122,	FC_Glass,		KIND_SOLID | KIND_SEE_THROUGH, 0},
 };
 static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cell.");
 

@@ -375,6 +375,28 @@ EStoreyPlan CRoomPlanner::PickOfficePlan(int32 iStorey)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many storeys its glass lift goes by: the outer cells of a tower's top may be a few lower than the rest.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CRoomPlanner::GetGlassStoreys(void)
+{
+	SInt32Vec2	sLift;
+	SInt32Vec2	sStep;
+	int32		iStoreys;
+
+	sLift = GetInLot(mpsUnit->sGlass);
+	sStep = GetSideStep(mpsUnit->eGlassSide);
+	iStoreys = 0;
+	while ((iStoreys < mpsUnit->iStoreys) && IsBuilt(sLift.x, sLift.y, iStoreys) && IsBuilt(sLift.x + sStep.x, sLift.y + sStep.y, iStoreys))
+	{
+		iStoreys++;
+	}
+	return iStoreys;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A house is all of its unit, or two storeys at a time of what's over a
 // shop.
 //
@@ -396,7 +418,18 @@ void CRoomPlanner::PlanUnit(int32 iUnit)
 		sCore.sLift = mpsUnit->sLift;
 		sCore.eLiftSide = mpsUnit->eLiftSide;
 		sCore.iStoreys = mpsUnit->iStoreys;
+		sCore.bGlass = false;
+		sCore.uiGlass = (uint16)(mpsUnit->bGlass ? mpcRooms->NumCores() + 1 : CITY_NONE);
 		mpcRooms->AddCore(muiLot, &sCore);
+		if (mpsUnit->bGlass)
+		{
+			sCore.sLift = mpsUnit->sGlass;
+			sCore.eLiftSide = mpsUnit->eGlassSide;
+			sCore.iStoreys = GetGlassStoreys();
+			sCore.bGlass = true;
+			sCore.uiGlass = CITY_NONE;
+			mpcRooms->AddCore(muiLot, &sCore);
+		}
 	}
 	for (miStorey = 0; miStorey < mpsUnit->iStoreys; miStorey++)
 	{
@@ -736,6 +769,11 @@ void CRoomPlanner::LoadStorey(void)
 			sLift = GetInLot(mpsUnit->sLift);
 			Set(sLift.x, sLift.y, PC_Core);
 		}
+		if (mpsUnit->bGlass)
+		{
+			sLift = GetInLot(mpsUnit->sGlass);
+			Set(sLift.x, sLift.y, IsBuilt(sLift.x, sLift.y, miStorey) ? PC_Core : PC_Outside);
+		}
 	}
 }
 
@@ -751,6 +789,7 @@ void CRoomPlanner::MakeWays(void)
 {
 	SInt32Vec2	sCore;
 	SInt32Vec2	sDoor;
+	SInt32Vec2	sLanding;
 	bool		bAlongX;
 	int32		iMost;
 	int32		iDeep;
@@ -802,6 +841,11 @@ void CRoomPlanner::MakeWays(void)
 			RunWay(SInt32Vec2(sCore.x + UNIT_CORE - 1, sCore.y - 1), SInt32Vec2(0, -1), iMost);
 			RunWay(SInt32Vec2(sCore.x + UNIT_CORE - 1, sCore.y + UNIT_CORE), SInt32Vec2(0, 1), iMost);
 		}
+	}
+	if (mpsUnit->bCore && mpsUnit->bGlass)
+	{
+		sLanding = GetSideStep(mpsUnit->eGlassSide);
+		Connect(GetInLot(SInt32Vec2(mpsUnit->sGlass.x + sLanding.x, mpsUnit->sGlass.y + sLanding.y)));
 	}
 	for (iSide = 0; (miStorey == 0) && !IsHouse() && !IsWideOpen() && (iSide < CS_Max); iSide++)
 	{

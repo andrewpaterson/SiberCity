@@ -82,6 +82,7 @@ struct SLiftWalk
 	int32		iStorey;	//which storey's doors they're at.
 	bool		bOut;
 	bool		bStands;	//Neither: they're where they stand in one of its cars, whose doors are open.
+	bool		bGlass;		//They're in a glass one, where they're seen all the way, and iStorey's the one that it was at last.
 	SInt32Vec3	sPlace;		//In WALK_UNITS.
 };
 

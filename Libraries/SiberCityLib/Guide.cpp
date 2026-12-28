@@ -24,6 +24,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Guide.h"
 
 
+#define LIFT_GLASS_BEAM		2		//Pixels.
+#define LIFT_GLASS_GLINT	37		//And from one to the next.
 #define CELL_BAR_RAIL		22		//Pixels up a level.
 #define GUIDE_HEIGHT_STEPS	24		//Steps down the line of sight for each fine cell of height.
 #define GUIDE_ACROSS		40		//Of these in a fine cell, x and y go down two each step.
@@ -290,7 +292,7 @@ ARGB32 GetSideColour(uint16 uiKind, ECitySide eSide)
 //////////////////////////////////////////////////////////////////////////
 static bool IsFence(uint16 uiKind)
 {
-	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || (uiKind == FK_Railing) || (uiKind == FK_CellBars);
+	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || (uiKind == FK_Railing) || (uiKind == FK_CellBars) || (uiKind == FK_LiftGlass);
 }
 
 
@@ -333,6 +335,11 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 	{
 		//Two rails across bars that are nearer to each other than a hand.
 		return ((iUp == CELL_BAR_RAIL) || (iUp == CELL_BAR_RAIL + 1) || (iAcross % 4 == 0)) ? FP_Rail : ((iAcross % 4 == 1) ? FP_Wire : FP_Hole);
+	}
+	if (psHit->uiKind == FK_LiftGlass)
+	{
+		//Clear, but for its frame and what glints in it.
+		return ((iAcross == 0) || (iAcross == CELL_HALF_WIDTH - 1) || (iUp < LIFT_GLASS_BEAM)) ? FP_Rail : (((iAcross + iUp) % LIFT_GLASS_GLINT == 0) ? FP_Wire : FP_Hole);
 	}
 	if ((iAcross % (CELL_HALF_WIDTH / 2) == 0) || ((iUp % FINE_HEIGHT == FINE_HEIGHT - 1) && ((psHit->z == PATTERN_SIZE - 1) || (psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, psHit->z + 1)] != psHit->uiKind))))
 	{

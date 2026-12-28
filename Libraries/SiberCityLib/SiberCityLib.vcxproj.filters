@@ -591,6 +591,9 @@
     <ClCompile Include="TurningPictures.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="LiftPictures.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="VehicleColours.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1077,6 +1080,9 @@
       <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="TurningPictures.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="LiftPictures.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="VehicleColours.h">

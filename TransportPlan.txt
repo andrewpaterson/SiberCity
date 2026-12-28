@@ -1,5 +1,5 @@
-Status: steps 1 to 5 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
-Next: step 6's glass lifts
+Status: steps 1 to 6 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
+Next: step 7, the small jobs
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -145,6 +145,14 @@ What comes of it:
      the lift if fewer than 4 wait for it.
    - Measured, with all of both cities watched at 7:00 and city 1 at 17:00: half of them wait a second, 9 in 10 under 6.5
      seconds, and the longest took 35. People get in each other's way no more often than before, and it draws as fast.
+   - Built 2026-12-28 (LiftPictures, and a second core for each such building): the glass lifts. A tower of 16 storeys or
+     more gets one, which is two in each of cities 1 and 2. It's up the corner that's nearest whoever looks, so the tower
+     isn't set in from the street on those two sides. It stops where that corner does, if the top is stepped down.
+   - It has one car, which takes 12 ticks a storey. People take it if it's not much further to than the other lift and
+     not too many wait. They're drawn in it all the way, and nothing hangs on the glass or beside it.
+   - Three of the four carry some 10 to 15 people in the minute or so they were watched at 8:00, up to 8 at once. City 2's
+     tower with few people working in it hardly uses its own. The two towers of city 1 take 2.8 and 5.9 ms to draw, where
+     those that stood there before took 3.7 and 6.2.
 7. Later, each a small job: goods lifts, window cleaners' cradles, barges, crane cabs, a patient in an ambulance,
    prisoners in a police car.
 

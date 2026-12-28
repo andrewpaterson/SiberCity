@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TOWER_STOREYS		6	//A block higher than this is a tower on its podium, if there's room.
 #define STEPPED_STOREYS		14	//One higher than this is stepped in again.
 #define TOWER_INSET			2
+#define GLASS_LIFT_STOREYS	16	//One as high as this has a glass lift too, and goes straight up from its podium at the corner where that is.
 #define LOW_STOREYS			5	//The most of what isn't a tower,
 #define LOW_STOREYS_FRONT	3	//and with its street behind it.
 #define WING_DEPTH			4
@@ -623,6 +624,7 @@ void CBuildingPlanner::PlanBlock(void)
 	int32			iSide;
 	int32			iYard;
 	int32			iTier;
+	int32			iNear;		//As many game cells in at the sides that are seen as at the others, or none.
 	int32			x;
 	int32			y;
 
@@ -643,14 +645,15 @@ void CBuildingPlanner::PlanBlock(void)
 	if ((psPlan->iPodium > 0) && (mpsLot->iStoreys > TOWER_STOREYS) && (cRect.GetWidth() >= BUILDING_NARROWEST + 2 * TOWER_INSET) && (cRect.GetHeight() >= BUILDING_NARROWEST + 2 * TOWER_INSET))
 	{
 		mpsBuilding->aiStoreys[0] = psPlan->iPodium;
-		cRect.Shrink(TOWER_INSET, TOWER_INSET, TOWER_INSET, TOWER_INSET);
+		iNear = (mpsLot->iStoreys >= GLASS_LIFT_STOREYS) ? 0 : 1;
+		cRect.Shrink(TOWER_INSET * (2 - iNear), TOWER_INSET * (2 - iNear), TOWER_INSET * iNear, TOWER_INSET * iNear);
 		mpsBuilding->acTiers[1] = cRect;
 		mpsBuilding->aiStoreys[1] = mpsLot->iStoreys;
 		mpsBuilding->iTiers = 2;
 		if ((mpsLot->iStoreys > STEPPED_STOREYS) && (cRect.GetWidth() >= BUILDING_NARROWEST + 2) && (cRect.GetHeight() >= BUILDING_NARROWEST + 2))
 		{
 			mpsBuilding->aiStoreys[1] = mpsLot->iStoreys * 2 / 3;
-			cRect.Shrink(1, 1, 1, 1);
+			cRect.Shrink(2 - iNear, 2 - iNear, iNear, iNear);
 			mpsBuilding->acTiers[2] = cRect;
 			mpsBuilding->aiStoreys[2] = mpsLot->iStoreys;
 			mpsBuilding->iTiers = 3;
@@ -667,6 +670,28 @@ void CBuildingPlanner::PlanBlock(void)
 			}
 		}
 	}
+	if ((mpsBuilding->iTiers > 1) && (mpsLot->iStoreys >= GLASS_LIFT_STOREYS))
+	{
+		PlaceGlassLift();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Up the corner of the highest tier that's nearest to whoever looks at the city, which all the others have as well.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlaceGlassLift(void)
+{
+	SBuildingUnit*	psUnit;
+	CInt32Rect*		pcRect;
+
+	psUnit = &mpsBuilding->asUnits[0];
+	pcRect = &mpsBuilding->acTiers[mpsBuilding->iTiers - 1];
+	psUnit->bGlass = true;
+	psUnit->sGlass.Init(pcRect->GetRight() - 1, pcRect->GetBottom() - 1);
+	psUnit->eGlassSide = (pcRect->GetWidth() >= pcRect->GetHeight()) ? CS_West : CS_North;
 }
 
 

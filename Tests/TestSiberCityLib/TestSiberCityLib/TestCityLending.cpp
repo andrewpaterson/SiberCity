@@ -26,10 +26,10 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "TestCityHelpers.h"
 
 
-#define LENDING_PEOPLE	1500
+#define LENDING_PEOPLE	2500
 #define LENDING_FROM	(9 * 60)
 #define LENDING_DAYS	6
-#define LENDING_DUE		3			//The day that all that's lent by then is to be given back on.
+#define LENDING_DUE		1			//From this day on all that's lent is to be given back by the next one.
 #define LENDING_LATE	7			//Days late, that it isn't coming back after.
 
 
@@ -174,7 +174,7 @@ static void MakeDue(CCityBehaviour* pcPeople, CArrayTemplate<uint32>* pauiItems)
 
 	for (ui = 0; ui < pcPeople->NumLent(); ui++)
 	{
-		if (pcPeople->GetLent(ui)->uiKind == LEN_Lent)
+		if ((pcPeople->GetLent(ui)->uiKind == LEN_Lent) && (pauiItems->Find(&pcPeople->GetLent(ui)->uiItem) == ARRAY_ELEMENT_NOT_FOUND))
 		{
 			pcPeople->GetLent(ui)->uiDay = pcPeople->GetDay();
 			psPerson = pcPeople->GetPerson(pcPeople->GetLent(ui)->uiFrom);
@@ -237,7 +237,7 @@ static void TestLendingDays(CCitySimulation* pcSimulation)
 	for (iMinute = 0; iMinute < LENDING_DAYS * MINUTES_IN_DAY; iMinute += 5)
 	{
 		TickMinutes(pcSimulation, 5);
-		if (iMinute == LENDING_DUE * MINUTES_IN_DAY)
+		if ((iMinute >= LENDING_DUE * MINUTES_IN_DAY) && (iMinute % MINUTES_IN_DAY == 0))
 		{
 			MakeDue(pcPeople, &auiDue);
 		}

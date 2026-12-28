@@ -592,6 +592,12 @@ bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 		psDest->uiPart = BP_Lift;
 		psDest->uiSide = (uint8)psUnit->eLiftSide;
 	}
+	else if (psUnit->bGlass && (x == psUnit->sGlass.x) && (y == psUnit->sGlass.y))
+	{
+		psDest->uiPart = BP_Lift;
+		psDest->uiSide = (uint8)psUnit->eGlassSide;
+		psDest->uiWalls = (uint8)((mpcBuildings->IsBuilt(x + 1, y, iStorey) ? 0 : (1 << CS_East)) | (mpcBuildings->IsBuilt(x, y + 1, iStorey) ? 0 : (1 << CS_South)));
+	}
 	else if ((x == psUnit->sStair.x) && (y == psUnit->sStair.y))
 	{
 		psDest->uiPart = bTop ? BP_StairWell : BP_StairFoot;
