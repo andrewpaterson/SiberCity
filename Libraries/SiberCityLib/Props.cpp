@@ -790,6 +790,7 @@ static const SPropDesigns	gasDesigns[] =
 	{PR_StudyDesk,		PR_StudyDesk2,		2},
 	{PR_Fridge,			PR_Fridge2,			2},
 	{PR_Television,		PR_Television2,		2},
+	{PR_BrokenTelevision,	PR_BrokenTelevision2,	2},	//In the same order, so that a television looks the same once it breaks.
 	{PR_LampPost,		PR_LampPost2,		2},
 	{PR_Bin,			PR_Bin2,			2},
 	{PR_StreetBench,	PR_StreetBench2,	2},

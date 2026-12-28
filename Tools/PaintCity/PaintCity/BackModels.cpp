@@ -69,6 +69,8 @@ static const SPropBack	gasBacks[] =
 	{"supervisor console", BK_Set, 1}, {"microfiche reader", BK_Set, 1}, {"oscilloscope", BK_Set, 1}, {"patient monitor", BK_Set, 1}, {"card reader", BK_Set, 1}, {"hi fi", BK_Set, 1},
 	{"radio", BK_Set, 1}, {"news ticker", BK_Set, 1}, {"synthesiser", BK_Set, 1}, {"teletype", BK_Set, 1}, {"screened desk", BK_Set, 1}, {"study desk 2", BK_Set, 1},
 	{"game cabinet", BK_Set, 1}, {"employment counter", BK_Set, 1},
+	{"broken television", BK_Set, 1}, {"broken television 2", BK_Set, 1}, {"broken television 3", BK_Set, 1}, {"broken big television", BK_Set, 1},
+	{"broken television crate", BK_Set, 1}, {"broken stamping press", BK_Machine, 1},
 	{"sofa", BK_Padded, 1}, {"sofa 2", BK_Padded, 1}, {"sofa 3", BK_Padded, 1}, {"armchair", BK_Padded, 1}, {"armchair 2", BK_Padded, 1}, {"armchair 3", BK_Padded, 1},
 	{"big painting", BK_Board, 1}, {"moss picture", BK_Board, 1}, {"life ring", BK_Board, 1}, {"candle rack", BK_Board, 1}, {"dressing table", BK_Board, 1},
 	{"karaoke screen", BK_Board, 1}, {"wanted screen", BK_Board, 1}, {"lesson screen", BK_Board, 1}, {"menu board", BK_Board, 1}, {"map stand", BK_Board, 1, true},

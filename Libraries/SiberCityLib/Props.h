@@ -943,6 +943,13 @@ enum EProp
 	PR_TinTank,
 	PR_RoofScrap,
 	PR_RoofHerbBath,
+	PR_BrokenTelevision,
+	PR_BrokenTelevision2,
+	PR_BrokenTelevision3,
+	PR_BrokenTelevisionCrate,
+	PR_BrokenBigTelevision,
+	PR_BrokenStampingPress,
+	PR_BrokenLathe,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 

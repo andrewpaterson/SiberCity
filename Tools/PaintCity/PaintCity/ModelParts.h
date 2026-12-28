@@ -42,6 +42,8 @@ const SPaint	gsShopsGun = {62, 74, 82, false};
 const SPaint	gsSlate = {44, 54, 62, false};
 const SPaint	gsShopsChrome = {164, 176, 176, false};
 const SPaint	gsBrushed = {118, 130, 130, false};
+const SPaint	gsWorksHazard = {206, 160, 58, false};
+const SPaint	gsRig = {58, 92, 98, false};
 const SPaint	gsVinyl = {122, 40, 52, false};
 const SPaint	gsIce = {150, 230, 236, false};
 const SPaint	gsLamp = {252, 214, 138, false};
@@ -84,6 +86,9 @@ void AddPapers(CSolids* pcParts, float64 x, float64 y, float64 z, int32 iSeed = 
 //In shops, bars and launderettes.
 CPaint ShopsRibbedPaint(const SPaint& sColour, float64 fEvery = 1.2);
 void AddShopsCounter(CSolids* pcParts, int32 x1, float64 y0, float64 y1, float64 h, const SPaint& sColour, const SPaint& sGlow, const SPaint& sTop = gsShopsChrome);
+
+//In factories and workshops.
+CPaint StripedPaint(const SPaint& sA = gsWorksHazard, const SPaint& sB = gsDark, float64 fEvery = 1.6);
 
 //What's in any building.
 void AddKnobs(CSolids* pcParts, float64 x0, float64 x1, float64 z, float64 y, int32 iNum, const SPaint& sColour = Rgb(196, 190, 160));

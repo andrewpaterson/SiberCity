@@ -36,6 +36,9 @@
     <ClCompile Include="BankModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="BrokenModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="CanalModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>

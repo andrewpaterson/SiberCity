@@ -83,6 +83,7 @@
   <ItemGroup>
     <ClCompile Include="BackModels.cpp" />
     <ClCompile Include="BankModels.cpp" />
+    <ClCompile Include="BrokenModels.cpp" />
     <ClCompile Include="CanalModels.cpp" />
     <ClCompile Include="DealerModels.cpp" />
     <ClCompile Include="SlumModels.cpp" />

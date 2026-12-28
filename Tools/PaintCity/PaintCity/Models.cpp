@@ -153,6 +153,7 @@ void AddEveryModel(CModels* pcModels)
 	AddMoneyModels(pcModels);
 	AddDealerModels(pcModels);
 	AddSlumModels(pcModels);
+	AddBrokenModels(pcModels);
 	AddBacks(pcModels);
 }
 

@@ -26,8 +26,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Models.h"
 
 
-const SPaint	gsHazard = {206, 160, 58, false};
-const SPaint	gsRig = {58, 92, 98, false};
 const SPaint	gsSheet = {150, 176, 176, false};
 const SPaint	gsHot = {255, 138, 54, false};
 const SPaint	gsBlue = {92, 160, 236, false};
@@ -38,7 +36,7 @@ const SPaint	gsLinen = {150, 178, 180, false};
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static CPaint StripedPaint(const SPaint& sA = gsHazard, const SPaint& sB = gsDark, float64 fEvery = 1.6)
+CPaint StripedPaint(const SPaint& sA, const SPaint& sB, float64 fEvery)
 {
 	return CPaint([=](const SPoint& p, const SPoint& n) { return (PyMod(p.x + p.y + p.z, fEvery) < fEvery / 2) ? sA : sB; });
 }
@@ -223,7 +221,7 @@ static void MakeConveyor(CModels* pcModels)
 			pcModel->Box(x2, y2, 0, x2 + .5, y2 + .5, 2.6, gsShopsGun, FK_CatwalkGrating);
 		}
 	}
-	pcModel->Box(0, .3, 2.4, 8, 4.4, 3, gsHazard, FK_CatwalkGrating);
+	pcModel->Box(0, .3, 2.4, 8, 4.4, 3, gsWorksHazard, FK_CatwalkGrating);
 	pcModel->Box(0, .7, 3, 8, 4, 3.2, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 1) > .16) ? Rgb(40, 46, 50) : Rgb(84, 94, 96); }, FK_CatwalkGrating);
 	for (i = 0; i < 3; i++)
 	{
@@ -247,7 +245,7 @@ static void MakeConveyor(CModels* pcModels)
 static void MakeAssemblyBench(CModels* pcModels)
 {
 	const float64	afX[] = {0, 6.7};
-	const SPaint	asColours[] = {gsRig, Rgb(150, 84, 58), gsRig, gsHazard, gsRig, Rgb(150, 84, 58)};
+	const SPaint	asColours[] = {gsRig, Rgb(150, 84, 58), gsRig, gsWorksHazard, gsRig, Rgb(150, 84, 58)};
 	CModel*			pcModel;
 	int32			i;
 	float64			x;
@@ -333,7 +331,7 @@ static void MakeRobotArm(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeToolBoard(CModels* pcModels)
 {
-	const SPaint	asColours[] = {gsRed, gsShopsChrome, gsHazard, gsShopsChrome, gsRed, gsCyan, gsShopsChrome};
+	const SPaint	asColours[] = {gsRed, gsShopsChrome, gsWorksHazard, gsShopsChrome, gsRed, gsCyan, gsShopsChrome};
 	CModel*			pcModel;
 	int32			i;
 	SPaint			sColour;
@@ -360,7 +358,7 @@ static void MakeToolBoard(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakePartsBins(CModels* pcModels)
 {
-	const struct {SPaint sColour; SPaint sD;}	asRows[] = {{gsRig, gsShopsChrome}, {gsHazard, gsSlate}, {Rgb(150, 84, 58), gsBrushed}};
+	const struct {SPaint sColour; SPaint sD;}	asRows[] = {{gsRig, gsShopsChrome}, {gsWorksHazard, gsSlate}, {Rgb(150, 84, 58), gsBrushed}};
 	CModel*	pcModel;
 	int32	i;
 	int32	j;
@@ -485,8 +483,8 @@ static void MakeForklift(CModels* pcModels)
 
 	pcModel = pcModels->Add("forklift");
 	pcModel->Room(1, 3, 0, 4, 7, 1, FK_SteelGirder);
-	pcModel->Box(.6, 0, .5, 4.4, 3.4, 2.8, gsHazard, FK_CarBody);
-	pcModel->Box(.6, 0, 2.8, 4.4, 1.2, 3.6, gsHazard, FK_CarBody);
+	pcModel->Box(.6, 0, .5, 4.4, 3.4, 2.8, gsWorksHazard, FK_CarBody);
+	pcModel->Box(.6, 0, 2.8, 4.4, 1.2, 3.6, gsWorksHazard, FK_CarBody);
 	for (i = 0; i < 2; i++)
 	{
 		x = afX[i];
@@ -642,7 +640,7 @@ static void MakeSteelDrums(CModels* pcModels)
 	{
 		{1.5, 1.5, 0, gsRig},
 		{4.6, 1.5, 0, Rgb(150, 84, 58)},
-		{1.5, 4.6, 0, gsHazard},
+		{1.5, 4.6, 0, gsWorksHazard},
 		{4.6, 4.6, 0, gsRig},
 		{3, 2.4, 3.6, gsRig},
 	};
@@ -726,7 +724,7 @@ static void MakeVehicleLift(CModels* pcModels)
 		for (j = 0; j < 2; j++)
 		{
 			y = aiY[j];
-			pcModel->Box(x, y, 0, x + 1, y + 1, 11, gsHazard, FK_SteelGirder);
+			pcModel->Box(x, y, 0, x + 1, y + 1, 11, gsWorksHazard, FK_SteelGirder);
 			pcModel->Box(x, y, 4.4, x + 1, y + 1.6, 5, gsShopsChrome, FK_SteelGirder);
 		}
 	}
@@ -750,7 +748,7 @@ static void MakeVehicleLift(CModels* pcModels)
 		pcModel->Box(13.9, y2, 5.5, 14.05, y2 + .8, 6, Rgb(255, 240, 190), FK_Headlight)->Keep();
 	}
 	pcModel->Box(10.2, 7, 2, 10.8, 7.06, 2.8, gsGreen)->Keep();
-	pcModel->Cylinder(2, 7.5, 3.6, .6, .3, 1.8, gsHazard, FK_HalonCylinder);
+	pcModel->Cylinder(2, 7.5, 3.6, .6, .3, 1.8, gsWorksHazard, FK_HalonCylinder);
 	pcModel->Box(7, 4.2, 1, 8, 4.3, 1.5, gsLamp)->Keep();
 }
 
@@ -1386,7 +1384,7 @@ static void MakePlayBlocks(CModels* pcModels)
 //////////////////////////////////////////////////////////////////////////
 static void MakeClimbingFrame(CModels* pcModels)
 {
-	const struct {float64 x; float64 y; SPaint sColour;}	asRows[] = {{.4, .4, gsRed}, {6.4, .4, gsCyan}, {.4, 4.4, gsHazard}, {6.4, 4.4, gsRed}};
+	const struct {float64 x; float64 y; SPaint sColour;}	asRows[] = {{.4, .4, gsRed}, {6.4, .4, gsCyan}, {.4, 4.4, gsWorksHazard}, {6.4, 4.4, gsRed}};
 	const float64 afY[] = {.4, 4.4};
 	const float64 afZ[] = {2, 4.2, 6.4};
 	const float64 afX[] = {.4, 2.4, 4.4, 6.4};
@@ -1580,7 +1578,7 @@ static void MakeTransformer(CModels* pcModels)
 	}
 	pcModel->Box(2.2, 5, 3, 4.2, 5.06, 4.8, [](const SPoint& p, const SPoint& n)
 	{
-		return ((fabs(p.x - 3.2) < (4.8 - p.z) * .55) && !((fabs(p.x - 3.2) < .12) && (p.z < 4.1))) ? gsHazard : gsDark;
+		return ((fabs(p.x - 3.2) < (4.8 - p.z) * .55) && !((fabs(p.x - 3.2) < .12) && (p.z < 4.1))) ? gsWorksHazard : gsDark;
 	})->Keep();
 }
 
@@ -1652,7 +1650,7 @@ static void MakeTurbine(CModels* pcModels)
 	float64			x;
 
 	pcModel = pcModels->Add("turbine", 2);
-	pcModel->Box(0, .4, 0, 15.4, 6.8, 1.4, StripedPaint(gsHazard, gsShopsGun, 2), FK_Generator);
+	pcModel->Box(0, .4, 0, 15.4, 6.8, 1.4, StripedPaint(gsWorksHazard, gsShopsGun, 2), FK_Generator);
 	pcModel->Cylinder(0, 3.6, 4.2, 3, 1, 9, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 1.6) < .2) ? Times(gsRig, .62) : gsRig; }, FK_Generator);
 	pcModel->Cylinder(0, 3.6, 4.2, 2.2, 9, 11, gsShopsChrome, FK_Generator);
 	pcModel->Box(11, 1.2, 1.4, 15, 6, 6.4, [](const SPoint& p, const SPoint& n) { return (PyMod(p.z, .9) < .24) ? Times(gsShopsGun, .6) : gsShopsGun; }, FK_Generator);
@@ -1705,7 +1703,7 @@ static void MakeValvePipes(CModels* pcModels)
 	const struct {float64 z; SPaint sColour;}	asRows[] = {{1.4, Rgb(64, 116, 140)}, {4, Rgb(150, 84, 58)}, {6.6, gsBrushed}};
 	const float64 afZ[] = {1.4, 4, 6.6};
 	const float64 afX[] = {.6, 5.8};
-	const struct {float64 x; float64 z; SPaint sColour;}	asRows2[] = {{3.5, 1.4, gsRed}, {2.4, 4, gsHazard}, {4.4, 6.6, gsRed}};
+	const struct {float64 x; float64 z; SPaint sColour;}	asRows2[] = {{3.5, 1.4, gsRed}, {2.4, 4, gsWorksHazard}, {4.4, 6.6, gsRed}};
 	const float64 afX2[] = {0, 6.7};
 	CModel*	pcModel;
 	int32	i;

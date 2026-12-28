@@ -78,7 +78,13 @@ void TestPropDesigns(void)
 			AssertInt(GetPlainProp(uiProp), GetPlainProp(GetPropDesign(GetPlainProp(uiProp), iPick)));
 		}
 	}
-	AssertInt(35, iDesigns);
+	AssertInt(37, iDesigns);
+	for (iPick = 0; iPick < 7; iPick++)
+	{
+		//A television looks the same once it breaks.
+		AssertInt(GetPropDesign(PR_Television, iPick) == PR_Television ? 0 : GetPropDesign(PR_Television, iPick) - PR_Television2 + 1,
+			GetPropDesign(PR_BrokenTelevision, iPick) - PR_BrokenTelevision);
+	}
 	AssertInt(PR_LampPost, GetPlainProp(PR_LampPost3));
 	AssertInt(PR_LampPost2, GetPropDesign(PR_LampPost, 1));
 	AssertInt(PR_LampPost3, GetPropDesign(PR_LampPost, 5));

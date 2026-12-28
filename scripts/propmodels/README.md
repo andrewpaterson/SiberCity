@@ -41,6 +41,7 @@ A picture that hasn't changed isn't written again.
 | `MoneyModels` | What's in banks |
 | `DealerModels` | A car dealer's. The plinth is half of one: two make a whole, the second turned round. Its neon cars are in `NeonModels` |
 | `SlumModels` | The slum's: balconies, awnings, signs and a ladder on its walls, walkways and washing over its alleys, a shared tap and toilet, and what's on its roofs |
+| `BrokenModels` | Televisions and works machines once they break. Each takes the cells of the working one, to stand in its place |
 | `PlainModels` | The four whose cells are in `Props.cpp` |
 | `BackModels` | The backs of what has a front: a table says which props have one, and whether it's a cabinet's, a machine's, a television's, a padded one or a board |
 
