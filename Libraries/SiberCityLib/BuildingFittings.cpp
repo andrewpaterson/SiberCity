@@ -638,9 +638,9 @@ void CBuildingFittings::FitHomeWall(const SWallCell* psWall)
 	if ((psWall->iAlong % iEvery == iEvery - 1) && (mpsBuilding->eKind != BK_Capsules) && (GetLotChance(CH_Balconies) < 80))
 	{
 		uiProp = PR_Balcony;
-		uiProp = (iChance < 60) ? PR_BalconyPlants : uiProp;
-		uiProp = (iChance < 38) ? PR_BalconyWashing : uiProp;
-		uiProp = (iChance < 18) ? PR_BalconyCooler : uiProp;
+		uiProp = (iChance < 60) ? (uint16)PR_BalconyPlants : uiProp;
+		uiProp = (iChance < 38) ? (uint16)PR_BalconyWashing : uiProp;
+		uiProp = (iChance < 18) ? (uint16)PR_BalconyCooler : uiProp;
 		Hang(psWall, 0, uiProp);
 	}
 	else if (iChance < 14)

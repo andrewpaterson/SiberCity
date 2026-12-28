@@ -177,7 +177,7 @@ bool CCityBehaviour::Ask(uint16 uiWho, uint16 uiOther, uint16 uiTask, uint16 uiS
 	}
 	psInvite = GetInvite(uiOther);
 	psInvite->uiBy = uiWho;
-	psInvite->uiTask = (uint16)((uiTask == PTA_EatAtHome) ? PTA_JoinMeal : uiTask);
+	psInvite->uiTask = (uint16)((uiTask == PTA_EatAtHome) ? (uint16)PTA_JoinMeal : uiTask);
 	psInvite->uiShop = uiShop;
 	psInvite->uiUntil = (uint16)(muiNow + ASK_LASTS);
 	psInvite->bBegun = false;
@@ -339,7 +339,7 @@ bool CCityBehaviour::FindInvited(uint16 uiWho, SWant* psWant)
 	{
 		memset(auiUrgencies, 0, sizeof(auiUrgencies));
 		auiUrgencies[uiNeed] = ALONG_URGENCY;
-		uiFound = (uint16)((psInvite->uiTask == PTA_JoinMeal) ? PTA_EatAtHome : psInvite->uiTask);
+		uiFound = (uint16)((psInvite->uiTask == PTA_JoinMeal) ? (uint16)PTA_EatAtHome : psInvite->uiTask);
 		if (!ChooseAround(uiWho, auiUrgencies, psWant) || (psWant->uiTask != uiFound))
 		{
 			return false;

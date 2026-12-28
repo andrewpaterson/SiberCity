@@ -293,7 +293,7 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 		memset(aiKinds, 0, sizeof(aiKinds));
 		for (uiRoom = psHome->uiFirstRoom; uiRoom < (size)psHome->uiFirstRoom + psHome->uiRooms; uiRoom++)
 		{
-			aiKinds[(cRooms.GetRoom(uiRoom)->uiHome == ui) ? cRooms.GetRoom(uiRoom)->uiKind : RK_None]++;
+			aiKinds[(cRooms.GetRoom(uiRoom)->uiHome == ui) ? cRooms.GetRoom(uiRoom)->uiKind : (uint8)RK_None]++;
 		}
 		iNoBeds += (psHome->uiBeds == 0) ? 1 : 0;
 		iNoSleep += (aiKinds[RK_Bedroom] + aiKinds[RK_Studio] + aiKinds[RK_OpenPlan] + aiKinds[RK_Shack] + aiKinds[RK_Pods] + aiKinds[RK_Bunks] + aiKinds[RK_Squat] == 0) ? 1 : 0;

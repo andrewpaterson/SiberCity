@@ -101,7 +101,7 @@ EPersonPose GetPoseOf(uint8 uiPose)
 
 	uiLegs = (uint8)(uiPose & CREATURE_LEGS);
 	uiArms = (uint8)(uiPose >> PERSON_ARMS_SHIFT);
-	return (EPersonPose)aauiPoses[(uiLegs > CPO_Lying) ? CPO_Standing : uiLegs][(uiArms > PAR_InPockets) ? PAR_Down : uiArms];
+	return (EPersonPose)aauiPoses[(uiLegs > CPO_Lying) ? (uint8)CPO_Standing : uiLegs][(uiArms > PAR_InPockets) ? (uint8)PAR_Down : uiArms];
 }
 
 

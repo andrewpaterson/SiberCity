@@ -255,7 +255,7 @@ void DressFromWardrobe(CItemStore* pcItems, uint32 uiWardrobe, uint32 uiWorn, SP
 	}
 	if (uiDress > PDR_Home)
 	{
-		uiDress = (uint8)(((uiDress == PDR_Bare) && ((eAge == AG_Child) || (eAge == AG_Teen))) ? PDR_Wash : uiDress);
+		uiDress = (uint8)(((uiDress == PDR_Bare) && ((eAge == AG_Child) || (eAge == AG_Teen))) ? (uint8)PDR_Wash : uiDress);
 		DressPerson(psWear, uiPerson, eAge, (EPersonDress)uiDress);
 		return;
 	}

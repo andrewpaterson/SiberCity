@@ -131,7 +131,11 @@ static void TestTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	uiChild = FindTestDriver(pcPeople, false);
 	AssertTrue(uiChild != BEHAVIOUR_NONE);
 	AssertFalse(pcDrives->Choose(uiChild, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
-	for (uiWithout = 0; pcVehicles->GetOf(pcPeople->GetPerson(uiWithout)->uiHousehold) != BEHAVIOUR_NONE; uiWithout++);
+	uiWithout = 0;
+	while (pcVehicles->GetOf(pcPeople->GetPerson(uiWithout)->uiHousehold) != BEHAVIOUR_NONE)
+	{
+		uiWithout++;
+	}
 	AssertFalse(pcDrives->Choose(uiWithout, sFrom, sTo, TEST_DRIVES_FAR, &sChosen));
 	AssertSize(0, pcDrives->NumTaken());
 

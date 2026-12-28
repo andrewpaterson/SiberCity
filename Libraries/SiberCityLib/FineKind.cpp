@@ -327,7 +327,7 @@ static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cel
 //////////////////////////////////////////////////////////////////////////
 const SFineKind* GetFineKind(uint16 uiKind)
 {
-	return &gasFineKinds[(uiKind < FK_Max) ? uiKind : FK_Air];
+	return &gasFineKinds[(uiKind < FK_Max) ? uiKind : (uint16)FK_Air];
 }
 
 

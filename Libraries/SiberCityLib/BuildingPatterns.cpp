@@ -135,7 +135,7 @@ static void MakeWindow(SFinePattern* psPattern, const SBuildingStyle* psStyle, E
 	int32	iBottom;
 	int32	iTop;
 
-	uiGlass = (eFront == WF_Blind) ? FK_BlindLitGlassPane : (IsLitFront((uint8)eFront) ? FK_LitGlassPane : psStyle->uiGlass);
+	uiGlass = (eFront == WF_Blind) ? (uint16)FK_BlindLitGlassPane : (IsLitFront((uint8)eFront) ? (uint16)FK_LitGlassPane : psStyle->uiGlass);
 	iBottom = bUpper ? 0 : WINDOW_SILL_Z;
 	iTop = bUpper ? WINDOW_HEAD_Z : PATTERN_SIZE;
 	if ((eFront == WF_Fan) && (psStyle->eWindow != WS_Curtain) && (psStyle->eWindow != WS_None))
@@ -688,7 +688,7 @@ bool GetBuildingProp(SBuildingFeatures* psFeatures, uint16* puiProp, uint8* puiT
 		break;
 	case BP_Roof:
 		*puiProp = auiRoofs[psFeatures->uiThing];
-		*puiTurn = (psFeatures->uiThing == RT_Dish) ? CS_South : psFeatures->uiSide;
+		*puiTurn = (psFeatures->uiThing == RT_Dish) ? (uint8)CS_South : psFeatures->uiSide;
 		break;
 	case BP_Yard:
 		*puiProp = auiYards[psFeatures->uiThing];

@@ -461,7 +461,7 @@ void CBuildingFeatures::GetWallLayout(int32 x, int32 y, SWallLayout* psDest)
 	psDest->uiBottom = (iChance < (int32)NUM_ROWS(auiBottoms) * BOTTOM_EACH) ? auiBottoms[iChance / BOTTOM_EACH] : (uint8)WF_Dark;
 	iChance = GetChance(iAt, iUp, CH_WallWindow);
 	psDest->uiWindow = (uint8)((iChance < 45) ? WF_Dark : ((iChance < 72) ? WF_Pair : ((iChance < 84) ? WF_Small : WF_Dark)));
-	psDest->uiOther = (uint8)((GetChance(iAt, iUp, CH_WallOther) < 25) ? ((psDest->uiWindow == WF_Dark) ? WF_Pair : WF_Dark) : psDest->uiWindow);
+	psDest->uiOther = (uint8)((GetChance(iAt, iUp, CH_WallOther) < 25) ? (uint8)((psDest->uiWindow == WF_Dark) ? WF_Pair : WF_Dark) : psDest->uiWindow);
 	if (eShape == WS_Slot)
 	{
 		psDest->uiWindow = WF_Dark;		//One high up along the wall, whatever else there is.
@@ -563,7 +563,7 @@ uint8 CBuildingFeatures::GetIndoorThing(int32 x, int32 y, int32 iStorey)
 		return IT_Column;
 	}
 	iChance = GetChance(x, y, CH_IndoorThing + iStorey);
-	return (iChance < 70) ? gasLotPlans[psLot->eUse].auiIndoor[(iChance < 45) ? 0 : 1] : IT_None;
+	return (iChance < 70) ? gasLotPlans[psLot->eUse].auiIndoor[(iChance < 45) ? 0 : 1] : (uint8)IT_None;
 }
 
 

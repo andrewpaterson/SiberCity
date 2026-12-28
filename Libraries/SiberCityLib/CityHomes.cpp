@@ -323,7 +323,7 @@ void CCityHomes::AddArea(EHomeArea eArea, size uiLot, uint16 uiHome)
 	psArea->uiToilet = BEHAVIOUR_NONE;
 	psArea->uiServices = 0;
 	psArea->uiArea = (uint8)eArea;
-	psArea->uiKind = (uint8)((uiHome != CITY_NONE) ? mpcCity->mcRooms.GetHome(uiHome)->uiKind : HK_None);
+	psArea->uiKind = (uint8)((uiHome != CITY_NONE) ? mpcCity->mcRooms.GetHome(uiHome)->uiKind : (uint8)HK_None);
 	psArea->uiBeds = 0;
 	psArea->uiCots = 0;
 	psArea->bLate = false;
@@ -950,7 +950,7 @@ void CCityHomes::SetServices(void)
 	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
 	{
 		psSpot = masSpots.Get((size)uiSpot);
-		uiService = (uint8)((psSpot->uiAt == PAT_Goods) ? SV_Food : ((psSpot->uiAt == PAT_Washer) ? SV_Laundry : GetServiceOf(psSpot->uiTask)));
+		uiService = (uint8)((psSpot->uiAt == PAT_Goods) ? (uint8)SV_Food : ((psSpot->uiAt == PAT_Washer) ? (uint8)SV_Laundry : GetServiceOf(psSpot->uiTask)));
 		psArea->uiServices |= (uiService != SV_None) ? (uint32)1 << uiService : 0;
 	}
 }
