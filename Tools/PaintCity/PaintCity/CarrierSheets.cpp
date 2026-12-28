@@ -33,6 +33,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define VIEW_BACK		1.2			//Fine cells east, and as many south, that the eye's further off for each one it's higher.
 #define GLASS_BAND		.45			//Fine cells over and under the windows that the painted ones' light may have got to.
 #define STREAK_WIDE		2.0			//A pane that's as wide as this has the street's light on it.
+#define RIM_FAR			.4			//The most fine cells along a vehicle that a pixel of a pane's edge is, on a face that's seen from nearly along it.
 #define FLOOR_HIGH		.5
 #define WALL_THICK		.3
 #define SEAT_HALF		1.05		//Half as wide as a seat, and as deep.
@@ -94,6 +95,8 @@ struct SCarrierLine
 
 
 static const SPaint	gsFrame = {24, 36, 37, false};
+static const SPaint	gsRimDark = {15, 24, 26, false};		//The edge of a pane where it faces away from the light,
+static const SPaint	gsRimLight = {126, 162, 154, false};	//and where it faces it.
 static const SPaint	gsStreak = {122, 150, 150, false};
 static const SPaint	gsNight = {30, 40, 50, false};
 static const SPaint	gsFloor = {172, 124, 74, false};
@@ -273,6 +276,79 @@ static const SShellGlass* FindGlass(const SCarrierShell* psShell, const SShellPl
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How much of the light is on a pane's edge that slopes that way, along the vehicle, across it and up: from 0 to 1.  It comes from
+// over the left of the screen, as it does on everything (GetBrightness).
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetRimLight(float64 fAlong, float64 fAcross, float64 fUp, uint8 uiHeading)
+{
+	float64	fForwardX;
+	float64	fForwardY;
+	float64	fLeft;
+
+	fForwardX = sin(PyRadians(uiHeading * 360.0 / VEHICLE_HEADINGS));
+	fForwardY = -cos(PyRadians(uiHeading * 360.0 / VEHICLE_HEADINGS));
+	fLeft = (fAlong * fForwardY + fAcross * fForwardX) - (fAlong * fForwardX - fAcross * fForwardY);
+	return PyGreater(0.0, PyLesser(1.0, .5 + fLeft * .25 + fUp * .5));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The panes are set back into the vehicle, so there's an edge a pixel wide round each: its sill's lit, it's dark under its top, and one of
+// its sides is lighter than the other.  The sill's seen from over it, so it's a pixel wider, over the bottom of the pane.  False if it isn't
+// at an edge.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool PaintRim(const SCarrierShell* psShell, const SShellPlace* psPlace, uint8 uiHeading, SPaint* psPaint)
+{
+	const SShellGlass*	psGlass;
+	float64				fPixelAlong;
+	float64				fPixelUp;
+	float64				fAngle;
+	float64				fLight;
+	float64				fSide;
+	bool				bEnd;
+	int32				i;
+
+	bEnd = (psPlace->eFace == SF_Front) || (psPlace->eFace == SF_Back);
+	fAngle = PyRadians(uiHeading * 360.0 / VEHICLE_HEADINGS);
+	fPixelAlong = PyLesser(RIM_FAR, .2 / PyGreater(.01, fabs(bEnd ? (cos(fAngle) - sin(fAngle)) : (sin(fAngle) + cos(fAngle)))));
+	fPixelUp = 1.0 / FINE_HEIGHT;
+	for (i = 0; i < psShell->iGlass; i++)
+	{
+		psGlass = &psShell->asGlass[i];
+		if ((psGlass->eFace != psPlace->eFace) || (psPlace->fAlong < psGlass->fFrom - fPixelAlong) || (psPlace->fAlong >= psGlass->fTo + fPixelAlong) ||
+			(psPlace->z < psGlass->fLow - fPixelUp) || (psPlace->z >= psGlass->fHigh + fPixelUp))
+		{
+			continue;
+		}
+		if (psPlace->z < psGlass->fLow + fPixelUp)
+		{
+			fLight = (psPlace->z < psGlass->fLow) ? .55 : GetRimLight(0, 0, 1, uiHeading);
+		}
+		else if (psPlace->z >= psGlass->fHigh)
+		{
+			fLight = GetRimLight(0, 0, -1, uiHeading);
+		}
+		else if ((psPlace->fAlong < psGlass->fFrom) || (psPlace->fAlong >= psGlass->fTo))
+		{
+			fSide = (psPlace->fAlong < psGlass->fFrom) ? 1 : -1;	//It slopes towards the pane.
+			fLight = GetRimLight(bEnd ? 0 : fSide, bEnd ? fSide : 0, 0, uiHeading) * .7;
+		}
+		else
+		{
+			return false;
+		}
+		*psPaint = Truncate(gsRimDark.r + (gsRimLight.r - gsRimDark.r) * fLight, gsRimDark.g + (gsRimLight.g - gsRimDark.g) * fLight, gsRimDark.b + (gsRimLight.b - gsRimDark.b) * fLight);
+		return true;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The street's light on a pane that's wide enough: a line across it.  The rest of it's a hole.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -417,6 +493,7 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 	SShellPlace			sPlace;
 	const SShellGlass*	psGlass;
 	SPaint				sPaint;
+	SPaint				sRim;
 	int32				x;
 	int32				y;
 
@@ -436,7 +513,11 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 			sPlace = FindShellPlace(psShell, &sLine);
 			sPaint = pcPainted->GetPaint(cBox.GetLeft() + x, cBox.GetTop() + y);
 			psGlass = FindGlass(psShell, &sPlace, false);
-			if (psGlass != NULL)
+			if (PaintRim(psShell, &sPlace, uiHeading, &sRim))
+			{
+				sPaint = sRim;
+			}
+			else if (psGlass != NULL)
 			{
 				sPaint = PaintGlass(psGlass, &sPlace);
 			}
