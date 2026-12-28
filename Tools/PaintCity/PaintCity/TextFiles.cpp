@@ -50,6 +50,28 @@ bool ReadText(CChars* pszDest, const char* szFileName)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+bool ReadJSON(CJSONDocument* pcDest, const char* szFileName)
+{
+	CFileUtil	cFileUtil;
+	void*		pvText;
+	size		uiSize;
+	bool		bResult;
+
+	pvText = cFileUtil.ReadAll(szFileName, &uiSize);
+	bResult = (pvText != NULL) && pcDest->Parse((const char*)pvText, uiSize);
+	if (!bResult)
+	{
+		printf("%s: can't be read\n", szFileName);
+	}
+	free(pvText);
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 bool StartLibraryText(CChars* pszDest)
 {
 	size	uiEnd;

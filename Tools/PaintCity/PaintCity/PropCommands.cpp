@@ -24,9 +24,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityLayout.h"
 #include "Commands.h"
+#include "PropBacks.h"
 #include "PropCommands.h"
 #include "PropSheets.h"
 #include "PropTables.h"
+#include "PropTakes.h"
 
 
 #define TURNING_WAYS		12		//Round a circle, in rows of so many.
@@ -194,7 +196,7 @@ static bool Finish(int iArguments, char** aszArguments)
 
 	cModels.Init();
 	AddEveryModel(&cModels);
-	if (!AreNames(&cModels, iArguments, aszArguments))
+	if (!cModels.HasAll(iArguments, aszArguments))
 	{
 		cModels.Kill();
 		return false;
@@ -573,6 +575,9 @@ static const SCommand	gasPropCommands[] =
 	{"boxes",	0,	WriteBoxes,		"",								"the tables in SiberCityLib's PropBoxes.cpp and the props' numbers in its Props.h, from their models"},
 	{"guides",	3,	DrawGuides,		"<tag> <strip.png> <names...>",	"guides to paint, several props on each.  A name may end in its turns: \"roof hut:03\""},
 	{"finish",	0,	Finish,			"[names...]",					"Pictures/Props, painted where there's a painting"},
+	{"takes",	2,	LookAtTakes,	"<out.png> <names or sheets...>",	"a page of what was painted again: each one's guide and its takes, and how much of it they've lost.  \"radio:2\" is one turn"},
+	{"choose",	2,	ChooseTakes,	"<name> <take>...",				"which take is used, in better.json.  \"radio:2\" 0 is none of them for that turn"},
+	{"backs",	1,	FindPlainBacks,	"<out.png> [names...]",			"a page of those whose backs are still plain, or all that are named, in their four turns"},
 	{"turning",	0,	DrawTurning,	"",								"Pictures/Turning, what turns twelve ways round"},
 	{"plain",	1,	RunPlain,		"look <out.png> | guides <strip.png> | finish",	"the swivel chair, mainframe, tape drive and billboard, whose cells are in Props.cpp"},
 	{"look",	1,	Look,			"<out.png> [names...]",			"a page of models: those whose names start so"},

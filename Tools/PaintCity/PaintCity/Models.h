@@ -38,6 +38,7 @@ public:
 	size		NumModels(void) const;
 	CModel*		Get(size ui);
 	CModel*		Get(const char* szName);		//NULL if none is called that.
+	bool		HasAll(int32 iNames, char** aszNames);		//Says which isn't one.
 };
 
 

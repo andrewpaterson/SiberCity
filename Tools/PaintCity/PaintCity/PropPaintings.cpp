@@ -23,25 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "PropPaintings.h"
-
-
-#define WHERE_ENDING	" where.json"
-#define PAINTED_TAKES	3
-#define PLACE_NUMBERS	7
-
-
-//The numbers after the name in each row of a sheet's where.json: the turn, where it is on the sheet, and the box of the prop's view
-//that's there.
-enum EPaintingPlace
-{
-	PP_Turn,
-	PP_SheetX,
-	PP_SheetY,
-	PP_Left,
-	PP_Top,
-	PP_Right,
-	PP_Bottom,
-};
+#include "TextFiles.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -58,7 +40,7 @@ bool CPropPaintings::Init(const char* szSheets)
 
 	masPaintings.Init();
 	mcBetter.Init();
-	bResult = !cFileUtil.Exists(PAINTED_FOLDER "better.json") || ReadJSON(&mcBetter, PAINTED_FOLDER "better.json");
+	bResult = !cFileUtil.Exists(BETTER_FILE) || ReadJSON(&mcBetter, BETTER_FILE);
 	FindFileNames(&aszFiles, PAINTED_FOLDER, "json");
 	for (ui = 0; ui < aszFiles.NumElements(); ui++)
 	{
@@ -163,29 +145,6 @@ void CPropPaintings::CopyTurn(const char* szFrom, const char* szTo, int32 iTurn)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Initialises it only if it can be read.
-//
-//////////////////////////////////////////////////////////////////////////
-bool CPropPaintings::ReadJSON(CJSONDocument* pcDest, const char* szFileName)
-{
-	CFileUtil	cFileUtil;
-	void*		pvText;
-	size		uiSize;
-	bool		bResult;
-
-	pvText = cFileUtil.ReadAll(szFileName, &uiSize);
-	bResult = (pvText != NULL) && pcDest->Parse((const char*)pvText, uiSize);
-	if (!bResult)
-	{
-		printf("%s: can't be read\n", szFileName);
-	}
-	free(pvText);
-	return bResult;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Which of its takes is used. One turn's may be another than the rest's, and is called "<name>:<turn>".
 //
 //////////////////////////////////////////////////////////////////////////
@@ -227,13 +186,7 @@ bool CPropPaintings::AddSheet(const char* szSheet)
 	bAgain = strncmp(szSheet, "again ", 6) == 0;
 	for (iTake = 1; bResult && (iTake <= PAINTED_TAKES); iTake++)
 	{
-		szName.Init(PAINTED_FOLDER);
-		szName.Append(szSheet)->Append(" painted");
-		if (iTake > 1)
-		{
-			szName.Append(" ")->Append(iTake);
-		}
-		szName.Append(".png");
+		InitTakeName(&szName, szSheet, iTake);
 		if (cFileUtil.Exists(szName.Text()))
 		{
 			bResult = AddTake(&cWhere, szName.Text(), bAgain, iTake);
@@ -254,25 +207,17 @@ bool CPropPaintings::AddTake(CJSONDocument* pcWhere, const char* szPicture, bool
 {
 	SPropPainting*	psOld;
 	CSheet			cSheet;
-	const char*		szName;
-	int32			aiPlaces[PLACE_NUMBERS];
+	char*			szName;
+	int32			aiPlaces[PP_Last];
 	bool			bLoaded;
 	bool			bResult;
 	size			uiRow;
-	size			uiNode;
-	int32			i;
 
 	bLoaded = false;
 	bResult = true;
 	for (uiRow = pcWhere->GetFirst(pcWhere->GetRoot()); bResult && (uiRow != JSON_NONE); uiRow = pcWhere->GetNext(uiRow))
 	{
-		uiNode = pcWhere->GetFirst(uiRow);
-		szName = pcWhere->GetText(uiNode);
-		for (i = 0; i < PLACE_NUMBERS; i++)
-		{
-			uiNode = pcWhere->GetNext(uiNode);
-			aiPlaces[i] = atoi(pcWhere->GetText(uiNode));
-		}
+		szName = ReadPlaces(pcWhere, uiRow, aiPlaces);
 		psOld = Get(szName, aiPlaces[PP_Turn]);
 		if (bAgain ? (GetBetter(szName, aiPlaces[PP_Turn]) != iTake) : ((iTake > 1) || ((psOld != NULL) && psOld->bAgain)))
 		{
@@ -318,5 +263,42 @@ void CPropPaintings::AddPainting(CSheet* pcSheet, const char* szName, const int3
 			psPainting->cPicture.Set(x, y, pcSheet->Get(aiPlaces[PP_SheetX] + x, aiPlaces[PP_SheetY] + y));
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void InitTakeName(CChars* pszDest, const char* szSheet, int32 iTake)
+{
+	pszDest->Init(PAINTED_FOLDER);
+	pszDest->Append(szSheet)->Append(" painted");
+	if (iTake > 1)
+	{
+		pszDest->Append(" ")->Append(iTake);
+	}
+	pszDest->Append(".png");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+char* ReadPlaces(CJSONDocument* pcWhere, size uiRow, int32* aiPlaces)
+{
+	size	uiName;
+	size	uiNode;
+	int32	i;
+
+	uiName = pcWhere->GetFirst(uiRow);
+	uiNode = uiName;
+	for (i = 0; i < PP_Last; i++)
+	{
+		uiNode = pcWhere->GetNext(uiNode);
+		aiPlaces[i] = atoi(pcWhere->GetText(uiNode));
+	}
+	return pcWhere->GetText(uiName);
 }
 

@@ -154,12 +154,14 @@
     <ClCompile Include="PointSet.cpp" />
     <ClCompile Include="PoseMender.cpp" />
     <ClCompile Include="Prism.cpp" />
+    <ClCompile Include="PropBacks.cpp" />
     <ClCompile Include="PropCommands.cpp" />
     <ClCompile Include="PropGuides.cpp" />
     <ClCompile Include="PropPainter.cpp" />
     <ClCompile Include="PropPaintings.cpp" />
     <ClCompile Include="PropSheets.cpp" />
     <ClCompile Include="PropTables.cpp" />
+    <ClCompile Include="PropTakes.cpp" />
     <ClCompile Include="PythonMath.cpp" />
     <ClCompile Include="RoofModels.cpp" />
     <ClCompile Include="Sheet.cpp" />
@@ -234,10 +236,12 @@
     <ClInclude Include="PointSet.h" />
     <ClInclude Include="PoseMender.h" />
     <ClInclude Include="Prism.h" />
+    <ClInclude Include="PropBacks.h" />
     <ClInclude Include="PropCommands.h" />
     <ClInclude Include="PropPaintings.h" />
     <ClInclude Include="PropSheets.h" />
     <ClInclude Include="PropTables.h" />
+    <ClInclude Include="PropTakes.h" />
     <ClInclude Include="PythonMath.h" />
     <ClInclude Include="Sheet.h" />
     <ClInclude Include="Solid.h" />

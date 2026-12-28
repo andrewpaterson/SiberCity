@@ -29,6 +29,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Grounds.h"
 #include "PythonMath.h"
 #include "Sheet.h"
+#include "TextFiles.h"
 
 
 #define SLAB_LEFT		8		//Where the one that's used is on its page, the others being what's round it.
@@ -399,22 +400,13 @@ static void FindTake(SGroundTake* psDest, CJSONDocument* pcTakes, const char* sz
 //////////////////////////////////////////////////////////////////////////
 static bool Finish(int iArguments, char** aszArguments)
 {
-	CFileUtil		cFileUtil;
 	CJSONDocument	cTakes;
 	SGroundTake		sTake;
-	void*			pvText;
-	size			uiSize;
 	bool			bResult;
 	int32			i;
 
-	pvText = cFileUtil.ReadAll(PAINTED_FOLDER "features.json", &uiSize);
 	cTakes.Init();
-	bResult = (pvText != NULL) && cTakes.Parse((const char*)pvText, uiSize);
-	free(pvText);
-	if (!bResult)
-	{
-		printf("%s: can't be read\n", PAINTED_FOLDER "features.json");
-	}
+	bResult = ReadJSON(&cTakes, PAINTED_FOLDER "features.json");
 	for (i = 0; bResult && (i < NUM_SLABS + NUM_CLIFFS); i++)
 	{
 		FindTake(&sTake, &cTakes, (i < NUM_SLABS) ? gaszSlabs[i] : gaszCliffs[i - NUM_SLABS]);

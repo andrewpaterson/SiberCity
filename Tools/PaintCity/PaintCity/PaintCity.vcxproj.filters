@@ -249,6 +249,9 @@
     <ClCompile Include="Prism.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
+    <ClCompile Include="PropBacks.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="PropCommands.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -265,6 +268,9 @@
       <Filter>Source\Props</Filter>
     </ClCompile>
     <ClCompile Include="PropTables.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PropTakes.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
     <ClCompile Include="PythonMath.cpp">
@@ -485,6 +491,9 @@
     <ClInclude Include="Prism.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
+    <ClInclude Include="PropBacks.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
     <ClInclude Include="PropCommands.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
@@ -495,6 +504,9 @@
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PropTables.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PropTakes.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PythonMath.h">

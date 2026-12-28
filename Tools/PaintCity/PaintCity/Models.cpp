@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <stdio.h>
 #include "BaseLib/ConstructorCall.h"
 #include "BaseLib/PointerFunctions.h"
 #include "Models.h"
@@ -102,6 +103,26 @@ CModel* CModels::Get(const char* szName)
 		}
 	}
 	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CModels::HasAll(int32 iNames, char** aszNames)
+{
+	int32	i;
+
+	for (i = 0; i < iNames; i++)
+	{
+		if (Get(aszNames[i]) == NULL)
+		{
+			printf("nothing's called %s\n", aszNames[i]);
+			return false;
+		}
+	}
+	return true;
 }
 
 

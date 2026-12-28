@@ -21,12 +21,14 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __TEXT_FILES_H__
 #define __TEXT_FILES_H__
 #include "BaseLib/Chars.h"
+#include "BaseLib/JSONDocument.h"
 
 
 #define CITY_LIBRARY	"Libraries/SiberCityLib/"
 
 
 bool	ReadText(CChars* pszDest, const char* szFileName);			//Initialises it.  False if it can't be read, and it says so.
+bool	ReadJSON(CJSONDocument* pcDest, const char* szFileName);		//It's initialised already.  False if it can't be read, and it says so.
 bool	StartLibraryText(CChars* pszDest);							//The same, with the licence that begins every file of the library.
 bool	WriteChanged(const char* szFileName, CChars* pszText);		//Leaves the file as it was if it's the same, and says which.  False if it can't be written.
 

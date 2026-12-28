@@ -24,6 +24,27 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Sheet.h"
 
 
+#define WHERE_ENDING	" where.json"
+#define BETTER_FILE		PAINTED_FOLDER "better.json"
+#define PAINTED_TAKES	3
+
+
+//The numbers after the name in each row of a sheet's where.json: the turn, where it is on the sheet, and the box of the prop's view
+//that's there.
+enum EPaintingPlace
+{
+	PP_Turn,
+	PP_SheetX,
+	PP_SheetY,
+	PP_Left,
+	PP_Top,
+	PP_Right,
+	PP_Bottom,
+
+	PP_Last
+};
+
+
 //What PixelLab made of one turn of a prop.
 struct SPropPainting
 {
@@ -53,13 +74,16 @@ public:
 	void			CopyTurn(const char* szFrom, const char* szTo, int32 iTurn);
 
 protected:
-	bool			ReadJSON(CJSONDocument* pcDest, const char* szFileName);
 	int32			GetBetter(const char* szName, int32 iTurn);
 	bool			AddSheet(const char* szSheet);
 	bool			AddTake(CJSONDocument* pcWhere, const char* szPicture, bool bAgain, int32 iTake);
 	void			AddPainting(CSheet* pcSheet, const char* szName, const int32* aiPlaces, bool bAgain);
 	SPropPainting*	Use(const char* szName, int32 iTurn);
 };
+
+
+void	InitTakeName(CChars* pszDest, const char* szSheet, int32 iTake);		//The picture that a sheet's take is in.
+char*	ReadPlaces(CJSONDocument* pcWhere, size uiRow, int32* aiPlaces);		//PP_Last of them.  Gives the prop's name.
 
 
 #endif // __PROP_PAINTINGS_H__

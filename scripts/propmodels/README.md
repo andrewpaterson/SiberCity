@@ -13,6 +13,9 @@ do, and so does each of its first words.
 | `props boxes` | Writes `PropBoxes.cpp` and the props' numbers in `Props.h` |
 | `props guides <tag> <strip.png> <names...>` | Guides to paint, `painted/<tag> a guide.png` and on, with several props on each. A name may end in its turns, as `"roof hut:03"` does |
 | `props finish [names...]` | The finished sheets, with as much of a painting over the model as looks right: every prop's, in about 4 seconds, or only those named |
+| `props takes <out.png> <names or sheets...>` | A page of what was painted again, each one's guide and then its takes, with which is used and how much of the thing each take has lost: one that has moved or been changed has lost some. `"radio:2"` is one turn, and `"again backs"` every sheet that starts so |
+| `props choose <name> <take>...` | Which take is used, written in `painted/better.json`: `"radio" 2 "mattress:1" 0` |
+| `props backs <out.png> [names...]` | A page of the props whose backs are still plain, the plainest first, or of those named, in all four turns |
 | `props turning` | What turns on a roof, twelve ways round: `Pictures/Turning` |
 | `props look <out.png> [names...]` | A page of models to look at: those whose names start so |
 | `props plain look <out.png>`, `guides <strip.png>` or `finish` | The swivel chair, mainframe, tape drive and billboard, whose cells are in `Props.cpp`: a model of each to paint over, and their finished sheets |
@@ -54,10 +57,9 @@ To add a prop or change one:
 5. `props finish "its name"`.
 
 A thing is painted twice over by calling its sheets `again <something>`: PixelLab's two takes are `... painted.png` and
-`... painted 2.png`, and `painted/better.json` says which one is used for each thing that isn't in its first. 0 is neither, but
-what was there before that. A key that ends in a turn, as `"radio:2"` does, is for that turn only. What isn't in a sheet's
-`where.json` isn't used, so a thing whose two takes are both bad can be taken out of it. Trees aren't painted: PixelLab puts
-outlines round their leaves.
+`... painted 2.png`. See them with `props takes`, and choose with `props choose`: `painted/better.json` says which one is used
+for each thing that isn't in its first. 0 is neither, but what was there before that. A key that ends in a turn, as `"radio:2"`
+does, is for that turn only. Trees aren't painted: PixelLab puts outlines round their leaves.
 
 Turns 1 and 2 of a prop are its backs, and they're painted as well: ask for their guides with `"its name:12"`. PixelLab paints a
 front on a plain back, as soon as it's told or can see what the thing is, so what's on a back is in its model (`BackModels`) and
