@@ -79,6 +79,8 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiPaceMost = 0;
 	uiShuns = 0;
 	bStill = false;
+	uiBack = BU_None;
+	bStowed = false;
 	uiPace = (uint8)pcRandom->Next(PACE_SLOWEST, PACE_FASTEST);
 	uiFacing = CS_South;
 	bRunning = false;
@@ -1358,6 +1360,7 @@ bool CCityWalkers::IsWatched(SCityWalker* psWalker) { return IsOnFoot(psWalker) 
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsAtStop(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_AtStop); }
 bool CCityWalkers::IsGettingIn(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_GettingIn); }
+bool CCityWalkers::IsStowed(uint16 uiWho) { return IsWalking(uiWho) && Get(uiWho)->bStowed; }
 bool CCityWalkers::IsInVehicle(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_Driving); }
 bool CCityWalkers::IsAtPlatform(uint16 uiWho) { return IsWalking(uiWho) && IsOnPlatform(Get(uiWho)); }
 bool CCityWalkers::IsByLift(uint16 uiWho) { return IsWalking(uiWho) && (FindLift(Get(uiWho)) != NULL); }

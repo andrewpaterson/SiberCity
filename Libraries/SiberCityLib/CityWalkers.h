@@ -163,6 +163,8 @@ public:
 	bool			IsHeldUp(uint16 uiWho);
 	bool			IsAtStop(uint16 uiWho);
 	bool			IsGettingIn(uint16 uiWho);
+	bool			IsAtBack(uint16 uiWho);
+	bool			IsStowed(uint16 uiWho);
 	bool			IsInVehicle(uint16 uiWho);
 	bool			IsAtPlatform(uint16 uiWho);
 	bool			IsByLift(uint16 uiWho);
@@ -223,6 +225,9 @@ protected:
 	void			StartDrive(SCityWalker* psWalker);
 	void			TurnToVehicle(SCityWalker* psWalker, uint16 uiPlace);
 	void			GoWithoutIt(SCityWalker* psWalker);
+	void			GetIn(SCityWalker* psWalker);
+	void			GetOut(SCityWalker* psWalker);
+	bool			TakeOut(SCityWalker* psWalker);
 	void			Drive(SCityWalker* psWalker);
 	int32			SkipDrive(SCityWalker* psWalker, int32 iTicks);
 	void			LeaveDrive(SCityWalker* psWalker);

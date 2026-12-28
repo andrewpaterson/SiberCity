@@ -398,6 +398,7 @@ public:
 	CCityDrives*		GetDrives(void);
 	bool				IsOnRound(uint16 uiWho);
 	uint16				GetWorkVehicle(uint16 uiWho);
+	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
 	uint16				GetLiftVehicle(uint16 uiWho);
 	bool				IsTaxiInUse(uint16 uiVehicle, uint16 uiWho);
 	size				NumLifts(void);

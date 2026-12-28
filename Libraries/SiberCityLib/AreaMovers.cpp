@@ -378,6 +378,31 @@ void CAreaMovers::FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Over those that stand in their places: what's as near as another is drawn after it if it's added after it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::FindOpenDoors(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles, CVehicleDoors* pcDoors)
+{
+	SOwnedVehicle*		psVehicle;
+	SVehiclePicture*	psPicture;
+	SInt32Vec3			sMiddle;
+	size				ui;
+
+	for (ui = 0; ui < pcDoors->NumOpen(); ui++)
+	{
+		psVehicle = pcVehicles->Get(pcDoors->GetOpen(ui)->uiVehicle);
+		sMiddle = pcVehicles->GetMiddle(psVehicle);
+		psPicture = mcVehicles.GetDoor(psVehicle->uiKind, psVehicle->uiColour, pcDoors->GetOpen(ui), pcVehicles->GetFacing(psVehicle));
+		if ((psPicture != NULL) && !pcVehicles->IsDriven(pcDoors->GetOpen(ui)->uiVehicle) && IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle))
+		{
+			AddVehicle(pArea, psPicture, sMiddle, pcDoors->GetOpen(ui)->uiVehicle);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every train's parts that are in the area.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -753,6 +778,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	FindPeople(pArea, pcSimulation);
 	FindVehicles(pArea, pcSimulation->GetTraffic(), pcSimulation->GetBehaviour()->GetDrives(), pcSimulation->GetTicks());
 	FindParked(pArea, pcSimulation->GetBehaviour()->GetVehicles());
+	FindOpenDoors(pArea, pcSimulation->GetBehaviour()->GetVehicles(), pcSimulation->GetBehaviour()->GetDrives()->GetDoors());
 	FindTrains(pArea, pcSimulation->GetRailway());
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());

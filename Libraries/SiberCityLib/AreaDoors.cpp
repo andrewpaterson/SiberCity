@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageAccessor.h"
 #include "AreaChanges.h"
 #include "AreaDoors.h"
+#include "OwnedVehicles.h"
 
 
 #define DOOR_PICTURES	8		//The most of one door: a half of a storey's in each, whole and in part.
@@ -40,6 +41,7 @@ void SAreaDoor::Init(void)
 	asPixels.Init();
 }
 void SAreaDoor::Kill(void) { asPixels.Kill(); }
+int32 SAreaDoor::GetTicks(void) const { return bRises ? SHUTTER_TICKS : DOOR_SLIDE_TICKS; }		//Until it's wide open.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -92,9 +94,10 @@ void CAreaDoors::Forget(void)
 //////////////////////////////////////////////////////////////////////////
 size CAreaDoors::NumDoors(void) const { return masDoors.NumElements(); }
 SAreaDoor* CAreaDoors::GetDoor(size uiDoor) { return masDoors.Get(uiDoor); }
+uint8 CAreaDoors::GetSidesOf(SAreaPicture* psShown, bool bRises) { return bRises ? mpcStore->GetShutterSides(psShown->uiPicture) : mpcStore->GetDoorSides(psShown->uiPicture); }
 bool CAreaDoors::IsOf(SAreaDoor* psDoor, SAreaPicture* psShown)
 {
-	return (psShown->uiX == psDoor->uiX) && (psShown->uiY == psDoor->uiY) && (psShown->uiLevel / LEVELS_IN_STOREY == psDoor->iStorey) && ((mpcStore->GetDoorSides(psShown->uiPicture) & (1 << psDoor->uiSide)) != 0);
+	return (psShown->uiX == psDoor->uiX) && (psShown->uiY == psDoor->uiY) && (psShown->uiLevel / LEVELS_IN_STOREY == psDoor->iStorey) && ((GetSidesOf(psShown, psDoor->bRises) & (1 << psDoor->uiSide)) != 0);
 }
 
 
@@ -108,18 +111,20 @@ void CAreaDoors::Find(Ptr<CCityArea> pArea)
 	SAreaPicture*	psShown;
 	size			ui;
 	uint8			uiSides;
+	uint8			uiRise;
 	int32			iSide;
 
 	Forget();
 	for (ui = 0; ui < pArea->NumShown(); ui++)
 	{
 		psShown = pArea->GetShown(ui);
-		uiSides = mpcStore->GetDoorSides(psShown->uiPicture);
+		uiRise = GetSidesOf(psShown, true);
+		uiSides = (uint8)(GetSidesOf(psShown, false) | uiRise);
 		for (iSide = 0; (uiSides != 0) && (iSide < CS_Max); iSide++)
 		{
 			if ((uiSides & (1 << iSide)) != 0)
 			{
-				AddDoor(psShown, (ECitySide)iSide);
+				AddDoor(psShown, (ECitySide)iSide, (uiRise & (1 << iSide)) != 0);
 			}
 		}
 	}
@@ -131,7 +136,7 @@ void CAreaDoors::Find(Ptr<CCityArea> pArea)
 // A game cell's pictures are one after another, so if it's of a door that there is already then that's one of the last.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDoors::AddDoor(SAreaPicture* psShown, ECitySide eSide)
+void CAreaDoors::AddDoor(SAreaPicture* psShown, ECitySide eSide, bool bRises)
 {
 	SAreaDoor*	psDoor;
 	size		ui;
@@ -154,14 +159,15 @@ void CAreaDoors::AddDoor(SAreaPicture* psShown, ECitySide eSide)
 	psDoor->uiY = psShown->uiY;
 	psDoor->iStorey = (int16)(psShown->uiLevel / LEVELS_IN_STOREY);
 	psDoor->uiSide = (uint8)eSide;
-	psDoor->bDouble = mpcStore->HasDoubleDoor(psShown->uiPicture, eSide);
+	psDoor->bRises = bRises;
+	psDoor->bDouble = !bRises && mpcStore->HasDoubleDoor(psShown->uiPicture, eSide);
 	psDoor->bBack = (MixNumber(((uint32)psShown->uiX << 16) + ((uint32)psShown->uiY << 2) + eSide) & 1) != 0;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The one that a fine cell is in the doorway of, or NULL.
+// The one that a fine cell is in the doorway of, or NULL.  Nobody walks through those that go up.
 //
 //////////////////////////////////////////////////////////////////////////
 SAreaDoor* CAreaDoors::FindDoor(SInt32Vec2 sFine, int32 iStorey)
@@ -186,7 +192,7 @@ SAreaDoor* CAreaDoors::FindDoor(SInt32Vec2 sFine, int32 iStorey)
 	for (ui = 0; (uiSides != 0) && (ui < masDoors.NumElements()); ui++)
 	{
 		psDoor = masDoors.Get(ui);
-		if ((psDoor->uiX == sFine.x / PATTERN_SIZE) && (psDoor->uiY == sFine.y / PATTERN_SIZE) && (psDoor->iStorey == iStorey) && ((uiSides & (1 << psDoor->uiSide)) != 0))
+		if (!psDoor->bRises && (psDoor->uiX == sFine.x / PATTERN_SIZE) && (psDoor->uiY == sFine.y / PATTERN_SIZE) && (psDoor->iStorey == iStorey) && ((uiSides & (1 << psDoor->uiSide)) != 0))
 		{
 			return psDoor;
 		}
@@ -326,6 +332,109 @@ void CAreaDoors::LookAtLift(uint16 uiWho, CCitySimulation* pcSimulation, int32 i
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The part of one that goes up that's on that side of a game cell, or NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+SAreaDoor* CAreaDoors::FindShutter(int32 x, int32 y, uint8 uiSide, int32 iStorey)
+{
+	SAreaDoor*	psDoor;
+	size		ui;
+
+	for (ui = 0; ui < masDoors.NumElements(); ui++)
+	{
+		psDoor = masDoors.Get(ui);
+		if (psDoor->bRises && (psDoor->uiX == x) && (psDoor->uiY == y) && (psDoor->uiSide == uiSide) && (psDoor->iStorey == iStorey))
+		{
+			return psDoor;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of it: it's some game cells wide.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDoors::WantShutter(SAreaDoor* psDoor, int32 iTick)
+{
+	SAreaDoor*	psNext;
+	SInt32Vec2	sAlong;
+	int32		iWay;
+	int32		i;
+
+	sAlong = GetSideAlong(psDoor->uiSide);
+	for (iWay = -1; iWay <= 1; iWay += 2)
+	{
+		psNext = psDoor;
+		for (i = iWay; psNext != NULL; i += iWay)
+		{
+			psNext->iWanted = iTick;
+			psNext = FindShutter(psDoor->uiX + sAlong.x * i, psDoor->uiY + sAlong.y * i, psDoor->uiSide, psDoor->iStorey);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The one that's nearest to whoever loads or unloads a van or a truck at its building.  That stands wherever there was room for it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDoors::LookAtLoading(CCityBehaviour* pcPeople, int32 iTick)
+{
+	COwnedVehicles*	pcVehicles;
+	SOwnedVehicle*	psVehicle;
+	SInt32Vec2		sAt;
+	SAreaDoor*		psDoor;
+	SAreaDoor*		psBest;
+	size			uiVehicle;
+	size			ui;
+	uint16			uiWho;
+	int32			iShift;
+	int32			iFar;
+	int32			iBest;
+
+	pcVehicles = pcPeople->GetVehicles();
+	for (uiVehicle = 0; uiVehicle < pcVehicles->NumVehicles(); uiVehicle++)
+	{
+		psVehicle = pcVehicles->Get(uiVehicle);
+		if (((psVehicle->uiKind != VK_Van) && (psVehicle->uiKind != VK_Truck)) || pcVehicles->IsDriven(uiVehicle))
+		{
+			continue;
+		}
+		for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
+		{
+			uiWho = (psVehicle->auiPosts[iShift] != BEHAVIOUR_NONE) ? pcPeople->GetPost(psVehicle->auiPosts[iShift])->uiWho : (uint16)BEHAVIOUR_NONE;
+			if (uiWho == BEHAVIOUR_NONE)
+			{
+				continue;
+			}
+			sAt = GetPlaceCell(pcPeople->GetWalkers()->IsWalking(uiWho) ? pcPeople->GetWalkers()->GetPlace(uiWho) : pcPeople->GetPlace(uiWho));
+			psBest = NULL;
+			iBest = SHUTTER_NEAR + 1;
+			for (ui = 0; ui < masDoors.NumElements(); ui++)
+			{
+				psDoor = masDoors.Get(ui);
+				iFar = GetCellsApart(sAt, SInt32Vec2(psDoor->uiX, psDoor->uiY));
+				if (psDoor->bRises && (iFar < iBest) && pcPeople->IsLoadingAt(uiWho, SInt32Vec2(psDoor->uiX, psDoor->uiY)))
+				{
+					psBest = psDoor;
+					iBest = iFar;
+				}
+			}
+			if (psBest != NULL)
+			{
+				WantShutter(psBest, iTick);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Its pixels in one of the pictures that it's in: those that aren't as near once it's open.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -414,6 +523,7 @@ void CAreaDoors::MakePixels(SAreaDoor* psDoor, Ptr<CCityArea> pArea)
 	size			uiShown;
 	size			ui;
 	int32			iPictures;
+	int32			iTop;
 	int32			i;
 
 	psDoor->bMade = true;
@@ -453,12 +563,25 @@ void CAreaDoors::MakePixels(SAreaDoor* psDoor, Ptr<CCityArea> pArea)
 	}
 	psDoor->iLeft = psDoor->sSize.x;
 	psDoor->iRight = 0;
+	psDoor->iTall = 0;
 	for (ui = 0; ui < psDoor->asPixels.NumElements(); ui++)
 	{
 		if (psDoor->asPixels.Get(ui)->bLeaf)
 		{
 			psDoor->iLeft = Lesser(psDoor->iLeft, (int32)(ui % psDoor->sSize.x));
 			psDoor->iRight = Greater(psDoor->iRight, (int32)(ui % psDoor->sSize.x) + 1);
+		}
+	}
+	for (i = 0; i < psDoor->sSize.x; i++)
+	{
+		iTop = -1;
+		for (ui = i; ui < psDoor->asPixels.NumElements(); ui += psDoor->sSize.x)
+		{
+			if (psDoor->asPixels.Get(ui)->bLeaf)
+			{
+				iTop = (iTop < 0) ? (int32)(ui / psDoor->sSize.x) : iTop;
+				psDoor->iTall = Greater(psDoor->iTall, (int32)(ui / psDoor->sSize.x) - iTop + 1);
+			}
 		}
 	}
 	for (uiShown = 0; uiShown < pArea->NumShown(); uiShown++)
@@ -485,28 +608,58 @@ void CAreaDoors::MakePixels(SAreaDoor* psDoor, Ptr<CCityArea> pArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As far open as it is: each pixel's what was so far back along the wall, or what's behind it.
+// What was so far back along the wall from there, or below it, before the door was as far open as it is.  NULL if that's none of the door.
+//
+//////////////////////////////////////////////////////////////////////////
+SDoorPixel* CAreaDoors::GetSlid(SAreaDoor* psDoor, int32 x, int32 y)
+{
+	SDoorPixel*	psFrom;
+	int32		iMiddle;	//Where its halves meet, or an end of it if it's in one.
+	int32		iWide;		//Of the wider half.
+	int32		iBy;		//Pixels across, two for each one that a wall goes up or down.
+	int32		iDown;
+	int32		iWay;
+
+	if (psDoor->bRises)
+	{
+		y += psDoor->iTall * psDoor->iOpen / psDoor->GetTicks();
+	}
+	else
+	{
+		iMiddle = psDoor->bDouble ? (psDoor->iLeft + psDoor->iRight) / 2 : ((psDoor->bBack == (GetSideAlong(psDoor->uiSide).x != 0)) ? psDoor->iRight : psDoor->iLeft);
+		iWide = Greater(psDoor->iRight - iMiddle, iMiddle - psDoor->iLeft);
+		iBy = (iWide + 1) * psDoor->iOpen / psDoor->GetTicks() / 2 * 2;
+		iDown = (GetSideAlong(psDoor->uiSide).x != 0) ? iBy / 2 : -iBy / 2;
+		iWay = (x < iMiddle) ? -1 : 1;
+		x -= iWay * iBy;
+		y -= iWay * iDown;
+		if ((iWay < 0) ? (x >= iMiddle) : (x < iMiddle))
+		{
+			return NULL;
+		}
+	}
+	if ((x < 0) || (x >= psDoor->sSize.x) || (y < 0) || (y >= psDoor->sSize.y))
+	{
+		return NULL;
+	}
+	psFrom = psDoor->asPixels.Get((size)y * psDoor->sSize.x + x);
+	return psFrom->bLeaf ? psFrom : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As far open as it is: each pixel's what has slid there, or what's behind it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaDoors::DrawDoor(SAreaDoor* psDoor, Ptr<CCityArea> pArea, CImageAccessor* pcColour)
 {
 	SDoorPixel*	psPixel;
 	SDoorPixel*	psFrom;
-	SInt32Vec2	sFrom;
 	ARGB32		sColour;
-	int32		iMiddle;	//Where its halves meet, or an end of it if it's in one.
-	int32		iWide;		//Of the wider half.
-	int32		iBy;		//Pixels across, two for each one that a wall goes up or down.
-	int32		iDown;
-	int32		iWay;
 	int32		x;
 	int32		y;
-	bool		bLeaf;
 
-	iMiddle = psDoor->bDouble ? (psDoor->iLeft + psDoor->iRight) / 2 : ((psDoor->bBack == (GetSideAlong(psDoor->uiSide).x != 0)) ? psDoor->iRight : psDoor->iLeft);
-	iWide = Greater(psDoor->iRight - iMiddle, iMiddle - psDoor->iLeft);
-	iBy = (iWide + 1) * psDoor->iOpen / DOOR_SLIDE_TICKS / 2 * 2;
-	iDown = (GetSideAlong(psDoor->uiSide).x != 0) ? iBy / 2 : -iBy / 2;
 	for (y = 0; y < psDoor->sSize.y; y++)
 	{
 		for (x = 0; x < psDoor->sSize.x; x++)
@@ -516,15 +669,11 @@ void CAreaDoors::DrawDoor(SAreaDoor* psDoor, Ptr<CCityArea> pArea, CImageAccesso
 			{
 				continue;
 			}
-			iWay = (x < iMiddle) ? -1 : 1;
-			sFrom.Init(x - iWay * iBy, y - iWay * iDown);
-			bLeaf = (sFrom.y >= 0) && (sFrom.y < psDoor->sSize.y) && ((iWay < 0) ? ((sFrom.x >= 0) && (sFrom.x < iMiddle)) : ((sFrom.x >= iMiddle) && (sFrom.x < psDoor->sSize.x)));
-			psFrom = bLeaf ? psDoor->asPixels.Get((size)sFrom.y * psDoor->sSize.x + sFrom.x) : psPixel;
-			bLeaf = bLeaf && psFrom->bLeaf;
-			sColour = bLeaf ? psFrom->sLeaf : psPixel->sGap;
+			psFrom = GetSlid(psDoor, x, y);
+			sColour = (psFrom != NULL) ? psFrom->sLeaf : psPixel->sGap;
 			pArea->GetGlow()->Light(psDoor->sCorner.x + x, psDoor->sCorner.y + y, &sColour);
 			pcColour->Set(psDoor->sCorner.x + x, psDoor->sCorner.y + y, &sColour);
-			pArea->GetDepths()->GetRow(psDoor->sCorner.y + y)[psDoor->sCorner.x + x] = bLeaf ? psPixel->iLeaf : psPixel->iGap;
+			pArea->GetDepths()->GetRow(psDoor->sCorner.y + y)[psDoor->sCorner.x + x] = (psFrom != NULL) ? psPixel->iLeaf : psPixel->iGap;
 		}
 	}
 	psDoor->iDrawn = psDoor->iOpen;
@@ -559,14 +708,15 @@ int32 CAreaDoors::Draw(Ptr<CCityArea> pArea, Ptr<CImage> pImage, CCitySimulation
 			LookAhead(pcWalkers->Get(pcWalkers->GetWalking(ui)), iTick);
 		}
 	}
-	iBy = ((miTick < 0) || (iTick < miTick)) ? DOOR_SLIDE_TICKS : iTick - miTick;
+	LookAtLoading(pcSimulation->GetBehaviour(), iTick);
+	iBy = ((miTick < 0) || (iTick < miTick)) ? SHUTTER_TICKS : iTick - miTick;
 	miTick = iTick;
 	iDrawn = 0;
 	pcColour = CreateColourAccessor(pImage);
 	for (ui = 0; ui < masDoors.NumElements(); ui++)
 	{
 		psDoor = masDoors.Get(ui);
-		psDoor->iOpen = (iTick - psDoor->iWanted <= DOOR_LINGERS) ? Lesser(psDoor->iOpen + iBy, DOOR_SLIDE_TICKS) : Greater(psDoor->iOpen - iBy, 0);
+		psDoor->iOpen = (iTick - psDoor->iWanted <= DOOR_LINGERS) ? Lesser(psDoor->iOpen + iBy, psDoor->GetTicks()) : Greater(psDoor->iOpen - iBy, 0);
 		if (psDoor->iOpen == psDoor->iDrawn)
 		{
 			continue;

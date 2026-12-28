@@ -24,6 +24,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define DRIVE_CODE_TICKS	40	//How long they stand at the door, tapping in its code.
+#define DRIVE_BACK_TICKS	50	//Or at its back.
 #define DRIVE_OUT_TICKS		10	//One in this many of those who get out does on each tick.
 
 
@@ -101,11 +102,13 @@ void CCityWalkers::StartDrive(SCityWalker* psWalker)
 	psWalker->uiWaited = 0;
 	psWalker->iStorey = 0;
 	psWalker->iHidden = 0;
+	psWalker->bStowed = false;
 	if (!mpcDrives->IsRider(psWalker->GetLeg()->uiLine, GetWho(psWalker)))
 	{
 		GoWithoutIt(psWalker);
 		return;
 	}
+	psWalker->uiBack = mpcDrives->GetBackUse(psWalker->GetLeg()->uiLine, GetWho(psWalker));
 	TurnToVehicle(psWalker, psWalker->GetLeg()->uiCall);
 }
 
@@ -131,6 +134,7 @@ void CCityWalkers::GoWithoutIt(SCityWalker* psWalker)
 {
 	SRouteLeg*	psLeg;
 
+	psWalker->bStowed = false;
 	psLeg = psWalker->GetLeg();
 	psLeg->uiLine = CITY_NONE;
 	psLeg->uiCallTo = psLeg->uiCall;
@@ -143,17 +147,141 @@ void CCityWalkers::GoWithoutIt(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// At its door, or at its back if that's uiStep.  Whoever has put something in there goes round to the door.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::GetIn(SCityWalker* psWalker)
+{
+	SRouteLeg*	psLeg;
+	int32		iTurns;
+	int32		iTicks;
+	bool		bBack;
+
+	psLeg = psWalker->GetLeg();
+	iTurns = mpcDrives->GetWays()->GetFoot(psLeg->uiCall)->iTurns;
+	bBack = psWalker->uiStep == iTurns;
+	iTicks = bBack ? DRIVE_BACK_TICKS : DRIVE_CODE_TICKS;
+	psWalker->uiWaited++;
+	if (bBack || (psWalker->uiWaited >= iTicks - VEHICLE_DOOR_TICKS))
+	{
+		mpcDrives->GetDoors()->Want(psLeg->uiLine, (uint8)(bBack ? VD_Back : VD_Side));
+	}
+	if (psWalker->uiWaited < iTicks)
+	{
+		return;
+	}
+	if (bBack && (psWalker->uiBack == BU_Goods))
+	{
+		psWalker->bStowed = true;
+		psWalker->uiWaited = 0;
+		psWalker->uiStep = (uint16)(iTurns - 1);
+		psWalker->uiLeg = WK_ToVehicle;
+		TurnToVehicle(psWalker, psLeg->uiCall);
+		return;
+	}
+	mpcDrives->GetIn(psLeg->uiLine, GetWho(psWalker));
+	psWalker->uiLeg = WK_Driving;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One after another, once it stands where it was driven to and its door's open.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::GetOut(SCityWalker* psWalker)
+{
+	SRouteLeg*	psLeg;
+	uint8		uiDoor;
+
+	psLeg = psWalker->GetLeg();
+	if (!mpcDrives->IsThere(psLeg->uiLine))
+	{
+		return;
+	}
+	uiDoor = (uint8)((psWalker->uiBack == BU_Patient) ? VD_Back : VD_Side);
+	mpcDrives->GetDoors()->Want(psLeg->uiLine, uiDoor);
+	if (!mpcDrives->GetDoors()->IsWide(psLeg->uiLine, uiDoor) || ((miTick + GetWho(psWalker)) % DRIVE_OUT_TICKS != 0))
+	{
+		return;
+	}
+	mpcDrives->Leave(psLeg->uiLine, GetWho(psWalker));
+	psWalker->uiLeg = WK_FromVehicle;
+	psWalker->uiWaited = 0;
+	psWalker->uiStep = (uint16)(mpcDrives->GetWays()->GetFoot(psLeg->uiCallTo)->iTurns - ((uiDoor == VD_Back) ? 0 : 1));
+	psWalker->sPlace = mpcDrives->GetWays()->GetFootTurn(psLeg->uiCallTo, psWalker->uiStep);
+	psWalker->sNext = psWalker->sPlace;
+	Settle(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They've got to a turn, and what they brought is still in the back.  False once they have it, or if there's nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::TakeOut(SCityWalker* psWalker)
+{
+	SRouteLeg*	psLeg;
+	int32		iTurns;
+
+	if (!psWalker->bStowed)
+	{
+		return false;
+	}
+	psLeg = psWalker->GetLeg();
+	iTurns = mpcDrives->GetWays()->GetFoot(psLeg->uiCallTo)->iTurns;
+	if (psWalker->uiStep != iTurns)
+	{
+		psWalker->uiStep = (uint16)iTurns;
+		TurnToVehicle(psWalker, psLeg->uiCallTo);
+		return true;
+	}
+	if (psWalker->uiWaited == 0)
+	{
+		FaceTo(psWalker, mpcDrives->GetWays()->GetVehicleAt(psLeg->uiCallTo));
+	}
+	psWalker->uiWaited++;
+	mpcDrives->GetDoors()->Want(psLeg->uiLine, VD_Back);
+	psWalker->bStowed = psWalker->uiWaited < DRIVE_BACK_TICKS;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// While they put something in there or take it out, or are about to be lifted in.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsAtBack(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = Get(uiWho);
+	if (!IsWalking(uiWho) || (psWalker->uiBack == BU_None) || (psWalker->uiWaited == 0))
+	{
+		return false;
+	}
+	if (psWalker->uiLeg == WK_FromVehicle)
+	{
+		return psWalker->bStowed;
+	}
+	return (psWalker->uiLeg == WK_GettingIn) && (psWalker->uiStep == mpcDrives->GetWays()->GetFoot(psWalker->GetLeg()->uiCall)->iTurns);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A tick of getting to it, tapping in its code, being driven or getting away from it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::Drive(SCityWalker* psWalker)
 {
 	SRouteLeg*	psLeg;
-	uint16		uiWho;
+	int32		iTurns;
 
 	psLeg = psWalker->GetLeg();
-	uiWho = GetWho(psWalker);
-	if ((psWalker->uiLeg != WK_FromVehicle) && !mpcDrives->IsRider(psLeg->uiLine, uiWho))
+	if ((psWalker->uiLeg != WK_FromVehicle) && !mpcDrives->IsRider(psLeg->uiLine, GetWho(psWalker)))
 	{
 		GoWithoutIt(psWalker);
 		return;
@@ -166,7 +294,8 @@ void CCityWalkers::Drive(SCityWalker* psWalker)
 			return;
 		}
 		psWalker->uiStep++;
-		if (psWalker->uiStep < mpcDrives->GetWays()->GetFoot(psLeg->uiCall)->iTurns)
+		iTurns = mpcDrives->GetWays()->GetFoot(psLeg->uiCall)->iTurns;
+		if ((psWalker->uiStep < iTurns) || ((psWalker->uiStep == iTurns) && (psWalker->uiBack != BU_None) && !psWalker->bStowed))
 		{
 			TurnToVehicle(psWalker, psLeg->uiCall);
 			return;
@@ -176,26 +305,13 @@ void CCityWalkers::Drive(SCityWalker* psWalker)
 		FaceTo(psWalker, mpcDrives->GetWays()->GetVehicleAt(psLeg->uiCall));
 		return;
 	case WK_GettingIn:
-		psWalker->uiWaited++;
-		if (psWalker->uiWaited >= DRIVE_CODE_TICKS)
-		{
-			mpcDrives->GetIn(psLeg->uiLine, uiWho);
-			psWalker->uiLeg = WK_Driving;
-		}
+		GetIn(psWalker);
 		return;
 	case WK_Driving:
-		if (mpcDrives->IsThere(psLeg->uiLine) && ((miTick + uiWho) % DRIVE_OUT_TICKS == 0))
-		{
-			mpcDrives->Leave(psLeg->uiLine, uiWho);
-			psWalker->uiLeg = WK_FromVehicle;
-			psWalker->uiStep = (uint16)(mpcDrives->GetWays()->GetFoot(psLeg->uiCallTo)->iTurns - 1);
-			psWalker->sPlace = mpcDrives->GetWays()->GetFootTurn(psLeg->uiCallTo, psWalker->uiStep);
-			psWalker->sNext = psWalker->sPlace;
-			Settle(psWalker);
-		}
+		GetOut(psWalker);
 		return;
 	default:
-		if (Step(psWalker, GetPace(psWalker)) < 0)
+		if ((Step(psWalker, GetPace(psWalker)) < 0) || TakeOut(psWalker))
 		{
 			return;
 		}
@@ -226,6 +342,7 @@ int32 CCityWalkers::SkipDrive(SCityWalker* psWalker, int32 iTicks)
 		return 1;
 	}
 	iDrive = mpcDrives->Skip(psWalker->GetLeg()->uiLine);
+	psWalker->bStowed = false;
 	NextLeg(psWalker);
 	return Lesser(iDrive, iTicks);
 }
@@ -241,6 +358,7 @@ void CCityWalkers::LeaveDrive(SCityWalker* psWalker)
 	SRouteLeg*	psLeg;
 	size		ui;
 
+	psWalker->bStowed = false;
 	for (ui = psWalker->uiRoute; (mpcDrives != NULL) && (ui < psWalker->asRoute.NumElements()); ui++)
 	{
 		psLeg = psWalker->asRoute.Get(ui);

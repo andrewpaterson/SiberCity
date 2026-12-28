@@ -23,6 +23,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/ArrayTemplate.h"
 #include "BaseLib/Int32Vec2.h"
 #include "CityFormat.h"
+#include "VehicleDoors.h"
 
 
 class CCityBehaviour;
@@ -32,6 +33,15 @@ class COwnedVehicles;
 
 
 #define DRIVE_RIDERS	4		//In one vehicle, with whoever drives.
+
+
+//What somebody who comes along does at the back of a vehicle.
+enum EBackUse
+{
+	BU_None,
+	BU_Goods,		//They put what they're carrying in, and take it out again where they're going.
+	BU_Patient,		//They get in there, and out.
+};
 
 
 //What a vehicle that somebody's taken is doing.
@@ -77,6 +87,7 @@ protected:
 	CDriveWays*					mpcWays;
 	CArrayTemplate<SCityDrive>	masDrives;		//By vehicle, as far as any has been taken.
 	CArrayTemplate<uint16>		mauiTaken;		//Those that are.
+	CVehicleDoors				mcDoors;
 	bool						mbAllowed;		//Anybody may take one.
 
 public:
@@ -104,6 +115,8 @@ public:
 	SCityDrive*	GetTaken(size ui);
 	uint16		GetTakenVehicle(size ui);
 	CDriveWays*	GetWays(void);
+	CVehicleDoors*	GetDoors(void);
+	uint8		GetBackUse(uint16 uiVehicle, uint16 uiWho);
 
 protected:
 	SCityDrive*	GetDrive(uint16 uiVehicle);

@@ -1,5 +1,5 @@
-Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 to 3 are built, and part 4 is begun
-Next: part 4: the doors of vehicles, shutters and garage doors
+Status: in progress 2026-12-28 - parts 1 to 4 are built, on the user's word
+Next: part 5, the slum and the prison, once the user says so
 Waiting on the user: parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -362,7 +362,7 @@ Part 2, doors (2026-12-28)
   - Lockers and toilets have no locks of their own yet, and nobody's seen to press a code.
   - The code doesn't change when a couple part unless one of them moves, nor after a burglary, as there are none yet.
   - Only what's watched has doors that hold. Where nobody's looking people are taken to be let in.
-- Shutters and garage doors don't move yet, as nobody walks through them. Part 4 has vans load at them.
+- Shutters and garage doors move from part 4 on, as nobody walks through them.
 
 Part 3, money and banks (2026-12-28)
 -----------------------------------
@@ -398,10 +398,10 @@ Part 3, money and banks (2026-12-28)
 - Files of cities from before this don't open (version 32).
 - The bank's six pictures are painted.
 
-Part 4, vehicles with a purpose (in progress)
----------------------------------------------
-Built so far (2026-12-28): places to park with vehicles that stand loose in them, trips from one place to another, and
-people who drive their own cars. Vans, the city's vehicles and taxis don't make trips yet: that's next.
+Part 4, vehicles with a purpose (2026-12-28)
+--------------------------------------------
+It was built in this order: places to park with vehicles that stand loose in them, people who drive their own cars,
+deliveries and rubbish rounds, police cars, quiet streets, taxis and ambulances, car dealers, and doors.
 
 Places to park:
 - Parked vehicles are no longer part of the ground. A new city has places to park, about 2,000 to 2,800 in a big one, and
@@ -539,4 +539,17 @@ What cars cost, and car dealers, are built (2026-12-28):
   can't keep one get rid of it. Buying starts after about a week, once some have saved enough.
 - A city too small to have a building beside a car park has no dealer.
 
-Still to come: the doors of vehicles, shutters and garage doors.
+Doors of vehicles, shutters and garage doors (2026-12-28):
+- A vehicle's side door opens for whoever gets in or out, and shuts behind them. Cars, vans, trucks, police cars,
+  ambulances and rubbish trucks slide theirs back, and wedge saloons lift theirs. Nothing drives off until it's shut.
+- People get in at the left, so the door's only seen on those that point south or west. On the others it's on the far
+  side.
+- A van or a truck that delivers has its back doors open while its driver puts the goods in. They then walk round to
+  their own door, and take the goods out again at the back where they've come to.
+- Whoever an ambulance fetches gets in and out at its back.
+- Shutters and garage doors go up while a driver's loading or unloading at that building and is within ten cells, and
+  come down once they've gone. The room's floor and walls are seen inside.
+- Nobody walks through a shutter: the driver still uses the door beside it. Vans park where there's room, which is
+  often round the corner from it.
+- The shutters that shops have over their windows stay down while the shop's shut, as before.
+- The doors of vehicles were painted by PixelLab. A shutter's own pixels slide up, so nothing had to be painted.

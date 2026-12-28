@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Guide.h"
 #include "SupportLib/Int32Rect.h"
 #include "PropPictures.h"
+#include "VehicleDoors.h"
 
 
 //One kind of vehicle pointing one way.
@@ -50,6 +51,12 @@ struct SVehiclePicture
 #define VEHICLE_WHOLE_BOX_Y		112
 #define VEHICLE_WHOLE_DOWN		3
 
+//One of its doors has the four ways along the roads in each row: its side door half open and wide open, and then those at its back if it has any.
+#define VEHICLE_DOOR_STAGES		2
+#define VEHICLE_DOOR_KINDS		VK_TrainFront	//Those that go on the roads.
+#define VEHICLE_DOOR_HALF		3		//Of VEHICLE_DOOR_TICKS, that it's shown half open from,
+#define VEHICLE_DOOR_WIDE		6		//and wide.
+
 
 //How a sheet of the ways a vehicle goes is laid out, VEHICLE_SHEET_ACROSS in a row.
 struct SVehicleSheet
@@ -67,20 +74,25 @@ struct SVehicleSheet
 //pictures of those are put together here for the four ways along the roads.  The ways between, as it goes round a corner,
 //are on a sheet of its own, <vehicle>.png in the folder Vehicles.  Without the sheet it's shown the nearest of the four.
 //A kind that never parks isn't a prop, so all of its ways are on its sheet, and without one it's a plain box.
+//
+//What a door that's open changes is on another sheet, <vehicle> doors.png, and is drawn over a vehicle that's parked.
 class CVehiclePictures
 {
 protected:
 	SVehiclePicture		maaasPictures[VK_Max][VEHICLE_COLOURS][VEHICLE_HEADINGS];
+	SVehiclePicture		maaaasDoors[VEHICLE_DOOR_KINDS][VEHICLE_COLOURS][VD_Max * VEHICLE_DOOR_STAGES][CS_Max];
 
 public:
 	void				Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory);
 	void				Kill(void);
 
 	SVehiclePicture*	Get(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
+	SVehiclePicture*	GetDoor(uint8 uiKind, uint8 uiColour, const SVehicleDoor* psDoor, uint8 uiSide);
 
 protected:
 	void				JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, uint8 uiColour, ECitySide eSide);
 	void				LoadSheet(const char* szDirectory, uint8 uiKind, const SVehicleSheet* psSheet);
+	void				LoadDoors(const char* szDirectory, uint8 uiKind);
 	void				DrawBoxes(uint8 uiKind);
 	void				AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading);
 	void				DrawBox(SVehiclePicture* psPicture, uint8 uiKind, uint8 uiHeading);

@@ -127,6 +127,44 @@ uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they're loading or unloading a van or a truck at the building that a game cell's in: that's where they are, or where they've just
+// come from or are going.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell)
+{
+	const STaskStep*	psStep;
+	CCityLayout*		pcLayout;
+	SCityWalker*		psWalker;
+	SLayoutLot*			psLot;
+	SInt32Vec2			sFrom;
+	SInt32Vec2			sTo;
+
+	if ((GetTaskOf(uiWho) != PTA_Deliver) || !IsOnRound(uiWho))
+	{
+		return false;
+	}
+	psStep = mpSteps->GetStep(this, uiWho);
+	if ((psStep == NULL) || ((psStep->uiFlags & TS_LAST) != 0))
+	{
+		return false;
+	}
+	sFrom = GetPlaceCell(GetPlace(uiWho));
+	sTo = sFrom;
+	psWalker = mcWalkers.Get(uiWho);
+	if (mcWalkers.IsWalking(uiWho) && (psWalker->asRoute.NumElements() > 0))
+	{
+		sFrom = GetPlaceCell(psWalker->asRoute.Get(0)->sFrom);
+		sTo = GetPlaceCell(psWalker->asRoute.Get(psWalker->asRoute.NumElements() - 1)->sTo);
+	}
+	pcLayout = &msParts.pcCity->mcLayout;
+	psLot = pcLayout->GetLotAt(sCell.x, sCell.y);
+	return (psLot != NULL) && ((pcLayout->GetLotAt(sFrom.x, sFrom.y) == psLot) || (pcLayout->GetLotAt(sTo.x, sTo.y) == psLot));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether what one kind of workplace sends out, or sends for, is for there: a factory's goes to warehouses, a garage's parts to factories, and
 // a warehouse's to shops that are open.  A shop sends to warehouses for what it wants.  Rubbish is fetched from wherever there are bins.
 //

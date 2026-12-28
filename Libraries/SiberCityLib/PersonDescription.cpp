@@ -107,6 +107,11 @@ static void AppendDriving(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWh
 	CCityDrives*	pcDrives;
 	uint16			uiVehicle;
 
+	if (pcPeople->GetWalkers()->IsAtBack(uiWho))
+	{
+		pszDest->Append(", at the back of what they came in");
+		return;
+	}
 	if (pcPeople->GetWalkers()->IsGettingIn(uiWho))
 	{
 		pszDest->Append(", tapping in the car's code");

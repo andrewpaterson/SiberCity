@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FOOT_TURNS_APART	TRAFFIC_CELL				//How far it is from one turn to the next, and from a vehicle's middle to the nearest.
 #define FOOT_ASIDE			(TRAFFIC_CELL * 7 / 10)		//From the middle of what's driven along, where there's the room.
 #define FOOT_BY_DOOR		(TRAFFIC_CELL * 3 / 4)		//From a vehicle's middle, to its left.
+#define FOOT_BY_BACK		TRAFFIC_CELL				//And as far back from there as its back is.
 #define FOOT_AT_DOORS		60							//Ticks, with the code, and to get out again.
 #define FOOT_HEADING		(TRAFFIC_CELL / 8)			//As far on as this is looked to for which way it goes.
 
@@ -121,7 +122,7 @@ SInt32Vec3 CDriveWays::GetVehicleAt(uint16 uiPlace) { return GetParkedMiddle(&mp
 //////////////////////////////////////////////////////////////////////////
 //
 // Where they walk to, in WALK_UNITS: the first is by the pavement and the last at the vehicle's door.  In between they keep to the side of
-// what's driven along.
+// what's driven along.  One more is at the corner of its back.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec3 CDriveWays::GetFootTurn(uint16 uiPlace, int32 iTurn)
@@ -135,12 +136,18 @@ SInt32Vec3 CDriveWays::GetFootTurn(uint16 uiPlace, int32 iTurn)
 	SInt32Vec2		sHeading;
 	int32			iAt;
 
-	if (iTurn == GetFoot(uiPlace)->iTurns - 1)
+	if (iTurn >= GetFoot(uiPlace)->iTurns - 1)
 	{
 		psPlace = mpcCity->mcGrid.GetParking()->Get(uiPlace);
 		sTurn = GetParkedMiddle(&mpcCity->mcGrid, psPlace);
 		sSide = GetSideStep(GetSideBefore(psPlace->uiFacing));
 		sSpot.Init(sTurn.x + sSide.x * FOOT_BY_DOOR, sTurn.y + sSide.y * FOOT_BY_DOOR);
+		if (iTurn == GetFoot(uiPlace)->iTurns)
+		{
+			sSide = GetSideStep(GetOppositeSide(psPlace->uiFacing));
+			sOn.Init(sSpot.x + sSide.x * FOOT_BY_BACK, sSpot.y + sSide.y * FOOT_BY_BACK);
+			sSpot = HasThing(sOn.x / WALK_UNITS, sOn.y / WALK_UNITS) ? sSpot : sOn;
+		}
 	}
 	else
 	{

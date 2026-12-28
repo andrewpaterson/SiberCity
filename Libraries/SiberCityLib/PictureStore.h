@@ -132,6 +132,7 @@ public:
 	EWindowLight	GetWindowLight(size uiPicture);
 	void			DrawSwitchedWindow(CColourPicture* pcDest, size uiPicture);
 	uint8			GetDoorSides(size uiPicture);
+	uint8			GetShutterSides(size uiPicture);
 	bool			HasDoubleDoor(size uiPicture, ECitySide eSide);
 	void			DrawOpened(CColourPicture* pcDest, CDepthPicture* pcDepths, size uiPicture, ECitySide eSide);
 	size			NumFinished(void);

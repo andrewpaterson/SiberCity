@@ -93,6 +93,7 @@ protected:
 	void	AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint16 uiVehicle = BEHAVIOUR_NONE);
 	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, CCityDrives* pcDrives, int32 iTick);
 	void	FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles);
+	void	FindOpenDoors(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles, CVehicleDoors* pcDoors);
 	void	FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);

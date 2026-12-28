@@ -1100,6 +1100,40 @@ uint8 CPictureStore::GetDoorSides(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A bit for each side that's a part of a door that lorries use, which goes up.  Those that a shop has over its window don't reach its edges,
+// and are down for as long as it's shut up.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CPictureStore::GetShutterSides(size uiPicture)
+{
+	const SFinePattern*	psPattern;
+	SCityPicture*		psPicture;
+	int32				iSide;
+	int32				x;
+	int32				y;
+	uint8				uiSides;
+
+	if (IsProp(uiPicture) || IsFinished(GetListed(uiPicture)))
+	{
+		return 0;
+	}
+	psPicture = mpcList->Get(GetListed(uiPicture));
+	psPattern = mpcGrid->GetPatterns()->Get(psPicture->uiPattern);
+	uiSides = 0;
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		GetSidePlace(iSide, 0, 0, &x, &y);
+		if (IsRisingDoorKind(GetTurnedKind(psPattern, psPicture->uiTurn, x, y, PATTERN_SIZE / 2)) || IsRisingDoorKind(GetTurnedKind(psPattern, psPicture->uiTurn, x, y, 0)))
+		{
+			uiSides |= (uint8)(1 << iSide);
+		}
+	}
+	return uiSides;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether the door on that side of a picture is in two halves: it's wider than a single one, or it's a lift's.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1162,7 +1196,7 @@ void CPictureStore::DrawOpened(CColourPicture* pcDest, CDepthPicture* pcDepths, 
 			GetSidePlace(eSide, i, 0, &x, &y);
 			puiKind = &sOpened.auiKinds[GetFineIndex(x, y, z)];
 			bLift = bLift || ((*puiKind == FK_LiftDoor) && (z == PATTERN_SIZE / 2));		//Only in the half that has its floor.
-			*puiKind = IsSlidingDoorKind(*puiKind) ? (uint16)FK_Air : *puiKind;
+			*puiKind = (IsSlidingDoorKind(*puiKind) || IsRisingDoorKind(*puiKind)) ? (uint16)FK_Air : *puiKind;
 		}
 	}
 	for (i = 0; bLift && (i < (FLOOR_SURFACE_Z + 1) * PATTERN_SIZE * PATTERN_SIZE); i++)

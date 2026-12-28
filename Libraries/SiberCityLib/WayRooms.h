@@ -91,6 +91,8 @@ struct SCityWalker
 	uint8						uiRoadFrom;	//How many there have to be in front of them until they'd sooner walk in the road.  0 if they never would.
 	uint8						uiCutsFrom;	//How many game cells nearer it has to be until they cross where there's no crossing.  0 if they never would.
 	bool						bStill;		//They stand where they are, to look at something.
+	uint8						uiBack;		//EBackUse, of what they're going in.
+	bool						bStowed;	//What they were carrying is in the back of it.
 	uint16						uiRoom;		//Of asRoom, the place that sNext is.
 	SPassing					sPassing;
 	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.

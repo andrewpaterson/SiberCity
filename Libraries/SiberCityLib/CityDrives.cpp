@@ -55,6 +55,7 @@ void CCityDrives::Init(void)
 	mpcWays = NULL;
 	masDrives.Init();
 	mauiTaken.Init();
+	mcDoors.Init();
 	mbAllowed = true;
 }
 
@@ -66,6 +67,7 @@ void CCityDrives::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityDrives::Kill(void)
 {
+	mcDoors.Kill();
 	mauiTaken.Kill();
 	masDrives.Kill();
 }
@@ -93,6 +95,7 @@ void CCityDrives::Make(CCityBehaviour* pcPeople, COwnedVehicles* pcVehicles, CCi
 //
 //////////////////////////////////////////////////////////////////////////
 CDriveWays* CCityDrives::GetWays(void) { return mpcWays; }
+CVehicleDoors* CCityDrives::GetDoors(void) { return &mcDoors; }
 void CCityDrives::SetAllowed(bool bAllowed) { mbAllowed = bAllowed; }		//Those that are taken already go on.
 size CCityDrives::NumTaken(void) const { return mauiTaken.NumElements(); }
 SCityDrive* CCityDrives::GetTaken(size ui) { return masDrives.Get(*mauiTaken.Get(ui)); }
@@ -381,6 +384,28 @@ void CCityDrives::RemoveRider(SCityDrive* psDrive, uint8 uiRider)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever delivers has something to put in the back of a van or a truck, and whoever's ill lies in the back of an ambulance.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityDrives::GetBackUse(uint16 uiVehicle, uint16 uiWho)
+{
+	uint8	uiKind;
+
+	uiKind = mpcVehicles->Get(uiVehicle)->uiKind;
+	if (!HasBackDoors(uiKind))
+	{
+		return BU_None;
+	}
+	if (uiKind == VK_Ambulance)
+	{
+		return (uint8)((GetDriver(uiVehicle) != uiWho) ? BU_Patient : BU_None);
+	}
+	return (uint8)(((mpcPeople->GetTaskOf(uiWho) == PTA_Deliver) && (mpcPeople->GetItems()->GetFirstCarried(uiWho) != ITEM_NONE)) ? BU_Goods : BU_None);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody who has got out, or isn't coming after all.  Without its driver nobody goes, but once it's on its way it goes on and is parked.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -463,7 +488,7 @@ bool CCityDrives::IsWaiting(SCityDrive* psDrive)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its driver's in it.  They wait for whoever's coming along, and go without those who are too slow.
+// Its driver's in it.  They wait for whoever's coming along, and go without those who are too slow, once its doors are shut.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityDrives::SetOff(uint16 uiVehicle)
@@ -475,7 +500,7 @@ void CCityDrives::SetOff(uint16 uiVehicle)
 	psDrive = GetDrive(uiVehicle);
 	psVehicle = mpcVehicles->Get(uiVehicle);
 	psDrive->uiWaited++;
-	if (IsWaiting(psDrive) && (psDrive->uiWaited < DRIVE_WAIT_MOST))
+	if ((IsWaiting(psDrive) && (psDrive->uiWaited < DRIVE_WAIT_MOST)) || !mcDoors.IsShut(uiVehicle))
 	{
 		return;
 	}
@@ -512,6 +537,7 @@ void CCityDrives::Tick(void)
 	uint16		uiVehicle;
 	size		ui;
 
+	mcDoors.Tick();
 	for (ui = mauiTaken.NumElements(); ui > 0; ui--)
 	{
 		uiVehicle = *mauiTaken.Get(ui - 1);

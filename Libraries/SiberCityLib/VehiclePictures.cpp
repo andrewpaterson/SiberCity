@@ -57,6 +57,17 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 	int32				iColour;
 	int32				i;
 
+	psPicture = &maaaasDoors[0][0][0][0];
+	for (i = 0; i < VEHICLE_DOOR_KINDS * VEHICLE_COLOURS * VD_Max * VEHICLE_DOOR_STAGES * CS_Max; i++, psPicture++)
+	{
+		psPicture->cColours.Init();
+		psPicture->cDepths.Init();
+		psPicture->sCorner.Init(0, 0);
+	}
+	for (iKind = 0; (iKind < VEHICLE_DOOR_KINDS) && (szDirectory != NULL); iKind++)
+	{
+		LoadDoors(szDirectory, (uint8)iKind);
+	}
 	for (iKind = 0; iKind < VK_Max; iKind++)
 	{
 		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
@@ -110,10 +121,17 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 //////////////////////////////////////////////////////////////////////////
 void CVehiclePictures::Kill(void)
 {
-	int32	iKind;
-	int32	iColour;
-	int32	i;
+	SVehiclePicture*	psPicture;
+	int32				iKind;
+	int32				iColour;
+	int32				i;
 
+	psPicture = &maaaasDoors[0][0][0][0];
+	for (i = 0; i < VEHICLE_DOOR_KINDS * VEHICLE_COLOURS * VD_Max * VEHICLE_DOOR_STAGES * CS_Max; i++, psPicture++)
+	{
+		psPicture->cDepths.Kill();
+		psPicture->cColours.Kill();
+	}
 	for (iKind = 0; iKind < VK_Max; iKind++)
 	{
 		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
@@ -140,6 +158,71 @@ SVehiclePicture* CVehiclePictures::Get(uint8 uiKind, uint8 uiColour, uint8 uiHea
 		uiHeading = (uint8)((uiHeading + VEHICLE_HEADINGS_A_SIDE / 2) / VEHICLE_HEADINGS_A_SIDE * VEHICLE_HEADINGS_A_SIDE % VEHICLE_HEADINGS);
 	}
 	return &maaasPictures[uiKind][uiColour][uiHeading];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a door that's open changes of a vehicle that stands pointing to that side.  NULL if none of it's seen, or there's no picture.  They
+// get in at its left, which is only seen of those that point south or west.
+//
+//////////////////////////////////////////////////////////////////////////
+SVehiclePicture* CVehiclePictures::GetDoor(uint8 uiKind, uint8 uiColour, const SVehicleDoor* psDoor, uint8 uiSide)
+{
+	SVehiclePicture*	psPicture;
+
+	if ((uiKind >= VEHICLE_DOOR_KINDS) || (psDoor->uiOpen < VEHICLE_DOOR_HALF) || ((psDoor->uiDoor == VD_Side) && ((uiSide == CS_North) || (uiSide == CS_East))))
+	{
+		return NULL;
+	}
+	psPicture = &maaaasDoors[uiKind][uiColour][psDoor->uiDoor * VEHICLE_DOOR_STAGES + ((psDoor->uiOpen >= VEHICLE_DOOR_WIDE) ? 1 : 0)][uiSide];
+	return (psPicture->cColours.GetWidth() != 0) ? psPicture : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In all of the kind's colours.  Some have no doors at their back.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::LoadDoors(const char* szDirectory, uint8 uiKind)
+{
+	CColourPicture		cSheet;
+	CChars				szName;
+	CChars				szFileName;
+	CInt32Rect			cBox;
+	SVehiclePicture		sCut;
+	SVehiclePicture*	psPicture;
+	uint8				uiColour;
+	int32				iDown;
+	int32				i;
+
+	szName.Init(gasVehicleKinds[uiKind].szName);
+	szName.Append(" doors");
+	GetPaintedFileName(&szFileName, szDirectory, "Vehicles", szName.Text());
+	iDown = (HasBackDoors(uiKind) ? (int32)VD_Max : 1) * VEHICLE_DOOR_STAGES;
+	cSheet.Init();
+	if (cSheet.LoadSized(szFileName.Text(), VEHICLE_SHEET_ACROSS * VEHICLE_BOX_WIDTH, iDown * VEHICLE_BOX_HEIGHT))
+	{
+		for (i = 0; i < CS_Max * iDown; i++)
+		{
+			sCut.cColours.Init();
+			GetSheetBox(&cBox, i, VEHICLE_SHEET_ACROSS, VEHICLE_BOX_WIDTH, VEHICLE_BOX_HEIGHT);
+			CutTurn(&cSheet, &sCut, &cBox, VEHICLE_BOX_X, VEHICLE_BOX_Y);
+			for (uiColour = 0; (uiColour < VEHICLE_COLOURS) && (sCut.cColours.GetWidth() != 0); uiColour++)
+			{
+				psPicture = &maaaasDoors[uiKind][uiColour][i / CS_Max][i % CS_Max];
+				psPicture->sCorner = sCut.sCorner;
+				psPicture->cColours.Copy(&sCut.cColours);
+				ColourVehicle(&psPicture->cColours, uiKind, uiColour);
+				DrawDepths(psPicture, uiKind, (uint8)(i % CS_Max * VEHICLE_HEADINGS_A_SIDE));
+			}
+			sCut.cColours.Kill();
+		}
+	}
+	cSheet.Kill();
+	szFileName.Kill();
+	szName.Kill();
 }
 
 

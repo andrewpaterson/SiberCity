@@ -671,7 +671,7 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psDest->sHeldFrom.Init(0, 0, 0);
 	psDest->eCarried = TH_None;
 	uiItem = mpcPeople->GetItems()->GetFirstCarried(uiWho);
-	if (uiItem != ITEM_NONE)
+	if ((uiItem != ITEM_NONE) && !mpcWalkers->IsStowed(uiWho))
 	{
 		psDest->eCarried = GetThingOf(mpcPeople->GetItems()->GetKind(uiItem), mpcPeople->GetItems()->GetState(uiItem));
 	}
@@ -688,6 +688,7 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	}
 	if (mpcWalkers->IsSeen(uiWho))
 	{
+		uiPose = mpcWalkers->IsAtBack(uiWho) ? (uint8)PERSON_POSE(CPO_Standing, PAR_Reaching) : uiPose;
 		ShowWalking(uiWho, uiPose, psDest);
 		return true;
 	}

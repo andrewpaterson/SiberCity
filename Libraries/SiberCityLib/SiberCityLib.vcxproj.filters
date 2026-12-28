@@ -285,6 +285,9 @@
     <ClCompile Include="DriveFeet.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="VehicleDoors.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityDrives.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -699,6 +702,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="DriveWays.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="VehicleDoors.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityDrives.h">

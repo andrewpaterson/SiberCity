@@ -84,6 +84,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityDrives) \
 	SUITE(TestCityDeliveries) \
 	SUITE(TestCityDealers) \
+	SUITE(TestVehicleDoors) \
 	SUITE(TestServiceParking) \
 	SUITE(TestCityRides) \
 	SUITE(TestCityLayers) \
