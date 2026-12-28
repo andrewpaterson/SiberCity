@@ -292,6 +292,83 @@ static void TestIndoorWaysKept(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the place that's found to stand is the first of the nearest, going by every place in the room from its north west.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsNearestStand(CRoomFloor* pcFloor, SCityRoom* psRoom, SInt32Vec2 sNear, bool bReached)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sBest;
+	SInt32Vec2	sFound;
+	int32		iBest;
+	int32		iFar;
+	int32		x;
+	int32		y;
+
+	iBest = INT32_MAX;
+	for (y = psRoom->uiY * PATTERN_SIZE; y < (psRoom->uiY + psRoom->uiDepth) * PATTERN_SIZE; y++)
+	{
+		for (x = psRoom->uiX * PATTERN_SIZE; x < (psRoom->uiX + psRoom->uiWidth) * PATTERN_SIZE; x++)
+		{
+			sPlace.Init(x, y);
+			iFar = abs(x - sNear.x) + abs(y - sNear.y);
+			if ((iFar < iBest) && (bReached ? pcFloor->IsReached(sPlace) : pcFloor->CanStand(sPlace)))
+			{
+				iBest = iFar;
+				sBest = sPlace;
+			}
+		}
+	}
+	return pcFloor->FindStand(sNear, &sFound, bReached) ? ((iBest != INT32_MAX) && IsAt(sBest, sFound)) : (iBest == INT32_MAX);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From places inside rooms and some way out of them on every side.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestFindStand(void)
+{
+	CCityMaker	cMaker;
+	CRoomFloor	cFloor;
+	SCityRoom*	psRoom;
+	SInt32Vec2	sStart;
+	SInt32Vec2	sNear;
+	size		uiRoom;
+	uint32		uiChance;
+	int32		iWrong;
+	int32		i;
+
+	cMaker.Init();
+	cMaker.Make(3, 192, 160);
+	cFloor.Init(&cMaker.mcGrid, &cMaker.mcRooms);
+	iWrong = 0;
+	for (uiRoom = 0; uiRoom < cMaker.mcRooms.NumRooms(); uiRoom += 7)
+	{
+		psRoom = cMaker.mcRooms.GetRoom(uiRoom);
+		cFloor.Load(uiRoom);
+		if (cFloor.FindStart(&sStart, true))
+		{
+			cFloor.Reach(sStart);
+		}
+		for (i = 0; i < 12; i++)
+		{
+			uiChance = HashMix32((uint32)uiRoom * 12 + i);
+			sNear.x = psRoom->uiX * PATTERN_SIZE - 10 + (int32)((uiChance & 0xffff) % (psRoom->uiWidth * PATTERN_SIZE + 20));
+			sNear.y = psRoom->uiY * PATTERN_SIZE - 10 + (int32)((uiChance >> 16) % (psRoom->uiDepth * PATTERN_SIZE + 20));
+			iWrong += IsNearestStand(&cFloor, psRoom, sNear, false) ? 0 : 1;
+			iWrong += (!cFloor.CanStand(sStart) || IsNearestStand(&cFloor, psRoom, sNear, true)) ? 0 : 1;
+		}
+	}
+	AssertInt(0, iWrong);
+	cFloor.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -302,6 +379,7 @@ void TestIndoorWays(void)
 	TestCityPlaces();
 	TestIndoorWaysHomes();
 	TestIndoorWaysKept();
+	TestFindStand();
 
 	TestStatistics();
 }

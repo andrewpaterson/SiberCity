@@ -564,44 +564,43 @@ bool CRoomFloor::FindStart(SInt32Vec2* psDest, bool bClear)
 //////////////////////////////////////////////////////////////////////////
 //
 // The place nearest to one that someone can stand, or that they can and that
-// was reached.  False if there's none.
+// was reached.  False if there's none.  They're looked at from there outwards,
+// those as far as each other from the north west.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CRoomFloor::FindStand(SInt32Vec2 sNear, SInt32Vec2* psDest, bool bReached)
 {
-	SInt32Vec2		sPlace;
-	const uint8*	puiReached;
-	int32			iBest;
-	int32			iFar;
-	int32			iDown;
-	int32			x;
-	int32			y;
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sLast;
+	int32		iMost;
+	int32		iFar;
+	int32		iAcross;
+	int32		y;
+	int32		iEnd;
 
-	iBest = INT32_MAX;
-	for (y = 0; y < msSize.y; y++)
+	sLast.Init(msCorner.x + msSize.x - 1, msCorner.y + msSize.y - 1);
+	iMost = Greater(abs(msCorner.x - sNear.x), abs(sLast.x - sNear.x)) + Greater(abs(msCorner.y - sNear.y), abs(sLast.y - sNear.y));
+	for (iFar = 0; iFar <= iMost; iFar++)
 	{
-		iDown = abs(msCorner.y + y - sNear.y);
-		if (iDown >= iBest)
+		iEnd = Lesser(sNear.y + iFar, sLast.y);
+		for (y = Greater(sNear.y - iFar, msCorner.y); y <= iEnd; y++)
 		{
-			continue;
-		}
-		puiReached = mauiReached.GetData() + (size)y * msSize.x;
-		for (x = 0; x < msSize.x; x++)
-		{
-			iFar = abs(msCorner.x + x - sNear.x) + iDown;
-			if (iFar >= iBest)
+			iAcross = iFar - abs(y - sNear.y);
+			sPlace.Init(sNear.x - iAcross, y);
+			if (IsInside(sPlace) && (bReached ? IsReached(sPlace) : CanStand(sPlace)))
 			{
-				continue;
-			}
-			sPlace.Init(msCorner.x + x, msCorner.y + y);
-			if (bReached ? (puiReached[x] != 0) : CanStand(sPlace))
-			{
-				iBest = iFar;
 				*psDest = sPlace;
+				return true;
+			}
+			sPlace.x = sNear.x + iAcross;
+			if (IsInside(sPlace) && (bReached ? IsReached(sPlace) : CanStand(sPlace)))
+			{
+				*psDest = sPlace;
+				return true;
 			}
 		}
 	}
-	return iBest != INT32_MAX;
+	return false;
 }
 
 
