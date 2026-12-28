@@ -1,5 +1,6 @@
-Status: in progress 2026-12-28 — steps 2 to 5 are built, and their Python is gone: every table and picture is the same
-Next: peoplepainted (step 6)
+Status: in progress 2026-12-28 — steps 2 to 6 are built, and their Python is gone: every table and picture is the same
+Next: step 7, a last check of everything from clean
+Waiting: the user's look at three sheets that are out of date (see step 6)
 
 PaintCity: the Python that makes SiberCity's pictures as one C++ program
 =======================================================================
@@ -37,13 +38,19 @@ Steps
 4. The other models, then models.py's tables, pictures.py, plain.py, features, grass, insides, train, water and look.
    Done: 808 props and the four plain ones, 6,925,058 pixels of the 808 before they're painted; every finished sheet, guide,
    slab, wall and train, and both tables.  "props finish" does them all in about 4 seconds; Python took two minutes, from a
-   file of views that took it 12 to make.  png.py stays for the scripts of steps 5 and 6.
+   file of views that took it 12 to make.
 5. peoplemodels, and wallsheets.
    Done: wallsheets.  All 66 sheets are the same, in 1.4 seconds.  The doors that slide are to be a step of "walls finish", which
    SiberCity Graphics will write once the user has said how they look: without it, that would put the old doors back.
    Done: peoplemodels.  All 7,200 pictures of 65 styles, both tables, the guides and Things.png are the same, in 2.3 seconds,
-   where Python took 99.  figure.py, poses.py, wardrobe.py, things.py and what's left of people.py stay for step 6's scripts.
+   where Python took 99.
 6. peoplepainted, in the order make.py runs it, then faults.py and the pictures to look at.
+   Done.  "people everyone" makes all 52 people's sheets, the packs' and their tables in 16 seconds, where Python took about ten
+   minutes, and "people faults known" takes 21 where it took 280.  From clean, every sheet, both tables, all 4,638 faults
+   with their pictures, every guide with the lists of places, and the pictures to look at are the same as Python's from clean.
+   Three committed sheets aren't: Painted/meshman.png (86 pixels), suitwoman.png (2,943) and suitwoman2.png (18,692) were
+   made from models and walks that were out of date in the folder made, by the Python too.  They're left as they were until
+   the user has seen both.
 7. Everything from clean, the game built with it, and people looked at in WatchPeople.  The READMEs and Pictures/README.md.
 
 What counts as the same: every pixel of every picture, and every byte of a generated .h or .cpp.  A PNG's own bytes may
@@ -65,9 +72,13 @@ What was found
 - lines.py's Prism isn't known to iso.py's around(), so "models.py work" crashes on "barge bow" and "barge stern", and from
   clean.  Nobody saw it, as props.pickle was added to a few at a time.  The reference gives Prism a box.
 - "models.py work" takes 12 minutes from clean on this machine, not the README's "about a minute".
-- SiberCity Graphics wants commands in place of its own scripts in D:\SiberCityWork\look\faults2 (all.py, close.py, changed.py)
-  and props4 (show.py): everybody's poses and steps, one person close up, before and after of what changed, and pictures
-  stacked and enlarged.
+- SiberCity Graphics' own scripts in D:\SiberCityWork\look\faults2 and props4 are commands too: all.py is "people look", close.py
+  "people close", changed.py "people changed" and show.py "zoom".
+- What was painted is told by the guide it was painted over, and 69 of the 581 guides, 45 of the walks' first frames and 3 of
+  the pairs wouldn't be the same if they were made now, as the figure has changed since.  So "people guide" is only for
+  what's to be painted, and never for everybody.
+- "people packs" shows people as the game has them.  packs.py showed them before they were mended.  "people skins" shows all 52
+  lying, and gamecheck.py only showed the first 22.
 - props.pickle's cells were made with two rules for a fine cell that two kinds have as much of: commit 4696c0d changed which
   wins, and what was already in the pickle stayed.  Finished sheets are named after the cells, so PaintCity has both.  The rule
   now is the kind whose solid comes first; the one before is the kind that's at the first point looked at, for the 12 that have

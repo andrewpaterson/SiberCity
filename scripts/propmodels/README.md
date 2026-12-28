@@ -3,7 +3,7 @@
 The machines, tanks, dishes and aerials on the roofs, and what stands about in the streets, alleys, yards and rooms, are
 small solid models in C++, in `Tools/PaintCity`. From a model come both the prop's fine cells, which are `PropBoxes.cpp`, and
 its picture in each of its turns, in `Pictures/Props`. `painted`, here, has what PixelLab made of the guides, and where each
-thing is on them. `png.py` is here only for the scripts of people and walls, until PaintCity does what they do.
+thing is on them.
 
 PaintCity is run from the repository's own folder: `Tools\PaintCity\x64\Release\PaintCity.exe`. By itself it says what it can
 do, and so does each of its first words.

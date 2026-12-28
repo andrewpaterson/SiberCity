@@ -9,7 +9,7 @@ that figure, and is drawn for each build (a man, a woman, a child), each frame o
 | `PaintCity people finish [styles...]` | Every part's sheet in `Pictures/People`, and `PeopleTables.h` and `.cpp`; or only those styles' sheets. It takes 2 seconds, and says if anything goes past the edge of its frame |
 | `PaintCity people guides` | People standing in whole outfits, on sheets for PixelLab to paint: `painted/outfits <n> guide.png` |
 | `PaintCity people painted` | How much of each garment was painted the colour it's meant to be |
-| `PaintCity people things` | Babies and what's carried or lies about, as `Pictures/People/Things.png`. Run `things.py cut` in `../peoplepainted` after it, which puts what was painted over them |
+| `PaintCity people things` | Babies and what's carried or lies about, as `Pictures/People/Things.png`, with what was painted in `../peoplepainted` over them |
 
 | File in `Tools/PaintCity/PaintCity` | What's in it |
 |---|---|
@@ -21,8 +21,8 @@ that figure, and is drawn for each build (a man, a woman, a child), each frame o
 | `PeopleSheets.cpp`, `PeopleTableText.cpp` | The sheets and the tables, and the set colours that say what a pixel is of |
 | `PeopleThings.cpp` | What's carried or lies about |
 
-`painted` here is what PixelLab made of the outfits. The scripts that are left are what `../peoplepainted` uses of the figure:
-a change to a build, a pose or a garment has to be made in them too until those are in PaintCity as well.
+`painted` here is what PixelLab made of the outfits. The people in `../peoplepainted` are painted over the same figure, so a
+change to a build, a pose or a garment changes them too: `PaintCity people everyone` after it.
 
 To change something or add a style, change it in its `Wardrobe` file, build PaintCity, run `PaintCity people finish` and build
 the game. A new style has its number in `PeopleTables.h` by itself, and nobody wears it until it's in `gasOutfits` in

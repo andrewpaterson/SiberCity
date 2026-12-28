@@ -23,10 +23,11 @@ feet, and a pack. The game puts whoever has on only what's been painted together
 another's top and another's legs, and anyone else from the sheets above. A sheet's rows are the legs, the top, the pack
 and the head, each from the front and then from behind. Its left half is as it was painted. In its right half red is how
 near each pixel is, green is whose colour it has (0 its own, 128 the person's skin, 255 their hair) and blue is how bright
-that is, in hundredths. `scripts/peoplepainted` makes them, with `PaintingTables.h`, which says what each can be worn as.
+that is, in hundredths. `PaintCity people everyone` makes them from what's in
+`scripts/peoplepainted`, with `PaintingTables.h`, which says what each can be worn as.
 
 `People/Things.png` is a baby held and lying, food, a meal, a shopping bag, rubbish, a sack and washing, from the front
-and under that from behind, with how near they are in its right half. `things.py` there makes it.
+and under that from behind, with how near they are in its right half. `PaintCity people things` makes it.
 
 To see somebody close up at whatever people do, on a floor of lines that shows whether their feet stay where they're put,
 build and run `Tools/WatchPeople/WatchPeople.sln`. What they do is chosen from its list, and its window says the keys.

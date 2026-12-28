@@ -1,54 +1,92 @@
 # Painted people
 
 People whom PixelLab painted, pose by pose, cut into a head, a top with its arms, legs with what's on the feet, and a
-pack, so that any of them goes with any other of the same build. It needs nothing but Python 3 and the figure in
-`../peoplemodels`.
+pack, so that any of them goes with any other of the same build. `Tools/PaintCity` does it, from the pictures here. It's run
+from the repository's own folder, and only its x64 build for Windows is used, as others differ by a few pixels.
 
-`python make.py` makes everything again from what was painted, and writes the sheets in `Pictures/People/Painted` and
-`PaintingTables.h` and `.cpp`. `python make.py worker singer` makes only theirs again, and the tables. What's made on the
-way is in `made`, which isn't kept.
+`PaintCity people everyone` makes everything again from what was painted: the sheets in `Pictures/People/Painted`, and
+`PaintingTables.h` and `.cpp`. It takes a quarter of a minute, and only writes what's changed.
 
 | Folder | What's in it |
 |---|---|
 | `painted` | What PixelLab painted: each person standing, their poses six to a sheet, and lying. A letter is another take |
-| `guides` | What each was painted from, with where every pose is on its sheet (`places.txt`, `arms.txt`, `lies.txt`) |
+| `guides` | What each was painted from, with where every pose is on its sheet (`places.txt`, `arms.txt`, `lies.txt`, `runs.txt` and the walks') |
 | `walks` | The first frame of each walk and run, and the eight frames PixelLab made of it. The run from behind is in `painted` and `guides` instead |
+| `made` | Pictures to look at, which aren't kept |
 
-| File | What it does |
+## Commands
+
+Each starts with `PaintCity people`.
+
+| Command | What it does |
 |---|---|
-| `crowd.py` | Who there are: the model of each, what they wear and their colours |
-| `cyber.py` | The poses' figures, and the steel, straps and lights that go on them |
-| `pair.py`, `borrowhead.py`, `posesheet.py`, `armsheet.py`, `lying.py`, `anim.py` | The guides, in the order they're wanted |
-| `score.py` | How well each take kept to its guide; the best is used, figure by figure |
-| `cutout.py`, `mend.py`, `newface.py` | Each pose cut out, with its colours brought together, and put right where it went wrong |
-| `walks.py` | The same for the walks, and the run from in front |
-| `runs.py` | The run from behind: its guides (`runs.py guide <name>`), and the same for what's painted over them. PixelLab's animation turns whoever runs away from us to the side, so theirs is painted over the figure picture by picture, which keeps their backs to us and their feet on the way they go. Each picture's top and legs are the ones that keep closest to the figure, from any of the sheets, and the arms swing back the way they came: 2 and 8 can have the same top, and 3 and 7, and 4 and 6. `SPOILT` and `LAME` are the ones it mustn't use. `runs.py walk`, and `runs.py walk front`, do the same for the walks of whoever's animation came back square on to us, or stepping off the same foot twice |
-| `trousers.py`, `seam.py` | Five people put right from behind. Only straight after the two above, as `make.py` does |
-| `cutparts.py`, `mixwalk.py`, `allparts.py` | Each picture cut into parts, with what was hidden of each filled in |
-| `gameparts.py`, `gamesheets.py` | The parts as the game has them, and its sheets and tables. `LENT` in the first is whose top or legs in one pose are used in another, where that came out wrong |
-| `mendparts.py` | What goes wrong between one step and the next, put right in the parts before the sheets are written: hair, collars, skirts, hands, bare arms, and whoever's walk from behind is made whole (`WHOLE`). `gameparts.py` runs it |
-| `mendposes.py` | What was painted wrong in one pose or a few, found by looking at everybody in all of them, put right after `mendparts.py`. `gameparts.py` runs it |
-| `limbs.py` | A limb taken out of the picture it was painted best in and put in every step, by where the figure's is. What it works out of the figures is kept in `made/limbs`: delete that when somebody's build, clothes or poses change in `crowd.py` |
-| `faces.py` | Everybody's face from in front: scraps taken off, two pixels between a grown person's eyes, and the heads that were painted again |
-| `packs.py` | The packs that nobody painted has on, one sheet to a build: the guides, and what `gamesheets.py` cuts out of them |
-| `things.py` | What's carried and what lies about, painted over the shapes in `../peoplemodels/things.py`. Run `things.py cut` after that one |
-| `skincheck.py` | Whether anyone has more skin showing than their model has |
-| `faults.py` | Looks for what's wrong with everybody's walks, runs and other poses, and lists it worst first in `made/faults`, with pictures of what's suspected. About a third to a half of it is false alarms, so look before mending. `faults.py known` checks it still finds what's been found by eye |
-| `gamecheck.py`, `pale.py`, `crowdmix.py`, `zoom.py` | Pictures to look at: the game's people beside these, in other skins, and a mixed crowd |
+| `everyone` | Everybody, from what was painted to the game's sheets and tables |
+| `guide <kind> [people...]` | What PixelLab's given to paint over: see "Somebody new" for the kinds. Everybody's, if nobody's named |
+| `scores [people...]` | How well each take kept to its guide; the best is used, figure by figure |
+| `faults [people...]` | Looks for what's wrong with everybody's walks, runs and other poses, and lists it worst first in `made/faults`, with pictures of what's suspected. About a third to a half of it is false alarms, so look before mending |
+| `faults known` | Whether it still finds what's been found by eye |
+| `look [people...]` | Every pose, walk and run, two people to a picture: `made/look` |
+| `close <scale> <across> <person:pose:step:side...>` | Single pictures, enlarged, with a ruler every 5 pixels from the feet: `made/close.png`. `worker:Walking:3:b` is the worker's third step from behind, and `worker:Walking:3:b*` the figure they were painted over |
+| `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything |
+| `cutouts [people...]` | How they were cut out of what was painted, before they're cut into parts: `made/cutouts` |
+| `pale [people...]` | Them in another skin and hair, where cloth that's taken for skin shows: `made/pale.png` |
+| `skins` | Everybody in several skins, and lying, and how far the game's parts are from what was cut out |
+| `bare` | Who has more skin showing than their figure has |
+| `crowd` | People put together from each other: pictures, and `made/crowd.html`, where they walk |
+| `packs` | The packs that nobody was painted with, on somebody: `made/packs look.png` |
+| `things` | What's carried and what lies about, as it was painted: `Pictures/People/Things.png` |
+
+`PaintCity zoom <to> <scale> <file[,x,y,wide,high]...>` puts any pictures side by side and enlarges them.
 
 ## Somebody new
 
-1. Say who they are in `crowd.py`. Somebody who has another's head goes in `HEADOF`; a head painted for
-   them, as the gangs have, comes out better. Whoever's clothes are close goes in `cutout.py`'s `CLOSE`.
-2. `pair.py`, then PixelLab's `edit` through `../pixellab.lua`, 1 generation: `painted/pair <name> x.png`.
-   `borrowhead.py` instead, before and after, for whoever is to have a painted head on from the start.
-3. `posesheet.py <name>`, and an `edit` of each of the sheets in `guides`. `lying.py <name>` and one more.
-4. `cutout.py <name>`, `anim.py <name>`, then `animate` with 8 frames for each in `walks` but `Running back`.
-   `runs.py guide <name>`, and an `edit` of both sheets: `painted/<name> run back 0 x.png` and `1`.
-   Look at the arms and the heads in every picture as well as the feet, and that a walk steps off each foot in turn. `walks.py` takes rows out of the thighs, or adds them,
+1. Say who they are in `gasPaintedPeople`, in `PaintedPeople.cpp`, with a number of their own in `PaintedPeople.h`. Somebody
+   can have another's head; a head painted for them, as the gangs have, comes out better. Whoever's clothes are close is
+   `PG_Matched`.
+2. `guide pairs <name>`, then PixelLab's `edit` through `../pixellab.lua`, 1 generation: `painted/pair <name> x.png`.
+   For whoever is to have a painted head on from the start it's `guide heads` before, what's painted is saved as
+   `painted/raw <name> x.png`, and `guide paste` after makes the pair of it.
+3. `guide poses <name>`, `guide arms <name>`, and an `edit` of each of the sheets in `guides`. `guide lying <name>` and one more.
+4. `guide starts <name>`, then `animate` with 8 frames for each in `walks` but `Running back`.
+   `guide runs <name>`, and an `edit` of both sheets: `painted/<name> run back 0 x.png` and `1`.
+   Look at the arms and the heads in every picture as well as the feet, and that a walk steps off each foot in turn: `cutouts`
+   shows them, and with nobody named lists the steps that look odd. Rows are taken out of the thighs, or added,
    to put each head as high as the figure's, as the animations stretch whoever's on one foot and the head bobs.
-5. Say what they can be worn as in `gamesheets.py`, and `make.py <name>`.
+5. Say what they can be worn as in `PaintingTableText.cpp`, and `everyone`.
 
-It's 14 or 15 generations for a whole person. `skincheck.py`, and look at `pale.py <name>`, before they're used: cloth that's
-near the colour of somebody's skin is easily taken for it. Skin that's missed stays pale on everybody. `LEATHER` in
-`gameparts.py` is for whoever wears something too like their skin.
+It's 14 or 15 generations for a whole person. `bare`, and look at `pale <name>`, before they're used: cloth that's
+near the colour of somebody's skin is easily taken for it. Skin that's missed stays pale on everybody. `PG_Leather`, in
+`PaintedPeople.h`, is for whoever wears something too like their skin.
+
+Only make guides for somebody new, or for what's to be painted again. What's been painted is told by the guide it was painted
+over, and the figure has changed since many of them were made: a new guide for an old painting changes what's cut out of it.
+
+PixelLab's animation turns whoever runs away from us to the side, so the run from behind is painted over the figure picture by
+picture, which keeps their backs to us and their feet on the way they go. `guide walks-behind` and `guide walks-in-front` do
+the same for the walks of whoever's animation came back square on to us, or stepping off the same foot twice.
+`guide runs <name> 2,1,3,5` makes sheet 2 with only steps 1, 3 and 5 on it, for those to be painted again.
+
+`guide packs [packs...]` and `guide things` are what the packs and what's carried are painted over.
+
+## Where it's done
+
+The files are in `Tools/PaintCity/PaintCity`, in the order that `CPaintedEveryone` in `PaintedEveryone.cpp` uses them.
+
+| File | What it does |
+|---|---|
+| `PaintedPeople.cpp`, `PaintedGarments.cpp`, `PaintedWorn.cpp`, `PaintedFigure.cpp` | Who there are, what they wear and their colours; the figures they're painted over, and the steel, straps and lights on them |
+| `PaintingFiles.cpp`, `PersonGuides.cpp`, `PeopleGuides.cpp` | What was painted, and the best of each; the guides |
+| `PersonCutout.cpp`, `PersonMend.cpp`, `PersonFace.cpp` | Each pose cut out, with its colours brought together, and put right where it went wrong |
+| `PersonSteps.cpp` | The same for the walks, and the run from in front |
+| `PersonRuns.cpp` | The run from behind, and the walks that were painted picture by picture. Each picture's top and legs are the ones that keep closest to the figure, from any of the sheets, and the arms swing back the way they came: 2 and 8 can have the same top, and 3 and 7, and 4 and 6. `gasSpoilt` and `gasLame` are the ones it mustn't use |
+| `PersonLegs.cpp` | Five people put right from behind |
+| `PersonModel.cpp`, `PartCutter.cpp` | Each picture cut into parts, with what was hidden of each filled in |
+| `GameParts.cpp` | The parts as the game has them. `gasLentPoses` is whose top or legs in one pose are used in another, where that came out wrong |
+| `PaintedPacks.cpp` | The packs that nobody painted has on |
+| `PartMender.cpp`, `PartMenderTops.cpp`, `PartMenderLoose.cpp` | What goes wrong between one step and the next, put right in the parts: hair, collars, skirts, hands, bare arms, and whoever's walk from behind is made whole |
+| `LimbFigure.cpp`, `LimbPaints.cpp` | A limb taken out of the picture it was painted best in and put in every step, by where the figure's is |
+| `HeadMender.cpp`, `HeadMenderHats.cpp` | Everybody's face from in front: scraps taken off, two pixels between a grown person's eyes, and the heads that were painted again |
+| `PoseMender.cpp` | What was painted wrong in one pose or a few, found by looking at everybody in all of them |
+| `PaintingSheets.cpp`, `PaintingTableText.cpp` | The sheets and the tables |
+| `FaultFinder.cpp` and the other `Fault` files | What's wrong with them |
+| `PersonView.cpp`, `PeopleLooks.cpp`, `PeopleCrowd.cpp` | Them as the game draws them, and pictures to look at |

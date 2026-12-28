@@ -10,6 +10,9 @@ SiberCity's painted people: the faults in how they walk and run, and mending the
 All of it is done in `scripts/peoplepainted` and the sheets are made again from there. Only the walks from behind may
 need PixelLab.
 
+The scripts named below are C++ in Tools\PaintCity since 2026-12-28.  faults.py is "PaintCity people faults", and make.py is
+"PaintCity people everyone"; scripts\peoplepainted\README.md says which file does what the others did.
+
 1. A script that finds the faults
 ---------------------------------
 Built and tried. No pictures were changed. The sections after it wait for your word.
