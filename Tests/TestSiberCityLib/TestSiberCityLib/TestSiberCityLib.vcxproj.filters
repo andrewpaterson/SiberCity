@@ -45,6 +45,9 @@
     <ClCompile Include="TestCarriers.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="TestServiceHours.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityArea.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

@@ -35,6 +35,7 @@
 
 #define TEST_RIDE_TICKS		20000
 #define TEST_RIDERS			60
+#define TEST_LATE_TICKS		30000
 #define TEST_CROWD			400		//Who ride from stop to stop all the while,
 #define TEST_CROWD_TICKS	10000
 
@@ -277,6 +278,80 @@ static void TestRiding(STestRides* psCity)
 		cWalkers.Stop(uiWho);
 	}
 	AssertInt(0, CountAboard(psCity));
+	auiArrived.Kill();
+	cWalkers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who still wait when the last has gone walk instead, down from a platform too, and nobody's left behind.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMissedTheLast(STestRides* psCity)
+{
+	CCityWalkers			cWalkers;
+	CArrayTemplate<uint16>	auiArrived;
+	CArrayTemplate<SRouteLeg>	asRoute;
+	SInt32Vec2				sFrom;
+	SInt32Vec2				sTo;
+	uint16					uiWho;
+	int32					iTicks;
+	int32					iThere;
+	int32					iWaiting;
+	int32					iAboard;
+	int32					iLater;
+	size					ui;
+
+	cWalkers.Init();
+	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, &psCity->cTraffic, TEST_RIDERS, 1);
+	auiArrived.Init();
+	StartRiders(psCity, &cWalkers, 1);
+	iThere = 0;
+	iWaiting = 0;
+	for (iTicks = 0; (iTicks < TEST_LATE_TICKS) && (iWaiting < TEST_RIDERS / 10); iTicks++)
+	{
+		psCity->cTraffic.Tick();
+		cWalkers.Tick(&auiArrived);
+		iThere += (int32)auiArrived.NumElements();
+		iWaiting = 0;
+		for (uiWho = 0; uiWho < TEST_RIDERS; uiWho++)
+		{
+			iWaiting += (cWalkers.Get(uiWho)->uiLeg == WK_AtStop) ? 1 : 0;
+		}
+	}
+	AssertTrue(iWaiting >= TEST_RIDERS / 10);
+
+	psCity->cRides.SetMinute(0);
+	iLater = 0;
+	iAboard = CountAboard(psCity);
+	for (iTicks = 0; (iTicks < TEST_LATE_TICKS) && (iThere < TEST_RIDERS); iTicks++)
+	{
+		psCity->cTraffic.Tick();
+		cWalkers.Tick(&auiArrived);
+		iThere += (int32)auiArrived.NumElements();
+		iLater += (CountAboard(psCity) > iAboard) ? 1 : 0;
+		iAboard = CountAboard(psCity);
+	}
+	AssertInt(TEST_RIDERS, iThere);
+	AssertInt(0, iLater);
+	AssertInt(0, CountAboard(psCity));
+
+	//Nor does anybody set out for one.
+	sFrom = psCity->cRides.GetStop(0)->asFeet[0];
+	sTo = psCity->cRides.GetStop(psCity->cRides.GetWay(0, (uint16)(psCity->cMaker.mcBuses.NumStops() / 2))->uiNext)->asFeet[0];
+	asRoute.Init();
+	psCity->cRoutes.Plan(&asRoute, GetStreetPlace(sFrom), GetStreetPlace(sTo));
+	AssertTrue(asRoute.NumElements() > 0);
+	for (ui = 0; ui < asRoute.NumElements(); ui++)
+	{
+		AssertInt(RL_Street, asRoute.Get(ui)->uiKind);
+	}
+	asRoute.Kill();
+	AssertInt(INT32_MAX, psCity->cRides.GetTicksNow(1));
+	psCity->cRides.SetMinute(12 * 60);
+	AssertInt(1, psCity->cRides.GetTicksNow(1));
+
 	auiArrived.Kill();
 	cWalkers.Kill();
 }
@@ -551,6 +626,7 @@ void TestCityRides(void)
 	TestLines(&sCity);
 	TestWays(&sCity);
 	TestRiding(&sCity);
+	TestMissedTheLast(&sCity);
 	TestLettingOff(&sCity);
 	TestTrains(&sCity);
 	TestOnFoot(&sCity);

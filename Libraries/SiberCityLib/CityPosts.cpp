@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
 #include "CityFounding.h"
+#include "ServiceHours.h"
 
 
 #define SWAP_FROM			30		//Game cells to work that somebody would like to be less.
@@ -43,6 +44,7 @@ void CCityFounding::ShareOutWork(void)
 	uint16					uiWho;
 	uint16					uiOther;
 	uint16					uiColumn;
+	uint16					uiMost;
 	size					uiEvery;
 	size					ui;
 	int32					iRound;
@@ -73,6 +75,9 @@ void CCityFounding::ShareOutWork(void)
 				uiColumn = *sWays.auiWork.Get(uiWho);
 				*sWays.auiWork.Get(uiWho) = *sWays.auiWork.Get(uiOther);
 				*sWays.auiWork.Get(uiOther) = uiColumn;
+				uiMost = *sWays.auiMost.Get(uiWho);
+				*sWays.auiMost.Get(uiWho) = *sWays.auiMost.Get(uiOther);
+				*sWays.auiMost.Get(uiOther) = uiMost;
 			}
 		}
 	}
@@ -95,6 +100,7 @@ void CCityFounding::MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiW
 	uint16						uiFar;
 	size						ui;
 	size						uiTo;
+	int32						iRide;
 
 	psDest->Init(mpcPeople->NumWhos());
 	asHomes.Init();
@@ -104,6 +110,7 @@ void CCityFounding::MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiW
 		uiWho = *pauiWorkers->Get(ui);
 		*psDest->auiHome.Get(uiWho) = AddCellOnce(&asHomes, mpcPeople->GetHomeCell(uiWho));
 		*psDest->auiWork.Get(uiWho) = AddCellOnce(&asWork, msParts.pcWays->GetStreetCell(mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sPlace));
+		*psDest->auiMost.Get(uiWho) = (uint16)(GetRideMost(&mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sHours) * TICKS_IN_MINUTE / WALK_CELL_TICKS);
 	}
 	psDest->uiAcross = asWork.NumElements();
 	for (ui = 0; ui < asHomes.NumElements(); ui++)
@@ -111,8 +118,11 @@ void CCityFounding::MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiW
 		msParts.pcPaths->Measure(&asHomes, ui);
 		for (uiTo = 0; uiTo < asWork.NumElements(); uiTo++)
 		{
-			uiFar = (uint16)Lesser(mpcPeople->GetFarByAny(0, *asHomes.Get(ui), *asWork.Get(uiTo), (int32)msParts.pcPaths->GetMeasured(*asWork.Get(uiTo)) * PATTERN_SIZE) / PATTERN_SIZE, SWAP_FAR_MOST);
+			uiFar = (uint16)Lesser((int32)msParts.pcPaths->GetMeasured(*asWork.Get(uiTo)), SWAP_FAR_MOST);
 			psDest->auiFar.Add(&uiFar);
+			iRide = mpcPeople->GetRideTicks(*asHomes.Get(ui), *asWork.Get(uiTo));
+			uiFar = (uint16)((iRide != INT32_MAX) ? Lesser(iRide / WALK_CELL_TICKS, SWAP_FAR_MOST) : SWAP_FAR_MOST);
+			psDest->auiRide.Add(&uiFar);
 		}
 	}
 	asWork.Kill();
@@ -193,7 +203,10 @@ void SWorkWays::Init(size uiWhos)
 	auiHome.AddNum(uiWhos);
 	auiWork.Init();
 	auiWork.AddNum(uiWhos);
+	auiMost.Init();
+	auiMost.AddNum(uiWhos);
 	auiFar.Init();
+	auiRide.Init();
 	uiAcross = 0;
 }
 
@@ -204,7 +217,9 @@ void SWorkWays::Init(size uiWhos)
 //////////////////////////////////////////////////////////////////////////
 void SWorkWays::Kill(void)
 {
+	auiRide.Kill();
 	auiFar.Kill();
+	auiMost.Kill();
 	auiWork.Kill();
 	auiHome.Kill();
 }
@@ -212,10 +227,20 @@ void SWorkWays::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From where one of them lives to where another works, who may be the same one.
+// From where one of them lives to where another works, who may be the same one.  Rides are as many game cells as could be walked in the same time.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 SWorkWays::Get(uint16 uiWho, uint16 uiWorks) { return *auiFar.Get(*auiHome.Get(uiWho) * uiAcross + *auiWork.Get(uiWorks)); }
+int32 SWorkWays::Get(uint16 uiWho, uint16 uiWorks)
+{
+	size	uiAt;
+	uint16	uiFar;
+	uint16	uiRide;
+
+	uiAt = *auiHome.Get(uiWho) * uiAcross + *auiWork.Get(uiWorks);
+	uiFar = *auiFar.Get(uiAt);
+	uiRide = *auiRide.Get(uiAt);
+	return ((uiRide < uiFar) && (uiRide <= *auiMost.Get(uiWorks))) ? uiRide : uiFar;
+}
 
 
 //////////////////////////////////////////////////////////////////////////

@@ -51,7 +51,7 @@ struct STrainStop
 
 
 //The trains on a city's railway: two each way, on the left, that stop at every station, leave the city and later come in
-//again by the other end.  One keeps well behind any that's ahead of it.
+//again by the other end.  One keeps well behind any that's ahead of it.  None comes in at night, and fewer do in the evening.
 //
 //It only reads the city, and the same city always has the same trains.
 class CCityRailway
@@ -63,12 +63,14 @@ protected:
 	CArrayTemplate<SCityTrain>		masTrains;
 	CArrayTemplate<STrainStop>		masStops[2];	//In the order they're come to from each end.
 	int32							miLength;
+	int32							miMinute;		//Of the day.
 
 public:
 	void		Init(void);
 	void		Kill(void);
 
-	void		Make(CCityMaker* pcCity);
+	void		Make(CCityMaker* pcCity, int32 iMinute = 12 * 60);
+	void		SetMinute(int32 iMinute);
 	void		Tick(void);
 
 	size		NumTrains(void) const;
@@ -84,6 +86,7 @@ protected:
 	void		AddStops(void);
 	int32		GetRoom(size uiTrain);
 	void		Run(size uiTrain);
+	bool		MayComeIn(size uiTrain);
 };
 
 

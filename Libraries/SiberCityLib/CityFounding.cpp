@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "DriveWays.h"
 #include "HomeTables.h"
 #include "PersonClothes.h"
+#include "ServiceHours.h"
 #include "ShopTables.h"
 
 
@@ -33,6 +34,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define MEDIC_FROM_HOME		200	//and at most from where they live.
 #define TAXI_KEPT_FAR		40	//Game cells from its driver's home.
 #define RANK_FAR			20	//Game cells from a bar.
+#define RANK_BESIDE			2		//As far as this from where one stands there's room for the next.
 #define RANK_FROM_HOME		110	//Game cells from where whoever waits there lives, at most.
 #define RANKS_APART			150	//Game cells from the next that are as good as any more.
 #define FRIENDS_APART		300	//How far a friend's number is from theirs, at most.
@@ -403,6 +405,8 @@ void CCityFounding::AddVehicles(void)
 	SInt32Vec2					sWork;
 	uint16						uiWho;
 	int32						iFar;
+	int32						iMost;
+	int32						iRide;
 
 	asCommutes.Init();
 	asCommutes.AddNum(mpcPeople->GetHouseholds()->NumHouseholds());
@@ -417,12 +421,14 @@ void CCityFounding::AddVehicles(void)
 		psCommute = asCommutes.Get(psPerson->uiHousehold);
 		sWork = GetPlaceCell(mpcPeople->GetPost(psPerson->uiPost)->sPlace);
 		iFar = GetCellsApart(mpcPeople->GetHomeCell(uiWho), sWork);
+		iMost = GetRideMost(&mpcPeople->GetPost(psPerson->uiPost)->sHours);
 		if (iFar > psCommute->iFar)
 		{
 			psCommute->sHome = mpcPeople->GetHomeCell(uiWho);
 			psCommute->sWork = sWork;
 			psCommute->iFar = iFar;
-			psCommute->iTicks = mpcPeople->GetFarByAny(uiWho, psCommute->sHome, sWork, iFar * PATTERN_SIZE) * WALK_CELL_TICKS / PATTERN_SIZE;
+			iRide = mpcPeople->GetRideTicks(psCommute->sHome, sWork);
+			psCommute->iTicks = mpcPeople->GetFarOrRide(uiWho, iFar * PATTERN_SIZE, (iRide <= iMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX) * WALK_CELL_TICKS / PATTERN_SIZE;
 		}
 	}
 	mpcPeople->mcVehicles.MakeHouseholds(msParts.pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->muiSeed);
@@ -821,6 +827,7 @@ void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 			continue;
 		}
 		psLot = mpcPeople->GetLot(psWork->uiLot);
+		mpcPeople->miRideMost = GetRideMostIn(psWork);
 		iFar = mpcPeople->GetFarFromHome(uiWho, sHome, SInt32Vec2(psLot->uiDoorX, psLot->uiDoorY), *maiRides.Get(ui)) * (WORK_NEARER + (int32)(HashMix32(uiWho * 1000u + (uint32)ui) & 7));
 		if (iFar > WAY_TO_POST_MOST * WORK_NEARER)
 		{
@@ -839,7 +846,7 @@ void CCityFounding::AddWork(uint16 uiWho, CArrayTemplate<SCityWork>* pasWork, CA
 			uiBest = ui;
 		}
 	}
-	mpcPeople->mbFromHome = false;
+	mpcPeople->EndFromHome();
 	if (iBest == INT32_MAX)
 	{
 		return;
@@ -908,10 +915,30 @@ void CCityFounding::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasScho
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many minutes' ride whoever gets the next post there could live from it, for its hours.  One that isn't in any room is worked by day.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityFounding::GetRideMostIn(SCityWork* psWork)
+{
+	const SWorkKind*	psKind;
+	STimetableEntry		sHours;
+
+	if (psWork->uiKind == WORK_KIND_NONE)
+	{
+		return MINUTES_IN_DAY;
+	}
+	psKind = GetWorkKind(psWork->uiKind);
+	MakeWorkHours(&sHours, psKind->uiShifts, (psKind->uiShifts == WS_Stall) ? (mpcPeople->GetArea(psWork->uiArea)->bLate ? 1 : 0) : psWork->uiShift, 0);
+	return GetRideMost(&sHours);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which of them has the least far to go to a lot, or as many as there are if it's too far for all of them.
 //
 //////////////////////////////////////////////////////////////////////////
-size CCityFounding::FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot)
+size CCityFounding::FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot, int32 iRideMost)
 {
 	SJobless*	psFree;
 	SCityLot*	psLot;
@@ -919,6 +946,7 @@ size CCityFounding::FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 ui
 	size		uiBest;
 	size		ui;
 	int32		iFar;
+	int32		iRide;
 	int32		iBest;
 
 	psLot = mpcPeople->GetLot(uiLot);
@@ -928,7 +956,8 @@ size CCityFounding::FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 ui
 	for (ui = 0; ui < pasFree->NumElements(); ui++)
 	{
 		psFree = pasFree->Get(ui);
-		iFar = mpcPeople->GetFarByAny(psFree->uiWho, sDoor, psFree->sHome, GetCellsApart(psFree->sHome, sDoor) * PATTERN_SIZE) / PATTERN_SIZE;
+		iRide = mpcPeople->GetRideTicks(sDoor, psFree->sHome);
+		iFar = mpcPeople->GetFarOrRide(psFree->uiWho, GetCellsApart(psFree->sHome, sDoor) * PATTERN_SIZE, (iRide <= iRideMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX) / PATTERN_SIZE;
 		if (iFar < iBest)
 		{
 			iBest = iFar;
@@ -951,7 +980,7 @@ void CCityFounding::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFre
 
 	while (IsShortOfStaff(psWork) && !pasFree->IsEmpty())
 	{
-		uiBest = FindNearestFree(pasFree, psWork->uiLot);
+		uiBest = FindNearestFree(pasFree, psWork->uiLot, GetRideMostIn(psWork));
 		if (uiBest == pasFree->NumElements())
 		{
 			return;
@@ -1111,6 +1140,7 @@ void CCityFounding::AddDrivers(void)
 	uint16						ui;
 	size						uiBest;
 	int32						iShift;
+	int32						iMost;
 
 	asFree.Init();
 	FindJobless(&asFree);
@@ -1129,7 +1159,8 @@ void CCityFounding::AddDrivers(void)
 			{
 				continue;
 			}
-			for (uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot); uiBest < asFree.NumElements(); uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot))
+			iMost = GetRideMost(&mpcPeople->GetPost(uiPost)->sHours);
+			for (uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot, iMost); uiBest < asFree.NumElements(); uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot, iMost))
 			{
 				uiWho = asFree.Get(uiBest)->uiWho;
 				asFree.RemoveAt(uiBest);
@@ -1311,6 +1342,40 @@ void CCityFounding::AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where its driver stands by it: not where another's does, if there's room beside them.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityFounding::FindRankSpot(SInt32Vec2 sFoot, CArrayTemplate<SInt32Vec2>* pasRanks)
+{
+	SInt32Vec2	sCell;
+	int32		iFar;
+	bool		bTaken;
+	size		ui;
+
+	for (iFar = 0; iFar <= RANK_BESIDE; iFar++)
+	{
+		for (sCell.y = sFoot.y - iFar; sCell.y <= sFoot.y + iFar; sCell.y++)
+		{
+			for (sCell.x = sFoot.x - iFar; sCell.x <= sFoot.x + iFar; sCell.x++)
+			{
+				bTaken = !msParts.pcPaths->IsWalkable(sCell.x, sCell.y) || !msParts.pcPaths->IsWithin(sFoot, sCell, 2 * RANK_BESIDE);
+				for (ui = 0; (ui < pasRanks->NumElements()) && !bTaken; ui++)
+				{
+					bTaken = (pasRanks->Get(ui)->x == sCell.x) && (pasRanks->Get(ui)->y == sCell.y);
+				}
+				if (!bTaken)
+				{
+					return sCell;
+				}
+			}
+		}
+	}
+	return sFoot;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Some of those who still have no work drive a taxi, which they keep by their home.  They're out from the afternoon until the bars shut.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1345,7 +1410,8 @@ void CCityFounding::AddTaxis(void)
 		if ((uiKept != BEHAVIOUR_NONE) && FindTaxiRank(uiKept, asFree.Get(uiAt)->sHome, &asRanks, &sRank))
 		{
 			uiVehicle = mpcPeople->mcVehicles.AddTaxi(uiKept, uiHousehold);
-			sCell = GetPlaceCell(sRank);
+			sCell = FindRankSpot(GetPlaceCell(sRank), &asRanks);
+			sRank = GetStreetPlace(sCell);
 			asRanks.Add(&sCell);
 			MakeWorkHours(&sHours, psKind->uiShifts, 0, HashMix32(mpcPeople->muiSeed * 241 + uiVehicle));
 			uiPost = AddPostAt(sRank, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);

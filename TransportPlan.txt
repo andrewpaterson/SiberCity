@@ -1,5 +1,5 @@
-Status: steps 1 and 2 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
-Next: step 3, bus drivers
+Status: steps 1 and 2 and the hours of step 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
+Next: step 3, bus drivers, whose shifts are also the buses' hours
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -122,6 +122,12 @@ B. Buses and trains as a service
     the last one walks or takes a taxi, so the streets are riskier at night.
     - Work that starts or ends in those hours is looked for by how long it takes on foot, by car or by taxi. Some night
       workers will have to live nearer or change jobs, and how many is to be reported to the user.
+    - Built (ServiceHours): trains are out of the city by midnight and none comes in until five, with one each way
+      before six and after eight in the evening. A ride can't be had that would end after midnight, and whoever's
+      still waiting then walks. Until step 3 buses drive on empty at night, and nobody rides in them.
+    - Measured: work whose hours leave no time for a ride one way is about 2,480 of 8,280 jobs in city 1 and 2,160 of
+      7,570 in city 2. Those people live nearer now: 96 minutes from it instead of 107, and 75 instead of 95. In all
+      58 and 84 fewer people have work, about one in a hundred.
 11. Station staff. A ticket seller and a platform attendant at each station. Train drivers stay outsiders, and their
     pay leaves the city.
 12. The world outside. People come by train for the day and leave again. Newcomers, in part 8 of
@@ -162,3 +168,6 @@ Questions for you
 Nothing waits for these: each has been built the way it says, and is easy to change.
 
 1. How many buses? City 1 has 127, not the 30 I guessed, and they're nearly empty: 1.5 aboard each at rush hour.
+2. Work at night. 58 fewer people in city 1 and 84 in city 2 have work since there are no rides at night, about one in
+   a hundred, as nobody without work lives near enough to it. Say if that's too many. Those with far to go to work are
+   also wearier: of 30 households with the money for a car and a need of one, about 4 buy it in five days, where 7 did.

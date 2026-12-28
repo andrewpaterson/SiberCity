@@ -64,7 +64,7 @@ bool CCityBehaviour::GetHoursAlone(uint16 uiHousehold, STimetableEntry* psDest)
 		{
 			return false;
 		}
-		iFar = GetDistance(uiWho, GetCreature(uiWho)->sHome, psPost->sPlace) + NURSERY_SOONER;
+		iFar = GetWayToWork(uiWho, GetPerson(uiWho)->uiPost) + NURSERY_SOONER;
 		iFrom = Greater(iFrom, (int32)psPost->sHours.uiFrom - Lesser(iFar, NURSERY_AWAY_MOST));
 		iTo = Lesser(iTo, (int32)psPost->sHours.uiTo + NURSERY_LATER);
 		psDest->uiDays &= psPost->sHours.uiDays;

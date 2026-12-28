@@ -64,7 +64,7 @@ struct SRideNear
 
 
 //Where in a city can be got to by bus or train, and how: which stops are near, which lines go from each to where, and how long all
-//of it takes, waiting too.  It's reckoned once, from how fast they usually get along, and then only looked up.
+//of it takes, waiting too.  It's reckoned once, from how fast they usually get along while they run, and then only looked up.
 //
 //It also knows what's standing at each stop, and how many are aboard.
 class CCityRides
@@ -82,6 +82,7 @@ protected:
 	CArrayTemplate<SRideWay>		masWays;		//By the stop it's from, and then the one it's to.
 	CArrayTemplate<SRideNear>		masNear;		//RIDE_NEAREST for each game cell, the nearest first.
 	CArrayTemplate<uint8>			mauiAboard;		//By vehicle, the trains after the traffic's.
+	int32							miMinute;		//Of the day.
 
 public:
 	void		Init(void);
@@ -89,6 +90,7 @@ public:
 
 	void		Make(CCityMaker* pcCity, CFootPaths* pcPaths, CCityTraffic* pcTraffic, CCityRailway* pcRailway);
 	CCityRailway*	GetRailway(void);
+	void		SetMinute(int32 iMinute);
 
 	size		NumStops(void) const;
 	SRideStop*	GetStop(size uiStop);
@@ -100,6 +102,7 @@ public:
 	SRideWay*	GetWay(size uiFrom, size uiTo);
 
 	int32		GetTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	int32		GetTicksNow(int32 iTicks);
 	int32		FindStops(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint16* puiFrom, uint16* puiTo);
 
 	uint16		NumLines(void);
@@ -108,6 +111,7 @@ public:
 	uint16		FindCall(uint16 uiLine, uint16 uiStop);
 	uint16		FindStop(uint16 uiLine, uint16 uiCall);
 	int32		GetRideTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
+	bool		IsOver(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
 	uint16		FindStanding(uint16 uiLine, uint16 uiCall);
 	uint16		FindBetween(uint16 uiLine, uint16 uiCall, uint16 uiCallTo, uint8 uiPeople);
 	bool		IsStanding(uint16 uiVehicle);

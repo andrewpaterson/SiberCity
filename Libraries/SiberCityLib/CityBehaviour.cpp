@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityBehaviour.h"
 #include "HomeTables.h"
 #include "PersonClothes.h"
+#include "ServiceHours.h"
 #include "ShopTables.h"
 
 
@@ -85,6 +86,7 @@ void CCityBehaviour::Init(const SCityParts* psParts, CPeoplePlan* pcPlan, uint16
 	mauiPostSpots.Init();
 	mauiLonger.Init();
 	mbFromHome = false;
+	miRideMost = -1;
 	mbRunningUp = false;
 	SetParts(psParts);
 	msParts.pcHomes->AddOffers(&mpOffers);
@@ -195,6 +197,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiPostSpots);
 	U_Unknown(CArrayTemplate<uint8>, mauiLonger);
 	U_Bool(mbFromHome);
+	U_Int32(miRideMost);
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
 	U_Unknown(CArrayTemplate<uint8>, mauiMay);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
@@ -852,11 +855,29 @@ void CCityBehaviour::MeasureWay(uint16 uiWho)
 	sHome = GetCreature(uiWho)->sHome;
 	sPost = GetPost(GetPerson(uiWho)->uiPost)->sPlace;
 	*mauiLonger.Get(uiWho) = WAY_AS_RECKONED;
+	miRideMost = Greater(GetPost(GetPerson(uiWho)->uiPost)->sHours.uiFrom - SERVICE_FROM, 0);
 	iReckoned = GetDistance(uiWho, sHome, sPost);
 	SetFromHome(uiWho);
+	miRideMost = Greater(GetPost(GetPerson(uiWho)->uiPost)->sHours.uiFrom - SERVICE_FROM, 0);
 	iMeasured = GetDistance(uiWho, sHome, sPost);
-	mbFromHome = false;
+	EndFromHome();
 	*mauiLonger.Get(uiWho) = (uint8)Lesser(Greater(iMeasured * WAY_AS_RECKONED / Greater(iReckoned, 1), WAY_AS_RECKONED / 2), WAY_LONGEST);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They've to get home from it too, before the last bus or train.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::GetWayToWork(uint16 uiWho, uint16 uiPost)
+{
+	uint16	uiWay;
+
+	miRideMost = GetRideMost(&GetPost(uiPost)->sHours);
+	uiWay = CPersonWorld::GetWayToWork(uiWho, uiPost);
+	miRideMost = mbFromHome ? miRideMost : -1;
+	return uiWay;
 }
 
 
@@ -871,7 +892,7 @@ uint16 CCityBehaviour::FindPost(uint16 uiWho)
 
 	SetFromHome(uiWho);
 	uiPost = CPersonWorld::FindPost(uiWho);
-	mbFromHome = false;
+	EndFromHome();
 	return uiPost;
 }
 
@@ -1268,15 +1289,15 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Along the streets as fine cells of walking, that it's iWalk of on foot: less if there's a bus that's sooner.
+// Along the streets as fine cells of walking, that it's iWalk of on foot: less if there's a bus that's sooner, for whoever sets out now.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk) { return GetFarOrRide(uiWho, iWalk, GetRideTicks(sFrom, sTo)); }
+int32 CCityBehaviour::GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk) { return GetFarOrRide(uiWho, iWalk, GetServiceTicks(GetRideTicks(sFrom, sTo), muiMinute)); }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How long it takes by bus or train, or INT32_MAX if it can't be gone by any or is too near for it.
+// How long it takes by bus or train while they run, or INT32_MAX if it can't be gone by any or is too near for it.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityBehaviour::GetRideTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo)
@@ -1286,6 +1307,34 @@ int32 CCityBehaviour::GetRideTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 		return INT32_MAX;
 	}
 	return msParts.pcRoutes->GetRides()->GetTicks(sFrom, sTo);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What such a ride takes them on their way to somewhere, or INT32_MAX if none runs then.  They set out for work from home so as to be there when it begins, if it
+// hasn't yet, and not now.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetRideFor(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, int32 iRide)
+{
+	SPost*	psPost;
+	int32	iUntil;
+
+	if ((iRide == INT32_MAX) || (miRideMost >= 0))
+	{
+		return ((iRide != INT32_MAX) && (iRide <= miRideMost * TICKS_IN_MINUTE)) ? iRide : INT32_MAX;
+	}
+	if ((GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) && (GetCellsApart(sFrom, GetHomeCell(uiWho)) == 0))
+	{
+		psPost = GetPost(GetPerson(uiWho)->uiPost);
+		iUntil = (psPost->sHours.uiFrom - muiMinute + MINUTES_IN_DAY) % MINUTES_IN_DAY;
+		if (psPost->sPlace.Is(sGoal) && (iUntil * TICKS_IN_MINUTE >= iRide) && (iUntil <= MINUTES_IN_DAY - (psPost->sHours.uiTo - psPost->sHours.uiFrom + MINUTES_IN_DAY) % MINUTES_IN_DAY))
+		{
+			return ((psPost->sHours.uiFrom - SERVICE_FROM) * TICKS_IN_MINUTE >= iRide) ? iRide : INT32_MAX;
+		}
+	}
+	return GetServiceTicks(iRide, muiMinute);
 }
 
 
@@ -1305,7 +1354,7 @@ int32 CCityBehaviour::GetFarOrRide(uint16 uiWho, int32 iWalk, int32 iRide)
 // The same, or by their own car if they can have that and would sooner.
 //
 //////////////////////////////////////////////////////////////////////////
-int32 CCityBehaviour::GetFarForThem(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk) { return GetFarByCar(uiWho, sFrom, sTo, GetFarByAny(uiWho, sFrom, sTo, iWalk)); }
+int32 CCityBehaviour::GetFarForThem(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk) { return GetFarByCar(uiWho, sFrom, sTo, GetFarOrRide(uiWho, iWalk, GetRideFor(uiWho, sGoal, sFrom, GetRideTicks(sFrom, sTo)))); }
 int32 CCityBehaviour::GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iFar)
 {
 	int32	iTicks;
@@ -1319,13 +1368,19 @@ int32 CCityBehaviour::GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Until mbFromHome is cleared every way that's asked for is taken to begin there.
+// Until EndFromHome every way that's asked for is taken to begin there, by day unless miRideMost says that they've less time for a ride.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetFromHome(uint16 uiWho)
 {
 	msParts.pcPaths->Measure(GetHomeCell(uiWho));
+	miRideMost = MINUTES_IN_DAY;
 	mbFromHome = true;
+}
+void CCityBehaviour::EndFromHome(void)
+{
+	mbFromHome = false;
+	miRideMost = -1;
 }
 
 
@@ -1343,6 +1398,7 @@ int32 CCityBehaviour::GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo)
 }
 int32 CCityBehaviour::GetFarFromHome(uint16 uiWho, SInt32Vec2 sHome, SInt32Vec2 sTo, int32 iRide)
 {
+	iRide = (iRide <= miRideMost * TICKS_IN_MINUTE) ? iRide : INT32_MAX;
 	return GetFarByCar(uiWho, sHome, sTo, GetFarOrRide(uiWho, (int32)msParts.pcPaths->GetMeasured(sTo) * PATTERN_SIZE, iRide)) / PATTERN_SIZE;
 }
 
@@ -1404,12 +1460,12 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 		iFar = WAY_ROUND_INDOORS(iFar);
 		if (mbFromHome)
 		{
-			iFar += GetFarForThem(uiWho, sOne, sOther, WAY_WAITING(msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE));
+			iFar += GetFarForThem(uiWho, sTo, sOne, sOther, WAY_WAITING(msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE));
 		}
 		else
 		{
 			uiPost = GetPerson(uiWho)->uiPost;
-			iFar += GetFarForThem(uiWho, sOne, sOther, WAY_ROUND(GetCellsApart(sOne, sOther) * PATTERN_SIZE));
+			iFar += GetFarForThem(uiWho, sTo, sOne, sOther, WAY_ROUND(GetCellsApart(sOne, sOther) * PATTERN_SIZE));
 			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
 			{
 				iFar = iFar * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;

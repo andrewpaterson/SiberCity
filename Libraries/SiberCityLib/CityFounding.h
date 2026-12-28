@@ -50,7 +50,9 @@ struct SWorkWays
 {
 	CArrayTemplate<uint16>	auiHome;	//By person: the row that they live at,
 	CArrayTemplate<uint16>	auiWork;	//and the column that they work at.
-	CArrayTemplate<uint16>	auiFar;		//By row, then by column.
+	CArrayTemplate<uint16>	auiMost;	//How far a ride can be for their work's hours,
+	CArrayTemplate<uint16>	auiFar;		//By row, then by column, on foot,
+	CArrayTemplate<uint16>	auiRide;	//and by bus or train while they run.
 	size					uiAcross;
 
 	void	Init(size uiWhos);
@@ -118,12 +120,14 @@ protected:
 	void		FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree);
 	void		FillShops(CArrayTemplate<SCityWork>* pasWork);
 	void		FindJobless(CArrayTemplate<SJobless>* pasFree);
-	size		FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot);
+	int32		GetRideMostIn(SCityWork* psWork);
+	size		FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot, int32 iRideMost);
 	void		AddDrivers(void);
 	bool		FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate<SInt32Vec2>* pasRanks, SPlace* psDest);
 	void		AddMedics(CPeoplePlan* pcPlan);
 	void		FindMedics(CPeoplePlan* pcPlan, CArrayTemplate<SJobless>* pasFree);
 	void		AddMedicsAt(SPlace sPlace, CArrayTemplate<SJobless>* pasFree);
+	SInt32Vec2	FindRankSpot(SInt32Vec2 sFoot, CArrayTemplate<SInt32Vec2>* pasRanks);
 	void		AddTaxis(void);
 	bool		IsPostAt(uint16 uiArea, uint32 uiSpot);
 	uint32		FindDriversSpot(uint16 uiArea);

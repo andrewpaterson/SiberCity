@@ -176,7 +176,7 @@ void CCityRoutes::AddOver(CArrayTemplate<SRouteLeg>* pasDest, uint16 uiCrossing,
 // On foot all the way, or to a stop, by bus or train and on from another where that's sooner for somebody who's so long over each game cell.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCellTicks)
+void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom, SInt32Vec2 sTo, bool bOnFoot, int32 iCellTicks)
 {
 	SRideWay*	psWay;
 	SInt32Vec2	sAt;
@@ -186,9 +186,9 @@ void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom
 	int32		iTicks;
 
 	iTicks = INT32_MAX;
-	if ((mpcRides != NULL) && (GetCellsApart(sFrom, sTo) >= ROUTE_RIDE_FAR))
+	if ((mpcRides != NULL) && !bOnFoot && (GetCellsApart(sFrom, sTo) >= ROUTE_RIDE_FAR))
 	{
-		iTicks = mpcRides->FindStops(sFrom, sTo, &uiStop, &uiStopTo);
+		iTicks = mpcRides->GetTicksNow(mpcRides->FindStops(sFrom, sTo, &uiStop, &uiStopTo));
 	}
 	if ((iTicks == INT32_MAX) || (uiStop == uiStopTo) || (mpcPaths->FindWay(&masWay, sFrom, sTo) && (iTicks + ROUTE_RIDE_WORTH >= (int32)masWay.NumElements() * iCellTicks)))
 	{
@@ -377,10 +377,10 @@ SPlace CCityRoutes::AddWayOver(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The parts of a trip, in order.
+// The parts of a trip, in order.  Without any bus or train if it's to be on foot.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, int32 iCellTicks)
+void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo, bool bOnFoot, int32 iCellTicks)
 {
 	SRouteEnd	asOut[ROUTE_ENDS];
 	SRouteEnd	asIn[ROUTE_ENDS];
@@ -447,7 +447,7 @@ void CCityRoutes::Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace 
 	{
 		AddLeg(pasDest, RL_Indoors, sAt, GetInside(psOut->uiDoor));
 	}
-	AddStreet(pasDest, psOut->sStreet, psIn->sStreet, iCellTicks);
+	AddStreet(pasDest, psOut->sStreet, psIn->sStreet, bOnFoot, iCellTicks);
 	if (psIn->uiDoor != CITY_NONE)
 	{
 		//Its crossing was found from the place to the street, and is gone over the other way.

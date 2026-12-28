@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
 #include "Carriers.h"
+#include "ServiceHours.h"
 #include "CityMaker.h"
 #include "CityRides.h"
 #include "GroundMaker.h"
@@ -63,6 +64,7 @@ void CCityRides::Init(void)
 	masWays.Init();
 	masNear.Init();
 	mauiAboard.Init();
+	miMinute = 12 * 60;
 }
 
 
@@ -685,6 +687,23 @@ uint16 CCityRides::FindCall(uint16 uiLine, uint16 uiStop)
 	}
 	return uiCall;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long one that takes iTicks while they run takes whoever sets out for it now, or INT32_MAX if there'll be none.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRides::SetMinute(int32 iMinute) { miMinute = iMinute; }
+int32 CCityRides::GetTicksNow(int32 iTicks) { return GetServiceTicks(iTicks, miMinute); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether whoever waits for one has missed the last that would set them down before midnight.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRides::IsOver(uint16 uiLine, uint16 uiCall, uint16 uiCallTo) { return GetTicksNow(GetRideTicks(uiLine, uiCall, uiCallTo)) == INT32_MAX; }
 
 
 //////////////////////////////////////////////////////////////////////////

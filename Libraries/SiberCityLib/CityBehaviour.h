@@ -330,6 +330,7 @@ protected:
 	CArrayTemplate<uint8>			mauiMay;		//By who they are: whether there may be something for them, which several threads look for at a time.
 	bool							mbFromHome;		//Ways are from someone's home, and measured and not reckoned: only between SetFromHome and when that's
 													//looked for, and so never when it's saved.
+	int32							miRideMost;		//The minutes that a ride can take for the hours of somebody's work, or -1 if ways are for whoever sets out now.
 	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
@@ -387,6 +388,7 @@ public:
 	void				TakeSeenTurn(uint16 uiWho) override;
 	uint16				GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo) override;
 	uint16				GetWayToPost(uint16 uiWho) override;
+	uint16				GetWayToWork(uint16 uiWho, uint16 uiPost) override;
 	SPlace				GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uint16 uiMinutes, uint16 uiAll) override;
 	bool				FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, SStepAt* psAt) override;
 	bool				IsHome(uint16 uiWho) override;
@@ -655,13 +657,15 @@ protected:
 	void				FindSeat(uint16 uiWho, SStepAt* psAt);
 	void				FindSeatIn(uint16 uiWho, uint16 uiArea, uint16* puiNearest, SStepAt* psAt);
 	void				SetFromHome(uint16 uiWho);
+	void				EndFromHome(void);
 	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo);
 	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sHome, SInt32Vec2 sTo, int32 iRide);
 	int32				GetRideTicks(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	int32				GetRideFor(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, int32 iRide);
 	int32				GetFarOrRide(uint16 uiWho, int32 iWalk, int32 iRide);
 	int32				GetFarByCar(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iFar);
 	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
-	int32				GetFarForThem(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
+	int32				GetFarForThem(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	bool				IsDueAbout(uint16 uiWho);
 	bool				IsDueSoon(uint16 uiWho);
 	uint16				GetWorkArea(uint16 uiWho);

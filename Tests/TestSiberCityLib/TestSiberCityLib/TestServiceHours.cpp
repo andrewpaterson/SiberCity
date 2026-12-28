@@ -1,0 +1,169 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "StandardLib/ClassDefines.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CityRailway.h"
+#include "ProceduralLib/BehaviourStepper.h"
+#include "SiberCityLib/ServiceHours.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_LAST_TRAINS	(22 * 60 + 30)
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A ride's longer for the wait until five, and there's none that would end after midnight.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestTicks(void)
+{
+	AssertFalse(IsServiceOn(0));
+	AssertFalse(IsServiceOn(SERVICE_FROM - 1));
+	AssertTrue(IsServiceOn(SERVICE_FROM));
+	AssertTrue(IsServiceOn(MINUTES_IN_DAY - 1));
+
+	AssertInt(1000, GetServiceTicks(1000, 12 * 60));
+	AssertInt(1000, GetServiceTicks(1000, SERVICE_FROM));
+	AssertInt(1000 + 30 * TICKS_IN_MINUTE, GetServiceTicks(1000, SERVICE_FROM - 30));
+	AssertInt(INT32_MAX, GetServiceTicks(1000, 2 * 60));
+	AssertInt(INT32_MAX, GetServiceTicks(1000, 0));
+	AssertInt(INT32_MAX, GetServiceTicks(INT32_MAX, 12 * 60));
+
+	AssertInt(60 * TICKS_IN_MINUTE, GetServiceTicks(60 * TICKS_IN_MINUTE, 23 * 60));
+	AssertInt(INT32_MAX, GetServiceTicks(61 * TICKS_IN_MINUTE, 23 * 60));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's work begins or ends at night can't live a ride away from it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetRideMostFor(uint16 uiFrom, uint16 uiTo)
+{
+	STimetableEntry	sHours;
+
+	memset(&sHours, 0, sizeof(STimetableEntry));
+	sHours.uiFrom = uiFrom;
+	sHours.uiTo = uiTo;
+	return GetRideMost(&sHours);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRideMost(void)
+{
+	AssertInt(4 * 60, GetRideMostFor(9 * 60, 17 * 60));
+	AssertInt(60, GetRideMostFor(6 * 60, 14 * 60));
+	AssertInt(0, GetRideMostFor(4 * 60, 12 * 60));
+	AssertInt(2 * 60, GetRideMostFor(14 * 60, 22 * 60));
+	AssertInt(0, GetRideMostFor(16 * 60, 0));
+	AssertInt(0, GetRideMostFor(18 * 60, 2 * 60));
+	AssertInt(17 * 60, GetRideMostFor(22 * 60, 6 * 60));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every train is out of the city by midnight, none comes in until five, and more do by day than in the evening.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestTrainsAtNight(void)
+{
+	CCityMaker		cMaker;
+	CCityRailway	cRailway;
+	int32			iMinute;
+	int32			iTick;
+	int32			iRunning;
+	int32			iAtNight;
+	int32			iMorning;
+	int32			iByDay;
+	size			ui;
+
+	cMaker.Init();
+	cMaker.Make(4, 320, 320);
+	cRailway.Init();
+	cRailway.Make(&cMaker, 2 * 60);
+	AssertSize(2 * TRAINS_EACH_WAY, cRailway.NumTrains());
+	for (ui = 0; ui < cRailway.NumTrains(); ui++)
+	{
+		AssertFalse(cRailway.GetTrain(ui)->bRunning);
+	}
+	cRailway.Kill();
+
+	cRailway.Init();
+	cRailway.Make(&cMaker, TEST_LAST_TRAINS);
+	iAtNight = 0;
+	iMorning = 0;
+	iByDay = 0;
+	for (iMinute = TEST_LAST_TRAINS; iMinute < MINUTES_IN_DAY + 9 * 60; iMinute++)
+	{
+		cRailway.SetMinute(iMinute % MINUTES_IN_DAY);
+		for (iTick = 0; iTick < TICKS_IN_MINUTE; iTick++)
+		{
+			cRailway.Tick();
+			iRunning = 0;
+			for (ui = 0; ui < cRailway.NumTrains(); ui++)
+			{
+				iRunning += cRailway.GetTrain(ui)->bRunning ? 1 : 0;
+			}
+			iAtNight += ((iMinute >= MINUTES_IN_DAY) && (iMinute < MINUTES_IN_DAY + SERVICE_FROM)) ? iRunning : 0;
+			iMorning = ((iMinute >= MINUTES_IN_DAY + SERVICE_FROM) && (iMinute < MINUTES_IN_DAY + 6 * 60)) ? Greater(iMorning, iRunning) : iMorning;
+			iByDay = Greater(iByDay, iRunning);
+		}
+	}
+	AssertInt(0, iAtNight);
+	AssertTrue(iMorning > 0);
+	AssertTrue(iMorning <= 2);
+	AssertTrue(iByDay > 2);
+	cRailway.Kill();
+	cMaker.Kill();
+
+	AssertInt(0, GetTrainsWanted(SERVICE_FROM - 1));
+	AssertInt(1, GetTrainsWanted(SERVICE_FROM));
+	AssertInt(TRAINS_EACH_WAY, GetTrainsWanted(12 * 60));
+	AssertInt(1, GetTrainsWanted(21 * 60));
+	AssertInt(0, GetTrainsWanted(23 * 60));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestServiceHours(void)
+{
+	BeginTests();
+	ObjectsInit();
+
+	TestTicks();
+	TestRideMost();
+	TestTrainsAtNight();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

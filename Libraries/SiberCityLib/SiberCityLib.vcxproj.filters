@@ -120,6 +120,9 @@
     <ClCompile Include="Carriers.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="ServiceHours.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CardText.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -690,6 +693,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="Carriers.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="ServiceHours.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CardText.h">

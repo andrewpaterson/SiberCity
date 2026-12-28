@@ -133,6 +133,34 @@ void CCityWalkers::Ride(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// They've missed the last one, and walk all that's left of their way.  Whoever's up on a platform goes down from it first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::WalkInstead(SCityWalker* psWalker)
+{
+	CArrayTemplate<SRouteLeg>	asOnFoot;
+	SRouteLeg*					psLeg;
+	bool						bUp;
+
+	psLeg = psWalker->GetLeg();
+	bUp = mpcRoutes->GetRides()->IsTrain(psLeg->uiLine);
+	asOnFoot.Init();
+	mpcRoutes->Plan(&asOnFoot, psLeg->sFrom, psWalker->sGoal, true);
+	psLeg->uiCallTo = psLeg->uiCall;
+	psLeg->sTo = psLeg->sFrom;
+	psWalker->asRoute.RemoveRange(psWalker->uiRoute + 1, psWalker->asRoute.NumElements());
+	psWalker->asRoute.InsertArrayAfterEnd(&asOnFoot);
+	asOnFoot.Kill();
+	psWalker->uiLeg = WK_GettingOff;
+	if (!bUp)
+	{
+		NextLeg(psWalker);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // They're where they wait, or go on up to it, and get on as soon as they can.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -146,6 +174,11 @@ void CCityWalkers::WaitForRide(SCityWalker* psWalker)
 
 	pcRides = mpcRoutes->GetRides();
 	psLeg = psWalker->GetLeg();
+	if (pcRides->IsOver(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo))
+	{
+		WalkInstead(psWalker);
+		return;
+	}
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCall);
 	iTurns = pcRides->NumTurns(uiStop);
 	uiRide = (psWalker->uiStep == iTurns - 1) ? pcRides->FindStanding(psLeg->uiLine, psLeg->uiCall) : (uint16)CITY_NONE;

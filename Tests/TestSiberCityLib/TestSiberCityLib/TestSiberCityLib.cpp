@@ -92,6 +92,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestServiceParking) \
 	SUITE(TestCityRides) \
 	SUITE(TestCarriers) \
+	SUITE(TestServiceHours) \
 	SUITE(TestCityLayers) \
 	SUITE(TestCityRoutes) \
 	SUITE(TestCityPassing) \

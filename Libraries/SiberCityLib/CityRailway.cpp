@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityMaker.h"
 #include "CityRailway.h"
+#include "ServiceHours.h"
 
 
 #define TRAIN_SPEED			210		//A tick: 15 m a second.
@@ -46,6 +47,7 @@ void CCityRailway::Init(void)
 	masStops[0].Init();
 	masStops[1].Init();
 	miLength = 0;
+	miMinute = 12 * 60;
 }
 
 
@@ -66,10 +68,10 @@ void CCityRailway::Kill(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The city outlives it.  The trains are spread along the line.
+// The city outlives it.  The trains are spread along the line, or wait outside the city at night.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRailway::Make(CCityMaker* pcCity)
+void CCityRailway::Make(CCityMaker* pcCity, int32 iMinute)
 {
 	SCityTrain*	psTrain;
 	size		ui;
@@ -78,6 +80,7 @@ void CCityRailway::Make(CCityMaker* pcCity)
 	Kill();
 	Init();
 	mpcCity = pcCity;
+	miMinute = iMinute;
 	mcRandom.Kill();
 	mcRandom.Init(pcCity->muiSeed ^ 0x5241494c);
 	for (ui = 0; ui < pcCity->mcLayout.GetLines()->NumElements(); ui++)
@@ -99,7 +102,8 @@ void CCityRailway::Make(CCityMaker* pcCity)
 		psTrain = masTrains.Add();
 		memset(psTrain, 0, sizeof(SCityTrain));
 		psTrain->uiSide = (uint8)(GetSideOn(mpsLine->bAlongX, i % 2 != 0));
-		psTrain->bRunning = true;
+		psTrain->bRunning = MayComeIn((size)i);
+		psTrain->iWait = psTrain->bRunning ? 0 : TRAIN_AWAY_LEAST;
 		psTrain->iAlong = miLength * (i / 2 + 1) / TRAINS_EACH_WAY - mcRandom.Next(0, miLength / 4);
 		for (; (psTrain->uiStation < masStops[0].NumElements()) && (masStops[GetWay(psTrain)].Get(psTrain->uiStation)->iAlong < psTrain->iAlong); psTrain->uiStation++)
 		{
@@ -218,6 +222,14 @@ int32 CCityRailway::GetRoom(size uiTrain)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void CCityRailway::SetMinute(int32 iMinute) { miMinute = iMinute; }
+bool CCityRailway::MayComeIn(size uiTrain) { return (int32)(uiTrain / 2) < GetTrainsWanted(miMinute); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CCityRailway::Run(size uiTrain)
 {
 	SCityTrain*	psTrain;
@@ -230,7 +242,7 @@ void CCityRailway::Run(size uiTrain)
 		if (!psTrain->bRunning && (psTrain->iWait == 0))
 		{
 			psTrain->iAlong = 0;
-			psTrain->bRunning = GetRoom(uiTrain) > 0;
+			psTrain->bRunning = MayComeIn(uiTrain) && (GetRoom(uiTrain) > 0);
 			psTrain->iWait = psTrain->bRunning ? 0 : TRAIN_AWAY_LEAST;
 			psTrain->iSpeed = TRAIN_SPEED;
 			psTrain->uiStation = 0;

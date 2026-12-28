@@ -220,6 +220,7 @@ protected:
 	void			WaitForRide(SCityWalker* psWalker);
 	void			TakeTurn(SCityWalker* psWalker, uint16 uiCall, SPlace sFoot);
 	void			LeaveRide(SCityWalker* psWalker);
+	void			WalkInstead(SCityWalker* psWalker);
 	void			GoDown(SCityWalker* psWalker);
 	int32			SkipRide(SCityWalker* psWalker, int32 iTicks);
 	void			DriveInstead(SCityWalker* psWalker);

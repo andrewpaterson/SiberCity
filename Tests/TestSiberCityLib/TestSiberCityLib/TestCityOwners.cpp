@@ -243,7 +243,7 @@ static bool IsGuest(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiDwelling)
 
 	uiHousehold = pcPeople->GetHouseholds()->GetDwelling(uiDwelling)->uiHousehold;
 	uiOther = (uiHousehold != BEHAVIOUR_NONE) ? pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst : (uint16)BEHAVIOUR_NONE;
-	while ((uiOther != BEHAVIOUR_NONE) && (pcPeople->GetTies()->Find(uiOther, uiWho) == NULL))
+	while ((uiOther != BEHAVIOUR_NONE) && (pcPeople->GetTies()->Find(uiOther, uiWho) == NULL) && (pcPeople->GetTies()->Find(uiWho, uiOther) == NULL))
 	{
 		uiOther = pcPeople->GetHouseholds()->GetNext(uiOther);
 	}
@@ -257,16 +257,12 @@ static bool IsGuest(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiDwelling)
 // whoever serves at a stall has been lent.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool MayUse(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiArea, uint16 uiTask)
+static bool MayUse(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiArea, uint16 uiTask, uint16 uiWork)
 {
 	SHomeArea*	psArea;
 	SHomeArea*	psWork;
-	uint16		uiPost;
-	uint16		uiWork;
 
 	psArea = pcPeople->GetParts()->pcHomes->GetArea(uiArea);
-	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
-	uiWork = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPost(uiPost)->uiWorkplace : (uint16)POST_NO_WORKPLACE;
 	psWork = (uiWork != POST_NO_WORKPLACE) ? pcPeople->GetParts()->pcHomes->GetArea(uiWork) : NULL;
 	if ((uiTask == PTA_Toilet) && ((psArea->uiArea == HA_Shared) || ((psWork != NULL) && (psWork->uiToilet == uiArea))))
 	{
@@ -284,7 +280,8 @@ static bool MayUse(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiArea, uint16
 
 //////////////////////////////////////////////////////////////////////////
 //
-// In a day nobody uses what isn't for them.
+// In a day nobody uses what isn't for them.  Whoever loses their work while they're at something there finishes that, and
+// whoever mends something in a home may use its toilet.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestWhoUses(Ptr<CCitySimulation> pSimulation)
@@ -297,8 +294,23 @@ static void TestWhoUses(Ptr<CCitySimulation> pSimulation)
 	int32					iTicks;
 	int32					iUses;
 	int32					iWrong;
+	CArrayTemplate<uint16>	auiWork;	//By person: where they work, or did when they began what they're doing.
+	CArrayTemplate<uint32>	auiOffers;	//And what that is of.
+	CArrayTemplate<uint16>	auiMended;	//The last home where they mended something.
+	uint16					uiNone;
 
 	pcPeople = pSimulation->GetBehaviour();
+	auiWork.Init();
+	auiOffers.Init();
+	auiMended.Init();
+	uiNone = POST_NO_WORKPLACE;
+	uiOffer = ITEM_NONE;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		auiWork.Add(&uiNone);
+		auiMended.Add(&uiNone);
+		auiOffers.Add(&uiOffer);
+	}
 	iUses = 0;
 	iWrong = 0;
 	for (iTicks = 0; iTicks < TEST_OWNERS_MINUTES * TICKS_IN_MINUTE; iTicks++)
@@ -308,17 +320,33 @@ static void TestWhoUses(Ptr<CCitySimulation> pSimulation)
 		{
 			psDoing = pcPeople->GetSteps()->Get(uiWho);
 			uiOffer = psDoing->sWant.uiOffer;
+			if (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)
+			{
+				*auiWork.Get(uiWho) = pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiWorkplace;
+			}
+			else if (uiOffer != *auiOffers.Get(uiWho))
+			{
+				*auiWork.Get(uiWho) = uiNone;
+			}
+			*auiOffers.Get(uiWho) = uiOffer;
+			if (psDoing->sWant.uiTask == PTA_Mend)
+			{
+				*auiMended.Get(uiWho) = pcPeople->GetParts()->pcHomes->GetAreaAt(pcPeople->GetPlace(uiWho));
+			}
 			if ((psDoing->sWant.uiTask == BEHAVIOUR_NONE) || (uiOffer == ITEM_NONE))
 			{
 				continue;
 			}
 			uiArea = pcPeople->GetOffers()->Get(uiOffer)->uiArea;
 			iUses++;
-			iWrong += MayUse(pcPeople, uiWho, uiArea, psDoing->sWant.uiTask) ? 0 : 1;
+			iWrong += (((psDoing->sWant.uiTask == PTA_Toilet) && (uiArea == *auiMended.Get(uiWho))) || MayUse(pcPeople, uiWho, uiArea, psDoing->sWant.uiTask, *auiWork.Get(uiWho))) ? 0 : 1;
 		}
 	}
 	AssertTrue(iUses > 10000);
 	AssertInt(0, iWrong);
+	auiMended.Kill();
+	auiOffers.Kill();
+	auiWork.Kill();
 }
 
 
