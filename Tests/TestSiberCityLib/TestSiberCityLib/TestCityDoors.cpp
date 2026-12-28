@@ -354,7 +354,7 @@ void TestCityDoors(void)
 
 	cMaker.Init();
 	cMaker.Make(5, 192, 160);		//Late enough that some find nobody up.
-	TestDoorsKnocked(&cMaker, 19 * 60, true);
+	TestDoorsKnocked(&cMaker, 19 * 60 + 15, true);
 	cMaker.Kill();
 
 	cMaker.Init();

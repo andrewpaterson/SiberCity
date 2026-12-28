@@ -117,7 +117,7 @@ void TestPutThing(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// There's room for every thing of a group with the others, turned or not.
+// There's room for every thing of a group with the others, whichever way it's put.
 //
 //////////////////////////////////////////////////////////////////////////
 void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
@@ -133,13 +133,13 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 	int32				aiTops[PROP_GROUP_ITEMS];
 	int32				iHeight;
 	int32				iFoot;
-	int32				iTurned;
+	int32				iWay;
 	int32				i;
 
 	cPatterns.Init();
 	for (ui = 0; ui < uiGroups; ui++)
 	{
-		for (iTurned = 0; iTurned < 2; iTurned++)
+		for (iWay = 0; iWay < GROUP_WAYS; iWay++)
 		{
 			cGrid.Init(64, 64, &cPatterns);
 			FillTestGround(&cGrid);
@@ -148,7 +148,8 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 			for (i = 0; (i < PROP_GROUP_ITEMS) && (pasGroups[ui].asItems[i].uiProp != PR_Max); i++)
 			{
 				psItem = &pasGroups[ui].asItems[i];
-				uiTurn = GetItemPlace(psItem, 20, 20, iTurned != 0, &sCell, &sSize);
+				uiTurn = GetItemPlace(&pasGroups[ui], i, 20, 20, iWay, &sCell, &sSize);
+				AssertTrue((sCell.x >= 20) && (sCell.y >= 20));
 				AssertTrue(psItem->uiOn <= i);		//It's there already, and under it.
 				if (psItem->uiOn > 0)
 				{
@@ -165,6 +166,47 @@ void CheckGroupsFit(const SPropGroup* pasGroups, size uiGroups)
 		}
 	}
 	cPatterns.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckItemPlace(const SPropGroup* psGroup, int32 iItem, int32 iWay, int32 x, int32 y, uint8 uiTurn)
+{
+	SInt32Vec2	sCell;
+	SInt32Vec2	sSize;
+
+	AssertInt(uiTurn, GetItemPlace(psGroup, iItem, 20, 30, iWay, &sCell, &sSize));
+	AssertInt(x, sCell.x);
+	AssertInt(y, sCell.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A container three game cells long, with pallets by its west end and a corner
+// of a fence, in each of the ways: turned round it's on the same ground.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestGroupWays(void)
+{
+	static const SPropGroup	sGroup = {"test", {0}, {{PR_RustContainer, 0, 0, CS_North, 0}, {PR_Pallets, 0, 1, CS_West, 0}, {PR_WireFenceCorner, 3, 0, CS_East, 0}, {PR_Max}}};
+
+	CheckItemPlace(&sGroup, 0, 0, 20, 30, CS_North);
+	CheckItemPlace(&sGroup, 1, 0, 20, 31, CS_West);
+	CheckItemPlace(&sGroup, 2, 0, 23, 30, CS_East);
+	CheckItemPlace(&sGroup, 0, GROUP_TURNED, 20, 30, CS_West);
+	CheckItemPlace(&sGroup, 1, GROUP_TURNED, 21, 30, CS_North);
+	CheckItemPlace(&sGroup, 2, GROUP_TURNED, 20, 33, CS_West);
+	CheckItemPlace(&sGroup, 0, GROUP_ROUND, 21, 31, CS_South);
+	CheckItemPlace(&sGroup, 1, GROUP_ROUND, 23, 30, CS_East);
+	CheckItemPlace(&sGroup, 2, GROUP_ROUND, 20, 31, CS_West);
+	CheckItemPlace(&sGroup, 0, GROUP_TURNED | GROUP_ROUND, 21, 31, CS_East);
+	CheckItemPlace(&sGroup, 1, GROUP_TURNED | GROUP_ROUND, 20, 33, CS_South);
+	CheckItemPlace(&sGroup, 2, GROUP_TURNED | GROUP_ROUND, 21, 30, CS_East);
 }
 
 
@@ -286,6 +328,7 @@ void TestPropGroups(void)
 
 	TestThingParts();
 	TestPutThing();
+	TestGroupWays();
 	TestGroups();
 	TestTurningPictures();
 

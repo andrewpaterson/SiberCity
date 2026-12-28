@@ -52,6 +52,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	CArrayTemplate<uint8>		auiSeen;	//Whether they were, a tick ago.
 	CArrayTemplate<uint32>		auiWalked;	//How far they'd gone, a tick ago,
 	CArrayTemplate<uint8>		auiSlid;	//and whether they were drawn standing as they went.
+	CArrayTemplate<uint16>		auiElsewhere;	//For how many ticks they've been beside somebody who's going to somewhere else.
 	CArrayTemplate<SInt32Vec3>	asWas;
 	SPersonShown				sShown;
 	SCityWalker*				psWalker;
@@ -73,6 +74,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	int32						iUnlisted;
 	size						ui;
 	bool						bSlides;
+	bool						bElsewhere;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TOGETHER_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
@@ -82,6 +84,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	InitFilled(&auiHas, pcPeople->NumWhos(), (uint8)0);
 	InitFilled(&auiSeen, pcPeople->NumWhos(), (uint8)0);
 	InitFilled(&auiSlid, pcPeople->NumWhos(), (uint8)0);
+	InitFilled(&auiElsewhere, pcPeople->NumWhos(), (uint16)0);
 	InitFilled(&asWas, pcPeople->NumWhos(), SInt32Vec3(0, 0, 0));
 	auiWalked.Init();
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
@@ -121,6 +124,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 			if (!pcWalkers->IsBeside(uiWho) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_Arrest) || (pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask == PTA_ArrestIdly))
 			{
 				*auiWith.Get(uiWho) = BEHAVIOUR_NONE;
+				*auiElsewhere.Get(uiWho) = 0;
 				continue;
 			}
 			psWith = pcWalkers->Get(psWalker->uiBeside);
@@ -141,8 +145,11 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 				iJumps += (GetWalkFar(psWalker->sPlace, *asWas.Get(uiWho)) > TOGETHER_JUMP) ? 1 : 0;
 				iStood += ((GetWalkFar(psWalker->sPlace, *asWas.Get(uiWho)) > 0) && (psWalker->uiStood > 0)) ? 1 : 0;
 			}
-			iElsewhere += ((iTick % 8 == 0) && pcWalkers->IsWalking(psWalker->uiBeside) && !pSimulation->GetWays()->IsSameLot(psWalker->sGoal, psWith->sGoal) &&
-				(abs(GetPlaceCell(psWalker->sGoal).x - GetPlaceCell(psWith->sGoal).x) + abs(GetPlaceCell(psWalker->sGoal).y - GetPlaceCell(psWith->sGoal).y) > 8)) ? 1 : 0;
+			//One who thinks better of it is still there until it's next asked who walks with whom, TOGETHER_TICKS later at most.
+			bElsewhere = pcWalkers->IsWalking(psWalker->uiBeside) && !pSimulation->GetWays()->IsSameLot(psWalker->sGoal, psWith->sGoal) &&
+				(abs(GetPlaceCell(psWalker->sGoal).x - GetPlaceCell(psWith->sGoal).x) + abs(GetPlaceCell(psWalker->sGoal).y - GetPlaceCell(psWith->sGoal).y) > 8);
+			*auiElsewhere.Get(uiWho) = bElsewhere ? (uint16)(*auiElsewhere.Get(uiWho) + 1) : (uint16)0;
+			iElsewhere += (*auiElsewhere.Get(uiWho) > TOGETHER_TICKS) ? 1 : 0;
 			*auiSeen.Get(uiWho) = pcWalkers->IsSeen(uiWho) ? 1 : 0;
 			*auiWith.Get(uiWho) = psWalker->uiBeside;
 			*asWas.Get(uiWho) = psWalker->sPlace;
@@ -167,6 +174,7 @@ static void TestWalkingTogether(CCityMaker* pcMaker)
 	AssertInt(0, iSlides);
 	AssertInt(0, iUnlisted);
 	AssertTrue(iThere * 5 > iPairs * 2);
+	auiElsewhere.Kill();
 	asWas.Kill();
 	auiSlid.Kill();
 	auiWalked.Kill();

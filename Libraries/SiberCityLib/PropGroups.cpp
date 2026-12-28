@@ -35,6 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CHANCE_PICK		10		//Which group, the hundreds, and as many more as there are tries,
 #define CHANCE_PICK_LOW	20		//and the rest of it.
 #define CHANCE_TURNED	30
+#define CHANCE_ROUND	31
 #define CHANCE_DESIGN	40		//Which of a thing's designs, asked of the thing's own place.
 
 
@@ -254,18 +255,58 @@ uint8 GetTurnTurned(uint16 uiProp, uint8 uiTurn)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where an item goes when its group's corner is at (x, y): its north west
-// game cell, how many game cells it covers, and its turn.  In a group that's
-// turned, what was to the east is to the south.
+// How many game cells a group covers, as it is in its table.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 GetItemPlace(const SGroupItem* psItem, int32 x, int32 y, bool bTurned, SInt32Vec2* psCell, SInt32Vec2* psSize)
+static SInt32Vec2 GetGroupSize(const SPropGroup* psGroup)
 {
-	uint8	uiTurn;
+	const SGroupItem*	psItem;
+	SInt32Vec2			sSize;
+	SInt32Vec2			sItem;
+	int32				i;
 
-	uiTurn = bTurned ? GetTurnTurned(psItem->uiProp, psItem->uiTurn) : psItem->uiTurn;
-	psCell->Init(x + (bTurned ? psItem->uiY : psItem->uiX), y + (bTurned ? psItem->uiX : psItem->uiY));
+	sSize.Init(0, 0);
+	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
+	{
+		psItem = &psGroup->asItems[i];
+		sItem = GetThingSize(psItem->uiProp, psItem->uiTurn);
+		sSize.Init(Greater(sSize.x, psItem->uiX + sItem.x), Greater(sSize.y, psItem->uiY + sItem.y));
+	}
+	return sSize;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where an item goes when its group's north west corner is at (x, y): its own
+// north west game cell, how many game cells it covers, and its turn.  iWay is
+// of GROUP_TURNED and GROUP_ROUND.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetItemPlace(const SPropGroup* psGroup, int32 iItem, int32 x, int32 y, int32 iWay, SInt32Vec2* psCell, SInt32Vec2* psSize)
+{
+	const SGroupItem*	psItem;
+	SInt32Vec2			sAt;
+	SInt32Vec2			sGroup;
+	uint8				uiTurn;
+
+	psItem = &psGroup->asItems[iItem];
+	uiTurn = psItem->uiTurn;
+	sAt.Init(psItem->uiX, psItem->uiY);
 	*psSize = GetThingSize(psItem->uiProp, uiTurn);
+	if ((iWay & GROUP_ROUND) != 0)
+	{
+		sGroup = GetGroupSize(psGroup);
+		sAt.Init(sGroup.x - sAt.x - psSize->x, sGroup.y - sAt.y - psSize->y);
+		uiTurn = (uint8)((uiTurn + CS_Max / 2) % CS_Max);
+	}
+	if ((iWay & GROUP_TURNED) != 0)
+	{
+		sAt.Init(sAt.y, sAt.x);
+		uiTurn = GetTurnTurned(psItem->uiProp, uiTurn);
+		*psSize = GetThingSize(psItem->uiProp, uiTurn);
+	}
+	psCell->Init(x + sAt.x, y + sAt.y);
 	return uiTurn;
 }
 
@@ -335,6 +376,7 @@ void CPropGroups::FitRoof(SLayoutLot* psLot)
 {
 	const SPropGroup*	psGroup;
 	int32				iPick;
+	int32				iWay;
 	int32				x;
 	int32				y;
 	int32				i;
@@ -348,18 +390,31 @@ void CPropGroups::FitRoof(SLayoutLot* psLot)
 				continue;
 			}
 
-			//Where one doesn't fit another may.
+			//Where one doesn't fit it may the other way round, or another may.
+			iWay = PickWay(x, y, CH_RoofGroup);
 			for (i = 0; i < GROUP_TRIES; i++)
 			{
 				iPick = GetChance(x, y, CH_RoofGroup + CHANCE_PICK + i) * 100 + GetChance(x, y, CH_RoofGroup + CHANCE_PICK_LOW + i);
 				psGroup = PickGroup(gasRoofGroups, NUM_ROWS(gasRoofGroups), psLot->eUse, iPick);
-				if ((psGroup == NULL) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, CH_RoofGroup + CHANCE_TURNED) < 50))
+				if ((psGroup == NULL) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, iWay) || PutOnRoof(psGroup, x + iPick % 2, y + iPick / 2 % 2, iWay ^ GROUP_ROUND))
 				{
 					break;
 				}
 			}
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which way a group at (x, y) is put down.  iChance is CH_RoofGroup or
+// CH_GroundGroup.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CPropGroups::PickWay(int32 x, int32 y, int32 iChance)
+{
+	return ((GetChance(x, y, iChance + CHANCE_TURNED) < 50) ? GROUP_TURNED : 0) | ((GetChance(x, y, iChance + CHANCE_ROUND) < 50) ? GROUP_ROUND : 0);
 }
 
 
@@ -384,13 +439,14 @@ bool CPropGroups::IsOpenRoof(int32 x, int32 y, int32 iStoreys)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Turned, what was to the east is to the south, and what faced south faces
-// east.  False if there's no room for its first.
+// With its north west corner at (x, y).  False if there's no room for its
+// first, which needn't be at that corner.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned)
+bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay)
 {
 	const SGroupItem*	psItem;
+	SInt32Vec2			sFirst;
 	SInt32Vec2			sCell;
 	SInt32Vec2			sSize;
 	uint8				uiTurn;
@@ -402,16 +458,21 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, bool bT
 	int32				i;
 	int32				j;
 
-	iStoreys = mpcBuildings->GetStoreys(x, y);
-	if (!IsOpenRoof(x, y, iStoreys))
+	GetItemPlace(psGroup, 0, x, y, iWay, &sFirst, &sSize);
+	if (!mpcLayout->IsInside(sFirst.x, sFirst.y))
 	{
 		return false;
 	}
-	iHeight = mpcGrid->GetStoreyHeight(x, y, iStoreys) + PROP_FOOT;
+	iStoreys = mpcBuildings->GetStoreys(sFirst.x, sFirst.y);
+	if (!IsOpenRoof(sFirst.x, sFirst.y, iStoreys))
+	{
+		return false;
+	}
+	iHeight = mpcGrid->GetStoreyHeight(sFirst.x, sFirst.y, iStoreys) + PROP_FOOT;
 	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
 		psItem = &psGroup->asItems[i];
-		uiTurn = GetItemPlace(psItem, x, y, bTurned, &sCell, &sSize);
+		uiTurn = GetItemPlace(psGroup, i, x, y, iWay, &sCell, &sSize);
 		iFoot = (psItem->uiOn == 0) ? iHeight : aiTops[psItem->uiOn - 1];
 		bPut = (iFoot != GROUP_NOT_PUT);
 		for (j = 0; j < sSize.x * sSize.y; j++)
@@ -474,6 +535,7 @@ void CPropGroups::FitGround(SLayoutLot* psLot)
 	const SPropGroup*	psGroup;
 	EGroundPlace		ePlace;
 	int32				iPick;
+	int32				iWay;
 	int32				x;
 	int32				y;
 	int32				i;
@@ -492,11 +554,12 @@ void CPropGroups::FitGround(SLayoutLot* psLot)
 				continue;
 			}
 
+			iWay = PickWay(x, y, CH_GroundGroup);
 			for (i = 0; i < GROUND_TRIES; i++)
 			{
 				iPick = GetChance(x, y, CH_GroundGroup + CHANCE_PICK + i) * 100 + GetChance(x, y, CH_GroundGroup + CHANCE_PICK_LOW + i);
 				psGroup = PickGroup(gasGroundGroups, NUM_ROWS(gasGroundGroups), ePlace, iPick);
-				if ((psGroup == NULL) || PutOnGround(psGroup, x + iPick % 2, y + iPick / 2 % 2, GetChance(x, y, CH_GroundGroup + CHANCE_TURNED) < 50))
+				if ((psGroup == NULL) || PutOnGround(psGroup, x + iPick % 2, y + iPick / 2 % 2, iWay) || PutOnGround(psGroup, x + iPick % 2, y + iPick / 2 % 2, iWay ^ GROUP_ROUND))
 				{
 					break;
 				}
@@ -545,12 +608,13 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Turned as on a roof.  False if there's no room for its first.
+// As on a roof.  False if there's no room for its first.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool bTurned)
+bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay)
 {
 	const SGroupItem*	psItem;
+	SInt32Vec2			sFirst;
 	SInt32Vec2			sCell;
 	SInt32Vec2			sSize;
 	size				uiLot;
@@ -562,15 +626,16 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool 
 	int32				i;
 	int32				j;
 
-	if (!mpcLayout->IsInside(x, y))
+	GetItemPlace(psGroup, 0, x, y, iWay, &sFirst, &sSize);
+	if (!mpcLayout->IsInside(sFirst.x, sFirst.y))
 	{
 		return false;
 	}
-	uiLot = mpcLayout->GetCell(x, y)->uiLot;
-	iHeight = mpcGrid->GetGroundHeight(x, y);
+	uiLot = mpcLayout->GetCell(sFirst.x, sFirst.y)->uiLot;
+	iHeight = mpcGrid->GetGroundHeight(sFirst.x, sFirst.y);
 	for (i = 0; psGroup->bWhole && (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
-		GetItemPlace(&psGroup->asItems[i], x, y, bTurned, &sCell, &sSize);
+		GetItemPlace(psGroup, i, x, y, iWay, &sCell, &sSize);
 		for (j = 0; j < sSize.x * sSize.y; j++)
 		{
 			if (!IsOpenGround(sCell.x + j % sSize.x, sCell.y + j / sSize.x, uiLot) || (mpcGrid->GetGroundHeight(sCell.x + j % sSize.x, sCell.y + j / sSize.x) != iHeight))
@@ -582,7 +647,7 @@ bool CPropGroups::PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, bool 
 	for (i = 0; (i < PROP_GROUP_ITEMS) && (psGroup->asItems[i].uiProp != PR_Max); i++)
 	{
 		psItem = &psGroup->asItems[i];
-		uiTurn = GetItemPlace(psItem, x, y, bTurned, &sCell, &sSize);
+		uiTurn = GetItemPlace(psGroup, i, x, y, iWay, &sCell, &sSize);
 		iFoot = (psItem->uiOn == 0) ? iHeight + PROP_FOOT : aiTops[psItem->uiOn - 1];
 		bPut = (iFoot != GROUP_NOT_PUT);
 		for (j = 0; j < sSize.x * sSize.y; j++)
