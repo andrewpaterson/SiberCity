@@ -46,8 +46,7 @@ typedef CArrayTemplate<SRoadProfile>	CArrayRoadProfile;
 //few of the streets' patterns.
 //
 //The strips that the canal, the railway and the motorway have are all at the lowest height, and the land goes down to
-//them.  A road over the canal is a bridge: its foundation is water, with the beams it's on.  A slip road goes up on a
-//lot of its own, with a wall under it.
+//them.  A road over the canal is a bridge: its foundation is water, with the beams it's on.
 //
 //A lot is level, at the height of its door.  Where the ground drops from one cell to the next, the higher has foundation
 //levels under it that go down past the lower's ground: a retaining wall, or rock under a lot that's open ground, each a
@@ -91,7 +90,6 @@ protected:
 	bool	PlanRoad(size uiRoad);
 	bool	IsPlain(SLayoutRoad* psRoad, int32 iAlong);
 	bool	IsLowest(int32 iLeft, int32 iTop, int32 iRight, int32 iBottom);
-	int32	GetSlipHeight(SLayoutLot* psLot, int32 x, int32 y);
 	void	SetRoadCorners(size uiRoad);
 	void	PlanLot(size uiLot);
 	void	LevelYard(size uiLot);

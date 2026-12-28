@@ -332,17 +332,6 @@ void CCityArea::AddShown(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The height in fine cells that nothing's shown from in a column, and the
-// first of its levels that's all over that.  Both are up from the ground,
-// or for a slip road from the ground beside it, as for the motorway.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CCityArea::GetTop(int32 x, int32 y) { return mpcGrid->GetHeightFrom(x, y) + miLevels * PATTERN_SIZE; }
-int32 CCityArea::GetEndLevel(int32 x, int32 y) { return (GetTop(x, y) - mpcGrid->GetBase(x, y) + PATTERN_SIZE - 1) >> PATTERN_SHIFT; }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Whether a level is the lower one of a storey that's looked down into:
 // the highest that's shown, with more over it.
 //
@@ -384,15 +373,34 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's the under side of a road on its way up whose top is in the
+// level over it, and so isn't shown.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsRoadCut(int32 x, int32 y, int32 iLevel)
+{
+	CPatternTable*	pcPatterns;
+	STurnedPattern	sPattern;
+
+	pcPatterns = mpcGrid->GetPatterns();
+	if (pcPatterns->GetLean(mpcGrid->GetPattern(x, y, iLevel).uiPattern) == SLOPE_FLAT)
+	{
+		return false;
+	}
+	sPattern = mpcGrid->GetPattern(x, y, iLevel + 1);
+	return (pcPatterns->GetLean(sPattern.uiPattern) != SLOPE_FLAT) && (pcPatterns->Get(sPattern.uiPattern)->auiKinds[GetFineIndex(PATTERN_SIZE / 2, PATTERN_SIZE / 2, 0)] != FK_Air);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Sprites for the levels of a column that are on the image, from its
 // foundation up, and for what stands on each.  The levels shown are those
 // from the ground.  What hangs on a building's wall is over the top of a
 // lower column, and the near walls of a room are over what's in it.  What's
 // taller than its level is drawn in pieces, each with the walls it's level
 // with, so that those behind it aren't drawn over it.  A room
-// that's looked down into has them cut off low.  The wall under a slip road
-// is as high as what's shown, though its levels go up with the road: the
-// highest is drawn lower, over some of the one under it.
+// that's looked down into has them cut off low.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
@@ -409,7 +417,6 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 	int32		iLevels;
 	int32		iLevel;
 	int32		iTop;		//Past the last that isn't air.
-	int32		iOver;		//How far a level goes past what's shown, in fine cells.
 	int32		iDepth;
 	bool		bCell;
 	bool		bCut;
@@ -417,18 +424,17 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 
 	uiProps = mpcGrid->GetProps(x, y, &psProps);
 	uiFirst = 0;
-	iLevels = GetEndLevel(x, y);
+	iLevels = mpcGrid->GetGroundLevel(x, y) + miLevels;
 	iTop = mpcGrid->GetLevels(x, y);
 	iDepth = (x + y) * PATTERN_SIZE * DEPTH_UNITS;
 	for (iLevel = 0; (iLevel < iLevels) && ((uiFirst < uiProps) || (iLevel < iTop)); iLevel++)
 	{
 		sCell.Init(x, y, iLevel);
 		bCut = false;
-		bCell = (iLevel < iTop) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace);
+		bCell = (iLevel < iTop) && ((iLevel < iLevels - 1) || !IsRoadCut(x, y, iLevel)) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace);
 		if (bCell)
 		{
-			iOver = (iLevel < mpcGrid->GetGroundLevel(x, y)) ? Greater(0, mpcGrid->GetBase(x, y) + (iLevel + 1) * PATTERN_SIZE - GetTop(x, y)) : 0;
-			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y + iOver * FINE_HEIGHT);
+			sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
 			sFront = sPlace;
 			uiFront = uiPicture;
 			bCut = IsCut(x, y, iLevel) && mpcStore->FindPart(&uiPicture, RP_Cut);
@@ -460,7 +466,7 @@ int32 CCityArea::GetSplitLevel(int32 x, int32 y, const SCityProp* psProp)
 	int32	iLevel;
 	int32	iMost;
 
-	iMost = Lesser(mpcGrid->GetLevels(x, y), GetEndLevel(x, y)) - 1;
+	iMost = Lesser(mpcGrid->GetLevels(x, y), mpcGrid->GetGroundLevel(x, y) + miLevels) - 1;
 	iLevel = psProp->uiLevel + (((psProp->uiHeight & PROP_HEIGHT_MASK) + mpcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight - 1) >> PATTERN_SHIFT);
 	for (iLevel = Lesser(iLevel, iMost); iLevel > psProp->uiLevel; iLevel--)
 	{

@@ -281,6 +281,8 @@ protected:
 	void				MarkCrossings(size uiJunction);
 	void				AddMotorway(SLayoutLine* psLine);
 	void				AddSlip(SLayoutLine* psLine, SLayoutLot* psLot, size uiFirstLane);
+	int32				GetRoadHeight(SInt32Vec2 sPlace);
+	bool				IsOnMotorway(SCityVehicle* psVehicle);
 	uint16				AddSlipJunction(SLayoutLine* psLine, SLayoutLot* psLot);
 	void				SplitLanes(uint16 uiJunction, bool bAlongX);
 	uint16				GetCrossing(SInt32Vec2 sCell);

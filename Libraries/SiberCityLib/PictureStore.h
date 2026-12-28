@@ -175,6 +175,7 @@ protected:
 	SInt32Vec2		GetPlace(SInt32Vec3 sCell);
 	void			DrawGuideOf(CColourPicture* pcDest, size uiPicture, CArrayTemplate<SSeenKind>* pasSeen = NULL);
 	void			DrawMade(CColourPicture* pcDest, size uiPicture);
+	void			FitDepths(CDepthPicture* pcDest, CColourPicture* pcColours);
 	CBoardPicture*	GetFor(CBoardPicture* pcDest, size uiPicture);
 	CColourPicture*	GetFor(CColourPicture* pcDest, size uiPicture);
 	const char*		GetDirectory(void);

@@ -253,6 +253,7 @@ void CPatternTable::Init(void)
 	SFinePattern	sAir;
 
 	masPatterns.Init();
+	mauiLeans.Init();
 	mcIndices.Init();
 	ClearPattern(&sAir);
 	Add(&sAir);
@@ -266,6 +267,7 @@ void CPatternTable::Init(void)
 void CPatternTable::Kill(void)
 {
 	mcIndices.Kill();
+	mauiLeans.Kill();
 	masPatterns.Kill();
 }
 
@@ -307,6 +309,7 @@ STurnedPattern CPatternTable::Add(const SFinePattern* psPattern)
 {
 	STurnedPattern	sTurned;
 	SFinePattern	sPattern;
+	uint8			uiLean;
 
 	if (!Find(psPattern, &sTurned))
 	{
@@ -314,9 +317,40 @@ STurnedPattern CPatternTable::Add(const SFinePattern* psPattern)
 		sTurned.uiPattern = (uint16)masPatterns.NumElements();
 		sTurned.uiTurn = 0;
 		sTurned.uiLook = 0;
+		uiLean = SLOPE_FLAT;
 		masPatterns.Add(&sPattern);
+		mauiLeans.Add(&uiLean);
 		mcIndices.Put(&sPattern, &sTurned.uiPattern);
 	}
+	return sTurned;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There are few of them, so they're looked through.
+//
+//////////////////////////////////////////////////////////////////////////
+STurnedPattern CPatternTable::AddLeaning(const SFinePattern* psPattern, uint8 uiLean)
+{
+	STurnedPattern	sTurned;
+	SFinePattern	sPattern;
+	size			ui;
+
+	sTurned.uiTurn = 0;
+	sTurned.uiLook = 0;
+	for (ui = 0; ui < masPatterns.NumElements(); ui++)
+	{
+		if ((*mauiLeans.Get(ui) == uiLean) && (memcmp(masPatterns.Get(ui), psPattern, sizeof(SFinePattern)) == 0))
+		{
+			sTurned.uiPattern = (uint16)ui;
+			return sTurned;
+		}
+	}
+	sPattern = *psPattern;
+	sTurned.uiPattern = (uint16)masPatterns.NumElements();
+	masPatterns.Add(&sPattern);
+	mauiLeans.Add(&uiLean);
 	return sTurned;
 }
 
@@ -326,5 +360,6 @@ STurnedPattern CPatternTable::Add(const SFinePattern* psPattern)
 //
 //////////////////////////////////////////////////////////////////////////
 const SFinePattern* CPatternTable::Get(uint16 uiPattern) { return masPatterns.Get(uiPattern); }
+uint8 CPatternTable::GetLean(uint16 uiPattern) { return *mauiLeans.Get(uiPattern); }
 size CPatternTable::NumPatterns(void) const { return masPatterns.NumElements(); }
 

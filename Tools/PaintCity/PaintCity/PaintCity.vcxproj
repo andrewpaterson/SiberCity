@@ -165,6 +165,7 @@
     <ClCompile Include="PropTables.cpp" />
     <ClCompile Include="PropTakes.cpp" />
     <ClCompile Include="PythonMath.cpp" />
+    <ClCompile Include="RampEnds.cpp" />
     <ClCompile Include="RoofModels.cpp" />
     <ClCompile Include="Sheet.cpp" />
     <ClCompile Include="ShopModels.cpp" />
@@ -248,6 +249,7 @@
     <ClInclude Include="PropTables.h" />
     <ClInclude Include="PropTakes.h" />
     <ClInclude Include="PythonMath.h" />
+    <ClInclude Include="RampEnds.h" />
     <ClInclude Include="Sheet.h" />
     <ClInclude Include="Solid.h" />
     <ClInclude Include="TextFiles.h" />

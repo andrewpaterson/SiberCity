@@ -389,6 +389,8 @@ static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureSt
 	size									ui;
 	uint8									uiTurn;
 	uint8									uiSlope;
+	uint8									uiLean;
+	uint8									uiEnd;
 
 	asPatterns.Init();
 	asBlocks.Init();
@@ -420,7 +422,10 @@ static void AddPatterns(SCityFileParts* psParts, CCityMaker* pcMaker, CPictureSt
 			psPattern->uiClassBlock = AddClassBlock(&sBlock, &asBlocks, &cBlocks);
 		}
 
-		for (uiSlope = 0; uiSlope < SLOPES; uiSlope++)
+		uiLean = pcMaker->mcPatterns.GetLean((uint16)ui);
+		psPattern->uiLean = uiLean;
+		uiEnd = (uint8)((uiLean != SLOPE_FLAT) ? uiLean + 1 : SLOPES);
+		for (uiSlope = uiLean; uiSlope < uiEnd; uiSlope++)
 		{
 			for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
 			{

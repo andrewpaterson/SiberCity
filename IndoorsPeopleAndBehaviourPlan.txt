@@ -694,7 +694,11 @@ What each is (mine, agreed by you 2026-12-25):
   rails are 5 m up and the motorway's road 10.5 m. There are three or four stations, with a platform on each side, a
   roof on posts and stairs at both ends; two trains of three cars each way, which stop at every station and are away
   for a while past the city's edge. The motorway has two lanes each way and eight slip roads, four at each of two
-  streets, and some 80 vehicles on it at once, which move over to leave and wait on the slip road for a gap to join. The
+  streets, and some 80 vehicles on it at once, which move over to leave and wait on the slip road for a gap to join. A
+  slip road is on piers for as long as somebody fits under it, and a solid embankment from there down to its foot. At its
+  top its lane goes on beside the motorway for 12 cells, over a street if there is one, and narrows to nothing in 8 more,
+  so that whatever joins or leaves has moved over before there's a barrier (done 2026-12-28). Where it narrows is a
+  slope in its patterns' finished pictures, as its fine cells go in steps. The
   canal has quays, railings, a footbridge half way along a long stretch, and a wider basin with cranes, bollards and
   barges. Under the motorway are parked vehicles, stalls, shacks and containers.
 - They're in the city's file, now version 13, as a section of lines and one of stations, each with room for how many

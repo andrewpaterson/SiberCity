@@ -81,7 +81,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PEOPLE_LOOK_STEP		384
 #define PEOPLE_NEAR_LANE		200		//Whoever's nearer than this to what drives by would sooner be out of its way.
 
-#define SLIP_TOP				(SLIP_LENGTH - SLIP_FOOT - gasLineKinds[LK_Motorway].iHeight)	//Game cells of it that are level with the motorway.
+#define SLIP_LANE				(SLIP_LENGTH + SLIP_MERGE)	//Game cells that are driven along,
+#define SLIP_TOP				(SLIP_LANE - SLIP_FOOT - gasLineKinds[LK_Motorway].iHeight)	//and those of them that are level with the motorway,
+#define SLIP_OFF_BY				(SLIP_TOP - 8)				//of which it's left within the first so many, to be off it before the barrier between them.
 #define SLIP_PICKED				40		//Of 100: how many leave the motorway by a slip road they come to.
 
 #define WAY_PLACES				8		//Two ways across a junction are held to be apart if as many places on each, and its end, are.
@@ -608,9 +610,14 @@ void CCityTraffic::AddSlip(SLayoutLine* psLine, SLayoutLot* psLot, size uiFirstL
 
 	//Its foot is the pavement it goes over, which is part of the junction.
 	sStep = GetSideStep(eSide);
-	psLane->iLength = SLIP_LENGTH * TRAFFIC_CELL;
+	psLane->iLength = SLIP_LANE * TRAFFIC_CELL;
 	psLane->sStart.x = psLine->bAlongX ? ((sStep.x > 0) ? psLot->cRect.GetLeft() : psLot->cRect.GetRight()) * TRAFFIC_CELL : sMiddle.x;
 	psLane->sStart.y = psLine->bAlongX ? sMiddle.y : ((sStep.y > 0) ? psLot->cRect.GetTop() : psLot->cRect.GetBottom()) * TRAFFIC_CELL;
+	if (psLane->uiRoad == TR_SlipDown)
+	{
+		psLane->sStart.x -= sStep.x * SLIP_MERGE * TRAFFIC_CELL;
+		psLane->sStart.y -= sStep.y * SLIP_MERGE * TRAFFIC_CELL;
+	}
 	iFrom = GetAlongOf(masLanes.Get(psLane->uiJoins)->sStart, psLine->bAlongX);
 	psLane->iJoinsAt = Absolute(GetAlongOf(psLane->sStart, psLine->bAlongX) - iFrom);
 	if (psLane->uiRoad == TR_SlipUp)
@@ -1396,7 +1403,7 @@ bool CCityTraffic::IsClear(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iPace, int32 
 	for (ui = 0; ui < masVehicles.NumElements(); ui++)
 	{
 		psVehicle = masVehicles.Get(ui);
-		if (!IsAbout(psVehicle) || (abs(psVehicle->sPlace.x - sFrom.x) > PEOPLE_LOOK_FAR) || (abs(psVehicle->sPlace.y - sFrom.y) > PEOPLE_LOOK_FAR) ||
+		if (!IsAbout(psVehicle) || IsOnMotorway(psVehicle) || (abs(psVehicle->sPlace.x - sFrom.x) > PEOPLE_LOOK_FAR) || (abs(psVehicle->sPlace.y - sFrom.y) > PEOPLE_LOOK_FAR) ||
 			(!bAnywhere && !psVehicle->bOffRoad && !psVehicle->bLetIn && !psVehicle->bCrossing && (psVehicle->uiLeaving == CITY_NONE)))
 		{
 			continue;
@@ -1458,7 +1465,7 @@ int32 CCityTraffic::GetTicksUntilBy(SInt32Vec2 sPlace, int32 iMost, uint8* puiKi
 	for (ui = 0; ui < masVehicles.NumElements(); ui++)
 	{
 		psVehicle = masVehicles.Get(ui);
-		if ((psVehicle->uiLane == CITY_NONE) || psVehicle->bOffRoad || (abs(psVehicle->sPlace.x - sPlace.x) + abs(psVehicle->sPlace.y - sPlace.y) > iMost * TRAFFIC_MAIN_SPEED * 5 / 4 + 4 * TRAFFIC_CELL))
+		if ((psVehicle->uiLane == CITY_NONE) || psVehicle->bOffRoad || IsOnMotorway(psVehicle) || (abs(psVehicle->sPlace.x - sPlace.x) + abs(psVehicle->sPlace.y - sPlace.y) > iMost * TRAFFIC_MAIN_SPEED * 5 / 4 + 4 * TRAFFIC_CELL))
 		{
 			continue;
 		}
@@ -1565,7 +1572,7 @@ bool CCityTraffic::MoveOver(SCityVehicle* psVehicle)
 	{
 		uiLane = psLane->uiJoins;
 		iAlong = psLane->iJoinsAt + psVehicle->iAlong;
-		if ((psVehicle->uiAhead != CITY_NONE) || (psVehicle->uiLeaving != CITY_NONE) || (psVehicle->iAlong < psLane->iLength - SLIP_TOP * TRAFFIC_CELL))
+		if ((psVehicle->uiAhead != CITY_NONE) || (psVehicle->uiLeaving != CITY_NONE) || (psVehicle->iAlong < psLane->iLength - (SLIP_TOP - 1) * TRAFFIC_CELL))
 		{
 			return false;
 		}
@@ -1583,7 +1590,7 @@ bool CCityTraffic::MoveOver(SCityVehicle* psVehicle)
 		{
 			return false;
 		}
-		if (iAlong > (SLIP_TOP - 1) * TRAFFIC_CELL)
+		if (iAlong > SLIP_OFF_BY * TRAFFIC_CELL)
 		{
 			psVehicle->uiNext = PickSlip(psVehicle->uiLane, psVehicle->iAlong);
 			return false;
@@ -2244,6 +2251,10 @@ int32 CCityTraffic::GetRoomToPeople(SCityVehicle* psVehicle)
 	int32		iLook;
 	int32		iWay;
 
+	if (IsOnMotorway(psVehicle))
+	{
+		return INT32_MAX;
+	}
 	iWay = GetWayAhead(psVehicle);
 	iRoom = INT32_MAX;
 	iLook = GetBrakingFar(psVehicle->iSpeed) + 2 * TRAFFIC_CELL;
@@ -2499,6 +2510,49 @@ void CCityTraffic::MoveOn(SCityVehicle* psVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Or in the lane beside it that a slip road ends in, which is as high: over
+// whoever's on foot.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsOnMotorway(SCityVehicle* psVehicle)
+{
+	STrafficLane*	psLane;
+
+	if (psVehicle->bOffRoad || psVehicle->bCrossing || (psVehicle->uiLane == CITY_NONE))
+	{
+		return false;
+	}
+	psLane = masLanes.Get(psVehicle->uiLane);
+	switch (psLane->uiRoad)
+	{
+	case TR_Motorway:	return true;
+	case TR_SlipUp:		return psVehicle->iAlong >= SLIP_LENGTH * TRAFFIC_CELL;
+	case TR_SlipDown:	return psVehicle->iAlong <= SLIP_MERGE * TRAFFIC_CELL;
+	default:			return false;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of what's driven on there, in WALK_UNITS: a slip road's over the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetRoadHeight(SInt32Vec2 sPlace)
+{
+	SLayoutLot*	psLot;
+
+	psLot = mpcCity->mcLayout.GetLotAt(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL);
+	if ((psLot != NULL) && (psLot->eUse == LU_Slip))
+	{
+		return (GROUND_LOWEST + 1) * WALK_UNITS + GetSlipClimb(psLot, sPlace.x, sPlace.y, TRAFFIC_CELL) / PATTERN_SIZE;
+	}
+	return mpcPaths->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
@@ -2538,7 +2592,7 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 	psVehicle->uiHeading = GetNearestHeading(sHeading.x, sHeading.y);
 	x = Greater(0, Lesser(sPlace.x, mpcCity->mcLayout.GetWidth() * TRAFFIC_CELL - 1));
 	y = Greater(0, Lesser(sPlace.y, mpcCity->mcLayout.GetDepth() * TRAFFIC_CELL - 1));
-	psVehicle->sPlace.Init(sPlace.x, sPlace.y, (psLane->uiRoad == TR_Motorway) ? (GetLineHeight(LK_Motorway) + 1) * WALK_UNITS : mpcPaths->GetSurface(x / WALK_UNITS, y / WALK_UNITS));
+	psVehicle->sPlace.Init(sPlace.x, sPlace.y, IsOnMotorway(psVehicle) ? (GetLineHeight(LK_Motorway) + 1) * WALK_UNITS : GetRoadHeight(SInt32Vec2(x, y)));
 	if (psVehicle->iAside != 0)
 	{
 		sStep = GetSideStep((ECitySide)psLane->uiSide);

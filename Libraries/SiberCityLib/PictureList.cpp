@@ -127,7 +127,7 @@ uint32 CPictureList::HashSurroundings(CCityGrid* pcGrid, SInt32Vec3 sPlace)
 	{
 		sAround = GetCellRound(sPlace, i);
 		sPattern = pcGrid->GetPattern(sAround.x, sAround.y, sAround.z - pcGrid->GetGroundLevel(sPlace.x, sPlace.y) + pcGrid->GetGroundLevel(sAround.x, sAround.y));
-		auiAround[i] = GetPictureKey(sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetSlope(sAround.x, sAround.y));
+		auiAround[i] = GetPictureKey(sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetPictureSlope(sAround.x, sAround.y, sPattern));
 	}
 	return HashBytes(auiAround, sizeof(auiAround));
 }
@@ -168,7 +168,7 @@ void CPictureList::Gather(CCityGrid* pcGrid)
 				{
 					continue;
 				}
-				sKey.uiPicture = AddUse(pcGrid, sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetSlope(sPlace.x, sPlace.y), sPlace);
+				sKey.uiPicture = AddUse(pcGrid, sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetPictureSlope(sPlace.x, sPlace.y, sPattern), sPlace);
 				sKey.uiAround = HashSurroundings(pcGrid, sPlace);
 				psUse = cSurroundings.FindOrAdd(&sKey, &bAdded);
 				if (bAdded)

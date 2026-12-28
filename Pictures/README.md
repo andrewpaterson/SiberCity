@@ -142,6 +142,12 @@ add `--cut <the PNG>` to the same command: each picture that isn't finished yet 
 it into `Finished`. Finished pictures are never written over. PixelLab may light other windows than the guide does and
 tint the concrete, so look at each one before cutting.
 
+Where the lane beside the motorway that a slip road ends in narrows to nothing, its barrier, girder and line go down in
+steps of a fine cell. Those patterns are in `Finished` as a slope, drawn by `PaintCity ramps finish`, which works out where
+the slope is for itself and has every other colour from the guides, so that they match the motorway's next to them. They're
+the same in every city. If how that lane is built changes, delete them and run it again. A finished picture's outline
+is its own: nothing is there where it's clear, though its guide has something.
+
 A finished picture is kept in full colour and turned into each board's colours as it's read: the SFT65's, which are
 fixed, and the HCP65's, a palette chosen from all the pictures. A colour the board nearly has is solid; any other is
 woven of two of its own in a fixed pattern of 2 by 2 pixels, which runs on from one picture to the next. A thin line or

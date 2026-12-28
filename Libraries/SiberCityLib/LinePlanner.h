@@ -27,6 +27,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DOCK_BLOCK_LEAST	44		//The least depth of the block behind.
 #define SLIP_LENGTH			54		//A slip road's: level at both ends, and as steep between as a road may be.
 #define SLIP_FOOT			2
+#define SLIP_MERGE			12		//How far its lane goes on beside the motorway past its top, over whatever's under that,
+#define SLIP_TAPER			8		//and how long it then takes to narrow to nothing.  Something driven moves over in 6.
+#define SLIP_PAST			(SLIP_TAPER * PATTERN_SIZE)		//GetMergePast's where there's no such lane.
 #define STATIONS_MOST		4
 #define PLATFORM_LENGTH		26		//Three cars and a little.
 #define STATION_STAIRS		4		//How long the stairs are at each end of a platform.
@@ -68,6 +71,11 @@ protected:
 
 
 void	TurnRect(CInt32Rect* pcRect);
+int32	GetSlipClimb(const SLayoutLot* psLot, int32 x, int32 y, int32 iCell);
+int32	GetSlipRise(const SLayoutLot* psLot, int32 x, int32 y);
+bool	IsSlipTop(CCityLayout* pcLayout, SInt32Vec2 sCell);
+int32	GetMergeWidth(CCityLayout* pcLayout, SInt32Vec2 sCell, bool bAlongX, int32 iFine);
+int32	GetMergePast(CCityLayout* pcLayout, SInt32Vec2 sCell, bool bAlongX, int32 iFine);
 
 
 #endif // __LINE_PLANNER_H__

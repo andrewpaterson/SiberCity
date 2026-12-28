@@ -188,7 +188,7 @@ void TestCityLots(CCityMaker* pcMaker)
 		uiWrong += ((psLot->uiHomes > 0) && (psLot->uiUse != LU_Apartments) && (psLot->uiUse != LU_Hotel) && (psLot->uiUse != LU_Shops) && (psLot->uiUse != LU_Offices) && (psLot->uiUse != LU_Vacant)) ? 1 : 0;
 
 		//A bank's terraces are lower or higher than the rest of it.
-		bLevel = psLot->uiUse == LU_Slip;
+		bLevel = false;
 		for (iCell = 0; !bLevel && (iCell < psLot->uiWidth * psLot->uiDepth); iCell++)
 		{
 			bLevel = pcMaker->mcGrid.GetGroundHeight(psLot->uiX + iCell % psLot->uiWidth, psLot->uiY + iCell / psLot->uiWidth) == psLot->uiHeight;

@@ -1213,12 +1213,13 @@ void CFootPaths::FindLayers(void)
 //
 // Whether all of a game cell's as solid as the rest of it at a height, and
 // if so whether that's solid.  False too where it takes more than a glance:
-// on a slope, underground and among props.
+// on a slope or what leans, underground and among props.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CFootPaths::IsLayerEven(int32 x, int32 y, int32 iFineZ, bool* pbSolid)
 {
 	SSolidLayers*	psLayers;
+	STurnedPattern	sPattern;
 	int32			iUp;
 
 	iUp = iFineZ - mpcGrid->GetBase(x, y);
@@ -1226,7 +1227,12 @@ bool CFootPaths::IsLayerEven(int32 x, int32 y, int32 iFineZ, bool* pbSolid)
 	{
 		return false;
 	}
-	psLayers = masLayers.Get(mpcGrid->GetPattern(x, y, iUp >> PATTERN_SHIFT).uiPattern);
+	sPattern = mpcGrid->GetPattern(x, y, iUp >> PATTERN_SHIFT);
+	if (mpcGrid->GetPictureSlope(x, y, sPattern) != SLOPE_FLAT)
+	{
+		return false;
+	}
+	psLayers = masLayers.Get(sPattern.uiPattern);
 	iUp &= PATTERN_SIZE - 1;
 	*pbSolid = ((psLayers->uiAll >> iUp) & 1) != 0;
 	return *pbSolid || (((psLayers->uiAny >> iUp) & 1) == 0);

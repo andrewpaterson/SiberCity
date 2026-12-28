@@ -43,7 +43,6 @@ void CCityGrid::Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns)
 	msRegions.Init((iWidth + REGION_SIZE - 1) >> REGION_SHIFT, (iDepth + REGION_SIZE - 1) >> REGION_SHIFT);
 	msSize.Init(msRegions.x << REGION_SHIFT, msRegions.y << REGION_SHIFT);
 	masParking.Init();
-	masRaisedRoads.Init();
 	masRegions.Init();
 	masRegions.AddNum((size)msRegions.x * msRegions.y);
 	for (ui = 0; ui < masRegions.NumElements(); ui++)
@@ -75,7 +74,6 @@ void CCityGrid::Kill(void)
 		masRegions.Get(ui)->asRuns.Kill();
 	}
 	masRegions.Kill();
-	masRaisedRoads.Kill();
 	masParking.Kill();
 	mcOrder.Kill();
 	mcProps.Kill();
@@ -305,39 +303,15 @@ int32 CCityGrid::GetGroundHeight(int32 x, int32 y) { return GetBase(x, y) + GetG
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A road whose ground goes up from what's beside it, as a building does.
+// The slope that a pattern there is drawn on: its own if it leans, or the ground's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityGrid::AddRaisedRoad(CInt32Rect* pcRect, int32 iFrom)
+uint8 CCityGrid::GetPictureSlope(int32 x, int32 y, STurnedPattern sPattern)
 {
-	SRaisedRoad*	psRoad;
+	uint8	uiLean;
 
-	psRoad = masRaisedRoads.Add();
-	psRoad->cRect = *pcRect;
-	psRoad->iFrom = iFrom;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The height that how high something is in a column is counted from: its
-// ground, or on a raised road the ground beside it.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CCityGrid::GetHeightFrom(int32 x, int32 y)
-{
-	SRaisedRoad*	psRoad;
-	size			ui;
-
-	for (ui = (GetGroundLevel(x, y) > 0) ? 0 : masRaisedRoads.NumElements(); ui < masRaisedRoads.NumElements(); ui++)
-	{
-		psRoad = masRaisedRoads.Get(ui);
-		if ((x >= psRoad->cRect.GetLeft()) && (x < psRoad->cRect.GetRight()) && (y >= psRoad->cRect.GetTop()) && (y < psRoad->cRect.GetBottom()))
-		{
-			return psRoad->iFrom;
-		}
-	}
-	return GetGroundHeight(x, y);
+	uiLean = mpcPatterns->GetLean(sPattern.uiPattern);
+	return (uiLean != SLOPE_FLAT) ? uiLean : GetSlope(x, y);
 }
 
 
@@ -646,6 +620,7 @@ bool CCityGrid::HasSolid(int32 iFineX, int32 iFineY, int32 iFineZ, int32 iHigh)
 // The kind of the fine cell at a fine place: earth under the city's
 // ground, air outside it.  On a slope what's in the column is as much
 // higher as the ground is at the middle of that cell, to the nearest one.
+// So is a pattern that leans, by itself.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityGrid::GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ)
@@ -655,6 +630,9 @@ uint16 CCityGrid::GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 	int32			x;
 	int32			y;
 	int32			iMask;
+	int32			iLevel;
+	int32			iUp;		//In the level.
+	uint8			uiLean;
 
 	x = iFineX >> PATTERN_SHIFT;
 	y = iFineY >> PATTERN_SHIFT;
@@ -675,12 +653,34 @@ uint16 CCityGrid::GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ)
 		return FK_Earth;
 	}
 
-	sPattern = GetPattern(x, y, iFineZ >> PATTERN_SHIFT);
-	if (sPattern.uiPattern == PATTERN_AIR)
+	iLevel = iFineZ >> PATTERN_SHIFT;
+	iUp = iFineZ & iMask;
+	sPattern = GetPattern(x, y, iLevel);
+	if ((iUp == 0) && (iLevel > 0) && (sPattern.uiPattern == PATTERN_AIR))
+	{
+		sPattern = GetPattern(x, y, iLevel - 1);		//The top of one that leans goes up into the air over it.
+		uiLean = mpcPatterns->GetLean(sPattern.uiPattern);
+		if ((uiLean == SLOPE_FLAT) || (GetRiseUnder(uiLean & SLOPE_MASK, SInt32Vec2(iFineX & iMask, iFineY & iMask), SInt32Vec2(1, 1)) == 0))
+		{
+			return FK_Air;
+		}
+		iUp = PATTERN_SIZE - 1;
+	}
+	else if (sPattern.uiPattern == PATTERN_AIR)
 	{
 		return FK_Air;
 	}
-	return GetTurnedKind(mpcPatterns->Get(sPattern.uiPattern), sPattern.uiTurn, iFineX & iMask, iFineY & iMask, iFineZ & iMask);
+	else
+	{
+		uiLean = mpcPatterns->GetLean(sPattern.uiPattern);
+		iUp -= (uiLean != SLOPE_FLAT) ? GetRiseUnder(uiLean & SLOPE_MASK, SInt32Vec2(iFineX & iMask, iFineY & iMask), SInt32Vec2(1, 1)) : 0;
+		if (iUp < 0)
+		{
+			sPattern = ((uiLean & LEAN_DOWN) != 0) ? sPattern : GetPattern(x, y, iLevel - 1);
+			iUp = ((uiLean & LEAN_DOWN) != 0) ? 0 : PATTERN_SIZE - 1;
+		}
+	}
+	return GetTurnedKind(mpcPatterns->Get(sPattern.uiPattern), sPattern.uiTurn, iFineX & iMask, iFineY & iMask, iUp);
 }
 
 

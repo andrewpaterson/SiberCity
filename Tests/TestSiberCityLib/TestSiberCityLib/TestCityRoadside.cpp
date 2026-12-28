@@ -222,7 +222,7 @@ static void TestTicksUntilBy(STestRoadside* psCity)
 			continue;
 		}
 		psLane = pcTraffic->GetLane(psVehicle->uiLane);
-		if (!HasLaneAhead(pcTraffic, psVehicle))
+		if ((psLane->uiRoad != TR_Street) || !HasLaneAhead(pcTraffic, psVehicle))
 		{
 			continue;
 		}
@@ -241,6 +241,48 @@ static void TestTicksUntilBy(STestRoadside* psCity)
 	}
 	AssertTrue(iTried > 20);
 	AssertInt(0, iSooner);
+}
+
+
+/** Nobody on foot is in the way of what's on the motorway, which is over them, nor waits for it. **/
+static void TestOverhead(STestRoadside* psCity)
+{
+	CCityTraffic*	pcTraffic;
+	SCityVehicle*	psVehicle;
+	SInt32Vec2		sStep;
+	SInt32Vec2		sPlace;
+	size			ui;
+	uint8			uiKind;
+	int32			iTick;
+	int32			iTried;
+	int32			iSlowed;
+
+	pcTraffic = &psCity->cTraffic;
+	iTried = 0;
+	iSlowed = 0;
+	for (ui = 0; (ui < pcTraffic->NumVehicles()) && (iTried < ROADSIDE_TRIED); ui++)
+	{
+		psVehicle = pcTraffic->GetVehicle(ui);
+		if ((psVehicle->uiLane == CITY_NONE) || (pcTraffic->GetLane(psVehicle->uiLane)->uiRoad != TR_Motorway) || (psVehicle->uiNext != CITY_NONE) || !HasLaneAhead(pcTraffic, psVehicle))
+		{
+			continue;
+		}
+		pcTraffic->ClearPeople();
+		sStep = GetSideStep((ECitySide)pcTraffic->GetLane(psVehicle->uiLane)->uiSide);
+		sPlace.Init(psVehicle->sPlace.x + sStep.x * 4 * TRAFFIC_CELL, psVehicle->sPlace.y + sStep.y * 4 * TRAFFIC_CELL);
+		uiKind = VK_Max;
+		AssertInt(20, pcTraffic->GetTicksUntilBy(sPlace, 20, &uiKind));
+		pcTraffic->AddInRoad(sPlace);
+		for (iTick = 0; iTick < 6; iTick++)
+		{
+			pcTraffic->Tick();
+			iSlowed += psVehicle->bSlows ? 1 : 0;
+		}
+		iTried++;
+	}
+	pcTraffic->ClearPeople();
+	AssertTrue(iTried > 10);
+	AssertInt(0, iSlowed);
 }
 
 
@@ -272,7 +314,7 @@ static void TestStopsForPeople(STestRoadside* psCity)
 			continue;
 		}
 		psLane = pcTraffic->GetLane(psVehicle->uiLane);
-		if (!HasLaneAhead(pcTraffic, psVehicle))
+		if ((psLane->uiRoad != TR_Street) || !HasLaneAhead(pcTraffic, psVehicle))
 		{
 			continue;
 		}
@@ -546,6 +588,7 @@ void TestCityRoadside(void)
 	psCity->cTraffic.FillStreets(ROADSIDE_VEHICLES);
 
 	TestTicksUntilBy(psCity);
+	TestOverhead(psCity);
 	TestStopsForPeople(psCity);
 	TestFullPavements(psCity);
 	TestCuttingAcross(psCity);

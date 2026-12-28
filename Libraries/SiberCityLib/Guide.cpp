@@ -567,9 +567,14 @@ static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 
 				psHit->z = (psHit->iHigh >= 0) ? psHit->iHigh / (2 * GUIDE_HEIGHT_STEPS * GUIDE_RISE_PARTS) : -1;
 				psHit->iHigh = psHit->iHigh / GUIDE_RISE_PARTS;
 			}
+			if ((psHit->z < 0) && ((uiSlope & LEAN_DOWN) != 0))
+			{
+				psHit->z = 0;
+				psHit->iHigh = 0;
+			}
 			if (psHit->z < 0)
 			{
-				psHit->uiKind = FK_Earth;
+				psHit->uiKind = ((uiSlope & LEAN_OVER) != 0) ? FK_Air : FK_Earth;
 			}
 			else if (psHit->z < PATTERN_SIZE)
 			{
@@ -581,6 +586,11 @@ static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 
 		if ((uiSlope != SLOPE_FLAT) && ((iLastX >= PATTERN_SIZE) || (iLastY >= PATTERN_SIZE)) && (psHit->z < PATTERN_SIZE))
 		{
 			psHit->eFace = (psHit->x != iLastX) ? GF_East : GF_South;	//Outside it the heights are those of level ground, so they say nothing.
+			if ((psHit->z >= 0) && (psHit->iHigh % (2 * GUIDE_HEIGHT_STEPS) >= 2 * GUIDE_HEIGHT_STEPS - 2 * GUIDE_HEIGHT_STEPS / FINE_HEIGHT) &&
+				((psHit->z == PATTERN_SIZE - 1) ? (GetFineKind(psHit->uiKind)->eClass == FC_Road) : (psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, psHit->z + 1)] == FK_Air)))
+			{
+				psHit->eFace = GF_Top;		//Less than a pixel of its side, that would be a dotted line between it and the next.
+			}
 		}
 		if ((psHit->z >= 0) && IsFence(psHit->uiKind))
 		{

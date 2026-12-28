@@ -111,6 +111,8 @@ void TestCityFileReadBack(CCityMaker* pcMaker, CPictureStore* pcStore, CCityFile
 	for (ui = 0; ui < pcMaker->mcPatterns.NumPatterns(); ui++)
 	{
 		psPattern = (const SCityPattern*)pcFile->GetItems(CITY_SECTION_PATTERNS) + ui;
+		uiWrong += (pcMaker->mcPatterns.GetLean((uint16)ui) != psPattern->uiLean) ? 1 : 0;
+		uiWrong += ((psPattern->uiLean != SLOPE_FLAT) && (pcFile->FindPicture((uint16)ui, 0, SLOPE_FLAT) == NULL)) ? 1 : 0;
 		if (psPattern->uiClassBlock == CITY_CLASS_BLOCK_NONE)
 		{
 			uiWrong += (GetOnlyClass(pcMaker->mcPatterns.Get((uint16)ui)) != psPattern->uiOnlyClass) ? 1 : 0;
@@ -385,6 +387,28 @@ void TestCityFileBroken(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A pattern that leans has a picture by how it does, whatever the ground's slope is under it.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLeaningPicture(void)
+{
+	SCityPattern		sPattern;
+	SCityPictureEntry	asPictures[2];
+
+	memset(&sPattern, 0, sizeof(SCityPattern));
+	memset(asPictures, 0, sizeof(asPictures));
+	sPattern.uiPictures = 2;
+	asPictures[1].uiSlope = SLOPE_NORTH_EAST | SLOPE_SOUTH_EAST | LEAN_OVER;
+	AssertPointer((void*)&asPictures[0], (void*)FindCityPicture(&sPattern, asPictures, 0, SLOPE_FLAT));
+	AssertNull((void*)FindCityPicture(&sPattern, asPictures, 0, SLOPE_NORTH_EAST));
+	sPattern.uiLean = asPictures[1].uiSlope;
+	AssertPointer((void*)&asPictures[1], (void*)FindCityPicture(&sPattern, asPictures, 0, SLOPE_FLAT));
+	AssertPointer((void*)&asPictures[1], (void*)FindCityPicture(&sPattern, asPictures, 0, SLOPE_NORTH_EAST));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityFile(void)
@@ -395,6 +419,7 @@ void TestCityFile(void)
 	CCityFile		cFile;
 
 	BeginTests();
+	TestLeaningPicture();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 	AssertTrue(cFileUtil.RemoveDir(TEST_FILE_FOLDER));

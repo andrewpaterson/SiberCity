@@ -20,10 +20,13 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
+#include "SiberCityLib/AreaChanges.h"
+#include "SiberCityLib/BuildingFittings.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/GroundMaker.h"
+#include "SiberCityLib/FootPaths.h"
 #include "SiberCityLib/LinePlanner.h"
 #include "SiberCityLib/TableRows.h"
 #include "StandardLib/Objects.h"
@@ -170,6 +173,38 @@ void TestLinesBuilt(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether any corner of something that's driven, or the middle of its side, is in a barrier.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsInBarrier(CCityMaker* pcMaker, SCityVehicle* psVehicle, ECitySide eSide)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sPlace;
+	int32		iAlong;
+	int32		iAside;
+	int32		i;
+	int32		j;
+
+	sStep = GetSideStep(eSide);
+	for (i = -1; i <= 1; i++)
+	{
+		for (j = -1; j <= 1; j += 2)
+		{
+			iAlong = i * (gasVehicleKinds[psVehicle->uiKind].iLength / 2 - 1);
+			iAside = j * (gasVehicleKinds[psVehicle->uiKind].iWide * WALK_UNITS / 2 - 1);
+			sPlace.Init(psVehicle->sPlace.x + sStep.x * iAlong - sStep.y * iAside, psVehicle->sPlace.y + sStep.y * iAlong + sStep.x * iAside);
+			if (pcMaker->mcGrid.GetPatternKind(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS, psVehicle->sPlace.z / WALK_UNITS + 1) == FK_ConcreteBarrier)
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Vehicles go onto the motorway and off it by its slip roads, all on it are
 // at its height, and it keeps moving.
 //
@@ -188,6 +223,10 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 	int32					iUp;
 	int32					iDown;
 	int32					iWrongHeight;
+	int32					iThrough;		//The barriers,
+	int32					iFloating;		//and off the slip roads or into them.
+	int32					iOnSlips;
+	int32					z;
 	int32					iSeen;
 	int32					iStanding;
 	int32					iWas;
@@ -216,6 +255,9 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 	iUp = 0;
 	iDown = 0;
 	iWrongHeight = 0;
+	iThrough = 0;
+	iFloating = 0;
+	iOnSlips = 0;
 	iSeen = 0;
 	iStanding = 0;
 	iSpeed = 0;
@@ -232,6 +274,18 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 			iOff += ((iWas == TR_Motorway) && (iIs == TR_SlipDown)) ? 1 : 0;
 			iDown += ((iWas == TR_SlipDown) && (iIs == TR_Street)) ? 1 : 0;
 			*auiLanes.Get(ui) = psVehicle->uiLane;
+			if ((iIs == TR_Motorway) || (((iIs == TR_SlipUp) || (iIs == TR_SlipDown)) && !psVehicle->bCrossing))
+			{
+				iThrough += IsInBarrier(pcMaker, psVehicle, (ECitySide)pcTraffic->GetLane(psVehicle->uiLane)->uiSide) ? 1 : 0;
+			}
+			if (((iIs == TR_SlipUp) || (iIs == TR_SlipDown)) && !psVehicle->bCrossing)
+			{
+				iOnSlips++;
+				z = psVehicle->sPlace.z / WALK_UNITS;
+				iFloating += (IsFineKindSolid(pcMaker->mcGrid.GetPatternKind(psVehicle->sPlace.x / WALK_UNITS, psVehicle->sPlace.y / WALK_UNITS, z - 1)) ||
+					IsFineKindSolid(pcMaker->mcGrid.GetPatternKind(psVehicle->sPlace.x / WALK_UNITS, psVehicle->sPlace.y / WALK_UNITS, z))) ? 0 : 1;
+				iFloating += (pcMaker->mcGrid.GetPatternKind(psVehicle->sPlace.x / WALK_UNITS, psVehicle->sPlace.y / WALK_UNITS, z + 1) == FK_Air) ? 0 : 1;
+			}
 			if (iIs == TR_Motorway)
 			{
 				iSeen++;
@@ -247,6 +301,9 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 	AssertTrue(iOff > 10);
 	AssertTrue(iDown > 10);
 	AssertInt(0, iWrongHeight);
+	AssertInt(0, iThrough);
+	AssertInt(0, iFloating);
+	AssertTrue(iOnSlips > 1000);
 	AssertTrue(iSeen / TEST_MOTORWAY_TICKS > 60);
 	AssertTrue(iSpeed / iSeen > 150);
 	AssertTrue(iStanding * 20 < iSeen);
@@ -358,52 +415,145 @@ void TestTrains(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A slip road is shown as high as the motorway it goes to is, and not all of it whatever's shown: its road up to there, and
-// from there on its wall, cut off level.
+// A slip road's on piers wherever somebody fits under it, and solid from there down to its foot.  Its road goes up evenly to
+// the motorway, and on beside it with nothing between them.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestSlipRoadsBuilt(CCityMaker* pcMaker)
+{
+	CCityGrid*	pcGrid;
+	SLayoutLot*	psLot;
+	SInt32Vec2	sStep;
+	SInt32Vec2	sCell;
+	size		ui;
+	int32		iRise;
+	int32		iUnder;		//How high the clear space is that's under it.
+	int32		iSlips;
+	int32		iWrong;
+	int32		iTight;		//Where it isn't solid but nobody fits.
+	int32		iWasted;	//Where it's solid but somebody would.
+	int32		iSolid;
+	int32		iPiers;
+	int32		iGaps;
+	int32		i;
+	int32		j;
+	int32		x;
+	int32		y;
+	int32		z;
+
+	pcGrid = &pcMaker->mcGrid;
+	iSlips = 0;
+	iWrong = 0;
+	iTight = 0;
+	iWasted = 0;
+	iSolid = 0;
+	iPiers = 0;
+	iGaps = 0;
+	for (ui = 0; ui < pcMaker->mcLayout.GetLots()->NumElements(); ui++)
+	{
+		psLot = pcMaker->mcLayout.GetLots()->Get(ui);
+		if (psLot->eUse != LU_Slip)
+		{
+			continue;
+		}
+		iSlips++;
+		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+		{
+			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+			{
+				iRise = GetSlipRise(psLot, x, y);
+				iWrong += ((pcGrid->GetSlope(x, y) == SLOPE_FLAT) && (pcGrid->GetGroundHeight(x, y) == GROUND_LOWEST)) ? 0 : 1;
+				for (z = GROUND_LOWEST + iRise + TEST_CLEARANCE; pcGrid->GetPatternKind(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, z) == FK_Air; z--)
+				{
+				}
+				iWrong += (pcGrid->GetPatternKind(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, z) == FK_Asphalt) ? 0 : 1;
+				iWrong += ((z - GROUND_LOWEST == iRise) || ((z - GROUND_LOWEST == iRise + 1) && (GetSlipClimb(psLot, 2 * x + 1, 2 * y + 1, 2) > 0) && (iRise < gasLineKinds[LK_Motorway].iHeight))) ? 0 : 1;
+
+				iUnder = 0;
+				for (z = GROUND_LOWEST + 1; z < GROUND_LOWEST + iRise; z++)
+				{
+					iUnder += (pcGrid->GetPatternKind(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, z) == FK_Air) ? 1 : 0;
+				}
+				iTight += ((iUnder > 0) && (iUnder < PERSON_HEIGHT)) ? 1 : 0;
+				iWasted += ((iUnder == 0) && (iRise > PERSON_HEIGHT + 7)) ? 1 : 0;
+				iSolid += ((iUnder == 0) && (iRise > 1)) ? 1 : 0;
+				if (iUnder > 0)
+				{
+					i = 0;
+					for (z = GROUND_LOWEST + 1; z < GROUND_LOWEST + iRise; z++)
+					{
+						i += (pcGrid->GetPatternKind(IsAlongX(psLot->eFront) ? x * PATTERN_SIZE + 4 : psLot->cRect.GetLeft() * PATTERN_SIZE + 6, IsAlongX(psLot->eFront) ? psLot->cRect.GetTop() * PATTERN_SIZE + 6 : y * PATTERN_SIZE + 4, z) == FK_Air) ? 1 : 0;
+					}
+					iPiers += (i == 0) ? 1 : 0;
+				}
+			}
+		}
+
+		//Past its top there's road all the way across, and then less and less of it.
+		sStep = GetSideStep(GetOppositeSide(psLot->eFront));
+		sCell.Init((sStep.x > 0) ? psLot->cRect.GetRight() : ((sStep.x < 0) ? psLot->cRect.GetLeft() - 1 : psLot->cRect.GetLeft()), (sStep.y > 0) ? psLot->cRect.GetBottom() : ((sStep.y < 0) ? psLot->cRect.GetTop() - 1 : psLot->cRect.GetTop()));
+		for (i = 0; i < SLIP_MERGE + SLIP_TAPER; i++)
+		{
+			for (j = 0; j < SLIP_WIDTH; j++)
+			{
+				x = sCell.x + i * sStep.x + ((sStep.x == 0) ? j : 0);
+				y = sCell.y + i * sStep.y + ((sStep.y == 0) ? j : 0);
+				iUnder = (pcGrid->GetPatternKind(x * PATTERN_SIZE + 4, y * PATTERN_SIZE + 4, GetLineHeight(LK_Motorway)) == FK_Asphalt) ? 1 : 0;
+				iGaps += ((i < SLIP_MERGE) && (iUnder == 0)) ? 1 : 0;
+				iUnder = Lesser(GetMergeWidth(&pcMaker->mcLayout, SInt32Vec2(x, y), IsAlongX(psLot->eFront), 0), GetMergeWidth(&pcMaker->mcLayout, SInt32Vec2(x, y), IsAlongX(psLot->eFront), PATTERN_SIZE - 1));
+				iWrong += ((iUnder > 0) && ((iUnder == SLIP_WIDTH * PATTERN_SIZE) == (i < SLIP_MERGE))) ? 0 : 1;
+			}
+		}
+	}
+	AssertInt(8, iSlips);
+	AssertInt(0, iWrong);
+	AssertInt(0, iTight);
+	AssertInt(0, iWasted);
+	AssertInt(0, iGaps);
+	AssertTrue(iSolid >= 8 * SLIP_WIDTH * PERSON_HEIGHT);
+	AssertTrue(iPiers >= 8 * SLIP_WIDTH * 3);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's shown as high as the motorway is, and not all of it whatever's shown: its road up to there with nothing of its under
+// side past that, but for what's solid and its piers, which are cut off level.  Its lines are paint, and no window's light.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestSlipRoadsCut(CCityMaker* pcMaker)
 {
-	static const int32	aiLevels[] = {1, 2, 5, 6, 7, 40};
-	CPictureStore	cStore;
-	Ptr<CCityArea>	pArea;
-	SLayoutLot*		psLot;
-	SAreaPicture*	psShown;
-	SInt32Vec2		sPlace;
-	int32			aaiHighest[SLIP_LENGTH][SLIP_LENGTH];
-	int32			iTop;
-	int32			iGround;
-	int32			iWrongTops;
-	int32			iWrong;
-	int32			iRoad;
-	int32			iCut;
-	int32			x;
-	int32			y;
-	size			uiLot;
-	size			uiShown;
-	size			ui;
+	static const int32	aiLevels[] = {1, 2, 3, 5, 6, 7, 40};
+	CPictureStore		cStore;
+	CAreaChanges		cChanges;
+	Ptr<CCityArea>		pArea;
+	SLayoutLot*			psLot;
+	SAreaPicture*		psShown;
+	int32				aaiHighest[SLIP_LENGTH][SLIP_LENGTH];
+	int32				iRise;
+	int32				iHighest;
+	int32				iWrong;
+	int32				iRoad;
+	int32				iCut;
+	int32				iLit;
+	int32				x;
+	int32				y;
+	size				uiLot;
+	size				ui;
+	size				uiShown;
 
 	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cChanges.Init(&pcMaker->mcGrid, &cStore, &pcMaker->mcRooms);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 2600, 2000);
-	for (uiLot = 0; uiLot < pcMaker->mcLayout.GetLots()->NumElements(); uiLot++)
+	for (uiLot = 0; pcMaker->mcLayout.GetLots()->Get(uiLot)->eUse != LU_Slip; uiLot++)
 	{
-		if (pcMaker->mcLayout.GetLots()->Get(uiLot)->eUse == LU_Slip)
-		{
-			break;
-		}
 	}
 	psLot = pcMaker->mcLayout.GetLots()->Get(uiLot);
 	for (ui = 0; ui < NUM_ROWS(aiLevels); ui++)
 	{
 		pArea->Show(SInt32Vec2((psLot->cRect.GetLeft() + psLot->cRect.GetRight()) / 2, (psLot->cRect.GetTop() + psLot->cRect.GetBottom()) / 2), aiLevels[ui]);
-		for (y = 0; y < SLIP_LENGTH; y++)
-		{
-			for (x = 0; x < SLIP_LENGTH; x++)
-			{
-				aaiHighest[y][x] = pArea->GetHeight();
-			}
-		}
+		memset(aaiHighest, 0xff, sizeof(aaiHighest));
 		for (uiShown = 0; uiShown < pArea->NumShown(); uiShown++)
 		{
 			psShown = pArea->GetShown(uiShown);
@@ -411,40 +561,173 @@ void TestSlipRoadsCut(CCityMaker* pcMaker)
 			{
 				x = psShown->uiX - psLot->cRect.GetLeft();
 				y = psShown->uiY - psLot->cRect.GetTop();
-				aaiHighest[y][x] = Lesser(aaiHighest[y][x], psShown->sPlace.y);
+				aaiHighest[y][x] = Greater(aaiHighest[y][x], psShown->uiLevel);
 			}
 		}
 
-		iTop = GROUND_LOWEST + aiLevels[ui] * PATTERN_SIZE;
-		iWrongTops = 0;
 		iWrong = 0;
 		iRoad = 0;
 		iCut = 0;
-		for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+		for (y = 0; y < psLot->cRect.GetHeight(); y++)
 		{
-			for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+			for (x = 0; x < psLot->cRect.GetWidth(); x++)
 			{
-				iGround = pcMaker->mcGrid.GetGroundHeight(x, y);
-				iWrongTops += ((iGround >= GROUND_LOWEST + 2) && (pArea->GetTop(x, y) != iTop)) ? 1 : 0;
-				sPlace = pArea->GetPlace(x, y, (iGround < iTop) ? iGround : iTop - PATTERN_SIZE);
-				sPlace.y += 2 * CELL_HALF_HEIGHT - GetPictureHeight(pcMaker->mcGrid.GetSlope(x, y));
-				if ((sPlace.x >= 0) && (sPlace.x < pArea->GetWidth() - PICTURE_WIDTH) && (sPlace.y >= 0) && (sPlace.y < pArea->GetHeight() - PICTURE_WIDTH))
+				iRise = GetSlipRise(psLot, psLot->cRect.GetLeft() + x, psLot->cRect.GetTop() + y);
+				iHighest = aaiHighest[y][x];
+				if (iRise / PATTERN_SIZE < aiLevels[ui])
 				{
-					iWrong += (aaiHighest[y - psLot->cRect.GetTop()][x - psLot->cRect.GetLeft()] == sPlace.y) ? 0 : 1;
-					iRoad += (iGround < iTop) ? 1 : 0;
-					iCut += (iGround < iTop) ? 0 : 1;
+					iRoad++;
+					iWrong += ((iHighest >= iRise / PATTERN_SIZE) && (iHighest < aiLevels[ui])) ? 0 : 1;
+				}
+				else
+				{
+					iCut++;
+					iWrong += (iHighest < aiLevels[ui]) ? 0 : 1;
+					iWrong += ((iHighest <= 0) || (pcMaker->mcPatterns.GetLean(pcMaker->mcGrid.GetPattern(psLot->cRect.GetLeft() + x, psLot->cRect.GetTop() + y, iHighest).uiPattern) == SLOPE_FLAT)) ? 0 : 1;
 				}
 			}
 		}
-		AssertInt(0, iWrongTops);
 		AssertInt(0, iWrong);
-		AssertTrue(iRoad + iCut == SLIP_LENGTH * SLIP_WIDTH);
+		AssertInt(SLIP_LENGTH * SLIP_WIDTH, iRoad + iCut);
+		AssertTrue(iRoad > 0);
 		AssertBool(aiLevels[ui] * PATTERN_SIZE <= gasLineKinds[LK_Motorway].iHeight, iCut > 0);
+
+		cChanges.Find(pArea);
+		iLit = 0;
+		for (uiShown = 0; uiShown < cChanges.NumChanges(); uiShown++)
+		{
+			uiLot = pcMaker->mcLayout.GetCell(cChanges.GetChange(uiShown)->uiX, cChanges.GetChange(uiShown)->uiY)->uiLot;
+			iLit += ((uiLot != CITY_NONE) && ((pcMaker->mcLayout.GetLots()->Get(uiLot)->eUse == LU_Slip) || (pcMaker->mcLayout.GetLots()->Get(uiLot)->eUse == LU_Undercroft)) &&
+				!cStore.IsProp(cChanges.GetChange(uiShown)->uiPicture)) ? 1 : 0;
+		}
+		AssertInt(0, iLit);
 	}
 
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
+	cChanges.Kill();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a lane narrows beside the motorway its line goes on into the motorway's without a gap, and each pattern that has its
+// barrier, its line or the edge under it has a finished picture, as they go in steps.  Nothing's there where that's clear.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestMergeEnds(CCityMaker* pcMaker)
+{
+	CPictureStore		cStore;
+	CDepthPicture		cDepths;
+	CCityGrid*			pcGrid;
+	SLayoutLine*		psLine;
+	SCityPicture*		psPicture;
+	STurnedPattern		sPattern;
+	SInt32Vec2			sBeside;
+	SInt32Vec2			sCell;
+	SInt32Vec2			sFine;
+	SCityProp*			psProp;
+	size				ui;
+	size				uiProps;
+	int32				iAlong;
+	int32				iSide;
+	int32				iOut;
+	int32				iUnder;
+	int32				iLines;
+	int32				iEdges;
+	int32				iEnds;
+	int32				iBroken;
+	int32				iUnfinished;
+	int32				iWrong;
+	int32				iTubes;
+	int32				i;
+	int32				j;
+	int32				x;
+	int32				y;
+	int32				z;
+	uint16				uiKind;
+
+	pcGrid = &pcMaker->mcGrid;
+	cStore.Init(pcGrid, &pcMaker->mcPictures, ".." _FS_ ".." _FS_ "Pictures");
+	for (ui = 0; pcMaker->mcLayout.GetLines()->Get(ui)->eKind != LK_Motorway; ui++)
+	{
+	}
+	psLine = pcMaker->mcLayout.GetLines()->Get(ui);
+	iEnds = 0;
+	iBroken = 0;
+	iUnfinished = 0;
+	iWrong = 0;
+	iTubes = 0;
+	for (iAlong = 0; iAlong < GetLength(&psLine->cRect, psLine->bAlongX); iAlong++)
+	{
+		for (i = 0; i < GetDeckWidth(LK_Motorway); i++)
+		{
+			sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, gasLineKinds[LK_Motorway].iMargin + i);
+			for (uiProps = pcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				iTubes += ((psProp->uiProp >= PR_NeonBowlPink + NE_Tube * NEON_COLOURS) && (psProp->uiProp < PR_NeonBowlPink + (NE_Tube + 1) * NEON_COLOURS) &&
+					(pcGrid->GetPropPlace(sCell.x, sCell.y, psProp).z >= GetLineHeight(LK_Motorway) - PATTERN_SIZE)) ? 1 : 0;
+			}
+		}
+		for (iSide = 0; iSide < 2; iSide++)
+		{
+			sBeside = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, gasLineKinds[LK_Motorway].iMargin + ((iSide == 0) ? -1 : GetDeckWidth(LK_Motorway)));
+			if (GetMergePast(&pcMaker->mcLayout, sBeside, psLine->bAlongX, 0) == GetMergePast(&pcMaker->mcLayout, sBeside, psLine->bAlongX, PATTERN_SIZE - 1))
+			{
+				continue;
+			}
+			iEnds++;
+			for (j = 0; j < PATTERN_SIZE; j++)
+			{
+				iLines = 0;
+				for (iOut = -PATTERN_SIZE; iOut < SLIP_WIDTH * PATTERN_SIZE; iOut++)
+				{
+					i = (iSide == 0) ? PATTERN_SIZE - 1 - iOut : iOut;
+					sFine.Init(sBeside.x * PATTERN_SIZE + (psLine->bAlongX ? j : i), sBeside.y * PATTERN_SIZE + (psLine->bAlongX ? i : j));
+					iLines += (pcGrid->GetPatternKind(sFine.x, sFine.y, GetLineHeight(LK_Motorway)) == FK_YellowRoadLine) ? 1 : 0;
+				}
+				iBroken += (iLines == 1) ? 0 : 1;
+			}
+			for (iOut = -1; iOut < SLIP_WIDTH; iOut++)
+			{
+				sCell = GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, gasLineKinds[LK_Motorway].iMargin + ((iSide == 0) ? -1 - iOut : GetDeckWidth(LK_Motorway) + iOut));
+				for (iUnder = (iOut < 0) ? 0 : 1; iUnder >= 0; iUnder--)
+				{
+					iEdges = 0;
+					z = GetLineHeight(LK_Motorway) - iUnder * PATTERN_SIZE;
+					for (i = 0; i < PATTERN_CELLS; i++)
+					{
+						uiKind = pcGrid->GetPatternKind(sCell.x * PATTERN_SIZE + i % PATTERN_SIZE, sCell.y * PATTERN_SIZE + i / PATTERN_SIZE % PATTERN_SIZE, z + i / (PATTERN_SIZE * PATTERN_SIZE));
+						iEdges += ((uiKind == FK_YellowRoadLine) || (uiKind == FK_ConcreteBarrier) || (uiKind == FK_ConcreteColumn)) ? 1 : 0;
+					}
+					if (iEdges == 0)
+					{
+						continue;
+					}
+					sPattern = pcGrid->GetPattern(sCell.x, sCell.y, (z - pcGrid->GetBase(sCell.x, sCell.y)) / PATTERN_SIZE);
+					psPicture = cStore.FindPicture(sPattern.uiPattern, sPattern.uiTurn, pcGrid->GetPictureSlope(sCell.x, sCell.y, sPattern));
+					iUnfinished += cStore.IsFinished(cStore.GetIndex(psPicture)) ? 0 : 1;
+					cDepths.Init();
+					cStore.DrawDepths(&cDepths, cStore.GetIndex(psPicture));
+					for (y = 0; y < cDepths.GetHeight(); y++)
+					{
+						for (x = 0; x < cDepths.GetWidth(); x++)
+						{
+							iWrong += ((cDepths.Get(x, y) != 0) && (cStore.GetColours(cStore.GetIndex(psPicture))->Get(x, y) == COLOUR_CLEAR)) ? 1 : 0;
+						}
+					}
+					cDepths.Kill();
+				}
+			}
+		}
+	}
+	AssertInt(8 * SLIP_TAPER, iEnds);
+	AssertInt(0, iBroken);
+	AssertInt(0, iUnfinished);
+	AssertInt(0, iWrong);
+	AssertInt(0, iTubes);
 	cStore.Kill();
 }
 
@@ -466,7 +749,9 @@ void TestCityLines(void)
 	cMaker.Init();
 	cMaker.Make(1);
 	TestLinesBuilt(&cMaker);
+	TestSlipRoadsBuilt(&cMaker);
 	TestSlipRoadsCut(&cMaker);
+	TestMergeEnds(&cMaker);
 	TestMotorwayTraffic(&cMaker);
 	TestTrains(&cMaker);
 	cMaker.Kill();

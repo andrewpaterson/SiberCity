@@ -54,18 +54,21 @@ protected:
 	void	BuildQuays(void);
 	void	BuildRailway(int32 iAcross, SInt32Vec2 sCell);
 	void	BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell);
+	void	BuildMergeLine(SInt32Vec2 sBeside, bool bMirror);
+	void	BuildMerge(int32 iOut, int32 iAlong, SInt32Vec2 sCell, bool bMirror);
 	void	BuildPier(SInt32Vec2 sCell, int32 iLevels);
 	void	BuildSlip(size uiLot);
+	void	BuildSlipCell(SLayoutLot* psLot, SInt32Vec2 sCell);
 	void	BuildStation(SLayoutStation* psStation);
 	void	BuildPlatform(int32 iAcross, int32 iAlong, SInt32Vec2 sCell);
 	void	BuildStairs(int32 iAcross, int32 iStep, bool bBack, SInt32Vec2 sCell);
 
 	SInt32Vec2	GetCell(int32 iAcross, int32 iAlong);
 	int32	GetLineLevel(SInt32Vec2 sCell, ELineKind eKind);
-	bool	IsSlipTop(SInt32Vec2 sCell);
 	void	Read(SInt32Vec2 sCell, int32 iLevel);
 	void	Fill(int32 iAcross, int32 iAlong, int32 iBottom, int32 iAcrossTo, int32 iAlongTo, int32 iHigh, uint16 uiKind);
 	void	Mirror(int32 iAcross, int32 iAlong, int32 iBottom, int32 iAcrossTo, int32 iAlongTo, int32 iHigh, uint16 uiKind, bool bMirror);
+	void	FillLevel(int32 iLevel, int32 iAcross, int32 iAlong, int32 iBottom, int32 iAcrossTo, int32 iAlongTo, int32 iHigh, uint16 uiKind, bool bMirror);
 	void	Put(SInt32Vec2 sCell, int32 iLevel);
 };
 
@@ -73,6 +76,7 @@ protected:
 bool	IsCanalWater(CCityLayout* pcLayout, int32 x, int32 y);
 bool	IsDockWater(CCityLayout* pcLayout, int32 x, int32 y);	//Of the canal's basin.
 bool	IsMotorwayPier(CCityLayout* pcLayout, int32 x, int32 y);
+bool	IsMotorwayOpen(CCityLayout* pcLayout, SInt32Vec2 sBeside, bool bAlongX);
 bool	IsStationStairs(CCityLayout* pcLayout, int32 x, int32 y);
 
 

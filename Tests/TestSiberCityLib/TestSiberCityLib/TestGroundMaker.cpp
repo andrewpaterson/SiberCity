@@ -98,7 +98,6 @@ void TestGroundOfCity(uint32 uiSeed)
 	int32				iHighest;
 	int32				iOtherSlopes;
 	int32				iNotPlain;
-	int32				iOnSlips;
 	int32				iHoles;
 	int32				iFoundations;
 	int32				iDrop;
@@ -123,7 +122,6 @@ void TestGroundOfCity(uint32 uiSeed)
 	iLowest = 255;
 	iHighest = 0;
 	iNotPlain = 0;
-	iOnSlips = 0;
 	iHoles = 0;
 	iFoundations = 0;
 	for (y = 0; y < sGround.cLayout.GetDepth(); y++)
@@ -135,11 +133,7 @@ void TestGroundOfCity(uint32 uiSeed)
 			iHighest = Greater(iHighest, sGround.cGrid.GetGroundHeight(x, y));
 			iFoundations += (sGround.cGrid.GetGroundLevel(x, y) > 0) ? 1 : 0;
 			aiSlopes[sGround.cGrid.GetSlope(x, y)]++;
-			if ((psCell->uiLot != CITY_NONE) && (sGround.cLayout.GetLots()->Get(psCell->uiLot)->eUse == LU_Slip))
-			{
-				iOnSlips += (sGround.cGrid.GetSlope(x, y) != SLOPE_FLAT) ? 1 : 0;
-			}
-			else if (sGround.cGrid.GetSlope(x, y) != SLOPE_FLAT)
+			if (sGround.cGrid.GetSlope(x, y) != SLOPE_FLAT)
 			{
 				sGround.cStreets.GetFeatures(x, y, &sFeatures);
 				iNotPlain += ((psCell->uiLot != CITY_NONE) || (sFeatures.uiThing != ST_None) || (sFeatures.uiLine == SL_Crossing)) ? 1 : 0;
@@ -156,7 +150,6 @@ void TestGroundOfCity(uint32 uiSeed)
 	AssertBool(true, iHighest <= GROUND_LOWEST + CITY_RELIEF);
 	AssertBool(true, iHighest - iLowest >= CITY_RELIEF / 2);
 	AssertInt(0, iNotPlain);
-	AssertInt(8 * SLIP_WIDTH * gasLineKinds[LK_Motorway].iHeight, iOnSlips);
 	AssertInt(0, iHoles);
 	AssertBool(true, iFoundations > 0);
 
@@ -169,7 +162,7 @@ void TestGroundOfCity(uint32 uiSeed)
 	AssertInt(0, iOtherSlopes);
 	AssertBool(true, (aiSlopes[3] > 0) && (aiSlopes[6] > 0) && (aiSlopes[12] > 0) && (aiSlopes[9] > 0));
 
-	//The motorway's slip roads are the only lots that slope, and every other's door is within a step of the pavement before it.
+	//No lot slopes, and every one's door is within a step of the pavement before it.
 	for (ui = 0; ui < sGround.cLayout.GetLots()->NumElements(); ui++)
 	{
 		SLayoutLot*	psLot = sGround.cLayout.GetLots()->Get(ui);

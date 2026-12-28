@@ -22,10 +22,16 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "LinePlanner.h"
 #include "GroundMaker.h"
 #include "StreetBuilder.h"
+#include "FootPaths.h"
 
 
 #define PIER_EVERY			10		//Game cells along the motorway.
 #define PIER_LENGTH			6		//Fine cells.
+#define SLIP_SLAB			5		//As thick as the motorway's, in fine cells,
+#define SLIP_EDGE			6		//with its edge a little lower,
+#define SLIP_BEAM			8		//and the bottom of the beam that a pier holds it up by.
+#define SLIP_CLEAR			(PROP_FOOT + PERSON_HEIGHT)		//Under which nobody fits.
+#define MOTORWAY_LINE		2		//Fine cells from its edge that its yellow line is, and a slip road's.
 #define MOTORWAY_DASHES		3		//A line between lanes is one game cell in each of these.
 #define MOTORWAY_LIGHTS		6		//Game cells from one light on its barrier to the next.
 #define CANOPY_CELLS		16		//How much of a platform has a roof, in its middle.
@@ -161,7 +167,48 @@ bool IsMotorwayPier(CCityLayout* pcLayout, int32 x, int32 y)
 	iAcross = GetAcross(&psLine->cRect, psLine->bAlongX, x, y) - gasLineKinds[LK_Motorway].iMargin;
 	iAlong = GetAlong(&psLine->cRect, psLine->bAlongX, x, y);
 	iWidth = GetDeckWidth(LK_Motorway);
-	return (iAlong % PIER_EVERY == PIER_EVERY / 2) && ((iAcross == 1) || (iAcross == iWidth - 2));
+	if (iAlong % PIER_EVERY != PIER_EVERY / 2)
+	{
+		return false;
+	}
+	if ((iAcross < 0) || (iAcross >= iWidth))
+	{
+		return GetMergeWidth(pcLayout, SInt32Vec2(x, y), psLine->bAlongX, PATTERN_SIZE / 2) == SLIP_WIDTH * PATTERN_SIZE;
+	}
+	return (iAcross == 1) || (iAcross == iWidth - 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The fine cell from the motorway's edge that the yellow line of the lane
+// beside it is in, less than 0 if that's in the lane.  It's nearer than its
+// barrier's by up to one where that comes in, as that takes the farther fine
+// cell of the two that it's between and this the nearer.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetMergeLine(CCityLayout* pcLayout, SInt32Vec2 sCell, bool bAlongX, int32 iFine)
+{
+	int32	iPast;
+
+	iPast = GetMergePast(pcLayout, sCell, bAlongX, iFine);
+	if (iPast == SLIP_PAST)
+	{
+		return -SLIP_WIDTH * PATTERN_SIZE - 1;
+	}
+	return MOTORWAY_LINE - SLIP_WIDTH * PATTERN_SIZE + (iPast * SLIP_WIDTH + SLIP_TAPER - 1) / SLIP_TAPER;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the motorway has no barrier by a game cell that's beside it, as
+// it's driven onto from there or off it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsMotorwayOpen(CCityLayout* pcLayout, SInt32Vec2 sBeside, bool bAlongX)
+{
+	return IsSlipTop(pcLayout, sBeside) || (GetMergeWidth(pcLayout, sBeside, bAlongX, PATTERN_SIZE / 2) > 0);
 }
 
 
@@ -400,6 +447,10 @@ void CLineBuilder::BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 	iWidth = GetDeckWidth(LK_Motorway);
 	if ((iAcross < 0) || (iAcross >= iWidth))
 	{
+		if ((iAcross >= -SLIP_WIDTH) && (iAcross < iWidth + SLIP_WIDTH))
+		{
+			BuildMerge((iAcross < 0) ? -1 - iAcross : iAcross - iWidth, iAlong, sCell, iAcross >= iWidth);
+		}
 		return;
 	}
 	iLevel = GetLineLevel(sCell, LK_Motorway);
@@ -436,12 +487,12 @@ void CLineBuilder::BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 	{
 	case 0:
 		sBeside = GetCell(gasLineKinds[LK_Motorway].iMargin + (bMirror ? iWidth : -1), iAlong);
-		if (IsSlipTop(sBeside))
+		if (IsMotorwayOpen(mpcLayout, sBeside, mbTurned))
 		{
-			Mirror(0, 0, ROAD_SURFACE_Z, 1, PATTERN_SIZE / 2, ROAD_SURFACE_Z + 1, FK_PaintedRoadLine, bMirror);
+			BuildMergeLine(sBeside, bMirror);
 			break;
 		}
-		Mirror(2, 0, ROAD_SURFACE_Z, 3, PATTERN_SIZE, ROAD_SURFACE_Z + 1, FK_YellowRoadLine, bMirror);
+		Mirror(MOTORWAY_LINE, 0, ROAD_SURFACE_Z, MOTORWAY_LINE + 1, PATTERN_SIZE, ROAD_SURFACE_Z + 1, FK_YellowRoadLine, bMirror);
 		Mirror(0, 0, 0, 1, PATTERN_SIZE, 4, FK_ConcreteBarrier, bMirror);
 		if (iAlong % MOTORWAY_LIGHTS == 0)
 		{
@@ -466,6 +517,114 @@ void CLineBuilder::BuildMotorway(int32 iAcross, int32 iAlong, SInt32Vec2 sCell)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's painted at the motorway's edge where a lane's beside it: dashes, or
+// that lane's own line where it comes in to where the motorway's goes on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineBuilder::BuildMergeLine(SInt32Vec2 sBeside, bool bMirror)
+{
+	int32	iLine;
+	int32	i;
+	bool	bAny;
+
+	bAny = false;
+	for (i = 0; i < PATTERN_SIZE; i++)
+	{
+		iLine = GetMergeLine(mpcLayout, sBeside, mbTurned, i);
+		if (iLine >= 0)
+		{
+			Mirror(iLine, i, ROAD_SURFACE_Z, iLine + 1, i + 1, ROAD_SURFACE_Z + 1, FK_YellowRoadLine, bMirror);
+			bAny = true;
+		}
+	}
+	if (!bAny)
+	{
+		Mirror(0, 0, ROAD_SURFACE_Z, 1, PATTERN_SIZE / 2, ROAD_SURFACE_Z + 1, FK_PaintedRoadLine, bMirror);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lane that a slip road ends in, and its barrier, which comes in to the
+// motorway's at the end.  iOut is how many game cells out from that it is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineBuilder::BuildMerge(int32 iOut, int32 iAlong, SInt32Vec2 sCell, bool bMirror)
+{
+	SFinePattern	sRoad;
+	int32			aiEdges[PATTERN_SIZE];		//Where it ends at each fine cell along it, which may not be in this game cell.
+	int32			iLine;
+	int32			iLevel;
+	int32			iFrom;
+	int32			i;
+	bool			bAny;
+
+	bAny = false;
+	for (i = 0; i < PATTERN_SIZE; i++)
+	{
+		aiEdges[i] = (iOut + 1) * PATTERN_SIZE - GetMergeWidth(mpcLayout, sCell, mbTurned, i);
+		bAny = bAny || (aiEdges[i] < PATTERN_SIZE);
+	}
+	if (!bAny)
+	{
+		return;
+	}
+
+	iLevel = GetLineLevel(sCell, LK_Motorway);
+	ClearPattern(&msPattern);
+	for (i = 0; i < PATTERN_SIZE; i++)
+	{
+		iFrom = Greater(aiEdges[i], 0);
+		Mirror(iFrom, i, ROAD_SURFACE_Z, PATTERN_SIZE, i + 1, ROAD_SURFACE_Z + 1, FK_Asphalt, bMirror);
+		if ((aiEdges[i] >= 0) && (aiEdges[i] < PATTERN_SIZE))
+		{
+			Mirror(iFrom, i, 0, iFrom + 1, i + 1, 4, FK_ConcreteBarrier, bMirror);
+		}
+		iLine = (iOut + 1) * PATTERN_SIZE + GetMergeLine(mpcLayout, sCell, mbTurned, i);
+		if ((iLine >= 0) && (iLine < PATTERN_SIZE))
+		{
+			Mirror(iLine, i, ROAD_SURFACE_Z, iLine + 1, i + 1, ROAD_SURFACE_Z + 1, FK_YellowRoadLine, bMirror);
+		}
+	}
+	if ((iAlong % MOTORWAY_LIGHTS == 0) && (aiEdges[0] == 0) && (aiEdges[PATTERN_SIZE - 1] == 0))
+	{
+		Mirror(0, 3, 3, 1, 5, 5, FK_StreetLamp, bMirror);
+	}
+	sRoad = msPattern;
+
+	if (IsMotorwayPier(mpcLayout, sCell.x, sCell.y))
+	{
+		for (i = mpcGrid->GetGroundLevel(sCell.x, sCell.y); i < iLevel - 1; i++)
+		{
+			Read(sCell, i);
+			Mirror((iOut == 0) ? 0 : PATTERN_SIZE - PIER_LENGTH / 2, (PATTERN_SIZE - PIER_LENGTH) / 2, 0, (iOut == 0) ? PIER_LENGTH / 2 : PATTERN_SIZE, (PATTERN_SIZE + PIER_LENGTH) / 2, PATTERN_SIZE, FK_ConcreteColumn, bMirror);
+			Put(sCell, i);
+		}
+	}
+	ClearPattern(&msPattern);
+	for (i = 0; i < PATTERN_SIZE; i++)
+	{
+		iFrom = Greater(aiEdges[i], 0);
+		Mirror(iFrom, i, 3, PATTERN_SIZE, i + 1, PATTERN_SIZE, FK_Concrete, bMirror);
+		if ((aiEdges[i] >= 0) && (aiEdges[i] < PATTERN_SIZE))
+		{
+			Mirror(iFrom, i, 2, iFrom + 1, i + 1, PATTERN_SIZE, FK_ConcreteColumn, bMirror);
+			Mirror(iFrom, i, 4, iFrom + 1, i + 1, 5, FK_Conduit, bMirror);
+		}
+	}
+	if (IsMotorwayPier(mpcLayout, sCell.x, sCell.y))
+	{
+		Fill(0, (PATTERN_SIZE - PIER_LENGTH) / 2, 0, PATTERN_SIZE, (PATTERN_SIZE + PIER_LENGTH) / 2, 3, FK_ConcreteColumn);
+	}
+	Put(sCell, iLevel - 1);
+	msPattern = sRoad;
+	Put(sCell, iLevel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // From the ground up to under the level of beams.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -484,55 +643,128 @@ void CLineBuilder::BuildPier(SInt32Vec2 sCell, int32 iLevels)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's a slip road's where that's level with the motorway.
+// The same, but iBottom and iHigh are from the ground, and it's only as
+// much of it as is in a level.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CLineBuilder::IsSlipTop(SInt32Vec2 sCell)
+void CLineBuilder::FillLevel(int32 iLevel, int32 iAcross, int32 iAlong, int32 iBottom, int32 iAcrossTo, int32 iAlongTo, int32 iHigh, uint16 uiKind, bool bMirror)
 {
-	SLayoutLot*	psLot;
-
-	psLot = mpcLayout->GetLotAt(sCell.x, sCell.y);
-	return (psLot != NULL) && (psLot->eUse == LU_Slip) && (mpcGrid->GetGroundHeight(sCell.x, sCell.y) == GetLineHeight(LK_Motorway));
+	Mirror(iAcross, iAlong, Greater(iBottom - iLevel * PATTERN_SIZE, 0), iAcrossTo, iAlongTo, Lesser(iHigh - iLevel * PATTERN_SIZE, PATTERN_SIZE), uiKind, bMirror);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its road and the barriers at its sides, which end where it joins the
-// motorway.
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CLineBuilder::BuildSlip(size uiLot)
 {
 	SLayoutLot*	psLot;
 	SInt32Vec2	sCell;
-	SInt32Vec2	sBeside;
-	ECitySide	eSide;
-	int32		iLevel;
-	int32		iAcross;
-	int32		x;
-	int32		y;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
-	mpcGrid->AddRaisedRoad(&psLot->cRect, GROUND_LOWEST);
 	mbTurned = IsAlongX(psLot->eFront);
-	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	for (sCell.y = psLot->cRect.GetTop(); sCell.y < psLot->cRect.GetBottom(); sCell.y++)
 	{
-		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+		for (sCell.x = psLot->cRect.GetLeft(); sCell.x < psLot->cRect.GetRight(); sCell.x++)
 		{
-			sCell.Init(x, y);
-			iAcross = mbTurned ? y - psLot->cRect.GetTop() : x - psLot->cRect.GetLeft();
-			eSide = mbTurned ? ((iAcross == 0) ? CS_North : CS_South) : ((iAcross == 0) ? CS_West : CS_East);
-			sBeside = GetBeside(x, y, eSide);
-			ClearPattern(&msPattern);
-			Fill(0, 0, ROAD_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, ROAD_SURFACE_Z + 1, FK_Asphalt);
-			if (!IsSlipTop(sCell) || (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot))
-			{
-				Mirror(0, 0, 0, 1, PATTERN_SIZE, 4, FK_ConcreteBarrier, iAcross != 0);
-				Mirror(1, 0, ROAD_SURFACE_Z, 2, PATTERN_SIZE, ROAD_SURFACE_Z + 1, FK_YellowRoadLine, iAcross != 0);
-			}
-			iLevel = mpcGrid->GetGroundLevel(x, y);
-			Put(sCell, iLevel);
+			BuildSlipCell(psLot, sCell);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The slopes that go up away from a side.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetSlopeFrom(ECitySide eSide)
+{
+	switch (eSide)
+	{
+	case CS_North:	return SLOPE_SOUTH_EAST | SLOPE_SOUTH_WEST;
+	case CS_East:	return SLOPE_NORTH_WEST | SLOPE_SOUTH_WEST;
+	case CS_South:	return SLOPE_NORTH_WEST | SLOPE_NORTH_EAST;
+	default:		return SLOPE_NORTH_EAST | SLOPE_SOUTH_EAST;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's on piers, as the motorway is, down to where nobody would fit under
+// it, and from there on it's solid.  The barriers at its sides end where it
+// joins the motorway.
+//
+//////////////////////////////////////////////////////////////////////////
+void CLineBuilder::BuildSlipCell(SLayoutLot* psLot, SInt32Vec2 sCell)
+{
+	SInt32Vec2	sBeside;
+	ECitySide	eSide;
+	uint8		uiLean;
+	bool		bMirror;
+	bool		bSolid;
+	bool		bPier;
+	bool		bBarrier;
+	int32		iGround;	//Of the levels.
+	int32		iRise;		//Of the road, at its lower end.
+	int32		iClimb;		//In halves of a game cell.
+	int32		iFirst;
+	int32		iLean;		//The first that leans.  What's under the road where it's solid is level, so that it's level wherever it's cut.
+	int32		iLevel;
+
+	iClimb = GetSlipClimb(psLot, 2 * sCell.x + 1, 2 * sCell.y + 1, 2);
+	uiLean = ((iClimb > 0) && (iClimb < 2 * gasLineKinds[LK_Motorway].iHeight)) ? GetSlopeFrom(psLot->eFront) : (uint8)SLOPE_FLAT;
+	iRise = iClimb / 2;
+	bMirror = mbTurned ? (sCell.y != psLot->cRect.GetTop()) : (sCell.x != psLot->cRect.GetLeft());
+	eSide = mbTurned ? (bMirror ? CS_South : CS_North) : (bMirror ? CS_East : CS_West);
+	sBeside = GetBeside(sCell.x, sCell.y, eSide);
+	bBarrier = !IsSlipTop(mpcLayout, sCell) || (mpcLayout->GetGround(sBeside.x, sBeside.y) != CG_Lot);
+	bSolid = iRise - SLIP_EDGE < SLIP_CLEAR;
+	bPier = (iRise - SLIP_BEAM >= SLIP_CLEAR) && (iRise % PIER_EVERY == PIER_EVERY / 2);
+	iGround = mpcGrid->GetGroundLevel(sCell.x, sCell.y);
+	iFirst = bSolid ? 0 : (iRise - (bPier ? SLIP_BEAM : SLIP_EDGE)) / PATTERN_SIZE;
+	iLean = bSolid ? iRise / PATTERN_SIZE : iFirst;
+
+	for (iLevel = 0; bPier && (iLevel < iFirst); iLevel++)
+	{
+		Read(sCell, iGround + iLevel);
+		Mirror(PATTERN_SIZE - PIER_LENGTH / 2, (PATTERN_SIZE - PIER_LENGTH) / 2, 0, PATTERN_SIZE, (PATTERN_SIZE + PIER_LENGTH) / 2, PATTERN_SIZE, FK_ConcreteColumn, bMirror);
+		Put(sCell, iGround + iLevel);
+	}
+	for (iLevel = iFirst; iLevel * PATTERN_SIZE < iRise + (bBarrier ? 4 : 1); iLevel++)
+	{
+		ClearPattern(&msPattern);
+		if (bSolid)
+		{
+			FillLevel(iLevel, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, iRise, FK_Concrete, bMirror);
+		}
+		else
+		{
+			FillLevel(iLevel, 0, 0, iRise - SLIP_SLAB, PATTERN_SIZE, PATTERN_SIZE, iRise, FK_Concrete, bMirror);
+			FillLevel(iLevel, 0, 0, iRise - SLIP_EDGE, 1, PATTERN_SIZE, iRise, FK_ConcreteColumn, bMirror);
+			FillLevel(iLevel, 0, 0, iRise - 4, 1, PATTERN_SIZE, iRise - 3, FK_Conduit, bMirror);
+		}
+		if (bPier)
+		{
+			FillLevel(iLevel, 0, (PATTERN_SIZE - PIER_LENGTH) / 2, iRise - SLIP_BEAM, PATTERN_SIZE, (PATTERN_SIZE + PIER_LENGTH) / 2, iRise - SLIP_SLAB, FK_ConcreteColumn, bMirror);
+			FillLevel(iLevel, PATTERN_SIZE - PIER_LENGTH / 2, (PATTERN_SIZE - PIER_LENGTH) / 2, 0, PATTERN_SIZE, (PATTERN_SIZE + PIER_LENGTH) / 2, iRise - SLIP_BEAM, FK_ConcreteColumn, bMirror);
+		}
+		FillLevel(iLevel, 0, 0, iRise + ROAD_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, iRise + ROAD_SURFACE_Z + 1, FK_Asphalt, bMirror);
+		if (bBarrier)
+		{
+			FillLevel(iLevel, 0, 0, iRise, 1, PATTERN_SIZE, iRise + 4, FK_ConcreteBarrier, bMirror);
+			FillLevel(iLevel, MOTORWAY_LINE, 0, iRise + ROAD_SURFACE_Z, MOTORWAY_LINE + 1, PATTERN_SIZE, iRise + ROAD_SURFACE_Z + 1, FK_YellowRoadLine, bMirror);
+		}
+		if ((uiLean == SLOPE_FLAT) || (iLevel < iLean))
+		{
+			Put(sCell, iGround + iLevel);
+		}
+		else
+		{
+			mpcGrid->SetPattern(sCell.x, sCell.y, iGround + iLevel, mpcGrid->GetPatterns()->AddLeaning(&msPattern, (uint8)(uiLean | (((iLevel == iLean) && (bSolid || bPier)) ? LEAN_DOWN : LEAN_OVER))));
 		}
 	}
 }

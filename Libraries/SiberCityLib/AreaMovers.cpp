@@ -196,7 +196,7 @@ bool CAreaMovers::IsBelowTop(Ptr<CCityArea> pArea, SInt32Vec3 sPlace)
 
 	x = Greater(0, Lesser(sPlace.x / (PATTERN_SIZE * WALK_UNITS), mpcGrid->GetWidth() - 1));
 	y = Greater(0, Lesser(sPlace.y / (PATTERN_SIZE * WALK_UNITS), mpcGrid->GetDepth() - 1));
-	return sPlace.z <= pArea->GetTop(x, y) * WALK_UNITS;
+	return sPlace.z <= (mpcGrid->GetGroundHeight(x, y) + pArea->GetLevels() * PATTERN_SIZE) * WALK_UNITS;
 }
 
 

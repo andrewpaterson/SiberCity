@@ -40,6 +40,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define QUAY_EVERY			7
 #define SIGNAL_EVERY		29
 #define GANTRY_EVERY		42
+#define GANTRY_APART		12		//At least, where one's further along because a slip road joins there.
 #define PHONE_EVERY			30
 #define CROSSING_TUBE_UP	6		//Fine cells under its rails or road that a tube is.
 #define SIGNAL_FOOT			3		//Fine cells over the ballast's bottom: on the girder.
@@ -110,7 +111,6 @@ void CLineFittings::FitAll(void)
 		else if (psLine->eKind == LK_Motorway)
 		{
 			FitMotorway(psLine);
-			LightCrossings(psLine);
 		}
 	}
 	for (ui = 0; ui < mpcLayout->GetStations()->NumElements(); ui++)
@@ -541,7 +541,8 @@ void CLineFittings::FitRailway(SLayoutLine* psLine)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Signs over it, and phones by its barriers.
+// Signs over it, and phones on its barriers, but not where there's none for
+// a slip road.
 //
 //////////////////////////////////////////////////////////////////////////
 void CLineFittings::FitMotorway(SLayoutLine* psLine)
@@ -549,19 +550,45 @@ void CLineFittings::FitMotorway(SLayoutLine* psLine)
 	int32	iLength;
 	int32	iWidth;
 	int32	iAlong;
+	int32	iAt;
 	int32	iSide;
 
 	iLength = GetLength(&psLine->cRect, psLine->bAlongX);
 	iWidth = GetDeckWidth(LK_Motorway);
 	for (iAlong = GANTRY_EVERY / 2; iAlong < iLength; iAlong += GANTRY_EVERY)
 	{
-		PutGantry(psLine, iAlong);
+		for (iAt = iAlong; (iAt < Lesser(iAlong + GANTRY_EVERY - GANTRY_APART, iLength)) && (IsOpenAt(psLine, false, iAt) || IsOpenAt(psLine, true, iAt)); iAt++)
+		{
+		}
+		if (iAt < Lesser(iAlong + GANTRY_EVERY - GANTRY_APART, iLength))
+		{
+			PutGantry(psLine, iAt);
+		}
 	}
 	for (iAlong = PHONE_EVERY / 3; iAlong < iLength; iAlong += PHONE_EVERY)
 	{
 		iSide = (iAlong / PHONE_EVERY) & 1;
-		PutOnLine(psLine, iSide * (iWidth - 1), iAlong, PROP_FOOT, PR_EmergencyPhone, (uint8)(GetSideOver(psLine->bAlongX, iSide != 0)));
+		if (IsOpenAt(psLine, iSide != 0, iAlong))
+		{
+			continue;
+		}
+		PutOnLine(psLine, iSide * (iWidth - 1), iAlong, GANTRY_FOOT, PR_EmergencyPhone, (uint8)(GetSideOver(psLine->bAlongX, iSide != 0)));
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's driven onto or off there, over its west or north side or the
+// far one.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CLineFittings::IsOpenAt(SLayoutLine* psLine, bool bFarSide, int32 iAlong)
+{
+	int32	iAcross;
+
+	iAcross = gasLineKinds[LK_Motorway].iMargin + (bFarSide ? GetDeckWidth(LK_Motorway) : -1);
+	return IsMotorwayOpen(mpcLayout, GetCellAlong(&psLine->cRect, psLine->bAlongX, iAlong, iAcross), psLine->bAlongX);
 }
 
 

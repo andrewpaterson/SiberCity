@@ -835,10 +835,10 @@ bool CPictureStore::FindCell(int32 x, int32 y, int32 iLevel, size* puiPicture, S
 	{
 		return false;
 	}
-	*puiPicture = GetIndex(FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetSlope(x, y)));
+	*puiPicture = GetIndex(FindPicture(sPattern.uiPattern, sPattern.uiTurn, mpcGrid->GetPictureSlope(x, y, sPattern)));
 	*psPlace = GetPlace(SInt32Vec3(x, y, iLevel));
 	psPlace->x -= CELL_HALF_WIDTH;
-	psPlace->y += 2 * CELL_HALF_HEIGHT - GetPictureHeight(mpcGrid->GetSlope(x, y));
+	psPlace->y += 2 * CELL_HALF_HEIGHT - GetPictureHeight(mpcGrid->GetPictureSlope(x, y, sPattern));
 	return true;
 }
 
@@ -1178,7 +1178,8 @@ void CPictureStore::DrawOpened(CColourPicture* pcDest, CDepthPicture* pcDepths, 
 //////////////////////////////////////////////////////////////////////////
 //
 // How near what a picture shows is.  A finished one is taken to be of the
-// same shape as its guide.
+// same shape as its guide, but nothing's there where it's clear, and what
+// it has outside the guide is as near as what's under that in it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPictureStore::DrawDepths(CDepthPicture* pcDest, size uiPicture)
@@ -1201,6 +1202,36 @@ void CPictureStore::DrawDepths(CDepthPicture* pcDest, size uiPicture)
 	psPicture = mpcList->Get(uiPicture);
 	DrawGuide(&cGuide, mpcGrid->GetPatterns()->Get(psPicture->uiPattern), psPicture->uiTurn, psPicture->uiSlope, NULL, pcDest);
 	cGuide.Kill();
+	if (IsFinished(uiPicture))
+	{
+		FitDepths(pcDest, GetColours(uiPicture));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPictureStore::FitDepths(CDepthPicture* pcDest, CColourPicture* pcColours)
+{
+	int32	x;
+	int32	y;
+
+	for (y = pcDest->GetHeight() - 1; y >= 0; y--)
+	{
+		for (x = 0; x < pcDest->GetWidth(); x++)
+		{
+			if (pcColours->Get(x, y) == COLOUR_CLEAR)
+			{
+				pcDest->Set(x, y, 0);
+			}
+			else if (pcDest->Get(x, y) == 0)
+			{
+				pcDest->Set(x, y, pcDest->Get(x, y + 1));
+			}
+		}
+	}
 }
 
 

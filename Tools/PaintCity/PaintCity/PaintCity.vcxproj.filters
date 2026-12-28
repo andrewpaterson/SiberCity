@@ -300,6 +300,9 @@
     <ClCompile Include="TextFiles.cpp">
       <Filter>Source\Sheets</Filter>
     </ClCompile>
+    <ClCompile Include="RampEnds.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="Train.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -538,6 +541,9 @@
     </ClInclude>
     <ClInclude Include="TextFiles.h">
       <Filter>Source\Sheets</Filter>
+    </ClInclude>
+    <ClInclude Include="RampEnds.h">
+      <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="Train.h">
       <Filter>Source\Pictures</Filter>

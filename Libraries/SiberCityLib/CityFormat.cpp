@@ -195,7 +195,8 @@ uint8 GetBlockClass(const SClassBlock* psBlock, uint8 x, uint8 y, uint8 z)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// NULL if the city has no picture of the pattern so.
+// NULL if the city has no picture of the pattern so.  uiSlope is that of its
+// column, which one that leans has nothing to do with.
 //
 //////////////////////////////////////////////////////////////////////////
 const SCityPictureEntry* FindCityPicture(const SCityPattern* psPattern, const SCityPictureEntry* pasPictures, uint8 uiTurn, uint8 uiSlope)
@@ -203,6 +204,7 @@ const SCityPictureEntry* FindCityPicture(const SCityPattern* psPattern, const SC
 	const SCityPictureEntry*	psPicture;
 	uint8						uiPictures;
 
+	uiSlope = (psPattern->uiLean != SLOPE_FLAT) ? psPattern->uiLean : uiSlope;
 	psPicture = &pasPictures[psPattern->uiFirstPicture];
 	for (uiPictures = psPattern->uiPictures; uiPictures != 0; uiPictures--)
 	{

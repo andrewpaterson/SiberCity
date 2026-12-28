@@ -61,10 +61,14 @@ uint64		GetPictureHash(const SFinePattern* psPattern, uint8 uiTurn, uint8 uiSlop
 
 //Every pattern a city uses, each once: a pattern added that is another turned is found to be that one, with its turn.
 //The first added of the four is the one kept.
+//
+//One that leans goes up by a fine cell towards a side, whatever the ground under it does, as a road on its way up on piers
+//has to.  It's never found to be another turned.
 class CPatternTable
 {
 protected:
 	CArrayTemplate<SFinePattern>				masPatterns;
+	CArrayTemplate<uint8>						mauiLeans;		//By pattern: a slope and LEAN_DOWN or LEAN_OVER, or SLOPE_FLAT.
 	CHashMapTemplate<SFinePattern, uint16>		mcIndices;
 
 public:
@@ -72,8 +76,10 @@ public:
 	void					Kill(void);
 
 	STurnedPattern			Add(const SFinePattern* psPattern);
+	STurnedPattern			AddLeaning(const SFinePattern* psPattern, uint8 uiLean);
 	bool					Find(const SFinePattern* psPattern, STurnedPattern* psDest);
 	const SFinePattern*		Get(uint16 uiPattern);
+	uint8					GetLean(uint16 uiPattern);
 	size					NumPatterns(void) const;
 };
 

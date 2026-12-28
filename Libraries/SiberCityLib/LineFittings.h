@@ -56,6 +56,7 @@ protected:
 	void	FitRailway(SLayoutLine* psLine);
 	void	FitMotorway(SLayoutLine* psLine);
 	void	PutGantry(SLayoutLine* psLine, int32 iAlong);
+	bool	IsOpenAt(SLayoutLine* psLine, bool bFarSide, int32 iAlong);
 	void	LightCrossings(SLayoutLine* psLine);
 	bool	PutOnLine(SLayoutLine* psLine, int32 iAcross, int32 iAlong, int32 iUp, uint16 uiProp, uint8 uiTurn);
 };

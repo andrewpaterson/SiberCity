@@ -22,7 +22,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "GroundMaker.h"
 #include "CliffPatterns.h"
 #include "LineBuilder.h"
-#include "LinePlanner.h"
 
 
 #define HILL_SIZE			144			//Game cells between the places the land's height is chosen at.
@@ -735,25 +734,15 @@ void CGroundMaker::SetCell(int32 x, int32 y)
 	int32		i;
 
 	psLot = mpcLayout->GetLotAt(x, y);
-	if ((psLot != NULL) && (psLot->eUse == LU_Slip))
-	{
-		for (i = 0; i < 4; i++)
-		{
-			auiCorners[i] = (uint8)GetSlipHeight(psLot, x + (((i == 1) || (i == 2)) ? 1 : 0), y + ((i >= 2) ? 1 : 0));
-		}
-	}
-	else if (psLot != NULL)
+	if (psLot != NULL)
 	{
 		mpcGrid->SetGround(x, y, GetCellHeight(x, y), SLOPE_FLAT);
 		return;
 	}
-	else
-	{
-		auiCorners[0] = GetCorner(x, y);
-		auiCorners[1] = GetCorner(x + 1, y);
-		auiCorners[2] = GetCorner(x + 1, y + 1);
-		auiCorners[3] = GetCorner(x, y + 1);
-	}
+	auiCorners[0] = GetCorner(x, y);
+	auiCorners[1] = GetCorner(x + 1, y);
+	auiCorners[2] = GetCorner(x + 1, y + 1);
+	auiCorners[3] = GetCorner(x, y + 1);
 	uiBase = (uint8)Lesser(Lesser(auiCorners[0], auiCorners[1]), Lesser(auiCorners[2], auiCorners[3]));
 	uiSlope = 0;
 	for (i = 0; i < 4; i++)
@@ -761,28 +750,6 @@ void CGroundMaker::SetCell(int32 x, int32 y)
 		uiSlope |= (auiCorners[i] > uiBase) ? 1 << i : 0;
 	}
 	mpcGrid->SetGround(x, y, uiBase, uiSlope);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// At a corner of a slip road's cells.  It's level at its foot, which is at
-// its front, and goes up a step in every cell until it's as high as the
-// motorway.
-//
-//////////////////////////////////////////////////////////////////////////
-int32 CGroundMaker::GetSlipHeight(SLayoutLot* psLot, int32 x, int32 y)
-{
-	int32	iAlong;
-
-	switch (psLot->eFront)
-	{
-	case CS_North:	iAlong = y - psLot->cRect.GetTop();		break;
-	case CS_East:	iAlong = psLot->cRect.GetRight() - x;	break;
-	case CS_South:	iAlong = psLot->cRect.GetBottom() - y;	break;
-	default:		iAlong = x - psLot->cRect.GetLeft();	break;
-	}
-	return GROUND_LOWEST + Lesser(Greater(iAlong - SLIP_FOOT, 0), gasLineKinds[LK_Motorway].iHeight);
 }
 
 

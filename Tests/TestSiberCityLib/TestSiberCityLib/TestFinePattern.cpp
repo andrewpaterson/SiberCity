@@ -173,6 +173,39 @@ void TestPictureHash(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One that leans is another pattern than the same that doesn't, or that
+// leans another way, and is the one that's found only by how it leans.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestLeaningPatterns(void)
+{
+	CPatternTable	cTable;
+	SFinePattern	sPattern;
+	STurnedPattern	sLevel;
+	STurnedPattern	sLeans;
+	STurnedPattern	sOther;
+
+	cTable.Init();
+	ClearPattern(&sPattern);
+	FillPattern(&sPattern, 0, 0, 0, 8, 8, 3, FK_Concrete);
+	sLeans = cTable.AddLeaning(&sPattern, SLOPE_NORTH_WEST | SLOPE_NORTH_EAST | LEAN_OVER);
+	sLevel = cTable.Add(&sPattern);
+	sOther = cTable.AddLeaning(&sPattern, SLOPE_NORTH_WEST | SLOPE_NORTH_EAST | LEAN_DOWN);
+	AssertTrue(sLeans.uiPattern != sLevel.uiPattern);
+	AssertTrue(sLeans.uiPattern != sOther.uiPattern);
+	AssertInt(sLeans.uiPattern, cTable.AddLeaning(&sPattern, SLOPE_NORTH_WEST | SLOPE_NORTH_EAST | LEAN_OVER).uiPattern);
+	AssertInt(sLevel.uiPattern, cTable.Add(&sPattern).uiPattern);
+	AssertInt(SLOPE_NORTH_WEST | SLOPE_NORTH_EAST | LEAN_OVER, cTable.GetLean(sLeans.uiPattern));
+	AssertInt(SLOPE_FLAT, cTable.GetLean(sLevel.uiPattern));
+	AssertInt(SLOPE_FLAT, cTable.GetLean(PATTERN_AIR));
+	AssertSize(4, cTable.NumPatterns());
+	cTable.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestFinePattern(void)
@@ -182,6 +215,7 @@ void TestFinePattern(void)
 	TestFineKindTable();
 	TestFinePatternTurn();
 	TestPatternTable();
+	TestLeaningPatterns();
 	TestPictureHash();
 
 	TestStatistics();
