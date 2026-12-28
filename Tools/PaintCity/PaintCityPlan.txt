@@ -72,8 +72,8 @@ What was found
   sum with a correction: sqrt(x * x + y * y) differs from them once in three times.  Its % takes the sign of what it divides by.
 - random.Random("text") is seeded with the text and its SHA-512 as one long number.
 - Python's round() takes a half to the even number.
-- The wet fountain's upper basin is painted as the dry one's, as a Python lambda in a loop has the loop's last value.  It's been
-  kept, so that the pictures are the same.
+- The wet fountain's upper basin was painted as the dry one's, as a Python lambda in a loop has the loop's last value.  PaintCity
+  did the same until everything was converted, and now it has water in it.
 - lines.py's Prism isn't known to iso.py's around(), so "models.py work" crashes on "barge bow" and "barge stern", and from
   clean.  Nobody saw it, as props.pickle was added to a few at a time.  The reference gives Prism a box.
 - "models.py work" takes 12 minutes from clean on this machine, not the README's "about a minute".

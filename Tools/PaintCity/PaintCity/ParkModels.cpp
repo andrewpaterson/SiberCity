@@ -322,12 +322,12 @@ static SPaint PaintDryPool(const SPoint& p, const SPoint& n)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddFountainBasins(CSolids* pcParts, const CPaint& cPool, const CPaint& cBasin)
+static void AddFountainBasins(CSolids* pcParts, const CPaint& cPool)
 {
 	pcParts->Cylinder(2, 8, 8, 7.2, 0, 2.2, PaintRim, FK_Concrete);
 	pcParts->Cylinder(2, 8, 8, 6.4, 2.15, 2.25, cPool);
 	pcParts->Cone(2, 8, 8, 1.3, .9, 2, 6, Rgb(112, 128, 122), FK_ConcreteColumn);
-	pcParts->Cone(2, 8, 8, 1.2, 3.3, 5.6, 6.6, [=](const SPoint& p, const SPoint& n) { return (n.z > .5) ? cBasin.Get(p, n) : Rgb(96, 112, 110); }, FK_Concrete);
+	pcParts->Cone(2, 8, 8, 1.2, 3.3, 5.6, 6.6, [=](const SPoint& p, const SPoint& n) { return (n.z > .5) ? cPool.Get(p, n) : Rgb(96, 112, 110); }, FK_Concrete);
 	pcParts->Cylinder(2, 8, 8, .7, 6.4, 8.6, Rgb(130, 146, 138), FK_ConcreteColumn);
 }
 
@@ -344,7 +344,7 @@ static void MakeWetFountain(CModels* pcModels)
 	int32	i;
 
 	pcModel = pcModels->Add("fountain", 2, 2);
-	AddFountainBasins(pcModel, PaintPool, PaintDryPool);		//The higher one is painted dry.
+	AddFountainBasins(pcModel, PaintPool);
 	pcModel->Ball(SPoint(8, 8, 8.8), .7, Rgb(190, 232, 234))->Keep();
 	for (i = 0; i < 15; i++)
 	{
@@ -372,7 +372,7 @@ static void MakeDryFountain(CModels* pcModels)
 	int32			i;
 
 	pcModel = pcModels->Add("dry fountain", 2, 2);
-	AddFountainBasins(pcModel, PaintDryPool, PaintDryPool);
+	AddFountainBasins(pcModel, PaintDryPool);
 	for (i = 0; i < 5; i++)
 	{
 		pcModel->ThinWire(SPoint(afX[i], afY[i], 2.2), SPoint(afX[i] + .2, afY[i], 3.3), Rgb(92, 112, 74));
