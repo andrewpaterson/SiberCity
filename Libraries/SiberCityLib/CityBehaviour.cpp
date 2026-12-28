@@ -139,6 +139,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcDrives.Init();
 	masLifts.Init();
 	mcCodes.Init();
+	mcOwners.Init();
 }
 
 
@@ -197,6 +198,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(COwnedVehicles, mcVehicles);
 	U_Unknown(CArrayTemplate<SLift>, masLifts);
 	U_Unknown(CDoorCodes, mcCodes);
+	U_Unknown(CCityOwners, mcOwners);
 	M_Pointer(mpStepper);
 	U_Bool(mbRunningUp);
 }
@@ -209,6 +211,7 @@ void CCityBehaviour::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::Free(void)
 {
+	mcOwners.Kill();
 	mcCodes.Kill();
 	masLifts.Kill();
 	mcDrives.Kill();
@@ -258,6 +261,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mauiLonger.Write(pcFile));
 	ReturnOnFalse(mcVehicles.Write(pcFile));
 	ReturnOnFalse(mcCodes.Write(pcFile));
+	ReturnOnFalse(mcOwners.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -279,6 +283,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mauiLonger.Read(pcFile));
 	ReturnOnFalse(mcVehicles.Read(pcFile));
 	ReturnOnFalse(mcCodes.Read(pcFile));
+	ReturnOnFalse(mcOwners.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 
@@ -335,6 +340,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcShown.Make(this);
 	mcThings.Make(msParts.pcCity, msParts.pcHomes);
 	mcCodes.FindOuter(&msParts.pcCity->mcRooms, msParts.pcWays);
+	mcOwners.SetCity(msParts.pcCity, msParts.pcHomes);
 	mcVehicles.SetGrid(&msParts.pcCity->mcGrid, ((msParts.pcTraffic != NULL) && (msParts.pcTraffic->NumTrips() > 0)) ? msParts.pcTraffic->GetDriveWays() : NULL);
 	mcVehicles.FindDealers(msParts.pcHomes);
 	mcDrives.Make(this, &mcVehicles, msParts.pcTraffic);

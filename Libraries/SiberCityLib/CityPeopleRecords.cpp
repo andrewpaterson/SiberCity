@@ -46,6 +46,8 @@ void CCityPeopleRecords::Init(void)
 	mauiCodes.Init();
 	mauiPockets.Init();
 	masTold.Init();
+	masOwners.Init();
+	masCorporations.Init();
 	masHolders.Init();
 	masItems.Init();
 	mauiFirstItems.Init();
@@ -62,6 +64,8 @@ void CCityPeopleRecords::Kill(void)
 	mauiFirstItems.Kill();
 	masItems.Kill();
 	masHolders.Kill();
+	masCorporations.Kill();
+	masOwners.Kill();
 	masTold.Kill();
 	mauiPockets.Kill();
 	mauiCodes.Kill();
@@ -118,6 +122,7 @@ void CCityPeopleRecords::Make(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 		MakePosts();
 		MakeVehicles();
 		MakeCodes();
+		MakeOwners();
 		MakeHolders(&auiHolderRegions);
 		MakeItems(&auiHolderRegions);
 		auiHolderRegions.Kill();
@@ -284,6 +289,23 @@ void CCityPeopleRecords::MakeCodes(void)
 	for (ui = 0; ui < pcCodes->NumTold(); ui++)
 	{
 		masTold.Add(pcCodes->GetTold(ui));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPeopleRecords::MakeOwners(void)
+{
+	size	ui;
+
+	mpcPeople->GetOwners()->AddAll(&masOwners);
+	for (ui = 0; ui < mpcPeople->GetOwners()->NumCorporations(); ui++)
+	{
+		masCorporations.Add(mpcPeople->GetOwners()->GetCorporation(ui));
 	}
 }
 

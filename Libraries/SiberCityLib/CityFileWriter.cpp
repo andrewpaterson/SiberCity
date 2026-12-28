@@ -560,6 +560,8 @@ static void AddPeople(SCityFileParts* psParts, CCityPeopleRecords* pcPeople)
 	AddSection(psParts, CITY_SECTION_VEHICLES, &pcPeople->masVehicles, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_CODES, &pcPeople->mauiCodes, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_TOLD, &pcPeople->masTold, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_OWNERS, &pcPeople->masOwners, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_CORPORATIONS, &pcPeople->masCorporations, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_POCKETS, &pcPeople->mauiPockets, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_HOLDERS, &pcPeople->masHolders, CITY_SECTOR_BYTES);
 }
@@ -633,7 +635,7 @@ bool WriteCity(CCityMaker* pcMaker, CPictureStore* pcStore, CCityBehaviour* pcPe
 	SCityFileParts		sParts;
 	CCityPeopleRecords	cPeople;
 	CFileBasic			cFile;
-	uint8				auiFirst[CITY_SECTOR_BYTES];
+	uint8				auiFirst[CITY_HEADER_SECTORS * CITY_SECTOR_BYTES];
 	bool				bResult;
 
 	sParts.asSections.Init();

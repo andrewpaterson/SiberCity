@@ -142,6 +142,45 @@ struct SToldCode
 DATA_OF_FIXED_WIDTH(SToldCode, 4);
 
 
+//Whose a thing or a place can be.
+enum EOwner
+{
+	OW_Lot,			//It goes with the building that it's in.
+	OW_City,
+	OW_Person,
+	OW_Household,
+	OW_Corporation,
+	OW_Resident,	//Whoever lives there.
+	OW_Home,		//A lot's: whoever lives in that home, which is all of it.
+	OW_Nobody,
+
+	OW_Max,
+};
+
+
+struct SOwner
+{
+	uint8	uiKind;		//EOwner.
+	uint8	uiPad;
+	uint16	uiWhich;	//By behaviour's numbers, or an SCityHome.
+};
+
+DATA_OF_FIXED_WIDTH(SOwner, 4);
+
+
+//Some of a city's places of work and buildings, with one person who has them all.
+struct SCorporation
+{
+	uint16	uiOwner;		//Of it.
+	uint16	uiNamedAfter;	//Whose family name it has, by the number that they're named by, or BEHAVIOUR_NONE.
+	uint8	uiFirstWord;	//Of its name.
+	uint8	uiSecondWord;
+	uint8	auiPad[2];
+};
+
+DATA_OF_FIXED_WIDTH(SCorporation, 8);
+
+
 struct SCityPost
 {
 	SPost			sPost;

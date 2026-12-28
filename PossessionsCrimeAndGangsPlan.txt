@@ -1,6 +1,6 @@
-Status: in progress 2026-12-28 - parts 1 to 4 are built; parts 5 to 13 are planned and all questions answered
-Next: part 5, everything belongs to somebody, once the user says so
-Waiting on the user: their word for parts 5 to 13, and a look at the slum's samples
+Status: in progress 2026-12-28 - parts 1 to 4 are built; parts 5 to 9 are being built, on the user's word of 2026-12-28
+Next: the rest of part 5, then parts 6 to 9
+Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================
@@ -102,6 +102,8 @@ Built together, so that the city's land only changes once. The money is checked 
 little or nothing.
 - The slum: by the factories, the railway, the canal or under the motorway, of patched steel, containers and pipes,
   not wood. Homes are two to five storeys, stacked and leaning, with ladders and walkways.
+  You chose the mixed look on 2026-12-28: steel plates, containers and old space age capsules in the same stack. Walls
+  can't lean, so the crookedness is in roofs, balconies and boxes, and nobody climbs the ladders at first.
 - Its size: one person in ten lives there. That's one slum in a small city and two in a big one.
 - Its streets: one or two go through, and the rest is crooked alleys, so police cars and ambulances stop at the edge.
 - Its life: shared taps and toilets, patchy power, food stalls, a cheap bar, a shrine, a pawnshop and a medic who

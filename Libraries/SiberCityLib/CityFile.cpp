@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/DiskFile.h"
 #include "CityFileChecker.h"
+#include "CityFileSections.h"
 #include "Guide.h"
 #include "CityFile.h"
 
@@ -78,7 +79,7 @@ bool CCityFile::Load(CFileBasic* pcFile)
 	if (bResult)
 	{
 		iBytes = pcFile->Size();
-		bResult = (iBytes >= CITY_SECTOR_BYTES) && (iBytes < 0x7fffffff);
+		bResult = (iBytes >= (int64)GetItemsStart()) && (iBytes < 0x7fffffff);
 		if (bResult)
 		{
 			mauiBytes.AddNum((size)iBytes);

@@ -90,6 +90,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityLayers) \
 	SUITE(TestCityRoutes) \
 	SUITE(TestCityPassing) \
+	SUITE(TestCityOwners) \
 	SUITE(TestCityRoadside) \
 	SUITE(TestCityMeals) \
 	SUITE(TestCityOutdoors) \

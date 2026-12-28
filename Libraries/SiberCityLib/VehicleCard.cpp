@@ -57,7 +57,6 @@ void CVehicleCard::Kill(void)
 void CVehicleCard::Make(CCityBehaviour* pcPeople, uint16 uiWhich)
 {
 	SOwnedVehicle*	psVehicle;
-	SHousehold*		psHousehold;
 	uint16			uiDriver;
 
 	Kill();
@@ -81,11 +80,13 @@ void CVehicleCard::Make(CCityBehaviour* pcPeople, uint16 uiWhich)
 	switch (psVehicle->uiOwnerKind)
 	{
 	case VO_Household:
-		psHousehold = pcPeople->GetHouseholds()->Get(psVehicle->uiOwner);
-		cOwner.AddPhrase((psHousehold->uiPeople > 1) ? "Belongs to ~ and those they live with" : "Belongs to ~", pcPeople, psHousehold->uiFirst);
+		cOwner.Add("Belongs to ");
+		cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfVehicle(uiVehicle));
 		break;
 	case VO_Work:
-		cOwner.Add("Belongs to one of the ");
+		cOwner.Add("Belongs to ");
+		cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfVehicle(uiVehicle));
+		cOwner.Add(", for one of the ");
 		cOwner.Add(gaszHomeNames[pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind]);
 		cOwner.Add(" near by");
 		break;

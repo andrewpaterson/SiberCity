@@ -413,6 +413,8 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 #define CITY_SECTION_TOLD			36	//SToldCode.
 #define CITY_SECTION_POCKETS		37	//uint16, by person: the cash that they've on them.
 #define CITY_SECTION_PARKING		38	//SParkingPlace.
+#define CITY_SECTION_OWNERS			39	//SOwner, by SCityHome, then by lot, and then the stalls'.
+#define CITY_SECTION_CORPORATIONS	40	//SCorporation.
 
 
 struct SCitySection

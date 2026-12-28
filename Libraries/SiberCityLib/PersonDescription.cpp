@@ -27,6 +27,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The family name of whoever has that number to be named by.
+//
+//////////////////////////////////////////////////////////////////////////
+const char* GetPersonFamily(CCityBehaviour* pcPeople, uint16 uiNamed) { return GetFamilyName(HashMix32(pcPeople->GetSeed() * 137 + uiNamed)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A family has one name, and flatmates each have their own.  They keep it wherever they live.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -37,7 +45,7 @@ void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 
 	uiStart = pszDest->Length();
 	uiSeed = pcPeople->GetSeed();
-	pszDest->Append(GetGivenName(HashMix32(uiSeed * 131 + uiWho)))->Append(" ")->Append(GetFamilyName(HashMix32(uiSeed * 137 + pcPeople->GetNamed(uiWho))));
+	pszDest->Append(GetGivenName(HashMix32(uiSeed * 131 + uiWho)))->Append(" ")->Append(GetPersonFamily(pcPeople, pcPeople->GetNamed(uiWho)));
 	AddReportLink(pasLinks, pszDest, uiStart, RL_Person, uiWho);
 }
 

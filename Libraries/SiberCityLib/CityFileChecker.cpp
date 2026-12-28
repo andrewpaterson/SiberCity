@@ -677,7 +677,7 @@ bool CCityFileChecker::ArePeopleGood(void)
 			return false;
 		}
 	}
-	return AreVehiclesGood() && AreCodesGood() && IsCashGood();
+	return AreVehiclesGood() && AreCodesGood() && AreOwnersGood() && IsCashGood();
 }
 
 
@@ -743,6 +743,48 @@ bool CCityFileChecker::AreCodesGood(void)
 	for (ui = 0; ui < uiItems; ui++)
 	{
 		if (!IsNumberOf(psTold[ui].uiWho, CITY_SECTION_PEOPLE) || !IsNumberOf(psTold[ui].uiUnit, CITY_SECTION_HOMES))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every home, lot and stall has an owner there is, and so has every corporation.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFileChecker::AreOwnersGood(void)
+{
+	const SOwner*		psOwner;
+	const SCorporation*	psCorporation;
+	uint32				uiItems;
+	uint32				uiPlaces;
+	uint32				ui;
+
+	psOwner = mpcFile->GetItems<SOwner>(CITY_SECTION_OWNERS, &uiItems);
+	uiPlaces = mpcFile->FindSection(CITY_SECTION_HOMES)->uiItems + mpcFile->FindSection(CITY_SECTION_LOTS)->uiItems;
+	if ((uiItems < uiPlaces) && ((uiItems != 0) || (mpcFile->FindSection(CITY_SECTION_PEOPLE)->uiItems != 0)))
+	{
+		return false;
+	}
+	for (ui = 0; ui < uiItems; ui++)
+	{
+		if ((psOwner[ui].uiKind >= OW_Max) ||
+			((psOwner[ui].uiKind == OW_Person) && !IsNumberOf(psOwner[ui].uiWhich, CITY_SECTION_PEOPLE)) ||
+			((psOwner[ui].uiKind == OW_Household) && !IsNumberOf(psOwner[ui].uiWhich, CITY_SECTION_HOUSEHOLDS)) ||
+			((psOwner[ui].uiKind == OW_Home) && !IsNumberOf(psOwner[ui].uiWhich, CITY_SECTION_HOMES)) ||
+			((psOwner[ui].uiKind == OW_Corporation) && !IsNumberOf(psOwner[ui].uiWhich, CITY_SECTION_CORPORATIONS)))
+		{
+			return false;
+		}
+	}
+	psCorporation = mpcFile->GetItems<SCorporation>(CITY_SECTION_CORPORATIONS, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
+	{
+		if (!IsNumberOf(psCorporation[ui].uiOwner, CITY_SECTION_PEOPLE))
 		{
 			return false;
 		}

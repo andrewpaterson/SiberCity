@@ -422,6 +422,7 @@ void CCityFounding::AddVehicles(void)
 	}
 	mpcPeople->mcVehicles.MakeHouseholds(msParts.pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->muiSeed);
 	asCommutes.Kill();
+	mpcPeople->mcOwners.Make(mpcPeople, mpcPeople->muiSeed);
 }
 
 

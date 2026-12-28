@@ -312,6 +312,12 @@
     <ClCompile Include="DoorCodes.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
+    <ClCompile Include="CityOwning.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="CityOwners.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
     <ClCompile Include="ColourPicture.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -723,6 +729,9 @@
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="DoorCodes.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="CityOwners.h">
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="ColourPicture.h">

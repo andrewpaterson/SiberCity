@@ -52,6 +52,7 @@ protected:
 	bool	ArePeopleGood(void);
 	bool	AreVehiclesGood(void);
 	bool	AreCodesGood(void);
+	bool	AreOwnersGood(void);
 	bool	IsCashGood(void);
 	bool	AreItemsGood(void);
 };

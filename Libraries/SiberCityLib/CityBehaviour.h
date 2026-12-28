@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
 #include "CityWalkers.h"
+#include "CityOwners.h"
 #include "DoorCodes.h"
 #include "HomeThings.h"
 #include "CityDrives.h"
@@ -273,6 +274,7 @@ protected:
 	CCityDrives						mcDrives;
 	CArrayTemplate<SLift>	masLifts;		//Those who are waiting for one, or on their way to where they get in.
 	CDoorCodes						mcCodes;
+	CCityOwners						mcOwners;
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
 	uint32						muiMinuteAt;	//The tick that this minute began at.
@@ -415,6 +417,13 @@ public:
 	CHomeThings*		GetHomeThings(void);
 	uint32				GetShelf(uint16 uiShop);
 	uint8				GetSoldAt(uint16 uiShop);
+	CCityOwners*		GetOwners(void);
+	SOwner				GetOwnerOfArea(uint16 uiArea);
+	SOwner				GetOwnerOfLot(uint16 uiLot);
+	SOwner				GetOwnerOfRoom(uint16 uiRoom);
+	SOwner				GetOwnerAt(SPlace sPlace);
+	SOwner				GetOwnerOfVehicle(uint16 uiVehicle);
+	SOwner				GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp);
 
 	uint32				GetTicks(void);
 	uint32				GetTicksInMinute(void);
@@ -442,6 +451,9 @@ public:
 
 protected:
 	bool				StartTurn(uint16 uiWho) override;
+	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
+	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
+	SOwner				FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;
 	void				FindWants(uint16 uiFrom, uint16 uiEnd) override;

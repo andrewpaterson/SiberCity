@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFileSections.h"
 
 
-static_assert(sizeof(SCityHeader) + CITY_SECTIONS_MOST * sizeof(SCitySection) <= CITY_SECTOR_BYTES, "The header and as many sections as there can be are in the file's first sector.");
+static_assert(sizeof(SCityHeader) + CITY_SECTIONS_MOST * sizeof(SCitySection) <= CITY_HEADER_SECTORS * CITY_SECTOR_BYTES, "The header and as many sections as there can be are in the file's first sectors.");
 
 
 //Every section a city has, and the bytes of one of what's in it.
@@ -67,18 +67,20 @@ static const uint16	gaauiSections[][2] =
 	{CITY_SECTION_TOLD, sizeof(SToldCode)},
 	{CITY_SECTION_POCKETS, sizeof(uint16)},
 	{CITY_SECTION_PARKING, sizeof(SParkingPlace)},
+	{CITY_SECTION_OWNERS, sizeof(SOwner)},
+	{CITY_SECTION_CORPORATIONS, sizeof(SCorporation)},
 };
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where the items start in the file: a sector on its own holds the header
+// Where the items start in the file: sectors of their own hold the header
 // and the sections.
 //
 //////////////////////////////////////////////////////////////////////////
 uint32 GetItemsStart(void)
 {
-	return CITY_SECTOR_BYTES;
+	return CITY_HEADER_SECTORS * CITY_SECTOR_BYTES;
 }
 
 

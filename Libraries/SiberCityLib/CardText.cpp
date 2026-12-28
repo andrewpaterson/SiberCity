@@ -120,6 +120,38 @@ void CCardText::AddPhrase(const char* szPhrase, CCityBehaviour* pcPeople, uint16
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Such as "Halcyon Biologics, which is Noor Yilmaz's", for after "Belongs to".
+//
+//////////////////////////////////////////////////////////////////////////
+void CCardText::AddOwner(CCityBehaviour* pcPeople, SOwner sOwner)
+{
+	SHousehold*	psHousehold;
+
+	switch (sOwner.uiKind)
+	{
+	case OW_Person:
+		AddName(pcPeople, sOwner.uiWhich);
+		break;
+	case OW_Household:
+		psHousehold = pcPeople->GetHouseholds()->Get(sOwner.uiWhich);
+		AddPhrase((psHousehold->uiPeople > 1) ? "~ and those they live with" : "~", pcPeople, psHousehold->uiFirst);
+		break;
+	case OW_Corporation:
+		pcPeople->GetOwners()->AppendName(&szText, pcPeople, sOwner.uiWhich);
+		AddPhrase(", which is ~'s", pcPeople, pcPeople->GetOwners()->GetCorporation(sOwner.uiWhich)->uiOwner);
+		break;
+	case OW_City:
+		szText.Append("the city");
+		break;
+	default:
+		szText.Append("nobody");
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's appended to the text until EndSentence is a sentence after those that there are.  Gives where it starts.
 //
 //////////////////////////////////////////////////////////////////////////

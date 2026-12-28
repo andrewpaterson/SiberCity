@@ -23,7 +23,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityFormat.h"
 
 
-#define CITY_SECTIONS_MOST	40		//More than any version has, and as many as go in a sector with the header.
+#define CITY_HEADER_SECTORS	2		//The header and the sections are in these.
+#define CITY_SECTIONS_MOST	80		//More than any version has.
 #define CITY_ITEMS_ALIGNED	4		//Bytes.  Every section starts at a multiple of this at least.
 
 

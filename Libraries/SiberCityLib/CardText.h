@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CARD_TEXT_H__
 #include "CityBehaviour.h"
 #include "ReportLink.h"
+#include "CityPeopleFormat.h"
 
 
 //Some of what a card says, and which of it is whom or where (SReportLink).  It's made of whole phrases with capitals and no full
@@ -41,6 +42,7 @@ public:
 	void		AddLink(const char* szName, EReportLink eLink, uint16 uiWho);
 	void		AddName(CCityBehaviour* pcPeople, uint16 uiWho);
 	void		AddPhrase(const char* szPhrase, CCityBehaviour* pcPeople, uint16 uiWho);
+	void		AddOwner(CCityBehaviour* pcPeople, SOwner sOwner);
 	size		StartSentence(void);
 	void		EndSentence(size uiStart);
 	void		AddSentence(const char* szSentence);
