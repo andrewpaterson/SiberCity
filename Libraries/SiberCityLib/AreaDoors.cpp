@@ -292,6 +292,31 @@ void CAreaDoors::LookAhead(SCityWalker* psWalker, int32 iTick)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A lift's doors are open while one of its cars stands at them, until that's about to go.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDoors::LookAtCars(CCitySimulation* pcSimulation, int32 iTick)
+{
+	CLiftCars*	pcLifts;
+	SLiftCar*	psCar;
+	SRoomCore*	psCore;
+	size		ui;
+
+	pcLifts = pcSimulation->GetBehaviour()->GetWalkers()->GetLifts();
+	for (ui = 0; ui < pcLifts->NumCars(); ui++)
+	{
+		psCar = pcLifts->GetCar(ui);
+		if ((psCar->uiCore != CITY_NONE) && (psCar->uiState == LC_Open))
+		{
+			psCore = pcSimulation->GetWays()->GetCore(psCar->uiCore);
+			Want(GetBesideWall(psCore->sLift, psCore->eLiftSide, 0), psCar->iStorey, iTick - DOOR_LINGERS);		//They shut as soon as it says so.
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A lift's doors are open for whoever's about to get in or has got out, and on its way there for whoever's in it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -308,8 +333,11 @@ void CAreaDoors::LookAtLift(uint16 uiWho, CCitySimulation* pcSimulation, int32 i
 	pcWalkers = pcSimulation->GetBehaviour()->GetWalkers();
 	if (pcWalkers->FindInLift(uiWho, DOOR_SLIDE_TICKS, &sWalk))
 	{
-		psCore = pcSimulation->GetWays()->GetCore(sWalk.uiCore);
-		Want(GetBesideWall(psCore->sLift, psCore->eLiftSide, 0), sWalk.iStorey, iTick);
+		if (!pcWalkers->IsLiftWatched(sWalk.uiCore) || (pcWalkers->Get(uiWho)->sLift.uiState == LR_None))
+		{
+			psCore = pcSimulation->GetWays()->GetCore(sWalk.uiCore);
+			Want(GetBesideWall(psCore->sLift, psCore->eLiftSide, 0), sWalk.iStorey, iTick);
+		}
 		return;
 	}
 	psWalker = pcWalkers->Get(uiWho);
@@ -321,7 +349,7 @@ void CAreaDoors::LookAtLift(uint16 uiWho, CCitySimulation* pcSimulation, int32 i
 	{
 		psStep = psWalker->asIndoors.Get(i);
 		sSpot = GetFineSpot(psStep->sPlace);
-		if (psStep->bLift && (abs(sSpot.x - psWalker->sPlace.x) + abs(sSpot.y - psWalker->sPlace.y) <= DOOR_LIFT_NEAR))
+		if (psStep->bLift && !pcWalkers->IsLiftWatched(psStep->uiCore) && (abs(sSpot.x - psWalker->sPlace.x) + abs(sSpot.y - psWalker->sPlace.y) <= DOOR_LIFT_NEAR))
 		{
 			psCore = pcSimulation->GetWays()->GetCore(psStep->uiCore);
 			Want(GetBesideWall(psCore->sLift, psCore->eLiftSide, 0), psWalker->iStorey, iTick);
@@ -700,6 +728,7 @@ int32 CAreaDoors::Draw(Ptr<CCityArea> pArea, Ptr<CImage> pImage, CCitySimulation
 		return 0;
 	}
 	pcWalkers = pcSimulation->GetBehaviour()->GetWalkers();
+	LookAtCars(pcSimulation, iTick);
 	for (ui = 0; ui < pcWalkers->NumWalking(); ui++)
 	{
 		LookAtLift(pcWalkers->GetWalking(ui), pcSimulation, iTick);

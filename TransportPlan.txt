@@ -1,5 +1,5 @@
 Status: steps 1 to 5 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
-Next: step 6, lifts
+Next: step 6's glass lifts
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -135,6 +135,16 @@ What comes of it:
    - It's seen through its open doors. Some of the tallest towers also get a glass lift on an outside wall, where
      people are seen all the way up.
    - Lifts nobody's watching keep today's simple timing, so the city doesn't slow down.
+   - Built 2026-12-28 (LiftCars): the cars. Each holds 9. It goes on the way it's going while anybody in it, or waiting,
+     wants to go further, and stops for those who go its way too. Whoever waits stands clear of the doors until those
+     who get out have.
+   - A lift has a car for each 5 storeys and one more, five in the tallest tower, that take turns at its one pair of
+     doors. With one car up to 57 people waited in a lobby, as a minute of the city's time is only a second to watch.
+     Nobody can see that they'd have to pass each other in the shaft. A glass lift will have only one.
+   - Whoever's waited 8 seconds and has 5 storeys to go or fewer takes the stair. With a crowded stair people only take
+     the lift if fewer than 4 wait for it.
+   - Measured, with all of both cities watched at 7:00 and city 1 at 17:00: half of them wait a second, 9 in 10 under 6.5
+     seconds, and the longest took 35. People get in each other's way no more often than before, and it draws as fast.
 7. Later, each a small job: goods lifts, window cleaners' cradles, barges, crane cabs, a patient in an ambulance,
    prisoners in a police car.
 
@@ -201,3 +211,5 @@ Nothing waits for these: each has been built the way it says, and is easy to cha
    also wearier: of 30 households with the money for a car and a need of one, about 4 buy it in five days, where 7 did.
 3. The car and the wedge saloon. You wanted to see them before the rest were made. They came out well enough that I went
    on, so all seven kinds can be looked at together: ~/tmp/transport-step5. Say if any should be done differently.
+4. Cars in a lift. A tall tower's one shaft has up to five cars that take turns at its doors, or lobbies would fill up, as
+   a minute passes in a second. Nobody can see it. The other way is more shafts, which would take rooms from each storey.

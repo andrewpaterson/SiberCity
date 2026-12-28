@@ -107,6 +107,7 @@ protected:
 	bool			IsOf(SAreaDoor* psDoor, SAreaPicture* psShown);
 	void			Want(SInt32Vec2 sFine, int32 iStorey, int32 iTick);
 	void			LookAtLift(uint16 uiWho, CCitySimulation* pcSimulation, int32 iTick);
+	void			LookAtCars(CCitySimulation* pcSimulation, int32 iTick);
 	void			LookAhead(SCityWalker* psWalker, int32 iTick);
 	int32			WantAlong(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iStorey, int32 iFar, int32 iTick);
 	void			MakePixels(SAreaDoor* psDoor, Ptr<CCityArea> pArea);

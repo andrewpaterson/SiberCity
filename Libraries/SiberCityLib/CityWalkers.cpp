@@ -68,6 +68,10 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiRoute = 0;
 	uiRide = CITY_NONE;
 	uiParty = 0;
+	sLift.uiState = LR_None;
+	sLift.uiPlace = LIFT_PLACE_NONE;
+	sLift.uiCar = LIFT_CAR_NONE;
+	sLift.uiTicks = 0;
 	uiStep = 0;
 	uiKerbStep = 0;
 	uiKerb = WB_Unknown;
@@ -142,6 +146,7 @@ void CCityWalkers::Init(void)
 	mcWayRooms.Init();
 	mcPassing.Init();
 	mcTurns.Init();
+	mcLifts.Init();
 	masStanders.Init();
 	masBlocked.Init();
 	masShoves.Init();
@@ -173,6 +178,7 @@ void CCityWalkers::Kill(void)
 	masShoves.Kill();
 	masBlocked.Kill();
 	masStanders.Kill();
+	mcLifts.Kill();
 	mcTurns.Kill();
 	mcPassing.Kill();
 	mauiWaiting.Kill();
@@ -481,6 +487,8 @@ void CCityWalkers::StartLeg(SCityWalker* psWalker, uint16 uiRoute)
 	psWalker->uiStep = 0;
 	psWalker->asRoom.ReInit();
 	psWalker->sPassing.uiState = PS_None;
+	psWalker->sLift.uiState = LR_None;
+	psWalker->sLift.uiTicks = 0;
 	EndRoadside(psWalker);
 	if (IsThere(psWalker))
 	{
@@ -881,7 +889,16 @@ void CCityWalkers::TakeIndoorStep(SCityWalker* psWalker)
 	psWalker->sNext = mcWayRooms.GetStepSpot(psWalker, psWalker->uiStep);
 	if (psStep->bLift)
 	{
-		psWalker->iHidden = INDOOR_LIFT_TICKS + INDOOR_LIFT_STOREY * abs(psStep->iStorey - psWalker->iStorey);
+		if (psWalker->sLift.uiState == LR_Coming)
+		{
+			psWalker->iHidden = 1;		//Until its car's there.
+			psWalker->sLift.uiState = LR_GettingIn;
+			psWalker->sLift.uiTicks = 0;
+		}
+		else
+		{
+			psWalker->iHidden = INDOOR_LIFT_TICKS + INDOOR_LIFT_STOREY * abs(psStep->iStorey - psWalker->iStorey);
+		}
 		Put(psWalker, psWalker->sNext);
 	}
 	psWalker->iStorey = psStep->iStorey;
@@ -1057,6 +1074,11 @@ bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOth
 			Drive(psWalker);
 			iTicks--;
 		}
+		else if (bAmongOthers && IsInCar(uiWho))
+		{
+			RideLift(psWalker);
+			iTicks--;
+		}
 		else if (psWalker->iHidden > 0)
 		{
 			iSkip = Lesser(psWalker->iHidden, iTicks);
@@ -1150,6 +1172,7 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 			Get(uiWho)->uiStood = (uint16)((Get(uiWho)->uiWalked != uiWalked) ? 0 : Get(uiWho)->uiStood);
 		}
 	}
+	mcLifts.Tick(miTick);
 	TellTraffic();
 }
 

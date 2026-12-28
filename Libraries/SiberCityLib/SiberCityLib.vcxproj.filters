@@ -417,6 +417,9 @@
     <ClCompile Include="DoorTurns.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="LiftCars.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="LayoutDivider.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
@@ -885,6 +888,9 @@
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="DoorTurns.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="LiftCars.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="LayoutDivider.h">

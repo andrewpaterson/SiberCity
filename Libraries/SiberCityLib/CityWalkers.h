@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __CITY_WALKERS_H__
 #include "CityPassing.h"
 #include "DoorTurns.h"
+#include "LiftCars.h"
 #include "CityRoutes.h"
 #include "CityThreads.h"
 #include "CityTraffic.h"
@@ -80,6 +81,7 @@ struct SLiftWalk
 	uint16		uiCore;		//Whose it is, and
 	int32		iStorey;	//which storey's doors they're at.
 	bool		bOut;
+	bool		bStands;	//Neither: they're where they stand in one of its cars, whose doors are open.
 	SInt32Vec3	sPlace;		//In WALK_UNITS.
 };
 
@@ -105,6 +107,7 @@ protected:
 	CWayRooms					mcWayRooms;
 	CCityPassing				mcPassing;		//Those who are seen.
 	CDoorTurns					mcTurns;		//At the doors of lifts, and of what's ridden.
+	CLiftCars					mcLifts;
 	CArrayTemplate<SStander>	masStanders;
 	CArrayTemplate<SBlocked>	masBlocked;		//Since the last tick.
 	CArrayTemplate<SBlocked>	masShoves;		//The same: whoever came up out of the road, and whom they pushed.
@@ -172,6 +175,9 @@ public:
 	bool			IsAtPlatform(uint16 uiWho);
 	bool			IsByLift(uint16 uiWho);
 	bool			FindInLift(uint16 uiWho, int32 iEarly, SLiftWalk* psDest);
+	bool			IsLiftWatched(uint16 uiCore);
+	bool			IsInCar(uint16 uiWho);
+	CLiftCars*		GetLifts(void);
 	uint8			FindLook(uint16 uiWho);
 	bool			IsBehindBlocked(uint16 uiWho);
 	bool			IsOnStair(uint16 uiWho);
@@ -280,6 +286,7 @@ protected:
 	void			FaceTo(SCityWalker* psWalker, SInt32Vec3 sPlace);
 	void			TakeStep(SCityWalker* psWalker);
 	void			TakeIndoorStep(SCityWalker* psWalker);
+	void			TakeRound(SCityWalker* psWalker, SPlace sFrom);
 	bool			MustWait(SCityWalker* psWalker);
 	bool			CanDash(SCityWalker* psWalker, int32 iAfter);
 	bool			IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
@@ -291,6 +298,12 @@ protected:
 	bool			IsInUnit(SInt32Vec2 sWalk, int32 iStorey, uint16 uiUnit);
 	bool			WaitAtPlace(SCityWalker* psWalker);
 	bool			IsAtLift(SCityWalker* psWalker);
+	void			CallLift(SCityWalker* psWalker);
+	bool			GoByStair(SCityWalker* psWalker, SIndoorStep* psLift);
+	void			HoldPlaces(SCityWalker* psWalker, int32 iTo);
+	int32			GetLiftWalkFar(SCityWalker* psWalker, SIndoorStep* psStep);
+	void			RideLift(SCityWalker* psWalker);
+	bool			ShowInCar(uint16 uiWho, SLiftWalk* psDest);
 	bool			TakeRoomOut(SCityWalker* psWalker);
 	bool			IsBehindLift(SCityWalker* psWalker, uint16 uiBy);
 	void			TellDoors(SCityWalker* psWalker);

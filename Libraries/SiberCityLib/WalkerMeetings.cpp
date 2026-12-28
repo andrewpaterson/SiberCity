@@ -226,6 +226,7 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 	uiWho = GetWho(psWalker);
 	psPassing = &psWalker->sPassing;
 	iPace = GetPace(psWalker);
+	CallLift(psWalker);
 	if (!mcPassing.IsWalker(uiWho))
 	{
 		psPassing->uiState = PS_None;
@@ -638,6 +639,31 @@ bool CCityWalkers::IsOnStair(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Along masRound from where they are, instead of the way that they were on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::TakeRound(SCityWalker* psWalker, SPlace sFrom)
+{
+	SIndoorStep	sStep;
+
+	sStep = MakeFootStep(sFrom);
+	psWalker->asIndoors.ReInit();
+	psWalker->asIndoors.Add(&sStep);
+	psWalker->asIndoors.InsertArrayAfterEnd(&masRound);
+	psWalker->GetLeg()->sFrom = sFrom;
+	psWalker->iStorey = sStep.iStorey;
+	psWalker->uiStep = 0;
+	psWalker->asRoom.ReInit();
+	psWalker->sPassing.EndMeeting();
+	psWalker->sPassing.uiHeldBy = PASS_NONE;
+	psWalker->sLift.uiState = LR_None;
+	psWalker->sLift.uiTicks = 0;
+	TakeIndoorStep(psWalker);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Another way through a building to where they're going, past whoever's in the way or by the lift if that's on the stairs.
 // False if there's none, or it's much longer.
 //
@@ -646,7 +672,6 @@ bool CCityWalkers::GoRound(uint16 uiWho, uint16 uiBy)
 {
 	SCityWalker*	psWalker;
 	SRouteLeg*		psLeg;
-	SIndoorStep		sStep;
 	SPlace			sFrom;
 	SInt32Vec2		sAt;
 	SInt32Vec2		sTo;
@@ -678,17 +703,7 @@ bool CCityWalkers::GoRound(uint16 uiWho, uint16 uiBy)
 	{
 		return false;
 	}
-	sStep = MakeFootStep(sFrom);
-	psWalker->asIndoors.ReInit();
-	psWalker->asIndoors.Add(&sStep);
-	psWalker->asIndoors.InsertArrayAfterEnd(&masRound);
-	psLeg->sFrom = sFrom;
-	psWalker->iStorey = sStep.iStorey;
-	psWalker->uiStep = 0;
-	psWalker->asRoom.ReInit();
-	psWalker->sPassing.EndMeeting();
-	psWalker->sPassing.uiHeldBy = PASS_NONE;
-	TakeIndoorStep(psWalker);
+	TakeRound(psWalker, sFrom);
 	return true;
 }
 

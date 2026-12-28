@@ -141,6 +141,7 @@
     <ClCompile Include="HomeTables.cpp" />
     <ClCompile Include="IndoorWays.cpp" />
     <ClCompile Include="DoorTurns.cpp" />
+    <ClCompile Include="LiftCars.cpp" />
     <ClCompile Include="LayoutDivider.cpp" />
     <ClCompile Include="LotPlans.cpp" />
     <ClCompile Include="PeopleShown.cpp" />
@@ -299,6 +300,7 @@
     <ClInclude Include="Valuables.h" />
     <ClInclude Include="IndoorWays.h" />
     <ClInclude Include="DoorTurns.h" />
+    <ClInclude Include="LiftCars.h" />
     <ClInclude Include="LayoutDivider.h" />
     <ClInclude Include="LotPlans.h" />
     <ClInclude Include="PeopleShown.h" />

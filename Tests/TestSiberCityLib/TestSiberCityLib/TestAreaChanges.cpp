@@ -471,6 +471,10 @@ void TestAreaDoors(bool bLift)
 	{
 		pcWalkers->Get(pcWalkers->GetWalking(ui))->uiLeg = WK_None;
 	}
+	for (ui = 0; ui < pcWalkers->GetLifts()->NumCars(); ui++)
+	{
+		pcWalkers->GetLifts()->GetCar(ui)->uiState = LC_Shut;
+	}
 	AssertTrue(cDoors.Draw(pArea, pArea->GetImage(), &pSimulation, iTick + DOOR_SLIDE_TICKS) > 0);
 	AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
 	AssertInt(0, memcmp(aiDepths.GetData(), pArea->GetDepths()->GetRow(0), uiDepths * sizeof(int32)));

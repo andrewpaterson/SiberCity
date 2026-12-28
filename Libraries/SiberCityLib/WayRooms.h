@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPassing.h"
 #include "CityRoutes.h"
 #include "CityTraffic.h"
+#include "LiftCars.h"
 
 
 //How someone's getting along.
@@ -97,6 +98,7 @@ struct SCityWalker
 	bool						bStowed;	//What they were carrying is in the back of it.
 	uint16						uiRoom;		//Of asRoom, the place that sNext is.
 	SPassing					sPassing;
+	SLiftRide					sLift;		//In a lift that's watched.
 	CArrayTemplate<SRouteLeg>	asRoute;	//The parts of the trip.
 	CArrayTemplate<SInt32Vec2>	asWay;		//The game cells of the streets.
 	CArrayTemplate<SIndoorStep>	asIndoors;

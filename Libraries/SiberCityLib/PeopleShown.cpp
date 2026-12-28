@@ -1125,7 +1125,7 @@ bool CPeopleShown::ShowInLift(uint16 uiWho, SPersonShown* psDest)
 	psDest->sPlace = sWalk.sPlace;
 	psDest->iStorey = sWalk.iStorey;
 	psDest->uiFacing = (uint8)(sWalk.bOut ? eOut : GetOppositeSide(eOut));
-	psDest->ePose = GetPoseOf((uint8)PERSON_POSE(CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
+	psDest->ePose = GetPoseOf((uint8)PERSON_POSE(sWalk.bStands ? CPO_Standing : CPO_Walking, (psDest->eCarried == TH_None) ? PAR_Down : PAR_Forward));
 	psDest->uiWalked += (uint32)(abs(sWalk.sPlace.x - mpcWalkers->Get(uiWho)->sPlace.x) + abs(sWalk.sPlace.y - mpcWalkers->Get(uiWho)->sPlace.y));
 	psDest->bHeld = false;
 	psDest->uiSmoke = SK_None;

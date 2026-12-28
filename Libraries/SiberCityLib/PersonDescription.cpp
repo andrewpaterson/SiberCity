@@ -142,7 +142,7 @@ static void AppendDriving(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWh
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Such as ", waiting for the lift, and running out of patience".
+// Such as ", waiting for the lift, and running out of patience", or ", in the lift".
 //
 //////////////////////////////////////////////////////////////////////////
 static void AppendWaiting(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
@@ -160,6 +160,10 @@ static void AppendWaiting(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWh
 		{
 			szFor = pcPeople->GetWalkers()->IsByLift(uiWho) ? ", waiting for the lift" : (pcPeople->GetWalkers()->IsHeldUp(uiWho) ? ", waiting behind others" : NULL);
 		}
+	}
+	else if (pcPeople->GetWalkers()->IsInCar(uiWho))
+	{
+		pszDest->Append(", in the lift");
 	}
 	else if (!pcPeople->GetWalkers()->IsWalking(uiWho) && pcPeople->IsQueuing(uiWho))
 	{

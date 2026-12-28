@@ -29,7 +29,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define INDOOR_BESIDE		4		//with the others of that row that were walked on last.
 #define INDOOR_LIFT_TICKS	30		//Of waiting for one,
 #define INDOOR_LIFT_STOREY	8		//and of going by each storey.
-#define STAIR_BUSY			10		//With so many on a stair, even those who go only a storey take the lift.
+#define STAIR_BUSY			10		//With so many on a stair, even those who go only a storey take the lift,
+#define LIFT_BUSY			4		//unless so many wait for that.
 
 
 //A door between a building and the street, or a gap in the fence round it.
@@ -72,7 +73,8 @@ struct SIndoorShun
 {
 	SPlace	sPlace;		//On its storey it's to go no nearer to there
 	int32	iFar;		//than this many fine cells, if that isn't 0.
-	bool	bStair;		//It's not to go by any stair.
+	bool	bStair;		//It's not to go by any stair,
+	bool	bLift;		//or by the lift.
 };
 
 
@@ -87,7 +89,8 @@ protected:
 	CArrayTemplate<SStreetDoor>	masDoors;
 	CArrayTemplate<SRoomWay>	masRooms;					//By the city's rooms.
 	CArrayTemplate<uint16>		mauiCoreDoors;				//By its cores.
-	CArrayTemplate<uint16>		mauiOnStairs;				//How many people are, by its cores.
+	CArrayTemplate<uint16>		mauiOnStairs;				//How many people are, by its cores,
+	CArrayTemplate<uint16>		mauiAtLifts;				//and how many wait for the lift.
 	CFloorPatterns				mcPatterns;					//All the storeys'.
 	CArrayTemplate<SIndoorFloor>	masFloors;				//INDOOR_BESIDE for each of INDOOR_ROWS.
 	uint32						muiUses;
@@ -116,9 +119,11 @@ public:
 
 	bool			FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
 	bool			FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair);
+	bool			FindWayByStair(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
 	int32			GetFar(SPlace sFrom, SPlace sTo);
 	void			ClearStairs(void);
 	void			AddOnStair(uint16 uiCore);
+	void			AddAtLift(uint16 uiCore);
 	bool			CanStand(SPlace sPlace);
 	int32			GetFloorHeight(SInt32Vec2 sFine, int32 iStorey);
 
