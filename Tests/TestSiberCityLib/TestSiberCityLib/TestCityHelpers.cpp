@@ -87,7 +87,7 @@ static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCit
 
 	iTop = psProp->uiLevel * PATTERN_SIZE + (psProp->uiHeight & PROP_HEIGHT_MASK) + pcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight - 1;
 	iHigh = psProp->uiLevel;
-	for (i = psProp->uiLevel + 1; (i <= iTop / PATTERN_SIZE) && (i < pcGrid->GetGroundLevel(x, y) + pArea->GetLevels()) && (i < pcGrid->GetLevels(x, y)); i++)
+	for (i = psProp->uiLevel + 1; (i <= iTop / PATTERN_SIZE) && (i < pcGrid->GetGroundLevel(x, y) + pArea->GetLevelsAt(x, y)) && (i < pcGrid->GetLevels(x, y)); i++)
 	{
 		iHigh = (pcGrid->GetPattern(x, y, i).uiPattern != PATTERN_AIR) ? i : iHigh;
 	}
@@ -150,11 +150,11 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 	{
 		for (x = 0; x < pcGrid->GetWidth(); x++)
 		{
-			for (z = 0; z < pcGrid->GetGroundLevel(x, y) + pArea->GetLevels(); z++)
+			for (z = 0; z < pcGrid->GetGroundLevel(x, y) + pArea->GetLevelsAt(x, y); z++)
 			{
 				//A room that's looked down into has its walls cut low, and those that are near go over what's in it.
 				bCell = (z < pcGrid->GetLevels(x, y)) && pcStore->FindShownCell(x, y, z, &uiPicture, &sPlace);
-				bCut = bCell && ((pArea->GetLevels() & 1) == 1) && (z == pcGrid->GetGroundLevel(x, y) + pArea->GetLevels() - 1) && (z + 1 < pcGrid->GetLevels(x, y)) && (pcGrid->GetPattern(x, y, z + 1).uiPattern != PATTERN_AIR);
+				bCut = bCell && ((pArea->GetLevelsAt(x, y) & 1) == 1) && (z == pcGrid->GetGroundLevel(x, y) + pArea->GetLevelsAt(x, y) - 1) && (z + 1 < pcGrid->GetLevels(x, y)) && (pcGrid->GetPattern(x, y, z + 1).uiPattern != PATTERN_AIR);
 				uiPart = uiPicture;
 				bCut = bCut && pcStore->FindPart(&uiPart, RP_Cut);
 				if (bCell)

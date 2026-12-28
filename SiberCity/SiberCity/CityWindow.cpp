@@ -726,7 +726,7 @@ void CCityWindow::ShowArea(void)
 		mpArea = OTMalloc<CCityArea>(&mcMaker.mcGrid, &mcStore, sArea.x, sArea.y, meColours);
 	}
 	mpAreaDraw->SetTimes(iTimes);
-	mpArea->Show(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset());
+	mpArea->Show(mcView.GetMiddle(), mcView.GetLevels(), mcView.GetOffset(), mcView.GetGround());
 	SetCanvasImage(mpAreaCanvas, mpAreaDraw, mpArea->GetImage());
 	mpShown = mpAreaDraw->GetCel()->GetSourceImage();
 	mpLevelsDraw->SetShown(mcView.GetLevels());
@@ -1203,7 +1203,7 @@ void CCityWindow::GoToSight(void)
 		if ((sSight.uiKind == SG_Platform) || (sSight.uiKind == SG_BusQueue))
 		{
 			sPoint = mpSimulation->GetBehaviour()->GetWalkers()->Get(sSight.uiWho)->sPlace;
-			mcView.ShowStorey(sSight.iRaised / LEVELS_IN_STOREY);
+			mcView.ShowStorey(sSight.iRaised / LEVELS_IN_STOREY, mcMaker.mcGrid.GetGroundHeight(sPoint.x / WALK_UNITS / PATTERN_SIZE, sPoint.y / WALK_UNITS / PATTERN_SIZE));
 			mcView.SetLevels(sSight.iRaised + 1);  //A platform may be half a storey up.
 			mcView.GoToPoint(mpArea, sPoint);
 		}

@@ -38,6 +38,7 @@ void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 	msOffset.Init(0, 0);
 	msPast.Init(0, 0);
 	miLevels = iLevels;
+	miGround = CITY_AREA_OWN_GROUND;
 	miStorey = -1;
 	miLevelsOutside = iLevels;
 	mbMoved = false;
@@ -51,6 +52,7 @@ void CCityView::Init(SInt32Vec2 sMiddle, int32 iLevels)
 SInt32Vec2 CCityView::GetMiddle(void) const { return msMiddle; }
 SInt32Vec2 CCityView::GetOffset(void) const { return SInt32Vec2(msOffset.x + msPast.x, msOffset.y + msPast.y); }
 int32 CCityView::GetLevels(void) const { return miLevels; }
+int32 CCityView::GetGround(void) const { return miGround; }
 int32 CCityView::GetStorey(void) const { return miStorey; }
 bool CCityView::IsMoved(void) const { return mbMoved; }
 
@@ -78,10 +80,14 @@ void CCityView::SetMoved(void) { mbMoved = true; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It's to be drawn there, if it isn't already.
+// It's to be drawn there, if it isn't already, with its levels over the ground there.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityView::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset) { Put(sMiddle, sOffset, SInt32Vec2(0, 0)); }
+void CCityView::MoveTo(SInt32Vec2 sMiddle, SInt32Vec2 sOffset)
+{
+	Put(sMiddle, sOffset, SInt32Vec2(0, 0));
+	SetGround(CITY_AREA_OWN_GROUND);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -102,7 +108,7 @@ void CCityView::Put(SInt32Vec2 sMiddle, SInt32Vec2 sOffset, SInt32Vec2 sPast)
 // From past the city's edge, if it's there.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityView::ComeBack(void) { MoveTo(msMiddle, msOffset); }
+void CCityView::ComeBack(void) { Put(msMiddle, msOffset, SInt32Vec2(0, 0)); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -128,6 +134,17 @@ void CCityView::SetLevels(int32 iLevels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityView::SetGround(int32 iGround)
+{
+	mbMoved = mbMoved || (iGround != miGround);
+	miGround = iGround;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // By hand.  They're then kept, unless someone who's followed (bFollows) goes in, up, down or out.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -141,10 +158,10 @@ void CCityView::ChooseLevels(int32 iLevels, bool bFollows)
 //////////////////////////////////////////////////////////////////////////
 //
 // Looked down into, for someone or somewhere on it, or -1 for as many levels as there were before one was.  Nothing changes
-// // while it's the same one, so the levels can be changed by hand meanwhile.
+// // while it's the same one, so the levels can be changed by hand meanwhile.  iGround is the height of its building's ground.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityView::ShowStorey(int32 iStorey)
+void CCityView::ShowStorey(int32 iStorey, int32 iGround)
 {
 	if (iStorey != miStorey)
 	{
@@ -152,6 +169,7 @@ void CCityView::ShowStorey(int32 iStorey)
 		SetLevels((iStorey < 0) ? miLevelsOutside : iStorey * LEVELS_IN_STOREY + 1);
 		miStorey = iStorey;
 	}
+	SetGround((iStorey < 0) ? CITY_AREA_OWN_GROUND : iGround);
 }
 
 
@@ -174,7 +192,7 @@ void CCityView::GoToPerson(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, 
 	{
 		sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
 		bCut = bCut && !sPerson.bRaised;
-		ShowStorey((bCut || (pcSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : -1);
+		ShowStorey((bCut || (pcSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : -1, pcPeople->GetParts()->pcCity->mcGrid.GetGroundHeight(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT));
 		GoToPoint(pArea, sPerson.sPlace);
 		return;
 	}
@@ -204,7 +222,7 @@ void CCityView::GoToPlace(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, S
 		MoveTo(GetPlaceCell(sPlace), SInt32Vec2(0, 0));
 		return;
 	}
-	ShowStorey(iStorey);
+	ShowStorey(iStorey, pcSimulation->GetBehaviour()->GetParts()->pcCity->mcGrid.GetGroundHeight(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT));
 	GoToPoint(pArea, GetFineMiddle(sFine, pcSimulation->GetWays()->GetFloorHeight(sFine, iStorey)));
 }
 

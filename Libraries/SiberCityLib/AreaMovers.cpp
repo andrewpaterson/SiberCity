@@ -186,17 +186,44 @@ bool CAreaMovers::IsPersonOn(Ptr<CCityArea> pArea, SInt32Vec3 sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many levels the area shows of the column a place is in.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaMovers::GetLevelsAt(Ptr<CCityArea> pArea, SInt32Vec3 sPlace)
+{
+	SInt32Vec2	sCell;
+
+	sCell = GetCellAt(sPlace);
+	return pArea->GetLevelsAt(sCell.x, sCell.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether what a place is on is one of the levels the area shows: a railway's bed or a raised road may not be.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAreaMovers::IsBelowTop(Ptr<CCityArea> pArea, SInt32Vec3 sPlace)
 {
-	int32	x;
-	int32	y;
+	SInt32Vec2	sCell;
 
-	x = Greater(0, Lesser(sPlace.x / (PATTERN_SIZE * WALK_UNITS), mpcGrid->GetWidth() - 1));
-	y = Greater(0, Lesser(sPlace.y / (PATTERN_SIZE * WALK_UNITS), mpcGrid->GetDepth() - 1));
-	return sPlace.z <= (mpcGrid->GetGroundHeight(x, y) + pArea->GetLevels() * PATTERN_SIZE) * WALK_UNITS;
+	sCell = GetCellAt(sPlace);
+	return sPlace.z <= (mpcGrid->GetGroundHeight(sCell.x, sCell.y) + pArea->GetLevelsAt(sCell.x, sCell.y) * PATTERN_SIZE) * WALK_UNITS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game cell a place is in, or the nearest if it's past the city's edge.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CAreaMovers::GetCellAt(SInt32Vec3 sPlace)
+{
+	SInt32Vec2	sCell;
+
+	sCell.x = Greater(0, Lesser(sPlace.x / (PATTERN_SIZE * WALK_UNITS), mpcGrid->GetWidth() - 1));
+	sCell.y = Greater(0, Lesser(sPlace.y / (PATTERN_SIZE * WALK_UNITS), mpcGrid->GetDepth() - 1));
+	return sCell;
 }
 
 
@@ -285,7 +312,7 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 		{
 			continue;
 		}
-		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson) && !sPerson.bInside && (sPerson.iStorey * LEVELS_IN_STOREY < pArea->GetLevels()) && (!sPerson.bRaised || IsBelowTop(pArea, sPerson.sPlace)) && IsPersonOn(pArea, sPerson.sPlace))
+		if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson) && !sPerson.bInside && (sPerson.iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, sPerson.sPlace)) && (!sPerson.bRaised || IsBelowTop(pArea, sPerson.sPlace)) && IsPersonOn(pArea, sPerson.sPlace))
 		{
 			psPicture = sPerson.bBaby ? mcPeople.DrawThing(TH_BabyLying, sPerson.uiFacing) : mcPeople.Draw(sPerson.psWear, sPerson.ePose, sPerson.uiFacing, sPerson.uiWalked / GetFrameUnits(sPerson.ePose), sPerson.eCarried);
 			mcPeople.DrawTouches(psPicture, &sPerson, (uint32)pcSimulation->GetTicks());
@@ -295,7 +322,7 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 	for (ui = 0; ui < pcPeople->GetPeopleShown()->NumLying(); ui++)
 	{
 		psItem = pcPeople->GetPeopleShown()->GetLying(ui);
-		if ((psItem->iStorey * LEVELS_IN_STOREY < pArea->GetLevels()) && IsPersonOn(pArea, psItem->sPlace))
+		if ((psItem->iStorey * LEVELS_IN_STOREY < GetLevelsAt(pArea, psItem->sPlace)) && IsPersonOn(pArea, psItem->sPlace))
 		{
 			AddPerson(pArea, mcPeople.DrawThing(psItem->eThing, CS_East), psItem->sPlace, 0, BEHAVIOUR_NONE);
 		}

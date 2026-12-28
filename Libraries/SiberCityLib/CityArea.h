@@ -31,6 +31,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PictureStore.h"
 
 
+#define CITY_AREA_ALL_LEVELS	41		//The tallest building's storeys and its roof.
+#define CITY_AREA_OWN_GROUND	-1		//The levels are counted from the ground in the middle.
+
+
 //One picture that's on an area.
 struct SAreaPicture
 {
@@ -48,6 +52,9 @@ struct SAreaPicture
 //
 //The sprite map knows nothing of the city: where a game cell is on the image is worked out here (Guide.h's screen
 //places), and what stands in front of what is the grid's to say (CCityGrid::GetInFront).
+//
+//The ground isn't all as high, and the city's cut off at one height: so many levels over one place's ground.  Each column is cut
+//at whichever of its own storeys is nearest that, so that a storey's never cut through, and its ground floor's always shown.
 class CCityArea : public CObject
 {
 CONSTRUCTABLE(CCityArea);
@@ -65,7 +72,8 @@ protected:
 	CArrayTemplate<SAreaPicture>	masShown;	//The farthest first.
 	SInt32Vec2			msMiddle;		//The game cell in the middle of it,
 	SInt32Vec2			msOffset;		//and how many pixels right of that and below it the image's own middle is.
-	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen.
+	int32				miLevels;		//How many levels of the city are drawn, so that what's under the rest can be seen,
+	int32				miGround;		//and the height of the ground that they're over, in fine cells.
 	EBoard				meBoard;		//In whose colours it is, or BD_Max for full colour.
 
 public:
@@ -76,12 +84,13 @@ public:
 	bool			Save(CObjectWriter* pcFile) override;
 	bool			Load(CObjectReader* pcFile) override;
 
-	bool			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0));
+	bool			Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset = SInt32Vec2(0, 0), int32 iGround = CITY_AREA_OWN_GROUND);
 	void			Move(SInt32Vec2* psMiddle, SInt32Vec2* psOffset, SInt32Vec2 sBy, SInt32Vec2* psPast = NULL);
 	Ptr<CImage>		GetImage(void) const;
 	SInt32Vec2		GetMiddle(void) const;
 	SInt32Vec2		GetOffset(void) const;
 	int32			GetLevels(void) const;
+	int32			GetLevelsAt(int32 x, int32 y);
 	int32			GetWidth(void);
 	int32			GetHeight(void);
 	int32			GetReach(void);

@@ -102,6 +102,8 @@ protected:
 	bool	IsSeenAt(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sPoint);
 	bool	IsNear(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 	bool	IsPersonOn(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
+	SInt32Vec2	GetCellAt(SInt32Vec3 sPlace);
+	int32	GetLevelsAt(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 	bool	IsBelowTop(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 };
 

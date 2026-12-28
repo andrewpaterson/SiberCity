@@ -657,6 +657,9 @@ Part A: the viewer and the ground (decided 2026-12-25)
 - A1 (done 2026-12-25). A level indicator beside the map. It shows how many of the city's 41 levels are seen, two to a
   storey, and is dragged up and down to change that. Page Up and Page Down stay. As built: a column of 41 lit bars
   between the map and the street (`CLevelsCanvasDraw`), the top one brighter, with a mark every five storeys.
+  Since 2026-12-28 the levels are over the ground in the middle of the view, as A2's ground isn't all as high: the city's
+  cut off at one height, each building at its own storey nearest that and never under its ground floor. While somebody's
+  followed indoors they're over their building's ground (`CCityArea::GetLevelsAt`, `CCityView::ShowStorey`).
 - A2 (done 2026-12-25). Ground up to 14 m from its lowest to its highest; it was 3.5 m. As built: every city tried gets
   the whole 14 m. Lots stand on walls of up to 7 m, nearly all under 2 m. No lot's own door was cut off, but shops' doors
   in a row and back doors were, so the ground is now planned before the buildings and each door goes where the ground

@@ -38,7 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 // // can be changed by hand meanwhile.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityViewStoreys(void)
+static void TestCityViewStoreys(CCityGrid* pcGrid)
 {
 	CCityView	cView;
 
@@ -78,6 +78,19 @@ static void TestCityViewStoreys(void)
 	AssertInt(-1, cView.GetStorey());
 	cView.ShowStorey(-1);
 	AssertInt(9, cView.GetLevels());
+
+	//They're over its building's ground until the view's moved.
+	cView.ShowStorey(3, 24);
+	AssertInt(24, cView.GetGround());
+	cView.SetDrawn(pcGrid);
+	cView.ShowStorey(3, 24);
+	AssertFalse(cView.IsMoved());
+	cView.ShowStorey(3, 32);
+	AssertTrue(cView.IsMoved());
+	cView.MoveBy(1, 0);
+	AssertInt(CITY_AREA_OWN_GROUND, cView.GetGround());
+	cView.ShowStorey(-1, 32);
+	AssertInt(CITY_AREA_OWN_GROUND, cView.GetGround());
 
 	cView.ChooseLevels(0, false);
 	AssertInt(1, cView.GetLevels());
@@ -128,7 +141,7 @@ static void TestCityViewMoves(CCityGrid* pcGrid)
 static void ShowView(CCityView* pcView, CCityGrid* pcGrid, Ptr<CCityArea> pArea)
 {
 	pcView->SetDrawn(pcGrid);
-	pArea->Show(pcView->GetMiddle(), pcView->GetLevels(), pcView->GetOffset());
+	pArea->Show(pcView->GetMiddle(), pcView->GetLevels(), pcView->GetOffset(), pcView->GetGround());
 }
 
 
@@ -157,6 +170,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	int32					iOff;
 	int32					iWrongStorey;
 	int32					iFar;
+	int32					iAway;
 	int32					iUnseen;
 	int32					iWrongEdge;
 	bool					bEdge;
@@ -181,6 +195,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	iWrongEdge = 0;
 	iWrongStorey = 0;
 	iFar = 0;
+	iAway = 0;
 	for (iWho = 0; iWho < (int32)pcPeople->NumWhos(); iWho += iStep)
 	{
 		cView.GoToPerson(&pSimulation, pArea, (uint16)iWho, false, false);
@@ -202,6 +217,9 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 			{
 				iIndoors++;
 				iWrongStorey += ((cView.GetStorey() == sPerson.iStorey) && (cView.GetLevels() == sPerson.iStorey * LEVELS_IN_STOREY + 1)) ? 0 : 1;
+				//Theirs is the one that's open, however high the ground behind it is.
+				iWrongStorey += (pArea->GetLevelsAt(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT) == sPerson.iStorey * LEVELS_IN_STOREY + 1) ? 0 : 1;
+				iAway += (pcMaker->mcGrid.GetGroundHeight(cView.GetMiddle().x, cView.GetMiddle().y) != cView.GetGround()) ? 1 : 0;
 			}
 			else
 			{
@@ -230,6 +248,7 @@ static void TestCityViewPeople(CCityMaker* pcMaker, CPictureStore* pcStore)
 	AssertInt(0, iWrongEdge);
 	AssertInt(0, iWrongStorey);
 	AssertInt(0, iFar);
+	AssertTrue(iAway > 0);
 
 	//A room's storey is looked down into, and a building that isn't gone into is shown whole.
 	cView.ShowStorey(-1);
@@ -267,7 +286,7 @@ void TestCityView(void)
 	cMaker.Make(2, 192, 160);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 
-	TestCityViewStoreys();
+	TestCityViewStoreys(&cMaker.mcGrid);
 	TestCityViewMoves(&cMaker.mcGrid);
 	TestCityViewPeople(&cMaker, &cStore);
 

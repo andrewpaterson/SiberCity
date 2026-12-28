@@ -24,11 +24,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CitySimulation.h"
 
 
-#define CITY_VIEW_ALL_LEVELS	41		//The tallest building's storeys and its roof.
+#define CITY_VIEW_ALL_LEVELS	CITY_AREA_ALL_LEVELS
 
 
 //Which part of a city is looked at, and how many of its levels are shown.  Where someone or somewhere indoors is looked at
 //their storey's looked down into, and once they aren't there are as many levels again as there were before.
+//
+//The levels are over the ground in the middle, or while a storey's shown over the ground of the building it's in, which can be
+//some way from there: what's in the middle of the area is the storey, and the ground there is behind it.
 //
 //The ground in the middle is always the city's, but for a point that's gone to: one that's high up by the edge is in the middle
 //with what's past the city beneath it, until the view's moved.
@@ -39,6 +42,7 @@ protected:
 	SInt32Vec2	msOffset;			//Of the area's middle from that cell's, in the area's pixels,
 	SInt32Vec2	msPast;				//and how much further it is for somewhere high up by the city's edge, or 0.
 	int32		miLevels;
+	int32		miGround;			//The height of the ground they're over, or CITY_AREA_OWN_GROUND.
 	int32		miStorey;			//The one that's shown for someone or somewhere indoors, or -1.
 	int32		miLevelsOutside;	//How many are shown once it isn't.
 	bool		mbMoved;			//And the area isn't drawn there yet.
@@ -50,7 +54,7 @@ public:
 	void		MoveBy(int32 x, int32 y);
 	void		SetLevels(int32 iLevels);
 	void		ChooseLevels(int32 iLevels, bool bFollows);
-	void		ShowStorey(int32 iStorey);
+	void		ShowStorey(int32 iStorey, int32 iGround = CITY_AREA_OWN_GROUND);
 	void		GoToPerson(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, uint16 uiWho, bool bAlways, bool bCut);
 	void		GoToPlace(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, SPlace sPlace);
 	void		GoToPoint(Ptr<CCityArea> pArea, SInt32Vec3 sPoint);
@@ -61,10 +65,12 @@ public:
 	SInt32Vec2	GetMiddle(void) const;
 	SInt32Vec2	GetOffset(void) const;
 	int32		GetLevels(void) const;
+	int32		GetGround(void) const;
 	int32		GetStorey(void) const;
 	bool		IsMoved(void) const;
 
 protected:
+	void		SetGround(int32 iGround);
 	void		Put(SInt32Vec2 sMiddle, SInt32Vec2 sOffset, SInt32Vec2 sPast);
 };
 

@@ -163,7 +163,8 @@ static void AddGathering(CCityBehaviour* pcPeople, SSightCount* psCount, ECitySi
 	if (eKind == SG_Platform)
 	{
 		sCell = GetPlaceCell(sSight.sPlace);
-		sSight.iRaised = pcPeople->GetWalkers()->Get(psCount->uiWho)->sPlace.z / WALK_UNITS / PATTERN_SIZE - pcPeople->GetParts()->pcCity->mcGrid.GetGroundLevel(sCell.x, sCell.y);
+		sSight.iRaised = pcPeople->GetWalkers()->Get(psCount->uiWho)->sPlace.z / WALK_UNITS;
+		sSight.iRaised = (sSight.iRaised - pcPeople->GetParts()->pcCity->mcGrid.GetGroundHeight(sCell.x, sCell.y)) / PATTERN_SIZE;
 	}
 	sSight.uiWhere = uiWhere;
 	sSight.iWorth = gasSightKinds[eKind].iWorth + Lesser((int32)psCount->uiMany, SIGHT_MOST_COUNTED) * gasSightKinds[eKind].iEach;

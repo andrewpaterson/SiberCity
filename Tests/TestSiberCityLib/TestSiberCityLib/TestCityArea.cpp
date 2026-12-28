@@ -461,6 +461,138 @@ void TestCityAreaDrop(void)
 }
 
 
+/** How many signs would be left over a wall that's cut off under them, and how many are over one. **/
+static int32 CountFloatingSigns(CCityGrid* pcGrid, Ptr<CCityArea> pArea, int32* piSigns)
+{
+	SCityProp*	psProps;
+	SInt32Vec2	sWall;
+	size		uiProps;
+	int32		iFloating;
+	int32		x;
+	int32		y;
+
+	iFloating = 0;
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < pcGrid->GetWidth(); x++)
+		{
+			for (uiProps = pcGrid->GetProps(x, y, &psProps); uiProps > 0; uiProps--, psProps++)
+			{
+				sWall = GetBeside(x, y, (ECitySide)(psProps->uiPlace >> PROP_TURN_SHIFT));
+				if (IsOnWallFace(psProps->uiProp) && pcGrid->IsInside(sWall.x, sWall.y) && (psProps->uiLevel < pcGrid->GetGroundLevel(x, y) + pArea->GetLevelsAt(x, y)) &&
+					(pcGrid->GetPropPlace(x, y, psProps).z >= pcGrid->GetGroundHeight(sWall.x, sWall.y) + pArea->GetLevelsAt(sWall.x, sWall.y) * PATTERN_SIZE))
+				{
+					(*piSigns)++;
+					iFloating += pArea->IsPropCut(x, y, psProps) ? 0 : 1;
+				}
+			}
+		}
+	}
+	return iFloating;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On ground that isn't all as high the city's cut off at one height: every
+// building at whichever of its storeys is nearest that, all of it alike,
+// and none under its ground floor.  No sign's left over a wall that's gone.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityAreaHeights(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	Ptr<CCityArea>	pArea;
+	CCityGrid*		pcGrid;
+	SInt32Vec2		sMiddle;
+	int32			iLevels;
+	int32			iGround;
+	int32			iOver;
+	int32			iMore;
+	int32			iFewer;
+	int32			iWrong;
+	int32			iSigns;
+	int32			iFloating;
+	int32			iLow;
+	int32			iHigh;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 192);
+	pcGrid = &cMaker.mcGrid;
+	cStore.Init(pcGrid, &cMaker.mcPictures, NULL);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(pcGrid, &cStore, 640, 480);
+	iLow = 0;
+	iHigh = 0;
+	iMore = 0;
+	iFewer = 0;
+	iWrong = 0;
+	iSigns = 0;
+	iFloating = 0;
+	for (iLevels = 1; iLevels <= 6; iLevels++)
+	{
+		sMiddle.Init(40 * iLevels, 26 * iLevels);
+		AssertTrue(pArea->Show(sMiddle, iLevels));
+		AssertInt(iLevels, pArea->GetLevelsAt(sMiddle.x, sMiddle.y));
+		iGround = pcGrid->GetGroundHeight(sMiddle.x, sMiddle.y);
+		for (y = 0; y < pcGrid->GetDepth(); y++)
+		{
+			for (x = 0; x < pcGrid->GetWidth(); x++)
+			{
+				iOver = pcGrid->GetGroundHeight(x, y) + pArea->GetLevelsAt(x, y) * PATTERN_SIZE - iGround - iLevels * PATTERN_SIZE;
+				iMore += (pArea->GetLevelsAt(x, y) > iLevels) ? 1 : 0;
+				iFewer += (pArea->GetLevelsAt(x, y) < iLevels) ? 1 : 0;
+				iWrong += (iOver < -PATTERN_SIZE) ? 1 : 0;
+				iWrong += ((iOver > PATTERN_SIZE) && (pArea->GetLevelsAt(x, y) != 1)) ? 1 : 0;
+				iWrong += (pArea->GetLevelsAt(x, y) < 1) ? 1 : 0;
+				iWrong += ((pArea->GetLevelsAt(x, y) != 1) && ((pArea->GetLevelsAt(x, y) - iLevels) % LEVELS_IN_STOREY != 0)) ? 1 : 0;
+				iLow = Lesser(iLow, iOver);
+				iHigh = Greater(iHigh, iOver);
+			}
+		}
+	}
+	for (iLevels = 1; iLevels <= 4; iLevels++)
+	{
+		for (iGround = 0; iGround < CITY_HEIGHTS_MOST; iGround += PATTERN_SIZE)
+		{
+			AssertTrue(pArea->Show(sMiddle, iLevels, SInt32Vec2(0, 0), iGround));
+			iFloating += CountFloatingSigns(pcGrid, pArea, &iSigns);
+		}
+	}
+	gcLogger.Info2("Cut from ", IntToString(iLow), " to ", IntToString(iHigh), " fine cells off the height, ", IntToString(iSigns), " signs over their walls", NULL);
+	AssertTrue(iMore > 0);
+	AssertTrue(iFewer > 0);
+	AssertTrue(iSigns > 0);
+	AssertInt(0, iWrong);
+	AssertInt(0, iFloating);
+
+	//Over another ground than the middle's, by a storey's height at a time, and all of them wherever it is.
+	iGround = pcGrid->GetGroundHeight(sMiddle.x, sMiddle.y);
+	AssertTrue(pArea->Show(sMiddle, 5, SInt32Vec2(0, 0), iGround + LEVELS_IN_STOREY * PATTERN_SIZE));
+	AssertInt(5, pArea->GetLevels());
+	AssertInt(5 + LEVELS_IN_STOREY, pArea->GetLevelsAt(sMiddle.x, sMiddle.y));
+	AssertTrue(pArea->Show(sMiddle, CITY_AREA_ALL_LEVELS, SInt32Vec2(0, 0), 0));
+	iFewer = 0;
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; x < pcGrid->GetWidth(); x++)
+		{
+			iFewer += (pArea->GetLevelsAt(x, y) < CITY_AREA_ALL_LEVELS) ? 1 : 0;
+		}
+	}
+	AssertInt(0, iFewer);
+
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Neon lights what's round it and is itself as it was painted.  What's drawn
@@ -588,6 +720,7 @@ void TestCityArea(void)
 	TestPropPieces();
 	TestTallProps();
 	TestPropsInOrder();
+	TestCityAreaHeights();
 	TestCityAreaDrop();
 	TestAreaGlow();
 

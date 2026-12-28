@@ -39,6 +39,7 @@ void CCityArea::Init(CCityGrid* pcGrid, CPictureStore* pcStore, int32 iWidth, in
 	msMiddle.Init(0, 0);
 	msOffset.Init(0, 0);
 	miLevels = 0;
+	miGround = 0;
 	meBoard = eBoard;
 	mcDepths.Init(pcStore, iWidth, iHeight);
 	mcGlow.Init(pcStore, iWidth, iHeight);
@@ -72,6 +73,7 @@ void CCityArea::Class(void)
 	U_Data(SInt32Vec2, msMiddle);
 	U_Data(SInt32Vec2, msOffset);
 	U_Int32(miLevels);
+	U_Int32(miGround);
 	U_Enum(meBoard);
 	U_Data(CAreaDepths, mcDepths);
 	U_Data(CAreaGlow, mcGlow);
@@ -123,6 +125,30 @@ SInt32Vec2 CCityArea::GetOffset(void) const { return msOffset; }
 int32 CCityArea::GetLevels(void) const { return miLevels; }
 int32 CCityArea::GetWidth(void) { return mcDepths.GetWidth(); }
 int32 CCityArea::GetHeight(void) { return mcDepths.GetHeight(); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of a column's levels are drawn, from its own ground: more where
+// that's lower than the ground the area's levels are over and fewer where
+// it's higher, by whole storeys.  All of them are if all of the area's are.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityArea::GetLevelsAt(int32 x, int32 y)
+{
+	int32	iStorey;
+	int32	iLower;
+	int32	iStoreys;
+
+	iStorey = LEVELS_IN_STOREY * PATTERN_SIZE;
+	iLower = miGround - mpcGrid->GetGroundHeight(x, y);
+	iStoreys = (abs(iLower) + iStorey / 2) / iStorey;
+	if (iLower >= 0)
+	{
+		return miLevels + iStoreys * LEVELS_IN_STOREY;
+	}
+	return (miLevels >= CITY_AREA_ALL_LEVELS) ? miLevels : Greater(1, miLevels - iStoreys * LEVELS_IN_STOREY);
+}
 int32 CCityArea::GetReach(void) { return mcDepths.GetWidth() / CELL_HALF_WIDTH + mcDepths.GetHeight() / CELL_HALF_HEIGHT; }	//Game cells: nothing further from its middle than this, either way, is on it.
 size CCityArea::NumSprites(void) { return mpSprites->NumSprites(); }
 CAreaDepths* CCityArea::GetDepths(void) { return &mcDepths; }
@@ -338,14 +364,18 @@ void CCityArea::AddShown(size uiPicture, SInt32Vec2 sPlace, int32 iDepth, SInt32
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::IsCut(int32 x, int32 y, int32 iLevel)
 {
-	return ((miLevels % LEVELS_IN_STOREY) == 1) && (iLevel == mpcGrid->GetGroundLevel(x, y) + miLevels - 1) && (mpcGrid->GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR);
+	int32	iLevels;
+
+	iLevels = GetLevelsAt(x, y);
+	return ((iLevels % LEVELS_IN_STOREY) == 1) && (iLevel == mpcGrid->GetGroundLevel(x, y) + iLevels - 1) && (mpcGrid->GetPattern(x, y, iLevel + 1).uiPattern != PATTERN_AIR);
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether something hangs on the outside of a wall that's been cut off low
-// and so isn't shown.  A balcony still is, as it's below that.
+// and so isn't shown, or is over all of the wall that is.  A balcony still
+// is, as it's below that.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
@@ -355,6 +385,7 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 	size		uiPicture;
 	int32		iUp;
 	int32		iLevel;
+	int32		iLevels;
 
 	if (!IsOnWallFace(psProp->uiProp))
 	{
@@ -365,8 +396,13 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 	{
 		return false;
 	}
-	iLevel = mpcGrid->GetGroundLevel(sWall.x, sWall.y) + miLevels - 1;
-	iUp = mpcGrid->GetPropPlace(x, y, psProp).z - mpcGrid->GetGroundHeight(sWall.x, sWall.y) - (miLevels - 1) * PATTERN_SIZE;
+	iLevels = GetLevelsAt(sWall.x, sWall.y);
+	iLevel = mpcGrid->GetGroundLevel(sWall.x, sWall.y) + iLevels - 1;
+	iUp = mpcGrid->GetPropPlace(x, y, psProp).z - mpcGrid->GetGroundHeight(sWall.x, sWall.y) - (iLevels - 1) * PATTERN_SIZE;
+	if (iUp >= PATTERN_SIZE)
+	{
+		return true;
+	}
 	return (iUp >= 0) && IsCut(sWall.x, sWall.y, iLevel) && mpcStore->FindShownCell(sWall.x, sWall.y, iLevel, &uiPicture, &sPlace) && mpcStore->FindPart(&uiPicture, RP_Cut);
 }
 
@@ -424,7 +460,7 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 
 	uiProps = mpcGrid->GetProps(x, y, &psProps);
 	uiFirst = 0;
-	iLevels = mpcGrid->GetGroundLevel(x, y) + miLevels;
+	iLevels = mpcGrid->GetGroundLevel(x, y) + GetLevelsAt(x, y);
 	iTop = mpcGrid->GetLevels(x, y);
 	iDepth = (x + y) * PATTERN_SIZE * DEPTH_UNITS;
 	for (iLevel = 0; (iLevel < iLevels) && ((uiFirst < uiProps) || (iLevel < iTop)); iLevel++)
@@ -466,7 +502,7 @@ int32 CCityArea::GetSplitLevel(int32 x, int32 y, const SCityProp* psProp)
 	int32	iLevel;
 	int32	iMost;
 
-	iMost = Lesser(mpcGrid->GetLevels(x, y), mpcGrid->GetGroundLevel(x, y) + miLevels) - 1;
+	iMost = Lesser(mpcGrid->GetLevels(x, y), mpcGrid->GetGroundLevel(x, y) + GetLevelsAt(x, y)) - 1;
 	iLevel = psProp->uiLevel + (((psProp->uiHeight & PROP_HEIGHT_MASK) + mpcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight - 1) >> PATTERN_SHIFT);
 	for (iLevel = Lesser(iLevel, iMost); iLevel > psProp->uiLevel; iLevel--)
 	{
@@ -546,12 +582,12 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 //////////////////////////////////////////////////////////////////////////
 //
 // Draws the area with a game cell in the middle of it, and iLevels of the
-// city's levels.  Every column that could be on the image is looked at:
+// city's levels over ground that's iGround high.  Every column that could be on the image is looked at:
 // those below its bottom edge are in it by as much as they're tall, and
 // what stands on them is.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset)
+bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, int32 iGround)
 {
 	SInt32Vec2	sCity;
 	int32		iAcross;
@@ -563,11 +599,12 @@ bool CCityArea::Show(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset)
 	msMiddle = sMiddle;
 	msOffset = sOffset;
 	miLevels = iLevels;
+	miGround = (iGround == CITY_AREA_OWN_GROUND) ? mpcGrid->GetGroundHeight(sMiddle.x, sMiddle.y) : iGround;
 
 	//How far x - y, and x + y to the back and to the front, can be from the middle's, in game cells.
 	iAcross = ((int32)mpImage->GetWidth() / 2 + abs(sOffset.x)) / CELL_HALF_WIDTH + 2;
 	iUp = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT) / CELL_HALF_HEIGHT + 3;
-	iDown = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iLevels + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
+	iDown = ((int32)mpImage->GetHeight() / 2 + abs(sOffset.y) + CITY_HEIGHTS_MOST * FINE_HEIGHT + (iLevels + LEVELS_IN_STOREY / 2 + PROP_LEVELS) * LEVEL_HEIGHT) / CELL_HALF_HEIGHT + 3;
 
 	sCity = GetPlace(0, 0, 0);
 	mcDepths.Clear();
