@@ -319,7 +319,7 @@ bool IsUnderAny(CCityTraffic* pcTraffic, SInt32Vec3 sPlace)
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		if ((psVehicle->uiLane != CITY_NONE) && (abs(psVehicle->sPlace.z - sPlace.z) < TEST_ANOTHER_ROAD) && IsUnderVehicle(psVehicle, sPlace.x, sPlace.y))
+		if (pcTraffic->IsAbout(psVehicle) && (abs(psVehicle->sPlace.z - sPlace.z) < TEST_ANOTHER_ROAD) && IsUnderVehicle(psVehicle, sPlace.x, sPlace.y))
 		{
 			return true;
 		}
@@ -376,10 +376,10 @@ int32 CountTouching(CCityTraffic* pcTraffic)
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		for (uiOther = ui + 1; (psVehicle->uiLane != CITY_NONE) && (uiOther < pcTraffic->NumVehicles()); uiOther++)
+		for (uiOther = ui + 1; pcTraffic->IsAbout(psVehicle) && (uiOther < pcTraffic->NumVehicles()); uiOther++)
 		{
 			psOther = pcTraffic->GetVehicle(uiOther);
-			if ((psOther->uiLane != CITY_NONE) && (abs(psOther->sPlace.z - psVehicle->sPlace.z) < TEST_ANOTHER_ROAD) && (GetWalkFar(psOther->sPlace, psVehicle->sPlace) < 3 * TRAFFIC_CELL))
+			if (pcTraffic->IsAbout(psOther) && (abs(psOther->sPlace.z - psVehicle->sPlace.z) < TEST_ANOTHER_ROAD) && (GetWalkFar(psOther->sPlace, psVehicle->sPlace) < 3 * TRAFFIC_CELL))
 			{
 				iTouching += (DoVehiclesTouch(psVehicle, psOther) || DoVehiclesTouch(psOther, psVehicle)) ? 1 : 0;
 			}

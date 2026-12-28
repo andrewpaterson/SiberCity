@@ -117,7 +117,7 @@ void CCityBehaviour::CountPassing(void)
 	for (ui = 0; (msParts.pcTraffic != NULL) && (ui < msParts.pcTraffic->NumVehicles()); ui++)
 	{
 		psVehicle = msParts.pcTraffic->GetVehicle(ui);
-		if (psVehicle->uiLane != CITY_NONE)
+		if (msParts.pcTraffic->IsAbout(psVehicle))
 		{
 			mcLayers.AddVehicle(GetWalkCell(psVehicle->sPlace));
 		}

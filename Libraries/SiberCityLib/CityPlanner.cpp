@@ -1172,6 +1172,7 @@ void CCityPlanner::PlanUses(void)
 		psLot->eUse = (psLot->eUse >= LU_Yard) ? psLot->eUse : PickUse(psLot);
 	}
 	AddMissingUses();
+	MoveCarParks();
 	for (ui = 0; ui < pasLots->NumElements(); ui++)
 	{
 		SetStoreys(pasLots->Get(ui));
@@ -1201,6 +1202,52 @@ ELotUse CCityPlanner::PickUse(SLayoutLot* psLot)
 		aiWeights[iUse] *= (bFront && (gasLotUseKinds[iUse].iStoreysMax == 0)) ? 2 : 1;
 	}
 	return (ELotUse)PickWeighted(aiWeights, LU_Max, mcRandom.Next(0, SumWeights(aiWeights, LU_Max) - 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Vehicles only get to a car park from a street, so one by an alley changes places with the nearest vacant lot that's by a street.
+// If there's none it's vacant too.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPlanner::MoveCarParks(void)
+{
+	CArrayLayoutLot*	pasLots;
+	SLayoutLot*			psLot;
+	SLayoutLot*			psOther;
+	SLayoutLot*			psBest;
+	size				ui;
+	size				uiOther;
+	int32				iFar;
+	int32				iBest;
+
+	pasLots = mpcLayout->GetLots();
+	for (ui = 0; ui < pasLots->NumElements(); ui++)
+	{
+		psLot = pasLots->Get(ui);
+		if ((psLot->eUse != LU_CarPark) || (psLot->eFrontRoad <= CG_Street))
+		{
+			continue;
+		}
+		psBest = NULL;
+		iBest = INT32_MAX;
+		for (uiOther = 0; uiOther < pasLots->NumElements(); uiOther++)
+		{
+			psOther = pasLots->Get(uiOther);
+			iFar = abs(psOther->cRect.GetLeft() - psLot->cRect.GetLeft()) + abs(psOther->cRect.GetTop() - psLot->cRect.GetTop());
+			if ((psOther->eUse == LU_Vacant) && (psOther->eFrontRoad <= CG_Street) && (iFar < iBest))
+			{
+				psBest = psOther;
+				iBest = iFar;
+			}
+		}
+		psLot->eUse = LU_Vacant;
+		if (psBest != NULL)
+		{
+			psBest->eUse = LU_CarPark;
+		}
+	}
 }
 
 

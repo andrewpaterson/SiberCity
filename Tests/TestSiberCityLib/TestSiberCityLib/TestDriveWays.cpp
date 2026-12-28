@@ -1,0 +1,421 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <math.h>
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySides.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/CityTraffic.h"
+#include "SiberCityLib/DriveWays.h"
+#include "SiberCityLib/OwnedVehicles.h"
+#include "SiberCityLib/ParkingPlaces.h"
+#include "StandardLib/Objects.h"
+#include "TestCityHelpers.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_TRIPS_AT_ONCE		25
+#define TEST_TRIPS_TICKS		24000
+#define TEST_TRIPS_SETS_OFF		14000	//Whoever sets off by then has the rest of the time to get there.
+#define TEST_TRIPS_PEOPLE		4000
+#define TEST_TRIPS_OTHERS		40		//Vehicles that just drive about.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A vehicle that stands in a place to park.
+//
+//////////////////////////////////////////////////////////////////////////
+static void InitParked(SCityVehicle* psDest, CCityMaker* pcMaker, size uiPlace)
+{
+	SParkingPlace*	psPlace;
+
+	psPlace = pcMaker->mcGrid.GetParking()->Get(uiPlace);
+	memset(psDest, 0, sizeof(SCityVehicle));
+	psDest->sPlace = GetParkedMiddle(&pcMaker->mcGrid, psPlace);
+	psDest->uiHeading = (uint8)(psPlace->uiFacing * VEHICLE_HEADINGS_A_SIDE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether any of one that's shrunk by a tenth, as its corners are round and it only points twelve ways, is over the other.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOver(SCityVehicle* psFirst, SCityVehicle* psSecond)
+{
+	float	fFirst;
+	float	fSecond;
+	float	fX;
+	float	fY;
+	float	fLong;
+	float	fWide;
+	int32	iAlong;
+	int32	iAside;
+
+	fFirst = (float)psFirst->uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS;
+	fSecond = (float)psSecond->uiHeading * 6.2831853f / (float)VEHICLE_HEADINGS;
+	for (iAlong = -2; iAlong <= 2; iAlong++)
+	{
+		for (iAside = -1; iAside <= 1; iAside++)
+		{
+			fLong = (float)(iAlong * gasVehicleKinds[psFirst->uiKind].iLength) * 0.225f;
+			fWide = (float)(iAside * gasVehicleKinds[psFirst->uiKind].iWide * WALK_UNITS) * 0.45f;
+			fX = (float)(psFirst->sPlace.x - psSecond->sPlace.x) + fLong * sinf(fFirst) + fWide * cosf(fFirst);
+			fY = (float)(psFirst->sPlace.y - psSecond->sPlace.y) - fLong * cosf(fFirst) + fWide * sinf(fFirst);
+			fLong = fX * sinf(fSecond) - fY * cosf(fSecond);
+			fWide = fX * cosf(fSecond) + fY * sinf(fSecond);
+			if ((fabsf(fLong) < (float)gasVehicleKinds[psSecond->uiKind].iLength * 0.45f) && (fabsf(fWide) < (float)(gasVehicleKinds[psSecond->uiKind].iWide * WALK_UNITS) * 0.45f))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+static bool DoTouch(SCityVehicle* psFirst, SCityVehicle* psSecond) { return IsOver(psFirst, psSecond) || IsOver(psSecond, psFirst); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nearly every place can be driven to and from.  A way out begins where the vehicle stands and ends in its lane, and one in ends where
+// it stands and points as it does there.  Along both there's nothing solid but what's parked in the place itself, and no vehicle
+// that's parked in another is touched.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWays(CCityMaker* pcMaker, CCityTraffic* pcTraffic, CFootPaths* pcPaths)
+{
+	CArrayTemplate<SParkingPlace>*	pasPlaces;
+	CDriveWays*						pcWays;
+	SDriveWay						sWay;
+	SDriveEnd*						psEnd;
+	SCityVehicle					sDriven;
+	SCityVehicle					sParked;
+	SCityVehicle					sOther;
+	SInt32Vec2						sPlace;
+	SInt32Vec2						sHeading;
+	size							ui;
+	size							uiOther;
+	int32							iReached;
+	int32							iKerbs;
+	int32							iBacked;
+	int32							iWrong;
+	int32							iSolid;
+	int32							iTouched;
+	int32							iSteps;
+	int32							iIn;
+	int32							iAt;
+
+	pasPlaces = pcMaker->mcGrid.GetParking();
+	pcWays = pcTraffic->GetDriveWays();
+	iReached = 0;
+	iKerbs = 0;
+	iBacked = 0;
+	iWrong = 0;
+	iSolid = 0;
+	iTouched = 0;
+	iSteps = 0;
+	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
+	{
+		if (!pcWays->IsReached((uint16)ui))
+		{
+			continue;
+		}
+		iReached++;
+		psEnd = pcWays->GetEnd(ui);
+		if (psEnd->bKerb)
+		{
+			iKerbs++;
+			continue;
+		}
+		iBacked += psEnd->bBacked ? 1 : 0;
+		InitParked(&sParked, pcMaker, ui);
+		for (iIn = 0; iIn < 2; iIn++)
+		{
+			iWrong += ((iIn == 0) ? pcWays->FindWayOut((uint16)ui, &sWay) : pcWays->FindWayIn((uint16)ui, &sWay)) ? 0 : 1;
+			pcWays->GetSpot(&sWay, (iIn == 0) ? 0 : sWay.iLength, &sPlace, &sHeading);
+			iWrong += ((abs(sPlace.x - sParked.sPlace.x) <= 1) && (abs(sPlace.y - sParked.sPlace.y) <= 1) && (GetNearestHeading(sHeading.x, sHeading.y) == sParked.uiHeading)) ? 0 : 1;
+			for (iAt = 0; iAt < sWay.iLength; iAt += TRAFFIC_CELL / 8)
+			{
+				pcWays->GetSpot(&sWay, iAt, &sPlace, &sHeading);
+				iSteps++;
+				sDriven = sParked;
+				sDriven.sPlace.x = sPlace.x;
+				sDriven.sPlace.y = sPlace.y;
+				sDriven.uiHeading = GetNearestHeading(sHeading.x, sHeading.y);
+				if (pcMaker->mcGrid.HasSolid(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS, pcPaths->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS) / WALK_UNITS + 2, 2) && (GetWalkFar(SInt32Vec3(sPlace.x, sPlace.y, 0), SInt32Vec3(sParked.sPlace.x, sParked.sPlace.y, 0)) > TRAFFIC_CELL * 5 / 4))
+				{
+					iSolid++;
+				}
+				for (uiOther = 0; uiOther < pasPlaces->NumElements(); uiOther++)
+				{
+					if ((uiOther == ui) || (abs(pasPlaces->Get(uiOther)->uiX * TRAFFIC_CELL - sPlace.x) > 3 * TRAFFIC_CELL) || (abs(pasPlaces->Get(uiOther)->uiY * TRAFFIC_CELL - sPlace.y) > 3 * TRAFFIC_CELL))
+					{
+						continue;
+					}
+					InitParked(&sOther, pcMaker, uiOther);
+					iTouched += DoTouch(&sDriven, &sOther) ? 1 : 0;
+				}
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iReached), " of ", IntToString((int32)pasPlaces->NumElements()), " places can be driven to: ", IntToString(iKerbs), " at kerbs, ", IntToString(iBacked), " backed into from the road; ",
+		IntToString(iSolid), " of ", IntToString(iSteps), " steps in something solid, ", IntToString(iTouched), " touch what's parked", NULL);
+	AssertTrue(iReached * 10 > (int32)pasPlaces->NumElements() * 9);
+	AssertTrue(iKerbs > 20);
+	AssertTrue(iReached - iKerbs > 100);
+	AssertInt(0, iWrong);
+	AssertTrue(iSolid * 10000 < iSteps);
+	AssertTrue(iTouched * 200 < iSteps);		//Where a wall leaves less than a lane to turn in, they pass within a hand's breadth.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lanes of a route join each other, from the one it begins on to the place's own.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoutes(CCityMaker* pcMaker, CCityTraffic* pcTraffic)
+{
+	CDriveWays*			pcWays;
+	STrafficJunction*	psJunction;
+	uint16				auiLanes[DRIVE_LANES_MOST];
+	size				uiNum;
+	size				ui;
+	uint16				uiTo;
+	int32				iFound;
+	int32				iAsked;
+	int32				iWrong;
+	int32				iOut;
+	int32				iSide;
+	int32				iJoined;
+	int32				i;
+
+	pcWays = pcTraffic->GetDriveWays();
+	uiNum = pcMaker->mcGrid.GetParking()->NumElements();
+	iFound = 0;
+	iAsked = 0;
+	iWrong = 0;
+	iOut = 0;
+	for (ui = 0; ui < uiNum; ui += 7)
+	{
+		uiTo = (uint16)((ui * 31 + 17) % uiNum);
+		if ((uiTo == ui) || !pcWays->IsReached((uint16)ui) || !pcWays->IsReached(uiTo))
+		{
+			continue;
+		}
+		iAsked++;
+		if (pcWays->FindRoute(pcWays->GetEnd(ui)->uiLane, pcWays->GetEnd(ui)->iAlong, uiTo, auiLanes) == INT32_MAX)
+		{
+			continue;
+		}
+		iFound++;
+		iWrong += (auiLanes[0] == pcWays->GetEnd(ui)->uiLane) ? 0 : 1;
+		for (i = 0; auiLanes[i + 1] != CITY_NONE; i++)
+		{
+			iWrong += (pcTraffic->GetLane(auiLanes[i + 1])->uiRoad == TR_Street) ? 0 : 1;
+			if (pcTraffic->GetLane(auiLanes[i])->uiTo == CITY_NONE)
+			{
+				//Out of the city and back in by the road's other side.
+				iOut++;
+				iWrong += ((pcTraffic->GetLane(auiLanes[i + 1])->uiFrom == CITY_NONE) && (pcTraffic->GetLane(auiLanes[i + 1])->uiSide == GetOppositeSide(pcTraffic->GetLane(auiLanes[i])->uiSide))) ? 0 : 1;
+				continue;
+			}
+			psJunction = pcTraffic->GetJunction(pcTraffic->GetLane(auiLanes[i])->uiTo);
+			iJoined = 0;
+			for (iSide = 0; iSide < CS_Max; iSide++)
+			{
+				iJoined += ((psJunction->aauiOut[iSide][0] == auiLanes[i + 1]) || (psJunction->aauiOut[iSide][1] == auiLanes[i + 1])) ? 1 : 0;
+			}
+			iWrong += (iJoined == 1) ? 0 : 1;
+		}
+		iWrong += (auiLanes[i] == pcWays->GetEnd(uiTo)->uiLane) ? 0 : 1;
+	}
+	gcLogger.Info2(IntToString(iFound), " of ", IntToString(iAsked), " routes found, that leave the city ", IntToString(iOut), " times", NULL);
+	AssertInt(0, iWrong);
+	AssertInt(iAsked, iFound);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Vehicles go from place to place all over a city that has its people and its other traffic about.  Every one gets there, to a place
+// that's its own, and touches neither another that drives nor one that's parked, and nobody's run over.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestTrips(CCityMaker* pcMaker)
+{
+	CArrayTemplate<int32>	aiHeld;			//By place: whether something stands there or is on its way there.
+	CArrayTemplate<int32>	aiBegan;		//By vehicle: when it set off.
+	Ptr<CCitySimulation>	pSimulation;
+	CCityTraffic*			pcTraffic;
+	CCityWalkers*			pcWalkers;
+	COwnedVehicles*			pcOwned;
+	SCityVehicle*			psVehicle;
+	SCityVehicle			sParked;
+	SCityWalker*			psWalker;
+	size					uiPlaces;
+	size					uiFirst;
+	size					ui;
+	size					uiPlace;
+	uint32					uiRandom;
+	uint16					uiFrom;
+	uint16					uiTo;
+	uint16					uiWho;
+	int32					iTick;
+	int32					iOut;
+	int32					iThere;
+	int32					iTouching;
+	int32					iParked;
+	int32					iRunOver;
+	int32					iLongest;
+	int32					iRefused;
+	int64					iTicks;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, TEST_TRIPS_PEOPLE, TEST_TRIPS_OTHERS);
+	pcTraffic = pSimulation->GetTraffic();
+	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
+	pcOwned = pSimulation->GetBehaviour()->GetVehicles();
+	uiPlaces = pcMaker->mcGrid.GetParking()->NumElements();
+	InitFilled(&aiHeld, uiPlaces, 0);
+	InitFilled(&aiBegan, pcTraffic->NumVehicles(), 0);
+	for (ui = 0; ui < pcOwned->NumVehicles(); ui++)
+	{
+		*aiHeld.Get(pcOwned->Get(ui)->uiPlace) = 1;
+	}
+	uiFirst = pcTraffic->NumVehicles() - pcTraffic->NumTrips();
+	uiRandom = 12345;
+	iOut = 0;
+	iThere = 0;
+	iTouching = 0;
+	iParked = 0;
+	iRunOver = 0;
+	iLongest = 0;
+	iRefused = 0;
+	iTicks = 0;
+	for (iTick = 0; iTick < TEST_TRIPS_TICKS; iTick++)
+	{
+		if ((iTick < TEST_TRIPS_SETS_OFF) && (iOut < TEST_TRIPS_AT_ONCE) && ((iTick & 7) == 0))
+		{
+			uiRandom = uiRandom * 1103515245 + 12345;
+			uiFrom = (uint16)((uiRandom >> 8) % uiPlaces);
+			uiRandom = uiRandom * 1103515245 + 12345;
+			uiTo = (uint16)((uiRandom >> 8) % uiPlaces);
+			if ((*aiHeld.Get(uiFrom) == 1) && (*aiHeld.Get(uiTo) == 0) && pcTraffic->GetDriveWays()->IsReached(uiFrom) && pcTraffic->GetDriveWays()->IsReached(uiTo))
+			{
+				uiWho = pcTraffic->SetOff((uint8)((uiRandom >> 20) % VEHICLE_KINDS), 1, uiFrom, uiTo);
+				iRefused += (uiWho == CITY_NONE) ? 1 : 0;
+				if (uiWho != CITY_NONE)
+				{
+					*aiHeld.Get(uiFrom) = 0;
+					*aiHeld.Get(uiTo) = 2;
+					*aiBegan.Get(uiWho) = iTick;
+					iOut++;
+				}
+			}
+		}
+		pSimulation->Tick();
+		for (ui = uiFirst; ui < pcTraffic->NumVehicles(); ui++)
+		{
+			if (pcTraffic->IsThere((uint16)ui))
+			{
+				iThere++;
+				iOut--;
+				iTicks += iTick - *aiBegan.Get(ui);
+				iLongest = Greater(iLongest, iTick - *aiBegan.Get(ui));
+				*aiHeld.Get(pcTraffic->GetTrip((uint16)ui)->uiTo) = 1;
+				pcTraffic->EndTrip((uint16)ui);
+			}
+		}
+		if ((iTick & 7) != 0)
+		{
+			continue;
+		}
+		iTouching += CountTouching(pcTraffic);
+		for (ui = uiFirst; ui < pcTraffic->NumVehicles(); ui++)
+		{
+			psVehicle = pcTraffic->GetVehicle(ui);
+			for (uiPlace = 0; pcTraffic->IsAbout(psVehicle) && (uiPlace < uiPlaces); uiPlace++)
+			{
+				if (*aiHeld.Get(uiPlace) == 1)
+				{
+					InitParked(&sParked, pcMaker, uiPlace);
+					if (GetWalkFar(sParked.sPlace, psVehicle->sPlace) < 3 * TRAFFIC_CELL)
+					{
+						iParked += DoTouch(psVehicle, &sParked) ? 1 : 0;
+					}
+				}
+			}
+			for (uiPlace = 0; pcTraffic->IsAbout(psVehicle) && (uiPlace < pcWalkers->NumWalking()); uiPlace++)
+			{
+				psWalker = pcWalkers->Get(pcWalkers->GetWalking(uiPlace));
+				if ((psWalker->uiLeg == WK_Street) && (GetWalkFar(psWalker->sPlace, psVehicle->sPlace) < 2 * TRAFFIC_CELL) && IsUnderVehicle(psVehicle, psWalker->sPlace.x, psWalker->sPlace.y))
+				{
+					iRunOver++;
+				}
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iThere), " trips, ", IntToString((int32)(iTicks / Greater(iThere, 1))), " ticks each and ", IntToString(iLongest), " at most, ", IntToString(iOut), " still on their way, ", IntToString(iRefused), " refused; touching: ",
+		IntToString(iTouching), " driving, ", IntToString(iParked), " parked, ", IntToString(iRunOver), " people", NULL);
+	AssertTrue(iThere > 100);
+	AssertInt(0, iOut);
+	AssertInt(0, iRefused);
+	AssertTrue(iTouching <= 20);		//Of 3,000 times that all of them are looked at: corners that pass each other.
+	AssertTrue(iParked <= 15);
+	AssertInt(0, iRunOver);
+	aiBegan.Kill();
+	aiHeld.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestDriveWays(void)
+{
+	CCityMaker		cMaker;
+	CFootPaths		cPaths;
+	CCityTraffic	cTraffic;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 256);
+	InitTestPaths(&cPaths, &cMaker);
+	cTraffic.Init();
+	cTraffic.Make(&cMaker, &cPaths, 1);
+	TestWays(&cMaker, &cTraffic, &cPaths);
+	TestRoutes(&cMaker, &cTraffic);
+	cTraffic.Kill();
+	cPaths.Kill();
+	TestTrips(&cMaker);
+	cMaker.Kill();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

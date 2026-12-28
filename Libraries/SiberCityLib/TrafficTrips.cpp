@@ -1,0 +1,635 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "CityMaker.h"
+#include "CitySides.h"
+#include "CityTraffic.h"
+#include "ParkingPlaces.h"
+
+
+#define TRIP_SPEED			64		//Off the road, a tick,
+#define TRIP_BACK_SPEED		36		//and backwards.
+#define TRIP_QUICKEN		2
+#define TRIP_BRAKE			4
+#define TRIP_BACKS_NEAR		(8 * TRAFFIC_CELL)	//From where it stops to back in, for whoever's behind to know of it.
+#define TRIP_ASK_EARLY		600		//How far from where it turns in a vehicle has its way in kept for it.
+#define TRIP_ASKED			3		//Ticks until it knows who's on that.
+#define TRIP_WAITS_MOST		400		//Ticks that it stands in the road for that before it drives round again.
+#define TRIP_AWAY			200		//Ticks that it's out of the city, to come back by the road's other side.
+#define TRIP_MARK_EVERY		(TRAFFIC_CELL / 2)
+#define TRIP_MARK_WIDE		200		//From its middle to each side.
+#define TRIP_BEHIND			(TRAFFIC_CELL * 5 / 4)	//What it's so far past isn't kept for it.
+#define TRIP_PEOPLE_NEAR	(TRAFFIC_CELL * 3 / 4)
+
+#define DRIVEN_KEPT			0x7f	//How many of a vehicle's marks are on a game cell,
+#define DRIVEN_HELD			0x80	//and whether anybody may step into it.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Room for those that go from one place to another, after all of the other vehicles.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::AddTrips(void)
+{
+	SCityVehicle*	psVehicle;
+	SCityTrip*		psTrip;
+	size			ui;
+
+	mauiDriven.AddNum(mauiCrossings.NumElements());
+	mauiDriven.Zero();
+	if (mpcCity->mcGrid.GetParking()->IsEmpty())
+	{
+		return;
+	}
+	for (ui = 0; ui < TRAFFIC_TRIPS_MOST; ui++)
+	{
+		psTrip = masTrips.Add();
+		memset(psTrip, 0, sizeof(SCityTrip));
+		psVehicle = masVehicles.Add();
+		memset(psVehicle, 0, sizeof(SCityVehicle));
+		psVehicle->uiLane = CITY_NONE;
+		psVehicle->uiNext = CITY_NONE;
+		psVehicle->uiAhead = CITY_NONE;
+		psVehicle->uiBehind = CITY_NONE;
+		psVehicle->uiLeaving = CITY_NONE;
+		psVehicle->uiLine = CITY_NONE;
+		psVehicle->uiTrip = (uint16)ui;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CDriveWays* CCityTraffic::GetDriveWays(void) { return &mcDriveWays; }
+size CCityTraffic::NumTrips(void) const { return masTrips.NumElements(); }
+SCityTrip* CCityTraffic::GetTrip(uint16 uiVehicle) { return masTrips.Get(masVehicles.Get(uiVehicle)->uiTrip); }
+bool CCityTraffic::IsThere(uint16 uiVehicle) { return GetTrip(uiVehicle)->uiState == TS_There; }
+void CCityTraffic::EndTrip(uint16 uiVehicle) { GetTrip(uiVehicle)->uiState = TS_None; }
+bool CCityTraffic::IsOnLastLane(SCityVehicle* psVehicle) { return (psVehicle->uiTrip != CITY_NONE) && (masTrips.Get(psVehicle->uiTrip)->auiLanes[masTrips.Get(psVehicle->uiTrip)->uiAt + 1] == CITY_NONE); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a vehicle's on its way through a game cell off the road, and if it's crossing the pavement there so that nobody steps out
+// before it.  They're asked by those who walk, on many threads.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsDriven(SInt32Vec2 sCell) { return !mauiDriven.IsEmpty() && mpcCity->mcLayout.IsInside(sCell.x, sCell.y) && (*mauiDriven.Get(mpcCity->mcLayout.GetCellIndex(sCell.x, sCell.y)) != 0); }
+bool CCityTraffic::IsHeld(SInt32Vec2 sCell) { return IsDriven(sCell) && ((*mauiDriven.Get(mpcCity->mcLayout.GetCellIndex(sCell.x, sCell.y)) & DRIVEN_HELD) != 0); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Something that stands in one place to park is to be driven to another, that's free until it's there.  Returns the number of the
+// vehicle that drives there, or CITY_NONE if there's no way or too many are on their way already.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityTraffic::SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 uiTo)
+{
+	SParkingPlace*	psPlace;
+	SCityVehicle*	psVehicle;
+	SCityTrip*		psTrip;
+	SDriveEnd*		psEnd;
+	SInt32Vec3		sMiddle;
+	SInt32Vec2		sStep;
+	size			ui;
+
+	for (ui = 0; (ui < masTrips.NumElements()) && (masTrips.Get(ui)->uiState != TS_None); ui++)
+	{
+	}
+	if ((ui == masTrips.NumElements()) || (uiFrom == uiTo) || !mcDriveWays.IsReached(uiFrom) || !mcDriveWays.IsReached(uiTo))
+	{
+		return CITY_NONE;
+	}
+	psTrip = masTrips.Get(ui);
+	psVehicle = masVehicles.Get(masVehicles.NumElements() - masTrips.NumElements() + ui);
+	psEnd = mcDriveWays.GetEnd(uiFrom);
+	memset(psTrip, 0, sizeof(SCityTrip));
+	if (mcDriveWays.FindRoute(psEnd->uiLane, psEnd->iAlong, uiTo, psTrip->auiLanes) == INT32_MAX)
+	{
+		return CITY_NONE;
+	}
+	psTrip->uiFrom = uiFrom;
+	psTrip->uiTo = uiTo;
+	psTrip->uiState = TS_ComingOut;
+	if (psEnd->bKerb)
+	{
+		//Its way's only where it stands, and the way it points.
+		psPlace = mpcCity->mcGrid.GetParking()->Get(uiFrom);
+		sMiddle = GetParkedMiddle(&mpcCity->mcGrid, psPlace);
+		sStep = GetSideStep((ECitySide)psPlace->uiFacing);
+		psTrip->sWay.iPoints = 2;
+		psTrip->sWay.asPoints[0].Init(sMiddle.x, sMiddle.y);
+		psTrip->sWay.asPoints[1].Init(sMiddle.x + sStep.x, sMiddle.y + sStep.y);
+	}
+	else
+	{
+		mcDriveWays.FindWayOut(uiFrom, &psTrip->sWay);
+	}
+
+	psVehicle->uiKind = uiKind;
+	psVehicle->uiColour = uiColour;
+	psVehicle->iPace = gasVehicleKinds[uiKind].iPace;
+	psVehicle->iSpeed = 0;
+	psVehicle->iWaited = 0;
+	psVehicle->iAside = 0;
+	psVehicle->bCrossing = false;
+	psVehicle->bLetIn = false;
+	psVehicle->uiLane = CITY_NONE;
+	psVehicle->uiLeaving = CITY_NONE;
+	psVehicle->bOffRoad = true;
+	SetPlace(psVehicle);
+	return GetIndex(psVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::DriveTrip(SCityVehicle* psVehicle)
+{
+	SCityTrip*	psTrip;
+
+	psTrip = masTrips.Get(psVehicle->uiTrip);
+	switch (psTrip->uiState)
+	{
+	case TS_ComingOut:
+		ComeOut(psVehicle, psTrip);
+		return;
+	case TS_OnRoad:
+		if (psVehicle->uiLane == CITY_NONE)
+		{
+			ComeBackIn(psVehicle, psTrip);
+			return;
+		}
+		Drive(psVehicle);
+		if (IsOnLastLane(psVehicle))
+		{
+			AskToGoIn(psVehicle, psTrip);
+		}
+		if (psTrip->uiState == TS_OnRoad)
+		{
+			MoveOn(psVehicle);
+		}
+		return;
+	case TS_GoingIn:
+		GoIn(psVehicle, psTrip);
+		return;
+	default:
+		return;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It left the city by the end of a road, and comes back by the next lane of its route.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::ComeBackIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
+{
+	psTrip->iWaited++;
+	if ((psTrip->iWaited > TRIP_AWAY) && HasRoom(psVehicle->uiNext, gasVehicleKinds[psVehicle->uiKind].iLength))
+	{
+		psTrip->iWaited = 0;
+		AddVehicle(psVehicle, psVehicle->uiNext, -gasVehicleKinds[psVehicle->uiKind].iLength / 2);
+		psVehicle->iSpeed = TRAFFIC_STREET_SPEED / 2;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game cells that it drives through between two places of its way, from side to side.  Every one's visited as often as it's near to
+// a place that's looked at, always the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static size GetMarked(SInt32Vec2 sPlace, SInt32Vec2* pasCells)
+{
+	int32	i;
+
+	for (i = 0; i < 4; i++)
+	{
+		pasCells[i].Init((sPlace.x + (((i & 1) != 0) ? TRIP_MARK_WIDE : -TRIP_MARK_WIDE)) / TRAFFIC_CELL, (sPlace.y + (((i & 2) != 0) ? TRIP_MARK_WIDE : -TRIP_MARK_WIDE)) / TRAFFIC_CELL);
+	}
+	return 4;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::MarkWay(SDriveWay* psWay, int32 iFrom, int32 iTo, bool bKept)
+{
+	SInt32Vec2	asCells[4];
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sHeading;
+	size		ui;
+	uint8*		puiDriven;
+	int32		iAt;
+
+	for (iAt = iFrom; iAt < iTo; iAt += TRIP_MARK_EVERY)
+	{
+		mcDriveWays.GetSpot(psWay, iAt, &sPlace, &sHeading);
+		for (ui = GetMarked(sPlace, asCells); ui > 0; ui--)
+		{
+			if (mpcCity->mcLayout.IsInside(asCells[ui - 1].x, asCells[ui - 1].y) && (mpcCity->mcLayout.GetGround(asCells[ui - 1].x, asCells[ui - 1].y) > CG_Street))
+			{
+				puiDriven = mauiDriven.Get(mpcCity->mcLayout.GetCellIndex(asCells[ui - 1].x, asCells[ui - 1].y));
+				*puiDriven = (uint8)(*puiDriven + (bKept ? 1 : -1));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether nothing else is on its way through any of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsWayFree(SDriveWay* psWay)
+{
+	SInt32Vec2	asCells[4];
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sHeading;
+	size		ui;
+	int32		iAt;
+
+	for (iAt = 0; iAt < psWay->iLength; iAt += TRIP_MARK_EVERY)
+	{
+		mcDriveWays.GetSpot(psWay, iAt, &sPlace, &sHeading);
+		for (ui = GetMarked(sPlace, asCells); ui > 0; ui--)
+		{
+			if (IsDriven(asCells[ui - 1]))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody steps onto the pavement that it goes over, or everybody may again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::HoldPeople(SDriveWay* psWay, bool bHeld)
+{
+	SInt32Vec2	asCells[4];
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sHeading;
+	size		ui;
+	uint8*		puiDriven;
+	int32		iAt;
+
+	for (iAt = 0; iAt < psWay->iLength; iAt += TRIP_MARK_EVERY)
+	{
+		mcDriveWays.GetSpot(psWay, iAt, &sPlace, &sHeading);
+		for (ui = GetMarked(sPlace, asCells); ui > 0; ui--)
+		{
+			if (mpcCity->mcLayout.IsInside(asCells[ui - 1].x, asCells[ui - 1].y) && (mpcCity->mcLayout.GetGround(asCells[ui - 1].x, asCells[ui - 1].y) == CG_Pavement))
+			{
+				puiDriven = mauiDriven.Get(mpcCity->mcLayout.GetCellIndex(asCells[ui - 1].x, asCells[ui - 1].y));
+				*puiDriven = (uint8)(bHeld ? (*puiDriven | DRIVEN_HELD) : (*puiDriven & DRIVEN_KEPT));
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's somebody on the pavement that it goes over, of those that the traffic's been told of.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsAnybodyOn(SDriveWay* psWay)
+{
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sHeading;
+	size		ui;
+	int32		iAt;
+
+	for (iAt = 0; !masInRoad.IsEmpty() && (iAt < psWay->iLength); iAt += TRIP_MARK_EVERY)
+	{
+		mcDriveWays.GetSpot(psWay, iAt, &sPlace, &sHeading);
+		if (mpcCity->mcLayout.GetGround(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL) != CG_Pavement)
+		{
+			continue;
+		}
+		for (ui = 0; ui < masInRoad.NumElements(); ui++)
+		{
+			if ((abs(masInRoad.Get(ui)->x - sPlace.x) < TRIP_PEOPLE_NEAR) && (abs(masInRoad.Get(ui)->y - sPlace.y) < TRIP_PEOPLE_NEAR))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// So far along its way off the road as it gets in a tick, and no further than iStop.  Where it turns round to go backwards it stands
+// first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::Roll(SCityVehicle* psVehicle, SCityTrip* psTrip, int32 iStop)
+{
+	SDriveWay*	psWay;
+	int32		iRoom;
+	int32		iMost;
+	int32		iCleared;
+	bool		bBack;
+
+	psWay = &psTrip->sWay;
+	bBack = (psWay->iBack < psWay->iBackEnd) && (psTrip->iGone >= psWay->iBack);
+	iStop = (!bBack && (psWay->iBack < psWay->iBackEnd)) ? Lesser(iStop, psWay->iBack) : iStop;
+	iRoom = Greater(iStop - psTrip->iGone, 0);
+	iRoom = masInRoad.IsEmpty() ? iRoom : Lesser(iRoom, GetRoomToPeople(psVehicle));
+	iMost = Lesser(bBack ? TRIP_BACK_SPEED : TRIP_SPEED, GetSquareRoot(2 * TRIP_BRAKE * Lesser(iRoom, TRAFFIC_CELL * 4)));
+	psVehicle->iSpeed = Lesser(Lesser(psVehicle->iSpeed + TRIP_QUICKEN, Greater(iMost, 1)), iRoom);
+	psTrip->iGone += psVehicle->iSpeed;
+	if (psTrip->bMarked)
+	{
+		iCleared = (psTrip->iGone - TRIP_BEHIND) / TRIP_MARK_EVERY * TRIP_MARK_EVERY;
+		if (iCleared > psTrip->iCleared)
+		{
+			MarkWay(psWay, psTrip->iCleared, iCleared, false);
+			psTrip->iCleared = iCleared;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Out of where it stood: from a kerb into the lane as soon as there's room, and from anywhere else to the pavement, over that and into
+// the lane when there's room and nobody's before it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::ComeOut(SCityVehicle* psVehicle, SCityTrip* psTrip)
+{
+	SDriveEnd*	psEnd;
+	int32		iJoins;
+
+	psEnd = mcDriveWays.GetEnd(psTrip->uiFrom);
+	if (psEnd->bKerb)
+	{
+		if (CanMoveOver(psVehicle, psEnd->uiLane, psEnd->iAlong))
+		{
+			InsertVehicle(psVehicle, psEnd->uiLane, psEnd->iAlong);
+			psVehicle->iAside = psEnd->iAside;
+			psVehicle->bOffRoad = false;
+			psTrip->uiState = TS_OnRoad;
+		}
+		return;
+	}
+	if (!psTrip->bMarked)
+	{
+		if (!IsWayFree(&psTrip->sWay))
+		{
+			return;
+		}
+		MarkWay(&psTrip->sWay, 0, psTrip->sWay.iLength, true);
+		psTrip->bMarked = true;
+	}
+	iJoins = psEnd->iAlong + DRIVE_JOINS;
+	if (!psTrip->bOver && (psTrip->iGone >= psTrip->sWay.iKerb) && CanMoveOver(psVehicle, psEnd->uiLane, iJoins) && CanMoveOver(psVehicle, psEnd->uiLane, psEnd->iAlong) && !IsAnybodyOn(&psTrip->sWay))
+	{
+		InsertVehicle(psVehicle, psEnd->uiLane, iJoins);		//Whoever comes along it stops for this one from now on.
+		HoldPeople(&psTrip->sWay, true);
+		psTrip->bOver = true;
+	}
+	Roll(psVehicle, psTrip, psTrip->bOver ? psTrip->sWay.iLength : psTrip->sWay.iKerb);
+	if (psTrip->iGone >= psTrip->sWay.iLength)
+	{
+		HoldPeople(&psTrip->sWay, false);
+		MarkWay(&psTrip->sWay, psTrip->iCleared, psTrip->sWay.iLength, false);
+		psTrip->bMarked = false;
+		psTrip->bOver = false;
+		psVehicle->bOffRoad = false;
+		psTrip->uiState = TS_OnRoad;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far along its last lane it stops, by the kerb or where it turns in.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetTripEnd(SCityTrip* psTrip)
+{
+	SDriveEnd*	psEnd;
+
+	psEnd = mcDriveWays.GetEnd(psTrip->uiTo);
+	return psEnd->iAlong + (psEnd->bKerb ? 0 : (psEnd->bBacked ? DRIVE_LEAVES : -DRIVE_LEAVES));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many vehicles are in a lane.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::NumInLane(uint16 uiLane)
+{
+	uint16	ui;
+	int32	iVehicles;
+
+	iVehicles = 0;
+	for (ui = masLanes.Get(uiLane)->uiFirst; ui != CITY_NONE; ui = masVehicles.Get(ui)->uiBehind)
+	{
+		iVehicles++;
+	}
+	return iVehicles;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far along its lane whoever comes behind has to think that it is: something that comes out is across the lane behind where it'll
+// be, and something that's to back in needs room for that.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetTail(SCityVehicle* psVehicle)
+{
+	SCityTrip*	psTrip;
+
+	if (psVehicle->uiTrip == CITY_NONE)
+	{
+		return psVehicle->iAlong;
+	}
+	psTrip = masTrips.Get(psVehicle->uiTrip);
+	if (psTrip->uiState == TS_ComingOut)
+	{
+		return psVehicle->iAlong - TRAFFIC_CELL;
+	}
+	if (((psTrip->uiState == TS_GoingIn) || (IsOnLastLane(psVehicle) && (GetTripEnd(psTrip) - psVehicle->iAlong < TRIP_BACKS_NEAR))) && mcDriveWays.GetEnd(psTrip->uiTo)->bBacked)
+	{
+		return psVehicle->iAlong - DRIVE_LEAVES - TRAFFIC_CELL / 2;
+	}
+	return psVehicle->iAlong;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// On the lane that the place it goes to is by: it comes to the kerb there, or has its way in kept for it and turns in when nobody's on
+// the pavement.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
+{
+	SDriveEnd*	psEnd;
+	int32		iFar;
+
+	psEnd = mcDriveWays.GetEnd(psTrip->uiTo);
+	iFar = GetTripEnd(psTrip) - psVehicle->iAlong;
+	if (psEnd->bKerb)
+	{
+		psVehicle->iAside = Greater(psVehicle->iAside, psEnd->iAside - Greater(iFar, 0) * 2 / 3);
+		if (iFar <= 0)
+		{
+			RemoveVehicle(psVehicle);
+			StopThere(psVehicle, psTrip);
+		}
+		return;
+	}
+	if (iFar > TRIP_ASK_EARLY)
+	{
+		return;
+	}
+	if (!psTrip->bMarked)
+	{
+		mcDriveWays.FindWayIn(psTrip->uiTo, &psTrip->sWay);
+		if (IsWayFree(&psTrip->sWay))
+		{
+			MarkWay(&psTrip->sWay, 0, psTrip->sWay.iLength, true);
+			psTrip->bMarked = true;
+			psTrip->iCleared = 0;
+			psTrip->iWaited = 0;
+		}
+	}
+	psTrip->iWaited++;
+	if ((iFar <= 0) && psTrip->bMarked && (psTrip->iWaited > TRIP_ASKED) && !IsAnybodyOn(&psTrip->sWay))
+	{
+		HoldPeople(&psTrip->sWay, true);
+		psTrip->bOver = true;
+		psTrip->iGone = 0;
+		psTrip->uiState = TS_GoingIn;
+		psVehicle->bOffRoad = true;
+		psVehicle->iSpeed = 0;
+	}
+	else if ((iFar <= 0) && (psTrip->iWaited > TRIP_WAITS_MOST))
+	{
+		DriveRound(psVehicle, psTrip);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It has stood in the road for so long that it lets the others by, and comes back.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::DriveRound(SCityVehicle* psVehicle, SCityTrip* psTrip)
+{
+	uint16	auiLanes[DRIVE_LANES_MOST];
+
+	psTrip->iWaited = 0;
+	if (mcDriveWays.FindRoute(psVehicle->uiLane, psVehicle->iAlong + 1, psTrip->uiTo, auiLanes) == INT32_MAX)
+	{
+		return;
+	}
+	if (auiLanes[1] == CITY_NONE)
+	{
+		return;		//It backs in from further along, and isn't past that.
+	}
+	if (psTrip->bMarked)
+	{
+		MarkWay(&psTrip->sWay, 0, psTrip->sWay.iLength, false);
+		psTrip->bMarked = false;
+	}
+	memcpy(psTrip->auiLanes, auiLanes, sizeof(auiLanes));
+	psTrip->uiAt = 0;
+	PickNext(psVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Off the road and into its place.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::GoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
+{
+	Roll(psVehicle, psTrip, psTrip->sWay.iLength);
+	if ((psVehicle->uiLane != CITY_NONE) && (psTrip->iGone >= psTrip->sWay.iKerb))
+	{
+		RemoveVehicle(psVehicle);
+		psVehicle->uiLane = CITY_NONE;
+	}
+	if (psTrip->bOver && (psTrip->iGone >= psTrip->sWay.iOver))
+	{
+		HoldPeople(&psTrip->sWay, false);
+		psTrip->bOver = false;
+	}
+	if (psTrip->iGone >= psTrip->sWay.iLength)
+	{
+		if (psVehicle->uiLane != CITY_NONE)
+		{
+			RemoveVehicle(psVehicle);
+		}
+		HoldPeople(&psTrip->sWay, false);
+		MarkWay(&psTrip->sWay, psTrip->iCleared, psTrip->sWay.iLength, false);
+		psTrip->bMarked = false;
+		StopThere(psVehicle, psTrip);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::StopThere(SCityVehicle* psVehicle, SCityTrip* psTrip)
+{
+	psVehicle->uiLane = CITY_NONE;
+	psVehicle->bOffRoad = false;
+	psVehicle->iAside = 0;
+	psVehicle->iSpeed = 0;
+	psTrip->bOver = false;
+	psTrip->uiState = TS_There;
+}
+

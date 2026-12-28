@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Int32Vec3.h"
 #include "BusRounds.h"
 #include "CityFormat.h"
+#include "DriveWays.h"
 #include "FootPaths.h"
 
 
@@ -33,7 +34,9 @@ class CCityMaker;
 
 
 #define TRAFFIC_CELL				(PATTERN_SIZE * WALK_UNITS)		//A game cell, in the units everything here is in.
+#define TRAFFIC_STREET_SPEED	112
 #define TRAFFIC_VEHICLES_MOST		1000
+#define TRAFFIC_TRIPS_MOST			320		//Vehicles that can be on their way from one place to park to another at once.
 #define TRAFFIC_LANES				2		//Each way, at most.
 #define TRAFFIC_CROSSING_VEHICLES	8		//In a junction at once, at most.
 #define VEHICLE_HEADINGS			12		//Ways a vehicle may point, clockwise from north, 30 degrees apart.
@@ -133,6 +136,33 @@ struct STrafficJunction
 };
 
 
+//How far something that's driven from one place to park to another has got.
+enum ETripState
+{
+	TS_None,			//Nothing's driven.
+	TS_ComingOut,
+	TS_OnRoad,
+	TS_GoingIn,
+	TS_There,			//It's stopped, until whoever sent it says that it's done.
+};
+
+
+struct SCityTrip
+{
+	uint16		uiFrom;			//Places to park, of the grid's.
+	uint16		uiTo;
+	uint8		uiState;		//ETripState.
+	bool		bMarked;		//All of the way off the road is kept for it.
+	bool		bOver;			//It has leave to go over the pavement.
+	uint16		uiAt;			//Which of its lanes it's on.
+	uint16		auiLanes[DRIVE_LANES_MOST];	//CITY_NONE after the last.
+	SDriveWay	sWay;			//Off the road, out or in.
+	int32		iGone;			//How far it is along that,
+	int32		iCleared;		//and how much of it isn't kept for it any more.
+	int32		iWaited;		//Ticks that it has stood for others to be out of its way in.
+};
+
+
 struct SCityVehicle
 {
 	uint8		uiKind;			//EVehicleKind.
@@ -140,6 +170,7 @@ struct SCityVehicle
 	uint8		uiHeading;		//Of VEHICLE_HEADINGS.
 	bool		bCrossing;		//It's in a junction, between uiLane and uiNext.
 	bool		bLetIn;			//It has the next junction's leave to cross it.
+	bool		bOffRoad;		//It's on its trip's way off the road, whether it's in a lane's line too or not.
 	uint16		uiLane;			//CITY_NONE: it isn't in the city.
 	uint16		uiNext;			//The lane it takes at the end of this one, or the slip road it leaves the motorway by, CITY_NONE if it leaves the
 								//city there.
@@ -157,6 +188,7 @@ struct SCityVehicle
 	uint16		uiCall;			//The stop it comes to next or stands at, in the line's order, or as many as there are.
 	int32		iStands;		//Ticks until it goes on from the stop, or comes back into the city.
 	int32		iStood;			//How long it has stood there.
+	uint16		uiTrip;			//Its own trip, or CITY_NONE if it just drives about.
 };
 
 
@@ -170,6 +202,9 @@ struct SCityVehicle
 //and vehicles stop for whoever's in front of them (AddInRoad).
 //
 //Buses go up and down their lines and stand at every stop.
+//
+//Others go from one place to park to another when they're told to (SetOff), along the lanes by the shortest way.  Off the road what's
+//ahead of one is kept for it alone, and nobody steps out before it on the pavement once it has leave to go over that.
 //
 //It only reads the city, and the same city always has the same traffic.
 class CCityTraffic
@@ -185,6 +220,9 @@ protected:
 	CArrayTemplate<uint16>				mauiNodes;		//Each road graph node's junction, or CITY_NONE.
 	CArrayTemplate<SInt32Vec2>			masInRoad;		//Those who are in the road without having asked.
 	CBusRounds							mcRounds;
+	CDriveWays							mcDriveWays;
+	CArrayTemplate<SCityTrip>			masTrips;		//Those of the last of the vehicles.
+	CArrayTemplate<uint8>				mauiDriven;		//By game cell off the road: whether it's kept for a vehicle, and if anybody may step into it.
 	int32								miTick;
 
 public:
@@ -206,10 +244,22 @@ public:
 	void				HoldBus(uint16 uiBus);
 	CBusRounds*			GetRounds(void);
 
+	CDriveWays*			GetDriveWays(void);
+	uint16				SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 uiTo);
+	SCityTrip*			GetTrip(uint16 uiVehicle);
+	bool				IsThere(uint16 uiVehicle);
+	void				EndTrip(uint16 uiVehicle);
+	bool				IsDriven(SInt32Vec2 sCell);
+	bool				IsHeld(SInt32Vec2 sCell);
+
 	size				NumVehicles(void) const;
+	size				NumTrips(void) const;
+	bool				IsAbout(const SCityVehicle* psVehicle);
 	SCityVehicle*		GetVehicle(size uiVehicle);
 	size				NumLanes(void) const;
 	STrafficLane*		GetLane(size uiLane);
+	int32				GetLaneSpeed(STrafficLane* psLane);
+	int32				NumInLane(uint16 uiLane);
 	size				NumJunctions(void) const;
 	STrafficJunction*	GetJunction(size uiJunction);
 	ETrafficLight		GetLight(STrafficJunction* psJunction, ECitySide eSide);
@@ -230,6 +280,24 @@ protected:
 	void				AddVehicles(size uiMost);
 	void				AddBuses(size uiMost);
 	void				LetBusesBy(void);
+
+	void				AddTrips(void);
+	void				DriveTrip(SCityVehicle* psVehicle);
+	void				ComeBackIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	void				ComeOut(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	void				GoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	void				Roll(SCityVehicle* psVehicle, SCityTrip* psTrip, int32 iStop);
+	void				AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	void				DriveRound(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	bool				IsOnLastLane(SCityVehicle* psVehicle);
+	int32				GetTail(SCityVehicle* psVehicle);
+	int32				GetTripEnd(SCityTrip* psTrip);
+	void				StopThere(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	bool				IsWayFree(SDriveWay* psWay);
+	void				MarkWay(SDriveWay* psWay, int32 iFrom, int32 iTo, bool bKept);
+	void				HoldPeople(SDriveWay* psWay, bool bHeld);
+	bool				IsAnybodyOn(SDriveWay* psWay);
+
 	bool				IsClearAt(uint16 uiLane, int32 iAlong, uint8 uiKind);
 	void				AddVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
 	void				InsertVehicle(SCityVehicle* psVehicle, uint16 uiLane, int32 iAlong);
@@ -257,7 +325,6 @@ protected:
 	void				MoveOn(SCityVehicle* psVehicle);
 	void				Leave(SCityVehicle* psVehicle);
 	void				SetPlace(SCityVehicle* psVehicle);
-	int32				GetLaneSpeed(STrafficLane* psLane);
 
 	SInt32Vec2			GetLanePlace(uint16 uiLane, int32 iAlong);
 	int32				GetWayLength(uint16 uiFrom, uint16 uiTo);

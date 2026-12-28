@@ -404,7 +404,7 @@ bool CLineFittings::IsClear(int32 x, int32 y, size uiLot)
 //////////////////////////////////////////////////////////////////////////
 //
 // Some of the bays under the motorway are where vehicles are left, side by
-// side along both edges with their noses out.
+// side along both edges with their noses in, as they're driven to by the middle from the street at its end.
 //
 //////////////////////////////////////////////////////////////////////////
 void CLineFittings::ParkUnder(size uiLot, bool bAlongX)
@@ -412,7 +412,7 @@ void CLineFittings::ParkUnder(size uiLot, bool bAlongX)
 	SLayoutLot*			psLot;
 	SInt32Vec2			sNose;
 	SInt32Vec2			sStep;
-	ECitySide			eOut;
+	ECitySide			eIn;
 	int32				iLength;
 	int32				iWidth;
 	int32				iAlong;
@@ -428,15 +428,15 @@ void CLineFittings::ParkUnder(size uiLot, bool bAlongX)
 	iWidth = GetBreadth(&psLot->cRect, bAlongX);
 	for (iEdge = 0; iEdge < 2; iEdge++)
 	{
-		eOut = GetSideOver(bAlongX, iEdge != 0);
-		sStep = GetSideStep(eOut);
-		iAcross = (iEdge == 0) ? 0 : iWidth - 1;
+		eIn = GetSideOver(bAlongX, iEdge == 0);
+		sStep = GetSideStep(eIn);
+		iAcross = (iEdge == 0) ? 1 : iWidth - 2;
 		for (iAlong = 1; iAlong < iLength - 1; iAlong += PARKED_EVERY)
 		{
 			sNose = GetCellAlong(&psLot->cRect, bAlongX, iAlong, iAcross);
 			if ((GetChance(sNose.x, sNose.y, CH_ParkedUnderCar) < 90) && IsClear(sNose.x, sNose.y, uiLot) && IsClear(sNose.x - sStep.x, sNose.y - sStep.y, uiLot))
 			{
-				mpcGrid->PutVehicle(sNose.x, sNose.y, mpcGrid->GetGroundLevel(sNose.x, sNose.y), VK_Car, 0, eOut);
+				mpcGrid->PutVehicle(sNose.x, sNose.y, mpcGrid->GetGroundLevel(sNose.x, sNose.y), VK_Car, 0, eIn);
 			}
 		}
 	}

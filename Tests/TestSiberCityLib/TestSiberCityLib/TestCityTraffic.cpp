@@ -154,6 +154,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	SLayoutCell*			psCell;
 	ETrafficLight			eLight;
 	size					ui;
+	size					uiNum;
 	int32*					piStill;
 	int32					iTick;
 	int32					iTouching;
@@ -174,7 +175,8 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, TEST_TRAFFIC_PEOPLE);
 	pcTraffic = pSimulation->GetTraffic();
-	AssertTrue((pcTraffic->NumVehicles() > 200) && (pcTraffic->NumVehicles() < TRAFFIC_VEHICLES_MOST));
+	uiNum = pcTraffic->NumVehicles() - pcTraffic->NumTrips();		//Nobody's told any to go anywhere.
+	AssertTrue((uiNum > 200) && (uiNum < TRAFFIC_VEHICLES_MOST));
 
 	InitFilled(&aiStill, pcTraffic->NumVehicles(), 0);
 	iTouching = 0;
@@ -257,8 +259,8 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	{
 		iAbout += (pcTraffic->GetVehicle(ui)->uiLane != CITY_NONE) ? 1 : 0;
 	}
-	AssertTrue(iAbout > (int32)pcTraffic->NumVehicles() * 8 / 10);
-	AssertTrue(iFar / (int64)pcTraffic->NumVehicles() / TEST_TRAFFIC_TICKS > 30);
+	AssertTrue(iAbout > (int32)uiNum * 8 / 10);
+	AssertTrue(iFar / (int64)uiNum / TEST_TRAFFIC_TICKS > 30);
 	aiStill.Kill();
 	pSimulation = NULL;
 }
@@ -292,7 +294,7 @@ void TestCityTrafficLights(CCityMaker* pcMaker)
 	cPaths.Make(&pcMaker->mcLayout, &pcMaker->mcGrid);
 	cTraffic.Init();
 	cTraffic.Make(pcMaker, &cPaths, 1);
-	AssertSize(1, cTraffic.NumVehicles());
+	AssertSize(1, cTraffic.NumVehicles() - cTraffic.NumTrips());
 	InitFilled(&aiTicks, cTraffic.NumJunctions() * 4, 0);
 	asWalks.Init();
 	for (sCell.y = 0; sCell.y < pcMaker->mcLayout.GetDepth(); sCell.y++)
@@ -580,7 +582,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	//checked once at the end.
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 240, 200, BD_Max);
-	AssertSize(1, pSimulation->GetTraffic()->NumVehicles());
+	AssertSize(1, pSimulation->GetTraffic()->NumVehicles() - pSimulation->GetTraffic()->NumTrips());
 	psVehicle = pSimulation->GetTraffic()->GetVehicle(0);
 	iTried = 0;
 	iWhole = 0;

@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 class CCityGrid;
 class CCityHomes;
+class CDriveWays;
 class CHouseholds;
 
 
@@ -40,11 +41,12 @@ enum EVehicleOwner
 
 
 //Every vehicle that somebody in a city owns, and the place that it stands in.  They're made when the city's founded, each near whoever
-//has it, and some of the places are left free.
+//has it where it can be driven from, and some of the places are left free.
 class COwnedVehicles
 {
 protected:
 	CCityGrid*						mpcGrid;		//Which has the places.
+	CDriveWays*						mpcDriveWays;	//How they're got to, while they're made, or NULL.
 	CArrayTemplate<SOwnedVehicle>	masVehicles;
 	CArrayTemplate<uint16>			mauiParked;		//Which of them is in each place, or BEHAVIOUR_NONE.
 
@@ -55,7 +57,7 @@ public:
 	bool			Read(CFileReader* pcFile);
 
 	void			SetGrid(CCityGrid* pcGrid);
-	void			Make(CCityHomes* pcHomes, CHouseholds* pcHouseholds, uint32 uiSeed);
+	void			Make(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CDriveWays* pcDriveWays, uint32 uiSeed);
 	void			Give(uint16 uiHousehold, uint16 uiInto);
 
 	size			NumVehicles(void) const;
@@ -74,6 +76,7 @@ protected:
 	bool			Add(uint16 uiPlace, uint8 uiKind, EVehicleOwner eOwner, uint16 uiOwner, uint8 uiColour);
 	uint16			FindPlace(SInt32Vec2 sNear, int32 iFar);
 	size			NumFree(void);
+	bool			IsFree(uint16 uiPlace);
 };
 
 

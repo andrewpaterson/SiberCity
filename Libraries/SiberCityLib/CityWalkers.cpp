@@ -1263,7 +1263,7 @@ void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
 	{
 		psTold->sGoing = *psWalker->asWay.Get(psWalker->uiStep + 1);		//Nothing more sets out across the way they're coming.
 	}
-	psTold->bInRoad = (psWalker->bRunning && mpcTraffic->IsOnCrossing(psTold->sCell)) || IsOffKerb(psWalker);
+	psTold->bInRoad = (psWalker->bRunning && mpcTraffic->IsOnCrossing(psTold->sCell)) || IsOffKerb(psWalker) || mpcTraffic->IsDriven(psTold->sCell);
 }
 
 

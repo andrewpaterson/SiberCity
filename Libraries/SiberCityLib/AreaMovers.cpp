@@ -315,7 +315,7 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, in
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		if ((psVehicle->uiLane != CITY_NONE) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace))
+		if (pcTraffic->IsAbout(psVehicle) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace))
 		{
 			uiColour = HasBeacons(psVehicle->uiKind) ? GetBeaconColour(psVehicle->uiColour, iTick + (int32)ui * 7) : psVehicle->uiColour;
 			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading), psVehicle->sPlace);

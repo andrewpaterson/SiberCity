@@ -233,7 +233,7 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 		psPassing->uiHeld = 0;
 		if ((psPassing->sAside.x == 0) && (psPassing->sAside.y == 0))
 		{
-			if (!IsHeldInMiddle(psWalker, iPace))
+			if (!IsHeldInMiddle(psWalker, iPace) && !IsBeforeVehicle(psWalker))
 			{
 				Walk(psWalker, iPace);
 			}
@@ -268,7 +268,7 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 	{
 		iPace = (iPace + 1) / 2;		//So as not to have to stop.
 	}
-	else if (IsHeldInMiddle(psWalker, iPace) || IsHeldAtLift(psWalker) || KnockAtDoor(psWalker) || WaitAtPlace(psWalker))
+	else if (IsHeldInMiddle(psWalker, iPace) || IsBeforeVehicle(psWalker) || IsHeldAtLift(psWalker) || KnockAtDoor(psWalker) || WaitAtPlace(psWalker))
 	{
 		bWaits = true;
 		iPace = 0;

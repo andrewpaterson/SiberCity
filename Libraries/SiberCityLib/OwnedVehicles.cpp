@@ -21,11 +21,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "BaseLib/HashOf.h"
 #include "ProceduralLib/PersonHouseholds.h"
-#include "CityHomes.h"
 #include "CityGrid.h"
 #include "CityHomes.h"
 #include "CityPlaces.h"
 #include "CityTraffic.h"
+#include "DriveWays.h"
 #include "HomeTables.h"
 #include "OwnedVehicles.h"
 #include "ParkingPlaces.h"
@@ -80,6 +80,7 @@ static const SWorkVehicles	gasWorkVehicles[] =
 void COwnedVehicles::Init(void)
 {
 	mpcGrid = NULL;
+	mpcDriveWays = NULL;
 	masVehicles.Init();
 	mauiParked.Init();
 }
@@ -94,6 +95,7 @@ void COwnedVehicles::Kill(void)
 {
 	mauiParked.Kill();
 	masVehicles.Kill();
+	mpcDriveWays = NULL;
 	mpcGrid = NULL;
 }
 
@@ -170,13 +172,15 @@ int32 GetCarChance(uint8 uiHomeKind)
 // there are places.
 //
 //////////////////////////////////////////////////////////////////////////
-void COwnedVehicles::Make(CCityHomes* pcHomes, CHouseholds* pcHouseholds, uint32 uiSeed)
+void COwnedVehicles::Make(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CDriveWays* pcDriveWays, uint32 uiSeed)
 {
 	masVehicles.ReInit();
+	mpcDriveWays = pcDriveWays;
 	SetGrid(mpcGrid);
 	AddCitys(uiSeed);
 	AddWork(pcHomes, uiSeed);
 	AddHouseholds(pcHomes, pcHouseholds, uiSeed);
+	mpcDriveWays = NULL;
 }
 
 
@@ -207,18 +211,29 @@ bool COwnedVehicles::Add(uint16 uiPlace, uint8 uiKind, EVehicleOwner eOwner, uin
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's nothing in a place that's kept for nobody, and it can be driven to.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COwnedVehicles::IsFree(uint16 uiPlace)
+{
+	return (*mauiParked.Get(uiPlace) == BEHAVIOUR_NONE) && (GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_ANY) && ((mpcDriveWays == NULL) || mpcDriveWays->IsReached(uiPlace));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many places that anybody's may stand in have nothing in them.
 //
 //////////////////////////////////////////////////////////////////////////
 size COwnedVehicles::NumFree(void)
 {
 	size	uiFree;
-	size	ui;
+	uint16	ui;
 
 	uiFree = 0;
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
-		uiFree += ((GetPlace(ui)->uiKeptFor == PARKING_FOR_ANY) && (*mauiParked.Get(ui) == BEHAVIOUR_NONE)) ? 1 : 0;
+		uiFree += IsFree(ui) ? 1 : 0;
 	}
 	return uiFree;
 }
@@ -241,7 +256,7 @@ uint16 COwnedVehicles::FindPlace(SInt32Vec2 sNear, int32 iFar)
 	{
 		psPlace = GetPlace(ui);
 		iAway = abs(psPlace->uiX - sNear.x) + abs(psPlace->uiY - sNear.y);
-		if ((iAway <= iFar) && (*mauiParked.Get(ui) == BEHAVIOUR_NONE) && (psPlace->uiKeptFor == PARKING_FOR_ANY))
+		if ((iAway <= iFar) && IsFree(ui))
 		{
 			iFar = iAway - 1;
 			uiBest = ui;

@@ -258,6 +258,7 @@ protected:
 	bool			MustWait(SCityWalker* psWalker);
 	bool			CanDash(SCityWalker* psWalker, int32 iAfter);
 	bool			IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
+	bool			IsBeforeVehicle(SCityWalker* psWalker);
 	SIndoorStep*	FindLift(SCityWalker* psWalker);
 	bool			IsHeldAtLift(SCityWalker* psWalker);
 	bool			IsHeldAtDoor(SCityWalker* psWalker);

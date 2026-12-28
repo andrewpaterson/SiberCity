@@ -126,6 +126,7 @@ protected:
 	void	LabelDistricts(void);
 
 	ELotUse	PickUse(SLayoutLot* psLot);
+	void	MoveCarParks(void);
 	void	AddMissingUses(void);
 	void	SetStoreys(SLayoutLot* psLot);
 	void	RaiseTall(void);

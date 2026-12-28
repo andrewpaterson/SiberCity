@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define KERB_NEAR	50					//Ticks from a kerb that someone who's running looks how to get across the road,
 #define ROAD_WIDE	(7 * TRAFFIC_CELL)	//Wide enough to stand in the middle of, between those who go one way and the other.
+#define VEHICLE_NEAR	150			//How far before the game cells that something drives through on the pavement they stop.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -37,6 +38,32 @@ bool CCityWalkers::MustWait(SCityWalker* psWalker)
 		return false;
 	}
 	return (psWalker->bRunning || IsAtCut(psWalker)) ? !CanDash(psWalker, 0) : !mpcTraffic->CanCross(*psWalker->asWay.Get(psWalker->uiStep), *psWalker->asWay.Get(psWalker->uiStep + 1));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the next step would take them out in front of something that's crossing the pavement.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::IsBeforeVehicle(SCityWalker* psWalker)
+{
+	SInt32Vec3	sLine;
+	SInt32Vec2	sAhead;
+	int32		iFar;
+
+	if ((mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street))
+	{
+		return false;
+	}
+	sLine = psWalker->GetLine();
+	iFar = GetWalkFar(psWalker->sNext, sLine);
+	if (iFar == 0)
+	{
+		return false;
+	}
+	sAhead.Init(sLine.x + (psWalker->sNext.x - sLine.x) * Lesser(iFar, VEHICLE_NEAR) / iFar, sLine.y + (psWalker->sNext.y - sLine.y) * Lesser(iFar, VEHICLE_NEAR) / iFar);
+	return !mpcTraffic->IsHeld(GetWalkCell(sLine)) && mpcTraffic->IsHeld(SInt32Vec2(sAhead.x / TRAFFIC_CELL, sAhead.y / TRAFFIC_CELL));
 }
 
 

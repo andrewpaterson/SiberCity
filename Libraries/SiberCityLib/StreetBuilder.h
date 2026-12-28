@@ -111,6 +111,7 @@ protected:
 	void			GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDest);
 	void			PutOnPavement(int32 x, int32 y, ECitySide eKerb, SStreetFeatures* psDest);
 	bool			IsRoadway(int32 x, int32 y);
+	bool			IsWayInBehind(int32 x, int32 y, ECitySide eKerb);
 	bool			IsAlleyBehind(int32 x, int32 y, ECitySide eKerb);
 };
 

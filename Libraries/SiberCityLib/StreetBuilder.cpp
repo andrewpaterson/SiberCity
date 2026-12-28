@@ -33,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_VENT_EVERY		29
 #define PARKING_EVERY			3	//A vehicle's two game cells and some room.
 #define PARKING_LEAST			65	//Of 100 such places on the street with the fewest that a vehicle can stand in, and up to 70 more on others.
+#define WAY_IN_WIDE				4	//Game cells of the kerb before a car park or a service's yard, in the middle.
 #define SERVICE_CHANCE			65		//Of what's at the kerb outside a police station or a hospital being theirs.
 
 
@@ -579,7 +580,7 @@ void CStreetBuilder::GetPavementFeatures(int32 x, int32 y, SStreetFeatures* psDe
 				psDest->uiDropped |= iMask;
 				psDest->uiCrossings |= iMask;
 			}
-			else if (IsAlleyBehind(x, y, (ECitySide)iSide))
+			else if (IsAlleyBehind(x, y, (ECitySide)iSide) || IsWayInBehind(x, y, (ECitySide)iSide))
 			{
 				psDest->uiDropped |= iMask;
 			}
@@ -638,6 +639,41 @@ int32 CStreetBuilder::GetPavementDepth(int32 x, int32 y, ECitySide eKerb)
 		iDepth++;
 	}
 	return iDepth;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether vehicles are driven over this kerb to where they park, in the lot behind the pavement.  That's in from the end of what's
+// under the motorway, from any side of a car park but its back, and by the front of a yard that a service's vehicles stand in.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetBuilder::IsWayInBehind(int32 x, int32 y, ECitySide eKerb)
+{
+	SLayoutLot*	psLot;
+	SInt32Vec2	sStep;
+	int32		i;
+	int32		iAlong;
+	int32		iLength;
+
+	sStep = GetSideStep(eKerb);
+	i = GetPavementDepth(x, y, eKerb) + 1;
+	psLot = mpcLayout->GetLotAt(x - i * sStep.x, y - i * sStep.y);
+	if (psLot == NULL)
+	{
+		return false;
+	}
+	if (psLot->eUse == LU_Undercroft)
+	{
+		return true;
+	}
+	if ((psLot->eUse == LU_CarPark) ? (eKerb == GetOppositeSide(psLot->eFront)) : ((eKerb != psLot->eFront) || (GetServiceVehicle(psLot->eUse) == VK_Max)))
+	{
+		return false;
+	}
+	iAlong = (sStep.x != 0) ? y - psLot->cRect.GetTop() : x - psLot->cRect.GetLeft();
+	iLength = (sStep.x != 0) ? psLot->cRect.GetHeight() : psLot->cRect.GetWidth();
+	return abs(2 * iAlong + 1 - iLength) <= WAY_IN_WIDE;
 }
 
 

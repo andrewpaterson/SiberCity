@@ -371,7 +371,7 @@ void CCityFounding::AddBelongings(void)
 	mpcPeople->ShowThings();
 	mpcPeople->mcCodes.Make(&msParts.pcCity->mcRooms, mpcPeople->muiSeed);
 	mpcPeople->TellFriends();
-	mpcPeople->mcVehicles.Make(msParts.pcHomes, mpcPeople->GetHouseholds(), mpcPeople->muiSeed);
+	mpcPeople->mcVehicles.Make(msParts.pcHomes, mpcPeople->GetHouseholds(), ((msParts.pcTraffic != NULL) && (msParts.pcTraffic->NumLanes() > 0)) ? msParts.pcTraffic->GetDriveWays() : NULL, mpcPeople->muiSeed);
 }
 
 
