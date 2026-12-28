@@ -45,9 +45,9 @@ const SBuildingStyle	gasBuildingStyles[BS_Max] =
 	{"ribbed concrete",	FK_RibbedConcrete,			FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_FloorTile,		FK_RoofGravel,		FK_RibbedConcrete,	FK_InsideConcrete},
 	{"patched sheet",	FK_PatchedSheet,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
 	{"works panels",	FK_WorksPanel,				FK_SteelGirder,		FK_WiredGlass,		WS_Curtain,	FK_Concrete,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
-	{"container wall",	FK_ContainerWall,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
-	{"welded plate",	FK_WeldedPlate,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_CorrugatedSteel,	FK_SteelGirder,	FK_InsideSheet},
-	{"old capsule",		FK_OldCapsule,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_Lino,			FK_CorrugatedSteel,	FK_OldCapsule,	FK_InsidePanel},
+	{"container wall",	FK_ContainerWall,			FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_TinRoof,			FK_SteelGirder,	FK_InsideSheet},
+	{"welded plate",	FK_WeldedPlate,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_TreadPlate,		FK_TinRoof,			FK_SteelGirder,	FK_InsideSheet},
+	{"old capsule",		FK_OldCapsule,				FK_WindowFrame,		FK_GlassPane,		WS_Single,	FK_Lino,			FK_TinRoof,			FK_OldCapsule,	FK_InsidePanel},
 };
 
 

@@ -65,6 +65,8 @@ const SGroundSlab	gasGroundSlabs[] =
 	{FK_CorrugatedSteel,	"steel roof slab",			100},
 	{FK_CapsuleShell,	"plain shell roof slab",		80},
 	{FK_CapsuleShell,	"shell roof slab",				20},
+	{FK_TinRoof,		"tin roof slab",				60},	//The slum's, made by "PaintCity grounds tin".
+	{FK_TinRoof,		"mended tin roof slab",			40},
 };
 
 
@@ -181,7 +183,7 @@ bool CGroundSlabs::HasSlabs(uint16 uiKind)
 //////////////////////////////////////////////////////////////////////////
 bool CGroundSlabs::IsRoof(uint16 uiKind)
 {
-	return (uiKind == FK_RoofingFelt) || (uiKind == FK_RoofGravel) || (uiKind == FK_CorrugatedSteel) || (uiKind == FK_CapsuleShell);
+	return (uiKind == FK_RoofingFelt) || (uiKind == FK_RoofGravel) || (uiKind == FK_CorrugatedSteel) || (uiKind == FK_CapsuleShell) || (uiKind == FK_TinRoof);
 }
 
 

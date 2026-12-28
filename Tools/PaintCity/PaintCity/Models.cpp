@@ -142,6 +142,7 @@ void AddEveryModel(CModels* pcModels)
 	AddHungModels(pcModels);
 	AddNeonModels(pcModels);
 	AddWallModels(pcModels);
+	AddSlumWallModels(pcModels);
 	AddTreeModels(pcModels);
 	AddParkModels(pcModels);
 	AddBankModels(pcModels);
@@ -151,6 +152,7 @@ void AddEveryModel(CModels* pcModels)
 	AddTreasureModels(pcModels);
 	AddMoneyModels(pcModels);
 	AddDealerModels(pcModels);
+	AddSlumModels(pcModels);
 	AddBacks(pcModels);
 }
 

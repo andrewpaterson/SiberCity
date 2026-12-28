@@ -30,6 +30,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PythonMath.h"
 #include "PlantPictures.h"
 #include "Sheet.h"
+#include "SlumWalls.h"
 #include "TextFiles.h"
 
 
@@ -418,10 +419,21 @@ static bool Finish(int iArguments, char** aszArguments)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawTin(int iArguments, char** aszArguments)
+{
+	return DrawTinRoofs();
+}
+
+
 static const SCommand	gasGroundCommands[] =
 {
 	{"grass",	0,	DrawGrass,	"",				"the slabs of grass, with the turf that's painted in " PLANTS_FOLDER},
 	{"water",	0,	DrawWater,	"",				"the slabs of the canal's water, drawn"},
+	{"tin",		0,	DrawTin,	"",				"the slabs of the slum's roofs, drawn"},
 	{"guides",	1,	DrawGuides,	"<strip.png>",	"\"feature <name> guide.png\" of each slab and cliff as it is now, to paint"},
 	{"finish",	0,	Finish,		"",				"the slabs and cliffs, from their guides and what's painted.  Which take and how much of it shows is in features.json"},
 };

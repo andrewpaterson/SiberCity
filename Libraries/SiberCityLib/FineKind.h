@@ -336,6 +336,7 @@ enum EFineKind
 	FK_ContainerWall,
 	FK_WeldedPlate,
 	FK_OldCapsule,
+	FK_TinRoof,
 
 	FK_Max,
 };

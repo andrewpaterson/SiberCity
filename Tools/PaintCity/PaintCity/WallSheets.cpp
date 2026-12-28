@@ -35,7 +35,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //Teal as it's painted, blue and dull green.
-static const SFloat64Vec3	gasContainerTints[WALL_TAKES] = {SFloat64Vec3(0, 0, 0), SFloat64Vec3(.74, .98, 1.28), SFloat64Vec3(.94, 1.12, .74)};
+static const SFloat64Vec3	gasContainerTints[WALL_TAKES] = {SFloat64Vec3(0, 0, 0), SFloat64Vec3(.78, .99, 1.17), SFloat64Vec3(.94, 1.12, .74)};
 
 
 static const SWallStyle	gasWallStyles[] =

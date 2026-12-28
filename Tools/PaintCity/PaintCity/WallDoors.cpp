@@ -221,6 +221,20 @@ static const SDoorStyle	gasDoorStyles[] =
 };
 
 
+//The slum's doors came out of other buildings.
+struct SSalvagedDoors
+{
+	const char*		szName;
+	const char*		szFrom;
+};
+
+
+static const SSalvagedDoors	gasSalvagedDoors[] =
+{
+	{"container wall", "rusted sheet"}, {"welded plate", "patched sheet"}, {"old capsule", "capsule shell"},
+};
+
+
 const SPaint	gsDoorBlack = {6, 9, 13, false};
 const SPaint	gsDoorLine = {5, 8, 12, false};
 
@@ -234,6 +248,14 @@ static const SDoorStyle* FindDoorStyle(const char* szName)
 {
 	size	ui;
 
+	for (ui = 0; ui < sizeof(gasSalvagedDoors) / sizeof(SSalvagedDoors); ui++)
+	{
+		if (strcmp(gasSalvagedDoors[ui].szName, szName) == 0)
+		{
+			szName = gasSalvagedDoors[ui].szFrom;
+			break;
+		}
+	}
 	for (ui = 0; ui < sizeof(gasDoorStyles) / sizeof(SDoorStyle); ui++)
 	{
 		if (strcmp(gasDoorStyles[ui].szName, szName) == 0)
@@ -715,7 +737,7 @@ bool FinishDoors(CSheet* pcFirst, const SWallStyle* psStyle, int32 iTake, const 
 	bResult = true;
 	for (i = 0; i < DOOR_PAINTINGS; i++)
 	{
-		szFile.Init(psStyle->szName);
+		szFile.Init(psDoors->szName);
 		szFile.Append(" doors ")->Append(i + 1);
 		bResult = LoadWallSheet(&acPaintings[i], "painted/", szFile.Text(), ".png") && bResult;
 		szFile.Kill();

@@ -39,7 +39,7 @@ struct SWallStyle
 {
 	const char*			szName;
 	bool				bMore;		//It has sheets of what's less often in a wall, too.
-	bool				bWorn;		//Its rust and its paint are left as they were painted.
+	bool				bWorn;		//Its rust and its paint are left as they were painted, and what's on it has none of the painted wall round it.
 	const SFloat64Vec3*	pasTints;	//What each take's wall is by how light it is, or NULL.
 };
 

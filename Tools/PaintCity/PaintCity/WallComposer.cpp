@@ -713,7 +713,11 @@ void CWallComposer::PutAll(SWallPainting* psPainting)
 	for (i = 0; i < WALL_CELLS; i++)
 	{
 		GetSource(&sCell, psPainting, i);
-		GetMask(&sMask, &psPainting->cGuide, i, 2);
+		if (mpsStyle->bWorn && (psPainting == &msMore) && (i == CELL_CABLES))
+		{
+			CutCell(&sCell, &psPainting->acSources[(miTake == 1) ? 0 : 1], i);		//The first take's, that has them straight.
+		}
+		GetMask(&sMask, &psPainting->cGuide, i, mpsStyle->bWorn ? 0 : 2);
 		Put(&psPainting->cFinished, i, &sCell, &sMask);
 	}
 }
@@ -821,7 +825,7 @@ void CWallComposer::Pair(SWallPainting* psPainting, int32 iLit, int32 iDark)
 	int32		y;
 
 	FindGlass(&sGlass, &psPainting->cGuide, iLit);
-	GetMask(&sMask, &psPainting->cGuide, iLit, 2);
+	GetMask(&sMask, &psPainting->cGuide, iLit, mpsStyle->bWorn ? 0 : 2);
 	CutCell(&sLit, &psPainting->acSources[0], iLit);
 	CutCell(&sDark, &psPainting->acSources[0], iDark);
 	for (y = 0; y < WALL_CELL_HIGH; y++)

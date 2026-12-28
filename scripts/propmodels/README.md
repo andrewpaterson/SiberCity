@@ -22,6 +22,7 @@ do, and so does each of its first words.
 | `props plain look <out.png>`, `guides <strip.png>` or `finish` | The swivel chair, mainframe, tape drive and billboard, whose cells are in `Props.cpp`: a model of each to paint over, and their finished sheets |
 | `props save <file> [names...]` | Their cells and pixels as text, to compare with another's |
 | `grounds grass`, `grounds water` | The slabs of grass and of the canal's water |
+| `grounds tin` | The slabs of the slum's tin roofs, drawn |
 | `grounds guides <strip.png>`, `grounds finish` | Slabs of ground, cliffs and the canal's walls painted over again. A guide is of one as it is now, so making it again after `finish` paints it twice over |
 | `insides guide <1 to 3> <strip.png>`, `insides finish` | The walls, doors and floors of rooms: the sheets that are painted, and the pictures cut out of them |
 | `vehicles doors` | The doors of what parks, `Pictures/Vehicles/<name> doors.png`, half open and open. `vehicles look <out.png> [colour]` shows them on the vehicles |
@@ -39,6 +40,7 @@ A picture that hasn't changed isn't written again.
 | `TreasureModels` | The ornaments of the rich |
 | `MoneyModels` | What's in banks |
 | `DealerModels` | A car dealer's. The plinth is half of one: two make a whole, the second turned round. Its neon cars are in `NeonModels` |
+| `SlumModels` | The slum's: balconies, awnings, signs and a ladder on its walls, walkways and washing over its alleys, a shared tap and toilet, and what's on its roofs |
 | `PlainModels` | The four whose cells are in `Props.cpp` |
 | `BackModels` | The backs of what has a front: a table says which props have one, and whether it's a cabinet's, a machine's, a television's, a padded one or a board |
 

@@ -13,6 +13,7 @@ painted into sheets that go together. It's run from the repository's own folder.
 
 | Command | What it does |
 |---|---|
+| `PaintCity walls slum` | Draws the slum's walls into `before`, as they were never in the city |
 | `PaintCity walls guides` | Makes `in` from `before` and `guides` |
 | `PaintCity walls doors <styles...>` | Makes `in/<style> doors 1.png` to `3`, doors to paint on a style's finished walls: only for doors that are to be painted again |
 | `PaintCity walls finish [styles...]` | Cuts `painted` into `Pictures/Facades`, every style's or only those |
@@ -34,3 +35,14 @@ each style, `<style> doors.png`, have its double doors, one of steel and one of 
 `walls finish` (`WallDoors.cpp`) fits them where the game's openings are: a single leaf is x 138 to 157 and a double door's two
 are x 53 to 82 and x 173 to 202, all of them y 190 to 243. What's painted is never quite where its guide had it, so a table there
 says where each painting's doors are, and has to be measured again for a new one.
+
+## The slum's
+
+`container wall`, `welded plate` and `old capsule` are the slum's, and a building of its may have another on each storey. What
+they're painted over is drawn by `walls slum` (`SlumWalls.cpp`): a wall that repeats every game cell, with the windows, shutters
+and doors of `patched sheet` on it. Their rust and paint are left as they were painted (`bWorn`), and a piece is cut out without any
+of the wall round it. The container's three sheets are one paint in three colours, teal, blue and dull green (`gasContainerTints`).
+Their doors are other styles', without a painting of their own (`gasSalvagedDoors` in `WallDoors.cpp`), and the bundle of cables is
+always the first take's, that has it straight.
+
+Brown ribbed steel looks like wooden planks, so no container is brown.

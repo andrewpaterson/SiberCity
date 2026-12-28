@@ -553,6 +553,18 @@ enum EProp
 	PR_WarmPipe,
 	PR_PipeRun,
 	PR_ShopRecess,
+	PR_ScrapBalcony,
+	PR_ScrapBalconyWashing,
+	PR_WallLadder,
+	PR_MeterTangle,
+	PR_AwningTin,
+	PR_AwningRags,
+	PR_HerbTins,
+	PR_RaggedEaves,
+	PR_SlumBarSign,
+	PR_PawnSign,
+	PR_MedicSign,
+	PR_WindowCage,
 	PR_PlaneLush,
 	PR_PlaneWell = PR_PlaneLush + 4,
 	PR_PlaneThin = PR_PlaneWell + 4,
@@ -922,8 +934,17 @@ enum EProp
 	PR_NeonOldCar = PR_NeonCar + 2,
 	PR_PriceStand = PR_NeonOldCar + 2,
 	PR_LampString,
+	PR_ScrapWalkway = PR_LampString + 2,
+	PR_ScrapWalkwayEnd,
+	PR_WalkwayTrestle,
+	PR_WashingAcross,
+	PR_AlleyTap,
+	PR_AlleyToilet,
+	PR_TinTank,
+	PR_RoofScrap,
+	PR_RoofHerbBath,
 
-	PR_OtherColours = PR_LampString + 2,	//The vehicles again, in each of their colours but the first: the four of a colour together.
+	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
 	PR_PoliceCarNose = PR_OtherColours + VEHICLE_KINDS * 2 * (VEHICLE_COLOURS - 1),	//The city's own vehicles, in one colour each.
 	PR_PoliceCarTail,

@@ -53,6 +53,7 @@ void	AddWorksModels(CModels* pcModels);
 void	AddHungModels(CModels* pcModels);
 void	AddNeonModels(CModels* pcModels);
 void	AddWallModels(CModels* pcModels);
+void	AddSlumWallModels(CModels* pcModels);
 void	AddTreeModels(CModels* pcModels);
 void	AddParkModels(CModels* pcModels);
 void	AddBankModels(CModels* pcModels);
@@ -62,6 +63,7 @@ void	AddOutdoorModels(CModels* pcModels);
 void	AddTreasureModels(CModels* pcModels);
 void	AddMoneyModels(CModels* pcModels);
 void	AddDealerModels(CModels* pcModels);
+void	AddSlumModels(CModels* pcModels);
 void	AddBacks(CModels* pcModels);				//To those of them that would be plain from behind.
 void	AddTurningModels(CModels* pcModels, int32 iTurns);
 void	AddRingModels(CModels* pcModels, int32 iWays);		//The brass rings, each of the ways they are to one another as they go round.

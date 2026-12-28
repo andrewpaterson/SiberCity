@@ -150,6 +150,9 @@ static const SFanPlace		gasFanPlaces[] =
 	{BS_CapsuleShell,		19.7f,	47.7f,	12.5f},
 	{BS_RibbedConcrete,		20.0f,	47.3f,	12.5f},
 	{BS_PatchedSheet,		20.7f,	48.0f,	14.0f},
+	{BS_Container,			20.7f,	48.0f,	14.0f},
+	{BS_WeldedPlate,		20.7f,	48.0f,	14.0f},
+	{BS_OldCapsule,			20.7f,	48.0f,	14.0f},
 };
 
 
