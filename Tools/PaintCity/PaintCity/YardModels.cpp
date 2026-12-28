@@ -791,6 +791,34 @@ static void MakeVendingMachine(CModels* pcModels, CPythonRandom* pcRandom)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The outside of a phone booth's back wall: a steel panel in a frame, with a
+// vent, a seam and a stripe.  It's 5.2 across, and u is from an edge.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintBoothBack(float64 u, float64 z)
+{
+	if ((u < .4) || (u > 4.8) || (z < 1) || (z > 9.5))
+	{
+		return Rgb(92, 110, 108);
+	}
+	if ((z > 7.9) && (z < 8.6))
+	{
+		return Rgb(196, 140, 74);
+	}
+	if ((fabs(z - 5) < .12) || (u < .62) || (z > 9.3))
+	{
+		return Rgb(34, 44, 48);
+	}
+	if ((z > 1.6) && (z < 3.6) && (u > 1.4) && (u < 3.8))
+	{
+		return (PyMod(z, .7) < .35) ? Rgb(26, 34, 38) : Rgb(74, 90, 90);
+	}
+	return ((u + z * .5 > 5.2) && (u + z * .5 < 6.2)) ? Rgb(78, 95, 96) : Rgb(62, 78, 80);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakePhoneBooth(CModels* pcModels)
@@ -811,7 +839,7 @@ static void MakePhoneBooth(CModels* pcModels)
 		}
 		return Rgb(86, 104, 102);
 	}, FK_PhoneBooth);
-	pcModel->Box(1.4, 1, .5, 6.6, 1.3, 10, Rgb(212, 158, 92), FK_PhoneBooth)->Keep();
+	pcModel->Box(1.4, 1, .5, 6.6, 1.3, 10, [](const SPoint& p, const SPoint& n) { return (n.y < -.5) ? PaintBoothBack(p.x - 1.4, p.z) : Rgb(212, 158, 92); }, FK_PhoneBooth)->Keep();
 	pcModel->Box(1.4, 1, .5, 1.7, 6.2, 10, Rgb(170, 122, 72), FK_PhoneBooth);
 	pcModel->Box(3, 1.3, 4, 5, 2.2, 7, Rgb(30, 38, 42), FK_Payphone);
 	pcModel->Box(5.2, 1.3, 4.2, 5.6, 2, 6.4, Rgb(150, 60, 52));
