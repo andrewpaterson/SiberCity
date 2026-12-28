@@ -10,8 +10,8 @@ from the repository's own folder, and only its x64 build for Windows is used, as
 | Folder | What's in it |
 |---|---|
 | `painted` | What PixelLab painted: each person standing, their poses six to a sheet, and lying. A letter is another take |
-| `guides` | What each was painted from, with where every pose is on its sheet (`places.txt`, `arms.txt`, `lies.txt`, `runs.txt` and the walks') |
-| `walks` | The first frame of each walk and run, and the eight frames PixelLab made of it. The run from behind is in `painted` and `guides` instead |
+| `guides` | What the poses and arms were painted over, which the best takes are chosen by, and the runs from behind of whoever's in a towel or in nothing; and where every pose is on its sheet (`places.txt`, `arms.txt`, `lies.txt`, `runs.txt` and the walks') |
+| `walks` | The first frame of each walk and run, and the eight frames PixelLab made of it. The run from behind is in `painted` instead |
 | `made` | Pictures to look at, which aren't kept |
 
 ## Commands
@@ -58,8 +58,13 @@ It's 14 or 15 generations for a whole person. `bare`, and look at `pale <name>`,
 near the colour of somebody's skin is easily taken for it. Skin that's missed stays pale on everybody. `PG_Leather`, in
 `PaintedPeople.h`, is for whoever wears something too like their skin.
 
-Only make guides for somebody new, or for what's to be painted again. What's been painted is told by the guide it was painted
-over, and the figure has changed since many of them were made: a new guide for an old painting changes what's cut out of it.
+Only the guides that `everyone` reads are kept: `<name> front` and `back`, `0` and `1`; `front 2`, the arms, of whoever has had
+them painted; and the four bathers' `run back`. Every other is only for PixelLab, so take it out of `guides` once it's been
+painted, but keep its lines in the `.txt` files, which say where everything is in what was painted.
+
+When a figure changes, make its `poses` and `arms` again, and see with `changed` that everybody's sheets are as they were.
+A new guide may choose another take, and if it has moved anything in `places.txt` or `arms.txt` the old painting doesn't fit it.
+`guide arms` is only for whoever has a `front 2`, and the first frames in `walks` are kept as they were painted from.
 
 PixelLab's animation turns whoever runs away from us to the side, so the run from behind is painted over the figure picture by
 picture, which keeps their backs to us and their feet on the way they go. `guide walks-behind` and `guide walks-in-front` do

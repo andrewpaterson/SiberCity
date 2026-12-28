@@ -80,8 +80,9 @@ What was found
 - SiberCity Graphics' own scripts in D:\SiberCityWork\look\faults2 and props4 are commands too: all.py is "people look", close.py
   "people close", changed.py "people changed" and show.py "zoom".
 - What was painted is told by the guide it was painted over, and 69 of the 581 guides, 45 of the walks' first frames and 3 of
-  the pairs wouldn't be the same if they were made now, as the figure has changed since.  So "people guide" is only for
-  what's to be painted, and never for everybody.
+  the pairs wouldn't be the same if they were made now, as the figure has changed since.  Only 246 of
+  the guides are read by "people everyone", so the other 329 pictures are gone.  29 of those that are left were made again:
+  everybody's sheets and tables are the same as before.  The walks' first frames are as they were.
 - "people packs" shows people as the game has them.  packs.py showed them before they were mended.  "people skins" shows all 52
   lying, and gamecheck.py only showed the first 22.
 - props.pickle's cells were made with two rules for a fine cell that two kinds have as much of: commit 4696c0d changed which
