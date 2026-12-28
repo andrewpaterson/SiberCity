@@ -719,13 +719,15 @@ SPlace CCityBehaviour::GetTaskPlace(uint16 uiWho, uint16 uiTask)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whoever's going home, to dress or out to smoke past a way that they gave up on waits where they are until it's clear, unless
-// it's for a duty.  Offers, seats and friends that are past it aren't chosen to begin with.
+// it's for a duty.  Offers, seats and friends that are past it aren't chosen to begin with.  Before all that they may have somebody
+// drive them.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::PutOff(uint16 uiWho, SWant* psWant)
 {
 	bool	bWaits;
 
+	CallLift(uiWho, psWant);
 	bWaits = (psWant->uiTask == CTA_GoHome) || (psWant->uiTask == PTA_Smoke) || IsDressTask(psWant->uiTask);
 	if (bWaits && (psWant->sReason.uiLevel != BL_Duty) && IsPutOff(uiWho, psWant))
 	{

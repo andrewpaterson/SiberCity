@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 to 3 are built, and part 4 is begun
-Next: part 4: ambulances and taxis, car doors, and what cars cost, with dealers
+Next: part 4: car doors, and what cars cost, with dealers
 Waiting on the user: parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -493,6 +493,7 @@ Police cars (2026-12-28):
 - An officer whose car is out with somebody else, or too late in the shift to go far, walks the beat near the station.
   A car that was left somewhere, as when its driver had to arrest somebody, is fetched by whoever's next on duty.
 - Prisoners are still walked to the cells. Taking them by car, and going to calls with the lights on, are in part 6.
+
 Quiet streets (2026-12-28):
 - Nobody drives about for no reason any more. In a big city 70 to 105 vehicles are out on trips by day and 20 to 30 at
   night, with the buses. That's 550 drives a day.
@@ -507,4 +508,19 @@ Quiet streets (2026-12-28):
 - Nobody steps out in front of a bus that's slowing down any more, to walk through it when it has stopped.
 - Whoever turns off the road waits until the one ahead of it is clear of its way, nobody comes out into the room that
   another backs through, and nobody pulls up to a stop line that somebody's still half over.
-Still to come: ambulances and taxis, car doors, and what cars cost, with the dealers.
+
+Taxis and ambulances (2026-12-28):
+- One person in two hundred drives a taxi: about fifty in a big city. It's their own household's car, with the sign on
+  its roof, kept near home. From the afternoon until the bars shut they wait with it at a rank near a bar or a club,
+  each rank as far from the others as can be.
+- Whoever has no car, is by themselves, has far to go and can pay for it may call one, mostly to go home from a bar.
+  They walk to a rank that's round the corner. Otherwise the taxi comes to a stop near where they are. The fare's paid
+  as it leaves: 3, and 1 more for each 20 cells. Each big city has 10 to 20 such drives a day.
+- Hospitals' ambulances are driven too, two at each hospital, by day and by night. One comes for whoever's so ill that
+  they need a bed there and has more than 40 cells to go, and waits for them in the street by their door. If none's
+  free they walk, as before.
+- Drivers hold on at their rank like those at a stall, as it was far to go home to the toilet.
+- Three ordinary cars in 75 were painted as taxis by mistake. Now only taxis are.
+- Not done: ambulances with their lights on, and carrying somebody out who can't walk. Those are for part 6.
+
+Still to come: car doors, and what cars cost, with the dealers.

@@ -95,13 +95,14 @@ bool CCityBehaviour::IsOnRound(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // What they drive for their work, while they're on a round with it or if it's been left far from where it belongs and they're near it: they
-// take it home, or back again.  Officers share theirs, so they've only one that's near them.  BEHAVIOUR_NONE otherwise.
+// take it home, or back again.  A taxi's driver keeps it at home, and has it from when they start.  Officers share theirs, so they've only one that's near them.  BEHAVIOUR_NONE otherwise.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 {
 	SParkingPlace*	psPlace;
 	SInt32Vec2		sStands;
+	SInt32Vec2		sBelongs;
 	uint16			uiPost;
 	uint16			uiVehicle;
 	bool			bOnRound;
@@ -109,7 +110,7 @@ uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 	uiPost = GetPerson(uiWho)->uiPost;
 	uiVehicle = (uiPost != BEHAVIOUR_NONE) ? mcVehicles.GetOfPost(uiPost) : (uint16)BEHAVIOUR_NONE;
 	bOnRound = IsOnRound(uiWho);
-	if ((uiVehicle == BEHAVIOUR_NONE) || (bOnRound && (GetTaskOf(uiWho) != PTA_PatrolFar)))
+	if ((uiVehicle == BEHAVIOUR_NONE) || (GetTaskOf(uiWho) == PTA_DriveTaxi) || (bOnRound && (GetTaskOf(uiWho) != PTA_PatrolFar)))
 	{
 		return uiVehicle;
 	}
@@ -119,7 +120,8 @@ uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	return (bOnRound || (GetCellsApart(sStands, GetPlaceCell(GetPost(uiPost)->sPlace)) > TAKEN_BACK_FAR)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+	sBelongs = (mcVehicles.Get(uiVehicle)->uiOwnerKind == VO_Household) ? GetHomeCell(uiWho) : GetPlaceCell(GetPost(uiPost)->sPlace);
+	return (bOnRound || (GetCellsApart(sStands, sBelongs) > TAKEN_BACK_FAR)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 }
 
 

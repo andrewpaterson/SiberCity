@@ -125,6 +125,8 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_None,	HK_Warehouse,	PR_Max,	"a delivery driver",	0,	PTA_Deliver,	PDR_Work,	WS_Early,	70,	125,	0,	SV_None},
 	{RK_None,	HK_Depot,	PR_Max,	"a refuse collector",	0,	PTA_Collect,	PDR_Work,	WS_Early,	55,	100,	0,	SV_None},
 	{RK_None,	HK_Police,	PR_Max,	"a constable",	0,	PTA_PatrolFar,	PDR_Police,	WS_Always,	110,	180,	0,	SV_None},
+	{RK_None,	HK_Hospital,	PR_Max,	"an ambulance driver",	0,	PTA_DriveAmbulance,	PDR_Medical,	WS_Always,	90,	150,	0,	SV_None},
+	{RK_None,	HK_None,	PR_Max,	"a taxi driver",	0,	PTA_DriveTaxi,	PDR_Street,	WS_Late,	30,	60,	0,	SV_None},	//Before what's paid for each drive.
 };
 
 
@@ -159,6 +161,8 @@ uint8 FindDriverKind(uint8 uiHome, uint8 uiVehicle)
 	{
 	case VK_RubbishTruck:	return FindWorkKind(RK_None, HK_Depot, PR_Max);
 	case VK_Police:			return FindWorkKind(RK_None, HK_Police, PR_Max);
+	case VK_Ambulance:		return FindWorkKind(RK_None, HK_Hospital, PR_Max);
+	case VK_Car:			return FindWorkKind(RK_None, HK_None, PR_Max);
 	default:				return FindWorkKind(RK_None, (uint8)((uiHome == HK_Shop) ? HK_Shop : HK_Warehouse), PR_Max);
 	}
 }

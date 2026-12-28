@@ -234,6 +234,21 @@ struct SCityQuarrel
 };
 
 
+//Somebody who's to be driven by whoever does that for their work, until they've set off.
+struct SLift
+{
+	SWant		sWant;		//What they're going for.
+	uint32		uiSince;	//Minutes of the city.
+	uint16		uiWho;
+	uint16		uiDriver;
+	uint16		uiVehicle;
+	SInt32Vec2	sMeet;		//Where in the streets they meet.
+	bool		bFetched;	//It comes to near where they are.
+	bool		bMet;		//They're with whoever drives,
+	bool		bGoing;		//and on their way to get in.
+};
+
+
 //Everyone who lives in a city, and all they do: the last of behaviour's layers (ProceduralLib), whose places are the
 //city's lots, rooms and streets, and whose offers are made by what stands in its homes.
 //
@@ -256,6 +271,7 @@ protected:
 	CHomeThings						mcThings;
 	COwnedVehicles					mcVehicles;
 	CCityDrives						mcDrives;
+	CArrayTemplate<SLift>	masLifts;		//Those who are waiting for one, or on their way to where they get in.
 	CDoorCodes						mcCodes;
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
@@ -365,12 +381,17 @@ public:
 	uint32				FindShelf(SPlace sPlace) override;
 	void				Deliver(uint16 uiWho) override;
 	bool				Collect(uint16 uiWho) override;
+	bool				TakeFare(uint16 uiWho) override;
 	void				ThingsChanged(uint16 uiHousehold) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	COwnedVehicles*		GetVehicles(void);
 	CCityDrives*		GetDrives(void);
 	bool				IsOnRound(uint16 uiWho);
 	uint16				GetWorkVehicle(uint16 uiWho);
+	uint16				GetLiftVehicle(uint16 uiWho);
+	bool				IsTaxiInUse(uint16 uiVehicle, uint16 uiWho);
+	size				NumLifts(void);
+	SLift*				GetLift(size ui);
 	CDoorCodes*			GetCodes(void);
 	uint16				GetUnitAt(SPlace sPlace);
 	bool				KnowsCode(uint16 uiWho, uint16 uiUnit);
@@ -590,6 +611,22 @@ protected:
 	void				FindToiletFirst(uint16 uiWho, SWant* psWant);
 	bool				IsAtStall(uint16 uiWho);
 	bool				IsHoldingOn(uint16 uiWho) override;
+	bool				FindWantedCell(uint16 uiWho, const SWant* psWant, SInt32Vec2* psDest);
+	bool				IsForTaxi(uint16 uiWho, const SWant* psWant, SInt32Vec2 sFrom, SInt32Vec2 sTo);
+	uint16				FindLiftBy(SInt32Vec2 sFrom, uint16 uiTask, int32 iFar);
+	bool				IsFreeForFare(uint16 uiDriver, uint16 uiVehicle, uint16 uiTask);
+	void				CallLift(uint16 uiWho, SWant* psWant);
+	bool				IsFareHere(uint16 uiDriver);
+	bool				FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest);
+	SLift*				FindLiftOf(uint16 uiWho);
+	SLift*				FindLiftFor(uint16 uiDriver);
+	SLift*				FindLiftIn(uint16 uiVehicle);
+	bool				FindLiftPlace(uint16 uiWho, SStepAt* psAt);
+	bool				FindFare(uint16 uiWho, SStepAt* psAt);
+	bool				FindFareTo(uint16 uiWho, SStepAt* psAt);
+	bool				GoWithoutLift(SLift* psLift);
+	bool				PassLift(SLift* psLift);
+	void				PassLifts(void);
 	int32				GetTalkative(uint16 uiWho);
 	bool				CanStopToTalk(uint16 uiWho);
 	uint32				GetPairHash(uint16 uiWho, uint16 uiOther, uint32 uiSalt);

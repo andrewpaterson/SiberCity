@@ -35,13 +35,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WORK_FAR			60		//Game cells from a workplace that its vehicles stand, at most.
 #define SALOONS_ONE_IN		4		//Of households' cars: the richest have them.
-#define TAXIS_ONE_IN		25		//Of the rest.
 #define KEEPER_FAR			40		//Game cells from one of the city's vehicles to the depot or the station whose it is.
 #define STATION_CARS		2		//Of the police's that are driven, at each.
 #define WORK_PLACES			5		//One place in so many can be a workplace's vehicle's.
 #define PLACES_FREE			30		//One in so many is left free for whoever comes.
 #define PARKED_COLOURS		100
-#define CARS_COLOURS		75		//Of 100: the chances that a car's colour is picked from, as its last is a taxi's.
+#define CARS_COLOURS		72		//Of 100: the chances that a car's colour is picked from, as its last is a taxi's.
 
 #define HOMES_TO_A_CAR		4		//At least.
 #define CAR_IN_BED			25		//Of 100 households in each kind of home, how many have a car.
@@ -438,11 +437,15 @@ void COwnedVehicles::AddCitys(CCityHomes* pcHomes, uint32 uiSeed)
 			continue;
 		}
 		uiOwner = BEHAVIOUR_NONE;
-		if ((uiKind == VK_RubbishTruck) || (uiKind == VK_Police))
+		if (uiKind == VK_RubbishTruck)
 		{
-			uiOwner = FindKeeper(pcHomes, ui, (uint8)((uiKind == VK_Police) ? HK_Police : HK_Depot));
+			uiOwner = FindKeeper(pcHomes, ui, HK_Depot);
 		}
-		if ((uiKind == VK_Police) && (uiOwner != BEHAVIOUR_NONE) && (NumOwnedBy(VO_City, uiOwner) >= STATION_CARS))
+		else if (HasBeacons(uiKind))
+		{
+			uiOwner = FindKeeper(pcHomes, ui, (uint8)((uiKind == VK_Police) ? HK_Police : HK_Hospital));
+		}
+		if (HasBeacons(uiKind) && (uiOwner != BEHAVIOUR_NONE) && (NumOwnedBy(VO_City, uiOwner) >= STATION_CARS))
 		{
 			uiOwner = BEHAVIOUR_NONE;
 		}
@@ -640,18 +643,35 @@ uint16 COwnedVehicles::FindPlaceAtWork(uint16 uiAtHome, SCommute* psCommute)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Some of those that aren't saloons are taxis, which is how they pay for it.
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::AddCar(uint16 uiPlace, uint16 uiHousehold, bool bSaloon, uint32 uiChance)
 {
 	uint8	uiKind;
-	uint8	uiColour;
 
 	uiKind = bSaloon ? (uint8)VK_Saloon : (uint8)VK_Car;
-	uiColour = (!bSaloon && (uiChance / 128 % TAXIS_ONE_IN == 0)) ? (uint8)TAXI_COLOUR : PickVehicleColour(uiKind, (int32)(uiChance % (bSaloon ? PARKED_COLOURS : CARS_COLOURS)));
-	Add(uiPlace, uiKind, VO_Household, uiHousehold, uiColour);
+	Add(uiPlace, uiKind, VO_Household, uiHousehold, PickVehicleColour(uiKind, (int32)(uiChance % (bSaloon ? PARKED_COLOURS : CARS_COLOURS))));
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A car that somebody in a household earns their living with.  Which it is, or BEHAVIOUR_NONE if there's no such place.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::AddTaxi(uint16 uiPlace, uint16 uiHousehold)
+{
+	return Add(uiPlace, VK_Car, VO_Household, uiHousehold, TAXI_COLOUR) ? (uint16)(masVehicles.NumElements() - 1) : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It has a sign on its roof, and somebody who drives it for a living.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COwnedVehicles::IsTaxi(const SOwnedVehicle* psVehicle) { return (psVehicle->uiKind == VK_Car) && (psVehicle->uiColour == TAXI_COLOUR); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -755,6 +775,6 @@ void COwnedVehicles::Describe(CChars* pszDest, const SOwnedVehicle* psVehicle)
 {
 	static const char*	aszKinds[] = { "a car", "a saloon", "a van", "a truck", "a police car", "a bus", "an ambulance", "a rubbish truck" };
 
-	pszDest->Append(((psVehicle->uiKind == VK_Car) && (psVehicle->uiColour == TAXI_COLOUR)) ? "a taxi" : aszKinds[psVehicle->uiKind]);
+	pszDest->Append(IsTaxi(psVehicle) ? "a taxi" : aszKinds[psVehicle->uiKind]);
 }
 

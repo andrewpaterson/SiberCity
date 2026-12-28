@@ -111,7 +111,7 @@ protected:
 	bool		IsForWork(uint16 uiVehicle, uint16 uiWho);
 	SInt32Vec2	GetBase(uint16 uiVehicle, uint16 uiWho);
 	bool		MayDrive(uint16 uiWho);
-	bool		Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom);
+	bool		Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo);
 	void		Take(uint16 uiWho, SDriveChosen* psChosen);
 	int32		GetSpare(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo);
 	uint8		FindRider(SCityDrive* psDrive, uint16 uiWho);

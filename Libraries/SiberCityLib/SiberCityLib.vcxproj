@@ -53,6 +53,7 @@
     <ClCompile Include="CityGrid.cpp" />
     <ClCompile Include="CityHomes.cpp" />
     <ClCompile Include="CityLayers.cpp" />
+    <ClCompile Include="CityLifts.cpp" />
     <ClCompile Include="CityLayout.cpp" />
     <ClCompile Include="CityLiving.cpp" />
     <ClCompile Include="CityMeals.cpp" />

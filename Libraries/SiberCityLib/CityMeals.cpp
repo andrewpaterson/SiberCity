@@ -327,8 +327,8 @@ bool CCityBehaviour::IsAtStall(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// Those who work at a stall, or wait by a taxi or an ambulance to drive somebody.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsHoldingOn(uint16 uiWho) { return IsAtStall(uiWho); }
+bool CCityBehaviour::IsHoldingOn(uint16 uiWho) { return IsAtStall(uiWho) || IsFareTask(GetTaskOf(uiWho)); }
 

@@ -19,14 +19,23 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/HashOf.h"
+#include "CityFounding.h"
+#include "CityRoutes.h"
+#include "CityTraffic.h"
+#include "DriveWays.h"
 #include "HomeTables.h"
 #include "PersonClothes.h"
-#include "CityFounding.h"
+#include "ShopTables.h"
 
 
-#define FRIENDS_APART		300		//How far a friend's number is from theirs, at most.
-#define FRIENDS_LOOKS		8		//How many the nearest is taken of,
-#define FRIENDS_FAR_1_IN	4		//except for one friend in so many, who may live anywhere.
+#define PEOPLE_TO_A_TAXI	200
+#define TAXI_KEPT_FAR		40	//Game cells from its driver's home.
+#define RANK_FAR			20	//Game cells from a bar.
+#define RANK_FROM_HOME		110	//Game cells from where whoever waits there lives, at most.
+#define RANKS_APART			150	//Game cells from the next that are as good as any more.
+#define FRIENDS_APART		300	//How far a friend's number is from theirs, at most.
+#define FRIENDS_LOOKS		8	//How many the nearest is taken of,
+#define FRIENDS_FAR_1_IN	4	//except for one friend in so many, who may live anywhere.
 #define RUN_UP_MINUTES		75	//Of everyone's day before it's first seen.
 #define FIRST_DAY			7	//A Monday.  The week's rent is paid on it.
 #define WAGE_AMISS			2	//How much further off work seems for each of a day's wage that it's out by, in eighths of a game cell.
@@ -1075,6 +1084,103 @@ void CCityFounding::AddDrivers(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where a taxi waits: by somewhere to park near one of the bars not far from its driver's home, as it's those who go home from
+// there that want one, and as far from the others as there is.  False if it can't be driven there from where it's kept.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate<SInt32Vec2>* pasRanks, SPlace* psDest)
+{
+	COwnedVehicles*	pcVehicles;
+	CDriveWays*		pcWays;
+	SHomeArea*		psArea;
+	SInt32Vec2		sBar;
+	uint16			uiPlace;
+	uint16			ui;
+	size			uiRank;
+	int32			iAway;
+	int32			iBest;
+
+	pcVehicles = &mpcPeople->mcVehicles;
+	pcWays = msParts.pcTraffic->GetDriveWays();
+	iBest = -1;
+	for (ui = (uint16)msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		psArea = mpcPeople->GetArea(ui);
+		if ((psArea->uiArea != HA_Shop) || (psArea->uiSpots == 0) || ((psArea->uiServices & ((1 << SV_Bar) | (1 << SV_Club))) == 0))
+		{
+			continue;
+		}
+		sBar = GetPlaceCell(mpcPeople->GetSpot(psArea->uiFirstSpot)->sPlace);
+		iAway = RANKS_APART;
+		for (uiRank = 0; uiRank < pasRanks->NumElements(); uiRank++)
+		{
+			iAway = Lesser(iAway, GetCellsApart(*pasRanks->Get(uiRank), sBar));
+		}
+		uiPlace = ((iAway > iBest) && (GetCellsApart(sHome, sBar) < RANK_FROM_HOME)) ? pcVehicles->FindPlace(sBar, RANK_FAR) : (uint16)BEHAVIOUR_NONE;
+		if ((uiPlace != BEHAVIOUR_NONE) && pcWays->IsReached(uiPlace) && (pcWays->GetTicks(uiKept, uiPlace) != INT32_MAX) && (pcWays->GetTicks(uiPlace, uiKept) != INT32_MAX))
+		{
+			iBest = iAway;
+			*psDest = GetStreetPlace(pcWays->GetFoot(uiPlace)->sCell);
+		}
+	}
+	return iBest >= 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Some of those who still have no work drive a taxi, which they keep by their home.  They're out from the afternoon until the bars shut.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddTaxis(void)
+{
+	CArrayTemplate<SJobless>	asFree;
+	CArrayTemplate<SInt32Vec2>	asRanks;
+	const SWorkKind*			psKind;
+	STimetableEntry				sHours;
+	SPlace						sRank;
+	SInt32Vec2					sCell;
+	uint16						uiHousehold;
+	uint16						uiKept;
+	uint16						uiVehicle;
+	uint16						uiPost;
+	size						uiWanted;
+	size						uiAt;
+
+	if ((msParts.pcTraffic == NULL) || (msParts.pcTraffic->NumTrips() == 0) || (msParts.pcHomes->NumAreas() == msParts.pcHomes->NumDwellings()))
+	{
+		return;
+	}
+	psKind = GetWorkKind(FindDriverKind(HK_None, VK_Car));
+	asRanks.Init();
+	asFree.Init();
+	FindJobless(&asFree);
+	for (uiWanted = mpcPeople->NumWhos() / PEOPLE_TO_A_TAXI; (uiWanted > 0) && (asFree.NumElements() > 0); )
+	{
+		uiAt = HashMix32(mpcPeople->muiSeed * 233 + (uint32)asFree.NumElements()) % asFree.NumElements();
+		uiHousehold = mpcPeople->GetPerson(asFree.Get(uiAt)->uiWho)->uiHousehold;
+		uiKept = ((uiHousehold != BEHAVIOUR_NONE) && (mpcPeople->mcVehicles.GetOf(uiHousehold) == BEHAVIOUR_NONE)) ? mpcPeople->mcVehicles.FindPlace(asFree.Get(uiAt)->sHome, TAXI_KEPT_FAR) : (uint16)BEHAVIOUR_NONE;
+		if ((uiKept != BEHAVIOUR_NONE) && FindTaxiRank(uiKept, asFree.Get(uiAt)->sHome, &asRanks, &sRank))
+		{
+			uiVehicle = mpcPeople->mcVehicles.AddTaxi(uiKept, uiHousehold);
+			sCell = GetPlaceCell(sRank);
+			asRanks.Add(&sCell);
+			MakeWorkHours(&sHours, psKind->uiShifts, 0, HashMix32(mpcPeople->muiSeed * 241 + uiVehicle));
+			uiPost = AddPostAt(sRank, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
+			mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+			mpcPeople->mcVehicles.SetPost(uiVehicle, 0, uiPost);
+			mpcPeople->GivePost(asFree.Get(uiAt)->uiWho, uiPost);
+			uiWanted--;
+		}
+		asFree.RemoveAt(uiAt);
+	}
+	asFree.Kill();
+	asRanks.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever's in charge of a firm that has people comes up from below, and a few of the desks that are left want
 // someone.  The rest are only desks.
 //
@@ -1228,6 +1334,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	AddWorkmates(&asWorkmates);
 	AddVacancies(&asWork);		//Whoever's moved up leaves a post empty.
 	AddCots();
+	AddTaxis();
 	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
 	{
 		mpcPeople->FitNursery((uint16)ui);

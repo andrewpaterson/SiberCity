@@ -137,6 +137,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcThings.Init();
 	mcVehicles.Init();
 	mcDrives.Init();
+	masLifts.Init();
 	mcCodes.Init();
 }
 
@@ -194,6 +195,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
 	U_Unknown(COwnedVehicles, mcVehicles);
+	U_Unknown(CArrayTemplate<SLift>, masLifts);
 	U_Unknown(CDoorCodes, mcCodes);
 	M_Pointer(mpStepper);
 	U_Bool(mbRunningUp);
@@ -208,6 +210,7 @@ void CCityBehaviour::Class(void)
 void CCityBehaviour::Free(void)
 {
 	mcCodes.Kill();
+	masLifts.Kill();
 	mcDrives.Kill();
 	mcVehicles.Kill();
 	mcThings.Kill();
@@ -334,6 +337,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcCodes.FindOuter(&msParts.pcCity->mcRooms, msParts.pcWays);
 	mcVehicles.SetGrid(&msParts.pcCity->mcGrid, ((msParts.pcTraffic != NULL) && (msParts.pcTraffic->NumTrips() > 0)) ? msParts.pcTraffic->GetDriveWays() : NULL);
 	mcDrives.Make(this, &mcVehicles, msParts.pcTraffic);
+	masLifts.ReInit();
 	mcWalkers.SetDrives(&mcDrives);
 	masNow.ReInit();
 	masNow.AddNum(NumWhos());
@@ -583,7 +587,8 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 
 	if (IsDriverTask(GetPost(uiPost)->uiTask))
 	{
-		return GetWorkKind(FindDriverKind(GetArea(GetPost(uiPost)->uiWorkplace)->uiKind, mcVehicles.Get(mcVehicles.GetOfPost(uiPost))->uiKind));
+		uiKind = (GetPost(uiPost)->uiWorkplace != BEHAVIOUR_NONE) ? GetArea(GetPost(uiPost)->uiWorkplace)->uiKind : (uint8)HK_None;
+		return GetWorkKind(FindDriverKind(uiKind, mcVehicles.Get(mcVehicles.GetOfPost(uiPost))->uiKind));
 	}
 	uiSpot = GetPostSpot(uiPost);
 	uiKind = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetWorkKindOf(uiSpot) : (uint8)WORK_KIND_NONE;
@@ -722,6 +727,7 @@ void CCityBehaviour::Tick(void)
 	muiTicks++;
 	mcStanding.SetTick(muiTicks);
 	PassFightsSeen();
+	PassLifts();
 	mcDrives.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
@@ -1696,6 +1702,12 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Vehicle:
 		FindByVehicle(uiWho, psAt);
 		return true;
+	case PAT_Lift:
+		return FindLiftPlace(uiWho, psAt);
+	case PAT_Fare:
+		return FindFare(uiWho, psAt);
+	case PAT_FareTo:
+		return FindFareTo(uiWho, psAt);
 	case PAT_Stroll:
 		return FindStroll(uiWho, psAt);
 	case PAT_Yard:

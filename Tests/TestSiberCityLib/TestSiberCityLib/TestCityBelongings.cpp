@@ -404,12 +404,14 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	int32					iWrong;
 	int32					iWithHome;
 	int32					iWithHomeAndCar;
+	int32					iTaxis;
 	int32					iHomes;
 
 	pcVehicles = pcPeople->GetVehicles();
 	InitFilled(&auiParked, pcPeople->GetParts()->pcCity->mcGrid.GetParking()->NumElements(), (uint8)0);
 	InitFilled(&auiCars, pcPeople->GetHouseholds()->NumHouseholds(), (uint8)0);
 	memset(aiOwners, 0, sizeof(aiOwners));
+	iTaxis = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
@@ -426,6 +428,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 			iWrong += ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon)) ? 1 : 0;
 			iWrong += (pcPeople->GetHouseholds()->Get(psVehicle->uiOwner)->uiDwelling == BEHAVIOUR_NONE) ? 1 : 0;
 			(*auiCars.Get(psVehicle->uiOwner))++;
+			iTaxis += pcVehicles->IsTaxi(psVehicle) ? 1 : 0;
 			iWrong += (pcVehicles->FindOf(psVehicle->uiOwner) != psVehicle) ? 1 : 0;	//It's their only one.
 		}
 		else if (psVehicle->uiOwnerKind == VO_Work)
@@ -461,7 +464,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	AssertTrue(aiOwners[VO_City] > 0);
 	AssertTrue(iWithHomeAndCar * 3 > iWithHome);
 	AssertTrue(aiOwners[VO_Household] * 6 > iHomes);
-	AssertTrue(aiOwners[VO_Household] * 4 <= iHomes);
+	AssertTrue((aiOwners[VO_Household] - iTaxis) * 4 <= iHomes);
 	AssertTrue(pcVehicles->NumVehicles() * 6 < auiParked.NumElements() * 5);
 	AssertTrue(pcVehicles->FindAt(SInt32Vec2(-5, -5)) == NULL);
 
@@ -469,8 +472,9 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	for (ui = 0; pcVehicles->Get(ui)->uiOwnerKind != VO_Household; ui++);
 	psVehicle = pcVehicles->Get(ui);
 	iWithHome = psVehicle->uiOwner;
-	pcVehicles->Give((uint16)iWithHome, 3);
-	AssertInt(3, psVehicle->uiOwner);
+	iHomes = (iWithHome == 3) ? 4 : 3;
+	pcVehicles->Give((uint16)iWithHome, (uint16)iHomes);
+	AssertInt(iHomes, psVehicle->uiOwner);
 	AssertTrue(pcVehicles->FindOf((uint16)iWithHome) == NULL);
 	psVehicle->uiOwner = (uint16)iWithHome;
 	auiParked.Kill();

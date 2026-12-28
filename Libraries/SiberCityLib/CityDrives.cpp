@@ -29,7 +29,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_NEAR			40		//Game cells.  Nobody drives less far, but to take it home.
 #define DRIVE_THERE			20		//From where it stands, that it's there already.
 #define DRIVE_JOIN_FAR		80		//From whoever would come along to where it stands.
-#define DRIVE_PARK_FAR		40		//From where they're going, that it's parked.
+#define DRIVE_PARK_FAR		40		//From where they're going, that it's parked,
+#define DRIVE_PARK_WORK		70		//and by whoever drives for a living.
 #define DRIVE_WALKS			15		//How far that is, usually.
 #define DRIVE_TICKS_ANY		1300	//As a trip usually takes, however far it is,
 #define DRIVE_TICKS_CELL	6		//and for each game cell.
@@ -104,15 +105,21 @@ bool CCityDrives::IsUnderWay(uint16 uiVehicle) { return GetState(uiVehicle) >= D
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What their work has for them to drive, or their household's.  BEHAVIOUR_NONE if they've none.
+// What they're to be driven in, what their work has for them to drive, or their household's.  BEHAVIOUR_NONE if they've none.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityDrives::GetTheirs(uint16 uiWho)
 {
 	uint16	uiVehicle;
 
-	uiVehicle = mpcPeople->GetWorkVehicle(uiWho);
-	return (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcVehicles->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold);
+	uiVehicle = mpcPeople->GetLiftVehicle(uiWho);
+	uiVehicle = (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcPeople->GetWorkVehicle(uiWho);
+	if (uiVehicle != BEHAVIOUR_NONE)
+	{
+		return uiVehicle;
+	}
+	uiVehicle = mpcVehicles->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold);
+	return ((uiVehicle != BEHAVIOUR_NONE) && !mpcPeople->IsTaxiInUse(uiVehicle, uiWho)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -201,15 +208,17 @@ int32 CCityDrives::GetSpare(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One more who's going the same way as whoever has taken it already, if there's a seat and it hasn't gone.
+// One more who's going the same way as whoever has taken it already, or whom they're to drive, if there's a seat and it hasn't gone.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom)
+bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo)
 {
 	SCityDrive*	psDrive;
+	bool		bSame;
 
 	psDrive = GetDrive(uiVehicle);
-	if ((psDrive->uiRiders == DRIVE_RIDERS) || !mpcPeople->IsSameWay(uiWho, psDrive->auiRiders[0]) || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
+	bSame = (mpcPeople->GetLiftVehicle(uiWho) == uiVehicle) ? (GetCellsApart(mpcWays->GetFoot(psDrive->uiTo)->sCell, sTo) <= DRIVE_JOIN_FAR) : mpcPeople->IsSameWay(uiWho, psDrive->auiRiders[0]);
+	if ((psDrive->uiRiders == DRIVE_RIDERS) || !bSame || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
 	{
 		return false;
 	}
@@ -264,7 +273,11 @@ bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 i
 	if (GetState(psDest->uiVehicle) == DR_Taken)
 	{
 		psDest->uiTo = GetDrive(psDest->uiVehicle)->uiTo;
-		return Join(psDest->uiVehicle, uiWho, sFrom);
+		return Join(psDest->uiVehicle, uiWho, sFrom, sTo);
+	}
+	if (mpcPeople->GetLiftVehicle(uiWho) != BEHAVIOUR_NONE)
+	{
+		return false;
 	}
 
 	iSpare = GetSpare(uiWho, psDest->uiVehicle, sTo);
@@ -273,7 +286,7 @@ bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 i
 	{
 		return false;
 	}
-	psDest->uiTo = mpcVehicles->FindPlaceFor(psDest->uiVehicle, sTo, DRIVE_PARK_FAR, GetCellsApart(GetBase(psDest->uiVehicle, uiWho), sTo) <= DRIVE_BASE);
+	psDest->uiTo = mpcVehicles->FindPlaceFor(psDest->uiVehicle, sTo, IsForWork(psDest->uiVehicle, uiWho) ? DRIVE_PARK_WORK : DRIVE_PARK_FAR, GetCellsApart(GetBase(psDest->uiVehicle, uiWho), sTo) <= DRIVE_BASE);
 	if ((psDest->uiTo == BEHAVIOUR_NONE) || (mpcWays->GetTrouble(psDest->uiFrom, psDest->uiTo, sFrom, sTo) >= iOtherwise))
 	{
 		return false;

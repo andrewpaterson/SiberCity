@@ -683,6 +683,7 @@ void CCityBehaviour::PassAppointment(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Nobody waits any longer once they've met, unless they're to talk there, or once it's come to nothing.  They get up in time for it.
+// Whoever drives people waits for them.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer)
@@ -692,6 +693,10 @@ bool CCityBehaviour::IsEnough(uint16 uiWho, const STaskStep* psStep, uint32 uiOf
 	if ((GetTaskOf(uiWho) == PTA_GoToBed) && (GetCreature(uiWho)->auiLevels[CN_Tiredness] >= MEET_RESTED) && (GetMinutesToSetOut(uiWho) < MEET_READY))
 	{
 		return true;
+	}
+	if (IsFareTask(GetTaskOf(uiWho)) && ((FindLiftFor(uiWho) != NULL) || (psStep->uiState == 1)))
+	{
+		return (psStep->uiState == 0) || IsFareHere(uiWho);
 	}
 	if (GetTaskOf(uiWho) != PTA_MeetUp)
 	{

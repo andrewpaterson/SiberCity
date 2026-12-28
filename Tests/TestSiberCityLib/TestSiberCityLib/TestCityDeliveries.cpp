@@ -89,9 +89,9 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		psVehicle = pcVehicles->Get(ui);
 		iWrong += ((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) == (psVehicle->uiOwnerKind == VO_Household)) ? 0 : 1;
 		uiPost = psVehicle->auiPosts[0];
-		if (uiPost == BEHAVIOUR_NONE)
+		if ((uiPost == BEHAVIOUR_NONE) || pcVehicles->IsTaxi(psVehicle))
 		{
-			continue;
+			continue;		//TestCityLifts has those.
 		}
 		iDrivers++;
 		psPost = pcPeople->GetPost(uiPost);
@@ -100,7 +100,8 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		iWrong += ((psVehicle->uiOwnerKind != VO_Household) && (psPost->uiWorkplace == psVehicle->uiOwner) && IsDriverTask(psPost->uiTask)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_RubbishTruck) == (psPost->uiTask == PTA_Collect)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_Police) == (psPost->uiTask == PTA_PatrolFar)) ? 0 : 1;
-		iWrong += ((psVehicle->uiKind == VK_Police) == (psVehicle->auiPosts[1] != BEHAVIOUR_NONE)) ? 0 : 1;	//By day and by night.
+		iWrong += ((psVehicle->uiKind == VK_Ambulance) == (psPost->uiTask == PTA_DriveAmbulance)) ? 0 : 1;
+		iWrong += (HasBeacons(psVehicle->uiKind) == (psVehicle->auiPosts[1] != BEHAVIOUR_NONE)) ? 0 : 1;	//By day and by night.
 		iPolice += (psPost->uiTask == PTA_PatrolFar) ? 1 : 0;
 		iCollectors += (psPost->uiTask == PTA_Collect) ? 1 : 0;
 		iWrong += (psKind == GetWorkKind(FindDriverKind(pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind, psVehicle->uiKind))) ? 0 : 1;

@@ -73,6 +73,8 @@ public:
 	void			SetGrid(CCityGrid* pcGrid, CDriveWays* pcDriveWays = NULL);
 	void			MakeWork(CCityHomes* pcHomes, uint32 uiSeed);
 	void			MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
+	uint16			AddTaxi(uint16 uiPlace, uint16 uiHousehold);
+	bool			IsTaxi(const SOwnedVehicle* psVehicle);
 	void			SetPost(uint16 uiVehicle, int32 iShift, uint16 uiPost);
 	void			Give(uint16 uiHousehold, uint16 uiInto);
 
