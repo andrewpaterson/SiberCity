@@ -37,8 +37,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 //A style of building's outside walls.
 struct SWallStyle
 {
-	const char*	szName;
-	bool		bMore;		//It has sheets of what's less often in a wall, too.
+	const char*			szName;
+	bool				bMore;		//It has sheets of what's less often in a wall, too.
+	bool				bWorn;		//Its rust and its paint are left as they were painted.
+	const SFloat64Vec3*	pasTints;	//What each take's wall is by how light it is, or NULL.
 };
 
 
@@ -53,6 +55,7 @@ struct SWallWork
 //What "PaintCity walls" does: Pictures/Facades, from what PixelLab painted in WALL_SHEETS_FOLDER.
 bool	RunWallCommand(int iArguments, char** aszArguments);
 
+bool	IsSamePaint(const SPaint& a, const SPaint& b);
 void	FindWallCell(int32* px, int32* py, int32 iCell);				//Its upper left on a sheet.
 bool	LoadWallSheet(CSheet* pcDest, const char* szFolder, const char* szName, const char* szEnding);	//One of those in WALL_SHEETS_FOLDER.
 

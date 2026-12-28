@@ -51,6 +51,9 @@ enum EBuildingStyle
 	BS_RibbedConcrete,
 	BS_PatchedSheet,
 	BS_WorksPanels,
+	BS_Container,	//The slum's, a storey of one on a storey of another.
+	BS_WeldedPlate,
+	BS_OldCapsule,
 
 	BS_Max,
 };

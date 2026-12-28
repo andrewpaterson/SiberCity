@@ -316,6 +316,9 @@ const SFineKind	gasFineKinds[] =
 	{FK_DryGrass,						"dry grass",						62,		62,	44,		FC_Ground,		KIND_SOLID | KIND_WALKABLE, 0},
 	{FK_CellBars,						"cell bars",						112,	130,	130,	FC_Wall,		KIND_SOLID | KIND_SEE_THROUGH | KIND_INSIDE, 0},
 	{FK_GlassDoor,						"glass door",						58,		92,		100,	FC_Door,		KIND_SOLID | KIND_SEE_THROUGH | KIND_USED, 0},
+	{FK_ContainerWall,					"container wall",					52,		92,		92,		FC_Wall,		KIND_SOLID, 0},
+	{FK_WeldedPlate,					"welded plate",						72,		82,		80,		FC_Wall,		KIND_SOLID, 0},
+	{FK_OldCapsule,						"old capsule",						142,	142,	126,	FC_Wall,		KIND_SOLID | KIND_WALKABLE, 0},
 };
 static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cell.");
 

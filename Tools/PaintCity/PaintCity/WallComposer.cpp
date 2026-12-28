@@ -130,6 +130,7 @@ protected:
 	SPaint	FindBoard(const SWallCell* psCell);
 	void	BoardUp(void);
 	void	JoinCables(void);
+	void	Tint(SWallPainting* psPainting);
 };
 
 
@@ -137,7 +138,6 @@ protected:
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsSame(const SPaint& a, const SPaint& b) { return (a.r == b.r) && (a.g == b.g) && (a.b == b.b); }
 static int32 GetMost(const SPaint& c) { return Greater(c.r, Greater(c.g, c.b)); }
 static int32 GetStrength(const SPaint& c) { return GetMost(c) - Lesser(c.r, Lesser(c.g, c.b)); }
 static float64 GetLight(const SFloat64Vec3& c) { return c.x * .3 + c.y * .59 + c.z * .11; }
@@ -323,7 +323,7 @@ void CWallComposer::GetMask(SWallMask* psDest, CSheet* pcGuide, int32 iCell, int
 	{
 		for (x = 0; x < WALL_CELL_WIDE; x++)
 		{
-			psDest->aabIn[y][x] = !IsSame(sCell.aasPaints[y][x], msPlainGuide.aasPaints[y][x]);
+			psDest->aabIn[y][x] = !IsSamePaint(sCell.aasPaints[y][x], msPlainGuide.aasPaints[y][x]);
 		}
 	}
 	for (i = 0; i < iGrow; i++)
@@ -590,7 +590,7 @@ SPaint CWallComposer::Level(SFloat64Vec3 sColour)
 	{
 		return Truncate(sColour.x, sColour.y, sColour.z);
 	}
-	if ((sColour.x - sColour.z > 20) && (sColour.x > sColour.y))
+	if (!mpsStyle->bWorn && (sColour.x - sColour.z > 20) && (sColour.x > sColour.y))
 	{
 		fLight = GetLight(sColour) / PyGreater(1, GetLight(msMean));
 		sColour = SFloat64Vec3(fLight * msMean.x, fLight * msMean.y, fLight * msMean.z);
@@ -658,7 +658,7 @@ void CWallComposer::MakeBase(void)
 		{
 			sPaint = msPlain.aasPaints[y][x];
 			f = 1;
-			if (IsSame(msPlainGuide.aasPaints[y][x], msPlainGuide.aasPaints[WALL_MIDDLE_Y][WALL_MIDDLE_X]))
+			if (IsSamePaint(msPlainGuide.aasPaints[y][x], msPlainGuide.aasPaints[WALL_MIDDLE_Y][WALL_MIDDLE_X]))
 			{
 				fLight = GetLuminance(sPaint);
 				fMore = fLight * pow(fMean / PyGreater(4, GetLightRound(x, y)), .8) - fMean;
@@ -878,7 +878,7 @@ SPaint CWallComposer::FindBoard(const SWallCell* psCell)
 			{
 				for (xOther = 15; xOther < 26; xOther++)
 				{
-					iSame += (IsSame(psCell->aasPaints[yOther][xOther], sPaint) && !IsSame(sPaint, msPlainGuide.aasPaints[yOther][xOther])) ? 1 : 0;
+					iSame += (IsSamePaint(psCell->aasPaints[yOther][xOther], sPaint) && !IsSamePaint(sPaint, msPlainGuide.aasPaints[yOther][xOther])) ? 1 : 0;
 				}
 			}
 			if (iSame > iBest)
@@ -923,7 +923,7 @@ void CWallComposer::BoardUp(void)
 	{
 		for (x = 0; x < WALL_CELL_WIDE; x++)
 		{
-			if (IsSame(sCell.aasPaints[y][x], sBoard))
+			if (IsSamePaint(sCell.aasPaints[y][x], sBoard))
 			{
 				iLeft = Lesser(iLeft, x);
 				iTop = Lesser(iTop, y);
@@ -936,7 +936,7 @@ void CWallComposer::BoardUp(void)
 	{
 		for (x = iLeft; x <= iRight; x++)
 		{
-			if (!IsSame(sCell.aasPaints[y][x], sBoard))
+			if (!IsSamePaint(sCell.aasPaints[y][x], sBoard))
 			{
 				continue;
 			}
@@ -992,6 +992,48 @@ void CWallComposer::JoinCables(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A take's own colour, for all that's wall but its rust.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWallComposer::Tint(SWallPainting* psPainting)
+{
+	SFloat64Vec3	sTint;
+	SWallMask		sMask;
+	SPaint			sPaint;
+	float64			fLight;
+	int32			iCell;
+	int32			xCell;
+	int32			yCell;
+	int32			x;
+	int32			y;
+
+	if ((mpsStyle->pasTints == NULL) || (mpsStyle->pasTints[miTake - 1].x == 0))
+	{
+		return;
+	}
+	sTint = mpsStyle->pasTints[miTake - 1];
+	for (iCell = 0; iCell < WALL_CELLS; iCell++)
+	{
+		GetMask(&sMask, &psPainting->cGuide, iCell, 0);
+		FindWallCell(&xCell, &yCell, iCell);
+		for (y = 0; y < WALL_CELL_HIGH; y++)
+		{
+			for (x = 0; x < WALL_CELL_WIDE; x++)
+			{
+				sPaint = psPainting->cFinished.GetPaint(xCell + x, yCell + y);
+				if (!sMask.aabIn[y][x] && (sPaint.r < sPaint.b + 12) && (GetMost(sPaint) < 170))
+				{
+					fLight = GetLuminance(sPaint);
+					psPainting->cFinished.SetPaint(xCell + x, yCell + y, Truncate(PyLesser(255, fLight * sTint.x), PyLesser(255, fLight * sTint.y), PyLesser(255, fLight * sTint.z)));
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CWallComposer::Compose(void)
@@ -1032,7 +1074,9 @@ void CWallComposer::Compose(void)
 		Pair(&msMore, 7, 6);
 		Pair(&msMore, 9, 8);
 		JoinCables();
+		Tint(&msMore);
 	}
+	Tint(&msFirst);
 }
 
 

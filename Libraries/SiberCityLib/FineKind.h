@@ -333,6 +333,9 @@ enum EFineKind
 	FK_DryGrass,
 	FK_CellBars,
 	FK_GlassDoor,
+	FK_ContainerWall,
+	FK_WeldedPlate,
+	FK_OldCapsule,
 
 	FK_Max,
 };

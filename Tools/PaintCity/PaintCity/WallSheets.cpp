@@ -23,6 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityLayout.h"
 #include "Commands.h"
+#include "SlumWalls.h"
 #include "WallDoors.h"
 
 
@@ -33,10 +34,15 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SHOW_LARGER			2
 
 
+//Teal as it's painted, blue and dull green.
+static const SFloat64Vec3	gasContainerTints[WALL_TAKES] = {SFloat64Vec3(0, 0, 0), SFloat64Vec3(.74, .98, 1.28), SFloat64Vec3(.94, 1.12, .74)};
+
+
 static const SWallStyle	gasWallStyles[] =
 {
 	{"concrete slab", true}, {"glass tower", false}, {"rusted sheet", true}, {"riveted panels", true}, {"panel block", true}, {"glazed tile", true}, {"sheet steel", true}, {"armoured hall", true},
 	{"capsule shell", true}, {"ribbed concrete", true}, {"patched sheet", true}, {"works panels", false},
+	{"container wall", true, true, gasContainerTints}, {"welded plate", true, true}, {"old capsule", true, true},
 };
 
 
@@ -140,7 +146,7 @@ static bool DrawFirstInput(CSheet* pcDest, CSheet* pcBefore)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsPaint(const SPaint& a, const SPaint& b) { return (a.r == b.r) && (a.g == b.g) && (a.b == b.b); }
+bool IsSamePaint(const SPaint& a, const SPaint& b) { return (a.r == b.r) && (a.g == b.g) && (a.b == b.b); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -183,7 +189,7 @@ static bool DrawMoreInput(CSheet* pcDest, CSheet* pcBefore, const char* szStyle)
 			for (x = 0; x < WALL_CELL_WIDE; x++)
 			{
 				sPiece = cMoreGuide.GetPaint(xCell + x, yCell + y);
-				pcDest->SetPaint(xCell + x, yCell + y, IsPaint(sPiece, cGuide.GetPaint(xWall + x, yWall + y)) ? pcBefore->GetPaint(xWall + x, yWall + y) : sPiece);
+				pcDest->SetPaint(xCell + x, yCell + y, IsSamePaint(sPiece, cGuide.GetPaint(xWall + x, yWall + y)) ? pcBefore->GetPaint(xWall + x, yWall + y) : sPiece);
 			}
 		}
 	}
@@ -409,8 +415,19 @@ static bool DrawDoorInputs(int iArguments, char** aszArguments)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawSlum(int iArguments, char** aszArguments)
+{
+	return DrawSlumWalls();
+}
+
+
 static const SCommand	gasWallCommands[] =
 {
+	{"slum",	0,	DrawSlum,	"",							"what the slum's walls are painted over, scripts/wallsheets/before"},
 	{"guides",	0,	DrawInputs,	"",							"the sheets to paint, scripts/wallsheets/in, from the walls as they were and MakeCity's guides"},
 	{"doors",	1,	DrawDoorInputs,	"<styles...>",				"doors to paint on their finished walls, into scripts/wallsheets/in: for a style whose doors are to be painted again"},
 	{"finish",	0,	Finish,		"[styles...]",				"Pictures/Facades, from what's painted"},

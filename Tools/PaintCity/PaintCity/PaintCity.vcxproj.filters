@@ -324,6 +324,9 @@
     <ClCompile Include="WallComposer.cpp">
       <Filter>Source\Walls</Filter>
     </ClCompile>
+    <ClCompile Include="SlumWalls.cpp">
+      <Filter>Source\Walls</Filter>
+    </ClCompile>
     <ClCompile Include="WallDoors.cpp">
       <Filter>Source\Walls</Filter>
     </ClCompile>
@@ -565,6 +568,9 @@
     </ClInclude>
     <ClInclude Include="TreeModels.h">
       <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="SlumWalls.h">
+      <Filter>Source\Walls</Filter>
     </ClInclude>
     <ClInclude Include="WallDoors.h">
       <Filter>Source\Walls</Filter>

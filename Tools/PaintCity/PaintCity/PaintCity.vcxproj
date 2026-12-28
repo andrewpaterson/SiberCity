@@ -179,6 +179,7 @@
     <ClCompile Include="TurfPaints.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
     <ClCompile Include="WallComposer.cpp" />
+    <ClCompile Include="SlumWalls.cpp" />
     <ClCompile Include="WallDoors.cpp" />
     <ClCompile Include="WallModels.cpp" />
     <ClCompile Include="WallSheets.cpp" />
@@ -261,6 +262,7 @@
     <ClInclude Include="TreeModels.h" />
     <ClInclude Include="TurfPaints.h" />
     <ClInclude Include="VehicleDoors.h" />
+    <ClInclude Include="SlumWalls.h" />
     <ClInclude Include="WallDoors.h" />
     <ClInclude Include="WallSheets.h" />
     <ClInclude Include="Wardrobe.h" />
