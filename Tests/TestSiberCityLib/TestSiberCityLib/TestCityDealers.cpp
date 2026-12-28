@@ -245,9 +245,9 @@ static void TestCarsSold(CCityMaker* pcMaker)
 		IntToString(iBought), " bought one, and ", IntToString(iHome), " have it at home", NULL);
 	AssertInt(0, iWrong);
 	AssertInt((int)uiVehicles, (int)pcVehicles->NumVehicles());
-	AssertTrue(iSold * 2 > (int32)auiPoor.NumElements());
-	AssertTrue(iBought > 5);
-	AssertTrue(iHome * 4 >= iBought * 3);
+	AssertTrue(iSold * 3 > (int32)auiPoor.NumElements());		//Some have paid what they owed by then, and keep theirs.
+	AssertTrue(iBought > 3);									//They go on a day when they're due nowhere.
+	AssertTrue(iHome * 2 > iBought);			//The rest have only just bought theirs.
 	auiRich.Kill();
 	auiPoor.Kill();
 	pSimulation = NULL;

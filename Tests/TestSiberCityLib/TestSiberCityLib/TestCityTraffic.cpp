@@ -38,6 +38,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_LIGHTS_AMBER		30
 #define TEST_LIGHTS_WALK		60		//and that people may start to cross for.
 #define TEST_TRAFFIC_TICKS	3000
+#define TEST_TRAFFIC_SETTLE	100		//The streets are filled wherever anyone's walking already.
 #define TEST_TRAFFIC_PEOPLE	6000
 #define TEST_TRAFFIC_LONGEST	(3 * 820)	//Ticks that a vehicle may stand still: three rounds of the lights, where the road's full.
 #define TEST_TRAFFIC_PICTURES	"Output" _FS_ "Traffic"
@@ -233,7 +234,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 		iTouching += ((iTick & 3) == 0) ? CountTouching(pcTraffic) : 0;
 
 		pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
-		for (ui = 0; ((iTick & 15) == 0) && (ui < pcWalkers->NumWalking()); ui++)
+		for (ui = 0; (iTick >= TEST_TRAFFIC_SETTLE) && ((iTick & 15) == 0) && (ui < pcWalkers->NumWalking()); ui++)
 		{
 			psWalker = pcWalkers->Get(pcWalkers->GetWalking(ui));
 			if ((psWalker->uiLeg != WK_Street) || (pcMaker->mcLayout.GetGround(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL) > CG_Street))

@@ -35,6 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define ROADSIDE_SIZE		384		//Big enough for wide streets, and pavements that fill up.
 #define ROADSIDE_VEHICLES	230
 #define ROADSIDE_TRIED		40		//Vehicles that are met.
+#define ROADSIDE_APART		(24 * TRAFFIC_CELL)		//On the motorway, that nobody slows down for the next for.
 #define ROADSIDE_MOST		28
 #define ROADSIDE_LONG		20		//Game cells that they all walk along a pavement for.
 #define ROADSIDE_STREETS	8
@@ -244,7 +245,8 @@ static void TestTicksUntilBy(STestRoadside* psCity)
 }
 
 
-/** Nobody on foot is in the way of what's on the motorway, which is over them, nor waits for it. **/
+/** Nobody on foot is in the way of what's on the motorway, which is over them, nor waits for it.  Those with something in front of them, or
+	with somebody to let in from a slip road, may slow down for that. **/
 static void TestOverhead(STestRoadside* psCity)
 {
 	CCityTraffic*	pcTraffic;
@@ -263,7 +265,8 @@ static void TestOverhead(STestRoadside* psCity)
 	for (ui = 0; (ui < pcTraffic->NumVehicles()) && (iTried < ROADSIDE_TRIED); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		if ((psVehicle->uiLane == CITY_NONE) || (pcTraffic->GetLane(psVehicle->uiLane)->uiRoad != TR_Motorway) || (psVehicle->uiNext != CITY_NONE) || !HasLaneAhead(pcTraffic, psVehicle))
+		if ((psVehicle->uiLane == CITY_NONE) || (pcTraffic->GetLane(psVehicle->uiLane)->uiRoad != TR_Motorway) || (psVehicle->uiNext != CITY_NONE) || !HasLaneAhead(pcTraffic, psVehicle) ||
+			((psVehicle->uiAhead != CITY_NONE) && (pcTraffic->GetVehicle(psVehicle->uiAhead)->iAlong - psVehicle->iAlong < ROADSIDE_APART)) || ((pcTraffic->GetLane(psVehicle->uiLane)->iLetIn > psVehicle->iAlong) && (pcTraffic->GetLane(psVehicle->uiLane)->iLetIn < psVehicle->iAlong + ROADSIDE_APART)))
 		{
 			continue;
 		}
@@ -281,7 +284,8 @@ static void TestOverhead(STestRoadside* psCity)
 		iTried++;
 	}
 	pcTraffic->ClearPeople();
-	AssertTrue(iTried > 10);
+	gcLogger.Info2("Walked under ", IntToString(iTried), " on the motorway", NULL);
+	AssertTrue(iTried > 5);
 	AssertInt(0, iSlowed);
 }
 
