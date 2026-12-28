@@ -49,12 +49,16 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //A wing is bent where its window ends: out and down from the roof to there, and then straight down.  In fine cells.
 #define WING_WINDOW_OUT		0.8
-#define WING_WINDOW_DOWN	1.1
-#define WING_DOOR_DOWN		2.2
-#define WING_LIGHT			1.45	//How much lighter its outside is once it faces the sky, as the roof does.
-#define WING_WINDOW			0.38		//How much of a wing its window is.
-
-#define WING_OUTSIDE		2			//More than how far down its lining anything is.
+#define WING_WINDOW_DOWN	1.55
+#define WING_DOOR_DOWN		1.8
+#define WING_THICK			0.45		//From its outside to its lining,
+#define WING_LAYERS			12			//in so many steps.
+#define WING_LONG			5.0			//Farther than it goes along the vehicle.
+#define WING_STEP			0.04
+#define WING_LIGHT			0.45		//How much lighter its outside is when it faces the sky, as the roof does.
+#define WING_EDGE			0.72		//How light the edge between its outside and its lining is.
+#define WING_NEARER			0.04		//Its outside and its lining are put before its edge where they meet.
+#define WING_SEAM			3			//Pixels from its front or its back that the seam can be.
 #define WING_RIM			2			//Pixels round its lining that are painted.
 #define WING_GLASS			22			//Darker than this is glass.
 #define WING_REST			0.35		//How far down its lining the armrest is,
@@ -131,6 +135,37 @@ public:
 };
 
 
+//A door that's a wing, as something solid: bent as the vehicle's side is, and as thick as WING_THICK.  Its outside is taken from the
+//picture of the vehicle with it shut.
+class CWing
+{
+protected:
+	CSheet*					mpcShut;
+	const SVehicleDoor*		mpsDoor;
+	int32					miView;
+	bool					mbMirror;
+	float64					mfCos;
+	float64					mfSin;
+	SPaint					msBody;
+	CArrayTemplate<float64>	mafNear;		//How near what's in each pixel is.
+
+public:
+	void	Init(CSheet* pcShut, const SVehicleDoor* psDoor, int32 iView, bool bMirror, float64 fDegrees);
+	void	Kill(void);
+
+	void	Draw(CSheet* pcDest);
+
+protected:
+	bool	IsOnDoor(float64 x, float64 y) const;
+	SPaint	GetShut(int32 x, int32 y) const;
+	SPaint	FindBody(void) const;
+	SPaint	GetOutside(const SDoorPoint& sShut, bool bWindow) const;
+	SPaint	GetInside(const SDoorPoint& sShut, bool bWindow, float64 fPart) const;
+	void	Put(CSheet* pcDest, float64 fAlong, float64 fOut, float64 fDown, float64 fNearer, const SPaint& sPaint);
+	void	DrawThrough(CSheet* pcDest, float64 fAlong, bool bWindow, float64 fPart);
+};
+
+
 static const SPaint	gsDoorEdge = {9, 12, 14};
 static const SPaint	gsWingLining = {108, 94, 72};		//The inside of a wing, that's seen when it's up,
 static const SPaint	gsWingRest = {62, 55, 46};			//its armrest,
@@ -154,7 +189,7 @@ static const SVehicleDoor	gasDoors[] =
 	{VK_Saloon, DW_Wing,
 		{{{75.5, 75.5}, {82, 71.5}, {89, 71.5}, {99, 77}, {99, 86}, {80, 95.5}, {79.5, 86}, DOOR_NO_POINT}, {{46, 69}, {56, 70.5}, {64, 89.5}, {61, 91}, {61, 98.5}, {42, 89}, {42, 81}, DOOR_NO_POINT}},
 		{{80, 95.5}, {42, 89}}, {{76, 75}, {47, 68}},
-		{52, 84}, {{DOOR_NO_POINT, DOOR_NO_POINT}, {DOOR_NO_POINT, DOOR_NO_POINT}},
+		{58, 88}, {{DOOR_NO_POINT, DOOR_NO_POINT}, {DOOR_NO_POINT, DOOR_NO_POINT}},
 		{
 			{-1, 6, 0, 9, -3, 0, {34, 36, 40}},
 			{-.8, .3, .5, 3, 0, 3.2, {126, 110, 84}}, {-.8, 2.6, .5, 3, 0, 1, {126, 110, 84}},
@@ -325,94 +360,14 @@ static SPaint LookInside(const SVehicleDoor* psDoor, int32 iView, float64 x, flo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where on a shut wing what's at that pixel was, or nowhere.  Its window and what's below that are each flat, and the nearer is the
-// one that's farther out.  Open, they're drawn as one flat panel, or the window's inside would be seen beside the door's outside.
-// *pfLining is how far down the inside of the door it is, from below the window at 0 to 1, or less than 0 on the window's inside.
-// It's left as it was on the outside.
-//
-//////////////////////////////////////////////////////////////////////////
-static SDoorPoint FindOnWing(const SVehicleDoor* psDoor, int32 iView, int32 iStage, float64 x, float64 y, float64* pfLining)
-{
-	static const float64	aafParts[2][4] = {{0, 0, WING_WINDOW_OUT, WING_WINDOW_DOWN}, {WING_WINDOW_OUT, WING_WINDOW_DOWN, 0, WING_DOOR_DOWN}};
-	static const float64	aafFlat[2][4] = {{0, 0, WING_WINDOW_OUT * WING_WINDOW, (WING_WINDOW_DOWN + WING_DOOR_DOWN) * WING_WINDOW},
-											 {WING_WINDOW_OUT * WING_WINDOW, (WING_WINDOW_DOWN + WING_DOOR_DOWN) * WING_WINDOW, WING_WINDOW_OUT * (1 - WING_WINDOW), (WING_WINDOW_DOWN + WING_DOOR_DOWN) * (1 - WING_WINDOW)}};
-	const float64*			afPart;
-	const float64*			afTurned;
-	SDoorPoint				sBest;
-	SDoorPoint				sPoint;
-	float64					fSlope;
-	float64					fOutX;
-	float64					fCos;
-	float64					fSin;
-	float64					fFromX;
-	float64					fFromY;
-	float64					fToX;
-	float64					fToY;
-	float64					fPart;
-	float64					fAlong;
-	float64					fOut;
-	float64					fDown;
-	float64					fFarthest;
-	int32					i;
-
-	fSlope = (iView == 1) ? DOOR_DOWN : -DOOR_DOWN;
-	fOutX = (iView == 1) ? -DOOR_ALONG : DOOR_ALONG;
-	fCos = cos(psDoor->afMoved[iStage] * ONCE_ROUND / 360);
-	fSin = sin(psDoor->afMoved[iStage] * ONCE_ROUND / 360);
-	x -= psDoor->asHinges[iView].x;
-	y -= psDoor->asHinges[iView].y;
-	sBest.x = 0;
-	sBest.y = 0;
-	fFarthest = -1;
-	for (i = 0; i < 2; i++)
-	{
-		//Where the part starts and how far it goes, on the screen, now that it's turned.
-		afPart = aafParts[i];
-		afTurned = (iStage == DOOR_STAGES - 1) ? aafFlat[i] : afPart;
-		fOut = afTurned[0] * fCos + afTurned[1] * fSin;
-		fDown = afTurned[1] * fCos - afTurned[0] * fSin;
-		fFromX = fOut * fOutX;
-		fFromY = fOut * DOOR_DOWN + fDown * DOOR_HIGH;
-		fToX = (afTurned[2] * fCos + afTurned[3] * fSin) * fOutX;
-		fToY = (afTurned[2] * fCos + afTurned[3] * fSin) * DOOR_DOWN + (afTurned[3] * fCos - afTurned[2] * fSin) * DOOR_HIGH;
-		fPart = ((x - fFromX) * fSlope - (y - fFromY) * DOOR_ALONG) / (fToX * fSlope - fToY * DOOR_ALONG);
-		fAlong = (x - fFromX - fPart * fToX) / DOOR_ALONG;
-		if ((fPart < 0) || (fPart > 1))
-		{
-			continue;
-		}
-		fOut = afPart[0] + fPart * afPart[2];
-		fDown = afPart[1] + fPart * afPart[3];
-		sPoint.x = psDoor->asHinges[iView].x + fAlong * DOOR_ALONG + fOut * fOutX;
-		sPoint.y = psDoor->asHinges[iView].y + fAlong * fSlope + fOut * DOOR_DOWN + fDown * DOOR_HIGH;
-		if (IsInEdges(psDoor->aasEdges[iView], floor(sPoint.x + .5), floor(sPoint.y + .5)) && (fOut * fCos + fDown * fSin > fFarthest))
-		{
-			fFarthest = fOut * fCos + fDown * fSin;
-			sBest = sPoint;
-			if ((fToX * fSlope - fToY * DOOR_ALONG) * fSlope * fOutX < 0)
-			{
-				*pfLining = (i == 0) ? -1 : fPart;
-			}
-		}
-	}
-	return sBest;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Where on the shut door what's at that pixel was, or nowhere.
 //
 //////////////////////////////////////////////////////////////////////////
-static SDoorPoint FindShut(const SVehicleDoor* psDoor, int32 iView, int32 iStage, float64 x, float64 y, float64* pfLining)
+static SDoorPoint FindShut(const SVehicleDoor* psDoor, int32 iView, int32 iStage, float64 x, float64 y)
 {
 	SDoorPoint	sPoint;
 	float64		fMoved;
 
-	if (psDoor->eWay == DW_Wing)
-	{
-		return FindOnWing(psDoor, iView, iStage, x, y, pfLining);
-	}
 	fMoved = psDoor->afMoved[iStage];
 	if (psDoor->eWay == DW_Part)
 	{
@@ -456,29 +411,6 @@ static bool IsBehindWheel(const SDoorPoint* asWheels, float64 x, float64 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A wing's pixel as it is from inside, if that's how it's seen.
-//
-//////////////////////////////////////////////////////////////////////////
-static SPaint PaintWing(const SDoorPoint* asEdges, SDoorPoint sShut, float64 fLining, const SPaint& sOutside)
-{
-	if (fLining == WING_OUTSIDE)
-	{
-		return sOutside;
-	}
-	if (fLining < 0)
-	{
-		return (GetLuminance(sOutside) < WING_GLASS) ? gsWingGlass : sOutside;
-	}
-	if (!IsInEdges(asEdges, sShut.x - WING_RIM, sShut.y) || !IsInEdges(asEdges, sShut.x + WING_RIM, sShut.y) || !IsInEdges(asEdges, sShut.x, sShut.y + WING_RIM + 1))
-	{
-		return sOutside;
-	}
-	return ((fLining > WING_REST) && (fLining < WING_REST_TO)) ? gsWingRest : gsWingLining;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The door itself, wherever it's got to.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -489,14 +421,12 @@ static void DrawMovedDoor(CSheet* pcDest, CSheet* pcShut, const SVehicleDoor* ps
 	int32		iFrom;
 	int32		x;
 	int32		y;
-	float64		fLining;
 
 	for (y = 0; y < VEHICLE_BOX_HEIGHT; y++)
 	{
 		for (x = 0; x < VEHICLE_BOX_WIDTH; x++)
 		{
-			fLining = WING_OUTSIDE;
-			sShut = FindShut(psDoor, iView, iStage, x, y, &fLining);
+			sShut = FindShut(psDoor, iView, iStage, x, y);
 			sShut.x = floor(sShut.x + .5);
 			sShut.y = floor(sShut.y + .5);
 			if ((sShut.x == 0) || !IsInEdges(psDoor->aasEdges[iView], sShut.x, sShut.y))
@@ -505,11 +435,227 @@ static void DrawMovedDoor(CSheet* pcDest, CSheet* pcShut, const SVehicleDoor* ps
 			}
 			iFrom = bMirror ? (VEHICLE_BOX_WIDTH - 1 - (int32)sShut.x) : (int32)sShut.x;
 			sPaint = pcShut->IsClear(iFrom, (int32)sShut.y) ? gsDoorEdge : pcShut->GetPaint(iFrom, (int32)sShut.y);
-			if ((psDoor->eWay == DW_Wing) && (iStage == DOOR_STAGES - 1) && (GetLuminance(sPaint) >= WING_GLASS))
+			pcDest->SetPaint(x, y, sPaint);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint Lighten(const SPaint& sPaint, float64 fLight)
+{
+	return Truncate(Lesser((int32)(sPaint.r * fLight), 255), Lesser((int32)(sPaint.g * fLight), 255), Lesser((int32)(sPaint.b * fLight), 255));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CWing::Init(CSheet* pcShut, const SVehicleDoor* psDoor, int32 iView, bool bMirror, float64 fDegrees)
+{
+	mpcShut = pcShut;
+	mpsDoor = psDoor;
+	miView = iView;
+	mbMirror = bMirror;
+	mfCos = cos(fDegrees * ONCE_ROUND / 360);
+	mfSin = sin(fDegrees * ONCE_ROUND / 360);
+	mafNear.Init();
+	mafNear.Resize(VEHICLE_BOX_WIDTH * VEHICLE_BOX_HEIGHT);
+	msBody = FindBody();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CWing::Kill(void)
+{
+	mafNear.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CWing::IsOnDoor(float64 x, float64 y) const
+{
+	return IsInEdges(mpsDoor->aasEdges[miView], x, y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint CWing::GetShut(int32 x, int32 y) const
+{
+	x = mbMirror ? (VEHICLE_BOX_WIDTH - 1 - x) : x;
+	return mpcShut->IsClear(x, y) ? gsDoorEdge : mpcShut->GetPaint(x, y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The door's colour, without its window or the dark line round it.
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint CWing::FindBody(void) const
+{
+	SPaint	sPaint;
+	int32	iRed;
+	int32	iGreen;
+	int32	iBlue;
+	int32	iPixels;
+	int32	x;
+	int32	y;
+
+	iRed = 0;
+	iGreen = 0;
+	iBlue = 0;
+	iPixels = 0;
+	for (y = 0; y < VEHICLE_BOX_HEIGHT; y++)
+	{
+		for (x = 0; x < VEHICLE_BOX_WIDTH; x++)
+		{
+			sPaint = GetShut(x, y);
+			if (IsOnDoor(x, y) && (GetLuminance(sPaint) >= WING_GLASS))
 			{
-				sPaint = Truncate(Lesser((int32)(sPaint.r * WING_LIGHT), 255), Lesser((int32)(sPaint.g * WING_LIGHT), 255), Lesser((int32)(sPaint.b * WING_LIGHT), 255));
+				iRed += sPaint.r;
+				iGreen += sPaint.g;
+				iBlue += sPaint.b;
+				iPixels++;
 			}
-			pcDest->SetPaint(x, y, PaintWing(psDoor->aasEdges[iView], sShut, fLining, sPaint));
+		}
+	}
+	return (iPixels == 0) ? gsDoorEdge : Truncate(iRed / iPixels, iGreen / iPixels, iBlue / iPixels);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint CWing::GetOutside(const SDoorPoint& sShut, bool bWindow) const
+{
+	SPaint	sPaint;
+	float64	fUp;
+
+	//The seam round it is on what's painted, and it's only there while it's shut.
+	sPaint = GetShut((int32)sShut.x, (int32)sShut.y);
+	if (!bWindow && ((GetLuminance(sPaint) < WING_GLASS) || !IsOnDoor(sShut.x - WING_SEAM, sShut.y) || !IsOnDoor(sShut.x + WING_SEAM, sShut.y)))
+	{
+		sPaint = msBody;
+	}
+	if (GetLuminance(sPaint) < WING_GLASS)
+	{
+		return sPaint;
+	}
+	//The window leans in already, and faces the sky sooner than what's below it.
+	fUp = bWindow ? ((WING_WINDOW_OUT * mfCos + WING_WINDOW_DOWN * mfSin) / hypot(WING_WINDOW_OUT, WING_WINDOW_DOWN)) : mfSin;
+	return Lighten(sPaint, 1 + ((fUp > 0) ? fUp : 0) * WING_LIGHT);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SPaint CWing::GetInside(const SDoorPoint& sShut, bool bWindow, float64 fPart) const
+{
+	if (!IsOnDoor(sShut.x - WING_RIM, sShut.y) || !IsOnDoor(sShut.x + WING_RIM, sShut.y) || !IsOnDoor(sShut.x, sShut.y + WING_RIM))
+	{
+		return Lighten(msBody, WING_EDGE);
+	}
+	if (bWindow)
+	{
+		return gsWingGlass;
+	}
+	return ((fPart > WING_REST) && (fPart < WING_REST_TO)) ? gsWingRest : gsWingLining;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A place on it, given as it is on the shut door, once it's turned.  It's drawn if nothing nearer has been.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWing::Put(CSheet* pcDest, float64 fAlong, float64 fOut, float64 fDown, float64 fNearer, const SPaint& sPaint)
+{
+	float64*	pfNear;
+	float64		fTurnedOut;
+	float64		fTurnedDown;
+	float64		fNear;
+	int32		x;
+	int32		y;
+
+	fTurnedOut = fOut * mfCos + fDown * mfSin;
+	fTurnedDown = fDown * mfCos - fOut * mfSin;
+	x = (int32)floor(mpsDoor->asHinges[miView].x + (fAlong + ((miView == 1) ? -fTurnedOut : fTurnedOut)) * DOOR_ALONG + .5);
+	y = (int32)floor(mpsDoor->asHinges[miView].y + (((miView == 1) ? fAlong : -fAlong) + fTurnedOut) * DOOR_DOWN + fTurnedDown * DOOR_HIGH + .5);
+	if ((x < 0) || (y < 0) || (x >= VEHICLE_BOX_WIDTH) || (y >= VEHICLE_BOX_HEIGHT))
+	{
+		return;
+	}
+	fNear = ((miView == 1) ? fAlong : -fAlong) + fTurnedOut - fTurnedDown * DOOR_DEEPER + fNearer;
+	pfNear = mafNear.Get(y * VEHICLE_BOX_WIDTH + x);
+	if (pcDest->IsClear(x, y) || (fNear > *pfNear))
+	{
+		*pfNear = fNear;
+		pcDest->SetPaint(x, y, sPaint);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From its outside through to its lining, at one place.
+//
+//////////////////////////////////////////////////////////////////////////
+void CWing::DrawThrough(CSheet* pcDest, float64 fAlong, bool bWindow, float64 fPart)
+{
+	SDoorPoint	sShut;
+	float64		fOut;
+	float64		fDown;
+	int32		i;
+
+	fOut = bWindow ? (fPart * WING_WINDOW_OUT) : WING_WINDOW_OUT;
+	fDown = bWindow ? (fPart * WING_WINDOW_DOWN) : (WING_WINDOW_DOWN + fPart * WING_DOOR_DOWN);
+	sShut.x = floor(mpsDoor->asHinges[miView].x + (fAlong + ((miView == 1) ? -fOut : fOut)) * DOOR_ALONG + .5);
+	sShut.y = floor(mpsDoor->asHinges[miView].y + (((miView == 1) ? fAlong : -fAlong) + fOut) * DOOR_DOWN + fDown * DOOR_HIGH + .5);
+	if (!IsOnDoor(sShut.x, sShut.y))
+	{
+		return;
+	}
+	Put(pcDest, fAlong, fOut, fDown, WING_NEARER, GetOutside(sShut, bWindow));
+	for (i = 1; i < WING_LAYERS; i++)
+	{
+		Put(pcDest, fAlong, fOut - WING_THICK * i / WING_LAYERS, fDown, 0, Lighten(msBody, WING_EDGE));
+	}
+	Put(pcDest, fAlong, fOut - WING_THICK, fDown, WING_NEARER, GetInside(sShut, bWindow, fPart));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CWing::Draw(CSheet* pcDest)
+{
+	float64	fAlong;
+	float64	fPart;
+
+	for (fAlong = -1; fAlong < WING_LONG; fAlong += WING_STEP)
+	{
+		for (fPart = 0; fPart < 1; fPart += WING_STEP / WING_DOOR_DOWN)
+		{
+			DrawThrough(pcDest, fAlong, true, fPart);
+			DrawThrough(pcDest, fAlong, false, fPart);
 		}
 	}
 }
@@ -535,13 +681,23 @@ static bool IsBeside(CSheet* pcSheet, int32 x, int32 y)
 static void DrawDoor(CSheet* pcDest, CSheet* pcShut, const SVehicleDoor* psDoor, int32 iView, bool bMirror, int32 iStage)
 {
 	CSheet	cMoved;
+	CWing	cWing;
 	int32	iTo;
 	int32	x;
 	int32	y;
 	bool	bWayIn;
 
 	cMoved.Init(VEHICLE_BOX_WIDTH, VEHICLE_BOX_HEIGHT);
-	DrawMovedDoor(&cMoved, pcShut, psDoor, iView, bMirror, iStage);
+	if (psDoor->eWay == DW_Wing)
+	{
+		cWing.Init(pcShut, psDoor, iView, bMirror, psDoor->afMoved[iStage]);
+		cWing.Draw(&cMoved);
+		cWing.Kill();
+	}
+	else
+	{
+		DrawMovedDoor(&cMoved, pcShut, psDoor, iView, bMirror, iStage);
+	}
 	for (y = 0; y < VEHICLE_BOX_HEIGHT; y++)
 	{
 		for (x = 0; x < VEHICLE_BOX_WIDTH; x++)
