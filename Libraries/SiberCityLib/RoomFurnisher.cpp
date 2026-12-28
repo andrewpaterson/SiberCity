@@ -96,7 +96,7 @@ int32 GetBedPlaces(uint16 uiProp)
 // Those that nobody goes up to.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool IsUsed(uint16 uiProp)
+static bool IsGoneUpTo(uint16 uiProp)
 {
 	if (IsWorkedAt(uiProp))
 	{
@@ -587,7 +587,7 @@ void CRoomFurnisher::PutKind(const SFurnishing* psKind)
 	}
 	eHow = ((iMost > 1) && (((psKind->eHow == FU_Wall) && !IsSpreadOut(psKind->uiProp)) || (psKind->uiProp == PR_Shower))) ? FU_Line : psKind->eHow;
 	miLine = -1;
-	for (i = 0; (i < iMost) && PutOne(psKind->uiProp, eHow, IsUsed(psKind->uiProp)); i++)
+	for (i = 0; (i < iMost) && PutOne(psKind->uiProp, eHow, IsGoneUpTo(psKind->uiProp)); i++)
 	{
 		miLine = (int32)masThings.NumElements() - 1;
 		if (IsSatBehind(psKind->uiProp))
@@ -1202,7 +1202,7 @@ void CRoomFurnisher::PutRowCell(uint16 uiProp, int32 x, int32 y, uint8 uiTurn, b
 	for (i = 0; i < PATTERN_SIZE; i += GetRowStep(uiProp))
 	{
 		sPlace.sCorner = GetRowCorner(uiProp, SInt32Vec2(x, y), uiTurn, bDesks, i);
-		if (TryPlace(uiProp, IsUsed(uiProp), &sPlace))
+		if (TryPlace(uiProp, IsGoneUpTo(uiProp), &sPlace))
 		{
 			KeepLast(uiProp);
 			if (bDesks)
