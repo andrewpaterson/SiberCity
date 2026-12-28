@@ -27,7 +27,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityLayout.h"
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "PythonMath.h"
-#include "WallSheets.h"
+#include "WallDoors.h"
 
 
 #define WALL_CANDIDATES		12		//For the plain wall: the upper row of both sheets.
@@ -1042,7 +1042,7 @@ void CWallComposer::Compose(void)
 //////////////////////////////////////////////////////////////////////////
 bool CWallComposer::Save(const char* szFolder)
 {
-	return SavePainting(&msFirst, szFolder, "") && (!mpsStyle->bMore || SavePainting(&msMore, szFolder, " more"));
+	return FinishDoors(&msFirst.cFinished, mpsStyle, miTake, szFolder) && SavePainting(&msFirst, szFolder, "") && (!mpsStyle->bMore || SavePainting(&msMore, szFolder, " more"));
 }
 
 

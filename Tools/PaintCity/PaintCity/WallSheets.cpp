@@ -23,7 +23,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityLayout.h"
 #include "Commands.h"
-#include "WallSheets.h"
+#include "WallDoors.h"
 
 
 #define WALL_TAKES			3
@@ -375,9 +375,44 @@ static bool Finish(int iArguments, char** aszArguments)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// Doors on a style's three finished walls.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawDoorInputs(int iArguments, char** aszArguments)
+{
+	CSheet	cSheet;
+	CChars	szEnding;
+	bool	bResult;
+	int32	iTake;
+	int32	i;
+
+	bResult = true;
+	for (i = 0; i < NUM_WALL_STYLES; i++)
+	{
+		for (iTake = 1; bResult && (iTake <= WALL_TAKES) && IsAsked(gasWallStyles[i].szName, iArguments, aszArguments); iTake++)
+		{
+			bResult = DrawDoorGuide(&cSheet, &gasWallStyles[i], iTake);
+			if (bResult)
+			{
+				FillMargins(&cSheet);
+				szEnding.Init(" doors ");
+				szEnding.Append(iTake)->Append(".png");
+				bResult = SaveWallSheet(&cSheet, gasWallStyles[i].szName, szEnding.Text());
+				szEnding.Kill();
+				cSheet.Kill();
+			}
+		}
+	}
+	return bResult;
+}
+
+
 static const SCommand	gasWallCommands[] =
 {
 	{"guides",	0,	DrawInputs,	"",							"the sheets to paint, scripts/wallsheets/in, from the walls as they were and MakeCity's guides"},
+	{"doors",	1,	DrawDoorInputs,	"<styles...>",				"doors to paint on their finished walls, into scripts/wallsheets/in: for a style whose doors are to be painted again"},
 	{"finish",	0,	Finish,		"[styles...]",				"Pictures/Facades, from what's painted"},
 	{"show",	2,	Show,		"<out.png> <sheets...>",	"sheets side by side, twice the size"},
 };

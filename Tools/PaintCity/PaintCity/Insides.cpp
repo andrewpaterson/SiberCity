@@ -41,6 +41,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define INSIDE_PLACES	12
 #define PLANK_SHADES	64
 #define USUALLY_SHOWN	.65
+#define KNOB_RED		90		//More than the steel round a painted knob has.
 
 
 typedef SPaint (*WallFunction)(int32 x, int32 y);
@@ -242,7 +243,7 @@ static SPaint DrawNeonWall(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// From the head down; the middle 20 columns are the door: steel, with a wired window and a lamp over it.
+// From the head down; the middle 20 columns are the door: steel, with a wired window and a lamp over it. It slides, so it's no knob or hinges.
 //
 //////////////////////////////////////////////////////////////////////////
 static SPaint DrawDoor(int32 x, int32 y)
@@ -273,10 +274,6 @@ static SPaint DrawDoor(int32 x, int32 y)
 	if ((58 <= y) && (y < 76) && (3 <= u) && (u < 17))
 	{
 		return ((y == 58) || (y == 75) || (u == 3) || (u == 16)) ? Rgb(54, 64, 68) : Rgb(88, 102, 104);
-	}
-	if (((y == 55) || (y == 56)) && (15 <= u) && (u <= 17))
-	{
-		return Rgb(190, 172, 118);
 	}
 	if ((y >= 76) && (y < 79))
 	{
@@ -664,6 +661,34 @@ static SPaint GetFinished(const SInsideKind* psKind, CSheet* pcDrawn, CSheet* pc
 
 //////////////////////////////////////////////////////////////////////////
 //
+// It was painted with a knob, and what slides has a grip let into it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PutDoorGrip(CSheet* pcFinished)
+{
+	SPaint	sPaint;
+	int32	x;
+	int32	y;
+
+	for (y = 54; y < 58; y++)
+	{
+		sPaint = pcFinished->GetPaint(23, y);
+		for (x = 24; x < 29; x++)
+		{
+			if (pcFinished->GetPaint(x, y).r > KNOB_RED)
+			{
+				pcFinished->SetPaint(x, y, sPaint);
+			}
+		}
+	}
+	pcFinished->FillSquare(22, 62, 1, 9, Rgb(9, 13, 17));
+	pcFinished->FillSquare(23, 62, 1, 9, Rgb(20, 28, 33));
+	pcFinished->FillSquare(22, 71, 2, 1, Rgb(112, 132, 138));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What's outside a floor's game cell is what's next to it, and what's under a wall is its lowest row.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -701,6 +726,10 @@ static bool FinishKind(const SInsideKind* psKind, CSheet* pcPainted)
 			}
 			cFinished.SetPaint(x, y, (psKind->iDrawnBottom > 0) ? sPaint : MakeUnlit(sPaint));
 		}
+	}
+	if (psKind->fWall == DrawDoor)
+	{
+		PutDoorGrip(&cFinished);
 	}
 	szFile.Init(bWall ? PICTURES_FOLDER "Insides/" : PICTURES_FOLDER "Grounds/");
 	szFile.Append(psKind->szName)->Append(".png");

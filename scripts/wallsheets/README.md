@@ -14,8 +14,23 @@ painted into sheets that go together. It's run from the repository's own folder.
 | Command | What it does |
 |---|---|
 | `PaintCity walls guides` | Makes `in` from `before` and `guides` |
+| `PaintCity walls doors <styles...>` | Makes `in/<style> doors 1.png` to `3`, doors to paint on a style's finished walls: only for doors that are to be painted again |
 | `PaintCity walls finish [styles...]` | Cuts `painted` into `Pictures/Facades`, every style's or only those |
 | `PaintCity walls show <out.png> <sheets...>` | Sheets side by side, twice the size |
 
 `walls finish` (`WallComposer.cpp`) finds a style's plain wall among its cells, evens out its light, makes rust into steel, and
 puts each piece on it, so that a sheet has one wall all over and a storey goes on into the next.
+
+## Doors
+
+A building's doors slide, so none has hinges or a handle, and there's nothing across where two leaves meet. Three more sheets of
+each style, `<style> doors.png`, have its double doors, one of steel and one of glass; the single one is in its first sheets.
+
+| File | What it is |
+|---|---|
+| `in/<style> doors <1 to 3>.png` | What was painted: doors modelled on that one of the style's finished sheets |
+| `painted/<style> doors <1 or 2>.png` | What PixelLab made of the first two: 256 by 256, `edit`, seeds 11 and 42, 1 generation each |
+
+`walls finish` (`WallDoors.cpp`) fits them where the game's openings are: a single leaf is x 138 to 157 and a double door's two
+are x 53 to 82 and x 173 to 202, all of them y 190 to 243. What's painted is never quite where its guide had it, so a table there
+says where each painting's doors are, and has to be measured again for a new one.
