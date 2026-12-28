@@ -39,7 +39,7 @@ const SPaint	gsPlainCloth = {58, 90, 100, false};
 
 
 //What each stands on, as Props.cpp has it: only what's alike matters, not what it is.
-static const SModelBox	gasChairCells[] = {{3, 6, 0, 5, 8, 2, 1}, {3, 7, 2, 5, 8, 4, 2}};
+static const SModelBox	gasChairCells[] = {{3, 6, 0, 5, 8, 2, 1}, {3, 6, 2, 5, 7, 4, 2}};
 static const SModelBox	gasMainframeCells[] = {{1, 3, 0, 7, 6, 7, 1}, {2, 5, 3, 6, 6, 5, 2}, {2, 5, 5, 6, 6, 6, 3}};
 static const SModelBox	gasTapeCells[] = {{1, 3, 0, 7, 6, 7, 1}, {1, 5, 3, 7, 6, 6, 2}, {1, 5, 1, 7, 6, 2, 3}};
 static const SModelBox	gasBillboardCells[] = {{1, 2, 0, 2, 3, 6, 1}, {6, 2, 0, 7, 3, 6, 1}, {0, 1, 2, 8, 2, 6, 2}};
@@ -61,7 +61,7 @@ static SPaint PaintBack(const SPoint& p, const SPoint& n)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// It faces north, to its desk.
+// Its back is to the north, as every seat's is.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeSwivelChair(CModels* pcModels)
@@ -76,7 +76,7 @@ static void MakeSwivelChair(CModels* pcModels)
 	pcModel->TakeCells(gasChairCells, 2);
 	for (i = 0; i < 5; i++)
 	{
-		asFeet[i] = SPoint(4 + cos(PyRadians(18 + 72 * i)) * 1.05, 7 + sin(PyRadians(18 + 72 * i)) * 1.05, .15);
+		asFeet[i] = SPoint(4 - cos(PyRadians(18 + 72 * i)) * 1.05, 7 - sin(PyRadians(18 + 72 * i)) * 1.05, .15);
 		pcModel->Wire(SPoint(4, 7, .45), asFeet[i], gsPlainSteel, FK_Air, 2);
 	}
 	for (i = 0; i < 5; i++)
@@ -84,12 +84,12 @@ static void MakeSwivelChair(CModels* pcModels)
 		pcModel->Ball(asFeet[i], .2, gsPlainDark);
 	}
 	pcModel->Cylinder(2, 4, 7, .24, .3, 1.5, gsPlainPale);
-	pcModel->Box(3, 6, 1.45, 5, 7.7, 2.05, [](const SPoint& p, const SPoint& n) { return Times(gsPlainCloth, (n.z > .5) ? 1.25 : .7); });
-	pcModel->Box(3.8, 7.6, 1.6, 4.2, 7.95, 2.8, gsPlainSteel);
-	pcModel->Box(3.05, 7.35, 2.45, 4.95, 7.85, 4.5, PaintBack);
+	pcModel->Box(3, 6.3, 1.45, 5, 8, 2.05, [](const SPoint& p, const SPoint& n) { return Times(gsPlainCloth, (n.z > .5) ? 1.25 : .7); });
+	pcModel->Box(3.8, 6.05, 1.6, 4.2, 6.4, 2.8, gsPlainSteel);
+	pcModel->Box(3.05, 6.15, 2.45, 4.95, 6.65, 4.5, PaintBack);
 	for (i = 0; i < 2; i++)
 	{
-		pcModel->Box(afArms[i], 6.4, 2.6, afArms[i] + .25, 7.5, 2.8, gsPlainDark);
+		pcModel->Box(afArms[i], 6.5, 2.6, afArms[i] + .25, 7.6, 2.8, gsPlainDark);
 	}
 	for (i = 0; i < 2; i++)
 	{

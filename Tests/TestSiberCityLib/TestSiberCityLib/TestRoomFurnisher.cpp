@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/RoomFurnisher.h"
+#include "SiberCityLib/RoomSpots.h"
 #include "SiberCityLib/TableRows.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -832,6 +833,118 @@ static void TestRoomFurnisherThreads(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How far the back of a seat, its highest cells, is on a side of its middle, in halves of a fine cell and for all of those cells.
+// None if it hasn't one.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetBackFar(CPropTable* pcProps, uint16 uiProp, uint8 uiTurn, uint8 uiSide)
+{
+	const SPropShape*	psShape;
+	SInt32Vec2			sSize;
+	SInt32Vec2			sStep;
+	int32				iFar;
+	int32				x;
+	int32				y;
+
+	psShape = pcProps->Get(uiProp);
+	sSize = psShape->asSizes[uiTurn];
+	sStep = GetSideStep((ECitySide)uiSide);
+	iFar = 0;
+	for (y = 0; y < sSize.y; y++)
+	{
+		for (x = 0; x < sSize.x; x++)
+		{
+			if (pcProps->GetKind(uiProp, uiTurn, x, y, psShape->iHeight - 1) != FK_Air)
+			{
+				iFar += (x * 2 + 1 - sSize.x) * sStep.x + (y * 2 + 1 - sSize.y) * sStep.y;
+			}
+		}
+	}
+	return iFar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A seat's back is on the side that it's turned to, whichever that is, so that whoever sits on it has it behind them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSeatBacks(void)
+{
+	static const uint16	auiSeats[] = {PR_KitchenChair, PR_KitchenChair2, PR_KitchenChair3, PR_SteelChair, PR_SwivelChair, PR_HighBackedChair, PR_Armchair, PR_Armchair2, PR_Armchair3, PR_Sofa, PR_BoothBench, PR_WaitingBench, PR_BarberChair, PR_Toilet};
+	CPropTable			cProps;
+	uint8				uiTurn;
+	size				ui;
+
+	cProps.Init();
+	for (ui = 0; ui < NUM_ROWS(auiSeats); ui++)
+	{
+		for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+		{
+			AssertTrue(GetBackFar(&cProps, auiSeats[ui], uiTurn, uiTurn) > 0);
+		}
+	}
+	cProps.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody sits with the back of their seat before them, between them and whatever they're sitting at.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestSatTheRightWay(void)
+{
+	STestCity					cCity;
+	CRoomSpots					cSpots;
+	CCityGrid*					pcGrid;
+	CArrayTemplate<SRoomSpot>	asSpots;
+	SRoomSpot*					psSpot;
+	SCityProp*					psProp;
+	SInt32Vec2					sCell;
+	uint16						uiRoom;
+	size						uiProps;
+	size						ui;
+	int32						iTried;
+	int32						iWrong;
+
+	InitTestCity(&cCity, 3, 192, 160);
+	pcGrid = &cCity.cMaker.mcGrid;
+	cSpots.Init(pcGrid, &cCity.cMaker.mcRooms, &cCity.cWays);
+	asSpots.Init();
+	for (uiRoom = 0; uiRoom < (uint16)cCity.cMaker.mcRooms.NumRooms(); uiRoom++)
+	{
+		cSpots.Find(&asSpots, uiRoom);
+	}
+	iTried = 0;
+	iWrong = 0;
+	for (ui = 0; ui < asSpots.NumElements(); ui++)
+	{
+		psSpot = asSpots.Get(ui);
+		if ((psSpot->uiUse != SU_Sit) || (psSpot->uiProp != PR_SwivelChair))
+		{
+			continue;
+		}
+		sCell.Init(psSpot->sBody.x / (PATTERN_SIZE * WALK_UNITS), psSpot->sBody.y / (PATTERN_SIZE * WALK_UNITS));
+		for (uiProps = pcGrid->GetProps(sCell.x, sCell.y, &psProp); uiProps > 0; uiProps--, psProp++)
+		{
+			if ((psProp->uiProp == PR_SwivelChair) && (psProp->uiLevel == pcGrid->GetStoreyLevel(sCell.x, sCell.y, GetPlaceStorey(psSpot->sPlace))))
+			{
+				iTried++;
+				iWrong += (GetBackFar(pcGrid->GetPropTable(), PR_SwivelChair, (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT), psSpot->uiBodyFacing) < 0) ? 0 : 1;
+			}
+		}
+	}
+	AssertTrue(iTried > 100);
+	AssertInt(0, iWrong);
+	asSpots.Kill();
+	cSpots.Kill();
+	KillTestCity(&cCity);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRoomFurnisher(void)
@@ -839,6 +952,8 @@ void TestRoomFurnisher(void)
 	BeginTests();
 
 	TestBedPlaces();
+	TestSeatBacks();
+	TestSatTheRightWay();
 	TestRoomFloorPut();
 	TestRoomFloorReach();
 	TestRoomFloorEverywhere();

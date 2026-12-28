@@ -513,7 +513,7 @@ void CBuildingBuilder::PutDesk(int32 x, int32 y, int32 iLevel)
 
 	psChair = mpcGrid->GetPropTable()->Get(PR_SwivelChair);
 	sPlace.Init(psChair->asHomes[uiTurn].x + ((iChance % 5 == 1) ? 2 : ((iChance % 5 == 2) ? -2 : 0)), psChair->asHomes[uiTurn].y, psChair->iHomeHeight);
-	mpcGrid->AddProp(x, y, iLevel, sPlace, PR_SwivelChair, uiTurn);
+	mpcGrid->AddProp(x, y, iLevel, sPlace, PR_SwivelChair, (uint8)GetOppositeSide((ECitySide)uiTurn));
 	if (iChance % 3 == 0)
 	{
 		sPlace.Init((uiTurn == CS_North) ? 2 : 5, (uiTurn == CS_North) ? 3 : 4, 5);

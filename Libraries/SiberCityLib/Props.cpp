@@ -439,7 +439,7 @@ static void MakeIndoorProp(uint16 uiProp, SFinePattern* pasLevels)
 		break;
 	case PR_SwivelChair:
 		FillPattern(psCells, 3, 6, 2, 5, 8, 4, FK_SwivelChair);
-		FillPattern(psCells, 3, 7, 4, 5, 8, 6, FK_SwivelChair);
+		FillPattern(psCells, 3, 6, 4, 5, 7, 6, FK_SwivelChair);
 		break;
 	case PR_Mainframe:
 		FillPattern(psCells, 1, 3, 2, 7, 6, 8, FK_MainframeCabinet);

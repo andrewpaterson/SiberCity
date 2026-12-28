@@ -1149,6 +1149,74 @@ void TestCellsHaveBars(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The chair that's put at a desk with it has its back away from that, whichever way round the desk is.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDesksChairs(void)
+{
+	STestGround			sGround;
+	CBuildingBuilder	cBuilder;
+	const SPropShape*	psShape;
+	SCityProp*			psProps;
+	SInt32Vec3			sDesk;
+	SInt32Vec3			sChair;
+	SInt32Vec2			sBack;
+	uint8				uiTurn;
+	size				uiProps;
+	size				uiDesk;
+	size				uiChair;
+	int32				aiTried[CS_Max];
+	int32				iFar;
+	int32				iWrong;
+	int32				x;
+	int32				y;
+
+	MakeTestLots(&sGround.cLayout);
+	InitTestGround(&sGround);
+	cBuilder.Init(&sGround.cLayout, &sGround.cGrid);
+	cBuilder.Build();
+
+	memset(aiTried, 0, sizeof(aiTried));
+	iWrong = 0;
+	for (y = 0; y < sGround.cGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < sGround.cGrid.GetWidth(); x++)
+		{
+			uiProps = sGround.cGrid.GetProps(x, y, &psProps);
+			for (uiDesk = 0; uiDesk < uiProps; uiDesk++)
+			{
+				if ((psProps[uiDesk].uiProp != PR_Desk) && (psProps[uiDesk].uiProp != PR_TerminalDesk))
+				{
+					continue;
+				}
+				uiTurn = (uint8)(psProps[uiDesk].uiPlace >> PROP_TURN_SHIFT);
+				psShape = sGround.cGrid.GetPropTable()->Get(psProps[uiDesk].uiProp);
+				sDesk = sGround.cGrid.GetPropPlace(x, y, &psProps[uiDesk]);
+				for (uiChair = 0; uiChair < uiProps; uiChair++)
+				{
+					if ((psProps[uiChair].uiProp == PR_SwivelChair) && (psProps[uiChair].uiLevel == psProps[uiDesk].uiLevel))
+					{
+						sChair = sGround.cGrid.GetPropPlace(x, y, &psProps[uiChair]);
+						sBack = GetSideStep((ECitySide)(psProps[uiChair].uiPlace >> PROP_TURN_SHIFT));
+						iFar = (sChair.x * 2 + 2 - sDesk.x * 2 - psShape->asSizes[uiTurn].x) * sBack.x + (sChair.y * 2 + 2 - sDesk.y * 2 - psShape->asSizes[uiTurn].y) * sBack.y;
+						iWrong += (iFar > 0) ? 0 : 1;
+						aiTried[uiTurn]++;
+					}
+				}
+			}
+		}
+	}
+	AssertTrue(aiTried[CS_North] > 20);
+	AssertTrue(aiTried[CS_South] > 5);
+	AssertInt(0, iWrong);
+
+	cBuilder.Kill();
+	KillTestGround(&sGround);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestBuildingBuilder(void)
@@ -1166,6 +1234,7 @@ void TestBuildingBuilder(void)
 	TestPropsOfCity();
 	TestBuildingLooks();
 	TestCellsHaveBars();
+	TestDesksChairs();
 
 	TestStatistics();
 }
