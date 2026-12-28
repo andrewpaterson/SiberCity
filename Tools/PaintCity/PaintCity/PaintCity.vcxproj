@@ -138,6 +138,7 @@
     <ClCompile Include="PeopleCrowd.cpp" />
     <ClCompile Include="PeopleGuides.cpp" />
     <ClCompile Include="PeopleLooks.cpp" />
+    <ClCompile Include="PeopleWork.cpp" />
     <ClCompile Include="PeopleOutfits.cpp" />
     <ClCompile Include="PeoplePaint.cpp" />
     <ClCompile Include="PeopleSheets.cpp" />
@@ -231,6 +232,7 @@
     <ClInclude Include="PeopleCommands.h" />
     <ClInclude Include="PeopleGuides.h" />
     <ClInclude Include="PeopleLooks.h" />
+    <ClInclude Include="PeopleWork.h" />
     <ClInclude Include="PeopleOutfits.h" />
     <ClInclude Include="PeoplePaint.h" />
     <ClInclude Include="PeopleSheets.h" />

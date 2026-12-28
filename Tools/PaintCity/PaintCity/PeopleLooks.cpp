@@ -27,6 +27,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityLayout.h"
 
 
+#define CUTOUTS_ACROSS	((FP_Max + 1) / 2)
 #define PEOPLE_ON_SHEET		2
 #define POSES_ACROSS		11
 #define RULER_STEP			5
@@ -501,9 +502,9 @@ bool ShowCutouts(int iArguments, char** aszArguments)
 			for (iRow = 0; iRow < 2 * FIGURE_SIDES; iRow++)
 			{
 				cRow.Empty();
-				for (i = 0; i < FP_Max / 2; i++)
+				for (i = iRow % 2 * CUTOUTS_ACROSS; i < Lesser(FP_Max, (iRow % 2 + 1) * CUTOUTS_ACROSS); i++)
 				{
-					cRow.Add(pcEveryone->GetPose(ePerson, (EFigurePose)(iRow % 2 * FP_Max / 2 + i), iRow >= FIGURE_SIDES));
+					cRow.Add(pcEveryone->GetPose(ePerson, (EFigurePose)i, iRow >= FIGURE_SIDES));
 				}
 				cRows.Add(cRow);
 			}

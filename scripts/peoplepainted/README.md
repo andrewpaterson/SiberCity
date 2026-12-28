@@ -27,6 +27,7 @@ Each starts with `PaintCity people`.
 | `faults known` | Whether it still finds what's been found by eye |
 | `look [people...]` | Every pose, walk and run, two people to a picture: `made/look` |
 | `close <scale> <across> <person:pose:step:side...>` | Single pictures, enlarged, with a ruler every 5 pixels from the feet: `made/close.png`. `worker:Walking:3:b` is the worker's third step from behind, and `worker:Walking:3:b*` the figure they were painted over |
+| `work <people...>` | Them at everything that's done with the hands at work (`WorkMovements.h`), as the game draws it, a picture for every two ticks, from in front and behind: `made/work <movement>.png` |
 | `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything |
 | `cutouts [people...]` | How they were cut out of what was painted, before they're cut into parts: `made/cutouts` |
 | `pale [people...]` | Them in another skin and hair, where cloth that's taken for skin shows: `made/pale.png` |
@@ -66,6 +67,11 @@ When a figure changes, make its `poses` and `arms` again, and see with `changed`
 A new guide may choose another take, and if it has moved anything in `places.txt` or `arms.txt` the old painting doesn't fit it.
 `guide arms` is only for whoever has a `front 2`, and the first frames in `walks` are kept as they were painted from.
 
+Nobody was painted at work. Every pose with both hands or one held out or up (`IsAtWork`) is somebody's painted standing or
+sitting one with the figure's arms in place of theirs, in the colours that theirs were painted, so what doesn't move is the
+same from one picture to the next. PixelLab asked for them changed the legs and the face a little each time, which flickers.
+What's in their hands is in `Things.png`, and `gaaasPersonHands` is where that goes in every pose.
+
 PixelLab's animation turns whoever runs away from us to the side, so the run from behind is painted over the figure picture by
 picture, which keeps their backs to us and their feet on the way they go. `guide walks-behind` and `guide walks-in-front` do
 the same for the walks of whoever's animation came back square on to us, or stepping off the same foot twice.
@@ -95,3 +101,4 @@ The files are in `Tools/PaintCity/PaintCity`, in the order that `CPaintedEveryon
 | `PaintingSheets.cpp`, `PaintingTableText.cpp` | The sheets and the tables |
 | `FaultFinder.cpp` and the other `Fault` files | What's wrong with them |
 | `PersonView.cpp`, `PeopleLooks.cpp`, `PeopleCrowd.cpp` | Them as the game draws them, and pictures to look at |
+| `PeopleWork.cpp` | People at work, by the game's own drawing |

@@ -53,6 +53,7 @@ class CPartCutter
 protected:
 	EPaintedPerson	mePerson;
 	bool			mbBack;
+	bool			mbAtWork;
 	int32			miReach;
 	SPoint			msHead;			//Where its joint is.
 	int32			myLow;			//Everything below this is legs.

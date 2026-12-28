@@ -1,0 +1,204 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/HashOf.h"
+#include "WorkMovements.h"
+
+
+//For so many ticks, of which there are 20 in a second.
+struct SWorkStep
+{
+	EPersonPose		ePose;
+	EPersonThing	eThing;
+	uint8			uiTicks;
+};
+
+
+struct SWorkSteps
+{
+	const char*			szName;
+	const SWorkStep*	asSteps;
+	uint8				uiSteps;
+};
+
+
+static const SWorkStep	gasNoWork[] = {{PO_StandingForward, TH_None, 20}};
+
+
+static const SWorkStep	gasTyping[] =
+{
+	{PO_SittingTypingLeft, TH_None, 3}, {PO_SittingTypingRight, TH_None, 3}, {PO_SittingTypingLeft, TH_None, 4}, {PO_SittingTypingRight, TH_None, 3},
+	{PO_SittingTypingLeft, TH_None, 3}, {PO_SittingTypingRight, TH_None, 5}, {PO_SittingTypingLeft, TH_None, 3}, {PO_SittingTypingRight, TH_None, 3},
+	{PO_SittingTypingLeft, TH_None, 3}, {PO_SittingForward, TH_None, 16},
+	{PO_SittingTypingRight, TH_None, 4}, {PO_SittingTypingLeft, TH_None, 3}, {PO_SittingTypingRight, TH_None, 3}, {PO_SittingTypingLeft, TH_None, 5},
+	{PO_SittingTypingRight, TH_None, 3}, {PO_SittingForward, TH_None, 9},
+};
+
+
+static const SWorkStep	gasServing[] =
+{
+	{PO_StandingHolding, TH_Parcel, 16}, {PO_StandingOffering, TH_Parcel, 14}, {PO_StandingOffering, TH_None, 5}, {PO_StandingHolding, TH_None, 6}, {PO_Standing, TH_None, 24},
+};
+
+
+static const SWorkStep	gasServingDrinks[] =
+{
+	{PO_StandingPanHigh, TH_Bottle, 18}, {PO_Standing, TH_None, 8}, {PO_StandingHolding, TH_Drink, 9}, {PO_StandingOffering, TH_Drink, 14}, {PO_StandingOffering, TH_None, 5},
+	{PO_Standing, TH_None, 22},
+};
+
+
+static const SWorkStep	gasCooking[] =
+{
+	{PO_StandingPanLow, TH_Pan, 9}, {PO_StandingPanHigh, TH_Pan, 2}, {PO_StandingPanHigh, TH_PanTossed, 5}, {PO_StandingPanLow, TH_Pan, 7}, {PO_StandingPanHigh, TH_Pan, 2},
+	{PO_StandingPanHigh, TH_PanTossed, 5}, {PO_StandingPanLow, TH_Pan, 22},
+};
+
+
+static const SWorkStep	gasHammering[] =
+{
+	{PO_StandingHammerHigh, TH_HammerUp, 6}, {PO_StandingHammerHalf, TH_HammerHalf, 1}, {PO_StandingHammerLow, TH_HammerDown, 5}, {PO_StandingHammerHalf, TH_HammerHalf, 3},
+	{PO_StandingHammerHigh, TH_HammerUp, 6}, {PO_StandingHammerHalf, TH_HammerHalf, 1}, {PO_StandingHammerLow, TH_HammerDown, 5}, {PO_StandingHammerHalf, TH_HammerHalf, 3},
+	{PO_StandingHammerHigh, TH_HammerUp, 6}, {PO_StandingHammerHalf, TH_HammerHalf, 1}, {PO_StandingHammerLow, TH_HammerDown, 18}, {PO_StandingHammerHalf, TH_HammerHalf, 4},
+};
+
+
+static const SWorkStep	gasWelding[] =
+{
+	{PO_StandingPanLow, TH_Torch, 12}, {PO_StandingPanLow, TH_TorchLit, 5}, {PO_StandingPanLow, TH_Torch, 1}, {PO_StandingPanLow, TH_TorchLit, 9}, {PO_StandingPanLow, TH_Torch, 1},
+	{PO_StandingPanLow, TH_TorchLit, 3}, {PO_StandingPanLow, TH_Torch, 1}, {PO_StandingPanLow, TH_TorchLit, 12}, {PO_StandingPanLow, TH_Torch, 1}, {PO_StandingPanLow, TH_TorchLit, 6},
+};
+
+
+static const SWorkStep	gasPullingLever[] =
+{
+	{PO_StandingPulling, TH_None, 14}, {PO_StandingPanHigh, TH_None, 2}, {PO_StandingPanLow, TH_None, 16}, {PO_StandingPanHigh, TH_None, 2}, {PO_StandingPulling, TH_None, 6},
+	{PO_Standing, TH_None, 20},
+};
+
+
+static const SWorkStep	gasAssembling[] =
+{
+	{PO_StandingHolding, TH_None, 7}, {PO_StandingWritingOut, TH_None, 5}, {PO_StandingWritingIn, TH_None, 4}, {PO_StandingWritingOut, TH_None, 8}, {PO_StandingHolding, TH_None, 4},
+	{PO_StandingHammerLow, TH_None, 10}, {PO_StandingWritingIn, TH_None, 6}, {PO_StandingWritingOut, TH_None, 4}, {PO_StandingWritingIn, TH_None, 12},
+};
+
+
+static const SWorkStep	gasWriting[] =
+{
+	{PO_StandingWritingIn, TH_Board, 3}, {PO_StandingWritingOut, TH_Board, 3}, {PO_StandingWritingIn, TH_Board, 3}, {PO_StandingWritingOut, TH_Board, 4}, {PO_StandingWritingIn, TH_Board, 3},
+	{PO_StandingWritingOut, TH_Board, 3}, {PO_StandingWritingIn, TH_Board, 26}, {PO_StandingWritingOut, TH_Board, 3}, {PO_StandingWritingIn, TH_Board, 3}, {PO_StandingWritingOut, TH_Board, 3},
+	{PO_StandingWritingIn, TH_Board, 14},
+};
+
+
+static const SWorkStep	gasWiping[] =
+{
+	{PO_StandingWipingOut, TH_Cloth, 6}, {PO_StandingWipingIn, TH_Cloth, 6}, {PO_StandingWipingOut, TH_Cloth, 6}, {PO_StandingWipingIn, TH_Cloth, 6}, {PO_StandingWipingOut, TH_Cloth, 6},
+	{PO_StandingWipingIn, TH_Cloth, 16},
+};
+
+
+static const SWorkStep	gasStacking[] =
+{
+	{PO_StandingHolding, TH_Parcel, 12}, {PO_StandingOffering, TH_Parcel, 3}, {PO_StandingLifting, TH_Parcel, 10}, {PO_StandingLifting, TH_None, 5}, {PO_StandingOffering, TH_None, 3},
+	{PO_Standing, TH_None, 14},
+};
+
+
+static const SWorkStep	gasTending[] =
+{
+	{PO_BendingTending, TH_None, 12}, {PO_BendingTendingOut, TH_None, 8}, {PO_BendingTending, TH_None, 7}, {PO_BendingTendingOut, TH_None, 18}, {PO_BendingTending, TH_None, 22},
+	{PO_BendingTendingOut, TH_None, 7},
+};
+
+
+#define WORK_STEPS(x)	x, (uint8)(sizeof(x) / sizeof(SWorkStep))
+
+
+//In the order of EWorkMovement.
+static const SWorkSteps	gasWorkMovements[WV_Max] =
+{
+	{"none", WORK_STEPS(gasNoWork)},
+	{"typing", WORK_STEPS(gasTyping)},
+	{"serving", WORK_STEPS(gasServing)},
+	{"serving drinks", WORK_STEPS(gasServingDrinks)},
+	{"cooking", WORK_STEPS(gasCooking)},
+	{"hammering", WORK_STEPS(gasHammering)},
+	{"welding", WORK_STEPS(gasWelding)},
+	{"pulling a lever", WORK_STEPS(gasPullingLever)},
+	{"assembling", WORK_STEPS(gasAssembling)},
+	{"writing on a board", WORK_STEPS(gasWriting)},
+	{"wiping", WORK_STEPS(gasWiping)},
+	{"stacking", WORK_STEPS(gasStacking)},
+	{"tending", WORK_STEPS(gasTending)},
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const char* GetWorkMovementName(EWorkMovement eMovement) { return gasWorkMovements[eMovement].szName; }
+bool IsWorkSitting(EWorkMovement eMovement) { return eMovement == WV_Typing; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 GetWorkRound(EWorkMovement eMovement)
+{
+	const SWorkSteps*	psSteps;
+	uint32				uiTicks;
+	uint8				ui;
+
+	psSteps = &gasWorkMovements[eMovement];
+	uiTicks = 0;
+	for (ui = 0; ui < psSteps->uiSteps; ui++)
+	{
+		uiTicks += psSteps->asSteps[ui].uiTicks;
+	}
+	return uiTicks;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody's at some point of it at tick 0 that comes from who they are, and nobody (uiWho 0) is at its beginning.
+//
+//////////////////////////////////////////////////////////////////////////
+SWorkMoment GetWorkMoment(EWorkMovement eMovement, uint16 uiWho, uint32 uiTick)
+{
+	const SWorkSteps*	psSteps;
+	uint32				uiRound;
+	uint32				uiInto;
+	uint8				ui;
+
+	psSteps = &gasWorkMovements[eMovement];
+	uiRound = GetWorkRound(eMovement);
+	uiInto = (uiTick % uiRound + ((uiWho == 0) ? 0 : HashMix32(uiWho) % uiRound)) % uiRound;
+	for (ui = 0; uiInto >= psSteps->asSteps[ui].uiTicks; ui++)
+	{
+		uiInto -= psSteps->asSteps[ui].uiTicks;
+	}
+	return {psSteps->asSteps[ui].ePose, psSteps->asSteps[ui].eThing};
+}
+

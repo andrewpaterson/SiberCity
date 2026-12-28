@@ -963,6 +963,8 @@ static const SLentPose	gasLentPoses[] =
 	{PN_Suitman, FP_Sitting, FP_Standing, LENT_BACK}, {PN_Suitman, FP_SittingToHead, FP_StandingToHead, LENT_BACK}, {PN_Suitman, FP_SittingReaching, FP_StandingReaching, LENT_BACK},
 	{PN_Suitman, FP_Sitting, FP_SittingForward, LENT_BACK | LENT_LEGS}, {PN_Suitman, FP_SittingToHead, FP_SittingForward, LENT_BACK | LENT_LEGS},
 	{PN_Suitman, FP_SittingReaching, FP_SittingForward, LENT_BACK | LENT_LEGS},
+	{PN_Suitman, FP_SittingTypingRight, FP_StandingHolding, LENT_BACK}, {PN_Suitman, FP_SittingTypingLeft, FP_StandingWritingOut, LENT_BACK},
+	{PN_Suitman, FP_SittingTypingRight, FP_SittingForward, LENT_BACK | LENT_LEGS}, {PN_Suitman, FP_SittingTypingLeft, FP_SittingForward, LENT_BACK | LENT_LEGS},
 	{PN_Gangwoman, FP_SittingForward, FP_StandingForward, LENT_BACK}, {PN_Gangwoman2, FP_SittingForward, FP_StandingForward, LENT_BACK},
 	{PN_Gangman2, FP_SittingForward, FP_StandingForward, LENT_FRONT}, {PN_Coatwoman, FP_SittingForward, FP_StandingForward, LENT_FRONT},
 	{PN_Mechanic, FP_WalkingToHead, FP_LeaningToHead, LENT_FRONT}, {PN_Mechanic, FP_SittingToHead, FP_LeaningToHead, LENT_FRONT}, {PN_Runner, FP_SittingForward, FP_Sitting, LENT_FRONT | LENT_LEGS},

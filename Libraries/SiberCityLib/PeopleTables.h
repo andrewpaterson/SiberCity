@@ -192,14 +192,31 @@ enum EPersonPose
 	PO_SittingReaching,
 	PO_CrouchingForward,
 	PO_CrouchingReaching,
+	PO_SittingTypingRight,
+	PO_SittingTypingLeft,
+	PO_StandingHolding,
+	PO_StandingOffering,
+	PO_StandingPanLow,
+	PO_StandingPanHigh,
+	PO_StandingHammerHigh,
+	PO_StandingHammerHalf,
+	PO_StandingHammerLow,
+	PO_StandingPulling,
+	PO_StandingWritingIn,
+	PO_StandingWritingOut,
+	PO_StandingWipingIn,
+	PO_StandingWipingOut,
+	PO_StandingLifting,
+	PO_BendingTending,
+	PO_BendingTendingOut,
 	PO_Lying,
 
 	PO_Max,
 };
 
 
-#define PERSON_LEG_FRAMES		29
-#define PERSON_ARM_FRAMES		25
+#define PERSON_LEG_FRAMES		30
+#define PERSON_ARM_FRAMES		42
 #define PERSON_FACES			2		//Seen from the front, and from behind.
 #define PERSON_NEAR_UNITS		8		//Of a fine cell further south and east.
 #define PERSON_NEAR_MIDDLE		128
@@ -243,7 +260,7 @@ extern const SPersonPose	gasPersonPoses[PO_Max];
 extern const SPersonSlot	gasPersonSlots[PS_Max];
 extern const SPersonJoint	gaaasPersonHips[PB_Max][PERSON_FACES][PERSON_LEG_FRAMES];		//From the feet's place.
 extern const SPersonJoint	gaaasPersonHeads[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES];		//From the hips.
-extern const SPersonJoint	gaasPersonHands[PB_Max][PERSON_FACES];		//What's carried in front, from the hips.
+extern const SPersonJoint	gaaasPersonHands[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES];		//What's carried in front or worked with, from the hips.
 extern const uint8			gauiPersonHeadFrames[PERSON_ARM_FRAMES];
 extern const uint8			gauiPersonPackFrames[PERSON_ARM_FRAMES];
 extern const uint8			gauiPersonShins[WM_Max];		//EPersonTag, that a middle has on the shins under it.

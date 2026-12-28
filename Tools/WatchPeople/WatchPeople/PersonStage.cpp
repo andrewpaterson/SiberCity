@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PeopleShown.h"
 #include "SiberCityLib/StandingHabits.h"
+#include "SiberCityLib/WorkMovements.h"
 #include "PersonStage.h"
 
 
@@ -128,7 +129,7 @@ void CPersonStage::SetPerson(const SStagePerson* psPerson)
 void CPersonStage::SetSide(uint8 uiSide)
 {
 	muiSide = uiSide;
-	if (msAct.uiKind == AK_Task)
+	if ((msAct.uiKind == AK_Task) || (msAct.uiKind == AK_Work))
 	{
 		Restart();
 		return;
@@ -190,6 +191,16 @@ void CPersonStage::Restart(void)
 	if (msAct.uiKind == AK_Task)
 	{
 		BeginStep();
+	}
+	else if ((msAct.uiKind == AK_Work) && IsWorkSitting((EWorkMovement)msAct.uiHabit))
+	{
+		msSeat.uiLegs = CPO_Sitting;
+		msSeat.uiFacing = muiFacing;
+		msSeat.iHigh = SEAT_HIGH;
+		msSeat.sPlace = msPlace;
+		msSeat.sHalf.Init(SEAT_HALF, SEAT_HALF);
+		mbSeat = true;
+		mbOn = true;
 	}
 	Show();
 }
@@ -468,8 +479,9 @@ EPersonThing CPersonStage::GetCarriedAfter(const STaskStep* psStep)
 //////////////////////////////////////////////////////////////////////////
 void CPersonStage::Show(void)
 {
-	uint8	uiPose;
-	bool	bGoes;
+	SWorkMoment	sWork;
+	uint8		uiPose;
+	bool		bGoes;
 
 	msShown.psWear = &msWear;
 	msShown.sPlace = msPlace;
@@ -506,6 +518,12 @@ void CPersonStage::Show(void)
 		break;
 	}
 	msShown.ePose = GetPoseOf(uiPose);
+	if (msAct.uiKind == AK_Work)
+	{
+		sWork = GetWorkMoment((EWorkMovement)msAct.uiHabit, 0, muiTick);
+		msShown.ePose = sWork.ePose;
+		msShown.eCarried = sWork.eThing;
+	}
 	bGoes = (msAct.uiKind == AK_Task) && (GetStep() != NULL) && IsGoing(GetStep());
 	if ((msAct.uiKind == AK_Task) && mcSeatSteps.Move(0, (int32)muiTick, 0, msShown.bOn, bGoes, &msShown.sPlace, &msShown.uiFacing, &msShown.uiWalked))
 	{

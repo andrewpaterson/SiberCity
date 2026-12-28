@@ -47,6 +47,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CRATE_HALF		.64
 #define CRATE_HIGH		.92
 #define CRATE_EDGE		.09
+#define PAN_SIDES		14
+#define PAN_MIDDLE		1.22			//From the hand.
+#define PAN_WIDE		.66
 
 
 //What people carry, and what lies about.  What's carried hangs from where the hands are, and what lies about from the ground it's on.
@@ -238,6 +241,210 @@ static void MakeCrate(CFigure* pcFigure)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// From the hand, along its handle, whose head's across that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeHammer(CFigure* pcFigure, const SFloat64Vec3& sAlong, const SFloat64Vec3& sAcross)
+{
+	pcFigure->Limb(Scale(sAlong, -.18), Scale(sAlong, 1.10), .09, .09, BT_Cloth);
+	pcFigure->Limb(Sum(Scale(sAlong, 1.18), Scale(sAcross, -.40)), Sum(Scale(sAlong, 1.18), Scale(sAcross, .38)), .19, .22, BT_Metal);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeHammerUp(CFigure* pcFigure)
+{
+	MakeHammer(pcFigure, Vec(-.17, 0, .98), Vec(.98, 0, .17));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeHammerHalf(CFigure* pcFigure)
+{
+	MakeHammer(pcFigure, Vec(.64, 0, .77), Vec(.77, 0, -.64));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeHammerDown(CFigure* pcFigure)
+{
+	MakeHammer(pcFigure, Vec(.98, 0, -.17), Vec(-.17, 0, -.98));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A steel pan on a handle.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakePan(CFigure* pcFigure)
+{
+	float64	a;
+	int32	i;
+
+	pcFigure->Limb(Vec(-.05, 0, 0), Vec(.62, 0, .06), .09, .09, BT_Dark);
+	for (i = 0; i < PAN_SIDES; i++)
+	{
+		a = i * 2 * FIGURE_PI / PAN_SIDES;
+		pcFigure->Limb(Vec(PAN_MIDDLE + cos(a) * .30, sin(a) * .30, -.16), Vec(PAN_MIDDLE + cos(a) * PAN_WIDE, sin(a) * PAN_WIDE, .16), .12, .08, BT_Metal);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeFullPan(CFigure* pcFigure)
+{
+	float64	a;
+	int32	i;
+
+	MakePan(pcFigure);
+	for (i = 0; i < PAN_SIDES; i++)
+	{
+		a = i * 2 * FIGURE_PI / PAN_SIDES;
+		pcFigure->Ball(Vec(PAN_MIDDLE + cos(a) * .28, sin(a) * .28, .14), .13, (uint8)((i % 3 == 0) ? BT_Trim : BT_Light));
+	}
+	pcFigure->Ball(Vec(PAN_MIDDLE, 0, .20), .15, BT_Light);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With what's in it in the air.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeTossedPan(CFigure* pcFigure)
+{
+	MakePan(pcFigure);
+	pcFigure->Ball(Vec(PAN_MIDDLE - .05, .05, .70), .20, BT_Light);
+	pcFigure->Ball(Vec(PAN_MIDDLE + .12, -.16, .95), .19, BT_Light);
+	pcFigure->Ball(Vec(PAN_MIDDLE - .08, .12, 1.22), .14, BT_Trim);
+	pcFigure->Ball(Vec(PAN_MIDDLE + .18, .26, .78), .11, BT_Trim);
+	pcFigure->Ball(Vec(PAN_MIDDLE, 0, .22), .15, BT_Light);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// With paper on it, tipped towards whoever has it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeBoard(CFigure* pcFigure)
+{
+	float64	t;
+	int32	i;
+
+	for (i = 0; i <= 8; i++)
+	{
+		t = i / 8.0;
+		pcFigure->Limb(Vec(.02 + t * .86, -.46, .04 + t * .40), Vec(.02 + t * .86, .46, .04 + t * .40), .08, .08, BT_Cloth);
+		pcFigure->Limb(Vec(.02 + t * .72, -.34, .14 + t * .34), Vec(.02 + t * .72, .34, .14 + t * .34), .07, .07, BT_Light);
+	}
+	pcFigure->Limb(Vec(.84, -.14, .54), Vec(.84, .14, .54), .10, .10, BT_Metal);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCloth(CFigure* pcFigure)
+{
+	pcFigure->Ball(Vec(.26, 0, -.16), .28, BT_Light);
+	pcFigure->Ball(Vec(.54, .24, -.24), .20, BT_Light);
+	pcFigure->Ball(Vec(.50, -.26, -.24), .20, BT_Trim);
+	pcFigure->Ball(Vec(.04, .20, -.22), .17, BT_Trim);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeParcel(CFigure* pcFigure)
+{
+	float64	x;
+	float64	z;
+	int32	i;
+	int32	j;
+	bool	bEdge;
+
+	for (i = 0; i <= 9; i++)
+	{
+		z = -.10 + i * .09;
+		for (j = 0; j <= 9; j++)
+		{
+			x = -.20 + j * .10;
+			bEdge = ((i == 0) || (i == 9)) && ((j == 0) || (j == 9));
+			pcFigure->Limb(Vec(x, -.50, z), Vec(x, .50, z), .06, .06, bEdge ? BT_Dark : BT_Cloth);
+		}
+		pcFigure->Limb(Vec(.72, -.05, z), Vec(.72, .05, z), .06, .06, BT_Trim);
+		pcFigure->Limb(Vec(-.22, -.05, z), Vec(-.22, .05, z), .06, .06, BT_Trim);
+		for (j = -1; j <= 1; j += 2)
+		{
+			pcFigure->Ball(Vec(.71, j * .52, z), .06, BT_Dark);
+			pcFigure->Ball(Vec(-.21, j * .52, z), .06, BT_Dark);
+		}
+	}
+	pcFigure->Limb(Vec(-.20, 0, .74), Vec(.70, 0, .74), .07, .07, BT_Trim);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A welder's, with its hose hanging off it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeTorch(CFigure* pcFigure)
+{
+	pcFigure->Limb(Vec(-.16, 0, .06), Vec(.62, 0, .02), .13, .12, BT_Cloth);
+	pcFigure->Limb(Vec(.62, 0, .02), Vec(1.02, 0, -.28), .09, .07, BT_Metal);
+	pcFigure->Limb(Vec(-.16, 0, .06), Vec(-.24, 0, -.50), .05, .05, BT_Dark);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeLitTorch(CFigure* pcFigure)
+{
+	MakeTorch(pcFigure);
+	pcFigure->Ball(Vec(1.16, 0, -.40), .27, BT_Light);
+	pcFigure->Ball(Vec(1.50, .26, -.14), .10, BT_Trim);
+	pcFigure->Ball(Vec(1.38, -.36, -.52), .10, BT_Trim);
+	pcFigure->Ball(Vec(.98, .42, .04), .09, BT_Trim);
+	pcFigure->Ball(Vec(1.30, -.10, .22), .08, BT_Trim);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Tipped, to pour.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeBottle(CFigure* pcFigure)
+{
+	pcFigure->Limb(Vec(-.10, 0, .36), Vec(.56, 0, .16), .21, .21, BT_Cloth);
+	pcFigure->Limb(Vec(.56, 0, .16), Vec(.94, 0, .04), .11, .09, BT_Metal);
+	pcFigure->Limb(Vec(.14, 0, .29), Vec(.34, 0, .23), .23, .23, BT_Trim);
+	pcFigure->Limb(Vec(1.04, 0, -.06), Vec(1.06, 0, -.56), .06, .06, BT_Light);
+}
+
+
 //In the order of EPersonThing in PersonThings.h.  The colours are none, skin, hair, cloth, trim, dark, metal and light.
 static const SThingModel	gasThings[] =
 {
@@ -251,6 +458,17 @@ static const SThingModel	gasThings[] =
 	{"washing", MakeWashing, {{}, {}, {}, {82, 128, 132}, {150, 62, 52}, {}, {112, 122, 124}, {196, 188, 160}}},
 	{"drink", MakeDrink, {{}, {}, {}, {}, {}, {34, 38, 42}, {112, 122, 124}, {222, 104, 150}}},
 	{"crate", MakeCrate, {{}, {}, {}, {72, 100, 104}, {222, 150, 60}, {40, 54, 58}, {140, 152, 154}}},
+	{"hammer up", MakeHammerUp, {{}, {}, {}, {150, 86, 48}, {}, {}, {150, 162, 172}}},
+	{"hammer half", MakeHammerHalf, {{}, {}, {}, {150, 86, 48}, {}, {}, {150, 162, 172}}},
+	{"hammer down", MakeHammerDown, {{}, {}, {}, {150, 86, 48}, {}, {}, {150, 162, 172}}},
+	{"pan", MakeFullPan, {{}, {}, {}, {}, {222, 96, 48}, {52, 58, 66}, {92, 104, 116}, {236, 196, 104}}},
+	{"pan tossed", MakeTossedPan, {{}, {}, {}, {}, {222, 96, 48}, {52, 58, 66}, {92, 104, 116}, {236, 196, 104}}},
+	{"board", MakeBoard, {{}, {}, {}, {92, 72, 52}, {}, {}, {150, 162, 172}, {206, 208, 196}}},
+	{"cloth", MakeCloth, {{}, {}, {}, {}, {104, 148, 160}, {}, {}, {150, 192, 196}}},
+	{"parcel", MakeParcel, {{}, {}, {}, {176, 130, 82}, {222, 196, 134}, {112, 78, 48}}},
+	{"torch", MakeTorch, {{}, {}, {}, {178, 88, 40}, {255, 176, 60}, {40, 46, 54}, {150, 162, 172}, {150, 236, 255}}},
+	{"torch lit", MakeLitTorch, {{}, {}, {}, {178, 88, 40}, {255, 176, 60}, {40, 46, 54}, {150, 162, 172}, {150, 236, 255}}},
+	{"bottle", MakeBottle, {{}, {}, {}, {46, 112, 88}, {206, 196, 150}, {}, {92, 150, 122}, {238, 168, 70}}},
 };
 
 

@@ -20,6 +20,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
 #include "SiberCityLib/StandingHabits.h"
+#include "SiberCityLib/WorkMovements.h"
 #include "StageActs.h"
 
 
@@ -66,15 +67,16 @@ static const uint8		gauiSharedTasks[] = { CTA_Doze, CTA_Tend, CTA_Leave, CTA_Lin
 
 
 #define OWN_ACTS		(sizeof(gasOwnActs) / sizeof(SStageAct))
+#define WORK_ACTS		(WV_Max - 1)
 #define SHARED_TASKS	(sizeof(gauiSharedTasks) / sizeof(uint8))
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The tasks come after the rest: people's own, then being with someone, then those that animals do too.
+// What's done at work comes after the rest, and then the tasks: people's own, then being with someone, then those that animals do too.
 //
 //////////////////////////////////////////////////////////////////////////
-size NumStageActs(void) { return OWN_ACTS + PTA_Num + 1 + SHARED_TASKS; }
+size NumStageActs(void) { return OWN_ACTS + WORK_ACTS + PTA_Num + 1 + SHARED_TASKS; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -90,7 +92,18 @@ SStageAct GetStageAct(size uiAct)
 	{
 		return gasOwnActs[uiAct];
 	}
-	uiTask = uiAct - OWN_ACTS;
+	if (uiAct < OWN_ACTS + WORK_ACTS)
+	{
+		sAct.uiGroup = SG_Working;
+		sAct.uiKind = AK_Work;
+		sAct.uiPose = PERSON_POSE(CPO_Standing, PAR_Forward);
+		sAct.eThing = TH_None;
+		sAct.uiHabit = (uint8)(uiAct - OWN_ACTS + 1);
+		sAct.psTask = NULL;
+		sAct.szName = GetWorkMovementName((EWorkMovement)sAct.uiHabit);
+		return sAct;
+	}
+	uiTask = uiAct - OWN_ACTS - WORK_ACTS;
 	sAct.uiGroup = SG_Tasks;
 	sAct.uiKind = AK_Task;
 	sAct.uiPose = PERSON_POSE(CPO_Standing, PAR_Down);
@@ -115,7 +128,7 @@ SStageAct GetStageAct(size uiAct)
 //////////////////////////////////////////////////////////////////////////
 const char* GetStageGroupName(uint8 uiGroup)
 {
-	static const char* const	aszNames[SG_Max] = { "Getting about", "Carrying", "Standing", "Tasks" };
+	static const char* const	aszNames[SG_Max] = { "Getting about", "Carrying", "Standing", "Working", "Tasks" };
 
 	return aszNames[uiGroup];
 }

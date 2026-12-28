@@ -31,6 +31,7 @@ enum EStageGroup
 	SG_GettingAbout,
 	SG_Carrying,
 	SG_Standing,
+	SG_Working,
 	SG_Tasks,		//What people do in the city, by the very steps that they do it in.
 
 	SG_Max,
@@ -45,6 +46,7 @@ enum EStageKind
 	AK_Habit,		//One of those things, again and again.
 	AK_Smoking,
 	AK_Talking,
+	AK_Work,
 	AK_Task,
 };
 
@@ -57,7 +59,7 @@ struct SStageAct
 	const char*			szName;
 	uint8				uiPose;		//PERSON_POSE.
 	EPersonThing		eThing;
-	uint8				uiHabit;	//EStandingHabit.
+	uint8				uiHabit;	//EStandingHabit, or EWorkMovement for AK_Work.
 	const STaskKind*	psTask;
 };
 

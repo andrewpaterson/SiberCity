@@ -46,7 +46,7 @@ static const char	gszExterns[] =
 	"extern const SPersonPose\tgasPersonPoses[PO_Max];\nextern const SPersonSlot\tgasPersonSlots[PS_Max];\n"
 	"extern const SPersonJoint\tgaaasPersonHips[PB_Max][PERSON_FACES][PERSON_LEG_FRAMES];\t\t//From the feet's place.\n"
 	"extern const SPersonJoint\tgaaasPersonHeads[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES];\t\t//From the hips.\n"
-	"extern const SPersonJoint\tgaasPersonHands[PB_Max][PERSON_FACES];\t\t//What's carried in front, from the hips.\n"
+	"extern const SPersonJoint\tgaaasPersonHands[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES];\t\t//What's carried in front or worked with, from the hips.\n"
 	"extern const uint8\t\t\tgauiPersonHeadFrames[PERSON_ARM_FRAMES];\nextern const uint8\t\t\tgauiPersonPackFrames[PERSON_ARM_FRAMES];\n"
 	"extern const uint8\t\t\tgauiPersonShins[WM_Max];\t\t//EPersonTag, that a middle has on the shins under it.\n\n\n#endif // __PEOPLE_TABLES_H__\n";
 
@@ -302,26 +302,51 @@ static void AppendJointTable(CChars* pszText, const char* szName, const char* sz
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's carried in front is between them.
+// What's carried in front is between them, and so is what's worked on with both.  A tool's in the hand that has it.
+//
+//////////////////////////////////////////////////////////////////////////
+static SFloat64Vec3 FindHeld(EFigureBuild eBuild, const SArmFrames* psRow)
+{
+	SFigureArms		sArms;
+	SFloat64Vec3	sHands;
+	bool			bWork;
+
+	bWork = psRow->ePose >= AP_TypingRight;
+	PoseArms(&sArms, &gasFigureBuilds[eBuild], bWork ? psRow->ePose : AP_Forward, 0, bWork ? psRow->fLean : 0, Vec(0, 0, 0));
+	if (IsOneHanded(psRow->ePose))
+	{
+		return sArms.asSides[1].sHand;
+	}
+	sHands = Sum(sArms.asSides[1].sHand, sArms.asSides[0].sHand);
+	return Vec(sHands.x / 2, sHands.y / 2, sHands.z / 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void AppendHands(CChars* pszText)
 {
-	SFigureArms		sArms;
-	SFloat64Vec3	sHands;
-	int32			iBuild;
+	int32	iBuild;
+	int32	iFace;
+	int32	i;
 
-	pszText->Append("const SPersonJoint\tgaasPersonHands[PB_Max][PERSON_FACES] =\n{\n");
+	pszText->Append("const SPersonJoint\tgaaasPersonHands[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES] =\n{\n");
 	for (iBuild = 0; iBuild < FB_Max; iBuild++)
 	{
-		PoseArms(&sArms, &gasFigureBuilds[iBuild], AP_Forward, 0, 0, Vec(0, 0, 0));
-		sHands = Sum(sArms.asSides[1].sHand, sArms.asSides[0].sHand);
-		sHands = Vec(sHands.x / 2, sHands.y / 2, sHands.z / 2);
-		pszText->Append("\t{");
-		AppendJoint(pszText, sHands, false);
-		pszText->Append(", ");
-		AppendJoint(pszText, sHands, true);
-		pszText->Append("},\n");
+		pszText->Append("\t{\n");
+		for (iFace = 0; iFace < TABLE_FACES; iFace++)
+		{
+			pszText->Append("\t\t{");
+			for (i = 0; i < NumSlotFrames(WS_Top); i++)
+			{
+				pszText->Append((i == 0) ? "" : ", ");
+				AppendJoint(pszText, FindHeld((EFigureBuild)iBuild, &gasArmFrames[GetArmFrame(i).iPose]), iFace == 1);
+			}
+			pszText->Append("},\n");
+		}
+		pszText->Append("\t},\n");
 	}
 	pszText->Append("};\n\n\n");
 }

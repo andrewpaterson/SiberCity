@@ -435,7 +435,7 @@ void CHeadMender::OpenSuit(void)
 		psFrame->ac[CP_Top].RemoveIf([&](const SPixelOf<SGamePaint>& s)
 		{
 			sAt = s.At() - sHead;
-			return ((sAt.y <= 4) && (sAt.x >= -1)) || ((sAt.y == 5) && (0 <= sAt.x) && (sAt.x <= 2)) || ((sAt.y == 6) && (0 <= sAt.x) && (sAt.x <= 1));
+			return ((sAt.y <= 4) && (sAt.x >= -1) && ((sAt.x <= 5) || !IsAtWork(GetFramePose(i)))) || ((sAt.y == 5) && (0 <= sAt.x) && (sAt.x <= 2)) || ((sAt.y == 6) && (0 <= sAt.x) && (sAt.x <= 1));
 		});
 	}
 }

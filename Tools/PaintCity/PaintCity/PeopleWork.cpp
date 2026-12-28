@@ -1,0 +1,166 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela PaintCity
+
+Codaphela PaintCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela PaintCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdio.h>
+#include <string.h>
+#include "SiberCityLib/CityFormat.h"
+#include "SiberCityLib/PeoplePictures.h"
+#include "SiberCityLib/WorkMovements.h"
+#include "PaintingFiles.h"
+#include "Sheet.h"
+#include "PeopleWork.h"
+
+
+#define WORK_STEP_TICKS		2		//From one picture to the next.
+#define WORK_BACKDROP		0xff202a2c
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetFirstStyle(uint32 uiStyles, uint8 uiNone)
+{
+	uint8	ui;
+
+	for (ui = 0; ui < 32; ui++)
+	{
+		if ((uiStyles & PAINTING_BIT(ui)) != 0)
+		{
+			return ui;
+		}
+	}
+	return uiNone;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the game would have on somebody who's drawn as they were painted.  False if there's nobody with that name.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindWear(SPersonWear* psDest, const char* szName)
+{
+	const SPersonPainting*	psPainting;
+	size					ui;
+
+	for (ui = 0; ui < PERSON_PAINTINGS; ui++)
+	{
+		psPainting = &gasPersonPaintings[ui];
+		if (strcmp(psPainting->szName, szName) == 0)
+		{
+			memset(psDest, 0, sizeof(SPersonWear));
+			psDest->uiBuild = psPainting->uiBuild;
+			psDest->auiStyles[PS_Head] = GetFirstStyle(psPainting->uiHeads, 0);
+			psDest->auiStyles[PS_Top] = GetFirstStyle(psPainting->uiTops, 0);
+			psDest->auiStyles[PS_Middle] = GetFirstStyle(psPainting->uiMiddles, 0);
+			psDest->auiStyles[PS_Legs] = GetFirstStyle(psPainting->uiLegs, 0);
+			psDest->auiStyles[PS_Pack] = GetFirstStyle(psPainting->uiPacks, PERSON_NO_PACK);
+			memset(psDest->auiCloths, (psPainting->uiCloth < PERSON_CLOTHS) ? psPainting->uiCloth : 0, sizeof(psDest->auiCloths));
+			return true;
+		}
+	}
+	printf("Nobody's painted who's called %s\n", szName);
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A row for each side of somebody, with a picture for every WORK_STEP_TICKS of a round.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddWorkRows(CSheet* pcSheet, CPeoplePictures* pcPictures, const SPersonWear* psWear, EWorkMovement eMovement, int32 iRow)
+{
+	static const uint8	auiFacing[PERSON_FACES] = {CS_East, CS_West};
+	SPersonPicture*		psPicture;
+	SWorkMoment			sMoment;
+	ARGB32				sColour;
+	uint32				uiTick;
+	int32				iFace;
+	int32				x;
+	int32				y;
+
+	for (uiTick = 0; uiTick < GetWorkRound(eMovement); uiTick += WORK_STEP_TICKS)
+	{
+		sMoment = GetWorkMoment(eMovement, 0, uiTick);
+		for (iFace = 0; iFace < PERSON_FACES; iFace++)
+		{
+			pcPictures->Restart();
+			psPicture = pcPictures->Draw(psWear, sMoment.ePose, auiFacing[iFace], 0, sMoment.eThing);
+			for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+			{
+				for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+				{
+					sColour = psPicture->cColours.Get(x, y);
+					if (sColour != COLOUR_CLEAR)
+					{
+						pcSheet->Set((int32)(uiTick / WORK_STEP_TICKS) * PERSON_PICTURE_WIDTH + x, (iRow * PERSON_FACES + iFace) * PERSON_PICTURE_HEIGHT + y, sColour);
+					}
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the game's own drawing, with what they work with in their hands.
+//
+//////////////////////////////////////////////////////////////////////////
+bool ShowWork(int iArguments, char** aszArguments)
+{
+	CPeoplePictures	cPictures;
+	SPersonWear		sWear;
+	CSheet			cSheet;
+	char			szName[MOST_PATH];
+	int32			iMovement;
+	int32			iAcross;
+	int				i;
+	bool			bResult;
+
+	cPictures.Init("Pictures");
+	bResult = (cPictures.GetPaintingProblems()[0] == 0) && (cPictures.GetThingProblems()[0] == 0);
+	if (!bResult)
+	{
+		printf("%s%s", cPictures.GetPaintingProblems(), cPictures.GetThingProblems());
+	}
+	for (iMovement = WV_None + 1; bResult && (iMovement < WV_Max); iMovement++)
+	{
+		iAcross = (int32)(GetWorkRound((EWorkMovement)iMovement) + WORK_STEP_TICKS - 1) / WORK_STEP_TICKS;
+		cSheet.Init(iAcross * PERSON_PICTURE_WIDTH, iArguments * PERSON_FACES * PERSON_PICTURE_HEIGHT);
+		cSheet.Fill(WORK_BACKDROP);
+		for (i = 0; bResult && (i < iArguments); i++)
+		{
+			bResult = FindWear(&sWear, aszArguments[i]);
+			if (bResult)
+			{
+				AddWorkRows(&cSheet, &cPictures, &sWear, (EWorkMovement)iMovement, i);
+			}
+		}
+		snprintf(szName, sizeof(szName), PEOPLE_PAINTED_FOLDER "made/work %s.png", GetWorkMovementName((EWorkMovement)iMovement));
+		bResult = bResult && cSheet.SaveChanged(szName);
+		cSheet.Kill();
+	}
+	cPictures.Kill();
+	return bResult;
+}
+

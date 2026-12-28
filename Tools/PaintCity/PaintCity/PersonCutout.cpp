@@ -40,6 +40,12 @@ static const SArmsOn	gasArmsOn[] =
 	{FP_StandingToHead, FP_Standing}, {FP_StandingReaching, FP_Standing}, {FP_StandingInPockets, FP_Standing}, {FP_LeaningToHead, FP_Leaning}, {FP_LeaningInPockets, FP_Leaning},
 	{FP_WalkingToHead, FP_Walking}, {FP_WalkingInPockets, FP_Walking}, {FP_DawdlingToHead, FP_Dawdling}, {FP_DawdlingInPockets, FP_Dawdling},
 	{FP_SittingToHead, FP_Sitting}, {FP_SittingReaching, FP_Sitting}, {FP_CrouchingReaching, FP_CrouchingForward},
+	{FP_SittingTypingRight, FP_Sitting}, {FP_SittingTypingLeft, FP_Sitting}, {FP_StandingHolding, FP_Standing},
+	{FP_StandingOffering, FP_Standing}, {FP_StandingPanLow, FP_Standing}, {FP_StandingPanHigh, FP_Standing},
+	{FP_StandingHammerHigh, FP_Standing}, {FP_StandingHammerHalf, FP_Standing}, {FP_StandingHammerLow, FP_Standing},
+	{FP_StandingPulling, FP_Standing}, {FP_StandingWritingIn, FP_Standing}, {FP_StandingWritingOut, FP_Standing},
+	{FP_StandingWipingIn, FP_Standing}, {FP_StandingWipingOut, FP_Standing}, {FP_StandingLifting, FP_Standing},
+	{FP_BendingTending, FP_Standing}, {FP_BendingTendingOut, FP_Standing},
 };
 static const SPaint		gsBootSteel = {76, 90, 112};
 static const SPaint		gsHand = {150, 88, 54};
@@ -968,7 +974,7 @@ void CPersonCutout::PutArmsOn(EFigurePose ePose, EFigurePose eBase)
 		return;
 	}
 	Put(ePose, SwapArms(ePose, eBase));
-	if (Is(PN_Suitman) && mbBack && (eBase == FP_Standing))
+	if (Is(PN_Suitman) && mbBack && (eBase == FP_Standing) && !IsAtWork(ePose))
 	{
 		//What's beside the head comes with the arm, from a figure whose box is the other way round.
 		mpsPoses->ac[ePose].RemoveIf([&](const SPixelOf<SPaint>& s) { return !mpsPoses->ac[eBase].Has(s.At()) && (s.y < 21); });

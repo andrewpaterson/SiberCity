@@ -96,6 +96,9 @@
     <ClCompile Include="TestMoverOrder.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestWorkMovements.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityWork.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>

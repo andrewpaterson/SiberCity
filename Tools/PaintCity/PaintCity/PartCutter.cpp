@@ -39,6 +39,7 @@ void CPartCutter::Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bo
 {
 	mePerson = ePerson;
 	mbBack = bBack;
+	mbAtWork = false;
 	mcOwnHead = GetHead(pcPaintings, ePerson, bBack);
 	mcPalette = GetPalette(pcPaintings, ePerson);
 	mcSkins = GetPaints(GetShades(ePerson, WS_Top, BT_Skin));
@@ -58,6 +59,7 @@ void CPartCutter::Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bo
 //////////////////////////////////////////////////////////////////////////
 void CPartCutter::CutPose(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose)
 {
+	mbAtWork = IsAtWork(ePose);
 	Cut(psDest, cPixels, MakeModel(&gasPaintedPeople[mePerson], ePose, 0, mbBack), GetHeadJoint(mePerson, ePose, 0, mbBack), {0, 0}, NEAR_REACH);
 }
 
@@ -99,6 +101,7 @@ void CPartCutter::CutStep(SCutPerson* psDest, const CPixels& cPixels, EFigurePos
 		}
 	}
 	sHead.x += xBest;
+	mbAtWork = false;
 	Cut(psDest, cPixels, sModel, sHead, FindMoved(RemoveOutline(cPixels), GetSeen(sModel)), FAR_REACH);
 }
 
@@ -877,7 +880,8 @@ void CPartCutter::DarkenByHead(void)
 
 	for (SPixelOf<SNearPaint>& s : mpsDest->as[CP_Top].cPixels)
 	{
-		bBright = MostOf(s.t.sPaint) > 95;
+		//An arm that's held up in front isn't behind it.
+		bBright = (MostOf(s.t.sPaint) > 95) && (!mbAtWork || mbBack || (s.x <= msHead.x + 5));
 		if (mbBack ? ((s.x > msHead.x + 2) && (s.y < msHead.y + 5) && bBright && (Spread(s.t.sPaint) < 60)) : ((s.y < msHead.y + 4) && bBright))
 		{
 			s.t.sPaint = Darken(s.t.sPaint, .58);

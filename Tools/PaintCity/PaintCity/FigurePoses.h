@@ -33,6 +33,7 @@ enum ELegPose
 	LP_Running,
 	LP_Sitting,
 	LP_Crouching,
+	LP_Bending,
 	LP_Lying,
 
 	LP_Max,
@@ -48,6 +49,25 @@ enum EArmPose
 	AP_ToHead,
 	AP_Reaching,
 	AP_InPockets,
+
+	//At work: see gaasWorkSwings.
+	AP_TypingRight,
+	AP_TypingLeft,
+	AP_Holding,
+	AP_Offering,
+	AP_PanLow,
+	AP_PanHigh,
+	AP_HammerHigh,
+	AP_HammerHalf,
+	AP_HammerLow,
+	AP_Pulling,
+	AP_WritingIn,
+	AP_WritingOut,
+	AP_WipingIn,
+	AP_WipingOut,
+	AP_Lifting,
+	AP_Tending,
+	AP_TendingOut,
 
 	AP_Max,
 };
@@ -79,6 +99,23 @@ enum EFigurePose
 	FP_SittingReaching,
 	FP_CrouchingForward,
 	FP_CrouchingReaching,
+	FP_SittingTypingRight,
+	FP_SittingTypingLeft,
+	FP_StandingHolding,
+	FP_StandingOffering,
+	FP_StandingPanLow,
+	FP_StandingPanHigh,
+	FP_StandingHammerHigh,
+	FP_StandingHammerHalf,
+	FP_StandingHammerLow,
+	FP_StandingPulling,
+	FP_StandingWritingIn,
+	FP_StandingWritingOut,
+	FP_StandingWipingIn,
+	FP_StandingWipingOut,
+	FP_StandingLifting,
+	FP_BendingTending,
+	FP_BendingTendingOut,
 	FP_Lying,
 
 	FP_Max,
@@ -167,6 +204,8 @@ extern const int32			gaiSides[FIGURE_SIDES];				//Which way y is.
 extern const int32			gaiLegFrames[LP_Max];
 
 
+bool	IsAtWork(EFigurePose ePose);		//One hand or both held out to something, or up.
+bool	IsOneHanded(EArmPose ePose);		//Whether it's done with the left hand alone.
 void	PoseLegs(SFigureLegs* psDest, const SFigureBuild* psBuild, ELegPose ePose, int32 iFrame);
 void	PoseArms(SFigureArms* psDest, const SFigureBuild* psBuild, EArmPose ePose, int32 iFrame, float64 fLean, const SFloat64Vec3& sHips);
 

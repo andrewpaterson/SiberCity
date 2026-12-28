@@ -67,7 +67,31 @@ const SFigureBuild	gasFigureBuilds[FB_Max] =
 };
 const uint16		gauiSideBones[FIGURE_SIDES] = {RIGHT_BONE, LEFT_BONE};
 const int32			gaiSides[FIGURE_SIDES] = {1, -1};
-const int32			gaiLegFrames[LP_Max] = {1, 1, FIGURE_STEPS, FIGURE_STEPS, FIGURE_STEPS, 1, 1, 1};
+const int32			gaiLegFrames[LP_Max] = {1, 1, FIGURE_STEPS, FIGURE_STEPS, FIGURE_STEPS, 1, 1, 1, 1};
+
+
+//Each arm's as if it were their right, which is the first.  Whatever's done with one hand is done with their left, which shows past them
+//from in front and from behind.
+static const SArmSwing	gaasWorkSwings[AP_Max - AP_TypingRight][FIGURE_SIDES] =
+{
+	{{26, 78, 3, -16}, {6, 62, 3, -16}},		//Typing, by whose hand is up.
+	{{6, 62, 3, -16}, {26, 78, 3, -16}},
+	{{8, 92, 6, -26}, {8, 92, 6, -26}},			//Holding something close, and out to somebody.
+	{{52, 36, 2, -10}, {52, 36, 2, -10}},
+	{{2, 14, 9, -5}, {22, 58, 2, -4}},			//A pan, low and as it's tossed.
+	{{2, 14, 9, -5}, {30, 88, 2, -4}},
+	{{14, 66, 3, -18}, {88, 78, 8, -4}},		//A hammer by the head, and halfway down, with what's struck held.
+	{{14, 66, 3, -18}, {54, 62, 4, -6}},
+	{{14, 66, 3, -18}, {30, 44, 3, -8}},
+	{{2, 14, 9, -5}, {118, 14, 2, -4}},			//A lever that's up.
+	{{14, 82, 3, -26}, {12, 88, 3, -34}},		//On a board that's held.
+	{{14, 82, 3, -26}, {18, 94, 6, -14}},
+	{{4, 20, 9, -5}, {38, 34, 0, -34}},			//Along a counter.
+	{{4, 20, 9, -5}, {38, 34, 18, 16}},
+	{{82, 22, 2, -8}, {104, 26, 2, -8}},		//Onto a shelf.
+	{{30, 26, 2, -10}, {30, 26, 2, -10}},		//Over somebody who's lying or sitting.
+	{{46, 24, 2, -8}, {16, 34, 2, -12}},
+};
 
 
 static const SGait	gsWalk = {.84, .55, .16, .10, 3, -24};
@@ -197,6 +221,12 @@ static void PlaceFeet(SFigureLegs* psDest, SFoot* asFeet, const SFigureBuild* ps
 		fHigh -= .10;
 		psDest->fLean = -5;
 	}
+	else if (ePose == LP_Bending)
+	{
+		psDest->sHips.x = -.65;
+		fHigh -= .12;
+		psDest->fLean = 40;
+	}
 	psDest->sHips.z = fHigh;
 }
 
@@ -233,6 +263,26 @@ static void LieDown(SFigureLegs* psDest, const SFigureBuild* psBuild)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+bool IsAtWork(EFigurePose ePose)
+{
+	return (FP_SittingTypingRight <= ePose) && (ePose <= FP_BendingTendingOut);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsOneHanded(EArmPose ePose)
+{
+	return ((AP_PanLow <= ePose) && (ePose <= AP_Pulling)) || (ePose == AP_WipingIn) || (ePose == AP_WipingOut);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void PoseLegs(SFigureLegs* psDest, const SFigureBuild* psBuild, ELegPose ePose, int32 iFrame)
 {
 	SFoot			asFeet[FIGURE_SIDES];
@@ -251,7 +301,7 @@ void PoseLegs(SFigureLegs* psDest, const SFigureBuild* psBuild, ELegPose ePose, 
 		return;
 	}
 	PlaceFeet(psDest, asFeet, psBuild, ePose, iFrame);
-	fWide = ((ePose == LP_Standing) || (ePose == LP_Sitting) || (ePose == LP_Leaning)) ? .46 : .34;
+	fWide = ((ePose == LP_Standing) || (ePose == LP_Sitting) || (ePose == LP_Leaning) || (ePose == LP_Bending)) ? .46 : .34;
 	fMost = psBuild->fThigh + psBuild->fShin - .02;
 	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
 	{
@@ -303,6 +353,12 @@ static void SwingArm(SArmSwing* psDest, EArmPose ePose, int32 y, float64 fWave, 
 	else if ((ePose == AP_Reaching) && (y > 0))
 	{
 		*psDest = {62, 18, 2, -5};
+	}
+	else if (ePose >= AP_TypingRight)
+	{
+		*psDest = gaasWorkSwings[ePose - AP_TypingRight][(y > 0) ? 0 : 1];
+		psDest->fOut *= y;
+		psDest->fIn *= y;
 	}
 	if (fLean == LYING_LEAN)
 	{

@@ -60,6 +60,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestViewFit) \
 	SUITE(TestCityView) \
 	SUITE(TestMoverOrder) \
+	SUITE(TestWorkMovements) \
 	SUITE(TestCitySimulation) \
 	SUITE(TestCityTraffic) \
 	SUITE(TestBuildingBuilder) \

@@ -37,6 +37,17 @@ enum EPersonThing
 	TH_Washing,
 	TH_Drink,
 	TH_Crate,
+	TH_HammerUp,		//What people work with, in the hand of whoever's holding it.
+	TH_HammerHalf,
+	TH_HammerDown,
+	TH_Pan,
+	TH_PanTossed,
+	TH_Board,
+	TH_Cloth,
+	TH_Parcel,
+	TH_Torch,
+	TH_TorchLit,
+	TH_Bottle,
 
 	TH_Max,
 	TH_None = TH_Max,

@@ -402,6 +402,9 @@
     <ClCompile Include="StandingHabits.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="WorkMovements.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="StandingPlaces.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
@@ -843,6 +846,9 @@
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="StandingHabits.h">
+      <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkMovements.h">
       <Filter>Source\Indoors</Filter>
     </ClInclude>
     <ClInclude Include="CityFights.h">

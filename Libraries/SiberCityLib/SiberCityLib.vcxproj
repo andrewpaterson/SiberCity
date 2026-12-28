@@ -140,6 +140,7 @@
     <ClCompile Include="RoomFurnishings.cpp" />
     <ClCompile Include="SeatSteps.cpp" />
     <ClCompile Include="StandingHabits.cpp" />
+    <ClCompile Include="WorkMovements.cpp" />
     <ClCompile Include="StandingPlaces.cpp" />
     <ClCompile Include="LevelGauge.cpp" />
     <ClCompile Include="ViewFit.cpp" />
@@ -289,6 +290,7 @@
     <ClInclude Include="RoomFurnishings.h" />
     <ClInclude Include="SeatSteps.h" />
     <ClInclude Include="StandingHabits.h" />
+    <ClInclude Include="WorkMovements.h" />
     <ClInclude Include="CityFights.h" />
     <ClInclude Include="CityThreads.h" />
     <ClInclude Include="CityTroubles.h" />

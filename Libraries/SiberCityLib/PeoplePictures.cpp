@@ -205,7 +205,7 @@ void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* ps
 	DrawPart(psDest, psWear, PS_Head, uiFace, gauiPersonHeadFrames[uiArms], psDest->sHead, bMirror);
 	if (eCarried != TH_None)
 	{
-		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaasPersonHands[psWear->uiBuild][uiFace]), bMirror);
+		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][uiArms]), bMirror);
 	}
 }
 
@@ -243,7 +243,7 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Head], PP_Head, uiFace, (uint8)((ePose == PO_Lying) ? 1 : 0), sHead, bMirror);
 	if (eCarried != TH_None)
 	{
-		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaasPersonHands[psWear->uiBuild][uiFace]), bMirror);
+		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][gasPersonPoses[ePose].uiArms]), bMirror);
 	}
 }
 

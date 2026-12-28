@@ -182,6 +182,7 @@ bool IsHandAtHead(EFigurePose ePose)
 	case FP_StandingReaching:
 	case FP_SittingReaching:
 	case FP_CrouchingReaching:
+	case FP_StandingLifting:
 		return true;
 	default:
 		return false;

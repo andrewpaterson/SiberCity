@@ -43,7 +43,7 @@ struct SPeopleSheet
 };
 
 
-struct SPersonPicture
+struct SPosePicture
 {
 	SPeopleSheet*	psSheet;
 	int32			iBuild;
@@ -57,7 +57,7 @@ struct SPersonPicture
 struct SPeopleJob
 {
 	CPeoplePaint*					pcPaint;
-	CArrayTemplate<SPersonPicture>*	pasPictures;
+	CArrayTemplate<SPosePicture>*	pasPictures;
 	size							uiFirst;
 	size							uiEvery;
 };
@@ -76,9 +76,26 @@ const SArmFrames	gasArmFrames[] =
 	{"CrouchForward", AP_Forward, 1, 24, 0, 2},
 	{"CrouchReaching", AP_Reaching, 1, 24, 0, 2},
 	{"Lying", AP_Down, 1, LYING_LEAN, 1, 3},
+	{"TypingRight", AP_TypingRight, 1, 0, 0, 0},
+	{"TypingLeft", AP_TypingLeft, 1, 0, 0, 0},
+	{"Holding", AP_Holding, 1, 0, 0, 0},
+	{"Offering", AP_Offering, 1, 0, 0, 0},
+	{"PanLow", AP_PanLow, 1, 0, 0, 0},
+	{"PanHigh", AP_PanHigh, 1, 0, 0, 0},
+	{"HammerHigh", AP_HammerHigh, 1, 0, 0, 0},
+	{"HammerHalf", AP_HammerHalf, 1, 0, 0, 0},
+	{"HammerLow", AP_HammerLow, 1, 0, 0, 0},
+	{"Pulling", AP_Pulling, 1, 0, 0, 0},
+	{"WritingIn", AP_WritingIn, 1, 0, 0, 0},
+	{"WritingOut", AP_WritingOut, 1, 0, 0, 0},
+	{"WipingIn", AP_WipingIn, 1, 0, 0, 0},
+	{"WipingOut", AP_WipingOut, 1, 0, 0, 0},
+	{"Lifting", AP_Lifting, 1, 0, 0, 0},
+	{"Tending", AP_Tending, 1, 40, 0, 2},
+	{"TendingOut", AP_TendingOut, 1, 40, 0, 2},
 };
 const int32			giArmFrames = sizeof(gasArmFrames) / sizeof(SArmFrames);
-const SSlotReach	gasSlotReaches[WS_Max] = {{24, 30, 30, 14}, {22, 36, 28, 8}, {26, 26, 28, 16}, {26, 26, 26, 20}, {12, 14, 12, 14}};
+const SSlotReach	gasSlotReaches[WS_Max] = {{24, 30, 30, 14}, {22, 36, 28, 8}, {26, 29, 28, 16}, {26, 26, 26, 20}, {12, 14, 12, 14}};
 
 
 const SPosePair	gasPosePairs[FP_Max] =
@@ -106,6 +123,23 @@ const SPosePair	gasPosePairs[FP_Max] =
 	{"SittingReaching", LP_Sitting, "Reaching"},
 	{"CrouchingForward", LP_Crouching, "CrouchForward"},
 	{"CrouchingReaching", LP_Crouching, "CrouchReaching"},
+	{"SittingTypingRight", LP_Sitting, "TypingRight"},
+	{"SittingTypingLeft", LP_Sitting, "TypingLeft"},
+	{"StandingHolding", LP_Standing, "Holding"},
+	{"StandingOffering", LP_Standing, "Offering"},
+	{"StandingPanLow", LP_Standing, "PanLow"},
+	{"StandingPanHigh", LP_Standing, "PanHigh"},
+	{"StandingHammerHigh", LP_Standing, "HammerHigh"},
+	{"StandingHammerHalf", LP_Standing, "HammerHalf"},
+	{"StandingHammerLow", LP_Standing, "HammerLow"},
+	{"StandingPulling", LP_Standing, "Pulling"},
+	{"StandingWritingIn", LP_Standing, "WritingIn"},
+	{"StandingWritingOut", LP_Standing, "WritingOut"},
+	{"StandingWipingIn", LP_Standing, "WipingIn"},
+	{"StandingWipingOut", LP_Standing, "WipingOut"},
+	{"StandingLifting", LP_Standing, "Lifting"},
+	{"BendingTending", LP_Bending, "Tending"},
+	{"BendingTendingOut", LP_Bending, "TendingOut"},
 	{"Lying", LP_Lying, "Lying"},
 };
 
@@ -199,7 +233,7 @@ int32 NumSlotFrames(EWardrobeSlot eSlot)
 // Everything's from its own joint, so the arms are on hips at 0, 0, 0.
 //
 //////////////////////////////////////////////////////////////////////////
-static void Pose(SWearer* psWearer, SFigureLegs* psLegs, SFigureArms* psArms, SPersonPicture* psPicture)
+static void Pose(SWearer* psWearer, SFigureLegs* psLegs, SFigureArms* psArms, SPosePicture* psPicture)
 {
 	const SArmFrames*	psRow;
 	SPersonFrame		sFrame;
@@ -247,7 +281,7 @@ static SPaint GetSetColour(uint8 uiTag, float64 fShade)
 // Both halves of it on its sheet.
 //
 //////////////////////////////////////////////////////////////////////////
-static void PutOnSheet(SPersonPicture* psPicture, CFigurePicture* pcPicture)
+static void PutOnSheet(SPosePicture* psPicture, CFigurePicture* pcPicture)
 {
 	const SSlotReach*	psReach;
 	SPeopleSheet*		psSheet;
@@ -285,7 +319,7 @@ static void PutOnSheet(SPersonPicture* psPicture, CFigurePicture* pcPicture)
 static void RunPeopleJob(void* pvJob)
 {
 	SPeopleJob*			psJob;
-	SPersonPicture*		psPicture;
+	SPosePicture*		psPicture;
 	SPeopleSheet*		psSheet;
 	const SSlotReach*	psReach;
 	CFigurePicture		cPicture;
@@ -367,9 +401,9 @@ static void StartSheets(CArrayTemplate<SPeopleSheet*>* papsSheets, int iArgument
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void ListPictures(CArrayTemplate<SPersonPicture>* pasDest, CArrayTemplate<SPeopleSheet*>* papsSheets)
+static void ListPictures(CArrayTemplate<SPosePicture>* pasDest, CArrayTemplate<SPeopleSheet*>* papsSheets)
 {
-	SPersonPicture	sPicture;
+	SPosePicture	sPicture;
 	int32			iFrames;
 	int32			i;
 	size			ui;
@@ -394,7 +428,7 @@ static void ListPictures(CArrayTemplate<SPersonPicture>* pasDest, CArrayTemplate
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawPictures(CArrayTemplate<SPersonPicture>* pasPictures, CPeoplePaint* pcPaint)
+static void DrawPictures(CArrayTemplate<SPosePicture>* pasPictures, CPeoplePaint* pcPaint)
 {
 	CWorkerThreadJobs	cJobs;
 	SPeopleJob			asJobs[PEOPLE_THREADS];
@@ -416,9 +450,9 @@ static void DrawPictures(CArrayTemplate<SPersonPicture>* pasPictures, CPeoplePai
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void WarnOfEdges(CArrayTemplate<SPersonPicture>* pasPictures)
+static void WarnOfEdges(CArrayTemplate<SPosePicture>* pasPictures)
 {
-	SPersonPicture*		psPicture;
+	SPosePicture*		psPicture;
 	const SWardrobe*	psWardrobe;
 	size				ui;
 
@@ -475,7 +509,7 @@ bool MakePeopleSheets(int iArguments, char** aszArguments)
 {
 	CPeoplePaint*					pcPaint;
 	CArrayTemplate<SPeopleSheet*>	apsSheets;
-	CArrayTemplate<SPersonPicture>	asPictures;
+	CArrayTemplate<SPosePicture>	asPictures;
 	bool							bResult;
 
 	pcPaint = new CPeoplePaint;
