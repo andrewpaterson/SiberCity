@@ -49,6 +49,7 @@ void CPeopleShown::Init(void)
 	mpcPeople = NULL;
 	mpcWalkers = NULL;
 	mcSeatSteps.Init();
+	mcCarried.Init();
 	masLying.Init();
 }
 
@@ -60,6 +61,7 @@ void CPeopleShown::Init(void)
 void CPeopleShown::Kill(void)
 {
 	masLying.Kill();
+	mcCarried.Kill();
 	mcSeatSteps.Kill();
 }
 
@@ -73,6 +75,7 @@ void CPeopleShown::Make(CCityBehaviour* pcPeople)
 	mpcPeople = pcPeople;
 	mpcWalkers = pcPeople->GetWalkers();
 	mcSeatSteps.Make(pcPeople->NumWhos());
+	mcCarried.Make(pcPeople->NumWhos());
 	masLying.ReInit();
 }
 
@@ -191,6 +194,15 @@ void CPeopleShown::FindLying(void)
 //////////////////////////////////////////////////////////////////////////
 size CPeopleShown::NumLying(void) { return masLying.NumElements(); }
 SItemShown* CPeopleShown::GetLying(size ui) { return masLying.Get(ui); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who has which place in what they're riding in, as it is now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeopleShown::FindCarried(void) { mcCarried.Find(mpcPeople); }
+CCarried* CPeopleShown::GetCarried(void) { return &mcCarried; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -677,6 +689,7 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	psDest->bRaised = false;
 	psDest->bInside = false;
 	psDest->bOn = false;
+	psDest->uiAboard = CITY_NONE;
 	psDest->uiSmoke = SK_None;
 	psDest->bHeld = false;
 	psDest->sHeldFrom.Init(0, 0, 0);
@@ -740,6 +753,35 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// In the place they had when FindCarried last looked, wherever what they ride in is now.  False if they've got out since.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::ShowAboard(uint16 uiWho, SPersonShown* psDest)
+{
+	const SCarrierPlace*	psPlace;
+	SCityVehicle*			psVehicle;
+	SCarried*				psCarried;
+
+	psCarried = mcCarried.Get(uiWho);
+	if ((psCarried->uiVehicle == CITY_NONE) || (GetVehicleOf(mpcPeople, uiWho) != psCarried->uiVehicle))
+	{
+		return false;
+	}
+	psVehicle = mpcPeople->GetParts()->pcTraffic->GetVehicle(psCarried->uiVehicle);
+	psPlace = &GetCarrier(psVehicle->uiKind)->asPlaces[psCarried->uiPlace];
+	psDest->sPlace = GetCarrierPlace(psPlace, psVehicle->sPlace, psVehicle->uiHeading);
+	psDest->uiFacing = GetCarrierFacing(psPlace, psVehicle->uiHeading);
+	psDest->ePose = ((psDest->eCarried != TH_None) && (psPlace->uiPose == PO_Sitting)) ? PO_SittingForward : (EPersonPose)psPlace->uiPose;
+	psDest->iStorey = 0;
+	psDest->bRaised = true;
+	psDest->bOn = true;
+	psDest->uiAboard = psCarried->uiVehicle;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Into a lift or out of it.  That's only how they're drawn: nobody's in their way there and they're in nobody's.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -774,7 +816,7 @@ bool CPeopleShown::GetShown(uint16 uiWho, SPersonShown* psDest)
 {
 	if (!FindShown(uiWho, psDest))
 	{
-		return ShowInLift(uiWho, psDest);
+		return ShowAboard(uiWho, psDest) || ShowInLift(uiWho, psDest);
 	}
 	if (!psDest->bBaby && !psDest->bRaised && mcSeatSteps.Move(uiWho, (int32)mpcPeople->GetTicks(), psDest->iStorey, psDest->bOn, mpcWalkers->IsSeen(uiWho) || (mpcPeople->GetFightsSeen()->FindOf(uiWho) != NULL), &psDest->sPlace, &psDest->uiFacing, &psDest->uiWalked))
 	{

@@ -89,6 +89,7 @@ public:
 	void				ShowPicture(CAreaMovers* pcMovers, CCityBehaviour* pcPeople, uint16 uiWho);
 	void				ShowPerson(CPersonCard* pcCard, CCityBehaviour* pcPeople, bool bFollowed, bool bBelongings);
 	void				ShowVehicle(CVehicleCard* pcCard);
+	void				ShowOutsider(COutsiderCard* pcCard);
 	void				ShowThing(CThingCard* pcCard);
 
 	CReportLinkEvent*		GetGoToEvent(void);

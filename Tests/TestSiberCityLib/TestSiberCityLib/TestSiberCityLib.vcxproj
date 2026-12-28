@@ -71,6 +71,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="TestBuildingBuilder.cpp" />
+    <ClCompile Include="TestCarriers.cpp" />
     <ClCompile Include="TestCityArea.cpp" />
     <ClCompile Include="TestAreaChanges.cpp" />
     <ClCompile Include="TestCityCards.cpp" />

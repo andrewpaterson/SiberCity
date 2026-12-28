@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PEOPLE_SHOWN_H__
 #define __PEOPLE_SHOWN_H__
+#include "Carriers.h"
 #include "CityWalkers.h"
 #include "PersonThings.h"
 #include "PersonWear.h"
@@ -43,6 +44,7 @@ struct SPersonShown
 	bool			bBaby;
 	bool			bInside;	//In a sleeping pod, where nobody outside it sees them.
 	bool			bOn;		//On a seat or a bed, or in what they use, and not on the floor.
+	uint16			uiAboard;	//Which of the traffic's vehicles they're seen riding in, or CITY_NONE.
 	uint8			uiSmoke;	//EPersonSmoke.
 	bool			bHeld;		//A young child whose hand is held,
 	SInt32Vec3		sHeldFrom;	//and where whoever holds it is from them.
@@ -66,6 +68,7 @@ protected:
 	CCityBehaviour*				mpcPeople;
 	CCityWalkers*				mpcWalkers;
 	CSeatSteps					mcSeatSteps;
+	CCarried					mcCarried;
 	CArrayTemplate<SItemShown>	masLying;
 
 public:
@@ -81,6 +84,9 @@ public:
 	size		NumLying(void);
 	SItemShown*	GetLying(size ui);
 
+	void		FindCarried(void);
+	CCarried*	GetCarried(void);
+
 	bool		IsLeaner(uint16 uiWho);
 	bool		IsSmokingNow(uint16 uiWho, uint32 uiStood);
 
@@ -90,6 +96,7 @@ protected:
 	uint8		GetArguingPose(uint16 uiWho);
 	void		FindTroubleSide(uint16 uiWho, uint8* puiFacing);
 	void		FaceThem(uint16 uiWho, uint8* puiFacing);
+	bool		ShowAboard(uint16 uiWho, SPersonShown* psDest);
 	bool		ShowInLift(uint16 uiWho, SPersonShown* psDest);
 	bool		ShowTalk(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);
 	void		ShowSmoke(uint16 uiWho, uint8* puiPose, SPersonShown* psDest);

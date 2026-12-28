@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "Carriers.h"
 #include "CityRooms.h"
 #include "VehicleCard.h"
 
@@ -120,4 +121,47 @@ void AppendVehicleName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiVehic
 	pcPeople->GetVehicles()->Describe(&szKind, pcPeople->GetVehicles()->Get(uiVehicle));
 	AppendWithoutArticle(pszDest, szKind.Text());
 	szKind.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void COutsiderCard::Init(void)
+{
+	szName.Init();
+	cDoing.Init();
+	cHome.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void COutsiderCard::Kill(void)
+{
+	cHome.Kill();
+	cDoing.Kill();
+	szName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The card's of them from now on, whomever it was of.
+//
+//////////////////////////////////////////////////////////////////////////
+void COutsiderCard::Make(CCityBehaviour* pcPeople, uint16 uiVehicle)
+{
+	CCityTraffic*	pcTraffic;
+
+	Kill();
+	Init();
+	pcTraffic = pcPeople->GetParts()->pcTraffic;
+	AppendOutsiderName(&szName, pcPeople->GetSeed(), uiVehicle);
+	cDoing.Add("Drives this ");
+	cDoing.Add((uiVehicle < pcTraffic->NumVehicles()) ? gasVehicleKinds[pcTraffic->GetVehicle(uiVehicle)->uiKind].szName : "train");
+	cHome.Add("Lives outside the city");
 }

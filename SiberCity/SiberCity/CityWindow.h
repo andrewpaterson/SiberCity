@@ -156,7 +156,8 @@ protected:
 	bool						mbStopped;		//The city's time is.
 	bool						mbDragging;		//The map or the levels.
 	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE,
-	uint16						muiVehicle;		//or which vehicle, or BEHAVIOUR_NONE.
+	uint16						muiVehicle;		//or which vehicle, or BEHAVIOUR_NONE,
+	uint16						muiDriver;		//or the outsider who drives which, or BEHAVIOUR_NONE.
 	SChosenThing				msThing;		//Or what else.
 	bool						mbBelongings;	//What whoever's chosen knows and owns is shown too.
 	uint16						muiFollowed;	//Whoever the area stays with, or BEHAVIOUR_NONE.
@@ -233,6 +234,7 @@ protected:
 	void	ShowChanged(void);
 	void	Choose(uint16 uiWho);
 	void	ChooseVehicle(SInt32Vec2 sPoint);
+	void	ChooseDriver(uint16 uiVehicle);
 	bool	IsAnyChosen(void);
 	void	SetFollowed(uint16 uiWho);
 	void	Follow(void);

@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
+#include "Carriers.h"
 #include "CityLayout.h"
 #include "Facades.h"
 #include "VehiclePictures.h"
@@ -92,6 +93,17 @@ void CVehiclePictures::Init(CPropTable* pcProps, CPropPictures* pcPictures, cons
 		{
 			DrawBoxes((uint8)iKind);
 		}
+		for (i = 0; i < VEHICLE_HEADINGS; i++)
+		{
+			psPicture = &maasInsides[iKind][i];
+			psPicture->cColours.Init();
+			psPicture->cDepths.Init();
+			psPicture->sCorner.Init(0, 0);
+		}
+		if ((szDirectory != NULL) && (GetCarrier((uint8)iKind) != NULL))
+		{
+			LoadInside(szDirectory, (uint8)iKind);
+		}
 		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
 		{
 			for (i = 0; i < VEHICLE_HEADINGS; i++)
@@ -134,6 +146,11 @@ void CVehiclePictures::Kill(void)
 	}
 	for (iKind = 0; iKind < VK_Max; iKind++)
 	{
+		for (i = 0; i < VEHICLE_HEADINGS; i++)
+		{
+			maasInsides[iKind][i].cDepths.Kill();
+			maasInsides[iKind][i].cColours.Kill();
+		}
 		for (iColour = 0; iColour < VEHICLE_COLOURS; iColour++)
 		{
 			for (i = 0; i < VEHICLE_HEADINGS; i++)
@@ -158,6 +175,17 @@ SVehiclePicture* CVehiclePictures::Get(uint8 uiKind, uint8 uiColour, uint8 uiHea
 		uiHeading = (uint8)((uiHeading + VEHICLE_HEADINGS_A_SIDE / 2) / VEHICLE_HEADINGS_A_SIDE * VEHICLE_HEADINGS_A_SIDE % VEHICLE_HEADINGS);
 	}
 	return &maaasPictures[uiKind][uiColour][uiHeading];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's behind the holes in its own picture.  NULL if it has none and isn't seen into.
+//
+//////////////////////////////////////////////////////////////////////////
+SVehiclePicture* CVehiclePictures::GetInside(uint8 uiKind, uint8 uiHeading)
+{
+	return (maasInsides[uiKind][uiHeading].cColours.GetWidth() != 0) ? &maasInsides[uiKind][uiHeading] : NULL;
 }
 
 
@@ -268,6 +296,58 @@ void CVehiclePictures::LoadSheet(const char* szDirectory, uint8 uiKind, const SV
 	}
 	cSheet.Kill();
 	szFileName.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same in all of the kind's colours, and as near as the outside is, so that whatever hides that hides it too.  Only what's behind a
+// hole is kept, as the outside is drawn over the rest.
+//
+//////////////////////////////////////////////////////////////////////////
+void CVehiclePictures::LoadInside(const char* szDirectory, uint8 uiKind)
+{
+	CColourPicture		cSheet;
+	CChars				szName;
+	CChars				szFileName;
+	CInt32Rect			cBox;
+	SVehiclePicture*	psInside;
+	SVehiclePicture*	psOutside;
+	uint8				uiHeading;
+	int32				x;
+	int32				y;
+
+	szName.Init(gasVehicleKinds[uiKind].szName);
+	szName.Append(" inside");
+	GetPaintedFileName(&szFileName, szDirectory, "Vehicles", szName.Text());
+	cSheet.Init();
+	if (cSheet.LoadSized(szFileName.Text(), VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_DOWN * VEHICLE_WHOLE_BOX))
+	{
+		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+		{
+			GetSheetBox(&cBox, uiHeading, VEHICLE_SHEET_ACROSS, VEHICLE_WHOLE_BOX, VEHICLE_WHOLE_BOX);
+			psInside = &maasInsides[uiKind][uiHeading];
+			psOutside = &maaasPictures[uiKind][0][uiHeading];
+			CutTurn(&cSheet, psInside, &cBox, VEHICLE_WHOLE_BOX_X, VEHICLE_WHOLE_BOX_Y);
+			for (y = 0; y < psInside->cColours.GetHeight(); y++)
+			{
+				for (x = 0; x < psInside->cColours.GetWidth(); x++)
+				{
+					if (psOutside->cColours.Get(x + psInside->sCorner.x - psOutside->sCorner.x, y + psInside->sCorner.y - psOutside->sCorner.y) != COLOUR_CLEAR)
+					{
+						psInside->cColours.Set(x, y, COLOUR_CLEAR);
+					}
+				}
+			}
+			if (psInside->cColours.GetWidth() != 0)
+			{
+				DrawDepths(psInside, uiKind, uiHeading);
+			}
+		}
+	}
+	cSheet.Kill();
+	szFileName.Kill();
+	szName.Kill();
 }
 
 

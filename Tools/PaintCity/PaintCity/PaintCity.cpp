@@ -49,7 +49,7 @@ static const SCommand	gasCommands[] =
 	{"people",	0,	RunPeopleCommand,	"<command>",	"what people are put together from, Pictures/People"},
 	{"ramps",	0,	RunRampCommand,		"<command>",	"the ends of the motorway's slip roads, in Pictures/Finished"},
 	{"train",	0,	DrawTrain,			"[folder]",		"the railway's train, Pictures/Vehicles"},
-	{"vehicles",	0,	RunVehicleCommand,	"<command>",	"vehicles' doors as they open, Pictures/Vehicles"},
+	{"vehicles",	0,	RunVehicleCommand,	"<command>",	"vehicles' doors as they open and what's seen in them, Pictures/Vehicles"},
 	{"zoom",	3,	ZoomPictures,		"<to> <scale> <file[,x,y,wide,high]...>",	"any pictures, or pieces of them, side by side and enlarged"},
 };
 

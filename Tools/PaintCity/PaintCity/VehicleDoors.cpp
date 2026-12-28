@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/TableRows.h"
 #include "SiberCityLib/VehicleColours.h"
 #include "SiberCityLib/VehiclePictures.h"
+#include "CarrierSheets.h"
 #include "Commands.h"
 #include "Sheet.h"
 #include "VehicleDoors.h"
@@ -930,6 +931,7 @@ static bool DrawDoorSheets(int iArguments, char** aszArguments)
 static const SCommand	gasVehicleCommands[] =
 {
 	{"doors",	0,	DrawDoorSheets,	"",						"the sheets of their doors, half open and open, that are drawn over them"},
+	{"carriers",	0,	DrawCarrierSheets,	"",					"the insides of what people ride in, and its outsides with the windows cut out of what's painted"},
 	{"look",	1,	LookAtDoors,	"<out.png> [colour]",	"each door shut, half open and open"},
 	{"headings",	1,	LookAtHeadings,	"<out.png> [colour]",	"each vehicle pointing every way it can"},
 };

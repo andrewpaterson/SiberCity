@@ -58,6 +58,11 @@ ways are on their sheets, 30 degrees apart from north: 704 by 528, 4 boxes by 3 
 vehicle at (88, 112) of each. The two lamps on a roof are exactly (224, 74, 60) and (90, 176, 232), which are the only
 pixels that flash.
 
+People are seen riding in the bus. `bus inside.png`, laid out as `bus.png` is, is its floor, seats and far walls, and `bus.png`
+is its outside with holes for windows, drawn over whoever's in it. PaintCity's `vehicles carriers` makes both: the inside from
+a model with a seat for each place in `Carriers.cpp`, and the outside out of the painted bus,
+`scripts/propmodels/painted/bus.png`. So paint that one again, not these, and then run it.
+
 A train is five more such sheets, each a length of a car: its front, its middle, a car's end and the next one's start,
 and its back. `PaintCity train` makes them from a model.
 

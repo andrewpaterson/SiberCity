@@ -41,7 +41,8 @@ struct SMoverBox
 };
 
 
-int32	CompareMoverBoxes(const SMoverBox* psBox, const SMoverBox* psOther);
+SInt32Vec2	GetMoverForward(uint8 uiHeading);		//MOVER_FORWARD_ONE long.
+int32		CompareMoverBoxes(const SMoverBox* psBox, const SMoverBox* psOther);
 
 
 #endif // __MOVER_ORDER_H__

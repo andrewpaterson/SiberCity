@@ -39,6 +39,7 @@
     <ClCompile Include="BuildingPlanner.cpp" />
     <ClCompile Include="BusLines.cpp" />
     <ClCompile Include="BusRounds.cpp" />
+    <ClCompile Include="Carriers.cpp" />
     <ClCompile Include="CardText.cpp" />
     <ClCompile Include="ChangingPictures.cpp" />
     <ClCompile Include="CityArea.cpp" />
@@ -218,6 +219,7 @@
     <ClInclude Include="BuildingPlanner.h" />
     <ClInclude Include="BusLines.h" />
     <ClInclude Include="BusRounds.h" />
+    <ClInclude Include="Carriers.h" />
     <ClInclude Include="CardText.h" />
     <ClInclude Include="ChangingPictures.h" />
     <ClInclude Include="CityArea.h" />

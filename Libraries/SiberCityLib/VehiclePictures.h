@@ -36,7 +36,6 @@ struct SVehiclePicture
 };
 
 
-
 //A sheet of the ways between the roads': 1, 2, 4 and 5, and under them 7, 8, 10 and 11.
 #define VEHICLE_BOX_WIDTH		136
 #define VEHICLE_BOX_HEIGHT		136
@@ -75,11 +74,14 @@ struct SVehicleSheet
 //are on a sheet of its own, <vehicle>.png in the folder Vehicles.  Without the sheet it's shown the nearest of the four.
 //A kind that never parks isn't a prop, so all of its ways are on its sheet, and without one it's a plain box.
 //
+//What people are seen riding in (SCarrier) has its inside on another sheet, <vehicle> inside.png, and holes in its own for windows.
+//
 //What a door that's open changes is on another sheet, <vehicle> doors.png, and is drawn over a vehicle that's parked.
 class CVehiclePictures
 {
 protected:
 	SVehiclePicture		maaasPictures[VK_Max][VEHICLE_COLOURS][VEHICLE_HEADINGS];
+	SVehiclePicture		maasInsides[VK_Max][VEHICLE_HEADINGS];
 	SVehiclePicture		maaaasDoors[VEHICLE_DOOR_KINDS][VEHICLE_COLOURS][VD_Max * VEHICLE_DOOR_STAGES][CS_Max];
 
 public:
@@ -87,11 +89,13 @@ public:
 	void				Kill(void);
 
 	SVehiclePicture*	Get(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
+	SVehiclePicture*	GetInside(uint8 uiKind, uint8 uiHeading);
 	SVehiclePicture*	GetDoor(uint8 uiKind, uint8 uiColour, const SVehicleDoor* psDoor, uint8 uiSide);
 
 protected:
 	void				JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, uint8 uiColour, ECitySide eSide);
 	void				LoadSheet(const char* szDirectory, uint8 uiKind, const SVehicleSheet* psSheet);
+	void				LoadInside(const char* szDirectory, uint8 uiKind);
 	void				LoadDoors(const char* szDirectory, uint8 uiKind);
 	void				DrawBoxes(uint8 uiKind);
 	void				AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading);

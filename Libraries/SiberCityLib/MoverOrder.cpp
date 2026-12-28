@@ -34,6 +34,14 @@ static const SInt32Vec2	gasForward[VEHICLE_HEADINGS] =
 };
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// The way that a vehicle of a heading goes.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 GetMoverForward(uint8 uiHeading) { return gasForward[uiHeading]; }
+
+
 //The most there is between two boxes on the ways that one of them is the nearer by, and on those that it's the farther by.
 struct SBoxGaps
 {
@@ -50,7 +58,7 @@ struct SBoxGaps
 void SMoverBox::Init(SInt32Vec3 sPlace, int32 iHalf, int32 iHigh)
 {
 	this->sPlace = sPlace;
-	sForward = gasForward[0];
+	sForward = GetMoverForward(0);
 	iHalfLong = iHalf;
 	iHalfWide = iHalf;
 	this->iHigh = iHigh;
@@ -65,7 +73,7 @@ void SMoverBox::Init(SInt32Vec3 sPlace, int32 iHalf, int32 iHigh)
 void SMoverBox::Init(SInt32Vec3 sPlace, uint8 uiHeading, int32 iLong, int32 iWide, int32 iHigh)
 {
 	this->sPlace = sPlace;
-	sForward = gasForward[uiHeading];
+	sForward = GetMoverForward(uiHeading);
 	iHalfLong = iLong * WALK_UNITS / 2;
 	iHalfWide = iWide * WALK_UNITS / 2;
 	this->iHigh = iHigh * WALK_UNITS;

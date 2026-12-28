@@ -107,6 +107,7 @@ void CCityWindow::Init(void)
 	mbDragging = false;
 	muiChosen = BEHAVIOUR_NONE;
 	muiVehicle = BEHAVIOUR_NONE;
+	muiDriver = BEHAVIOUR_NONE;
 	msThing.Init();
 	mbBelongings = false;
 	muiFollowed = BEHAVIOUR_NONE;
@@ -433,6 +434,7 @@ void CCityWindow::Class(void)
 	U_Bool(mbDragging);
 	U_UInt16(muiChosen);
 	U_UInt16(muiVehicle);
+	U_UInt16(muiDriver);
 	U_Data(SChosenThing, msThing);
 	U_Bool(mbBelongings);
 	U_UInt16(muiFollowed);
@@ -912,11 +914,15 @@ void CCityWindow::AreaPressed(int x, int y)
 	if (mpAreaDraw->GetAreaPoint(mpAreaCanvas, x, y, &sPoint))
 	{
 		Choose(mcMovers.FindWhoAt(mpArea, sPoint));
-		if (muiChosen == BEHAVIOUR_NONE)
+		if (!IsAnyChosen())
+		{
+			ChooseDriver(mcMovers.FindDriverAt(mpArea, sPoint));
+		}
+		if (!IsAnyChosen())
 		{
 			ChooseVehicle(sPoint);
 		}
-		if ((muiChosen == BEHAVIOUR_NONE) && (muiVehicle == BEHAVIOUR_NONE))
+		if (!IsAnyChosen())
 		{
 			FindThingAt(&mpArea, mpSimulation->GetBehaviour(), sPoint, &msThing);
 		}
@@ -1102,8 +1108,21 @@ void CCityWindow::Choose(uint16 uiWho)
 {
 	muiChosen = uiWho;
 	muiVehicle = BEHAVIOUR_NONE;
+	ChooseDriver(BEHAVIOUR_NONE);
 	msThing.Init();
 	mcMovers.SetMarked(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The outsider who drives a vehicle that nobody in the city does.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ChooseDriver(uint16 uiVehicle)
+{
+	muiDriver = uiVehicle;
+	mcMovers.SetMarkedDriver(uiVehicle);
 }
 
 
@@ -1113,7 +1132,7 @@ void CCityWindow::Choose(uint16 uiWho)
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ChooseVehicle(SInt32Vec2 sPoint) { muiVehicle = mcMovers.FindVehicleAt(mpArea, sPoint); }
-bool CCityWindow::IsAnyChosen(void) { return (muiChosen != BEHAVIOUR_NONE) || (muiVehicle != BEHAVIOUR_NONE) || msThing.bAny; }
+bool CCityWindow::IsAnyChosen(void) { return (muiChosen != BEHAVIOUR_NONE) || (muiVehicle != BEHAVIOUR_NONE) || (muiDriver != BEHAVIOUR_NONE) || msThing.bAny; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1257,6 +1276,7 @@ void CCityWindow::ShowPerson(void)
 	CCityBehaviour*	pcPeople;
 	CPersonCard		cPerson;
 	CVehicleCard	cVehicle;
+	COutsiderCard	cOutsider;
 	CThingCard		cThing;
 	CChars			szName;
 
@@ -1280,6 +1300,14 @@ void CCityWindow::ShowPerson(void)
 		mpPersonPane->SetTitle(cVehicle.szName.Text());
 		mpPerson->ShowVehicle(&cVehicle);
 		cVehicle.Kill();
+	}
+	else if (muiDriver != BEHAVIOUR_NONE)
+	{
+		cOutsider.Init();
+		cOutsider.Make(pcPeople, muiDriver);
+		mpPersonPane->SetTitle(cOutsider.szName.Text());
+		mpPerson->ShowOutsider(&cOutsider);
+		cOutsider.Kill();
 	}
 	else if (msThing.bAny)
 	{

@@ -1,6 +1,6 @@
-Status: not started 2026-12-28 - planned with the user that day
-Next: step 1, the platform and one bus
-Waiting on the user: their word to start step 1
+Status: step 1 of the platform built 2026-12-28 - people are seen riding in buses
+Next: step 2, every bus
+Waiting on the user: a look at a turning bus, and their word to start step 2
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -42,7 +42,13 @@ row, not new drawing code.
      The user looks at a turning bus before the next step.
    - Trains and through traffic get an outsider at the wheel: a made-up person who doesn't live in the city, always
      the same one for that vehicle. Pressing them says so. Buses have one too, until step 3.
-2. Every bus. All twelve ways, doors open at stops, and people standing in the aisle. A bus holds 40 now, and the limit
+   - Built 2026-12-28. The kinds and their places are the table in Carriers.cpp, and PaintCity's "vehicles carriers"
+     makes the pictures. Every bus has the one picture, so all of them, and all twelve ways, are done already.
+   - A bus shows 12 passengers sitting. Any more ride unseen until step 2.
+   - Only buses can be seen into. A train or through traffic is pressed anywhere for its driver.
+   - Nobody's found by pressing a vehicle that's drawn over them any more.
+   - The busiest street takes 2.8 ms to draw, about 3% more than before.
+2. Every bus. Doors open at stops, and people standing in the aisle. A bus holds 40 now, and the limit
    becomes what really fits.
 3. Bus drivers. Real people from the city, with posts at the depots. They change over at a stop near theirs, and a bus
    without one doesn't run. A guess is up to 30 buses in a big city, so some 60 drivers. The buses are counted before

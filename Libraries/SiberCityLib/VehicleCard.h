@@ -40,6 +40,22 @@ public:
 };
 
 
+//The same for the outsider at the wheel of a bus, a train or what only passes through, that nobody in the city drives.  Which is as the
+//CCityRides number them: a train comes after all of the traffic's.
+class COutsiderCard
+{
+public:
+	CChars		szName;		//Theirs.
+	CCardText	cDoing;
+	CCardText	cHome;
+
+	void	Init(void);
+	void	Kill(void);
+
+	void	Make(CCityBehaviour* pcPeople, uint16 uiVehicle);
+};
+
+
 void	AppendVehicleName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiVehicle);
 
 

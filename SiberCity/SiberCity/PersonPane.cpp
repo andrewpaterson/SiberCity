@@ -380,6 +380,23 @@ void CPersonPane::ShowVehicle(CVehicleCard* pcCard)
 // In the vehicle's part, as there's as much to say.
 //
 //////////////////////////////////////////////////////////////////////////
+void CPersonPane::ShowOutsider(COutsiderCard* pcCard)
+{
+	if (IsPressed())
+	{
+		return;
+	}
+	ShowPart(mpVehiclePart);
+	mpVehicleDoing->Show(&pcCard->cDoing);
+	mpVehicleOwner->Show(&pcCard->cHome);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the vehicle's part too.
+//
+//////////////////////////////////////////////////////////////////////////
 void CPersonPane::ShowThing(CThingCard* pcCard)
 {
 	if (IsPressed())
