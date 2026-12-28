@@ -278,10 +278,11 @@ void CAreaMovers::AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SIn
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A picture of a vehicle, or of some of a train, whose middle on the road is at a place.
+// A picture of a vehicle, or of some of a train, whose middle on the road is at a place.  One that's over another at the same place is
+// that much higher.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading, uint16 uiVehicle)
+void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading, uint16 uiVehicle, int32 iOver)
 {
 	const SVehicleKind*	psKind;
 	SAreaMover			sMover;
@@ -294,6 +295,7 @@ void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, S
 	sMover.sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);
 	sMover.iDepth = sPlace.x + sPlace.y;
 	sMover.sBox.Init(sPlace, uiHeading, psKind->iLong, psKind->iWide, psKind->iHigh);
+	sMover.sBox.sPlace.z += iOver;
 	sMover.bLong = true;
 	sMover.uiVehicle = uiVehicle;
 	AddMover(pArea, &sMover);
@@ -392,7 +394,7 @@ void CAreaMovers::FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Over those that stand in their places: what's as near as another is drawn after it if it's added after it.
+// Over those that stand in their places.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::FindOpenDoors(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles, CVehicleDoors* pcDoors)
@@ -409,7 +411,7 @@ void CAreaMovers::FindOpenDoors(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles
 		psPicture = mcVehicles.GetDoor(psVehicle->uiKind, psVehicle->uiColour, pcDoors->GetOpen(ui), pcVehicles->GetFacing(psVehicle));
 		if ((psPicture != NULL) && !pcVehicles->IsDriven(pcDoors->GetOpen(ui)->uiVehicle) && IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle))
 		{
-			AddVehicle(pArea, psPicture, sMiddle, pcDoors->GetOpen(ui)->uiVehicle);
+			AddVehicle(pArea, psPicture, sMiddle, psVehicle->uiKind, (uint8)(pcVehicles->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE), pcDoors->GetOpen(ui)->uiVehicle, 1);
 		}
 	}
 }

@@ -139,6 +139,13 @@ static void TestBesideEachOther(void)
 	sBox = MakeVehicleBox(60, -30, 3, VK_Car);
 	AssertInt(0, CompareMoverBoxes(&sBus, &sBox));
 	AssertInt(0, CompareMoverBoxes(&sBox, &sBus));
+
+	//An open door's box is its vehicle's, a unit higher, so it's drawn after it whichever was found first.
+	sBox = sBus;
+	AssertInt(0, CompareMoverBoxes(&sBox, &sBus));
+	sBox.sPlace.z++;
+	AssertInt(1, CompareMoverBoxes(&sBox, &sBus));
+	AssertInt(-1, CompareMoverBoxes(&sBus, &sBox));
 }
 
 
