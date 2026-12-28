@@ -55,6 +55,9 @@ void TestCityAreaDrawn(void)
 	cMaker.Init();
 	cMaker.Make(4, 128, 96, 40);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
+	//checked once at the end.
+	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
 	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
 	{
@@ -68,6 +71,8 @@ void TestCityAreaDrawn(void)
 		AssertInt(0, CountDifferentPixels(pArea->GetImage(), &cExpected));
 		cExpected.Kill();
 	}
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
 	cMaker.Kill();
@@ -99,6 +104,7 @@ void TestCityAreaMoved(void)
 	cMaker.Init();
 	cMaker.Make(6, 128, 96, 60);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 320, 240);
 	sMiddle.Init(64, 48);
 	sOffset.Init(0, 0);
@@ -129,6 +135,8 @@ void TestCityAreaMoved(void)
 		AssertInt(((i == 1) || (i == 2)) ? 0 : 95, sMiddle.y);
 		AssertTrue((abs(sOffset.x) <= CELL_HALF_WIDTH) && (abs(sOffset.y) <= LEVEL_HEIGHT));
 	}
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
 	cMaker.Kill();
@@ -231,6 +239,7 @@ void TestTallProps(void)
 	cMaker.Init();
 	cMaker.Make(4, 128, 96, 0);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
 	cDepths.Init();
 	iHidden = 0;
@@ -273,6 +282,8 @@ void TestTallProps(void)
 	gcLogger.Info2(IntToString(iTall), " tall things in rooms, ", IntToString(iHidden), " of their pixels hidden by what's behind them", NULL);
 	AssertTrue(iTall > 20);
 	AssertInt(0, iHidden);
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
 	cMaker.Kill();
@@ -425,6 +436,7 @@ void TestCityAreaDrop(void)
 	AssertTrue(iHighest > PATTERN_SIZE);
 
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480);
 	AssertTrue(pArea->Show(sMiddle, 1));
 	DrawExpectedArea(&cMaker.mcGrid, &cStore, pArea, &cExpected, 0x1000);
@@ -441,6 +453,8 @@ void TestCityAreaDrop(void)
 	cFileUtil.TouchDir(szDirectory);
 	AssertTrue(SavePNG(pArea->GetImage(), szDrop));
 
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;
 	cStore.Kill();
 	cMaker.Kill();
@@ -483,6 +497,7 @@ void TestAreaGlow(void)
 	cMaker.Init();
 	cMaker.Make(4, 128, 96, 0);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480, BD_Max);
 	bFound = false;
 	for (y = 10; (y < 86) && !bFound; y += 12)
@@ -549,6 +564,8 @@ void TestAreaGlow(void)
 	pArea->GetGlow()->Light(320, 240, &sColour);
 	AssertInt(60, GetBrightest(sColour));
 
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
 	pImage = NULL;
 	pArea = NULL;
 	cStore.Kill();
