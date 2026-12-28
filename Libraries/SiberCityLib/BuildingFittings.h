@@ -95,6 +95,8 @@ protected:
 
 	//The lot being fitted.
 	SLayoutLot*			mpsLot;
+	SInt32Vec2			msCradle;		//The game cell whose wall the lot's cradle hangs on, or -1, -1,
+	ECitySide			meCradle;		//and which wall.
 	SLotBuilding*		mpsBuilding;
 	CArrayTemplate<SInt32Vec3>	masCrossed;	//Each game cell over which there's a walkway or a bridge, and the height of its floor.
 
@@ -109,6 +111,8 @@ protected:
 	bool	IsWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	bool	IsWallAbove(int32 x, int32 y, ECitySide eSide);
 	bool	IsByGlassLift(int32 x, int32 y);
+	bool	IsUnderCradle(int32 x, int32 y, ECitySide eSide, int32 iStorey);
+	bool	IsClearWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
 	bool	IsHome(void);
 	bool	IsIndustry(void);
 	const SDistrictWalls*	GetDistrictWalls(void);
@@ -133,6 +137,7 @@ protected:
 	void	FitWorkWall(const SWallCell* psWall);
 	void	HangWallLamp(const SWallCell* psWall);
 	void	HangCradle(void);
+	bool	HangCradle(ECitySide eSide);
 	bool	IsDarkAt(int32 x, int32 y, int32 iStorey);
 	bool	IsDarkAbove(int32 x, int32 y);
 	void	FitShopFront(const SWallCell* psWall);

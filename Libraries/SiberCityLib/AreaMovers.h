@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PlumePictures.h"
 #include "TurningPictures.h"
 #include "VehiclePictures.h"
+#include "WorkPictures.h"
 
 
 class CImageAccessor;
@@ -45,11 +46,14 @@ struct SAreaMover
 	bool			bLong;		//It's longer than it's wide, and its iDepth isn't enough to say.
 	uint16			uiWho;		//BEHAVIOUR_NONE for whatever's no person,
 	uint16			uiVehicle;	//and for whatever isn't somebody's vehicle, which this is the COwnedVehicles' number of.
-	uint16			uiDriver;	//An outsider: which vehicle they drive, as the CCityRides number them.  BEHAVIOUR_NONE for anything else.
+	uint16			uiDriver;	//An outsider: which vehicle they drive, as the CCityRides number them, or which of the COutsiderWork they're at, from
+								//OUTSIDER_WORK_FIRST.  BEHAVIOUR_NONE for anything else.
 	uint16			uiDriven;	//A vehicle that an outsider drives, seen or not: which it is.  BEHAVIOUR_NONE for anything else.
 	uint16			uiAtWheel;	//A vehicle that somebody who lives in the city drives, with people in it: who does.  BEHAVIOUR_NONE for anything else.
 	CColourPicture*	pcWithin;	//If they're riding, what's seen of the inside of what they're in: they're only drawn there.  NULL for anything else.
 	SInt32Vec2		sWithin;	//Where that's upper left is on the area.
+	CDepthPicture*	pcGlass;	//How near that is, from iGlass, if it's a window of what's in the area's own picture.  NULL if it isn't.
+	int32			iGlass;
 	bool			bMark;		//Only the outline of whoever's marked, over what they ride in,
 	int32			iRows;		//and only so many rows of it.  0 for all of them.
 	uint16			uiGlassLift;	//Whoever's in a glass lift: its core.  CITY_NONE for anything else.
@@ -82,6 +86,7 @@ protected:
 	CTurningPictures				mcTurning;
 	CPersonPreview					mcPreview;
 	CLiftPictures					mcLifts;
+	CWorkPictures					mcWork;
 	CPictureStore*					mpcStore;
 	CCityGrid*						mpcGrid;
 	bool							mbPlumes;
@@ -136,6 +141,11 @@ protected:
 	void	FindGlassLifts(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	MakeLiftPart(Ptr<CCityArea> pArea, SAreaMover* psDest, SRoomCore* psCore, ELiftPicture ePicture, int32 iHigh);
 	void	AddGlassLift(Ptr<CCityArea> pArea, SRoomCore* psCore, uint16 uiCore, SLiftCar* psCar, int32 iHigh);
+	void	FindOutsiders(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
+	void	MakeOutsider(Ptr<CCityArea> pArea, SAreaMover* psDest, CCityBehaviour* pcPeople, size uiWork, EPersonPose ePose, SInt32Vec3 sPlace);
+	void	AddInCab(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, size uiWork);
+	void	MakeCradlePart(Ptr<CCityArea> pArea, SAreaMover* psDest, SOutsiderWork* psWork, EWorkPicture ePicture, SInt32Vec3 sPlace);
+	void	AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, size uiWork);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindFilled(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople);

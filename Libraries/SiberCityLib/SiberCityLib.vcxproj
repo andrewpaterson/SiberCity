@@ -199,6 +199,8 @@
     <ClCompile Include="StreetFittings.cpp" />
     <ClCompile Include="TurningPictures.cpp" />
     <ClCompile Include="LiftPictures.cpp" />
+    <ClCompile Include="WorkPictures.cpp" />
+    <ClCompile Include="OutsiderWork.cpp" />
     <ClCompile Include="VehicleColours.cpp" />
     <ClCompile Include="VehiclePictures.cpp" />
     <ClCompile Include="ShopTables.cpp" />
@@ -365,6 +367,8 @@
     <ClInclude Include="TableRows.h" />
     <ClInclude Include="TurningPictures.h" />
     <ClInclude Include="LiftPictures.h" />
+    <ClInclude Include="WorkPictures.h" />
+    <ClInclude Include="OutsiderWork.h" />
     <ClInclude Include="VehicleColours.h" />
     <ClInclude Include="VehiclePictures.h" />
     <ClInclude Include="ShopTables.h" />

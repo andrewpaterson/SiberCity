@@ -121,6 +121,7 @@ void CCityBehaviour::InitUnsaved(void)
 {
 	mcWalkers.Init();
 	mcStanding.Init();
+	mcOutsiders.Init();
 	mcTroubles.Init();
 	mcFights.Init();
 	mcShown.Init();
@@ -179,6 +180,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(SCityParts, msParts);
 	U_Unknown(CCityWalkers, mcWalkers);
 	U_Unknown(CStandingPlaces, mcStanding);
+	U_Unknown(COutsiderWork, mcOutsiders);
 	U_Unknown(CCityTroubles, mcTroubles);
 	U_Unknown(CCityFights, mcFights);
 	U_Unknown(CPeopleShown, mcShown);
@@ -261,6 +263,7 @@ void CCityBehaviour::Free(void)
 	mcShown.Kill();
 	mcFights.Kill();
 	mcTroubles.Kill();
+	mcOutsiders.Kill();
 	mcStanding.Kill();
 	mcWalkers.Kill();
 	CPersonWorld::Free();
@@ -365,6 +368,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mauiOpenStill.AddNum(msParts.pcHomes->NumAreas());
 	mauiOpenStill.Zero();
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed, msParts.pcThreads);
+	mcOutsiders.Make(&msParts.pcCity->mcGrid);
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);
 	mcFights.Make(msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, &mcStanding, muiSeed);
@@ -403,6 +407,7 @@ uint16 CCityBehaviour::GetNamed(uint16 uiWho) { return *mauiNamed.Get(uiWho); }
 CCityWalkers* CCityBehaviour::GetWalkers(void) { return &mcWalkers; }
 CStandingPlaces* CCityBehaviour::GetStanding(void) { return &mcStanding; }
 CPeopleShown* CCityBehaviour::GetPeopleShown(void) { return &mcShown; }
+COutsiderWork* CCityBehaviour::GetOutsiders(void) { return &mcOutsiders; }
 CCityLayers* CCityBehaviour::GetLayers(void) { return &mcLayers; }
 SPersonWear* CCityBehaviour::GetLook(uint16 uiWho) { return masLooks.Get(uiWho); }
 uint32 CCityBehaviour::GetBed(uint16 uiWho) { return *mauiBeds.Get(uiWho); }

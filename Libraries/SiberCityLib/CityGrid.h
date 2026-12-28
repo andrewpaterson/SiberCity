@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define CITY_LEVELS_MAX		255		//A run's and a column's levels are 8 bits.
 #define LEVELS_IN_STOREY	2
+#define STOREY_HEIGHT		(PATTERN_SIZE * LEVELS_IN_STOREY)	//In fine cells.
 #define CITY_HEIGHTS_MOST	64		//How far apart the highest and the lowest ground may be, in fine cells: 14 m.
 
 

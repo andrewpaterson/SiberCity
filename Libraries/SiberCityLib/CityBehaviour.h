@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "DoorCodes.h"
 #include "HomeThings.h"
 #include "CityDrives.h"
+#include "OutsiderWork.h"
 #include "OwnedVehicles.h"
 #include "StandingPlaces.h"
 #include "PeoplePlan.h"
@@ -291,6 +292,7 @@ protected:
 	SCityParts						msParts;
 	CCityWalkers					mcWalkers;
 	CStandingPlaces					mcStanding;
+	COutsiderWork					mcOutsiders;
 	CCityTroubles					mcTroubles;
 	CCityFights						mcFights;		//Those that are watched.
 	CPeopleShown					mcShown;
@@ -354,6 +356,7 @@ public:
 	CCityWalkers*		GetWalkers(void);
 	CStandingPlaces*	GetStanding(void);
 	CPeopleShown*		GetPeopleShown(void);
+	COutsiderWork*		GetOutsiders(void);
 	CCityLayers*		GetLayers(void);
 	CCityTroubles*		GetTroubles(void);
 	CCityFights*		GetFightsSeen(void);

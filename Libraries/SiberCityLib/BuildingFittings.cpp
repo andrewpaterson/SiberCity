@@ -28,7 +28,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 
 
-#define STOREY_HEIGHT		(PATTERN_SIZE * LEVELS_IN_STOREY)
 #define HEAD_ROOM			10	//Fine cells over the ground's bottom that anything hung is: a person and the ground.
 #define AWNING_EACH			7	//Of 100 shops, how many have each kind of awning.
 #define AWNING_UP			10	//How high in the ground storey.
@@ -40,7 +39,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define MACHINE_UP			1
 #define LAMP_UP				10
 #define CRADLE_HEIGHT		22	//With the ropes it hangs by.
-#define CRADLE_STOREYS		3
+#define CRADLE_STOREYS		4
+#define CRADLE_CLEAR		2		//Storeys that it goes down at the least, if the wall's that high.
 #define SCREEN_STOREYS		4	//The least a building with a screen has.
 #define TUBE_UP				15	//A tube at the top of a storey.
 #define NEON_UP				3
@@ -85,6 +85,8 @@ void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuilding
 	mcPlacer.Init(pcGrid);
 	mpsLot = NULL;
 	mpsBuilding = NULL;
+	msCradle.Init(-1, -1);
+	meCradle = CS_South;
 	FindCrossings(pcRooms);
 }
 
@@ -126,6 +128,7 @@ void CBuildingFittings::HangAll(void)
 		{
 			continue;
 		}
+		msCradle.Init(-1, -1);
 		if (mpsBuilding->eKind == BK_Stack)
 		{
 			FitStack();
@@ -332,6 +335,40 @@ bool CBuildingFittings::IsByGlassLift(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Nor below a cradle, down to where it stops over the ground storey, or it couldn't go down.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsUnderCradle(int32 x, int32 y, ECitySide eSide, int32 iStorey) { return (x == msCradle.x) && (y == msCradle.y) && (eSide == meCradle) && (iStorey > 0); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's nothing beside a wall yet, from a storey to its top.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsClearWall(int32 x, int32 y, ECitySide eSide, int32 iStorey)
+{
+	SInt32Vec2	sBeside;
+	int32		iFine;
+	int32		z;
+
+	sBeside = GetBeside(x, y, eSide);
+	for (z = mpcGrid->GetStoreyHeight(x, y, iStorey); z < mpcGrid->GetStoreyHeight(x, y, mpcBuildings->GetStoreys(x, y)); z++)
+	{
+		for (iFine = 0; iFine < PATTERN_SIZE * PATTERN_SIZE; iFine++)
+		{
+			if (mpcGrid->GetKind(sBeside.x * PATTERN_SIZE + iFine % PATTERN_SIZE, sBeside.y * PATTERN_SIZE + iFine / PATTERN_SIZE, z) != FK_Air)
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether something can be on the outside of the cell's wall on that side, iUp from the bottom of
 // the storey.
 //
@@ -345,7 +382,7 @@ bool CBuildingFittings::CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	int32		iTop;
 
 	sBeside = GetBeside(x, y, eSide);
-	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) <= CG_Street) || IsByGlassLift(x, y))
+	if (!mpcLayout->IsInside(sBeside.x, sBeside.y) || (mpcLayout->GetGround(sBeside.x, sBeside.y) <= CG_Street) || IsByGlassLift(x, y) || IsUnderCradle(x, y, eSide, iStorey))
 	{
 		return false;
 	}
@@ -827,23 +864,38 @@ void CBuildingFittings::HangWallLamp(const SWallCell* psWall)
 //////////////////////////////////////////////////////////////////////////
 //
 // For whoever washes the windows, or was mending something, on ropes from
-// the top of a high wall.
+// the top of a high wall that has nothing hung on it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::HangCradle(void)
 {
 	ECitySide	eSide;
-	int32		iStoreys;
-	int32		iPlaces;
-	int32		iPlace;
-	int32		x;
-	int32		y;
 
-	if (IsHome() || IsIndustry() || (mpsLot->iStoreys < CRADLE_STOREYS) || (GetLotChance(CH_Cradle) >= 40))
+	if (IsIndustry() || (mpsLot->iStoreys < CRADLE_STOREYS) || (GetLotChance(CH_Cradle) >= 40))
 	{
 		return;
 	}
 	eSide = (GetLotChance(CH_CradleSide) < 50) ? CS_South : CS_East;
+	if (!HangCradle(eSide))
+	{
+		HangCradle((eSide == CS_South) ? CS_East : CS_South);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same on one of its sides, if there's a wall there for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::HangCradle(ECitySide eSide)
+{
+	int32	iStoreys;
+	int32	iPlaces;
+	int32	iPlace;
+	int32	x;
+	int32	y;
+
 	iPlace = 1 + GetLotChance(CH_CradlePlace) % ((eSide == CS_South) ? mpsLot->cRect.GetWidth() : mpsLot->cRect.GetHeight());
 	iPlaces = 0;
 	for (y = mpsLot->cRect.GetTop(); y < mpsLot->cRect.GetBottom(); y++)
@@ -851,16 +903,20 @@ void CBuildingFittings::HangCradle(void)
 		for (x = mpsLot->cRect.GetLeft(); x < mpsLot->cRect.GetRight(); x++)
 		{
 			iStoreys = mpcBuildings->GetStoreys(x, y);
-			if ((iStoreys >= CRADLE_STOREYS) && IsWall(x, y, eSide, iStoreys - 1) && IsWall(x, y, eSide, iStoreys - 2))
+			if ((iStoreys >= CRADLE_STOREYS) && IsWall(x, y, eSide, iStoreys - 1) && IsWall(x, y, eSide, iStoreys - 2) &&
+				IsClearWall(x, y, eSide, Greater(1, iStoreys - 2 - CRADLE_CLEAR)))
 			{
 				iPlaces++;
 				if ((iPlaces >= iPlace) && Hang(x, y, eSide, iStoreys - 2, 2 * STOREY_HEIGHT - CRADLE_HEIGHT, PR_WallCradle))
 				{
-					return;
+					msCradle.Init(x, y);
+					meCradle = eSide;
+					return true;
 				}
 			}
 		}
 	}
+	return false;
 }
 
 

@@ -156,12 +156,21 @@ void COutsiderCard::Kill(void)
 void COutsiderCard::Make(CCityBehaviour* pcPeople, uint16 uiVehicle)
 {
 	CCityTraffic*	pcTraffic;
+	size			uiWork;
 
 	Kill();
 	Init();
 	pcTraffic = pcPeople->GetParts()->pcTraffic;
 	AppendOutsiderName(&szName, pcPeople->GetSeed(), uiVehicle);
-	cDoing.Add("Drives this ");
-	cDoing.Add((uiVehicle < pcTraffic->NumVehicles()) ? gasVehicleKinds[pcTraffic->GetVehicle(uiVehicle)->uiKind].szName : "train");
+	if (uiVehicle >= OUTSIDER_WORK_FIRST)
+	{
+		uiWork = uiVehicle - OUTSIDER_WORK_FIRST;
+		cDoing.Add(pcPeople->GetOutsiders()->IsAtWork(uiWork, pcPeople->GetDay(), pcPeople->GetMinuteOfDay()) ? GetOutsiderWorkName(pcPeople->GetOutsiders()->Get(uiWork)->uiKind) : "Has gone home");
+	}
+	else
+	{
+		cDoing.Add("Drives this ");
+		cDoing.Add((uiVehicle < pcTraffic->NumVehicles()) ? gasVehicleKinds[pcTraffic->GetVehicle(uiVehicle)->uiKind].szName : "train");
+	}
 	cHome.Add("Lives outside the city");
 }

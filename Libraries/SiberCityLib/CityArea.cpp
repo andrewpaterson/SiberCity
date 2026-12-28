@@ -606,7 +606,8 @@ int32 CCityArea::GetSplitLevel(int32 x, int32 y, const SCityProp* psProp)
 // Whatever of a prop is drawn with a level: all of it with its own, or
 // only what's on that level if there's something over it that would be
 // drawn on the rest.  What's higher than all that is goes with the highest.
-// A fire escape's flight goes with its wall.  False if none of it is.
+// A fire escape's flight goes with its wall.  False if none of it is, or it's
+// a cradle, which goes up and down (CAreaMovers).
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel, SInt32Vec2 sCity)
@@ -621,7 +622,7 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 	int32		iLast;
 	bool		bSplit;
 
-	if (((psProp->uiState & PROP_GONE) != 0) || (iLevel >= psProp->uiLevel + PROP_PIECES) || ((iLevel > psProp->uiLevel) && (iLevel > GetSplitLevel(x, y, psProp))))
+	if (((psProp->uiState & PROP_GONE) != 0) || (psProp->uiProp == PR_WallCradle) || (iLevel >= psProp->uiLevel + PROP_PIECES) || ((iLevel > psProp->uiLevel) && (iLevel > GetSplitLevel(x, y, psProp))))
 	{
 		return false;
 	}

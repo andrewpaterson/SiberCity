@@ -35,6 +35,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIGHTS_ALL		63					//and all of it.
 #define MOVER_HALF		WALK_UNITS			//Half as wide as the room that someone takes, or a plume, or a dish,
 #define MOVER_HIGH		(PATTERN_SIZE * WALK_UNITS)	//and how high.
+#define CRADLE_ROPE		(WALK_UNITS * 216 / 10)	//From a cradle's floor at its highest to the top of the wall.
+#define CRADLE_MIDDLE	(TRAFFIC_CELL / 2)
 #define SHAFT_FAR		(3 * WALK_UNITS)	//Somebody who's so near the back of a glass lift's shaft, or nearer, isn't to be seen through it.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
 #define CHAIR_BACK_DEPTH	(2 * DEPTH_UNITS)	//How much further off whoever has the back of a small chair in front of them is.
@@ -62,6 +64,8 @@ void SAreaMover::Init(void)
 	uiAtWheel = BEHAVIOUR_NONE;
 	pcWithin = NULL;
 	sWithin.Init(0, 0);
+	pcGlass = NULL;
+	iGlass = 0;
 	bMark = false;
 	iRows = 0;
 	uiGlassLift = CITY_NONE;
@@ -84,6 +88,7 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 	mcTurning.Init(szDirectory);
 	mcPreview.Init(pcGrid, pcStore);
 	mcLifts.Init(pcStore);
+	mcWork.Init(pcStore, pcGrid->GetPropTable());
 	mpcStore = pcStore;
 	mpcGrid = pcGrid;
 	mbPlumes = true;
@@ -111,6 +116,7 @@ void CAreaMovers::Kill(void)
 	masParts.Kill();
 	masSeen.Kill();
 	masFound.Kill();
+	mcWork.Kill();
 	mcLifts.Kill();
 	mcPreview.Kill();
 	mcTurning.Kill();
@@ -873,6 +879,158 @@ void CAreaMovers::AddGlassLift(Ptr<CCityArea> pArea, SRoomCore* psCore, uint16 u
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's at the COutsiderWork that's in the area, and the cradles whether there's anybody in them or not.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::FindOutsiders(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation)
+{
+	COutsiderWork*	pcWork;
+	SOutsiderWork*	psWork;
+	size			ui;
+
+	pcWork = pcSimulation->GetBehaviour()->GetOutsiders();
+	for (ui = 0; ui < pcWork->NumWork(); ui++)
+	{
+		psWork = pcWork->Get(ui);
+		if (!IsNear(pArea, psWork->sPlace))
+		{
+			continue;
+		}
+		if (psWork->uiKind == OJ_Cradle)
+		{
+			AddCradle(pArea, pcSimulation, ui);
+		}
+		else if (pcWork->IsAtWork(ui, pcSimulation->GetBehaviour()->GetDay(), pcSimulation->GetMinute()) && mcWork.IsSeenInto(psWork->uiKind, psWork->uiTurn) && IsBelowTop(pArea, psWork->sPlace))
+		{
+			AddInCab(pArea, pcSimulation->GetBehaviour(), ui);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's at one, that's at sPlace now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::MakeOutsider(Ptr<CCityArea> pArea, SAreaMover* psDest, CCityBehaviour* pcPeople, size uiWork, EPersonPose ePose, SInt32Vec3 sPlace)
+{
+	SOutsiderWork*	psWork;
+	SPersonWear		sWear;
+	SWorkPlace		sFeet;
+
+	psWork = pcPeople->GetOutsiders()->Get(uiWork);
+	sFeet = mcWork.GetPlace(psWork->uiKind, psWork->uiTurn);
+	sPlace.Init(sPlace.x + sFeet.sFeet.x, sPlace.y + sFeet.sFeet.y, sPlace.z + sFeet.sFeet.z);
+	MakeOutsiderWear(&sWear, pcPeople->GetSeed(), (uint16)(OUTSIDER_WORK_FIRST + uiWork));
+	MakePerson(pArea, psDest, mcPeople.Draw(&sWear, ePose, sFeet.uiFacing, 0), sPlace, 0);
+	psDest->uiDriver = (uint16)(OUTSIDER_WORK_FIRST + uiWork);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Behind the windows that are painted on it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddInCab(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, size uiWork)
+{
+	SOutsiderWork*	psWork;
+	SWorkPicture*	psPanes;
+	SAreaMover		sMover;
+	SInt32Vec2		sCorner;
+
+	psWork = pcPeople->GetOutsiders()->Get(uiWork);
+	psPanes = mcWork.Get(psWork->uiKind, psWork->uiTurn, JP_Panes);
+	MakeOutsider(pArea, &sMover, pcPeople, uiWork, PO_SittingForward, psWork->sPlace);
+	sCorner = GetMoverPlace(pArea, psWork->sPlace);
+	sMover.pcWithin = &psPanes->cColours;
+	sMover.sWithin.Init(sCorner.x + psPanes->sCorner.x, sCorner.y + psPanes->sCorner.y);
+	sMover.pcGlass = &psPanes->cDepths;
+	sMover.iGlass = psWork->sPlace.x + psWork->sPlace.y;
+	AddMover(pArea, &sMover);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Some of a cradle whose corner's at sPlace now.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::MakeCradlePart(Ptr<CCityArea> pArea, SAreaMover* psDest, SOutsiderWork* psWork, EWorkPicture ePicture, SInt32Vec3 sPlace)
+{
+	SWorkPicture*	psPicture;
+	SInt32Vec2		sCorner;
+
+	psPicture = mcWork.Get(psWork->uiKind, psWork->uiTurn, ePicture);
+	sCorner = GetMoverPlace(pArea, sPlace);
+	psDest->Init();
+	psDest->pcPicture = &psPicture->cColours;
+	psDest->pcDepths = &psPicture->cDepths;
+	psDest->sCorner.Init(sCorner.x + psPicture->sCorner.x, sCorner.y + psPicture->sCorner.y);
+	psDest->iDepth = sPlace.x + sPlace.y;
+	psDest->sBox.Init(SInt32Vec3(sPlace.x + CRADLE_MIDDLE, sPlace.y + CRADLE_MIDDLE, sPlace.z), CRADLE_MIDDLE, MOVER_HIGH);
+	psDest->bLong = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What of a cradle is behind whoever's in it, its ropes from the top of the wall, them, and what's in front of them.  Not one whose top storey isn't shown.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddCradle(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation, size uiWork)
+{
+	COutsiderWork*	pcWork;
+	SOutsiderWork*	psWork;
+	SAreaMover		sFront;
+	SAreaMover		sPart;
+	SInt32Vec3		sPlace;
+	SInt32Vec3		sFoot;
+	SInt32Vec2		sAt;
+	bool			bMoving;
+	int32			iRope;
+
+	pcWork = pcSimulation->GetBehaviour()->GetOutsiders();
+	psWork = pcWork->Get(uiWork);
+	sPlace = psWork->sPlace;
+	if (!IsBelowTop(pArea, SInt32Vec3(sPlace.x, sPlace.y, sPlace.z + CRADLE_ROPE)))
+	{
+		return;
+	}
+	sPlace.z -= pcWork->GetDown(uiWork, pcSimulation->GetBehaviour()->GetDay(), pcSimulation->GetMinute(), pcSimulation->GetTicks() % TICKS_IN_MINUTE, &bMoving);
+	MakeCradlePart(pArea, &sFront, psWork, JP_Front, sPlace);
+	sFront.uiFirst = masParts.NumElements();
+	MakeCradlePart(pArea, &sPart, psWork, JP_Back, sPlace);
+	masParts.Add(&sPart);
+	for (iRope = 0; iRope < CRADLE_ROPES; iRope++)
+	{
+		sFoot = mcWork.GetRopeFoot(psWork->uiTurn, iRope);
+		sAt = GetMoverPlace(pArea, SInt32Vec3(psWork->sPlace.x + sFoot.x, psWork->sPlace.y + sFoot.y, psWork->sPlace.z + CRADLE_ROPE));
+		sPart = sFront;
+		sPart.pcPicture = mcWork.GetRope();
+		sPart.pcDepths = NULL;
+		sPart.iDepth = psWork->sPlace.x + sFoot.x + psWork->sPlace.y + sFoot.y;
+		sPart.sCorner.Init(sAt.x - sPart.pcPicture->GetWidth() / 2, sAt.y);
+		sPart.iRows = GetMoverPlace(pArea, SInt32Vec3(sPlace.x + sFoot.x, sPlace.y + sFoot.y, sPlace.z + sFoot.z)).y - sAt.y;
+		sPart.uiParts = 0;
+		masParts.Add(&sPart);
+	}
+	if (pcWork->IsAtWork(uiWork, pcSimulation->GetBehaviour()->GetDay(), pcSimulation->GetMinute()))
+	{
+		MakeOutsider(pArea, &sPart, pcSimulation->GetBehaviour(), uiWork, bMoving ? PO_Standing : PO_StandingReaching, sPlace);
+		sPart.sBox = sFront.sBox;
+		sPart.bLong = true;
+		masParts.Add(&sPart);
+	}
+	masParts.Add(&sFront);
+	sFront.uiParts = (uint16)(masParts.NumElements() - sFront.uiFirst);
+	AddMover(pArea, &sFront);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The steam of vents, but not of all of those on roofs, and the flames of
 // some of the oil drums.
 //
@@ -1174,6 +1332,10 @@ bool CAreaMovers::IsDrawnAt(SAreaMover* psMover, int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 int32 CAreaMovers::GetDepthAt(SAreaMover* psMover, int32 x, int32 y)
 {
+	if (psMover->pcGlass != NULL)
+	{
+		return psMover->iGlass + psMover->pcGlass->Get(psMover->sCorner.x + x - psMover->sWithin.x, psMover->sCorner.y + y - psMover->sWithin.y) - MOVER_DEPTH_MIDDLE + MOVER_DEPTH;
+	}
 	return psMover->iDepth + ((psMover->pcDepths != NULL) ? psMover->pcDepths->Get(x, y) - MOVER_DEPTH_MIDDLE + MOVER_DEPTH : FLAT_DEPTH);
 }
 
@@ -1504,6 +1666,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	FindOpenDoors(pArea, pcSimulation->GetBehaviour()->GetVehicles(), pcSimulation->GetBehaviour()->GetDrives()->GetDoors());
 	FindTrains(pArea, pcSimulation);
 	FindGlassLifts(pArea, pcSimulation);
+	FindOutsiders(pArea, pcSimulation);
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());
 	FindFilled(pArea, pcSimulation->GetBehaviour());

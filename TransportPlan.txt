@@ -1,5 +1,5 @@
-Status: steps 1 to 6 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
-Next: the rest of step 7: cradles, crane cabs, barges, the ambulance and the police car
+Status: steps 1 to 7 and 10 built by 2026-12-29; all of parts A and B is being built, on the user's word of that day
+Next: step 8, measuring
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -159,7 +159,17 @@ What comes of it:
      which is slower than a lift for people and stands open for longer, and its doors have a yellow and black frame.
    - Whoever carries something goes by it even for one storey, and waits for it sooner than climb the stair.
    - Nothing was ever carried from floor to floor, so warehouse hands and machine minders now move crates from one of
-     their building's storeys to another, instead of only walking about it. That's a new task in ProceduralLib.
+     their building's storeys to instead of only walking about it. That's a new task in ProceduralLib.
+   - Built 2026-12-29: window cleaners, who go down a wall in their cradle and up again all day, on weekdays, and
+     whoever works a dock's crane or looks after a barge. They're outsiders, can be pressed, and go home at night
+     (COutsiderWork). An empty cab or wheelhouse looks as it was painted.
+   - Cradles hang on walls of four storeys or more now, with the wall below kept clear: 8 in city 1 and 7 in city 2,
+     where there were 21 in each that could hardly have moved. Blocks of flats have them as well.
+   - A crane or barge that's turned with its glass away from whoever looks shows nobody. Barges stay moored: a bridge
+     leaves 6 fine cells over the canal, and a wheelhouse is 11 high.
+   - Not built: the patient and the prisoners. Nothing takes either anywhere until part 7 of
+     PossessionsCrimeAndGangsPlan.txt. A police car's back seats are there for it already. The back of an ambulance
+     isn't seen into yet, and has no places.
 
 B. Buses and trains as a service
 ================================
@@ -226,3 +236,5 @@ Nothing waits for these: each has been built the way it says, and is easy to cha
    on, so all seven kinds can be looked at together: ~/tmp/transport-step5. Say if any should be done differently.
 4. Cars in a lift. A tall tower's one shaft has up to five cars that take turns at its doors, or lobbies would fill up, as
    a minute passes in a second. Nobody can see it. The other way is more shafts, which would take rooms from each storey.
+5. Window cleaners, crane drivers and bargees. They're outsiders, as train drivers are. Should they be people from the
+   city, with a wage and a home? A cleaner or a crane driver would need a way up to the cradle or the cab.
