@@ -126,6 +126,7 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_Bank,			"At the bank",						"On the way to the bank"},
 	{PTA_Deliver,		"Out delivering",					NULL},
 	{PTA_Collect,		"Collecting rubbish",				NULL},
+	{PTA_PatrolFar,		"Patrolling by car",				NULL},
 };
 
 

@@ -32,6 +32,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "TestCityHelpers.h"
 
 
+#define TEST_PASSING_TICKS		1500		//Longer than it takes to go by the motorway's whole length.
 #define TEST_LIGHTS_ROUND		820		//Ticks that the lights take to go round,
 #define TEST_LIGHTS_BOTH		480		//that one road or the other has green for,
 #define TEST_LIGHTS_AMBER		30
@@ -176,6 +177,7 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TEST_TRAFFIC_PEOPLE);
 	StopDriving(&pSimulation);		//Those that turn off the roads are looked at by TestDriveWays.
 	pcTraffic = pSimulation->GetTraffic();
+	pcTraffic->FillStreets(TRAFFIC_VEHICLES_MOST);
 	uiNum = pcTraffic->NumVehicles() - pcTraffic->NumTrips();		//Nobody's told any to go anywhere.
 	AssertTrue((uiNum > 200) && (uiNum < TRAFFIC_VEHICLES_MOST));
 
@@ -369,6 +371,55 @@ void TestCityTrafficLights(CCityMaker* pcMaker)
 	aiTicks.Kill();
 	cTraffic.Kill();
 	cPaths.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody drives about for no reason but by the motorway, from one end of it to the other, and fewer do at night.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityTrafficPassing(void)
+{
+	static const int32		aiFrom[] = {8 * 60, 0};
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	pSimulation;
+	CCityTraffic*			pcTraffic;
+	SCityVehicle*			psVehicle;
+	size					ui;
+	int32					aiPassing[2];
+	int32					iOff;
+	int32					iTick;
+	int32					i;
+
+	cMaker.Init();
+	cMaker.Make(1, 512, 512);
+	iOff = 0;
+	for (i = 0; i < 2; i++)
+	{
+		pSimulation = OPMalloc<CCitySimulation>(&cMaker, aiFrom[i], 1);
+		pcTraffic = pSimulation->GetTraffic();
+		for (iTick = 0; iTick < TEST_PASSING_TICKS; iTick++)
+		{
+			pSimulation->Tick();
+		}
+		aiPassing[i] = 0;
+		for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
+		{
+			psVehicle = pcTraffic->GetVehicle(ui);
+			if ((psVehicle->uiLine == CITY_NONE) && (psVehicle->uiTrip == CITY_NONE) && (psVehicle->uiLane != CITY_NONE))
+			{
+				aiPassing[i]++;
+				iOff += (pcTraffic->GetLane(psVehicle->uiLane)->uiRoad == TR_Motorway) ? 0 : 1;
+			}
+		}
+		pSimulation = NULL;
+	}
+	gcLogger.Info2(IntToString(aiPassing[0]), " pass by in the morning and ", IntToString(aiPassing[1]), " at midnight", NULL);
+	AssertInt(0, iOff);
+	AssertTrue(aiPassing[1] > 0);
+	AssertTrue(aiPassing[0] > aiPassing[1] * 3);
+	cMaker.Kill();
 }
 
 
@@ -698,6 +749,7 @@ void TestCityTraffic(void)
 	TestCityTrafficLanes(&cMaker);
 	TestCityTrafficLights(&cMaker);
 	TestCityTrafficSame(&cMaker);
+	TestCityTrafficPassing();
 	TestVehiclePictures(&cMaker);
 	TestParkedDrawn(&cMaker);
 	TestVehicleTurns(&cMaker);

@@ -43,7 +43,8 @@ bool CCityWalkers::MustWait(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the next step would take them out in front of something that's crossing the pavement.
+// Whether the next step would take them out in front of something that's crossing the pavement.  Whoever's in the road already goes on, as
+// it waits for them.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsBeforeVehicle(SCityWalker* psWalker)
@@ -52,7 +53,7 @@ bool CCityWalkers::IsBeforeVehicle(SCityWalker* psWalker)
 	SInt32Vec2	sAhead;
 	int32		iFar;
 
-	if ((mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street))
+	if ((mpcTraffic == NULL) || (psWalker->uiLeg != WK_Street) || IsOffKerb(psWalker))
 	{
 		return false;
 	}

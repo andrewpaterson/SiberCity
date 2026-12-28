@@ -111,6 +111,7 @@ struct STrafficLane
 	int32		iJoinsAt;
 	uint16		uiFirst;		//The vehicle furthest along it, and the last to come onto it.  CITY_NONE if there are none.
 	uint16		uiLast;
+	int32		iLetIn;			//How far along it somebody waits to come into it from the side, and has for so long that they're let in.  INT32_MAX for nobody.
 };
 
 
@@ -160,7 +161,7 @@ struct SCityTrip
 	SDriveWay	sWay;			//Off the road, out or in.
 	int32		iGone;			//How far it is along that,
 	int32		iCleared;		//and how much of it isn't kept for it any more.
-	int32		iWaited;		//Ticks that it has stood for others to be out of its way in.
+	int32		iWaited;		//Ticks that it has stood for others to be out of its way, in or out.
 };
 
 
@@ -171,6 +172,7 @@ struct SCityVehicle
 	uint8		uiHeading;		//Of VEHICLE_HEADINGS.
 	bool		bCrossing;		//It's in a junction, between uiLane and uiNext.
 	bool		bLetIn;			//It has the next junction's leave to cross it.
+	bool		bSlows;			//It went slower the last tick than the one before.
 	bool		bOffRoad;		//It's on its trip's way off the road, whether it's in a lane's line too or not.
 	uint16		uiLane;			//CITY_NONE: it isn't in the city.
 	uint16		uiNext;			//The lane it takes at the end of this one, or the slip road it leaves the motorway by, CITY_NONE if it leaves the
@@ -222,15 +224,20 @@ protected:
 	CArrayTemplate<SInt32Vec2>			masInRoad;		//Those who are in the road without having asked.
 	CBusRounds							mcRounds;
 	CDriveWays							mcDriveWays;
-	CArrayTemplate<SCityTrip>			masTrips;		//Those of the last of the vehicles.
+	CArrayTemplate<SCityTrip>			masTrips;		//Those of the vehicles from muiFirstTrip on.
+	size								muiFirstTrip;
 	CArrayTemplate<uint8>				mauiDriven;		//By game cell off the road: whether it's kept for a vehicle, and if anybody may step into it.
 	int32								miTick;
+	int32								miMinute;		//Of the day.
+	bool								mbEverywhere;	//They go about every road, and don't only pass by on the motorway.
 
 public:
 	void				Init(void);
 	void				Kill(void);
 
-	void				Make(CCityMaker* pcCity, CFootPaths* pcPaths, size uiMost);
+	void				Make(CCityMaker* pcCity, CFootPaths* pcPaths, size uiMost, int32 iMinute = 12 * 60);
+	void				FillStreets(size uiMost);
+	void				SetMinute(int32 iMinute);
 	void				Tick(void);
 
 	void				ClearPeople(void);
@@ -279,6 +286,9 @@ protected:
 	uint16				GetCrossing(SInt32Vec2 sCell);
 	uint16				GetDrivableEdge(size uiNode, ECitySide eSide);
 	void				AddVehicles(size uiMost);
+	bool				IsPassing(SCityVehicle* psVehicle);
+	int32				NumMayComeIn(void);
+	int32				GetWayInWeight(STrafficLane* psLane);
 	void				AddBuses(size uiMost);
 	void				NoticeWhoComes(void);
 
@@ -286,9 +296,11 @@ protected:
 	void				DriveTrip(SCityVehicle* psVehicle);
 	void				ComeBackIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void				ComeOut(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	void				WaitToComeOut(SCityTrip* psTrip);
 	void				GoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void				Roll(SCityVehicle* psVehicle, SCityTrip* psTrip, int32 iStop);
 	void				AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip);
+	bool				HasRoomToTurnIn(SCityVehicle* psVehicle, SDriveEnd* psEnd);
 	void				DriveRound(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	bool				IsOnLastLane(SCityVehicle* psVehicle);
 	int32				GetTail(SCityVehicle* psVehicle);
@@ -315,6 +327,9 @@ protected:
 	void				StandAtStop(SCityVehicle* psBus);
 	void				ArriveAtStop(SCityVehicle* psBus);
 	void				Drive(SCityVehicle* psVehicle);
+	bool				IsTurning(SCityVehicle* psVehicle);
+	int32				GetRoomAhead(SCityVehicle* psVehicle);
+	int32				GetRoomToLetIn(SCityVehicle* psVehicle);
 	int32				GetRoom(SCityVehicle* psVehicle);
 	int32				GetRoomToPeople(SCityVehicle* psVehicle);
 	bool				AskToCross(SCityVehicle* psVehicle);

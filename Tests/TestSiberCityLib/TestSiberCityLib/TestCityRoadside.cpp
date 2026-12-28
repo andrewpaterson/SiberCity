@@ -543,6 +543,7 @@ void TestCityRoadside(void)
 	psCity->cWalkers.Init();
 	psCity->cTraffic.Init();
 	psCity->cTraffic.Make(&psCity->cMaker, &psCity->cPaths, ROADSIDE_VEHICLES);
+	psCity->cTraffic.FillStreets(ROADSIDE_VEHICLES);
 
 	TestTicksUntilBy(psCity);
 	TestStopsForPeople(psCity);

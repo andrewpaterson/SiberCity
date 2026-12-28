@@ -532,6 +532,7 @@ void TestCityRides(void)
 	sCity.cWays.Make(&sCity.cMaker.mcGrid, &sCity.cMaker.mcRooms, &sCity.cPaths);
 	sCity.cTraffic.Init();
 	sCity.cTraffic.Make(&sCity.cMaker, &sCity.cPaths, TRAFFIC_VEHICLES_MOST);
+	sCity.cTraffic.FillStreets(TRAFFIC_VEHICLES_MOST);
 	sCity.cRailway.Init();
 	sCity.cRailway.Make(&sCity.cMaker);
 	sCity.cRides.Init();

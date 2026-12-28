@@ -301,6 +301,7 @@ static void TestLivedIn(CCityMaker* pcCity)
 	uint32					uiPeople;
 	uint32					uiJobs;
 	uint32					uiVehicles;
+	uint16					uiLane;
 	uint32					uiOnRoads;
 	uint16					ui;
 	uint16					uiWho;
@@ -348,7 +349,8 @@ static void TestLivedIn(CCityMaker* pcCity)
 	uiVehicles = 0;
 	for (i = 0; i < (int32)pSimulation->GetTraffic()->NumVehicles(); i++)
 	{
-		uiVehicles += (pSimulation->GetTraffic()->GetVehicle(i)->uiLane != CITY_NONE) ? 1 : 0;
+		uiLane = pSimulation->GetTraffic()->GetVehicle(i)->uiLane;
+		uiVehicles += ((uiLane != CITY_NONE) && (pSimulation->GetTraffic()->GetLane(uiLane)->uiRoad == TR_Street)) ? 1 : 0;
 	}
 	uiOnRoads = 0;
 	for (i = 0; i < (int32)pcCity->mcRoads.NumEdges(); i++)

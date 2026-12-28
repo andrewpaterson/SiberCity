@@ -38,6 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_ROUNDS_OTHERS	20								//Vehicles that just drive about.
 #define TEST_ROUNDS_TICKS	(21 * 60 * TICKS_IN_MINUTE)		//From six in the morning until three at night.
 #define TEST_ROUNDS_LOOKS	10								//Ticks between them.
+#define TEST_PATROLS_PEOPLE	1500							//So few that officers are seldom called to anything.
 #define TEST_ROUNDS_AWAY	60								//Game cells from where it belongs.
 
 
@@ -298,8 +299,7 @@ static uint16 LeaveCar(CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 //
 // Over a day things are brought to shops and works, sooner to those that have sold out, by those whose work it is, with what they drive for
-// it, which are back where they belong in the night.  Nothing else stands in a place that's kept for one of them.  A car that an officer
-// left is fetched.
+// it, which are back where they belong in the night.  Nothing else stands in a place that's kept for one of them.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDayOfRounds(CCitySimulation* pcSimulation)
@@ -310,8 +310,6 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	CArrayTemplate<uint8>	auiSteps;	//By vehicle and shift, that its driver was at.
 	STestRounds				sSeen;
 	uint16					uiAt;
-	uint16					uiLeft;
-	uint16					uiLeftAt;
 	uint16					ui;
 	int32					iTick;
 	int32					iShift;
@@ -321,9 +319,6 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	pcPeople = pcSimulation->GetBehaviour();
 	pcVehicles = pcPeople->GetVehicles();
 	memset(&sSeen, 0, sizeof(STestRounds));
-	uiLeft = LeaveCar(pcPeople);
-	AssertTrue(uiLeft != BEHAVIOUR_NONE);
-	uiLeftAt = pcVehicles->Get(uiLeft)->uiPlace;
 	InitFilled(&auiSteps, pcVehicles->NumVehicles() * VEHICLE_SHIFTS, (uint8)0);
 	for (iTick = 0; iTick < TEST_ROUNDS_TICKS; iTick++)
 	{
@@ -341,19 +336,62 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	}
 	iAway = CountAway(pcPeople, &iAll);
 	gcLogger.Info2("Something was brought to ", IntToString(sSeen.iStops), " places, ", IntToString(sSeen.iToShops), " of them shops with a shelf, ", IntToString(sSeen.iAtWork), " where whoever did works, ",
-		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times, and officers came to ", IntToString(sSeen.iPatrolled), " places by car and ",
-		IntToString(sSeen.iOnFoot), " on foot; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night", NULL);
+		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night", NULL);
 	AssertTrue(sSeen.iStops > 60);
 	AssertTrue(sSeen.iToShops > 0);
 	AssertTrue(sSeen.iFetched > 0);
-	AssertTrue(sSeen.iPatrolled > sSeen.iOnFoot);
 	AssertInt(0, sSeen.iUnfilled);
 	AssertInt(0, sSeen.iOwnTaken);
 	AssertTrue(sSeen.iAtWork * 2 < sSeen.iStops);
 	AssertTrue(sSeen.iWithout * 20 <= sSeen.iStops);
 	AssertTrue(iAway * 10 < iAll);
+	auiSteps.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Officers go by car to places far from their station, and one that somebody left is fetched.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPatrols(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	COwnedVehicles*			pcVehicles;
+	CArrayTemplate<uint8>	auiSteps;	//By vehicle and shift, that its driver was at.
+	STestRounds				sSeen;
+	uint16					uiLeft;
+	uint16					uiLeftAt;
+	uint16					ui;
+	int32					iTick;
+	int32					iShift;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 6 * 60, (size)TEST_PATROLS_PEOPLE, (size)TEST_ROUNDS_OTHERS);
+	pcPeople = pSimulation->GetBehaviour();
+	pcVehicles = pcPeople->GetVehicles();
+	memset(&sSeen, 0, sizeof(STestRounds));
+	uiLeft = LeaveCar(pcPeople);
+	AssertTrue(uiLeft != BEHAVIOUR_NONE);
+	uiLeftAt = pcVehicles->Get(uiLeft)->uiPlace;
+	InitFilled(&auiSteps, pcVehicles->NumVehicles() * VEHICLE_SHIFTS, (uint8)0);
+	for (iTick = 0; iTick < TEST_ROUNDS_TICKS; iTick++)
+	{
+		pSimulation->Tick();
+		for (ui = 0; (iTick % TEST_ROUNDS_LOOKS == 0) && (ui < pcVehicles->NumVehicles()); ui++)
+		{
+			for (iShift = 0; (pcVehicles->Get(ui)->uiKind == VK_Police) && (iShift < VEHICLE_SHIFTS); iShift++)
+			{
+				LookAtDriver(pcPeople, pcVehicles->Get(ui), iShift, auiSteps.Get(ui * VEHICLE_SHIFTS + iShift), &sSeen);
+			}
+		}
+	}
+	gcLogger.Info2("Officers came to ", IntToString(sSeen.iPatrolled), " places by car and ", IntToString(sSeen.iOnFoot), " on foot", NULL);
+	AssertTrue(sSeen.iPatrolled > 3);
+	AssertTrue(sSeen.iPatrolled > sSeen.iOnFoot);
 	AssertTrue(pcVehicles->Get(uiLeft)->uiPlace != uiLeftAt);
 	auiSteps.Kill();
+	pSimulation = NULL;
 }
 
 
@@ -377,6 +415,7 @@ void TestCityDeliveries(void)
 	EmptyShelves(pSimulation->GetBehaviour());
 	TestDayOfRounds(&pSimulation);
 	pSimulation = NULL;
+	TestPatrols(&cMaker);
 	cMaker.Kill();
 
 	ObjectsKill(false);

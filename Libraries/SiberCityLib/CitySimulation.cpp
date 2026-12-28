@@ -52,7 +52,7 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	mcPaths.DropCutOff();
 	mcWays.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths, &mcThreads);
 	mcHomes.Make(pcCity, &mcWays, &mcPaths);
-	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost);
+	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost, miMinute);
 	mcRailway.Make(pcCity);
 	mcRides.Make(pcCity, &mcPaths, &mcTraffic, &mcRailway);
 	mcRoutes.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths, &mcWays, &mcRides);
@@ -189,5 +189,6 @@ void CCitySimulation::Tick(void)
 			miMinute = 0;
 			miDay++;
 		}
+		mcTraffic.SetMinute(miMinute);
 	}
 }

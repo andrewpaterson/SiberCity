@@ -193,6 +193,7 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 1);
 	pcTraffic = pSimulation->GetTraffic();
+	pcTraffic->FillStreets(TRAFFIC_VEHICLES_MOST);		//Nothing else goes from a street onto the motorway.
 	memset(aiLanes, 0, sizeof(aiLanes));
 	for (ui = 0; ui < pcTraffic->NumLanes(); ui++)
 	{
