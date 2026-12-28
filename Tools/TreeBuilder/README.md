@@ -1,7 +1,8 @@
 # TreeBuilder
 
-Draws the city's trees as references to paint and model them from.  Each tree is grown (ProceduralLib's `CMeshTree`), with every leaf, and
-drawn with a path tracer from the game's own view and in its light, so a reference lies over a sprite of the same tree.
+Draws the city's trees, and other trees, bushes and grasses, as references to paint and model them from.  Each is made with every leaf
+(ProceduralLib's `CMeshTree` and `CMeshPlant`), and drawn with a path tracer from the game's own view and in its light, so a reference lies over
+a sprite of the same tree.
 
 It runs in two ways.  With no options it opens a window to play with a tree in.  With any, it draws PNGs on a clear ground and opens nothing.
 
@@ -11,7 +12,8 @@ It runs in two ways.  With no options it opens a window to play with a tree in. 
 
 Choose a species, a stage, a turn (or all four side by side), and change any of the tree's settings: age, seed, branch angle, leaves, blossom
 and so on, with the rest of them under Advanced.  A rough tree with bigger and fewer leaves is drawn while a setting is dragged.  Then the whole
-tree takes its place, and gets smoother until it has all its rays.
+tree takes its place, and gets smoother until it has all its rays.  Under the settings are the species' Latin name, where it comes from, and the
+climate and the ground it grows in.
 
 | Button | Does |
 |---|---|
@@ -29,32 +31,95 @@ Run it from the repository's folder, or say where the picture goes:
 
 | Option | Is | Without it |
 |---|---|---|
-| `--kind` | plane, poplar, willow, pine, birch, oak, ginkgo, cherry, fir or bush, or `all` for the city's eight (not fir and bush) | it must be there |
+| `--kind` | one of the [kinds](#kinds), or `all` for the city's eight | it must be there |
 | `--stage` | lush, well, thin, dying or dead, or `all` | lush |
 | `--turn` | 1 to 4, or `all` for the four side by side | 1 |
 | `--scale` | pixels to one of the game's, each way, 1 to 16 | 4 |
 | `--rays` | rays to a pixel, 1 to 4096: more is smoother and slower | 48 |
 | `--to` | the folder the pictures go in, or a file ending in `.png` for a single picture | `Pictures/Trees`, which git ignores |
 
-Every setting in the window is an option too, by its name: "Branch angle" is `--branch-angle`.  `TreeBuilder --help` lists them with their ranges.
+Every setting in the window is an option too, by its name: "Branch angle" is `--branch-angle`.  A tree's and a plant's aren't all the same, and
+`TreeBuilder --help` lists both with their ranges.
 An option that won't do draws nothing, says which it is, and returns 1.
 
 A picture is `<kind> <stage> <turn>.png`, or `<kind> <stage>.png` with all four turns.  A turn is 188 by 224 of the game's pixels, as PaintCity
 draws a prop of 2 by 2 game cells.  The light stays where it is as the tree turns.  The same options draw the same picture each time, and the window
 saves exactly what its command draws.  A Windows build's can differ from a Linux one's in a pixel or so.
 
+## Kinds
+
+The first eight are the city's.  A tree is grown and has an age.  A plant is made and has none.
+
+| Kind | Species | Made as |
+|---|---|---|
+| `plane` | Plane, *Platanus × hispanica* | a tree |
+| `poplar` | Poplar, *Populus nigra* | a tree |
+| `willow` | Willow, *Salix babylonica* | a tree |
+| `pine` | Pine, *Pinus sylvestris* | a tree |
+| `birch` | Birch, *Betula pendula* | a tree |
+| `oak` | Oak, *Quercus robur* | a tree |
+| `ginkgo` | Ginkgo, *Ginkgo biloba* | a tree |
+| `cherry` | Cherry, *Prunus serrulata* | a tree |
+| `fir` | Fir, *Abies alba* | a tree |
+| `box` | Box, *Buxus sempervirens* | a tree |
+| `baobab` | Baobab, *Adansonia digitata* | a tree |
+| `sequoia` | Giant sequoia, *Sequoiadendron giganteum* | a tree |
+| `japanese-maple` | Japanese maple, *Acer palmatum* | a tree |
+| `sugar-maple` | Sugar maple, *Acer saccharum* | a tree |
+| `umbrella-thorn` | Umbrella thorn, *Vachellia tortilis* | a tree |
+| `dragon-tree` | Dragon's blood tree, *Dracaena cinnabari* | a tree |
+| `jacaranda` | Jacaranda, *Jacaranda mimosifolia* | a tree |
+| `cypress` | Italian cypress, *Cupressus sempervirens* | a tree |
+| `stone-pine` | Stone pine, *Pinus pinea* | a tree |
+| `spruce` | Norway spruce, *Picea abies* | a tree |
+| `beech` | European beech, *Fagus sylvatica* | a tree |
+| `horse-chestnut` | Horse chestnut, *Aesculus hippocastanum* | a tree |
+| `olive` | Olive, *Olea europaea* | a tree |
+| `flame-tree` | Flame tree, *Delonix regia* | a tree |
+| `monkey-puzzle` | Monkey puzzle, *Araucaria araucana* | a tree |
+| `red-gum` | River red gum, *Eucalyptus camaldulensis* | a tree |
+| `magnolia` | Saucer magnolia, *Magnolia × soulangeana* | a tree |
+| `cedar` | Cedar of Lebanon, *Cedrus libani* | a tree |
+| `aspen` | Quaking aspen, *Populus tremuloides* | a tree |
+| `joshua-tree` | Joshua tree, *Yucca brevifolia* | a tree |
+| `quiver-tree` | Quiver tree, *Aloidendron dichotomum* | a tree |
+| `coconut-palm` | Coconut palm, *Cocos nucifera* | a plant |
+| `date-palm` | Date palm, *Phoenix dactylifera* | a plant |
+| `rhododendron` | Rhododendron, *Rhododendron ponticum* | a tree |
+| `bougainvillea` | Bougainvillea, *Bougainvillea glabra* | a tree |
+| `lilac` | Lilac, *Syringa vulgaris* | a tree |
+| `gorse` | Gorse, *Ulex europaeus* | a tree |
+| `hibiscus` | Hibiscus, *Hibiscus rosa-sinensis* | a tree |
+| `lavender` | Lavender, *Lavandula angustifolia* | a plant |
+| `hydrangea` | Hydrangea, *Hydrangea macrophylla* | a plant |
+| `rose` | Rose, *Rosa chinensis* | a plant |
+| `protea` | King protea, *Protea cynaroides* | a plant |
+| `pampas-grass` | Pampas grass, *Cortaderia selloana* | a plant |
+| `bamboo` | Moso bamboo, *Phyllostachys edulis* | a plant |
+| `wheat` | Wheat, *Triticum aestivum* | a plant |
+| `fountain-grass` | Fountain grass, *Cenchrus setaceus* | a plant |
+| `papyrus` | Papyrus, *Cyperus papyrus* | a plant |
+| `reed` | Common reed, *Phragmites australis* | a plant |
+| `blue-fescue` | Blue fescue, *Festuca glauca* | a plant |
+| `maize` | Maize, *Zea mays* | a plant |
+
+Each fills its own room in the picture, so they aren't drawn to one scale.
+
 ## Stages and Size
 
-A tree's stages are all the same tree.  It's grown once, and then loses leaves a clump at a time, and when it's dead some of its branches.
+A tree's stages are all the same tree.  It's grown once, and then loses leaves a clump at a time, and when it's dead some of its branches.  A plant
+loses them one at a time, and keeps its stems.  The city's eight have PaintCity's colours for a dying tree.  The others' leaves and flowers turn to
+straw.
 
 A tree is always made to fit its kind's room, so a younger one isn't drawn smaller.
 
 ## Changing the trees
 
-A tree's shape and bark are those of its species in ProceduralLib (`TreeSpecies.cpp`), as Sculpt's are.
+A tree's shape and bark, and its habitat, are those of its species in ProceduralLib (`TreeSpecies.cpp`, and `PlantKinds.cpp` for the plants), as
+Sculpt's are.
 
-`TreeKinds.cpp` has a row for each kind, its species, age, seed and colours, and one for each stage.  The leaves' colours, and how high and wide
-a tree may be, are PaintCity's (`gasTreeKinds` in `TreeModels.cpp`): change them together.  A tree is made as big as fits both, so one that's too
+`TreeKinds.cpp` has a row for each kind, its species, age, seed and room, and one for each stage.  The city's trees' leaves' colours, and how high and
+wide they may be, are PaintCity's (`gasTreeKinds` in `TreeModels.cpp`): change them together.  A tree is made as big as fits both, so one that's too
 wide for its height comes out low.
 
 Look at several seeds and ages after changing one.  The window is the quickest way.

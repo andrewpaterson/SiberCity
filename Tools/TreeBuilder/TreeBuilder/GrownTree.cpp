@@ -24,10 +24,12 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SupportLib/MeshEditor.h"
 #include "ProceduralLib/Leaf.h"
+#include "ProceduralLib/MeshPlant.h"
 #include "SiberCityLib/CityLayout.h"
 #include "GrownTree.h"
 
 
+#define TREE_CLUMP		9.0f	//How big a clump of leaves that goes together is, in joints.
 #define TREE_LEAST_SIZE	0.01f	//One that's no size at all would have no fit.
 
 
@@ -62,6 +64,7 @@ void CGrownTree::Class(void)
 	Transient();
 	U_Pointer(mpsKind);
 	M_Pointer(mpTree);
+	M_Pointer(mpWoody);
 	M_Pointer(mpMesh);
 	U_Unknown(CArrayLargeInt, maiParts);
 	U_Data(STreeSettings, msSettings);
@@ -74,9 +77,11 @@ void CGrownTree::Class(void)
 
 void CGrownTree::Free(void) { maiParts.Kill(); }
 const STreeKind* CGrownTree::GetKind(void) const { return mpsKind; }
-Ptr<CMeshTree> CGrownTree::GetTree(void) { return mpTree; }
+Ptr<CMeshGenerator> CGrownTree::GetTree(void) { return mpTree; }
+CStems* CGrownTree::GetStems(void) { return mpWoody.IsNull() ? NULL : mpWoody->GetStems(); }
+float32 CGrownTree::GetClump(void) { return mpWoody.IsNull() ? 0.0f : (float32)mpWoody->GetParameterValue(MTS_Joint) * TREE_CLUMP; }
 Ptr<CMesh> CGrownTree::GetMesh(void) { return mpMesh; }
-int32 CGrownTree::GetSeed(void) const { return (int32)msSettings.afValues[MTS_Seed]; }
+int32 CGrownTree::GetSeed(void) const { return (int32)msSettings.afValues[mpsKind->GetSetting(MTS_Seed, MPS_Seed)]; }
 bool CGrownTree::IsCoarse(void) const { return mbCoarse; }
 bool CGrownTree::IsWhole(void) const { return mbWhole; }
 bool CGrownTree::IsGrownFrom(const STreeKind* psKind, const STreeSettings* psSettings) const { return (psKind == mpsKind) && psSettings->Equals(&msSettings); }
@@ -107,7 +112,16 @@ void CGrownTree::Grow(int32* piStop)
 {
 	Ptr<CMeshEditor>	pEditor;
 
-	mpTree = OTMalloc<CMeshTree>();
+	mpWoody = NULL;
+	if (mpsKind->eGenerator == TKG_Tree)
+	{
+		mpWoody = OTMalloc<CMeshTree>();
+		mpTree = mpWoody;
+	}
+	else
+	{
+		mpTree = OTMalloc<CMeshPlant>();
+	}
 	msSettings.GiveTo(&mpTree);
 	mpTree->SetCoarse(mbCoarse);
 	mpTree->SetStop(piStop);
@@ -158,13 +172,13 @@ float32 CGrownTree::GetLeastSolid(void)
 	{
 		return 0.0f;
 	}
-	pcGrowth = mpTree->GetGrowth();
+	pcGrowth = mpWoody->GetGrowth();
 	fThickest = 0.0f;
 	for (u = 0; (u < pcGrowth->NumPoints()) && (pcGrowth->GetPoint(u)->iParent == -1); u++)
 	{
 		fThickest = fmaxf(fThickest, pcGrowth->GetPoint(u)->fRadius);
 	}
-	return (float32)mpTree->GetParameterValue(MTS_Solid) * fThickest;
+	return (float32)mpWoody->GetParameterValue(MTS_Solid) * fThickest;
 }
 
 
@@ -181,7 +195,7 @@ void CGrownTree::FindTubes(CArrayInt* paiStems)
 	int32	iSolid;
 	lsize	u;
 
-	pcStems = mpTree->GetStems();
+	pcStems = mpWoody->GetStems();
 	fLeast = GetLeastSolid();
 	for (u = 0; u < pcStems->NumStems(); u++)
 	{
@@ -214,19 +228,22 @@ void CGrownTree::FindParts(void)
 	int			iLast;
 	int			i;
 
-	GetMeshLeafSettings(&sLeaf, &mpTree, MTS_LeafWidth);
-	GetMeshFlowerSettings(&sFlower, &mpTree, MTS_FlowerSize);
+	GetMeshLeafSettings(&sLeaf, &mpTree, mpsKind->GetSetting(MTS_LeafWidth, MPS_LeafWidth));
+	GetMeshFlowerSettings(&sFlower, &mpTree, mpsKind->GetSetting(MTS_FlowerSize, MPS_FlowerSize));
 	acLeaves[0].Init(&sLeaf, 1, 0);
 	acLeaves[1].Init(&sFlower.sPetal, 1, 0);
 	aiStems.Init();
-	FindTubes(&aiStems);
+	if (mpWoody.IsNotNull())
+	{
+		FindTubes(&aiStems);
+	}
 	memset(aiFaces, 0, sizeof(aiFaces));
 	iTubes = 0;
 	iLast = -1;
 	for (i = 0; i < mpMesh->NumFaces(); i++)
 	{
 		iSheet = GetSheet(i);
-		if (iSheet == MGH_Twigs)
+		if ((iSheet == MGH_Twigs) && mpWoody.IsNotNull())
 		{
 			piCorners = mpMesh->GetFaceCorners(i);
 			iTubes += ((piCorners[0] > iLast) && (piCorners[1] > iLast) && (piCorners[2] > iLast)) ? 1 : 0;
@@ -243,7 +260,7 @@ void CGrownTree::FindParts(void)
 			maiParts.Add(TREE_NO_PART);
 		}
 	}
-	if (iTubes != (int32)aiStems.NumElements())
+	if (mpWoody.IsNotNull() && (iTubes != (int32)aiStems.NumElements()))
 	{
 		gcLogger.Error2(__METHOD__, " A ", mpsKind->szName, " has ", IntToString(iTubes), " twigs and should have ", IntToString((int32)aiStems.NumElements()), ".", NULL);
 	}

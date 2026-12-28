@@ -21,26 +21,26 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __TREE_SETTINGS_H__
 #define __TREE_SETTINGS_H__
 #include "BaseLib/Chars.h"
-#include "ProceduralLib/MeshTree.h"
+#include "ProceduralLib/MeshGenerator.h"
 #include "TreeKinds.h"
 
 
-//What a tree is grown from: a number for each of CMeshTree's settings, in its table's order.
+//What a tree is grown from: a number for each of its generator's settings, in its table's order.
 struct STreeSettings
 {
 	float64	afValues[MESH_GENERATOR_SETTINGS];	//0 past the last.
 
 	void	Init(const STreeKind* psKind);		//The kind's own.
-	void	ReadFrom(CMeshTree* pcTree);
-	void	GiveTo(CMeshTree* pcTree) const;
+	void	ReadFrom(CMeshGenerator* pcTree);
+	void	GiveTo(CMeshGenerator* pcTree) const;
 	bool	Equals(const STreeSettings* psOther) const;
 };
 
 
 //A setting is told on the command line by its name: Branch angle is --branch-angle.
 void	AppendSettingOption(CChars* pszDest, const char* szSetting);
-int32	FindSettingOption(CMeshTree* pcTree, const char* szOption);		//-1 if there's none.
-bool	ReadSettingOption(CMeshTree* pcTree, int32 iSetting, const char* szValue, float64* pfValue);	//False if it's no value for it.
+int32	FindSettingOption(CMeshGenerator* pcTree, const char* szOption);		//-1 if there's none.
+bool	ReadSettingOption(CMeshGenerator* pcTree, int32 iSetting, const char* szValue, float64* pfValue);	//False if it's no value for it.
 
 
 #endif // __TREE_SETTINGS_H__

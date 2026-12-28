@@ -52,7 +52,7 @@ Ptr<CSolidTexture> MakeTreeBark(const STreeKind* psKind, float32 fGrey)
 {
 	SSolidBark	sBark;
 
-	sBark = GetTreeSpecies(GetTreeKindSpecies(psKind))->sStem;
+	sBark = GetTreeKindPlant(psKind)->sStem;
 	sBark.sPlate = BlendShades(&sBark.sPlate, &gsDeadBark, fGrey);
 	sBark.sFurrow = BlendShades(&sBark.sFurrow, &gsDeadBark, fGrey * 0.5f);
 	return MakeSolidBark(LT_Transient, &sBark, TREE_BARK_SEED);
@@ -68,7 +68,7 @@ Ptr<CSolidTexture> MakeTreeFlowerCentre(const STreeKind* psKind)
 	const SPlantFlower*	psFlower;
 	int32				i;
 
-	psFlower = GetTreeSpecies(GetTreeKindSpecies(psKind))->psFlower;
+	psFlower = GetTreeKindPlant(psKind)->psFlower;
 	for (i = 0; psFlower == NULL; i++)
 	{
 		psFlower = GetTreeSpecies(i)->psFlower;

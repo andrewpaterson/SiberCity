@@ -22,6 +22,8 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "ProceduralLib/MeshPlant.h"
+#include "ProceduralLib/MeshTree.h"
 #include "TreeSettings.h"
 
 
@@ -34,14 +36,17 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 void STreeSettings::Init(const STreeKind* psKind)
 {
-	Ptr<CMeshTree>	pTree;
+	Ptr<CMeshGenerator>	pTree;
 
-	pTree = OTMalloc<CMeshTree>();
+	pTree = MakeTreeKindGenerator(psKind);
 	pTree->UsePreset(GetTreeKindSpecies(psKind));
-	pTree->SetParameterValue(MTS_Age, psKind->iAge);
-	pTree->SetParameterValue(MTS_Seed, psKind->iSeed);
-	pTree->SetParameterValue(MTS_LeafFaces, TREE_MOST_FACES);
-	pTree->SetParameterValue(MTS_FlowerFaces, TREE_MOST_FACES);
+	if (psKind->eGenerator == TKG_Tree)
+	{
+		pTree->SetParameterValue(MTS_Age, psKind->iAge);
+	}
+	pTree->SetParameterValue(psKind->GetSetting(MTS_Seed, MPS_Seed), psKind->iSeed);
+	pTree->SetParameterValue(psKind->GetSetting(MTS_LeafFaces, MPS_LeafFaces), TREE_MOST_FACES);
+	pTree->SetParameterValue(psKind->GetSetting(MTS_FlowerFaces, MPS_FlowerFaces), TREE_MOST_FACES);
 	ReadFrom(&pTree);
 }
 
@@ -50,7 +55,7 @@ void STreeSettings::Init(const STreeKind* psKind)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void STreeSettings::ReadFrom(CMeshTree* pcTree)
+void STreeSettings::ReadFrom(CMeshGenerator* pcTree)
 {
 	int32	i;
 
@@ -66,7 +71,7 @@ void STreeSettings::ReadFrom(CMeshTree* pcTree)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void STreeSettings::GiveTo(CMeshTree* pcTree) const
+void STreeSettings::GiveTo(CMeshGenerator* pcTree) const
 {
 	int32	i;
 
@@ -101,7 +106,7 @@ void AppendSettingOption(CChars* pszDest, const char* szSetting)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-int32 FindSettingOption(CMeshTree* pcTree, const char* szOption)
+int32 FindSettingOption(CMeshGenerator* pcTree, const char* szOption)
 {
 	CChars	szName;
 	bool	bFound;
@@ -127,7 +132,7 @@ int32 FindSettingOption(CMeshTree* pcTree, const char* szOption)
 // The generator takes any number, so its range is kept to here.
 //
 //////////////////////////////////////////////////////////////////////////
-bool ReadSettingOption(CMeshTree* pcTree, int32 iSetting, const char* szValue, float64* pfValue)
+bool ReadSettingOption(CMeshGenerator* pcTree, int32 iSetting, const char* szValue, float64* pfValue)
 {
 	const SMeshModifierParameter*	psParameter;
 	char*							szEnd;

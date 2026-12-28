@@ -218,7 +218,8 @@ void CTreeWindow::AddComponents(STreeDrawing* psDrawing)
 	pSettings->SetSizedByContent(true);	//What it scrolls over.
 	pSettings->SetAlignment(CSH_Stretch, CSV_Stretch);
 	pSettings->AddComponent(mpPanel->GetForm(), 0, 0, 1, 1, 1, 0);
-	pSettings->AddComponent(OTMalloc<CFillContainer>(mpWindow), 0, 1, 1, 1, 0, 1);	//What room there is left is under the rows.
+	pSettings->AddComponent(mpPanel->GetGrowthForm(), 0, 1, 1, 1, 1, 0);
+	pSettings->AddComponent(OTMalloc<CFillContainer>(mpWindow), 0, 2, 1, 1, 0, 1);	//What room there is left is under the rows.
 	pScroll = OTMalloc<CScrollPane>(mpWindow, mpTheme);
 	pScroll->SetContent(pSettings);
 	pScroll->SetPolicy(SBO_Horizontal, SPP_Never);

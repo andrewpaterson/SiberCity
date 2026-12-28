@@ -23,6 +23,12 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "TreePanel.h"
 
 
+#define TREE_PANEL_HABITAT_WIDTH	270	//What a line of it may take, in pixels.
+
+
+static const char* gaszTreePanelHabitat[TREE_PANEL_HABITAT] = { "Name", "From", "Climate", "Ground" };
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -30,10 +36,13 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 void CTreePanel::Init(Ptr<CWindow> pWindow, SDialogLook* psLook, STreeDrawing* psDrawing)
 {
 	static const char*	aszTurns[] = { "1", "2", "3", "4", "All, side by side" };
+	Ptr<CLabel>			pLine;
 	int32				i;
 
 	PreInit();
 	mcChanged.Init();
+	mapHabitat.Init();
+	mpTree = NULL;
 	mpForm = OTMalloc<CForm>(pWindow, psLook);
 	mpForm->SetAlignment(CSH_Stretch, CSV_Top);
 	mpKind = mpForm->AddComboBox("Species", NULL, 0, -1);
@@ -52,10 +61,17 @@ void CTreePanel::Init(Ptr<CWindow> pWindow, SDialogLook* psLook, STreeDrawing* p
 	mpScale = AddNumber(psLook, "Scale", TREE_PANEL_MOST_SCALE, psDrawing->iScale);
 	mpRays = AddNumber(psLook, "Rays", TREE_MOST_RAYS, psDrawing->iRays);
 
-	mpTree = OTMalloc<CMeshTree>();
-	mpForm->AddDivider("Growth");
-	mpRows = OTMalloc<CModifierParameterRows>(mpForm, psLook->pcTheme);
-	mpRows->Add(mpTree);
+	for (i = 0; i < TREE_PANEL_HABITAT; i++)
+	{
+		pLine = OTMalloc<CLabel>(pWindow, (i == 0) ? psLook->pcTheme->GetFont() : psLook->pcDimFont, "");
+		pLine->SetMultiLine(true);
+		pLine->SetAlignment(CSH_Left, CSV_Center);
+		mapHabitat.Add(pLine);
+		mpForm->AddRow(gaszTreePanelHabitat[i], pLine);
+	}
+	mpGrowth = OTMalloc<CForm>(pWindow, psLook);
+	mpGrowth->SetAlignment(CSH_Stretch, CSV_Top);
+	mpRows = OTMalloc<CModifierParameterRows>(mpGrowth, psLook->pcTheme);
 
 	mpKind->GetSelectionEvent()->Add(this, &CTreePanel::UseKind);
 	mpStage->GetSelectionEvent()->Add(this, &CTreePanel::Changed);
@@ -79,7 +95,10 @@ void CTreePanel::Class(void)
 	M_Pointer(mpTurn);
 	M_Pointer(mpScale);
 	M_Pointer(mpRays);
+	M_Pointer(mpGrowth);
+	M_Embedded(mapHabitat);
 	M_Pointer(mpTree);
+	U_Enum(meGenerator);
 	M_Pointer(mpRows);
 	U_Unknown(CComponentEvent<CTreePanel>, mcChanged);
 }
@@ -87,6 +106,7 @@ void CTreePanel::Class(void)
 
 void CTreePanel::Free(void) { mcChanged.Kill(); }
 Ptr<CForm> CTreePanel::GetForm(void) const { return mpForm; }
+Ptr<CForm> CTreePanel::GetGrowthForm(void) const { return mpGrowth; }
 CComponentEvent<CTreePanel>* CTreePanel::GetChangeEvent(void) { return &mcChanged; }
 void CTreePanel::Changed(void) { mcChanged.Call(this); }
 
@@ -126,13 +146,81 @@ void CTreePanel::GetPicture(STreePicture* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Breaks a text at its spaces into lines that fit the panel.
+//
+//////////////////////////////////////////////////////////////////////////
+static void BreakLines(char* szText, Ptr<CFont> pFont)
+{
+	char*	szLine;
+	char*	szSpace;
+	char*	szEnd;
+
+	szLine = szText;
+	szSpace = NULL;
+	for (szEnd = szText; *szEnd != 0; szEnd++)
+	{
+		if ((szSpace != NULL) && ((szEnd[1] == ' ') || (szEnd[1] == 0)) && (pFont->CalculateWidth(szLine, szEnd + 1 - szLine) > TREE_PANEL_HABITAT_WIDTH))
+		{
+			*szSpace = '\n';
+			szLine = szSpace + 1;
+			szSpace = NULL;
+		}
+		if (*szEnd == ' ')
+		{
+			szSpace = szEnd;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreePanel::ShowHabitat(void)
+{
+	const SPlantSpecies*	psSpecies;
+	const char*				aszLines[TREE_PANEL_HABITAT];
+	CChars					szBroken;
+	int32					i;
+
+	psSpecies = GetTreeKindPlant(GetTreeKind(mpKind->GetSelected()));
+	aszLines[0] = psSpecies->szLatin;
+	aszLines[1] = psSpecies->psHabitat->szFrom;
+	aszLines[2] = psSpecies->psHabitat->szClimate;
+	aszLines[3] = psSpecies->psHabitat->szGround;
+	for (i = 0; i < TREE_PANEL_HABITAT; i++)
+	{
+		szBroken.Init(aszLines[i]);
+		BreakLines(szBroken.Text(), mapHabitat.Get(i)->GetFont());
+		mapHabitat.Get(i)->SetText(szBroken.Text());
+		szBroken.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another generator has other settings, so the rows are made again.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTreePanel::UseKind(void)
 {
-	STreeSettings	sSettings;
+	const STreeKind*	psKind;
+	STreeSettings		sSettings;
 
-	sSettings.Init(GetTreeKind(mpKind->GetSelected()));
+	psKind = GetTreeKind(mpKind->GetSelected());
+	if (mpTree.IsNull() || (meGenerator != psKind->eGenerator))
+	{
+		meGenerator = psKind->eGenerator;
+		mpTree = MakeTreeKindGenerator(psKind);
+		mpRows->Forget();
+		mpGrowth->RemoveAllRows();
+		mpGrowth->AddDivider("Growth");
+		mpRows->Add(mpTree);
+	}
+	ShowHabitat();
+	sSettings.Init(psKind);
 	sSettings.GiveTo(&mpTree);
 	mpRows->ShowValues();
 	Changed();

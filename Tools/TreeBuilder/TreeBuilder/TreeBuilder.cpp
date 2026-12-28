@@ -64,7 +64,7 @@ enum ETreeBuilderOption
 
 static const SProgramOption	gasOptions[TBO_Max] =
 {
-	{"--kind", "plane|poplar|willow|pine|birch|oak|ginkgo|cherry|fir|bush|all"},
+	{"--kind", "<kind>|all"},
 	{"--stage", "lush|well|thin|dying|dead|all"},
 	{"--turn", "<1 to 4>|all"},
 	{"--scale", "<1 to 16>"},
@@ -151,14 +151,12 @@ static bool IsPictureName(const char* szTo)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void PrintHelp(CMeshTree* pcTree)
+static void PrintSettings(CMeshGenerator* pcTree)
 {
 	const SMeshModifierParameter*	psParameter;
 	CChars							szName;
 	int32							i;
 
-	PrintUsage("TreeBuilder", gasOptions, TBO_Max);
-	printf("\nand any of the tree's settings, to have in place of its kind's own:\n");
 	for (i = 0; i < pcTree->NumParameters(); i++)
 	{
 		psParameter = pcTree->GetParameter(i);
@@ -167,17 +165,71 @@ static void PrintHelp(CMeshTree* pcTree)
 		printf("  %-16s <%g to %.8g>%s%s\n", szName.Text(), psParameter->fMinimum, psParameter->fMaximum, (psParameter->eKind == MMPK_Whole) ? ", whole" : "", (psParameter->eUnits == MMPU_Degrees) ? ", in degrees" : "");
 		szName.Kill();
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The settings are the kind's generator's, or both's when it isn't known which.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PrintHelp(const STreeKind* psKind)
+{
+	int32	iGenerator;
+	int32	i;
+
+	PrintUsage("TreeBuilder", gasOptions, TBO_Max);
+	printf("\nA kind is one of these, and all is the city's own, the first %d:\n", NumCityTreeKinds());
+	for (i = 0; i < NumTreeKinds(); i++)
+	{
+		printf("  %-16s %s\n", GetTreeKind(i)->szName, GetTreeKindPlant(GetTreeKind(i))->szLatin);
+	}
+	for (iGenerator = 0; iGenerator < TKG_Max; iGenerator++)
+	{
+		if ((psKind == NULL) || (psKind->eGenerator == iGenerator))
+		{
+			for (i = 0; GetTreeKind(i)->eGenerator != iGenerator; i++)
+			{
+			}
+			printf((iGenerator == TKG_Tree) ? "\nA tree or a bush that's grown has these settings:\n" : "\nA palm, a grass or another plant that isn't grown has these settings:\n");
+			PrintSettings(&MakeTreeKindGenerator(GetTreeKind(i)));
+		}
+	}
 	printf("\nWith nothing at all it opens a window to play with a tree in.\n");
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A setting's option isn't in the table: pcTree's own table has it.  False, having said what's wrong, if they won't do.
+// Wherever it is on the command line, as which settings there are is by it.  NULL for all of them, or none told.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool ReadOptions(int argc, char* argv[], CMeshTree* pcTree, STreeBuilderOptions* psOptions)
+static const STreeKind* FindKindTold(int argc, char* argv[])
 {
+	int32	iKind;
+	int		i;
+
+	for (i = 1; i + 1 < argc; i++)
+	{
+		if (StringCompare(argv[i], gasOptions[TBO_Kind].szName) == 0)
+		{
+			iKind = FindTreeKind(argv[i + 1]);
+			return (iKind == TREE_BUILDER_NONE) ? NULL : GetTreeKind(iKind);
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A setting's option isn't in the table: the generator's own table has it.  False, having said what's wrong, if they won't do.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ReadOptions(int argc, char* argv[], STreeBuilderOptions* psOptions)
+{
+	const STreeKind*	psKind;
+	Ptr<CMeshGenerator>	pTree;
 	const char*	szOption;
 	const char*	szValue;
 	int32		iOption;
@@ -185,15 +237,17 @@ static bool ReadOptions(int argc, char* argv[], CMeshTree* pcTree, STreeBuilderO
 	bool		bResult;
 	int			i;
 
+	psKind = FindKindTold(argc, argv);
+	pTree = MakeTreeKindGenerator((psKind == NULL) ? GetTreeKind(0) : psKind);
 	i = 1;
 	while (i < argc)
 	{
 		szOption = argv[i];
-		iSetting = FindSettingOption(pcTree, szOption);
+		iSetting = FindSettingOption(&pTree, szOption);
 		if (iSetting != -1)
 		{
 			psOptions->abSettings[iSetting] = true;
-			bResult = (i + 1 < argc) && ReadSettingOption(pcTree, iSetting, argv[i + 1], &psOptions->afSettings[iSetting]);
+			bResult = (i + 1 < argc) && ReadSettingOption(&pTree, iSetting, argv[i + 1], &psOptions->afSettings[iSetting]);
 			i += 2;
 		}
 		else
@@ -203,14 +257,14 @@ static bool ReadOptions(int argc, char* argv[], CMeshTree* pcTree, STreeBuilderO
 		}
 		if (!bResult)
 		{
-			PrintHelp(pcTree);
+			PrintHelp(psKind);
 			printf("\n%s isn't an option, or it doesn't have a value that it can be.\n", szOption);
 			return false;
 		}
 	}
 	if (!psOptions->bKind)
 	{
-		PrintHelp(pcTree);
+		PrintHelp(psKind);
 		printf("\nThere's no --kind to say which tree to draw.\n");
 		return false;
 	}
@@ -259,7 +313,8 @@ static bool BuildPicture(Ptr<CGrownTree> pGrown, CTreeTracer* pcTracer, STreePic
 //////////////////////////////////////////////////////////////////////////
 static bool BuildKind(int32 iKind, CTreeTracer* pcTracer, STreeBuilderOptions* psOptions)
 {
-	const STreeKind*	psKind;
+	const STreeKind*		psKind;
+	const SPlantSpecies*	psSpecies;
 	Ptr<CGrownTree>		pGrown;
 	STreePicture		sPicture;
 	bool				bResult;
@@ -275,6 +330,8 @@ static bool BuildKind(int32 iKind, CTreeTracer* pcTracer, STreeBuilderOptions* p
 		sPicture.sSettings.afValues[i] = psOptions->abSettings[i] ? psOptions->afSettings[i] : sPicture.sSettings.afValues[i];
 	}
 
+	psSpecies = GetTreeKindPlant(psKind);
+	printf("%s: %s.  %s.  %s.  %s.\n", psKind->szName, psSpecies->szLatin, psSpecies->psHabitat->szFrom, psSpecies->psHabitat->szClimate, psSpecies->psHabitat->szGround);
 	pGrown = OTMalloc<CGrownTree>(psKind, &sPicture.sSettings);
 	printf("%s: %d faces, %.1f fine cells high of %.1f and %.1f wide of %.1f\n", psKind->szName, pGrown->GetMesh()->NumFaces(), pGrown->GetHigh() * pGrown->GetFit(), psKind->fHigh,
 		pGrown->GetWide() * pGrown->GetFit(), psKind->fWide);
@@ -328,7 +385,6 @@ static bool BuildTrees(STreeBuilderOptions* psOptions)
 static bool RunTreeBuilder(int argc, char* argv[])
 {
 	STreeBuilderOptions	sOptions;
-	Ptr<CMeshTree>		pTree;
 
 	memset(&sOptions, 0, sizeof(sOptions));
 	sOptions.szTo = TREE_BUILDER_FOLDER;
@@ -339,8 +395,7 @@ static bool RunTreeBuilder(int argc, char* argv[])
 		return OpenTreeWindow(&sOptions.sDrawing);
 	}
 
-	pTree = OTMalloc<CMeshTree>();
-	if (!ReadOptions(argc, argv, &pTree, &sOptions))
+	if (!ReadOptions(argc, argv, &sOptions))
 	{
 		return false;
 	}

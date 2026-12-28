@@ -23,6 +23,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/MeshBake.h"
+#include "ProceduralLib/MeshPlant.h"
 #include "SiberCityLib/CityLayout.h"
 #include "SiberCityLib/ColourPicture.h"
 #include "TreeBarks.h"
@@ -33,8 +34,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #define TREE_SHEET_SIZE		512			//Texels, each way,
 #define TREE_COARSE_SHEET	128			//and a coarse tree's.
 #define TREE_GAMMA			2.2f
-#define TREE_CLUMP			9.0f		//How big a clump of leaves that goes together is, in joints,
-#define TREE_CLUMPED		0.85f		//and how much it does: 1 for all of it.
+#define TREE_CLUMPED		0.85f		//How much a clump of leaves goes together: 1 for all of it.
 #define TREE_LEAF_THROUGH	0.4f
 #define TREE_TURNING		0.8f		//How unlike each other leaves are when half of them have turned.
 
@@ -174,7 +174,7 @@ void CStagedTree::Free(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A 1 for each stem that has broken off, with every stem that's on it.  A trunk never does.
+// A 1 for each stem that has broken off, with every stem that's on it.  A trunk never does, nor a plant that isn't grown.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStagedTree::FindBroken(CArrayInt* paiBroken)
@@ -184,8 +184,8 @@ void CStagedTree::FindBroken(CArrayInt* paiBroken)
 	bool	bBroken;
 	lsize	u;
 
-	pcStems = mpGrown->GetTree()->GetStems();
-	for (u = 0; u < pcStems->NumStems(); u++)
+	pcStems = mpGrown->GetStems();
+	for (u = 0; (pcStems != NULL) && (u < pcStems->NumStems()); u++)
 	{
 		psStem = pcStems->GetStem(u);
 		bBroken = (psStem->iParent != -1) && ((paiBroken->GetValue(psStem->iParent) != 0) || (GeneratorRandom((uint32)mpGrown->GetSeed(), STR_Broken, psStem->iNumber) < mpsStage->fBroken));
@@ -220,13 +220,17 @@ bool CStagedTree::IsKept(int32 iFace, CArrayInt* paiBroken)
 		return paiBroken->GetValue(iPart) == 0;
 	}
 
+	fKeep = mpsStage->fKeep;
+	if (mpGrown->GetClump() == 0.0f)
+	{
+		return GeneratorRandom((uint32)mpGrown->GetSeed(), STR_Kept, iPart, iSheet) < fKeep;
+	}
 	for (iFirst = iFace; (iFirst > 0) && (mpGrown->GetPart(iFirst - 1) == iPart) && (mpGrown->GetSheet(iFirst - 1) == iSheet); iFirst--)
 	{
 	}
 	sFoot = *mpGrown->GetMesh()->GetPosition(mpGrown->GetMesh()->GetFaceCorners(iFirst)[0]);
-	sFoot /= (float32)mpGrown->GetTree()->GetParameterValue(MTS_Joint) * TREE_CLUMP;
+	sFoot /= mpGrown->GetClump();
 	CellularNoise(&sClump, &sFoot, (uint32)mpGrown->GetSeed(), 0.0f);
-	fKeep = mpsStage->fKeep;
 	fKeep += (sClump.fCell < fKeep) ? (1.0f - fKeep) * TREE_CLUMPED : -fKeep * TREE_CLUMPED;
 	return GeneratorRandom((uint32)mpGrown->GetSeed(), STR_Kept, iPart, iSheet) < fKeep;
 }
@@ -292,16 +296,18 @@ void CStagedTree::BakeFoliage(int32 iSheet, const SSolidLeaf* psLeaf, const SSol
 void CStagedTree::BakeSheets(void)
 {
 	const STreeKind*	psKind;
+	STreeColours		sColours;
 	Ptr<CSolidTexture>	pBark;
 
 	psKind = mpGrown->GetKind();
+	GetTreeKindColours(psKind, &sColours);
 	pBark = MakeTreeBark(psKind, mpsStage->fGrey);
 	mpBark = mpGrown->GetTree()->PlaceTexture(LT_Transient, PSL_Stem, pBark);
 	macSheets[MGH_Twigs].Bake(mpGrown->GetTree()->MakeSheet(LT_Transient, MGH_Twigs), pBark, GetSheetSize());
-	BakeFoliage(MGH_Leaves, &psKind->sLeaf, &psKind->sSick);
-	if (mpGrown->GetTree()->GetParameterValue(MTS_Flowers) > 0)
+	BakeFoliage(MGH_Leaves, &sColours.sLeaf, &sColours.sSick);
+	if (mpGrown->GetTree()->GetParameterValue(psKind->GetSetting(MTS_Flowers, MPS_Flowers)) > 0)
 	{
-		BakeFoliage(MGH_Petals, &psKind->sPetal, &psKind->sFaded);
+		BakeFoliage(MGH_Petals, &sColours.sPetal, &sColours.sFaded);
 		macSheets[MGH_Centres].Bake(mpGrown->GetTree()->MakeSheet(LT_Transient, MGH_Centres), MakeTreeFlowerCentre(psKind), GetSheetSize());
 	}
 }

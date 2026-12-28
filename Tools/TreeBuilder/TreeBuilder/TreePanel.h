@@ -20,14 +20,17 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __TREE_PANEL_H__
 #define __TREE_PANEL_H__
+#include "StandardLib/Array.h"
 #include "SceneViewLib/ModifierParameterRows.h"
 #include "WindowLib/ComboBox.h"
 #include "WindowLib/ComponentEvent.h"
 #include "WindowLib/Form.h"
+#include "WindowLib/Label.h"
 #include "WindowLib/NumberField.h"
 #include "TreePicture.h"
 
 
+#define TREE_PANEL_HABITAT		4	//Its Latin name, where it's from, the climate and the ground.
 #define TREE_PANEL_MOST_SCALE	8	//More than that of all of the turns is too much to look at.
 
 
@@ -46,7 +49,10 @@ protected:
 	Ptr<CComboBox>					mpTurn;
 	Ptr<CNumberField>				mpScale;
 	Ptr<CNumberField>				mpRays;
-	Ptr<CMeshTree>					mpTree;		//What the settings are kept in.  It's never grown.
+	Ptr<CForm>						mpGrowth;	//Its settings, which another generator has others of.
+	CArray<CLabel>					mapHabitat;	//TREE_PANEL_HABITAT of them.
+	Ptr<CMeshGenerator>				mpTree;		//What the settings are kept in.  It's never grown.
+	ETreeKindGenerator				meGenerator;	//Which it is.
 	Ptr<CModifierParameterRows>		mpRows;
 	CComponentEvent<CTreePanel>		mcChanged;
 
@@ -56,6 +62,7 @@ public:
 	void							Free(void) override;
 
 	Ptr<CForm>						GetForm(void) const;
+	Ptr<CForm>						GetGrowthForm(void) const;	//To be put under it.
 	void							GetPicture(STreePicture* psDest);
 	void							UseKind(void);		//All of its settings are its kind's own again.
 	CComponentEvent<CTreePanel>*	GetChangeEvent(void);
@@ -63,6 +70,7 @@ public:
 	void							Changed(void);
 
 protected:
+	void							ShowHabitat(void);
 	Ptr<CNumberField>				AddNumber(SDialogLook* psLook, const char* szName, int32 iMost, int32 iValue);
 };
 

@@ -54,11 +54,11 @@ static void AppendNumber(CChars* pszDest, float64 fValue)
 //////////////////////////////////////////////////////////////////////////
 void AppendTreeCommand(CChars* pszDest, STreePicture* psPicture)
 {
-	Ptr<CMeshTree>	pTree;
-	STreeSettings	sOwn;
-	int32			i;
+	Ptr<CMeshGenerator>	pTree;
+	STreeSettings		sOwn;
+	int32				i;
 
-	pTree = OTMalloc<CMeshTree>();
+	pTree = MakeTreeKindGenerator(GetTreeKind(psPicture->iKind));
 	sOwn.Init(GetTreeKind(psPicture->iKind));
 	pszDest->Append("TreeBuilder --kind ")->Append(GetTreeKind(psPicture->iKind)->szName)->Append(" --stage ")->Append(GetTreeStage(psPicture->iStage)->szName)->Append(" --turn ");
 	if (psPicture->iTurn == TREE_ALL_TURNS)

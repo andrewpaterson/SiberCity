@@ -23,20 +23,39 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PlantSpecies.h"
 
 
-//A kind of the city's trees: which of ProceduralLib's species it is (CMeshTree's presets), which is its shape and its bark, and what's the city's about it:
-//how old it is, the room it has, and its leaves' colours.
+//Which of ProceduralLib's generators makes a kind.
+enum ETreeKindGenerator
+{
+	TKG_Tree,		//CMeshTree, and its species is one of TreeSpecies's.
+	TKG_Plant,		//CMeshPlant, for a palm, a grass and the like, and it's one of PlantKinds's.
+	TKG_Max,
+};
+
+
+//What colour a kind's leaves and petals are, and when it's dying.
+struct STreeColours
+{
+	SSolidLeaf	sLeaf;
+	SSolidShade	sSick;
+	SSolidLeaf	sPetal;		//The cherry's, for one that only has blossom if it's told to.
+	SSolidShade	sFaded;
+};
+
+
+//A kind of tree, bush or grass: which of ProceduralLib's species it is, which is its shape, its bark, its habitat and mostly its colours, how old it is and the
+//room it has.  The city's own have their leaves' colours from PaintCity.
 struct STreeKind
 {
 	const char*			szName;
 	const char*			szSpecies;
-	int32				iAge;
+	ETreeKindGenerator	eGenerator;
+	int32				iAge;		//0 for a plant that isn't grown.
 	int32				iSeed;		//One that's a good example of it.
 	float32				fHigh;		//In fine cells, and how far out it goes from its middle, as PaintCity's gasTreeKinds has them.
 	float32				fWide;
-	SSolidLeaf			sLeaf;
-	SSolidShade			sSick;		//Its leaves when it's dying.
-	SSolidLeaf			sPetal;		//The cherry's, for one that only has blossom if it's told to.
-	SSolidShade			sFaded;		//Its petals when it's dying.
+	const STreeColours*	psColours;	//NULL for its species's.
+
+	int32	GetSetting(int32 iTree, int32 iPlant) const;	//Which of the two is its generator's.
 };
 
 
@@ -52,10 +71,13 @@ struct STreeStage
 
 
 int32					NumTreeKinds(void);
-int32					NumCityTreeKinds(void);	//The first of them are the city's.  The others are the rest of ProceduralLib's species.
+int32					NumCityTreeKinds(void);	//The first of them are the city's.  The others are ProceduralLib's species.
 const STreeKind*		GetTreeKind(int32 iKind);
 int32					FindTreeKind(const char* szName);	//-1 if there's none of that name.
-int32					GetTreeKindSpecies(const STreeKind* psKind);	//Its number, as GetTreeSpecies has it.
+int32					GetTreeKindSpecies(const STreeKind* psKind);	//Its number, among its generator's presets.
+const SPlantSpecies*	GetTreeKindPlant(const STreeKind* psKind);
+Ptr<CMeshGenerator>		MakeTreeKindGenerator(const STreeKind* psKind);	//With its own settings yet to be given.
+void					GetTreeKindColours(const STreeKind* psKind, STreeColours* psDest);
 
 int32					NumTreeStages(void);
 const STreeStage*		GetTreeStage(int32 iStage);

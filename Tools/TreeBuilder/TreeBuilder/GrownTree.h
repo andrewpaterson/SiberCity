@@ -22,6 +22,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #define __GROWN_TREE_H__
 #include "BaseLib/ArrayInt.h"
 #include "ProceduralLib/MeshTree.h"
+#include "ProceduralLib/MeshTree.h"
 #include "TreeSettings.h"
 
 
@@ -30,7 +31,7 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 
 //One tree with everything it could have, that its stages are made from by taking away.  It's grown once, so they're all the same tree.
 //
-//Its mesh is CMeshTree's: y is up, and its trunk stands at the origin.
+//Its mesh is its generator's: y is up, and it stands at the origin.
 //
 //A coarse one is grown in less time and has fewer leaves, that are larger, to be looked at while the whole one's grown.
 //
@@ -41,9 +42,11 @@ CONSTRUCTABLE(CGrownTree);
 DESTRUCTABLE(CGrownTree);
 protected:
 	const STreeKind*	mpsKind;
-	Ptr<CMeshTree>		mpTree;
+	Ptr<CMeshGenerator>	mpTree;
+	Ptr<CMeshTree>		mpWoody;	//The same one, or NULL for a plant that isn't grown.
 	Ptr<CMesh>			mpMesh;
-	CArrayLargeInt		maiParts;	//What each face is part of: a twig's stem, a leaf or a petal, each counted from 0.  TREE_NO_PART for thick wood.
+	CArrayLargeInt		maiParts;	//What each face is part of: a twig's stem, a leaf or a petal, each counted from 0.  TREE_NO_PART for thick wood,
+								//and for the stems of a plant that isn't grown.
 	STreeSettings		msSettings;
 	bool				mbCoarse;
 	bool				mbWhole;
@@ -56,7 +59,9 @@ public:
 	void	Free(void) override;
 
 	const STreeKind*	GetKind(void) const;
-	Ptr<CMeshTree>		GetTree(void);
+	Ptr<CMeshGenerator>	GetTree(void);
+	CStems*				GetStems(void);	//NULL for a plant that isn't grown.
+	float32				GetClump(void);	//How big a clump of its leaves is that goes together, 0 for none.
 	Ptr<CMesh>			GetMesh(void);
 	int32				GetSeed(void) const;
 	bool				IsCoarse(void) const;
