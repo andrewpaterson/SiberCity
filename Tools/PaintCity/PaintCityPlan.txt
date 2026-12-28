@@ -1,5 +1,5 @@
-Status: in progress 2026-12-28 — steps 2 to 4 and wallsheets are built, and their Python is gone: every table and picture is the same
-Next: peoplemodels (step 5)
+Status: in progress 2026-12-28 — steps 2 to 5 are built, and their Python is gone: every table and picture is the same
+Next: peoplepainted (step 6)
 
 PaintCity: the Python that makes SiberCity's pictures as one C++ program
 =======================================================================
@@ -41,6 +41,8 @@ Steps
 5. peoplemodels, and wallsheets.
    Done: wallsheets.  All 66 sheets are the same, in 1.4 seconds.  The doors that slide are to be a step of "walls finish", which
    SiberCity Graphics will write once the user has said how they look: without it, that would put the old doors back.
+   Done: peoplemodels.  All 7,200 pictures of 65 styles, both tables, the guides and Things.png are the same, in 2.3 seconds,
+   where Python took 99.  figure.py, poses.py, wardrobe.py, things.py and what's left of people.py stay for step 6's scripts.
 6. peoplepainted, in the order make.py runs it, then faults.py and the pictures to look at.
 7. Everything from clean, the game built with it, and people looked at in WatchPeople.  The READMEs and Pictures/README.md.
 
@@ -50,6 +52,9 @@ differ, as it's compressed by other code.  "people faults known" finds 24 of 24.
 What was found
 --------------
 
+- Built for Linux it makes the same tables, but 671 pictures aren't the same as those made on Windows, most by a few pixels:
+  its maths library's last bits are others.  So pictures are only made on Windows.
+- Built for Win32 it makes the same, but for 7 pixels of one sheet, Top/dress.png.  So pictures are made with the x64 build.
 - Common.props has fast floating point and AVX2.  PaintCity is built with strict, or its last bits aren't Python's.
 - Python's x ** 2 is pow(x, 2), which isn't x * x once in about 500 times.  Its hypot and dist (3.9) scale by the greatest and
   sum with a correction: sqrt(x * x + y * y) differs from them once in three times.  Its % takes the sign of what it divides by.

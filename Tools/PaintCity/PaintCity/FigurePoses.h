@@ -1,0 +1,143 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela PaintCity
+
+Codaphela PaintCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela PaintCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __FIGURE_POSES_H__
+#define __FIGURE_POSES_H__
+#include "Figure.h"
+
+
+//Legs and arms are chosen separately: see Part C of IndoorsPeopleAndBehaviourPlan.txt.
+enum ELegPose
+{
+	LP_Standing,
+	LP_Leaning,
+	LP_Walking,
+	LP_Dawdling,
+	LP_Running,
+	LP_Sitting,
+	LP_Crouching,
+	LP_Lying,
+
+	LP_Max,
+};
+
+
+enum EArmPose
+{
+	AP_Down,
+	AP_Swinging,
+	AP_Pumping,
+	AP_Forward,
+	AP_ToHead,
+	AP_Reaching,
+	AP_InPockets,
+
+	AP_Max,
+};
+
+
+enum EFigureBuild
+{
+	FB_Man,
+	FB_Woman,
+	FB_Child,
+
+	FB_Max,
+};
+
+
+#define FIGURE_STEPS	8		//Frames of a walk, 54 / 64 of a fine cell of ground apart.
+#define LYING_LEAN		-90
+#define FIGURE_SIDES	2		//Their right, at y > 0, and their left.
+
+
+//How long someone's bones are.
+struct SFigureBuild
+{
+	const char*	szName;
+	float64		fThigh;
+	float64		fShin;
+	float64		fAnkle;
+	float64		fHips;
+	float64		fShoulders;
+	float64		fTrunk;
+	float64		fNeck;
+	float64		fUpper;
+	float64		fFore;
+	float64		fHead;
+	bool		bWoman;
+
+	float64		GetHip(void) const;		//How high the hips are, standing.
+	bool		IsGrown(void) const;
+};
+
+
+struct SLegJoints
+{
+	SFloat64Vec3	sHip;
+	SFloat64Vec3	sKnee;
+	SFloat64Vec3	sAnkle;
+	SFloat64Vec3	sToe;
+	SFloat64Vec3	sHeel;
+};
+
+
+struct SFigureLegs
+{
+	SFloat64Vec3	sHips;
+	float64			fLean;		//Degrees forward.
+	SLegJoints		asSides[FIGURE_SIDES];
+};
+
+
+struct SArmJoints
+{
+	SFloat64Vec3	sShoulder;
+	SFloat64Vec3	sElbow;
+	SFloat64Vec3	sHand;
+};
+
+
+//The arms, and the trunk they're on.
+struct SFigureArms
+{
+	SFloat64Vec3	sHips;
+	SFloat64Vec3	sUp;		//Along the trunk, and out of its front.
+	SFloat64Vec3	sOut;
+	float64			fTrunk;
+	SFloat64Vec3	sHead;
+	SArmJoints		asSides[FIGURE_SIDES];
+
+	SFloat64Vec3	GetTrunk(float64 fUp, float64 fForward = 0) const;	//The spine, from 0 at the hips to 1 at the shoulders.
+};
+
+
+extern const SFigureBuild	gasFigureBuilds[FB_Max];
+extern const uint16			gauiSideBones[FIGURE_SIDES];		//RIGHT_BONE and LEFT_BONE.
+extern const int32			gaiSides[FIGURE_SIDES];				//Which way y is.
+extern const int32			gaiLegFrames[LP_Max];
+
+
+void	PoseLegs(SFigureLegs* psDest, const SFigureBuild* psBuild, ELegPose ePose, int32 iFrame);
+void	PoseArms(SFigureArms* psDest, const SFigureBuild* psBuild, EArmPose ePose, int32 iFrame, float64 fLean, const SFloat64Vec3& sHips);
+
+
+#endif // __FIGURE_POSES_H__
+

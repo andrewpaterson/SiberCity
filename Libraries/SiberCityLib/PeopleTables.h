@@ -23,7 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/PrimitiveTypes.h"
 
 
-//Written by scripts/peoplemodels/people.py, as the pictures in Pictures/People are.  Change them there.
+//Written by "PaintCity people finish", as the pictures in Pictures/People are.  Change them there.
 
 
 enum EPersonBuild
@@ -195,15 +195,6 @@ enum EPersonPose
 	PO_Lying,
 
 	PO_Max,
-};
-
-
-//Where somebody's cigarette is, which is drawn over their pose.
-enum EPersonSmoke
-{
-	SK_None,
-	SK_AtMouth,
-	SK_InHand,
 };
 
 

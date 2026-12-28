@@ -86,6 +86,9 @@
     <ClCompile Include="Clump.cpp" />
     <ClCompile Include="Commands.cpp" />
     <ClCompile Include="DrawnModels.cpp" />
+    <ClCompile Include="Figure.cpp" />
+    <ClCompile Include="FigurePicture.cpp" />
+    <ClCompile Include="FigurePoses.cpp" />
     <ClCompile Include="GrassAndWater.cpp" />
     <ClCompile Include="GroundModels.cpp" />
     <ClCompile Include="Grounds.cpp" />
@@ -101,6 +104,12 @@
     <ClCompile Include="Paint.cpp" />
     <ClCompile Include="PaintCity.cpp" />
     <ClCompile Include="ParkModels.cpp" />
+    <ClCompile Include="PeopleCommands.cpp" />
+    <ClCompile Include="PeopleOutfits.cpp" />
+    <ClCompile Include="PeoplePaint.cpp" />
+    <ClCompile Include="PeopleSheets.cpp" />
+    <ClCompile Include="PeopleTableText.cpp" />
+    <ClCompile Include="PeopleThings.cpp" />
     <ClCompile Include="PlainModels.cpp" />
     <ClCompile Include="Prism.cpp" />
     <ClCompile Include="PropCommands.cpp" />
@@ -114,12 +123,19 @@
     <ClCompile Include="Sheet.cpp" />
     <ClCompile Include="ShopModels.cpp" />
     <ClCompile Include="Solid.cpp" />
+    <ClCompile Include="TextFiles.cpp" />
     <ClCompile Include="Train.cpp" />
     <ClCompile Include="TreasureModels.cpp" />
     <ClCompile Include="TreeModels.cpp" />
     <ClCompile Include="WallComposer.cpp" />
     <ClCompile Include="WallModels.cpp" />
     <ClCompile Include="WallSheets.cpp" />
+    <ClCompile Include="Wardrobe.cpp" />
+    <ClCompile Include="WardrobeHeads.cpp" />
+    <ClCompile Include="WardrobeLegs.cpp" />
+    <ClCompile Include="WardrobeMiddles.cpp" />
+    <ClCompile Include="WardrobePacks.cpp" />
+    <ClCompile Include="WardrobeTops.cpp" />
     <ClCompile Include="WorksModels.cpp" />
     <ClCompile Include="YardModels.cpp" />
   </ItemGroup>
@@ -127,6 +143,10 @@
     <ClInclude Include="Clump.h" />
     <ClInclude Include="Commands.h" />
     <ClInclude Include="DrawnModels.h" />
+    <ClInclude Include="Figure.h" />
+    <ClInclude Include="FigureMath.h" />
+    <ClInclude Include="FigurePicture.h" />
+    <ClInclude Include="FigurePoses.h" />
     <ClInclude Include="Grounds.h" />
     <ClInclude Include="Insides.h" />
     <ClInclude Include="Model.h" />
@@ -135,6 +155,10 @@
     <ClInclude Include="Models.h" />
     <ClInclude Include="NeonModels.h" />
     <ClInclude Include="Paint.h" />
+    <ClInclude Include="PeopleCommands.h" />
+    <ClInclude Include="PeopleOutfits.h" />
+    <ClInclude Include="PeoplePaint.h" />
+    <ClInclude Include="PeopleSheets.h" />
     <ClInclude Include="Prism.h" />
     <ClInclude Include="PropCommands.h" />
     <ClInclude Include="PropPaintings.h" />
@@ -143,9 +167,11 @@
     <ClInclude Include="PythonMath.h" />
     <ClInclude Include="Sheet.h" />
     <ClInclude Include="Solid.h" />
+    <ClInclude Include="TextFiles.h" />
     <ClInclude Include="Train.h" />
     <ClInclude Include="TreeModels.h" />
     <ClInclude Include="WallSheets.h" />
+    <ClInclude Include="Wardrobe.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\CommonLibraries\Libraries\BaseLib\BaseLib.vcxproj">

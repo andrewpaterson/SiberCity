@@ -49,7 +49,7 @@ struct SPersonPart
 
 //Every part people are put together from, in every frame of every pose: heads, tops, middles, lower legs and packs, for
 //each build and from in front and behind.  A style's sheet is <style>.png in the folder People and its slot's in that.
-//PeopleTables.h says what's on one, and scripts/peoplemodels makes both.
+//PeopleTables.h says what's on one, and PaintCity makes both.
 //
 //A part whose sheet can't be read is a plain block of about its size.
 class CPersonParts

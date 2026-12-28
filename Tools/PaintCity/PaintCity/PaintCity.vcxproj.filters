@@ -13,6 +13,9 @@
     <Filter Include="Source\Models">
       <UniqueIdentifier>{bc1149f6-1674-59e6-b108-d40925daccf3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\People">
+      <UniqueIdentifier>{05ac1aa0-0c42-54ed-919a-4cc7b0175fa4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\Pictures">
       <UniqueIdentifier>{360c3753-7914-572e-87c4-11ec6f1f7a16}</UniqueIdentifier>
     </Filter>
@@ -41,6 +44,15 @@
     </ClCompile>
     <ClCompile Include="DrawnModels.cpp">
       <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="Figure.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="FigurePicture.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="FigurePoses.cpp">
+      <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="GrassAndWater.cpp">
       <Filter>Source\Pictures</Filter>
@@ -87,6 +99,24 @@
     <ClCompile Include="ParkModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="PeopleCommands.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleOutfits.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PeoplePaint.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleSheets.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleTableText.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleThings.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="PlainModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -126,6 +156,9 @@
     <ClCompile Include="Solid.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
+    <ClCompile Include="TextFiles.cpp">
+      <Filter>Source\Sheets</Filter>
+    </ClCompile>
     <ClCompile Include="Train.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -144,6 +177,24 @@
     <ClCompile Include="WallSheets.cpp">
       <Filter>Source\Walls</Filter>
     </ClCompile>
+    <ClCompile Include="Wardrobe.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="WardrobeHeads.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="WardrobeLegs.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="WardrobeMiddles.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="WardrobePacks.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="WardrobeTops.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="WorksModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -160,6 +211,18 @@
     </ClInclude>
     <ClInclude Include="DrawnModels.h">
       <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="Figure.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="FigureMath.h">
+      <Filter>Source\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="FigurePicture.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="FigurePoses.h">
+      <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="Grounds.h">
       <Filter>Source\Pictures</Filter>
@@ -185,6 +248,18 @@
     <ClInclude Include="Paint.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
+    <ClInclude Include="PeopleCommands.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleOutfits.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PeoplePaint.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleSheets.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
     <ClInclude Include="Prism.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
@@ -209,6 +284,9 @@
     <ClInclude Include="Solid.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
+    <ClInclude Include="TextFiles.h">
+      <Filter>Source\Sheets</Filter>
+    </ClInclude>
     <ClInclude Include="Train.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
@@ -217,6 +295,9 @@
     </ClInclude>
     <ClInclude Include="WallSheets.h">
       <Filter>Source\Walls</Filter>
+    </ClInclude>
+    <ClInclude Include="Wardrobe.h">
+      <Filter>Source\People</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

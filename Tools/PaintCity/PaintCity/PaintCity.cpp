@@ -31,6 +31,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Commands.h"
 #include "Grounds.h"
 #include "Insides.h"
+#include "PeopleCommands.h"
 #include "PropCommands.h"
 #include "Train.h"
 #include "WallSheets.h"
@@ -42,6 +43,7 @@ static const SCommand	gasCommands[] =
 	{"grounds",	0,	RunGroundCommand,	"<command>",	"slabs of ground and water, and the cliffs' and the canal's walls"},
 	{"insides",	0,	RunInsideCommand,	"<command>",	"the walls and floors of rooms"},
 	{"walls",	0,	RunWallCommand,		"<command>",	"the outside walls' sheets, Pictures/Facades"},
+	{"people",	0,	RunPeopleCommand,	"<command>",	"what people are put together from, Pictures/People"},
 	{"train",	0,	DrawTrain,			"[folder]",		"the railway's train, Pictures/Vehicles"},
 };
 

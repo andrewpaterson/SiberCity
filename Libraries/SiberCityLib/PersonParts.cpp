@@ -22,7 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonParts.h"
 
 
-//What a set colour has of red, green and blue, in halves of the most.  The same as SET in scripts/peoplemodels/figure.py.
+//What a set colour has of red, green and blue, in halves of the most.  The same as gasSetColours in PaintCity's PeopleSheets.cpp.
 static const uint8	gaauiTagColours[PT_Max][3] =
 {
 	{2, 1, 0},

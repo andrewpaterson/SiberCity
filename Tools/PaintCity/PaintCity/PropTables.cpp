@@ -22,11 +22,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "BaseLib/FileUtil.h"
+#include "BaseLib/ArrayChars.h"
 #include "PropTables.h"
+#include "TextFiles.h"
 
 
-#define CITY_LIBRARY	"Libraries/SiberCityLib/"
 #define MOST_PARTS		6		//GetBoxedName has " one" to " six" for a thing's props, and SPropShape's szName holds so many letters.
 #define MOST_LETTERS	23
 #define PART_LETTERS	6
@@ -50,29 +50,6 @@ struct SCellBlock
 {
 	uint16	auiKinds[MODEL_HIGHEST][MODEL_CELLS][MODEL_CELLS];
 };
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Initialises pszDest.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool ReadText(CChars* pszDest, const char* szFileName)
-{
-	CFileUtil	cFileUtil;
-	void*		pvText;
-	size		uiSize;
-
-	pvText = cFileUtil.ReadAll(szFileName, &uiSize);
-	if (pvText == NULL)
-	{
-		printf("%s: can't be read\n", szFileName);
-		return false;
-	}
-	pszDest->Init((const char*)pvText, (size)0, uiSize);
-	free(pvText);
-	return true;
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -327,38 +304,6 @@ static bool ReplaceBetween(CChars* pszText, const char* szAfter, const char* szB
 	uiFrom += strlen(szAfter);
 	pszText->Remove(uiFrom, uiTo);
 	pszText->Insert(uiFrom, szNew);
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static bool WriteChanged(const char* szFileName, CChars* pszText)
-{
-	CChars	szOld;
-	FILE*	pf;
-	bool	bSame;
-
-	if (!ReadText(&szOld, szFileName))
-	{
-		return false;
-	}
-	bSame = szOld.Equals(pszText);
-	szOld.Kill();
-	if (!bSame)
-	{
-		pf = fopen(szFileName, "wb");
-		if (pf == NULL)
-		{
-			printf("%s: can't be written\n", szFileName);
-			return false;
-		}
-		fwrite(pszText->Text(), 1, pszText->Length(), pf);
-		fclose(pf);
-	}
-	printf("%s %s\n", szFileName, bSame ? "is the same" : "changed");
 	return true;
 }
 

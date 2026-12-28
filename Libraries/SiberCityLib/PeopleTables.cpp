@@ -21,7 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleTables.h"
 
 
-//Written by scripts/peoplemodels/people.py, as the pictures in Pictures/People are.  Change them there.
+//Written by "PaintCity people finish", as the pictures in Pictures/People are.  Change them there.
 
 
 const SPersonPose	gasPersonPoses[PO_Max] =

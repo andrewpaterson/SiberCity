@@ -42,13 +42,22 @@ enum EPersonThing
 };
 
 
+//Where somebody's cigarette is, which is drawn over their pose.
+enum EPersonSmoke
+{
+	SK_None,
+	SK_AtMouth,
+	SK_InHand,
+};
+
+
 #define THING_WIDTH		28		//Of each on the sheet, and where the place it's at is on it.
 #define THING_HEIGHT	28
 #define THING_X			14
 #define THING_Y			18
 
 
-//Pictures of small things, from Things.png in the folder People, which scripts/peoplemodels/things.py makes.  They're seen
+//Pictures of small things, from Things.png in the folder People, which PaintCity makes.  They're seen
 //from in front and from behind, as people's parts are.  Without the sheet there are none.
 class CPersonThings
 {
