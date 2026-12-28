@@ -39,17 +39,6 @@ const SPaint	gsMoneyCord = {168, 58, 66, false};
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Metal: light from above, dark under it.
-//
-//////////////////////////////////////////////////////////////////////////
-static CPaint PlatePaint(const SPaint& sColour)
-{
-	return CPaint([=](const SPoint& p, const SPoint& n) { return Times(sColour, (n.z > .55) ? 1.3 : ((n.z < -.2) ? .6 : 1 + .2 * n.y - .15 * n.x)); });
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // Plates of armour, each lit along its top, with rivets at its corners. How far across it is comes from whichever way it faces.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -121,7 +110,7 @@ static void MakeBankCounter(CModels* pcModels)
 	AddShopsCounter(pcModel, 7, .8, 3.8, 4, gsBankPanel, gsGlowcyan);
 	pcModel->Box(.6, 1, 4, 2.6, 2.2, 5.6, gsVaultDark, FK_Keyboard);
 	pcModel->Box(.8, .95, 4.4, 2.4, 1, 5.4, gsGreenglow)->Keep();
-	pcModel->Box(3.4, 1, 4, 5.8, 2.4, 4.8, PlatePaint(gsMoneyBrass), FK_Counter);
+	pcModel->Box(3.4, 1, 4, 5.8, 2.4, 4.8, MetalPaint(gsMoneyBrass), FK_Counter);
 	for (i = 0; i < 3; i++)
 	{
 		pcModel->Box(3.6 + i * .75, 1.3, 4.8, 4.1 + i * .75, 2.1, 5.1, Times(gsNotes, 1 + .1 * i));
@@ -129,9 +118,9 @@ static void MakeBankCounter(CModels* pcModels)
 	pcModel->Box(0, 3, 4.8, 7, 3.2, 8.6, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x + p.z, 3) > .5) ? Rgb(96, 132, 142) : Rgb(158, 204, 210); }, FK_GlassPane);
 	for (i = 0; i < 2; i++)
 	{
-		pcModel->Box(afX[i], 2.9, 4, afX[i] + .3, 3.4, 8.6, PlatePaint(gsVaultSteel), FK_Counter);
+		pcModel->Box(afX[i], 2.9, 4, afX[i] + .3, 3.4, 8.6, MetalPaint(gsVaultSteel), FK_Counter);
 	}
-	pcModel->Box(0, 2.8, 8.6, 7, 3.5, 10, PlatePaint(gsVaultDark), FK_Counter);
+	pcModel->Box(0, 2.8, 8.6, 7, 3.5, 10, MetalPaint(gsVaultDark), FK_Counter);
 	pcModel->Box(2, 3.5, 8.8, 5, 3.6, 9.8, [](const SPoint& p, const SPoint& n) { return (PyMod(p.x, 1) > .35) ? gsGlowamber : Rgb(70, 48, 30); }, FK_SevenSegmentLEDDisplay)->Keep();
 }
 
@@ -204,7 +193,7 @@ static void MakeDepositBoxes(CModels* pcModels)
 		}
 		return Times(gsVaultSteel, ((fUp < .42) ? .72 : .95) + .05 * PyMod(floor(p.x / 1.6) * 3 + floor((p.z - .5) / 1.25), 4));
 	}, FK_FilingCabinet);
-	pcModel->Box(0, 0, 10.5, 8, 2.6, 10.9, PlatePaint(gsVaultDark), FK_FilingCabinet);
+	pcModel->Box(0, 0, 10.5, 8, 2.6, 10.9, MetalPaint(gsVaultDark), FK_FilingCabinet);
 }
 
 
@@ -229,11 +218,11 @@ static void MakeCashTrolley(CModels* pcModels)
 		for (j = 0; j < 2; j++)
 		{
 			pcModel->Ball(SPoint(afX[i] + .15, afY[j] + .15, .4), .4, gsRubber);
-			pcModel->Box(afX[i], afY[j], .7, afX[i] + .3, afY[j] + .3, (i == 0) ? 6.4 : 4.2, PlatePaint(gsVaultSteel), FK_Shelf);
+			pcModel->Box(afX[i], afY[j], .7, afX[i] + .3, afY[j] + .3, (i == 0) ? 6.4 : 4.2, MetalPaint(gsVaultSteel), FK_Shelf);
 		}
 	}
-	pcModel->Box(.3, .3, .9, 5.4, 3.4, 1.3, PlatePaint(gsVaultSteel), FK_Shelf);
-	pcModel->Box(.3, .3, 3.4, 5.4, 3.4, 3.8, PlatePaint(gsVaultSteel), FK_Shelf);
+	pcModel->Box(.3, .3, .9, 5.4, 3.4, 1.3, MetalPaint(gsVaultSteel), FK_Shelf);
+	pcModel->Box(.3, .3, 3.4, 5.4, 3.4, 3.8, MetalPaint(gsVaultSteel), FK_Shelf);
 	pcModel->Wire(SPoint(.45, .45, 6.3), SPoint(.45, 3.25, 6.3), gsVaultSteel, FK_Air, 2);
 	pcModel->Ball(SPoint(1.9, 1.8, 2.2), 1, gsMoneyBag);
 	pcModel->Ball(SPoint(3.9, 1.8, 2.2), 1, Times(gsMoneyBag, .85));
@@ -262,9 +251,9 @@ static void MakeRopePosts(CModels* pcModels)
 	pcModel->Room(0, 0, 0, 8, 2, 5, FK_Pole);		//Nobody steps over the cord.
 	for (i = 0; i < 2; i++)
 	{
-		pcModel->Cylinder(2, afX[i], 1, .75, 0, .4, PlatePaint(gsVaultDark), FK_Pole);
-		pcModel->Cylinder(2, afX[i], 1, .28, .4, 4.4, PlatePaint(gsPostChrome), FK_Pole);
-		pcModel->Ball(SPoint(afX[i], 1, 4.7), .45, PlatePaint(Times(gsPostChrome, 1.15)));
+		pcModel->Cylinder(2, afX[i], 1, .75, 0, .4, MetalPaint(gsVaultDark), FK_Pole);
+		pcModel->Cylinder(2, afX[i], 1, .28, .4, 4.4, MetalPaint(gsPostChrome), FK_Pole);
+		pcModel->Ball(SPoint(afX[i], 1, 4.7), .45, MetalPaint(Times(gsPostChrome, 1.15)));
 	}
 	pcModel->Wire(SPoint(.9, 1, 4.1), SPoint(2.6, 1, 3.2), gsMoneyCord, FK_Air, 2);
 	pcModel->Wire(SPoint(2.6, 1, 3.2), SPoint(5.4, 1, 3.2), gsMoneyCord, FK_Air, 2);
@@ -284,9 +273,9 @@ static void MakeSlipDesk(CModels* pcModels)
 
 	pcModel = pcModels->Add("slip desk");
 	pcModel->Box(.4, .4, 0, 6.6, 2.2, .4, gsDark, FK_Desk);
-	pcModel->Box(2.6, .8, .4, 4.4, 1.8, 4.4, PlatePaint(gsBankPanel), FK_Desk);
+	pcModel->Box(2.6, .8, .4, 4.4, 1.8, 4.4, MetalPaint(gsBankPanel), FK_Desk);
 	pcModel->Box(0, 0, 4.4, 7, 2.8, 4.9, [](const SPoint& p, const SPoint& n) { return (n.z > .5) ? Times(gsVaultSteel, 1.05) : Times(gsVaultSteel, .7); }, FK_Desk);
-	pcModel->Box(0, 0, 4.9, 7, .5, 6.4, PlatePaint(gsBankPanel), FK_Desk);
+	pcModel->Box(0, 0, 4.9, 7, .5, 6.4, MetalPaint(gsBankPanel), FK_Desk);
 	for (i = 0; i < 4; i++)
 	{
 		pcModel->Box(.5 + i * 1.6, .5, 5.1, 1.6 + i * 1.6, .6, 6.1, (i == 1) ? Rgb(196, 150, 136) : ((i == 3) ? Rgb(136, 172, 180) : gsCream));

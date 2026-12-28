@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 void	AddNeonSign(CSolids* pcParts, const char* szDesign, const SPaint& sColour, const SPaint& sOther, bool bLit);
+void	AddCarSigns(CModels* pcModels);		//A car dealer's, and that of one who sells old ones.
 
 
 #endif // __NEON_MODELS_H__

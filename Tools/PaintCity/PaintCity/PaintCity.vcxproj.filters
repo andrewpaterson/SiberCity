@@ -39,6 +39,9 @@
     <ClCompile Include="CanalModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="DealerModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="Clump.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>

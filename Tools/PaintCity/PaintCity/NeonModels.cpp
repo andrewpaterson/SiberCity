@@ -28,6 +28,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TUBE_LINES		24
 #define TUBE_POINTS		64
 #define TUBE_ARC		14
+#define CAR_SIGN_WIDE	14
+#define CAR_SIGN_HIGH	7
 #define TUBE_NONE		9.0		//How far away a tube is that a sign hasn't got.
 
 
@@ -710,5 +712,84 @@ void AddNeonModels(CModels* pcModels)
 	{
 		AddUpright(AddNeonModel(pcModels, "upright", gasNeonColours[i].szName), gasNeonColours[i].sColour);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A car from its side: its body, and its wheels and window.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCarTubes(STubes* psFirst, STubes* psSecond, STubes* psOut)
+{
+	memset(psFirst, 0, sizeof(STubes));
+	memset(psSecond, 0, sizeof(STubes));
+	memset(psOut, 0, sizeof(STubes));
+	AddLine(psFirst, 2.1, 1.7, 1, 1.7, 1, 3.4, 3.1, 3.8, 4.6, 5.9, 8.2, 5.9, 10, 3.8, 12.7, 3.3, 13, 1.7, 11.8, 1.7);
+	AddLine(psFirst, 5.1, 1.7, 8.8, 1.7);
+	AddArc(psSecond, 3.6, 1.7, 1, 1, 0, 360);
+	AddArc(psSecond, 10.3, 1.7, 1, 1, 0, 360);
+	AddLine(psSecond, 4.5, 3.9, 5.2, 5.1, 7.8, 5.1, 8.8, 3.9, 4.5, 3.9);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same, with one wheel out, and some of its roof and its boot.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeOldCarTubes(STubes* psFirst, STubes* psSecond, STubes* psOut)
+{
+	memset(psFirst, 0, sizeof(STubes));
+	memset(psSecond, 0, sizeof(STubes));
+	memset(psOut, 0, sizeof(STubes));
+	AddLine(psFirst, 8.2, 5.9, 10, 3.8, 12.7, 3.3, 13, 1.7, 11.8, 1.7);
+	AddLine(psFirst, 5.1, 1.7, 8.8, 1.7);
+	AddLine(psFirst, 1, 3.4, 3.1, 3.8, 4.6, 5.9);
+	AddLine(psOut, 2.1, 1.7, 1, 1.7, 1, 3.4);
+	AddLine(psOut, 4.6, 5.9, 8.2, 5.9);
+	AddArc(psOut, 3.6, 1.7, 1, 1, 0, 360);
+	AddArc(psSecond, 10.3, 1.7, 1, 1, 0, 360);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Tubes that are out are dull glass.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddCarSign(CModel* pcModel, const SPaint& sColour, const SPaint& sOther, void (*Make)(STubes*, STubes*, STubes*))
+{
+	STubes	sFirst;
+	STubes	sSecond;
+	STubes	sOut;
+
+	Make(&sFirst, &sSecond, &sOut);
+	pcModel->Box(1, 0, 0, 1 + CAR_SIGN_WIDE, .8, CAR_SIGN_HIGH, [=](const SPoint& p, const SPoint& n)
+	{
+		float64	fOut;
+
+		if (n.y < .5)
+		{
+			return gsFrame;
+		}
+		fOut = GetDistance(sOut, p.x - 1, p.z);
+		if ((fOut < .27) && (fOut < GetDistance(sFirst, p.x - 1, p.z)) && (fOut < GetDistance(sSecond, p.x - 1, p.z)))
+		{
+			return (fOut < .11) ? Times(gsFrame, 1.5) : gsFrame;
+		}
+		return GetTubes(p.x - 1, p.z, sFirst, sSecond, sColour, sOther, gsBoard);
+	}, FK_NeonSign)->Keep();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void AddCarSigns(CModels* pcModels)
+{
+	AddCarSign(pcModels->Add("neon car", 2, 1), gasNeonColours[1].sColour, gasNeonColours[1].sOther, MakeCarTubes);
+	AddCarSign(pcModels->Add("neon old car", 2, 1), gasNeonColours[5].sColour, gasNeonColours[4].sColour, MakeOldCarTubes);
 }
 

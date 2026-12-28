@@ -320,3 +320,14 @@ bool SNumbers::IsPast(float64 f, float64 fFrom, float64 fTo) const
 	}
 	return false;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Metal: light from above, dark under it.
+//
+//////////////////////////////////////////////////////////////////////////
+CPaint MetalPaint(const SPaint& sColour)
+{
+	return CPaint([=](const SPoint& p, const SPoint& n) { return Times(sColour, (n.z > .55) ? 1.3 : ((n.z < -.2) ? .6 : 1 + .2 * n.y - .15 * n.x)); });
+}

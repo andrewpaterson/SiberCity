@@ -84,6 +84,7 @@
     <ClCompile Include="BackModels.cpp" />
     <ClCompile Include="BankModels.cpp" />
     <ClCompile Include="CanalModels.cpp" />
+    <ClCompile Include="DealerModels.cpp" />
     <ClCompile Include="Clump.cpp" />
     <ClCompile Include="Commands.cpp" />
     <ClCompile Include="DrawnModels.cpp" />

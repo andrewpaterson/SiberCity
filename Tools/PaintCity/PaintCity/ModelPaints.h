@@ -78,6 +78,7 @@ struct SPaints
 CPaint	FanPaint(float64 x, float64 y, float64 fRadius, const SPaint& sElse);
 CPaint	GrillePaint(const SPaint& sBase, float64 fStep, float64 fLow, float64 fHigh, float64 fMargin = 0, float64 fFrom = 0, float64 fTo = 0);
 CPaint	PanelPaint(const SPaint& sBase, float64 fStep = 4, const SPaint& sSeam = {48, 62, 64, false});
+CPaint	MetalPaint(const SPaint& sColour);
 CPaint	MeshPaint(const SPaint& sWire, const SPaint& sBack);
 
 CSolid*	AddPole(CSolids* pcParts, float64 x, float64 y, float64 fFrom, float64 fTo, float64 fRadius = .35, const CPaint& cPaint = gsSteel, uint16 uiKind = FK_Pole);
