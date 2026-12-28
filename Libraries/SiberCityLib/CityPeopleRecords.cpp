@@ -44,6 +44,7 @@ void CCityPeopleRecords::Init(void)
 	masPosts.Init();
 	masVehicles.Init();
 	mauiCodes.Init();
+	mauiPockets.Init();
 	masTold.Init();
 	masHolders.Init();
 	masItems.Init();
@@ -62,6 +63,7 @@ void CCityPeopleRecords::Kill(void)
 	masItems.Kill();
 	masHolders.Kill();
 	masTold.Kill();
+	mauiPockets.Kill();
 	mauiCodes.Kill();
 	masVehicles.Kill();
 	masPosts.Kill();
@@ -190,6 +192,7 @@ void CCityPeopleRecords::MakePeople(void)
 	SCityPerson*	psPerson;
 	SCityTies*		psTies;
 	uint16			uiWho;
+	uint16			uiPocket;
 	uint8			uiTie;
 
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
@@ -200,6 +203,8 @@ void CCityPeopleRecords::MakePeople(void)
 		psPerson->sPlace = mpcPeople->GetPlace(uiWho);
 		psPerson->sWear = *mpcPeople->GetLook(uiWho);
 		psPerson->uiNext = mpcPeople->GetHouseholds()->GetNext(uiWho);
+		uiPocket = mpcPeople->GetHouseholds()->GetPocket(uiWho);
+		mauiPockets.Add(&uiPocket);
 
 		psTies = masTies.Add();
 		memset(psTies, 0, sizeof(SCityTies));

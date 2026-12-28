@@ -45,6 +45,7 @@ public:
 	CArrayTemplate<SCityPost>			masPosts;
 	CArrayTemplate<SOwnedVehicle>		masVehicles;
 	CArrayTemplate<uint16>				mauiCodes;		//By home.
+	CArrayTemplate<uint16>				mauiPockets;	//By person.
 	CArrayTemplate<SToldCode>			masTold;
 	CArrayTemplate<SItemHolder>			masHolders;
 	CArrayTemplate<SItem>				masItems;		//Each region's together, in the order of behaviour's numbers.

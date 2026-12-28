@@ -230,7 +230,8 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 	}
 	AppendCouple(pszDest, pcPeople, uiWho, pasLinks);
 	AppendDoorCode(pszDest, pcPeople, uiWho, pasLinks);
-	pszDest->Append((psHousehold->uiPeople > 1) ? "; between them " : "; ")->Append(psHousehold->iMoney)->Append(" in money");
+	pszDest->Append((psHousehold->uiPeople > 1) ? "; between them " : "; ")->Append(psHousehold->iMoney)->Append(" in money, ");
+	pszDest->Append((int)pcPeople->GetHouseholds()->GetPocket(uiWho))->Append(" of it on them, ")->Append((int)psHousehold->uiAtHome)->Append(" at home and ")->Append(pcPeople->GetHouseholds()->GetInBank(pcPeople->GetPerson(uiWho)->uiHousehold))->Append(" in the bank");
 	if (psHousehold->uiWeeksOwed != 0)
 	{
 		pszDest->Append(", ")->Append((int)psHousehold->uiWeeksOwed)->Append((psHousehold->uiWeeksOwed == 1) ? " week's rent owed" : " weeks' rent owed");

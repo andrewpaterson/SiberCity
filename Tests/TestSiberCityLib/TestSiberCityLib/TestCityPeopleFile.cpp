@@ -230,6 +230,8 @@ static void TestPeopleFileBroken(CCityFile* pcFile)
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_CODES, 0, DOOR_CODES + 1);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_TOLD, offsetof(SToldCode, uiWho), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_TOLD, offsetof(SToldCode, uiUnit), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_POCKETS, 0, 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_HOUSEHOLDS, offsetof(SCityHousehold, sHousehold.uiAtHome), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_ITEM_INDEX, offsetof(SCityRegionEntry, uiRuns), 65000);
 	auiBytes.Kill();
 }
@@ -322,6 +324,8 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertTrue(cBefore.mauiCodes.Equals(&cAfter.mauiCodes));
 	AssertTrue(cBefore.masTold.NumElements() > 0);
 	AssertTrue(cBefore.masTold.Equals(&cAfter.masTold));
+	AssertTrue(cBefore.mauiPockets.NumElements() > 0);
+	AssertTrue(cBefore.mauiPockets.Equals(&cAfter.mauiPockets));
 	AssertTrue(cBefore.masHolders.Equals(&cAfter.masHolders));
 	AssertTrue(cBefore.masItems.Equals(&cAfter.masItems));
 	AssertTrue(cBefore.mauiFirstItems.Equals(&cAfter.mauiFirstItems));

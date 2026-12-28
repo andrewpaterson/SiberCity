@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; part 1 is built, and part 2 but for its pictures
-Next: part 3, money and banks
+Next: part 3's banks; where money is, is built
 Waiting on the user: the look of the painted doors, under "Questions for you"; parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -356,3 +356,17 @@ Part 2, doors (2026-12-28), but for their pictures
   - The code doesn't change when a couple part unless one of them moves, nor after a burglary, as there are none yet.
   - Only what's watched has doors that hold. Where nobody's looking people are taken to be let in.
 - Shutters and garage doors don't move yet, as nobody walks through them. Part 4 has vans load at them.
+
+Part 3, money: as far as it's built
+-----------------------------------
+- What a household has is still one sum. Of that, so much is in each one's pocket and so much at home, in cash, and the
+  rest is in the bank.
+- Wages, winnings, loans and what a pawnshop gives are cash. Pensions and what friends lend go into the bank, and the
+  rent comes out of it first.
+- Whoever pays for something does it with what's on them, then with what's at home if they're there, and otherwise by
+  cheque. So nobody goes without what they could have paid for before.
+- At home they leave what's over 60 there, and with less than 10 on them take some, up to 25.
+- Thieves in the street only get what's in somebody's pocket, and nothing if there's nothing there.
+- Clicking on somebody says how much is on them, at home and in the bank.
+- The economy is as it was: after two weeks in three cities 34, 266 and 460 households owe rent, and it was 33, 271 and
+  460 before. Cash piles up at home, to 11,000 in one, until there are banks to take it to.

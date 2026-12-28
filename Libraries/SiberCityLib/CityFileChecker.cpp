@@ -677,7 +677,7 @@ bool CCityFileChecker::ArePeopleGood(void)
 			return false;
 		}
 	}
-	return AreVehiclesGood() && AreCodesGood();
+	return AreVehiclesGood() && AreCodesGood() && IsCashGood();
 }
 
 
@@ -732,6 +732,48 @@ bool CCityFileChecker::AreCodesGood(void)
 	for (ui = 0; ui < uiItems; ui++)
 	{
 		if (!IsNumberOf(psTold[ui].uiWho, CITY_SECTION_PEOPLE) || !IsNumberOf(psTold[ui].uiUnit, CITY_SECTION_HOMES))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// No household has more cash at home and in its pockets than it has money.  Those in it have been looked at by now.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFileChecker::IsCashGood(void)
+{
+	const SCityHousehold*	psHousehold;
+	const SCityPerson*		psPerson;
+	const uint16*			puiPocket;
+	uint32					uiItems;
+	uint32					ui;
+	uint16					uiWho;
+	int32					iCash;
+
+	puiPocket = mpcFile->GetItems<uint16>(CITY_SECTION_POCKETS, &uiItems);
+	if (uiItems != mpcFile->FindSection(CITY_SECTION_PEOPLE)->uiItems)
+	{
+		return false;
+	}
+	psPerson = mpcFile->GetItems<SCityPerson>(CITY_SECTION_PEOPLE);
+	psHousehold = mpcFile->GetItems<SCityHousehold>(CITY_SECTION_HOUSEHOLDS);
+	for (ui = 0; IsNumberOf(ui, CITY_SECTION_HOUSEHOLDS); ui++)
+	{
+		if (psHousehold[ui].sHousehold.uiPeople == 0)
+		{
+			continue;
+		}
+		iCash = psHousehold[ui].sHousehold.uiAtHome;
+		for (uiWho = psHousehold[ui].sHousehold.uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = psPerson[uiWho].uiNext)
+		{
+			iCash += puiPocket[uiWho];
+		}
+		if (iCash > psHousehold[ui].sHousehold.iMoney)
 		{
 			return false;
 		}

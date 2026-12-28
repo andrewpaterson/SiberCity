@@ -547,6 +547,7 @@ static void AddPeople(SCityFileParts* psParts, CCityPeopleRecords* pcPeople)
 	AddSection(psParts, CITY_SECTION_VEHICLES, &pcPeople->masVehicles, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_CODES, &pcPeople->mauiCodes, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_TOLD, &pcPeople->masTold, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_POCKETS, &pcPeople->mauiPockets, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_HOLDERS, &pcPeople->masHolders, CITY_SECTOR_BYTES);
 }
 
