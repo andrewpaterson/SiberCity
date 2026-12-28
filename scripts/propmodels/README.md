@@ -64,7 +64,7 @@ does, is for that turn only. Trees aren't painted: PixelLab puts outlines round 
 Turns 1 and 2 of a prop are its backs, and they're painted as well: ask for their guides with `"its name:12"`. PixelLab paints a
 front on a plain back, as soon as it's told or can see what the thing is, so what's on a back is in its model (`BackModels`) and
 PixelLab only finishes it. Look at a painted back for screens, doors and lamps before it's used, and for whether it's still in
-the guide's place, as one that has moved gets ragged edges. `again backs` and `again rears` are the sheets of them.
+the guide's place, as one that has moved gets ragged edges. `again backs`, `again rears` and `again behind` are the sheets of them.
 
 How much of a painting shows is in `PropPainter.cpp`: `gasFirstWeights` and `gasAgainWeights`, for those that aren't like the
 rest, and `gasUnpainted`, whose first paintings aren't used in some turns. The things in its `gaszCut` have the outline they

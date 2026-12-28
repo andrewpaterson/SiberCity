@@ -26,6 +26,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define BACK_LINE		.24		//In fine cells: about a pixel.
 #define BACK_CORNERS	8
 #define BACK_MOST		4
+#define BATTENS_APART	5
+#define SHEETING_RIB	.9
 
 
 enum EBack
@@ -34,7 +36,8 @@ enum EBack
 	BK_Machine,		//A panel over a grille, a plate and a cable.
 	BK_Set,			//What's electric: slots, sockets and a cable.
 	BK_Padded,		//Cloth with seams.
-	BK_Board,		//A frame, with a batten over what's stretched on it.
+	BK_Board,		//A frame, with battens over what's stretched on it.
+	BK_Sheeting,	//Ribbed metal with rails across it.
 };
 
 
@@ -43,6 +46,7 @@ struct SPropBack
 	const char*	szName;
 	EBack		eBack;
 	int32		iBoxes;		//How many of its solids have one, the largest first: BACK_MOST at most.
+	bool		bLit;		//Of its lit ones too, which nothing's painted over.
 };
 
 
@@ -58,7 +62,7 @@ static const SPropBack	gasBacks[] =
 	{"fridge 2", BK_Machine, 1}, {"fridge 3", BK_Machine, 1}, {"small fridge", BK_Machine, 1}, {"coin washers", BK_Machine, 1}, {"soap machine", BK_Machine, 1},
 	{"fuel pump", BK_Machine, 1}, {"jukebox", BK_Machine, 1}, {"chiller", BK_Machine, 1}, {"switchgear", BK_Machine, 1}, {"junction box", BK_Machine, 1}, {"water cooler", BK_Machine, 1},
 	{"photocopier", BK_Machine, 1}, {"dehumidifier", BK_Machine, 1}, {"line printer", BK_Machine, 1}, {"time clock", BK_Machine, 1}, {"cold cabinet", BK_Machine, 1},
-	{"disk drives", BK_Machine, 1}, {"switch rack", BK_Machine, 1}, {"stamping press", BK_Machine, 1}, {"orchid case", BK_Machine, 1},
+	{"disk drives", BK_Machine, 1}, {"switch rack", BK_Machine, 1}, {"stamping press", BK_Machine, 1}, {"orchid case", BK_Machine, 1}, {"orchid case", BK_Cabinet, 1, true},
 	{"television", BK_Set, 1}, {"television 2", BK_Set, 1}, {"television 3", BK_Set, 1}, {"big television", BK_Set, 1}, {"television crate", BK_Set, 1}, {"dead sets", BK_Set, 4},
 	{"stacked sets", BK_Set, 4}, {"shelf of sets", BK_Set, 1}, {"wall of screens", BK_Set, 1}, {"home terminal", BK_Set, 2}, {"home computer", BK_Set, 2}, {"pool terminal", BK_Set, 1},
 	{"reel recorder", BK_Set, 1}, {"control desk", BK_Set, 1}, {"radio console", BK_Set, 1}, {"switchboard", BK_Set, 1}, {"ham radio", BK_Set, 1}, {"caretaker monitors", BK_Set, 3},
@@ -67,7 +71,13 @@ static const SPropBack	gasBacks[] =
 	{"game cabinet", BK_Set, 1}, {"employment counter", BK_Set, 1},
 	{"sofa", BK_Padded, 1}, {"sofa 2", BK_Padded, 1}, {"sofa 3", BK_Padded, 1}, {"armchair", BK_Padded, 1}, {"armchair 2", BK_Padded, 1}, {"armchair 3", BK_Padded, 1},
 	{"big painting", BK_Board, 1}, {"moss picture", BK_Board, 1}, {"life ring", BK_Board, 1}, {"candle rack", BK_Board, 1}, {"dressing table", BK_Board, 1},
-	{"karaoke screen", BK_Board, 1},
+	{"karaoke screen", BK_Board, 1}, {"wanted screen", BK_Board, 1}, {"lesson screen", BK_Board, 1}, {"menu board", BK_Board, 1}, {"map stand", BK_Board, 1, true},
+	{"sandwich board", BK_Board, 2}, {"key board", BK_Board, 1}, {"job board", BK_Board, 1}, {"big billboard", BK_Board, 1},
+	{"lockers", BK_Cabinet, 1}, {"cupboard", BK_Cabinet, 1}, {"medicine drawers", BK_Cabinet, 1}, {"tape rack", BK_Cabinet, 1}, {"rolling shelves", BK_Cabinet, 3},
+	{"relay cabinet", BK_Cabinet, 1}, {"drinks bar", BK_Cabinet, 1},
+	{"coin dryers", BK_Machine, 1}, {"cash machine", BK_Machine, 1}, {"control cabinet", BK_Machine, 1}, {"change machine", BK_Machine, 1}, {"washing machine", BK_Machine, 1},
+	{"street fan", BK_Machine, 1}, {"body scanner", BK_Machine, 1},
+	{"noodle bar", BK_Sheeting, 1}, {"fish stall", BK_Sheeting, 1}, {"food stall", BK_Sheeting, 1}, {"dumpling bar", BK_Sheeting, 1}, {"tarp shelter", BK_Sheeting, 1},
 };
 
 
@@ -239,9 +249,11 @@ static SPaint PaintBoard(const SBackPlace& s)
 {
 	float64	fEdge;
 	float64	fBatten;
+	float64	fBetween;
 
 	fEdge = PyLesser(PyLesser(s.u, s.fWide - s.u), PyLesser(s.v, s.fHigh - s.v));
-	fBatten = fabs(s.u - s.fWide * .5);
+	fBetween = s.fWide / PyGreater(2, floor(s.fWide / BATTENS_APART + .5));
+	fBatten = fabs(PyMod(s.u + fBetween * .5, fBetween) - fBetween * .5);
 	if ((fEdge < .5) || (fBatten < .25))
 	{
 		return Rgb(84, 98, 104);
@@ -251,6 +263,32 @@ static SPaint PaintBoard(const SBackPlace& s)
 		return Rgb(26, 34, 40);
 	}
 	return Rgb(58, 68, 74);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Darker towards the ground, where it's splashed.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintSheeting(const SBackPlace& s, const SPaint& sPaint)
+{
+	float64	fRail;
+	float64	fRib;
+	float64	fLight;
+
+	fRail = PyLesser(fabs(s.v - s.fHigh * .3), fabs(s.v - s.fHigh * .72));
+	if (fRail < .3)
+	{
+		return Times(sPaint, (PyMod(s.u, SHEETING_RIB * 2) < BACK_LINE) ? 2.4 : 1.75);
+	}
+	if (fRail < .3 + BACK_LINE)
+	{
+		return Times(sPaint, .6);
+	}
+	fRib = PyMod(s.u, SHEETING_RIB);
+	fLight = (fRib < BACK_LINE) ? .7 : ((fRib < BACK_LINE * 2) ? 1.55 : 1.25);
+	return Times(sPaint, (s.v < 1) ? fLight * .75 : fLight);
 }
 
 
@@ -271,6 +309,8 @@ static SPaint PaintBack(EBack eBack, const SBackPlace& s, const SPaint& sPaint)
 		return PaintSet(s, sPaint);
 	case BK_Padded:
 		return PaintPadded(s, sPaint);
+	case BK_Sheeting:
+		return PaintSheeting(s, sPaint);
 	default:
 		return PaintBoard(s);
 	}
@@ -343,11 +383,11 @@ static void PutBack(CSolid* pcSolid, EBack eBack)
 // How much there is of a solid's side to the north, or 0 if it can't have a back put on it.
 //
 //////////////////////////////////////////////////////////////////////////
-static float64 GetBackSize(CSolid* pcSolid)
+static float64 GetBackSize(CSolid* pcSolid, bool bLit)
 {
 	SBackPlace	sBack;
 
-	if (pcSolid->IsWire() || pcSolid->mbKeep || pcSolid->mbTurned)
+	if (pcSolid->IsWire() || (pcSolid->mbKeep && !bLit) || pcSolid->mbTurned)
 	{
 		return 0;
 	}
@@ -361,7 +401,7 @@ static float64 GetBackSize(CSolid* pcSolid)
 // The largest that hasn't had one. NULL if there's none left.
 //
 //////////////////////////////////////////////////////////////////////////
-static CSolid* FindLargest(CModel* pcModel, CSolid** apcDone, int32 iDone)
+static CSolid* FindLargest(CModel* pcModel, bool bLit, CSolid** apcDone, int32 iDone)
 {
 	CSolid*	pcSolid;
 	CSolid*	pcLargest;
@@ -377,9 +417,9 @@ static CSolid* FindLargest(CModel* pcModel, CSolid** apcDone, int32 iDone)
 		for (i = 0; (i < iDone) && (apcDone[i] != pcSolid); i++)
 		{
 		}
-		if ((i == iDone) && (GetBackSize(pcSolid) > fLargest))
+		if ((i == iDone) && (GetBackSize(pcSolid, bLit) > fLargest))
 		{
-			fLargest = GetBackSize(pcSolid);
+			fLargest = GetBackSize(pcSolid, bLit);
 			pcLargest = pcSolid;
 		}
 	}
@@ -404,7 +444,7 @@ void AddBacks(CModels* pcModels)
 		pcModel = pcModels->Get(gasBacks[ui].szName);
 		for (i = 0; (pcModel != NULL) && (i < gasBacks[ui].iBoxes); i++)
 		{
-			apcDone[i] = FindLargest(pcModel, apcDone, i);
+			apcDone[i] = FindLargest(pcModel, gasBacks[ui].bLit, apcDone, i);
 			if (apcDone[i] == NULL)
 			{
 				break;

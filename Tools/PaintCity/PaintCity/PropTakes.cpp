@@ -350,6 +350,28 @@ static bool DrawRow(CSheet* pcPage, STakeRow* psRow, int32 iAcross, int32 iDown,
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetLastTake(STakeRow* psRow)
+{
+	CFileUtil	cFileUtil;
+	CChars		szFile;
+	int32		iLast;
+	int32		iTake;
+
+	iLast = 0;
+	for (iTake = 1; iTake <= PAINTED_TAKES; iTake++)
+	{
+		InitTakeName(&szFile, psRow->szSheet.Text(), iTake);
+		iLast = cFileUtil.Exists(szFile.Text()) ? iTake : iLast;
+		szFile.Kill();
+	}
+	return iLast;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Side by side in rows. It's only measured if pcPage is NULL, and it's drawn on that and listed if it isn't. Gives how high it is, or 0
 // if a sheet can't be read.
 //
@@ -363,6 +385,7 @@ static int32 LayOutRows(CSheet* pcPage, CArrayTemplate<STakeRow*>* papsRows, CAr
 	int32		iRow;
 	int32		iInRow;
 	int32		iWide;
+	int32		iAll;
 	size		ui;
 	bool		bResult;
 
@@ -376,7 +399,8 @@ static int32 LayOutRows(CSheet* pcPage, CArrayTemplate<STakeRow*>* papsRows, CAr
 	{
 		psRow = *papsRows->Get(ui);
 		iWide = (psRow->aiPlaces[PP_Right] - psRow->aiPlaces[PP_Left] + 2 * TAKES_EDGE) * TAKES_LARGER;
-		if ((iInRow > 0) && (iAcross + iWide * (PAINTED_TAKES + 1) > TAKES_WIDE))
+		iAll = iWide * (GetLastTake(psRow) + 1);
+		if ((iInRow > 0) && (iAcross + iAll > TAKES_WIDE))
 		{
 			iAcross = 0;
 			iDown += iHighest + TAKES_GAP;
@@ -391,7 +415,7 @@ static int32 LayOutRows(CSheet* pcPage, CArrayTemplate<STakeRow*>* papsRows, CAr
 			bResult = DrawRow(pcPage, psRow, iAcross, iDown, iWide);
 			printf("\n");
 		}
-		iAcross += iWide * (PAINTED_TAKES + 1) + TAKES_GAP;
+		iAcross += iAll + TAKES_GAP;
 		iHighest = Greater(iHighest, (psRow->aiPlaces[PP_Bottom] - psRow->aiPlaces[PP_Top] + 2 * TAKES_EDGE) * TAKES_LARGER);
 	}
 	return bResult ? iDown + iHighest : 0;
