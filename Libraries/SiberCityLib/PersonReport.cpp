@@ -447,13 +447,21 @@ void AppendPersonReport(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho,
 //////////////////////////////////////////////////////////////////////////
 //
 // Where a link's to.  They may have lost their home or their work since it was written: then it's where they are, as it is
-// for a person.
+// for a person.  A vehicle's is where it's kept, though it may be out.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace GetReportLinkPlace(CCityBehaviour* pcPeople, const SReportLink* psLink)
 {
-	uint16	uiPost;
+	COwnedVehicles*	pcVehicles;
+	SInt32Vec3		sMiddle;
+	uint16			uiPost;
 
+	if (psLink->uiLink == RL_Vehicle)
+	{
+		pcVehicles = pcPeople->GetVehicles();
+		sMiddle = pcVehicles->GetMiddle(pcVehicles->Get(psLink->uiWho));
+		return MakeCityPlace(SInt32Vec2(sMiddle.x / WALK_UNITS, sMiddle.y / WALK_UNITS), 0);
+	}
 	uiPost = pcPeople->GetPerson(psLink->uiWho)->uiPost;
 	if (psLink->uiLink == RL_Home)
 	{

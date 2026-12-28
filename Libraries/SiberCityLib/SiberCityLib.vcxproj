@@ -24,6 +24,7 @@
     <ClCompile Include="AreaDoors.cpp" />
     <ClCompile Include="AreaGlow.cpp" />
     <ClCompile Include="AreaMovers.cpp" />
+    <ClCompile Include="BelongingsCard.cpp" />
     <ClCompile Include="BoardPalette.cpp" />
     <ClCompile Include="BoardPicture.cpp" />
     <ClCompile Include="BoardWeaver.cpp" />
@@ -38,6 +39,7 @@
     <ClCompile Include="BuildingPlanner.cpp" />
     <ClCompile Include="BusLines.cpp" />
     <ClCompile Include="BusRounds.cpp" />
+    <ClCompile Include="CardText.cpp" />
     <ClCompile Include="ChangingPictures.cpp" />
     <ClCompile Include="CityArea.cpp" />
     <ClCompile Include="CityBehaviour.cpp" />
@@ -81,6 +83,7 @@
     <ClCompile Include="CityDoors.cpp" />
     <ClCompile Include="HomeThings.cpp" />
     <ClCompile Include="OwnedVehicles.cpp" />
+    <ClCompile Include="PersonCard.cpp" />
     <ClCompile Include="Valuables.cpp" />
     <ClCompile Include="CityPosts.cpp" />
     <ClCompile Include="CityOnlookers.cpp" />
@@ -95,6 +98,7 @@
     <ClCompile Include="DriveWays.cpp" />
     <ClCompile Include="DriveFeet.cpp" />
     <ClCompile Include="CityDrives.cpp" />
+    <ClCompile Include="VehicleCard.cpp" />
     <ClCompile Include="WalkerDrives.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
     <ClCompile Include="CityPassing.cpp" />
@@ -185,6 +189,7 @@
     <ClInclude Include="AreaDoors.h" />
     <ClInclude Include="AreaGlow.h" />
     <ClInclude Include="AreaMovers.h" />
+    <ClInclude Include="BelongingsCard.h" />
     <ClInclude Include="BoardPalette.h" />
     <ClInclude Include="BoardPicture.h" />
     <ClInclude Include="BoardWeaver.h" />
@@ -198,6 +203,7 @@
     <ClInclude Include="BuildingPlanner.h" />
     <ClInclude Include="BusLines.h" />
     <ClInclude Include="BusRounds.h" />
+    <ClInclude Include="CardText.h" />
     <ClInclude Include="ChangingPictures.h" />
     <ClInclude Include="CityArea.h" />
     <ClInclude Include="CityBehaviour.h" />
@@ -247,6 +253,7 @@
     <ClInclude Include="HomeTables.h" />
     <ClInclude Include="HomeThings.h" />
     <ClInclude Include="OwnedVehicles.h" />
+    <ClInclude Include="PersonCard.h" />
     <ClInclude Include="Valuables.h" />
     <ClInclude Include="IndoorWays.h" />
     <ClInclude Include="DoorTurns.h" />
@@ -264,6 +271,7 @@
     <ClInclude Include="CityTroubles.h" />
     <ClInclude Include="StandingPlaces.h" />
     <ClInclude Include="LevelGauge.h" />
+    <ClInclude Include="VehicleCard.h" />
     <ClInclude Include="ViewFit.h" />
     <ClInclude Include="LineBuilder.h" />
     <ClInclude Include="LineFittings.h" />

@@ -191,6 +191,24 @@ struct SMeetWays
 };
 
 
+//Why somebody can open a door, whichever's the first that's so.
+enum EKnownDoor
+{
+	KD_Not,
+	KD_NoLock,		//As anybody can.
+	KD_Lives,
+	KD_Works,		//Or goes to school there.
+	KD_GoesThrough,	//To get to where they live or work.
+	KD_Told,
+	KD_Toilet,		//They serve at a stall, and use the one there.
+	KD_Sleeps,		//In another room of a building of pods or bunks, which has the one code.
+	KD_Caretaker,
+	KD_LetIn,		//The police and medics are, by caretakers.
+	KD_Partner,		//Who lives there.
+	KD_MovesIn,		//They're about to.
+};
+
+
 //What's known of somebody only for as long as the city's open: none of it is saved.
 struct SPersonNow
 {
@@ -350,6 +368,9 @@ public:
 	CDoorCodes*			GetCodes(void);
 	uint16				GetUnitAt(SPlace sPlace);
 	bool				KnowsCode(uint16 uiWho, uint16 uiUnit);
+	EKnownDoor			GetKnownDoor(uint16 uiWho, uint16 uiUnit);
+	bool				IsLetInAnywhere(uint16 uiWho);
+	void				FindKnownDoors(uint16 uiWho, CArrayTemplate<uint16>* pauiDest);
 	bool				IsAnyoneUp(uint16 uiUnit);
 	bool				IsLeftOpen(uint16 uiUnit);
 	bool				IsLocked(uint16 uiUnit);
@@ -459,7 +480,11 @@ protected:
 	SPlace				GetTaskPlace(uint16 uiWho, uint16 uiTask);
 	void				PutOff(uint16 uiWho, SWant* psWant) override;
 	uint16				GetUnitOfWork(uint16 uiWho);
-	bool				IsTheirs(uint16 uiWho, uint16 uiUnit);
+	uint16				GetToiletAtWork(uint16 uiWho);
+	uint16				GetUnitOfToilet(uint16 uiWho);
+	uint16				GetOtherOfCouple(uint16 uiWho);
+	EKnownDoor			GetOwnDoor(uint16 uiWho, uint16 uiUnit);
+	void				AddKnownDoor(uint16 uiUnit, CArrayTemplate<uint16>* pauiDest);
 	bool				IsArranged(uint16 uiWho, uint16 uiUnit);
 	bool				MustKnock(uint16 uiUnit);
 	void				ComeToDoors(uint16 uiWho, SPlace sFrom, SPlace sTo);

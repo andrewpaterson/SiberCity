@@ -47,7 +47,7 @@ void AppendPersonName(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 // What the police want or hold them for.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AppendWhatFor(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
+void AppendWhatFor(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
 {
 	SCase*	psCase;
 	uint8	ui;
@@ -218,6 +218,26 @@ static void AppendRoadside(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiW
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What there is to say of how they're at what they do, each part with a comma before it: what they wait for, how they go,
+// what they've stopped for and whom they talk to.
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendMeanwhile(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
+{
+	AppendWaiting(pszDest, pcPeople, uiWho);
+	AppendDriving(pszDest, pcPeople, uiWho);
+	AppendOnlook(pszDest, pcPeople, uiWho);
+	AppendRoadside(pszDest, pcPeople, uiWho);
+	if (pcPeople->IsTalking(uiWho) && !pcPeople->IsWith(uiWho, pcPeople->GetTalk(uiWho)->uiWith))
+	{
+		pszDest->Append(", talking to ");
+		AppendPersonName(pszDest, pcPeople, pcPeople->GetTalk(uiWho)->uiWith, pasLinks);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Such as "Mira Okafor, 34: watching television, bored".
 //
 //////////////////////////////////////////////////////////////////////////
@@ -250,15 +270,7 @@ void DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CAr
 	}
 	pszDest->Append(pcPeople->GetTask(psWant->uiTask)->szName);
 	pszDest->Append((pcPeople->IsGoing(uiWho) && pcPeople->GetWalkers()->IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
-	AppendWaiting(pszDest, pcPeople, uiWho);
-	AppendDriving(pszDest, pcPeople, uiWho);
-	AppendOnlook(pszDest, pcPeople, uiWho);
-	AppendRoadside(pszDest, pcPeople, uiWho);
-	if (pcPeople->IsTalking(uiWho) && !pcPeople->IsWith(uiWho, pcPeople->GetTalk(uiWho)->uiWith))
-	{
-		pszDest->Append(", talking to ");
-		AppendPersonName(pszDest, pcPeople, pcPeople->GetTalk(uiWho)->uiWith, pasLinks);
-	}
+	AppendMeanwhile(pszDest, pcPeople, uiWho, pasLinks);
 	switch (psWant->sReason.uiLevel)
 	{
 	case BL_Reaction:

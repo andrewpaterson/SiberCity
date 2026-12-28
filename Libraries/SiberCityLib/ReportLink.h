@@ -29,6 +29,7 @@ enum EReportLink
 	RL_Person,		//Wherever they are.
 	RL_Home,
 	RL_Post,		//Where they work or go to school.
+	RL_Vehicle,		//Where it's kept.
 
 	RL_Max,
 };
@@ -39,7 +40,7 @@ struct SReportLink
 {
 	uint32	uiStart;
 	uint32	uiLength;
-	uint16	uiWho;		//Who it is, or whose home or work.
+	uint16	uiWho;		//Who it is, or whose home or work, or which vehicle.
 	uint8	uiLink;		//EReportLink.
 };
 

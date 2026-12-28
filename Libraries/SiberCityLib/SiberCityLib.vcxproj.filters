@@ -54,6 +54,9 @@
     <ClCompile Include="AreaMovers.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="BelongingsCard.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="BoardPalette.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
@@ -94,6 +97,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="BusRounds.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CardText.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="ChangingPictures.cpp">
@@ -237,6 +243,9 @@
     <ClCompile Include="OwnedVehicles.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="PersonCard.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="Valuables.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -265,6 +274,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CityDrives.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="VehicleCard.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="WalkerDrives.cpp">
@@ -533,6 +545,9 @@
     <ClInclude Include="AreaMovers.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
+    <ClInclude Include="BelongingsCard.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="BoardPalette.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
@@ -570,6 +585,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="BusRounds.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CardText.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="ChangingPictures.h">
@@ -719,6 +737,9 @@
     <ClInclude Include="OwnedVehicles.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
+    <ClInclude Include="PersonCard.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
     <ClInclude Include="Valuables.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
@@ -769,6 +790,9 @@
     </ClInclude>
     <ClInclude Include="LevelGauge.h">
       <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="VehicleCard.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="ViewFit.h">
       <Filter>Source\Area</Filter>

@@ -1,0 +1,589 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "HomeTables.h"
+#include "PersonCard.h"
+#include "PersonDescription.h"
+#include "PersonReport.h"
+#include "ShopTables.h"
+#include "TableRows.h"
+
+
+//What someone who's at a task is doing, and what they are while they're on their way to it, or NULL where it's no different.  A ~ is
+//whoever it has to do with.
+struct STaskPhrase
+{
+	uint16		uiTask;
+	const char*	szDoing;
+	const char*	szGoing;
+};
+
+
+static const STaskPhrase	gasTaskPhrases[] =
+{
+	{CTA_Eat,			"Eating",							"On the way to eat"},
+	{CTA_Sleep,			"Sleeping",							"On the way to bed"},
+	{CTA_Doze,			"Dozing",							NULL},
+	{CTA_Relieve,		"Using the toilet",					"On the way to the toilet"},
+	{CTA_Wash,			"Washing",							"On the way to wash"},
+	{CTA_Play,			"Playing",							"On the way to play"},
+	{CTA_SeekOut,		"With ~",							"On the way to see ~"},
+	{CTA_Tend,			"Looking after ~",					"On the way to look after ~"},
+	{CTA_Leave,			"Getting away from ~",				NULL},
+	{CTA_GoHome,		"Going home",						NULL},
+	{CTA_StayIn,		"Staying in",						"Going home to stay in"},
+	{CTA_Linger,		"Doing nothing",					NULL},
+	{PTA_EatAtHome,		"Eating at home",					"Getting something to eat"},
+	{PTA_EatOut,		"Eating out",						"On the way to eat out"},
+	{PTA_EatFromMachine,	"Eating from a machine",		"On the way to a food machine"},
+	{PTA_GoToBed,		"In bed",							"On the way to bed"},
+	{PTA_Toilet,		"On the toilet",					"On the way to the toilet"},
+	{PTA_Shower,		"In the shower",					"On the way to the shower"},
+	{PTA_Bathe,			"In the bath",						"On the way to the bath"},
+	{PTA_WashDressed,	"Washing",							"On the way to wash"},
+	{PTA_Television,	"Watching television",				"On the way to watch television"},
+	{PTA_Read,			"Reading",							"On the way to read something"},
+	{PTA_Music,			"Listening to music",				"On the way to listen to music"},
+	{PTA_Terminal,		"At the terminal",					"On the way to the terminal"},
+	{PTA_PlayOnFloor,	"Playing on the floor",				"On the way to play"},
+	{PTA_SitAbout,		"Sitting about",					"On the way to sit down"},
+	{PTA_Smoke,			"Having a smoke",					"On the way to have a smoke"},
+	{PTA_DressForHome,	"Changing",							"On the way to change"},
+	{PTA_DressForStreet,	"Dressing to go out",			"On the way to get dressed"},
+	{PTA_DressForPost,	"Getting ready to go",				"On the way to get ready"},
+	{PTA_Work,			"At work",							"On the way to work"},
+	{PTA_Study,			"At school",						"On the way to school"},
+	{PTA_Escort,		"Taking ~ to school",				NULL},
+	{PTA_Fetch,			"Fetching ~ from school",			NULL},
+	{PTA_Shop,			"Shopping for food",				"On the way to shop for food"},
+	{PTA_Rubbish,		"Taking the rubbish out",			NULL},
+	{PTA_Laundry,		"Doing the washing",				"On the way to do the washing"},
+	{PTA_Tidy,			"Tidying up",						"On the way to tidy up"},
+	{PTA_WorkAtDesk,	"At their desk",					"On the way to work"},
+	{PTA_Rounds,		"Doing the rounds",					NULL},
+	{PTA_NapAtPost,		"Napping at work",					NULL},
+	{PTA_FindWork,		"Looking for work",					NULL},
+	{PTA_Drink,			"Having a drink",					"On the way to a bar"},
+	{PTA_PlayCards,		"Playing cards",					"On the way to play cards"},
+	{PTA_PlayMachine,	"Playing a games machine",			"On the way to play a games machine"},
+	{PTA_Dance,			"Dancing",							"On the way to dance"},
+	{PTA_Sing,			"Singing",							"On the way to sing"},
+	{PTA_BatheOut,		"At the bathhouse",					"On the way to the bathhouse"},
+	{PTA_ShowerOut,		"Showering at the bathhouse",		"On the way to shower at the bathhouse"},
+	{PTA_Haircut,		"Having their hair cut",			"On the way to the barber"},
+	{PTA_SeeMedic,		"Seeing a medic",					"On the way to see a medic"},
+	{PTA_BuyMedicine,	"Buying medicine",					"On the way to buy medicine"},
+	{PTA_Pawn,			"Pawning something",				"On the way to pawn something"},
+	{PTA_BorrowMoney,	"Borrowing money",					"On the way to borrow money"},
+	{PTA_HangAbout,		"Hanging about",					"On the way to hang about"},
+	{PTA_LieInWard,		"In a hospital bed",				"On the way to hospital"},
+	{PTA_Pray,			"At prayer",						"On the way to pray"},
+	{PTA_TakeBaby,		"Taking ~ to the nursery",			NULL},
+	{PTA_FetchBaby,		"Fetching ~ from the nursery",		NULL},
+	{PTA_Patrol,		"On patrol",						NULL},
+	{PTA_Steal,			"Taking what isn't theirs",			"On the way to take what isn't theirs"},
+	{PTA_Fight,			"Fighting ~",						"Going for ~"},
+	{PTA_FightBack,		"Fighting back against ~",			NULL},
+	{PTA_TellPolice,	"Telling the police",				"On the way to tell the police"},
+	{PTA_Arrest,		"After ~, who's wanted",			NULL},
+	{PTA_BeHeld,		"Held by the police",				"Being taken in by the police"},
+	{PTA_ArrestIdly,	"After ~, who's wanted, in no hurry",	NULL},
+	{PTA_RestInBed,		"In bed with a book",				"On the way to bed with a book"},
+	{PTA_KeepCompany,	"With ~",							"On the way to ~"},
+	{PTA_Visit,			"Visiting ~",						"On the way to visit ~"},
+	{PTA_JoinMeal,		"Eating at home",					"On the way to eat at home"},
+	{PTA_PlayWith,		"Playing with ~",					"On the way to play with ~"},
+	{PTA_SeeToBed,		"Putting ~ to bed",					"On the way to put ~ to bed"},
+	{PTA_SitOutside,	"Sitting on a bench",				"On the way to sit on a bench"},
+	{PTA_Stroll,		"Out for a walk",					NULL},
+	{PTA_PlayOutside,	"Playing outside",					"On the way to play outside"},
+	{PTA_Part,			"Breaking up ~'s fight",			"On the way to break up ~'s fight"},
+	{PTA_EatAtStall,	"Eating at a stall",				"On the way to eat at a stall"},
+	{PTA_EatAtPost,		"Eating at work",					"On the way to eat at work"},
+	{PTA_MoveHome,		"Moving house",						NULL},
+	{PTA_AwaitWork,		"Waiting to start work",			"On the way to work"},
+	{PTA_MeetUp,		"Meeting ~",						"On the way to meet ~"},
+	{PTA_Redeem,		"Getting back what they pawned",	"On the way to get back what they pawned"},
+	{PTA_BuyThing,		"Out buying something",				"On the way to buy something"},
+	{PTA_Bank,			"At the bank",						"On the way to the bank"},
+};
+
+
+static const char* const	gaszHomePhrases[] =
+{
+	"Home", "Squat", "Shack", "Sleeping pod", "Bunk room", "Studio flat", "Hotel room", "Caretaker's flat", "Shared flat", "Home over a shop", "Family flat", "House", "Open-plan home", "Penthouse",
+};
+static_assert(NUM_ROWS(gaszHomePhrases) == HK_Firm, "A row for each kind of home.");
+
+
+static const char* const	gaszWorkplaces[] =
+{
+	"empty lot", "park", "car park", "offices", "data hall", "hotel", "shops", "apartments", "school", "clinic", "police station", "factory", "warehouse", "power station", "yard", "canal", "railway arches", "shops under the motorway", "slip road",
+};
+static_assert(NUM_ROWS(gaszWorkplaces) == LU_Max, "A row for each use.");
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// NULL for a task that has none.
+//
+//////////////////////////////////////////////////////////////////////////
+const char* GetTaskPhrase(uint16 uiTask, bool bGoing)
+{
+	const STaskPhrase*	psPhrase;
+	size				ui;
+
+	for (ui = 0; ui < NUM_ROWS(gasTaskPhrases); ui++)
+	{
+		psPhrase = &gasTaskPhrases[ui];
+		if (psPhrase->uiTask == uiTask)
+		{
+			return (bGoing && (psPhrase->szGoing != NULL)) ? psPhrase->szGoing : psPhrase->szDoing;
+		}
+	}
+	return NULL;
+}
+
+
+const char* GetHomePhrase(uint8 uiHomeKind) { return gaszHomePhrases[(uiHomeKind < HK_Firm) ? uiHomeKind : (uint8)HK_None]; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What someone is to whoever the tie's of, or "".
+//
+//////////////////////////////////////////////////////////////////////////
+const char* GetTiePhrase(uint8 uiTie)
+{
+	switch (uiTie)
+	{
+	case CTI_Family:	return "Family";
+	case CTI_Partner:	return "Partner";
+	case PTI_Flatmate:	return "Flatmate";
+	case PTI_Neighbour:	return "Neighbour";
+	case PTI_Friend:	return "Friend";
+	case PTI_Workmate:	return "Workmate";
+	case PTI_Owes:		return "Friend they owe money to";
+	case PTI_IsOwed:	return "Friend who owes them money";
+	case PTI_Parted:	return "Former partner";
+	default:			return "";
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Such as "Shared with Farah Okafor, Dina Okafor and 3 more".  Nothing for someone who lives alone.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddSharedWith(CCardText* pcDest, CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	SHousehold*	psHousehold;
+	uint16		uiOther;
+	int32		iOthers;
+	int32		iNamed;
+	int32		i;
+
+	psHousehold = pcPeople->GetHouseholdOf(uiWho);
+	iOthers = psHousehold->uiPeople - 1;
+	iNamed = (iOthers <= CARD_NAMED + 1) ? iOthers : CARD_NAMED;  //One more's no longer than saying that there is one.
+	i = 0;
+	for (uiOther = psHousehold->uiFirst; (uiOther != BEHAVIOUR_NONE) && (i < iNamed); uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
+	{
+		if (uiOther != uiWho)
+		{
+			pcDest->Add((i == 0) ? "Shared with " : (((i == iNamed - 1) && (iNamed == iOthers)) ? " and " : ", "));
+			pcDest->AddName(pcPeople, uiOther);
+			i++;
+		}
+	}
+	if (iNamed < iOthers)
+	{
+		pcDest->szText.Append(" and ")->Append(iOthers - iNamed)->Append(" more");
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::Init(void)
+{
+	uiWho = BEHAVIOUR_NONE;
+	cDoing.Init();
+	cReason.Init();
+	cMood.Init();
+	eMood = CMD_None;
+	memset(auiNeeds, 0, sizeof(auiNeeds));
+	iAge = 0;
+	iTraits = 0;
+	cJob.Init();
+	iFrom = CARD_NO_HOURS;
+	iTo = CARD_NO_HOURS;
+	iWage = 0;
+	cHome.Init();
+	asMembers.Init();
+	cPartner.Init();
+	cShared.Init();
+	memset(&sMoney, 0, sizeof(sMoney));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::Kill(void)
+{
+	cShared.Kill();
+	cPartner.Kill();
+	asMembers.Kill();
+	cHome.Kill();
+	cJob.Kill();
+	cMood.Kill();
+	cReason.Kill();
+	cDoing.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The card's of them from now on, whomever it was of.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
+{
+	SCreature*	psCreature;
+
+	Kill();
+	Init();
+	uiWho = uiWhose;
+	psCreature = pcPeople->GetCreature(uiWho);
+	memcpy(auiNeeds, psCreature->auiLevels, sizeof(auiNeeds));
+	iAge = psCreature->uiBorn / 365;
+	FindDoing(pcPeople);
+	FindMood(pcPeople);
+	FindTraits(psCreature, pcPeople->GetPerson(uiWho));
+	FindJob(pcPeople);
+	FindHome(pcPeople);
+	FindPartner(pcPeople);
+	FindMoney(pcPeople);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they do and whom with, and why under it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindDoing(CCityBehaviour* pcPeople)
+{
+	SDoing*		psDoing;
+	SWant*		psWant;
+	const char*	szPhrase;
+	size		uiStart;
+
+	if (pcPeople->GetSteps()->IsFree(uiWho))
+	{
+		cDoing.Add((pcPeople->GetCreature(uiWho)->uiAge != CAG_Baby) ? "Doing nothing" : (pcPeople->IsAsleep(uiWho) ? "Asleep" : "Awake"));
+		return;
+	}
+	psDoing = pcPeople->GetSteps()->Get(uiWho);
+	psWant = &psDoing->sWant;
+	szPhrase = GetTaskPhrase(psWant->uiTask, pcPeople->IsGoing(uiWho));
+	if (IsArrestTask(psWant->uiTask) && (psDoing->uiStep > 0) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
+	{
+		szPhrase = "Taking ~ to the cells";
+	}
+	if (szPhrase != NULL)
+	{
+		cDoing.AddPhrase(szPhrase, pcPeople, psWant->sReason.uiWho);
+	}
+	else
+	{
+		AppendCapital(&cDoing.szText, pcPeople->GetTask(psWant->uiTask)->szName);
+	}
+	uiStart = cReason.StartSentence();
+	AppendMeanwhile(&cReason.szText, pcPeople, uiWho, &cReason.asLinks);
+	cReason.EndSentence(uiStart);
+	FindReason(pcPeople, psWant, (szPhrase != NULL) && (strchr(szPhrase, '~') != NULL));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// bNamed if what they're doing already says whom it has to do with.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bNamed)
+{
+	static const char*	aszNeeds[CN_Num] = { "Hungry", "Tired", "Needs the toilet", "Wants a wash", "Lonely", "Bored", "Frightened" };
+	const char*			szAbout;
+	size				uiStart;
+	bool				bWith;
+
+	if ((psWant->sReason.uiLevel == BL_Need) && (psWant->sReason.uiWhat < CN_Num))
+	{
+		cReason.AddSentence(aszNeeds[psWant->sReason.uiWhat]);
+	}
+	if ((psWant->sReason.uiLevel == BL_Duty) && (psWant->sReason.uiWhat < PDU_Chore + PCH_Num) && (psWant->sReason.uiWhat != PDU_Move))
+	{
+		cReason.AddSentence(gaszPersonDuties[psWant->sReason.uiWhat]);
+	}
+	if (!bNamed && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
+	{
+		szAbout = NULL;
+		if (psWant->sReason.uiLevel == BL_Tie)
+		{
+			bWith = (pcPeople->GetInvite(uiWho)->uiTask == psWant->uiTask) || (pcPeople->GetAppointment(uiWho)->uiWith == psWant->sReason.uiWho);
+			szAbout = bWith ? "With ~" : "For ~";
+		}
+		else if ((psWant->uiTask == PTA_Steal) || (psWant->uiTask == PTA_TellPolice))
+		{
+			szAbout = (psWant->uiTask == PTA_Steal) ? "From ~" : "About ~";
+		}
+		else if (psWant->uiTask == PTA_BeHeld)
+		{
+			szAbout = "Taken in by ~";
+		}
+		if (szAbout != NULL)
+		{
+			cReason.StartSentence();
+			cReason.AddPhrase(szAbout, pcPeople, psWant->sReason.uiWho);
+		}
+	}
+	if ((psWant->uiTask == PTA_BeHeld) || IsArrestTask(psWant->uiTask))
+	{
+		uiStart = cReason.StartSentence();
+		AppendWhatFor(&cReason.szText, pcPeople, (psWant->uiTask == PTA_BeHeld) ? uiWho : psWant->sReason.uiWho, &cReason.asLinks);
+		cReason.EndSentence(uiStart);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Such as "Angry with Mira Okafor, who's in the way".
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindMood(CCityBehaviour* pcPeople)
+{
+	SCityMood*	psMood;
+
+	psMood = pcPeople->GetMood(uiWho);
+	if ((psMood->uiMood == CMO_None) || (psMood->uiUntil <= pcPeople->GetTicks()))
+	{
+		return;
+	}
+	eMood = (psMood->uiMood == CMO_Angry) ? CMD_Angry : CMD_Bothered;
+	switch (psMood->uiMood)
+	{
+	case CMO_FedUp:
+		cMood.Add(pcPeople->GetJam(uiWho)->bOnStair ? "Fed up with waiting on the stairs" : "Fed up with waiting behind others");
+		cMood.Add(pcPeople->GetJam(uiWho)->bAvoided ? "" : ", and going round");
+		break;
+	case CMO_Pushed:
+		cMood.AddPhrase("Annoyed with ~, who pushed past them", pcPeople, psMood->uiAbout);
+		break;
+	case CMO_Angry:
+		cMood.AddPhrase("Angry with ~, who's in the way", pcPeople, psMood->uiAbout);
+		break;
+	default:
+		cMood.AddPhrase("Intimidated by ~, who's in the way", pcPeople, psMood->uiAbout);
+		break;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::AddTrait(const char* const* paszSides, EScaleSide eSide)
+{
+	if (eSide != SS_Neither)
+	{
+		apszTraits[iTraits++] = paszSides[(eSide == SS_First) ? 0 : 1];
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they're more than most are, and their habits.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindTraits(SCreature* psCreature, SPerson* psPerson)
+{
+	static const char* const	aaszCreature[CSC_Num][2] = { {"Sociable", "Solitary"}, {"Bold", "Timid"}, {"Lively", "Quiet"}, {"Calm", "Hot-tempered"} };
+	static const char* const	aaszPerson[PSC_Num][2] = { {"Tidy", "Slovenly"}, {"Driven", "Idle"}, {"Thrifty", "Free with money"}, {"Honest", "Crooked"} };
+	static const char* const	aszHabits[CARD_HABITS] = { "Smokes", "Drinks", "Gambles", "Prays" };
+	int32						i;
+
+	for (i = 0; i < CSC_Num; i++)
+	{
+		AddTrait(aaszCreature[i], GetScaleSide(psCreature->uiScales, (uint8)i));
+	}
+	for (i = 0; i < PSC_Num; i++)
+	{
+		AddTrait(aaszPerson[i], GetScaleSide(psPerson->uiScales, (uint8)i));
+	}
+	if ((psCreature->iHours >= NIGHT_OWL / 2) || (psCreature->iHours <= -NIGHT_OWL / 2 + 1))
+	{
+		apszTraits[iTraits++] = (psCreature->iHours > 0) ? "Night owl" : "Up early";
+	}
+	for (i = 0; i < CARD_HABITS; i++)
+	{
+		if ((psPerson->uiHabits & (HABIT_SMOKES << i)) != 0)
+		{
+			apszTraits[iTraits++] = aszHabits[i];
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they work or go to school, and when.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindJob(CCityBehaviour* pcPeople)
+{
+	const SWorkKind*	psKind;
+	SPost*				psPost;
+	uint16				uiPost;
+	uint16				uiLot;
+	bool				bStreet;
+
+	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
+	if (uiPost == BEHAVIOUR_NONE)
+	{
+		cJob.Add((pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) ? "No work" : ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Old) ? "Doesn't work" : ""));
+		return;
+	}
+	psPost = pcPeople->GetPost(uiPost);
+	psKind = pcPeople->GetWorkOf(uiPost);
+	uiLot = pcPeople->GetLotOfPost(uiPost);
+	bStreet = (uiLot == CITY_NONE) || ((psKind != NULL) && (psKind->uiOpens == SV_Stall));
+	if (psKind != NULL)
+	{
+		AppendWithoutArticle(&cJob.szText, psKind->szName);
+		cJob.Add(bStreet ? " in the " : " at the ");
+	}
+	else
+	{
+		cJob.Add((psPost->uiWage == 0) ? "Goes to the " : (bStreet ? "Works in the " : "Works at the "));
+	}
+	cJob.AddLink(bStreet ? "street" : gaszWorkplaces[pcPeople->GetParts()->pcCity->mcLayout.GetLots()->Get(uiLot)->eUse], RL_Post, uiWho);
+	iFrom = psPost->sHours.uiFrom;
+	iTo = psPost->sHours.uiTo;
+	iWage = psPost->uiWage;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindHome(CCityBehaviour* pcPeople)
+{
+	SHousehold*		psHousehold;
+	SCreatureTie*	psTie;
+	SCardMember		sMember;
+	uint16			uiOther;
+
+	psHousehold = pcPeople->GetHouseholdOf(uiWho);
+	cHome.AddLink(GetHomePhrase(pcPeople->GetParts()->pcHomes->GetArea(psHousehold->uiDwelling)->uiKind), RL_Home, uiWho);
+	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
+	{
+		if (uiOther != uiWho)
+		{
+			psTie = pcPeople->GetTies()->Find(uiWho, uiOther);
+			sMember.uiWho = uiOther;
+			sMember.szTie = (psTie != NULL) ? GetTiePhrase(psTie->uiKind) : "";
+			asMembers.Add(&sMember);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whom they're going out with if they don't live together, and that they're to move.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindPartner(CCityBehaviour* pcPeople)
+{
+	SCouple*	psCouple;
+	SMove*		psMove;
+	uint16		uiPartner;
+
+	psMove = pcPeople->FindMove(uiWho);
+	uiPartner = pcPeople->GetPartner(uiWho);
+	if (psMove != NULL)
+	{
+		cPartner.AddPhrase((psMove->uiWith != BEHAVIOUR_NONE) ? "Moving in with ~" : "Moving out", pcPeople, psMove->uiWith);
+	}
+	else if ((uiPartner != BEHAVIOUR_NONE) && (pcPeople->GetPerson(uiPartner)->uiHousehold != pcPeople->GetPerson(uiWho)->uiHousehold))
+	{
+		psCouple = pcPeople->FindCouple(uiWho);
+		if (pcPeople->FindMove(uiPartner) != NULL)
+		{
+			cPartner.AddPhrase("~ is moving in with them", pcPeople, uiPartner);
+		}
+		else
+		{
+			cPartner.AddPhrase(((psCouple != NULL) && pcPeople->IsLookingForHome(psCouple)) ? "Looking for a place with ~" : "Going out with ~", pcPeople, uiPartner);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::FindMoney(CCityBehaviour* pcPeople)
+{
+	CHouseholds*	pcHouseholds;
+	SHousehold*		psHousehold;
+	size			ui;
+
+	pcHouseholds = pcPeople->GetHouseholds();
+	psHousehold = pcPeople->GetHouseholdOf(uiWho);
+	AddSharedWith(&cShared, pcPeople, uiWho);
+	sMoney.iTotal = psHousehold->iMoney;
+	sMoney.iOnThem = pcHouseholds->GetPocket(uiWho);
+	for (ui = 0; ui < asMembers.NumElements(); ui++)
+	{
+		sMoney.iOnOthers += pcHouseholds->GetPocket(asMembers.Get(ui)->uiWho);
+	}
+	sMoney.iAtHome = psHousehold->uiAtHome;
+	sMoney.iInBank = pcHouseholds->GetInBank(pcPeople->GetPerson(uiWho)->uiHousehold);
+	sMoney.iRentOwed = (int32)psHousehold->uiWeeksOwed * pcHouseholds->GetDwelling(psHousehold->uiDwelling)->uiRent;
+	sMoney.iDebt = psHousehold->uiDebt;
+}
