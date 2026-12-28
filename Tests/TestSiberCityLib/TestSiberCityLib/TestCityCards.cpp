@@ -269,7 +269,7 @@ static int32 CheckBelongingsCard(CCityBehaviour* pcPeople, CBelongingsCard* pcCa
 	uint8			uiTie;
 	int32			iWrong;
 
-	iWrong = CheckText(pcPeople, &pcCard->cTold) + CheckText(pcPeople, &pcCard->cShared);
+	iWrong = CheckText(pcPeople, &pcCard->cTold) + CheckText(pcPeople, &pcCard->cShared) + CheckText(pcPeople, &pcCard->cLost);
 	uiTies = 0;
 	for (uiTie = 0; uiTie < TIES_EACH; uiTie++)
 	{

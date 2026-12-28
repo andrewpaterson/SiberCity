@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are built; parts 5 to 9 are being built, on the user's word of 2026-12-28
-Next: part 5's step 9 (gifts and lending), then its step 11 (things that break), and parts 6 to 9
+Next: part 5's step 11 (things that break), and then parts 6 to 9
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -96,7 +96,7 @@ Built in this order, each step committed by itself:
 
 Left out: shares in corporations, corporations buying each other up as a game of its own, and wills.
 
-Built (2026-12-28), steps 1 to 8 and 10:
+Built (2026-12-28), steps 1 to 10:
 - Whose everything is, is worked out by CityOwners and CityOwning, and only written down for homes, lots and stalls. A
   big city gets about 26 corporations, from one place of work to nearly 60 and a thousand homes let. Their owners
   live in penthouses.
@@ -124,10 +124,17 @@ Built (2026-12-28), steps 1 to 8 and 10:
 - A room's page says what the shop or firm made last week. The city's rooms say its takings, costs and tax.
 - Every billboard and big screen shows a corporation, another every four weeks, which pays the building's owner R40 to
   R160 a week. A big city has 84. Pressing one says who has paid for it.
-- A small business that still owes money after its owner has put in what they have for three weeks shuts. Everybody there
-  is out of work. It stands empty until somebody near by with a quarter of the price takes it, with a bank's loan for the
-  rest, which is paid back out of the till. The price is five weeks' wages, and is what they begin with, less what the
-  last owner still owed the bank. A stall isn't shut, as whoever sells from it next has it.
+- A small business that still owes money after its owner has put in what they have for three weeks shuts. Everybody
+  there is out of work. It stands empty until somebody near by with a quarter of the price takes it, with a bank's
+  loan for the rest, which is paid back out of the till. The price is five weeks' wages, and is what they begin with,
+  less what the last owner still owed the bank. A stall isn't shut, as whoever sells from it next has it.
+- Everybody has a birthday, once in 336 days. Partners and close friends buy a present in the week before, and take it
+  to them on the day. Both like each other better for it. About one birthday in three brings a present.
+- People who can't pay for something borrow it from a friend who's in, for a week. The honest give it back on the day,
+  most others some days later, and the crooked never do, which costs 30 of the lender's feeling for them. A person's
+  page says what they've lent, to whom, and what they were lent.
+- Those with a car they don't need to get to work lend it for a week to friends near by who need one and can't buy it.
+  Pressing a car says who has it. The crooked keep it longer, until their friend can't stand them.
 - A corporation that has owed money for four weeks is sold to the one with the most, with all its places and its debts.
 - Measured (256 cities): about one shop shuts a week once a city has settled, from its fourth week on. A city with many
   more shops than its people need (city 4) lost 53 of 285 in nine weeks. No corporation failed by itself.

@@ -494,6 +494,10 @@ protected:
 	uint16				FindShopNear(uint16 uiHousehold, uint8 uiService);
 	SOwner				GetSellerOfHome(uint16 uiHome);
 	void				MoveLoan(uint16 uiBank, int32 iMoney);
+	uint16				FindCarToBorrow(uint16 uiHousehold);
+	bool				IsCarToSpare(uint16 uiVehicle);
+	void				LendCars(void);
+	void				PassLentCar(uint16 uiVehicle);
 	void				PayShopLoan(uint16 uiArea);
 	void				ShutPlace(uint16 uiArea);
 	uint16				FindPostOfOwner(uint16 uiArea);

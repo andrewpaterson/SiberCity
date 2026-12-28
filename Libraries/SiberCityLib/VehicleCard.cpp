@@ -82,6 +82,11 @@ void CVehicleCard::Make(CCityBehaviour* pcPeople, uint16 uiWhich)
 	case VO_Household:
 		cOwner.Add("Belongs to ");
 		cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfVehicle(uiVehicle));
+		if (pcPeople->GetVehicles()->IsLent(psVehicle))
+		{
+			cOwner.Add(", and is lent to ");
+			cOwner.AddOwner(pcPeople, MakeOwner(OW_Household, psVehicle->uiLentTo));
+		}
 		break;
 	case VO_Work:
 		cOwner.Add("Belongs to ");

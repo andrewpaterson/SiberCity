@@ -124,10 +124,10 @@ struct SOwnedVehicle
 	uint8			uiKind;			//EVehicleKind.
 	uint8			uiColour;
 	uint8			uiOwnerKind;	//EVehicleOwner.
-	uint8			uiPad;
+	uint8			uiLentDays;		//That it's still lent for.
 	uint16			auiPosts[VEHICLE_SHIFTS];	//Whose work it is to drive it, by day and by night.  BEHAVIOUR_NONE for nobody's.
 	uint16			uiOwnPlace;		//That's kept for it while it's out, or BEHAVIOUR_NONE for a household's, which stands wherever there's room.
-	uint16			uiPad2;
+	uint16			uiLentTo;		//The household that drives it for now, or BEHAVIOUR_NONE.
 };
 
 DATA_OF_FIXED_WIDTH(SOwnedVehicle, 16);

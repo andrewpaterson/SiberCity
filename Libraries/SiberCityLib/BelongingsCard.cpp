@@ -122,6 +122,8 @@ static const char* GetWhyPhrase(const SCreatureTie* psTie)
 	case PTR_Favour:		return "There was a favour";
 	case PTR_Unpaid:		return "Money wasn't paid back";
 	case PTR_Stole:			return "Something was stolen";
+	case PTR_Gift:			return "There was a present";
+	case PTR_Kept:			return "Something lent never came back";
 	default:				return "";
 	}
 }
@@ -445,6 +447,30 @@ void CBelongingsCard::AddPrice(CCityBehaviour* pcPeople, uint16 uiDwelling)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What somebody has bought for them, which they don't know of yet.  A bit for each EValuable.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint64 GetPresentsFor(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	SLentThing*	psLent;
+	uint64		uiPresents;
+	size		ui;
+
+	uiPresents = 0;
+	for (ui = 0; ui < pcPeople->NumLent(); ui++)
+	{
+		psLent = pcPeople->GetLent(ui);
+		if ((psLent->uiKind == LEN_Gift) && pcPeople->GetItems()->IsItem(psLent->uiItem) && (pcPeople->GetItems()->GetOwner(psLent->uiItem) == uiWho))
+		{
+			uiPresents |= (uint64)1 << pcPeople->GetItems()->GetState(psLent->uiItem);
+		}
+	}
+	return uiPresents;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -456,7 +482,7 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 
 	uiHousehold = pcPeople->GetPerson(uiWho)->uiHousehold;
 	AddSharedWith(&cShared, pcPeople, uiWho);
-	AddThings(&auiOwn, pcPeople->GetThingsOf(uiHousehold, uiWho));
+	AddThings(&auiOwn, pcPeople->GetThingsOf(uiHousehold, uiWho) & ~GetPresentsFor(pcPeople, uiWho));
 	AddThings(&auiThings, pcPeople->GetThingsOf(uiHousehold, ITEM_NO_OWNER));
 	uiPledged = 0;
 	for (uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholds()->Get(uiHousehold)->uiPledged); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetNext(uiItem))
@@ -470,12 +496,14 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Such as "A watch is lost", "A camera is at the police station" and "Has a watch that's Mira Okafor's".
+// Such as "A watch is lost", "A camera is at the police station", "Has a watch that's Mira Okafor's" and "Lent a camera to Mira Okafor".
 //
 //////////////////////////////////////////////////////////////////////////
 void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 {
 	CItemStore*	pcItems;
+	SLentThing*	psLent;
+	bool		bToSay;
 	CChars		szText;
 	uint32		uiItem;
 	size		ui;
@@ -503,6 +531,21 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 			cLost.AddPhrase(szText.Text(), pcPeople, pcItems->GetOwner(uiItem));
 			szText.Kill();
 		}
+	}
+	for (ui = 0; ui < pcPeople->NumLent(); ui++)
+	{
+		psLent = pcPeople->GetLent(ui);
+		bToSay = (psLent->uiKind == LEN_Gift) ? (psLent->uiFrom == uiWho) : ((psLent->uiKind == LEN_Lent) && ((psLent->uiFrom == uiWho) || (pcItems->GetOwner(psLent->uiItem) == uiWho)));
+		if (!bToSay || !pcItems->IsItem(psLent->uiItem) || ((psLent->uiKind == LEN_Lent) && (pcPeople->GetHeldHow(psLent->uiItem) != THD_Lent)))
+		{
+			continue;
+		}
+		szText.Init((psLent->uiFrom == uiWho) ? "Has " : "Lent ");
+		szText.Append(GetValuable(pcItems->GetState(psLent->uiItem))->szName);
+		szText.Append((psLent->uiFrom != uiWho) ? " to ~" : ((psLent->uiKind == LEN_Lent) ? " that ~ lent them" : " to give to ~"));
+		cLost.StartSentence();
+		cLost.AddPhrase(szText.Text(), pcPeople, (psLent->uiFrom == uiWho) ? pcItems->GetOwner(psLent->uiItem) : psLent->uiFrom);
+		szText.Kill();
 	}
 }
 

@@ -704,6 +704,7 @@ void CCityBehaviour::NextMinute(void)
 		SetRents();		//They're paid the day after.
 	}
 	CPersonWorld::NextMinute();
+	LendCars();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
 		PassAdvertising();

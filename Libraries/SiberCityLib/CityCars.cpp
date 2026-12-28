@@ -33,6 +33,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define CAR_SELL_DAYS		10		//They think about it one day in so many.
 #define CAR_FAR_TO_WORK		60		//Game cells that it's needed for.
 #define CAR_PARK_HOME		70		//Game cells from their home that there has to be room for it.
+#define CAR_LEND_MINUTE		(20 * 60)
+#define CAR_LEND_DAYS		7
+#define CAR_LEND_LIKED		45		//What one of those who need it has to be to one of those who have it.
+#define CAR_LEND_FAR		70		//Game cells between their homes.
+#define CAR_LEND_ONE_IN		10		//Days that they'd ask for it.
+#define CAR_LEND_AT_LEAST	100		//What those who can't buy one have, for what it costs to drive.
+#define CAR_LATE_COSTS		-25		//To whoever's car it is, when it's kept for longer.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -84,7 +91,7 @@ bool CCityBehaviour::IsCarToSell(uint16 uiHousehold)
 {
 	SHousehold*	psHousehold;
 
-	if ((mcVehicles.GetOf(uiHousehold) == BEHAVIOUR_NONE) || mcVehicles.IsTaxi(mcVehicles.FindOf(uiHousehold)))
+	if ((mcVehicles.GetOf(uiHousehold) == BEHAVIOUR_NONE) || mcVehicles.IsTaxi(mcVehicles.FindOf(uiHousehold)) || mcVehicles.IsLent(mcVehicles.FindOf(uiHousehold)))
 	{
 		return false;
 	}
@@ -274,4 +281,126 @@ bool CCityBehaviour::BuyCar(uint16 uiWho)
 	}
 	mcVehicles.SetOwner(uiVehicle, VO_Household, uiHousehold);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has it doesn't need it for work, and it's standing somewhere.  A taxi's for work.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsCarToSpare(uint16 uiVehicle)
+{
+	SOwnedVehicle*	psVehicle;
+
+	psVehicle = mcVehicles.Get(uiVehicle);
+	return (psVehicle->uiOwnerKind == VO_Household) && !mcVehicles.IsTaxi(psVehicle) && !mcVehicles.IsLent(psVehicle) && (mcDrives.GetState(uiVehicle) == DR_None) && !IsFarToWork(psVehicle->uiOwner);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of somebody who's fond of one of them and lives near, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindCarToBorrow(uint16 uiHousehold)
+{
+	SCreatureTie*	psTie;
+	uint16			uiWho;
+	uint16			uiTheirs;
+	uint16			uiVehicle;
+	uint8			uiTie;
+
+	for (uiWho = mpHouseholds->Get(uiHousehold)->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
+	{
+		for (uiTie = 0; uiTie < TIES_EACH; uiTie++)
+		{
+			psTie = mpTies->Get(uiWho, uiTie);
+			uiTheirs = (psTie->uiWho != BEHAVIOUR_NONE) ? GetPerson(psTie->uiWho)->uiHousehold : (uint16)BEHAVIOUR_NONE;
+			if ((uiTheirs == BEHAVIOUR_NONE) || (uiTheirs == uiHousehold) || (GetCreature(psTie->uiWho)->uiAge < CAG_Grown) || (mpTies->GetFeeling(psTie->uiWho, uiWho) < CAR_LEND_LIKED))
+			{
+				continue;
+			}
+			uiVehicle = mcVehicles.GetOf(uiTheirs);
+			if ((uiVehicle != BEHAVIOUR_NONE) && (mcVehicles.Get(uiVehicle)->uiOwner == uiTheirs) && IsCarToSpare(uiVehicle) && (GetCellsApart(GetHomeCell(uiWho), GetHomeCell(psTie->uiWho)) <= CAR_LEND_FAR))
+			{
+				return uiVehicle;
+			}
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each evening those who have far to go to work and can't buy a car may ask for one.  It stands near by, so nobody has to bring it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::LendCars(void)
+{
+	SHousehold*	psHousehold;
+	uint16		uiVehicle;
+	uint16		ui;
+
+	if ((muiMinute != CAR_LEND_MINUTE) || (mcDrives.GetWays() == NULL))
+	{
+		return;
+	}
+	for (ui = 0; ui < mcVehicles.NumVehicles(); ui++)
+	{
+		if (mcVehicles.IsLent(mcVehicles.Get(ui)))
+		{
+			PassLentCar(ui);
+		}
+	}
+	for (ui = 0; ui < mpHouseholds->NumHouseholds(); ui++)
+	{
+		psHousehold = mpHouseholds->Get(ui);
+		if ((psHousehold->uiPeople == 0) || (psHousehold->uiDwelling == BEHAVIOUR_NONE) || (HashMix32(((uint32)muiDay << 16) + ui) % CAR_LEND_ONE_IN != 0) || (mcVehicles.GetOf(ui) != BEHAVIOUR_NONE) || (psHousehold->iMoney < CAR_LEND_AT_LEAST) || IsTimeToBuyCar(ui) || !IsFarToWork(ui))
+		{
+			continue;
+		}
+		uiVehicle = FindCarToBorrow(ui);
+		if (uiVehicle != BEHAVIOUR_NONE)
+		{
+			mcVehicles.Lend(uiVehicle, ui, CAR_LEND_DAYS);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's given back when it's time and nobody's in it, but the crooked keep it for as long again, which isn't forgotten.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::PassLentCar(uint16 uiVehicle)
+{
+	SOwnedVehicle*	psVehicle;
+	uint16			uiFrom;
+	uint16			uiOwner;
+
+	psVehicle = mcVehicles.Get(uiVehicle);
+	if (psVehicle->uiLentDays > 0)
+	{
+		psVehicle->uiLentDays--;
+		return;
+	}
+	if (mcDrives.GetState(uiVehicle) != DR_None)
+	{
+		return;
+	}
+	uiFrom = mpHouseholds->Get(psVehicle->uiLentTo)->uiFirst;
+	uiOwner = mpHouseholds->Get(psVehicle->uiOwner)->uiFirst;
+	if ((uiFrom != BEHAVIOUR_NONE) && (uiOwner != BEHAVIOUR_NONE) && (GetScaleSide(GetPerson(uiFrom)->uiScales, PSC_Honest) == SS_Second) && (mpTies->GetFeeling(uiOwner, uiFrom) > TIE_AVOIDED))
+	{
+		Resent(uiOwner, uiFrom, CAR_LATE_COSTS, PTR_Kept);
+		if (mpTies->GetFeeling(uiOwner, uiFrom) > TIE_AVOIDED)
+		{
+			psVehicle->uiLentDays = CAR_LEND_DAYS;
+			return;
+		}
+	}
+	mcVehicles.Lend(uiVehicle, BEHAVIOUR_NONE, 0);
 }

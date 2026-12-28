@@ -172,7 +172,7 @@ static void TestThingsFound(CCitySimulation* pcSimulation)
 {
 	CCityBehaviour*	pcPeople;
 	SLostThing*		psLost;
-	int32			aiSeen[THD_Nobodys + 1];
+	int32			aiSeen[THD_Num];
 	int32			iKept;
 	int32			iFetches;
 	int32			iMinute;

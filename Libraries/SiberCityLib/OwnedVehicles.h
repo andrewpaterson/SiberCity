@@ -88,6 +88,8 @@ public:
 	void			SetPost(uint16 uiVehicle, int32 iShift, uint16 uiPost);
 	void			Give(uint16 uiHousehold, uint16 uiInto);
 	void			SetOwner(uint16 uiVehicle, EVehicleOwner eOwner, uint16 uiOwner);
+	void			Lend(uint16 uiVehicle, uint16 uiHousehold, uint8 uiDays);
+	bool			IsLent(const SOwnedVehicle* psVehicle) const;
 
 	void			FindDealers(CCityHomes* pcHomes);
 	size			NumSales(void) const;

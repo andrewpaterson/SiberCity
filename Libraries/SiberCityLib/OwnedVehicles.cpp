@@ -202,6 +202,7 @@ void COwnedVehicles::FindOwners(void)
 void COwnedVehicles::AddOwner(uint16 uiVehicle)
 {
 	SOwnedVehicle*	psVehicle;
+	uint16			uiDriver;
 	int32			i;
 
 	psVehicle = masVehicles.Get(uiVehicle);
@@ -212,9 +213,10 @@ void COwnedVehicles::AddOwner(uint16 uiVehicle)
 			PutIn(&mauiOfPosts, psVehicle->auiPosts[i], uiVehicle);
 		}
 	}
-	if ((psVehicle->uiOwnerKind == VO_Household) && (GetOf(psVehicle->uiOwner) == BEHAVIOUR_NONE))
+	uiDriver = IsLent(psVehicle) ? psVehicle->uiLentTo : psVehicle->uiOwner;
+	if ((psVehicle->uiOwnerKind == VO_Household) && (GetOf(uiDriver) == BEHAVIOUR_NONE))
 	{
-		PutIn(&mauiOf, psVehicle->uiOwner, uiVehicle);
+		PutIn(&mauiOf, uiDriver, uiVehicle);
 	}
 }
 
@@ -342,6 +344,7 @@ bool COwnedVehicles::Add(uint16 uiPlace, uint8 uiKind, EVehicleOwner eOwner, uin
 	sVehicle.uiOwner = uiOwner;
 	sVehicle.auiPosts[0] = BEHAVIOUR_NONE;
 	sVehicle.auiPosts[1] = BEHAVIOUR_NONE;
+	sVehicle.uiLentTo = BEHAVIOUR_NONE;
 	sVehicle.uiOwnPlace = ((eOwner == VO_Household) || (eOwner == VO_Dealer)) ? (uint16)BEHAVIOUR_NONE : uiPlace;
 	*mauiParked.Get(uiPlace) = (uint16)masVehicles.NumElements();
 	if (sVehicle.uiOwnPlace != BEHAVIOUR_NONE)
@@ -740,6 +743,10 @@ void COwnedVehicles::Give(uint16 uiHousehold, uint16 uiInto)
 		{
 			masVehicles.Get(ui)->uiOwner = uiInto;
 		}
+		if (masVehicles.Get(ui)->uiLentTo == uiHousehold)
+		{
+			masVehicles.Get(ui)->uiLentTo = BEHAVIOUR_NONE;
+		}
 	}
 	FindOwners();
 }
@@ -754,8 +761,26 @@ void COwnedVehicles::SetOwner(uint16 uiVehicle, EVehicleOwner eOwner, uint16 uiO
 {
 	masVehicles.Get(uiVehicle)->uiOwnerKind = (uint8)eOwner;
 	masVehicles.Get(uiVehicle)->uiOwner = uiOwner;
+	masVehicles.Get(uiVehicle)->uiLentTo = BEHAVIOUR_NONE;
 	FindOwners();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Another household drives it instead of whoever has it, or BEHAVIOUR_NONE does and it's as it was.  It stands where it is until somebody
+// of theirs goes in it.
+//
+//////////////////////////////////////////////////////////////////////////
+void COwnedVehicles::Lend(uint16 uiVehicle, uint16 uiHousehold, uint8 uiDays)
+{
+	masVehicles.Get(uiVehicle)->uiLentTo = uiHousehold;
+	masVehicles.Get(uiVehicle)->uiLentDays = uiDays;
+	FindOwners();
+}
+
+
+bool COwnedVehicles::IsLent(const SOwnedVehicle* psVehicle) const { return (psVehicle->uiOwnerKind == VO_Household) && (psVehicle->uiLentTo != BEHAVIOUR_NONE); }
 
 
 //////////////////////////////////////////////////////////////////////////
