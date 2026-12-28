@@ -376,6 +376,7 @@ public:
 	uint16				GetLotOfJob(uint16 uiWho);
 	uint32				GetPostSpot(uint16 uiPost);
 	const SWorkKind*	GetWorkOf(uint16 uiPost);
+	const SWorkKind*	GetWorkAtHand(uint16 uiWho);
 
 	void				NextMinute(void) override;
 	uint8				GetDecider(void) override;
@@ -776,7 +777,6 @@ protected:
 	uint16				FindCompany(uint16 uiWho);
 	void				PassCustomers(void);
 	void				PassSmokes(void);
-	const SWorkKind*	GetWorkAtHand(uint16 uiWho);
 	void				ConsiderCompany(uint16 uiWho, uint16 uiOther, uint16* puiNearest, int32* piNearest);
 	bool				IsFreeToJoin(uint16 uiWho);
 	bool				IsSameWay(uint16 uiWho, uint16 uiOther);

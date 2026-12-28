@@ -335,7 +335,8 @@ static void TestCityAtWork(CCityMaker* pcMaker)
 		iDue++;
 		iThere += pSimulation->GetWays()->IsSameLot(pcPeople->GetPlace(uiWho), pcPeople->GetPost(uiPost)->sPlace) ? 1 : 0;
 		psSpot = pcHomes->GetSpot(pcPeople->GetPostSpot(uiPost));
-		if (pcPeople->IsAtPost(uiWho) && (psSpot->uiUse == SU_Sit) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) && (sShown.ePose == PO_SittingForward))
+		if (pcPeople->IsAtPost(uiWho) && (psSpot->uiUse == SU_Sit) && pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown) &&
+			((sShown.ePose == PO_SittingForward) || (sShown.ePose == PO_SittingTypingRight) || (sShown.ePose == PO_SittingTypingLeft)))
 		{
 			iSitting++;
 			iOnChair += ((sShown.sPlace.x == psSpot->sBody.x) && (sShown.sPlace.y == psSpot->sBody.y) && (sShown.uiFacing == psSpot->uiBodyFacing)) ? 1 : 0;

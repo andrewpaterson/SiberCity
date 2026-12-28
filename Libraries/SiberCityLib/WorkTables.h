@@ -56,6 +56,7 @@ struct SWorkKind
 	uint16		uiWageMost;
 	uint8		uiMost;			//In one firm, or in the building if it's everybody's room.  0 for as many as there are places.
 	uint8		uiOpens;		//EShopService that's to be had while they're there, SV_None for none.
+	uint8		uiMovement;		//EWorkMovement that's seen of them while they're at it, WV_None if they only stand or sit there.
 };
 
 

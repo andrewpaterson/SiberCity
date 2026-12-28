@@ -21,6 +21,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include "BaseLib/IntegerHelper.h"
 #include "PersonClothes.h"
+#include "WorkMovements.h"
+#include "WorkTables.h"
 #include "StandingHabits.h"
 #include "CityBehaviour.h"
 #include "PeopleShown.h"
@@ -586,6 +588,41 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What they do with their hands at their work, unless they're talking, have nobody to serve or have something of their own in
+// their hands.  False if there's nothing to be seen of it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPeopleShown::ShowWork(uint16 uiWho, const STaskStep* psStep, SPersonShown* psDest)
+{
+	const SWorkKind*	psKind;
+	SWorkMoment			sMoment;
+	EWorkMovement		eMovement;
+	bool				bSits;
+
+	if ((psStep == NULL) || (psStep->uiAct != TA_Do) || ((mpcPeople->GetTaskOf(uiWho) != PTA_Work) && (mpcPeople->GetTaskOf(uiWho) != PTA_WorkAtDesk)))
+	{
+		return false;
+	}
+	psKind = mpcPeople->GetWorkAtHand(uiWho);
+	eMovement = (psKind != NULL) ? (EWorkMovement)psKind->uiMovement : WV_None;
+	bSits = psDest->bOn && ((psStep->uiPose & CREATURE_LEGS) == CPO_Sitting);		//Some stand in what they work at.
+	if ((eMovement == WV_None) || (IsWorkSitting(eMovement) != bSits) || (psDest->eCarried != TH_None))
+	{
+		return false;
+	}
+	if ((mpcPeople->GetTalk(uiWho)->uiWith != BEHAVIOUR_NONE) || (mpcPeople->GetThem(uiWho) != BEHAVIOUR_NONE) || mpcPeople->IsWithoutCustomers(uiWho))
+	{
+		return false;
+	}
+	sMoment = GetWorkMoment(eMovement, uiWho, mpcPeople->GetTicks());
+	psDest->ePose = sMoment.ePose;
+	psDest->eCarried = sMoment.eThing;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody on a seat or a bed, or in what they use.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -634,6 +671,7 @@ void CPeopleShown::ShowOnFloor(uint16 uiWho, const STaskStep* psStep, SRoomSpot*
 		FaceThem(uiWho, &psDest->uiFacing);
 	}
 	psDest->ePose = GetPoseOf(uiPose);
+	ShowWork(uiWho, psStep, psDest);
 }
 
 
@@ -746,6 +784,7 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	if (bOn)
 	{
 		ShowOnSpot(uiWho, psSpot, uiPose, psDest);
+		ShowWork(uiWho, psStep, psDest);
 		return true;
 	}
 	ShowOnFloor(uiWho, psStep, psSpot, uiPose, psDest);
