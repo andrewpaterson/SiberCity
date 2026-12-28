@@ -35,7 +35,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_PASSING_TICKS		1500		//Longer than it takes to go by the motorway's whole length.
 #define TEST_LIGHTS_ROUND		820		//Ticks that the lights take to go round,
 #define TEST_LIGHTS_BOTH		480		//that one road or the other has green for,
-#define TEST_LIGHTS_AMBER		30
+#define TEST_LIGHTS_AMBER		36
 #define TEST_LIGHTS_WALK		60		//and that people may start to cross for.
 #define TEST_TRAFFIC_TICKS	3000
 #define TEST_TRAFFIC_SETTLE	100		//The streets are filled wherever anyone's walking already.

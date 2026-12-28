@@ -64,7 +64,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIGHTS_EQUAL			240		//Or for each, where they're as large.
 #define LIGHTS_BOTH				(LIGHTS_MAIN + LIGHTS_OTHER)
 #define LIGHTS_CLEAR			50
-#define LIGHTS_AMBER			30		//The first of the clear.
+#define LIGHTS_AMBER			36		//The first of the clear: as long as one that's let in as the green ends can take to reach the line, slowing down for a turn.
 #define LIGHTS_WALK				60		//Then all vehicles stop: how long people may start to cross, and how long they have to finish.
 #define LIGHTS_WALK_CLEAR		180
 #define LIGHTS_NEAR				(25 * TRAFFIC_CELL)	//How far off a vehicle is when its lights know of it.
