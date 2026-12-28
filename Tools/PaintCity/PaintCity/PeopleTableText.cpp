@@ -30,49 +30,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WRITTEN_BY		"//Written by \"PaintCity people finish\", as the pictures in Pictures/People are.  Change them there.\n\n\n"
 
 
-//Legs and arms that mean something together.  The arms are a row of gasArmFrames.
-struct SPosePair
-{
-	const char*	szName;
-	ELegPose	eLegs;
-	const char*	szArms;
-};
-
-
-static const SPosePair	gasPoses[] =
-{
-	{"Standing", LP_Standing, "Down"},
-	{"StandingForward", LP_Standing, "Forward"},
-	{"StandingToHead", LP_Standing, "ToHead"},
-	{"StandingReaching", LP_Standing, "Reaching"},
-	{"StandingInPockets", LP_Standing, "InPockets"},
-	{"Leaning", LP_Leaning, "Down"},
-	{"LeaningToHead", LP_Leaning, "ToHead"},
-	{"LeaningInPockets", LP_Leaning, "InPockets"},
-	{"Walking", LP_Walking, "Swinging"},
-	{"WalkingForward", LP_Walking, "Forward"},
-	{"WalkingToHead", LP_Walking, "ToHead"},
-	{"WalkingInPockets", LP_Walking, "InPockets"},
-	{"Dawdling", LP_Dawdling, "Down"},
-	{"DawdlingToHead", LP_Dawdling, "ToHead"},
-	{"DawdlingInPockets", LP_Dawdling, "InPockets"},
-	{"Running", LP_Running, "Pumping"},
-	{"RunningForward", LP_Running, "RunForward"},
-	{"Sitting", LP_Sitting, "Down"},
-	{"SittingForward", LP_Sitting, "Forward"},
-	{"SittingToHead", LP_Sitting, "ToHead"},
-	{"SittingReaching", LP_Sitting, "Reaching"},
-	{"CrouchingForward", LP_Crouching, "CrouchForward"},
-	{"CrouchingReaching", LP_Crouching, "CrouchReaching"},
-	{"Lying", LP_Lying, "Lying"},
-};
-
-
-#define NUM_POSES	((int32)(sizeof(gasPoses) / sizeof(SPosePair)))
-
-
 //By EBodyTag.
-static const char* const	gaszTags[BT_Max] = {"", "Skin", "Hair", "Cloth", "Trim", "Dark", "Metal", "Light", "Shin", "Under"};
+static const char* const	gaszTags[BT_MaxInSheets] = {"", "Skin", "Hair", "Cloth", "Trim", "Dark", "Metal", "Light", "Shin", "Under"};
 
 
 static const char	gszNumbers[] =
@@ -124,10 +83,9 @@ static void EndEnum(CChars* pszText, const char* szPrefix)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What a style's called in its slot's enum: "courier's box" is CouriersBox.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeStyleName(CChars* pszDest, const char* szName)
+void MakeStyleName(CChars* pszDest, const char* szName)
 {
 	bool	bFirst;
 
@@ -193,7 +151,7 @@ static void AppendEnums(CChars* pszText)
 	EndEnum(pszText, "PS");
 	pszText->Append("//What a pixel of one is of.  A shin is whatever the middle over it has there.\n");
 	StartEnum(pszText, "EPersonTag");
-	for (i = BT_Skin; i < BT_Max; i++)
+	for (i = BT_Skin; i < BT_MaxInSheets; i++)
 	{
 		AppendEnumItem(pszText, "PT", gaszTags[i]);
 	}
@@ -205,9 +163,9 @@ static void AppendEnums(CChars* pszText)
 	AppendStyles(pszText, "EPersonPack", "WP", WS_Pack);
 	pszText->Append("//Legs and arms, in the pairs that mean something.\n");
 	StartEnum(pszText, "EPersonPose");
-	for (i = 0; i < NUM_POSES; i++)
+	for (i = 0; i < FP_Max; i++)
 	{
-		AppendEnumItem(pszText, "PO", gasPoses[i].szName);
+		AppendEnumItem(pszText, "PO", gasPosePairs[i].szName);
 	}
 	EndEnum(pszText, "PO");
 }
@@ -226,19 +184,19 @@ static void AppendPoses(CChars* pszText)
 	int32	j;
 
 	pszText->Append("const SPersonPose\tgasPersonPoses[PO_Max] =\n{\n");
-	for (i = 0; i < NUM_POSES; i++)
+	for (i = 0; i < FP_Max; i++)
 	{
 		iLegs = 0;
-		for (j = 0; j < gasPoses[i].eLegs; j++)
+		for (j = 0; j < gasPosePairs[i].eLegs; j++)
 		{
 			iLegs += gaiLegFrames[j];
 		}
 		iArms = 0;
-		for (j = 0; strcmp(gasArmFrames[j].szName, gasPoses[i].szArms) != 0; j++)
+		for (j = 0; strcmp(gasArmFrames[j].szName, gasPosePairs[i].szArms) != 0; j++)
 		{
 			iArms += gasArmFrames[j].iFrames;
 		}
-		snprintf(szRow, sizeof(szRow), "\t{%d, %d, %d, %d},\t//%s\n", (int)iLegs, (int)gaiLegFrames[gasPoses[i].eLegs], (int)iArms, (int)gasArmFrames[j].iFrames, gasPoses[i].szName);
+		snprintf(szRow, sizeof(szRow), "\t{%d, %d, %d, %d},\t//%s\n", (int)iLegs, (int)gaiLegFrames[gasPosePairs[i].eLegs], (int)iArms, (int)gasArmFrames[j].iFrames, gasPosePairs[i].szName);
 		pszText->Append(szRow);
 	}
 	pszText->Append("};\n\n\n");
@@ -410,25 +368,6 @@ static void AppendShins(CChars* pszText)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The library's licence, from another of its files.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool StartText(CChars* pszDest)
-{
-	size	uiEnd;
-
-	if (!ReadText(pszDest, CITY_LIBRARY "PropBoxes.cpp"))
-	{
-		return false;
-	}
-	uiEnd = pszDest->Find("#include");
-	pszDest->Remove(uiEnd, pszDest->Length());
-	return true;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool WriteHeader(void)
@@ -436,7 +375,7 @@ static bool WriteHeader(void)
 	CChars	szText;
 	bool	bResult;
 
-	if (!StartText(&szText))
+	if (!StartLibraryText(&szText))
 	{
 		return false;
 	}
@@ -459,7 +398,7 @@ bool WritePeopleTables(void)
 	CChars	szText;
 	bool	bResult;
 
-	if (!WriteHeader() || !StartText(&szText))
+	if (!WriteHeader() || !StartLibraryText(&szText))
 	{
 		return false;
 	}

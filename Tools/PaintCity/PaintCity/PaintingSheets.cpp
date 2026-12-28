@@ -1,0 +1,211 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela PaintCity
+
+Codaphela PaintCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela PaintCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <stdio.h>
+#include "PaintingSheets.h"
+#include "PersonFace.h"
+#include "PersonGuides.h"
+#include "SiberCityLib/CityLayout.h"
+
+
+#define SHEET_WIDE		(54 * PERSON_FRAMES)		//Half of it: the widest part's.
+#define MOST_SKIN		112							//Percent.
+#define MOST_HAIR		200
+
+
+const SPartCell			gasPartCells[CP_Max] = {{"Legs", 28, 33, 52, 46}, {"Top", 28, 30, 52, 59}, {"Pack", 28, 31, 54, 46}, {"Head", 13, 10, 26, 22}};
+static const uint8		gauiWhose[PW_Max] = {0, 128, 255};			//As the game reads them.
+static const EFigurePose	gaeHeads[SHEET_HEAD_FRAMES] = {FP_Standing, FP_Lying};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetFaceBright(const CPaintings* pcPaintings, EPaintedPerson ePerson)
+{
+	return (FindEyes(ePerson) == NULL) ? 0 : SumOf(GetFaceLight(ePerson, GetHead(pcPaintings, ePerson, false)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetPercent(EPaintedPerson ePerson, ECutPart ePart, const SGamePaint& sPaint, int32 iFace)
+{
+	const SPaintedPerson*	psPerson;
+
+	psPerson = &gasPaintedPeople[ePerson];
+	if (sPaint.uiWhose == PW_Hair)
+	{
+		return Lesser(MOST_HAIR, 100 * SumOf(sPaint.sPaint) / SumOf(gasHair[psPerson->eHair]));
+	}
+	return Lesser(MOST_SKIN, 100 * SumOf(sPaint.sPaint) / (((ePart == CP_Head) && (iFace != 0)) ? iFace : SumOf(gasSkins[psPerson->eSkin])));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static const char* GetPaintingName(const SPaintingSheet* psPainting)
+{
+	return (psPainting->ePerson == PN_None) ? psPainting->psPack->szName : gasPaintedPeople[psPainting->ePerson].szName;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One picture of a part, with its corner at sCorner.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawFrame(CSheet* pcSheet, const SPaintingSheet* psPainting, ECutPart ePart, const CGamePixels& cPixels, const SPoint& sCorner, int32 iFace)
+{
+	const SPartCell*	psCell;
+	int32				x;
+	int32				y;
+
+	psCell = &gasPartCells[ePart];
+	for (const SPixelOf<SGamePaint>& s : cPixels)
+	{
+		x = s.x + psCell->iLeft;
+		y = s.y + psCell->iUp;
+		if ((x < 0) || (y < 0) || (x >= psCell->iWide) || (y >= psCell->iHigh))
+		{
+			printf("%s's %s goes past the edge at %d, %d\n", GetPaintingName(psPainting), psCell->szName, (int)s.x, (int)s.y);
+			continue;
+		}
+		pcSheet->SetPaint(sCorner.x + x, sCorner.y + y, s.t.sPaint);
+		pcSheet->SetPaint(SHEET_WIDE + sCorner.x + x, sCorner.y + y, Rgb(s.t.iNear, gauiWhose[s.t.uiWhose], (s.t.uiWhose == PW_Own) ? 0 : GetPercent(psPainting->ePerson, ePart, s.t, iFace)));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void DrawPaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting, int32 iFace)
+{
+	const SGameFrame*	psFrame;
+	SPoint				sCorner;
+	int32				iHigh;
+	int32				iPart;
+	int32				iSide;
+	int32				i;
+
+	iHigh = 0;
+	for (const SPartCell& s : gasPartCells)
+	{
+		iHigh += s.iHigh * FIGURE_SIDES;
+	}
+	pcSheet->Init(SHEET_WIDE * 2, iHigh);
+	pcSheet->Fill(COLOUR_CLEAR);
+	sCorner.y = 0;
+	for (iPart = 0; iPart < CP_Max; iPart++)
+	{
+		for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+		{
+			for (i = 0; i < ((iPart == CP_Head) ? SHEET_HEAD_FRAMES : PERSON_FRAMES); i++)
+			{
+				psFrame = (iPart == CP_Head) ? psPainting->apsSides[iSide]->Get(gaeHeads[i]) : &psPainting->apsSides[iSide]->as[i];
+				sCorner.x = i * gasPartCells[iPart].iWide;
+				DrawFrame(pcSheet, psPainting, (ECutPart)iPart, psFrame->ac[iPart], sCorner, iFace);
+			}
+			sCorner.y += gasPartCells[iPart].iHigh;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool SavePaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting)
+{
+	char	szName[MOST_PATH];
+
+	snprintf(szName, sizeof(szName), PERSON_SHEETS_FOLDER "%s%s.png", (psPainting->ePerson == PN_None) ? "pack " : "", GetPaintingName(psPainting));
+	return pcSheet->SaveChanged(szName);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One picture of a part.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LoadFrame(CGamePixels* pcDest, CSheet* pcSheet, ECutPart ePart, const SPoint& sCorner)
+{
+	const SPartCell*	psCell;
+	SPaint				sKept;
+	int32				x;
+	int32				y;
+
+	psCell = &gasPartCells[ePart];
+	for (y = 0; y < psCell->iHigh; y++)
+	{
+		for (x = 0; x < psCell->iWide; x++)
+		{
+			if (!pcSheet->IsClear(sCorner.x + x, sCorner.y + y))
+			{
+				sKept = pcSheet->GetPaint(SHEET_WIDE + sCorner.x + x, sCorner.y + y);
+				pcDest->Set(x - psCell->iLeft, y - psCell->iUp, {pcSheet->GetPaint(sCorner.x + x, sCorner.y + y), (uint8)((sKept.g == gauiWhose[PW_Skin]) ? PW_Skin : (sKept.g == gauiWhose[PW_Hair]) ? PW_Hair : PW_Own), sKept.r});
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool LoadPaintingSheet(SGamePerson* asSides, const char* szFileName)
+{
+	CSheet	cSheet;
+	SPoint	sCorner;
+	int32	iPart;
+	int32	iSide;
+	int32	i;
+
+	if (!cSheet.LoadWhole(szFileName))
+	{
+		return false;
+	}
+	sCorner.y = 0;
+	for (iPart = 0; iPart < CP_Max; iPart++)
+	{
+		for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+		{
+			for (i = 0; i < ((iPart == CP_Head) ? SHEET_HEAD_FRAMES : PERSON_FRAMES); i++)
+			{
+				sCorner.x = i * gasPartCells[iPart].iWide;
+				LoadFrame((iPart == CP_Head) ? &asSides[iSide].Get(gaeHeads[i])->ac[iPart] : &asSides[iSide].as[i].ac[iPart], &cSheet, (ECutPart)iPart, sCorner);
+			}
+			sCorner.y += gasPartCells[iPart].iHigh;
+		}
+	}
+	cSheet.Kill();
+	return true;
+}
+

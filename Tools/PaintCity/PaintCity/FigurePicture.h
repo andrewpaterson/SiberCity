@@ -69,6 +69,9 @@ class CFigureSamples
 {
 protected:
 	CArrayTemplate<SFigureSample>	masSamples;
+	CArrayTemplate<int32>			maiTouched;			//Each pixel that anything's in, along each row and then the next, in the order that something was first put in it.
+	CArrayTemplate<bool>			mabTouched;
+	CArrayTemplate<bool>			mabRows;			//Which rows of those have anything in them.  The rest haven't been set to anything.
 	SFigureView						msView;
 	int32							miFiner;		//Points across each pixel, and down it.
 	int32							miWide;
@@ -81,8 +84,11 @@ public:
 	void			Draw(CFigure* pcFigure, const SGarment* psGarment, const SWearer* psWearer);	//psGarment may be NULL.
 	SFigureSample*	Get(int32 xPixel, int32 yPixel, int32 x, int32 y);			//NULL if there's nothing there.
 	float64			GetBrightness(SFigureSample* psSample);
+	void			GetTouched(CArrayTemplate<int32>* paiDest);					//Added to it.
 
 protected:
+	SFigureSample*	StartRow(int32 y);
+	void			Touch(int32 x, int32 y);
 	void			DrawBall(SBall* psBall, const SGarment* psGarment, const SWearer* psWearer);
 	void			Mark(const SGarment* psGarment, const SWearer* psWearer);
 };

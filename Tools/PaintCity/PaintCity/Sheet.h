@@ -40,6 +40,7 @@ public:
 	SPaint	GetPaint(int32 x, int32 y);						//Whatever's in it, clear or not.
 	bool	IsClear(int32 x, int32 y);
 	void	SetPaint(int32 x, int32 y, const SPaint& sPaint);
+	void	FillSquare(int32 xFrom, int32 yFrom, int32 iWide, int32 iHigh, const SPaint& sPaint);
 
 protected:
 	bool	IsSame(CSheet* pcSheet);

@@ -1,0 +1,582 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela PaintCity
+
+Codaphela PaintCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela PaintCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "PaintedEveryone.h"
+#include "HeadMender.h"
+#include "PoseMender.h"
+#include "PaintingSheets.h"
+#include "PeopleSheets.h"
+#include "PersonLegs.h"
+#include "PersonRuns.h"
+#include "SiberCityLib/CityLayout.h"
+
+
+#define CUT_AT_ONCE		8				//Frames of someone that are one thread's job.
+#define CUT_JOBS		((PERSON_FRAMES + CUT_AT_ONCE - 1) / CUT_AT_ONCE)
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPaintedEveryone::Init(void)
+{
+	mcJobs.Init();
+	return mcPaintings.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::Kill(void)
+{
+	mcJobs.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::RunTask(void* pvTask)
+{
+	SPersonTask*	psTask;
+
+	psTask = (SPersonTask*)pvTask;
+	(psTask->pcEveryone->*psTask->fStage)(psTask->ePerson, psTask->iPart);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::ForEveryone(PersonStage fStage, int32 iParts)
+{
+	CListOf<SPersonTask>	cTasks;
+	int32					iPerson;
+	int32					iPart;
+
+	for (iPerson = PN_None + 1; iPerson < PN_Max; iPerson++)
+	{
+		for (iPart = 0; iPart < iParts; iPart++)
+		{
+			cTasks.Add({this, fStage, (EPaintedPerson)iPerson, iPart});
+		}
+	}
+	for (SPersonTask& sTask : cTasks)
+	{
+		mcJobs.Run(RunTask, &sTask);
+	}
+	mcJobs.Wait();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::CutPersonsPoses(EPaintedPerson ePerson, int32 iSide)
+{
+	CPersonCutout	cCutout;
+
+	cCutout.Init(&mcPaintings, ePerson, iSide != 0, &maasPoses[ePerson][iSide]);
+	cCutout.Cut();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::CutPoses(void)
+{
+	ForEveryone(&CPaintedEveryone::CutPersonsPoses, PAINTED_SIDES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::CleanPersonsSteps(EPaintedPerson ePerson, int32 iGaitAndSide)
+{
+	CPaintedSteps	cPainted;
+	CAnimatedSteps	cAnimated;
+	SPersonSteps*	psDest;
+	EGait			eGait;
+	bool			bBack;
+
+	eGait = (EGait)(iGaitAndSide / PAINTED_SIDES);
+	bBack = iGaitAndSide % PAINTED_SIDES != 0;
+	psDest = &maaasSteps[ePerson][eGait][bBack ? 1 : 0];
+	if (HasPaintedSteps(&mcPaintings, ePerson, eGait, bBack))
+	{
+		cPainted.Init(&mcPaintings, ePerson, eGait, bBack);
+		cPainted.Make(psDest);
+	}
+	else if (cAnimated.Init(&mcPaintings, ePerson, eGait, bBack))
+	{
+		cAnimated.Clean(psDest);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::CleanSteps(void)
+{
+	ForEveryone(&CPaintedEveryone::CleanPersonsSteps, GT_Max * PAINTED_SIDES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::ListOddSteps(void) const
+{
+	const SPersonSteps*	psSteps;
+	int32				iPerson;
+	int32				i;
+
+	for (i = 0; i < GT_Max * PAINTED_SIDES; i++)
+	{
+		for (iPerson = PN_None + 1; iPerson < PN_Max; iPerson++)
+		{
+			psSteps = &maaasSteps[iPerson][i / PAINTED_SIDES][i % PAINTED_SIDES];
+			if (psSteps->szNote[0] != 0)
+			{
+				printf("%s %s %s: %s\n", gasPaintedPeople[iPerson].szName, gasPosePairs[GetGaitPose((EGait)(i / PAINTED_SIDES))].szName, GetSideName(i % PAINTED_SIDES != 0), psSteps->szNote);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const CPixels& CPaintedEveryone::GetStep(EPaintedPerson ePerson, EGait eGait, int32 iStep, bool bBack) const
+{
+	return maaasSteps[ePerson][eGait][bBack ? 1 : 0].ac[iStep - 1];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const CPixels& CPaintedEveryone::GetPose(EPaintedPerson ePerson, EFigurePose ePose, bool bBack) const
+{
+	return maasPoses[ePerson][bBack ? 1 : 0].ac[ePose];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MendPersonsLegs(EPaintedPerson ePerson, int32 iPart)
+{
+	EFigurePose	ePose;
+
+	if (ePerson != PN_Executive)
+	{
+		if (iPart == 0)
+		{
+			MendTrousers(&mcPaintings, ePerson, &maasPoses[ePerson][1]);
+		}
+		return;
+	}
+	if (iPart < FP_Max)
+	{
+		if (iPart != FP_Lying)
+		{
+			MendSeam(&maasPoses[ePerson][1].ac[iPart], (EFigurePose)iPart, 0);
+		}
+		return;
+	}
+	iPart -= FP_Max;
+	ePose = GetGaitPose((EGait)(iPart / FIGURE_STEPS));
+	MendSeam(&maaasSteps[ePerson][iPart / FIGURE_STEPS][1].ac[iPart % FIGURE_STEPS], ePose, iPart % FIGURE_STEPS + 1);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MendLegs(void)
+{
+	ForEveryone(&CPaintedEveryone::MendPersonsLegs, FP_Max + GT_Max * FIGURE_STEPS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::CutPersonsParts(EPaintedPerson ePerson, int32 iPart)
+{
+	CPartCutter	cCutter;
+	SCutPerson*	psDest;
+	EFigurePose	ePose;
+	int32		iSide;
+	int32		iFrame;
+	int32		iStep;
+
+	iSide = iPart / CUT_JOBS;
+	iPart %= CUT_JOBS;
+	cCutter.Init(&mcPaintings, ePerson, iSide != 0);
+	for (iFrame = iPart * CUT_AT_ONCE; iFrame < Lesser(PERSON_FRAMES, (iPart + 1) * CUT_AT_ONCE); iFrame++)
+	{
+		ePose = GetFramePose(iFrame);
+		iStep = GetFrameStep(iFrame);
+		psDest = &maasCut[ePerson][iSide].as[iFrame];
+		if (iStep != 0)
+		{
+			cCutter.CutStep(psDest, GetStep(ePerson, (ePose == FP_Running) ? GT_Run : GT_Walk, iStep, iSide != 0), ePose, iStep);
+		}
+		else if (ePose != FP_Lying)
+		{
+			cCutter.CutPose(psDest, GetPose(ePerson, ePose, iSide != 0), ePose);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::CutParts(void)
+{
+	ForEveryone(&CPaintedEveryone::CutPersonsParts, PAINTED_SIDES * CUT_JOBS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const SCutPerson* CPaintedEveryone::GetCut(EPaintedPerson ePerson, int32 iFrame, bool bBack) const
+{
+	return &maasCut[ePerson][bBack ? 1 : 0].as[iFrame];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MakePersonsParts(EPaintedPerson ePerson, int32 iPart)
+{
+	CGameParts	cParts;
+	SCutPerson*	psCut;
+	int32		iSide;
+	int32		iFrame;
+
+	iSide = iPart / CUT_JOBS;
+	iPart %= CUT_JOBS;
+	cParts.Init(&mcPaintings, ePerson, iSide != 0);
+	for (iFrame = iPart * CUT_AT_ONCE; iFrame < Lesser(PERSON_FRAMES, (iPart + 1) * CUT_AT_ONCE); iFrame++)
+	{
+		psCut = &maasCut[ePerson][iSide].as[iFrame];
+		if (GetFramePose(iFrame) == FP_Lying)
+		{
+			cParts.CutLying(psCut, GetPose(ePerson, FP_Lying, iSide != 0));
+		}
+		cParts.MakeFrame(&maasGame[ePerson][iSide].as[iFrame], psCut, iFrame);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::LendPersonsPoses(EPaintedPerson ePerson, int32 iSide)
+{
+	LendPoses(&maasGame[ePerson][iSide], ePerson, iSide != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MakeParts(void)
+{
+	ForEveryone(&CPaintedEveryone::MakePersonsParts, PAINTED_SIDES * CUT_JOBS);
+	ForEveryone(&CPaintedEveryone::LendPersonsPoses, PAINTED_SIDES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MendPersonsParts(EPaintedPerson ePerson, int32 iPart)
+{
+	CPartMender	cMender;
+
+	cMender.Init(ePerson, &maasGame[ePerson][0], &maasGame[ePerson][1]);
+	cMender.Mend(maacNecks[gasPaintedPeople[ePerson].eBuild], maacBacks[ePerson]);
+	cMender.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the nearest back that anybody of their build has, from behind.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::HangPersonsHair(EPaintedPerson ePerson)
+{
+	CNearMap		cNearest;
+	const int32*	piWas;
+	int32			iOther;
+
+	for (iOther = PN_None + 1; iOther < PN_Max; iOther++)
+	{
+		if (gasPaintedPeople[iOther].eBuild != gasPaintedPeople[ePerson].eBuild)
+		{
+			continue;
+		}
+		for (const SPixelOf<int32>& s : maacBacks[iOther][1])
+		{
+			piWas = cNearest.Get(s.At());
+			cNearest.Set(s.At(), Greater((piWas == NULL) ? NOT_NEAR : *piWas, s.t));
+		}
+	}
+	HangHair(&maasGame[ePerson][1].Get(FP_Standing)->ac[CP_Head], cNearest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MendParts(void)
+{
+	int32	iPerson;
+	int32	i;
+
+	for (i = 0; i < PN_Max * PAINTED_SIDES; i++)
+	{
+		iPerson = i / PAINTED_SIDES;
+		for (const SPixelOf<SGamePaint>& s : maasGame[iPerson][i % PAINTED_SIDES].Get(FP_Standing)->ac[CP_Head])
+		{
+			if (s.y >= 1)
+			{
+				maacNecks[gasPaintedPeople[iPerson].eBuild][i % PAINTED_SIDES].Add(s.At());
+			}
+		}
+	}
+	ForEveryone(&CPaintedEveryone::MendPersonsParts, 1);
+	for (iPerson = PN_None + 1; iPerson < PN_Max; iPerson++)
+	{
+		HangPersonsHair((EPaintedPerson)iPerson);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MendHeads(void)
+{
+	CHeadMender	cMender;
+
+	cMender.Init(&mcPaintings, maasGame);
+	cMender.Mend();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MendPersonsPoses(EPaintedPerson ePerson, int32 iSide)
+{
+	CPoseMender	cMender;
+
+	cMender.Init(ePerson, iSide != 0, &maasGame[ePerson][iSide]);
+	cMender.Mend();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MendPoses(void)
+{
+	ForEveryone(&CPaintedEveryone::MendPersonsPoses, PAINTED_SIDES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::CutPacks(void)
+{
+	CPackPainter	cPainter;
+	int32			i;
+
+	for (i = 0; i < PAINTED_PACKS * PAINTED_SIDES; i++)
+	{
+		cPainter.Init(&mcPaintings, &gasPaintedPacks[i / PAINTED_SIDES], maasGame);
+		cPainter.Cut(&maasPacks[i / PAINTED_SIDES][i % PAINTED_SIDES], i % PAINTED_SIDES != 0);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::MakeCut(void)
+{
+	CutPoses();
+	CleanSteps();
+	MendLegs();
+	CutParts();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CPaintedEveryone::Make(bool bMended)
+{
+	MakeCut();
+	MakeParts();
+	CutPacks();
+	if (bMended)
+	{
+		MendParts();
+		MendHeads();
+		MendPoses();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPaintedEveryone::Write(void)
+{
+	CPaintingSheets	cSheets;
+	CSheet			cSheet;
+	int32			i;
+	bool			bResult;
+
+	for (i = PN_None + 1; i < PN_Max; i++)
+	{
+		cSheets.Add({(EPaintedPerson)i, NULL, {&maasGame[i][0], &maasGame[i][1]}});
+	}
+	for (i = 0; i < PAINTED_PACKS; i++)
+	{
+		cSheets.Add({PN_None, &gasPaintedPacks[i], {&maasPacks[i][0], &maasPacks[i][1]}});
+	}
+	bResult = true;
+	for (const SPaintingSheet& s : cSheets)
+	{
+		DrawPaintingSheet(&cSheet, &s, (s.ePerson == PN_None) ? 0 : GetFaceBright(&mcPaintings, s.ePerson));
+		bResult = SavePaintingSheet(&cSheet, &s) && bResult;
+		cSheet.Kill();
+	}
+	return WritePaintingTables(cSheets) && bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool PaintEveryone(int iArguments, char** aszArguments)
+{
+	CPaintedEveryone*	pcEveryone;
+	bool				bResult;
+
+	pcEveryone = new CPaintedEveryone;
+	bResult = pcEveryone->Init();
+	if (bResult)
+	{
+		pcEveryone->Make(true);
+		pcEveryone->ListOddSteps();
+		bResult = pcEveryone->Write();
+	}
+	pcEveryone->Kill();
+	delete pcEveryone;
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SGamePerson (*CPaintedEveryone::GetGame(void))[PAINTED_SIDES]
+{
+	return maasGame;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const SGamePerson* CPaintedEveryone::GetPack(int32 iPack, bool bBack) const
+{
+	return &maasPacks[iPack][bBack ? 1 : 0];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+const CPaintings* CPaintedEveryone::GetPaintings(void) const
+{
+	return &mcPaintings;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SGamePerson* CPaintedEveryone::GetGame(EPaintedPerson ePerson, bool bBack)
+{
+	return &maasGame[ePerson][bBack ? 1 : 0];
+}
+

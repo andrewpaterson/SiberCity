@@ -48,7 +48,13 @@ void CFigureSamples::Init(const SFigureView* psView, int32 iFiner)
 	miHigh = psView->iHigh * iFiner;
 	masSamples.Init();
 	masSamples.Resize((size)miWide * miHigh);
-	memset(masSamples.GetData(), 0, masSamples.NumElements() * sizeof(SFigureSample));
+	mabRows.Init();
+	mabRows.Resize(miHigh);
+	memset(mabRows.GetData(), 0, miHigh * sizeof(bool));
+	maiTouched.Init();
+	mabTouched.Init();
+	mabTouched.Resize((size)psView->iWide * psView->iHigh);
+	memset(mabTouched.GetData(), 0, mabTouched.NumElements() * sizeof(bool));
 }
 
 
@@ -58,7 +64,60 @@ void CFigureSamples::Init(const SFigureView* psView, int32 iFiner)
 //////////////////////////////////////////////////////////////////////////
 void CFigureSamples::Kill(void)
 {
+	mabTouched.Kill();
+	maiTouched.Kill();
+	mabRows.Kill();
 	masSamples.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFigureSamples::Touch(int32 x, int32 y)
+{
+	int32	iPlace;
+
+	iPlace = y / miFiner * msView.iWide + x / miFiner;
+	if (!*mabTouched.Get(iPlace))
+	{
+		*mabTouched.Get(iPlace) = true;
+		maiTouched.Add(&iPlace);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CFigureSamples::GetTouched(CArrayTemplate<int32>* paiDest)
+{
+	size	ui;
+
+	for (ui = 0; ui < maiTouched.NumElements(); ui++)
+	{
+		paiDest->Add(maiTouched.Get(ui));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SFigureSample* CFigureSamples::StartRow(int32 y)
+{
+	SFigureSample*	asRow;
+
+	asRow = masSamples.Get((size)y * miWide);
+	if (!*mabRows.Get(y))
+	{
+		memset(asRow, 0, miWide * sizeof(SFigureSample));
+		*mabRows.Get(y) = true;
+	}
+	return asRow;
 }
 
 
@@ -79,7 +138,7 @@ static SFloat64Vec3 StandUp(const SWearer* psWearer, const SFloat64Vec3& v)
 //////////////////////////////////////////////////////////////////////////
 static bool IsKept(const SGarment* psGarment, const SWearer* psWearer, uint16 uiBone, const SFloat64Vec3& p)
 {
-	return (psGarment == NULL) || (psGarment->fKeep == NULL) || psGarment->fKeep(psWearer, uiBone, StandUp(psWearer, p));
+	return (psGarment == NULL) || (psGarment->fKeep == NULL) || ((uiBone & WORN_BONE) != 0) || psGarment->fKeep(psWearer, uiBone, StandUp(psWearer, p));
 }
 
 
@@ -89,6 +148,7 @@ static bool IsKept(const SGarment* psGarment, const SWearer* psWearer, uint16 ui
 //////////////////////////////////////////////////////////////////////////
 void CFigureSamples::DrawBall(SBall* psBall, const SGarment* psGarment, const SWearer* psWearer)
 {
+	SFigureSample*	asRow;
 	SFigureSample*	psSample;
 	SFloat64Vec3	sSeen;
 	SFloat64Vec3	n;
@@ -120,6 +180,7 @@ void CFigureSamples::DrawBall(SBall* psBall, const SGarment* psGarment, const SW
 			continue;
 		}
 		fReach = sqrt(1 - dy * dy) * fRadius;
+		asRow = StartRow(y);
 		xTo = Lesser(miWide, (int32)(sSeen.x + fReach + .5));
 		for (x = Greater(0, (int32)(sSeen.x - fReach + .5)); x < xTo; x++)
 		{
@@ -131,7 +192,7 @@ void CFigureSamples::DrawBall(SBall* psBall, const SGarment* psGarment, const SW
 			}
 			dz = sqrt(d);
 			fNear = sSeen.z + dz * psBall->fRadius;
-			psSample = masSamples.Get((size)y * miWide + x);
+			psSample = &asRow[x];
 			if (psSample->bSeen && (fNear <= psSample->fNear))
 			{
 				continue;
@@ -141,6 +202,10 @@ void CFigureSamples::DrawBall(SBall* psBall, const SGarment* psGarment, const SW
 			p = Vec(psBall->sAt.x + n.x * psBall->fRadius, psBall->sAt.y + n.y * psBall->fRadius, psBall->sAt.z + n.z * psBall->fRadius);
 			if (IsKept(psGarment, psWearer, psBall->uiBone, p))
 			{
+				if (!psSample->bSeen)
+				{
+					Touch(x, y);
+				}
 				psSample->bSeen = true;
 				psSample->fNear = fNear;
 				psSample->sPoint = {n, p, psBall->fAlong, psBall->uiBone, psBall->uiTag};
@@ -163,8 +228,13 @@ void CFigureSamples::Mark(const SGarment* psGarment, const SWearer* psWearer)
 
 	for (ui = 0; ui < masSamples.NumElements(); ui++)
 	{
+		if (!*mabRows.Get(ui / miWide))
+		{
+			ui += miWide - 1;
+			continue;
+		}
 		psSample = masSamples.Get(ui);
-		if (psSample->bSeen)
+		if (psSample->bSeen && ((psSample->sPoint.uiBone & WORN_BONE) == 0))
 		{
 			sPoint = psSample->sPoint;
 			sPoint.n = StandUp(psWearer, sPoint.n);
@@ -206,6 +276,10 @@ SFigureSample* CFigureSamples::Get(int32 xPixel, int32 yPixel, int32 x, int32 y)
 {
 	SFigureSample*	psSample;
 
+	if (!*mabRows.Get(yPixel * miFiner + y))
+	{
+		return NULL;
+	}
 	psSample = masSamples.Get((size)(yPixel * miFiner + y) * miWide + xPixel * miFiner + x);
 	return psSample->bSeen ? psSample : NULL;
 }

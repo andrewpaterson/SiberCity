@@ -22,7 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonWear.h"
 
 
-//Written by scripts/peoplepainted/gamesheets.py, as the pictures in Pictures/People/Painted are.  Change them there.
+//Written by "PaintCity people everyone", as the pictures in Pictures/People/Painted are.  Change them there.
 
 
 const SPersonPose	gasPaintingPoses[PO_Max] =

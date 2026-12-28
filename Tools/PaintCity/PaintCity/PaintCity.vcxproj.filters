@@ -45,6 +45,24 @@
     <ClCompile Include="DrawnModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="FaultFigure.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="FaultFinder.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="FaultFinderPoses.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="FaultFinderSteps.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="FaultList.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="FaultLooker.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="Figure.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
@@ -52,6 +70,9 @@
       <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="FigurePoses.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="GameParts.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="GrassAndWater.cpp">
@@ -63,6 +84,12 @@
     <ClCompile Include="Grounds.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="HeadMender.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="HeadMenderHats.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="HomeModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -71,6 +98,12 @@
     </ClCompile>
     <ClCompile Include="Insides.cpp">
       <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="LimbFigure.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="LimbPaints.cpp">
+      <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="Model.cpp">
       <Filter>Source\Models</Filter>
@@ -99,10 +132,58 @@
     <ClCompile Include="PaintCity.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="PaintedEveryone.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintedFigure.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintedGarments.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintedPacks.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintedPeople.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintedWorn.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintingFiles.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintingSheets.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PaintingTableText.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="ParkModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="PartCutter.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PartMender.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PartMenderLoose.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PartMenderTops.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="PeopleCommands.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleCrowd.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleGuides.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PeopleLooks.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="PeopleOutfits.cpp">
@@ -120,8 +201,47 @@
     <ClCompile Include="PeopleThings.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
+    <ClCompile Include="PersonCutout.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonFace.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonGuides.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonLegs.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonMend.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonModel.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonRuns.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonSteps.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PersonView.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
+    <ClCompile Include="PictureView.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
+    <ClCompile Include="PixelWork.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="PlainModels.cpp">
       <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="PointSet.cpp">
+      <Filter>Source\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="PoseMender.cpp">
+      <Filter>Source\People</Filter>
     </ClCompile>
     <ClCompile Include="Prism.cpp">
       <Filter>Source\Models</Filter>
@@ -215,6 +335,12 @@
     <ClInclude Include="DrawnModels.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
+    <ClInclude Include="FaultFigure.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="FaultFinder.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
     <ClInclude Include="Figure.h">
       <Filter>Source\People</Filter>
     </ClInclude>
@@ -227,11 +353,26 @@
     <ClInclude Include="FigurePoses.h">
       <Filter>Source\People</Filter>
     </ClInclude>
+    <ClInclude Include="GameParts.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
     <ClInclude Include="Grounds.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
+    <ClInclude Include="HeadMender.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
     <ClInclude Include="Insides.h">
       <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="LimbFigure.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="LimbPaints.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="ListOf.h">
+      <Filter>Source\Math</Filter>
     </ClInclude>
     <ClInclude Include="Model.h">
       <Filter>Source\Models</Filter>
@@ -251,7 +392,40 @@
     <ClInclude Include="Paint.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
+    <ClInclude Include="PaintedEveryone.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PaintedFigure.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PaintedGarments.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PaintedPacks.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PaintedPeople.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PaintingFiles.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PaintingSheets.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PartCutter.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PartMender.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
     <ClInclude Include="PeopleCommands.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleGuides.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleLooks.h">
       <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="PeopleOutfits.h">
@@ -261,6 +435,45 @@
       <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="PeopleSheets.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonCutout.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonFace.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonGuides.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonLegs.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonModel.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonRuns.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonSteps.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PersonView.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PictureView.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="PixelMap.h">
+      <Filter>Source\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="PixelWork.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PointSet.h">
+      <Filter>Source\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="PoseMender.h">
       <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="Prism.h">

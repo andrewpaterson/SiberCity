@@ -50,6 +50,24 @@ bool ReadText(CChars* pszDest, const char* szFileName)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+bool StartLibraryText(CChars* pszDest)
+{
+	size	uiEnd;
+
+	if (!ReadText(pszDest, CITY_LIBRARY "PropBoxes.cpp"))
+	{
+		return false;
+	}
+	uiEnd = pszDest->Find("#include");
+	pszDest->Remove(uiEnd, pszDest->Length());
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 bool WriteChanged(const char* szFileName, CChars* pszText)
 {
 	CFileUtil	cFileUtil;

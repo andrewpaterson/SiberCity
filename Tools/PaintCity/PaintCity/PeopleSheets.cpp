@@ -81,11 +81,55 @@ const int32			giArmFrames = sizeof(gasArmFrames) / sizeof(SArmFrames);
 const SSlotReach	gasSlotReaches[WS_Max] = {{24, 30, 30, 14}, {22, 36, 28, 8}, {26, 26, 28, 16}, {26, 26, 26, 20}, {12, 14, 12, 14}};
 
 
+const SPosePair	gasPosePairs[FP_Max] =
+{
+	{"Standing", LP_Standing, "Down"},
+	{"StandingForward", LP_Standing, "Forward"},
+	{"StandingToHead", LP_Standing, "ToHead"},
+	{"StandingReaching", LP_Standing, "Reaching"},
+	{"StandingInPockets", LP_Standing, "InPockets"},
+	{"Leaning", LP_Leaning, "Down"},
+	{"LeaningToHead", LP_Leaning, "ToHead"},
+	{"LeaningInPockets", LP_Leaning, "InPockets"},
+	{"Walking", LP_Walking, "Swinging"},
+	{"WalkingForward", LP_Walking, "Forward"},
+	{"WalkingToHead", LP_Walking, "ToHead"},
+	{"WalkingInPockets", LP_Walking, "InPockets"},
+	{"Dawdling", LP_Dawdling, "Down"},
+	{"DawdlingToHead", LP_Dawdling, "ToHead"},
+	{"DawdlingInPockets", LP_Dawdling, "InPockets"},
+	{"Running", LP_Running, "Pumping"},
+	{"RunningForward", LP_Running, "RunForward"},
+	{"Sitting", LP_Sitting, "Down"},
+	{"SittingForward", LP_Sitting, "Forward"},
+	{"SittingToHead", LP_Sitting, "ToHead"},
+	{"SittingReaching", LP_Sitting, "Reaching"},
+	{"CrouchingForward", LP_Crouching, "CrouchForward"},
+	{"CrouchingReaching", LP_Crouching, "CrouchReaching"},
+	{"Lying", LP_Lying, "Lying"},
+};
+
+
 static const float64	gafPackLeans[PERSON_PACK_LEANS] = {0, 13, 24, LYING_LEAN};
 
 
 //What of red, green and blue a tag's saved as, by EBodyTag.
-static const SPaint		gasSetColours[BT_Max] = {{}, {2, 1, 0}, {2, 0, 0}, {0, 2, 0}, {0, 2, 2}, {2, 2, 2}, {0, 0, 2}, {2, 0, 2}, {0, 1, 2}, {2, 2, 0}};
+static const SPaint		gasSetColours[BT_MaxInSheets] = {{}, {2, 1, 0}, {2, 0, 0}, {0, 2, 0}, {0, 2, 2}, {2, 2, 2}, {0, 0, 2}, {2, 0, 2}, {0, 1, 2}, {2, 2, 0}};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+int32 FindArmFrames(const char* szArms)
+{
+	int32	i;
+
+	for (i = 0; strcmp(gasArmFrames[i].szName, szArms) != 0; i++)
+	{
+	}
+	return i;
+}
 
 
 //////////////////////////////////////////////////////////////////////////

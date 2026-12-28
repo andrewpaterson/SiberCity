@@ -20,7 +20,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
 #include "SiberCityLib/CityLayout.h"
+#include "PaintingFiles.h"
 #include "PeopleSheets.h"
+#include "PaintedFigure.h"
+#include "PeopleGuides.h"
 #include "PythonMath.h"
 #include "Sheet.h"
 
@@ -29,6 +32,17 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define THING_UP		18
 #define THING_WIDE		28
 #define THING_HIGH		28
+#define THING_SHEETS	3
+#define THINGS_ON_SHEET	4
+#define THING_CELL		32			//On what's painted, and 64 high, with those from behind under those from in front.
+#define THING_CELL_HIGH	64
+#define THING_ACROSS	2			//Where a model's corner is in its cell.
+#define THING_DOWN		18
+#define PILE_SHEET		2			//The pile of clothes was painted large, beside itself small.
+#define PILE_LEFT		30
+#define PILE_LESS		5
+#define PILE_LEAST		12
+#define SHRINK_SAMPLES	4
 
 
 //What people carry, and what lies about.  What's carried hangs from where the hands are, and what lies about from the ground it's on.
@@ -245,6 +259,333 @@ static void DrawThing(CSheet* pcSheet, int32 iThing, bool bBack)
 }
 
 
+//A pixel of a thing's model as it's on the sheet: its colour, and how near it is.
+struct SThingPixel
+{
+	SPaint	sPaint;
+	int32	iNear;
+};
+
+
+typedef CPixelMap<SThingPixel>	CThingPixels;
+
+
+//What came back painted larger than it'd be, and how big that is.
+struct SSmallerThing
+{
+	int32	iThing;
+	int32	iWide;
+	int32	iHigh;
+};
+
+
+static const int32			gaaiThingSheets[THING_SHEETS][THINGS_ON_SHEET] = {{0, 1, 3, 2}, {4, 5, 6, 8}, {7, -1, -1, -1}};
+static const int32			gaiModelled[] = {0, 1, 5};			//What came back as no more than the model, or as something else.
+static const SSmallerThing	gasSmaller[] = {{2, 7, 9}, {3, 11, 6}};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static CThingPixels GetThingModel(CSheet* pcSheet, int32 iThing, bool bBack)
+{
+	CThingPixels	cModel;
+	int32			x;
+	int32			y;
+	int32			ySheet;
+
+	for (y = 0; y < THING_HIGH; y++)
+	{
+		ySheet = (bBack ? THING_HIGH : 0) + y;
+		for (x = 0; x < THING_WIDE; x++)
+		{
+			if (!pcSheet->IsClear(iThing * THING_WIDE + x, ySheet))
+			{
+				cModel.Set(x, y, {pcSheet->GetPaint(iThing * THING_WIDE + x, ySheet), pcSheet->GetPaint((NUM_THINGS + iThing) * THING_WIDE + x, ySheet).r});
+			}
+		}
+	}
+	return cModel;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By red, then green, then blue.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsPaintBefore(const SPaint& a, const SPaint& b)
+{
+	if (a.r != b.r)
+	{
+		return a.r < b.r;
+	}
+	return (a.g != b.g) ? (a.g < b.g) : (a.b < b.b);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A quarter of the size, from the middle of its lowest row.
+//
+//////////////////////////////////////////////////////////////////////////
+static CPixels MakePileSmall(const CPixels& cPile)
+{
+	CPixelMap<CPaints>	cCells;
+	CPixels				cSmall;
+	CPaints				cPaints;
+	SPoint				sAt;
+	SPoint				sFrom;
+
+	sFrom = {cPile.GetLeft(), cPile.GetTop()};
+	for (const SPixelOf<SPaint>& s : cPile)
+	{
+		sAt = {(s.x - sFrom.x) / PILE_LESS, (s.y - sFrom.y) / PILE_LESS};
+		if (!cCells.Has(sAt))
+		{
+			cCells.Set(sAt, CPaints());
+		}
+		cCells.Get(sAt)->Add(s.t);
+	}
+	for (const SPixelOf<CPaints>& s : cCells)
+	{
+		if (s.t.Num() >= PILE_LEAST)
+		{
+			cPaints = s.t;
+			cPaints.Sort(IsPaintBefore);
+			cSmall.Set(s.At(), cPaints[cPaints.Num() / 2]);
+		}
+	}
+	return cSmall.Move(-(cSmall.GetRight() / 2), -cSmall.GetLow());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The usual colour of what a pixel's made of when a picture's shrunk, or false if most of that's clear.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShrinkPixel(SPaint* psDest, const CPixels& cPixels, int32 i, int32 j, int32 iWide, int32 iHigh)
+{
+	const SPaint*	psPaint;
+	SPaint			sSum;
+	SPoint			sFrom;
+	SPoint			sSize;
+	int32			iNum;
+	int32			u;
+	int32			v;
+
+	sFrom = {cPixels.GetLeft(), cPixels.GetTop()};
+	sSize = SPoint{cPixels.GetRight() + 1, cPixels.GetLow() + 1} - sFrom;
+	sSum = Rgb(0, 0, 0);
+	iNum = 0;
+	for (u = 0; u < SHRINK_SAMPLES; u++)
+	{
+		for (v = 0; v < SHRINK_SAMPLES; v++)
+		{
+			psPaint = cPixels.Get(sFrom.x + (int32)((i + (u + .5) / SHRINK_SAMPLES) * sSize.x / iWide), sFrom.y + (int32)((j + (v + .5) / SHRINK_SAMPLES) * sSize.y / iHigh));
+			if (psPaint != NULL)
+			{
+				sSum = Rgb(sSum.r + psPaint->r, sSum.g + psPaint->g, sSum.b + psPaint->b);
+				iNum++;
+			}
+		}
+	}
+	if (iNum <= SHRINK_SAMPLES * SHRINK_SAMPLES / 2 - 1)
+	{
+		return false;
+	}
+	*psDest = Rgb(sSum.r / iNum, sSum.g / iNum, sSum.b / iNum);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the middle of where it was, and on the same ground.
+//
+//////////////////////////////////////////////////////////////////////////
+static CPixels Shrink(const CPixels& cPixels, int32 iWide, int32 iHigh)
+{
+	CPixels	cSmall;
+	SPaint	sPaint;
+	int32	i;
+	int32	j;
+
+	for (i = 0; i < iWide; i++)
+	{
+		for (j = 0; j < iHigh; j++)
+		{
+			if (ShrinkPixel(&sPaint, cPixels, i, j, iWide, iHigh))
+			{
+				cSmall.Set(PyFloor(cPixels.GetLeft() + cPixels.GetRight() + 1 - iWide, 2) + i, cPixels.GetLow() + 1 - iHigh + j, sPaint);
+			}
+		}
+	}
+	return cSmall;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static CPixels TakePile(const CPixels& cSheet, const CThingPixels& cModel, bool bBack)
+{
+	CPixels	cPile;
+	int32	yFrom;
+
+	yFrom = bBack ? THING_CELL_HIGH : 0;
+	for (const SPixelOf<SPaint>& s : cSheet)
+	{
+		if ((s.x >= PILE_LEFT) && (s.y >= yFrom - (bBack ? 4 : 0)) && (s.y < yFrom + THING_CELL_HIGH - 4))
+		{
+			cPile.Set(s.At(), s.t);
+		}
+	}
+	return MakePileSmall(cPile).Move(PyFloor(cModel.GetLeft() + cModel.GetRight() + 1, 2), cModel.GetLow());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever's biggest round where its model was, without the line round it, which the game draws.
+//
+//////////////////////////////////////////////////////////////////////////
+static CPixels TakePaintedThing(const CPixels& cSheet, const CThingPixels& cModel, const SPoint& sCorner)
+{
+	CPixels	cNear;
+	CPixels	cThing;
+	SPoint	sMiddle;
+	int32	iModel;
+
+	sMiddle = {0, 0};
+	for (const SPixelOf<SThingPixel>& s : cModel)
+	{
+		sMiddle = sMiddle + s.At();
+	}
+	iModel = (int32)cModel.Num();
+	sMiddle = sCorner + SPoint{sMiddle.x / iModel, sMiddle.y / iModel};
+	for (const SPixelOf<SPaint>& s : cSheet)
+	{
+		if ((abs(s.x - sMiddle.x) < 15) && (abs(s.y - sMiddle.y) < 13))
+		{
+			cNear.Set(s.At(), s.t);
+		}
+	}
+	KeepBiggest(&cNear);
+	for (const SPixelOf<SPaint>& s : cNear)
+	{
+		if ((MostOf(s.t) > 30) || !IsAtEdge(cNear, s.x, s.y))
+		{
+			cThing.Set(s.At() - sCorner, s.t);
+		}
+	}
+	return cThing;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In place of its model, and each pixel as near as what's nearest of that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void PutThing(CSheet* pcSheet, int32 iThing, bool bBack, const CPixels& cThing, const CThingPixels& cModel)
+{
+	int32	iNear;
+	int32	ySheet;
+	int32	x;
+	int32	y;
+
+	ySheet = bBack ? THING_HIGH : 0;
+	for (y = 0; y < THING_HIGH; y++)
+	{
+		for (x = 0; x < THING_WIDE; x++)
+		{
+			pcSheet->Set(iThing * THING_WIDE + x, ySheet + y, COLOUR_CLEAR);
+			pcSheet->Set((NUM_THINGS + iThing) * THING_WIDE + x, ySheet + y, COLOUR_CLEAR);
+		}
+	}
+	for (const SPixelOf<SPaint>& s : cThing)
+	{
+		iNear = FindNearest(cModel, s.At())->t.iNear;
+		pcSheet->SetPaint(iThing * THING_WIDE + s.x, ySheet + s.y, s.t);
+		pcSheet->SetPaint((NUM_THINGS + iThing) * THING_WIDE + s.x, ySheet + s.y, Rgb(iNear, iNear, iNear));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsModelled(int32 iThing)
+{
+	for (int32 i : gaiModelled)
+	{
+		if (i == iThing)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void CutThing(CSheet* pcSheet, const CPixels& cPainted, int32 iSheet, int32 iCell, bool bBack)
+{
+	CThingPixels	cModel;
+	CPixels			cThing;
+	int32			iThing;
+
+	iThing = gaaiThingSheets[iSheet][iCell];
+	if ((iThing < 0) || IsModelled(iThing))
+	{
+		return;
+	}
+	cModel = GetThingModel(pcSheet, iThing, bBack);
+	if (iSheet == PILE_SHEET)
+	{
+		cThing = TakePile(cPainted, cModel, bBack);
+	}
+	else
+	{
+		cThing = TakePaintedThing(cPainted, cModel, {iCell * THING_CELL + THING_ACROSS, (bBack ? THING_CELL_HIGH : 0) + THING_DOWN});
+	}
+	for (const SSmallerThing& s : gasSmaller)
+	{
+		if (s.iThing == iThing)
+		{
+			cThing = Shrink(cThing, s.iWide, s.iHigh);
+		}
+	}
+	PutThing(pcSheet, iThing, bBack, cThing, cModel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawThings(CSheet* pcSheet)
+{
+	int32	i;
+
+	pcSheet->Init(THING_WIDE * NUM_THINGS * 2, THING_HIGH * 2);
+	pcSheet->Fill(COLOUR_CLEAR);
+	for (i = 0; i < NUM_THINGS; i++)
+	{
+		DrawThing(pcSheet, i, false);
+		DrawThing(pcSheet, i, true);
+	}
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -252,17 +593,88 @@ static void DrawThing(CSheet* pcSheet, int32 iThing, bool bBack)
 bool MakePeopleThings(int iArguments, char** aszArguments)
 {
 	CSheet	cSheet;
-	bool	bResult;
+	CPixels	cPainted;
+	char	szName[MOST_PATH];
+	int32	iSheet;
 	int32	i;
+	bool	bResult;
 
-	cSheet.Init(THING_WIDE * NUM_THINGS * 2, THING_HIGH * 2);
-	cSheet.Fill(COLOUR_CLEAR);
-	for (i = 0; i < NUM_THINGS; i++)
+	DrawThings(&cSheet);
+	bResult = true;
+	for (iSheet = 0; iSheet < THING_SHEETS; iSheet++)
 	{
-		DrawThing(&cSheet, i, false);
-		DrawThing(&cSheet, i, true);
+		snprintf(szName, sizeof(szName), PEOPLE_PAINTED_FOLDER "painted/things %d a x.png", (int)iSheet);
+		if (!ReadPixels(&cPainted, szName))
+		{
+			bResult = false;
+			continue;
+		}
+		for (i = 0; i < THINGS_ON_SHEET * 2; i++)
+		{
+			CutThing(&cSheet, cPainted, iSheet, i / 2, i % 2 != 0);
+		}
 	}
-	bResult = cSheet.SaveChanged(PICTURES_FOLDER "People/Things.png");
+	bResult = bResult && cSheet.SaveChanged(PICTURES_FOLDER "People/Things.png");
+	cSheet.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its model from one side, with a line round it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddThingModel(CPixels* pcPage, const CThingPixels& cModel, const SPoint& sCorner)
+{
+	for (const SPixelOf<SThingPixel>& s : cModel)
+	{
+		for (const SPoint& sBeside : gasLeftFirst)
+		{
+			if (!cModel.Has(s.At() + sBeside))
+			{
+				pcPage->Set(s.At() + sBeside + sCorner, PAINTED_OUTLINE);
+			}
+		}
+	}
+	for (const SPixelOf<SThingPixel>& s : cModel)
+	{
+		pcPage->Set(s.At() + sCorner, s.t.sPaint);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Four to a sheet, from in front and under that from behind.
+//
+//////////////////////////////////////////////////////////////////////////
+bool MakeThingGuides(void)
+{
+	CSheet	cSheet;
+	CPixels	cPage;
+	char	szName[PAINTING_NAME];
+	int32	iSheet;
+	int32	iThing;
+	int32	i;
+	bool	bResult;
+
+	DrawThings(&cSheet);
+	bResult = true;
+	for (iSheet = 0; iSheet < THING_SHEETS; iSheet++)
+	{
+		cPage = CPixels();
+		for (i = 0; i < THINGS_ON_SHEET * 2; i++)
+		{
+			iThing = gaaiThingSheets[iSheet][i / 2];
+			if (iThing >= 0)
+			{
+				AddThingModel(&cPage, GetThingModel(&cSheet, iThing, i % 2 != 0), {i / 2 * THING_CELL + THING_ACROSS, i % 2 * THING_CELL_HIGH + THING_DOWN});
+			}
+		}
+		snprintf(szName, PAINTING_NAME, "guides/things %d x", (int)iSheet);
+		bResult = SavePage(cPage, THING_CELL * THINGS_ON_SHEET, THING_CELL_HIGH * 2, szName) && bResult;
+	}
 	cSheet.Kill();
 	return bResult;
 }

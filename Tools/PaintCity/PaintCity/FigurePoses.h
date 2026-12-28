@@ -53,6 +53,38 @@ enum EArmPose
 };
 
 
+//Legs and arms that mean something together.
+enum EFigurePose
+{
+	FP_Standing,
+	FP_StandingForward,
+	FP_StandingToHead,
+	FP_StandingReaching,
+	FP_StandingInPockets,
+	FP_Leaning,
+	FP_LeaningToHead,
+	FP_LeaningInPockets,
+	FP_Walking,
+	FP_WalkingForward,
+	FP_WalkingToHead,
+	FP_WalkingInPockets,
+	FP_Dawdling,
+	FP_DawdlingToHead,
+	FP_DawdlingInPockets,
+	FP_Running,
+	FP_RunningForward,
+	FP_Sitting,
+	FP_SittingForward,
+	FP_SittingToHead,
+	FP_SittingReaching,
+	FP_CrouchingForward,
+	FP_CrouchingReaching,
+	FP_Lying,
+
+	FP_Max,
+};
+
+
 enum EFigureBuild
 {
 	FB_Man,

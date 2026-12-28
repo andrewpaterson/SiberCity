@@ -38,6 +38,16 @@ enum EBodyTag
 	BT_Shin,		//Whatever the middle over it has there.
 	BT_Under,
 
+	BT_MaxInSheets,
+
+	//Only on people who are painted whole.
+	BT_Steel = BT_MaxInSheets,
+	BT_Gun,
+	BT_Gap,
+	BT_Bag,
+	BT_Mesh,		//Every other pixel of it is what's under it, and the rest's BT_Net.
+	BT_Net,
+
 	BT_Max,
 };
 
@@ -58,12 +68,16 @@ enum EBodyBone
 
 	BB_Pack, BB_Roll, BB_Aerial, BB_Spanner, BB_Blanket, BB_Sling, BB_Baby,
 
+	BB_Rope,
+	BB_LastRope = BB_Rope + 10,
+
 	BB_Max,
 };
 
 
 #define RIGHT_BONE	0x100
 #define LEFT_BONE	0x200
+#define WORN_BONE	0x400		//EWornBone, not EBodyBone: something over what's worn, which no garment marks or cuts away.
 
 
 #define FIGURE_SCALE	sqrt(50.0)				//Pixels to a fine cell: a ball is a circle this much bigger than it is.

@@ -20,6 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PEOPLE_SHEETS_H__
 #define __PEOPLE_SHEETS_H__
+#include "BaseLib/Chars.h"
 #include "FigurePicture.h"
 
 
@@ -60,17 +61,30 @@ struct SSlotReach
 };
 
 
+//Legs and arms that mean something together.  The arms are a row of gasArmFrames.
+struct SPosePair
+{
+	const char*	szName;
+	ELegPose	eLegs;
+	const char*	szArms;
+};
+
+
+extern const SPosePair	gasPosePairs[FP_Max];
 extern const SArmFrames	gasArmFrames[];
 extern const int32		giArmFrames;			//Rows of those.
 extern const SSlotReach	gasSlotReaches[WS_Max];
 
 
 int32			NumSlotFrames(EWardrobeSlot eSlot);
+int32			FindArmFrames(const char* szArms);		//A row of gasArmFrames.
 SPersonFrame	GetArmFrame(int32 iFrame);
 SPersonFrame	GetLegFrame(int32 iFrame);
 bool			MakePeopleSheets(int iArguments, char** aszArguments);	//Every part of a person in every pose, or only the styles named, and PeopleTables.h and .cpp.
 bool			WritePeopleTables(void);
-bool			MakePeopleThings(int iArguments, char** aszArguments);	//What's carried and what lies about.
+void			MakeStyleName(CChars* pszDest, const char* szName);	//What a style's called in its slot's enum: "courier's box" is CouriersBox.  Initialises it.
+bool			MakePeopleThings(int iArguments, char** aszArguments);	//What's carried and what lies about, as it's been painted.
+bool			MakeThingGuides(void);									//What they're painted over.
 
 
 #endif // __PEOPLE_SHEETS_H__

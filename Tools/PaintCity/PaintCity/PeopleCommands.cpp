@@ -19,17 +19,34 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "Commands.h"
+#include "FaultFinder.h"
 #include "PeopleCommands.h"
+#include "PeopleGuides.h"
+#include "PeopleLooks.h"
 #include "PeoplePaint.h"
 #include "PeopleSheets.h"
+#include "PaintedEveryone.h"
 
 
 static const SCommand	gasPeopleCommands[] =
 {
+	{"guide",	1,	MakePeopleGuides,	"<kind> [people...]",	"what somebody's painted over, in scripts/peoplepainted/guides: pairs, heads, paste, poses, arms, lying, starts, runs, walks-behind, walks-in-front, packs or things"},
 	{"guides",	0,	MakeOutfitGuides,	"",				"the outfits to paint: scripts/peoplemodels/painted/outfits <n> guide.png"},
 	{"painted",	0,	ListPaintedParts,	"",				"how much of each garment was painted the colour it's meant to be"},
 	{"finish",	0,	MakePeopleSheets,	"[styles...]",	"every part's sheet in every pose, or only those styles', and PeopleTables.h and .cpp"},
-	{"things",	0,	MakePeopleThings,	"",				"what's carried and what lies about, before it's painted: Pictures/People/Things.png"},
+	{"everyone",	0,	PaintEveryone,	"",			"everybody who's painted, from scripts/peoplepainted's pictures to Pictures/People/Painted and PaintingTables.h and .cpp"},
+	{"faults",	0,	ListFaults,		"[known | people...]",	"what's wrong with how people walk and run and with their other poses, worst first, in scripts/peoplepainted/made/faults, or whether it finds what's been found by eye"},
+	{"look",	0,	ShowPeople,		"[people...]",	"everybody in every pose, walk and run, two people to a picture, in scripts/peoplepainted/made/look"},
+	{"close",	3,	ShowClose,		"<scale> <across> <person:pose:step:f|b...>",	"single pictures enlarged, with a ruler every 5 pixels from the feet: made/close.png.  A * after f or b is the figure they were painted over"},
+	{"changed",	1,	ShowChanged,	"<folder>",		"what isn't as it is on the sheets in a folder, a copy of Pictures/People/Painted, before and after: made/changed"},
+	{"cutouts",	0,	ShowCutouts,	"[people...]",	"how they were cut out of what was painted, before they're cut into parts: made/cutouts"},
+	{"pale",	0,	ShowPale,		"[people...]",	"them in another skin and hair, where what's wrongly taken for skin shows: made/pale.png"},
+	{"skins",	0,	ShowSkins,		"",				"everybody in several skins, and lying, and how far the game's parts are from what was cut out: made/game ....png"},
+	{"crowd",	0,	ShowCrowd,		"",				"people put together from each other, and a page of them walking: made/crowd.html"},
+	{"packs",	0,	ShowPacks,		"",				"what nobody was painted with on their backs, on somebody: made/packs look.png"},
+	{"bare",	0,	CheckSkins,		"",				"who has more skin showing than their figure has"},
+	{"scores",	0,	ListScores,		"[people...]",	"how well each take kept to its guide"},
+	{"things",	0,	MakePeopleThings,	"",				"what's carried and what lies about, as it's been painted: Pictures/People/Things.png"},
 };
 
 

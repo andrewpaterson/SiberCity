@@ -174,6 +174,25 @@ void CSheet::SetPaint(int32 x, int32 y, const SPaint& sPaint)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void CSheet::FillSquare(int32 xFrom, int32 yFrom, int32 iWide, int32 iHigh, const SPaint& sPaint)
+{
+	int32	x;
+	int32	y;
+
+	for (y = yFrom; y < yFrom + iHigh; y++)
+	{
+		for (x = xFrom; x < xFrom + iWide; x++)
+		{
+			SetPaint(x, y, sPaint);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 int32 ClampByte(int32 i)
 {
 	if (i < 0)
