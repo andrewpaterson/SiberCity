@@ -36,7 +36,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define RIDE_TRAIN_STOP		270		//what each of those takes, with slowing down for it,
 #define RIDE_TRAIN_WAIT		700		//how long it's waited for,
 #define RIDE_TRAIN_CLIMB	300		//and how long the stairs and the platform take, up and down.
-#define RIDE_TRAIN_HOLDS	200
 #define RIDE_CHANGE_FAR		40		//Game cells that they'd walk from one stop to another to change.
 #define RIDE_NEAR_FAR		90		//And to a stop at all.
 #define RIDE_WAIT_FAR		3		//Game cells from a stop's own that they stand in while they wait.
@@ -782,7 +781,7 @@ uint16 CCityRides::FindStop(uint16 uiLine, uint16 uiCall)
 bool CCityRides::IsTrainVehicle(uint16 uiVehicle) { return uiVehicle >= mpcTraffic->NumVehicles(); }
 size CCityRides::GetTrainOf(uint16 uiVehicle) { return uiVehicle - mpcTraffic->NumVehicles(); }
 bool CCityRides::IsInService(uint16 uiVehicle) { return IsTrainVehicle(uiVehicle) || (mpcTraffic->GetVehicle(uiVehicle)->uiService == SV_Running); }
-uint8 CCityRides::GetHolds(uint16 uiVehicle) { return IsTrainVehicle(uiVehicle) ? RIDE_TRAIN_HOLDS : (uint8)GetCarrierHolds(VK_Bus); }
+uint8 CCityRides::GetHolds(uint16 uiVehicle) { return (uint8)(IsTrainVehicle(uiVehicle) ? GetTrainHolds() : GetCarrierHolds(VK_Bus)); }
 
 
 //////////////////////////////////////////////////////////////////////////

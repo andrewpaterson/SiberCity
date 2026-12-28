@@ -1,5 +1,5 @@
-Status: steps 1 to 3 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
-Next: step 4, trains
+Status: steps 1 to 4 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
+Next: step 5, cars and the rest
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -109,6 +109,12 @@ What comes of it:
      as fast as before.
 4. Trains. The same for each length of a car. They're already made from a model, so the split is made there.
    Seats and depths are as in step 1b, for the drivers and whoever's sitting.
+   - Built 2026-12-28. A train holds 148, what fits: 4 sit and 9 stand in each length, and 5 stand behind the driver.
+     Whoever gets on goes to the length nearest where they stand. Its doors open on the platform's side.
+   - Its driver is still an outsider, and is seen at the front.
+   - Whoever's followed on a train or a platform is shown with the railway under them. It was cut away before.
+   - The busiest street takes 3.3 ms to draw, where it took 3.5. A full train at a crowded station takes 7.6 ms with
+     280 people and lengths of train, the most of anywhere looked at.
 5. Cars, taxis, vans, trucks, police cars, ambulances and rubbish trucks. Who's in each is already known. Parked ones
    show empty seats.
    - Windows are cut from the painted pictures in every colour, and the inside is modelled with seats and depths as in

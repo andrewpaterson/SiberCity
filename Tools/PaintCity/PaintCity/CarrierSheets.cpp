@@ -35,6 +35,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define STREAK_WIDE		2.0			//A pane that's as wide as this has the street's light on it.
 #define RIM_FAR			.4			//The most fine cells along a vehicle that a pixel of a pane's edge is, on a face that's seen from nearly along it.
 #define FLOOR_HIGH		.5
+#define TRAIN_FLOOR		1.8
+#define TRAIN_LENGTH_LONG	16.0
+#define PANE_LOW		6.2			//The train's.
+#define PANE_HIGH		9.8
 #define WALL_THICK		.3
 #define SEAT_HALF		1.05		//Half as wide as a seat, and as deep.
 #define SEAT_BACK		1.7			//How far its back goes over it.  No higher, as whoever sits there is drawn over all of it.
@@ -79,14 +83,18 @@ struct SShellDoor
 struct SCarrierShell
 {
 	uint8				uiKind;
-	float64				fHalfLong;
+	float64				fBack;		//Less than 0.
+	float64				fFront;
 	float64				fHalfWide;
 	float64				fHigh;
+	float64				fFloor;
+	float64				fOnBack;	//How much further than that its inside goes on, into what's joined to it,
+	float64				fOnFront;	//at either end.
 	const SShellGlass*	asGlass;
 	int32				iGlass;
 	const SShellDoor*	asDoors;
 	int32				iDoors;
-	void				(*Furnish)(CSolids* pcInside);	//What's in it beside its seats.
+	void				(*Furnish)(CSolids* pcInside, const SCarrierShell* psShell);	//What's in it beside its seats.
 };
 
 
@@ -168,7 +176,7 @@ static const float64	gafLeafWide[CARRIER_DOOR_STAGES] = {.5, .16};
 // What the driver has round them, poles to hold by the doors and along the aisle, and a step at the back.
 //
 //////////////////////////////////////////////////////////////////////////
-static void FurnishBus(CSolids* pcInside)
+static void FurnishBus(CSolids* pcInside, const SCarrierShell* psShell)
 {
 	const float64	afPoles[][2] = {{7, -1.2}, {4.2, -1.2}, {-1.8, -1.2}, {-4.4, -1.2}, {1.9, 1.2}, {-7.6, 1.2}};
 	size			ui;
@@ -185,9 +193,97 @@ static void FurnishBus(CSolids* pcInside)
 }
 
 
+//As it's modelled (Train.cpp): each length has a door in either side with a pane in both of its leaves, and two windows.
+#define TRAIN_SIDE_GLASS(FACE)	\
+	{FACE,	-5.8,	-4.3,	PANE_LOW,	PANE_HIGH},	\
+	{FACE,	-3.5,	-2,		PANE_LOW,	PANE_HIGH}
+
+#define TRAIN_WINDOWS(FACE)	\
+	{FACE,	0,		3.2,	PANE_LOW,	PANE_HIGH},	\
+	{FACE,	4.2,	7.4,	PANE_LOW,	PANE_HIGH}
+
+#define TRAIN_END_GLASS(FACE)	\
+	{FACE,	-4.9,	-1.9,	6.1,	10},	\
+	{FACE,	-1.5,	1.5,	6.1,	10},	\
+	{FACE,	1.9,	4.9,	6.1,	10}
+
+
+static const SShellGlass	gasTrainGlass[] =
+{
+	TRAIN_SIDE_GLASS(SF_Right),
+	TRAIN_WINDOWS(SF_Right),
+	TRAIN_SIDE_GLASS(SF_Left),
+	TRAIN_WINDOWS(SF_Left),
+};
+
+
+//The cab has a small window of its own.
+static const SShellGlass	gasTrainFrontGlass[] =
+{
+	TRAIN_SIDE_GLASS(SF_Right),
+	{SF_Right,	3,	6,	PANE_LOW,	PANE_HIGH},
+	TRAIN_SIDE_GLASS(SF_Left),
+	{SF_Left,	3,	6,	PANE_LOW,	PANE_HIGH},
+	TRAIN_END_GLASS(SF_Front),
+};
+
+
+static const SShellGlass	gasTrainBackGlass[] =
+{
+	TRAIN_SIDE_GLASS(SF_Right),
+	TRAIN_WINDOWS(SF_Right),
+	TRAIN_SIDE_GLASS(SF_Left),
+	TRAIN_WINDOWS(SF_Left),
+	TRAIN_END_GLASS(SF_Back),
+};
+
+
+//Platforms are at its left.
+static const SShellDoor	gasTrainDoors[] =
+{
+	{SF_Left,	-6.4,	-1.4,	1.8,	11.2},
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Poles by each door and between the windows, along all of it, and what the driver has in front of them with a wall behind.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FurnishTrain(CSolids* pcInside, const SCarrierShell* psShell)
+{
+	const float64	afPoles[][2] = {{-7.2, -2.4}, {-7.2, 2.4}, {-.7, -2.4}, {-.7, 2.4}, {3.7, 0}};
+	float64			fLength;
+	size			ui;
+
+	for (fLength = -TRAIN_LENGTH_LONG; fLength <= TRAIN_LENGTH_LONG; fLength += TRAIN_LENGTH_LONG)
+	{
+		for (ui = 0; ui < NUM_ROWS(afPoles); ui++)
+		{
+			if ((fLength + afPoles[ui][0] > psShell->fBack - psShell->fOnBack) && (fLength + afPoles[ui][0] < ((psShell->uiKind == VK_TrainFront) ? 0 : psShell->fFront + psShell->fOnFront)))
+			{
+				pcInside->Cylinder(2, fLength + afPoles[ui][0], afPoles[ui][1], .13, psShell->fFloor, 11, gsPole)->Keep();
+			}
+		}
+	}
+	if (psShell->uiKind == VK_TrainFront)
+	{
+		pcInside->Box(6.2, -5.6, psShell->fFloor, 7.5, 5.6, 5.4, gsDash);
+		pcInside->Box(6.19, 1.4, 4.3, 6.22, 3.4, 4.9, gsLamp)->Keep();
+		pcInside->Box(.2, -5.7, psShell->fFloor, .5, 5.7, 11, gsPanel);
+	}
+}
+
+
 static const SCarrierShell	gasShells[] =
 {
-	{VK_Bus,	12,	4,	13,	gasBusGlass,	NUM_ROWS(gasBusGlass),	gasBusDoors,	NUM_ROWS(gasBusDoors),	FurnishBus},
+	//Kind.				Back.	Front.	Wide.	High.	Floor.			On.								Glass.												Doors.
+	{VK_Bus,			-12,	12,		4,		13,		FLOOR_HIGH,		0,					0,			gasBusGlass,		NUM_ROWS(gasBusGlass),			gasBusDoors,	NUM_ROWS(gasBusDoors),		FurnishBus},
+	{VK_TrainFront,		-8,		7.6,	6,		14.4,	TRAIN_FLOOR,	TRAIN_LENGTH_LONG,	0,			gasTrainFrontGlass,	NUM_ROWS(gasTrainFrontGlass),	gasTrainDoors,	NUM_ROWS(gasTrainDoors),	FurnishTrain},
+	{VK_TrainMiddle,	-8,		8,		6,		14.4,	TRAIN_FLOOR,	TRAIN_LENGTH_LONG,	TRAIN_LENGTH_LONG,	gasTrainGlass,	NUM_ROWS(gasTrainGlass),	gasTrainDoors,	NUM_ROWS(gasTrainDoors),	FurnishTrain},
+	{VK_TrainEnd,		-8,		8,		6,		14.4,	TRAIN_FLOOR,	0,					TRAIN_LENGTH_LONG,	gasTrainGlass,	NUM_ROWS(gasTrainGlass),	gasTrainDoors,	NUM_ROWS(gasTrainDoors),	FurnishTrain},
+	{VK_TrainStart,		-8,		8,		6,		14.4,	TRAIN_FLOOR,	TRAIN_LENGTH_LONG,	0,			gasTrainGlass,		NUM_ROWS(gasTrainGlass),		gasTrainDoors,	NUM_ROWS(gasTrainDoors),	FurnishTrain},
+	{VK_TrainBack,		-7.6,	8,		6,		14.4,	TRAIN_FLOOR,	0,					TRAIN_LENGTH_LONG,	gasTrainBackGlass,	NUM_ROWS(gasTrainBackGlass),	gasTrainDoors,	NUM_ROWS(gasTrainDoors),	FurnishTrain},
 };
 
 
@@ -246,14 +342,14 @@ static SShellPlace FindShellPlace(const SCarrierShell* psShell, const SCarrierLi
 	float64		x;
 	float64		y;
 
-	fAlongOut = (fabs(psLine->d.x) < .001) ? 1000 : (((psLine->d.x > 0) ? psShell->fHalfLong : -psShell->fHalfLong) - psLine->o.x) / psLine->d.x;
+	fAlongOut = (fabs(psLine->d.x) < .001) ? 1000 : (((psLine->d.x > 0) ? psShell->fFront : psShell->fBack) - psLine->o.x) / psLine->d.x;
 	fAcrossOut = (fabs(psLine->d.y) < .001) ? 1000 : (((psLine->d.y > 0) ? psShell->fHalfWide : -psShell->fHalfWide) - psLine->o.y) / psLine->d.y;
 	fOut = PyLesser(PyLesser(fAlongOut, fAcrossOut), psShell->fHigh);
 	x = psLine->o.x + psLine->d.x * fOut;
 	y = psLine->o.y + psLine->d.y * fOut;
 	sPlace.z = fOut;
 	sPlace.fAlong = (fOut == fAlongOut) ? y : x;
-	if ((fOut < 0) || (fabs(x) > psShell->fHalfLong + .01) || (fabs(y) > psShell->fHalfWide + .01))
+	if ((fOut < 0) || (x > psShell->fFront + .01) || (x < psShell->fBack - .01) || (fabs(y) > psShell->fHalfWide + .01))
 	{
 		sPlace.eFace = SF_None;
 	}
@@ -456,14 +552,19 @@ static void AddWall(CSolids* pcInside, const SCarrierShell* psShell, EShellFace 
 {
 	SFloat64Vec3	sLow;
 	SFloat64Vec3	sHigh;
-	float64			fOut;
 	bool			bEnd;
 
 	bEnd = (eFace == SF_Front) || (eFace == SF_Back);
-	fOut = bEnd ? psShell->fHalfLong : psShell->fHalfWide;
-	sLow.Init(-psShell->fHalfLong, -psShell->fHalfWide, 0);
-	sHigh.Init(psShell->fHalfLong, psShell->fHalfWide, psShell->fHigh);
-	SetAxis(((eFace == SF_Right) || (eFace == SF_Front)) ? &sLow : &sHigh, bEnd ? 0 : 1, ((eFace == SF_Right) || (eFace == SF_Front)) ? fOut - WALL_THICK : WALL_THICK - fOut);
+	sLow.Init(psShell->fBack - psShell->fOnBack, -psShell->fHalfWide, 0);
+	sHigh.Init(psShell->fFront + psShell->fOnFront, psShell->fHalfWide, psShell->fHigh);
+	if ((eFace == SF_Right) || (eFace == SF_Front))
+	{
+		SetAxis(&sLow, bEnd ? 0 : 1, (bEnd ? sHigh.x : sHigh.y) - WALL_THICK);
+	}
+	else
+	{
+		SetAxis(&sHigh, bEnd ? 0 : 1, (bEnd ? sLow.x : sLow.y) + WALL_THICK);
+	}
 	pcInside->Box(sLow.x, sLow.y, sLow.z, sHigh.x, sHigh.y, sHigh.z, [=](const SFloat64Vec3& p, const SFloat64Vec3& n)
 	{
 		SShellPlace	sPlace;
@@ -475,17 +576,17 @@ static void AddWall(CSolids* pcInside, const SCarrierShell* psShell, EShellFace 
 		{
 			return gsNight;
 		}
-		return (p.z > 8.8) ? gsLamp : ((PyMod(p.z, 1.6) < .25) ? gsFloorLine : gsPanel);
+		return (p.z > psShell->fFloor + 8.3) ? gsLamp : ((PyMod(p.z, 1.6) < .25) ? gsFloorLine : gsPanel);
 	});
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where each place has somebody sitting, with its back behind them.
+// Where each place has somebody sitting, with its back behind them.  fLength is how far along the shell its middle is.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddSeats(CSolids* pcInside, const SCarrier* psCarrier)
+static void AddSeats(CSolids* pcInside, const SCarrier* psCarrier, float64 fFloor, float64 fLength)
 {
 	const SCarrierPlace*	psPlace;
 	SInt32Vec2				sForward;		//The way they face.
@@ -501,12 +602,12 @@ static void AddSeats(CSolids* pcInside, const SCarrier* psCarrier)
 		{
 			continue;
 		}
-		x = (float64)psPlace->iAlong / WALK_UNITS;
+		x = (float64)psPlace->iAlong / WALK_UNITS + fLength;
 		y = (float64)psPlace->iAcross / WALK_UNITS;
 		fHigh = (float64)psPlace->iHigh / WALK_UNITS;
 		sForward = GetSideStep((ECitySide)((psPlace->uiTurn + CS_East) % CS_Max));	//Along the vehicle is east here.
 		pcInside->Box(x - SEAT_HALF, y - SEAT_HALF, fHigh - .6, x + SEAT_HALF, y + SEAT_HALF, fHigh - .1, gsSeat);
-		pcInside->Box(x - SEAT_HALF * .6, y - SEAT_HALF * .6, FLOOR_HIGH, x + SEAT_HALF * .6, y + SEAT_HALF * .6, fHigh - .6, gsDash);
+		pcInside->Box(x - SEAT_HALF * .6, y - SEAT_HALF * .6, fFloor, x + SEAT_HALF * .6, y + SEAT_HALF * .6, fHigh - .6, gsDash);
 		x -= sForward.x * SEAT_HALF;
 		y -= sForward.y * SEAT_HALF;
 		pcInside->Box(x - ((sForward.x != 0) ? .2 : SEAT_HALF), y - ((sForward.y != 0) ? .2 : SEAT_HALF), fHigh - .6, x + ((sForward.x != 0) ? .2 : SEAT_HALF), y + ((sForward.y != 0) ? .2 : SEAT_HALF), fHigh + SEAT_BACK,
@@ -522,11 +623,19 @@ static void AddSeats(CSolids* pcInside, const SCarrier* psCarrier)
 //////////////////////////////////////////////////////////////////////////
 static void AddInside(CSolids* pcInside, const SCarrierShell* psShell, const SCarrierLine* psLine)
 {
-	pcInside->Box(-psShell->fHalfLong, -psShell->fHalfWide, FLOOR_HIGH - .2, psShell->fHalfLong, psShell->fHalfWide, FLOOR_HIGH, [](const SFloat64Vec3& p, const SFloat64Vec3& n) { return ((fabs(p.y) < 1.1) && (PyMod(p.y, .55) < .2)) ? gsFloorLine : gsFloor; });
+	pcInside->Box(psShell->fBack - psShell->fOnBack, -psShell->fHalfWide, psShell->fFloor - .2, psShell->fFront + psShell->fOnFront, psShell->fHalfWide, psShell->fFloor, [](const SFloat64Vec3& p, const SFloat64Vec3& n) { return ((fabs(p.y) < 1.1) && (PyMod(p.y, .55) < .2)) ? gsFloorLine : gsFloor; });
 	AddWall(pcInside, psShell, (psLine->d.y > 0) ? SF_Left : SF_Right);
 	AddWall(pcInside, psShell, (psLine->d.x > 0) ? SF_Back : SF_Front);
-	AddSeats(pcInside, GetCarrier(psShell->uiKind));
-	psShell->Furnish(pcInside);
+	AddSeats(pcInside, GetCarrier(psShell->uiKind), psShell->fFloor, 0);
+	if (psShell->fOnBack > 0)
+	{
+		AddSeats(pcInside, GetCarrier(VK_TrainMiddle), psShell->fFloor, -TRAIN_LENGTH_LONG);
+	}
+	if (psShell->fOnFront > 0)
+	{
+		AddSeats(pcInside, GetCarrier(VK_TrainMiddle), psShell->fFloor, TRAIN_LENGTH_LONG);
+	}
+	psShell->Furnish(pcInside, psShell);
 }
 
 

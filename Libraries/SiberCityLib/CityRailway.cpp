@@ -172,6 +172,14 @@ bool CCityRailway::IsStopped(size uiTrain)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// For how many ticks it has.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityRailway::GetStood(size uiTrain) { return IsStopped(uiTrain) ? (TRAIN_WAITS - masTrains.Get(uiTrain)->iWait) : 0; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The train that's standing at the station that's so many along from where that way's trains come in: as many as there are if
 // none is.
 //
@@ -293,11 +301,10 @@ void CCityRailway::Tick(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where the middle of one of its TRAIN_PARTS is, on top of the rails, and
-// what's to be drawn there.  False if none of that part is in the city.
+// Where the middle of one of its TRAIN_PARTS is, on top of the rails, and which way it points.  False if none of that part is in the city.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityRailway::GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8* puiKind, uint8* puiHeading)
+bool CCityRailway::GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8* puiHeading)
 {
 	SCityTrain*	psTrain;
 	SInt32Vec2	sStep;
@@ -318,13 +325,23 @@ bool CCityRailway::GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8
 	psPlace->x = mpsLine->bAlongX ? iAlong : iMiddle + sStep.y * TRAFFIC_CELL;
 	psPlace->y = mpsLine->bAlongX ? iMiddle - sStep.x * TRAFFIC_CELL : iAlong;
 	psPlace->z = (GetLineHeight(LK_Railway) + TRAIN_RAIL_Z) * WALK_UNITS;
-	switch (iPart % TRAIN_CAR)
-	{
-	case 0:				*puiKind = (iPart == 0) ? VK_TrainFront : VK_TrainStart;				break;
-	case TRAIN_CAR - 1:	*puiKind = (iPart == TRAIN_PARTS - 1) ? VK_TrainBack : VK_TrainEnd;	break;
-	default:			*puiKind = VK_TrainMiddle;											break;
-	}
 	*puiHeading = (uint8)(psTrain->uiSide * VEHICLE_HEADINGS_A_SIDE);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's to be drawn of one of its TRAIN_PARTS: EVehicleKind.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetTrainKind(int32 iPart)
+{
+	switch (iPart % TRAIN_CAR)
+	{
+	case 0:				return (uint8)((iPart == 0) ? VK_TrainFront : VK_TrainStart);
+	case TRAIN_CAR - 1:	return (uint8)((iPart == TRAIN_PARTS - 1) ? VK_TrainBack : VK_TrainEnd);
+	default:			return VK_TrainMiddle;
+	}
 }
 

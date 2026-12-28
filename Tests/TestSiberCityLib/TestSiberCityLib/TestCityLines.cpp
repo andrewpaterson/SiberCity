@@ -327,7 +327,6 @@ void TestTrains(CCityMaker* pcMaker)
 	SLayoutStation*	psStation;
 	SInt32Vec3		sPlace;
 	SInt32Vec2		sStep;
-	uint8			uiKind;
 	uint8			uiHeading;
 	size			uiStation;
 	size			uiStations;
@@ -378,7 +377,7 @@ void TestTrains(CCityMaker* pcMaker)
 			sStep = GetSideStep((ECitySide)psTrain->uiSide);
 			for (iPart = 0; iPart < TRAIN_PARTS; iPart++)
 			{
-				if (pcRailway->GetPart(ui, iPart, &sPlace, &uiKind, &uiHeading) && (sPlace.x >= 0) && (sPlace.y >= 0) && (sPlace.x < CITY_CELLS_IN_KILOMETRE * TRAFFIC_CELL) && (sPlace.y < CITY_CELLS_IN_KILOMETRE * TRAFFIC_CELL))
+				if (pcRailway->GetPart(ui, iPart, &sPlace, &uiHeading) && (sPlace.x >= 0) && (sPlace.y >= 0) && (sPlace.x < CITY_CELLS_IN_KILOMETRE * TRAFFIC_CELL) && (sPlace.y < CITY_CELLS_IN_KILOMETRE * TRAFFIC_CELL))
 				{
 					iParts++;
 					iOffRails += (pcMaker->mcGrid.GetPatternKind(sPlace.x / WALK_UNITS - Absolute(sStep.y) * 4, sPlace.y / WALK_UNITS - Absolute(sStep.x) * 4, sPlace.z / WALK_UNITS - 1) == FK_TramRail) ? 0 : 1;
@@ -388,7 +387,7 @@ void TestTrains(CCityMaker* pcMaker)
 			if (pcRailway->IsStopped(ui) && !abStopped[ui])
 			{
 				aiStops[ui]++;
-				pcRailway->GetPart(ui, TRAIN_PARTS / 2, &sPlace, &uiKind, &uiHeading);
+				pcRailway->GetPart(ui, TRAIN_PARTS / 2, &sPlace, &uiHeading);
 				iAt = 0;
 				for (uiStation = 0; uiStation < uiStations; uiStation++)
 				{

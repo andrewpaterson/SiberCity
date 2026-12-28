@@ -501,12 +501,19 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::AddCarried(SAreaMover* psCarrier, SAreaMover* psCarried)
 {
-	size	uiPlace;
+	SAreaMover*	psInside;
+	size		uiPlace;
 
+	psInside = masParts.Get(psCarrier->uiFirst);
+	if ((psCarried->sCorner.x + psCarried->pcPicture->GetWidth() <= psInside->sCorner.x) || (psCarried->sCorner.x >= psInside->sCorner.x + psInside->pcPicture->GetWidth()) ||
+	    (psCarried->sCorner.y + psCarried->pcPicture->GetHeight() <= psInside->sCorner.y) || (psCarried->sCorner.y >= psInside->sCorner.y + psInside->pcPicture->GetHeight()))
+	{
+		return;		//In the next length, too far along to be seen through the windows of this one.
+	}
 	psCarried->sBox = psCarrier->sBox;	//What's in front of it or behind it is of them too.
 	psCarried->bLong = true;
-	psCarried->pcWithin = masParts.Get(psCarrier->uiFirst)->pcPicture;
-	psCarried->sWithin = masParts.Get(psCarrier->uiFirst)->sCorner;
+	psCarried->pcWithin = psInside->pcPicture;
+	psCarried->sWithin = psInside->sCorner;
 	for (uiPlace = masParts.NumElements(); (uiPlace > psCarrier->uiFirst + 1) && (masParts.Get(uiPlace - 1)->iDepth > psCarried->iDepth); uiPlace--)
 	{
 	}
@@ -516,56 +523,44 @@ void CAreaMovers::AddCarried(SAreaMover* psCarrier, SAreaMover* psCarried)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Something people ride in, with everyone who's in it.  It's found as one thing, its outside, and all of it's drawn when that's come to.
-// False if there's no picture of its inside, or nobody rides in that kind.
+// Something people ride in, or one length of it, with everyone who's in it.  It's found as one thing, its outside, and all of it's drawn when that's
+// come to.  False if there's no picture of its inside, or nobody rides in that kind.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iTick)
+bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, int32 iTick)
 {
-	const SCarrier*		psCarrier;
-	SCityVehicle*		psVehicle;
-	CCarried*			pcCarried;
-	SPersonShown		sPerson;
-	SPersonWear			sWear;
-	SAreaMover			sOutside;
-	SAreaMover			sPart;
-	uint8				uiDoors;
-	size				uiOutside;
-	size				ui;
+	const SCarrierPlace*	psPlace;
+	SCarrierPart			sCarrier;
+	SPersonWear				sWear;
+	SAreaMover				sOutside;
+	SAreaMover				sPart;
+	uint8					uiKind;
+	size					uiOutside;
+	size					ui;
 
-	psVehicle = pcPeople->GetParts()->pcTraffic->GetVehicle(uiVehicle);
-	psCarrier = GetCarrier(psVehicle->uiKind);
-	if ((psCarrier == NULL) || (mcVehicles.GetInside(psVehicle->uiKind, psVehicle->uiHeading) == NULL))
+	if (!GetCarrierPart(pcPeople, uiVehicle, iPart, &sCarrier) || (mcVehicles.GetInside(sCarrier.psCarrier->uiKind, sCarrier.uiHeading) == NULL))
 	{
 		return false;
 	}
-	uiDoors = GetCarrierDoors(psVehicle);
-	MakeVehicle(pArea, &sOutside, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading, uiDoors), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading);
-	pcCarried = pcPeople->GetPeopleShown()->GetCarried();
-	sOutside.uiAtWheel = pcCarried->FindDriver(psCarrier, uiVehicle);
+	uiKind = sCarrier.psCarrier->uiKind;
+	MakeVehicle(pArea, &sOutside, mcVehicles.Get(uiKind, sCarrier.uiColour, sCarrier.uiHeading, sCarrier.uiDoors), sCarrier.sPlace, uiKind, sCarrier.uiHeading);
+	sOutside.uiAtWheel = pcPeople->GetPeopleShown()->GetCarried()->FindDriver(sCarrier.psCarrier, uiVehicle, iPart);
 	sOutside.uiDriven = (sOutside.uiAtWheel == BEHAVIOUR_NONE) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 	sOutside.uiFirst = masParts.NumElements();
-	MakeVehicle(pArea, &sPart, mcVehicles.GetInside(psVehicle->uiKind, psVehicle->uiHeading, uiDoors), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading);
+	MakeVehicle(pArea, &sPart, mcVehicles.GetInside(uiKind, sCarrier.uiHeading, sCarrier.uiDoors), sCarrier.sPlace, uiKind, sCarrier.uiHeading);
 	masParts.Add(&sPart);
-	for (ui = 0; ui < psCarrier->uiPlaces; ui++)
+	for (ui = 0; ui < sCarrier.psCarrier->uiPlaces; ui++)
 	{
-		if (psCarrier->asPlaces[ui].bDriver && (sOutside.uiAtWheel == BEHAVIOUR_NONE))
+		psPlace = &sCarrier.psCarrier->asPlaces[ui];
+		if (psPlace->bDriver && (sOutside.uiAtWheel == BEHAVIOUR_NONE))
 		{
 			MakeOutsiderWear(&sWear, pcPeople->GetSeed(), uiVehicle);
-			MakePerson(pArea, &sPart, mcPeople.Draw(&sWear, (EPersonPose)psCarrier->asPlaces[ui].uiPose, GetCarrierFacing(&psCarrier->asPlaces[ui], psVehicle->uiHeading), 0), GetCarrierPlace(&psCarrier->asPlaces[ui], psVehicle->sPlace, psVehicle->uiHeading), 0);
+			MakePerson(pArea, &sPart, mcPeople.Draw(&sWear, (EPersonPose)psPlace->uiPose, GetCarrierFacing(psPlace, sCarrier.uiHeading), 0), GetCarrierPlace(psPlace, sCarrier.sPlace, sCarrier.uiHeading), 0);
 			sPart.uiDriver = uiVehicle;
 			AddCarried(&sOutside, &sPart);
 		}
 	}
-	for (ui = 0; ui < pcCarried->NumCarried(); ui++)
-	{
-		if ((pcCarried->Get(pcCarried->GetWho(ui))->uiVehicle == uiVehicle) && pcPeople->GetPeopleShown()->GetShown(pcCarried->GetWho(ui), &sPerson))
-		{
-			MakePerson(pArea, &sPart, DrawPerson(&sPerson, iTick), sPerson.sPlace, 0);
-			sPart.uiWho = pcCarried->GetWho(ui);
-			AddCarried(&sOutside, &sPart);
-		}
-	}
+	AddCarriedIn(pArea, pcPeople, uiVehicle, iPart, &sOutside, iTick);
 	masParts.Add(&sOutside);
 	uiOutside = masParts.NumElements() - 1;
 	for (ui = sOutside.uiFirst; ui < uiOutside; ui++)
@@ -586,6 +581,33 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's in that length, and in those next to it in the same car, as they may be seen through its windows from there.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddCarriedIn(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, SAreaMover* psOutside, int32 iTick)
+{
+	CCarried*		pcCarried;
+	SCarried*		psCarried;
+	SPersonShown	sPerson;
+	SAreaMover		sPart;
+	size			ui;
+
+	pcCarried = pcPeople->GetPeopleShown()->GetCarried();
+	for (ui = 0; ui < pcCarried->NumCarried(); ui++)
+	{
+		psCarried = pcCarried->Get(pcCarried->GetWho(ui));
+		if ((psCarried->uiVehicle == uiVehicle) && (abs(psCarried->uiPart - iPart) <= 1) && (psCarried->uiPart / TRAIN_CAR == iPart / TRAIN_CAR) && pcPeople->GetPeopleShown()->GetShown(pcCarried->GetWho(ui), &sPerson))
+		{
+			MakePerson(pArea, &sPart, DrawPerson(&sPerson, iTick), sPerson.sPlace, 0);
+			sPart.uiWho = pcCarried->GetWho(ui);
+			AddCarried(psOutside, &sPart);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every vehicle that's driving in the area, but not on a road that's above what's shown.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -600,7 +622,7 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulati
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		if (pcTraffic->IsAbout(psVehicle) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace) && !AddCarrier(pArea, pcSimulation->GetBehaviour(), (uint16)ui, pcSimulation->GetTicks()))
+		if (pcTraffic->IsAbout(psVehicle) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace) && !AddCarrier(pArea, pcSimulation->GetBehaviour(), (uint16)ui, 0, pcSimulation->GetTicks()))
 		{
 			uiColour = HasBeacons(psVehicle->uiKind) ? GetBeaconColour(psVehicle->uiColour, pcSimulation->GetTicks() + (int32)ui * 7) : psVehicle->uiColour;
 			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading, (psVehicle->uiTrip != CITY_NONE) ? pcSimulation->GetBehaviour()->GetDrives()->FindDriven((uint16)ui) : (uint16)BEHAVIOUR_NONE, (psVehicle->uiTrip != CITY_NONE) ? (uint16)BEHAVIOUR_NONE : (uint16)ui);
@@ -668,7 +690,7 @@ void CAreaMovers::FindTrains(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 {
 	CCityRailway*	pcRailway;
 	SInt32Vec3	sPlace;
-	uint8		uiKind;
+	uint16		uiVehicle;
 	uint8		uiHeading;
 	size		ui;
 	int32		iPart;
@@ -678,9 +700,10 @@ void CAreaMovers::FindTrains(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 	{
 		for (iPart = 0; iPart < TRAIN_PARTS; iPart++)
 		{
-			if (pcRailway->GetPart(ui, iPart, &sPlace, &uiKind, &uiHeading) && IsNear(pArea, sPlace) && IsBelowTop(pArea, sPlace))
+			uiVehicle = (uint16)(pcSimulation->GetTraffic()->NumVehicles() + ui);
+			if (pcRailway->GetPart(ui, iPart, &sPlace, &uiHeading) && IsNear(pArea, sPlace) && IsBelowTop(pArea, sPlace) && !AddCarrier(pArea, pcSimulation->GetBehaviour(), uiVehicle, iPart, pcSimulation->GetTicks()))
 			{
-				AddVehicle(pArea, mcVehicles.Get(uiKind, 0, uiHeading), sPlace, uiKind, uiHeading, BEHAVIOUR_NONE, (uint16)(pcSimulation->GetTraffic()->NumVehicles() + ui));
+				AddVehicle(pArea, mcVehicles.Get(GetTrainKind(iPart), 0, uiHeading), sPlace, GetTrainKind(iPart), uiHeading, BEHAVIOUR_NONE, uiVehicle);
 			}
 		}
 	}
@@ -1236,7 +1259,10 @@ ARGB32 CAreaMovers::GetMark(SAreaMover* psMover)
 //////////////////////////////////////////////////////////////////////////
 void CAreaMovers::DrawMover(CImageAccessor* pcColour, Ptr<CCityArea> pArea, SAreaMover* psMover)
 {
+	CAreaDepths*	pcDepths;
 	SCoveredPixel	sCovered;
+	SInt32Vec2		sFrom;
+	SInt32Vec2		sTo;
 	ARGB32			sPixel;
 	ARGB32			sMark;
 	bool			bMark;
@@ -1247,15 +1273,25 @@ void CAreaMovers::DrawMover(CImageAccessor* pcColour, Ptr<CCityArea> pArea, SAre
 
 	sCovered.sColour = COLOUR_BLACK;
 	sMark = GetMark(psMover);
-	for (y = Greater(0, -psMover->sCorner.y); y < Lesser(psMover->pcPicture->GetHeight(), pArea->GetHeight() - psMover->sCorner.y); y++)
+	pcDepths = pArea->GetDepths();
+	sFrom.Init(Greater(0, -psMover->sCorner.x), Greater(0, -psMover->sCorner.y));
+	sTo.Init(Lesser(psMover->pcPicture->GetWidth(), pArea->GetWidth() - psMover->sCorner.x), Lesser(psMover->pcPicture->GetHeight(), pArea->GetHeight() - psMover->sCorner.y));
+	if (psMover->pcWithin != NULL)
+	{
+		sFrom.x = Greater(sFrom.x, psMover->sWithin.x - psMover->sCorner.x);
+		sFrom.y = Greater(sFrom.y, psMover->sWithin.y - psMover->sCorner.y);
+		sTo.x = Lesser(sTo.x, psMover->sWithin.x + psMover->pcWithin->GetWidth() - psMover->sCorner.x);
+		sTo.y = Lesser(sTo.y, psMover->sWithin.y + psMover->pcWithin->GetHeight() - psMover->sCorner.y);
+	}
+	for (y = sFrom.y; y < sTo.y; y++)
 	{
 		iY = psMover->sCorner.y + y;
-		for (x = Greater(0, -psMover->sCorner.x); x < Lesser(psMover->pcPicture->GetWidth(), pArea->GetWidth() - psMover->sCorner.x); x++)
+		for (x = sFrom.x; x < sTo.x; x++)
 		{
 			iX = psMover->sCorner.x + x;
 			sPixel = psMover->pcPicture->Get(x, y);
 			bMark = (sMark != COLOUR_CLEAR) && (sPixel == PERSON_OUTLINE_COLOUR);
-			if ((sPixel == COLOUR_CLEAR) || !IsDrawnAt(psMover, x, y) || (!bMark && psMover->bMark) || (!bMark && (pArea->GetDepths()->Get(iX, iY) > GetDepthAt(psMover, x, y))))
+			if ((sPixel == COLOUR_CLEAR) || !IsDrawnAt(psMover, x, y) || (!bMark && psMover->bMark) || (!bMark && (pcDepths->Get(iX, iY) > GetDepthAt(psMover, x, y))))
 			{
 				continue;
 			}

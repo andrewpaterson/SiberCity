@@ -47,7 +47,7 @@ struct SPersonShown
 	bool			bInside;	//In a sleeping pod or a toilet in the street, where nobody outside it sees them.
 	bool			bOn;		//On a seat or a bed, or in what they use, and not on the floor,
 	uint16			uiOn;		//and then the prop that they sit or lie on.  PR_Max if they stand in it, or it's in a vehicle.
-	uint16			uiAboard;	//Which of the traffic's vehicles they're seen riding in, or CITY_NONE.
+	uint16			uiAboard;	//Which bus or train they're seen riding in, as the CCityRides number them, or CITY_NONE.
 	uint8			uiSmoke;	//EPersonSmoke.
 	bool			bHeld;		//A young child whose hand is held,
 	SInt32Vec3		sHeldFrom;	//and where whoever holds it is from them.

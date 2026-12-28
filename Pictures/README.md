@@ -67,7 +67,8 @@ It makes `bus doors.png` too: all of the outside with its doors half open, and u
 of 176 by 176 for north, east, south and west. The first two of each row are empty, as the doors aren't seen from there.
 
 A train is five more such sheets, each a length of a car: its front, its middle, a car's end and the next one's start,
-and its back. `PaintCity train` makes them from a model.
+and its back. `PaintCity train` makes them from a model, into `scripts/propmodels/painted`, and `vehicles carriers` then makes
+each one's inside, outside and doors as it does the bus's. Run both, in that order, after changing the model.
 
 `Turning` holds what turns on a roof, twelve ways round, 30 degrees apart: 384 by 288, 4 boxes by 3 of 96 by 96, with the
 middle of the game cell it stands on at (48, 88) of each. It's shown over the prop of that name, whose own picture has only

@@ -25,6 +25,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SupportLib/ImageChannel.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/Carriers.h"
+#include "SiberCityLib/CityView.h"
+#include "SiberCityLib/TableRows.h"
 #include "SiberCityLib/VehicleCard.h"
 #include "SiberCityLib/VehiclePictures.h"
 #include "TestLib/Assert.h"
@@ -35,15 +37,19 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CARRIER_TICKS		3000
 #define TEST_CARRIER_PEOPLE		4000
 #define TEST_CARRIER_IN			8			//In the bus that's looked at, at least.
+#define TEST_TRAIN_TICKS		(TICKS_IN_MINUTE * 60)	//Somebody gets on one long before.
 #define TEST_CARRIER_WIDTH		320
 #define TEST_CARRIER_HEIGHT		260
 #define TEST_CARRIER_HOLES		150		//Pixels: the least there is to be seen through from any side,
 #define TEST_CARRIER_OUT		20		//and the most of everyone in it that's past its edges.
 
 
+static const uint8	gauiCarrierKinds[] = {VK_Bus, VK_TrainFront, VK_TrainMiddle, VK_TrainEnd, VK_TrainStart, VK_TrainBack};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
-// One drives, everyone's in the vehicle whichever way it points, and they look the way that's nearest to its own.
+// One drives, but in the rest of a train, everyone's in the vehicle whichever way it points, and they look the way that's nearest to its own.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCarrierPlaces(void)
@@ -52,26 +58,32 @@ static void TestCarrierPlaces(void)
 	const SCarrierPlace*	psPlace;
 	SInt32Vec3				sPlace;
 	uint8					uiHeading;
+	size					uiKind;
 	int32					iDrivers;
 	int32					i;
 
 	AssertNull(GetCarrier(VK_Car));
-	psCarrier = GetCarrier(VK_Bus);
-	AssertNotNull(psCarrier);
-	iDrivers = 0;
-	for (i = 0; i < psCarrier->uiPlaces; i++)
+	for (uiKind = 0; uiKind < NUM_ROWS(gauiCarrierKinds); uiKind++)
 	{
-		psPlace = &psCarrier->asPlaces[i];
-		iDrivers += psPlace->bDriver ? 1 : 0;
-		AssertTrue(abs(psPlace->iAlong) < gasVehicleKinds[VK_Bus].iLong * WALK_UNITS / 2 - WALK_UNITS);
-		AssertTrue(abs(psPlace->iAcross) < gasVehicleKinds[VK_Bus].iWide * WALK_UNITS / 2 - WALK_UNITS);
-		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+		psCarrier = GetCarrier(gauiCarrierKinds[uiKind]);
+		AssertNotNull(psCarrier);
+		AssertTrue(psCarrier->uiPlaces <= 32);	//CCarried has a bit for each.
+		iDrivers = 0;
+		for (i = 0; i < psCarrier->uiPlaces; i++)
 		{
-			sPlace = GetCarrierPlace(psPlace, SInt32Vec3(0, 0, 0), uiHeading);
-			AssertTrue(abs(sPlace.x * sPlace.x + sPlace.y * sPlace.y - psPlace->iAlong * psPlace->iAlong - psPlace->iAcross * psPlace->iAcross) < 20 * WALK_UNITS);
+			psPlace = &psCarrier->asPlaces[i];
+			iDrivers += psPlace->bDriver ? 1 : 0;
+			AssertTrue(abs(psPlace->iAlong) < gasVehicleKinds[psCarrier->uiKind].iLong * WALK_UNITS / 2 - WALK_UNITS / 2);
+			AssertTrue(abs(psPlace->iAcross) < gasVehicleKinds[psCarrier->uiKind].iWide * WALK_UNITS / 2 - WALK_UNITS);
+			for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+			{
+				sPlace = GetCarrierPlace(psPlace, SInt32Vec3(0, 0, 0), uiHeading);
+				AssertTrue(abs(sPlace.x * sPlace.x + sPlace.y * sPlace.y - psPlace->iAlong * psPlace->iAlong - psPlace->iAcross * psPlace->iAcross) < 20 * WALK_UNITS);
+			}
 		}
+		AssertInt(((psCarrier->uiKind == VK_Bus) || (psCarrier->uiKind == VK_TrainFront)) ? 1 : 0, iDrivers);
 	}
-	AssertInt(1, iDrivers);
+	psCarrier = GetCarrier(VK_Bus);
 
 	//The driver of one that goes north is ahead of its middle and to the east of it, and of one that goes west to the north.
 	psPlace = &psCarrier->asPlaces[0];
@@ -97,10 +109,10 @@ static void TestCarrierPlaces(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As many ride in a bus as there are places.  Whoever gets in walks from the door to theirs, a little at a time, and never through its sides.
+// Whoever gets in walks from the door to theirs, a little at a time, and never through its sides.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCarrierWalks(void)
+static void TestCarrierWalks(uint8 uiKind)
 {
 	const SCarrier*	psCarrier;
 	SCarrierPlace	sPlace;
@@ -111,9 +123,7 @@ static void TestCarrierWalks(void)
 	int32			iLeaps;
 	int32			iOutside;
 
-	psCarrier = GetCarrier(VK_Bus);
-	AssertInt(psCarrier->uiPlaces - 1, GetCarrierHolds(VK_Bus));
-	AssertInt(0, GetCarrierHolds(VK_Car));
+	psCarrier = GetCarrier(uiKind);
 	iLeaps = 0;
 	iOutside = 0;
 	for (iPlace = 0; iPlace < psCarrier->uiPlaces; iPlace++)
@@ -143,26 +153,46 @@ static void TestCarrierWalks(void)
 //////////////////////////////////////////////////////////////////////////
 static void TestCarrierDoors(void)
 {
-	SCityVehicle	sBus;
-	uint8			uiMost;
+	uint8	uiDoors;
+	uint8	uiBefore;
+	int32	iStood;
 
-	memset(&sBus, 0, sizeof(SCityVehicle));
-	sBus.uiKind = VK_Bus;
-	sBus.iStood = 1000;		//It stood somewhere long ago.
-	AssertInt(0, GetCarrierDoors(&sBus));
-	uiMost = 0;
-	sBus.iStood = 0;
-	for (sBus.iStands = 50; sBus.iStands > 0; sBus.iStands--)
+	AssertInt(0, GetCarrierDoors(1000, 0));		//It stood somewhere long ago.
+	uiBefore = 0;
+	for (iStood = 0; iStood <= 50; iStood++)
 	{
-		AssertTrue(abs(GetCarrierDoors(&sBus) - uiMost) <= 1);
-		uiMost = GetCarrierDoors(&sBus);
-		AssertInt(((sBus.iStood > 6) && (sBus.iStands > 6)) ? CARRIER_DOOR_STAGES : uiMost, uiMost);
-		sBus.iStood++;
+		uiDoors = GetCarrierDoors(iStood, 50 - iStood);
+		AssertTrue(abs(uiDoors - uiBefore) <= 1);
+		AssertInt(((iStood > 6) && (50 - iStood > 6)) ? CARRIER_DOOR_STAGES : uiDoors, uiDoors);
+		uiBefore = uiDoors;
 	}
-	AssertInt(0, uiMost);
-	sBus.uiLane = CITY_NONE;	//It's out of the city, until it comes back.
-	sBus.iStands = 100;
-	AssertInt(0, GetCarrierDoors(&sBus));
+	AssertInt(0, uiBefore);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There are places for as many as may get on.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCarrierHolds(void)
+{
+	int32	iHolds;
+	int32	iPart;
+
+	AssertInt(GetCarrier(VK_Bus)->uiPlaces - 1, GetCarrierHolds(VK_Bus));
+	AssertInt(0, GetCarrierHolds(VK_Car));
+	iHolds = 0;
+	for (iPart = 0; iPart < TRAIN_PARTS; iPart++)
+	{
+		iHolds += GetCarrier(GetTrainKind(iPart))->uiPlaces;
+	}
+	AssertInt(iHolds - 1, GetTrainHolds());
+	AssertTrue(GetTrainHolds() <= 255);
+	AssertInt(VK_TrainFront, GetTrainKind(0));
+	AssertInt(VK_TrainEnd, GetTrainKind(TRAIN_CAR - 1));
+	AssertInt(VK_TrainStart, GetTrainKind(TRAIN_CAR));
+	AssertInt(VK_TrainBack, GetTrainKind(TRAIN_PARTS - 1));
 }
 
 
@@ -290,6 +320,38 @@ static void TestCarrierPictures(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every length of a train has its inside behind its windows, the four ways that a railway goes, and more of it is seen when its doors are open.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestTrainPictures(CCityMaker* pcMaker)
+{
+	CPictureStore		cStore;
+	CVehiclePictures	cPictures;
+	uint8				uiHeading;
+	int32				iShut;
+	int32				iOpen;
+	size				ui;
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cPictures.Init(pcMaker->mcGrid.GetPropTable(), cStore.GetPropPictures(), TEST_CARRIER_PICTURES);
+	for (ui = 1; ui < NUM_ROWS(gauiCarrierKinds); ui++)
+	{
+		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading += VEHICLE_HEADINGS_A_SIDE)
+		{
+			AssertNotNull(cPictures.GetInside(gauiCarrierKinds[ui], uiHeading));
+			iShut = cPictures.GetInside(gauiCarrierKinds[ui], uiHeading)->cColours.NumDrawn();
+			iOpen = cPictures.GetInside(gauiCarrierKinds[ui], uiHeading, CARRIER_DOOR_STAGES)->cColours.NumDrawn();
+			AssertTrue(iShut > TEST_CARRIER_HOLES);
+			AssertTrue((uiHeading >= CS_South * VEHICLE_HEADINGS_A_SIDE) ? (iOpen > iShut) : (iOpen == iShut));
+		}
+	}
+	cPictures.Kill();
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many have a place in one.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -330,18 +392,19 @@ static uint16 FindFullest(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's in a bus has a place of their own there from when they get in to when they get out, and nobody else has one.  The most in one of them.
+// Whoever's in a bus or a train has a place of their own there from when they get in to when they get out, and nobody else has one.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 {
 	CArrayTemplate<SCarried>	asWere;
-	CArrayTemplate<uint32>		auiTaken;
+	CArrayTemplate<uint32>		auiTaken;		//By length, of every vehicle or train.
 	CCityBehaviour*				pcPeople;
 	CPeopleShown*				pcShown;
 	SCarried*					psCarried;
 	SPersonShown				sShown;
-	SCityVehicle*				psVehicle;
+	SCarrierPart				sPart;
+	uint32*						puiTaken;
 	uint16						uiWho;
 	int32						iTick;
 	int32						iMoved;
@@ -351,6 +414,7 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 	int32						iStayed;
 	int32						iLeft;
 	int32						iNoPlace;
+	int32						iOnTrains;
 
 	pcPeople = pcSimulation->GetBehaviour();
 	pcShown = pcPeople->GetPeopleShown();
@@ -366,20 +430,21 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 	iStayed = 0;
 	iLeft = 0;
 	iNoPlace = 0;
+	iOnTrains = 0;
 	auiTaken.Init();
 	for (iTick = 0; iTick < TEST_CARRIER_TICKS; iTick++)
 	{
 		pcSimulation->Tick();
 		pcShown->FindCarried();
 		auiTaken.ReInit();
-		auiTaken.AddNum(pcSimulation->GetTraffic()->NumVehicles());
+		auiTaken.AddNum((pcSimulation->GetTraffic()->NumVehicles() + pcSimulation->GetRailway()->NumTrains()) * TRAIN_PARTS);
 		auiTaken.Zero();
 		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 		{
 			psCarried = pcShown->GetCarried()->Get(uiWho);
 			if ((asWere.Get(uiWho)->uiVehicle != CITY_NONE) && (asWere.Get(uiWho)->uiVehicle == GetVehicleOf(pcPeople, uiWho)))
 			{
-				iMoved += ((psCarried->uiVehicle == asWere.Get(uiWho)->uiVehicle) && (psCarried->uiPlace == asWere.Get(uiWho)->uiPlace)) ? 0 : 1;
+				iMoved += ((psCarried->uiVehicle == asWere.Get(uiWho)->uiVehicle) && (psCarried->uiPart == asWere.Get(uiWho)->uiPart) && (psCarried->uiPlace == asWere.Get(uiWho)->uiPlace)) ? 0 : 1;
 				iStayed++;
 			}
 			else if (asWere.Get(uiWho)->uiVehicle != CITY_NONE)
@@ -393,16 +458,20 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 				iWrong += (pcShown->GetShown(uiWho, &sShown) && (sShown.uiAboard != CITY_NONE)) ? 1 : 0;
 				continue;
 			}
-			psVehicle = pcSimulation->GetTraffic()->GetVehicle(psCarried->uiVehicle);
-			iWrong += ((psVehicle->uiKind == VK_Bus) && (GetVehicleOf(pcPeople, uiWho) == psCarried->uiVehicle) && (GetCarrier(VK_Bus)->asPlaces[psCarried->uiPlace].bDriver == (pcPeople->GetWalkers()->GetWheel(uiWho) == psCarried->uiVehicle))) ? 0 : 1;
-			iShared += ((*auiTaken.Get(psCarried->uiVehicle) & (1u << psCarried->uiPlace)) != 0) ? 1 : 0;
-			*auiTaken.Get(psCarried->uiVehicle) |= 1u << psCarried->uiPlace;
-			iUnseen += (pcShown->GetShown(uiWho, &sShown) && (sShown.uiAboard == psCarried->uiVehicle) && sShown.bOn && (GetPassFar(sShown.sPlace, psVehicle->sPlace) < gasVehicleKinds[VK_Bus].iLong * WALK_UNITS / 2)) ? 0 : 1;
+			iWrong += (GetCarrierPart(pcPeople, psCarried->uiVehicle, psCarried->uiPart, &sPart) && (psCarried->uiPart < NumCarrierParts(pcPeople, psCarried->uiVehicle))) ? 0 : 1;
+			iWrong += (GetVehicleOf(pcPeople, uiWho) == psCarried->uiVehicle) ? 0 : 1;
+			iWrong += (sPart.psCarrier->asPlaces[psCarried->uiPlace].bDriver == (pcPeople->GetWalkers()->GetWheel(uiWho) == psCarried->uiVehicle)) ? 0 : 1;
+			puiTaken = auiTaken.Get(psCarried->uiVehicle * TRAIN_PARTS + psCarried->uiPart);
+			iShared += ((*puiTaken & (1u << psCarried->uiPlace)) != 0) ? 1 : 0;
+			*puiTaken |= 1u << psCarried->uiPlace;
+			iUnseen += (pcShown->GetShown(uiWho, &sShown) && (sShown.uiAboard == psCarried->uiVehicle) && sShown.bOn && (GetPassFar(sShown.sPlace, sPart.sPlace) < gasVehicleKinds[sPart.psCarrier->uiKind].iLong * WALK_UNITS / 2)) ? 0 : 1;
+			iOnTrains += (psCarried->uiVehicle >= pcSimulation->GetTraffic()->NumVehicles()) ? 1 : 0;
 		}
 	}
-	gcLogger.Info2(IntToString(iStayed), " times somebody kept their place in a bus, and ", IntToString(iLeft), " got out", NULL);
+	gcLogger.Info2(IntToString(iStayed), " times somebody kept their place in a bus or a train, and ", IntToString(iLeft), " got out", NULL);
 	AssertTrue(iStayed > 1000);
 	AssertTrue(iLeft > 3);
+	AssertTrue(iOnTrains > 100);
 	AssertInt(0, iMoved);
 	AssertInt(0, iNoPlace);
 	AssertInt(0, iShared);
@@ -516,6 +585,66 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever's on a train is over whatever's under the railway, and with no more than a storey over them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestTrainViewed(CCityMaker* pcMaker, CCitySimulation* pcSimulation)
+{
+	CPictureStore			cStore;
+	Ptr<CCityArea>			pArea;
+	CCityBehaviour*			pcPeople;
+	CCityView				cView;
+	SPersonShown			sPerson;
+	uint16					uiWho;
+	uint16					uiTrain;
+	int32					iHigh;
+	int32					iAboard;
+	int32					iWrong;
+	int32					iPart;
+	int32					iTicks;
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT, BD_Max);
+	pcPeople = pcSimulation->GetBehaviour();
+	cView.Init(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), 1);
+	uiTrain = CITY_NONE;
+	iAboard = 0;
+	iWrong = 0;
+	for (iTicks = 0; (iAboard == 0) && (iTicks < TEST_TRAIN_TICKS); iTicks++)
+	{
+		pcSimulation->Tick();
+		pcPeople->GetPeopleShown()->FindCarried();
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			if ((GetVehicleOf(pcPeople, uiWho) == CITY_NONE) || (GetVehicleOf(pcPeople, uiWho) < pcSimulation->GetTraffic()->NumVehicles()) || !pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson))
+			{
+				continue;
+			}
+			iAboard++;
+			uiTrain = GetVehicleOf(pcPeople, uiWho);
+			cView.GoToPerson(pcSimulation, pArea, uiWho, false, false);
+			iHigh = sPerson.sPlace.z / WALK_UNITS - pcMaker->mcGrid.GetGroundHeight(sPerson.sPlace.x / (PATTERN_SIZE * WALK_UNITS), sPerson.sPlace.y / (PATTERN_SIZE * WALK_UNITS));
+			iWrong += (iHigh > PATTERN_SIZE) ? 0 : 1;
+			iWrong += ((iHigh < cView.GetLevels() * PATTERN_SIZE) && (iHigh >= (cView.GetLevels() - LEVELS_IN_STOREY - 1) * PATTERN_SIZE)) ? 0 : 1;
+		}
+	}
+	AssertTrue(iAboard > 0);
+	AssertInt(0, iWrong);
+
+	//Nobody who lives in the city drives one, whatever place those in it have.
+	for (iPart = 0; iPart < TRAIN_PARTS; iPart++)
+	{
+		AssertInt(BEHAVIOUR_NONE, pcPeople->GetPeopleShown()->GetCarried()->FindDriver(GetCarrier(GetTrainKind(iPart)), uiTrain, iPart));
+	}
+	gcObjects.EnableValidation();
+	pArea = NULL;
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A city with too few people for its buses has outsiders drive them, who are pressed at any of one.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -574,18 +703,24 @@ void TestCarriers(void)
 	CCityMaker				cMaker;
 	Ptr<CCitySimulation>	pSimulation;
 	uint16					uiBus;
+	size					ui;
 
 	BeginTests();
 	ObjectsInit();
 	ImageChannelDescriptorInit();
 
 	TestCarrierPlaces();
-	TestCarrierWalks();
+	for (ui = 0; ui < NUM_ROWS(gauiCarrierKinds); ui++)
+	{
+		TestCarrierWalks(gauiCarrierKinds[ui]);
+	}
+	TestCarrierHolds();
 	TestCarrierDoors();
 	TestOutsiders();
 	cMaker.Init();
 	cMaker.Make(4, 320, 320);
 	TestCarrierPictures(&cMaker);
+	TestTrainPictures(&cMaker);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 8 * 60, (size)TEST_CARRIER_PEOPLE);
 	pSimulation->Tick();
 	pSimulation->GetBehaviour()->GetPeopleShown()->FindCarried();
@@ -593,6 +728,7 @@ void TestCarriers(void)
 	AssertTrue(CountCarried(pSimulation->GetBehaviour()->GetPeopleShown()->GetCarried(), uiBus) >= TEST_CARRIER_IN);
 	TestCarrierDrawn(&cMaker, &pSimulation, uiBus);
 	TestCarriedKeepPlaces(&pSimulation);
+	TestTrainViewed(&cMaker, &pSimulation);
 	pSimulation = NULL;
 	TestOutsiderDrives(&cMaker);
 	cMaker.Kill();

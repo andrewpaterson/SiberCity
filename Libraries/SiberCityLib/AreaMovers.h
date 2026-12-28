@@ -120,7 +120,8 @@ protected:
 	void	AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer, uint16 uiWho);
 	void	MakeVehicle(Ptr<CCityArea> pArea, SAreaMover* psDest, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading);
 	void	AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint8 uiKind, uint8 uiHeading, uint16 uiVehicle, uint16 uiDriven = BEHAVIOUR_NONE, int32 iOver = 0);
-	bool	AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iTick);
+	bool	AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, int32 iTick);
+	void	AddCarriedIn(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, SAreaMover* psOutside, int32 iTick);
 	void	AddCarried(SAreaMover* psCarrier, SAreaMover* psCarried);
 	void	FindVehicles(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles);

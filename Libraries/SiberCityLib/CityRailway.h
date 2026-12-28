@@ -80,7 +80,8 @@ public:
 	size		NumStations(void) const;
 	uint16		GetStation(int32 iWay, size uiStation);
 	size		FindStopped(int32 iWay, uint16 uiStation);
-	bool		GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8* puiKind, uint8* puiHeading);
+	bool		GetPart(size uiTrain, int32 iPart, SInt32Vec3* psPlace, uint8* puiHeading);
+	int32		GetStood(size uiTrain);
 
 protected:
 	void		AddStops(void);
@@ -88,6 +89,9 @@ protected:
 	void		Run(size uiTrain);
 	bool		MayComeIn(size uiTrain);
 };
+
+
+uint8 GetTrainKind(int32 iPart);
 
 
 #endif // __CITY_RAILWAY_H__

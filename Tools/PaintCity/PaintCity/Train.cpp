@@ -50,7 +50,6 @@ static const SPaint	gsCarRoof = {76, 88, 90, false};
 static const SPaint	gsCarStripe = {196, 82, 56, false};
 static const SPaint	gsCarGlass = {18, 26, 32, false};
 static const SPaint	gsCarBlack = {14, 18, 22, false};
-static const float64	gafPeople[] = {9.4, 13.2, 25.8, 28.8, 30.6, 41.8, 44.8, 46.6, 57.4, 60.4, 62.4};
 
 
 //What's across an end of a car.
@@ -80,26 +79,6 @@ static const STrainSheet	gasTrainSheets[] =
 	{"train start",		"middle",	48},
 	{"train back",		"last",		0},
 };
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Whether a passenger is there, against the light behind.
-//
-//////////////////////////////////////////////////////////////////////////
-static bool IsSat(float64 x, float64 z)
-{
-	size	ui;
-
-	for (ui = 0; ui < sizeof(gafPeople) / sizeof(float64); ui++)
-	{
-		if ((PySquare(x - gafPeople[ui]) + PySquare(z - 8.3) < .62) || ((fabs(x - gafPeople[ui]) < 1.05) && (z < 7.5)))
-		{
-			return true;
-		}
-	}
-	return false;
-}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -171,7 +150,7 @@ static SPaint PaintCarSide(const SPoint& p, const SPoint& n, bool bCab)
 		}
 		else if (IsCarWindow(p.x))
 		{
-			return IsSat(p.x, p.z) ? gsCarBlack : Rgb(238, 158, 82);
+			return Rgb(238, 158, 82);
 		}
 	}
 	if ((4.6 < p.z) && (p.z < 5.5))
@@ -425,7 +404,7 @@ bool DrawTrain(int iArguments, char** aszArguments)
 	bResult = true;
 	for (ui = 0; ui < sizeof(gasTrainSheets) / sizeof(STrainSheet); ui++)
 	{
-		bResult = DrawTrainSheet(&gasTrainSheets[ui], cDrawn.Get(gasTrainSheets[ui].szCar), (iArguments > 0) ? aszArguments[0] : PICTURES_FOLDER "Vehicles") && bResult;
+		bResult = DrawTrainSheet(&gasTrainSheets[ui], cDrawn.Get(gasTrainSheets[ui].szCar), (iArguments > 0) ? aszArguments[0] : PAINTED_FOLDER) && bResult;
 	}
 	cDrawn.Kill();
 	cModels.Kill();

@@ -28,7 +28,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityBehaviour;
-struct SCityVehicle;
 
 
 #define CARRIER_PLACE_NONE	0xff
@@ -61,11 +60,23 @@ struct SCarrier
 };
 
 
+//One length of something that people are in now, a bus's only one or one of a train's TRAIN_PARTS, and where it is.
+struct SCarrierPart
+{
+	const SCarrier*	psCarrier;
+	SInt32Vec3		sPlace;
+	uint8			uiHeading;
+	uint8			uiColour;
+	uint8			uiDoors;	//How far they're open: 0 for shut, or up to CARRIER_DOOR_STAGES.
+};
+
+
 //Which place of what somebody's in.
 struct SCarried
 {
-	uint16	uiVehicle;	//The traffic's, or CITY_NONE,
-	uint8	uiPlace;	//and of its SCarrier's.
+	uint16	uiVehicle;	//As the CCityRides number them, or CITY_NONE,
+	uint8	uiPart;		//of its lengths,
+	uint8	uiPlace;	//and of that one's SCarrier's.
 	int32	iSince;		//The behaviour's tick that they got in on, and walk to it from.  Long ago for whoever was in it already.
 };
 
@@ -88,17 +99,21 @@ public:
 	size		NumCarried(void) const;
 	uint16		GetWho(size ui);
 	SCarried*	Get(uint16 uiWho);
-	uint16		FindDriver(const SCarrier* psCarrier, uint16 uiVehicle);
+	uint16		FindDriver(const SCarrier* psCarrier, uint16 uiVehicle, int32 iPart);
 
 protected:
-	uint8		FindFree(const SCarrier* psCarrier, uint16 uiVehicle, uint16 uiWho);
-	uint8		FindDrivers(const SCarrier* psCarrier);
+	void		GiveDrivers(const SCarrier* psCarrier, SCarried* psDest);
+	bool		FindFree(CCityBehaviour* pcPeople, uint16 uiVehicle, uint16 uiWho, bool bGettingOn, SCarried* psDest);
+	uint8		FindFreeIn(const SCarrier* psCarrier, uint16 uiVehicle, int32 iPart, uint16 uiWho);
 };
 
 
 const SCarrier*	GetCarrier(uint8 uiKind);
 int32			GetCarrierHolds(uint8 uiKind);
-uint8			GetCarrierDoors(const SCityVehicle* psVehicle);
+int32			GetTrainHolds(void);
+int32			NumCarrierParts(CCityBehaviour* pcPeople, uint16 uiVehicle);
+bool			GetCarrierPart(CCityBehaviour* pcPeople, uint16 uiVehicle, int32 iPart, SCarrierPart* psDest);
+uint8			GetCarrierDoors(int32 iStood, int32 iStands);
 bool			GetCarrierWalk(const SCarrier* psCarrier, uint8 uiPlace, int32 iTicks, SCarrierPlace* psDest, uint32* puiWalked);
 SInt32Vec3		GetCarrierPlace(const SCarrierPlace* psPlace, SInt32Vec3 sVehicle, uint8 uiHeading);
 uint8			GetCarrierFacing(const SCarrierPlace* psPlace, uint8 uiHeading);

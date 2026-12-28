@@ -19,8 +19,9 @@ Only if the user wants it
 -------------------------
 - The inside of the bus. It's drawn from a model (PaintCity's "vehicles carriers"), in flat colours, and looks right
   through the windows and the open doors. About 12 pictures.
+- The inside of the trains, for the same reason: five lengths, each from the four sides a railway goes. About 20 pictures.
 
 Looked at, and fine as it is
 ----------------------------
 - The outside of the bus. Its windows were cut out of the painted one, and only their frames were drawn in again.
-- Trains, inside and out: they're drawn from a model, so they can be cut without PixelLab (step 4).
+- The outside of the trains, with their doors shut and open: it's drawn from a model, and always was.

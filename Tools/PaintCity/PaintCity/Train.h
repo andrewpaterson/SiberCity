@@ -22,7 +22,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __TRAIN_H__
 
 
-bool	DrawTrain(int iArguments, char** aszArguments);		//The railway's train, as the sheets in Pictures/Vehicles or a folder that's named.
+bool	DrawTrain(int iArguments, char** aszArguments);		//The railway's train, as the sheets that DrawCarrierSheets cuts the windows of, or in a folder that's named.
 
 
 #endif // __TRAIN_H__
