@@ -238,20 +238,38 @@ bool CStagedTree::IsKept(int32 iFace, CArrayInt* paiBroken)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A flower's middle comes after its petals, and goes when they've all gone.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStagedTree::TakeAway(void)
 {
 	CArrayInt	aiBroken;
 	CArrayInt	aiGone;
+	bool		bKept;
+	bool		bPetals;
+	int32		iSheet;
+	int32		iLast;
 	int32		i;
 
 	aiBroken.Init();
 	aiGone.Init();
 	FindBroken(&aiBroken);
+	bPetals = false;
+	iLast = MGH_NumSheets;
 	for (i = 0; i < mpGrown->GetMesh()->NumFaces(); i++)
 	{
-		if (IsKept(i, &aiBroken))
+		iSheet = mpGrown->GetSheet(i);
+		bKept = IsKept(i, &aiBroken);
+		if (iSheet == MGH_Petals)
+		{
+			bPetals = bKept || (bPetals && (iLast == MGH_Petals));
+		}
+		else if (iSheet == MGH_Centres)
+		{
+			bKept = bPetals;
+		}
+		iLast = iSheet;
+		if (bKept)
 		{
 			maiFaces.Add(i);
 		}
