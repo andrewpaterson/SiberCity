@@ -1,0 +1,475 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "CityBehaviour.h"
+#include "CityDrives.h"
+#include "CityTraffic.h"
+#include "DriveWays.h"
+#include "OwnedVehicles.h"
+#include "ParkingPlaces.h"
+
+
+#define DRIVE_NEAR			40		//Game cells.  Nobody drives less far, but to take it home.
+#define DRIVE_JOIN_FAR		80		//From whoever would come along to where it stands.
+#define DRIVE_PARK_FAR		40		//From where they're going, that it's parked.
+#define DRIVE_WALKS			15		//How far that is, usually.
+#define DRIVE_TICKS_ANY		1300	//As a trip usually takes, however far it is,
+#define DRIVE_TICKS_CELL	6		//and for each game cell.
+#define DRIVE_HOME_SPARE	1500	//Ticks later that they'll be home, to have it by them there.
+#define DRIVE_HOME_NEARER	40		//Game cells, for that.
+#define DRIVE_WAIT_MOST		400		//Ticks for those who are coming along,
+#define DRIVE_GIVE_UP		1200	//and for there to be room on the roads.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::Init(void)
+{
+	mpcPeople = NULL;
+	mpcVehicles = NULL;
+	mpcTraffic = NULL;
+	mpcWays = NULL;
+	masDrives.Init();
+	mauiTaken.Init();
+	mbAllowed = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::Kill(void)
+{
+	mauiTaken.Kill();
+	masDrives.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody has taken anything yet.  All of them outlive it, and pcTraffic may be NULL.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::Make(CCityBehaviour* pcPeople, COwnedVehicles* pcVehicles, CCityTraffic* pcTraffic)
+{
+	Kill();
+	Init();
+	mpcPeople = pcPeople;
+	mpcVehicles = pcVehicles;
+	mpcTraffic = ((pcTraffic != NULL) && (pcTraffic->NumTrips() > 0)) ? pcTraffic : NULL;
+	mpcWays = (mpcTraffic != NULL) ? mpcTraffic->GetDriveWays() : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+CDriveWays* CCityDrives::GetWays(void) { return mpcWays; }
+void CCityDrives::SetAllowed(bool bAllowed) { mbAllowed = bAllowed; }		//Those that are taken already go on.
+size CCityDrives::NumTaken(void) const { return mauiTaken.NumElements(); }
+SCityDrive* CCityDrives::GetTaken(size ui) { return masDrives.Get(*mauiTaken.Get(ui)); }
+uint16 CCityDrives::GetTakenVehicle(size ui) { return *mauiTaken.Get(ui); }
+SCityDrive* CCityDrives::GetDrive(uint16 uiVehicle) { return masDrives.Get(uiVehicle); }
+uint8 CCityDrives::GetState(uint16 uiVehicle) { return (uiVehicle < masDrives.NumElements()) ? GetDrive(uiVehicle)->uiState : (uint8)DR_None; }
+bool CCityDrives::IsThere(uint16 uiVehicle) { return GetState(uiVehicle) == DR_There; }
+bool CCityDrives::IsUnderWay(uint16 uiVehicle) { return GetState(uiVehicle) >= DR_Driving; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// BEHAVIOUR_NONE if they've none.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityDrives::GetHouseholdsOwn(uint16 uiWho) { return mpcVehicles->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Grown-ups who are well, and aren't walking the beat or after somebody.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::MayDrive(uint16 uiWho)
+{
+	SCreature*	psCreature;
+
+	psCreature = mpcPeople->GetCreature(uiWho);
+	return mbAllowed && (psCreature->uiAge >= CAG_Grown) && (psCreature->uiUnwell == 0) && !mpcPeople->IsOnBeat(uiWho) && !IsArrestTask(mpcPeople->GetTaskOf(uiWho));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// About how many ticks it takes them from one game cell of the streets to another, that it takes iOtherwise of any other way: in their
+// household's car with the walks to it and from it, if they can have it and would sooner.  It only reads, and any of the city's threads
+// may ask.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityDrives::Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise)
+{
+	SDriveFoot*	psFoot;
+	uint16		uiVehicle;
+	uint16		uiPlace;
+	int32		iWalk;
+	int32		iSit;
+
+	uiVehicle = (mpcTraffic != NULL) ? GetHouseholdsOwn(uiWho) : (uint16)BEHAVIOUR_NONE;
+	if ((uiVehicle == BEHAVIOUR_NONE) || (GetState(uiVehicle) != DR_None))
+	{
+		return iOtherwise;
+	}
+	uiPlace = mpcVehicles->Get(uiVehicle)->uiPlace;
+	if (!mpcWays->IsReached(uiPlace) || !MayDrive(uiWho))
+	{
+		return iOtherwise;
+	}
+	psFoot = mpcWays->GetFoot(uiPlace);
+	iWalk = (GetCellsApart(sFrom, psFoot->sCell) + psFoot->iTurns + DRIVE_WALKS) * WALK_CELL_TICKS;
+	iSit = DRIVE_TICKS_ANY + GetCellsApart(psFoot->sCell, sTo) * DRIVE_TICKS_CELL;
+	return (iWalk + DRIVE_AS_WALKED(iSit) < iOtherwise) ? iWalk + iSit : iOtherwise;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many ticks longer than any other way they'd take for its sake: it isn't left standing far from home.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityDrives::GetSpare(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
+{
+	SParkingPlace*	psPlace;
+	SInt32Vec2		sHome;
+
+	sHome = mpcPeople->GetHomeCell(uiWho);
+	psPlace = mpcVehicles->GetPlace(mpcVehicles->Get(uiVehicle)->uiPlace);
+	return ((GetCellsApart(sHome, sTo) == 0) && (GetCellsApart(sHome, SInt32Vec2(psPlace->uiX, psPlace->uiY)) > DRIVE_PARK_FAR + DRIVE_HOME_NEARER)) ? DRIVE_HOME_SPARE : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One more who's going the same way as whoever has taken it already, if there's a seat and it hasn't gone.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom)
+{
+	SCityDrive*	psDrive;
+
+	psDrive = GetDrive(uiVehicle);
+	if ((psDrive->uiRiders == DRIVE_RIDERS) || !mpcPeople->IsSameWay(uiWho, psDrive->auiRiders[0]) || (GetCellsApart(sFrom, mpcWays->GetFoot(mpcVehicles->Get(uiVehicle)->uiPlace)->sCell) > DRIVE_JOIN_FAR))
+	{
+		return false;
+	}
+	psDrive->auiRiders[psDrive->uiRiders] = uiWho;
+	psDrive->abAboard[psDrive->uiRiders] = false;
+	psDrive->uiRiders++;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's theirs until they're there, and so is where it'll be parked.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::Take(uint16 uiWho, SDriveChosen* psChosen)
+{
+	SCityDrive	sDrive;
+
+	memset(&sDrive, 0, sizeof(SCityDrive));
+	while (masDrives.NumElements() <= psChosen->uiVehicle)
+	{
+		masDrives.Add(&sDrive);
+	}
+	sDrive.uiState = DR_Taken;
+	sDrive.uiRiders = 1;
+	sDrive.auiRiders[0] = uiWho;
+	sDrive.uiTo = psChosen->uiTo;
+	sDrive.uiTraffic = CITY_NONE;
+	*GetDrive(psChosen->uiVehicle) = sDrive;
+	mpcVehicles->Keep(psChosen->uiTo, psChosen->uiVehicle);
+	mauiTaken.Add(&psChosen->uiVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether they go from one game cell of the streets to another by car, and which.  It has to be less trouble than iOtherwise ticks on foot,
+// which it takes any other way.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iOtherwise, SDriveChosen* psDest)
+{
+	int32	iSpare;
+
+	psDest->uiVehicle = (mpcTraffic != NULL) ? GetHouseholdsOwn(uiWho) : (uint16)BEHAVIOUR_NONE;
+	if (psDest->uiVehicle == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	psDest->uiFrom = mpcVehicles->Get(psDest->uiVehicle)->uiPlace;
+	if (GetState(psDest->uiVehicle) == DR_Taken)
+	{
+		psDest->uiTo = GetDrive(psDest->uiVehicle)->uiTo;
+		return Join(psDest->uiVehicle, uiWho, sFrom);
+	}
+
+	iSpare = GetSpare(uiWho, psDest->uiVehicle, sTo);
+	iOtherwise += iSpare;
+	if (((iSpare == 0) && (GetCellsApart(sFrom, sTo) < DRIVE_NEAR)) || (Reckon(uiWho, sFrom, sTo, iOtherwise) == iOtherwise))
+	{
+		return false;
+	}
+	psDest->uiTo = mpcVehicles->FindPlace(sTo, DRIVE_PARK_FAR);
+	if ((psDest->uiTo == BEHAVIOUR_NONE) || (mpcWays->GetTrouble(psDest->uiFrom, psDest->uiTo, sFrom, sTo) >= iOtherwise))
+	{
+		return false;
+	}
+	Take(uiWho, psDest);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of its riders they are, or DRIVE_RIDERS.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityDrives::FindRider(SCityDrive* psDrive, uint16 uiWho)
+{
+	uint8	ui;
+
+	for (ui = 0; ui < psDrive->uiRiders; ui++)
+	{
+		if (psDrive->auiRiders[ui] == uiWho)
+		{
+			return ui;
+		}
+	}
+	return DRIVE_RIDERS;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::IsRider(uint16 uiVehicle, uint16 uiWho) { return (GetState(uiVehicle) != DR_None) && (FindRider(GetDrive(uiVehicle), uiWho) != DRIVE_RIDERS); }
+uint16 CCityDrives::GetDriver(uint16 uiVehicle) { return ((GetState(uiVehicle) != DR_None) && (GetDrive(uiVehicle)->uiRiders > 0)) ? GetDrive(uiVehicle)->auiRiders[0] : (uint16)BEHAVIOUR_NONE; }
+void CCityDrives::GetIn(uint16 uiVehicle, uint16 uiWho) { GetDrive(uiVehicle)->abAboard[FindRider(GetDrive(uiVehicle), uiWho)] = true; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::RemoveRider(SCityDrive* psDrive, uint8 uiRider)
+{
+	psDrive->uiRiders--;
+	for (; uiRider < psDrive->uiRiders; uiRider++)
+	{
+		psDrive->auiRiders[uiRider] = psDrive->auiRiders[uiRider + 1];
+		psDrive->abAboard[uiRider] = psDrive->abAboard[uiRider + 1];
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody who has got out, or isn't coming after all.  Without its driver nobody goes, but once it's on its way it goes on and is parked.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::Leave(uint16 uiVehicle, uint16 uiWho)
+{
+	SCityDrive*	psDrive;
+
+	if (!IsRider(uiVehicle, uiWho))
+	{
+		return;
+	}
+	psDrive = GetDrive(uiVehicle);
+	if ((psDrive->uiState == DR_Taken) && (psDrive->auiRiders[0] == uiWho))
+	{
+		mpcVehicles->Release(psDrive->uiTo);
+		End(uiVehicle);
+		return;
+	}
+	RemoveRider(psDrive, FindRider(psDrive, uiWho));
+	if ((psDrive->uiState == DR_There) && (psDrive->uiRiders == 0))
+	{
+		End(uiVehicle);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Anybody may take it again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::End(uint16 uiVehicle)
+{
+	size	ui;
+
+	GetDrive(uiVehicle)->uiState = DR_None;
+	GetDrive(uiVehicle)->uiRiders = 0;
+	for (ui = 0; ui < mauiTaken.NumElements(); ui++)
+	{
+		if (*mauiTaken.Get(ui) == uiVehicle)
+		{
+			mauiTaken.RemoveAt(ui);
+			return;
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// For whoever has been on their way for some time already: it's there.  Returns how long that takes.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityDrives::Skip(uint16 uiVehicle)
+{
+	int32	iTicks;
+
+	iTicks = mpcWays->GetTicks(mpcVehicles->Get(uiVehicle)->uiPlace, GetDrive(uiVehicle)->uiTo);
+	mpcVehicles->MoveTo(uiVehicle, GetDrive(uiVehicle)->uiTo);
+	End(uiVehicle);
+	return (iTicks != INT32_MAX) ? DRIVE_LONGER(iTicks) : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody who's coming along isn't in it yet.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::IsWaiting(SCityDrive* psDrive)
+{
+	uint8	ui;
+
+	for (ui = 0; (ui < psDrive->uiRiders) && psDrive->abAboard[ui]; ui++)
+	{
+	}
+	return ui < psDrive->uiRiders;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its driver's in it.  They wait for whoever's coming along, and go without those who are too slow.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::SetOff(uint16 uiVehicle)
+{
+	SCityDrive*		psDrive;
+	SOwnedVehicle*	psVehicle;
+	uint8			ui;
+
+	psDrive = GetDrive(uiVehicle);
+	psVehicle = mpcVehicles->Get(uiVehicle);
+	psDrive->uiWaited++;
+	if (IsWaiting(psDrive) && (psDrive->uiWaited < DRIVE_WAIT_MOST))
+	{
+		return;
+	}
+	psDrive->uiTraffic = mpcTraffic->SetOff(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiPlace, psDrive->uiTo);
+	if (psDrive->uiTraffic != CITY_NONE)
+	{
+		psDrive->uiState = DR_Driving;
+		for (ui = psDrive->uiRiders; ui > 0; ui--)
+		{
+			if (!psDrive->abAboard[ui - 1])
+			{
+				RemoveRider(psDrive, (uint8)(ui - 1));
+			}
+		}
+		mpcVehicles->MoveTo(uiVehicle, psDrive->uiTo);
+		mpcVehicles->SetDriven(uiVehicle, true);
+	}
+	else if (psDrive->uiWaited > DRIVE_GIVE_UP)
+	{
+		mpcVehicles->Release(psDrive->uiTo);
+		End(uiVehicle);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Before those who walk have theirs.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityDrives::Tick(void)
+{
+	SCityDrive*	psDrive;
+	uint16		uiVehicle;
+	size		ui;
+
+	for (ui = mauiTaken.NumElements(); ui > 0; ui--)
+	{
+		uiVehicle = *mauiTaken.Get(ui - 1);
+		psDrive = GetDrive(uiVehicle);
+		if ((psDrive->uiState == DR_Taken) && psDrive->abAboard[0])
+		{
+			SetOff(uiVehicle);
+		}
+		else if ((psDrive->uiState == DR_Driving) && mpcTraffic->IsThere(psDrive->uiTraffic))
+		{
+			mpcTraffic->EndTrip(psDrive->uiTraffic);
+			mpcVehicles->SetDriven(uiVehicle, false);
+			psDrive->uiState = DR_There;
+			if (psDrive->uiRiders == 0)
+			{
+				End(uiVehicle);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which one of the traffic's vehicles is, or BEHAVIOUR_NONE if it's nobody's.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityDrives::FindDriven(uint16 uiTraffic)
+{
+	size	ui;
+
+	for (ui = 0; ui < mauiTaken.NumElements(); ui++)
+	{
+		if ((GetTaken(ui)->uiState == DR_Driving) && (GetTaken(ui)->uiTraffic == uiTraffic))
+		{
+			return GetTakenVehicle(ui);
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+

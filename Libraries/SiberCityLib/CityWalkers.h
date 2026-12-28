@@ -35,6 +35,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BESIDE_CATCH	(3 * WALK_UNITS)	//As far as this from whoever they walk beside, and that one goes at half their pace.
 
 
+class CCityDrives;
+
+
 //Somewhere that someone can let another by.
 struct SRefuge
 {
@@ -66,8 +69,8 @@ struct SWalkerTold
 {
 	SInt32Vec2	sCell;		//Where they are,
 	SInt32Vec2	sGoing;		//and the next that they're in.
-	bool		bStreet;	//Or there's nothing to tell.
-	bool		bInRoad;
+	bool		bStreet;	//They're on foot along one, or there's nothing to tell but
+	bool		bInRoad;	//this.
 };
 
 
@@ -91,6 +94,7 @@ protected:
 	CIndoorWays*				mpcWays;
 	CCityRoutes*				mpcRoutes;
 	CCityTraffic*				mpcTraffic;		//May be NULL.
+	CCityDrives*				mpcDrives;		//The same, if nobody has a car.
 	CArrayTemplate<SCityWalker>	masWalkers;		//By who they are.
 	CArrayTemplate<uint16>		mauiWalking;	//Those who are.
 	CArrayTemplate<uint16>		mauiAtSides;	//Those of them who are beside somebody, and maybe some who were until this tick.
@@ -115,6 +119,7 @@ public:
 	void			Kill(void);
 
 	void			Make(CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRoutes* pcRoutes, CCityTraffic* pcTraffic, size uiPeople, uint32 uiSeed, CCityThreads* pcThreads = NULL);
+	void			SetDrives(CCityDrives* pcDrives);
 	bool			SetShown(SInt32Vec2 sMiddle, int32 iFar);
 	bool			IsShown(SPlace sPlace);
 
@@ -131,6 +136,7 @@ public:
 	bool			IsCrossing(uint16 uiWho);
 	bool			IsOnFoot(SCityWalker* psWalker);
 	bool			IsOnRide(SCityWalker* psWalker);
+	bool			IsAtVehicle(SCityWalker* psWalker);
 	bool			IsAboard(uint16 uiWho);
 	SPlace			GetPlace(uint16 uiWho);
 	size			NumWalking(void) const;
@@ -156,6 +162,8 @@ public:
 	int32			GetFarBack(uint16 uiWho, uint16 uiTo);
 	bool			IsHeldUp(uint16 uiWho);
 	bool			IsAtStop(uint16 uiWho);
+	bool			IsGettingIn(uint16 uiWho);
+	bool			IsInVehicle(uint16 uiWho);
 	bool			IsAtPlatform(uint16 uiWho);
 	bool			IsByLift(uint16 uiWho);
 	bool			FindInLift(uint16 uiWho, int32 iEarly, SLiftWalk* psDest);
@@ -211,6 +219,13 @@ protected:
 	void			LeaveRide(SCityWalker* psWalker);
 	void			GoDown(SCityWalker* psWalker);
 	int32			SkipRide(SCityWalker* psWalker, int32 iTicks);
+	void			DriveInstead(SCityWalker* psWalker);
+	void			StartDrive(SCityWalker* psWalker);
+	void			TurnToVehicle(SCityWalker* psWalker, uint16 uiPlace);
+	void			GoWithoutIt(SCityWalker* psWalker);
+	void			Drive(SCityWalker* psWalker);
+	int32			SkipDrive(SCityWalker* psWalker, int32 iTicks);
+	void			LeaveDrive(SCityWalker* psWalker);
 	int32			Step(SCityWalker* psWalker, int32 iPace);
 	bool			IsOnLine(SCityWalker* psWalker, SInt32Vec3 sLine);
 	uint16			GetWho(SCityWalker* psWalker);

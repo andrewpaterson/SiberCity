@@ -37,6 +37,10 @@ enum EWalkLeg
 	WK_GettingOn,
 	WK_Riding,		//on it, out of sight,
 	WK_GettingOff,	//and on their way down from the platform.
+	WK_ToVehicle,	//Off the pavement to what they're going to drive or ride along in,
+	WK_GettingIn,	//at its door,
+	WK_Driving,		//in it, out of sight,
+	WK_FromVehicle,	//and back to the pavement.
 	WK_Hidden,		//Indoors where nobody's looking, or in a closed bridge: they take the time it would.
 	WK_Beside,		//At somebody's side, wherever they go.
 };

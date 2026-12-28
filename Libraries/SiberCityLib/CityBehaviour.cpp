@@ -134,6 +134,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiShelves.Init();
 	mcThings.Init();
 	mcVehicles.Init();
+	mcDrives.Init();
 	mcCodes.Init();
 }
 
@@ -203,6 +204,7 @@ void CCityBehaviour::Class(void)
 void CCityBehaviour::Free(void)
 {
 	mcCodes.Kill();
+	mcDrives.Kill();
 	mcVehicles.Kill();
 	mcThings.Kill();
 	mauiShelves.Kill();
@@ -233,7 +235,7 @@ void CCityBehaviour::Free(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Not whoever's on their way: they set off again from where they were a moment before.
+// Not whoever's on their way: they set off again from where they were a moment before.  What they were driving is parked where it was going.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::Save(CObjectWriter* pcFile)
@@ -323,7 +325,9 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcShown.Make(this);
 	mcThings.Make(msParts.pcCity, msParts.pcHomes);
 	mcCodes.FindOuter(&msParts.pcCity->mcRooms, msParts.pcWays);
-	mcVehicles.SetGrid(&msParts.pcCity->mcGrid);
+	mcVehicles.SetGrid(&msParts.pcCity->mcGrid, ((msParts.pcTraffic != NULL) && (msParts.pcTraffic->NumTrips() > 0)) ? msParts.pcTraffic->GetDriveWays() : NULL);
+	mcDrives.Make(this, &mcVehicles, msParts.pcTraffic);
+	mcWalkers.SetDrives(&mcDrives);
 	masNow.ReInit();
 	masNow.AddNum(NumWhos());
 	mauiMay.ReInit();
@@ -707,6 +711,7 @@ void CCityBehaviour::Tick(void)
 	muiTicks++;
 	mcStanding.SetTick(muiTicks);
 	PassFightsSeen();
+	mcDrives.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
@@ -1177,6 +1182,24 @@ int32 CCityBehaviour::GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same, or by their own car if they can have that and would sooner.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetFarForThem(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk)
+{
+	int32	iFar;
+	int32	iTicks;
+	int32	iByCar;
+
+	iFar = GetFarByAny(uiWho, sFrom, sTo, iWalk);
+	iTicks = iFar * WALK_UNITS / mcWalkers.Get(uiWho)->uiPace;
+	iByCar = mcDrives.Reckon(uiWho, sFrom, sTo, iTicks);
+	return (iByCar != iTicks) ? iByCar * mcWalkers.Get(uiWho)->uiPace / WALK_UNITS : iFar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Until mbFromHome is cleared every way that's asked for is taken to begin there.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1194,7 +1217,7 @@ void CCityBehaviour::SetFromHome(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 int32 CCityBehaviour::GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo)
 {
-	return GetFarByAny(uiWho, GetHomeCell(uiWho), sTo, (int32)msParts.pcPaths->GetMeasured(sTo) * PATTERN_SIZE) / PATTERN_SIZE;
+	return GetFarForThem(uiWho, GetHomeCell(uiWho), sTo, (int32)msParts.pcPaths->GetMeasured(sTo) * PATTERN_SIZE) / PATTERN_SIZE;
 }
 
 
@@ -1255,12 +1278,12 @@ uint16 CCityBehaviour::GetDistance(uint16 uiWho, SPlace sFrom, SPlace sTo)
 		iFar = WAY_ROUND_INDOORS(iFar);
 		if (mbFromHome)
 		{
-			iFar += GetFarByAny(uiWho, sOne, sOther, WAY_WAITING(msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE));
+			iFar += GetFarForThem(uiWho, sOne, sOther, WAY_WAITING(msParts.pcPaths->GetMeasured(sOther) * PATTERN_SIZE));
 		}
 		else
 		{
 			uiPost = GetPerson(uiWho)->uiPost;
-			iFar += GetFarByAny(uiWho, sOne, sOther, WAY_ROUND(GetCellsApart(sOne, sOther) * PATTERN_SIZE));
+			iFar += GetFarForThem(uiWho, sOne, sOther, WAY_ROUND(GetCellsApart(sOne, sOther) * PATTERN_SIZE));
 			if ((uiPost != BEHAVIOUR_NONE) && GetPost(uiPost)->sPlace.Is(sTo))
 			{
 				iFar = iFar * *mauiLonger.Get(uiWho) / WAY_AS_RECKONED;

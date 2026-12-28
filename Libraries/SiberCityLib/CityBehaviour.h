@@ -31,6 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityWalkers.h"
 #include "DoorCodes.h"
 #include "HomeThings.h"
+#include "CityDrives.h"
 #include "OwnedVehicles.h"
 #include "StandingPlaces.h"
 #include "PeoplePlan.h"
@@ -224,6 +225,7 @@ struct SCityQuarrel
 class CCityBehaviour : public CPersonWorld
 {
 friend class CCityFounding;
+friend class CCityDrives;
 CONSTRUCTABLE(CCityBehaviour);
 DESTRUCTABLE(CCityBehaviour);
 protected:
@@ -235,6 +237,7 @@ protected:
 	CPeopleShown					mcShown;
 	CHomeThings						mcThings;
 	COwnedVehicles					mcVehicles;
+	CCityDrives						mcDrives;
 	CDoorCodes						mcCodes;
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
@@ -343,6 +346,7 @@ public:
 	void				ThingsChanged(uint16 uiHousehold) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	COwnedVehicles*		GetVehicles(void);
+	CCityDrives*		GetDrives(void);
 	CDoorCodes*			GetCodes(void);
 	uint16				GetUnitAt(SPlace sPlace);
 	bool				KnowsCode(uint16 uiWho, uint16 uiUnit);
@@ -422,6 +426,7 @@ protected:
 	void				SetFromHome(uint16 uiWho);
 	int32				GetFarFromHome(uint16 uiWho, SInt32Vec2 sTo);
 	int32				GetFarByAny(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
+	int32				GetFarForThem(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iWalk);
 	bool				IsDueAbout(uint16 uiWho);
 	bool				IsDueSoon(uint16 uiWho);
 	uint16				GetWorkArea(uint16 uiWho);

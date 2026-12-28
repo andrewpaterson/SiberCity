@@ -389,7 +389,25 @@ void AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void AppendVehicleReport(CChars* pszDest, CCityBehaviour* pcPeople, const SOwnedVehicle* psVehicle, CArrayTemplate<SReportLink>* pasLinks)
 {
-	pszDest->Append("parked; belongs to ");
+	uint16	uiVehicle;
+	uint16	uiDriver;
+
+	uiVehicle = (uint16)(psVehicle - pcPeople->GetVehicles()->Get(0));
+	uiDriver = pcPeople->GetDrives()->GetDriver(uiVehicle);
+	if (!pcPeople->GetVehicles()->IsDriven(uiVehicle))
+	{
+		pszDest->Append("parked");
+	}
+	else if (uiDriver != BEHAVIOUR_NONE)
+	{
+		pszDest->Append("driven by ");
+		AppendPersonName(pszDest, pcPeople, uiDriver, pasLinks);
+	}
+	else
+	{
+		pszDest->Append("on its way to be parked");
+	}
+	pszDest->Append("; belongs to ");
 	switch (psVehicle->uiOwnerKind)
 	{
 	case VO_Household:

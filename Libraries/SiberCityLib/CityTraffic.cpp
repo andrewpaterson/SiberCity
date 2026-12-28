@@ -61,9 +61,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIGHTS_AMBER			30		//The first of the clear.
 #define LIGHTS_WALK				60		//Then all vehicles stop: how long people may start to cross, and how long they have to finish.
 #define LIGHTS_WALK_CLEAR		180
-#define LIGHTS_BUS_NEAR			(25 * TRAFFIC_CELL)	//How far off a bus is when its lights know of it.
-#define LIGHTS_BUS_HURRY		3		//How much faster the other road's green goes by for it.
-#define LIGHTS_BUS_HELD			160		//How much longer its own can last.
+#define LIGHTS_NEAR				(25 * TRAFFIC_CELL)	//How far off a vehicle is when its lights know of it.
+#define LIGHTS_HURRY		3		//How much faster the other road's green goes by for it.
+#define LIGHTS_BUS_HELD			160		//How much longer a bus's own can last.
 #define LIGHTS_ROUND			(LIGHTS_BOTH + 2 * LIGHTS_CLEAR + LIGHTS_WALK + LIGHTS_WALK_CLEAR)
 
 #define PEOPLE_FORGET			5		//Ticks for each one of a wait that's lost again.
@@ -2243,7 +2243,7 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 	}
 	iRoom = Greater(GetRoom(psVehicle), 0);
 	iRoom = (psCall != NULL) ? Lesser(iRoom, Greater(psCall->iAlong - psVehicle->iAlong, 0)) : iRoom;
-	iRoom = IsOnLastLane(psVehicle) ? Lesser(iRoom, Greater(GetTripEnd(masTrips.Get(psVehicle->uiTrip)) - psVehicle->iAlong, 0)) : iRoom;
+	iRoom = IsOnLastLane(psVehicle) ? Lesser(iRoom, Greater(GetTripStop(psVehicle, masTrips.Get(psVehicle->uiTrip)) - psVehicle->iAlong, 0)) : iRoom;
 	iRoom = masInRoad.IsEmpty() ? iRoom : Lesser(iRoom, GetRoomToPeople(psVehicle));
 	iMost = Lesser(iMost, GetSpeedFor(0, iRoom));
 	iSpeed = Lesser(psVehicle->iSpeed + TRAFFIC_QUICKEN, iMost);
@@ -2360,36 +2360,41 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The lights are quicker to change for a bus and slower to change against it.  Only what's green is longer or shorter for
-// it, and never the time that people have to cross.
+// The lights are quicker to change for a bus and slower to change against it, and quicker for anything that comes when nothing does by the
+// road that's green.  Only what's green is longer or shorter for them, and never the time that people have to cross.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityTraffic::LetBusesBy(void)
+void CCityTraffic::NoticeWhoComes(void)
 {
 	STrafficJunction*	psJunction;
 	STrafficLane*		psLane;
-	SCityVehicle*		psBus;
+	SCityVehicle*		psVehicle;
 	size				ui;
 	ELightPhase			ePhase;
 	int32				iLeft;
 	uint8				uiGreen;
+	uint8				uiRoad;
+	bool				bHurry;
 
 	for (ui = 0; ui < masJunctions.NumElements(); ui++)
 	{
 		masJunctions.Get(ui)->uiBuses = 0;
+		masJunctions.Get(ui)->uiComing = 0;
 	}
 	for (ui = 0; ui < masVehicles.NumElements(); ui++)
 	{
-		psBus = masVehicles.Get(ui);
-		if (!IsBus(psBus) || (psBus->uiLane == CITY_NONE) || psBus->bCrossing)
+		psVehicle = masVehicles.Get(ui);
+		if ((psVehicle->uiLane == CITY_NONE) || psVehicle->bCrossing)
 		{
 			continue;
 		}
-		psLane = masLanes.Get(psBus->uiLane);
-		if ((psLane->uiTo != CITY_NONE) && (psLane->iLength - psBus->iAlong < LIGHTS_BUS_NEAR) && (GetNextCall(psBus) == NULL))
+		psLane = masLanes.Get(psVehicle->uiLane);
+		if ((psLane->uiTo != CITY_NONE) && (psLane->iLength - psVehicle->iAlong < LIGHTS_NEAR) && (GetNextCall(psVehicle) == NULL))
 		{
 			psJunction = masJunctions.Get(psLane->uiTo);
-			psJunction->uiBuses |= (IsAlongX(psLane->uiSide) == psJunction->bMainAlongX) ? 1 : 2;
+			uiRoad = (IsAlongX(psLane->uiSide) == psJunction->bMainAlongX) ? 1 : 2;
+			psJunction->uiComing |= uiRoad;
+			psJunction->uiBuses |= IsBus(psVehicle) ? uiRoad : (uint8)0;
 		}
 	}
 	for (ui = 0; ui < masJunctions.NumElements(); ui++)
@@ -2406,9 +2411,10 @@ void CCityTraffic::LetBusesBy(void)
 			psJunction->iHeld = 0;
 			continue;
 		}
-		if ((psJunction->uiBuses != 0) && ((psJunction->uiBuses & uiGreen) == 0))
+		bHurry = (psJunction->uiBuses != 0) ? ((psJunction->uiBuses & uiGreen) == 0) : ((psJunction->uiComing != 0) && ((psJunction->uiComing & uiGreen) == 0));
+		if (bHurry)
 		{
-			psJunction->iLightsAt = (psJunction->iLightsAt + Lesser(iLeft, LIGHTS_BUS_HURRY) - 1) % LIGHTS_ROUND;
+			psJunction->iLightsAt = (psJunction->iLightsAt + Lesser(iLeft, LIGHTS_HURRY) - 1) % LIGHTS_ROUND;
 		}
 		else if ((psJunction->uiBuses == uiGreen) && (iLeft == 1) && (psJunction->iHeld < LIGHTS_BUS_HELD))
 		{
@@ -2444,7 +2450,7 @@ void CCityTraffic::Tick(void)
 		}
 	}
 
-	LetBusesBy();
+	NoticeWhoComes();
 	iCameIn = 0;
 	for (ui = 0; ui < masVehicles.NumElements(); ui++)
 	{

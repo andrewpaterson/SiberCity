@@ -91,7 +91,7 @@ protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer, uint16 uiWho);
 	void	AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint16 uiVehicle = BEHAVIOUR_NONE);
-	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, int32 iTick);
+	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, CCityDrives* pcDrives, int32 iTick);
 	void	FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles);
 	void	FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);

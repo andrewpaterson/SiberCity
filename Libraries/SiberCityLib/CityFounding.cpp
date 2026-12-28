@@ -371,7 +371,47 @@ void CCityFounding::AddBelongings(void)
 	mpcPeople->ShowThings();
 	mpcPeople->mcCodes.Make(&msParts.pcCity->mcRooms, mpcPeople->muiSeed);
 	mpcPeople->TellFriends();
-	mpcPeople->mcVehicles.Make(msParts.pcHomes, mpcPeople->GetHouseholds(), ((msParts.pcTraffic != NULL) && (msParts.pcTraffic->NumLanes() > 0)) ? msParts.pcTraffic->GetDriveWays() : NULL, mpcPeople->muiSeed);
+	AddVehicles();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who has any depends on how the grown-ups of each household get to work.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddVehicles(void)
+{
+	CArrayTemplate<SCommute>	asCommutes;		//By household.
+	SPerson*					psPerson;
+	SCommute*					psCommute;
+	SInt32Vec2					sWork;
+	uint16						uiWho;
+	int32						iFar;
+
+	asCommutes.Init();
+	asCommutes.AddNum(mpcPeople->GetHouseholds()->NumHouseholds());
+	asCommutes.Zero();
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		psPerson = mpcPeople->GetPerson(uiWho);
+		if ((psPerson->uiPost == BEHAVIOUR_NONE) || (psPerson->uiHousehold == BEHAVIOUR_NONE) || (mpcPeople->GetCreature(uiWho)->uiAge < CAG_Grown))
+		{
+			continue;
+		}
+		psCommute = asCommutes.Get(psPerson->uiHousehold);
+		sWork = GetPlaceCell(mpcPeople->GetPost(psPerson->uiPost)->sPlace);
+		iFar = GetCellsApart(mpcPeople->GetHomeCell(uiWho), sWork);
+		if (iFar > psCommute->iFar)
+		{
+			psCommute->sHome = mpcPeople->GetHomeCell(uiWho);
+			psCommute->sWork = sWork;
+			psCommute->iFar = iFar;
+			psCommute->iTicks = mpcPeople->GetFarByAny(uiWho, psCommute->sHome, sWork, iFar * PATTERN_SIZE) * WALK_CELL_TICKS / PATTERN_SIZE;
+		}
+	}
+	mpcPeople->mcVehicles.Make(msParts.pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->muiSeed);
+	asCommutes.Kill();
 }
 
 

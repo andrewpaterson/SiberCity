@@ -460,7 +460,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	AssertTrue(aiOwners[VO_City] > 0);
 	AssertTrue(iWithHomeAndCar * 3 > iWithHome);
 	AssertTrue(aiOwners[VO_Household] * 6 > iHomes);
-	AssertTrue(aiOwners[VO_Household] * 2 < iHomes);
+	AssertTrue(aiOwners[VO_Household] * 4 <= iHomes);
 	AssertTrue(pcVehicles->NumVehicles() * 6 < auiParked.NumElements() * 5);
 	AssertTrue(pcVehicles->FindAt(SInt32Vec2(-5, -5)) == NULL);
 

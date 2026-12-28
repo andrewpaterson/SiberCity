@@ -220,6 +220,29 @@ void CCityRoutes::AddStreet(CArrayTemplate<SRouteLeg>* pasDest, SInt32Vec2 sFrom
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Along the streets on foot to where they get in, and on foot again from where they get out.  What they drive, and from where to where,
+// is left to be filled in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityRoutes::InsertDrive(CArrayTemplate<SRouteLeg>* pasDest, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SInt32Vec2 sGetIn, SInt32Vec2 sGetOut)
+{
+	CArrayTemplate<SRouteLeg>	asLegs;
+	size						ui;
+
+	asLegs.Init();
+	AddLeg(&asLegs, RL_Street, GetStreetPlace(sFrom), GetStreetPlace(sGetIn));
+	AddLeg(&asLegs, RL_Drive, GetStreetPlace(sGetIn), GetStreetPlace(sGetOut));
+	AddLeg(&asLegs, RL_Street, GetStreetPlace(sGetOut), GetStreetPlace(sTo));
+	for (ui = 0; ui < asLegs.NumElements(); ui++)
+	{
+		pasDest->InsertAt(asLegs.Get(ui), uiAt + ui);
+	}
+	asLegs.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // From a place in the building it goes from to just inside the one it goes to.
 //
 //////////////////////////////////////////////////////////////////////////

@@ -31,6 +31,7 @@ enum ERouteLeg
 	RL_Over,		//A walkway or a bridge.
 	RL_Street,
 	RL_Ride,		//By bus or train.
+	RL_Drive,		//In somebody's own vehicle.
 };
 
 
@@ -39,7 +40,8 @@ struct SRouteLeg
 	uint8		uiKind;		//ERouteLeg.
 	bool		bBack;		//Over a crossing from its second end to its first.
 	uint16		uiCrossing;	//Of CCityRoutes'.  CITY_NONE if it isn't over one.
-	uint16		uiLine;		//What's ridden, and from which of its calls to which.  CITY_NONE if it isn't a ride.
+	uint16		uiLine;		//What's ridden, and from which of its calls to which.  Or the COwnedVehicles' number of what's driven, and from which place to
+							//park to which.  CITY_NONE if it's neither.
 	uint16		uiCall;
 	uint16		uiCallTo;
 	SPlace		sFrom;
@@ -91,6 +93,7 @@ public:
 	void			Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPaths, CIndoorWays* pcWays, CCityRides* pcRides = NULL);
 
 	void			Plan(CArrayTemplate<SRouteLeg>* pasDest, SPlace sFrom, SPlace sTo);
+	void			InsertDrive(CArrayTemplate<SRouteLeg>* pasDest, size uiAt, SInt32Vec2 sFrom, SInt32Vec2 sTo, SInt32Vec2 sGetIn, SInt32Vec2 sGetOut);
 	CCityRides*		GetRides(void);
 	size			NumCrossings(void) const;
 	SRouteCrossing*	GetCrossing(size uiCrossing);

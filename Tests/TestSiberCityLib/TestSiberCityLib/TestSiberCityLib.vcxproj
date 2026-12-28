@@ -137,6 +137,7 @@
     <ClCompile Include="TestRoomParts.cpp" />
     <ClCompile Include="TestParkingPlaces.cpp" />
     <ClCompile Include="TestDriveWays.cpp" />
+    <ClCompile Include="TestCityDrives.cpp" />
     <ClCompile Include="TestServiceParking.cpp" />
     <ClCompile Include="TestVehicleColours.cpp" />
     <ClCompile Include="TestSiberCityLib.cpp" />

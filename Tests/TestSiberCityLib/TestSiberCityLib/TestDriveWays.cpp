@@ -291,7 +291,8 @@ static void TestTrips(CCityMaker* pcMaker)
 	int32					iRefused;
 	int64					iTicks;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, TEST_TRIPS_PEOPLE, TEST_TRIPS_OTHERS);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TEST_TRIPS_PEOPLE, TEST_TRIPS_OTHERS);
+	StopDriving(&pSimulation);
 	pcTraffic = pSimulation->GetTraffic();
 	pcWalkers = pSimulation->GetBehaviour()->GetWalkers();
 	pcOwned = pSimulation->GetBehaviour()->GetVehicles();

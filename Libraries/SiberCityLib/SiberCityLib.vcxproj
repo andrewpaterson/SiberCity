@@ -93,6 +93,9 @@
     <ClCompile Include="CityTraffic.cpp" />
     <ClCompile Include="TrafficTrips.cpp" />
     <ClCompile Include="DriveWays.cpp" />
+    <ClCompile Include="DriveFeet.cpp" />
+    <ClCompile Include="CityDrives.cpp" />
+    <ClCompile Include="WalkerDrives.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
     <ClCompile Include="CityPassing.cpp" />
     <ClCompile Include="CityWalkers.cpp" />
@@ -227,6 +230,7 @@
     <ClInclude Include="CityTally.h" />
     <ClInclude Include="CityTraffic.h" />
     <ClInclude Include="DriveWays.h" />
+    <ClInclude Include="CityDrives.h" />
     <ClInclude Include="CityPassing.h" />
     <ClInclude Include="CityView.h" />
     <ClInclude Include="CityWalkers.h" />

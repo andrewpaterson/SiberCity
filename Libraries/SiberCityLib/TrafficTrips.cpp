@@ -30,6 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TRIP_BRAKE			4
 #define TRIP_BACKS_NEAR		(8 * TRAFFIC_CELL)	//From where it stops to back in, for whoever's behind to know of it.
 #define TRIP_ASK_EARLY		600		//How far from where it turns in a vehicle has its way in kept for it.
+#define TRIP_HOLDS			(5 * TRAFFIC_CELL)	//How far before its way in it waits for that, so that whoever's coming out has room.
 #define TRIP_ASKED			3		//Ticks until it knows who's on that.
 #define TRIP_WAITS_MOST		400		//Ticks that it stands in the road for that before it drives round again.
 #define TRIP_AWAY			200		//Ticks that it's out of the city, to come back by the road's other side.
@@ -458,6 +459,24 @@ int32 CCityTraffic::GetTripEnd(SCityTrip* psTrip)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same, or short of it as long as its way in isn't kept for it.  Two that wait for each other would never go.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetTripStop(SCityVehicle* psVehicle, SCityTrip* psTrip)
+{
+	SDriveEnd*	psEnd;
+
+	psEnd = mcDriveWays.GetEnd(psTrip->uiTo);
+	if (!psEnd->bKerb && !psTrip->bMarked && (psVehicle->iAlong <= psEnd->iAlong - TRIP_HOLDS))
+	{
+		return psEnd->iAlong - TRIP_HOLDS;
+	}
+	return GetTripEnd(psTrip);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many vehicles are in a lane.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -514,7 +533,7 @@ void CCityTraffic::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 	int32		iFar;
 
 	psEnd = mcDriveWays.GetEnd(psTrip->uiTo);
-	iFar = GetTripEnd(psTrip) - psVehicle->iAlong;
+	iFar = GetTripStop(psVehicle, psTrip) - psVehicle->iAlong;
 	if (psEnd->bKerb)
 	{
 		psVehicle->iAside = Greater(psVehicle->iAside, psEnd->iAside - Greater(iFar, 0) * 2 / 3);
@@ -538,6 +557,7 @@ void CCityTraffic::AskToGoIn(SCityVehicle* psVehicle, SCityTrip* psTrip)
 			psTrip->bMarked = true;
 			psTrip->iCleared = 0;
 			psTrip->iWaited = 0;
+			iFar = GetTripEnd(psTrip) - psVehicle->iAlong;
 		}
 	}
 	psTrip->iWaited++;
@@ -567,7 +587,7 @@ void CCityTraffic::DriveRound(SCityVehicle* psVehicle, SCityTrip* psTrip)
 	uint16	auiLanes[DRIVE_LANES_MOST];
 
 	psTrip->iWaited = 0;
-	if (mcDriveWays.FindRoute(psVehicle->uiLane, psVehicle->iAlong + 1, psTrip->uiTo, auiLanes) == INT32_MAX)
+	if (mcDriveWays.FindRoute(psVehicle->uiLane, Greater(psVehicle->iAlong, GetTripEnd(psTrip)) + 1, psTrip->uiTo, auiLanes) == INT32_MAX)
 	{
 		return;
 	}

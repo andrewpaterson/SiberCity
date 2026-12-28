@@ -261,6 +261,15 @@
     <ClCompile Include="DriveWays.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="DriveFeet.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="CityDrives.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkerDrives.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityTrouble.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -657,6 +666,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="DriveWays.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityDrives.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CityPassing.h">

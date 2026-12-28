@@ -173,7 +173,8 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	int32					iClose;
 	int64					iFar;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, TEST_TRAFFIC_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 7 * 60, TEST_TRAFFIC_PEOPLE);
+	StopDriving(&pSimulation);		//Those that turn off the roads are looked at by TestDriveWays.
 	pcTraffic = pSimulation->GetTraffic();
 	uiNum = pcTraffic->NumVehicles() - pcTraffic->NumTrips();		//Nobody's told any to go anywhere.
 	AssertTrue((uiNum > 200) && (uiNum < TRAFFIC_VEHICLES_MOST));

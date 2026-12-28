@@ -63,7 +63,7 @@ bool CCityWalkers::IsBeforeVehicle(SCityWalker* psWalker)
 		return false;
 	}
 	sAhead.Init(sLine.x + (psWalker->sNext.x - sLine.x) * Lesser(iFar, VEHICLE_NEAR) / iFar, sLine.y + (psWalker->sNext.y - sLine.y) * Lesser(iFar, VEHICLE_NEAR) / iFar);
-	return !mpcTraffic->IsHeld(GetWalkCell(sLine)) && mpcTraffic->IsHeld(SInt32Vec2(sAhead.x / TRAFFIC_CELL, sAhead.y / TRAFFIC_CELL));
+	return !mpcTraffic->IsDriven(GetWalkCell(sLine)) && mpcTraffic->IsHeld(SInt32Vec2(sAhead.x / TRAFFIC_CELL, sAhead.y / TRAFFIC_CELL));
 }
 
 

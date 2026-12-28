@@ -99,6 +99,36 @@ static bool AppendMood(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Such as ", driving", for whoever goes by car.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendDriving(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	CCityDrives*	pcDrives;
+	uint16			uiVehicle;
+
+	if (pcPeople->GetWalkers()->IsGettingIn(uiWho))
+	{
+		pszDest->Append(", tapping in the car's code");
+		return;
+	}
+	if (!pcPeople->GetWalkers()->IsInVehicle(uiWho))
+	{
+		return;
+	}
+	pcDrives = pcPeople->GetDrives();
+	uiVehicle = pcPeople->GetWalkers()->Get(uiWho)->GetLeg()->uiLine;
+	if (!pcDrives->IsUnderWay(uiVehicle))
+	{
+		pszDest->Append(", sitting in the car");
+		return;
+	}
+	pszDest->Append((pcDrives->GetDriver(uiVehicle) == uiWho) ? ", driving" : ", being driven there");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Such as ", waiting for the lift, and running out of patience".
 //
 //////////////////////////////////////////////////////////////////////////
@@ -221,6 +251,7 @@ void DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CAr
 	pszDest->Append(pcPeople->GetTask(psWant->uiTask)->szName);
 	pszDest->Append((pcPeople->IsGoing(uiWho) && pcPeople->GetWalkers()->IsWalking(uiWho) && (psWant->uiTask != CTA_GoHome)) ? " (on the way there)" : "");
 	AppendWaiting(pszDest, pcPeople, uiWho);
+	AppendDriving(pszDest, pcPeople, uiWho);
 	AppendOnlook(pszDest, pcPeople, uiWho);
 	AppendRoadside(pszDest, pcPeople, uiWho);
 	if (pcPeople->IsTalking(uiWho) && !pcPeople->IsWith(uiWho, pcPeople->GetTalk(uiWho)->uiWith))

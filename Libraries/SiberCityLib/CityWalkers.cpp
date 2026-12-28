@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "BaseLib/StdRandom.h"
 #include "BuildingCrossings.h"
+#include "CityDrives.h"
 #include "CityWalkers.h"
 
 
@@ -126,6 +127,7 @@ void CCityWalkers::Init(void)
 	mpcWays = NULL;
 	mpcRoutes = NULL;
 	mpcTraffic = NULL;
+	mpcDrives = NULL;
 	masWalkers.Init();
 	mauiWalking.Init();
 	mauiAtSides.Init();
@@ -257,7 +259,7 @@ bool CCityWalkers::IsSeen(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	return IsOnFoot(psWalker) || (IsBeside(uiWho) && !psWalker->bUnseen) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding));
+	return IsOnFoot(psWalker) || (IsBeside(uiWho) && !psWalker->bUnseen) || ((psWalker->uiLeg == WK_Waiting) && psWalker->bGoingOn) || (IsOnRide(psWalker) && (psWalker->uiLeg != WK_Riding)) || (IsAtVehicle(psWalker) && (psWalker->uiLeg != WK_Driving));
 }
 
 
@@ -282,7 +284,7 @@ bool CCityWalkers::IsCrossing(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Getting on, or on their way from one stop to the next, as there's no way off until it stands at one.  Whoever has gone up to a
-// platform doesn't think better of it either.
+// platform doesn't think better of it either, nor anybody who's got as far as what they drive.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsAboard(uint16 uiWho)
@@ -294,7 +296,7 @@ bool CCityWalkers::IsAboard(uint16 uiWho)
 	{
 		return IsAboard(psWalker->uiBeside);
 	}
-	return (psWalker->uiLeg == WK_GettingOn) || IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
+	return (psWalker->uiLeg == WK_GettingOn) || IsAtVehicle(psWalker) || IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
 }
 
 
@@ -405,6 +407,7 @@ void CCityWalkers::Stop(uint16 uiWho)
 	{
 		mpcRoutes->GetRides()->GetOff(psWalker->uiRide);
 	}
+	LeaveDrive(psWalker);
 	if (IsOnFoot(psWalker) || (IsBeside(uiWho) && !psWalker->bUnseen))
 	{
 		psWalker->iStopped = miTick;
@@ -452,6 +455,10 @@ void CCityWalkers::Begin(uint16 uiWho)
 
 	psWalker = Get(uiWho);
 	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal);
+	if ((mpcDrives != NULL) && !psWalker->bRunning)
+	{
+		DriveInstead(psWalker);
+	}
 	StartLeg(psWalker, 0);
 }
 
@@ -486,6 +493,9 @@ void CCityWalkers::StartLeg(SCityWalker* psWalker, uint16 uiRoute)
 		return;
 	case RL_Ride:
 		StartRide(psWalker);
+		return;
+	case RL_Drive:
+		StartDrive(psWalker);
 		return;
 	default:
 		StartStreet(psWalker);
@@ -649,7 +659,7 @@ void CCityWalkers::StartStreet(SCityWalker* psWalker)
 		Hide(psWalker, NO_WAY_TICKS);
 		return;
 	}
-	bOnFoot = IsGoingOn(psWalker) || ((psWalker->uiRoute > 0) && (psWalker->uiLeg == WK_GettingOff));
+	bOnFoot = IsGoingOn(psWalker) || ((psWalker->uiRoute > 0) && ((psWalker->uiLeg == WK_GettingOff) || (psWalker->uiLeg == WK_FromVehicle)));
 	LayWay(psWalker, (psWalker->uiRoute == 0) && bOnFoot);
 	if (!bOnFoot)
 	{
@@ -1033,6 +1043,15 @@ bool CCityWalkers::AdvanceBy(SCityWalker* psWalker, int32 iTicks, bool bAmongOth
 			Ride(psWalker);
 			iTicks--;
 		}
+		else if (IsAtVehicle(psWalker) && (iTicks > 1))
+		{
+			iTicks -= SkipDrive(psWalker, iTicks);
+		}
+		else if (IsAtVehicle(psWalker))
+		{
+			Drive(psWalker);
+			iTicks--;
+		}
 		else if (psWalker->iHidden > 0)
 		{
 			iSkip = Lesser(psWalker->iHidden, iTicks);
@@ -1177,6 +1196,10 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 	{
 		return GetStreetPlace(mpcRoutes->GetRides()->GetLastStop(psWalker->GetLeg()->uiLine, psWalker->uiRide, psWalker->GetLeg()->uiCall));
 	}
+	if ((psWalker->uiLeg == WK_FromVehicle) || ((psWalker->uiLeg == WK_Driving) && mpcDrives->IsUnderWay(psWalker->GetLeg()->uiLine)))
+	{
+		return psWalker->GetLeg()->sTo;		//There's no getting out before that.
+	}
 	if ((psWalker->uiLeg == WK_Waiting) || (psWalker->uiRoute == 0))
 	{
 		return psWalker->sFrom;
@@ -1208,10 +1231,10 @@ void CCityWalkers::TellTraffic(void)
 		if (psTold->bStreet)
 		{
 			mpcTraffic->AddPerson(psTold->sCell, psTold->sGoing);
-			if (psTold->bInRoad)
-			{
-				mpcTraffic->AddInRoad(GetFlat(Get(*mauiWalking.Get(ui))->sPlace));
-			}
+		}
+		if (psTold->bInRoad)
+		{
+			mpcTraffic->AddInRoad(GetFlat(Get(*mauiWalking.Get(ui))->sPlace));
 		}
 	}
 	for (ui = 0; ui < masOthersInRoad.NumElements(); ui++)
@@ -1250,6 +1273,7 @@ void CCityWalkers::FindTold(SCityWalker* psWalker, SWalkerTold* psTold)
 	psTold->bStreet = psWalker->uiLeg == WK_Street;
 	if (!psTold->bStreet)
 	{
+		psTold->bInRoad = (psWalker->uiLeg == WK_ToVehicle) || (psWalker->uiLeg == WK_FromVehicle);
 		return;
 	}
 	//The next they're in, which is after the one they're stepping into if they're already there.
@@ -1333,6 +1357,8 @@ bool CCityWalkers::IsWatched(SCityWalker* psWalker) { return IsOnFoot(psWalker) 
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsAtStop(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_AtStop); }
+bool CCityWalkers::IsGettingIn(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_GettingIn); }
+bool CCityWalkers::IsInVehicle(uint16 uiWho) { return IsWalking(uiWho) && (Get(uiWho)->uiLeg == WK_Driving); }
 bool CCityWalkers::IsAtPlatform(uint16 uiWho) { return IsWalking(uiWho) && IsOnPlatform(Get(uiWho)); }
 bool CCityWalkers::IsByLift(uint16 uiWho) { return IsWalking(uiWho) && (FindLift(Get(uiWho)) != NULL); }
 

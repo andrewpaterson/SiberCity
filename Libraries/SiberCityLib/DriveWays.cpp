@@ -28,6 +28,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define DRIVE_ENDS			(4 * TRAFFIC_CELL)	//Of a lane: nothing comes onto it or leaves it within that of a junction.
 #define DRIVE_KERB_FAR		4					//Game cells from a lane's middle to its pavement, at most.
+#define DRIVE_STANDS		(2 * TRAFFIC_CELL)	//From a junction to the middle of the longest that waits at it, at least.
 #define DRIVE_PAVEMENT		4					//Game cells of pavement that are driven over, at most.
 #define DRIVE_PASSES		(9 * TRAFFIC_CELL / 4)	//How far past a bay it goes to back into it.
 #define DRIVE_ROUND			TRAFFIC_CELL		//How far from a corner it begins to turn,
@@ -58,6 +59,7 @@ void CDriveWays::Init(void)
 	mpcTraffic = NULL;
 	mpcPaths = NULL;
 	masEnds.Init();
+	masFeet.Init();
 	mauiToRoad.Init();
 	mauiFar.Init();
 	mauiFree.Init();
@@ -84,6 +86,7 @@ void CDriveWays::Kill(void)
 	mauiFree.Kill();
 	mauiFar.Kill();
 	mauiToRoad.Kill();
+	masFeet.Kill();
 	masEnds.Kill();
 	mpcPaths = NULL;
 	mpcTraffic = NULL;
@@ -140,6 +143,7 @@ void CDriveWays::Make(CCityMaker* pcCity, CCityTraffic* pcTraffic, CFootPaths* p
 		}
 		masEnds.Add(&sEnd);
 	}
+	FindFeet();
 }
 
 
@@ -446,6 +450,20 @@ SInt32Vec2 CDriveWays::GetFront(SParkingPlace* psPlace) { return GetBeside(psPla
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether something gets as far past its way in as it has to, to back into it, before it's held by the junction ahead.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CDriveWays::HasRoomToBack(SDriveEnd* psEnd)
+{
+	STrafficLane*	psLane;
+
+	psLane = mpcTraffic->GetLane(psEnd->uiLane);
+	return (psLane->uiTo == CITY_NONE) || (psEnd->iAlong + DRIVE_LEAVES + DRIVE_STANDS <= psLane->iLength);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether there's a way out of a place that isn't at a kerb and one into it, and where they meet the road.  It's backed into from the
 // road if there's no room to go past it.
 //
@@ -467,8 +485,8 @@ bool CDriveWays::FindWays(uint16 uiPlace, SDriveEnd* psEnd)
 
 	//It's put there for them to be found from.
 	masEnds.Add(psEnd);
-	bFound = FindWayOut(uiPlace, &sWay) && FindWayIn(uiPlace, &sWay);
-	if (!bFound && !psEnd->bBacked && (sWalk.iCells <= DRIVE_BACK_MOST))
+	bFound = (!psEnd->bBacked || HasRoomToBack(psEnd)) && FindWayOut(uiPlace, &sWay) && FindWayIn(uiPlace, &sWay);
+	if (!bFound && !psEnd->bBacked && (sWalk.iCells <= DRIVE_BACK_MOST) && HasRoomToBack(psEnd))
 	{
 		psEnd->bBacked = true;
 		*masEnds.Tail() = *psEnd;

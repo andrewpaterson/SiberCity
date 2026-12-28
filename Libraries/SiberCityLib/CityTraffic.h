@@ -124,7 +124,8 @@ struct STrafficJunction
 	int32		iLightsAt;								//How far ahead of the others' its lights are, in ticks.
 	int32		iMain;									//Ticks that the larger road's light is green for.
 	bool		bMainAlongX;							//Its larger road is, whose light is green for longer.
-	uint8		uiBuses;								//Whether buses are coming to it by that road, 1, and by the other, 2.
+	uint8		uiBuses;								//Whether buses are coming to it by that road, 1, and by the other, 2,
+	uint8		uiComing;								//and whether anything is.
 	int32		iHeld;									//How long a light has stayed green for one.
 	uint16		aauiIn[CS_Max][TRAFFIC_LANES];			//The lanes on each side of it that come in, and that go out.
 	uint16		aauiOut[CS_Max][TRAFFIC_LANES];
@@ -279,7 +280,7 @@ protected:
 	uint16				GetDrivableEdge(size uiNode, ECitySide eSide);
 	void				AddVehicles(size uiMost);
 	void				AddBuses(size uiMost);
-	void				LetBusesBy(void);
+	void				NoticeWhoComes(void);
 
 	void				AddTrips(void);
 	void				DriveTrip(SCityVehicle* psVehicle);
@@ -292,6 +293,7 @@ protected:
 	bool				IsOnLastLane(SCityVehicle* psVehicle);
 	int32				GetTail(SCityVehicle* psVehicle);
 	int32				GetTripEnd(SCityTrip* psTrip);
+	int32				GetTripStop(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	void				StopThere(SCityVehicle* psVehicle, SCityTrip* psTrip);
 	bool				IsWayFree(SDriveWay* psWay);
 	void				MarkWay(SDriveWay* psWay, int32 iFrom, int32 iTo, bool bKept);

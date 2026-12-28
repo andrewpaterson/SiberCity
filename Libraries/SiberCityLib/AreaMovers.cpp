@@ -306,7 +306,7 @@ void CAreaMovers::FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation
 // Every vehicle that's driving in the area, but not on a road that's above what's shown.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, int32 iTick)
+void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, CCityDrives* pcDrives, int32 iTick)
 {
 	SCityVehicle*	psVehicle;
 	uint8			uiColour;
@@ -318,7 +318,7 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, in
 		if (pcTraffic->IsAbout(psVehicle) && IsNear(pArea, psVehicle->sPlace) && IsBelowTop(pArea, psVehicle->sPlace))
 		{
 			uiColour = HasBeacons(psVehicle->uiKind) ? GetBeaconColour(psVehicle->uiColour, iTick + (int32)ui * 7) : psVehicle->uiColour;
-			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading), psVehicle->sPlace);
+			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, uiColour, psVehicle->uiHeading), psVehicle->sPlace, (psVehicle->uiTrip != CITY_NONE) ? pcDrives->FindDriven((uint16)ui) : (uint16)BEHAVIOUR_NONE);
 		}
 	}
 }
@@ -339,7 +339,7 @@ void CAreaMovers::FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles)
 	{
 		psVehicle = pcVehicles->Get(ui);
 		sMiddle = pcVehicles->GetMiddle(psVehicle);
-		if (IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle))
+		if (!pcVehicles->IsDriven(ui) && IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle))
 		{
 			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, (uint8)(pcVehicles->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE)), sMiddle, (uint16)ui);
 		}
@@ -698,7 +698,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 
 	masSeen.ReInit();
 	FindPeople(pArea, pcSimulation);
-	FindVehicles(pArea, pcSimulation->GetTraffic(), pcSimulation->GetTicks());
+	FindVehicles(pArea, pcSimulation->GetTraffic(), pcSimulation->GetBehaviour()->GetDrives(), pcSimulation->GetTicks());
 	FindParked(pArea, pcSimulation->GetBehaviour()->GetVehicles());
 	FindTrains(pArea, pcSimulation->GetRailway());
 	FindPlumes(pArea, pcSimulation->GetTicks());
