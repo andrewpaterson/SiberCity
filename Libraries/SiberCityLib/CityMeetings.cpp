@@ -576,6 +576,7 @@ void CCityBehaviour::GiveUpWaiting(uint16 uiWho)
 	}
 	if (mpSteps->Get(uiWho)->sWant.sReason.uiLevel == BL_Duty)
 	{
+		*psJam = sBefore;		//They wait, and what they gave up on before that is as it was.
 		return;
 	}
 	psJam->bAvoided = true;
@@ -688,7 +689,7 @@ bool CCityBehaviour::IsPutOff(uint16 uiWho, const SWant* psWant)
 	{
 		return IsPastJam(uiWho, mpOffers->Get(psWant->uiOffer)->sPlace);
 	}
-	if (psWant->sReason.uiWho != BEHAVIOUR_NONE)
+	if ((psWant->sReason.uiWho != BEHAVIOUR_NONE) && !IsDressTask(psWant->uiTask))		//They dress before they go to them.
 	{
 		return IsPastJam(uiWho, GetPlace(psWant->sReason.uiWho));
 	}
@@ -718,7 +719,7 @@ SPlace CCityBehaviour::GetTaskPlace(uint16 uiWho, uint16 uiTask)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's going home, to dress or out to smoke past a way that they gave up on waits where they are until it's clear, unless
+// Whoever's going home, to dress, out to smoke or for a walk that ends at home, past a way that they gave up on waits where they are until it's clear, unless
 // it's for a duty.  Offers, seats and friends that are past it aren't chosen to begin with.  Before all that they may have somebody
 // drive them.
 //
@@ -728,7 +729,7 @@ void CCityBehaviour::PutOff(uint16 uiWho, SWant* psWant)
 	bool	bWaits;
 
 	CallLift(uiWho, psWant);
-	bWaits = (psWant->uiTask == CTA_GoHome) || (psWant->uiTask == PTA_Smoke) || IsDressTask(psWant->uiTask);
+	bWaits = (psWant->uiTask == CTA_GoHome) || (psWant->uiTask == PTA_Smoke) || (psWant->uiTask == PTA_Stroll) || IsDressTask(psWant->uiTask);
 	if (bWaits && (psWant->sReason.uiLevel != BL_Duty) && IsPutOff(uiWho, psWant))
 	{
 		psWant->Init(CTA_Linger, STRENGTH_IDLE, ITEM_NONE, BL_Task, 0, BEHAVIOUR_NONE);

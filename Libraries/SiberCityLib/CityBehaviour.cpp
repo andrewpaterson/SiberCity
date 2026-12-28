@@ -1893,7 +1893,7 @@ uint32 CCityBehaviour::FindBedToRest(uint16 uiWho)
 		return ITEM_NONE;
 	}
 	psBed = GetSpot(GetBed(uiWho));
-	return ((psBed->uiProp == PR_SleepingPods) && mpOffers->CanTake(psBed->uiOffer, uiWho, muiNow)) ? psBed->uiOffer : ITEM_NONE;
+	return ((psBed->uiProp == PR_SleepingPods) && mpOffers->CanTake(psBed->uiOffer, uiWho, muiNow) && !IsPastJam(uiWho, psBed->sPlace)) ? psBed->uiOffer : ITEM_NONE;
 }
 
 

@@ -30,7 +30,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define TALKS_PEOPLE	2000
 #define TALKS_MINUTES	120
-#define TALKS_STREET	(TRAFFIC_CELL / 2)	//WALK_UNITS between two who've stopped for each other in the street.
+#define TALKS_STREET	(TRAFFIC_CELL * 9 / 16)	//WALK_UNITS between two who've stopped for each other in the street, who may be made to stand aside until it's next looked at.
 #define TALKS_LONGEST	700					//Ticks.
 
 
