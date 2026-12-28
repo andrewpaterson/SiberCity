@@ -355,7 +355,15 @@ void AppendPersonThings(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho)
 	uint32			uiItem;
 
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
-	uiThings = pcPeople->GetThings(pcPeople->GetPerson(uiWho)->uiHousehold);
+	uiThings = pcPeople->GetThingsOf(pcPeople->GetPerson(uiWho)->uiHousehold, uiWho);
+	if ((uiThings != 0) && (psHousehold->uiPeople > 1))
+	{
+		pszDest->Append("owns ");
+		AppendThings(pszDest, uiThings, REPORT_THINGS);
+		pszDest->Append("; ");
+		uiThings = 0;
+	}
+	uiThings |= pcPeople->GetThingsOf(pcPeople->GetPerson(uiWho)->uiHousehold, ITEM_NO_OWNER);
 	pszDest->Append((psHousehold->uiPeople > 1) ? "between them they own " : "owns ");
 	if (uiThings == 0)
 	{

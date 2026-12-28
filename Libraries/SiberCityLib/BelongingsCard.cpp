@@ -36,6 +36,7 @@ void CBelongingsCard::Init(void)
 	asDoors.Init();
 	cTold.Init();
 	cShared.Init();
+	auiOwn.Init();
 	auiThings.Init();
 	auiPledged.Init();
 	uiVehicle = CARD_NO_VEHICLE;
@@ -51,6 +52,7 @@ void CBelongingsCard::Kill(void)
 {
 	auiPledged.Kill();
 	auiThings.Kill();
+	auiOwn.Kill();
 	cShared.Kill();
 	cTold.Kill();
 	asDoors.Kill();
@@ -353,7 +355,8 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 
 	uiHousehold = pcPeople->GetPerson(uiWho)->uiHousehold;
 	AddSharedWith(&cShared, pcPeople, uiWho);
-	AddThings(&auiThings, pcPeople->GetThings(uiHousehold));
+	AddThings(&auiOwn, pcPeople->GetThingsOf(uiHousehold, uiWho));
+	AddThings(&auiThings, pcPeople->GetThingsOf(uiHousehold, ITEM_NO_OWNER));
 	uiPledged = 0;
 	for (uiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholds()->Get(uiHousehold)->uiPledged); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetNext(uiItem))
 	{

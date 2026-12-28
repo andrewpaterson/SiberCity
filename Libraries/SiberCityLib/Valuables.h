@@ -83,6 +83,7 @@ struct SValuable
 	uint8		uiRung;						//Of the ladder of homes, the lowest that it's for.
 	uint8		uiLiked;					//How many of 100 households would have one.
 	uint8		uiSold;						//SOLD_...
+	bool		bOwn;						//One person's, who takes it along.  Any other is the whole home's.
 	uint16		auiProps[VALUABLE_PROPS];	//What it looks like in a room, 0 if it isn't seen there.
 };
 
@@ -90,7 +91,7 @@ struct SValuable
 const SValuable*	GetValuable(uint8 uiThing);
 uint8				FindValuableOf(uint16 uiProp);
 bool				IsOrnament(uint8 uiThing);
-bool				IsLikedBy(uint8 uiThing, uint16 uiHousehold);
+bool				IsLikedBy(uint8 uiThing, uint16 uiWhose);
 uint8				GetSoldIn(uint8 uiRoom);
 
 

@@ -436,11 +436,14 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 	const SValuable*	psValuable;
 	uint64				uiThere;
 	uint16				uiDwelling;
+	uint16				uiFirst;
+	uint16				uiWho;
 	size				ui;
 	uint8				uiThing;
 	uint8				uiChance;
 
 	uiDwelling = mpcPeople->mpHouseholds->Get(uiHousehold)->uiDwelling;
+	uiFirst = mpcPeople->mpHouseholds->Get(uiHousehold)->uiFirst;
 	uiThere = 0;
 	for (ui = 0; ui < mpcPeople->mcThings.NumThings(uiDwelling); ui++)
 	{
@@ -449,13 +452,24 @@ void CCityFounding::AddThings(uint16 uiHousehold)
 	for (uiThing = 0; uiThing < VA_Num; uiThing++)
 	{
 		psValuable = GetValuable(uiThing);
+		if (psValuable->bOwn)
+		{
+			for (uiWho = uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpcPeople->mpHouseholds->GetNext(uiWho))
+			{
+				if ((mpcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) && mpcPeople->IsThingFor(uiWho, uiThing) && (mpcPeople->Random(0, 99) < SMALL_THING_OWNED))
+				{
+					mpcPeople->AddThing(uiHousehold, uiThing, uiWho);
+				}
+			}
+			continue;
+		}
 		if ((uiThere & ((uint64)1 << uiThing)) != 0)
 		{
 			uiChance = (uint8)(IsOrnament(uiThing) ? ORNAMENT_OWNED : THING_OWNED);
 		}
 		else
 		{
-			uiChance = (uint8)(((psValuable->uiWorth <= SMALL_THING_MOST) && (psValuable->uiSize <= TZ_Armful) && mpcPeople->IsThingFor(uiHousehold, uiThing)) ? SMALL_THING_OWNED : 0);
+			uiChance = (uint8)(((psValuable->uiWorth <= SMALL_THING_MOST) && (psValuable->uiSize <= TZ_Armful) && mpcPeople->IsThingFor(uiFirst, uiThing)) ? SMALL_THING_OWNED : 0);
 		}
 		if (mpcPeople->Random(0, 99) < uiChance)
 		{

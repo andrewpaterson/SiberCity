@@ -379,7 +379,7 @@ public:
 	void				LearnWays(uint16 uiHousehold) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
 	bool				GetThingTerms(uint8 uiThing, SThingTerms* psDest) override;
-	bool				IsThingFor(uint16 uiHousehold, uint8 uiThing) override;
+	bool				IsThingFor(uint16 uiWho, uint8 uiThing) override;
 	uint32				FindShelf(SPlace sPlace) override;
 	void				Deliver(uint16 uiWho) override;
 	bool				Collect(uint16 uiWho) override;

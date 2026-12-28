@@ -200,11 +200,15 @@ void CBelongingsPane::ShowThings(CBelongingsCard* pcCard, CCityBehaviour* pcPeop
 	CChars		szVehicle;
 
 	mpThings->AddHeading("Owns");
+	if (pcCard->auiOwn.NumElements() > 0)
+	{
+		AddThings(mpThings->AddParagraph(), &pcCard->auiOwn);
+	}
 	if (!pcCard->cShared.Empty())
 	{
 		mpThings->AddCard(mpThings->AddParagraph(), &pcCard->cShared, true);
 	}
-	if ((pcCard->auiThings.NumElements() == 0) && (pcCard->auiPledged.NumElements() == 0) && (pcCard->uiVehicle == CARD_NO_VEHICLE))
+	if ((pcCard->auiOwn.NumElements() == 0) && (pcCard->auiThings.NumElements() == 0) && (pcCard->auiPledged.NumElements() == 0) && (pcCard->uiVehicle == CARD_NO_VEHICLE))
 	{
 		mpThings->AddDim(mpThings->AddParagraph(), "Nothing of any worth");
 		return;

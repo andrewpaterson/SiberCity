@@ -54,7 +54,8 @@ struct SKnownDoor
 
 
 //Whom and which doors somebody knows, and what they own, each fact by itself for a pane to lay out.  Make reads it from the
-//city, and changes nothing there.  What's owned is a household's, so everyone who lives there has the same.
+//city, and changes nothing there.  Some of what's owned is theirs alone, and the rest is a household's, so everyone who lives there has
+//the same.
 class CBelongingsCard
 {
 public:
@@ -64,7 +65,8 @@ public:
 	CArrayTemplate<SKnownDoor>		asDoors;	//Their own first.
 	CCardText						cTold;		//Whom they've told the code of their own door, and whether it's been left open.
 	CCardText						cShared;	//With whom they own the rest.
-	CArrayTemplate<uint8>			auiThings;	//EValuable, dearest first.
+	CArrayTemplate<uint8>			auiOwn;		//EValuable, dearest first: what's theirs alone.
+	CArrayTemplate<uint8>			auiThings;	//The same, of the whole home's.
 	CArrayTemplate<uint8>			auiPledged;	//The same, at a pawn shop.
 	uint16							uiVehicle;	//By its number, or CARD_NO_VEHICLE.
 

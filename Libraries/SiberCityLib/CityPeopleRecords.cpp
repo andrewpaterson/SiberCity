@@ -380,6 +380,7 @@ void CCityPeopleRecords::MakeItems(CArrayTemplate<uint16>* pauiHolderRegions)
 			psItem = masItems.Get((size)*puiNext);
 			(*puiNext)++;
 			psItem->uiKind = pcItems->GetKind(uiItem);
+			psItem->uiOwner = pcItems->GetOwner(uiItem);
 			psItem->uiWhere = (uint8)((pcItems->GetWhere(uiItem) << ITEM_WHERE_SHIFT) | pcItems->GetState(uiItem));
 			if (pcItems->GetWhere(uiItem) == IW_Lying)
 			{

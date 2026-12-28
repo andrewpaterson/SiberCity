@@ -51,6 +51,7 @@ bool CCityBehaviour::GetThingTerms(uint8 uiThing, SThingTerms* psDest)
 	}
 	psDest->uiWorth = psValuable->uiWorth;
 	psDest->uiSize = psValuable->uiSize;
+	psDest->bOwn = psValuable->bOwn;
 	return true;
 }
 
@@ -60,9 +61,12 @@ bool CCityBehaviour::GetThingTerms(uint8 uiThing, SThingTerms* psDest)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsThingFor(uint16 uiHousehold, uint8 uiThing)
+bool CCityBehaviour::IsThingFor(uint16 uiWho, uint8 uiThing)
 {
-	return (mpHouseholds->GetDwelling(mpHouseholds->Get(uiHousehold)->uiDwelling)->uiRung >= GetValuable(uiThing)->uiRung) && IsLikedBy(uiThing, uiHousehold);
+	const SValuable*	psValuable;
+
+	psValuable = GetValuable(uiThing);
+	return (mpHouseholds->GetDwelling(GetHouseholdOf(uiWho)->uiDwelling)->uiRung >= psValuable->uiRung) && IsLikedBy(uiThing, psValuable->bOwn ? uiWho : GetPerson(uiWho)->uiHousehold);
 }
 
 

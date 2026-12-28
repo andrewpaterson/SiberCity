@@ -861,7 +861,8 @@ bool CCityFileChecker::AreItemsGood(void)
 			uiWhere = (uint8)(pasItems[uiItem].uiWhere >> ITEM_WHERE_SHIFT);
 			uiWhose = pasItems[uiItem].auiWhere[0] | ((uint32)pasItems[uiItem].auiWhere[1] << 16);
 			if ((pasItems[uiItem].uiKind == ITEM_KIND_NONE) || (uiWhere > IW_Carried) || ((uiWhere == IW_Held) && !IsNumberOf(uiWhose, CITY_SECTION_HOLDERS)) ||
-				((uiWhere == IW_Carried) && !IsNumberOf(uiWhose, CITY_SECTION_PEOPLE)))
+				((uiWhere == IW_Carried) && !IsNumberOf(uiWhose, CITY_SECTION_PEOPLE)) ||
+				((pasItems[uiItem].uiOwner != ITEM_NO_OWNER) && !IsNumberOf(pasItems[uiItem].uiOwner, CITY_SECTION_PEOPLE)))
 			{
 				return false;
 			}

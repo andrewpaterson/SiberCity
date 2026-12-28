@@ -28,42 +28,42 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //In EValuable's order.
 static const SValuable	gasValuables[] =
 {
-	{"a watch",	120,	TZ_Pocket,	0,	65,	SOLD_PAWN,	{0}},
-	{"jewellery",	360,	TZ_Pocket,	2,	45,	SOLD_PAWN,	{0}},
-	{"a camera",	190,	TZ_Pocket,	1,	35,	SOLD_PAWN | SOLD_MARKET,	{0}},
-	{"a cassette player",	90,	TZ_Pocket,	0,	50,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{0}},
-	{"a tool box",	110,	TZ_Armful,	0,	30,	SOLD_PAWN | SOLD_MARKET,	{0}},
-	{"a radio",	90,	TZ_Armful,	0,	60,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{PR_Radio}},
-	{"a television",	260,	TZ_Armful,	0,	90,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{PR_Television, PR_TelevisionCrate}},
-	{"a big television",	900,	TZ_ForTwo,	2,	70,	0,	{PR_BigTelevision, PR_WallOfScreens}},
-	{"a record player",	320,	TZ_Armful,	2,	55,	SOLD_PAWN | SOLD_REPAIR,	{PR_HiFi}},
-	{"a tape recorder",	240,	TZ_Armful,	2,	35,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{PR_ReelRecorder}},
-	{"a home computer",	600,	TZ_Armful,	2,	45,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	{PR_HomeComputer, PR_HomeTerminal}},
-	{"a synthesiser",	420,	TZ_Armful,	1,	20,	SOLD_PAWN | SOLD_REPAIR,	{PR_Synthesiser}},
-	{"a ham radio",	280,	TZ_Armful,	0,	20,	SOLD_REPAIR | SOLD_MARKET,	{PR_HamRadio}},
-	{"a sewing machine",	160,	TZ_Armful,	1,	25,	SOLD_PAWN | SOLD_MARKET,	{PR_SewingMachine}},
-	{"a fish tank",	200,	TZ_ForTwo,	2,	30,	0,	{PR_FishTank}},
-	{"a safe",	500,	TZ_ForTwo,	3,	30,	0,	{PR_Safe}},
-	{"a glowing bonsai",	2600,	TZ_Vanload,	3,	25,	0,	{PR_GlowingBonsai}},
-	{"a column of jellyfish",	5200,	TZ_Vanload,	3,	30,	0,	{PR_JellyfishColumn}},
-	{"a case of orchids",	3000,	TZ_Vanload,	3,	25,	0,	{PR_OrchidCase}},
-	{"a picture of living moss",	2200,	TZ_ForTwo,	3,	25,	0,	{PR_MossPicture}},
-	{"a chrome figure",	3400,	TZ_Vanload,	3,	25,	0,	{PR_ChromeFigure}},
-	{"a neon sculpture",	2400,	TZ_Vanload,	3,	30,	0,	{PR_NeonSculpture}},
-	{"a set of turning brass rings",	3000,	TZ_Vanload,	3,	25,	0,	{PR_BrassRings}},
-	{"a big painting",	6000,	TZ_ForTwo,	3,	35,	0,	{PR_BigPainting}},
-	{"an ancient stone head",	7500,	TZ_Vanload,	3,	20,	0,	{PR_StoneHead}},
-	{"golden samurai armour",	9000,	TZ_Vanload,	3,	20,	0,	{PR_SamuraiArmour}},
-	{"a pair of old swords",	6500,	TZ_ForTwo,	3,	20,	0,	{PR_OldSwords}},
-	{"a grand piano",	5500,	TZ_Vanload,	3,	25,	0,	{PR_GrandPiano}},
-	{"a crystal chandelier",	4200,	TZ_Vanload,	3,	30,	0,	{PR_CrystalChandelier}},
-	{"a brass planetarium",	4800,	TZ_Vanload,	3,	20,	0,	{PR_BrassPlanetarium}},
-	{"a jewelled egg",	8000,	TZ_Pocket,	3,	25,	SOLD_PAWN,	{PR_JewelledEgg}},
-	{"a gold clock",	2800,	TZ_Pocket,	3,	35,	SOLD_PAWN,	{PR_GoldClock}},
-	{"a jade dragon",	3600,	TZ_Pocket,	3,	30,	SOLD_PAWN,	{PR_JadeDragon}},
-	{"a porcelain vase",	2000,	TZ_Pocket,	3,	40,	SOLD_PAWN,	{PR_PorcelainVase}},
-	{"a silver tea set",	1500,	TZ_Pocket,	3,	40,	SOLD_PAWN,	{PR_SilverTeaSet}},
-	{"a meteorite",	4000,	TZ_Pocket,	3,	20,	SOLD_PAWN,	{PR_MeteoriteCase}},
+	{"a watch",	120,	TZ_Pocket,	0,	65,	SOLD_PAWN,	true,	{0}},
+	{"jewellery",	360,	TZ_Pocket,	2,	45,	SOLD_PAWN,	true,	{0}},
+	{"a camera",	190,	TZ_Pocket,	1,	35,	SOLD_PAWN | SOLD_MARKET,	true,	{0}},
+	{"a cassette player",	90,	TZ_Pocket,	0,	50,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	true,	{0}},
+	{"a tool box",	110,	TZ_Armful,	0,	30,	SOLD_PAWN | SOLD_MARKET,	false,	{0}},
+	{"a radio",	90,	TZ_Armful,	0,	60,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	false,	{PR_Radio}},
+	{"a television",	260,	TZ_Armful,	0,	90,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	false,	{PR_Television, PR_TelevisionCrate}},
+	{"a big television",	900,	TZ_ForTwo,	2,	70,	0,	false,	{PR_BigTelevision, PR_WallOfScreens}},
+	{"a record player",	320,	TZ_Armful,	2,	55,	SOLD_PAWN | SOLD_REPAIR,	false,	{PR_HiFi}},
+	{"a tape recorder",	240,	TZ_Armful,	2,	35,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	false,	{PR_ReelRecorder}},
+	{"a home computer",	600,	TZ_Armful,	2,	45,	SOLD_PAWN | SOLD_REPAIR | SOLD_MARKET,	false,	{PR_HomeComputer, PR_HomeTerminal}},
+	{"a synthesiser",	420,	TZ_Armful,	1,	20,	SOLD_PAWN | SOLD_REPAIR,	false,	{PR_Synthesiser}},
+	{"a ham radio",	280,	TZ_Armful,	0,	20,	SOLD_REPAIR | SOLD_MARKET,	false,	{PR_HamRadio}},
+	{"a sewing machine",	160,	TZ_Armful,	1,	25,	SOLD_PAWN | SOLD_MARKET,	false,	{PR_SewingMachine}},
+	{"a fish tank",	200,	TZ_ForTwo,	2,	30,	0,	false,	{PR_FishTank}},
+	{"a safe",	500,	TZ_ForTwo,	3,	30,	0,	false,	{PR_Safe}},
+	{"a glowing bonsai",	2600,	TZ_Vanload,	3,	25,	0,	false,	{PR_GlowingBonsai}},
+	{"a column of jellyfish",	5200,	TZ_Vanload,	3,	30,	0,	false,	{PR_JellyfishColumn}},
+	{"a case of orchids",	3000,	TZ_Vanload,	3,	25,	0,	false,	{PR_OrchidCase}},
+	{"a picture of living moss",	2200,	TZ_ForTwo,	3,	25,	0,	false,	{PR_MossPicture}},
+	{"a chrome figure",	3400,	TZ_Vanload,	3,	25,	0,	false,	{PR_ChromeFigure}},
+	{"a neon sculpture",	2400,	TZ_Vanload,	3,	30,	0,	false,	{PR_NeonSculpture}},
+	{"a set of turning brass rings",	3000,	TZ_Vanload,	3,	25,	0,	false,	{PR_BrassRings}},
+	{"a big painting",	6000,	TZ_ForTwo,	3,	35,	0,	false,	{PR_BigPainting}},
+	{"an ancient stone head",	7500,	TZ_Vanload,	3,	20,	0,	false,	{PR_StoneHead}},
+	{"golden samurai armour",	9000,	TZ_Vanload,	3,	20,	0,	false,	{PR_SamuraiArmour}},
+	{"a pair of old swords",	6500,	TZ_ForTwo,	3,	20,	0,	false,	{PR_OldSwords}},
+	{"a grand piano",	5500,	TZ_Vanload,	3,	25,	0,	false,	{PR_GrandPiano}},
+	{"a crystal chandelier",	4200,	TZ_Vanload,	3,	30,	0,	false,	{PR_CrystalChandelier}},
+	{"a brass planetarium",	4800,	TZ_Vanload,	3,	20,	0,	false,	{PR_BrassPlanetarium}},
+	{"a jewelled egg",	8000,	TZ_Pocket,	3,	25,	SOLD_PAWN,	false,	{PR_JewelledEgg}},
+	{"a gold clock",	2800,	TZ_Pocket,	3,	35,	SOLD_PAWN,	false,	{PR_GoldClock}},
+	{"a jade dragon",	3600,	TZ_Pocket,	3,	30,	SOLD_PAWN,	false,	{PR_JadeDragon}},
+	{"a porcelain vase",	2000,	TZ_Pocket,	3,	40,	SOLD_PAWN,	false,	{PR_PorcelainVase}},
+	{"a silver tea set",	1500,	TZ_Pocket,	3,	40,	SOLD_PAWN,	false,	{PR_SilverTeaSet}},
+	{"a meteorite",	4000,	TZ_Pocket,	3,	20,	SOLD_PAWN,	false,	{PR_MeteoriteCase}},
 };
 
 
@@ -106,10 +106,10 @@ uint8 FindValuableOf(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Always the same for one household.
+// Always the same for one household, or for one person if the thing would be theirs alone.
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsLikedBy(uint8 uiThing, uint16 uiHousehold) { return HashMix32((uint32)uiHousehold * VALUABLES_MOST + uiThing) % 100 < gasValuables[uiThing].uiLiked; }
+bool IsLikedBy(uint8 uiThing, uint16 uiWhose) { return HashMix32((uint32)uiWhose * VALUABLES_MOST + uiThing) % 100 < gasValuables[uiThing].uiLiked; }
 
 
 //////////////////////////////////////////////////////////////////////////
