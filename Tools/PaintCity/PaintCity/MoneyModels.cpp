@@ -27,6 +27,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 const SPaint	gsVaultSteel = {128, 142, 148, false};
+const SPaint	gsPostChrome = {176, 194, 204, false};
+const SPaint	gsVaultWall = {60, 80, 94, false};
 const SPaint	gsVaultDark = {58, 72, 80, false};
 const SPaint	gsBankPanel = {50, 74, 88, false};
 const SPaint	gsMoneyBrass = {196, 156, 84, false};
@@ -43,6 +45,64 @@ const SPaint	gsMoneyCord = {168, 58, 66, false};
 static CPaint PlatePaint(const SPaint& sColour)
 {
 	return CPaint([=](const SPoint& p, const SPoint& n) { return Times(sColour, (n.z > .55) ? 1.3 : ((n.z < -.2) ? .6 : 1 + .2 * n.y - .15 * n.x)); });
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Plates of armour, each lit along its top, with rivets at its corners. How far across it is comes from whichever way it faces.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint GetArmour(const SPoint& p, const SPoint& n, float64 fWide, float64 fTall, const SPaint& sColour)
+{
+	float64	fAcross;
+	float64	fUp;
+	float64	fShade;
+
+	if (n.z > .5)
+	{
+		return Times(sColour, 1.5);
+	}
+	fShade = (n.y > .5) ? 1 : ((n.x > .5) ? .85 : ((n.y < -.5) ? .9 : 1.05));
+	fAcross = PyMod((fabs(n.x) > .5) ? p.y : p.x, fWide);
+	fUp = PyMod(p.z, fTall);
+	if ((fAcross < .2) || (fUp < .2))
+	{
+		return Times(sColour, .5 * fShade);
+	}
+	if ((fUp > fTall - .25) || (fAcross < .4))
+	{
+		return Times(sColour, 1.55 * fShade);
+	}
+	if (((fAcross < .8) || (fAcross > fWide - .4)) && ((PyMod(fUp, 1.9) > .5) && (PyMod(fUp, 1.9) < .75)))
+	{
+		return Times(sColour, 1.9 * fShade);
+	}
+	return Times(sColour, fShade * (.95 + .12 * fUp / fTall));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Turned steel, that shines in two bands from its middle, with rings cut in it.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint GetTurnedSteel(const SPoint& p, const SPoint& n)
+{
+	float64	fFar;
+	float64	fShine;
+
+	if (n.y < .5)
+	{
+		return Times(gsVaultSteel, (n.z > .2) ? 1.3 : .6);
+	}
+	fFar = sqrt((p.x - 4) * (p.x - 4) + (p.z - 6) * (p.z - 6));
+	fShine = cos(2 * (atan2(p.z - 6, p.x - 4) - 2.2));
+	if (((fFar > 2.1) && (fFar < 2.35)) || ((fFar > 1.2) && (fFar < 1.4)))
+	{
+		return Times(gsVaultSteel, .5);
+	}
+	return Times(gsVaultSteel, ((fFar > 2.95) ? 1.25 : 1) + .32 * fShine * fabs(fShine));
 }
 
 
@@ -88,22 +148,9 @@ static void MakeVaultDoor(CModels* pcModels)
 	int32	i;
 
 	pcModel = pcModels->Add("vault door");
-	pcModel->Box(0, 0, 0, 8, 1.6, 12, [](const SPoint& p, const SPoint& n)
-	{
-		if (n.z > .5)
-		{
-			return Times(gsVaultDark, 1.3);
-		}
-		return ((PyMod(p.x, 7.4) < .6) || (p.z > 11.4)) ? Times(gsVaultDark, 1.35) : gsVaultDark;
-	}, FK_FilingCabinet);
-	pcModel->Cylinder(1, 4, 6, 3.7, 1.6, 2.1, Times(gsVaultSteel, .7), FK_FilingCabinet);
-	pcModel->Cylinder(1, 4, 6, 3.2, 2.1, 2.6, [](const SPoint& p, const SPoint& n)
-	{
-		float64	fFar;
-
-		fFar = sqrt((p.x - 4) * (p.x - 4) + (p.z - 6) * (p.z - 6));
-		return ((fFar > 2.1) && (fFar < 2.4)) ? Times(gsVaultSteel, .72) : Times(gsVaultSteel, 1.1 + .03 * (p.z - 6));
-	}, FK_FilingCabinet);
+	pcModel->Box(0, 0, 0, 8, 1.6, 12, [](const SPoint& p, const SPoint& n) { return GetArmour(p, n, (fabs(n.x) > .5) ? 1.6 : 4, 4, gsVaultWall); }, FK_FilingCabinet);
+	pcModel->Cylinder(1, 4, 6, 3.7, 1.6, 2.1, Times(gsVaultSteel, .6), FK_FilingCabinet);
+	pcModel->Cylinder(1, 4, 6, 3.2, 2.1, 2.6, [](const SPoint& p, const SPoint& n) { return GetTurnedSteel(p, n); }, FK_FilingCabinet);
 	for (i = 0; i < 10; i++)
 	{
 		fAngle = i * 2 * PI_MODEL / 10;
@@ -130,6 +177,7 @@ static void MakeDepositBoxes(CModels* pcModels)
 	CModel*	pcModel;
 
 	pcModel = pcModels->Add("deposit boxes");
+	pcModel->Room(0, 0, 11, 8, 1, 12, FK_FilingCabinet);		//It has a front and a back.
 	pcModel->Box(0, 0, 0, 8, 2.4, .5, gsDark, FK_FilingCabinet);
 	pcModel->Box(0, 0, .5, 8, 2.4, 10.5, [](const SPoint& p, const SPoint& n)
 	{
@@ -138,15 +186,23 @@ static void MakeDepositBoxes(CModels* pcModels)
 
 		if (n.y < .5)
 		{
-			return (n.z > .5) ? Times(gsVaultSteel, 1.1) : Times(gsVaultSteel, .62);
+			return GetArmour(p, n, (fabs(n.x) > .5) ? 2.4 : 4, 5.25, gsVaultWall);
 		}
 		fAcross = PyMod(p.x, 1.6);
 		fUp = PyMod(p.z - .5, 1.25);
 		if ((fAcross < .2) || (fUp < .2))
 		{
-			return Times(gsVaultDark, .7);
+			return Times(gsVaultDark, .6);
 		}
-		return ((fAcross > 1) && (fAcross < 1.35) && (fUp > .55) && (fUp < .9)) ? gsMoneyBrass : Times(gsVaultSteel, .95 + .06 * PyMod(floor(p.x / 1.6) * 3 + floor((p.z - .5) / 1.25), 4));
+		if ((fAcross > 1.05) && (fAcross < 1.3) && (fUp > .55) && (fUp < .8))
+		{
+			return gsMoneyBrass;
+		}
+		if (fUp > 1.03)
+		{
+			return Times(gsVaultSteel, 1.4);
+		}
+		return Times(gsVaultSteel, ((fUp < .42) ? .72 : .95) + .05 * PyMod(floor(p.x / 1.6) * 3 + floor((p.z - .5) / 1.25), 4));
 	}, FK_FilingCabinet);
 	pcModel->Box(0, 0, 10.5, 8, 2.6, 10.9, PlatePaint(gsVaultDark), FK_FilingCabinet);
 }
@@ -166,6 +222,8 @@ static void MakeCashTrolley(CModels* pcModels)
 	int32			j;
 
 	pcModel = pcModels->Add("cash trolley");
+	pcModel->Room(0, 0, 0, 6, 4, 5, FK_Shelf);		//Its wheels, and the bar it's pushed by.
+	pcModel->Room(0, 0, 5, 1, 4, 7, FK_Shelf);
 	for (i = 0; i < 2; i++)
 	{
 		for (j = 0; j < 2; j++)
@@ -205,8 +263,8 @@ static void MakeRopePosts(CModels* pcModels)
 	for (i = 0; i < 2; i++)
 	{
 		pcModel->Cylinder(2, afX[i], 1, .75, 0, .4, PlatePaint(gsVaultDark), FK_Pole);
-		pcModel->Cylinder(2, afX[i], 1, .28, .4, 4.4, PlatePaint(gsMoneyBrass), FK_Pole);
-		pcModel->Ball(SPoint(afX[i], 1, 4.7), .45, PlatePaint(Times(gsMoneyBrass, 1.15)));
+		pcModel->Cylinder(2, afX[i], 1, .28, .4, 4.4, PlatePaint(gsPostChrome), FK_Pole);
+		pcModel->Ball(SPoint(afX[i], 1, 4.7), .45, PlatePaint(Times(gsPostChrome, 1.15)));
 	}
 	pcModel->Wire(SPoint(.9, 1, 4.1), SPoint(2.6, 1, 3.2), gsMoneyCord, FK_Air, 2);
 	pcModel->Wire(SPoint(2.6, 1, 3.2), SPoint(5.4, 1, 3.2), gsMoneyCord, FK_Air, 2);
