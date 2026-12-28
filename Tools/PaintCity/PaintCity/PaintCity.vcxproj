@@ -152,6 +152,7 @@
     <ClCompile Include="PictureView.cpp" />
     <ClCompile Include="PixelWork.cpp" />
     <ClCompile Include="PlainModels.cpp" />
+    <ClCompile Include="PlantPictures.cpp" />
     <ClCompile Include="PointSet.cpp" />
     <ClCompile Include="PoseMender.cpp" />
     <ClCompile Include="Prism.cpp" />
@@ -172,6 +173,7 @@
     <ClCompile Include="Train.cpp" />
     <ClCompile Include="TreasureModels.cpp" />
     <ClCompile Include="TreeModels.cpp" />
+    <ClCompile Include="TurfPaints.cpp" />
     <ClCompile Include="WallComposer.cpp" />
     <ClCompile Include="WallDoors.cpp" />
     <ClCompile Include="WallModels.cpp" />
@@ -234,6 +236,7 @@
     <ClInclude Include="PictureView.h" />
     <ClInclude Include="PixelMap.h" />
     <ClInclude Include="PixelWork.h" />
+    <ClInclude Include="PlantPictures.h" />
     <ClInclude Include="PointSet.h" />
     <ClInclude Include="PoseMender.h" />
     <ClInclude Include="Prism.h" />
@@ -249,6 +252,7 @@
     <ClInclude Include="TextFiles.h" />
     <ClInclude Include="Train.h" />
     <ClInclude Include="TreeModels.h" />
+    <ClInclude Include="TurfPaints.h" />
     <ClInclude Include="WallDoors.h" />
     <ClInclude Include="WallSheets.h" />
     <ClInclude Include="Wardrobe.h" />

@@ -60,7 +60,15 @@ To add a prop or change one:
 A thing is painted twice over by calling its sheets `again <something>`: PixelLab's two takes are `... painted.png` and
 `... painted 2.png`. See them with `props takes`, and choose with `props choose`: `painted/better.json` says which one is used
 for each thing that isn't in its first. 0 is neither, but what was there before that. A key that ends in a turn, as `"radio:2"`
-does, is for that turn only. Trees aren't painted: PixelLab puts outlines round their leaves.
+does, is for that turn only.
+
+What grows isn't painted over its model: over leaves PixelLab only tints them. It's painted from words instead (`pixen`, from
+"low top-down", with no ground), then sickened (`edit`) and turned (`rotate`), and `plants/<prop>.png` has its four turns side by
+side. `props finish` lays that in place of the model's own picture (`PlantPictures`), with its foot where the model's is. It can
+only be drawn where the model has cells, so a model must be as wide and as high as its picture: `props finish` says how many pixels
+there was no room for. `plants/turf ....png` are sheets of grass, dry grass, earth and leaves. Only their light and dark is taken
+(`TurfPaints`), for the slabs of grass, the banks and the hedges, whose colours are their own. "Isometric" gives a small plant a
+tile of earth to stand on, and roots appear when they're spoken of.
 
 Turns 1 and 2 of a prop are its backs, and they're painted as well: ask for their guides with `"its name:12"`. PixelLab paints a
 front on a plain back, as soon as it's told or can see what the thing is, so what's on a back is in its model (`BackModels`) and

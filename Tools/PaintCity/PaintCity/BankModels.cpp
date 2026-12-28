@@ -59,8 +59,8 @@ const char* const	gaszBankFaces[] = {"grass", "dry", "rubble", "concrete"};
 const uint16		gauiBankKinds[] = {FK_Grass, FK_Grass, FK_Earth, FK_Concrete};
 const int32			gaiBankHeights[] = {2, 4, 6, 8};
 
-const SPaint	gsBankGrass = {62, 92, 68, false};
-const SPaint	gsBankDry = {104, 102, 66, false};
+const SPaint	gsBankGrass = {46, 78, 58, false};
+const SPaint	gsBankDry = {82, 80, 53, false};
 const SPaint	gsBankEarth = {74, 68, 58, false};
 const SPaint	gsBankStone = {104, 116, 112, false};
 
@@ -156,20 +156,15 @@ void CBankFill::GetBounds(SFloat64Vec3* psLow, SFloat64Vec3* psHigh) const
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Grass from above: tufts, and bare places.
+// Grass from above, before LayPropTurf: a little browner in places.
 //
 //////////////////////////////////////////////////////////////////////////
 static SPaint GetTurf(const SPoint& p, const SPaint& sColour, int32 iSeed)
 {
-	const float64	afLight[] = {.8, .92, 1, 1.05, 1.18};
-	SPaint			c;
-	float64			a;
-	float64			b;
+	float64	b;
 
-	a = Dice(p.x * 1.9, p.y * 1.9 - p.z * 1.7, 5, iSeed);
 	b = Dice(p.x * .7, p.y * .7 - p.z * .6, 9, iSeed);
-	c = (b > .9) ? Blend(sColour, gsBankEarth, .55) : ((b < .16) ? Blend(sColour, gsBankDry, .2) : sColour);
-	return Times(c, afLight[(int32)(a * 5)]);
+	return (b > .9) ? Blend(sColour, gsBankEarth, .2) : ((b < .16) ? Blend(sColour, gsBankDry, .15) : sColour);
 }
 
 
@@ -252,7 +247,7 @@ static CPaint SlopePaint(int32 iFace, const SBank& sBank, float64 x, float64 y)
 	dy = (sBank.Get(x, y + e) - sBank.Get(x, y - e)) / (2 * e);
 	fLength = sqrt(dx * dx + dy * dy + 1);
 	fLight = GetBrightness(SPoint(-dx / fLength, -dy / fLength, 1 / fLength));
-	return CPaint([=](const SPoint& p, const SPoint& n) { return Times(GetBankFace(iFace, p), fLight / PyGreater(.3, GetBrightness(n))); });
+	return CPaint([=](const SPoint& p, const SPoint& n) { return Times(GetBankFace(iFace, p), fLight / PyGreater(.1, GetBrightness(n))); });
 }
 
 

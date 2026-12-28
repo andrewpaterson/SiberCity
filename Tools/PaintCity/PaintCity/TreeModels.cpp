@@ -142,8 +142,8 @@ static CPaint BarkPaint(const SPaint& sColour, int32 iSeed)
 	{
 		float64	k;
 
-		k = Dice(p.x * 2.2 + p.y * 2.2, p.z * 1.1, iSeed);
-		return Times(sColour, (k < .28) ? .66 : ((k > .86) ? 1.24 : 1));
+		k = Dice((p.x - p.y) * 2.6, p.z * .35 + Dice((p.x - p.y) * 2.6, iSeed) * 3, iSeed);
+		return Times(sColour, (k < .3) ? .7 : ((k > .8) ? 1.2 : 1));
 	});
 }
 
@@ -915,6 +915,31 @@ static void AddUndergrowth(CSolids* pcParts, const char* szKind, int32 iStage)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A fine cell high and one low at the outside of each of its game cells, for its picture to go as far as.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddCrownRoom(CSolids* pcParts, const STreeKind* psKind, int32 iStage)
+{
+	float64	fOut;
+	float64	x;
+	float64	y;
+	uint16	uiKind;
+	int32	i;
+
+	uiKind = (iStage >= TS_Dying) ? FK_TreeTrunk : FK_Leaves;
+	fOut = floor(PyLesser(7, psKind->fWide));
+	for (i = 0; i < 4; i++)
+	{
+		x = (i % 2 == 0) ? TREE_MIDDLE - fOut - 1 : TREE_MIDDLE + fOut;
+		y = (i / 2 == 0) ? TREE_MIDDLE - fOut - 1 : TREE_MIDDLE + fOut;
+		pcParts->Room(x, y, 5, x + 1, y + 1, 6, uiKind);
+		pcParts->Room(x, y, 20, x + 1, y + 1, 21, uiKind);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static CModel* AddNamed(CModels* pcModels, const char* szName, int32 iStage, int32 iSeed, int32 iWide)
@@ -957,6 +982,10 @@ void AddTreeModels(CModels* pcModels)
 				pcModel = AddNamed(pcModels, gasTreeKinds[ui].szName, i, iSeed, 2);
 				AddTree(pcModel, gasTreeKinds[ui].szName, i, iSeed);
 				AddUndergrowth(pcModel, gasTreeKinds[ui].szName, i);
+				if ((i >= TS_Thin) || (strcmp(gasTreeKinds[ui].szName, "willow") == 0))
+				{
+					AddCrownRoom(pcModel, &gasTreeKinds[ui], i);
+				}
 			}
 		}
 	}

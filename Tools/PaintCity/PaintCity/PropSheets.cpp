@@ -23,7 +23,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityLayout.h"
+#include "PlantPictures.h"
 #include "PropSheets.h"
+#include "TurfPaints.h"
 
 
 #define SHEET_SIDE			4		//Clear pixels round a picture, for what's painted to be a little bigger than its guide.
@@ -557,6 +559,26 @@ static bool FinishPart(SDrawnModel* psDrawn, int32 iPart, CArrayChars* paszGuide
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+void PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings)
+{
+	int32	i;
+
+	if (LayPlant(psDrawn))
+	{
+		return;
+	}
+	LayPropTurf(psDrawn);
+	for (i = 0; i < MODEL_TURNS; i++)
+	{
+		PaintView(&psDrawn->acViews[i], psDrawn->pcModel->mszName.Text(), i, pcPaintings);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Its views are painted too.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -575,10 +597,7 @@ bool FinishProps(CDrawnModels* pcDrawn, CPropPaintings* pcPaintings)
 	for (ui = 0; ui < pcDrawn->NumDrawn(); ui++)
 	{
 		psDrawn = pcDrawn->Get(ui);
-		for (i = 0; i < MODEL_TURNS; i++)
-		{
-			PaintView(&psDrawn->acViews[i], psDrawn->pcModel->mszName.Text(), i, pcPaintings);
-		}
+		PaintProp(psDrawn, pcPaintings);
 		for (i = 0; i < psDrawn->pcModel->NumParts(); i++)
 		{
 			bResult = FinishPart(psDrawn, i, &aszGuides, &aszFinished) && bResult;

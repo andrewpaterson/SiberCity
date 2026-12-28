@@ -52,6 +52,7 @@ void	PlanPropSheet(SSheetPlan* psDest, SDrawnModel* psDrawn, int32 iPart);
 
 void	OutlineView(CModelView* pcView);															//Darkens its edge, but for what's lit and wires.
 void	PaintView(CModelView* pcView, const char* szName, int32 iTurn, CPropPaintings* pcPaintings);	//What it is in the end, its outline too.
+void	PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings);								//All its views, or the pictures of a plant.
 
 bool	FinishProps(CDrawnModels* pcDrawn, CPropPaintings* pcPaintings);							//Pictures/Props.
 bool	DrawPropGuides(CDrawnModels* pcDrawn, const char* szTag, const char* szStrip, int32 iNames, char** aszNames);	//PAINTED_FOLDER.

@@ -144,23 +144,27 @@ int32 CClump::Hits(SSolidHit* asHits, const SFloat64Vec3& o, const SFloat64Vec3&
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Light on top and dark beneath in a few steps, whose edges are as ragged as leaves: PixelLab paints the leaves themselves, and it
+// copies any speckles there are.
 //
 //////////////////////////////////////////////////////////////////////////
 SPaint CClump::GetPaint(const SFloat64Vec3& p, const SFloat64Vec3& n) const
 {
-	const float64	afLight[] = {.6, .78, .95, 1.1, 1.38};
+	const float64	afLight[] = {.5, .68, .88, 1.1, 1.36};
 	float64			fEdge;
+	float64			fUp;
 	float64			b;
-	float64			k;
+	int32			iLight;
 
 	fEdge = (p.x - msMiddle.x) / mfRadius * .56 + (p.y - msMiddle.y) / mfRadius * .56 + (p.z - msMiddle.z) / mfRadius * .61;
-	if (Dice(p.x * 2.7, p.y * 2.7, p.z * 3, miSeed) < mfHole + PyGreater(0, .5 - fEdge) * .95)
+	if (Dice(p.x * 2.2, p.y * 2.2, p.z * 2.5, miSeed) < mfHole + PyGreater(0, .45 - fEdge) * .95)
 	{
 		return Open();
 	}
-	b = Dice(p.x * 2.7 + 40, p.y * 2.7, p.z * 3, miSeed);
-	k = afLight[(int32)(b * 5)] * (.86 + .26 * PyGreater(-.8, n.z));
-	return Times((b > .9) ? Blend(msLeaf, Rgb(212, 220, 150), .16) : msLeaf, k);
+	b = Dice(p.x * 2.1 + 40, p.y * 2.1, p.z * 2.4, miSeed);
+	fUp = (p.z - msMiddle.z) / mfRadius * .75 - (p.x - msMiddle.x) / mfRadius * .3 + (b - .5) * 1.5;
+	iLight = (fUp > .72) ? 4 : ((fUp > .38) ? 3 : ((fUp > .02) ? 2 : ((fUp > -.35) ? 1 : 0)));
+	return Times((iLight == 4) ? Blend(msLeaf, Rgb(212, 220, 150), .12) : msLeaf, afLight[iLight] * (.86 + .26 * PyGreater(-.8, n.z)));
 }
 
 

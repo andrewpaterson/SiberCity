@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Grounds.h"
 #include "PythonMath.h"
 #include "Sheet.h"
+#include "TurfPaints.h"
 
 
 #define NOISE_PLACES		34		//The most along a field either way.
@@ -47,19 +48,19 @@ struct SGrassSlab
 	uint32		uiSeed;
 	SPaint		sColour;
 	float64		fBare;		//How much of it is earth.
-	int32		iTufts;
+	ETurf		eTurf;
 	int32		iFlowers;	//Kinds of them.
 };
 
 
 static const SGrassSlab	gasGrass[] =
 {
-	{"grass",				1,	{36, 66, 50, false},	0,		620,	0},
-	{"flowered grass",		2,	{37, 68, 50, false},	0,		620,	2},
-	{"patchy grass",		3,	{46, 64, 46, false},	.42,	520,	0},
-	{"worn patchy grass",	4,	{48, 62, 45, false},	.52,	460,	0},
-	{"dry grass",			5,	{68, 66, 44, false},	.36,	520,	0},
-	{"worn dry grass",		6,	{66, 62, 44, false},	.5,		420,	0},
+	{"grass",				1,	{36, 66, 50, false},	0,		TF_Short,	0},
+	{"flowered grass",		2,	{37, 68, 50, false},	0,		TF_Tufted,	2},
+	{"patchy grass",		3,	{46, 64, 46, false},	.42,	TF_Short,	0},
+	{"worn patchy grass",	4,	{48, 62, 45, false},	.52,	TF_Tufted,	0},
+	{"dry grass",			5,	{68, 66, 44, false},	.36,	TF_Dry,		0},
+	{"worn dry grass",		6,	{66, 62, 44, false},	.5,		TF_Dry,		0},
 };
 
 
@@ -167,14 +168,14 @@ static SPaint Lit(const SPaint& sPaint, float64 f)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's different from place to place fades out towards the slab's edges, and no tuft crosses one, so any can be laid beside
+// What's different from place to place fades out towards the slab's edges, but for the blades, so any can be laid beside
 // any other, mirrored or not. Its corners have what's laid next to it: the same as its own nearest.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawTurf(CSheet* pcSheet, SGrassPlace* asPlaces, const SGrassSlab* psSlab, CPythonRandom* pcRandom)
+static void DrawTurf(CSheet* pcSheet, const SGrassSlab* psSlab, const CTurf* pcTurf, const CTurf* pcEarth)
 {
 	CNoiseField*	acFields;		//Big, small and fine.
-	SGrassPlace*	psPlace;
+	SGrassPlace		sPlace;
 	SPaint			sPaint;
 	float64			fAcross;
 	float64			fDown;
@@ -197,58 +198,19 @@ static void DrawTurf(CSheet* pcSheet, SGrassPlace* asPlaces, const SGrassSlab* p
 			fDown = (y + .5) / 20;
 			u = PyLesser(2.999, PyGreater(0, (fAcross + fDown) / 2));
 			v = PyLesser(2.999, PyGreater(0, (fDown - fAcross) / 2));
-			psPlace = &asPlaces[y * SLAB_WIDE + x];
-			psPlace->fIn = PyLesser(1, PyLesser(PyLesser(u, v), PyLesser(3 - u, 3 - v)) / .45);
-			fLight = .9 + (.24 * (acFields[1].Get(u, v) - .5) + .3 * (acFields[0].Get(u, v) - .5)) * psPlace->fIn + .16 * (pcRandom->Random() - .5);
+			sPlace.fIn = PyLesser(1, PyLesser(PyLesser(u, v), PyLesser(3 - u, 3 - v)) / .45);
+			fLight = .9 + (.24 * (acFields[1].Get(u, v) - .5) + .3 * (acFields[0].Get(u, v) - .5)) * sPlace.fIn;
 			fEarth = acFields[0].Get(v, u) * .7 + acFields[1].Get(v, u) * .3 + .12 * (acFields[2].Get(u, v) - .5);
-			psPlace->bGreen = !((psPlace->fIn > .25) && (fEarth < psSlab->fBare * psPlace->fIn));
+			sPlace.bGreen = !((sPlace.fIn > .25) && (fEarth < psSlab->fBare * sPlace.fIn));
 			sPaint = psSlab->sColour;
-			if (!psPlace->bGreen)
+			if (!sPlace.bGreen)
 			{
-				sPaint = (fEarth < psSlab->fBare * psPlace->fIn - .05) ? gsEarth : Rgb((sPaint.r + gsEarth.r) / 2, (sPaint.g + gsEarth.g) / 2, (sPaint.b + gsEarth.b) / 2);
+				sPaint = (fEarth < psSlab->fBare * sPlace.fIn - .05) ? gsEarth : Rgb((sPaint.r + gsEarth.r) / 2, (sPaint.g + gsEarth.g) / 2, (sPaint.b + gsEarth.b) / 2);
 			}
-			pcSheet->SetPaint(x, y, Lit(sPaint, fLight));
+			pcSheet->SetPaint(x, y, (sPlace.bGreen ? pcTurf : pcEarth)->Lay(Lit(sPaint, fLight), x, y));
 		}
 	}
 	free(acFields);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void DrawTufts(CSheet* pcSheet, SGrassPlace* asPlaces, const SGrassSlab* psSlab, CPythonRandom* pcRandom)
-{
-	const float64	afLights[] = {1.25, 1.4, 1.6, .62, .7};
-	const int32		aiHeights[] = {2, 3, 3, 4};
-	SPaint			sPaint;
-	int32			iHeight;
-	int32			i;
-	int32			j;
-	int32			x;
-	int32			y;
-
-	for (i = 0; i < psSlab->iTufts; i++)
-	{
-		x = pcRandom->Range(4, SLAB_WIDE - 4);
-		y = pcRandom->Range(6, SLAB_HIGH - 3);
-		if ((fabs(x + .5 - SLAB_WIDE / 2) / 40 + abs(y - SLAB_HIGH / 2) / 20.0 > 2.8) || (!asPlaces[y * SLAB_WIDE + x].bGreen && (pcRandom->Random() < .7)))
-		{
-			continue;
-		}
-		sPaint = Lit(psSlab->sColour, afLights[pcRandom->Below(5)]);
-		iHeight = aiHeights[pcRandom->Below(4)];
-		for (j = 0; j < iHeight; j++)
-		{
-			pcSheet->SetPaint(x + ((j > 2) ? 1 : 0), y - j, sPaint);
-		}
-		if (pcRandom->Random() < .5)
-		{
-			pcSheet->SetPaint(x + 1, y, sPaint);
-			pcSheet->SetPaint(x + 1, y - 1, sPaint);
-		}
-	}
 }
 
 
@@ -298,20 +260,24 @@ static bool SaveSlab(CSheet* pcSheet, const char* szName)
 bool DrawGrass(int iArguments, char** aszArguments)
 {
 	CPythonRandom	cRandom;
-	SGrassPlace*	asPlaces;
+	CTurf			cTurf;
+	CTurf			cEarth;
 	CSheet			cSheet;
 	bool			bResult;
 	size			ui;
 	int32			i;
 
-	asPlaces = (SGrassPlace*)malloc(SLAB_WIDE * SLAB_HIGH * sizeof(SGrassPlace));
-	bResult = true;
-	for (ui = 0; ui < sizeof(gasGrass) / sizeof(SGrassSlab); ui++)
+	bResult = cEarth.Init(TF_Earth);
+	for (ui = 0; bResult && (ui < sizeof(gasGrass) / sizeof(SGrassSlab)); ui++)
 	{
+		bResult = cTurf.Init(gasGrass[ui].eTurf);
+		if (!bResult)
+		{
+			break;
+		}
 		cRandom.Init(gasGrass[ui].uiSeed);
 		cSheet.Init(SLAB_WIDE, SLAB_HIGH);
-		DrawTurf(&cSheet, asPlaces, &gasGrass[ui], &cRandom);
-		DrawTufts(&cSheet, asPlaces, &gasGrass[ui], &cRandom);
+		DrawTurf(&cSheet, &gasGrass[ui], &cTurf, &cEarth);
 		for (i = 0; i < gasGrass[ui].iFlowers; i++)
 		{
 			DrawFlowers(&cSheet, gasFlowers[i], &cRandom);
@@ -319,8 +285,9 @@ bool DrawGrass(int iArguments, char** aszArguments)
 		bResult = SaveSlab(&cSheet, gasGrass[ui].szName) && bResult;
 		cSheet.Kill();
 		cRandom.Kill();
+		cTurf.Kill();
 	}
-	free(asPlaces);
+	cEarth.Kill();
 	return bResult;
 }
 

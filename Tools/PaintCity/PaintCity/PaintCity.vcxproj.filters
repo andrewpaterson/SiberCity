@@ -261,6 +261,12 @@
     <ClCompile Include="PropGuides.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="PlantPictures.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
+    <ClCompile Include="TurfPaints.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="PropPainter.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -498,6 +504,12 @@
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PropCommands.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PlantPictures.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="TurfPaints.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PropPaintings.h">

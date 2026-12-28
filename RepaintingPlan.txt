@@ -187,7 +187,8 @@ What was built
 Left out, and why
 -----------------
 - Vehicles (9). Their sheets have to agree from every side, and a painting of each side doesn't.
-- Trees are as their models are. PixelLab put pale outlines round the leaves, twice.
+- Trees, bushes and grass, then. They were painted on 28 December 2026, from words and not over their models: see
+  scripts/propmodels/README.md.
 - Plain asphalt, yards and water stay plain, as they're most of what's seen. Eight painted slabs came out worse than what
   was there and weren't used.
 - Only 2 of the 6 police stations have cells, 4 each. The others have no room for them. People are locked up in

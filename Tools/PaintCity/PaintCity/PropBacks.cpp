@@ -249,9 +249,9 @@ static void FindBacks(CArraySeenBacks* pasDest, CDrawnModels* pcDrawn, CPropPain
 	for (ui = 0; ui < pcDrawn->NumDrawn(); ui++)
 	{
 		sBack.psDrawn = pcDrawn->Get(ui);
+		PaintProp(sBack.psDrawn, pcPaintings);
 		for (iTurn = 0; iTurn < MODEL_TURNS; iTurn++)
 		{
-			PaintView(&sBack.psDrawn->acViews[iTurn], sBack.psDrawn->pcModel->mszName.Text(), iTurn, pcPaintings);
 			afFlat[iTurn] = GetFlatShare(&sBack.psDrawn->acViews[iTurn]);
 			FindLook(&asLooks[iTurn], &sBack.psDrawn->acViews[iTurn]);
 		}

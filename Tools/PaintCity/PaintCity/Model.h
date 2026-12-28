@@ -38,6 +38,7 @@ struct SViewPixel
 	bool			bSeen;
 	bool			bKeep;		//Lit, and never painted over.
 	bool			bWire;
+	bool			bWeed;		//Of a plant on the ground.
 	bool			bTurned;	//It's of what turns.
 	uint8			uiPart;		//The game cell it's in, row by row from the north west.
 	float64			fAlong;		//How far east on the model it's of.

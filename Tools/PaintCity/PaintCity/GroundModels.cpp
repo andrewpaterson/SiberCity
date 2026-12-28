@@ -182,9 +182,9 @@ static void MakeHedge(CModels* pcModels, const char* szName, const char* szSeed,
 //////////////////////////////////////////////////////////////////////////
 static void MakeHedges(CModels* pcModels)
 {
-	MakeHedge(pcModels, "hedge well", "well", 46, Rgb(56, 98, 70), .05, true);
-	MakeHedge(pcModels, "hedge thin", "thin", 30, Rgb(88, 102, 64), .22, false);
-	MakeHedge(pcModels, "hedge dying", "dying", 17, Rgb(118, 92, 56), .36, false);
+	MakeHedge(pcModels, "hedge well", "well", 46, Rgb(40, 72, 50), .05, true);
+	MakeHedge(pcModels, "hedge thin", "thin", 30, Rgb(62, 72, 48), .22, false);
+	MakeHedge(pcModels, "hedge dying", "dying", 17, Rgb(88, 70, 46), .36, false);
 }
 
 

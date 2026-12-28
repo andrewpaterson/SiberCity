@@ -28,6 +28,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Commands.h"
 #include "Grounds.h"
 #include "PythonMath.h"
+#include "PlantPictures.h"
 #include "Sheet.h"
 #include "TextFiles.h"
 
@@ -51,7 +52,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 static const char* const	gaszSlabs[] =
 {
 	"stained yard", "rubble ground", "waste ground", "mended asphalt", "wet asphalt", "puddled asphalt", "crazed asphalt", "worn asphalt", "wet cobble", "patched roofing felt", "walked roof gravel",
-	"steel roof", "shell roof", "oily water", "neon water", "grass", "patchy grass", "dry grass",
+	"steel roof", "shell roof", "oily water", "neon water",
 };
 
 
@@ -250,7 +251,7 @@ static SPaint MixGround(const SPaint& sPainted, const SPaint& sGuide, float64 fP
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those of water and grass are left as they were outside the diamond, as they're laid next to other slabs.
+// Those of water are left as they were outside the diamond, as they're laid next to other slabs.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool IsNextToOthers(const char* szName)
@@ -259,7 +260,7 @@ static bool IsNextToOthers(const char* szName)
 
 	szLast = strrchr(szName, ' ');
 	szLast = (szLast != NULL) ? szLast + 1 : szName;
-	return (strcmp(szLast, "water") == 0) || (strcmp(szLast, "grass") == 0);
+	return strcmp(szLast, "water") == 0;
 }
 
 
@@ -419,7 +420,7 @@ static bool Finish(int iArguments, char** aszArguments)
 
 static const SCommand	gasGroundCommands[] =
 {
-	{"grass",	0,	DrawGrass,	"",				"the slabs of grass, drawn"},
+	{"grass",	0,	DrawGrass,	"",				"the slabs of grass, with the turf that's painted in " PLANTS_FOLDER},
 	{"water",	0,	DrawWater,	"",				"the slabs of the canal's water, drawn"},
 	{"guides",	1,	DrawGuides,	"<strip.png>",	"\"feature <name> guide.png\" of each slab and cliff as it is now, to paint"},
 	{"finish",	0,	Finish,		"",				"the slabs and cliffs, from their guides and what's painted.  Which take and how much of it shows is in features.json"},
