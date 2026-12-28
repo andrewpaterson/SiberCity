@@ -259,7 +259,7 @@ static bool AppendProp(CChars* pszThings, CChars* pszBoxes, int32* piBoxes, SDra
 		printf("%s: its name's too long, or it's on too many game cells\n", pcModel->mszName.Text());
 		return false;
 	}
-	snprintf(szText, sizeof(szText), "\t{%s,\t%d,\t%d,\t\"%s\"},\n", szProp, (int)pcModel->miWide, (int)pcModel->miDeep, pcModel->mszName.Text());
+	snprintf(szText, sizeof(szText), "\t{%s,\t%d,\t%d,\t\"%s\"%s},\n", szProp, (int)pcModel->miWide, (int)pcModel->miDeep, pcModel->mszName.Text(), psDrawn->bSided ? ",\ttrue" : "");
 	pszThings->Append(szText);
 	for (i = 0; i < pcModel->NumParts(); i++)
 	{

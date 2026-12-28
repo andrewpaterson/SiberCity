@@ -77,7 +77,8 @@ which writes for the 20 most used pictures not yet made:
   PixelLab.
 - `FacadeGuides`: every style's sheets of walls, 256 by 256: its own, ` more` and ` doors`, which has the double doors.
 - `PropGuides`: every prop's sheet, on a clear background: one picture for each way it's turned that looks different, side
-  by side. A vehicle is on one sheet, its two halves together, and is cut in two as it's read.
+  by side. Two that its fine cells are the same in are one picture, but not of what's `true` in PropBoxes.cpp's `gasThings`: that has a
+  front, which its cells don't tell. A vehicle is on one sheet, its two halves together, and is cut in two as it's read.
 - `Palette.gpl`: the 256 colours of the SFT65, for Aseprite's Load Palette. Pictures are not painted in it.
 
 Guides and sheets are in each thing's true colours, with the joints between slabs and along kerbs already drawn, and

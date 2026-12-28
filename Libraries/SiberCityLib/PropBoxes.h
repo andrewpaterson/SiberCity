@@ -40,11 +40,13 @@ struct SBoxedThing
 	int32			iWide;
 	int32			iDeep;
 	const char*		szName;
+	bool			bSided;		//It has a picture for each turn, though its cells are the same in some: its front isn't its back.
 };
 
 
 bool				IsBoxed(uint16 uiProp);
 const SBoxedThing*	GetBoxedThing(uint16 uiProp);
+bool				IsSided(uint16 uiProp);
 void				GetBoxedName(char* szDest, size uiSize, uint16 uiProp);
 void				MakeBoxedProp(uint16 uiProp, SFinePattern* pasLevels);
 SInt32Vec2			GetThingSize(uint16 uiProp, uint8 uiTurn);

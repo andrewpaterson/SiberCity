@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/NativeThread.h"
 #include "ThreadLib/WorkerThreadJobs.h"
+#include "PropBoxes.h"
 #include "PropPictures.h"
 #include "VehiclePictures.h"
 
@@ -226,7 +227,8 @@ void CPropPictures::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // A picture for each of its turns that doesn't look like one before it,
-// and is ever seen.  None's drawn yet.
+// and is ever seen.  Its cells don't tell what's painted on its front.
+// None's drawn yet.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPropPictures::AddProp(uint16 uiProp)
@@ -247,7 +249,7 @@ void CPropPictures::AddProp(uint16 uiProp)
 			continue;
 		}
 		bSame = false;
-		for (uiSame = 0; !bSame && (uiSame < uiTurn); uiSame++)
+		for (uiSame = 0; !bSame && !IsSided(uiProp) && (uiSame < uiTurn); uiSame++)
 		{
 			bSame = !IsHung(uiProp) || (uiSame == CS_North);
 			for (i = 0; bSame && (i < (int32)PATTERN_CELLS * psShape->iLevels); i++)

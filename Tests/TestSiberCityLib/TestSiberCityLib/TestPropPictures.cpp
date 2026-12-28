@@ -344,6 +344,49 @@ static void TestPropGuidesTogether(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What has a front has a picture for each of its turns, though its cells
+// are the same turned half round.  Without one it shares them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPropSides(void)
+{
+	CPropTable		cProps;
+	CPropPictures	cPictures;
+	uint16			uiProp;
+	uint8			uiTurn;
+	int32			iSided;
+	int32			iWrong;
+
+	cProps.Init();
+	cPictures.Init(&cProps, NULL);
+	AssertTrue(IsSided(PR_ControlCabinet));
+	AssertTrue(IsSided(PR_BunkBed));
+	AssertFalse(IsSided(PR_GasBottle));
+	AssertFalse(IsSided(PR_Tree));
+	AssertTrue(cPictures.Find(PR_GasBottle, CS_North) == cPictures.Find(PR_GasBottle, CS_South));
+
+	iSided = 0;
+	iWrong = 0;
+	for (uiProp = 0; uiProp < PR_Max; uiProp++)
+	{
+		if (IsSided(uiProp))
+		{
+			iSided++;
+			for (uiTurn = 0; uiTurn < PATTERN_TURNS; uiTurn++)
+			{
+				iWrong += (cPictures.Get(cPictures.Find(uiProp, uiTurn))->uiTurn == uiTurn) ? 0 : 1;
+			}
+		}
+	}
+	AssertTrue(iSided > 100);
+	AssertInt(0, iWrong);
+	cPictures.Kill();
+	cProps.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestPropPictures(void)
@@ -358,6 +401,7 @@ void TestPropPictures(void)
 
 	TestPropGuides();
 	TestPropGuidesTogether();
+	TestPropSides();
 	TestPropSheets();
 	TestPropsDrawn();
 

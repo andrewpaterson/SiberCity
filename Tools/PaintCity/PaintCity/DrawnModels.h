@@ -29,6 +29,7 @@ struct SDrawnModel
 	CModel*		pcModel;
 	uint16*		auiKinds;		//EFineKind, as CModel::FillCells has them.
 	CModelView	acViews[MODEL_TURNS];
+	bool		bSided;			//It looks different in turns that its cells are the same in, as what has a front and a back does.
 };
 
 

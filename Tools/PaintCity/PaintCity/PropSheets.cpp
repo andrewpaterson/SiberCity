@@ -19,6 +19,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "SiberCityLib/CityLayout.h"
@@ -30,6 +31,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SHEET_BOTTOM		2
 #define SHEET_MOST			256
 #define FILE_NAME_ENDING	13		//" 01234567.png"
+#define SIDE_FAR			40		//As far as this from another, in all of its red, green and blue, a pixel is different: a model's grain isn't.
+#define SIDE_SHARE			.04		//And with more of it different than this it's another side of the thing.
 
 
 //One game cell of a prop, from its lowest and least fine cell.
@@ -302,6 +305,85 @@ static void PlaceTurns(SSheetPlan* psPlan)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static int32 GetFarness(const SPaint& a, const SPaint& b) { return abs(a.r - b.r) + abs(a.g - b.g) + abs(a.b - b.b); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much of a part looks different in two turns that its cells are the same in, from 0 to 1.
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetDifference(SDrawnModel* psDrawn, int32 iPart, const SSheetTurn* psOne, const SSheetTurn* psOther)
+{
+	SViewPixel*	psPixel;
+	SViewPixel*	psBeside;
+	int32		iAll;
+	int32		iDifferent;
+	int32		x;
+	int32		y;
+	bool		bSeen;
+	bool		bBeside;
+
+	iAll = 0;
+	iDifferent = 0;
+	for (y = 0; y < psOne->iHeight; y++)
+	{
+		for (x = 0; x < psOne->iWidth; x++)
+		{
+			psPixel = psDrawn->acViews[psOne->iTurn].Get(psOne->iViewLeft + x, psOne->iViewTop + y);
+			psBeside = psDrawn->acViews[psOther->iTurn].Get(psOther->iViewLeft + x, psOther->iViewTop + y);
+			bSeen = (psPixel != NULL) && psPixel->bSeen && (psPixel->uiPart == iPart);
+			bBeside = (psBeside != NULL) && psBeside->bSeen && (psBeside->uiPart == iPart);
+			iAll += (bSeen || bBeside) ? 1 : 0;
+			iDifferent += ((bSeen != bBeside) || (bSeen && (GetFarness(psPixel->sColour, psBeside->sColour) > SIDE_FAR))) ? 1 : 0;
+		}
+	}
+	return (iAll > 0) ? (float64)iDifferent / iAll : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By how it's modelled and not how it's painted, so that the city's table is right whichever painting is chosen.
+//
+//////////////////////////////////////////////////////////////////////////
+bool HasSides(SDrawnModel* psDrawn)
+{
+	SPartCells	asTurned[MODEL_TURNS];
+	SSheetTurn	asTurns[MODEL_TURNS];
+	SPartBox	sBox;
+	int32		iPart;
+	int32		iTurn;
+	int32		i;
+
+	if (IsHung(&psDrawn->pcModel->mszName))
+	{
+		return false;
+	}
+	for (iPart = 0; iPart < psDrawn->pcModel->NumParts(); iPart++)
+	{
+		FindPartBox(&sBox, psDrawn, iPart);
+		for (iTurn = 0; iTurn < MODEL_TURNS; iTurn++)
+		{
+			TurnPartCells(&asTurned[iTurn], psDrawn, iPart, &sBox, iTurn);
+			PlanTurn(&asTurns[iTurn], psDrawn->pcModel, iPart, &sBox, iTurn);
+			for (i = 0; i < iTurn; i++)
+			{
+				if ((memcmp(&asTurned[i], &asTurned[iTurn], sizeof(SPartCells)) == 0) && (GetDifference(psDrawn, iPart, &asTurns[iTurn], &asTurns[i]) > SIDE_SHARE))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void PlanPropSheet(SSheetPlan* psDest, SDrawnModel* psDrawn, int32 iPart)
 {
 	SPartCells	asTurned[MODEL_TURNS];		//Of those that are on the sheet.
@@ -322,7 +404,7 @@ void PlanPropSheet(SSheetPlan* psDest, SDrawnModel* psDrawn, int32 iPart)
 		}
 		TurnPartCells(&asTurned[psDest->iTurns], psDrawn, iPart, &sBox, iTurn);
 		bSame = false;
-		for (i = 0; (i < psDest->iTurns) && !bHung; i++)
+		for (i = 0; (i < psDest->iTurns) && !bHung && !psDrawn->bSided; i++)
 		{
 			bSame = bSame || (memcmp(&asTurned[i], &asTurned[psDest->iTurns], sizeof(SPartCells)) == 0);
 		}

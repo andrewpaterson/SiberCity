@@ -418,18 +418,6 @@ SInt32Vec3 GetOnThing(SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, int32 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A thing that's the same shape turned half round has one picture for both (CPropPictures), and so its pillow is
-// always at its north or its east.
-//
-//////////////////////////////////////////////////////////////////////////
-static uint8 GetPaintedTurn(uint16 uiProp, uint8 uiTurn)
-{
-	return ((uiProp == PR_BunkBed) || (uiProp == PR_Cot) || (uiProp == PR_CellBunk)) ? (uint8)(uiTurn & 1) : uiTurn;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // One for each of those who can use it at once, if it can be got to.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -455,7 +443,7 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 	SetSpotNeed(&sSpot, psKind->uiTask, psKind->uiNeed, psKind->uiAmount);
 	sSpot.uiAt = psKind->uiAt;
 	sSpot.uiFacing = (sSpot.uiUse == SU_Behind) ? (uint8)GetOppositeSide((ECitySide)uiTurn) : uiTurn;
-	sSpot.uiBodyFacing = (uint8)GetOppositeSide((ECitySide)GetPaintedTurn(psProp->uiProp, uiTurn));
+	sSpot.uiBodyFacing = (uint8)GetOppositeSide((ECitySide)uiTurn);
 	bWork = (sSpot.uiAt == PAT_Round) || (sSpot.uiAt == PAT_Post);
 	for (i = 0; i < iPlaces; i++)
 	{

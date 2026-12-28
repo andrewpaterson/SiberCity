@@ -66,6 +66,10 @@ front on a plain back, as soon as it's told or can see what the thing is, so wha
 PixelLab only finishes it. Look at a painted back for screens, doors and lamps before it's used, and for whether it's still in
 the guide's place, as one that has moved gets ragged edges. `again backs`, `again rears` and `again behind` are the sheets of them.
 
+What has a front has a picture for each of its four turns, even where its fine cells are the same in two. `props boxes` finds which
+those are from how the models look, before they're painted, and says so in PropBoxes.cpp: run it when a front has been put on a
+model or taken off one, and then `props finish`, or the city won't take the sheet as it's not the size it should be.
+
 How much of a painting shows is in `PropPainter.cpp`: `gasFirstWeights` and `gasAgainWeights`, for those that aren't like the
 rest, and `gasUnpainted`, whose first paintings aren't used in some turns. The things in its `gaszCut` have the outline they
 were painted with: what PixelLab left clear round them, inside their model's outline, isn't in their pictures. What's lit and

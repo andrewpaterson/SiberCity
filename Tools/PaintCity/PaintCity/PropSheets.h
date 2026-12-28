@@ -37,7 +37,7 @@ struct SSheetTurn
 };
 
 
-//A finished sheet, just as CPropPictures::PlanSheet has it in the city: only the turns that differ.
+//A finished sheet, just as CPropPictures::PlanSheet has it in the city: only the turns that differ, or all of them if it's sided.
 struct SSheetPlan
 {
 	int32		iWidth;
@@ -47,6 +47,7 @@ struct SSheetPlan
 };
 
 
+bool	HasSides(SDrawnModel* psDrawn);																//SDrawnModel's bSided, before anything's painted on its views.
 void	PlanPropSheet(SSheetPlan* psDest, SDrawnModel* psDrawn, int32 iPart);
 
 void	OutlineView(CModelView* pcView);															//Darkens its edge, but for what's lit and wires.

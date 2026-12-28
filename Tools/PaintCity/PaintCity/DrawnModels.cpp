@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityLayout.h"
 #include "ThreadLib/WorkerThreadJobs.h"
 #include "DrawnModels.h"
+#include "PropSheets.h"
 
 
 #define DRAW_THREADS	32
@@ -60,6 +61,7 @@ static void RunDrawJob(void* pvJob)
 		{
 			psDrawn->pcModel->Draw(&psDrawn->acViews[iTurn], iTurn);
 		}
+		psDrawn->bSided = HasSides(psDrawn);
 	}
 }
 
