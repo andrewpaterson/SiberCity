@@ -20,9 +20,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "CityTraffic.h"
 #include "ServiceParking.h"
+#include "StreetBuilder.h"
 
 
 #define SERVICE_MOST	5		//At one building.
+#define SERVICE_HIGH	4		//Fine cells over the ground that have to be clear for one.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -39,6 +41,71 @@ uint8 GetServiceVehicle(ELotUse eUse)
 	case LU_Warehouse:	return VK_RubbishTruck;
 	default:			return VK_Max;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lot that a game cell's in, or that it's right in front of on the pavement.  NULL if there's none, or it isn't where the city keeps its
+// own.
+//
+//////////////////////////////////////////////////////////////////////////
+static SLayoutLot* FindServiceLot(CCityLayout* pcLayout, int32 x, int32 y)
+{
+	SLayoutLot*	psLot;
+	SInt32Vec2	sStep;
+	int32		iSide;
+	int32		i;
+
+	psLot = pcLayout->GetLotAt(x, y);
+	if (psLot != NULL)
+	{
+		return (GetServiceVehicle(psLot->eUse) != VK_Max) ? psLot : NULL;
+	}
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sStep = GetSideStep((ECitySide)iSide);
+		for (i = 0; (i < PAVEMENT_MOST) && (pcLayout->GetGround(x + i * sStep.x, y + i * sStep.y) == CG_Pavement); i++)
+		{
+		}
+		psLot = pcLayout->GetLotAt(x + i * sStep.x, y + i * sStep.y);
+		if ((i > 0) && (psLot != NULL) && (psLot->eFront == GetOppositeSide((ECitySide)iSide)) && (GetServiceVehicle(psLot->eUse) != VK_Max))
+		{
+			return psLot;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one of the city's own comes over it, in the lot or on the pavement, on its way out by the front.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsBeforeServiceVehicle(CCityLayout* pcLayout, CCityGrid* pcGrid, int32 x, int32 y)
+{
+	SLayoutLot*	psLot;
+	SCityProp*	psProp;
+	SInt32Vec2	sCell;
+	int32		iAlong;
+	int32		iBack;
+
+	psLot = FindServiceLot(pcLayout, x, y);
+	if (psLot == NULL)
+	{
+		return false;
+	}
+	GetPlaceInLot(psLot, x, y, &iAlong, &iBack);
+	for (iBack++; iBack < GetLotDepth(psLot); iBack++)
+	{
+		sCell = GetLotPlace(psLot, iAlong, iBack);
+		if (pcGrid->GetProps(sCell.x, sCell.y, &psProp) > 0)
+		{
+			return IsOwnVehicle(psProp->uiProp) && !IsTail(psProp->uiProp);
+		}
+	}
+	return false;
 }
 
 
@@ -154,29 +221,64 @@ bool CServiceParking::IsBesideAnother(int32 x, int32 y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// With room to walk between any two of them, and not in anybody's way to a door.
+// Whether there's nothing in front of it as far as a street, nor parked there or right beside that.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CServiceParking::IsWayOut(SInt32Vec2 sNose, ECitySide eFront)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sCell;
+	int32		iX;
+	int32		iY;
+
+	sStep = GetSideStep(eFront);
+	sCell = sNose + sStep;
+	while (mpcLayout->IsInside(sCell.x, sCell.y) && (mpcLayout->GetGround(sCell.x, sCell.y) >= CG_Pavement))
+	{
+		iX = sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2;
+		iY = sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2;
+		if (mpcGrid->HasProps(sCell.x, sCell.y) || mpcGrid->HasSolid(iX, iY, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT + 1, SERVICE_HIGH))
+		{
+			return false;
+		}
+		sCell += sStep;
+	}
+	return mpcLayout->IsInside(sCell.x, sCell.y) && (mpcLayout->GetGround(sCell.x, sCell.y) == CG_Street) && !mpcGrid->HasProps(sCell.x, sCell.y) &&
+		!mpcGrid->HasProps(sCell.x + sStep.y, sCell.y + sStep.x) && !mpcGrid->HasProps(sCell.x - sStep.y, sCell.y - sStep.x);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From the front backwards, and first those that come straight out from there on to the road, with room to walk between any two of them,
+// and not in anybody's way to a door.
 //
 //////////////////////////////////////////////////////////////////////////
 size CServiceParking::ParkIn(size uiLot, uint8 uiKind)
 {
 	SLayoutLot*	psLot;
-	SInt32Vec2	sBehind;
+	SInt32Vec2	sNose;
+	SInt32Vec2	sTail;
+	uint16		uiNose;
 	size		uiParked;
-	int32		x;
-	int32		y;
+	int32		iAlong;
+	int32		iBack;
+	int32		i;
 
 	psLot = mpcLayout->GetLots()->Get(uiLot);
-	sBehind = GetSideStep(GetOppositeSide(psLot->eFront));
+	uiNose = GetVehicleProp(uiKind, 0);
 	uiParked = 0;
-	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+	for (i = 0; i < 2 * (GetLotDepth(psLot) - 1); i++)
 	{
-		for (x = psLot->cRect.GetLeft(); (x < psLot->cRect.GetRight()) && (uiParked < SERVICE_MOST); x++)
+		iBack = i % (GetLotDepth(psLot) - 1);
+		for (iAlong = 0; (iAlong < GetLotLength(psLot)) && (uiParked < SERVICE_MOST); iAlong++)
 		{
-			if (IsClear(x, y, uiLot, GetVehicleProp(uiKind, 0), psLot->eFront) && IsClear(x + sBehind.x, y + sBehind.y, uiLot, GetOtherHalf(GetVehicleProp(uiKind, 0)), GetOppositeSide(psLot->eFront)) &&
-				mpcGrid->IsSameGround(x, y, x + sBehind.x, y + sBehind.y) &&
-				!IsBesideAnother(x, y) && !IsBesideAnother(x + sBehind.x, y + sBehind.y))
+			sNose = GetLotPlace(psLot, iAlong, iBack);
+			sTail = GetLotPlace(psLot, iAlong, iBack + 1);
+			if (IsClear(sNose.x, sNose.y, uiLot, uiNose, psLot->eFront) && IsClear(sTail.x, sTail.y, uiLot, GetOtherHalf(uiNose), GetOppositeSide(psLot->eFront)) && mpcGrid->IsSameGround(sNose.x, sNose.y, sTail.x, sTail.y) &&
+				!IsBesideAnother(sNose.x, sNose.y) && !IsBesideAnother(sTail.x, sTail.y) && ((i != iBack) || IsWayOut(sNose, psLot->eFront)))
 			{
-				Park(SInt32Vec2(x, y), GetVehicleProp(uiKind, 0), psLot->eFront);
+				Park(sNose, uiNose, psLot->eFront);
 				uiParked++;
 			}
 		}

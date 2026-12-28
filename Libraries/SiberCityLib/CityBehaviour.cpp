@@ -583,7 +583,7 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 
 	if (IsDriverTask(GetPost(uiPost)->uiTask))
 	{
-		return GetWorkKind(FindDriverKind(GetArea(GetPost(uiPost)->uiWorkplace)->uiKind, GetPost(uiPost)->uiTask));
+		return GetWorkKind(FindDriverKind(GetArea(GetPost(uiPost)->uiWorkplace)->uiKind, mcVehicles.Get(mcVehicles.GetOfPost(uiPost))->uiKind));
 	}
 	uiSpot = GetPostSpot(uiPost);
 	uiKind = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetWorkKindOf(uiSpot) : (uint8)WORK_KIND_NONE;
@@ -1687,6 +1687,9 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return true;
 	case PAT_Beat:
 		FindBeat(uiWho, psAt);
+		return true;
+	case PAT_FarBeat:
+		FindFarBeat(uiWho, psAt);
 		return true;
 	case PAT_Stop:
 		return FindStop(uiWho, psAt);

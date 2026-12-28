@@ -120,7 +120,7 @@ protected:
 	void		AddDrivers(void);
 	bool		IsPostAt(uint16 uiArea, uint32 uiSpot);
 	uint32		FindDriversSpot(uint16 uiArea);
-	uint16		AddDriver(uint16 uiVehicle);
+	uint16		AddDriver(uint16 uiVehicle, int32 iShift);
 	void		ShareOutWork(void);
 	void		MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiWorkers);
 	uint16		AddCellOnce(CArrayTemplate<SInt32Vec2>* pasCells, SInt32Vec2 sCell);

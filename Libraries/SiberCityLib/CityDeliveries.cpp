@@ -35,6 +35,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STOP_WANTED			150		//Game cells further that they go to a shop that has as few things left as
 #define STOP_FEW			6		//this.
 #define STOP_MINUTES		170		//That one takes, with the way there.
+#define FAR_BEAT_FAR		160		//Game cells from their station that constables go by car,
+#define FAR_BEAT_NEAR		40		//and how much nearer to it, or to where they are, nobody needs to,
+#define FAR_BEAT_WALK		20		//and how far from where they might park.
+#define FAR_BEAT_MINUTES	180		//That one takes, there and back.
+#define FAR_BEAT_TRIES		200
+#define FAR_BEAT_FOUND		5		//The best of so many.
+#define FAR_BEAT_APART		80		//Game cells from any other officer that are as good as any more.
 #define BROUGHT_ONCE_IN		(DAYS_IN_WEEK * MINUTES_IN_DAY)
 #define TAKEN_BACK_FAR		60		//Game cells from where it belongs that a vehicle of their work's is taken back from,
 #define TAKEN_BACK_NEAR		60		//by its driver if they're as near to it as this.
@@ -88,7 +95,7 @@ bool CCityBehaviour::IsOnRound(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // What they drive for their work, while they're on a round with it or if it's been left far from where it belongs and they're near it: they
-// take it home, or back again.  BEHAVIOUR_NONE otherwise.
+// take it home, or back again.  Officers share theirs, so they've only one that's near them.  BEHAVIOUR_NONE otherwise.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
@@ -97,20 +104,22 @@ uint16 CCityBehaviour::GetWorkVehicle(uint16 uiWho)
 	SInt32Vec2		sStands;
 	uint16			uiPost;
 	uint16			uiVehicle;
+	bool			bOnRound;
 
 	uiPost = GetPerson(uiWho)->uiPost;
 	uiVehicle = (uiPost != BEHAVIOUR_NONE) ? mcVehicles.GetOfPost(uiPost) : (uint16)BEHAVIOUR_NONE;
-	if ((uiVehicle == BEHAVIOUR_NONE) || IsOnRound(uiWho))
+	bOnRound = IsOnRound(uiWho);
+	if ((uiVehicle == BEHAVIOUR_NONE) || (bOnRound && (GetTaskOf(uiWho) != PTA_PatrolFar)))
 	{
 		return uiVehicle;
 	}
 	psPlace = mcVehicles.GetPlace(mcVehicles.Get(uiVehicle)->uiPlace);
 	sStands.Init(psPlace->uiX, psPlace->uiY);
-	if ((GetCellsApart(sStands, GetPlaceCell(GetPost(uiPost)->sPlace)) <= TAKEN_BACK_FAR) || (GetCellsApart(sStands, GetPlaceCell(GetPlace(uiWho))) > TAKEN_BACK_NEAR))
+	if (GetCellsApart(sStands, GetPlaceCell(GetPlace(uiWho))) > TAKEN_BACK_NEAR)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	return uiVehicle;
+	return (bOnRound || (GetCellsApart(sStands, GetPlaceCell(GetPost(uiPost)->sPlace)) > TAKEN_BACK_FAR)) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 }
 
 
@@ -334,4 +343,115 @@ bool CCityBehaviour::Collect(uint16 uiWho)
 		return true;
 	}
 	return CPersonWorld::Collect(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Game cells to the nearest officer who's at work, but for one.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityBehaviour::GetFarFromPolice(uint16 uiWho, SInt32Vec2 sCell)
+{
+	uint16	uiOther;
+	uint16	ui;
+	int32	iNearest;
+
+	iNearest = INT32_MAX;
+	for (ui = 0; ui < NumPosts(); ui++)
+	{
+		uiOther = GetPost(ui)->uiWho;
+		if ((GetPost(ui)->uiDress == PDR_Police) && (uiOther != BEHAVIOUR_NONE) && (uiOther != uiWho) && IsWorking(uiOther))
+		{
+			iNearest = Lesser(iNearest, GetCellsApart(sCell, GetPlaceCell(GetPlace(uiOther))));
+		}
+	}
+	return iNearest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The car that whoever has a post shares, if it stands somewhere far from their station and nobody's driving it: whoever left it there was
+// called away.  BEHAVIOUR_NONE otherwise.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindLeftVehicle(uint16 uiPost)
+{
+	SParkingPlace*	psPlace;
+	uint16			uiVehicle;
+
+	uiVehicle = mcVehicles.GetOfPost(uiPost);
+	if ((uiVehicle == BEHAVIOUR_NONE) || (mcDrives.GetDriver(uiVehicle) != BEHAVIOUR_NONE))
+	{
+		return BEHAVIOUR_NONE;
+	}
+	psPlace = mcVehicles.GetPlace(mcVehicles.Get(uiVehicle)->uiPlace);
+	return (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(GetPost(uiPost)->sPlace)) > TAKEN_BACK_FAR) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somewhere in the streets that they can park near, not too far, that's far from any other officer.  It's near their station as for anyone on foot, if
+// somebody else has the car, it's too late to go far or there's nowhere to go with it.  A car that was left somewhere is fetched first.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::FindFarBeat(uint16 uiWho, SStepAt* psAt)
+{
+	SDriveFoot*		psFoot;
+	SInt32Vec2		sStation;
+	SInt32Vec2		sHere;
+	SInt32Vec2		sCell;
+	uint16			uiVehicle;
+	int32			iFound;
+	int32			iFar;
+	int32			iGood;
+	int32			iBest;
+	int32			i;
+
+	FindBeat(uiWho, psAt);
+	if ((mcDrives.GetWays() == NULL) || !IsDue(uiWho, FAR_BEAT_MINUTES))
+	{
+		return;
+	}
+	uiVehicle = GetWorkVehicle(uiWho);
+	if (uiVehicle == BEHAVIOUR_NONE)
+	{
+		uiVehicle = FindLeftVehicle(GetPerson(uiWho)->uiPost);
+		if (uiVehicle != BEHAVIOUR_NONE)
+		{
+			psAt->sPlace = GetStreetPlace(mcDrives.GetWays()->GetFoot(mcVehicles.Get(uiVehicle)->uiPlace)->sCell);
+		}
+		return;
+	}
+	if (mcDrives.GetDriver(uiVehicle) != BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	sStation = GetPlaceCell(GetPost(GetPerson(uiWho)->uiPost)->sPlace);
+	sHere = GetPlaceCell(GetPlace(uiWho));
+	iFound = 0;
+	iBest = INT32_MIN;
+	for (i = 0; (i < FAR_BEAT_TRIES) && (iFound < FAR_BEAT_FOUND); i++)
+	{
+		//A little way from where they'd park if they can walk there, or right beside it.
+		psFoot = mcDrives.GetWays()->GetFoot(Random(0, (int32)mcVehicles.NumPlaces() - 1));
+		sCell.x = psFoot->sCell.x + Random(-FAR_BEAT_WALK, FAR_BEAT_WALK);
+		sCell.y = psFoot->sCell.y + Random(-FAR_BEAT_WALK, FAR_BEAT_WALK);
+		sCell = msParts.pcPaths->IsWithin(psFoot->sCell, sCell, FAR_BEAT_WALK * 2) ? sCell : psFoot->sCell;
+		iFar = GetCellsApart(sStation, sCell);
+		if ((iFar < FAR_BEAT_NEAR) || (iFar > FAR_BEAT_FAR) || (GetCellsApart(sHere, sCell) < FAR_BEAT_NEAR) || !msParts.pcPaths->IsWalkable(sCell.x, sCell.y) ||
+			!mcDrives.CanBeDrivenTo(uiVehicle, sCell, FAR_BEAT_WALK * 3))
+		{
+			continue;
+		}
+		iFound++;
+		iGood = Lesser(GetFarFromPolice(uiWho, sCell), FAR_BEAT_APART) * 2 - GetCellsApart(sHere, sCell);
+		if (iGood > iBest)
+		{
+			iBest = iGood;
+			psAt->sPlace = MakeCellPlace(sCell);
+		}
+	}
 }

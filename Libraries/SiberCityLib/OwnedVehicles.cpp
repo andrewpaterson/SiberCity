@@ -36,7 +36,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WORK_FAR			60		//Game cells from a workplace that its vehicles stand, at most.
 #define SALOONS_ONE_IN		4		//Of households' cars: the richest have them.
 #define TAXIS_ONE_IN		25		//Of the rest.
-#define DEPOT_FAR			40		//Game cells from a rubbish truck to the depot whose it is.
+#define KEEPER_FAR			40		//Game cells from one of the city's vehicles to the depot or the station whose it is.
+#define STATION_CARS		2		//Of the police's that are driven, at each.
 #define WORK_PLACES			5		//One place in so many can be a workplace's vehicle's.
 #define PLACES_FREE			30		//One in so many is left free for whoever comes.
 #define PARKED_COLOURS		100
@@ -123,8 +124,10 @@ void COwnedVehicles::Kill(void)
 bool COwnedVehicles::Write(CFileWriter* pcFile) { return masVehicles.Write(pcFile); }
 bool COwnedVehicles::Read(CFileReader* pcFile) { return masVehicles.Read(pcFile); }
 size COwnedVehicles::NumVehicles(void) const { return masVehicles.NumElements(); }
+size COwnedVehicles::NumPlaces(void) const { return mauiParked.NumElements(); }
 SOwnedVehicle* COwnedVehicles::Get(size uiVehicle) { return masVehicles.Get(uiVehicle); }
 SParkingPlace* COwnedVehicles::GetPlace(size uiPlace) { return mpcGrid->GetParking()->Get(uiPlace); }
+uint16 COwnedVehicles::GetParked(size uiPlace) { return *mauiParked.Get(uiPlace); }		//BEHAVIOUR_NONE if it's free.
 SInt32Vec3 COwnedVehicles::GetMiddle(const SOwnedVehicle* psVehicle) { return GetParkedMiddle(mpcGrid, GetPlace(psVehicle->uiPlace)); }
 uint8 COwnedVehicles::GetFacing(const SOwnedVehicle* psVehicle) { return GetPlace(psVehicle->uiPlace)->uiFacing; }
 
@@ -417,31 +420,62 @@ uint16 COwnedVehicles::FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iF
 
 //////////////////////////////////////////////////////////////////////////
 //
-// With their lamps out, as they aren't called to anything.
+// Rubbish trucks are a depot's, and a few of the police's cars a station's, and their people drive them.  The rest only stand there.  Their
+// lamps are out, as they aren't called to anything.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::AddCitys(CCityHomes* pcHomes, uint32 uiSeed)
 {
-	uint8	uiKind;
+	uint16	uiOwner;
 	uint16	ui;
+	uint8	uiKind;
 
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
 		uiKind = GetPlace(ui)->uiKeptFor;
-		if (uiKind != PARKING_FOR_ANY)
+		if (uiKind == PARKING_FOR_ANY)
 		{
-			Add(ui, uiKind, VO_City, (uiKind == VK_RubbishTruck) ? FindDepot(pcHomes, ui) : (uint16)BEHAVIOUR_NONE, HasBeacons(uiKind) ? (uint8)BEACON_OUT : PickVehicleColour(uiKind, (int32)(HashMix32(uiSeed * 389 + ui) % 100)));
+			continue;
 		}
+		uiOwner = BEHAVIOUR_NONE;
+		if ((uiKind == VK_RubbishTruck) || (uiKind == VK_Police))
+		{
+			uiOwner = FindKeeper(pcHomes, ui, (uint8)((uiKind == VK_Police) ? HK_Police : HK_Depot));
+		}
+		if ((uiKind == VK_Police) && (uiOwner != BEHAVIOUR_NONE) && (NumOwnedBy(VO_City, uiOwner) >= STATION_CARS))
+		{
+			uiOwner = BEHAVIOUR_NONE;
+		}
+		Add(ui, uiKind, VO_City, uiOwner, HasBeacons(uiKind) ? (uint8)BEACON_OUT : PickVehicleColour(uiKind, (int32)(HashMix32(uiSeed * 389 + ui) % 100)));
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest to where a rubbish truck stands, whose people drive it.  BEHAVIOUR_NONE if it can't be driven out of there, or none's near.
+//
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 COwnedVehicles::FindDepot(CCityHomes* pcHomes, uint16 uiPlace)
+int32 COwnedVehicles::NumOwnedBy(uint8 uiOwnerKind, uint16 uiOwner)
+{
+	size	ui;
+	int32	iNum;
+
+	iNum = 0;
+	for (ui = 0; ui < masVehicles.NumElements(); ui++)
+	{
+		iNum += ((Get(ui)->uiOwnerKind == uiOwnerKind) && (Get(ui)->uiOwner == uiOwner)) ? 1 : 0;
+	}
+	return iNum;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest workplace of a kind to where one of the city's stands.  BEHAVIOUR_NONE if it can't be driven out of there, or none's near.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::FindKeeper(CCityHomes* pcHomes, uint16 uiPlace, uint8 uiKind)
 {
 	SParkingPlace*	psPlace;
 	SHomeArea*		psArea;
@@ -456,11 +490,11 @@ uint16 COwnedVehicles::FindDepot(CCityHomes* pcHomes, uint16 uiPlace)
 		return uiBest;
 	}
 	psPlace = GetPlace(uiPlace);
-	iBest = DEPOT_FAR + 1;
+	iBest = KEEPER_FAR + 1;
 	for (ui = (uint16)pcHomes->NumDwellings(); ui < pcHomes->NumAreas(); ui++)
 	{
 		psArea = pcHomes->GetArea(ui);
-		if ((psArea->uiArea != HA_Firm) || (psArea->uiKind != HK_Depot) || (psArea->uiHome == CITY_NONE) || (psArea->uiSpots == 0))
+		if (((psArea->uiArea != HA_Firm) && (psArea->uiArea != HA_Shop)) || (psArea->uiKind != uiKind) || (psArea->uiHome == CITY_NONE) || (psArea->uiSpots == 0))
 		{
 			continue;
 		}

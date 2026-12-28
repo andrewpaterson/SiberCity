@@ -994,10 +994,11 @@ uint32 CCityFounding::FindDriversSpot(uint16 uiArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Where whoever drives it goes for what's to be taken somewhere, or BEHAVIOUR_NONE if there's no room there for one more.
+// The post of whoever drives it on one shift, where they go before each round.  BEHAVIOUR_NONE if there's no room there for one more, or it
+// isn't driven then.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityFounding::AddDriver(uint16 uiVehicle)
+uint16 CCityFounding::AddDriver(uint16 uiVehicle, int32 iShift)
 {
 	const SWorkKind*	psKind;
 	SOwnedVehicle*		psVehicle;
@@ -1008,17 +1009,17 @@ uint16 CCityFounding::AddDriver(uint16 uiVehicle)
 
 	psVehicle = mpcPeople->mcVehicles.Get(uiVehicle);
 	psArea = mpcPeople->GetArea(psVehicle->uiOwner);
-	psKind = GetWorkKind(FindDriverKind(psArea->uiKind, (uint16)((psVehicle->uiKind == VK_RubbishTruck) ? PTA_Collect : PTA_Deliver)));
-	uiSpot = FindDriversSpot(psVehicle->uiOwner);
+	psKind = GetWorkKind(FindDriverKind(psArea->uiKind, psVehicle->uiKind));
+	uiSpot = (iShift < NumWorkShifts(psKind->uiShifts)) ? FindDriversSpot(psVehicle->uiOwner) : HOME_SPOTS_NONE;
 	if (uiSpot == HOME_SPOTS_NONE)
 	{
 		return BEHAVIOUR_NONE;
 	}
-	MakeWorkHours(&sHours, psKind->uiShifts, 0, HashMix32(mpcPeople->muiSeed * 167 + uiVehicle));
+	MakeWorkHours(&sHours, psKind->uiShifts, iShift, HashMix32(mpcPeople->muiSeed * 167 + uiVehicle));
 	uiPost = AddPostAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
 	mpcPeople->GetPost(uiPost)->uiWorkplace = psVehicle->uiOwner;
 	mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
-	mpcPeople->mcVehicles.SetPost(uiVehicle, 0, uiPost);
+	mpcPeople->mcVehicles.SetPost(uiVehicle, iShift, uiPost);
 	return uiPost;
 }
 
@@ -1037,6 +1038,7 @@ void CCityFounding::AddDrivers(void)
 	uint16						uiWho;
 	uint16						ui;
 	size						uiBest;
+	int32						iShift;
 
 	asFree.Init();
 	FindJobless(&asFree);
@@ -1048,19 +1050,22 @@ void CCityFounding::AddDrivers(void)
 		{
 			continue;
 		}
-		uiPost = AddDriver(ui);
-		if (uiPost == BEHAVIOUR_NONE)
+		for (iShift = 0; iShift < WORK_SHIFTS_MOST; iShift++)
 		{
-			continue;
-		}
-		for (uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot); uiBest < asFree.NumElements(); uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot))
-		{
-			uiWho = asFree.Get(uiBest)->uiWho;
-			asFree.RemoveAt(uiBest);
-			if (mpcPeople->MayTakePost(uiWho, uiPost))
+			uiPost = AddDriver(ui, iShift);
+			if (uiPost == BEHAVIOUR_NONE)
 			{
-				mpcPeople->GivePost(uiWho, uiPost);
-				break;
+				continue;
+			}
+			for (uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot); uiBest < asFree.NumElements(); uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot))
+			{
+				uiWho = asFree.Get(uiBest)->uiWho;
+				asFree.RemoveAt(uiBest);
+				if (mpcPeople->MayTakePost(uiWho, uiPost))
+				{
+					mpcPeople->GivePost(uiWho, uiPost);
+					break;
+				}
 			}
 		}
 	}

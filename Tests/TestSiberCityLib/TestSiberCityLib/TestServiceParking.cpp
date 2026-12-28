@@ -80,6 +80,8 @@ static void TestServiceVehicles(void)
 	int32		iWrong;
 	int32		iTurn;
 	int32		iStreet;
+	int32		iBefore;
+	int32		iInTheWay;
 	int32		x;
 	int32		y;
 
@@ -90,10 +92,18 @@ static void TestServiceVehicles(void)
 	iInLots = 0;
 	iWrong = 0;
 	iStreet = 0;
+	iBefore = 0;
+	iInTheWay = 0;
 	for (y = 0; y < 256; y++)
 	{
 		for (x = 0; x < 256; x++)
 		{
+			//Nothing's put before them on the pavement, but for what lies flat.
+			if ((cMaker.mcLayout.GetGround(x, y) == CG_Pavement) && IsBeforeServiceVehicle(&cMaker.mcLayout, &cMaker.mcGrid, x, y))
+			{
+				iBefore++;
+				iInTheWay += cMaker.mcGrid.HasSolid(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2, cMaker.mcGrid.GetGroundHeight(x, y) + PROP_FOOT + 1, 3) ? 1 : 0;
+			}
 			if ((cMaker.mcGrid.GetProps(x, y, &psProp) == 0) || !IsOwnVehicle(psProp->uiProp) || IsTail(psProp->uiProp))
 			{
 				continue;
@@ -119,6 +129,8 @@ static void TestServiceVehicles(void)
 	}
 	AssertInt(0, iWrong);
 	AssertInt((int32)cMaker.muiServiceVehicles, iInLots);
+	AssertTrue(iBefore > 0);
+	AssertInt(0, iInTheWay);
 	AssertTrue(iStreet > 0);
 	AssertTrue(aiKinds[VK_Police] > 0);
 	AssertTrue(aiKinds[VK_Ambulance] > 0);

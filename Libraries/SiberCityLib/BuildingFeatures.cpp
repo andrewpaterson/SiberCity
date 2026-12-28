@@ -893,7 +893,7 @@ void CBuildingFeatures::GetCarPark(int32 x, int32 y, SBuildingFeatures* psDest)
 //////////////////////////////////////////////////////////////////////////
 //
 // Along the lot's edge, but not where a building stands against it, the
-// way in is, or the next lot's fence already is.
+// way in is, or the next lot's fence already is.  The police drive out by the front.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CBuildingFeatures::GetFences(int32 x, int32 y)
@@ -914,7 +914,7 @@ uint8 CBuildingFeatures::GetFences(int32 x, int32 y)
 	{
 		sBeside = GetBeside(x, y, (ECitySide)iSide);
 		psNext = mpcLayout->GetLotAt(sBeside.x, sBeside.y);
-		if ((psNext == psLot) || (mpcBuildings->GetStoreys(sBeside.x, sBeside.y) > 0) || ((iSide == psLot->eFront) && mpcBuildings->IsWay(x, y)))
+		if ((psNext == psLot) || (mpcBuildings->GetStoreys(sBeside.x, sBeside.y) > 0) || ((iSide == psLot->eFront) && ((psLot->eUse == LU_Police) || mpcBuildings->IsWay(x, y))))
 		{
 			continue;
 		}

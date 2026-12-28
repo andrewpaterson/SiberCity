@@ -135,7 +135,7 @@ SInt32Vec2 CCityDrives::GetBase(uint16 uiVehicle, uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Grown-ups who are well, and aren't walking the beat or after somebody.
+// Grown-ups who are well, and aren't after somebody or walking the beat, if their work has nothing for them to drive on it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityDrives::MayDrive(uint16 uiWho)
@@ -143,7 +143,7 @@ bool CCityDrives::MayDrive(uint16 uiWho)
 	SCreature*	psCreature;
 
 	psCreature = mpcPeople->GetCreature(uiWho);
-	return mbAllowed && (psCreature->uiAge >= CAG_Grown) && (psCreature->uiUnwell == 0) && !mpcPeople->IsOnBeat(uiWho) && !IsArrestTask(mpcPeople->GetTaskOf(uiWho));
+	return mbAllowed && (psCreature->uiAge >= CAG_Grown) && (psCreature->uiUnwell == 0) && (!mpcPeople->IsOnBeat(uiWho) || (mpcPeople->GetWorkVehicle(uiWho) != BEHAVIOUR_NONE)) && !IsArrestTask(mpcPeople->GetTaskOf(uiWho));
 }
 
 

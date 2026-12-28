@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PropBoxes.h"
 #include "TableRows.h"
 #include "PropGroups.h"
+#include "ServiceParking.h"
 
 
 #define GROUP_EVERY		4		//Game cells from one group's place to the next's.
@@ -517,7 +518,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 	SInt32Vec2			sStep;
 	int32				iSide;
 
-	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcBuildings->IsBuilt(x, y, 0) || mpcBuildings->IsWay(x, y))
+	if (!mpcLayout->IsInside(x, y) || (mpcLayout->GetGround(x, y) != CG_Lot) || (mpcLayout->GetCell(x, y)->uiLot != uiLot) || mpcBuildings->IsBuilt(x, y, 0) || mpcBuildings->IsWay(x, y) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
 	{
 		return false;
 	}

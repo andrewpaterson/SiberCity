@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "CityTraffic.h"
 #include "ProceduralLib/BehaviourWorld.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "CityFormat.h"
@@ -123,6 +124,7 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_None,	HK_Shop,	PR_Max,	"a shop's driver",	0,	PTA_Deliver,	PDR_Work,	WS_ShopDay,	50,	95,	0,	SV_None},
 	{RK_None,	HK_Warehouse,	PR_Max,	"a delivery driver",	0,	PTA_Deliver,	PDR_Work,	WS_Early,	70,	125,	0,	SV_None},
 	{RK_None,	HK_Depot,	PR_Max,	"a refuse collector",	0,	PTA_Collect,	PDR_Work,	WS_Early,	55,	100,	0,	SV_None},
+	{RK_None,	HK_Police,	PR_Max,	"a constable",	0,	PTA_PatrolFar,	PDR_Police,	WS_Always,	110,	180,	0,	SV_None},
 };
 
 
@@ -148,13 +150,17 @@ uint8 FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever drives what a kind of workplace has, for one task or another.
+// Whoever drives one kind of vehicle for a kind of workplace.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 FindDriverKind(uint8 uiHome, uint16 uiTask)
+uint8 FindDriverKind(uint8 uiHome, uint8 uiVehicle)
 {
-	uiHome = (uint8)((uiHome == HK_Shop) ? HK_Shop : HK_Warehouse);
-	return FindWorkKind(RK_None, (uint8)((uiTask == PTA_Collect) ? HK_Depot : uiHome), PR_Max);
+	switch (uiVehicle)
+	{
+	case VK_RubbishTruck:	return FindWorkKind(RK_None, HK_Depot, PR_Max);
+	case VK_Police:			return FindWorkKind(RK_None, HK_Police, PR_Max);
+	default:				return FindWorkKind(RK_None, (uint8)((uiHome == HK_Shop) ? HK_Shop : HK_Warehouse), PR_Max);
+	}
 }
 
 

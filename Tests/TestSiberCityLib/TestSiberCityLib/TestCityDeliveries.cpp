@@ -32,6 +32,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define TEST_ROUNDS_PEOPLE	4000
+#define TEST_BEAT_FAR		60								//Game cells from an officer to their car, at most.
+#define TEST_LEFT_NEAR		80								//Game cells from its station that a car's been left, at least,
+#define TEST_LEFT_FAR		110								//and at most.
 #define TEST_ROUNDS_OTHERS	20								//Vehicles that just drive about.
 #define TEST_ROUNDS_TICKS	(21 * 60 * TICKS_IN_MINUTE)		//From six in the morning until three at night.
 #define TEST_ROUNDS_LOOKS	10								//Ticks between them.
@@ -44,6 +47,8 @@ struct STestRounds
 	int32	iStops;			//That something was brought to.
 	int32	iToShops;
 	int32	iFetched;		//Sacks of rubbish taken out of a building's bins.
+	int32	iPatrolled;		//Places that an officer came to by car,
+	int32	iOnFoot;		//or without it.
 	int32	iAtWork;		//Where whoever brought it works, and so there was no need.
 	int32	iUnfilled;		//Shops' shelves that were empty after it.
 	int32	iWithout;		//Brought by somebody whose vehicle isn't near.
@@ -68,6 +73,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 	int32				iDrivers;
 	int32				iHired;
 	int32				iCollectors;
+	int32				iPolice;
 	int32				iWrong;
 
 	pcVehicles = pcPeople->GetVehicles();
@@ -75,6 +81,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 	iDrivers = 0;
 	iHired = 0;
 	iCollectors = 0;
+	iPolice = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
@@ -91,8 +98,11 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		iHired += (psPost->uiWho != BEHAVIOUR_NONE) ? 1 : 0;
 		iWrong += ((psVehicle->uiOwnerKind != VO_Household) && (psPost->uiWorkplace == psVehicle->uiOwner) && IsDriverTask(psPost->uiTask)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_RubbishTruck) == (psPost->uiTask == PTA_Collect)) ? 0 : 1;
+		iWrong += ((psVehicle->uiKind == VK_Police) == (psPost->uiTask == PTA_PatrolFar)) ? 0 : 1;
+		iWrong += ((psVehicle->uiKind == VK_Police) == (psVehicle->auiPosts[1] != BEHAVIOUR_NONE)) ? 0 : 1;	//By day and by night.
+		iPolice += (psPost->uiTask == PTA_PatrolFar) ? 1 : 0;
 		iCollectors += (psPost->uiTask == PTA_Collect) ? 1 : 0;
-		iWrong += (psKind == GetWorkKind(FindDriverKind(pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind, psPost->uiTask))) ? 0 : 1;
+		iWrong += (psKind == GetWorkKind(FindDriverKind(pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind, psVehicle->uiKind))) ? 0 : 1;
 		iWrong += (pcVehicles->GetOfPost(uiPost) == ui) ? 0 : 1;
 		for (uiOther = 0; uiOther < ui; uiOther++)
 		{
@@ -104,6 +114,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 	}
 	AssertTrue(iDrivers > 50);
 	AssertTrue(iCollectors > 0);
+	AssertTrue(iPolice > 0);
 	AssertTrue(iHired * 10 > iDrivers * 7);
 	AssertInt(0, iWrong);
 }
@@ -192,8 +203,103 @@ static int32 CountAway(CCityBehaviour* pcPeople, int32* piAll)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Over a day things are brought to shops and works, sooner to those that have sold out, by those whose work it is, with what they drive for it, which are back where they
-// belong in the night.  Nothing else stands in a place that's kept for one of them.
+// An officer who has got to somewhere on their round: with their car near by.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtBeat(CCityBehaviour* pcPeople, uint16 uiWho, SOwnedVehicle* psVehicle, STestRounds* psSeen)
+{
+	SParkingPlace*	psPlace;
+
+	psPlace = pcPeople->GetVehicles()->GetPlace(psVehicle->uiPlace);
+	if (GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcPeople->GetPlace(uiWho))) <= TEST_BEAT_FAR)
+	{
+		psSeen->iPatrolled++;
+	}
+	else
+	{
+		psSeen->iOnFoot++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever drives it on one shift, if they've just done something with it.  uiBefore is the step that they were at.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtDriver(CCityBehaviour* pcPeople, SOwnedVehicle* psVehicle, int32 iShift, uint8* puiBefore, STestRounds* psSeen)
+{
+	const STaskStep*	psStep;
+	uint16				uiWho;
+	uint8				uiStep;
+
+	uiWho = (psVehicle->auiPosts[iShift] != BEHAVIOUR_NONE) ? pcPeople->GetPost(psVehicle->auiPosts[iShift])->uiWho : (uint16)BEHAVIOUR_NONE;
+	if (uiWho == BEHAVIOUR_NONE)
+	{
+		return;
+	}
+	uiStep = pcPeople->IsOnRound(uiWho) ? (uint8)pcPeople->GetSteps()->Get(uiWho)->uiStep : (uint8)0;
+	if (uiStep == *puiBefore + 1)
+	{
+		psStep = &gasPersonTasks[pcPeople->GetTaskOf(uiWho) - CTA_Own].asSteps[uiStep - 1];
+		if (psStep->uiAct == PAC_Deliver)
+		{
+			LookAtStop(pcPeople, uiWho, psSeen);
+		}
+		if (psStep->uiAct == PAC_Collect)
+		{
+			psSeen->iFetched += (pcPeople->GetItems()->FindCarried(uiWho, PIT_Sack) != ITEM_NONE) ? 1 : 0;
+		}
+		if (psStep->uiAt == PAT_FarBeat)
+		{
+			LookAtBeat(pcPeople, uiWho, psVehicle, psSeen);
+		}
+	}
+	*puiBefore = uiStep;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// As if whoever drove one of the police's cars had been called away from it.  The car.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 LeaveCar(CCityBehaviour* pcPeople)
+{
+	COwnedVehicles*	pcVehicles;
+	SParkingPlace*	psPlace;
+	uint16			uiPlace;
+	uint16			ui;
+	int32			iFar;
+
+	pcVehicles = pcPeople->GetVehicles();
+	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
+	{
+		if ((pcVehicles->Get(ui)->uiKind != VK_Police) || (pcVehicles->Get(ui)->auiPosts[0] == BEHAVIOUR_NONE))
+		{
+			continue;
+		}
+		for (uiPlace = 0; uiPlace < pcVehicles->NumPlaces(); uiPlace++)
+		{
+			psPlace = pcVehicles->GetPlace(uiPlace);
+			iFar = GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcPeople->GetPost(pcVehicles->Get(ui)->auiPosts[0])->sPlace));
+			if ((iFar >= TEST_LEFT_NEAR) && (iFar <= TEST_LEFT_FAR) && (psPlace->uiKeptFor == PARKING_FOR_ANY) && (pcVehicles->GetParked(uiPlace) == BEHAVIOUR_NONE) &&
+				(pcPeople->GetDrives()->GetWays()->GetTicks(uiPlace, pcVehicles->Get(ui)->uiPlace) != INT32_MAX))
+			{
+				pcVehicles->MoveTo(ui, uiPlace);
+				return ui;
+			}
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over a day things are brought to shops and works, sooner to those that have sold out, by those whose work it is, with what they drive for
+// it, which are back where they belong in the night.  Nothing else stands in a place that's kept for one of them.  A car that an officer
+// left is fetched.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestDayOfRounds(CCitySimulation* pcSimulation)
@@ -201,21 +307,24 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	CCityBehaviour*			pcPeople;
 	COwnedVehicles*			pcVehicles;
 	SOwnedVehicle*			psVehicle;
-	CArrayTemplate<uint8>	auiSteps;	//By vehicle, that its driver was at.
+	CArrayTemplate<uint8>	auiSteps;	//By vehicle and shift, that its driver was at.
 	STestRounds				sSeen;
-	uint16					uiWho;
 	uint16					uiAt;
-	uint16					uiTask;
-	uint8					uiStep;
+	uint16					uiLeft;
+	uint16					uiLeftAt;
 	uint16					ui;
 	int32					iTick;
+	int32					iShift;
 	int32					iAway;
 	int32					iAll;
 
 	pcPeople = pcSimulation->GetBehaviour();
 	pcVehicles = pcPeople->GetVehicles();
 	memset(&sSeen, 0, sizeof(STestRounds));
-	InitFilled(&auiSteps, pcVehicles->NumVehicles(), (uint8)0);
+	uiLeft = LeaveCar(pcPeople);
+	AssertTrue(uiLeft != BEHAVIOUR_NONE);
+	uiLeftAt = pcVehicles->Get(uiLeft)->uiPlace;
+	InitFilled(&auiSteps, pcVehicles->NumVehicles() * VEHICLE_SHIFTS, (uint8)0);
 	for (iTick = 0; iTick < TEST_ROUNDS_TICKS; iTick++)
 	{
 		pcSimulation->Tick();
@@ -224,35 +333,26 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 			psVehicle = pcVehicles->Get(ui);
 			uiAt = pcVehicles->GetOwnerOfPlace(psVehicle->uiPlace);
 			sSeen.iOwnTaken += ((uiAt != BEHAVIOUR_NONE) && (uiAt != ui)) ? 1 : 0;
-			uiWho = (psVehicle->auiPosts[0] != BEHAVIOUR_NONE) ? pcPeople->GetPost(psVehicle->auiPosts[0])->uiWho : (uint16)BEHAVIOUR_NONE;
-			if (uiWho == BEHAVIOUR_NONE)
+			for (iShift = 0; iShift < VEHICLE_SHIFTS; iShift++)
 			{
-				continue;
+				LookAtDriver(pcPeople, psVehicle, iShift, auiSteps.Get(ui * VEHICLE_SHIFTS + iShift), &sSeen);
 			}
-			uiTask = pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask;
-			uiStep = pcPeople->IsOnRound(uiWho) ? (uint8)pcPeople->GetSteps()->Get(uiWho)->uiStep : (uint8)0;
-			if ((uiStep == *auiSteps.Get(ui) + 1) && (gasPersonTasks[uiTask - CTA_Own].asSteps[uiStep - 1].uiAct == PAC_Deliver))
-			{
-				LookAtStop(pcPeople, uiWho, &sSeen);
-			}
-			if ((uiStep == *auiSteps.Get(ui) + 1) && (gasPersonTasks[uiTask - CTA_Own].asSteps[uiStep - 1].uiAct == PAC_Collect))
-			{
-				sSeen.iFetched += (pcPeople->GetItems()->FindCarried(uiWho, PIT_Sack) != ITEM_NONE) ? 1 : 0;
-			}
-			*auiSteps.Get(ui) = uiStep;
 		}
 	}
 	iAway = CountAway(pcPeople, &iAll);
 	gcLogger.Info2("Something was brought to ", IntToString(sSeen.iStops), " places, ", IntToString(sSeen.iToShops), " of them shops with a shelf, ", IntToString(sSeen.iAtWork), " where whoever did works, ",
-		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night", NULL);
+		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times, and officers came to ", IntToString(sSeen.iPatrolled), " places by car and ",
+		IntToString(sSeen.iOnFoot), " on foot; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night", NULL);
 	AssertTrue(sSeen.iStops > 60);
 	AssertTrue(sSeen.iToShops > 0);
 	AssertTrue(sSeen.iFetched > 0);
+	AssertTrue(sSeen.iPatrolled > sSeen.iOnFoot);
 	AssertInt(0, sSeen.iUnfilled);
 	AssertInt(0, sSeen.iOwnTaken);
 	AssertTrue(sSeen.iAtWork * 2 < sSeen.iStops);
 	AssertTrue(sSeen.iWithout * 20 <= sSeen.iStops);
 	AssertTrue(iAway * 10 < iAll);
+	AssertTrue(pcVehicles->Get(uiLeft)->uiPlace != uiLeftAt);
 	auiSteps.Kill();
 }
 

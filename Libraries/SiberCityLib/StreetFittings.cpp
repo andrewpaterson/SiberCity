@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityChance.h"
 #include "GroundFittings.h"
 #include "PropBoxes.h"
+#include "ServiceParking.h"
 #include "TableRows.h"
 #include "StreetFittings.h"
 
@@ -458,7 +459,7 @@ bool CStreetFittings::IsEmpty(int32 x, int32 y)
 	SCityProp*	psProp;
 	size		uiProps;
 
-	if (!mpcLayout->IsInside(x, y) || mpcBuses->IsAtStop(SInt32Vec2(x, y)))
+	if (!mpcLayout->IsInside(x, y) || mpcBuses->IsAtStop(SInt32Vec2(x, y)) || IsBeforeServiceVehicle(mpcLayout, mpcGrid, x, y))
 	{
 		return false;
 	}
@@ -612,6 +613,7 @@ void CStreetFittings::StringAt(int32 x, int32 y, ECitySide eKerb)
 		{
 			mpcStreets->GetFeatures(x + i * sStep.x, y + i * sStep.y, &sFeatures);
 			if ((sFeatures.uiKerbs != (1 << eKerb)) || (sFeatures.uiDropped != 0) || (sFeatures.uiCorners != 0) || mpcBuses->IsAtStop(SInt32Vec2(x + i * sStep.x, y + i * sStep.y)) ||
+				IsBeforeServiceVehicle(mpcLayout, mpcGrid, x + i * sStep.x, y + i * sStep.y) ||
 				!mcPlacer.CanPut(x + i * sStep.x, y + i * sStep.y, iHeight, PR_WirePole, (uint8)eKerb))
 			{
 				return;

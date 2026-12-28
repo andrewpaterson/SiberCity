@@ -470,6 +470,9 @@ protected:
 	bool				IsShortOfThings(uint16 uiArea);
 	uint16				FindStopFor(uint16 uiWho, SPost* psPost);
 	uint16				FindBinsNear(uint16 uiWho, SPost* psPost);
+	int32				GetFarFromPolice(uint16 uiWho, SInt32Vec2 sCell);
+	uint16				FindLeftVehicle(uint16 uiPost);
+	void				FindFarBeat(uint16 uiWho, SStepAt* psAt);
 	void				FindByVehicle(uint16 uiWho, SStepAt* psAt);
 	bool				FindStop(uint16 uiWho, SStepAt* psAt);
 	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);

@@ -77,6 +77,7 @@ public:
 	void			Give(uint16 uiHousehold, uint16 uiInto);
 
 	size			NumVehicles(void) const;
+	size			NumPlaces(void) const;
 	SOwnedVehicle*	Get(size uiVehicle);
 	SOwnedVehicle*	FindAt(SInt32Vec2 sCell);
 	uint16			GetOf(uint16 uiHousehold);
@@ -94,11 +95,13 @@ public:
 	SInt32Vec3		GetMiddle(const SOwnedVehicle* psVehicle);
 	uint8			GetFacing(const SOwnedVehicle* psVehicle);
 	SParkingPlace*	GetPlace(size uiPlace);
+	uint16			GetParked(size uiPlace);
 	void			Describe(CChars* pszDest, const SOwnedVehicle* psVehicle);
 
 protected:
 	void			AddCitys(CCityHomes* pcHomes, uint32 uiSeed);
-	uint16			FindDepot(CCityHomes* pcHomes, uint16 uiPlace);
+	int32			NumOwnedBy(uint8 uiOwnerKind, uint16 uiOwner);
+	uint16			FindKeeper(CCityHomes* pcHomes, uint16 uiPlace, uint8 uiKind);
 	void			AddWork(CCityHomes* pcHomes, uint32 uiSeed);
 	void			AddCommuters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, CArrayTemplate<uint16>* pauiAtWork, uint32 uiSeed);
 	uint16			FindPlaceAtWork(uint16 uiAtHome, SCommute* psCommute);

@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 to 3 are built, and part 4 is begun
-Next: part 4: police cars, ambulances and taxis, then the traffic that's just about goes, car doors, and what cars cost, with dealers
+Next: part 4: ambulances and taxis, then the traffic that's just about goes, car doors, and what cars cost, with dealers
 Waiting on the user: parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -484,9 +484,16 @@ Rubbish rounds (2026-12-28):
 - They drive to a building whose bins have waited longest, nearer ones first, and carry a sack out to the truck. While
   there's time they go on to others near by on foot, and leave the truck where it is. That's one to three buildings a day.
 - The depot isn't shown emptying the truck, and bins aren't drawn fuller or emptier.
-- Many of a big city's trucks still can't be driven out: they stand in yards that no road leads into. They're only
-  scenery until yards have a way out, which comes with the police cars.
 - Seen on the way: some drives in a big city take 3 to 7 hours, stuck among the traffic that just goes about. That's to
   be counted again when it goes.
-Still to come: police cars, ambulances and taxis, then the traffic that just goes about goes, car doors, and what cars
-cost, with the dealers.
+Police cars (2026-12-28):
+- The city's own vehicles now stand in the front of their yards, first where there's nothing between them and the road,
+  and nothing's put there afterwards. Nearly every station, hospital and depot on a street has some that can be driven
+  out. Those with only an alley or a motorway in front have none, and theirs are scenery.
+- Two cars at each station are driven, each by one constable by day and another by night. They take it to three places
+  one after another, 40 to 160 cells off, wherever there are fewest other officers, and stand about there on foot.
+- An officer whose car is out with somebody else, or too late in the shift to go far, walks the beat near the station.
+  A car that was left somewhere, as when its driver had to arrest somebody, is fetched by whoever's next on duty.
+- Prisoners are still walked to the cells. Taking them by car, and going to calls with the lights on, are in part 6.
+Still to come: ambulances and taxis, then the traffic that just goes about goes, car doors, and what cars cost, with
+the dealers.
