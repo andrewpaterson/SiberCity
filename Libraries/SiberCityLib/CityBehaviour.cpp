@@ -133,6 +133,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiShelves.Init();
 	mcThings.Init();
 	mcVehicles.Init();
+	mcCodes.Init();
 }
 
 
@@ -186,6 +187,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
 	U_Unknown(CHomeThings, mcThings);
 	U_Unknown(COwnedVehicles, mcVehicles);
+	U_Unknown(CDoorCodes, mcCodes);
 	M_Pointer(mpStepper);
 	U_Bool(mbRunningUp);
 }
@@ -198,6 +200,7 @@ void CCityBehaviour::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::Free(void)
 {
+	mcCodes.Kill();
 	mcVehicles.Kill();
 	mcThings.Kill();
 	mauiShelves.Kill();
@@ -240,6 +243,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mauiPostSpots.Write(pcFile));
 	ReturnOnFalse(mauiLonger.Write(pcFile));
 	ReturnOnFalse(mcVehicles.Write(pcFile));
+	ReturnOnFalse(mcCodes.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -260,6 +264,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mauiPostSpots.Read(pcFile));
 	ReturnOnFalse(mauiLonger.Read(pcFile));
 	ReturnOnFalse(mcVehicles.Read(pcFile));
+	ReturnOnFalse(mcCodes.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 
@@ -311,6 +316,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcFights.Make(msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, &mcStanding, muiSeed);
 	mcShown.Make(this);
 	mcThings.Make(msParts.pcCity, msParts.pcHomes);
+	mcCodes.FindOuter(&msParts.pcCity->mcRooms, msParts.pcWays);
 	masNow.ReInit();
 	masNow.AddNum(NumWhos());
 	mauiMay.ReInit();
@@ -469,6 +475,10 @@ void CCityBehaviour::Settle(uint16 uiHousehold)
 	psHousehold->uiBin = masHolders.Get(psHousehold->uiDwelling)->uiBin;
 	ShareBeds(uiHousehold);
 	ThingsChanged(uiHousehold);
+	if (!IsSleepersKind(GetArea(psHousehold->uiDwelling)->uiKind))
+	{
+		mcCodes.Change(GetArea(psHousehold->uiDwelling)->uiHome);		//Whoever lived there or was told it before doesn't know it any more.
+	}
 	uiMember = 0;
 	for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = mpHouseholds->GetNext(uiWho))
 	{
@@ -859,6 +869,7 @@ void CCityBehaviour::EndTurn(uint16 uiWho)
 {
 	CPersonWorld::EndTurn(uiWho);
 	Follow(uiWho);
+	TellCode(uiWho);
 	AskAlong(uiWho);
 	PassAppointment(uiWho);
 }
@@ -1013,6 +1024,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	mcWalkers.SetRoadFrom(uiWho, bKeptOff ? (uint8)0 : FindRoadFrom(uiWho));
 	mcWalkers.SetCutsFrom(uiWho, bKeptOff ? (uint8)0 : FindCutsFrom(uiWho));
 	mcWalkers.Start(uiWho, sFrom, sTo);
+	ComeToDoors(uiWho, sFrom, sTo);
 }
 
 

@@ -44,6 +44,8 @@ public:
 	CArrayTemplate<SCityTies>			masTies;
 	CArrayTemplate<SCityPost>			masPosts;
 	CArrayTemplate<SOwnedVehicle>		masVehicles;
+	CArrayTemplate<uint16>				mauiCodes;		//By home.
+	CArrayTemplate<SToldCode>			masTold;
 	CArrayTemplate<SItemHolder>			masHolders;
 	CArrayTemplate<SItem>				masItems;		//Each region's together, in the order of behaviour's numbers.
 	CArrayTemplate<uint32>				mauiFirstItems;	//Where each region's start, and one more: where they end.
@@ -60,6 +62,7 @@ protected:
 	void	MakePeople(void);
 	void	MakePosts(void);
 	void	MakeVehicles(void);
+	void	MakeCodes(void);
 	void	MakeHolders(CArrayTemplate<uint16>* pauiHolderRegions);
 	void	MakeItems(CArrayTemplate<uint16>* pauiHolderRegions);
 	uint16	GetRegion(SPlace sPlace);

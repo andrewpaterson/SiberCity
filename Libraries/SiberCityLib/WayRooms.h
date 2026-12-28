@@ -78,6 +78,9 @@ struct SCityWalker
 	int32						iStopped;	//The tick that they were last stopped on while they walked.
 	uint16						uiStood;	//Ticks since they last moved.
 	uint16						uiWaited;		//Ticks that they've waited, on this way, for whoever's where they're going.
+	uint16						uiKnocks;	//Whose door they've to be let in at, or CITY_NONE: an SCityHome.
+	uint16						uiKnocked;	//Ticks that they've stood at it.
+	bool						bStranger;	//They don't know the code of the door where they're going, and nobody's let them in yet.
 	uint16						uiBeside;	//Whom they're beside, or PASS_NONE.
 	uint8						uiPaceMost;	//What they walk at so that whoever's beside them keeps up.  0 if nobody is.
 	uint8						uiShuns;	//What a street's known for, of 255, that they go round.  0 if they don't care.

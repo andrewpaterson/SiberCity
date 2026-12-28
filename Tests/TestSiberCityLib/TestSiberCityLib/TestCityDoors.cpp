@@ -1,0 +1,365 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySimulation.h"
+#include "SiberCityLib/PersonReport.h"
+#include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
+
+
+#define DOORS_PEOPLE		2000
+#define DOORS_FROM			(17 * 60)
+#define DOORS_MINUTES		200
+#define DOORS_HELD_MOST		(TICKS_IN_MINUTE * 30)
+#define DOORS_GAVE_UP		190		//Ticks at one that nobody opens before they go away, or a few more.
+#define DOORS_TIMES_MOST	3		//That anybody comes back to the door they were shut out of.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every home but a shack or a squat has a code.  Changing one gives another, and whoever was told the old one doesn't know it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDoorCodes(CCityMaker* pcMaker)
+{
+	CDoorCodes	cCodes;
+	SCityHome*	psHome;
+	uint16		uiUnit;
+	uint16		uiOther;
+	uint16		uiCode;
+	uint16		ui;
+	int32		iLocks;
+	int32		iWrong;
+
+	cCodes.Init();
+	AssertInt(DOOR_NO_LOCK, cCodes.GetCode(3));
+	cCodes.Make(&pcMaker->mcRooms, 7);
+	AssertSize(pcMaker->mcRooms.NumHomes(), cCodes.NumUnits());
+	uiUnit = CITY_NONE;
+	uiOther = CITY_NONE;
+	iLocks = 0;
+	iWrong = 0;
+	for (ui = 0; ui < cCodes.NumUnits(); ui++)
+	{
+		psHome = pcMaker->mcRooms.GetHome(ui);
+		iWrong += (((psHome->uiKind == HK_Shack) || (psHome->uiKind == HK_Squat) || (psHome->uiKind == HK_Police)) && cCodes.HasLock(ui)) ? 1 : 0;
+		iWrong += (((psHome->uiKind == HK_FamilyFlat) || (psHome->uiKind == HK_Pods) || (psHome->uiKind == HK_Firm)) && !cCodes.HasLock(ui)) ? 1 : 0;
+		iWrong += (cCodes.GetCode(ui) > DOOR_CODES) ? 1 : 0;
+		if (cCodes.HasLock(ui))
+		{
+			iLocks++;
+			uiOther = uiUnit;
+			uiUnit = ui;
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iLocks > 100);
+
+	cCodes.Tell(5, uiUnit);
+	cCodes.Tell(5, uiUnit);
+	cCodes.Tell(6, uiUnit);
+	cCodes.Tell(5, uiOther);
+	AssertSize(3, cCodes.NumTold());
+	AssertTrue(cCodes.IsTold(5, uiUnit));
+	AssertFalse(cCodes.IsTold(7, uiUnit));
+	for (ui = 0; ui < 200; ui++)
+	{
+		uiCode = cCodes.GetCode(uiUnit);
+		cCodes.Change(uiUnit);
+		iWrong += ((cCodes.GetCode(uiUnit) == uiCode) || (cCodes.GetCode(uiUnit) == DOOR_NO_LOCK) || (cCodes.GetCode(uiUnit) > DOOR_CODES)) ? 1 : 0;
+	}
+	AssertInt(0, iWrong);
+	AssertFalse(cCodes.IsTold(5, uiUnit));
+	AssertFalse(cCodes.IsTold(6, uiUnit));
+	AssertTrue(cCodes.IsTold(5, uiOther));
+	AssertSize(1, cCodes.NumTold());
+	cCodes.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many of what an area has are behind a door that somebody doesn't know the code of.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountShut(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiArea)
+{
+	SHomeArea*	psArea;
+	uint32		uiSpot;
+	uint16		uiUnit;
+	int32		iShut;
+
+	if (uiArea == BEHAVIOUR_NONE)
+	{
+		return 0;
+	}
+	iShut = 0;
+	psArea = pcPeople->GetParts()->pcHomes->GetArea(uiArea);
+	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+	{
+		uiUnit = pcPeople->GetUnitAt(pcPeople->GetParts()->pcHomes->GetSpot(uiSpot)->sPlace);
+		iShut += ((uiUnit != CITY_NONE) && !pcPeople->KnowsCode(uiWho, uiUnit)) ? 1 : 0;
+	}
+	return iShut;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody can get to what they share with others in their building, such as where a dormitory eats, and whoever serves at a stall
+// to the toilet they use.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDoorsShared(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SHomeArea*				psArea;
+	uint16					uiWho;
+	uint16					uiWork;
+	int32					iSharing;
+	int32					iServing;
+	int32					iShut;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, DOORS_FROM, DOORS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	iSharing = 0;
+	iServing = 0;
+	iShut = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
+		iSharing += (psArea->uiShared != BEHAVIOUR_NONE) ? 1 : 0;
+		iShut += CountShut(pcPeople, uiWho, psArea->uiShared);
+		uiWork = (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiWorkplace : (uint16)POST_NO_WORKPLACE;
+		if (uiWork != POST_NO_WORKPLACE)
+		{
+			psArea = pcPeople->GetParts()->pcHomes->GetArea(uiWork);
+			iServing += (psArea->uiToilet != BEHAVIOUR_NONE) ? 1 : 0;
+			iShut += CountShut(pcPeople, uiWho, psArea->uiShared) + CountShut(pcPeople, uiWho, psArea->uiStaff) + CountShut(pcPeople, uiWho, psArea->uiToilet);
+		}
+	}
+	gcLogger.Info2(IntToString(iSharing), " share rooms with others and ", IntToString(iServing), " serve at stalls", NULL);
+	AssertTrue(iSharing > 100);
+	AssertTrue(iServing > 0);
+	AssertInt(0, iShut);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody can get in where they live and where they work, and a neighbour can't.  Once a household's moved in the code's another,
+// that they know and a friend who knew the old one doesn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDoorsKnown(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CDoorCodes*				pcCodes;
+	SHomeArea*				psArea;
+	CChars					szReport;
+	uint16					uiWho;
+	uint16					uiFriend;
+	uint16					uiUnit;
+	uint16					uiCode;
+	int32					iHomes;
+	int32					iShutOut;
+	int32					iStrangers;
+	int32					iKnown;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, DOORS_FROM, DOORS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcCodes = pcPeople->GetCodes();
+	iHomes = 0;
+	iShutOut = 0;
+	iStrangers = 0;
+	iKnown = 0;
+	uiFriend = BEHAVIOUR_NONE;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
+		iHomes += pcCodes->HasLock(psArea->uiHome) ? 1 : 0;
+		iShutOut += pcPeople->KnowsCode(uiWho, psArea->uiHome) ? 0 : 1;
+		if (pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE)
+		{
+			uiUnit = pcPeople->GetUnitAt(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->sPlace);
+			iShutOut += ((uiUnit != CITY_NONE) && !pcPeople->KnowsCode(uiWho, uiUnit)) ? 1 : 0;
+		}
+		uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature((uint16)((uiWho + 500) % pcPeople->NumWhos()))->uiHome)->uiHome;
+		if (pcCodes->HasLock(uiUnit) && (uiUnit != psArea->uiHome))
+		{
+			iStrangers++;
+			iKnown += pcPeople->KnowsCode(uiWho, uiUnit) ? 1 : 0;
+		}
+		if ((psArea->uiKind == HK_FamilyFlat) && (uiFriend == BEHAVIOUR_NONE))
+		{
+			uiFriend = uiWho;
+		}
+	}
+	gcLogger.Info2(IntToString(iHomes), " live behind a lock, ", IntToString(iShutOut), " don't know a code they need, ", IntToString(iKnown), " of ", IntToString(iStrangers), " know somebody else's and ", IntToString((int32)pcCodes->NumTold()), " have been told one", NULL);
+	AssertTrue(iHomes > DOORS_PEOPLE / 2);
+	AssertInt(0, iShutOut);
+	AssertTrue(iKnown * 10 < iStrangers);
+
+	uiWho = uiFriend;
+	uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiHome;
+	for (uiFriend = 0; pcPeople->KnowsCode(uiFriend, uiUnit); uiFriend++)
+	{
+	}
+	uiCode = pcCodes->GetCode(uiUnit);
+	pcCodes->Tell(uiFriend, uiUnit);
+	AssertTrue(pcPeople->KnowsCode(uiFriend, uiUnit));
+	szReport.Init();
+	AppendPersonHome(&szReport, pcPeople, uiWho);
+	AssertTrue(szReport.Contains("; the code of their door is "));
+	AssertTrue(szReport.Contains(", which they've told "));
+	szReport.Kill();
+	pcPeople->Settle(pcPeople->GetPerson(uiWho)->uiHousehold);
+	AssertTrue(pcCodes->GetCode(uiUnit) != uiCode);
+	AssertTrue(pcPeople->KnowsCode(uiWho, uiUnit));
+	AssertFalse(pcPeople->KnowsCode(uiFriend, uiUnit));
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An evening with everybody seen: whoever doesn't know the code of where they're going stops at its door and is let in or goes
+// away, and nobody goes in without either.  Nobody stands at one for long, or keeps coming back to it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestDoorsKnocked(CCityMaker* pcMaker, bool bGoneAway)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CCityWalkers*			pcWalkers;
+	SCityWalker*			psWalker;
+	CArrayTemplate<uint16>	auiAt;			//By person, whose door they were on their way to be let in at,
+	CArrayTemplate<uint16>	auiHeld;		//for how many ticks they've stood at one,
+	CArrayTemplate<uint16>	auiTimes;		//how often they've gone away from one,
+	CArrayTemplate<uint8>	auiOutside;		//and whether they were outside it.
+	uint16					uiWho;
+	int32					iTick;
+	int32					iKnocks;
+	int32					iLetIn;
+	int32					iGoneAway;
+	int32					iBroken;
+	bool					bIn;
+	int32					iHeldMost;
+	int32					iTimesMost;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, DOORS_FROM, DOORS_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcWalkers = pcPeople->GetWalkers();
+	ShowWholeCity(pcPeople, pcMaker);
+	InitFilled(&auiAt, pcPeople->NumWhos(), (uint16)CITY_NONE);
+	InitFilled(&auiHeld, pcPeople->NumWhos(), (uint16)0);
+	InitFilled(&auiTimes, pcPeople->NumWhos(), (uint16)0);
+	InitFilled(&auiOutside, pcPeople->NumWhos(), (uint8)0);
+	iKnocks = 0;
+	iLetIn = 0;
+	iGoneAway = 0;
+	iBroken = 0;
+	iHeldMost = 0;
+	iTimesMost = 0;
+	for (iTick = 0; iTick < DOORS_MINUTES * TICKS_IN_MINUTE; iTick++)
+	{
+		pSimulation->Tick();
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			psWalker = pcWalkers->Get(uiWho);
+			if ((*auiHeld.Get(uiWho) > 0) && (!pcWalkers->IsWalking(uiWho) || (psWalker->uiKnocks == CITY_NONE) || (psWalker->uiKnocked == 0)))
+			{
+				iLetIn += (*auiHeld.Get(uiWho) < DOORS_GAVE_UP) ? 1 : 0;
+				if (*auiHeld.Get(uiWho) >= DOORS_GAVE_UP)
+				{
+					iGoneAway++;
+					(*auiTimes.Get(uiWho))++;
+					iTimesMost = Greater(iTimesMost, (int32)*auiTimes.Get(uiWho));
+				}
+				*auiHeld.Get(uiWho) = 0;
+			}
+			if (!pcWalkers->IsWalking(uiWho) || (psWalker->uiKnocks == CITY_NONE))
+			{
+				*auiAt.Get(uiWho) = CITY_NONE;
+				continue;
+			}
+			bIn = pcPeople->GetUnitAt(pcWalkers->GetPlace(uiWho)) == psWalker->uiKnocks;
+			iBroken += (bIn && (*auiAt.Get(uiWho) == psWalker->uiKnocks) && (*auiOutside.Get(uiWho) != 0)) ? 1 : 0;
+			*auiAt.Get(uiWho) = psWalker->uiKnocks;
+			*auiOutside.Get(uiWho) = (uint8)(bIn ? 0 : 1);
+			if (psWalker->uiKnocked > 0)
+			{
+				iKnocks += (*auiHeld.Get(uiWho) == 0) ? 1 : 0;
+				(*auiHeld.Get(uiWho))++;
+				iHeldMost = Greater(iHeldMost, (int32)*auiHeld.Get(uiWho));
+			}
+		}
+	}
+	gcLogger.Info2(IntToString(iKnocks), " knocked, ", IntToString(iLetIn), " were let in and ", IntToString(iGoneAway), " went away; ", IntToString(iBroken), " went in without, and ", IntToString(iHeldMost), " ticks at most at a door", NULL);
+	AssertTrue(iKnocks > 5);
+	AssertTrue(iLetIn > 0);
+	AssertInt(0, iBroken);
+	AssertTrue(iHeldMost < DOORS_HELD_MOST);
+	AssertTrue(iTimesMost <= DOORS_TIMES_MOST);
+	AssertTrue(!bGoneAway || (iGoneAway > 0));
+	auiOutside.Kill();
+	auiTimes.Kill();
+	auiHeld.Kill();
+	auiAt.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityDoors(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(2, 192, 160);
+	TestDoorCodes(&cMaker);
+	TestDoorsKnown(&cMaker);
+	TestDoorsKnocked(&cMaker, true);
+	cMaker.Kill();
+
+	cMaker.Init();
+	cMaker.Make(8, 192, 160);		//Where hundreds live in dormitories.
+	TestDoorsShared(&cMaker);
+	TestDoorsKnocked(&cMaker, false);
+	cMaker.Kill();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

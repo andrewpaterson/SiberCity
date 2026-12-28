@@ -24,6 +24,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Guide.h"
 #include "CityFileChecker.h"
 #include "CityTraffic.h"
+#include "DoorCodes.h"
 #include "OwnedVehicles.h"
 
 
@@ -676,7 +677,7 @@ bool CCityFileChecker::ArePeopleGood(void)
 			return false;
 		}
 	}
-	return AreVehiclesGood();
+	return AreVehiclesGood() && AreCodesGood();
 }
 
 
@@ -699,6 +700,38 @@ bool CCityFileChecker::AreVehiclesGood(void)
 			return false;
 		}
 		if (((psVehicle[ui].uiOwnerKind == VO_Household) && !IsNumberOf(psVehicle[ui].uiOwner, CITY_SECTION_HOUSEHOLDS)) || ((psVehicle[ui].uiOwnerKind == VO_Work) && !IsNumberOf(psVehicle[ui].uiOwner, CITY_SECTION_HOMES)) || (psVehicle[ui].uiOwnerKind > VO_City))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each home has a code that can be typed or none, and whoever's been told one is there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFileChecker::AreCodesGood(void)
+{
+	const uint16*		puiCode;
+	const SToldCode*	psTold;
+	uint32				uiItems;
+	uint32				ui;
+
+	puiCode = mpcFile->GetItems<uint16>(CITY_SECTION_CODES, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
+	{
+		if ((puiCode[ui] > DOOR_CODES) || !IsNumberOf(ui, CITY_SECTION_HOMES))
+		{
+			return false;
+		}
+	}
+	psTold = mpcFile->GetItems<SToldCode>(CITY_SECTION_TOLD, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
+	{
+		if (!IsNumberOf(psTold[ui].uiWho, CITY_SECTION_PEOPLE) || !IsNumberOf(psTold[ui].uiUnit, CITY_SECTION_HOMES))
 		{
 			return false;
 		}

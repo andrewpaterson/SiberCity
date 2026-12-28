@@ -173,6 +173,8 @@ public:
 	SBlocked*		GetShove(size uiShove);
 	bool			Confront(uint16 uiWho, uint16 uiOther);
 	void			SetStill(uint16 uiWho, bool bStill);
+	void			SetKnocks(uint16 uiWho, uint16 uiUnit);
+	void			SetStranger(uint16 uiWho, bool bStranger);
 	void			StandAt(uint16 uiWho, SInt32Vec3 sFeet, int32 iStorey);
 	bool			IsStill(uint16 uiWho);
 	void			FaceWhat(uint16 uiWho, SInt32Vec3 sPlace);
@@ -258,6 +260,9 @@ protected:
 	bool			IsHeldInMiddle(SCityWalker* psWalker, int32 iPace);
 	SIndoorStep*	FindLift(SCityWalker* psWalker);
 	bool			IsHeldAtLift(SCityWalker* psWalker);
+	bool			IsHeldAtDoor(SCityWalker* psWalker);
+	bool			KnockAtDoor(SCityWalker* psWalker);
+	bool			IsInUnit(SInt32Vec2 sWalk, int32 iStorey, uint16 uiUnit);
 	bool			WaitAtPlace(SCityWalker* psWalker);
 	bool			IsAtLift(SCityWalker* psWalker);
 	bool			TakeRoomOut(SCityWalker* psWalker);

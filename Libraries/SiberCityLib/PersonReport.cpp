@@ -127,6 +127,59 @@ static void AppendCouple(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The code of their door, and who else has been told it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendDoorCode(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CArrayTemplate<SReportLink>* pasLinks)
+{
+	CDoorCodes*	pcCodes;
+	char		szCode[5];
+	uint16		uiUnit;
+	uint16		uiCode;
+	size		ui;
+	int32		iOf;
+	int32		i;
+
+	pcCodes = pcPeople->GetCodes();
+	uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiHome;
+	if (!pcCodes->HasLock(uiUnit))
+	{
+		pszDest->Append("; their door has no lock");
+		return;
+	}
+	uiCode = pcCodes->GetCode(uiUnit);
+	for (i = 3; i >= 0; i--)
+	{
+		szCode[i] = (char)('0' + uiCode % 10);
+		uiCode = (uint16)(uiCode / 10);
+	}
+	szCode[4] = 0;
+	pszDest->Append("; the code of their door is ")->Append(szCode);
+	iOf = 0;
+	for (ui = 0; ui < pcCodes->NumTold(); ui++)
+	{
+		iOf += (pcCodes->GetTold(ui)->uiUnit == uiUnit) ? 1 : 0;
+	}
+	i = 0;
+	for (ui = 0; (ui < pcCodes->NumTold()) && (i < REPORT_NAMED); ui++)
+	{
+		if (pcCodes->GetTold(ui)->uiUnit == uiUnit)
+		{
+			pszDest->Append((i == 0) ? ", which they've told " : "");
+			AppendListed(pszDest, "", i, Lesser(iOf, REPORT_NAMED));
+			AppendPersonName(pszDest, pcPeople, pcCodes->GetTold(ui)->uiWho, pasLinks);
+			i++;
+		}
+	}
+	if (!pcPeople->IsLocked(uiUnit) && !pcPeople->IsAnyoneUp(uiUnit))
+	{
+		pszDest->Append("; it's been left unlocked");
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What kind of home they have, whom they share it with and what they've got between them.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -176,6 +229,7 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 		}
 	}
 	AppendCouple(pszDest, pcPeople, uiWho, pasLinks);
+	AppendDoorCode(pszDest, pcPeople, uiWho, pasLinks);
 	pszDest->Append((psHousehold->uiPeople > 1) ? "; between them " : "; ")->Append(psHousehold->iMoney)->Append(" in money");
 	if (psHousehold->uiWeeksOwed != 0)
 	{

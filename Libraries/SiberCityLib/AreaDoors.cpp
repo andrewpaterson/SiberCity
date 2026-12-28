@@ -240,7 +240,6 @@ int32 CAreaDoors::WantAlong(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iStorey, int
 //
 //////////////////////////////////////////////////////////////////////////
 static SInt32Vec2 GetFineSpot(SInt32Vec2 sFine) { return SInt32Vec2(sFine.x * WALK_UNITS + WALK_UNITS / 2, sFine.y * WALK_UNITS + WALK_UNITS / 2); }
-static SInt32Vec2 GetFlat(SInt32Vec3 sPlace) { return SInt32Vec2(sPlace.x, sPlace.y); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -259,7 +258,7 @@ void CAreaDoors::LookAhead(SCityWalker* psWalker, int32 iTick)
 	sAt = GetFlat(psWalker->sPlace);
 	WantAlong(sAt, GetFlat(psWalker->sLineFrom), psWalker->iStorey, DOOR_BEHIND * WALK_UNITS, iTick);
 	sTo = GetFlat(psWalker->sNext);
-	iFar = WantAlong(sAt, sTo, psWalker->iStorey, DOOR_AHEAD * WALK_UNITS, iTick);
+	iFar = WantAlong(sAt, sTo, psWalker->iStorey, ((psWalker->uiKnocks != CITY_NONE) ? DOOR_KNOCKING : DOOR_AHEAD) * WALK_UNITS, iTick);
 	if (psWalker->uiLeg == WK_Indoors)
 	{
 		for (ui = (size)psWalker->uiStep + 1; (iFar > 0) && (ui < psWalker->asIndoors.NumElements()); ui++)

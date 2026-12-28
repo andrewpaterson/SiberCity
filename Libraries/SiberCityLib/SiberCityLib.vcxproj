@@ -78,6 +78,7 @@
     <ClCompile Include="CityOutdoors.cpp" />
     <ClCompile Include="CityBelongings.cpp" />
     <ClCompile Include="CityCouples.cpp" />
+    <ClCompile Include="CityDoors.cpp" />
     <ClCompile Include="HomeThings.cpp" />
     <ClCompile Include="OwnedVehicles.cpp" />
     <ClCompile Include="Valuables.cpp" />
@@ -94,6 +95,7 @@
     <ClCompile Include="CityPassing.cpp" />
     <ClCompile Include="CityWalkers.cpp" />
     <ClCompile Include="CliffPatterns.cpp" />
+    <ClCompile Include="DoorCodes.cpp" />
     <ClCompile Include="ColourPicture.cpp" />
     <ClCompile Include="Facades.cpp" />
     <ClCompile Include="FineKind.cpp" />
@@ -163,6 +165,7 @@
     <ClCompile Include="CityShopping.cpp" />
     <ClCompile Include="PictureReader.cpp" />
     <ClCompile Include="WalkerCompany.cpp" />
+    <ClCompile Include="WalkerDoors.cpp" />
     <ClCompile Include="WalkerKerbs.cpp" />
     <ClCompile Include="WalkerLifts.cpp" />
     <ClCompile Include="WalkerMeetings.cpp" />
@@ -224,6 +227,7 @@
     <ClInclude Include="CityView.h" />
     <ClInclude Include="CityWalkers.h" />
     <ClInclude Include="CliffPatterns.h" />
+    <ClInclude Include="DoorCodes.h" />
     <ClInclude Include="ColourPicture.h" />
     <ClInclude Include="Facades.h" />
     <ClInclude Include="FineKind.h" />

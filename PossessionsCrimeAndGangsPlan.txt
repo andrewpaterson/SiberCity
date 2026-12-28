@@ -1,6 +1,6 @@
-Status: in progress 2026-12-27 - parts 1 to 4 are being built, on the user's word; part 1 is built
-Next: part 2, doors
-Waiting on the user: nothing yet; what comes up is under "Questions for you"; parts 5 to 12 wait for their word
+Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; part 1 is built, and part 2 but for its pictures
+Next: part 3, money and banks
+Waiting on the user: the look of the painted doors, under "Questions for you"; parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================
@@ -288,7 +288,8 @@ against the law, but only if somebody sees and reports it.
 Questions for you
 =================
 
-None yet.
+1. Do the painted doors look right? There's a sample of one style of wall, the concrete slab, with its steel, glass and
+   single doors. The other eleven styles wait for your word, and cost about 22 generations.
 
 What was built
 ==============
@@ -320,8 +321,8 @@ Part 1, what people own (2026-12-28)
   - The ornaments show as plain shapes until PixelLab has painted them.
   - The moss picture doesn't change and the brass rings don't turn: a prop has one picture today.
 
-Part 2, doors: as far as it's built
------------------------------------
+Part 2, doors (2026-12-28), but for their pictures
+--------------------------------------------------
 - Doors slide left or right into the wall as somebody comes up to them, stay open while anybody's in them, and shut
   behind them. That's street doors, doors between rooms and lift doors, seen from either side and where a storey's cut
   open. Whoever's in a doorway is seen through it.
@@ -336,5 +337,22 @@ Part 2, doors: as far as it's built
 - Nobody cuts through anybody else's home, firm or shop on the way to somewhere, and each room's way in from the street
   is chosen the same way. An arcade's passage and a market hall are still for everybody. In three small cities 125 of
   1,377 ways to work went through somebody else's, and 84 do now. All of those are to or from what's over a shop and
-  has its only stair inside it, so those who live or work up there will know the shop's code.
+  has its only stair inside it, so those who live or work up there know the shop's code.
+- Every home, firm and shop has a code of four figures, but for shacks and squats, the police, hospitals, schools,
+  stations and the shrine, and what's never looked after, such as a laundrette. A building of pods or bunks has one for
+  all its doors, as whoever sleeps there eats and sits together.
+- Who knows it: whoever lives or works there, a partner, whoever's about to move in, the caretaker of the building, the
+  police and medics, and close friends, who've been told it or were on a visit. Whoever serves at a stall knows that of
+  the toilet they use. When a household moves in the code changes, and those who were told the old one don't know it.
+- Anybody else knocks. The door stays shut, and somebody who's in and awake lets them in after two seconds. If nobody
+  does they go away after ten, fed up, and do something else or go home. Whoever's there on duty is always let in.
+- A shop or a firm is only locked while nobody's there. One home in 25 is left unlocked on any day.
+- Clicking on somebody gives the code of their door, whom they've told, and whether it's been left unlocked.
+- In eight small cities, watched for five hours each, about 130 people knocked and 10 weren't let in. Nobody came more
+  than twice to a door that was shut to them. The tests check that nobody gets in without the code or being let in.
+- Somebody who wanted a thing very badly couldn't be turned away from it, by a crowd or by a door. They can now.
+- Things that differ from the plan:
+  - Lockers and toilets have no locks of their own yet, and nobody's seen to press a code.
+  - The code doesn't change when a couple part unless one of them moves, nor after a burglary, as there are none yet.
+  - Only what's watched has doors that hold. Where nobody's looking people are taken to be let in.
 - Shutters and garage doors don't move yet, as nobody walks through them. Part 4 has vans load at them.

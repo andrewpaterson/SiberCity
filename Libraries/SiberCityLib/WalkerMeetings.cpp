@@ -63,7 +63,7 @@ void CCityWalkers::AddPassed(SCityWalker* psWalker)
 	mcPassing.FindAhead(psPassed, sLine, &psWalker->asRoom, mcWayRooms.GetNow(psWalker));
 	psPassed->bRunning = psWalker->bRunning;
 	psPassed->bWaits = (sLine.x == psWalker->sNext.x) && (sLine.y == psWalker->sNext.y) && MustWait(psWalker);
-	psPassed->bWaits = psPassed->bWaits || IsHeldAtLift(psWalker);
+	psPassed->bWaits = psPassed->bWaits || IsHeldAtLift(psWalker) || IsHeldAtDoor(psWalker);
 	psPassed->bEnds = ((size)psWalker->uiRoute + 1 >= psWalker->asRoute.NumElements()) && !psWalker->asRoom.IsEmpty() &&
 		(GetPassFar(psPassed->sGoal, psWalker->asRoom.Tail()->sPlace) == 0);
 }
@@ -268,7 +268,7 @@ void CCityWalkers::WalkAmong(SCityWalker* psWalker)
 	{
 		iPace = (iPace + 1) / 2;		//So as not to have to stop.
 	}
-	else if (IsHeldInMiddle(psWalker, iPace) || IsHeldAtLift(psWalker) || WaitAtPlace(psWalker))
+	else if (IsHeldInMiddle(psWalker, iPace) || IsHeldAtLift(psWalker) || KnockAtDoor(psWalker) || WaitAtPlace(psWalker))
 	{
 		bWaits = true;
 		iPace = 0;

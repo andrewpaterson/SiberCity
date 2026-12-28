@@ -130,6 +130,16 @@ struct SOwnedVehicle
 DATA_OF_FIXED_WIDTH(SOwnedVehicle, 16);
 
 
+//Somebody who's been told the code of a door that isn't theirs.
+struct SToldCode
+{
+	uint16	uiWho;
+	uint16	uiUnit;		//An SCityHome.
+};
+
+DATA_OF_FIXED_WIDTH(SToldCode, 4);
+
+
 struct SCityPost
 {
 	SPost			sPost;

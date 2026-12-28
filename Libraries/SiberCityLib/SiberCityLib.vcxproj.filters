@@ -228,6 +228,9 @@
     <ClCompile Include="CityCouples.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityDoors.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="HomeThings.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -262,6 +265,9 @@
       <Filter>Source\Simulation</Filter>
     </ClCompile>
     <ClCompile Include="CliffPatterns.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="DoorCodes.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
     <ClCompile Include="ColourPicture.cpp">
@@ -471,6 +477,9 @@
     <ClCompile Include="WalkerCompany.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="WalkerDoors.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="WalkerKerbs.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -648,6 +657,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CliffPatterns.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="DoorCodes.h">
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="ColourPicture.h">

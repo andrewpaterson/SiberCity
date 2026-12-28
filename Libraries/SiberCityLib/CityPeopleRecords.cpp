@@ -43,6 +43,8 @@ void CCityPeopleRecords::Init(void)
 	masTies.Init();
 	masPosts.Init();
 	masVehicles.Init();
+	mauiCodes.Init();
+	masTold.Init();
 	masHolders.Init();
 	masItems.Init();
 	mauiFirstItems.Init();
@@ -59,6 +61,8 @@ void CCityPeopleRecords::Kill(void)
 	mauiFirstItems.Kill();
 	masItems.Kill();
 	masHolders.Kill();
+	masTold.Kill();
+	mauiCodes.Kill();
 	masVehicles.Kill();
 	masPosts.Kill();
 	masTies.Kill();
@@ -111,6 +115,7 @@ void CCityPeopleRecords::Make(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 		MakePeople();
 		MakePosts();
 		MakeVehicles();
+		MakeCodes();
 		MakeHolders(&auiHolderRegions);
 		MakeItems(&auiHolderRegions);
 		auiHolderRegions.Kill();
@@ -247,6 +252,30 @@ void CCityPeopleRecords::MakeVehicles(void)
 		masVehicles.Add(mpcPeople->GetVehicles()->Get(ui));
 		psVehicle = masVehicles.Tail();
 		psVehicle->uiOwner = (psVehicle->uiOwnerKind == VO_Work) ? mpcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiHome : psVehicle->uiOwner;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityPeopleRecords::MakeCodes(void)
+{
+	CDoorCodes*	pcCodes;
+	uint16		uiCode;
+	size		ui;
+
+	pcCodes = mpcPeople->GetCodes();
+	for (ui = 0; ui < pcCodes->NumUnits(); ui++)
+	{
+		uiCode = pcCodes->GetCode((uint16)ui);
+		mauiCodes.Add(&uiCode);
+	}
+	for (ui = 0; ui < pcCodes->NumTold(); ui++)
+	{
+		masTold.Add(pcCodes->GetTold(ui));
 	}
 }
 

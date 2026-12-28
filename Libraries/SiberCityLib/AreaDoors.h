@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define DOOR_SLIDE_TICKS	10		//Until one that's shut is wide open.
 #define DOOR_AHEAD			5		//Fine cells from a door that somebody's going to go through, when it opens for them,
+#define DOOR_KNOCKING		2		//or this many if they've still to be let in at one.
 #define DOOR_BEHIND			2		//and that they've to be past it when it shuts,
 #define DOOR_LINGERS		6		//ticks later.
 #define DOOR_LIFT_NEAR		(3 * WALK_UNITS)	//How far from a lift that somebody's going to, or has come out of, they are when it's open.

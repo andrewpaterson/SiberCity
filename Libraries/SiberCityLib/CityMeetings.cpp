@@ -62,7 +62,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PATIENCE_CALM			40
 #define PATIENCE_DUTY			3		//How many times as long they do for a duty.
 #define PATIENCE_AHEAD			2		//How many times as long somebody waits who has others behind them.
-#define JAM_MINUTES				12		//That the way has to have been clear for,
 #define JAM_NEAR				(3 * TRAFFIC_CELL)
 #define JAM_CLEAR_UNDER			3		//which it is with fewer than this held up so near it.
 
@@ -96,6 +95,7 @@ void SCityJam::Init(void)
 	bOnStair = false;
 	uiUntil = 0;
 	bAvoided = false;
+	bDoor = false;
 }
 
 
@@ -205,6 +205,10 @@ void CCityBehaviour::PassMoods(void)
 	if (muiTicks % TALK_TICKS == 0)
 	{
 		PassTalks();
+	}
+	if (muiTicks % DOORS_TICKS == 0)
+	{
+		PassDoors();
 	}
 	PassQuarrels();
 	PassPushes();
@@ -575,6 +579,7 @@ void CCityBehaviour::GiveUpWaiting(uint16 uiWho)
 		return;
 	}
 	psJam->bAvoided = true;
+	psJam->bDoor = false;
 	mcStanding.Leave(uiWho);		//Where they were going isn't theirs any more.
 	psJam->uiUntil = (uint16)(muiNow + JAM_MINUTES);
 	SetPlace(uiWho, psJam->sTurned);
@@ -648,6 +653,10 @@ bool CCityBehaviour::IsPastJam(uint16 uiWho, SPlace sPlace)
 	if (sPlace.Is(psJam->sGoal))
 	{
 		return true;
+	}
+	if (psJam->bDoor)
+	{
+		return (GetUnitAt(sPlace) != CITY_NONE) && (GetUnitAt(sPlace) == GetUnitAt(psJam->sGoal));
 	}
 	if (pcWays->GetLotOf(psJam->sTurned) != CITY_NONE)
 	{

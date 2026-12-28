@@ -114,6 +114,7 @@
     <ClCompile Include="TestCityPods.cpp" />
     <ClCompile Include="TestCityLettingOut.cpp" />
     <ClCompile Include="TestCityDashing.cpp" />
+    <ClCompile Include="TestCityDoors.cpp" />
     <ClCompile Include="TestCityRoutes.cpp" />
     <ClCompile Include="TestColourPicture.cpp" />
     <ClCompile Include="TestFacades.cpp" />

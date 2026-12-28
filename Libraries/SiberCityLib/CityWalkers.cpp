@@ -71,6 +71,9 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiKerb = WB_Unknown;
 	iStorey = 0;
 	uiLeg = WK_None;
+	uiKnocks = CITY_NONE;
+	uiKnocked = 0;
+	bStranger = false;
 	uiBeside = PASS_NONE;
 	uiPaceMost = 0;
 	uiShuns = 0;
@@ -335,6 +338,9 @@ void CCityWalkers::Start(uint16 uiWho, SPlace sFrom, SPlace sTo)
 	psWalker->uiWalked = psWalker->bGoingOn ? psWalker->uiWalked : 0;
 	psWalker->uiStood = psWalker->bGoingOn ? psWalker->uiStood : (uint16)0;
 	psWalker->uiWaited = 0;
+	psWalker->uiKnocks = CITY_NONE;
+	psWalker->uiKnocked = 0;
+	psWalker->bStranger = false;
 	psWalker->sPassing.EndMeeting();
 	EndRoadside(psWalker);		//Their new way takes them up from it.
 	psWalker->uiPaceMost = 0;

@@ -180,6 +180,9 @@
     <ClCompile Include="TestCityDashing.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityDoors.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityRoutes.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

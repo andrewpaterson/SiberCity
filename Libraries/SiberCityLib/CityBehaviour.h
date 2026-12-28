@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
 #include "CityWalkers.h"
+#include "DoorCodes.h"
 #include "HomeThings.h"
 #include "OwnedVehicles.h"
 #include "StandingPlaces.h"
@@ -39,8 +40,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define OUTING_MINUTES	120		//They don't set out for fun when they're due somewhere sooner than this.
+#define JAM_MINUTES		12		//That a way that was blocked has to have been clear for until they go back that way.
 #define TOGETHER_TICKS	8		//Between looks for who could walk together.
 #define ONLOOK_TICKS	4		//Between looks at who's arguing or fighting.
+#define DOORS_TICKS		4		//Between looks at who's at a door that they can't open.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
 #define TALK_LOOKS		32		//and for who has somebody to talk to where they are.
 #define WAY_AS_RECKONED	16		//Of how long a way takes, that it takes what's reckoned.
@@ -105,6 +108,7 @@ struct SCityJam
 	bool	bOnStair;		//One of the two was on a stair.
 	uint16	uiUntil;		//They don't go back that way before this minute,
 	bool	bAvoided;		//if this is so.
+	bool	bDoor;			//Nobody let them in: only what's inside is put off.
 
 	void	Init(void);
 };
@@ -231,6 +235,7 @@ protected:
 	CPeopleShown					mcShown;
 	CHomeThings						mcThings;
 	COwnedVehicles					mcVehicles;
+	CDoorCodes						mcCodes;
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
 	uint32						muiMinuteAt;	//The tick that this minute began at.
@@ -337,6 +342,12 @@ public:
 	void				ThingsChanged(uint16 uiHousehold) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	COwnedVehicles*		GetVehicles(void);
+	CDoorCodes*			GetCodes(void);
+	uint16				GetUnitAt(SPlace sPlace);
+	bool				KnowsCode(uint16 uiWho, uint16 uiUnit);
+	bool				IsAnyoneUp(uint16 uiUnit);
+	bool				IsLeftOpen(uint16 uiUnit);
+	bool				IsLocked(uint16 uiUnit);
 	CHomeThings*		GetHomeThings(void);
 	uint32				GetShelf(uint16 uiShop);
 	uint8				GetSoldAt(uint16 uiShop);
@@ -441,6 +452,18 @@ protected:
 	bool				IsPutOff(uint16 uiWho, const SWant* psWant) override;
 	SPlace				GetTaskPlace(uint16 uiWho, uint16 uiTask);
 	void				PutOff(uint16 uiWho, SWant* psWant) override;
+	uint16				GetUnitOfWork(uint16 uiWho);
+	bool				IsTheirs(uint16 uiWho, uint16 uiUnit);
+	bool				IsArranged(uint16 uiWho, uint16 uiUnit);
+	bool				MustKnock(uint16 uiUnit);
+	void				ComeToDoors(uint16 uiWho, SPlace sFrom, SPlace sTo);
+	uint16				FindKnock(uint16 uiWho, SPlace sFrom, SPlace sTo);
+	void				PassDoors(void);
+	bool				IsAnswered(uint16 uiWho, uint16 uiUnit);
+	void				GiveUpDoor(uint16 uiWho);
+	bool				TurnHome(uint16 uiWho);
+	void				TellCode(uint16 uiWho);
+	void				TellFriends(void);
 	void				PassHeld(void);
 	void				PassTogether(void);
 	bool				MayJoin(uint16 uiWho);

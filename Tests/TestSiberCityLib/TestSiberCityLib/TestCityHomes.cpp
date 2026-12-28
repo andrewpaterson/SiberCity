@@ -356,8 +356,34 @@ static void TestPersonName(CCityBehaviour* pcPeople, uint16 uiWho, const char* s
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Who a report of anybody at home there names as having been told the code of its door.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountToldNamed(CCityBehaviour* pcPeople, uint16 uiDwelling)
+{
+	CDoorCodes*	pcCodes;
+	size		ui;
+	int32		iTold;
+
+	if (uiDwelling == BEHAVIOUR_NONE)
+	{
+		return 0;
+	}
+	pcCodes = pcPeople->GetCodes();
+	iTold = 0;
+	for (ui = 0; ui < pcCodes->NumTold(); ui++)
+	{
+		iTold += (pcCodes->GetTold(ui)->uiUnit == pcPeople->GetParts()->pcHomes->GetArea(uiDwelling)->uiHome) ? 1 : 0;
+	}
+	return Lesser(iTold, REPORT_NAMED);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Each link's text is a name, and is of whoever or whatever it names: the first is whoever the report's of, and the text is
-// the same without them.  Everyone who lives with them and is named is linked, and their home and work are where they are.
+// the same without them.  Everyone who lives with them and is named is linked, as is whoever's been told the code of their door,
+// and their home and work are where they are.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
@@ -422,7 +448,7 @@ static void TestReportLinks(CCityBehaviour* pcPeople, CIndoorWays* pcWays)
 		AssertInt(0, iWrong);
 		AssertInt((psHousehold->uiDwelling != BEHAVIOUR_NONE) ? 1 : 0, aiLinks[RL_Home]);
 		AssertInt((pcPeople->GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? 1 : 0, aiLinks[RL_Post]);
-		AssertInt(Lesser(psHousehold->uiPeople - 1, REPORT_NAMED), iNamed);
+		AssertInt(Lesser(psHousehold->uiPeople - 1, REPORT_NAMED) + CountToldNamed(pcPeople, psHousehold->uiDwelling), iNamed);
 		asLinks.Kill();
 		szPlain.Kill();
 		szText.Kill();

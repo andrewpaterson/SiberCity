@@ -96,6 +96,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityPods) \
 	SUITE(TestCityLettingOut) \
 	SUITE(TestCityDashing) \
+	SUITE(TestCityDoors) \
 	SUITE(TestCityPeopleFile) \
 	SUITE(TestGroundMaker) \
 	SUITE(TestCityRecords) \

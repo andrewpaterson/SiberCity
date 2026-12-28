@@ -47,6 +47,7 @@ struct SFightSeen
 {
 	uint32		uiNumber;	//SCityFight's.
 	SInt32Vec2	asWas[2];
+	uint16		auiWhos[2];
 	int32		iTicks;
 	int32		iInRoad;
 	uint16		uiWatching;
@@ -179,8 +180,9 @@ static void StartOneInStreet(CCityBehaviour* pcPeople, uint16 uiFrom)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those that are watched last 10 to 15 seconds.  The two of them stay by each other and never jump, somebody stops to look at most of
-// those in the street, and whoever's pushed into the road is out of it again within 5 seconds.
+// Those that are watched last 10 to 15 seconds, but for the odd one where somebody's frightened enough to run sooner.  The two of
+// them stay by each other and never jump, somebody stops to look at most of those in the street, and whoever's pushed into the road
+// is out of it again within 5 seconds.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestFightsWatched(void)
@@ -208,6 +210,8 @@ static void TestFightsWatched(void)
 	int32						iJumps;
 	int32						iWrongShown;
 	int32						iWrongLong;
+	int32						iRan;
+	bool						bRan;
 	int32						iLongInRoad;
 
 	cMaker.Init();
@@ -226,6 +230,7 @@ static void TestFightsWatched(void)
 	iJumps = 0;
 	iWrongShown = 0;
 	iWrongLong = 0;
+	iRan = 0;
 	iLongInRoad = 0;
 	for (iTick = 0; iTick < FIGHTS_WATCHED * TICKS_IN_MINUTE; iTick++)
 	{
@@ -251,6 +256,8 @@ static void TestFightsWatched(void)
 				sSeen.uiNumber = psFight->uiNumber;
 				sSeen.asWas[0] = psFight->asWho[0].sFeet;
 				sSeen.asWas[1] = psFight->asWho[1].sFeet;
+				sSeen.auiWhos[0] = psFight->asWho[0].uiWho;
+				sSeen.auiWhos[1] = psFight->asWho[1].uiWho;
 				sSeen.iTicks = 0;
 				sSeen.iInRoad = 0;
 				sSeen.uiWatching = 0;
@@ -282,7 +289,9 @@ static void TestFightsWatched(void)
 				continue;
 			}
 			iDone++;
-			iWrongLong += ((psSeen->iTicks < FIGHT_TICKS_LEAST) || (psSeen->iTicks > FIGHT_TICKS_MOST)) ? 1 : 0;
+			bRan = (psSeen->iTicks < FIGHT_TICKS_LEAST) && ((pcPeople->GetTaskOf(psSeen->auiWhos[0]) == CTA_Leave) || (pcPeople->GetTaskOf(psSeen->auiWhos[1]) == CTA_Leave));
+			iRan += bRan ? 1 : 0;
+			iWrongLong += (!bRan && ((psSeen->iTicks < FIGHT_TICKS_LEAST) || (psSeen->iTicks > FIGHT_TICKS_MOST))) ? 1 : 0;
 			iLongInRoad += (psSeen->iInRoad > FIGHT_ROAD_LONGEST) ? 1 : 0;
 			iStreet += psSeen->bStreet ? 1 : 0;
 			iWatched += (psSeen->bStreet && (psSeen->uiWatching > 0)) ? 1 : 0;
@@ -290,7 +299,7 @@ static void TestFightsWatched(void)
 			asSeen.RemoveAt(ui - 1, false);
 		}
 	}
-	gcLogger.Info2("Of ", IntToString(iDone), " fights watched ", IntToString(iStreet), " were in the street, ", IntToString(iWatched), " of them with people stopping to look and ", IntToString(iRoad), " getting into the road", NULL);
+	gcLogger.Info2("Of ", IntToString(iDone), " fights watched ", IntToString(iStreet), " were in the street, ", IntToString(iWatched), " of them with people stopping to look and ", IntToString(iRoad), " getting into the road.  ", IntToString(iRan), " ran early", NULL);
 	AssertTrue(iDone > 20);
 	AssertTrue(iStreet > 15);
 	AssertTrue(iRoad > 3);
@@ -299,6 +308,7 @@ static void TestFightsWatched(void)
 	AssertInt(0, iJumps);
 	AssertInt(0, iWrongShown);
 	AssertInt(0, iWrongLong);
+	AssertTrue(iRan * 20 <= iDone);
 	AssertInt(0, iLongInRoad);
 	asSeen.Kill();
 	pSimulation = NULL;
