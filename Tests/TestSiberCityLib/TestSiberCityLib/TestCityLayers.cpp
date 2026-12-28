@@ -322,7 +322,7 @@ static void TestLivedIn(CCityMaker* pcCity)
 			AssertInt(0, pcPeople->GetHouseholds()->GetDwelling(ui)->uiRent);
 			continue;
 		}
-		iPart = pcPeople->GetHouseholds()->GetDwelling(ui)->uiRent * 100 / (gasHomeTerms[psArea->uiKind].uiRent * (gasHomeTerms[psArea->uiKind].bEachBed ? psArea->uiBeds : 1));
+		iPart = (IsOwnedHome(psArea->uiKind) ? pcPeople->GetHouseholds()->GetDwelling(ui)->iPrice / HOME_PRICE : pcPeople->GetHouseholds()->GetDwelling(ui)->uiRent) * 100 / (gasHomeTerms[psArea->uiKind].uiRent * (gasHomeTerms[psArea->uiKind].bEachBed ? psArea->uiBeds : 1));
 		iLeast = Lesser(iLeast, iPart);
 		iMost = Greater(iMost, iPart);
 	}

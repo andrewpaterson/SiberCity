@@ -59,12 +59,16 @@ SOwner CCityBehaviour::FindResident(SOwner sOwner, uint16 uiHome)
 	{
 		return MakeOwner(OW_Household, uiHousehold);
 	}
-	if ((psHome->uiKind == HK_Shack) || (psHome->uiKind == HK_Squat) || (mcOwners.NumCorporations() == 0))
-	{
-		return MakeOwner(OW_Nobody);
-	}
-	return MakeOwner(OW_Corporation, mcOwners.PickCorporation(HashMix32(muiSeed + uiHome)));
+	return ((psHome->uiKind == HK_Shack) || (psHome->uiKind == HK_Squat)) ? MakeOwner(OW_Nobody) : GetSellerOfHome(uiHome);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The corporation that has it when nobody lives there, if it's of a kind that's sold.
+//
+//////////////////////////////////////////////////////////////////////////
+SOwner CCityBehaviour::GetSellerOfHome(uint16 uiHome) { return (mcOwners.NumCorporations() == 0) ? MakeOwner(OW_Nobody) : MakeOwner(OW_Corporation, mcOwners.PickCorporation(HashMix32(muiSeed + uiHome))); }
 
 
 //////////////////////////////////////////////////////////////////////////

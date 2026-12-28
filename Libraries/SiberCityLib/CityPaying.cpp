@@ -60,8 +60,11 @@ void CCityBehaviour::MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, 
 		mcMoney.PayRent(this, GetOwnerOfArea(mpHouseholds->Get(uiHousehold)->uiDwelling), -iMoney);
 		return;
 	case MW_Lender:
-		uiArea = FindLender(uiHousehold);
+		uiArea = FindShopNear(uiHousehold, SV_Cards);
 		break;
+	case MW_Bank:
+		MoveLoan(FindShopNear(uiHousehold, SV_Bank), -iMoney);
+		return;
 	case MW_Employer:
 		uiArea = GetPost(GetPerson(uiWho)->uiPost)->uiWorkplace;
 		break;
@@ -102,10 +105,10 @@ uint16 CCityBehaviour::GetPaidArea(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The moneylender nearest to where they live, which is where they'd have gone.
+// The nearest to where they live, which is where they'd have gone: a moneylender for SV_Cards.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityBehaviour::FindLender(uint16 uiHousehold)
+uint16 CCityBehaviour::FindShopNear(uint16 uiHousehold, uint8 uiService)
 {
 	SInt32Vec2	sHome;
 	uint16		uiNearest;
@@ -118,7 +121,7 @@ uint16 CCityBehaviour::FindLender(uint16 uiHousehold)
 	iNearest = INT32_MAX;
 	for (ui = (uint16)msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
 	{
-		if ((GetArea(ui)->uiArea != HA_Shop) || ((GetArea(ui)->uiServices & ((uint32)1 << SV_Cards)) == 0))
+		if ((GetArea(ui)->uiArea != HA_Shop) || ((GetArea(ui)->uiServices & ((uint32)1 << uiService)) == 0))
 		{
 			continue;
 		}
@@ -183,3 +186,54 @@ void CCityBehaviour::TakeOverStall(uint16 uiWho, uint16 uiArea)
 		mcOwners.SetOfArea(uiArea, MakeOwner(OW_Person, uiWho));
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a bank lends isn't what it costs to run, nor is what it's given back what it takes, but for the interest.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::MoveLoan(uint16 uiBank, int32 iMoney)
+{
+	int32	iInterest;
+
+	if (uiBank == BEHAVIOUR_NONE)
+	{
+		mcMoney.PayAway(iMoney);
+		return;
+	}
+	iInterest = (iMoney > 0) ? iMoney * HOME_INTEREST / (100 + HOME_INTEREST) : 0;
+	if (iInterest > 0)
+	{
+		mcMoney.PayPlace(this, uiBank, iInterest);
+	}
+	mcMoney.MoveSavings(this, GetOwnerOfArea(uiBank), iMoney - iInterest);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest bank does if whoever has it isn't short of money for its own business.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsLoanToBeHad(uint16 uiHousehold, int32 iMoney)
+{
+	SOwner	sOwner;
+	uint16	uiBank;
+
+	uiBank = FindShopNear(uiHousehold, SV_Bank);
+	if (uiBank == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	sOwner = GetOwnerOfArea(uiBank);
+	return (sOwner.uiKind == OW_Corporation) && (mcMoney.GetCorporation(sOwner.uiWhich)->iMoney - iMoney > mcMoney.GetCorporation(sOwner.uiWhich)->iLastCosts);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who sell homes buy them as well.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::HomeTraded(uint16 uiDwelling, int32 iMoney) { mcMoney.MoveSavings(this, GetSellerOfHome(GetArea(uiDwelling)->uiHome), iMoney); }

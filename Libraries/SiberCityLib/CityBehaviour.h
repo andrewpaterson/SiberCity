@@ -399,6 +399,8 @@ public:
 	void				ThingsChanged(uint16 uiHousehold) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	void				MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, EMoneyWith eWith) override;
+	void				HomeTraded(uint16 uiDwelling, int32 iMoney) override;
+	bool				IsLoanToBeHad(uint16 uiHousehold, int32 iMoney) override;
 	bool				MayTakePost(uint16 uiWho, uint16 uiPost) override;
 	bool				KeepsPost(uint16 uiWho) override;
 	COwnedVehicles*		GetVehicles(void);
@@ -464,7 +466,9 @@ protected:
 	SOwner				FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot);
 	SOwner				FindOwnerOfStall(SInt32Vec2 sCell);
 	uint16				GetPaidArea(uint16 uiWho);
-	uint16				FindLender(uint16 uiHousehold);
+	uint16				FindShopNear(uint16 uiHousehold, uint8 uiService);
+	SOwner				GetSellerOfHome(uint16 uiHome);
+	void				MoveLoan(uint16 uiBank, int32 iMoney);
 	void				TakeOverStall(uint16 uiWho, uint16 uiArea);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;

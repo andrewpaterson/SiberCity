@@ -119,7 +119,7 @@ void CThingCard::AddMade(CCityBehaviour* pcPeople, uint16 uiArea)
 	CChars		szText;
 
 	pcMoney = pcPeople->GetMoney();
-	if ((uiArea == BEHAVIOUR_NONE) || (pcMoney->GetPlace(uiArea) == NULL) || (pcPeople->GetParts()->pcHomes->GetArea(uiArea)->uiArea < HA_Firm))
+	if ((uiArea == BEHAVIOUR_NONE) || !pcMoney->HasWeekPassed() || (pcMoney->GetPlace(uiArea) == NULL) || (pcPeople->GetParts()->pcHomes->GetArea(uiArea)->uiArea < HA_Firm))
 	{
 		return;
 	}

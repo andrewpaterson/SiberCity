@@ -374,10 +374,13 @@ void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
 		szText.Append(", with ")->Append(iPlaces)->Append((iPlaces == 1) ? " place of work" : " places of work");
 		cPlaces.AddSentence(szText.Text());
 		szText.Kill();
-		szText.Init("It ");
-		AppendMade(&szText, pcPeople->GetMoney()->GetCorporation(uiCorporation)->iLast);
-		cPlaces.AddSentence(szText.Text());
-		szText.Kill();
+		if (pcPeople->GetMoney()->HasWeekPassed())
+		{
+			szText.Init("It ");
+			AppendMade(&szText, pcPeople->GetMoney()->GetCorporation(uiCorporation)->iLast);
+			cPlaces.AddSentence(szText.Text());
+			szText.Kill();
+		}
 	}
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
 	uiPlace = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPost(uiPost)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
@@ -385,10 +388,13 @@ void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
 	{
 		cPlaces.Add(cPlaces.Empty() ? "" : "\n");
 		cPlaces.AddLink((pcPeople->GetParts()->pcHomes->GetArea(uiPlace)->uiHome == CITY_NONE) ? "The stall where they work" : "The place where they work", RL_Post, uiWho);
-		szText.Init(", which ");
-		AppendMade(&szText, pcPeople->GetMoney()->GetPlace(uiPlace)->iLast);
-		cPlaces.Add(szText.Text());
-		szText.Kill();
+		if (pcPeople->GetMoney()->HasWeekPassed())
+		{
+			szText.Init(", which ");
+			AppendMade(&szText, pcPeople->GetMoney()->GetPlace(uiPlace)->iLast);
+			cPlaces.Add(szText.Text());
+			szText.Kill();
+		}
 	}
 	uiDwelling = pcPeople->GetHouseholdOf(uiWho)->uiDwelling;
 	if (uiDwelling != BEHAVIOUR_NONE)
@@ -398,8 +404,39 @@ void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
 		{
 			cPlaces.Add(cPlaces.Empty() ? "" : "\n");
 			cPlaces.AddLink("Their home", RL_Home, uiWho);
+			AddPrice(pcPeople, uiDwelling);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// ", worth R23000, of which R4000 is still the bank's".  Nothing for a shack, that nobody would buy.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBelongingsCard::AddPrice(CCityBehaviour* pcPeople, uint16 uiDwelling)
+{
+	CChars		szText;
+	SHousehold*	psHousehold;
+	SDwelling*	psDwelling;
+
+	psDwelling = pcPeople->GetHouseholds()->GetDwelling(uiDwelling);
+	if (psDwelling->iPrice == 0)
+	{
+		return;
+	}
+	psHousehold = pcPeople->GetHouseholds()->Get(psDwelling->uiHousehold);
+	szText.Init(", worth ");
+	AppendRands(&szText, psDwelling->iPrice);
+	if (psHousehold->iLoan > 0)
+	{
+		szText.Append(", with ");
+		AppendRands(&szText, psHousehold->iLoan);
+		szText.Append(" still to pay the bank");
+	}
+	cPlaces.Add(szText.Text());
+	szText.Kill();
 }
 
 

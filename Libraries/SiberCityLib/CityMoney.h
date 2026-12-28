@@ -56,6 +56,7 @@ public:
 
 	void				PayPlace(CCityBehaviour* pcPeople, uint16 uiArea, int32 iMoney);
 	void				PayOwner(CCityBehaviour* pcPeople, SOwner sOwner, int32 iMoney);
+	void				MoveSavings(CCityBehaviour* pcPeople, SOwner sOwner, int32 iMoney);
 	void				PayRent(CCityBehaviour* pcPeople, SOwner sOwner, int32 iMoney);
 	void				PayCity(int32 iMoney);
 	void				PayPool(EMoneyPool ePool, int32 iMoney);
@@ -66,6 +67,7 @@ public:
 	SCityPurse*			GetCity(void);
 	size				NumPlaces(void) const;
 	size				NumCorporations(void) const;
+	bool				HasWeekPassed(void) const;
 	int32				GetInBusiness(void);
 	void				AddAll(CArrayTemplate<SPlaceBook>* pasPlaces, CArrayTemplate<SCorporationBook>* pasCorporations);
 

@@ -82,6 +82,7 @@ protected:
 	void	FindTold(CCityBehaviour* pcPeople);
 	void	FindThings(CCityBehaviour* pcPeople);
 	void	FindPlaces(CCityBehaviour* pcPeople);
+	void	AddPrice(CCityBehaviour* pcPeople, uint16 uiDwelling);
 	uint16	FindWhose(CCityBehaviour* pcPeople, uint16 uiUnit, EKnownDoor eKnown);
 	void	AddThings(CArrayTemplate<uint8>* pauiDest, uint64 uiThings);
 };

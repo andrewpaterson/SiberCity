@@ -232,9 +232,11 @@ static void TestMoneyWeek(CCityMaker* pcMaker)
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_MONEY_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	psCity = pcPeople->GetMoney()->GetCity();
+	AssertFalse(pcPeople->GetMoney()->HasWeekPassed());
 	iAll = CountMoney(pcPeople);
 	TickMinutes(&pSimulation, TEST_MONEY_DAYS * MINUTES_IN_DAY);
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+	AssertTrue(pcPeople->GetMoney()->HasWeekPassed());
 	AssertTrue((psCity->iLastTakings > 0) && (psCity->iLastCosts > 0));
 	AssertTrue((psCity->iLastLocal > 0) && (psCity->iLastAway > 0));
 	AssertTrue((psCity->uiTax >= 8) && (psCity->uiTax <= 25));
@@ -245,12 +247,13 @@ static void TestMoneyWeek(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those with plenty spend some of it each week, and the rest none.
+// Those with plenty spend some of it each week, unless they're saving for a better home, and the rest none.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestMoneyPlenty(CCityBehaviour* pcPeople)
 {
 	SHousehold*	psHousehold;
+	SPerson*	psPerson;
 	uint16		uiHousehold;
 	int64		iAll;
 	int32		iPool;
@@ -259,6 +262,17 @@ static void TestMoneyPlenty(CCityBehaviour* pcPeople)
 	{
 	}
 	psHousehold = pcPeople->GetHouseholds()->Get(uiHousehold);		//Who don't want a car.
+	psPerson = pcPeople->GetPerson(psHousehold->uiFirst);
+	psHousehold->iMoney = TEST_MONEY_SPENT;
+	psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Thrifty, SS_First);
+	if (pcPeople->GetHouseholds()->FindOnLadder(uiHousehold, true) != BEHAVIOUR_NONE)
+	{
+		AssertTrue(pcPeople->IsSavingForHome(uiHousehold));
+		pcPeople->LiveWell(uiHousehold);
+		AssertInt(TEST_MONEY_SPENT, psHousehold->iMoney);
+	}
+	psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Thrifty, SS_Second);
+	AssertFalse(pcPeople->IsSavingForHome(uiHousehold));
 	psHousehold->iMoney = 0;
 	iPool = pcPeople->GetMoney()->GetCity()->aiPools[MP_Shops];
 	pcPeople->LiveWell(uiHousehold);
@@ -268,6 +282,93 @@ static void TestMoneyPlenty(CCityBehaviour* pcPeople)
 	pcPeople->LiveWell(uiHousehold);
 	AssertTrue((psHousehold->iMoney < TEST_MONEY_SPENT) && (psHousehold->iMoney > TEST_MONEY_SPENT / 2));
 	AssertInt(iPool + TEST_MONEY_SPENT - psHousehold->iMoney, pcPeople->GetMoney()->GetCity()->aiPools[MP_Shops]);
+	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody with enough for the deposit buys a home that's empty, and the bank lends them the rest.  They pay some of it back, and it's
+// theirs until they sell it.  All of that's somebody else's money.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMoneyHomes(CCityBehaviour* pcPeople)
+{
+	CHouseholds*	pcHouseholds;
+	SHousehold*		psHousehold;
+	uint16			uiHousehold;
+	uint16			uiHome;
+	int64			iAll;
+	int32			iPrice;
+	int32			iLoan;
+	int32			iBefore;
+	int32			iOnLoan;
+	int32			iOwned;
+
+	pcHouseholds = pcPeople->GetHouseholds();
+	iOwned = 0;
+	iOnLoan = 0;
+	for (uiHousehold = 0; uiHousehold < pcHouseholds->NumHouseholds(); uiHousehold++)
+	{
+		psHousehold = pcHouseholds->Get(uiHousehold);
+		if ((psHousehold->uiDwelling != BEHAVIOUR_NONE) && (pcHouseholds->GetDwelling(psHousehold->uiDwelling)->iPrice > 0))
+		{
+			iPrice = pcHouseholds->GetDwelling(psHousehold->uiDwelling)->iPrice;
+			AssertTrue((psHousehold->iLoan >= 0) && (psHousehold->iLoan < iPrice));
+			AssertInt(OW_Household, pcPeople->GetOwnerOfArea(psHousehold->uiDwelling).uiKind);
+			iOwned++;
+			iOnLoan += (psHousehold->iLoan > 0) ? 1 : 0;
+		}
+		else
+		{
+			AssertInt(0, psHousehold->iLoan);
+		}
+	}
+	gcLogger.Info2("Of ", IntToString(pcHouseholds->NumHouseholds()), " households ", IntToString(iOwned), " own their home, and ", IntToString(iOnLoan), " of them still pay for it", NULL);
+	AssertTrue((iOnLoan > 0) && (iOnLoan < iOwned));
+
+	for (uiHome = 0; (pcHouseholds->GetDwelling(uiHome)->iPrice == 0) || (pcHouseholds->GetDwelling(uiHome)->uiHousehold != BEHAVIOUR_NONE); uiHome++)
+	{
+	}
+	for (uiHousehold = 0; (pcHouseholds->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE) || (pcHouseholds->GetDwelling(pcHouseholds->Get(uiHousehold)->uiDwelling)->iPrice != 0); uiHousehold++)
+	{
+	}
+	psHousehold = pcHouseholds->Get(uiHousehold);
+	iPrice = pcHouseholds->GetDwelling(uiHome)->iPrice;
+	AssertInt(OW_Corporation, pcPeople->GetOwnerOfArea(uiHome).uiKind);
+	psHousehold->iMoney = pcHouseholds->GetDeposit(uiHome) / 2;
+	AssertFalse(pcPeople->BuyHome(uiHousehold, uiHome));
+	AssertInt(pcHouseholds->GetDeposit(uiHome) / 2, psHousehold->iMoney);
+
+	psHousehold->iMoney = pcHouseholds->GetDeposit(uiHome) + (int32)pcHouseholds->GetDwelling(uiHome)->uiRent * 4;
+	iAll = CountMoney(pcPeople);
+	AssertTrue(pcPeople->BuyHome(uiHousehold, uiHome));
+	pcHouseholds->Move(uiHousehold, uiHome);
+	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+	AssertTrue((psHousehold->iMoney >= 0) && (psHousehold->iMoney < iPrice / 4));
+	iLoan = psHousehold->iLoan;
+	AssertTrue((iLoan > iPrice / 2) && (iLoan < iPrice));
+	AssertTrue(IsSameOwner(pcPeople->GetOwnerOfArea(uiHome), MakeOwner(OW_Household, uiHousehold)));
+	AssertInt(pcHouseholds->GetDwelling(uiHome)->uiRent + psHousehold->uiLoanWeek, pcHouseholds->GetWeeksCost(uiHousehold));
+
+	psHousehold->iMoney = psHousehold->uiLoanWeek * 2;
+	iAll = CountMoney(pcPeople);
+	iBefore = psHousehold->iMoney;
+	AssertTrue(pcHouseholds->PayLoan(uiHousehold));
+	pcPeople->MoneyMoved(uiHousehold, BEHAVIOUR_NONE, psHousehold->iMoney - iBefore, MW_Bank);
+	AssertInt(iLoan - psHousehold->uiLoanWeek, psHousehold->iLoan);
+	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+	iLoan = psHousehold->iLoan;
+
+	psHousehold->iMoney = 0;
+	iAll = CountMoney(pcPeople);
+	AssertTrue(pcHouseholds->PayLoan(uiHousehold));
+	AssertTrue(pcHouseholds->PayLoan(uiHousehold));
+	AssertTrue(pcHouseholds->PayLoan(uiHousehold));
+	AssertFalse(pcHouseholds->PayLoan(uiHousehold));
+	pcPeople->SellHome(uiHousehold);
+	AssertInt(iPrice - iLoan, psHousehold->iMoney);
+	AssertInt(0, psHousehold->iLoan);
 	AssertInt((int)iAll, (int)CountMoney(pcPeople));
 }
 
@@ -291,6 +392,7 @@ void TestCityMoney(void)
 	TestMoneyHiring(pSimulation->GetBehaviour());
 	TestMoneyPlenty(pSimulation->GetBehaviour());
 	TestMoneyOwners(pSimulation->GetBehaviour());
+	TestMoneyHomes(pSimulation->GetBehaviour());
 	pSimulation = NULL;
 	TestMoneyWeek(&sCity.cMaker);
 

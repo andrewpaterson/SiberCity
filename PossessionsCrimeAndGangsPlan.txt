@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are built; parts 5 to 9 are being built, on the user's word of 2026-12-28
-Next: part 5's step 6 (homes that are owned), then its steps 7 to 11, and parts 6 to 9
+Next: part 5's step 7 (owned, stolen, lost or nobody's), then its steps 8 to 11, and parts 6 to 9
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -96,7 +96,7 @@ Built in this order, each step committed by itself:
 
 Left out: shares in corporations, corporations buying each other up as a game of its own, and wills.
 
-Built (2026-12-28), steps 1 to 5:
+Built (2026-12-28), steps 1 to 6, and of step 10 the loans for homes:
 - Whose everything is, is worked out by CityOwners and CityOwning, and only written down for homes, lots and stalls. A
   big city gets about 26 corporations, from one place of work to nearly 60 and a thousand homes let. Their owners
   live in penthouses.
@@ -122,6 +122,14 @@ Built (2026-12-28), steps 1 to 5:
 - It does bite already: nobody's taken on by a business that has nothing, or by the city when it has less than a
   week's costs, so a poor city has fewer police. Nobody loses a post in their own shop or stall.
 - A room's page says what the shop or firm made last week. The city's rooms say its takings, costs and tax.
+
+- A home that's owned has a price of 50 weeks' rent and costs 30 in 100 of that rent to keep up. Whoever moves up to one
+  pays a quarter down, and the nearest bank lends the rest, to be paid back with 15 in 100 more over 60 weeks. With no
+  loans hardly anybody could've bought one, so that half of step 10 was built with this. Four weeks missed and it's
+  sold: the bank has what it's owed and the rest is theirs. It's sold to a corporation, which sells it to the next.
+- In a new city half of those with a home of their own still pay for it. A person's page says what theirs is worth and
+  what's still to pay.
+- The thrifty save up for a better home, and the rest live well. A small city has only 5 to 40 homes that are owned.
 
 6. A slum district, and a prison
 --------------------------------

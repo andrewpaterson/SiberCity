@@ -422,8 +422,35 @@ void CCityFounding::AddVehicles(void)
 	}
 	mpcPeople->mcVehicles.MakeHouseholds(msParts.pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->muiSeed);
 	asCommutes.Kill();
+	MakeLoans();
 	mpcPeople->mcOwners.Make(mpcPeople, mpcPeople->muiSeed);
 	mpcPeople->mcMoney.Make(mpcPeople);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Some have only just begun to pay for their home, and others nearly have.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::MakeLoans(void)
+{
+	CHouseholds*	pcHouseholds;
+	uint16			ui;
+	uint32			uiHash;
+	int32			iPrice;
+
+	pcHouseholds = mpcPeople->GetHouseholds();
+	for (ui = 0; ui < pcHouseholds->NumHouseholds(); ui++)
+	{
+		uiHash = HashMix32(mpcPeople->muiSeed + ui);
+		iPrice = (pcHouseholds->Get(ui)->uiDwelling != BEHAVIOUR_NONE) ? pcHouseholds->GetDwelling(pcHouseholds->Get(ui)->uiDwelling)->iPrice : 0;
+		if ((iPrice > 0) && (uiHash % 100 < HOMES_ON_LOAN))
+		{
+			pcHouseholds->SetLoan(ui, iPrice / 100 * (100 - HOME_DEPOSIT) / 100 * (100 + HOME_INTEREST));
+			pcHouseholds->Get(ui)->iLoan = pcHouseholds->Get(ui)->iLoan / 100 * (int32)(5 + uiHash / 100 % 95);
+		}
+	}
 }
 
 

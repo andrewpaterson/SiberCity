@@ -101,6 +101,7 @@ protected:
 	void		AddTies(CPeoplePlan* pcPlan);
 	void		AddBelongings(void);
 	void		AddVehicles(void);
+	void		MakeLoans(void);
 	void		AddThings(uint16 uiHousehold);
 	bool		IsGoneInto(size uiLot);
 	void		FindWorkplaces(CArrayTemplate<SCityWork>* pasWork);

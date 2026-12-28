@@ -155,6 +155,7 @@ void CCityPeopleRecords::MakeDwellings(void)
 		psDwelling->sDwelling = *mpcPeople->GetHouseholds()->GetDwelling(ui);
 		psDwelling->sHolders = *mpcPeople->GetHolders(ui);
 		psDwelling->uiHome = psArea->uiHome;
+		psDwelling->uiPad = 0;
 
 		psLotHomes = masLotHomes.Get(psArea->uiLot);
 		psLotHomes->uiFirstDwelling = (psLotHomes->uiDwellings == 0) ? ui : psLotHomes->uiFirstDwelling;

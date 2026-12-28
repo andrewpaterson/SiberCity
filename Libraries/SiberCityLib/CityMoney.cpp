@@ -104,6 +104,7 @@ SCorporationBook* CCityMoney::GetCorporation(uint16 uiCorporation) { return masC
 SCityPurse* CCityMoney::GetCity(void) { return &msCity; }
 size CCityMoney::NumPlaces(void) const { return masPlaces.NumElements(); }
 size CCityMoney::NumCorporations(void) const { return masCorporations.NumElements(); }
+bool CCityMoney::HasWeekPassed(void) const { return msCity.iLastCosts > 0; }		//Before that there's no telling how anybody's doing.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -221,6 +222,24 @@ void CCityMoney::PayOwner(CCityBehaviour* pcPeople, SOwner sOwner, int32 iMoney)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// For what's neither taken nor paid out in the week, so that it isn't in the book: homes that are bought and sold, and loans.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityMoney::MoveSavings(CCityBehaviour* pcPeople, SOwner sOwner, int32 iMoney)
+{
+	if (sOwner.uiKind == OW_Corporation)
+	{
+		GetCorporation(sOwner.uiWhich)->iMoney += iMoney;
+	}
+	else
+	{
+		PayOwner(pcPeople, sOwner, iMoney);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those with a home of their own, or somewhere that's nobody's to let, spend it on keeping it up.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -280,8 +299,6 @@ void CCityMoney::PayAway(int32 iMoney)
 int32 CCityMoney::MoveToOwner(CCityBehaviour* pcPeople, uint16 uiHousehold, int32 iMoney)
 {
 	CHouseholds*	pcHouseholds;
-	int32			iPart;
-	int32			iMoved;
 
 	if (uiHousehold == BEHAVIOUR_NONE)
 	{
@@ -289,19 +306,15 @@ int32 CCityMoney::MoveToOwner(CCityBehaviour* pcPeople, uint16 uiHousehold, int3
 	}
 	pcHouseholds = pcPeople->GetHouseholds();
 	iMoney = Greater(iMoney, -Greater(pcHouseholds->Get(uiHousehold)->iMoney, 0));
-	for (iMoved = 0; iMoved != iMoney; iMoved += iPart)
+	if (iMoney > 0)
 	{
-		iPart = Greater(Lesser(iMoney - iMoved, UINT16_MAX), -UINT16_MAX);
-		if (iPart > 0)
-		{
-			pcHouseholds->Earn(uiHousehold, (uint16)iPart);
-		}
-		else
-		{
-			pcHouseholds->Spend(uiHousehold, (uint16)-iPart);
-		}
+		pcHouseholds->Earn(uiHousehold, iMoney);
 	}
-	return iMoved;
+	else
+	{
+		pcHouseholds->Spend(uiHousehold, -iMoney);
+	}
+	return iMoney;
 }
 
 

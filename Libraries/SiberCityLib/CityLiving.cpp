@@ -25,6 +25,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 #include "CityBehaviour.h"
 #include "CityMaker.h"
+#include "CityOwners.h"
 #include "HomeTables.h"
 
 
@@ -53,7 +54,8 @@ SInt32Vec2 CCityBehaviour::GetDwellingCell(uint16 uiDwelling)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each home's, a week, by its kind and by what the land it's on is worth.
+// Each home's, a week, by its kind and by what the land it's on is worth.  One that belongs to those who live there has a price instead, and
+// costs them only what keeps it up.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::SetRents(void)
@@ -66,7 +68,9 @@ void CCityBehaviour::SetRents(void)
 	{
 		psArea = GetArea(ui);
 		iRent = GetListedRent(psArea->uiKind, psArea->uiBeds);
-		mpHouseholds->GetDwelling(ui)->uiRent = (uint16)((iRent * mcLayers.GetRentPart(GetDwellingCell(ui)) + RENT_AS_LISTED / 2) / RENT_AS_LISTED);
+		iRent = (iRent * mcLayers.GetRentPart(GetDwellingCell(ui)) + RENT_AS_LISTED / 2) / RENT_AS_LISTED;
+		mpHouseholds->GetDwelling(ui)->iPrice = IsOwnedHome(psArea->uiKind) ? iRent * HOME_PRICE : 0;
+		mpHouseholds->GetDwelling(ui)->uiRent = (uint16)(IsOwnedHome(psArea->uiKind) ? iRent * HOME_UPKEEP / 100 : iRent);
 	}
 }
 

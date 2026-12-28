@@ -77,9 +77,10 @@ struct SCityDwelling
 	SHomeHolders	sHolders;
 	SDwelling		sDwelling;
 	uint16			uiHome;			//Of SCityHome.
+	uint16			uiPad;
 };
 
-DATA_OF_FIXED_WIDTH(SCityDwelling, 16);
+DATA_OF_FIXED_WIDTH(SCityDwelling, 24);
 
 
 struct SCityHousehold
@@ -87,7 +88,7 @@ struct SCityHousehold
 	SHousehold		sHousehold;
 };
 
-DATA_OF_FIXED_WIDTH(SCityHousehold, 64);
+DATA_OF_FIXED_WIDTH(SCityHousehold, 72);
 
 
 //What someone was in the middle of isn't here: they make up their mind afresh.

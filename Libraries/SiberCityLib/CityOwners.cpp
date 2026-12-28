@@ -37,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define EMPTY_LAND_CITYS	35		//Of 100 empty lots.
 #define NAMED_AFTER_OWNER	30		//Of 100 corporations.
 #define RENT_AS_MONEY		4		//How many weeks' rent somebody's reckoned to have beside what they have, as a good home says more of them.
+#define PRICE_AS_MONEY		12		//One part in so many of what their own home's worth, for the same.
 
 
 static const char* const	gaszFirstWords[] =
@@ -381,7 +382,7 @@ uint16 CCityOwners::FindRichest(CCityBehaviour* pcPeople, CArrayTemplate<uint8>*
 		{
 			continue;
 		}
-		iHas = psHousehold->iMoney / psHousehold->uiPeople + RENT_AS_MONEY * pcHouseholds->GetDwelling(psHousehold->uiDwelling)->uiRent;
+		iHas = psHousehold->iMoney / psHousehold->uiPeople + RENT_AS_MONEY * pcHouseholds->GetDwelling(psHousehold->uiDwelling)->uiRent + (pcHouseholds->GetDwelling(psHousehold->uiDwelling)->iPrice - psHousehold->iLoan) / PRICE_AS_MONEY;
 		for (uiWho = psHousehold->uiFirst; (iHas > iMost) && (uiWho != BEHAVIOUR_NONE); uiWho = pcHouseholds->GetNext(uiWho))
 		{
 			if (pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown)
