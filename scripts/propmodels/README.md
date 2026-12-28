@@ -26,7 +26,7 @@ do, and so does each of its first words.
 | `grounds guides <strip.png>`, `grounds finish` | Slabs of ground, cliffs and the canal's walls painted over again. A guide is of one as it is now, so making it again after `finish` paints it twice over |
 | `insides guide <1 to 3> <strip.png>`, `insides finish` | The walls, doors and floors of rooms: the sheets that are painted, and the pictures cut out of them |
 | `vehicles doors` | The doors of what parks, `Pictures/Vehicles/<name> doors.png`, half open and open. `vehicles look <out.png> [colour]` shows them on the vehicles |
-| `vehicles carriers` | What people are seen riding in, all twelve ways round: its inside, `Pictures/Vehicles/<name> inside.png`, from a model, and its outside, `<name>.png`, which is `painted/<name>.png` with its windows cut out |
+| `vehicles carriers` | What people are seen riding in, all twelve ways round: its inside, `Pictures/Vehicles/<name> inside.png`, from a model, and its outside, `<name>.png`, which is `painted/<name>.png` with its windows cut out, and again with its doors open, `<name> doors.png` |
 | `train [folder]` | The railway's trains, all twelve ways round: `Pictures/Vehicles/train ....png` |
 
 A picture that hasn't changed isn't written again.

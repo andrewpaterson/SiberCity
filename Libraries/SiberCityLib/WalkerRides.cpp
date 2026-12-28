@@ -35,6 +35,27 @@ static uint32 GetRideDoor(uint16 uiRide, uint16 uiCall) { return (1u << 24) | ((
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Somebody and those at their side, who each have a place in what they ride in.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityWalkers::CountParty(SCityWalker* psWalker)
+{
+	uint16	uiWho;
+	uint8	uiPeople;
+	size	ui;
+
+	uiWho = GetWho(psWalker);
+	uiPeople = 1;
+	for (ui = 0; ui < mauiAtSides.NumElements(); ui++)
+	{
+		uiPeople += (IsBeside(*mauiAtSides.Get(ui)) && (Get(*mauiAtSides.Get(ui))->uiBeside == uiWho)) ? 1 : 0;
+	}
+	return uiPeople;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // To somewhere near the stop, or up on the platform, to wait.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -132,8 +153,9 @@ void CCityWalkers::WaitForRide(SCityWalker* psWalker)
 	{
 		mcTurns.Open(GetRideDoor(uiRide, psLeg->uiCall), miTick, RIDE_CLEAR_TICKS);
 	}
-	if ((uiRide != CITY_NONE) && !mcTurns.IsLettingOut(GetRideDoor(uiRide, psLeg->uiCall), miTick) && pcRides->GetOn(uiRide))
+	if ((uiRide != CITY_NONE) && !mcTurns.IsLettingOut(GetRideDoor(uiRide, psLeg->uiCall), miTick) && pcRides->GetOn(uiRide, CountParty(psWalker)))
 	{
+		psWalker->uiParty = CountParty(psWalker);
 		psWalker->uiRide = uiRide;
 		psWalker->uiLeg = WK_GettingOn;
 		psWalker->sNext = pcRides->GetDoors(uiStop, GetPlaceCell(psLeg->sFrom), GetWho(psWalker), psWalker->sKeep);
@@ -165,7 +187,7 @@ void CCityWalkers::LeaveRide(SCityWalker* psWalker)
 
 	pcRides = mpcRoutes->GetRides();
 	psLeg = psWalker->GetLeg();
-	pcRides->GetOff(psWalker->uiRide);
+	pcRides->GetOff(psWalker->uiRide, psWalker->uiParty);
 	uiStop = pcRides->FindStop(psLeg->uiLine, psLeg->uiCallTo);
 	if (pcRides->NumTurns(uiStop) == 1)
 	{
@@ -221,9 +243,10 @@ int32 CCityWalkers::SkipRide(SCityWalker* psWalker, int32 iTicks)
 		NextLeg(psWalker);
 		return iRide;
 	}
-	psWalker->uiRide = pcRides->FindBetween(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo);
-	if ((psWalker->uiRide != CITY_NONE) && pcRides->GetOn(psWalker->uiRide))
+	psWalker->uiRide = pcRides->FindBetween(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo, CountParty(psWalker));
+	if ((psWalker->uiRide != CITY_NONE) && pcRides->GetOn(psWalker->uiRide, CountParty(psWalker)))
 	{
+		psWalker->uiParty = CountParty(psWalker);
 		psWalker->uiLeg = WK_Riding;
 	}
 	return iTicks;

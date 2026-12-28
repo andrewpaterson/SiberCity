@@ -1,6 +1,6 @@
-Status: step 1 of the platform built 2026-12-28 - people are seen riding in buses
-Next: step 1b, seats that work like the city's chairs, then steps 2, 4 and 5, all of which may be started
-Waiting on the user: nothing until step 5's sample cars. Steps 3, 6 and 7 and Part B wait for their word
+Status: steps 1 and 2 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
+Next: step 3, bus drivers
+Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -67,7 +67,6 @@ What comes of it:
      the same one for that vehicle. Pressing them says so. Buses have one too, until step 3.
    - Built 2026-12-28. The kinds and their places are the table in Carriers.cpp, and PaintCity's "vehicles carriers"
      makes the pictures. Every bus has the one picture, so all of them, and all twelve ways, are done already.
-   - A bus shows 12 passengers sitting. Any more ride unseen until step 2.
    - Only buses can be seen into. A train or through traffic is pressed anywhere for its driver.
    - Nobody's found by pressing a vehicle that's drawn over them any more.
    - The busiest street takes 2.8 ms to draw, about 3% more than before.
@@ -85,8 +84,13 @@ What comes of it:
      with the nearest of the four, so that pictures can be added a person at a time.
    - Tested for every seat and all twelve ways: the back covers whoever faces away and never the face of whoever faces
      us, and hips are on the cushion.
-2. Every bus. Doors open at stops, and people standing in the aisle. A bus holds 40 now, and the limit
+2. Every bus. Doors open at stops, and people standing in the aisle. A bus held 40, and the limit
    becomes what really fits.
+   - Built 2026-12-28. A bus holds 24: 12 sit, 10 stand along the aisle and one stands inside each door. A child at
+     somebody's side takes a place too, which wasn't counted before.
+   - Its doors part once it has stopped and shut before it goes. Whoever gets on walks from the front door to their place.
+   - From 7:00 to 8:00 in city 1 its 127 buses have 1.5 people aboard each on the whole, and 1.7% of them are full.
+     Nobody gave up waiting. The busiest street draws as fast as before.
 3. Bus drivers. Real people from the city, with posts at the depots. They change over at a stop near theirs, and a bus
    without one doesn't run. A guess is up to 30 buses in a big city, so some 60 drivers. The buses are counted before
    any posts are added.
@@ -152,3 +156,9 @@ What you've decided (2026-12-28)
 - Seats and people in every kind of vehicle in steps 4 and 5, not only in the bus and trains (2026-12-29).
 - Steps 1b, 2, 4 and 5 may be done one after another without asking again, but for the sample cars in step 5, which the
   user sees first. Steps 3 and 6 are left, as they overlap with the Behaviour session's work (2026-12-29).
+
+Questions for you
+=================
+Nothing waits for these: each has been built the way it says, and is easy to change.
+
+1. How many buses? City 1 has 127, not the 30 I guessed, and they're nearly empty: 1.5 aboard each at rush hour.

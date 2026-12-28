@@ -28,9 +28,11 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class CCityBehaviour;
+struct SCityVehicle;
 
 
 #define CARRIER_PLACE_NONE	0xff
+#define CARRIER_DOOR_STAGES	2		//How far open its doors are drawn beside shut: half, and wide.
 
 
 //Somewhere in a carrier for one person, from its middle on the road, in WALK_UNITS.
@@ -51,8 +53,11 @@ struct SCarrierPlace
 struct SCarrier
 {
 	uint8					uiKind;		//EVehicleKind.
-	const SCarrierPlace*	asPlaces;
+	const SCarrierPlace*	asPlaces;	//The seats come before where people stand.
 	uint8					uiPlaces;
+	int16					iDoor;		//How far along it the door is that people get in by,
+	int16					iSide;		//how far across it its side is there,
+	int16					iFloor;		//and how high they walk in it.
 };
 
 
@@ -61,11 +66,12 @@ struct SCarried
 {
 	uint16	uiVehicle;	//The traffic's, or CITY_NONE,
 	uint8	uiPlace;	//and of its SCarrier's.
+	int32	iSince;		//The behaviour's tick that they got in on, and walk to it from.  Long ago for whoever was in it already.
 };
 
 
-//Which place everyone who's riding has.  They keep it until they get out.  It's only for how they're drawn: how many there's room for
-//is the CCityRides' to say, and whoever there's no place for isn't seen.
+//Which place everyone who's riding has.  They keep it until they get out.  It's only for how they're drawn: the
+//CCityRides let no more on than there are places for.
 class CCarried
 {
 protected:
@@ -89,6 +95,9 @@ protected:
 
 
 const SCarrier*	GetCarrier(uint8 uiKind);
+int32			GetCarrierHolds(uint8 uiKind);
+uint8			GetCarrierDoors(const SCityVehicle* psVehicle);
+bool			GetCarrierWalk(const SCarrier* psCarrier, uint8 uiPlace, int32 iTicks, SCarrierPlace* psDest, uint32* puiWalked);
 SInt32Vec3		GetCarrierPlace(const SCarrierPlace* psPlace, SInt32Vec3 sVehicle, uint8 uiHeading);
 uint8			GetCarrierFacing(const SCarrierPlace* psPlace, uint8 uiHeading);
 

@@ -109,11 +109,11 @@ public:
 	uint16		FindStop(uint16 uiLine, uint16 uiCall);
 	int32		GetRideTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
 	uint16		FindStanding(uint16 uiLine, uint16 uiCall);
-	uint16		FindBetween(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
+	uint16		FindBetween(uint16 uiLine, uint16 uiCall, uint16 uiCallTo, uint8 uiPeople);
 	bool		IsStanding(uint16 uiVehicle);
 	SInt32Vec2	GetLastStop(uint16 uiLine, uint16 uiVehicle, uint16 uiCall);
-	bool		GetOn(uint16 uiVehicle);
-	void		GetOff(uint16 uiVehicle);
+	bool		GetOn(uint16 uiVehicle, uint8 uiPeople);
+	void		GetOff(uint16 uiVehicle, uint8 uiPeople);
 	void		Hold(uint16 uiVehicle);
 	int32		NumAboard(uint16 uiVehicle);
 

@@ -19,6 +19,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
+#include <string.h>
 #include "BaseLib/Logger.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
@@ -96,6 +97,77 @@ static void TestCarrierPlaces(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// As many ride in a bus as there are places.  Whoever gets in walks from the door to theirs, a little at a time, and never through its sides.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCarrierWalks(void)
+{
+	const SCarrier*	psCarrier;
+	SCarrierPlace	sPlace;
+	SCarrierPlace	sWas;
+	uint32			uiWalked;
+	int32			iPlace;
+	int32			iTicks;
+	int32			iLeaps;
+	int32			iOutside;
+
+	psCarrier = GetCarrier(VK_Bus);
+	AssertInt(psCarrier->uiPlaces - 1, GetCarrierHolds(VK_Bus));
+	AssertInt(0, GetCarrierHolds(VK_Car));
+	iLeaps = 0;
+	iOutside = 0;
+	for (iPlace = 0; iPlace < psCarrier->uiPlaces; iPlace++)
+	{
+		AssertTrue(GetCarrierWalk(psCarrier, (uint8)iPlace, 0, &sWas, &uiWalked));
+		AssertInt(psCarrier->iDoor, sWas.iAlong);
+		AssertInt(psCarrier->iSide, sWas.iAcross);
+		for (iTicks = 1; GetCarrierWalk(psCarrier, (uint8)iPlace, iTicks, &sPlace, &uiWalked); iTicks++)
+		{
+			iLeaps += (abs(sPlace.iAlong - sWas.iAlong) + abs(sPlace.iAcross - sWas.iAcross) > WALK_UNITS / 2) ? 1 : 0;
+			iOutside += (abs(sPlace.iAcross) > abs(psCarrier->iSide)) ? 1 : 0;
+			AssertInt(PO_Walking, sPlace.uiPose);
+			sWas = sPlace;
+		}
+		AssertTrue(iTicks < 150);
+		AssertTrue(abs(psCarrier->asPlaces[iPlace].iAlong - sWas.iAlong) + abs(psCarrier->asPlaces[iPlace].iAcross - sWas.iAcross) < WALK_UNITS / 2);
+	}
+	AssertInt(0, iLeaps);
+	AssertInt(0, iOutside);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They open once it has stopped and shut before it goes, and never while it drives.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCarrierDoors(void)
+{
+	SCityVehicle	sBus;
+	uint8			uiMost;
+
+	memset(&sBus, 0, sizeof(SCityVehicle));
+	sBus.uiKind = VK_Bus;
+	sBus.iStood = 1000;		//It stood somewhere long ago.
+	AssertInt(0, GetCarrierDoors(&sBus));
+	uiMost = 0;
+	sBus.iStood = 0;
+	for (sBus.iStands = 50; sBus.iStands > 0; sBus.iStands--)
+	{
+		AssertTrue(abs(GetCarrierDoors(&sBus) - uiMost) <= 1);
+		uiMost = GetCarrierDoors(&sBus);
+		AssertInt(((sBus.iStood > 6) && (sBus.iStands > 6)) ? CARRIER_DOOR_STAGES : uiMost, uiMost);
+		sBus.iStood++;
+	}
+	AssertInt(0, uiMost);
+	sBus.uiLane = CITY_NONE;	//It's out of the city, until it comes back.
+	sBus.iStands = 100;
+	AssertInt(0, GetCarrierDoors(&sBus));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // It's the same person whenever that vehicle's seen, and most of them aren't each other.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -150,6 +222,8 @@ static void TestCarrierPictures(CCityMaker* pcMaker)
 	SInt32Vec2				sFeet;
 	uint8					uiHeading;
 	int32					iHoles;
+	int32					iShutHoles;
+	int32					iDoors;
 	int32					iOut;
 	int32					i;
 	int32					x;
@@ -162,21 +236,28 @@ static void TestCarrierPictures(CCityMaker* pcMaker)
 	AssertNull(cPictures.GetInside(VK_Car, 0));
 	for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
 	{
-		psInside = cPictures.GetInside(VK_Bus, uiHeading);
-		psOutside = cPictures.Get(VK_Bus, 0, uiHeading);
-		AssertNotNull(psInside);
-		iHoles = 0;
-		for (y = 0; y < psInside->cColours.GetHeight(); y++)
+		//The wider its doors are open the more there is to see, where they're seen: they're at its left.
+		iShutHoles = 0;
+		for (iDoors = CARRIER_DOOR_STAGES; iDoors >= 0; iDoors--)
 		{
-			for (x = 0; x < psInside->cColours.GetWidth(); x++)
+			psInside = cPictures.GetInside(VK_Bus, uiHeading, (uint8)iDoors);
+			psOutside = cPictures.Get(VK_Bus, 0, uiHeading, (uint8)iDoors);
+			AssertNotNull(psInside);
+			iHoles = 0;
+			for (y = 0; y < psInside->cColours.GetHeight(); y++)
 			{
-				if (psInside->cColours.Get(x, y) != COLOUR_CLEAR)
+				for (x = 0; x < psInside->cColours.GetWidth(); x++)
 				{
-					iHoles += (psOutside->cColours.Get(x + psInside->sCorner.x - psOutside->sCorner.x, y + psInside->sCorner.y - psOutside->sCorner.y) == COLOUR_CLEAR) ? 1 : 0;
+					if (psInside->cColours.Get(x, y) != COLOUR_CLEAR)
+					{
+						iHoles += (psOutside->cColours.Get(x + psInside->sCorner.x - psOutside->sCorner.x, y + psInside->sCorner.y - psOutside->sCorner.y) == COLOUR_CLEAR) ? 1 : 0;
+					}
 				}
 			}
+			AssertTrue(iHoles > TEST_CARRIER_HOLES);
+			AssertTrue((iDoors == CARRIER_DOOR_STAGES) || (((uiHeading == 6) || (uiHeading == 9)) ? (iHoles < iShutHoles) : (iHoles == iShutHoles)));
+			iShutHoles = iHoles;
 		}
-		AssertTrue(iHoles > TEST_CARRIER_HOLES);
 
 		iOut = 0;
 		cPeople.Restart();
@@ -269,6 +350,7 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 	int32						iWrong;
 	int32						iStayed;
 	int32						iLeft;
+	int32						iNoPlace;
 
 	pcPeople = pcSimulation->GetBehaviour();
 	pcShown = pcPeople->GetPeopleShown();
@@ -283,6 +365,7 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 	iWrong = 0;
 	iStayed = 0;
 	iLeft = 0;
+	iNoPlace = 0;
 	auiTaken.Init();
 	for (iTick = 0; iTick < TEST_CARRIER_TICKS; iTick++)
 	{
@@ -306,6 +389,7 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 			*asWere.Get(uiWho) = *psCarried;
 			if (psCarried->uiVehicle == CITY_NONE)
 			{
+				iNoPlace += ((GetVehicleOf(pcPeople, uiWho) != CITY_NONE) && (pcPeople->GetCreature(uiWho)->uiAge != CAG_Baby)) ? 1 : 0;
 				iWrong += (pcShown->GetShown(uiWho, &sShown) && (sShown.uiAboard != CITY_NONE)) ? 1 : 0;
 				continue;
 			}
@@ -320,6 +404,7 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 	AssertTrue(iStayed > 1000);
 	AssertTrue(iLeft > 3);
 	AssertInt(0, iMoved);
+	AssertInt(0, iNoPlace);
 	AssertInt(0, iShared);
 	AssertInt(0, iUnseen);
 	AssertInt(0, iWrong);
@@ -442,6 +527,8 @@ void TestCarriers(void)
 	ImageChannelDescriptorInit();
 
 	TestCarrierPlaces();
+	TestCarrierWalks();
+	TestCarrierDoors();
 	TestOutsiders();
 	cMaker.Init();
 	cMaker.Make(4, 320, 320);

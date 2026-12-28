@@ -214,6 +214,7 @@ protected:
 	void			LayWay(SCityWalker* psWalker, bool bSkipFirst);
 	void			TakeWay(SCityWalker* psWalker, SInt32Vec2 sCell);
 	int32			GetWayLeft(SCityWalker* psWalker);
+	uint8			CountParty(SCityWalker* psWalker);
 	void			StartRide(SCityWalker* psWalker);
 	void			Ride(SCityWalker* psWalker);
 	void			WaitForRide(SCityWalker* psWalker);

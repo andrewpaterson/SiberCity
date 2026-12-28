@@ -64,6 +64,17 @@ struct SShellGlass
 };
 
 
+//A pair of doors in one of its sides, that part.
+struct SShellDoor
+{
+	EShellFace	eFace;
+	float64		fFrom;
+	float64		fTo;
+	float64		fLow;
+	float64		fHigh;
+};
+
+
 //The box that a painted vehicle is as big as.
 struct SCarrierShell
 {
@@ -73,6 +84,8 @@ struct SCarrierShell
 	float64				fHigh;
 	const SShellGlass*	asGlass;
 	int32				iGlass;
+	const SShellDoor*	asDoors;
+	int32				iDoors;
 	void				(*Furnish)(CSolids* pcInside);	//What's in it beside its seats.
 };
 
@@ -97,6 +110,7 @@ struct SCarrierLine
 static const SPaint	gsFrame = {24, 36, 37, false};
 static const SPaint	gsRimDark = {15, 24, 26, false};		//The edge of a pane where it faces away from the light,
 static const SPaint	gsRimLight = {126, 162, 154, false};	//and where it faces it.
+static const SPaint	gsLeaf = {28, 38, 46, false};			//A door that's folded back.
 static const SPaint	gsStreak = {122, 150, 150, false};
 static const SPaint	gsNight = {30, 40, 50, false};
 static const SPaint	gsFloor = {172, 124, 74, false};
@@ -138,6 +152,17 @@ static const SShellGlass	gasBusGlass[] =
 };
 
 
+static const SShellDoor	gasBusDoors[] =
+{
+	{SF_Left,	-4.25,	-2,		1.2,	8.4},
+	{SF_Left,	4.2,	6.45,	1.2,	8.4},
+};
+
+
+//How much of its half of the way in each leaf still has across it when they're half open, and wide.
+static const float64	gafLeafWide[CARRIER_DOOR_STAGES] = {.5, .16};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // What the driver has round them, poles to hold by the doors and along the aisle, and a step at the back.
@@ -162,7 +187,7 @@ static void FurnishBus(CSolids* pcInside)
 
 static const SCarrierShell	gasShells[] =
 {
-	{VK_Bus,	12,	4,	13,	gasBusGlass,	NUM_ROWS(gasBusGlass),	FurnishBus},
+	{VK_Bus,	12,	4,	13,	gasBusGlass,	NUM_ROWS(gasBusGlass),	gasBusDoors,	NUM_ROWS(gasBusDoors),	FurnishBus},
 };
 
 
@@ -349,6 +374,59 @@ static bool PaintRim(const SCarrierShell* psShell, const SShellPlace* psPlace, u
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A door that's open, there: what's left of its two leaves at its sides, and nothing between them.  NULL if there's no door.
+//
+//////////////////////////////////////////////////////////////////////////
+static const SShellDoor* FindDoor(const SCarrierShell* psShell, const SShellPlace* psPlace)
+{
+	const SShellDoor*	psDoor;
+	int32				i;
+
+	for (i = 0; i < psShell->iDoors; i++)
+	{
+		psDoor = &psShell->asDoors[i];
+		if ((psDoor->eFace == psPlace->eFace) && (psPlace->fAlong >= psDoor->fFrom) && (psPlace->fAlong < psDoor->fTo) && (psPlace->z >= psDoor->fLow) && (psPlace->z < psDoor->fHigh))
+		{
+			return psDoor;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iStage is from 1, for half open.  Each leaf's edge has the light on it.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint PaintDoor(const SCarrierShell* psShell, const SShellDoor* psDoor, const SShellPlace* psPlace, int32 iStage)
+{
+	SShellPlace	sShut;
+	float64		fHalf;
+	float64		fIn;
+	float64		fWide;
+	bool		bFirst;
+
+	fHalf = (psDoor->fTo - psDoor->fFrom) / 2;
+	bFirst = psPlace->fAlong < psDoor->fFrom + fHalf;
+	fIn = bFirst ? (psPlace->fAlong - psDoor->fFrom) : (psDoor->fTo - psPlace->fAlong);
+	fWide = fHalf * gafLeafWide[iStage - 1];
+	if (fIn >= fWide)
+	{
+		return Open();
+	}
+	if (fIn >= fWide - .2)
+	{
+		return Truncate(gsRimLight.r * .6, gsRimLight.g * .6, gsRimLight.b * .6);
+	}
+	sShut = *psPlace;
+	sShut.fAlong = bFirst ? (psDoor->fFrom + fIn / gafLeafWide[iStage - 1]) : (psDoor->fTo - fIn / gafLeafWide[iStage - 1]);
+	return ((iStage < CARRIER_DOOR_STAGES) && (FindGlass(psShell, &sShut, false) != NULL)) ? Open() : gsLeaf;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The street's light on a pane that's wide enough: a line across it.  The rest of it's a hole.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -482,16 +560,17 @@ static SPaint PaintInside(CSolids* pcInside, const SCarrierLine* psLine, uint8 u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One way that it points.
+// One way that it points, with its doors shut if iStage is 0.  pcInside is NULL if that's been drawn.  iBox is which box of pcOutside it's in.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, const SCarrierShell* psShell, uint8 uiHeading)
+static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, const SCarrierShell* psShell, uint8 uiHeading, int32 iStage, int32 iBox)
 {
 	CSolids				cInside;
 	CInt32Rect			cBox;
 	SCarrierLine		sLine;
 	SShellPlace			sPlace;
 	const SShellGlass*	psGlass;
+	const SShellDoor*	psDoor;
 	SPaint				sPaint;
 	SPaint				sRim;
 	int32				x;
@@ -513,7 +592,12 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 			sPlace = FindShellPlace(psShell, &sLine);
 			sPaint = pcPainted->GetPaint(cBox.GetLeft() + x, cBox.GetTop() + y);
 			psGlass = FindGlass(psShell, &sPlace, false);
-			if (PaintRim(psShell, &sPlace, uiHeading, &sRim))
+			psDoor = (iStage > 0) ? FindDoor(psShell, &sPlace) : NULL;
+			if (psDoor != NULL)
+			{
+				sPaint = PaintDoor(psShell, psDoor, &sPlace, iStage);
+			}
+			else if (PaintRim(psShell, &sPlace, uiHeading, &sRim))
 			{
 				sPaint = sRim;
 			}
@@ -527,9 +611,9 @@ static void DrawCarrier(CSheet* pcPainted, CSheet* pcInside, CSheet* pcOutside, 
 			}
 			if (!sPaint.bOpen)
 			{
-				pcOutside->SetPaint(cBox.GetLeft() + x, cBox.GetTop() + y, sPaint);
+				pcOutside->SetPaint(iBox % VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + x, iBox / VEHICLE_SHEET_ACROSS * VEHICLE_WHOLE_BOX + y, sPaint);
 			}
-			if (sPlace.eFace != SF_None)
+			if ((pcInside != NULL) && (sPlace.eFace != SF_None))
 			{
 				pcInside->SetPaint(cBox.GetLeft() + x, cBox.GetTop() + y, PaintInside(&cInside, &sLine, uiHeading));
 			}
@@ -565,9 +649,11 @@ static bool DrawCarrierSheet(const SCarrierShell* psShell)
 	CSheet		cPainted;
 	CSheet		cInside;
 	CSheet		cOutside;
+	CSheet		cDoors;
 	CChars		szFileName;
 	const char*	szName;
 	uint8		uiHeading;
+	int32		i;
 	bool		bResult;
 
 	szName = gasVehicleKinds[psShell->uiKind].szName;
@@ -587,9 +673,20 @@ static bool DrawCarrierSheet(const SCarrierShell* psShell)
 		cOutside.Init(cPainted.GetWidth(), cPainted.GetHeight());
 		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
 		{
-			DrawCarrier(&cPainted, &cInside, &cOutside, psShell, uiHeading);
+			DrawCarrier(&cPainted, &cInside, &cOutside, psShell, uiHeading, 0, uiHeading);
 		}
-		bResult = SaveCarrierSheet(&cInside, szName, " inside") && SaveCarrierSheet(&cOutside, szName, "");
+
+		//Only of those that point south and west, as the doors are at its left.
+		cDoors.Init(cPainted.GetWidth(), CARRIER_DOOR_STAGES * VEHICLE_WHOLE_BOX);
+		for (i = 0; i < CARRIER_DOOR_STAGES * CS_Max; i++)
+		{
+			if (i % CS_Max >= CS_South)
+			{
+				DrawCarrier(&cPainted, NULL, &cDoors, psShell, (uint8)(i % CS_Max * VEHICLE_HEADINGS_A_SIDE), i / CS_Max + 1, i);
+			}
+		}
+		bResult = SaveCarrierSheet(&cInside, szName, " inside") && SaveCarrierSheet(&cOutside, szName, "") && SaveCarrierSheet(&cDoors, szName, " doors");
+		cDoors.Kill();
 		cOutside.Kill();
 		cInside.Kill();
 	}

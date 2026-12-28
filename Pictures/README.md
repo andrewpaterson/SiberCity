@@ -63,6 +63,9 @@ is its outside with holes for windows, drawn over whoever's in it. PaintCity's `
 a model with a seat for each place in `Carriers.cpp`, and the outside out of the painted bus,
 `scripts/propmodels/painted/bus.png`. So paint that one again, not these, and then run it.
 
+It makes `bus doors.png` too: all of the outside with its doors half open, and under that wide open, 704 by 352, 4 boxes by 2
+of 176 by 176 for north, east, south and west. The first two of each row are empty, as the doors aren't seen from there.
+
 A train is five more such sheets, each a length of a car: its front, its middle, a car's end and the next one's start,
 and its back. `PaintCity train` makes them from a model.
 

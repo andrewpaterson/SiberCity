@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __VEHICLE_PICTURES_H__
 #define __VEHICLE_PICTURES_H__
+#include "Carriers.h"
 #include "CityTraffic.h"
 #include "Guide.h"
 #include "SupportLib/Int32Rect.h"
@@ -75,6 +76,7 @@ struct SVehicleSheet
 //A kind that never parks isn't a prop, so all of its ways are on its sheet, and without one it's a plain box.
 //
 //What people are seen riding in (SCarrier) has its inside on another sheet, <vehicle> inside.png, and holes in its own for windows.
+//Its <vehicle> doors.png has all of its outside with its doors half open and wide, for the four ways along the roads that it stops in.
 //
 //What a door that's open changes is on another sheet, <vehicle> doors.png, and is drawn over a vehicle that's parked.
 class CVehiclePictures
@@ -82,20 +84,24 @@ class CVehiclePictures
 protected:
 	SVehiclePicture		maaasPictures[VK_Max][VEHICLE_COLOURS][VEHICLE_HEADINGS];
 	SVehiclePicture		maasInsides[VK_Max][VEHICLE_HEADINGS];
+	SVehiclePicture		maaaasOpen[VK_Max][VEHICLE_COLOURS][CARRIER_DOOR_STAGES][CS_Max];	//With its doors open, if it's ridden in,
+	SVehiclePicture		maaasOpenInsides[VK_Max][CARRIER_DOOR_STAGES][CS_Max];			//and what's seen of its inside then.
 	SVehiclePicture		maaaasDoors[VEHICLE_DOOR_KINDS][VEHICLE_COLOURS][VD_Max * VEHICLE_DOOR_STAGES][CS_Max];
 
 public:
 	void				Init(CPropTable* pcProps, CPropPictures* pcPictures, const char* szDirectory);
 	void				Kill(void);
 
-	SVehiclePicture*	Get(uint8 uiKind, uint8 uiColour, uint8 uiHeading);
-	SVehiclePicture*	GetInside(uint8 uiKind, uint8 uiHeading);
+	SVehiclePicture*	Get(uint8 uiKind, uint8 uiColour, uint8 uiHeading, uint8 uiDoors = 0);
+	SVehiclePicture*	GetInside(uint8 uiKind, uint8 uiHeading, uint8 uiDoors = 0);
 	SVehiclePicture*	GetDoor(uint8 uiKind, uint8 uiColour, const SVehicleDoor* psDoor, uint8 uiSide);
 
 protected:
 	void				JoinHalves(CPropTable* pcProps, CPropPictures* pcPictures, uint8 uiKind, uint8 uiColour, ECitySide eSide);
 	void				LoadSheet(const char* szDirectory, uint8 uiKind, const SVehicleSheet* psSheet);
 	void				LoadInside(const char* szDirectory, uint8 uiKind);
+	void				LoadOpen(const char* szDirectory, uint8 uiKind, CColourPicture* pcInsides);
+	void				CutInside(CColourPicture* pcInsides, SVehiclePicture* psInside, SVehiclePicture* psOutside, uint8 uiKind, uint8 uiHeading);
 	void				LoadDoors(const char* szDirectory, uint8 uiKind);
 	void				DrawBoxes(uint8 uiKind);
 	void				AddTaxiSign(SVehiclePicture* psPicture, uint8 uiHeading);

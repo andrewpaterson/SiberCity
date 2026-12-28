@@ -67,6 +67,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	bUnseen = false;
 	uiRoute = 0;
 	uiRide = CITY_NONE;
+	uiParty = 0;
 	uiStep = 0;
 	uiKerbStep = 0;
 	uiKerb = WB_Unknown;
@@ -407,7 +408,7 @@ void CCityWalkers::Stop(uint16 uiWho)
 	psWalker = Get(uiWho);
 	if ((psWalker->uiLeg == WK_GettingOn) || (psWalker->uiLeg == WK_Riding))
 	{
-		mpcRoutes->GetRides()->GetOff(psWalker->uiRide);
+		mpcRoutes->GetRides()->GetOff(psWalker->uiRide, psWalker->uiParty);
 	}
 	LeaveDrive(psWalker);
 	if (IsOnFoot(psWalker) || (IsBeside(uiWho) && !psWalker->bUnseen))

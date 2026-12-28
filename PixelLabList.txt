@@ -17,8 +17,8 @@ Must be redrawn
 
 Only if the user wants it
 -------------------------
-- The inside of the bus. It's drawn from a model (PaintCity's "vehicles carriers"), in flat colours. Little of it's seen
-  through the windows, and it looks right there, but more will be once the doors open (step 2). About 12 pictures.
+- The inside of the bus. It's drawn from a model (PaintCity's "vehicles carriers"), in flat colours, and looks right
+  through the windows and the open doors. About 12 pictures.
 
 Looked at, and fine as it is
 ----------------------------

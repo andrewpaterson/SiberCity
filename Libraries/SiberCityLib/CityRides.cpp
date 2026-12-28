@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdlib.h>
 #include <string.h>
 #include "BaseLib/IntegerHelper.h"
+#include "Carriers.h"
 #include "CityMaker.h"
 #include "CityRides.h"
 #include "GroundMaker.h"
@@ -30,7 +31,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define RIDE_BUS_CELL_TICKS	10		//How long a bus takes for each game cell, with its stops and the lights.
 #define RIDE_BUS_WAIT		450		//Ticks that people wait for one, on the whole.
-#define RIDE_BUS_HOLDS		40		//People.
 #define RIDE_TRAIN_TICKS(CELLS)	((CELLS) * 5 / 2)	//A train's, but for its stops,
 #define RIDE_TRAIN_STOP		270		//what each of those takes, with slowing down for it,
 #define RIDE_TRAIN_WAIT		700		//how long it's waited for,
@@ -762,7 +762,7 @@ uint16 CCityRides::FindStop(uint16 uiLine, uint16 uiCall)
 //////////////////////////////////////////////////////////////////////////
 bool CCityRides::IsTrainVehicle(uint16 uiVehicle) { return uiVehicle >= mpcTraffic->NumVehicles(); }
 size CCityRides::GetTrainOf(uint16 uiVehicle) { return uiVehicle - mpcTraffic->NumVehicles(); }
-uint8 CCityRides::GetHolds(uint16 uiVehicle) { return IsTrainVehicle(uiVehicle) ? RIDE_TRAIN_HOLDS : RIDE_BUS_HOLDS; }
+uint8 CCityRides::GetHolds(uint16 uiVehicle) { return IsTrainVehicle(uiVehicle) ? RIDE_TRAIN_HOLDS : (uint8)GetCarrierHolds(VK_Bus); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -810,10 +810,10 @@ void CCityRides::Hold(uint16 uiVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One that has left the first of two of a line's calls and hasn't left the second, with room in it.
+// One that has left the first of two of a line's calls and hasn't left the second, with room in it for so many.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityRides::FindBetween(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
+uint16 CCityRides::FindBetween(uint16 uiLine, uint16 uiCall, uint16 uiCallTo, uint8 uiPeople)
 {
 	size	uiEnd;
 	size	ui;
@@ -822,7 +822,7 @@ uint16 CCityRides::FindBetween(uint16 uiLine, uint16 uiCall, uint16 uiCallTo)
 	uiEnd = IsTrain(uiLine) ? mauiAboard.NumElements() : mpcTraffic->NumVehicles();
 	for (; ui < uiEnd; ui++)
 	{
-		if (IsBetween((uint16)ui, uiLine, uiCall, uiCallTo) && (*mauiAboard.Get(ui) < GetHolds((uint16)ui)))
+		if (IsBetween((uint16)ui, uiLine, uiCall, uiCallTo) && (*mauiAboard.Get(ui) + uiPeople <= GetHolds((uint16)ui)))
 		{
 			return (uint16)ui;
 		}
@@ -868,16 +868,16 @@ SInt32Vec2 CCityRides::GetLastStop(uint16 uiLine, uint16 uiVehicle, uint16 uiCal
 
 //////////////////////////////////////////////////////////////////////////
 //
-// False if there's no room.
+// Somebody and whoever's at their side.  False if there's no room for all of them.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityRides::GetOn(uint16 uiVehicle)
+bool CCityRides::GetOn(uint16 uiVehicle, uint8 uiPeople)
 {
-	if (*mauiAboard.Get(uiVehicle) >= GetHolds(uiVehicle))
+	if (*mauiAboard.Get(uiVehicle) + uiPeople > GetHolds(uiVehicle))
 	{
 		return false;
 	}
-	(*mauiAboard.Get(uiVehicle))++;
+	*mauiAboard.Get(uiVehicle) = (uint8)(*mauiAboard.Get(uiVehicle) + uiPeople);
 	return true;
 }
 
@@ -887,6 +887,6 @@ bool CCityRides::GetOn(uint16 uiVehicle)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityRides::GetOff(uint16 uiVehicle) { (*mauiAboard.Get(uiVehicle))--; }
+void CCityRides::GetOff(uint16 uiVehicle, uint8 uiPeople) { *mauiAboard.Get(uiVehicle) = (uint8)(*mauiAboard.Get(uiVehicle) - uiPeople); }
 int32 CCityRides::NumAboard(uint16 uiVehicle) { return *mauiAboard.Get(uiVehicle); }
 

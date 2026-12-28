@@ -26,6 +26,7 @@
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/Carriers.h"
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CityWalkers.h"
 #include "TestLib/Assert.h"
@@ -35,7 +36,7 @@
 #define TEST_RIDE_TICKS		20000
 #define TEST_RIDERS			60
 #define TEST_CROWD			400		//Who ride from stop to stop all the while,
-#define TEST_CROWD_TICKS	8000
+#define TEST_CROWD_TICKS	10000
 
 
 struct STestRides
@@ -304,6 +305,7 @@ static void TestLettingOff(STestRides* psCity)
 	int32					iOn;
 	int32					iOff;
 	int32					iTooSoon;
+	int32					iCrowded;
 	bool					bTooSoon;
 
 	cWalkers.Init();
@@ -318,6 +320,7 @@ static void TestLettingOff(STestRides* psCity)
 	iOn = 0;
 	iOff = 0;
 	iTooSoon = 0;
+	iCrowded = 0;
 	for (iTicks = 0; iTicks < TEST_CROWD_TICKS; iTicks++)
 	{
 		for (ui = 0; ui < auiArrived.NumElements(); ui++)
@@ -328,6 +331,10 @@ static void TestLettingOff(STestRides* psCity)
 		}
 		psCity->cTraffic.Tick();
 		cWalkers.Tick(&auiArrived);
+		for (ui = 0; ui < psCity->cTraffic.NumVehicles(); ui++)
+		{
+			iCrowded += (psCity->cRides.NumAboard((uint16)ui) > GetCarrierHolds(VK_Bus)) ? 1 : 0;
+		}
 		for (uiWho = 0; uiWho < TEST_CROWD; uiWho++)
 		{
 			psWalker = cWalkers.Get(uiWho);
@@ -358,6 +365,7 @@ static void TestLettingOff(STestRides* psCity)
 	AssertTrue(iOn > TEST_CROWD / 2);
 	AssertTrue(iOff > TEST_CROWD / 2);
 	AssertInt(0, iTooSoon);
+	AssertInt(0, iCrowded);
 	for (uiWho = 0; uiWho < TEST_CROWD; uiWho++)
 	{
 		cWalkers.Stop(uiWho);

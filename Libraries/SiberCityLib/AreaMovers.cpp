@@ -528,6 +528,7 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 	SPersonWear			sWear;
 	SAreaMover			sOutside;
 	SAreaMover			sPart;
+	uint8				uiDoors;
 	size				uiOutside;
 	size				ui;
 
@@ -537,10 +538,11 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 	{
 		return false;
 	}
-	MakeVehicle(pArea, &sOutside, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading);
+	uiDoors = GetCarrierDoors(psVehicle);
+	MakeVehicle(pArea, &sOutside, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading, uiDoors), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading);
 	sOutside.uiDriven = uiVehicle;
 	sOutside.uiFirst = masParts.NumElements();
-	MakeVehicle(pArea, &sPart, mcVehicles.GetInside(psVehicle->uiKind, psVehicle->uiHeading), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading);
+	MakeVehicle(pArea, &sPart, mcVehicles.GetInside(psVehicle->uiKind, psVehicle->uiHeading, uiDoors), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading);
 	masParts.Add(&sPart);
 	for (ui = 0; ui < psCarrier->uiPlaces; ui++)
 	{

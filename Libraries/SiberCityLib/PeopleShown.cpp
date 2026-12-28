@@ -1071,8 +1071,10 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 bool CPeopleShown::ShowAboard(uint16 uiWho, SPersonShown* psDest)
 {
 	const SCarrierPlace*	psPlace;
+	SCarrierPlace			sWalk;
 	SCityVehicle*			psVehicle;
 	SCarried*				psCarried;
+	uint32					uiWalked;
 
 	psCarried = mcCarried.Get(uiWho);
 	if ((psCarried->uiVehicle == CITY_NONE) || (GetVehicleOf(mpcPeople, uiWho) != psCarried->uiVehicle))
@@ -1081,9 +1083,18 @@ bool CPeopleShown::ShowAboard(uint16 uiWho, SPersonShown* psDest)
 	}
 	psVehicle = mpcPeople->GetParts()->pcTraffic->GetVehicle(psCarried->uiVehicle);
 	psPlace = &GetCarrier(psVehicle->uiKind)->asPlaces[psCarried->uiPlace];
+	if (GetCarrierWalk(GetCarrier(psVehicle->uiKind), psCarried->uiPlace, (int32)mpcPeople->GetTicks() - psCarried->iSince, &sWalk, &uiWalked))
+	{
+		psPlace = &sWalk;
+		psDest->uiWalked += uiWalked;
+	}
 	psDest->sPlace = GetCarrierPlace(psPlace, psVehicle->sPlace, psVehicle->uiHeading);
 	psDest->uiFacing = GetCarrierFacing(psPlace, psVehicle->uiHeading);
-	psDest->ePose = ((psDest->eCarried != TH_None) && (psPlace->uiPose == PO_Sitting)) ? PO_SittingForward : (EPersonPose)psPlace->uiPose;
+	psDest->ePose = (EPersonPose)psPlace->uiPose;
+	if (psDest->eCarried != TH_None)
+	{
+		psDest->ePose = (psPlace->uiPose == PO_Sitting) ? PO_SittingForward : ((psPlace->uiPose == PO_Walking) ? PO_WalkingForward : PO_StandingForward);
+	}
 	psDest->iStorey = 0;
 	psDest->bRaised = true;
 	psDest->bOn = true;

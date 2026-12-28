@@ -18,7 +18,9 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <stdlib.h>
 #include "BaseLib/HashOf.h"
+#include "BaseLib/IntegerHelper.h"
 #include "CityBehaviour.h"
 #include "CityTraffic.h"
 #include "MoverOrder.h"
@@ -28,11 +30,17 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define SEAT_HIGH		(WALK_UNITS * 17 / 10)	//Whoever sits by a window has their face at it.
+#define FLOOR_HIGH		(WALK_UNITS / 2)
 #define CELLS(F)		((int16)((F) * WALK_UNITS))
+#define IN_PACE			14						//How far whoever gets in walks in a tick.
+#define IN_LONG_AGO		-1000000
+#define DOORS_SHUT		3						//Ticks after it stops, and before it goes, that its doors are still shut,
+#define DOORS_HALF		6						//and that they're no more than half open.
 #define OUTSIDER_SEED	7919					//So that they aren't somebody who lives there.
 
 
-//One each side of the aisle, by the windows and clear of the two doors on its left, and three across its back.
+//One each side of the aisle, by the windows and clear of the two doors on its left, and three across its back.  Ten stand along the aisle, by its poles, and one inside each
+//door.
 static const SCarrierPlace	gasBusPlaces[] =
 {
 	//Along.		Across.			High.		Turn.		Pose.				Driver.
@@ -49,12 +57,28 @@ static const SCarrierPlace	gasBusPlaces[] =
 	{CELLS(-9.8),	CELLS(2.5),		SEAT_HIGH,	CS_North,	PO_Sitting,			false},
 	{CELLS(-9.8),	CELLS(0.0),		SEAT_HIGH,	CS_North,	PO_Sitting,			false},
 	{CELLS(-9.8),	CELLS(-2.5),	SEAT_HIGH,	CS_North,	PO_Sitting,			false},
+	{CELLS(7.7),	CELLS(0.4),		FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
+	{CELLS(6.0),	CELLS(-0.4),	FLOOR_HIGH,	CS_West,	PO_Standing,	false},
+	{CELLS(4.3),	CELLS(0.4),		FLOOR_HIGH,	CS_North,	PO_StandingInPockets,	false},
+	{CELLS(2.6),	CELLS(-0.4),	FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
+	{CELLS(0.9),	CELLS(0.4),		FLOOR_HIGH,	CS_West,	PO_Standing,	false},
+	{CELLS(-0.8),	CELLS(-0.4),	FLOOR_HIGH,	CS_North,	PO_StandingInPockets,	false},
+	{CELLS(-2.5),	CELLS(0.4),		FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
+	{CELLS(-4.2),	CELLS(-0.4),	FLOOR_HIGH,	CS_West,	PO_Standing,	false},
+	{CELLS(-5.9),	CELLS(0.4),		FLOOR_HIGH,	CS_North,	PO_StandingInPockets,	false},
+	{CELLS(-7.6),	CELLS(-0.4),	FLOOR_HIGH,	CS_East,	PO_StandingReaching,	false},
+	{CELLS(5.6),	CELLS(-2.4),	FLOOR_HIGH,	CS_East,	PO_Standing,	false},
+	{CELLS(-3.1),	CELLS(-2.4),	FLOOR_HIGH,	CS_East,	PO_StandingInPockets,	false},
 };
+
+
+static bool IsSeat(const SCarrierPlace* psPlace) { return (psPlace->uiPose == PO_Sitting) || (psPlace->uiPose == PO_SittingForward); }
 
 
 static const SCarrier	gasCarriers[] =
 {
-	{VK_Bus,	gasBusPlaces,	NUM_ROWS(gasBusPlaces)},
+	//Kind.		Places.									Door.			Side.			Floor.
+	{VK_Bus,	gasBusPlaces,	NUM_ROWS(gasBusPlaces),	CELLS(5.3),		CELLS(-3.4),	FLOOR_HIGH},
 };
 
 
@@ -75,6 +99,79 @@ const SCarrier* GetCarrier(uint8 uiKind)
 		}
 	}
 	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How many can ride in one, beside whoever drives it.  0 for a kind that nobody's seen in.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 GetCarrierHolds(uint8 uiKind)
+{
+	const SCarrier*	psCarrier;
+	int32			iHolds;
+	int32			i;
+
+	psCarrier = GetCarrier(uiKind);
+	iHolds = 0;
+	for (i = 0; (psCarrier != NULL) && (i < psCarrier->uiPlaces); i++)
+	{
+		iHolds += psCarrier->asPlaces[i].bDriver ? 0 : 1;
+	}
+	return iHolds;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How far open the doors of one that stands at a stop are: 0 for shut, or up to CARRIER_DOOR_STAGES.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 GetCarrierDoors(const SCityVehicle* psVehicle)
+{
+	int32	iTicks;
+
+	iTicks = (psVehicle->uiLane == CITY_NONE) ? 0 : Lesser(psVehicle->iStood, psVehicle->iStands);
+	return (uint8)((iTicks <= DOORS_SHUT) ? 0 : ((iTicks <= DOORS_HALF) ? 1 : CARRIER_DOOR_STAGES));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where somebody is so many ticks after they got in, on their way from the door to their place: in to the middle of the aisle, along it, and
+// across.  False once they're there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool GetCarrierWalk(const SCarrier* psCarrier, uint8 uiPlace, int32 iTicks, SCarrierPlace* psDest, uint32* puiWalked)
+{
+	const SCarrierPlace*	psPlace;
+	int32					aiFar[3];
+	int32					iGone;
+	int32					iPart;
+
+	psPlace = &psCarrier->asPlaces[uiPlace];
+	aiFar[0] = -psCarrier->iSide;
+	aiFar[1] = psPlace->iAlong - psCarrier->iDoor;
+	aiFar[2] = psPlace->iAcross;
+	iGone = Greater(iTicks, 0) * IN_PACE;
+	*puiWalked = (uint32)iGone;
+	for (iPart = 0; (iPart < 3) && (iGone >= abs(aiFar[iPart])); iPart++)
+	{
+		iGone -= abs(aiFar[iPart]);
+	}
+	if (iPart == 3)
+	{
+		return false;
+	}
+	iGone = (aiFar[iPart] < 0) ? -iGone : iGone;
+	psDest->iAlong = (int16)((iPart == 0) ? psCarrier->iDoor : ((iPart == 1) ? (psCarrier->iDoor + iGone) : psPlace->iAlong));
+	psDest->iAcross = (int16)((iPart == 0) ? (psCarrier->iSide + iGone) : ((iPart == 1) ? 0 : iGone));
+	psDest->iHigh = psCarrier->iFloor;
+	psDest->uiTurn = (uint8)((iPart == 1) ? ((iGone < 0) ? CS_South : CS_North) : ((aiFar[iPart] < 0) ? CS_West : CS_East));
+	psDest->uiPose = PO_Walking;
+	psDest->bDriver = false;
+	return true;
 }
 
 
@@ -159,6 +256,7 @@ void CCarried::Make(size uiPeople)
 
 	sCarried.uiVehicle = CITY_NONE;
 	sCarried.uiPlace = CARRIER_PLACE_NONE;
+	sCarried.iSince = IN_LONG_AGO;
 	mauiWho.ReInit();
 	masCarried.ReInit();
 	for (ui = 0; ui < uiPeople; ui++)
@@ -209,6 +307,7 @@ void CCarried::Find(CCityBehaviour* pcPeople)
 		{
 			Get(uiWho)->uiVehicle = uiVehicle;
 			Get(uiWho)->uiPlace = uiPlace;
+			Get(uiWho)->iSince = (GetCarrierDoors(pcPeople->GetParts()->pcTraffic->GetVehicle(uiVehicle)) != 0) ? (int32)pcPeople->GetTicks() : IN_LONG_AGO;
 			mauiWho.Add(&uiWho);
 		}
 	}
@@ -217,13 +316,14 @@ void CCarried::Find(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each looks from another place on, or they'd all sit at one end of it.
+// Each looks from another place on, or they'd all sit at one end of it.  They sit if there's a seat, and stand if there isn't.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 CCarried::FindFree(const SCarrier* psCarrier, uint16 uiVehicle, uint16 uiWho)
 {
 	uint32	uiTaken;
 	uint8	uiPlace;
+	uint8	uiStanding;
 	uint8	uiTried;
 	size	ui;
 
@@ -232,15 +332,21 @@ uint8 CCarried::FindFree(const SCarrier* psCarrier, uint16 uiVehicle, uint16 uiW
 	{
 		uiTaken |= (Get(GetWho(ui))->uiVehicle == uiVehicle) ? (1u << Get(GetWho(ui))->uiPlace) : 0;
 	}
+	uiStanding = CARRIER_PLACE_NONE;
 	for (uiTried = 0; uiTried < psCarrier->uiPlaces; uiTried++)
 	{
 		uiPlace = (uint8)((HashMix32(uiWho) % psCarrier->uiPlaces + uiTried) % psCarrier->uiPlaces);
-		if (!psCarrier->asPlaces[uiPlace].bDriver && ((uiTaken & (1u << uiPlace)) == 0))
+		if (psCarrier->asPlaces[uiPlace].bDriver || ((uiTaken & (1u << uiPlace)) != 0))
+		{
+			continue;
+		}
+		if (IsSeat(&psCarrier->asPlaces[uiPlace]))
 		{
 			return uiPlace;
 		}
+		uiStanding = (uiStanding == CARRIER_PLACE_NONE) ? uiPlace : uiStanding;
 	}
-	return CARRIER_PLACE_NONE;
+	return uiStanding;
 }
 
 
