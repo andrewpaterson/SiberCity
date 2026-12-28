@@ -303,6 +303,9 @@
     <ClCompile Include="Train.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="VehicleDoors.cpp">
+      <Filter>Source\Pictures</Filter>
+    </ClCompile>
     <ClCompile Include="TreasureModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -537,6 +540,9 @@
       <Filter>Source\Sheets</Filter>
     </ClInclude>
     <ClInclude Include="Train.h">
+      <Filter>Source\Pictures</Filter>
+    </ClInclude>
+    <ClInclude Include="VehicleDoors.h">
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="TreeModels.h">

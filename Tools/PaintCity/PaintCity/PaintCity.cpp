@@ -35,6 +35,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PictureView.h"
 #include "PropCommands.h"
 #include "Train.h"
+#include "VehicleDoors.h"
 #include "WallSheets.h"
 
 
@@ -46,6 +47,7 @@ static const SCommand	gasCommands[] =
 	{"walls",	0,	RunWallCommand,		"<command>",	"the outside walls' sheets, Pictures/Facades"},
 	{"people",	0,	RunPeopleCommand,	"<command>",	"what people are put together from, Pictures/People"},
 	{"train",	0,	DrawTrain,			"[folder]",		"the railway's train, Pictures/Vehicles"},
+	{"vehicles",	0,	RunVehicleCommand,	"<command>",	"vehicles' doors as they open, Pictures/Vehicles"},
 	{"zoom",	3,	ZoomPictures,		"<to> <scale> <file[,x,y,wide,high]...>",	"any pictures, or pieces of them, side by side and enlarged"},
 };
 

@@ -43,6 +43,12 @@ degrees apart: 544 by 272, 4 boxes by 2 of 136 by 136, with the middle of the ve
 They're the props' own pictures laid on a smooth model of the vehicle and seen again from there, so when a vehicle's prop
 is painted again these are to be made again.
 
+`Vehicles/<name> doors.png` holds the doors of those that park, open: 544 across, 4 boxes of 136 by 136 for the ways it
+parks, north, east, south and west, with the vehicle's middle at (68, 92) of each. Its rows are the side's door half open
+and open, and then the back's pair, for a van, a truck and an ambulance. Only what the door changes is there, to be drawn
+over the vehicle, and it's coloured as the vehicle is. The side is the one that's seen, and the back's rows are empty where
+it's seen from in front. They're made by PaintCity's `vehicles doors` out of the vehicle's own pictures.
+
 A vehicle is painted in one colour and shown in four, by `gasVehicleColours` in `VehicleColours.cpp`;
 `gasVehicleBodies` there says which of a picture's hues are its body. A taxi is a car in ochre, with a sign on its roof
 that isn't painted either.
