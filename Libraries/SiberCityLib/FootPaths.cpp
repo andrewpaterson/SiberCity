@@ -35,6 +35,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SURFACE_VARIES		INT32_MIN
 #define MEASURE_THREADS		8
 #define ROOM_ROWS			4			//Of game cells, that one thread looks for room in at a time.
+#define WAY_SIDES			(2 * CS_Max)	//Those of a game cell and then its corners, each between the side of the same number and the next.
+#define WITHIN_COSTS		2				//What a step may add to how far it is to somewhere near: nothing or two more.
 #define WITHIN_NONE			0			//Nothing that's asked is.
 #define WITHIN_CELL_BITS	24
 #define WITHIN_FAR_BITS		15
@@ -192,6 +194,35 @@ void CFootPaths::Make(CCityLayout* pcLayout, CCityGrid* pcGrid, CCityThreads* pc
 
 //////////////////////////////////////////////////////////////////////////
 //
+// To the game cell at a corner.
+//
+//////////////////////////////////////////////////////////////////////////
+static SInt32Vec2 GetCornerStep(int32 iCorner)
+{
+	SInt32Vec2	sOne;
+	SInt32Vec2	sOther;
+
+	sOne = GetSideStep((ECitySide)iCorner);
+	sOther = GetSideStep((ECitySide)((iCorner + 1) % CS_Max));
+	return SInt32Vec2(sOne.x + sOther.x, sOne.y + sOther.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long a way over so many game cells is if nothing's between: as many corners as it can go by, and sides for the rest.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetLeastFar(int32 x, int32 y)
+{
+	x = abs(x);
+	y = abs(y);
+	return (x + y) * WAY_SIDE - Lesser(x, y) * (2 * WAY_SIDE - WAY_CORNER);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Which ways each game cell can be left by, so that Measure needn't work
 // it out for everybody's home.
 //
@@ -220,7 +251,73 @@ void CFootPaths::FindSteps(void)
 			*mauiSteps.Get(GetIndex(x, y)) = uiSteps;
 		}
 	}
+	FindCorners();
 	ForgetWithin();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which corners each game cell can be left by.  It's the same from either end, so only the two to the south are looked at.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFootPaths::FindCorners(void)
+{
+	SInt32Vec2	sStep;
+	int32		iCorner;
+	int32		x;
+	int32		y;
+
+	for (y = 0; y < msSize.y; y++)
+	{
+		for (x = 0; x < msSize.x; x++)
+		{
+			for (iCorner = CS_East; iCorner <= CS_South; iCorner++)
+			{
+				if (CanCutCorner(x, y, iCorner))
+				{
+					sStep = GetCornerStep(iCorner);
+					*mauiSteps.Get(GetIndex(x, y)) |= (uint8)(1 << (CS_Max + iCorner));
+					*mauiSteps.Get(GetIndex(x + sStep.x, y + sStep.y)) |= (uint8)(1 << (CS_Max + (iCorner + 2) % CS_Max));
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether someone can go straight from a game cell to the one at its corner, which can be walked to round either side of it as well.
+// A crossing's walked along a game cell at a time, so never over a corner.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::CanCutCorner(int32 x, int32 y, int32 iCorner)
+{
+	SInt32Vec3	sFrom;
+	SInt32Vec3	sTo;
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sOne;
+	SInt32Vec2	sOther;
+	int32		iNext;
+
+	iNext = (iCorner + 1) % CS_Max;
+	if (((*mauiSteps.Get(GetIndex(x, y)) >> iCorner) & (*mauiSteps.Get(GetIndex(x, y)) >> iNext) & 1) == 0)
+	{
+		return false;
+	}
+	sOne = GetSideStep((ECitySide)iCorner);
+	sOther = GetSideStep((ECitySide)iNext);
+	if ((((*mauiSteps.Get(GetIndex(x + sOne.x, y + sOne.y)) >> iNext) & (*mauiSteps.Get(GetIndex(x + sOther.x, y + sOther.y)) >> iCorner) & 1) == 0) ||
+		(((mpcLayout->GetCell(x, y)->uiMarks | mpcLayout->GetCell(x + sOne.x, y + sOne.y)->uiMarks | mpcLayout->GetCell(x + sOther.x, y + sOther.y)->uiMarks |
+		mpcLayout->GetCell(x + sOne.x + sOther.x, y + sOne.y + sOther.y)->uiMarks) & LAYOUT_CROSSING) != 0))
+	{
+		return false;
+	}
+	sMiddle.Init(PATTERN_SIZE / 2, PATTERN_SIZE / 2);
+	sFrom = GetSpot(SInt32Vec2(x, y), sMiddle);
+	sTo = GetSpot(SInt32Vec2(x + sOne.x + sOther.x, y + sOne.y + sOther.y), sMiddle);
+	return IsStraight(GetWalkFine(sFrom), GetWalkFine(sTo));
 }
 
 
@@ -374,6 +471,8 @@ bool CFootPaths::CanStep(int32 iFromX, int32 iFromY, int32 iToX, int32 iToY)
 //////////////////////////////////////////////////////////////////////////
 //
 // The game cells of a shortest way from one to another, both ends in it.
+// Each is beside the one before: a way over a corner goes by one of the
+// two that are beside both, and there's room to go straight past it.
 // False if there's none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -382,8 +481,9 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 	SFootSearch*	psSearch;
 	SInt32Vec2		sStep;
 	SInt32Vec2		sCell;
+	int32			iSide;
 
-	if (!SearchWay(sFrom, sTo, uiShuns, INT32_MAX))
+	if (!SearchWay(sFrom, sTo, uiShuns))
 	{
 		return false;
 	}
@@ -397,7 +497,16 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 		{
 			return true;
 		}
-		sStep = GetSideStep((ECitySide)*psSearch->auiFrom.Get(GetIndex(sCell.x, sCell.y)));
+		iSide = *psSearch->auiFrom.Get(GetIndex(sCell.x, sCell.y));
+		if (iSide >= CS_Max)
+		{
+			iSide -= CS_Max;
+			sStep = GetSideStep((ECitySide)iSide);
+			sCell.Init(sCell.x + sStep.x, sCell.y + sStep.y);
+			*pasDest->Add() = sCell;
+			iSide = (iSide + 1) % CS_Max;
+		}
+		sStep = GetSideStep((ECitySide)iSide);
 		sCell.Init(sCell.x + sStep.x, sCell.y + sStep.y);
 	}
 }
@@ -405,34 +514,39 @@ bool CFootPaths::FindWay(CArrayTemplate<SInt32Vec2>* pasDest, SInt32Vec2 sFrom, 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Leaves in auiFrom which side each game cell of a shortest way goes on by.  False if there's none, or if it would take more
-// than iMost steps, a shunned cell counting as two more.
+// Whether somebody who shuns as much as that keeps off a game cell.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::IsShunned(size uiCell, uint8 uiShuns) { return (uiShuns != 0) && ((*mauiMarked.Get(uiCell) != 0) || (*mauiTrouble.Get(uiCell) >= uiShuns)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Leaves in auiFrom which side or corner each game cell of a shortest way goes on by.  False if there's none.
 //
 // It's searched for from the end, so that following where each cell was
 // come from leads there.  How far a cell is from the end and how far it
-// is straight to the start, added, is never more than the way's length;
-// a step towards the start leaves that as it was and any other makes it
-// two more, as one onto a cell that's shunned does whichever way it is:
-// so there are WAY_COSTS lots of cells to look at, those for now and
-// those for when it's two and four more.
+// is at the least to the start, added, is never more than the way's
+// length.  A step makes that more by as much as it's longer than it
+// takes them nearer: so there are WAY_COSTS lots of cells to look at,
+// those for now and those for when it's more.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int32 iMost)
+bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns)
 {
 	SFootSearch*	psSearch;
-	SInt32Vec2	sStep;
-	uint32		uiFound;	//A cell, and the side of it that it was come to from.
-	uint32		uiCell;
-	uint32		uiStart;
-	uint8		uiSteps;
-	int32		iNow;
-	int32		iLeft;		//How many more steps the way may take than it would straight there, from those that are looked at now.
-	int32		iEmpty;
-	int32		iSide;
-	int32		x;
-	int32		y;
-	bool		bTowards;
-	bool		bShunned;
+	SInt32Vec2		sStep;
+	uint32			uiFound;	//A cell, and the side or the corner of it that it was come to from.
+	uint32			uiCell;
+	uint32			uiStart;
+	uint8			uiSteps;
+	int32			iNow;
+	int32			iEmpty;
+	int32			iSide;
+	int32			iFar;
+	int32			iCost;
+	int32			x;
+	int32			y;
 
 	if (!IsWalkable(sFrom.x, sFrom.y) || !IsWalkable(sTo.x, sTo.y))
 	{
@@ -443,9 +557,8 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int3
 	psSearch = GetSearch();
 	psSearch->uiSearch++;
 	uiStart = (uint32)GetIndex(sFrom.x, sFrom.y);
-	uiFound = (uint32)GetIndex(sTo.x, sTo.y) * CS_Max;
+	uiFound = (uint32)GetIndex(sTo.x, sTo.y) * WAY_SIDES;
 	iNow = 0;
-	iLeft = iMost - GetCellsApart(sFrom, sTo);
 	for (iEmpty = 0; iEmpty < WAY_COSTS; iEmpty++)
 	{
 		psSearch->aauiFound[iEmpty].ReInit();
@@ -455,21 +568,119 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int3
 	{
 		for (iEmpty = 0; psSearch->aauiFound[iNow].IsEmpty(); iEmpty++)
 		{
-			iLeft -= 2;
-			if ((iEmpty == WAY_COSTS) || (iLeft < 0))
+			if (iEmpty == WAY_COSTS)
 			{
 				return false;
 			}
 			iNow = (iNow + 1) % WAY_COSTS;
 		}
 		psSearch->aauiFound[iNow].Pop(&uiFound);
-		uiCell = uiFound / CS_Max;
+		uiCell = uiFound / WAY_SIDES;
 		if (*psSearch->auiSearch.Get(uiCell) == psSearch->uiSearch)
 		{
 			continue;
 		}
 		*psSearch->auiSearch.Get(uiCell) = psSearch->uiSearch;
-		*psSearch->auiFrom.Get(uiCell) = (uint8)(uiFound % CS_Max);
+		*psSearch->auiFrom.Get(uiCell) = (uint8)(uiFound % WAY_SIDES);
+		uiSteps = *mauiSteps.Get(uiCell);
+		if (uiCell == uiStart)
+		{
+			return true;
+		}
+
+		x = (int32)(uiCell % msSize.x);
+		y = (int32)(uiCell / msSize.x);
+		iFar = GetLeastFar(sFrom.x - x, sFrom.y - y);
+		for (iSide = 0; iSide < WAY_SIDES; iSide++)
+		{
+			if (((uiSteps >> iSide) & 1) == 0)
+			{
+				continue;
+			}
+			sStep = (iSide < CS_Max) ? GetSideStep((ECitySide)iSide) : GetCornerStep(iSide - CS_Max);
+			uiCell = (uint32)GetIndex(x + sStep.x, y + sStep.y);
+			if (*psSearch->auiSearch.Get(uiCell) == psSearch->uiSearch)
+			{
+				continue;
+			}
+			iCost = GetLeastFar(sFrom.x - x - sStep.x, sFrom.y - y - sStep.y) - iFar + (IsShunned(uiCell, uiShuns) ? WAY_SHUNNED : 0);
+			if (iSide >= CS_Max)
+			{
+				//Nobody goes by the side of what they shun either.
+				if (IsShunned(GetIndex(x + sStep.x, y), uiShuns) || IsShunned(GetIndex(x, y + sStep.y), uiShuns))
+				{
+					continue;
+				}
+				uiFound = uiCell * WAY_SIDES + CS_Max + (iSide + 2) % CS_Max;
+				iCost += WAY_CORNER;
+			}
+			else
+			{
+				uiFound = uiCell * WAY_SIDES + (iSide + 2) % CS_Max;
+				iCost += WAY_SIDE;
+			}
+			psSearch->aauiFound[(iNow + iCost) % WAY_COSTS].Push(&uiFound);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether one game cell can be walked to from another in no more than iMost steps, all of them to a side as Measure's are.
+//
+// It's the same search, but a step towards the start leaves how far it
+// is as it was and any other makes it two more.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::SearchWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iMost)
+{
+	SFootSearch*	psSearch;
+	SInt32Vec2	sStep;
+	uint32		uiCell;
+	uint32		uiStart;
+	uint8		uiSteps;
+	int32		iNow;
+	int32		iLeft;		//How many more steps the way may take than it would straight there, from those that are looked at now.
+	int32		iEmpty;
+	int32		iSide;
+	int32		x;
+	int32		y;
+	bool		bTowards;
+
+	if (!IsWalkable(sFrom.x, sFrom.y) || !IsWalkable(sTo.x, sTo.y))
+	{
+		return false;
+	}
+
+	psSearch = GetSearch();
+	psSearch->uiSearch++;
+	uiStart = (uint32)GetIndex(sFrom.x, sFrom.y);
+	uiCell = (uint32)GetIndex(sTo.x, sTo.y);
+	iNow = 0;
+	iLeft = iMost - GetCellsApart(sFrom, sTo);
+	for (iEmpty = 0; iEmpty < WITHIN_COSTS; iEmpty++)
+	{
+		psSearch->aauiFound[iEmpty].ReInit();
+	}
+	psSearch->aauiFound[0].Push(&uiCell);
+	for (;;)
+	{
+		for (iEmpty = 0; psSearch->aauiFound[iNow].IsEmpty(); iEmpty++)
+		{
+			iLeft -= 2;
+			if ((iEmpty == WITHIN_COSTS) || (iLeft < 0))
+			{
+				return false;
+			}
+			iNow = (iNow + 1) % WITHIN_COSTS;
+		}
+		psSearch->aauiFound[iNow].Pop(&uiCell);
+		if (*psSearch->auiSearch.Get(uiCell) == psSearch->uiSearch)
+		{
+			continue;
+		}
+		*psSearch->auiSearch.Get(uiCell) = psSearch->uiSearch;
 		uiSteps = *mauiSteps.Get(uiCell);
 		if (uiCell == uiStart)
 		{
@@ -487,9 +698,7 @@ bool CFootPaths::SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int3
 				if (*psSearch->auiSearch.Get(uiCell) != psSearch->uiSearch)
 				{
 					bTowards = abs(x + sStep.x - sFrom.x) + abs(y + sStep.y - sFrom.y) < abs(x - sFrom.x) + abs(y - sFrom.y);
-					bShunned = (uiShuns != 0) && ((*mauiMarked.Get(uiCell) != 0) || (*mauiTrouble.Get(uiCell) >= uiShuns));
-					uiFound = uiCell * CS_Max + (iSide + 2) % CS_Max;
-					psSearch->aauiFound[(iNow + (bTowards ? 0 : 1) + (bShunned ? 1 : 0)) % WAY_COSTS].Push(&uiFound);
+					psSearch->aauiFound[(iNow + (bTowards ? 0 : 1)) % WITHIN_COSTS].Push(&uiCell);
 				}
 			}
 		}
@@ -896,13 +1105,13 @@ bool CFootPaths::IsWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells)
 	uiAsked = GetWithinAsked(sFrom, sTo, iCells);
 	if (uiAsked == WITHIN_NONE)
 	{
-		return SearchWay(sFrom, sTo, 0, iCells);
+		return SearchWithin(sFrom, sTo, iCells);
 	}
 	puiWithin = (lsize*)mauiWithin.Get(HashMix32((uint32)uiAsked + HashMix32((uint32)(uiAsked >> 32))) % FOOT_WITHINS);
 	uiWithin = AtomicLoadSize(puiWithin);
 	if ((uiWithin >> 1) != uiAsked)
 	{
-		uiWithin = (uiAsked << 1) | (SearchWay(sFrom, sTo, 0, iCells) ? 1 : 0);
+		uiWithin = (uiAsked << 1) | (SearchWithin(sFrom, sTo, iCells) ? 1 : 0);
 		AtomicStoreSize(puiWithin, (lsize)uiWithin);	//Whole, as another thread may be reading it.
 	}
 	return (uiWithin & 1) != 0;

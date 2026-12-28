@@ -50,15 +50,18 @@ struct SSolidLayers
 };
 
 
-#define WAY_COSTS	3	//What a step may add: nothing, two more or four more.
+#define WAY_COSTS		25	//What a step may add to a way's length, from nothing to 24 of these:
+#define WAY_SIDE		5	//how long a step to a side is,
+#define WAY_CORNER		7	//one to a corner, near enough,
+#define WAY_SHUNNED		10	//and what one onto a game cell that's shunned counts as more.
 
 
 //What looking for a way needs.  Each of the city's threads has its own.
 struct SFootSearch
 {
 	CArrayTemplate<uint32>	auiSearch;		//The search that last came to each game cell.
-	CArrayTemplate<uint8>	auiFrom;		//The ECitySide it came from.
-	CArrayTemplate<uint32>	aauiFound[WAY_COSTS];	//Still to look at: those for now, and those on a way that's two and four steps longer.
+	CArrayTemplate<uint8>	auiFrom;		//The ECitySide it came from, or CS_Max more than that for the corner between it and the next.
+	CArrayTemplate<uint32>	aauiFound[WAY_COSTS];	//Still to look at: those for now, and those on a way that's so much longer.
 	uint32					uiSearch;
 };
 
@@ -72,7 +75,7 @@ protected:
 	CCityGrid*					mpcGrid;
 	SInt32Vec2					msSize;
 	CArrayTemplate<uint8>		mauiWalkable;	//For each game cell.
-	CArrayTemplate<uint8>		mauiSteps;		//For each, a bit for each ECitySide that can be stepped to.
+	CArrayTemplate<uint8>		mauiSteps;		//For each, a bit for each ECitySide that can be stepped to, and then for each corner.
 	SFootSearch					masSearches[CITY_THREADS_MOST];	//By GetCityThread.
 	CArrayTemplate<SFootMeasure>	masMeasures;	//FOOT_MEASURES of them, the last that were asked for.
 	SFootMeasure*				mpsMeasured;	//The one that GetMeasured is of.
@@ -116,7 +119,10 @@ public:
 
 protected:
 	size		GetIndex(int32 x, int32 y) const;
-	bool		SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns, int32 iMost);
+	bool		SearchWay(SInt32Vec2 sFrom, SInt32Vec2 sTo, uint8 uiShuns);
+	bool		SearchWithin(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iMost);
+	bool		IsShunned(size uiCell, uint8 uiShuns);
+	bool		CanCutCorner(int32 x, int32 y, int32 iCorner);
 	int32		FindSurface(int32 iFineX, int32 iFineY);
 	int32		FindHigh(int32 x, int32 y);
 	bool		IsClear(int32 iFineX, int32 iFineY);
@@ -132,6 +138,7 @@ protected:
 	static void	ShareRoom(void* pvPaths, size uiFrom, size uiEnd);
 	SFootSearch*	GetSearch(void);
 	void		FindSteps(void);
+	void		FindCorners(void);
 	void		ForgetMeasures(void);
 	void		ForgetWithin(void);
 	uint64		GetWithinAsked(SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 iCells) const;

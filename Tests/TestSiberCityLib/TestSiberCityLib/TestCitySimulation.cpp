@@ -175,6 +175,124 @@ static void TestPathsJoined(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which of a game cell's sides and corners can be gone by.
+//
+//////////////////////////////////////////////////////////////////////////
+class CTestSteps : public CFootPaths
+{
+public:
+	bool	CanGo(SInt32Vec2 sCell, int32 iSide) { return ((*mauiSteps.Get(GetIndex(sCell.x, sCell.y)) >> iSide) & 1) != 0; }
+	bool	CanCut(SInt32Vec2 sFrom, SInt32Vec2 sTo);
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether two game cells are at each other's corners, and can be gone between straight.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTestSteps::CanCut(SInt32Vec2 sFrom, SInt32Vec2 sTo)
+{
+	SInt32Vec2	sOne;
+	SInt32Vec2	sOther;
+	int32		iCorner;
+
+	for (iCorner = 0; iCorner < CS_Max; iCorner++)
+	{
+		sOne = GetSideStep((ECitySide)iCorner);
+		sOther = GetSideStep((ECitySide)((iCorner + 1) % CS_Max));
+		if ((sFrom.x + sOne.x + sOther.x == sTo.x) && (sFrom.y + sOne.y + sOther.y == sTo.y))
+		{
+			return CanGo(sFrom, CS_Max + iCorner);
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long the shortest way to every game cell is, or -1: each is gone over until none can be come to by less.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FindFarFrom(CTestSteps* pcPaths, SInt32Vec2 sFrom, CArrayTemplate<int32>* paiFar)
+{
+	CArrayTemplate<int32>	aiChanged;
+	SInt32Vec2				sCell;
+	SInt32Vec2				sNext;
+	SInt32Vec2				sStep;
+	size					ui;
+	int32					iNext;
+	int32					iFar;
+	int32					iSide;
+
+	paiFar->Init();
+	paiFar->AddNum(TEST_CITY_WIDTH * TEST_CITY_DEPTH);
+	for (ui = 0; ui < paiFar->NumElements(); ui++)
+	{
+		*paiFar->Get(ui) = -1;
+	}
+	aiChanged.Init();
+	*aiChanged.Add() = sFrom.y * TEST_CITY_WIDTH + sFrom.x;
+	*paiFar->Get(*aiChanged.Get(0)) = 0;
+	for (ui = 0; ui < aiChanged.NumElements(); ui++)
+	{
+		sCell.Init(*aiChanged.Get(ui) % TEST_CITY_WIDTH, *aiChanged.Get(ui) / TEST_CITY_WIDTH);
+		for (iSide = 0; iSide < 2 * CS_Max; iSide++)
+		{
+			if (pcPaths->CanGo(sCell, iSide))
+			{
+				sStep = GetSideStep((ECitySide)(iSide % CS_Max));
+				sNext.Init(sCell.x + sStep.x, sCell.y + sStep.y);
+				if (iSide >= CS_Max)
+				{
+					sStep = GetSideStep((ECitySide)((iSide + 1) % CS_Max));
+					sNext.Init(sNext.x + sStep.x, sNext.y + sStep.y);
+				}
+				iNext = sNext.y * TEST_CITY_WIDTH + sNext.x;
+				iFar = *paiFar->Get(*aiChanged.Get(ui)) + ((iSide < CS_Max) ? WAY_SIDE : WAY_CORNER);
+				if ((*paiFar->Get(iNext) < 0) || (iFar < *paiFar->Get(iNext)))
+				{
+					*paiFar->Get(iNext) = iFar;
+					*aiChanged.Add() = iNext;
+				}
+			}
+		}
+	}
+	aiChanged.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How long a way is, going straight past as many of its game cells as it can.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GetWayFar(CTestSteps* pcPaths, CArrayTemplate<SInt32Vec2>* pasWay)
+{
+	size	ui;
+	int32	iBefore;	//To the one before the last,
+	int32	iLast;		//and to that one.
+	int32	iFar;
+
+	iBefore = 0;
+	iLast = 0;
+	for (ui = 1; ui < pasWay->NumElements(); ui++)
+	{
+		iFar = iLast + WAY_SIDE;
+		if ((ui > 1) && pcPaths->CanCut(*pasWay->Get(ui - 2), *pasWay->Get(ui)))
+		{
+			iFar = Lesser(iFar, iBefore + WAY_CORNER);
+		}
+		iBefore = iLast;
+		iLast = iFar;
+	}
+	return iLast;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Ways are as short as they can be, every step is to the game cell beside
 // the last and can be walked on, and there's none where there's none.
 // One's within as many steps as it takes and not within one fewer.
@@ -184,8 +302,9 @@ void TestFootPathsWays(void)
 {
 	static const int32			aaiFrom[][2] = {{0, 0}, {63, 40}, {127, 95}};
 	CCityMaker					cMaker;
-	CFootPaths					cPaths;
+	CTestSteps					cPaths;
 	CArrayTemplate<int32>		aiSteps;
+	CArrayTemplate<int32>		aiFar;
 	CArrayTemplate<SInt32Vec2>	asWay;
 	SInt32Vec2					sFrom;
 	SInt32Vec2					sTo;
@@ -195,6 +314,7 @@ void TestFootPathsWays(void)
 	int32						iWrong;
 	int32						iWays;
 	int32						iRound;
+	int32						iCuts;
 	int32						iCell;
 
 	cMaker.Init();
@@ -204,6 +324,7 @@ void TestFootPathsWays(void)
 	iWrong = 0;
 	iWays = 0;
 	iRound = 0;
+	iCuts = 0;
 	AssertFalse(cPaths.IsWalkable(-1, 0));
 	AssertFalse(cPaths.IsWalkable(0, TEST_CITY_DEPTH));
 	for (uiFrom = 0; uiFrom < sizeof(aaiFrom) / sizeof(aaiFrom[0]); uiFrom++)
@@ -215,6 +336,7 @@ void TestFootPathsWays(void)
 		}
 		sFrom.Init(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH);
 		CountStepsFrom(&cPaths, sFrom, &aiSteps);
+		FindFarFrom(&cPaths, sFrom, &aiFar);
 		for (iCell = 0; iCell < TEST_CITY_WIDTH * TEST_CITY_DEPTH; iCell += 2)
 		{
 			sTo.Init(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH);
@@ -233,7 +355,8 @@ void TestFootPathsWays(void)
 			if (iSteps >= 0)
 			{
 				iWays++;
-				iWrong += (asWay.NumElements() != (size)iSteps + 1) ? 1 : 0;
+				iWrong += (GetWayFar(&cPaths, &asWay) != *aiFar.Get(iCell)) ? 1 : 0;
+				iCuts += (*aiFar.Get(iCell) < iSteps * WAY_SIDE) ? 1 : 0;
 				iWrong += ((asWay.Get(0)->x != sFrom.x) || (asWay.Get(0)->y != sFrom.y) || (asWay.Tail()->x != sTo.x) || (asWay.Tail()->y != sTo.y)) ? 1 : 0;
 				for (ui = 1; ui < asWay.NumElements(); ui++)
 				{
@@ -243,10 +366,12 @@ void TestFootPathsWays(void)
 			}
 		}
 		aiSteps.Kill();
+		aiFar.Kill();
 	}
 	AssertInt(0, iWrong);
 	AssertTrue(iWays > 500);
 	AssertTrue(iRound > 20);
+	AssertTrue(iCuts > 500);
 	asWay.Kill();
 	cPaths.Kill();
 	cMaker.Kill();
