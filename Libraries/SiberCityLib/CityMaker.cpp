@@ -87,10 +87,11 @@ void CCityMaker::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // In place of any city made before.  iWidth and iDepth are in game cells,
-// and iRelief is as high as the ground may rise, in fine cells.
+// and iRelief is as high as the ground may rise, in fine cells.  It's the
+// same city however many threads make it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief)
+void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief, int32 iThreads)
 {
 	CCityPlanner	cPlanner;
 
@@ -99,7 +100,7 @@ void CCityMaker::Make(uint32 uiSeed, int32 iWidth, int32 iDepth, int32 iRelief)
 	cPlanner.Init(&mcLayout, uiSeed);
 	cPlanner.Plan();
 	cPlanner.Kill();
-	Build(uiSeed, iRelief);
+	Build(uiSeed, iRelief, iThreads);
 }
 
 
@@ -159,7 +160,7 @@ void CCityMaker::MakeKinds(uint32 uiSeed)
 			psLot->eFront = (iSide == 0) ? CS_South : CS_North;
 		}
 	}
-	Build(uiSeed, 0);
+	Build(uiSeed, 0, 1);
 }
 
 
@@ -168,7 +169,7 @@ void CCityMaker::MakeKinds(uint32 uiSeed)
 // Everything on the layout.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
+void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads)
 {
 	CStreetBuilder		cStreets;
 	CBuildingBuilder	cBuildings;
@@ -179,6 +180,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	CLineBuilder		cLines;
 	CLineFittings		cLineFittings;
 	CRoomFurnisher		cFurnisher;
+	CCityThreads		cThreads;
 	CServiceParking		cParking;
 	CCityLayers			cLayers;
 	COpenGround			cOpen;
@@ -208,7 +210,9 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	cBuildings.SetOpenGround(&cOpen);
 	cBuildings.Build();
 	cFurnisher.Init(&mcGrid, &mcRooms);
-	cFurnisher.FurnishAll();
+	cThreads.Init(iThreads);
+	cFurnisher.FurnishAll(&cThreads);
+	cThreads.Kill();
 	muiFurnishings = cFurnisher.NumThings();
 	cFurnisher.Kill();
 	cGround.Make();

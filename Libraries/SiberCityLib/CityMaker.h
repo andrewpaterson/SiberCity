@@ -55,11 +55,11 @@ public:
 	void	Init(void);
 	void	Kill(void);
 
-	void	Make(uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE, int32 iRelief = CITY_RELIEF);
+	void	Make(uint32 uiSeed, int32 iWidth = CITY_CELLS_IN_KILOMETRE, int32 iDepth = CITY_CELLS_IN_KILOMETRE, int32 iRelief = CITY_RELIEF, int32 iThreads = 1);
 	void	MakeKinds(uint32 uiSeed);
 
 protected:
-	void	Build(uint32 uiSeed, int32 iRelief);
+	void	Build(uint32 uiSeed, int32 iRelief, int32 iThreads);
 };
 
 

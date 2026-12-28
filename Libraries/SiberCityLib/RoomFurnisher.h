@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __ROOM_FURNISHER_H__
 #define __ROOM_FURNISHER_H__
 #include "BaseLib/StdRandom.h"
+#include "CityThreads.h"
 #include "RoomFloor.h"
 #include "RoomFurnishings.h"
 
@@ -48,9 +49,22 @@ struct SFurnishPlace
 };
 
 
+//Something that's to be put in the city, as CCityGrid::AddProp wants it.
+struct SRoomProp
+{
+	SInt32Vec3		sCell;		//Its game cell and its level.
+	SInt32Vec3		sFine;
+	uint16			uiProp;		//Its design.
+	uint8			uiTurn;
+};
+
+
 //Puts what people live with in the rooms of the buildings that are divided: what each kind of home and of room has, as
 //much of it as there's room for.  Wherever something goes, every door of the room can still be walked to from the others and
 //everything in it that's used can be got to.
+//
+//No room's depends on another's, so the city's threads share them out.  Each has a furnisher of its own, that only says what's to
+//be put in the city, and it's all put there afterwards in the order of the homes and the rooms.
 //
 //Beds are first, and a home is for as many as have one: SCityHome::uiBeds is a wish before this and a count after.
 class CRoomFurnisher
@@ -66,16 +80,21 @@ protected:
 	CArrayTemplate<SFurnishPlace>	masPlaces;		//Where the next may go, the best first.
 	int32							miLine;			//Which of the room's things the next in a line goes on from, or -1 to begin one,
 	int32							miLineStep;		//and how many fine cells along it's best.
+	CArrayTemplate<SRoomProp>		masProps;		//What the city's to have, of every room that this furnisher does.
+	size							muiRoomProp;	//The first of them that's the room's.
 	size							muiThings;		//All that have been put.
 
 public:
 	void			Init(CCityGrid* pcGrid, CCityRooms* pcRooms);
 	void			Kill(void);
 
-	void			FurnishAll(void);
+	void			FurnishAll(CCityThreads* pcThreads);
 	size			NumThings(void) const;
 
 protected:
+	static void		ShareRooms(void* pvShare, size uiFrom, size uiEnd);
+	void			FurnishPart(size uiPart);
+	void			PutInCity(size uiFrom, size uiEnd);
 	void			FurnishHome(size uiHome);
 	void			Furnish(size uiRoom, int32 iBeds, int32* piPut);
 	uint8			GetHomeKind(SCityRoom* psRoom);
@@ -111,6 +130,7 @@ protected:
 	void			AddParts(const SFurnished* pasParts, int32 iParts, uint16 uiProp);
 	void			Mark(SFurnished* psThing, bool bThere);
 	bool			CanFit(SFurnished* psThing);
+	bool			CanPut(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner);
 	bool			IsAllReached(SInt32Vec2 sCorner, SInt32Vec2 sSize);
 	bool			IsThingReached(SFurnished* psThing);
 	bool			IsSideReached(SFurnished* psThing, int32 iSide, bool bAllAlong = false);

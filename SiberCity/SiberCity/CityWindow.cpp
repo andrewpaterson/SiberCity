@@ -633,7 +633,7 @@ void CCityWindow::MakeCity(void)
 	mbMapDrawn = false;
 	mpSimulation = NULL;
 	KillCity();
-	mcMaker.Make(msOptions.uiSeed);
+	mcMaker.Make(msOptions.uiSeed, CITY_CELLS_IN_KILOMETRE, CITY_CELLS_IN_KILOMETRE, CITY_RELIEF, msOptions.iThreads);
 	mcStore.Init(&mcMaker.mcGrid, &mcMaker.mcPictures, CITY_WINDOW_PICTURES);
 	mpSimulation = OPMalloc<CCitySimulation>(&mcMaker, msOptions.iStartMinute, SIMULATION_PEOPLE_MOST, TRAFFIC_VEHICLES_MOST, msOptions.iThreads);
 	for (i = 0; i < msOptions.iPassMinutes * TICKS_IN_MINUTE; i++)

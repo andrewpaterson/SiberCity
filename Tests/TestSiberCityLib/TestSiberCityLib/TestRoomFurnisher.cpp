@@ -18,9 +18,11 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <string.h>
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/PropBoxes.h"
 #include "SiberCityLib/RoomFurnisher.h"
+#include "SiberCityLib/TableRows.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
 
@@ -776,6 +778,60 @@ static void TestBedPlaces(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many of one city's regions haven't the same props in the same order as another's, and how many of its homes haven't as many beds.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountUnlike(CCityMaker* pcMaker, CCityMaker* pcOther)
+{
+	CArrayTemplate<SCityProp>*	pasProps;
+	CArrayTemplate<SCityProp>*	pasOthers;
+	size						ui;
+	int32						iUnlike;
+
+	iUnlike = 0;
+	for (ui = 0; ui < pcMaker->mcGrid.NumRegions(); ui++)
+	{
+		pasProps = &pcMaker->mcGrid.GetRegion(ui)->asProps;
+		pasOthers = &pcOther->mcGrid.GetRegion(ui)->asProps;
+		iUnlike += ((pasProps->NumElements() == pasOthers->NumElements()) && (memcmp(pasProps->GetData(), pasOthers->GetData(), pasProps->NumElements() * sizeof(SCityProp)) == 0)) ? 0 : 1;
+	}
+	for (ui = 0; ui < pcMaker->mcRooms.NumHomes(); ui++)
+	{
+		iUnlike += (pcMaker->mcRooms.GetHome(ui)->uiBeds == pcOther->mcRooms.GetHome(ui)->uiBeds) ? 0 : 1;
+	}
+	return iUnlike;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// However many threads furnish a city's rooms, the same things are in the same places.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomFurnisherThreads(void)
+{
+	static const int32	aiThreads[] = {2, 8};
+	CCityMaker			cAlone;
+	CCityMaker			cShared;
+	size				ui;
+
+	cAlone.Init();
+	cAlone.Make(3, 192, 160);
+	cShared.Init();
+	for (ui = 0; ui < NUM_ROWS(aiThreads); ui++)
+	{
+		cShared.Make(3, 192, 160, CITY_RELIEF, aiThreads[ui]);
+		AssertInt((int32)cAlone.muiFurnishings, (int32)cShared.muiFurnishings);
+		AssertInt((int32)cAlone.mcRooms.NumHomes(), (int32)cShared.mcRooms.NumHomes());
+		AssertInt(0, CountUnlike(&cAlone, &cShared));
+	}
+	cShared.Kill();
+	cAlone.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRoomFurnisher(void)
@@ -791,6 +847,7 @@ void TestRoomFurnisher(void)
 	TestRoomFurnisherBeds();
 	TestRoomFurnisherOnce();
 	TestRoomFurnisherWays();
+	TestRoomFurnisherThreads();
 
 	TestStatistics();
 }

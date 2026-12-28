@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define FURNISH_TRIES		40		//Of the best places for a thing.
+#define FURNISH_EACH		16		//Homes or rooms that one thread furnishes at a time.
 #define TALL_THING			6		//Fine cells: as high as hides what's behind it.
 #define BEHIND_COUNTER		3		//Fine cells between one and the wall, for whoever's at it.
 #define SEAT_DRAWN_BACK		2		//The same, from a big table.
@@ -261,6 +262,8 @@ void CRoomFurnisher::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 	mcRandom.Init(1);
 	masThings.Init();
 	masPlaces.Init();
+	masProps.Init();
+	muiRoomProp = 0;
 	miAt = 0;
 	miLine = -1;
 	miLineStep = PATTERN_SIZE;
@@ -274,6 +277,7 @@ void CRoomFurnisher::Init(CCityGrid* pcGrid, CCityRooms* pcRooms)
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::Kill(void)
 {
+	masProps.Kill();
 	masPlaces.Kill();
 	masThings.Kill();
 	mcRandom.Kill();
@@ -300,32 +304,122 @@ static bool IsSleptIn(uint8 uiKind)
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-// A home's beds are shared out among the rooms of it that are slept in.
-//
-//////////////////////////////////////////////////////////////////////////
-void CRoomFurnisher::FurnishAll(void)
+//Where what's to be put in the city for a part of the work is.
+struct SFurnishedPart
 {
-	size	uiHome;
-	size	uiRoom;
-	int32	iPut;
+	int32	iThread;	//Whose furnisher has it,
+	size	uiFrom;		//and which of its masProps it is.
+	size	uiEnd;
+};
 
-	for (uiHome = 0; uiHome < mpcRooms->NumHomes(); uiHome++)
+
+struct SFurnishShare
+{
+	CRoomFurnisher					acFurnishers[CITY_THREADS_MOST];	//By GetCityThread.
+	CArrayTemplate<SFurnishedPart>	asParts;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The homes are the first of the parts, and the rooms are the rest.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::FurnishAll(CCityThreads* pcThreads)
+{
+	SFurnishShare	sShare;
+	SFurnishedPart*	psPart;
+	size			ui;
+	int32			i;
+
+	for (i = 0; i < CITY_THREADS_MOST; i++)
 	{
-		FurnishHome(uiHome);
+		sShare.acFurnishers[i].Init(mpcGrid, mpcRooms);
 	}
-	for (uiRoom = 0; uiRoom < mpcRooms->NumRooms(); uiRoom++)
+	sShare.asParts.Init();
+	sShare.asParts.AddNum(mpcRooms->NumHomes() + mpcRooms->NumRooms());
+	ShareAmong(pcThreads, ShareRooms, &sShare, sShare.asParts.NumElements(), FURNISH_EACH);
+	for (ui = 0; ui < sShare.asParts.NumElements(); ui++)
 	{
-		if (mpcRooms->GetRoom(uiRoom)->uiHome == CITY_NONE)
-		{
-			Furnish(uiRoom, 0, &iPut);
-		}
+		psPart = sShare.asParts.Get(ui);
+		sShare.acFurnishers[psPart->iThread].PutInCity(psPart->uiFrom, psPart->uiEnd);
+		muiThings += psPart->uiEnd - psPart->uiFrom;
+	}
+	sShare.asParts.Kill();
+	for (i = 0; i < CITY_THREADS_MOST; i++)
+	{
+		sShare.acFurnishers[i].Kill();
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::ShareRooms(void* pvShare, size uiFrom, size uiEnd)
+{
+	SFurnishShare*	psShare;
+	SFurnishedPart*	psPart;
+	CRoomFurnisher*	pcFurnisher;
+	size			ui;
+
+	psShare = (SFurnishShare*)pvShare;
+	pcFurnisher = &psShare->acFurnishers[GetCityThread()];
+	for (ui = uiFrom; ui < uiEnd; ui++)
+	{
+		psPart = psShare->asParts.Get(ui);
+		psPart->iThread = GetCityThread();
+		psPart->uiFrom = pcFurnisher->masProps.NumElements();
+		pcFurnisher->FurnishPart(ui);
+		psPart->uiEnd = pcFurnisher->masProps.NumElements();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A home, or a room that's in none.  The rooms that are in one are done with it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::FurnishPart(size uiPart)
+{
+	size	uiRoom;
+	int32	iPut;
+
+	if (uiPart < mpcRooms->NumHomes())
+	{
+		FurnishHome(uiPart);
+		return;
+	}
+	uiRoom = uiPart - mpcRooms->NumHomes();
+	if (mpcRooms->GetRoom(uiRoom)->uiHome == CITY_NONE)
+	{
+		Furnish(uiRoom, 0, &iPut);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::PutInCity(size uiFrom, size uiEnd)
+{
+	SRoomProp*	psProp;
+	size		ui;
+
+	for (ui = uiFrom; ui < uiEnd; ui++)
+	{
+		psProp = masProps.Get(ui);
+		mpcGrid->AddProp(psProp->sCell.x, psProp->sCell.y, psProp->sCell.z, psProp->sFine, psProp->uiProp, psProp->uiTurn);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A home's beds are shared out among the rooms of it that are slept in.
 //
 // Among its rooms there may be some that are everybody's, or another's.
 //
@@ -396,6 +490,7 @@ void CRoomFurnisher::Furnish(size uiRoom, int32 iBeds, int32* piPut)
 		mcFloor.Reach(sFrom);
 	}
 	masThings.ReInit();
+	muiRoomProp = masProps.NumElements();
 	miAt = 0;
 
 	if (iBeds > 0)
@@ -694,7 +789,7 @@ bool CRoomFurnisher::PutPod(int32 x, int32 y, uint8 uiTurn, bool bPut)
 	sPlace.sCorner.Init(x * PATTERN_SIZE + iX, y * PATTERN_SIZE + iY);
 	sPlace.uiTurn = uiTurn;
 	sPlace.iWorth = 0;
-	return bPut ? TryPlace(PR_SleepingPods, true, &sPlace) : mcFloor.CanPut(PR_SleepingPods, uiTurn, sPlace.sCorner);
+	return bPut ? TryPlace(PR_SleepingPods, true, &sPlace) : CanPut(PR_SleepingPods, uiTurn, sPlace.sCorner);
 }
 
 
@@ -925,7 +1020,7 @@ bool CRoomFurnisher::IsStretchFree(uint16 uiProp, SInt32Vec2 sFrom, uint8 uiTurn
 	for (i = 0; i < ROW_STRETCH; i++)
 	{
 		sCell.Init(sFrom.x + sAlong.x * i, sFrom.y + sAlong.y * i);
-		if (mcFloor.IsInRoom(sCell.x, sCell.y) && mcFloor.CanPut(uiProp, uiTurn, GetRowCorner(uiProp, sCell, uiTurn, bDesks, 0)))
+		if (mcFloor.IsInRoom(sCell.x, sCell.y) && CanPut(uiProp, uiTurn, GetRowCorner(uiProp, sCell, uiTurn, bDesks, 0)))
 		{
 			return true;
 		}
@@ -1455,14 +1550,14 @@ bool CRoomFurnisher::PutParts(SFurnished* pasParts, int32 iParts)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// To the city.  All of a room's of a kind are alike.
+// To what the city's to have.  All of a room's of a kind are alike.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::AddParts(const SFurnished* pasParts, int32 iParts, uint16 uiProp)
 {
 	const SFurnished*	psPart;
 	SCityRoom*			psRoom;
-	SInt32Vec3			sFine;
+	SRoomProp			sProp;
 	SInt32Vec2			sCell;
 	int32				iDesign;
 	int32				i;
@@ -1473,9 +1568,11 @@ void CRoomFurnisher::AddParts(const SFurnished* pasParts, int32 iParts, uint16 u
 	{
 		psPart = &pasParts[i];
 		sCell.Init(psPart->sCorner.x >> PATTERN_SHIFT, psPart->sCorner.y >> PATTERN_SHIFT);
-		sFine.Init(psPart->sCorner.x & (PATTERN_SIZE - 1), psPart->sCorner.y & (PATTERN_SIZE - 1), mpcGrid->GetPropTable()->Get(psPart->uiProp)->iHomeHeight);
-		mpcGrid->AddProp(sCell.x, sCell.y, mpcGrid->GetStoreyLevel(sCell.x, sCell.y, psRoom->uiStorey), sFine, GetPropDesign(psPart->uiProp, iDesign), psPart->uiTurn);
-		muiThings++;
+		sProp.sCell.Init(sCell.x, sCell.y, mpcGrid->GetStoreyLevel(sCell.x, sCell.y, psRoom->uiStorey));
+		sProp.sFine.Init(psPart->sCorner.x & (PATTERN_SIZE - 1), psPart->sCorner.y & (PATTERN_SIZE - 1), mpcGrid->GetPropTable()->Get(psPart->uiProp)->iHomeHeight);
+		sProp.uiProp = GetPropDesign(psPart->uiProp, iDesign);
+		sProp.uiTurn = psPart->uiTurn;
+		masProps.Add(&sProp);
 	}
 }
 
@@ -1500,7 +1597,30 @@ bool CRoomFurnisher::CanFit(SFurnished* psThing)
 	x = psThing->sCorner.x >> PATTERN_SHIFT;
 	y = psThing->sCorner.y >> PATTERN_SHIFT;
 	return ((psThing->sCorner.x + psThing->sSize.x - 1) >> PATTERN_SHIFT == x) && ((psThing->sCorner.y + psThing->sSize.y - 1) >> PATTERN_SHIFT == y) && mcFloor.IsInRoom(x, y) &&
-		mcFloor.CanPut(psThing->uiProp, psThing->uiTurn, psThing->sCorner);
+		CanPut(psThing->uiProp, psThing->uiTurn, psThing->sCorner);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's room for it in a game cell of the room.  What's flat isn't put on anything else that is, which the city doesn't
+// have yet if it's the room's.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::CanPut(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner)
+{
+	SRoomProp*	psProp;
+	size		ui;
+
+	for (ui = muiRoomProp; IsFlat(uiProp) && (ui < masProps.NumElements()); ui++)
+	{
+		psProp = masProps.Get(ui);
+		if (IsFlat(psProp->uiProp) && (psProp->sCell.x == (sCorner.x >> PATTERN_SHIFT)) && (psProp->sCell.y == (sCorner.y >> PATTERN_SHIFT)))
+		{
+			return false;
+		}
+	}
+	return mcFloor.CanPut(uiProp, uiTurn, sCorner);
 }
 
 
