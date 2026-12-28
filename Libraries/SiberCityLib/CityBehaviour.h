@@ -279,6 +279,7 @@ protected:
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
+	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.  Never so when it's saved.
 
@@ -363,6 +364,7 @@ public:
 	bool				IsThingFor(uint16 uiHousehold, uint8 uiThing) override;
 	uint32				FindShelf(SPlace sPlace) override;
 	void				Deliver(uint16 uiWho) override;
+	bool				Collect(uint16 uiWho) override;
 	void				ThingsChanged(uint16 uiHousehold) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	COwnedVehicles*		GetVehicles(void);
@@ -460,9 +462,11 @@ protected:
 	void				ForgetBrought(void);
 	uint32				GetMinuteOfAll(void);
 	SInt32Vec2			GetAreaCell(uint16 uiArea);
-	bool				IsStopFor(uint8 uiHome, uint16 uiArea);
+	bool				IsStopFor(SPost* psPost, uint16 uiArea);
 	bool				IsShortOfThings(uint16 uiArea);
-	uint16				FindStopFor(uint16 uiWho, uint8 uiHome);
+	uint16				FindStopFor(uint16 uiWho, SPost* psPost);
+	uint16				FindBinsNear(uint16 uiWho, SPost* psPost);
+	void				FindByVehicle(uint16 uiWho, SStepAt* psAt);
 	bool				FindStop(uint16 uiWho, SStepAt* psAt);
 	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);

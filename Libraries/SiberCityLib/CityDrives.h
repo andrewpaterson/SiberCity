@@ -98,7 +98,7 @@ public:
 	void		Leave(uint16 uiVehicle, uint16 uiWho);
 	uint16		FindDriven(uint16 uiTraffic);
 	uint16		GetDriver(uint16 uiVehicle);
-	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo);
+	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	size		NumTaken(void) const;
 	SCityDrive*	GetTaken(size ui);
 	uint16		GetTakenVehicle(size ui);

@@ -27,6 +27,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define DRIVE_NEAR			40		//Game cells.  Nobody drives less far, but to take it home.
+#define DRIVE_THERE			20		//From where it stands, that it's there already.
 #define DRIVE_JOIN_FAR		80		//From whoever would come along to where it stands.
 #define DRIVE_PARK_FAR		40		//From where they're going, that it's parked.
 #define DRIVE_WALKS			15		//How far that is, usually.
@@ -172,6 +173,10 @@ int32 CCityDrives::Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 
 		return iOtherwise;
 	}
 	psFoot = mpcWays->GetFoot(uiPlace);
+	if (GetCellsApart(psFoot->sCell, sTo) < DRIVE_THERE)
+	{
+		return iOtherwise;
+	}
 	iWalk = (GetCellsApart(sFrom, psFoot->sCell) + psFoot->iTurns + DRIVE_WALKS) * WALK_CELL_TICKS;
 	iSit = DRIVE_TICKS_ANY + GetCellsApart(psFoot->sCell, sTo) * DRIVE_TICKS_CELL;
 	return ((iWalk + DRIVE_AS_WALKED(iSit) < iOtherwise) || IsForWork(uiVehicle, uiWho)) ? iWalk + iSit : iOtherwise;
@@ -280,18 +285,18 @@ bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 i
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether the roads go from where it stands to a place that it could be left in, near a game cell of the streets, and from there back to
-// its own.
+// Whether the roads go from where it stands to a place that it could be left in, near enough to a game cell of the streets to walk, and
+// from there back to its own.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo)
+bool CCityDrives::CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk)
 {
 	SOwnedVehicle*	psVehicle;
 	uint16			uiTo;
 
 	psVehicle = mpcVehicles->Get(uiVehicle);
 	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FAR, false);
-	return (uiTo != BEHAVIOUR_NONE) && (mpcWays->GetTicks(psVehicle->uiPlace, uiTo) != INT32_MAX) &&
+	return (uiTo != BEHAVIOUR_NONE) && mpcPeople->GetParts()->pcPaths->IsWithin(mpcWays->GetFoot(uiTo)->sCell, sTo, iWalk) && (mpcWays->GetTicks(psVehicle->uiPlace, uiTo) != INT32_MAX) &&
 		((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) || (mpcWays->GetTicks(uiTo, psVehicle->uiOwnPlace) != INT32_MAX));
 }
 

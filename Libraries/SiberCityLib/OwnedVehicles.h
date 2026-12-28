@@ -97,7 +97,8 @@ public:
 	void			Describe(CChars* pszDest, const SOwnedVehicle* psVehicle);
 
 protected:
-	void			AddCitys(uint32 uiSeed);
+	void			AddCitys(CCityHomes* pcHomes, uint32 uiSeed);
+	uint16			FindDepot(CCityHomes* pcHomes, uint16 uiPlace);
 	void			AddWork(CCityHomes* pcHomes, uint32 uiSeed);
 	void			AddCommuters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, CArrayTemplate<uint16>* pauiAtWork, uint32 uiSeed);
 	uint16			FindPlaceAtWork(uint16 uiAtHome, SCommute* psCommute);

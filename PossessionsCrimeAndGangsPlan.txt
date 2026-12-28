@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 to 3 are built, and part 4 is begun
-Next: part 4: rubbish rounds, police, ambulances and taxis, then the traffic that's just about goes, car doors, and what cars cost, with dealers
+Next: part 4: police cars, ambulances and taxis, then the traffic that's just about goes, car doors, and what cars cost, with dealers
 Waiting on the user: parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -100,6 +100,10 @@ A. Things and places
   to it later. Only grown people drive, and children ride along.
 - Doors slide back along the side, and lift up on the wedge saloons. None swings out.
 - What it costs: to buy, and each week to run. Whoever can't pay sells it.
+- Car dealers, two or three in a big city and one in a small one, one of them a cheap used lot (you, 2026-12-28: they're
+  part of this round of work). It's a showroom with a salesperson, and the cars for sale really stand there. Whoever can't
+  pay for theirs any more drives it there, is paid less than it's worth, and goes home without it. Whoever's saved enough
+  and has far to go to work picks one and drives it home. You see a sample of the showroom before the rest is painted.
 - Room between them: 1.3 to 1.6 m at the lights and 90 cm in car parks, so that people can walk between. A car park
   then holds about a third fewer.
 - Only real trips are seen, so it's busy when shifts change, and quiet in between and at night.
@@ -289,10 +293,7 @@ Questions for you
 =================
 
 None are open. What you answered on 2026-12-28:
-- Car dealers: yes. Two or three in a big city, one of them a cheap used lot, with the cars for sale really standing
-  there. Whoever can't pay for theirs any more drives it there and goes home without it, and whoever's saved enough and
-  has far to go to work picks one and drives it home. You see a sample of the showroom first. It's built with what cars
-  cost, the last piece of part 4.
+- Car dealers: yes, in this round of work. They're written into part 4 above.
 - The motorway keeps its through traffic when the vehicles that just drive about go: it passes from one edge of the city
   to the other, less of it at night, and never turns off into the streets.
 - The twenty ornaments and the doors of all twelve styles are fine as they're painted.
@@ -474,6 +475,18 @@ Deliveries (2026-12-28):
   that its nose went over the middle of the road, and now and then touched something coming the other way.
 - A vehicle that has missed a green light, as the road it wants was full, has room kept for it there. In four big cities
   the longest that any stands still fell from 3,000 ticks or more to 1,944.
-- In the hand a crate's drawn as a sack until it has a picture.
+- A crate is a teal steel case, carried in both arms.
 - Files of cities from before this don't open (version 34).
-Still to come: rubbish rounds, police cars, ambulances and taxis, and then the traffic that just goes about goes.
+
+Rubbish rounds (2026-12-28):
+- A rubbish truck belongs to the nearest depot, if it can be driven out of where it stands, and has a collector whose job
+  it is: 7 to 19 of them in a small city, and 12 in a big one.
+- They drive to a building whose bins have waited longest, nearer ones first, and carry a sack out to the truck. While
+  there's time they go on to others near by on foot, and leave the truck where it is. That's one to three buildings a day.
+- The depot isn't shown emptying the truck, and bins aren't drawn fuller or emptier.
+- Many of a big city's trucks still can't be driven out: they stand in yards that no road leads into. They're only
+  scenery until yards have a way out, which comes with the police cars.
+- Seen on the way: some drives in a big city take 3 to 7 hours, stuck among the traffic that just goes about. That's to
+  be counted again when it goes.
+Still to come: police cars, ambulances and taxis, then the traffic that just goes about goes, car doors, and what cars
+cost, with the dealers.

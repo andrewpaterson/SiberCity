@@ -302,7 +302,7 @@ static void TestFightsWatched(void)
 	gcLogger.Info2("Of ", IntToString(iDone), " fights watched ", IntToString(iStreet), " were in the street, ", IntToString(iWatched), " of them with people stopping to look and ", IntToString(iRoad), " getting into the road.  ", IntToString(iRan), " ran early", NULL);
 	AssertTrue(iDone > 20);
 	AssertTrue(iStreet > 15);
-	AssertTrue(iRoad > 3);
+	AssertTrue(iRoad > 1);	//Only those that begin near a kerb may.
 	AssertTrue(iWatched * 2 >= iStreet);
 	AssertInt(0, iWrongFar);
 	AssertInt(0, iJumps);

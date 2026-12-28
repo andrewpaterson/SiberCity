@@ -133,6 +133,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiOpenStill.Init();
 	mauiShelves.Init();
 	mauiBrought.Init();
+	mauiEmptied.Init();
 	mcThings.Init();
 	mcVehicles.Init();
 	mcDrives.Init();
@@ -190,6 +191,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiOpenStill);
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
 	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
+	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
 	U_Unknown(COwnedVehicles, mcVehicles);
 	U_Unknown(CDoorCodes, mcCodes);
@@ -209,6 +211,7 @@ void CCityBehaviour::Free(void)
 	mcDrives.Kill();
 	mcVehicles.Kill();
 	mcThings.Kill();
+	mauiEmptied.Kill();
 	mauiBrought.Kill();
 	mauiShelves.Kill();
 	mauiOpenStill.Kill();
@@ -580,7 +583,7 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 
 	if (IsDriverTask(GetPost(uiPost)->uiTask))
 	{
-		return GetWorkKind(FindDriverKind(GetArea(GetPost(uiPost)->uiWorkplace)->uiKind));
+		return GetWorkKind(FindDriverKind(GetArea(GetPost(uiPost)->uiWorkplace)->uiKind, GetPost(uiPost)->uiTask));
 	}
 	uiSpot = GetPostSpot(uiPost);
 	uiKind = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetWorkKindOf(uiSpot) : (uint8)WORK_KIND_NONE;
@@ -1665,6 +1668,9 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return true;
 	case PAT_Stop:
 		return FindStop(uiWho, psAt);
+	case PAT_Vehicle:
+		FindByVehicle(uiWho, psAt);
+		return true;
 	case PAT_Stroll:
 		return FindStroll(uiWho, psAt);
 	case PAT_Yard:

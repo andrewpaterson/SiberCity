@@ -60,8 +60,7 @@ struct SWorkKind
 
 
 uint8				FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp);
-uint8				FindDriverKind(uint8 uiHome);
-bool				IsDriverTask(uint16 uiTask);
+uint8				FindDriverKind(uint8 uiHome, uint16 uiTask);
 const SWorkKind*	GetWorkKind(uint8 uiKind);
 uint8				NumWorkKinds(void);
 bool				IsStaffRoom(uint8 uiRoom);

@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WORK_FAR			60		//Game cells from a workplace that its vehicles stand, at most.
 #define SALOONS_ONE_IN		4		//Of households' cars: the richest have them.
 #define TAXIS_ONE_IN		25		//Of the rest.
+#define DEPOT_FAR			40		//Game cells from a rubbish truck to the depot whose it is.
 #define WORK_PLACES			5		//One place in so many can be a workplace's vehicle's.
 #define PLACES_FREE			30		//One in so many is left free for whoever comes.
 #define PARKED_COLOURS		100
@@ -302,7 +303,7 @@ void COwnedVehicles::MakeWork(CCityHomes* pcHomes, uint32 uiSeed)
 {
 	masVehicles.ReInit();
 	SetGrid(mpcGrid, mpcDriveWays);
-	AddCitys(uiSeed);
+	AddCitys(pcHomes, uiSeed);
 	AddWork(pcHomes, uiSeed);
 }
 
@@ -419,7 +420,7 @@ uint16 COwnedVehicles::FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iF
 // With their lamps out, as they aren't called to anything.
 //
 //////////////////////////////////////////////////////////////////////////
-void COwnedVehicles::AddCitys(uint32 uiSeed)
+void COwnedVehicles::AddCitys(CCityHomes* pcHomes, uint32 uiSeed)
 {
 	uint8	uiKind;
 	uint16	ui;
@@ -429,9 +430,48 @@ void COwnedVehicles::AddCitys(uint32 uiSeed)
 		uiKind = GetPlace(ui)->uiKeptFor;
 		if (uiKind != PARKING_FOR_ANY)
 		{
-			Add(ui, uiKind, VO_City, BEHAVIOUR_NONE, HasBeacons(uiKind) ? (uint8)BEACON_OUT : PickVehicleColour(uiKind, (int32)(HashMix32(uiSeed * 389 + ui) % 100)));
+			Add(ui, uiKind, VO_City, (uiKind == VK_RubbishTruck) ? FindDepot(pcHomes, ui) : (uint16)BEHAVIOUR_NONE, HasBeacons(uiKind) ? (uint8)BEACON_OUT : PickVehicleColour(uiKind, (int32)(HashMix32(uiSeed * 389 + ui) % 100)));
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The nearest to where a rubbish truck stands, whose people drive it.  BEHAVIOUR_NONE if it can't be driven out of there, or none's near.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::FindDepot(CCityHomes* pcHomes, uint16 uiPlace)
+{
+	SParkingPlace*	psPlace;
+	SHomeArea*		psArea;
+	uint16			uiBest;
+	uint16			ui;
+	int32			iFar;
+	int32			iBest;
+
+	uiBest = BEHAVIOUR_NONE;
+	if ((mpcDriveWays == NULL) || !mpcDriveWays->IsReached(uiPlace))
+	{
+		return uiBest;
+	}
+	psPlace = GetPlace(uiPlace);
+	iBest = DEPOT_FAR + 1;
+	for (ui = (uint16)pcHomes->NumDwellings(); ui < pcHomes->NumAreas(); ui++)
+	{
+		psArea = pcHomes->GetArea(ui);
+		if ((psArea->uiArea != HA_Firm) || (psArea->uiKind != HK_Depot) || (psArea->uiHome == CITY_NONE) || (psArea->uiSpots == 0))
+		{
+			continue;
+		}
+		iFar = GetCellsApart(SInt32Vec2(psPlace->uiX, psPlace->uiY), GetPlaceCell(pcHomes->GetSpot(psArea->uiFirstSpot)->sPlace));
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			uiBest = ui;
+		}
+	}
+	return uiBest;
 }
 
 

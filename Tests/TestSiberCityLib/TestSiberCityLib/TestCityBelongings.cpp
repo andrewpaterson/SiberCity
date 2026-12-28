@@ -419,6 +419,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		iWrong += ((*auiParked.Get(psVehicle->uiPlace))++ != 0) ? 1 : 0;
 		iWrong += (pcVehicles->FindAt(SInt32Vec2(psPlace->uiX, psPlace->uiY)) != psVehicle) ? 1 : 0;
 		iWrong += (pcVehicles->FindAt(GetTailCell(psPlace)) != psVehicle) ? 1 : 0;
+		psPlace = pcVehicles->GetPlace((psVehicle->uiOwnPlace != BEHAVIOUR_NONE) ? psVehicle->uiOwnPlace : psVehicle->uiPlace);
 		iWrong += (psPlace->uiKeptFor != ((psVehicle->uiOwnerKind == VO_City) ? psVehicle->uiKind : PARKING_FOR_ANY)) ? 1 : 0;
 		if (psVehicle->uiOwnerKind == VO_Household)
 		{

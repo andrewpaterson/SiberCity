@@ -122,6 +122,7 @@ static const SWorkKind	gasWorkKinds[] =
 	//In what they drive.
 	{RK_None,	HK_Shop,	PR_Max,	"a shop's driver",	0,	PTA_Deliver,	PDR_Work,	WS_ShopDay,	50,	95,	0,	SV_None},
 	{RK_None,	HK_Warehouse,	PR_Max,	"a delivery driver",	0,	PTA_Deliver,	PDR_Work,	WS_Early,	70,	125,	0,	SV_None},
+	{RK_None,	HK_Depot,	PR_Max,	"a refuse collector",	0,	PTA_Collect,	PDR_Work,	WS_Early,	55,	100,	0,	SV_None},
 };
 
 
@@ -147,11 +148,14 @@ uint8 FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever drives what a kind of workplace has.
+// Whoever drives what a kind of workplace has, for one task or another.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 FindDriverKind(uint8 uiHome) { return FindWorkKind(RK_None, (uint8)((uiHome == HK_Shop) ? HK_Shop : HK_Warehouse), PR_Max); }
-bool IsDriverTask(uint16 uiTask) { return uiTask == PTA_Deliver; }
+uint8 FindDriverKind(uint8 uiHome, uint16 uiTask)
+{
+	uiHome = (uint8)((uiHome == HK_Shop) ? HK_Shop : HK_Warehouse);
+	return FindWorkKind(RK_None, (uint8)((uiTask == PTA_Collect) ? HK_Depot : uiHome), PR_Max);
+}
 
 
 //////////////////////////////////////////////////////////////////////////

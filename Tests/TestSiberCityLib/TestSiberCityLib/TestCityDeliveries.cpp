@@ -43,6 +43,7 @@ struct STestRounds
 {
 	int32	iStops;			//That something was brought to.
 	int32	iToShops;
+	int32	iFetched;		//Sacks of rubbish taken out of a building's bins.
 	int32	iAtWork;		//Where whoever brought it works, and so there was no need.
 	int32	iUnfilled;		//Shops' shelves that were empty after it.
 	int32	iWithout;		//Brought by somebody whose vehicle isn't near.
@@ -66,12 +67,14 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 	uint16				uiOther;
 	int32				iDrivers;
 	int32				iHired;
+	int32				iCollectors;
 	int32				iWrong;
 
 	pcVehicles = pcPeople->GetVehicles();
 	AssertTrue(pcVehicles->HasDrivers());
 	iDrivers = 0;
 	iHired = 0;
+	iCollectors = 0;
 	iWrong = 0;
 	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
 	{
@@ -86,8 +89,10 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		psPost = pcPeople->GetPost(uiPost);
 		psKind = pcPeople->GetWorkOf(uiPost);
 		iHired += (psPost->uiWho != BEHAVIOUR_NONE) ? 1 : 0;
-		iWrong += ((psVehicle->uiOwnerKind == VO_Work) && (psPost->uiWorkplace == psVehicle->uiOwner) && IsDriverTask(psPost->uiTask)) ? 0 : 1;
-		iWrong += (psKind == GetWorkKind(FindDriverKind(pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind))) ? 0 : 1;
+		iWrong += ((psVehicle->uiOwnerKind != VO_Household) && (psPost->uiWorkplace == psVehicle->uiOwner) && IsDriverTask(psPost->uiTask)) ? 0 : 1;
+		iWrong += ((psVehicle->uiKind == VK_RubbishTruck) == (psPost->uiTask == PTA_Collect)) ? 0 : 1;
+		iCollectors += (psPost->uiTask == PTA_Collect) ? 1 : 0;
+		iWrong += (psKind == GetWorkKind(FindDriverKind(pcPeople->GetParts()->pcHomes->GetArea(psVehicle->uiOwner)->uiKind, psPost->uiTask))) ? 0 : 1;
 		iWrong += (pcVehicles->GetOfPost(uiPost) == ui) ? 0 : 1;
 		for (uiOther = 0; uiOther < ui; uiOther++)
 		{
@@ -98,6 +103,7 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		}
 	}
 	AssertTrue(iDrivers > 50);
+	AssertTrue(iCollectors > 0);
 	AssertTrue(iHired * 10 > iDrivers * 7);
 	AssertInt(0, iWrong);
 }
@@ -199,6 +205,7 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 	STestRounds				sSeen;
 	uint16					uiWho;
 	uint16					uiAt;
+	uint16					uiTask;
 	uint8					uiStep;
 	uint16					ui;
 	int32					iTick;
@@ -222,19 +229,25 @@ static void TestDayOfRounds(CCitySimulation* pcSimulation)
 			{
 				continue;
 			}
+			uiTask = pcPeople->GetSteps()->Get(uiWho)->sWant.uiTask;
 			uiStep = pcPeople->IsOnRound(uiWho) ? (uint8)pcPeople->GetSteps()->Get(uiWho)->uiStep : (uint8)0;
-			if ((uiStep == *auiSteps.Get(ui) + 1) && (gasPersonTasks[PTA_Deliver - CTA_Own].asSteps[uiStep - 1].uiAct == PAC_Deliver))
+			if ((uiStep == *auiSteps.Get(ui) + 1) && (gasPersonTasks[uiTask - CTA_Own].asSteps[uiStep - 1].uiAct == PAC_Deliver))
 			{
 				LookAtStop(pcPeople, uiWho, &sSeen);
+			}
+			if ((uiStep == *auiSteps.Get(ui) + 1) && (gasPersonTasks[uiTask - CTA_Own].asSteps[uiStep - 1].uiAct == PAC_Collect))
+			{
+				sSeen.iFetched += (pcPeople->GetItems()->FindCarried(uiWho, PIT_Sack) != ITEM_NONE) ? 1 : 0;
 			}
 			*auiSteps.Get(ui) = uiStep;
 		}
 	}
 	iAway = CountAway(pcPeople, &iAll);
 	gcLogger.Info2("Something was brought to ", IntToString(sSeen.iStops), " places, ", IntToString(sSeen.iToShops), " of them shops with a shelf, ", IntToString(sSeen.iAtWork), " where whoever did works, ",
-		IntToString(sSeen.iWithout), " far from their vehicle; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night", NULL);
+		IntToString(sSeen.iWithout), " far from their vehicle; rubbish was fetched ", IntToString(sSeen.iFetched), " times; ", IntToString(iAway), " vehicles of ", IntToString(iAll), " were away at night", NULL);
 	AssertTrue(sSeen.iStops > 60);
 	AssertTrue(sSeen.iToShops > 0);
+	AssertTrue(sSeen.iFetched > 0);
 	AssertInt(0, sSeen.iUnfilled);
 	AssertInt(0, sSeen.iOwnTaken);
 	AssertTrue(sSeen.iAtWork * 2 < sSeen.iStops);

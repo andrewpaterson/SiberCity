@@ -980,7 +980,7 @@ uint16 CCityFounding::AddDriver(uint16 uiVehicle)
 
 	psVehicle = mpcPeople->mcVehicles.Get(uiVehicle);
 	psArea = mpcPeople->GetArea(psVehicle->uiOwner);
-	psKind = GetWorkKind(FindDriverKind(psArea->uiKind));
+	psKind = GetWorkKind(FindDriverKind(psArea->uiKind, (uint16)((psVehicle->uiKind == VK_RubbishTruck) ? PTA_Collect : PTA_Deliver)));
 	uiSpot = FindDriversSpot(psVehicle->uiOwner);
 	if (uiSpot == HOME_SPOTS_NONE)
 	{
@@ -997,8 +997,8 @@ uint16 CCityFounding::AddDriver(uint16 uiVehicle)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody for each vehicle that a shop or a works has, from among those who have no work yet.  Their ways there are made shorter when the
-// work's shared out.
+// Somebody for each vehicle that a shop or a works has, and each of the city's that's looked after by one, from among those who have no
+// work yet.  Their ways there are made shorter when the work's shared out.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::AddDrivers(void)
@@ -1016,7 +1016,7 @@ void CCityFounding::AddDrivers(void)
 	for (ui = 0; ui < mpcPeople->mcVehicles.NumVehicles(); ui++)
 	{
 		psVehicle = mpcPeople->mcVehicles.Get(ui);
-		if (psVehicle->uiOwnerKind != VO_Work)
+		if ((psVehicle->uiOwnerKind == VO_Household) || (psVehicle->uiOwner == BEHAVIOUR_NONE))
 		{
 			continue;
 		}
