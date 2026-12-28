@@ -474,7 +474,8 @@ bool CCityBehaviour::GoWithoutLift(SLift* psLift)
 //////////////////////////////////////////////////////////////////////////
 //
 // False once there's no more to see to: they've gone, together or not.  Whoever's met sets out when what they're to go in is taken, so
-// that they go to it as whoever drives does.  A taxi's paid when it leaves.
+// that they go to it as whoever drives does.  A taxi's paid when it leaves.  Whoever can't have what they wanted any more goes home,
+// and doesn't stand there waiting for nobody.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::PassLift(SLift* psLift)
@@ -512,13 +513,21 @@ bool CCityBehaviour::PassLift(SLift* psLift)
 	}
 	if (!IsFareTask(GetTaskOf(psLift->uiDriver)) || (GetMinuteOfAll() - psLift->uiSince > LIFT_WAIT_MOST))
 	{
-		GoWithoutLift(psLift);
+		if (!GoWithoutLift(psLift))
+		{
+			TurnHome(psLift->uiWho);
+		}
 		return false;
 	}
 	if (psLift->bMet && bTaken)
 	{
 		psLift->bGoing = true;
-		return GoWithoutLift(psLift);
+		if (GoWithoutLift(psLift))
+		{
+			return true;
+		}
+		TurnHome(psLift->uiWho);
+		return false;
 	}
 	return true;
 }
