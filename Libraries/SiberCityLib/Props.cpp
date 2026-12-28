@@ -606,8 +606,8 @@ static void MakeHungProp(uint16 uiProp, SFinePattern* pasLevels)
 		{
 			FillLevels(pasLevels, i + 1, 1, 1 + i * 2, i + 2, 3, 3 + i * 2, FK_FireEscapeStep);
 		}
-		FillBoth(psCells, 0, 4, 1, 1, 5, 5, FK_Railing);
-		FillPattern(psCells, 0, 4, 4, 8, 5, 5, FK_Railing);
+		FillBoth(psCells, 0, 4, 1, 1, 5, FIRE_ESCAPE_RAIL, FK_Railing);
+		FillPattern(psCells, 0, 4, FIRE_ESCAPE_RAIL - 1, 8, 5, FIRE_ESCAPE_RAIL, FK_Railing);
 		break;
 	case PR_WallCooler:
 		FillPattern(psCells, 2, 0, 0, 6, 2, 4, FK_MachineRoomAirConditioner);

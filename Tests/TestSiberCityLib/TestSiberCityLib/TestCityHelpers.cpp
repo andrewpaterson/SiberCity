@@ -70,7 +70,8 @@ void FillTestGround(CCityGrid* pcGrid)
 //////////////////////////////////////////////////////////////////////////
 //
 // What's on one level of a prop, the pixels of what's higher than all that
-// is shown over it as well.  If nothing's over it it's whole.
+// is shown over it as well.  If nothing's over it it's whole, but for a fire
+// escape's flight.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> pArea, CBoardPicture* pcDest, int32 x, int32 y, int32 z, SCityProp* psProp, SInt32Vec2 sNorth)
@@ -84,6 +85,7 @@ static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCit
 	int32			iPiece;
 	int32			i;
 	int32			j;
+	bool			bFlight;	//Its wall's cut off low, and what's over its railing with that.
 
 	iTop = psProp->uiLevel * PATTERN_SIZE + (psProp->uiHeight & PROP_HEIGHT_MASK) + pcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight - 1;
 	iHigh = psProp->uiLevel;
@@ -99,20 +101,25 @@ static bool DrawExpectedProp(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCit
 	{
 		return z == psProp->uiLevel;
 	}
+	bFlight = pArea->IsFlightCut(x, y, psProp);
+	if (bFlight && (z != psProp->uiLevel))
+	{
+		return false;
+	}
 	pcStore->FindProp(x, y, psProp, &uiPicture, &sPlace);
 	pcPicture = pcStore->Get(uiPicture);
-	if (iHigh == psProp->uiLevel)
+	if (!bFlight && (iHigh == psProp->uiLevel))
 	{
 		pcDest->Draw(pcPicture, sNorth.x + sPlace.x, sNorth.y + sPlace.y);
 		return true;
 	}
-	pcPieces = pcStore->GetPropPictures()->GetPieces(pcStore->GetPropPictures()->FindSplit(uiPicture - pcStore->NumPatternPictures(), (uint8)(psProp->uiHeight & PROP_HEIGHT_MASK)));
+	pcPieces = pcStore->GetPropPictures()->GetPieces(pcStore->GetPropPictures()->FindSplit(uiPicture - pcStore->NumPatternPictures(), (uint8)(bFlight ? PATTERN_SIZE - FIRE_ESCAPE_RAIL : (psProp->uiHeight & PROP_HEIGHT_MASK))));
 	for (j = 0; j < pcPicture->GetHeight(); j++)
 	{
 		for (i = 0; i < pcPicture->GetWidth(); i++)
 		{
 			iPiece = psProp->uiLevel + pcPieces->Get(i, j) - 1;
-			if ((pcPieces->Get(i, j) != 0) && ((iPiece == z) || ((z == iHigh) && (iPiece > z))))
+			if ((pcPieces->Get(i, j) != 0) && ((iPiece == z) || (!bFlight && (z == iHigh) && (iPiece > z))))
 			{
 				pcDest->Set(sNorth.x + sPlace.x + i, sNorth.y + sPlace.y + j, pcPicture->Get(i, j));
 			}

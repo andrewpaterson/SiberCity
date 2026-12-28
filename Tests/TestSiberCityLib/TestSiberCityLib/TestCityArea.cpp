@@ -595,6 +595,93 @@ void TestCityAreaHeights(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A fire escape's flight is cut off with the wall of a storey that's looked
+// down into, all but what's no higher than its railing, and is whole when all
+// of the storey's shown.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAreaFireEscapes(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	Ptr<CCityArea>	pArea;
+	CBoardPicture	cExpected;
+	CCityGrid*		pcGrid;
+	CDepthPicture*	pcPieces;
+	SCityProp*		psProps;
+	SInt32Vec2		sWall;
+	SInt32Vec2		sPlace;
+	size			uiProps;
+	size			uiPicture;
+	int32			iStorey;
+	int32			iFound;
+	int32			iKept;
+	int32			iGone;
+	int32			i;
+	int32			j;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 192);
+	pcGrid = &cMaker.mcGrid;
+	cStore.Init(pcGrid, &cMaker.mcPictures, NULL);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(pcGrid, &cStore, 320, 240);
+	iFound = 0;
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; (x < pcGrid->GetWidth()) && (iFound < 4); x++)
+		{
+			for (uiProps = pcGrid->GetProps(x, y, &psProps); (uiProps > 0) && (psProps->uiProp != PR_FireEscape); uiProps--, psProps++)
+			{
+			}
+			if (uiProps == 0)
+			{
+				continue;
+			}
+
+			iFound++;
+			sWall = GetBeside(x, y, (ECitySide)(psProps->uiPlace >> PROP_TURN_SHIFT));
+			iStorey = (pcGrid->GetPropPlace(x, y, psProps).z - pcGrid->GetGroundHeight(sWall.x, sWall.y)) / (LEVELS_IN_STOREY * PATTERN_SIZE);
+			AssertTrue(iStorey > 0);
+			AssertTrue(pArea->Show(sWall, iStorey * LEVELS_IN_STOREY + LEVELS_IN_STOREY));
+			AssertFalse(pArea->IsFlightCut(x, y, psProps));
+			AssertTrue(pArea->Show(sWall, iStorey * LEVELS_IN_STOREY + 1));
+			AssertTrue(pArea->IsFlightCut(x, y, psProps));
+			AssertFalse(pArea->IsPropCut(x, y, psProps));
+			DrawExpectedArea(pcGrid, &cStore, pArea, &cExpected, 0);
+			AssertInt(0, CountDifferentPixels(pArea->GetImage(), &cExpected));
+			cExpected.Kill();
+
+			cStore.FindProp(x, y, psProps, &uiPicture, &sPlace);
+			pcPieces = cStore.GetPropPictures()->GetPieces(cStore.GetPropPictures()->FindSplit(uiPicture - cStore.NumPatternPictures(), PATTERN_SIZE - FIRE_ESCAPE_RAIL));
+			iKept = 0;
+			iGone = 0;
+			for (j = 0; j < pcPieces->GetHeight(); j++)
+			{
+				for (i = 0; i < pcPieces->GetWidth(); i++)
+				{
+					iKept += (pcPieces->Get(i, j) == 1) ? 1 : 0;
+					iGone += (pcPieces->Get(i, j) > 1) ? 1 : 0;
+				}
+			}
+			AssertTrue(iKept > 0);
+			AssertTrue(iGone > 0);
+		}
+	}
+	AssertInt(4, iFound);
+
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Neon lights what's round it and is itself as it was painted.  What's drawn
 // over the area later is lit where it's near, and nothing is without any.
 //
@@ -721,6 +808,7 @@ void TestCityArea(void)
 	TestTallProps();
 	TestPropsInOrder();
 	TestCityAreaHeights();
+	TestAreaFireEscapes();
 	TestCityAreaDrop();
 	TestAreaGlow();
 

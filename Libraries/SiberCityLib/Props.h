@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PROP_LEVELS		PROP_CLASS_BLOCKS
+#define FIRE_ESCAPE_RAIL	5	//The height of the railing round a fire escape's platform, in fine cells: its flight goes on up past that.
 #define PROP_FOOT		2		//The height of the ground's top, or a floor's or a roof's, in fine cells: what a prop stands on.
 #define PROP_SIGNS		16		//Shops' signs: all one shape, each with its own picture.
 #define PROP_BLADE_SIGNS	4

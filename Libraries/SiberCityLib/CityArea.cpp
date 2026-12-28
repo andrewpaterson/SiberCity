@@ -401,6 +401,42 @@ bool CCityArea::IsCut(int32 x, int32 y, int32 iLevel)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The column whose wall something hangs on, and how far up it is from the
+// bottom of the highest level of that that's shown.  False if that's past
+// the city's edge.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::FindWall(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2* psWall, int32* piUp)
+{
+	*psWall = GetBeside(x, y, (ECitySide)(psProp->uiPlace >> PROP_TURN_SHIFT));
+	if (!mpcGrid->IsInside(psWall->x, psWall->y))
+	{
+		return false;
+	}
+	*piUp = mpcGrid->GetPropPlace(x, y, psProp).z - mpcGrid->GetGroundHeight(psWall->x, psWall->y) - (GetLevelsAt(psWall->x, psWall->y) - 1) * PATTERN_SIZE;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether what's iUp from the bottom of the highest level of a column
+// that's shown is on that level, and the walls there are cut off low.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsWallCut(SInt32Vec2 sWall, int32 iUp)
+{
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+	int32		iLevel;
+
+	iLevel = mpcGrid->GetGroundLevel(sWall.x, sWall.y) + GetLevelsAt(sWall.x, sWall.y) - 1;
+	return (iUp >= 0) && (iUp < PATTERN_SIZE) && IsCut(sWall.x, sWall.y, iLevel) && mpcStore->FindShownCell(sWall.x, sWall.y, iLevel, &uiPicture, &sPlace) && mpcStore->FindPart(&uiPicture, RP_Cut);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether something hangs on the outside of a wall that's been cut off low
 // and so isn't shown, or is over all of the wall that is.  A balcony still
 // is, as it's below that.
@@ -409,29 +445,25 @@ bool CCityArea::IsCut(int32 x, int32 y, int32 iLevel)
 bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 {
 	SInt32Vec2	sWall;
-	SInt32Vec2	sPlace;
-	size		uiPicture;
 	int32		iUp;
-	int32		iLevel;
-	int32		iLevels;
 
-	if (!IsOnWallFace(psProp->uiProp))
-	{
-		return false;
-	}
-	sWall = GetBeside(x, y, (ECitySide)(psProp->uiPlace >> PROP_TURN_SHIFT));
-	if (!mpcGrid->IsInside(sWall.x, sWall.y))
-	{
-		return false;
-	}
-	iLevels = GetLevelsAt(sWall.x, sWall.y);
-	iLevel = mpcGrid->GetGroundLevel(sWall.x, sWall.y) + iLevels - 1;
-	iUp = mpcGrid->GetPropPlace(x, y, psProp).z - mpcGrid->GetGroundHeight(sWall.x, sWall.y) - (iLevels - 1) * PATTERN_SIZE;
-	if (iUp >= PATTERN_SIZE)
-	{
-		return true;
-	}
-	return (iUp >= 0) && IsCut(sWall.x, sWall.y, iLevel) && mpcStore->FindShownCell(sWall.x, sWall.y, iLevel, &uiPicture, &sPlace) && mpcStore->FindPart(&uiPicture, RP_Cut);
+	return IsOnWallFace(psProp->uiProp) && FindWall(x, y, psProp, &sWall, &iUp) && ((iUp >= PATTERN_SIZE) || IsWallCut(sWall, iUp));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether a fire escape's on a storey whose wall has been cut off low, so
+// that its flight would go up past that to nowhere.  Its platform still is
+// shown, with the railing round it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsFlightCut(int32 x, int32 y, const SCityProp* psProp)
+{
+	SInt32Vec2	sWall;
+	int32		iUp;
+
+	return (psProp->uiProp == PR_FireEscape) && FindWall(x, y, psProp, &sWall, &iUp) && IsWallCut(sWall, iUp);
 }
 
 
@@ -548,7 +580,7 @@ int32 CCityArea::GetSplitLevel(int32 x, int32 y, const SCityProp* psProp)
 // Whatever of a prop is drawn with a level: all of it with its own, or
 // only what's on that level if there's something over it that would be
 // drawn on the rest.  What's higher than all that is goes with the highest.
-// False if none of it is.
+// A fire escape's flight goes with its wall.  False if none of it is.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel, SInt32Vec2 sCity)
@@ -577,7 +609,22 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 	sFine = mpcGrid->GetPropPlace(x, y, psProp);
 	iDepth = (sFine.x + sFine.y) * DEPTH_UNITS;
 	sPlace.Init(sCity.x + sPlace.x, sCity.y + sPlace.y);
-	if (!bSplit)
+	if (IsFlightCut(x, y, psProp))
+	{
+		if (iLevel != psProp->uiLevel)
+		{
+			return false;
+		}
+		if (IsOnImage(uiPicture, sPlace))
+		{
+			//Its first piece is up to the railing's top when the next level begins there.
+			uiSplit = mpcStore->GetPropPictures()->FindSplit(uiPicture - mpcStore->NumPatternPictures(), PATTERN_SIZE - FIRE_ESCAPE_RAIL);
+			mpSprites->AddSprite(GetPieceCel(uiPicture, uiSplit, 0), sPlace.x, sPlace.y);
+			mcDepths.Add(uiPicture, sPlace.x, sPlace.y, iDepth, mpcStore->GetPropPictures()->GetPieces(uiSplit), 0);
+			AddShown(uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
+		}
+	}
+	else if (!bSplit)
 	{
 		AddPicture(uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel), IsFlat(psProp->uiProp));
 	}
