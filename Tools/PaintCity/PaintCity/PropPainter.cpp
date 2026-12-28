@@ -53,7 +53,7 @@ static const SPropWeight	gasFirstWeights[] =
 //And than AGAIN_WEIGHT.
 static const SPropWeight	gasAgainWeights[] =
 {
-	{"hot plate", .3}, {"toilet", .3}, {"drinks cabinet", .3}, {"disk drives", .6}, {"billboard", .4},
+	{"hot plate", .3}, {"toilet", .3}, {"drinks cabinet", .3}, {"disk drives", .6}, {"billboard", .4}, {"prison cabin", .45},
 };
 
 

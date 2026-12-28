@@ -952,6 +952,14 @@ enum EProp
 	PR_BrokenBigTelevision,
 	PR_BrokenStampingPress,
 	PR_BrokenLathe,
+	PR_PrisonWall,
+	PR_PrisonTower,
+	PR_PrisonCabin = PR_PrisonTower + 4,
+	PR_PrisonGate = PR_PrisonCabin + 4,
+	PR_PrisonBunk = PR_PrisonGate + 2,
+	PR_CanteenTable,
+	PR_VisitingBooth = PR_CanteenTable + 2,
+	PR_PrisonSign,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 

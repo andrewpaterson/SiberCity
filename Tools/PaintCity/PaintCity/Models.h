@@ -64,6 +64,7 @@ void	AddTreasureModels(CModels* pcModels);
 void	AddMoneyModels(CModels* pcModels);
 void	AddDealerModels(CModels* pcModels);
 void	AddSlumModels(CModels* pcModels);
+void	AddPrisonModels(CModels* pcModels);
 void	AddBrokenModels(CModels* pcModels);
 void	AddBacks(CModels* pcModels);				//To those of them that would be plain from behind.
 void	AddTurningModels(CModels* pcModels, int32 iTurns);

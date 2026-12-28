@@ -154,6 +154,7 @@ void AddEveryModel(CModels* pcModels)
 	AddDealerModels(pcModels);
 	AddSlumModels(pcModels);
 	AddBrokenModels(pcModels);
+	AddPrisonModels(pcModels);
 	AddBacks(pcModels);
 }
 

@@ -48,6 +48,9 @@
     <ClCompile Include="SlumModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="PrisonModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="ClothesMatcher.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
