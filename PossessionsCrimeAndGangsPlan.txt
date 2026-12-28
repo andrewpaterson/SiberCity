@@ -115,6 +115,8 @@ A. Things and places
 What you've said (2026-12-28):
 - Everything's owned. All that's in a factory belongs to the factory's corporation, and a person owns that.
 - All that's in a home belongs to people, and so do cars.
+- Money flows through the corporations too. What shops take and tenants pay goes to whoever owns the place, wages come
+  out of that, and the owner keeps the profit.
 
 How it is today:
 - Only the 36 kinds of things to own, and vehicles, are anybody's. Beds, machines, counters and desks are nobody's.
@@ -132,6 +134,8 @@ What I'd build:
 - Vehicles: those that are nobody's go to the city or to a corporation, so that every one has an owner.
 - What you see: clicking on a thing says whose it is and who owns that corporation, and clicking on a person says what
   they own. Clicking on things in rooms is new, as only people and vehicles can be clicked on today.
+- The hard part: the money has to balance, so that businesses don't all fail or pile it up. Factories, offices and
+  warehouses sell nothing to people, so somebody has to pay them: other firms, the city, or buyers outside it.
 - How it's kept: a thing's owner is worked out from the place it stands in, and only written down where it differs. A
   big city has far too many things to keep a note for each.
 - What later parts get from it: something to steal and somebody who misses it, an heir for a corporation when its
@@ -322,11 +326,11 @@ Questions for you
 =================
 
 About part 5, asked one at a time:
-1. Money: does it flow through the corporations too, or is it only who owns what?
-2. Who the owners are: a few rich people with many places each, or nearly every place with an owner of its own?
-3. Homes that are rented: whose is the furniture, the tenant's or the landlord's?
+1. Who the owners are: a few rich people with many places each, or nearly every place with an owner of its own?
+2. Homes that are rented: whose is the furniture, the tenant's or the landlord's?
 
 What you answered on 2026-12-28:
+- Part 5: money flows through the corporations too.
 - Car dealers: yes, in this round of work. They're written into part 4 above.
 - The motorway keeps its through traffic now that the vehicles that just drove about are gone: it passes from one edge of the city
   to the other, less of it at night, and never turns off into the streets.
