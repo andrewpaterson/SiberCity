@@ -319,6 +319,7 @@ protected:
 	int32				GetRoomToPeople(SCityVehicle* psVehicle);
 	bool				AskToCross(SCityVehicle* psVehicle);
 	bool				IsTurnOfAnother(SCityVehicle* psVehicle);
+	int32				GetRoomKept(SCityVehicle* psVehicle);
 	bool				IsInTheWay(uint16 uiFrom, uint16 uiTo, uint16 uiOtherFrom, uint16 uiOtherTo);
 	bool				HasRoom(uint16 uiLane, int32 iLength);
 	ECitySide			GetSideIn(SCityVehicle* psVehicle);
@@ -327,6 +328,7 @@ protected:
 	void				MoveOn(SCityVehicle* psVehicle);
 	void				Leave(SCityVehicle* psVehicle);
 	void				SetPlace(SCityVehicle* psVehicle);
+	bool				IsStraight(SCityVehicle* psVehicle, uint16 uiLane);
 
 	SInt32Vec2			GetLanePlace(uint16 uiLane, int32 iAlong);
 	int32				GetWayLength(uint16 uiFrom, uint16 uiTo);

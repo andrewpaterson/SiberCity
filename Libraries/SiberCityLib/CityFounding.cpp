@@ -368,6 +368,7 @@ void CCityFounding::AddBelongings(void)
 	}
 	mpcPeople->AddShelves();
 	mpcPeople->FillShelves();
+	mpcPeople->ForgetBrought();
 	mpcPeople->ShowThings();
 	mpcPeople->mcCodes.Make(&msParts.pcCity->mcRooms, mpcPeople->muiSeed);
 	mpcPeople->TellFriends();
@@ -377,7 +378,7 @@ void CCityFounding::AddBelongings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Who has any depends on how the grown-ups of each household get to work.
+// Who has a car depends on how the grown-ups of each household get to work.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::AddVehicles(void)
@@ -410,7 +411,7 @@ void CCityFounding::AddVehicles(void)
 			psCommute->iTicks = mpcPeople->GetFarByAny(uiWho, psCommute->sHome, sWork, iFar * PATTERN_SIZE) * WALK_CELL_TICKS / PATTERN_SIZE;
 		}
 	}
-	mpcPeople->mcVehicles.Make(msParts.pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->muiSeed);
+	mpcPeople->mcVehicles.MakeHouseholds(msParts.pcHomes, mpcPeople->GetHouseholds(), &asCommutes, mpcPeople->muiSeed);
 	asCommutes.Kill();
 }
 
@@ -807,43 +808,79 @@ void CCityFounding::AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasScho
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which of them has the least far to go to a lot, or as many as there are if it's too far for all of them.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityFounding::FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot)
+{
+	SJobless*	psFree;
+	SCityLot*	psLot;
+	SInt32Vec2	sDoor;
+	size		uiBest;
+	size		ui;
+	int32		iFar;
+	int32		iBest;
+
+	psLot = mpcPeople->GetLot(uiLot);
+	sDoor.Init(psLot->uiDoorX, psLot->uiDoorY);
+	iBest = INT32_MAX;
+	uiBest = 0;
+	for (ui = 0; ui < pasFree->NumElements(); ui++)
+	{
+		psFree = pasFree->Get(ui);
+		iFar = mpcPeople->GetFarByAny(psFree->uiWho, sDoor, psFree->sHome, GetCellsApart(psFree->sHome, sDoor) * PATTERN_SIZE) / PATTERN_SIZE;
+		if (iFar < iBest)
+		{
+			iBest = iFar;
+			uiBest = ui;
+		}
+	}
+	return (iBest <= WAY_TO_POST_MOST) ? uiBest : pasFree->NumElements();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those who get a place there are taken out of pasFree.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityFounding::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree)
 {
 	const SWorkKind*	psKind;
-	SJobless*			psFree;
-	SCityLot*			psLot;
-	SInt32Vec2			sDoor;
 	size				uiBest;
-	size				ui;
-	int32				iFar;
-	int32				iBest;
 
 	while (IsShortOfStaff(psWork) && !pasFree->IsEmpty())
 	{
-		psLot = mpcPeople->GetLot(psWork->uiLot);
-		sDoor.Init(psLot->uiDoorX, psLot->uiDoorY);
-		iBest = INT32_MAX;
-		uiBest = 0;
-		for (ui = 0; ui < pasFree->NumElements(); ui++)
-		{
-			psFree = pasFree->Get(ui);
-			iFar = mpcPeople->GetFarByAny(psFree->uiWho, sDoor, psFree->sHome, GetCellsApart(psFree->sHome, sDoor) * PATTERN_SIZE) / PATTERN_SIZE;
-			if (iFar < iBest)
-			{
-				iBest = iFar;
-				uiBest = ui;
-			}
-		}
-		if (iBest > WAY_TO_POST_MOST)
+		uiBest = FindNearestFree(pasFree, psWork->uiLot);
+		if (uiBest == pasFree->NumElements())
 		{
 			return;
 		}
 		psKind = GetWorkKind(psWork->uiKind);
 		mpcPeople->GivePost(pasFree->Get(uiBest)->uiWho, AddPostIn(psWork, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost)));
 		pasFree->RemoveAt(uiBest);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those who are grown and have no work.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::FindJobless(CArrayTemplate<SJobless>* pasFree)
+{
+	SJobless	sFree;
+	uint16		uiWho;
+
+	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
+	{
+		if ((mpcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE))
+		{
+			sFree.uiWho = uiWho;
+			sFree.sHome = mpcPeople->GetHomeCell(uiWho);
+			pasFree->Add(&sFree);
+		}
 	}
 }
 
@@ -857,22 +894,12 @@ void CCityFounding::FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFre
 void CCityFounding::FillShops(CArrayTemplate<SCityWork>* pasWork)
 {
 	CArrayTemplate<SJobless>	asFree;
-	SJobless					sFree;
 	SCityWork*					psWork;
-	uint16						uiWho;
 	size						ui;
 	int32						i;
 
 	asFree.Init();
-	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
-	{
-		if ((mpcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE))
-		{
-			sFree.uiWho = uiWho;
-			sFree.sHome = mpcPeople->GetHomeCell(uiWho);
-			asFree.Add(&sFree);
-		}
-	}
+	FindJobless(&asFree);
 	for (i = 0; i < 3; i++)
 	{
 		for (ui = 0; ui < pasWork->NumElements(); ui++)
@@ -881,6 +908,131 @@ void CCityFounding::FillShops(CArrayTemplate<SCityWork>* pasWork)
 			if (i == (IsPoliceWork(psWork) ? 0 : (IsStallWork(psWork) ? 2 : 1)))
 			{
 				FillShop(psWork, &asFree);
+			}
+		}
+	}
+	asFree.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether somebody's to work at a spot of a workplace, at any hours.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::IsPostAt(uint16 uiArea, uint32 uiSpot)
+{
+	uint16	uiPost;
+
+	for (uiPost = 0; uiPost < mpcPeople->NumPosts(); uiPost++)
+	{
+		if ((mpcPeople->GetPost(uiPost)->uiWorkplace == uiArea) && (mpcPeople->GetPostSpot(uiPost) == uiSpot))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where nobody else works or is wanted: one that others only come by, if there is one, and otherwise any.
+//
+//////////////////////////////////////////////////////////////////////////
+uint32 CCityFounding::FindDriversSpot(uint16 uiArea)
+{
+	SHomeArea*	psArea;
+	uint32		uiSpot;
+
+	for (uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Round); uiSpot != HOME_SPOTS_NONE; uiSpot = msParts.pcHomes->FindSpot(uiArea, PAT_Round, uiSpot))
+	{
+		if ((msParts.pcHomes->GetWorkKindOf(uiSpot) == WORK_KIND_NONE) && !IsPostAt(uiArea, uiSpot))
+		{
+			return uiSpot;
+		}
+	}
+	psArea = mpcPeople->GetArea(uiArea);
+	for (uiSpot = psArea->uiFirstSpot; uiSpot < psArea->uiFirstSpot + psArea->uiSpots; uiSpot++)
+	{
+		if ((msParts.pcHomes->GetWorkKindOf(uiSpot) == WORK_KIND_NONE) && !IsPostAt(uiArea, uiSpot))
+		{
+			return uiSpot;
+		}
+	}
+	return HOME_SPOTS_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where whoever drives it goes for what's to be taken somewhere, or BEHAVIOUR_NONE if there's no room there for one more.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityFounding::AddDriver(uint16 uiVehicle)
+{
+	const SWorkKind*	psKind;
+	SOwnedVehicle*		psVehicle;
+	SHomeArea*			psArea;
+	STimetableEntry		sHours;
+	uint32				uiSpot;
+	uint16				uiPost;
+
+	psVehicle = mpcPeople->mcVehicles.Get(uiVehicle);
+	psArea = mpcPeople->GetArea(psVehicle->uiOwner);
+	psKind = GetWorkKind(FindDriverKind(psArea->uiKind));
+	uiSpot = FindDriversSpot(psVehicle->uiOwner);
+	if (uiSpot == HOME_SPOTS_NONE)
+	{
+		return BEHAVIOUR_NONE;
+	}
+	MakeWorkHours(&sHours, psKind->uiShifts, 0, HashMix32(mpcPeople->muiSeed * 167 + uiVehicle));
+	uiPost = AddPostAt(mpcPeople->GetSpot(uiSpot)->sPlace, &sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, uiSpot);
+	mpcPeople->GetPost(uiPost)->uiWorkplace = psVehicle->uiOwner;
+	mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+	mpcPeople->mcVehicles.SetPost(uiVehicle, 0, uiPost);
+	return uiPost;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody for each vehicle that a shop or a works has, from among those who have no work yet.  Their ways there are made shorter when the
+// work's shared out.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddDrivers(void)
+{
+	CArrayTemplate<SJobless>	asFree;
+	SOwnedVehicle*				psVehicle;
+	uint16						uiPost;
+	uint16						uiWho;
+	uint16						ui;
+	size						uiBest;
+
+	asFree.Init();
+	FindJobless(&asFree);
+	mpcPeople->mcVehicles.MakeWork(msParts.pcHomes, mpcPeople->muiSeed);
+	for (ui = 0; ui < mpcPeople->mcVehicles.NumVehicles(); ui++)
+	{
+		psVehicle = mpcPeople->mcVehicles.Get(ui);
+		if (psVehicle->uiOwnerKind != VO_Work)
+		{
+			continue;
+		}
+		uiPost = AddDriver(ui);
+		if (uiPost == BEHAVIOUR_NONE)
+		{
+			continue;
+		}
+		for (uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot); uiBest < asFree.NumElements(); uiBest = FindNearestFree(&asFree, mpcPeople->GetArea(psVehicle->uiOwner)->uiLot))
+		{
+			uiWho = asFree.Get(uiBest)->uiWho;
+			asFree.RemoveAt(uiBest);
+			if (mpcPeople->MayTakePost(uiWho, uiPost))
+			{
+				mpcPeople->GivePost(uiWho, uiPost);
+				break;
 			}
 		}
 	}
@@ -1037,9 +1189,10 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 		}
 	}
 	FillShops(&asWork);
+	AddDrivers();
 	ShareOutWork();
 	AddWorkmates(&asWorkmates);
-	AddVacancies(&asWork);
+	AddVacancies(&asWork);		//Whoever's moved up leaves a post empty.
 	AddCots();
 	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
 	{

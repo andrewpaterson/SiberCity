@@ -246,6 +246,9 @@
     <ClCompile Include="TestCityDrives.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityDeliveries.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="TestServiceParking.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>

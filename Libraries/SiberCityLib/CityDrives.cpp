@@ -34,6 +34,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define DRIVE_TICKS_CELL	6		//and for each game cell.
 #define DRIVE_HOME_SPARE	1500	//Ticks later that they'll be home, to have it by them there.
 #define DRIVE_HOME_NEARER	40		//Game cells, for that.
+#define DRIVE_BASE			15		//From where it belongs, that they're going there.
+#define DRIVE_FOR_WORK		(1 << 24)	//Ticks: longer than any drive.
 #define DRIVE_WAIT_MOST		400		//Ticks for those who are coming along,
 #define DRIVE_GIVE_UP		1200	//and for there to be room on the roads.
 
@@ -101,10 +103,33 @@ bool CCityDrives::IsUnderWay(uint16 uiVehicle) { return GetState(uiVehicle) >= D
 
 //////////////////////////////////////////////////////////////////////////
 //
-// BEHAVIOUR_NONE if they've none.
+// What their work has for them to drive, or their household's.  BEHAVIOUR_NONE if they've none.
 //
 //////////////////////////////////////////////////////////////////////////
-uint16 CCityDrives::GetHouseholdsOwn(uint16 uiWho) { return mpcVehicles->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold); }
+uint16 CCityDrives::GetTheirs(uint16 uiWho)
+{
+	uint16	uiVehicle;
+
+	uiVehicle = mpcPeople->GetWorkVehicle(uiWho);
+	return (uiVehicle != BEHAVIOUR_NONE) ? uiVehicle : mpcVehicles->GetOf(mpcPeople->GetPerson(uiWho)->uiHousehold);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's their work's, which they don't leave behind and go any other way.  And where it belongs: the street door of where its driver works, or of
+// their home.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::IsForWork(uint16 uiVehicle, uint16 uiWho) { return mpcPeople->GetWorkVehicle(uiWho) == uiVehicle; }
+SInt32Vec2 CCityDrives::GetBase(uint16 uiVehicle, uint16 uiWho)
+{
+	if (mpcVehicles->Get(uiVehicle)->uiOwnerKind == VO_Household)
+	{
+		return mpcPeople->GetHomeCell(uiWho);
+	}
+	return mpcPeople->GetParts()->pcWays->GetStreetCell(mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost)->sPlace);
+}
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -123,8 +148,8 @@ bool CCityDrives::MayDrive(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// About how many ticks it takes them from one game cell of the streets to another, that it takes iOtherwise of any other way: in their
-// household's car with the walks to it and from it, if they can have it and would sooner.  It only reads, and any of the city's threads
+// About how many ticks it takes them from one game cell of the streets to another, that it takes iOtherwise of any other way: in what's
+// theirs to drive with the walks to it and from it, if they can have it and would sooner.  It only reads, and any of the city's threads
 // may ask.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -136,7 +161,7 @@ int32 CCityDrives::Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 
 	int32		iWalk;
 	int32		iSit;
 
-	uiVehicle = (mpcTraffic != NULL) ? GetHouseholdsOwn(uiWho) : (uint16)BEHAVIOUR_NONE;
+	uiVehicle = (mpcTraffic != NULL) ? GetTheirs(uiWho) : (uint16)BEHAVIOUR_NONE;
 	if ((uiVehicle == BEHAVIOUR_NONE) || (GetState(uiVehicle) != DR_None))
 	{
 		return iOtherwise;
@@ -149,23 +174,23 @@ int32 CCityDrives::Reckon(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 
 	psFoot = mpcWays->GetFoot(uiPlace);
 	iWalk = (GetCellsApart(sFrom, psFoot->sCell) + psFoot->iTurns + DRIVE_WALKS) * WALK_CELL_TICKS;
 	iSit = DRIVE_TICKS_ANY + GetCellsApart(psFoot->sCell, sTo) * DRIVE_TICKS_CELL;
-	return (iWalk + DRIVE_AS_WALKED(iSit) < iOtherwise) ? iWalk + iSit : iOtherwise;
+	return ((iWalk + DRIVE_AS_WALKED(iSit) < iOtherwise) || IsForWork(uiVehicle, uiWho)) ? iWalk + iSit : iOtherwise;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many ticks longer than any other way they'd take for its sake: it isn't left standing far from home.
+// How many ticks longer than any other way they'd take for its sake: it isn't left standing far from where it belongs.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityDrives::GetSpare(uint16 uiWho, uint16 uiVehicle, SInt32Vec2 sTo)
 {
 	SParkingPlace*	psPlace;
-	SInt32Vec2		sHome;
+	SInt32Vec2		sBase;
 
-	sHome = mpcPeople->GetHomeCell(uiWho);
+	sBase = GetBase(uiVehicle, uiWho);
 	psPlace = mpcVehicles->GetPlace(mpcVehicles->Get(uiVehicle)->uiPlace);
-	return ((GetCellsApart(sHome, sTo) == 0) && (GetCellsApart(sHome, SInt32Vec2(psPlace->uiX, psPlace->uiY)) > DRIVE_PARK_FAR + DRIVE_HOME_NEARER)) ? DRIVE_HOME_SPARE : 0;
+	return ((GetCellsApart(sBase, sTo) <= DRIVE_BASE) && (GetCellsApart(sBase, SInt32Vec2(psPlace->uiX, psPlace->uiY)) > DRIVE_PARK_FAR + DRIVE_HOME_NEARER)) ? DRIVE_HOME_SPARE : 0;
 }
 
 
@@ -225,7 +250,7 @@ bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 i
 {
 	int32	iSpare;
 
-	psDest->uiVehicle = (mpcTraffic != NULL) ? GetHouseholdsOwn(uiWho) : (uint16)BEHAVIOUR_NONE;
+	psDest->uiVehicle = (mpcTraffic != NULL) ? GetTheirs(uiWho) : (uint16)BEHAVIOUR_NONE;
 	if (psDest->uiVehicle == BEHAVIOUR_NONE)
 	{
 		return false;
@@ -238,18 +263,36 @@ bool CCityDrives::Choose(uint16 uiWho, SInt32Vec2 sFrom, SInt32Vec2 sTo, int32 i
 	}
 
 	iSpare = GetSpare(uiWho, psDest->uiVehicle, sTo);
-	iOtherwise += iSpare;
+	iOtherwise += IsForWork(psDest->uiVehicle, uiWho) ? DRIVE_FOR_WORK : iSpare;
 	if (((iSpare == 0) && (GetCellsApart(sFrom, sTo) < DRIVE_NEAR)) || (Reckon(uiWho, sFrom, sTo, iOtherwise) == iOtherwise))
 	{
 		return false;
 	}
-	psDest->uiTo = mpcVehicles->FindPlace(sTo, DRIVE_PARK_FAR);
+	psDest->uiTo = mpcVehicles->FindPlaceFor(psDest->uiVehicle, sTo, DRIVE_PARK_FAR, GetCellsApart(GetBase(psDest->uiVehicle, uiWho), sTo) <= DRIVE_BASE);
 	if ((psDest->uiTo == BEHAVIOUR_NONE) || (mpcWays->GetTrouble(psDest->uiFrom, psDest->uiTo, sFrom, sTo) >= iOtherwise))
 	{
 		return false;
 	}
 	Take(uiWho, psDest);
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the roads go from where it stands to a place that it could be left in, near a game cell of the streets, and from there back to
+// its own.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo)
+{
+	SOwnedVehicle*	psVehicle;
+	uint16			uiTo;
+
+	psVehicle = mpcVehicles->Get(uiVehicle);
+	uiTo = mpcVehicles->FindPlaceFor(uiVehicle, sTo, DRIVE_PARK_FAR, false);
+	return (uiTo != BEHAVIOUR_NONE) && (mpcWays->GetTicks(psVehicle->uiPlace, uiTo) != INT32_MAX) &&
+		((psVehicle->uiOwnPlace == BEHAVIOUR_NONE) || (mpcWays->GetTicks(uiTo, psVehicle->uiOwnPlace) != INT32_MAX));
 }
 
 

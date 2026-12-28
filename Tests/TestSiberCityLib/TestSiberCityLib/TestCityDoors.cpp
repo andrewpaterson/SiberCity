@@ -251,7 +251,7 @@ static void TestDoorsKnown(CCityMaker* pcMaker)
 // away, and nobody goes in without either.  Nobody stands at one for long, or keeps coming back to it.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDoorsKnocked(CCityMaker* pcMaker, bool bGoneAway)
+static void TestDoorsKnocked(CCityMaker* pcMaker, int32 iFrom, bool bGoneAway)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -271,7 +271,7 @@ static void TestDoorsKnocked(CCityMaker* pcMaker, bool bGoneAway)
 	int32					iHeldMost;
 	int32					iTimesMost;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, DOORS_FROM, DOORS_PEOPLE);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, iFrom, DOORS_PEOPLE);
 	pcPeople = pSimulation->GetBehaviour();
 	pcWalkers = pcPeople->GetWalkers();
 	ShowWholeCity(pcPeople, pcMaker);
@@ -350,13 +350,17 @@ void TestCityDoors(void)
 	cMaker.Make(2, 192, 160);
 	TestDoorCodes(&cMaker);
 	TestDoorsKnown(&cMaker);
-	TestDoorsKnocked(&cMaker, true);
+	cMaker.Kill();
+
+	cMaker.Init();
+	cMaker.Make(5, 192, 160);		//Late enough that some find nobody up.
+	TestDoorsKnocked(&cMaker, 19 * 60, true);
 	cMaker.Kill();
 
 	cMaker.Init();
 	cMaker.Make(8, 192, 160);		//Where hundreds live in dormitories.
 	TestDoorsShared(&cMaker);
-	TestDoorsKnocked(&cMaker, false);
+	TestDoorsKnocked(&cMaker, DOORS_FROM, false);
 	cMaker.Kill();
 
 	ObjectsKill(false);

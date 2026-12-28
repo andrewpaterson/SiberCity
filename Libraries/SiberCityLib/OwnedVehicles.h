@@ -51,7 +51,7 @@ struct SCommute
 
 
 //Every vehicle that somebody in a city owns, and the place that it stands in.  They're made when the city's founded, each near whoever
-//has it where it can be driven from, and some of the places are left free.
+//has it where it can be driven from, and some of the places are left free.  A firm's or a shop's has somebody whose work it is to drive it.
 class COwnedVehicles
 {
 protected:
@@ -59,8 +59,10 @@ protected:
 	CDriveWays*						mpcDriveWays;	//How they're got to, or NULL.
 	CArrayTemplate<SOwnedVehicle>	masVehicles;
 	CArrayTemplate<uint16>			mauiParked;		//Which of them is in each place or has it kept for it, or BEHAVIOUR_NONE.
+	CArrayTemplate<uint16>			mauiOwned;		//By place: whose own place it is, or BEHAVIOUR_NONE.
 	CArrayTemplate<uint8>			mauiDriven;		//By vehicle: 1 while it's on its way to its place.
 	CArrayTemplate<uint16>			mauiOf;			//By household, as far as any has one: its first, or BEHAVIOUR_NONE.
+	CArrayTemplate<uint16>			mauiOfPosts;	//By post, the same: what whoever has it drives.
 
 public:
 	void			Init(void);
@@ -69,7 +71,9 @@ public:
 	bool			Read(CFileReader* pcFile);
 
 	void			SetGrid(CCityGrid* pcGrid, CDriveWays* pcDriveWays = NULL);
-	void			Make(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
+	void			MakeWork(CCityHomes* pcHomes, uint32 uiSeed);
+	void			MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
+	void			SetPost(uint16 uiVehicle, int32 iShift, uint16 uiPost);
 	void			Give(uint16 uiHousehold, uint16 uiInto);
 
 	size			NumVehicles(void) const;
@@ -77,7 +81,11 @@ public:
 	SOwnedVehicle*	FindAt(SInt32Vec2 sCell);
 	uint16			GetOf(uint16 uiHousehold);
 	SOwnedVehicle*	FindOf(uint16 uiHousehold);
+	uint16			GetOfPost(uint16 uiPost);
+	bool			HasDrivers(void) const;
 	uint16			FindPlace(SInt32Vec2 sNear, int32 iFar);
+	uint16			GetOwnerOfPlace(uint16 uiPlace);
+	uint16			FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iFar, bool bBack);
 	void			Keep(uint16 uiPlace, uint16 uiVehicle);
 	void			Release(uint16 uiPlace);
 	void			MoveTo(uint16 uiVehicle, uint16 uiPlace);
@@ -91,7 +99,6 @@ public:
 protected:
 	void			AddCitys(uint32 uiSeed);
 	void			AddWork(CCityHomes* pcHomes, uint32 uiSeed);
-	void			AddHouseholds(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed);
 	void			AddCommuters(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, CArrayTemplate<uint16>* pauiAtWork, uint32 uiSeed);
 	uint16			FindPlaceAtWork(uint16 uiAtHome, SCommute* psCommute);
 	size			NumMayHaveCars(CHouseholds* pcHouseholds);
@@ -99,6 +106,7 @@ protected:
 	bool			Add(uint16 uiPlace, uint8 uiKind, EVehicleOwner eOwner, uint16 uiOwner, uint8 uiColour);
 	void			FindOwners(void);
 	void			AddOwner(uint16 uiVehicle);
+	void			PutIn(CArrayTemplate<uint16>* pauiOf, uint16 ui, uint16 uiVehicle);
 	size			NumFree(void);
 	bool			IsFree(uint16 uiPlace);
 };

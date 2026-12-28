@@ -1878,7 +1878,7 @@ bool CCityTraffic::AskToCross(SCityVehicle* psVehicle)
 			return false;
 		}
 	}
-	return HasRoom(psVehicle->uiNext, gasVehicleKinds[psVehicle->uiKind].iLength) && !IsTurnOfAnother(psVehicle);
+	return HasRoom(psVehicle->uiNext, gasVehicleKinds[psVehicle->uiKind].iLength + GetRoomKept(psVehicle)) && !IsTurnOfAnother(psVehicle);
 }
 
 
@@ -1912,6 +1912,39 @@ bool CCityTraffic::IsTurnOfAnother(SCityVehicle* psVehicle)
 		}
 	}
 	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much of the lane that it's to go on to is left for one that has stood through a green light because that was full.  The other
+// road's green would fill it again each time, and it'd never go.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetRoomKept(SCityVehicle* psVehicle)
+{
+	STrafficJunction*	psJunction;
+	SCityVehicle*		psOther;
+	uint16				uiLane;
+	int32				i;
+	int32				iKept;
+
+	iKept = 0;
+	psJunction = masJunctions.Get(masLanes.Get(psVehicle->uiLane)->uiTo);
+	for (i = 0; i < CS_Max * TRAFFIC_LANES; i++)
+	{
+		uiLane = psJunction->aauiIn[i / TRAFFIC_LANES][i % TRAFFIC_LANES];
+		if ((uiLane == CITY_NONE) || (uiLane == psVehicle->uiLane) || (masLanes.Get(uiLane)->uiFirst == CITY_NONE))
+		{
+			continue;
+		}
+		psOther = masVehicles.Get(masLanes.Get(uiLane)->uiFirst);
+		if ((psOther->uiNext == psVehicle->uiNext) && !psOther->bLetIn && (psOther->iWaited > VEHICLES_GIVE_WAY / 2) && (psOther->iWaited > psVehicle->iWaited))
+		{
+			iKept = Greater(iKept, gasVehicleKinds[psOther->uiKind].iLength + TRAFFIC_GAP + TRAFFIC_GAP_MORE);
+		}
+	}
+	return iKept;
 }
 
 
@@ -2317,6 +2350,8 @@ void CCityTraffic::MoveOn(SCityVehicle* psVehicle)
 void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 {
 	STrafficLane*	psLane;
+	SCityTrip*		psTrip;
+	uint16			uiLane;
 	SInt32Vec2		sPlace;
 	SInt32Vec2		sHeading;
 	SInt32Vec2		sStep;
@@ -2328,6 +2363,12 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 		sPlace = GetPlaceAhead(psVehicle, 0, 0, &sHeading);
 		psVehicle->uiHeading = GetNearestHeading(sHeading.x, sHeading.y);
 		psVehicle->sPlace.Init(sPlace.x, sPlace.y, mpcPaths->GetSurface(sPlace.x / WALK_UNITS, sPlace.y / WALK_UNITS));
+		psTrip = masTrips.Get(psVehicle->uiTrip);
+		uiLane = mcDriveWays.GetEnd((psTrip->uiState == TS_ComingOut) ? psTrip->uiFrom : psTrip->uiTo)->uiLane;
+		if ((uiLane != CITY_NONE) && IsStraight(psVehicle, uiLane))
+		{
+			psVehicle->uiHeading = (uint8)(masLanes.Get(uiLane)->uiSide * VEHICLE_HEADINGS_A_SIDE);
+		}
 		return;
 	}
 	psLane = masLanes.Get(psVehicle->uiLane);
@@ -2349,12 +2390,35 @@ void CCityTraffic::SetPlace(SCityVehicle* psVehicle)
 		sStep = GetSideStep((ECitySide)psLane->uiSide);
 		psVehicle->sPlace.x += sStep.y * psVehicle->iAside;
 		psVehicle->sPlace.y -= sStep.x * psVehicle->iAside;
-		if ((psVehicle->uiTrip != CITY_NONE) && (psLane->uiRoad == TR_Street))
+		if ((psVehicle->uiTrip != CITY_NONE) && (psLane->uiRoad == TR_Street) && !IsStraight(psVehicle, psVehicle->uiLane))
 		{
 			//Its nose is towards the road when it comes out from a kerb, and towards that when it comes to it.
 			psVehicle->uiHeading = (uint8)((psVehicle->uiHeading + (IsOnLastLane(psVehicle) ? VEHICLE_HEADINGS - 1 : 1)) % VEHICLE_HEADINGS);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether something that leaves a lane, or comes into it, points along it still.  A heading further round has a corner of it out over the
+// middle of the road, where something may be coming the other way, until it's far enough aside.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsStraight(SCityVehicle* psVehicle, uint16 uiLane)
+{
+	const SVehicleKind*	psKind;
+	STrafficLane*		psLane;
+	SInt32Vec2			sStep;
+	int32				iAside;
+	int32				iRound;
+
+	psLane = masLanes.Get(uiLane);
+	psKind = &gasVehicleKinds[psVehicle->uiKind];
+	sStep = GetSideStep((ECitySide)psLane->uiSide);
+	iAside = (psVehicle->sPlace.x - psLane->sStart.x) * sStep.y - (psVehicle->sPlace.y - psLane->sStart.y) * sStep.x;
+	iRound = (psVehicle->uiHeading + VEHICLE_HEADINGS - psLane->uiSide * VEHICLE_HEADINGS_A_SIDE) % VEHICLE_HEADINGS;
+	return ((iRound <= 2) || (iRound >= VEHICLE_HEADINGS - 2)) && (iAside < psKind->iLength / 4 - psKind->iWide * WALK_UNITS / 15);
 }
 
 

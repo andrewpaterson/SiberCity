@@ -708,7 +708,9 @@ bool CCityFileChecker::AreVehiclesGood(void)
 		{
 			return false;
 		}
-		if (((psVehicle[ui].uiOwnerKind == VO_Household) && !IsNumberOf(psVehicle[ui].uiOwner, CITY_SECTION_HOUSEHOLDS)) || ((psVehicle[ui].uiOwnerKind == VO_Work) && !IsNumberOf(psVehicle[ui].uiOwner, CITY_SECTION_HOMES)) || (psVehicle[ui].uiOwnerKind > VO_City))
+		if (((psVehicle[ui].uiOwnerKind == VO_Household) && !IsNumberOf(psVehicle[ui].uiOwner, CITY_SECTION_HOUSEHOLDS)) || ((psVehicle[ui].uiOwnerKind == VO_Work) && !IsNumberOf(psVehicle[ui].uiOwner, CITY_SECTION_HOMES)) || (psVehicle[ui].uiOwnerKind > VO_City) ||
+			!IsNumberOrNone(psVehicle[ui].auiPosts[0], CITY_SECTION_POSTS) || !IsNumberOrNone(psVehicle[ui].auiPosts[1], CITY_SECTION_POSTS) ||
+			!IsNumberOrNone(psVehicle[ui].uiOwnPlace, CITY_SECTION_PARKING))
 		{
 			return false;
 		}

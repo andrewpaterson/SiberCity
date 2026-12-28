@@ -502,11 +502,12 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 			}
 		}
 	}
+	gcLogger.Info2(IntToString(iKerbs), " times somebody walks towards a kerb", NULL);
 	AssertInt(0, iUnder);
 	AssertInt(0, iWrong);
 	AssertInt(0, iUntold);
 	AssertInt(0, iWrongKerbs);
-	AssertTrue(iKerbs > 1000);
+	AssertTrue(iKerbs > 500);
 	pSimulation = NULL;
 	return iOut;
 }

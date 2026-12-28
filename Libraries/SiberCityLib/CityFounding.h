@@ -112,6 +112,12 @@ protected:
 	void		AddSchool(uint16 uiWho, CArrayTemplate<SCitySchool>* pasSchools);
 	void		FillShop(SCityWork* psWork, CArrayTemplate<SJobless>* pasFree);
 	void		FillShops(CArrayTemplate<SCityWork>* pasWork);
+	void		FindJobless(CArrayTemplate<SJobless>* pasFree);
+	size		FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot);
+	void		AddDrivers(void);
+	bool		IsPostAt(uint16 uiArea, uint32 uiSpot);
+	uint32		FindDriversSpot(uint16 uiArea);
+	uint16		AddDriver(uint16 uiVehicle);
 	void		ShareOutWork(void);
 	void		MeasureWays(SWorkWays* psDest, CArrayTemplate<uint16>* pauiWorkers);
 	uint16		AddCellOnce(CArrayTemplate<SInt32Vec2>* pasCells, SInt32Vec2 sCell);

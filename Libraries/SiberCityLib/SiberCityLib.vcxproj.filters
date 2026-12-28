@@ -231,6 +231,9 @@
     <ClCompile Include="CityBelongings.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityDeliveries.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityCouples.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

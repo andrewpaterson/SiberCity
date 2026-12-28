@@ -79,6 +79,7 @@
     <ClCompile Include="CityInvites.cpp" />
     <ClCompile Include="CityOutdoors.cpp" />
     <ClCompile Include="CityBelongings.cpp" />
+    <ClCompile Include="CityDeliveries.cpp" />
     <ClCompile Include="CityCouples.cpp" />
     <ClCompile Include="CityDoors.cpp" />
     <ClCompile Include="HomeThings.cpp" />

@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 to 3 are built, and part 4 is begun
-Next: part 4: vans' deliveries, rubbish rounds, police, ambulances and taxis, and then the traffic that's just about goes
+Next: part 4: rubbish rounds, police, ambulances and taxis, then the traffic that's just about goes, car doors, and what cars cost, with dealers
 Waiting on the user: parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -288,8 +288,14 @@ against the law, but only if somebody sees and reports it.
 Questions for you
 =================
 
-None now. The painted doors' look was approved in the SiberCity Graphics session (2026-12-28), and all twelve styles are
-painted there. You haven't seen the other eleven finished yet.
+None are open. What you answered on 2026-12-28:
+- Car dealers: yes. Two or three in a big city, one of them a cheap used lot, with the cars for sale really standing
+  there. Whoever can't pay for theirs any more drives it there and goes home without it, and whoever's saved enough and
+  has far to go to work picks one and drives it home. You see a sample of the showroom first. It's built with what cars
+  cost, the last piece of part 4.
+- The motorway keeps its through traffic when the vehicles that just drive about go: it passes from one edge of the city
+  to the other, less of it at night, and never turns off into the streets.
+- The twenty ornaments and the doors of all twelve styles are fine as they're painted.
 
 What was built
 ==============
@@ -449,3 +455,25 @@ People's own cars:
 - In a city that's saved while somebody drives, their car's where they were going, and they set off again on foot from
   where they were before.
 - Clicked on, a car that's driven says who drives it, and a person says that they're driving or being driven.
+
+Deliveries (2026-12-28):
+- Each van and truck of a works, and the van of about one shop in twelve, has a driver whose job it is. There are about
+  200 such posts in a big city and 90 in a small one.
+- They load a crate, drive to one stop and then to another, and go back. A warehouse sends to shops that are open, a
+  factory to warehouses, a depot to factories, and a shop sends its own to a warehouse and back.
+- The stop is whichever has waited longest for something, of those that aren't too far and have a place to park near.
+- A shop's shelves are filled by what's brought there. Vans go sooner to one that's nearly sold out. One that
+  no van can park near is filled once a week, as before.
+- A driver doesn't walk away from their van: they go on with it after a break. Its place is kept for it while it's out.
+  None to two of about ninety are left out in the night in small cities, and are fetched the next day.
+- Nobody loses the job while they're out on a round, and being long on the road isn't held against them.
+- They eat a packed lunch at a stop if they're hungry. Nobody with a baby at home has this work, as they'd be out too
+  long to feed it.
+- A big city has up to 100 vehicles driven at once, with people's own cars. It takes 2 to 3% longer to run.
+- A vehicle that comes out from a kerb or turns in points straight along its lane until it's far enough aside. Before
+  that its nose went over the middle of the road, and now and then touched something coming the other way.
+- A vehicle that has missed a green light, as the road it wants was full, has room kept for it there. In four big cities
+  the longest that any stands still fell from 3,000 ticks or more to 1,944.
+- In the hand a crate's drawn as a sack until it has a picture.
+- Files of cities from before this don't open (version 34).
+Still to come: rubbish rounds, police cars, ambulances and taxis, and then the traffic that just goes about goes.

@@ -211,16 +211,16 @@ void CCityBehaviour::AddShelves(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's been sold since is made up with others, whatever there is.
+// What's been sold since is made up with others, whatever there is: in every shop, or in those that have only a few left.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FillShelves(void)
+void CCityBehaviour::FillShelves(bool bShortOnly)
 {
 	uint16	ui;
 
 	for (ui = 0; ui < mauiShelves.NumElements(); ui++)
 	{
-		if (*mauiShelves.Get(ui) != ITEM_NONE)
+		if ((*mauiShelves.Get(ui) != ITEM_NONE) && (!bShortOnly || IsShortOfThings((uint16)ui)))
 		{
 			FillShelf(*mauiShelves.Get(ui), GetSoldAt(ui));
 		}
@@ -257,14 +257,15 @@ void CCityBehaviour::FillShelf(uint32 uiShelf, uint8 uiSold)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The shops' shelves fill up once a week, and what was somebody's who has moved out is gone from there by the morning.
+// The shops' shelves fill up once a week if nobody brings them anything.  Where there are drivers that's only for a shop that none of them
+// got to in time, as there's nowhere to park near it.  What was somebody's who has moved out is gone from there by the morning.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::PassThings(void)
 {
 	if ((muiDay % DAYS_IN_WEEK == FILLED_DAY) && (muiMinute == FILLED_MINUTE))
 	{
-		FillShelves();
+		FillShelves((mcDrives.GetWays() != NULL) && mcVehicles.HasDrivers());
 	}
 	if (muiMinute == SHOWN_MINUTE)
 	{

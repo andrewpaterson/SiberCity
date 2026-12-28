@@ -376,6 +376,15 @@ bool DoVehiclesTouch(SCityVehicle* psFirst, SCityVehicle* psSecond)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether it's anywhere but standing in its place: what's parked at a kerb is close
+// by what passes it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsOutOfPlace(CCityTraffic* pcTraffic, SCityVehicle* psVehicle) { return pcTraffic->IsAbout(psVehicle) && !(psVehicle->bOffRoad && (psVehicle->iSpeed == 0) && (psVehicle->uiLane == CITY_NONE)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How many vehicles, two and two, are on the same road.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -391,10 +400,10 @@ int32 CountTouching(CCityTraffic* pcTraffic)
 	for (ui = 0; ui < pcTraffic->NumVehicles(); ui++)
 	{
 		psVehicle = pcTraffic->GetVehicle(ui);
-		for (uiOther = ui + 1; pcTraffic->IsAbout(psVehicle) && (uiOther < pcTraffic->NumVehicles()); uiOther++)
+		for (uiOther = ui + 1; IsOutOfPlace(pcTraffic, psVehicle) && (uiOther < pcTraffic->NumVehicles()); uiOther++)
 		{
 			psOther = pcTraffic->GetVehicle(uiOther);
-			if (pcTraffic->IsAbout(psOther) && (abs(psOther->sPlace.z - psVehicle->sPlace.z) < TEST_ANOTHER_ROAD) && (GetWalkFar(psOther->sPlace, psVehicle->sPlace) < 3 * TRAFFIC_CELL))
+			if (IsOutOfPlace(pcTraffic, psOther) && (abs(psOther->sPlace.z - psVehicle->sPlace.z) < TEST_ANOTHER_ROAD) && (GetWalkFar(psOther->sPlace, psVehicle->sPlace) < 3 * TRAFFIC_CELL))
 			{
 				iTouching += (DoVehiclesTouch(psVehicle, psOther) || DoVehiclesTouch(psOther, psVehicle)) ? 1 : 0;
 			}

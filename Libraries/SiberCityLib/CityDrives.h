@@ -65,7 +65,8 @@ struct SDriveChosen
 };
 
 
-//Who's taken which of the city's owned vehicles, where they're driving it to and who's coming along.  A place to park near there is kept
+//Who's taken which of the city's owned vehicles, where they're driving it to and who's coming along.  They take their household's, or their
+//work's on a round for that.  A place to park near there is kept
 //for it from when they decide to drive until it stands in that.  If a driver thinks better of it on the way, it's parked all the same.
 class CCityDrives
 {
@@ -97,6 +98,7 @@ public:
 	void		Leave(uint16 uiVehicle, uint16 uiWho);
 	uint16		FindDriven(uint16 uiTraffic);
 	uint16		GetDriver(uint16 uiVehicle);
+	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo);
 	size		NumTaken(void) const;
 	SCityDrive*	GetTaken(size ui);
 	uint16		GetTakenVehicle(size ui);
@@ -105,7 +107,9 @@ public:
 protected:
 	SCityDrive*	GetDrive(uint16 uiVehicle);
 	uint8		GetState(uint16 uiVehicle);
-	uint16		GetHouseholdsOwn(uint16 uiWho);
+	uint16		GetTheirs(uint16 uiWho);
+	bool		IsForWork(uint16 uiVehicle, uint16 uiWho);
+	SInt32Vec2	GetBase(uint16 uiVehicle, uint16 uiWho);
 	bool		MayDrive(uint16 uiWho);
 	bool		Join(uint16 uiVehicle, uint16 uiWho, SInt32Vec2 sFrom);
 	void		Take(uint16 uiWho, SDriveChosen* psChosen);

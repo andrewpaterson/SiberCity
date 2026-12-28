@@ -1379,7 +1379,7 @@ SBlocked* CCityWalkers::GetBlocked(size uiBlocked) { return masBlocked.Get(uiBlo
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They're on their way and aren't getting anywhere.  Whoever's beside somebody goes as that one does, whatever they were
+// They're on their way and aren't getting anywhere.  Whoever waits for somebody but runs out of something's way is.  Whoever's beside somebody goes as that one does, whatever they were
 // waiting for or looking at before.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1392,5 +1392,5 @@ bool CCityWalkers::IsStood(uint16 uiWho)
 	{
 		return psWalker->uiStood >= STOOD_TICKS;
 	}
-	return (psWalker->uiStood >= STOOD_TICKS) || (psWalker->uiPaceMost == PACE_WAITS) || psWalker->bStill || ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y));
+	return (psWalker->uiStood >= STOOD_TICKS) || ((psWalker->uiPaceMost == PACE_WAITS) && !IsRunning(uiWho)) || psWalker->bStill || ((psWalker->sPlace.x == psWalker->sNext.x) && (psWalker->sPlace.y == psWalker->sNext.y));
 }

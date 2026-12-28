@@ -33,7 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "VehicleColours.h"
 
 
-#define WORK_FAR			160		//Game cells from a workplace that its vehicles stand, at most.
+#define WORK_FAR			60		//Game cells from a workplace that its vehicles stand, at most.
 #define SALOONS_ONE_IN		4		//Of households' cars: the richest have them.
 #define TAXIS_ONE_IN		25		//Of the rest.
 #define WORK_PLACES			5		//One place in so many can be a workplace's vehicle's.
@@ -54,7 +54,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define COMMUTE_LIKELIER	4		//How many times likelier they are to have a car than others in such a home.
 
 
-//What a kind of workplace has: so many of 100 have a van, and how many trucks.
+//What a kind of workplace has: so many of 100 have a van, and how many trucks.  Each of them has a driver, and drives a round or two a day,
+//so there are only as many as the streets are to have on them.
 struct SWorkVehicles
 {
 	uint8	uiHome;			//EHomeKind.
@@ -70,15 +71,10 @@ static const int32	gaiCarFar[] = { 25, 50, 90, 180 };
 //Those that need them most are first, as they've the first choice of places.
 static const SWorkVehicles	gasWorkVehicles[] =
 {
-	{HK_Warehouse,	100,	2},
-	{HK_Depot,		100,	1},
-	{HK_Factory,	100,	1},
-	{HK_Shop,		45,		0},
-	{HK_Workshop,	60,		0},
-	{HK_Station,	100,	0},
-	{HK_Exchange,	50,		0},
-	{HK_Agency,		25,		0},
-	{HK_Firm,		25,		0},
+	{HK_Warehouse,	100,	1},
+	{HK_Depot,		100,	0},
+	{HK_Factory,	0,		1},
+	{HK_Shop,		8,		0},
 };
 
 
@@ -93,8 +89,10 @@ void COwnedVehicles::Init(void)
 	mpcDriveWays = NULL;
 	masVehicles.Init();
 	mauiParked.Init();
+	mauiOwned.Init();
 	mauiDriven.Init();
 	mauiOf.Init();
+	mauiOfPosts.Init();
 }
 
 
@@ -105,8 +103,10 @@ void COwnedVehicles::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::Kill(void)
 {
+	mauiOfPosts.Kill();
 	mauiOf.Kill();
 	mauiDriven.Kill();
+	mauiOwned.Kill();
 	mauiParked.Kill();
 	masVehicles.Kill();
 	mpcDriveWays = NULL;
@@ -141,13 +141,20 @@ void COwnedVehicles::SetGrid(CCityGrid* pcGrid, CDriveWays* pcDriveWays)
 	mpcDriveWays = pcDriveWays;
 	mauiParked.ReInit();
 	mauiParked.AddNum(pcGrid->GetParking()->NumElements());
+	mauiOwned.ReInit();
+	mauiOwned.AddNum(mauiParked.NumElements());
 	for (ui = 0; ui < mauiParked.NumElements(); ui++)
 	{
 		*mauiParked.Get(ui) = BEHAVIOUR_NONE;
+		*mauiOwned.Get(ui) = BEHAVIOUR_NONE;
 	}
 	for (ui = 0; ui < masVehicles.NumElements(); ui++)
 	{
 		*mauiParked.Get(masVehicles.Get(ui)->uiPlace) = (uint16)ui;
+		if (masVehicles.Get(ui)->uiOwnPlace != BEHAVIOUR_NONE)
+		{
+			*mauiOwned.Get(masVehicles.Get(ui)->uiOwnPlace) = (uint16)ui;
+		}
 	}
 	mauiDriven.ReInit();
 	mauiDriven.AddNum(masVehicles.NumElements());
@@ -166,6 +173,7 @@ void COwnedVehicles::FindOwners(void)
 	uint16	ui;
 
 	mauiOf.ReInit();
+	mauiOfPosts.ReInit();
 	for (ui = 0; ui < masVehicles.NumElements(); ui++)
 	{
 		AddOwner(ui);
@@ -181,28 +189,62 @@ void COwnedVehicles::FindOwners(void)
 void COwnedVehicles::AddOwner(uint16 uiVehicle)
 {
 	SOwnedVehicle*	psVehicle;
-	uint16			uiNone;
+	int32			i;
 
 	psVehicle = masVehicles.Get(uiVehicle);
-	if ((psVehicle->uiOwnerKind != VO_Household) || (GetOf(psVehicle->uiOwner) != BEHAVIOUR_NONE))
+	for (i = 0; i < VEHICLE_SHIFTS; i++)
 	{
-		return;
+		if (psVehicle->auiPosts[i] != BEHAVIOUR_NONE)
+		{
+			PutIn(&mauiOfPosts, psVehicle->auiPosts[i], uiVehicle);
+		}
 	}
-	uiNone = BEHAVIOUR_NONE;
-	while (mauiOf.NumElements() <= psVehicle->uiOwner)
+	if ((psVehicle->uiOwnerKind == VO_Household) && (GetOf(psVehicle->uiOwner) == BEHAVIOUR_NONE))
 	{
-		mauiOf.Add(&uiNone);
+		PutIn(&mauiOf, psVehicle->uiOwner, uiVehicle);
 	}
-	*mauiOf.Get(psVehicle->uiOwner) = uiVehicle;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A household's first, or BEHAVIOUR_NONE.
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void COwnedVehicles::PutIn(CArrayTemplate<uint16>* pauiOf, uint16 ui, uint16 uiVehicle)
+{
+	uint16	uiNone;
+
+	uiNone = BEHAVIOUR_NONE;
+	while (pauiOf->NumElements() <= ui)
+	{
+		pauiOf->Add(&uiNone);
+	}
+	*pauiOf->Get(ui) = uiVehicle;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has a post drives it from now on.
+//
+//////////////////////////////////////////////////////////////////////////
+void COwnedVehicles::SetPost(uint16 uiVehicle, int32 iShift, uint16 uiPost)
+{
+	masVehicles.Get(uiVehicle)->auiPosts[iShift] = uiPost;
+	PutIn(&mauiOfPosts, uiPost, uiVehicle);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A household's first, or BEHAVIOUR_NONE, what whoever has a post drives, and what a place is kept for.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 COwnedVehicles::GetOf(uint16 uiHousehold) { return (uiHousehold < mauiOf.NumElements()) ? *mauiOf.Get(uiHousehold) : (uint16)BEHAVIOUR_NONE; }
+uint16 COwnedVehicles::GetOfPost(uint16 uiPost) { return (uiPost < mauiOfPosts.NumElements()) ? *mauiOfPosts.Get(uiPost) : (uint16)BEHAVIOUR_NONE; }
+uint16 COwnedVehicles::GetOwnerOfPlace(uint16 uiPlace) { return *mauiOwned.Get(uiPlace); }
+bool COwnedVehicles::HasDrivers(void) const { return mauiOfPosts.NumElements() > 0; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -253,17 +295,15 @@ int32 GetCarChance(uint8 uiHomeKind)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The city's own in the places that are kept for them, then what's needed for work, and a car for most who can pay for one, as long as
-// there are places.
+// The city's own in the places that are kept for them, and then what's needed for work.  None of them has a driver yet.
 //
 //////////////////////////////////////////////////////////////////////////
-void COwnedVehicles::Make(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
+void COwnedVehicles::MakeWork(CCityHomes* pcHomes, uint32 uiSeed)
 {
 	masVehicles.ReInit();
 	SetGrid(mpcGrid, mpcDriveWays);
 	AddCitys(uiSeed);
 	AddWork(pcHomes, uiSeed);
-	AddHouseholds(pcHomes, pcHouseholds, pasCommutes, uiSeed);
 }
 
 
@@ -287,7 +327,14 @@ bool COwnedVehicles::Add(uint16 uiPlace, uint8 uiKind, EVehicleOwner eOwner, uin
 	sVehicle.uiColour = uiColour;
 	sVehicle.uiOwnerKind = (uint8)eOwner;
 	sVehicle.uiOwner = uiOwner;
+	sVehicle.auiPosts[0] = BEHAVIOUR_NONE;
+	sVehicle.auiPosts[1] = BEHAVIOUR_NONE;
+	sVehicle.uiOwnPlace = (eOwner == VO_Household) ? (uint16)BEHAVIOUR_NONE : uiPlace;
 	*mauiParked.Get(uiPlace) = (uint16)masVehicles.NumElements();
+	if (sVehicle.uiOwnPlace != BEHAVIOUR_NONE)
+	{
+		*mauiOwned.Get(uiPlace) = (uint16)masVehicles.NumElements();
+	}
 	masVehicles.Add(&sVehicle);
 	uiDriven = 0;
 	mauiDriven.Add(&uiDriven);
@@ -298,12 +345,12 @@ bool COwnedVehicles::Add(uint16 uiPlace, uint8 uiKind, EVehicleOwner eOwner, uin
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether there's nothing in a place that's kept for nobody, and it can be driven to.
+// Whether there's nothing in a place that's kept for nobody and is no vehicle's own, and it can be driven to.
 //
 //////////////////////////////////////////////////////////////////////////
 bool COwnedVehicles::IsFree(uint16 uiPlace)
 {
-	return (*mauiParked.Get(uiPlace) == BEHAVIOUR_NONE) && (GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_ANY) && ((mpcDriveWays == NULL) || mpcDriveWays->IsReached(uiPlace));
+	return (*mauiParked.Get(uiPlace) == BEHAVIOUR_NONE) && (*mauiOwned.Get(uiPlace) == BEHAVIOUR_NONE) && (GetPlace(uiPlace)->uiKeptFor == PARKING_FOR_ANY) && ((mpcDriveWays == NULL) || mpcDriveWays->IsReached(uiPlace));
 }
 
 
@@ -355,6 +402,20 @@ uint16 COwnedVehicles::FindPlace(SInt32Vec2 sNear, int32 iFar)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same for one vehicle, whose own place is the one if it's on its way back and has any.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 COwnedVehicles::FindPlaceFor(uint16 uiVehicle, SInt32Vec2 sNear, int32 iFar, bool bBack)
+{
+	uint16	uiOwn;
+
+	uiOwn = masVehicles.Get(uiVehicle)->uiOwnPlace;
+	return (bBack && (uiOwn != BEHAVIOUR_NONE) && (*mauiParked.Get(uiOwn) == BEHAVIOUR_NONE)) ? uiOwn : FindPlace(sNear, iFar);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // With their lamps out, as they aren't called to anything.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -376,11 +437,11 @@ void COwnedVehicles::AddCitys(uint32 uiSeed)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those who'd drive to work have one first.  Then those who've somewhere near home to keep it, and of them the richest choose first and
+// A car for most who can pay for one, as long as there are places.  Those who'd drive to work have one first.  Then those who've somewhere near home to keep it, and of them the richest choose first and
 // have saloons.
 //
 //////////////////////////////////////////////////////////////////////////
-void COwnedVehicles::AddHouseholds(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
+void COwnedVehicles::MakeHouseholds(CCityHomes* pcHomes, CHouseholds* pcHouseholds, CArrayTemplate<SCommute>* pasCommutes, uint32 uiSeed)
 {
 	CArrayTemplate<uint16>	auiAtWork;
 	CArrayTemplate<uint16>	auiDwellings;
@@ -521,7 +582,7 @@ void COwnedVehicles::AddCar(uint16 uiPlace, uint16 uiHousehold, bool bSaloon, ui
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Firms', shops' and works' vans and trucks, until they've all of the places that they may.
+// Shops' and works' vans and trucks, until they've all of the places that they may.
 //
 //////////////////////////////////////////////////////////////////////////
 void COwnedVehicles::AddWork(CCityHomes* pcHomes, uint32 uiSeed)

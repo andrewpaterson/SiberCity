@@ -278,6 +278,7 @@ protected:
 	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
+	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	Ptr<CBehaviourStepper>			mpStepper;
 	bool							mbRunningUp;	//Time's going by before anyone's watching: nobody's walk is worked out.  Never so when it's saved.
 
@@ -361,10 +362,13 @@ public:
 	bool				GetThingTerms(uint8 uiThing, SThingTerms* psDest) override;
 	bool				IsThingFor(uint16 uiHousehold, uint8 uiThing) override;
 	uint32				FindShelf(SPlace sPlace) override;
+	void				Deliver(uint16 uiWho) override;
 	void				ThingsChanged(uint16 uiHousehold) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	COwnedVehicles*		GetVehicles(void);
 	CCityDrives*		GetDrives(void);
+	bool				IsOnRound(uint16 uiWho);
+	uint16				GetWorkVehicle(uint16 uiWho);
 	CDoorCodes*			GetCodes(void);
 	uint16				GetUnitAt(SPlace sPlace);
 	bool				KnowsCode(uint16 uiWho, uint16 uiUnit);
@@ -418,7 +422,7 @@ protected:
 	void				ShowThings(void);
 	void				FindShelves(void);
 	void				AddShelves(void);
-	void				FillShelves(void);
+	void				FillShelves(bool bShortOnly = false);
 	void				FillShelf(uint32 uiShelf, uint8 uiSold);
 	void				PassThings(void);
 	bool				HasForFun(SOffer* psOffer, uint32 uiOffer);
@@ -453,6 +457,13 @@ protected:
 	uint16				GetWorkArea(uint16 uiWho);
 	void				FindRound(uint16 uiWho, SStepAt* psAt);
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);
+	void				ForgetBrought(void);
+	uint32				GetMinuteOfAll(void);
+	SInt32Vec2			GetAreaCell(uint16 uiArea);
+	bool				IsStopFor(uint8 uiHome, uint16 uiArea);
+	bool				IsShortOfThings(uint16 uiArea);
+	uint16				FindStopFor(uint16 uiWho, uint8 uiHome);
+	bool				FindStop(uint16 uiWho, SStepAt* psAt);
 	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
 	bool				IsAnothers(uint16 uiWho, SPlace sPlace);

@@ -46,7 +46,7 @@ struct SWorkKind
 {
 	uint8		uiRoom;			//ERoomKind,
 	uint8		uiHome;			//and the EHomeKind that it's in, HK_None for any.
-	uint16		uiProp;
+	uint16		uiProp;			//PR_Max for whoever drives.
 	const char*	szName;			//Whoever works there.
 	uint8		uiRank;			//Those above 0 are filled from the ranks below of the same firm.
 	uint16		uiTask;
@@ -60,6 +60,8 @@ struct SWorkKind
 
 
 uint8				FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp);
+uint8				FindDriverKind(uint8 uiHome);
+bool				IsDriverTask(uint16 uiTask);
 const SWorkKind*	GetWorkKind(uint8 uiKind);
 uint8				NumWorkKinds(void);
 bool				IsStaffRoom(uint8 uiRoom);

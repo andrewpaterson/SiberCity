@@ -172,7 +172,8 @@ uint16 CCityFounding::FindSwap(uint16 uiWho, CArrayTemplate<uint16>* pauiWorkers
 		}
 		psOthers = mpcPeople->GetPost(mpcPeople->GetPerson(uiOther)->uiPost);
 		iOthersWage = psOthers->uiWage;
-		if (((psPost->uiDress == PDR_Police) == (psOthers->uiDress == PDR_Police)) && (abs(iWage - iOthersWage) * 10 <= Greater(iWage, iOthersWage) * SWAP_WAGES_OF_10))
+		if (((psPost->uiDress == PDR_Police) == (psOthers->uiDress == PDR_Police)) && (abs(iWage - iOthersWage) * 10 <= Greater(iWage, iOthersWage) * SWAP_WAGES_OF_10) &&
+			mpcPeople->MayTakePost(uiWho, mpcPeople->GetPerson(uiOther)->uiPost) && mpcPeople->MayTakePost(uiOther, mpcPeople->GetPerson(uiWho)->uiPost))
 		{
 			iMost = iSaves;
 			uiBest = uiOther;
