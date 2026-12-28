@@ -1,6 +1,6 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are built, on the user's word
-Next: part 5, everything belongs to somebody, once its questions are answered and the user says so
-Waiting on the user: the questions about part 5, and their word for parts 5 to 13
+Next: part 5, everything belongs to somebody, once the user says so
+Waiting on the user: their word for parts 5 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================
@@ -121,6 +121,7 @@ What you've said (2026-12-28):
   themselves, with no corporation in between.
 - Some 20 to 30 corporations in a big city own the factories, warehouses, offices, big shops and most of the blocks of
   flats, each with a rich owner in a penthouse or a house.
+- Houses, penthouses and big flats belong to the people in them, furniture included. Other homes are let furnished.
 
 How it is today:
 - Only the 36 kinds of things to own, and vehicles, are anybody's. Beds, machines, counters and desks are nobody's.
@@ -133,9 +134,12 @@ What I'd build:
   Whatever stands in those places is the corporation's: machines, crates, desks, stock and vans.
 - Sole owners: the stall or shop, its stock and its van are that person's, like their things at home. What it takes is
   their household's money, and if they have staff the wages come out of it.
-- Homes: what stands in one belongs to the household, or to one of them if it's theirs alone, such as their bed. In a
-  dormitory or a pod only their own small things do, and the bed is the landlord's.
-- Buildings: each belongs to a corporation or a person too, and that's who the rent is for.
+- Homes that are owned: the 110 or so houses, penthouses and big open flats. Their people pay no rent, only what the
+  home costs to keep. When they move they sell it, and whoever moves in buys it.
+- Homes that are let: every other flat, and dormitories, pods and hotel rooms. What stands there is the landlord's, and
+  people own what they've bought themselves, such as a television. Shacks and squats have no landlord, and what's in
+  them belongs to whoever lives there.
+- Buildings: each other one belongs to a corporation or a person too, and that's who the rent is for.
 - The city's own: streets, lamps, parks, police stations, schools, hospitals and the shrines, with all that's in them.
 - Vehicles: those that are nobody's go to the city or to a corporation, so that every one has an owner.
 - What you see: clicking on a thing says whose it is and who owns that corporation, and clicking on a person says what
@@ -331,12 +335,9 @@ against the law, but only if somebody sees and reports it.
 Questions for you
 =================
 
-About part 5, asked one at a time:
-1. Homes that are rented: whose is the furniture, the tenant's or the landlord's?
-
-What you answered on 2026-12-28:
+None are open. What you answered on 2026-12-28:
 - Part 5: money flows through the corporations too. Small shops and stalls are owned by a person outright, and the big
-  places by 20 to 30 corporations with rich owners.
+  places by 20 to 30 corporations with rich owners. Big homes are owned by those in them, and the rest let furnished.
 - Car dealers: yes, in this round of work. They're written into part 4 above.
 - The motorway keeps its through traffic now that the vehicles that just drove about are gone: it passes from one edge of the city
   to the other, less of it at night, and never turns off into the streets.
