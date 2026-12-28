@@ -54,6 +54,7 @@ protected:
 
 	void			MendHats(void);				//The worker's hat a row lower on him, with his chin off his chest, and the same hat from behind; and the boiler woman's own head in a smaller one, where she had his.
 	void			OpenSuit(void);				//The boiler woman's was up to her chin.
+	void			RaiseWorkersHead(bool bBack);		//Out from between his shoulders.
 };
 
 

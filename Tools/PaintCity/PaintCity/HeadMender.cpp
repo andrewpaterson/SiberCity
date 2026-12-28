@@ -729,5 +729,7 @@ void CHeadMender::Mend(void)
 	}
 	MendHats();
 	OpenSuit();
+	RaiseWorkersHead(false);
+	RaiseWorkersHead(true);
 }
 

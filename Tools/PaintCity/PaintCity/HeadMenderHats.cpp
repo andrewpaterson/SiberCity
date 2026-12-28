@@ -23,7 +23,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PersonFace.h"
 
 
-#define HAT_TONES	3
+#define HAT_TONES		3
+#define WORKER_RAISED	3
+#define NECK_TOP		2		//From the head's joint, before it's raised.
+#define NECK_LOW		7
 
 
 //How what's on a head lies on it.
@@ -44,6 +47,8 @@ struct SHairedHead
 
 static const SPaint			gsTidyEye = {20, 14, 20};
 static const SPaint			gsHairUnderHat = {44, 28, 20};
+static const SPaint			gsWorkersNeck = {108, 72, 48};
+static const SPaint			gsWorkersNeckShade = {70, 46, 32};
 static const SPaint			gasHat[HAT_TONES] = {{136, 96, 32}, {179, 122, 26}, {244, 160, 29}};		//From its edge.
 static const SHairedHead	gasHaired[] = {{"bob", 9}, {"long hair", 9}, {"headset", 9}, {"short hair", 1}, {"tied hair", 1}, {"beanie", 2}, {"goggles", 2}};
 
@@ -432,6 +437,47 @@ void CHeadMender::OpenSuit(void)
 			sAt = s.At() - sHead;
 			return ((sAt.y <= 4) && (sAt.x >= -1)) || ((sAt.y == 5) && (0 <= sAt.x) && (sAt.x <= 2)) || ((sAt.y == 6) && (0 <= sAt.x) && (sAt.x <= 1));
 		});
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The pads on the worker's shoulders were painted up by his cheeks.  Whoever's head is in that suit is held above them, on a neck that's
+// the suit's own, so that it isn't hanging out of anybody else's collar.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHeadMender::RaiseWorkersHead(bool bBack)
+{
+	SGameFrame*		psFrame;
+	CGamePixels*	pcTop;
+	SPoint			sAt;
+	int32			i;
+	int32			x;
+	int32			y;
+	int32			iNear;
+
+	for (i = 0; i < PERSON_FRAMES; i++)
+	{
+		if (GetFramePose(i) == FP_Lying)
+		{
+			continue;
+		}
+		psFrame = &maasGame[PN_Worker][bBack].as[i];
+		pcTop = &psFrame->ac[CP_Top];
+		iNear = ClampNear(128 + psFrame->sJoints.iHead);
+		for (y = NECK_TOP; y <= NECK_LOW; y++)
+		{
+			for (x = -1; x <= 2; x++)
+			{
+				sAt = psFrame->sJoints.sHead + SPoint{x, y};
+				if (pcTop->Get(sAt) == NULL)
+				{
+					pcTop->Set(sAt, {(x < 2) ? gsWorkersNeck : gsWorkersNeckShade, PW_Skin, iNear});
+				}
+			}
+		}
+		psFrame->sJoints.sHead.y -= WORKER_RAISED;
 	}
 }
 
