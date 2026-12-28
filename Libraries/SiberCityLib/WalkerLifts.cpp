@@ -338,14 +338,15 @@ void CCityWalkers::HoldPlaces(SCityWalker* psWalker, int32 iTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody who's waited long enough for a lift goes by the stair after all, if it isn't far.  They only think of it once each time.
+// Somebody who's waited long enough for a lift goes by the stair after all, if it isn't far and they've no goods to take up in it.  They only think
+// of it once each time.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::GoByStair(SCityWalker* psWalker, SIndoorStep* psLift)
 {
 	SPlace	sFrom;
 
-	if ((psWalker->sLift.uiTicks > LIFT_PATIENCE) || (abs(psLift->iStorey - psWalker->iStorey) > LIFT_WALK_STOREYS))
+	if ((psWalker->sLift.uiTicks > LIFT_PATIENCE) || (abs(psLift->iStorey - psWalker->iStorey) > LIFT_WALK_STOREYS) || (psWalker->bGoods && mpcWays->GetCore(psLift->uiCore)->bGoods))
 	{
 		return false;
 	}

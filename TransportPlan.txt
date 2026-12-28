@@ -1,5 +1,5 @@
 Status: steps 1 to 6 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
-Next: step 7, the small jobs
+Next: the rest of step 7: cradles, crane cabs, barges, the ambulance and the police car
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -155,6 +155,11 @@ What comes of it:
      those that stood there before took 3.7 and 6.2.
 7. Later, each a small job: goods lifts, window cleaners' cradles, barges, crane cabs, a patient in an ambulance,
    prisoners in a police car.
+   - Built 2026-12-29: goods lifts, in every factory and warehouse that has a lift (some 75 in each city). It has one car,
+     which is slower than a lift for people and stands open for longer, and its doors have a yellow and black frame.
+   - Whoever carries something goes by it even for one storey, and waits for it sooner than climb the stair.
+   - Nothing was ever carried from floor to floor, so warehouse hands and machine minders now move crates from one of
+     their building's storeys to another, instead of only walking about it. That's a new task in ProceduralLib.
 
 B. Buses and trains as a service
 ================================

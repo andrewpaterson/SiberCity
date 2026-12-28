@@ -106,6 +106,7 @@
     <ClCompile Include="TestBusCrews.cpp" />
     <ClCompile Include="TestLiftCars.cpp" />
     <ClCompile Include="TestGlassLifts.cpp" />
+    <ClCompile Include="TestGoodsLifts.cpp" />
     <ClCompile Include="TestCarInsides.cpp" />
     <ClCompile Include="TestCityRides.cpp" />
     <ClCompile Include="TestCityRooms.cpp" />

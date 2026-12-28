@@ -76,6 +76,7 @@ struct SIndoorShun
 	int32	iFar;		//than this many fine cells, if that isn't 0.
 	bool	bStair;		//It's not to go by any stair,
 	bool	bLift;		//or by the lift.
+	bool	bGoods;		//They're carrying something, and go by a goods lift sooner than by a stair.
 };
 
 
@@ -119,8 +120,8 @@ public:
 	bool			IsSamePart(SPlace sOne, SPlace sOther);
 	size			NumNoWay(void) const;
 
-	bool			FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
-	bool			FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair);
+	bool			FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, bool bGoods = false);
+	bool			FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair, bool bGoods = false);
 	bool			FindWayByStair(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo);
 	int32			GetFar(SPlace sFrom, SPlace sTo);
 	void			ClearStairs(void);

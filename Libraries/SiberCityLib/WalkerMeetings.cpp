@@ -687,7 +687,7 @@ bool CCityWalkers::GoRound(uint16 uiWho, uint16 uiBy)
 	psLeg = psWalker->GetLeg();
 	sFrom = GetPlace(uiWho);
 	bStair = IsOnStair(uiBy);
-	if (!mpcWays->CanStand(sFrom) || !mpcWays->FindWayRound(&masRound, sFrom, psLeg->sTo, GetPlace(uiBy), bStair))
+	if (!mpcWays->CanStand(sFrom) || !mpcWays->FindWayRound(&masRound, sFrom, psLeg->sTo, GetPlace(uiBy), bStair, psWalker->bGoods))
 	{
 		return false;
 	}

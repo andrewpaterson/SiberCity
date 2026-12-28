@@ -419,6 +419,7 @@ void CRoomPlanner::PlanUnit(int32 iUnit)
 		sCore.eLiftSide = mpsUnit->eLiftSide;
 		sCore.iStoreys = mpsUnit->iStoreys;
 		sCore.bGlass = false;
+		sCore.bGoods = mpsUnit->bLift && IsGoodsUse(mpcLayout->GetLots()->Get(muiLot)->eUse);
 		sCore.uiGlass = (uint16)(mpsUnit->bGlass ? mpcRooms->NumCores() + 1 : CITY_NONE);
 		mpcRooms->AddCore(muiLot, &sCore);
 		if (mpsUnit->bGlass)
@@ -427,6 +428,7 @@ void CRoomPlanner::PlanUnit(int32 iUnit)
 			sCore.eLiftSide = mpsUnit->eGlassSide;
 			sCore.iStoreys = GetGlassStoreys();
 			sCore.bGlass = true;
+			sCore.bGoods = false;
 			sCore.uiGlass = CITY_NONE;
 			mpcRooms->AddCore(muiLot, &sCore);
 		}

@@ -572,7 +572,10 @@ static void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	ECitySide	eSide;
 	bool		bUpper;
+	bool		bGoods;
 	int32		iSide;
+	int32		i;
+	int32		z;
 
 	eSide = (ECitySide)psFeatures->uiSide;
 	bUpper = psFeatures->uiUpper != 0;
@@ -594,7 +597,15 @@ static void MakeLift(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 0, PATTERN_SIZE, FK_LiftGlass);
 		}
 	}
-	FillSide(psPattern, eSide, 2, 6, 0, 1, bUpper ? 0 : 2, bUpper ? 3 : PATTERN_SIZE, FK_LiftDoor);
+	bGoods = psFeatures->uiFront == LIFT_GOODS;
+	for (z = bUpper ? 0 : 2; bGoods && (z < (bUpper ? 4 : PATTERN_SIZE)); z++)
+	{
+		for (i = 0; i < 7; i++)
+		{
+			FillSide(psPattern, eSide, i, i + 1, 0, 1, z, z + 1, ((i + z) % 2 == 0) ? FK_GoodsLiftFrame : FK_SteelGirder);
+		}
+	}
+	FillSide(psPattern, eSide, bGoods ? 1 : 2, 6, 0, 1, bUpper ? 0 : 2, bUpper ? 3 : PATTERN_SIZE, FK_LiftDoor);
 	if (!bUpper)
 	{
 		FillSide(psPattern, eSide, 7, 8, 0, 1, 5, 7, FK_LiftCallPanel);

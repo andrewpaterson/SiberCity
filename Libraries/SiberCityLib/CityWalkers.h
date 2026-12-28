@@ -184,6 +184,7 @@ public:
 	bool			IsOnStair(uint16 uiWho);
 	bool			GoRound(uint16 uiWho, uint16 uiBy);
 	void			SetShuns(uint16 uiWho, uint8 uiShuns);
+	void			SetGoods(uint16 uiWho, bool bGoods);
 	void			SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom);
 	void			SetCutsFrom(uint16 uiWho, uint8 uiCutsFrom);
 	uint8			GetRoadside(uint16 uiWho);

@@ -28,6 +28,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define LIFT_CAR_HOLDS		9		//As many as there are gasLiftPlaces.
 #define LIFT_STOREY_TICKS	4		//That one takes to go by a storey,
 #define LIFT_GLASS_TICKS	12		//and that a glass one does, for it to be seen on its way.
+#define LIFT_GOODS_TICKS	9		//A goods lift's,
+#define LIFT_GOODS_OPEN		24		//and how long it stands open for whatever's to be put in it.
 #define LIFT_OPEN_TICKS		10		//Until its doors are open, as long as CAreaDoors takes to slide them,
 #define LIFT_SHUT_TICKS		11		//and until they're shut again.
 #define LIFT_QUIET_TICKS	5		//It goes on once nobody's got in or out for so long,
@@ -64,8 +66,9 @@ struct SLiftCar
 	uint32	uiToNow;		//and the same since the last tick.
 	int32	iUsed;			//The tick that somebody last was in it or called it.
 	bool	bGlass;			//It's seen wherever it is, so it's never forgotten.
+	bool	bGoods;
 
-	void	Init(uint16 uiCoreOf, bool bGlassOne, int32 iStoreyAt, int32 iTick);
+	void	Init(uint16 uiCoreOf, SRoomCore* psCore, int32 iStoreyAt, int32 iTick);
 	int32	GetStoreyTicks(void) const;
 	int32	GetHeight(void) const;	//Of its floor over the ground storey's, in WALK_UNITS.
 };

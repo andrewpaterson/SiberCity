@@ -591,6 +591,7 @@ bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 	{
 		psDest->uiPart = BP_Lift;
 		psDest->uiSide = (uint8)psUnit->eLiftSide;
+		psDest->uiFront = (uint8)(IsGoodsUse(mpcLayout->GetLotAt(x, y)->eUse) ? LIFT_GOODS : 0);
 	}
 	else if (psUnit->bGlass && (x == psUnit->sGlass.x) && (y == psUnit->sGlass.y))
 	{

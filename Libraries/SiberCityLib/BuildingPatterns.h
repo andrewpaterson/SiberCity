@@ -249,7 +249,7 @@ struct SBuildingFeatures
 	uint8	uiBlank;		//Those of them another building is against.  A yard's: those that a line's painted along.
 	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.
 	uint8	uiSide;
-	uint8	uiFront;		//EWallFront of its windows, or its shop's.  ROOF_TERRACE for a roof that's one.
+	uint8	uiFront;		//EWallFront of its windows, or its shop's.  ROOF_TERRACE for a roof that's one, and LIFT_GOODS for such a lift.
 	uint8	uiThing;		//ERoofThing, EIndoorThing or EYardThing by the part.
 	uint8	uiYard;			//EYardKind.
 	uint8	uiBottom;		//The ground is under it, for a stair or a lift.
@@ -263,6 +263,7 @@ struct SBuildingFeatures
 
 #define BUILDING_WAY_SHIFT	4
 #define ROOF_TERRACE		1	//With a fence round it.
+#define LIFT_GOODS			1	//With wide doors in a yellow frame.
 
 
 bool	IsLitFront(uint8 uiFront);

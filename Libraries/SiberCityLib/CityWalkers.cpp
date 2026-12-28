@@ -83,6 +83,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiBeside = PASS_NONE;
 	uiPaceMost = 0;
 	uiShuns = 0;
+	bGoods = false;
 	bStill = false;
 	uiBack = BU_None;
 	bStowed = false;
@@ -379,6 +380,7 @@ int32 CCityWalkers::GetPace(SCityWalker* psWalker)
 int32 CCityWalkers::GetPaceAlone(SCityWalker* psWalker) { return DoesRun(psWalker) ? psWalker->uiPace * RUN_FASTER : psWalker->uiPace; }
 void CCityWalkers::SetRunning(uint16 uiWho, bool bRunning) { Get(uiWho)->bRunning = bRunning; }
 void CCityWalkers::SetShuns(uint16 uiWho, uint8 uiShuns) { Get(uiWho)->uiShuns = uiShuns; }
+void CCityWalkers::SetGoods(uint16 uiWho, bool bGoods) { Get(uiWho)->bGoods = bGoods; }
 bool CCityWalkers::IsStill(uint16 uiWho) { return IsWalking(uiWho) && Get(uiWho)->bStill; }
 void CCityWalkers::FaceWhat(uint16 uiWho, SInt32Vec3 sPlace) { FaceTo(Get(uiWho), sPlace); }
 
@@ -549,7 +551,7 @@ void CCityWalkers::StartIndoors(SCityWalker* psWalker, SPlace sFrom, SPlace sTo)
 	bool		bOnFoot;
 
 	bOnFoot = IsGoingOn(psWalker);
-	if ((!IsShown(sFrom) && !IsShown(sTo)) || !mpcWays->FindWay(&psWalker->asIndoors, sFrom, sTo))
+	if ((!IsShown(sFrom) && !IsShown(sTo)) || !mpcWays->FindWay(&psWalker->asIndoors, sFrom, sTo, psWalker->bGoods))
 	{
 		Hide(psWalker, GetHiddenTicks(psWalker, sFrom, sTo));
 		return;

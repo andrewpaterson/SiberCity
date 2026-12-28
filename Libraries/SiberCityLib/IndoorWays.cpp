@@ -430,7 +430,7 @@ SPlace CIndoorWays::GetStandNear(size uiLot, SPlace sPlace)
 // there's no way.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo)
+bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, bool bGoods)
 {
 	SIndoorShun	sShun;
 
@@ -438,6 +438,7 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 	sShun.iFar = 0;
 	sShun.bStair = false;
 	sShun.bLift = false;
+	sShun.bGoods = bGoods;
 	return FindWayBy(pasDest, sFrom, sTo, &sShun);
 }
 
@@ -525,7 +526,7 @@ bool CIndoorWays::AddCoreWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore
 	{
 		return false;
 	}
-	if (mpcRooms->GetCore(uiCore)->bLift && !psShun->bLift && (psShun->bStair || (abs(iTo - iStorey) > STAIR_STOREYS) || ((*mauiOnStairs.Get(uiCore) >= STAIR_BUSY) && (*mauiAtLifts.Get(uiCore) < LIFT_BUSY))))
+	if (mpcRooms->GetCore(uiCore)->bLift && !psShun->bLift && (psShun->bStair || (psShun->bGoods && mpcRooms->GetCore(uiCore)->bGoods) || (abs(iTo - iStorey) > STAIR_STOREYS) || ((*mauiOnStairs.Get(uiCore) >= STAIR_BUSY) && (*mauiAtLifts.Get(uiCore) < LIFT_BUSY))))
 	{
 		return AddLiftWay(pasDest, FindLiftFrom(uiCore, *psAt, Greater(iStorey, iTo)), iStorey, psAt, iTo, psShun) || AddLiftWay(pasDest, uiCore, iStorey, psAt, iTo, psShun);
 	}
@@ -629,7 +630,7 @@ bool CIndoorWays::AddStairWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCor
 // there's no other way.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CIndoorWays::FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair)
+bool CIndoorWays::FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, SPlace sAvoided, bool bStair, bool bGoods)
 {
 	SIndoorShun	sShun;
 	SInt32Vec2	sAt;
@@ -641,6 +642,7 @@ bool CIndoorWays::FindWayRound(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFro
 	sShun.iFar = bStair ? 0 : Lesser(Greater(Greater(abs(sAt.x - sBy.x), abs(sAt.y - sBy.y)), 1), AVOIDED_FAR);	//They may be nearer already.
 	sShun.bStair = bStair;
 	sShun.bLift = false;
+	sShun.bGoods = bGoods;
 	return FindWayBy(pasDest, sFrom, sTo, &sShun);
 }
 
@@ -658,6 +660,7 @@ bool CIndoorWays::FindWayByStair(CArrayTemplate<SIndoorStep>* pasDest, SPlace sF
 	sShun.iFar = 0;
 	sShun.bStair = false;
 	sShun.bLift = true;
+	sShun.bGoods = false;
 	return FindWayBy(pasDest, sFrom, sTo, &sShun);
 }
 

@@ -581,3 +581,15 @@ void CRoomSpots::AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom)
 		}
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether crates are kept on it or by it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool HoldsGoods(uint16 uiProp)
+{
+	return (uiProp == PR_PalletRack) || (uiProp == PR_WrappedPallet) || (uiProp == PR_PartsBins) || (uiProp == PR_Conveyor);
+}
+

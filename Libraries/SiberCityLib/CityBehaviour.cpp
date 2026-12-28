@@ -1157,6 +1157,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	}
 	mcWalkers.SetKeep(uiWho, FindKeep(uiWho));
 	mcWalkers.SetShuns(uiWho, FindShuns(uiWho));
+	mcWalkers.SetGoods(uiWho, GetItems()->GetFirstCarried(uiWho) != ITEM_NONE);
 	bKeptOff = IsKeptOffRoad(uiWho);
 	mcWalkers.SetRoadFrom(uiWho, bKeptOff ? (uint8)0 : FindRoadFrom(uiWho));
 	mcWalkers.SetCutsFrom(uiWho, bKeptOff ? (uint8)0 : FindCutsFrom(uiWho));
@@ -1661,7 +1662,11 @@ void CCityBehaviour::FindRound(uint16 uiWho, SStepAt* psAt)
 	{
 		return;
 	}
-	bRounds = GetTaskOf(uiWho) == PTA_Rounds;
+	if ((GetTaskOf(uiWho) == PTA_Haul) && (GetItems()->FindCarried(uiWho, PIT_Crate) != ITEM_NONE) && FindStorage(uiWho, uiArea, psAt))
+	{
+		return;
+	}
+	bRounds = (GetTaskOf(uiWho) == PTA_Rounds) || (GetTaskOf(uiWho) == PTA_Haul);
 	uiFound = HOME_SPOTS_NONE;
 	uiSeen = 0;
 	uiChance = HashMix32(muiSeed + uiWho * 157u + ((uint32)muiNow << 16));
@@ -1677,6 +1682,50 @@ void CCityBehaviour::FindRound(uint16 uiWho, SStepAt* psAt)
 	{
 		psAt->sPlace = GetSpot(uiFound)->sPlace;
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a crate's taken: to what holds goods on another storey of the building that they work in.  False if there's none, or if there's
+// no goods lift to it, as nobody carries one up a stair.  All of a lot's areas of work are together.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt)
+{
+	CCityHomes*	pcHomes;
+	SPlace		sPlace;
+	uint32		uiSpot;
+	uint32		uiChance;
+	uint16		uiCore;
+	uint16		uiSeen;
+	size		uiFirst;
+	size		ui;
+
+	pcHomes = msParts.pcHomes;
+	uiChance = HashMix32(muiSeed + uiWho * 163u + ((uint32)muiNow << 16));
+	uiSeen = 0;
+	for (uiFirst = uiArea; (uiFirst > pcHomes->NumDwellings()) && (pcHomes->GetArea(uiFirst - 1)->uiLot == pcHomes->GetArea(uiArea)->uiLot); uiFirst--)
+	{
+	}
+	for (ui = uiFirst; (ui < pcHomes->NumAreas()) && (pcHomes->GetArea(ui)->uiLot == pcHomes->GetArea(uiArea)->uiLot); ui++)
+	{
+		for (uiSpot = pcHomes->FindSpot((uint16)ui, PAT_Round); uiSpot != HOME_SPOTS_NONE; uiSpot = pcHomes->FindSpot((uint16)ui, PAT_Round, uiSpot))
+		{
+			sPlace = GetSpot(uiSpot)->sPlace;
+			if ((GetPlaceStorey(sPlace) == GetPlaceStorey(GetPlace(uiWho))) || !HoldsGoods(GetSpot(uiSpot)->uiProp) || IsAnothers(uiWho, sPlace))
+			{
+				continue;
+			}
+			uiCore = msParts.pcWays->GetCoreOf((GetPlaceStorey(sPlace) > 0) ? sPlace : GetPlace(uiWho));
+			if ((uiCore != CITY_NONE) && msParts.pcWays->GetCore(uiCore)->bGoods)
+			{
+				uiSeen++;
+				psAt->sPlace = (HashMix32(uiChance + uiSpot) % uiSeen == 0) ? sPlace : psAt->sPlace;
+			}
+		}
+	}
+	return uiSeen != 0;
 }
 
 

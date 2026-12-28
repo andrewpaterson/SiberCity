@@ -662,6 +662,7 @@ protected:
 	bool				IsDueSoon(uint16 uiWho);
 	uint16				GetWorkArea(uint16 uiWho);
 	void				FindRound(uint16 uiWho, SStepAt* psAt);
+	bool				FindStorage(uint16 uiWho, uint16 uiArea, SStepAt* psAt);
 	void				FindBeat(uint16 uiWho, SStepAt* psAt);
 	void				ForgetBrought(void);
 	uint32				GetMinuteOfAll(void);

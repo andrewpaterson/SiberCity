@@ -338,6 +338,7 @@ enum EFineKind
 	FK_OldCapsule,
 	FK_TinRoof,
 	FK_LiftGlass,
+	FK_GoodsLiftFrame,
 
 	FK_Max,
 };

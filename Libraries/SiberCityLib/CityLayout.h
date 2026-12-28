@@ -246,6 +246,7 @@ int32		Lesser(int32 i1, int32 i2);
 int32		Greater(int32 i1, int32 i2);
 bool		IsCarriageway(ECityGround eGround);
 bool		IsLineUse(ELotUse eUse);
+bool		IsGoodsUse(ELotUse eUse);
 int32		GetDeckWidth(ELineKind eKind);
 int32		GetLineHeight(ELineKind eKind);
 int32		GetRandomCut(class CRandom* pcRandom, int32 iLength, int32 iPieces, int32 iGap, int32 iMinimum, int32 iMaximum);

@@ -91,6 +91,7 @@ struct SCityWalker
 	uint16						uiBeside;	//Whom they're beside, or PASS_NONE.
 	uint8						uiPaceMost;	//What they walk at so that whoever's beside them keeps up.  0 if nobody is.
 	uint8						uiShuns;	//What a street's known for, of 255, that they go round.  0 if they don't care.
+	bool						bGoods;		//They're carrying something.
 	uint8						uiRoadFrom;	//How many there have to be in front of them until they'd sooner walk in the road.  0 if they never would.
 	uint8						uiCutsFrom;	//How many game cells nearer it has to be until they cross where there's no crossing.  0 if they never would.
 	bool						bStill;		//They stand where they are, to look at something.

@@ -67,6 +67,7 @@ struct SRoomCore
 	ECitySide	eLiftSide;		//The one it's got into from.
 	int32		iStoreys;
 	bool		bGlass;			//It's a glass lift, and has the stairs that it's nearest to: those of the core before it.
+	bool		bGoods;			//It's a goods lift, wide and slow, that whoever's carrying something goes by however near it is.
 	uint16		uiGlass;		//The core that's the glass lift of the same building, or CITY_NONE.
 };
 

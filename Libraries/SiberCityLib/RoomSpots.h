@@ -87,6 +87,9 @@ struct SRoomSpot
 #define ROOM_FLOOR_SPOTS	4
 
 
+bool HoldsGoods(uint16 uiProp);
+
+
 //What can be done in a room, and where: worked out from what stands in it.
 class CRoomSpots
 {
