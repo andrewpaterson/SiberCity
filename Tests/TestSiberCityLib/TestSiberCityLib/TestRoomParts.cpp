@@ -133,6 +133,46 @@ static void TestRoomPartsHas(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The lower half of a flight that goes up to the east, or up to the west, so that its steps are along the near sides.  It's cut
+// only for the wall beside it, and none of the steps are.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestRoomPartsSteps(ECitySide eFoot)
+{
+	SBuildingFeatures	sFeatures;
+	SFinePattern		sStair;
+	SFinePattern		sPart;
+	int32				iSteps;
+	int32				iLeft;
+	int32				i;
+
+	memset(&sFeatures, 0, sizeof(SBuildingFeatures));
+	sFeatures.uiPart = BP_StairFoot;
+	sFeatures.uiSide = (uint8)eFoot;
+	MakeBuildingPattern(&sFeatures, &sStair);
+	AssertBool(false, HasRoomPart(&sStair, RP_Cut));
+	AssertBool(true, HasRoomPart(&sStair, RP_Front));	//They still go over what stands behind them.
+
+	sFeatures.uiInside = 1 << CS_North;
+	sFeatures.uiFinish = IF_Tiles;
+	MakeBuildingPattern(&sFeatures, &sStair);
+	AssertBool(true, HasRoomPart(&sStair, RP_Cut));
+	MakeRoomPart(&sPart, &sStair, RP_Cut);
+	iSteps = 0;
+	iLeft = 0;
+	for (i = 0; i < PATTERN_CELLS; i++)
+	{
+		iSteps += (sStair.auiKinds[i] == FK_StairStep) ? 1 : 0;
+		iLeft += (sPart.auiKinds[i] == FK_StairStep) ? 1 : 0;
+	}
+	AssertBool(true, iSteps > 0);
+	AssertInt(iSteps, iLeft);
+	AssertInt(FLOOR_SURFACE_Z + 2, GetTop(&sPart, 4, 0));	//The wall is.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestRoomParts(void)
@@ -141,6 +181,8 @@ void TestRoomParts(void)
 
 	TestRoomPartsWalls();
 	TestRoomPartsHas();
+	TestRoomPartsSteps(CS_West);
+	TestRoomPartsSteps(CS_East);
 
 	TestStatistics();
 }

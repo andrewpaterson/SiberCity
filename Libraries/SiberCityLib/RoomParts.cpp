@@ -82,6 +82,27 @@ static bool IsOpen(const SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether some of a flight of stairs is in it.  Its steps and what holds them up go along the pattern's sides as an outside
+// wall does, but they aren't cut off low as one is: the next pattern has the rest of the flight.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool HasSteps(const SFinePattern* psPattern)
+{
+	size	ui;
+
+	for (ui = 0; ui < PATTERN_CELLS; ui++)
+	{
+		if (psPattern->auiKinds[ui] == FK_StairStep)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The pattern is as it's seen: already turned.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -93,7 +114,7 @@ bool HasRoomPart(const SFinePattern* psPattern, ERoomPart ePart)
 	{
 		return false;
 	}
-	if (HasOutsideWall(psPattern, CS_East) || HasOutsideWall(psPattern, CS_South))
+	if (((ePart != RP_Cut) || !HasSteps(psPattern)) && (HasOutsideWall(psPattern, CS_East) || HasOutsideWall(psPattern, CS_South)))
 	{
 		return true;
 	}
@@ -111,7 +132,7 @@ bool HasRoomPart(const SFinePattern* psPattern, ERoomPart ePart)
 //////////////////////////////////////////////////////////////////////////
 //
 // A cut leaves the outside walls on the far sides, with their corners, as
-// they are.
+// they are, and the steps of a stair.
 //
 //////////////////////////////////////////////////////////////////////////
 void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart ePart)
@@ -125,6 +146,7 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 	bool	bFar;
 	bool	bInside;
 	bool	bBars;
+	bool	bSteps;
 	int32	x;
 	int32	y;
 	int32	z;
@@ -135,6 +157,7 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 	{
 		bBars = bBars || (psPattern->auiKinds[z] == FK_CellBars);
 	}
+	bSteps = HasSteps(psPattern);
 	bNorth = HasOutsideWall(psPattern, CS_North);
 	bEast = HasOutsideWall(psPattern, CS_East);
 	bSouth = HasOutsideWall(psPattern, CS_South);
@@ -150,7 +173,7 @@ void MakeRoomPart(SFinePattern* psDest, const SFinePattern* psPattern, ERoomPart
 				bNear = !bInside && (z > FLOOR_SURFACE_Z) && ((bEast && (x == PATTERN_SIZE - 1)) || (bSouth && (y == PATTERN_SIZE - 1)));
 				bFar = (bNorth && (y == 0)) || (bWest && (x == 0));
 				if ((((ePart == RP_Front) || (ePart == RP_CutFront)) && !bNear) ||
-					(((ePart == RP_Cut) || (ePart == RP_CutFront)) && (z >= CUT_Z) && ((bInside && !bBars) || (bNear && !bFar))))
+					(((ePart == RP_Cut) || (ePart == RP_CutFront)) && (z >= CUT_Z) && ((bInside && !bBars) || (bNear && !bFar && !bSteps))))
 				{
 					uiKind = FK_Air;
 				}
