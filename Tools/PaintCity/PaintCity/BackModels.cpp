@@ -78,6 +78,9 @@ static const SPropBack	gasBacks[] =
 	{"coin dryers", BK_Machine, 1}, {"cash machine", BK_Machine, 1}, {"control cabinet", BK_Machine, 1}, {"change machine", BK_Machine, 1}, {"washing machine", BK_Machine, 1},
 	{"street fan", BK_Machine, 1}, {"body scanner", BK_Machine, 1},
 	{"noodle bar", BK_Sheeting, 1}, {"fish stall", BK_Sheeting, 1}, {"food stall", BK_Sheeting, 1}, {"dumpling bar", BK_Sheeting, 1}, {"tarp shelter", BK_Sheeting, 1},
+	{"roof cooler row", BK_Machine, 2}, {"computer cabinet", BK_Machine, 1}, {"sleeping pods", BK_Machine, 1}, {"cooker", BK_Machine, 1}, {"furnace", BK_Machine, 1},
+	{"kitchen sink", BK_Cabinet, 1}, {"kitchen island", BK_Cabinet, 1}, {"charge desk", BK_Cabinet, 1},
+	{"science bench", BK_Cabinet, 1}, {"fish tank", BK_Cabinet, 1}, {"notice board", BK_Board, 1}, {"floor board", BK_Board, 1}, {"parts stall", BK_Sheeting, 1},
 };
 
 

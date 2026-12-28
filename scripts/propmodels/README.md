@@ -15,7 +15,7 @@ do, and so does each of its first words.
 | `props finish [names...]` | The finished sheets, with as much of a painting over the model as looks right: every prop's, in about 4 seconds, or only those named |
 | `props takes <out.png> <names or sheets...>` | A page of what was painted again, each one's guide and then its takes, with which is used and how much of the thing each take has lost: one that has moved or been changed has lost some. `"radio:2"` is one turn, and `"again backs"` every sheet that starts so |
 | `props choose <name> <take>...` | Which take is used, written in `painted/better.json`: `"radio" 2 "mattress:1" 0` |
-| `props backs <out.png> [names...]` | A page of the props whose backs are still plain, the plainest first, or of those named, in all four turns |
+| `props backs <out.png> [names...]` | A page of the props whose backs are still plain, or were never painted and look unlike their fronts, the plainest first, or of those named, in all four turns. It says how much of each is flat, how unlike its front it is in colour and in grain, and how big. Some it finds are as they should be: trees, slopes and neon have no back to paint |
 | `props turning` | What turns on a roof, twelve ways round: `Pictures/Turning` |
 | `props look <out.png> [names...]` | A page of models to look at: those whose names start so |
 | `props plain look <out.png>`, `guides <strip.png>` or `finish` | The swivel chair, mainframe, tape drive and billboard, whose cells are in `Props.cpp`: a model of each to paint over, and their finished sheets |
@@ -64,7 +64,7 @@ does, is for that turn only. Trees aren't painted: PixelLab puts outlines round 
 Turns 1 and 2 of a prop are its backs, and they're painted as well: ask for their guides with `"its name:12"`. PixelLab paints a
 front on a plain back, as soon as it's told or can see what the thing is, so what's on a back is in its model (`BackModels`) and
 PixelLab only finishes it. Look at a painted back for screens, doors and lamps before it's used, and for whether it's still in
-the guide's place, as one that has moved gets ragged edges. `again backs`, `again rears` and `again behind` are the sheets of them.
+the guide's place, as one that has moved gets ragged edges. `again backs`, `again rears`, `again behind`, `again far` and `again farther` are the sheets of them.
 
 What has a front has a picture for each of its four turns, even where its fine cells are the same in two. `props boxes` finds which
 those are from how the models look, before they're painted, and says so in PropBoxes.cpp: run it when a front has been put on a

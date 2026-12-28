@@ -18,7 +18,9 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <math.h>
 #include <stdio.h>
+#include <string.h>
 #include "PixelWork.h"
 #include "PropSheets.h"
 #include "PropBacks.h"
@@ -28,6 +30,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PLAIN_LEAST		300		//Pixels: a back that's smaller has no room for anything.
 #define PLAIN_SHARE		.8		//How much of a back is flat when it's plain.
 #define PLAIN_MORE		.1		//And how much more than of its front.
+
+#define UNLIKE_LEAST	600		//Pixels: a back that's smaller doesn't show how unlike its front it is.
+#define UNLIKE_SHOWS	1100	//How unlike it is, by the root of its pixels, when it does.
 
 #define BACKS_LARGER	2
 #define BACKS_WIDE		1800
@@ -40,7 +45,18 @@ struct SSeenBack
 	SDrawnModel*	psDrawn;
 	float64			fBack;		//How much of its plainer back is flat.
 	float64			fFront;		//And of its plainer front.
+	float64			fUnlike;	//How far the look of its backs is from that of its fronts.
+	int32			iSize;		//In pixels, of the larger back.
 	bool			bPainted;
+};
+
+
+//What there is of colour on one of its turns, but for what's lit.
+struct SViewLook
+{
+	float64			afMiddle[3];	//Red, green and blue.
+	float64			fGrain;			//How far pixels are from those beside them.
+	int32			iSize;
 };
 
 
@@ -86,6 +102,88 @@ static float64 GetFlatShare(CModelView* pcView)
 		}
 	}
 	return (iAll >= PLAIN_LEAST) ? (float64)iFlat / iAll : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void FindLook(SViewLook* psDest, CModelView* pcView)
+{
+	SViewPixel*	psPixel;
+	int32		iGrains;
+	int32		x;
+	int32		y;
+	int32		i;
+
+	memset(psDest, 0, sizeof(SViewLook));
+	iGrains = 0;
+	for (y = pcView->GetTop(); y < pcView->GetBottom(); y++)
+	{
+		for (x = pcView->GetLeft(); x < pcView->GetRight(); x++)
+		{
+			psPixel = pcView->Get(x, y);
+			if (!psPixel->bSeen || psPixel->bKeep)
+			{
+				continue;
+			}
+			psDest->iSize++;
+			psDest->afMiddle[0] += psPixel->sColour.r;
+			psDest->afMiddle[1] += psPixel->sColour.g;
+			psDest->afMiddle[2] += psPixel->sColour.b;
+			if (!pcView->IsEdge(x, y))
+			{
+				iGrains++;
+				psDest->fGrain += Off(psPixel->sColour, pcView->Get(x + 1, y)->sColour) + Off(psPixel->sColour, pcView->Get(x, y + 1)->sColour);
+			}
+		}
+	}
+	for (i = 0; i < 3; i++)
+	{
+		psDest->afMiddle[i] /= Greater(psDest->iSize, 1);
+	}
+	psDest->fGrain /= Greater(iGrains, 1) * 2;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetUnlike(SViewLook* psBack, SViewLook* psFront)
+{
+	float64	fUnlike;
+	int32	i;
+
+	fUnlike = fabs(psBack->fGrain - psFront->fGrain);
+	for (i = 0; i < 3; i++)
+	{
+		fUnlike += fabs(psBack->afMiddle[i] - psFront->afMiddle[i]);
+	}
+	return fUnlike;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's nearly all flat, and its front isn't.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsPlain(SSeenBack* psBack)
+{
+	return (psBack->fBack >= PLAIN_SHARE) && (psBack->fBack - psBack->fFront >= PLAIN_MORE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a back that was never painted, and it shows beside its front. Ribs and boards keep some of those from being plain.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsUnlikeFront(SSeenBack* psBack)
+{
+	return !psBack->bPainted && (psBack->fBack > 0) && (psBack->iSize >= UNLIKE_LEAST) && (psBack->fUnlike * sqrt((float64)psBack->iSize) >= UNLIKE_SHOWS);
 }
 
 
@@ -141,6 +239,7 @@ static void AddBack(CArraySeenBacks* pasBacks, SSeenBack* psBack)
 static void FindBacks(CArraySeenBacks* pasDest, CDrawnModels* pcDrawn, CPropPaintings* pcPaintings, bool bAll)
 {
 	SSeenBack	sBack;
+	SViewLook	asLooks[MODEL_TURNS];
 	float64		afFlat[MODEL_TURNS];
 	float64		fLeft;
 	float64		fRight;
@@ -154,13 +253,16 @@ static void FindBacks(CArraySeenBacks* pasDest, CDrawnModels* pcDrawn, CPropPain
 		{
 			PaintView(&sBack.psDrawn->acViews[iTurn], sBack.psDrawn->pcModel->mszName.Text(), iTurn, pcPaintings);
 			afFlat[iTurn] = GetFlatShare(&sBack.psDrawn->acViews[iTurn]);
+			FindLook(&asLooks[iTurn], &sBack.psDrawn->acViews[iTurn]);
 		}
 		fLeft = IsTurnSeen(sBack.psDrawn, 1) ? afFlat[1] : 0;
 		fRight = IsTurnSeen(sBack.psDrawn, 2) ? afFlat[2] : 0;
 		sBack.fBack = (fLeft > fRight) ? fLeft : fRight;
 		sBack.fFront = (afFlat[0] > afFlat[3]) ? afFlat[0] : afFlat[3];
+		sBack.fUnlike = (GetUnlike(&asLooks[1], &asLooks[0]) + GetUnlike(&asLooks[2], &asLooks[3])) / 2;
+		sBack.iSize = Greater(asLooks[1].iSize, asLooks[2].iSize);
 		sBack.bPainted = (pcPaintings->Get(sBack.psDrawn->pcModel->mszName.Text(), 1) != NULL) || (pcPaintings->Get(sBack.psDrawn->pcModel->mszName.Text(), 2) != NULL);
-		if (bAll || ((sBack.fBack >= PLAIN_SHARE) && (sBack.fBack - sBack.fFront >= PLAIN_MORE)))
+		if (bAll || IsPlain(&sBack) || IsUnlikeFront(&sBack))
 		{
 			AddBack(pasDest, &sBack);
 		}
@@ -234,7 +336,7 @@ static int32 LayOutBacks(CSheet* pcPage, CArraySeenBacks* pasBacks)
 		iInRow++;
 		if (pcPage != NULL)
 		{
-			printf("row %d, %d: %s, %d%% flat, and its front %d%%%s\n", (int)iRow, (int)iInRow, psBack->psDrawn->pcModel->mszName.Text(), (int)(psBack->fBack * 100), (int)(psBack->fFront * 100), psBack->bPainted ? "" : ", not painted");
+			printf("row %d, %d: %s, %d%% flat, and its front %d%%, %d unlike it, %d pixels%s\n", (int)iRow, (int)iInRow, psBack->psDrawn->pcModel->mszName.Text(), (int)(psBack->fBack * 100), (int)(psBack->fFront * 100), (int)psBack->fUnlike, (int)psBack->iSize, psBack->bPainted ? "" : ", not painted");
 		}
 		for (iTurn = 0; iTurn < MODEL_TURNS; iTurn++)
 		{
