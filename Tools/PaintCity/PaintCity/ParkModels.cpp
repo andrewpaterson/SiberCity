@@ -60,7 +60,7 @@ static void AddPlanter(CSolids* pcParts, float64 fHigh = 2.2, bool bRust = false
 	});
 	const CPaint	cSoil([](const SPoint& p, const SPoint& n) { return Times(Rgb(64, 56, 48), .75 + .5 * Dice(p.x * 2.4, p.y * 2.4, 2)); });
 	pcParts->Box(1, 1, 0, 7, 7, fHigh, cSide, FK_PlanterBox);
-	pcParts->Box(1.5, 1.5, fHigh - .2, 6.5, 6.5, fHigh + .03, cSoil);
+	pcParts->Box(1.5, 1.5, fHigh - .2, 6.5, 6.5, fHigh + .03, cSoil, FK_PlanterBox);
 }
 
 

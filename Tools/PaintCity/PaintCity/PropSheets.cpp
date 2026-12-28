@@ -565,6 +565,10 @@ void PaintProp(SDrawnModel* psDrawn, CPropPaintings* pcPaintings)
 {
 	int32	i;
 
+	if (IsInPlanter(psDrawn->pcModel))
+	{
+		PaintView(&psDrawn->acViews[0], psDrawn->pcModel->mszName.Text(), 0, pcPaintings);
+	}
 	if (LayPlant(psDrawn))
 	{
 		return;
