@@ -116,6 +116,10 @@ uint16 CCityBehaviour::FindShopNear(uint16 uiHousehold, uint8 uiService)
 	int32		iFar;
 	int32		iNearest;
 
+	if ((uiHousehold == BEHAVIOUR_NONE) || (mpHouseholds->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE))
+	{
+		return BEHAVIOUR_NONE;
+	}
 	sHome = GetDwellingCell(mpHouseholds->Get(uiHousehold)->uiDwelling);
 	uiNearest = BEHAVIOUR_NONE;
 	iNearest = INT32_MAX;
@@ -151,7 +155,7 @@ bool CCityBehaviour::MayTakePost(uint16 uiWho, uint16 uiPost)
 	if ((mcMoney.NumPlaces() != 0) && (uiArea != POST_NO_WORKPLACE) && (mcMoney.GetPlace(uiArea) != NULL))
 	{
 		sOwner = GetOwnerOfArea(uiArea);
-		if (((sOwner.uiKind == OW_City) && (mcMoney.GetCity()->iMoney < mcMoney.GetCity()->iLastCosts)) || ((sOwner.uiKind == OW_Corporation) && (mcMoney.GetCorporation(sOwner.uiWhich)->iMoney < 0)) || (mcMoney.GetPlace(uiArea)->iTill < 0))
+		if (IsShutDown(uiArea) || ((sOwner.uiKind == OW_City) && (mcMoney.GetCity()->iMoney < mcMoney.GetCity()->iLastCosts)) || ((sOwner.uiKind == OW_Corporation) && (mcMoney.GetCorporation(sOwner.uiWhich)->iMoney < 0)) || (mcMoney.GetPlace(uiArea)->iTill < 0))
 		{
 			return false;
 		}

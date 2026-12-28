@@ -94,7 +94,7 @@ bool CCityBehaviour::IsAtShop(uint16 uiWho, uint16 uiShop)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsOpen(uint16 uiShop, uint8 uiService)
 {
-	return IsUnattended(uiService) || (((size)uiShop < mauiOpen.NumElements()) && ((*mauiOpen.Get(uiShop) & ((uint32)1 << uiService)) != 0));
+	return (IsUnattended(uiService) && !IsShutDown(uiShop)) || (((size)uiShop < mauiOpen.NumElements()) && ((*mauiOpen.Get(uiShop) & ((uint32)1 << uiService)) != 0));
 }
 
 

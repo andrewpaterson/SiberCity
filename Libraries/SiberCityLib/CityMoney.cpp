@@ -387,7 +387,7 @@ void CCityMoney::PassWeek(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What kind of business it is, or MP_Num for what isn't one: the city's own, what's everybody's in a building, the street.
+// What kind of business it is, or MP_Num for what isn't one: the city's own, what's everybody's in a building, the street, what's shut.
 //
 //////////////////////////////////////////////////////////////////////////
 EMoneyPool CCityMoney::FindKind(CCityBehaviour* pcPeople, uint16 uiArea)
@@ -395,7 +395,7 @@ EMoneyPool CCityMoney::FindKind(CCityBehaviour* pcPeople, uint16 uiArea)
 	SHomeArea*	psArea;
 
 	psArea = pcPeople->GetParts()->pcHomes->GetArea(uiArea);
-	if (((psArea->uiArea != HA_Firm) && (psArea->uiArea != HA_Shop)) || (pcPeople->GetOwnerOfArea(uiArea).uiKind == OW_City))
+	if (((psArea->uiArea != HA_Firm) && (psArea->uiArea != HA_Shop)) || (pcPeople->GetOwnerOfArea(uiArea).uiKind == OW_City) || (GetPlace(uiArea)->uiShut != 0))
 	{
 		return MP_Num;
 	}

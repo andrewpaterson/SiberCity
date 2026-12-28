@@ -87,6 +87,7 @@ public:
 	SCorporation*	GetCorporation(size uiCorporation);
 	uint16			FindCorporationOf(uint16 uiWho);
 	uint16			PickCorporation(uint32 uiChance);
+	void			HandOver(uint16 uiCorporation, uint16 uiBuyer);
 	size			NumLots(void) const;
 
 	void			AddAll(CArrayTemplate<SOwner>* pasDest);

@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are built; parts 5 to 9 are being built, on the user's word of 2026-12-28
-Next: part 5's step 8 (advertising, and businesses that fail), then its steps 9 to 11, and parts 6 to 9
+Next: part 5's step 9 (gifts and lending), then its step 11 (things that break), and parts 6 to 9
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -96,7 +96,7 @@ Built in this order, each step committed by itself:
 
 Left out: shares in corporations, corporations buying each other up as a game of its own, and wills.
 
-Built (2026-12-28), steps 1 to 7, and of step 10 the loans for homes:
+Built (2026-12-28), steps 1 to 8 and 10:
 - Whose everything is, is worked out by CityOwners and CityOwning, and only written down for homes, lots and stalls. A
   big city gets about 26 corporations, from one place of work to nearly 60 and a thousand homes let. Their owners
   live in penthouses.
@@ -122,6 +122,18 @@ Built (2026-12-28), steps 1 to 7, and of step 10 the loans for homes:
 - It does bite already: nobody's taken on by a business that has nothing, or by the city when it has less than a
   week's costs, so a poor city has fewer police. Nobody loses a post in their own shop or stall.
 - A room's page says what the shop or firm made last week. The city's rooms say its takings, costs and tax.
+- Every billboard and big screen shows a corporation, another every four weeks, which pays the building's owner R40 to
+  R160 a week. A big city has 84. Pressing one says who has paid for it.
+- A small business that still owes money after its owner has put in what they have for three weeks shuts. Everybody there
+  is out of work. It stands empty until somebody near by with a quarter of the price takes it, with a bank's loan for the
+  rest, which is paid back out of the till. The price is five weeks' wages, and is what they begin with, less what the
+  last owner still owed the bank. A stall isn't shut, as whoever sells from it next has it.
+- A corporation that has owed money for four weeks is sold to the one with the most, with all its places and its debts.
+- Measured (256 cities): about one shop shuts a week once a city has settled, from its fourth week on. A city with many
+  more shops than its people need (city 4) lost 53 of 285 in nine weeks. No corporation failed by itself.
+- People keep their work better. A tenth of them lost it each week for being late, since they went out for lunch an hour
+  away and were back two hours later. Now they reckon with the real way back, only go when they're really hungry, and
+  nothing's said about 45 minutes. About 45 in 100 fewer lose it.
 
 - A home that's owned has a price of 50 weeks' rent and costs 30 in 100 of that rent to keep up. Whoever moves up to one
   pays a quarter down, and the nearest bank lends the rest, to be paid back with 15 in 100 more over 60 weeks. With no

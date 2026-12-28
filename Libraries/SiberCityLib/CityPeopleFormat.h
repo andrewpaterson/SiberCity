@@ -176,7 +176,8 @@ struct SCorporation
 	uint16	uiNamedAfter;	//Whose family name it has, by the number that they're named by, or BEHAVIOUR_NONE.
 	uint8	uiFirstWord;	//Of its name.
 	uint8	uiSecondWord;
-	uint8	auiPad[2];
+	uint8	uiFailed;	//Whether it has nothing any more: another has it all.
+	uint8	uiPad;
 };
 
 DATA_OF_FIXED_WIDTH(SCorporation, 8);
@@ -190,9 +191,13 @@ struct SPlaceBook
 	int32	iTakings;
 	int32	iCosts;
 	int32	iLast;		//What it made last week, less than 0 for a loss.
+	int32	iLoan;		//What whoever has it still owes a bank for it, or did when it shut.
+	uint16	uiLoanWeek;	//What's paid back each week.
+	uint8	uiShort;	//Weeks in a row that it's been owing.
+	uint8	uiShut;		//Whether it stands empty, until somebody takes it over.
 };
 
-DATA_OF_FIXED_WIDTH(SPlaceBook, 16);
+DATA_OF_FIXED_WIDTH(SPlaceBook, 24);
 
 
 struct SCorporationBook
@@ -203,9 +208,11 @@ struct SCorporationBook
 	int32	iCosts;
 	int32	iLast;
 	int32	iLastCosts;
+	uint16	uiShort;	//Weeks in a row that it's been owing.
+	uint16	uiPad;
 };
 
-DATA_OF_FIXED_WIDTH(SCorporationBook, 24);
+DATA_OF_FIXED_WIDTH(SCorporationBook, 28);
 
 
 //What's been spent with some kind of business and not with any that's known, until it's shared out between them at the end of the week.

@@ -425,6 +425,7 @@ void CCityFounding::AddVehicles(void)
 	MakeLoans();
 	mpcPeople->mcOwners.Make(mpcPeople, mpcPeople->muiSeed);
 	mpcPeople->mcMoney.Make(mpcPeople);
+	mpcPeople->FindBoards();
 }
 
 

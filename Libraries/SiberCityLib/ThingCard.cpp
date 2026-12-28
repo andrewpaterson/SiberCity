@@ -132,6 +132,11 @@ void CThingCard::AddMade(CCityBehaviour* pcPeople, uint16 uiArea)
 		AppendRands(&szText, pcMoney->GetCity()->iLastCosts);
 		szText.Append(".\nThe tax is ")->Append((int32)pcMoney->GetCity()->uiTax)->Append(" in 100");
 	}
+	else if (pcMoney->GetPlace(uiArea)->uiShut != 0)
+	{
+		szText.Append("\nIt's shut, until somebody takes it over for ");
+		AppendRands(&szText, pcPeople->GetPlacePrice(uiArea));
+	}
 	else
 	{
 		szText.Append("\nIt ");
@@ -152,6 +157,7 @@ void CThingCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCit
 	SPlace	sPlace;
 	uint16	uiProp;
 	uint16	uiRoom;
+	uint16	uiShown;
 
 	uiProp = GetPlainProp(psProp->uiProp);
 	sPlace = pcPeople->GetPlaceOfProp(sCell, psProp);
@@ -172,6 +178,12 @@ void CThingCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCit
 	}
 	cOwner.Add("Belongs to ");
 	cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfProp(sCell, psProp));
+	uiShown = (pcPeople->GetBoardPrice(uiProp) != 0) ? pcPeople->GetAdvertiser(sCell) : (uint16)CORPORATION_NONE;
+	if (uiShown != CORPORATION_NONE)
+	{
+		cOwner.Add("\nPaid for by ");
+		cOwner.AddOwner(pcPeople, MakeOwner(OW_Corporation, uiShown));
+	}
 	if (IsUsed(uiProp) || IsUsedOutdoors(uiProp))
 	{
 		szUse = GetUsePhrase(pcPeople->GetWhoMayUse(pcPeople->GetParts()->pcHomes->GetAreaAt(sPlace), IsWorkedAt(uiProp) || IsWorkedFromBehind(uiProp)));

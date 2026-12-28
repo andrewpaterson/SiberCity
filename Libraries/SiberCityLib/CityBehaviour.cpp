@@ -133,6 +133,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiOpenStill.Init();
 	mauiShelves.Init();
 	mauiLostProperty.Init();
+	masBoards.Init();
 	mauiBrought.Init();
 	mauiEmptied.Init();
 	mcThings.Init();
@@ -195,6 +196,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiOpenStill);
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
+	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
@@ -224,6 +226,7 @@ void CCityBehaviour::Free(void)
 	mcThings.Kill();
 	mauiEmptied.Kill();
 	mauiBrought.Kill();
+	masBoards.Kill();
 	mauiLostProperty.Kill();
 	mauiShelves.Kill();
 	mauiOpenStill.Kill();
@@ -310,6 +313,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	psParts->pcHomes->AddOffers(&pOffers);
 	SetParts(psParts);
 	FindShelves();
+	FindBoards();
 	ForgetBrought();
 	ShowThings();
 	FindOpen();
@@ -702,7 +706,9 @@ void CCityBehaviour::NextMinute(void)
 	CPersonWorld::NextMinute();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
+		PassAdvertising();
 		mcMoney.PassWeek(this);
+		PassBusinesses();
 	}
 	if (!mbRunningUp)
 	{

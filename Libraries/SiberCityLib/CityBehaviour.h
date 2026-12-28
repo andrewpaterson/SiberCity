@@ -251,6 +251,15 @@ struct SLift
 };
 
 
+//Somewhere that corporations pay to be shown.
+struct SBoard
+{
+	SInt32Vec2	sCell;
+	uint16		uiLot;		//Of the building it's on, or CITY_NONE for the city's own.
+	uint16		uiPrice;	//A week.
+};
+
+
 //Everyone who lives in a city, and all they do: the last of behaviour's layers (ProceduralLib), whose places are the
 //city's lots, rooms and streets, and whose offers are made by what stands in its homes.
 //
@@ -299,6 +308,7 @@ protected:
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
+	CArrayTemplate<SBoard>			masBoards;
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
@@ -460,6 +470,16 @@ public:
 	bool				IsVisitTask(uint16 uiTask);
 	bool				IsWith(uint16 uiWho, uint16 uiOther);
 
+	void				FindBoards(void);
+	size				NumBoards(void) const;
+	uint16				GetBoardPrice(uint16 uiProp);
+	uint16				GetAdvertiser(SInt32Vec2 sCell);
+	void				PassAdvertising(void);
+	void				PassBusinesses(void);
+	bool				IsShutDown(uint16 uiArea);
+	int32				GetPlacePrice(uint16 uiArea);
+	bool				FindTaker(uint16 uiArea);
+
 	size				NumOut(void);
 	size				NumAtPosts(void);
 	size				NumAsleep(void);
@@ -474,6 +494,11 @@ protected:
 	uint16				FindShopNear(uint16 uiHousehold, uint8 uiService);
 	SOwner				GetSellerOfHome(uint16 uiHome);
 	void				MoveLoan(uint16 uiBank, int32 iMoney);
+	void				PayShopLoan(uint16 uiArea);
+	void				ShutPlace(uint16 uiArea);
+	uint16				FindPostOfOwner(uint16 uiArea);
+	void				TakeOver(uint16 uiWho, uint16 uiArea);
+	void				SellCorporation(uint16 uiCorporation);
 	void				TakeOverStall(uint16 uiWho, uint16 uiArea);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;

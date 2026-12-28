@@ -436,10 +436,16 @@ uint16 CCityOwners::PickCorporation(uint32 uiChance)
 {
 	uint32	uiOne;
 	uint32	uiOther;
+	size	ui;
 
 	uiOne = (uiChance & 0xffff) % (uint32)masCorporations.NumElements();
 	uiOther = (uiChance >> 16) % (uint32)masCorporations.NumElements();
-	return (uint16)((uiOne < uiOther) ? uiOne : uiOther);
+	uiOne = (uiOne < uiOther) ? uiOne : uiOther;
+	for (ui = 0; (ui < masCorporations.NumElements()) && (masCorporations.Get(uiOne)->uiFailed != 0); ui++)
+	{
+		uiOne = (uiOne + 1) % (uint32)masCorporations.NumElements();
+	}
+	return (uint16)uiOne;
 }
 
 
@@ -622,6 +628,31 @@ void CCityOwners::SetOfLot(uint16 uiLot, SOwner sOwner) { *masLots.Get(uiLot) = 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// All that one has is another's from now on.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityOwners::HandOver(uint16 uiCorporation, uint16 uiBuyer)
+{
+	CArrayTemplate<SOwner>*	apasAll[] = {&masHomes, &masLots, &masStalls};
+	size					uiList;
+	size					ui;
+
+	for (uiList = 0; uiList < NUM_ROWS(apasAll); uiList++)
+	{
+		for (ui = 0; ui < apasAll[uiList]->NumElements(); ui++)
+		{
+			if (IsSameOwner(*apasAll[uiList]->Get(ui), MakeOwner(OW_Corporation, uiCorporation)))
+			{
+				*apasAll[uiList]->Get(ui) = MakeOwner(OW_Corporation, uiBuyer);
+			}
+		}
+	}
+	masCorporations.Get(uiCorporation)->uiFailed = 1;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // CORPORATION_NONE if they've none.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -631,7 +662,7 @@ uint16 CCityOwners::FindCorporationOf(uint16 uiWho)
 
 	for (ui = 0; ui < masCorporations.NumElements(); ui++)
 	{
-		if (masCorporations.Get(ui)->uiOwner == uiWho)
+		if ((masCorporations.Get(ui)->uiOwner == uiWho) && (masCorporations.Get(ui)->uiFailed == 0))
 		{
 			return ui;
 		}
