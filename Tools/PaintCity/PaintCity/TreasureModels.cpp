@@ -571,18 +571,61 @@ static void MakeNeonSculpture(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeBrassRings(CModels* pcModels)
+static CModel* AddRingStand(CModels* pcModels, const char* szName)
 {
 	CModel*	pcModel;
 
-	pcModel = pcModels->Add("brass rings");
+	pcModel = pcModels->Add(szName);
 	AddPlinth(pcModel, 3.6, 3.6, 1.6, gsTreasuresWarm);
 	pcModel->Cone(2, 1.8, 1.8, .7, .25, 1.6, 2.6, ShinyPaint(gsBrass), FK_LampPost);
-	AddTilted(pcModel, SPoint(1.8, 1.8, 4.9), 2.1, 90, 20, gsBrass, 18, 2);
-	AddTilted(pcModel, SPoint(1.8, 1.8, 4.9), 1.75, 55, 70, gsGold, 18, 2);
-	AddTilted(pcModel, SPoint(1.8, 1.8, 4.9), 1.4, 20, 130, Rgb(240, 206, 130), 18, 2);
 	pcModel->Ball(SPoint(1.8, 1.8, 4.9), .62, ShinyPaint(gsGold), FK_LampPost);
 	pcModel->Room(1, 1, 2, 3, 3, 7, FK_LampPost);
+	return pcModel;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Only what the rings go round: they're drawn over it, from Pictures/Turning.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeBrassRings(CModels* pcModels)
+{
+	AddRingStand(pcModels, "brass rings");
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The outer one is upright, so half a turn brings it back to where it was.
+// The middle one goes the other way.
+//
+//////////////////////////////////////////////////////////////////////////
+void AddRingModels(CModels* pcModels, int32 iWays)
+{
+	CModel*	pcModel;
+	CChars	szName;
+	float64	fDegrees;
+	size	uiFirst;
+	size	ui;
+	int32	i;
+
+	for (i = 0; i < iWays; i++)
+	{
+		fDegrees = 360.0 * i / iWays;
+		szName.Init("brass rings ");
+		szName.Append(i);
+		pcModel = AddRingStand(pcModels, szName.Text());
+		szName.Kill();
+		uiFirst = pcModel->NumSolids();
+		AddTilted(pcModel, SPoint(1.8, 1.8, 4.9), 2.1, 90, 20 + fDegrees / 2, gsBrass, 18, 2);
+		AddTilted(pcModel, SPoint(1.8, 1.8, 4.9), 1.75, 55, 70 - fDegrees, gsGold, 18, 2);
+		AddTilted(pcModel, SPoint(1.8, 1.8, 4.9), 1.4, 20, 130 + fDegrees, Rgb(240, 206, 130), 18, 2);
+		for (ui = uiFirst; ui < pcModel->NumSolids(); ui++)
+		{
+			pcModel->GetSolid(ui)->Turn(0, 1.8, 1.8);
+		}
+	}
 }
 
 

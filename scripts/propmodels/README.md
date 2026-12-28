@@ -16,7 +16,8 @@ do, and so does each of its first words.
 | `props takes <out.png> <names or sheets...>` | A page of what was painted again, each one's guide and then its takes, with which is used and how much of the thing each take has lost: one that has moved or been changed has lost some. `"radio:2"` is one turn, and `"again backs"` every sheet that starts so |
 | `props choose <name> <take>...` | Which take is used, written in `painted/better.json`: `"radio" 2 "mattress:1" 0` |
 | `props backs <out.png> [names...]` | A page of the props whose backs are still plain, or were never painted and look unlike their fronts, the plainest first, or of those named, in all four turns. It says how much of each is flat, how unlike its front it is in colour and in grain, and how big. Some it finds are as they should be: trees, slopes and neon have no back to paint |
-| `props turning` | What turns on a roof, twelve ways round: `Pictures/Turning` |
+| `props turning` | What turns, `Pictures/Turning`: dishes and scanners on roofs twelve ways round, and the brass rings 24 ways for each turn |
+| `props moves <out.png>` | The brass rings going round and the living moss creeping, each frame as the city draws it |
 | `props look <out.png> [names...]` | A page of models to look at: those whose names start so |
 | `props plain look <out.png>`, `guides <strip.png>` or `finish` | The swivel chair, mainframe, tape drive and billboard, whose cells are in `Props.cpp`: a model of each to paint over, and their finished sheets |
 | `props save <file> [names...]` | Their cells and pixels as text, to compare with another's |

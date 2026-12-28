@@ -64,6 +64,7 @@ void	AddMoneyModels(CModels* pcModels);
 void	AddDealerModels(CModels* pcModels);
 void	AddBacks(CModels* pcModels);				//To those of them that would be plain from behind.
 void	AddTurningModels(CModels* pcModels, int32 iTurns);
+void	AddRingModels(CModels* pcModels, int32 iWays);		//The brass rings, each of the ways they are to one another as they go round.
 void	AddPlainModels(CModels* pcModels);			//Not among those.
 
 

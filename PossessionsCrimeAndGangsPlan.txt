@@ -371,7 +371,6 @@ Part 1, what people own (2026-12-28)
 - Things that differ from the plan:
   - There's no locker to see for those with only a bed. They own small things, but where they keep them isn't shown.
   - The ornaments show as plain shapes until PixelLab has painted them.
-  - The moss picture doesn't change and the brass rings don't turn: a prop has one picture today.
 
 Part 2, doors (2026-12-28)
 --------------------------

@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define TURNING_FRAMES		12
 #define TURNING_ACROSS		4
+#define RING_FRAMES			24		//For each of the prop's turns.
+#define RING_ACROSS			12
+#define TURNING_MOST		(RING_FRAMES * PATTERN_TURNS)
 #define TURNING_BOX			96
 #define TURNING_MIDDLE_X	48		//Where the middle of its game cell is in each frame, at its foot.
 #define TURNING_MIDDLE_Y	88
@@ -34,6 +37,7 @@ enum ETurningThing
 {
 	TT_MeshDish,
 	TT_BarScanner,
+	TT_BrassRings,
 
 	TT_Max,
 };
@@ -44,7 +48,7 @@ enum ETurningThing
 class CTurningPictures
 {
 protected:
-	CColourPicture		maacFrames[TT_Max][TURNING_FRAMES];
+	CColourPicture		maacFrames[TT_Max][TURNING_MOST];
 	bool				mabLoaded[TT_Max];
 
 public:

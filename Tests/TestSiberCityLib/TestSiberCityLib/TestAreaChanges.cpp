@@ -23,12 +23,16 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #include "SiberCityLib/CityMaker.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/PlumePictures.h"
+#include "BaseLib/FileUtil.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
+
+
+#define TEST_MOSS_PICTURES	"Output" _FS_ "MossPictures"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -78,6 +82,74 @@ void CheckChangingProp(CChangingPictures* pcPictures, CPictureStore* pcStore, ui
 		iStill += (iChanged > 0) ? 0 : 1;
 	}
 	AssertTrue(iStill <= ((eChange == PC_Fan) ? 3 : ((eChange == PC_Show) ? SCREEN_SHOWS - 1 : 0)));		//A guide's fan is the same after some of a turn, and all its shows are.
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CheckOnlyMossMoves(SChangingPicture* psPicture)
+{
+	size	ui;
+	int32	iGrey;
+
+	iGrey = 0;
+	for (ui = 0; ui < psPicture->asColours.NumElements(); ui++)
+	{
+		iGrey += (*psPicture->asColours.Get(ui) == GetColour(0x8c8c90)) ? 1 : 0;
+	}
+	AssertInt(0, iGrey);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestMossCreeps(CCityMaker* pcMaker)
+{
+	CFileUtil			cFileUtil;
+	CPictureStore		cStore;
+	CChangingPictures	cPictures;
+	CPropPictures		cGuides;
+	CColourPicture		cSheet;
+	CChars				szFileName;
+	size				uiThing;
+	int32				x;
+	int32				y;
+
+	cFileUtil.RemoveDir(TEST_MOSS_PICTURES);
+	cFileUtil.TouchDir(TEST_MOSS_PICTURES _FS_ "Props");
+	cGuides.Init(pcMaker->mcGrid.GetPropTable(), TEST_MOSS_PICTURES);
+	for (uiThing = 0; (uiThing < cGuides.NumThings()) && (cGuides.GetThing(uiThing)->uiProp != PR_MossPicture); uiThing++)
+	{
+	}
+	AssertTrue(uiThing < cGuides.NumThings());
+	cSheet.Init();
+	cGuides.DrawSheet(&cSheet, uiThing);
+	for (y = 0; y < cSheet.GetHeight(); y++)
+	{
+		for (x = 0; x < cSheet.GetWidth(); x++)
+		{
+			if (cSheet.Get(x, y) != COLOUR_CLEAR)
+			{
+				cSheet.Set(x, y, GetColour((y % 5 == 0) ? 0x8c8c90 : ((y % 7 < 3) ? 0x54b068 : 0x265862)));		//Some of it's grey, that never moves.
+			}
+		}
+	}
+	cGuides.GetFileName(&szFileName, "Props", uiThing);
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	cSheet.Kill();
+	cGuides.Kill();
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, TEST_MOSS_PICTURES);
+	cPictures.Init(&cStore, pcMaker->mcGrid.GetPropTable());
+	CheckChangingProp(&cPictures, &cStore, PR_MossPicture, PC_Moss, MOSS_FRAMES);
+	CheckOnlyMossMoves(cPictures.Get(cStore.NumPatternPictures() + cStore.GetPropPictures()->Find(PR_MossPicture, 0)));
+	cPictures.Kill();
+	cStore.Kill();
 }
 
 
@@ -430,6 +502,7 @@ void TestAreaChanges(void)
 	cMaker.Init();
 	cMaker.Make(1);
 	TestChangingProps(&cMaker);
+	TestMossCreeps(&cMaker);
 	TestPartsDontChange(&cMaker);
 	TestAreaChangesDraw(&cMaker);
 	TestAreaDoors(false);

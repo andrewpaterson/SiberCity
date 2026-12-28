@@ -304,6 +304,19 @@ void TestTurningPictures(void)
 	szFileName.Kill();
 	cSheet.Kill();
 
+	cSheet.Init(RING_ACROSS * TURNING_BOX, TURNING_MOST / RING_ACROSS * TURNING_BOX);
+	for (y = 0; y < cSheet.GetHeight(); y++)
+	{
+		for (x = 0; x < cSheet.GetWidth(); x++)
+		{
+			cSheet.Set(x, y, Set32BitColour((uint32)(10 + y / TURNING_BOX * RING_ACROSS + x / TURNING_BOX), (uint32)0, (uint32)0, (uint32)255));
+		}
+	}
+	GetPaintedFileName(&szFileName, TEST_TURNING_PICTURES, "Turning", "brass rings");
+	AssertTrue(cSheet.Save(szFileName.Text()));
+	szFileName.Kill();
+	cSheet.Kill();
+
 	cTurning.Init(TEST_TURNING_PICTURES);
 	AssertTrue(cTurning.Get(PR_Tree, 0, 0) == NULL);
 	AssertTrue(cTurning.Get(PR_BarScanner, 0, 0) == NULL);
@@ -312,6 +325,14 @@ void TestTurningPictures(void)
 	AssertInt(10 + 9, (int32)(cTurning.Get(PR_MeshDish, 3, 0)->Get(5, TURNING_BOX - 1) & 0xff));
 	AssertInt(11, (int32)(cTurning.Get(PR_MeshDish, 0, 9)->Get(5, 5) & 0xff));
 	AssertInt(10, (int32)(cTurning.Get(PR_MeshDish, 0, 9 * TURNING_FRAMES)->Get(5, 5) & 0xff));
+
+	//Each turn of the rings has its own, and starts some of the way round.
+	AssertInt(10, (int32)(cTurning.Get(PR_BrassRings, 0, 0)->Get(5, 5) & 0xff));
+	AssertInt(11, (int32)(cTurning.Get(PR_BrassRings, 0, 4)->Get(5, 5) & 0xff));
+	AssertInt(10, (int32)(cTurning.Get(PR_BrassRings, 0, 4 * RING_FRAMES)->Get(5, 5) & 0xff));
+	AssertInt(10 + RING_FRAMES + 6, (int32)(cTurning.Get(PR_BrassRings, 1, 0)->Get(5, 5) & 0xff));
+	AssertInt(10 + 3 * RING_FRAMES + 18, (int32)(cTurning.Get(PR_BrassRings, 3, 0)->Get(TURNING_BOX - 1, TURNING_BOX - 1) & 0xff));
+	AssertInt(10 + 3 * RING_FRAMES, (int32)(cTurning.Get(PR_BrassRings, 3, 4 * 6)->Get(5, 5) & 0xff));
 	cTurning.Kill();
 }
 

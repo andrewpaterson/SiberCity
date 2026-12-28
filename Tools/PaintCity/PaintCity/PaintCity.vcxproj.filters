@@ -258,6 +258,9 @@
     <ClCompile Include="PropBacks.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="PropMoves.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="PropCommands.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -513,6 +516,9 @@
       <Filter>Source\Models</Filter>
     </ClInclude>
     <ClInclude Include="PropBacks.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PropMoves.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PropCommands.h">

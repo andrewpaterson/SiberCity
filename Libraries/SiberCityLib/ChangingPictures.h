@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHOW_TICKS			160		//How long a big screen has a picture.
 #define WINDOW_FRAMES		2
 #define SHOP_FRAMES			4
+#define MOSS_FRAMES			16
 
 
 //What a picture has in it that changes.
@@ -42,6 +43,7 @@ enum EPictureChange
 	PC_Show,			//Each of a big screen's pictures from its own on, and then between two of them.
 	PC_Beacon,			//As it is, and out.
 	PC_TrafficLight,	//As it is, and then one for each ETrafficLight.
+	PC_Moss,			//MOSS_FRAMES, creeping about and back to how it is.
 };
 
 
@@ -92,6 +94,7 @@ protected:
 	void				MakeShow(CColourPicture* pacFrames, SPropPicture* psProp);
 	void				MakeBeacon(CColourPicture* pacFrames);
 	void				MakeTrafficLight(CColourPicture* pacFrames);
+	void				MakeMoss(CColourPicture* pacFrames);
 	void				TurnTopFan(CColourPicture* pacFrames, SPropPicture* psProp);
 };
 

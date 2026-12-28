@@ -27,13 +27,17 @@ struct STurningThing
 	const char*		szName;
 	uint16			uiProp;
 	int32			iTicks;		//That each way round is shown for.
+	int32			iFrames;	//Once round.
+	int32			iTurns;		//Of the prop, that have frames of their own.  With 1, a turn of the prop is some of the way round.
+	int32			iAcross;	//Its sheet.
 };
 
 
 static const STurningThing	gasTurningThings[TT_Max] =
 {
-	{"mesh dish",	PR_MeshDish,	9},
-	{"bar scanner",	PR_BarScanner,	5},
+	{"mesh dish",	PR_MeshDish,	9,	TURNING_FRAMES,	1,				TURNING_ACROSS},
+	{"bar scanner",	PR_BarScanner,	5,	TURNING_FRAMES,	1,				TURNING_ACROSS},
+	{"brass rings",	PR_BrassRings,	4,	RING_FRAMES,	PATTERN_TURNS,	RING_ACROSS},
 };
 
 
@@ -44,30 +48,32 @@ static const STurningThing	gasTurningThings[TT_Max] =
 //////////////////////////////////////////////////////////////////////////
 void CTurningPictures::Init(const char* szDirectory)
 {
-	CColourPicture	cSheet;
-	CInt32Rect		cBox;
-	CChars			szFileName;
-	int32			iThing;
-	int32			i;
+	const STurningThing*	psThing;
+	CColourPicture			cSheet;
+	CInt32Rect				cBox;
+	CChars					szFileName;
+	int32					iThing;
+	int32					i;
 
 	for (iThing = 0; iThing < TT_Max; iThing++)
 	{
+		psThing = &gasTurningThings[iThing];
 		cSheet.Init();
 		mabLoaded[iThing] = false;
 		if (szDirectory != NULL)
 		{
-			GetPaintedFileName(&szFileName, szDirectory, "Turning", gasTurningThings[iThing].szName);
-			mabLoaded[iThing] = cSheet.LoadSized(szFileName.Text(), TURNING_ACROSS * TURNING_BOX, TURNING_FRAMES / TURNING_ACROSS * TURNING_BOX);
+			GetPaintedFileName(&szFileName, szDirectory, "Turning", psThing->szName);
+			mabLoaded[iThing] = cSheet.LoadSized(szFileName.Text(), psThing->iAcross * TURNING_BOX, psThing->iFrames * psThing->iTurns / psThing->iAcross * TURNING_BOX);
 			szFileName.Kill();
 		}
-		for (i = 0; i < TURNING_FRAMES; i++)
+		for (i = 0; i < TURNING_MOST; i++)
 		{
 			maacFrames[iThing][i].Init();
-			if (mabLoaded[iThing])
+			if (mabLoaded[iThing] && (i < psThing->iFrames * psThing->iTurns))
 			{
 				maacFrames[iThing][i].Kill();
 				maacFrames[iThing][i].Init(TURNING_BOX, TURNING_BOX);
-				GetSheetBox(&cBox, i, TURNING_ACROSS, TURNING_BOX, TURNING_BOX);
+				GetSheetBox(&cBox, i, psThing->iAcross, TURNING_BOX, TURNING_BOX);
 				maacFrames[iThing][i].Draw(&cSheet, &cBox, 0, 0);
 			}
 		}
@@ -87,7 +93,7 @@ void CTurningPictures::Kill(void)
 
 	for (iThing = 0; iThing < TT_Max; iThing++)
 	{
-		for (i = 0; i < TURNING_FRAMES; i++)
+		for (i = 0; i < TURNING_MOST; i++)
 		{
 			maacFrames[iThing][i].Kill();
 		}
@@ -103,13 +109,17 @@ void CTurningPictures::Kill(void)
 //////////////////////////////////////////////////////////////////////////
 CColourPicture* CTurningPictures::Get(uint16 uiProp, uint8 uiTurn, int32 iTick)
 {
-	int32	i;
+	const STurningThing*	psThing;
+	int32					iWay;
+	int32					i;
 
 	for (i = 0; i < TT_Max; i++)
 	{
-		if ((gasTurningThings[i].uiProp == uiProp) && mabLoaded[i])
+		psThing = &gasTurningThings[i];
+		if ((psThing->uiProp == uiProp) && mabLoaded[i])
 		{
-			return &maacFrames[i][(iTick / gasTurningThings[i].iTicks + uiTurn * (TURNING_FRAMES / PATTERN_TURNS)) % TURNING_FRAMES];
+			iWay = (iTick / psThing->iTicks + uiTurn * (psThing->iFrames / PATTERN_TURNS)) % psThing->iFrames;
+			return &maacFrames[i][iWay + ((psThing->iTurns > 1) ? uiTurn * psThing->iFrames : 0)];
 		}
 	}
 	return NULL;

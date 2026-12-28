@@ -26,6 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "Commands.h"
 #include "PropBacks.h"
 #include "PropCommands.h"
+#include "PropMoves.h"
 #include "PropSheets.h"
 #include "PropTables.h"
 #include "PropTakes.h"
@@ -33,6 +34,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define TURNING_WAYS		12		//Round a circle, in rows of so many.
 #define TURNING_ACROSS		4
+#define RING_WAYS			24		//For each turn of what they're on.
+#define RING_ACROSS			12
 #define TURNING_BOX			96
 #define TURNING_MIDDLE_X	48		//Where the middle of its game cell is in each.
 #define TURNING_MIDDLE_Y	88
@@ -239,14 +242,14 @@ static bool DrawGuides(int iArguments, char** aszArguments)
 // Only the part of it that turns.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawWay(CSheet* pcSheet, CModel* pcModel, int32 iWay)
+static void DrawWay(CSheet* pcSheet, CModel* pcModel, int32 iTurn, int32 iBox, int32 iAcross)
 {
 	CModelView	cView;
 	SViewPixel*	psPixel;
 	int32		x;
 	int32		y;
 
-	pcModel->Draw(&cView, 0);
+	pcModel->Draw(&cView, iTurn);
 	for (y = cView.GetTop(); y < cView.GetBottom(); y++)
 	{
 		for (x = cView.GetLeft(); x < cView.GetRight(); x++)
@@ -262,7 +265,7 @@ static void DrawWay(CSheet* pcSheet, CModel* pcModel, int32 iWay)
 		{
 			if (cView.IsSeen(x, y))
 			{
-				pcSheet->SetPaint(iWay % TURNING_ACROSS * TURNING_BOX + x + TURNING_MIDDLE_X, iWay / TURNING_ACROSS * TURNING_BOX + y - MODEL_CELLS * 5 / 2 + TURNING_MIDDLE_Y, cView.Get(x, y)->sColour);
+				pcSheet->SetPaint(iBox % iAcross * TURNING_BOX + x + TURNING_MIDDLE_X, iBox / iAcross * TURNING_BOX + y - MODEL_CELLS * 5 / 2 + TURNING_MIDDLE_Y, cView.Get(x, y)->sColour);
 			}
 		}
 	}
@@ -272,39 +275,51 @@ static void DrawWay(CSheet* pcSheet, CModel* pcModel, int32 iWay)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The models are named after which way round they are.  With more than one
+// turn, a sheet has all the ways of the first and then those of the next.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool DrawWays(CModels* pcModels, const char* szThing, int32 iWays, int32 iTurns, int32 iAcross)
+{
+	CSheet	cSheet;
+	CChars	szName;
+	bool	bResult;
+	int32	i;
+
+	cSheet.Init(iAcross * TURNING_BOX, iWays * iTurns / iAcross * TURNING_BOX);
+	for (i = 0; i < iWays * iTurns; i++)
+	{
+		szName.Init(szThing);
+		szName.Append(" ")->Append(i % iWays);
+		DrawWay(&cSheet, pcModels->Get(szName.Text()), i / iWays, i, iAcross);
+		szName.Kill();
+	}
+	szName.Init(PICTURES_FOLDER "Turning/");
+	szName.Append(szThing)->Append(".png");
+	bResult = cSheet.SaveChanged(szName.Text());
+	szName.Kill();
+	cSheet.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool DrawTurning(int iArguments, char** aszArguments)
 {
-	const char* const	aszNames[] = {"mesh dish", "bar scanner"};
-	CFileUtil			cFileUtil;
-	CModels				cModels;
-	CSheet				cSheet;
-	CChars				szName;
-	bool				bResult;
-	int32				iWay;
-	size				ui;
+	CFileUtil	cFileUtil;
+	CModels		cModels;
+	bool		bResult;
 
 	cModels.Init();
 	AddTurningModels(&cModels, TURNING_WAYS);
+	AddRingModels(&cModels, RING_WAYS);
 	cFileUtil.TouchDir(PICTURES_FOLDER "Turning");
-	bResult = true;
-	for (ui = 0; ui < 2; ui++)
-	{
-		cSheet.Init(TURNING_ACROSS * TURNING_BOX, TURNING_WAYS / TURNING_ACROSS * TURNING_BOX);
-		for (iWay = 0; iWay < TURNING_WAYS; iWay++)
-		{
-			szName.Init(aszNames[ui]);
-			szName.Append(" ")->Append(iWay);
-			DrawWay(&cSheet, cModels.Get(szName.Text()), iWay);
-			szName.Kill();
-		}
-		szName.Init(PICTURES_FOLDER "Turning/");
-		szName.Append(aszNames[ui])->Append(".png");
-		bResult = cSheet.SaveChanged(szName.Text()) && bResult;
-		szName.Kill();
-		cSheet.Kill();
-	}
+	bResult = DrawWays(&cModels, "mesh dish", TURNING_WAYS, 1, TURNING_ACROSS);
+	bResult = DrawWays(&cModels, "bar scanner", TURNING_WAYS, 1, TURNING_ACROSS) && bResult;
+	bResult = DrawWays(&cModels, "brass rings", RING_WAYS, MODEL_TURNS, RING_ACROSS) && bResult;
 	cModels.Kill();
 	printf("what turns is drawn\n");
 	return bResult;
@@ -578,7 +593,8 @@ static const SCommand	gasPropCommands[] =
 	{"takes",	2,	LookAtTakes,	"<out.png> <names or sheets...>",	"a page of what was painted again: each one's guide and its takes, and how much of it they've lost.  \"radio:2\" is one turn"},
 	{"choose",	2,	ChooseTakes,	"<name> <take>...",				"which take is used, in better.json.  \"radio:2\" 0 is none of them for that turn"},
 	{"backs",	1,	FindPlainBacks,	"<out.png> [names...]",			"a page of those whose backs are still plain, or all that are named, in their four turns"},
-	{"turning",	0,	DrawTurning,	"",								"Pictures/Turning, what turns twelve ways round"},
+	{"turning",	0,	DrawTurning,	"",								"Pictures/Turning, what turns, each way round"},
+	{"moves",	1,	LookAtMoves,	"<out.png>",					"What turns or changes in a room, each frame as the city draws it"},
 	{"plain",	1,	RunPlain,		"look <out.png> | guides <strip.png> | finish",	"the swivel chair, mainframe, tape drive and billboard, whose cells are in Props.cpp"},
 	{"look",	1,	Look,			"<out.png> [names...]",			"a page of models: those whose names start so"},
 	{"save",	1,	SaveProps,		"<file> [names...]",			"their cells and pixels as text, to compare with another's"},

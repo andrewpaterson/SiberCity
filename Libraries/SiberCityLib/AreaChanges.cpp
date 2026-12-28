@@ -35,6 +35,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BEACON_ROUND		36
 #define BEACON_ON			12
 #define SCREEN_TICKS		7
+#define MOSS_TICKS			40
 #define SHOW_BETWEEN		4		//Ticks that a big screen has none of its pictures.
 
 
@@ -277,6 +278,9 @@ int32 CAreaChanges::GetFrame(SAreaChange* psChange, CCitySimulation* pcSimulatio
 		//Both its halves are alike.
 		iAt = iTick + psPicture->iLate;
 		return ((iAt % SHOW_TICKS) < SHOW_BETWEEN) ? SCREEN_SHOWS : (iAt / SHOW_TICKS) % SCREEN_SHOWS;
+
+	case PC_Moss:
+		return (iTick / MOSS_TICKS + GetLate(uiOwn)) % MOSS_FRAMES;
 
 	case PC_Beacon:
 		return ((iTick + GetLate(uiOwn)) % BEACON_ROUND < BEACON_ON) ? 0 : 1;

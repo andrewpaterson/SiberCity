@@ -62,7 +62,10 @@ A train is five more such sheets, each a length of a car: its front, its middle,
 and its back. `PaintCity train` makes them from a model.
 
 `Turning` holds what turns on a roof, twelve ways round, 30 degrees apart: 384 by 288, 4 boxes by 3 of 96 by 96, with the
-middle of the game cell it stands on at (48, 88) of each. It's shown in place of the prop of that name.
+middle of the game cell it stands on at (48, 88) of each. It's shown over the prop of that name, whose own picture has only
+what the part stands on. The brass rings of the rich are there too, 24 ways round for each of the four turns, one turn after
+another: 1152 by 768. The picture of living moss has no such sheet: the game makes its frames from its own picture. `PaintCity
+props moves <out.png>` shows every frame of both.
 
 `Concept` holds the art that shows how the city is to look: a street seen from the side, in four layers from the sky to
 the near shops, that share 43 colours. The city doesn't read it. `Strip.png` is a piece of it that's put on each sheet

@@ -158,6 +158,7 @@
     <ClCompile Include="PoseMender.cpp" />
     <ClCompile Include="Prism.cpp" />
     <ClCompile Include="PropBacks.cpp" />
+    <ClCompile Include="PropMoves.cpp" />
     <ClCompile Include="PropCommands.cpp" />
     <ClCompile Include="PropGuides.cpp" />
     <ClCompile Include="PropPainter.cpp" />
@@ -245,6 +246,7 @@
     <ClInclude Include="PoseMender.h" />
     <ClInclude Include="Prism.h" />
     <ClInclude Include="PropBacks.h" />
+    <ClInclude Include="PropMoves.h" />
     <ClInclude Include="PropCommands.h" />
     <ClInclude Include="PropPaintings.h" />
     <ClInclude Include="PropSheets.h" />

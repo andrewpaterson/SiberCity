@@ -30,11 +30,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GLOW_LEAST				60		//How far a lit pixel's brightest of red, green and blue is from its least.
 #define GLOW_BRIGHT				145		//And how bright that is.
 #define TOP_FAN_RADIUS			11.5f	//An air conditioner's, across the screen.
+#define MOSS_UP					2.4f	//How far, in pixels, living moss creeps.
+#define MOSS_ALONG				1.3f
 #define SHOP_DIM_PERCENT		82		//Of a shop's light, when something's on its screens,
 #define SHOP_FAINT_PERCENT		45		//and when its tube is going.
 
 
-static_assert((FAN_TURNS <= CHANGING_FRAMES_MOST) && (SHOP_FRAMES <= CHANGING_FRAMES_MOST) && (1 + NEON_LETTERS <= CHANGING_FRAMES_MOST) && (1 + SCREEN_FRAMES <= CHANGING_FRAMES_MOST) && (SCREEN_SHOWS + 1 <= CHANGING_FRAMES_MOST) &&
+static_assert((FAN_TURNS <= CHANGING_FRAMES_MOST) && (MOSS_FRAMES <= CHANGING_FRAMES_MOST) && (SHOP_FRAMES <= CHANGING_FRAMES_MOST) && (1 + NEON_LETTERS <= CHANGING_FRAMES_MOST) && (1 + SCREEN_FRAMES <= CHANGING_FRAMES_MOST) && (SCREEN_SHOWS + 1 <= CHANGING_FRAMES_MOST) &&
 	(1 + TL_Red + 1 <= CHANGING_FRAMES_MOST), "A changing picture's frames are made in an array of CHANGING_FRAMES_MOST.");
 static_assert(PROP_LEVELS * LEVEL_HEIGHT + CELL_HALF_HEIGHT * 2 <= UINT8_MAX, "SChangingPixel holds how far down a prop's picture a pixel is in 8 bits.");
 
@@ -365,6 +367,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PR_PublicTerminal:	psPicture->eChange = PC_Screen;			psPicture->iFrames = 1 + SCREEN_FRAMES;		break;
 	case PR_TrafficLight:	psPicture->eChange = PC_TrafficLight;	psPicture->iFrames = 1 + TL_Red + 1;		break;
 	case PR_Antenna:		psPicture->eChange = PC_Beacon;			psPicture->iFrames = 2;						break;
+	case PR_MossPicture:	psPicture->eChange = PC_Moss;			psPicture->iFrames = MOSS_FRAMES;			break;
 	default:
 		if (IsBigScreen(psProp->uiProp))
 		{
@@ -392,6 +395,7 @@ void CChangingPictures::LookAtProp(SChangingPicture* psPicture, SPropPicture* ps
 	case PC_Screen:			MakeScreen(acFrames);			break;
 	case PC_Show:			MakeShow(acFrames, psProp);		break;
 	case PC_TrafficLight:	MakeTrafficLight(acFrames);		break;
+	case PC_Moss:			MakeMoss(acFrames);				break;
 	default:				MakeBeacon(acFrames);			break;
 	}
 	AddFrames(psPicture, acFrames, psPicture->iFrames);
@@ -654,6 +658,62 @@ void CChangingPictures::MakeTrafficLight(CColourPicture* pacFrames)
 					bUpper = 2 * y <= iFirst + iLast;
 					bOn = (i == TL_Amber) || (bUpper == (i == TL_Red));
 					pacFrames[1 + i].Set(x, y, bOn ? sLamp : GetColour(0x1e2022));
+				}
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The greens of a picture of living moss, and not its frame, its back or
+// the light over it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsMoss(ARGB32 sColour)
+{
+	return (sColour != COLOUR_CLEAR) && (Get8BitGreenColour(sColour) >= 40) && (Get8BitGreenColour(sColour) >= Get8BitRedColour(sColour)) && (Get8BitBlueColour(sColour) < 170) && (GetSpread(sColour) > 25);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each pixel is what's a little way from it in the first frame, and which
+// way that is goes round once.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::MakeMoss(CColourPicture* pacFrames)
+{
+	ARGB32	sColour;
+	float	fRound;
+	float	fUp;
+	float	fAlong;
+	int32	iAcross;
+	int32	iDown;
+	int32	i;
+	int32	x;
+	int32	y;
+
+	for (i = 1; i < MOSS_FRAMES; i++)
+	{
+		fRound = (float)i * ONCE_ROUND / (float)MOSS_FRAMES;
+		for (y = 0; y < pacFrames[0].GetHeight(); y++)
+		{
+			for (x = 0; x < pacFrames[0].GetWidth(); x++)
+			{
+				if (!IsMoss(pacFrames[0].Get(x, y)))
+				{
+					continue;
+				}
+				fUp = (float)x * 0.45f;
+				fAlong = (float)y * 0.6f;
+				iAcross = x + (int32)floorf(0.5f + MOSS_ALONG * (sinf(fRound + fAlong) - sinf(fAlong)));
+				iDown = y + (int32)floorf(0.5f + MOSS_UP * (sinf(fRound + fUp) - sinf(fUp)));
+				sColour = pacFrames[0].Get(iAcross, iDown);
+				if (IsMoss(sColour))
+				{
+					pacFrames[i].Set(x, y, sColour);
 				}
 			}
 		}
