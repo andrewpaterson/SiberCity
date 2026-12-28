@@ -212,6 +212,43 @@ bool CTestSteps::CanCut(SInt32Vec2 sFrom, SInt32Vec2 sTo)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many sides and corners lead onto what can't be walked on, or off it.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountStepsOff(CTestSteps* pcPaths)
+{
+	SInt32Vec2	sCell;
+	SInt32Vec2	sNext;
+	SInt32Vec2	sStep;
+	int32		iCell;
+	int32		iSide;
+	int32		iOff;
+
+	iOff = 0;
+	for (iCell = 0; iCell < TEST_CITY_WIDTH * TEST_CITY_DEPTH; iCell++)
+	{
+		sCell.Init(iCell % TEST_CITY_WIDTH, iCell / TEST_CITY_WIDTH);
+		for (iSide = 0; iSide < 2 * CS_Max; iSide++)
+		{
+			if (pcPaths->CanGo(sCell, iSide))
+			{
+				sStep = GetSideStep((ECitySide)(iSide % CS_Max));
+				sNext.Init(sCell.x + sStep.x, sCell.y + sStep.y);
+				if (iSide >= CS_Max)
+				{
+					sStep = GetSideStep((ECitySide)((iSide + 1) % CS_Max));
+					sNext.Init(sNext.x + sStep.x, sNext.y + sStep.y);
+				}
+				iOff += (pcPaths->IsWalkable(sCell.x, sCell.y) && pcPaths->IsWalkable(sNext.x, sNext.y)) ? 0 : 1;
+			}
+		}
+	}
+	return iOff;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // How long the shortest way to every game cell is, or -1: each is gone over until none can be come to by less.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -320,6 +357,9 @@ void TestFootPathsWays(void)
 	cMaker.Init();
 	cMaker.Make(4, TEST_CITY_WIDTH, TEST_CITY_DEPTH, 40);
 	InitTestPaths(&cPaths, &cMaker);
+	AssertInt(0, CountStepsOff(&cPaths));
+	cPaths.DropCutOff();
+	AssertInt(0, CountStepsOff(&cPaths));
 	asWay.Init();
 	iWrong = 0;
 	iWays = 0;

@@ -224,7 +224,7 @@ static int32 GetLeastFar(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 //
 // Which ways each game cell can be left by, so that Measure needn't work
-// it out for everybody's home.
+// it out for everybody's home.  One that can't be walked on has none.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFootPaths::FindSteps(void)
@@ -243,7 +243,7 @@ void CFootPaths::FindSteps(void)
 			for (iSide = 0; iSide < CS_Max; iSide++)
 			{
 				sStep = GetSideStep((ECitySide)iSide);
-				if (IsWalkable(x + sStep.x, y + sStep.y) && CanStep(x, y, x + sStep.x, y + sStep.y))
+				if (IsWalkable(x, y) && IsWalkable(x + sStep.x, y + sStep.y) && CanStep(x, y, x + sStep.x, y + sStep.y))
 				{
 					uiSteps |= (uint8)(1 << iSide);
 				}
