@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define RIDE_OFF_TICKS		8	//One in this many of those who get off does on each tick.
 #define RIDE_CLEAR_TICKS	12	//From when someone's got off until others get on.
+#define RIDE_WAIT_MOST		2400	//Ticks that somebody stands at a stop until they walk after all.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -115,7 +116,7 @@ void CCityWalkers::Ride(SCityWalker* psWalker)
 		}
 		return;
 	case WK_Riding:
-		if (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide)
+		if (!psWalker->bDrives && (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide))
 		{
 			mcTurns.LetOut(GetRideDoor(psWalker->uiRide, psLeg->uiCallTo), miTick, RIDE_CLEAR_TICKS);
 			if ((miTick + GetWho(psWalker)) % RIDE_OFF_TICKS == 0)
@@ -133,7 +134,7 @@ void CCityWalkers::Ride(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They've missed the last one, and walk all that's left of their way.  Whoever's up on a platform goes down from it first.
+// They've missed the last one or waited too long, and walk all that's left of their way.  Whoever's up on a platform goes down from it first.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::WalkInstead(SCityWalker* psWalker)
@@ -174,7 +175,7 @@ void CCityWalkers::WaitForRide(SCityWalker* psWalker)
 
 	pcRides = mpcRoutes->GetRides();
 	psLeg = psWalker->GetLeg();
-	if (pcRides->IsOver(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo))
+	if (pcRides->IsOver(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo) || (psWalker->uiStood >= RIDE_WAIT_MOST))
 	{
 		WalkInstead(psWalker);
 		return;
@@ -284,3 +285,60 @@ int32 CCityWalkers::SkipRide(SCityWalker* psWalker, int32 iTicks)
 	}
 	return iTicks;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They drive a bus from now on, from the stop that they're at, and neither get off it nor think of anything else until they're stopped.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::TakeWheel(uint16 uiWho, uint16 uiBus, SPlace sAt)
+{
+	SCityWalker*	psWalker;
+	SRouteLeg		sLeg;
+
+	Stop(uiWho);
+	psWalker = Get(uiWho);
+	psWalker->uiWalked = 0;
+	psWalker->iHidden = 0;
+	psWalker->bGoingOn = false;
+	psWalker->bRunning = false;
+	psWalker->bStill = false;
+	psWalker->uiPaceMost = 0;
+	psWalker->uiLeg = WK_Riding;
+	psWalker->uiRide = uiBus;
+	psWalker->uiParty = 0;
+	psWalker->bDrives = true;
+	memset(&sLeg, 0, sizeof(SRouteLeg));
+	sLeg.uiKind = RL_Ride;
+	sLeg.uiCrossing = CITY_NONE;
+	psWalker->asRoute.Add(&sLeg);
+	PassStop(uiWho, sAt);
+	mauiWalking.Add(&uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they'd be if they got off, which is by the last stop that they've stood at.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::PassStop(uint16 uiWho, SPlace sAt)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = Get(uiWho);
+	psWalker->sFrom = sAt;
+	psWalker->sGoal = sAt;
+	psWalker->GetLeg()->sFrom = sAt;
+	psWalker->GetLeg()->sTo = sAt;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The bus that they drive, or CITY_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityWalkers::GetWheel(uint16 uiWho) { return Get(uiWho)->bDrives ? Get(uiWho)->uiRide : (uint16)CITY_NONE; }
+

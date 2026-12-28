@@ -76,6 +76,16 @@ struct SVehicleKind
 };
 
 
+//Whether a bus takes people.
+enum EBusService
+{
+	SV_Running,
+	SV_LastRun,		//It only sets down whoever's in it.
+	SV_Empty,		//It goes by every stop, but one that it may be on its way to.
+	SV_In,			//It's put away, and isn't in the city.
+};
+
+
 //What a lane is part of.
 enum ETrafficRoad
 {
@@ -198,6 +208,8 @@ struct SCityVehicle
 	uint16		uiCall;			//The stop it comes to next or stands at, in the line's order, or as many as there are.
 	int32		iStands;		//Ticks until it goes on from the stop, or comes back into the city.
 	int32		iStood;			//How long it has stood there.
+	uint8		uiService;		//EBusService.
+	uint16		uiCallOnly;		//Where an empty one stands all the same, or CITY_NONE.
 	uint16		uiTrip;			//Its own trip, or CITY_NONE if it just drives about.
 };
 
@@ -211,7 +223,7 @@ struct SCityVehicle
 //has it.  Whoever's running doesn't ask: they go as soon as none that's on its way would hit them (IsClear),
 //and vehicles stop for whoever's in front of them (AddInRoad).
 //
-//Buses go up and down their lines and stand at every stop.
+//Buses go up and down their lines and stand at every stop, all of them until somebody says which are in (StoreBuses).
 //
 //An ambulance or a police car with its lights on goes faster, the lights change for it, and it doesn't wait for a green one when nothing's in
 //its way.  Whoever's ahead of it goes to the kerb and stops until it's by.  Nobody else goes into a junction that it's nearly at.
@@ -262,6 +274,15 @@ public:
 	uint16				FindBusAt(uint16 uiLine, uint16 uiCall);
 	void				HoldBus(uint16 uiBus);
 	CBusRounds*			GetRounds(void);
+	void				StoreBuses(void);
+	uint16				FindStoredBus(uint16 uiLine);
+	bool				BringOut(uint16 uiBus, uint16 uiLine, uint16 uiLane, int32 iAlong);
+	void				BringIn(uint16 uiBus, uint16 uiLine);
+	bool				CanStoreBus(uint16 uiBus);
+	void				StoreBus(uint16 uiBus);
+	SInt32Vec2			GetLaneCell(uint16 uiLane, int32 iAlong);
+	int32				GetFarAlong(uint16 uiLine, uint16 uiCall);
+	int32				GetLineLength(uint16 uiLine);
 
 	CDriveWays*			GetDriveWays(void);
 	uint16				SetOff(uint8 uiKind, uint8 uiColour, uint16 uiFrom, uint16 uiTo);
@@ -351,6 +372,8 @@ protected:
 	void				PickNext(SCityVehicle* psVehicle);
 
 	SBusCall*			GetNextCall(SCityVehicle* psVehicle);
+	bool				IsPassedBy(SCityVehicle* psBus);
+	void				PassCalls(SCityVehicle* psBus);
 	void				StandAtStop(SCityVehicle* psBus);
 	void				ArriveAtStop(SCityVehicle* psBus);
 	void				Drive(SCityVehicle* psVehicle);

@@ -1178,6 +1178,99 @@ void CCityFounding::AddDrivers(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The city's bus drivers, from among those who still have no work.  Whatever nobody's found for is there for whoever looks for some later.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddBusDrivers(void)
+{
+	CArrayTemplate<SJobless>	asFree;
+	CBusShifts					cShifts;
+	const SWorkKind*			psKind;
+	SBusShift*					psShift;
+	uint16						uiPost;
+	size						uiBest;
+	size						ui;
+
+	if (msParts.pcTraffic == NULL)
+	{
+		return;
+	}
+	asFree.Init();
+	cShifts.Init();
+	FindJobless(&asFree);
+	for (ui = asFree.NumElements(); ui > 0; ui--)
+	{
+		if (mpcPeople->HasBaby(asFree.Get(ui - 1)->uiWho))
+		{
+			asFree.RemoveAt(ui - 1);
+		}
+	}
+	cShifts.Make(&msParts, mpcPeople->NumWhos());
+	psKind = GetWorkKind(FindDriverKind(HK_Depot, VK_Bus));
+	for (ui = 0; ui < cShifts.NumShifts(); ui++)
+	{
+		psShift = cShifts.Get(ui);
+		uiBest = FindBusDriver(&asFree, &cShifts, ui);
+		uiPost = AddPostAt(psShift->sChange.sPlace, &psShift->sHours, (uint16)mpcPeople->Random((int16)psKind->uiWageLeast, (int16)psKind->uiWageMost), psKind->uiDress, psKind->uiRank, HOME_SPOTS_NONE);
+		mpcPeople->GetPost(uiPost)->uiWorkplace = POST_NO_WORKPLACE;
+		mpcPeople->GetPost(uiPost)->uiTask = (uint8)psKind->uiTask;
+		mpcPeople->mcCrews.AddDuty(uiPost, psShift->sChange.uiLine, psShift->sChange.uiCall);
+		if (uiBest < asFree.NumElements())
+		{
+			mpcPeople->GivePost(asFree.Get(uiBest)->uiWho, uiPost);
+			asFree.RemoveAt(uiBest);
+		}
+	}
+	cShifts.Kill();
+	asFree.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever lives nearest to where the shift should begin, or to the next stop along where anybody's near enough to walk there at any hour.  As many as
+// there are if there's nobody.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityFounding::FindBusDriver(CArrayTemplate<SJobless>* pasFree, CBusShifts* pcShifts, size uiShift)
+{
+	CArrayTemplate<SBusChange>	asChanges;
+	SInt32Vec2					sBegins;
+	size						uiChange;
+	size						uiBest;
+	size						ui;
+	int32						iFar;
+	int32						iBest;
+
+	asChanges.Init();
+	pcShifts->FindChanges(uiShift, &asChanges);
+	pcShifts->SetChange(uiShift, asChanges.Get(0));
+	uiBest = pasFree->NumElements();
+	for (uiChange = 0; (uiBest == pasFree->NumElements()) && (uiChange < asChanges.NumElements()); uiChange++)
+	{
+		sBegins = msParts.pcWays->GetStreetCell(asChanges.Get(uiChange)->sPlace);
+		iBest = WAY_TO_POST_MOST;
+		for (ui = 0; ui < pasFree->NumElements(); ui++)
+		{
+			iFar = GetCellsApart(pasFree->Get(ui)->sHome, sBegins);
+			if (iFar < iBest)
+			{
+				iBest = iFar;
+				uiBest = ui;
+			}
+		}
+		if (uiBest < pasFree->NumElements())
+		{
+			pcShifts->SetChange(uiShift, asChanges.Get(uiChange));
+		}
+	}
+	asChanges.Kill();
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where a taxi waits: by somewhere to park near one of the bars not far from its driver's home, as it's those who go home from
 // there that want one, and as far from the others as there is.  False if it can't be driven there from where it's kept.
 //
@@ -1579,6 +1672,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	}
 	FillShops(&asWork);
 	AddDrivers();
+	AddBusDrivers();
 	ShareOutWork();
 	AddWorkmates(&asWorkmates);
 	AddVacancies(&asWork);		//Whoever's moved up leaves a post empty.

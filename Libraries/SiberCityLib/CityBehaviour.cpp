@@ -145,6 +145,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcThings.Init();
 	mcVehicles.Init();
 	mcDrives.Init();
+	mcCrews.Init();
 	masLifts.Init();
 	mcCodes.Init();
 	mcOwners.Init();
@@ -230,6 +231,7 @@ void CCityBehaviour::Free(void)
 	mcOwners.Kill();
 	mcCodes.Kill();
 	masLifts.Kill();
+	mcCrews.Kill();
 	mcDrives.Kill();
 	mcVehicles.Kill();
 	mcThings.Kill();
@@ -285,6 +287,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcOwners.Write(pcFile));
 	ReturnOnFalse(mcMoney.Write(pcFile));
 	ReturnOnFalse(masBroken.Write(pcFile));
+	ReturnOnFalse(mcCrews.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -310,6 +313,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcOwners.Read(pcFile));
 	ReturnOnFalse(mcMoney.Read(pcFile));
 	ReturnOnFalse(masBroken.Read(pcFile));
+	ReturnOnFalse(mcCrews.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 
@@ -371,6 +375,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcVehicles.SetGrid(&msParts.pcCity->mcGrid, ((msParts.pcTraffic != NULL) && (msParts.pcTraffic->NumTrips() > 0)) ? msParts.pcTraffic->GetDriveWays() : NULL);
 	mcVehicles.FindDealers(msParts.pcHomes);
 	mcDrives.Make(this, &mcVehicles, msParts.pcTraffic);
+	mcCrews.Make(this, &msParts);
 	masLifts.ReInit();
 	mcWalkers.SetDrives(&mcDrives);
 	masNow.ReInit();
@@ -619,6 +624,10 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 	uint32	uiSpot;
 	uint8	uiKind;
 
+	if (GetPost(uiPost)->uiTask == PTA_DriveBus)
+	{
+		return GetWorkKind(FindDriverKind(HK_Depot, VK_Bus));
+	}
 	if (IsDriverTask(GetPost(uiPost)->uiTask))
 	{
 		uiKind = (GetPost(uiPost)->uiWorkplace != BEHAVIOUR_NONE) ? GetArea(GetPost(uiPost)->uiWorkplace)->uiKind : (uint8)HK_None;
@@ -637,7 +646,7 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whoever stays where they are has that place first, or somebody who was there before the city was saved might be put somewhere
-// else.  Whoever's going from one building to another is found somewhere on the way.
+// else.  Whoever's going from one building to another is found somewhere on the way, once there are buses for them to be in.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::StartWalks(void)
@@ -651,6 +660,7 @@ void CCityBehaviour::StartWalks(void)
 			mcStanding.Take(uiWho, GetPlace(uiWho));
 		}
 	}
+	mcCrews.Start();
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
 		if (IsGoing(uiWho))
@@ -775,6 +785,7 @@ void CCityBehaviour::Tick(void)
 	PassFightsSeen();
 	PassLifts();
 	mcDrives.Tick();
+	mcCrews.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
@@ -1869,6 +1880,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Phone:
 		FindPhone(uiWho, psAt);
 		return true;
+	case PAT_BusStop:
+		return mcCrews.FindStop(uiWho, &psAt->sPlace);
 	case PAT_Bins:
 		psAt->sPlace = GetOutside(uiWho);
 		UseSpot(uiWho, psArea->uiShared, PAT_Bins, psAt);

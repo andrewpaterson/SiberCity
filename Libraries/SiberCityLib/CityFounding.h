@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CITY_FOUNDING_H__
 #define __CITY_FOUNDING_H__
+#include "BusShifts.h"
 #include "CityBehaviour.h"
 
 
@@ -123,6 +124,8 @@ protected:
 	int32		GetRideMostIn(SCityWork* psWork);
 	size		FindNearestFree(CArrayTemplate<SJobless>* pasFree, uint16 uiLot, int32 iRideMost);
 	void		AddDrivers(void);
+	void		AddBusDrivers(void);
+	size		FindBusDriver(CArrayTemplate<SJobless>* pasFree, CBusShifts* pcShifts, size uiShift);
 	bool		FindTaxiRank(uint16 uiKept, SInt32Vec2 sHome, CArrayTemplate<SInt32Vec2>* pasRanks, SPlace* psDest);
 	void		AddMedics(CPeoplePlan* pcPlan);
 	void		FindMedics(CPeoplePlan* pcPlan, CArrayTemplate<SJobless>* pasFree);

@@ -135,6 +135,7 @@ protected:
 	uint8		GetHolds(uint16 uiVehicle);
 	int32		GetBusTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
 	int32		GetTrainTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
+	bool		IsInService(uint16 uiVehicle);
 	bool		IsBetween(uint16 uiVehicle, uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
 	void		AddNearStop(SInt32Vec2 sCell, uint16 uiStop, uint16 uiFar);
 	void		AddRides(void);

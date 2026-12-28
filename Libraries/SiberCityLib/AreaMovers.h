@@ -46,6 +46,7 @@ struct SAreaMover
 	uint16			uiVehicle;	//and for whatever isn't somebody's vehicle, which this is the COwnedVehicles' number of.
 	uint16			uiDriver;	//An outsider: which vehicle they drive, as the CCityRides number them.  BEHAVIOUR_NONE for anything else.
 	uint16			uiDriven;	//A vehicle that an outsider drives, seen or not: which it is.  BEHAVIOUR_NONE for anything else.
+	uint16			uiAtWheel;	//A vehicle that somebody who lives in the city drives, with people in it: who does.  BEHAVIOUR_NONE for anything else.
 	CColourPicture*	pcWithin;	//If they're riding, what's seen of the inside of what they're in: they're only drawn there.  NULL for anything else.
 	SInt32Vec2		sWithin;	//Where that's upper left is on the area.
 	bool			bMark;		//Only the outline of whoever's marked, over what they ride in.
@@ -141,6 +142,7 @@ protected:
 	bool	IsSeenAt(Ptr<CCityArea> pArea, SAreaMover* psMover, SInt32Vec2 sPoint);
 	bool	IsCovered(Ptr<CCityArea> pArea, size uiSeen, SInt32Vec2 sPoint);
 	size	FindSomebodyAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
+	size	FindDrivenAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
 	bool	IsNear(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 	bool	IsPersonOn(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 	SInt32Vec2	GetCellAt(SInt32Vec3 sPlace);

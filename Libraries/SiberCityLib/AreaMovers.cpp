@@ -58,6 +58,7 @@ void SAreaMover::Init(void)
 	uiVehicle = BEHAVIOUR_NONE;
 	uiDriver = BEHAVIOUR_NONE;
 	uiDriven = BEHAVIOUR_NONE;
+	uiAtWheel = BEHAVIOUR_NONE;
 	pcWithin = NULL;
 	sWithin.Init(0, 0);
 	bMark = false;
@@ -540,13 +541,15 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 	}
 	uiDoors = GetCarrierDoors(psVehicle);
 	MakeVehicle(pArea, &sOutside, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, psVehicle->uiHeading, uiDoors), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading);
-	sOutside.uiDriven = uiVehicle;
+	pcCarried = pcPeople->GetPeopleShown()->GetCarried();
+	sOutside.uiAtWheel = pcCarried->FindDriver(psCarrier, uiVehicle);
+	sOutside.uiDriven = (sOutside.uiAtWheel == BEHAVIOUR_NONE) ? uiVehicle : (uint16)BEHAVIOUR_NONE;
 	sOutside.uiFirst = masParts.NumElements();
 	MakeVehicle(pArea, &sPart, mcVehicles.GetInside(psVehicle->uiKind, psVehicle->uiHeading, uiDoors), psVehicle->sPlace, psVehicle->uiKind, psVehicle->uiHeading);
 	masParts.Add(&sPart);
 	for (ui = 0; ui < psCarrier->uiPlaces; ui++)
 	{
-		if (psCarrier->asPlaces[ui].bDriver)
+		if (psCarrier->asPlaces[ui].bDriver && (sOutside.uiAtWheel == BEHAVIOUR_NONE))
 		{
 			MakeOutsiderWear(&sWear, pcPeople->GetSeed(), uiVehicle);
 			MakePerson(pArea, &sPart, mcPeople.Draw(&sWear, (EPersonPose)psCarrier->asPlaces[ui].uiPose, GetCarrierFacing(&psCarrier->asPlaces[ui], psVehicle->uiHeading), 0), GetCarrierPlace(&psCarrier->asPlaces[ui], psVehicle->sPlace, psVehicle->uiHeading), 0);
@@ -554,7 +557,6 @@ bool CAreaMovers::AddCarrier(Ptr<CCityArea> pArea, CCityBehaviour* pcPeople, uin
 			AddCarried(&sOutside, &sPart);
 		}
 	}
-	pcCarried = pcPeople->GetPeopleShown()->GetCarried();
 	for (ui = 0; ui < pcCarried->NumCarried(); ui++)
 	{
 		if ((pcCarried->Get(pcCarried->GetWho(ui))->uiVehicle == uiVehicle) && pcPeople->GetPeopleShown()->GetShown(pcCarried->GetWho(ui), &sPerson))
@@ -1103,8 +1105,8 @@ size CAreaMovers::FindSomebodyAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Who was drawn at a pixel of the area the last time, or a few pixels from it: the nearest of them.  BEHAVIOUR_NONE if
-// nobody was, or it's an outsider.
+// Who was drawn at a pixel of the area the last time, or a few pixels from it: the nearest of them.  Whoever drives is at any of their vehicle that
+// nobody's nearer at, as few of them can be seen in it.  BEHAVIOUR_NONE if nobody was, or it's an outsider.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CAreaMovers::FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
@@ -1112,34 +1114,52 @@ uint16 CAreaMovers::FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
 	size	uiSeen;
 
 	uiSeen = FindSomebodyAt(pArea, sPoint);
-	return (uiSeen < masSeen.NumElements()) ? masSeen.Get(uiSeen)->uiWho : (uint16)BEHAVIOUR_NONE;
+	if (uiSeen < masSeen.NumElements())
+	{
+		return masSeen.Get(uiSeen)->uiWho;
+	}
+	uiSeen = FindDrivenAt(pArea, sPoint);
+	return (uiSeen < masSeen.NumElements()) ? masSeen.Get(uiSeen)->uiAtWheel : (uint16)BEHAVIOUR_NONE;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The same for an outsider: which vehicle they drive.  They're at any of it that nobody's nearer at, as few of them can be seen in it.
+// The same for an outsider: which vehicle they drive.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CAreaMovers::FindDriverAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
 {
-	size	ui;
+	size	uiSeen;
 
-	ui = FindSomebodyAt(pArea, sPoint);
-	if (ui < masSeen.NumElements())
+	uiSeen = FindSomebodyAt(pArea, sPoint);
+	if (uiSeen < masSeen.NumElements())
 	{
-		return masSeen.Get(ui)->uiDriver;
+		return masSeen.Get(uiSeen)->uiDriver;
 	}
-	for (ui = 0; ui < masSeen.NumElements(); ui++)
-	{
-		if ((masSeen.Get(ui)->uiDriven != BEHAVIOUR_NONE) && IsSeenAt(pArea, masSeen.Get(ui), sPoint) && !IsCovered(pArea, ui, sPoint))
-		{
-			return masSeen.Get(ui)->uiDriven;
-		}
-	}
-	return BEHAVIOUR_NONE;
+	uiSeen = FindDrivenAt(pArea, sPoint);
+	return (uiSeen < masSeen.NumElements()) ? masSeen.Get(uiSeen)->uiDriven : (uint16)BEHAVIOUR_NONE;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which of masSeen is a vehicle with somebody at its wheel that's seen at a pixel, or as many as there are.
+//
+//////////////////////////////////////////////////////////////////////////
+size CAreaMovers::FindDrivenAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
+{
+	size	ui;
+
+	for (ui = 0; ui < masSeen.NumElements(); ui++)
+	{
+		if (((masSeen.Get(ui)->uiDriven != BEHAVIOUR_NONE) || (masSeen.Get(ui)->uiAtWheel != BEHAVIOUR_NONE)) && IsSeenAt(pArea, masSeen.Get(ui), sPoint) && !IsCovered(pArea, ui, sPoint))
+		{
+			return ui;
+		}
+	}
+	return masSeen.NumElements();
+}
 
 //////////////////////////////////////////////////////////////////////////
 //

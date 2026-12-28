@@ -91,6 +91,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	iStopped = -1;
 	uiStood = 0;
 	uiWaited = 0;
+	bDrives = false;
 	uiRoom = 0;
 	sPassing.Init();
 }
@@ -287,7 +288,7 @@ bool CCityWalkers::IsCrossing(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 //
 // Getting on, or on their way from one stop to the next, as there's no way off until it stands at one.  Whoever has gone up to a
-// platform doesn't think better of it either, nor anybody who's got as far as what they drive.
+// platform doesn't think better of it either, nor anybody who's got as far as what they drive, or drives a bus.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityWalkers::IsAboard(uint16 uiWho)
@@ -299,7 +300,7 @@ bool CCityWalkers::IsAboard(uint16 uiWho)
 	{
 		return IsAboard(psWalker->uiBeside);
 	}
-	return (psWalker->uiLeg == WK_GettingOn) || IsAtVehicle(psWalker) || IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
+	return psWalker->bDrives || (psWalker->uiLeg == WK_GettingOn) || IsAtVehicle(psWalker) || IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
 }
 
 
@@ -422,6 +423,7 @@ void CCityWalkers::Stop(uint16 uiWho)
 		psWalker->bUnseen = false;
 	}
 	psWalker->uiLeg = WK_None;
+	psWalker->bDrives = false;
 	psWalker->asRoute.ReInit();
 	psWalker->uiRoute = 0;
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)
@@ -1194,6 +1196,10 @@ SPlace CCityWalkers::GetPlace(uint16 uiWho)
 	if ((psWalker->uiLeg == WK_AtStop) && !IsOnPlatform(psWalker) && mpcPaths->IsWalkable(psWalker->sPlace.x / TRAFFIC_CELL, psWalker->sPlace.y / TRAFFIC_CELL))
 	{
 		return GetStreetPlace(GetWalkCell(psWalker->sPlace));
+	}
+	if (psWalker->bDrives)
+	{
+		return psWalker->sGoal;
 	}
 	if (psWalker->uiLeg == WK_Riding)
 	{

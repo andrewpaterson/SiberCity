@@ -123,6 +123,12 @@
     <ClCompile Include="ServiceHours.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="BusCrews.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="BusShifts.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CardText.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -696,6 +702,15 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="ServiceHours.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="BusCrews.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="BusShifts.h">
+      <Filter>Source\Simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="CityParts.h">
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="CardText.h">

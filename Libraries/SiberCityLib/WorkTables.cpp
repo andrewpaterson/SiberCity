@@ -129,6 +129,7 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_None,	HK_Shop,	PR_Max,	"a shop's driver",	0,	PTA_Deliver,	PDR_Work,	WS_ShopDay,	50,	95,	0,	SV_None,	WV_None},
 	{RK_None,	HK_Warehouse,	PR_Max,	"a delivery driver",	0,	PTA_Deliver,	PDR_Work,	WS_Early,	70,	125,	0,	SV_None,	WV_None},
 	{RK_None,	HK_Depot,	PR_Max,	"a refuse collector",	0,	PTA_Collect,	PDR_Work,	WS_Early,	55,	100,	0,	SV_None,	WV_None},
+	{RK_None,	HK_Depot,	PR_Max,	"a bus driver",	0,	PTA_DriveBus,	PDR_Work,	WS_Early,	75,	130,	0,	SV_None,	WV_None},	//Their hours are the buses' (CBusShifts).
 	{RK_None,	HK_Police,	PR_Max,	"a constable",	0,	PTA_PatrolFar,	PDR_Police,	WS_Always,	110,	180,	0,	SV_None,	WV_None},
 	{RK_None,	HK_Hospital,	PR_Max,	"an ambulance driver",	0,	PTA_DriveAmbulance,	PDR_Medical,	WS_Always,	90,	150,	0,	SV_None,	WV_None},
 	{RK_None,	HK_None,	PR_Max,	"a taxi driver",	0,	PTA_DriveTaxi,	PDR_Street,	WS_Late,	30,	60,	0,	SV_None,	WV_None},	//Before what's paid for each drive.
@@ -162,6 +163,22 @@ uint8 FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The first that's for a task.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 FindWorkKindOf(uint16 uiTask)
+{
+	uint8	ui;
+
+	for (ui = 0; (ui < NumWorkKinds()) && (gasWorkKinds[ui].uiTask != uiTask); ui++)
+	{
+	}
+	return ui;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever drives one kind of vehicle for a kind of workplace.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -169,6 +186,7 @@ uint8 FindDriverKind(uint8 uiHome, uint8 uiVehicle)
 {
 	switch (uiVehicle)
 	{
+	case VK_Bus:			return FindWorkKindOf(PTA_DriveBus);
 	case VK_RubbishTruck:	return FindWorkKind(RK_None, HK_Depot, PR_Max);
 	case VK_Police:			return FindWorkKind(RK_None, HK_Police, PR_Max);
 	case VK_Ambulance:		return FindWorkKind(RK_None, HK_Hospital, PR_Max);

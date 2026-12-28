@@ -1,5 +1,5 @@
-Status: steps 1 and 2 and the hours of step 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
-Next: step 3, bus drivers, whose shifts are also the buses' hours
+Status: steps 1 to 3 and 10 built 2026-12-28; all of parts A and B is being built, on the user's word of that day
+Next: step 4, trains
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -94,6 +94,19 @@ What comes of it:
 3. Bus drivers. Real people from the city, with posts at the depots. They change over at a stop near theirs, and a bus
    without one doesn't run. A guess is up to 30 buses in a big city, so some 60 drivers. The buses are counted before
    any posts are added.
+   - Built 2026-12-28 (BusShifts, BusCrews). A line has a bus for every 80 game cells of it, there and back. All of them
+     are out from five until one, half until nine, the other half again from half past three until half past eleven, and
+     none at night. Seven drivers do for every five that a day needs, and there's no more than one for 40 people.
+   - They sign on at a depot, or by the stop itself where none's near, and wait there. One whose shift is over hands the
+     bus on to them. If nobody waits it sets down whoever's in it, takes nobody else, and goes in once it's out of sight.
+   - A bus from the depot is brought up to its driver by a depot hand, an outsider, and takes nobody until the driver has
+     it. A city too small for a bus on every line has outsiders drive them, as before.
+   - Counted: city 1 has 364 posts, all filled, and city 2 has 298, of which 270 are. 324 and 260 more people have work.
+     City 1 has 118 buses out in the morning, 44 from one, 112 by the evening's rush and 60 after nine. It had 127 all
+     day. City 2 has 87, 36, 84 and 43, of 123.
+   - Over a day city 1 has 1,270 bus rides, where it had 1,540, and city 2 910, where it had 980. People wait 28 minutes
+     of the city's time instead of 19, and 199 and 174 give up and walk, where 63 and 126 did. The busiest street draws
+     as fast as before.
 4. Trains. The same for each length of a car. They're already made from a model, so the split is made there.
    Seats and depths are as in step 1b, for the drivers and whoever's sitting.
 5. Cars, taxis, vans, trucks, police cars, ambulances and rubbish trucks. Who's in each is already known. Parked ones
@@ -124,7 +137,7 @@ B. Buses and trains as a service
       workers will have to live nearer or change jobs, and how many is to be reported to the user.
     - Built (ServiceHours): trains are out of the city by midnight and none comes in until five, with one each way
       before six and after eight in the evening. A ride can't be had that would end after midnight, and whoever's
-      still waiting then walks. Until step 3 buses drive on empty at night, and nobody rides in them.
+      still waiting then walks. Buses go by their drivers' shifts (step 3).
     - Measured: work whose hours leave no time for a ride one way is about 2,480 of 8,280 jobs in city 1 and 2,160 of
       7,570 in city 2. Those people live nearer now: 96 minutes from it instead of 107, and 75 instead of 95. In all
       58 and 84 fewer people have work, about one in a hundred.
@@ -167,7 +180,9 @@ Questions for you
 =================
 Nothing waits for these: each has been built the way it says, and is easy to change.
 
-1. How many buses? City 1 has 127, not the 30 I guessed, and they're nearly empty: 1.5 aboard each at rush hour.
+1. How many buses? City 1 has up to 118 out and 364 drivers, not the 30 and 60 I guessed. They're nearly empty, with one or
+   two aboard each at rush hour, but with fewer people wait longer, as the lines are long. With about 70 of them nearly
+   nobody rode at eight in the morning. BUSES_APART in BusShifts.cpp is the number to change.
 2. Work at night. 58 fewer people in city 1 and 84 in city 2 have work since there are no rides at night, about one in
    a hundred, as nobody without work lives near enough to it. Say if that's too many. Those with far to go to work are
    also wearier: of 30 households with the money for a car and a need of one, about 4 buy it in five days, where 7 did.

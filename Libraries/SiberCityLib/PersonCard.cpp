@@ -161,6 +161,7 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_LayFlowers,	"Laying flowers",					"On the way to lay flowers"},
 	{PTA_Remember,		"At the wall of lights, remembering",	"On the way to the wall of lights"},
 	{PTA_Mend,			"Mending something",				"On the way to mend something"},
+	{PTA_DriveBus,		"Driving a bus",					"On the way to a bus that they're to drive"},
 };
 
 

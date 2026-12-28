@@ -394,7 +394,7 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 				continue;
 			}
 			psVehicle = pcSimulation->GetTraffic()->GetVehicle(psCarried->uiVehicle);
-			iWrong += ((psVehicle->uiKind == VK_Bus) && (GetVehicleOf(pcPeople, uiWho) == psCarried->uiVehicle) && !GetCarrier(VK_Bus)->asPlaces[psCarried->uiPlace].bDriver) ? 0 : 1;
+			iWrong += ((psVehicle->uiKind == VK_Bus) && (GetVehicleOf(pcPeople, uiWho) == psCarried->uiVehicle) && (GetCarrier(VK_Bus)->asPlaces[psCarried->uiPlace].bDriver == (pcPeople->GetWalkers()->GetWheel(uiWho) == psCarried->uiVehicle))) ? 0 : 1;
 			iShared += ((*auiTaken.Get(psCarried->uiVehicle) & (1u << psCarried->uiPlace)) != 0) ? 1 : 0;
 			*auiTaken.Get(psCarried->uiVehicle) |= 1u << psCarried->uiPlace;
 			iUnseen += (pcShown->GetShown(uiWho, &sShown) && (sShown.uiAboard == psCarried->uiVehicle) && sShown.bOn && (GetPassFar(sShown.sPlace, psVehicle->sPlace) < gasVehicleKinds[VK_Bus].iLong * WALK_UNITS / 2)) ? 0 : 1;
@@ -415,7 +415,7 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Those who are in a bus are seen in it and pressed there, and so is its driver, and nobody's found through its roof.  Whoever's marked is outlined
+// Those who are in a bus are seen in it and pressed there, and so is its driver, who's found at its roof as well.  Whoever's marked is outlined
 // over all of it.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -432,9 +432,10 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 	SInt32Vec2				sPoint;
 	uint16					uiWho;
 	uint16					uiSomebody;
+	uint16					uiDriver;
 	int32					iRiders;
 	int32					iDriver;
-	int32					iOnRoof;
+	int32					iOutsider;
 	int32					iDriven;
 
 	psBus = pcSimulation->GetTraffic()->GetVehicle(uiBus);
@@ -449,35 +450,37 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiBefore) > 1000);
 
 	sMiddle = GetMoverPlace(pArea, psBus->sPlace);
+	uiDriver = pcSimulation->GetBehaviour()->GetCrews()->GetCrew(uiBus)->uiDriver;
+	AssertTrue(uiDriver != BEHAVIOUR_NONE);
 	iRiders = 0;
 	iDriver = 0;
+	iOutsider = 0;
 	uiSomebody = BEHAVIOUR_NONE;
 	for (sPoint.y = sMiddle.y - VEHICLE_WHOLE_BOX_Y; sPoint.y < sMiddle.y + VEHICLE_WHOLE_BOX - VEHICLE_WHOLE_BOX_Y; sPoint.y += 2)
 	{
 		for (sPoint.x = sMiddle.x - VEHICLE_WHOLE_BOX_X; sPoint.x < sMiddle.x + VEHICLE_WHOLE_BOX_X; sPoint.x += 2)
 		{
 			uiWho = cMovers.FindWhoAt(pArea, sPoint);
-			if ((uiWho != BEHAVIOUR_NONE) && (pcSimulation->GetBehaviour()->GetPeopleShown()->GetCarried()->Get(uiWho)->uiVehicle == uiBus))
+			if ((uiWho != BEHAVIOUR_NONE) && (uiWho != uiDriver) && (pcSimulation->GetBehaviour()->GetPeopleShown()->GetCarried()->Get(uiWho)->uiVehicle == uiBus))
 			{
 				iRiders++;
 				uiSomebody = uiWho;
 			}
-			iDriver += (cMovers.FindDriverAt(pArea, sPoint) == uiBus) ? 1 : 0;
+			iDriver += (uiWho == uiDriver) ? 1 : 0;
+			iOutsider += (cMovers.FindDriverAt(pArea, sPoint) == uiBus) ? 1 : 0;
 		}
 	}
 	AssertTrue(iRiders > 20);
 	AssertTrue(iDriver > 200);
+	AssertInt(0, iOutsider);
 
 	//Its roof, over its middle, which is pressed for whoever drives it.
-	iOnRoof = 0;
 	iDriven = 0;
 	for (sPoint.x = sMiddle.x - 4; sPoint.x <= sMiddle.x + 4; sPoint.x++)
 	{
 		sPoint.y = sMiddle.y - 12 * FINE_HEIGHT;
-		iOnRoof += (cMovers.FindWhoAt(pArea, sPoint) != BEHAVIOUR_NONE) ? 1 : 0;
-		iDriven += (cMovers.FindDriverAt(pArea, sPoint) == uiBus) ? 1 : 0;
+		iDriven += (cMovers.FindWhoAt(pArea, sPoint) == uiDriver) ? 1 : 0;
 	}
-	AssertInt(0, iOnRoof);
 	AssertInt(9, iDriven);
 	AssertSize(0, cMovers.NumWrong());
 
@@ -487,8 +490,7 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 	cMovers.Draw(pArea->GetImage(), pArea, pcSimulation);
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 60);
 	cMovers.Erase(pArea->GetImage());
-	cMovers.SetMarked(BEHAVIOUR_NONE);
-	cMovers.SetMarkedDriver(uiBus);
+	cMovers.SetMarked(uiDriver);
 	cMovers.Draw(pArea->GetImage(), pArea, pcSimulation);
 	AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 60);
 	cMovers.Erase(pArea->GetImage());
@@ -509,6 +511,57 @@ static void TestCarrierDrawn(CCityMaker* pcMaker, CCitySimulation* pcSimulation,
 	pArea = NULL;
 	cMovers.Kill();
 	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A city with too few people for its buses has outsiders drive them, who are pressed at any of one.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestOutsiderDrives(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CPictureStore			cStore;
+	CAreaMovers				cMovers;
+	CArrayTemplate<uint32>	auiUnmarked;
+	Ptr<CCityArea>			pArea;
+	SCityVehicle*			psBus;
+	SInt32Vec2				sRoof;
+	uint16					uiBus;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 1);
+	AssertSize(0, pSimulation->GetBehaviour()->GetCrews()->NumDuties());
+	TickMinutes(&pSimulation, 1);
+	uiBus = 0;
+	psBus = pSimulation->GetTraffic()->GetVehicle(uiBus);
+	while ((psBus->uiLine == CITY_NONE) || (psBus->uiLane == CITY_NONE) || !pcMaker->mcLayout.IsInside(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL))
+	{
+		uiBus++;
+		psBus = pSimulation->GetTraffic()->GetVehicle(uiBus);
+	}
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	cMovers.Init(&pcMaker->mcGrid, &cStore, TEST_CARRIER_PICTURES);
+	cMovers.SetPlumes(false);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, TEST_CARRIER_WIDTH, TEST_CARRIER_HEIGHT, BD_Max);
+	AssertTrue(pArea->Show(SInt32Vec2(psBus->sPlace.x / TRAFFIC_CELL, psBus->sPlace.y / TRAFFIC_CELL), 1));
+	cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+	sRoof = GetMoverPlace(pArea, psBus->sPlace);
+	sRoof.y -= 12 * FINE_HEIGHT;
+	AssertInt(BEHAVIOUR_NONE, cMovers.FindWhoAt(pArea, sRoof));
+	AssertInt(uiBus, cMovers.FindDriverAt(pArea, sRoof));
+	KeepColours(pArea->GetImage(), &auiUnmarked);
+	cMovers.Erase(pArea->GetImage());
+	cMovers.SetMarkedDriver(uiBus);
+	cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+	AssertTrue(CountChangedColours(pArea->GetImage(), &auiUnmarked) > 60);
+	auiUnmarked.Kill();
+	gcObjects.EnableValidation();
+	pArea = NULL;
+	cMovers.Kill();
+	cStore.Kill();
+	pSimulation = NULL;
 }
 
 
@@ -541,6 +594,7 @@ void TestCarriers(void)
 	TestCarrierDrawn(&cMaker, &pSimulation, uiBus);
 	TestCarriedKeepPlaces(&pSimulation);
 	pSimulation = NULL;
+	TestOutsiderDrives(&cMaker);
 	cMaker.Kill();
 
 	ImageChannelDescriptorKill();

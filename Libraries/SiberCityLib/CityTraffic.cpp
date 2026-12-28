@@ -56,6 +56,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define BUS_HELD_MOST			240		//The longest it stands while people get on.
 #define BUS_HELD				8		//How long it waits for the next to.
 #define BUS_AWAY				200		//Ticks from when it leaves the city until it comes back.
+#define BUS_OUT_ENDS			6		//Game cells of a lane's ends that none's brought out within, so that whoever has leave to come into it has room.
 
 #define TRAFFIC_FAR_OFF			0x100000	//What's further off than this makes no difference to how fast it goes.
 #define LIGHTS_MAIN				320		//Ticks: green for the larger road, for the other, and for neither after each.
@@ -1164,6 +1165,7 @@ void CCityTraffic::AddBuses(size uiMost)
 					psBus->uiColour = PickVehicleColour(VK_Bus, uiLine / 2 * 37 % 100);
 					psBus->iPace = gasVehicleKinds[VK_Bus].iPace;
 					psBus->uiLine = uiLine;
+					psBus->uiCallOnly = CITY_NONE;
 					psBus->uiCall = mcRounds.FindCallAfter(uiLine, uiLane, iAlong);
 					AddVehicle(psBus, uiLane, iAlong);
 					psBus->iSpeed = 0;
@@ -1720,6 +1722,10 @@ void CCityTraffic::ComeBack(SCityVehicle* psBus)
 {
 	uint16	uiLane;
 
+	if (psBus->uiService == SV_In)
+	{
+		return;
+	}
 	if (psBus->iStands > 0)
 	{
 		psBus->iStands--;
@@ -2327,19 +2333,221 @@ int32 CCityTraffic::GetLaneSpeed(STrafficLane* psLane)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The stop that's ahead of it on the lane it's on, NULL if there isn't one.
+// The stop that's ahead of it on the lane it's on, NULL if there isn't one or it's going by it.
 //
 //////////////////////////////////////////////////////////////////////////
 SBusCall* CCityTraffic::GetNextCall(SCityVehicle* psVehicle)
 {
 	SBusCall*	psCall;
 
-	if ((psVehicle->uiLine == CITY_NONE) || psVehicle->bCrossing || (psVehicle->uiCall == mcRounds.NumCalls(psVehicle->uiLine)))
+	if ((psVehicle->uiLine == CITY_NONE) || psVehicle->bCrossing || (psVehicle->uiCall == mcRounds.NumCalls(psVehicle->uiLine)) || IsPassedBy(psVehicle))
 	{
 		return NULL;
 	}
 	psCall = mcRounds.GetCall(psVehicle->uiLine, psVehicle->uiCall);
 	return (psCall->uiLane == psVehicle->uiLane) ? psCall : NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Of the call that it comes to next.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::IsPassedBy(SCityVehicle* psBus) { return (psBus->uiService == SV_Empty) && (psBus->uiCall != psBus->uiCallOnly); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that's empty doesn't stand at those it has gone by.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::PassCalls(SCityVehicle* psBus)
+{
+	SBusCall*	psCall;
+
+	while (!psBus->bCrossing && (psBus->uiCall < mcRounds.NumCalls(psBus->uiLine)) && IsPassedBy(psBus))
+	{
+		psCall = mcRounds.GetCall(psBus->uiLine, psBus->uiCall);
+		if ((psCall->uiLane != psBus->uiLane) || (psBus->iAlong < psCall->iAlong))
+		{
+			return;
+		}
+		psBus->uiCall++;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Before anybody's in one.  From then on there are only those that are brought out.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::StoreBuses(void)
+{
+	size	ui;
+
+	for (ui = 0; ui < masVehicles.NumElements(); ui++)
+	{
+		if (IsBus(masVehicles.Get(ui)))
+		{
+			StoreBus((uint16)ui);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One that's in and has the colours of a line, whichever way along it.  CITY_NONE if they're all out.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityTraffic::FindStoredBus(uint16 uiLine)
+{
+	SCityVehicle*	psBus;
+	size			ui;
+
+	for (ui = 0; ui < masVehicles.NumElements(); ui++)
+	{
+		psBus = masVehicles.Get(ui);
+		if (IsBus(psBus) && (psBus->uiService == SV_In) && (psBus->uiLine / 2 == uiLine / 2))
+		{
+			return (uint16)ui;
+		}
+	}
+	return CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Onto one of its line's lanes, empty.  False if there's no room for it there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::BringOut(uint16 uiBus, uint16 uiLine, uint16 uiLane, int32 iAlong)
+{
+	SCityVehicle*	psBus;
+
+	psBus = masVehicles.Get(uiBus);
+	psBus->iSpeed = 0;
+	if ((iAlong < BUS_OUT_ENDS * TRAFFIC_CELL) || (iAlong > masLanes.Get(uiLane)->iLength - BUS_OUT_ENDS * TRAFFIC_CELL) || !CanMoveOver(psBus, uiLane, iAlong))
+	{
+		return false;
+	}
+	psBus->uiLine = uiLine;
+	psBus->uiCall = mcRounds.FindCallAfter(uiLine, uiLane, iAlong);
+	psBus->uiService = SV_Empty;
+	psBus->uiCallOnly = CITY_NONE;
+	AddVehicle(psBus, uiLane, iAlong);
+	SetPlace(psBus);
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the end of its line, from outside the city, empty.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::BringIn(uint16 uiBus, uint16 uiLine)
+{
+	SCityVehicle*	psBus;
+
+	psBus = masVehicles.Get(uiBus);
+	psBus->uiLine = uiLine;
+	psBus->uiCall = 0;
+	psBus->iStands = 0;
+	psBus->uiService = SV_Empty;
+	psBus->uiCallOnly = CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's out of the city by the end of its line, or it could go from where it is with nothing left waiting for it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityTraffic::CanStoreBus(uint16 uiBus)
+{
+	SCityVehicle*	psBus;
+
+	psBus = masVehicles.Get(uiBus);
+	return (psBus->uiLane == CITY_NONE) || (!psBus->bCrossing && !psBus->bLetIn && (psBus->uiLeaving == CITY_NONE) && (psBus->iStands == 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityTraffic::StoreBus(uint16 uiBus)
+{
+	SCityVehicle*	psBus;
+
+	psBus = masVehicles.Get(uiBus);
+	if (psBus->uiLane != CITY_NONE)
+	{
+		RemoveVehicle(psBus);
+		psBus->uiLane = CITY_NONE;
+	}
+	psBus->iSpeed = 0;
+	psBus->iStands = 0;
+	psBus->uiService = SV_In;
+	psBus->uiCallOnly = CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CCityTraffic::GetLaneCell(uint16 uiLane, int32 iAlong)
+{
+	SInt32Vec2	sPlace;
+
+	sPlace = GetLanePlace(uiLane, iAlong);
+	sPlace.Init(sPlace.x / TRAFFIC_CELL, sPlace.y / TRAFFIC_CELL);
+	return sPlace;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From where a line begins to one of its calls.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetFarAlong(uint16 uiLine, uint16 uiCall)
+{
+	SBusCall*	psCall;
+	size		ui;
+	int32		iFar;
+
+	psCall = mcRounds.GetCall(uiLine, uiCall);
+	iFar = psCall->iAlong;
+	for (ui = 0; mcRounds.GetLane(uiLine, ui) != psCall->uiLane; ui++)
+	{
+		iFar += masLanes.Get(mcRounds.GetLane(uiLine, ui))->iLength;
+	}
+	return iFar;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One way.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityTraffic::GetLineLength(uint16 uiLine)
+{
+	size	ui;
+	int32	iFar;
+
+	iFar = 0;
+	for (ui = 0; ui < mcRounds.NumLanes(uiLine); ui++)
+	{
+		iFar += masLanes.Get(mcRounds.GetLane(uiLine, ui))->iLength;
+	}
+	return iFar;
 }
 
 
@@ -2440,6 +2648,10 @@ void CCityTraffic::Drive(SCityVehicle* psVehicle)
 		}
 		StandAtStop(psVehicle);
 		return;
+	}
+	if (IsBus(psVehicle))
+	{
+		PassCalls(psVehicle);
 	}
 	psCall = GetNextCall(psVehicle);
 	psLane = masLanes.Get(psVehicle->uiLane);

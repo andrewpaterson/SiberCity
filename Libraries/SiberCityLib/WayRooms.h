@@ -71,6 +71,7 @@ struct SCityWalker
 	uint16						uiRoute;	//Which leg of the trip they're on, or as many as there are if they've got there.
 	uint16						uiRide;		//The vehicle they're on, if they're getting on or riding,
 	uint8						uiParty;	//and how many places there they and whoever's at their side have.
+	bool						bDrives;	//It's a bus that they drive, and they stay in it until they're told that they don't any more.
 	uint16						uiStep;		//Which of the way's game cells, of the steps indoors, of the crossing's cells or of the turns up to a stop sNext is.
 	uint16						uiKerbStep;	//The uiStep that uiKerb is of.
 	uint8						uiKerb;		//EWayKerb.  It's asked of everybody each tick, and is the same until their next step or another way.

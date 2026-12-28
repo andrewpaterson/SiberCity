@@ -138,6 +138,9 @@ public:
 	bool			IsOnRide(SCityWalker* psWalker);
 	bool			IsAtVehicle(SCityWalker* psWalker);
 	bool			IsAboard(uint16 uiWho);
+	void			TakeWheel(uint16 uiWho, uint16 uiBus, SPlace sAt);
+	void			PassStop(uint16 uiWho, SPlace sAt);
+	uint16			GetWheel(uint16 uiWho);
 	SPlace			GetPlace(uint16 uiWho);
 	size			NumWalking(void) const;
 	uint16			GetWalking(size ui);

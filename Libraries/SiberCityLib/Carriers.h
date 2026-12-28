@@ -88,9 +88,11 @@ public:
 	size		NumCarried(void) const;
 	uint16		GetWho(size ui);
 	SCarried*	Get(uint16 uiWho);
+	uint16		FindDriver(const SCarrier* psCarrier, uint16 uiVehicle);
 
 protected:
 	uint8		FindFree(const SCarrier* psCarrier, uint16 uiVehicle, uint16 uiWho);
+	uint8		FindDrivers(const SCarrier* psCarrier);
 };
 
 

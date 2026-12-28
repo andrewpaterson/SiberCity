@@ -29,8 +29,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
 #include "CityWalkers.h"
+#include "BusCrews.h"
 #include "CityMoney.h"
 #include "CityOwners.h"
+#include "CityParts.h"
 #include "DoorCodes.h"
 #include "HomeThings.h"
 #include "CityDrives.h"
@@ -50,19 +52,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TALK_TICKS		2		//Between looks for who meets somebody they know on their way,
 #define TALK_LOOKS		32		//and for who has somebody to talk to where they are.
 #define WAY_AS_RECKONED	16		//Of how long a way takes, that it takes what's reckoned.
-
-
-//What the people of a city live among.  All of it outlives them.
-struct SCityParts
-{
-	CCityMaker*		pcCity;
-	CFootPaths*		pcPaths;
-	CIndoorWays*	pcWays;
-	CCityRoutes*	pcRoutes;
-	CCityHomes*		pcHomes;
-	CCityTraffic*	pcTraffic;		//May be NULL,
-	CCityThreads*	pcThreads;		//and so may this, for whatever's done by whoever asks.
-};
 
 
 //Who walks with whom.
@@ -295,6 +284,7 @@ class CCityBehaviour : public CPersonWorld
 {
 friend class CCityFounding;
 friend class CCityDrives;
+friend class CBusCrews;
 CONSTRUCTABLE(CCityBehaviour);
 DESTRUCTABLE(CCityBehaviour);
 protected:
@@ -307,6 +297,7 @@ protected:
 	CHomeThings						mcThings;
 	COwnedVehicles					mcVehicles;
 	CCityDrives						mcDrives;
+	CBusCrews						mcCrews;
 	CArrayTemplate<SLift>	masLifts;		//Those who are waiting for one, or on their way to where they get in.
 	CDoorCodes						mcCodes;
 	CCityOwners						mcOwners;
@@ -455,6 +446,7 @@ public:
 	bool				KeepsPost(uint16 uiWho) override;
 	COwnedVehicles*		GetVehicles(void);
 	CCityDrives*		GetDrives(void);
+	CBusCrews*			GetCrews(void);
 	bool				IsOnRound(uint16 uiWho);
 	uint16				GetWorkVehicle(uint16 uiWho);
 	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);

@@ -302,7 +302,7 @@ void CCarried::Find(CCityBehaviour* pcPeople)
 			continue;	//A baby's on somebody's lap.
 		}
 		psCarrier = GetCarrier(pcPeople->GetParts()->pcTraffic->GetVehicle(uiVehicle)->uiKind);
-		uiPlace = (psCarrier != NULL) ? FindFree(psCarrier, uiVehicle, uiWho) : (uint8)CARRIER_PLACE_NONE;
+		uiPlace = (psCarrier == NULL) ? (uint8)CARRIER_PLACE_NONE : ((pcWalkers->GetWheel(uiWho) == uiVehicle) ? FindDrivers(psCarrier) : FindFree(psCarrier, uiVehicle, uiWho));
 		if (uiPlace != CARRIER_PLACE_NONE)
 		{
 			Get(uiWho)->uiVehicle = uiVehicle;
@@ -347,6 +347,48 @@ uint8 CCarried::FindFree(const SCarrier* psCarrier, uint16 uiVehicle, uint16 uiW
 		uiStanding = (uiStanding == CARRIER_PLACE_NONE) ? uiPlace : uiStanding;
 	}
 	return uiStanding;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which place whoever's at its wheel has.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCarried::FindDrivers(const SCarrier* psCarrier)
+{
+	uint8	uiPlace;
+
+	for (uiPlace = 0; uiPlace < psCarrier->uiPlaces; uiPlace++)
+	{
+		if (psCarrier->asPlaces[uiPlace].bDriver)
+		{
+			return uiPlace;
+		}
+	}
+	return CARRIER_PLACE_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Who's at its wheel, or BEHAVIOUR_NONE if it's nobody who lives in the city.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCarried::FindDriver(const SCarrier* psCarrier, uint16 uiVehicle)
+{
+	SCarried*	psCarried;
+	size		ui;
+
+	for (ui = 0; ui < mauiWho.NumElements(); ui++)
+	{
+		psCarried = Get(GetWho(ui));
+		if ((psCarried->uiVehicle == uiVehicle) && psCarrier->asPlaces[psCarried->uiPlace].bDriver)
+		{
+			return GetWho(ui);
+		}
+	}
+	return BEHAVIOUR_NONE;
 }
 
 
