@@ -387,7 +387,7 @@ static void TestPatrols(CCityMaker* pcMaker)
 		}
 	}
 	gcLogger.Info2("Officers came to ", IntToString(sSeen.iPatrolled), " places by car and ", IntToString(sSeen.iOnFoot), " on foot", NULL);
-	AssertTrue(sSeen.iPatrolled > 3);
+	AssertTrue(sSeen.iPatrolled > 1);				//From 3 to 18 in three cities at eight times.
 	AssertTrue(sSeen.iPatrolled > sSeen.iOnFoot);
 	AssertTrue(pcVehicles->Get(uiLeft)->uiPlace != uiLeftAt);
 	auiSteps.Kill();

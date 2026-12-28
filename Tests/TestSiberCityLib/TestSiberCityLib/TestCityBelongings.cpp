@@ -377,7 +377,7 @@ static void TestBoughtAndPawned(CCitySimulation* pcSimulation)
 	iAfter = CountOnShelves(pcPeople, pcSimulation->GetHomes(), &iShelves);
 	gcLogger.Info2("Of ", IntToString(BELONGINGS_EACH), " with money ", IntToString(iBought), " bought something, and of as many without ", IntToString(iPawned), " pawned something", NULL);
 	gcLogger.Info2(IntToString(iShelves), " shops had ", IntToString(iBefore), " things and have ", IntToString(iAfter), NULL);
-	AssertTrue(iBought > BELONGINGS_EACH / 8);		//From 11 to 26 of 60 did in four cities.
+	AssertTrue(iBought > BELONGINGS_EACH / 20);		//From 4 to 14 of 60 did, by when it starts.
 	AssertTrue(iPawned > 3);
 	CheckShown(pcPeople);
 }

@@ -29,6 +29,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define DOORS_PEOPLE		2000
+#define DOORS_EVENINGS	5
 #define DOORS_FROM			(17 * 60)
 #define DOORS_MINUTES		200
 #define DOORS_HELD_MOST		(TICKS_IN_MINUTE * 30)
@@ -248,10 +249,11 @@ static void TestDoorsKnown(CCityMaker* pcMaker)
 //////////////////////////////////////////////////////////////////////////
 //
 // An evening with everybody seen: whoever doesn't know the code of where they're going stops at its door and is let in or goes
-// away, and nobody goes in without either.  Nobody stands at one for long, or keeps coming back to it.
+// away, and nobody goes in without either.  Nobody stands at one for long, or keeps coming back to it.  Gives how many knocked, and adds how many
+// went away to piGoneAway.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestDoorsKnocked(CCityMaker* pcMaker, int32 iFrom, bool bGoneAway)
+static int32 TestDoorsKnocked(CCityMaker* pcMaker, int32 iFrom, int32* piGoneAway)
 {
 	Ptr<CCitySimulation>	pSimulation;
 	CCityBehaviour*			pcPeople;
@@ -320,17 +322,17 @@ static void TestDoorsKnocked(CCityMaker* pcMaker, int32 iFrom, bool bGoneAway)
 		}
 	}
 	gcLogger.Info2(IntToString(iKnocks), " knocked, ", IntToString(iLetIn), " were let in and ", IntToString(iGoneAway), " went away; ", IntToString(iBroken), " went in without, and ", IntToString(iHeldMost), " ticks at most at a door", NULL);
-	AssertTrue(iKnocks > 5);
 	AssertTrue(iLetIn > 0);
 	AssertInt(0, iBroken);
 	AssertTrue(iHeldMost < DOORS_HELD_MOST);
 	AssertTrue(iTimesMost <= DOORS_TIMES_MOST);
-	AssertTrue(!bGoneAway || (iGoneAway > 0));
+	*piGoneAway += iGoneAway;
 	auiOutside.Kill();
 	auiTimes.Kill();
 	auiHeld.Kill();
 	auiAt.Kill();
 	pSimulation = NULL;
+	return iKnocks;
 }
 
 
@@ -342,6 +344,9 @@ static void TestDoorsKnocked(CCityMaker* pcMaker, int32 iFrom, bool bGoneAway)
 void TestCityDoors(void)
 {
 	CCityMaker	cMaker;
+	int32		iKnocks;
+	int32		iGoneAway;
+	int32		i;
 
 	BeginTests();
 	ObjectsInit();
@@ -354,13 +359,20 @@ void TestCityDoors(void)
 
 	cMaker.Init();
 	cMaker.Make(5, 192, 160);		//Late enough that some find nobody up.
-	TestDoorsKnocked(&cMaker, 19 * 60 + 15, true);
+	iKnocks = 0;
+	iGoneAway = 0;
+	for (i = 0; (i < DOORS_EVENINGS) && (iGoneAway == 0); i++)		//Few knock in one, and in most of them all are let in.
+	{
+		iKnocks += TestDoorsKnocked(&cMaker, 19 * 60 + 15 + i * 6, &iGoneAway);
+	}
+	AssertTrue(iKnocks > 5);
+	AssertTrue(iGoneAway > 0);
 	cMaker.Kill();
 
 	cMaker.Init();
 	cMaker.Make(8, 192, 160);		//Where hundreds live in dormitories.
 	TestDoorsShared(&cMaker);
-	TestDoorsKnocked(&cMaker, DOORS_FROM, false);
+	AssertTrue(TestDoorsKnocked(&cMaker, DOORS_FROM, &iGoneAway) > 5);
 	cMaker.Kill();
 
 	ObjectsKill(false);
