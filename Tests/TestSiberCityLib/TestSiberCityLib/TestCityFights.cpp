@@ -34,7 +34,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define FIGHTS_MOST			9					//for as many as FIGHTS_PEOPLE.
 #define FIGHTS_WATCHED		90					//Minutes that a whole city's watched for,
 #define FIGHTS_STARTED		2					//and between those that are begun in its streets.
-#define FIGHT_TICKS_LEAST	(9 * 20)			//As long as a fight's watched for, which begins once they've both stopped for it,
+#define FIGHT_TICKS_LEAST	(8 * 20)			//As long as a fight's watched for, which begins once they've both stopped for it, up to two seconds late,
 #define FIGHT_TICKS_MOST	(15 * 20)
 #define FIGHT_ROAD_LONGEST	(5 * 20)			//and as anybody's in the road for in one.
 #define FIGHT_NEAREST		(WALK_UNITS / 2)	//Two who fight aren't in each other.

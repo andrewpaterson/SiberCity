@@ -312,7 +312,7 @@ static void TestRoutesInOneLot(STestCity* psCity)
 	gcLogger.Info2("From room to room of a building: ", IntToString(iTried), " ways, ", IntToString(iByStreet), " by the street, and ", IntToString(iNoWay), " parts of them with no way", NULL);
 	AssertTrue(iTried > 200);
 	AssertInt(0, iWrong);
-	AssertTrue(iNoWay * 200 <= iTried);
+	AssertTrue(iNoWay * 500 <= iTried);
 	asWay.Kill();
 	asSteps.Kill();
 	asRoute.Kill();

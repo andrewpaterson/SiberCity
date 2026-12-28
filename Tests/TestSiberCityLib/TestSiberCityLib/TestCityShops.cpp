@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CitySimulation.h"
 #include "SiberCityLib/ShopTables.h"
+#include "SiberCityLib/WorkTables.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
 #include "TestCityHelpers.h"
@@ -64,8 +65,8 @@ static void TestShopTables(void)
 			AssertTrue(GetServicePrice(uiTask, uiShop) < 100);
 		}
 	}
-	AssertInt(19, iDone);
-	AssertInt(5, iFree);	//Pawning, borrowing, hanging about, and what costs what the thing's worth: getting it back or buying it.
+	AssertInt(20, iDone);
+	AssertInt(6, iFree);	//Pawning, borrowing, hanging about, the bank, and what costs what the thing's worth: getting it back or buying it.
 	for (uiService = 0; uiService < SV_Num; uiService++)
 	{
 		AssertTrue(abDone[uiService] || (uiService == SV_Food) || (uiService == SV_Laundry));
@@ -292,6 +293,90 @@ static void TestCityGoesOut(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A bank has its tellers, a guard and a vault behind.  Those with far too much at home take it there within two days, and nobody ever has
+// more cash than money.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestCashInBanks(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	CHouseholds*			pcHouseholds;
+	SHousehold*				psHousehold;
+	const SWorkKind*		psKind;
+	CArrayTemplate<uint16>	auiGiven;
+	SCityRoom*				psRoom;
+	size					ui;
+	uint16					uiPost;
+	uint16					uiHousehold;
+	int32					iTellers;
+	int32					iGuards;
+	int32					iHalls;
+	int32					iVaults;
+	int32					iTaken;
+	int32					iWrong;
+
+	iHalls = 0;
+	iVaults = 0;
+	for (ui = 0; ui < pcMaker->mcRooms.NumRooms(); ui++)
+	{
+		psRoom = pcMaker->mcRooms.GetRoom(ui);
+		iHalls += (psRoom->uiKind == RK_Bank) ? 1 : 0;
+		iVaults += (psRoom->uiKind == RK_Vault) ? 1 : 0;
+	}
+	AssertTrue(iHalls > 0);
+	AssertInt(iHalls, iVaults);
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 9 * 60, 1200, 0);
+	pcPeople = pSimulation->GetBehaviour();
+	pcHouseholds = pcPeople->GetHouseholds();
+	iTellers = 0;
+	iGuards = 0;
+	for (uiPost = 0; uiPost < pcPeople->NumPosts(); uiPost++)
+	{
+		psKind = pcPeople->GetWorkOf(uiPost);
+		if ((psKind != NULL) && (psKind->uiRoom == RK_Bank))
+		{
+			iTellers += (psKind->uiOpens == SV_Bank) ? 1 : 0;
+			iGuards += (psKind->uiOpens == SV_Bank) ? 0 : 1;
+		}
+	}
+	AssertTrue(iTellers >= iHalls * WORK_SHIFTS_MOST);
+	AssertInt(iHalls * WORK_SHIFTS_MOST, iGuards);
+
+	auiGiven.Init();
+	for (uiHousehold = 0; uiHousehold < pcHouseholds->NumHouseholds(); uiHousehold += 5)
+	{
+		psHousehold = pcHouseholds->Get(uiHousehold);
+		if (psHousehold->uiDwelling != BEHAVIOUR_NONE)
+		{
+			psHousehold->iMoney += 5000;
+			psHousehold->uiAtHome = (uint16)(psHousehold->uiAtHome + 5000);
+			auiGiven.Add(&uiHousehold);
+		}
+	}
+	TickMinutes(&pSimulation, 2 * MINUTES_IN_DAY);
+
+	iTaken = 0;
+	for (ui = 0; ui < auiGiven.NumElements(); ui++)
+	{
+		iTaken += (pcHouseholds->Get(*auiGiven.Get(ui))->uiAtHome < 2500) ? 1 : 0;
+	}
+	iWrong = 0;
+	for (uiHousehold = 0; uiHousehold < pcHouseholds->NumHouseholds(); uiHousehold++)
+	{
+		iWrong += (pcHouseholds->GetInBank(uiHousehold) < 0) ? 1 : 0;
+	}
+	gcLogger.Info2(IntToString(iHalls), " banks with ", IntToString(iTellers), " tellers.  Of ", IntToString((int32)auiGiven.NumElements()), " households with too much at home ", IntToString(iTaken), " took it there in two days", NULL);
+	AssertInt(0, iWrong);
+	AssertTrue(iTaken * 4 > (int32)auiGiven.NumElements());
+	auiGiven.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -307,6 +392,7 @@ void TestCityShops(void)
 	TestShopTables();
 	TestShopAreas(&sCity.cMaker, &sCity.cHomes, &sCity.cWays, &sCity.cPaths);
 	TestCityGoesOut(&sCity.cMaker);
+	TestCashInBanks(&sCity.cMaker);
 
 	KillTestCity(&sCity);
 	ObjectsKill(false);

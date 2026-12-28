@@ -130,6 +130,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiArrived.Init();
 	mauiMay.Init();
 	mauiOpen.Init();
+	mauiOpenStill.Init();
 	mauiShelves.Init();
 	mcThings.Init();
 	mcVehicles.Init();
@@ -184,6 +185,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint16>, mauiArrived);
 	U_Unknown(CArrayTemplate<uint8>, mauiMay);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
+	U_Unknown(CArrayTemplate<uint32>, mauiOpenStill);
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
 	U_Unknown(CHomeThings, mcThings);
 	U_Unknown(COwnedVehicles, mcVehicles);
@@ -204,6 +206,7 @@ void CCityBehaviour::Free(void)
 	mcVehicles.Kill();
 	mcThings.Kill();
 	mauiShelves.Kill();
+	mauiOpenStill.Kill();
 	mauiOpen.Kill();
 	mauiArrived.Kill();
 	mauiMay.Kill();
@@ -310,6 +313,9 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mauiOpen.ReInit();
 	mauiOpen.AddNum(msParts.pcHomes->NumAreas());
 	mauiOpen.Zero();
+	mauiOpenStill.ReInit();
+	mauiOpenStill.AddNum(msParts.pcHomes->NumAreas());
+	mauiOpenStill.Zero();
 	mcWalkers.Make(msParts.pcPaths, msParts.pcWays, msParts.pcRoutes, msParts.pcTraffic, NumWhos(), muiSeed, msParts.pcThreads);
 	mcStanding.Make(msParts.pcHomes, msParts.pcWays, msParts.pcPaths, msParts.pcTraffic, NumWhos());
 	mcTroubles.Make(msParts.pcWays, msParts.pcPaths);

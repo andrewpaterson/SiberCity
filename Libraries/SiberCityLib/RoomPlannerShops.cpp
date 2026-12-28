@@ -46,6 +46,7 @@ static const SShopKind	gasShopKinds[SHOP_KINDS] =
 	{RK_Karaoke,	RK_Booth,		24,		130,	45,		5,		false},
 	{RK_Clinic,		RK_Surgery,		14,		80,		45,		5,		true},
 	{RK_Pharmacy,	RK_Stockroom,	9,		60,		70,		5,		false},
+	{RK_Bank,		RK_Vault,		24,		220,	68,		4,		false},
 	{RK_CornerShop,	RK_None,		1,		400,	100,	1,		false},	//Where nothing else would go.
 };
 

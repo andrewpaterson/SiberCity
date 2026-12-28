@@ -32,6 +32,7 @@ A picture that hasn't changed isn't written again.
 | `NeonModels`, `WallModels` | Neon in six colours, and signs that are out; buttresses, ledges, pipes and the like on outside walls |
 | `IndoorModels`, `OutdoorModels` | More for rooms, and more for streets, parks, yards, roofs, the canal and the lines, with other designs of lamps, bins and benches |
 | `TreasureModels` | The ornaments of the rich |
+| `MoneyModels` | What's in banks |
 | `PlainModels` | The four whose cells are in `Props.cpp` |
 
 A model is in fine cells, 8 to a game cell: x east, y south, z up, with its front to the south. A part that `Keep` is called on

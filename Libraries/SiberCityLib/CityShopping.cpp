@@ -31,6 +31,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define LOCKERS_BY		61		//So that nobody has the same locker each time.
 #define NOT_AT_IT		2		//Steps before someone's at what they came for.
+#define OPEN_STILL		150		//Minutes, that a bank has to be open for if anybody's to set out for it.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -45,6 +46,7 @@ void CCityBehaviour::FindOpen(void)
 	uint16				uiPost;
 
 	mauiOpen.Zero();
+	mauiOpenStill.Zero();
 	for (uiPost = 0; uiPost < NumPosts(); uiPost++)
 	{
 		psPost = GetPost(uiPost);
@@ -56,6 +58,10 @@ void CCityBehaviour::FindOpen(void)
 		if ((psKind != NULL) && (psKind->uiOpens != SV_None) && IsDue(psPost->uiWho, 0) && IsAtShop(psPost->uiWho, psPost->uiWorkplace))
 		{
 			*mauiOpen.Get(psPost->uiWorkplace) |= ((uint32)1 << psKind->uiOpens) | ((psKind->uiOpens == SV_Pawn) ? (uint32)1 << SV_Goods : 0);	//What's pawned there is sold there.
+			if (IsDue(psPost->uiWho, OPEN_STILL))
+			{
+				*mauiOpenStill.Get(psPost->uiWorkplace) |= (uint32)1 << psKind->uiOpens;
+			}
 		}
 	}
 }
@@ -111,6 +117,10 @@ bool CCityBehaviour::MayTake(uint16 uiWho, uint32 uiOffer)
 	{
 		return true;
 	}
+	if ((uiService == SV_Bank) && (mpSteps->Get(uiWho)->sWant.uiOffer != uiOffer) && ((*mauiOpenStill.Get(psOffer->uiArea) & ((uint32)1 << SV_Bank)) == 0))
+	{
+		return false;		//It'd be shut by the time that they were there.
+	}
 	return IsOpen(psOffer->uiArea, uiService) && ((uiService == SV_Eating) || (uiService == SV_Stall) || (GetWorkArea(uiWho) == BEHAVIOUR_NONE));
 }
 
@@ -124,7 +134,7 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 {
 	SOffer*	psOffer;
 
-	if ((psStep->uiAct == PAC_Pay) && (uiOffer != ITEM_NONE))
+	if (((psStep->uiAct == PAC_Pay) || (psStep->uiAct == PAC_Bank)) && (uiOffer != ITEM_NONE))
 	{
 		psOffer = mpOffers->Get(uiOffer);
 		if ((GetArea(psOffer->uiArea)->uiArea == HA_Shop) && (GetServiceOf(psOffer->uiTask) != SV_None) && !IsOpen(psOffer->uiArea, GetServiceOf(psOffer->uiTask)))

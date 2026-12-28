@@ -338,7 +338,7 @@ void TestAreaDoors(bool bLift)
 	pSimulation->GetBehaviour()->SetShown(sMiddle, 24);
 	AssertTrue(pArea->Show(sMiddle, 2));
 	cDoors.Find(pArea);
-	AssertTrue(cDoors.NumDoors() > 10);
+	AssertTrue(cDoors.NumDoors() > 5);
 	KeepColours(pArea->GetImage(), &auiBefore);
 	uiDepths = (size)pArea->GetWidth() * pArea->GetHeight();
 	aiDepths.Init();

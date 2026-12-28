@@ -912,6 +912,12 @@ enum EProp
 	PR_PorcelainVase,
 	PR_SilverTeaSet,
 	PR_MeteoriteCase,
+	PR_BankCounter,
+	PR_VaultDoor,
+	PR_DepositBoxes,
+	PR_CashTrolley,
+	PR_RopePosts,
+	PR_SlipDesk,
 
 	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 

@@ -137,7 +137,7 @@ struct SShopKind
 };
 
 
-#define SHOP_KINDS		14
+#define SHOP_KINDS		15
 
 
 //Some of a way with room beside it, along which rooms are cut.

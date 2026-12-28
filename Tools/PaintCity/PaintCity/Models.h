@@ -59,6 +59,7 @@ void	AddGroundModels(CModels* pcModels);
 void	AddIndoorModels(CModels* pcModels);
 void	AddOutdoorModels(CModels* pcModels);
 void	AddTreasureModels(CModels* pcModels);
+void	AddMoneyModels(CModels* pcModels);
 void	AddTurningModels(CModels* pcModels, int32 iTurns);
 void	AddPlainModels(CModels* pcModels);			//Not among those.
 

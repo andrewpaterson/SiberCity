@@ -945,6 +945,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	uint8						uiLonger;
 	size						ui;
 	bool						bYoung;
+	bool						bBaby;
 
 	uiLonger = WAY_AS_RECKONED;
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
@@ -968,9 +969,11 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 		psHousehold = pcPlan->GetHousehold(ui);
 		uiKind = mpcPeople->GetArea(psHousehold->uiDwelling)->uiKind;
 		bYoung = false;
+		bBaby = false;
 		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
 		{
 			bYoung = bYoung || (mpcPeople->GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge <= CAG_Child);
+			bBaby = bBaby || (mpcPeople->GetCreature((uint16)(psHousehold->uiFirst + uiMember))->uiAge == CAG_Baby);
 		}
 		msParts.pcPaths->Measure(&asHomes, ui);
 		for (uiMember = 0; uiMember < psHousehold->uiPeople; uiMember++)
@@ -979,7 +982,7 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 			uiAge = mpcPeople->GetCreature(uiWho)->uiAge;
 			if (uiAge == CAG_Grown)
 			{
-				if (bYoung && (uiMember == 1) && (mpcPeople->Random(0, 99) < 55))
+				if (bYoung && (uiMember == 1) && ((mpcPeople->Random(0, 99) < 55) || bBaby))
 				{
 					continue;	//They look after whoever's small.
 				}

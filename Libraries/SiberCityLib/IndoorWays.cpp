@@ -667,20 +667,20 @@ bool CIndoorWays::FindWay(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SP
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whichever stair or lift there is between their storeys, and failing that down one to the ground and up another, as between the
+// bedrooms of two houses side by side.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CIndoorWays::FindWayBy(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, SPlace sTo, const SIndoorShun* psShun)
 {
-	SRoomCore*	psCore;
 	SInt32Vec2	sAt;
-	uint16		uiRoom;
 	uint16		uiLot;
 	uint16		uiCore;
 	int32		iStorey;
 	int32		iTo;
 
-	pasDest->ReInit();
 	uiLot = GetLotOf(sFrom);
+	pasDest->ReInit();
 	if ((uiLot == CITY_NONE) || (uiLot != GetLotOf(sTo)))
 	{
 		return false;
@@ -688,33 +688,71 @@ bool CIndoorWays::FindWayBy(CArrayTemplate<SIndoorStep>* pasDest, SPlace sFrom, 
 	iStorey = GetPlaceStorey(sFrom);
 	iTo = GetPlaceStorey(sTo);
 	sTo = GetStandNear(uiLot, sTo);
+	uiCore = GetCoreOf((iStorey > iTo) ? sFrom : sTo);
+	sAt = AddStart(pasDest, uiLot, sFrom);
+	if (((iStorey == iTo) || AddCoreWay(pasDest, uiCore, iStorey, &sAt, iTo, psShun)) && AddLine(pasDest, uiLot, iTo, sAt, GetPlaceFine(sTo), psShun))
+	{
+		return true;
+	}
+	if ((iStorey <= 0) || (iTo <= 0) || (GetCoreOf(sFrom) == GetCoreOf(sTo)))
+	{
+		return false;
+	}
+	pasDest->ReInit();
+	sAt = AddStart(pasDest, uiLot, sFrom);
+	return AddCoreWay(pasDest, GetCoreOf(sFrom), iStorey, &sAt, 0, psShun) && AddCoreWay(pasDest, GetCoreOf(sTo), 0, &sAt, iTo, psShun) &&
+		AddLine(pasDest, uiLot, iTo, sAt, GetPlaceFine(sTo), psShun);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody who's somewhere that nobody can stand goes to the nearest that they can first.  Where they are then.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 CIndoorWays::AddStart(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiLot, SPlace sFrom)
+{
+	SInt32Vec2	sAt;
+
 	sAt = GetPlaceFine(GetStandNear(uiLot, sFrom));
 	if ((sAt.x != GetPlaceFine(sFrom).x) || (sAt.y != GetPlaceFine(sFrom).y))
 	{
-		AddStep(pasDest, sAt, iStorey, false, CITY_NONE);
+		AddStep(pasDest, sAt, GetPlaceStorey(sFrom), false, CITY_NONE);
 	}
-	if (iStorey != iTo)
+	return sAt;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The stair, and the lift if there is one, that whoever's there goes by, or CITY_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CIndoorWays::GetCoreOf(SPlace sPlace)
+{
+	uint16	uiRoom;
+
+	uiRoom = GetRoomAt(sPlace);
+	return (uiRoom != CITY_NONE) ? masRooms.Get(uiRoom)->uiCore : (uint16)CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// From one storey to another by the lift, if there's one that's worth it, or by the stair.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIndoorWays::AddCoreWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCore, int32 iStorey, SInt32Vec2* psAt, int32 iTo, const SIndoorShun* psShun)
+{
+	if (uiCore == CITY_NONE)
 	{
-		uiRoom = GetRoomAt((iStorey > iTo) ? sFrom : sTo);
-		if ((uiRoom == CITY_NONE) || (masRooms.Get(uiRoom)->uiCore == CITY_NONE))
-		{
-			return false;
-		}
-		uiCore = masRooms.Get(uiRoom)->uiCore;
-		psCore = mpcRooms->GetCore(uiCore);
-		if (psCore->bLift && (psShun->bStair || (abs(iTo - iStorey) > STAIR_STOREYS) || (*mauiOnStairs.Get(uiCore) >= STAIR_BUSY)))
-		{
-			if (!AddLiftWay(pasDest, uiCore, iStorey, &sAt, iTo, psShun))
-			{
-				return false;
-			}
-		}
-		else if (psShun->bStair || !AddStairWay(pasDest, uiCore, iStorey, &sAt, iTo, psShun))
-		{
-			return false;
-		}
+		return false;
 	}
-	return AddLine(pasDest, uiLot, iTo, sAt, GetPlaceFine(sTo), psShun);
+	if (mpcRooms->GetCore(uiCore)->bLift && (psShun->bStair || (abs(iTo - iStorey) > STAIR_STOREYS) || (*mauiOnStairs.Get(uiCore) >= STAIR_BUSY)))
+	{
+		return AddLiftWay(pasDest, uiCore, iStorey, psAt, iTo, psShun);
+	}
+	return !psShun->bStair && AddStairWay(pasDest, uiCore, iStorey, psAt, iTo, psShun);
 }
 
 

@@ -98,6 +98,7 @@
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="ModelPaints.cpp" />
     <ClCompile Include="Models.cpp" />
+    <ClCompile Include="MoneyModels.cpp" />
     <ClCompile Include="NeonModels.cpp" />
     <ClCompile Include="OfficeModels.cpp" />
     <ClCompile Include="OutdoorModels.cpp" />

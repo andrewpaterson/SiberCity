@@ -44,6 +44,7 @@ enum EShopService
 	SV_Street,		//Outside its door, or about its machines: somewhere to hang about.
 	SV_Stall,		//Something to eat, from a stall in the street.
 	SV_Goods,		//Something to keep.
+	SV_Bank,		//Cash paid in, or drawn out.
 
 	SV_Num,
 	SV_None = SV_Num,
@@ -53,6 +54,7 @@ enum EShopService
 #define PRICE_OF_WASH		5		//A load, where the machine isn't theirs.
 #define QUEUE_AT_SHOPS		3		//How many wait their turn at each place,
 #define QUEUE_AT_CLINIC		8
+#define QUEUE_AT_BANK		8
 
 
 uint8	GetServiceOf(uint16 uiTask);

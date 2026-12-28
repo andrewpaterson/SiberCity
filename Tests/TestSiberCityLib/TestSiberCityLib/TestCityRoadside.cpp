@@ -421,6 +421,26 @@ static EWayKerb FindKerbAhead(CCitySimulation* pcSimulation, SCityWalker* psWalk
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the road's all round them.  Whoever goes round a corner may have a few centimetres of it under them, and hasn't gone out into it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsWellInRoad(CFootPaths* pcPaths, SInt32Vec3 sPlace)
+{
+	int32	i;
+
+	for (i = 0; i < 4; i++)
+	{
+		if (!pcPaths->IsRoad((sPlace.x + (((i & 1) != 0) ? WALK_UNITS : -WALK_UNITS)) / TRAFFIC_CELL, (sPlace.y + (((i & 2) != 0) ? WALK_UNITS : -WALK_UNITS)) / TRAFFIC_CELL))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Eight minutes of a big city: how many walked in the road by choice.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -472,7 +492,7 @@ static int32 WatchRoads(CCityMaker* pcMaker, int32 iMinute)
 			}
 			iOut += (pcWalkers->GetRoadside(uiWho) == RO_Out) ? 1 : 0;
 			iUnder += IsUnderAny(pSimulation->GetTraffic(), psWalker->sPlace) ? 1 : 0;
-			iWrong += ((pcPeople->GetCreature(uiWho)->uiAge <= CAG_Child) || (pcPeople->GetCreature(uiWho)->uiAge == CAG_Old)) ? 1 : 0;
+			iWrong += (((pcPeople->GetCreature(uiWho)->uiAge <= CAG_Child) || (pcPeople->GetCreature(uiWho)->uiAge == CAG_Old)) && IsWellInRoad(pcPeople->GetParts()->pcPaths, psWalker->sPlace)) ? 1 : 0;
 			if (pcWalkers->GetRoadside(uiWho) == RO_Out)
 			{
 				szText.Init();

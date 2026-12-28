@@ -81,6 +81,9 @@
     <ClCompile Include="Models.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
+    <ClCompile Include="MoneyModels.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="NeonModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
