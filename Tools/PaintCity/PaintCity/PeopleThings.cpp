@@ -32,7 +32,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define THING_UP		18
 #define THING_WIDE		28
 #define THING_HIGH		28
-#define THING_SHEETS	3
+#define THING_SHEETS	4
 #define THINGS_ON_SHEET	4
 #define THING_CELL		32			//On what's painted, and 64 high, with those from behind under those from in front.
 #define THING_CELL_HIGH	64
@@ -43,6 +43,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PILE_LESS		5
 #define PILE_LEAST		12
 #define SHRINK_SAMPLES	4
+#define CRATE_DEEP		.44			//From its middle to its front, to its side, and from its bottom to its top.
+#define CRATE_HALF		.64
+#define CRATE_HIGH		.92
+#define CRATE_EDGE		.09
 
 
 //What people carry, and what lies about.  What's carried hangs from where the hands are, and what lies about from the ground it's on.
@@ -196,6 +200,44 @@ static void MakeDrink(CFigure* pcFigure)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A steel case with ribbed sides, a frame along its edges and a tag at each end.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeCrate(CFigure* pcFigure)
+{
+	float64	x;
+	float64	y;
+	float64	z;
+	int32	i;
+	int32	j;
+
+	for (i = 0; i <= 6; i++)
+	{
+		z = CRATE_EDGE + i * (CRATE_HIGH - CRATE_EDGE * 2) / 6;
+		for (j = 0; j <= 8; j++)
+		{
+			x = -CRATE_DEEP + j * CRATE_DEEP / 4;
+			pcFigure->Limb(Vec(x, -CRATE_HALF, z), Vec(x, CRATE_HALF, z), CRATE_EDGE, CRATE_EDGE, (uint8)((i % 3 == 1) ? BT_Dark : BT_Cloth));
+		}
+	}
+	for (i = -1; i <= 1; i += 2)
+	{
+		x = i * (CRATE_DEEP + .02);
+		for (j = -1; j <= 1; j += 2)
+		{
+			y = j * (CRATE_HALF + .02);
+			pcFigure->Limb(Vec(x, y, .04), Vec(x, y, CRATE_HIGH - .12), .07, .07, BT_Metal);
+			z = (j < 0) ? .04 : CRATE_HIGH;
+			pcFigure->Limb(Vec(x, -CRATE_HALF + .12, z), Vec(x, CRATE_HALF, z), .07, .07, BT_Metal);
+			pcFigure->Limb(Vec(-CRATE_DEEP + .12, i * CRATE_HALF, z), Vec(CRATE_DEEP, i * CRATE_HALF, z), .07, .07, BT_Metal);
+		}
+		pcFigure->Ball(Vec(i * (CRATE_DEEP + .06), .26, .50), .12, BT_Trim);
+	}
+}
+
+
 //In the order of EPersonThing in PersonThings.h.  The colours are none, skin, hair, cloth, trim, dark, metal and light.
 static const SThingModel	gasThings[] =
 {
@@ -208,6 +250,7 @@ static const SThingModel	gasThings[] =
 	{"sack", MakeSack, {{}, {}, {}, {}, {}, {46, 52, 56}}},
 	{"washing", MakeWashing, {{}, {}, {}, {82, 128, 132}, {150, 62, 52}, {}, {112, 122, 124}, {196, 188, 160}}},
 	{"drink", MakeDrink, {{}, {}, {}, {}, {}, {34, 38, 42}, {112, 122, 124}, {222, 104, 150}}},
+	{"crate", MakeCrate, {{}, {}, {}, {72, 100, 104}, {222, 150, 60}, {40, 54, 58}, {140, 152, 154}}},
 };
 
 
@@ -279,7 +322,7 @@ struct SSmallerThing
 };
 
 
-static const int32			gaaiThingSheets[THING_SHEETS][THINGS_ON_SHEET] = {{0, 1, 3, 2}, {4, 5, 6, 8}, {7, -1, -1, -1}};
+static const int32			gaaiThingSheets[THING_SHEETS][THINGS_ON_SHEET] = {{0, 1, 3, 2}, {4, 5, 6, 8}, {7, -1, -1, -1}, {9, -1, -1, -1}};
 static const int32			gaiModelled[] = {0, 1, 5};			//What came back as no more than the model, or as something else.
 static const SSmallerThing	gasSmaller[] = {{2, 7, 9}, {3, 11, 6}};
 
