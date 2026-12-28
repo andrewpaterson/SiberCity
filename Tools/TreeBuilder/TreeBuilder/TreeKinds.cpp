@@ -101,6 +101,12 @@ static const STreeKind		gasTreeKinds[] =
 	{"reed",				"Reeds",				TKG_Plant,	0, 1, 19.0f, 7.2f, NULL},
 	{"blue-fescue",		"Blue fescue",			TKG_Plant,	0, 1, 8.0f, 7.0f, NULL},
 	{"maize",			"Maize",				TKG_Plant,	0, 1, 20.0f, 7.0f, NULL},
+	{"red-grass",		"Red grass",			TKG_Plant,	0, 1, 15.0f, 7.4f, NULL},
+	{"spinifex",			"Spinifex",				TKG_Plant,	0, 1, 10.0f, 7.6f, NULL},
+	{"feather-grass",	"Feather grass",		TKG_Plant,	0, 1, 14.0f, 7.4f, NULL},
+	{"bluegrass",		"Kentucky bluegrass",	TKG_Plant,	0, 1, 6.0f, 7.6f, NULL},
+	{"bermuda-grass",	"Bermuda grass",		TKG_Plant,	0, 1, 9.0f, 7.6f, NULL},
+	{"st-augustine",		"St Augustine grass",	TKG_Plant,	0, 1, 7.0f, 7.6f, NULL},
 };
 
 

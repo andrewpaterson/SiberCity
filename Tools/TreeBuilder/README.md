@@ -102,6 +102,12 @@ The first eight are the city's.  A tree is grown and has an age.  A plant is mad
 | `reed` | Common reed, *Phragmites australis* | a plant |
 | `blue-fescue` | Blue fescue, *Festuca glauca* | a plant |
 | `maize` | Maize, *Zea mays* | a plant |
+| `red-grass` | Red grass, *Themeda triandra* | a plant |
+| `spinifex` | Spinifex, *Triodia scariosa* | a plant |
+| `feather-grass` | Feather grass, *Stipa pennata* | a plant |
+| `bluegrass` | Kentucky bluegrass, *Poa pratensis* | a plant |
+| `bermuda-grass` | Bermuda grass, *Cynodon dactylon* | a plant |
+| `st-augustine` | St Augustine grass, *Stenotaphrum secundatum* | a plant |
 
 Each fills its own room in the picture, so they aren't drawn to one scale.
 
