@@ -128,7 +128,9 @@ void CThingCard::AddMade(CCityBehaviour* pcPeople, uint16 uiArea)
 	{
 		szText.Append("\nThe city took in ");
 		AppendRands(&szText, pcMoney->GetCity()->iLastTakings);
-		szText.Append(" last week and paid out ");
+		szText.Append(" last week, ");
+		AppendRands(&szText, pcMoney->GetCity()->iLastFares);
+		szText.Append(" of it in fares, and paid out ");
 		AppendRands(&szText, pcMoney->GetCity()->iLastCosts);
 		szText.Append(".\nThe tax is ")->Append((int32)pcMoney->GetCity()->uiTax)->Append(" in 100");
 	}

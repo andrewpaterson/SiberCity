@@ -59,6 +59,7 @@ public:
 	void				MoveSavings(CCityBehaviour* pcPeople, SOwner sOwner, int32 iMoney);
 	void				PayRent(CCityBehaviour* pcPeople, SOwner sOwner, int32 iMoney);
 	void				PayCity(int32 iMoney);
+	void				CountFare(int32 iMoney);
 	void				PayPool(EMoneyPool ePool, int32 iMoney);
 	void				PayAway(int32 iMoney);
 

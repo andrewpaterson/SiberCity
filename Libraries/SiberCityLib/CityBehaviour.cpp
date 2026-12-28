@@ -792,6 +792,7 @@ void CCityBehaviour::Tick(void)
 	mcDrives.Tick();
 	mcCrews.Tick();
 	mcWalkers.Tick(&mauiArrived);
+	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
 	{
 		uiWho = *mauiArrived.Get(ui);
@@ -1163,6 +1164,7 @@ void CCityBehaviour::Follow(uint16 uiWho)
 	mcWalkers.SetKeep(uiWho, FindKeep(uiWho));
 	mcWalkers.SetShuns(uiWho, FindShuns(uiWho));
 	mcWalkers.SetGoods(uiWho, GetItems()->GetFirstCarried(uiWho) != ITEM_NONE);
+	mcWalkers.SetNoRides(uiWho, !CanPayToRide(uiWho));
 	bKeptOff = IsKeptOffRoad(uiWho);
 	mcWalkers.SetRoadFrom(uiWho, bKeptOff ? (uint8)0 : FindRoadFrom(uiWho));
 	mcWalkers.SetCutsFrom(uiWho, bKeptOff ? (uint8)0 : FindCutsFrom(uiWho));
@@ -1357,12 +1359,13 @@ int32 CCityBehaviour::GetRideFor(uint16 uiWho, SPlace sGoal, SInt32Vec2 sFrom, i
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How far it is on foot, or as good as if the ride is sooner for them.
+// How far it is on foot, or as good as if the ride is sooner for them and they can pay for it.  Whoever looks for work will have the money once
+// they've been paid.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CCityBehaviour::GetFarOrRide(uint16 uiWho, int32 iWalk, int32 iRide)
 {
-	return (iRide != INT32_MAX) ? Lesser(iWalk, iRide * mcWalkers.Get(uiWho)->uiPace / WALK_UNITS) : iWalk;
+	return ((iRide != INT32_MAX) && (mbFromHome || CanPayToRide(uiWho))) ? Lesser(iWalk, iRide * mcWalkers.Get(uiWho)->uiPace / WALK_UNITS) : iWalk;
 }
 
 

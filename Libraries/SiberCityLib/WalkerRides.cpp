@@ -57,6 +57,31 @@ uint8 CCityWalkers::CountParty(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same people have got on what they ride in.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::AddTaken(SCityWalker* psWalker)
+{
+	SRideTaken	sTaken;
+	size		ui;
+
+	sTaken.uiWith = GetWho(psWalker);
+	sTaken.uiWho = sTaken.uiWith;
+	sTaken.bTrain = mpcRoutes->GetRides()->IsTrain(psWalker->GetLeg()->uiLine);
+	masTaken.Add(&sTaken);
+	for (ui = 0; ui < mauiAtSides.NumElements(); ui++)
+	{
+		sTaken.uiWho = *mauiAtSides.Get(ui);
+		if (IsBeside(sTaken.uiWho) && (Get(sTaken.uiWho)->uiBeside == sTaken.uiWith))
+		{
+			masTaken.Add(&sTaken);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // To somewhere near the stop, or up on the platform, to wait.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -192,6 +217,7 @@ void CCityWalkers::WaitForRide(SCityWalker* psWalker)
 		psWalker->uiParty = CountParty(psWalker);
 		psWalker->uiRide = uiRide;
 		psWalker->uiLeg = WK_GettingOn;
+		AddTaken(psWalker);
 		psWalker->sNext = pcRides->GetDoors(uiStop, GetPlaceCell(psLeg->sFrom), GetWho(psWalker), psWalker->sKeep);
 		Face(psWalker);
 	}

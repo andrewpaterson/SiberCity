@@ -75,6 +75,7 @@ int32	CountChangedColours(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore
 
 void	TickMinutes(CCitySimulation* pcSimulation, int32 iMinutes);
 void	StopDriving(CCitySimulation* pcSimulation);
+int64	CountMoney(CCityBehaviour* pcPeople);
 void	ShowWholeCity(CCityBehaviour* pcPeople, CCityMaker* pcMaker);
 
 bool	LoadBytes(CCityFile* pcFile, uint8* puiBytes, size uiBytes);

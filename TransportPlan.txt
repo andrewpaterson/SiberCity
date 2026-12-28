@@ -1,5 +1,5 @@
-Status: steps 1 to 7 and 10 built by 2026-12-29; all of parts A and B is being built, on the user's word of that day
-Next: step 8, measuring
+Status: steps 1 to 10 built by 2026-12-29; all of parts A and B is being built, on the user's word of that day
+Next: step 11, station staff
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -159,7 +159,7 @@ What comes of it:
      which is slower than a lift for people and stands open for longer, and its doors have a yellow and black frame.
    - Whoever carries something goes by it even for one storey, and waits for it sooner than climb the stair.
    - Nothing was ever carried from floor to floor, so warehouse hands and machine minders now move crates from one of
-     their building's storeys to instead of only walking about it. That's a new task in ProceduralLib.
+     their building's storeys to another, instead of only walking. That's a new task in ProceduralLib.
    - Built 2026-12-29: window cleaners, who go down a wall in their cradle and up again all day, on weekdays, and
      whoever works a dock's crane or looks after a barge. They're outsiders, can be pressed, and go home at night
      (COutsiderWork). An empty cab or wheelhouse looks as it was painted.
@@ -175,8 +175,20 @@ B. Buses and trains as a service
 ================================
 8. Measure. Rides, waits, buses and full buses over a day in seeds 1 and 2, as the last count was before cars and
    taxis.
+   - Measured 2026-12-29, over one day (city 1, then city 2): 1,410 and 859 rides by bus, 98 and 327 by train. Most are
+     between five and eight in the morning and four and eight in the evening.
+   - Somebody waits 37 and 39 minutes on average, and 321 and 268 give up in the day and walk: after two hours, or when
+     the last one has gone. The lines are long, with six to eight buses on each.
+   - A bus has less than one aboard on average, and one or two at rush hour. Under 2 in 100 are ever full, and only
+     before eight in the morning. Question 1 is about the same.
 9. Owners and fares. They belong to the city, and fares go into its purse. A bus costs 1 and a train 2, against 3 or
    more for a taxi. Children and pensioners ride free, and whoever can't pay walks.
+   - Built 2026-12-29 (CityFares.cpp): whoever gets on pays then, by what their household has, or whoever they're with
+     pays for them. Teenagers pay. A household with less than 6 walks, which is enough to go somewhere and come back.
+     Whoever spent it on the way isn't put off.
+   - The city's card says how much of what it took in was fares, and the city's file is version 41.
+   - Measured: some 1,300 a day in city 1, where the city pays out about 100,000. So the service is nearly all paid for by
+     tax. About a tenth fewer ride, and as many have work as before.
 10. Hours. More buses at rush hour, fewer in the evening, and no buses or trains from midnight to five. Whoever misses
     the last one walks or takes a taxi, so the streets are riskier at night.
     - Work that starts or ends in those hours is looked for by how long it takes on foot, by car or by taxi. Some night
@@ -238,3 +250,5 @@ Nothing waits for these: each has been built the way it says, and is easy to cha
    a minute passes in a second. Nobody can see it. The other way is more shafts, which would take rooms from each storey.
 5. Window cleaners, crane drivers and bargees. They're outsiders, as train drivers are. Should they be people from the
    city, with a wage and a home? A cleaner or a crane driver would need a way up to the cradle or the cab.
+6. Fares. At 1 for a bus and 2 for a train they pay for hardly any of the service: about 1 in 75 of what the city spends.
+   Is it to stay nearly free, or should fares go up?

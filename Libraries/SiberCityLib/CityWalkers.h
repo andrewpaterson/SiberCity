@@ -112,6 +112,7 @@ protected:
 	CArrayTemplate<SStander>	masStanders;
 	CArrayTemplate<SBlocked>	masBlocked;		//Since the last tick.
 	CArrayTemplate<SBlocked>	masShoves;		//The same: whoever came up out of the road, and whom they pushed.
+	CArrayTemplate<SRideTaken>	masTaken;		//The same: whoever got on a bus or a train.
 	CCityThreads*				mpcThreads;		//May be NULL.
 	CArrayTemplate<SWalkerTold>	masTold;		//Of each of those who are walking, in their order.
 	CArrayTemplate<SInt32Vec2>	masOthersInRoad;	//Those who aren't walking and are there all the same, until the traffic's been told.
@@ -185,6 +186,8 @@ public:
 	bool			GoRound(uint16 uiWho, uint16 uiBy);
 	void			SetShuns(uint16 uiWho, uint8 uiShuns);
 	void			SetGoods(uint16 uiWho, bool bGoods);
+	void			SetNoRides(uint16 uiWho, bool bNoRides);
+	CArrayTemplate<SRideTaken>*	GetTaken(void);
 	void			SetRoadFrom(uint16 uiWho, uint8 uiRoadFrom);
 	void			SetCutsFrom(uint16 uiWho, uint8 uiCutsFrom);
 	uint8			GetRoadside(uint16 uiWho);
@@ -226,6 +229,7 @@ protected:
 	void			TakeWay(SCityWalker* psWalker, SInt32Vec2 sCell);
 	int32			GetWayLeft(SCityWalker* psWalker);
 	uint8			CountParty(SCityWalker* psWalker);
+	void			AddTaken(SCityWalker* psWalker);
 	void			StartRide(SCityWalker* psWalker);
 	void			Ride(SCityWalker* psWalker);
 	void			WaitForRide(SCityWalker* psWalker);

@@ -428,6 +428,8 @@ public:
 	bool				Collect(uint16 uiWho) override;
 	bool				TakeFare(uint16 uiWho) override;
 	void				PutDownFare(uint16 uiWho) override;
+	uint16				GetFare(uint16 uiWho, bool bTrain);
+	bool				CanPayToRide(uint16 uiWho);
 	uint16				GetCarCost(uint16 uiHousehold) override;
 	bool				IsCarToSell(uint16 uiHousehold) override;
 	bool				IsTimeToBuyCar(uint16 uiHousehold) override;
@@ -802,6 +804,8 @@ protected:
 	bool				IsFreeForFare(uint16 uiDriver, uint16 uiVehicle, uint16 uiTask);
 	void				CallLift(uint16 uiWho, SWant* psWant);
 	bool				IsFareHere(uint16 uiDriver);
+	void				PayFares(void);
+	bool				PayFare(uint16 uiWho, uint16 uiFare);
 	bool				FindLiftStop(uint16 uiVehicle, SInt32Vec2 sNear, SInt32Vec2* psDest, bool bFetched = false);
 	SLift*				FindLiftOf(uint16 uiWho);
 	bool				IsAwaitingLift(uint16 uiWho);

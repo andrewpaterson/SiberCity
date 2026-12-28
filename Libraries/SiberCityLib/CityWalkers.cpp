@@ -84,6 +84,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiPaceMost = 0;
 	uiShuns = 0;
 	bGoods = false;
+	bNoRides = false;
 	bStill = false;
 	uiBack = BU_None;
 	bStowed = false;
@@ -151,6 +152,7 @@ void CCityWalkers::Init(void)
 	masStanders.Init();
 	masBlocked.Init();
 	masShoves.Init();
+	masTaken.Init();
 	mpcThreads = NULL;
 	masTold.Init();
 	masOthersInRoad.Init();
@@ -176,6 +178,7 @@ void CCityWalkers::Kill(void)
 	masOther.Kill();
 	masOthersInRoad.Kill();
 	masTold.Kill();
+	masTaken.Kill();
 	masShoves.Kill();
 	masBlocked.Kill();
 	masStanders.Kill();
@@ -381,6 +384,8 @@ int32 CCityWalkers::GetPaceAlone(SCityWalker* psWalker) { return DoesRun(psWalke
 void CCityWalkers::SetRunning(uint16 uiWho, bool bRunning) { Get(uiWho)->bRunning = bRunning; }
 void CCityWalkers::SetShuns(uint16 uiWho, uint8 uiShuns) { Get(uiWho)->uiShuns = uiShuns; }
 void CCityWalkers::SetGoods(uint16 uiWho, bool bGoods) { Get(uiWho)->bGoods = bGoods; }
+void CCityWalkers::SetNoRides(uint16 uiWho, bool bNoRides) { Get(uiWho)->bNoRides = bNoRides; }
+CArrayTemplate<SRideTaken>* CCityWalkers::GetTaken(void) { return &masTaken; }
 bool CCityWalkers::IsStill(uint16 uiWho) { return IsWalking(uiWho) && Get(uiWho)->bStill; }
 void CCityWalkers::FaceWhat(uint16 uiWho, SInt32Vec3 sPlace) { FaceTo(Get(uiWho), sPlace); }
 
@@ -467,7 +472,7 @@ void CCityWalkers::Begin(uint16 uiWho)
 	SCityWalker*	psWalker;
 
 	psWalker = Get(uiWho);
-	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal, false, psWalker->bRunning ? WALK_CELL_TICKS / RUN_FASTER : WALK_CELL_TICKS);
+	mpcRoutes->Plan(&psWalker->asRoute, psWalker->sFrom, psWalker->sGoal, psWalker->bNoRides, psWalker->bRunning ? WALK_CELL_TICKS / RUN_FASTER : WALK_CELL_TICKS);
 	if ((mpcDrives != NULL) && (!psWalker->bRunning || mpcDrives->IsAtWheel(uiWho)))
 	{
 		DriveInstead(psWalker);
@@ -1139,6 +1144,7 @@ void CCityWalkers::Tick(CArrayTemplate<uint16>* pauiArrived)
 
 	masBlocked.ReInit();
 	masShoves.ReInit();
+	masTaken.ReInit();
 	if (miTick % PASS_LOOK_TICKS == 0)
 	{
 		LookAhead();

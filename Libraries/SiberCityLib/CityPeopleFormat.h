@@ -230,9 +230,11 @@ enum EMoneyPool
 struct SCityPurse
 {
 	int32	iMoney;
-	int32	iTakings;			//This week, which is nearly all tax.
+	int32	iTakings;			//This week, which is nearly all tax,
+	int32	iFares;				//and this much of it for rides.
 	int32	iCosts;
 	int32	iLastTakings;
+	int32	iLastFares;
 	int32	iLastCosts;
 	int32	aiPools[MP_Num];
 	int32	iFromAway;			//Ever, from buyers outside the city and whoever else isn't in it,
@@ -243,7 +245,7 @@ struct SCityPurse
 	uint16	uiPad;
 };
 
-DATA_OF_FIXED_WIDTH(SCityPurse, 52);
+DATA_OF_FIXED_WIDTH(SCityPurse, 60);
 
 
 struct SCityPost

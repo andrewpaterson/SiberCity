@@ -35,27 +35,6 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All that everybody and every business has, but for what's come from outside the city.
-//
-//////////////////////////////////////////////////////////////////////////
-static int64 CountMoney(CCityBehaviour* pcPeople)
-{
-	SCityPurse*	psCity;
-	uint16		ui;
-	int64		iMoney;
-
-	psCity = pcPeople->GetMoney()->GetCity();
-	iMoney = (int64)pcPeople->GetMoney()->GetInBusiness() + psCity->iToAway - psCity->iFromAway;
-	for (ui = 0; ui < pcPeople->GetHouseholds()->NumHouseholds(); ui++)
-	{
-		iMoney += pcPeople->GetHouseholds()->Get(ui)->iMoney;
-	}
-	return iMoney;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // A shop that isn't a stall, that's one person's and has somebody at work.
 //
 //////////////////////////////////////////////////////////////////////////
