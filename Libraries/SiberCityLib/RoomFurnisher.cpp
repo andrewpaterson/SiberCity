@@ -49,6 +49,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PLINTH_LONG			4		//Game cells, along the car that's on it,
 #define PLINTH_WIDE			3		//and across.
 #define SHOWN_COLOURS		72		//Of 100: those of PickVehicleColour that aren't a taxi's.
+#define SLUM_WATER			45		//Of 100 homes there.
 
 
 //The beds there are and how many each is for.
@@ -559,18 +560,20 @@ uint8 CRoomFurnisher::GetHomeKind(SCityRoom* psRoom)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// As many of it as the room is to have and has room for.
+// As many of it as the room is to have and has room for.  Fewer have water of their own in the slum: the rest wash at its taps.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomFurnisher::PutKind(const SFurnishing* psKind)
 {
 	EFurnishing		eHow;
 	int32			iCells;
+	int32			iChance;
 	int32			iMost;
 	int32			i;
 
 	iCells = mcFloor.GetRoom()->uiCells;
-	if ((iCells < psKind->uiLeast) || (mcRandom.Next(0, 99) >= psKind->uiChance))
+	iChance = ((psKind->uiProp == PR_WaterDrum) && (mpcRooms->GetUse(mcFloor.GetRoom()) == LU_Stack)) ? SLUM_WATER : psKind->uiChance;
+	if ((iCells < psKind->uiLeast) || (mcRandom.Next(0, 99) >= iChance))
 	{
 		return;
 	}

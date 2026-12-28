@@ -34,6 +34,7 @@
     <ClCompile Include="BuildingDoors.cpp" />
     <ClCompile Include="BuildingFeatures.cpp" />
     <ClCompile Include="BuildingFittings.cpp" />
+    <ClCompile Include="BuildingFittingsSlum.cpp" />
     <ClCompile Include="BuildingLooks.cpp" />
     <ClCompile Include="BuildingPatterns.cpp" />
     <ClCompile Include="BuildingPlanner.cpp" />
@@ -190,6 +191,10 @@
     <ClCompile Include="VehicleColours.cpp" />
     <ClCompile Include="VehiclePictures.cpp" />
     <ClCompile Include="ShopTables.cpp" />
+    <ClCompile Include="SlumDivider.cpp" />
+    <ClCompile Include="PrisonPlanner.cpp" />
+    <ClCompile Include="PrisonFittings.cpp" />
+    <ClCompile Include="SlumPlanner.cpp" />
     <ClCompile Include="CityShopping.cpp" />
     <ClCompile Include="PictureReader.cpp" />
     <ClCompile Include="WalkerCompany.cpp" />
@@ -346,6 +351,10 @@
     <ClInclude Include="VehicleColours.h" />
     <ClInclude Include="VehiclePictures.h" />
     <ClInclude Include="ShopTables.h" />
+    <ClInclude Include="SlumDivider.h" />
+    <ClInclude Include="PrisonPlanner.h" />
+    <ClInclude Include="PrisonFittings.h" />
+    <ClInclude Include="SlumPlanner.h" />
     <ClInclude Include="WayRooms.h" />
     <ClInclude Include="WorkTables.h" />
   </ItemGroup>

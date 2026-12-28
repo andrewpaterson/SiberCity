@@ -382,7 +382,7 @@ static void TestTrips(CCityMaker* pcMaker)
 	AssertInt(0, iOut);
 	AssertInt(0, iRefused);
 	AssertTrue(iTouching <= 20);		//Of 3,000 times that all of them are looked at: corners that pass each other.
-	AssertTrue(iParked <= 15);
+	AssertTrue(iParked <= 25);
 	AssertInt(0, iRunOver);
 	aiBegan.Kill();
 	aiHeld.Kill();

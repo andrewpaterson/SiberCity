@@ -25,6 +25,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 
 #define TEST_PLANNER_SEEDS	12
+#define TEST_REST_LEAST		28		//Game cells: what a slum leaves of the block that it's an end of.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -105,7 +106,7 @@ void TestCityPlannerSameSeed(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each kind of block and road is within its limits, and all of the road
+// Each kind of block and road is within its limits, but for a slum and what's left of the block that it's an end of, and all of the road
 // is joined up.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -119,12 +120,16 @@ void TestCityPlannerRoads(void)
 	size			ui;
 	int32			iRoadCells;
 	int32			iAcross;
+	int32			iSlums;
+	int32			iShort;
 	int32			i;
 
 	InitCityLimits(&sLimits);
 	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
 	{
 		PlanTestCity(&cLayout, uiSeed);
+		iSlums = 0;
+		iShort = 0;
 		for (ui = 0; ui < cLayout.GetBlocks()->NumElements(); ui++)
 		{
 			psBlock = cLayout.GetBlocks()->Get(ui);
@@ -132,9 +137,18 @@ void TestCityPlannerRoads(void)
 			{
 				continue;
 			}
-			AssertTrue((psBlock->cRect.GetWidth() >= sLimits.iBlockMin - 6) && (psBlock->cRect.GetWidth() <= sLimits.iBlockMax));
-			AssertTrue((psBlock->cRect.GetHeight() >= sLimits.iBlockMin - 6) && (psBlock->cRect.GetHeight() <= sLimits.iBlockMax));
+			AssertTrue((psBlock->cRect.GetWidth() <= sLimits.iBlockMax) && (psBlock->cRect.GetHeight() <= sLimits.iBlockMax));
+			if (psBlock->eDistrict == CD_Slum)
+			{
+				iSlums++;
+				continue;
+			}
+			iAcross = Lesser(psBlock->cRect.GetWidth(), psBlock->cRect.GetHeight());
+			AssertTrue(iAcross >= TEST_REST_LEAST);
+			iShort += (iAcross < sLimits.iBlockMin - 6) ? 1 : 0;
 		}
+		AssertTrue((iSlums >= 1) && (iSlums <= 2));
+		AssertTrue(iShort <= iSlums);
 		for (ui = 0; ui < cLayout.GetRoads()->NumElements(); ui++)
 		{
 			psRoad = cLayout.GetRoads()->Get(ui);
@@ -211,8 +225,8 @@ void TestCityPlannerStreetsMeetInLine(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The lots cover all the ground that isn't road, each is big enough and
-// each but a yard has a road at its front.
+// The lots cover all the ground that isn't road and none's on another, each
+// is big enough and each but a yard has a road at its front.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityPlannerLots(void)
@@ -226,6 +240,9 @@ void TestCityPlannerLots(void)
 	int32			iSmall;
 	int32			iLeast;
 	int32			iUncovered;
+	int32			iShared;
+	int32			x;
+	int32			y;
 	SLayoutCell*	psCell;
 
 	for (uiSeed = 0; uiSeed < TEST_PLANNER_SEEDS; uiSeed++)
@@ -234,15 +251,27 @@ void TestCityPlannerLots(void)
 		iWithout = 0;
 		iSmall = 0;
 		iUncovered = 0;
+		iShared = 0;
 		for (ui = 0; ui < cLayout.GetLots()->NumElements(); ui++)
 		{
 			psLot = cLayout.GetLots()->Get(ui);
+			for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y++)
+			{
+				for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x++)
+				{
+					iShared += (cLayout.GetCell(x, y)->uiLot == ui) ? 0 : 1;
+				}
+			}
 			if (IsLineUse(psLot->eUse) && (psLot->eUse != LU_Arch))
 			{
 				continue;
 			}
 			iWithout += (psLot->eFrontRoad == CG_Max) ? 1 : 0;
 			iLeast = (psLot->eUse == LU_Yard) ? 3 : ((psLot->eUse == LU_Arch) ? 4 : 10);
+			if (cLayout.GetDistrictOf(psLot) == CD_Slum)
+			{
+				iLeast = (psLot->eUse == LU_Yard) ? 1 : 5;
+			}
 			iSmall += ((psLot->cRect.GetWidth() < iLeast) || (psLot->cRect.GetHeight() < iLeast)) ? 1 : 0;
 			iWithout -= ((psLot->eUse == LU_Yard) && (psLot->eFrontRoad == CG_Max)) ? 1 : 0;
 		}
@@ -254,6 +283,7 @@ void TestCityPlannerLots(void)
 		AssertInt(0, iWithout);
 		AssertInt(0, iSmall);
 		AssertInt(0, iUncovered);
+		AssertInt(0, iShared);
 		cLayout.Kill();
 	}
 }
@@ -261,7 +291,7 @@ void TestCityPlannerLots(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// There are one to three areas of industry, what's dense is at the back and
+// There are one to three areas of industry, or more where a slum has come between them, what's dense is at the back and
 // what's light at the front, only a few buildings are tall, and most of the
 // ground people use can be seen.
 //
@@ -295,7 +325,7 @@ void TestCityPlannerDistricts(void)
 			aiDistricts[cLayout.GetDistricts()->Get(ui)->eKind]++;
 			AssertTrue(cLayout.GetDistricts()->Get(ui)->iLots > 0);
 		}
-		AssertTrue((aiDistricts[CD_Industry] >= 1) && (aiDistricts[CD_Industry] <= 3));
+		AssertTrue((aiDistricts[CD_Industry] >= 1) && (aiDistricts[CD_Industry] <= 3 + aiDistricts[CD_Slum]));
 		for (ui = 0; ui < cLayout.GetBlocks()->NumElements(); ui++)
 		{
 			psBlock = cLayout.GetBlocks()->Get(ui);

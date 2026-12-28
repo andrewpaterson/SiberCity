@@ -65,6 +65,7 @@ const char* const	gaszDistrictNames[] =
 	"light housing",
 	"light industry",
 	"industry",
+	"slum",
 };
 static_assert(NUM_ROWS(gaszDistrictNames) == CD_Max, "A row for each district.");
 
@@ -86,6 +87,8 @@ const char* const	gaszLotUseNames[] =
 	"warehouse",
 	"power station",
 	"yard",
+	"stack",
+	"prison",
 	"canal",
 	"railway arch",
 	"under the motorway",
@@ -545,11 +548,67 @@ SLayoutBlock* CCityLayout::AddBlock(const CInt32Rect* pcRect, ELineKind eLine, u
 	psBlock->eDistrict = CD_Max;
 	psBlock->uiDistrict = CITY_NONE;
 	psBlock->bArterial = false;
-	psBlock->bEdge = (pcRect->GetLeft() == 0) || (pcRect->GetTop() == 0) || (pcRect->GetRight() == msSize.x) || (pcRect->GetBottom() == msSize.y);
+	psBlock->bEdge = IsOnEdge(pcRect);
 	psBlock->bDocks = false;
 	psBlock->eLine = eLine;
 	psBlock->uiLine = uiLine;
 	return psBlock;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether some ground has one of the city's edges along it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityLayout::IsOnEdge(const CInt32Rect* pcRect) const
+{
+	return (pcRect->GetLeft() == 0) || (pcRect->GetTop() == 0) || (pcRect->GetRight() == msSize.x) || (pcRect->GetBottom() == msSize.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Takes one end of a block, along its length, to be a block of its own, with
+// an alley between it and the rest.  Returns which it is: the block itself if
+// iLength is all of it.
+//
+//////////////////////////////////////////////////////////////////////////
+size CCityLayout::CutBlock(size uiBlock, int32 iLength, bool bFar, int32 iAlley)
+{
+	SLayoutBlock*	psRest;
+	SLayoutBlock*	psCut;
+	CInt32Rect		cBlock;
+	CInt32Rect		cPart;
+	bool			bAlongX;
+	int32			iFrom;
+	int32			iTo;
+	int32			iSide1;
+	int32			iSide2;
+	int32			iCut;
+
+	cBlock = masBlocks.Get(uiBlock)->cRect;
+	bAlongX = cBlock.GetWidth() >= cBlock.GetHeight();
+	iFrom = GetStart(&cBlock, bAlongX);
+	iTo = GetEnd(&cBlock, bAlongX);
+	iSide1 = GetStart(&cBlock, !bAlongX);
+	iSide2 = GetEnd(&cBlock, !bAlongX);
+	if (iLength >= iTo - iFrom)
+	{
+		return uiBlock;
+	}
+
+	iCut = bFar ? iTo - iLength - iAlley : iFrom + iLength;		//Where the alley starts.
+	InitAlong(&cPart, bAlongX, iCut, iCut + iAlley, iSide1, iSide2);
+	AddRoad(CG_Alley, !bAlongX, &cPart);
+	InitAlong(&cPart, bAlongX, bFar ? iCut + iAlley : iFrom, bFar ? iTo : iCut, iSide1, iSide2);
+	psCut = AddBlock(&cPart, LK_None, CITY_NONE);
+	psRest = masBlocks.Get(uiBlock);
+	psCut->bArterial = psRest->bArterial;
+	psCut->eDistrict = psRest->eDistrict;
+	InitAlong(&psRest->cRect, bAlongX, bFar ? iFrom : iCut + iAlley, bFar ? iCut : iTo, iSide1, iSide2);
+	psRest->bEdge = IsOnEdge(&psRest->cRect);
+	return masBlocks.NumElements() - 1;
 }
 
 

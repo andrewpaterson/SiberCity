@@ -133,13 +133,18 @@ static const SWorkKind	gasWorkKinds[] =
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's for one kind of home is found before what's for any.  WORK_KIND_NONE where nobody works at it.
+// What's for one kind of home is found before what's for any.  WORK_KIND_NONE where nobody works at it, as in a prison while nobody's
+// ever sent to one.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp)
 {
 	uint8	ui;
 
+	if (uiHome == HK_Prison)
+	{
+		return WORK_KIND_NONE;
+	}
 	for (ui = 0; ui < NumWorkKinds(); ui++)
 	{
 		if ((gasWorkKinds[ui].uiRoom == uiRoom) && (gasWorkKinds[ui].uiProp == uiProp) && ((gasWorkKinds[ui].uiHome == HK_None) || (gasWorkKinds[ui].uiHome == uiHome)))

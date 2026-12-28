@@ -151,6 +151,7 @@ protected:
 	void	PlanHouseRow(void);
 	void	PlanShanty(void);
 	void	PlanShowroom(void);
+	void	PlanStack(void);
 };
 
 

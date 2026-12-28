@@ -789,6 +789,7 @@ protected:
 	uint32				FindOfferIn(uint16 uiWho, uint16 uiShop, uint8 uiService, uint16 uiTask);
 	void				LookInShops(uint16 uiWho, CChooser* pcChooser, uint8 uiService);
 	void				LookAtTask(CChooser* pcChooser, uint16 uiArea, uint16 uiTask);
+	void				LookAtShared(uint16 uiWho, CChooser* pcChooser);
 	void				LookAroundTown(uint16 uiWho, CChooser* pcChooser);
 	uint16				GetOpenShop(uint16 uiLot, uint8 uiService, int32 iWhich);
 	uint16				GetShopAt(SPlace sPlace);

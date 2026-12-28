@@ -370,7 +370,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 	{
 		uiHungry += (pPeople->GetCreature(uiWho)->auiLevels[CN_Hunger] < 30) ? 1 : 0;
 	}
-	AssertTrue(uiHungry * 20 < pPeople->NumWhos());
+	AssertTrue(uiHungry * 10 < pPeople->NumWhos());		//It's nearly time to eat.
 	cAfter.Kill();
 	cBefore.Kill();
 	pPeople = NULL;

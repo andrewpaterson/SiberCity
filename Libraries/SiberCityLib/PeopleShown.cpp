@@ -596,7 +596,7 @@ void CPeopleShown::ShowOnSpot(uint16 uiWho, SRoomSpot* psSpot, uint8 uiPose, SPe
 	psDest->sPlace = psSpot->sBody;
 	psDest->uiFacing = psSpot->uiBodyFacing;
 	psDest->ePose = psDest->bBaby ? PO_Lying : GetPoseOf(uiPose);
-	psDest->bInside = psSpot->uiProp == PR_SleepingPods;
+	psDest->bInside = (psSpot->uiProp == PR_SleepingPods) || (psSpot->uiProp == PR_AlleyToilet);
 	if (!psDest->bBaby && ((uiPose & CREATURE_LEGS) == CPO_Sitting) && ShowTalk(uiWho, &uiPose, psDest))
 	{
 		psDest->ePose = GetPoseOf(uiPose);

@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __BUILDING_FITTINGS_H__
 #define __BUILDING_FITTINGS_H__
 #include "BuildingBuilder.h"
+#include "CityRooms.h"
 #include "PropPlacer.h"
 
 
@@ -95,9 +96,10 @@ protected:
 	//The lot being fitted.
 	SLayoutLot*			mpsLot;
 	SLotBuilding*		mpsBuilding;
+	CArrayTemplate<SInt32Vec3>	masCrossed;	//Each game cell over which there's a walkway or a bridge, and the height of its floor.
 
 public:
-	void	Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid);
+	void	Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid, CCityRooms* pcRooms);
 	void	Kill(void);
 
 	void	HangAll(void);
@@ -114,6 +116,8 @@ protected:
 	uint16	GetNeon(int32 x, int32 y, ECitySide eSide, ENeon eNeon, int32 iWhat);
 
 	bool	CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
+	void	FindCrossings(CCityRooms* pcRooms);
+	bool	IsOnCrossing(int32 x, int32 y, int32 iHeight, uint16 uiProp);
 	bool	Hang(int32 x, int32 y, ECitySide eSide, int32 iStorey, int32 iUp, uint16 uiProp);
 	bool	HangStoreys(int32 x, int32 y, ECitySide eSide, uint16 uiFoot, uint16 uiProp);
 	bool	Hang(const SWallCell* psWall, int32 iUp, uint16 uiProp);
@@ -138,12 +142,20 @@ protected:
 	void	HangGalleries(void);
 	void	HangFireEscape(ECitySide eSide);
 	void	HangTallSign(void);
+
+	void	FitStack(void);
+	void	HangStackSign(void);
+	void	HangStackLadder(void);
+	void	FitStackWall(int32 x, int32 y, ECitySide eSide, int32 iStorey);
+	bool	IsSlumAlley(SLayoutRoad* psRoad);
+	void	CrossSlum(size uiRoad);
+
 	void	HangDealerSigns(void);
 	bool	HangDealerSign(ECitySide eSide, uint16 uiProp);
 	void	HangScreen(void);
 	void	PutWorks(void);
 	void	Cross(size uiRoad);
-	void	CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp);
+	bool	CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp, uint16 uiFirst = PR_Max);
 };
 
 

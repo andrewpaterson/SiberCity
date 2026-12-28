@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/IntegerHelper.h"
 #include "CityChance.h"
 #include "GroundFittings.h"
+#include "LineBuilder.h"
 #include "PropBoxes.h"
 #include "ServiceParking.h"
 #include "TableRows.h"
@@ -38,84 +39,84 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //How many places in a hundred have something.
-static const int32	gaiPavementChances[CD_Max] = {58, 82, 68, 50, 54, 38};
-static const int32	gaiAlleyChances[CD_Max] = {18, 34, 38, 26, 38, 34};
+static const int32	gaiPavementChances[CD_Max] = {58, 82, 68, 50, 54, 38, 60};
+static const int32	gaiAlleyChances[CD_Max] = {18, 34, 38, 26, 38, 34, 30};
 
 //How many streets in a hundred have wires along them.
-static const int32	gaiWireChances[CD_Max] = {10, 60, 80, 80, 85, 50};
+static const int32	gaiWireChances[CD_Max] = {10, 60, 80, 80, 85, 50, 95};
 
 
 static const SStreetFitting	gasPavementFittings[] =
 {
-	//										Core	Shops	Flats	Houses	Workshops	Works
-	{PR_FoodStall,			FB_Either,	{2,		10,		6,		2,		2,			0}},
-	{PR_FishStall,			FB_Either,	{0,		10,		5,		2,		0,			0}},
-	{PR_PartsStall,			FB_Either,	{2,		10,		3,		0,		6,			2}},
-	{PR_TeaCart,			FB_Either,	{8,		10,		10,		6,		6,			4}},
-	{PR_NoodleBar,			FB_Either,	{2,		9,		7,		2,		4,			0}},
-	{PR_DumplingBar,		FB_Either,	{4,		10,		7,		0,		4,			2}},
-	{PR_Newsstand,			FB_Either,	{10,	10,		8,		4,		0,			0}},
-	{PR_TaxiPost,			FB_Kerb,		{8,		6,		2,		2,		0,			0}},
-	{PR_PhoneBooth,			FB_Kerb,		{8,		8,		10,		10,		4,			2}},
-	{PR_VendingMachine,		FB_Either,	{14,	22,		20,		8,		10,			4}},
-	{PR_CashMachine,		FB_Either,	{14,	8,		4,		2,		0,			0}},
-	{PR_ExchangeCabinet,	FB_Either,	{6,		8,		10,		8,		10,			6}},
-	{PR_JunctionBox,		FB_Wall,		{8,		8,		14,		16,		18,			20}},
-	{PR_JunctionBox,		FB_Kerb,		{4,		4,		6,		8,		10,			12}},
-	{PR_Bollards,			FB_Kerb,		{16,	6,		2,		0,		8,			14}},
-	{PR_CameraPole,			FB_Kerb,		{16,	4,		4,		0,		4,			12}},
-	{PR_Loudspeakers,		FB_Kerb,		{4,		6,		8,		4,		8,			14}},
-	{PR_BagPile,			FB_Kerb,		{0,		8,		12,		8,		8,			2}},
-	{PR_Bicycles,			FB_Kerb,		{0,		6,		12,		12,		2,			0}},
-	{PR_CrateStack,			FB_Wall,		{0,		6,		0,		0,		10,			8}},
-	{PR_StreetPlaneLush,	FB_Kerb,		{16,	10,		16,		20,		4,			2}},	//Each as it does there.
-	{PR_StreetGinkgoLush,	FB_Kerb,		{12,	8,		8,		8,		2,			0}},
-	{PR_StreetCherryLush,	FB_Kerb,		{8,		10,		6,		12,		0,			0}},
-	{PR_PlanterShrub,		FB_Either,	{12,	8,		6,		8,		0,			0}},
-	{PR_PlanterEmpty,		FB_Either,	{2,		4,		6,		2,		6,			6}},
-	{PR_Motorbike,			FB_Kerb,		{8,		12,		14,		12,		10,			6}},
-	{PR_Moped,				FB_Kerb,		{6,		10,		12,		12,		4,			2}},
-	{PR_CargoTrike,			FB_Kerb,		{0,		6,		4,		2,		6,			2}},
-	{PR_DeliveryCart,		FB_Either,	{2,		8,		2,		0,		8,			4}},
-	{PR_StreetFan,			FB_Wall,		{4,		6,		2,		0,		6,			6}},
-	{PR_RoadSign,			FB_Kerb,		{12,	12,		12,		12,		12,			14}},
-	{PR_NamePost,			FB_Kerb,		{8,		8,		8,		8,		6,			6}},
-	{PR_NeonTotem,			FB_Kerb,		{16,	18,		8,		2,		4,			2}},
-	{PR_SandwichBoard,		FB_Kerb,		{4,		14,		6,		2,		2,			0}},
-	{PR_MapStand,			FB_Kerb,		{8,		6,		4,		2,		0,			0}},
-	{PR_NewsTicker,			FB_Kerb,		{12,	8,		2,		0,		0,			0}},
-	{PR_BuskerKit,			FB_Wall,		{4,		8,		2,		0,		0,			0}},
-	{PR_BarrelTable,		FB_Either,	{0,		10,		6,		2,		4,			2}},
-	{PR_Cones,				FB_Kerb,		{2,		2,		4,		4,		6,			8}},
-	{PR_SubwayEntrance,		FB_Kerb,		{90,	60,		40,		12,		0,			10}},
-	{PR_BasementSteps,		FB_Wall,		{6,		10,		10,		4,		6,			0}},
+	//										Core	Shops	Flats	Houses	Workshops	Works	Slum
+	{PR_FoodStall,			FB_Either,	{2,		10,		6,		2,		2,			0,		10}},
+	{PR_FishStall,			FB_Either,	{0,		10,		5,		2,		0,			0,		0}},
+	{PR_PartsStall,			FB_Either,	{2,		10,		3,		0,		6,			2,		8}},
+	{PR_TeaCart,			FB_Either,	{8,		10,		10,		6,		6,			4,		8}},
+	{PR_NoodleBar,			FB_Either,	{2,		9,		7,		2,		4,			0,		6}},
+	{PR_DumplingBar,		FB_Either,	{4,		10,		7,		0,		4,			2,		8}},
+	{PR_Newsstand,			FB_Either,	{10,	10,		8,		4,		0,			0,		0}},
+	{PR_TaxiPost,			FB_Kerb,		{8,		6,		2,		2,		0,			0,		0}},
+	{PR_PhoneBooth,			FB_Kerb,		{8,		8,		10,		10,		4,			2,		0}},
+	{PR_VendingMachine,		FB_Either,	{14,	22,		20,		8,		10,			4,		0}},
+	{PR_CashMachine,		FB_Either,	{14,	8,		4,		2,		0,			0,		0}},
+	{PR_ExchangeCabinet,	FB_Either,	{6,		8,		10,		8,		10,			6,		4}},
+	{PR_JunctionBox,		FB_Wall,		{8,		8,		14,		16,		18,			20,		10}},
+	{PR_JunctionBox,		FB_Kerb,		{4,		4,		6,		8,		10,			12,		10}},
+	{PR_Bollards,			FB_Kerb,		{16,	6,		2,		0,		8,			14,		0}},
+	{PR_CameraPole,			FB_Kerb,		{16,	4,		4,		0,		4,			12,		0}},
+	{PR_Loudspeakers,		FB_Kerb,		{4,		6,		8,		4,		8,			14,		0}},
+	{PR_BagPile,			FB_Kerb,		{0,		8,		12,		8,		8,			2,		18}},
+	{PR_Bicycles,			FB_Kerb,		{0,		6,		12,		12,		2,			0,		10}},
+	{PR_CrateStack,			FB_Wall,		{0,		6,		0,		0,		10,			8,		12}},
+	{PR_StreetPlaneLush,	FB_Kerb,		{16,	10,		16,		20,		4,			2,		0}},	//Each as it does there.
+	{PR_StreetGinkgoLush,	FB_Kerb,		{12,	8,		8,		8,		2,			0,		0}},
+	{PR_StreetCherryLush,	FB_Kerb,		{8,		10,		6,		12,		0,			0,		0}},
+	{PR_PlanterShrub,		FB_Either,	{12,	8,		6,		8,		0,			0,		0}},
+	{PR_PlanterEmpty,		FB_Either,	{2,		4,		6,		2,		6,			6,		0}},
+	{PR_Motorbike,			FB_Kerb,		{8,		12,		14,		12,		10,			6,		0}},
+	{PR_Moped,				FB_Kerb,		{6,		10,		12,		12,		4,			2,		8}},
+	{PR_CargoTrike,			FB_Kerb,		{0,		6,		4,		2,		6,			2,		6}},
+	{PR_DeliveryCart,		FB_Either,	{2,		8,		2,		0,		8,			4,		6}},
+	{PR_StreetFan,			FB_Wall,		{4,		6,		2,		0,		6,			6,		0}},
+	{PR_RoadSign,			FB_Kerb,		{12,	12,		12,		12,		12,			14,		8}},
+	{PR_NamePost,			FB_Kerb,		{8,		8,		8,		8,		6,			6,		4}},
+	{PR_NeonTotem,			FB_Kerb,		{16,	18,		8,		2,		4,			2,		0}},
+	{PR_SandwichBoard,		FB_Kerb,		{4,		14,		6,		2,		2,			0,		0}},
+	{PR_MapStand,			FB_Kerb,		{8,		6,		4,		2,		0,			0,		0}},
+	{PR_NewsTicker,			FB_Kerb,		{12,	8,		2,		0,		0,			0,		0}},
+	{PR_BuskerKit,			FB_Wall,		{4,		8,		2,		0,		0,			0,		0}},
+	{PR_BarrelTable,		FB_Either,	{0,		10,		6,		2,		4,			2,		10}},
+	{PR_Cones,				FB_Kerb,		{2,		2,		4,		4,		6,			8,		4}},
+	{PR_SubwayEntrance,		FB_Kerb,		{90,	60,		40,		12,		0,			10,		0}},
+	{PR_BasementSteps,		FB_Wall,		{6,		10,		10,		4,		6,			0,		0}},
 };
 
 
 static const SStreetFitting	gasAlleyFittings[] =
 {
-	//										Core	Shops	Flats	Houses	Workshops	Works
-	{PR_Skip,				FB_Wall,		{24,	20,		16,		14,		20,			22}},
-	{PR_CrateStack,			FB_Wall,		{12,	22,		6,		2,		18,			18}},
-	{PR_Pallets,			FB_Wall,		{6,		12,		2,		2,		18,			20}},
-	{PR_Bicycles,			FB_Wall,		{0,		6,		16,		22,		2,			0}},
-	{PR_TarpShelter,		FB_Wall,		{4,		10,		18,		6,		10,			4}},
-	{PR_BagPile,			FB_Wall,		{16,	18,		20,		20,		10,			6}},
-	{PR_JunctionBox,		FB_Wall,		{16,	6,		8,		14,		8,			14}},
-	{PR_ExchangeCabinet,	FB_Either,	{14,	6,		6,		8,		6,			10}},
-	{PR_VendingMachine,		FB_Either,	{6,		8,		8,		0,		2,			0}},
-	{PR_TyreStack,			FB_Wall,		{0,		0,		4,		4,		12,			6}},
-	{PR_Shrine,				FB_Either,	{0,		4,		8,		8,		0,			0}},
-	{PR_BasementSteps,		FB_Wall,		{8,		14,		12,		6,		8,			4}},
-	{PR_AlleyMattress,		FB_Wall,		{4,		8,		12,		6,		8,			4}},
-	{PR_ShoppingTrolley,	FB_Wall,		{2,		8,		10,		6,		4,			2}},
-	{PR_Motorbike,			FB_Wall,		{2,		6,		10,		8,		8,			4}},
-	{PR_DeliveryCart,		FB_Wall,		{4,		10,		2,		0,		8,			6}},
-	{PR_BarrelTable,		FB_Wall,		{0,		8,		6,		2,		4,			2}},
-	{PR_CableDrum,			FB_Wall,		{4,		2,		2,		2,		10,			14}},
-	{PR_StreetFan,			FB_Wall,		{6,		6,		4,		0,		6,			6}},
-	{PR_GasCylinders,		FB_Wall,		{2,		4,		2,		2,		10,			12}},
-	{PR_NeonTotem,			FB_Either,	{4,		8,		4,		0,		0,			0}},
+	//										Core	Shops	Flats	Houses	Workshops	Works	Slum
+	{PR_Skip,				FB_Wall,		{24,	20,		16,		14,		20,			22,		0}},
+	{PR_CrateStack,			FB_Wall,		{12,	22,		6,		2,		18,			18,		14}},
+	{PR_Pallets,			FB_Wall,		{6,		12,		2,		2,		18,			20,		14}},
+	{PR_Bicycles,			FB_Wall,		{0,		6,		16,		22,		2,			0,		10}},
+	{PR_TarpShelter,		FB_Wall,		{4,		10,		18,		6,		10,			4,		14}},
+	{PR_BagPile,			FB_Wall,		{16,	18,		20,		20,		10,			6,		20}},
+	{PR_JunctionBox,		FB_Wall,		{16,	6,		8,		14,		8,			14,		12}},
+	{PR_ExchangeCabinet,	FB_Either,	{14,	6,		6,		8,		6,			10,		0}},
+	{PR_VendingMachine,		FB_Either,	{6,		8,		8,		0,		2,			0,		0}},
+	{PR_TyreStack,			FB_Wall,		{0,		0,		4,		4,		12,			6,		10}},
+	{PR_Shrine,				FB_Either,	{0,		4,		8,		8,		0,			0,		6}},
+	{PR_BasementSteps,		FB_Wall,		{8,		14,		12,		6,		8,			4,		0}},
+	{PR_AlleyMattress,		FB_Wall,		{4,		8,		12,		6,		8,			4,		6}},
+	{PR_ShoppingTrolley,	FB_Wall,		{2,		8,		10,		6,		4,			2,		8}},
+	{PR_Motorbike,			FB_Wall,		{2,		6,		10,		8,		8,			4,		0}},
+	{PR_DeliveryCart,		FB_Wall,		{4,		10,		2,		0,		8,			6,		0}},
+	{PR_BarrelTable,		FB_Wall,		{0,		8,		6,		2,		4,			2,		12}},
+	{PR_CableDrum,			FB_Wall,		{4,		2,		2,		2,		10,			14,		10}},
+	{PR_StreetFan,			FB_Wall,		{6,		6,		4,		0,		6,			6,		4}},
+	{PR_GasCylinders,		FB_Wall,		{2,		4,		2,		2,		10,			12,		12}},
+	{PR_NeonTotem,			FB_Either,	{4,		8,		4,		0,		0,			0,		0}},
 };
 
 
@@ -440,12 +441,34 @@ bool CStreetFittings::PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 ui
 
 //////////////////////////////////////////////////////////////////////////
 //
-// On level ground with nothing on it, whatever wires are over it, and no bus stops there.
+// On level ground with nothing on it, whatever wires are over it, and where no bus stops and nobody comes down from a train.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CStreetFittings::IsFree(int32 x, int32 y)
 {
-	return mpcLayout->IsInside(x, y) && (mpcGrid->GetSlope(x, y) == SLOPE_FLAT) && IsEmpty(x, y);
+	return mpcLayout->IsInside(x, y) && (mpcGrid->GetSlope(x, y) == SLOPE_FLAT) && IsEmpty(x, y) && !IsBeforeStairs(x, y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's next to the stairs of a station.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CStreetFittings::IsBeforeStairs(int32 x, int32 y)
+{
+	SInt32Vec2	sBeside;
+	int32		iSide;
+
+	for (iSide = 0; iSide < CS_Max; iSide++)
+	{
+		sBeside = GetBeside(x, y, (ECitySide)iSide);
+		if (IsStationStairs(mpcLayout, sBeside.x, sBeside.y))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 

@@ -117,6 +117,8 @@ const SRoomKind	gasRoomKinds[RK_Max] =
 	{"pump hall",		'~',	IF_Sheet,		IL_Tread,		1,	false},
 	{"shrine",			'$',	IF_Neon,		IL_Tread,		1,	true},
 	{"plant room",		'o',	IF_Concrete,	IL_Concrete,	9,	false},
+	{"prison cell",		'=',	IF_Concrete,	IL_Concrete,	6,	true},
+	{"visiting room",	'i',	IF_Sheet,		IL_Tile,		1,	true},
 };
 
 
@@ -150,6 +152,7 @@ const char* const	gaszHomeNames[HK_Max] =
 	"schools",
 	"power and water stations",
 	"shrines",
+	"prisons",
 };
 
 
@@ -300,6 +303,7 @@ size CCityRooms::NumHomes(void) const { return masHomes.NumElements(); }
 SCityRoom* CCityRooms::GetRoom(size uiRoom) { return masRooms.Get(uiRoom); }
 CArrayCityRoom* CCityRooms::GetRooms(void) { return &masRooms; }
 SCityHome* CCityRooms::GetHome(size uiHome) { return masHomes.Get(uiHome); }
+ELotUse CCityRooms::GetUse(const SCityRoom* psRoom) { return mpcLayout->GetLots()->Get(psRoom->uiLot)->eUse; }
 SRoomCore* CCityRooms::GetCore(size uiCore) { return masCores.Get(uiCore); }
 size CCityRooms::NumCrossings(void) const { return masCrossings.NumElements(); }
 SRoomCrossing* CCityRooms::GetCrossing(size uiCrossing) { return masCrossings.Get(uiCrossing); }

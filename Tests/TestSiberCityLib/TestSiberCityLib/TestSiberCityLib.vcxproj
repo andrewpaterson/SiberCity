@@ -105,6 +105,8 @@
     <ClCompile Include="TestCityRooms.cpp" />
     <ClCompile Include="TestCityPassing.cpp" />
     <ClCompile Include="TestCityOwners.cpp" />
+    <ClCompile Include="TestCityPrison.cpp" />
+    <ClCompile Include="TestCitySlum.cpp" />
     <ClCompile Include="TestCityMoney.cpp" />
     <ClCompile Include="TestCityBreaking.cpp" />
     <ClCompile Include="TestCityFailing.cpp" />

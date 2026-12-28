@@ -19,6 +19,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <string.h>
+#include "TableRows.h"
 #include "BuildingBuilder.h"
 #include "BuildingCrossings.h"
 #include "CityChance.h"
@@ -228,6 +229,25 @@ size CBuildingBuilder::NumRoomsCutOff(void) const { return muiRoomsCutOff; }
 SBuiltCell* CBuildingBuilder::GetCell(int32 x, int32 y)
 {
 	return masCells.Get(mpcLayout->GetCellIndex(x, y));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a storey's walls are there.  Each of a stack's is of what was to be had.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CBuildingBuilder::GetStyle(int32 x, int32 y, int32 iStorey)
+{
+	static const uint8	auiStack[] = {BS_Container, BS_Container, BS_Container, BS_WeldedPlate, BS_WeldedPlate, BS_OldCapsule};
+	SLayoutLot*			psLot;
+
+	if (GetBuildingAt(x, y)->eKind != BK_Stack)
+	{
+		return GetCell(x, y)->uiStyle;
+	}
+	psLot = mpcLayout->GetLotAt(x, y);
+	return auiStack[GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_StackStyle + iStorey) % NUM_ROWS(auiStack)];
 }
 
 

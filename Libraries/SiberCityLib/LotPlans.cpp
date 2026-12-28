@@ -35,11 +35,13 @@ const SLotPlan	gasLotPlans[] =
 	{{BS_RustedSheet, BS_RivetedPanels, BS_PanelBlock, BS_PanelBlock},		0, 0, 0,	YK_Grass,	false,	1,		WO_Window,	{IT_Bunk, IT_Shelf},			RT_Vent,			24,			15},	//Apartments.
 	{{BS_RustedSheet, BS_PanelBlock, BS_RustedSheet, BS_PanelBlock},		3, 1, 0,	YK_Slab,	true,	0,		WO_Window,	{IT_Desk, IT_Bench},			RT_Vent,			46,			30},	//School.
 	{{BS_GlazedTile, BS_GlazedTile, BS_GlazedTile, BS_GlazedTile},			2, 0, 0,	YK_Tarmac,	false,	0,		WO_Window,	{IT_Bunk, IT_Desk},				RT_Vent,			16,			40},	//Clinic.
-	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	0, 0, 3,	YK_Tarmac,	true,	0,		WO_Window,	{IT_Desk, IT_Bench},			RT_Dish,			0,			0},		//Police.
+	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	2, 0, 0,	YK_Tarmac,	true,	0,		WO_Window,	{IT_Desk, IT_Bench},			RT_Dish,			0,			0},		//Police.
 	{{BS_SheetSteel, BS_RivetedPanels, BS_SheetSteel, BS_SheetSteel},		3, 1, 0,	YK_Slab,	true,	0,		WO_Shutter,	{IT_Machine, IT_Crate},			RT_Skylight,		30,			20},	//Factory.
 	{{BS_SheetSteel, BS_PanelBlock, BS_SheetSteel, BS_PanelBlock},			3, 0, 0,	YK_Slab,	true,	0,		WO_Shutter,	{IT_Crate, IT_Shelf},			RT_Skylight,		46,			15},	//Warehouse.
 	{{BS_ArmouredHall, BS_ArmouredHall, BS_ArmouredHall, BS_ArmouredHall},	2, 2, 2,	YK_Gravel,	true,	0,		WO_Shutter,	{IT_Machine, IT_Machine},		RT_Vent,			0,			0},		//Power station.
 	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	0, 0, 0,	YK_Slab,	false,	0,		WO_Window,	{IT_None, IT_None},				RT_None,			0,			0},		//Yard.
+	{{BS_Container, BS_WeldedPlate, BS_Container, BS_OldCapsule},			0, 0, 0,	YK_Earth,	false,	0,		WO_Window,	{IT_Bunk, IT_Shelf},			RT_None,			0,			0},		//Stack.
+	{{BS_RibbedConcrete, BS_RibbedConcrete, BS_RibbedConcrete, BS_RibbedConcrete},	5, 5, 13,	YK_Slab,	false,	0,	WO_Window,	{IT_Bunk, IT_Shelf},			RT_Vent,			0,			0},		//Prison.
 	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	0, 0, 0,	YK_Water,	false,	0,		WO_Window,	{IT_None, IT_None},				RT_None,			0,			0},		//Canal.
 	{{BS_RustedSheet, BS_PatchedSheet, BS_SheetSteel, BS_WorksPanels},		0, 0, 0,	YK_Slab,	false,	0,		WO_Shutter,	{IT_None, IT_None},				RT_None,			0,			0},		//Railway arch.
 	{{BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab, BS_ConcreteSlab},	0, 0, 0,	YK_Tarmac,	false,	0,		WO_Window,	{IT_None, IT_None},				RT_None,			0,			0},		//Under the motorway.

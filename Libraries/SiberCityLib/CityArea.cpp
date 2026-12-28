@@ -438,13 +438,20 @@ bool CCityArea::IsWallCut(SInt32Vec2 sWall, int32 iUp)
 //////////////////////////////////////////////////////////////////////////
 //
 // Whether the platform that a drop ladder hangs from, on the level over the
-// ladder's top, isn't shown.
+// ladder's top, isn't shown, or all of its wall that is shown is under it: on
+// a slope the ground it's over may be higher than its building's.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::IsLadderCut(int32 x, int32 y, const SCityProp* psProp)
 {
-	int32	iPlatform;
+	SInt32Vec2	sWall;
+	int32		iPlatform;
+	int32		iUp;
 
+	if (FindWall(x, y, psProp, &sWall, &iUp) && (iUp >= PATTERN_SIZE))
+	{
+		return true;
+	}
 	iPlatform = psProp->uiLevel + (((psProp->uiHeight & PROP_HEIGHT_MASK) + mpcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight) >> PATTERN_SHIFT);
 	return iPlatform >= mpcGrid->GetGroundLevel(x, y) + GetLevelsAt(x, y);
 }

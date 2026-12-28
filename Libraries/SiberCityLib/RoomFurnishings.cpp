@@ -25,6 +25,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 //The kinds of home that have the same things in a room.
 #define HOME(e)					(1u << (e))
+#define HOMES_BUT(e)			(~HOME(e))
 #define HOMES_ONE_ROOM			(HOME(HK_Studio) | HOME(HK_OverShop))	//All in one room.
 #define HOMES_FLATS				(HOME(HK_SharedFlat) | HOME(HK_FamilyFlat) | HOME(HK_House))	//Those with a room of that kind among their others.
 #define HOMES_OPEN_PLAN			(HOME(HK_OpenPlan) | HOME(HK_House) | HOME(HK_OverShop))
@@ -107,6 +108,7 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_Studio,	HOMES_FLATS,	PR_RugDiamonds,	FU_Middle,	40,	0,	1,	0},
 	{RK_Shack,	0,	PR_HotPlate,	FU_Wall,	95,	0,	1,	0},
 	{RK_Shack,	0,	PR_WaterDrum,	FU_Corner,	90,	0,	1,	0},
+	{RK_Shack,	0,	PR_Toilet,	FU_Corner,	35,	0,	1,	0},
 	{RK_Shack,	0,	PR_BareBulb,	FU_Corner,	85,	0,	1,	0},
 	{RK_Shack,	0,	PR_CrateTable,	FU_Middle,	60,	4,	1,	0},
 	{RK_Shack,	0,	PR_KitchenStool,	FU_Seat,	100,	4,	2,	0},
@@ -476,13 +478,14 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_Toilets,	0,	PR_FloorDrain,	FU_Middle,	60,	0,	1,	0},
 	{RK_Canteen,	0,	PR_ServingCounter,	FU_Manned,	100,	0,	1,	0},
 	{RK_Canteen,	0,	PR_TrayRack,	FU_Beside,	90,	0,	1,	0},
-	{RK_Canteen,	0,	PR_LongTable,	FU_Middle,	100,	8,	1,	0},
-	{RK_Canteen,	0,	PR_KitchenStool,	FU_Seat,	100,	8,	6,	0},
-	{RK_Canteen,	0,	PR_LongTable,	FU_Middle,	100,	16,	1,	0},
-	{RK_Canteen,	0,	PR_KitchenStool,	FU_Seat,	100,	16,	6,	0},
-	{RK_Canteen,	0,	PR_LongTable,	FU_Middle,	100,	24,	1,	0},
-	{RK_Canteen,	0,	PR_KitchenStool,	FU_Seat,	100,	24,	6,	0},
-	{RK_Canteen,	0,	PR_VendingMachine,	FU_Wall,	100,	0,	2,	12},
+	{RK_Canteen,	HOMES_BUT(HK_Prison),	PR_LongTable,	FU_Middle,	100,	8,	1,	0},
+	{RK_Canteen,	HOMES_BUT(HK_Prison),	PR_KitchenStool,	FU_Seat,	100,	8,	6,	0},
+	{RK_Canteen,	HOMES_BUT(HK_Prison),	PR_LongTable,	FU_Middle,	100,	16,	1,	0},
+	{RK_Canteen,	HOMES_BUT(HK_Prison),	PR_KitchenStool,	FU_Seat,	100,	16,	6,	0},
+	{RK_Canteen,	HOMES_BUT(HK_Prison),	PR_LongTable,	FU_Middle,	100,	24,	1,	0},
+	{RK_Canteen,	HOMES_BUT(HK_Prison),	PR_KitchenStool,	FU_Seat,	100,	24,	6,	0},
+	{RK_Canteen,	HOME(HK_Prison),	PR_CanteenTable,	FU_Middle,	100,	0,	5,	7},
+	{RK_Canteen,	HOMES_BUT(HK_Prison),	PR_VendingMachine,	FU_Wall,	100,	0,	2,	12},
 	{RK_Canteen,	0,	PR_WallClock,	FU_Wall,	80,	0,	1,	0},
 	{RK_Canteen,	0,	PR_BigPlant,	FU_Corner,	50,	0,	1,	0},
 	{RK_Canteen,	0,	PR_RubbishBin,	FU_Corner,	90,	0,	2,	14},
@@ -1103,6 +1106,16 @@ static const SFurnishing	gasFurnishings[] =
 	{RK_Cell,	0,	PR_TallyMarks,	FU_Wall,	60,	0,	1,	0},
 	{RK_Cell,	0,	PR_FloorDrain,	FU_Middle,	100,	0,	1,	0},
 	{RK_Cell,	0,	PR_FoodTray,	FU_Middle,	45,	0,	1,	0},
+	{RK_PrisonCell,	0,	PR_PrisonBunk,	FU_Wall,	100,	0,	1,	0},
+	{RK_PrisonCell,	0,	PR_SteelToilet,	FU_Corner,	100,	0,	1,	0},
+	{RK_PrisonCell,	0,	PR_CellLampGreen,	FU_Wall,	100,	0,	1,	0},
+	{RK_PrisonCell,	0,	PR_TallyMarks,	FU_Wall,	70,	0,	1,	0},
+	{RK_PrisonCell,	0,	PR_FloorDrain,	FU_Middle,	60,	0,	1,	0},
+	{RK_Visiting,	0,	PR_VisitingBooth,	FU_Line,	100,	0,	5,	3},
+	{RK_Visiting,	0,	PR_NoticeBoard,	FU_Wall,	100,	0,	1,	0},
+	{RK_Visiting,	0,	PR_WallClock,	FU_Wall,	90,	0,	1,	0},
+	{RK_Visiting,	0,	PR_HoldingBench,	FU_Wall,	100,	0,	1,	0},
+	{RK_Visiting,	0,	PR_WasteBin,	FU_Corner,	70,	0,	1,	0},
 	{RK_Interview,	0,	PR_InterviewTable,	FU_Middle,	100,	0,	1,	0},
 	{RK_Interview,	0,	PR_SteelChair,	FU_Seat,	100,	0,	3,	0},
 	{RK_Interview,	0,	PR_WallClock,	FU_Wall,	80,	0,	1,	0},

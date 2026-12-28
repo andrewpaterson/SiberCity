@@ -21,6 +21,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityChance.h"
 #include "PropBoxes.h"
 #include "TableRows.h"
+#include "OutdoorSpots.h"
 #include "PropGroups.h"
 #include "ServiceParking.h"
 
@@ -29,6 +30,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define GROUP_TRIES		4
 #define GROUND_EVERY	5
 #define GROUND_TRIES	5
+#define SQUARE_LEAST	7		//Game cells each way of a yard of the slum that has a stall as well as what people share,
+#define COURT_LEAST		5		//and of one that only has that.
+#define COURT_CELLS		18		//For each pair of toilets.
+#define COURT_MOST		4
 #define GROUP_NOT_PUT	INT32_MIN	//For the height of the top of one of a group's things.
 
 //What's asked of a place, after CH_RoofGroup or CH_GroundGroup: whether it has a group is asked with nothing more.
@@ -40,12 +45,12 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 //How many places in a hundred that could have a group have one.
-static const int32	gaiRoofChances[LU_Max] = {0, 0, 0, 62, 90, 66, 64, 72, 45, 55, 85, 62, 42, 80, 0};
+static const int32	gaiRoofChances[LU_Max] = {0, 0, 0, 62, 90, 66, 64, 72, 45, 55, 85, 62, 42, 80, 0, 88, 40};
 
 
 static const SPropGroup	gasRoofGroups[] =
 {
-	//                      Vacant	Park	Cars	Offices	Data	Hotel	Shops	Flats	School	Clinic	Police	Factory	Store	Power	Yard
+	//                      Vacant	Park	Cars	Offices	Data	Hotel	Shops	Flats	School	Clinic	Police	Factory	Store	Power	Yard	Stack
 	{"cooling plant",		{0,		0,		0,		20,		30,		14,		10,		3,		10,		16,		8,		24,		12,		16,		0},
 		{{PR_BigCooler, 0, 0, CS_North, 0}, {PR_RoofDuct, 2, 0, CS_West, 0}, {PR_RoofDuct, 2, 1, CS_West, 0}, {PR_RoofPipes, 0, 2, CS_North, 0}, {PR_RoofPipes, 1, 2, CS_North, 0}, {PR_RoofCoolerRow, 2, 2, CS_North, 0}, {PR_Max}}},
 	{"coolers",				{0,		0,		0,		14,		30,		14,		10,		8,		12,		14,		8,		14,		12,		10,		0},
@@ -64,7 +69,7 @@ static const SPropGroup	gasRoofGroups[] =
 		{{PR_DrumRelay, 0, 0, CS_North, 0}, {PR_DipoleRing, 1, 0, CS_North, 0}, {PR_WhipAerials, 0, 1, CS_North, 0}, {PR_CombAerial, 2, 1, CS_North, 0}, {PR_Max}}},
 	{"aerials",				{0,		0,		0,		8,		6,		10,		10,		8,		6,		8,		14,		4,		6,		6,		0},
 		{{PR_WhipAerials, 0, 0, CS_North, 0}, {PR_CombAerial, 1, 0, CS_West, 0}, {PR_DipoleRing, 1, 1, CS_North, 0}, {PR_Max}}},
-	{"home aerials",		{0,		0,		0,		0,		0,		10,		24,		44,		8,		2,		0,		2,		2,		0,		0},
+	{"home aerials",		{0,		0,		0,		0,		0,		10,		24,		44,		8,		2,		0,		2,		2,		0,		0,		26},
 		{{PR_HomeAerials, 0, 0, CS_North, 0}, {PR_HomeAerials, 1, 1, CS_West, 0}, {PR_CombAerial, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"skylights",			{0,		0,		0,		8,		0,		6,		14,		8,		26,		14,		0,		18,		28,		0,		0},
 		{{PR_Skylight, 0, 0, CS_North, 0}, {PR_Skylight, 1, 0, CS_North, 0}, {PR_Skylight, 2, 0, CS_North, 0}, {PR_Max}}},
@@ -74,7 +79,7 @@ static const SPropGroup	gasRoofGroups[] =
 		{{PR_RoofHut, 0, 0, CS_North, 0}, {PR_RoofPipes, 1, 0, CS_West, 0}, {PR_RoofPipes, 1, 1, CS_West, 0}, {PR_Max}}},
 	{"sun deck",			{0,		0,		0,		0,		0,		24,		4,		14,		0,		0,		0,		0,		0,		0,		0},
 		{{PR_Lounger, 0, 0, CS_North, 0}, {PR_Lounger, 1, 0, CS_North, 0}, {PR_BigPlant, 2, 0, CS_North, 0}, {PR_LowTable, 1, 1, CS_North, 0}, {PR_Max}}},
-	{"generator",			{0,		0,		0,		4,		10,		4,		8,		10,		4,		10,		10,		16,		8,		10,		0},
+	{"generator",			{0,		0,		0,		4,		10,		4,		8,		10,		4,		10,		10,		16,		8,		10,		0,		6},
 		{{PR_Generator, 0, 0, CS_North, 0}, {PR_GasBottle, 1, 0, CS_North, 0}, {PR_WaterDrum, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"neon",				{0,		0,		0,		3,		0,		12,		14,		0,		0,		0,		0,		0,		0,		0,		0},
 		{{PR_RoofNeon, 0, 0, CS_North, 0}, {PR_Max}}},
@@ -82,13 +87,13 @@ static const SPropGroup	gasRoofGroups[] =
 		{{PR_RoofNeonCyan, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"billboard",			{0,		0,		0,		6,		0,		6,		14,		2,		0,		0,		0,		2,		2,		0,		0},
 		{{PR_BigBillboard, 0, 0, CS_North, 0}, {PR_Max}}},
-	{"garden",				{0,		0,		0,		8,		0,		18,		18,		30,		14,		10,		0,		2,		2,		0,		0},
+	{"garden",				{0,		0,		0,		8,		0,		18,		18,		30,		14,		10,		0,		2,		2,		0,		0,		6},
 		{{PR_RoofGarden, 0, 0, CS_North, 0}, {PR_RoofGarden, 1, 0, CS_North, 0}, {PR_WaterDrum, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"shack",				{0,		0,		0,		0,		0,		4,		18,		24,		0,		0,		0,		6,		8,		0,		0},
+	{"shack",				{0,		0,		0,		0,		0,		4,		18,		24,		0,		0,		0,		6,		8,		0,		0,		4},
 		{{PR_RoofShack, 0, 0, CS_North, 0}, {PR_WashingLine, 0, 1, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_Max}}},
-	{"washing",				{0,		0,		0,		0,		0,		8,		14,		30,		0,		2,		0,		0,		0,		0,		0},
+	{"washing",				{0,		0,		0,		0,		0,		8,		14,		30,		0,		2,		0,		0,		0,		0,		0,		22},
 		{{PR_WashingLine, 0, 0, CS_North, 0}, {PR_WashingLine, 1, 0, CS_North, 0}, {PR_WashingLine, 0, 1, CS_North, 0}, {PR_Max}}},
-	{"lounge",				{0,		0,		0,		4,		0,		12,		14,		26,		4,		0,		0,		4,		4,		0,		0},
+	{"lounge",				{0,		0,		0,		4,		0,		12,		14,		26,		4,		0,		0,		4,		4,		0,		0,		6},
 		{{PR_RoofLounge, 0, 0, CS_North, 0}, {PR_RoofLounge, 0, 1, CS_South, 0}, {PR_RoofGarden, 1, 0, CS_North, 0}, {PR_Max}}},
 	{"tank platform",		{0,		0,		0,		6,		4,		14,		12,		26,		10,		12,		4,		24,		14,		14,		0},
 		{{PR_TankPlatform, 0, 0, CS_North, 0}, {PR_RoofPipes, 2, 0, CS_West, 0}, {PR_RoofPipes, 2, 1, CS_West, 0}, {PR_Max}}},
@@ -96,11 +101,17 @@ static const SPropGroup	gasRoofGroups[] =
 		{{PR_RoofCatwalk, 0, 0, CS_North, 0}, {PR_RoofCatwalk, 2, 0, CS_North, 0}, {PR_BigCooler, 0, 1, CS_North, 0}, {PR_RoofCoolerRow, 2, 1, CS_North, 0}, {PR_Max}}},
 	{"tracking dish",		{0,		0,		0,		12,		24,		4,		0,		0,		2,		4,		20,		2,		0,		10,		0},
 		{{PR_TrackingDish, 0, 0, CS_North, 0}, {PR_ComputerCabinet, 2, 0, CS_West, 0}, {PR_DrumRelay, 2, 1, CS_North, 0}, {PR_Max}}},
+	{"tin tank",		{0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		30},
+		{{PR_TinTank, 0, 0, CS_North, 0}, {PR_RoofPipes, 1, 0, CS_West, 0}, {PR_Max}}},
+	{"roof scrap",		{0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		26},
+		{{PR_RoofScrap, 0, 0, CS_North, 0}, {PR_RoofScrap, 1, 1, CS_East, 0}, {PR_Max}}},
+	{"herb bath",		{0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		0,		24},
+		{{PR_RoofHerbBath, 0, 0, CS_North, 0}, {PR_WaterDrum, 1, 0, CS_North, 0}, {PR_Max}}},
 };
 
 
 //How many places in a hundred on each sort of open ground have a group.
-static const int32	gaiGroundChances[GP_Max] = {68, 72, 66, 54, 54, 72, 78, 44, 82};
+static const int32	gaiGroundChances[GP_Max] = {68, 72, 66, 54, 54, 72, 78, 44, 82, 64};
 
 
 static const SPropGroup	gasGroundGroups[] =
@@ -167,19 +178,19 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_Motorbike, 0, 0, CS_North, 0}, {PR_Moped, 1, 0, CS_North, 0}, {PR_Motorbike, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"burnt car",			{22,	0,		6,		2,		0,		8,		8,		0,		16},
 		{{PR_BurntCar, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_TyreStack, 1, 1, CS_North, 0}, {PR_Max}}},
-	{"car on blocks",		{12,	0,		10,		14,		0,		16,		4,		0,		16},
+	{"car on blocks",		{12,	0,		10,		14,		0,		16,		4,		0,		16,		10},
 		{{PR_CarOnBlocks, 0, 0, CS_North, 0}, {PR_TyreStack, 1, 0, CS_North, 0}, {PR_OilDrum, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"covered car",			{4,		4,		14,		22,		6,		10,		2,		0,		14},
 		{{PR_CoveredCar, 0, 0, CS_North, 0}, {PR_Max}}},
 	{"clamped van",			{2,		10,		6,		6,		12,		8,		4,		0,		10},
 		{{PR_ClampedVan, 0, 0, CS_South, 0}, {PR_Cones, 1, 1, CS_North, 0}, {PR_Max}}},
-	{"cable works",			{6,		4,		4,		4,		12,		10,		14,		0,		6},
+	{"cable works",			{6,		4,		4,		4,		12,		10,		14,		0,		6,		5},
 		{{PR_CableDrum, 0, 0, CS_North, 0}, {PR_CableDrum, 1, 0, CS_West, 0}, {PR_SitePump, 0, 1, CS_North, 0}, {PR_LightMast, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"building work",		{10,	8,		10,		10,		10,		14,		12,		0,		2},
 		{{PR_Scaffolding, 0, 0, CS_North, 0}, {PR_CementMixer, 0, 1, CS_North, 0}, {PR_Pallets, 1, 1, CS_North, 0}, {PR_TrestleLamp, 2, 1, CS_North, 0}, {PR_Max}}},
 	{"steam pipes",			{0,		0,		0,		0,		6,		12,		22,		0,		0},
 		{{PR_SteamBridge, 0, 0, CS_North, 0}, {PR_SteamBridge, 2, 0, CS_North, 0}, {PR_SteamBridge, 4, 0, CS_North, 0}, {PR_Max}}},
-	{"steel pipes",			{4,		0,		0,		0,		0,		16,		26,		0,		10},
+	{"steel pipes",			{4,		0,		0,		0,		0,		16,		26,		0,		10,		5},
 		{{PR_SteelPipes, 0, 0, CS_North, 0}, {PR_SteelCoils, 0, 1, CS_North, 0}, {PR_Max}}},
 	{"steel coils",			{0,		0,		0,		0,		0,		12,		24,		0,		8},
 		{{PR_SteelCoils, 0, 0, CS_North, 0}, {PR_SteelCoils, 0, 1, CS_North, 0}, {PR_GasCylinders, 2, 0, CS_North, 0}, {PR_Max}}},
@@ -195,9 +206,9 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_BufferStop, 0, 0, CS_North, 0}, {PR_RelayCabinet, 1, 0, CS_North, 0}, {PR_SteelPipes, 0, 1, CS_North, 0}, {PR_Max}}},
 	{"road stores",			{4,		0,		0,		0,		4,		8,		10,		0,		22},
 		{{PR_CrashBarrels, 0, 0, CS_North, 0}, {PR_CrashBarrels, 1, 0, CS_North, 0}, {PR_Cones, 0, 1, CS_North, 0}, {PR_RoadSign, 1, 1, CS_North, 0}, {PR_Max}}},
-	{"trolleys",			{10,	12,		10,		4,		0,		0,		0,		0,		12},
+	{"trolleys",			{10,	12,		10,		4,		0,		0,		0,		0,		12,		18},
 		{{PR_ShoppingTrolley, 0, 0, CS_North, 0}, {PR_AlleyMattress, 0, 1, CS_North, 0}, {PR_BagPile, 1, 0, CS_North, 0}, {PR_Max}}},
-	{"drinks",				{0,		22,		14,		6,		10,		4,		0,		6,		12},
+	{"drinks",				{0,		22,		14,		6,		10,		4,		0,		6,		12,		8},
 		{{PR_FoodStall, 0, 0, CS_North, 0}, {PR_BarrelTable, 0, 1, CS_North, 0}, {PR_BarrelTable, 2, 1, CS_North, 0}, {PR_NeonTotem, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"bandstand",			{0,		0,		4,		0,		2,		0,		0,		34,		0},
 		{{PR_Bandstand, 0, 0, CS_North, 0}, {PR_ParkBench, 0, 3, CS_South, 0}, {PR_Max}}},
@@ -211,6 +222,25 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_Swings, 0, 0, CS_North, 0}, {PR_Slide, 0, 2, CS_North, 0}, {PR_Max}}},
 	{"slide",				{2,		0,		18,		18,		0,		0,		0,		26,		0},
 		{{PR_Slide, 0, 0, CS_North, 0}, {PR_ParkBench, 2, 0, CS_West, 0}, {PR_Max}}},
+};
+
+
+//What everybody in the slum shares, on each of its squares and courts, and as many more toilets as there's room for, every other pair of
+//them with a tap.
+static const SPropGroup	gsAlleyWater = {"alley water",	{0},
+	{{PR_AlleyToilet, 0, 0, CS_North, 0}, {PR_AlleyToilet, 1, 0, CS_North, 0}, {PR_AlleyTap, 2, 0, CS_North, 0}, {PR_Max}},	true};
+
+
+static const SPropGroup	gsAlleyToilets = {"alley toilets",	{0},
+	{{PR_AlleyToilet, 0, 0, CS_North, 0}, {PR_AlleyToilet, 1, 0, CS_North, 0}, {PR_Max}},	true};
+
+
+//One of these is on each square as well.
+static const SPropGroup	gasSlumStalls[] =
+{
+	{"slum noodles",	{0},	{{PR_NoodleBar, 0, 0, CS_North, 0}, {PR_Max}},		true},
+	{"slum food",		{0},	{{PR_FoodStall, 0, 0, CS_North, 0}, {PR_Max}},		true},
+	{"slum dumplings",	{0},	{{PR_DumplingBar, 0, 0, CS_North, 0}, {PR_Max}},	true},
 };
 
 
@@ -498,8 +528,8 @@ bool CPropGroups::PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 i
 //////////////////////////////////////////////////////////////////////////
 EGroundPlace CPropGroups::GetGroundPlace(SLayoutLot* psLot)
 {
-	static const EGroundPlace	aeUses[LU_Max] = {GP_Vacant, GP_Park, GP_Max, GP_Core, GP_Core, GP_Core, GP_Shops, GP_Flats, GP_Flats, GP_Core, GP_Core, GP_Works, GP_Workshops, GP_Works, GP_Max, GP_Max, GP_Max, GP_Undercroft, GP_Max};
-	static const EGroundPlace	aeDistricts[CD_Max] = {GP_Core, GP_Shops, GP_Flats, GP_Houses, GP_Workshops, GP_Works};
+	static const EGroundPlace	aeUses[LU_Max] = {GP_Vacant, GP_Park, GP_Max, GP_Core, GP_Core, GP_Core, GP_Shops, GP_Flats, GP_Flats, GP_Core, GP_Core, GP_Works, GP_Workshops, GP_Works, GP_Max, GP_Max, GP_Max, GP_Max, GP_Max, GP_Undercroft, GP_Max};
+	static const EGroundPlace	aeDistricts[CD_Max] = {GP_Core, GP_Shops, GP_Flats, GP_Houses, GP_Workshops, GP_Works, GP_Slum};
 
 	if (psLot->eUse == LU_Yard)
 	{
@@ -545,6 +575,10 @@ void CPropGroups::FitGround(SLayoutLot* psLot)
 	{
 		return;
 	}
+	if (ePlace == GP_Slum)
+	{
+		FitSquare(psLot);
+	}
 	for (y = psLot->cRect.GetTop(); y < psLot->cRect.GetBottom(); y += GROUND_EVERY)
 	{
 		for (x = psLot->cRect.GetLeft(); x < psLot->cRect.GetRight(); x += GROUND_EVERY)
@@ -571,8 +605,111 @@ void CPropGroups::FitGround(SLayoutLot* psLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A yard of the slum that's large enough is a court, with a tap and toilets, and if it's larger still a square, with a stall too.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPropGroups::FitSquare(SLayoutLot* psLot)
+{
+	int32	iChance;
+	int32	iAcross;
+	int32	iPairs;
+	int32	i;
+
+	iAcross = Lesser(psLot->cRect.GetWidth(), psLot->cRect.GetHeight());
+	if (iAcross < COURT_LEAST)
+	{
+		return;
+	}
+	iChance = GetChance(psLot->cRect.GetLeft(), psLot->cRect.GetTop(), CH_SlumSquare);
+	PutOnSquare(&gsAlleyWater, psLot, iChance);
+	if (iAcross >= SQUARE_LEAST)
+	{
+		PutOnSquare(&gasSlumStalls[iChance % NUM_ROWS(gasSlumStalls)], psLot, iChance * 7 % 100);
+	}
+	iPairs = Lesser(psLot->cRect.GetWidth() * psLot->cRect.GetHeight() / COURT_CELLS, COURT_MOST);
+	for (i = 1; i < iPairs; i++)
+	{
+		PutOnSquare(((i % 2) == 0) ? &gsAlleyWater : &gsAlleyToilets, psLot, iChance);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the first place from iChance hundredths of the way over it that leaves room to come to it from the south and by its ends.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::PutOnSquare(const SPropGroup* psGroup, SLayoutLot* psLot, int32 iChance)
+{
+	SInt32Vec2	sSize;
+	size		uiLot;
+	int32		iCells;
+	int32		iAt;
+	int32		i;
+	int32		x;
+	int32		y;
+	int32		iX;
+	int32		iY;
+	bool		bRoom;
+
+	sSize = GetGroupSize(psGroup);
+	uiLot = mpcLayout->GetCell(psLot->cRect.GetLeft(), psLot->cRect.GetTop())->uiLot;
+	iCells = psLot->cRect.GetWidth() * psLot->cRect.GetHeight();
+	for (i = 0; i < iCells; i++)
+	{
+		iAt = (iCells * iChance / 100 + i) % iCells;
+		x = psLot->cRect.GetLeft() + iAt % psLot->cRect.GetWidth();
+		y = psLot->cRect.GetTop() + iAt / psLot->cRect.GetWidth();
+		bRoom = true;
+		for (iY = y; (iY <= y + sSize.y) && bRoom; iY++)
+		{
+			for (iX = x - 1; (iX <= x + sSize.x) && bRoom; iX++)
+			{
+				bRoom = IsOpenGround(iX, iY, uiLot);
+			}
+		}
+		if (bRoom && PutOnGround(psGroup, x, y, 0))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether people stand there to use what's to the north of it and looks south, as all that's shared in the slum does: a tap, or
+// any part of a stall.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CPropGroups::IsUsedFrom(int32 x, int32 y)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	uint16		uiProp;
+
+	if (!mpcLayout->IsInside(x, y - 1))
+	{
+		return false;
+	}
+	for (uiProps = mpcGrid->GetProps(x, y - 1, &psProp); uiProps > 0; uiProps--)
+	{
+		uiProp = GetPlainProp(psProp->uiProp);
+		if (((psProp->uiPlace >> PROP_TURN_SHIFT) == CS_North) && (IsUsedOutdoors(uiProp) || ((GetThingSize((uint16)(uiProp - 1), CS_North).x > 1) && IsUsedOutdoors((uint16)(uiProp - 1)))))
+		{
+			return true;
+		}
+		psProp++;
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether it's level ground of that lot with nothing on it, where nobody
-// has to pass: not a path, and not before a door.
+// has to pass: not a path, and not before a door or what somebody uses.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
@@ -586,7 +723,7 @@ bool CPropGroups::IsOpenGround(int32 x, int32 y, size uiLot)
 		return false;
 	}
 	mpcBuildings->GetFeatures(x, y, 0, &sFeatures);
-	if ((sFeatures.uiYard == YK_Path) || (sFeatures.uiYard == YK_Water) || (sFeatures.uiThing == YT_Post) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || mpcGrid->HasProps(x, y))
+	if ((sFeatures.uiYard == YK_Path) || (sFeatures.uiYard == YK_Water) || (sFeatures.uiThing == YT_Post) || (mpcGrid->GetSlope(x, y) != SLOPE_FLAT) || mpcGrid->HasProps(x, y) || IsUsedFrom(x, y))
 	{
 		return false;
 	}

@@ -1,5 +1,5 @@
-Status: in progress 2026-12-28 - parts 1 to 4 are built; parts 5 to 9 are being built, on the user's word of 2026-12-28
-Next: TestCityShops fails (few take money to the bank in two days), then part 6 (the slum and the prison)
+Status: in progress 2026-12-28 - parts 1 to 6 are built; parts 7 to 9 are being built, on the user's word of 2026-12-28
+Next: part 7 (help that comes when it's called)
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -183,7 +183,7 @@ little or nothing.
 - The prison: a wall with towers, cells, a canteen, a workshop, a yard and a visiting room, for about 50 in a big
   city. It stands empty until part 10.
 
-How it'll be built (worked out 2026-12-28, nothing of it written yet):
+How it's built (2026-12-28; what came of it is at the end, under "The slum and the prison"):
 - The end of an industrial or cheap block is split off by an alley and is a district of its own, about 1.2% of the
   city's ground: one in a small city, two far apart in a big one. It's beside industry, the railway, the canal or the
   motorway if it can be.
@@ -691,3 +691,21 @@ Doors of vehicles, shutters and garage doors (2026-12-28):
   often round the corner from it.
 - The shutters that shops have over their windows stay down while the shop's shut, as before.
 - The doors of vehicles were painted by PixelLab. A shutter's own pixels slide up, so nothing had to be painted.
+
+The slum and the prison are built (2026-12-28):
+- A small city has one slum and a big one two, far apart. One person in ten lives there, in stacks of two to five
+  storeys, with crooked alleys, open courts, scrap walkways and washing overhead, and a stall in the larger squares.
+- Water and toilets are shared: each court has a tap and a pair of toilets, and more if it's large. 45 homes in 100
+  have a drum of water of their own, and 35 a toilet. The rest wash and go out of doors.
+- At any time about one of them in seven badly needs a toilet, where elsewhere it's one in twenty. With no toilets of
+  their own it was nearly one in four.
+- The prison is one block of its own in cities of 384 by 384 or larger: a wall with a gate, a sign and a tower at each
+  corner, a yard, barred cells, a canteen, a workshop and a visiting room. Nobody works or stays there until part 10.
+- On steep ground the wall stands two or three cells in, wherever the least of it would be on a slope. There's still a
+  gap where the ground's too steep for it.
+- Because the land changed, a city saved before this has to be made again.
+- Mended on the way: things hung in the way of people on walkways, half of a neon screen, rubbish trucks behind bins,
+  banks without a vault, drop ladders left over walls that are cut off, and things put at the foot of station stairs.
+- Whoever's locked up stays in their own cell when it's crowded. A station has only four, so more than one may share.
+- Somebody only goes to a car dealer who's within four hours' walk. In a big city that leaves many out who live far off.
+- Not done: patchy power, and a medic who takes what people can pay.

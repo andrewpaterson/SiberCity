@@ -776,7 +776,7 @@ void TestAreaGlow(void)
 	AssertFalse(IsNeon(PR_LampPost));
 
 	cMaker.Init();
-	cMaker.Make(4, 128, 96, 0);
+	cMaker.Make(5, 128, 96, 0);
 	cStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
 	gcObjects.DisableValidation();
 	pArea = OTMalloc<CCityArea>(&cMaker.mcGrid, &cStore, 640, 480, BD_Max);

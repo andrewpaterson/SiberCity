@@ -238,7 +238,7 @@ static void TestShutOut(CCityBehaviour* pcPeople)
 	pcPeople->GetCodes()->Tell(uiOther, uiUnit);
 	pcPeople->ShutOut(uiOther, pcPeople->GetPerson(uiWho)->uiHousehold);
 	AssertInt(uiCode, pcPeople->GetCodes()->GetCode(uiUnit));
-	pcPeople->GetTies()->Add(uiWho, uiOther, PTI_Parted, -20, CTR_Parting, pcPeople->GetDay());
+	AssertTrue(pcPeople->GetTies()->Add(uiWho, uiOther, PTI_Parted, -100, CTR_Parting, pcPeople->GetDay()));
 	pcPeople->ShutOut(uiWho, pcPeople->GetPerson(uiWho)->uiHousehold);
 	AssertInt(uiCode, pcPeople->GetCodes()->GetCode(uiUnit));		//They live there themself.
 	AssertTrue(pcPeople->KnowsCode(uiOther, uiUnit));

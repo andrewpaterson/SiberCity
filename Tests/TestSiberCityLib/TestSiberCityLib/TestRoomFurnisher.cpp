@@ -214,7 +214,7 @@ static void TestRoomFurnisherBeds(void)
 	int32		iNone;
 
 	cMaker.Init();
-	cMaker.Make(3, 192, 160);
+	cMaker.Make(4, 192, 160);
 	AssertTrue(cMaker.mcRooms.NumHomes() > 50);
 	AssertTrue(cMaker.muiFurnishings > cMaker.mcRooms.NumRooms() * 2);
 	iShort = 0;

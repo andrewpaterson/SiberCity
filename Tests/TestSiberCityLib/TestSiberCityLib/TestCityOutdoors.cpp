@@ -41,7 +41,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 //
 // Benches in yards, parks and streets are places to sit, two on most, that can be walked up to from the front.  Vending machines are
-// places to stand and eat.
+// places to stand and eat, and the slum has taps to wash at and toilets.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestBenches(CCityMaker* pcMaker)
@@ -58,6 +58,8 @@ static void TestBenches(CCityMaker* pcMaker)
 	int32					iInYards;
 	int32					iInStreets;
 	int32					iMachines;
+	int32					iTaps;
+	int32					iToilets;
 	int32					iCutOff;
 	int32					iFar;
 	int32					iBehind;
@@ -74,6 +76,8 @@ static void TestBenches(CCityMaker* pcMaker)
 	iInYards = 0;
 	iInStreets = 0;
 	iMachines = 0;
+	iTaps = 0;
+	iToilets = 0;
 	iCutOff = 0;
 	iFar = 0;
 	iBehind = 0;
@@ -90,6 +94,12 @@ static void TestBenches(CCityMaker* pcMaker)
 			iMachines++;
 			continue;
 		}
+		if ((psSpot->uiTask == PTA_WashDressed) || (psSpot->uiTask == PTA_Toilet))
+		{
+			iTaps += (psSpot->uiTask == PTA_WashDressed) ? 1 : 0;
+			iToilets += (psSpot->uiTask == PTA_Toilet) ? 1 : 0;
+			continue;
+		}
 		iInYards += pcPaths->IsYard(sCell.x, sCell.y) ? 1 : 0;
 		iInStreets += pcPaths->IsYard(sCell.x, sCell.y) ? 0 : 1;
 		iX = sFine.x * WALK_UNITS + WALK_UNITS / 2 - psSpot->sBody.x;
@@ -102,6 +112,7 @@ static void TestBenches(CCityMaker* pcMaker)
 	AssertTrue(iInYards > 100);
 	AssertTrue(iInStreets > 10);
 	AssertTrue(iMachines > 10);
+	AssertTrue((iTaps > 0) && (iToilets > 0));
 	AssertInt(0, iCutOff);
 	AssertInt(0, iFar);
 	AssertInt(0, iBehind);

@@ -174,7 +174,7 @@ void TestCityInvites(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(2, 192, 160);
+	cMaker.Make(3, 192, 160);
 	TestAlong(&cMaker);
 	cMaker.Kill();
 

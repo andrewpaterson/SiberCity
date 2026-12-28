@@ -33,6 +33,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define NOT_AT_IT		2		//Steps before someone's at what they came for.
 #define OPEN_STILL		150		//Minutes, that a bank has to be open for if anybody's to set out for it,
 #define OPEN_STILL_CARS	330		//and a car dealer.
+#define SHARED_FAR		30		//Game cells that anybody goes to a toilet or a tap in the street.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -309,6 +310,34 @@ void CCityBehaviour::LookAtTask(CChooser* pcChooser, uint16 uiArea, uint16 uiTas
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's shared in the street near where they are: the toilets, and a tap for whoever has nowhere to wash at home.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityBehaviour::LookAtShared(uint16 uiWho, CChooser* pcChooser)
+{
+	uint32	uiSpot;
+
+	if (GetUrgency(uiWho, CN_Toilet) != 0)
+	{
+		uiSpot = FindOutdoorSpot(uiWho, PTA_Toilet, GetPlaceCell(GetPlace(uiWho)), -1, SHARED_FAR);
+		if (uiSpot != HOME_SPOTS_NONE)
+		{
+			pcChooser->LookAt(GetSpot(uiSpot)->uiOffer);
+		}
+	}
+	if ((GetUrgency(uiWho, CN_Dirt) != 0) && IsHome(uiWho) && (msParts.pcHomes->FindTaskSpot(GetCreature(uiWho)->uiHome, PTA_WashDressed) == HOME_SPOTS_NONE))
+	{
+		uiSpot = FindOutdoorSpot(uiWho, PTA_WashDressed, GetPlaceCell(GetPlace(uiWho)), -1, SHARED_FAR);
+		if (uiSpot != HOME_SPOTS_NONE)
+		{
+			pcChooser->LookAt(GetSpot(uiSpot)->uiOffer);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // What someone who's out can do where they are, and the shops for whatever they're in want of.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -317,6 +346,7 @@ void CCityBehaviour::LookAroundTown(uint16 uiWho, CChooser* pcChooser)
 	SHomeArea*	psArea;
 	uint16		uiArea;
 
+	LookAtShared(uiWho, pcChooser);
 	uiArea = msParts.pcHomes->GetAreaAt(GetPlace(uiWho));
 	if ((uiArea != BEHAVIOUR_NONE) && (GetUrgency(uiWho, CN_Toilet) != 0))
 	{

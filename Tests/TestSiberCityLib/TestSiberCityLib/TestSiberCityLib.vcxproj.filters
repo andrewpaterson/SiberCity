@@ -153,6 +153,12 @@
     <ClCompile Include="TestCityOwners.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityPrison.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
+    <ClCompile Include="TestCitySlum.cpp">
+      <Filter>Source\Indoors</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityMoney.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

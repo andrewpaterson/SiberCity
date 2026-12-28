@@ -87,6 +87,8 @@ static void TestMoneyMoved(CCityBehaviour* pcPeople)
 	uint16		uiArea;
 	int64		iAll;
 	int32		iBefore;
+	int32		iTakings;
+	int32		iCosts;
 
 	pcMoney = pcPeople->GetMoney();
 	iAll = CountMoney(pcPeople);
@@ -94,20 +96,23 @@ static void TestMoneyMoved(CCityBehaviour* pcPeople)
 	uiArea = FindPlaceOf(pcPeople, OW_Person);
 	sOwner = pcPeople->GetOwnerOfArea(uiArea);
 	iBefore = pcMoney->GetPlace(uiArea)->iTill;
+	iTakings = pcMoney->GetPlace(uiArea)->iTakings;
+	iCosts = pcMoney->GetPlace(uiArea)->iCosts;
 	pcMoney->PayPlace(pcPeople, uiArea, 70);
 	pcMoney->PayPlace(pcPeople, uiArea, -30);
 	AssertInt(iBefore + 40, pcMoney->GetPlace(uiArea)->iTill);
-	AssertInt(70, pcMoney->GetPlace(uiArea)->iTakings);
-	AssertInt(30, pcMoney->GetPlace(uiArea)->iCosts);
+	AssertInt(iTakings + 70, pcMoney->GetPlace(uiArea)->iTakings);
+	AssertInt(iCosts + 30, pcMoney->GetPlace(uiArea)->iCosts);
 	AssertInt((int)(iAll + 40), (int)CountMoney(pcPeople));
 	pcMoney->PayPlace(pcPeople, uiArea, -40);
 
 	uiArea = FindPlaceOf(pcPeople, OW_Corporation);
 	sOwner = pcPeople->GetOwnerOfArea(uiArea);
 	iBefore = pcMoney->GetCorporation(sOwner.uiWhich)->iMoney;
+	iTakings = pcMoney->GetPlace(uiArea)->iTakings;
 	pcMoney->PayPlace(pcPeople, uiArea, 100);
 	AssertInt(iBefore + 100, pcMoney->GetCorporation(sOwner.uiWhich)->iMoney);
-	AssertInt(100, pcMoney->GetPlace(uiArea)->iTakings);
+	AssertInt(iTakings + 100, pcMoney->GetPlace(uiArea)->iTakings);
 	AssertInt(0, pcMoney->GetPlace(uiArea)->iTill);
 	pcMoney->PayPlace(pcPeople, uiArea, -100);
 

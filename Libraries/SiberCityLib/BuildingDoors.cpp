@@ -61,7 +61,7 @@ void CBuildingBuilder::PlaceDoors(size uiLot)
 	}
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
-		psBuilding->aiBackDoors[iSide] = ((psBuilding->iUnits > 0) && (psBuilding->eKind != BK_Shanty) && (iSide != psLot->eFront)) ? FindBackDoor(uiLot, (ECitySide)iSide) : -1;
+		psBuilding->aiBackDoors[iSide] = ((psBuilding->iUnits > 0) && (psBuilding->eKind != BK_Shanty) && (psBuilding->eKind != BK_Stack) && (iSide != psLot->eFront)) ? FindBackDoor(uiLot, (ECitySide)iSide) : -1;
 	}
 }
 

@@ -50,6 +50,7 @@ enum EGroundPlace
 	GP_Works,
 	GP_Park,
 	GP_Undercroft,
+	GP_Slum,
 
 	GP_Max,
 };
@@ -98,8 +99,11 @@ protected:
 	bool			IsOpenRoof(int32 x, int32 y, int32 iStoreys);
 	bool			PutOnRoof(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay);
 	void			FitGround(SLayoutLot* psLot);
+	void			FitSquare(SLayoutLot* psLot);
+	bool			PutOnSquare(const SPropGroup* psGroup, SLayoutLot* psLot, int32 iChance);
 	EGroundPlace	GetGroundPlace(SLayoutLot* psLot);
 	bool			IsOpenGround(int32 x, int32 y, size uiLot);
+	bool			IsUsedFrom(int32 x, int32 y);
 	bool			PutOnGround(const SPropGroup* psGroup, int32 x, int32 y, int32 iWay);
 };
 

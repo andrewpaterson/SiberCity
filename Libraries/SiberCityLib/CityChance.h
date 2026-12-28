@@ -234,6 +234,17 @@ enum EChance
 	CH_ParkedKind,
 	CH_ParkedColour,
 	CH_ParkedService,
+
+	//The slum's.
+	CH_StackStyle,			//And its storey.
+	CH_StackShop	= CH_StackStyle + CHANCE_STOREYS,
+	CH_StackFitting,		//And its storey, by side.
+	CH_StackEaves	= CH_StackFitting + CHANCE_STOREYS * CHANCE_SIDES,	//And its side.
+	CH_StackLadder	= CH_StackEaves + CHANCE_SIDES,
+	CH_StackLadderSide,
+	CH_StackLadderPlace,
+	CH_SlumTrestle,
+	CH_SlumSquare,
 };
 
 

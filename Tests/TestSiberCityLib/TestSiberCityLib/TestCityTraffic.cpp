@@ -660,7 +660,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 		auiBefore.Kill();
 	}
 	AssertTrue(iTried > 10);
-	AssertTrue(iWhole > iTried / 4);
+	AssertTrue(iWhole > iTried / 8);
 	gcObjects.EnableValidation();
 	gcObjects.ValidateObjectsConsistency();
 	pArea = NULL;

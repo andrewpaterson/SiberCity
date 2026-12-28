@@ -169,13 +169,16 @@ static void TestLentCar(CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 static void MakeDue(CCityBehaviour* pcPeople, CArrayTemplate<uint32>* pauiItems)
 {
-	size	ui;
+	SPerson*	psPerson;
+	size		ui;
 
 	for (ui = 0; ui < pcPeople->NumLent(); ui++)
 	{
 		if (pcPeople->GetLent(ui)->uiKind == LEN_Lent)
 		{
 			pcPeople->GetLent(ui)->uiDay = pcPeople->GetDay();
+			psPerson = pcPeople->GetPerson(pcPeople->GetLent(ui)->uiFrom);
+			psPerson->uiScales = SetScaleSide(psPerson->uiScales, PSC_Honest, SS_First);		//Some never give anything back.
 			pauiItems->Add(&pcPeople->GetLent(ui)->uiItem);
 		}
 	}
@@ -291,7 +294,7 @@ void TestCityLending(void)
 	ObjectsInit();
 
 	cMaker.Init();
-	cMaker.Make(2, 256, 256);
+	cMaker.Make(5, 256, 256);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, LENDING_FROM, LENDING_PEOPLE);
 	TestLentThing(pSimulation->GetBehaviour());
 	TestLentCar(pSimulation->GetBehaviour());

@@ -78,6 +78,7 @@ enum ECityDistrict
 	CD_LightHousing,	//Small houses and low flats.
 	CD_LightIndustry,	//Workshops, warehouses, garages and loading yards.
 	CD_Industry,		//Factories, power and machine halls.
+	CD_Slum,			//Homes put up out of steel plates, containers and old capsules, on alleys.  It's cut off a block of another kind.
 
 	CD_Max,
 };
@@ -100,6 +101,8 @@ enum ELotUse
 	LU_Warehouse,
 	LU_PowerStation,
 	LU_Yard,		//Shared by the buildings round it, and walked through.
+	LU_Stack,		//Homes on homes, that whoever lives in them put up.
+	LU_Prison,
 	LU_Canal,		//Water.  This and the rest are a line's.
 	LU_Arch,		//Under the railway.
 	LU_Undercroft,	//Under the motorway.
@@ -220,6 +223,8 @@ enum ERoomKind
 	RK_Pumps,
 	RK_Shrine,
 	RK_PlantRoom,		//At the head of a building's stair, where nobody has a job.
+	RK_PrisonCell,		//For two, and for longer than RK_Cell is.
+	RK_Visiting,
 
 	RK_Max,
 };
@@ -257,6 +262,7 @@ enum EHomeKind
 	HK_School,
 	HK_Station,			//Of power or water.
 	HK_Shrine,
+	HK_Prison,
 
 	HK_Max,
 };
@@ -366,7 +372,7 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			40
+#define CITY_FILE_VERSION			41
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512

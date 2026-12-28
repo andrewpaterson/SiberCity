@@ -61,6 +61,7 @@ static const SMapColour	gasDistrictColours[] =
 	{152,	220,	116},	//Light housing.
 	{236,	216,	112},	//Light industry, and both are yellow.
 	{236,	172,	20},	//Industry.
+	{204,	108,	84},	//The slum.
 };
 static_assert(NUM_ROWS(gasDistrictColours) == CD_Max, "A row for each district.");
 
@@ -141,6 +142,8 @@ static const SMapColour	gasUseColours[] =
 	{188,	156,	72},	//Warehouse.
 	{255,	56,	44},	//Power station.
 	{176,	168,	148},	//Yard.
+	{204,	108,	84},	//Stack.
+	{150,	60,		110},	//Prison.
 	{40,	120,	150},	//Canal.
 	{176,	176,	200},	//Railway arch.
 	{150,	142,	130},	//Under the motorway.
@@ -219,7 +222,7 @@ static int32 GetLayerPercent(int32 iAmount)
 //////////////////////////////////////////////////////////////////////////
 static bool IsLandmark(ELotUse eUse)
 {
-	return (eUse == LU_School) || (eUse == LU_Clinic) || (eUse == LU_Police) || (eUse == LU_PowerStation);
+	return (eUse == LU_School) || (eUse == LU_Clinic) || (eUse == LU_Police) || (eUse == LU_PowerStation) || (eUse == LU_Prison);
 }
 
 

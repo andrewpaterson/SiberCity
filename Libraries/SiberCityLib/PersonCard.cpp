@@ -151,7 +151,7 @@ static_assert(NUM_ROWS(gaszHomePhrases) == HK_Firm, "A row for each kind of home
 
 static const char* const	gaszWorkplaces[] =
 {
-	"empty lot", "park", "car park", "offices", "data hall", "hotel", "shops", "apartments", "school", "clinic", "police station", "factory", "warehouse", "power station", "yard", "canal", "railway arches", "shops under the motorway", "slip road",
+	"empty lot", "park", "car park", "offices", "data hall", "hotel", "shops", "apartments", "school", "clinic", "police station", "factory", "warehouse", "power station", "yard", "slum", "prison", "canal", "railway arches", "shops under the motorway", "slip road",
 };
 static_assert(NUM_ROWS(gaszWorkplaces) == LU_Max, "A row for each use.");
 

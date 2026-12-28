@@ -72,6 +72,18 @@
     <ClCompile Include="BlockDivider.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
+    <ClCompile Include="SlumDivider.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="PrisonPlanner.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="PrisonFittings.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="SlumPlanner.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="BuildingBuilder.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
@@ -85,6 +97,9 @@
       <Filter>Source\Building</Filter>
     </ClCompile>
     <ClCompile Include="BuildingFittings.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="BuildingFittingsSlum.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
     <ClCompile Include="BuildingLooks.cpp">
@@ -615,6 +630,18 @@
       <Filter>Source\Pictures</Filter>
     </ClInclude>
     <ClInclude Include="BlockDivider.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="SlumDivider.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="PrisonPlanner.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="PrisonFittings.h">
+      <Filter>Source\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="SlumPlanner.h">
       <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="BuildingBuilder.h">

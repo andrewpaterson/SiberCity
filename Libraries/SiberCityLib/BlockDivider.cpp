@@ -42,6 +42,7 @@ const SBlockKind	gasBlockKinds[] =
 	{{10,	18},	34,	0},		//Light housing.
 	{{14,	28},	34,	0},		//Light industry.
 	{{22,	40},	30,	0},		//Industry.
+	{{5,	7},		30,	0},		//The slum, which is CSlumDivider's.
 };
 static_assert(NUM_ROWS(gasBlockKinds) == CD_Max, "A row for each district.");
 

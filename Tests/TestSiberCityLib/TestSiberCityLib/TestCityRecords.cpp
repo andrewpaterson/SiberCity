@@ -185,7 +185,7 @@ void TestCityLots(CCityMaker* pcMaker)
 		iHomes += psLot->uiHomes;
 		iJobs += psLot->uiJobs;
 		uiWrong += ((psLot->uiUse == LU_Apartments) && (psLot->uiHomes == 0)) ? 1 : 0;
-		uiWrong += ((psLot->uiHomes > 0) && (psLot->uiUse != LU_Apartments) && (psLot->uiUse != LU_Hotel) && (psLot->uiUse != LU_Shops) && (psLot->uiUse != LU_Offices) && (psLot->uiUse != LU_Vacant)) ? 1 : 0;
+		uiWrong += ((psLot->uiHomes > 0) && (psLot->uiUse != LU_Apartments) && (psLot->uiUse != LU_Hotel) && (psLot->uiUse != LU_Shops) && (psLot->uiUse != LU_Offices) && (psLot->uiUse != LU_Vacant) && (psLot->uiUse != LU_Stack)) ? 1 : 0;
 
 		//A bank's terraces are lower or higher than the rest of it.
 		bLevel = false;

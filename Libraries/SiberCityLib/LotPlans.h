@@ -45,7 +45,7 @@ struct SLotPlan
 extern const SLotPlan	gasLotPlans[];
 
 
-inline bool	IsLivedIn(int32 iUse) { return (iUse == LU_Apartments) || (iUse == LU_Hotel); }
+inline bool	IsLivedIn(int32 iUse) { return (iUse == LU_Apartments) || (iUse == LU_Hotel) || (iUse == LU_Stack); }
 
 
 #endif // __LOT_PLANS_H__

@@ -26,6 +26,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define BODY_BOTTOM		PROP_FOOT		//What's in the way of someone is from here,
 #define BODY_TOP		PATTERN_SIZE	//up to here, in a storey's lower level.
+#define OVERHEAD		10				//Fine cells over the bottom of something, and what it has there is over anybody's head.
 #define PAST_ROUND		4				//How far round what's been put a way past it is looked for, before looking everywhere.
 
 #define REACHED			1
@@ -686,7 +687,8 @@ bool CRoomFloor::CanLay(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Or takes it away again.  The city isn't changed.  What's flat is in nobody's way.
+// Or takes it away again.  The city isn't changed.  What's flat is in nobody's way, nor is what's over their heads, though in a room
+// nothing's put under that.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomFloor::Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bThere)
@@ -696,18 +698,20 @@ void CRoomFloor::Put(uint16 uiProp, uint8 uiTurn, SInt32Vec2 sCorner, bool bTher
 	int32				x;
 	int32				y;
 	int32				z;
+	int32				iHigh;
 
 	if (IsFlat(uiProp))
 	{
 		return;
 	}
 	psShape = mpcGrid->GetPropTable()->Get(uiProp);
+	iHigh = (mpsRoom == NULL) ? Lesser(psShape->iHeight, OVERHEAD) : psShape->iHeight;
 	for (y = 0; y < psShape->asSizes[uiTurn].y; y++)
 	{
 		for (x = 0; x < psShape->asSizes[uiTurn].x; x++)
 		{
 			sPlace.Init(sCorner.x + x, sCorner.y + y);
-			for (z = 0; IsInside(sPlace) && (z < psShape->iHeight); z++)
+			for (z = 0; IsInside(sPlace) && (z < iHigh); z++)
 			{
 				if (mpcGrid->GetPropTable()->GetKind(uiProp, uiTurn, x, y, z) != FK_Air)
 				{

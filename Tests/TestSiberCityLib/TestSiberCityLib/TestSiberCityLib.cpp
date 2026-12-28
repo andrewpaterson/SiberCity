@@ -94,6 +94,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestCityRoutes) \
 	SUITE(TestCityPassing) \
 	SUITE(TestCityOwners) \
+	SUITE(TestCityPrison) \
+	SUITE(TestCitySlum) \
 	SUITE(TestCityMoney) \
 	SUITE(TestCityFailing) \
 	SUITE(TestCityBreaking) \

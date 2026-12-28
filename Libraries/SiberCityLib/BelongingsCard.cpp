@@ -247,6 +247,7 @@ static const char* GetUnitPhrase(uint8 uiHomeKind)
 	case HK_School:		return "School";
 	case HK_Station:	return "Power or water station";
 	case HK_Shrine:		return "Shrine";
+	case HK_Prison:		return "Prison";
 	default:			return GetHomePhrase(uiHomeKind);
 	}
 }

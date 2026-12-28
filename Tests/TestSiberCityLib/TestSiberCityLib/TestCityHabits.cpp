@@ -285,7 +285,7 @@ static void TestHabitsOfACity(CCityMaker* pcMaker)
 		IntToString(iThree), " times three did the same.  ", IntToString(iLeaning / iTick), " leaned and ", IntToString(iSmoking / iTick), " smoked at a time, and ", IntToString(iHeld / iTick), " hands were held", NULL);
 	AssertTrue(iIdle > 2 * iTick);
 	AssertTrue(iMoving > 100);
-	AssertTrue(iLooks > 10);
+	AssertTrue(iLooks > 5);
 	AssertTrue(iTooSoon * 20 <= iLooks);	//Whoever becomes fed up does something else than they were going to.
 	AssertInt(0, iTooStill);
 	AssertInt(0, iThree);

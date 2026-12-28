@@ -580,6 +580,7 @@ void TestSimulationDay(void)
 	AssertTrue(iBeen > iPosts * 9 / 10);
 	AssertTrue(iSlept > (int32)pcPeople->NumWhos() * 98 / 100);
 	AssertTrue(iAte > (int32)pcPeople->NumWhos() * 98 / 100);
+	gcLogger.Info2(IntToString(iWell), " of ", IntToString((int32)pcPeople->NumWhos()), " are neither hungry nor in need of a toilet", NULL);
 	AssertTrue(iWell > (int32)pcPeople->NumWhos() * 9 / 10);
 
 	auiDone.Kill();

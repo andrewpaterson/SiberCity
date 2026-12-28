@@ -43,7 +43,7 @@ static bool IsLotForDealer(CCityLayout* pcLayout, SLayoutLot* psLot)
 	{
 		return false;
 	}
-	return (psLot->eFrontRoad <= CG_Street) && (psLot->eDealer == DL_None) && (psLot->iStoreys <= DEALER_STOREYS) && (pcLayout->GetDistrictOf(psLot) != CD_Industry) &&
+	return (psLot->eFrontRoad <= CG_Street) && (psLot->eDealer == DL_None) && (psLot->iStoreys <= DEALER_STOREYS) && (pcLayout->GetDistrictOf(psLot) != CD_Industry) && (pcLayout->GetDistrictOf(psLot) != CD_Slum) &&
 		(Lesser(psLot->cRect.GetWidth(), psLot->cRect.GetHeight()) >= DEALER_NARROWEST);
 }
 

@@ -207,7 +207,7 @@ static void TestPostsInCity(int32 iSeed)
 // Where it's further to work than in most.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityPostsFar(void) { TestPostsInCity(1); }
+void TestCityPostsFar(void) { TestPostsInCity(5); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -223,4 +223,4 @@ void TestCityPostsFull(void) { TestPostsInCity(4); }
 // Where there's nowhere to ask for work.
 //
 //////////////////////////////////////////////////////////////////////////
-void TestCityPostsNoOffice(void) { TestPostsInCity(7); }
+void TestCityPostsNoOffice(void) { TestPostsInCity(6); }

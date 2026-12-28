@@ -41,27 +41,30 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHANTY_CHANCE		45	//Of a vacant lot having shacks on it.
 #define SHANTY_PITCH		4
 #define STOREY_REACHED		0x80
+#define STACK_STEPPED		60	//Of 100 stacks, how many are lower down one side,
+#define STACK_STEPPED_BACK	40	//and how many at the back.
 
 
 const SBuildingKind	gasBuildingKinds[BK_Max] =
 {
-	//							Front.	Deep.	Vacant,	park, car park.	Offices, data hall, hotel, shops, apartments, school, clinic, police, factory, warehouse, power station, yard, canal, railway arch.  None's under the motorway or a slip road.
-	{"any",						0,		0,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0}},
-	{"a plain block",			0,		0,		{1, 1, 1,				40, 30, 15, 12, 10,	50, 40, 60,	20, 35, 60,	1,	0, 1}},
-	{"a row of shops",			10,		8,		{0, 0, 0,				0, 0, 0, 42, 0,		0, 0, 0,	0, 0, 0,	0}},
-	{"flats round a court",		10,		10,		{0, 0, 0,				0, 0, 10, 0, 24,	50, 0, 0,	0, 0, 0,	0}},
-	{"terraces",				8,		10,		{0, 0, 0,				24, 0, 20, 4, 16,	0, 30, 0,	0, 0, 0,	0}},
-	{"capsules",				10,		10,		{0, 0, 0,				0, 0, 40, 0, 18,	0, 0, 0,	0, 0, 0,	0}},
-	{"on stilts",				10,		10,		{0, 0, 0,				22, 0, 0, 0, 15,	0, 30, 25,	0, 0, 0,	0}},
-	{"a corner tower",			12,		10,		{0, 0, 0,				24, 0, 25, 16, 0,	0, 0, 15,	0, 0, 0,	0}},
-	{"works",					12,		12,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	62, 30, 0,	0}},
-	{"a machine hall",			10,		11,		{0, 0, 0,				0, 70, 0, 0, 0,		0, 0, 0,	18, 35, 60,	0}},
-	{"a market hall",			12,		8,		{0, 0, 0,				0, 0, 0, 14, 0,		0, 0, 0,	0, 0, 0,	0}},
-	{"grown",					10,		10,		{0, 0, 0,				0, 0, 0, 14, 20,	0, 0, 0,	0, 0, 0,	0}},
-	{"a small one",				10,		10,		{0, 0, 0,				0, 0, 0, 10, 0,		0, 0, 15,	0, 8, 0,	0}},
-	{"a row of houses",			10,		8,		{0, 0, 0,				0, 0, 0, 0, 90,		0, 0, 0,	0, 0, 0,	0}},
-	{"shacks",					6,		6,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0}},
-	{"a showroom",				10,		10,		{0, 0, 0,				0, 0, 0, 1, 0,		0, 0, 0,	0, 0, 0,	0}},	//Only on a lot that's a dealer's.
+	//							Front.	Deep.	Vacant,	park, car park.	Offices, data hall, hotel, shops, apartments, school, clinic, police, factory, warehouse, power station, yard, stack, prison, canal, railway arch.  None's under the motorway or a slip road.
+	{"any",						0,		0,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0, 0, 0}},
+	{"a plain block",			0,		0,		{1, 1, 1,				40, 30, 15, 12, 10,	50, 40, 60,	20, 35, 60,	1, 0, 1, 0, 1}},
+	{"a row of shops",			10,		8,		{0, 0, 0,				0, 0, 0, 42, 0,		0, 0, 0,	0, 0, 0,	0, 0, 0}},
+	{"flats round a court",		10,		10,		{0, 0, 0,				0, 0, 10, 0, 24,	50, 0, 0,	0, 0, 0,	0, 0, 0}},
+	{"terraces",				8,		10,		{0, 0, 0,				24, 0, 20, 4, 16,	0, 30, 0,	0, 0, 0,	0, 0, 0}},
+	{"capsules",				10,		10,		{0, 0, 0,				0, 0, 40, 0, 18,	0, 0, 0,	0, 0, 0,	0, 0, 0}},
+	{"on stilts",				10,		10,		{0, 0, 0,				22, 0, 0, 0, 15,	0, 30, 25,	0, 0, 0,	0, 0, 0}},
+	{"a corner tower",			12,		10,		{0, 0, 0,				24, 0, 25, 16, 0,	0, 0, 15,	0, 0, 0,	0, 0, 0}},
+	{"works",					12,		12,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	62, 30, 0,	0, 0, 0}},
+	{"a machine hall",			10,		11,		{0, 0, 0,				0, 70, 0, 0, 0,		0, 0, 0,	18, 35, 60,	0, 0, 0}},
+	{"a market hall",			12,		8,		{0, 0, 0,				0, 0, 0, 14, 0,		0, 0, 0,	0, 0, 0,	0, 0, 0}},
+	{"grown",					10,		10,		{0, 0, 0,				0, 0, 0, 14, 20,	0, 0, 0,	0, 0, 0,	0, 0, 0}},
+	{"a small one",				10,		10,		{0, 0, 0,				0, 0, 0, 10, 0,		0, 0, 15,	0, 8, 0,	0, 0, 0}},
+	{"a row of houses",			10,		8,		{0, 0, 0,				0, 0, 0, 0, 90,		0, 0, 0,	0, 0, 0,	0, 0, 0}},
+	{"shacks",					6,		6,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0, 0, 0}},
+	{"a showroom",				10,		10,		{0, 0, 0,				0, 0, 0, 1, 0,		0, 0, 0,	0, 0, 0,	0, 0, 0}},	//Only on a lot that's a dealer's.
+	{"a stack",					5,		5,		{0, 0, 0,				0, 0, 0, 0, 0,		0, 0, 0,	0, 0, 0,	0, 1}},
 };
 
 
@@ -171,6 +174,7 @@ void CBuildingPlanner::Plan(size uiLot)
 	case BK_HouseRow:		PlanHouseRow();		break;
 	case BK_Shanty:			PlanShanty();		break;
 	case BK_Showroom:		PlanShowroom();		break;
+	case BK_Stack:			PlanStack();		break;
 	default:				PlanBlock();		break;
 	}
 	PlaceCores();
@@ -566,6 +570,7 @@ void CBuildingPlanner::PlaceCore(int32 iUnit)
 
 	psUnit->bCore = true;
 	psUnit->bLift = (psUnit->iStoreys >= LIFT_STOREYS) || ((mpsBuilding->eKind != BK_HouseRow) && (mpsBuilding->eKind != BK_ShopRow));
+	psUnit->bLift = psUnit->bLift && (mpsBuilding->eKind != BK_Stack);
 	psUnit->sStair.Init(sBest.x + 1, sBest.y + 1);
 	if (sHigh.x - sLow.x >= sHigh.y - sLow.y)
 	{
@@ -1143,3 +1148,31 @@ void CBuildingPlanner::PlanSmall(void)
 		break;
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All of its lot, with a storey or two missing along an edge here and there.
+// Its walls are by the storey (CBuildingBuilder::GetStyle).
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingPlanner::PlanStack(void)
+{
+	int32	iStoreys;
+	int32	iLower;
+
+	iStoreys = Lesser(Greater(mpsLot->iStoreys, 2), LOW_STOREYS);
+	AddWholeUnit();
+	Set(0, 0, miLength, miDepth, 0, iStoreys, BS_Container);
+	iLower = Greater(iStoreys - mcRandom.Next(1, 2), 1);
+	if ((miLength > UNIT_CORE + 1) && (mcRandom.Next(0, 99) < STACK_STEPPED))
+	{
+		Set((mcRandom.Next(0, 1) == 0) ? 0 : miLength - 1, 0, 1, miDepth, 0, iLower, BS_Container);
+	}
+	iLower = Greater(iStoreys - mcRandom.Next(1, 2), 1);
+	if ((miDepth > UNIT_CORE + 1) && (mcRandom.Next(0, 99) < STACK_STEPPED_BACK))
+	{
+		Set(0, miDepth - 1, miLength, 1, 0, iLower, BS_Container);
+	}
+}
+

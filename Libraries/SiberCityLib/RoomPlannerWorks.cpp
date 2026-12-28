@@ -53,6 +53,7 @@ bool CRoomPlanner::IsWorks(void)
 	case LU_School:
 	case LU_Clinic:
 	case LU_Police:
+	case LU_Prison:
 	case LU_Factory:
 	case LU_Warehouse:
 	case LU_PowerStation:
@@ -120,6 +121,8 @@ EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
 		return bEntry ? SP_Hospital : SP_Wards;
 	case LU_Police:
 		return bEntry ? SP_PoliceGround : SP_Police;
+	case LU_Prison:
+		return (iStorey == 0) ? SP_PrisonGround : SP_Prison;
 	case LU_PowerStation:
 		miStations += (iStorey == 0) ? 1 : 0;
 		return aeStations[(miStations - 1) % STATION_KINDS];
@@ -141,7 +144,7 @@ EStoreyPlan CRoomPlanner::PickWorksPlan(int32 iStorey)
 // What an arch of the railway's is.  Those that aren't shops are here.
 //
 //////////////////////////////////////////////////////////////////////////
-const SShopKind* CRoomPlanner::PickArch(int32 iCells)
+const SShopKind* CRoomPlanner::PickArch(int32 iCells, int32 iDeep, int32 iStair)
 {
 	int32	iChance;
 
@@ -154,5 +157,5 @@ const SShopKind* CRoomPlanner::PickArch(int32 iCells)
 	{
 		return (iChance < ARCH_SHRINES) ? &gsArchShrine : &gsArchGarage;
 	}
-	return PickShop(iCells);
+	return PickShop(iCells, iDeep, iStair);
 }

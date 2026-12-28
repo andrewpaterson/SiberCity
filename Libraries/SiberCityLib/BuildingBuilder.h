@@ -70,6 +70,7 @@ public:
 	CCityRooms*		GetRooms(void);
 	size			NumRoomsCutOff(void) const;
 	int32			GetStoreys(int32 x, int32 y);
+	uint8			GetStyle(int32 x, int32 y, int32 iStorey);
 	int32			GetFloors(int32 x, int32 y);
 	bool			IsBuilt(int32 x, int32 y, int32 iStorey);
 	SBuildingUnit*	GetUnit(int32 x, int32 y);

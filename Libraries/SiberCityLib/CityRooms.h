@@ -139,6 +139,7 @@ public:
 	size			NumRooms(void) const;
 	size			NumHomes(void) const;
 	SCityRoom*		GetRoom(size uiRoom);
+	ELotUse			GetUse(const SCityRoom* psRoom);
 	CArrayCityRoom*	GetRooms(void);
 	SCityHome*		GetHome(size uiHome);
 	SRoomCore*		GetCore(size uiCore);

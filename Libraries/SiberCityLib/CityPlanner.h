@@ -72,8 +72,9 @@ struct SLotUseKind
 //				or well apart wherever the blocks' limits leave room for it.
 //	districts	First one to three areas of industry, each grown block by block.  Every other block is then given the kind
 //				that chance picks by how far back it is and what's beside it, and picks again a few times more, so that
-//				like comes to stand by like without the city being in bands.
-//	blocks		Each is divided into alleys, arcades, yards and lots: CBlockDivider.
+//				like comes to stand by like without the city being in bands.  Last of all the slum's cut off a block or two of
+//				them: SlumPlanner.
+//	blocks		Each is divided into alleys, arcades, yards and lots: CBlockDivider, or CSlumDivider in the slum.
 //	uses		Each lot's use, by its district, and its storeys, more at the back of the city and of the block.  The city is
 //				only ever looked at from the south east, so what's low is put in front of what's high.
 class CCityPlanner
@@ -82,6 +83,8 @@ protected:
 	CCityLayout*				mpcLayout;
 	SCityLimits					msLimits;
 	CRandom						mcRandom;
+	CRandom						mcSlumRandom;	//One of its own, so that the rest of a city stays as it is when the slums are planned otherwise.
+	uint16						muiPrison;		//The block that's one, or CITY_NONE.
 	CArrayTemplate<CInt32Rect>	macSuperblocks;
 	CArrayTemplate<SInt32Vec2>	masAcross;			//Where the superblocks start and end, by x and by y.
 	CArrayTemplate<SInt32Vec2>	masDown;
@@ -126,7 +129,7 @@ protected:
 	void	LabelDistricts(void);
 
 	ELotUse	PickUse(SLayoutLot* psLot);
-	void	MoveCarParks(void);
+	void	MoveToStreets(void);
 	void	AddMissingUses(void);
 	void	SetStoreys(SLayoutLot* psLot);
 	void	RaiseTall(void);

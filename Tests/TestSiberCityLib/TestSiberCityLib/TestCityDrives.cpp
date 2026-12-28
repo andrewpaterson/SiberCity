@@ -64,7 +64,7 @@ static SInt32Vec2 GetTestStreet(CCityBehaviour* pcPeople, uint16 uiWho) { return
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Somebody of an age whose household has a vehicle that nobody has taken, or BEHAVIOUR_NONE.
+// Somebody of an age whose household has a vehicle that nobody has taken, and whose work has none for them, or BEHAVIOUR_NONE.
 //
 //////////////////////////////////////////////////////////////////////////
 static uint16 FindTestDriver(CCityBehaviour* pcPeople, bool bGrown)
@@ -75,7 +75,7 @@ static uint16 FindTestDriver(CCityBehaviour* pcPeople, bool bGrown)
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
 		uiVehicle = pcPeople->GetVehicles()->GetOf(pcPeople->GetPerson(uiWho)->uiHousehold);
-		if ((uiVehicle != BEHAVIOUR_NONE) && ((pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) == bGrown) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) &&
+		if ((uiVehicle != BEHAVIOUR_NONE) && (pcPeople->GetWorkVehicle(uiWho) == BEHAVIOUR_NONE) && ((pcPeople->GetCreature(uiWho)->uiAge >= CAG_Grown) == bGrown) && (pcPeople->GetCreature(uiWho)->uiUnwell == 0) &&
 			pcPeople->GetDrives()->GetWays()->IsReached(pcPeople->GetVehicles()->Get(uiVehicle)->uiPlace))
 		{
 			return uiWho;
@@ -107,7 +107,8 @@ static void TestTaken(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
 	uiWho = FindTestDriver(pcPeople, true);
 	AssertTrue(uiWho != BEHAVIOUR_NONE);
 	sFrom = GetTestStreet(pcPeople, uiWho);
-	sTo.Init(pcMaker->mcLayout.GetWidth() - sFrom.x, pcMaker->mcLayout.GetDepth() - sFrom.y);
+	sTo.x = pcMaker->mcLayout.GetWidth() / 8 * ((sFrom.x < pcMaker->mcLayout.GetWidth() / 2) ? 7 : 1);
+	sTo.y = pcMaker->mcLayout.GetDepth() / 8 * ((sFrom.y < pcMaker->mcLayout.GetDepth() / 2) ? 7 : 1);
 	AssertFalse(pcDrives->Choose(uiWho, sFrom, sTo, 100, &sChosen));		//They'd sooner walk.
 	AssertInt(100, pcDrives->Reckon(uiWho, sFrom, sTo, 100));
 	AssertTrue(pcDrives->Reckon(uiWho, sFrom, sTo, TEST_DRIVES_FAR) < TEST_DRIVES_FAR);

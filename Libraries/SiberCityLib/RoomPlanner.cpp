@@ -50,6 +50,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define RECEPTION_DEEP		3
 #define MACHINE_WAY			7		//The most a way goes into a machine hall that has no stair.
 #define REACH_SHOPS			7
+#define STACK_HOME_LEAST	4		//Game cells of a home in the slum.
+#define STACK_TWO_LEAST		13		//With this much there are two.
+#define STACK_BED_CELLS		4
+#define STACK_BEDS_MOST		4
 
 
 static const SOfficeRoom	gasOfficeRooms[] =
@@ -92,6 +96,13 @@ static const SOfficeRoom	gasOfficeRooms[] =
 	{SP_Police,			RK_Toilets,		2,	100,	false},
 	{SP_Police,			RK_Interview,	2,	100,	true},
 	{SP_Police,			RK_Canteen,		4,	60,		false},
+	{SP_PrisonGround,	RK_Visiting,	4,	100,	true},
+	{SP_PrisonGround,	RK_Toilets,		2,	100,	false},
+	{SP_PrisonGround,	RK_LockerRoom,	3,	100,	true},
+	{SP_PrisonGround,	RK_Canteen,		6,	100,	true},
+	{SP_PrisonGround,	RK_Workshop,	6,	100,	true},
+	{SP_PrisonGround,	RK_Office,		3,	100,	true},
+	{SP_Prison,			RK_Toilets,		2,	100,	false},
 	{SP_Hospital,		RK_Clinic,		6,	100,	true},
 	{SP_Hospital,		RK_Toilets,		2,	100,	false},
 	{SP_Hospital,		RK_Pharmacy,	3,	100,	true},
@@ -140,6 +151,8 @@ static const SFirmStorey	gasFirmStoreys[] =
 	{SP_Agencies,		HK_Agency,		RK_Agency,		3,	3},
 	{SP_PoliceGround,	HK_Police,		RK_Office,		3,	4},
 	{SP_Police,			HK_Police,		RK_Office,		3,	4},
+	{SP_PrisonGround,	HK_Prison,		RK_PrisonCell,	2,	2},
+	{SP_Prison,			HK_Prison,		RK_PrisonCell,	2,	2},
 	{SP_Hospital,		HK_Hospital,	RK_Ward,		4,	6},
 	{SP_Wards,			HK_Hospital,	RK_Ward,		4,	7},
 	{SP_SchoolGround,	HK_School,		RK_Classroom,	4,	6},
@@ -183,6 +196,7 @@ void CRoomPlanner::Init(CCityLayout* pcLayout, CArrayTemplate<SBuiltCell>* pasCe
 	muiCutOff = 0;
 	memset(maiShops, 0, sizeof(maiShops));
 	miStations = 0;
+	miStackShops = 0;
 	muiLot = 0;
 	mpsLot = NULL;
 	mpsBuilding = NULL;
@@ -234,7 +248,7 @@ void CRoomPlanner::Plan(size uiLot, SLotBuilding* psBuilding)
 	muiLot = uiLot;
 	mpsLot = mpcLayout->GetLots()->Get(uiLot);
 	mpsBuilding = psBuilding;
-	if ((psBuilding->iUnits == 0) || ((psBuilding->eKind != BK_Shanty) && (mpsLot->eUse != LU_Apartments) && (mpsLot->eUse != LU_Hotel) &&
+	if ((psBuilding->iUnits == 0) || ((psBuilding->eKind != BK_Shanty) && (psBuilding->eKind != BK_Stack) && (mpsLot->eUse != LU_Apartments) && (mpsLot->eUse != LU_Hotel) &&
 		(mpsLot->eUse != LU_Offices) && (mpsLot->eUse != LU_DataHall) && (mpsLot->eUse != LU_Shops) && !IsWorks()))
 	{
 		return;
@@ -293,6 +307,10 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 	if (mpsBuilding->eKind == BK_Shanty)
 	{
 		return SP_Shanty;
+	}
+	if (mpsBuilding->eKind == BK_Stack)
+	{
+		return ((iStorey == 0) && IsStackShop()) ? SP_Shop : SP_Stack;
 	}
 	if ((mpsBuilding->eKind == BK_Capsules) && ((mpsLot->eUse == LU_Hotel) || (GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_CapsuleFlats) < 25)))
 	{
@@ -438,7 +456,11 @@ void CRoomPlanner::PlanStorey(void)
 	{
 		CutOffices();
 	}
-	if (!IsOffices() && !IsShops())
+	else if (mePlan == SP_Stack)
+	{
+		CutStack();
+	}
+	if (!IsOffices() && !IsShops() && (mePlan != SP_Stack))
 	{
 		CutHomes();
 	}
@@ -484,6 +506,64 @@ void CRoomPlanner::CutHomes(void)
 		eStore = ((miStorey == 0) && !HasRoom(RK_Bins)) ? RK_Bins : (((miStorey == 0) && !HasRoom(RK_Boiler)) ? RK_Boiler : RK_Store);
 		FillRoom(&sStrip, 0, Lesser(sStrip.iLength, 4), 0, STRIP_LEAST, AddRoom(eStore, CITY_NONE));
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each part of what's round the stair is a home, or two if it's large enough: one by the foot of the flights and one by the head, so
+// that both are beside the way.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomPlanner::CutStack(void)
+{
+	SInt32Vec2	sStair;
+	uint16		uiRoom;
+	int32		iCells;
+	int32		iHalf;
+	int32		iHalves;
+	int32		iCount;
+	int32		x;
+	int32		y;
+	int32		iX;
+	int32		iY;
+	bool		bAlongX;
+	bool		bSecond;
+
+	sStair = GetInLot(mpsUnit->sStair);
+	bAlongX = mpsUnit->eStairSide == CS_West;
+	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
+	{
+		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
+		{
+			iCells = (Get(x, y) == PC_Free) ? Flood(x, y, PC_Free, PLAN_ONE) : 0;
+			if (iCells == 0)
+			{
+				continue;
+			}
+			iHalves = (iCells >= STACK_TWO_LEAST) ? 2 : 1;
+			for (iHalf = 0; (iHalf < iHalves) && (iCells >= STACK_HOME_LEAST); iHalf++)
+			{
+				uiRoom = AddRoom(RK_Shack, AddHome(HK_Shack, 0));
+				iCount = 0;
+				for (iY = 0; iY < mpsLot->cRect.GetHeight(); iY++)
+				{
+					for (iX = 0; iX < mpsLot->cRect.GetWidth(); iX++)
+					{
+						bSecond = (iHalves == 2) && ((bAlongX ? iX - sStair.x : iY - sStair.y) > 0);
+						if ((Get(iX, iY) == PLAN_ONE) && (bSecond == (iHalf == 1)))
+						{
+							Set(iX, iY, uiRoom);
+							iCount++;
+						}
+					}
+				}
+				mpcRooms->GetHome(masRooms.Get(uiRoom - PC_Room)->uiHome)->uiBeds = (uint8)Greater(Lesser(iCount / STACK_BED_CELLS, STACK_BEDS_MOST), 1);
+			}
+			ChangeAll(PLAN_ONE, PLAN_SEEN);
+		}
+	}
+	ChangeAll(PLAN_SEEN, PC_Free);
 }
 
 
@@ -664,7 +744,7 @@ void CRoomPlanner::LoadStorey(void)
 //
 // The ground storey's way starts at the front door if there's no stair.
 // Round a stair it's what gets someone from the head of one flight to the
-// foot of the next, by the lift.
+// foot of the next, by the lift, and in a stack no more than that.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::MakeWays(void)
@@ -673,18 +753,20 @@ void CRoomPlanner::MakeWays(void)
 	SInt32Vec2	sDoor;
 	bool		bAlongX;
 	int32		iMost;
+	int32		iDeep;
 	int32		iSide;
 	int32		iAlong;
 	int32		x;
 	int32		y;
 
 	bAlongX = mpsUnit->eStairSide == CS_West;
+	iDeep = UNIT_CORE - ((mpsBuilding->eKind == BK_Stack) ? 1 : 0);
 	if (mpsUnit->bCore)
 	{
 		sCore.Init(mpsUnit->sStair.x - 1 - mpsLot->cRect.GetLeft(), mpsUnit->sStair.y - 1 - mpsLot->cRect.GetTop());
-		for (y = bAlongX ? 1 : 0; y < UNIT_CORE; y++)
+		for (y = bAlongX ? 1 : 0; y < (bAlongX ? iDeep : UNIT_CORE); y++)
 		{
-			for (x = bAlongX ? 0 : 1; x < UNIT_CORE; x++)
+			for (x = bAlongX ? 0 : 1; x < (bAlongX ? UNIT_CORE : iDeep); x++)
 			{
 				MakeWay(SInt32Vec2(sCore.x + x, sCore.y + y));
 			}
@@ -708,7 +790,7 @@ void CRoomPlanner::MakeWays(void)
 		}
 	}
 	iMost = IsWideOpen() ? BESIDE_BIG : PLAN_SIDE;
-	if (mpsUnit->bCore && !IsHouse() && (mePlan != SP_Squat))
+	if (mpsUnit->bCore && !IsHouse() && (mePlan != SP_Squat) && (mePlan != SP_Stack))
 	{
 		if (bAlongX)
 		{
@@ -733,7 +815,7 @@ void CRoomPlanner::MakeWays(void)
 	{
 		MakeWaysOver();
 	}
-	while (!IsWideOpen() && AddWay(GetReach()))
+	while (!IsWideOpen() && (mePlan != SP_Stack) && AddWay(GetReach()))
 	{
 	}
 }

@@ -19,7 +19,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "BuildingCrossings.h"
 #include "BuildingFittings.h"
+#include "FootPaths.h"
 #include "CityChance.h"
 #include "LotPlans.h"
 #include "PropBoxes.h"
@@ -65,6 +67,7 @@ static const SDistrictWalls	gasDistrictWalls[CD_Max] =
 	{35,	26,		9},		//CD_LightHousing
 	{22,	45,		16},	//CD_LightIndustry
 	{8,		55,		9},		//CD_Industry
+	{30,	40,		18},	//CD_Slum
 };
 
 
@@ -74,7 +77,7 @@ static const SDistrictWalls	gasDistrictWalls[CD_Max] =
 // signs.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid)
+void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuildings, CCityGrid* pcGrid, CCityRooms* pcRooms)
 {
 	mpcLayout = pcLayout;
 	mpcBuildings = pcBuildings;
@@ -82,6 +85,7 @@ void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuilding
 	mcPlacer.Init(pcGrid);
 	mpsLot = NULL;
 	mpsBuilding = NULL;
+	FindCrossings(pcRooms);
 }
 
 
@@ -91,6 +95,7 @@ void CBuildingFittings::Init(CCityLayout* pcLayout, CBuildingBuilder* pcBuilding
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::Kill(void)
 {
+	masCrossed.Kill();
 	mpsBuilding = NULL;
 	mpsLot = NULL;
 	mcPlacer.Kill();
@@ -119,6 +124,11 @@ void CBuildingFittings::HangAll(void)
 		mpsBuilding = mpcBuildings->GetBuilding(ui);
 		if (mpsBuilding->iUnits == 0)
 		{
+			continue;
+		}
+		if (mpsBuilding->eKind == BK_Stack)
+		{
+			FitStack();
 			continue;
 		}
 		HangDealerSigns();
@@ -351,7 +361,56 @@ bool CBuildingFittings::CanHang(int32 x, int32 y, ECitySide eSide, int32 iStorey
 	{
 		return false;
 	}
-	return mcPlacer.CanPut(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide));
+	return !IsOnCrossing(sBeside.x, sBeside.y, iHeight, uiProp) && mcPlacer.CanPut(sBeside.x, sBeside.y, iHeight, uiProp, (uint8)GetOppositeSide(eSide));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every game cell between the ends of each that leads from one building to another.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBuildingFittings::FindCrossings(CCityRooms* pcRooms)
+{
+	SRoomCrossing*	psCrossing;
+	SInt32Vec2		sCell;
+	SInt32Vec3		sCrossed;
+	size			ui;
+	int32			i;
+
+	masCrossed.Init();
+	for (ui = 0; ui < pcRooms->NumCrossings(); ui++)
+	{
+		psCrossing = pcRooms->GetCrossing(ui);
+		for (i = 1; i < GetCrossingWidth(psCrossing); i++)
+		{
+			sCell = GetCrossingCell(psCrossing, i);
+			sCrossed.Init(sCell.x, sCell.y, GetCrossingFloor(mpcGrid, psCrossing, i));
+			masCrossed.Add(&sCrossed);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether people who walk over from one building to another would walk through something that's put there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CBuildingFittings::IsOnCrossing(int32 x, int32 y, int32 iHeight, uint16 uiProp)
+{
+	SInt32Vec3*	psCrossed;
+	size		ui;
+
+	for (ui = 0; ui < masCrossed.NumElements(); ui++)
+	{
+		psCrossed = masCrossed.Get(ui);
+		if ((psCrossed->x == x) && (psCrossed->y == y) && (iHeight < psCrossed->z + PERSON_HEIGHT) && (iHeight + mpcGrid->GetPropTable()->Get(uiProp)->iHeight > psCrossed->z))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 
@@ -1097,6 +1156,8 @@ void CBuildingFittings::HangScreen(void)
 	SInt32Vec2	sNext;
 	ECitySide	eSide;
 	uint16		uiProp;
+	uint16		uiHere;
+	uint16		uiThere;
 	int32		iStorey;
 	int32		iPass;
 	int32		x;
@@ -1120,8 +1181,12 @@ void CBuildingFittings::HangScreen(void)
 				if ((iStorey > 0) && IsWall(x, y, eSide, iStorey) && IsWall(sNext.x, sNext.y, eSide, iStorey) && IsWall(x, y, eSide, iStorey + 1) && IsWall(sNext.x, sNext.y, eSide, iStorey + 1) &&
 					(mpcLayout->GetCell(sNext.x, sNext.y)->uiLot == mpcLayout->GetCell(x, y)->uiLot))
 				{
-					if (Hang(x, y, eSide, iStorey, 6, (uint16)(uiProp + ((eSide == CS_South) ? 0 : 1))) && Hang(sNext.x, sNext.y, eSide, iStorey, 6, (uint16)(uiProp + ((eSide == CS_South) ? 1 : 0))))
+					uiHere = (uint16)(uiProp + ((eSide == CS_South) ? 0 : 1));
+					uiThere = (uint16)(uiProp + ((eSide == CS_South) ? 1 : 0));
+					if (CanHang(x, y, eSide, iStorey, 6, uiHere) && CanHang(sNext.x, sNext.y, eSide, iStorey, 6, uiThere))		//Never one without the other.
 					{
+						Hang(x, y, eSide, iStorey, 6, uiHere);
+						Hang(sNext.x, sNext.y, eSide, iStorey, 6, uiThere);
 						return;
 					}
 				}
@@ -1192,6 +1257,11 @@ void CBuildingFittings::Cross(size uiRoad)
 	int32			iChance;
 
 	psRoad = mpcLayout->GetRoads()->Get(uiRoad);
+	if (IsSlumAlley(psRoad))
+	{
+		CrossSlum(uiRoad);
+		return;
+	}
 	iLength = GetLength(&psRoad->cRect, psRoad->bAlongX);
 	for (iAlong = 2; (psRoad->eKind == CG_Alley) && (iAlong < iLength - 2); iAlong += ALLEY_EVERY)
 	{
@@ -1208,12 +1278,15 @@ void CBuildingFittings::Cross(size uiRoad)
 //////////////////////////////////////////////////////////////////////////
 //
 // From the building on one side of a road to the one on the other, if both
-// have a wall there that high and nothing is between them.
+// have a wall there that high and nothing is between them.  uiFirst is what's
+// in the first game cell of it, if that isn't PR_Max.  False if there's no
+// room for all of it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp)
+bool CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, int32 iUp, uint16 uiProp, uint16 uiFirst)
 {
 	SInt32Vec2	sPlace;
+	uint16		uiCell;
 	uint8		uiTurn;
 	int32		iWidth;
 	int32		iHeight;
@@ -1228,29 +1301,31 @@ void CBuildingFittings::CrossAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey
 		for (iAcross = -1; iAcross <= iWidth; iAcross++)
 		{
 			sPlace = GetCellAlong(&psRoad->cRect, psRoad->bAlongX, iAlong, iAcross);
+			uiCell = ((iAcross == 0) && (uiFirst != PR_Max)) ? uiFirst : uiProp;
 			if ((iAcross < 0) || (iAcross == iWidth))
 			{
 				if (!mpcBuildings->IsBuilt(sPlace.x, sPlace.y, iStorey))
 				{
-					return;
+					return false;
 				}
 				iHeight = (iAcross < 0) ? mpcGrid->GetStoreyHeight(sPlace.x, sPlace.y, iStorey) + iUp : iHeight;
 				if (Absolute(mpcGrid->GetStoreyHeight(sPlace.x, sPlace.y, iStorey) + iUp - iHeight) > 2)
 				{
-					return;
+					return false;
 				}
 			}
 			else if (iPass == 0)
 			{
-				if (!mcPlacer.CanPut(sPlace.x, sPlace.y, iHeight, uiProp, uiTurn))
+				if (IsOnCrossing(sPlace.x, sPlace.y, iHeight, uiCell) || !mcPlacer.CanPut(sPlace.x, sPlace.y, iHeight, uiCell, uiTurn))
 				{
-					return;
+					return false;
 				}
 			}
 			else
 			{
-				mcPlacer.Put(sPlace.x, sPlace.y, iHeight, uiProp, uiTurn);
+				mcPlacer.Put(sPlace.x, sPlace.y, iHeight, uiCell, uiTurn);
 			}
 		}
 	}
+	return true;
 }

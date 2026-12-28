@@ -27,6 +27,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LineFittings.h"
 #include "OpenGround.h"
 #include "ParkingPlaces.h"
+#include "PrisonFittings.h"
 #include "PropGroups.h"
 #include "RoomFurnisher.h"
 #include "ServiceParking.h"
@@ -175,6 +176,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads)
 	CBuildingBuilder	cBuildings;
 	CGroundMaker		cGround;
 	CBuildingFittings	cFittings;
+	CPrisonFittings		cPrisons;
 	CPropGroups			cGroups;
 	CStreetFittings		cStreetFittings;
 	CLineBuilder		cLines;
@@ -237,7 +239,10 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads)
 	cLineFittings.FitAll();
 	cLineFittings.Kill();
 	cBuildings.HangSigns();
-	cFittings.Init(&mcLayout, &cBuildings, &mcGrid);
+	cPrisons.Init(&mcLayout, &cBuildings, &mcGrid);
+	cPrisons.FitAll();
+	cPrisons.Kill();
+	cFittings.Init(&mcLayout, &cBuildings, &mcGrid, &mcRooms);
 	cFittings.HangAll();
 	cFittings.Kill();
 	cGroundFittings.PutThings();

@@ -47,6 +47,7 @@ protected:
 	bool	HasDepot(size uiLot);
 	size	ParkIn(size uiLot, uint8 uiKind);
 	bool	IsWayOut(SInt32Vec2 sNose, ECitySide eFront);
+	bool	IsPavementClear(SInt32Vec2 sNose, ECitySide eFront);
 	void	Park(SInt32Vec2 sNose, uint16 uiNose, ECitySide eSide);
 	bool	IsClear(int32 x, int32 y, size uiLot, uint16 uiProp, uint8 uiTurn);
 	bool	IsBesideAnother(int32 x, int32 y);

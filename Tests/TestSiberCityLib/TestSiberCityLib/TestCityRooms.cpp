@@ -233,7 +233,7 @@ static int32 CountRooms(CCityRooms* pcRooms, size uiLot, ERoomKind eKind)
 // Every room of every home can be walked to, and a home has what it needs.
 //
 //////////////////////////////////////////////////////////////////////////
-static void TestCityRoomsOfCity(uint32 uiSeed)
+static void TestCityRoomsOfCity(uint32 uiSeed, int32* piSwitchrooms)
 {
 	STestGround			sGround;
 	CBuildingBuilder	cBuilder;
@@ -330,8 +330,9 @@ static void TestCityRoomsOfCity(uint32 uiSeed)
 	//And of everything in works, and in what the city runs itself.
 	for (i = RK_FactoryFloor; i <= RK_PlantRoom; i++)
 	{
-		AssertTrue((aiKinds[i] >= 1) || (i == RK_Pumps));	//A small city has one station, and it's for power.
+		AssertTrue((aiKinds[i] >= 1) || (i == RK_Pumps) || (i == RK_Switchroom));	//A small city has one station, for power, and there's only a switch room in a high one.
 	}
+	*piSwitchrooms += aiKinds[RK_Switchroom];
 	for (i = HK_Factory; i <= HK_Shrine; i++)
 	{
 		AssertTrue(aiHomes[i] >= 2);
@@ -415,13 +416,17 @@ static void TestCityRoomsWalls(void)
 //////////////////////////////////////////////////////////////////////////
 void TestCityRooms(void)
 {
+	int32	iSwitchrooms;
+
 	BeginTests();
 
 	TestCityRoomsWalls();
-	TestCityRoomsOfCity(1);
-	TestCityRoomsOfCity(2);
-	TestCityRoomsOfCity(3);
-	TestCityRoomsOfCity(7);
+	iSwitchrooms = 0;
+	TestCityRoomsOfCity(1, &iSwitchrooms);
+	TestCityRoomsOfCity(2, &iSwitchrooms);
+	TestCityRoomsOfCity(3, &iSwitchrooms);
+	TestCityRoomsOfCity(7, &iSwitchrooms);
+	AssertTrue(iSwitchrooms > 0);
 
 	TestStatistics();
 }

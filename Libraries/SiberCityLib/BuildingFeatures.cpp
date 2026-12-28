@@ -86,7 +86,7 @@ bool CBuildingFeatures::Get(int32 x, int32 y, int32 iLevel, SBuildingFeatures* p
 		return mpcBuildings->IsPost(x, y);
 	}
 
-	psDest->uiStyle = mpcBuildings->GetCell(x, y)->uiStyle;
+	psDest->uiStyle = mpcBuildings->GetStyle(x, y, Lesser(iLevel / LEVELS_IN_STOREY, iStoreys - 1));
 	if (iLevel == iStoreys * LEVELS_IN_STOREY)
 	{
 		GetRoof(x, y, psDest);
@@ -280,6 +280,7 @@ bool CBuildingFeatures::GetRoom(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 // A passage on the ground's storey is part of the lobby.
 //
 //////////////////////////////////////////////////////////////////////////
+static bool IsCell(uint8 uiKind) { return (uiKind == RK_Cell) || (uiKind == RK_PrisonCell); }
 static bool IsWatchedFrom(uint8 uiKind) { return (uiKind == RK_Lobby) || (uiKind == RK_Corridor) || (uiKind == RK_ChargeRoom); }
 
 
@@ -304,7 +305,7 @@ uint8 CBuildingFeatures::GetBars(int32 x, int32 y, int32 iStorey, SRoomCell* psC
 		sBeside = GetBeside(x, y, (ECitySide)iSide);
 		psBeside = ((psCell->uiWalls & (1 << iSide)) != 0) ? mpcRooms->GetCell(sBeside.x, sBeside.y, iStorey) : NULL;
 		uiThere = ((psBeside != NULL) && (psBeside->uiRoom != CITY_NONE)) ? mpcRooms->GetRoom(psBeside->uiRoom)->uiKind : (uint8)RK_None;
-		if (((uiHere == RK_Cell) && IsWatchedFrom(uiThere)) || ((uiThere == RK_Cell) && IsWatchedFrom(uiHere)))
+		if ((IsCell(uiHere) && IsWatchedFrom(uiThere)) || (IsCell(uiThere) && IsWatchedFrom(uiHere)))
 		{
 			uiBars |= (uint8)(1 << iSide);
 		}
@@ -780,6 +781,7 @@ void CBuildingFeatures::GetYard(int32 x, int32 y, SBuildingFeatures* psDest)
 		return;
 	case LU_Canal:
 	case LU_Slip:
+	case LU_Prison:		//Nothing's left lying about in it, nor where its wall's to be.
 		return;
 	default:
 		break;
@@ -828,6 +830,10 @@ void CBuildingFeatures::GetSharedYard(int32 x, int32 y, SBuildingFeatures* psDes
 	case CD_LightHousing:
 		psDest->uiYard = (GetChance(mpcLayout->GetLotAt(x, y)->cRect.GetLeft(), mpcLayout->GetLotAt(x, y)->cRect.GetTop(), CH_SharedYardSlab) < 50) ? YK_Slab : YK_Earth;
 		psDest->uiThing = (iChance < 9) ? YT_Weeds : ((iChance < 11) ? YT_Bench : ((iChance < 12) ? YT_Rubbish : YT_None));
+		break;
+	case CD_Slum:
+		psDest->uiYard = YK_Earth;
+		psDest->uiThing = (iChance < 5) ? YT_Weeds : ((iChance < 10) ? YT_Rubbish : ((iChance < 12) ? YT_Drum : YT_None));
 		break;
 	case CD_LightIndustry:
 	case CD_Industry:

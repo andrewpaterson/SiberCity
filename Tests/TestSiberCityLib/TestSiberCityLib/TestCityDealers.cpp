@@ -35,6 +35,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_DEALERS_POOR		12			//Households with a car that are left with no money,
 #define TEST_DEALERS_RICH		30			//and those without that are given enough for one.
 #define TEST_DEALERS_GIVEN		6000
+#define TEST_DEALERS_FAR		200			//Minutes from a dealer that those live at most.  Nobody goes to one that's much further.
 #define TEST_DEALERS_DAYS		5			//Most go on a day off.
 
 
@@ -169,6 +170,30 @@ static void TestStock(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they live near enough to anybody who sells cars.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsDealerInReach(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	CCityHomes*	pcHomes;
+	uint32		uiSpot;
+	uint16		ui;
+
+	pcHomes = pcPeople->GetParts()->pcHomes;
+	for (ui = (uint16)pcHomes->NumDwellings(); ui < pcHomes->NumAreas(); ui++)
+	{
+		uiSpot = pcHomes->FindTaskSpot(ui, PTA_BuyCar);
+		if ((uiSpot != HOME_SPOTS_NONE) && (pcPeople->GetDistance(uiWho, pcPeople->GetCreature(uiWho)->sHome, pcHomes->GetSpot(uiSpot)->sPlace) < TEST_DEALERS_FAR))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Those with no money left take their cars there and go home with some, and those who have it and far to go to work go home in one.  There are as many
 // as there were.
 //
@@ -205,7 +230,7 @@ static void TestCarsSold(CCityMaker* pcMaker)
 		{
 			continue;
 		}
-		if (pcPeople->GetCarCost(ui) != 0)
+		if ((pcPeople->GetCarCost(ui) != 0) && IsDealerInReach(pcPeople, psHousehold->uiFirst))
 		{
 			if (auiPoor.NumElements() < TEST_DEALERS_POOR)
 			{
@@ -213,7 +238,7 @@ static void TestCarsSold(CCityMaker* pcMaker)
 				auiPoor.Add(&ui);
 			}
 		}
-		else if ((pcVehicles->GetOf(ui) == BEHAVIOUR_NONE) && pcPeople->IsFarToWork(ui) && (auiRich.NumElements() < TEST_DEALERS_RICH))
+		else if ((pcVehicles->GetOf(ui) == BEHAVIOUR_NONE) && pcPeople->IsFarToWork(ui) && IsDealerInReach(pcPeople, psHousehold->uiFirst) && (auiRich.NumElements() < TEST_DEALERS_RICH))
 		{
 			psHousehold->iMoney += TEST_DEALERS_GIVEN;
 			psHousehold->uiDebt = 0;

@@ -250,6 +250,29 @@ bool CServiceParking::IsWayOut(SInt32Vec2 sNose, ECitySide eFront)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether nothing that's solid stands on the pavement in front of it, whatever's between them.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CServiceParking::IsPavementClear(SInt32Vec2 sNose, ECitySide eFront)
+{
+	SInt32Vec2	sStep;
+	SInt32Vec2	sCell;
+
+	sStep = GetSideStep(eFront);
+	for (sCell = sNose + sStep; mpcLayout->IsInside(sCell.x, sCell.y) && (mpcLayout->GetGround(sCell.x, sCell.y) >= CG_Pavement); sCell += sStep)
+	{
+		if ((mpcLayout->GetGround(sCell.x, sCell.y) == CG_Pavement) &&
+			mpcGrid->HasSolid(sCell.x * PATTERN_SIZE + PATTERN_SIZE / 2, sCell.y * PATTERN_SIZE + PATTERN_SIZE / 2, mpcGrid->GetGroundHeight(sCell.x, sCell.y) + PROP_FOOT + 1, SERVICE_HIGH))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // From the front backwards, and first those that come straight out from there on to the road, with room to walk between any two of them,
 // and not in anybody's way to a door.
 //
@@ -276,7 +299,7 @@ size CServiceParking::ParkIn(size uiLot, uint8 uiKind)
 			sNose = GetLotPlace(psLot, iAlong, iBack);
 			sTail = GetLotPlace(psLot, iAlong, iBack + 1);
 			if (IsClear(sNose.x, sNose.y, uiLot, uiNose, psLot->eFront) && IsClear(sTail.x, sTail.y, uiLot, GetOtherHalf(uiNose), GetOppositeSide(psLot->eFront)) && mpcGrid->IsSameGround(sNose.x, sNose.y, sTail.x, sTail.y) &&
-				!IsBesideAnother(sNose.x, sNose.y) && !IsBesideAnother(sTail.x, sTail.y) && ((i != iBack) || IsWayOut(sNose, psLot->eFront)))
+				!IsBesideAnother(sNose.x, sNose.y) && !IsBesideAnother(sTail.x, sTail.y) && ((i != iBack) ? IsPavementClear(sNose, psLot->eFront) : IsWayOut(sNose, psLot->eFront)))
 			{
 				Park(sNose, uiNose, psLot->eFront);
 				uiParked++;

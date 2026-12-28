@@ -37,6 +37,8 @@ static const SOutdoorKind	gasOutdoorKinds[] =
 	{{PR_ParkBench,			SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		true},
 	{{PR_StreetBench,		SU_Sit,		PTA_SitOutside,			CN_Fun,		45,		AT_Here,	2,		6,		8,	0,		0},		false},
 	{{PR_VendingMachine,	SU_Stand,	PTA_EatFromMachine,		CN_Hunger,	110,	AT_Here,	1,		0,		0,	0,		0},		false},
+	{{PR_AlleyTap,			SU_Stand,	PTA_WashDressed,		CN_Dirt,	110,	AT_Here,	1,		0,		0,	0,		0},		false},
+	{{PR_AlleyToilet,		SU_In,		PTA_Toilet,				CN_Toilet,	240,	AT_Here,	1,		0,		0,	0,		0},		false},
 };
 
 
@@ -347,7 +349,7 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 		{
 			sSpot.uiPlace = (uint8)i;
 			sSpot.sPlace = MakeCityPlace(sStand, 0);
-			if (psKind->eUse == SU_Sit)
+			if ((psKind->eUse == SU_Sit) || (psKind->eUse == SU_In))
 			{
 				sSpot.sBody = GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, psKind->uiOut, 0);
 			}

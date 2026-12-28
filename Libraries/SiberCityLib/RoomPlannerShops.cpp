@@ -19,6 +19,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "CityChance.h"
+#include "TableRows.h"
 #include "RoomPlanner.h"
 
 
@@ -28,6 +30,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SHOP_BACK_LEAST		4		//Game cells that are worth a back room.
 #define SHOP_TOILET_LEAST	10		//That a room has for there to be toilets out of it.
 #define SHOP_FRONT_LEAST	2		//The least depth of a front, and of what's behind it.
+#define STACK_SHOP_CHANCE	22		//Of 100 of the slum's buildings.
 
 
 //							What's behind.	Least.	Most.	Front.	Weight.	Toilets.
@@ -51,6 +54,18 @@ static const SShopKind	gasShopKinds[SHOP_KINDS] =
 };
 
 
+//What's under the slum's homes, one after another so that there's some of each.
+static const SShopKind	gasStackShops[] =
+{
+	{RK_Bar,		RK_None,		1,		400,	100,	1,		false},
+	{RK_CornerShop,	RK_None,		1,		400,	100,	1,		false},
+	{RK_PawnShop,	RK_Stockroom,	1,		400,	70,		1,		false},
+	{RK_Clinic,		RK_Surgery,		1,		400,	60,		1,		false},
+	{RK_Shrine,		RK_None,		1,		400,	100,	1,		false},
+	{RK_NoodleBar,	RK_None,		1,		400,	100,	1,		false},
+};
+
+
 //The only thing that's ever in a building of its own kind.
 static const SShopKind	gsShowroom = {RK_Showroom,	RK_Office,	1,	400,	66,	1,	true};
 
@@ -65,10 +80,10 @@ bool CRoomPlanner::IsShops(void) { return (mePlan == SP_Shop) || (mePlan == SP_A
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The kind there's most want of that would go in as many game cells.
+// The kind there's most want of that would go in as many game cells, as deep as that, with a stair so far in.  A bank has to have a vault.
 //
 //////////////////////////////////////////////////////////////////////////
-const SShopKind* CRoomPlanner::PickShop(int32 iCells)
+const SShopKind* CRoomPlanner::PickShop(int32 iCells, int32 iDeep, int32 iStair)
 {
 	const SShopKind*	psKind;
 	int32				iBest;
@@ -90,6 +105,10 @@ const SShopKind* CRoomPlanner::PickShop(int32 iCells)
 		{
 			continue;	//Its booths are cut from a strip.
 		}
+		if ((psKind->uiBack == RK_Vault) && (iDeep - Greater((iDeep * psKind->uiFrontShare + 50) / 100, iStair) < SHOP_FRONT_LEAST))
+		{
+			continue;
+		}
 		if ((iCells >= psKind->uiLeast) && (iCells <= psKind->uiMost) && (iWant < iLeast))
 		{
 			iLeast = iWant;
@@ -98,6 +117,21 @@ const SShopKind* CRoomPlanner::PickShop(int32 iCells)
 	}
 	maiShops[iBest]++;
 	return &gasShopKinds[iBest];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether the ground storey of the slum's building is a shop, and the next kind there's to be.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomPlanner::IsStackShop(void) { return GetChance(mpsLot->cRect.GetLeft(), mpsLot->cRect.GetTop(), CH_StackShop) < STACK_SHOP_CHANCE; }
+
+
+const SShopKind* CRoomPlanner::PickStackShop(void)
+{
+	miStackShops++;
+	return &gasStackShops[(miStackShops - 1) % NUM_ROWS(gasStackShops)];
 }
 
 
@@ -191,7 +225,13 @@ void CRoomPlanner::PlanShop(void)
 			iStair = ((Get(x, y) == PC_Way) && ((iStair == 0) || (GetFromFront(sDoor, x, y) < iStair))) ? GetFromFront(sDoor, x, y) + 1 : iStair;
 		}
 	}
-	psKind = (mpsBuilding->eKind == BK_Showroom) ? &gsShowroom : ((mpsLot->eUse == LU_Arch) ? PickArch(iCells) : PickShop(iCells));
+	psKind = NULL;
+	switch (mpsBuilding->eKind)
+	{
+	case BK_Showroom:	psKind = &gsShowroom;		break;
+	case BK_Stack:		psKind = PickStackShop();	break;
+	default:			psKind = (mpsLot->eUse == LU_Arch) ? PickArch(iCells, iDeep, iStair) : PickShop(iCells, iDeep, iStair);	break;
+	}
 	iFront = Greater(Greater(iDeep * psKind->uiFrontShare / 100, iStair), SHOP_FRONT_LEAST);
 	iFront = ((psKind->uiBack == RK_None) || (iDeep - iFront < SHOP_FRONT_LEAST)) ? iDeep : iFront;
 
@@ -350,7 +390,7 @@ void CRoomPlanner::CutShop(SPlanStrip* psStrip, int32 iFrom, int32 iWide)
 	{
 		iCells += psStrip->aiDepths[i];
 	}
-	psKind = PickShop(iCells);
+	psKind = PickShop(iCells, psStrip->bCore ? 0 : iDeep, 0);		//One by the stair has nothing behind it.
 	iFront = Greater((iDeep * psKind->uiFrontShare + 50) / 100, SHOP_FRONT_LEAST);
 	iFront = ((psKind->uiBack == RK_None) || (iDeep - iFront < SHOP_FRONT_LEAST) || psStrip->bCore) ? PLAN_SIDE : iFront;
 	uiHome = AddHome(HK_Shop, 0);

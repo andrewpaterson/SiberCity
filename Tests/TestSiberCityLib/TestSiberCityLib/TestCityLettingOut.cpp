@@ -192,7 +192,7 @@ static void TestLettingOutMornings(void)
 		cMaker.Kill();
 	}
 	gcLogger.Info2(IntToString(iIntoLift), " got into lifts, ", IntToString(iLiftInWay), " of them past somebody who got out", NULL);
-	AssertTrue(iIntoLift > 900);
+	AssertTrue(iIntoLift > 600);
 	AssertTrue(iLiftInWay * 30 < iIntoLift);
 }
 

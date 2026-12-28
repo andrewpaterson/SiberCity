@@ -131,6 +131,7 @@ enum EBuildingKind
 	BK_HouseRow,
 	BK_Shanty,
 	BK_Showroom,	//A car dealer's.
+	BK_Stack,		//The slum's: each storey has walls of its own.
 
 	BK_Max,
 };
@@ -219,6 +220,7 @@ public:
 
 	uint16					AddRoad(ECityGround eKind, bool bAlongX, CInt32Rect* pcRect);
 	SLayoutBlock*			AddBlock(const CInt32Rect* pcRect, ELineKind eLine, uint16 uiLine);
+	size					CutBlock(size uiBlock, int32 iLength, bool bFar, int32 iAlley);
 	uint16					AddLot(CInt32Rect* pcRect, uint16 uiBlock);
 	void					MarkCrossings(void);
 	void					SetDistricts(void);
@@ -228,6 +230,7 @@ public:
 	void					Report(CChars* pszDest);
 
 protected:
+	bool					IsOnEdge(const CInt32Rect* pcRect) const;
 	void					StampPavement(uint16 uiRoad);
 	void					StampCarriageway(uint16 uiRoad);
 	int32					PavementBeyond(int32 x, int32 y, int32 iStepX, int32 iStepY);

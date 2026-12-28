@@ -58,6 +58,7 @@ enum EStoreyPlan
 	SP_Pods,
 	SP_Dormitory,
 	SP_Shanty,		//A home for each part that's by itself.
+	SP_Stack,		//One or two homes of one room, round a stair that takes as little as it can.
 	SP_House,		//One home, or one for every few storeys, round its own stair.
 
 	SP_Shop,		//One shop, from the front of its unit to the back.
@@ -69,6 +70,8 @@ enum EStoreyPlan
 	SP_Agencies,	//Over shops: one-room firms.
 	SP_PoliceGround,	//The front desk and the cells.
 	SP_Police,
+	SP_PrisonGround,	//What all of them use, and cells.
+	SP_Prison,
 	SP_Hospital,	//Those who come in are seen to, and
 	SP_Wards,		//those who stay are over them.
 	SP_SchoolGround,
@@ -178,6 +181,7 @@ protected:
 	size						muiCutOff;
 	int32						maiShops[SHOP_KINDS];	//How many of each there are so far.
 	int32						miStations;		//The same, of power, water and data.
+	int32						miStackShops;	//And of shops under the slum's homes.
 
 	//The lot.
 	size						muiLot;
@@ -252,6 +256,7 @@ protected:
 	bool			HasRoom(ERoomKind eKind);
 	void			CutFlats(SPlanStrip* psStrip);
 	void			CutHouse(SPlanStrip* psStrip);
+	void			CutStack(void);
 	void			CutBeds(SPlanStrip* psStrip);
 	void			CutFlat(SPlanStrip* psStrip, int32 iFrom, int32 iWide, EHomeKind eKind, bool bTurned);
 	void			FillRoom(SPlanStrip* psStrip, int32 iFrom, int32 iTo, int32 iBack, int32 iBackTo, uint16 uiRoom);
@@ -266,8 +271,10 @@ protected:
 	bool			IsOfficeRoom(const SOfficeRoom* psRoom);
 	uint16			GetFirm(void);
 	bool			IsShops(void);
-	const SShopKind*	PickShop(int32 iCells);
-	const SShopKind*	PickArch(int32 iCells);
+	const SShopKind*	PickShop(int32 iCells, int32 iDeep, int32 iStair);
+	const SShopKind*	PickArch(int32 iCells, int32 iDeep, int32 iStair);
+	const SShopKind*	PickStackShop(void);
+	bool			IsStackShop(void);
 	int32			GetFromFront(SInt32Vec2 sDoor, int32 x, int32 y);
 	void			PlanShop(void);
 	void			ChangeAll(uint16 uiFrom, uint16 uiTo);

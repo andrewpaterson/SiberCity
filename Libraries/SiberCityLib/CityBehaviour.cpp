@@ -1154,6 +1154,7 @@ SPlace CCityBehaviour::FindInQueue(uint16 uiWho)
 //
 // Where they stand while they're at what they do.  Mostly that's where it's done.  Somebody who only stands about or is with
 // another has a place of their own, not where another is and not in front of what others use, and some of them go over to a wall that's near.
+// Where more come to one thing than there's room for at it, as at the cooker of a bunkhouse or where taxis wait, the rest are round about it.
 //
 //////////////////////////////////////////////////////////////////////////
 SPlace CCityBehaviour::FindStanding(uint16 uiWho)
@@ -1168,6 +1169,7 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 	uint8				uiSide;
 	bool				bIdle;
 	bool				bCompany;
+	bool				bCrowded;
 	bool				bMine;
 
 	sPlace = GetPlace(uiWho);
@@ -1204,7 +1206,8 @@ SPlace CCityBehaviour::FindStanding(uint16 uiWho)
 		return sPlace;
 	}
 	bCompany = (psStep != NULL) && (IsVisitTask(psDoing->sWant.uiTask) || (psDoing->sWant.uiTask == PTA_PlayWith) || (psDoing->sWant.uiTask == PTA_SeeToBed)) && ((psStep->uiAt != AT_Found) || (psDoing->uiFound == ITEM_NONE));
-	if ((bIdle || bCompany) && mcStanding.FindFree(uiWho, sPlace, &sMine) && mcStanding.Take(uiWho, sMine))
+	bCrowded = (psStep != NULL) && ((psStep->uiAt == AT_Found) || (psStep->uiAt == AT_Here)) && (!IsAtPost(uiWho) || (psDoing->sWant.uiTask == PTA_DriveTaxi)) && !IsLockedUp(uiWho) && IsAnothers(uiWho, sPlace);
+	if ((bIdle || bCompany || bCrowded) && mcStanding.FindFree(uiWho, sPlace, &sMine) && mcStanding.Take(uiWho, sMine))
 	{
 		return sMine;
 	}
@@ -1826,6 +1829,7 @@ void CCityBehaviour::LookAround(uint16 uiWho, CChooser* pcChooser)
 		if (psArea->uiArea == HA_Shop)
 		{
 			LookAtTask(pcChooser, uiWork, PTA_Toilet);
+			LookAtShared(uiWho, pcChooser);
 			LookAtTask(pcChooser, uiWork, PTA_EatOut);
 			if (msParts.pcHomes->IsStall(uiWork))
 			{

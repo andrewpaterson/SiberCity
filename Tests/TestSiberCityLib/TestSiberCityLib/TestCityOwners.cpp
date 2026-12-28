@@ -495,7 +495,7 @@ void TestCityOwners(void)
 
 	BeginTests();
 	ObjectsInit();
-	InitTestCity(&sCity, 4, 192, 192);
+	InitTestCity(&sCity, 5, 192, 192);
 	pSimulation = OPMalloc<CCitySimulation>(&sCity.cMaker, 8 * 60, (size)TEST_OWNERS_PEOPLE);
 
 	TestOwnersCorporations(pSimulation->GetBehaviour());

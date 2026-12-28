@@ -78,6 +78,7 @@ protected:
 	bool			DigAt(SLayoutRoad* psRoad, int32 iAlong, ECitySide eKerb);
 	bool			PutOnPavement(int32 x, int32 y, ECitySide eBack, uint16 uiProp);
 	bool			IsFree(int32 x, int32 y);
+	bool			IsBeforeStairs(int32 x, int32 y);
 	bool			IsEmpty(int32 x, int32 y);
 	bool			IsFaceSeen(ECitySide eBack);
 	bool			IsPlainWall(int32 x, int32 y, ECitySide eSide);

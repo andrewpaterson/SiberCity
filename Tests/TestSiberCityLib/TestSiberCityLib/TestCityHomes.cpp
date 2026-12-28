@@ -613,9 +613,9 @@ static void TestCityBehaviourAtHome(CCityMaker* pcMaker)
 		szText.Kill();
 	}
 	TestReportLinks(pcPeople, pSimulation->GetWays());
-	TestPersonName(pcPeople, 0, "Vikram Xu");
-	TestPersonName(pcPeople, 1, "Sami Dvorak");
-	TestPersonName(pcPeople, 300, "Kofi Quispe");
+	TestPersonName(pcPeople, 0, "Celia Gupta");
+	TestPersonName(pcPeople, 1, "Marek Toure");
+	TestPersonName(pcPeople, 300, "Paz Park");
 	for (i = 0; i < 200; i++)
 	{
 		pSimulation->Tick();
@@ -937,7 +937,7 @@ void TestCityHomes(void)
 	BeginTests();
 	ObjectsInit();
 
-	InitTestCity(&sCity, 2, 192, 160);
+	InitTestCity(&sCity, 3, 192, 160);		//It has pods.
 
 	TestMeasured(&sCity.cPaths, &sCity.cWays, 192, 160);
 	TestGroundKept(&sCity.cMaker);

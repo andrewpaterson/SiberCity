@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "TableRows.h"
 #include "CityPlanner.h"
 #include "DealerPlaces.h"
+#include "SlumDivider.h"
+#include "PrisonPlanner.h"
+#include "SlumPlanner.h"
 
 
 #define PLANNER_CLEAR_CELLS		10	//Two roads meeting another from opposite sides, not in line, are this far apart if they can be.
@@ -34,6 +37,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define PLANNER_LINE_TRIES		200	//Superblocks for the lines, before there's held to be no room for them.
 
 
+#define PLANNER_SLUM_SEED			0x51B3C17A
 #define PLANNER_SWEEPS			6	//How many times each block picks its district again.
 #define PLANNER_INDUSTRY_APART	120	//Areas of industry are this far apart if they can be.
 #define PLANNER_TALL_APART		24	//So are tall buildings,
@@ -46,38 +50,41 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //By depth, then by arterials, then by what's beside it, in the districts' order.
 const SDistrictKind	gasDistrictKinds[] =
 {
-	{{120,	60,		12,		2,		1},		130,	{240,	130,	140,	50,		25,		5}},	//Dense commerce.
-	{{25,	42,		55,		50,		42},	190,	{130,	160,	130,	130,	110,	90}},	//Light commerce.
-	{{60,	110,	70,		14,		3},		100,	{140,	130,	220,	90,		40,		5}},	//Dense housing.
-	{{3,	20,		60,		100,	110},	70,		{50,	130,	90,		210,	110,	80}},	//Light housing.
-	{{4,	18,		34,		42,		40},	100,	{25,	110,	40,		110,	170,	320}},	//Light industry.
-	{{1,	22,		60,		90,		80},	100,	{0,		0,		0,		0,		0,		0}},	//Industry, which is put down first.
+	{{120,	60,		12,		2,		1},		130,	{240,	130,	140,	50,		25,		5,	100}},	//Dense commerce.
+	{{25,	42,		55,		50,		42},	190,	{130,	160,	130,	130,	110,	90,	100}},	//Light commerce.
+	{{60,	110,	70,		14,		3},		100,	{140,	130,	220,	90,		40,		5,	100}},	//Dense housing.
+	{{3,	20,		60,		100,	110},	70,		{50,	130,	90,		210,	110,	80,	100}},	//Light housing.
+	{{4,	18,		34,		42,		40},	100,	{25,	110,	40,		110,	170,	320,	100}},	//Light industry.
+	{{1,	22,		60,		90,		80},	100,	{0,		0,		0,		0,		0,		0,		0}},	//Industry, which is put down first.
+	{{0,	0,		0,		0,		0},		100,	{0,		0,		0,		0,		0,		0,		0}},	//The slum, which is cut off one of the others.
 };
 static_assert(NUM_ROWS(gasDistrictKinds) == CD_Max, "A row for each district.");
 
 
-//The storeys, then the weights in dense and light commerce, dense and light housing, light industry and industry.
+//The storeys, then the weights in dense and light commerce, dense and light housing, light industry, industry and the slum.
 const SLotUseKind	gasLotUseKinds[] =
 {
-	{0,		0,	{0,		3,	2,	7,	5,	6},		0},		//Vacant.
-	{0,		0,	{4,		3,	7,	9,	2,	0},		2},		//Park.
-	{0,		0,	{3,		7,	5,	4,	8,	6},		0},		//Car park.
-	{3,		5,	{52,	10,	0,	0,	4,	2},		0},		//Offices.
-	{2,		4,	{16,	3,	0,	0,	4,	4},		2},		//Data hall.
-	{3,		5,	{12,	6,	3,	0,	0,	0},		1},		//Hotel.
-	{1,		4,	{10,	52,	12,	10,	6,	0},		0},		//Shops.
-	{2,		5,	{4,		12,	64,	60,	0,	0},		0},		//Apartments.
-	{1,		2,	{0,		0,	4,	5,	0,	0},		2},		//School.
-	{1,		3,	{1,		3,	2,	2,	0,	0},		1},		//Clinic.
-	{2,		3,	{1,		2,	1,	1,	0,	0},		1},		//Police.
-	{1,		3,	{0,		0,	0,	0,	26,	50},	0},		//Factory.
-	{1,		2,	{0,		1,	0,	1,	45,	28},	0},		//Warehouse.
-	{1,		2,	{0,		0,	0,	0,	0,	4},		1},		//Power station.
-	{0,		0,	{0,		0,	0,	0,	0,	0},		0},		//Yard: put down by the block's divider.
-	{0,		0,	{0,		0,	0,	0,	0,	0},		0},		//Canal, arch, undercroft and slip road: put down by the lines'.
-	{0,		0,	{0,		0,	0,	0,	0,	0},		0},
-	{0,		0,	{0,		0,	0,	0,	0,	0},		0},
-	{0,		0,	{0,		0,	0,	0,	0,	0},		0},
+	{0,		0,	{0,		3,	2,	7,	5,	6,	1},		0},		//Vacant.
+	{0,		0,	{4,		3,	7,	9,	2,	0,	0},		2},		//Park.
+	{0,		0,	{3,		7,	5,	4,	8,	6,	0},		0},		//Car park.
+	{3,		5,	{52,	10,	0,	0,	4,	2,	0},		0},		//Offices.
+	{2,		4,	{16,	3,	0,	0,	4,	4,	0},		2},		//Data hall.
+	{3,		5,	{12,	6,	3,	0,	0,	0,	0},		1},		//Hotel.
+	{1,		4,	{10,	52,	12,	10,	6,	0,	0},		0},		//Shops.
+	{2,		5,	{4,		12,	64,	60,	0,	0,	0},		0},		//Apartments.
+	{1,		2,	{0,		0,	4,	5,	0,	0,	0},		2},		//School.
+	{1,		3,	{1,		3,	2,	2,	0,	0,	0},		1},		//Clinic.
+	{2,		3,	{1,		2,	1,	1,	0,	0,	0},		1},		//Police.
+	{1,		3,	{0,		0,	0,	0,	26,	50,	0},	0},		//Factory.
+	{1,		2,	{0,		1,	0,	1,	45,	28,	0},	0},		//Warehouse.
+	{1,		2,	{0,		0,	0,	0,	0,	4,	0},		1},		//Power station.
+	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},		//Yard: put down by the block's divider.
+	{2,		5,	{0,		0,	0,	0,	0,	0,	0},		0},		//Stack: by the slum's.
+	{2,		2,	{0,		0,	0,	0,	0,	0,	0},		0},		//Prison.
+	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},		//Canal, arch, undercroft and slip road: put down by the lines'.
+	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},
+	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},
+	{0,		0,	{0,		0,	0,	0,	0,	0,	0},		0},
 };
 static_assert(NUM_ROWS(gasLotUseKinds) == LU_Max, "A row for each use.");
 
@@ -143,6 +150,8 @@ void CCityPlanner::Init(CCityLayout* pcLayout, uint32 uiSeed, SCityLimits* psLim
 	mpcLayout = pcLayout;
 	msLimits = *psLimits;
 	mcRandom.Init(uiSeed);
+	mcSlumRandom.Init(uiSeed ^ PLANNER_SLUM_SEED);
+	muiPrison = CITY_NONE;
 	macSuperblocks.Init();
 	masAcross.Init();
 	masDown.Init();
@@ -160,6 +169,7 @@ void CCityPlanner::Kill(void)
 	masDown.Kill();
 	masAcross.Kill();
 	macSuperblocks.Kill();
+	mcSlumRandom.Kill();
 	mcRandom.Kill();
 	mpcLayout = NULL;
 }
@@ -821,14 +831,18 @@ bool CCityPlanner::RoadRunsBeside(CInt32Rect* pcRect, ECityGround eKind)
 //////////////////////////////////////////////////////////////////////////
 //
 // Once their districts are known, as each kind's are divided differently.
+// The slum has a divider of its own, and a prison takes all of its block.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityPlanner::PlanBlocks(void)
 {
 	CBlockDivider	cDivider;
+	CSlumDivider	cSlums;
 	size			ui;
+	uint16			uiLot;
 
 	cDivider.Init(mpcLayout, &mcRandom);
+	cSlums.Init(mpcLayout, &mcSlumRandom);
 	for (ui = 0; ui < mpcLayout->GetBlocks()->NumElements(); ui++)
 	{
 		if (mpcLayout->GetBlocks()->Get(ui)->eLine != LK_None)
@@ -838,11 +852,21 @@ void CCityPlanner::PlanBlocks(void)
 	}
 	for (ui = 0; ui < mpcLayout->GetBlocks()->NumElements(); ui++)
 	{
-		if (mpcLayout->GetBlocks()->Get(ui)->eLine == LK_None)
+		if (mpcLayout->GetBlocks()->Get(ui)->eDistrict == CD_Slum)
+		{
+			cSlums.Divide((uint16)ui);
+		}
+		else if (ui == muiPrison)
+		{
+			uiLot = mpcLayout->AddLot(&mpcLayout->GetBlocks()->Get(ui)->cRect, (uint16)ui);
+			mpcLayout->GetLots()->Get(uiLot)->eUse = LU_Prison;
+		}
+		else if (mpcLayout->GetBlocks()->Get(ui)->eLine == LK_None)
 		{
 			cDivider.Divide((uint16)ui, msLimits.iAlleyDepth);
 		}
 	}
+	cSlums.Kill();
 	cDivider.Kill();
 }
 
@@ -1103,6 +1127,8 @@ void CCityPlanner::PlanDistricts(void)
 			}
 		}
 	}
+	PlanSlums(mpcLayout, &mcSlumRandom);
+	muiPrison = PlanPrison(mpcLayout, &mcSlumRandom);
 	LabelDistricts();
 }
 
@@ -1173,7 +1199,7 @@ void CCityPlanner::PlanUses(void)
 		psLot->eUse = (psLot->eUse >= LU_Yard) ? psLot->eUse : PickUse(psLot);
 	}
 	AddMissingUses();
-	MoveCarParks();
+	MoveToStreets();
 	for (ui = 0; ui < pasLots->NumElements(); ui++)
 	{
 		SetStoreys(pasLots->Get(ui));
@@ -1209,11 +1235,11 @@ ELotUse CCityPlanner::PickUse(SLayoutLot* psLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Vehicles only get to a car park from a street, so one by an alley changes places with the nearest vacant lot that's by a street.
-// If there's none it's vacant too.
+// Vehicles only get to a car park, a police station or a clinic from a street, so one by an alley changes places with the nearest
+// vacant lot that's by a street.  If there's none a car park's vacant too.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityPlanner::MoveCarParks(void)
+void CCityPlanner::MoveToStreets(void)
 {
 	CArrayLayoutLot*	pasLots;
 	SLayoutLot*			psLot;
@@ -1228,7 +1254,7 @@ void CCityPlanner::MoveCarParks(void)
 	for (ui = 0; ui < pasLots->NumElements(); ui++)
 	{
 		psLot = pasLots->Get(ui);
-		if ((psLot->eUse != LU_CarPark) || (psLot->eFrontRoad <= CG_Street))
+		if (((psLot->eUse != LU_CarPark) && (psLot->eUse != LU_Police) && (psLot->eUse != LU_Clinic)) || (psLot->eFrontRoad <= CG_Street))
 		{
 			continue;
 		}
@@ -1244,10 +1270,14 @@ void CCityPlanner::MoveCarParks(void)
 				iBest = iFar;
 			}
 		}
-		psLot->eUse = LU_Vacant;
 		if (psBest != NULL)
 		{
-			psBest->eUse = LU_CarPark;
+			psBest->eUse = psLot->eUse;
+			psLot->eUse = LU_Vacant;
+		}
+		else if (psLot->eUse == LU_CarPark)
+		{
+			psLot->eUse = LU_Vacant;
 		}
 	}
 }

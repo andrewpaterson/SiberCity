@@ -148,6 +148,7 @@ bool IsCitysUse(uint8 uiUse)
 	case LU_Clinic:
 	case LU_Police:
 	case LU_PowerStation:
+	case LU_Prison:
 	case LU_Canal:
 	case LU_Arch:
 	case LU_Undercroft:
@@ -165,7 +166,7 @@ bool IsCitysUse(uint8 uiUse)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsCitysWork(uint8 uiHomeKind) { return (uiHomeKind == HK_Police) || (uiHomeKind == HK_Hospital) || (uiHomeKind == HK_School) || (uiHomeKind == HK_Station) || (uiHomeKind == HK_Shrine); }
+bool IsCitysWork(uint8 uiHomeKind) { return (uiHomeKind == HK_Police) || (uiHomeKind == HK_Hospital) || (uiHomeKind == HK_School) || (uiHomeKind == HK_Station) || (uiHomeKind == HK_Shrine) || (uiHomeKind == HK_Prison); }
 
 
 //////////////////////////////////////////////////////////////////////////
