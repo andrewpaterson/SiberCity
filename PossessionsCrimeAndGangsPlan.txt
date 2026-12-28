@@ -147,6 +147,11 @@ What I'd build:
   them belongs to whoever lives there.
 - Buildings: each other one belongs to a corporation or a person too, and that's who the rent is for.
 - The city's own: streets, lamps, parks, police stations, schools, hospitals and the shrines, with all that's in them.
+  Traffic lights, parking meters and hydrants are the city's too.
+- Signs: a shop's sign and its neon belong to whoever owns the shop, even where they hang over the pavement. A
+  billboard or a big screen belongs to whoever owns the building or the land it's on.
+- Advertising: a corporation pays that owner each week to be on a billboard or a screen, and clicking on one says who's
+  on it and what they pay.
 - Yards, roofs, outside walls, car parks and empty lots: whoever owns the building or the land, and the same
   goes for lobbies, corridors and shared kitchens. Puddles, weeds, mud and broken glass aren't things, and stay nobody's.
 - Whose it is and who has it are two facts, so a thing is one of four:
@@ -354,7 +359,7 @@ Questions for you
 None are open. What you answered on 2026-12-28:
 - Part 5: money flows through the corporations too. Small shops and stalls are owned by a person outright, and the big
   places by 20 to 30 corporations with rich owners. Big homes are owned by those in them, and the rest let furnished.
-  A thing can be owned, stolen, lost or nobody's.
+  A thing can be owned, stolen, lost or nobody's. Signs are their shop's, and corporations pay to be on billboards.
 - Car dealers: yes, in this round of work. They're written into part 4 above.
 - The motorway keeps its through traffic now that the vehicles that just drove about are gone: it passes from one edge of the city
   to the other, less of it at night, and never turns off into the streets.
