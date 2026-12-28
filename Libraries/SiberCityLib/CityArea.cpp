@@ -437,9 +437,24 @@ bool CCityArea::IsWallCut(SInt32Vec2 sWall, int32 iUp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether the platform that a drop ladder hangs from, on the level over the
+// ladder's top, isn't shown.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsLadderCut(int32 x, int32 y, const SCityProp* psProp)
+{
+	int32	iPlatform;
+
+	iPlatform = psProp->uiLevel + (((psProp->uiHeight & PROP_HEIGHT_MASK) + mpcGrid->GetPropTable()->Get(psProp->uiProp)->iHeight) >> PATTERN_SHIFT);
+	return iPlatform >= mpcGrid->GetGroundLevel(x, y) + GetLevelsAt(x, y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether something hangs on the outside of a wall that's been cut off low
 // and so isn't shown, or is over all of the wall that is.  A balcony still
-// is, as it's below that.
+// is, as it's below that.  A drop ladder goes with the platform over it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
@@ -447,6 +462,10 @@ bool CCityArea::IsPropCut(int32 x, int32 y, const SCityProp* psProp)
 	SInt32Vec2	sWall;
 	int32		iUp;
 
+	if (psProp->uiProp == PR_DropLadder)
+	{
+		return IsLadderCut(x, y, psProp);
+	}
 	return IsOnWallFace(psProp->uiProp) && FindWall(x, y, psProp, &sWall, &iUp) && ((iUp >= PATTERN_SIZE) || IsWallCut(sWall, iUp));
 }
 

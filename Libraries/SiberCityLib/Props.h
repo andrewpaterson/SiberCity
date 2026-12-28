@@ -554,6 +554,7 @@ enum EProp
 	PR_WarmPipe,
 	PR_PipeRun,
 	PR_ShopRecess,
+	PR_DropLadder,
 	PR_ScrapBalcony,
 	PR_ScrapBalconyWashing,
 	PR_WallLadder,

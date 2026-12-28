@@ -957,7 +957,8 @@ void CBuildingFittings::HangGalleries(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // One down the side walls of what's higher than a storey, from its top to the one over the ground: at a place along the wall
-// that's the same for every storey.  There's none if something's in its way there.
+// that's the same for every storey.  There's none if something's in its way there.  The lowest has a ladder under it that ends
+// over the heads of those who walk by, if there's room for one.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFittings::HangFireEscape(ECitySide eSide)
@@ -987,7 +988,10 @@ void CBuildingFittings::HangFireEscape(ECitySide eSide)
 	if (!asPlaces.IsEmpty())
 	{
 		sPlace = *asPlaces.Get(asPlaces.NumElements() * (30 + GetLotChance(CH_FireEscapePlace) % 40) / 100);
-		HangStoreys(sPlace.x, sPlace.y, eSide, PR_Max, PR_FireEscape);
+		if (HangStoreys(sPlace.x, sPlace.y, eSide, PR_Max, PR_FireEscape))
+		{
+			Hang(sPlace.x, sPlace.y, eSide, 0, STOREY_HEIGHT - mpcGrid->GetPropTable()->Get(PR_DropLadder)->iHeight, PR_DropLadder);
+		}
 	}
 	asPlaces.Kill();
 }

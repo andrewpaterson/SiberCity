@@ -687,8 +687,9 @@ void TestBuildingSteps(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What goes up a wall is there for every storey of it with none left out, and over its foot if it has one.  Returns how many
-// there are.
+// What goes up a wall is there for every storey of it with none left out, and over its foot if it has one.  A fire escape
+// has a ladder right under its lowest storey wherever that's far enough over the ground for one to clear people's heads, and
+// there are no others.  Returns how many there are.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 CheckWholeWalls(CCityMaker* pcMaker)
@@ -700,7 +701,11 @@ static int32 CheckWholeWalls(CCityMaker* pcMaker)
 	int32		aiLowest[CS_Max * 2];
 	int32		aiHighest[CS_Max * 2];
 	int32		aiFeet[CS_Max];
+	int32		aiLadders[CS_Max];		//Their tops, or 0.
+	int32		iEscapes;
+	int32		iLadders;
 	int32		iFound;
+	bool		bRoom;
 	int32		iGaps;
 	int32		iUp;
 	int32		i;
@@ -709,12 +714,15 @@ static int32 CheckWholeWalls(CCityMaker* pcMaker)
 
 	iFound = 0;
 	iGaps = 0;
+	iEscapes = 0;
+	iLadders = 0;
 	for (y = 0; y < pcMaker->mcLayout.GetDepth(); y++)
 	{
 		for (x = 0; x < pcMaker->mcLayout.GetWidth(); x++)
 		{
 			memset(aiPieces, 0, sizeof(aiPieces));
 			memset(aiFeet, 0, sizeof(aiFeet));
+			memset(aiLadders, 0, sizeof(aiLadders));
 			for (uiNum = pcMaker->mcGrid.GetProps(x, y, &psProp); uiNum > 0; uiNum--, psProp++)
 			{
 				uiProp = psProp->uiProp;
@@ -722,6 +730,10 @@ static int32 CheckWholeWalls(CCityMaker* pcMaker)
 				if ((uiProp == PR_ButtressFoot) || (uiProp == PR_WidePipeFoot))
 				{
 					aiFeet[i]++;
+				}
+				if (uiProp == PR_DropLadder)
+				{
+					aiLadders[i] = pcMaker->mcGrid.GetPropPlace(x, y, psProp).z + pcMaker->mcGrid.GetPropTable()->Get(uiProp)->iHeight;
 				}
 				if ((uiProp != PR_FireEscape) && (uiProp != PR_WallButtress) && (uiProp != PR_WidePipe) && (uiProp != PR_WarmPipe))
 				{
@@ -741,10 +753,20 @@ static int32 CheckWholeWalls(CCityMaker* pcMaker)
 					iGaps += (aiHighest[i] - aiLowest[i] == (aiPieces[i] - 1) * LEVELS_IN_STOREY * PATTERN_SIZE) ? 0 : 1;
 				}
 				iGaps += ((i >= CS_Max) && (aiPieces[i] > 0) && (aiFeet[i - CS_Max] == 0)) ? 1 : 0;	//What has one storey is only its foot.
+				if (i < CS_Max)
+				{
+					bRoom = (aiPieces[i] > 0) && (aiLowest[i] - pcMaker->mcGrid.GetPropTable()->Get(PR_DropLadder)->iHeight >= pcMaker->mcGrid.GetGroundHeight(x, y) + 10);
+					iEscapes += (aiPieces[i] > 0) ? 1 : 0;
+					iLadders += bRoom ? 1 : 0;
+					iGaps += (aiLadders[i] == (bRoom ? aiLowest[i] : 0)) ? 0 : 1;
+				}
 			}
 		}
 	}
 	AssertInt(0, iGaps);
+	gcLogger.Info2(IntToString(iLadders), " of ", IntToString(iEscapes), " fire escapes have a ladder", NULL);
+	AssertTrue(iLadders > 100);
+	AssertTrue(iLadders < iEscapes);
 	return iFound;
 }
 
@@ -754,7 +776,7 @@ static int32 CheckWholeWalls(CCityMaker* pcMaker)
 // A whole city's props, added to how many there are of each: none has a
 // fine cell that's in the ground, a wall or another prop, a car's halves are
 // each other's, and a sign or anything else that's hung has a wall at its back
-// and room to walk under it.
+// and room to walk under it.  A drop ladder has a platform over it instead.
 //
 //////////////////////////////////////////////////////////////////////////
 void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
@@ -849,6 +871,11 @@ void CheckCityProps(CCityMaker* pcMaker, int32* aiProps)
 							//Nobody pastes anything over a window with someone behind it.
 							iLit += ((psProp->uiProp >= PR_Posters) && (psProp->uiProp <= PR_GraffitiTwo) && ((uiBehind == FK_LitGlassPane) || (uiBehind == FK_BlindLitGlassPane))) ? 1 : 0;
 						}
+					}
+					if (psProp->uiProp == PR_DropLadder)
+					{
+						iBehind = (pcGrid->GetPropKind(sPlace.x, sPlace.y, sPlace.z + psShape->iHeight) == FK_CatwalkGrating) ? 1 : 0;
+						iLow += (sPlace.z < pcGrid->GetGroundHeight(x, y) + 10) ? 1 : 0;
 					}
 					iBare += (iBehind == 0) ? 1 : 0;
 					iLow += ((psProp->uiProp != PR_LoadingDock) && (sPlace.z < pcGrid->GetGroundHeight(x, y) + (IsBoxed(psProp->uiProp) ? PROP_FOOT : 10))) ? 1 : 0;

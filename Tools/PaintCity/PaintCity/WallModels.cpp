@@ -319,6 +319,32 @@ static void MakeShopRecess(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Under the outer edge of a fire escape's lowest platform, which is over its top, and in the same steel.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeDropLadder(CModels* pcModels)
+{
+	const float64	afX[] = {2.3, 5.3};
+	CModel*			pcModel;
+	int32			i;
+	float64			x;
+
+	pcModel = pcModels->Add("drop ladder", 1, 1, 2);
+	pcModel->Room(2, 4, 0, 6, 5, 6, FK_LadderRung);
+	for (i = 0; i < 2; i++)
+	{
+		x = afX[i];
+		pcModel->Box(x, 4.3, 0, x + .4, 4.7, 6, Rgb(112, 138, 132), FK_LadderRung);
+	}
+	for (i = 0; i < 6; i++)
+	{
+		pcModel->Box(2.7, 4.35, i + .35, 5.3, 4.65, i + .7, Rgb(88, 110, 106), FK_LadderRung);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeAllWalls(CModels* pcModels)
@@ -333,6 +359,7 @@ static void MakeAllWalls(CModels* pcModels)
 	MakeWarmPipe(pcModels);
 	MakePipeRun(pcModels);
 	MakeShopRecess(pcModels);
+	MakeDropLadder(pcModels);
 }
 
 

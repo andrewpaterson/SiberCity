@@ -682,6 +682,68 @@ static void TestAreaFireEscapes(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A drop ladder is shown whenever the platform it hangs from is, and never
+// hangs from nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestAreaDropLadders(void)
+{
+	CCityMaker		cMaker;
+	CPictureStore	cStore;
+	Ptr<CCityArea>	pArea;
+	CBoardPicture	cExpected;
+	CCityGrid*		pcGrid;
+	SCityProp*		psProps;
+	SInt32Vec2		sWall;
+	size			uiProps;
+	int32			iFound;
+	int32			iLevels;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 192);
+	pcGrid = &cMaker.mcGrid;
+	cStore.Init(pcGrid, &cMaker.mcPictures, NULL);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(pcGrid, &cStore, 320, 240);
+	iFound = 0;
+	for (y = 0; y < pcGrid->GetDepth(); y++)
+	{
+		for (x = 0; (x < pcGrid->GetWidth()) && (iFound < 4); x++)
+		{
+			for (uiProps = pcGrid->GetProps(x, y, &psProps); (uiProps > 0) && (psProps->uiProp != PR_DropLadder); uiProps--, psProps++)
+			{
+			}
+			if (uiProps == 0)
+			{
+				continue;
+			}
+
+			iFound++;
+			sWall = GetBeside(x, y, (ECitySide)(psProps->uiPlace >> PROP_TURN_SHIFT));
+			for (iLevels = 1; iLevels <= LEVELS_IN_STOREY * 2; iLevels++)
+			{
+				AssertTrue(pArea->Show(sWall, iLevels));
+				AssertBool(iLevels <= LEVELS_IN_STOREY, pArea->IsPropCut(x, y, psProps));
+				DrawExpectedArea(pcGrid, &cStore, pArea, &cExpected, 0);
+				AssertInt(0, CountDifferentPixels(pArea->GetImage(), &cExpected));
+				cExpected.Kill();
+			}
+		}
+	}
+	AssertInt(4, iFound);
+
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Neon lights what's round it and is itself as it was painted.  What's drawn
 // over the area later is lit where it's near, and nothing is without any.
 //
@@ -809,6 +871,7 @@ void TestCityArea(void)
 	TestPropsInOrder();
 	TestCityAreaHeights();
 	TestAreaFireEscapes();
+	TestAreaDropLadders();
 	TestCityAreaDrop();
 	TestAreaGlow();
 

@@ -102,6 +102,7 @@ public:
 	SInt32Vec2		GetPlace(int32 x, int32 y, int32 iFineHeight);
 	SAreaPicture*	FindShownAt(SInt32Vec2 sPoint);
 	SCityProp*		FindPropOf(const SAreaPicture* psShown);
+	bool			IsLadderCut(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsPropCut(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsFlightCut(int32 x, int32 y, const SCityProp* psProp);
 
