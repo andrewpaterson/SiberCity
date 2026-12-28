@@ -939,7 +939,7 @@ void TestPropsOfCity(void)
 	{
 		AssertTrue(aiProps[i] > 0);
 	}
-	for (i = PR_Walkway; i <= PR_Tank; i++)
+	for (i = PR_CablesAcross; i <= PR_Tank; i++)
 	{
 		AssertTrue(aiProps[i] > 0);
 	}

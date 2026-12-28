@@ -220,7 +220,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief, int32 iThreads)
 	cLines.Build();
 	cLines.Kill();
 	muiDoorsCutOff = cBuildings.PutSteps();
-	muiCrossingsBlocked = PutCrossings(&mcGrid, &mcRooms);
+	muiCrossingsBlocked = PutCrossings(&mcGrid, &mcRooms, &cBuildings);
 	cGroundFittings.Init(&mcLayout, &cBuildings, &cOpen, &mcGrid);
 	cGroundFittings.PutBanks();
 

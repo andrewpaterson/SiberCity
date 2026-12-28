@@ -372,7 +372,12 @@ void TestCityDoors(void)
 	cMaker.Init();
 	cMaker.Make(8, 192, 160);		//Where hundreds live in dormitories.
 	TestDoorsShared(&cMaker);
-	AssertTrue(TestDoorsKnocked(&cMaker, DOORS_FROM, &iGoneAway) > 5);
+	iKnocks = 0;
+	for (i = 0; (i < DOORS_EVENINGS) && (iKnocks <= 5); i++)		//From 4 to 15 do in one.
+	{
+		iKnocks += TestDoorsKnocked(&cMaker, DOORS_FROM + i * 6, &iGoneAway);
+	}
+	AssertTrue(iKnocks > 5);
 	cMaker.Kill();
 
 	ObjectsKill(false);

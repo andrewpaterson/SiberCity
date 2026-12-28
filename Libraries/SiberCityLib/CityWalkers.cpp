@@ -613,7 +613,7 @@ void CCityWalkers::FindHidden(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Over a walkway, in sight, or through a bridge that's closed in.
+// Over a walkway or through a bridge, in sight if one of its ends is.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWalkers::StartOver(SCityWalker* psWalker)
@@ -624,7 +624,7 @@ void CCityWalkers::StartOver(SCityWalker* psWalker)
 
 	psLeg = psWalker->GetLeg();
 	psCrossing = mpcRoutes->GetCrossing(psLeg->uiCrossing);
-	if ((psCrossing->sCrossing.uiProp != PR_Walkway) || (!IsShown(psLeg->sFrom) && !IsShown(psLeg->sTo)))
+	if (!IsShown(psLeg->sFrom) && !IsShown(psLeg->sTo))
 	{
 		Hide(psWalker, GetCrossingWidth(&psCrossing->sCrossing) * TRAFFIC_CELL / GetPace(psWalker) + 1);
 		return;

@@ -97,9 +97,7 @@ enum EProp
 	PR_TallSign = PR_BladeSign + PROP_BLADE_SIGNS,
 	PR_BigScreen = PR_TallSign + PROP_TALL_SIGNS,	//Left half and then right, of each of SCREEN_SHOWS.
 
-	PR_Walkway = PR_BigScreen + 2 * SCREEN_SHOWS,	//Its length of a game cell, as are the next two.
-	PR_CoveredBridge,
-	PR_CablesAcross,
+	PR_CablesAcross = PR_BigScreen + 2 * SCREEN_SHOWS,	//Its length of a game cell.
 	PR_Chimney,			//One goes on another.
 	PR_Tank,
 

@@ -318,9 +318,10 @@ when they're built is in The order:
     buildings on either side are seldom as high as each other, a walkway goes up or down in steps.
   - A trip is made of legs (`CCityRoutes`): through a building, over a crossing and along a street. Someone goes over if
     it joins the two buildings, or by the building over the road's street door where that's enough shorter.
-  - A walkway is walked over in sight. A covered bridge is closed in, so whoever's in it isn't seen.
-  - Measured (seed 1): 37 of the 42 picked were made, 19 bridges over streets and 18 walkways over alleys, and they're
-    gone over 673 times in 15 hours, mostly from a few lodging houses to where people in them work or eat.
+  - Since 2026-12-28 both are patterns in the grid, not props, so they're hidden, looked down into and cut with their
+    storey, and people are seen on both. A bridge's walls are painted as its building's are, so it needs a level road
+    and doors within 2 fine cells of it. Where there's no such place there's a walkway.
+  - Measured (seed 1): 40 crossings, 13 bridges and 27 walkways.
 - D4. Buses stop at their stops, and people wait there, get on and get off. Built 2026-12-26.
   - A square kilometre has eight lines (`CBusLines`), each from one way out of the city to another and back, picked by
     how much building is near them. There's a stop about every 100 m along them, kept clear of parked cars and poles,

@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __BUILDING_CROSSINGS_H__
 #include "BuildingPlanner.h"
 #include "CityGrid.h"
+#include "BuildingBuilder.h"
 #include "CityRooms.h"
 #include "GroundMaker.h"
 
@@ -50,15 +51,17 @@ public:
 
 protected:
 	void			PickOver(size uiRoad);
-	bool			PickAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, uint16 uiProp);
+	bool			PickAt(SLayoutRoad* psRoad, int32 iAlong, int32 iStorey, ECrossingKind eKind);
+	bool			IsEvenEnough(const SRoomCrossing* psCrossing);
 	bool			IsEnd(SInt32Vec2 sCell, int32 iStorey);
 	bool			IsOverAll(const SRoomCrossing* psCrossing);
 	int32			GetGround(SInt32Vec2 sCell);
 };
 
 
-size	PutCrossings(CCityGrid* pcGrid, CCityRooms* pcRooms);
+size	PutCrossings(CCityGrid* pcGrid, CCityRooms* pcRooms, CBuildingBuilder* pcBuildings);
 int32	GetCrossingWidth(const SRoomCrossing* psCrossing);
+SInt32Vec2	GetCrossingCell(const SRoomCrossing* psCrossing, int32 iAcross);
 int32	GetCrossingFloor(CCityGrid* pcGrid, const SRoomCrossing* psCrossing, int32 iAcross);
 bool	IsEverybodys(uint8 uiRoomKind);
 

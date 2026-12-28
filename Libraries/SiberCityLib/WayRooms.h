@@ -32,7 +32,7 @@ enum EWalkLeg
 	WK_Waiting,		//For their way to be found.
 	WK_Indoors,
 	WK_Street,
-	WK_Over,		//On a walkway between two buildings.
+	WK_Over,		//On a walkway or a bridge between two buildings.
 	WK_AtStop,		//Waiting for a bus or a train, or on their way up to it,
 	WK_GettingOn,
 	WK_Riding,		//on it, out of sight,

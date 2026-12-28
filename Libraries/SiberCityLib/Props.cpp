@@ -98,8 +98,6 @@ static const char*	gaszPropNames[] =
 	"screen five right",
 	"screen six left",
 	"screen six right",
-	"walkway",
-	"covered bridge",
 	"cables across",
 	"chimney",
 	"tank",
@@ -648,19 +646,6 @@ static void MakeCrossingProp(uint16 uiProp, SFinePattern* pasLevels)
 
 	switch (uiProp)
 	{
-	case PR_Walkway:
-		FillPattern(&pasLevels[0], 0, 2, 0, 8, 6, 1, FK_CatwalkGrating);
-		for (i = 2; i <= 5; i += 3)
-		{
-			FillBoth(&pasLevels[0], 0, i, 1, 1, i + 1, 5, FK_Railing);
-			FillPattern(&pasLevels[0], 0, i, 4, 8, i + 1, 5, FK_Railing);
-		}
-		break;
-	case PR_CoveredBridge:
-		FillLevels(pasLevels, 0, 1, 0, 8, 7, 13, FK_RivetedPlate);
-		FillLevels(pasLevels, 1, 1, 5, 7, 7, 10, FK_LitGlassPane);
-		FillLevels(pasLevels, 0, 2, 5, 8, 6, 10, FK_RivetedPlate);
-		break;
 	case PR_CablesAcross:
 		FillPattern(&pasLevels[0], 0, 2, 0, 8, 3, 1, FK_OverheadCable);
 		FillPattern(&pasLevels[0], 0, 5, 0, 8, 6, 1, FK_OverheadCable);
@@ -738,7 +723,7 @@ uint16 GetVehicleInColour(uint16 uiVehicle, uint8 uiColour)
 //
 //////////////////////////////////////////////////////////////////////////
 bool IsCarSign(uint16 uiProp) { return (uiProp >= PR_NeonCar) && (uiProp < PR_PriceStand); }
-bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walkway)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || IsCarSign(uiProp); }
+bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || IsCarSign(uiProp); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -753,7 +738,7 @@ bool IsWire(uint16 uiProp) { return (uiProp >= PR_StreetWires) && (uiProp < PR_W
 bool IsFlat(uint16 uiProp) { return (uiProp >= PR_RugStripes) && (uiProp <= PR_FoodTray); }
 bool IsVehicle(uint16 uiProp) { return ((uiProp >= PR_CarNose) && (uiProp <= PR_TruckTail)) || ((uiProp >= PR_OtherColours) && (uiProp < PR_Sign)); }
 bool IsOwnVehicle(uint16 uiProp) { return (uiProp >= PR_PoliceCarNose) && (uiProp < PR_Sign); }
-bool IsBigScreen(uint16 uiProp) { return (uiProp >= PR_BigScreen) && (uiProp < PR_Walkway); }
+bool IsBigScreen(uint16 uiProp) { return (uiProp >= PR_BigScreen) && (uiProp < PR_CablesAcross); }
 bool IsSign(uint16 uiProp) { return uiProp >= PR_Sign; }
 bool IsTail(uint16 uiVehicle) { return uiVehicle != GetVehicleProp(GetVehicleKind(uiVehicle), GetVehicleColour(uiVehicle)); }
 uint16 GetOtherHalf(uint16 uiVehicle) { return (uint16)(IsTail(uiVehicle) ? uiVehicle - 1 : uiVehicle + 1); }
@@ -775,7 +760,7 @@ bool IsNeonTube(uint16 uiProp)
 //////////////////////////////////////////////////////////////////////////
 bool IsNeon(uint16 uiProp)
 {
-	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_Walkway)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || (uiProp == PR_BasementSteps) || (uiProp == PR_SubwayEntrance) ||
+	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_CablesAcross)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || (uiProp == PR_BasementSteps) || (uiProp == PR_SubwayEntrance) ||
 		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard)) || IsCarSign(uiProp);
 }
 
@@ -885,7 +870,7 @@ void MakePropCells(uint16 uiProp, SFinePattern* pasLevels)
 	{
 		MakeBoxedProp(uiProp, pasLevels);
 	}
-	else if (uiProp >= PR_Walkway)
+	else if (uiProp >= PR_CablesAcross)
 	{
 		MakeCrossingProp(uiProp, pasLevels);
 	}

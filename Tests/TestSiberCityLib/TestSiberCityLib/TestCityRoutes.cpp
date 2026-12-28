@@ -59,7 +59,7 @@ static int32 CountBreaks(CArrayTemplate<SRouteLeg>* pasRoute, SPlace sFrom, SPla
 }
 
 
-/** A walkway joins two doors, by steps that can be walked up, and there's nothing on it to be walked through. **/
+/** A walkway or a bridge joins two doors, by steps that can be walked up, and there's a floor all the way and nothing to be walked through. **/
 static void TestCrossings(STestCity* psCity)
 {
 	CCityGrid*		pcGrid;
@@ -84,19 +84,15 @@ static void TestCrossings(STestCity* psCity)
 	{
 		psCrossing = &psCity->cRoutes.GetCrossing(ui)->sCrossing;
 		iWide = GetCrossingWidth(psCrossing);
-		iWalkways += (psCrossing->uiProp == PR_Walkway) ? 1 : 0;
-		iBridges += (psCrossing->uiProp == PR_CoveredBridge) ? 1 : 0;
+		iWalkways += (psCrossing->uiKind == CX_Walkway) ? 1 : 0;
+		iBridges += (psCrossing->uiKind == CX_Bridge) ? 1 : 0;
 		iWrong += (GetCrossingFloor(pcGrid, psCrossing, iWide) == pcGrid->GetGroundHeight(psCrossing->asEnds[1].x, psCrossing->asEnds[1].y) + psCrossing->uiStorey * LEVELS_IN_STOREY * PATTERN_SIZE + PROP_FOOT) ? 0 : 1;
 		for (i = 1; i < iWide; i++)
 		{
 			iWrong += (abs(GetCrossingFloor(pcGrid, psCrossing, i) - GetCrossingFloor(pcGrid, psCrossing, i - 1)) <= 2) ? 0 : 1;
-			if (psCrossing->uiProp != PR_Walkway)
-			{
-				continue;
-			}
 			sSpot = psCity->cRoutes.GetSpotOver(ui, i);
 			sSpot.Init(sSpot.x / WALK_UNITS, sSpot.y / WALK_UNITS, sSpot.z / WALK_UNITS);
-			iWrong += (pcGrid->GetKind(sSpot.x, sSpot.y, sSpot.z - 1) == FK_CatwalkGrating) ? 0 : 1;
+			iWrong += (pcGrid->GetPatternKind(sSpot.x, sSpot.y, sSpot.z - 1) == ((psCrossing->uiKind == CX_Walkway) ? FK_CatwalkGrating : FK_TreadPlate)) ? 0 : 1;
 			for (z = 0; z < PERSON_HEIGHT; z++)
 			{
 				iWrong += (pcGrid->GetKind(sSpot.x, sSpot.y, sSpot.z + z) == FK_Air) ? 0 : 1;
@@ -109,7 +105,7 @@ static void TestCrossings(STestCity* psCity)
 }
 
 
-/** From one building to the one over the road is by the walkway between them, and it's walked on from end to end. **/
+/** From one building to the one over the road is by the walkway or the bridge between them, and it's walked on in sight from end to end. **/
 static void TestRouteOver(STestCity* psCity)
 {
 	CArrayTemplate<SRouteLeg>	asRoute;
@@ -119,8 +115,6 @@ static void TestRouteOver(STestCity* psCity)
 	SInt32Vec3					sLast;
 	size						ui;
 	int32						iWrong;
-	int32						iOpen;
-	int32						iShut;
 	int32						iTicks;
 	int32						iFar;
 	int32						iEnd;
@@ -131,8 +125,6 @@ static void TestRouteOver(STestCity* psCity)
 	cWalkers.Make(&psCity->cPaths, &psCity->cWays, &psCity->cRoutes, NULL, 1, 1);
 	psWalker = cWalkers.Get(0);
 	iWrong = 0;
-	iOpen = 0;
-	iShut = 0;
 	for (ui = 0; ui < psCity->cRoutes.NumCrossings(); ui++)
 	{
 		psCrossing = psCity->cRoutes.GetCrossing(ui);
@@ -162,15 +154,11 @@ static void TestRouteOver(STestCity* psCity)
 			}
 			iWrong += bThere ? 0 : 1;
 			iWrong += cWalkers.GetPlace(0).Is(psCrossing->asPlaces[1 - iEnd]) ? 0 : 1;
-			iOpen += (iFar > 0) ? 1 : 0;
-			iShut += (iFar == 0) ? 1 : 0;
-			AssertTrue((iFar > 0) == (psCrossing->sCrossing.uiProp == PR_Walkway));
+			AssertTrue(iFar > 0);
 			cWalkers.Stop(0);
 		}
 	}
 	AssertInt(0, iWrong);
-	AssertTrue(iOpen > 0);
-	AssertTrue(iShut > 0);
 	cWalkers.Kill();
 	asRoute.Kill();
 }

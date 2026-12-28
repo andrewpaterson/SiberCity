@@ -69,11 +69,19 @@ struct SRoomCore
 };
 
 
+//What goes from one building to another.
+enum ECrossingKind
+{
+	CX_Walkway,		//Open, a grating with a railing on each side.
+	CX_Bridge,		//Closed in, as a storey of the building it goes from.
+};
+
+
 //A walkway or a bridge from one building to the one over the road, with a door at each end.
 struct SRoomCrossing
 {
 	SInt32Vec2	asEnds[2];		//The game cells in the buildings that its doors are in, the north or west one first.
-	uint16		uiProp;			//What it's made of.
+	uint16		uiKind;			//ECrossingKind.
 	uint8		uiSide;			//ECitySide: the way from the first to the other.
 	uint8		uiStorey;		//Both ends'.
 };
