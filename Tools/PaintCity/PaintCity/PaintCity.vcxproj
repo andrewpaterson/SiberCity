@@ -85,6 +85,7 @@
     <ClCompile Include="BankModels.cpp" />
     <ClCompile Include="CanalModels.cpp" />
     <ClCompile Include="DealerModels.cpp" />
+    <ClCompile Include="ClothesMatcher.cpp" />
     <ClCompile Include="Clump.cpp" />
     <ClCompile Include="Commands.cpp" />
     <ClCompile Include="DrawnModels.cpp" />
@@ -190,6 +191,7 @@
     <ClCompile Include="YardModels.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ClothesMatcher.h" />
     <ClInclude Include="Clump.h" />
     <ClInclude Include="Commands.h" />
     <ClInclude Include="DrawnModels.h" />

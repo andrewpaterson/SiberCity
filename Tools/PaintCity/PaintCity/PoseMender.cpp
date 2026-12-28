@@ -19,6 +19,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "PoseMender.h"
+#include "ClothesMatcher.h"
 #include "PartMender.h"
 #include "PythonMath.h"
 #include "SiberCityLib/CityLayout.h"
@@ -30,6 +31,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SHIN_LIGHTER	90			//Than the dark boots they were painted in.
 #define WALK_STEPS		8
 #define STRIPE_SPOTS	20
+#define THIGH_LIGHT		110			//The punk's skin is lighter than this.
 #define SMOOTH_ROUNDS	3
 #define AROUND			9			//Of a place and the 8 beside it.
 
@@ -951,6 +953,23 @@ void CPoseMender::ReddenGown(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+void CPoseMender::DyeThighs(void)
+{
+	CPaints	cOlive;
+	int32	i;
+
+	cOlive = TakeColours(*GetPart(CP_Legs, FP_Walking), [](const SPixelOf<SGamePaint>& s) { return (s.t.uiWhose == PW_Own) && (s.t.sPaint.r > s.t.sPaint.b) && (s.t.sPaint.g * 10 >= s.t.sPaint.r * 9); });
+	for (i = 0; i < PERSON_FRAMES; i++)
+	{
+		Recolour(&mpsGame->as[i].ac[CP_Top], cOlive, [](const SPixelOf<SGamePaint>& s) { return (s.y > 0) && (MostOf(s.t.sPaint) < THIGH_LIGHT) && (s.t.sPaint.r * 10 > s.t.sPaint.g * 12) && (s.t.sPaint.r > s.t.sPaint.b); });
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
 void CPoseMender::MendBack(void)
 {
 	switch (mePerson)
@@ -990,6 +1009,8 @@ void CPoseMender::MendFront(void)
 //////////////////////////////////////////////////////////////////////////
 void CPoseMender::Mend(void)
 {
+	CClothesMatcher	cMatcher;
+
 	if (mbBack)
 	{
 		HideFists();
@@ -1027,6 +1048,15 @@ void CPoseMender::Mend(void)
 	if ((mePerson == PN_Seer) || (mePerson == PN_Medicwoman))
 	{
 		MatchCoat();
+	}
+	if (!gasPaintedPeople[mePerson].Is(PG_Bather))
+	{
+		cMatcher.Init(mePerson, mbBack, mpsGame);
+		cMatcher.Match();
+	}
+	if (mePerson == PN_Punk)
+	{
+		DyeThighs();
 	}
 }
 

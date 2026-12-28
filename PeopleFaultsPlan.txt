@@ -248,9 +248,10 @@ New faults it found that aren't in the sections below:
 - The viewer has a key, P, for somebody at random, of the type if one's chosen. It has a type for nothing on, which is
   only ever somebody grown.
 - Left, all small:
-  - Trousers and steel can still differ a little between standing, leaning, sitting and walking. Boots no longer do:
-    PoseMender's MatchBoots gives them the colours they have walking, in every pose but lying. The seer's and the medic
-    woman's coats are matched the same way, and the singer has shoes and bare shins throughout.
+  - Steel can still differ a little between poses. Clothes no longer do: ClothesMatcher gives trousers, skirts and sleeves
+    the colours they have walking, in every pose but lying, where they were off by enough to see. PoseMender's MatchBoots
+    does the same for boots, and its MatchCoat for the seer's and the medic woman's coats. The singer has shoes and bare
+    shins throughout, and the punk's trousers are olive in every step, where they were brown in some.
   - The second home woman's t-shirt has a wide neck in some steps.
   - The viewer says "in a towel" for a dressing gown.
 - Everybody was then looked at in every pose as well as every step, and faults.py looks at the poses too. mendposes.py

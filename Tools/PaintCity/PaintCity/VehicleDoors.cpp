@@ -131,7 +131,7 @@ public:
 	void	Init(void);
 	void	Kill(void);
 
-	void	Draw(CSheet* pcDest, int32 x, int32 y, uint8 uiKind, uint8 uiColour, int32 iSide);
+	void	Draw(CSheet* pcDest, int32 x, int32 y, uint8 uiKind, uint8 uiColour, int32 iHeading);
 };
 
 
@@ -772,11 +772,11 @@ void CParkedPictures::Kill(void)
 // In a box of the sheet, with its middle where it is in all of them.
 //
 //////////////////////////////////////////////////////////////////////////
-void CParkedPictures::Draw(CSheet* pcDest, int32 x, int32 y, uint8 uiKind, uint8 uiColour, int32 iSide)
+void CParkedPictures::Draw(CSheet* pcDest, int32 x, int32 y, uint8 uiKind, uint8 uiColour, int32 iHeading)
 {
 	SVehiclePicture*	psPicture;
 
-	psPicture = mcVehicles.Get(uiKind, uiColour, (uint8)(iSide * VEHICLE_HEADINGS_A_SIDE));
+	psPicture = mcVehicles.Get(uiKind, uiColour, (uint8)iHeading);
 	pcDest->Draw(&psPicture->cColours, x + VEHICLE_BOX_X + psPicture->sCorner.x, y + VEHICLE_BOX_Y + psPicture->sCorner.y);
 }
 
@@ -813,13 +813,44 @@ static bool LookAtDoors(int iArguments, char** aszArguments)
 			y = (iDoor * CS_Max * LOOK_STAGES + i) / LOOK_ACROSS * VEHICLE_BOX_HEIGHT;
 			cShut.Init(VEHICLE_BOX_WIDTH, VEHICLE_BOX_HEIGHT);
 			cDoor.Init(VEHICLE_BOX_WIDTH, VEHICLE_BOX_HEIGHT);
-			cParked.Draw(&cShut, 0, 0, psDoor->uiKind, 0, i / LOOK_STAGES);
+			cParked.Draw(&cShut, 0, 0, psDoor->uiKind, 0, i / LOOK_STAGES * VEHICLE_HEADINGS_A_SIDE);
 			DrawStage(&cDoor, &cShut, psDoor, i / LOOK_STAGES, i % LOOK_STAGES - 1);
 			ColourVehicle(&cDoor, psDoor->uiKind, uiColour);
-			cParked.Draw(&cSheet, x, y, psDoor->uiKind, uiColour, i / LOOK_STAGES);
+			cParked.Draw(&cSheet, x, y, psDoor->uiKind, uiColour, i / LOOK_STAGES * VEHICLE_HEADINGS_A_SIDE);
 			cSheet.Draw(&cDoor, x, y);
 			cDoor.Kill();
 			cShut.Kill();
+		}
+	}
+	bResult = cSheet.SaveChanged(aszArguments[0]);
+	cSheet.Kill();
+	cParked.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each kind of vehicle pointing every way it can, clockwise from north.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool LookAtHeadings(int iArguments, char** aszArguments)
+{
+	CParkedPictures		cParked;
+	CSheet				cSheet;
+	uint8				uiColour;
+	bool				bResult;
+	int32				iKind;
+	int32				i;
+
+	uiColour = (iArguments > 1) ? (uint8)(atoi(aszArguments[1]) % VEHICLE_COLOURS) : 0;
+	cParked.Init();
+	cSheet.Init(VEHICLE_HEADINGS * VEHICLE_BOX_WIDTH, VK_Max * VEHICLE_BOX_HEIGHT);
+	for (iKind = 0; iKind < VK_Max; iKind++)
+	{
+		for (i = 0; i < VEHICLE_HEADINGS; i++)
+		{
+			cParked.Draw(&cSheet, i * VEHICLE_BOX_WIDTH, iKind * VEHICLE_BOX_HEIGHT, (uint8)iKind, uiColour, i);
 		}
 	}
 	bResult = cSheet.SaveChanged(aszArguments[0]);
@@ -849,7 +880,7 @@ static bool DrawDoorSheet(CParkedPictures* pcParked, const SVehicleDoor* asDoors
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
 		cShut.Init(VEHICLE_BOX_WIDTH, VEHICLE_BOX_HEIGHT);
-		pcParked->Draw(&cShut, 0, 0, asDoors[0].uiKind, 0, iSide);
+		pcParked->Draw(&cShut, 0, 0, asDoors[0].uiKind, 0, iSide * VEHICLE_HEADINGS_A_SIDE);
 		for (iRow = 0; iRow < iDoors * DOOR_STAGES; iRow++)
 		{
 			cDoor.Init(VEHICLE_BOX_WIDTH, VEHICLE_BOX_HEIGHT);
@@ -900,6 +931,7 @@ static const SCommand	gasVehicleCommands[] =
 {
 	{"doors",	0,	DrawDoorSheets,	"",						"the sheets of their doors, half open and open, that are drawn over them"},
 	{"look",	1,	LookAtDoors,	"<out.png> [colour]",	"each door shut, half open and open"},
+	{"headings",	1,	LookAtHeadings,	"<out.png> [colour]",	"each vehicle pointing every way it can"},
 };
 
 

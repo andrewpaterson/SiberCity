@@ -62,6 +62,7 @@ protected:
 	void			MatchBoots(void);									//In every pose they're the colours they are walking.
 	void			BareShins(void);									//The singer has shoes on, and was painted with boots in some poses.
 	void			MatchCoat(void);									//The same, for whoever's coat was painted two colours.
+	void			DyeThighs(void);									//Brown bits of the punk's trousers that were cut out with his top.  They're olive.
 	void			ReddenDress(void);
 	void			ReddenGown(void);									//It's one red all the way down, from behind.
 

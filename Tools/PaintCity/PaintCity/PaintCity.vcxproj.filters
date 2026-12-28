@@ -42,6 +42,9 @@
     <ClCompile Include="DealerModels.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="ClothesMatcher.cpp">
+      <Filter>Source\Models</Filter>
+    </ClCompile>
     <ClCompile Include="Clump.cpp">
       <Filter>Source\Models</Filter>
     </ClCompile>
@@ -353,6 +356,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ClothesMatcher.h">
+      <Filter>Source\Models</Filter>
+    </ClInclude>
     <ClInclude Include="Clump.h">
       <Filter>Source\Models</Filter>
     </ClInclude>
