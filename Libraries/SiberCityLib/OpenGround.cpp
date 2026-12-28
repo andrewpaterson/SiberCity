@@ -36,6 +36,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define WATER_NEAR			4		//Game cells.
 #define BANKS_MOST			3		//Terraces, one above the other.
 #define TREE_EVERY			3
+#define GRASS_CELLS			3		//Game cells a side that have the same grass, as a slab of ground has.
 #define POND_LEAST			9		//Game cells of a park, the shorter way.
 #define GARDEN_LEAST		8
 #define PARK_HALF			60		//More than any park has either side of its middle, so that no place in it's less than nothing.  In threes.
@@ -142,6 +143,13 @@ void COpenGround::Plan(void)
 		for (x = 0; x < mpcLayout->GetWidth(); x++)
 		{
 			PlanGrass(x, y);
+		}
+	}
+	for (y = 0; y < mpcLayout->GetDepth(); y++)
+	{
+		for (x = 0; x < mpcLayout->GetWidth(); x++)
+		{
+			PlanRoots(x, y);
 		}
 	}
 }
@@ -689,11 +697,58 @@ void COpenGround::PlanGrass(int32 x, int32 y)
 	psLot = mpcLayout->GetLotAt(x, y);
 	if (gasLotPlans[psLot->eUse].eYard == YK_Grass)
 	{
-		psCell->uiYard = auiYards[GetHealthWith(x, y, GetChance(x / 3, y / 3, CH_GrassAir))];
+		psCell->uiYard = auiYards[GetHealthWith(x, y, GetChance(x / GRASS_CELLS, y / GRASS_CELLS, CH_GrassAir))];
 	}
-	else if ((psLot->eUse == LU_Vacant) && (GetChance(x / 3, y / 3, CH_VacantGrass) < GetAir(x, y) / 2))
+	else if ((psLot->eUse == LU_Vacant) && (GetChance(x / GRASS_CELLS, y / GRASS_CELLS, CH_VacantGrass) < GetAir(x, y) / 2))
 	{
 		psCell->uiYard = YK_DryGrass;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool COpenGround::IsEarth(int32 x, int32 y)
+{
+	uint8	uiYard;
+
+	if (!IsOpen(x, y))
+	{
+		return false;
+	}
+	uiYard = GetCell(x, y)->uiYard;
+	return (uiYard == YK_Earth) || ((uiYard == YARD_AS_LOT) && (gasLotPlans[mpcLayout->GetLotAt(x, y)->eUse].eYard == YK_Earth));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Earth is shown as a broken concrete floor in places, which nothing grows out of: so there's dry grass for as far as a slab of it
+// goes, round a tree's own game cells.
+//
+//////////////////////////////////////////////////////////////////////////
+void COpenGround::PlanRoots(int32 x, int32 y)
+{
+	uint8	uiThing;
+	int32	iX;
+	int32	iY;
+
+	uiThing = GetCell(x, y)->uiThing;
+	if (((uiThing != OT_Tree) && (uiThing != OT_TreePart) && (uiThing != OT_Sapling)) || !IsEarth(x, y))
+	{
+		return;
+	}
+	for (iY = y / GRASS_CELLS * GRASS_CELLS; iY < Lesser(y / GRASS_CELLS * GRASS_CELLS + GRASS_CELLS, mpcLayout->GetDepth()); iY++)
+	{
+		for (iX = x / GRASS_CELLS * GRASS_CELLS; iX < Lesser(x / GRASS_CELLS * GRASS_CELLS + GRASS_CELLS, mpcLayout->GetWidth()); iX++)
+		{
+			if (IsEarth(iX, iY))
+			{
+				GetCell(iX, iY)->uiYard = YK_DryGrass;
+			}
+		}
 	}
 }
 

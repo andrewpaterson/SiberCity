@@ -243,6 +243,52 @@ void TestParksAreGreen(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// None's on earth, which is shown as a broken concrete floor in places.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestTreesHaveGrass(CCityMaker* pcMaker)
+{
+	SCityProp*	psProp;
+	size		uiProps;
+	uint16		uiKind;
+	int32		iGrass;
+	int32		iEarth;
+	int32		x;
+	int32		y;
+	int32		z;
+
+	iGrass = 0;
+	iEarth = 0;
+	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		{
+			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				if ((psProp->uiProp < PR_PlaneLush) || (psProp->uiProp > PR_SaplingDead))
+				{
+					continue;
+				}
+				for (z = pcMaker->mcGrid.GetGroundHeight(x, y) + 1; z > 0; z--)
+				{
+					uiKind = pcMaker->mcGrid.GetPatternKind(x * PATTERN_SIZE + PATTERN_SIZE / 2, y * PATTERN_SIZE + PATTERN_SIZE / 2, z);
+					if (uiKind != FK_Air)
+					{
+						iGrass += ((uiKind == FK_Grass) || (uiKind == FK_PatchyGrass) || (uiKind == FK_DryGrass)) ? 1 : 0;
+						iEarth += (uiKind == FK_Earth) ? 1 : 0;
+						break;
+					}
+				}
+			}
+		}
+	}
+	AssertTrue(iGrass > 1000);
+	AssertInt(0, iEarth);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Some parks have a court that's lower, and it can be walked down to.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -299,6 +345,7 @@ void TestOutdoors(void)
 	TestOutdoorThings(&cMaker);
 	TestLinesAreClear(&cMaker);
 	TestParksAreGreen(&cMaker);
+	TestTreesHaveGrass(&cMaker);
 	TestSunkenParks(&cMaker);
 	cMaker.Kill();
 

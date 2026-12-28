@@ -25,6 +25,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define TURF_NEAR		14		//Pixels each way whose colours are evened out, so that no part of a sheet is lighter than another.
+#define GREENER			1.15		//Than its red and its blue, a colour that's grass.
 #define TURF_LEAST		.4		//How much darker and lighter than what's round it a blade can be painted.
 #define TURF_MOST		1.9
 
@@ -147,6 +148,21 @@ SPaint CTurf::Lay(const SPaint& sColour, int32 x, int32 y) const
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A bank of grass with something that isn't grass on it.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsWayUp(const char* szName) { return (strncmp(szName, "bank path ", 10) == 0) || (strncmp(szName, "bank steps ", 11) == 0); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsGreen(const SPaint& sPaint) { return (sPaint.g > sPaint.r * GREENER) && (sPaint.g > sPaint.b * GREENER); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool FindTurf(ETurf* peTurf, const char* szName)
@@ -161,7 +177,7 @@ static bool FindTurf(ETurf* peTurf, const char* szName)
 		return false;
 	}
 	*peTurf = (strstr(szName, " dry") != NULL) ? TF_Dry : TF_Short;
-	return (*peTurf == TF_Dry) || (strstr(szName, " grass") != NULL);
+	return (*peTurf == TF_Dry) || (strstr(szName, " grass") != NULL) || IsWayUp(szName);
 }
 
 
@@ -176,6 +192,7 @@ bool LayPropTurf(SDrawnModel* psDrawn)
 	SViewPixel*	psPixel;
 	ETurf		eTurf;
 	bool		bResult;
+	bool		bWayUp;
 	int32		iTurn;
 	int32		x;
 	int32		y;
@@ -184,6 +201,7 @@ bool LayPropTurf(SDrawnModel* psDrawn)
 	{
 		return true;
 	}
+	bWayUp = IsWayUp(psDrawn->pcModel->mszName.Text());
 	bResult = cTurf.Init(eTurf);
 	for (iTurn = 0; bResult && (iTurn < MODEL_TURNS); iTurn++)
 	{
@@ -193,7 +211,7 @@ bool LayPropTurf(SDrawnModel* psDrawn)
 			for (x = pcView->GetLeft(); x < pcView->GetRight(); x++)
 			{
 				psPixel = pcView->Get(x, y);
-				if (psPixel->bSeen && !psPixel->bWire)
+				if (psPixel->bSeen && !psPixel->bWire && (!bWayUp || IsGreen(psPixel->sColour)))
 				{
 					psPixel->sColour = cTurf.Lay(psPixel->sColour, x, y);
 				}

@@ -27,6 +27,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define FOOT_ROWS		6		//The lowest of a plant's rows, whose middle is where it stands.
 #define FARTHEST_PART	90		//Pixels from one of a plant's to the nearest of its model's, whose game cell it's in.
+#define ROOT_ROWS		34		//The lowest of a plant's, where its roots are,
+#define ROOT_LINE		3		//and how thick the black line under them can be, which they're without: it lifts them off the ground.
+#define ROOT_BLACK		15.0
 #define DUSK_LIGHT		84.0	//What's lighter than this is only DUSK_SHARE as much lighter: it's never bright day in the city.
 #define DUSK_SHARE		.5
 
@@ -74,6 +77,34 @@ static void FindFoot(SPlantTurn* psTurn, CSheet* pcSheet)
 	}
 	psTurn->bEmpty = iNum == 0;
 	psTurn->iFootX = (iNum > 0) ? iSum / iNum : 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Takes the black line from under its roots, where it meets the ground.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ClearUnderRoots(SPlantTurn* psTurn, CSheet* pcSheet)
+{
+	int32	iTimes;
+	int32	x;
+	int32	y;
+
+	//From the top, so that only what's over something clear already goes each time.
+	for (iTimes = 0; iTimes < ROOT_LINE; iTimes++)
+	{
+		for (y = Greater(0, psTurn->iFootY - ROOT_ROWS); y <= psTurn->iFootY; y++)
+		{
+			for (x = psTurn->iFrom; x < psTurn->iFrom + psTurn->iWidth; x++)
+			{
+				if (!pcSheet->IsClear(x, y) && (GetLuminance(pcSheet->GetPaint(x, y)) < ROOT_BLACK) && ((y == pcSheet->GetHeight() - 1) || pcSheet->IsClear(x, y + 1)))
+				{
+					pcSheet->Set(x, y, COLOUR_CLEAR);
+				}
+			}
+		}
+	}
 }
 
 
@@ -298,6 +329,8 @@ static void LayTurns(SDrawnModel* psDrawn, CSheet* pcSheet)
 		FindFoot(&sTurn, pcSheet);
 		if (!sTurn.bEmpty)
 		{
+			ClearUnderRoots(&sTurn, pcSheet);
+			FindFoot(&sTurn, pcSheet);
 			iOutside += LayTurn(psDrawn, asPlans, pcSheet, &sTurn);
 		}
 	}
