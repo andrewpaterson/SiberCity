@@ -144,6 +144,9 @@
     <ClCompile Include="TestCityOwners.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>
+    <ClCompile Include="TestCityMoney.cpp">
+      <Filter>Source\Building</Filter>
+    </ClCompile>
     <ClCompile Include="TestCityRoadside.cpp">
       <Filter>Source\Building</Filter>
     </ClCompile>

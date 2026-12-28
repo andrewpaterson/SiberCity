@@ -365,7 +365,7 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 //The file: a header, its sections in this struct's order, and then what's in them, each from a multiple of four bytes.
 //A program that doesn't know a section passes over it.
 #define CITY_FILE_MAGIC				0x59544353ul	//"SCTY"
-#define CITY_FILE_VERSION			38
+#define CITY_FILE_VERSION			39
 #define CITY_LEVELS_OVER			16		//How many levels over the city's highest column a prop may be: a chimney's on a roof, and what hangs over lower ground is higher in its column than its building.
 #define CITY_SECTOR_SHIFT			9				//What's read or written by itself starts on one of the card's sectors.
 #define CITY_SECTOR_BYTES			512
@@ -415,6 +415,9 @@ DATA_OF_FIXED_WIDTH(SClassBlock, 256);
 #define CITY_SECTION_PARKING		38	//SParkingPlace.
 #define CITY_SECTION_OWNERS			39	//SOwner, by SCityHome, then by lot, and then the stalls'.
 #define CITY_SECTION_CORPORATIONS	40	//SCorporation.
+#define CITY_SECTION_PLACE_BOOKS	41	//SPlaceBook, by area from the first that isn't a dwelling, as an SPost's workplace is.
+#define CITY_SECTION_BOOKS			42	//SCorporationBook, one to each SCorporation.
+#define CITY_SECTION_PURSE			43	//SCityPurse, of which there's one.
 
 
 struct SCitySection

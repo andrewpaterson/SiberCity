@@ -194,6 +194,25 @@ static void AssertRefused(CCityFile* pcFile, CArrayTemplate<uint8>* pauiBytes, u
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The same, if there's one more or less in a section than there should be.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AssertCountRefused(CCityFile* pcFile, CArrayTemplate<uint8>* pauiBytes, uint16 uiSection)
+{
+	SCitySection*	psSection;
+
+	for (psSection = (SCitySection*)pauiBytes->Get(sizeof(SCityHeader)); psSection->uiSection != uiSection; psSection++)
+	{
+	}
+	psSection->uiItems--;
+	AssertFalse(LoadBytes(pcFile, pauiBytes->GetData(), pauiBytes->NumElements()));
+	psSection->uiItems++;
+	AssertTrue(LoadBytes(pcFile, pauiBytes->GetData(), pauiBytes->NumElements()));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -234,6 +253,7 @@ static void TestPeopleFileBroken(CCityFile* pcFile)
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_TOLD, offsetof(SToldCode, uiUnit), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_OWNERS, offsetof(SOwner, uiKind), OW_Max);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_CORPORATIONS, offsetof(SCorporation, uiOwner), 60000);
+	AssertCountRefused(pcFile, &auiBytes, CITY_SECTION_BOOKS);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_POCKETS, 0, 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_HOUSEHOLDS, offsetof(SCityHousehold, sHousehold.uiAtHome), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_ITEM_INDEX, offsetof(SCityRegionEntry, uiRuns), 65000);
@@ -330,6 +350,11 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertTrue(cBefore.masTold.Equals(&cAfter.masTold));
 	AssertTrue(cBefore.mauiPockets.NumElements() > 0);
 	AssertTrue(cBefore.mauiPockets.Equals(&cAfter.mauiPockets));
+	AssertTrue(cBefore.masPlaceBooks.NumElements() > 0);
+	AssertTrue(cBefore.masPlaceBooks.Equals(&cAfter.masPlaceBooks));
+	AssertTrue(cBefore.masBooks.NumElements() > 0);
+	AssertTrue(cBefore.masBooks.Equals(&cAfter.masBooks));
+	AssertTrue(cBefore.masPurse.Equals(&cAfter.masPurse));
 	AssertTrue(cBefore.masHolders.Equals(&cAfter.masHolders));
 	AssertTrue(cBefore.masItems.Equals(&cAfter.masItems));
 	AssertTrue(cBefore.mauiFirstItems.Equals(&cAfter.mauiFirstItems));

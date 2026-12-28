@@ -49,6 +49,9 @@ public:
 	CArrayTemplate<SToldCode>			masTold;
 	CArrayTemplate<SOwner>				masOwners;		//The homes', then the lots' and the stalls'.
 	CArrayTemplate<SCorporation>		masCorporations;
+	CArrayTemplate<SPlaceBook>			masPlaceBooks;	//By area, from the first that isn't a dwelling.
+	CArrayTemplate<SCorporationBook>	masBooks;
+	CArrayTemplate<SCityPurse>			masPurse;		//One, if anybody's in the city.
 	CArrayTemplate<SItemHolder>			masHolders;
 	CArrayTemplate<SItem>				masItems;		//Each region's together, in the order of behaviour's numbers.
 	CArrayTemplate<uint32>				mauiFirstItems;	//Where each region's start, and one more: where they end.

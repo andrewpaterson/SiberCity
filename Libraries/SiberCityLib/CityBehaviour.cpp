@@ -140,6 +140,7 @@ void CCityBehaviour::InitUnsaved(void)
 	masLifts.Init();
 	mcCodes.Init();
 	mcOwners.Init();
+	mcMoney.Init();
 }
 
 
@@ -199,6 +200,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SLift>, masLifts);
 	U_Unknown(CDoorCodes, mcCodes);
 	U_Unknown(CCityOwners, mcOwners);
+	U_Unknown(CCityMoney, mcMoney);
 	M_Pointer(mpStepper);
 	U_Bool(mbRunningUp);
 }
@@ -211,6 +213,7 @@ void CCityBehaviour::Class(void)
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::Free(void)
 {
+	mcMoney.Kill();
 	mcOwners.Kill();
 	mcCodes.Kill();
 	masLifts.Kill();
@@ -262,6 +265,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcVehicles.Write(pcFile));
 	ReturnOnFalse(mcCodes.Write(pcFile));
 	ReturnOnFalse(mcOwners.Write(pcFile));
+	ReturnOnFalse(mcMoney.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -284,6 +288,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcVehicles.Read(pcFile));
 	ReturnOnFalse(mcCodes.Read(pcFile));
 	ReturnOnFalse(mcOwners.Read(pcFile));
+	ReturnOnFalse(mcMoney.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 
@@ -692,6 +697,10 @@ void CCityBehaviour::NextMinute(void)
 		SetRents();		//They're paid the day after.
 	}
 	CPersonWorld::NextMinute();
+	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
+	{
+		mcMoney.PassWeek(this);
+	}
 	if (!mbRunningUp)
 	{
 		CountPassing();
@@ -779,7 +788,7 @@ void CCityBehaviour::FindStanders(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// They find out how long the way there is, against what would be reckoned.
+// They find out how long the way there is, against what would be reckoned.  A stall in the street that nobody has is theirs from now on.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
@@ -792,6 +801,7 @@ void CCityBehaviour::GivePost(uint16 uiWho, uint16 uiPost)
 	if (uiPost != BEHAVIOUR_NONE)
 	{
 		MeasureWay(uiWho);
+		TakeOverStall(uiWho, GetPost(uiPost)->uiWorkplace);
 	}
 }
 

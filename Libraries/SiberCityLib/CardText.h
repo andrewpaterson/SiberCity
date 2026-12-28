@@ -52,6 +52,7 @@ public:
 void	AppendCapital(CChars* pszDest, const char* szText);
 void	AppendWithoutArticle(CChars* pszDest, const char* szText);
 void	AppendRands(CChars* pszDest, int32 iRands);
+void	AppendMade(CChars* pszDest, int32 iRands);
 
 
 #endif // __CARD_TEXT_H__

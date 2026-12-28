@@ -374,6 +374,10 @@ void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
 		szText.Append(", with ")->Append(iPlaces)->Append((iPlaces == 1) ? " place of work" : " places of work");
 		cPlaces.AddSentence(szText.Text());
 		szText.Kill();
+		szText.Init("It ");
+		AppendMade(&szText, pcPeople->GetMoney()->GetCorporation(uiCorporation)->iLast);
+		cPlaces.AddSentence(szText.Text());
+		szText.Kill();
 	}
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
 	uiPlace = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPost(uiPost)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
@@ -381,6 +385,10 @@ void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
 	{
 		cPlaces.Add(cPlaces.Empty() ? "" : "\n");
 		cPlaces.AddLink((pcPeople->GetParts()->pcHomes->GetArea(uiPlace)->uiHome == CITY_NONE) ? "The stall where they work" : "The place where they work", RL_Post, uiWho);
+		szText.Init(", which ");
+		AppendMade(&szText, pcPeople->GetMoney()->GetPlace(uiPlace)->iLast);
+		cPlaces.Add(szText.Text());
+		szText.Kill();
 	}
 	uiDwelling = pcPeople->GetHouseholdOf(uiWho)->uiDwelling;
 	if (uiDwelling != BEHAVIOUR_NONE)

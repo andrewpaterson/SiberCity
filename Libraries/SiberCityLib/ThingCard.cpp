@@ -104,6 +104,41 @@ void CThingCard::MakeRoom(CCityBehaviour* pcPeople, SPlace sPlace)
 	cOwner.Add("Belongs to ");
 	cOwner.AddOwner(pcPeople, pcPeople->GetOwnerAt(sPlace));
 	szUse = GetUsePhrase(pcPeople->GetWhoMayUse(pcPeople->GetParts()->pcHomes->GetAreaAt(sPlace), false));
+	AddMade(pcPeople, pcPeople->GetParts()->pcHomes->GetAreaAt(sPlace));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How a shop or a firm is doing, and in what's the city's how the city is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CThingCard::AddMade(CCityBehaviour* pcPeople, uint16 uiArea)
+{
+	CCityMoney*	pcMoney;
+	CChars		szText;
+
+	pcMoney = pcPeople->GetMoney();
+	if ((uiArea == BEHAVIOUR_NONE) || (pcMoney->GetPlace(uiArea) == NULL) || (pcPeople->GetParts()->pcHomes->GetArea(uiArea)->uiArea < HA_Firm))
+	{
+		return;
+	}
+	szText.Init();
+	if (pcPeople->GetOwnerOfArea(uiArea).uiKind == OW_City)
+	{
+		szText.Append("\nThe city took in ");
+		AppendRands(&szText, pcMoney->GetCity()->iLastTakings);
+		szText.Append(" last week and paid out ");
+		AppendRands(&szText, pcMoney->GetCity()->iLastCosts);
+		szText.Append(".\nThe tax is ")->Append((int32)pcMoney->GetCity()->uiTax)->Append(" in 100");
+	}
+	else
+	{
+		szText.Append("\nIt ");
+		AppendMade(&szText, pcMoney->GetPlace(uiArea)->iLast);
+	}
+	cOwner.Add(szText.Text());
+	szText.Kill();
 }
 
 

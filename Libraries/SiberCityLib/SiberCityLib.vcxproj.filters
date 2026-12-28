@@ -315,6 +315,12 @@
     <ClCompile Include="DoorCodes.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
+    <ClCompile Include="CityMoney.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="CityPaying.cpp">
+      <Filter>Source\Ground</Filter>
+    </ClCompile>
     <ClCompile Include="CityOwning.cpp">
       <Filter>Source\Ground</Filter>
     </ClCompile>
@@ -732,6 +738,9 @@
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="DoorCodes.h">
+      <Filter>Source\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="CityMoney.h">
       <Filter>Source\Ground</Filter>
     </ClInclude>
     <ClInclude Include="CityOwners.h">

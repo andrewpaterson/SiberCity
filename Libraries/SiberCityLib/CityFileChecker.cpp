@@ -753,7 +753,7 @@ bool CCityFileChecker::AreCodesGood(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every home, lot and stall has an owner there is, and so has every corporation.
+// Every home, lot and stall has an owner there is, and so has every corporation, which has a book too.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityFileChecker::AreOwnersGood(void)
@@ -782,6 +782,10 @@ bool CCityFileChecker::AreOwnersGood(void)
 		}
 	}
 	psCorporation = mpcFile->GetItems<SCorporation>(CITY_SECTION_CORPORATIONS, &uiItems);
+	if (mpcFile->FindSection(CITY_SECTION_BOOKS)->uiItems != uiItems)
+	{
+		return false;
+	}
 	for (ui = 0; ui < uiItems; ui++)
 	{
 		if (!IsNumberOf(psCorporation[ui].uiOwner, CITY_SECTION_PEOPLE))

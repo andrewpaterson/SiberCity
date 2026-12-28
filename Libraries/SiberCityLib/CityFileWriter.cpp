@@ -562,6 +562,9 @@ static void AddPeople(SCityFileParts* psParts, CCityPeopleRecords* pcPeople)
 	AddSection(psParts, CITY_SECTION_TOLD, &pcPeople->masTold, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_OWNERS, &pcPeople->masOwners, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_CORPORATIONS, &pcPeople->masCorporations, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_PLACE_BOOKS, &pcPeople->masPlaceBooks, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_BOOKS, &pcPeople->masBooks, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_PURSE, &pcPeople->masPurse, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_POCKETS, &pcPeople->mauiPockets, CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_HOLDERS, &pcPeople->masHolders, CITY_SECTOR_BYTES);
 }

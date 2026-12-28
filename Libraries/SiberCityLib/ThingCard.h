@@ -54,6 +54,7 @@ public:
 
 protected:
 	void	MakeRoom(CCityBehaviour* pcPeople, SPlace sPlace);
+	void	AddMade(CCityBehaviour* pcPeople, uint16 uiArea);
 	void	MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCityProp* psProp);
 };
 

@@ -181,6 +181,63 @@ struct SCorporation
 DATA_OF_FIXED_WIDTH(SCorporation, 8);
 
 
+//What came in to a place of work this week and went out.  One that's a corporation's pays into and out of that's, and the city's own out
+//of the city's.
+struct SPlaceBook
+{
+	int32	iTill;		//What there is, for somewhere that's one person's.  Less than 0 is owed.
+	int32	iTakings;
+	int32	iCosts;
+	int32	iLast;		//What it made last week, less than 0 for a loss.
+};
+
+DATA_OF_FIXED_WIDTH(SPlaceBook, 16);
+
+
+struct SCorporationBook
+{
+	int32	iMoney;		//Less than 0 is owed.
+	int32	iRents;		//This week, of what it lets.
+	int32	iTakings;	//All of it, with the rents.
+	int32	iCosts;
+	int32	iLast;
+	int32	iLastCosts;
+};
+
+DATA_OF_FIXED_WIDTH(SCorporationBook, 24);
+
+
+//What's been spent with some kind of business and not with any that's known, until it's shared out between them at the end of the week.
+enum EMoneyPool
+{
+	MP_Works,
+	MP_Offices,
+	MP_Shops,
+
+	MP_Num,
+};
+
+
+//The city's own.
+struct SCityPurse
+{
+	int32	iMoney;
+	int32	iTakings;			//This week, which is nearly all tax.
+	int32	iCosts;
+	int32	iLastTakings;
+	int32	iLastCosts;
+	int32	aiPools[MP_Num];
+	int32	iFromAway;			//Ever, from buyers outside the city and whoever else isn't in it,
+	int32	iToAway;			//and to them.
+	int32	iLastLocal;			//What works and offices were paid last week from inside the city,
+	int32	iLastAway;			//and from outside it.
+	uint16	uiTax;				//Of 100.
+	uint16	uiPad;
+};
+
+DATA_OF_FIXED_WIDTH(SCityPurse, 52);
+
+
 struct SCityPost
 {
 	SPost			sPost;

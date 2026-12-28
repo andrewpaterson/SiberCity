@@ -228,6 +228,7 @@ bool CCityBehaviour::SellCar(uint16 uiWho)
 	uint16			uiHousehold;
 	uint16			uiVehicle;
 	uint16			uiDealer;
+	uint16			uiPrice;
 
 	uiHousehold = GetPerson(uiWho)->uiHousehold;
 	uiVehicle = mcVehicles.GetOf(uiHousehold);
@@ -241,7 +242,9 @@ bool CCityBehaviour::SellCar(uint16 uiWho)
 	{
 		return false;
 	}
-	mpHouseholds->Earn(uiHousehold, (uint16)(mcVehicles.GetAsked(psVehicle->uiKind, psVehicle->uiPlace) >> 1));
+	uiPrice = (uint16)(mcVehicles.GetAsked(psVehicle->uiKind, psVehicle->uiPlace) >> 1);
+	mpHouseholds->Earn(uiHousehold, uiPrice);
+	mcMoney.PayPlace(this, uiDealer, -(int32)uiPrice);
 	mcVehicles.SetOwner(uiVehicle, VO_Dealer, uiDealer);
 	return true;
 }

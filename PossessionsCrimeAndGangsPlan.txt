@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are built; parts 5 to 9 are being built, on the user's word of 2026-12-28
-Next: part 5's step 5 (money that flows), then its steps 6 to 11, and parts 6 to 9
+Next: part 5's step 6 (homes that are owned), then its steps 7 to 11, and parts 6 to 9
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -96,7 +96,7 @@ Built in this order, each step committed by itself:
 
 Left out: shares in corporations, corporations buying each other up as a game of its own, and wills.
 
-Built (2026-12-28), steps 1 to 4:
+Built (2026-12-28), steps 1 to 5:
 - Whose everything is, is worked out by CityOwners and CityOwning, and only written down for homes, lots and stalls. A
   big city gets about 26 corporations, from one place of work to nearly 60 and a thousand homes let. Their owners
   live in penthouses.
@@ -108,6 +108,20 @@ Built (2026-12-28), steps 1 to 4:
 - Pressing a thing, a wall or a floor shows what it is, where, whose, and who may use it. Pressing the ground out of
   doors still lets go of whoever was chosen. A person's page of what they own lists their corporation or shop, their
   stall and their home.
+- Money flows. Whatever somebody pays goes to whoever has the place, and wages, rent, tax, stock, repairs and office
+  work come out of somebody's money too. None of it's made or lost: over a week it all adds up to the last coin, but
+  for what comes from outside the city and goes there. Every business has a book, and so has the city.
+- Each Sunday night the books are closed. A shop with more than three weeks' costs in its till gives half of the rest
+  to its owner, who puts in what they have when it's short. Corporations do the same but that their owners put nothing
+  in. The tax begins at 15 in 100 and goes up or down by one a week, between 8 and 25.
+- People with more than three weeks' rent and 100 over spend a third of the rest each week on living well, unless
+  they're saving for a car. That goes to the shops that had too few come in, first of all.
+- Measured: a new city takes about five weeks to settle. Of what works and offices are paid, about half is local in the
+  first week and 55 to 70 in 100 after five. Shops lose 100 to 200 thousand a week between them at first, which their
+  tills last for, and next to nothing later. The city's own tax and costs are about even.
+- It does bite already: nobody's taken on by a business that has nothing, or by the city when it has less than a
+  week's costs, so a poor city has fewer police. Nobody loses a post in their own shop or stall.
+- A room's page says what the shop or firm made last week. The city's rooms say its takings, costs and tax.
 
 6. A slum district, and a prison
 --------------------------------
@@ -131,6 +145,9 @@ B. Life and death
 -----------------------------------
 - Half the people live over an hour and a half's walk from anywhere medical, and over two hours from a police station.
   So ambulances and police cars drive there with lights on, and others make way.
+  Measured on 2026-12-28: an ambulance takes four to six hours to somebody who's called one. Half an hour of that is
+  getting to it and out of where it's parked, one to four hours are the drive, and then its driver parks up to 70 cells
+  away and walks. So it should also stop in the road beside whoever it's for.
 - Whoever can't walk is carried out, and prisoners go by car.
 - People run to a call box in the street or a telephone in a shop. Officers have a radio on their back.
 

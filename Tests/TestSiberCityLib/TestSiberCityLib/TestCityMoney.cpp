@@ -1,0 +1,300 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "SiberCityLib/CityMoney.h"
+#include "SiberCityLib/CityPlaces.h"
+#include "StandardLib/Objects.h"
+#include "TestCityHelpers.h"
+#include "TestLib/Assert.h"
+
+
+#define TEST_MONEY_PEOPLE	1600
+#define TEST_MONEY_DAYS		8		//The books are closed on the seventh night.
+#define TEST_MONEY_SPENT	5000
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// All that everybody and every business has, but for what's come from outside the city.
+//
+//////////////////////////////////////////////////////////////////////////
+static int64 CountMoney(CCityBehaviour* pcPeople)
+{
+	SCityPurse*	psCity;
+	uint16		ui;
+	int64		iMoney;
+
+	psCity = pcPeople->GetMoney()->GetCity();
+	iMoney = (int64)pcPeople->GetMoney()->GetInBusiness() + psCity->iToAway - psCity->iFromAway;
+	for (ui = 0; ui < pcPeople->GetHouseholds()->NumHouseholds(); ui++)
+	{
+		iMoney += pcPeople->GetHouseholds()->Get(ui)->iMoney;
+	}
+	return iMoney;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The first place of work of that kind of owner's that somebody works in, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindPlaceOf(CCityBehaviour* pcPeople, EOwner eOwner)
+{
+	SPost*	psPost;
+	uint16	ui;
+
+	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	{
+		psPost = pcPeople->GetPost(ui);
+		if ((psPost->uiWho != BEHAVIOUR_NONE) && (psPost->uiWage != 0) && (psPost->uiWorkplace != BEHAVIOUR_NONE) && (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind == eOwner))
+		{
+			return psPost->uiWorkplace;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What somebody pays or is paid is somebody else's, whoever it's with.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMoneyMoved(CCityBehaviour* pcPeople)
+{
+	CCityMoney*	pcMoney;
+	SOwner		sOwner;
+	uint16		uiArea;
+	int64		iAll;
+	int32		iBefore;
+
+	pcMoney = pcPeople->GetMoney();
+	iAll = CountMoney(pcPeople);
+
+	uiArea = FindPlaceOf(pcPeople, OW_Person);
+	sOwner = pcPeople->GetOwnerOfArea(uiArea);
+	iBefore = pcMoney->GetPlace(uiArea)->iTill;
+	pcMoney->PayPlace(pcPeople, uiArea, 70);
+	pcMoney->PayPlace(pcPeople, uiArea, -30);
+	AssertInt(iBefore + 40, pcMoney->GetPlace(uiArea)->iTill);
+	AssertInt(70, pcMoney->GetPlace(uiArea)->iTakings);
+	AssertInt(30, pcMoney->GetPlace(uiArea)->iCosts);
+	AssertInt((int)(iAll + 40), (int)CountMoney(pcPeople));
+	pcMoney->PayPlace(pcPeople, uiArea, -40);
+
+	uiArea = FindPlaceOf(pcPeople, OW_Corporation);
+	sOwner = pcPeople->GetOwnerOfArea(uiArea);
+	iBefore = pcMoney->GetCorporation(sOwner.uiWhich)->iMoney;
+	pcMoney->PayPlace(pcPeople, uiArea, 100);
+	AssertInt(iBefore + 100, pcMoney->GetCorporation(sOwner.uiWhich)->iMoney);
+	AssertInt(100, pcMoney->GetPlace(uiArea)->iTakings);
+	AssertInt(0, pcMoney->GetPlace(uiArea)->iTill);
+	pcMoney->PayPlace(pcPeople, uiArea, -100);
+
+	iBefore = pcMoney->GetCity()->iMoney;
+	pcPeople->MoneyMoved(0, 0, -25, MW_City);
+	AssertInt(iBefore + 25, pcMoney->GetCity()->iMoney);
+	pcPeople->MoneyMoved(0, 0, 25, MW_City);
+	pcPeople->MoneyMoved(0, 0, -25, MW_Person);
+	iBefore = pcMoney->GetCity()->aiPools[MP_Shops];
+	pcPeople->MoneyMoved(0, 0, -25, MW_Shops);
+	AssertInt(iBefore + 25, pcMoney->GetCity()->aiPools[MP_Shops]);
+	pcPeople->MoneyMoved(0, 0, 25, MW_Shops);
+	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever can't pay takes nobody on, and whoever's place it is can't be put out of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMoneyHiring(CCityBehaviour* pcPeople)
+{
+	SPost*	psPost;
+	uint16	uiWho;
+	uint16	ui;
+	int32	iMoney;
+	int32	iMay;
+	int32	iMayPoor;
+	int32	iKeep;
+
+	iMay = 0;
+	iMayPoor = 0;
+	uiWho = pcPeople->GetPost(0)->uiWho;
+	for (ui = 0; ui < pcPeople->NumPosts(); ui++)
+	{
+		psPost = pcPeople->GetPost(ui);
+		if ((psPost->uiWorkplace == BEHAVIOUR_NONE) || (psPost->uiWage == 0) || (pcPeople->GetOwnerOfArea(psPost->uiWorkplace).uiKind != OW_City))
+		{
+			continue;
+		}
+		uiWho = (uiWho == BEHAVIOUR_NONE) ? psPost->uiWho : uiWho;
+		if (uiWho == BEHAVIOUR_NONE)
+		{
+			continue;
+		}
+		iMoney = pcPeople->GetMoney()->GetCity()->iMoney;
+		iMay += pcPeople->MayTakePost(uiWho, ui) ? 1 : 0;
+		pcPeople->GetMoney()->GetCity()->iMoney = -1;
+		iMayPoor += pcPeople->MayTakePost(uiWho, ui) ? 1 : 0;
+		pcPeople->GetMoney()->GetCity()->iMoney = iMoney;
+	}
+	AssertTrue(iMay > 10);
+	AssertInt(0, iMayPoor);
+
+	iKeep = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if (pcPeople->KeepsPost(uiWho))
+		{
+			iKeep++;
+			AssertTrue(IsSameOwner(pcPeople->GetOwnerOfArea(pcPeople->GetPost(pcPeople->GetPerson(uiWho)->uiPost)->uiWorkplace), MakeOwner(OW_Person, uiWho)));
+		}
+	}
+	AssertTrue(iKeep > 20);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The owner of a shop that's short puts in what they have, and what's more than it needs is half theirs.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMoneyOwners(CCityBehaviour* pcPeople)
+{
+	CCityMoney*	pcMoney;
+	SHousehold*	psHousehold;
+	uint16		uiArea;
+	uint16		uiOwner;
+	int64		iAll;
+	int32		iBefore;
+
+	pcMoney = pcPeople->GetMoney();
+	uiArea = FindPlaceOf(pcPeople, OW_Person);
+	uiOwner = pcPeople->GetOwnerOfArea(uiArea).uiWhich;
+	psHousehold = pcPeople->GetHouseholdOf(uiOwner);
+	psHousehold->iMoney += 500;
+	pcMoney->GetCity()->aiPools[MP_Shops] = 0;		//Or some of that would be this shop's,
+	pcMoney->GetPlace(uiArea)->iTakings = 0;		//and there'd be tax on this.
+	pcMoney->PayPlace(pcPeople, uiArea, -pcMoney->GetPlace(uiArea)->iTill - 300);
+	iAll = CountMoney(pcPeople);
+	iBefore = psHousehold->iMoney;
+	pcMoney->PassWeek(pcPeople);
+	AssertInt(0, pcMoney->GetPlace(uiArea)->iTill);
+	AssertInt(iBefore - 300, psHousehold->iMoney);
+	AssertInt(0, pcMoney->GetPlace(uiArea)->iCosts);
+	AssertTrue(pcMoney->GetPlace(uiArea)->iLast < 0);
+
+	pcMoney->GetPlace(uiArea)->iTill += 1000;
+	iAll += 1000;
+	iBefore = psHousehold->iMoney;
+	pcMoney->PassWeek(pcPeople);
+	AssertInt(500, pcMoney->GetPlace(uiArea)->iTill);
+	AssertInt(iBefore + 500, psHousehold->iMoney);
+	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A week goes by and none of it's lost or made.  The city has tax to live on, and works and offices are paid from inside the city and
+// outside it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMoneyWeek(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CCityBehaviour*			pcPeople;
+	SCityPurse*				psCity;
+	int64					iAll;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_MONEY_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	psCity = pcPeople->GetMoney()->GetCity();
+	iAll = CountMoney(pcPeople);
+	TickMinutes(&pSimulation, TEST_MONEY_DAYS * MINUTES_IN_DAY);
+	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+	AssertTrue((psCity->iLastTakings > 0) && (psCity->iLastCosts > 0));
+	AssertTrue((psCity->iLastLocal > 0) && (psCity->iLastAway > 0));
+	AssertTrue((psCity->uiTax >= 8) && (psCity->uiTax <= 25));
+	gcLogger.Info2("In a week the city took in ", IntToString(psCity->iLastTakings), " and paid out ", IntToString(psCity->iLastCosts), ".  Works and offices were paid ", IntToString(psCity->iLastLocal), " from inside it and ", IntToString(psCity->iLastAway), " from outside", NULL);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those with plenty spend some of it each week, and the rest none.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestMoneyPlenty(CCityBehaviour* pcPeople)
+{
+	SHousehold*	psHousehold;
+	uint16		uiHousehold;
+	int64		iAll;
+	int32		iPool;
+
+	for (uiHousehold = 0; pcPeople->IsFarToWork(uiHousehold) || (pcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling == BEHAVIOUR_NONE); uiHousehold++)
+	{
+	}
+	psHousehold = pcPeople->GetHouseholds()->Get(uiHousehold);		//Who don't want a car.
+	psHousehold->iMoney = 0;
+	iPool = pcPeople->GetMoney()->GetCity()->aiPools[MP_Shops];
+	pcPeople->LiveWell(uiHousehold);
+	AssertInt(0, psHousehold->iMoney);
+	psHousehold->iMoney = TEST_MONEY_SPENT;
+	iAll = CountMoney(pcPeople);
+	pcPeople->LiveWell(uiHousehold);
+	AssertTrue((psHousehold->iMoney < TEST_MONEY_SPENT) && (psHousehold->iMoney > TEST_MONEY_SPENT / 2));
+	AssertInt(iPool + TEST_MONEY_SPENT - psHousehold->iMoney, pcPeople->GetMoney()->GetCity()->aiPools[MP_Shops]);
+	AssertInt((int)iAll, (int)CountMoney(pcPeople));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityMoney(void)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	STestCity				sCity;
+
+	BeginTests();
+	ObjectsInit();
+	InitTestCity(&sCity, 4, 192, 192);
+	pSimulation = OPMalloc<CCitySimulation>(&sCity.cMaker, 8 * 60, (size)TEST_MONEY_PEOPLE);
+
+	TestMoneyMoved(pSimulation->GetBehaviour());
+	TestMoneyHiring(pSimulation->GetBehaviour());
+	TestMoneyPlenty(pSimulation->GetBehaviour());
+	TestMoneyOwners(pSimulation->GetBehaviour());
+	pSimulation = NULL;
+	TestMoneyWeek(&sCity.cMaker);
+
+	KillTestCity(&sCity);
+	ObjectsKill(false);
+	TestStatistics();
+}

@@ -112,6 +112,8 @@
     <ClCompile Include="CliffPatterns.cpp" />
     <ClCompile Include="DoorCodes.cpp" />
     <ClCompile Include="CityOwning.cpp" />
+    <ClCompile Include="CityMoney.cpp" />
+    <ClCompile Include="CityPaying.cpp" />
     <ClCompile Include="CityOwners.cpp" />
     <ClCompile Include="ColourPicture.cpp" />
     <ClCompile Include="Facades.cpp" />
@@ -253,6 +255,7 @@
     <ClInclude Include="CliffPatterns.h" />
     <ClInclude Include="DoorCodes.h" />
     <ClInclude Include="CityOwners.h" />
+    <ClInclude Include="CityMoney.h" />
     <ClInclude Include="ColourPicture.h" />
     <ClInclude Include="Facades.h" />
     <ClInclude Include="FineKind.h" />

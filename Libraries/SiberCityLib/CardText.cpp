@@ -240,3 +240,16 @@ void AppendWithoutArticle(CChars* pszDest, const char* szText)
 
 
 void AppendRands(CChars* pszDest, int32 iRands) { pszDest->Append((iRands < 0) ? "-R" : "R")->Append((iRands < 0) ? -iRands : iRands); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// "made R200 last week", or lost it.
+//
+//////////////////////////////////////////////////////////////////////////
+void AppendMade(CChars* pszDest, int32 iRands)
+{
+	pszDest->Append((iRands < 0) ? "lost " : "made ");
+	AppendRands(pszDest, (iRands < 0) ? -iRands : iRands);
+	pszDest->Append(" last week");
+}

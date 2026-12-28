@@ -48,6 +48,9 @@ void CCityPeopleRecords::Init(void)
 	masTold.Init();
 	masOwners.Init();
 	masCorporations.Init();
+	masPlaceBooks.Init();
+	masBooks.Init();
+	masPurse.Init();
 	masHolders.Init();
 	masItems.Init();
 	mauiFirstItems.Init();
@@ -64,6 +67,9 @@ void CCityPeopleRecords::Kill(void)
 	mauiFirstItems.Kill();
 	masItems.Kill();
 	masHolders.Kill();
+	masPurse.Kill();
+	masBooks.Kill();
+	masPlaceBooks.Kill();
 	masCorporations.Kill();
 	masOwners.Kill();
 	masTold.Kill();
@@ -307,6 +313,8 @@ void CCityPeopleRecords::MakeOwners(void)
 	{
 		masCorporations.Add(mpcPeople->GetOwners()->GetCorporation(ui));
 	}
+	mpcPeople->GetMoney()->AddAll(&masPlaceBooks, &masBooks);
+	masPurse.Add(mpcPeople->GetMoney()->GetCity());
 }
 
 

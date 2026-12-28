@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
 #include "CityWalkers.h"
+#include "CityMoney.h"
 #include "CityOwners.h"
 #include "DoorCodes.h"
 #include "HomeThings.h"
@@ -275,6 +276,7 @@ protected:
 	CArrayTemplate<SLift>	masLifts;		//Those who are waiting for one, or on their way to where they get in.
 	CDoorCodes						mcCodes;
 	CCityOwners						mcOwners;
+	CCityMoney						mcMoney;
 	CArrayTemplate<SPersonNow>		masNow;			//By who they are.
 	uint32						muiTicks;
 	uint32						muiMinuteAt;	//The tick that this minute began at.
@@ -396,6 +398,9 @@ public:
 	bool				IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer);
 	void				ThingsChanged(uint16 uiHousehold) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
+	void				MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, EMoneyWith eWith) override;
+	bool				MayTakePost(uint16 uiWho, uint16 uiPost) override;
+	bool				KeepsPost(uint16 uiWho) override;
 	COwnedVehicles*		GetVehicles(void);
 	CCityDrives*		GetDrives(void);
 	bool				IsOnRound(uint16 uiWho);
@@ -418,6 +423,7 @@ public:
 	uint32				GetShelf(uint16 uiShop);
 	uint8				GetSoldAt(uint16 uiShop);
 	CCityOwners*		GetOwners(void);
+	CCityMoney*			GetMoney(void);
 	SOwner				GetOwnerOfArea(uint16 uiArea);
 	SOwner				GetOwnerOfLot(uint16 uiLot);
 	SOwner				GetOwnerOfRoom(uint16 uiRoom);
@@ -457,6 +463,9 @@ protected:
 	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
 	SOwner				FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot);
 	SOwner				FindOwnerOfStall(SInt32Vec2 sCell);
+	uint16				GetPaidArea(uint16 uiWho);
+	uint16				FindLender(uint16 uiHousehold);
+	void				TakeOverStall(uint16 uiWho, uint16 uiArea);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;
 	void				FindWants(uint16 uiFrom, uint16 uiEnd) override;
