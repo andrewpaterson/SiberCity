@@ -158,7 +158,7 @@ void CCityView::ChooseLevels(int32 iLevels, bool bFollows)
 //////////////////////////////////////////////////////////////////////////
 //
 // Looked down into, for someone or somewhere on it, or -1 for as many levels as there were before one was.  Nothing changes
-// // while it's the same one, so the levels can be changed by hand meanwhile.  iGround is the height of its building's ground.
+// while it's the same one, so the levels can be changed by hand meanwhile.  iGround is the height of its building's ground.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityView::ShowStorey(int32 iStorey, int32 iGround)
@@ -176,8 +176,8 @@ void CCityView::ShowStorey(int32 iStorey, int32 iGround)
 //////////////////////////////////////////////////////////////////////////
 //
 // To someone.  While they can't be seen, in a lift or in a building that isn't gone into, it's where they are and shows as
-// // many levels as it did, and unless bAlways it's only moved if that's far.  With bCut their storey's looked down into in the
-// // street too, so that no building's in the way.
+// many levels as it did, and unless bAlways it's only moved if that's far.  With bCut their storey's looked down into in the
+// street too, so that no building's in the way.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityView::GoToPerson(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, uint16 uiWho, bool bAlways, bool bCut)
