@@ -85,7 +85,7 @@ public:
 	void	SetFollowed(uint16 uiWho);
 	uint16	FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
 	uint16	FindVehicleAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
-	void	DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint16 uiWho);
+	void	DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint16 uiWho, ARGB32 sBackground);
 
 protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
@@ -106,7 +106,7 @@ protected:
 };
 
 
-Ptr<CImage>	MakePreviewImage(void);
+Ptr<CImage>	MakePreviewImage(ARGB32 sBackground);
 SInt32Vec2	GetMoverPlace(Ptr<CCityArea> pArea, SInt32Vec3 sPlace);
 
 

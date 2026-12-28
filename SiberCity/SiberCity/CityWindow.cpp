@@ -59,7 +59,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define CITY_WINDOW_GAP					6		//Round what's in a pane, and between its parts.
 #define CITY_WINDOW_CITY_WIDTH			300		//The panes' insides, until they're resized.
 #define CITY_WINDOW_PERSON_WIDTH		480
-#define CITY_WINDOW_PANE_HEIGHT			(PERSON_PICTURE_HEIGHT * PERSON_PANE_TIMES)	//Of the city's, the person's and the map's.
+#define CITY_WINDOW_BELONGINGS_WIDTH	480
+#define CITY_WINDOW_PANE_HEIGHT			PERSON_PANE_HEIGHT	//Of the city's, the person's with what they know and own, and the map's.
+#define CITY_WINDOW_FONT				"Resources/InterVariable.ttf"
+#define CITY_WINDOW_FONT_SIZE			13.0f
+#define CITY_WINDOW_BOLD				600.0f	//The weight of it.
 #define CITY_WINDOW_KEYS_WIDTH			340
 #define CITY_WINDOW_KEYS_HEIGHT			460
 #define CITY_WINDOW_STEP				4		//Game cells a cursor key moves the area by.
@@ -102,7 +106,8 @@ void CCityWindow::Init(void)
 	mbStopped = false;
 	mbDragging = false;
 	muiChosen = BEHAVIOUR_NONE;
-	mpsVehicle = NULL;
+	muiVehicle = BEHAVIOUR_NONE;
+	mbBelongings = false;
 	muiFollowed = BEHAVIOUR_NONE;
 	mbValid = false;
 	mbInputs = false;
@@ -141,8 +146,9 @@ bool CCityWindow::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcN
 	mpWindow->SetPartialRedraw(true);  //And then only what changed is.
 
 	//The font is white and coloured as it is drawn.
-	pWhite = ReadTrueTypeFont("Resources/InterVariable.ttf", "Inter 13px", 13.0f, mpWindow->GetColourOrder());
-	mbValid = pWhite.IsNotNull();
+	pWhite = ReadTrueTypeFont(CITY_WINDOW_FONT, "Inter 13px", CITY_WINDOW_FONT_SIZE, mpWindow->GetColourOrder());
+	mpFontFamily = OTMalloc<CFontFamily>("Inter", TRUE_TYPE_FONT_ASCII, CITY_WINDOW_FONT_SIZE, mpWindow->GetColourOrder());
+	mbValid = pWhite.IsNotNull() && mpFontFamily->SetFace(FS_Regular, CITY_WINDOW_FONT) && mpFontFamily->SetFace(FS_Bold, CITY_WINDOW_FONT, CITY_WINDOW_BOLD);
 	if (mbValid)
 	{
 		mpFontColours = OTMalloc<CFontColours>(pWhite);
@@ -252,8 +258,8 @@ void CCityWindow::AddArea(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The map with the gauge beside it, what there is to say of the city, whoever's chosen, and the map's key with the keys.
-// The last two aren't shown to begin with.
+// The map with the gauge beside it, what there is to say of the city, whoever's chosen, what they know and own, and the
+// map's key with the keys.  The last three aren't shown to begin with.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::AddPanes(void)
@@ -277,13 +283,24 @@ void CCityWindow::AddPanes(void)
 	mpCityPane->SetContentSize(CITY_WINDOW_CITY_WIDTH, CITY_WINDOW_PANE_HEIGHT);
 	mpCityPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
 
-	mpPerson = OTMalloc<CPersonPane>(mpWindow, mpTheme, mpFontColours);
-	mpPerson->GetLinkEvent()->Add(this, &CCityWindow::LinkPressed);
+	mpPerson = OTMalloc<CPersonPane>(mpWindow, mpTheme, mpFontFamily);
+	mpPerson->GetGoToEvent()->Add(this, &CCityWindow::LinkPressed);
+	mpPerson->GetTabs()->GetClickEvent()->Add(this, &CCityWindow::TabPressed);
+	mpPerson->GetFollowButton()->GetClickEvent()->Add(this, &CCityWindow::FollowPressed);
+	mpPerson->GetBelongingsButton()->GetClickEvent()->Add(this, &CCityWindow::BelongingsPressed);
 	mpPersonPane = AddPane("", mpPerson, true, CRN_BottomLeft);
 	mpPersonPane->SetContentSize(CITY_WINDOW_PERSON_WIDTH, CITY_WINDOW_PANE_HEIGHT);
 	mpPersonPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
 	mpPersonPane->GetClosedEvent()->Add(this, &CCityWindow::PersonClosed);
 	mpPersonPane->SetShown(false);
+
+	mpBelongings = OTMalloc<CBelongingsPane>(mpWindow, mpTheme, mpFontFamily);
+	mpBelongings->GetGoToEvent()->Add(this, &CCityWindow::LinkPressed);
+	mpBelongingsPane = AddPane("Knows & owns", mpBelongings, true, CRN_BottomLeft);
+	mpBelongingsPane->SetContentSize(CITY_WINDOW_BELONGINGS_WIDTH, CITY_WINDOW_PANE_HEIGHT);
+	mpBelongingsPane->GetResizingEvent()->Add(this, &CCityWindow::PaneResizing);
+	mpBelongingsPane->GetClosedEvent()->Add(this, &CCityWindow::BelongingsClosed);
+	mpBelongingsPane->SetShown(false);
 
 	mpMapNote = MakeLabel(TC_Icon, "");
 	mpMapKey = OTMalloc<CMapKeyPane>(mpWindow, mpFontColours->GetFont(mpTheme->GetColour(TC_Text)), mpTheme->GetColour(TC_Icon));
@@ -372,11 +389,13 @@ void CCityWindow::Class(void)
 	U_Data(CCitySights, mcSights);
 	M_Pointer(mpWindow);
 	M_Pointer(mpFontColours);
+	M_Pointer(mpFontFamily);
 	M_Pointer(mpTheme);
 	M_Pointer(mpCorners);
 	M_Pointer(mpMapPane);
 	M_Pointer(mpCityPane);
 	M_Pointer(mpPersonPane);
+	M_Pointer(mpBelongingsPane);
 	M_Pointer(mpKeysPane);
 	M_Pointer(mpMapNote);
 	M_Pointer(mpMapKey);
@@ -391,6 +410,7 @@ void CCityWindow::Class(void)
 	U_Data(CShownPicture, mcShown);
 	M_Pointer(mpStatus);
 	M_Pointer(mpPerson);
+	M_Pointer(mpBelongings);
 	M_Pointer(mpInput);
 	M_Pointer(mpInputSource);
 	U_Data(CComponentInput, mcComponentInput);
@@ -411,7 +431,8 @@ void CCityWindow::Class(void)
 	U_Bool(mbStopped);
 	U_Bool(mbDragging);
 	U_UInt16(muiChosen);
-	U_Pointer(mpsVehicle);
+	U_UInt16(muiVehicle);
+	U_Bool(mbBelongings);
 	U_UInt16(muiFollowed);
 	U_String(mszSight);
 	U_Bool(mbMade);
@@ -556,7 +577,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 		if (mpSimulation->GetMinute() != iMinute)
 		{
 			ShowStatus();
-			if (muiChosen != BEHAVIOUR_NONE)
+			if ((muiChosen != BEHAVIOUR_NONE) || (muiVehicle != BEHAVIOUR_NONE))
 			{
 				ShowPerson();
 			}
@@ -977,28 +998,32 @@ void CCityWindow::WheelTurned(SComponentInputEvent* psEvent)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone in the report, a home or a place of work.  Someone's chosen.  Nobody's followed any longer, unless it's whoever
-// was.  The report changes at the next tick with the area, as what was pressed can't go while it's telling of it.
+// Someone in one of the panes, a home, a place of work or a vehicle.  Someone's chosen, and so is a vehicle.  Nobody's
+// followed any longer, unless it's whoever was.  The panes change at the next tick with the area, as what was pressed can't go
+// while it's telling of it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::LinkPressed(CRichView* pcView, const char* szTarget)
+void CCityWindow::LinkPressed(CComponent* pcFrom, const SReportLink* psLink)
 {
-	SReportLink		sLink;
-
-	if (!CPersonPane::ReadLink(szTarget, &sLink) || (sLink.uiWho >= mpSimulation->GetBehaviour()->NumWhos()))
+	if (psLink->uiLink == RL_Person)
 	{
-		return;
-	}
-	if (sLink.uiLink == RL_Person)
-	{
-		Choose(sLink.uiWho);
-		SetFollowed((muiFollowed == sLink.uiWho) ? muiFollowed : (uint16)BEHAVIOUR_NONE);
-		GoToPerson(sLink.uiWho, true);
+		Choose(psLink->uiWho);
+		SetFollowed((muiFollowed == psLink->uiWho) ? muiFollowed : (uint16)BEHAVIOUR_NONE);
+		GoToPerson(psLink->uiWho, true);
 	}
 	else
 	{
+		if (psLink->uiLink == RL_Vehicle)
+		{
+			Choose(BEHAVIOUR_NONE);
+			muiVehicle = psLink->uiWho;
+		}
 		SetFollowed(BEHAVIOUR_NONE);
-		mcView.GoToPlace(&mpSimulation, mpArea, GetReportLinkPlace(mpSimulation->GetBehaviour(), &sLink));
+		mcView.GoToPlace(&mpSimulation, mpArea, GetReportLinkPlace(mpSimulation->GetBehaviour(), psLink));
+		if (psLink->uiLink == RL_Vehicle)
+		{
+			mcView.ShowStorey(0);  //With no building in the way of it.
+		}
 	}
 	mcView.SetMoved();
 }
@@ -1006,7 +1031,7 @@ void CCityWindow::LinkPressed(CRichView* pcView, const char* szTarget)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The city's, the person's and the map's are always as high as one another.
+// The city's, the person's with what they know and own, and the map's are always as high as one another.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::PaneResizing(CCornerPane* pcPane)
@@ -1016,6 +1041,7 @@ void CCityWindow::PaneResizing(CCornerPane* pcPane)
 	iHeight = pcPane->GetSize().y;
 	mpCityPane->SetSize(mpCityPane->GetSize().x, iHeight);
 	mpPersonPane->SetSize(mpPersonPane->GetSize().x, iHeight);
+	mpBelongingsPane->SetSize(mpBelongingsPane->GetSize().x, iHeight);
 	mpMapPane->SetSize(mpMapPane->GetSize().x, iHeight);
 }
 
@@ -1029,6 +1055,51 @@ void CCityWindow::PersonClosed(CCornerPane* pcPane)
 {
 	Choose(BEHAVIOUR_NONE);
 	ShowMovers();
+	ShowPerson();
+	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its cross was pressed: it isn't shown for whoever's chosen next either.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::BelongingsClosed(CCornerPane* pcPane)
+{
+	mbBelongings = false;
+	ShowPerson();
+	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The keys are the city's again, as they are once either of the buttons has been pressed.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::TabPressed(CTabComponent* pcTab) { mpWindow->GetFocus()->SetFocus(mpAreaCanvas); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::FollowPressed(CButton* pcButton)
+{
+	FollowOrStop(muiChosen);
+	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::BelongingsPressed(CButton* pcButton)
+{
+	mbBelongings = !mbBelongings;
+	ShowPerson();
 	mpWindow->GetFocus()->SetFocus(mpAreaCanvas);
 }
 
@@ -1041,7 +1112,7 @@ void CCityWindow::PersonClosed(CCornerPane* pcPane)
 void CCityWindow::Choose(uint16 uiWho)
 {
 	muiChosen = uiWho;
-	mpsVehicle = NULL;
+	muiVehicle = BEHAVIOUR_NONE;
 	mcMovers.SetMarked(uiWho);
 }
 
@@ -1051,13 +1122,7 @@ void CCityWindow::Choose(uint16 uiWho)
 // The parked one that's seen at a place in the area, if there is one.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWindow::ChooseVehicle(SInt32Vec2 sPoint)
-{
-	uint16	uiVehicle;
-
-	uiVehicle = mcMovers.FindVehicleAt(mpArea, sPoint);
-	mpsVehicle = (uiVehicle != BEHAVIOUR_NONE) ? mpSimulation->GetBehaviour()->GetVehicles()->Get(uiVehicle) : NULL;
-}
+void CCityWindow::ChooseVehicle(SInt32Vec2 sPoint) { muiVehicle = mcMovers.FindVehicleAt(mpArea, sPoint); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1105,7 +1170,17 @@ void CCityWindow::FollowPointed(void)
 	uint16	uiWho;
 
 	uiWho = FindPointed();
-	uiWho = (uiWho != BEHAVIOUR_NONE) ? uiWho : muiChosen;
+	FollowOrStop((uiWho != BEHAVIOUR_NONE) ? uiWho : muiChosen);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// They're followed, or nobody is if they were already.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::FollowOrStop(uint16 uiWho)
+{
 	SetFollowed((uiWho != muiFollowed) ? uiWho : (uint16)BEHAVIOUR_NONE);
 	Follow();
 	ShowMovers();
@@ -1183,44 +1258,61 @@ uint16 CCityWindow::FindPointed(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What whoever's chosen is doing and why, and under it who they are and their home.
+// Whoever's chosen, or whichever vehicle, as they are now, and what they know and own if that's to be shown.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ShowPerson(void)
 {
-	CCityBehaviour*				pcPeople;
-	CArrayTemplate<SReportLink>	asLinks;
-	CChars						szPerson;
+	CCityBehaviour*	pcPeople;
+	CPersonCard		cPerson;
+	CVehicleCard	cVehicle;
+	CChars			szName;
 
-	mpPersonPane->SetShown((muiChosen != BEHAVIOUR_NONE) || (mpsVehicle != NULL));
-	asLinks.Init();
 	pcPeople = mpSimulation->GetBehaviour();
+	mpPersonPane->SetShown((muiChosen != BEHAVIOUR_NONE) || (muiVehicle != BEHAVIOUR_NONE));
 	if (muiChosen != BEHAVIOUR_NONE)
 	{
-		szPerson.Init();
-		AppendPersonName(&szPerson, pcPeople, muiChosen);
-		mpPersonPane->SetTitle(szPerson.Text());
-		szPerson.Set("");
-		DescribePerson(&szPerson, pcPeople, muiChosen, &asLinks);
-		szPerson.Append((muiChosen == muiFollowed) ? "   (followed)\n" : "\n");
-		AppendPersonReport(&szPerson, pcPeople, muiChosen, &asLinks);
-		mpPerson->ShowReport(szPerson.Text(), &asLinks);
-		szPerson.Kill();
+		szName.Init();
+		AppendPersonName(&szName, pcPeople, muiChosen);
+		mpPersonPane->SetTitle(szName.Text());
+		szName.Kill();
+		cPerson.Init();
+		cPerson.Make(pcPeople, muiChosen);
+		mpPerson->ShowPerson(&cPerson, pcPeople, muiChosen == muiFollowed, mbBelongings);
+		cPerson.Kill();
 	}
-	else if (mpsVehicle != NULL)
+	else if (muiVehicle != BEHAVIOUR_NONE)
 	{
-		szPerson.Init();
-		pcPeople->GetVehicles()->Describe(&szPerson, mpsVehicle);
-		mpPersonPane->SetTitle(szPerson.Text());
-		szPerson.Set("");
-		AppendVehicleReport(&szPerson, pcPeople, mpsVehicle, &asLinks);
-		mpPerson->ShowReport(szPerson.Text(), &asLinks);
-		szPerson.Kill();
+		cVehicle.Init();
+		cVehicle.Make(pcPeople, muiVehicle);
+		mpPersonPane->SetTitle(cVehicle.szName.Text());
+		mpPerson->ShowVehicle(&cVehicle);
+		cVehicle.Kill();
 	}
-	asLinks.Kill();
+	ShowBelongings();
 	if (mpWindow->GetFocus()->GetFocussedComponent().IsNull())
 	{
-		mpWindow->GetFocus()->SetFocus(mpAreaCanvas);  //It went with the last report, and the keys need one.
+		mpWindow->GetFocus()->SetFocus(mpAreaCanvas);  //It went with what was last shown, and the keys need one.
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Not of nobody, or of a vehicle.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWindow::ShowBelongings(void)
+{
+	CBelongingsCard	cCard;
+
+	mpBelongingsPane->SetShown(mbBelongings && (muiChosen != BEHAVIOUR_NONE));
+	if (mpBelongingsPane->IsShown())
+	{
+		cCard.Init();
+		cCard.Make(mpSimulation->GetBehaviour(), muiChosen);
+		mpBelongings->Show(&cCard, mpSimulation->GetBehaviour());
+		cCard.Kill();
 	}
 }
 

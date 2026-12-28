@@ -36,6 +36,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 #define TEST_CITY_WIDTH		128
 #define TEST_CITY_DEPTH		96
 #define TEST_CITY_PEOPLE	600
+#define TEST_PREVIEW_GROUND	GetColour(0x1e1f22)
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -547,10 +548,10 @@ void TestAreaWho(CAreaMovers* pcMovers, Ptr<CCityArea> pArea, CCitySimulation* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many pixels of a preview aren't black.
+// How many pixels of a preview aren't what it was drawn on.
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 CountPreview(Ptr<CImage> pImage)
+static int32 CountPreview(Ptr<CImage> pImage, ARGB32 sBackground)
 {
 	ARGB32*		psPixels;
 	size		ui;
@@ -560,7 +561,7 @@ static int32 CountPreview(Ptr<CImage> pImage)
 	iDrawn = 0;
 	for (ui = 0; ui < PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT; ui++)
 	{
-		iDrawn += (psPixels[ui] != COLOUR_BLACK) ? 1 : 0;
+		iDrawn += (psPixels[ui] != sBackground) ? 1 : 0;
 	}
 	return iDrawn;
 }
@@ -568,8 +569,45 @@ static int32 CountPreview(Ptr<CImage> pImage)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The light under someone's round their feet, brightest nearest to them, and doesn't reach the picture's edges.
+//
+//////////////////////////////////////////////////////////////////////////
+static void CheckPreviewLight(Ptr<CImage> pImage, ARGB32 sBackground)
+{
+	ARGB32*	psPixels;
+	int32	x;
+	int32	y;
+	int32	iWas;
+	int32	iIs;
+
+	psPixels = (ARGB32*)pImage->GetData();
+	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		AssertTrue(psPixels[y * PERSON_PICTURE_WIDTH] == sBackground);
+		AssertTrue(psPixels[(y + 1) * PERSON_PICTURE_WIDTH - 1] == sBackground);
+	}
+	for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+	{
+		AssertTrue(psPixels[x] == sBackground);
+		AssertTrue(psPixels[(PERSON_PICTURE_HEIGHT - 1) * PERSON_PICTURE_WIDTH + x] == sBackground);
+	}
+
+	//Along the ground from the left, till whoever's standing there might be.
+	iWas = Get8BitRedColour(sBackground);
+	for (x = 0; x < PERSON_FEET_X - 16; x++)
+	{
+		iIs = Get8BitRedColour(psPixels[PERSON_FEET_Y * PERSON_PICTURE_WIDTH + x]);
+		AssertTrue(iIs >= iWas);
+		iWas = iIs;
+	}
+	AssertTrue(iWas > Get8BitRedColour(sBackground) + 10);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A preview's all of someone from the front wherever they are, though they're somewhere they can't be seen, and in what
-// they'd wear at home if they've nothing on.  It's black for nobody.
+// they'd wear at home if they've nothing on.  Whoever it's of is the same on anything it's drawn on, and for nobody it's only that.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestPreview(CAreaMovers* pcMovers, CCityBehaviour* pcPeople)
@@ -582,31 +620,35 @@ static void TestPreview(CAreaMovers* pcMovers, CCityBehaviour* pcPeople)
 	uint16					uiWho;
 	int32					iDrawn;
 
-	pImage = MakePreviewImage();
-	AssertInt(0, CountPreview(pImage));
+	pImage = MakePreviewImage(TEST_PREVIEW_GROUND);
+	AssertInt(0, CountPreview(pImage, TEST_PREVIEW_GROUND));
 	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (GetAgeOfWear(pcPeople->GetCreature(uiWho)->uiAge) != AG_Grown); uiWho++)
 	{
 	}
 	pcPeople->GetWalkers()->Stop(uiWho);
-	pcMovers->DrawPreview(pImage, pcPeople, uiWho);
-	iDrawn = CountPreview(pImage);
+	pcMovers->DrawPreview(pImage, pcPeople, uiWho, COLOUR_BLACK);
+	KeepColours(pImage, &auiBefore);
+	pcMovers->DrawPreview(pImage, pcPeople, uiWho, TEST_PREVIEW_GROUND);
+	iDrawn = PERSON_PICTURE_WIDTH * PERSON_PICTURE_HEIGHT - CountChangedColours(pImage, &auiBefore);
+	auiBefore.Kill();
+	CheckPreviewLight(pImage, TEST_PREVIEW_GROUND);
 	AssertTrue((iDrawn > 300) && (iDrawn < 2500));
 
 	pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown);
 	psWear = sShown.psWear;
 	sKept = *psWear;
 	DressPerson(psWear, uiWho, AG_Grown, PDR_Home);
-	pcMovers->DrawPreview(pImage, pcPeople, uiWho);
+	pcMovers->DrawPreview(pImage, pcPeople, uiWho, TEST_PREVIEW_GROUND);
 	KeepColours(pImage, &auiBefore);
 	DressPerson(psWear, uiWho, AG_Grown, PDR_Bare);
 	AssertInt(WT_Bare, psWear->auiStyles[PS_Top]);
-	pcMovers->DrawPreview(pImage, pcPeople, uiWho);
+	pcMovers->DrawPreview(pImage, pcPeople, uiWho, TEST_PREVIEW_GROUND);
 	AssertInt(0, CountChangedColours(pImage, &auiBefore));
 	auiBefore.Kill();
 	*psWear = sKept;
 
-	pcMovers->DrawPreview(pImage, pcPeople, BEHAVIOUR_NONE);
-	AssertInt(0, CountPreview(pImage));
+	pcMovers->DrawPreview(pImage, pcPeople, BEHAVIOUR_NONE, TEST_PREVIEW_GROUND);
+	AssertInt(0, CountPreview(pImage, TEST_PREVIEW_GROUND));
 }
 
 

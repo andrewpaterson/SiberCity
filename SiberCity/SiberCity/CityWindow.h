@@ -36,6 +36,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
 #include "SupportLib/FontColours.h"
+#include "SupportLib/FontFamily.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/ComponentInput.h"
 #include "WindowLib/CornerContainer.h"
@@ -48,6 +49,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/WindowInputSource.h"
 #include "WindowLib/WindowTheme.h"
 #include "AreaCanvasDraw.h"
+#include "BelongingsPane.h"
 #include "CityWindowOptions.h"
 #include "LevelsCanvasDraw.h"
 #include "MapCanvasDraw.h"
@@ -71,8 +73,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //
 //Everything else is in panes over the area's corners (CCornerContainer), which are dragged by their titles to other corners,
 //or beside one another, and resized by their inner sides: the map at the bottom right; what there is to say of the city at
-//the top left; whoever's chosen at the bottom left, while someone is; and what the map's colours are and what the keys do,
-//at the top right, which H shows and hides.  The first three are always as high as one another.
+//the top left; whoever's chosen at the bottom left, while someone is, and what they know and own beside them, once that's
+//opened; and what the map's colours are and what the keys do, at the top right, which H shows and hides.  All but the last are
+//always as high as one another.
 //
 //The map's pane shows about a third of it each way, round where the area is, and more if it's made larger.  A press on the map
 //chooses the area, and dragging there takes it along.  Beside the map in its pane is a gauge of the city's levels, which is
@@ -83,8 +86,10 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 //starts it again, and + and - make it faster and slower.
 //
 //A click on someone chooses them: they're outlined, and their pane has a picture of them with what they're doing and why and
-//who they are (CPersonPane).  Those they know there, their home and their work are links, which the area goes to.  Closing
-//the pane chooses nobody.
+//who they are (CPersonPane).  A button there opens a pane of whom and which doors they know and what they own
+//(CBelongingsPane), which stays open for whoever's chosen next until it's closed.  Whoever's named in either, homes, work and
+//vehicles are links, which the area goes to.  A click on a parked vehicle, or its link, has the pane say what it's doing and
+//whose it is.  Closing the pane chooses nobody.
 //F follows whoever's under the pointer, or whoever's chosen if nobody is, which keeps them in the middle and shows the
 //storey they're on whenever they go into a building or up in one, until the area's moved by hand or F is pressed again.
 //They're outlined in another colour and don't become who's chosen, so one can be followed while another's read about.
@@ -108,11 +113,13 @@ protected:
 	CCitySights					mcSights;
 	Ptr<CWindow>				mpWindow;
 	Ptr<CFontColours>			mpFontColours;
+	Ptr<CFontFamily>			mpFontFamily;	//The same font in other sizes, and bold.
 	Ptr<CWindowTheme>			mpTheme;
 	Ptr<CCornerContainer>		mpCorners;		//All of the window: the area with the panes over it.
 	Ptr<CCornerPane>			mpMapPane;
 	Ptr<CCornerPane>			mpCityPane;
 	Ptr<CCornerPane>			mpPersonPane;
+	Ptr<CCornerPane>			mpBelongingsPane;
 	Ptr<CCornerPane>			mpKeysPane;
 	Ptr<CLabel>					mpMapNote;		//What the brightness of its colours is.
 	Ptr<CMapKeyPane>			mpMapKey;
@@ -126,7 +133,8 @@ protected:
 	Ptr<CImage>					mpShown;		//The area with its colours in the window's order, and its people on it,
 	CShownPicture				mcShown;		//and as it was when it was last shown.
 	Ptr<CLabel>					mpStatus;
-	Ptr<CPersonPane>			mpPerson;		//Whoever's chosen.
+	Ptr<CPersonPane>			mpPerson;		//Whoever's chosen,
+	Ptr<CBelongingsPane>		mpBelongings;	//and what they know and own.
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
@@ -147,7 +155,8 @@ protected:
 	bool						mbStopped;		//The city's time is.
 	bool						mbDragging;		//The map or the levels.
 	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE,
-	SOwnedVehicle*				mpsVehicle;		//or which parked vehicle, or NULL.
+	uint16						muiVehicle;		//or which vehicle, or BEHAVIOUR_NONE.
+	bool						mbBelongings;	//What whoever's chosen knows and owns is shown too.
 	uint16						muiFollowed;	//Whoever the area stays with, or BEHAVIOUR_NONE.
 	CChars						mszSight;		//What G last went to, until the area's moved by hand, or empty.
 	bool						mbMade;			//There's a city, and what draws it.
@@ -177,9 +186,13 @@ public:
 	void	AreaDragged(int x, int y);
 	void	AreaLetGo(int x, int y);
 	void	WheelTurned(SComponentInputEvent* psEvent);
-	void	LinkPressed(CRichView* pcView, const char* szTarget);
+	void	LinkPressed(CComponent* pcFrom, const SReportLink* psLink);
+	void	TabPressed(CTabComponent* pcTab);
+	void	FollowPressed(CButton* pcButton);
+	void	BelongingsPressed(CButton* pcButton);
 	void	PaneResizing(CCornerPane* pcPane);
 	void	PersonClosed(CCornerPane* pcPane);
+	void	BelongingsClosed(CCornerPane* pcPane);
 	void	LetGo(int x, int y);
 	void	DragStopped(int x, int y);
 	void	GoLeftKey(SComponentInputEvent* psEvent);
@@ -223,9 +236,11 @@ protected:
 	void	Follow(void);
 	void	GoToPerson(uint16 uiWho, bool bAlways);
 	void	FollowPointed(void);
+	void	FollowOrStop(uint16 uiWho);
 	void	GoToSight(void);
 	uint16	FindPointed(void);
 	void	ShowPerson(void);
+	void	ShowBelongings(void);
 	void	SetSpeed(int32 iSpeed);
 	void	SetCanvasImage(Ptr<CCanvas> pCanvas, Ptr<CImageCanvasDraw> pDraw, Ptr<CImage> pImage);
 	void	ShowMap(void);

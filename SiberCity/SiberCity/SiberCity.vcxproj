@@ -160,19 +160,25 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|GCC-x64'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="AreaCanvasDraw.cpp" />
+    <ClCompile Include="BelongingsPane.cpp" />
+    <ClCompile Include="CardPage.cpp" />
     <ClCompile Include="CityWindow.cpp" />
     <ClCompile Include="CityWindowTick.cpp" />
     <ClCompile Include="LevelsCanvasDraw.cpp" />
+    <ClCompile Include="LinkText.cpp" />
     <ClCompile Include="MapCanvasDraw.cpp" />
     <ClCompile Include="MapKeyPane.cpp" />
     <ClCompile Include="PersonPane.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AreaCanvasDraw.h" />
+    <ClInclude Include="BelongingsPane.h" />
+    <ClInclude Include="CardPage.h" />
     <ClInclude Include="CityWindow.h" />
     <ClInclude Include="CityWindowOptions.h" />
     <ClInclude Include="CityWindowTick.h" />
     <ClInclude Include="LevelsCanvasDraw.h" />
+    <ClInclude Include="LinkText.h" />
     <ClInclude Include="MapCanvasDraw.h" />
     <ClInclude Include="MapKeyPane.h" />
     <ClInclude Include="PersonPane.h" />

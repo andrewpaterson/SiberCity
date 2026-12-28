@@ -21,45 +21,95 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef __PERSON_PANE_H__
 #define __PERSON_PANE_H__
 #include "SiberCityLib/AreaMovers.h"
-#include "SiberCityLib/ReportLink.h"
-#include "SupportLib/FontColours.h"
+#include "SiberCityLib/PersonCard.h"
+#include "SiberCityLib/VehicleCard.h"
+#include "WindowLib/Button.h"
 #include "WindowLib/Canvas.h"
+#include "WindowLib/FlowContainer.h"
 #include "WindowLib/GridContainer.h"
-#include "WindowLib/ImageCanvasDraw.h"
-#include "WindowLib/RichView.h"
+#include "WindowLib/ProgressBar.h"
+#include "WindowLib/ScrollPane.h"
+#include "WindowLib/TabbedContainer.h"
 #include "WindowLib/WindowTheme.h"
+#include "AreaCanvasDraw.h"
+#include "CardPage.h"
+#include "LinkText.h"
 
 
-#define PERSON_PANE_TIMES	3		//How many times their size someone's shown.
+#define PERSON_PANE_TIMES			3		//How many times their size someone's shown.
+#define PERSON_PANE_NEEDS_HEIGHT	72		//Of the bars under them.
+#define PERSON_PANE_HEIGHT			(PERSON_PICTURE_HEIGHT * PERSON_PANE_TIMES + PERSON_PANE_NEEDS_HEIGHT)
 
 
-//Whoever's chosen: a picture of them on black, and beside it what they're doing and who they are, in which whoever and
-//wherever can be gone to is a link.  A link's target is a letter for what it is (EReportLink) and the number of the
-//person: ReadLink reads one.
+//Whoever's chosen, or whichever parked vehicle.
+//
+//Someone has a picture of them with a bar for each of their needs under it, full for one that's met and amber and then red as it
+//runs low.  Beside them are a button that follows them and one for what they know and own; what they're doing, why, and what's
+//bothering them; and under that a page each for who they are, their home and their money.  A vehicle has only what it's doing
+//and whose it is.
+//
+//Whoever and wherever can be gone to is a link (GetGoToEvent).  Showing the same again changes nothing, so the page that's shown
+//and where it's scrolled to stay as they are, and nothing changes while a button's down on the pane, as what's pressed would go.
 class CPersonPane : public CGridContainer
 {
 CONSTRUCTABLE(CPersonPane);
 DESTRUCTABLE(CPersonPane);
 protected:
+	Ptr<CWindowTheme>		mpTheme;
+	Ptr<CFontFamily>		mpFamily;
+	ARGB32					msBackground;
+	Ptr<CGridContainer>		mpPersonPart;		//One of these two is in the pane at a time.
+	Ptr<CGridContainer>		mpVehiclePart;
 	Ptr<CCanvas>			mpPicture;
-	Ptr<CImageCanvasDraw>	mpPictureDraw;
-	Ptr<CImage>				mpImage;		//Drawn on, with its colours in the window's order.
-	Ptr<CRichView>			mpReport;
+	Ptr<CAreaCanvasDraw>	mpPictureDraw;
+	Ptr<CImage>				mpImage;			//Drawn on, with its colours in the window's order.
+	CArray<CProgressBar>	mapNeeds;			//CARD_NEEDS of them.
+	Ptr<CButton>			mpFollow;
+	Ptr<CButton>			mpBelongings;
+	Ptr<CLinkText>			mpDoing;
+	Ptr<CLinkText>			mpReason;
+	Ptr<CLinkText>			mpMood;
+	Ptr<CTabbedContainer>	mpTabs;
+	Ptr<CLinkText>			mpAge;
+	Ptr<CFlowContainer>		mpTraits;
+	CChars					mszTraits;			//Those that there are labels for.
+	Ptr<CLinkText>			mpJob;
+	Ptr<CCardPage>			mpHome;
+	Ptr<CCardPage>			mpMoney;
+	Ptr<CLinkText>			mpVehicleDoing;
+	Ptr<CLinkText>			mpVehicleOwner;
+	CReportLinkEvent		mcGoTo;
 
 public:
-	void				Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFontColours> pFont);
+	void				Init(Ptr<CWindow> pWindow, Ptr<CWindowTheme> pTheme, Ptr<CFontFamily> pFamily);
 	void				Class(void) override;
+	void				Free(void) override;
 
 	void				ShowPicture(CAreaMovers* pcMovers, CCityBehaviour* pcPeople, uint16 uiWho);
-	void				ShowReport(const char* szReport, CArrayTemplate<SReportLink>* pasLinks);
-	CRichViewLinkEvent*	GetLinkEvent(void);
+	void				ShowPerson(CPersonCard* pcCard, CCityBehaviour* pcPeople, bool bFollowed, bool bBelongings);
+	void				ShowVehicle(CVehicleCard* pcCard);
 
-	static void			WriteLink(CChars* pszDest, const SReportLink* psLink);
-	static bool			ReadLink(const char* szTarget, SReportLink* psDest);
+	CReportLinkEvent*		GetGoToEvent(void);
+	Ptr<CButton>			GetFollowButton(void) const;
+	Ptr<CButton>			GetBelongingsButton(void) const;
+	Ptr<CTabbedContainer>	GetTabs(void) const;
 
 protected:
-	bool				IsReportPressed(void);
-	void				AddLine(CRichDocument* pcDocument, const char* szReport, size uiStart, size uiEnd, CArrayTemplate<SReportLink>* pasLinks);
+	void				AddPersonPart(void);
+	void				AddVehiclePart(void);
+	Ptr<CGridContainer>	MakeNeeds(void);
+	Ptr<CGridContainer>	MakeButtons(void);
+	Ptr<CScrollPane>	MakeAbout(void);
+	Ptr<CLinkText>		MakeText(float32 fPixelSize, bool bBold, EThemeColour eColour);
+	void				ShowPart(Ptr<CGridContainer> pPart);
+	void				ShowNeeds(CPersonCard* pcCard);
+	void				ShowAbout(CPersonCard* pcCard);
+	void				ShowTraits(CPersonCard* pcCard);
+	void				ShowHome(CPersonCard* pcCard, CCityBehaviour* pcPeople);
+	void				ShowMoney(CPersonCard* pcCard);
+	void				AddMoneyRow(CRichBlock* pcTable, const char* szWhat, int32 iRands, bool bBold);
+	bool				IsPressed(void);
+	void				LinkPressed(CComponent* pcFrom, const SReportLink* psLink);
 };
 
 

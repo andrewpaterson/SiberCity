@@ -32,6 +32,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define FOLLOWED_COLOUR	GetColour(0x60d8e8)	//Cyan.
 #define PLUMES_ONE_IN	3					//How many of the vents on roofs, and of the oil drums, have steam or a flame.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
+#define PREVIEW_LIGHT			40			//How much of the light under someone in a preview is white where they stand, of 255.
+#define PREVIEW_LIGHT_RADIUS	30			//Pixels along the ground.
 #define COT_DEPTH		(4 * DEPTH_UNITS)	//For a baby to be seen through the rails of its cot, which are as if they were solid.
 
 
@@ -564,32 +566,56 @@ uint16 CAreaMovers::FindVehicleAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Black, and the size of a picture of someone.
+// All of sBackground, and the size of a picture of someone.
 //
 //////////////////////////////////////////////////////////////////////////
-Ptr<CImage> MakePreviewImage(void)
+Ptr<CImage> MakePreviewImage(ARGB32 sBackground)
 {
-	CColourPicture	cBlack;
+	CColourPicture	cEmpty;
 	Ptr<CImage>		pImage;
 
-	cBlack.Init(PERSON_PICTURE_WIDTH, PERSON_PICTURE_HEIGHT);
-	cBlack.Fill(COLOUR_BLACK);
-	pImage = cBlack.MakeImage(LT_Transient);
-	cBlack.Kill();
+	cEmpty.Init(PERSON_PICTURE_WIDTH, PERSON_PICTURE_HEIGHT);
+	cEmpty.Fill(sBackground);
+	pImage = cEmpty.MakeImage(LT_Transient);
+	cEmpty.Kill();
 	return pImage;
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Someone by themselves on black, or nobody, on an image of MakePreviewImage's with its colours in any order.  They're
+// sBackground with a soft light on the ground round the feet of whoever's on it: twice as wide as it's deep, as the city's
+// ground is, and less of it the further from them it is.
+//
+//////////////////////////////////////////////////////////////////////////
+static ARGB32 GetPreviewGround(ARGB32 sBackground, int32 x, int32 y)
+{
+	int32	iFar;
+	int32	iLight;
+
+	x -= PERSON_FEET_X;
+	y = (y - PERSON_FEET_Y) * 2;
+	iFar = x * x + y * y;
+	if (iFar >= PREVIEW_LIGHT_RADIUS * PREVIEW_LIGHT_RADIUS)
+	{
+		return sBackground;
+	}
+	iLight = PREVIEW_LIGHT - PREVIEW_LIGHT * iFar / (PREVIEW_LIGHT_RADIUS * PREVIEW_LIGHT_RADIUS);
+	return MixColour(Set32BitColour((uint32)255, (uint32)255, (uint32)255, (uint32)iLight), sBackground);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone by themselves on sBackground, lit from above, or only it for nobody, on an image of MakePreviewImage's with its
+// colours in any order.  They're
 // doing what they're doing in the city but are always seen from the front, and where they can't be seen there they stand.
 // Whoever's washing is shown in what they'd wear at home.
 //
 // It's drawn after the area is, as that begins the pictures of people again.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint16 uiWho)
+void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint16 uiWho, ARGB32 sBackground)
 {
 	CImageAccessor*	pcColour;
 	SPersonPicture*	psPicture;
@@ -618,7 +644,7 @@ void CAreaMovers::DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint
 	{
 		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
 		{
-			sPixel = MixColour((psPicture != NULL) ? psPicture->cColours.Get(x, y) : COLOUR_CLEAR, COLOUR_BLACK);
+			sPixel = (psPicture != NULL) ? MixColour(psPicture->cColours.Get(x, y), GetPreviewGround(sBackground, x, y)) : sBackground;
 			pcColour->Set(x, y, &sPixel);
 		}
 	}
