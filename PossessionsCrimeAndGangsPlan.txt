@@ -117,6 +117,10 @@ What you've said (2026-12-28):
 - All that's in a home belongs to people, and so do cars.
 - Money flows through the corporations too. What shops take and tenants pay goes to whoever owns the place, wages come
   out of that, and the owner keeps the profit.
+- Most stalls and small shops belong to somebody who works there. That person owns the place and what's in it
+  themselves, with no corporation in between.
+- Some 20 to 30 corporations in a big city own the factories, warehouses, offices, big shops and most of the blocks of
+  flats, each with a rich owner in a penthouse or a house.
 
 How it is today:
 - Only the 36 kinds of things to own, and vehicles, are anybody's. Beds, machines, counters and desks are nobody's.
@@ -125,8 +129,10 @@ How it is today:
 - A big city has about 690 firms and works, 770 shops and 330 stalls.
 
 What I'd build:
-- Corporations: each has a name, an owner who lives in the city, and one or more places of work. Whatever stands in
-  those places is the corporation's: machines, crates, desks, stock and vans.
+- Corporations: each has a name, an owner who lives in the city, money of its own, and one or more places of work.
+  Whatever stands in those places is the corporation's: machines, crates, desks, stock and vans.
+- Sole owners: the stall or shop, its stock and its van are that person's, like their things at home. What it takes is
+  their household's money, and if they have staff the wages come out of it.
 - Homes: what stands in one belongs to the household, or to one of them if it's theirs alone, such as their bed. In a
   dormitory or a pod only their own small things do, and the bed is the landlord's.
 - Buildings: each belongs to a corporation or a person too, and that's who the rent is for.
@@ -326,11 +332,11 @@ Questions for you
 =================
 
 About part 5, asked one at a time:
-1. Who the owners are: a few rich people with many places each, or nearly every place with an owner of its own?
-2. Homes that are rented: whose is the furniture, the tenant's or the landlord's?
+1. Homes that are rented: whose is the furniture, the tenant's or the landlord's?
 
 What you answered on 2026-12-28:
-- Part 5: money flows through the corporations too.
+- Part 5: money flows through the corporations too. Small shops and stalls are owned by a person outright, and the big
+  places by 20 to 30 corporations with rich owners.
 - Car dealers: yes, in this round of work. They're written into part 4 above.
 - The motorway keeps its through traffic now that the vehicles that just drove about are gone: it passes from one edge of the city
   to the other, less of it at night, and never turns off into the streets.
