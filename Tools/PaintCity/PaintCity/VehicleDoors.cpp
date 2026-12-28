@@ -102,7 +102,7 @@ struct SInside
 #define DOOR_INSIDES	10
 
 
-struct SVehicleDoor
+struct SPaintedDoor
 {
 	uint8		uiKind;
 	EDoorWay	eWay;
@@ -141,7 +141,7 @@ class CWing
 {
 protected:
 	CSheet*					mpcShut;
-	const SVehicleDoor*		mpsDoor;
+	const SPaintedDoor*		mpsDoor;
 	int32					miView;
 	bool					mbMirror;
 	float64					mfCos;
@@ -150,7 +150,7 @@ protected:
 	CArrayTemplate<float64>	mafNear;		//How near what's in each pixel is.
 
 public:
-	void	Init(CSheet* pcShut, const SVehicleDoor* psDoor, int32 iView, bool bMirror, float64 fDegrees);
+	void	Init(CSheet* pcShut, const SPaintedDoor* psDoor, int32 iView, bool bMirror, float64 fDegrees);
 	void	Kill(void);
 
 	void	Draw(CSheet* pcDest);
@@ -173,7 +173,7 @@ static const SPaint	gsWingGlass = {38, 52, 60};		//and its window, with the sky 
 static const SPaint	gsDoorDark = {13, 16, 19};
 
 
-static const SVehicleDoor	gasDoors[] =
+static const SPaintedDoor	gasDoors[] =
 {
 	{VK_Car, DW_Slide,
 		{{{82, 71}, {99, 61.5}, {101.5, 71}, {104.5, 76}, {104.5, 87}, {85, 97}, {85, 84}, {82, 82}}, {{49, 65.5}, {65, 74}, {68, 84}, {68, 103.5}, {47, 93}, {47, 80}, {49, 79}, DOOR_NO_POINT}},
@@ -315,7 +315,7 @@ static bool IsInEdges(const SDoorPoint* asEdges, float64 x, float64 y)
 // What's seen through a door that's open, on the pixel's line of sight.  iView is 0 from behind and 1 from in front.
 //
 //////////////////////////////////////////////////////////////////////////
-static SPaint LookInside(const SVehicleDoor* psDoor, int32 iView, float64 x, float64 y)
+static SPaint LookInside(const SPaintedDoor* psDoor, int32 iView, float64 x, float64 y)
 {
 	const SInside*	psInside;
 	float64			fAlong;
@@ -363,7 +363,7 @@ static SPaint LookInside(const SVehicleDoor* psDoor, int32 iView, float64 x, flo
 // Where on the shut door what's at that pixel was, or nowhere.
 //
 //////////////////////////////////////////////////////////////////////////
-static SDoorPoint FindShut(const SVehicleDoor* psDoor, int32 iView, int32 iStage, float64 x, float64 y)
+static SDoorPoint FindShut(const SPaintedDoor* psDoor, int32 iView, int32 iStage, float64 x, float64 y)
 {
 	SDoorPoint	sPoint;
 	float64		fMoved;
@@ -414,7 +414,7 @@ static bool IsBehindWheel(const SDoorPoint* asWheels, float64 x, float64 y)
 // The door itself, wherever it's got to.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawMovedDoor(CSheet* pcDest, CSheet* pcShut, const SVehicleDoor* psDoor, int32 iView, bool bMirror, int32 iStage)
+static void DrawMovedDoor(CSheet* pcDest, CSheet* pcShut, const SPaintedDoor* psDoor, int32 iView, bool bMirror, int32 iStage)
 {
 	SDoorPoint	sShut;
 	SPaint		sPaint;
@@ -455,7 +455,7 @@ static SPaint Lighten(const SPaint& sPaint, float64 fLight)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CWing::Init(CSheet* pcShut, const SVehicleDoor* psDoor, int32 iView, bool bMirror, float64 fDegrees)
+void CWing::Init(CSheet* pcShut, const SPaintedDoor* psDoor, int32 iView, bool bMirror, float64 fDegrees)
 {
 	mpcShut = pcShut;
 	mpsDoor = psDoor;
@@ -678,7 +678,7 @@ static bool IsBeside(CSheet* pcSheet, int32 x, int32 y)
 // has the vehicle in the same place.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawDoor(CSheet* pcDest, CSheet* pcShut, const SVehicleDoor* psDoor, int32 iView, bool bMirror, int32 iStage)
+static void DrawDoor(CSheet* pcDest, CSheet* pcShut, const SPaintedDoor* psDoor, int32 iView, bool bMirror, int32 iStage)
 {
 	CSheet	cMoved;
 	CWing	cWing;
@@ -731,7 +731,7 @@ static void DrawDoor(CSheet* pcDest, CSheet* pcShut, const SVehicleDoor* psDoor,
 // One stage of a door that's seen from that side.  Nothing, if it isn't, or if it's shut.
 //
 //////////////////////////////////////////////////////////////////////////
-static void DrawStage(CSheet* pcDest, CSheet* pcShut, const SVehicleDoor* psDoor, int32 iSide, int32 iStage)
+static void DrawStage(CSheet* pcDest, CSheet* pcShut, const SPaintedDoor* psDoor, int32 iSide, int32 iStage)
 {
 	int32	iView;
 
@@ -793,7 +793,7 @@ static bool LookAtDoors(int iArguments, char** aszArguments)
 	CSheet				cSheet;
 	CSheet				cShut;
 	CSheet				cDoor;
-	const SVehicleDoor*	psDoor;
+	const SPaintedDoor*	psDoor;
 	uint8				uiColour;
 	bool				bResult;
 	int32				iDoor;
@@ -866,7 +866,7 @@ static bool LookAtHeadings(int iArguments, char** aszArguments)
 // stage of its side's door and then of its back's.  Only what a door changes is on it, to be drawn over the vehicle.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool DrawDoorSheet(CParkedPictures* pcParked, const SVehicleDoor* asDoors, int32 iDoors)
+static bool DrawDoorSheet(CParkedPictures* pcParked, const SPaintedDoor* asDoors, int32 iDoors)
 {
 	CSheet		cSheet;
 	CSheet		cShut;
