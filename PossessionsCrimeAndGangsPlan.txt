@@ -1,4 +1,4 @@
-Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 and 3 are built, and part 2 but for its pictures
+Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 to 3 are built, and part 4 is begun
 Next: part 4: vans' deliveries, rubbish rounds, police, ambulances and taxis, and then the traffic that's just about goes
 Waiting on the user: parts 5 to 12 wait for their word
 
@@ -321,8 +321,8 @@ Part 1, what people own (2026-12-28)
   - The ornaments show as plain shapes until PixelLab has painted them.
   - The moss picture doesn't change and the brass rings don't turn: a prop has one picture today.
 
-Part 2, doors (2026-12-28), but for their pictures
---------------------------------------------------
+Part 2, doors (2026-12-28)
+--------------------------
 - Doors slide left or right into the wall as somebody comes up to them, stay open while anybody's in them, and shut
   behind them. That's street doors, doors between rooms and lift doors, seen from either side and where a storey's cut
   open. Whoever's in a doorway is seen through it.
@@ -333,7 +333,7 @@ Part 2, doors (2026-12-28), but for their pictures
   the front of offices, hotels, schools, clinics, police stations, power stations, computer bureaux, flats of four
   storeys or more, and shops five game cells wide. The police, power stations and bureaux have steel ones, and the rest
   glass. Lifts' doors part in the middle too. Where there are steps up to a door it stays single.
-- Being painted: a sheet of double doors for each style of wall, and the single doors again without hinges and handles.
+- PixelLab painted double doors for all twelve styles of wall, and the single doors again without hinges and handles.
 - Nobody cuts through anybody else's home, firm or shop on the way to somewhere, and each room's way in from the street
   is chosen the same way. An arcade's passage and a market hall are still for everybody. In three small cities 125 of
   1,377 ways to work went through somebody else's, and 84 do now. All of those are to or from what's over a shop and
