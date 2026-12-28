@@ -323,6 +323,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcShown.Make(this);
 	mcThings.Make(msParts.pcCity, msParts.pcHomes);
 	mcCodes.FindOuter(&msParts.pcCity->mcRooms, msParts.pcWays);
+	mcVehicles.SetGrid(&msParts.pcCity->mcGrid);
 	masNow.ReInit();
 	masNow.AddNum(NumWhos());
 	mauiMay.ReInit();

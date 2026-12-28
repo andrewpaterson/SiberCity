@@ -409,12 +409,10 @@ bool CLineFittings::IsClear(int32 x, int32 y, size uiLot)
 //////////////////////////////////////////////////////////////////////////
 void CLineFittings::ParkUnder(size uiLot, bool bAlongX)
 {
-	static const uint8	auiKinds[] = {VK_Car, VK_Car, VK_Saloon, VK_Saloon, VK_Van, VK_Van, VK_Van, VK_Truck};
 	SLayoutLot*			psLot;
 	SInt32Vec2			sNose;
 	SInt32Vec2			sStep;
 	ECitySide			eOut;
-	uint8				uiKind;
 	int32				iLength;
 	int32				iWidth;
 	int32				iAlong;
@@ -436,10 +434,9 @@ void CLineFittings::ParkUnder(size uiLot, bool bAlongX)
 		for (iAlong = 1; iAlong < iLength - 1; iAlong += PARKED_EVERY)
 		{
 			sNose = GetCellAlong(&psLot->cRect, bAlongX, iAlong, iAcross);
-			if ((GetChance(sNose.x, sNose.y, CH_ParkedUnderCar) < 62) && IsClear(sNose.x, sNose.y, uiLot) && IsClear(sNose.x - sStep.x, sNose.y - sStep.y, uiLot))
+			if ((GetChance(sNose.x, sNose.y, CH_ParkedUnderCar) < 90) && IsClear(sNose.x, sNose.y, uiLot) && IsClear(sNose.x - sStep.x, sNose.y - sStep.y, uiLot))
 			{
-				uiKind = auiKinds[GetChance(sNose.x, sNose.y, CH_ParkedUnderKind) % sizeof(auiKinds)];
-				ParkVehicle(mpcGrid, sNose.x, sNose.y, uiKind, GetChance(sNose.x, sNose.y, CH_ParkedUnderColour), eOut);
+				mpcGrid->PutVehicle(sNose.x, sNose.y, mpcGrid->GetGroundLevel(sNose.x, sNose.y), VK_Car, 0, eOut);
 			}
 		}
 	}

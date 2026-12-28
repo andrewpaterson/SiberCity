@@ -37,7 +37,8 @@ struct SAreaMover
 	CDepthPicture*	pcDepths;	//Someone's or a vehicle's.  NULL for what's all as near as the place that it's drawn at.
 	SInt32Vec2		sCorner;	//Where the picture's upper left is on the area.
 	int32			iDepth;		//As CAreaDepths'.
-	uint16			uiWho;		//BEHAVIOUR_NONE for whatever's no person.
+	uint16			uiWho;		//BEHAVIOUR_NONE for whatever's no person,
+	uint16			uiVehicle;	//and for whatever isn't somebody's vehicle, which this is the COwnedVehicles' number of.
 };
 
 
@@ -83,13 +84,15 @@ public:
 	void	SetMarked(uint16 uiWho);
 	void	SetFollowed(uint16 uiWho);
 	uint16	FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
+	uint16	FindVehicleAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint);
 	void	DrawPreview(Ptr<CImage> pImage, CCityBehaviour* pcPeople, uint16 uiWho);
 
 protected:
 	void	FindPeople(Ptr<CCityArea> pArea, CCitySimulation* pcSimulation);
 	void	AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SInt32Vec3 sPlace, int32 iNearer, uint16 uiWho);
-	void	AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace);
+	void	AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint16 uiVehicle = BEHAVIOUR_NONE);
 	void	FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, int32 iTick);
+	void	FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles);
 	void	FindTrains(Ptr<CCityArea> pArea, CCityRailway* pcRailway);
 	void	FindPlumes(Ptr<CCityArea> pArea, int32 iTick);
 	void	FindTurning(Ptr<CCityArea> pArea, int32 iTick);

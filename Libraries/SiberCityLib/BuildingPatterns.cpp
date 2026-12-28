@@ -597,17 +597,11 @@ static void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
 	static const uint16	auiGrounds[] = {FK_Earth, FK_Grass, FK_PavingSlab, FK_Concrete, FK_Asphalt, FK_Gravel, FK_Water, FK_PatchyGrass, FK_DryGrass};
 	static_assert(NUM_ROWS(auiGrounds) == YK_Max, "A ground for each kind of yard.");
-	ECitySide			eSide;
 	int32				iSide;
 
-	eSide = (ECitySide)psFeatures->uiSide;
 	FillPattern(psPattern, 0, 0, 0, 8, 8, 1, FK_Earth);
 	FillPattern(psPattern, 0, 0, 1, 8, 8, 2, auiGrounds[psFeatures->uiYard]);
-	if (psFeatures->uiThing == YT_BayLine)
-	{
-		FillSide(psPattern, eSide, 0, 8, 0, 1, 1, 2, FK_PaintedRoadLine);
-	}
-	else if (psFeatures->uiThing == YT_Post)
+	if (psFeatures->uiThing == YT_Post)
 	{
 		FillPattern(psPattern, 3, 3, 2, 5, 5, PATTERN_SIZE, FK_ConcreteColumn);
 	}
@@ -618,6 +612,10 @@ static void MakeYard(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 
 	for (iSide = 0; iSide < CS_Max; iSide++)
 	{
+		if ((psFeatures->uiBlank & (1 << iSide)) != 0)
+		{
+			FillSide(psPattern, (ECitySide)iSide, 0, 8, 1, 2, 1, 2, FK_PaintedRoadLine);
+		}
 		if ((psFeatures->uiWalls & (1 << iSide)) != 0)
 		{
 			FillSide(psPattern, (ECitySide)iSide, 0, 8, 0, 1, 2, 8, FK_ChainLinkFence);

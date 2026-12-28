@@ -1,0 +1,150 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "SiberCityLib/CityMaker.h"
+#include "SiberCityLib/CitySides.h"
+#include "SiberCityLib/CityTraffic.h"
+#include "SiberCityLib/ParkingPlaces.h"
+#include "SiberCityLib/Props.h"
+#include "TestLib/Assert.h"
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every place is where its nose and its tail are held in the ground, never to be seen, and there's nothing of a vehicle anywhere else.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlacesHeld(CCityMaker* pcMaker)
+{
+	CArrayTemplate<SParkingPlace>*	pasPlaces;
+	SParkingPlace*					psPlace;
+	SCityProp*						psProp;
+	SInt32Vec2						sTail;
+	SInt32Vec3						sMiddle;
+	size							uiProps;
+	size							ui;
+	int32							iHalves;
+	int32							iSeen;
+	int32							iWrong;
+	int32							x;
+	int32							y;
+
+	iHalves = 0;
+	iSeen = 0;
+	for (y = 0; y < pcMaker->mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < pcMaker->mcGrid.GetWidth(); x++)
+		{
+			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				iHalves += IsVehicle(psProp->uiProp) ? 1 : 0;
+				iSeen += (IsVehicle(psProp->uiProp) && ((psProp->uiState & PROP_GONE) == 0)) ? 1 : 0;
+			}
+		}
+	}
+	pasPlaces = pcMaker->mcGrid.GetParking();
+	AssertInt((int32)pasPlaces->NumElements() * 2, iHalves);
+	AssertInt(0, iSeen);
+	iWrong = 0;
+	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
+	{
+		psPlace = pasPlaces->Get(ui);
+		sTail = GetTailCell(psPlace);
+		sMiddle = GetParkedMiddle(&pcMaker->mcGrid, psPlace);
+		iWrong += pcMaker->mcGrid.HasSolid(psPlace->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psPlace->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, sMiddle.z / WALK_UNITS + 2, 2) ? 0 : 1;
+		iWrong += pcMaker->mcGrid.HasSolid(sTail.x * PATTERN_SIZE + PATTERN_SIZE / 2, sTail.y * PATTERN_SIZE + PATTERN_SIZE / 2, sMiddle.z / WALK_UNITS + 2, 2) ? 0 : 1;
+		iWrong += (abs(sMiddle.x - (psPlace->uiX * TRAFFIC_CELL + TRAFFIC_CELL / 2)) + abs(sMiddle.y - (psPlace->uiY * TRAFFIC_CELL + TRAFFIC_CELL / 2)) <= TRAFFIC_CELL) ? 0 : 1;
+	}
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Between two that stand side by side in a car park there are at least 90 cm, and between most of them just that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBaysApart(CCityMaker* pcMaker)
+{
+	CArrayTemplate<SParkingPlace>*	pasPlaces;
+	SLayoutLot*						psLot;
+	SInt32Vec3						sMiddle;
+	SInt32Vec3						sOther;
+	size							ui;
+	size							uiOther;
+	int32							iBays;
+	int32							iWide;
+	int32							iNear;
+	int32							iWrong;
+	int32							iAcross;
+	int32							iAlong;
+
+	pasPlaces = pcMaker->mcGrid.GetParking();
+	iWide = gasVehicleKinds[VK_Car].iWide * WALK_UNITS;
+	iBays = 0;
+	iNear = 0;
+	iWrong = 0;
+	for (ui = 0; ui < pasPlaces->NumElements(); ui++)
+	{
+		psLot = pcMaker->mcLayout.GetLotAt(pasPlaces->Get(ui)->uiX, pasPlaces->Get(ui)->uiY);
+		if ((psLot == NULL) || (psLot->eUse != LU_CarPark))
+		{
+			continue;
+		}
+		iBays++;
+		sMiddle = GetParkedMiddle(&pcMaker->mcGrid, pasPlaces->Get(ui));
+		for (uiOther = ui + 1; uiOther < pasPlaces->NumElements(); uiOther++)
+		{
+			sOther = GetParkedMiddle(&pcMaker->mcGrid, pasPlaces->Get(uiOther));
+			iAcross = IsAlongX(pasPlaces->Get(ui)->uiFacing) ? abs(sMiddle.y - sOther.y) : abs(sMiddle.x - sOther.x);
+			iAlong = IsAlongX(pasPlaces->Get(ui)->uiFacing) ? abs(sMiddle.x - sOther.x) : abs(sMiddle.y - sOther.y);
+			if ((iAlong == 0) && (iAcross < 2 * iWide))
+			{
+				iNear += (iAcross == iWide + PARKING_BAY_ASIDE * WALK_UNITS) ? 1 : 0;
+				iWrong += (iAcross < iWide + PARKING_BAY_ASIDE * WALK_UNITS) ? 1 : 0;
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	AssertTrue(iBays > 200);
+	AssertTrue(iNear > iBays / 2);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestParkingPlaces(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 256);
+	TestPlacesHeld(&cMaker);
+	TestBaysApart(&cMaker);
+	cMaker.Kill();
+
+	TestStatistics();
+}
+

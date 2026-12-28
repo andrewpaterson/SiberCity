@@ -683,19 +683,28 @@ bool CCityFileChecker::ArePeopleGood(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every parked vehicle belongs to somebody there is.
+// Every place to park is in the city, and every vehicle stands in one and belongs to somebody there is.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityFileChecker::AreVehiclesGood(void)
 {
+	const SParkingPlace*	psPlace;
 	const SOwnedVehicle*	psVehicle;
 	uint32					uiItems;
 	uint32					ui;
 
+	psPlace = mpcFile->GetItems<SParkingPlace>(CITY_SECTION_PARKING, &uiItems);
+	for (ui = 0; ui < uiItems; ui++)
+	{
+		if ((psPlace[ui].uiFacing >= CS_Max) || (psPlace[ui].uiAside >= PATTERN_SIZE) || (psPlace[ui].uiX >= mpcFile->GetHeader()->uiWidth) || (psPlace[ui].uiY >= mpcFile->GetHeader()->uiDepth))
+		{
+			return false;
+		}
+	}
 	psVehicle = mpcFile->GetItems<SOwnedVehicle>(CITY_SECTION_VEHICLES, &uiItems);
 	for (ui = 0; ui < uiItems; ui++)
 	{
-		if ((psVehicle[ui].uiKind >= VK_Max) || (psVehicle[ui].uiFacing >= CS_Max) || (psVehicle[ui].uiX >= mpcFile->GetHeader()->uiWidth) || (psVehicle[ui].uiY >= mpcFile->GetHeader()->uiDepth))
+		if ((psVehicle[ui].uiKind >= VK_Max) || !IsNumberOf(psVehicle[ui].uiPlace, CITY_SECTION_PARKING))
 		{
 			return false;
 		}

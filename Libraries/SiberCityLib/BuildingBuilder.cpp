@@ -479,9 +479,6 @@ void CBuildingBuilder::BuildColumn(int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 void CBuildingBuilder::PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, uint8 uiTurn)
 {
-	SInt32Vec2	sNose;
-	uint8		uiColour;
-
 	if (uiProp == PR_TerminalDesk)
 	{
 		PutDesk(x, y, iLevel);
@@ -492,12 +489,7 @@ void CBuildingBuilder::PutThing(int32 x, int32 y, int32 iLevel, uint16 uiProp, u
 		mpcGrid->PutProp(x, y, iLevel, uiProp, uiTurn);
 		return;
 	}
-
-	//Its nose's place picks its colour.  Few taxis stand parked.
-	sNose = GetSideStep(GetOppositeSide((ECitySide)uiTurn));
-	sNose.Init(x + (IsTail(uiProp) ? sNose.x : 0), y + (IsTail(uiProp) ? sNose.y : 0));
-	uiColour = PickVehicleColour(GetVehicleKind(uiProp), GetChance(sNose.x, sNose.y, CH_StandingCarColour) * 3 / 4);
-	mpcGrid->PutProp(x, y, iLevel, GetVehicleInColour(uiProp, uiColour), uiTurn);
+	mpcGrid->PutProp(x, y, iLevel, uiProp, uiTurn);
 	mpcGrid->LinkProp(x, y, GetOppositeSide((ECitySide)uiTurn));
 }
 

@@ -234,6 +234,7 @@ void CAreaMovers::AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SIn
 	sMover.pcDepths = &psPicture->cDepths;
 	sMover.sCorner.Init(sFeet.x - PERSON_FEET_X, sFeet.y - PERSON_FEET_Y);
 	sMover.iDepth = sPlace.x + sPlace.y + iNearer;
+	sMover.uiVehicle = BEHAVIOUR_NONE;
 	AddMover(pArea, &sMover, uiWho);
 }
 
@@ -243,7 +244,7 @@ void CAreaMovers::AddPerson(Ptr<CCityArea> pArea, SPersonPicture* psPicture, SIn
 // A picture of a vehicle, or of some of a train, whose middle on the road is at a place.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace)
+void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, SInt32Vec3 sPlace, uint16 uiVehicle)
 {
 	SAreaMover	sMover;
 	SInt32Vec2	sMiddle;
@@ -253,6 +254,7 @@ void CAreaMovers::AddVehicle(Ptr<CCityArea> pArea, SVehiclePicture* psPicture, S
 	sMover.pcDepths = &psPicture->cDepths;
 	sMover.sCorner.Init(sMiddle.x + psPicture->sCorner.x, sMiddle.y + psPicture->sCorner.y);
 	sMover.iDepth = sPlace.x + sPlace.y;
+	sMover.uiVehicle = uiVehicle;
 	AddMover(pArea, &sMover);
 }
 
@@ -324,6 +326,29 @@ void CAreaMovers::FindVehicles(Ptr<CCityArea> pArea, CCityTraffic* pcTraffic, in
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Those that stand in their places in the area, which aren't in its picture as they may drive off.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::FindParked(Ptr<CCityArea> pArea, COwnedVehicles* pcVehicles)
+{
+	SOwnedVehicle*	psVehicle;
+	SInt32Vec3		sMiddle;
+	size			ui;
+
+	for (ui = 0; ui < pcVehicles->NumVehicles(); ui++)
+	{
+		psVehicle = pcVehicles->Get(ui);
+		sMiddle = pcVehicles->GetMiddle(psVehicle);
+		if (IsNear(pArea, sMiddle) && IsBelowTop(pArea, sMiddle))
+		{
+			AddVehicle(pArea, mcVehicles.Get(psVehicle->uiKind, psVehicle->uiColour, (uint8)(pcVehicles->GetFacing(psVehicle) * VEHICLE_HEADINGS_A_SIDE)), sMiddle, (uint16)ui);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Every train's parts that are in the area.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -366,6 +391,7 @@ void CAreaMovers::FindPlumes(Ptr<CCityArea> pArea, int32 iTick)
 	bool				bFlame;
 
 	sMover.pcDepths = NULL;
+	sMover.uiVehicle = BEHAVIOUR_NONE;
 	for (ui = 0; mbPlumes && (ui < pArea->NumShown()); ui++)
 	{
 		psShown = pArea->GetShown(ui);
@@ -407,6 +433,7 @@ void CAreaMovers::FindTurning(Ptr<CCityArea> pArea, int32 iTick)
 	size				ui;
 
 	sMover.pcDepths = NULL;
+	sMover.uiVehicle = BEHAVIOUR_NONE;
 	for (ui = 0; ui < pArea->NumShown(); ui++)
 	{
 		psShown = pArea->GetShown(ui);
@@ -509,6 +536,26 @@ uint16 CAreaMovers::FindWhoAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
 					}
 				}
 			}
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whose vehicle was drawn at a pixel of the area the last time: the nearest, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CAreaMovers::FindVehicleAt(Ptr<CCityArea> pArea, SInt32Vec2 sPoint)
+{
+	size	ui;
+
+	for (ui = masSeen.NumElements(); ui > 0; ui--)
+	{
+		if ((masSeen.Get(ui - 1)->uiVehicle != BEHAVIOUR_NONE) && IsSeenAt(pArea, masSeen.Get(ui - 1), sPoint))
+		{
+			return masSeen.Get(ui - 1)->uiVehicle;
 		}
 	}
 	return BEHAVIOUR_NONE;
@@ -652,6 +699,7 @@ void CAreaMovers::Draw(Ptr<CImage> pImage, Ptr<CCityArea> pArea, CCitySimulation
 	masSeen.ReInit();
 	FindPeople(pArea, pcSimulation);
 	FindVehicles(pArea, pcSimulation->GetTraffic(), pcSimulation->GetTicks());
+	FindParked(pArea, pcSimulation->GetBehaviour()->GetVehicles());
 	FindTrains(pArea, pcSimulation->GetRailway());
 	FindPlumes(pArea, pcSimulation->GetTicks());
 	FindTurning(pArea, pcSimulation->GetTicks());

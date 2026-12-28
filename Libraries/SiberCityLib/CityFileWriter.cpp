@@ -527,6 +527,7 @@ static void AddRecords(SCityFileParts* psParts, CCityMaker* pcMaker, CCityPeople
 	AddSection(psParts, CITY_SECTION_BUS_LINES, pcMaker->mcBuses.GetLines(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_BUS_WAYS, pcMaker->mcBuses.GetWays(), CITY_SECTOR_BYTES);
 	AddSection(psParts, CITY_SECTION_HOMES, &pcPeople->masHomes, CITY_SECTOR_BYTES);
+	AddSection(psParts, CITY_SECTION_PARKING, pcMaker->mcGrid.GetParking(), CITY_SECTOR_BYTES);
 }
 
 

@@ -32,6 +32,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define STREET_RUBBISH_EVERY	11
 #define STREET_VENT_EVERY		29
 #define PARKING_EVERY			3	//A vehicle's two game cells and some room.
+#define PARKING_LEAST			65	//Of 100 such places on the street with the fewest that a vehicle can stand in, and up to 70 more on others.
 #define SERVICE_CHANCE			65		//Of what's at the kerb outside a police station or a hospital being theirs.
 
 
@@ -371,14 +372,13 @@ uint8 CStreetBuilder::GetParkedKind(int32 x, int32 y, ECitySide eKerb)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Vehicles along the kerbs of the streets, once the ground has its heights.
+// Places for vehicles along the kerbs of the streets, once the ground has its heights.
 // Traffic keeps to the left, so what's parked points the way that has the
 // kerb on its left.  Some streets have more than others.
 //
 //////////////////////////////////////////////////////////////////////////
 void CStreetBuilder::Park(CBusLines* pcBuses)
 {
-	static const uint8	auiKinds[] = {VK_Car, VK_Car, VK_Car, VK_Saloon, VK_Saloon, VK_Saloon, VK_Van, VK_Van, VK_Truck};
 	SInt32Vec2			sStep;
 	SInt32Vec2			sBefore;
 	ECitySide			eSide;
@@ -404,7 +404,7 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 				eSide = GetSideAfter(iKerb);
 				sStep = GetSideStep(eSide);
 				iChance = GetChance(x, y, CH_Parked);
-				if ((((sStep.x != 0) ? x : y) % PARKING_EVERY != 0) || (iChance >= 15 + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, CH_ParkedStreet) * 7 / 10))
+				if ((((sStep.x != 0) ? x : y) % PARKING_EVERY != 0) || (iChance >= PARKING_LEAST + GetChance(mpcLayout->GetCell(x, y)->uiRoad, iKerb, CH_ParkedStreet) * 7 / 10))
 				{
 					continue;
 				}
@@ -419,8 +419,7 @@ void CStreetBuilder::Park(CBusLines* pcBuses)
 				if (bRoom && mpcGrid->IsSameGround(x, y, sBefore.x, sBefore.y))
 				{
 					uiKind = GetParkedKind(x, y, (ECitySide)iKerb);
-					uiKind = (uiKind != VK_Max) ? uiKind : auiKinds[GetChance(x, y, CH_ParkedKind) % NUM_ROWS(auiKinds)];
-					ParkVehicle(mpcGrid, x, y, uiKind, GetChance(x, y, CH_ParkedColour), eSide);
+					mpcGrid->PutVehicle(x, y, mpcGrid->GetGroundLevel(x, y), (uiKind != VK_Max) ? uiKind : (uint8)VK_Car, 0, eSide);
 				}
 			}
 		}

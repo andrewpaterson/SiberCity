@@ -234,6 +234,9 @@
     <ClCompile Include="TestRoomParts.cpp">
       <Filter>Source\Pictures</Filter>
     </ClCompile>
+    <ClCompile Include="TestParkingPlaces.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="TestServiceParking.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>

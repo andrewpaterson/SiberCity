@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are being built, on the user's word; parts 1 and 3 are built, and part 2 but for its pictures
-Next: part 4, vehicles with a purpose
+Next: part 4: vehicles that drive by a route from one parking place to another, and then people's own trips by car
 Waiting on the user: the look of the painted doors, under "Questions for you"; parts 5 to 12 wait for their word
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -389,4 +389,20 @@ Part 3, money and banks (2026-12-28)
   - There was no way between the upstairs of two homes in one house. Now it's down one stair and up the other. In five
     cities 3 of 3,150 ways can't be found, and it was 33.
 - Files of cities from before this don't open (version 32).
-- The bank's six pictures are plain until SiberCity Graphics has painted them.
+- The bank's six pictures are painted.
+
+Part 4, vehicles with a purpose (in progress)
+---------------------------------------------
+Built so far: places to park, and vehicles that stand loose in them (2026-12-28).
+- Parked vehicles are no longer part of the ground. A new city has places to park, about 2,000 to 2,800 in a big one, and
+  what stands in them is drawn over the ground as driving vehicles are.
+- Every vehicle is made when the city's founded, near whoever owns it. The police, hospitals and depots have theirs in
+  their own places. Warehouses, factories, depots and shops choose next, up to a fifth of the places, and then
+  households, the richest first.
+- In four big cities one household in 4.7, 5.4, 5.4 and 3.1 has a car. There are two to three cars to each saloon,
+  and 70 to 105 of the cars are taxis. At least one place in twelve is left free.
+- Some cars stand a long way off: 75 to 110 game cells on average, which is up to 190 m, as there isn't room nearer.
+- Vehicles that stand behind each other are 1.3 to 1.6 m apart, and those in car parks 90 cm. The lines between bays
+  are painted again to suit.
+- A little less traffic gets onto the motorway, as each vehicle needs more room.
+- Files of cities from before this don't open (version 33).

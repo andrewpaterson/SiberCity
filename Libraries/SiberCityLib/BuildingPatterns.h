@@ -225,7 +225,7 @@ enum EYardThing
 	YT_VanTail,
 	YT_TruckNose,
 	YT_TruckTail,
-	YT_BayLine,		//Painted along its side, in the ground's pattern.
+	YT_BayLine,		//Only its painted lines, in the ground's pattern.
 	YT_Weeds,
 	YT_Rubbish,
 	YT_Drum,		//With a fire in it.
@@ -243,7 +243,7 @@ struct SBuildingFeatures
 	uint8	uiStyle;
 	uint8	uiUpper;		//The upper of a storey's two levels.
 	uint8	uiWalls;		//The sides with an outside wall, or a roof's parapet, or a yard's fence.
-	uint8	uiBlank;		//Those of them another building is against.
+	uint8	uiBlank;		//Those of them another building is against.  A yard's: those that a line's painted along.
 	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.
 	uint8	uiSide;
 	uint8	uiFront;		//EWallFront of its windows, or its shop's.  ROOF_TERRACE for a roof that's one.

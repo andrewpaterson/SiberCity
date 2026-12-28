@@ -224,7 +224,9 @@ static void TestPeopleFileBroken(CCityFile* pcFile)
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PEOPLE, offsetof(SCityPerson, sWear.auiStyles), 0xffff);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_TIES, offsetof(SCityTies, asTies[1].uiWho), 60000);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_POSTS, offsetof(SCityPost, sPost.uiWho), 60000);
-	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiX), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiPlace), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PARKING, offsetof(SParkingPlace, uiX), 60000);
+	AssertRefused(pcFile, &auiBytes, CITY_SECTION_PARKING, offsetof(SParkingPlace, uiFacing), CS_Max);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiKind), 200);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_VEHICLES, offsetof(SOwnedVehicle, uiOwnerKind), VO_City + 1);
 	AssertRefused(pcFile, &auiBytes, CITY_SECTION_CODES, 0, DOOR_CODES + 1);

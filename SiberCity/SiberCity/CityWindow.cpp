@@ -1053,10 +1053,10 @@ void CCityWindow::Choose(uint16 uiWho)
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ChooseVehicle(SInt32Vec2 sPoint)
 {
-	SAreaPicture*	psShown;
+	uint16	uiVehicle;
 
-	psShown = mpArea->FindShownAt(sPoint);
-	mpsVehicle = (psShown != NULL) ? mpSimulation->GetBehaviour()->GetVehicles()->FindAt(SInt32Vec2(psShown->uiX, psShown->uiY)) : NULL;
+	uiVehicle = mcMovers.FindVehicleAt(mpArea, sPoint);
+	mpsVehicle = (uiVehicle != BEHAVIOUR_NONE) ? mpSimulation->GetBehaviour()->GetVehicles()->Get(uiVehicle) : NULL;
 }
 
 

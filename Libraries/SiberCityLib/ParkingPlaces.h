@@ -1,0 +1,39 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCity
+
+Codaphela SiberCity is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCity is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __PARKING_PLACES_H__
+#define __PARKING_PLACES_H__
+#include "CityGrid.h"
+#include "CityLayout.h"
+
+
+//A car park's bays: across its rows, two of them take up three game cells, with room to walk between each and the next.
+#define PARKING_BAY_CELLS	3
+#define PARKING_BAY_ASIDE	4		//Fine cells further along that the second of the two is than its game cell.
+#define CAR_PARK_LANE		2		//Game cells wide.
+
+
+void		FindParkingPlaces(CCityLayout* pcLayout, CCityGrid* pcGrid);
+SInt32Vec2	GetTailCell(const SParkingPlace* psPlace);
+SInt32Vec3	GetParkedMiddle(CCityGrid* pcGrid, const SParkingPlace* psPlace);
+
+
+#endif // __PARKING_PLACES_H__
+

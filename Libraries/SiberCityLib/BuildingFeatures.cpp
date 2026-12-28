@@ -23,6 +23,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityChance.h"
 #include "LotPlans.h"
 #include "OpenGround.h"
+#include "ParkingPlaces.h"
 #include "TableRows.h"
 
 
@@ -32,7 +33,6 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define BEACON_STOREYS	12
 #define PITCHED_STOREYS	4									//The most a building with a roof that isn't flat has.
-#define CAR_PARK_LANE	2									//Game cells wide, and
 #define CAR_PARK_BAY	2									//as long.
 #define CAR_PARK_ROWS	(CAR_PARK_LANE + 2 * CAR_PARK_BAY)
 #define ODD_EACH		14									//Of 100 units, how many have each of the odd pieces of wall there may be,
@@ -846,20 +846,18 @@ void CBuildingFeatures::GetSharedYard(int32 x, int32 y, SBuildingFeatures* psDes
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Back from the front, two cells of lane then two rows of bays, each two
-// cells long and one wide, again and again.  The lanes meet at both ends.
+// Back from the front, two cells of lane then two rows of bays, each two cells long, again and again.  The lanes meet at both ends.
 //
 //////////////////////////////////////////////////////////////////////////
 void CBuildingFeatures::GetCarPark(int32 x, int32 y, SBuildingFeatures* psDest)
 {
 	SLayoutLot*	psLot;
 	ECitySide	eBack;
+	ECitySide	eAlong;
 	int32		iAlong;
 	int32		iBack;
 	int32		iRow;
-	int32		iChance;
-	int32		iKind;
-	bool		bCar;
+	int32		iAcross;
 
 	psLot = mpcLayout->GetLotAt(x, y);
 	eBack = GetOppositeSide(psLot->eFront);
@@ -871,22 +869,22 @@ void CBuildingFeatures::GetCarPark(int32 x, int32 y, SBuildingFeatures* psDest)
 		return;
 	}
 
-	bCar = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / CAR_PARK_BAY + psLot->cRect.GetTop(), CH_ParkedCar) < 60;
-	iChance = GetChance(iAlong + psLot->cRect.GetLeft(), iBack / CAR_PARK_BAY + psLot->cRect.GetTop(), CH_ParkedCarKind);
-	iKind = (iChance < 25) ? 0 : ((iChance < 65) ? 1 : ((iChance < 87) ? 2 : 3));
-	if (!bCar)
+	//Two bays to three game cells, the second of them half in the third, and a line painted before it and after it.
+	iAcross = (iAlong - CAR_PARK_LANE) % PARKING_BAY_CELLS;
+	eAlong = IsAlongX(psLot->eFront) ? CS_South : CS_East;
+	psDest->uiBlank = (uint8)((iAcross == 1) ? (1 << GetOppositeSide(eAlong)) : ((iAcross == 2) ? (1 << eAlong) : 0));
+	if ((iAcross == 2) || ((iAcross == 1) && (iAlong + 1 >= GetLotLength(psLot) - CAR_PARK_LANE)))
 	{
 		psDest->uiThing = YT_BayLine;
-		psDest->uiSide = (uint8)GetSideAfter(psLot->eFront);
 	}
 	else if ((iRow == 2) || (iRow == 5))
 	{
-		psDest->uiThing = (uint8)(YT_CarNose + iKind * 2);
+		psDest->uiThing = YT_CarNose;
 		psDest->uiSide = (uint8)((iRow == 2) ? psLot->eFront : eBack);
 	}
 	else
 	{
-		psDest->uiThing = (uint8)(YT_CarTail + iKind * 2);
+		psDest->uiThing = YT_CarTail;
 		psDest->uiSide = (uint8)((iRow == 4) ? psLot->eFront : eBack);
 	}
 }

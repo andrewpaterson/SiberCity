@@ -59,6 +59,7 @@ protected:
 	CPatternTable*				mpcPatterns;
 	CPropTable					mcProps;
 	CPropOrder					mcOrder;
+	CArrayTemplate<SParkingPlace>	masParking;		//Where vehicles can stand, a row of the city at a time.
 
 public:
 	void				Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns);
@@ -98,6 +99,7 @@ public:
 	size				GetProps(int32 x, int32 y, SCityProp** ppsProps);
 	bool				HasProps(int32 x, int32 y);
 	SInt32Vec3			GetPropPlace(int32 x, int32 y, const SCityProp* psProp);
+	CArrayTemplate<SParkingPlace>*	GetParking(void);
 
 	uint16				GetKind(int32 iFineX, int32 iFineY, int32 iFineZ);
 	uint16				GetPatternKind(int32 iFineX, int32 iFineY, int32 iFineZ);

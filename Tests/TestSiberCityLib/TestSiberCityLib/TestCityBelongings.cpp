@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
+#include "SiberCityLib/ParkingPlaces.h"
 #include "SiberCityLib/PersonReport.h"
 #include "TestCityHelpers.h"
 
@@ -78,7 +79,7 @@ static void TestValuableTable(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How many of a city's props are gone for now.
+// How many of a city's props are gone for now.  Those where vehicles park always are.
 //
 //////////////////////////////////////////////////////////////////////////
 static int32 CountGone(CCityMaker* pcMaker)
@@ -96,7 +97,7 @@ static int32 CountGone(CCityMaker* pcMaker)
 		{
 			for (uiProps = pcMaker->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
-				iGone += ((psProp->uiState & PROP_GONE) != 0) ? 1 : 0;
+				iGone += (((psProp->uiState & PROP_GONE) != 0) && !IsVehicle(psProp->uiProp)) ? 1 : 0;
 			}
 		}
 	}
@@ -384,15 +385,18 @@ static void TestBoughtAndPawned(CCitySimulation* pcSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every vehicle that's parked is somebody's: the city's own the city's, a van or a truck a workplace's, and most cars a
-// household's, which has one.  It's found from its nose and its tail, and it's said whose it is.
+// Every vehicle is somebody's: the city's own the city's, a van or a truck a workplace's, and a car or a saloon a household's, which
+// has one.  About one home in four or five has.  Each stands alone in a place that it may, and there are places left.  It's found
+// from its nose and its tail, and it's said whose it is.
 //
 //////////////////////////////////////////////////////////////////////////
 static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 {
 	CArrayTemplate<uint8>	auiCars;
 	COwnedVehicles*			pcVehicles;
+	CArrayTemplate<uint8>	auiParked;
 	SOwnedVehicle*			psVehicle;
+	SParkingPlace*			psPlace;
 	SDwelling*				psDwelling;
 	CChars					szText;
 	size					ui;
@@ -400,8 +404,10 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	int32					iWrong;
 	int32					iWithHome;
 	int32					iWithHomeAndCar;
+	int32					iHomes;
 
 	pcVehicles = pcPeople->GetVehicles();
+	InitFilled(&auiParked, pcPeople->GetParts()->pcCity->mcGrid.GetParking()->NumElements(), (uint8)0);
 	InitFilled(&auiCars, pcPeople->GetHouseholds()->NumHouseholds(), (uint8)0);
 	memset(aiOwners, 0, sizeof(aiOwners));
 	iWrong = 0;
@@ -409,8 +415,11 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	{
 		psVehicle = pcVehicles->Get(ui);
 		aiOwners[psVehicle->uiOwnerKind]++;
-		iWrong += (pcVehicles->FindAt(SInt32Vec2(psVehicle->uiX, psVehicle->uiY)) != psVehicle) ? 1 : 0;
-		iWrong += (pcVehicles->FindAt(GetTailCell(psVehicle)) != psVehicle) ? 1 : 0;
+		psPlace = pcVehicles->GetPlace(psVehicle->uiPlace);
+		iWrong += ((*auiParked.Get(psVehicle->uiPlace))++ != 0) ? 1 : 0;
+		iWrong += (pcVehicles->FindAt(SInt32Vec2(psPlace->uiX, psPlace->uiY)) != psVehicle) ? 1 : 0;
+		iWrong += (pcVehicles->FindAt(GetTailCell(psPlace)) != psVehicle) ? 1 : 0;
+		iWrong += (psPlace->uiKeptFor != ((psVehicle->uiOwnerKind == VO_City) ? psVehicle->uiKind : PARKING_FOR_ANY)) ? 1 : 0;
 		if (psVehicle->uiOwnerKind == VO_Household)
 		{
 			iWrong += ((psVehicle->uiKind != VK_Car) && (psVehicle->uiKind != VK_Saloon)) ? 1 : 0;
@@ -431,11 +440,13 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		iWrong += (szText.Length() < 24) ? 1 : 0;
 		szText.Kill();
 	}
+	iHomes = 0;
 	iWithHome = 0;
 	iWithHomeAndCar = 0;
 	for (ui = 0; ui < pcPeople->GetHouseholds()->NumDwellings(); ui++)
 	{
 		psDwelling = pcPeople->GetHouseholds()->GetDwelling((uint16)ui);
+		iHomes += (psDwelling->uiHousehold != BEHAVIOUR_NONE) ? 1 : 0;
 		if ((psDwelling->uiHousehold != BEHAVIOUR_NONE) && (GetCarChance(pcHomes->GetArea(ui)->uiKind) > 50))
 		{
 			iWithHome++;
@@ -443,11 +454,14 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 		}
 	}
 	gcLogger.Info2(IntToString((int32)pcVehicles->NumVehicles()), " vehicles are parked: ", IntToString(aiOwners[VO_Household]), " are households', ", IntToString(aiOwners[VO_Work]), " for work and ", IntToString(aiOwners[VO_City]), " the city's.  ",
-		IntToString(iWithHomeAndCar), " of ", IntToString(iWithHome), " with a home of their own have one", NULL);
+		IntToString(iWithHomeAndCar), " of ", IntToString(iWithHome), " with a home of their own have one, and ", IntToString(iHomes), " households live somewhere", NULL);
 	AssertInt(0, iWrong);
 	AssertTrue(aiOwners[VO_Work] > 0);
 	AssertTrue(aiOwners[VO_City] > 0);
 	AssertTrue(iWithHomeAndCar * 3 > iWithHome);
+	AssertTrue(aiOwners[VO_Household] * 6 > iHomes);
+	AssertTrue(aiOwners[VO_Household] * 2 < iHomes);
+	AssertTrue(pcVehicles->NumVehicles() * 6 < auiParked.NumElements() * 5);
 	AssertTrue(pcVehicles->FindAt(SInt32Vec2(-5, -5)) == NULL);
 
 	//What's one household's can become another's.
@@ -458,6 +472,7 @@ static void TestVehiclesOwned(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 	AssertInt(3, psVehicle->uiOwner);
 	AssertTrue(pcVehicles->FindOf((uint16)iWithHome) == NULL);
 	psVehicle->uiOwner = (uint16)iWithHome;
+	auiParked.Kill();
 	auiCars.Kill();
 }
 

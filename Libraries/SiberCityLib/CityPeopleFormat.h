@@ -112,19 +112,16 @@ struct SCityTies
 DATA_OF_FIXED_WIDTH(SCityTies, 64);
 
 
-//A vehicle that stands parked, and whose it is.
+//A vehicle and whose it is.
 struct SOwnedVehicle
 {
-	uint16			uiX;			//The game cell its nose is in,
-	uint16			uiY;
-	uint8			uiLevel;		//and which level of that column's it stands on.
-	uint8			uiFacing;		//ECitySide.
+	uint16			uiPlace;		//The SParkingPlace that it stands in.
+	uint16			uiOwner;		//A household, a workplace's area (in a file its SCityHome), or BEHAVIOUR_NONE for the city's own.
 	uint8			uiKind;			//EVehicleKind.
 	uint8			uiColour;
 	uint8			uiOwnerKind;	//EVehicleOwner.
 	uint8			uiPad;
-	uint16			uiOwner;		//A household, a workplace's area (in a file its SCityHome), or BEHAVIOUR_NONE for the city's own.
-	uint16			auiPad[2];
+	uint16			auiPad[4];
 };
 
 DATA_OF_FIXED_WIDTH(SOwnedVehicle, 16);

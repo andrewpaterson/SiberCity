@@ -34,7 +34,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define TRAFFIC_MOTORWAY_SPEED	250		//18 m a second.
 #define TRAFFIC_QUICKEN			2		//How much faster it can be the tick after.
 #define TRAFFIC_BRAKE			4
-#define TRAFFIC_GAP				200		//Between two that are standing still.
+#define TRAFFIC_GAP				378		//Between two that are standing still: 1.3 m, for somebody to walk between them,
+#define TRAFFIC_GAP_MORE		88		//and up to 30 cm more, as whoever drives keeps.
 #define TRAFFIC_STOP_GAP		150		//And in front of a crossing.
 #define TRAFFIC_SLIP_GAP	400		//And of a slip road, that's crossed so tightly that a tail swings back out.
 #define TRAFFIC_ASK_EARLY		600		//It asks to cross this much before it would have to brake.
@@ -187,6 +188,7 @@ int32 GetSquareRoot(int32 iSquare)
 static int32 GetBrakingFar(int32 iSpeed) { return iSpeed * iSpeed / (2 * TRAFFIC_BRAKE); }
 static int32 GetSpeedFor(int32 iSlow, int32 iFar) { return GetSquareRoot(iSlow * iSlow + 2 * TRAFFIC_BRAKE * Lesser(Greater(iFar, 0), TRAFFIC_FAR_OFF)); }
 static int32 GetGap(uint8 uiKind, uint8 uiOther, int32 iApart) { return iApart - (gasVehicleKinds[uiKind].iLength + gasVehicleKinds[uiOther].iLength) / 2 - TRAFFIC_GAP; }
+static int32 GetGapMore(size uiVehicle) { return (int32)(HashMix32((uint32)uiVehicle) % TRAFFIC_GAP_MORE); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1805,11 +1807,11 @@ bool CCityTraffic::HasRoom(uint16 uiLane, int32 iLength)
 			psVehicle = masVehicles.Get(psJunction->auiVehicles[i]);
 			if ((psVehicle->uiLeaving != psLane->uiFrom) && (psVehicle->uiNext == uiLane))
 			{
-				iRoom -= gasVehicleKinds[psVehicle->uiKind].iLength + TRAFFIC_GAP;
+				iRoom -= gasVehicleKinds[psVehicle->uiKind].iLength + TRAFFIC_GAP + TRAFFIC_GAP_MORE;
 			}
 		}
 	}
-	return iRoom >= iLength + TRAFFIC_GAP;
+	return iRoom >= iLength + TRAFFIC_GAP + TRAFFIC_GAP_MORE;
 }
 
 
@@ -1965,7 +1967,7 @@ int32 CCityTraffic::GetRoom(SCityVehicle* psVehicle)
 	if (!psVehicle->bCrossing && (psVehicle->uiAhead != CITY_NONE))
 	{
 		psOther = masVehicles.Get(psVehicle->uiAhead);
-		return GetGap(psVehicle->uiKind, psOther->uiKind, psOther->iAlong - psVehicle->iAlong);
+		return GetGap(psVehicle->uiKind, psOther->uiKind, psOther->iAlong - psVehicle->iAlong) - GetGapMore(GetIndex(psVehicle));
 	}
 	if (psLane->uiTo == CITY_NONE)
 	{

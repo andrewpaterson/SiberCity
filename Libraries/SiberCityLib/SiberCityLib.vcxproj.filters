@@ -447,6 +447,9 @@
     <ClCompile Include="RoomSpots.cpp">
       <Filter>Source\Indoors</Filter>
     </ClCompile>
+    <ClCompile Include="ParkingPlaces.cpp">
+      <Filter>Source\Layout</Filter>
+    </ClCompile>
     <ClCompile Include="ServiceParking.cpp">
       <Filter>Source\Layout</Filter>
     </ClCompile>
@@ -853,6 +856,9 @@
     </ClInclude>
     <ClInclude Include="RoomSpots.h">
       <Filter>Source\Indoors</Filter>
+    </ClInclude>
+    <ClInclude Include="ParkingPlaces.h">
+      <Filter>Source\Layout</Filter>
     </ClInclude>
     <ClInclude Include="ServiceParking.h">
       <Filter>Source\Layout</Filter>

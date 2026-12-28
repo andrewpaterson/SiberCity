@@ -165,7 +165,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				bThing = false;
 				for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
 				{
-					bThing |= DrawExpectedProp(pcGrid, pcStore, pArea, pcDest, x, y, z, psProp, sNorth);
+					bThing |= ((psProp->uiState & PROP_GONE) == 0) && DrawExpectedProp(pcGrid, pcStore, pArea, pcDest, x, y, z, psProp, sNorth);
 					psProp++;
 				}
 				if (bCell && bThing && pcStore->FindPart(&uiPicture, bCut ? RP_CutFront : RP_Front))
@@ -479,3 +479,17 @@ bool LoadBytes(CCityFile* pcFile, uint8* puiBytes, size uiBytes)
 	cFile.Kill();
 	return bResult;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// So that only what drives is drawn.
+//
+//////////////////////////////////////////////////////////////////////////
+void ClearParked(CCityMaker* pcMaker, COwnedVehicles* pcVehicles)
+{
+	pcVehicles->Kill();
+	pcVehicles->Init();
+	pcVehicles->SetGrid(&pcMaker->mcGrid);
+}
+

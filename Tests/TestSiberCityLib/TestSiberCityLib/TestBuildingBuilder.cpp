@@ -920,10 +920,12 @@ void TestPropsOfCity(void)
 		iSigns += aiProps[i];
 	}
 	AssertTrue(iSigns > 20);
+
+	//Only a car marks each place to park, whatever comes to stand there.
 	for (i = 0; i < VEHICLE_KINDS * VEHICLE_COLOURS; i++)
 	{
 		uiNose = GetVehicleProp((uint8)(i / VEHICLE_COLOURS), (uint8)(i % VEHICLE_COLOURS));
-		AssertTrue(aiProps[uiNose] > 0);
+		AssertTrue((aiProps[uiNose] > 0) == (i == VK_Car));
 		AssertInt(aiProps[uiNose], aiProps[GetOtherHalf(uiNose)]);
 	}
 	iHung = 0;

@@ -127,5 +127,8 @@ void AssertSection(CCityFile* pcFile, uint16 uiSection, CArrayTemplate<M>* pasEx
 }
 
 
+void ClearParked(CCityMaker* pcMaker, COwnedVehicles* pcVehicles);
+
+
 #endif // __TEST_CITY_HELPERS_H__
 

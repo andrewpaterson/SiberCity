@@ -650,6 +650,7 @@ void TestAreaMovers(void)
 	InitTestPaths(&cPaths, &cMaker);
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 0, 40, 0);
 	pcPeople = pSimulation->GetBehaviour();
+	ClearParked(&cMaker, pcPeople->GetVehicles());
 	AssertTrue(pcPeople->NumWhos() > 0);
 	sNowhere = GetInsideOf(cMaker.mcRecords.GetLot(0));
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)

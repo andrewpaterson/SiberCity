@@ -42,6 +42,7 @@ void CCityGrid::Init(int32 iWidth, int32 iDepth, CPatternTable* pcPatterns)
 	mcOrder.Init(&mcProps);
 	msRegions.Init((iWidth + REGION_SIZE - 1) >> REGION_SHIFT, (iDepth + REGION_SIZE - 1) >> REGION_SHIFT);
 	msSize.Init(msRegions.x << REGION_SHIFT, msRegions.y << REGION_SHIFT);
+	masParking.Init();
 	masRegions.Init();
 	masRegions.AddNum((size)msRegions.x * msRegions.y);
 	for (ui = 0; ui < masRegions.NumElements(); ui++)
@@ -73,6 +74,7 @@ void CCityGrid::Kill(void)
 		masRegions.Get(ui)->asRuns.Kill();
 	}
 	masRegions.Kill();
+	masParking.Kill();
 	mcOrder.Kill();
 	mcProps.Kill();
 	mpcPatterns = NULL;
@@ -88,6 +90,7 @@ int32 CCityGrid::GetDepth(void) const { return msSize.y; }
 CPatternTable* CCityGrid::GetPatterns(void) const { return mpcPatterns; }
 CPropTable* CCityGrid::GetPropTable(void) { return &mcProps; }
 size CCityGrid::NumRegions(void) const { return masRegions.NumElements(); }
+CArrayTemplate<SParkingPlace>* CCityGrid::GetParking(void) { return &masParking; }
 SInt32Vec2 CCityGrid::GetRegionCounts(void) const { return msRegions; }
 SCityRegion* CCityGrid::GetRegion(size uiRegion) { return masRegions.Get(uiRegion); }
 

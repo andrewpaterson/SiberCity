@@ -26,6 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LineBuilder.h"
 #include "LineFittings.h"
 #include "OpenGround.h"
+#include "ParkingPlaces.h"
 #include "PropGroups.h"
 #include "RoomFurnisher.h"
 #include "ServiceParking.h"
@@ -253,6 +254,7 @@ void CCityMaker::Build(uint32 uiSeed, int32 iRelief)
 	cBuildings.Kill();
 	cStreets.Kill();
 
+	FindParkingPlaces(&mcLayout, &mcGrid);
 	mcPictures.Gather(&mcGrid);
 }
 

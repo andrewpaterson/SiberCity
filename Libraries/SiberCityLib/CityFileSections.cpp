@@ -66,6 +66,7 @@ static const uint16	gaauiSections[][2] =
 	{CITY_SECTION_CODES, sizeof(uint16)},
 	{CITY_SECTION_TOLD, sizeof(SToldCode)},
 	{CITY_SECTION_POCKETS, sizeof(uint16)},
+	{CITY_SECTION_PARKING, sizeof(SParkingPlace)},
 };
 
 

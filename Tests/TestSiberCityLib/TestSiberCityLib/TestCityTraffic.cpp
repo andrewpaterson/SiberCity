@@ -166,6 +166,10 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	int32					iPeople;
 	int32					iTurned;
 	int32					iNose;
+	int32					iBetween;
+	int32					iLeast;
+	int32					iPairs;
+	int32					iClose;
 	int64					iFar;
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, TEST_TRAFFIC_PEOPLE);
@@ -181,6 +185,9 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 	iLongest = 0;
 	iPeople = 0;
 	iTurned = 0;
+	iLeast = INT32_MAX;
+	iPairs = 0;
+	iClose = 0;
 	iFar = 0;
 	for (iTick = 0; iTick < TEST_TRAFFIC_TICKS; iTick++)
 	{
@@ -209,6 +216,14 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 				iAgainst += (eLight == TL_Red) ? 1 : 0;
 			}
 
+			//Between two that stand behind each other there's room for somebody, and mostly no more than that.
+			if ((*piStill > 40) && (psVehicle->uiAhead != CITY_NONE) && (*aiStill.Get(psVehicle->uiAhead) > 40) && !psVehicle->bCrossing && (pcTraffic->GetVehicle(psVehicle->uiAhead)->iStands == 0))
+			{
+				iBetween = pcTraffic->GetVehicle(psVehicle->uiAhead)->iAlong - psVehicle->iAlong - (gasVehicleKinds[psVehicle->uiKind].iLength + gasVehicleKinds[pcTraffic->GetVehicle(psVehicle->uiAhead)->uiKind].iLength) / 2;
+				iLeast = Lesser(iLeast, iBetween);
+				iPairs++;
+				iClose += (iBetween <= 466) ? 1 : 0;
+			}
 		}
 		iTouching += ((iTick & 3) == 0) ? CountTouching(pcTraffic) : 0;
 
@@ -225,6 +240,9 @@ void TestCityTrafficDrive(CCityMaker* pcMaker)
 		}
 	}
 
+	gcLogger.Info2(IntToString(iClose), " of ", IntToString(iPairs), " times that two stand behind each other they're from ", IntToString(iLeast), " to 466 units apart", NULL);
+	AssertTrue(iLeast >= 378);
+	AssertTrue(iClose * 4 > iPairs * 3);
 	AssertInt(0, iTouching);
 	AssertInt(0, iOffRoad);
 	AssertInt(0, iOnPeople);
@@ -555,6 +573,7 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 	}
 
 	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 3 * 60, 1, 1);
+	ClearParked(pcMaker, pSimulation->GetBehaviour()->GetVehicles());
 	cMovers.Init(&pcMaker->mcGrid, &cStore, NULL);
 	cMovers.SetPlumes(false);
 	//Every object is checked each time one is added in a debug build, which is too slow for an area's pictures, so they're
@@ -599,6 +618,67 @@ void TestVehiclePictures(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's parked is drawn in its place, and somebody's who clicks on the middle of it, but for a few that something stands before.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestParkedDrawn(CCityMaker* pcMaker)
+{
+	CPictureStore			cStore;
+	Ptr<CCitySimulation>	pSimulation;
+	CAreaMovers				cMovers;
+	CArrayTemplate<uint32>	auiBefore;
+	Ptr<CCityArea>			pArea;
+	COwnedVehicles*			pcVehicles;
+	SParkingPlace*			psPlace;
+	SInt32Vec3				sMiddle;
+	SInt32Vec2				sPoint;
+	size					ui;
+	int32					iTried;
+	int32					iFound;
+	int32					iChanged;
+
+	cStore.Init(&pcMaker->mcGrid, &pcMaker->mcPictures, NULL);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 3 * 60, 1, 1);
+	pcVehicles = pSimulation->GetBehaviour()->GetVehicles();
+	cMovers.Init(&pcMaker->mcGrid, &cStore, NULL);
+	cMovers.SetPlumes(false);
+	AssertTrue(pcVehicles->NumVehicles() > 20);
+	gcObjects.DisableValidation();
+	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, &cStore, 240, 200, BD_Max);
+	iTried = 0;
+	iFound = 0;
+	for (ui = 0; ui < pcVehicles->NumVehicles(); ui += 1 + pcVehicles->NumVehicles() / 20)
+	{
+		psPlace = pcVehicles->GetPlace(pcVehicles->Get(ui)->uiPlace);
+		AssertTrue(pArea->Show(SInt32Vec2(psPlace->uiX, psPlace->uiY), 1));
+		KeepColours(pArea->GetImage(), &auiBefore);
+		cMovers.Forget();
+		cMovers.Draw(pArea->GetImage(), pArea, &pSimulation);
+		iChanged = CountChangedColours(pArea->GetImage(), &auiBefore);
+		sMiddle = pcVehicles->GetMiddle(pcVehicles->Get(ui));
+		sMiddle.z += 3 * WALK_UNITS;
+		sPoint = GetMoverPlace(pArea, sMiddle);
+		iTried++;
+		iFound += ((iChanged > 100) && (cMovers.FindVehicleAt(pArea, sPoint) == ui)) ? 1 : 0;
+		cMovers.Erase(pArea->GetImage());
+		AssertInt(0, CountChangedColours(pArea->GetImage(), &auiBefore));
+		auiBefore.Kill();
+	}
+	gcLogger.Info2(IntToString(iFound), " of ", IntToString(iTried), " parked vehicles are seen and found", NULL);
+	AssertTrue(iTried > 10);
+	AssertTrue(iFound * 3 > iTried * 2);
+	AssertInt(BEHAVIOUR_NONE, cMovers.FindVehicleAt(pArea, SInt32Vec2(-5, -5)));
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pArea = NULL;
+	cMovers.Kill();
+	pSimulation = NULL;
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCityTraffic(void)
@@ -616,6 +696,7 @@ void TestCityTraffic(void)
 	TestCityTrafficLights(&cMaker);
 	TestCityTrafficSame(&cMaker);
 	TestVehiclePictures(&cMaker);
+	TestParkedDrawn(&cMaker);
 	TestVehicleTurns(&cMaker);
 	TestCityTrafficDrive(&cMaker);
 	cMaker.Kill();

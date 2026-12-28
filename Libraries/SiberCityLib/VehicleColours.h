@@ -49,7 +49,6 @@ struct SVehicleColour
 
 
 uint8	PickVehicleColour(uint8 uiKind, int32 iChance);
-void	ParkVehicle(class CCityGrid* pcGrid, int32 x, int32 y, uint8 uiKind, int32 iChance, ECitySide eSide);
 void	ColourVehicle(CColourPicture* pcPicture, uint8 uiKind, uint8 uiColour);
 bool	HasBeacons(uint8 uiKind);
 uint8	GetBeaconColour(uint8 uiColour, int32 iTick);

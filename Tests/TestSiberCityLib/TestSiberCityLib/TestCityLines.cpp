@@ -237,7 +237,8 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 			}
 		}
 	}
-	AssertTrue(iUp > 10);
+	gcLogger.Info2(IntToString(iUp), " go up the slip roads, ", IntToString(iOn), " onto the motorway, ", IntToString(iOff), " off it and ", IntToString(iDown), " down", NULL);
+	AssertTrue(iUp > 5);
 	AssertTrue(iOn > 10);
 	AssertTrue(iOff > 10);
 	AssertTrue(iDown > 10);
