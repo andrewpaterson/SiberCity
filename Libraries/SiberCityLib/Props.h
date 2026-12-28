@@ -918,8 +918,14 @@ enum EProp
 	PR_CashTrolley,
 	PR_RopePosts,
 	PR_SlipDesk,
+	PR_CarPlinth,
+	PR_SalesDesk = PR_CarPlinth + 6,
+	PR_NeonCar,
+	PR_NeonOldCar = PR_NeonCar + 2,
+	PR_PriceStand = PR_NeonOldCar + 2,
+	PR_LampString,
 
-	PR_OtherColours,	//The vehicles again, in each of their colours but the first: the four of a colour together.
+	PR_OtherColours = PR_LampString + 2,	//The vehicles again, in each of their colours but the first: the four of a colour together.
 
 	PR_PoliceCarNose = PR_OtherColours + VEHICLE_KINDS * 2 * (VEHICLE_COLOURS - 1),	//The city's own vehicles, in one colour each.
 	PR_PoliceCarTail,
@@ -974,6 +980,7 @@ bool	IsBigScreen(uint16 uiProp);
 bool	IsSign(uint16 uiProp);			//A shop's.
 bool	IsNeon(uint16 uiProp);			//A sign or a tube that's lit in colours.
 bool	IsNeonTube(uint16 uiProp);
+bool	IsCarSign(uint16 uiProp);		//A car dealer's, in neon.
 bool	IsHung(uint16 uiProp);
 bool	IsOnWallFace(uint16 uiProp);
 bool	IsSteps(uint16 uiProp);			//Up to a door.

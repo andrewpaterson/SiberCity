@@ -737,7 +737,8 @@ uint16 GetVehicleInColour(uint16 uiVehicle, uint8 uiColour)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walkway)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)); }
+bool IsCarSign(uint16 uiProp) { return (uiProp >= PR_NeonCar) && (uiProp < PR_PriceStand); }
+bool IsHung(uint16 uiProp) { return ((uiProp >= PR_Balcony) && (uiProp < PR_Walkway)) || ((uiProp >= PR_Posters) && (uiProp < PR_PlaneLush)) || IsCarSign(uiProp); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -775,7 +776,7 @@ bool IsNeonTube(uint16 uiProp)
 bool IsNeon(uint16 uiProp)
 {
 	return IsSign(uiProp) || ((uiProp >= PR_BladeSign) && (uiProp < PR_Walkway)) || ((uiProp >= PR_NeonBowlPink) && (uiProp < PR_DeadBowl)) || (GetPlainProp(uiProp) == PR_NeonTotem) || (uiProp == PR_BasementSteps) || (uiProp == PR_SubwayEntrance) ||
-		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard));
+		((uiProp >= PR_RoofNeon) && (uiProp < PR_BigBillboard)) || IsCarSign(uiProp);
 }
 
 

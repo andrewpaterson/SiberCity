@@ -32,6 +32,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PLINTH_RADIUS	6.8
 #define PLINTH_LAMPS	9.0			//Degrees from one to the next, round its ends,
 #define PLINTH_STEP		1.15		//and how far along its sides.
+#define LAMPS_HIGH		15.5
+#define LAMPS_SAG		1.8
+#define LAMPS_ALONG		12
+#define LAMP_OUT		7			//One's gone.
 
 
 const SPaint	gsDealerSteel = {122, 138, 146, false};
@@ -173,6 +177,92 @@ static void MakeSalesDesk(CModels* pcModels)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A card on a post, tipped back to be read, with what a car costs in letters nobody can read.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakePriceStand(CModels* pcModels)
+{
+	CModel*	pcModel;
+
+	pcModel = pcModels->Add("price stand");
+	pcModel->Cylinder(2, 4, 4, 1.3, 0, .35, MetalPaint(gsDealerDark), FK_Pole);
+	pcModel->Cylinder(2, 4, 4, 1, .35, .55, MetalPaint(gsDealerChrome));
+	pcModel->Cylinder(2, 4, 4, .3, .55, 5, MetalPaint(gsDealerChrome), FK_Pole);
+	pcModel->Box(2, 3.7, 4.6, 6, 4.2, 8, [](const SPoint& p, const SPoint& n)
+	{
+		if (n.y > .5)
+		{
+			if ((p.x < 2.3) || (p.x > 5.7) || (p.z < 4.9) || (p.z > 7.7))
+			{
+				return gsDealerChrome;
+			}
+			if (p.z > 6.8)
+			{
+				return gsRed2;
+			}
+			return ((p.z > 5.3) && (p.z < 6.4) && (PyMod(p.x - 2.6, .8) < .5)) ? gsInk : Times(gsHomesPaper, 1.2);
+		}
+		return (n.z > .5) ? Times(gsDealerChrome, 1.2) : ((n.y < -.5) ? gsDealerTeal : Times(gsDealerChrome, .7));
+	}, FK_Pole);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The cord hangs lower in its middle.
+//
+//////////////////////////////////////////////////////////////////////////
+static float64 GetCordHeight(float64 fAlong)
+{
+	return LAMPS_HIGH - 4 * LAMPS_SAG * fAlong * (1 - fAlong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Small lamps and pennants on a cord from one post to the other, high enough to walk under.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeLampString(CModels* pcModels)
+{
+	const SPaint	asPennants[] = {gsRed2, gsHomesPaper, gsDealerTeal};
+	CModel*			pcModel;
+	SPoint			sFrom;
+	SPoint			sTo;
+	float64			x;
+	int32			i;
+
+	pcModel = pcModels->Add("lamp string", 2, 1, 2);
+	pcModel->Room(0, 3, 0, 1, 5, 16, FK_Pole);
+	pcModel->Room(15, 3, 0, 16, 5, 16, FK_Pole);
+	pcModel->Room(1, 3, 12, 15, 5, 16, FK_Pole);		//The cord's, and what hangs from it.
+	for (i = 0; i < 2; i++)
+	{
+		x = (i == 0) ? .6 : 15.4;
+		pcModel->Cylinder(2, x, 4, .55, 0, .5, MetalPaint(gsDealerDark), FK_Pole);
+		pcModel->Cylinder(2, x, 4, .25, .5, LAMPS_HIGH + .6, MetalPaint(gsDealerSteel), FK_Pole);
+	}
+	for (i = 0; i < LAMPS_ALONG; i++)
+	{
+		sFrom = SPoint(.6 + i * 14.8 / LAMPS_ALONG, 4, GetCordHeight((float64)i / LAMPS_ALONG));
+		sTo = SPoint(.6 + (i + 1) * 14.8 / LAMPS_ALONG, 4, GetCordHeight((float64)(i + 1) / LAMPS_ALONG));
+		pcModel->Wire(sFrom, sTo, gsInk);
+		if (i == 0)
+		{
+			continue;
+		}
+		if ((i % 2) != 0)
+		{
+			pcModel->Ball(SPoint(sFrom.x, 4, sFrom.z - .45), .42, (i == LAMP_OUT) ? Times(gsDealerSteel, .6) : gsDealerLamp)->Keep(i != LAMP_OUT);
+			continue;
+		}
+		pcModel->Quad(SPoint(sFrom.x - .55, 4, sFrom.z - .1), SPoint(sFrom.x + .55, 4, sFrom.z - .1), SPoint(sFrom.x - .55, 4, sFrom.z - 1.5), asPennants[(i / 2) % 3]);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where cars are sold.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -181,5 +271,7 @@ void AddDealerModels(CModels* pcModels)
 	MakeCarPlinth(pcModels);
 	MakeSalesDesk(pcModels);
 	AddCarSigns(pcModels);
+	MakePriceStand(pcModels);
+	MakeLampString(pcModels);
 }
 

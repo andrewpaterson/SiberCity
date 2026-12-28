@@ -36,6 +36,7 @@ A picture that hasn't changed isn't written again.
 | `IndoorModels`, `OutdoorModels` | More for rooms, and more for streets, parks, yards, roofs, the canal and the lines, with other designs of lamps, bins and benches |
 | `TreasureModels` | The ornaments of the rich |
 | `MoneyModels` | What's in banks |
+| `DealerModels` | A car dealer's. The plinth is half of one: two make a whole, the second turned round. Its neon cars are in `NeonModels` |
 | `PlainModels` | The four whose cells are in `Props.cpp` |
 | `BackModels` | The backs of what has a front: a table says which props have one, and whether it's a cabinet's, a machine's, a television's, a padded one or a board |
 

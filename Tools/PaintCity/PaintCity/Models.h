@@ -61,7 +61,7 @@ void	AddIndoorModels(CModels* pcModels);
 void	AddOutdoorModels(CModels* pcModels);
 void	AddTreasureModels(CModels* pcModels);
 void	AddMoneyModels(CModels* pcModels);
-void	AddDealerModels(CModels* pcModels);		//Not among those yet: only a sample.
+void	AddDealerModels(CModels* pcModels);
 void	AddBacks(CModels* pcModels);				//To those of them that would be plain from behind.
 void	AddTurningModels(CModels* pcModels, int32 iTurns);
 void	AddPlainModels(CModels* pcModels);			//Not among those.
