@@ -1,6 +1,6 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are built, on the user's word
-Next: part 5, the slum and the prison, once the user says so
-Waiting on the user: parts 5 to 12 wait for their word
+Next: part 5, everything belongs to somebody, once its questions are answered and the user says so
+Waiting on the user: the questions about part 5, and their word for parts 5 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
 ============================================================
@@ -11,7 +11,7 @@ What it is
 - Steps 12 and 17 of WalkingAndBehaviourPlan.txt, planned with the user on 2026-12-27.  All that's under "What you've
   decided" is the user's.  The numbers that aren't there are Claude's, to change on their word.
 
-There are twelve parts in three groups, in the order I'd build them. Each is tested, looked at and committed by
+There are thirteen parts in three groups, in the order I'd build them. Each is tested, looked at and committed by
 itself, and not pushed.
 
 What this read-through changed
@@ -25,7 +25,7 @@ I counted a big city of 9,500 people, and some of what the plan took for granted
   would have about one saloon to three cars.
 - Too many enforcers. Two on duty at every station would be 78 of them, against 113 police. They come by van, so I'd
   base them at the four biggest stations only, which makes 24.
-- Children with one grown person. That's more than half of the 395 homes with children, so part 7 now says who takes
+- Children with one grown person. That's more than half of the 395 homes with children, so part 8 now says who takes
   them in.
 - Enough people for the new jobs. Some 1,700 grown people have no work, and drivers, guards, tellers and medics need
   about 400.
@@ -110,7 +110,34 @@ A. Things and places
 - The hard part: parked vehicles are drawn as part of the ground and have to come loose from it, and there must be
   free places to park in.
 
-5. A slum district, and a prison
+5. Everything belongs to somebody
+---------------------------------
+What you've said (2026-12-28):
+- Everything's owned. All that's in a factory belongs to the factory's corporation, and a person owns that.
+- All that's in a home belongs to people, and so do cars.
+
+How it is today:
+- Only the 36 kinds of things to own, and vehicles, are anybody's. Beds, machines, counters and desks are nobody's.
+- A firm's van belongs to its place of work, and no person owns that. 44 of a big city's 1,900 vehicles are nobody's.
+- Money comes from nowhere and goes nowhere: wages are made up on the day, and what's paid in a shop or as rent is gone.
+- A big city has about 690 firms and works, 770 shops and 330 stalls.
+
+What I'd build:
+- Corporations: each has a name, an owner who lives in the city, and one or more places of work. Whatever stands in
+  those places is the corporation's: machines, crates, desks, stock and vans.
+- Homes: what stands in one belongs to the household, or to one of them if it's theirs alone, such as their bed. In a
+  dormitory or a pod only their own small things do, and the bed is the landlord's.
+- Buildings: each belongs to a corporation or a person too, and that's who the rent is for.
+- The city's own: streets, lamps, parks, police stations, schools, hospitals and the shrines, with all that's in them.
+- Vehicles: those that are nobody's go to the city or to a corporation, so that every one has an owner.
+- What you see: clicking on a thing says whose it is and who owns that corporation, and clicking on a person says what
+  they own. Clicking on things in rooms is new, as only people and vehicles can be clicked on today.
+- How it's kept: a thing's owner is worked out from the place it stands in, and only written down where it differs. A
+  big city has far too many things to keep a note for each.
+- What later parts get from it: something to steal and somebody who misses it, an heir for a corporation when its
+  owner dies, and businesses for organised crime to own as a front.
+
+6. A slum district, and a prison
 --------------------------------
 They're built together, so that the city's land only changes once.
 - The slum: by the factories, the railway, the canal or under the motorway, of patched steel, containers and pipes,
@@ -121,19 +148,19 @@ They're built together, so that the city's land only changes once.
   takes what people can pay. Most who live there work elsewhere, and help each other sooner than people in flats do.
   There's little to steal.
 - The prison: a wall with towers, cells, a canteen, a workshop, a yard and a visiting room. By a rough reckoning it
-  holds about 50 in a big city, and a handful in a small one. It stands empty until part 9.
+  holds about 50 in a big city, and a handful in a small one. It stands empty until part 10.
 
 B. Life and death
 =================
 
-6. Help that comes when it's called
+7. Help that comes when it's called
 -----------------------------------
 - Half the people live over an hour and a half's walk from anywhere medical, and over two hours from a police station.
   So ambulances and police cars drive there with lights on, and others make way.
 - People run to a call box in the street or a telephone in a shop. Officers have a radio on their back.
 - Police cars can chase a stolen one. Neither obeys the lights, and people jump out of the way.
 
-7. Badly hurt, and death
+8. Badly hurt, and death
 ------------------------
 - Badly hurt: they go down, and die in about an hour of city time without help. That's a minute watched.
 - Saved: a clinic's street medic keeps them alive until the ambulance comes with sealing foam and living blood. After
@@ -155,7 +182,7 @@ B. Life and death
 - Newcomers come by train some days later. They're of all ages, families with children among them, as nobody's born or
   grows older yet.
 
-8. Sadness and grief
+9. Sadness and grief
 --------------------
 Nobody in the city is ever sad today. Sadness has a depth and somebody it's for, and fades week by week. The part
 about couples doesn't need death, so it could be built any time.
@@ -174,8 +201,8 @@ about couples doesn't need death, so it could be built any time.
 C. Crime
 ========
 
-9. Crimes that need no gang
----------------------------
+10. Crimes that need no gang
+----------------------------
 - How much, in a big city each day: about 20 shopliftings, 8 muggings, 6 burglaries and 3 car thefts. A small city has
   fewer, by its size.
 - Shoplifting: something under a coat. The shopkeeper may notice, shout and give chase.
@@ -189,7 +216,7 @@ C. Crime
   their home if somebody pays the rent. What's found goes to the evidence room and then back to its owner. Victims
   feel unsafe for some days, and nobody is robbed again and again.
 
-10. Weapons, police and enforcers
+11. Weapons, police and enforcers
 ---------------------------------
 They come together, so that there's never a gang nobody can stop.
 - Weapons are things people own: pipes, knives, pistols, shotguns and automatics. Most people have none, and most who
@@ -208,7 +235,7 @@ They come together, so that there's never a gang nobody can stop.
 - Enforcers are the police's only, always in heavy armour with a heavy weapon. They come by armoured van, then walk
   and never run. Only an automatic held on them for long brings one down.
 
-11. Gangs and feuds
+12. Gangs and feuds
 -------------------
 - How many: in a big city two crime families with two gangs each, and four free gangs. In a small one, one family with
   one gang, and one free gang. 15 to 30 people in each.
@@ -226,7 +253,7 @@ They come together, so that there's never a gang nobody can stop.
 - Feuds: meeting a rival starts with a stare or a shove. A killing is paid back within days, and streets change hands
   with who wins. Witnesses can be frightened into silence, and a detective asks round for some days.
 
-12. Organised crime's own jobs
+13. Organised crime's own jobs
 ------------------------------
 - Home robbery, every two or three days: two to four force their way in while people are there, for a safe, an
   ornament, or because somebody won't pay. The victims sleep badly for weeks, fit a stronger door or move.
@@ -251,10 +278,12 @@ How they get painted (you, 2026-12-27):
 What each part needs:
 - Part 1: the twenty ornaments, five of which move or glow, and lockers.
 - Part 2: every street door and indoor door as a sliding one, shut and open, single and double, with a pad.
-- Parts 3 to 5: the bank, every vehicle with a door open, the slum, and the prison.
-- Parts 6 to 8: call boxes, healing tanks, somebody covered, flowers and candles, and the wall of small doors at the
+- Parts 3 and 4: the bank, and every vehicle with a door open.
+- Part 5: perhaps signs with corporations' names. Nothing else.
+- Part 6: the slum, and the prison.
+- Parts 7 to 9: call boxes, healing tanks, somebody covered, flowers and candles, and the wall of small doors at the
   shrine; walking with the head down, and two people holding each other.
-- Parts 9 to 12: each weapon held, aimed and used; being hit; the enforcer and their van; and more gang colours, as
+- Parts 10 to 13: each weapon held, aimed and used; being hit; the enforcer and their van; and more gang colours, as
   there are only two.
 
 Done when
@@ -282,7 +311,7 @@ Before I start
 What you've decided
 ===================
 Cars for one home in four or five. Quiet streets. Car doors that slide or lift. A slum for one person in ten. Crime
-and deaths as in parts 7, 9 and 12. Anybody can die, children only by illness or accident. Newcomers take their place,
+and deaths as in parts 8, 10 and 13. Anybody can die, children only by illness or accident. Newcomers take their place,
 and nobody's brought back. People can be run over, seldom. A little blood, for children too. Enforcers for the police
 only. The number of gangs, and that they deal in protection and stolen goods only. Heavy guns for anyone who can pay.
 A few crooked officers. A prison building. All twenty ornaments. Sliding doors with codes. Grief, and sadness after
@@ -292,7 +321,12 @@ against the law, but only if somebody sees and reports it.
 Questions for you
 =================
 
-None are open. What you answered on 2026-12-28:
+About part 5, asked one at a time:
+1. Money: does it flow through the corporations too, or is it only who owns what?
+2. Who the owners are: a few rich people with many places each, or nearly every place with an owner of its own?
+3. Homes that are rented: whose is the furniture, the tenant's or the landlord's?
+
+What you answered on 2026-12-28:
 - Car dealers: yes, in this round of work. They're written into part 4 above.
 - The motorway keeps its through traffic now that the vehicles that just drove about are gone: it passes from one edge of the city
   to the other, less of it at night, and never turns off into the streets.
@@ -492,7 +526,7 @@ Police cars (2026-12-28):
   one after another, 40 to 160 cells off, wherever there are fewest other officers, and stand about there on foot.
 - An officer whose car is out with somebody else, or too late in the shift to go far, walks the beat near the station.
   A car that was left somewhere, as when its driver had to arrest somebody, is fetched by whoever's next on duty.
-- Prisoners are still walked to the cells. Taking them by car, and going to calls with the lights on, are in part 6.
+- Prisoners are still walked to the cells. Taking them by car, and going to calls with the lights on, are in part 7.
 
 Quiet streets (2026-12-28):
 - Nobody drives about for no reason any more. In a big city 70 to 105 vehicles are out on trips by day and 20 to 30 at
@@ -521,7 +555,7 @@ Taxis and ambulances (2026-12-28):
   free they walk, as before.
 - Drivers hold on at their rank like those at a stall, as it was far to go home to the toilet.
 - Three ordinary cars in 75 were painted as taxis by mistake. Now only taxis are.
-- Not done: ambulances with their lights on, and carrying somebody out who can't walk. Those are for part 6.
+- Not done: ambulances with their lights on, and carrying somebody out who can't walk. Those are for part 7.
 
 What cars cost, and car dealers, are built (2026-12-28):
 - A car costs its household 15 a week and a saloon 30. A taxi pays for itself.
