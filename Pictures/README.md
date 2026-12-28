@@ -12,7 +12,7 @@ it. The guides have them, so most of the city is painted by these few.
 part of a pattern's picture: it's drawn over the level it stands on.
 
 `People` holds the parts people are put together from, 48 pixels high in all: `Legs` (below the knees), `Middle`, `Top`
-(with the arms), `Pack` and `Head`, a sheet for each style. `scripts/peoplemodels` makes them, with `PeopleTables.h`, which
+(with the arms), `Pack` and `Head`, a sheet for each style. `PaintCity people finish` makes them, with `PeopleTables.h`, which
 says how big a frame is and where its joint is. A column is a frame. The rows are a man, a woman and a child, each from
 the front walking to the lower right and then from behind walking to the upper left; the other two ways are these
 mirrored. The left half is in set colours that say what a pixel is of, as skin, hair or cloth, and the right half is how
