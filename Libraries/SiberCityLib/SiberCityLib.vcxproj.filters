@@ -153,6 +153,9 @@
     <ClCompile Include="CityLiving.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityLosing.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityMeals.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>

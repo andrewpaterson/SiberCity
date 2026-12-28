@@ -132,6 +132,10 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_AwaitLift,		"Waiting to be driven",				"Going to be driven"},
 	{PTA_SellCar,		"Selling a car",					"On the way to sell a car"},
 	{PTA_BuyCar,		"Buying a car",						"On the way to buy a car"},
+	{PTA_TakeFind,		"Taking something that lay there",	"On the way home with something they found"},
+	{PTA_HandIn,		"Handing in what they found",		"On the way to hand in what they found"},
+	{PTA_FetchLost,		"Getting back what they lost",		"On the way to get back what they lost"},
+	{PTA_ThrowOut,		"Throwing something out",			"On the way to throw something out"},
 };
 
 

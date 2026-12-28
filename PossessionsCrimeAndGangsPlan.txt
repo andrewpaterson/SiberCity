@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are built; parts 5 to 9 are being built, on the user's word of 2026-12-28
-Next: part 5's step 7 (owned, stolen, lost or nobody's), then its steps 8 to 11, and parts 6 to 9
+Next: part 5's step 8 (advertising, and businesses that fail), then its steps 9 to 11, and parts 6 to 9
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -96,7 +96,7 @@ Built in this order, each step committed by itself:
 
 Left out: shares in corporations, corporations buying each other up as a game of its own, and wills.
 
-Built (2026-12-28), steps 1 to 6, and of step 10 the loans for homes:
+Built (2026-12-28), steps 1 to 7, and of step 10 the loans for homes:
 - Whose everything is, is worked out by CityOwners and CityOwning, and only written down for homes, lots and stalls. A
   big city gets about 26 corporations, from one place of work to nearly 60 and a thousand homes let. Their owners
   live in penthouses.
@@ -130,6 +130,15 @@ Built (2026-12-28), steps 1 to 6, and of step 10 the loans for homes:
 - In a new city half of those with a home of their own still pay for it. A person's page says what theirs is worth and
   what's still to pay.
 - The thrifty save up for a better home, and the rest live well. A small city has only 5 to 40 homes that are owned.
+
+- People lose a watch, a camera or something else small when they're out: about ten a day in a big city. Whoever sees it
+  takes it home or hands it in at a police station, by how honest they are, and whose it is goes and fetches it. A
+  thing that's kept stays its owner's, and the keeper's page says so. Whether it's owned, lost, handed in, pawned or
+  nobody's is worked out from where it is, so a stolen thing (part 10) needs nothing more.
+- A home with two of something throws one out by the bins, and whoever hasn't one takes it. It's swept up after four days.
+- Every vehicle's owner is known already, so that list is the register.
+- When a couple part, the code of the door changes once the one who goes has gone. If they didn't live together, it
+  changes at once for whoever had been told it.
 
 6. A slum district, and a prison
 --------------------------------

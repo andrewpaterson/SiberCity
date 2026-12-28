@@ -40,6 +40,7 @@ void CBelongingsCard::Init(void)
 	auiOwn.Init();
 	auiThings.Init();
 	auiPledged.Init();
+	cLost.Init();
 	uiVehicle = CARD_NO_VEHICLE;
 }
 
@@ -51,6 +52,7 @@ void CBelongingsCard::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void CBelongingsCard::Kill(void)
 {
+	cLost.Kill();
 	auiPledged.Kill();
 	auiThings.Kill();
 	auiOwn.Kill();
@@ -77,6 +79,7 @@ void CBelongingsCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 	FindTold(pcPeople);
 	FindPlaces(pcPeople);
 	FindThings(pcPeople);
+	FindLost(pcPeople);
 }
 
 
@@ -462,6 +465,45 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 	}
 	AddThings(&auiPledged, uiPledged);
 	uiVehicle = pcPeople->GetVehicles()->GetOf(uiHousehold);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Such as "A watch is lost", "A camera is at the police station" and "Has a watch that's Mira Okafor's".
+//
+//////////////////////////////////////////////////////////////////////////
+void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
+{
+	CItemStore*	pcItems;
+	CChars		szText;
+	uint32		uiItem;
+	size		ui;
+
+	pcItems = pcPeople->GetItems();
+	for (ui = 0; ui < pcPeople->NumLost(); ui++)
+	{
+		uiItem = pcPeople->GetLost(ui)->uiItem;
+		if (!pcItems->IsItem(uiItem) || (pcItems->GetOwner(uiItem) != uiWho))
+		{
+			continue;
+		}
+		szText.Init(GetValuable(pcItems->GetState(uiItem))->szName);
+		szText.Append((pcPeople->GetHeldHow(uiItem) == THD_HandedIn) ? " is at the police station" : " is lost");
+		cLost.AddSentence(szText.Text());
+		szText.Kill();
+	}
+	for (uiItem = pcItems->GetFirstHeld(pcPeople->GetHouseholdOf(uiWho)->uiThings); uiItem != ITEM_NONE; uiItem = pcItems->GetNext(uiItem))
+	{
+		if (pcPeople->GetHeldHow(uiItem) == THD_Anothers)
+		{
+			szText.Init("Has ");
+			szText.Append(GetValuable(pcItems->GetState(uiItem))->szName)->Append(" that's ~'s");
+			cLost.StartSentence();
+			cLost.AddPhrase(szText.Text(), pcPeople, pcItems->GetOwner(uiItem));
+			szText.Kill();
+		}
+	}
 }
 
 

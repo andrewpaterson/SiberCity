@@ -298,6 +298,7 @@ protected:
 	CArrayTemplate<uint32>			mauiOpen;		//By area: what a shop's open for, a bit for each EShopService.
 	CArrayTemplate<uint32>			mauiOpenStill;	//The same, of what it'll still be open for once somebody has walked there.
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
+	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
@@ -380,6 +381,10 @@ public:
 	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
 	void				LearnWays(uint16 uiHousehold) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest) override;
+	bool				FindWhereLost(uint16 uiWho, SPlace* psDest) override;
+	uint16				FindPasser(uint32 uiItem) override;
+	uint32				FindLostProperty(uint16 uiWho) override;
+	void				ShutOut(uint16 uiWho, uint16 uiHousehold) override;
 	bool				GetThingTerms(uint8 uiThing, SThingTerms* psDest) override;
 	bool				IsThingFor(uint16 uiWho, uint8 uiThing) override;
 	uint32				FindShelf(SPlace sPlace) override;
@@ -706,6 +711,9 @@ protected:
 	bool				IsAtShop(uint16 uiWho, uint16 uiShop);
 	SPlace				GetOutside(uint16 uiWho);
 	bool				FindBesideThem(uint16 uiWho, SStepAt* psAt);
+	bool				FindWhereAbout(uint16 uiWho, SPlace* psDest);
+	bool				FindAtPolice(uint16 uiWho, SStepAt* psAt);
+	void				AddLostProperty(void);
 };
 
 

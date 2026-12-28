@@ -56,6 +56,7 @@
     <ClCompile Include="CityLifts.cpp" />
     <ClCompile Include="CityLayout.cpp" />
     <ClCompile Include="CityLiving.cpp" />
+    <ClCompile Include="CityLosing.cpp" />
     <ClCompile Include="CityMeals.cpp" />
     <ClCompile Include="CityMeetings.cpp" />
     <ClCompile Include="CityMaker.cpp" />

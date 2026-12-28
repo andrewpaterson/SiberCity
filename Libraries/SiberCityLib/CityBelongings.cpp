@@ -160,7 +160,7 @@ uint8 CCityBehaviour::GetSoldAt(uint16 uiShop)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Each shop's, by where they are.
+// Each shop's, by where they are, and each police station's.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::FindShelves(void)
@@ -172,6 +172,7 @@ void CCityBehaviour::FindShelves(void)
 
 	uiNone = ITEM_NONE;
 	mauiShelves.ReInit();
+	mauiLostProperty.ReInit();
 	for (ui = 0; ui < msParts.pcHomes->NumAreas(); ui++)
 	{
 		mauiShelves.Add(&uiNone);
@@ -186,6 +187,10 @@ void CCityBehaviour::FindShelves(void)
 			{
 				*mauiShelves.Get(uiShop) = ui;
 			}
+		}
+		else if (psHolder->uiKind == HOLDER_LOST)
+		{
+			mauiLostProperty.Add(&ui);
 		}
 	}
 }
@@ -209,6 +214,7 @@ void CCityBehaviour::AddShelves(void)
 			mpItems->AddHolder(GetSpot(uiSpot)->sPlace, HOLDER_SHELF, SHELF_ROOM);
 		}
 	}
+	AddLostProperty();
 	FindShelves();
 }
 

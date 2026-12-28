@@ -132,6 +132,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiOpen.Init();
 	mauiOpenStill.Init();
 	mauiShelves.Init();
+	mauiLostProperty.Init();
 	mauiBrought.Init();
 	mauiEmptied.Init();
 	mcThings.Init();
@@ -193,6 +194,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiOpen);
 	U_Unknown(CArrayTemplate<uint32>, mauiOpenStill);
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
+	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
@@ -222,6 +224,7 @@ void CCityBehaviour::Free(void)
 	mcThings.Kill();
 	mauiEmptied.Kill();
 	mauiBrought.Kill();
+	mauiLostProperty.Kill();
 	mauiShelves.Kill();
 	mauiOpenStill.Kill();
 	mauiOpen.Kill();
@@ -1731,6 +1734,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return FindYard(uiWho, psAt);
 	case PAT_Meeting:
 		return FindMeeting(uiWho, psAt);
+	case PAT_Police:
+		return FindAtPolice(uiWho, psAt);
 	case PAT_Bins:
 		psAt->sPlace = GetOutside(uiWho);
 		UseSpot(uiWho, psArea->uiShared, PAT_Bins, psAt);

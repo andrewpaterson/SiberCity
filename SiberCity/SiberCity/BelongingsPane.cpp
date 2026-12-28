@@ -212,7 +212,7 @@ void CBelongingsPane::ShowThings(CBelongingsCard* pcCard, CCityBehaviour* pcPeop
 	{
 		mpThings->AddCard(mpThings->AddParagraph(), &pcCard->cShared, true);
 	}
-	if (pcCard->cPlaces.Empty() && (pcCard->auiOwn.NumElements() == 0) && (pcCard->auiThings.NumElements() == 0) && (pcCard->auiPledged.NumElements() == 0) && (pcCard->uiVehicle == CARD_NO_VEHICLE))
+	if (pcCard->cPlaces.Empty() && (pcCard->auiOwn.NumElements() == 0) && (pcCard->auiThings.NumElements() == 0) && (pcCard->auiPledged.NumElements() == 0) && pcCard->cLost.Empty() && (pcCard->uiVehicle == CARD_NO_VEHICLE))
 	{
 		mpThings->AddDim(mpThings->AddParagraph(), "Nothing of any worth");
 		return;
@@ -233,6 +233,10 @@ void CBelongingsPane::ShowThings(CBelongingsCard* pcCard, CCityBehaviour* pcPeop
 		pcBlock = mpThings->AddParagraph();
 		mpThings->AddDim(pcBlock, "At the pawn shop\n");
 		AddThings(pcBlock, &pcCard->auiPledged);
+	}
+	if (!pcCard->cLost.Empty())
+	{
+		mpThings->AddCard(mpThings->AddParagraph(), &pcCard->cLost, true);
 	}
 }
 

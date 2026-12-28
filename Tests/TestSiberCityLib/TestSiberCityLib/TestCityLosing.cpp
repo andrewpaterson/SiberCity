@@ -1,0 +1,277 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include <string.h>
+#include "BaseLib/Logger.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/BelongingsCard.h"
+#include "TestCityHelpers.h"
+
+
+#define LOSING_PEOPLE	1500
+#define LOSING_FROM		(10 * 60)
+#define LOSING_THINGS	40
+#define LOSING_DOUBLES	60		//Households that are given another of something.
+#define LOSING_DAYS		4
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What somebody loses is still theirs, and their page says that it's lost.  At home nobody loses anything.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestThingLost(CCityBehaviour* pcPeople)
+{
+	CBelongingsCard	cCard;
+	SLostThing*		psLost;
+	SPlace			sPlace;
+	uint32			uiItems;
+	uint16			uiWho;
+	int32			iHome;
+	int32			iLost;
+
+	uiItems = pcPeople->GetItems()->NumItems();
+	iHome = 0;
+	iLost = 0;
+	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iLost < LOSING_THINGS); uiWho++)
+	{
+		if (pcPeople->IsHome(uiWho))
+		{
+			iHome += pcPeople->LoseThing(uiWho) ? 1 : 0;
+			continue;
+		}
+		if (!pcPeople->LoseThing(uiWho))
+		{
+			continue;
+		}
+		iLost++;
+		psLost = pcPeople->GetLost(pcPeople->NumLost() - 1);
+		sPlace = pcPeople->GetItems()->GetPlace(psLost->uiItem);
+		AssertInt(uiWho, pcPeople->GetItems()->GetOwner(psLost->uiItem));
+		AssertInt(THD_Lost, pcPeople->GetHeldHow(psLost->uiItem));
+		AssertInt(BEHAVIOUR_NONE, psLost->uiFinder);
+		AssertTrue(GetPlaceStorey(sPlace) != CITY_PLACE_INSIDE);
+		if (iLost == 1)
+		{
+			cCard.Init();
+			cCard.Make(pcPeople, uiWho);
+			AssertTrue(cCard.cLost.szText.Contains(" is lost"));
+			cCard.Kill();
+		}
+	}
+	AssertInt(0, iHome);
+	AssertInt(LOSING_THINGS, iLost);
+	AssertInt((int)uiItems, (int)pcPeople->GetItems()->NumItems());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The honest hand in what's somebody's and the crooked don't.  Nobody hands in what's their own or nobody's.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWhoHandsIn(CCityBehaviour* pcPeople)
+{
+	SPerson*	psPerson;
+	uint32		uiItem;
+	uint16		uiOwner;
+	uint16		uiWho;
+	uint8		uiScales;
+
+	uiItem = pcPeople->GetLost(0)->uiItem;
+	uiOwner = pcPeople->GetItems()->GetOwner(uiItem);
+	for (uiWho = 0; pcPeople->GetPerson(uiWho)->uiHousehold == pcPeople->GetPerson(uiOwner)->uiHousehold; uiWho++)
+	{
+	}
+	psPerson = pcPeople->GetPerson(uiWho);
+	uiScales = psPerson->uiScales;
+	psPerson->uiScales = SetScaleSide(uiScales, PSC_Honest, SS_First);
+	AssertTrue(pcPeople->WouldHandIn(uiWho, uiItem));
+	pcPeople->GetItems()->SetOwner(uiItem, ITEM_NO_OWNER);
+	AssertInt(THD_Nobodys, pcPeople->GetHeldHow(uiItem));
+	AssertFalse(pcPeople->WouldHandIn(uiWho, uiItem));
+	pcPeople->GetItems()->SetOwner(uiItem, uiOwner);
+	psPerson->uiScales = SetScaleSide(uiScales, PSC_Honest, SS_Second);
+	AssertFalse(pcPeople->WouldHandIn(uiWho, uiItem));
+	psPerson->uiScales = uiScales;
+	AssertFalse(pcPeople->WouldHandIn(uiOwner, uiItem));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Two radios are one more than a home needs.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 GiveDoubles(CCityBehaviour* pcPeople)
+{
+	uint16	ui;
+	int32	iGiven;
+
+	iGiven = 0;
+	for (ui = 0; (ui < pcPeople->GetHouseholds()->NumHouseholds()) && (iGiven < LOSING_DOUBLES); ui++)
+	{
+		if (((pcPeople->GetThings(ui) & ((uint64)1 << VA_Radio)) != 0) && pcPeople->AddThing(ui, VA_Radio))
+		{
+			iGiven++;
+		}
+	}
+	return iGiven;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What they have at home that's somebody else's, counted once for each home.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountOthersThings(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	SHousehold*	psHousehold;
+	uint32		uiItem;
+	int32		iThings;
+
+	iThings = 0;
+	psHousehold = pcPeople->GetHouseholdOf(uiWho);
+	if (psHousehold->uiFirst != uiWho)
+	{
+		return 0;
+	}
+	for (uiItem = pcPeople->GetItems()->GetFirstHeld(psHousehold->uiThings); uiItem != ITEM_NONE; uiItem = pcPeople->GetItems()->GetNext(uiItem))
+	{
+		iThings += (pcPeople->GetHeldHow(uiItem) == THD_Anothers) ? 1 : 0;
+	}
+	return iThings;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over some days what lies about is found: some of it's handed in, and got back by whose it is, and some kept.  What there's too many of
+// is thrown out, and others take that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestThingsFound(CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	SLostThing*		psLost;
+	int32			aiSeen[THD_Nobodys + 1];
+	int32			iKept;
+	int32			iFetches;
+	int32			iMinute;
+	uint16			uiWho;
+	size			ui;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	AssertInt(LOSING_DOUBLES, GiveDoubles(pcPeople));
+	memset(aiSeen, 0, sizeof(aiSeen));
+	iFetches = 0;
+	for (iMinute = 0; iMinute < LOSING_DAYS * MINUTES_IN_DAY; iMinute += 10)
+	{
+		TickMinutes(pcSimulation, 10);
+		for (ui = 0; ui < pcPeople->NumLost(); ui++)
+		{
+			psLost = pcPeople->GetLost(ui);
+			aiSeen[pcPeople->GetItems()->IsItem(psLost->uiItem) ? pcPeople->GetHeldHow(psLost->uiItem) : THD_Owned]++;
+		}
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			iFetches += (pcPeople->GetTaskOf(uiWho) == PTA_FetchLost) ? 1 : 0;
+		}
+	}
+	iKept = 0;
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		iKept += CountOthersThings(pcPeople, uiWho);
+	}
+	gcLogger.Info2("Lost ", IntToString(aiSeen[THD_Lost]), ", handed in ", IntToString(aiSeen[THD_HandedIn]), ", nobody's ", IntToString(aiSeen[THD_Nobodys]), " by tens of minutes, and ", IntToString(iKept), " kept", NULL);
+	AssertTrue(aiSeen[THD_HandedIn] > 0);
+	AssertTrue(aiSeen[THD_Nobodys] > 0);
+	AssertTrue(iFetches > 0);
+	AssertTrue(iKept > 0);
+	AssertTrue(pcPeople->NumLost() < LOSING_THINGS);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A door opens to another code once whoever lived there has parted from whom they lived with, and not for anybody else who's gone.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestShutOut(CCityBehaviour* pcPeople)
+{
+	SHomeArea*	psArea;
+	uint16		uiWho;
+	uint16		uiOther;
+	uint16		uiUnit;
+	uint16		uiCode;
+
+	uiWho = 0;
+	psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
+	while (!pcPeople->GetCodes()->HasLock(psArea->uiHome) || IsSleepersKind(psArea->uiKind))
+	{
+		uiWho++;
+		psArea = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome);
+	}
+	for (uiOther = 0; (pcPeople->GetPerson(uiOther)->uiHousehold == pcPeople->GetPerson(uiWho)->uiHousehold) || (pcPeople->GetTies()->Find(uiWho, uiOther) != NULL); uiOther++)
+	{
+	}
+	uiUnit = psArea->uiHome;
+	uiCode = pcPeople->GetCodes()->GetCode(uiUnit);
+	pcPeople->GetCodes()->Tell(uiOther, uiUnit);
+	pcPeople->ShutOut(uiOther, pcPeople->GetPerson(uiWho)->uiHousehold);
+	AssertInt(uiCode, pcPeople->GetCodes()->GetCode(uiUnit));
+	pcPeople->GetTies()->Add(uiWho, uiOther, PTI_Parted, -20, CTR_Parting, pcPeople->GetDay());
+	pcPeople->ShutOut(uiWho, pcPeople->GetPerson(uiWho)->uiHousehold);
+	AssertInt(uiCode, pcPeople->GetCodes()->GetCode(uiUnit));		//They live there themself.
+	AssertTrue(pcPeople->KnowsCode(uiOther, uiUnit));
+	pcPeople->ShutOut(uiOther, pcPeople->GetPerson(uiWho)->uiHousehold);
+	AssertTrue(pcPeople->GetCodes()->GetCode(uiUnit) != uiCode);
+	AssertFalse(pcPeople->GetCodes()->IsTold(uiOther, uiUnit));
+	AssertTrue(pcPeople->KnowsCode(uiWho, uiUnit));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityLosing(void)
+{
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	pSimulation;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(2, 256, 256);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, LOSING_FROM, LOSING_PEOPLE);
+	TestShutOut(pSimulation->GetBehaviour());
+	TestThingLost(pSimulation->GetBehaviour());
+	TestWhoHandsIn(pSimulation->GetBehaviour());
+	TestThingsFound(&pSimulation);
+	pSimulation = NULL;
+	cMaker.Kill();
+
+	ObjectsKill();
+	TestStatistics();
+}

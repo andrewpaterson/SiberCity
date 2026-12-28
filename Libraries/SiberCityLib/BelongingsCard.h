@@ -69,6 +69,7 @@ public:
 	CArrayTemplate<uint8>			auiOwn;		//EValuable, dearest first: what's theirs alone.
 	CArrayTemplate<uint8>			auiThings;	//The same, of the whole home's.
 	CArrayTemplate<uint8>			auiPledged;	//The same, at a pawn shop.
+	CCardText						cLost;		//What they've lost, and what they found or took that's somebody else's.
 	uint16							uiVehicle;	//By its number, or CARD_NO_VEHICLE.
 
 	void	Init(void);
@@ -81,6 +82,7 @@ protected:
 	void	FindDoors(CCityBehaviour* pcPeople);
 	void	FindTold(CCityBehaviour* pcPeople);
 	void	FindThings(CCityBehaviour* pcPeople);
+	void	FindLost(CCityBehaviour* pcPeople);
 	void	FindPlaces(CCityBehaviour* pcPeople);
 	void	AddPrice(CCityBehaviour* pcPeople, uint16 uiDwelling);
 	uint16	FindWhose(CCityBehaviour* pcPeople, uint16 uiUnit, EKnownDoor eKnown);
