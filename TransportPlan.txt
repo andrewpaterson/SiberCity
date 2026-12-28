@@ -1,5 +1,5 @@
-Status: steps 1 to 11 built by 2026-12-29; all of parts A and B is being built, on the user's word of that day
-Next: step 12, the world outside
+Status: steps 1 to 12 built by 2026-12-29; all of parts A and B is being built, on the user's word of that day
+Next: step 13, life on board
 Waiting on the user: the list "Questions for you", at the end
 
 SiberCity Transport Plan: seeing people as they move
@@ -211,6 +211,19 @@ B. Buses and trains as a service
     - Found on the way: a vehicle let in as the green ended could cross just after red. Amber is a little longer now.
 12. The world outside. People come by train for the day and leave again. Newcomers, in part 8 of
     PossessionsCrimeAndGangsPlan.txt, use the same way in.
+    - Built 2026-12-29 (CityVisitors.cpp): 233 visitors for city 1 and 187 for city 2, one for each 60 who live there. On a
+      day of the week some 65 to 90 come, and more at the weekend. Each has a name, a nature and a card, and comes back
+      another day.
+    - They come between seven and one, in the train that they're seen in, with money for the day. They eat out, play at a
+      machine, stroll and sit on benches, and set out for home between 14:30 and 18:30. They're up on the platform until
+      a train comes, pay, and are gone once it's out of the city.
+    - They set out that early because in the evening it can be two hours to the next train. Whoever misses the last one
+      waits by the station, and goes in the morning. In the days that were run nobody had to, once they left that early.
+    - What they bring and take home is told to the city's books, so all money adds up. They're not among those who live in
+      the city, and look for no home or work. As many people have work as before.
+    - For newcomers: a household with no home is possible now, and whoever's given one stops being a visitor.
+    - The busiest street takes 4.2 ms to draw and the docks 1.2, against 4.3 and 1.1 for the city as it was after step 7,
+      timed at the same moment on a busy computer.
 13. Life on board. Dozing past a stop, regulars who get to know each other, buskers at stations, and a few fare
     dodgers. Pickpockets wait for part 10 of that plan.
 
@@ -260,3 +273,7 @@ Nothing waits for these: each has been built the way it says, and is easy to cha
    city, with a wage and a home? A cleaner or a crane driver would need a way up to the cradle or the cab.
 6. Fares. At 1 for a bus and 2 for a train they pay for hardly any of the service: about 1 in 115 of what the city spends.
    Is it to stay nearly free, or should fares go up?
+7. Visitors. There are 65 to 90 a day, and each spends about 15 of the 160 or so that they bring, nearly all of it on food.
+   Should there be more of them, or more for them to spend it on, as shops for presents or a market?
+8. Trains. There's one each way in the evening, and it takes some 100 minutes to cross the city, so the next can be two
+   hours away. More of them would let visitors stay for the bars. TRAINS_EACH_WAY in CityRailway.cpp is the number.

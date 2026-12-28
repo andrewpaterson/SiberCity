@@ -141,7 +141,7 @@ void CCityWalkers::Ride(SCityWalker* psWalker)
 		}
 		return;
 	case WK_Riding:
-		if (!psWalker->bDrives && (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide))
+		if (!psWalker->bDrives && !psWalker->bLeaves && (pcRides->FindStanding(psLeg->uiLine, psLeg->uiCallTo) == psWalker->uiRide))
 		{
 			mcTurns.LetOut(GetRideDoor(psWalker->uiRide, psLeg->uiCallTo), miTick, RIDE_CLEAR_TICKS);
 			if ((miTick + GetWho(psWalker)) % RIDE_OFF_TICKS == 0)
@@ -205,7 +205,13 @@ void CCityWalkers::WaitForRide(SCityWalker* psWalker)
 	}
 	pcRides = mpcRoutes->GetRides();
 	psLeg = psWalker->GetLeg();
-	if (pcRides->IsOver(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo) || (psWalker->uiStood >= RIDE_WAIT_MOST))
+	if (psWalker->bLeaves && pcRides->IsOver(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo))
+	{
+		psWalker->bLeaves = false;
+		psWalker->uiLeg = WK_GettingOff;
+		return;
+	}
+	if (!psWalker->bLeaves && (pcRides->IsOver(psLeg->uiLine, psLeg->uiCall, psLeg->uiCallTo) || (psWalker->uiStood >= RIDE_WAIT_MOST)))
 	{
 		WalkInstead(psWalker);
 		return;
@@ -264,10 +270,10 @@ bool CCityWalkers::ClimbToStop(SCityWalker* psWalker)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// To mind a platform, from the foot of its stairs, which they're at.  They think of nothing else until they've come down again (ComeDown).
+// They're at the foot of a platform's stairs, with nowhere to go but up it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityWalkers::GoUp(uint16 uiWho, uint16 uiPlatform, SPlace sFoot)
+SCityWalker* CCityWalkers::StartAtPlatform(uint16 uiWho, uint16 uiPlatform, SPlace sFoot)
 {
 	SCityWalker*	psWalker;
 	SRouteLeg		sLeg;
@@ -297,11 +303,64 @@ void CCityWalkers::GoUp(uint16 uiWho, uint16 uiPlatform, SPlace sFoot)
 	psWalker->uiRide = CITY_NONE;
 	psWalker->uiStep = 0;
 	psWalker->uiLeg = WK_AtStop;
-	psWalker->bOnDuty = true;
 	psWalker->asRoute.Add(&sLeg);
-	TakeTurn(psWalker, sLeg.uiCall, sFoot);
 	mauiWalking.Add(&uiWho);
+	return psWalker;
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To mind a platform, from the foot of its stairs, which they're at.  They think of nothing else until they've come down again (ComeDown).
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::GoUp(uint16 uiWho, uint16 uiPlatform, SPlace sFoot)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = StartAtPlatform(uiWho, uiPlatform, sFoot);
+	psWalker->bOnDuty = true;
+	TakeTurn(psWalker, psWalker->GetLeg()->uiCall, sFoot);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Someone from outside the city, on a train that comes into it.  They get off at a platform, and then they're at the foot of its stairs.
+// False if it's full.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityWalkers::ComeIn(uint16 uiWho, uint16 uiPlatform, uint16 uiTrain)
+{
+	SCityWalker*	psWalker;
+
+	if (!mpcRoutes->GetRides()->GetOn(uiTrain, 1))
+	{
+		return false;
+	}
+	psWalker = StartAtPlatform(uiWho, uiPlatform, GetStreetPlace(mpcRoutes->GetRides()->GetStop(uiPlatform)->asFeet[0]));
+	psWalker->uiLeg = WK_Riding;
+	psWalker->uiRide = uiTrain;
+	psWalker->uiParty = 1;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// By the next train that stops there, from the foot of the stairs.  They stay on it until they're stopped, which is once HasLeftCity's so.  If
+// there's none any more tonight they come down again.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityWalkers::LeaveCity(uint16 uiWho, uint16 uiPlatform, SPlace sFoot)
+{
+	SCityWalker*	psWalker;
+
+	psWalker = StartAtPlatform(uiWho, uiPlatform, sFoot);
+	psWalker->bLeaves = true;
+	TakeTurn(psWalker, psWalker->GetLeg()->uiCall, sFoot);
+}
+bool CCityWalkers::HasLeftCity(uint16 uiWho) { return IsWalking(uiWho) && Get(uiWho)->bLeaves && (Get(uiWho)->uiLeg == WK_Riding) && mpcRoutes->GetRides()->IsOutOfCity(Get(uiWho)->uiRide); }
 
 
 //////////////////////////////////////////////////////////////////////////

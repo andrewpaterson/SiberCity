@@ -187,6 +187,10 @@ void CCityBehaviour::LookByStall(uint16 uiWho, uint16 uiStall, CChooser* pcChoos
 		LookAtTask(pcChooser, uiToilet, PTA_Toilet);
 		return;
 	}
+	if (GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE)
+	{
+		return;
+	}
 	LookAtTask(pcChooser, GetCreature(uiWho)->uiHome, PTA_Toilet);
 	if (GetHomeArea(uiWho)->uiShared != BEHAVIOUR_NONE)
 	{
@@ -229,7 +233,7 @@ bool CCityBehaviour::HasFoodAtHome(uint16 uiWho)
 	uint32	uiSpot;
 	uint16	uiShared;
 
-	if (GetWorkArea(uiWho) != BEHAVIOUR_NONE)
+	if ((GetWorkArea(uiWho) != BEHAVIOUR_NONE) || (GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE))
 	{
 		return false;
 	}

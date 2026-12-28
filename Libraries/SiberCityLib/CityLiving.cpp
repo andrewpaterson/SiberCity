@@ -232,6 +232,10 @@ uint8 CCityBehaviour::GetDaysWell(uint16 uiWho)
 		return DAYS_WELL_MOST;
 	}
 	psHousehold = GetHouseholdOf(uiWho);
+	if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
+	{
+		return DAYS_WELL_MOST;
+	}
 	uiFoul = mcLayers.Get(CITY_LAYER_POLLUTION, GetDwellingCell(psHousehold->uiDwelling));
 	return (uint8)(DAYS_WELL_MOST - uiFoul * (DAYS_WELL_MOST - DAYS_WELL_LEAST) / 255);
 }

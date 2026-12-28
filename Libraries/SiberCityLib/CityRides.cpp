@@ -542,6 +542,7 @@ CCityRailway* CCityRides::GetRailway(void) { return mpcRailway; }
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityRides::NumLines(void) { return (uint16)(muiBusLines + ((mpcRailway->NumStations() > 0) ? 2 : 0)); }
 bool CCityRides::IsTrain(uint16 uiLine) { return uiLine >= muiBusLines; }
+uint16 CCityRides::GetFirstTrainLine(void) { return muiBusLines; }
 uint16 CCityRides::NumCalls(uint16 uiLine) { return IsTrain(uiLine) ? (uint16)mpcRailway->NumStations() : mpcTraffic->GetRounds()->NumCalls(uiLine); }
 
 
@@ -694,6 +695,66 @@ uint16 CCityRides::FindCall(uint16 uiLine, uint16 uiStop)
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityRides::GetPlatformLine(size uiStop) { return (uint16)(muiBusLines + masStops.Get(uiStop)->uiPlatform - 1); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The train that comes into the city by a line in this tick, or CITY_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRides::FindComingIn(uint16 uiLine)
+{
+	size	ui;
+
+	for (ui = 0; ui < mpcRailway->NumTrains(); ui++)
+	{
+		if (mpcRailway->IsComingIn(ui) && (muiBusLines + mpcRailway->GetWay(mpcRailway->GetTrain(ui)) == uiLine))
+		{
+			return (uint16)(mpcTraffic->NumVehicles() + ui);
+		}
+	}
+	return CITY_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's a train that has left it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityRides::IsOutOfCity(uint16 uiVehicle) { return IsTrainVehicle(uiVehicle) && !mpcRailway->GetTrain(GetTrainOf(uiVehicle))->bRunning; }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The platform whose stairs are the nearest, and the foot of those.  CITY_NONE if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityRides::FindPlatformNear(SInt32Vec2 sCell, SInt32Vec2* psFoot)
+{
+	SRideStop*	psStop;
+	uint16		uiNearest;
+	size		ui;
+	int32		iNearest;
+	int32		i;
+
+	uiNearest = CITY_NONE;
+	iNearest = INT32_MAX;
+	for (ui = 0; ui < masStops.NumElements(); ui++)
+	{
+		psStop = masStops.Get(ui);
+		for (i = 0; (psStop->uiPlatform != 0) && (i < psStop->uiFeet); i++)
+		{
+			if (GetCellsApart(psStop->asFeet[i], sCell) < iNearest)
+			{
+				iNearest = GetCellsApart(psStop->asFeet[i], sCell);
+				uiNearest = (uint16)ui;
+				*psFoot = psStop->asFeet[i];
+			}
+		}
+	}
+	return uiNearest;
+}
 
 
 //////////////////////////////////////////////////////////////////////////

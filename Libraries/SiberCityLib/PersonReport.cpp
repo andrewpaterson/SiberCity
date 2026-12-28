@@ -141,7 +141,7 @@ static void AppendDoorCode(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiW
 	int32		i;
 
 	pcCodes = pcPeople->GetCodes();
-	uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiHome;
+	uiUnit = pcPeople->GetHomeArea(uiWho)->uiHome;
 	if (!pcCodes->HasLock(uiUnit))
 	{
 		pszDest->Append("; their door has no lock");
@@ -194,6 +194,11 @@ void AppendPersonHome(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, C
 	size			uiStart;
 
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
+	if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
+	{
+		pszDest->Append("lives outside the city; ")->Append(psHousehold->iMoney)->Append(" in money");
+		return;
+	}
 	pszDest->Append("lives in the ");
 	uiStart = pszDest->Length();
 	pszDest->Append(gaszHomeNames[pcPeople->GetParts()->pcHomes->GetArea(psHousehold->uiDwelling)->uiKind]);

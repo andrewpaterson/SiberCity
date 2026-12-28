@@ -28,6 +28,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityLayers.h"
 #include "CityPeopleFormat.h"
 #include "CityTroubles.h"
+#include "CityVisitors.h"
 #include "CityWalkers.h"
 #include "BusCrews.h"
 #include "CityMoney.h"
@@ -287,6 +288,7 @@ class CCityBehaviour : public CPersonWorld
 friend class CCityFounding;
 friend class CCityDrives;
 friend class CBusCrews;
+friend class CCityVisitors;
 CONSTRUCTABLE(CCityBehaviour);
 DESTRUCTABLE(CCityBehaviour);
 protected:
@@ -302,6 +304,7 @@ protected:
 	CCityDrives						mcDrives;
 	CBusCrews						mcCrews;
 	CStationStaff					mcStaff;
+	CCityVisitors					mcVisitors;
 	CArrayTemplate<SLift>	masLifts;		//Those who are waiting for one, or on their way to where they get in.
 	CDoorCodes						mcCodes;
 	CCityOwners						mcOwners;
@@ -455,6 +458,9 @@ public:
 	CCityDrives*		GetDrives(void);
 	CBusCrews*			GetCrews(void);
 	CStationStaff*		GetStaff(void);
+	CCityVisitors*		GetVisitors(void);
+	SHomeArea*			GetHomeArea(uint16 uiWho);
+	SPlace				GetSafePlace(uint16 uiWho) override;
 	bool				IsOnRound(uint16 uiWho);
 	uint16				GetWorkVehicle(uint16 uiWho);
 	bool				IsLoadingAt(uint16 uiWho, SInt32Vec2 sCell);
@@ -687,7 +693,6 @@ protected:
 	void				UseSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, SStepAt* psAt);
 	uint32				FindFreeSpot(uint16 uiWho, uint16 uiArea, uint8 uiAt, uint32 uiSpot);
 	bool				IsAnothers(uint16 uiWho, SPlace sPlace);
-	SHomeArea*			GetHomeArea(uint16 uiWho);
 	void				FindStanders(void);
 
 	int32				FindKeep(uint16 uiWho);
@@ -785,6 +790,7 @@ protected:
 	bool				IsSeenTo(uint16 uiWho, uint16 uiChild);
 	void				FindOutdoors(uint16 uiWho, SWant* psWant);
 	bool				FindBench(uint16 uiWho, SWant* psWant);
+	void				FindVisitorWant(uint16 uiWho, SCityVisitor* psVisitor, SWant* psWant);
 	uint32				FindOutdoorSpot(uint16 uiWho, uint16 uiTask, SInt32Vec2 sFrom, int32 iPast, int32 iMost);
 	SInt32Vec2			GetAnyNear(SInt32Vec2 sCell, int32 iFar);
 	bool				FindStroll(uint16 uiWho, SStepAt* psAt);
@@ -851,6 +857,7 @@ protected:
 	void				FindGoing(void);
 	void				FindOpen(void);
 	uint16				GetKnownLot(uint16 uiWho);
+	uint16				FindLotNear(SInt32Vec2 sCell);
 	uint32				FindOfferIn(uint16 uiWho, uint16 uiShop, uint8 uiService, uint16 uiTask);
 	void				LookInShops(uint16 uiWho, CChooser* pcChooser, uint8 uiService);
 	void				LookAtTask(CChooser* pcChooser, uint16 uiArea, uint16 uiTask);

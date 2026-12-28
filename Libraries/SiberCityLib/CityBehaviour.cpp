@@ -148,6 +148,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mcDrives.Init();
 	mcCrews.Init();
 	mcStaff.Init();
+	mcVisitors.Init();
 	masLifts.Init();
 	mcCodes.Init();
 	mcOwners.Init();
@@ -234,6 +235,7 @@ void CCityBehaviour::Free(void)
 	mcOwners.Kill();
 	mcCodes.Kill();
 	masLifts.Kill();
+	mcVisitors.Kill();
 	mcStaff.Kill();
 	mcCrews.Kill();
 	mcDrives.Kill();
@@ -293,6 +295,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcMoney.Write(pcFile));
 	ReturnOnFalse(masBroken.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
+	ReturnOnFalse(mcVisitors.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -319,6 +322,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcMoney.Read(pcFile));
 	ReturnOnFalse(masBroken.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
+	ReturnOnFalse(mcVisitors.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 
@@ -341,6 +345,7 @@ void CCityBehaviour::GoOn(const SCityParts* psParts)
 	ForgetBrought();
 	ShowThings();
 	FindOpen();
+	mcVisitors.GoOn();
 	StartWalks();
 	CountInRooms();
 }
@@ -382,6 +387,7 @@ void CCityBehaviour::SetParts(const SCityParts* psParts)
 	mcVehicles.FindDealers(msParts.pcHomes);
 	mcDrives.Make(this, &mcVehicles, msParts.pcTraffic);
 	mcCrews.Make(this, &msParts);
+	mcVisitors.Make(this, (msParts.pcRoutes != NULL) ? msParts.pcRoutes->GetRides() : NULL);
 	masLifts.ReInit();
 	mcWalkers.SetDrives(&mcDrives);
 	masNow.ReInit();
@@ -436,12 +442,14 @@ uint16 CCityBehaviour::GetTaskOf(uint16 uiWho) { return mpSteps->Get(uiWho)->sWa
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The area of somebody's home: everybody has a household, and that has one.
+// The area of somebody's home: everybody has a household, and that has one.  Whoever's only visiting has one that's nowhere.
 //
 //////////////////////////////////////////////////////////////////////////
 SHomeArea* CCityBehaviour::GetHomeArea(uint16 uiWho)
 {
-	return GetArea(GetCreature(uiWho)->uiHome);
+	static SHomeArea	sNowhere = { HOME_SPOTS_NONE, 0, CITY_NONE, CITY_NONE, BEHAVIOUR_NONE, BEHAVIOUR_NONE, BEHAVIOUR_NONE, 0, HA_Dwelling, HK_None, 0, 0, false };
+
+	return (GetCreature(uiWho)->uiHome != BEHAVIOUR_NONE) ? GetArea(GetCreature(uiWho)->uiHome) : &sNowhere;
 }
 
 
@@ -577,7 +585,7 @@ void CCityBehaviour::Settle(uint16 uiHousehold)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The street by the door of someone's home.
+// The street by the door of someone's home, or by where they are if they've none here.
 //
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CCityBehaviour::GetHomeCell(uint16 uiWho)
@@ -585,6 +593,10 @@ SInt32Vec2 CCityBehaviour::GetHomeCell(uint16 uiWho)
 	SCityHome*	psHome;
 	uint16		uiDoor;
 
+	if (GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE)
+	{
+		return msParts.pcWays->GetStreetCell(GetPlace(uiWho));
+	}
 	psHome = msParts.pcCity->mcRooms.GetHome(GetHomeArea(uiWho)->uiHome);
 	uiDoor = msParts.pcWays->GetRoomWay(psHome->uiFirstRoom)->uiDoor;
 	return (uiDoor != CITY_NONE) ? msParts.pcWays->GetDoor(uiDoor)->sOutside : GetDwellingCell(GetCreature(uiWho)->uiHome);
@@ -799,6 +811,7 @@ void CCityBehaviour::Tick(void)
 	mcDrives.Tick();
 	mcCrews.Tick();
 	mcStaff.Tick();
+	mcVisitors.Tick();
 	mcWalkers.Tick(&mauiArrived);
 	PayFares();
 	for (ui = 0; ui < mauiArrived.NumElements(); ui++)
@@ -975,6 +988,10 @@ bool CCityBehaviour::StartTurn(uint16 uiWho)
 		}
 		CPersonWorld::StartTurn(uiWho);
 		Follow(uiWho);
+		return false;
+	}
+	if (mcVisitors.IsOut(uiWho))
+	{
 		return false;
 	}
 	PassJam(uiWho);
@@ -1526,6 +1543,19 @@ SPlace CCityBehaviour::GetPlaceOnWay(uint16 uiWho, SPlace sFrom, SPlace sTo, uin
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever has no home here gets away to a station.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace CCityBehaviour::GetSafePlace(uint16 uiWho)
+{
+	SPlace	sPlace;
+
+	return ((GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE) && FindStation(uiWho, &sPlace)) ? sPlace : CPersonWorld::GetSafePlace(uiWho);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Out in the street by their own door, or by that of where they work if they're there.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1861,6 +1891,10 @@ void CCityBehaviour::FindSeat(uint16 uiWho, SStepAt* psAt)
 		FindSeatIn(uiWho, GetArea(uiWork)->uiStaff, &uiNearest, psAt);
 		return;
 	}
+	if (GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE)
+	{
+		return;
+	}
 	FindSeatIn(uiWho, GetCreature(uiWho)->uiHome, &uiNearest, psAt);
 	if (uiNearest == BEHAVIOUR_NONE)
 	{
@@ -1947,6 +1981,13 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return true;
 	case PAT_BusStop:
 		return mcCrews.FindStop(uiWho, &psAt->sPlace);
+	case CAT_Home:
+		if (uiHome == BEHAVIOUR_NONE)
+		{
+			psAt->sPlace = GetPlace(uiWho);		//They've nowhere to go back to, and go on from there.
+			return true;
+		}
+		return CPersonWorld::FindAt(uiWho, uiAt, psStep, psAt);
 	case PAT_Bins:
 		psAt->sPlace = GetOutside(uiWho);
 		UseSpot(uiWho, psArea->uiShared, PAT_Bins, psAt);
@@ -1988,7 +2029,7 @@ bool CCityBehaviour::IsHome(uint16 uiWho)
 	SCityRoom*	psRoom;
 	uint16		uiRoom;
 
-	if (GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE)
+	if ((GetPlaceStorey(GetPlace(uiWho)) == CITY_PLACE_INSIDE) || (GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE))
 	{
 		return false;
 	}
@@ -2207,6 +2248,10 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 	if (uiShop != BEHAVIOUR_NONE)
 	{
 		return msParts.pcHomes->FindSpotAt(uiShop, sPlace);
+	}
+	if (GetCreature(uiWho)->uiHome == BEHAVIOUR_NONE)
+	{
+		return HOME_SPOTS_NONE;
 	}
 	uiSpot = msParts.pcHomes->FindSpotAt(GetCreature(uiWho)->uiHome, sPlace);
 	if ((uiSpot == HOME_SPOTS_NONE) && (GetHomeArea(uiWho)->uiShared != BEHAVIOUR_NONE))

@@ -95,6 +95,16 @@ static void TestPeopleReadBack(CCityBehaviour* pcPeople, CCityFile* pcFile)
 		uiWrong += (psLots[uiLot].uiPeople != uiInLot) ? 1 : 0;
 		uiWorkers += psLots[uiLot].uiWorkers;
 	}
+	for (ui = 0; ui < pcFile->FindSection(CITY_SECTION_HOUSEHOLDS)->uiItems; ui++)
+	{
+		psHousehold = &psHouseholds[ui].sHousehold;
+		if ((psHousehold->uiDwelling == BEHAVIOUR_NONE) && (psHousehold->uiPeople == 1))
+		{
+			(*auiFound.Get(psHousehold->uiFirst))++;		//A visitor lives in no lot.
+			uiWrong += (pcPeople->GetVisitors()->Find(psHousehold->uiFirst) == NULL) ? 1 : 0;
+		}
+	}
+	AssertTrue(pcPeople->GetVisitors()->NumVisitors() > 10);
 	uiWorking = 0;
 	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
 	{
@@ -273,6 +283,7 @@ static Ptr<CCityBehaviour> MakePeople(SCityParts* psParts, uint16 uiMinute)
 
 	cPlan.Init();
 	cPlan.Make(psParts->pcHomes, psParts->pcCity->muiSeed, TEST_PEOPLE_MOST);
+	cPlan.AddVisitors();
 	pPeople = OPNMalloc<CCityBehaviour>(TEST_SAVED_NAME, psParts, &cPlan, uiMinute);
 	cPlan.Kill();
 	return pPeople;
@@ -291,6 +302,7 @@ static void TestPeopleSaved(SCityParts* psParts)
 	CCityPeopleRecords	cBefore;
 	CCityPeopleRecords	cAfter;
 	size				uiOut;
+	size				uiVisitors;
 	uint32				uiHungry;
 	uint16				uiWho;
 	bool				bRefused;
@@ -313,6 +325,10 @@ static void TestPeopleSaved(SCityParts* psParts)
 			uiOut += psParts->pcWays->IsSameLot(pPeople->GetPlace(uiWho), pPeople->GetWalkers()->Get(uiWho)->sGoal) ? 0 : 1;
 		}
 	}
+	uiVisitors = pPeople->GetVisitors()->NumVisitors();
+	AssertTrue(uiVisitors > 10);
+	pPeople->GetVisitors()->GetVisitor(3)->uiVisit = VS_Coming;		//On a train, that isn't saved.
+	pPeople->GetVisitors()->GetVisitor(4)->uiUntil = 1001;
 	cBefore.Init();
 	cBefore.Make(psParts->pcCity, &pPeople);
 	AssertTrue(WriteNamedObjectFile(CPointer(pPeople).BaseObject(), TEST_SAVED_FILE));
@@ -334,6 +350,9 @@ static void TestPeopleSaved(SCityParts* psParts)
 	AssertFalse(bRefused);
 	AssertTrue(pPeople.IsNotNull());
 	pPeople->GoOn(psParts);
+	AssertSize(uiVisitors, pPeople->GetVisitors()->NumVisitors());
+	AssertInt(VS_Away, pPeople->GetVisitors()->GetVisitor(3)->uiVisit);
+	AssertInt(1001, pPeople->GetVisitors()->GetVisitor(4)->uiUntil);
 	cAfter.Init();
 	cAfter.Make(psParts->pcCity, &pPeople);
 	AssertInt(0, memcmp(cBefore.masTime.GetData(), cAfter.masTime.GetData(), sizeof(SCityTime)));

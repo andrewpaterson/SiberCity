@@ -107,10 +107,14 @@ public:
 
 	uint16		NumLines(void);
 	bool		IsTrain(uint16 uiLine);
+	uint16		GetFirstTrainLine(void);
 	uint16		NumCalls(uint16 uiLine);
 	uint16		FindCall(uint16 uiLine, uint16 uiStop);
 	uint16		FindStop(uint16 uiLine, uint16 uiCall);
 	uint16		GetPlatformLine(size uiStop);
+	uint16		FindComingIn(uint16 uiLine);
+	bool		IsOutOfCity(uint16 uiVehicle);
+	uint16		FindPlatformNear(SInt32Vec2 sCell, SInt32Vec2* psFoot);
 	int32		GetRideTicks(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
 	bool		IsOver(uint16 uiLine, uint16 uiCall, uint16 uiCallTo);
 	uint16		FindStanding(uint16 uiLine, uint16 uiCall);

@@ -35,7 +35,7 @@ struct SPlannedPerson
 struct SPlannedHousehold
 {
 	int32	iMoney;
-	uint16	uiDwelling;
+	uint16	uiDwelling;		//BEHAVIOUR_NONE for whoever only visits.
 	uint16	uiFirst;		//Its people are together, grown ones first.
 	uint8	uiPeople;
 	bool	bPartners;		//The first two are.
@@ -44,7 +44,7 @@ struct SPlannedHousehold
 
 
 //Who lives in which of a city's homes: a few of them are empty, and each of the others has a household that would have a
-//home of that kind.
+//home of that kind.  After all of those come the people who live elsewhere and visit the city.
 class CPeoplePlan
 {
 protected:
@@ -58,6 +58,7 @@ public:
 	void				Kill(void);
 
 	void				Make(CCityHomes* pcHomes, uint32 uiSeed, size uiMost);
+	void				AddVisitors(void);
 
 	size				NumPeople(void) const;
 	size				NumHouseholds(void) const;

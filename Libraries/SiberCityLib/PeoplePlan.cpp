@@ -24,6 +24,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeoplePlan.h"
 
 
+#define PEOPLE_TO_A_VISITOR	60		//Who live in the city.
+#define VISITORS_OLD			20		//Of 100.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
@@ -82,6 +86,28 @@ void CPeoplePlan::Make(CCityHomes* pcHomes, uint32 uiSeed, size uiMost)
 		{
 			AddHousehold((uint16)ui);
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Some for so many who live there, each by themselves.  None for a handful of people.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPeoplePlan::AddVisitors(void)
+{
+	SPlannedHousehold	sHousehold;
+	size				uiVisitors;
+
+	uiVisitors = (size)Lesser((int32)NumPeople() / PEOPLE_TO_A_VISITOR, BEHAVIOUR_NONE - 1 - (int32)NumPeople());
+	for (; uiVisitors > 0; uiVisitors--)
+	{
+		memset(&sHousehold, 0, sizeof(SPlannedHousehold));
+		sHousehold.uiDwelling = BEHAVIOUR_NONE;
+		sHousehold.uiFirst = (uint16)NumPeople();
+		AddPerson(&sHousehold, (uint8)(IsLikely(VISITORS_OLD) ? CAG_Old : CAG_Grown), IsLikely(50));
+		masHouseholds.Add(&sHousehold);
 	}
 }
 

@@ -170,6 +170,10 @@ void CCityFounding::AddPeople(CPeoplePlan* pcPlan)
 			mpcPeople->mauiBeds.Add(&uiNone);
 		}
 		mpcPeople->AddHousehold(psHousehold->uiDwelling, psHousehold->uiFirst, psHousehold->uiPeople, psHousehold->iMoney);
+		if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
+		{
+			mpcPeople->mcVisitors.Add(psHousehold->uiFirst);
+		}
 	}
 }
 
@@ -183,7 +187,7 @@ void CCityFounding::AddTie(uint16 uiWho, uint16 uiOther, uint8 uiKind, int16 iLe
 {
 	SCreatureTie*	psTie;
 
-	if ((uiWho == uiOther) || (uiOther >= mpcPeople->NumWhos()) || ((mpcPeople->GetCreature(uiOther)->uiAge == CAG_Baby) && (uiKind != CTI_Family)))
+	if ((uiWho == uiOther) || (uiOther >= mpcPeople->NumWhos()) || !mpcPeople->HasHome(uiWho) || !mpcPeople->HasHome(uiOther) || ((mpcPeople->GetCreature(uiOther)->uiAge == CAG_Baby) && (uiKind != CTI_Family)))
 	{
 		return;
 	}
@@ -312,7 +316,11 @@ void CCityFounding::AddTies(CPeoplePlan* pcPlan)
 	{
 		psHousehold = pcPlan->GetHousehold(ui);
 		uiWho = psHousehold->uiFirst;
-		if (ui + 1 < pcPlan->NumHouseholds())
+		if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
+		{
+			break;		//Visitors know nobody here, and are the last.
+		}
+		if ((ui + 1 < pcPlan->NumHouseholds()) && (pcPlan->GetHousehold(ui + 1)->uiDwelling != BEHAVIOUR_NONE))
 		{
 			psNext = pcPlan->GetHousehold(ui + 1);
 			if (mpcPeople->GetArea(psNext->uiDwelling)->uiLot == mpcPeople->GetArea(psHousehold->uiDwelling)->uiLot)
@@ -372,8 +380,12 @@ void CCityFounding::AddBelongings(void)
 	}
 	for (ui = 0; ui < mpcPeople->mpHouseholds->NumHouseholds(); ui++)
 	{
-		mpcPeople->Settle(ui);
 		psHousehold = mpcPeople->mpHouseholds->Get(ui);
+		if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
+		{
+			continue;
+		}
+		mpcPeople->Settle(ui);
 		if (psHousehold->uiLarder != ITEM_NONE)
 		{
 			for (iItems = (int16)Lesser(mpcPeople->Random(psHousehold->uiPeople, (int16)(psHousehold->uiPeople * 6)), LARDER_ROOM); iItems > 0; iItems--)
@@ -1009,7 +1021,7 @@ void CCityFounding::FindJobless(CArrayTemplate<SJobless>* pasFree)
 
 	for (uiWho = 0; uiWho < mpcPeople->NumWhos(); uiWho++)
 	{
-		if ((mpcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE))
+		if ((mpcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) && (mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) && mpcPeople->HasHome(uiWho))
 		{
 			sFree.uiWho = uiWho;
 			sFree.sHome = mpcPeople->GetHomeCell(uiWho);
@@ -1739,6 +1751,10 @@ void CCityFounding::AddPosts(CPeoplePlan* pcPlan)
 	for (ui = 0; ui < pcPlan->NumHouseholds(); ui++)
 	{
 		psHousehold = pcPlan->GetHousehold(ui);
+		if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
+		{
+			continue;
+		}
 		uiKind = mpcPeople->GetArea(psHousehold->uiDwelling)->uiKind;
 		bYoung = false;
 		bBaby = false;
@@ -1897,11 +1913,15 @@ void CCityFounding::Begin(uint16 uiMinute)
 	{
 		//Not everyone who has no work last asked for some at the same time.
 		mpcPeople->GetPerson(uiWho)->uiAtPost = (uint16)(mpcPeople->muiNow - ((mpcPeople->GetPerson(uiWho)->uiPost == BEHAVIOUR_NONE) ? mpcPeople->Random(0, 4 * MINUTES_IN_DAY) : 0));
-		PutWhereTheyAre(uiWho);
+		if (mpcPeople->HasHome(uiWho))
+		{
+			PutWhereTheyAre(uiWho);
+		}
 	}
 	mpcPeople->mbRunningUp = true;
 	PassTime(RUN_UP_MINUTES);
 	mpcPeople->mbRunningUp = false;
+	mpcPeople->mcVisitors.Begin();
 	mpcPeople->StartWalks();
 	mpcPeople->CountInRooms();
 }

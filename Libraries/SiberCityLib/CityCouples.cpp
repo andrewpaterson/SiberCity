@@ -35,7 +35,7 @@ bool CCityBehaviour::MayPair(uint16 uiWho, uint16 uiOther)
 	bool	bAlike;
 
 	bAlike = (GetLook(uiWho)->uiBuild == PB_Woman) == (GetLook(uiOther)->uiBuild == PB_Woman);
-	return (LikesOwnSex(uiWho) == bAlike) && (LikesOwnSex(uiOther) == bAlike);
+	return HasHome(uiWho) && HasHome(uiOther) && (LikesOwnSex(uiWho) == bAlike) && (LikesOwnSex(uiOther) == bAlike);
 }
 
 

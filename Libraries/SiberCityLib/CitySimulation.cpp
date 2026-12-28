@@ -35,6 +35,7 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	Ptr<CCityBehaviour>	pBehaviour;
 	CPeoplePlan			cPlan;
 	SCityParts			sParts;
+	SInt32Vec2			sFoot;
 
 	mcThreads.Init(iThreads);
 	mcPaths.Init();
@@ -67,6 +68,10 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	sParts.pcThreads = &mcThreads;
 	cPlan.Init();
 	cPlan.Make(&mcHomes, pcCity->muiSeed, uiPeopleMost);
+	if (mcRides.FindPlatformNear(SInt32Vec2(0, 0), &sFoot) != CITY_NONE)
+	{
+		cPlan.AddVisitors();
+	}
 	pBehaviour = OPMalloc<CCityBehaviour>(&sParts, &cPlan, (uint16)miMinute);
 	cPlan.Kill();
 

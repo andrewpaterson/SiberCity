@@ -165,6 +165,7 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_Haul,			"Moving goods",						NULL},
 	{PTA_SellTickets,	"Selling tickets for the train",	NULL},
 	{PTA_MindPlatform,	"Minding a platform",				NULL},
+	{PTA_TakeTrain,		"Waiting for the train home",		"On the way to the train home"},
 };
 
 
@@ -329,7 +330,7 @@ void CPersonCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 	FindMood(pcPeople);
 	FindTraits(psCreature, pcPeople->GetPerson(uiWho));
 	FindHurt(pcPeople);
-	bHome = pcPeople->HasHome(uiWho);
+	bHome = pcPeople->GetPerson(uiWho)->uiHousehold != BEHAVIOUR_NONE;
 	if (!bHome)
 	{
 		return;
@@ -353,6 +354,11 @@ void CPersonCard::FindDoing(CCityBehaviour* pcPeople)
 	const char*	szPhrase;
 	size		uiStart;
 
+	if (pcPeople->GetVisitors()->IsOut(uiWho))
+	{
+		cDoing.Add((pcPeople->GetVisitors()->Find(uiWho)->uiVisit == VS_Coming) ? "Coming into the city by train" : "Has gone home");
+		return;
+	}
 	if (pcPeople->GetSteps()->IsFree(uiWho))
 	{
 		cDoing.Add((pcPeople->GetCreature(uiWho)->uiAge != CAG_Baby) ? "Doing nothing" : (pcPeople->IsAsleep(uiWho) ? "Asleep" : "Awake"));
@@ -599,6 +605,11 @@ void CPersonCard::FindJob(CCityBehaviour* pcPeople)
 	bool				bStreet;
 
 	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
+	if ((uiPost == BEHAVIOUR_NONE) && !pcPeople->HasHome(uiWho))
+	{
+		cJob.Add("Here for the day");
+		return;
+	}
 	if (uiPost == BEHAVIOUR_NONE)
 	{
 		cJob.Add((pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown) ? "No work" : ((pcPeople->GetCreature(uiWho)->uiAge == CAG_Old) ? "Doesn't work" : ""));
@@ -637,6 +648,11 @@ void CPersonCard::FindHome(CCityBehaviour* pcPeople)
 	uint16			uiOther;
 
 	psHousehold = pcPeople->GetHouseholdOf(uiWho);
+	if (psHousehold->uiDwelling == BEHAVIOUR_NONE)
+	{
+		cHome.Add("Lives outside the city");
+		return;
+	}
 	cHome.AddLink(GetHomePhrase(pcPeople->GetParts()->pcHomes->GetArea(psHousehold->uiDwelling)->uiKind), RL_Home, uiWho);
 	for (uiOther = psHousehold->uiFirst; uiOther != BEHAVIOUR_NONE; uiOther = pcPeople->GetHouseholds()->GetNext(uiOther))
 	{
@@ -705,7 +721,7 @@ void CPersonCard::FindMoney(CCityBehaviour* pcPeople)
 	}
 	sMoney.iAtHome = psHousehold->uiAtHome;
 	sMoney.iInBank = pcHouseholds->GetInBank(pcPeople->GetPerson(uiWho)->uiHousehold);
-	sMoney.iRentOwed = (int32)psHousehold->uiWeeksOwed * pcHouseholds->GetDwelling(psHousehold->uiDwelling)->uiRent;
+	sMoney.iRentOwed = (psHousehold->uiDwelling != BEHAVIOUR_NONE) ? (int32)psHousehold->uiWeeksOwed * pcHouseholds->GetDwelling(psHousehold->uiDwelling)->uiRent : 0;
 	sMoney.iDebt = psHousehold->uiDebt;
 	sMoney.iCareOwed = psHousehold->uiCareOwed;
 }

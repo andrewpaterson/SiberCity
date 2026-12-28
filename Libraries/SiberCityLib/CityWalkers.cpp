@@ -99,6 +99,7 @@ void SCityWalker::Init(CRandom* pcRandom)
 	uiWaited = 0;
 	bDrives = false;
 	bOnDuty = false;
+	bLeaves = false;
 	uiRoom = 0;
 	sPassing.Init();
 }
@@ -311,7 +312,7 @@ bool CCityWalkers::IsAboard(uint16 uiWho)
 	{
 		return IsAboard(psWalker->uiBeside);
 	}
-	return psWalker->bDrives || (psWalker->uiLeg == WK_GettingOn) || IsAtVehicle(psWalker) || IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
+	return psWalker->bDrives || psWalker->bLeaves || (psWalker->uiLeg == WK_GettingOn) || IsAtVehicle(psWalker) || IsOnPlatform(psWalker) || ((psWalker->uiLeg == WK_Riding) && !mpcRoutes->GetRides()->IsStanding(psWalker->uiRide));
 }
 
 
@@ -439,6 +440,7 @@ void CCityWalkers::Stop(uint16 uiWho)
 	psWalker->uiLeg = WK_None;
 	psWalker->bDrives = false;
 	psWalker->bOnDuty = false;
+	psWalker->bLeaves = false;
 	psWalker->asRoute.ReInit();
 	psWalker->uiRoute = 0;
 	for (ui = 0; ui < mauiWalking.NumElements(); ui++)

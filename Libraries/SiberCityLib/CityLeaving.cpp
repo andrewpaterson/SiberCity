@@ -335,35 +335,14 @@ void CCityBehaviour::HasCome(uint16 uiWho, uint16 uiFirst)
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindStation(uint16 uiWho, SPlace* psDest)
 {
-	CCityRides*	pcRides;
-	SRideStop*	psStop;
-	SInt32Vec2	sFrom;
-	uint16		ui;
-	uint8		uiFoot;
-	int32		iNearest;
-	int32		iFar;
+	SInt32Vec2	sFoot;
 
-	pcRides = msParts.pcRoutes->GetRides();
-	if (pcRides == NULL)
+	if ((msParts.pcRoutes == NULL) || (msParts.pcRoutes->GetRides() == NULL) || (msParts.pcRoutes->GetRides()->FindPlatformNear(GetPlaceCell(GetPlace(uiWho)), &sFoot) == CITY_NONE))
 	{
 		return false;
 	}
-	sFrom = GetPlaceCell(GetPlace(uiWho));
-	iNearest = INT32_MAX;
-	for (ui = 0; ui < pcRides->NumStops(); ui++)
-	{
-		psStop = pcRides->GetStop(ui);
-		for (uiFoot = 0; (psStop->uiPlatform != 0) && (uiFoot < psStop->uiFeet); uiFoot++)
-		{
-			iFar = GetCellsApart(sFrom, psStop->asFeet[uiFoot]);
-			if (iFar < iNearest)
-			{
-				iNearest = iFar;
-				*psDest = GetStreetPlace(psStop->asFeet[uiFoot]);
-			}
-		}
-	}
-	return iNearest != INT32_MAX;
+	*psDest = GetStreetPlace(sFoot);
+	return true;
 }
 
 

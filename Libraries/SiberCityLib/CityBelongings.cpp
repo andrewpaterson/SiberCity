@@ -137,6 +137,7 @@ COwnedVehicles* CCityBehaviour::GetVehicles(void) { return &mcVehicles; }
 CCityDrives* CCityBehaviour::GetDrives(void) { return &mcDrives; }
 CBusCrews* CCityBehaviour::GetCrews(void) { return &mcCrews; }
 CStationStaff* CCityBehaviour::GetStaff(void) { return &mcStaff; }
+CCityVisitors* CCityBehaviour::GetVisitors(void) { return &mcVisitors; }
 uint32 CCityBehaviour::GetShelf(uint16 uiShop) { return *mauiShelves.Get(uiShop); }
 
 

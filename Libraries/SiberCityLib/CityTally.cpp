@@ -40,7 +40,7 @@ static void TallyPeople(CCityMaker* pcCity, CCityBehaviour* pcPeople)
 	{
 		if (!pcPeople->HasHome(uiWho))
 		{
-			continue;	//They've died or left, and nobody has their number yet.
+			continue;	//They've died or left and nobody has their number yet, or they're only visiting.
 		}
 		sCell = pcPeople->GetDwellingCell(pcPeople->GetHouseholdOf(uiWho)->uiDwelling);
 		pcRecords->AddToLayer(CITY_LAYER_POPULATION, sCell.x, sCell.y, 1);

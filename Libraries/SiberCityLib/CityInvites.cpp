@@ -236,6 +236,11 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	SInvite*	psInvite;
 	SWant		sWant;
 
+	if (mcVisitors.Find(uiWho) != NULL)
+	{
+		FindVisitorWant(uiWho, mcVisitors.Find(uiWho), psWant);
+		return;
+	}
 	CPersonWorld::FindWant(uiWho, psWant);
 	psInvite = GetInvite(uiWho);
 	if ((psInvite->uiTask != BEHAVIOUR_NONE) && (psWant->sReason.uiLevel != BL_Reaction) && FindInvited(uiWho, &sWant))

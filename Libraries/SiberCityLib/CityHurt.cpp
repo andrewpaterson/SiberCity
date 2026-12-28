@@ -96,10 +96,10 @@ bool CCityBehaviour::IsOutOfReach(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Not whoever brings a stretcher either, as somebody else may be on that.
+// Not whoever brings a stretcher either, as somebody else may be on that, nor whoever's only visiting: what they'd leave has nowhere to go.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::CanGoDown(uint16 uiWho) { return CPersonWorld::CanGoDown(uiWho) && !IsOutOfReach(uiWho) && !HasStretcher(uiWho); }
+bool CCityBehaviour::CanGoDown(uint16 uiWho) { return CPersonWorld::CanGoDown(uiWho) && HasHome(uiWho) && !IsOutOfReach(uiWho) && !HasStretcher(uiWho); }
 bool CCityBehaviour::MayHelp(uint16 uiWho) { return CPersonWorld::MayHelp(uiWho) && HasHome(uiWho) && !IsOutOfReach(uiWho) && !HasStretcher(uiWho); }
 
 

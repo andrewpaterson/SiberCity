@@ -523,7 +523,7 @@ void CCityBehaviour::TellFriends(void)
 
 	for (uiWho = 0; uiWho < NumWhos(); uiWho++)
 	{
-		for (uiTie = 0; uiTie < TIES_EACH; uiTie++)
+		for (uiTie = 0; (uiTie < TIES_EACH) && HasHome(uiWho); uiTie++)
 		{
 			psTie = mpTies->Get(uiWho, uiTie);
 			if ((psTie->uiWho != BEHAVIOUR_NONE) && (psTie->iFeeling >= TOLD_FEELING) && HasHome(psTie->uiWho) && !KnowsCode(psTie->uiWho, GetHomeArea(uiWho)->uiHome))

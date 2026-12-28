@@ -413,7 +413,7 @@ uint16 CCityOwners::FindRichest(CCityBehaviour* pcPeople, CArrayTemplate<uint8>*
 	for (ui = 0; ui < pcHouseholds->NumHouseholds(); ui++)
 	{
 		psHousehold = pcHouseholds->Get(ui);
-		if ((psHousehold->uiPeople == 0) || (*pauiHas->Get(ui) != 0))
+		if ((psHousehold->uiPeople == 0) || (psHousehold->uiDwelling == BEHAVIOUR_NONE) || (*pauiHas->Get(ui) != 0))
 		{
 			continue;
 		}

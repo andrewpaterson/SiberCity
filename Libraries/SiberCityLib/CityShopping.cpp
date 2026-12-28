@@ -154,7 +154,38 @@ bool CCityBehaviour::DoAct(uint16 uiWho, const STaskStep* psStep, uint32 uiOffer
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The lot whose shops someone knows: that of where they work while they're there, and otherwise that of their home.
+// The first that's come to on squares around a game cell, each a cell further out.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityBehaviour::FindLotNear(SInt32Vec2 sCell)
+{
+	uint16	uiLot;
+	int32	iFar;
+	int32	x;
+	int32	y;
+
+	for (iFar = 0; iFar < msParts.pcCity->mcLayout.GetWidth() + msParts.pcCity->mcLayout.GetDepth(); iFar++)
+	{
+		for (y = -iFar; y <= iFar; y++)
+		{
+			for (x = -iFar; x <= iFar; x += (abs(y) == iFar) ? 1 : 2 * iFar)
+			{
+				uiLot = msParts.pcCity->mcLayout.IsInside(sCell.x + x, sCell.y + y) ? msParts.pcCity->mcRooms.GetLotAt(sCell.x + x, sCell.y + y) : (uint16)CITY_NONE;
+				if (uiLot != CITY_NONE)
+				{
+					return uiLot;
+				}
+			}
+		}
+	}
+	return 0;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The lot whose shops someone knows: that of where they work while they're there, and otherwise that of their home.  Whoever has none
+// here sees those that are near where they are.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CCityBehaviour::GetKnownLot(uint16 uiWho)
@@ -162,7 +193,11 @@ uint16 CCityBehaviour::GetKnownLot(uint16 uiWho)
 	uint16	uiWork;
 
 	uiWork = GetWorkArea(uiWho);
-	return GetArea((uiWork != BEHAVIOUR_NONE) ? uiWork : GetCreature(uiWho)->uiHome)->uiLot;
+	if (uiWork != BEHAVIOUR_NONE)
+	{
+		return GetArea(uiWork)->uiLot;
+	}
+	return (GetCreature(uiWho)->uiHome != BEHAVIOUR_NONE) ? GetHomeArea(uiWho)->uiLot : FindLotNear(GetPlaceCell(GetPlace(uiWho)));
 }
 
 
@@ -449,7 +484,7 @@ uint16 CCityBehaviour::FindShopFor(uint16 uiWho, uint8 uiService)
 	{
 		return uiShop;
 	}
-	uiLot = GetHomeArea(uiWho)->uiLot;
+	uiLot = (GetCreature(uiWho)->uiHome != BEHAVIOUR_NONE) ? GetHomeArea(uiWho)->uiLot : GetKnownLot(uiWho);
 	for (i = 0; i < SHOPS_NEAR; i++)
 	{
 		uiShop = GetOpenShop(uiLot, uiService, i);

@@ -46,7 +46,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_HURT_TOWN		256
 #define TEST_HURT_FEW		3000
 #define TEST_HURT_AT_ONCE	12
-#define TEST_HURT_SHOWN		240
+#define TEST_HURT_SHOWN		480
 
 
 //By person, how far it's gone.
@@ -153,7 +153,7 @@ static void LookAtGone(CCityBehaviour* pcPeople, STestHurts* psSeen)
 		psPerson = pcPeople->GetPerson(uiWho);
 		if (pcPeople->GetCreature(uiWho)->uiLife < CLF_Leaving)
 		{
-			psSeen->iWrongHomes += pcPeople->HasHome(uiWho) ? 0 : 1;
+			psSeen->iWrongHomes += (pcPeople->HasHome(uiWho) || (pcPeople->GetVisitors()->Find(uiWho) != NULL)) ? 0 : 1;
 			continue;
 		}
 		psSeen->iWrongGone += (pcPeople->HasHome(uiWho) || (psPerson->uiPost != BEHAVIOUR_NONE) || (pcPeople->GetPartner(uiWho) != BEHAVIOUR_NONE)) ? 1 : 0;
@@ -184,18 +184,20 @@ static void LookAtHomes(CCityBehaviour* pcPeople, STestHurts* psSeen)
 	uint16			uiWho;
 	size			ui;
 	int32			iPeople;
+	bool			bVisits;
 
 	pcHouseholds = pcPeople->GetHouseholds();
 	for (ui = 0; ui < pcHouseholds->NumHouseholds(); ui++)
 	{
 		psHousehold = pcHouseholds->Get((uint16)ui);
 		iPeople = 0;
+		bVisits = (psHousehold->uiFirst != BEHAVIOUR_NONE) && (pcPeople->GetVisitors()->Find(psHousehold->uiFirst) != NULL);
 		for (uiWho = psHousehold->uiFirst; uiWho != BEHAVIOUR_NONE; uiWho = pcHouseholds->GetNext(uiWho))
 		{
 			iPeople++;
 			psSeen->iWrongHomes += (pcPeople->GetPerson(uiWho)->uiHousehold == ui) ? 0 : 1;
 		}
-		psSeen->iWrongHomes += ((iPeople == psHousehold->uiPeople) && ((iPeople > 0) == (psHousehold->uiDwelling != BEHAVIOUR_NONE))) ? 0 : 1;
+		psSeen->iWrongHomes += ((iPeople == psHousehold->uiPeople) && (((iPeople > 0) && !bVisits) == (psHousehold->uiDwelling != BEHAVIOUR_NONE))) ? 0 : 1;
 	}
 	for (ui = 0; ui < pcPeople->GetVehicles()->NumVehicles(); ui++)
 	{

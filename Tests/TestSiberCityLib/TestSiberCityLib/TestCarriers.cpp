@@ -485,7 +485,12 @@ static void TestCarriedKeepPlaces(CCitySimulation* pcSimulation)
 				iWrong += (pcShown->GetShown(uiWho, &sShown) && (sShown.uiAboard != CITY_NONE)) ? 1 : 0;
 				continue;
 			}
-			iWrong += (GetCarrierPart(pcPeople, psCarried->uiVehicle, psCarried->uiPart, &sPart) && (psCarried->uiPart < NumCarrierParts(pcPeople, psCarried->uiVehicle))) ? 0 : 1;
+			if (!GetCarrierPart(pcPeople, psCarried->uiVehicle, psCarried->uiPart, &sPart) && IsOnTrain(pcPeople, psCarried->uiVehicle))
+			{
+				iWrong += pcShown->GetShown(uiWho, &sShown) ? 1 : 0;		//In a length of it that isn't in the city yet, or any more.
+				continue;
+			}
+			iWrong += (psCarried->uiPart < NumCarrierParts(pcPeople, psCarried->uiVehicle)) ? 0 : 1;
 			iWrong += (GetVehicleOf(pcPeople, uiWho) == psCarried->uiVehicle) ? 0 : 1;
 			iWrong += (sPart.psCarrier->asPlaces[psCarried->uiPlace].bDriver == IsAtWheel(pcPeople, uiWho, psCarried->uiVehicle)) ? 0 : 1;
 			puiTaken = auiTaken.Get(psCarried->uiVehicle * TRAIN_PARTS + psCarried->uiPart);

@@ -76,6 +76,7 @@ public:
 	size		NumTrains(void) const;
 	SCityTrain*	GetTrain(size uiTrain);
 	bool		IsStopped(size uiTrain);
+	bool		IsComingIn(size uiTrain);
 	int32		GetWay(SCityTrain* psTrain);
 	size		NumStations(void) const;
 	uint16		GetStation(int32 iWay, size uiStation);

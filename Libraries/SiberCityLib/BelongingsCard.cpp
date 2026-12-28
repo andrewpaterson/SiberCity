@@ -177,7 +177,6 @@ void CBelongingsCard::FindPeople(CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 uint16 CBelongingsCard::FindWhose(CCityBehaviour* pcPeople, uint16 uiUnit, EKnownDoor eKnown)
 {
-	CCityHomes*		pcHomes;
 	uint16			uiOther;
 	size			ui;
 
@@ -185,17 +184,16 @@ uint16 CBelongingsCard::FindWhose(CCityBehaviour* pcPeople, uint16 uiUnit, EKnow
 	{
 		return BEHAVIOUR_NONE;
 	}
-	pcHomes = pcPeople->GetParts()->pcHomes;
 	for (ui = 0; ui < asPeople.NumElements(); ui++)
 	{
-		if (pcHomes->GetArea(pcPeople->GetCreature(asPeople.Get(ui)->uiWho)->uiHome)->uiHome == uiUnit)
+		if (pcPeople->GetHomeArea(asPeople.Get(ui)->uiWho)->uiHome == uiUnit)
 		{
 			return asPeople.Get(ui)->uiWho;
 		}
 	}
 	for (uiOther = 0; uiOther < pcPeople->NumWhos(); uiOther++)
 	{
-		if ((uiOther != uiWho) && pcPeople->HasHome(uiOther) && (pcHomes->GetArea(pcPeople->GetCreature(uiOther)->uiHome)->uiHome == uiUnit))
+		if ((uiOther != uiWho) && pcPeople->HasHome(uiOther) && (pcPeople->GetHomeArea(uiOther)->uiHome == uiUnit))
 		{
 			return uiOther;
 		}
@@ -276,7 +274,7 @@ void CBelongingsCard::FindDoors(CCityBehaviour* pcPeople)
 	{
 		szEveryDoor = "Can open every door in the city";
 	}
-	else if (pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetCreature(uiWho)->uiHome)->uiKind == HK_Caretaker)
+	else if (pcPeople->GetHomeArea(uiWho)->uiKind == HK_Caretaker)
 	{
 		szEveryDoor = "Can open every door in their building";
 	}
@@ -309,7 +307,11 @@ void CBelongingsCard::FindTold(CCityBehaviour* pcPeople)
 	int32		iTold;
 
 	pcCodes = pcPeople->GetCodes();
-	uiUnit = pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiHome;
+	uiUnit = pcPeople->GetHomeArea(uiWho)->uiHome;
+	if (uiUnit == CITY_NONE)
+	{
+		return;
+	}
 	if (!pcCodes->HasLock(uiUnit))
 	{
 		cTold.Add("Their own door has no lock");
