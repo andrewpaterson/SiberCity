@@ -27,6 +27,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define PERSON_NO_PACK		0xff
 #define PERSON_CLOTHS		28
 #define PERSON_CLOTH_MEDICAL	18		//Nearly white.
+#define PERSON_CLOTH_PRISONER	3		//Mustard.
+#define PERSON_CLOTH_WARDER		6		//Olive.
 #define PERSON_SKINS		8
 #define PERSON_HAIRS		9
 #define PERSON_LIGHTS		5

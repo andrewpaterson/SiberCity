@@ -85,6 +85,7 @@ enum EPersonHead
 	WH_LampHelmet,
 	WH_Wrap,
 	WH_SchoolCap,
+	WH_PeakedCap,
 
 	WH_Max,
 };
@@ -111,6 +112,8 @@ enum EPersonTop
 	WT_Robe,
 	WT_BoilerSuit,
 	WT_Armour,
+	WT_PrisonOveralls,
+	WT_WarderUniform,
 
 	WT_Max,
 };
@@ -134,6 +137,8 @@ enum EPersonMiddle
 	WM_Robe,
 	WM_BoilerSuit,
 	WM_Armour,
+	WM_PrisonOveralls,
+	WM_WarderUniform,
 
 	WM_Max,
 };

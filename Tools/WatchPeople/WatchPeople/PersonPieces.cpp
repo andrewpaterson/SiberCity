@@ -62,8 +62,8 @@ static const SBodyTypeWear	gasBodyTypes[BT_Max] =
 	},
 	{
 		"One garment",
-		PAINTING_BIT(WT_Coat) | PAINTING_BIT(WT_Dress) | PAINTING_BIT(WT_Robe) | PAINTING_BIT(WT_BoilerSuit),
-		PAINTING_BIT(WM_Coat) | PAINTING_BIT(WM_Dress) | PAINTING_BIT(WM_Robe) | PAINTING_BIT(WM_BoilerSuit),
+		PAINTING_BIT(WT_Coat) | PAINTING_BIT(WT_Dress) | PAINTING_BIT(WT_Robe) | PAINTING_BIT(WT_BoilerSuit) | PAINTING_BIT(WT_PrisonOveralls) | PAINTING_BIT(WT_WarderUniform),
+		PAINTING_BIT(WM_Coat) | PAINTING_BIT(WM_Dress) | PAINTING_BIT(WM_Robe) | PAINTING_BIT(WM_BoilerSuit) | PAINTING_BIT(WM_PrisonOveralls) | PAINTING_BIT(WM_WarderUniform),
 		{NULL, "Garment", "Pack", "Head"},
 	},
 	{

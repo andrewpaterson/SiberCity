@@ -791,7 +791,7 @@ static bool HasLowHem(EFigurePose ePose, bool bBack, bool bSkirt)
 	{
 		return bBack || bSkirt;
 	}
-	return bBack && (((ePose >= FP_Leaning) && (ePose <= FP_LeaningInPockets)) || ((ePose >= FP_Sitting) && (ePose <= FP_SittingReaching)));
+	return bBack && (((ePose >= FP_Leaning) && (ePose <= FP_LeaningInPockets)) || ((ePose >= FP_Sitting) && (ePose <= FP_SittingReaching)) || (ePose == FP_SittingTypingRight) || (ePose == FP_SittingTypingLeft));
 }
 
 

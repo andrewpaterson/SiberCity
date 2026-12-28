@@ -58,6 +58,8 @@ Each starts with `PaintCity people`.
 It's 14 or 15 generations for a whole person. `bare`, and look at `pale <name>`, before they're used: cloth that's
 near the colour of somebody's skin is easily taken for it. Skin that's missed stays pale on everybody. `PG_Leather`, in
 `PaintedPeople.h`, is for whoever wears something too like their skin.
+Yellow cloth's best painted on pale skin, for the same reason. A badge or a number on somebody's back comes and goes as
+they run, so clothes are plain; and long boots hide what a trouser leg does at the shin.
 
 Only the guides that `everyone` reads are kept: `<name> front` and `back`, `0` and `1`; `front 2`, the arms, of whoever has had
 them painted; and the four bathers' `run back`. Every other is only for PixelLab, so take it out of `guides` once it's been

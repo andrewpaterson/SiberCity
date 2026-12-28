@@ -102,3 +102,11 @@ barewoman,front,2,22
 barewoman,back,-2,19
 bareman,front,2,21
 bareman,back,-3,19
+warderman,front,0,20
+warderman,back,-1,20
+warderwoman,front,1,20
+warderwoman,back,-1,19
+prisonman,front,2,21
+prisonman,back,-2,19
+prisonwoman,front,2,22
+prisonwoman,back,-2,19

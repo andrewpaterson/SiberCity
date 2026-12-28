@@ -26,7 +26,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //Written by "PaintCity people everyone", as the pictures in Pictures/People/Painted are.  Change them there.
 
 
-#define PERSON_PAINTINGS		61
+#define PERSON_PAINTINGS		65
 #define PAINTING_FRAMES			55
 #define PAINTING_HEAD_FRAMES	2		//Upright, and lying.
 #define PAINTING_BIT(x)			((uint32)1 << (x))

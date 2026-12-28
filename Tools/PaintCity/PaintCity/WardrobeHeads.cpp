@@ -446,6 +446,32 @@ static bool KeepHead(const SWearer* psWearer, uint16 uiBone, const SFloat64Vec3&
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A flat top that's wider than the head, a band under it with a badge, and a short dark peak.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakePeakedCap(CFigure* pcFigure, const SWearer* psWearer)
+{
+	float64	r;
+	float64	a;
+	int32	i;
+
+	r = MakeHair(pcFigure, psWearer, .02);
+	const SSlab	asPeak[] = {{Vec(r + .04, 0, .34), .36, .08}, {Vec(r + .20, 0, .28), .28, .06}};
+	pcFigure->Ball(Vec(0, 0, .36), r - .08, BT_Cloth, BB_Crown);
+	for (i = 0; i < HEAD_ROUND; i++)
+	{
+		a = GetRound(i);
+		pcFigure->Ball(Vec(cos(a) * (r + .08), sin(a) * (r + .08), .66 + cos(a) * .06), .14, BT_Cloth, BB_Crown);
+		pcFigure->Ball(Vec(cos(a) * (r - .04), sin(a) * (r - .04), .42), .11, BT_Dark, BB_Band);
+		pcFigure->Ball(Vec(cos(a) * r * .6, sin(a) * r * .6, .72 + cos(a) * .04), .15, BT_Cloth, BB_Crown);
+	}
+	pcFigure->Slabs(asPeak, 2, BT_Dark, BB_Peak);
+	pcFigure->Ball(Vec(r + .12, 0, .54), .10, BT_Metal, BB_Ridge);
+}
+
+
 static const SGarment	gasHeads[] =
 {
 	{"short hair", MakeShortHair, MarkFace, BT_None, KeepHead},
@@ -465,6 +491,7 @@ static const SGarment	gasHeads[] =
 	{"lamp helmet", MakeLampHelmet, MarkLampHelmet, BT_None, KeepHead},
 	{"wrap", MakeWrap, MarkWrap, BT_None, KeepHead},
 	{"school cap", MakeSchoolCap, MarkFace, BT_None, KeepHead},
+	{"peaked cap", MakePeakedCap, MarkFace, BT_None, KeepHead},
 };
 
 

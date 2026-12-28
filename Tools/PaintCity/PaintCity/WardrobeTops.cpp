@@ -733,6 +733,91 @@ static uint8 MarkCyberArm(const SWearer* psWearer, const SFigurePoint* psPoint)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// Loose, and all of one piece.  A dark band goes round the chest and the arms.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakePrisonOveralls(CFigure* pcFigure, const SWearer* psWearer)
+{
+	MakeBody(pcFigure, psWearer, {.08, .08, 1.12, BT_Cloth, -.10, .98, .13});
+	MakeSleeves(pcFigure, psWearer, {.38, .36, .32, BT_Cloth, 0, BT_Skin, .24});
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 MarkPrisonOveralls(const SWearer* psWearer, const SFigurePoint* psPoint)
+{
+	float64	fUp;
+
+	if (IsPart(psPoint, BB_Upper))
+	{
+		return IsBetween(psPoint->fAlong, .56, .82) ? BT_Dark : BT_None;
+	}
+	if (IsPart(psPoint, BB_Trunk))
+	{
+		fUp = GetUpTrunk(psWearer, psPoint->p);
+		return IsBetween(fUp, .40, .56) ? BT_Dark : BT_None;
+	}
+	return BT_None;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Buttoned to the neck, with boards on the shoulders, two pockets and a belt.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeWarderUniform(CFigure* pcFigure, const SWearer* psWearer)
+{
+	int32	iSide;
+
+	MakeBody(pcFigure, psWearer, {.05, .05, .98, BT_Cloth, -.16, .98, .16});
+	MakeSleeves(pcFigure, psWearer, {.36, .34, .30, BT_Cloth, 1, BT_Skin, .24});
+	for (iSide = 0; iSide < FIGURE_SIDES; iSide++)
+	{
+		pcFigure->Ball(Sum(psWearer->psArms->asSides[iSide].sShoulder, Vec(0, 0, .20)), .28, BT_Trim, BB_Pad);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 MarkWarderUniform(const SWearer* psWearer, const SFigurePoint* psPoint)
+{
+	float64	fUp;
+
+	if (IsPart(psPoint, BB_Fore) && IsBetween(psPoint->fAlong, .74, .90))
+	{
+		return BT_Trim;
+	}
+	if (IsPart(psPoint, BB_Trunk))
+	{
+		fUp = GetUpTrunk(psWearer, psPoint->p);
+		if (IsBetween(fUp, .04, .16))
+		{
+			return IsInFront(psPoint, .14) ? BT_Metal : BT_Dark;
+		}
+		if ((fUp > .16) && IsInFront(psPoint, .05))
+		{
+			return BT_Dark;
+		}
+		if ((psPoint->n.x > .4) && IsBetween(fabs(psPoint->p.y), .24, .56) && IsBetween(fUp, .60, .70))
+		{
+			return BT_Dark;
+		}
+	}
+	return BT_None;
+}
+
+
 static const SGarment	gasTops[] =
 {
 	{"padded jacket", MakePaddedJacket, MarkPaddedJacket},
@@ -756,6 +841,8 @@ static const SGarment	gasTops[] =
 	{"robe", MakeRobe, MarkRobe},
 	{"boiler suit", MakeBoilerSuit, MarkBoilerSuit},
 	{"armour", MakeArmour, MarkArmour},
+	{"prison overalls", MakePrisonOveralls, MarkPrisonOveralls},
+	{"warder uniform", MakeWarderUniform, MarkWarderUniform},
 
 	//Nobody wears one, but one of the painted outfits has it.
 	{"cyber arm", MakeCyberArm, MarkCyberArm},

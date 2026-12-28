@@ -429,6 +429,41 @@ static uint8 MarkArmour(const SWearer* psWearer, const SFigurePoint* psPoint)
 }
 
 
+//////////////////////////////////////////////////////////////////////////
+//
+// A band round each leg under the knee, as there is round the arms.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakePrisonOveralls(CFigure* pcFigure, const SWearer* psWearer)
+{
+	MakeSeat(pcFigure, psWearer, BT_Cloth, .08, .07, .44);
+	MakeThighs(pcFigure, psWearer, .48, .43);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 MarkPrisonOveralls(const SWearer* psWearer, const SFigurePoint* psPoint)
+{
+	return (IsPart(psPoint, BB_Knee) && (psPoint->fAlong > .35)) ? BT_Dark : BT_None;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeWarderUniform(CFigure* pcFigure, const SWearer* psWearer)
+{
+	MakeSeat(pcFigure, psWearer, BT_Cloth, .04, .03, .40);
+	MakeThighs(pcFigure, psWearer, .44, .38);
+}
+
+
 static const SGarment	gasMiddles[] =
 {
 	{"cargo trousers", MakeCargoTrousers, MarkCargoTrousers, BT_Cloth},
@@ -449,6 +484,8 @@ static const SGarment	gasMiddles[] =
 	{"robe", MakeRobe, MarkRobe, BT_Under},
 	{"boiler suit", MakeBoilerSuit, MarkBoilerSuit, BT_Cloth},
 	{"armour", MakeArmour, MarkArmour, BT_Cloth},
+	{"prison overalls", MakePrisonOveralls, MarkPrisonOveralls, BT_Cloth},
+	{"warder uniform", MakeWarderUniform, NULL, BT_Cloth},
 };
 
 

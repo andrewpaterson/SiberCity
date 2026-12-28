@@ -100,6 +100,8 @@ static const char* const	gaszMiddleStyles[] =
 	"robe",
 	"boiler suit",
 	"armour",
+	"prison overalls",
+	"warder uniform",
 };
 
 
@@ -124,6 +126,8 @@ static const char* const	gaszTopStyles[] =
 	"robe",
 	"boiler suit",
 	"armour",
+	"prison overalls",
+	"warder uniform",
 };
 
 
@@ -157,16 +161,17 @@ static const char* const	gaszHeadStyles[] =
 	"lamp helmet",
 	"wrap",
 	"school cap",
+	"peaked cap",
 };
 
 
 const SPersonSlot	gasPersonSlots[PS_Max] =
 {
 	{"Legs", gaszLegsStyles, 7, 30, 24, 30, 54, 44},
-	{"Middle", gaszMiddleStyles, 16, 30, 22, 36, 50, 44},
-	{"Top", gaszTopStyles, 19, 42, 26, 29, 54, 45},
+	{"Middle", gaszMiddleStyles, 18, 30, 22, 36, 50, 44},
+	{"Top", gaszTopStyles, 21, 42, 26, 29, 54, 45},
 	{"Pack", gaszPackStyles, 6, 4, 26, 26, 52, 46},
-	{"Head", gaszHeadStyles, 17, 2, 12, 14, 24, 28},
+	{"Head", gaszHeadStyles, 18, 2, 12, 14, 24, 28},
 };
 
 
@@ -225,4 +230,4 @@ const uint8	gauiPersonHeadFrames[PERSON_ARM_FRAMES] = {0, 0, 0, 0, 0, 0, 0, 0, 0
 const uint8	gauiPersonPackFrames[PERSON_ARM_FRAMES] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 2, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2};
 
 
-const uint8	gauiPersonShins[WM_Max] = {PT_Cloth, PT_Cloth, PT_Cloth, PT_Skin, PT_Skin, PT_Cloth, PT_Cloth, PT_Skin, PT_Cloth, PT_Skin, PT_Skin, PT_Under, PT_Skin, PT_Under, PT_Cloth, PT_Cloth};
+const uint8	gauiPersonShins[WM_Max] = {PT_Cloth, PT_Cloth, PT_Cloth, PT_Skin, PT_Skin, PT_Cloth, PT_Cloth, PT_Skin, PT_Cloth, PT_Skin, PT_Skin, PT_Under, PT_Skin, PT_Under, PT_Cloth, PT_Cloth, PT_Cloth, PT_Cloth};

@@ -97,6 +97,8 @@ static const SOutfit	gasOutfits[] =
 	{WEAR_BIT(PDR_Wash),													WEAR_BIT(AG_Teen),						WEAR_GROWN,							1,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
 	{WEAR_BIT(PDR_Wash),													AGES_GROWN,								WEAR_GROWN,							1,		WT_Bare,			WEAR_BIT(WM_Towel),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
 	{WEAR_BIT(PDR_Bare),													AGES_GROWN,								WEAR_GROWN,							1,		WT_Bare,			WEAR_BIT(WM_Bare),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
+	{WEAR_BIT(PDR_Prisoner),												AGES_GROWN,								WEAR_GROWN,							1,		WT_PrisonOveralls,	WEAR_BIT(WM_PrisonOveralls),												WEAR_BIT(WL_HeavyBoots),													0,														0,		0,														0},
+	{WEAR_BIT(PDR_Warder),												AGES_GROWN,								WEAR_GROWN,							1,		WT_WarderUniform,	WEAR_BIT(WM_WarderUniform),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_PeakedCap),									100,	0,														0},
 };
 
 
@@ -217,6 +219,10 @@ static uint8 GetTopCloth(EPersonDress eDress, uint8 uiTop, uint32* puiState)
 	{
 		return PERSON_CLOTH_MEDICAL;
 	}
+	if ((uiTop == WT_PrisonOveralls) || (uiTop == WT_WarderUniform))
+	{
+		return (uint8)((uiTop == WT_PrisonOveralls) ? PERSON_CLOTH_PRISONER : PERSON_CLOTH_WARDER);
+	}
 	return (uint8)((uiTop == WT_SchoolBlazer) ? CLOTH_BLAZER : NextWear(puiState) % PERSON_CLOTHS);
 }
 
@@ -256,7 +262,7 @@ void MatchCloths(SPersonWear* psWear)
 	uiHead = psWear->auiStyles[PS_Head];
 	psWear->auiCloths[PS_Middle] = psWear->auiCloths[IsOneCloth(uiTop) ? PS_Top : PS_Middle];
 	psWear->auiCloths[PS_Legs] = psWear->auiCloths[PS_Middle];
-	if ((uiHead == WH_Hood) || (uiHead == WH_SchoolCap) || (uiTop == WT_Armour))
+	if ((uiHead == WH_Hood) || (uiHead == WH_SchoolCap) || (uiHead == WH_PeakedCap) || (uiTop == WT_Armour))
 	{
 		psWear->auiCloths[PS_Head] = psWear->auiCloths[PS_Top];
 	}

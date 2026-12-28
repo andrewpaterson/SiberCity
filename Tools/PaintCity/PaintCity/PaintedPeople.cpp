@@ -108,6 +108,10 @@ const SPaintedPerson	gasPaintedPeople[PN_Max] =
 	{"towelman", FB_Man, "mohawk", "bare", "towel", "bare", NULL, {70, 96, 108}, {70, 96, 108}, {52, 54, 64}, {}, HC_Red, SC_Pale, AC_Green, 0, PN_Punk, PG_Matched | PG_Bather},
 	{"barewoman", FB_Woman, "bob", "bare", "bare", "bare", NULL, {70, 96, 108}, {70, 96, 108}, {168, 112, 34}, {}, HC_Black, SC_Pale, AC_Cyan, 0, PN_Drifter, PG_Matched | PG_Bather},
 	{"bareman", FB_Man, "shaved", "bare", "bare", "bare", NULL, {70, 96, 108}, {70, 96, 108}, {82, 86, 84}, {}, HC_Black, SC_Brown, AC_Red, 0, PN_Bruiser, PG_Matched | PG_Bather},
+	{"prisonman", FB_Man, "mohawk", "prison overalls", "prison overalls", "heavy boots", NULL, {176, 122, 44}, {}, {52, 54, 64}, {}, HC_Red, SC_Pale, AC_Cyan, 0, PN_Punk, PG_Matched},
+	{"prisonwoman", FB_Woman, "bob", "prison overalls", "prison overalls", "heavy boots", NULL, {176, 122, 44}, {}, {168, 112, 34}, {}, HC_Black, SC_Pale, AC_Cyan, 0, PN_Drifter, PG_Matched},
+	{"warderman", FB_Man, "peaked cap", "warder uniform", "warder uniform", "heavy boots", NULL, {74, 82, 60}, {}, {74, 82, 60}, {}, HC_Brown, SC_Pale, AC_Cyan, WN_Belt, PN_None, PG_Matched},
+	{"warderwoman", FB_Woman, "peaked cap", "warder uniform", "warder uniform", "heavy boots", NULL, {74, 82, 60}, {}, {74, 82, 60}, {}, HC_Black, SC_Brown, AC_Cyan, WN_Belt, PN_None, PG_Matched},
 };
 
 

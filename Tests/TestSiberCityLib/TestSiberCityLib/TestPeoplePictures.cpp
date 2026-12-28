@@ -246,6 +246,21 @@ void TestPersonWear(void)
 		}
 	}
 
+	//A prison's clothes are the same for everybody in it, and a warder's cap is of the same cloth.
+	for (uiPerson = 0; uiPerson < 40; uiPerson++)
+	{
+		MakePersonWear(&sWear, uiPerson, AG_Grown, (uiPerson & 1) != 0);
+		DressPerson(&sWear, uiPerson, AG_Grown, PDR_Prisoner);
+		AssertInt(WT_PrisonOveralls, sWear.auiStyles[PS_Top]);
+		AssertInt(PERSON_CLOTH_PRISONER, sWear.auiCloths[PS_Top]);
+		AssertInt(PERSON_CLOTH_PRISONER, sWear.auiCloths[PS_Middle]);
+		DressPerson(&sWear, uiPerson, AG_Grown, PDR_Warder);
+		AssertInt(WT_WarderUniform, sWear.auiStyles[PS_Top]);
+		AssertInt(WH_PeakedCap, sWear.auiStyles[PS_Head]);
+		AssertInt(PERSON_CLOTH_WARDER, sWear.auiCloths[PS_Top]);
+		AssertInt(PERSON_CLOTH_WARDER, sWear.auiCloths[PS_Head]);
+	}
+
 	//A top that's half of something can't be worn with another's other half.
 	MakePersonWear(&sWear, 5, AG_Grown, false);
 	sWear.auiStyles[PS_Top] = WT_Coat;

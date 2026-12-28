@@ -84,6 +84,8 @@ static const char* const	gaszNothing[] = {NULL};
 static const char* const	gaszBuilds[FB_Max] = {"PB_Man", "PB_Woman", "PB_Child"};
 static const EPaintedPerson	gaeAlone[] = {PN_Guard, PN_Guardwoman};								//Those whose head goes with nothing but their own top.
 static const EPaintedPerson	gaeMedical[] = {PN_Medicwoman, PN_Medicman, PN_Medicoveralls};		//What's only worn in one cloth.
+static const EPaintedPerson	gaePrisoners[] = {PN_Prisonman, PN_Prisonwoman};
+static const EPaintedPerson	gaeWarders[] = {PN_Warderman, PN_Warderwoman};
 static const EPaintedPerson	gaeAtHome[] = {PN_Homewoman, PN_Homewoman2, PN_Homeman, PN_Robeman, PN_Robewoman, PN_Homechild, PN_Towelwoman, PN_Towelman, PN_Barewoman, PN_Bareman};	//Worn by whoever has nothing on their feet, or sandals.
 
 
@@ -171,6 +173,25 @@ static void AppendBits(CChars* pszText, const char* szPrefix, const char* szOwn,
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The one that a uniform's in, or any.
+//
+//////////////////////////////////////////////////////////////////////////
+static const char* GetOnlyCloth(EPaintedPerson ePerson)
+{
+	if (IsAmong(gaeMedical, ePerson))
+	{
+		return "PERSON_CLOTH_MEDICAL";
+	}
+	if (IsAmong(gaePrisoners, ePerson))
+	{
+		return "PERSON_CLOTH_PRISONER";
+	}
+	return IsAmong(gaeWarders, ePerson) ? "PERSON_CLOTH_WARDER" : "PERSON_CLOTHS";
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void AppendPersonsRow(CChars* pszText, EPaintedPerson ePerson)
@@ -185,7 +206,7 @@ static void AppendPersonsRow(CChars* pszText, EPaintedPerson ePerson)
 	psPerson = &gasPaintedPeople[ePerson];
 	psAlso = FindWorn(gasAlsoWorn, ePerson);
 	psHead = FindWorn(gasOthersHeads, ePerson);
-	snprintf(szRow, sizeof(szRow), "\t{\n\t\t\"%s\", %s, %s, %s,\n", psPerson->szName, gaszBuilds[psPerson->eBuild], IsAmong(gaeAlone, ePerson) ? "true" : "false", IsAmong(gaeMedical, ePerson) ? "PERSON_CLOTH_MEDICAL" : "PERSON_CLOTHS");
+	snprintf(szRow, sizeof(szRow), "\t{\n\t\t\"%s\", %s, %s, %s,\n", psPerson->szName, gaszBuilds[psPerson->eBuild], IsAmong(gaeAlone, ePerson) ? "true" : "false", GetOnlyCloth(ePerson));
 	pszText->Append(szRow);
 	if (psPerson->eHeadOf == PN_None)
 	{
