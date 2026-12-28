@@ -76,7 +76,7 @@ What was found
 - lines.py's Prism isn't known to iso.py's around(), so "models.py work" crashes on "barge bow" and "barge stern", and from
   clean.  Nobody saw it, as props.pickle was added to a few at a time.  The reference gives Prism a box.
 - "models.py work" takes 12 minutes from clean on this machine, not the README's "about a minute".
-- SiberCity Graphics' own scripts in D:\SiberCityWork\look\faults2 and props4 are commands too: all.py is "people look", close.py
+- SiberCity Graphics' own scripts, which were kept outside the repository and are gone, are commands too: all.py is "people look", close.py
   "people close", changed.py "people changed" and show.py "zoom".
 - What was painted is told by the guide it was painted over, and 69 of the 581 guides, 45 of the walks' first frames and 3 of
   the pairs wouldn't be the same if they were made now, as the figure has changed since.  Only 246 of
