@@ -1,5 +1,5 @@
-Status: in progress 2026-12-28 — steps 2 to 6 are built, and their Python is gone: every table and picture is the same
-Next: step 7, a last check of everything from clean
+Status: finished 2026-12-28 — PaintCity does all that the Python did, and that's gone
+Next: nothing
 Waiting: the user's look at three sheets that are out of date (see step 6)
 
 PaintCity: the Python that makes SiberCity's pictures as one C++ program
@@ -52,6 +52,11 @@ Steps
    made from models and walks that were out of date in the folder made, by the Python too.  They're left as they were until
    the user has seen both.
 7. Everything from clean, the game built with it, and people looked at in WatchPeople.  The READMEs and Pictures/README.md.
+   Done.  From a copy of main with what's made taken out: "props boxes", MakeCity with "--make kinds --paint 1" for the props'
+   and the walls' guides, then every "finish", "turning", train, "people everyone" and "people things".  1,094 props' sheets,
+   66 of walls, the insides, the vehicles, the people and all the tables are as committed, but for the three sheets of step 6.
+   75 props that were painted by hand have no model.  "grounds finish" can't be done from what's committed: a slab is painted
+   over a guide of what it was before, and guides aren't kept.  That was so of the Python too.
 
 What counts as the same: every pixel of every picture, and every byte of a generated .h or .cpp.  A PNG's own bytes may
 differ, as it's compressed by other code.  "people faults known" finds 24 of 24.  Anything that differs is shown to the user.
