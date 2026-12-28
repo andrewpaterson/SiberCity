@@ -134,6 +134,7 @@ void CCityBehaviour::InitUnsaved(void)
 	mauiShelves.Init();
 	mauiLostProperty.Init();
 	masBoards.Init();
+	masBroken.Init();
 	mauiBrought.Init();
 	mauiEmptied.Init();
 	mcThings.Init();
@@ -197,6 +198,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<uint32>, mauiShelves);
 	U_Unknown(CArrayTemplate<uint32>, mauiLostProperty);
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
+	U_Unknown(CArrayTemplate<SBrokenThing>, masBroken);
 	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
@@ -226,6 +228,7 @@ void CCityBehaviour::Free(void)
 	mcThings.Kill();
 	mauiEmptied.Kill();
 	mauiBrought.Kill();
+	masBroken.Kill();
 	masBoards.Kill();
 	mauiLostProperty.Kill();
 	mauiShelves.Kill();
@@ -272,6 +275,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcCodes.Write(pcFile));
 	ReturnOnFalse(mcOwners.Write(pcFile));
 	ReturnOnFalse(mcMoney.Write(pcFile));
+	ReturnOnFalse(masBroken.Write(pcFile));
 	return mcLayers.Save(pcFile);
 }
 
@@ -295,6 +299,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcCodes.Read(pcFile));
 	ReturnOnFalse(mcOwners.Read(pcFile));
 	ReturnOnFalse(mcMoney.Read(pcFile));
+	ReturnOnFalse(masBroken.Read(pcFile));
 	return mcLayers.Load(pcFile);
 }
 
@@ -722,6 +727,7 @@ void CCityBehaviour::NextMinute(void)
 		}
 	}
 	PassThings();
+	PassBreaking();
 	FindOpen();
 	MakeAppointments();
 }
@@ -1743,6 +1749,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return FindMeeting(uiWho, psAt);
 	case PAT_Police:
 		return FindAtPolice(uiWho, psAt);
+	case PAT_Broken:
+		return FindByBroken(uiWho, psAt);
 	case PAT_Bins:
 		psAt->sPlace = GetOutside(uiWho);
 		UseSpot(uiWho, psArea->uiShared, PAT_Bins, psAt);

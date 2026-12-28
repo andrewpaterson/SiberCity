@@ -149,20 +149,62 @@ void CThingCard::AddMade(CCityBehaviour* pcPeople, uint16 uiArea)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How long it's been, and what it's waiting for.
+//
+//////////////////////////////////////////////////////////////////////////
+void CThingCard::AddBroken(CCityBehaviour* pcPeople, SBrokenThing* psBroken)
+{
+	CChars	szText;
+	int32	iDays;
+
+	iDays = (int32)(uint16)(pcPeople->GetDay() - psBroken->uiSince);
+	szText.Init("\nIt broke ");
+	if (iDays < 2)
+	{
+		szText.Append((iDays == 0) ? "today" : "yesterday");
+	}
+	else
+	{
+		szText.Append(iDays)->Append(" days ago");
+	}
+	switch (pcPeople->GetBrokenWait(psBroken))
+	{
+	case BW_Mender:
+		szText.Append(pcPeople->IsGoing(psBroken->uiMender) ? ", and ~ is on the way to mend it" : ", and ~ is mending it");
+		break;
+	case BW_Landlord:
+		szText.Append(", and the landlord hasn't sent for anybody yet");
+		break;
+	case BW_Money:
+		szText.Append(", and there's no money to have it mended");
+		break;
+	default:
+		szText.Append(", and it's waiting for somebody to mend it");
+		break;
+	}
+	cWhere.AddPhrase(szText.Text(), pcPeople, psBroken->uiMender);
+	szText.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Who may use it is only said of what's used, not of a pipe or a picture.
 //
 //////////////////////////////////////////////////////////////////////////
 void CThingCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCityProp* psProp)
 {
-	SPlace	sPlace;
-	uint16	uiProp;
-	uint16	uiRoom;
-	uint16	uiShown;
+	SBrokenThing*	psBroken;
+	SPlace			sPlace;
+	uint16			uiProp;
+	uint16			uiRoom;
+	uint16			uiShown;
 
 	uiProp = GetPlainProp(psProp->uiProp);
+	psBroken = pcPeople->FindBrokenAt(sCell, psProp);
 	sPlace = pcPeople->GetPlaceOfProp(sCell, psProp);
 	uiRoom = pcPeople->GetRoomAt(sPlace);
-	AppendPropName(&szName, pcPeople->GetParts()->pcCity->mcGrid.GetPropTable()->Get(uiProp)->szName);
+	AppendPropName(&szName, pcPeople->GetParts()->pcCity->mcGrid.GetPropTable()->Get((psBroken != NULL) ? GetBrokenProp(uiProp) : uiProp)->szName);
 	if (uiRoom != CITY_NONE)
 	{
 		cWhere.Add("In the ");
@@ -175,6 +217,10 @@ void CThingCard::MakeProp(CCityBehaviour* pcPeople, SInt32Vec2 sCell, const SCit
 	else
 	{
 		cWhere.Add((pcPeople->GetParts()->pcCity->mcRooms.GetLotAt(sCell.x, sCell.y) == CITY_NONE) ? "In the street" : "Out of doors");
+	}
+	if (psBroken != NULL)
+	{
+		AddBroken(pcPeople, psBroken);
 	}
 	cOwner.Add("Belongs to ");
 	cOwner.AddOwner(pcPeople, pcPeople->GetOwnerOfProp(sCell, psProp));

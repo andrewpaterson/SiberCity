@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "CityHomes.h"
 #include "CityMaker.h"
 #include "HomeThings.h"
+#include "Props.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -34,13 +35,15 @@ void CHomeThings::Init(void)
 	masThings.Init();
 	mauiFirst.Init();
 	mauiHas.Init();
+	mauiBroken.Init();
+	masMachines.Init();
 	masChanged.Init();
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// All of it's there again.
+// All of it's there again, and works.
 //
 //////////////////////////////////////////////////////////////////////////
 void CHomeThings::Kill(void)
@@ -49,9 +52,15 @@ void CHomeThings::Kill(void)
 
 	for (ui = 0; ui < masThings.NumElements(); ui++)
 	{
-		masThings.Get(ui)->psProp->uiState &= (uint8)~PROP_GONE;
+		masThings.Get(ui)->psProp->uiState &= (uint8)~(PROP_GONE | PROP_BROKEN);
+	}
+	for (ui = 0; ui < masMachines.NumElements(); ui++)
+	{
+		masMachines.Get(ui)->psProp->uiState &= (uint8)~PROP_BROKEN;
 	}
 	masChanged.Kill();
+	masMachines.Kill();
+	mauiBroken.Kill();
 	mauiHas.Kill();
 	mauiFirst.Kill();
 	masThings.Kill();
@@ -66,7 +75,6 @@ void CHomeThings::Kill(void)
 void CHomeThings::Make(CCityMaker* pcCity, CCityHomes* pcHomes)
 {
 	SHomeArea*	psArea;
-	SCityHome*	psHome;
 	uint64		uiHas;
 	uint32		uiFirst;
 	size		uiDwelling;
@@ -80,19 +88,23 @@ void CHomeThings::Make(CCityMaker* pcCity, CCityHomes* pcHomes)
 		uiFirst = (uint32)masThings.NumElements();
 		mauiFirst.Add(&uiFirst);
 		mauiHas.Add(&uiHas);
+		mauiBroken.Add(&uiHas);
 		psArea = pcHomes->GetArea(uiDwelling);
-		if (IsSleepersKind(psArea->uiKind))
+		if (!IsSleepersKind(psArea->uiKind))
 		{
-			continue;
-		}
-		psHome = pcCity->mcRooms.GetHome(psArea->uiHome);
-		for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
-		{
-			AddRoom(pcCity, (uint16)ui);
+			AddHome(pcCity, psArea->uiHome, false);
 		}
 	}
 	uiFirst = (uint32)masThings.NumElements();
 	mauiFirst.Add(&uiFirst);
+	for (ui = pcHomes->NumDwellings(); ui < pcHomes->NumAreas(); ui++)
+	{
+		psArea = pcHomes->GetArea(ui);
+		if ((psArea->uiArea == HA_Firm) && (psArea->uiHome != CITY_NONE))
+		{
+			AddHome(pcCity, psArea->uiHome, true);
+		}
+	}
 }
 
 
@@ -101,7 +113,25 @@ void CHomeThings::Make(CCityMaker* pcCity, CCityHomes* pcHomes)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom)
+void CHomeThings::AddHome(CCityMaker* pcCity, uint16 uiHome, bool bMachines)
+{
+	SCityHome*	psHome;
+	size		ui;
+
+	psHome = pcCity->mcRooms.GetHome(uiHome);
+	for (ui = psHome->uiFirstRoom; ui < (size)psHome->uiFirstRoom + psHome->uiRooms; ui++)
+	{
+		AddRoom(pcCity, (uint16)ui, bMachines);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Either what's kept there, or the machines there that look different once they're broken.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom, bool bMachines)
 {
 	SHomeThing	sThing;
 	SCityRoom*	psRoom;
@@ -125,12 +155,16 @@ void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom)
 			iLevel = pcCity->mcGrid.GetStoreyLevel(x, y, psRoom->uiStorey);
 			for (uiProps = pcCity->mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
 			{
+				sThing.psProp = psProp;
+				sThing.sCell.Init(x, y);
 				sThing.uiThing = (psProp->uiLevel == iLevel) ? FindValuableOf(GetPlainProp(psProp->uiProp)) : (uint8)VALUABLE_NONE;
-				if (sThing.uiThing != VALUABLE_NONE)
+				if (!bMachines && (sThing.uiThing != VALUABLE_NONE))
 				{
-					sThing.psProp = psProp;
-					sThing.sCell.Init(x, y);
 					masThings.Add(&sThing);
+				}
+				else if (bMachines && (sThing.uiThing == VALUABLE_NONE) && (GetBrokenProp(psProp->uiProp) != psProp->uiProp))
+				{
+					masMachines.Add(&sThing);
 				}
 			}
 		}
@@ -143,24 +177,37 @@ void CHomeThings::AddRoom(CCityMaker* pcCity, uint16 uiRoom)
 // What isn't among uiHas isn't there, whether it never was or has gone.
 //
 //////////////////////////////////////////////////////////////////////////
-void CHomeThings::Show(uint16 uiDwelling, uint64 uiHas)
+void CHomeThings::Show(uint16 uiDwelling, uint64 uiHas, uint64 uiBroken)
 {
 	SHomeThing*	psThing;
-	uint8		uiState;
+	uint64		uiBit;
 	uint32		ui;
 
 	*mauiHas.Get(uiDwelling) = uiHas;
+	*mauiBroken.Get(uiDwelling) = uiBroken;
 	for (ui = *mauiFirst.Get(uiDwelling); ui < *mauiFirst.Get((size)uiDwelling + 1); ui++)
 	{
 		psThing = masThings.Get((size)ui);
-		uiState = (uint8)((psThing->psProp->uiState & ~PROP_GONE) | (((uiHas & ((uint64)1 << psThing->uiThing)) == 0) ? PROP_GONE : 0));
-		if (uiState != psThing->psProp->uiState)
+		uiBit = (uint64)1 << psThing->uiThing;
+		SetState(psThing, (uint8)((((uiHas & uiBit) == 0) ? PROP_GONE : 0) | (((uiBroken & uiBit) != 0) ? PROP_BROKEN : 0)));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's to be drawn again if it isn't as it was.
+//
+//////////////////////////////////////////////////////////////////////////
+void CHomeThings::SetState(SHomeThing* psThing, uint8 uiState)
+{
+	uiState = (uint8)((psThing->psProp->uiState & ~(PROP_GONE | PROP_BROKEN)) | uiState);
+	if (uiState != psThing->psProp->uiState)
+	{
+		psThing->psProp->uiState = uiState;
+		if (masChanged.NumElements() < THINGS_CHANGED_MOST)
 		{
-			psThing->psProp->uiState = uiState;
-			if (masChanged.NumElements() < THINGS_CHANGED_MOST)
-			{
-				masChanged.Add(&psThing->sCell);
-			}
+			masChanged.Add(&psThing->sCell);
 		}
 	}
 }
@@ -168,10 +215,13 @@ void CHomeThings::Show(uint16 uiDwelling, uint64 uiHas)
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
+// What there is that works, a bit for each EValuable.
 //
 //////////////////////////////////////////////////////////////////////////
-uint64 CHomeThings::GetHas(uint16 uiDwelling) { return *mauiHas.Get(uiDwelling); }
+uint64 CHomeThings::GetWorking(uint16 uiDwelling) { return *mauiHas.Get(uiDwelling) & ~*mauiBroken.Get(uiDwelling); }
+size CHomeThings::NumMachines(void) const { return masMachines.NumElements(); }
+SHomeThing* CHomeThings::GetMachine(size uiMachine) { return masMachines.Get(uiMachine); }
+void CHomeThings::ShowMachine(size uiMachine, bool bBroken) { SetState(masMachines.Get(uiMachine), (uint8)(bBroken ? PROP_BROKEN : 0)); }
 size CHomeThings::NumThings(uint16 uiDwelling) { return (size)(*mauiFirst.Get((size)uiDwelling + 1) - *mauiFirst.Get(uiDwelling)); }
 SHomeThing* CHomeThings::GetThing(uint16 uiDwelling, size uiThing) { return masThings.Get((size)*mauiFirst.Get(uiDwelling) + uiThing); }
 

@@ -250,6 +250,7 @@ void CCityBehaviour::FindWant(uint16 uiWho, SWant* psWant)
 	FindSnack(uiWho, psWant);
 	FindFamily(uiWho, psWant);
 	FindVisit(uiWho, psWant);
+	FindMending(uiWho, psWant);
 }
 
 

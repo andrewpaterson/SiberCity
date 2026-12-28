@@ -138,6 +138,7 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_ThrowOut,		"Throwing something out",			"On the way to throw something out"},
 	{PTA_TakeThing,		"Bringing something to ~",			"On the way to bring something to ~"},
 	{PTA_BorrowThing,	"Borrowing something from ~",		"On the way to borrow something from ~"},
+	{PTA_Mend,			"Mending something",				"On the way to mend something"},
 };
 
 

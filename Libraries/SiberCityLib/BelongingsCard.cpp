@@ -496,7 +496,8 @@ void CBelongingsCard::FindThings(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Such as "A watch is lost", "A camera is at the police station", "Has a watch that's Mira Okafor's" and "Lent a camera to Mira Okafor".
+// Such as "A watch is lost", "A camera is at the police station", "Has a watch that's Mira Okafor's", "Has a television that's broken" and
+// "Lent a camera to Mira Okafor".
 //
 //////////////////////////////////////////////////////////////////////////
 void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
@@ -529,6 +530,13 @@ void CBelongingsCard::FindLost(CCityBehaviour* pcPeople)
 			szText.Append(GetValuable(pcItems->GetState(uiItem))->szName)->Append(" that's ~'s");
 			cLost.StartSentence();
 			cLost.AddPhrase(szText.Text(), pcPeople, pcItems->GetOwner(uiItem));
+			szText.Kill();
+		}
+		if (pcPeople->IsBroken(uiItem))
+		{
+			szText.Init("Has ");
+			szText.Append(GetValuable(pcItems->GetState(uiItem))->szName)->Append(" that's broken");
+			cLost.AddSentence(szText.Text());
 			szText.Kill();
 		}
 	}

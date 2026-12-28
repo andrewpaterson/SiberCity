@@ -888,8 +888,10 @@ bool CPictureStore::FindShownCell(int32 x, int32 y, int32 iLevel, size* puiPictu
 void CPictureStore::FindProp(int32 x, int32 y, const SCityProp* psProp, size* puiPicture, SInt32Vec2* psPlace)
 {
 	size	uiPicture;
+	uint16	uiProp;
 
-	uiPicture = mcProps.Find(psProp->uiProp, psProp->uiPlace >> PROP_TURN_SHIFT);
+	uiProp = ((psProp->uiState & PROP_BROKEN) != 0) ? GetBrokenProp(psProp->uiProp) : psProp->uiProp;
+	uiPicture = mcProps.Find(uiProp, psProp->uiPlace >> PROP_TURN_SHIFT);
 	*puiPicture = NumPatternPictures() + uiPicture;
 	*psPlace = GetFineScreenPlace(mpcGrid->GetPropPlace(x, y, psProp));
 	psPlace->x += mcProps.Get(uiPicture)->sCorner.x;

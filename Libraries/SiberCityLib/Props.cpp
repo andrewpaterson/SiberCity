@@ -845,6 +845,27 @@ uint16 GetPlainProp(uint16 uiProp)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What something looks like while it's broken, each of its designs in its own way.  Itself if there's nothing to be seen.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 GetBrokenProp(uint16 uiProp)
+{
+	switch (uiProp)
+	{
+	case PR_Television:			return PR_BrokenTelevision;
+	case PR_Television2:		return PR_BrokenTelevision2;
+	case PR_Television3:		return PR_BrokenTelevision3;
+	case PR_TelevisionCrate:	return PR_BrokenTelevisionCrate;
+	case PR_BigTelevision:		return PR_BrokenBigTelevision;
+	case PR_StampingPress:		return PR_BrokenStampingPress;
+	case PR_Lathe:				return PR_BrokenLathe;
+	default:					return uiProp;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A prop's fine cells where they usually are, from the ground's bottom, in
 // a game cell that it's by the north side of.  The mug has none.
 //

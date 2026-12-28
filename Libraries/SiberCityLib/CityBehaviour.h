@@ -260,6 +260,28 @@ struct SBoard
 };
 
 
+//A home's television or a machine in a works that has to be mended.
+struct SBrokenThing
+{
+	uint32	uiItem;			//ITEM_NONE for a machine,
+	uint32	uiMachine;		//which of CHomeThings's it is.
+	uint16	uiHousehold;	//That has it.  BEHAVIOUR_NONE for a machine.
+	uint16	uiSince;		//The day it broke,
+	uint16	uiAsk;			//and that whoever pays for it sends for somebody.
+	uint16	uiMender;		//On their way to it or at it, or BEHAVIOUR_NONE.
+};
+
+
+//Why something's still broken.
+enum EBrokenWait
+{
+	BW_Mender,		//Somebody's seeing to it.
+	BW_Landlord,	//Who's been asked, and takes their time.
+	BW_Money,		//There isn't enough.
+	BW_Nobody,		//There's nobody free to do it yet.
+};
+
+
 //Everyone who lives in a city, and all they do: the last of behaviour's layers (ProceduralLib), whose places are the
 //city's lots, rooms and streets, and whose offers are made by what stands in its homes.
 //
@@ -309,6 +331,7 @@ protected:
 	CArrayTemplate<uint32>			mauiShelves;	//The same, the holder of what it sells that people keep, or ITEM_NONE.
 	CArrayTemplate<uint32>			mauiLostProperty;	//The holder of what's been handed in at each police station.
 	CArrayTemplate<SBoard>			masBoards;
+	CArrayTemplate<SBrokenThing>	masBroken;
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
@@ -412,6 +435,8 @@ public:
 	uint16				FindCarAt(uint16 uiDealer, int32 iMost);
 	bool				IsCarDealtWith(uint16 uiWho, uint16 uiTask, uint16 uiDealer);
 	void				ThingsChanged(uint16 uiHousehold) override;
+	bool				IsBroken(uint32 uiItem) override;
+	bool				Mend(uint16 uiWho) override;
 	void				HouseholdEmptied(uint16 uiHousehold, uint16 uiInto) override;
 	void				MoneyMoved(uint16 uiHousehold, uint16 uiWho, int32 iMoney, EMoneyWith eWith) override;
 	void				HomeTraded(uint16 uiDwelling, int32 iMoney) override;
@@ -480,6 +505,19 @@ public:
 	int32				GetPlacePrice(uint16 uiArea);
 	bool				FindTaker(uint16 uiArea);
 
+	size				NumBroken(void) const;
+	SBrokenThing*		GetBroken(size uiBroken);
+	SBrokenThing*		FindBrokenItem(uint32 uiItem);
+	SBrokenThing*		FindBrokenAt(SInt32Vec2 sCell, const SCityProp* psProp);
+	SBrokenThing*		FindToMend(uint16 uiWho);
+	SHomeThing*			FindBrokenThing(SBrokenThing* psBroken);
+	bool				BreakItem(uint16 uiHousehold, uint32 uiItem);
+	void				BreakMachine(size uiMachine);
+	uint16				GetMendingPrice(SBrokenThing* psBroken);
+	SOwner				GetPayerOfMending(SBrokenThing* psBroken);
+	EBrokenWait			GetBrokenWait(SBrokenThing* psBroken);
+	bool				IsWorkBroken(uint16 uiWho);
+
 	size				NumOut(void);
 	size				NumAtPosts(void);
 	size				NumAsleep(void);
@@ -522,6 +560,25 @@ protected:
 	void				FillShelf(uint32 uiShelf, uint8 uiSold);
 	void				PassThings(void);
 	bool				HasForFun(SOffer* psOffer, uint32 uiOffer);
+	uint64				GetBrokenIn(uint16 uiHousehold);
+	SHomeThing*			FindThingOf(uint16 uiHousehold, uint8 uiThing);
+	uint16				GetWorkOfMachine(size uiMachine);
+	void				AddBroken(uint32 uiItem, uint32 uiMachine, uint16 uiHousehold, uint16 uiAsk);
+	bool				IsStillBroken(SBrokenThing* psBroken);
+	bool				CanPayMending(SBrokenThing* psBroken);
+	bool				PayMending(SBrokenThing* psBroken, uint16 uiWho);
+	void				FollowBroken(SBrokenThing* psBroken);
+	void				EndBroken(size uiBroken);
+	bool				MayBeSentToMend(uint16 uiWho);
+	uint16				FindCaretaker(uint16 uiDwelling);
+	uint16				FindRepairer(SInt32Vec2 sCell);
+	uint16				FindMender(SBrokenThing* psBroken);
+	SInt32Vec2			GetBrokenCell(SBrokenThing* psBroken);
+	bool				FindByBroken(uint16 uiWho, SStepAt* psAt);
+	void				FindMending(uint16 uiWho, SWant* psWant);
+	void				BreakSome(void);
+	void				PassBroken(size uiBroken);
+	void				PassBreaking(void);
 	bool				IsInStreet(uint16 uiWho);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);

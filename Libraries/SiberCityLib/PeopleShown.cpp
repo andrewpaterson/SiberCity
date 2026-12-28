@@ -328,16 +328,27 @@ void CPeopleShown::FindTroubleSide(uint16 uiWho, uint8* puiFacing)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Towards whom their task's about, if they're by them.
+// Towards whom their task's about, if they're by them, or what they're mending.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeopleShown::FaceThem(uint16 uiWho, uint8* puiFacing)
 {
-	SInt32Vec2	sFine;
-	SInt32Vec2	sTheirs;
-	uint16		uiThem;
+	SBrokenThing*	psBroken;
+	SHomeThing*		psThing;
+	SInt32Vec2		sFine;
+	SInt32Vec2		sTheirs;
+	uint16			uiThem;
 
 	uiThem = mpcPeople->GetSteps()->IsFree(uiWho) ? (uint16)BEHAVIOUR_NONE : mpcPeople->GetThem(uiWho);
+	psBroken = (mpcPeople->GetTaskOf(uiWho) == PTA_Mend) ? mpcPeople->FindToMend(uiWho) : NULL;
+	psThing = (psBroken != NULL) ? mpcPeople->FindBrokenThing(psBroken) : NULL;
+	if (psThing != NULL)
+	{
+		sFine = GetPlaceFine(mpcPeople->GetPlace(uiWho));
+		sTheirs = GetPlaceFine(MakeCellPlace(psThing->sCell));
+		FaceSide(SInt32Vec3(sFine.x, sFine.y, 0), SInt32Vec3(sTheirs.x, sTheirs.y, 0), puiFacing);
+		return;
+	}
 	if ((uiThem == BEHAVIOUR_NONE) || !mpcPeople->IsWithin(uiWho, uiThem, 1))
 	{
 		return;

@@ -241,6 +241,10 @@ void AppendMeanwhile(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CA
 	AppendDriving(pszDest, pcPeople, uiWho);
 	AppendOnlook(pszDest, pcPeople, uiWho);
 	AppendRoadside(pszDest, pcPeople, uiWho);
+	if (pcPeople->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work) && pcPeople->IsWorkBroken(uiWho))
+	{
+		pszDest->Append(", waiting for the machine to be mended");
+	}
 	if (pcPeople->IsTalking(uiWho) && !pcPeople->IsWith(uiWho, pcPeople->GetTalk(uiWho)->uiWith))
 	{
 		pszDest->Append(", talking to ");

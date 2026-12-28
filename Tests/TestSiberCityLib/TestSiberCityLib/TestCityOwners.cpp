@@ -233,6 +233,26 @@ static void TestOwnersVehicles(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody who lives there knows them.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsGuest(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiDwelling)
+{
+	uint16	uiHousehold;
+	uint16	uiOther;
+
+	uiHousehold = pcPeople->GetHouseholds()->GetDwelling(uiDwelling)->uiHousehold;
+	uiOther = (uiHousehold != BEHAVIOUR_NONE) ? pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst : (uint16)BEHAVIOUR_NONE;
+	while ((uiOther != BEHAVIOUR_NONE) && (pcPeople->GetTies()->Find(uiOther, uiWho) == NULL))
+	{
+		uiOther = pcPeople->GetHouseholds()->GetNext(uiOther);
+	}
+	return uiOther != BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whether somebody may use something somewhere: it's their home, their work or their building, it's for anybody, or it's the toilet that
 // whoever serves at a stall has been lent.
 //
@@ -254,7 +274,7 @@ static bool MayUse(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiArea, uint16
 	}
 	switch (pcPeople->GetWhoMayUse(uiArea, IsWorkTask(uiTask)))
 	{
-	case WU_Home:		return pcPeople->GetHouseholdOf(uiWho)->uiDwelling == uiArea;
+	case WU_Home:		return (pcPeople->GetHouseholdOf(uiWho)->uiDwelling == uiArea) || IsGuest(pcPeople, uiWho, uiArea);
 	case WU_Building:	return (pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiLot == psArea->uiLot) || ((psWork != NULL) && (psWork->uiLot == psArea->uiLot));
 	case WU_Staff:		return (uiWork == uiArea) || ((psWork != NULL) && (psWork->uiStaff == uiArea)) || (uiTask == PTA_FindWork);
 	default:			return true;

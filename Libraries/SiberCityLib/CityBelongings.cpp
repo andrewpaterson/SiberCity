@@ -96,25 +96,33 @@ void CCityBehaviour::ThingsChanged(uint16 uiHousehold)
 	uiDwelling = mpHouseholds->Get(uiHousehold)->uiDwelling;
 	if (uiDwelling != BEHAVIOUR_NONE)
 	{
-		mcThings.Show(uiDwelling, GetThings(uiHousehold));
+		mcThings.Show(uiDwelling, GetThings(uiHousehold), GetBrokenIn(uiHousehold));
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Every home, those that nobody lives in any more too.
+// Every home, those that nobody lives in any more too, and what's broken in the works.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityBehaviour::ShowThings(void)
 {
 	uint16	uiHousehold;
 	uint16	ui;
+	size	uiBroken;
 
 	for (ui = 0; ui < mpHouseholds->NumDwellings(); ui++)
 	{
 		uiHousehold = mpHouseholds->GetDwelling(ui)->uiHousehold;
-		mcThings.Show(ui, (uiHousehold != BEHAVIOUR_NONE) ? GetThings(uiHousehold) : (uint64)0);
+		mcThings.Show(ui, (uiHousehold != BEHAVIOUR_NONE) ? GetThings(uiHousehold) : (uint64)0, (uiHousehold != BEHAVIOUR_NONE) ? GetBrokenIn(uiHousehold) : (uint64)0);
+	}
+	for (uiBroken = 0; uiBroken < masBroken.NumElements(); uiBroken++)
+	{
+		if (masBroken.Get(uiBroken)->uiItem == ITEM_NONE)
+		{
+			mcThings.ShowMachine((size)masBroken.Get(uiBroken)->uiMachine, true);
+		}
 	}
 }
 
@@ -286,7 +294,7 @@ void CCityBehaviour::PassThings(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether what they'd watch, listen to or sit at is still there, where it's theirs and not a building's.
+// Whether what they'd watch, listen to or sit at is still there and works, where it's theirs and not a building's.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::HasForFun(SOffer* psOffer, uint32 uiOffer)
@@ -315,6 +323,6 @@ bool CCityBehaviour::HasForFun(SOffer* psOffer, uint32 uiOffer)
 	default:
 		return true;
 	}
-	return (mcThings.GetHas(psOffer->uiArea) & uiAny) != 0;
+	return (mcThings.GetWorking(psOffer->uiArea) & uiAny) != 0;
 }
 

@@ -42,13 +42,16 @@ struct SHomeThing
 
 
 //What of a city's homes is there only while it's somebody's: a television that's pawned isn't in the room any more.  The city's own props say
-//which are gone (PROP_GONE), and are as they were made again once this is killed.
+//which are gone (PROP_GONE), and which of them and of the machines in its works are broken (PROP_BROKEN), and are as they were made again
+//once this is killed.
 class CHomeThings
 {
 protected:
 	CArrayTemplate<SHomeThing>	masThings;		//Those of one dwelling together, by dwelling.
 	CArrayTemplate<uint32>		mauiFirst;		//Where each dwelling's begin, and one more: where they end.
 	CArrayTemplate<uint64>		mauiHas;		//By dwelling, a bit for each EValuable that whoever lives there has at home.
+	CArrayTemplate<uint64>		mauiBroken;		//The same, of those that don't work.
+	CArrayTemplate<SHomeThing>	masMachines;	//Those that can break, in every works.  They aren't an EValuable.
 	CArrayTemplate<SInt32Vec2>	masChanged;		//Where any have come or gone since they were last asked for.
 
 public:
@@ -56,14 +59,19 @@ public:
 	void		Kill(void);
 
 	void		Make(CCityMaker* pcCity, CCityHomes* pcHomes);
-	void		Show(uint16 uiDwelling, uint64 uiHas);
-	uint64		GetHas(uint16 uiDwelling);
+	void		Show(uint16 uiDwelling, uint64 uiHas, uint64 uiBroken);
+	uint64		GetWorking(uint16 uiDwelling);
 	size		NumThings(uint16 uiDwelling);
 	SHomeThing*	GetThing(uint16 uiDwelling, size uiThing);
+	size		NumMachines(void) const;
+	SHomeThing*	GetMachine(size uiMachine);
+	void		ShowMachine(size uiMachine, bool bBroken);
 	bool		TakeChanges(SInt32Vec2 sMiddle, int32 iFar);
 
 protected:
-	void		AddRoom(CCityMaker* pcCity, uint16 uiRoom);
+	void		AddHome(CCityMaker* pcCity, uint16 uiHome, bool bMachines);
+	void		AddRoom(CCityMaker* pcCity, uint16 uiRoom, bool bMachines);
+	void		SetState(SHomeThing* psThing, uint8 uiState);
 };
 
 

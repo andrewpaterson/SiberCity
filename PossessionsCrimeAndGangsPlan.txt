@@ -1,5 +1,5 @@
 Status: in progress 2026-12-28 - parts 1 to 4 are built; parts 5 to 9 are being built, on the user's word of 2026-12-28
-Next: part 5's step 11 (things that break), and then parts 6 to 9
+Next: part 6 (the slum and the prison), and then parts 7 to 9
 Waiting on the user: their word for parts 10 to 13
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -96,7 +96,7 @@ Built in this order, each step committed by itself:
 
 Left out: shares in corporations, corporations buying each other up as a game of its own, and wills.
 
-Built (2026-12-28), steps 1 to 10:
+Built (2026-12-28), all of it:
 - Whose everything is, is worked out by CityOwners and CityOwning, and only written down for homes, lots and stalls. A
   big city gets about 26 corporations, from one place of work to nearly 60 and a thousand homes let. Their owners
   live in penthouses.
@@ -135,6 +135,15 @@ Built (2026-12-28), steps 1 to 10:
   page says what they've lent, to whom, and what they were lent.
 - Those with a car they don't need to get to work lend it for a week to friends near by who need one and can't buy it.
   Pressing a car says who has it. The crooked keep it longer, until their friend can't stand them.
+- Things break: a television about once in 300 days, and a press or a lathe about once in 40. It looks broken, nobody
+  watches it, and whoever works at that machine waits by it. A big city has about 5 televisions and 11 machines a day.
+- A caretaker in the building who's at home mends it, or a repairer from the nearest repair shop walks there. It costs
+  R43 for a television, R150 for a big one and R240 for a machine, which goes to whoever did it.
+- Whoever owns their home pays for it themselves. Where it's let the landlord does, half of them at once, a quarter
+  after 2 days and a quarter after 9, and it's always the same ones who are slow.
+- Most are mended the same day. What's too far from any repair shop is seen to from outside the city after 2 days, and
+  a television that nobody can pay to have mended in three weeks is thrown out.
+- Pressing it says how long it's been broken and what it's waiting for. What's broken isn't pawned or lent.
 - A corporation that has owed money for four weeks is sold to the one with the most, with all its places and its debts.
 - Measured (256 cities): about one shop shuts a week once a city has settled, from its fourth week on. A city with many
   more shops than its people need (city 4) lost 53 of 285 in nine weeks. No corporation failed by itself.

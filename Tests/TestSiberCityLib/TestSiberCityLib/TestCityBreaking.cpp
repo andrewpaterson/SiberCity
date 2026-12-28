@@ -1,0 +1,338 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/Logger.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/BelongingsCard.h"
+#include "SiberCityLib/HomeTables.h"
+#include "SiberCityLib/Props.h"
+#include "SiberCityLib/ThingCard.h"
+#include "TestCityHelpers.h"
+
+
+#define BREAKING_PEOPLE	1500
+#define BREAKING_FROM	(9 * 60)
+#define BREAKING_DAYS	5
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A home with a television that's seen in it, whose people pay for the mending of it themselves or don't.  Its item's in puiItem.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindWithTelevision(CCityBehaviour* pcPeople, bool bOwn, uint32* puiItem)
+{
+	SBrokenThing	sBroken;
+	uint16			uiDwelling;
+	uint16			ui;
+	size			uiThing;
+
+	for (ui = 0; ui < pcPeople->GetHouseholds()->NumHouseholds(); ui++)
+	{
+		uiDwelling = pcPeople->GetHouseholds()->Get(ui)->uiDwelling;
+		if ((pcPeople->GetHouseholds()->Get(ui)->uiPeople == 0) || (uiDwelling == BEHAVIOUR_NONE))
+		{
+			continue;
+		}
+		sBroken.uiHousehold = ui;
+		for (*puiItem = pcPeople->GetItems()->GetFirstHeld(pcPeople->GetHouseholds()->Get(ui)->uiThings); *puiItem != ITEM_NONE; *puiItem = pcPeople->GetItems()->GetNext(*puiItem))
+		{
+			sBroken.uiItem = *puiItem;
+			for (uiThing = 0; uiThing < pcPeople->GetHomeThings()->NumThings(uiDwelling); uiThing++)
+			{
+				if ((pcPeople->GetItems()->GetState(*puiItem) == VA_Television) && (pcPeople->GetHomeThings()->GetThing(uiDwelling, uiThing)->uiThing == VA_Television) && !pcPeople->IsBroken(*puiItem) &&
+					((pcPeople->GetPayerOfMending(&sBroken).uiKind == OW_Household) == bOwn))
+				{
+					return ui;
+				}
+			}
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every design of a thing has a broken one of its own, that's as big and stands the same.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBrokenProps(CCityMaker* pcMaker)
+{
+	static const uint16	auiProps[] = {PR_Television, PR_Television2, PR_Television3, PR_TelevisionCrate, PR_BigTelevision, PR_StampingPress, PR_Lathe};
+	CPropTable*			pcProps;
+	uint16				uiBroken;
+	size				ui;
+
+	pcProps = pcMaker->mcGrid.GetPropTable();
+	for (ui = 0; ui < sizeof(auiProps) / sizeof(auiProps[0]); ui++)
+	{
+		uiBroken = GetBrokenProp(auiProps[ui]);
+		AssertTrue(uiBroken != auiProps[ui]);
+		AssertInt(uiBroken, GetBrokenProp(uiBroken));
+		AssertInt(pcProps->Get(auiProps[ui])->iHeight, pcProps->Get(uiBroken)->iHeight);
+		AssertInt(pcProps->Get(auiProps[ui])->asSizes[0].x, pcProps->Get(uiBroken)->asSizes[0].x);
+		AssertInt(pcProps->Get(auiProps[ui])->asSizes[0].y, pcProps->Get(uiBroken)->asSizes[0].y);
+	}
+	AssertInt(PR_Sofa, GetBrokenProp(PR_Sofa));
+	AssertInt(PR_BrokenTelevision2, GetBrokenProp(PR_Television2));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The thing that was pressed is broken, and both its card and that of somebody whose it is say so.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBrokenCards(CCityBehaviour* pcPeople, SHomeThing* psThing, uint16 uiWho)
+{
+	CBelongingsCard	cBelongings;
+	CThingCard		cCard;
+	SChosenThing	sChosen;
+
+	sChosen.Init();
+	sChosen.bAny = true;
+	sChosen.sCell = psThing->sCell;
+	sChosen.sProp = *psThing->psProp;
+	cCard.Init();
+	cCard.Make(pcPeople, &sChosen);
+	AssertTrue(cCard.szName.Contains("Broken television"));
+	AssertTrue(cCard.cWhere.szText.Contains("It broke today, and "));
+	cCard.Kill();
+	cBelongings.Init();
+	cBelongings.Make(pcPeople, uiWho);
+	AssertTrue(cBelongings.cLost.szText.Contains("Has a television that's broken"));
+	cBelongings.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A television that breaks is seen to be broken, isn't watched and says so.  It's their own and no landlord's, so they've to pay for it, and
+// it's thrown out if they never can.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBrokenTelevision(CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	SBrokenThing*	psBroken;
+	SHomeThing*		psThing;
+	uint64			uiBit;
+	uint32			uiItem;
+	uint16			uiHousehold;
+	uint16			uiDwelling;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	uiBit = (uint64)1 << VA_Television;
+	uiHousehold = FindWithTelevision(pcPeople, true, &uiItem);
+	uiDwelling = pcPeople->GetHouseholds()->Get(uiHousehold)->uiDwelling;
+	AssertTrue((pcPeople->GetHomeThings()->GetWorking(uiDwelling) & uiBit) != 0);
+	AssertFalse(pcPeople->IsBroken(uiItem));
+
+	AssertTrue(pcPeople->BreakItem(uiHousehold, uiItem));
+	AssertFalse(pcPeople->BreakItem(uiHousehold, uiItem));
+	AssertTrue(pcPeople->IsBroken(uiItem));
+	AssertTrue((pcPeople->GetHomeThings()->GetWorking(uiDwelling) & uiBit) == 0);
+	psBroken = pcPeople->FindBrokenItem(uiItem);
+	psThing = pcPeople->FindBrokenThing(psBroken);
+	AssertInt(PROP_BROKEN, psThing->psProp->uiState);
+	AssertTrue(pcPeople->FindBrokenAt(psThing->sCell, psThing->psProp) == psBroken);
+	AssertInt(pcPeople->GetDay(), psBroken->uiAsk);
+	AssertInt(43, pcPeople->GetMendingPrice(psBroken));
+	TestBrokenCards(pcPeople, psThing, pcPeople->GetHouseholds()->Get(uiHousehold)->uiFirst);
+
+	pcPeople->GetHouseholds()->Get(uiHousehold)->iMoney = -10000;	//More than anybody is paid at once.
+	AssertInt(BW_Money, pcPeople->GetBrokenWait(psBroken));
+	psBroken->uiSince = (uint16)(pcPeople->GetDay() - 30);
+	TickMinutes(pcSimulation, 2);
+	AssertFalse(pcPeople->IsBroken(uiItem));
+	AssertTrue((pcPeople->GetThings(uiHousehold) & uiBit) == 0);
+	AssertInt(PROP_GONE, psThing->psProp->uiState);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where a home's let its landlord pays, sooner or later.  Nobody comes before they've sent for somebody, and then it works again.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestLandlord(CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	SBrokenThing*	psBroken;
+	SHomeThing*		psThing;
+	uint32			uiItem;
+	uint16			uiHousehold;
+	uint16			uiAsk;
+	int32			iMinutes;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	uiHousehold = FindWithTelevision(pcPeople, false, &uiItem);
+	AssertTrue(pcPeople->BreakItem(uiHousehold, uiItem));
+	psBroken = pcPeople->FindBrokenItem(uiItem);
+	psThing = pcPeople->FindBrokenThing(psBroken);
+	uiAsk = (uint16)(psBroken->uiAsk - pcPeople->GetDay());
+	AssertTrue((uiAsk == 0) || (uiAsk == 2) || (uiAsk == 9));
+	psBroken->uiAsk = (uint16)(pcPeople->GetDay() + 1);
+	AssertInt(BW_Landlord, pcPeople->GetBrokenWait(psBroken));
+	TickMinutes(pcSimulation, 10);
+	psBroken = pcPeople->FindBrokenItem(uiItem);
+	AssertInt(BEHAVIOUR_NONE, psBroken->uiMender);
+
+	psBroken->uiAsk = pcPeople->GetDay();
+	for (iMinutes = 0; (iMinutes < 4 * MINUTES_IN_DAY) && pcPeople->IsBroken(uiItem); iMinutes++)
+	{
+		TickMinutes(pcSimulation, 1);
+	}
+	AssertFalse(pcPeople->IsBroken(uiItem));
+	AssertTrue(pcPeople->GetItems()->IsItem(uiItem));
+	AssertInt(0, psThing->psProp->uiState);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody who's at a machine that's broken, or BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 FindWaiting(CCityBehaviour* pcPeople)
+{
+	uint16	uiWho;
+
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if (pcPeople->IsAtPost(uiWho) && (pcPeople->GetTaskOf(uiWho) == PTA_Work) && pcPeople->IsWorkBroken(uiWho))
+		{
+			return uiWho;
+		}
+	}
+	return BEHAVIOUR_NONE;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Machines are broken one after another until somebody's at one.  They wait by it, and it's mended in the end.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBrokenMachine(CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	SBrokenThing*	psBroken;
+	SHomeThing*		psThing;
+	uint16			uiWaiting;
+	size			ui;
+	int32			iMinutes;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	AssertTrue(pcPeople->GetHomeThings()->NumMachines() > 0);
+	uiWaiting = FindWaiting(pcPeople);
+	psThing = NULL;
+	for (ui = 0; (uiWaiting == BEHAVIOUR_NONE) && (ui < pcPeople->GetHomeThings()->NumMachines()); ui++)
+	{
+		psThing = pcPeople->GetHomeThings()->GetMachine(ui);
+		if ((psThing->psProp->uiState & PROP_BROKEN) == 0)
+		{
+			pcPeople->BreakMachine(ui);
+			uiWaiting = FindWaiting(pcPeople);
+		}
+	}
+	AssertTrue(uiWaiting != BEHAVIOUR_NONE);
+	AssertTrue(pcPeople->IsWithoutCustomers(uiWaiting));
+	psThing = pcPeople->GetHomeThings()->GetMachine((ui > 0) ? ui - 1 : 0);
+	psBroken = pcPeople->FindBrokenAt(psThing->sCell, psThing->psProp);
+	AssertTrue(psBroken->uiItem == ITEM_NONE);
+	AssertInt(PROP_BROKEN, psThing->psProp->uiState);
+	for (iMinutes = 0; (iMinutes < 4 * MINUTES_IN_DAY) && (pcPeople->FindBrokenAt(psThing->sCell, psThing->psProp) != NULL); iMinutes++)
+	{
+		TickMinutes(pcSimulation, 1);
+	}
+	AssertInt(0, psThing->psProp->uiState);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over some days things break by themselves and are mended, by somebody who goes there.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBreakingDays(CCitySimulation* pcSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	size			uiWas;
+	size			ui;
+	uint16			uiMender;
+	int32			iBroke;
+	int32			iMended;
+	int32			iMinutes;
+	int32			iAtIt;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	uiWas = pcPeople->NumBroken();
+	iBroke = 0;
+	iMended = 0;
+	iAtIt = 0;
+	for (iMinutes = 0; iMinutes < BREAKING_DAYS * MINUTES_IN_DAY; iMinutes++)
+	{
+		TickMinutes(pcSimulation, 1);
+		iBroke += Greater((int32)pcPeople->NumBroken() - (int32)uiWas, 0);
+		iMended += Greater((int32)uiWas - (int32)pcPeople->NumBroken(), 0);
+		uiWas = pcPeople->NumBroken();
+		for (ui = 0; ui < uiWas; ui++)
+		{
+			uiMender = pcPeople->GetBroken(ui)->uiMender;
+			iAtIt += ((uiMender != BEHAVIOUR_NONE) && (pcPeople->GetTaskOf(uiMender) == PTA_Mend) && !pcPeople->IsGoing(uiMender)) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2("In ", IntToString(BREAKING_DAYS), " days ", IntToString(iBroke), " things broke and ", IntToString(iMended), " were mended, by people who were at it for ", IntToString(iAtIt), " minutes", NULL);
+	AssertTrue(iBroke >= 5);
+	AssertTrue(iMended >= 5);
+	AssertTrue(iAtIt >= 60);
+	AssertTrue(uiWas < 30);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCityBreaking(void)
+{
+	CCityMaker				cMaker;
+	Ptr<CCitySimulation>	pSimulation;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(3, 256, 256);
+	TestBrokenProps(&cMaker);
+	pSimulation = OPMalloc<CCitySimulation>(&cMaker, BREAKING_FROM, BREAKING_PEOPLE);
+	TestBrokenTelevision(&pSimulation);
+	TestLandlord(&pSimulation);
+	TestBrokenMachine(&pSimulation);
+	TestBreakingDays(&pSimulation);
+	pSimulation = NULL;
+	cMaker.Kill();
+
+	ObjectsKill();
+	TestStatistics();
+}

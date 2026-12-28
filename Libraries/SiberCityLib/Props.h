@@ -1018,6 +1018,7 @@ bool	IsWire(uint16 uiProp);		//Of a street's, high over whatever's under them.
 bool	IsFlat(uint16 uiProp);		//On a floor, and walked over.
 uint16	GetPropDesign(uint16 uiProp, int32 iPick);
 uint16	GetPlainProp(uint16 uiProp);
+uint16	GetBrokenProp(uint16 uiProp);
 uint16	GetOtherHalf(uint16 uiVehicle);
 uint16	GetVehicleProp(uint8 uiKind, uint8 uiColour);
 uint8	GetVehicleKind(uint16 uiVehicle);

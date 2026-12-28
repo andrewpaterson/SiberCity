@@ -319,13 +319,14 @@ struct SCityProp
 	uint8		uiPlace;		//Where in the game cell the north west of what it stands on is, and its turn: PROP_PLACE_...
 	uint8		uiLevel;		//Of the column, or as if it had more where it hangs over it, and
 	uint8		uiHeight;		//how many fine cells up in it, and which way the rest of it is: PROP_HEIGHT_...
-	uint8		uiState;		//The simulation's: PROP_GONE, or 0.
+	uint8		uiState;		//The simulation's: PROP_GONE and PROP_BROKEN, or 0.
 	uint8		uiPad;
 };
 DATA_OF_FIXED_WIDTH(SCityProp, 8);
 
 
 #define PROP_GONE			0x01	//It isn't there for now, as it's nobody's.
+#define PROP_BROKEN			0x02	//It looks as GetBrokenProp says, until it's mended.
 
 #define PROP_PLACE_MASK		0x07
 #define PROP_PLACE_Y_SHIFT	3

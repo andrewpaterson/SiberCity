@@ -76,7 +76,7 @@ const SWorkKind* CCityBehaviour::GetWorkAtHand(uint16 uiWho) { return IsAtPost(u
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether they're behind a counter with nobody there to serve.
+// Whether they're behind a counter with nobody there to serve, or by a machine that's broken.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsWithoutCustomers(uint16 uiWho)
@@ -85,6 +85,10 @@ bool CCityBehaviour::IsWithoutCustomers(uint16 uiWho)
 	uint16				uiRoom;
 
 	psKind = GetWorkAtHand(uiWho);
+	if ((psKind != NULL) && IsWorkBroken(uiWho))
+	{
+		return true;
+	}
 	if ((psKind == NULL) || (psKind->uiOpens == SV_None) || (GetTaskOf(uiWho) != PTA_Work))
 	{
 		return false;
