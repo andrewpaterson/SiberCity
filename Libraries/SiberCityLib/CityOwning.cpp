@@ -197,6 +197,33 @@ SOwner CCityBehaviour::FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whoever has the stall nearest to it that's sold from.  It's that one, or one of theirs that they aren't at.
+//
+//////////////////////////////////////////////////////////////////////////
+SOwner CCityBehaviour::FindOwnerOfStall(SInt32Vec2 sCell)
+{
+	uint16	uiNearest;
+	uint16	ui;
+	int32	iFar;
+	int32	iNearest;
+
+	uiNearest = BEHAVIOUR_NONE;
+	iNearest = INT32_MAX;
+	for (ui = msParts.pcHomes->GetFirstStall(); ui < msParts.pcHomes->GetOutdoors(); ui++)
+	{
+		iFar = GetCellsApart(sCell, GetPlaceCell(GetSpot(GetArea(ui)->uiFirstSpot)->sPlace));
+		if ((iFar < iNearest) && (GetArea(ui)->uiSpots > 0) && (mcOwners.GetOfArea(ui).uiKind == OW_Person))
+		{
+			uiNearest = ui;
+			iNearest = iFar;
+		}
+	}
+	return (uiNearest != BEHAVIOUR_NONE) ? GetOwnerOfArea(uiNearest) : GetOwnerAt(MakeCellPlace(sCell, 0));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whose something that stands in the city is.  What people keep in a home is its household's, though the home may not be.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -207,7 +234,6 @@ SOwner CCityBehaviour::GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 	uint16			uiLot;
 	uint16			uiRoom;
 	uint16			uiArea;
-	int32			iStorey;
 
 	uiProp = GetPlainProp(psProp->uiProp);
 	if (IsNobodys(uiProp))
@@ -222,6 +248,10 @@ SOwner CCityBehaviour::GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 			return GetOwnerOfVehicle((uint16)(psVehicle - mcVehicles.Get(0)));
 		}
 	}
+	if (IsStall(uiProp) && (GetRoomAt(GetPlaceOfProp(sCell, psProp)) == CITY_NONE))
+	{
+		return FindOwnerOfStall(sCell);
+	}
 	uiLot = FindLotOfProp(sCell, uiProp);
 	if (uiLot == CITY_NONE)
 	{
@@ -231,12 +261,7 @@ SOwner CCityBehaviour::GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 	{
 		return FindOwnerOfSign(sCell, uiLot);
 	}
-	iStorey = 0;
-	while ((iStorey + 1 < msParts.pcCity->mcRecords.GetLot(uiLot)->uiStoreys) && (msParts.pcCity->mcGrid.GetStoreyLevel(sCell.x, sCell.y, iStorey + 1) <= psProp->uiLevel))
-	{
-		iStorey++;
-	}
-	uiRoom = GetRoomAt(MakeCellPlace(sCell, iStorey));
+	uiRoom = GetRoomAt(GetPlaceOfProp(sCell, psProp));
 	if (uiRoom == CITY_NONE)
 	{
 		return GetOwnerOfLot(uiLot);
@@ -247,4 +272,49 @@ SOwner CCityBehaviour::GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
 		return MakeOwner(OW_Household, mpHouseholds->GetDwelling(uiArea)->uiHousehold);
 	}
 	return GetOwnerOfRoom(uiRoom);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the storey that it stands in, or the one over the highest for what's on a roof.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace CCityBehaviour::GetPlaceOfProp(SInt32Vec2 sCell, const SCityProp* psProp)
+{
+	uint16	uiLot;
+	int32	iStoreys;
+	int32	iStorey;
+
+	uiLot = msParts.pcCity->mcRooms.GetLotAt(sCell.x, sCell.y);
+	iStoreys = (uiLot != CITY_NONE) ? msParts.pcCity->mcRecords.GetLot(uiLot)->uiStoreys : 0;
+	iStorey = 0;
+	while ((iStorey < iStoreys) && (msParts.pcCity->mcGrid.GetStoreyLevel(sCell.x, sCell.y, iStorey + 1) <= psProp->uiLevel))
+	{
+		iStorey++;
+	}
+	return MakeCellPlace(sCell, iStorey);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// bWork: of what's worked at, such as a counter, which in a shop isn't what's for whoever comes in.  BEHAVIOUR_NONE is out of doors.
+//
+//////////////////////////////////////////////////////////////////////////
+EWhoMayUse CCityBehaviour::GetWhoMayUse(uint16 uiArea, bool bWork)
+{
+	if (uiArea == BEHAVIOUR_NONE)
+	{
+		return WU_Anybody;
+	}
+	switch (GetArea(uiArea)->uiArea)
+	{
+	case HA_Dwelling:	return WU_Home;
+	case HA_Shared:		return WU_Building;
+	case HA_Staff:		return WU_Staff;
+	case HA_Firm:		return WU_Staff;
+	case HA_Shop:		return bWork ? WU_Staff : WU_Anybody;
+	default:			return WU_Anybody;
+	}
 }

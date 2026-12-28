@@ -103,6 +103,7 @@
     <ClCompile Include="DriveFeet.cpp" />
     <ClCompile Include="CityDrives.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
+    <ClCompile Include="ThingCard.cpp" />
     <ClCompile Include="VehicleCard.cpp" />
     <ClCompile Include="WalkerDrives.cpp" />
     <ClCompile Include="CityTrouble.cpp" />
@@ -282,6 +283,7 @@
     <ClInclude Include="CityTroubles.h" />
     <ClInclude Include="StandingPlaces.h" />
     <ClInclude Include="LevelGauge.h" />
+    <ClInclude Include="ThingCard.h" />
     <ClInclude Include="VehicleCard.h" />
     <ClInclude Include="ViewFit.h" />
     <ClInclude Include="LineBuilder.h" />

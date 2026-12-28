@@ -18,11 +18,14 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
+#include "SiberCityLib/BelongingsCard.h"
 #include "SiberCityLib/CityOwners.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "SiberCityLib/OwnedVehicles.h"
 #include "SiberCityLib/Props.h"
+#include "SiberCityLib/ThingCard.h"
 #include "SiberCityLib/Valuables.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -31,6 +34,8 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 #define TEST_OWNERS_PEOPLE	1600
 #define TEST_OWNERS_STOREYS	12
+#define TEST_OWNERS_MINUTES	600
+#define TEST_OWNERS_AREA	480		//Pixels.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -228,6 +233,238 @@ static void TestOwnersVehicles(CCityBehaviour* pcPeople)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether somebody may use something somewhere: it's their home, their work or their building, it's for anybody, or it's the toilet that
+// whoever serves at a stall has been lent.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool MayUse(CCityBehaviour* pcPeople, uint16 uiWho, uint16 uiArea, uint16 uiTask)
+{
+	SHomeArea*	psArea;
+	SHomeArea*	psWork;
+	uint16		uiPost;
+	uint16		uiWork;
+
+	psArea = pcPeople->GetParts()->pcHomes->GetArea(uiArea);
+	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
+	uiWork = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPost(uiPost)->uiWorkplace : (uint16)POST_NO_WORKPLACE;
+	psWork = (uiWork != POST_NO_WORKPLACE) ? pcPeople->GetParts()->pcHomes->GetArea(uiWork) : NULL;
+	if ((uiTask == PTA_Toilet) && ((psArea->uiArea == HA_Shared) || ((psWork != NULL) && (psWork->uiToilet == uiArea))))
+	{
+		return true;		//Whoever's at a shop uses the building's.
+	}
+	switch (pcPeople->GetWhoMayUse(uiArea, IsWorkTask(uiTask)))
+	{
+	case WU_Home:		return pcPeople->GetHouseholdOf(uiWho)->uiDwelling == uiArea;
+	case WU_Building:	return (pcPeople->GetParts()->pcHomes->GetArea(pcPeople->GetHouseholdOf(uiWho)->uiDwelling)->uiLot == psArea->uiLot) || ((psWork != NULL) && (psWork->uiLot == psArea->uiLot));
+	case WU_Staff:		return (uiWork == uiArea) || ((psWork != NULL) && (psWork->uiStaff == uiArea)) || (uiTask == PTA_FindWork);
+	default:			return true;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In a day nobody uses what isn't for them.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestWhoUses(Ptr<CCitySimulation> pSimulation)
+{
+	CCityBehaviour*			pcPeople;
+	SDoing*					psDoing;
+	uint32					uiOffer;
+	uint16					uiWho;
+	uint16					uiArea;
+	int32					iTicks;
+	int32					iUses;
+	int32					iWrong;
+
+	pcPeople = pSimulation->GetBehaviour();
+	iUses = 0;
+	iWrong = 0;
+	for (iTicks = 0; iTicks < TEST_OWNERS_MINUTES * TICKS_IN_MINUTE; iTicks++)
+	{
+		pSimulation->Tick();
+		for (uiWho = (uint16)(iTicks % TICKS_IN_MINUTE); uiWho < pcPeople->NumWhos(); uiWho = (uint16)(uiWho + TICKS_IN_MINUTE))
+		{
+			psDoing = pcPeople->GetSteps()->Get(uiWho);
+			uiOffer = psDoing->sWant.uiOffer;
+			if ((psDoing->sWant.uiTask == BEHAVIOUR_NONE) || (uiOffer == ITEM_NONE))
+			{
+				continue;
+			}
+			uiArea = pcPeople->GetOffers()->Get(uiOffer)->uiArea;
+			iUses++;
+			iWrong += MayUse(pcPeople, uiWho, uiArea, psDoing->sWant.uiTask) ? 0 : 1;
+		}
+	}
+	AssertTrue(iUses > 10000);
+	AssertInt(0, iWrong);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whatever's pressed in an area is found, and has all that's said of it.  There are things of all four who may use them, and a roof's are
+// the building's.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestThingCards(STestCity* psCity, CCityBehaviour* pcPeople)
+{
+	Ptr<CCityArea>	pArea;
+	CPictureStore	cStore;
+	SAreaPicture*	psShown;
+	SCityProp*		psProp;
+	SChosenThing	sThing;
+	CThingCard		cCard;
+	SInt32Vec2		sSize;
+	size			uiProps;
+	size			ui;
+	int32			aiUses[WU_Staff + 1];
+	int32			iFound;
+	int32			iRooms;
+	int32			iWrong;
+	int32			x;
+	int32			y;
+
+	cStore.Init(&psCity->cMaker.mcGrid, &psCity->cMaker.mcPictures, NULL);
+	pArea = OPMalloc<CCityArea>(&psCity->cMaker.mcGrid, &cStore, TEST_OWNERS_AREA, TEST_OWNERS_AREA);
+	cCard.Init();
+	iWrong = 0;
+	iRooms = 0;
+	iFound = 0;
+	pArea->Show(SInt32Vec2(psCity->cMaker.mcGrid.GetWidth() / 2, psCity->cMaker.mcGrid.GetDepth() / 2), LEVELS_IN_STOREY);
+	for (ui = 0; ui < pArea->NumShown(); ui++)
+	{
+		psShown = pArea->GetShown(ui);
+		if (cStore.IsProp(psShown->uiPicture))
+		{
+			psProp = pArea->FindPropOf(psShown);
+			iWrong += ((psProp == NULL) || (psProp->uiColumn != (psShown->uiX % REGION_SIZE) + (psShown->uiY % REGION_SIZE) * REGION_SIZE)) ? 1 : 0;
+			iFound++;
+		}
+	}
+	gcLogger.Info2(IntToString(iFound), " things are drawn", NULL);
+	AssertTrue(iFound > 20);
+	AssertInt(0, iWrong);
+	for (y = 0; y < TEST_OWNERS_AREA; y += 5)
+	{
+		for (x = 0; x < TEST_OWNERS_AREA; x += 5)
+		{
+			sSize.Init(x, y);
+			if (FindThingAt(&pArea, pcPeople, sSize, &sThing))
+			{
+				cCard.Make(pcPeople, &sThing);
+				iRooms += sThing.bRoom ? 1 : 0;
+				iWrong += ((cCard.szName.Length() < 3) || !cCard.cOwner.szText.StartsWith("Belongs to ") || (cCard.cWhere.Empty() != sThing.bRoom)) ? 1 : 0;
+			}
+		}
+	}
+	AssertTrue(iRooms > 50);
+	AssertInt(0, iWrong);
+
+	memset(aiUses, 0, sizeof(aiUses));
+	sThing.Init();
+	for (y = 0; y < psCity->cMaker.mcGrid.GetDepth(); y++)
+	{
+		for (x = 0; x < psCity->cMaker.mcGrid.GetWidth(); x++)
+		{
+			for (uiProps = psCity->cMaker.mcGrid.GetProps(x, y, &psProp); uiProps > 0; uiProps--, psProp++)
+			{
+				sThing.sCell.Init(x, y);
+				sThing.sProp = *psProp;
+				cCard.Make(pcPeople, &sThing);
+				iWrong += (cCard.cOwner.szText.Length() <= strlen("Belongs to ")) ? 1 : 0;
+				for (ui = 0; ui <= WU_Staff; ui++)
+				{
+					aiUses[ui] += (strcmp(cCard.szUse, GetUsePhrase((EWhoMayUse)ui)) == 0) ? 1 : 0;
+				}
+				if (strcmp(cCard.cWhere.szText.Text(), "On the roof") == 0)
+				{
+					iWrong += (pcPeople->GetRoomAt(pcPeople->GetPlaceOfProp(sThing.sCell, psProp)) != CITY_NONE) ? 1 : 0;
+				}
+			}
+		}
+	}
+	AssertInt(0, iWrong);
+	for (ui = 0; ui <= WU_Staff; ui++)
+	{
+		AssertTrue(aiUses[ui] > 20);
+	}
+	cCard.Kill();
+	pArea = NULL;
+	cStore.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A thing's called what it is, not which picture of it.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPropNames(void)
+{
+	static const char* const	aaszNames[][2] = {{"fish stall one", "Fish stall"}, {"office desk", "Office desk"}, {"sofa 3", "Sofa"}, {"plane dying 2", "Plane tree"}, {"street cherry lush", "Street cherry tree"}, {"bank fill grass 4", "Bank fill grass"}, {"shrub thin", "Shrub"}};
+	CChars						szName;
+	size						ui;
+
+	for (ui = 0; ui < sizeof(aaszNames) / sizeof(aaszNames[0]); ui++)
+	{
+		szName.Init();
+		AppendPropName(&szName, aaszNames[ui][0]);
+		AssertString(aaszNames[ui][1], szName.Text());
+		szName.Kill();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever has a corporation or a shop is said to, and so is whoever has their home.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestPlacesOwned(CCityBehaviour* pcPeople)
+{
+	CBelongingsCard	cCard;
+	SHousehold*		psHousehold;
+	uint16			uiArea;
+	uint16			uiCorporation;
+	SOwner			sOwner;
+	int32			iPlaces;
+	int32			iWrong;
+
+	cCard.Init();
+	iWrong = 0;
+	iPlaces = 0;
+	for (uiCorporation = 0; uiCorporation < pcPeople->GetOwners()->NumCorporations(); uiCorporation++)
+	{
+		cCard.Make(pcPeople, pcPeople->GetOwners()->GetCorporation(uiCorporation)->uiOwner);
+		iWrong += (strstr(cCard.cPlaces.szText.Text(), " of work") == NULL) ? 1 : 0;
+	}
+	for (uiArea = 0; uiArea < pcPeople->GetParts()->pcHomes->GetOutdoors(); uiArea++)
+	{
+		sOwner = pcPeople->GetOwnerOfArea(uiArea);
+		if ((sOwner.uiKind == OW_Person) && (pcPeople->GetParts()->pcHomes->GetArea(uiArea)->uiArea >= HA_Firm) && (pcPeople->GetPerson(sOwner.uiWhich)->uiPost != BEHAVIOUR_NONE) &&
+			(pcPeople->GetPost(pcPeople->GetPerson(sOwner.uiWhich)->uiPost)->uiWorkplace == uiArea))
+		{
+			cCard.Make(pcPeople, sOwner.uiWhich);
+			iWrong += (strstr(cCard.cPlaces.szText.Text(), "where they work") == NULL) ? 1 : 0;
+			iPlaces++;
+		}
+		if ((sOwner.uiKind == OW_Household) && (pcPeople->GetParts()->pcHomes->GetArea(uiArea)->uiArea == HA_Dwelling))
+		{
+			psHousehold = pcPeople->GetHouseholds()->Get(sOwner.uiWhich);
+			cCard.Make(pcPeople, psHousehold->uiFirst);
+			iWrong += ((psHousehold->uiDwelling == uiArea) && (strstr(cCard.cPlaces.szText.Text(), "Their home") == NULL)) ? 1 : 0;
+		}
+	}
+	AssertTrue(iPlaces > 20);
+	AssertInt(0, iWrong);
+	cCard.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -245,6 +482,10 @@ void TestCityOwners(void)
 	TestOwnersPlaces(&sCity, pSimulation->GetBehaviour());
 	TestOwnersProps(&sCity, pSimulation->GetBehaviour());
 	TestOwnersVehicles(pSimulation->GetBehaviour());
+	TestThingCards(&sCity, pSimulation->GetBehaviour());
+	TestPropNames();
+	TestPlacesOwned(pSimulation->GetBehaviour());
+	TestWhoUses(pSimulation);
 
 	pSimulation = NULL;
 	KillTestCity(&sCity);

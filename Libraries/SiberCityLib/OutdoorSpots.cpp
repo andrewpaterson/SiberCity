@@ -383,3 +383,29 @@ bool COutdoorSpots::FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psD
 	return false;
 }
 
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's something to sit on or to buy from in the street.
+//
+//////////////////////////////////////////////////////////////////////////
+bool IsUsedOutdoors(uint16 uiProp)
+{
+	size	ui;
+
+	for (ui = 0; ui < NUM_ROWS(gasOutdoorKinds); ui++)
+	{
+		if (gasOutdoorKinds[ui].sKind.uiProp == uiProp)
+		{
+			return true;
+		}
+	}
+	for (ui = 0; ui < NUM_ROWS(gasStallKinds); ui++)
+	{
+		if (gasStallKinds[ui].uiProp == uiProp)
+		{
+			return true;
+		}
+	}
+	return false;
+}

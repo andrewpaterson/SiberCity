@@ -37,6 +37,7 @@ enum ECityWindowOption
 	CWO_Pass,
 	CWO_Threads,
 	CWO_Who,
+	CWO_Press,
 	CWO_Board,
 	CWO_Map,
 	CWO_Snapshot,
@@ -54,6 +55,7 @@ static const SProgramOption	gasOptions[CWO_Max] =
 	{"--pass", "<minutes>"},
 	{"--threads", "<number>"},
 	{"--who", "<someone's number>"},
+	{"--press", "<x,y>"},
 	{"--board", "SFT65|HCP65"},
 	{"--map", "<its colours' number>"},
 	{"--snapshot", "<file>"},
@@ -75,6 +77,7 @@ void SCityWindowOptions::Init(void)
 	iPassMinutes = 0;
 	iThreads = Lesser(NumHardwareThreads(), CITY_WINDOW_THREADS);
 	iWho = -1;
+	sPress.Init(-1, -1);
 	eColours = BD_Max;
 	eMapColours = CMC_District;
 	szSnapshot.Init();
@@ -177,6 +180,9 @@ static bool ReadOption(int32 iOption, const char* szValue, SCityWindowOptions* p
 
 	case CWO_Who:
 		return ReadOptionNumber(szValue, 0, INT32_MAX, &psOptions->iWho);
+
+	case CWO_Press:
+		return sscanf(szValue, "%d,%d", &psOptions->sPress.x, &psOptions->sPress.y) == 2;
 
 	case CWO_Board:
 		return ReadBoard(szValue, psOptions);

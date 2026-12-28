@@ -291,6 +291,9 @@
     <ClCompile Include="CityDrives.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="ThingCard.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="VehicleCard.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
@@ -823,6 +826,9 @@
     </ClInclude>
     <ClInclude Include="LevelGauge.h">
       <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="ThingCard.h">
+      <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="VehicleCard.h">
       <Filter>Source\Simulation</Filter>

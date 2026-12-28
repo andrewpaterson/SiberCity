@@ -80,5 +80,8 @@ protected:
 };
 
 
+bool	IsUsedOutdoors(uint16 uiProp);
+
+
 #endif // __OUTDOOR_SPOTS_H__
 

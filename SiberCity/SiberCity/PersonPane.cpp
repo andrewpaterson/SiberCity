@@ -377,6 +377,28 @@ void CPersonPane::ShowVehicle(CVehicleCard* pcCard)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// In the vehicle's part, as there's as much to say.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonPane::ShowThing(CThingCard* pcCard)
+{
+	if (IsPressed())
+	{
+		return;
+	}
+	ShowPart(mpVehiclePart);
+	mpVehicleDoing->Show(&pcCard->cWhere);
+	if (pcCard->szUse[0] != 0)
+	{
+		pcCard->cOwner.Add("\n");
+		pcCard->cOwner.Add(pcCard->szUse);
+	}
+	mpVehicleOwner->Show(&pcCard->cOwner);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void CPersonPane::ShowNeeds(CPersonCard* pcCard)

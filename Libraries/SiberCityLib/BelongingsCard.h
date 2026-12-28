@@ -64,6 +64,7 @@ public:
 	const char*						szEveryDoor;	//For those who can open more than the doors that they know, or NULL.
 	CArrayTemplate<SKnownDoor>		asDoors;	//Their own first.
 	CCardText						cTold;		//Whom they've told the code of their own door, and whether it's been left open.
+	CCardText						cPlaces;	//The corporation, the shop and the home that are theirs.
 	CCardText						cShared;	//With whom they own the rest.
 	CArrayTemplate<uint8>			auiOwn;		//EValuable, dearest first: what's theirs alone.
 	CArrayTemplate<uint8>			auiThings;	//The same, of the whole home's.
@@ -80,6 +81,7 @@ protected:
 	void	FindDoors(CCityBehaviour* pcPeople);
 	void	FindTold(CCityBehaviour* pcPeople);
 	void	FindThings(CCityBehaviour* pcPeople);
+	void	FindPlaces(CCityBehaviour* pcPeople);
 	uint16	FindWhose(CCityBehaviour* pcPeople, uint16 uiUnit, EKnownDoor eKnown);
 	void	AddThings(CArrayTemplate<uint8>* pauiDest, uint64 uiThings);
 };

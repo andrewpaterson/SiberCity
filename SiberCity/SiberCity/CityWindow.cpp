@@ -107,6 +107,7 @@ void CCityWindow::Init(void)
 	mbDragging = false;
 	muiChosen = BEHAVIOUR_NONE;
 	muiVehicle = BEHAVIOUR_NONE;
+	msThing.Init();
 	mbBelongings = false;
 	muiFollowed = BEHAVIOUR_NONE;
 	mbValid = false;
@@ -432,6 +433,7 @@ void CCityWindow::Class(void)
 	U_Bool(mbDragging);
 	U_UInt16(muiChosen);
 	U_UInt16(muiVehicle);
+	U_Data(SChosenThing, msThing);
 	U_Bool(mbBelongings);
 	U_UInt16(muiFollowed);
 	U_String(mszSight);
@@ -577,7 +579,7 @@ void CCityWindow::Simulate(int64 iMilliseconds)
 		if (mpSimulation->GetMinute() != iMinute)
 		{
 			ShowStatus();
-			if ((muiChosen != BEHAVIOUR_NONE) || (muiVehicle != BEHAVIOUR_NONE))
+			if (IsAnyChosen())
 			{
 				ShowPerson();
 			}
@@ -900,7 +902,7 @@ void CCityWindow::LevelsDragged(int x, int y)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's there is chosen, or nobody.
+// Whoever's there is chosen, or else what is, or nothing.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::AreaPressed(int x, int y)
@@ -913,6 +915,10 @@ void CCityWindow::AreaPressed(int x, int y)
 		if (muiChosen == BEHAVIOUR_NONE)
 		{
 			ChooseVehicle(sPoint);
+		}
+		if ((muiChosen == BEHAVIOUR_NONE) && (muiVehicle == BEHAVIOUR_NONE))
+		{
+			FindThingAt(&mpArea, mpSimulation->GetBehaviour(), sPoint, &msThing);
 		}
 		ShowMovers();
 		ShowPerson();
@@ -1096,6 +1102,7 @@ void CCityWindow::Choose(uint16 uiWho)
 {
 	muiChosen = uiWho;
 	muiVehicle = BEHAVIOUR_NONE;
+	msThing.Init();
 	mcMovers.SetMarked(uiWho);
 }
 
@@ -1106,6 +1113,7 @@ void CCityWindow::Choose(uint16 uiWho)
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ChooseVehicle(SInt32Vec2 sPoint) { muiVehicle = mcMovers.FindVehicleAt(mpArea, sPoint); }
+bool CCityWindow::IsAnyChosen(void) { return (muiChosen != BEHAVIOUR_NONE) || (muiVehicle != BEHAVIOUR_NONE) || msThing.bAny; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1241,7 +1249,7 @@ uint16 CCityWindow::FindPointed(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whoever's chosen, or whichever vehicle, as they are now, and what they know and own if that's to be shown.
+// Whoever's chosen, or whichever vehicle or thing, as they are now, and what they know and own if that's to be shown.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ShowPerson(void)
@@ -1249,10 +1257,11 @@ void CCityWindow::ShowPerson(void)
 	CCityBehaviour*	pcPeople;
 	CPersonCard		cPerson;
 	CVehicleCard	cVehicle;
+	CThingCard		cThing;
 	CChars			szName;
 
 	pcPeople = mpSimulation->GetBehaviour();
-	mpPersonPane->SetShown((muiChosen != BEHAVIOUR_NONE) || (muiVehicle != BEHAVIOUR_NONE));
+	mpPersonPane->SetShown(IsAnyChosen());
 	if (muiChosen != BEHAVIOUR_NONE)
 	{
 		szName.Init();
@@ -1272,6 +1281,14 @@ void CCityWindow::ShowPerson(void)
 		mpPerson->ShowVehicle(&cVehicle);
 		cVehicle.Kill();
 	}
+	else if (msThing.bAny)
+	{
+		cThing.Init();
+		cThing.Make(pcPeople, &msThing);
+		mpPersonPane->SetTitle(cThing.szName.Text());
+		mpPerson->ShowThing(&cThing);
+		cThing.Kill();
+	}
 	ShowBelongings();
 	if (mpWindow->GetFocus()->GetFocussedComponent().IsNull())
 	{
@@ -1282,7 +1299,7 @@ void CCityWindow::ShowPerson(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Not of nobody, or of a vehicle.
+// Not of nobody, or of a vehicle or a thing.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityWindow::ShowBelongings(void)
@@ -1471,6 +1488,10 @@ void CCityWindow::Snapshot(Ptr<CWindow> pWindow)
 {
 	CFileUtil		cFileUtil;
 
+	if ((miSnapshotTicks == CITY_WINDOW_SNAPSHOT_TICKS / 2) && (msOptions.sPress.x >= 0))
+	{
+		AreaPressed(msOptions.sPress.x, msOptions.sPress.y);
+	}
 	if (miSnapshotTicks == 0)
 	{
 		cFileUtil.TouchDir(msOptions.szSnapshot.Text(), true);

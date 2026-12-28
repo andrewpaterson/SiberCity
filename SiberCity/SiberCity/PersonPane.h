@@ -22,6 +22,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __PERSON_PANE_H__
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/PersonCard.h"
+#include "SiberCityLib/ThingCard.h"
 #include "SiberCityLib/VehicleCard.h"
 #include "WindowLib/Button.h"
 #include "WindowLib/Canvas.h"
@@ -88,6 +89,7 @@ public:
 	void				ShowPicture(CAreaMovers* pcMovers, CCityBehaviour* pcPeople, uint16 uiWho);
 	void				ShowPerson(CPersonCard* pcCard, CCityBehaviour* pcPeople, bool bFollowed, bool bBelongings);
 	void				ShowVehicle(CVehicleCard* pcCard);
+	void				ShowThing(CThingCard* pcCard);
 
 	CReportLinkEvent*		GetGoToEvent(void);
 	Ptr<CButton>			GetFollowButton(void) const;

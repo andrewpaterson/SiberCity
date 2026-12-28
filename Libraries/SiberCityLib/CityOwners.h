@@ -35,6 +35,16 @@ class CFileWriter;
 #define CORPORATION_NONE	0xffff
 
 
+//Whom somewhere, and what stands there, is for.  To use a thing isn't to have it.
+enum EWhoMayUse
+{
+	WU_Anybody,
+	WU_Home,		//Whoever lives there, and their guests.
+	WU_Building,	//Whoever lives or works in the building.
+	WU_Staff,
+};
+
+
 //A place of work that a corporation's wanted for, and how many work there.
 struct SBigPlace
 {

@@ -187,6 +187,34 @@ SAreaPicture* CCityArea::FindShownAt(SInt32Vec2 sPoint)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The prop that a picture's of, or NULL if it's of a wall, a floor or the ground.  Two alike in one game cell are the first of them.
+//
+//////////////////////////////////////////////////////////////////////////
+SCityProp* CCityArea::FindPropOf(const SAreaPicture* psShown)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+	size		uiProps;
+
+	if (!mpcStore->IsProp(psShown->uiPicture))
+	{
+		return NULL;
+	}
+	for (uiProps = mpcGrid->GetProps(psShown->uiX, psShown->uiY, &psProp); uiProps > 0; uiProps--, psProp++)
+	{
+		mpcStore->FindProp(psShown->uiX, psShown->uiY, psProp, &uiPicture, &sPlace);
+		if ((uiPicture == psShown->uiPicture) && ((psProp->uiState & PROP_GONE) == 0))
+		{
+			return psProp;
+		}
+	}
+	return NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where the northern corner of a game cell's ground is on the image, at a
 // height: the middle cell's own is half way across it and down it, less
 // the offset.

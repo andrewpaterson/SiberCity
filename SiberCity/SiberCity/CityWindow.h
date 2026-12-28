@@ -33,6 +33,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityView.h"
 #include "SiberCityLib/PictureStore.h"
 #include "SiberCityLib/ShownPicture.h"
+#include "SiberCityLib/ThingCard.h"
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
 #include "SupportLib/FontColours.h"
@@ -156,6 +157,7 @@ protected:
 	bool						mbDragging;		//The map or the levels.
 	uint16						muiChosen;		//Whom the report's of, or BEHAVIOUR_NONE,
 	uint16						muiVehicle;		//or which vehicle, or BEHAVIOUR_NONE.
+	SChosenThing				msThing;		//Or what else.
 	bool						mbBelongings;	//What whoever's chosen knows and owns is shown too.
 	uint16						muiFollowed;	//Whoever the area stays with, or BEHAVIOUR_NONE.
 	CChars						mszSight;		//What G last went to, until the area's moved by hand, or empty.
@@ -231,6 +233,7 @@ protected:
 	void	ShowChanged(void);
 	void	Choose(uint16 uiWho);
 	void	ChooseVehicle(SInt32Vec2 sPoint);
+	bool	IsAnyChosen(void);
 	void	SetFollowed(uint16 uiWho);
 	void	Follow(void);
 	void	GoToPerson(uint16 uiWho, bool bAlways);

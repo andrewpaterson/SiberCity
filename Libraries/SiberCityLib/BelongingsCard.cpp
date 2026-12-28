@@ -35,6 +35,7 @@ void CBelongingsCard::Init(void)
 	szEveryDoor = NULL;
 	asDoors.Init();
 	cTold.Init();
+	cPlaces.Init();
 	cShared.Init();
 	auiOwn.Init();
 	auiThings.Init();
@@ -54,6 +55,7 @@ void CBelongingsCard::Kill(void)
 	auiThings.Kill();
 	auiOwn.Kill();
 	cShared.Kill();
+	cPlaces.Kill();
 	cTold.Kill();
 	asDoors.Kill();
 	asPeople.Kill();
@@ -73,6 +75,7 @@ void CBelongingsCard::Make(CCityBehaviour* pcPeople, uint16 uiWhose)
 	FindPeople(pcPeople);
 	FindDoors(pcPeople);
 	FindTold(pcPeople);
+	FindPlaces(pcPeople);
 	FindThings(pcPeople);
 }
 
@@ -337,6 +340,56 @@ void CBelongingsCard::AddThings(CArrayTemplate<uint8>* pauiDest, uint64 uiThings
 			{
 			}
 			pauiDest->InsertAt(&uiThing, ui);
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A corporation and what it has, or the place where they work if it's their own, and their home if nobody lets it to them.
+//
+//////////////////////////////////////////////////////////////////////////
+void CBelongingsCard::FindPlaces(CCityBehaviour* pcPeople)
+{
+	CChars		szText;
+	SOwner		sHome;
+	uint16		uiCorporation;
+	uint16		uiPost;
+	uint16		uiPlace;
+	uint16		uiDwelling;
+	uint16		ui;
+	int32		iPlaces;
+
+	uiCorporation = pcPeople->GetOwners()->FindCorporationOf(uiWho);
+	if (uiCorporation != CORPORATION_NONE)
+	{
+		iPlaces = 0;
+		for (ui = (uint16)pcPeople->GetHouseholds()->NumDwellings(); ui < pcPeople->GetParts()->pcHomes->GetOutdoors(); ui++)
+		{
+			iPlaces += (pcPeople->GetParts()->pcHomes->GetArea(ui)->uiArea >= HA_Firm) && IsSameOwner(pcPeople->GetOwnerOfArea(ui), MakeOwner(OW_Corporation, uiCorporation)) ? 1 : 0;
+		}
+		szText.Init();
+		pcPeople->GetOwners()->AppendName(&szText, pcPeople, uiCorporation);
+		szText.Append(", with ")->Append(iPlaces)->Append((iPlaces == 1) ? " place of work" : " places of work");
+		cPlaces.AddSentence(szText.Text());
+		szText.Kill();
+	}
+	uiPost = pcPeople->GetPerson(uiWho)->uiPost;
+	uiPlace = (uiPost != BEHAVIOUR_NONE) ? pcPeople->GetPost(uiPost)->uiWorkplace : (uint16)BEHAVIOUR_NONE;
+	if ((uiPlace != BEHAVIOUR_NONE) && IsSameOwner(pcPeople->GetOwnerOfArea(uiPlace), MakeOwner(OW_Person, uiWho)))
+	{
+		cPlaces.Add(cPlaces.Empty() ? "" : "\n");
+		cPlaces.AddLink((pcPeople->GetParts()->pcHomes->GetArea(uiPlace)->uiHome == CITY_NONE) ? "The stall where they work" : "The place where they work", RL_Post, uiWho);
+	}
+	uiDwelling = pcPeople->GetHouseholdOf(uiWho)->uiDwelling;
+	if (uiDwelling != BEHAVIOUR_NONE)
+	{
+		sHome = pcPeople->GetOwnerOfArea(uiDwelling);
+		if ((sHome.uiKind == OW_Household) && (sHome.uiWhich == pcPeople->GetPerson(uiWho)->uiHousehold))
+		{
+			cPlaces.Add(cPlaces.Empty() ? "" : "\n");
+			cPlaces.AddLink("Their home", RL_Home, uiWho);
 		}
 	}
 }

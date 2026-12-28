@@ -424,6 +424,8 @@ public:
 	SOwner				GetOwnerAt(SPlace sPlace);
 	SOwner				GetOwnerOfVehicle(uint16 uiVehicle);
 	SOwner				GetOwnerOfProp(SInt32Vec2 sCell, const SCityProp* psProp);
+	SPlace				GetPlaceOfProp(SInt32Vec2 sCell, const SCityProp* psProp);
+	EWhoMayUse			GetWhoMayUse(uint16 uiArea, bool bWork);
 
 	uint32				GetTicks(void);
 	uint32				GetTicksInMinute(void);
@@ -454,6 +456,7 @@ protected:
 	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
 	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);
 	SOwner				FindOwnerOfSign(SInt32Vec2 sCell, uint16 uiLot);
+	SOwner				FindOwnerOfStall(SInt32Vec2 sCell);
 	void				EndTurn(uint16 uiWho) override;
 	void				SettleBefore(uint16 uiWho) override;
 	void				FindWants(uint16 uiFrom, uint16 uiEnd) override;
