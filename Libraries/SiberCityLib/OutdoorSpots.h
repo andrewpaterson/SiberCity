@@ -76,7 +76,7 @@ protected:
 	void	AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorKind* psOutdoor, uint8 uiTurn, SInt32Vec3 sCorner);
 	void	AddStall(CArrayTemplate<SRoomSpot>* pasDest, const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome);
 	bool	FindStallEnd(const SStallKind* psKind, uint8 uiTurn, SInt32Vec3 sHome, SInt32Vec2* psStand, SInt32Vec3* psBody);
-	bool	FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psDest);
+	bool	FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psDest, bool bPrison = false);
 };
 
 

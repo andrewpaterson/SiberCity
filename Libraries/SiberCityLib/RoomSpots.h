@@ -44,6 +44,7 @@ enum ECityAt
 {
 	CPA_SchoolDesk = PAT_Own,
 	CPA_NurseryCot,
+	CPA_PrisonBunk,
 };
 
 

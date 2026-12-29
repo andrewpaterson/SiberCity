@@ -90,6 +90,7 @@ static bool IsLockable(CCityRooms* pcRooms, SCityHome* psHome)
 	case HK_Squat:
 	case HK_Shack:
 	case HK_Police:
+	case HK_Prison:			//The warders let in whoever's to go in.
 	case HK_Hospital:
 	case HK_School:
 	case HK_Station:

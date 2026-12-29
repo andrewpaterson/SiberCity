@@ -286,6 +286,26 @@ void AppendMeanwhile(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CA
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether whoever's been caught goes to the prison and not to a cell for some hours.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsBoundForPrison(CCityBehaviour* pcPeople, uint16 uiWho)
+{
+	uint8	ui;
+
+	for (ui = 0; ui < pcPeople->NumCases(); ui++)
+	{
+		if ((pcPeople->GetCase(ui)->uiWho == uiWho) && (pcPeople->GetCase(ui)->uiState == CS_Caught))
+		{
+			return pcPeople->GetCase(ui)->uiDays != 0;
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Such as "Mira Okafor, 34: watching television, bored".
 //
 //////////////////////////////////////////////////////////////////////////
@@ -312,7 +332,7 @@ void DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CAr
 	{
 		pszDest->Append("taking ");
 		AppendPersonName(pszDest, pcPeople, psWant->sReason.uiWho, pasLinks);
-		pszDest->Append(" to the cells");
+		pszDest->Append(IsBoundForPrison(pcPeople, psWant->sReason.uiWho) ? " to prison" : " to the cells");
 		AppendWhatFor(pszDest, pcPeople, psWant->sReason.uiWho, pasLinks);
 		return;
 	}
@@ -322,7 +342,7 @@ void DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CAr
 	switch (psWant->sReason.uiLevel)
 	{
 	case BL_Reaction:
-		pszDest->Append((psWant->uiTask == CTA_Leave) ? ", avoiding " : ((psWant->uiTask == PTA_BeHeld) ? ", taken in by " : ": "));
+		pszDest->Append((psWant->uiTask == CTA_Leave) ? ", avoiding " : ((psWant->uiTask == PTA_BeHeld) ? ", taken in by " : ((psWant->sReason.uiWho != BEHAVIOUR_NONE) ? ": " : "")));
 		break;
 	case BL_Need:
 		if (psWant->sReason.uiWhat < CN_Num)
@@ -334,7 +354,7 @@ void DescribePerson(CChars* pszDest, CCityBehaviour* pcPeople, uint16 uiWho, CAr
 		if (psWant->sReason.uiWhat < PDU_Chore + PCH_Num)
 		{
 			pszDest->Append(", because ")->Append(gaszPersonDuties[psWant->sReason.uiWhat]);
-			if (((psWant->uiTask == PTA_Steal) || (psWant->uiTask == PTA_Mug)) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
+			if (((psWant->uiTask == PTA_Steal) || (psWant->uiTask == PTA_Mug) || (psWant->uiTask == PTA_VisitPrison)) && (psWant->sReason.uiWho != BEHAVIOUR_NONE))
 			{
 				pszDest->Append(": ");
 				AppendPersonName(pszDest, pcPeople, psWant->sReason.uiWho, pasLinks);

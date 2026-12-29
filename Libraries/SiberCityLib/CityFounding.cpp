@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ShopTables.h"
 
 
+#define WARDERS_A_SHIFT		2
 #define PEOPLE_TO_A_TAXI	200
 #define MEDICS_APART		64	//Game cells between the telephones that a medic waits by,
 #define MEDIC_FROM_HOME		200	//and at most from where they live.
@@ -742,11 +743,16 @@ uint16 CCityFounding::AddPostIn(SCityWork* psWork, uint16 uiWage)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether it's a shop's, and there's an hour that nobody's there who should be.
+// Whether it's a shop's, and there's an hour that nobody's there who should be.  A prison's to have two warders at every hour, and one of
+// each of the others.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityFounding::IsShortOfStaff(SCityWork* psWork)
 {
+	if (IsPrisonWork(psWork))
+	{
+		return (psWork->uiPlaces > 0) && (psWork->uiFilled < NumWorkShifts(GetWorkKind(psWork->uiKind)->uiShifts) * ((GetWorkKind(psWork->uiKind)->uiDress == PDR_Warder) ? WARDERS_A_SHIFT : 1));
+	}
 	return (psWork->uiPlaces > 0) && (psWork->uiArea != BEHAVIOUR_NONE) && (mpcPeople->GetArea(psWork->uiArea)->uiArea == HA_Shop) && (psWork->uiFilled < NumWorkShifts(GetWorkKind(psWork->uiKind)->uiShifts));
 }
 
@@ -760,6 +766,14 @@ bool CCityFounding::IsPoliceWork(SCityWork* psWork)
 {
 	return (psWork->uiKind != WORK_KIND_NONE) && (GetWorkKind(psWork->uiKind)->uiDress == PDR_Police);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's in the city's prison.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityFounding::IsPrisonWork(SCityWork* psWork) { return (psWork->uiKind != WORK_KIND_NONE) && (GetWorkKind(psWork->uiKind)->uiHome == HK_Prison); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -1039,7 +1053,7 @@ void CCityFounding::FindJobless(CArrayTemplate<SJobless>* pasFree)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A shop that nobody was found for among those who live near has whoever's nearest and has no work.  The police,
+// A shop that nobody was found for among those who live near has whoever's nearest and has no work.  The police, the prison,
 // the banks and the car dealers come first, as there are fewer of those than there are shops, and the stalls in the street last.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -1057,7 +1071,7 @@ void CCityFounding::FillShops(CArrayTemplate<SCityWork>* pasWork)
 		for (ui = 0; ui < pasWork->NumElements(); ui++)
 		{
 			psWork = pasWork->Get(ui);
-			if (i == ((IsPoliceWork(psWork) || IsRareWork(psWork)) ? 0 : (IsStallWork(psWork) ? 2 : 1)))
+			if (i == ((IsPoliceWork(psWork) || IsRareWork(psWork) || IsPrisonWork(psWork)) ? 0 : (IsStallWork(psWork) ? 2 : 1)))
 			{
 				FillShop(psWork, &asFree);
 			}

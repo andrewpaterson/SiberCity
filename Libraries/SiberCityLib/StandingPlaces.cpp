@@ -193,7 +193,7 @@ bool CStandingPlaces::IsFront(SPlace sPlace) { return mcFronts.HasKey(&sPlace); 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Whether nothing but people would be in the way there: in a room, or on a pavement.
+// Whether nothing but people would be in the way there: in a room, on a pavement, or in a prison's yard.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CStandingPlaces::CanStand(SPlace sPlace)
@@ -203,6 +203,10 @@ bool CStandingPlaces::CanStand(SPlace sPlace)
 	if (mpcWays->GetRoomAt(sPlace) != CITY_NONE)
 	{
 		return mpcWays->CanStand(sPlace);
+	}
+	if (mpcWays->GetDoorOf(sPlace) != CITY_NONE)
+	{
+		return (GetPlaceStorey(sPlace) == 0) && mpcPaths->CanStandInPrison(GetPlaceFine(sPlace));
 	}
 	sCell = GetPlaceCell(sPlace);
 	return (GetPlaceStorey(sPlace) == 0) && mpcPaths->IsWalkable(sCell.x, sCell.y) && ((mpcTraffic == NULL) || !mpcTraffic->IsOnCrossing(sCell)) && mpcPaths->CanStand(GetPlaceFine(sPlace));

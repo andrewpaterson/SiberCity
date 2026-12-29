@@ -204,7 +204,14 @@ static const SSpotKind	gasSpotKinds[] =
 	{PR_HospitalBed,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Round,	1,	0,	0,	0,	0},
 	{PR_TelephoneTable,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Phone,	1,	0,	0,	0,	0},
 	{PR_WallTelephone,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Phone,	1,	0,	0,	0,	0},
-	{PR_CellBunk,	SU_Lie,	BEHAVIOUR_NONE,	0,	0,	PAT_Cell,	1,	0,	0,	8,	0},
+	{PR_CellBunk,	SU_Lie,	BEHAVIOUR_NONE,	0,	0,	PAT_Cell,	1,	0,	6,	8,	0},
+	{PR_PrisonBunk,	SU_Lie,	BEHAVIOUR_NONE,	0,	0,	CPA_PrisonBunk,	2,	4,	6,	8,	28},
+	{PR_CanteenTable,	SU_Sit,	BEHAVIOUR_NONE,	0,	0,	PAT_PrisonSeat,	2,	8,	26,	0,	0},
+	{PR_CanteenTable,	SU_Sit,	BEHAVIOUR_NONE,	0,	0,	PAT_PrisonSeat,	2,	8,	6,	0,	0},		//Those behind it.
+	{PR_CanteenTable + 1,	SU_Sit,	BEHAVIOUR_NONE,	0,	0,	PAT_PrisonSeat,	2,	8,	26,	0,	0},
+	{PR_CanteenTable + 1,	SU_Sit,	BEHAVIOUR_NONE,	0,	0,	PAT_PrisonSeat,	2,	8,	6,	0,	0},
+	{PR_VisitingBooth,	SU_Sit,	BEHAVIOUR_NONE,	0,	0,	PAT_Booth,	1,	0,	24,	0,	0},
+	{PR_VisitingBooth,	SU_Behind,	BEHAVIOUR_NONE,	0,	0,	PAT_BoothInside,	1,	0,	0,	0,	0},
 	{PR_OfferingBox,	SU_Stand,	BEHAVIOUR_NONE,	0,	0,	PAT_Till,	1,	0,	0,	0,	0},
 	{PR_KneelingBench,	SU_Stand,	PTA_Pray,	CN_Fun,	40,	AT_Here,	2,	6,	0,	0,	0},
 };
@@ -443,6 +450,29 @@ SInt32Vec3 GetOnThing(SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, int32 
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Which way somebody who's on a thing faces, or their feet are if they lie on it.  Mostly it's away from its back.  Whoever's on a bunk in
+// a cell lies along the wall, and a stool in front of a table faces that, as does one behind it.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetFacingOn(uint16 uiProp, uint8 uiTurn, bool bBehind)
+{
+	switch (uiProp)
+	{
+	case PR_CellBunk:
+	case PR_PrisonBunk:
+		return (uint8)((uiTurn + 1) & (CS_Max - 1));
+	case PR_CanteenTable:
+	case PR_CanteenTable + 1:
+	case PR_VisitingBooth:
+		return bBehind ? (uint8)GetOppositeSide((ECitySide)uiTurn) : uiTurn;
+	default:
+		return (uint8)GetOppositeSide((ECitySide)uiTurn);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One for each of those who can use it at once, if it can be got to.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -459,6 +489,7 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 	int32				iFar;
 	int32				i;
 	bool				bWork;
+	bool				bBehind;
 
 	uiTurn = (uint8)(psProp->uiPlace >> PROP_TURN_SHIFT);
 	sSize = mpcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[uiTurn];
@@ -467,14 +498,15 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 	InitSpot(&sSpot, muiRoom, GetPlainProp(psProp->uiProp), psKind->eUse);
 	SetSpotNeed(&sSpot, psKind->uiTask, psKind->uiNeed, psKind->uiAmount);
 	sSpot.uiAt = psKind->uiAt;
-	sSpot.uiFacing = (sSpot.uiUse == SU_Behind) ? (uint8)GetOppositeSide((ECitySide)uiTurn) : uiTurn;
-	sSpot.uiBodyFacing = (uint8)GetOppositeSide((ECitySide)uiTurn);
+	bBehind = (sSpot.uiUse == SU_Behind) || ((sSpot.uiAt == PAT_PrisonSeat) && (psKind->uiOut < iDeep * 2));
+	sSpot.uiFacing = bBehind ? (uint8)GetOppositeSide((ECitySide)uiTurn) : uiTurn;
+	sSpot.uiBodyFacing = GetFacingOn(sSpot.uiProp, uiTurn, bBehind);
 	bWork = (sSpot.uiAt == PAT_Round) || (sSpot.uiAt == PAT_Post);
 	for (i = 0; i < iPlaces; i++)
 	{
 		iAlong = (iPlaces > 1) ? (i * 2 + 1 - iPlaces) * (int32)psKind->uiApart : 0;
 		//In front of it, but beside a bed.
-		sNear = GetOnThing(sCorner, sSize, uiTurn, iAlong, (sSpot.uiUse == SU_Lie) ? 0 : ((sSpot.uiUse == SU_Behind) ? -6 : iDeep * 4 + 6), 0);
+		sNear = GetOnThing(sCorner, sSize, uiTurn, iAlong, (sSpot.uiUse == SU_Lie) ? 0 : (bBehind ? -6 : iDeep * 4 + 6), 0);
 		if (!mcFloor.FindStand(GetWalkFine(sNear), &sStand, true))
 		{
 			continue;	//The others may still do.

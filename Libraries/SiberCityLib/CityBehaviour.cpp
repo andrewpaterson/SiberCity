@@ -1988,6 +1988,11 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 		return FindMeeting(uiWho, psAt);
 	case PAT_Police:
 		return FindAtPolice(uiWho, psAt);
+	case PAT_PrisonSeat:
+	case PAT_PrisonYard:
+	case PAT_Booth:
+	case PAT_BoothInside:
+		return FindInPrison(uiWho, uiAt, psAt);
 	case PAT_Crime:
 	case PAT_ByDoor:
 		ReturnOnFalse(CPersonWorld::FindAt(uiWho, uiAt, psStep, psAt));
@@ -2260,6 +2265,11 @@ uint32 CCityBehaviour::FindSpotOf(uint16 uiWho)
 		}
 	}
 	uiSpot = IsAtPost(uiWho) ? GetPostSpot(GetPerson(uiWho)->uiPost) : HOME_SPOTS_NONE;
+	if (uiSpot != HOME_SPOTS_NONE)
+	{
+		return uiSpot;
+	}
+	uiSpot = FindPrisonSpotAt(uiWho, sPlace);
 	if (uiSpot != HOME_SPOTS_NONE)
 	{
 		return uiSpot;

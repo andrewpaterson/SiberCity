@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - parts 1 to 9 are built, and 10 and 11 are being built; 12 and 13 are planned
-Next: part 10 (crimes that need no gang), step 6; then part 11 (weapons, police and enforcers)
+Next: part 10 (crimes that need no gang), step 7; then part 11 (weapons, police and enforcers)
 Waiting on the user: their word for parts 12 and 13 (gangs and organised crime)
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -23,7 +23,7 @@ The code had moved on a good deal since parts 10 and 11 were planned, so I read 
   - People run to a telephone, and trouble in the street makes others stop, keep off or run.
   - Somebody badly hurt is fetched and healed whatever hurt them, so shots and knives only add a cause.
 - Missing, and so added to the steps:
-  - Nobody can go to prison yet. Its rooms are there, but nobody works in it and its bunks can't be slept in.
+  - Nobody could go to prison then. Its rooms were there, but nobody worked in it and its bunks couldn't be slept in.
   - Every arrest ends in 4 to 10 hours in a cell. There's no other sentence.
   - What's stolen can only be cash.
   - There are guards at receptions and in banks, and none in shops.
@@ -200,7 +200,7 @@ little or nothing.
 - Its life: shared taps and toilets, patchy power, food stalls, a cheap bar, a shrine, a pawnshop and a medic who
   takes what people can pay. Most work elsewhere, and they help each other sooner than people in flats do.
 - The prison: a wall with towers, cells, a canteen, a workshop, a yard and a visiting room, for about 50 in a big
-  city. It stands empty until part 10.
+  city. It stood empty until part 10.
 
 How it's built (2026-12-28; what came of it is at the end, under "The slum and the prison"):
 - The end of an industrial or cheap block is split off by an alley and is a district of its own, about 1.2% of the
@@ -325,7 +325,7 @@ How it's built (2026-12-29), one step at a time:
    numbers come out near what you chose, however big the city is.
    Built 2026-12-29.
 2. Mugging. Then the sentences: a fine, hours in a cell or days in prison, by what it was and how often they've done it.
-   Built 2026-12-29. Until the prison is, whoever should go to it spends 20 to 30 hours in a cell instead.
+   Built 2026-12-29. Where there's no prison, whoever should go to it spends 20 to 30 hours in a cell.
    Two in three of those tried come off, measured over six cities, so 11 a day are tried in a big one for about 8.
    Found on the way: whoever was stopped while they walked was put down where they'd been going. They stay where they
    were stopped now.
@@ -342,6 +342,9 @@ How it's built (2026-12-29), one step at a time:
    with what they were caught for now.
 6. The prison. Warders, bunks, meals, the yard and visits; work lost, homes kept for as long as the rent's paid, and
    children who come back.
+   Built 2026-12-29. Two warders are there on each shift, with a cook and an office. Half of those inside eat and are
+   in the yard while the other half are in their cells. Visitors come in the afternoon, to a booth with glass in it.
+   Only cities of 384 by 384 or larger have a prison. In a smaller one it's a day in a cell.
 7. Car theft, with the chase, the car found where it was left, and somebody run over now and then.
 8. Measured over some weeks in big and small cities.
 
@@ -727,7 +730,7 @@ Police cars (2026-12-28):
   one after another, 40 to 160 cells off, wherever there are fewest other officers, and stand about there on foot.
 - An officer whose car is out with somebody else, or too late in the shift to go far, walks the beat near the station.
   A car that was left somewhere, as when its driver had to arrest somebody, is fetched by whoever's next on duty.
-- Prisoners are still walked to the cells. Taking them by car, and going to calls with the lights on, are in part 7.
+- Prisoners were still walked to the cells then. They go by car since part 7, if one's near.
 
 Quiet streets (2026-12-28):
 - Nobody drives about for no reason any more. In a big city 70 to 105 vehicles are out on trips by day and 20 to 30 at
@@ -797,7 +800,7 @@ The slum and the prison are built (2026-12-28):
 - At any time about one of them in seven badly needs a toilet, where elsewhere it's one in twenty. With no toilets of
   their own it was nearly one in four.
 - The prison is one block of its own in cities of 384 by 384 or larger: a wall with a gate, a sign and a tower at each
-  corner, a yard, barred cells, a canteen, a workshop and a visiting room. Nobody works or stays there until part 10.
+  corner, a yard, barred cells, a canteen, a workshop and a visiting room. Nobody worked or stayed there until part 10.
 - On steep ground the wall stands two or three cells in, wherever the least of it would be on a slope.
 - Because the land changed, a city saved before this has to be made again.
 - Mended on the way: things hung in the way of people on walkways, half of a neon screen, rubbish trucks behind bins,

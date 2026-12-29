@@ -113,6 +113,7 @@ protected:
 	uint16		AddPostIn(SCityWork* psWork, uint16 uiWage);
 	bool		IsShortOfStaff(SCityWork* psWork);
 	bool		IsPoliceWork(SCityWork* psWork);
+	bool		IsPrisonWork(SCityWork* psWork);
 	bool		IsStallWork(SCityWork* psWork);
 	void		FindRides(SInt32Vec2 sHome, CArrayTemplate<SCityWork>* pasWork);
 	bool		IsRareWork(SCityWork* psWork);

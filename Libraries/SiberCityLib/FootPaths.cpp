@@ -434,6 +434,20 @@ bool CFootPaths::CanStandInRoad(SInt32Vec2 sFine) { return IsRoad(sFine.x >> PAT
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The yard of a prison and what else is round it.  Nobody walks there from the street but by its door, as in a building.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CFootPaths::CanStandInPrison(SInt32Vec2 sFine)
+{
+	SLayoutLot*	psLot;
+
+	psLot = mpcLayout->GetLotAt(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT);
+	return (psLot != NULL) && (psLot->eUse == LU_Prison) && (mpcGrid->GetLevels(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) <= mpcGrid->GetGroundLevel(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) + 1) && HasRoom(sFine.x, sFine.y);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The ground of a yard that the buildings round it share, or of a park: open to anybody and clear of the traffic.
 //
 //////////////////////////////////////////////////////////////////////////

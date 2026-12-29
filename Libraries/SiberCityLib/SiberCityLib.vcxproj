@@ -109,6 +109,7 @@
     <ClCompile Include="PersonCard.cpp" />
     <ClCompile Include="Valuables.cpp" />
     <ClCompile Include="CityPosts.cpp" />
+    <ClCompile Include="CityPrison.cpp" />
     <ClCompile Include="CityOnlookers.cpp" />
     <ClCompile Include="CityTalk.cpp" />
     <ClCompile Include="CityFights.cpp" />

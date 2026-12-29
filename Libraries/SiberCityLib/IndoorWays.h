@@ -91,6 +91,7 @@ protected:
 	CArrayTemplate<SStreetDoor>	masDoors;
 	CArrayTemplate<SRoomWay>	masRooms;					//By the city's rooms.
 	CArrayTemplate<uint16>		mauiCoreDoors;				//By its cores.
+	CArrayTemplate<uint16>		mauiYardDoors;				//For each lot the door of what's on it, if its ground's got to by that as its rooms are: a prison's yard.
 	CArrayTemplate<uint16>		mauiOnStairs;				//How many people are, by its cores,
 	CArrayTemplate<uint16>		mauiAtLifts;				//and how many wait for the lift.
 	CFloorPatterns				mcPatterns;					//All the storeys'.

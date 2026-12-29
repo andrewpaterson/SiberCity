@@ -174,6 +174,12 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_Burgle,		"Breaking in somewhere",			"Off to break in somewhere"},
 	{PTA_LookOut,		"On the look-out for ~",			"Off to look out for ~"},
 	{PTA_SellStolen,	"Selling something stolen",			"Off to sell something stolen"},
+	{PTA_PrisonSleep,	"Asleep in prison",					"In prison, going to bed"},
+	{PTA_InPrisonCell,	"In their cell in prison",			"In prison, on the way to their cell"},
+	{PTA_PrisonEat,		"Eating in prison",					"In prison, on the way to a meal"},
+	{PTA_PrisonYard,	"Out in the prison yard",			"In prison, on the way to the yard"},
+	{PTA_PrisonVisited,	"In prison, talking to ~ through the glass",	"In prison, on the way to see ~"},
+	{PTA_VisitPrison,	"Visiting ~ in prison",				"On the way to visit ~ in prison"},
 };
 
 
@@ -467,12 +473,49 @@ void CPersonCard::FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bName
 			cReason.AddPhrase(szAbout, pcPeople, psWant->sReason.uiWho);
 		}
 	}
+	AddSentenceServed(pcPeople);
 	if ((psWant->uiTask == PTA_BeHeld) || IsArrestTask(psWant->uiTask))
 	{
 		uiStart = cReason.StartSentence();
 		AppendWhatFor(&cReason.szText, pcPeople, (psWant->uiTask == PTA_BeHeld) ? uiWho : psWant->sReason.uiWho, &cReason.asLinks);
 		cReason.EndSentence(uiStart);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Such as "There for burglary, and out in 3 days", for whoever's in prison.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPersonCard::AddSentenceServed(CCityBehaviour* pcPeople)
+{
+	static const char*	aszCrimes[CK_Num] = { "theft", "hitting somebody", "robbery", "shoplifting", "burglary" };
+	SPrisoner*			psPrisoner;
+	size				uiStart;
+	int32				iDays;
+
+	psPrisoner = pcPeople->FindPrisoner(uiWho);
+	if (psPrisoner == NULL)
+	{
+		return;
+	}
+	iDays = (int16)(psPrisoner->uiOut - pcPeople->GetDay());
+	uiStart = cReason.StartSentence();
+	cReason.szText.Append("There for ")->Append(aszCrimes[psPrisoner->uiKind])->Append(", and out ");
+	if (iDays <= 0)
+	{
+		cReason.szText.Append("today");
+	}
+	else if (iDays == 1)
+	{
+		cReason.szText.Append("tomorrow");
+	}
+	else
+	{
+		cReason.szText.Append("in ")->Append(iDays)->Append(" days");
+	}
+	cReason.EndSentence(uiStart);
 }
 
 

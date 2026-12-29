@@ -232,7 +232,8 @@ void CCityBehaviour::PassFightsSeen(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The nearest bunk on foot of the police's cells that nobody's held at.  What can't be walked to is the farthest.
+// The nearest bunk on foot of the police's cells that nobody's held at, or any that's free in the prison.  What can't be walked to is the
+// farthest.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest, bool bPrison)
@@ -247,7 +248,7 @@ bool CCityBehaviour::FindCell(uint16 uiWho, SPlace* psDest, bool bPrison)
 
 	if (bPrison)
 	{
-		return false;
+		return FindBunk(uiWho, psDest);
 	}
 	msParts.pcPaths->Measure(msParts.pcWays->GetStreetCell(GetPlace(uiWho)));
 	iNearest = INT32_MAX;

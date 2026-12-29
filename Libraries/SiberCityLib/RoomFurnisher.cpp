@@ -122,6 +122,8 @@ static bool IsGoneUpTo(uint16 uiProp)
 	case PR_DiningTable:
 	case PR_LongTable:
 	case PR_LongTable + 1:
+	case PR_CanteenTable:
+	case PR_CanteenTable + 1:
 	case PR_CrateTable:
 	case PR_StudyDesk:			//Its chair is.
 	case PR_HomeTerminal:

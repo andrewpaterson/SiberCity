@@ -41,6 +41,8 @@ static const SOutdoorKind	gasOutdoorKinds[] =
 	{{PR_AlleyToilet,		SU_In,		PTA_Toilet,				CN_Toilet,	240,	AT_Here,	1,		0,		0,	0,		0},		false},
 	{{PR_PhoneBooth,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		false},
 	{{PR_EmergencyPhone,	SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_Phone,	1,		0,		0,	0,		0},		false},
+	{{PR_WeightsBench,		SU_Stand,	BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	1,	0,		0,	0,		0},		false},
+	{{PR_HoldingBench,		SU_Sit,		BEHAVIOUR_NONE,			0,			0,		PAT_PrisonYard,	2,	6,		6,	0,		0},		false},
 };
 
 
@@ -348,7 +350,7 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 	{
 		iAlong = (i * 2 + 1 - (int32)psKind->uiPlaces) * (int32)psKind->uiApart;
 		sNear = GetOnThing(sCorner, sSize, (uint8)eBack, iAlong, iDeep * 4 + 2, 0);
-		if (FindStand(GetWalkFine(sNear), GetOppositeSide(eBack), &sStand))
+		if (FindStand(GetWalkFine(sNear), GetOppositeSide(eBack), &sStand, psKind->uiAt == PAT_PrisonYard))
 		{
 			sSpot.uiPlace = (uint8)i;
 			sSpot.sPlace = MakeCityPlace(sStand, 0);
@@ -371,7 +373,7 @@ void COutdoorSpots::AddThing(CArrayTemplate<SRoomSpot>* pasDest, const SOutdoorK
 // The nearest to it on the way out from a thing.  False if there's none within reach.
 //
 //////////////////////////////////////////////////////////////////////////
-bool COutdoorSpots::FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psDest)
+bool COutdoorSpots::FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psDest, bool bPrison)
 {
 	SInt32Vec2	sStep;
 	int32		i;
@@ -380,7 +382,7 @@ bool COutdoorSpots::FindStand(SInt32Vec2 sNear, ECitySide eSide, SInt32Vec2* psD
 	for (i = 0; i <= THING_REACH; i++)
 	{
 		psDest->Init(sNear.x + sStep.x * i, sNear.y + sStep.y * i);
-		if (mpcPaths->CanStand(*psDest))
+		if (bPrison ? mpcPaths->CanStandInPrison(*psDest) : mpcPaths->CanStand(*psDest))
 		{
 			return true;
 		}

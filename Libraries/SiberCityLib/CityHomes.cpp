@@ -666,6 +666,7 @@ void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
 	uint16		uiStaff;
 	size		uiFirm;
 	size		ui;
+	uint8		uiWhich;
 	bool		bShop;
 
 	psLot = mpcCity->mcRooms.GetLot(uiLot);
@@ -681,11 +682,12 @@ void CCityHomes::MakeWork(uint16 uiLot, uint16 uiShared)
 		AddArea(bShop ? HA_Shop : HA_Firm, uiLot, (uint16)uiFirm);
 		masAreas.Tail()->uiShared = uiShared;
 		masAreas.Tail()->uiStaff = uiStaff;
+		uiWhich = SPOTS_POSTS | SPOTS_OTHERS | SPOTS_BEDS | ((bShop || (psFirm->uiKind == HK_Prison)) ? SPOTS_ROUND : 0);
 		for (ui = psFirm->uiFirstRoom; ui < (size)psFirm->uiFirstRoom + psFirm->uiRooms; ui++)
 		{
 			if (mpcCity->mcRooms.GetRoom(ui)->uiHome == (uint16)uiFirm)
 			{
-				AddRoom((uint16)ui, bShop ? SPOTS_POSTS | SPOTS_OTHERS | SPOTS_ROUND | SPOTS_BEDS : SPOTS_POSTS | SPOTS_OTHERS | SPOTS_BEDS);
+				AddRoom((uint16)ui, uiWhich);
 			}
 		}
 		KeepMost();

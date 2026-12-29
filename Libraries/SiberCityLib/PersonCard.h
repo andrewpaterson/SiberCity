@@ -96,6 +96,7 @@ protected:
 	void	FindReason(CCityBehaviour* pcPeople, SWant* psWant, bool bNamed);
 	void	FindHurt(CCityBehaviour* pcPeople);
 	void	FindMood(CCityBehaviour* pcPeople);
+	void	AddSentenceServed(CCityBehaviour* pcPeople);
 	void	FindSorrow(CCityBehaviour* pcPeople);
 	void	FindTraits(SCreature* psCreature, SPerson* psPerson);
 	void	AddTrait(const char* const* paszSides, EScaleSide eSide);

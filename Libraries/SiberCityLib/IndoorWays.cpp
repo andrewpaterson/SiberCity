@@ -43,6 +43,7 @@ void CIndoorWays::Init(void)
 	masDoors.Init();
 	masRooms.Init();
 	mauiCoreDoors.Init();
+	mauiYardDoors.Init();
 	mauiOnStairs.Init();
 	mauiAtLifts.Init();
 	masLine.Init();
@@ -63,6 +64,7 @@ void CIndoorWays::Kill(void)
 	masLine.Kill();
 	mauiAtLifts.Kill();
 	mauiOnStairs.Kill();
+	mauiYardDoors.Kill();
 	mauiCoreDoors.Kill();
 	masRooms.Kill();
 	masDoors.Kill();
@@ -116,6 +118,17 @@ void CIndoorWays::Make(CCityGrid* pcGrid, CCityRooms* pcRooms, CFootPaths* pcPat
 		masRooms.Add(&sNone);
 	}
 	MakeLots(pcThreads);
+	for (ui = 0; ui < pcRooms->NumLots(); ui++)
+	{
+		mauiYardDoors.Add(&sNone.uiDoor);
+	}
+	for (ui = 0; ui < pcRooms->NumRooms(); ui++)
+	{
+		if ((pcRooms->GetRoom(ui)->uiKind == RK_PrisonCell) && (masRooms.Get(ui)->uiDoor != CITY_NONE))
+		{
+			*mauiYardDoors.Get(pcRooms->GetRoom(ui)->uiLot) = masRooms.Get(ui)->uiDoor;
+		}
+	}
 	uiNobody = 0;
 	for (ui = 0; ui < mauiCoreDoors.NumElements(); ui++)
 	{
@@ -207,15 +220,21 @@ uint16 CIndoorWays::GetRoomAt(SPlace sPlace)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The door to the street of whoever's somewhere, or CITY_NONE.
+// The door to the street of whoever's somewhere, or CITY_NONE.  Somebody in a prison's yard goes out by the prison's.
 //
 //////////////////////////////////////////////////////////////////////////
 uint16 CIndoorWays::GetDoorOf(SPlace sPlace)
 {
 	uint16	uiRoom;
+	uint16	uiLot;
 
 	uiRoom = GetRoomAt(sPlace);
-	return (uiRoom != CITY_NONE) ? masRooms.Get(uiRoom)->uiDoor : (uint16)CITY_NONE;
+	if (uiRoom != CITY_NONE)
+	{
+		return masRooms.Get(uiRoom)->uiDoor;
+	}
+	uiLot = GetLotOf(sPlace);
+	return (uiLot != CITY_NONE) ? *mauiYardDoors.Get(uiLot) : (uint16)CITY_NONE;
 }
 
 

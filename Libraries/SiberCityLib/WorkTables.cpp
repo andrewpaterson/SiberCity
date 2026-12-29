@@ -38,6 +38,9 @@ static const SWorkKind	gasWorkKinds[] =
 {
 	//Room.				Home.	Thing.				Who.						Rank.	Task.				Dress.			Shifts.		Wage.			Most.	Opens.		Hands.
 	{RK_Office,	HK_Police,	PR_SwivelChair,	"a detective",	0,	PTA_WorkAtDesk,	PDR_Office,	WS_Office,	150,	260,	0,	SV_None,	WV_Typing},
+	{RK_Office,	HK_Prison,	PR_SwivelChair,	"a prison clerk",	0,	PTA_WorkAtDesk,	PDR_Office,	WS_Office,	85,	145,	0,	SV_None,	WV_Typing},
+	{RK_LockerRoom,	HK_Prison,	PR_Lockers,	"a warder",	0,	PTA_Rounds,	PDR_Warder,	WS_Always,	90,	150,	6,	SV_None,	WV_None},
+	{RK_Canteen,	HK_Prison,	PR_ServingCounter,	"a prison cook",	0,	PTA_Work,	PDR_Work,	WS_Always,	60,	95,	1,	SV_None,	WV_Cooking},
 	{RK_Office,	HK_School,	PR_SwivelChair,	"a school clerk",	0,	PTA_WorkAtDesk,	PDR_Office,	WS_Office,	80,	140,	0,	SV_None,	WV_Typing},
 	{RK_Surgery,	HK_Hospital,	PR_SurgicalChair,	"a doctor",	0,	PTA_Work,	PDR_Medical,	WS_Always,	220,	520,	0,	SV_Clinic,	WV_Tending},
 	{RK_Pharmacy,	HK_Hospital,	PR_PharmacyCounter,	"a pharmacist",	0,	PTA_Work,	PDR_Medical,	WS_Always,	100,	190,	1,	SV_Pharmacy,	WV_Serving},
@@ -142,21 +145,17 @@ static const SWorkKind	gasWorkKinds[] =
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's for one kind of home is found before what's for any.  WORK_KIND_NONE where nobody works at it, as in a prison while nobody's
-// ever sent to one.
+// What's for one kind of home is found before what's for any.  WORK_KIND_NONE where nobody works at it.  A prison has only what's for one: its
+// workshop and the rest are for those who are held there.
 //
 //////////////////////////////////////////////////////////////////////////
 uint8 FindWorkKind(uint8 uiRoom, uint8 uiHome, uint16 uiProp)
 {
 	uint8	ui;
 
-	if (uiHome == HK_Prison)
-	{
-		return WORK_KIND_NONE;
-	}
 	for (ui = 0; ui < NumWorkKinds(); ui++)
 	{
-		if ((gasWorkKinds[ui].uiRoom == uiRoom) && (gasWorkKinds[ui].uiProp == uiProp) && ((gasWorkKinds[ui].uiHome == HK_None) || (gasWorkKinds[ui].uiHome == uiHome)))
+		if ((gasWorkKinds[ui].uiRoom == uiRoom) && (gasWorkKinds[ui].uiProp == uiProp) && (((gasWorkKinds[ui].uiHome == HK_None) && (uiHome != HK_Prison)) || (gasWorkKinds[ui].uiHome == uiHome)))
 		{
 			return ui;
 		}

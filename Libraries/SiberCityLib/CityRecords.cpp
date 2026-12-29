@@ -44,7 +44,7 @@ static const int32	gaiCellsEachJob[] =
 	30,	//Power station.
 	0,	//Yard.
 	30,	//Stack.
-	0,	//Prison: nobody works there while nobody's sent to it.
+	0,	//Prison: too few for how big it is.
 	0,	//Canal.
 	6,	//Railway arch.
 	0,	//Under the motorway.

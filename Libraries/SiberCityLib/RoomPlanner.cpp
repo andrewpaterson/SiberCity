@@ -99,7 +99,7 @@ static const SOfficeRoom	gasOfficeRooms[] =
 	{SP_PrisonGround,	RK_Visiting,	4,	100,	true},
 	{SP_PrisonGround,	RK_Toilets,		2,	100,	false},
 	{SP_PrisonGround,	RK_LockerRoom,	3,	100,	true},
-	{SP_PrisonGround,	RK_Canteen,		6,	100,	true},
+	{SP_PrisonGround,	RK_Canteen,		8,	100,	true},
 	{SP_PrisonGround,	RK_Workshop,	6,	100,	true},
 	{SP_PrisonGround,	RK_Office,		3,	100,	true},
 	{SP_Prison,			RK_Toilets,		2,	100,	false},
@@ -1821,7 +1821,8 @@ void CRoomPlanner::FillRest(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // One after another along each strip: those the storey's to have, and then
-// offices.  What's too narrow for one goes to those beside it.
+// offices.  What's too narrow for one goes to those beside it.  In a prison what's too narrow for the next that it's to have is cells, as a
+// canteen that has no room for a table is no use to anybody.
 //
 //////////////////////////////////////////////////////////////////////////
 void CRoomPlanner::CutOffices(void)
@@ -1849,6 +1850,7 @@ void CRoomPlanner::CutOffices(void)
 				uiNext++;
 			}
 			psRoom = (uiNext < OFFICE_ROOMS) ? &gasOfficeRooms[uiNext] : NULL;
+			psRoom = ((psRoom != NULL) && (mePlan == SP_PrisonGround) && (sStrip.iLength - iFrom < psRoom->uiWide)) ? NULL : psRoom;
 			iWide = (psRoom != NULL) ? psRoom->uiWide : mcRandom.Next(GetFirmStorey()->uiNarrowest, GetFirmStorey()->uiWidest);
 			iWide = FitWidth(&sStrip, iFrom, iWide, 2);
 			if (psRoom != NULL)

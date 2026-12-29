@@ -426,6 +426,7 @@ public:
 	bool				FindDwellingPlace(uint16 uiDwelling, SPlace* psDest) override;
 	void				LearnWays(uint16 uiHousehold) override;
 	bool				FindCell(uint16 uiWho, SPlace* psDest, bool bPrison) override;
+	uint8				NumBooths(void) override;
 	bool				FindCrime(SCrime* psDest) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
 	uint16				FindKeeper(SCrime* psCrime, bool* pbGuard) override;
@@ -547,6 +548,7 @@ public:
 	uint32				GetTicksInMinute(void);
 	uint16				GetTaskOf(uint16 uiWho);
 	uint32				FindSpotOf(uint16 uiWho);
+	bool				IsPrisonArea(uint16 uiArea);
 	uint32				FindStreetMachine(uint16 uiWho);
 	SInt32Vec3			GetFeet(uint16 uiWho);
 	uint16				GetMinutesAt(uint16 uiWho);
@@ -609,6 +611,12 @@ protected:
 	SPlace				FindWhereKept(uint16 uiArea);
 	uint16				FindPartner(SCrime* psCrime, CArrayTemplate<uint16>* pauiProne);
 	bool				HasBrokenIn(uint16 uiWho, uint16 uiUnit);
+	void				FindPrisonSpots(uint8 uiAt, CArrayTemplate<uint32>* pauiDest);
+	bool				IsBunkTaken(SPlace sPlace);
+	bool				FindBunk(uint16 uiWho, SPlace* psDest);
+	size				FindNearestSpot(CArrayTemplate<uint32>* pauiSpots, SPlace sPlace);
+	bool				FindInPrison(uint16 uiWho, uint8 uiAt, SStepAt* psAt);
+	uint32				FindPrisonSpotAt(uint16 uiWho, SPlace sPlace);
 	uint16				FindMugger(uint16 uiWho, CArrayTemplate<uint16>* pauiProne);
 	SOwner				FindResident(SOwner sOwner, uint16 uiHome);
 	uint16				FindLotOfProp(SInt32Vec2 sCell, uint16 uiProp);

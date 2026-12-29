@@ -135,6 +135,9 @@
     <ClCompile Include="CityBurglaries.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
+    <ClCompile Include="CityPrison.cpp">
+      <Filter>Source\Simulation</Filter>
+    </ClCompile>
     <ClCompile Include="CityVisitors.cpp">
       <Filter>Source\Simulation</Filter>
     </ClCompile>
