@@ -20,6 +20,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __CHANGING_PICTURES_H__
 #define __CHANGING_PICTURES_H__
+#include "BaseLib/ArraySize.h"
+#include "CityThreads.h"
 #include "PictureStore.h"
 
 
@@ -81,6 +83,7 @@ public:
 	void				Init(CPictureStore* pcStore, CPropTable* pcProps);
 	void				Kill(void);
 
+	void				Make(CArraySize* pauiPictures, CCityThreads* pcThreads);
 	SChangingPicture*	Get(size uiPicture);
 
 protected:

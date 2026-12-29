@@ -132,6 +132,47 @@ void CChangingPictures::Kill(void)
 }
 
 
+//One picture's for each thread at a time.
+struct SChangingMaking
+{
+	CChangingPictures*	pcPictures;
+	CArraySize*			pauiPictures;
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeChanging(void* pvMaking, size uiFrom, size uiEnd)
+{
+	SChangingMaking*	psMaking;
+	size				ui;
+
+	psMaking = (SChangingMaking*)pvMaking;
+	for (ui = uiFrom; ui < uiEnd; ui++)
+	{
+		psMaking->pcPictures->Get(psMaking->pauiPictures->GetValue(ui));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Looks at many at once, none of them more than once in pauiPictures.
+//
+//////////////////////////////////////////////////////////////////////////
+void CChangingPictures::Make(CArraySize* pauiPictures, CCityThreads* pcThreads)
+{
+	SChangingMaking	sMaking;
+
+	Reach(mpcStore->NumPictures());
+	sMaking.pcPictures = this;
+	sMaking.pauiPictures = pauiPictures;
+	ShareAmong(pcThreads, MakeChanging, &sMaking, pauiPictures->NumElements(), 8);
+}
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // NULL if nothing in it changes.

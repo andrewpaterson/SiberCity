@@ -541,7 +541,7 @@ size CPropPictures::FindSplit(size uiPicture, uint8 uiUp)
 	psSplit = masSplits.Add();
 	psSplit->uiPicture = (uint16)uiPicture;
 	psSplit->uiUp = uiUp;
-	DrawPieces(&psSplit->cPieces, uiPicture, uiUp);
+	psSplit->cPieces.Init();
 	return ui;
 }
 
@@ -550,7 +550,18 @@ size CPropPictures::FindSplit(size uiPicture, uint8 uiUp)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-CDepthPicture* CPropPictures::GetPieces(size uiSplit) { return &masSplits.Get(uiSplit)->cPieces; }
+CDepthPicture* CPropPictures::GetPieces(size uiSplit)
+{
+	SPropSplit*	psSplit;
+
+	psSplit = masSplits.Get(uiSplit);
+	if (psSplit->cPieces.GetWidth() == 0)
+	{
+		DrawPieces(&psSplit->cPieces, psSplit->uiPicture, psSplit->uiUp);
+	}
+	return &psSplit->cPieces;
+}
+size CPropPictures::GetSplitPicture(size uiSplit) { return masSplits.Get(uiSplit)->uiPicture; }
 
 
 //////////////////////////////////////////////////////////////////////////

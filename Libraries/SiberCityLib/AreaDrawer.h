@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __AREA_DRAWER_H__
 #include "BaseLib/ArrayTemplatePtr.h"
 #include "AreaDepths.h"
+#include "BaseLib/ArraySize.h"
 #include "AreaGlow.h"
 #include "CityThreads.h"
 #include "RunPicture.h"
@@ -57,7 +58,8 @@ public:
 
 //Draws an area from a list of pictures, the farthest first so that the nearer ones cover them: their colours, how near
 //they are and the signs' light on them, and then whatever goes about over them.  All of it's drawn each time, in bands of rows that are shared out among threads.
-//The threads only read what's made before they begin, so every picture is made when it's added.
+//The threads only read what's made before they begin: the pictures that are added for the first time are all made together,
+//by MakeWanted, before anything's drawn.
 class CAreaDrawer
 {
 protected:
@@ -68,6 +70,10 @@ protected:
 	bool							mbBlueFirst;	//The order of the area's colours.
 	CArrayTemplatePtr<CRunPicture>	mapcPictures;	//By the store's pictures, NULL until one is first added.
 	CArrayTemplatePtr<CRunPicture>	mapcPieces;		//PROP_PIECES for each split of the store's props, the same.
+	CArraySize						mauiWanted;		//The store's pictures that have been added and aren't made yet,
+	CArraySize						mauiWantedSplits;	//and the splits.
+	CArraySize						mauiColours;	//What those are made from: the store's pictures whose colours have to be there first,
+	CArraySize						mauiDepths;		//and those whose depths do.
 	CArrayTemplate<SAreaItem>		masItems;
 	CArrayTemplate<SAreaLook>		masLooks;		//Of everything that's shown.
 	uint32*							mpuiColours;	//Of the image that's being drawn on, and
@@ -80,6 +86,7 @@ public:
 	void			Clear(void);
 	void			Add(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, size uiShown);
 	void			AddPiece(size uiPicture, size uiSplit, int32 iPiece, SInt32Vec2 sPlace, int32 iDepth, size uiShown);
+	void			MakeWanted(void);
 	size			NumItems(void) const;
 	bool			IsBlueFirst(void) const;
 
@@ -89,10 +96,15 @@ public:
 
 	void			Draw(uint32* puiColours, CAreaOver* pcOver);
 	void			DrawBand(int32 iBand);
+	void			MakeSource(size uiSource);
+	void			MakePicture(size uiWanted);
 
 protected:
-	CRunPicture*	GetPicture(size uiPicture);
-	CRunPicture*	GetPiece(size uiPicture, size uiSplit, int32 iPiece);
+	CRunPicture*	WantPicture(size uiPicture);
+	CRunPicture*	WantPiece(size uiSplit, int32 iPiece);
+	bool			IsFlatProp(size uiPicture);
+	void			FindSources(void);
+	void			DropEmpty(void);
 	void			AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDepth, size uiWhole, size uiShown);
 };
 

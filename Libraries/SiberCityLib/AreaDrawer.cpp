@@ -41,6 +41,10 @@ void CAreaDrawer::Init(CPictureStore* pcStore, CAreaDepths* pcDepths, CAreaGlow*
 	mbBlueFirst = bBlueFirst;
 	mapcPictures.Init();
 	mapcPieces.Init();
+	mauiWanted.Init();
+	mauiWantedSplits.Init();
+	mauiColours.Init();
+	mauiDepths.Init();
 	masItems.Init();
 	masLooks.Init();
 	mpuiColours = NULL;
@@ -68,6 +72,10 @@ void CAreaDrawer::Kill(void)
 {
 	masLooks.Kill();
 	masItems.Kill();
+	mauiDepths.Kill();
+	mauiColours.Kill();
+	mauiWantedSplits.Kill();
+	mauiWanted.Kill();
 	KillPictures(&mapcPieces);
 	KillPictures(&mapcPictures);
 }
@@ -103,22 +111,21 @@ static void ReachPicture(CArrayTemplatePtr<CRunPicture>* papcPictures, size uiPi
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What's flat has no depths, and so is as deep as the floor under it: whoever walks over it isn't in it.
+// It's empty until MakeWanted if this is the first that's been wanted of it.
 //
 //////////////////////////////////////////////////////////////////////////
-CRunPicture* CAreaDrawer::GetPicture(size uiPicture)
+CRunPicture* CAreaDrawer::WantPicture(size uiPicture)
 {
 	CRunPicture*	pcPicture;
-	bool			bFlat;
 
 	ReachPicture(&mapcPictures, uiPicture + 1);
 	pcPicture = mapcPictures.GetPtr(uiPicture);
 	if (pcPicture == NULL)
 	{
-		bFlat = mpcStore->IsProp(uiPicture) && IsFlat(mpcStore->GetProp(uiPicture)->uiProp);
 		pcPicture = NewMalloc<CRunPicture>();
-		pcPicture->Init(mpcStore->GetColours(uiPicture), bFlat ? NULL : mpcDepths->MakePicture(uiPicture), NULL, 0, mbBlueFirst);
+		pcPicture->Init();
 		mapcPictures.SetPtr(uiPicture, pcPicture);
+		mauiWanted.Add(uiPicture);
 	}
 	return pcPicture;
 }
@@ -126,10 +133,10 @@ CRunPicture* CAreaDrawer::GetPicture(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One piece of a prop's picture.  All of a split's are made at once, some of them with nothing in them.
+// One piece of a prop's picture, the same.  All of a split's are made at once, some of them with nothing in them.
 //
 //////////////////////////////////////////////////////////////////////////
-CRunPicture* CAreaDrawer::GetPiece(size uiPicture, size uiSplit, int32 iPiece)
+CRunPicture* CAreaDrawer::WantPiece(size uiSplit, int32 iPiece)
 {
 	CRunPicture*	pcPicture;
 	size			uiFirst;
@@ -142,11 +149,164 @@ CRunPicture* CAreaDrawer::GetPiece(size uiPicture, size uiSplit, int32 iPiece)
 		for (i = 0; i < PROP_PIECES; i++)
 		{
 			pcPicture = NewMalloc<CRunPicture>();
-			pcPicture->Init(mpcStore->GetColours(uiPicture), mpcDepths->MakePicture(uiPicture), mpcStore->GetPropPictures()->GetPieces(uiSplit), i, mbBlueFirst);
+			pcPicture->Init();
 			mapcPieces.SetPtr(uiFirst + i, pcPicture);
 		}
+		mauiWantedSplits.Add(uiSplit);
 	}
 	return mapcPieces.GetPtr(uiFirst + iPiece);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's flat has no depths, and so is as deep as the floor under it: whoever walks over it isn't in it.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaDrawer::IsFlatProp(size uiPicture) { return mpcStore->IsProp(uiPicture) && IsFlat(mpcStore->GetProp(uiPicture)->uiProp); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What the wanted pictures are made from, each once.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDrawer::FindSources(void)
+{
+	size	uiPicture;
+	size	ui;
+
+	mauiColours.ReInit();
+	mauiDepths.ReInit();
+	for (ui = 0; ui < mauiWanted.NumElements(); ui++)
+	{
+		uiPicture = mauiWanted.GetValue(ui);
+		mauiColours.Add(mpcStore->GetSource(uiPicture));
+		if (!IsFlatProp(uiPicture))
+		{
+			mauiDepths.Add(mpcStore->GetShape(uiPicture));
+		}
+	}
+	for (ui = 0; ui < mauiWantedSplits.NumElements(); ui++)
+	{
+		mauiDepths.Add(mpcStore->GetPropPictures()->GetSplitPicture(mauiWantedSplits.GetValue(ui)) + mpcStore->NumPatternPictures());
+	}
+	mauiColours.MakeUnique();
+	mauiDepths.MakeUnique();
+	mpcDepths->Reach(mpcStore->NumPictures());
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeAreaSources(void* pvDrawer, size uiFrom, size uiEnd)
+{
+	size	ui;
+
+	for (ui = uiFrom; ui < uiEnd; ui++)
+	{
+		((CAreaDrawer*)pvDrawer)->MakeSource(ui);
+	}
+}
+static void MakeAreaPictures(void* pvDrawer, size uiFrom, size uiEnd)
+{
+	size	ui;
+
+	for (ui = uiFrom; ui < uiEnd; ui++)
+	{
+		((CAreaDrawer*)pvDrawer)->MakePicture(ui);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every picture that's been added since the last time and hadn't been before.  It's shared among the threads, as no two of
+// them make the same one: first what the pictures are made from, which some of them have in common, and then the pictures.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDrawer::MakeWanted(void)
+{
+	if (!mauiWanted.IsEmpty() || !mauiWantedSplits.IsEmpty())
+	{
+		FindSources();
+		ShareAmong(mpcThreads, MakeAreaSources, this, mauiColours.NumElements() + mauiDepths.NumElements(), 1);
+		ShareAmong(mpcThreads, MakeAreaPictures, this, mauiWanted.NumElements() + mauiWantedSplits.NumElements(), 1);
+		mauiWanted.ReInit();
+		mauiWantedSplits.ReInit();
+	}
+	DropEmpty();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One thread's: the colours of one of the store's pictures, or the depths of one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDrawer::MakeSource(size uiSource)
+{
+	if (uiSource < mauiColours.NumElements())
+	{
+		mpcStore->GetColours(mauiColours.GetValue(uiSource));
+	}
+	else
+	{
+		mpcDepths->MakePicture(mauiDepths.GetValue(uiSource - mauiColours.NumElements()));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// One thread's: a picture that's wanted, or all the pieces of a split.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDrawer::MakePicture(size uiWanted)
+{
+	CDepthPicture*	pcPieces;
+	size			uiPicture;
+	size			uiSplit;
+	int32			i;
+
+	if (uiWanted < mauiWanted.NumElements())
+	{
+		uiPicture = mauiWanted.GetValue(uiWanted);
+		mapcPictures.GetPtr(uiPicture)->Init(mpcStore->GetColours(uiPicture), IsFlatProp(uiPicture) ? NULL : mpcDepths->MakePicture(uiPicture), NULL, 0, mbBlueFirst);
+		return;
+	}
+	uiSplit = mauiWantedSplits.GetValue(uiWanted - mauiWanted.NumElements());
+	uiPicture = mpcStore->GetPropPictures()->GetSplitPicture(uiSplit) + mpcStore->NumPatternPictures();
+	pcPieces = mpcStore->GetPropPictures()->GetPieces(uiSplit);
+	for (i = 0; i < PROP_PIECES; i++)
+	{
+		mapcPieces.GetPtr(uiSplit * PROP_PIECES + i)->Init(mpcStore->GetColours(uiPicture), mpcDepths->MakePicture(uiPicture), pcPieces, i, mbBlueFirst);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// There's nothing to draw of a picture with nothing in it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDrawer::DropEmpty(void)
+{
+	size	uiKept;
+	size	ui;
+
+	uiKept = 0;
+	for (ui = 0; ui < masItems.NumElements(); ui++)
+	{
+		if (!masItems.Get(ui)->pcPicture->IsEmpty())
+		{
+			*masItems.Get(uiKept) = *masItems.Get(ui);
+			uiKept++;
+		}
+	}
+	masItems.Resize(uiKept);
 }
 
 
@@ -166,15 +326,12 @@ void CAreaDrawer::AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDept
 	{
 		masLooks.Add(&sLook);
 	}
-	if (!pcPicture->IsEmpty())
-	{
-		sItem.pcPicture = pcPicture;
-		sItem.sPlace = sPlace;
-		sItem.iDepth = iDepth;
-		sItem.uiWhole = uiWhole;
-		sItem.uiShown = uiShown;
-		masItems.Add(&sItem);
-	}
+	sItem.pcPicture = pcPicture;
+	sItem.sPlace = sPlace;
+	sItem.iDepth = iDepth;
+	sItem.uiWhole = uiWhole;
+	sItem.uiShown = uiShown;
+	masItems.Add(&sItem);
 }
 
 
@@ -184,8 +341,8 @@ void CAreaDrawer::AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDept
 // a part of, or itself.
 //
 //////////////////////////////////////////////////////////////////////////
-void CAreaDrawer::Add(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, size uiShown) { AddItem(GetPicture(uiPicture), sPlace, iDepth, uiWhole, uiShown); }
-void CAreaDrawer::AddPiece(size uiPicture, size uiSplit, int32 iPiece, SInt32Vec2 sPlace, int32 iDepth, size uiShown) { AddItem(GetPiece(uiPicture, uiSplit, iPiece), sPlace, iDepth, uiPicture, uiShown); }
+void CAreaDrawer::Add(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, size uiShown) { AddItem(WantPicture(uiPicture), sPlace, iDepth, uiWhole, uiShown); }
+void CAreaDrawer::AddPiece(size uiPicture, size uiSplit, int32 iPiece, SInt32Vec2 sPlace, int32 iDepth, size uiShown) { AddItem(WantPiece(uiSplit, iPiece), sPlace, iDepth, uiPicture, uiShown); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -197,8 +354,17 @@ void CAreaDrawer::MakeFrames(CChangingPictures* pcChanging)
 {
 	SChangingPicture*	psChanging;
 	SAreaItem*			psItem;
+	CArraySize			auiPictures;
 	size				ui;
 
+	auiPictures.Init();
+	for (ui = 0; ui < masItems.NumElements(); ui++)
+	{
+		auiPictures.Add(masItems.Get(ui)->uiWhole);
+	}
+	auiPictures.MakeUnique();
+	pcChanging->Make(&auiPictures, mpcThreads);
+	auiPictures.Kill();
 	for (ui = 0; ui < masItems.NumElements(); ui++)
 	{
 		psItem = masItems.Get(ui);
@@ -221,13 +387,13 @@ SAreaLook* CAreaDrawer::GetLook(size uiShown) { return masLooks.Get(uiShown); }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// One of the store's pictures, with one of its looks.
+// One of the store's pictures that's been made, with one of its looks.
 //
 //////////////////////////////////////////////////////////////////////////
 void CAreaDrawer::GetColours(CColourPicture* pcDest, size uiPicture, size uiLook)
 {
 	pcDest->Copy(mpcStore->GetColours(uiPicture));
-	GetPicture(uiPicture)->GetColours(pcDest, uiLook, mbBlueFirst);
+	mapcPictures.GetPtr(uiPicture)->GetColours(pcDest, uiLook, mbBlueFirst);
 }
 
 

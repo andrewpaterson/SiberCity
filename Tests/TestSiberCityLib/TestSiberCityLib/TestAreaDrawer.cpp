@@ -19,6 +19,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/GlobalMemory.h"
+#include "SiberCityLib/ChangingPictures.h"
 #include "SiberCityLib/CityArea.h"
 #include "SiberCityLib/CityMaker.h"
 #include "StandardLib/Objects.h"
@@ -304,6 +305,91 @@ void TestAreaDrawerThreads(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How many of two stores' pictures aren't the same, of those that both have drawn and in all of their frames.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountDifferentFrames(CChangingPictures* pcLeft, CChangingPictures* pcRight, size uiPictures)
+{
+	SChangingPicture*	psLeft;
+	SChangingPicture*	psRight;
+	size				ui;
+	int32				iDifferent;
+
+	iDifferent = 0;
+	for (ui = 0; ui < uiPictures; ui++)
+	{
+		psLeft = pcLeft->Get(ui);
+		psRight = pcRight->Get(ui);
+		if ((psLeft == NULL) || (psRight == NULL))
+		{
+			iDifferent += (psLeft != psRight) ? 1 : 0;
+			continue;
+		}
+		iDifferent += ((psLeft->eChange == psRight->eChange) && (psLeft->iFrames == psRight->iFrames) && (psLeft->asPixels.NumElements() == psRight->asPixels.NumElements()) &&
+			(memcmp(psLeft->asPixels.GetData(), psRight->asPixels.GetData(), psLeft->asPixels.ByteSize()) == 0) && (memcmp(psLeft->asColours.GetData(), psRight->asColours.GetData(), psLeft->asColours.ByteSize()) == 0)) ? 0 : 1;
+	}
+	return iDifferent;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Pictures that eight threads make at once are the same as those that are made one after another: each area has a store of its
+// own, with nothing in it yet.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestAreaDrawerMaking(void)
+{
+	static const int32	aaiPlaces[][3] = {{40, 40, 1}, {60, 52, 3}, {100, 90, CITY_AREA_ALL_LEVELS}, {90, 30, 1}};
+	CCityMaker			cMaker;
+	CCityThreads		cThreads;
+	CPictureStore		cOneStore;
+	CPictureStore		cManyStore;
+	CChangingPictures	cOneChanging;
+	CChangingPictures	cManyChanging;
+	Ptr<CCityArea>		pOne;
+	Ptr<CCityArea>		pMany;
+	size				ui;
+
+	cMaker.Init();
+	cMaker.Make(4, 128, 128, 40);
+	cOneStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cManyStore.Init(&cMaker.mcGrid, &cMaker.mcPictures, NULL);
+	cOneChanging.Init(&cOneStore, cMaker.mcGrid.GetPropTable());
+	cManyChanging.Init(&cManyStore, cMaker.mcGrid.GetPropTable());
+	cThreads.Init(8);
+	gcObjects.DisableValidation();
+	pOne = OTMalloc<CCityArea>(&cMaker.mcGrid, &cOneStore, 640, 400);
+	pMany = OTMalloc<CCityArea>(&cMaker.mcGrid, &cManyStore, 640, 400, &cThreads);
+	for (ui = 0; ui < sizeof(aaiPlaces) / sizeof(aaiPlaces[0]); ui++)
+	{
+		pOne->Choose(SInt32Vec2(aaiPlaces[ui][0], aaiPlaces[ui][1]), aaiPlaces[ui][2], SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+		pMany->Choose(SInt32Vec2(aaiPlaces[ui][0], aaiPlaces[ui][1]), aaiPlaces[ui][2], SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
+		pOne->GetDrawer()->MakeFrames(&cOneChanging);
+		pMany->GetDrawer()->MakeFrames(&cManyChanging);
+		pOne->Draw();
+		pMany->Draw();
+		AssertSize(pOne->NumDrawn(), pMany->NumDrawn());
+		AssertInt(0, memcmp(pOne->GetImage()->GetData(), pMany->GetImage()->GetData(), (size)pOne->GetWidth() * pOne->GetHeight() * sizeof(uint32)));
+		AssertInt(0, memcmp(pOne->GetDepths()->GetRow(0), pMany->GetDepths()->GetRow(0), (size)pOne->GetWidth() * pOne->GetHeight() * sizeof(int32)));
+	}
+	AssertSize(cOneStore.NumPictures(), cManyStore.NumPictures());
+	AssertInt(0, CountDifferentFrames(&cOneChanging, &cManyChanging, cOneStore.NumPictures()));
+	gcObjects.EnableValidation();
+	gcObjects.ValidateObjectsConsistency();
+	pOne = NULL;
+	pMany = NULL;
+	cThreads.Kill();
+	cManyChanging.Kill();
+	cOneChanging.Kill();
+	cManyStore.Kill();
+	cOneStore.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestAreaDrawer(void)
@@ -315,6 +401,7 @@ void TestAreaDrawer(void)
 	TestAreaDrawerRuns();
 	TestAreaDrawerFrames();
 	TestAreaDrawerThreads();
+	TestAreaDrawerMaking();
 	ImageChannelDescriptorKill();
 	ObjectsKill(false);
 

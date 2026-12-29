@@ -59,6 +59,7 @@ protected:
 	CArrayTemplate<uint16>		mauiDepths;		//From the corner's.
 
 public:
+	void	Init(void);
 	void	Init(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, bool bBlueFirst);
 	void	Kill(void);
 

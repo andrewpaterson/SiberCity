@@ -1,5 +1,6 @@
-Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 4 are built
-Next: you look at a street at night (step 4), then step 5
+Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built. Stopped there on your word
+Next: step 6, when you say so. Another session is trying out how trees sway: it would make their
+      layers, and the wind and the drawing would be done here, if you agree to that
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -92,9 +93,14 @@ Steps
    - A sign lights what's near it by the frame it shows: none when it's out, and part when some of its letters are lit.
    - People and vehicles are lit by it where they are.
    - STOP here: you look at a street at night.
-5. No stutter.
-   - First find out what the 180 to 280 ms is spent on.
-   - Then pictures are made before they're needed, for a band round the view and for the levels over and under it.
+5. No stutter. BUILT 2026-12-29: a place that hasn't been seen takes about 8 ms to choose, make and draw, instead of 74.
+   - Four fifths of the time was spent on guides, and most of that on what each pixel's line of sight goes through. That's
+     the same whatever's in a pattern, so it's found once for each slope.
+   - What a view wants and hasn't been made is listed first, and then made by all the threads together.
+   - A fan's 16 turns are drawn together, and only the fan's pixels again for each.
+   - Pictures aren't made ahead after all. Scrolling a whole cell a frame over what hasn't been seen takes 1.3 ms, 99 frames
+     in 100 are under 8 ms, and the longest of 1500 was 11 ms (856 by 480, 8 threads). The simulation, whoever goes about
+     and the painting come on top of that. If a stutter is seen, a band round the view can be made as well, in the time left over.
    - A picture that isn't ready is waited for, never left out.
 6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
    a. Light: tubes that buzz and fail, screens that light the room, headlights on the road, reflections that shimmer.

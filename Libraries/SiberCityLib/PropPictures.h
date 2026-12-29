@@ -98,6 +98,7 @@ public:
 	size				Find(uint16 uiProp, uint8 uiTurn);
 	void				DrawDepths(CDepthPicture* pcDest, size uiPicture);
 	size				FindSplit(size uiPicture, uint8 uiUp);
+	size				GetSplitPicture(size uiSplit);
 	CDepthPicture*		GetPieces(size uiSplit);
 	const char*			GetProblems(void);
 

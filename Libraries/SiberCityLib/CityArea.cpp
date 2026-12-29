@@ -774,6 +774,7 @@ void CCityArea::Choose(SInt32Vec2 sMiddle, int32 iLevels, SInt32Vec2 sOffset, in
 			AddColumn(x, y, sCity);
 		}
 	}
+	mcDrawer.MakeWanted();
 }
 
 

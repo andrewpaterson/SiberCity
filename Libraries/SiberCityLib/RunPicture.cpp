@@ -35,6 +35,20 @@ uint32 GetOrderedColour(ARGB32 sColour, bool bBlueFirst)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// With nothing in it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRunPicture::Init(void)
+{
+	masRuns.Init();
+	mauiRows.Init();
+	mauiColours.Init();
+	mauiDepths.Init();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // pcDepths may be NULL.  With pcPieces it's only that piece of the picture.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -44,10 +58,7 @@ void CRunPicture::Init(CColourPicture* pcColours, CDepthPicture* pcDepths, CDept
 	size	ui;
 	int32	y;
 
-	masRuns.Init();
-	mauiRows.Init();
-	mauiColours.Init();
-	mauiDepths.Init();
+	Init();
 	for (y = 0; y < pcColours->GetHeight(); y++)
 	{
 		uiRuns = (uint32)masRuns.NumElements();

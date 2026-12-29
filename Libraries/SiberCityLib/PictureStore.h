@@ -99,6 +99,7 @@ public:
 
 	CColourPicture*	GetColours(size uiPicture);
 	size			GetShape(size uiPicture);
+	size			GetSource(size uiPicture);
 	bool			FindPart(size* puiPicture, ERoomPart ePart);
 	SInt32Vec2		GetSize(size uiPicture);
 	void			DrawDepths(CDepthPicture* pcDest, size uiPicture);

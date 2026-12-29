@@ -435,6 +435,18 @@ size CPictureStore::GetShape(size uiPicture)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whose colours have to be there before a picture's are drawn: near walls are some of the picture that they're drawn over.
+// Threads may draw different pictures at the same time once they are, and otherwise it's itself.
+//
+//////////////////////////////////////////////////////////////////////////
+size CPictureStore::GetSource(size uiPicture)
+{
+	return (IsPart(uiPicture) && (GetMade(uiPicture)->uiPart == RP_Front)) ? GetMade(uiPicture)->uiWhole : uiPicture;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A part of a picture, in place of it.  False if it has none.
 //
 //////////////////////////////////////////////////////////////////////////

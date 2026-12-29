@@ -70,16 +70,27 @@ void CAreaDepths::ClearRows(int32 iTop, int32 iEnd)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Room for that many.  Threads may make different ones at the same time once there is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaDepths::Reach(size uiPictures)
+{
+	while (macPictures.NumElements() < uiPictures)
+	{
+		macPictures.Add()->Init();
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A picture's own, drawn the first time.
 //
 //////////////////////////////////////////////////////////////////////////
 CDepthPicture* CAreaDepths::MakePicture(size uiPicture)
 {
 	uiPicture = mpcStore->GetShape(uiPicture);
-	while (macPictures.NumElements() <= uiPicture)
-	{
-		macPictures.Add()->Init();
-	}
+	Reach(uiPicture + 1);
 	if (macPictures.Get(uiPicture)->GetWidth() == 0)
 	{
 		mpcStore->DrawDepths(macPictures.Get(uiPicture), uiPicture);
