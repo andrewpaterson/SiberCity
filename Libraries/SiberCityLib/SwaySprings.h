@@ -49,6 +49,12 @@ struct SSwaySpring
 	float32			fHeight;		//Of its joint, as how much of the trunk's lean is there.
 	float32			fTurn;			//Where it is in its own small movements, so that no two are together.
 	float32			fRiseTurn;		//How fast it bounces, in radians a second.
+	float32			fBounce;		//How much of a push goes up and down.
+	float32			fKeep;			//How much of one goes the way that it's stiff.
+	float32			fFlutter;		//How far its own small movements go in a wind of 1, in fine cells,
+	float32			fRipples;		//how many of them go by in a second, a whole number,
+	float32			fRippleUp;		//and how much later they are for each fine cell up,
+	float32			fRippleAcross;	//and across, in radians.
 	SFloat32Vec3	sAlong;			//One long, from its joint to its middle: the way that it's stiff.
 
 	SFloat32Vec3	sMoved;			//How far its middle is from where it is with no wind, in fine cells,
@@ -75,6 +81,7 @@ protected:
 	float32						mfMass;
 	float32						mfSpring;
 	float32						mfDamping;
+	float32						mfPull;			//How much of what's held by the trunk pulls it feels.
 	float32						mfWide;			//How far from the trunk the farthest group's middle is, in fine cells.
 	SFloat32Vec3				msLean;			//How far the top of the trunk is to the side.
 	SFloat32Vec3				msLeanSpeed;
@@ -91,11 +98,15 @@ public:
 
 protected:
 	void			MakeSpring(SSwaySpring* psSpring, SSwayLayer* psLayer, int32 iMiddle);
+	void			MakeHanging(SSwaySpring* psSpring, SSwayLayer* psLayer);
+	void			SetTrunk(float32 fMass, float32 fSwings, float32 fPull);
+	float32			GetOwn(void);
 	void			Begin(CSwayWind* pcWind);
 	void			Step(void);
 	void			KeepWind(CSwayWind* pcWind, SFloat32Vec2 sStir);
 	SFloat32Vec3	GetWind(SSwayLayer* psLayer);
-	SFloat32Vec3	GetPush(SSwaySpring* psSpring, SFloat32Vec3 sWind);
+	SFloat32Vec3	GetPush(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind);
+	SFloat32Vec3	GetFlutter(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind);
 };
 
 

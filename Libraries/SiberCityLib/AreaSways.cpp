@@ -87,6 +87,13 @@ void CAreaSways::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* szP
 		szName.Kill();
 	}
 	aszNames.Kill();
+	for (ui = 0; ui < NumHangingParts(); ui++)
+	{
+		if (*maiKinds.Get(GetHangingPart(ui)->uiProp) == -1)
+		{
+			AddKind(GetHangingPart(ui)->uiProp, false, true, 1);
+		}
+	}
 }
 
 
@@ -129,27 +136,39 @@ void CAreaSways::Kill(void)
 void CAreaSways::AddKind(const char* szName)
 {
 	const SBoxedThing*	psThing;
-	SSwayKind*			psKind;
 	uint16				uiProp;
-	int32				i;
 
 	for (uiProp = 0; uiProp < PR_Max; uiProp++)
 	{
 		psThing = GetBoxedThing(uiProp);
 		if ((psThing != NULL) && (psThing->uiProp == uiProp) && (psThing->iWide * psThing->iDeep <= SWAY_PARTS) && (strcmp(psThing->szName, szName) == 0))
 		{
-			psKind = NewMalloc<SSwayKind>();
-			psKind->uiProp = uiProp;
-			psKind->bBare = strstr(szName, " dead") != NULL;
-			psKind->eMade = SKM_No;
-			for (i = 0; i < psThing->iWide * psThing->iDeep; i++)
-			{
-				*maiKinds.Get((size)uiProp + i) = (int32)mapsKinds.NumElements();
-			}
-			mapsKinds.Add(psKind);
+			AddKind(uiProp, strstr(szName, " dead") != NULL, false, psThing->iWide * psThing->iDeep);
 			return;
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaSways::AddKind(uint16 uiProp, bool bBare, bool bHanging, int32 iParts)
+{
+	SSwayKind*	psKind;
+	int32		i;
+
+	psKind = NewMalloc<SSwayKind>();
+	psKind->uiProp = uiProp;
+	psKind->bBare = bBare;
+	psKind->bHanging = bHanging;
+	psKind->eMade = SKM_No;
+	for (i = 0; i < iParts; i++)
+	{
+		*maiKinds.Get((size)uiProp + i) = (int32)mapsKinds.NumElements();
+	}
+	mapsKinds.Add(psKind);
 }
 
 
@@ -169,22 +188,48 @@ SAreaSway* CAreaSways::GetSway(size uiSway) { return mapsSways.GetPtr(uiSway); }
 //////////////////////////////////////////////////////////////////////////
 SInt32Vec2 CAreaSways::GetPart(uint16 uiProp, uint8 uiTurn)
 {
-	SInt32Vec2	sSize;
-	int32		x;
-	int32		y;
+	const SBoxedThing*	psThing;
+	SInt32Vec2			sSize;
+	int32				x;
+	int32				y;
 
+	psThing = GetBoxedThing(uiProp);
+	if (psThing == NULL)
+	{
+		return SInt32Vec2(0, 0);		//The oldest have no boxes, and are in one game cell.
+	}
 	sSize = GetThingSize(uiProp, uiTurn);
 	for (y = 0; y < sSize.y; y++)
 	{
 		for (x = 0; x < sSize.x; x++)
 		{
-			if (GetThingPart(GetBoxedThing(uiProp)->uiProp, uiTurn, x, y) == uiProp)
+			if (GetThingPart(psThing->uiProp, uiTurn, x, y) == uiProp)
 			{
 				return SInt32Vec2(x, y);
 			}
 		}
 	}
 	return SInt32Vec2(0, 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaSways::CutHanging(SSwayKind* psKind, uint8 uiTurn)
+{
+	CHangingCutter	cCutter;
+	CDepthPicture	cDepths;
+	CPropPictures*	pcPictures;
+	size			uiPicture;
+
+	pcPictures = mpcStore->GetPropPictures();
+	uiPicture = pcPictures->Find(psKind->uiProp, uiTurn);
+	cDepths.Init();
+	pcPictures->DrawDepths(&cDepths, uiPicture);
+	cCutter.Cut(&psKind->acViews[uiTurn], pcPictures->Get(uiPicture), &cDepths, mpcGrid->GetPropTable()->Get(psKind->uiProp)->asHomes[uiTurn]);
+	cDepths.Kill();
 }
 
 
@@ -255,6 +300,13 @@ void CAreaSways::ReadKind(SSwayKind* psKind)
 	{
 		return;
 	}
+	if (psKind->bHanging)
+	{
+		psKind->cPlaces.Init();
+		psKind->cSheet.Init();
+		psKind->eMade = SKM_Read;
+		return;
+	}
 	szFile.Init(mszFolder.Text());
 	szFile.Append(_FS_)->Append(GetBoxedThing(psKind->uiProp)->szName)->Append(".txt");
 	cText.Init();
@@ -292,8 +344,15 @@ void CAreaSways::MakeKind(size uiKind)
 	}
 	for (ui = 0; ui < SWAY_TURNS; ui++)
 	{
-		psKind->acViews[ui].Init(&psKind->cPlaces, &psKind->cSheet, ui);
-		SetDepths(psKind, ui);
+		if (psKind->bHanging)
+		{
+			CutHanging(psKind, ui);
+		}
+		else
+		{
+			psKind->acViews[ui].Init(&psKind->cPlaces, &psKind->cSheet, ui);
+			SetDepths(psKind, ui);
+		}
 	}
 	psKind->cSheet.Kill();
 	psKind->cPlaces.Kill();
@@ -455,6 +514,23 @@ void CAreaSways::Find(Ptr<CCityArea> pArea, CCityThreads* pcThreads)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Where it feels the wind, iHigh over its cell's floor.  A roof's a level of its building, and there's no wind inside one, so what's on it feels what's over
+// that.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CAreaSways::GetFeltHeight(SInt32Vec3 sCell, int32 iHigh)
+{
+	int32	iFelt;
+	int32	iOver;
+
+	iFelt = mpcGrid->GetGroundHeight(sCell.x, sCell.y) + sCell.z * PATTERN_SIZE + iHigh;
+	iOver = mpcGrid->GetBase(sCell.x, sCell.y) + mpcGrid->GetLevels(sCell.x, sCell.y) * PATTERN_SIZE;
+	return ((sCell.z > 0) && (iFelt >= iOver - PATTERN_SIZE)) ? Greater(iFelt, iOver) : iFelt;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where it goes on the area, and its springs if it's new.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -480,7 +556,7 @@ void CAreaSways::Place(CCityArea* pcArea, SAreaSway* psSway)
 	if (!psSway->bBegun)
 	{
 		sFoot.Init(psSway->sCell.x * PATTERN_SIZE + pcView->GetFootDepth() / (DEPTH_UNITS * 2), psSway->sCell.y * PATTERN_SIZE + pcView->GetFootDepth() / (DEPTH_UNITS * 2),
-			mpcGrid->GetGroundHeight(psSway->sCell.x, psSway->sCell.y) + psSway->sCell.z * PATTERN_SIZE + (int32)(pcView->GetHigh() * SWAY_FELT_AT));
+			GetFeltHeight(psSway->sCell, (int32)(pcView->GetHigh() * SWAY_FELT_AT)));
 		psSway->cSprings.Init(pcView, sFoot, psSway->psKind->bBare);
 		psSway->cPicture.Init();
 		psSway->cRuns.Init();
@@ -569,7 +645,7 @@ void CAreaSways::Choose(Ptr<CCityArea> pArea, CCityAir* pcAir, int64 iMillisecon
 				psLook->pcInstead = &psSway->cRuns;
 				psLook->sInstead = psSway->sFrom;
 				psLook->iInstead = psSway->iNear;
-				psLook->bNearer = GetBoxedThing(psSway->psKind->uiProp)->iWide > 1;
+				psLook->bNearer = !psSway->psKind->bHanging && (GetBoxedThing(psSway->psKind->uiProp)->iWide > 1);
 			}
 		}
 	}

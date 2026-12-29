@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built, and some of 6
-Next: d5, washing. The rest is being built on your word (2026-12-29), without stopping between the parts
+Next: step 7, smooth movement. The rest is being built on your word (2026-12-29), without stopping between the parts
 Waiting on you: the questions at the end, and a look at what's in ~/tmp/sibercity-animation
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
@@ -192,24 +192,26 @@ Steps
       What it takes: 0.7 ms of a frame for the 15 trees on the leafiest screen, and 1.1 ms for 21 on 1272 by 952. The first
       time a kind is seen its files are read, which takes 3 to 6 ms a kind, once.
       Washing, awnings and hanging signs are on 3D springs too, on your word (2026-12-29), and are drawn as cards like the
-      trees. NOT BUILT.
-      Each is one still picture now, and becomes two: what's held fast, and what moves, with a card for each part. What's
-      behind a moving part is painted too, or a hole would show. Where each part hangs from is written with it, in 3D.
-      PaintCity has models of the washing line, the one across, the slum balcony's, the pawn sign and the round, rag and
-      stiff awnings but steel, so it can draw their parts. The other balcony's washing, the canvas and striped awnings and
-      the blade signs are only pictures. Their pixels are shared out by script, and what's missing behind is filled in.
+      trees. d5 to d7 BUILT 2026-12-30. Films 15 to 20 in ~/tmp/sibercity-animation are of them.
+      The game cuts them out of the props' own pictures the first time that each is seen, so there are no new pictures. A
+      table (HangingThings.cpp) says where each part hangs, in 3D, and a pixel's place in that part's plane says whether
+      it's the part's. What's behind is filled in from what's seen to both sides of it, and an open line has nothing there.
       d5. Washing: the line, the one across an alley, and the two balconies'. The poles and rails stay. Each cloth is a
           card of its own that hangs from the line by its top, swings out either way, and ripples to its foot. A long one
-          is slower. The line sags and gives a little.
+          is slower. The line gives a little with what's on it.
+          - Cloths go behind the poles that they're blown behind.
+          - A roof counted as the inside of its building, where there's no wind. What's on one feels what blows over it now.
+            Small trees on roofs do too.
       d6. Awnings. Cloth ones (canvas, striped, round and rags) are held at the wall and along their frame. Between those
-          the cloth lifts and drops, and the front edge flaps. Steel, lit, slats and tin are stiff, and stay still.
+          the cloth lifts and drops, and the front edge flaps, but for the round one's, which is on its frame. Steel, lit,
+          slats and tin are stiff, and stay still.
       d7. Hanging signs. The four blade signs hang from one bracket at the top, and swing from it a little, slowly and
           stiffly, as they're heavy. The pawn sign's three balls each swing from their bar. Neon blades and banners are
           bolted to the wall in two places, so they stay still. A sign's light on the ground stays where it is.
       Two next to each other never move together. Nothing indoors moves, as rooms have no wind.
-      Checks: with no wind each is as it is now, to the pixel. No part leaves what it hangs from, or goes through its
-      wall. A street with all of them is timed.
-      STOP here: you look at a washing line, an awning and a blade sign in the same gust.
+      With no wind each is as it was, to the pixel and as near, from every side that it's drawn from.
+      What it takes: 0.4 ms of a frame for the 27 on the screen of the city with the most washing, and under 2 ms, once, for
+      all the kinds that are first seen there.
    f. Fire: every one in the city, and steam. It's all under "Fire" below, and was FirePlan.txt until 2026-12-29.
 7. Smooth movement: people, vehicles and lifts are drawn part of the way between their last two ticks, as the city moves
    20 times a second and the screen 60. Walks have 8 frames, so feet may still step coarsely; whether they need more is
@@ -372,3 +374,4 @@ Questions for you
 What I've chosen meanwhile is what's built, and each can be changed.
 1. Do fires indoors smoke? They don't, as nothing blows it out of a room.
 2. Are woks and welders' benches to burn only where somebody's at them? They always do, as they're painted lit.
+3. Do steel, tin and slatted awnings, and neon signs on two brackets, shake in a strong wind? They stay still.

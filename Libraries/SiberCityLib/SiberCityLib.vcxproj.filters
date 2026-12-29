@@ -522,6 +522,9 @@
     <ClCompile Include="ViewFit.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="HangingThings.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="SwayLayers.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1080,6 +1083,9 @@
       <Filter>Source\Simulation</Filter>
     </ClInclude>
     <ClInclude Include="ViewFit.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="HangingThings.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="SwayLayers.h">

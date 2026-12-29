@@ -73,6 +73,19 @@ protected:
 };
 
 
+//How a layer's held, and so how it moves.
+enum ESwayHold
+{
+	SWH_Still,
+	SWH_Trunk,		//It leans, as what's held by it pulls it: a tree's trunk, or a line that washing's on.
+	SWH_Branches,	//By one end, and it swings round that any way.
+	SWH_Cloth,		//By its top, and it swings out to either side and ripples.
+	SWH_Sheet,		//By two of its sides, and it lifts and drops between them.
+	SWH_Plate,		//By its top, and it swings a little along its wall, all in one piece.
+	SWH_Ball,		//By its top, on a wire, and it swings any way.
+};
+
+
 //A corner of the quads that a layer's card is cut into, SWAY_QUAD pixels from the next, as it is with no wind.
 struct SSwayCorner
 {
@@ -80,6 +93,7 @@ struct SSwayCorner
 	float32			fWeight;		//How much of the layer's movement is seen there: more the farther it is from the joint.
 	float32			fLean;			//The same of the trunk's, which bends more the higher it is.
 	float32			fHigh;			//Over the tree's foot, in fine cells.
+	float32			fAcross;		//How far along what holds it, in fine cells, for what's held by a whole side.
 };
 
 
@@ -87,16 +101,18 @@ struct SSwayCorner
 struct SSwayLayer
 {
 	SSwayPlace					sPlace;
+	ESwayHold					eHold;
+	SFloat32Vec3				sStiff;			//One long: the way that it can't go, or hardly.  Branches have none, as theirs is along them.
 	SInt32Vec2					sCard;			//The card's upper left on the tree's picture, and its size in pixels.  It's a pixel larger all round than
 	SInt32Vec2					sSize;			//the layer, for the dark edge.
 	CArrayTemplate<ARGB32>		masPixels;		//The card's.  What's edge has IsSwayEdge.
-	CArrayTemplate<int32>		maiDepths;		//How near each pixel is from the prop's corner, for what's still.  Empty for one that moves.
+	CArrayTemplate<int32>		maiDepths;		//How near each pixel is from the prop's corner, for what's still or hangs.  Empty for a tree's that move.
 	SInt32Vec2					sQuads;			//How many it's cut into.
 	CArrayTemplate<SSwayCorner>	masCorners;		//One more than that each way.
 	SFloat32Vec3				sJoint;			//From the tree's foot in fine cells, and
 	SFloat32Vec3				sMiddle;		//its middle.
 
-	bool	IsBranches(void) const;
+	bool	IsSwinging(void) const;		//On a spring of its own.
 };
 
 
@@ -111,10 +127,13 @@ protected:
 
 public:
 	void			Init(CSwayPlaces* pcPlaces, CColourPicture* pcSheet, int32 iTurn);	//The sheet's of all the turns.
+	void			Init(SInt32Vec2 sSize, SFloat32Vec2 sFoot, float32 fHigh);	//With no layers yet.
 	void			Kill(void);
 
 	int32			NumLayers(void) const;
 	SSwayLayer*		Get(int32 iLayer);
+	SSwayLayer*		Add(ESwayHold eHold, SInt32Vec2 sPlace, SInt32Vec2 sSize, SInt32Vec2 sCorner);	//Clear, and its corners aren't set.
+	SFloat32Vec3	GetFromFoot(float32 x, float32 y, float32 fNear);
 	SInt32Vec2		GetSize(void) const;
 	SInt32Vec2		GetCorner(void);			//Where its picture is from the prop's corner.
 	int32			GetFootDepth(void);			//How near the trunk's foot is, from the prop's corner in DEPTH_UNITS.
@@ -123,7 +142,6 @@ public:
 
 protected:
 	void			FindFoot(void);
-	SFloat32Vec3	GetFromFoot(float32 x, float32 y, float32 fNear);
 	void			Cut(SSwayLayer* psLayer, CColourPicture* pcSheet);
 	void			CutQuads(SSwayLayer* psLayer);
 };

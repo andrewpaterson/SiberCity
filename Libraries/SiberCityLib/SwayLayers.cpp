@@ -215,7 +215,7 @@ bool IsSwayEdge(ARGB32 sPixel) { return (sPixel & COLOUR_OPAQUE) == SWAY_EDGE_OP
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool SSwayLayer::IsBranches(void) const { return (sPlace.iLayer != SWAY_TRUNK) && (sPlace.iLayer != SWAY_STILL); }
+bool SSwayLayer::IsSwinging(void) const { return (eHold != SWH_Still) && (eHold != SWH_Trunk); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -236,6 +236,8 @@ void CSwayView::Init(CSwayPlaces* pcPlaces, CColourPicture* pcSheet, int32 iTurn
 		msSize.Init(Greater(msSize.x, psPlace->sPlace.x + psPlace->sSize.x), Greater(msSize.y, psPlace->sPlace.y + psPlace->sSize.y));
 		psLayer = masLayers.Add();
 		psLayer->sPlace = *psPlace;
+		psLayer->eHold = (psPlace->iLayer == SWAY_STILL) ? SWH_Still : ((psPlace->iLayer == SWAY_TRUNK) ? SWH_Trunk : SWH_Branches);
+		psLayer->sStiff.Init(0.0f, 0.0f, 0.0f);
 	}
 	FindFoot();
 	for (i = 0; i < NumLayers(); i++)
@@ -243,6 +245,52 @@ void CSwayView::Init(CSwayPlaces* pcPlaces, CColourPicture* pcSheet, int32 iTurn
 		Cut(Get(i), pcSheet);
 		CutQuads(Get(i));
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a prop's own picture is cut into has its layers added one by one.
+//
+//////////////////////////////////////////////////////////////////////////
+void CSwayView::Init(SInt32Vec2 sSize, SFloat32Vec2 sFoot, float32 fHigh)
+{
+	masLayers.Init();
+	msSize = sSize;
+	msFoot = sFoot;
+	mfHigh = fHigh;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SSwayLayer* CSwayView::Add(ESwayHold eHold, SInt32Vec2 sPlace, SInt32Vec2 sSize, SInt32Vec2 sCorner)
+{
+	SSwayLayer*	psLayer;
+
+	psLayer = masLayers.Add();
+	memset(&psLayer->sPlace, 0, sizeof(SSwayPlace));
+	psLayer->sPlace.iLayer = NumLayers();
+	psLayer->sPlace.sSize = sSize;
+	psLayer->sPlace.sPlace = sPlace;
+	psLayer->sPlace.sCorner = sCorner;
+	psLayer->eHold = eHold;
+	psLayer->sStiff.Init(0.0f, 0.0f, 0.0f);
+	psLayer->sJoint.Init(0.0f, 0.0f, 0.0f);
+	psLayer->sMiddle.Init(0.0f, 0.0f, 0.0f);
+	psLayer->sCard = sPlace;
+	psLayer->sSize = sSize;
+	psLayer->masPixels.Init();
+	psLayer->masPixels.Resize((size)sSize.x * sSize.y);
+	memset(psLayer->masPixels.GetData(), 0, psLayer->masPixels.NumElements() * sizeof(ARGB32));
+	psLayer->maiDepths.Init();
+	psLayer->sQuads.Init((sSize.x + SWAY_QUAD - 1) / SWAY_QUAD, (sSize.y + SWAY_QUAD - 1) / SWAY_QUAD);
+	psLayer->masCorners.Init();
+	psLayer->masCorners.Resize((size)(psLayer->sQuads.x + 1) * (psLayer->sQuads.y + 1));
+	memset(psLayer->masCorners.GetData(), 0, psLayer->masCorners.NumElements() * sizeof(SSwayCorner));
+	return psLayer;
 }
 
 
@@ -407,8 +455,9 @@ void CSwayView::CutQuads(SSwayLayer* psLayer)
 			sPlace = GetFromFoot(sPlace.x, sPlace.y, psPlace->fJointNear + (psPlace->fMiddleNear - psPlace->fJointNear) * fOut);
 			psCorner = psLayer->masCorners.Add();
 			psCorner->sFromJoint = sPlace - psLayer->sJoint;
-			psCorner->fWeight = psLayer->IsBranches() ? powf(fminf(SWAY_FARTHEST, psCorner->sFromJoint.Magnitude() / fReach), SWAY_BEND) : 0.0f;
+			psCorner->fWeight = psLayer->IsSwinging() ? powf(fminf(SWAY_FARTHEST, psCorner->sFromJoint.Magnitude() / fReach), SWAY_BEND) : 0.0f;
 			psCorner->fHigh = sPlace.z;
+			psCorner->fAcross = 0.0f;
 			psCorner->fLean = (psPlace->iLayer != SWAY_STILL) ? GetSwayLean(sPlace.z, mfHigh) : 0.0f;
 		}
 	}

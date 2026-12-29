@@ -22,6 +22,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define __AREA_SWAYS_H__
 #include "CityAir.h"
 #include "CityArea.h"
+#include "HangingThings.h"
 #include "SwayPicture.h"
 
 
@@ -38,11 +39,12 @@ enum ESwayMade
 };
 
 
-//Something that the wind moves, in all its turns: a tree in one of its healths.
+//Something that the wind moves, in all its turns: a tree in one of its healths, or a prop with something that hangs.
 struct SSwayKind
 {
 	uint16			uiProp;		//Its first.
 	bool			bBare;
+	bool			bHanging;	//Its parts are cut out of its own pictures (CHangingCutter), and not read.
 	ESwayMade		eMade;
 	CSwayPlaces		cPlaces;	//What's in its files, only while it's SKM_Read.
 	CColourPicture	cSheet;
@@ -77,7 +79,7 @@ protected:
 	CCityGrid*						mpcGrid;		//Not held, nor is
 	CPictureStore*					mpcStore;		//this.
 	CChars							mszFolder;
-	CArrayTemplatePtr<SSwayKind>	mapsKinds;		//Those that there are pictures of.
+	CArrayTemplatePtr<SSwayKind>	mapsKinds;		//Those that there are pictures of, and then those that hang.
 	CArrayTemplate<int32>			maiKinds;		//Which each prop is a part of, or -1.
 	CArrayTemplatePtr<SAreaSway>	mapsSways;
 	CRunPicture						mcNothing;
@@ -100,16 +102,19 @@ public:
 	void		DrawSway(size uiSway);
 
 protected:
-	void		AddKind(const char* szName);
-	void		AddShown(CCityArea* pcArea, size uiShown);
-	SAreaSway*	FindSway(SSwayKind* psKind, SInt32Vec3 sCell, uint8 uiTurn);
-	void		DropUnseen(void);
-	void		KillSway(SAreaSway* psSway);
-	void		Place(CCityArea* pcArea, SAreaSway* psSway);
-	SInt32Vec2	GetPart(uint16 uiProp, uint8 uiTurn);
-	void		ReadKind(SSwayKind* psKind);
-	void		SetDepths(SSwayKind* psKind, uint8 uiTurn);
+	void			AddKind(const char* szName);
+	void			AddShown(CCityArea* pcArea, size uiShown);
+	SAreaSway*		FindSway(SSwayKind* psKind, SInt32Vec3 sCell, uint8 uiTurn);
+	void			DropUnseen(void);
+	void			KillSway(SAreaSway* psSway);
+	void			Place(CCityArea* pcArea, SAreaSway* psSway);
+	SInt32Vec2		GetPart(uint16 uiProp, uint8 uiTurn);
+	void			AddKind(uint16 uiProp, bool bBare, bool bHanging, int32 iParts);
+	void			CutHanging(SSwayKind* psKind, uint8 uiTurn);
+	void			ReadKind(SSwayKind* psKind);
+	void			SetDepths(SSwayKind* psKind, uint8 uiTurn);
 	SFloat32Vec2	GetStir(SInt32Vec3 sPlace);
+	int32			GetFeltHeight(SInt32Vec3 sCell, int32 iHigh);
 };
 
 

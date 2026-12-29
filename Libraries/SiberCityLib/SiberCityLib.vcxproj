@@ -176,6 +176,7 @@
     <ClCompile Include="StandingPlaces.cpp" />
     <ClCompile Include="LevelGauge.cpp" />
     <ClCompile Include="ViewFit.cpp" />
+    <ClCompile Include="HangingThings.cpp" />
     <ClCompile Include="SwayLayers.cpp" />
     <ClCompile Include="CityAir.cpp" />
     <ClCompile Include="StreetAir.cpp" />
@@ -364,6 +365,7 @@
     <ClInclude Include="ThingCard.h" />
     <ClInclude Include="VehicleCard.h" />
     <ClInclude Include="ViewFit.h" />
+    <ClInclude Include="HangingThings.h" />
     <ClInclude Include="SwayLayers.h" />
     <ClInclude Include="CityAir.h" />
     <ClInclude Include="StreetAir.h" />

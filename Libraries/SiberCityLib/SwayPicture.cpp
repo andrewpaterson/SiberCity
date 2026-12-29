@@ -226,7 +226,7 @@ void CSwayPicture::DrawLayer(SSwayLayer* psLayer, CSwaySprings* pcSprings, int32
 	int32		y;
 
 	iDepth = SWAY_BEHIND + 1 + iFoot + psLayer->sPlace.iDepth;
-	if ((pcSprings == NULL) || (psLayer->sPlace.iLayer == SWAY_STILL))
+	if ((pcSprings == NULL) || (psLayer->eHold == SWH_Still))
 	{
 		memset(&sLeast, 0, sizeof(SSwayShift));
 		masShifts.Resize((size)psLayer->sQuads.x + 1);
@@ -267,6 +267,7 @@ void CSwayPicture::DrawLayer(SSwayLayer* psLayer, CSwaySprings* pcSprings, int32
 //////////////////////////////////////////////////////////////////////////
 //
 // The left corners are the first of psAbove's and psBelow's, and the right ones the next.  The dark edge only goes where there's nothing yet.
+// What hangs goes behind what it's swung behind, such as a pole of its line.
 //
 //////////////////////////////////////////////////////////////////////////
 void CSwayPicture::DrawQuad(SSwayLayer* psLayer, int32 iLeft, int32 iTop, const SSwayShift* psAbove, const SSwayShift* psBelow, int32 iDepth)
@@ -286,6 +287,7 @@ void CSwayPicture::DrawQuad(SSwayLayer* psLayer, int32 iLeft, int32 iTop, const 
 	int32			iByNear;
 	int32			xFrom;
 	int32			yFrom;
+	int32			iPixelDepth;
 	size			uiFrom;
 	int32			i;
 	int32			y;
@@ -324,8 +326,13 @@ void CSwayPicture::DrawQuad(SSwayLayer* psLayer, int32 iLeft, int32 iTop, const 
 			{
 				continue;
 			}
+			iPixelDepth = Greater(1, ((piDepths != NULL) ? piDepths[uiFrom] + SWAY_BEHIND + 1 : iDepth) + (iNear >> 16));
+			if ((piDepths != NULL) && (psTo[i] != COLOUR_CLEAR) && (iPixelDepth + DEPTH_BEHIND < puiDepths[i]))
+			{
+				continue;
+			}
 			psTo[i] = sPixel;
-			puiDepths[i] = (uint16)Greater(1, (piDepths != NULL) ? piDepths[uiFrom] + SWAY_BEHIND + 1 : iDepth + (iNear >> 16));
+			puiDepths[i] = (uint16)iPixelDepth;
 		}
 	}
 }

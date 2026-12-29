@@ -30,10 +30,12 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAYS_WIDE		64
 #define SWAYS_HIGH		80
 #define SWAYS_LATER		20000
+#define SWAYS_SEEN		40		//How different, of 255, any of a pixel's colours has to be.
 #define SWAYS_MEAN		40		//Moments, a quarter of a second apart.
 #define SWAYS_LAYERS	TEST_PICTURES _FS_ SWAY_FOLDER
 #define SWAYS_TREES		24
 #define SWAYS_HEALTHS	5
+#define SWAYS_HANGING	13
 #define SWAYS_CITY		160
 #define SWAYS_AREA_WIDE	400
 #define SWAYS_AREA_HIGH	300
@@ -545,6 +547,35 @@ static void TestSwayPictures(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Those that anybody would see.
+//
+//////////////////////////////////////////////////////////////////////////
+static int32 CountSeenChanges(Ptr<CImage> pImage, CArrayTemplate<uint32>* pauiBefore)
+{
+	CArrayTemplate<uint32>	auiNow;
+	size					ui;
+	int32					iShift;
+	int32					iMost;
+	int32					iSeen;
+
+	KeepColours(pImage, &auiNow);
+	iSeen = 0;
+	for (ui = 0; ui < auiNow.NumElements(); ui++)
+	{
+		iMost = 0;
+		for (iShift = 0; iShift < 24; iShift += 8)
+		{
+			iMost = Greater(iMost, abs((int32)((*auiNow.Get(ui) >> iShift) & 0xff) - (int32)((*pauiBefore->Get(ui) >> iShift) & 0xff)));
+		}
+		iSeen += (iMost >= SWAYS_SEEN) ? 1 : 0;
+	}
+	auiNow.Kill();
+	return iSeen;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The game cell in a city that most trees stand round.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -594,7 +625,7 @@ static SInt32Vec2 FindTrees(CCityGrid* pcGrid)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// With no wind an area looks as it does without any of this, but for a few of the trees' edges.  In the wind its trees move, and it's the same with threads
+// With no wind an area looks as it does without any of this, but for a few of the trees' edges and how their leaves catch a sign's light.  In the wind its trees move, and it's the same with threads
 // as without.  They go on as they were when the area's chosen again, and are gone when it's somewhere else.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -628,13 +659,13 @@ static void TestAreaSways(void)
 	KeepColours(pArea->GetImage(), &auiStanding);
 
 	cSways.Init(&cMaker.mcGrid, &cStore, TEST_PICTURES);
-	AssertInt(SWAYS_TREES * SWAYS_HEALTHS, (int32)cSways.NumKinds());
+	AssertInt(SWAYS_TREES * SWAYS_HEALTHS + SWAYS_HANGING, (int32)cSways.NumKinds());
 	cSways.Find(pArea, NULL);
 	uiSways = cSways.NumSways();
 	AssertTrue(uiSways >= 2);
 	cSways.Choose(pArea, NULL, 0, NULL);
 	pArea->Draw();
-	AssertTrue(CountChangedColours(pArea->GetImage(), &auiStanding) < (int32)uiSways * 150);
+	AssertTrue(CountSeenChanges(pArea->GetImage(), &auiStanding) < (int32)uiSways * 150);
 
 	cAir.Init(&cMaker.mcGrid, false);
 	for (iTime = 0; iTime <= 5000; iTime += 50)

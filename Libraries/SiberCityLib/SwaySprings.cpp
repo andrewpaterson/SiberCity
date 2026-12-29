@@ -44,6 +44,35 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SWAY_RIPPLE			0.73f		//How much later they do for each fine cell up, in radians.
 #define SWAY_BARE			0.5f		//How much of the wind branches without leaves catch.
 #define SWAY_LEAN			0.8f		//How much of what the branches pull the trunk feels.
+#define SWAY_LINE_PULL		0.1f		//The same, for a line and what's on it.
+#define SWAY_LINE_SWINGS	1.3f
+
+#define HANG_LONG			3.6f		//Something this long, in fine cells, that hangs from its top swings HANG_SWINGS times a second.  A longer one's slower.
+#define HANG_SWINGS			0.56f
+
+
+//How something that hangs by its top swings, for how long it is.
+struct SHangingSpring
+{
+	ESwayHold	eHold;
+	float32		fSwings;		//Of what it would by its weight alone.
+	float32		fDamping;
+	float32		fFar;			//How far a wind of 1 holds it out, of how long it is.
+	float32		fKeep;			//How much of a push goes the way that it's stiff.
+	float32		fFlutter;		//Of how long it is.
+	float32		fRipples;
+	float32		fRippleUp;
+	float32		fRippleAcross;
+};
+
+
+static const SHangingSpring gasHangingSprings[] =
+{
+	{SWH_Cloth,	1.0f,	0.2f,	0.8f,	0.15f,	0.11f,	2.0f,	0.9f,	0.5f},
+	{SWH_Sheet,	2.2f,	0.2f,	0.08f,	0.0f,	0.035f,	2.0f,	0.0f,	0.9f},
+	{SWH_Plate,	1.0f,	0.08f,	0.055f,	0.0f,	0.0f,	1.0f,	0.0f,	0.0f},
+	{SWH_Ball,	1.0f,	0.08f,	0.3f,	1.0f,	0.0f,	1.0f,	0.0f,	0.0f},
+};
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -55,9 +84,11 @@ void CSwaySprings::Init(CSwayView* pcView, SInt32Vec3 sPlace, bool bBare)
 	CArrayTemplate<int32>	aiWeights;	//The branches', the least first.
 	SSwayLayer*				psLayer;
 	SSwaySpring				sSpring;
+	bool					bHanging;
 	int32					i;
 	int32					j;
 
+	bHanging = false;
 	mpcView = pcView;
 	msPlace = sPlace;
 	mbBare = bBare;
@@ -78,7 +109,7 @@ void CSwaySprings::Init(CSwayView* pcView, SInt32Vec3 sPlace, bool bBare)
 	for (i = 0; i < pcView->NumLayers(); i++)
 	{
 		psLayer = pcView->Get(i);
-		if (psLayer->IsBranches())
+		if (psLayer->IsSwinging())
 		{
 			for (j = 0; (j < (int32)aiWeights.NumElements()) && (*aiWeights.Get(j) < psLayer->sPlace.iWeight); j++)
 			{
@@ -90,18 +121,49 @@ void CSwaySprings::Init(CSwayView* pcView, SInt32Vec3 sPlace, bool bBare)
 	for (i = 0; i < pcView->NumLayers(); i++)
 	{
 		memset(&sSpring, 0, sizeof(SSwaySpring));
-		if (pcView->Get(i)->IsBranches())
+		if (pcView->Get(i)->eHold > SWH_Branches)
+		{
+			MakeHanging(&sSpring, pcView->Get(i));
+			bHanging = true;
+		}
+		else if (pcView->Get(i)->IsSwinging())
 		{
 			MakeSpring(&sSpring, pcView->Get(i), Greater(1, *aiWeights.Get(aiWeights.NumElements() / 2)));
 			mfMass += sSpring.fMass;
 		}
 		masSprings.Add(&sSpring);
 	}
-	mfMass = mfMass * 0.5f + 2.0f;
-	mfSpring = mfMass * (ONCE_ROUND * SWAY_TRUNK_SWINGS) * (ONCE_ROUND * SWAY_TRUNK_SWINGS);
-	mfDamping = 2.0f * SWAY_DAMPING * sqrtf(mfSpring * mfMass);
+	if (bHanging)
+	{
+		SetTrunk(1.0f, SWAY_LINE_SWINGS, SWAY_LINE_PULL);
+	}
+	else
+	{
+		SetTrunk(mfMass * 0.5f + 2.0f, SWAY_TRUNK_SWINGS, SWAY_LEAN);
+	}
 	aiWeights.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CSwaySprings::SetTrunk(float32 fMass, float32 fSwings, float32 fPull)
+{
+	mfMass = fMass;
+	mfSpring = mfMass * (ONCE_ROUND * fSwings) * (ONCE_ROUND * fSwings);
+	mfDamping = 2.0f * SWAY_DAMPING * sqrtf(mfSpring * mfMass);
+	mfPull = fPull;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where it is in its own movements, in radians, so that two of a kind next to each other don't move together.
+//
+//////////////////////////////////////////////////////////////////////////
+float32 CSwaySprings::GetOwn(void) { return (float32)((msPlace.x * 7 + msPlace.y * 13 + msPlace.z * 5) & 63) * ONCE_ROUND / 64.0f; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -126,8 +188,8 @@ void CSwaySprings::MakeSpring(SSwaySpring* psSpring, SSwayLayer* psLayer, int32 
 	sReach = psLayer->sMiddle - psLayer->sJoint;
 	fReach = fmaxf(SWAY_LEAST_REACH, sReach.Magnitude() / mfScale);
 	psSpring->sAlong = sReach / (fReach * mfScale);
-	psSpring->fTurn = (float32)psLayer->sPlace.iLayer;
-	fSwings = ONCE_ROUND * SWAY_BRANCH * powf(SWAY_REACH / fReach, 0.35f) * (1.0f + 0.12f * sinf(psSpring->fTurn * 2.4f));
+	psSpring->fTurn = (float32)psLayer->sPlace.iLayer + GetOwn();
+	fSwings = ONCE_ROUND * SWAY_BRANCH * powf(SWAY_REACH / fReach, 0.35f) * (1.0f + 0.12f * sinf((float32)psLayer->sPlace.iLayer * 2.4f));
 	psSpring->fMass = powf((float32)Greater(1, psLayer->sPlace.iWeight) / (float32)iMiddle, 0.6f);
 	psSpring->fSpring = fSwings * fSwings * psSpring->fMass;
 	psSpring->fDamping = 2.0f * SWAY_DAMPING * fSwings * psSpring->fMass;
@@ -136,6 +198,50 @@ void CSwaySprings::MakeSpring(SSwaySpring* psSpring, SSwayLayer* psLayer, int32 
 	psSpring->fPush = SWAY_PUSH * mfScale * powf(psSpring->fMass, 0.8f) * (mbBare ? SWAY_BARE : 1.0f);
 	psSpring->fHeight = GetSwayLean(psLayer->sJoint.z, mpcView->GetHigh());
 	psSpring->fRiseTurn = ONCE_ROUND * (float32)(5 + psLayer->sPlace.iLayer % 3) / 8.0f;
+	psSpring->fBounce = SWAY_BOUNCE;
+	psSpring->fKeep = SWAY_ALONG;
+	psSpring->fFlutter = SWAY_FLUTTER * mfScale * (mbBare ? SWAY_BARE : 1.0f);
+	psSpring->fRipples = 1.0f;
+	psSpring->fRippleUp = SWAY_RIPPLE;
+	psSpring->fRippleAcross = 0.0f;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's held by its weight, so how heavy it is makes no difference to how fast it swings.
+//
+//////////////////////////////////////////////////////////////////////////
+void CSwaySprings::MakeHanging(SSwaySpring* psSpring, SSwayLayer* psLayer)
+{
+	const SHangingSpring*	psHanging;
+	SFloat32Vec3			sLong;
+	float32					fLong;
+	float32					fSwings;
+	size					ui;
+
+	psHanging = &gasHangingSprings[0];
+	for (ui = 0; ui < sizeof(gasHangingSprings) / sizeof(SHangingSpring); ui++)
+	{
+		psHanging = (gasHangingSprings[ui].eHold == psLayer->eHold) ? &gasHangingSprings[ui] : psHanging;
+	}
+	sLong = psLayer->sMiddle - psLayer->sJoint;
+	fLong = fmaxf(0.5f, sLong.Magnitude() * 2.0f);
+	psSpring->sAlong = psLayer->sStiff;
+	psSpring->fTurn = (float32)psLayer->sPlace.iLayer * 2.4f + GetOwn();
+	fSwings = ONCE_ROUND * HANG_SWINGS * psHanging->fSwings * sqrtf(HANG_LONG / fLong) * (1.0f + 0.1f * sinf(psSpring->fTurn));
+	psSpring->fMass = 1.0f;
+	psSpring->fSpring = fSwings * fSwings;
+	psSpring->fDamping = 2.0f * psHanging->fDamping * fSwings;
+	psSpring->fRiseSpring = psSpring->fSpring;
+	psSpring->fRiseDamping = psSpring->fDamping;
+	psSpring->fPush = psHanging->fFar * fLong * psSpring->fSpring;
+	psSpring->fHeight = psLayer->masCorners.Get(0)->fLean;
+	psSpring->fKeep = psHanging->fKeep;
+	psSpring->fFlutter = psHanging->fFlutter * fLong;
+	psSpring->fRipples = psHanging->fRipples;
+	psSpring->fRippleUp = psHanging->fRippleUp;
+	psSpring->fRippleAcross = psHanging->fRippleAcross;
 }
 
 
@@ -193,18 +299,45 @@ SFloat32Vec3 CSwaySprings::GetWind(SSwayLayer* psLayer)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Twice the wind pushes four times as hard.  A branch hardly goes the way that it points.
+// Twice the wind pushes four times as hard.  A branch hardly goes the way that it points, and a sheet that's held all round only goes up.
 //
 //////////////////////////////////////////////////////////////////////////
-SFloat32Vec3 CSwaySprings::GetPush(SSwaySpring* psSpring, SFloat32Vec3 sWind)
+SFloat32Vec3 CSwaySprings::GetPush(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind)
 {
 	SFloat32Vec3	sPush;
 	float32			fAlong;
 
+	if (psLayer->eHold == SWH_Sheet)
+	{
+		return SFloat32Vec3(0.0f, 0.0f, psSpring->fPush * (sWind.x * sWind.x + sWind.y * sWind.y));
+	}
 	sPush = sWind * (psSpring->fPush * sWind.Magnitude());
 	fAlong = Float32Vec3Dot(&sPush, &psSpring->sAlong);
-	sPush -= psSpring->sAlong * (fAlong * (1.0f - SWAY_ALONG));
+	sPush -= psSpring->sAlong * (fAlong * (1.0f - psSpring->fKeep));
 	return sPush;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What its own small movements come to at the most.  Leaves shake along the wind, and a cloth ripples to its sides, whichever way the wind blows.
+//
+//////////////////////////////////////////////////////////////////////////
+SFloat32Vec3 CSwaySprings::GetFlutter(SSwayLayer* psLayer, SSwaySpring* psSpring, SFloat32Vec3 sWind)
+{
+	float32	fStrength;
+
+	fStrength = sWind.Magnitude();
+	if (psLayer->eHold == SWH_Sheet)
+	{
+		return SFloat32Vec3(0.0f, 0.0f, psSpring->fFlutter * fStrength);
+	}
+	if (psLayer->eHold == SWH_Cloth)
+	{
+		return SFloat32Vec3(-psSpring->sAlong.y * psSpring->fFlutter * fStrength, psSpring->sAlong.x * psSpring->fFlutter * fStrength, 0.0f);
+	}
+	sWind *= psSpring->fFlutter / fmaxf(1.0f, fStrength);
+	return sWind;
 }
 
 
@@ -232,13 +365,13 @@ void CSwaySprings::Begin(CSwayWind* pcWind)
 		psSpring = masSprings.Get(i);
 		if (psSpring->fMass > 0.0f)
 		{
-			psSpring->sMoved = GetPush(psSpring, GetWind(mpcView->Get(i))) / psSpring->fSpring;
+			psSpring->sMoved = GetPush(mpcView->Get(i), psSpring, GetWind(mpcView->Get(i))) / psSpring->fSpring;
 			psSpring->sSpeed.Init(0.0f, 0.0f, 0.0f);
 			psSpring->fRise = 0.0f;
 			psSpring->fRiseSpeed = 0.0f;
 			if (!mbBare)
 			{
-				msLean += psSpring->sMoved * (psSpring->fHeight * psSpring->fSpring * SWAY_LEAN / mfSpring);
+				msLean += psSpring->sMoved * (psSpring->fHeight * psSpring->fSpring * mfPull / mfSpring);
 			}
 		}
 	}
@@ -261,7 +394,6 @@ void CSwaySprings::Step(void)
 	SFloat32Vec3	sPull;		//What the branches do to the trunk.
 	float32			fPassed;	//In seconds.
 	float32			fTime;
-	float32			fFlutter;
 	int32			i;
 
 	fPassed = SWAY_STEP / 1000.0f;
@@ -273,16 +405,15 @@ void CSwaySprings::Step(void)
 		if (psSpring->fMass > 0.0f)
 		{
 			sWind = GetWind(mpcView->Get(i));
-			fFlutter = SWAY_FLUTTER * mfScale * (mbBare ? SWAY_BARE : 1.0f) / fmaxf(1.0f, sWind.Magnitude());
-			psSpring->sFlutter = sWind * fFlutter;
+			psSpring->sFlutter = GetFlutter(mpcView->Get(i), psSpring, sWind);
 			sAgainst = sWind;
 			sAgainst -= psSpring->sSpeed / (SWAY_SPEED * mfScale);
-			sPush = GetPush(psSpring, sAgainst);
+			sPush = GetPush(mpcView->Get(i), psSpring, sAgainst);
 			sBack = psSpring->sMoved * -psSpring->fSpring - psSpring->sSpeed * psSpring->fDamping;
-			sPull -= sBack * (psSpring->fHeight * SWAY_LEAN);
+			sPull -= sBack * (psSpring->fHeight * mfPull);
 			psSpring->sSpeed += (sPush + sBack) * (fPassed / psSpring->fMass);
 			psSpring->sMoved += psSpring->sSpeed * fPassed;
-			psSpring->fRiseSpeed += (SWAY_BOUNCE * sPush.Magnitude() / psSpring->fMass * sinf(fTime * psSpring->fRiseTurn + psSpring->fTurn) - psSpring->fRiseSpring * psSpring->fRise -
+			psSpring->fRiseSpeed += (psSpring->fBounce * sPush.Magnitude() / psSpring->fMass * sinf(fTime * psSpring->fRiseTurn + psSpring->fTurn) - psSpring->fRiseSpring * psSpring->fRise -
 				psSpring->fRiseDamping * psSpring->fRiseSpeed) * fPassed;
 			psSpring->fRise += psSpring->fRiseSpeed * fPassed;
 		}
@@ -332,13 +463,19 @@ SFloat32Vec3 CSwaySprings::GetMoved(int32 iLayer, SSwayCorner* psCorner)
 	SFloat32Vec3	sNow;		//From the joint.
 	float32			fLong;
 	float32			fNow;
+	float32			fRipple;
 
 	psSpring = masSprings.Get(iLayer);
 	sMoved = msLean * psCorner->fLean;
 	fLong = psCorner->sFromJoint.Magnitude();
-	if ((psSpring->fMass > 0.0f) && (psCorner->fWeight > 0.0f) && (fLong > 0.0f))
+	fRipple = (float32)(miTime % 1000) / 1000.0f * ONCE_ROUND * psSpring->fRipples + psCorner->fHigh * psSpring->fRippleUp + psCorner->fAcross * psSpring->fRippleAcross - psSpring->fTurn;
+	if (mpcView->Get(iLayer)->eHold == SWH_Sheet)
 	{
-		sNow = psSpring->sMoved + psSpring->sFlutter * sinf((float32)(miTime % 1000) / 1000.0f * ONCE_ROUND + psCorner->fHigh * SWAY_RIPPLE - psSpring->fTurn);
+		sMoved += (psSpring->sMoved + psSpring->sFlutter * sinf(fRipple)) * psCorner->fWeight;
+	}
+	else if ((psSpring->fMass > 0.0f) && (psCorner->fWeight > 0.0f) && (fLong > 0.0f))
+	{
+		sNow = psSpring->sMoved + psSpring->sFlutter * sinf(fRipple);
 		sNow.z += psSpring->fRise;
 		sNow = psCorner->sFromJoint + sNow * psCorner->fWeight;
 		fNow = sNow.Magnitude();

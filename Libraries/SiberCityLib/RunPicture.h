@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "Guide.h"
 
 
+#define DEPTH_BEHIND	(DEPTH_UNITS * 3 / 2)	//What something stands on and leans against is as near as it is, or a little nearer.
+
+
 //Some of the rows of an area, which one thread draws.
 struct SAreaRows
 {

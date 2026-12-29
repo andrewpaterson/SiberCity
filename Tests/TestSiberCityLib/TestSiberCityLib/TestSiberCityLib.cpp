@@ -71,6 +71,7 @@ along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses
 	SUITE(TestLiveFlames) \
 	SUITE(TestCandleFlames) \
 	SUITE(TestSwaySprings) \
+	SUITE(TestHangingThings) \
 	SUITE(TestCityView) \
 	SUITE(TestMoverOrder) \
 	SUITE(TestWorkMovements) \
