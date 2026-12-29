@@ -189,6 +189,10 @@ uint16 CCityBehaviour::GetLiftVehicle(uint16 uiWho)
 	{
 		return GetHeldIn(uiWho);
 	}
+	if (GetTaskOf(uiWho) == PTA_Job)
+	{
+		return GetJobCarOf(uiWho, false);
+	}
 	psLift = FindLiftOf(uiWho);
 	return ((psLift != NULL) && psLift->bGoing) ? psLift->uiVehicle : (uint16)BEHAVIOUR_NONE;
 }

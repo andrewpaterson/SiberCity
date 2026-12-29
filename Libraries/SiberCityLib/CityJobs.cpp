@@ -48,7 +48,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::FindJob(SJob* psDest) { return (psDest->uiKind == CRM_HomeRobbery) && FindHomeRobbery(psDest); }
+bool CCityBehaviour::FindJob(SJob* psDest) { return (psDest->uiKind == CRM_HomeRobbery) ? FindHomeRobbery(psDest) : FindBankJob(psDest); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -56,7 +56,7 @@ bool CCityBehaviour::FindJob(SJob* psDest) { return (psDest->uiKind == CRM_HomeR
 // Whoever of a gang would and could be there soon, the best armed of the nearest first.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCityBehaviour::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, CArrayTemplate<uint16>* pauiDest)
+void CCityBehaviour::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, int32 iComes, int32 iWalks, CArrayTemplate<uint16>* pauiDest)
 {
 	SInt32Vec2	sTo;
 	uint16		uiWho;
@@ -85,7 +85,7 @@ void CCityBehaviour::FindCrew(uint8 uiGang, SPlace sBy, int32 iMost, CArrayTempl
 			{
 				bIn = bIn || (*pauiDest->Get(ui) == uiWho);
 			}
-			if (!bIn && (iFar <= CREW_COMES) && (iScore > iBest) && (GetDistance(uiWho, GetPlace(uiWho), sBy) <= CREW_WALKS_MOST))
+			if (!bIn && (iFar <= iComes) && (iScore > iBest) && (GetDistance(uiWho, GetPlace(uiWho), sBy) <= iWalks))
 			{
 				iBest = iScore;
 				uiBest = uiWho;
@@ -207,7 +207,7 @@ bool CCityBehaviour::FindHomeRobbery(SJob* psDest)
 		}
 		sDoor = GetOutsideOf(uiDwelling);
 		auiCrew.Init();
-		FindCrew(uiGang, sDoor, CREW_LEAST + (int32)((uiChance >> 8) % (CREW_MOST_HOME - CREW_LEAST + 1)), &auiCrew);
+		FindCrew(uiGang, sDoor, CREW_LEAST + (int32)((uiChance >> 8) % (CREW_MOST_HOME - CREW_LEAST + 1)), CREW_COMES, CREW_WALKS_MOST, &auiCrew);
 		if (auiCrew.NumElements() >= CREW_LEAST)
 		{
 			iBest = iScore;
@@ -275,6 +275,10 @@ bool CCityBehaviour::FindForJob(uint16 uiWho, uint8 uiAt, SStepAt* psAt)
 	if (psJob == NULL)
 	{
 		return false;
+	}
+	if ((uiAt == PAT_JobCar) || (uiAt == PAT_GetAway))
+	{
+		return FindForGetaway(uiWho, uiAt, psAt);
 	}
 	psAt->sPlace = (uiAt == PAT_ByJob) ? GetOutsideOf(psJob->uiWhat) : psJob->sPlace;
 	if (!mcStanding.Take(uiWho, psAt->sPlace) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))

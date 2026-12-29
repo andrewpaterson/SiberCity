@@ -2057,6 +2057,8 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_InJob:
 	case PAT_JobCar:
 		return FindForJob(uiWho, uiAt, psAt);
+	case PAT_GetAway:
+		return FindForGetaway(uiWho, uiAt, psAt);
 	case PAT_Back:
 	case PAT_Crime:
 	case PAT_ByDoor:

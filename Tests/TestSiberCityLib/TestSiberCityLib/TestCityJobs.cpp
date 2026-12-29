@@ -2,6 +2,7 @@
 #include "BaseLib/Logger.h"
 #include "ProceduralLib/PersonTasks.h"
 #include "SiberCityLib/CityBehaviour.h"
+#include "SiberCityLib/CityMoney.h"
 #include "SiberCityLib/CityPlaces.h"
 #include "StandardLib/Objects.h"
 #include "TestCityHelpers.h"
@@ -11,6 +12,8 @@
 #define JOB_TEST_PEOPLE	2000
 #define JOB_TEST_JOBS	8
 #define JOB_TEST_TRIES	(3 * 24 * 60)
+#define BANK_TEST_DAYS	10
+#define BANK_TEST_LOOT	4000	//What they get at least.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -155,6 +158,74 @@ static void TestHomeRobberies(Ptr<CCitySimulation> pSimulation)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// One of a family's gang looks on for some days, then four or more go in together.  The police know of it at once.  What's taken is the bank's.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestBankRobbery(Ptr<CCitySimulation> pSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	SJob			sJob;
+	SJob*			psJob;
+	uint16			uiLeads;
+	int32			iCosts;
+	int32			iGang;
+	int32			iHeld;
+	int32			iGone;
+	int32			iMinute;
+	size			ui;
+
+	pcPeople = pSimulation->GetBehaviour();
+	iHeld = 0;
+	iGone = 0;
+	iCosts = 0;
+	iGang = 0;
+	psJob = NULL;
+	for (iMinute = 0; (iMinute < BANK_TEST_DAYS * 24 * 60) && (iGone == 0); iMinute++)
+	{
+		sJob.Init(CRM_BankRobbery);
+		psJob = NULL;
+		for (ui = 0; ui < pcPeople->NumCrewJobs(); ui++)
+		{
+			psJob = (pcPeople->GetCrewJob(ui)->uiKind == CRM_BankRobbery) ? pcPeople->GetCrewJob(ui) : psJob;
+		}
+		if ((psJob == NULL) && (iMinute % 10 == 0) && pcPeople->FindBankJob(&sJob))
+		{
+			AssertInt(JS_Watched, sJob.uiState);
+			AssertInt(1, sJob.NumHands());
+			AssertInt(GK_Owned, pcPeople->GetGang(sJob.uiGang)->uiKind);
+			pcPeople->BeginJob(&sJob);
+		}
+		if ((psJob != NULL) && (psJob->uiState == JS_Gathers))
+		{
+			AssertCrew(pcPeople, psJob);
+		}
+		uiLeads = (psJob != NULL) ? psJob->GetHand(JP_Leads) : (uint16)BEHAVIOUR_NONE;
+		if ((psJob != NULL) && (psJob->uiState == JS_At))
+		{
+			AssertTrue((uiLeads == BEHAVIOUR_NONE) || (pcPeople->FindCaseOf(uiLeads, CS_Told) != NULL) || (pcPeople->FindCaseOf(uiLeads, CS_Sent) != NULL));
+			iCosts = pcPeople->GetMoney()->GetPlace(psJob->uiWhat)->iCosts;
+			iGang = pcPeople->GetGang(psJob->uiGang)->iMoney;
+		}
+		TickMinutes(&pSimulation, 1);
+		iHeld += CountHeld(pcPeople);
+		for (ui = 0; ui < pcPeople->NumCrewJobs(); ui++)
+		{
+			psJob = pcPeople->GetCrewJob(ui);
+			if ((psJob->uiKind == CRM_BankRobbery) && (psJob->uiState == JS_Away) && (iGone == 0))
+			{
+				iGone = pcPeople->GetMoney()->GetPlace(psJob->uiWhat)->iCosts - iCosts;
+				AssertTrue(iGone >= BANK_TEST_LOOT);
+				AssertTrue(pcPeople->GetGang(psJob->uiGang)->iMoney - iGang >= BANK_TEST_LOOT / 2);
+			}
+		}
+	}
+	gcLogger.Info2("A bank lost ", IntToString(iGone), " after ", IntToString(iMinute / (24 * 60)), " days, and people were held up for ", IntToString(iHeld), " minutes", NULL);
+	AssertTrue(iGone > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //
 //////////////////////////////////////////////////////////////////////////
@@ -171,6 +242,7 @@ void TestCityJobs(void)
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 17 * 60, JOB_TEST_PEOPLE);
 	TickMinutes(&pSimulation, 30);
 	TestHomeRobberies(pSimulation);
+	TestBankRobbery(pSimulation);
 	pSimulation = NULL;
 	cMaker.Kill();
 

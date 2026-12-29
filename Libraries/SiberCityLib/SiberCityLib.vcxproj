@@ -133,6 +133,7 @@
     <ClCompile Include="CityFeuds.cpp" />
     <ClCompile Include="CityLaw.cpp" />
     <ClCompile Include="CityJobs.cpp" />
+    <ClCompile Include="CityBankJobs.cpp" />
     <ClCompile Include="CityProtection.cpp" />
     <ClCompile Include="VehicleDoors.cpp" />
     <ClCompile Include="ThingCard.cpp" />

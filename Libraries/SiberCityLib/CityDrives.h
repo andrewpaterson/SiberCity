@@ -115,6 +115,7 @@ public:
 	uint16		GetTraffic(uint16 uiVehicle);
 	uint16		GetDriver(uint16 uiVehicle);
 	bool		IsAtWheel(uint16 uiWho);
+	bool		HasGetaway(uint16 uiWho);
 	bool		CanBeDrivenTo(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	uint16		FindPlaceForHurt(uint16 uiVehicle, SInt32Vec2 sTo, int32 iWalk);
 	size		NumTaken(void) const;

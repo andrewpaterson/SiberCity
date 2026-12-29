@@ -189,6 +189,7 @@ static const STaskPhrase	gasTaskPhrases[] =
 	{PTA_JobOutside,	"Looking out for their gang",		"Off to look out for their gang"},
 	{PTA_JobDrive,		"Waiting with a car for their gang",	"Off to find a car for their gang"},
 	{PTA_HeldUp,		"Held up by ~",						NULL},
+	{PTA_JobWatch,		"Watching a bank",					"Off to look at a bank"},
 	{PTA_LookOut,		"On the look-out for ~",			"Off to look out for ~"},
 	{PTA_SellStolen,	"Selling something stolen",			"Off to sell something stolen"},
 	{PTA_PrisonSleep,	"Asleep in prison",					"In prison, going to bed"},

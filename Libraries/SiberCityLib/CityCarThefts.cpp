@@ -83,6 +83,10 @@ uint16 CCityBehaviour::GetCarTakenBy(uint16 uiWho)
 {
 	SCrime*	psCrime;
 
+	if (GetTaskOf(uiWho) == PTA_JobDrive)
+	{
+		return GetJobCarOf(uiWho, true);
+	}
 	psCrime = (GetTaskOf(uiWho) == PTA_StealCar) ? FindCrimeBy(uiWho) : NULL;
 	return ((psCrime != NULL) && (psCrime->uiKind == CRM_CarTheft) && (psCrime->uiState == CRS_At)) ? psCrime->uiWhat : (uint16)BEHAVIOUR_NONE;
 }
@@ -206,7 +210,15 @@ uint16 CCityBehaviour::FindJoyRide(uint16 uiVehicle)
 // Its door gives, or was left open.  It isn't theirs, but they drive it from now on.
 //
 //////////////////////////////////////////////////////////////////////////
-uint8 CCityBehaviour::StartCar(SCrime* psCrime)
+uint8 CCityBehaviour::StartCar(SCrime* psCrime) { return StartCarTo(psCrime, BEHAVIOUR_NONE); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// To a place that's known already, or to any if that's BEHAVIOUR_NONE.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 CCityBehaviour::StartCarTo(SCrime* psCrime, uint16 uiTo)
 {
 	SStolenCar	sCar;
 	int32		iWay;
@@ -216,7 +228,7 @@ uint8 CCityBehaviour::StartCar(SCrime* psCrime)
 		return WI_None;
 	}
 	iWay = Random(0, 99);
-	sCar.uiTo = (iWay < CAR_STARTS) ? FindJoyRide(psCrime->uiWhat) : (uint16)BEHAVIOUR_NONE;
+	sCar.uiTo = (iWay < CAR_STARTS) ? ((uiTo != BEHAVIOUR_NONE) ? uiTo : FindJoyRide(psCrime->uiWhat)) : (uint16)BEHAVIOUR_NONE;
 	if (sCar.uiTo == BEHAVIOUR_NONE)
 	{
 		return WI_None;

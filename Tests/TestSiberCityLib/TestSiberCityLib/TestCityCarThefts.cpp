@@ -33,8 +33,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_CARS_PEOPLE	3000
 #define TEST_CARS_VEHICLES	60
 #define TEST_CARS_THREADS	4
-#define TEST_CARS			8
-#define TEST_CARS_LEAST		3			//Of them that they get to go.
+#define TEST_CARS			24
+#define TEST_CARS_LEAST		9			//Of them that they get to go.
 #define TEST_CARS_TRIES		300			//Minutes in which somebody's found for one,
 #define TEST_CARS_WAIT		420			//and until it's been left.
 #define TEST_CARS_FAR		60			//Game cells that it's gone at least.

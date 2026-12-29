@@ -178,6 +178,14 @@ bool CCityDrives::MayDrive(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether they're of a crew that has a car to get away in.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityDrives::HasGetaway(uint16 uiWho) { return (mpcPeople->GetCarTakenBy(uiWho) != BEHAVIOUR_NONE) || ((mpcPeople->GetTaskOf(uiWho) == PTA_Job) && (mpcPeople->GetLiftVehicle(uiWho) != BEHAVIOUR_NONE)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Officers after somebody only drive if they're there sooner, or it doesn't take much longer with whoever they've caught.  An enforcer comes in the
 // van however long it takes.
 //
@@ -667,6 +675,10 @@ bool CCityDrives::IsWaiting(SCityDrive* psDrive)
 {
 	uint8	ui;
 
+	if (mpcPeople->IsCrewComing(psDrive->auiRiders[0]))
+	{
+		return true;
+	}
 	for (ui = 0; (ui < psDrive->uiRiders) && psDrive->abAboard[ui]; ui++)
 	{
 	}
