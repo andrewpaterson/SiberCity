@@ -112,10 +112,22 @@ enum EBuildingPart
 	BP_Roof,
 	BP_StairFoot,	//The lower half of a flight of stairs, going up away from its side.
 	BP_StairHead,
-	BP_StairWell,	//Over the lower half of the last flight.
+	BP_StairWell,	//Over the last flight, on the top storey: over its foot,
+	BP_StairTop,	//and where it comes up.
 	BP_Lift,		//Its doors are on its side.  Those of its walls that are outside ones are glass.
 	BP_Yard,		//Open ground.
 	BP_Post,		//Under what's built with its ground storey open.
+};
+
+
+//What a unit's stairs are made of.
+enum EStairKind
+{
+	SK_Concrete,
+	SK_Steel,
+	SK_Wooden,
+
+	SK_Max,
 };
 
 
@@ -250,7 +262,7 @@ struct SBuildingFeatures
 	uint8	uiOpening;		//EWallOpening of uiSide, the other walls having windows.
 	uint8	uiSide;
 	uint8	uiFront;		//EWallFront of its windows, or its shop's.  ROOF_TERRACE for a roof that's one, and LIFT_GOODS for such a lift.
-	uint8	uiThing;		//ERoofThing, EIndoorThing or EYardThing by the part.
+	uint8	uiThing;		//ERoofThing, EIndoorThing, EYardThing or EStairKind by the part.
 	uint8	uiYard;			//EYardKind.
 	uint8	uiBottom;		//The ground is under it, for a stair or a lift.
 	uint8	uiInside;		//A roof's corners where only the game cell across from it is lower, each after its side; or the sides with an inside wall, north and west, and up BUILDING_WAY_SHIFT those of them with a way through.

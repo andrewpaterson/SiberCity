@@ -284,7 +284,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 		}
 		if ((mpsBuilding->eKind == BK_ShopRow) || (mpsBuilding->eKind == BK_Small))
 		{
-			return (iStorey == 0) ? SP_Shop : (((iStorey == 1) && (GetChance(mpsUnit->sStair.x, mpsUnit->sStair.y, CH_HouseAgency) < 18)) ? SP_Agencies : SP_House);
+			return (iStorey == 0) ? SP_Shop : (((iStorey == 1) && (GetChance(GetStairCorner(mpsUnit).x, GetStairCorner(mpsUnit).y, CH_HouseAgency) < 18)) ? SP_Agencies : SP_House);
 		}
 		if (iStorey == 0)
 		{
@@ -294,7 +294,7 @@ EStoreyPlan CRoomPlanner::PickPlan(int32 iStorey)
 		{
 			return SP_Arcade;
 		}
-		return (GetChance(mpsUnit->sStair.x + iStorey, mpsUnit->sStair.y, CH_FlatsAgency) < 25) ? SP_Agencies : SP_Flats;
+		return (GetChance(GetStairCorner(mpsUnit).x + iStorey, GetStairCorner(mpsUnit).y, CH_FlatsAgency) < 25) ? SP_Agencies : SP_Flats;
 	}
 	if ((mpsLot->eUse == LU_Offices) || (mpsLot->eUse == LU_DataHall))
 	{
@@ -582,8 +582,8 @@ void CRoomPlanner::CutStack(void)
 	bool		bAlongX;
 	bool		bSecond;
 
-	sStair = GetInLot(mpsUnit->sStair);
-	bAlongX = mpsUnit->eStairSide == CS_West;
+	sStair = GetInLot(GetStairCorner(mpsUnit));
+	bAlongX = IsStairAlongX(mpsUnit);
 	for (y = 0; y < mpsLot->cRect.GetHeight(); y++)
 	{
 		for (x = 0; x < mpsLot->cRect.GetWidth(); x++)
@@ -817,11 +817,12 @@ void CRoomPlanner::MakeWays(void)
 	int32		x;
 	int32		y;
 
-	bAlongX = mpsUnit->eStairSide == CS_West;
+	bAlongX = IsStairAlongX(mpsUnit);
 	iDeep = UNIT_CORE - ((mpsBuilding->eKind == BK_Stack) ? 1 : 0);
 	if (mpsUnit->bCore)
 	{
-		sCore.Init(mpsUnit->sStair.x - 1 - mpsLot->cRect.GetLeft(), mpsUnit->sStair.y - 1 - mpsLot->cRect.GetTop());
+		sCore = GetInLot(GetStairCorner(mpsUnit));
+		sCore.Init(sCore.x - 1, sCore.y - 1);
 		for (y = bAlongX ? 1 : 0; y < (bAlongX ? iDeep : UNIT_CORE); y++)
 		{
 			for (x = bAlongX ? 0 : 1; x < (bAlongX ? UNIT_CORE : iDeep); x++)

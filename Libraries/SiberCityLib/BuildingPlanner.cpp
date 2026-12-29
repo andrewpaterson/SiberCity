@@ -763,6 +763,21 @@ void CBuildingPlanner::PlaceCores(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A flight goes up to the north or the west, so its head is that one.
+//
+//////////////////////////////////////////////////////////////////////////
+SInt32Vec2 GetStairCorner(const SBuildingUnit* psUnit)
+{
+	SInt32Vec2	sUp;
+
+	sUp = GetSideStep(GetOppositeSide(psUnit->eStairSide));
+	return SInt32Vec2(psUnit->sStair.x + Lesser(sUp.x, 0), psUnit->sStair.y + Lesser(sUp.y, 0));
+}
+bool IsStairAlongX(const SBuildingUnit* psUnit) { return (psUnit->eStairSide == CS_West) || (psUnit->eStairSide == CS_East); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Where the unit is highest, in the middle of that as nearly as can be.
 // The flights run the way there's most room, with a floor at both ends,
 // and the lift is beside them.
@@ -816,16 +831,17 @@ void CBuildingPlanner::PlaceCore(int32 iUnit)
 	psUnit->bCore = true;
 	psUnit->bLift = (psUnit->iStoreys >= LIFT_STOREYS) || ((mpsBuilding->eKind != BK_HouseRow) && (mpsBuilding->eKind != BK_ShopRow));
 	psUnit->bLift = psUnit->bLift && (mpsBuilding->eKind != BK_Stack);
-	psUnit->sStair.Init(sBest.x + 1, sBest.y + 1);
 	if (sHigh.x - sLow.x >= sHigh.y - sLow.y)
 	{
-		psUnit->eStairSide = CS_West;
+		psUnit->sStair.Init(sBest.x + 2, sBest.y + 1);
+		psUnit->eStairSide = CS_East;
 		psUnit->sLift.Init(sBest.x + 1, sBest.y + 2);
 		psUnit->eLiftSide = CS_South;
 	}
 	else
 	{
-		psUnit->eStairSide = CS_North;
+		psUnit->sStair.Init(sBest.x + 1, sBest.y + 2);
+		psUnit->eStairSide = CS_South;
 		psUnit->sLift.Init(sBest.x + 2, sBest.y + 1);
 		psUnit->eLiftSide = CS_East;
 	}

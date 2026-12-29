@@ -259,7 +259,7 @@ void CPictureStore::DrawPartPicture(CColourPicture* pcDest, CDepthPicture* pcDep
 			MakeRoomPart(&sSome, &sTurned, RP_Cut);
 			DrawGuide(&cGuide, &sSome, 0, SLOPE_FLAT, NULL, NULL, &mcFacades, &sTurned, RP_Cut, &sLook);
 		}
-		for (y = 0; (psMade->uiPart != RP_Cut) && (psMade->uiPart != RP_Far) && (y < pcDest->GetHeight()); y++)
+		for (y = 0; (psMade->uiPart != RP_Cut) && !IsFarPart((ERoomPart)psMade->uiPart) && (y < pcDest->GetHeight()); y++)
 		{
 			for (x = 0; x < pcDest->GetWidth(); x++)
 			{

@@ -189,6 +189,7 @@ public:
 	uint8			FindLook(uint16 uiWho);
 	bool			IsBehindBlocked(uint16 uiWho);
 	bool			IsOnStair(uint16 uiWho);
+	int32			GetStoreyShown(uint16 uiWho);
 	bool			GoRound(uint16 uiWho, uint16 uiBy);
 	void			SetShuns(uint16 uiWho, uint8 uiShuns);
 	void			SetGoods(uint16 uiWho, bool bGoods);

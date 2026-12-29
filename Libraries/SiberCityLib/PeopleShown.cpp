@@ -757,7 +757,7 @@ void CPeopleShown::ShowWalking(uint16 uiWho, uint8 uiPose, SPersonShown* psDest)
 	psDest->sPlace = psWalker->sPlace;
 	psDest->sPlace.z -= psWalker->sPassing.iDown;
 	psDest->uiFacing = psWalker->uiFacing;
-	psDest->iStorey = psWalker->iStorey;
+	psDest->iStorey = mpcWalkers->GetStoreyShown(uiWho);
 	psDest->bRaised = mpcWalkers->IsOnRide(psWalker);
 	psDest->uiWalked = psWalker->uiWalked;
 	psDest->bHeld = (psDest->eCarried == TH_None) && IsHandHeld(uiWho, &psDest->sHeldFrom);

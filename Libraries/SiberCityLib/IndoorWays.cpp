@@ -382,6 +382,7 @@ void CIndoorWays::AddStep(CArrayTemplate<SIndoorStep>* pasDest, SInt32Vec2 sPlac
 	psStep->sPlace = sPlace;
 	psStep->iStorey = (int16)iStorey;
 	psStep->bLift = bLift;
+	psStep->bHead = false;
 	psStep->uiCore = uiCore;
 }
 
@@ -635,6 +636,7 @@ bool CIndoorWays::AddStairWay(CArrayTemplate<SIndoorStep>* pasDest, uint16 uiCor
 		}
 		AddStep(pasDest, (iUp > 0) ? sFoot : sHead, iStorey, false, CITY_NONE);
 		AddStep(pasDest, (iUp > 0) ? sHead : sFoot, iStorey + iUp, false, uiCore);
+		pasDest->Get(pasDest->NumElements() - ((iUp > 0) ? 1 : 2))->bHead = true;
 		*psAt = (iUp > 0) ? sAfter : sBefore;
 		AddStep(pasDest, *psAt, iStorey + iUp, false, CITY_NONE);
 		iStorey += iUp;
@@ -730,6 +732,7 @@ SIndoorStep MakeFootStep(SPlace sPlace)
 	sStep.sPlace = GetPlaceFine(sPlace);
 	sStep.iStorey = (int16)GetPlaceStorey(sPlace);
 	sStep.bLift = false;
+	sStep.bHead = false;
 	sStep.uiCore = CITY_NONE;
 	return sStep;
 }

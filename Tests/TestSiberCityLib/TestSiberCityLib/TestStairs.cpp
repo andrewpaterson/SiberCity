@@ -1,0 +1,226 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela TestSiberCityLib
+
+Codaphela TestSiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela TestSiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela TestSiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#include "BaseLib/IntegerHelper.h"
+#include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
+#include "StandardLib/Objects.h"
+#include "SiberCityLib/PeopleShown.h"
+#include "TestLib/Assert.h"
+#include "TestCityHelpers.h"
+
+
+#define TEST_STAIR_PEOPLE	4000
+#define TEST_STAIR_TICKS	2400
+#define TEST_RAIL_LEAST		3		//Fine cells over a floor that a railing's at least as high as.
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there's a banister, a railing or a wall in a fine cell.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsRail(CCityGrid* pcGrid, int32 x, int32 y, int32 z)
+{
+	uint16	uiKind;
+
+	uiKind = pcGrid->GetKind(x, y, z);
+	return IsBanister(uiKind) || (uiKind == FK_LandingRailing) || (uiKind == FK_WoodenLandingRailing) || ((GetFineKind(uiKind)->uiFlags & KIND_INSIDE) != 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether there is one along a side of a flight for as high as somebody's knee, or a fine cell in from it, where the banister is beside a
+// wall.  A storey can have a wall there that the one under it hasn't, so it's looked for at each height.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool IsSideRailed(CCityGrid* pcGrid, SRoomCore* psCore, int32 iSide, int32 iAlong, int32 z)
+{
+	bool	bRail;
+	int32	iHigh;
+	int32	i;
+	int32	x;
+	int32	y;
+
+	for (iHigh = 0; iHigh < TEST_RAIL_LEAST; iHigh++)
+	{
+		bRail = false;
+		for (i = 0; i < 2; i++)
+		{
+			x = psCore->sStair.x * PATTERN_SIZE + ((psCore->eStairSide == CS_East) ? PATTERN_SIZE - 1 - iAlong : ((iSide == 0) ? i : PATTERN_SIZE - 1 - i));
+			y = psCore->sStair.y * PATTERN_SIZE + ((psCore->eStairSide == CS_South) ? PATTERN_SIZE - 1 - iAlong : ((iSide == 0) ? i : PATTERN_SIZE - 1 - i));
+			bRail |= IsRail(pcGrid, x, y, z + iHigh);
+		}
+		if (!bRail)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every flight goes up away from whoever's looking.  Both of its sides have a banister up them, or are along a wall, and so are those of
+// the hole it comes up in, that has a railing at its far end too where no flight goes on up.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStairsRailed(CCityMaker* pcMaker)
+{
+	SRoomCore*	psCore;
+	SInt32Vec2	sUp;
+	size		ui;
+	int32		iFlights;
+	int32		iTowards;
+	int32		iOpen;		//Places with nothing to hold on to.
+	int32		iFloor;
+	int32		iStorey;
+	int32		iSide;
+	int32		i;
+	int32		x;
+	int32		y;
+
+	iFlights = 0;
+	iTowards = 0;
+	iOpen = 0;
+	for (ui = 0; ui < pcMaker->mcRooms.NumCores(); ui++)
+	{
+		psCore = pcMaker->mcRooms.GetCore(ui);
+		sUp = GetSideStep(GetOppositeSide(psCore->eStairSide));
+		iTowards += ((sUp.x > 0) || (sUp.y > 0)) ? 1 : 0;
+		for (iStorey = 0; !psCore->bGlass && (iStorey < psCore->iStoreys); iStorey++)
+		{
+			iFlights++;
+			iFloor = pcMaker->mcGrid.GetStoreyHeight(psCore->sStair.x, psCore->sStair.y, iStorey) + PROP_FOOT;
+			for (i = 0; i < 2 * PATTERN_SIZE; i++)
+			{
+				for (iSide = 0; iSide < 2; iSide++)
+				{
+					iOpen += ((iStorey < psCore->iStoreys - 1) && !IsSideRailed(&pcMaker->mcGrid, psCore, iSide, i, iFloor + i)) ? 1 : 0;
+					iOpen += ((iStorey == psCore->iStoreys - 1) && (iStorey > 0) && !IsSideRailed(&pcMaker->mcGrid, psCore, iSide, i, iFloor)) ? 1 : 0;
+				}
+			}
+			for (i = 0; (iStorey == psCore->iStoreys - 1) && (iStorey > 0) && (i < PATTERN_SIZE); i++)
+			{
+				x = psCore->sStair.x * PATTERN_SIZE + ((sUp.x != 0) ? PATTERN_SIZE - 1 : i);
+				y = psCore->sStair.y * PATTERN_SIZE + ((sUp.y != 0) ? PATTERN_SIZE - 1 : i);
+				iOpen += IsRail(&pcMaker->mcGrid, x, y, iFloor) ? 0 : 1;
+			}
+		}
+	}
+	AssertTrue(iFlights > 100);
+	AssertInt(0, iTowards);
+	AssertInt(0, iOpen);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's on a flight is seen on the storey that it goes up from, on every step of it whichever way they go, and changes to the next
+// only when they're off it at the top.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestStairsClimbed(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	CArrayTemplate<int16>	aiStoreys;		//Each person's flight goes up from this one, or they're on none and it's -1.
+	CCityBehaviour*			pcPeople;
+	CCityWalkers*			pcWalkers;
+	SPersonShown			sShown;
+	uint16					uiWho;
+	int32					iFloor;
+	int32					iTick;
+	int32					iUp;			//Flights that were gone up to the top,
+	int32					iDown;			//and down to the foot.
+	int32					iUnseen;
+	int32					iElsewhere;
+	int32					iOff;			//Too high or too low to be on it.
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, (size)TEST_STAIR_PEOPLE);
+	pcPeople = pSimulation->GetBehaviour();
+	pcWalkers = pcPeople->GetWalkers();
+	InitFilled(&aiStoreys, pcPeople->NumWhos(), (int16)-1);
+	pcPeople->SetShown(SInt32Vec2(pcMaker->mcGrid.GetWidth() / 2, pcMaker->mcGrid.GetDepth() / 2), pcMaker->mcGrid.GetWidth());
+	iUp = 0;
+	iDown = 0;
+	iUnseen = 0;
+	iElsewhere = 0;
+	iOff = 0;
+	for (iTick = 0; iTick < TEST_STAIR_TICKS; iTick++)
+	{
+		pSimulation->Tick();
+		for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+		{
+			if (!pcWalkers->IsWalking(uiWho) || !pcWalkers->IsOnStair(uiWho))
+			{
+				if ((*aiStoreys.Get(uiWho) >= 0) && pcWalkers->IsWalking(uiWho) && (pcWalkers->Get(uiWho)->uiLeg == WK_Indoors))
+				{
+					iUp += (pcWalkers->GetStoreyShown(uiWho) > *aiStoreys.Get(uiWho)) ? 1 : 0;
+					iDown += (pcWalkers->GetStoreyShown(uiWho) == *aiStoreys.Get(uiWho)) ? 1 : 0;
+				}
+				*aiStoreys.Get(uiWho) = -1;
+				continue;
+			}
+			if (!pcPeople->GetPeopleShown()->GetShown(uiWho, &sShown))
+			{
+				iUnseen++;
+				continue;
+			}
+			iElsewhere += ((*aiStoreys.Get(uiWho) >= 0) && (sShown.iStorey != *aiStoreys.Get(uiWho))) ? 1 : 0;
+			*aiStoreys.Get(uiWho) = (int16)sShown.iStorey;
+			iFloor = pcMaker->mcGrid.GetStoreyHeight(sShown.sPlace.x / TRAFFIC_CELL, sShown.sPlace.y / TRAFFIC_CELL, sShown.iStorey) + PROP_FOOT;
+			iOff += ((sShown.sPlace.z < iFloor * WALK_UNITS) || (sShown.sPlace.z > (iFloor + LEVELS_IN_STOREY * PATTERN_SIZE) * WALK_UNITS)) ? 1 : 0;
+		}
+	}
+	gcLogger.Info2(IntToString(iUp), " flights were gone up and ", IntToString(iDown), " down", NULL);
+	AssertTrue(iUp > 20);
+	AssertTrue(iDown > 20);
+	AssertInt(0, iUnseen);
+	AssertInt(0, iElsewhere);
+	AssertInt(0, iOff);
+	aiStoreys.Kill();
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void TestStairs(void)
+{
+	CCityMaker	cMaker;
+
+	BeginTests();
+	ObjectsInit();
+
+	cMaker.Init();
+	cMaker.Make(1, 256, 256);
+	TestStairsRailed(&cMaker);
+	TestStairsClimbed(&cMaker);
+	cMaker.Kill();
+
+	ObjectsKill(false);
+	TestStatistics();
+}
+

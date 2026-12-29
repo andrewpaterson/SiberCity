@@ -173,7 +173,7 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 					pcDest->Draw(pcStore->GetColours(bCut ? uiPart : uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
 				}
 				uiPart = 0;
-				if (bCell && bOver && !pArea->IsUnderSlope(x, y) && pcStore->FindShownCell(x, y, z + 1, &uiPart, &sOver) && pcStore->FindPart(&uiPart, RP_Far))
+				if (bCell && bOver && !pArea->IsUnderSlope(x, y) && pcStore->FindShownCell(x, y, z + 1, &uiPart, &sOver) && (pcStore->FindPart(&uiPart, RP_Flight) || pcStore->FindPart(&uiPart, RP_Far)))
 				{
 					pcDest->Draw(pcStore->GetColours(uiPart), sNorth.x + sOver.x, sNorth.y + sOver.y);
 				}
@@ -188,6 +188,13 @@ void DrawExpectedArea(CCityGrid* pcGrid, CPictureStore* pcStore, Ptr<CCityArea> 
 				{
 					pcDest->Draw(pcStore->GetColours(uiPicture), sNorth.x + sPlace.x, sNorth.y + sPlace.y);
 				}
+			}
+
+			//The last step of a flight's in the storey over the highest that's shown.
+			z = pcGrid->GetGroundLevel(x, y) + ((pArea->GetLevelsAt(x, y) + 1) & ~1);
+			if ((pArea->GetLevelsAt(x, y) > 0) && (z < pcGrid->GetLevels(x, y)) && pcStore->FindShownCell(x, y, z, &uiPart, &sOver) && pcStore->FindPart(&uiPart, RP_Landing))
+			{
+				pcDest->Draw(pcStore->GetColours(uiPart), sNorth.x + sOver.x, sNorth.y + sOver.y);
 			}
 		}
 	}

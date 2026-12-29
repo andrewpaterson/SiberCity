@@ -57,6 +57,7 @@ struct SIndoorStep
 	SInt32Vec2	sPlace;			//A fine cell.
 	int16		iStorey;
 	bool		bLift;			//They've gone from the step before in the lift.
+	bool		bHead;			//It's the last step of a flight, a fine cell under its storey's floor.
 	uint16		uiCore;			//Whose lift or stair they've come by, CITY_NONE along a floor.
 };
 

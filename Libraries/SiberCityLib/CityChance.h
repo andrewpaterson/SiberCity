@@ -245,6 +245,9 @@ enum EChance
 	CH_StackLadderPlace,
 	CH_SlumTrestle,
 	CH_SlumSquare,
+
+	CH_UnderStair,
+	CH_UnderStairThing,
 };
 
 

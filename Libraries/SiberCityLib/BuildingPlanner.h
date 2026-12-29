@@ -52,13 +52,18 @@ struct SBuildingUnit
 	bool		bCore;			//It has a stair, from the ground to its top storey.
 	bool		bLift;			//And a lift beside it.
 	SInt32Vec2	sStair;			//The foot of the flights; the head is the next cell away from eStairSide.
-	ECitySide	eStairSide;
+	ECitySide	eStairSide;		//East or south, so that whoever goes up is seen from behind and not from under the steps.
 	SInt32Vec2	sLift;
 	ECitySide	eLiftSide;
 	bool		bGlass;			//And one with glass walls, up the corner of it that's nearest to whoever looks at the city.
 	SInt32Vec2	sGlass;
 	ECitySide	eGlassSide;		//Its doors, which are towards the rest of the storey.
 };
+
+
+//The game cell of the two that a unit's flights are in that's nearer to the north west.
+SInt32Vec2	GetStairCorner(const SBuildingUnit* psUnit);
+bool		IsStairAlongX(const SBuildingUnit* psUnit);
 
 
 struct SLotBuilding

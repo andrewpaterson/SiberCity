@@ -512,6 +512,10 @@ void CCityArea::AddColumn(int32 x, int32 y, SInt32Vec2 sCity)
 			AddPicture(uiFront, uiPicture, sFront, iDepth, sCell);
 		}
 	}
+	if ((iLevels > 0) && (iLevels < iTop))
+	{
+		AddLanding(x, y, iLevels + (IsCut(x, y, iLevels - 1) ? 1 : 0), sCity);
+	}
 	for (ui = 0; ui < uiProps; ui++)
 	{
 		AddLight(x, y, &psProps[ui], sCity);
@@ -544,7 +548,8 @@ bool CCityArea::IsUnderSlope(int32 x, int32 y)
 // A storey that's looked down into has its walls on the far sides whole, so
 // that there's something behind what's in it: they go up over the level
 // that's cut off, and hide nothing of it.  A slip road's sides, and what
-// holds it up, aren't walls.
+// holds it up, aren't walls.  Nor is a flight of stairs, all of which is there
+// for whoever goes up it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityArea::AddFarWalls(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity)
@@ -552,7 +557,24 @@ void CCityArea::AddFarWalls(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity)
 	SInt32Vec2	sPlace;
 	size		uiPicture;
 
-	if (!IsUnderSlope(x, y) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace) && mpcStore->FindPart(&uiPicture, RP_Far))
+	if (!IsUnderSlope(x, y) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace) && (mpcStore->FindPart(&uiPicture, RP_Flight) || mpcStore->FindPart(&uiPicture, RP_Far)))
+	{
+		AddPicture(uiPicture, uiPicture, SInt32Vec2(sCity.x + sPlace.x, sCity.y + sPlace.y), (x + y) * PATTERN_SIZE * DEPTH_UNITS, SInt32Vec3(x, y, iLevel));
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The last step and the top of the banisters of a flight whose storey is the highest that's shown.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityArea::AddLanding(int32 x, int32 y, int32 iLevel, SInt32Vec2 sCity)
+{
+	SInt32Vec2	sPlace;
+	size		uiPicture;
+
+	if (((iLevel - mpcGrid->GetGroundLevel(x, y)) % LEVELS_IN_STOREY == 0) && mpcStore->FindShownCell(x, y, iLevel, &uiPicture, &sPlace) && mpcStore->FindPart(&uiPicture, RP_Landing))
 	{
 		AddPicture(uiPicture, uiPicture, SInt32Vec2(sCity.x + sPlace.x, sCity.y + sPlace.y), (x + y) * PATTERN_SIZE * DEPTH_UNITS, SInt32Vec3(x, y, iLevel));
 	}

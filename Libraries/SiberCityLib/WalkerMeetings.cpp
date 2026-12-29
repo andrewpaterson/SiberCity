@@ -639,6 +639,28 @@ bool CCityWalkers::IsOnStair(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The storey that they're seen on.  Whoever's on a flight is on the one it goes
+// up from until they're off it at the top, so that all of it is looked at with
+// them.
+//
+//////////////////////////////////////////////////////////////////////////
+int32 CCityWalkers::GetStoreyShown(uint16 uiWho)
+{
+	SCityWalker*	psWalker;
+	int32			iFrom;
+
+	psWalker = Get(uiWho);
+	if (!IsOnStair(uiWho))
+	{
+		return psWalker->iStorey;
+	}
+	iFrom = (psWalker->uiStep > 0) ? psWalker->asIndoors.Get(psWalker->uiStep - 1)->iStorey : GetPlaceStorey(psWalker->GetLeg()->sFrom);
+	return Lesser(iFrom, psWalker->iStorey);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Along masRound from where they are, instead of the way that they were on.
 //
 //////////////////////////////////////////////////////////////////////////

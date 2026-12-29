@@ -340,6 +340,18 @@ enum EFineKind
 	FK_LiftGlass,
 	FK_GoodsLiftFrame,
 
+	//Stairs indoors (IsIndoorStair), and up to a platform: what's trodden on, what holds it up and what's held on to, of concrete, steel and wood.
+	FK_ConcreteTread,
+	FK_SteelTread,
+	FK_WoodenTread,
+	FK_ConcreteStair,
+	FK_SteelStair,
+	FK_WoodenStair,
+	FK_Banister,
+	FK_WoodenBanister,
+	FK_LandingRailing,		//Round the hole that a flight comes up in.
+	FK_WoodenLandingRailing,
+
 	FK_Max,
 };
 
@@ -364,6 +376,9 @@ bool				IsDoorKind(uint16 uiKind);
 bool				IsSlidingDoorKind(uint16 uiKind);
 bool				IsRisingDoorKind(uint16 uiKind);
 bool				IsHardGround(uint16 uiKind);
+bool				IsIndoorStair(uint16 uiKind);
+bool				IsIndoorTread(uint16 uiKind);
+bool				IsBanister(uint16 uiKind);
 const char*			GetFineClassName(EFineClass eClass);
 
 

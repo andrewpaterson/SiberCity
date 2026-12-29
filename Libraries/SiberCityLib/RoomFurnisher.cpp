@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/IntegerHelper.h"
+#include "CityChance.h"
 #include "CityTraffic.h"
 #include "FineKind.h"
 #include "PropBoxes.h"
@@ -37,6 +38,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WALK_BY				3		//Fine cells: a gap wide enough to walk through.
 #define KNEE_ROOM			1		//The same, between a booth's bench and its table.
 #define WORTH_BY_CHANCE		60
+#define UNDER_STAIR_CHANCE	65		//In a hundred.
 #define WORTH_OF_LINE		300		//Going on with a line, before how far along it is: more than any other wall can be.
 #define LINE_GAP_CHANCE		10		//Of 100, that one's left out of a line.
 #define ROW_GAP_CHANCE		6		//The same, of a row.
@@ -361,6 +363,83 @@ void CRoomFurnisher::FurnishAll(CCityThreads* pcThreads)
 	{
 		sShare.acFurnishers[i].Kill();
 	}
+	PutUnderStairs();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's kept under the upper half of a flight on the ground, where there's
+// room for it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomFurnisher::PutUnderStairs(void)
+{
+	static const uint16	auiThings[] = {PR_MovingBoxes, PR_Bicycles, PR_PaperBoxes, PR_BagPile, PR_Bin2, PR_MovingBoxes, PR_Pram, PR_RubbishBin};
+	SRoomCore*			psCore;
+	SInt32Vec2			sHead;
+	ECitySide			eUp;
+	size				ui;
+	int32				iThing;
+	int32				i;
+
+	for (ui = 0; ui < mpcRooms->NumCores(); ui++)
+	{
+		psCore = mpcRooms->GetCore(ui);
+		eUp = GetOppositeSide(psCore->eStairSide);
+		sHead.Init(psCore->sStair.x + GetSideStep(eUp).x, psCore->sStair.y + GetSideStep(eUp).y);
+		if (psCore->bGlass || (psCore->iStoreys < 2) || (GetChance(sHead.x, sHead.y, CH_UnderStair) % 100 >= UNDER_STAIR_CHANCE))
+		{
+			continue;
+		}
+		iThing = GetChance(sHead.x, sHead.y, CH_UnderStairThing);
+		for (i = 0; i < (int32)(sizeof(auiThings) / sizeof(uint16)); i++)
+		{
+			if (PutUnderStair(sHead, eUp, auiThings[(iThing + i) % (sizeof(auiThings) / sizeof(uint16))]))
+			{
+				break;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A fine cell in from the end that's highest, where there may be a wall.
+// False if it would be in one, or in the flight.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomFurnisher::PutUnderStair(SInt32Vec2 sCell, ECitySide eBack, uint16 uiProp)
+{
+	const SPropShape*	psShape;
+	SInt32Vec3			sFine;
+	int32				iLevel;
+	int32				x;
+	int32				y;
+	int32				z;
+
+	psShape = mpcGrid->GetPropTable()->Get(uiProp);
+	iLevel = mpcGrid->GetStoreyLevel(sCell.x, sCell.y, 0);
+	sFine.Init(psShape->asHomes[eBack].x - GetSideStep(eBack).x, psShape->asHomes[eBack].y - GetSideStep(eBack).y, psShape->iHomeHeight);
+	for (z = 0; z < psShape->iHeight; z++)
+	{
+		for (y = 0; y < psShape->asSizes[eBack].y; y++)
+		{
+			for (x = 0; x < psShape->asSizes[eBack].x; x++)
+			{
+				if ((mpcGrid->GetPropTable()->GetKind(uiProp, eBack, x, y, z) != FK_Air) &&
+					((sFine.x + x < 0) || (sFine.y + y < 0) || (sFine.x + x >= PATTERN_SIZE) || (sFine.y + y >= PATTERN_SIZE) ||
+					(mpcGrid->GetPatternKind(sCell.x * PATTERN_SIZE + sFine.x + x, sCell.y * PATTERN_SIZE + sFine.y + y, mpcGrid->GetStoreyHeight(sCell.x, sCell.y, 0) + sFine.z + z) != FK_Air)))
+				{
+					return false;
+				}
+			}
+		}
+	}
+	mpcGrid->AddProp(sCell.x, sCell.y, iLevel, sFine, uiProp, (uint8)eBack);
+	muiThings++;
+	return true;
 }
 
 

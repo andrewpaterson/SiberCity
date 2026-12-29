@@ -79,7 +79,7 @@ SInt32Vec3 CWayRooms::GetStepSpot(SCityWalker* psWalker, size uiStep)
 	{
 	case WK_Indoors:
 		psStep = psWalker->asIndoors.Get(uiStep);
-		return GetFineMiddle(psStep->sPlace, mpcWays->GetFloorHeight(psStep->sPlace, psStep->iStorey));
+		return GetFineMiddle(psStep->sPlace, mpcWays->GetFloorHeight(psStep->sPlace, psStep->iStorey) - (psStep->bHead ? WALK_UNITS : 0));	//Its last step is under the floor.
 	case WK_Over:
 		return mpcRoutes->GetSpotOver(psWalker->GetLeg()->uiCrossing, psWalker->GetLeg()->bBack ? (int32)(NumSteps(psWalker) - uiStep) : (int32)uiStep + 1);
 	default:

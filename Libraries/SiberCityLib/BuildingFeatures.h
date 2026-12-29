@@ -61,6 +61,7 @@ public:
 
 	bool		Get(int32 x, int32 y, int32 iLevel, SBuildingFeatures* psDest);
 	bool		GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest);
+	EStairKind	GetStairKind(int32 x, int32 y);
 	bool		IsNearCore(int32 x, int32 y);
 
 protected:

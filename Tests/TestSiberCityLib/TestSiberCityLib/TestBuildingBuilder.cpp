@@ -178,6 +178,7 @@ bool CanStand(CCityGrid* pcGrid, int32 x, int32 y, int32 z)
 //
 // How many places in a unit's flights a person couldn't stand: up the middle
 // of them, a fine cell along and one up each time, then across the landing.
+// Or all of them if they don't go up to the north or the west.
 //
 //////////////////////////////////////////////////////////////////////////
 int32 CountStairFaults(CCityGrid* pcGrid, SBuildingUnit* psUnit)
@@ -191,15 +192,15 @@ int32 CountStairFaults(CCityGrid* pcGrid, SBuildingUnit* psUnit)
 	int32		z;
 
 	sUp = GetSideStep((ECitySide)((psUnit->eStairSide + 2) & 3));
-	iFailed = 0;
+	iFailed = ((sUp.x > 0) || (sUp.y > 0)) ? 1 : 0;
 	for (iStorey = 0; iStorey < psUnit->iStoreys - 1; iStorey++)
 	{
 		for (iStep = -4; iStep < 20; iStep++)
 		{
-			//From the middle of the foot's first step.
-			x = psUnit->sStair.x * PATTERN_SIZE + ((sUp.x != 0) ? iStep : 4);
-			y = psUnit->sStair.y * PATTERN_SIZE + ((sUp.y != 0) ? iStep : 4);
-			z = iStorey * 16 + FLOOR_SURFACE_Z + ((iStep < 0) ? 0 : ((iStep >= 16) ? 16 : iStep + 1));
+			//From the middle of the foot's first step, which is level with the floor.
+			x = psUnit->sStair.x * PATTERN_SIZE + ((sUp.x != 0) ? PATTERN_SIZE - 1 - iStep : 4);
+			y = psUnit->sStair.y * PATTERN_SIZE + ((sUp.y != 0) ? PATTERN_SIZE - 1 - iStep : 4);
+			z = iStorey * 16 + FLOOR_SURFACE_Z + ((iStep < 0) ? 0 : ((iStep >= 16) ? 16 : iStep));
 			iFailed += CanStand(pcGrid, x, y, z) ? 0 : 1;
 		}
 	}

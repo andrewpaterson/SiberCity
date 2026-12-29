@@ -31,6 +31,27 @@ static const uint16	gauiFinishKinds[IF_Max] = {FK_InsidePlaster, FK_InsidePanel,
 static const uint16	gauiFloorKinds[IL_Max] = {FK_Air, FK_Carpet, FK_FloorTile, FK_BareFloor, FK_PatternedCarpet, FK_Lino, FK_RaisedFloorTile, FK_TreadPlate, FK_LitFloor};
 
 
+#define STAIR_THICK		2		//Fine cells of what holds a step up.
+#define BANISTER_HIGH	5
+
+
+struct SStairStyle
+{
+	uint16	uiTread;
+	uint16	uiSide;
+	uint16	uiBanister;
+	uint16	uiRailing;		//Round the hole.
+};
+
+
+static const SStairStyle	gasStairStyles[SK_Max] =
+{
+	{FK_ConcreteTread,	FK_ConcreteStair,	FK_Banister,		FK_LandingRailing},
+	{FK_SteelTread,		FK_SteelStair,		FK_Banister,		FK_LandingRailing},
+	{FK_WoodenTread,	FK_WoodenStair,		FK_WoodenBanister,	FK_WoodenLandingRailing},
+};
+
+
 const SBuildingStyle	gasBuildingStyles[BS_Max] =
 {
 	{"concrete slab",	FK_Concrete,				FK_WindowFrame,		FK_GlassPane,		WS_Ribbon,	FK_Carpet,			FK_RoofGravel,		FK_CopingStone,	FK_InsidePlaster},
@@ -253,6 +274,17 @@ static void MakeOpening(SFinePattern* psPattern, EWallOpening eOpening, ECitySid
 
 //////////////////////////////////////////////////////////////////////////
 //
+// What's walked on in a room, or by a stair.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint16 GetFloorKind(const SBuildingFeatures* psFeatures)
+{
+	return (psFeatures->uiFloor == IL_Style) ? gasBuildingStyles[psFeatures->uiStyle].uiFloor : gauiFloorKinds[psFeatures->uiFloor];
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
@@ -268,7 +300,7 @@ static void MakeStorey(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	if (!bUpper)
 	{
 		FillPattern(psPattern, 0, 0, 0, 8, 8, FLOOR_SURFACE_Z, FK_FloorSlab);
-		FillPattern(psPattern, 0, 0, FLOOR_SURFACE_Z, 8, 8, FLOOR_SURFACE_Z + 1, (psFeatures->uiFloor == IL_Style) ? psStyle->uiFloor : gauiFloorKinds[psFeatures->uiFloor]);
+		FillPattern(psPattern, 0, 0, FLOOR_SURFACE_Z, 8, 8, FLOOR_SURFACE_Z + 1, GetFloorKind(psFeatures));
 	}
 	if (psFeatures->uiThing == IT_Column)
 	{
@@ -512,54 +544,107 @@ static void MakeRoof(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Some of a stair's game cell, at a height over its storey's lowest, if it's on this level.  iIn is from the side that it goes up from.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FillStair(SBuildingFeatures* psFeatures, SFinePattern* psPattern, int32 iFrom, int32 iTo, int32 iIn, int32 iLow, int32 iHigh, uint16 uiKind)
+{
+	int32	iUp;
+	int32	iAlong;
+	int32	z;
+	int32	x;
+	int32	y;
+
+	iUp = (psFeatures->uiUpper != 0) ? PATTERN_SIZE : 0;
+	for (z = Greater(iLow - iUp, 0); z < Lesser(iHigh - iUp, PATTERN_SIZE); z++)
+	{
+		for (iAlong = iFrom; iAlong < iTo; iAlong++)
+		{
+			GetSidePlace((ECitySide)psFeatures->uiSide, iAlong, iIn, &x, &y);
+			if (psPattern->auiKinds[GetFineIndex(x, y, z)] == FK_Air)
+			{
+				psPattern->auiKinds[GetFineIndex(x, y, z)] = uiKind;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Some of the flight that starts on a storey iUp fine cells over this one, or under it: a step, what holds it up and the banisters on
+// both sides of it.  A banister's a fine cell in from an inside wall, which
+// is as thick as that.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeSteps(SBuildingFeatures* psFeatures, SFinePattern* psPattern, int32 iFirst, int32 iUp, bool bSolid)
+{
+	const SStairStyle*	psStyle;
+	int32				iLeft;
+	int32				iRight;
+	int32				iTop;
+	int32				i;
+
+	psStyle = &gasStairStyles[psFeatures->uiThing];
+	iLeft = ((psFeatures->uiInside & (1 << GetSideBefore(psFeatures->uiSide))) != 0) ? 1 : 0;
+	iRight = PATTERN_SIZE - 1 - (((psFeatures->uiInside & (1 << GetSideAfter(psFeatures->uiSide))) != 0) ? 1 : 0);
+	for (i = 0; i < PATTERN_SIZE; i++)
+	{
+		iTop = iUp + PROP_FOOT + iFirst + i;
+		FillStair(psFeatures, psPattern, 0, PATTERN_SIZE, i, iTop - 1, iTop, psStyle->uiTread);
+		FillStair(psFeatures, psPattern, 0, PATTERN_SIZE, i, bSolid ? FLOOR_SURFACE_Z : (iTop - 1 - STAIR_THICK), iTop - 1, psStyle->uiSide);
+		FillStair(psFeatures, psPattern, iLeft, iLeft + 1, i, iTop, iTop + BANISTER_HIGH, psStyle->uiBanister);
+		FillStair(psFeatures, psPattern, iRight, iRight + 1, i, iTop, iTop + BANISTER_HIGH, psStyle->uiBanister);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // A flight goes up a fine cell for each it goes along, 16 in two game
-// cells, so its last step is level with the floor above.  There's no slab
-// where the flight below comes up.
+// cells, and its last step is one under the floor above.  On the ground its
+// lower half is solid, and there's a floor under the rest of it.  Over that
+// it's open to the flight below, which comes up through the floor, with a
+// railing along both sides and at the foot if no flight starts there.
 //
 //////////////////////////////////////////////////////////////////////////
 static void MakeStair(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 {
-	ECitySide	eSide;
-	int32		iStep;
-	int32		iFirst;
-	int32		iHigh;
+	uint16	uiRailing;
+	int32	iFirst;
+	int32	i;
+	bool	bHead;
+	bool	bFlight;
 
-	eSide = (ECitySide)psFeatures->uiSide;
-	if ((psFeatures->uiUpper == 0) && (psFeatures->uiBottom != 0))
+	bHead = (psFeatures->uiPart == BP_StairHead) || (psFeatures->uiPart == BP_StairTop);
+	bFlight = (psFeatures->uiPart == BP_StairHead) || (psFeatures->uiPart == BP_StairFoot);
+	iFirst = bHead ? PATTERN_SIZE : 0;
+	uiRailing = gasStairStyles[psFeatures->uiThing].uiRailing;
+	if ((psFeatures->uiBottom != 0) && (psFeatures->uiUpper == 0))
 	{
-		FillPattern(psPattern, 0, 0, 0, 8, 8, FLOOR_SURFACE_Z, FK_FloorSlab);
-		FillPattern(psPattern, 0, 0, FLOOR_SURFACE_Z, 8, 8, FLOOR_SURFACE_Z + 1, FK_Concrete);
-	}
-
-	if (psFeatures->uiPart == BP_StairWell)
-	{
-		if (psFeatures->uiUpper == 0)
+		FillPattern(psPattern, 0, 0, 0, PATTERN_SIZE, PATTERN_SIZE, FLOOR_SURFACE_Z, FK_FloorSlab);
+		if (bHead)
 		{
-			FillSide(psPattern, eSide, 0, 8, 0, 1, 1, 6, FK_Railing);
+			FillPattern(psPattern, 0, 0, FLOOR_SURFACE_Z, PATTERN_SIZE, PATTERN_SIZE, FLOOR_SURFACE_Z + 1, GetFloorKind(psFeatures));
 		}
+	}
+	if (bFlight)
+	{
+		MakeSteps(psFeatures, psPattern, iFirst, 0, !bHead && (psFeatures->uiBottom != 0));
+	}
+	if (psFeatures->uiBottom != 0)
+	{
 		return;
 	}
-
-	iFirst = (psFeatures->uiPart == BP_StairHead) ? PATTERN_SIZE : 0;
-	for (iStep = 0; iStep < PATTERN_SIZE; iStep++)
+	MakeSteps(psFeatures, psPattern, iFirst, -LEVELS_IN_STOREY * PATTERN_SIZE, false);
+	for (i = 0; i < PATTERN_SIZE; i++)
 	{
-		iHigh = FLOOR_SURFACE_Z + 1 + iFirst + iStep - ((psFeatures->uiUpper != 0) ? PATTERN_SIZE : 0);
-		if ((iHigh >= 0) && (iHigh < PATTERN_SIZE))
-		{
-			FillSide(psPattern, eSide, 0, 8, iStep, iStep + 1, iHigh, iHigh + 1, FK_StairStep);
-		}
-		if ((iHigh >= 1) && (iHigh <= PATTERN_SIZE))
-		{
-			FillSide(psPattern, eSide, 0, 8, iStep, iStep + 1, iHigh - 1, iHigh, FK_Concrete);
-		}
+		FillStair(psFeatures, psPattern, 0, 1, i, PROP_FOOT, PROP_FOOT + BANISTER_HIGH, uiRailing);
+		FillStair(psFeatures, psPattern, PATTERN_SIZE - 1, PATTERN_SIZE, i, PROP_FOOT, PROP_FOOT + BANISTER_HIGH, uiRailing);
 	}
-
-	//The last steps of the flight below, which come up through this floor.
-	if ((psFeatures->uiPart == BP_StairHead) && (psFeatures->uiUpper == 0) && (psFeatures->uiBottom == 0))
+	if (psFeatures->uiPart == BP_StairWell)
 	{
-		FillSide(psPattern, eSide, 0, 8, 6, 7, 0, 1, FK_StairStep);
-		FillSide(psPattern, eSide, 0, 8, 7, 8, 0, 1, FK_Concrete);
-		FillSide(psPattern, eSide, 0, 8, 7, 8, 1, 2, FK_StairStep);
+		FillStair(psFeatures, psPattern, 0, PATTERN_SIZE, 0, PROP_FOOT, PROP_FOOT + BANISTER_HIGH, uiRailing);
 	}
 }
 
@@ -668,6 +753,7 @@ void MakeBuildingPattern(SBuildingFeatures* psFeatures, SFinePattern* psPattern)
 	case BP_StairFoot:
 	case BP_StairHead:
 	case BP_StairWell:
+	case BP_StairTop:
 		MakeStair(psFeatures, psPattern);
 		MakeInsideWalls(psFeatures, psPattern);
 		break;

@@ -95,6 +95,8 @@ protected:
 	static void		ShareRooms(void* pvShare, size uiFrom, size uiEnd);
 	void			FurnishPart(size uiPart);
 	void			PutInCity(size uiFrom, size uiEnd);
+	void			PutUnderStairs(void);
+	bool			PutUnderStair(SInt32Vec2 sCell, ECitySide eBack, uint16 uiProp);
 	void			FurnishHome(size uiHome);
 	void			Furnish(size uiRoom, int32 iBeds, int32* piPut);
 	uint8			GetHomeKind(SCityRoom* psRoom);

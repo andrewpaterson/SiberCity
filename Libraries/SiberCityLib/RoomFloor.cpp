@@ -100,6 +100,10 @@ uint64 CFloorPatterns::GetFilled(STurnedPattern sPattern, bool bRoom)
 			}
 		}
 	}
+	for (i = 0; i < PATTERN_CELLS; i++)
+	{
+		uiFilled = IsIndoorStair(psPattern->auiKinds[i]) ? ~(uint64)0 : uiFilled;	//Nobody goes under a flight or into the hole of one, and one is stepped on to from beside it.
+	}
 	*mauiFilled.Get(uiIndex) = uiFilled;
 	*mauiKnown.Get(uiIndex) = 1;
 	return uiFilled;

@@ -59,6 +59,12 @@ enum EGuideFace
 };
 
 
+//Pixels over the slope that a flight's steps are on.
+#define BANISTER_RAIL		19
+#define BANISTER_RAIL_HIGH	4
+#define LANDING_RAIL_Z		4		//Fine cells over the floor.
+
+
 //Of 100.
 static const int32	gaiFacePercents[GF_Max] = {100, 58, 78};
 
@@ -305,9 +311,10 @@ ARGB32 GetSideColour(uint16 uiKind, ECitySide eSide)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+static bool IsRailing(uint16 uiKind) { return (uiKind == FK_Railing) || (uiKind == FK_LandingRailing) || (uiKind == FK_WoodenLandingRailing); }
 static bool IsFence(uint16 uiKind)
 {
-	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || (uiKind == FK_Railing) || (uiKind == FK_CellBars) || (uiKind == FK_LiftGlass);
+	return (uiKind == FK_ChainLinkFence) || (uiKind == FK_SubstationFence) || IsRailing(uiKind) || IsBanister(uiKind) || (uiKind == FK_CellBars) || (uiKind == FK_LiftGlass);
 }
 
 
@@ -332,7 +339,7 @@ static bool IsFenceCorner(const SFinePattern* psPattern, const SGuideHit* psHit)
 {
 	int32	z;
 
-	if ((psHit->uiKind != FK_Railing) || ((psHit->x != 0) && (psHit->x != PATTERN_SIZE - 1)) || ((psHit->y != 0) && (psHit->y != PATTERN_SIZE - 1)))
+	if (!IsRailing(psHit->uiKind) || ((psHit->x != 0) && (psHit->x != PATTERN_SIZE - 1)) || ((psHit->y != 0) && (psHit->y != PATTERN_SIZE - 1)))
 	{
 		return false;
 	}
@@ -344,6 +351,46 @@ static bool IsFenceCorner(const SFinePattern* psPattern, const SGuideHit* psHit)
 		}
 	}
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The banister of a flight, which goes up to the west or the north by a fine
+// cell for each along it, and so in line from one pattern to the next: a
+// rail that slopes with it, on a post to every step.
+//
+//////////////////////////////////////////////////////////////////////////
+static EFencePixel GetBanisterPixel(const SFinePattern* psPattern, const SGuideHit* psHit)
+{
+	int32	iAcross;
+	int32	iAlong;
+	int32	iOver;
+	int32	z;
+	bool	bAlong;
+
+	bAlong = false;
+	for (z = 0; z < PATTERN_SIZE; z++)
+	{
+		bAlong = bAlong || (psPattern->auiKinds[(psHit->eFace == GF_East) ? GetFineIndex(psHit->x, (psHit->y > 0) ? psHit->y - 1 : 1, z) : GetFineIndex((psHit->x > 0) ? psHit->x - 1 : 1, psHit->y, z)] == psHit->uiKind);
+	}
+	if (!bAlong)
+	{
+		return FP_Hole;
+	}
+	iAcross = GetAcross(psHit, CELL_HALF_WIDTH);
+	iAlong = (psHit->eFace == GF_East) ? iAcross : (CELL_HALF_WIDTH - 1 - iAcross);
+	iOver = psHit->iHigh * FINE_HEIGHT / (2 * GUIDE_HEIGHT_STEPS) - PROP_FOOT * FINE_HEIGHT - iAlong * FINE_HEIGHT * PATTERN_SIZE / CELL_HALF_WIDTH;
+	iOver = (iOver + 2 * PATTERN_SIZE * FINE_HEIGHT) % (PATTERN_SIZE * FINE_HEIGHT);
+	if (iOver >= PATTERN_SIZE * FINE_HEIGHT - FINE_HEIGHT)
+	{
+		iOver -= PATTERN_SIZE * FINE_HEIGHT;	//Under the slope, by a step's edge.
+	}
+	if ((iOver >= BANISTER_RAIL) && (iOver < BANISTER_RAIL + BANISTER_RAIL_HIGH))
+	{
+		return FP_Rail;
+	}
+	return ((iOver < BANISTER_RAIL) && (iAlong % (CELL_HALF_WIDTH / PATTERN_SIZE) == 2)) ? FP_Wire : FP_Hole;
 }
 
 
@@ -363,6 +410,10 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 	{
 		return FP_Hole;
 	}
+	if (IsBanister(psHit->uiKind))
+	{
+		return GetBanisterPixel(psPattern, psHit);
+	}
 	uiBeside = (psHit->eFace == GF_East) ? GetFineIndex(psHit->x, (psHit->y > 0) ? psHit->y - 1 : 1, psHit->z) : GetFineIndex((psHit->x > 0) ? psHit->x - 1 : 1, psHit->y, psHit->z);
 	if ((psPattern->auiKinds[uiBeside] != psHit->uiKind) && !IsFenceCorner(psPattern, psHit))
 	{
@@ -381,11 +432,15 @@ static EFencePixel GetFencePixel(const SFinePattern* psPattern, const SGuideHit*
 		//Clear, but for its frame and what glints in it.
 		return ((iAcross == 0) || (iAcross == CELL_HALF_WIDTH - 1) || (iUp < LIFT_GLASS_BEAM)) ? FP_Rail : (((iAcross + iUp) % LIFT_GLASS_GLINT == 0) ? FP_Wire : FP_Hole);
 	}
+	if (((psHit->uiKind == FK_LandingRailing) || (psHit->uiKind == FK_WoodenLandingRailing)) && (psHit->z < PROP_FOOT + LANDING_RAIL_Z))
+	{
+		return (iAcross % 4 == 0) ? FP_Wire : FP_Hole;	//The flight over it may leave it only its posts.
+	}
 	if ((iAcross % (CELL_HALF_WIDTH / 2) == 0) || ((iUp % FINE_HEIGHT == FINE_HEIGHT - 1) && ((psHit->z == PATTERN_SIZE - 1) || (psPattern->auiKinds[GetFineIndex(psHit->x, psHit->y, psHit->z + 1)] != psHit->uiKind))))
 	{
 		return FP_Rail;
 	}
-	if (psHit->uiKind == FK_Railing)
+	if (IsRailing(psHit->uiKind))
 	{
 		return (iAcross % 4 == 0) ? FP_Wire : FP_Hole;
 	}
@@ -503,6 +558,8 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 	int32			iAcross;
 	int32			iDown;
 	int32			iIn;		//Fine cells in from the side away from who's looking.
+	int32			iX;
+	int32			iY;
 
 	if ((pcFacades == NULL) || (psHit->z < 0))
 	{
@@ -510,8 +567,15 @@ static bool GetPaintedColour(SGuideWalls* psWalls, CFacades* pcFacades, const SF
 	}
 	if (psHit->eFace == GF_Top)
 	{
-		iAcross = ((psHit->iX - psHit->iY) / 4 + PICTURE_WIDTH - 1) / 2;
-		iDown = (psHit->iX + psHit->iY) * GROUND_HEIGHT / (2 * PATTERN_SIZE * GUIDE_ACROSS);
+		iX = psHit->iX;
+		iY = psHit->iY;
+		if (IsIndoorTread(psHit->uiKind) && (psPattern->auiKinds[GetFineIndex(PATTERN_SIZE / 2, psHit->y, psHit->z)] != psHit->uiKind))
+		{
+			iX = psHit->iY;		//It's painted as a step that goes along x, and this one goes along y.
+			iY = psHit->iX;
+		}
+		iAcross = ((iX - iY) / 4 + PICTURE_WIDTH - 1) / 2;
+		iDown = (iX + iY) * GROUND_HEIGHT / (2 * PATTERN_SIZE * GUIDE_ACROSS);
 		return pcFacades->GetGround(psHit->uiKind, Lesser(Greater(iAcross, 0), GROUND_WIDTH - 1), Lesser(Greater(iDown, 0), GROUND_HEIGHT - 1), psWalls->psLook, psDest);
 	}
 	iAcross = GetAcross(psHit, FACADE_WIDTH);
@@ -800,13 +864,13 @@ static bool FindGuideHit(SGuideHit* psHit, const SFinePattern* psPattern, uint8 
 //////////////////////////////////////////////////////////////////////////
 static bool IsCutOff(const SFinePattern* psPattern, const SFinePattern* psWhole, ERoomPart ePart, int32 x, int32 y, int32 z)
 {
-	if ((x < 0) || (y < 0) || (x >= PATTERN_SIZE) || (y >= PATTERN_SIZE) || (psPattern->auiKinds[GetFineIndex(x, y, z)] == FK_Air))
+	if ((x < 0) || (y < 0) || (x >= PATTERN_SIZE) || (y >= PATTERN_SIZE) || (psPattern->auiKinds[GetFineIndex(x, y, z)] == FK_Air) || IsIndoorStair(psPattern->auiKinds[GetFineIndex(x, y, z)]))
 	{
 		return false;
 	}
 	if (z == PATTERN_SIZE - 1)
 	{
-		return ePart == RP_Far;
+		return IsFarPart(ePart);
 	}
 	return (psWhole->auiKinds[GetFineIndex(x, y, z + 1)] != FK_Air) && (psPattern->auiKinds[GetFineIndex(x, y, z + 1)] == FK_Air);
 }
@@ -826,7 +890,7 @@ static bool GetCutColour(const SGuideHit* psHit, const SFinePattern* psPattern, 
 	int32				y;
 	bool				bEdge;
 
-	if (((ePart != RP_Cut) && (ePart != RP_Far)) || (psHit->eFace != GF_Top) || (psHit->z < 0) || !IsCutOff(psPattern, psWhole, ePart, psHit->x, psHit->y, psHit->z))
+	if (((ePart != RP_Cut) && !IsFarPart(ePart)) || (psHit->eFace != GF_Top) || (psHit->z < 0) || !IsCutOff(psPattern, psWhole, ePart, psHit->x, psHit->y, psHit->z))
 	{
 		return false;
 	}

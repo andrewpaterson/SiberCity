@@ -322,6 +322,16 @@ const SFineKind	gasFineKinds[] =
 	{FK_TinRoof,						"tin roof",							80,		92,		88,		FC_Wall,		KIND_SOLID, 0},
 	{FK_LiftGlass,						"clear glass in a steel frame",		96,		118,	122,	FC_Glass,		KIND_SOLID | KIND_SEE_THROUGH, 0},
 	{FK_GoodsLiftFrame,					"yellow steel",						186,	142,	66,		FC_Wall,		KIND_SOLID, 0},
+	{FK_ConcreteTread,					"worn concrete stair tread",		66,		84,		82,		FC_Stair,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_SteelTread,						"steel stair tread",				60,		78,		84,		FC_Stair,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_WoodenTread,					"wooden stair tread",				92,		74,		56,		FC_Stair,		KIND_SOLID | KIND_WALKABLE, 0},
+	{FK_ConcreteStair,					"side of a concrete stair",			54,		70,		70,		FC_Wall,		KIND_SOLID, 0},
+	{FK_SteelStair,						"side of a steel stair",			42,		56,		62,		FC_Wall,		KIND_SOLID, 0},
+	{FK_WoodenStair,					"side of a wooden stair",			72,		58,		46,		FC_Wall,		KIND_SOLID, 0},
+	{FK_Banister,						"steel banister",					110,	132,	130,	FC_Barrier,		KIND_SOLID | KIND_SEE_THROUGH, 0},
+	{FK_WoodenBanister,					"wooden banister",					128,	98,		68,		FC_Barrier,		KIND_SOLID | KIND_SEE_THROUGH, 0},
+	{FK_LandingRailing,					"steel landing railing",			110,	132,	130,	FC_Barrier,		KIND_SOLID | KIND_SEE_THROUGH, 0},
+	{FK_WoodenLandingRailing,			"wooden landing railing",			128,	98,		68,		FC_Barrier,		KIND_SOLID | KIND_SEE_THROUGH, 0},
 };
 static_assert(NUM_ROWS(gasFineKinds) == FK_Max, "A row for each kind of fine cell.");
 
@@ -364,6 +374,9 @@ bool IsRisingDoorKind(uint16 uiKind) { return (uiKind == FK_RollerShutter) || (u
 // Ground that's been laid, which nothing grows out of while it's whole: a road's, a pavement's or a yard's concrete.
 //
 //////////////////////////////////////////////////////////////////////////
+bool IsIndoorTread(uint16 uiKind) { return (uiKind >= FK_ConcreteTread) && (uiKind <= FK_WoodenTread); }
+bool IsBanister(uint16 uiKind) { return (uiKind == FK_Banister) || (uiKind == FK_WoodenBanister); }
+bool IsIndoorStair(uint16 uiKind) { return (uiKind >= FK_ConcreteTread) && (uiKind <= FK_WoodenLandingRailing); }
 bool IsHardGround(uint16 uiKind) { return (GetFineKind(uiKind)->eClass == FC_Road) || (GetFineKind(uiKind)->eClass == FC_Pavement) || (uiKind == FK_Concrete); }
 
 

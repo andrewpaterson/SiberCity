@@ -264,7 +264,7 @@ bool CBuildingFeatures::GetRoom(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 	psDest->uiInsideDoor = (uint8)(psCell->uiDoors >> ROOM_DOOR_SHIFT);
 	psDest->uiFinish = (psCell->uiWalls != 0) ? psKind->uiFinish : (uint8)0;
 	psDest->uiBars = GetBars(x, y, iStorey, psCell);
-	psDest->uiFloor = ((psDest->uiPart == BP_Storey) && (psDest->uiUpper == 0)) ? psKind->uiFloor : (uint8)0;
+	psDest->uiFloor = (psDest->uiPart == BP_Storey) ? ((psDest->uiUpper == 0) ? psKind->uiFloor : (uint8)0) : psDest->uiFloor;	//A stair's is what's round it.
 	for (iSide = 0; (iSide < CS_Max) && (psDest->uiPart == BP_Storey) && (psDest->uiOpening == WO_Window); iSide++)
 	{
 		if ((psCell->uiRoofDoors & (1 << iSide)) != 0)
@@ -573,13 +573,16 @@ uint8 CBuildingFeatures::GetIndoorThing(int32 x, int32 y, int32 iStorey)
 //////////////////////////////////////////////////////////////////////////
 //
 // False if the cell isn't of a stair or a lift.  There's no flight up from
-// the top storey, only the hole that the one below comes up in.
+// the top storey, only the hole that the one below comes up in.  What's
+// under the flight on the ground is the floor that's round it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatures* psDest)
 {
 	SBuildingUnit*	psUnit;
+	SRoomCell*		psBeside;
 	SInt32Vec2		sStep;
+	uint8			uiStyle;
 	bool			bTop;
 
 	psUnit = mpcBuildings->GetUnit(x, y);
@@ -587,6 +590,9 @@ bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 	{
 		return false;
 	}
+	uiStyle = psDest->uiStyle;
+	psDest->uiStyle = 0;
+	psDest->uiBottom = (iStorey == 0) ? 1 : 0;
 	bTop = iStorey == mpcBuildings->GetStoreys(x, y) - 1;
 	sStep = GetSideStep(GetOppositeSide(psUnit->eStairSide));
 	if (psUnit->bLift && (x == psUnit->sLift.x) && (y == psUnit->sLift.y))
@@ -605,19 +611,55 @@ bool CBuildingFeatures::GetCore(int32 x, int32 y, int32 iStorey, SBuildingFeatur
 	{
 		psDest->uiPart = bTop ? BP_StairWell : BP_StairFoot;
 		psDest->uiSide = (uint8)psUnit->eStairSide;
+		psDest->uiThing = (uint8)GetStairKind(x, y);
 	}
 	else if ((x == psUnit->sStair.x + sStep.x) && (y == psUnit->sStair.y + sStep.y))
 	{
-		psDest->uiPart = (bTop && (psDest->uiUpper != 0)) ? BP_StairWell : BP_StairHead;
+		psDest->uiPart = bTop ? BP_StairTop : BP_StairHead;
 		psDest->uiSide = (uint8)psUnit->eStairSide;
+		psDest->uiThing = (uint8)GetStairKind(x, y);
+		if ((iStorey == 0) && (psDest->uiUpper == 0))
+		{
+			psBeside = (mpcRooms != NULL) ? mpcRooms->GetCell(x + sStep.x, y + sStep.y, iStorey) : NULL;
+			psDest->uiFloor = ((psBeside != NULL) && (psBeside->uiRoom != CITY_NONE)) ? gasRoomKinds[mpcRooms->GetRoom(psBeside->uiRoom)->uiKind].uiFloor : (uint8)IL_Style;
+			psDest->uiStyle = (psDest->uiFloor == IL_Style) ? uiStyle : (uint8)0;
+		}
 	}
 	else
 	{
+		psDest->uiStyle = uiStyle;
+		psDest->uiBottom = 0;
 		return false;
 	}
-	psDest->uiStyle = 0;
-	psDest->uiBottom = (iStorey == 0) ? 1 : 0;
 	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Wood where people live, steel where things are made and kept, and concrete
+// elsewhere.
+//
+//////////////////////////////////////////////////////////////////////////
+EStairKind CBuildingFeatures::GetStairKind(int32 x, int32 y)
+{
+	switch (mpcLayout->GetLotAt(x, y)->eUse)
+	{
+	case LU_Factory:
+	case LU_Warehouse:
+	case LU_PowerStation:
+	case LU_DataHall:
+	case LU_Prison:
+		return SK_Steel;
+	case LU_Shops:
+	case LU_Hotel:
+	case LU_Stack:
+		return SK_Wooden;
+	case LU_Apartments:
+		return mpcBuildings->GetUnit(x, y)->bLift ? SK_Concrete : SK_Wooden;
+	default:
+		return SK_Concrete;
+	}
 }
 
 
@@ -724,7 +766,7 @@ void CBuildingFeatures::GetRoof(int32 x, int32 y, SBuildingFeatures* psDest)
 			psDest->uiThing = RT_Billboard;
 			psDest->uiSide = (uint8)psLot->eFront;
 		}
-		else if ((iStoreys >= BEACON_STOREYS) && psUnit->bCore && (x == psUnit->sStair.x) && (y == psUnit->sStair.y))
+		else if ((iStoreys >= BEACON_STOREYS) && psUnit->bCore && (x == GetStairCorner(psUnit).x) && (y == GetStairCorner(psUnit).y))
 		{
 			psDest->uiThing = RT_Antenna;
 		}
@@ -952,6 +994,7 @@ uint8 CBuildingFeatures::GetFences(int32 x, int32 y)
 bool CBuildingFeatures::IsNearCore(int32 x, int32 y)
 {
 	SBuildingUnit*	psUnit;
+	SInt32Vec2		sCorner;
 	CInt32Rect		cRect;
 
 	psUnit = mpcBuildings->GetUnit(x, y);
@@ -959,6 +1002,7 @@ bool CBuildingFeatures::IsNearCore(int32 x, int32 y)
 	{
 		return false;
 	}
-	cRect.Init(psUnit->sStair.x - 1, psUnit->sStair.y - 1, psUnit->sStair.x - 1 + UNIT_CORE, psUnit->sStair.y - 1 + UNIT_CORE);
+	sCorner = GetStairCorner(psUnit);
+	cRect.Init(sCorner.x - 1, sCorner.y - 1, sCorner.x - 1 + UNIT_CORE, sCorner.y - 1 + UNIT_CORE);
 	return cRect.ContainsPoint(x, y);
 }
