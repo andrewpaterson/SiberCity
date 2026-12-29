@@ -274,6 +274,7 @@ extern const SPersonSlot	gasPersonSlots[PS_Max];
 extern const SPersonJoint	gaaasPersonHips[PB_Max][PERSON_FACES][PERSON_LEG_FRAMES];		//From the feet's place.
 extern const SPersonJoint	gaaasPersonHeads[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES];		//From the hips.
 extern const SPersonJoint	gaaasPersonHands[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES];		//What's carried in front or worked with, from the hips.
+extern const SPersonJoint	gaaasPersonTurnedHands[PB_Max][PERSON_FACES * 2][PERSON_ARM_FRAMES];	//The same of whoever's turned: TURNED_FACES.
 extern const uint8			gauiPersonHeadFrames[PERSON_ARM_FRAMES];
 extern const uint8			gauiPersonPackFrames[PERSON_ARM_FRAMES];
 extern const uint8			gauiPersonShins[WM_Max];		//EPersonTag, that a middle has on the shins under it.

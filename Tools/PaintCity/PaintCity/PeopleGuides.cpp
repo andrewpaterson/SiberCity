@@ -29,7 +29,6 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "SiberCityLib/CityLayout.h"
 
 
-#define PAIR_WIDE		64			//Half of a sheet, from in front and then from behind.
 #define PAGE_SIZE		128
 #define FOOT_ROW		61			//The lowest there's to be anything in.
 #define POSE_SHEETS		2
@@ -56,6 +55,9 @@ const CGuideMaker::SGuideKind	CGuideMaker::gasKinds[] =
 	{"lying", &CGuideMaker::MakeLying, LIES_FILE, LIE_FIELDS, false},
 	{"starts", &CGuideMaker::MakeStarts, ANIMATIONS_FILE, ANIMATION_FIELDS, false},
 	{"turned", &CGuideMaker::MakeTurned},
+	{"turned-standing", &CGuideMaker::MakeTurnedStanding},
+	{"turned-steps", &CGuideMaker::MakeTurnedSteps},
+	{"turned-starts", &CGuideMaker::MakeTurnedStarts},
 	{"runs", &CGuideMaker::MakeRuns, RUNS_FILE, STEP_FIELDS, true},
 	{"walks-behind", &CGuideMaker::MakeWalksBehind, WALKS_BACK_FILE, STEP_FIELDS, true},
 	{"walks-in-front", &CGuideMaker::MakeWalksInFront, WALKS_FRONT_FILE, STEP_FIELDS, true},
@@ -555,6 +557,36 @@ bool CGuideMaker::MakeLying(const SGuideWanted* psWanted)
 bool CGuideMaker::MakeTurned(const SGuideWanted* psWanted)
 {
 	return MakeTurnedGuide(&mcPaintings, psWanted->ePerson);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGuideMaker::MakeTurnedStanding(const SGuideWanted* psWanted)
+{
+	return ::MakeTurnedStanding(&mcPaintings, psWanted->ePerson);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGuideMaker::MakeTurnedSteps(const SGuideWanted* psWanted)
+{
+	return ::MakeTurnedSteps(&mcPaintings, psWanted->ePerson);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CGuideMaker::MakeTurnedStarts(const SGuideWanted* psWanted)
+{
+	return ::MakeTurnedStarts(&mcPaintings, psWanted->ePerson);
 }
 
 

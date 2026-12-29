@@ -974,7 +974,7 @@ static const SLentPose	gasLentPoses[] =
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void LendPose(SGamePerson* psPerson, EFigurePose ePose, EFigurePose eFrom, bool bLegs)
+void LendPose(SGamePerson* psPerson, EFigurePose ePose, EFigurePose eFrom, bool bLegs)
 {
 	SGameFrame*			psTo;
 	const SGameFrame*	psFrom;

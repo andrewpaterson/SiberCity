@@ -32,7 +32,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SCommand	gasPeopleCommands[] =
 {
-	{"guide",	1,	MakePeopleGuides,	"<kind> [people...]",	"what somebody's painted over, in scripts/peoplepainted/guides: pairs, heads, paste, poses, arms, lying, starts, turned, runs, walks-behind, walks-in-front, packs or things"},
+	{"guide",	1,	MakePeopleGuides,	"<kind> [people...]",	"what somebody's painted over, in scripts/peoplepainted/guides: pairs, heads, paste, poses, arms, lying, starts, turned, turned-standing, turned-steps, turned-starts, runs, walks-behind, walks-in-front, packs or things"},
 	{"guides",	0,	MakeOutfitGuides,	"",				"the outfits to paint: scripts/peoplemodels/painted/outfits <n> guide.png"},
 	{"painted",	0,	ListPaintedParts,	"",				"how much of each garment was painted the colour it's meant to be"},
 	{"finish",	0,	MakePeopleSheets,	"[styles...]",	"every part's sheet in every pose, or only those styles', and PeopleTables.h and .cpp"},
@@ -43,6 +43,7 @@ static const SCommand	gasPeopleCommands[] =
 	{"work",	1,	ShowWork,		"<people...>",	"them at everything that's done with the hands at work, as the game draws it, a picture for every two ticks: made/work <movement>.png"},
 	{"holding",	2,	ShowHolding,	"<people...>",	"each two of them holding each other, from nearest to furthest apart: made/holding.png"},
 	{"turning",	1,	ShowTurning,	"<people...>",	"each of them sitting all twelve ways, as a passenger and as a driver, as the game draws them: made/turning.png.  Then all of them in a bus and a car, with its top off and on, the first of them driving: made/turning in <vehicle>.png"},
+	{"going",	1,	ShowPeopleGoing,	"<people...>",	"each of them all twelve ways as the game draws them, a row to each: standing, standing with a crate, and eight steps of a walk, of a walk with a crate and of a run: made/going.png"},
 	{"changed",	1,	ShowChanged,	"<folder>",		"what isn't as it is on the sheets in a folder, a copy of Pictures/People/Painted, before and after: made/changed"},
 	{"cutouts",	0,	ShowCutouts,	"[people...]",	"how they were cut out of what was painted, before they're cut into parts: made/cutouts"},
 	{"pale",	0,	ShowPale,		"[people...]",	"them in another skin and hair, where what's wrongly taken for skin shows: made/pale.png"},

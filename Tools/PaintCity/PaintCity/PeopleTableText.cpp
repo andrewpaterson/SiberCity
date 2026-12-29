@@ -24,6 +24,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PeopleSheets.h"
 #include "PythonMath.h"
 #include "TextFiles.h"
+#include "TurnedCutout.h"
 
 
 #define TABLE_FACES		2
@@ -47,6 +48,7 @@ static const char	gszExterns[] =
 	"extern const SPersonJoint\tgaaasPersonHips[PB_Max][PERSON_FACES][PERSON_LEG_FRAMES];\t\t//From the feet's place.\n"
 	"extern const SPersonJoint\tgaaasPersonHeads[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES];\t\t//From the hips.\n"
 	"extern const SPersonJoint\tgaaasPersonHands[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES];\t\t//What's carried in front or worked with, from the hips.\n"
+	"extern const SPersonJoint\tgaaasPersonTurnedHands[PB_Max][PERSON_FACES * 2][PERSON_ARM_FRAMES];\t//The same of whoever's turned: TURNED_FACES.\n"
 	"extern const uint8\t\t\tgauiPersonHeadFrames[PERSON_ARM_FRAMES];\nextern const uint8\t\t\tgauiPersonPackFrames[PERSON_ARM_FRAMES];\n"
 	"extern const uint8\t\t\tgauiPersonShins[WM_Max];\t\t//EPersonTag, that a middle has on the shins under it.\n\n\n#endif // __PEOPLE_TABLES_H__\n";
 
@@ -243,11 +245,13 @@ static void AppendSlots(CChars* pszText)
 // A joint's place from another's, on the screen, and how much further south and east.
 //
 //////////////////////////////////////////////////////////////////////////
-static void AppendJoint(CChars* pszText, const SFloat64Vec3& p, bool bBack)
+static void AppendJoint(CChars* pszText, const SFloat64Vec3& sFrom, bool bBack, float64 fTurn = 0)
 {
+	SFloat64Vec3	p;
 	SFloat64Vec3	sSeen;
 	char			szJoint[64];
 
+	p = TurnRound(sFrom, fTurn);
 	sSeen = GetOnScreen(p, bBack);
 	snprintf(szJoint, sizeof(szJoint), "{%d, %d, %d}", (int)PyRound(sSeen.x), (int)PyRound(sSeen.y), (int)PyRound((bBack ? -1 : 1) * (p.x + p.y) * PERSON_NEAR));
 	pszText->Append(szJoint);
@@ -326,23 +330,25 @@ static SFloat64Vec3 FindHeld(EFigureBuild eBuild, const SArmFrames* psRow)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void AppendHands(CChars* pszText)
+static void AppendHands(CChars* pszText, bool bTurned)
 {
-	int32	iBuild;
-	int32	iFace;
-	int32	i;
+	const STurnedWay*	psWay;
+	int32				iBuild;
+	int32				iFace;
+	int32				i;
 
-	pszText->Append("const SPersonJoint\tgaaasPersonHands[PB_Max][PERSON_FACES][PERSON_ARM_FRAMES] =\n{\n");
+	pszText->Append("const SPersonJoint\t")->Append(bTurned ? "gaaasPersonTurnedHands[PB_Max][PERSON_FACES * 2]" : "gaaasPersonHands[PB_Max][PERSON_FACES]")->Append("[PERSON_ARM_FRAMES] =\n{\n");
 	for (iBuild = 0; iBuild < FB_Max; iBuild++)
 	{
 		pszText->Append("\t{\n");
-		for (iFace = 0; iFace < TABLE_FACES; iFace++)
+		for (iFace = 0; iFace < (bTurned ? TURNED_FACES : TABLE_FACES); iFace++)
 		{
+			psWay = &gasTurnedWays[bTurned ? gauiTurnedCells[iFace] : iFace];
 			pszText->Append("\t\t{");
 			for (i = 0; i < NumSlotFrames(WS_Top); i++)
 			{
 				pszText->Append((i == 0) ? "" : ", ");
-				AppendJoint(pszText, FindHeld((EFigureBuild)iBuild, &gasArmFrames[GetArmFrame(i).iPose]), iFace == 1);
+				AppendJoint(pszText, FindHeld((EFigureBuild)iBuild, &gasArmFrames[GetArmFrame(i).iPose]), psWay->bBack, psWay->fTurn);
 			}
 			pszText->Append("},\n");
 		}
@@ -432,7 +438,8 @@ bool WritePeopleTables(void)
 	AppendSlots(&szText);
 	AppendJointTable(&szText, "gaaasPersonHips", "PERSON_LEG_FRAMES", false);
 	AppendJointTable(&szText, "gaaasPersonHeads", "PERSON_ARM_FRAMES", true);
-	AppendHands(&szText);
+	AppendHands(&szText, false);
+	AppendHands(&szText, true);
 	AppendArmFrames(&szText, "gauiPersonHeadFrames", false);
 	AppendArmFrames(&szText, "gauiPersonPackFrames", true);
 	AppendShins(&szText);

@@ -68,6 +68,7 @@ CPixels			GetStanding(const CPaintings* pcPaintings, EPaintedPerson ePerson, boo
 CPaints			GetPalette(const CPaintings* pcPaintings, EPaintedPerson ePerson);					//The colours they were painted in, the most used first.
 CPixels			GetHead(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack);			//The painted head, from its joint, and a pixel round it, down to the chin.
 SDrawnPerson	DrawHeaded(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, const CPixels& cHead);		//The figure in a pose, with the painted head on it.  What each pixel's of is by the figure's own.
+SDrawnPerson	PutHeadOn(SDrawnPerson sDrawn, EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn, const CPixels& cHead);		//In place of the figure's own.
 bool			IsHandAtHead(EFigurePose ePose);													//Whether a hand's in front of it, or an arm.
 SCells			SplitCells(const CPixels& cSheet);
 SFitted			FitCell(const CPixels& cPixels);

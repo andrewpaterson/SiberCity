@@ -34,6 +34,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TURNING_BACKDROP	0xff202a2c
 #define TURNING_ACROSS		6
 #define TURNING_POSES		2
+#define GOING_STEPS			8
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -62,30 +63,83 @@ static void PutPicture(CSheet* pcSheet, CColourPicture* pcPicture, int32 iLeft, 
 
 //////////////////////////////////////////////////////////////////////////
 //
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawTwelve(CSheet* pcSheet, CPeoplePictures* pcPeople, const SPersonWear* psWear, EPersonPose ePose, uint32 uiFrame, EPersonThing eCarried, int32 iTop)
+{
+	const SCarrierPlace*	psPlace;
+	SPersonPicture*			psPicture;
+	uint8					uiHeading;
+
+	psPlace = &GetCarrier(VK_Bus)->asPlaces[1];
+	for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
+	{
+		pcPeople->Restart();
+		psPicture = pcPeople->Draw(psWear, ePose, GetCarrierFacing(psPlace, uiHeading), uiFrame, eCarried, GetCarrierTwist(uiHeading));
+		PutPicture(pcSheet, &psPicture->cColours, uiHeading * PERSON_PICTURE_WIDTH, iTop);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everybody's first row's them standing, the next carrying a crate, and then there's each step of a walk, of the same with a crate, and of
+// a run.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool ShowGoing(CPeoplePictures* pcPeople, const SPersonWear* asWear, int32 iPeople)
+{
+	static const EPersonPose	aePoses[] = {PO_Walking, PO_WalkingForward, PO_Running};
+	const SPersonWear*			psWear;
+	CSheet						cSheet;
+	int32						iRows;
+	int32						iTop;
+	int32						i;
+	uint32						uiStep;
+	bool						bResult;
+
+	iRows = 2 + (int32)(sizeof(aePoses) / sizeof(EPersonPose)) * GOING_STEPS;
+	cSheet.Init(VEHICLE_HEADINGS * PERSON_PICTURE_WIDTH, iPeople * iRows * PERSON_PICTURE_HEIGHT);
+	cSheet.Fill(TURNING_BACKDROP);
+	iTop = 0;
+	for (i = 0; i < iPeople; i++)
+	{
+		psWear = &asWear[i];
+		DrawTwelve(&cSheet, pcPeople, psWear, PO_Standing, 0, TH_None, iTop);
+		DrawTwelve(&cSheet, pcPeople, psWear, PO_StandingForward, 0, TH_Crate, iTop + PERSON_PICTURE_HEIGHT);
+		iTop += 2 * PERSON_PICTURE_HEIGHT;
+		for (EPersonPose ePose : aePoses)
+		{
+			for (uiStep = 0; uiStep < GOING_STEPS; uiStep++)
+			{
+				DrawTwelve(&cSheet, pcPeople, psWear, ePose, uiStep, (ePose == PO_WalkingForward) ? TH_Crate : TH_None, iTop);
+				iTop += PERSON_PICTURE_HEIGHT;
+			}
+		}
+	}
+	bResult = cSheet.SaveChanged(PEOPLE_PAINTED_FOLDER "made/going.png");
+	cSheet.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Everybody's rows are as a passenger and as a driver, all twelve ways.
 //
 //////////////////////////////////////////////////////////////////////////
 static bool ShowAlone(CPeoplePictures* pcPeople, const SPersonWear* asWear, int32 iPeople)
 {
 	static const EPersonPose	aePoses[TURNING_POSES] = {PO_Sitting, PO_SittingForward};
-	const SCarrierPlace*		psPlace;
-	SPersonPicture*				psPicture;
 	CSheet						cSheet;
-	uint8						uiHeading;
 	int32						i;
 	bool						bResult;
 
-	psPlace = &GetCarrier(VK_Bus)->asPlaces[1];
 	cSheet.Init(VEHICLE_HEADINGS * PERSON_PICTURE_WIDTH, iPeople * TURNING_POSES * PERSON_PICTURE_HEIGHT);
 	cSheet.Fill(TURNING_BACKDROP);
 	for (i = 0; i < iPeople * TURNING_POSES; i++)
 	{
-		for (uiHeading = 0; uiHeading < VEHICLE_HEADINGS; uiHeading++)
-		{
-			pcPeople->Restart();
-			psPicture = pcPeople->Draw(&asWear[i / TURNING_POSES], aePoses[i % TURNING_POSES], GetCarrierFacing(psPlace, uiHeading), 0, TH_None, GetCarrierTwist(uiHeading));
-			PutPicture(&cSheet, &psPicture->cColours, uiHeading * PERSON_PICTURE_WIDTH, i * PERSON_PICTURE_HEIGHT);
-		}
+		DrawTwelve(&cSheet, pcPeople, &asWear[i / TURNING_POSES], aePoses[i % TURNING_POSES], 0, TH_None, i * PERSON_PICTURE_HEIGHT);
 	}
 	bResult = cSheet.SaveChanged(PEOPLE_PAINTED_FOLDER "made/turning.png");
 	cSheet.Kill();
@@ -239,6 +293,31 @@ bool ShowTurning(int iArguments, char** aszArguments)
 	cVehicles.Kill();
 	cPictures.Kill();
 	cProps.Kill();
+	cPeople.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool ShowPeopleGoing(int iArguments, char** aszArguments)
+{
+	CPeoplePictures			cPeople;
+	CListOf<SPersonWear>	cWear;
+	SPersonWear				sWear;
+	int32					i;
+	bool					bResult;
+
+	cPeople.Init("Pictures");
+	bResult = cPeople.GetPaintingProblems()[0] == 0;
+	for (i = 0; bResult && (i < iArguments); i++)
+	{
+		bResult = FindWear(cPeople.GetPaintings(), &sWear, aszArguments[i]);
+		cWear.Add(sWear);
+	}
+	bResult = bResult && ShowGoing(&cPeople, &cWear[0], (int32)cWear.Num());
 	cPeople.Kill();
 	return bResult;
 }

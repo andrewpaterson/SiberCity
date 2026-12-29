@@ -299,7 +299,8 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 	}
 	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Top, uiFace, uiTurned, uiTop), sHips, bMirror);
 	DrawPaintedPart(psDest, psWear, GetPaintedPart(psPainted, PP_Head, uiFace, uiTurned, GetHeadFrame(ePose)), sHead, bMirror);
-	psDest->sHands = AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][gasPersonPoses[ePose].uiArms]);
+	uiTop = gasPersonPoses[ePose].uiArms;
+	psDest->sHands = AddPersonJoints(sHips, (uiTurned != TURNED_NONE) ? gaaasPersonTurnedHands[psWear->uiBuild][uiTurned][uiTop] : gaaasPersonHands[psWear->uiBuild][uiFace][uiTop]);
 	DrawCarried(psDest, eCarried, uiFace, bMirror);
 }
 

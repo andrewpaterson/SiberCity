@@ -116,6 +116,24 @@ When one of the six is wrong in all of them, paint it from the page as it's been
 place, and say what it should be before anything else. That mended all twelve who needed it, in three takes each. It's 5 or 6
 generations for a whole person.
 
+## On their feet, all twelve ways
+
+Whoever has `painted/<name> standing turned x.png` is drawn standing, walking and running the four ways between as well, and
+carrying something. The drifter's the only one so far. It's about 15 generations for one take of everything:
+
+1. `guide turned-standing <name>`, and two or three `edit`s of it, as sitting is done: `painted/<name> standing turned x.png`.
+2. `guide turned-steps <name>`, which has that standing and the first step of each way over the figure, and an `edit` or two of
+   each: `painted/<name> walk turned x.png` and `run`.
+3. `guide turned-starts <name>` cuts those into `walks/<name> Walking turned <way> x.png` and `Running`. `animate` each of the
+   eight with 8 frames that end on the first: `walks/<name> Walking turned <way> frame<step> x.png`, 1 to 8.
+
+The steps were painted over the figure one by one at first, four to a sheet, and their clothes changed from one step to the next. An
+animation keeps them the same and steps off each foot in turn, and it kept whoever goes straight away from us that way, run
+and all.
+
+The head's the one that they sit with, so it never changes. Whoever carries something as they go has the top that they stand and
+hold it with. `going <people...>` draws all of it as the game does.
+
 ## Where it's done
 
 The files are in `Tools/PaintCity/PaintCity`, in the order that `CPaintedEveryone` in `PaintedEveryone.cpp` uses them.
@@ -127,7 +145,7 @@ The files are in `Tools/PaintCity/PaintCity`, in the order that `CPaintedEveryon
 | `PersonCutout.cpp`, `PersonMend.cpp`, `PersonFace.cpp` | Each pose cut out, with its colours brought together, and put right where it went wrong |
 | `PersonSteps.cpp` | The same for the walks, and the run from in front |
 | `PersonRuns.cpp` | The run from behind, and the walks that were painted picture by picture. Each picture's top and legs are the ones that keep closest to the figure, from any of the sheets, and the arms swing back the way they came: 2 and 8 can have the same top, and 3 and 7, and 4 and 6. `gasSpoilt` and `gasLame` are the ones it mustn't use |
-| `TurnedCutout.cpp` | Them sitting, all twelve ways |
+| `TurnedCutout.cpp` | Them sitting, standing, walking and running the ways between |
 | `PersonLegs.cpp` | Five people put right from behind |
 | `PersonModel.cpp`, `PartCutter.cpp` | Each picture cut into parts, with what was hidden of each filled in |
 | `GameParts.cpp` | The parts as the game has them. `gasLentPoses` is whose top or legs in one pose are used in another, where that came out wrong |

@@ -38,9 +38,16 @@ extern const uint8		gauiTurnedCells[TURNED_FACES];		//Which of them each of the 
 
 
 bool	MakeTurnedGuide(const CPaintings* pcPaintings, EPaintedPerson ePerson);		//guides/<name> turned x.png.
+bool	MakeTurnedStanding(const CPaintings* pcPaintings, EPaintedPerson ePerson);	//guides/<name> standing turned x.png.
+bool	MakeTurnedSteps(const CPaintings* pcPaintings, EPaintedPerson ePerson);		//guides/<name> walk turned x.png, and run: the first step of each.  They're to have been painted standing.
+bool	MakeTurnedStarts(const CPaintings* pcPaintings, EPaintedPerson ePerson);	//walks/<name> Walking turned <face> x.png, and Running, out of those once they're painted.
 bool	IsPaintedTurned(const CPaintings* pcPaintings, EPaintedPerson ePerson);
 CPixels	GetPaintedTurned(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay);								//Where the figure of them is.
-CPixels	GetTurnedForward(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, const CPixels& cSitting);		//The same with their arms forward, as FP_SittingForward.
+CPixels	SwapTurnedArms(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iWay, EFigurePose ePose, EFigurePose eBase, const CPixels& cBase);		//cBase, which is eBase, with ePose's arms.
+bool	IsTurnedStanding(const CPaintings* pcPaintings, EPaintedPerson ePerson);
+CPixels	GetTurnedStanding(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iFace);
+bool	IsTurnedGait(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iFace, EFigurePose ePose);
+CPixels	GetTurnedStep(const CPaintings* pcPaintings, EPaintedPerson ePerson, int32 iFace, EFigurePose ePose, int32 iStep);		//From 1.
 
 
 #endif // __TURNED_CUTOUT_H__

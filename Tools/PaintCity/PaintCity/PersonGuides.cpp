@@ -246,7 +246,16 @@ static void RemoveLooseLine(CPixels* pcPixels, int32 yTo)
 //////////////////////////////////////////////////////////////////////////
 SDrawnPerson DrawHeaded(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, const CPixels& cHead)
 {
-	SDrawnPerson	sDrawn;
+	return PutHeadOn(DrawPerson(ePerson, ePose, iFrame, bBack), ePerson, ePose, iFrame, bBack, 0, cHead);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+SDrawnPerson PutHeadOn(SDrawnPerson sDrawn, EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn, const CPixels& cHead)
+{
 	SDrawnPerson	sBehind;
 	SPoint			sJoint;
 	SPoint			sAt;
@@ -254,14 +263,13 @@ SDrawnPerson DrawHeaded(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame,
 	const uint8*	puiSlot;
 	int32			iSize;
 
-	sDrawn = DrawPerson(ePerson, ePose, iFrame, bBack);
 	if (ePose == FP_Lying)
 	{
 		return sDrawn;
 	}
-	sJoint = GetHeadJoint(ePerson, ePose, iFrame, bBack);
+	sJoint = GetHeadJoint(ePerson, ePose, iFrame, bBack, fTurn);
 	iSize = GetHeadSize(ePerson);
-	sBehind = DrawPersonsSlot(ePerson, WS_Top, ePose, iFrame, bBack);
+	sBehind = DrawPersonsSlot(ePerson, WS_Top, ePose, iFrame, bBack, fTurn);
 	for (const SPixelOf<uint8>& s : sDrawn.cSlots)
 	{
 		if ((s.t == WS_Head) && (s.y <= sJoint.y + iSize - 1))

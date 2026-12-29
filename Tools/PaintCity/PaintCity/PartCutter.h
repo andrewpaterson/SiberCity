@@ -26,6 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define NEAR_REACH	2		//How far from the model what was painted is looked for: a pose, which was painted over it.
 #define FAR_REACH	3		//And a step.
+#define FACE_LOW	5		//How far under its joint a face goes.
 
 
 //One part of someone who was painted, with what's hidden of it filled in, and which of it is skin.
@@ -77,10 +78,11 @@ public:
 	void		Init(const CPaintings* pcPaintings, EPaintedPerson ePerson, bool bBack, float64 fTurn = 0);
 	void		CutPose(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose);
 	void		CutStep(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose, int32 iStep);		//From 1.
-	void		CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose);					//Their head's whatever was painted where the model's is.
+	bool		IsOwnHead(const SPoint& sAt) const;														//From its joint: whether their head was painted there.
+	void		CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose, int32 iFrame = 0);					//Their head's whatever was painted where the model's is.
 
 protected:
-	void		TakeHead(const CPixels& cPixels, const SPersonModel& sModel);
+	void		TakeHead(const CPixels& cPixels, const SPersonModel& sModel, bool bChin);
 	void		Cut(SCutPerson* psDest, const CPixels& cPixels, const SPersonModel& sModel, const SPoint& sHead, const SPoint& sMoved, int32 iReach);
 	void		StartCut(const CPixels& cPixels, const SPersonModel& sModel, const SPoint& sMoved);
 	bool		IsPart(const SPoint& sAt, ECutPart ePart) const;

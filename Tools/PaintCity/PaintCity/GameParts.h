@@ -111,6 +111,7 @@ SGameJoints	GetPlace(const SFloat64Vec3& sFrom, bool bBack, float64 fTurn = 0);	
 EFigurePose	GetFramePose(int32 iFrame);
 int32		GetFrameStep(int32 iFrame);					//From 1, or 0 for a pose.
 int32		FindFrame(EFigurePose ePose, int32 iStep);
+void		LendPose(SGamePerson* psPerson, EFigurePose ePose, EFigurePose eFrom, bool bLegs);		//Its legs, or its top and pack.
 void		LendPoses(SGamePerson* psPerson, EPaintedPerson ePerson, bool bBack, bool bLap);	//Poses that came out wrong, with the top or the legs that the same person has in another.  bLap if they've been painted sitting again.
 
 

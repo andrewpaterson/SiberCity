@@ -86,16 +86,16 @@ void CPartCutter::CutPose(SCutPerson* psDest, const CPixels& cPixels, EFigurePos
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPartCutter::CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose)
+void CPartCutter::CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigurePose ePose, int32 iFrame)
 {
 	SPersonModel	sModel;
 	SPoint			sMoved;
 
-	sModel = MakeModel(&gasPaintedPeople[mePerson], ePose, 0, mbBack, mfTurn);
+	sModel = MakeModel(&gasPaintedPeople[mePerson], ePose, iFrame, mbBack, mfTurn);
 	sMoved = FindPartMoved(cPixels, sModel.ac[CP_Head]);
 	sModel.ac[CP_Head] = sModel.ac[CP_Head].Move(sMoved.x, sMoved.y);
-	msHead = GetHeadJoint(mePerson, ePose, 0, mbBack, mfTurn) + sMoved;
-	TakeHead(cPixels, sModel);
+	msHead = GetHeadJoint(mePerson, ePose, iFrame, mbBack, mfTurn) + sMoved;
+	TakeHead(cPixels, sModel, (ePose == FP_Walking) || (ePose == FP_Running));
 	mbAtWork = false;
 	Cut(psDest, cPixels, sModel, msHead, {0, 0}, NEAR_REACH);
 }
@@ -103,10 +103,20 @@ void CPartCutter::CutTurned(SCutPerson* psDest, const CPixels& cPixels, EFigureP
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A collar that's right by it isn't.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPartCutter::TakeHead(const CPixels& cPixels, const SPersonModel& sModel)
+bool CPartCutter::IsOwnHead(const SPoint& sAt) const
+{
+	return mcOwnHead.Get(sAt) != NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A collar that's right by it isn't.  With bChin, a face that was painted further forward than the model's is.
+//
+//////////////////////////////////////////////////////////////////////////
+void CPartCutter::TakeHead(const CPixels& cPixels, const SPersonModel& sModel, bool bChin)
 {
 	CSeenPixels			cSeen;
 	const SSeenPaint*	psSeen;
@@ -120,7 +130,11 @@ void CPartCutter::TakeHead(const CPixels& cPixels, const SPersonModel& sModel)
 	for (const SPixelOf<SPaint>& s : cPixels)
 	{
 		psSeen = GetNearest(cSeen, s.At(), 8);
-		if ((psSeen == NULL) || (psSeen->uiPart != CP_Head))
+		if (psSeen == NULL)
+		{
+			continue;
+		}
+		if ((psSeen->uiPart != CP_Head) && !(bChin && (psSeen->uiPart == CP_Top) && (s.y <= msHead.y + FACE_LOW) && (Least(s.t, cHeads) < Least(s.t, cTops))))
 		{
 			continue;
 		}

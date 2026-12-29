@@ -442,9 +442,9 @@ SDrawnPerson DrawPerson(EPaintedPerson ePerson, EFigurePose ePose, int32 iFrame,
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SDrawnPerson DrawTurned(EPaintedPerson ePerson, EFigurePose ePose, bool bBack, float64 fTurn)
+SDrawnPerson DrawTurned(EPaintedPerson ePerson, EFigurePose ePose, bool bBack, float64 fTurn, int32 iFrame)
 {
-	return DrawSlots(&gasPaintedPeople[ePerson], 0, WS_Max - 1, ePose, 0, bBack, fTurn);
+	return DrawSlots(&gasPaintedPeople[ePerson], 0, WS_Max - 1, ePose, iFrame, bBack, fTurn);
 }
 
 
@@ -452,9 +452,9 @@ SDrawnPerson DrawTurned(EPaintedPerson ePerson, EFigurePose ePose, bool bBack, f
 //
 //
 //////////////////////////////////////////////////////////////////////////
-SDrawnPerson DrawPersonsSlot(EPaintedPerson ePerson, EWardrobeSlot eSlot, EFigurePose ePose, int32 iFrame, bool bBack)
+SDrawnPerson DrawPersonsSlot(EPaintedPerson ePerson, EWardrobeSlot eSlot, EFigurePose ePose, int32 iFrame, bool bBack, float64 fTurn)
 {
-	return DrawSlots(&gasPaintedPeople[ePerson], eSlot, eSlot, ePose, iFrame, bBack);
+	return DrawSlots(&gasPaintedPeople[ePerson], eSlot, eSlot, ePose, iFrame, bBack, fTurn);
 }
 
 
