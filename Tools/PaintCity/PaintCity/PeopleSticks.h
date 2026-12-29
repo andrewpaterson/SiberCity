@@ -22,7 +22,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __PEOPLE_STICKS_H__
 
 
-bool	ShowSticks(int iArguments, char** aszArguments);		//<pose> <people...>, as stick figures all twelve ways, and where each joint is for PixelLab's skeletons.
+bool	ShowSticks(int iArguments, char** aszArguments);		//<pose or gun> <people...>, as stick figures all twelve ways, and where each joint is for PixelLab's skeletons.
 bool	ShowStarts(int iArguments, char** aszArguments);
 
 

@@ -28,6 +28,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "PaintingFiles.h"
 #include "PaintedEveryone.h"
 #include "PeopleGuides.h"
+#include "PeopleGuns.h"
 #include "PeopleSheets.h"
 #include "PersonCutout.h"
 #include "PersonView.h"
@@ -51,6 +52,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define START_LINE		40				//What's darker is somebody's outline.
 #define HEAD_MOVED		1				//Any more, and they were given another hat or their head's held higher.
 #define STICK_GROUND	0xff90c830
+#define STICK_GUN		0xff30d0ff
 
 
 static const SPaint	gsStartLine = {13, 15, 22};
@@ -103,6 +105,7 @@ struct SStickFigure
 	SFloat64Vec3	asAt[SJ_Max];		//On the picture, with how near each is.
 	float64			fTurn;
 	float64			fHead;
+	SFigureArms		sArms;				//As they are before they're turned.
 
 	bool	IsFaceSeen(void) const { return asAt[SJ_Nose].z > asAt[SJ_Head].z; }
 };
@@ -135,7 +138,7 @@ static const SStick	gasSticks[] =
 // From the figure that they're painted over, turned to the heading.
 //
 //////////////////////////////////////////////////////////////////////////
-static void PoseSticks(SStickFigure* psDest, const SPaintedPerson* psPerson, EFigurePose ePose, int32 iStep, int32 iHeading)
+static void PoseSticks(SStickFigure* psDest, const SPaintedPerson* psPerson, EFigurePose ePose, const SGunHold* psHold, int32 iStep, int32 iHeading)
 {
 	SPaintedPose	sPose;
 	SFloat64Vec3	asAt[SJ_Max];
@@ -147,6 +150,11 @@ static void PoseSticks(SStickFigure* psDest, const SPaintedPerson* psPerson, EFi
 	int32			i;
 
 	PosePainted(&sPose, psPerson, ePose, iStep);
+	if (psHold != NULL)
+	{
+		HoldGun(&sPose.sArms, psPerson->GetBuild(), psHold);
+	}
+	psDest->sArms = sPose.sArms;
 	sHead = sPose.sArms.sHead;
 	fHead = psPerson->GetBuild()->fHead;
 	asAt[SJ_Head] = sHead;
@@ -330,6 +338,32 @@ static void DrawSticks(CSheet* pcSheet, const SInt32Vec2& sCorner, const SStickF
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Every piece of it's a stick, at the angle that it's really seen at.
+//
+//////////////////////////////////////////////////////////////////////////
+static void DrawGunSticks(CSheet* pcSheet, const SInt32Vec2& sCorner, const SStickFigure* psFigure, const SGunHold* psHold)
+{
+	SFloat64Vec3	asEnds[2];
+	int32			i;
+	int32			j;
+
+	for (i = 0; i < psHold->iParts; i++)
+	{
+		asEnds[0] = GetOnGun(&psFigure->sArms, psHold, psHold->asParts[i].sFrom);
+		asEnds[1] = GetOnGun(&psFigure->sArms, psHold, psHold->asParts[i].sTo);
+		for (j = 0; j < 2; j++)
+		{
+			asEnds[j] = GetOnScreen(TurnRound(asEnds[j], psFigure->fTurn), false);
+			asEnds[j].x += FIGURE_FEET_X;
+			asEnds[j].y += FIGURE_FEET_Y;
+		}
+		DrawStick(pcSheet, sCorner, asEnds[0], asEnds[1], 1.5, STICK_GUN);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Step, heading, joint, across, down and how near.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -348,15 +382,17 @@ static void WriteSticks(CChars* pszDest, const SStickFigure* psFigure, int32 iSt
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A row to each step, and a column to each heading.
+// A row to each step, and a column to each heading.  A gun that they hold is drawn by itself as well.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool ShowPersonsSticks(EPaintedPerson ePerson, EFigurePose ePose)
+static bool ShowPersonsSticks(EPaintedPerson ePerson, EFigurePose ePose, const SGunHold* psHold)
 {
 	const SPaintedPerson*	psPerson;
 	SStickFigure			sFigure;
 	CSheet					cSheet;
+	CSheet					cGuns;
 	CChars					szText;
+	const char*				szPose;
 	SInt32Vec2				sCorner;
 	char					szFile[MOST_PATH];
 	int32					iSteps;
@@ -368,22 +404,37 @@ static bool ShowPersonsSticks(EPaintedPerson ePerson, EFigurePose ePose)
 	iSteps = ((ePose == FP_Walking) || (ePose == FP_Running)) ? STICK_STEPS : 1;
 	cSheet.Init(VEHICLE_HEADINGS * FIGURE_WIDE * STICK_FINER, iSteps * FIGURE_HIGH * STICK_FINER);
 	cSheet.Fill(STICK_BACKDROP);
+	cGuns.Init(VEHICLE_HEADINGS * FIGURE_WIDE, 2 * FIGURE_HIGH);
+	cGuns.Fill(0);
+	szPose = (psHold != NULL) ? psHold->szName : gasPosePairs[ePose].szName;
 	szText.Init();
 	for (iStep = 0; iStep < iSteps; iStep++)
 	{
 		for (iHeading = 0; iHeading < VEHICLE_HEADINGS; iHeading++)
 		{
-			PoseSticks(&sFigure, psPerson, ePose, iStep, iHeading);
+			PoseSticks(&sFigure, psPerson, ePose, psHold, iStep, iHeading);
 			sCorner.Init(iHeading * FIGURE_WIDE * STICK_FINER, iStep * FIGURE_HIGH * STICK_FINER);
 			DrawSticks(&cSheet, sCorner, &sFigure);
+			if (psHold != NULL)
+			{
+				DrawGunSticks(&cSheet, sCorner, &sFigure, psHold);
+				sCorner.Init(iHeading * FIGURE_WIDE, 0);
+				DrawGun(&cGuns, sCorner, &sFigure.sArms, psHold, sFigure.fTurn);
+			}
 			WriteSticks(&szText, &sFigure, iStep, iHeading);
 		}
 	}
-	snprintf(szFile, sizeof(szFile), LOOK_FOLDER "sticks %s %s.png", psPerson->szName, gasPosePairs[ePose].szName);
+	snprintf(szFile, sizeof(szFile), LOOK_FOLDER "sticks %s %s.png", psPerson->szName, szPose);
 	bResult = cSheet.SaveChanged(szFile);
-	snprintf(szFile, sizeof(szFile), LOOK_FOLDER "sticks %s %s.txt", psPerson->szName, gasPosePairs[ePose].szName);
+	snprintf(szFile, sizeof(szFile), LOOK_FOLDER "sticks %s %s.txt", psPerson->szName, szPose);
 	bResult = WriteChanged(szFile, &szText) && bResult;
+	if (psHold != NULL)
+	{
+		snprintf(szFile, sizeof(szFile), LOOK_FOLDER "gun %s %s.png", psPerson->szName, szPose);
+		bResult = cGuns.SaveChanged(szFile) && bResult;
+	}
 	szText.Kill();
+	cGuns.Kill();
 	cSheet.Kill();
 	return bResult;
 }
@@ -395,12 +446,14 @@ static bool ShowPersonsSticks(EPaintedPerson ePerson, EFigurePose ePose)
 //////////////////////////////////////////////////////////////////////////
 bool ShowSticks(int iArguments, char** aszArguments)
 {
+	const SGunHold*	psHold;
 	EFigurePose		ePose;
 	EPaintedPerson	ePerson;
 	int32			i;
 	bool			bResult;
 
-	ePose = FindPose(aszArguments[0]);
+	psHold = FindGunHold(aszArguments[0]);
+	ePose = (psHold != NULL) ? FP_Standing : FindPose(aszArguments[0]);
 	if (ePose == FP_Max)
 	{
 		printf("There isn't a pose called %s.\n", aszArguments[0]);
@@ -415,7 +468,7 @@ bool ShowSticks(int iArguments, char** aszArguments)
 			printf("There isn't anybody called %s.\n", aszArguments[i]);
 			return false;
 		}
-		bResult = ShowPersonsSticks(ePerson, ePose);
+		bResult = ShowPersonsSticks(ePerson, ePose, psHold);
 	}
 	return bResult;
 }

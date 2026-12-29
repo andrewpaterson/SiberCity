@@ -216,6 +216,9 @@
     <ClCompile Include="PeopleLooks.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
+    <ClCompile Include="PeopleGuns.cpp">
+      <Filter>Source\People</Filter>
+    </ClCompile>
     <ClCompile Include="PeopleSticks.cpp">
       <Filter>Source\People</Filter>
     </ClCompile>
@@ -516,6 +519,9 @@
       <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="PeopleLooks.h">
+      <Filter>Source\People</Filter>
+    </ClInclude>
+    <ClInclude Include="PeopleGuns.h">
       <Filter>Source\People</Filter>
     </ClInclude>
     <ClInclude Include="PeopleSticks.h">

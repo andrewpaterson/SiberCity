@@ -45,7 +45,7 @@ static const SCommand	gasPeopleCommands[] =
 	{"holding",	2,	ShowHolding,	"<people...>",	"each two of them holding each other, from nearest to furthest apart: made/holding.png"},
 	{"turning",	1,	ShowTurning,	"<people...>",	"each of them sitting all twelve ways, as a passenger and as a driver, as the game draws them: made/turning.png.  Then all of them in a bus and a car, with its top off and on, the first of them driving: made/turning in <vehicle>.png"},
 	{"going",	1,	ShowPeopleGoing,	"<people...>",	"each of them all twelve ways as the game draws them, a row to each: standing, standing with a crate, and eight steps of a walk, of a walk with a crate and of a run: made/going.png"},
-	{"sticks",	2,	ShowSticks,		"<pose> <people...>",	"each of them as a stick figure at the true angle of all twelve ways, a row to each step, and where their joints are for PixelLab's skeletons: made/sticks <person> <pose>.png and .txt"},
+	{"sticks",	2,	ShowSticks,		"<pose|gun> <people...>",	"each of them as a stick figure at the true angle of all twelve ways, a row to each step, and where their joints are for PixelLab's skeletons: made/sticks <person> <pose>.png and .txt.  A gun's Pistol, Shotgun, Automatic or AutomaticLow, which they hold, and it's drawn by itself too: made/gun <person> <gun>.png"},
 	{"starts",	1,	ShowStarts,		"<people...>",	"each of them standing, from in front and behind, where the skeletons are, to be painted from: made/start <person> front.png and back"},
 	{"changed",	1,	ShowChanged,	"<folder>",		"what isn't as it is on the sheets in a folder, a copy of Pictures/People/Painted, before and after: made/changed"},
 	{"cutouts",	0,	ShowCutouts,	"[people...]",	"how they were cut out of what was painted, before they're cut into parts: made/cutouts"},
