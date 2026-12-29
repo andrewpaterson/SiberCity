@@ -299,7 +299,6 @@ void CChangingPictures::LookAt(SChangingPicture* psPicture, size uiPicture)
 	int32			iFrames;
 	int32			iOrange;
 	int32			iCyan;
-	int32			i;
 	int32			x;
 	int32			y;
 
