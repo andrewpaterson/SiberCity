@@ -35,9 +35,12 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define OFF_THIGH	90		//How different from every colour of their thighs what isn't theirs is.
 #define SLIVER		3			//Less wide than this beside a head isn't a shoulder.
 #define SLIVER_LOW	3			//How far under their head's joint one can be.
-#define FILL_FAR	6			//How far off what's painted beside something filled in can be.
+#define FILL_FAR	24			//How far off what's painted beside something filled in can be.
+#define SHOULDER	2			//How far under their head's joint a shoulder is.
 #define LOOSE_CUFF	14			//Fewer pixels than this on their own aren't an arm or a boot.
 #define MOST_PAST	12		//How far off, across, more of somebody can be.
+#define SHINY_SUM	1.5		//Of what their top is over all: what's brighter shines,
+#define SHINY_SPREAD	90		//and what's this much more vivid is lit.
 #define CUT_JOBS		((PERSON_FRAMES + CUT_AT_ONCE - 1) / CUT_AT_ONCE)
 
 
@@ -530,27 +533,43 @@ static void TrimBesideHead(CGamePixels* pcPart, const SPoint& sHead, const CGame
 
 //////////////////////////////////////////////////////////////////////////
 //
-// What was filled in behind their head and shows past the one that they're drawn with has the colours of what's painted beside it: from
-// behind it could be the lit edge of a collar that's only in front.
+// What was filled in behind their head, and shows past a smaller one that somebody else has on this top, has the colours of what's painted beside it: from
+// behind it could be the lit edge of a collar that's only in front.  It's never the shine on a pad, or a light, that's nearest.
 //
 //////////////////////////////////////////////////////////////////////////
-static void PaintBehindHead(SGameFrame* psFrame, const CPartCutter& cCutter, const CGamePixels& cHead)
+static void PaintBehindHead(SGameFrame* psFrame, const CPartCutter& cCutter)
 {
 	CPixelMap<SGamePaint>	cPainted;
 	const SGamePaint*		psNearest;
+	CPointSet				cGone;
 	SPoint					sHead;
+	int32					iSum;
+	int32					iSpread;
 
 	sHead = psFrame->sJoints.sHead;
+	iSum = 0;
+	iSpread = 0;
 	for (const SPixelOf<SGamePaint>& s : psFrame->ac[CP_Top])
 	{
 		if (!cCutter.IsOwnHead(s.At() - sHead))
 		{
 			cPainted.Set(s.At(), s.t);
+			iSum += SumOf(s.t.sPaint);
+			iSpread += Spread(s.t.sPaint);
 		}
 	}
+	if (cPainted.IsEmpty())
+	{
+		return;
+	}
+	iSum /= (int32)cPainted.Num();
+	iSpread /= (int32)cPainted.Num();
+	auto	fIsShiny = [&](const SPixelOf<SGamePaint>& s) { return (SumOf(s.t.sPaint) > iSum * SHINY_SUM) || (Spread(s.t.sPaint) > iSpread + SHINY_SPREAD); };
+	auto	fIsBeside = [&](const SPoint& s) { return (s.y < SHOULDER) && (cCutter.IsOwnHead(s + SPoint{-1, 0}) || cCutter.IsOwnHead(s + SPoint{1, 0}) || cCutter.IsOwnHead(s + SPoint{0, 1})); };
+	cPainted.RemoveIf(fIsShiny);
 	for (SPixelOf<SGamePaint>& s : psFrame->ac[CP_Top])
 	{
-		if (cCutter.IsOwnHead(s.At() - sHead) && (cHead.Get(s.At() - sHead) == NULL))
+		if (cCutter.IsOwnHead(s.At() - sHead) || (fIsBeside(s.At() - sHead) && fIsShiny(s)))
 		{
 			psNearest = GetNearest(cPainted, s.At(), FILL_FAR);
 			if (psNearest != NULL)
@@ -558,8 +577,13 @@ static void PaintBehindHead(SGameFrame* psFrame, const CPartCutter& cCutter, con
 				s.t.sPaint = psNearest->sPaint;
 				s.t.uiWhose = psNearest->uiWhose;
 			}
+			else if (fIsShiny(s))
+			{
+				cGone.Add(s.At());
+			}
 		}
 	}
+	psFrame->ac[CP_Top].RemoveIf([&](const SPixelOf<SGamePaint>& s) { return cGone.Has(s.At()); });
 }
 
 
@@ -708,11 +732,69 @@ void CPaintedEveryone::MakeTurnedFrame(SGamePerson* psDest, EPaintedPerson ePers
 	{
 		TrimBesideHead(&psDest->Get(ePose, iStep)->ac[ePart], psDest->Get(ePose, iStep)->sJoints.sHead, psDest->Get(FP_Standing)->ac[CP_Head]);
 	}
-	PaintBehindHead(psDest->Get(ePose, iStep), cCutter, psDest->Get(FP_Standing)->ac[CP_Head]);
+	PaintBehindHead(psDest->Get(ePose, iStep), cCutter);
 	RemoveSpecks(psDest->Get(ePose, iStep), psDest->Get(FP_Standing)->ac[CP_Head]);
 	if (iStep != 0)
 	{
 		CleanThighs(psDest->Get(ePose, iStep), psDest->Get(FP_Standing)->ac[CP_Legs]);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// An arm that hung down was cut out with their legs where it was over them.  It isn't there when they stand on those legs with their arms
+// up, so whatever's past the legs that they were painted holding something with is their top's.
+//
+//////////////////////////////////////////////////////////////////////////
+static void ReturnArm(SGameFrame* psStanding, const CGamePixels& cHolding)
+{
+	CPointSet		cArm;
+	CPointSet		cBeside;
+	CGamePixels*	pcLegs;
+	bool			bPast;
+	int32			x;
+	int32			y;
+
+	pcLegs = &psStanding->ac[CP_Legs];
+	if (cHolding.IsEmpty())
+	{
+		return;
+	}
+	for (const SPixelOf<SGamePaint>& s : *pcLegs)
+	{
+		if ((s.y > psStanding->sJoints.sHips.y + THIGH) || (cHolding.Get(s.At()) != NULL))
+		{
+			continue;
+		}
+		bPast = true;
+		for (y = -1; y <= 1; y++)
+		{
+			for (x = -1; x <= 1; x++)
+			{
+				bPast = bPast && (cHolding.Get(s.x + x, s.y + y) == NULL);
+			}
+		}
+		(bPast ? cArm : cBeside).Add(s.At());
+	}
+	for (const SPoint& s : cBeside)
+	{
+		for (x = -1; x <= 1; x++)
+		{
+			if (cArm.Has(s + SPoint{x, 0}))
+			{
+				cArm.Add(s);
+				break;
+			}
+		}
+	}
+	for (const SPoint& s : cArm)
+	{
+		if (psStanding->ac[CP_Top].Get(s - psStanding->sJoints.sHips) == NULL)
+		{
+			psStanding->ac[CP_Top].Set(s - psStanding->sJoints.sHips, *pcLegs->Get(s));
+		}
+		pcLegs->Remove(s);
 	}
 }
 
@@ -746,6 +828,10 @@ void CPaintedEveryone::MakeTurnedUp(SGamePerson* psDest, EPaintedPerson ePerson,
 		else if (!cStanding.IsEmpty())
 		{
 			MakeTurnedFrame(psDest, ePerson, iWay, ePose, 0, SwapTurnedArms(&mcPaintings, ePerson, iWay, ePose, FP_Standing, cStanding));
+		}
+		if (ePose == FP_StandingForward)
+		{
+			ReturnArm(psDest->Get(FP_Standing), psDest->Get(ePose)->ac[CP_Legs]);
 		}
 		LendPose(psDest, ePose, FP_Standing, true);
 	}
