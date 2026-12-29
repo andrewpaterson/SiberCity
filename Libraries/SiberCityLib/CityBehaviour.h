@@ -452,6 +452,8 @@ public:
 	void				LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots) override;
 	int32				GetHeardFar(uint16 uiWho, uint16 uiOther) override;
 	bool				MayTakeFright(uint16 uiWho) override;
+	bool				IsRegistered(uint32 uiItem) override;
+	SPlace				GetBackFrom(uint16 uiWho, uint16 uiFrom);
 	bool				IsWithChild(uint16 uiWho) override;
 	uint16				FindKeeper(SCrime* psCrime, bool* pbGuard) override;
 	uint32				FindShelfOf(uint16 uiShop) override;

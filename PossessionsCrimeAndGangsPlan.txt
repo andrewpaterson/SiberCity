@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - parts 1 to 10 are built but for measuring 10; 11 is being built; 12 and 13 are planned
-Next: part 11 (weapons, police and enforcers), step 4; then part 10, step 8, along with part 11's step 7
+Next: part 11 (weapons, police and enforcers), step 7, along with part 10's step 8: the measuring
 Waiting on the user: their word for parts 12 and 13 (gangs and organised crime)
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -385,8 +385,19 @@ How it's built, one step at a time:
    Children, and whoever has one with them, get down where they are. The marks stay for five days, and wait for
    pictures.
 4. The law: only what's seen and reported.
+   Built 2026-12-29. Killers, and whoever badly hurt somebody or had a gun out, are looked for from all over the city
+   and for a day. If they're in hospital, the police wait for them.
 5. What police carry, and when they use it.
+   Built 2026-12-29. Of 120 people with a knife 111 were caught, and 9 officers were hurt. With a pistol it was 93,
+   with 5 shot and 22 officers hurt.
 6. Enforcers and their van.
+   Built 2026-12-29. A van for every 16 officers, at the stations with the most, and two enforcers to each, one by
+   day and one by night. The biggest cities have 12 of them and small ones 2 to 6. If nobody without work is near,
+   one of the station's constables becomes one. Of 240 with a heavy gun whom an enforcer came for, 106 were caught
+   and 134 shot, and none got away. While no enforcer's on duty they get away, and the police come again six hours
+   later, up to four times. Many are then caught in bed. In a real city whoever holds out is reached after an hour
+   and a half to five hours, usually by van. The van is a plain box until it's painted, and enforcers wear what the
+   police do.
 7. Measured, with tests that no child is ever touched and that enforcers stop what officers can't.
 
 12. Gangs and feuds

@@ -132,6 +132,9 @@ protected:
 	size		FindNearestSeeker(CArrayTemplate<SJobless>* pasSeekers, SInt32Vec2 sWork, int32 iRideMost);
 	void		FindDayWorkers(SCityWork* psWork, int32 iRideMost, CArrayTemplate<uint16>* pauiDest);
 	void		AddDrivers(void);
+	void		AddArmoured(void);
+	void		AddDriversOf(CArrayTemplate<SJobless>* pasFree, uint16 uiVehicle);
+	uint16		FindLargestStation(CArrayTemplate<uint16>* pauiOfficers);
 	void		AddBusDrivers(void);
 	void		FindSteadyJobless(CArrayTemplate<SJobless>* pasDest);
 	void		AddStationStaff(void);

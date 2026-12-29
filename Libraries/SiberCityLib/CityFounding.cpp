@@ -29,6 +29,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "ShopTables.h"
 
 
+#define OFFICERS_A_VAN		16		//Two enforcers have one, so there's one of them to every eight officers.
 #define WARDERS_A_SHIFT		2
 #define PEOPLE_TO_A_TAXI	200
 #define MEDICS_APART		64	//Game cells between the telephones that a medic waits by,
@@ -1173,6 +1174,90 @@ uint16 CCityFounding::AddDriver(uint16 uiVehicle, int32 iShift)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// A van for every so many officers, which two enforcers share by day and by night, at the largest stations first.  Every city that has any
+// police has one, if they've a vehicle that nobody drives.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddArmoured(void)
+{
+	CArrayTemplate<uint16>	auiOfficers;		//Of each area.
+	SOwnedVehicle*			psVehicle;
+	SPost*					psPost;
+	uint16*					puiLeft;
+	uint16					uiStation;
+	uint16					uiNone;
+	uint16					ui;
+	int32					iOfficers;
+	int32					iVans;
+
+	auiOfficers.Init();
+	uiNone = 0;
+	for (ui = 0; ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		auiOfficers.Add(&uiNone);
+	}
+	iOfficers = 0;
+	for (ui = 0; ui < mpcPeople->NumPosts(); ui++)
+	{
+		psPost = mpcPeople->GetPost(ui);
+		if ((psPost->uiDress == PDR_Police) && (psPost->uiWorkplace != BEHAVIOUR_NONE))
+		{
+			(*auiOfficers.Get(psPost->uiWorkplace))++;
+			iOfficers++;
+		}
+	}
+	for (ui = 0; ui < mpcPeople->mcVehicles.NumVehicles(); ui++)
+	{
+		psVehicle = mpcPeople->mcVehicles.Get(ui);
+		iOfficers += ((psVehicle->uiKind == VK_Police) && (psVehicle->uiOwner != BEHAVIOUR_NONE)) ? VEHICLE_SHIFTS : 0;
+	}
+	iVans = Greater((iOfficers + OFFICERS_A_VAN / 2) / OFFICERS_A_VAN, 1);
+	for (uiStation = FindLargestStation(&auiOfficers); (iVans > 0) && (uiStation != BEHAVIOUR_NONE); uiStation = FindLargestStation(&auiOfficers))
+	{
+		puiLeft = auiOfficers.Get(uiStation);
+		if (mpcPeople->mcVehicles.MakeArmoured(msParts.pcHomes, uiStation))
+		{
+			iVans--;
+			*puiLeft = (uint16)Greater(*puiLeft - OFFICERS_A_VAN, 0);		//Whichever has the most left has the next.
+		}
+		else
+		{
+			*puiLeft = 0;
+		}
+	}
+	auiOfficers.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The place of work with the most, or BEHAVIOUR_NONE if there's none left.
+//
+//////////////////////////////////////////////////////////////////////////
+uint16 CCityFounding::FindLargestStation(CArrayTemplate<uint16>* pauiOfficers)
+{
+	SHomeArea*	psArea;
+	uint16		uiBest;
+	uint16		uiMost;
+	uint16		ui;
+
+	uiBest = BEHAVIOUR_NONE;
+	uiMost = 0;
+	for (ui = (uint16)msParts.pcHomes->NumDwellings(); ui < msParts.pcHomes->NumAreas(); ui++)
+	{
+		psArea = mpcPeople->GetArea(ui);
+		if ((psArea->uiKind == HK_Police) && (psArea->uiSpots > 0) && (*pauiOfficers->Get(ui) > uiMost) && (FindDriversSpot(ui) != HOME_SPOTS_NONE))
+		{
+			uiMost = *pauiOfficers->Get(ui);
+			uiBest = ui;
+		}
+	}
+	return uiBest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody for each vehicle that a shop or a works has, and each of the city's that's looked after by one, from among those who have no
 // work yet.  Their ways there are made shorter when the work's shared out.
 //
@@ -1181,46 +1266,69 @@ void CCityFounding::AddDrivers(void)
 {
 	CArrayTemplate<SJobless>	asFree;
 	SOwnedVehicle*				psVehicle;
-	SInt32Vec2					sDoor;
-	uint16						uiPost;
-	uint16						uiWho;
 	uint16						ui;
-	size						uiBest;
-	int32						iShift;
-	int32						iMost;
 
 	asFree.Init();
 	FindJobless(&asFree);
 	mpcPeople->mcVehicles.MakeWork(msParts.pcHomes, mpcPeople->muiSeed);
+	AddArmoured();
+	for (ui = 0; ui < mpcPeople->mcVehicles.NumVehicles(); ui++)
+	{
+		if (mpcPeople->mcVehicles.Get(ui)->uiKind == VK_ArmouredVan)
+		{
+			AddDriversOf(&asFree, ui);		//Before there's nobody left without work.
+		}
+	}
 	for (ui = 0; ui < mpcPeople->mcVehicles.NumVehicles(); ui++)
 	{
 		psVehicle = mpcPeople->mcVehicles.Get(ui);
-		if ((psVehicle->uiOwnerKind == VO_Household) || (psVehicle->uiOwner == BEHAVIOUR_NONE))
+		if ((psVehicle->uiKind != VK_ArmouredVan) && (psVehicle->uiOwnerKind != VO_Household) && (psVehicle->uiOwner != BEHAVIOUR_NONE))
 		{
-			continue;
-		}
-		for (iShift = 0; iShift < NumWorkShifts(WS_Always); iShift++)
-		{
-			uiPost = AddDriver(ui, iShift);
-			if (uiPost == BEHAVIOUR_NONE)
-			{
-				continue;
-			}
-			iMost = GetRideMost(&mpcPeople->GetPost(uiPost)->sHours);
-			sDoor = GetDoorOf(mpcPeople->GetArea(psVehicle->uiOwner)->uiLot);
-			for (uiBest = FindNearestFree(&asFree, sDoor, iMost); uiBest < asFree.NumElements(); uiBest = FindNearestFree(&asFree, sDoor, iMost))
-			{
-				uiWho = asFree.Get(uiBest)->uiWho;
-				asFree.RemoveAt(uiBest);
-				if (mpcPeople->MayTakePost(uiWho, uiPost))
-				{
-					mpcPeople->GivePost(uiWho, uiPost);
-					break;
-				}
-			}
+			AddDriversOf(&asFree, ui);
 		}
 	}
 	asFree.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whoever's nearest of those who may, for each shift, or one of those who work there already if they're needed.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCityFounding::AddDriversOf(CArrayTemplate<SJobless>* pasFree, uint16 uiVehicle)
+{
+	SInt32Vec2	sDoor;
+	uint16		uiPost;
+	uint16		uiWho;
+	size		uiBest;
+	int32		iShift;
+	int32		iMost;
+
+	sDoor = GetDoorOf(mpcPeople->GetArea(mpcPeople->mcVehicles.Get(uiVehicle)->uiOwner)->uiLot);
+	for (iShift = 0; iShift < NumWorkShifts(WS_Always); iShift++)
+	{
+		uiPost = AddDriver(uiVehicle, iShift);
+		if (uiPost == BEHAVIOUR_NONE)
+		{
+			continue;
+		}
+		iMost = GetRideMost(&mpcPeople->GetPost(uiPost)->sHours);
+		for (uiBest = FindNearestFree(pasFree, sDoor, iMost); uiBest < pasFree->NumElements(); uiBest = FindNearestFree(pasFree, sDoor, iMost))
+		{
+			uiWho = pasFree->Get(uiBest)->uiWho;
+			pasFree->RemoveAt(uiBest);
+			if (mpcPeople->MayTakePost(uiWho, uiPost))
+			{
+				mpcPeople->GivePost(uiWho, uiPost);
+				break;
+			}
+		}
+		if ((mpcPeople->GetPost(uiPost)->uiWho == BEHAVIOUR_NONE) && (mpcPeople->mcVehicles.Get(uiVehicle)->uiKind == VK_ArmouredVan))
+		{
+			mpcPeople->FillPost(uiPost);
+		}
+	}
 }
 
 

@@ -178,10 +178,11 @@ bool CCityDrives::MayDrive(uint16 uiWho)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Officers after somebody only drive if they're there sooner, or it doesn't take much longer with whoever they've caught.
+// Officers after somebody only drive if they're there sooner, or it doesn't take much longer with whoever they've caught.  An enforcer comes in the
+// van however long it takes.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityDrives::IsLeftIfSlower(uint16 uiWho) { return mpcPeople->IsSent(uiWho); }
+bool CCityDrives::IsLeftIfSlower(uint16 uiWho) { return mpcPeople->IsSent(uiWho) && (mpcPeople->GetTaskOf(uiWho) != PTA_Enforce); }
 
 
 //////////////////////////////////////////////////////////////////////////

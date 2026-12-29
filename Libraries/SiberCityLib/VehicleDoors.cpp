@@ -49,7 +49,7 @@ void CVehicleDoors::Kill(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-bool HasBackDoors(uint8 uiKind) { return (uiKind == VK_Van) || (uiKind == VK_Truck) || (uiKind == VK_Ambulance); }
+bool HasBackDoors(uint8 uiKind) { return (uiKind == VK_Van) || (uiKind == VK_Truck) || (uiKind == VK_Ambulance) || (uiKind == VK_ArmouredVan); }
 size CVehicleDoors::NumOpen(void) const { return masDoors.NumElements(); }
 SVehicleDoor* CVehicleDoors::GetOpen(size ui) { return masDoors.Get(ui); }
 

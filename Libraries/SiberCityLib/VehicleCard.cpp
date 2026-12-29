@@ -102,7 +102,7 @@ void CVehicleCard::Make(CCityBehaviour* pcPeople, uint16 uiWhich)
 		cOwner.Add(" for it");
 		break;
 	default:
-		cOwner.Add((psVehicle->uiKind == VK_Police) ? "Belongs to the police" : ((psVehicle->uiKind == VK_Ambulance) ? "Belongs to a hospital" : "Belongs to the city"));
+		cOwner.Add(((psVehicle->uiKind == VK_Police) || (psVehicle->uiKind == VK_ArmouredVan)) ? "Belongs to the police" : ((psVehicle->uiKind == VK_Ambulance) ? "Belongs to a hospital" : "Belongs to the city"));
 		break;
 	}
 }

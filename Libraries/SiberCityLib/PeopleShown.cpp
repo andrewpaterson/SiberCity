@@ -362,7 +362,7 @@ bool CPeopleShown::FindBag(uint16 uiWho, const SPersonShown* psShown, SPropShown
 	uint16	uiTask;
 
 	uiTask = mpcPeople->GetTaskOf(uiWho);
-	if (((uiTask != PTA_StandReady) && (uiTask != PTA_GiveAid) && (uiTask != PTA_Farewell)) || mpcWalkers->IsSeen(uiWho) || mpcPeople->IsGoing(uiWho) ||
+	if ((mpcPeople->GetPerson(uiWho)->uiDress == PDR_Enforcer) || ((uiTask != PTA_StandReady) && (uiTask != PTA_GiveAid) && (uiTask != PTA_Farewell)) || mpcWalkers->IsSeen(uiWho) || mpcPeople->IsGoing(uiWho) ||
 		!FindOnGround(mpcPeople->GetPlace(uiWho), (uint16)((uiTask == PTA_Farewell) ? PR_GroundCandles : PR_MedicBag), psDest))
 	{
 		return false;
@@ -1024,7 +1024,7 @@ bool CPeopleShown::FindShown(uint16 uiWho, SPersonShown* psDest)
 	}
 	if (mpcWalkers->IsSeen(uiWho))
 	{
-		psDest->eCarried = ((psDest->eCarried == TH_None) && ((mpcPeople->GetTaskOf(uiWho) == PTA_StandReady) || (mpcPeople->GetTaskOf(uiWho) == PTA_GiveAid))) ? TH_MedicBag : psDest->eCarried;
+		psDest->eCarried = ((psDest->eCarried == TH_None) && ((mpcPeople->GetTaskOf(uiWho) == PTA_StandReady) || (mpcPeople->GetTaskOf(uiWho) == PTA_GiveAid)) && (mpcPeople->GetPerson(uiWho)->uiDress != PDR_Enforcer)) ? TH_MedicBag : psDest->eCarried;
 		uiPose = mpcWalkers->IsAtBack(uiWho) ? (uint8)PERSON_POSE(CPO_Standing, PAR_Reaching) : uiPose;
 		ShowWalking(uiWho, uiPose, psDest);
 		return true;

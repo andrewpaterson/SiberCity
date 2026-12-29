@@ -55,6 +55,10 @@ static void TestWorkTables(void)
 		{
 			AssertInt(uiKind, FindDriverKind(HK_Depot, VK_Bus));
 		}
+		else if (psKind->uiDress == PDR_Enforcer)
+		{
+			AssertInt(uiKind, FindDriverKind(HK_Police, VK_ArmouredVan));
+		}
 		else if (IsStationTask(psKind->uiTask))
 		{
 			AssertInt(uiKind, FindWorkKindOf(psKind->uiTask));

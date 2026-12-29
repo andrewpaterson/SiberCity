@@ -90,7 +90,7 @@ static const SOutfit	gasOutfits[] =
 	{WEAR_BIT(PDR_Street),												AGES_GROWN,								WEAR_WOMEN,							5,		WT_Robe,			WEAR_BIT(WM_Robe),															WEAR_BIT(WL_StrappedBoots),													WEAR_BIT(WH_Wrap) | WEAR_BIT(WH_Hood),					80,		0,														0},
 	{WEAR_BIT(PDR_Work),													AGES_GROWN,								WEAR_GROWN,							26,		WT_BoilerSuit,		WEAR_BIT(WM_BoilerSuit),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_LampHelmet) | WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_GasMask),	85,	WEAR_BIT(WP_RadioPack) | WEAR_BIT(WP_ToolRoll),	45},
 	{WEAR_BIT(PDR_Work),													WEAR_BIT(AG_Grown),						WEAR_GROWN,							4,		WT_Armour,			WEAR_BIT(WM_Armour),														WEAR_BIT(WL_Armour),														WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_Visor),				100,	WEAR_BIT(WP_RadioPack),									25},
-	{WEAR_BIT(PDR_Police),												AGES_GROWN,								WEAR_GROWN,							1,		WT_Armour,			WEAR_BIT(WM_Armour),														WEAR_BIT(WL_Armour),														WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_Visor),				100,	WEAR_BIT(WP_RadioPack),									60},
+	{WEAR_BIT(PDR_Police) | WEAR_BIT(PDR_Enforcer),												AGES_GROWN,								WEAR_GROWN,							1,		WT_Armour,			WEAR_BIT(WM_Armour),														WEAR_BIT(WL_Armour),														WEAR_BIT(WH_Helmet) | WEAR_BIT(WH_Visor),				100,	WEAR_BIT(WP_RadioPack),									60},
 	{WEAR_BIT(PDR_Medical),												AGES_GROWN,								WEAR_GROWN,							3,		WT_Coat,			WEAR_BIT(WM_Coat),															WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_HeavyBoots),								WEAR_BIT(WH_Visor) | WEAR_BIT(WH_Headset),				60,		0,														0},
 	{WEAR_BIT(PDR_Medical),												AGES_GROWN,								WEAR_MEN,								2,		WT_BoilerSuit,		WEAR_BIT(WM_BoilerSuit),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_Visor) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Headset),	60,	0,														0},
 	{WEAR_BIT(PDR_Wash),													AGES_ANY,								WEAR_CHILDREN,						1,		WT_TShirt,			WEAR_BIT(WM_Shorts),														WEAR_BIT(WL_Bare),															0,														0,		0,														0},
@@ -218,7 +218,7 @@ void MakePersonWear(SPersonWear* psDest, uint32 uiPerson, EPersonAge eAge, bool 
 //////////////////////////////////////////////////////////////////////////
 static uint8 GetTopCloth(EPersonDress eDress, uint8 uiTop, uint32* puiState)
 {
-	if (eDress == PDR_Police)
+	if ((eDress == PDR_Police) || (eDress == PDR_Enforcer))
 	{
 		return CLOTH_POLICE;
 	}

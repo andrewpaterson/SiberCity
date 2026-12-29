@@ -48,7 +48,7 @@ bool CCityBehaviour::IsSent(uint16 uiWho)
 	uint16	uiTask;
 
 	uiTask = GetTaskOf(uiWho);
-	return IsArrestTask(uiTask) || (uiTask == PTA_GiveAid) || (uiTask == PTA_StandBy);
+	return IsArrestTask(uiTask) || (uiTask == PTA_KeepBack) || (uiTask == PTA_Enforce) || (uiTask == PTA_GiveAid) || (uiTask == PTA_StandBy);
 }
 
 
@@ -57,7 +57,7 @@ bool CCityBehaviour::IsSent(uint16 uiWho)
 // And that it can't wait.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CCityBehaviour::IsHurryingTo(uint16 uiWho) { return IsChasing(uiWho) || ((uiWho != BEHAVIOUR_NONE) && (GetTaskOf(uiWho) == PTA_GiveAid) && IsGoing(uiWho)); }
+bool CCityBehaviour::IsHurryingTo(uint16 uiWho) { return IsChasing(uiWho) || ((uiWho != BEHAVIOUR_NONE) && ((GetTaskOf(uiWho) == PTA_GiveAid) || (GetTaskOf(uiWho) == PTA_Enforce)) && IsGoing(uiWho)); }
 
 
 //////////////////////////////////////////////////////////////////////////

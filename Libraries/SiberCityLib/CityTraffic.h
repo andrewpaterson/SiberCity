@@ -54,6 +54,7 @@ enum EVehicleKind
 	VK_Bus,
 	VK_Ambulance,
 	VK_RubbishTruck,
+	VK_ArmouredVan,		//The enforcers'.
 	VK_TrainFront,		//Lengths of a train's cars, that aren't on the roads: the first has the driver's cab.
 	VK_TrainMiddle,
 	VK_TrainEnd,		//Of a car, with another behind it,

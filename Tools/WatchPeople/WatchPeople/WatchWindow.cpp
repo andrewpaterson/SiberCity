@@ -59,7 +59,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const char* const	gaszSides[CS_Max] = { "north", "east", "south", "west" };
 static const char* const	gaszAges[AG_Max] = { "child", "teen", "grown", "old" };
-static const char* const	gaszDresses[PDR_Num] = { "street clothes", "work clothes", "office clothes", "police uniform", "medical uniform", "home clothes", "a towel", "a towel", "bed clothes", "prison overalls", "a warder's uniform", "a street medic's jacket", "mourning" };
+static const char* const	gaszDresses[PDR_Num] = { "street clothes", "work clothes", "office clothes", "police uniform", "medical uniform", "home clothes", "a towel", "a towel", "bed clothes", "prison overalls", "a warder's uniform", "a street medic's jacket", "mourning", "an enforcer's armour" };
 
 
 //////////////////////////////////////////////////////////////////////////

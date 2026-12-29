@@ -91,7 +91,7 @@ uint8 CCityBehaviour::GetWeaponKept(uint16 uiWho)
 		return VALUABLE_NONE;
 	}
 	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost)->uiDress : (uint8)PDR_Street;
-	if ((uiDress == PDR_Police) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic) || (uiDress == PDR_Warder))
+	if (IsDressOfLaw(uiDress) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic) || (uiDress == PDR_Warder))
 	{
 		return VALUABLE_NONE;
 	}
@@ -137,7 +137,7 @@ uint8 CCityBehaviour::GetWeaponWanted(uint16 uiWho)
 		return uiKept;
 	}
 	psPost = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost) : NULL;
-	if ((psPost != NULL) && ((psPost->uiDress == PDR_Police) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (psPost->uiDress == PDR_Warder)))
+	if ((psPost != NULL) && (IsDressOfLaw(psPost->uiDress) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (psPost->uiDress == PDR_Warder)))
 	{
 		return VALUABLE_NONE;
 	}
@@ -419,3 +419,26 @@ bool CCityBehaviour::MayTakeFright(uint16 uiWho)
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCityBehaviour::IsWithChild(uint16 uiWho) { return HasChildAlong(uiWho); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityBehaviour::IsRegistered(uint32 uiItem) { return !IsSmuggled(mpItems->GetState(uiItem)); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where an officer waits: outside the street door if whoever has a gun is indoors.
+//
+//////////////////////////////////////////////////////////////////////////
+SPlace CCityBehaviour::GetBackFrom(uint16 uiWho, uint16 uiFrom)
+{
+	if ((uiFrom == BEHAVIOUR_NONE) || IsInStreet(uiFrom))
+	{
+		return GetPlace(uiWho);
+	}
+	return MakeCellPlace(msParts.pcWays->GetStreetCell(GetPlace(uiFrom)));
+}

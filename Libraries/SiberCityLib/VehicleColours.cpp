@@ -144,7 +144,7 @@ void ColourVehicle(CColourPicture* pcPicture, uint8 uiKind, uint8 uiColour)
 //////////////////////////////////////////////////////////////////////////
 bool HasBeacons(uint8 uiKind)
 {
-	return (uiKind == VK_Police) || (uiKind == VK_Ambulance);
+	return (uiKind == VK_Police) || (uiKind == VK_Ambulance) || (uiKind == VK_ArmouredVan);
 }
 
 

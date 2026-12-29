@@ -97,7 +97,8 @@ static void TestDrivers(CCityBehaviour* pcPeople)
 		psPost = pcPeople->GetPost(uiPost);
 		psKind = pcPeople->GetWorkOf(uiPost);
 		iHired += (psPost->uiWho != BEHAVIOUR_NONE) ? 1 : 0;
-		iWrong += ((psVehicle->uiOwnerKind != VO_Household) && (psPost->uiWorkplace == psVehicle->uiOwner) && IsDriverTask(psPost->uiTask)) ? 0 : 1;
+		iWrong += ((psVehicle->uiOwnerKind != VO_Household) && (psPost->uiWorkplace == psVehicle->uiOwner) && (IsDriverTask(psPost->uiTask) || (psPost->uiDress == PDR_Enforcer))) ? 0 : 1;
+		iWrong += ((psVehicle->uiKind == VK_ArmouredVan) == (psPost->uiDress == PDR_Enforcer)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_RubbishTruck) == (psPost->uiTask == PTA_Collect)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_Police) == (psPost->uiTask == PTA_PatrolFar)) ? 0 : 1;
 		iWrong += ((psVehicle->uiKind == VK_Ambulance) == (psPost->uiTask == PTA_DriveAmbulance)) ? 0 : 1;

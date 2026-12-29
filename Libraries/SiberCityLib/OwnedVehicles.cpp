@@ -530,6 +530,39 @@ int32 COwnedVehicles::NumOwnedBy(uint8 uiOwnerKind, uint16 uiOwner)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The nearest of the police's vehicles there that nobody drives is the enforcers' van from now on.  False if there's none.
+//
+//////////////////////////////////////////////////////////////////////////
+bool COwnedVehicles::MakeArmoured(CCityHomes* pcHomes, uint16 uiStation)
+{
+	SInt32Vec2	sStation;
+	uint16		uiBest;
+	uint16		ui;
+	int32		iBest;
+
+	sStation = GetPlaceCell(pcHomes->GetSpot(pcHomes->GetArea(uiStation)->uiFirstSpot)->sPlace);
+	uiBest = BEHAVIOUR_NONE;
+	iBest = KEEPER_FAR + 1;
+	for (ui = 0; ui < NumVehicles(); ui++)
+	{
+		if ((Get(ui)->uiKind == VK_Police) && (Get(ui)->uiOwner == BEHAVIOUR_NONE) && (GetAway(Get(ui)->uiPlace, sStation) < iBest) && (mpcDriveWays != NULL) && mpcDriveWays->IsReached(Get(ui)->uiPlace))
+		{
+			iBest = GetAway(Get(ui)->uiPlace, sStation);
+			uiBest = ui;
+		}
+	}
+	if (uiBest == BEHAVIOUR_NONE)
+	{
+		return false;
+	}
+	Get(uiBest)->uiKind = VK_ArmouredVan;
+	Get(uiBest)->uiOwner = uiStation;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The nearest workplace of a kind to where one of the city's stands.  BEHAVIOUR_NONE if it can't be driven out of there, or none's near.
 //
 //////////////////////////////////////////////////////////////////////////

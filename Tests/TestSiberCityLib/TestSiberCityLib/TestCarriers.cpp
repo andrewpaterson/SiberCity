@@ -375,6 +375,10 @@ static void TestCarrierSeats(void)
 	cPeople.Init(TEST_CARRIER_PICTURES);
 	for (uiKind = 0; uiKind < VK_Max; uiKind++)
 	{
+		if (uiKind == VK_ArmouredVan)
+		{
+			continue;		//It isn't painted yet.
+		}
 		psCarrier = GetCarrier(uiKind);
 		LoadCarrierSheet(&cInside, uiKind, " inside");
 		LoadCarrierSheet(&cNear, uiKind, " inside near");

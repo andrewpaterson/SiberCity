@@ -135,6 +135,7 @@ static const SWorkKind	gasWorkKinds[] =
 	{RK_None,	HK_Depot,	PR_Max,	"a refuse collector",	0,	PTA_Collect,	PDR_Work,	WS_Early,	55,	100,	0,	SV_None,	WV_None},
 	{RK_None,	HK_Depot,	PR_Max,	"a bus driver",	0,	PTA_DriveBus,	PDR_Work,	WS_Early,	75,	130,	0,	SV_None,	WV_None},	//Their hours are the buses' (CBusShifts).
 	{RK_None,	HK_Police,	PR_Max,	"a constable",	0,	PTA_PatrolFar,	PDR_Police,	WS_Always,	110,	180,	0,	SV_None,	WV_None},
+	{RK_None,	HK_Police,	PR_Max,	"an enforcer",	1,	PTA_StandReady,	PDR_Enforcer,	WS_Always,	190,	280,	0,	SV_None,	WV_None},	//After the constable, who's found first.
 	{RK_None,	HK_Hospital,	PR_Max,	"an ambulance driver",	0,	PTA_DriveAmbulance,	PDR_Medical,	WS_Always,	90,	150,	0,	SV_None,	WV_None},
 	{RK_None,	HK_None,	PR_Max,	"a taxi driver",	0,	PTA_DriveTaxi,	PDR_Street,	WS_Late,	30,	60,	0,	SV_None,	WV_None},	//Before what's paid for each drive.
 	//At a train station, in hours of their own (CCityFounding::AddStationStaff).
@@ -182,6 +183,22 @@ uint8 FindWorkKindOf(uint16 uiTask)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// And the first that's in a uniform.
+//
+//////////////////////////////////////////////////////////////////////////
+uint8 FindWorkKindIn(uint8 uiDress)
+{
+	uint8	ui;
+
+	for (ui = 0; (ui < NumWorkKinds()) && (gasWorkKinds[ui].uiDress != uiDress); ui++)
+	{
+	}
+	return ui;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Whoever drives one kind of vehicle for a kind of workplace.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -192,6 +209,7 @@ uint8 FindDriverKind(uint8 uiHome, uint8 uiVehicle)
 	case VK_Bus:			return FindWorkKindOf(PTA_DriveBus);
 	case VK_RubbishTruck:	return FindWorkKind(RK_None, HK_Depot, PR_Max);
 	case VK_Police:			return FindWorkKind(RK_None, HK_Police, PR_Max);
+	case VK_ArmouredVan:	return FindWorkKindIn(PDR_Enforcer);
 	case VK_Ambulance:		return FindWorkKind(RK_None, HK_Hospital, PR_Max);
 	case VK_Car:			return FindWorkKind(RK_None, HK_None, PR_Max);
 	default:				return FindWorkKind(RK_None, (uint8)((uiHome == HK_Shop) ? HK_Shop : HK_Warehouse), PR_Max);

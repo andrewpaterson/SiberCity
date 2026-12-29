@@ -674,7 +674,7 @@ const SWorkKind* CCityBehaviour::GetWorkOf(uint16 uiPost)
 	}
 	if (GetPost(uiPost)->uiTask == PTA_StandReady)
 	{
-		return GetWorkKind(FindWorkKind(RK_None, HK_None, PR_MedicBag));
+		return GetWorkKind((GetPost(uiPost)->uiDress == PDR_Enforcer) ? FindWorkKindIn(PDR_Enforcer) : FindWorkKind(RK_None, HK_None, PR_MedicBag));
 	}
 	uiSpot = GetPostSpot(uiPost);
 	uiKind = (uiSpot != HOME_SPOTS_NONE) ? msParts.pcHomes->GetWorkKindOf(uiSpot) : (uint8)WORK_KIND_NONE;
@@ -2039,10 +2039,11 @@ bool CCityBehaviour::FindAt(uint16 uiWho, uint8 uiAt, const STaskStep* psStep, S
 	case PAT_Booth:
 	case PAT_BoothInside:
 		return FindInPrison(uiWho, uiAt, psAt);
+	case PAT_Back:
 	case PAT_Crime:
 	case PAT_ByDoor:
 		ReturnOnFalse(CPersonWorld::FindAt(uiWho, uiAt, psStep, psAt));
-		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetOutsideOf(FindCrimeBy(uiWho)->uiWhat) : psAt->sPlace;
+		psAt->sPlace = (uiAt == PAT_ByDoor) ? GetOutsideOf(FindCrimeBy(uiWho)->uiWhat) : ((uiAt == PAT_Back) ? GetBackFrom(uiWho, GetThem(uiWho)) : psAt->sPlace);
 		if (!mcStanding.Take(uiWho, psAt->sPlace) && mcStanding.FindFree(uiWho, psAt->sPlace, &sPlace) && mcStanding.Take(uiWho, sPlace))
 		{
 			psAt->sPlace = sPlace;

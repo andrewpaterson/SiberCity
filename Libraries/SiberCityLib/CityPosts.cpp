@@ -185,7 +185,7 @@ uint16 CCityFounding::FindSwap(uint16 uiWho, CArrayTemplate<uint16>* pauiWorkers
 		}
 		psOthers = mpcPeople->GetPost(mpcPeople->GetPerson(uiOther)->uiPost);
 		iOthersWage = psOthers->uiWage;
-		if (((psPost->uiDress == PDR_Police) == (psOthers->uiDress == PDR_Police)) && (abs(iWage - iOthersWage) * 10 <= Greater(iWage, iOthersWage) * SWAP_WAGES_OF_10) &&
+		if ((IsDressOfLaw(psPost->uiDress) == IsDressOfLaw(psOthers->uiDress)) && (abs(iWage - iOthersWage) * 10 <= Greater(iWage, iOthersWage) * SWAP_WAGES_OF_10) &&
 			mpcPeople->MayTakePost(uiWho, mpcPeople->GetPerson(uiOther)->uiPost) && mpcPeople->MayTakePost(uiOther, mpcPeople->GetPerson(uiWho)->uiPost))
 		{
 			iMost = iSaves;
@@ -460,7 +460,7 @@ void CCityFounding::FindDayWorkers(SCityWork* psWork, int32 iRideMost, CArrayTem
 		iFar = (int32)msParts.pcPaths->GetMeasured(mpcPeople->GetHomeCell(uiWho));
 		psPost = mpcPeople->GetPost(mpcPeople->GetPerson(uiWho)->uiPost);
 		iWage = Lesser(Greater((int32)psPost->uiWage, (int32)psKind->uiWageLeast), (int32)psKind->uiWageMost);
-		if ((iFar < 0) || (iFar > WAY_TO_POST_MOST) || (psPost->uiDress == PDR_Police) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (GetRideMost(&psPost->sHours) <= iRideMost) ||
+		if ((iFar < 0) || (iFar > WAY_TO_POST_MOST) || IsDressOfLaw(psPost->uiDress) || (psPost->uiDress == PDR_Medical) || (psPost->uiDress == PDR_StreetMedic) || (GetRideMost(&psPost->sHours) <= iRideMost) ||
 			(abs(iWage - psPost->uiWage) * 10 > Greater(iWage, (int32)psPost->uiWage) * SWAP_WAGES_OF_10))
 		{
 			continue;

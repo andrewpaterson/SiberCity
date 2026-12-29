@@ -139,6 +139,7 @@ static const SCarrier	gasCarriers[] =
 	{VK_Police,			gasPolicePlaces,		NUM_ROWS(gasPolicePlaces),		0,				0,				0,					false},
 	{VK_Ambulance,		gasAmbulancePlaces,		NUM_ROWS(gasAmbulancePlaces),	0,				0,				0,					false},
 	{VK_RubbishTruck,	gasRubbishPlaces,		NUM_ROWS(gasRubbishPlaces),		0,				0,				0,					false},
+	{VK_ArmouredVan,	gasAmbulancePlaces,		NUM_ROWS(gasAmbulancePlaces),	0,				0,				0,					false},
 	{VK_Bus,			gasBusPlaces,			NUM_ROWS(gasBusPlaces),			CELLS(5.3),		CELLS(-3.4),	FLOOR_HIGH,			true},
 	{VK_TrainFront,		gasTrainFrontPlaces,	NUM_ROWS(gasTrainFrontPlaces),	CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},
 	{VK_TrainMiddle,	gasTrainPlaces,			NUM_ROWS(gasTrainPlaces),		CELLS(-4.0),	CELLS(-5.4),	TRAIN_FLOOR_HIGH,	true},

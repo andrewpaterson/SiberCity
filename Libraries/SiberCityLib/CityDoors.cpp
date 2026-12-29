@@ -229,7 +229,7 @@ bool CCityBehaviour::IsLetInAnywhere(uint16 uiWho)
 	uint8	uiDress;
 
 	uiDress = (GetPerson(uiWho)->uiPost != BEHAVIOUR_NONE) ? GetPost(GetPerson(uiWho)->uiPost)->uiDress : (uint8)PDR_Street;
-	return (uiDress == PDR_Police) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic);
+	return IsDressOfLaw(uiDress) || (uiDress == PDR_Medical) || (uiDress == PDR_StreetMedic);
 }
 
 
