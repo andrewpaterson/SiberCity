@@ -292,6 +292,20 @@ def disagreement(layers, order, whole):
     return sum(abs(its[0] - whole[at][0]) + abs(its[1] - whole[at][1]) + abs(its[2] - whole[at][2]) for at, its in seen.items() if at in whole)
 
 
+def off_colour(layers, order, whole):
+    """How far the colours are from the whole tree's, on average for a pixel, of 765."""
+    return disagreement(layers, order, whole) / max(1, len(whole))
+
+
+def match(layers, order, whole):
+    """Gives what's in front, with nothing moved, the whole tree's colours.  Branches grow through each other, so the dark inside of a layer in front can
+    be over the lit leaves of one behind it.  The trunk keeps its own, as leaves would be left on it when they move, and nothing takes a colour from it."""
+    front = {at: layer for layer in order for at in layers[layer]}
+    for at, layer in front.items():
+        if layer != 0 and at in whole and whole[at] != layers[0].get(at):
+            layers[layer][at] = whole[at]
+
+
 def set_order(layers, near, whole):
     """The layers by how near they are, and then any that the whole tree's own drawing shows to be in the wrong place moved.  Gives their order and
     depths, which go up with it: the ones moved share the depths of those they passed."""
@@ -364,12 +378,16 @@ def pack(boxes):
 def write(work, name, factor, up, stages):
     """A tree's sheets, its text file, and the trees put together.  A layer has the same box in every stage: what holds it in all of them.
 
-    Gives how far the layers are from the whole tree in the view that's worst, in percent of its pixels: those missing, and those too many."""
+    Gives how far the layers are from the whole tree in the view that's worst, in percent of its pixels: those missing, and those too many; and
+    then how far its colours are."""
     tree = TREES[name]
     wide, high, foot, _ = tree.size
     said = read_layers(work, name)
     lush, whole = stages[0]
     orders = [set_order(lush[turn], {layer: values[0] * factor for layer, values in said[turn].items()}, whole[turn]) for turn in range(4)]
+    for layers, drawn in stages:
+        for turn in range(4):
+            match(layers[turn], orders[turn][0], drawn[turn])
     sheets = [Image.new("RGBA", (SHEET * 4, SHEET)) for _ in STAGES]
     lines = ["turn layer depth joint-x joint-y middle-x middle-y weight sheet-x sheet-y wide high left top corner-x corner-y"]
     for turn in range(4):
@@ -401,7 +419,8 @@ def write(work, name, factor, up, stages):
     with open(os.path.join(LAYERS, f"{name}.txt"), "w", encoding="ascii") as text:
         text.write("\n".join(lines) + "\n")
     found = [compare(layers[turn], orders[turn][0], drawn[turn]) for layers, drawn in stages for turn in range(4)]
-    return max(100 * missing / count for missing, _, count in found), max(100 * more / count for _, more, count in found)
+    return max(100 * missing / count for missing, _, count in found), max(100 * more / count for _, more, count in found), max(
+        off_colour(layers[turn], orders[turn][0], drawn[turn]) for layers, drawn in stages for turn in range(4))
 
 
 def main():
@@ -420,8 +439,8 @@ def main():
         fits = {name: fit(TREES[name], work, name) for name in names}
         made = processes.map(make_stage, [(work, name, stage, *fits[name]) for name in names for stage in STAGES])
         for name in names:
-            missing, more = write(work, name, *fits[name], [next(made) for _ in STAGES])
-            print(f"{name}: at most {missing:.1f}% of a view missing and {more:.1f}% too many", flush=True)
+            missing, more, colours = write(work, name, *fits[name], [next(made) for _ in STAGES])
+            print(f"{name}: at most {missing:.1f}% of a view missing and {more:.1f}% too many, and colours {colours:.0f} of 765 off", flush=True)
 
 
 if __name__ == "__main__":
