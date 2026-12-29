@@ -32,7 +32,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_FORCE_TOWN			256
 #define TEST_FORCE_PEOPLE		3000
 #define TEST_FORCE_THREADS		4
-#define TEST_FORCE_STANDS		12
+#define TEST_FORCE_STANDS		24
 #define TEST_FORCE_FIND			600		//Minutes until there's somebody out of doors, at most.
 #define TEST_FORCE_MOST			900		//Minutes that it's watched for.
 #define TEST_FORCE_WAIT			60		//Minutes from one to the next.

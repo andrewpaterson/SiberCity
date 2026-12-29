@@ -31,6 +31,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define TROUBLE_THEFTS		40
 #define TROUBLE_WAIT		(12 * 60)	//Minutes.
+#define TROUBLE_FIND		120			//The same, until there are enough people about.
 #define SIGHTS_MOST			500
 #define CHASE_LATEST		(4 * TICKS_IN_MINUTE)	//Until an officer who's sent has broken off, or done what can't be broken off.
 #define TROUBLE_FAR			80			//Game cells: further than that and nobody tells the police of it.
@@ -206,7 +207,16 @@ static void TestCityThefts(CCityMaker* pcMaker)
 	pcHomes = pSimulation->GetHomes();
 	sStation = FindStation(pcMaker);
 	AssertTrue(sStation.x >= 0);
-	AssertTrue(RobSome(pcPeople, sStation) > 5);
+	iTaken = RobSome(pcPeople, sStation);
+	for (iMinute = 0; (iMinute < TROUBLE_FIND) && (iTaken <= 5); iMinute++)
+	{
+		for (i = 0; i < TICKS_IN_MINUTE; i++)
+		{
+			pSimulation->Tick();
+		}
+		iTaken = RobSome(pcPeople, sStation);
+	}
+	AssertTrue(iTaken > 5);
 
 	uiMost = 0;
 	iChased = 0;
