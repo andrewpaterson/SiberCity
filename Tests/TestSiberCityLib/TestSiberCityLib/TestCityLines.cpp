@@ -281,9 +281,8 @@ void TestMotorwayTraffic(CCityMaker* pcMaker)
 	int32					iIs;
 	int64					iSpeed;
 
-	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 1);
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 8 * 60, 1, TRAFFIC_VEHICLES_MOST, 1, true);		//Nothing else goes from a street onto the motorway.
 	pcTraffic = pSimulation->GetTraffic();
-	pcTraffic->FillStreets(TRAFFIC_VEHICLES_MOST);		//Nothing else goes from a street onto the motorway.
 	memset(aiLanes, 0, sizeof(aiLanes));
 	for (ui = 0; ui < pcTraffic->NumLanes(); ui++)
 	{

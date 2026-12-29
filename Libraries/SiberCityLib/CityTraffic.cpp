@@ -1036,6 +1036,7 @@ int32 CCityTraffic::NumMayComeIn(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Along every road, going nowhere, as the tests of junctions and lights want.  Nobody in a city that's lived in drives for no reason.
+// It's before the rides are made, as the trains are numbered after these.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCityTraffic::FillStreets(size uiMost)

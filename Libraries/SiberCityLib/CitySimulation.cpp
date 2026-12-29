@@ -27,10 +27,10 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 //////////////////////////////////////////////////////////////////////////
 //
 // The city outlives it.  It begins on the first day at iMinute, with everyone where they'd be.  iThreads is how many work at
-// it, with whoever calls Tick.
+// it, with whoever calls Tick.  Streets are filled here if at all: the trains are numbered after the traffic, and the rides count who's aboard each.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost, size uiVehiclesMost, int32 iThreads)
+void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost, size uiVehiclesMost, int32 iThreads, bool bFillStreets)
 {
 	Ptr<CCityBehaviour>	pBehaviour;
 	CPeoplePlan			cPlan;
@@ -54,6 +54,10 @@ void CCitySimulation::Init(CCityMaker* pcCity, int32 iMinute, size uiPeopleMost,
 	mcWays.Make(&pcCity->mcGrid, &pcCity->mcRooms, &mcPaths, &mcThreads);
 	mcHomes.Make(pcCity, &mcWays, &mcPaths);
 	mcTraffic.Make(pcCity, &mcPaths, uiVehiclesMost, miMinute);
+	if (bFillStreets)
+	{
+		mcTraffic.FillStreets(uiVehiclesMost);
+	}
 	mcRailway.Make(pcCity, miMinute);
 	mcRides.Make(pcCity, &mcPaths, &mcTraffic, &mcRailway);
 	mcRides.SetMinute(miMinute);
