@@ -22,6 +22,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <string.h>
 #include "BaseLib/FileUtil.h"
 #include "PropSheets.h"
+#include "PlantLayers.h"
 #include "PlantPictures.h"
 
 
@@ -329,7 +330,7 @@ static bool FindPart(uint8* puiPart, CModelView* pcModel, SSheetPlan* asPlans, i
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static SPaint GetDusk(const SPaint& sPaint)
+SPaint GetDusk(const SPaint& sPaint)
 {
 	float64	fLight;
 	float64	fDim;
@@ -410,7 +411,7 @@ static int32 LayPixels(CModelView* pcDest, CModelView* pcModel, SSheetPlan* asPl
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static int32 LayTurn(SDrawnModel* psDrawn, SSheetPlan* asPlans, CSheet* pcSheet, SPlantTurn* psTurn)
+static int32 LayTurn(SDrawnModel* psDrawn, SSheetPlan* asPlans, CSheet* pcSheet, SPlantTurn* psTurn, CPlantLayers* pcLayers)
 {
 	CModelView*	pcModel;
 	CModelView	cView;
@@ -428,6 +429,10 @@ static int32 LayTurn(SDrawnModel* psDrawn, SSheetPlan* asPlans, CSheet* pcSheet,
 	}
 	psTurn->iTop = iFoot - psTurn->iFootY;
 	StartView(&cView, pcModel, psTurn, pcSheet->GetHeight(), bTree);
+	if (pcLayers != NULL)
+	{
+		pcLayers->LayTurn(psTurn->iTurn, SInt32Vec2(psTurn->iLeft, psTurn->iTop), &cView, pcSheet, psTurn->iFrom);
+	}
 	iOutside = LayPixels(&cView, pcModel, asPlans, pcSheet, psTurn);
 	cView.Crop();
 	pcModel->Kill();
@@ -440,7 +445,7 @@ static int32 LayTurn(SDrawnModel* psDrawn, SSheetPlan* asPlans, CSheet* pcSheet,
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void LayTurns(SDrawnModel* psDrawn, CSheet* pcSheet)
+static void LayTurns(SDrawnModel* psDrawn, CSheet* pcSheet, CPlantLayers* pcLayers)
 {
 	SSheetPlan	asPlans[PLANT_PARTS];
 	SPlantTurn	sTurn;
@@ -466,7 +471,7 @@ static void LayTurns(SDrawnModel* psDrawn, CSheet* pcSheet)
 		{
 			ClearUnderRoots(&sTurn, pcSheet);
 			FindFoot(&sTurn, pcSheet);
-			iOutside += LayTurn(psDrawn, asPlans, pcSheet, &sTurn);
+			iOutside += LayTurn(psDrawn, asPlans, pcSheet, &sTurn, pcLayers);
 		}
 	}
 	if (iOutside > 0)
@@ -482,10 +487,12 @@ static void LayTurns(SDrawnModel* psDrawn, CSheet* pcSheet)
 //////////////////////////////////////////////////////////////////////////
 bool LayPlant(SDrawnModel* psDrawn)
 {
-	CFileUtil	cFileUtil;
-	CSheet		cSheet;
-	CChars		szFile;
-	bool		bResult;
+	CPlantLayers	cLayers;
+	CFileUtil		cFileUtil;
+	CSheet			cSheet;
+	CChars			szFile;
+	bool			bResult;
+	bool			bLayers;
 
 	szFile.Init(PLANTS_FOLDER);
 	szFile.Append(&psDrawn->pcModel->mszName)->Append(".png");
@@ -493,7 +500,13 @@ bool LayPlant(SDrawnModel* psDrawn)
 	szFile.Kill();
 	if (bResult)
 	{
-		LayTurns(psDrawn, &cSheet);
+		bLayers = cLayers.Load(psDrawn->pcModel->mszName.Text());
+		LayTurns(psDrawn, &cSheet, bLayers ? &cLayers : NULL);
+		if (bLayers)
+		{
+			bResult = cLayers.Save(psDrawn->pcModel->mszName.Text());
+			cLayers.Kill();
+		}
 		cSheet.Kill();
 	}
 	return bResult;

@@ -19,13 +19,15 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include "BaseLib/TextParser.h"
 #include "CityLayout.h"
 #include "TreeLayerViews.h"
 
 
-#define TREE_LAYER_NUMBERS		14			//On each line.
+#define TREE_LAYER_NUMBERS		16			//On each line.
+#define TREE_LAYER_LINE			160
 #define TREE_LAYER_LEAST_REACH	12.0f		//From a layer's joint to its middle, in pixels: a nearer one would swing too wildly.
 #define TREE_LAYER_FARTHEST		1.35f		//What's farther out than so many times that goes no farther sideways.
 #define TREE_LAYER_BEND			1.4f		//More than 1, so that a branch bends more towards its end.
@@ -49,7 +51,7 @@ void CTreeLayerPlaces::Kill(void) { masPlaces.Kill(); }
 //////////////////////////////////////////////////////////////////////////
 bool CTreeLayerPlaces::IsRight(STreeLayerPlace* psPlace)
 {
-	return (psPlace->iTurn >= 0) && (psPlace->iTurn < TREE_LAYER_TURNS) && (psPlace->iLayer >= 0) && (psPlace->iLayer < TREE_LAYER_MOST) &&
+	return (psPlace->iTurn >= 0) && (psPlace->iTurn < TREE_LAYER_TURNS) && (psPlace->iLayer >= 0) && (psPlace->iLayer <= TREE_LAYER_GROUND) &&
 		(psPlace->sSheet.x >= 0) && (psPlace->sSheet.y >= 0) && (psPlace->sSize.x > 0) && (psPlace->sSize.y > 0) &&
 		(psPlace->sSheet.x + psPlace->sSize.x <= TREE_LAYER_SHEET) && (psPlace->sSheet.y + psPlace->sSize.y <= TREE_LAYER_SHEET);
 }
@@ -90,6 +92,7 @@ bool CTreeLayerPlaces::Read(const char* szText)
 			sPlace.sSheet.Init((int32)afNumbers[8], (int32)afNumbers[9]);
 			sPlace.sSize.Init((int32)afNumbers[10], (int32)afNumbers[11]);
 			sPlace.sPlace.Init((int32)afNumbers[12], (int32)afNumbers[13]);
+			sPlace.sCorner.Init((int32)afNumbers[14], (int32)afNumbers[15]);
 			bResult = IsRight(&sPlace);
 			masPlaces.Add(&sPlace);
 			cParser.SkipWhitespace();
@@ -102,6 +105,35 @@ bool CTreeLayerPlaces::Read(const char* szText)
 	}
 	return bResult && (masPlaces.NumElements() > 0);
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreeLayerPlaces::Write(CChars* pszDest)
+{
+	STreeLayerPlace*	psPlace;
+	char				szLine[TREE_LAYER_LINE];
+	size				ui;
+
+	pszDest->Append("turn layer depth joint-x joint-y middle-x middle-y weight sheet-x sheet-y wide high left top corner-x corner-y\n");
+	for (ui = 0; ui < masPlaces.NumElements(); ui++)
+	{
+		psPlace = masPlaces.Get(ui);
+		snprintf(szLine, TREE_LAYER_LINE, "%d %d %d %.1f %.1f %.1f %.1f %d %d %d %d %d %d %d %d %d\n", psPlace->iTurn + 1, psPlace->iLayer, psPlace->iDepth, psPlace->sJoint.x, psPlace->sJoint.y,
+			psPlace->sMiddle.x, psPlace->sMiddle.y, psPlace->iWeight, psPlace->sSheet.x, psPlace->sSheet.y, psPlace->sSize.x, psPlace->sSize.y, psPlace->sPlace.x, psPlace->sPlace.y,
+			psPlace->sCorner.x, psPlace->sCorner.y);
+		pszDest->Append(szLine);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreeLayerPlaces::Add(STreeLayerPlace* psPlace) { masPlaces.Add(psPlace); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -152,13 +184,19 @@ STreeLayerPlace* CTreeLayerPlaces::Get(int32 iTurn, int32 iLayer)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CTreeLayerView::Init(CTreeLayerPlaces* pcPlaces, CColourPicture* pcSheet, int32 iTurn, SInt32Vec2 sSize)
+void CTreeLayerView::Init(CTreeLayerPlaces* pcPlaces, CColourPicture* pcSheet, int32 iTurn)
 {
 	STreeLayerPicture*	psLayer;
+	STreeLayerPlace*	psPlace;
 	int32				i;
 
 	masLayers.Init();
-	msSize = sSize;
+	msSize.Init(0, 0);
+	for (i = 0; i < pcPlaces->NumLayers(iTurn); i++)
+	{
+		psPlace = pcPlaces->Get(iTurn, i);
+		msSize.Init(Greater(msSize.x, psPlace->sPlace.x + psPlace->sSize.x), Greater(msSize.y, psPlace->sPlace.y + psPlace->sSize.y));
+	}
 	for (i = 0; i < pcPlaces->NumLayers(iTurn); i++)
 	{
 		psLayer = masLayers.Add();
@@ -198,12 +236,14 @@ SInt32Vec2 CTreeLayerView::GetSize(void) const { return msSize; }
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Its edge is what's clear in it and next to what isn't, across or up and down.
+// Its edge is what's clear in it and next to what isn't, across or up and down.  The ground has none, and the trunk has none under it, as that would lift it
+// off the ground.
 //
 //////////////////////////////////////////////////////////////////////////
 void CTreeLayerView::Cut(STreeLayerPicture* psLayer, CColourPicture* pcSheet)
 {
 	STreeLayerPlace*	psPlace;
+	bool				bUnder;
 	int32				x;
 	int32				y;
 
@@ -217,12 +257,17 @@ void CTreeLayerView::Cut(STreeLayerPicture* psLayer, CColourPicture* pcSheet)
 			psLayer->cColours.Set(x, y, pcSheet->Get(psPlace->iTurn * TREE_LAYER_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y));
 		}
 	}
+	if (psPlace->iLayer == TREE_LAYER_GROUND)
+	{
+		return;
+	}
 	for (y = -1; y <= psPlace->sSize.y; y++)
 	{
 		for (x = -1; x <= psPlace->sSize.x; x++)
 		{
+			bUnder = (psPlace->iLayer != TREE_LAYER_TRUNK) && (psLayer->cColours.Get(x, y - 1) != COLOUR_CLEAR);
 			if ((psLayer->cColours.Get(x, y) == COLOUR_CLEAR) && ((psLayer->cColours.Get(x - 1, y) != COLOUR_CLEAR) || (psLayer->cColours.Get(x + 1, y) != COLOUR_CLEAR) ||
-				(psLayer->cColours.Get(x, y - 1) != COLOUR_CLEAR) || (psLayer->cColours.Get(x, y + 1) != COLOUR_CLEAR)))
+				bUnder || (psLayer->cColours.Get(x, y + 1) != COLOUR_CLEAR)))
 			{
 				psLayer->cEdge.Set(x + 1, y + 1, TREE_LAYER_EDGE);
 			}

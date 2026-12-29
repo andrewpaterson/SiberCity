@@ -297,6 +297,9 @@
     <ClCompile Include="PropGuides.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
+    <ClCompile Include="PlantLayers.cpp">
+      <Filter>Source\Props</Filter>
+    </ClCompile>
     <ClCompile Include="PlantPictures.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -570,6 +573,9 @@
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PropCommands.h">
+      <Filter>Source\Props</Filter>
+    </ClInclude>
+    <ClInclude Include="PlantLayers.h">
       <Filter>Source\Props</Filter>
     </ClInclude>
     <ClInclude Include="PlantPictures.h">

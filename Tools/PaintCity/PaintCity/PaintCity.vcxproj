@@ -163,6 +163,7 @@
     <ClCompile Include="PictureView.cpp" />
     <ClCompile Include="PixelWork.cpp" />
     <ClCompile Include="PlainModels.cpp" />
+    <ClCompile Include="PlantLayers.cpp" />
     <ClCompile Include="PlantPictures.cpp" />
     <ClCompile Include="PointSet.cpp" />
     <ClCompile Include="PoseMender.cpp" />
@@ -257,6 +258,7 @@
     <ClInclude Include="PictureView.h" />
     <ClInclude Include="PixelMap.h" />
     <ClInclude Include="PixelWork.h" />
+    <ClInclude Include="PlantLayers.h" />
     <ClInclude Include="PlantPictures.h" />
     <ClInclude Include="PointSet.h" />
     <ClInclude Include="PoseMender.h" />

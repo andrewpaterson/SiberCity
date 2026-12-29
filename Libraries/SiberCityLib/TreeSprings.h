@@ -37,7 +37,7 @@ public:
 };
 
 
-//One layer as a weight on a spring from the trunk.
+//One layer as a weight on a spring from the trunk.  The trunk and the ground weigh nothing here.
 struct STreeSpring
 {
 	float32	fMass;
@@ -72,7 +72,8 @@ protected:
 	bool						mbBare;			//Dead: only its branches move, half as far as if they had leaves.
 	bool						mbMoved;		//Whether miTime is when it is.
 	int64						miTime;
-	float32						mfFoot;			//The row the trunk stands on, and
+	float32						mfMiddle;		//Where the trunk leaves the ground: how far across, and
+	float32						mfFoot;			//its row, and
 	float32						mfHigh;			//how high the tree is.
 	float32						mfScale;		//Beside the tree that the springs were made for.
 	float32						mfMass;
@@ -91,6 +92,7 @@ public:
 	int32	GetRise(int32 iLayer);					//How far down the whole layer is.
 
 protected:
+	bool	IsBranches(int32 iLayer);
 	void	MakeSpring(STreeSpring* psSpring, STreeLayerPlace* psPlace, int32 iMiddle);
 	void	Begin(CTreeWind* pcWind);
 	void	Step(CTreeWind* pcWind);

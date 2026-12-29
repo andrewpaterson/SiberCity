@@ -56,6 +56,7 @@ void CTreeSprings::Init(CTreeLayerView* pcView, SInt32Vec2 sPlace, bool bBare)
 	mbBare = bBare;
 	mbMoved = false;
 	miTime = 0;
+	mfMiddle = 0.0f;
 	mfFoot = 0.0f;
 	mfHigh = 1.0f;
 	mfMass = 0.0f;
@@ -70,9 +71,10 @@ void CTreeSprings::Init(CTreeLayerView* pcView, SInt32Vec2 sPlace, bool bBare)
 		if (pcView->Get(i)->sPlace.iLayer == TREE_LAYER_TRUNK)
 		{
 			psTrunk = &pcView->Get(i)->sPlace;
+			mfMiddle = psTrunk->sJoint.x;
 			mfFoot = (float32)(psTrunk->sPlace.y + psTrunk->sSize.y - 1);
 		}
-		else
+		else if (IsBranches(i))
 		{
 			iWeight = pcView->Get(i)->sPlace.iWeight;
 			for (j = 0; (j < (int32)aiWeights.NumElements()) && (*aiWeights.Get(j) < iWeight); j++)
@@ -90,7 +92,7 @@ void CTreeSprings::Init(CTreeLayerView* pcView, SInt32Vec2 sPlace, bool bBare)
 	for (i = 0; i < pcView->NumLayers(); i++)
 	{
 		memset(&sSpring, 0, sizeof(STreeSpring));
-		if (pcView->Get(i)->sPlace.iLayer != TREE_LAYER_TRUNK)
+		if (IsBranches(i))
 		{
 			MakeSpring(&sSpring, &pcView->Get(i)->sPlace, Greater(1, *aiWeights.Get(aiWeights.NumElements() / 2)));
 			mfMass += sSpring.fMass;
@@ -102,6 +104,13 @@ void CTreeSprings::Init(CTreeLayerView* pcView, SInt32Vec2 sPlace, bool bBare)
 	mfDamping = 2.0f * TREE_SPRING_DAMPING * sqrtf(mfSpring * mfMass);
 	aiWeights.Kill();
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+bool CTreeSprings::IsBranches(int32 iLayer) { return (mpcView->Get(iLayer)->sPlace.iLayer != TREE_LAYER_TRUNK) && (mpcView->Get(iLayer)->sPlace.iLayer != TREE_LAYER_GROUND); }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -137,7 +146,7 @@ void CTreeSprings::MakeSpring(STreeSpring* psSpring, STreeLayerPlace* psPlace, i
 	psSpring->fTilt = fAcross / (fReach * mfScale) * 0.45f;
 	psSpring->fHeight = GetLean(psPlace->sJoint.y);
 	psSpring->fRiseTurn = ONCE_ROUND * (5 + psPlace->iLayer % 3) / 8.0f;
-	psSpring->iLag = (int32)((psPlace->sMiddle.x - mpcView->GetSize().x * 0.5f + psPlace->sMiddle.y * 0.25f) * 1000.0f / TREE_SPRING_GUST);
+	psSpring->iLag = (int32)((psPlace->sMiddle.x - mfMiddle + psPlace->sMiddle.y * 0.25f) * 1000.0f / TREE_SPRING_GUST);
 }
 
 
@@ -271,6 +280,10 @@ int32 CTreeSprings::GetShift(int32 iLayer, int32 iRow)
 	float32			fSway;
 	float32			fFlutter;
 
+	if (mpcView->Get(iLayer)->sPlace.iLayer == TREE_LAYER_GROUND)
+	{
+		return 0;
+	}
 	psSpring = masSprings.Get(iLayer);
 	fShift = mfLean * GetLean((float32)iRow);
 	if (psSpring->fMass > 0.0f)

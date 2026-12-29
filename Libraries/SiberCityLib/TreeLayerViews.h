@@ -27,8 +27,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TREE_LAYER_TURNS	4
 #define TREE_LAYER_MOST		24		//In a turn.
 #define TREE_LAYER_SHEET	256		//Each turn's, both ways.
-#define TREE_LAYER_TRUNK	0		//Its number.
-#define TREE_LAYER_EDGE		0xff0c1010
+#define TREE_LAYER_TRUNK	0		//Its number,
+#define TREE_LAYER_GROUND	TREE_LAYER_MOST		//and that of what it stands in, which never moves: a planter, or the grass at its foot.
+#define TREE_LAYER_EDGE		GetColour(0x0c1010)
 
 
 //Where one of a tree's layers is on its turn's sheet, and where it goes, in pixels of the tree's picture in that turn.
@@ -43,10 +44,11 @@ struct STreeLayerPlace
 	SInt32Vec2		sSheet;
 	SInt32Vec2		sSize;
 	SInt32Vec2		sPlace;
+	SInt32Vec2		sCorner;	//Where the turn's picture is from the prop's corner, as SPropPicture's is.
 };
 
 
-//A tree's layers in all its turns, as scripts/propmodels/trees.py writes them.  They're the same whatever its health.
+//A tree's layers in all its turns, as scripts/propmodels/trees.py writes them, where they're the same whatever its health, and as PaintCity does for the city.
 class CTreeLayerPlaces
 {
 protected:
@@ -57,6 +59,8 @@ public:
 	void				Kill(void);
 
 	bool				Read(const char* szText);
+	void				Write(CChars* pszDest);
+	void				Add(STreeLayerPlace* psPlace);
 	int32				NumLayers(int32 iTurn);
 	STreeLayerPlace*	Get(int32 iTurn, int32 iLayer);		//By its order.
 
@@ -81,10 +85,10 @@ class CTreeLayerView
 {
 protected:
 	CArrayTemplate<STreeLayerPicture>	masLayers;
-	SInt32Vec2							msSize;
+	SInt32Vec2							msSize;		//Of what all of them are in.
 
 public:
-	void				Init(CTreeLayerPlaces* pcPlaces, CColourPicture* pcSheet, int32 iTurn, SInt32Vec2 sSize);	//The sheet's of all the turns.
+	void				Init(CTreeLayerPlaces* pcPlaces, CColourPicture* pcSheet, int32 iTurn);	//The sheet's of all the turns.
 	void				Kill(void);
 
 	int32				NumLayers(void) const;
