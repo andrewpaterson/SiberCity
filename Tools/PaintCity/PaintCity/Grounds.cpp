@@ -49,6 +49,20 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define DEFAULT_SHOWN	.6
 
+#define PLAIN_FOLDER	"scripts/plainblocks/painted/"
+#define STAIR_FOLDER	"scripts/stairs/painted/"
+
+#define FACADE_WIDE		40
+#define FACADE_HIGH		48
+#define PANE_CELLS		4		//Fine cells across a pane of a glass roof.
+#define SLAB_PANES		(SLAB_CELLS / PANE_CELLS)
+#define BAR_DARK		150		//A bar between panes has less than this of red, green and blue together.
+
+#define STAIR_PIECE		80		//How wide and high each piece of the stairs' painting is.
+#define TREAD_WIDE		80		//A slab of treads: one game cell.
+#define TREAD_HIGH		40
+#define TREAD_STEP		6		//Rows of a tread's edge to a step.
+
 
 static const char* const	gaszSlabs[] =
 {
@@ -70,6 +84,59 @@ struct SGroundTake
 	int32	iTake;
 	float64	fShown;
 };
+
+
+//How a painting's toned, to go with the city.
+struct STone
+{
+	float64	fBright;
+	float64	fColour;		//How much of its colour is left.
+	float64	fAdd;
+};
+
+
+//A slab that's cut from a painting of its own.
+struct SPlainSlab
+{
+	const char*	szPainted;
+	const char*	szName;
+	STone		sTone;
+	STone		sDark;			//For what's darker than iDark.
+	int32		iDark;
+};
+
+
+//What a flight of stairs is made of.
+struct SStairPaint
+{
+	const char*	szSide;
+	const char*	szTread;
+	STone		sTone;
+	float64		fMarks;			//How much of its marks are left.
+	STone		sSide;
+};
+
+
+static const SPlainSlab	gasPlainSlabs[] =
+{
+	{"gravel",			"gravel",				{1.0, .7, 0},	{1.0, .7, 0},	0},
+	{"driven gravel",	"driven gravel",		{.85, .8, 8},	{.85, .8, 8},	0},
+	{"glass",			"glass roof",			{.84, .6, 0},	{.84, .6, 0},	0},
+	{"old sheet",		"old sheet roof",		{.95, .75, 0},	{.95, .75, 0},	0},
+	{"mended sheet",	"mended sheet roof",	{.72, .75, 0},	{.85, .75, 0},	130},
+};
+
+
+//As they are in the painting, from left to right.
+static const SStairPaint	gasStairPaints[] =
+{
+	{"concrete",	"worn concrete",	{.92, .8, 0},	.8,	{.8, .75, 0}},
+	{"steel",		"steel",			{.86, .75, 0},	1,	{.9, .75, 0}},
+	{"wooden",		"wooden",			{.84, .58, 0},	.6,	{.95, .75, 0}},
+};
+
+
+static const float64	gafStepShades[TREAD_STEP] = {1.12, .62, .7, .72, .72, .62};		//A worn nose, and the shadow of it.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -421,6 +488,338 @@ static bool Finish(int iArguments, char** aszArguments)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Greyer or not, then lighter or darker.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint Tone(const SPaint& sPaint, const STone& sTone)
+{
+	float64	fMiddle;
+
+	fMiddle = (sPaint.r + sPaint.g + sPaint.b) / 3.0;
+	return Rgb(ClampByte(PyRound((fMiddle + (sPaint.r - fMiddle) * sTone.fColour) * sTone.fBright + sTone.fAdd)),
+		ClampByte(PyRound((fMiddle + (sPaint.g - fMiddle) * sTone.fColour) * sTone.fBright + sTone.fAdd)),
+		ClampByte(PyRound((fMiddle + (sPaint.b - fMiddle) * sTone.fColour) * sTone.fBright + sTone.fAdd)));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FinishPlainSlab(const SPlainSlab* psSlab)
+{
+	CSheet	cPainted;
+	CSheet	cSlab;
+	SPaint	sPaint;
+	bool	bResult;
+	int32	xSlab;
+	int32	ySlab;
+	int32	x;
+	int32	y;
+
+	if (!LoadGround(&cPainted, PLAIN_FOLDER, psSlab->szPainted, ".png"))
+	{
+		return false;
+	}
+	cSlab.Init(SLAB_WIDE, SLAB_HIGH);
+	for (y = 0; y < SLAB_HIGH; y++)
+	{
+		for (x = 0; x < SLAB_WIDE; x++)
+		{
+			FindHome(&xSlab, &ySlab, x, y);
+			sPaint = cPainted.GetPaint(xSlab, ySlab);
+			cSlab.SetPaint(x, y, Tone(sPaint, (Greater(sPaint.r, Greater(sPaint.g, sPaint.b)) < psSlab->iDark) ? psSlab->sDark : psSlab->sTone));
+		}
+	}
+	bResult = SaveGround(&cSlab, PICTURES_FOLDER "Grounds/", psSlab->szName, " slab.png");
+	cSlab.Kill();
+	cPainted.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Which pane of a glass roof a pixel in the slab's diamond is of.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FindPane(int32* puPane, int32* pvPane, int32 x, int32 y)
+{
+	float64	fAcross;
+	float64	fDown;
+
+	fAcross = (x + .5 - SLAB_WIDE / 2) / 5;
+	fDown = (y + .5) / 2.5;
+	*puPane = (int32)((fDown + fAcross) / 2 / PANE_CELLS);
+	*pvPane = (int32)((fDown - fAcross) / 2 / PANE_CELLS);
+}
+
+
+static bool IsBar(const SPaint& sPaint) { return (sPaint.r + sPaint.g + sPaint.b < BAR_DARK) || (sPaint.b >= sPaint.r); }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It's painted with a light in its middle, and here each pane is as bright as the others but for a little.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FinishLitGlass(void)
+{
+	CSheet	cPainted;
+	CSheet	cSlab;
+	SPaint	sPaint;
+	float64	aafMeans[SLAB_PANES][SLAB_PANES];
+	int32	aaiPixels[SLAB_PANES][SLAB_PANES];
+	float64	fShade;
+	bool	bResult;
+	int32	xSlab;
+	int32	ySlab;
+	int32	u;
+	int32	v;
+	int32	x;
+	int32	y;
+
+	if (!LoadGround(&cPainted, PLAIN_FOLDER, "lit glass", ".png"))
+	{
+		return false;
+	}
+	memset(aafMeans, 0, sizeof(aafMeans));
+	memset(aaiPixels, 0, sizeof(aaiPixels));
+	for (y = 0; y < SLAB_HIGH; y++)
+	{
+		for (x = 0; x < SLAB_WIDE; x++)
+		{
+			sPaint = cPainted.GetPaint(x, y);
+			if ((GetInside(x, y) >= 0) && !IsBar(sPaint))
+			{
+				FindPane(&u, &v, x, y);
+				aafMeans[u][v] += sPaint.r + sPaint.g + sPaint.b;
+				aaiPixels[u][v]++;
+			}
+		}
+	}
+	cSlab.Init(SLAB_WIDE, SLAB_HIGH);
+	for (y = 0; y < SLAB_HIGH; y++)
+	{
+		for (x = 0; x < SLAB_WIDE; x++)
+		{
+			FindHome(&xSlab, &ySlab, x, y);
+			sPaint = cPainted.GetPaint(xSlab, ySlab);
+			if (IsBar(sPaint))
+			{
+				cSlab.SetPaint(x, y, Tone(sPaint, {1.2, .6, 6}));
+				continue;
+			}
+			FindPane(&u, &v, xSlab, ySlab);
+			fShade = (.35 + .65 * ((sPaint.r + sPaint.g + sPaint.b) / (aafMeans[u][v] / aaiPixels[u][v]))) * (.93 + .05 * ((u * 7 + v * 5) % 4));
+			cSlab.SetPaint(x, y, Rgb(ClampByte(PyRound(238 * fShade)), ClampByte(PyRound(152 * fShade)), ClampByte(PyRound(74 * fShade))));
+		}
+	}
+	bResult = SaveGround(&cSlab, PICTURES_FOLDER "Grounds/", "lit glass roof", " slab.png");
+	cSlab.Kill();
+	cPainted.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A piece of the painting of concrete, whose rows come again after iRows.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FinishConcrete(CSheet* pcPainted, const char* szName, int32 xFrom, int32 yFrom, int32 iRows, const STone& sTone)
+{
+	CSheet	cWall;
+	bool	bResult;
+	int32	x;
+	int32	y;
+
+	cWall.Init(FACADE_WIDE, FACADE_HIGH);
+	for (y = 0; y < FACADE_HIGH; y++)
+	{
+		for (x = 0; x < FACADE_WIDE; x++)
+		{
+			cWall.SetPaint(x, y, Tone(pcPainted->GetPaint(xFrom + x, yFrom + y % iRows), sTone));
+		}
+	}
+	bResult = SaveGround(&cWall, PICTURES_FOLDER "Facades/", szName, ".png");
+	cWall.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its six rows are of eight in the painting.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FinishConduit(CSheet* pcPainted)
+{
+	CSheet	cWall;
+	bool	bResult;
+	int32	x;
+	int32	y;
+
+	cWall.Init(FACADE_WIDE, FACADE_HIGH);
+	for (y = 0; y < FACADE_HIGH; y++)
+	{
+		for (x = 0; x < FACADE_WIDE; x++)
+		{
+			cWall.SetPaint(x, y, Tone(pcPainted->GetPaint(80 + x, 81 + (y % 6) * 8 / 6), {.9, .85, 0}));
+		}
+	}
+	bResult = SaveGround(&cWall, PICTURES_FOLDER "Facades/", "conduit", ".png");
+	cWall.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FinishPlain(int iArguments, char** aszArguments)
+{
+	CSheet	cPainted;
+	bool	bResult;
+	size	ui;
+
+	bResult = true;
+	for (ui = 0; bResult && (ui < sizeof(gasPlainSlabs) / sizeof(SPlainSlab)); ui++)
+	{
+		bResult = FinishPlainSlab(&gasPlainSlabs[ui]);
+	}
+	if (!bResult || !FinishLitGlass() || !cPainted.LoadWhole(PLAIN_FOLDER "concrete.png"))
+	{
+		return false;
+	}
+	bResult = FinishConcrete(&cPainted, "concrete barrier", 80, 16, FACADE_HIGH / 2, {.72, .7, 0}) &&		//Its 24 rows are the lower half.
+		FinishConcrete(&cPainted, "concrete column", 100, 124, FACADE_HIGH, {.9, .85, 0}) &&
+		FinishConduit(&cPainted);
+	cPainted.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What a piece of a painting is on the whole: each row's, and then theirs, to whole numbers.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint GetMiddle(CSheet* pcPainted, int32 xFrom, int32 yFrom)
+{
+	SPaint	sPaint;
+	SPaint	sRow;
+	SPaint	sAll;
+	int32	x;
+	int32	y;
+
+	sAll = Rgb(0, 0, 0);
+	for (y = 0; y < STAIR_PIECE; y++)
+	{
+		sRow = Rgb(0, 0, 0);
+		for (x = 0; x < STAIR_PIECE; x++)
+		{
+			sPaint = pcPainted->GetPaint(xFrom + x, yFrom + y);
+			sRow = Rgb(sRow.r + sPaint.r, sRow.g + sPaint.g, sRow.b + sPaint.b);
+		}
+		sAll = Rgb(sAll.r + (sRow.r + STAIR_PIECE / 2) / STAIR_PIECE, sAll.g + (sRow.g + STAIR_PIECE / 2) / STAIR_PIECE, sAll.b + (sRow.b + STAIR_PIECE / 2) / STAIR_PIECE);
+	}
+	return Rgb((sAll.r + STAIR_PIECE / 2) / STAIR_PIECE, (sAll.g + STAIR_PIECE / 2) / STAIR_PIECE, (sAll.b + STAIR_PIECE / 2) / STAIR_PIECE);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nearer to what it is on the whole, so that its marks show less.
+//
+//////////////////////////////////////////////////////////////////////////
+static SPaint Soften(const SPaint& sPaint, const SPaint& sMiddle, float64 fMarks)
+{
+	return Rgb(PyRound(sMiddle.r + (sPaint.r - sMiddle.r) * fMarks), PyRound(sMiddle.g + (sPaint.g - sMiddle.g) * fMarks), PyRound(sMiddle.b + (sPaint.b - sMiddle.b) * fMarks));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its treads, from above, its treads' edges and its side.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FinishStair(CSheet* pcPainted, const SStairPaint* psStair, int32 iLeft)
+{
+	CSheet	cTread;
+	CSheet	cEdge;
+	CSheet	cSide;
+	SPaint	sTop;
+	SPaint	sSide;
+	float64	fAcross;
+	float64	fDown;
+	bool	bResult;
+	int32	u;
+	int32	v;
+	int32	x;
+	int32	y;
+
+	sTop = GetMiddle(pcPainted, iLeft, 0);
+	sSide = GetMiddle(pcPainted, iLeft, STAIR_PIECE);
+	cTread.Init(TREAD_WIDE, TREAD_HIGH);
+	for (y = 0; y < TREAD_HIGH; y++)
+	{
+		for (x = 0; x < TREAD_WIDE; x++)
+		{
+			fAcross = (x + .5 - TREAD_WIDE / 2) / (TREAD_WIDE / 2);
+			fDown = (y + .5) / (TREAD_HIGH / 2);
+			u = (int32)(PyGreater(0, PyLesser(.999, (fDown + fAcross) / 2)) * (STAIR_PIECE / 2));
+			v = (int32)(PyGreater(0, PyLesser(.999, (fDown - fAcross) / 2)) * (STAIR_PIECE / 2));
+			cTread.SetPaint(x, y, Tone(Soften(pcPainted->GetPaint(iLeft + u, v), sTop, psStair->fMarks), psStair->sTone));
+		}
+	}
+	cEdge.Init(FACADE_WIDE, FACADE_HIGH);
+	cSide.Init(FACADE_WIDE, FACADE_HIGH);
+	for (y = 0; y < FACADE_HIGH; y++)
+	{
+		for (x = 0; x < FACADE_WIDE; x++)
+		{
+			cEdge.SetPaint(x, y, Tone(Tone(Soften(pcPainted->GetPaint(iLeft + x, (y + STAIR_PIECE / 2) % STAIR_PIECE), sTop, psStair->fMarks), psStair->sTone), {gafStepShades[y % TREAD_STEP], 1, 0}));
+			cSide.SetPaint(x, y, Tone(Soften(pcPainted->GetPaint(iLeft + 20 + x, STAIR_PIECE + 16 + y), sSide, .8), psStair->sSide));
+		}
+	}
+	bResult = SaveGround(&cTread, PICTURES_FOLDER "Grounds/", psStair->szTread, " stair tread.png") &&
+		SaveGround(&cEdge, PICTURES_FOLDER "Facades/", psStair->szTread, " stair tread.png") &&
+		SaveGround(&cSide, PICTURES_FOLDER "Facades/side of a ", psStair->szSide, " stair.png");
+	cSide.Kill();
+	cEdge.Kill();
+	cTread.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FinishStairs(int iArguments, char** aszArguments)
+{
+	CSheet	cPainted;
+	bool	bResult;
+	int32	i;
+
+	if (!cPainted.LoadWhole(STAIR_FOLDER "materials.png"))
+	{
+		return false;
+	}
+	bResult = true;
+	for (i = 0; bResult && (i < (int32)(sizeof(gasStairPaints) / sizeof(SStairPaint))); i++)
+	{
+		bResult = FinishStair(&cPainted, &gasStairPaints[i], i * STAIR_PIECE);
+	}
+	cPainted.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 static bool DrawTin(int iArguments, char** aszArguments)
@@ -436,6 +835,8 @@ static const SCommand	gasGroundCommands[] =
 	{"tin",		0,	DrawTin,	"",				"the slabs of the slum's roofs, drawn"},
 	{"guides",	1,	DrawGuides,	"<strip.png>",	"\"feature <name> guide.png\" of each slab and cliff as it is now, to paint"},
 	{"finish",	0,	Finish,		"",				"the slabs and cliffs, from their guides and what's painted.  Which take and how much of it shows is in features.json"},
+	{"plain",	0,	FinishPlain,	"",			"gravel, workshops' glass and sheet roofs, and the motorway's concrete, from what's painted in " PLAIN_FOLDER},
+	{"stairs",	0,	FinishStairs,	"",			"the treads and sides of the stairs indoors, from what's painted in " STAIR_FOLDER},
 };
 
 
