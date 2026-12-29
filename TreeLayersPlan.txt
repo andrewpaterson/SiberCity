@@ -19,12 +19,18 @@ Steps
 5. The pavement trees: cherry, ginkgo, hook-thorn, jacaranda, plane and stinkwood, in about 6 layers each. BUILT 2026-12-29. All 24 trees in their
    healths and turns are 2.4 million pixels in layers, where the whole trees are 1.7 million.
 6. Into the city's files: PaintCity packs the layers, and the whole trees replace the paintings, standing still until step 8.
+   BUILT 2026-12-29. The city's file is as it was, as no tree is larger than its model.
+   - Pictures/Layers has the layers, 4 MB of files. All of them loaded are 88 MB, with their edges, so step 8 may load only the kinds a city has.
+   - At rest the layers are the trees in Pictures/Props to the pixel, except for some dark edge under low branches: 1 to 8% of a tree's pixels.
+     PaintCity takes it from under the roots, and the game's edges have it again. It'd only be seen by changing from one to the other.
 7. The springs, in SiberCityLib with tests: only for trees on the screen. One that comes into view is already moving. BUILT 2026-12-29.
    - TreeSprings.h moves a tree's layers in steps of 16 ms of the animation's clock, so what it does doesn't go by how often it's drawn.
    - TreeLayerViews.h reads the layers and cuts them out of their sheets.
    - CTreeWind is the wind, for step 8 to fill in: its strength at a place and a time.
 8. The wind and the drawing are AnimationPlan.txt's step 6. Then a full screen of trees is measured, before and after.
 9. Ready for PixelLab: a view's layers on one sheet of at most 256 by 256, and a script that cuts them apart again. One birch view is tried first.
+   BUILT 2026-12-29, but for the trial: treesheets.py takes a view out and puts it back painted, with only its colours changed. The trial needs
+   Aseprite and PixelLab's plugin, which the computer this was built on hasn't got.
 
 Decided
 -------
@@ -43,3 +49,6 @@ Questions for the user
    enough?
 4. Pavement trees.png there has the small ones. The painted ones had long bare trunks, and the new cherry and ginkgo have leaves nearly down to the
    planter. Are they to be raised, by taking the lowest branches off in TreeBuilder?
+5. May the other session go on to AnimationPlan.txt's step 6, which is step 8 here? It was told to stop after its step 5. Trees in light and strong
+   wind.gif there is the game's own springs, with a made up wind.
+6. PixelLab's trial with one birch view, 1 generation: on which computer? scripts/propmodels/README.md, "Trees in Layers", has the commands.

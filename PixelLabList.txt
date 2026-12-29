@@ -17,16 +17,15 @@ Must be redrawn
   - The drifter's painted standing, walking, running and carrying as a sample. Everybody else waits for the user's look at
     it. README.md there, "On their feet, all twelve ways", says how: about 15 to 20 generations a person.
   - Nobody shoots yet: weapons are part 11 of PossessionsCrimeAndGangsPlan.txt, and each needs its own picture.
-- The cherry, large and small. A flowering tree must show leaves between its flowers (the user's decision, 2026-12-29),
-  and it's solid pink. Lush, well, thin and dying, about 8 pictures and their turns.
-  scripts/propmodels/README.md, "References from TreeBuilder", has the commands that draw its references.
+- Every large tree and pavement tree, in layers (the user's decision, 2026-12-29). They're TreeBuilder's drawings with fewer
+  colours, and PixelLab is to repaint their trunks and branches: 24 trees in five states of health and four turns, so 480
+  pictures. A picture has all of a turn's layers, and is 256 by 256.
+  - Try one first, the lush birch's first turn, to see whether the layers still look like one tree.
+  - A flowering tree must go on showing leaves between its flowers (the user's decision, 2026-12-29).
+  - scripts/propmodels/README.md, "Trees in Layers", has the commands that take a picture out and put it back.
 
 Only if the user wants it
 -------------------------
-- The jacaranda, the stinkwood and the hook-thorn, large and small, and the Canary Island pine, the viburnum, the
-  lilly pilly and the laurel, large only, in five states of health. Their pictures aren't PixelLab's: they're
-  TreeBuilder's drawings with fewer colours and a dark edge (2026-12-29), and look right beside the painted trees.
-  About 5 pictures of each size and their turns.
 - More trees for a city in Gauteng (MakeCity's --place). Of the kinds counted there those, the plane, the oak, the
   ginkgo and the cherry have pictures, so they're all it has. Then the Chinese hackberry and the karee. Each is a
   large tree in five states of health, and a small one in five more if it's to stand on pavements. TreeBuilder draws

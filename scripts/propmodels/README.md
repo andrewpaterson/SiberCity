@@ -113,11 +113,13 @@ It takes the trees' names instead of `all`. Its table, `TREES`, has each tree's 
 stay in the work folder, which can be anywhere outside the repository. Delete a tree's to have it drawn again after its settings are changed.
 Colours are changed without that.
 
-- `plants/layers/<tree> <stage>.png` has the four turns next to each other, each a square of 256 by 256 with its layers on it. PixelLab can take a
+- `plants/layers/<tree> <stage>.png`, or `birch lush 2.png` for a second one, has the four turns next to each other, each a square of 256 by 256 with its layers on it. PixelLab can take a
   square whole. A layer must stay where it is on the sheet, inside its box. It has no dark edge, as the game adds that.
 - `plants/layers/<tree>.txt` has a line for each layer of a turn, in the order they're drawn in, the farthest first. A layer is in the same place on
   the sheet in all five stages.
-- `<work folder>/whole/<tree> <stage>.png` is the tree put together, with its four turns side by side.
+- `<work folder>/whole/<tree> <stage>.png` is the tree put together, with its four turns side by side. Copy it to `plants`, and run `props finish`
+  with its name: `Pictures/Props` gets the tree standing still, and `Pictures/Layers` its layers as the game has them, dimmed, with its planter or
+  the grass at its foot as layer 24.
 
 | Column | Is |
 |---|---|
@@ -128,6 +130,20 @@ Colours are changed without that.
 | `weight` | its share of the tree's leaves, in thousandths |
 | `sheet-x`, `sheet-y`, `wide`, `high` | its box in the turn's square |
 | `left`, `top` | where that box goes in the turn |
+| `corner-x`, `corner-y` | where the turn goes from the prop's corner. `PaintCity props finish` fills it in |
+
+Branches grow through each other, so a layer that's in front can have its dark inside over the lit leaves of one behind it. `trees.py` gives such a
+place the whole tree's colour, on the layer that's in front, and says for each tree how far the layers together are from TreeBuilder's drawing.
+
+To have PixelLab paint a tree, take a turn's square out and put the painted one back:
+
+```
+python3 scripts/propmodels/treesheets.py out "birch lush" 1 birch.png
+python3 scripts/propmodels/treesheets.py in "birch lush" 1 painted.png
+```
+
+`in` takes only the colours. Each layer keeps its shape, so that it still fits the others. It puts the tree together again in `plants` too, so that only
+`props finish` is left. `trees.py` would write over what's painted, so don't run it for that tree again.
 
 A turn is 128 by 144 with the trunk on row 140, or 60 by 88 with it on row 82 for a pavement's tree.
 
