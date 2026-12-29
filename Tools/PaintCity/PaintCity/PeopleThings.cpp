@@ -56,9 +56,10 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define MASK_SIDES		5
 #define MASK_ROUND		1.15			//How far round the face it goes, each way.
 #define MASK_WIDE		.80
-#define MASK_HIGH		.30
-#define MASK_LOW		.98
+#define MASK_HIGH		.70
+#define MASK_LOW		.64
 #define MASK_HINGE		.05
+#define MASK_RAISED		.42				//How much higher it is when it's turned up, clear of the eyes.
 #define MASK_BAND		16
 
 
@@ -504,10 +505,10 @@ static void MakeArcDim(CFigure* pcFigure)
 //////////////////////////////////////////////////////////////////////////
 //
 // A welder's, from the middle of the head: a curved plate from the brow to the chin with a window in it, on a band.  It's
-// turned up over the brow by fUp.
+// turned up over the brow by fUp, and is fRaised higher.
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeMask(CFigure* pcFigure, float64 fUp)
+static void MakeMask(CFigure* pcFigure, float64 fUp, float64 fRaised)
 {
 	SFloat64Vec3	sAt;
 	float64			a;
@@ -525,10 +526,10 @@ static void MakeMask(CFigure* pcFigure, float64 fUp)
 			a = j * MASK_ROUND / MASK_SIDES;
 			z = MASK_HIGH - i * (MASK_HIGH + MASK_LOW) / (MASK_ROWS - 1);
 			bWindow = ((i == 2) || (i == 3)) && (abs(j) <= 2);
-			x = MASK_WIDE * cos(a) - PyGreater(0, -z - .55) * .30 + (bWindow ? .10 : 0);		//In at the chin.
+			x = MASK_WIDE * cos(a) - PyGreater(0, -z - .30) * .35 + (bWindow ? .10 : 0);		//In at the chin.
 			y = MASK_WIDE * sin(a);
 			z -= MASK_HINGE;
-			sAt = Vec(x * cos(fUp) - z * sin(fUp), y, MASK_HINGE + x * sin(fUp) + z * cos(fUp));
+			sAt = Vec(x * cos(fUp) - z * sin(fUp), y, MASK_HINGE + fRaised + x * sin(fUp) + z * cos(fUp));
 			pcFigure->Ball(sAt, .15, (uint8)(bWindow ? BT_Light : (((i == 0) || (i == MASK_ROWS - 1)) ? BT_Metal : BT_Dark)));
 		}
 	}
@@ -546,7 +547,7 @@ static void MakeMask(CFigure* pcFigure, float64 fUp)
 //////////////////////////////////////////////////////////////////////////
 static void MakeMaskDown(CFigure* pcFigure)
 {
-	MakeMask(pcFigure, 0);
+	MakeMask(pcFigure, 0, 0);
 }
 
 
@@ -556,7 +557,7 @@ static void MakeMaskDown(CFigure* pcFigure)
 //////////////////////////////////////////////////////////////////////////
 static void MakeMaskUp(CFigure* pcFigure)
 {
-	MakeMask(pcFigure, PyRadians(78));
+	MakeMask(pcFigure, PyRadians(96), MASK_RAISED);
 }
 
 
