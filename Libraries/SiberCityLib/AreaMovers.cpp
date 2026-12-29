@@ -86,6 +86,7 @@ void CAreaMovers::Init(CCityGrid* pcGrid, CPictureStore* pcStore, const char* sz
 	mcPeople.Init(szDirectory);
 	mcVehicles.Init(pcGrid->GetPropTable(), pcStore->GetPropPictures(), szDirectory);
 	mcFlames.Init();
+	mcCandles.Init(pcStore);
 	mcTurning.Init(szDirectory);
 	mcPreview.Init(pcGrid, pcStore);
 	mcLifts.Init(pcStore);
@@ -119,6 +120,7 @@ void CAreaMovers::Kill(void)
 	mcLifts.Kill();
 	mcPreview.Kill();
 	mcTurning.Kill();
+	mcCandles.Kill();
 	mcFlames.Kill();
 	mcVehicles.Kill();
 	mcPeople.Kill();
@@ -1013,35 +1015,85 @@ void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir,
 	SAreaPicture*		psShown;
 	SPropPicture*		psProp;
 	SFloat32Vec2		sWind;
-	SInt32Vec3			sFine;
 	uint32				uiOwn;
 	int32				iFires;
 	int32				i;
 	size				ui;
 
 	mcFlames.ClearSeen();
+	mcCandles.Restart();
 	for (ui = 0; mbFlames && (ui < pArea->NumShown()); ui++)
 	{
 		psShown = pArea->GetShown(ui);
 		psProp = mpcStore->GetProp(psShown->uiPicture);
-		iFires = (psProp != NULL) ? GetFires(psProp->uiProp, &psFires) : 0;
+		if (psProp == NULL)
+		{
+			continue;
+		}
+		iFires = GetFires(psProp->uiProp, &psFires);
 		uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
+		if (HasCandles(psProp->uiProp))
+		{
+			AddCandles(pArea, psShown, psProp, uiOwn, iTick, IsFlameIndoors(psProp->uiProp) ? SFloat32Vec2(0.0f, 0.0f) : GetWindAt(psShown, 0, pcAir, iMilliseconds));
+			continue;
+		}
 		if ((iFires == 0) || !IsFlameLit(psProp->uiProp, uiOwn))
 		{
 			continue;
 		}
-		sWind.Init(0.0f, 0.0f);
-		if ((pcAir != NULL) && !IsFlameIndoors(psProp->uiProp))
-		{
-			sFine.Init(psShown->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psShown->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, mpcGrid->GetGroundHeight(psShown->uiX, psShown->uiY) + psShown->uiLevel * PATTERN_SIZE + (int32)psFires->fZ);
-			sWind = pcAir->GetAir(sFine, iMilliseconds);
-			sWind.Init((sWind.x - sWind.y) * CELL_HALF_WIDTH / CELL_METRES, -(sWind.x + sWind.y) * CELL_HALF_HEIGHT / CELL_METRES);
-		}
+		sWind = IsFlameIndoors(psProp->uiProp) ? SFloat32Vec2(0.0f, 0.0f) : GetWindAt(psShown, (int32)psFires->fZ, pcAir, iMilliseconds);
 		for (i = 0; i < iFires; i++)
 		{
 			AddFlame(pArea, psShown, psProp, &psFires[i], (i == 0) ? uiOwn : MixNumber(uiOwn + (uint32)i), iTick, sWind);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// So many fine cells over the bottom of a prop, in pixels a second aside and up.
+//
+//////////////////////////////////////////////////////////////////////////
+SFloat32Vec2 CAreaMovers::GetWindAt(SAreaPicture* psShown, int32 iHigh, CCityAir* pcAir, int64 iMilliseconds)
+{
+	SFloat32Vec2	sWind;
+	SInt32Vec3		sFine;
+
+	if (pcAir == NULL)
+	{
+		return SFloat32Vec2(0.0f, 0.0f);
+	}
+	sFine.Init(psShown->uiX * PATTERN_SIZE + PATTERN_SIZE / 2, psShown->uiY * PATTERN_SIZE + PATTERN_SIZE / 2, mpcGrid->GetGroundHeight(psShown->uiX, psShown->uiY) + psShown->uiLevel * PATTERN_SIZE + iHigh);
+	sWind = pcAir->GetAir(sFine, iMilliseconds);
+	return SFloat32Vec2((sWind.x - sWind.y) * CELL_HALF_WIDTH / CELL_METRES, -(sWind.x + sWind.y) * CELL_HALF_HEIGHT / CELL_METRES);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CAreaMovers::AddCandles(Ptr<CCityArea> pArea, SAreaPicture* psShown, SPropPicture* psProp, uint32 uiOwn, int32 iTick, SFloat32Vec2 sWind)
+{
+	SAreaMover		sMover;
+	SCandleProp*	psCandles;
+	SCandlePicture*	psPicture;
+	SCandle*		psMiddle;
+
+	psCandles = mcCandles.Find(psShown->uiPicture);
+	if (psCandles->asCandles.IsEmpty())
+	{
+		return;
+	}
+	psPicture = mcCandles.Draw(psCandles, uiOwn, iTick, sWind.x);
+	psMiddle = psCandles->asCandles.Get(psCandles->asCandles.NumElements() / 2);
+	sMover.Init();
+	sMover.pcPicture = &psPicture->cColours;
+	sMover.pcDepths = &psPicture->cDepths;
+	sMover.sCorner.Init(psShown->sPlace.x - CANDLE_ASIDE, psShown->sPlace.y - CANDLE_OVER);
+	sMover.iDepth = psShown->iDepth + psCandles->iMiddle;
+	AddOnProp(pArea, &sMover, SInt32Vec2(psShown->sPlace.x + psMiddle->sTop.x, psShown->sPlace.y + psMiddle->sTop.y));
 }
 
 

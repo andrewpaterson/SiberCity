@@ -609,6 +609,9 @@
     <ClCompile Include="LiveFlames.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="CandleFlames.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="PropBoxes.cpp">
       <Filter>Source\Props</Filter>
     </ClCompile>
@@ -1158,6 +1161,9 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="LiveFlames.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="CandleFlames.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="PropBoxes.h">

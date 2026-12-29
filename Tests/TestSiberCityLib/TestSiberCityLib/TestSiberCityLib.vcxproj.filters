@@ -354,6 +354,9 @@
     <ClCompile Include="TestLiveFlames.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="TestCandleFlames.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="TestTreeSprings.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>

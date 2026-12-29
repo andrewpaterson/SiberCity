@@ -67,12 +67,12 @@ bool IsFireLit(uint32 uiOwn) { return uiOwn % FIRES_ONE_IN == 0; }
 //////////////////////////////////////////////////////////////////////////
 //
 // A drum's flame is over its picture, and is seen when that isn't.  Not all oil drums burn, but whatever else has a fire in it always
-// does.  All but the oil drums are in rooms, where no wind gets to them.
+// does.  All but the oil drums, and candles in the street, are in rooms where no wind gets to them.
 //
 //////////////////////////////////////////////////////////////////////////
 bool HasTallFlame(uint16 uiProp) { return (uiProp == PR_OilDrum) || (uiProp == PR_FireDrum); }
 bool IsFlameLit(uint16 uiProp, uint32 uiOwn) { return (uiProp != PR_OilDrum) || IsFireLit(uiOwn); }
-bool IsFlameIndoors(uint16 uiProp) { return uiProp != PR_OilDrum; }
+bool IsFlameIndoors(uint16 uiProp) { return (uiProp != PR_OilDrum) && (uiProp != PR_Shrine) && (uiProp != PR_GroundCandles); }
 
 
 //////////////////////////////////////////////////////////////////////////

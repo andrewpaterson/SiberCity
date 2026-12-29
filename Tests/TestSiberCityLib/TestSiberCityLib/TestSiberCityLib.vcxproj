@@ -173,6 +173,7 @@
     <ClCompile Include="TestWindArrows.cpp" />
     <ClCompile Include="TestCitySmoke.cpp" />
     <ClCompile Include="TestLiveFlames.cpp" />
+    <ClCompile Include="TestCandleFlames.cpp" />
     <ClCompile Include="TestTreeSprings.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestGroundMaker.cpp" />
