@@ -47,6 +47,7 @@ public:
 
 protected:
 	void				GetDrawn(Ptr<CCanvas> pCanvas, SInt32Vec2* psCorner, SInt32Vec2* psSize);
+	bool				IsCovering(Ptr<CCanvas> pCanvas, SInt32Vec2 sCorner, SInt32Vec2 sSize);
 };
 
 

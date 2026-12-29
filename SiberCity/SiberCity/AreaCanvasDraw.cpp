@@ -60,6 +60,7 @@ void CAreaCanvasDraw::SetTimes(int32 iTimes) { miTimes = iTimes; }
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The area's opaque, so what's round it is only drawn where there's any of it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CAreaCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
@@ -71,16 +72,30 @@ bool CAreaCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 	{
 		return true;
 	}
-	if (!mpBacking->Draw(pCanvas))
+	if (mpCel.IsNull())
+	{
+		return mpBacking->Draw(pCanvas);
+	}
+	GetDrawn(pCanvas, &sCorner, &sSize);
+	if (!IsCovering(pCanvas, sCorner, sSize) && !mpBacking->Draw(pCanvas))
 	{
 		return false;
 	}
-	if (mpCel.IsNull())
-	{
-		return true;
-	}
-	GetDrawn(pCanvas, &sCorner, &sSize);
 	return pCanvas->DrawCel(sCorner.x, sCorner.y, sSize.x, sSize.y, mpCel);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it's over all of its canvas, drawn that large with its top left corner there.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CAreaCanvasDraw::IsCovering(Ptr<CCanvas> pCanvas, SInt32Vec2 sCorner, SInt32Vec2 sSize)
+{
+	SInt32Vec2	sSpace;
+
+	sSpace = pCanvas->GetActualSize();
+	return (sCorner.x <= 0) && (sCorner.y <= 0) && (sCorner.x + sSize.x >= sSpace.x) && (sCorner.y + sSize.y >= sSpace.y);
 }
 
 
