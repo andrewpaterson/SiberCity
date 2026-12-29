@@ -1,5 +1,5 @@
-Status: planned 2026-12-29, nothing built
-Next: step 1
+Status: closed by the user 2026-12-29, nothing built from here: all of it is step 6f of AnimationPlan.txt, which is the one to
+  go by. This is kept as the record
 
 SiberCity Fire Plan: every fire in the city, and steam, moving in its wind, and a fluid the wind can use
 ========================================================================================================

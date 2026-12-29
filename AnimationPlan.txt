@@ -1,6 +1,6 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built. Stopped there on your word
-Next: step 6a, light, when you say so. The wind that c and d need is built, and you've seen it. The trees'
-      layers are TreeLayersPlan.txt's, by another session: the wind and the drawing of them moving are done here
+Next: step 6f1, the live flame, when you say so and once its trial's folder is on this computer (~/tmp/flame there)
+Waiting on you: that folder, from the Linux PC that has it; and the word to start
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -103,6 +103,8 @@ Steps
      and the painting come on top of that. If a stutter is seen, a band round the view can be made as well, in the time left over.
    - A picture that isn't ready is waited for, never left out.
 6. The first animation. Nothing is painted for these but where it says so. Each is shown to you before the next.
+   The order: f1, f2 and f4 (the oil drums' live flame, and then in the wind); c with f3 (smoke and steam); a (light); f5 to
+   f10 (every other fire); b (rain); d; e. The letters stay as they are, as other plans use them.
    a. Light: tubes that buzz and fail, screens that light the room, headlights on the road, reflections that shimmer.
    b. Rain: falling, its rings in puddles, drips from ledges. It comes and goes, and the ground is only wet after it. It
       mustn't fall in rooms that are looked down into, so what's over a place is asked of the grid and kept for each cell.
@@ -125,13 +127,81 @@ Steps
       - The arrows have a CCityAir of their own, made when W is first pressed. What uses the wind next puts one in
         CCityWindow for all of them, and calls MoveTo before the area's drawn. The trees' one number is worked out from
         GetWind then.
-   c. Smoke that drifts with that wind, partly see-through. Steam is in FirePlan.txt too (its step 3), and is built once.
+   c. Smoke that drifts with that wind, partly see-through. Steam is built with it (f3).
    d. Trees, washing, awnings and hanging signs that move in that wind. The trees are PixelLab's paintings, so they're bent
       by script, and one is tried first: bent pixels may look torn.
    e. Small life: blowing litter, pigeons that fly up, rats, moths round lamps. A few of these need painting.
+   f. Fire: every one in the city, and steam. It's all under "Fire" below, and was FirePlan.txt until 2026-12-29.
 7. Smooth movement: people, vehicles and lifts are drawn part of the way between their last two ticks, as the city moves
    20 times a second and the screen 60. Walks have 8 frames, so feet may still step coarsely; whether they need more is
    seen then.
+
+Fire (step 6f)
+--------------
+Each burning oil drum has a small fluid of its own that's worked out while it's seen, instead of 8 drawn frames. The large
+fires have the same fluid, candles and embers have a few frames, and welding has its sparks. Now only the oil drums move.
+
+What was tried on 2026-12-29, in a copy of the city from before step 2's drawer:
+- The code and moving pictures are in ~/tmp/flame on the Linux PC, which isn't the computer that this is being built on.
+- It's a flat sheet of air, 44 cells wide and 50 high, a cell to a pixel, that stands upright and faces the camera.
+- One drum takes 0.07 ms of each tick, 32 take 2.1 ms, and those that aren't seen take none. One that's only just seen
+  takes about 1 ms, once.
+- However long its steps are they cost as much. Longer than 1, and the flame comes apart into specks.
+- The old arcade way, where each pixel takes the heat of the one below, was quicker but came out as dashes.
+
+What burns, counted in city 1 on 2026-12-29 before the trees changed, so the numbers may be a little out:
+- Oil drums outdoors: 579, about a third of them lit. They have the drawn flame.
+- Fire drums in squats: 7. Their flame is painted on and still.
+- Furnaces on factory floors: 41. A painted glow in the mouth, that's seen from one side only.
+- Wok ranges in galleys: 90, with a painted glow under the woks.
+- Candles: 146 shrines in the street, 40 candle racks and 16 altars in shrine rooms, and those that are left on the
+  ground at a farewell. Each flame is a pixel or two.
+- Embers and rings: 169 barrel tables, 160 noodle counters, 90 noodle bars, 733 cookers and 1704 kitchenettes.
+- Welding: 173 benches and 29 screens, each with a still white or blue spot.
+- Nothing else does: burnt cars are out, and no building, vehicle or rubbish is ever on fire.
+
+What's decided:
+- All of them are done.
+- It's worked out live. It isn't a loop of frames.
+- Amber to magenta: 0x7a2a5e, 0xc63a5c, 0xf0703a, 0xffb04a and 0xffe9b4, from the coolest to the hottest, in flat bands.
+- Two steps of 0.9 in each 50 ms of the animation's clock, and as wild as the trial is. Space stops it and the city's
+  speed doesn't change it.
+- One sheet for now. Two, a back and a front, may be tried some day. It won't be 3D, as the camera never turns.
+
+Its steps:
+f1. The live flame: CFlameField and CLiveFlames, moved onto step 2's drawer without the trial's switch. It's given a wind,
+    which is none until f4. STOP here: you look at it.
+f2. One fluid for the wind and the flame, if they can share it. CAirSheet carries air, balances the pressure and has solid
+    walls already. The flame needs what keeps its curls turning as well. Both stay as they are, the flame to the pixel.
+f3. Steam that drifts and thins in the wind, partly see-through, with c's smoke. STOP here: you look at both.
+f4. Flames ask CCityAir's GetAir, which has what the traffic stirs in it. They lean, stream out and lose their sparks
+    downwind, and their own gusts get smaller, or they'd be pushed twice. STOP here: you look at it.
+f5. Fire drums: the live flame, with no wind as they're indoors. Their pictures lose the painted flame and keep the glow
+    through the holes in the drum. STOP here: you look at it.
+f6. Furnaces: a small live fire in the mouth that never comes out past its edges, where the mouth is seen.
+f7. Wok ranges: a low live flame under a wok that flares up now and then. STOP here: you look at f6 and f7.
+f8. Candles: two or three frames each in its own time, chosen when they're drawn as signs' are. Those in the street
+    gutter in the wind and don't go out.
+f9. Embers and rings: barrel tables' embers and what's under pots brighten and dim slowly. Cookers and kitchenettes only
+    do where they're lit now. STOP here: you look at f8 and f9.
+f10. Welding: the spot flickers, goes out between welds, and throws the flame's sparks, which fall and don't rise. STOP
+    here: you look at it.
+
+Its checks:
+- All the fires together take no more than 1 ms of a frame in a busy view, and in a galley with several ranges.
+- Nothing indoors moves in the wind. A furnace's fire isn't drawn outside its mouth.
+- With the flames taken off, the fire drums' pictures have no hole where the painted one was, from all four sides.
+- In still air the flame looks as it does in the trial. In a wind it leans that way, and isn't cut off at the edges of
+  its picture.
+
+What may go wrong with it:
+- A flame in a furnace or under a wok is only a few pixels high, and may be a blur. If the fluid doesn't show there, it
+  gets a few frames, as candles do.
+- Kitchens are everywhere, so slow changes there may be busy to look at. Then only those with somebody cooking do it.
+- The flame faces the camera, so wind straight at it or away from it would hardly show. Streets go diagonally across the
+  screen, so wind along one always shows.
+
+Fire that lights the ground as it flickers, or that spreads to what's near it, isn't in this plan.
 
 After that
 ----------
