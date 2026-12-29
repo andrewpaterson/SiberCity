@@ -96,8 +96,9 @@ static const SCarrierPlace	gasTrainFrontPlaces[] =
 };
 
 
-//Two in front and two behind, whose heads are at the windows and as near to them as they can be, or its pillars would hide them.  A car's
-//lower than they are, so that puts them under the road, but only what's behind its glass is seen.
+//Two in front and two behind, whose heads are at the windows and as near to them as they can be, or its pillars would hide them.  They're as high and
+//as far back as they can be before its roof hides much more of them.  A car's lower than they are, so that puts their feet under the road, but only
+//what's behind its glass is seen.
 #define CAR_PLACES(FRONT, BACK, ACROSS, HIGH)	\
 	{CELLS(FRONT),	CELLS(ACROSS),		CELLS(HIGH),	CS_North,	PO_SittingForward,	true},	\
 	{CELLS(FRONT),	CELLS(-(ACROSS)),	CELLS(HIGH),	CS_North,	PO_Sitting,			false},	\
@@ -109,19 +110,19 @@ static const SCarrierPlace	gasTrainFrontPlaces[] =
 	{CELLS(ALONG),	CELLS(-(ACROSS)),	CELLS(HIGH),	CS_North,	PO_Sitting,			false}
 
 
-static const SCarrierPlace	gasCarPlaces[] = {CAR_PLACES(1.4, -2.5, 2.2, -2.1)};
-static const SCarrierPlace	gasSaloonPlaces[] = {CAR_PLACES(.4, -3.2, 2.1, -2.8)};
-static const SCarrierPlace	gasPolicePlaces[] = {CAR_PLACES(.8, -2.8, 2.2, -2)};
-static const SCarrierPlace	gasVanPlaces[] = {CAB_PLACES(4.7, 2.3, -1.8)};
-static const SCarrierPlace	gasTruckPlaces[] = {CAB_PLACES(5.9, 2.4, -1.2)};
-static const SCarrierPlace	gasAmbulancePlaces[] = {CAB_PLACES(4.5, 2.2, -.9)};
+static const SCarrierPlace	gasCarPlaces[] = {CAR_PLACES(.9, -2.9, 2.2, -1.7)};
+static const SCarrierPlace	gasSaloonPlaces[] = {CAR_PLACES(-.1, -3.7, 2.1, -2.3)};
+static const SCarrierPlace	gasPolicePlaces[] = {CAR_PLACES(.3, -3.2, 2.2, -1.5)};
+static const SCarrierPlace	gasVanPlaces[] = {CAB_PLACES(4.1, 2.3, -1.4)};
+static const SCarrierPlace	gasTruckPlaces[] = {CAB_PLACES(5.5, 2.4, -.8)};
+static const SCarrierPlace	gasAmbulancePlaces[] = {CAB_PLACES(4.2, 2.2, -.5)};
 
 
 //There's room for one more between them.
 static const SCarrierPlace	gasRubbishPlaces[] =
 {
-	CAB_PLACES(5.8, 2.4, -.9),
-	{CELLS(5.8),	CELLS(0.0),		CELLS(-.9),	CS_North,	PO_Sitting,	false},
+	CAB_PLACES(5.4, 2.4, -.5),
+	{CELLS(5.4),	CELLS(0.0),		CELLS(-.5),	CS_North,	PO_Sitting,	false},
 };
 
 

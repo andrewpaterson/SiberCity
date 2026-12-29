@@ -1,7 +1,6 @@
 Status: parts A and B, steps 1 to 13, and step 1b built by 2026-12-29. Run on Linux; the Windows suites are still to be
   run. The ambulance's patient and the police's prisoners wait for PossessionsCrimeAndGangsPlan.txt
-Next: the seven changes under "Still to build", at the end
-Waiting on the user: the word to start them
+Next: the changes under "Still to build", at the end
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -136,8 +135,10 @@ What comes of it:
    - Cars are only five or six fine cells high and somebody sitting is over six, so heads may not fit under the roof.
      They'd sit lower, with their legs hidden by the floor. The car and the wedge saloon are tried first and shown to
      the user. If heads don't fit, they stay closed.
-   - Built 2026-12-28, all seven at once: what's to change in their looks is at the end. Heads do fit, at the windows,
+   - Built 2026-12-28, all seven at once: Heads do fit, at the windows,
      when they sit a little lower than a person would.
+   - They were too low and too far forward for the user, and went up by 0.4 to 0.5 fine cells and back by 0.3 to 0.6 on
+     2026-12-29. Any more, and the roof hides most of whoever's on the far side.
    - The windows are cut out of the painted pictures as the game loads them, so those didn't change, and what's behind
      each is a picture of its own (PaintCity's CarInsides). An owned vehicle has one number, driven or parked.
    - Whoever a taxi's for sits in its back. Whoever there's no seat for, as a patient in an ambulance, isn't shown yet
@@ -284,18 +285,17 @@ What you've decided (2026-12-28)
 
 Still to build, from your answers (2026-12-29)
 =============================================
-You answered the nine questions that were here. These follow from them. None is started, and each waits for your word.
+You answered the nine questions that were here. These follow from them, and are being built on your
+word of the same day.
 
 1. More buses: about 150 out at most in city 1, where it's 118. BUSES_APART in BusShifts.cpp is the number to change. It
    needs more drivers, and the wait and those who give up are counted before and after.
 2. Night work brought back, with no buses at night as before: 58 people in city 1 and 84 in city 2. One way is to give
    night jobs first to whoever lives near them or has a car.
-3. Whoever sits in a car, van, truck or the like is mostly too low and too far forward. They go up and back, and the seats
-   with them. Heads must still fit under the roof. The heights and places are the table in Carriers.cpp.
-4. Fares of 2 for a bus and 4 for a train, where they're 1 and 2.
-5. More for visitors to buy, as shops for presents or a market. No more visitors than now.
-6. Two trains each way in the evening, where there's one. TRAINS_EACH_WAY in CityRailway.cpp is the number.
-7. Whoever goes out for a stroll or to a bench changes first, as those do who go to work or to sing.
+3. Fares of 2 for a bus and 4 for a train, where they're 1 and 2.
+4. More for visitors to buy, as shops for presents or a market. No more visitors than now.
+5. Two trains each way in the evening, where there's one. TRAINS_EACH_WAY in CityRailway.cpp is the number.
+6. Whoever goes out for a stroll or to a bench changes first, as those do who go to work or to sing.
 
 Nothing changes for lifts, whose cars share a tall tower's one shaft, or for window cleaners, crane drivers, bargees and
 train drivers, who stay outsiders.
