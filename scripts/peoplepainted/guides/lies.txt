@@ -110,3 +110,7 @@ prisonman,front,2,21
 prisonman,back,-2,19
 prisonwoman,front,2,22
 prisonwoman,back,-2,19
+streetmedicman,front,2,22
+streetmedicman,back,-2,20
+streetmedicwoman,front,2,22
+streetmedicwoman,back,-2,19

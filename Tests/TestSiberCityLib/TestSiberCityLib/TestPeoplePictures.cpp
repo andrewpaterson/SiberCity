@@ -261,6 +261,26 @@ void TestPersonWear(void)
 		AssertInt(PERSON_CLOTH_WARDER, sWear.auiCloths[PS_Head]);
 	}
 
+	//A street medic's jacket is red with anybody's trousers, and whoever's in mourning is in black all over, a child as well.
+	for (uiPerson = 0; uiPerson < 40; uiPerson++)
+	{
+		MakePersonWear(&sWear, uiPerson, AG_Grown, (uiPerson & 1) != 0);
+		DressPerson(&sWear, uiPerson, AG_Grown, PDR_StreetMedic);
+		AssertInt(WT_MedicJacket, sWear.auiStyles[PS_Top]);
+		AssertInt(PERSON_CLOTH_STREET_MEDIC, sWear.auiCloths[PS_Top]);
+		AssertInt(WL_HeavyBoots, sWear.auiStyles[PS_Legs]);
+		AssertTrue(IsWearRight(&sWear));
+		DressPerson(&sWear, uiPerson, AG_Grown, PDR_Mourning);
+		AssertInt(PERSON_CLOTH_MOURNING, sWear.auiCloths[PS_Top]);
+		AssertInt(PERSON_CLOTH_MOURNING, sWear.auiCloths[PS_Middle]);
+		AssertInt(PERSON_CLOTH_MOURNING, sWear.auiCloths[PS_Head]);
+		MakePersonWear(&sWear, uiPerson, AG_Child, (uiPerson & 1) != 0);
+		DressPerson(&sWear, uiPerson, AG_Child, PDR_Mourning);
+		AssertInt(PERSON_CLOTH_MOURNING, sWear.auiCloths[PS_Top]);
+		AssertInt(PERSON_CLOTH_MOURNING, sWear.auiCloths[PS_Middle]);
+		AssertTrue(IsWearRight(&sWear));
+	}
+
 	//A top that's half of something can't be worn with another's other half.
 	MakePersonWear(&sWear, 5, AG_Grown, false);
 	sWear.auiStyles[PS_Top] = WT_Coat;

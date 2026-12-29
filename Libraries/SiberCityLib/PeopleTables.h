@@ -107,6 +107,7 @@ enum EPersonTop
 	WT_MeshTop,
 	WT_GangJacket,
 	WT_Bare,
+	WT_MedicJacket,
 	WT_Coat,
 	WT_Dress,
 	WT_Robe,

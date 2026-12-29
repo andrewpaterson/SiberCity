@@ -31,7 +31,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const char* const	gaszBuilds[PB_Max] = { "Man", "Woman", "Child" };
 static const char* const	gaszPieceAges[AG_Max] = { "child", "teen", "grown", "old" };
-static const char* const	gaszPieceDresses[PDR_Num] = { "for the street", "for work", "for the office or school", "for the police", "for a hospital", "for home", "for washing", "in nothing", "for bed", "for a prisoner", "for a warder" };
+static const char* const	gaszPieceDresses[PDR_Num] = { "for the street", "for work", "for the office or school", "for the police", "for a hospital", "for home", "for washing", "in nothing", "for bed", "for a prisoner", "for a warder", "for a street medic", "for mourning" };
 
 
 //////////////////////////////////////////////////////////////////////////

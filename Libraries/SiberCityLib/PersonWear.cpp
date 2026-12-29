@@ -99,6 +99,12 @@ static const SOutfit	gasOutfits[] =
 	{WEAR_BIT(PDR_Bare),													AGES_GROWN,								WEAR_GROWN,							1,		WT_Bare,			WEAR_BIT(WM_Bare),															WEAR_BIT(WL_Bare),															0,														0,		0,														0},
 	{WEAR_BIT(PDR_Prisoner),												AGES_GROWN,								WEAR_GROWN,							1,		WT_PrisonOveralls,	WEAR_BIT(WM_PrisonOveralls),												WEAR_BIT(WL_HeavyBoots),													0,														0,		0,														0},
 	{WEAR_BIT(PDR_Warder),												AGES_GROWN,								WEAR_GROWN,							1,		WT_WarderUniform,	WEAR_BIT(WM_WarderUniform),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_PeakedCap),									100,	0,														0},
+	{WEAR_BIT(PDR_StreetMedic),	AGES_GROWN,	WEAR_GROWN,	1,	WT_MedicJacket,	WEAR_BIT(WM_WorkTrousers) | WEAR_BIT(WM_CargoTrousers),	WEAR_BIT(WL_HeavyBoots),	WEAR_BIT(WH_Headset) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Beanie),	50,	0,	0},
+	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_GROWN,	6,	WT_SuitJacket,	WEAR_BIT(WM_SuitTrousers),	WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
+	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_WOMEN,	6,	WT_Dress,	WEAR_BIT(WM_Dress),	WEAR_BIT(WL_Shoes),	WEAR_BIT(WH_Wrap),	50,	0,	0},
+	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_GROWN,	3,	WT_Coat,	WEAR_BIT(WM_Coat),	WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_HeavyBoots),	WEAR_BIT(WH_Wrap),	25,	0,	0},
+	{WEAR_BIT(PDR_Mourning),	AGES_YOUNG,	WEAR_GROWN | WEAR_CHILDREN,	3,	WT_HoodedTop,	WEAR_BIT(WM_SlimTrousers) | WEAR_BIT(WM_SuitTrousers),	WEAR_BIT(WL_Trainers) | WEAR_BIT(WL_Shoes),	WEAR_BIT(WH_Hood),	30,	0,	0},
+	{WEAR_BIT(PDR_Mourning),	AGES_YOUNG,	WEAR_WOMEN | WEAR_CHILDREN,	2,	WT_Dress,	WEAR_BIT(WM_Dress),	WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
 };
 
 
@@ -223,6 +229,10 @@ static uint8 GetTopCloth(EPersonDress eDress, uint8 uiTop, uint32* puiState)
 	{
 		return (uint8)((uiTop == WT_PrisonOveralls) ? PERSON_CLOTH_PRISONER : PERSON_CLOTH_WARDER);
 	}
+	if ((uiTop == WT_MedicJacket) || (eDress == PDR_Mourning))
+	{
+		return (uint8)((uiTop == WT_MedicJacket) ? PERSON_CLOTH_STREET_MEDIC : PERSON_CLOTH_MOURNING);
+	}
 	return (uint8)((uiTop == WT_SchoolBlazer) ? CLOTH_BLAZER : NextWear(puiState) % PERSON_CLOTHS);
 }
 
@@ -313,6 +323,11 @@ void DressPerson(SPersonWear* psWear, uint32 uiPerson, EPersonAge eAge, EPersonD
 	psWear->auiCloths[PS_Middle] = gauiTrouserCloths[NextWear(&uiState) % sizeof(gauiTrouserCloths)];
 	psWear->auiCloths[PS_Head] = (uint8)(NextWear(&uiState) % PERSON_CLOTHS);
 	psWear->auiCloths[PS_Pack] = (uint8)(NextWear(&uiState) % PERSON_CLOTHS);
+	if (eDress == PDR_Mourning)
+	{
+		psWear->auiCloths[PS_Middle] = PERSON_CLOTH_MOURNING;
+		psWear->auiCloths[PS_Head] = PERSON_CLOTH_MOURNING;
+	}
 	MatchCloths(psWear);
 }
 

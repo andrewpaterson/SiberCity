@@ -30,6 +30,7 @@ const SPaint				gasHair[HC_Max] = {{40, 38, 54}, {78, 52, 42}, {134, 48, 40}, {1
 const SPaint				gasSkins[SC_Max] = {{226, 170, 140}, {196, 130, 92}, {140, 88, 64}, {100, 64, 50}};
 static const SPaint			gsBag = {82, 84, 64};
 static const SPaint			gsUnder = {66, 68, 78};
+static const SPaint			gsMedicBand = {196, 200, 194};
 static const SPaint			gsMesh = {40, 42, 54};
 static const SShades		gsSteel = {{{16, 19, 30}, {42, 50, 68}, {76, 90, 112}, {118, 136, 156}, {196, 212, 222}}};
 static const SShades		gsGun = {{{10, 12, 20}, {25, 29, 40}, {42, 49, 62}, {66, 77, 92}, {106, 120, 134}}};
@@ -112,6 +113,8 @@ const SPaintedPerson	gasPaintedPeople[PN_Max] =
 	{"prisonwoman", FB_Woman, "bob", "prison overalls", "prison overalls", "heavy boots", NULL, {176, 122, 44}, {}, {168, 112, 34}, {}, HC_Black, SC_Pale, AC_Cyan, 0, PN_Drifter, PG_Matched},
 	{"warderman", FB_Man, "peaked cap", "warder uniform", "warder uniform", "heavy boots", NULL, {74, 82, 60}, {}, {74, 82, 60}, {}, HC_Brown, SC_Pale, AC_Cyan, WN_Belt, PN_None, PG_Matched},
 	{"warderwoman", FB_Woman, "peaked cap", "warder uniform", "warder uniform", "heavy boots", NULL, {74, 82, 60}, {}, {74, 82, 60}, {}, HC_Black, SC_Brown, AC_Cyan, WN_Belt, PN_None, PG_Matched},
+	{"streetmedicman", FB_Man, "short hair", "medic jacket", "work trousers", "heavy boots", NULL, {140, 44, 46}, {44, 50, 60}, {}, {}, HC_Black, SC_Tan, AC_Cyan, WN_Belt, PN_Executive, PG_Matched},
+	{"streetmedicwoman", FB_Woman, "bob", "medic jacket", "work trousers", "heavy boots", NULL, {140, 44, 46}, {44, 50, 60}, {168, 112, 34}, {}, HC_Black, SC_Pale, AC_Cyan, WN_Belt, PN_Drifter, PG_Matched},
 };
 
 
@@ -281,7 +284,7 @@ SShades GetShades(const SPaintedPerson* psPerson, EWardrobeSlot eSlot, uint8 uiT
 	case BT_Net:
 	case BT_Mesh:	return MakeShades(gsMesh);
 	case BT_Bag:	return MakeShades(gsBag);
-	case BT_Under:	return MakeShades(gsUnder);
+	case BT_Under:	return MakeShades((strcmp(psPerson->szTop, "medic jacket") == 0) ? gsMedicBand : gsUnder);
 	case BT_Trim:
 	case BT_Gun:	return gsGun;
 	case BT_Gap:	return gsGap;

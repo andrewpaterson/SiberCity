@@ -50,7 +50,7 @@ static const SBodyTypeWear	gasBodyTypes[BT_Max] =
 	},
 	{
 		"Two-piece clothes",
-		STYLES_BEFORE(WT_TightSuit) | PAINTING_BIT(WT_MeshTop),
+		STYLES_BEFORE(WT_TightSuit) | PAINTING_BIT(WT_MeshTop) | PAINTING_BIT(WT_MedicJacket),
 		STYLES_BEFORE(WM_Towel),
 		{"Legs", "Top", "Pack", "Head"},
 	},

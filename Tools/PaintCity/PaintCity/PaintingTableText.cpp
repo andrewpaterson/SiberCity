@@ -86,6 +86,7 @@ static const EPaintedPerson	gaeAlone[] = {PN_Guard, PN_Guardwoman};								//Tho
 static const EPaintedPerson	gaeMedical[] = {PN_Medicwoman, PN_Medicman, PN_Medicoveralls};		//What's only worn in one cloth.
 static const EPaintedPerson	gaePrisoners[] = {PN_Prisonman, PN_Prisonwoman};
 static const EPaintedPerson	gaeWarders[] = {PN_Warderman, PN_Warderwoman};
+static const EPaintedPerson	gaeStreetMedics[] = {PN_Streetmedicman, PN_Streetmedicwoman};
 static const EPaintedPerson	gaeAtHome[] = {PN_Homewoman, PN_Homewoman2, PN_Homeman, PN_Robeman, PN_Robewoman, PN_Homechild, PN_Towelwoman, PN_Towelman, PN_Barewoman, PN_Bareman};	//Worn by whoever has nothing on their feet, or sandals.
 
 
@@ -185,6 +186,10 @@ static const char* GetOnlyCloth(EPaintedPerson ePerson)
 	if (IsAmong(gaePrisoners, ePerson))
 	{
 		return "PERSON_CLOTH_PRISONER";
+	}
+	if (IsAmong(gaeStreetMedics, ePerson))
+	{
+		return "PERSON_CLOTH_STREET_MEDIC";
 	}
 	return IsAmong(gaeWarders, ePerson) ? "PERSON_CLOTH_WARDER" : "PERSON_CLOTHS";
 }

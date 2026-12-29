@@ -222,3 +222,11 @@ prisonwoman,Walking,front,2,3
 prisonwoman,Walking,back,-3,2
 prisonwoman,Running,front,3,4
 prisonwoman,Running,back,-4,4
+streetmedicman,Walking,front,2,3
+streetmedicman,Walking,back,-3,2
+streetmedicman,Running,front,4,4
+streetmedicman,Running,back,-4,4
+streetmedicwoman,Walking,front,2,3
+streetmedicwoman,Walking,back,-3,2
+streetmedicwoman,Running,front,3,4
+streetmedicwoman,Running,back,-4,4

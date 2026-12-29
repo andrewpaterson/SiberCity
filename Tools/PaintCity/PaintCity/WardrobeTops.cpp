@@ -735,6 +735,51 @@ static uint8 MarkCyberArm(const SWearer* psWearer, const SFigurePoint* psPoint)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Short and square, with a high collar.  A pale band goes round the chest and each arm, and two go over the shoulders.
+//
+//////////////////////////////////////////////////////////////////////////
+static void MakeMedicJacket(CFigure* pcFigure, const SWearer* psWearer)
+{
+	MakeBody(pcFigure, psWearer, {.09, .10, 1.04, BT_Cloth, -.12, .98, .22});
+	MakeSleeves(pcFigure, psWearer, {.41, .38, .33, BT_Cloth, 1, BT_Skin, .24});
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 MarkMedicJacket(const SWearer* psWearer, const SFigurePoint* psPoint)
+{
+	float64	fUp;
+
+	if (IsClothOf(psPoint, BB_Upper) && IsBetween(psPoint->fAlong, .52, .80))
+	{
+		return BT_Under;
+	}
+	if (IsClothOf(psPoint, BB_Fore) && (psPoint->fAlong > .84))
+	{
+		return BT_Dark;
+	}
+	if (IsPart(psPoint, BB_Trunk))
+	{
+		fUp = GetUpTrunk(psWearer, psPoint->p);
+		if (IsBetween(fUp, .36, .54) || ((fUp >= .54) && IsBetween(fabs(psPoint->p.y), .34, .56)))
+		{
+			return BT_Under;
+		}
+		if (fUp < .02)
+		{
+			return BT_Dark;
+		}
+	}
+	return BT_None;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Loose, and all of one piece.  A dark band goes round the chest and the arms.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -834,6 +879,7 @@ static const SGarment	gasTops[] =
 	{"mesh top", MakeMeshTop, MarkMeshTop},
 	{"gang jacket", MakeGangJacket, MarkGangJacket},
 	{"bare", MakeBare, NULL},
+	{"medic jacket", MakeMedicJacket, MarkMedicJacket},
 
 	//Only ever worn with the middle that has the same name.
 	{"coat", MakeCoat, MarkCoat},
