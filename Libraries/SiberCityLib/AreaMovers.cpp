@@ -22,13 +22,13 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "SupportLib/ImageChannel.h"
 #include "AreaChanges.h"
 #include "AreaMovers.h"
+#include "CityFires.h"
 
 
 #define MOVER_DEPTH		(2 * DEPTH_UNITS)	//How much nearer than each pixel of someone or of a vehicle something is before it's in front of it.
 #define FLAT_DEPTH		(2 * DEPTH_UNITS)	//The same for what's all as near as the place that it's drawn at: a plume, a dish.
 #define MARKED_COLOUR	GetColour(0xf0d890)	//Pale yellow, as the street's lamps are.
 #define FOLLOWED_COLOUR	GetColour(0x60d8e8)	//Cyan.
-#define FLAMES_ONE_IN	3					//How many of the oil drums have a flame.
 #define MARKED_NEAR		3					//How many pixels from someone still points at them.
 #define LIGHTS_HALF		31					//How many have to have died since the city began before half of a shrine's wall is lit,
 #define LIGHTS_ALL		63					//and all of it.
@@ -1020,7 +1020,7 @@ void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick)
 			continue;
 		}
 		uiOwn = GetOwnNumber(psShown->uiX, psShown->uiY, psShown->uiLevel);
-		if ((psProp->uiProp != PR_OilDrum) || (uiOwn % FLAMES_ONE_IN != 0))
+		if ((psProp->uiProp != PR_OilDrum) || !IsFireLit(uiOwn))
 		{
 			continue;
 		}

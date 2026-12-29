@@ -32,6 +32,8 @@ enum ESmokeKind
 {
 	SO_Steam,		//Of vents.
 	SO_White,		//Of chimneys.
+	SO_Wood,		//Of wood that burns in an oil drum: soft and grey.
+	SO_Oil,			//Of oil that does: thick and black.
 	SO_Max
 };
 
@@ -49,7 +51,8 @@ struct SSmokeKind
 	float32		fSmallest;	//Of all that, how large the smallest source's is,
 	float32		fLargest;	//and the largest's.  Most are nearer the smallest.
 	float32		fUneven;	//How much each comes and goes, and its puffs differ: 0 is hardly.
-	int32		iTone;		//Of SMOKE_TONES: 0 is black, SMOKE_STEAM_TONE is steam's and the last is white.
+	int32		iTone;		//Of SMOKE_TONES: 0 is black, SMOKE_STEAM_TONE is steam's and the last is white,
+	int32		iTonesApart;	//and how many lighter than that a puff may be, so that it billows.
 };
 
 
@@ -142,6 +145,7 @@ public:
 
 protected:
 	void			FindSources(int32 x, int32 y);
+	ESmokeKind		FindKind(int32 x, int32 y, const SCityProp* psProp, uint32 uiOwn);
 	void			SetSourceApart(SSmokeSource* psSource);
 	bool			IsShown(CCityArea* pcArea, SSmokeSource* psSource, int32 iReach);
 	SSmokePlume*	WantPlume(size uiSource);
@@ -149,9 +153,10 @@ protected:
 	void			BeginPuff(SSmokePuff* psPuff, SSmokeSource* psSource, int64 iNumber, int64 iBorn);
 	void			MovePuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iBorn, int32 iAge, int64 iNow);
 	void			AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iAt, int64 iNow);
+	float32			GetCeiling(int32 x, int32 y);
 	bool			IsInBuilding(CCityAir* pcAir, SFloat32Vec3 sPlace);
 	void			AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth);
-	void			AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fAge, float32 fSize, float32 fThick, SInt32Vec2 sNorth);
+	void			AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fAge, float32 fSize, float32 fThick, int32 iTone, SInt32Vec2 sNorth);
 	void			MakeColours(bool bBlueFirst);
 	void			AddUp(const SAreaRows* psRows, SSmokeDisc* psDisc, int32 iTop, int32 iEnd);
 	void			MixRow(const SAreaRows* psRows, int32 y);

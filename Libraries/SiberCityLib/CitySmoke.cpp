@@ -21,6 +21,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #include <math.h>
 #include <string.h>
 #include "AreaChanges.h"
+#include "CityFires.h"
 #include "CityLayout.h"
 #include "CitySmoke.h"
 #include "PropPictures.h"
@@ -43,6 +44,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_QUICK_MORE	0.9f
 #define SMOKE_LEAST_THICK	0.05f
 #define SMOKE_ROOFS_ONE_IN	3		//How many of the vents on roofs steam.
+#define SMOKE_OVER_FIRE		0.6f	//Metres over the mouth of a drum that its smoke leaves from, as its flame's there.
+#define SMOKE_UNDER_CEILING	0.25f	//Metres below what's overhead that a puff stays.
+#define SMOKE_NO_CEILING	10000.0f
 
 #define SMOKE_CLOSE			0.55f	//Of how wide a puff is, that it's to the next or there's some put between them.
 #define SMOKE_MOST_BETWEEN	6
@@ -52,15 +56,20 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_DEPTH			(2 * DEPTH_UNITS)
 
 #define SMOKE_STEAM_TONE	170
-#define SMOKE_BLACK			GetColour(0x1c1a1c)
+#define SMOKE_DARK_TONE		60		//Below which there's one more thickness,
+#define SMOKE_DARK_FROM		400		//from as thick as this,
+#define SMOKE_DARK_THICK	234		//that hides nearly all that's behind it.
+#define SMOKE_BLACK			GetColour(0x0b0a0d)
 #define SMOKE_STEAM			GetColour(0x9eb2b0)
 #define SMOKE_WHITE			GetColour(0xdee2e4)
 
 
 static const SSmokeKind	gasSmokeKinds[SO_Max] =
 {
-	{4500,	80,		0.16f,	0.24f,	1.7f,	0.5f,	0.55f,	0.3f,	1.6f,	1.0f,	SMOKE_STEAM_TONE},
-	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1},
+	{4500,	80,		0.16f,	0.24f,	1.7f,	0.5f,	0.55f,	0.3f,	1.6f,	1.0f,	SMOKE_STEAM_TONE,	0},
+	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1,	0},
+	{7000,	100,	0.2f,	0.2f,	1.3f,	0.5f,	0.55f,	0.6f,	1.3f,	0.8f,	118,	36},
+	{8500,	90,		0.28f,	0.27f,	1.8f,	0.65f,	2.4f,	0.7f,	1.4f,	0.6f,	0,	22},
 };
 
 static const int32	gaiSmokeFrom[] = {70, 190, 380, 640};	//How thick it is from where it's next as thick as this,
@@ -130,15 +139,15 @@ void CCitySmoke::FindSources(int32 x, int32 y)
 	size				uiProps;
 	size				ui;
 	size				uiOver;
-	bool				bSteam;
+	ESmokeKind			eKind;
 	bool				bUnder;
 
 	uiProps = mpcGrid->GetProps(x, y, &psProps);
 	for (ui = 0; ui < uiProps; ui++)
 	{
 		sSource.uiOwn = GetOwnNumber((uint16)x, (uint16)y, psProps[ui].uiLevel);
-		bSteam = (psProps[ui].uiProp == PR_SteamVent) || ((psProps[ui].uiProp == PR_RoofVent) && (sSource.uiOwn % SMOKE_ROOFS_ONE_IN == 0));
-		if (!bSteam && (psProps[ui].uiProp != PR_Chimney))
+		eKind = FindKind(x, y, &psProps[ui], sSource.uiOwn);
+		if (eKind == SO_Max)
 		{
 			continue;
 		}
@@ -146,21 +155,59 @@ void CCitySmoke::FindSources(int32 x, int32 y)
 		sPlace = mpcGrid->GetPropPlace(x, y, &psProps[ui]);
 		sTop = GetTop(psShape, psProps[ui].uiPlace >> PROP_TURN_SHIFT);
 		bUnder = false;
-		for (uiOver = 0; !bSteam && (uiOver < uiProps); uiOver++)
+		for (uiOver = 0; (eKind == SO_White) && (uiOver < uiProps); uiOver++)
 		{
 			bUnder |= (psProps[uiOver].uiProp == PR_Chimney) && (mpcGrid->GetPropPlace(x, y, &psProps[uiOver]).z >= sPlace.z + psShape->iHeight);
 		}
 		if (!bUnder)
 		{
 			sSource.sPlace.Init((sPlace.x + sTop.x) * FINE_CELL_METRES, (sPlace.y + sTop.y) * FINE_CELL_METRES, (sPlace.z + sTop.z) * FINE_CELL_METRES);
+			sSource.sPlace.z += ((eKind == SO_Wood) || (eKind == SO_Oil)) ? SMOKE_OVER_FIRE : 0.0f;
 			sSource.uiX = (uint16)x;
 			sSource.uiY = (uint16)y;
 			sSource.uiLevel = psProps[ui].uiLevel;
-			sSource.uiKind = (uint8)(bSteam ? SO_Steam : SO_White);
+			sSource.uiKind = (uint8)eKind;
 			sSource.uiPad = 0;
 			SetSourceApart(&sSource);
 			masSources.Add(&sSource);
 		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// SO_Max if nothing comes out of it.
+//
+//////////////////////////////////////////////////////////////////////////
+ESmokeKind CCitySmoke::FindKind(int32 x, int32 y, const SCityProp* psProp, uint32 uiOwn)
+{
+	switch (psProp->uiProp)
+	{
+	case PR_SteamVent:
+		return SO_Steam;
+
+	case PR_RoofVent:
+		return (uiOwn % SMOKE_ROOFS_ONE_IN == 0) ? SO_Steam : SO_Max;
+
+	case PR_Chimney:
+		return SO_White;
+
+	case PR_OilDrum:
+		switch (GetFire(mpcGrid, x, y, psProp))
+		{
+		case CF_Wood:
+			return SO_Wood;
+
+		case CF_Oil:
+			return SO_Oil;
+
+		default:
+			return SO_Max;
+		}
+
+	default:
+		return SO_Max;
 	}
 }
 
@@ -371,7 +418,8 @@ void CCitySmoke::MovePuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// How it goes until it asks again.  What would go into a building goes up its wall.
+// How it goes until it asks again.  What would go into a building goes up its wall, and what comes up under one, or under a
+// bridge, goes along below it.
 //
 //////////////////////////////////////////////////////////////////////////
 void CCitySmoke::AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iAt, int64 iNow)
@@ -383,6 +431,7 @@ void CCitySmoke::AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pc
 	float32				fAge;
 	float32				fCurls;
 	float32				fSeconds;
+	float32				fCeiling;
 	int32				i;
 
 	psKind = &gasSmokeKinds[psSource->uiKind];
@@ -396,6 +445,11 @@ void CCitySmoke::AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pc
 	psPuff->iAsks = psPuff->iAge + ((psPuff->iAge < SMOKE_YOUNG) ? SMOKE_YOUNG_ASKS : SMOKE_ASKS);
 
 	fSeconds = (psPuff->iAsks - psPuff->iAge) * 0.001f;
+	fCeiling = GetCeiling(sFine.x >> PATTERN_SHIFT, sFine.y >> PATTERN_SHIFT) - SMOKE_UNDER_CEILING;
+	if (psPuff->sPlace.z <= fCeiling)
+	{
+		psPuff->sSpeed.z = fminf(psPuff->sSpeed.z, (fCeiling - psPuff->sPlace.z) / fSeconds);
+	}
 	for (i = 1; i <= SMOKE_LOOKS; i++)
 	{
 		sNext.Init(psPuff->sPlace.x + psPuff->sSpeed.x * fSeconds * i / SMOKE_LOOKS, psPuff->sPlace.y + psPuff->sSpeed.y * fSeconds * i / SMOKE_LOOKS, psPuff->sPlace.z);
@@ -411,6 +465,33 @@ void CCitySmoke::AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pc
 
 //////////////////////////////////////////////////////////////////////////
 //
+// How high the bottom of what's over the ground there is, in metres, if a building or a bridge is.
+//
+//////////////////////////////////////////////////////////////////////////
+float32 CCitySmoke::GetCeiling(int32 x, int32 y)
+{
+	int32	iLevels;
+	int32	iLevel;
+
+	if (!mpcGrid->IsInside(x, y))
+	{
+		return SMOKE_NO_CEILING;
+	}
+	iLevels = mpcGrid->GetLevels(x, y);
+	for (iLevel = mpcGrid->GetGroundLevel(x, y) + 1; iLevel < iLevels; iLevel++)
+	{
+		if (mpcGrid->GetPattern(x, y, iLevel).uiPattern != PATTERN_AIR)
+		{
+			return (mpcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE) * FINE_CELL_METRES;
+		}
+	}
+	return SMOKE_NO_CEILING;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In the street that's only what's over it.
 //
 //////////////////////////////////////////////////////////////////////////
 bool CCitySmoke::IsInBuilding(CCityAir* pcAir, SFloat32Vec3 sPlace)
@@ -420,7 +501,8 @@ bool CCitySmoke::IsInBuilding(CCityAir* pcAir, SFloat32Vec3 sPlace)
 
 	x = (int32)floorf(sPlace.x / CELL_METRES);
 	y = (int32)floorf(sPlace.y / CELL_METRES);
-	return mpcGrid->IsInside(x, y) && !pcAir->GetCityWind()->IsStreet(x, y) && (sPlace.z < (mpcGrid->GetBase(x, y) + mpcGrid->GetLevels(x, y) * PATTERN_SIZE) * FINE_CELL_METRES);
+	return mpcGrid->IsInside(x, y) && (sPlace.z < (mpcGrid->GetBase(x, y) + mpcGrid->GetLevels(x, y) * PATTERN_SIZE) * FINE_CELL_METRES) &&
+		(!pcAir->GetCityWind()->IsStreet(x, y) || (sPlace.z >= GetCeiling(x, y)));
 }
 
 
@@ -446,6 +528,7 @@ void CCitySmoke::AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth)
 	float32				fEach;
 	int32				iOlder;
 	int32				iParts;
+	int32				iTone;
 	int32				i;
 
 	psSource = masSources.Get(psPlume->uiSource);
@@ -462,12 +545,13 @@ void CCitySmoke::AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth)
 		fNextThick = (iOlder == 0) ? psPuff->fThick : fNextThick;
 		fFar = sqrtf((sNext.x - psPuff->sPlace.x) * (sNext.x - psPuff->sPlace.x) + (sNext.y - psPuff->sPlace.y) * (sNext.y - psPuff->sPlace.y) + (sNext.z - psPuff->sPlace.z) * (sNext.z - psPuff->sPlace.z));
 		iParts = Greater(1, Lesser(SMOKE_MOST_BETWEEN, (int32)ceilf(fFar / (fWide * SMOKE_CLOSE))));
+		iTone = psKind->iTone + (int32)(psKind->iTonesApart * GetSmokePart(psPuff->uiOwn, 3));
 		fEach = (iParts > 1) ? 1.25f / iParts + 0.25f : 1.0f;
 		for (i = 0; i < iParts; i++)
 		{
 			fPart = (float32)i / iParts;
 			sPlace.Init(psPuff->sPlace.x + (sNext.x - psPuff->sPlace.x) * fPart, psPuff->sPlace.y + (sNext.y - psPuff->sPlace.y) * fPart, psPuff->sPlace.z + (sNext.z - psPuff->sPlace.z) * fPart);
-			AddDisc(psSource, sPlace, fAge + (fNextAge - fAge) * fPart, psPuff->fSize + (fNextSize - psPuff->fSize) * fPart, fEach * (psPuff->fThick + (fNextThick - psPuff->fThick) * fPart), sNorth);
+			AddDisc(psSource, sPlace, fAge + (fNextAge - fAge) * fPart, psPuff->fSize + (fNextSize - psPuff->fSize) * fPart, fEach * (psPuff->fThick + (fNextThick - psPuff->fThick) * fPart), iTone, sNorth);
 		}
 		sNext = psPuff->sPlace;
 		fNextAge = fAge;
@@ -482,7 +566,7 @@ void CCitySmoke::AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth)
 // fSize and fThick are of its source's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fAge, float32 fSize, float32 fThick, SInt32Vec2 sNorth)
+void CCitySmoke::AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fAge, float32 fSize, float32 fThick, int32 iTone, SInt32Vec2 sNorth)
 {
 	const SSmokeKind*	psKind;
 	SSmokeDisc			sDisc;
@@ -503,7 +587,7 @@ void CCitySmoke::AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fA
 	sDisc.fWide = fWide * psSource->fSize * fSize * fFine * CELL_HALF_WIDTH / PATTERN_SIZE * 1.1f;
 	sDisc.fThick = fThick * psSource->fThick * psKind->fThick * SMOKE_FULL * powf(psKind->fNarrow / fWide, SMOKE_THINS) * fminf(1.0f, (fLife - fAge) / (fLife * 0.5f));
 	sDisc.iDepth = (int32)((sPlace.x + sPlace.y) * fFine * DEPTH_UNITS) + SMOKE_DEPTH;
-	sDisc.iTone = psKind->iTone;
+	sDisc.iTone = iTone;
 	masDiscs.Add(&sDisc);
 }
 
@@ -635,6 +719,7 @@ void CCitySmoke::MixRow(const SAreaRows* psRows, int32 y)
 	uint32		uiThick;
 	uint32		uiThin;
 	int32		iThick;
+	int32		iTone;
 	int32		x;
 
 	puiColour = psRows->puiColours + (size)y * psRows->iWidth;
@@ -645,9 +730,10 @@ void CCitySmoke::MixRow(const SAreaRows* psRows, int32 y)
 		if (piThick[x] >= gaiSmokeFrom[0])
 		{
 			for (iThick = SMOKE_THICKNESSES - 1; piThick[x] < gaiSmokeFrom[iThick]; iThick--);
-			uiThick = gauiSmokeThick[iThick];
+			iTone = piTone[x] / piThick[x];
+			uiThick = ((iTone < SMOKE_DARK_TONE) && (piThick[x] >= SMOKE_DARK_FROM)) ? SMOKE_DARK_THICK : gauiSmokeThick[iThick];
 			uiThin = 256 - uiThick;
-			uiOver = mauiColours[piTone[x] / piThick[x]];
+			uiOver = mauiColours[iTone];
 			uiUnder = puiColour[x];
 			puiColour[x] = 0xff000000 | ((((uiUnder & 0xff00ff) * uiThin + (uiOver & 0xff00ff) * uiThick) >> 8) & 0xff00ff) | ((((uiUnder & 0xff00) * uiThin + (uiOver & 0xff00) * uiThick) >> 8) & 0xff00);
 		}

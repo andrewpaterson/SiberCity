@@ -19,6 +19,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
+#include "SiberCityLib/CityFires.h"
 #include "SiberCityLib/CitySmoke.h"
 #include "StandardLib/Objects.h"
 #include "TestLib/Assert.h"
@@ -89,10 +90,22 @@ static bool IsInBuilding(CCityAir* pcAir, CCityGrid* pcGrid, SFloat32Vec3 sPlace
 {
 	int32	x;
 	int32	y;
+	int32	iLevel;
 
 	x = (int32)(sPlace.x / CELL_METRES);
 	y = (int32)(sPlace.y / CELL_METRES);
-	return pcGrid->IsInside(x, y) && !pcAir->GetCityWind()->IsStreet(x, y) && (sPlace.z < (pcGrid->GetBase(x, y) + pcGrid->GetLevels(x, y) * PATTERN_SIZE) * FINE_CELL_METRES - 0.01f);
+	if (!pcGrid->IsInside(x, y) || (sPlace.z >= (pcGrid->GetBase(x, y) + pcGrid->GetLevels(x, y) * PATTERN_SIZE) * FINE_CELL_METRES - 0.01f))
+	{
+		return false;
+	}
+	for (iLevel = pcGrid->GetGroundLevel(x, y) + 1; (iLevel < pcGrid->GetLevels(x, y)) && pcAir->GetCityWind()->IsStreet(x, y); iLevel++)
+	{
+		if (pcGrid->GetPattern(x, y, iLevel).uiPattern != PATTERN_AIR)
+		{
+			return sPlace.z > (pcGrid->GetBase(x, y) + iLevel * PATTERN_SIZE) * FINE_CELL_METRES + 0.01f;		//It's over a street.
+		}
+	}
+	return !pcAir->GetCityWind()->IsStreet(x, y);
 }
 
 
@@ -384,7 +397,7 @@ void TestCitySmokeVaries(void)
 			fSmallest = fminf(fSmallest, psSource->fSize);
 			fLargest = fmaxf(fLargest, psSource->fSize);
 		}
-		else
+		else if (psSource->uiKind == SO_White)
 		{
 			iUnlike += ((psSource->fSize != 1.0f) || (psSource->fRises != 1.0f) || (psSource->fThick != 1.0f) || (psSource->fLasts != 1.0f)) ? 1 : 0;
 		}
@@ -394,6 +407,85 @@ void TestCitySmokeVaries(void)
 	AssertTrue(iSmall < iSteam);
 	AssertTrue(fLargest > 3.0f * fSmallest);
 	AssertInt(0, iUnlike);
+	cSmoke.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Every drum that burns smokes, from over its own mouth, and no other does.  Those by shacks burn wood.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCitySmokeOfFires(void)
+{
+	CCityMaker		cMaker;
+	CCitySmoke		cSmoke;
+	SCityProp*		psProps;
+	SCityProp*		psNear;
+	SSmokeSource*	psSource;
+	SInt32Vec3		sPlace;
+	ECityFire		eFire;
+	size			uiProps;
+	size			uiNear;
+	size			ui;
+	size			uj;
+	int32			aiFires[SO_Max] = {};
+	int32			aiSources[SO_Max] = {};
+	int32			iByShack;
+	int32			iFound;
+	int32			x;
+	int32			y;
+
+	cMaker.Init();
+	cMaker.Make(1, 2 * TEST_SMOKE_CELLS, 2 * TEST_SMOKE_CELLS, 40);
+	cSmoke.Init(&cMaker.mcGrid);
+	iByShack = 0;
+	for (y = 0; y < 2 * TEST_SMOKE_CELLS; y++)
+	{
+		for (x = 0; x < 2 * TEST_SMOKE_CELLS; x++)
+		{
+			uiProps = cMaker.mcGrid.GetProps(x, y, &psProps);
+			for (ui = 0; ui < uiProps; ui++)
+			{
+				eFire = GetFire(&cMaker.mcGrid, x, y, &psProps[ui]);
+				if (eFire == CF_None)
+				{
+					continue;
+				}
+				AssertTrue(psProps[ui].uiProp == PR_OilDrum);
+				aiFires[(eFire == CF_Wood) ? SO_Wood : SO_Oil]++;
+				sPlace = cMaker.mcGrid.GetPropPlace(x, y, &psProps[ui]);
+				iFound = 0;
+				for (uj = 0; uj < cSmoke.NumSources(); uj++)
+				{
+					psSource = cSmoke.GetSource(uj);
+					iFound += ((psSource->uiX == x) && (psSource->uiY == y) && (psSource->uiLevel == psProps[ui].uiLevel) && (psSource->uiKind == ((eFire == CF_Wood) ? SO_Wood : SO_Oil)) &&
+						(psSource->sPlace.z > sPlace.z * FINE_CELL_METRES + 0.6f) && (psSource->sPlace.z < sPlace.z * FINE_CELL_METRES + 2.5f)) ? 1 : 0;
+				}
+				AssertInt(1, iFound);
+				uiNear = cMaker.mcGrid.IsInside(x - 1, y - 1) ? cMaker.mcGrid.GetProps(x - 1, y - 1, &psNear) : 0;
+				for (; uiNear > 0; uiNear--, psNear++)
+				{
+					if ((psNear->uiProp == PR_TarpShelter) && (psNear->uiLevel == psProps[ui].uiLevel))
+					{
+						AssertTrue(eFire == CF_Wood);
+						iByShack++;
+					}
+				}
+			}
+		}
+	}
+	for (ui = 0; ui < cSmoke.NumSources(); ui++)
+	{
+		aiSources[cSmoke.GetSource(ui)->uiKind]++;
+	}
+	gcLogger.Info2(IntToString(aiFires[SO_Wood]), " fires of wood, ", IntToString(iByShack), " of them seen by a shelter, and ", IntToString(aiFires[SO_Oil]), " of oil", NULL);
+	AssertInt(aiFires[SO_Wood], aiSources[SO_Wood]);
+	AssertInt(aiFires[SO_Oil], aiSources[SO_Oil]);
+	AssertTrue(aiFires[SO_Wood] > aiFires[SO_Oil]);
+	AssertTrue(aiFires[SO_Oil] > 5);
+	AssertTrue(iByShack > 0);
 	cSmoke.Kill();
 	cMaker.Kill();
 }
@@ -413,7 +505,7 @@ void TestCitySmokeKinds(void)
 		psKind = GetSmokeKind((uint8)i);
 		AssertTrue(psKind->iLife / psKind->iEvery <= SMOKE_PUFFS);
 		AssertTrue(psKind->iLife < (WIND_KEPT - 1) * WIND_STEP);		//The wind still knows what it was when the oldest left.
-		AssertTrue((psKind->iTone >= 0) && (psKind->iTone < SMOKE_TONES));
+		AssertTrue((psKind->iTone >= 0) && (psKind->iTone + psKind->iTonesApart < SMOKE_TONES));
 	}
 }
 
@@ -429,6 +521,7 @@ void TestCitySmoke(void)
 	ObjectsInit();
 	TestCitySmokeKinds();
 	TestCitySmokeVaries();
+	TestCitySmokeOfFires();
 	TestCitySmokeOverArea();
 	ObjectsKill(false);
 
