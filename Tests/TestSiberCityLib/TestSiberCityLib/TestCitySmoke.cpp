@@ -226,7 +226,7 @@ static void CheckSmokeFromNothing(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityAre
 	gcLogger.Info2("Worked out from nothing, ", IntToString(iPuffs), " puffs are ", IntToString((int32)(fFar * 1000.0f / iPuffs)), " mm away in the mean", NULL);
 	AssertInt(0, iUnlike);
 	AssertTrue(iPuffs > 50);
-	AssertTrue(fFar / iPuffs < 2.0f);
+	AssertTrue(fFar / iPuffs < 2.1f);		//Most of it is that only the last moment of the street's air is known, and a flame leans by it as well.
 }
 
 
@@ -531,7 +531,7 @@ static void CountInFlame(CCityArea* pcArea, CArrayTemplate<uint32>* pauiWithout,
 			uiPixel = (size)y * pcArea->GetWidth() + x;
 			if (*pauiWith->Get(uiPixel) != *pauiWithout->Get(uiPixel))
 			{
-				((psSeen->psFlame->cPicture.Get(x - psSeen->sCorner.x, y - psSeen->sCorner.y) == COLOUR_CLEAR) ? *piRound : *piOver)++;
+				((psSeen->psFlame->cPicture.Get(x - psSeen->sPicture.x, y - psSeen->sPicture.y) == COLOUR_CLEAR) ? *piRound : *piOver)++;
 			}
 		}
 	}

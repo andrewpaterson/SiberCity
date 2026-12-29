@@ -18,6 +18,7 @@ You should have received a copy of the GNU Lesser General Public License
 along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
+#include <math.h>
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/LiveFlames.h"
 #include "StandardLib/Objects.h"
@@ -99,7 +100,7 @@ void TestFlameFieldBurns(void)
 		{
 			psSpark = pcField->GetSpark(x);
 			iSparks += (psSpark->fLeft > 0.0f) ? 1 : 0;
-			iBad += ((psSpark->fLeft > 0.0f) && ((psSpark->x < 0.0f) || (psSpark->x >= FLAME_FIELD_WIDTH) || (psSpark->y < 0.0f) || (psSpark->y >= FLAME_FIELD_HEIGHT))) ? 1 : 0;
+			iBad += ((psSpark->fLeft > 0.0f) && ((fabsf(psSpark->x) >= LIVE_FLAME_WIDTH / 2) || (psSpark->y < 0.0f) || (psSpark->y >= LIVE_FLAME_OVER + FLAME_FIELD_HEIGHT))) ? 1 : 0;
 		}
 	}
 	free(pcField);
@@ -300,59 +301,167 @@ void TestLiveFlamesInArea(void)
 }
 
 
-//////////////////////////////////////////////////////////////////////////
-//
-// Smoke comes of it, that the wind takes along.  The flame doesn't know of either.
-//
-//////////////////////////////////////////////////////////////////////////
-void TestFlameFieldSmokes(void)
+//How a flame looked over many ticks.
+struct STestFlameLook
 {
-	CFlameField*	pcStill;
-	CFlameField*	pcBlown;
-	float64			fStill;
-	float64			fBlown;
-	float64			fStillAside;
-	float64			fBlownAside;
-	int32			iBad;
-	int32			iUnlike;
+	float32	fHigh;			//Its top in the mean, in pixels over what it burns in,
+	float32	fAside;			//how far to the right the middle of what's high in it is, and
+	float32	fSmokeAside;	//that of its smoke.
+	float32	fPixels;
+	float32	fSmoke;
+	int32	iOut;			//Ticks in which hardly any of it was seen,
+	int32	iCut;			//in which it reached a side of its field, and
+	int32	iBad;			//places in which heat or smoke was no number that it can be.
+	int32	iSparks;		//Seen outside its field.
+};
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In a wind of so many pixels a second aside, for a few flames.
+//
+//////////////////////////////////////////////////////////////////////////
+static void LookAtFlame(STestFlameLook* psLook, float32 fWind)
+{
+	CLiveFlames		cFlames;
+	SLiveFlame*		psFlame;
+	CFlameField*	pcField;
+	int32			iFoot;
+	int32			iPixels;
+	int32			iHigh;
+	int32			iHighPixels;
+	int32			iAside;
+	int32			iEdge;
+	int32			iTicks;
 	int32			i;
+	int32			iTick;
 	int32			x;
 	int32			y;
 
-	pcStill = (CFlameField*)malloc(sizeof(CFlameField));
-	pcBlown = (CFlameField*)malloc(sizeof(CFlameField));
-	pcStill->Init(TEST_FLAME_OWN, 0.9f);
-	pcBlown->Init(TEST_FLAME_OWN, 0.9f);
-	fStill = 0.0;
-	fBlown = 0.0;
-	fStillAside = 0.0;
-	fBlownAside = 0.0;
-	iBad = 0;
-	iUnlike = 0;
-	for (i = 0; i < 2000; i++)
+	memset(psLook, 0, sizeof(STestFlameLook));
+	cFlames.Init();
+	iHighPixels = 0;
+	iAside = 0;
+	iTicks = 0;
+	for (i = 0; i < 6; i++)
 	{
-		pcStill->Step(SFloat32Vec2(0.0f, 0.0f));
-		pcBlown->Step(SFloat32Vec2(1.5f, -0.5f));
-		for (y = 0; y < FLAME_FIELD_HEIGHT; y++)
+		for (iTick = 0; iTick < 300; iTick++)
 		{
-			for (x = 0; x < FLAME_FIELD_WIDTH; x++)
+			psFlame = cFlames.Get(TEST_FLAME_OWN + i, iTick, SFloat32Vec2(fWind, -0.3f * fabsf(fWind)));
+			pcField = &psFlame->cField;
+			iFoot = pcField->GetFoot();
+			iPixels = 0;
+			iHigh = 0;
+			iEdge = 0;
+			for (y = 0; y < FLAME_FIELD_HEIGHT; y++)
 			{
-				iUnlike += (pcStill->GetHeat(x, y) != pcBlown->GetHeat(x, y)) ? 1 : 0;
-				iBad += ((pcBlown->GetSmoke(x, y) >= 0.0f) && (pcBlown->GetSmoke(x, y) < 20000.0f)) ? 0 : 1;
-				fStill += pcStill->GetSmoke(x, y);
-				fBlown += pcBlown->GetSmoke(x, y);
-				fStillAside += pcStill->GetSmoke(x, y) * x;
-				fBlownAside += pcBlown->GetSmoke(x, y) * x;
+				for (x = 0; x < FLAME_FIELD_WIDTH; x++)
+				{
+					psLook->iBad += ((pcField->GetSmoke(x, y) >= 0.0f) && (pcField->GetSmoke(x, y) < 20000.0f) && (pcField->GetHeat(x, y) >= 0.0f) && (pcField->GetHeat(x, y) < 1.2f)) ? 0 : 1;
+					psLook->fSmoke += pcField->GetSmoke(x, y);
+					psLook->fSmokeAside += pcField->GetSmoke(x, y) * (x + 0.5f - iFoot);
+					if (pcField->GetHeat(x, y) > 0.1f)
+					{
+						iPixels++;
+						iHigh = y;
+						iEdge += ((x == 0) || (x == FLAME_FIELD_WIDTH - 1)) ? 1 : 0;
+						iHighPixels += (y >= 12) ? 1 : 0;
+						iAside += (y >= 12) ? x - iFoot : 0;
+					}
+				}
 			}
+			for (x = 0; x < FLAME_SPARKS; x++)
+			{
+				psLook->iSparks += ((pcField->GetSpark(x)->fLeft > 0.0f) && ((pcField->GetSpark(x)->x + iFoot < 0.0f) || (pcField->GetSpark(x)->x + iFoot >= FLAME_FIELD_WIDTH))) ? 1 : 0;
+			}
+			psLook->fHigh += iHigh;
+			psLook->fPixels += iPixels;
+			psLook->iOut += (iPixels < 40) ? 1 : 0;
+			psLook->iCut += (iEdge > 1) ? 1 : 0;
+			iTicks++;
 		}
 	}
-	free(pcBlown);
-	free(pcStill);
-	AssertInt(0, iUnlike);
-	AssertInt(0, iBad);
-	AssertTrue(fBlown > 0.0);
-	AssertTrue(fStill > fBlown);		//More of it is blown out of the side.
-	AssertTrue(fBlownAside / fBlown > fStillAside / fStill + 2.0);
+	psLook->fHigh /= iTicks;
+	psLook->fPixels /= iTicks;
+	psLook->fAside = (float32)iAside / Greater(1, iHighPixels);
+	psLook->fSmokeAside /= psLook->fSmoke;
+	cFlames.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It leans the way that the wind goes, and its smoke with it: more the stronger that is.  It stays lit, and is never cut off.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFlameLeans(void)
+{
+	STestFlameLook	sStill;
+	STestFlameLook	sBreeze;
+	STestFlameLook	sGust;
+	STestFlameLook	sBack;
+
+	LookAtFlame(&sStill, 0.0f);
+	LookAtFlame(&sBreeze, 23.0f);
+	LookAtFlame(&sGust, 160.0f);
+	LookAtFlame(&sBack, -23.0f);
+
+	AssertInt(0, sStill.iBad + sBreeze.iBad + sGust.iBad + sBack.iBad);
+	AssertInt(0, sStill.iOut + sBreeze.iOut + sGust.iOut + sBack.iOut);
+	AssertTrue(sStill.iCut + sBreeze.iCut + sGust.iCut + sBack.iCut < 24);		//Of 7200.
+
+	AssertTrue(fabsf(sStill.fAside) < 2.5f);
+	AssertTrue(sBreeze.fAside > 4.0f);
+	AssertTrue(sBack.fAside < -4.0f);
+	AssertTrue(sGust.fAside > sBreeze.fAside + 2.0f);
+	AssertTrue(sBreeze.fSmokeAside > sStill.fSmokeAside + 4.0f);
+	AssertTrue(sBack.fSmokeAside < sStill.fSmokeAside - 4.0f);
+
+	//As it was before there was wind.
+	AssertTrue((sStill.fHigh > 22.0f) && (sStill.fHigh < 31.0f));
+	AssertTrue((sStill.fPixels > 200.0f) && (sStill.fPixels < 300.0f));
+	AssertTrue(sGust.fHigh > 12.0f);		//It isn't blown flat.
+	AssertTrue(sGust.fPixels * 2.0f > sStill.fPixels);
+	AssertTrue(sStill.iSparks * 5 < sGust.iSparks);
+	AssertTrue(sGust.iSparks > 20);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// When the wind turns round the field moves the other way, and what burns stays in the middle of the picture.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestFlameWindTurns(void)
+{
+	CLiveFlames		cFlames;
+	SLiveFlame*		psFlame;
+	int32			iFoot;
+	int32			iMost;
+	int32			iLow;
+	int32			iTick;
+	int32			x;
+
+	cFlames.Init();
+	psFlame = cFlames.Get(TEST_FLAME_OWN, 0, SFloat32Vec2(120.0f, 0.0f));
+	AssertTrue(psFlame->cField.GetFoot() < FLAME_FIELD_WIDTH / 2 - 8);
+	iFoot = psFlame->cField.GetFoot();
+	iMost = 0;
+	iLow = 0;
+	for (iTick = 1; iTick < 100; iTick++)
+	{
+		psFlame = cFlames.Get(TEST_FLAME_OWN, iTick, SFloat32Vec2(-120.0f, 0.0f));
+		iMost = Greater(iMost, abs(psFlame->cField.GetFoot() - iFoot));
+		iFoot = psFlame->cField.GetFoot();
+		for (x = -5; x < 5; x++)
+		{
+			iLow += (psFlame->cPicture.Get(LIVE_FLAME_WIDTH / 2 + x, LIVE_FLAME_OVER + FLAME_FIELD_HEIGHT - 1) != COLOUR_CLEAR) ? 1 : 0;
+		}
+	}
+	AssertTrue(iFoot > FLAME_FIELD_WIDTH / 2 + 8);
+	AssertTrue(iMost <= 2);
+	AssertTrue(iLow > 99 * 9);
+	cFlames.Kill();
 }
 
 
@@ -366,7 +475,8 @@ void TestLiveFlames(void)
 
 	ObjectsInit();
 	TestFlameFieldBurns();
-	TestFlameFieldSmokes();
+	TestFlameLeans();
+	TestFlameWindTurns();
 	TestLiveFlamesGoOn();
 	TestLiveFlamesRoom();
 	TestLiveFlamesInArea();

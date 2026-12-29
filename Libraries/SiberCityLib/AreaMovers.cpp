@@ -1043,7 +1043,8 @@ void CAreaMovers::FindFlames(Ptr<CCityArea> pArea, int32 iTick, CCityAir* pcAir,
 		sMover.sCorner.Init(sPlace.x - sMover.pcPicture->GetWidth() / 2, sPlace.y - sMover.pcPicture->GetHeight() + LIVE_FLAME_FOOT + 1);
 		sMover.iDepth = psShown->iDepth + (sTop.x + sTop.y) * DEPTH_UNITS;
 		AddOnProp(pArea, &sMover, sPlace);
-		sSeen.sCorner = sMover.sCorner;
+		sSeen.sPicture = sMover.sCorner;
+		sSeen.sCorner.Init(sMover.sCorner.x + LIVE_FLAME_WIDTH / 2 - sSeen.psFlame->cField.GetFoot(), sMover.sCorner.y + LIVE_FLAME_OVER);
 		sSeen.iDepth = sMover.iDepth;
 		mcFlames.AddSeen(&sSeen);
 	}

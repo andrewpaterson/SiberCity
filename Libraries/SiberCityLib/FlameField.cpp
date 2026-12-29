@@ -20,6 +20,7 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include <math.h>
 #include <string.h>
+#include "CityLayout.h"
 #include "FlameField.h"
 
 
@@ -50,7 +51,14 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_LOST		0.036f		//Of it, in a time of 1.
 #define SMOKE_SPREADS	0.14f		//How much of it goes to the cells beside, in a time of 1.
 #define SMOKE_LIFTS		0.45f		//How fast it rises through the air.
-#define SMOKE_FREE		24.0f		//Cells up, until which the flame shelters it from the wind.
+#define WIND_MOST		1.7f		//However strong it is, a flame feels less than this: any more makes a rag of it.
+#define WIND_PART		0.30f		//Of the way to what it is now, in a time of 1.
+#define WIND_LOW		1.0f		//Cells up, until which there's none,
+#define WIND_FREE		14.0f		//and from which there's all of it.
+#define WIND_UP			0.4f		//How much of what would take it up or down the screen it feels, or wind towards the camera would press it flat.
+#define WIND_EDGE		5			//Columns that it comes in by.
+#define FOOT_MOST		16.0f		//How far what burns is moved, in cells,
+#define FOOT_WIND		9.0f		//and for a wind of 1.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -64,7 +72,8 @@ void CFlameField::Init(uint32 uiSeed, float32 fStep)
 	memset(this, 0, sizeof(CFlameField));
 	muiChance = uiSeed * 2654435761u + 1;
 	mfStep = fStep;
-	for (x = 0; x < FIELD_W; x++)
+	miFoot = FIELD_W / 2;
+	for (x = 0; x < FLAME_BURNING; x++)
 	{
 		mafBurning[x] = 0.8f;
 	}
@@ -78,6 +87,7 @@ void CFlameField::Init(uint32 uiSeed, float32 fStep)
 float32 CFlameField::GetHeat(int32 x, int32 y) { return maafHeat[y][x]; }
 float32 CFlameField::GetSmoke(int32 x, int32 y) { return maafSmoke[y][x]; }
 SFlameSpark* CFlameField::GetSpark(int32 iSpark) { return &masSparks[iSpark]; }
+int32 CFlameField::GetFoot(void) { return miFoot; }
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -108,14 +118,106 @@ float32 CFlameField::GetPart(float32 fPart) { return 1.0f - powf(1.0f - fPart, m
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::Step(SFloat32Vec2 sWind)
 {
+	Blow(sWind);
 	Burn();
 	Push();
 	Stir();
 	Turn();
 	Press();
-	Smoke(sWind);
+	Smoke();
 	Carry();
 	CarrySparks();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The wind changes to what it is now, and comes in at its side.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFlameField::Blow(SFloat32Vec2 sWind)
+{
+	float32	fStrong;
+	float32	fFelt;
+	float32	fPart;
+	float32	fFoot;
+	int32	iFrom;
+	int32	x;
+	int32	y;
+
+	fStrong = sqrtf(sWind.x * sWind.x + sWind.y * sWind.y);
+	fFelt = (fStrong > 0.001f) ? WIND_MOST * tanhf(fStrong / WIND_MOST) / fStrong : 1.0f;
+	fPart = mbBegun ? GetPart(WIND_PART) : 1.0f;
+	mfWind += (sWind.x * fFelt - mfWind) * fPart;
+	mfWindUp += (sWind.y * fFelt * WIND_UP - mfWindUp) * fPart;
+
+	fFoot = mfWind * FOOT_WIND;
+	fFoot = FIELD_W * 0.5f - ((fFoot > FOOT_MOST) ? FOOT_MOST : ((fFoot < -FOOT_MOST) ? -FOOT_MOST : fFoot));
+	if (!mbBegun)
+	{
+		miFoot = (int32)(fFoot + 0.5f);
+	}
+	else if (fabsf(fFoot - (float32)miFoot) > 1.0f)
+	{
+		MoveFoot((fFoot > (float32)miFoot) ? 1 : -1);
+	}
+
+	fPart = 0.5f * fminf(1.0f, fabsf(mfWind));		//In still air one side is as the other.
+	iFrom = (mfWind >= 0.0f) ? 0 : FIELD_W + 1 - WIND_EDGE;
+	for (y = 0; y < FIELD_H; y++)
+	{
+		for (x = iFrom; x < iFrom + WIND_EDGE; x++)
+		{
+			maafAside[y][x] += (mfWind * GetFree(y) - maafAside[y][x]) * fPart;
+		}
+		for (x = 0; !mbBegun && (x <= FIELD_W); x++)
+		{
+			maafAside[y][x] = mfWind * GetFree(y);
+		}
+	}
+	mbBegun = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// How much of the wind there is that high.  What it burns in shelters the lowest rows, so it stays lit and where it is.
+//
+//////////////////////////////////////////////////////////////////////////
+float32 CFlameField::GetFree(int32 y)
+{
+	float32	fPart;
+
+	fPart = ((float32)y + 0.5f - WIND_LOW) / (WIND_FREE - WIND_LOW);
+	fPart = (fPart > 0.0f) ? ((fPart < 1.0f) ? fPart : 1.0f) : 0.0f;
+	return fPart * fPart * (3.0f - 2.0f * fPart);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Everything in the field goes by a cell to that side, so that it's where it was on the screen when the field goes to the other.
+//
+//////////////////////////////////////////////////////////////////////////
+void CFlameField::MoveFoot(int32 iBy)
+{
+	float32		(*apafFields[4])[FIELD_ACROSS] = {maafUp, maafHeat, maafSmoke, maafPressure};
+	float32*	pfRow;
+	int32		i;
+	int32		y;
+
+	miFoot += iBy;
+	for (y = 0; y < FLAME_FIELD_ROWS; y++)
+	{
+		pfRow = maafAside[y];
+		memmove(pfRow + Greater(iBy, 0), pfRow - Lesser(iBy, 0), FIELD_W * sizeof(float32));		//The new one goes as fast as the one beside it.
+		for (i = 0; i < 4; i++)
+		{
+			pfRow = apafFields[i][y] + ((apafFields[i] == maafPressure) ? 1 : 0);
+			memmove(pfRow + Greater(iBy, 0), pfRow - Lesser(iBy, 0), (FIELD_W - 1) * sizeof(float32));
+			pfRow[(iBy > 0) ? 0 : FIELD_W - 1] = 0.0f;
+		}
+	}
 }
 
 
@@ -133,25 +235,26 @@ void CFlameField::Burn(void)
 	float32	fHeat;
 	float32	fLast;
 	float32	fHere;
+	int32	iColumn;
 	int32	x;
 
-	mfGust += ((GetChance() - 0.5f) * 2.0f * GUST_MOST - mfGust) * GetPart(GUST_PART);
+	mfGust += ((GetChance() - 0.5f) * 2.0f * GUST_MOST / (1.0f + fabsf(mfWind)) - mfGust) * GetPart(GUST_PART);		//The wind has gusts of its own.
 	fPart = GetPart(BURNING_PART);
 	fAside = 0.0f;
 	fMore = 0.0f;
 	if (IsOneIn(FLARE_TIME))
 	{
-		fAside = FIELD_W * 0.5f + (GetChance() - 0.5f) * BURNING_HALF * 1.6f;
+		fAside = FLAME_BURNING * 0.5f + (GetChance() - 0.5f) * BURNING_HALF * 1.6f;
 		fMore = (GetChance() - 0.4f) * 2.0f * FLARE_MOST;
 	}
-	for (x = 0; x < FIELD_W; x++)
+	for (x = 0; x < FLAME_BURNING; x++)
 	{
 		fHeat = 1.0f - fabsf((float32)x + 0.5f - fAside) / 4.5f;
 		mafBurning[x] += (0.1f + 1.4f * GetChance() - mafBurning[x]) * fPart + ((fHeat > 0.0f) ? fHeat * fMore : 0.0f);
 		mafBurning[x] = (mafBurning[x] > 0.05f) ? mafBurning[x] : 0.05f;
 	}
 	fLast = mafBurning[0];
-	for (x = 1; x < FIELD_W - 1; x++)
+	for (x = 1; x < FLAME_BURNING - 1; x++)
 	{
 		fHere = mafBurning[x];
 		mafBurning[x] = fHere * 0.5f + (fLast + mafBurning[x + 1]) * 0.25f;		//Not in stripes.
@@ -159,12 +262,13 @@ void CFlameField::Burn(void)
 	}
 	for (x = 0; x < FIELD_W; x++)
 	{
-		fAside = fabsf((float32)x + 0.5f - FIELD_W * 0.5f) / BURNING_HALF;
+		fAside = fabsf((float32)x + 0.5f - (float32)miFoot) / BURNING_HALF;
 		maafUp[0][x] = 0.0f;
 		if (fAside < 1.0f)
 		{
-			maafUp[0][x] = BURNING_UP * (1.0f - fAside * fAside) * mafBurning[x];
-			fHeat = (1.0f - fAside * fAside * 0.3f) * mafBurning[x];
+			iColumn = x - miFoot + FLAME_BURNING / 2;
+			maafUp[0][x] = BURNING_UP * (1.0f - fAside * fAside) * mafBurning[iColumn];
+			fHeat = (1.0f - fAside * fAside * 0.3f) * mafBurning[iColumn];
 			fHeat = (fHeat < HEAT_MOST) ? fHeat : HEAT_MOST;
 			maafHeat[0][x] = (fHeat > maafHeat[0][x]) ? fHeat : maafHeat[0][x];
 			maafHeat[1][x] = (fHeat > maafHeat[1][x]) ? fHeat : maafHeat[1][x];
@@ -175,7 +279,7 @@ void CFlameField::Burn(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Up by its heat, and aside by what wind there is.
+// Up by its heat, and aside by small gusts of its own.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::Push(void)
@@ -218,14 +322,14 @@ void CFlameField::Stir(void)
 	{
 		return;
 	}
-	fX = FIELD_W * 0.5f + (GetChance() - 0.5f) * BURNING_HALF * 1.8f;
+	fX = (float32)miFoot + (GetChance() - 0.5f) * BURNING_HALF * 1.8f;
 	fY = 2.0f + GetChance() * 20.0f;
 	fWide = 2.0f + GetChance() * 3.0f;
 	fFast = (GetChance() - 0.5f) * 2.0f * EDDY_MOST;
 	iFar = (int32)(fWide * 2.2f) + 1;
 	for (y = ((int32)fY - iFar > 1) ? (int32)fY - iFar : 1; y <= (int32)fY + iFar; y++)
 	{
-		for (x = (int32)fX - iFar; x <= (int32)fX + iFar; x++)
+		for (x = Greater(0, (int32)fX - iFar); x <= Lesser((int32)fX + iFar, FIELD_W - 1); x++)
 		{
 			fAcross = ((float32)x - fX) / fWide;
 			fUp = ((float32)y + 0.5f - fY) / fWide;
@@ -367,17 +471,16 @@ static void GetBetween(float32* pfDest, const float32* pfCells, const float32* p
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Smoke comes of what's just cool enough, and is carried by the air, and by
-// the wind as well once it's out of the flame.
+// Smoke comes of what's just cool enough, and is carried by the air.
 //
 //////////////////////////////////////////////////////////////////////////
-void CFlameField::Smoke(SFloat32Vec2 sWind)
+void CFlameField::Smoke(void)
 {
 	float32	aafSmoke[FLAME_FIELD_ROWS][FIELD_ACROSS];
 	float32	afRow[FIELD_ACROSS];
 	float32	afX[FIELD_ACROSS];
 	float32	afY[FIELD_ACROSS];
-	float32	fFree;
+	float32	fUp;
 	float32	fHeat;
 	float32	fMade;
 	float32	fKept;
@@ -390,11 +493,11 @@ void CFlameField::Smoke(SFloat32Vec2 sWind)
 	fSpread = SMOKE_SPREADS * mfStep;
 	for (y = 0; y < FIELD_H; y++)
 	{
-		fFree = ((float32)y < SMOKE_FREE) ? (float32)y / SMOKE_FREE : 1.0f;
+		fUp = SMOKE_LIFTS + mfWindUp * GetFree(y);
 		for (x = 0; x < FIELD_W; x++)
 		{
-			afX[x] = (float32)x - (0.5f * (maafAside[y][x] + maafAside[y][x + 1]) + sWind.x * fFree) * mfStep;
-			afY[x] = (float32)y - (0.5f * (maafUp[y][x] + maafUp[y + 1][x]) + SMOKE_LIFTS + sWind.y * fFree) * mfStep;
+			afX[x] = (float32)x - 0.5f * (maafAside[y][x] + maafAside[y][x + 1]) * mfStep;
+			afY[x] = (float32)y - (0.5f * (maafUp[y][x] + maafUp[y + 1][x]) + fUp) * mfStep;
 		}
 		GetBetween(afRow, maafSmoke[0], afX, afY, FIELD_W);
 		for (x = 0; x < FIELD_W; x++)
@@ -411,7 +514,8 @@ void CFlameField::Smoke(SFloat32Vec2 sWind)
 //////////////////////////////////////////////////////////////////////////
 //
 // The air takes its own speed and its heat along with it: what's in a cell
-// now is what was where its air came from.
+// now is what was where its air came from.  Wind away from the camera takes
+// it up the screen, and wind towards it down.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::Carry(void)
@@ -424,6 +528,8 @@ void CFlameField::Carry(void)
 	float32	afY[FIELD_ACROSS];
 	float32	fKept;
 	float32	fHeat;
+	float32	fUp;
+	float32	fWind;
 	int32	x;
 	int32	y;
 
@@ -433,29 +539,31 @@ void CFlameField::Carry(void)
 	fKept = 1.0f - AIR_SLOWED * mfStep;
 	for (y = 0; y < FIELD_H; y++)
 	{
+		fUp = mfWindUp * GetFree(y);
+		fWind = mfWind * GetFree(y) * (1.0f - fKept);
 		for (x = 1; x <= FIELD_W; x++)
 		{
 			afX[x] = (float32)x - maafAside[y][x] * mfStep;
-			afY[x] = (float32)y - 0.25f * (maafUp[y][x] + maafUp[y + 1][x] + maafUp[y][x - 1] + maafUp[y + 1][x - 1]) * mfStep;
+			afY[x] = (float32)y - (0.25f * (maafUp[y][x] + maafUp[y + 1][x] + maafUp[y][x - 1] + maafUp[y + 1][x - 1]) + fUp) * mfStep;
 		}
 		afX[0] = -maafAside[y][0] * mfStep;
 		afY[0] = (float32)y;
 		GetBetween(afRow, maafAside[0], afX, afY, FIELD_W + 1);
 		for (x = 0; x <= FIELD_W; x++)
 		{
-			aafAside[y][x] = afRow[x] * fKept;
+			aafAside[y][x] = afRow[x] * fKept + fWind;
 		}
 		for (x = 0; x < FIELD_W; x++)
 		{
 			afX[x] = (float32)x - 0.25f * (maafAside[y][x] + maafAside[y][x + 1] + maafAside[y + 1][x] + maafAside[y + 1][x + 1]) * mfStep;
-			afY[x] = (float32)(y + 1) - maafUp[y + 1][x] * mfStep;
+			afY[x] = (float32)(y + 1) - (maafUp[y + 1][x] + fUp) * mfStep;
 		}
 		GetBetween(afRow, maafUp[0], afX, afY, FIELD_W);
 		for (x = 0; x < FIELD_W; x++)
 		{
 			aafUp[y + 1][x] = afRow[x] * fKept;
 			afX[x] = (float32)x - 0.5f * (maafAside[y][x] + maafAside[y][x + 1]) * mfStep;
-			afY[x] = (float32)y - 0.5f * (maafUp[y][x] + maafUp[y + 1][x]) * mfStep;
+			afY[x] = (float32)y - (0.5f * (maafUp[y][x] + maafUp[y + 1][x]) + fUp) * mfStep;
 		}
 		GetBetween(afRow, maafHeat[0], afX, afY, FIELD_W);
 		for (x = 0; x < FIELD_W; x++)
@@ -472,7 +580,7 @@ void CFlameField::Carry(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Now and then one comes off what burns, and goes where the air does.
+// Now and then one comes off what burns, and goes where the air does, and downwind once it's out of the field.
 //
 //////////////////////////////////////////////////////////////////////////
 void CFlameField::CarrySparks(void)
@@ -481,6 +589,8 @@ void CFlameField::CarrySparks(void)
 	float32			fAside;
 	float32			fUp;
 	int32			i;
+	int32			x;
+	int32			y;
 	bool			bNew;
 
 	bNew = IsOneIn(SPARK_TIME);
@@ -489,19 +599,26 @@ void CFlameField::CarrySparks(void)
 		psSpark = &masSparks[i];
 		if (psSpark->fLeft > 0.0f)
 		{
-			fAside = maafAside[(int32)psSpark->y][(int32)psSpark->x];
-			fUp = maafUp[(int32)psSpark->y][(int32)psSpark->x];
+			x = (int32)floorf(psSpark->x) + miFoot;
+			y = (int32)psSpark->y;
+			fAside = mfWind;
+			fUp = mfWindUp;
+			if ((x >= 0) && (x < FIELD_W) && (y < FIELD_H))
+			{
+				fAside = maafAside[y][x];
+				fUp = maafUp[y][x] + mfWindUp * GetFree(y);
+			}
 			psSpark->x += (fAside * 1.2f + (GetChance() - 0.5f) * 0.9f) * mfStep;
 			psSpark->y += (fUp * 0.7f + 0.5f) * mfStep;
 			psSpark->fLeft -= mfStep;
-			if ((psSpark->x < 0.0f) || (psSpark->x >= FIELD_W) || (psSpark->y < 0.0f) || (psSpark->y >= FIELD_H))
+			if ((fabsf(psSpark->x) >= FLAME_SPARK_ASIDE) || (psSpark->y < 0.0f) || (psSpark->y >= FLAME_SPARK_UP))
 			{
 				psSpark->fLeft = 0.0f;
 			}
 		}
 		else if (bNew)
 		{
-			psSpark->x = FIELD_W * 0.5f + (GetChance() - 0.5f) * BURNING_HALF;
+			psSpark->x = (GetChance() - 0.5f) * BURNING_HALF;
 			psSpark->y = 5.0f;
 			psSpark->fLeft = 11.0f + GetChance() * 13.0f;
 			bNew = false;

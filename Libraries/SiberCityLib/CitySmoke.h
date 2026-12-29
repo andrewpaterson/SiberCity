@@ -168,6 +168,7 @@ protected:
 	void			MovePlume(SSmokePlume* psPlume, CCityAir* pcAir, int64 iMilliseconds);
 	void			BeginPuff(SSmokePuff* psPuff, SSmokeSource* psSource, int64 iNumber, int64 iBorn);
 	void			MovePuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iBorn, int32 iAge, int64 iNow);
+	void			LeanPuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iAt, int64 iNow);
 	void			AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iAt, int64 iNow);
 	float32			GetCeiling(int32 x, int32 y);
 	bool			IsInBuilding(CCityAir* pcAir, SFloat32Vec3 sPlace);

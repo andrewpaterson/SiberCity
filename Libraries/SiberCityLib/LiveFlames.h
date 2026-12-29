@@ -26,8 +26,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define LIVE_FLAMES_MOST	32		//More than are ever seen at once.
 #define LIVE_FLAME_FOOT		4		//How far down the front of what it's in it goes, from its sides.
-#define LIVE_FLAME_WIDTH	FLAME_FIELD_WIDTH
-#define LIVE_FLAME_HEIGHT	(FLAME_FIELD_HEIGHT + LIVE_FLAME_FOOT)
+#define LIVE_FLAME_WIDTH	124		//What burns is in its middle, and there's room for the sparks that leave the field.
+#define LIVE_FLAME_OVER		8
+#define LIVE_FLAME_HEIGHT	(LIVE_FLAME_OVER + FLAME_FIELD_HEIGHT + LIVE_FLAME_FOOT)
 
 
 //One thing that's burning, and how it looks now.
@@ -45,7 +46,8 @@ struct SFlameSeen
 {
 	uint32		uiOwn;		//There may be more than one with the same flame.
 	SLiveFlame*	psFlame;
-	SInt32Vec2	sCorner;	//Of its picture.
+	SInt32Vec2	sCorner;	//Of its field,
+	SInt32Vec2	sPicture;	//and of its picture.
 	int32		iDepth;
 };
 

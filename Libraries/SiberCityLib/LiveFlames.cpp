@@ -197,13 +197,16 @@ void CLiveFlames::Draw(SLiveFlame* psFlame)
 	float32			fAside;
 	float32			fHeat;
 	int32			iFoot;
+	int32			iLeft;		//The field's, in the picture.
 	int32			i;
 	int32			x;
 	int32			y;
 
-	for (x = 0; x < LIVE_FLAME_WIDTH; x++)
+	psFlame->cPicture.Fill(COLOUR_CLEAR);
+	iLeft = LIVE_FLAME_WIDTH / 2 - psFlame->cField.GetFoot();
+	for (x = 0; x < FLAME_FIELD_WIDTH; x++)
 	{
-		fAside = ((float32)x + 0.5f - LIVE_FLAME_WIDTH * 0.5f) / FLAME_FOOT_HALF;
+		fAside = ((float32)x + 0.5f - (float32)psFlame->cField.GetFoot()) / FLAME_FOOT_HALF;
 		iFoot = (fabsf(fAside) < 1.0f) ? (int32)(sqrtf(1.0f - fAside * fAside) * LIVE_FLAME_FOOT + 0.5f) : 0;
 		for (y = -LIVE_FLAME_FOOT; y < FLAME_FIELD_HEIGHT; y++)
 		{
@@ -215,14 +218,14 @@ void CLiveFlames::Draw(SLiveFlame* psFlame)
 			for (i = FLAME_COLOURS - 1; (i >= 0) && (fHeat <= gafFlameHeats[i]); i--)
 			{
 			}
-			psFlame->cPicture.Set(x, FLAME_FIELD_HEIGHT - 1 - y, (i >= 0) ? GetColour(gauiFlameColours[i]) : COLOUR_CLEAR);
+			psFlame->cPicture.Set(iLeft + x, LIVE_FLAME_OVER + FLAME_FIELD_HEIGHT - 1 - y, (i >= 0) ? GetColour(gauiFlameColours[i]) : COLOUR_CLEAR);
 		}
 	}
 	for (i = 0; i < FLAME_SPARKS; i++)
 	{
 		psSpark = psFlame->cField.GetSpark(i);
-		x = (int32)psSpark->x;
-		y = FLAME_FIELD_HEIGHT - 1 - (int32)psSpark->y;
+		x = (int32)floorf(psSpark->x) + LIVE_FLAME_WIDTH / 2;
+		y = LIVE_FLAME_OVER + FLAME_FIELD_HEIGHT - 1 - (int32)psSpark->y;
 		if ((psSpark->fLeft > 0.0f) && (psFlame->cPicture.Get(x, y) == COLOUR_CLEAR))
 		{
 			psFlame->cPicture.Set(x, y, GetColour(gauiFlameColours[(psSpark->fLeft > SPARK_HOT) ? 3 : ((psSpark->fLeft > SPARK_WARM) ? 2 : 1)]));

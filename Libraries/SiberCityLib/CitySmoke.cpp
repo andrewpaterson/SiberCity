@@ -32,6 +32,9 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_YOUNG			400		//until it's this old
 #define SMOKE_YOUNG_ASKS	50		//it asks as often as this.
 #define SMOKE_LOOKS			4		//How many places on its way until then are looked at for buildings.
+#define SMOKE_LEANS			0.75f	//How far a strong wind puts the top of a flame aside, in metres,
+#define SMOKE_LEAN_WIND		2.4f	//about how strong is strong, in metres a second,
+#define SMOKE_LEAN_UP		0.3f	//and how much higher than in still air its smoke begins for each metre.
 #define SMOKE_NOW			250		//Milliseconds ago that still have the street's air.  Before that there's only the wind.
 #define SMOKE_LOST			1000	//Since it was last found, after which it's all worked out again.
 #define SMOKE_BEFORE		60000	//Milliseconds before the clock's 0 that puffs are numbered from.
@@ -420,6 +423,10 @@ void CCitySmoke::MovePuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* 
 	{
 		if (psPuff->iAge >= psPuff->iAsks)
 		{
+			if (psPuff->iAge == 0)
+			{
+				LeanPuff(psPuff, psSource, pcAir, iBorn, iNow);
+			}
 			AskAir(psPuff, psSource, pcAir, iBorn + psPuff->iAge, iNow);
 		}
 		iTo = Lesser(iAge, psPuff->iAsks);
@@ -428,6 +435,35 @@ void CCitySmoke::MovePuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* 
 		psPuff->sPlace.y += psPuff->sSpeed.y * fSeconds;
 		psPuff->sPlace.z += psPuff->sSpeed.z * fSeconds;
 		psPuff->iAge = iTo;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What comes out of a flame begins where the wind has put the top of it.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySmoke::LeanPuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iAt, int64 iNow)
+{
+	SFloat32Vec2	sAir;
+	SInt32Vec3		sFine;
+	float32			fStrong;
+	float32			fLean;
+
+	if (gasSmokeKinds[psSource->uiKind].fInFlame <= 0.0f)
+	{
+		return;
+	}
+	sFine.Init((int32)(psPuff->sPlace.x / FINE_CELL_METRES), (int32)(psPuff->sPlace.y / FINE_CELL_METRES), (int32)(psPuff->sPlace.z / FINE_CELL_METRES));
+	sAir = (iNow - iAt <= SMOKE_NOW) ? pcAir->GetAir(sFine, iNow) : pcAir->GetWind(sFine, iAt);
+	fStrong = sqrtf(sAir.x * sAir.x + sAir.y * sAir.y);
+	if (fStrong > 0.01f)
+	{
+		fLean = SMOKE_LEANS * tanhf(fStrong / SMOKE_LEAN_WIND) / fStrong;
+		psPuff->sPlace.x += sAir.x * fLean;
+		psPuff->sPlace.y += sAir.y * fLean;
+		psPuff->sPlace.z += fStrong * fLean * SMOKE_LEAN_UP;
 	}
 }
 
@@ -769,6 +805,7 @@ void CCitySmoke::AddFlame(const SAreaRows* psRows, SSmokeFlame* psFlame, int32 i
 	int32*			piThick;
 	int32*			piTone;
 	SInt32Vec2		sCorner;
+	SInt32Vec2		sPicture;
 	int32			iAdd;
 	int32			iUp;
 	int32			x;
@@ -776,6 +813,7 @@ void CCitySmoke::AddFlame(const SAreaRows* psRows, SSmokeFlame* psFlame, int32 i
 
 	psLive = psFlame->psSeen->psFlame;
 	sCorner = psFlame->psSeen->sCorner;
+	sPicture = psFlame->psSeen->sPicture;
 	for (y = iTop; y < iEnd; y++)
 	{
 		iUp = FLAME_FIELD_HEIGHT - 1 - (y - sCorner.y);
@@ -784,7 +822,7 @@ void CCitySmoke::AddFlame(const SAreaRows* psRows, SSmokeFlame* psFlame, int32 i
 		piTone = maiTone.GetData() + (size)y * psRows->iWidth;
 		for (x = Greater(0, sCorner.x); x < Lesser(psRows->iWidth, sCorner.x + FLAME_FIELD_WIDTH); x++)
 		{
-			if ((piDepth[x] <= psFlame->psSeen->iDepth + SMOKE_DEPTH) && (psLive->cPicture.Get(x - sCorner.x, y - sCorner.y) == COLOUR_CLEAR))
+			if ((piDepth[x] <= psFlame->psSeen->iDepth + SMOKE_DEPTH) && (psLive->cPicture.Get(x - sPicture.x, y - sPicture.y) == COLOUR_CLEAR))
 			{
 				iAdd = (int32)(psFlame->fThick * psLive->cField.GetSmoke(x - sCorner.x, iUp) * GetFlamePart(x - sCorner.x + 0.5f, iUp + 0.5f));
 				piThick[x] += iAdd;
