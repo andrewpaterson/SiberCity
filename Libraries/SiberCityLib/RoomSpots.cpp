@@ -27,6 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 #define QUARTER			(WALK_UNITS / 4)
 #define SEAT_LEG_ROOM	2					//Fine cells.  A seat with something nearer in front of it isn't sat in.
+#define STEP_OFF_FAR	9					//The same, from the middle of a seat or a bed to where it's got off to,
+#define STEP_OFF_BACK	4					//and how much further than over its back they'd rather go.
 #define DANCE_APART		3					//The same, between those who dance,
 #define DANCE_FAR		9					//and how far from the middle of the floor they do.
 #define DANCE_ACROSS	(DANCE_FAR * 2 / DANCE_APART + 1)
@@ -473,6 +475,74 @@ static uint8 GetFacingOn(uint16 uiProp, uint8 uiTurn, bool bBehind)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Whether there's nothing in the way straight from a place on a thing to one beside it, but that thing itself.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CRoomSpots::IsStepClear(SInt32Vec3 sBody, SInt32Vec3 sCorner, SInt32Vec2 sSize, SInt32Vec2 sStand)
+{
+	SInt32Vec3	sTo;
+	SInt32Vec2	sAt;
+	int32		iFar;
+	int32		i;
+
+	sTo = GetFineMiddle(sStand, 0);
+	iFar = Greater(Greater(abs(sTo.x - sBody.x), abs(sTo.y - sBody.y)), 1);
+	for (i = 0; i <= iFar; i += QUARTER / 4)
+	{
+		sAt.Init((sBody.x + (sTo.x - sBody.x) * i / iFar) / WALK_UNITS, (sBody.y + (sTo.y - sBody.y) * i / iFar) / WALK_UNITS);
+		if (((sAt.x < sCorner.x) || (sAt.x >= sCorner.x + sSize.x) || (sAt.y < sCorner.y) || (sAt.y >= sCorner.y + sSize.y)) && !mcFloor.IsFree(sAt))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Where they get off a seat or a bed to, and on to it from: where they'd stand before it, unless they'd go through something on the way,
+// as at a desk.  Then it's as near as can be to one side of it, or behind it if there's no room there.  That's left as it was if
+// there's nowhere at all.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRoomSpots::FindStepOff(SInt32Vec3 sBody, SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, SInt32Vec2* psStand)
+{
+	SInt32Vec2	sMiddle;
+	SInt32Vec2	sBack;
+	SInt32Vec2	sPlace;
+	SInt32Vec2	sFar;
+	int32		iFar;
+	int32		iBest;
+	int32		x;
+	int32		y;
+
+	if (IsStepClear(sBody, sCorner, sSize, *psStand))
+	{
+		return;
+	}
+	sMiddle = GetWalkFine(sBody);
+	sBack = GetSideStep((ECitySide)uiTurn);
+	iBest = INT32_MAX;
+	for (y = -STEP_OFF_FAR; y <= STEP_OFF_FAR; y++)
+	{
+		for (x = -STEP_OFF_FAR; x <= STEP_OFF_FAR; x++)
+		{
+			sPlace.Init(sMiddle.x + x, sMiddle.y + y);
+			sFar.Init(abs(x), abs(y));
+			iFar = sFar.x + sFar.y + (((x * sBack.x + y * sBack.y) * 2 > Greater(sFar.x, sFar.y)) ? STEP_OFF_BACK : 0);
+			if ((iFar < iBest) && mcFloor.IsReached(sPlace) && IsStepClear(sBody, sCorner, sSize, sPlace))
+			{
+				iBest = iFar;
+				*psStand = sPlace;
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // One for each of those who can use it at once, if it can be got to.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -517,7 +587,6 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 			continue;	//The others may still do.
 		}
 		sSpot.uiPlace = (uint8)i;
-		sSpot.sPlace = MakeCityPlace(sStand, mpcRooms->GetRoom(muiRoom)->uiStorey);
 		if ((sSpot.uiUse == SU_Stand) || (sSpot.uiUse == SU_Behind))
 		{
 			sSpot.sBody = GetFineMiddle(sStand, sCorner.z * WALK_UNITS);
@@ -525,7 +594,9 @@ void CRoomSpots::AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, 
 		else
 		{
 			sSpot.sBody = GetOnThing(sCorner, sSize, uiTurn, iAlong, psKind->uiOut, ((i == 1) && (psKind->uiUpper != 0)) ? psKind->uiUpper : psKind->uiHigh);
+			FindStepOff(sSpot.sBody, sCorner, sSize, uiTurn, &sStand);
 		}
+		sSpot.sPlace = MakeCityPlace(sStand, mpcRooms->GetRoom(muiRoom)->uiStorey);
 		pasDest->Add(&sSpot);
 	}
 }

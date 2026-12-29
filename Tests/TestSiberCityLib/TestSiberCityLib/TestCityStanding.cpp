@@ -107,6 +107,93 @@ static void TestPlacesOfTheirOwn(CCityMaker* pcMaker)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The room that a seat or a bed takes up, in fine cells.  False if nothing of that kind's there.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindSeat(CCityGrid* pcGrid, SRoomSpot* psSpot, SInt32Vec3* psCorner, SInt32Vec2* psSize)
+{
+	SCityProp*	psProp;
+	SInt32Vec2	sCell;
+	size		uiProps;
+	int32		x;
+	int32		y;
+
+	sCell.Init(psSpot->sBody.x / TRAFFIC_CELL, psSpot->sBody.y / TRAFFIC_CELL);
+	for (y = Greater(sCell.y - 2, 0); y <= Lesser(sCell.y + 2, pcGrid->GetDepth() - 1); y++)
+	{
+		for (x = Greater(sCell.x - 2, 0); x <= Lesser(sCell.x + 2, pcGrid->GetWidth() - 1); x++)
+		{
+			for (uiProps = pcGrid->GetProps(x, y, &psProp); uiProps > 0; uiProps--)
+			{
+				*psCorner = pcGrid->GetPropPlace(x, y, psProp);
+				*psSize = pcGrid->GetPropTable()->Get(psProp->uiProp)->asSizes[psProp->uiPlace >> PROP_TURN_SHIFT];
+				if ((GetPlainProp(psProp->uiProp) == psSpot->uiProp) && (abs(psCorner->z * WALK_UNITS - psSpot->sBody.z) < TRAFFIC_CELL) &&
+					(psSpot->sBody.x >= psCorner->x * WALK_UNITS) && (psSpot->sBody.x <= (psCorner->x + psSize->x) * WALK_UNITS) &&
+					(psSpot->sBody.y >= psCorner->y * WALK_UNITS) && (psSpot->sBody.y <= (psCorner->y + psSize->y) * WALK_UNITS))
+				{
+					return true;
+				}
+				psProp++;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody goes through anything between a seat or a bed and the floor that they get off it to.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestNothingBeforeSeats(CCityMaker* pcMaker)
+{
+	Ptr<CCitySimulation>	pSimulation;
+	const SCityParts*		psParts;
+	SRoomSpot*				psSpot;
+	SInt32Vec3				sCorner;
+	SInt32Vec2				sSize;
+	SInt32Vec2				sFine;
+	SInt32Vec2				sAt;
+	uint32					uiSpot;
+	int32					iSeats;
+	int32					iThrough;
+	int32					i;
+	int32					z;
+	bool					bThrough;
+
+	pSimulation = OPMalloc<CCitySimulation>(pcMaker, 12 * 60, 100);
+	psParts = pSimulation->GetBehaviour()->GetParts();
+	iSeats = 0;
+	iThrough = 0;
+	for (uiSpot = 0; uiSpot < psParts->pcHomes->NumSpots(); uiSpot++)
+	{
+		psSpot = psParts->pcHomes->GetSpot(uiSpot);
+		if (((psSpot->uiUse != SU_Sit) && (psSpot->uiUse != SU_Lie)) || (psParts->pcWays->GetRoomAt(psSpot->sPlace) == CITY_NONE) || !FindSeat(&pcMaker->mcGrid, psSpot, &sCorner, &sSize))
+		{
+			continue;
+		}
+		iSeats++;
+		bThrough = false;
+		sFine = GetPlaceFine(psSpot->sPlace);
+		for (i = 0; i <= 16; i++)
+		{
+			sAt.Init((psSpot->sBody.x * (16 - i) + (sFine.x * WALK_UNITS + WALK_UNITS / 2) * i) / 16 / WALK_UNITS, (psSpot->sBody.y * (16 - i) + (sFine.y * WALK_UNITS + WALK_UNITS / 2) * i) / 16 / WALK_UNITS);
+			for (z = 1; ((sAt.x < sCorner.x) || (sAt.x >= sCorner.x + sSize.x) || (sAt.y < sCorner.y) || (sAt.y >= sCorner.y + sSize.y)) && (z < 7); z++)
+			{
+				bThrough = bThrough || IsFineKindSolid(pcMaker->mcGrid.GetKind(sAt.x, sAt.y, sCorner.z + z));
+			}
+		}
+		iThrough += bThrough ? 1 : 0;
+	}
+	AssertInt(0, iThrough);
+	AssertTrue(iSeats > 1000);
+	pSimulation = NULL;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // Somebody who's to be on a seat goes over to it, and off it again.  Nobody who wasn't seen a moment ago does, nor anybody who walks.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -260,6 +347,7 @@ void TestCityStanding(void)
 	cMaker.Make(2, 160, 160);
 	TestSteppingOver();
 	TestPlacesOfTheirOwn(&cMaker);
+	TestNothingBeforeSeats(&cMaker);
 	TestOnePlaceEach(&cMaker);
 	cMaker.Kill();
 

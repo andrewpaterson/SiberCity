@@ -110,6 +110,8 @@ public:
 protected:
 	bool		ReachRoom(void);
 	void		AddThing(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner);
+	bool		IsStepClear(SInt32Vec3 sBody, SInt32Vec3 sCorner, SInt32Vec2 sSize, SInt32Vec2 sStand);
+	void		FindStepOff(SInt32Vec3 sBody, SInt32Vec3 sCorner, SInt32Vec2 sSize, uint8 uiTurn, SInt32Vec2* psStand);
 	void		AddKind(CArrayTemplate<SRoomSpot>* pasDest, SCityProp* psProp, SInt32Vec3 sCorner, const SSpotKind* psKind);
 	void		AddFloorSpot(CArrayTemplate<SRoomSpot>* pasDest, SRoomSpot* psSpot, SInt32Vec2 sStand, int32 iPlace, int32 iTurn);
 	void		AddFloor(CArrayTemplate<SRoomSpot>* pasDest, SCityRoom* psRoom);
