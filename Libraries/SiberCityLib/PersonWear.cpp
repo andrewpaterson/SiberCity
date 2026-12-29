@@ -100,11 +100,12 @@ static const SOutfit	gasOutfits[] =
 	{WEAR_BIT(PDR_Prisoner),												AGES_GROWN,								WEAR_GROWN,							1,		WT_PrisonOveralls,	WEAR_BIT(WM_PrisonOveralls),												WEAR_BIT(WL_HeavyBoots),													0,														0,		0,														0},
 	{WEAR_BIT(PDR_Warder),												AGES_GROWN,								WEAR_GROWN,							1,		WT_WarderUniform,	WEAR_BIT(WM_WarderUniform),													WEAR_BIT(WL_HeavyBoots),													WEAR_BIT(WH_PeakedCap),									100,	0,														0},
 	{WEAR_BIT(PDR_StreetMedic),	AGES_GROWN,	WEAR_GROWN,	1,	WT_MedicJacket,	WEAR_BIT(WM_WorkTrousers) | WEAR_BIT(WM_CargoTrousers),	WEAR_BIT(WL_HeavyBoots),	WEAR_BIT(WH_Headset) | WEAR_BIT(WH_Goggles) | WEAR_BIT(WH_Beanie),	50,	0,	0},
+	//What's painted dark, as what's painted keeps its colours.
 	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_GROWN,	6,	WT_SuitJacket,	WEAR_BIT(WM_SuitTrousers),	WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
-	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_WOMEN,	6,	WT_Dress,	WEAR_BIT(WM_Dress),	WEAR_BIT(WL_Shoes),	WEAR_BIT(WH_Wrap),	50,	0,	0},
-	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_GROWN,	3,	WT_Coat,	WEAR_BIT(WM_Coat),	WEAR_BIT(WL_Shoes) | WEAR_BIT(WL_HeavyBoots),	WEAR_BIT(WH_Wrap),	25,	0,	0},
-	{WEAR_BIT(PDR_Mourning),	AGES_YOUNG,	WEAR_GROWN | WEAR_CHILDREN,	3,	WT_HoodedTop,	WEAR_BIT(WM_SlimTrousers) | WEAR_BIT(WM_SuitTrousers),	WEAR_BIT(WL_Trainers) | WEAR_BIT(WL_Shoes),	WEAR_BIT(WH_Hood),	30,	0,	0},
-	{WEAR_BIT(PDR_Mourning),	AGES_YOUNG,	WEAR_WOMEN | WEAR_CHILDREN,	2,	WT_Dress,	WEAR_BIT(WM_Dress),	WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
+	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_WOMEN,	6,	WT_SuitJacket,	WEAR_BIT(WM_Skirt),	WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
+	{WEAR_BIT(PDR_Mourning),	AGES_GROWN,	WEAR_GROWN,	4,	WT_Coat,	WEAR_BIT(WM_Coat),	WEAR_BIT(WL_HeavyBoots) | WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
+	{WEAR_BIT(PDR_Mourning),	AGES_YOUNG,	WEAR_ANYONE,	3,	WT_SchoolBlazer,	WEAR_BIT(WM_SuitTrousers),	WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
+	{WEAR_BIT(PDR_Mourning),	AGES_YOUNG,	WEAR_WOMEN | WEAR_CHILDREN,	2,	WT_SchoolBlazer,	WEAR_BIT(WM_Skirt),	WEAR_BIT(WL_Shoes),	0,	0,	0,	0},
 };
 
 

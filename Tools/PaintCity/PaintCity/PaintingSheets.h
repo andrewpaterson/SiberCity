@@ -26,7 +26,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PERSON_SHEETS_FOLDER	PICTURES_FOLDER "People/Painted/"
-#define SHEET_HEAD_FRAMES		2			//Standing, and lying.
+#define SHEET_HEAD_FRAMES		3			//Standing, lying, and bowed.
 
 
 //How a part's pictures lie on a sheet: how far they go left and up of its joint, and how big they are.

@@ -91,6 +91,8 @@ static const SArmSwing	gaasWorkSwings[AP_Max - AP_TypingRight][FIGURE_SIDES] =
 	{{82, 22, 2, -8}, {104, 26, 2, -8}},		//Onto a shelf.
 	{{30, 26, 2, -10}, {30, 26, 2, -10}},		//Over somebody who's lying or sitting.
 	{{46, 24, 2, -8}, {16, 34, 2, -12}},
+	{{2, 46, 6, -34}, {2, 46, 6, -34}},			//Hands together, low in front.
+	{{58, 44, 10, -30}, {40, 58, 14, -34}},		//Round somebody.
 };
 
 
@@ -265,7 +267,7 @@ static void LieDown(SFigureLegs* psDest, const SFigureBuild* psBuild)
 //////////////////////////////////////////////////////////////////////////
 bool IsAtWork(EFigurePose ePose)
 {
-	return (FP_SittingTypingRight <= ePose) && (ePose <= FP_BendingTendingOut);
+	return (FP_SittingTypingRight <= ePose) && (ePose <= FP_StandingEmbracing);
 }
 
 

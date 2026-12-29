@@ -93,6 +93,8 @@ const SArmFrames	gasArmFrames[] =
 	{"Lifting", AP_Lifting, 1, 0, 0, 0},
 	{"Tending", AP_Tending, 1, 40, 0, 2},
 	{"TendingOut", AP_TendingOut, 1, 40, 0, 2},
+	{"Folded", AP_Folded, 1, 0, 0, 0},
+	{"Embracing", AP_Embracing, 1, 0, 0, 0},
 };
 const int32			giArmFrames = sizeof(gasArmFrames) / sizeof(SArmFrames);
 const SSlotReach	gasSlotReaches[WS_Max] = {{24, 30, 30, 14}, {22, 36, 28, 8}, {26, 29, 28, 16}, {26, 26, 26, 20}, {12, 14, 12, 14}};
@@ -140,6 +142,9 @@ const SPosePair	gasPosePairs[FP_Max] =
 	{"StandingLifting", LP_Standing, "Lifting"},
 	{"BendingTending", LP_Bending, "Tending"},
 	{"BendingTendingOut", LP_Bending, "TendingOut"},
+	{"StandingBowed", LP_Standing, "Folded"},
+	{"WalkingBowed", LP_Dawdling, "Folded"},
+	{"StandingEmbracing", LP_Standing, "Embracing"},
 	{"Lying", LP_Lying, "Lying"},
 };
 

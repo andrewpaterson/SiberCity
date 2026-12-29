@@ -154,6 +154,10 @@ bool CWatchWindow::ReadValue(const char* szArgument, const char* szValue)
 	{
 		sPerson.eAge = (EPersonAge)Greater(0, Lesser(atoi(szValue), AG_Max - 1));
 	}
+	else if (strcmp(szArgument, WATCH_ARGUMENT_DRESS) == 0)
+	{
+		sPerson.eDress = (EPersonDress)Greater(0, Lesser(atoi(szValue), PDR_Num - 1));
+	}
 	else if (strcmp(szArgument, WATCH_ARGUMENT_SIDE) == 0)
 	{
 		mcStage.SetSide((uint8)(atoi(szValue) & (CS_Max - 1)));

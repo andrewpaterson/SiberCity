@@ -22,7 +22,12 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 #define __PEOPLE_WORK_H__
 
 
+#define HOLDING_NEAREST		4		//Quarters of a fine cell between two people.
+#define HOLDING_FURTHEST	9
+
+
 bool	ShowWork(int iArguments, char** aszArguments);		//<people...>: at everything that's done with the hands at work, as the game draws it.
+bool	ShowHolding(int iArguments, char** aszArguments);	//<people...>: each two of them holding each other.
 
 
 #endif // __PEOPLE_WORK_H__

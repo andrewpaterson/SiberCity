@@ -68,6 +68,8 @@ enum EArmPose
 	AP_Lifting,
 	AP_Tending,
 	AP_TendingOut,
+	AP_Folded,
+	AP_Embracing,
 
 	AP_Max,
 };
@@ -116,6 +118,9 @@ enum EFigurePose
 	FP_StandingLifting,
 	FP_BendingTending,
 	FP_BendingTendingOut,
+	FP_StandingBowed,
+	FP_WalkingBowed,
+	FP_StandingEmbracing,
 	FP_Lying,
 
 	FP_Max,

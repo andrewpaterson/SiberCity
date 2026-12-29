@@ -45,7 +45,8 @@ static const SArmsOn	gasArmsOn[] =
 	{FP_StandingHammerHigh, FP_Standing}, {FP_StandingHammerHalf, FP_Standing}, {FP_StandingHammerLow, FP_Standing},
 	{FP_StandingPulling, FP_Standing}, {FP_StandingWritingIn, FP_Standing}, {FP_StandingWritingOut, FP_Standing},
 	{FP_StandingWipingIn, FP_Standing}, {FP_StandingWipingOut, FP_Standing}, {FP_StandingLifting, FP_Standing},
-	{FP_BendingTending, FP_Standing}, {FP_BendingTendingOut, FP_Standing},
+	{FP_BendingTending, FP_Standing}, {FP_BendingTendingOut, FP_Standing}, {FP_StandingBowed, FP_Standing},
+	{FP_WalkingBowed, FP_Dawdling}, {FP_StandingEmbracing, FP_Standing},
 };
 static const SPaint		gsBootSteel = {76, 90, 112};
 static const SPaint		gsHand = {150, 88, 54};

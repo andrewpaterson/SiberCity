@@ -30,6 +30,9 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 #define WORK_STEP_TICKS		2		//From one picture to the next.
 #define WORK_BACKDROP		0xff202a2c
+#define HOLDING_WAYS		2		//One of them facing east, or south.
+#define FINE_ACROSS			5		//Pixels that a fine cell east is across, and down.
+#define FINE_DOWN			2.5
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -160,6 +163,85 @@ bool ShowWork(int iArguments, char** aszArguments)
 		bResult = bResult && cSheet.SaveChanged(szName);
 		cSheet.Kill();
 	}
+	cPictures.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Over what's there already, where it's nearer.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AddNearer(CSheet* pcSheet, int32* piDepths, SPersonPicture* psPicture, const SPoint& sAt, int32 iNearer)
+{
+	ARGB32	sColour;
+	int32	iDepth;
+	int32	x;
+	int32	y;
+
+	for (y = 0; y < PERSON_PICTURE_HEIGHT; y++)
+	{
+		for (x = 0; x < PERSON_PICTURE_WIDTH; x++)
+		{
+			sColour = psPicture->cColours.Get(x, y);
+			iDepth = (int32)psPicture->cDepths.Get(x, y) + iNearer;
+			if ((sColour != COLOUR_CLEAR) && (iDepth >= piDepths[(sAt.y + y) * pcSheet->GetWidth() + sAt.x + x]))
+			{
+				piDepths[(sAt.y + y) * pcSheet->GetWidth() + sAt.x + x] = iDepth;
+				pcSheet->Set(sAt.x + x, sAt.y + y, sColour);
+			}
+		}
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Each two of those named holding each other, from HOLDING_NEAREST quarters of a fine cell apart to HOLDING_FURTHEST.
+//
+//////////////////////////////////////////////////////////////////////////
+bool ShowHolding(int iArguments, char** aszArguments)
+{
+	static const uint8	aauiFacing[HOLDING_WAYS][2] = {{CS_East, CS_West}, {CS_South, CS_North}};
+	CArrayTemplate<int32>	aiDepths;
+	CPeoplePictures			cPictures;
+	SPersonWear				asWear[2];
+	CSheet					cSheet;
+	SPoint					sAt;
+	int32					iApart;
+	int32					iWay;
+	int32					iWho;
+	int32					i;
+	bool					bResult;
+
+	cPictures.Init("Pictures");
+	cSheet.Init((HOLDING_FURTHEST - HOLDING_NEAREST + 1) * PERSON_PICTURE_WIDTH, iArguments / 2 * HOLDING_WAYS * PERSON_PICTURE_HEIGHT);
+	cSheet.Fill(WORK_BACKDROP);
+	aiDepths.Init();
+	aiDepths.Resize((size)cSheet.GetWidth() * cSheet.GetHeight());
+	bResult = true;
+	for (i = 0; bResult && (i + 1 < iArguments); i += 2)
+	{
+		bResult = FindWear(&asWear[0], aszArguments[i]) && FindWear(&asWear[1], aszArguments[i + 1]);
+		for (iWay = 0; bResult && (iWay < HOLDING_WAYS); iWay++)
+		{
+			for (iApart = HOLDING_NEAREST; iApart <= HOLDING_FURTHEST; iApart++)
+			{
+				cPictures.Restart();
+				for (iWho = 0; iWho < 2; iWho++)
+				{
+					//The second's further the way that the first faces.
+					sAt.x = (iApart - HOLDING_NEAREST) * PERSON_PICTURE_WIDTH + (int32)((iWho * 2 - 1) * ((iWay == 0) ? 1 : -1) * iApart * FINE_ACROSS / 8.0);
+					sAt.y = (i / 2 * HOLDING_WAYS + iWay) * PERSON_PICTURE_HEIGHT + (int32)((iWho * 2 - 1) * iApart * FINE_DOWN / 8.0);
+					AddNearer(&cSheet, aiDepths.GetData(), cPictures.Draw(&asWear[iWho], PO_StandingEmbracing, aauiFacing[iWay][iWho], 0, TH_None), sAt, 1000 + iWho * iApart * PERSON_NEAR_UNITS / 4);
+				}
+			}
+		}
+	}
+	bResult = bResult && cSheet.SaveChanged(PEOPLE_PAINTED_FOLDER "made/holding.png");
+	aiDepths.Kill();
+	cSheet.Kill();
 	cPictures.Kill();
 	return bResult;
 }

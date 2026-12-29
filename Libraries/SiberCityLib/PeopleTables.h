@@ -215,6 +215,9 @@ enum EPersonPose
 	PO_StandingLifting,
 	PO_BendingTending,
 	PO_BendingTendingOut,
+	PO_StandingBowed,
+	PO_WalkingBowed,
+	PO_StandingEmbracing,
 	PO_Lying,
 
 	PO_Max,
@@ -222,7 +225,7 @@ enum EPersonPose
 
 
 #define PERSON_LEG_FRAMES		30
-#define PERSON_ARM_FRAMES		42
+#define PERSON_ARM_FRAMES		44
 #define PERSON_FACES			2		//Seen from the front, and from behind.
 #define PERSON_NEAR_UNITS		8		//Of a fine cell further south and east.
 #define PERSON_NEAR_MIDDLE		128

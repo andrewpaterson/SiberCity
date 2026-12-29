@@ -32,7 +32,11 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 
 const SPartCell			gasPartCells[CP_Max] = {{"Legs", 28, 33, 52, 46}, {"Top", 28, 30, 52, 59}, {"Pack", 28, 31, 54, 46}, {"Head", 13, 10, 26, 22}};
 static const uint8		gauiWhose[PW_Max] = {0, 128, 255};			//As the game reads them.
-static const EFigurePose	gaeHeads[SHEET_HEAD_FRAMES] = {FP_Standing, FP_Lying};
+static const EFigurePose	gaeHeads[SHEET_HEAD_FRAMES] = {FP_Standing, FP_Lying, FP_StandingBowed};
+
+
+#define BOWED_EYES	1		//The lowest row of the eyes, from the head's joint,
+#define BOWED_ROWS	2		//and how many of those under them aren't seen.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -101,6 +105,33 @@ static void DrawFrame(CSheet* pcSheet, const SPaintingSheet* psPainting, ECutPar
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Their eyes are nearer to their chin, and all of it but the neck's a little further the way they face.
+//
+//////////////////////////////////////////////////////////////////////////
+static CGamePixels BowHead(const CGamePixels& cHead, bool bBack)
+{
+	CGamePixels	cBowed;
+
+	for (const SPixelOf<SGamePaint>& s : cHead)
+	{
+		if (s.y > BOWED_EYES + BOWED_ROWS)
+		{
+			cBowed.Set(s.At(), s.t);
+		}
+	}
+	for (const SPixelOf<SGamePaint>& s : cHead)
+	{
+		if (s.y <= BOWED_EYES)
+		{
+			cBowed.Set(s.x + (bBack ? -1 : 1), s.y + BOWED_ROWS, s.t);
+		}
+	}
+	return cBowed;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void DrawPaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting, int32 iFace)
@@ -128,6 +159,11 @@ void DrawPaintingSheet(CSheet* pcSheet, const SPaintingSheet* psPainting, int32 
 			{
 				psFrame = (iPart == CP_Head) ? psPainting->apsSides[iSide]->Get(gaeHeads[i]) : &psPainting->apsSides[iSide]->as[i];
 				sCorner.x = i * gasPartCells[iPart].iWide;
+				if ((iPart == CP_Head) && (gaeHeads[i] == FP_StandingBowed))
+				{
+					DrawFrame(pcSheet, psPainting, CP_Head, BowHead(psPainting->apsSides[iSide]->Get(FP_Standing)->ac[CP_Head], iSide != 0), sCorner, iFace);
+					continue;
+				}
 				DrawFrame(pcSheet, psPainting, (ECutPart)iPart, psFrame->ac[iPart], sCorner, iFace);
 			}
 			sCorner.y += gasPartCells[iPart].iHigh;

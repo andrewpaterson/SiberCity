@@ -34,6 +34,7 @@ static const SStageAct	gasOwnActs[] =
 	{SG_GettingAbout,	AK_Go,		"dawdling, hand to head",		PERSON_POSE(CPO_Dawdling, PAR_ToHead),		TH_None,		SH_None,		NULL},
 	{SG_GettingAbout,	AK_Go,		"running",						PERSON_POSE(CPO_Running, PAR_Down),			TH_None,		SH_None,		NULL},
 	{SG_GettingAbout,	AK_Go,		"running, arms forward",		PERSON_POSE(CPO_Running, PAR_Forward),		TH_None,		SH_None,		NULL},
+	{SG_GettingAbout,	AK_Go,		"walking, head bowed",			PERSON_POSE(CPO_Dawdling, PAR_Folded),		TH_None,		SH_None,		NULL},
 
 	{SG_Carrying,		AK_Go,		"a baby",						PERSON_POSE(CPO_Walking, PAR_Forward),		TH_BabyHeld,	SH_None,		NULL},
 	{SG_Carrying,		AK_Go,		"food",							PERSON_POSE(CPO_Walking, PAR_Forward),		TH_Food,		SH_None,		NULL},
@@ -58,6 +59,8 @@ static const SStageAct	gasOwnActs[] =
 	{SG_Standing,		AK_Smoking,	"smoking",						PERSON_POSE(CPO_Standing, PAR_Down),		TH_None,		SH_None,		NULL},
 	{SG_Standing,		AK_Smoking,	"smoking against a wall",		PERSON_POSE(CPO_Leaning, PAR_Down),			TH_None,		SH_None,		NULL},
 	{SG_Standing,		AK_Talking,	"talking",						PERSON_POSE(CPO_Standing, PAR_Down),		TH_None,		SH_None,		NULL},
+	{SG_Standing,		AK_Stand,	"head bowed",					PERSON_POSE(CPO_Standing, PAR_Folded),		TH_None,		SH_None,		NULL},
+	{SG_Standing,		AK_Stand,	"holding somebody",				PERSON_POSE(CPO_Standing, PAR_Embracing),	TH_None,		SH_None,		NULL},
 	{SG_Standing,		AK_Stand,	"leaning",						PERSON_POSE(CPO_Leaning, PAR_Down),			TH_None,		SH_None,		NULL},
 	{SG_Standing,		AK_Stand,	"leaning, hands in pockets",	PERSON_POSE(CPO_Leaning, PAR_InPockets),	TH_None,		SH_None,		NULL},
 };

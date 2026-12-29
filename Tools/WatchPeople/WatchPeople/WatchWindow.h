@@ -45,6 +45,7 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define WATCH_ARGUMENT_ACT		"--act"			//The name of what they do, or part of it.
 #define WATCH_ARGUMENT_WHO		"--who"			//Someone's number, which their looks come from.
 #define WATCH_ARGUMENT_AGE		"--age"			//EPersonAge.
+#define WATCH_ARGUMENT_DRESS	"--dress"		//EPersonDress.
 #define WATCH_ARGUMENT_WOMAN	"--woman"
 #define WATCH_ARGUMENT_TYPE		"--type"		//EBodyType, to be put together from these,
 #define WATCH_ARGUMENT_BUILD	"--build"		//EPersonBuild,

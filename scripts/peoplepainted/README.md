@@ -28,6 +28,7 @@ Each starts with `PaintCity people`.
 | `look [people...]` | Every pose, walk and run, two people to a picture: `made/look` |
 | `close <scale> <across> <person:pose:step:side...>` | Single pictures, enlarged, with a ruler every 5 pixels from the feet: `made/close.png`. `worker:Walking:3:b` is the worker's third step from behind, and `worker:Walking:3:b*` the figure they were painted over |
 | `work <people...>` | Them at everything that's done with the hands at work (`WorkMovements.h`), as the game draws it, a picture for every two ticks, from in front and behind: `made/work <movement>.png` |
+| `holding <people...>` | Each two of them holding each other, from a fine cell apart to a little over two: `made/holding.png` |
 | `changed <folder>` | What isn't as it is on the sheets in a folder, before and after, in `made/changed`. Copy `Pictures/People/Painted` there before changing anything |
 | `cutouts [people...]` | How they were cut out of what was painted, before they're cut into parts: `made/cutouts` |
 | `pale [people...]` | Them in another skin and hair, where cloth that's taken for skin shows: `made/pale.png` |
@@ -72,6 +73,7 @@ A new guide may choose another take, and if it has moved anything in `places.txt
 Nobody was painted at work. Every pose with both hands or one held out or up (`IsAtWork`) is somebody's painted standing or
 sitting one with the figure's arms in place of theirs, in the colours that theirs were painted, so what doesn't move is the
 same from one picture to the next. PixelLab asked for them changed the legs and the face a little each time, which flickers.
+A bowed head is the upright one with two rows under the eyes taken out (`BowHead` in `PaintingSheets.cpp`).
 What's in their hands is in `Things.png`, and `gaaasPersonHands` is where that goes in every pose.
 
 PixelLab's animation turns whoever runs away from us to the side, so the run from behind is painted over the figure picture by

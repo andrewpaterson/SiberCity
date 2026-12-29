@@ -27,8 +27,8 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 
 
 #define PERSON_PAINTINGS		67
-#define PAINTING_FRAMES			55
-#define PAINTING_HEAD_FRAMES	2		//Upright, and lying.
+#define PAINTING_FRAMES			58
+#define PAINTING_HEAD_FRAMES	3		//Upright, lying, and bowed.
 #define PAINTING_BIT(x)			((uint32)1 << (x))
 
 

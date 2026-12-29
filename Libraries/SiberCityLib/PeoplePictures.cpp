@@ -212,6 +212,24 @@ void CPeoplePictures::DrawModelled(SPersonPicture* psDest, const SPersonWear* ps
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Upright, lying or bowed.
+//
+//////////////////////////////////////////////////////////////////////////
+static uint8 GetHeadFrame(EPersonPose ePose)
+{
+	switch (ePose)
+	{
+	case PO_Lying:				return 1;
+	case PO_StandingBowed:
+	case PO_WalkingBowed:
+	case PO_StandingEmbracing:	return 2;
+	default:					return 0;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // The hips are where the legs' painting has them, and the head's where the top's has its own.  A pack that nobody's
 // painted with is the modelled one.
 //
@@ -240,7 +258,7 @@ void CPeoplePictures::DrawPainted(SPersonPicture* psDest, const SPersonWear* psW
 		DrawPart(psDest, psWear, PS_Pack, uiFace, gauiPersonPackFrames[gasPersonPoses[ePose].uiArms], sHips, bMirror);
 	}
 	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Top], PP_Top, uiFace, uiTop, sHips, bMirror);
-	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Head], PP_Head, uiFace, (uint8)((ePose == PO_Lying) ? 1 : 0), sHead, bMirror);
+	DrawPaintedPart(psDest, psWear, psPainted->auiPaintings[PP_Head], PP_Head, uiFace, GetHeadFrame(ePose), sHead, bMirror);
 	if (eCarried != TH_None)
 	{
 		DrawThingAt(psDest, eCarried, uiFace, AddPersonJoints(sHips, gaaasPersonHands[psWear->uiBuild][uiFace][gasPersonPoses[ePose].uiArms]), bMirror);

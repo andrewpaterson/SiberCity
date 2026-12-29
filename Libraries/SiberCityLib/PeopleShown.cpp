@@ -91,24 +91,24 @@ void CPeopleShown::Make(CCityBehaviour* pcPeople)
 //////////////////////////////////////////////////////////////////////////
 EPersonPose GetPoseOf(uint8 uiPose)
 {
-	static const uint8	aauiPoses[CPO_Lying + 1][PAR_InPockets + 1] =
+	static const uint8	aauiPoses[CPO_Lying + 1][PAR_Embracing + 1] =
 	{
-		//Down.			Forward.				To the head.		Reaching.				In pockets.
-		{PO_Standing,	PO_StandingForward,		PO_StandingToHead,	PO_StandingReaching,	PO_StandingInPockets},
-		{PO_Leaning,	PO_Leaning,				PO_LeaningToHead,	PO_Leaning,				PO_LeaningInPockets},
-		{PO_Walking,	PO_WalkingForward,		PO_WalkingToHead,	PO_WalkingForward,		PO_WalkingInPockets},
-		{PO_Dawdling,	PO_Dawdling,			PO_DawdlingToHead,	PO_Dawdling,			PO_DawdlingInPockets},
-		{PO_Running,	PO_RunningForward,		PO_Running,			PO_RunningForward,		PO_Running},
-		{PO_Sitting,	PO_SittingForward,		PO_SittingToHead,	PO_SittingReaching,		PO_Sitting},
-		{PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingReaching,	PO_CrouchingForward},
-		{PO_Lying,		PO_Lying,				PO_Lying,			PO_Lying,				PO_Lying},
+		//Down.			Forward.				To the head.		Reaching.				In pockets.				Bowed.				Embracing.
+		{PO_Standing,	PO_StandingForward,		PO_StandingToHead,	PO_StandingReaching,	PO_StandingInPockets,	PO_StandingBowed,	PO_StandingEmbracing},
+		{PO_Leaning,	PO_Leaning,				PO_LeaningToHead,	PO_Leaning,				PO_LeaningInPockets,	PO_Leaning,			PO_Leaning},
+		{PO_Walking,	PO_WalkingForward,		PO_WalkingToHead,	PO_WalkingForward,		PO_WalkingInPockets,	PO_WalkingBowed,	PO_Walking},
+		{PO_Dawdling,	PO_Dawdling,			PO_DawdlingToHead,	PO_Dawdling,			PO_DawdlingInPockets,	PO_WalkingBowed,	PO_Dawdling},
+		{PO_Running,	PO_RunningForward,		PO_Running,			PO_RunningForward,		PO_Running,				PO_Running,			PO_Running},
+		{PO_Sitting,	PO_SittingForward,		PO_SittingToHead,	PO_SittingReaching,		PO_Sitting,				PO_SittingForward,	PO_Sitting},
+		{PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingReaching,	PO_CrouchingForward,	PO_CrouchingForward,	PO_CrouchingForward},
+		{PO_Lying,		PO_Lying,				PO_Lying,			PO_Lying,				PO_Lying,				PO_Lying,			PO_Lying},
 	};
 	uint8	uiLegs;
 	uint8	uiArms;
 
 	uiLegs = (uint8)(uiPose & CREATURE_LEGS);
 	uiArms = (uint8)(uiPose >> PERSON_ARMS_SHIFT);
-	return (EPersonPose)aauiPoses[(uiLegs > CPO_Lying) ? (uint8)CPO_Standing : uiLegs][(uiArms > PAR_InPockets) ? (uint8)PAR_Down : uiArms];
+	return (EPersonPose)aauiPoses[(uiLegs > CPO_Lying) ? (uint8)CPO_Standing : uiLegs][(uiArms > PAR_Embracing) ? (uint8)PAR_Down : uiArms];
 }
 
 
