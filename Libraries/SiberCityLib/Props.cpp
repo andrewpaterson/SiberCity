@@ -839,7 +839,6 @@ static const SPropDesigns	gasDesigns[] =
 	{PR_VendingMachine,	PR_VendingMachine2,	2},
 	{PR_Skip,			PR_Skip2,			1},
 	{PR_BagPile,		PR_BagPile2,		1},
-	{PR_Motorbike,		PR_Motorbike2,		1},
 	{PR_RoadSign,		PR_RoadSign2,		2},
 	{PR_NeonTotem,		PR_NeonTotem2,		1},
 };

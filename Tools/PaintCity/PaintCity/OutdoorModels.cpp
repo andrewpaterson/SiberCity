@@ -130,29 +130,6 @@ static SPaint PaintRibs(const SPoint& p, const SPoint& n)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void AddBike(CSolids* pcParts, const SPaint& sBody, const SPaint& sSeat, CSolids* pcBack)
-{
-	AddWheel(pcParts, 1.35, 3.4, 1.3);
-	AddWheel(pcParts, 6.6, 3.4, 1.3);
-	pcParts->Box(2.4, 2.8, 1, 5.2, 4, 2.6, [](const SPoint& p, const SPoint& n) { return (PyMod(p.z, .4) < .16) ? Times(gsOutdoorsChrome, .6) : Times(gsOutdoorsChrome, .85); }, FK_SteelGirder);
-	pcParts->Box(3.4, 2.7, 2.6, 5.8, 4.1, 3.7, sBody, FK_CarBody);
-	pcParts->Box(.9, 2.8, 2.9, 3.4, 4, 3.5, sSeat, FK_CarBody);
-	pcParts->Wire(SPoint(6.6, 3, 1.3), SPoint(5.7, 3, 4.6), gsOutdoorsChrome, FK_SteelGirder, 2);
-	pcParts->Wire(SPoint(6.6, 3.8, 1.3), SPoint(5.7, 3.8, 4.6), gsOutdoorsChrome, FK_SteelGirder, 2);
-	pcParts->Wire(SPoint(5.6, 1.9, 4.8), SPoint(5.6, 4.9, 4.8), gsInk, FK_SteelGirder, 2);
-	pcParts->Cylinder(0, 3.4, 4.1, .55, 6, 6.6, gsOutdoorsChrome, FK_Headlight);
-	pcParts->Box(6.6, 3.1, 3.8, 6.75, 3.7, 4.4, Rgb(240, 226, 170))->Keep();
-	pcParts->Box(.3, 3.1, 2.7, .9, 3.7, 3.2, gsRed2);
-	pcParts->Wire(SPoint(1, 4.3, 1.2), SPoint(4.4, 4.3, 1), gsOutdoorsChrome, FK_Air, 2);
-	pcParts->ThinWire(SPoint(3.6, 4.2, 1), SPoint(3.8, 5.2, .1), gsSteel);
-	pcParts->AddAll(pcBack);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static SPaint PaintBurnt(const SPoint& p, const SPoint& n)
 {
 	return (sin(p.x * 1.7 + p.y * .9) + sin(p.z * 2.1 - p.y * 1.3) > .5) ? Rgb(54, 48, 46) : Rgb(34, 36, 38);
@@ -859,63 +836,6 @@ static void MakeDesigns(CModels* pcModels)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static void MakeMotorbike(CModels* pcModels)
-{
-	CModel*	pcModel;
-	CSolids	cParts;
-
-	pcModel = pcModels->Add("motorbike");
-	cParts.Init();
-	AddBike(pcModel, Rgb(142, 56, 48), gsInk, &cParts);
-	cParts.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeMotorbike2(CModels* pcModels)
-{
-	CModel*	pcModel;
-	CSolids	cParts;
-
-	pcModel = pcModels->Add("motorbike 2");
-	cParts.Init();
-	cParts.Box(.2, 1.9, 1.8, 2, 2.7, 3.2, Rgb(66, 72, 70));
-	cParts.Box(.2, 4.1, 1.8, 2, 4.9, 3.2, Rgb(66, 72, 70));
-	cParts.Quad(SPoint(5.6, 2.6, 4.6), SPoint(5.6, 4.2, 4.6), SPoint(5, 2.6, 6), Rgb(92, 124, 130));
-	AddBike(pcModel, Rgb(58, 104, 112), Rgb(52, 44, 40), &cParts);
-	cParts.Kill();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeMoped(CModels* pcModels)
-{
-	CModel*	pcModel;
-
-	pcModel = pcModels->Add("moped");
-	AddWheel(pcModel, 1.6, 3.4, 1);
-	AddWheel(pcModel, 6, 3.4, 1);
-	pcModel->Box(1, 2.8, 1.4, 3.6, 4, 3, Rgb(168, 156, 120), FK_CarBody);
-	pcModel->Box(1.2, 2.8, 3, 3.6, 4, 3.5, gsInk, FK_CarBody);
-	pcModel->Box(3.4, 2.8, .8, 5.4, 4, 1.2, gsSteel, FK_SteelGirder);
-	pcModel->Quad(SPoint(5.3, 2.5, 1), SPoint(5.3, 4.3, 1), SPoint(5.7, 2.5, 4.2), Rgb(168, 156, 120), FK_CarBody);
-	pcModel->Wire(SPoint(6, 3.4, 1), SPoint(5.4, 3.4, 4.6), gsOutdoorsChrome, FK_SteelGirder, 2);
-	pcModel->Wire(SPoint(5.4, 2.2, 4.7), SPoint(5.4, 4.6, 4.7), gsInk, FK_Air, 2);
-	pcModel->Box(5.8, 3.1, 3.6, 6.1, 3.7, 4.2, Rgb(240, 226, 170))->Keep();
-	pcModel->Box(.2, 2.6, 3, 1.4, 4.2, 4.6, Rgb(142, 72, 54), FK_CardboardBox);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
 static void MakeDeliveryCart(CModels* pcModels)
 {
 	const float64	afX[] = {1.8, 6};
@@ -949,19 +869,6 @@ static void MakeDeliveryCart(CModels* pcModels)
 		pcModel->Wire(SPoint(6.6, y2, 1.6), SPoint(7.5, y2, 5), gsPale, FK_SteelGirder, 2);
 	}
 	pcModel->Wire(SPoint(7.5, 2.2, 5), SPoint(7.5, 4.8, 5), gsPale, FK_SteelGirder, 2);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-static void MakeTwoWheels(CModels* pcModels)
-{
-	MakeMotorbike(pcModels);
-	MakeMotorbike2(pcModels);
-	MakeMoped(pcModels);
-	MakeDeliveryCart(pcModels);
 }
 
 
@@ -3386,7 +3293,7 @@ static void MakeStreetLife(CModels* pcModels)
 void AddOutdoorModels(CModels* pcModels)
 {
 	MakeDesigns(pcModels);
-	MakeTwoWheels(pcModels);
+	MakeDeliveryCart(pcModels);
 	MakeDeadVehicles(pcModels);
 	MakeStreetMachines(pcModels);
 	MakeSigns(pcModels);

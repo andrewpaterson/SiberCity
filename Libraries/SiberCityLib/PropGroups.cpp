@@ -172,8 +172,6 @@ static const SPropGroup	gasGroundGroups[] =
 		{{PR_RustContainer, 0, 0, CS_North, 0}, {PR_TealContainer, 0, 1, CS_North, 0}, {PR_TealContainer, 0, 0, CS_North, 1}, {PR_Pallets, 0, 2, CS_North, 0}, {PR_Max}}},
 	{"shacks",				{8,		0,		0,		0,		0,		0,		0,		0,		40},
 		{{PR_Shack, 0, 0, CS_North, 0}, {PR_OilDrum, 2, 1, CS_North, 0}, {PR_BagPile, 2, 0, CS_North, 0}, {PR_Max}}},
-	{"motorbikes",			{0,		8,		14,		10,		8,		10,		4,		0,		14},
-		{{PR_Motorbike, 0, 0, CS_North, 0}, {PR_Moped, 1, 0, CS_North, 0}, {PR_Motorbike, 2, 0, CS_North, 0}, {PR_Max}}},
 	{"burnt car",			{22,	0,		6,		2,		0,		8,		8,		0,		16},
 		{{PR_BurntCar, 0, 0, CS_North, 0}, {PR_TallWeeds, 1, 0, CS_North, 0}, {PR_TyreStack, 1, 1, CS_North, 0}, {PR_Max}}},
 	{"car on blocks",		{12,	0,		10,		14,		0,		16,		4,		0,		16,		10},
