@@ -6,13 +6,17 @@ record, so new ones go here. Take one out when it's painted, in the commit that 
 
 Must be redrawn
 ---------------
-- Nothing yet.
+- Everyone, in all twelve ways that a vehicle points (TransportPlan.txt, step 1b). The user's decision, 2026-12-29.
+  - They're painted facing north, east, south and west, so in a bus that's going round a corner they look up to 30
+    degrees away from the way it points.
+  - Sitting first, as passengers and as drivers. Those standing in the aisle are for step 2.
+  - Six paintings do for twelve ways, as the others are those in a mirror. Two of the six are the ways there are now. Some
+    50 painted people, so perhaps 100 to 200 generations.
+  - One person has been tried, on the branch painted-greenery (PaintCity's "people turning"). Seen from behind, their
+    hands are in their lap, or an arm hides their thighs and their legs look like a lump.
 
 Only if the user wants it
 -------------------------
-- People sitting, facing the ways between north, east, south and west. They're painted facing those four, so in a bus that's
-  going round a corner they look up to 30 degrees away from the way it points. Waits on the user looking at a turning bus
-  (TransportPlan.txt, step 1).
 - The inside of the bus. It's drawn from a model (PaintCity's "vehicles carriers"), in flat colours. Little of it's seen
   through the windows, and it looks right there, but more will be once the doors open (step 2). About 12 pictures.
 
