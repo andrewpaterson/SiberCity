@@ -1,8 +1,8 @@
-Status: parts A and B, steps 1 to 13, step 1b and the changes from your answers built by 2026-12-29. Run on Linux, and the
-  Windows suites have run and passed. The ambulance's patient and the police's prisoners came with part 7 of
-  PossessionsCrimeAndGangsPlan.txt
-Next: step 14, scooters, which is being built. The ticket booth's painting is on PixelLabList.txt
-Waiting on the user: they're checking about pickpockets (step 13)
+Status: parts A, B and C, steps 1 to 14, step 1b and the changes from your answers built by 2026-12-29. Run on Linux.
+  The Windows suites have run and passed for all but step 14, which they haven't been run for. The ambulance's patient
+  and the police's prisoners came with part 7 of PossessionsCrimeAndGangsPlan.txt
+Next: PixelLab's paintings of the scooter and the ticket booth, on PixelLabList.txt
+Waiting on the user: they're checking about pickpockets (step 13), and the questions about scooters (step 14)
 
 SiberCity Transport Plan: seeing people as they move
 ====================================================
@@ -279,7 +279,32 @@ C. Scooters
     - Later: weaving between the cars and up to the lights. Until then a scooter keeps its place in the lane, as a short car.
     - The user's answers of 2026-12-29: teenagers, no trike, couriers after the rest, weaving later, and
       small children behind, as in South Africa.
-    - Being built. Nothing of it is committed yet.
+    - Built 2026-12-29, all but its painting. The city's file has a new version, 59.
+    - Two scooters have room every 24 cells along each kerb, and in 40 of 100 of the gaps where no car can stand. A
+      household with no car may have one, at 250 and 4 a week. Couriers work from places that sell food, in two shifts, one
+      bag at a time, and whoever sent for it waits in at home or is at work.
+    - Nobody goes by scooter with a baby in their arms, and couriers don't take one that the other's out with. A scooter
+      has one headlight.
+    - Measured, from 6:00 to 22:00 in six cities together, before and after:
+                                         Before   After
+        Households' scooters             0        419
+        Households' cars                 7,723    7,550
+        Trips by scooter                 0        171, 4 of them with a teenager driving
+        Trips by household car           627      599
+        Couriers' trips                  0        247
+        Trips by van and truck           1,073    957
+        Got on a bus                     5,779    5,810
+        Got on a train                   1,056    1,045
+        Fares taken                      14,118   14,092
+        Traffic's speed, km/h            39.1     39.3
+        Of its time spent standing       8.5%     8.1%
+      Somebody rode behind on 2 of those trips. Four more meant to, one of them a small child, but never got on.
+      Whoever would go by scooter found nowhere to leave it 28 times in 100, and by car 32, where it was 31.
+    - Vans and trucks make 11% fewer trips. Most of that is the kerb that scooters have now: with scooters only in the gaps
+      it was 1,027 trips, but 110 scooters and 55 couriers' trips. It's the user's to choose, in the questions.
+    - Found on the way and put right: those who are called out got stuck behind a short vehicle that made way for them, and
+      two who fought with something between them never reached each other.
+    - Left: PixelLab's painting, and the answers to ~/tmp/scooters/questions.txt.
 
 What it touches
 ---------------
