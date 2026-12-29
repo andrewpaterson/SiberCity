@@ -44,6 +44,7 @@ public:
 
 	bool	Draw(Ptr<CCanvas> pCanvas) override;
 	void	SetShown(int32 iShown);
+	int32	GetShown(void) const;
 };
 
 

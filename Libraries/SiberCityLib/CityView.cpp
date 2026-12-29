@@ -180,6 +180,42 @@ void CCityView::ShowStorey(int32 iStorey, int32 iGround)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// The levels up to the storey that somebody's in, or as many as before if they're in the street.  psDest is where they are, in WALK_UNITS.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityView::ShowStoreyOf(CCitySimulation* pcSimulation, uint16 uiWho, bool bCut, SInt32Vec3* psDest)
+{
+	CCityBehaviour*	pcPeople;
+	SPersonShown	sPerson;
+	SInt32Vec2		sPlace;
+	int32			iGround;
+	int32			iLevels;
+	int32			iStorey;
+
+	pcPeople = pcSimulation->GetBehaviour();
+	if (!pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson))
+	{
+		return false;
+	}
+	sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
+	iGround = pcPeople->GetParts()->pcCity->mcGrid.GetGroundHeight(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT);
+	iLevels = sPerson.bRaised ? (sPerson.sPlace.z / WALK_UNITS - iGround) / PATTERN_SIZE + 1 : 0;
+	if (iLevels > 1)
+	{
+		iStorey = iLevels / LEVELS_IN_STOREY;
+	}
+	else
+	{
+		iStorey = ((bCut && !sPerson.bRaised) || (pcSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : -1;
+	}
+	ShowStorey(iStorey, iGround);
+	*psDest = sPerson.sPlace;
+	return true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 // To someone.  While they can't be seen, in a lift or in a building that isn't gone into, it's where they are and shows as
 // many levels as it did, and unless bAlways it's only moved if that's far.  With bCut their storey's looked down into in the
 // street too, so that no building's in the way.  Whoever's on a train or a platform is over whatever's under the railway.
@@ -188,31 +224,15 @@ void CCityView::ShowStorey(int32 iStorey, int32 iGround)
 void CCityView::GoToPerson(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, uint16 uiWho, bool bAlways, bool bCut)
 {
 	CCityBehaviour*	pcPeople;
-	SPersonShown	sPerson;
-	SInt32Vec2		sPlace;
+	SInt32Vec3		sPlace;
 	SInt32Vec2		sMiddle;
-	int32			iGround;
-	int32			iLevels;
-	int32			iStorey;
 
-	pcPeople = pcSimulation->GetBehaviour();
-	if (pcPeople->GetPeopleShown()->GetShown(uiWho, &sPerson))
+	if (ShowStoreyOf(pcSimulation, uiWho, bCut, &sPlace))
 	{
-		sPlace.Init(sPerson.sPlace.x / WALK_UNITS, sPerson.sPlace.y / WALK_UNITS);
-		iGround = pcPeople->GetParts()->pcCity->mcGrid.GetGroundHeight(sPlace.x >> PATTERN_SHIFT, sPlace.y >> PATTERN_SHIFT);
-		iLevels = sPerson.bRaised ? (sPerson.sPlace.z / WALK_UNITS - iGround) / PATTERN_SIZE + 1 : 0;
-		if (iLevels > 1)
-		{
-			iStorey = iLevels / LEVELS_IN_STOREY;
-		}
-		else
-		{
-			iStorey = ((bCut && !sPerson.bRaised) || (pcSimulation->GetWays()->GetRoomAt(MakeCityPlace(sPlace, sPerson.iStorey)) != CITY_NONE)) ? sPerson.iStorey : -1;
-		}
-		ShowStorey(iStorey, iGround);
-		GoToPoint(pArea, sPerson.sPlace);
+		GoToPoint(pArea, sPlace);
 		return;
 	}
+	pcPeople = pcSimulation->GetBehaviour();
 	sMiddle = GetPlaceCell(pcPeople->GetWalkers()->IsWalking(uiWho) ? pcPeople->GetWalkers()->GetPlace(uiWho) : pcPeople->GetPlace(uiWho));
 	if (bAlways || (abs(sMiddle.x - msMiddle.x) > CITY_VIEW_NEAR) || (abs(sMiddle.y - msMiddle.y) > CITY_VIEW_NEAR))
 	{

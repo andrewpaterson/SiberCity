@@ -1,5 +1,5 @@
-Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built, and some of 6
-Next: step 7, smooth movement. The rest is being built on your word (2026-12-29), without stopping between the parts
+Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 7 are built
+Next: the last checks. Everything is built, on your word (2026-12-29)
 Waiting on you: the questions at the end, and a look at what's in ~/tmp/sibercity-animation
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
@@ -214,8 +214,19 @@ Steps
       all the kinds that are first seen there.
    f. Fire: every one in the city, and steam. It's all under "Fire" below, and was FirePlan.txt until 2026-12-29.
 7. Smooth movement: people, vehicles and lifts are drawn part of the way between their last two ticks, as the city moves
-   20 times a second and the screen 60. Walks have 8 frames, so feet may still step coarsely; whether they need more is
-   seen then.
+   20 times a second and the screen 60. BUILT.
+   - The window draws every 16 ms. What moves is found once a tick, with where it was the tick before, and is put between
+     the two for each picture (CAreaMovers::Blend, CMoverPlaces). So what's seen is a tick late, 50 ms.
+   - People, bags, stretchers, vehicles, trains, glass lifts and window cleaners' cradles. Riders go with what they're in,
+     and headlights with their vehicle. Whoever has been put somewhere else, or has just come out, is there at once.
+   - A bus went 10 pixels and then stood still for two pictures. It goes 3 or 4 in each now.
+   - The view glides with whoever's followed, who stays on the same pixel.
+   - At the faster speeds the city's ticks are shared out over the pictures, so that none waits for all of them.
+   - A tick itself looks exactly as it did, and so do snapshots. Space stops everything where it's drawn.
+   - Ways that vehicles face, of which there are 12, and frames of walking, of which there are 8, still change at ticks.
+   - A picture takes 2.4 to 3.4 ms at 2560 by 1440 in the busiest places, and one with a tick in it 10 ms at the most.
+     Putting what moves between two places is less than 0.1 ms of that.
+   - WatchPeople, the tool, still steps.
 
 Fire (step 6f)
 --------------
@@ -375,3 +386,4 @@ What I've chosen meanwhile is what's built, and each can be changed.
 1. Do fires indoors smoke? They don't, as nothing blows it out of a room.
 2. Are woks and welders' benches to burn only where somebody's at them? They always do, as they're painted lit.
 3. Do steel, tin and slatted awnings, and neon signs on two brackets, shake in a strong wind? They stay still.
+4. Do people need more frames to walk with? They have 8, and their feet still step while the rest of them glides.

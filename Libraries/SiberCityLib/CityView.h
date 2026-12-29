@@ -56,6 +56,7 @@ public:
 	void		ChooseLevels(int32 iLevels, bool bFollows);
 	void		ShowStorey(int32 iStorey, int32 iGround = CITY_AREA_OWN_GROUND);
 	void		GoToPerson(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, uint16 uiWho, bool bAlways, bool bCut);
+	bool		ShowStoreyOf(CCitySimulation* pcSimulation, uint16 uiWho, bool bCut, SInt32Vec3* psDest);	//The levels up to somebody's, and where they are.  False if they're not shown.
 	void		GoToPlace(CCitySimulation* pcSimulation, Ptr<CCityArea> pArea, SPlace sPlace);
 	void		GoToPoint(Ptr<CCityArea> pArea, SInt32Vec3 sPoint);
 	void		SetMoved(void);

@@ -152,6 +152,7 @@ protected:
 	int32						miDone;			//Of the city's ticks that go by in the window's next, how many have.
 	int32						miBehind;		//Milliseconds the city's time is behind the window's.
 	int64						miAnimated;		//Milliseconds that signs, screens, smoke and beacons have gone on by: the window's time, whatever the city's speed.
+	int64						miDrawn;		//What that was when the area was last drawn.
 	ECityMapColours				meMapColours;
 	bool						mbMapDrawn;		//The map's of this city and in these colours,
 	uint32						muiMapChanges;	//and what GetCityMapChanges gave when it was drawn.
@@ -235,7 +236,12 @@ protected:
 	void	ShowArea(void);
 	void	StartDrag(Ptr<CCanvas> pCanvas, int32 x, int32 y);
 	void	Simulate(int64 iMilliseconds);
-	void	DrawArea(void);
+	void	DrawArea(bool bFind);
+	void	FindMovers(void);
+	void	ChooseArea(void);
+	void	Glide(void);
+	float32	GetTickPart(void);
+	int32	GetTickWait(void);
 	void	Choose(uint16 uiWho);
 	void	ChooseVehicle(SInt32Vec2 sPoint);
 	void	ChooseDriver(uint16 uiVehicle);
