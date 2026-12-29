@@ -607,7 +607,7 @@ void CWatchWindow::ShowText(void)
 
 	sz.Clear();
 	uiUnits = GetFrameUnits(psShown->ePose);
-	if ((psShown->ePose >= PO_Walking) && (psShown->ePose <= PO_RunningForward))
+	if (((psShown->ePose >= PO_Walking) && (psShown->ePose <= PO_RunningForward)) || (psShown->ePose == PO_WalkingBowed))
 	{
 		sz.Append("Frame ")->Append((int32)(psShown->uiWalked / uiUnits % PERSON_FRAMES) + 1)->Append(" of ")->Append(PERSON_FRAMES);
 		sz.Append(", ")->Append((int32)(psShown->uiWalked % uiUnits))->Append(" of its ")->Append(uiUnits)->Append(" walked.   ");

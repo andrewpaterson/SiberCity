@@ -68,7 +68,7 @@ const SPersonPose	gasPaintingPoses[PO_Max] =
 	{36, 1, 36, 1},	//BendingTending
 	{37, 1, 37, 1},	//BendingTendingOut
 	{38, 1, 38, 1},	//StandingBowed
-	{39, 1, 39, 1},	//WalkingBowed
+	{42, 8, 39, 1},	//WalkingBowed
 	{40, 1, 40, 1},	//StandingEmbracing
 	{41, 1, 41, 1},	//Lying
 };
