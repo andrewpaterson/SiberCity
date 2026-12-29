@@ -35,6 +35,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_ARMS_AFRAID	120		//People who were robbed.
 #define TEST_ARMS_MONEY		4000
 #define TEST_ARMS_DAYS		5
+#define TEST_WALL_THICK		60		//Game cells of building between two at most.
+#define TEST_WALL_TRIES		200
+#define TEST_SHOTS			30
+#define TEST_SHOT_FAR		7		//Game cells.
+#define TEST_MARK_DAYS		5
 
 
 //What there is of weapons.
@@ -138,13 +143,14 @@ static void TestArmsForSale(CCityBehaviour* pcPeople, CCityHomes* pcHomes)
 static void TestAfraid(Ptr<CCitySimulation> pSimulation)
 {
 	CCityBehaviour*	pcPeople;
-	STestArms		sBefore;
 	STestArms		sAfter;
+	uint16			auiAfraid[TEST_ARMS_AFRAID];
 	uint16			uiWho;
 	int32			iAfraid;
+	int32			iArmed;
+	int32			i;
 
 	pcPeople = pSimulation->GetBehaviour();
-	CountArms(pcPeople, &sBefore);
 	iAfraid = 0;
 	for (uiWho = 0; (uiWho < pcPeople->NumWhos()) && (iAfraid < TEST_ARMS_AFRAID); uiWho++)
 	{
@@ -157,15 +163,176 @@ static void TestAfraid(Ptr<CCitySimulation> pSimulation)
 		{
 			AssertTrue(pcPeople->GetCreature(uiWho)->uiAge == CAG_Grown);
 			pcPeople->GetHouseholdOf(uiWho)->iMoney += TEST_ARMS_MONEY;
+			auiAfraid[iAfraid] = uiWho;
 			iAfraid++;
 		}
 	}
 	AssertInt(TEST_ARMS_AFRAID, iAfraid);
 	TickMinutes(&pSimulation, TEST_ARMS_DAYS * MINUTES_IN_DAY);
 	CountArms(pcPeople, &sAfter);
-	gcLogger.Info2("Of ", IntToString(iAfraid), " people who were robbed and would have one ", IntToString(sBefore.aiOf[WE_None] - sAfter.aiOf[WE_None]), " got themselves something in ", IntToString(TEST_ARMS_DAYS), " days", NULL);
+	iArmed = 0;
+	for (i = 0; i < iAfraid; i++)
+	{
+		iArmed += (pcPeople->GetWeapon(auiAfraid[i]) != WE_None) ? 1 : 0;
+	}
+	gcLogger.Info2("Of ", IntToString(iAfraid), " people who were robbed and would have one ", IntToString(iArmed), " got themselves something in ", IntToString(TEST_ARMS_DAYS), " days", NULL);
 	AssertInt(0, sAfter.iWrong);
-	AssertTrue(sAfter.aiOf[WE_None] < sBefore.aiOf[WE_None]);
+	AssertTrue(iArmed > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Nobody shoots through a building, and out in the street there's mostly nothing in the way.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestShotsStopped(CCityMaker* pcMaker, CCityBehaviour* pcPeople)
+{
+	SInt32Vec2	sCell;
+	SPlace		asWere[2];
+	int32		iThrough;
+	int32		iWalls;
+	int32		iOpen;
+	int32		iClear;
+	int32		iThick;
+
+	asWere[0] = pcPeople->GetPlace(0);
+	asWere[1] = pcPeople->GetPlace(1);
+	iThrough = 0;
+	iWalls = 0;
+	iOpen = 0;
+	iClear = 0;
+	for (sCell.y = 1; sCell.y < TEST_ARMS_TOWN - 1; sCell.y++)
+	{
+		for (sCell.x = 1; sCell.x < TEST_ARMS_TOWN - TEST_WALL_THICK - 2; sCell.x++)
+		{
+			if (pcMaker->mcLayout.GetGround(sCell.x, sCell.y) != CG_Pavement)
+			{
+				continue;
+			}
+			for (iThick = 0; (iThick <= TEST_WALL_THICK) && (pcMaker->mcLayout.GetGround(sCell.x + 1 + iThick, sCell.y) == CG_Lot); iThick++)
+			{
+			}
+			if ((iThick >= 3) && (pcMaker->mcLayout.GetGround(sCell.x + 1 + iThick, sCell.y) == CG_Pavement) && (iWalls < TEST_WALL_TRIES))
+			{
+				pcPeople->SetPlace(0, GetStreetPlace(sCell));
+				pcPeople->SetPlace(1, GetStreetPlace(SInt32Vec2(sCell.x + 1 + iThick, sCell.y)));
+				iThrough += pcPeople->IsShotClear(0, 1) ? 1 : 0;
+				iWalls++;
+			}
+			else if ((iThick == 0) && (pcMaker->mcLayout.GetGround(sCell.x + 1, sCell.y) == CG_Pavement) && (pcMaker->mcLayout.GetGround(sCell.x + 2, sCell.y) == CG_Pavement) && (iOpen < TEST_WALL_TRIES))
+			{
+				pcPeople->SetPlace(0, GetStreetPlace(sCell));
+				pcPeople->SetPlace(1, GetStreetPlace(SInt32Vec2(sCell.x + 2, sCell.y)));
+				iClear += pcPeople->IsShotClear(0, 1) ? 1 : 0;
+				iOpen++;
+			}
+		}
+	}
+	pcPeople->SetPlace(0, asWere[0]);
+	pcPeople->SetPlace(1, asWere[1]);
+	gcLogger.Info2("Of ", IntToString(iWalls), " with a lot between them ", IntToString(iThrough), " could shoot each other, and of ", IntToString(iOpen), " on a pavement ", IntToString(iClear), NULL);
+	AssertTrue((iWalls > 5) && (iOpen == TEST_WALL_TRIES));
+	AssertTrue(iThrough * 2 < iWalls);		//Over a yard or a car park they could.
+	AssertTrue(iClear * 10 > iOpen * 7);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Somebody out of doors with an automatic, and somebody near them.  False if there's nobody yet.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool FindShooter(CCityBehaviour* pcPeople, uint16* puiWho, uint16* puiAt)
+{
+	uint16	uiWho;
+	uint16	uiAt;
+
+	for (uiWho = 0; uiWho < pcPeople->NumWhos(); uiWho++)
+	{
+		if (!pcPeople->IsInStreet(uiWho) || !pcPeople->HasHome(uiWho) || !pcPeople->MayBeAttacked(uiWho) || (pcPeople->GetWeapon(uiWho) != WE_None) || pcPeople->IsLockedUp(uiWho))
+		{
+			continue;
+		}
+		for (uiAt = 0; uiAt < pcPeople->NumWhos(); uiAt++)
+		{
+			if ((uiAt != uiWho) && pcPeople->IsInStreet(uiAt) && pcPeople->HasHome(uiAt) && pcPeople->MayBeAttacked(uiAt) && (pcPeople->GetShotFar(uiWho, uiAt) <= TEST_SHOT_FAR) && pcPeople->IsShotClear(uiWho, uiAt))
+			{
+				*puiWho = uiWho;
+				*puiAt = uiAt;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// No child and no medic is ever shot, whoever else is.  Others run or get down, and the marks are there for some days.
+//
+//////////////////////////////////////////////////////////////////////////
+static void TestShotsInStreets(Ptr<CCitySimulation> pSimulation)
+{
+	CCityBehaviour*	pcPeople;
+	uint16			uiWho;
+	uint16			uiAt;
+	uint16			ui;
+	size			uiHurt;
+	size			uiBefore;
+	int32			iShot;
+	int32			iWrong;
+	int32			iFrightened;
+	int32			iShots;
+	int32			iMarks;
+
+	pcPeople = pSimulation->GetBehaviour();
+	iShot = 0;
+	iWrong = 0;
+	iFrightened = 0;
+	iMarks = 0;
+	for (iShots = 0; iShots < TEST_SHOTS; iShots++)
+	{
+		for (ui = 0; (ui < 60) && !FindShooter(pcPeople, &uiWho, &uiAt); ui++)
+		{
+			TickMinutes(&pSimulation, 1);
+		}
+		if (ui == 60)
+		{
+			break;
+		}
+		AssertTrue(pcPeople->AddThing(pcPeople->GetPerson(uiWho)->uiHousehold, VA_Automatic, uiWho));
+		uiBefore = pcPeople->NumHurts();
+		pcPeople->Shoot(uiWho, uiAt);
+		for (ui = 0; ui < pcPeople->NumWhos(); ui++)
+		{
+			iFrightened += ((pcPeople->GetTaskOf(ui) == PTA_GetDown) || (pcPeople->GetTaskOf(ui) == CTA_Leave)) ? 1 : 0;
+		}
+		for (uiHurt = uiBefore; uiHurt < pcPeople->NumHurts(); uiHurt++)
+		{
+			ui = pcPeople->GetHurt(uiHurt)->uiWho;
+			if (pcPeople->GetHurt(uiHurt)->uiBy == HB_Shot)
+			{
+				iWrong += ((pcPeople->GetCreature(ui)->uiAge < CAG_Grown) || (pcPeople->GetPerson(ui)->uiDress == PDR_Medical) || (pcPeople->GetPerson(ui)->uiDress == PDR_StreetMedic)) ? 1 : 0;
+				iShot++;
+			}
+		}
+		iMarks = Greater(iMarks, (int32)pcPeople->NumShotMarks());
+		TickMinutes(&pSimulation, 20);
+	}
+	gcLogger.Info2("Of ", IntToString(iShots), " who shot at somebody in the street ", IntToString(iShot), " were hit in all, ", IntToString(iFrightened), " ran or got down, and there were ", IntToString(iMarks), " marks of it", NULL);
+	AssertTrue(iShots > TEST_SHOTS / 2);
+	AssertInt(0, iWrong);
+	AssertTrue(iShot > iShots / 2);
+	AssertTrue(iFrightened > iShots * 3);
+	AssertTrue(iMarks > iShots);
+	TickMinutes(&pSimulation, (TEST_MARK_DAYS + 1) * MINUTES_IN_DAY);
+	for (uiHurt = 0; uiHurt < pcPeople->NumShotMarks(); uiHurt++)
+	{
+		AssertTrue((uint16)(pcPeople->GetDay() - pcPeople->GetShotMark(uiHurt)->uiDay) < TEST_MARK_DAYS);
+	}
+	AssertTrue((int32)pcPeople->NumShotMarks() < iMarks / 2);
 }
 
 
@@ -188,7 +355,9 @@ void TestCityWeapons(void)
 	pSimulation = OPMalloc<CCitySimulation>(&cMaker, 9 * 60, (size)TEST_ARMS_PEOPLE, (size)0, TEST_ARMS_THREADS);
 	TestWhoIsArmed(pSimulation->GetBehaviour());
 	TestArmsForSale(pSimulation->GetBehaviour(), pSimulation->GetHomes());
+	TestShotsStopped(&cMaker, pSimulation->GetBehaviour());
 	TestAfraid(pSimulation);
+	TestShotsInStreets(pSimulation);
 	pSimulation = NULL;
 	ORoot()->RemoveAll();
 	cMaker.Kill();

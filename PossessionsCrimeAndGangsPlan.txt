@@ -1,5 +1,5 @@
-Status: in progress 2026-12-29 - parts 1 to 9 are built, and 10 and 11 are being built; 12 and 13 are planned
-Next: part 10 (crimes that need no gang), step 8; then part 11 (weapons, police and enforcers)
+Status: in progress 2026-12-29 - parts 1 to 10 are built but for measuring 10; 11 is being built; 12 and 13 are planned
+Next: part 11 (weapons, police and enforcers), step 4; then part 10, step 8, along with part 11's step 7
 Waiting on the user: their word for parts 12 and 13 (gangs and organised crime)
 
 SiberCity Possessions, Vehicles, Death, Crime and Gangs Plan
@@ -374,8 +374,16 @@ They come together, so that there's never a gang nobody can stop.
 
 How it's built, one step at a time:
 1. Weapons as things that are owned, bought, stolen and smuggled, and who has one.
+   Built 2026-12-29. About one grown person in twelve has something, mostly a knife or a pipe. One in a hundred has a
+   pistol, and one in two hundred a shotgun. An automatic is only for the rich, or smuggled. Smuggled ones are to be had
+   where they buy stolen things. Whoever's been robbed may get themselves one, if they have the money.
 2. Showing one, and using it: who's hit, what's in the way, how badly, and killings.
+   Built 2026-12-29. Mostly it's only shown: of 200 people shown a pistol 172 ran. In a fight or a robbery that goes
+   wrong it's used. Walls and anything else solid stop a shot.
 3. The shot heard streets away, and the marks that stay for some days.
+   Built 2026-12-29. Within 12 game cells everybody runs or gets down, and out in the streets some run as far off as 40.
+   Children, and whoever has one with them, get down where they are. The marks stay for five days, and wait for
+   pictures.
 4. The law: only what's seen and reported.
 5. What police carry, and when they use it.
 6. Enforcers and their van.

@@ -16,7 +16,7 @@ Must be redrawn
     (uiFacing is an ECitySide). The game has to turn them twelve ways before more than the aisle is seen.
   - The drifter's painted standing, walking, running and carrying as a sample. Everybody else waits for the user's look at
     it. README.md there, "On their feet, all twelve ways", says how: from skeletons, about 50 generations a person.
-  - Nobody shoots yet: weapons are part 11 of PossessionsCrimeAndGangsPlan.txt, and each needs its own picture.
+  - Weapons are part 11 of PossessionsCrimeAndGangsPlan.txt, and each needs its own picture.
 - What weapons, the police and the enforcers need (PossessionsCrimeAndGangsPlan.txt, part 11). Until it's painted a plain
   block or the nearest pose there is stands in for it. A sample of each new look comes first.
   - Five weapons held in a hand, from each way a hand is seen: a length of pipe, a knife, a pistol, a sawn-off shotgun
@@ -28,7 +28,8 @@ Must be redrawn
     They only stand, walk and aim, and never run or sit. One figure does for all of them.
   - The enforcers' armoured van, as the ambulance is: from every way that a vehicle goes, with its back doors shut and
     open.
-  - Marks that shots leave for some days: on walls of concrete, metal and brick, and on a broken shop window.
+  - Marks that shots leave for five days: on walls of concrete, metal and brick, and on a window that has cracked. The city
+    keeps where each is (SShotMark), but nothing draws them yet.
 
 Only if the user wants it
 -------------------------

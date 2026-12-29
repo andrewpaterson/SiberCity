@@ -342,6 +342,7 @@ protected:
 	CArrayTemplate<SBoard>			masBoards;
 	CArrayTemplate<SBrokenThing>	masBroken;
 	CArrayTemplate<SStolenCar>		masStolenCars;
+	CArrayTemplate<SShotMark>		masShotMarks;		//The oldest first.
 	CArrayTemplate<uint32>			mauiBrought;	//The same: the minute, of all there have been, that something was last sent there.  It isn't saved.
 	CArrayTemplate<uint32>			mauiEmptied;	//The same, that somebody was last sent for the rubbish.
 	Ptr<CBehaviourStepper>			mpStepper;
@@ -439,9 +440,19 @@ public:
 	uint8				GetWeaponWanted(uint16 uiWho);
 	bool				IsWeaponFor(uint16 uiWho, uint8 uiThing);
 	void				AddWeapons(void);
+	SInt32Vec3			GetChest(uint16 uiWho);
+	bool				FollowShot(SInt32Vec3 sFrom, SInt32Vec3 sTo, int32 iFirst, int32 iMost, SInt32Vec3* psHit);
+	void				PassShotMarks(void);
 	void				AddWeaponsTo(uint16 uiShop);
 	uint16				FindFetcher(SPlace sPlace) override;
 	bool				MayBeRobbed(uint16 uiWho) override;
+	uint8				GetBeatenOf(void) override;
+	int32				GetShotFar(uint16 uiWho, uint16 uiAt) override;
+	bool				IsShotClear(uint16 uiWho, uint16 uiAt) override;
+	void				LeaveMarks(uint16 uiWho, uint16 uiAt, uint8 uiShots) override;
+	int32				GetHeardFar(uint16 uiWho, uint16 uiOther) override;
+	bool				MayTakeFright(uint16 uiWho) override;
+	bool				IsWithChild(uint16 uiWho) override;
 	uint16				FindKeeper(SCrime* psCrime, bool* pbGuard) override;
 	uint32				FindShelfOf(uint16 uiShop) override;
 	uint8				FindWayIn(SCrime* psCrime) override;
@@ -484,6 +495,9 @@ public:
 	COwnedVehicles*		GetVehicles(void);
 	size				NumStolenCars(void) const;
 	SStolenCar*			GetStolenCar(size ui);
+	bool				IsInStreet(uint16 uiWho);
+	size				NumShotMarks(void) const;
+	SShotMark*			GetShotMark(size ui);
 	SStolenCar*			FindStolenCar(uint16 uiVehicle);
 	uint16				GetCarTakenBy(uint16 uiWho);
 	bool				IsDrivingAway(uint16 uiWho);
@@ -711,7 +725,6 @@ protected:
 	void				BreakSome(void);
 	void				PassBroken(size uiBroken);
 	void				PassBreaking(void);
-	bool				IsInStreet(uint16 uiWho);
 	bool				IsOnBeat(uint16 uiWho);
 	void				CountPassing(void);
 	void				CountInRooms(void);

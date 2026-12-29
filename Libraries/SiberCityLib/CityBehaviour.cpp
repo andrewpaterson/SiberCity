@@ -142,6 +142,7 @@ void CCityBehaviour::InitUnsaved(void)
 	masBoards.Init();
 	masBroken.Init();
 	masStolenCars.Init();
+	masShotMarks.Init();
 	mauiBrought.Init();
 	mauiEmptied.Init();
 	mcThings.Init();
@@ -215,6 +216,7 @@ void CCityBehaviour::Class(void)
 	U_Unknown(CArrayTemplate<SBoard>, masBoards);
 	U_Unknown(CArrayTemplate<SBrokenThing>, masBroken);
 	U_Unknown(CArrayTemplate<SStolenCar>, masStolenCars);
+	U_Unknown(CArrayTemplate<SShotMark>, masShotMarks);
 	U_Unknown(CArrayTemplate<uint32>, mauiBrought);
 	U_Unknown(CArrayTemplate<uint32>, mauiEmptied);
 	U_Unknown(CHomeThings, mcThings);
@@ -251,6 +253,7 @@ void CCityBehaviour::Free(void)
 	mauiBrought.Kill();
 	masBroken.Kill();
 	masStolenCars.Kill();
+	masShotMarks.Kill();
 	masBoards.Kill();
 	mauiLostProperty.Kill();
 	mauiShelves.Kill();
@@ -302,6 +305,7 @@ bool CCityBehaviour::Save(CObjectWriter* pcFile)
 	ReturnOnFalse(mcMoney.Write(pcFile));
 	ReturnOnFalse(masBroken.Write(pcFile));
 	ReturnOnFalse(masStolenCars.Write(pcFile));
+	ReturnOnFalse(masShotMarks.Write(pcFile));
 	ReturnOnFalse(mcCrews.Write(pcFile));
 	ReturnOnFalse(mcVisitors.Write(pcFile));
 	ReturnOnFalse(mcRegulars.Write(pcFile));
@@ -331,6 +335,7 @@ bool CCityBehaviour::Load(CObjectReader* pcFile)
 	ReturnOnFalse(mcMoney.Read(pcFile));
 	ReturnOnFalse(masBroken.Read(pcFile));
 	ReturnOnFalse(masStolenCars.Read(pcFile));
+	ReturnOnFalse(masShotMarks.Read(pcFile));
 	ReturnOnFalse(mcCrews.Read(pcFile));
 	ReturnOnFalse(mcVisitors.Read(pcFile));
 	ReturnOnFalse(mcRegulars.Read(pcFile));
@@ -772,6 +777,7 @@ void CCityBehaviour::NextMinute(void)
 	CPersonWorld::NextMinute();
 	LendCars();
 	PassStolenCars();
+	PassShotMarks();
 	if ((muiDay % DAYS_IN_WEEK == 0) && (muiMinute == 0))
 	{
 		PassAdvertising();

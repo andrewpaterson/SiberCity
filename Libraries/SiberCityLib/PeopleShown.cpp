@@ -229,7 +229,7 @@ bool CPeopleShown::FindOnGround(SPlace sPlace, uint16 uiProp, SPropShown* psDest
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Under whoever fell, was caught in a machine or was run into.  Nobody bleeds from an illness.
+// Under whoever fell, was caught in a machine, run into, beaten, stabbed or shot.  Nobody bleeds from an illness.
 //
 //////////////////////////////////////////////////////////////////////////
 void CPeopleShown::AddBlood(SPlace sPlace, uint8 uiBy)
@@ -237,7 +237,7 @@ void CPeopleShown::AddBlood(SPlace sPlace, uint8 uiBy)
 	static const uint16	auiBlood[3] = { PR_BloodPatch, PR_LongBloodPatch, PR_BloodSpots };
 	SPropShown			sProp;
 
-	if (((uiBy == HB_Fall) || (uiBy == HB_Machine) || (uiBy == HB_Vehicle)) && FindOnGround(sPlace, PR_BloodPatch, &sProp))
+	if ((uiBy != HB_Illness) && (uiBy != HB_Age) && (uiBy != HB_Leaves) && FindOnGround(sPlace, PR_BloodPatch, &sProp))
 	{
 		sProp.uiProp = auiBlood[HashMix32((uint32)(sProp.sPlace.x * 31 + sProp.sPlace.y)) % 3];
 		sProp.sPlace.x += BLOOD_BESIDE;

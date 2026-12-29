@@ -154,6 +154,20 @@ struct SStolenCar
 DATA_OF_FIXED_WIDTH(SStolenCar, 10);
 
 
+//What a shot left on whatever solid it hit.
+struct SShotMark
+{
+	int32	iFineX;		//The fine cell that it hit.
+	int32	iFineY;
+	int32	iFineZ;
+	uint16	uiDay;
+	uint8	uiSide;		//The ECitySide that it came from.
+	uint8	uiGlass;	//1 if it's a window, or anything else of glass.
+};
+
+DATA_OF_FIXED_WIDTH(SShotMark, 16);
+
+
 //Somebody who's been told the code of a door that isn't theirs.
 struct SToldCode
 {
