@@ -122,6 +122,7 @@
   <ItemGroup>
     <ClCompile Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.cpp" />
     <ClCompile Include="GrownTree.cpp" />
+    <ClCompile Include="TreeLayers.cpp" />
     <ClCompile Include="StagedTree.cpp" />
     <ClCompile Include="TreeBarks.cpp" />
     <ClCompile Include="TreeBuilder.cpp" />
@@ -139,6 +140,7 @@
   <ItemGroup>
     <ClInclude Include="..\..\..\SiberCity\SiberCity\AreaCanvasDraw.h" />
     <ClInclude Include="GrownTree.h" />
+    <ClInclude Include="TreeLayers.h" />
     <ClInclude Include="StagedTree.h" />
     <ClInclude Include="TreeBarks.h" />
     <ClInclude Include="TreeDrawer.h" />

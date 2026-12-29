@@ -26,11 +26,14 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/LeakDetector.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/StringHelper.h"
+#include "BaseLib/TextFile.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/TypeNames.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageChannel.h"
+#include "SiberCityLib/Guide.h"
 #include "SiberCityLib/ProgramOptions.h"
+#include "TreeLayers.h"
 #include "TreePicture.h"
 #include "TreeWindow.h"
 
@@ -43,11 +46,16 @@ along with Codaphela TreeBuilder.  If not, see <http://www.gnu.org/licenses/>.
 //may be told too, by its name (AppendSettingOption).
 //
 //--kind, --stage and --turn may each be all: a picture for every one of the city's kinds, or for every stage, or one picture of all the turns.
+//
+//--layers draws the trunk and each group of branches by itself too, to be moved by the wind, and writes where they go (AppendLayers).
 #define TREE_BUILDER_FOLDER	"Pictures" _FS_ "Trees"
 #define TREE_BUILDER_SCALE	4
 #define TREE_BUILDER_RAYS	48
 #define TREE_BUILDER_ALL	"all"
+#define TREE_BUILDER_PICTURE	".png"
 #define TREE_BUILDER_NONE	-1
+#define TREE_BUILDER_WEIGHT	1000	//All of a tree's layers together, in its layers' file.
+#define TREE_BUILDER_LINE	160
 
 
 enum ETreeBuilderOption
@@ -58,6 +66,7 @@ enum ETreeBuilderOption
 	TBO_Scale,
 	TBO_Rays,
 	TBO_ToScale,
+	TBO_Layers,
 	TBO_To,
 	TBO_Max,
 };
@@ -71,6 +80,7 @@ static const SProgramOption	gasOptions[TBO_Max] =
 	{"--scale", "<1 to 16>"},
 	{"--rays", "<1 to 4096>"},
 	{"--to-scale", "<0 to 100>"},
+	{"--layers", "<2 to 24>"},
 	{"--to", "<folder>|<file>.png"},
 };
 
@@ -81,6 +91,7 @@ struct STreeBuilderOptions
 	int32			iKind;		//TREE_BUILDER_NONE for all of them, as the stage is.
 	int32			iStage;
 	int32			iTurn;
+	int32			iLayers;	//0 for the whole tree alone.
 	STreeDrawing	sDrawing;
 	bool			bKind;		//It was told a kind.
 	bool			abSettings[MESH_GENERATOR_SETTINGS];	//The settings that aren't to be the kind's own,
@@ -131,6 +142,9 @@ static bool ReadOption(STreeBuilderOptions* psOptions, int32 iOption, const char
 	case TBO_ToScale:
 		return ReadOptionNumber(szValue, 0, TREE_MOST_TO_SCALE, &psOptions->sDrawing.iToScale);
 
+	case TBO_Layers:
+		return ReadOptionNumber(szValue, TREE_LEAST_LAYERS, TREE_MOST_LAYERS, &psOptions->iLayers);
+
 	case TBO_To:
 		psOptions->szTo = szValue;
 		return szValue[0] != 0;
@@ -148,7 +162,7 @@ static bool IsPictureName(const char* szTo)
 	size	uiLength;
 
 	uiLength = strlen(szTo);
-	return (uiLength > 4) && (StringCompare(&szTo[uiLength - 4], ".png") == 0);
+	return (uiLength > 4) && (StringCompare(&szTo[uiLength - 4], TREE_BUILDER_PICTURE) == 0);
 }
 
 
@@ -282,32 +296,173 @@ static bool ReadOptions(int argc, char* argv[], STreeBuilderOptions* psOptions)
 }
 
 
+//How near a layer is, for the order they're drawn in.
+struct STreeLayerPlace
+{
+	int32	iLayer;
+	int32	iDepth;
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 //
 //////////////////////////////////////////////////////////////////////////
-static bool BuildPicture(Ptr<CGrownTree> pGrown, const STreeSize* psSize, CTreeTracer* pcTracer, STreePicture* psPicture, const char* szTo)
+static bool SayWritten(const char* szFileName, bool bWritten)
+{
+	printf(bWritten ? "%s\n" : "%s: can't be written\n", szFileName);
+	fflush(stdout);
+	return bWritten;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// iLayer is TREE_BUILDER_NONE for the whole tree.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool BuildLayer(CTreeTracer* pcTracer, CStagedTree* pcStaged, const STreeSize* psSize, STreePicture* psPicture, CTreeLayers* pcLayers, int32 iLayer, const char* szFileName)
+{
+	CColourPicture	cPicture;
+	bool			bResult;
+
+	cPicture.Init();
+	if (iLayer == TREE_BUILDER_NONE)
+	{
+		pcTracer->Begin(pcStaged, psSize, psPicture->iTurn, psPicture->sDrawing.iScale);
+	}
+	else
+	{
+		pcStaged->ChooseLayer(pcLayers, iLayer);
+		pcTracer->BeginLayer(pcStaged, psSize, psPicture->iTurn, psPicture->sDrawing.iScale);
+	}
+	pcTracer->AddRays(&cPicture, psPicture->sDrawing.iRays, NULL);
+	bResult = SayWritten(szFileName, cPicture.Save(szFileName));
+	cPicture.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Those as near as each other stay in their own order.
+//
+//////////////////////////////////////////////////////////////////////////
+static void FindOrder(CTreeTracer* pcTracer, CTreeLayers* pcLayers, int32 iTurn, STreeLayerPlace* pasPlaces)
+{
+	STreeSeen		sSeen;
+	STreeLayerPlace	sPlace;
+	int32			i;
+	int32			j;
+
+	for (i = 0; i < pcLayers->NumLayers(); i++)
+	{
+		sPlace.iLayer = i;
+		sPlace.iDepth = 0;
+		if (i != TREE_TRUNK_LAYER)
+		{
+			pcTracer->GetSeen(&sSeen, &pcLayers->GetLayer(i)->sMiddle, iTurn);
+			sPlace.iDepth = (int32)floorf(sSeen.fNear * DEPTH_UNITS + 0.5f);
+		}
+		for (j = i; (j > 0) && (pasPlaces[j - 1].iDepth > sPlace.iDepth); j--)
+		{
+			pasPlaces[j] = pasPlaces[j - 1];
+		}
+		pasPlaces[j] = sPlace;
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// A line for each layer of a turn, from the back to the front: the turn, the layer, how near it is, where its joint and its middle are in the game's pixels
+// from the turn's left and top, and its share of the leaves.
+//
+//////////////////////////////////////////////////////////////////////////
+static void AppendLayers(CLargeChars* pszDest, CTreeTracer* pcTracer, CTreeLayers* pcLayers, int32 iTurn)
+{
+	STreeLayerPlace	asPlaces[TREE_MOST_LAYERS];
+	STreeLayer*		psLayer;
+	STreeSeen		sJoint;
+	STreeSeen		sMiddle;
+	char			szLine[TREE_BUILDER_LINE];
+	int32			i;
+
+	FindOrder(pcTracer, pcLayers, iTurn, asPlaces);
+	for (i = 0; i < pcLayers->NumLayers(); i++)
+	{
+		psLayer = pcLayers->GetLayer(asPlaces[i].iLayer);
+		pcTracer->GetSeen(&sJoint, &psLayer->sJoint, iTurn);
+		pcTracer->GetSeen(&sMiddle, &psLayer->sMiddle, iTurn);
+		snprintf(szLine, TREE_BUILDER_LINE, "%d %d %d %.1f %.1f %.1f %.1f %d\n", iTurn + 1, asPlaces[i].iLayer, asPlaces[i].iDepth, sJoint.fX, sJoint.fY, sMiddle.fX, sMiddle.fY,
+			(int32)((int64)psLayer->iWeight * TREE_BUILDER_WEIGHT / Greater(pcLayers->GetWeight(), 1)));
+		pszDest->Append(szLine);
+	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+static bool BuildLayersFile(CTreeTracer* pcTracer, CTreeLayers* pcLayers, int32 iTurn, const char* szFileName)
+{
+	CTextFile	cFile;
+	bool		bResult;
+	int32		i;
+
+	cFile.Init();
+	cFile.mcText.Append("turn layer depth joint-x joint-y middle-x middle-y weight\n");
+	for (i = 0; i < TREE_TURNS; i++)
+	{
+		if ((iTurn == TREE_ALL_TURNS) || (iTurn == i))
+		{
+			AppendLayers(&cFile.mcText, pcTracer, pcLayers, i);
+		}
+	}
+	bResult = SayWritten(szFileName, cFile.Write(szFileName));
+	cFile.Kill();
+	return bResult;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The layers' files have the whole tree's name, with which they are after it.  pcLayers is NULL for the whole tree alone.
+//
+//////////////////////////////////////////////////////////////////////////
+static bool BuildPicture(Ptr<CGrownTree> pGrown, const STreeSize* psSize, CTreeTracer* pcTracer, STreePicture* psPicture, CTreeLayers* pcLayers, const char* szTo)
 {
 	Ptr<CStagedTree>	pStaged;
-	CColourPicture		cPicture;
+	CChars				szName;		//Without its .png.
 	CChars				szFileName;
 	bool				bResult;
+	int32				i;
 
 	pStaged = OTMalloc<CStagedTree>(pGrown, GetTreeStage(psPicture->iStage));
-	cPicture.Init();
-	pcTracer->Begin(&pStaged, psSize, psPicture->iTurn, psPicture->sDrawing.iScale);
-	pcTracer->AddRays(&cPicture, psPicture->sDrawing.iRays, NULL);
-	szFileName.Init(szTo);
+	szName.Init(szTo);
 	if (!IsPictureName(szTo))
 	{
-		szFileName.Append(_FS_);
-		AppendPictureName(&szFileName, psPicture);
+		szName.Append(_FS_);
+		AppendPictureName(&szName, psPicture);
 	}
-	bResult = cPicture.Save(szFileName.Text());
-	printf(bResult ? "%s\n" : "%s: can't be written\n", szFileName.Text());
-	fflush(stdout);
-	szFileName.Kill();
-	cPicture.Kill();
+	bResult = BuildLayer(pcTracer, &pStaged, psSize, psPicture, NULL, TREE_BUILDER_NONE, szName.Text());
+	szName.RemoveFromEnd((int)strlen(TREE_BUILDER_PICTURE));
+	if (bResult && (pcLayers != NULL))
+	{
+		szFileName.Init(szName.Text());
+		szFileName.Append(" layers.txt");
+		bResult = BuildLayersFile(pcTracer, pcLayers, psPicture->iTurn, szFileName.Text());
+		szFileName.Kill();
+		for (i = 0; bResult && (i < pcLayers->NumLayers()); i++)
+		{
+			szFileName.Init(szName.Text());
+			szFileName.Append(" layer ")->Append(i)->Append(TREE_BUILDER_PICTURE);
+			bResult = BuildLayer(pcTracer, &pStaged, psSize, psPicture, pcLayers, i, szFileName.Text());
+			szFileName.Kill();
+		}
+	}
+	szName.Kill();
 	return bResult;
 }
 
@@ -324,6 +479,7 @@ static bool BuildKind(int32 iKind, CTreeTracer* pcTracer, STreeBuilderOptions* p
 	STreeOwnSize		sOwn;
 	STreeSize			sSize;
 	STreePicture		sPicture;
+	CTreeLayers			cLayers;
 	bool				bResult;
 	int32				i;
 
@@ -347,15 +503,21 @@ static bool BuildKind(int32 iKind, CTreeTracer* pcTracer, STreeBuilderOptions* p
 	}
 	pGrown->GetSize(&sSize, sPicture.sDrawing.iToScale, &sOwn);
 	printf("%s: %d faces, %.1f fine cells high of %.1f and %.1f wide of %.1f\n", psKind->szName, pGrown->GetMesh()->NumFaces(), sSize.fHigh, psKind->fHigh, sSize.fWide, psKind->fWide);
-	bResult = true;
+	cLayers.Init();
+	bResult = (psOptions->iLayers == 0) || cLayers.Share(&pGrown, psOptions->iLayers);
+	if (!bResult)
+	{
+		printf("%s: it isn't grown, so it has no branches to make layers of\n", psKind->szName);
+	}
 	for (i = 0; bResult && (i < NumTreeStages()); i++)
 	{
 		if ((psOptions->iStage == TREE_BUILDER_NONE) || (psOptions->iStage == i))
 		{
 			sPicture.iStage = i;
-			bResult = BuildPicture(pGrown, &sSize, pcTracer, &sPicture, psOptions->szTo);
+			bResult = BuildPicture(pGrown, &sSize, pcTracer, &sPicture, (psOptions->iLayers == 0) ? NULL : &cLayers, psOptions->szTo);
 		}
 	}
+	cLayers.Kill();
 	return bResult;
 }
 

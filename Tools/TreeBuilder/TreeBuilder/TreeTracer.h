@@ -54,6 +54,15 @@ struct STreePixel
 typedef CArrayLargeTemplate<STreePixel>	CArrayTreePixel;
 
 
+//Where something's seen in a turn.
+struct STreeSeen
+{
+	float32	fX;		//The game's pixels from the turn's left and top.
+	float32	fY;
+	float32	fNear;	//How many fine cells nearer it is than the trunk's foot, along the ground's two ways together.
+};
+
+
 //Draws a tree in one of its turns, or in all of them, as the game sees it, on a clear ground.
 //
 //A path tracer: each ray goes on from what it meets, up to a few times, to find what light comes there from the sky, the sun and the rest of the
@@ -61,6 +70,9 @@ typedef CArrayLargeTemplate<STreePixel>	CArrayTreePixel;
 //
 //It's TREE_VIEW_WIDTH by TREE_VIEW_HEIGHT of the game's pixels for each turn.  One of a tree that's too big for that is as much bigger as it has to be, on
 //both sides alike.
+//
+//One of its layers can be drawn by itself (BeginLayer).  It has the light it has in the whole tree, with the shadows of the rest, and all of it's seen, as if the rest
+//were clear.
 //
 //The picture can be had after a few rays to a pixel and made smoother with more (AddRays).  How they're shared out makes no difference to it: it's the
 //same with as many in all.
@@ -70,6 +82,7 @@ protected:
 	CWorkerThreadJobs	mcJobs;		//All but two of the computer's threads, so it can still be used for something else.
 	CArrayTreePixel		masPixels;
 	CStagedTree*		mpcTree;	//Not held.
+	bool				mbLayer;	//Only the layer its tree has chosen.
 	STreeSize			msSize;
 	int32				miLeft;		//The game's pixels from its trunk's game cells' corner to the picture's edges,
 	int32				miTop;
@@ -85,8 +98,10 @@ public:
 	void	Kill(void);
 
 	void	Begin(CStagedTree* pcTree, const STreeSize* psSize, int32 iTurn, int32 iScale);
+	void	BeginLayer(CStagedTree* pcTree, const STreeSize* psSize, int32 iTurn, int32 iScale);	//The one that pcTree has chosen.
 	bool	AddRays(CColourPicture* pcDest, int32 iRays, int32* piStop);	//False if another thread stopped it (it set *piStop), and then it's to begin again.  piStop may be NULL.
 	int32	NumRays(void) const;
+	void	GetSeen(STreeSeen* psDest, SFloat32Vec3* psPosition, int32 iTurn);	//Somewhere in the tree's mesh.
 
 	void	AddRow(ARGB32* puiDest, int32 y, int32 iRays);	//For its own threads.
 

@@ -18,6 +18,9 @@
     <ClCompile Include="GrownTree.cpp">
       <Filter>Source\Tree</Filter>
     </ClCompile>
+    <ClCompile Include="TreeLayers.cpp">
+      <Filter>Source\Tree</Filter>
+    </ClCompile>
     <ClCompile Include="StagedTree.cpp">
       <Filter>Source\Tree</Filter>
     </ClCompile>
@@ -63,6 +66,9 @@
       <Filter>Source\Window</Filter>
     </ClInclude>
     <ClInclude Include="GrownTree.h">
+      <Filter>Source\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeLayers.h">
       <Filter>Source\Tree</Filter>
     </ClInclude>
     <ClInclude Include="StagedTree.h">

@@ -191,19 +191,25 @@ static SFloat32Vec3 GetSunLight(CStagedTree* pcTree, STreeMeeting* psMeeting, SF
 // The light that comes back along a ray.  False if it met nothing above the ground, so the picture's clear there.
 //
 //////////////////////////////////////////////////////////////////////////
-static bool TraceRay(SFloat32Vec3* psDest, CStagedTree* pcTree, SFloat32Vec3 sFrom, SFloat32Vec3 sWay, SFloat32Vec3* psSun, float32 fWidth, STreeRandom* psRandom)
+static bool TraceRay(SFloat32Vec3* psDest, CStagedTree* pcTree, bool bLayer, SFloat32Vec3 sFrom, SFloat32Vec3 sWay, SFloat32Vec3* psSun, float32 fWidth, STreeRandom* psRandom)
 {
 	STreeMeeting	sMeeting;
 	SFloat32Ray		sRay;
 	SFloat32Vec3	sShare;
 	bool			bThrough;
+	bool			bMet;
 	int32			i;
 
 	psDest->Zero();
 	sShare.Init(1.0f, 1.0f, 1.0f);
 	for (i = 0; i < TREE_BOUNCES; i++)
 	{
-		if (!sRay.Init(&sFrom, &sWay) || !pcTree->Meet(&sRay, fWidth, &sMeeting))
+		bMet = sRay.Init(&sFrom, &sWay);
+		if (bMet)
+		{
+			bMet = ((i == 0) && bLayer) ? pcTree->MeetLayer(&sRay, fWidth, &sMeeting) : pcTree->Meet(&sRay, fWidth, &sMeeting);
+		}
+		if (!bMet)
 		{
 			*psDest += Tint(sShare, GetSky(&sWay));
 			break;
@@ -288,6 +294,7 @@ void CTreeTracer::Init(void)
 	mcJobs.Init(Greater(Lesser(NumHardwareThreads() - 2, TREE_THREADS), 1));
 	masPixels.Init();
 	mpcTree = NULL;
+	mbLayer = false;
 	msSize = {1.0f, 0.0f, 0.0f};
 	miLeft = TREE_VIEW_LEFT;
 	miTop = TREE_VIEW_TOP;
@@ -342,6 +349,7 @@ void CTreeTracer::FitView(void)
 void CTreeTracer::Begin(CStagedTree* pcTree, const STreeSize* psSize, int32 iTurn, int32 iScale)
 {
 	mpcTree = pcTree;
+	mbLayer = false;
 	msSize = *psSize;
 	FitView();
 	miTurn = (iTurn == TREE_ALL_TURNS) ? 0 : iTurn;
@@ -350,6 +358,51 @@ void CTreeTracer::Begin(CStagedTree* pcTree, const STreeSize* psSize, int32 iTur
 	miRays = 0;
 	masPixels.Resize((lsize)GetWidth() * miHigh * miScale);
 	memset(masPixels.GetData(), 0, masPixels.NumElements() * sizeof(STreePixel));
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreeTracer::BeginLayer(CStagedTree* pcTree, const STreeSize* psSize, int32 iTurn, int32 iScale)
+{
+	Begin(pcTree, psSize, iTurn, iScale);
+	mbLayer = true;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// It undoes GetTreeWay, and then goes the other way from AddRay.
+//
+//////////////////////////////////////////////////////////////////////////
+void CTreeTracer::GetSeen(STreeSeen* psDest, SFloat32Vec3* psPosition, int32 iTurn)
+{
+	SFloat32Vec3	sPlace;
+
+	sPlace = *psPosition * msSize.fFit;
+	switch (iTurn)
+	{
+	case 0:
+		sPlace = SFloat32Vec3(sPlace.x, sPlace.z, sPlace.y);
+		break;
+
+	case 1:
+		sPlace = SFloat32Vec3(-sPlace.z, sPlace.x, sPlace.y);
+		break;
+
+	case 2:
+		sPlace = SFloat32Vec3(-sPlace.x, -sPlace.z, sPlace.y);
+		break;
+
+	case 3:
+		sPlace = SFloat32Vec3(sPlace.z, -sPlace.x, sPlace.y);
+		break;
+	}
+	psDest->fX = (sPlace.x - sPlace.y) * TREE_VIEW_X - miLeft;
+	psDest->fY = (sPlace.x + sPlace.y + 2.0f * TREE_MIDDLE) * TREE_VIEW_Y - sPlace.z * TREE_VIEW_UP - miTop;
+	psDest->fNear = sPlace.x + sPlace.y;
 }
 
 
@@ -379,7 +432,7 @@ void CTreeTracer::AddRay(STreePixel* psPixel, int32 x, int32 y, int32 iTurn, int
 	sFrom = SFloat32Vec3((fDown + fAcross) * 0.5f, (fDown - fAcross) * 0.5f, 0.0f);
 	sFrom += SFloat32Vec3(TREE_VIEW_BACK, TREE_VIEW_BACK, 1.0f) * fmaxf(TREE_START, msSize.fHigh + 1.0f);
 	sFrom = GetTreeWay(iTurn, sFrom) * (1.0f / msSize.fFit);
-	if (TraceRay(&sLight, mpcTree, sFrom, sWay, &sSun, 1.0f / (TREE_VIEW_X * miScale * msSize.fFit), &sRandom))
+	if (TraceRay(&sLight, mpcTree, mbLayer, sFrom, sWay, &sSun, 1.0f / (TREE_VIEW_X * miScale * msSize.fFit), &sRandom))
 	{
 		psPixel->sLight += sLight;
 		psPixel->iSeen++;

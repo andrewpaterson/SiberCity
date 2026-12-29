@@ -29,6 +29,7 @@ Run it from the repository's folder, or say where the picture goes:
     TreeBuilder --kind oak --stage dying --turn all --to "Oaks"
     TreeBuilder --kind cherry --age 12 --branch-angle 70 --seed 8 --to cherry.png
     TreeBuilder --kind sequoia --to-scale 30
+    TreeBuilder --kind birch --layers 13 --turn all
 
 | Option | Is | Without it |
 |---|---|---|
@@ -38,6 +39,7 @@ Run it from the repository's folder, or say where the picture goes:
 | `--scale` | pixels to one of the game's, each way, 1 to 16 | 4 |
 | `--rays` | rays to a pixel, 1 to 4096: more is smoother and slower | 48 |
 | `--to-scale` | how much of the real difference in height between the kinds shows, 0 to 100 percent: see [below](#stages-and-size) | 0 |
+| `--layers` | how many [layers](#layers) to draw it in as well as whole, 2 to 24, the trunk being one | only whole |
 | `--to` | the folder the pictures go in, or a file ending in `.png` for a single picture | `Pictures/Trees`, which git ignores |
 
 Every setting in the window is an option too, by its name: "Branch angle" is `--branch-angle`.  A tree's and a plant's aren't all the same, and
@@ -47,6 +49,30 @@ An option that won't do draws nothing, says which it is, and returns 1.
 A picture is `<kind> <stage> <turn>.png`, or `<kind> <stage>.png` with all four turns.  A turn is 188 by 224 of the game's pixels, as PaintCity
 draws a prop of 2 by 2 game cells.  The light stays where it is as the tree turns.  The same options draw the same picture each time, and the window
 saves exactly what its command draws.  A Windows build's can differ from a Linux one's in a pixel or so.
+
+## Layers
+
+`--layers` draws a tree in parts, for the wind to move each by itself.  One is the trunk.  Each of the others is a few branches that are near each
+other, with everything that grows on them.  Every part is drawn whole, with the light and the shadows it has in the tree, so when one moves aside
+what was behind it is there.
+
+A bough with more than two layers' share of the leaves counts as trunk, and its own branches are shared out.  A branch is in the same layer in
+every turn and stage.  A tree with few branches has fewer layers than were asked for.  A palm, a grass or another plant that's made and not grown
+has none.
+
+The parts are `<picture> layer <number>.png`, as large as the whole tree's picture, and layer 0 is the trunk.  `<picture> layers.txt` has a line for
+each layer in each turn, in the order they're drawn in, the farthest first:
+
+| Column | Is |
+|---|---|
+| `turn` | 1 to 4 |
+| `layer` | its number |
+| `depth` | how much nearer than the trunk it is, along x + y, in the game's `DEPTH_UNITS` |
+| `joint-x`, `joint-y` | where it leaves the trunk, in the game's pixels from the turn's left and top |
+| `middle-x`, `middle-y` | the middle of its leaves, the same way |
+| `weight` | its share of the tree's leaves, in thousandths |
+
+They're the grown tree's, so they're the same for a dead one.
 
 ## References for Painting
 
@@ -182,6 +208,7 @@ Look at several seeds and ages after changing one.  The window is the quickest w
 | `TreeBarks` | a species's bark as it greys |
 | `GrownTree` | a tree with everything on it, and which twig or leaf each face is part of |
 | `StagedTree` | it with what a stage takes away, and its colours |
+| `TreeLayers` | the trunk and the groups of branches it's drawn in |
 | `TreeTracer` | the view, the light and the path tracer |
 | `TreeSettings` | a tree's settings, and their options |
 | `TreePicture` | everything that says what a picture is of, and its command |

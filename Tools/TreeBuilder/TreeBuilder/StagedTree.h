@@ -34,6 +34,9 @@ struct STreeMeeting
 };
 
 
+class CTreeLayers;
+
+
 //The image of a sheet (CMeshSheet), linear.
 class CTreeSheet
 {
@@ -67,12 +70,20 @@ protected:
 	CTreeSheet			macSheets[MGH_NumSheets];
 	CTreeSheet			macSick[MGH_NumSheets];	//The leaves' and the petals' when they've turned.
 
+	CTreeLayers*		mpcLayers;	//Not held.  NULL when no layer's been chosen.
+	int32				miLayer;
+	Ptr<CMesh>			mpSeen;		//The layer's own faces, and all of the thick wood,
+	CArrayLargeInt		maiSeen;	//and which of its mesh's each of them is.
+	CMeshFaceTree		mcSeen;
+
 public:
 	void	Init(Ptr<CGrownTree> pGrown, const STreeStage* psStage);
 	void	Class(void) override;
 	void	Free(void) override;
 
 	bool	Meet(SFloat32Ray* psRay, float32 fWidth, STreeMeeting* psMeeting);	//fWidth is how much of the bark a pixel sees across.
+	void	ChooseLayer(CTreeLayers* pcLayers, int32 iLayer);	//For MeetLayer, before any thread asks it anything.
+	bool	MeetLayer(SFloat32Ray* psRay, float32 fWidth, STreeMeeting* psMeeting);	//As if the other layers were clear.
 	bool	IsBlocked(SFloat32Ray* psRay);
 
 protected:
@@ -82,6 +93,9 @@ protected:
 	int32	GetSheetSize(void);
 	void	BakeSheets(void);
 	void	BakeFoliage(int32 iSheet, const SSolidLeaf* psLeaf, const SSolidShade* psSick);
+	bool	Pick(CMeshFaceTree* pcFaces, CMesh* pcMesh, SFloat32Ray* psRay, SMeshFaceTreeHit* psHit);
+	bool	IsFront(int32 iFace, SFloat32Vec3* psWay);
+	void	Describe(SFloat32Ray* psRay, float32 fWidth, SMeshFaceTreeHit* psHit, STreeMeeting* psMeeting);
 	void	GetColour(SMeshFaceTreeHit* psHit, float32 fWidth, STreeMeeting* psMeeting);
 };
 

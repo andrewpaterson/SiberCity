@@ -1,0 +1,32 @@
+SiberCity: trees in layers that blow in the wind
+================================================
+
+Every large tree and pavement tree in the city becomes TreeBuilder's: a trunk and about 12 groups of branches, each its own picture and each on a
+spring. All the painted trees are replaced (the user's decision, 2026-12-29). PixelLab repaints the parts later. The birch of that day's trial is the
+model for shape, colours and movement. Shrubs, weeds, saplings and stumps stay as they are.
+
+It's 18 large trees (15 kinds, and the second oak, birch and plane) and 6 pavement ones, in 5 stages and 4 turns: 480 views.
+
+Steps
+-----
+1. TreeBuilder draws layers (--layers). BUILT 2026-12-29.
+2. The birch, complete: all turns and stages, and the second birch. A script in scripts/propmodels turns layers into the game's colours.
+3. The seven that are TreeBuilder's already: jacaranda, stinkwood, hook-thorn, Canary Island pine, viburnum, lilly pilly and laurel, with the same
+   seeds and settings.
+4. The painted ones: oak, plane, cherry, willow, ginkgo, poplar and pine. The cherry shows leaves between its flowers.
+5. The pavement trees: cherry, ginkgo, hook-thorn, jacaranda, plane and stinkwood, in about 6 layers each.
+6. Into the city's files: PaintCity packs the layers, and the whole trees replace the paintings, standing still until step 8.
+7. The springs, in SiberCityLib with tests: only for trees on the screen, one step a frame. One that comes into view is already moving.
+8. The wind and the drawing are AnimationPlan.txt's step 6. Then a full screen of trees is measured, before and after.
+9. Ready for PixelLab: a view's layers on one sheet of at most 256 by 256, and a script that cuts them apart again. One birch view is tried first.
+
+Decided
+-------
+- The new trees go into the game in step 6 and stand still until step 8.
+- On a dead tree only the branches move, about half as far as a leafy one's. Its trunk stands still.
+- The drawing takes each layer's picture, its dark edge's picture, one depth number, and for each frame a shift for each row and one up or down.
+  All the edges are drawn first and then all the layers, from the back to the front, in the order of their depths.
+
+Questions for the user
+----------------------
+None yet.
