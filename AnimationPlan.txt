@@ -141,6 +141,8 @@ Steps
       - All puffs are added up for each pixel, behind what's nearer, and mixed in once, in four flat thicknesses.
       - A kind of smoke is a row in a table: how long it lasts, how it rises and spreads, how thick it is and its tone, from
         black by steam's grey to white.
+      - Every vent has a size, height, thickness and length of its own, most of them small, and surges in its own time, as you
+        asked ("much better", 2026-12-29). The chimneys are all alike.
       - Left out: haze, where what's left of a puff goes into the coarse cells and lies in still yards. It took as long as
         all the rest and hardly showed. It may come back as fog or smog, much thicker.
       - The city's air is in CCityWindow for everything now, and W's arrows use it.

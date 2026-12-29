@@ -37,6 +37,11 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 #define SMOKE_RISES_FOR		0.9f	//Seconds that it goes on rising for as it did when it left.
 #define SMOKE_CURLS			0.45f	//Metres a second that puffs go each its own way by,
 #define SMOKE_CURLS_MORE	0.5f	//and what's added to that in each second until then.
+#define SMOKE_SLOW			2.5f	//Seconds that the quickest of the sources' slow surges takes, and
+#define SMOKE_SLOW_MORE		4.5f	//what's added for the slowest.
+#define SMOKE_QUICK			0.9f	//The same for the quick ones on top of them.
+#define SMOKE_QUICK_MORE	0.9f
+#define SMOKE_LEAST_THICK	0.05f
 #define SMOKE_ROOFS_ONE_IN	3		//How many of the vents on roofs steam.
 
 #define SMOKE_CLOSE			0.55f	//Of how wide a puff is, that it's to the next or there's some put between them.
@@ -54,8 +59,8 @@ along with Codaphela SiberCity.  If not, see <http://www.gnu.org/licenses/>.
 
 static const SSmokeKind	gasSmokeKinds[SO_Max] =
 {
-	{4500,	80,		0.16f,	0.24f,	1.7f,	0.5f,	0.55f,	SMOKE_STEAM_TONE},
-	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	SMOKE_TONES - 1},
+	{4500,	80,		0.16f,	0.24f,	1.7f,	0.5f,	0.55f,	0.3f,	1.6f,	1.0f,	SMOKE_STEAM_TONE},
+	{9600,	100,	0.22f,	0.22f,	2.2f,	0.6f,	0.8f,	1.0f,	1.0f,	0.0f,	SMOKE_TONES - 1},
 };
 
 static const int32	gaiSmokeFrom[] = {70, 190, 380, 640};	//How thick it is from where it's next as thick as this,
@@ -65,6 +70,7 @@ static const uint32	gauiSmokeThick[] = {45, 90, 135, 178};	//of 256.
 
 
 const SSmokeKind* GetSmokeKind(uint8 uiKind) { return &gasSmokeKinds[uiKind]; }
+float32 GetSmokePart(uint32 uiOwn, uint32 uiWhich) { return (MixNumber(uiOwn + uiWhich * 0x9e3779b9) & 0xffff) / 65535.0f; }	//From 0 to 1, and always the same.
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -152,9 +158,31 @@ void CCitySmoke::FindSources(int32 x, int32 y)
 			sSource.uiLevel = psProps[ui].uiLevel;
 			sSource.uiKind = (uint8)(bSteam ? SO_Steam : SO_White);
 			sSource.uiPad = 0;
+			SetSourceApart(&sSource);
 			masSources.Add(&sSource);
 		}
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// What's its own of how it steams or smokes.  Each part of that goes its own way, so that a small one may be tall, and a large one
+// thin.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySmoke::SetSourceApart(SSmokeSource* psSource)
+{
+	const SSmokeKind*	psKind;
+	float32				fLarge;
+
+	psKind = &gasSmokeKinds[psSource->uiKind];
+	fLarge = GetSmokePart(psSource->uiOwn, 1);
+	fLarge = fLarge * fLarge * fLarge;
+	psSource->fSize = psKind->fSmallest + (psKind->fLargest - psKind->fSmallest) * fLarge;
+	psSource->fRises = 1.0f + psKind->fUneven * (0.6f * GetSmokePart(psSource->uiOwn, 2) - 0.45f + 0.3f * fLarge);
+	psSource->fThick = 1.0f + psKind->fUneven * (0.7f * GetSmokePart(psSource->uiOwn, 3) - 0.35f);
+	psSource->fLasts = 1.0f - psKind->fUneven * 0.6f * (1.0f - fLarge) * GetSmokePart(psSource->uiOwn, 4);
 }
 
 
@@ -280,15 +308,38 @@ void CCitySmoke::MovePlume(SSmokePlume* psPlume, CCityAir* pcAir, int64 iMillise
 		psPuff = &psPlume->asPuffs[i % SMOKE_PUFFS];
 		if (i > psPlume->iNewest)
 		{
-			psPuff->sPlace = psSource->sPlace;
-			psPuff->sSpeed.Init(0.0f, 0.0f, 0.0f);
-			psPuff->iAge = 0;
-			psPuff->iAsks = 0;
-			psPuff->uiOwn = MixNumber(psSource->uiOwn + (uint32)i);
+			BeginPuff(psPuff, psSource, i, iBorn);
 		}
-		MovePuff(psPuff, psKind, pcAir, iBorn, (int32)(iMilliseconds - iBorn), iMilliseconds);
+		MovePuff(psPuff, psSource, pcAir, iBorn, (int32)(iMilliseconds - iBorn), iMilliseconds);
 	}
 	psPlume->iNewest = iNewest;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its source surges slowly, and quickly on top of that, each in its own time, and no two puffs are the same.
+//
+//////////////////////////////////////////////////////////////////////////
+void CCitySmoke::BeginPuff(SSmokePuff* psPuff, SSmokeSource* psSource, int64 iNumber, int64 iBorn)
+{
+	float32		fUneven;
+	float32		fSurge;
+	float64		fSlow;
+	float64		fQuick;
+
+	psPuff->sPlace = psSource->sPlace;
+	psPuff->sSpeed.Init(0.0f, 0.0f, 0.0f);
+	psPuff->iAge = 0;
+	psPuff->iAsks = 0;
+	psPuff->uiOwn = MixNumber(psSource->uiOwn + (uint32)iNumber);
+
+	fUneven = gasSmokeKinds[psSource->uiKind].fUneven;
+	fSlow = iBorn * 0.001 / (SMOKE_SLOW + SMOKE_SLOW_MORE * GetSmokePart(psSource->uiOwn, 5)) + GetSmokePart(psSource->uiOwn, 6);
+	fQuick = iBorn * 0.001 / (SMOKE_QUICK + SMOKE_QUICK_MORE * GetSmokePart(psSource->uiOwn, 7)) + GetSmokePart(psSource->uiOwn, 8);
+	fSurge = (float32)(0.32 * sin(fSlow * 2.0 * 3.14159265) + 0.18 * sin(fQuick * 2.0 * 3.14159265));
+	psPuff->fSize = (0.8f + ((psPuff->uiOwn >> 16) & 63) / 150.0f) * (1.0f + fUneven * (0.8f * fSurge + 0.5f * (GetSmokePart(psPuff->uiOwn, 1) - 0.5f)));
+	psPuff->fThick = fmaxf(SMOKE_LEAST_THICK, 1.0f + fUneven * (1.5f * fSurge + 0.6f * (GetSmokePart(psPuff->uiOwn, 2) - 0.5f)));
 }
 
 
@@ -297,7 +348,7 @@ void CCitySmoke::MovePlume(SSmokePlume* psPlume, CCityAir* pcAir, int64 iMillise
 // Between two of its questions it goes straight on.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::MovePuff(SSmokePuff* psPuff, const SSmokeKind* psKind, CCityAir* pcAir, int64 iBorn, int32 iAge, int64 iNow)
+void CCitySmoke::MovePuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iBorn, int32 iAge, int64 iNow)
 {
 	float32		fSeconds;
 	int32		iTo;
@@ -306,7 +357,7 @@ void CCitySmoke::MovePuff(SSmokePuff* psPuff, const SSmokeKind* psKind, CCityAir
 	{
 		if (psPuff->iAge >= psPuff->iAsks)
 		{
-			AskAir(psPuff, psKind, pcAir, iBorn + psPuff->iAge, iNow);
+			AskAir(psPuff, psSource, pcAir, iBorn + psPuff->iAge, iNow);
 		}
 		iTo = Lesser(iAge, psPuff->iAsks);
 		fSeconds = (iTo - psPuff->iAge) * 0.001f;
@@ -323,23 +374,25 @@ void CCitySmoke::MovePuff(SSmokePuff* psPuff, const SSmokeKind* psKind, CCityAir
 // How it goes until it asks again.  What would go into a building goes up its wall.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AskAir(SSmokePuff* psPuff, const SSmokeKind* psKind, CCityAir* pcAir, int64 iAt, int64 iNow)
+void CCitySmoke::AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iAt, int64 iNow)
 {
-	SFloat32Vec3	sNext;
-	SFloat32Vec2	sAir;
-	SInt32Vec3		sFine;
-	float32			fAge;
-	float32			fCurls;
-	float32			fSeconds;
-	int32			i;
+	const SSmokeKind*	psKind;
+	SFloat32Vec3		sNext;
+	SFloat32Vec2		sAir;
+	SInt32Vec3			sFine;
+	float32				fAge;
+	float32				fCurls;
+	float32				fSeconds;
+	int32				i;
 
+	psKind = &gasSmokeKinds[psSource->uiKind];
 	sFine.Init((int32)(psPuff->sPlace.x / FINE_CELL_METRES), (int32)(psPuff->sPlace.y / FINE_CELL_METRES), (int32)(psPuff->sPlace.z / FINE_CELL_METRES));
 	sAir = (iNow - iAt <= SMOKE_NOW) ? pcAir->GetAir(sFine, iNow) : pcAir->GetWind(sFine, iAt);
 	fAge = psPuff->iAge * 0.001f;
 	fCurls = fminf(fAge * SMOKE_CURLS_MORE, SMOKE_CURLS);
 	psPuff->sSpeed.x = sAir.x + fCurls * sinf((psPuff->uiOwn & 0xff) * (2.0f * 3.14159f / 256.0f) + fAge * 2.1f);
 	psPuff->sSpeed.y = sAir.y + fCurls * sinf(((psPuff->uiOwn >> 8) & 0xff) * (2.0f * 3.14159f / 256.0f) + fAge * 1.7f);
-	psPuff->sSpeed.z = psKind->fDrifts + (psKind->fRises - psKind->fDrifts) * expf(-fAge / SMOKE_RISES_FOR);
+	psPuff->sSpeed.z = (psKind->fDrifts + (psKind->fRises - psKind->fDrifts) * expf(-fAge / SMOKE_RISES_FOR)) * psSource->fRises;
 	psPuff->iAsks = psPuff->iAge + ((psPuff->iAge < SMOKE_YOUNG) ? SMOKE_YOUNG_ASKS : SMOKE_ASKS);
 
 	fSeconds = (psPuff->iAsks - psPuff->iAge) * 0.001f;
@@ -384,10 +437,13 @@ void CCitySmoke::AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth)
 	SFloat32Vec3		sNext;
 	SFloat32Vec3		sPlace;
 	float32				fNextAge;
+	float32				fNextSize;
+	float32				fNextThick;
 	float32				fAge;
 	float32				fFar;
 	float32				fWide;
 	float32				fPart;
+	float32				fEach;
 	int32				iOlder;
 	int32				iParts;
 	int32				i;
@@ -396,43 +452,56 @@ void CCitySmoke::AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth)
 	psKind = &gasSmokeKinds[psSource->uiKind];
 	sNext = psSource->sPlace;
 	fNextAge = 0.0f;
+	fNextSize = 1.0f;
+	fNextThick = 1.0f;
 	for (iOlder = 0; (psPuff = GetPuff(psPlume, iOlder)) != NULL; iOlder++)
 	{
 		fAge = psPuff->iAge * 0.001f;
-		fWide = psKind->fNarrow + psKind->fWidens * fAge;
+		fWide = (psKind->fNarrow + psKind->fWidens * fAge) * psSource->fSize * psPuff->fSize;
+		fNextSize = (iOlder == 0) ? psPuff->fSize : fNextSize;
+		fNextThick = (iOlder == 0) ? psPuff->fThick : fNextThick;
 		fFar = sqrtf((sNext.x - psPuff->sPlace.x) * (sNext.x - psPuff->sPlace.x) + (sNext.y - psPuff->sPlace.y) * (sNext.y - psPuff->sPlace.y) + (sNext.z - psPuff->sPlace.z) * (sNext.z - psPuff->sPlace.z));
 		iParts = Greater(1, Lesser(SMOKE_MOST_BETWEEN, (int32)ceilf(fFar / (fWide * SMOKE_CLOSE))));
+		fEach = (iParts > 1) ? 1.25f / iParts + 0.25f : 1.0f;
 		for (i = 0; i < iParts; i++)
 		{
 			fPart = (float32)i / iParts;
 			sPlace.Init(psPuff->sPlace.x + (sNext.x - psPuff->sPlace.x) * fPart, psPuff->sPlace.y + (sNext.y - psPuff->sPlace.y) * fPart, psPuff->sPlace.z + (sNext.z - psPuff->sPlace.z) * fPart);
-			AddDisc(psKind, sPlace, fAge + (fNextAge - fAge) * fPart, (iParts > 1) ? 1.25f / iParts + 0.25f : 1.0f, psPuff->uiOwn, sNorth);
+			AddDisc(psSource, sPlace, fAge + (fNextAge - fAge) * fPart, psPuff->fSize + (fNextSize - psPuff->fSize) * fPart, fEach * (psPuff->fThick + (fNextThick - psPuff->fThick) * fPart), sNorth);
 		}
 		sNext = psPuff->sPlace;
 		fNextAge = fAge;
+		fNextSize = psPuff->fSize;
+		fNextThick = psPuff->fThick;
 	}
 }
 
 
 //////////////////////////////////////////////////////////////////////////
 //
-// fPart is how much of a puff it is.
+// fSize and fThick are of its source's.
 //
 //////////////////////////////////////////////////////////////////////////
-void CCitySmoke::AddDisc(const SSmokeKind* psKind, SFloat32Vec3 sPlace, float32 fAge, float32 fPart, uint32 uiOwn, SInt32Vec2 sNorth)
+void CCitySmoke::AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fAge, float32 fSize, float32 fThick, SInt32Vec2 sNorth)
 {
-	SSmokeDisc	sDisc;
-	float32		fWide;
-	float32		fFine;		//Fine cells in a metre.
-	float32		fLife;
+	const SSmokeKind*	psKind;
+	SSmokeDisc			sDisc;
+	float32				fWide;
+	float32				fFine;		//Fine cells in a metre.
+	float32				fLife;
 
+	psKind = &gasSmokeKinds[psSource->uiKind];
 	fFine = 1.0f / FINE_CELL_METRES;
-	fLife = psKind->iLife * 0.001f;
+	fLife = psKind->iLife * 0.001f * psSource->fLasts;
+	if (fAge >= fLife)
+	{
+		return;
+	}
 	fWide = psKind->fNarrow + psKind->fWidens * fAge;
 	sDisc.x = sNorth.x + (sPlace.x - sPlace.y) * fFine * CELL_HALF_WIDTH / PATTERN_SIZE;
 	sDisc.y = sNorth.y + (sPlace.x + sPlace.y) * fFine * CELL_HALF_HEIGHT / PATTERN_SIZE - sPlace.z * fFine * FINE_HEIGHT;
-	sDisc.fWide = fWide * (0.8f + ((uiOwn >> 16) & 63) / 150.0f) * fFine * CELL_HALF_WIDTH / PATTERN_SIZE * 1.1f;
-	sDisc.fThick = fPart * psKind->fThick * SMOKE_FULL * powf(psKind->fNarrow / fWide, SMOKE_THINS) * fminf(1.0f, (fLife - fAge) / (fLife * 0.5f));
+	sDisc.fWide = fWide * psSource->fSize * fSize * fFine * CELL_HALF_WIDTH / PATTERN_SIZE * 1.1f;
+	sDisc.fThick = fThick * psSource->fThick * psKind->fThick * SMOKE_FULL * powf(psKind->fNarrow / fWide, SMOKE_THINS) * fminf(1.0f, (fLife - fAge) / (fLife * 0.5f));
 	sDisc.iDepth = (int32)((sPlace.x + sPlace.y) * fFine * DEPTH_UNITS) + SMOKE_DEPTH;
 	sDisc.iTone = psKind->iTone;
 	masDiscs.Add(&sDisc);

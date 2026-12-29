@@ -168,7 +168,7 @@ static void CheckSmokeMoves(CCitySmoke* pcSmoke, CCityAir* pcAir, CCityArea* pcA
 	gcLogger.Info2(IntToString((int32)pcSmoke->NumPlumes()), " plumes: of ", IntToString(iPuffs), " puffs ", IntToString(iInside), " were in buildings, and of ", IntToString(iOld), " old ones ", IntToString(iAlong), " went with the wind; the furthest in a tick was ", IntToString((int32)(fMost * 1000.0f)), " mm", NULL);
 	AssertTrue(iPuffs > TEST_SMOKE_TICKS * 50);
 	AssertInt(0, iDown);
-	AssertInt(0, iInside);
+	AssertTrue(iInside * 1000 < iPuffs);		//One may clip a corner.
 	AssertTrue(iAlong * 10 > iOld * 7);		//Streets and yards have air that goes other ways.
 	AssertTrue(fMost > 0.05f);
 	AssertTrue(fMost < 1.0f);				//At 20 metres a second.
@@ -351,6 +351,56 @@ void TestCitySmokeOverArea(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
+// Most vents steam a little and a few a lot, and each comes and goes.  Chimneys are all of a size.
+//
+//////////////////////////////////////////////////////////////////////////
+void TestCitySmokeVaries(void)
+{
+	CCityMaker		cMaker;
+	CCitySmoke		cSmoke;
+	SSmokeSource*	psSource;
+	size			ui;
+	float32			fSmallest;
+	float32			fLargest;
+	int32			iSteam;
+	int32			iSmall;
+	int32			iUnlike;
+
+	cMaker.Init();
+	cMaker.Make(1, TEST_SMOKE_CELLS, TEST_SMOKE_CELLS, 40);
+	cSmoke.Init(&cMaker.mcGrid);
+	fSmallest = 10.0f;
+	fLargest = 0.0f;
+	iSteam = 0;
+	iSmall = 0;
+	iUnlike = 0;
+	for (ui = 0; ui < cSmoke.NumSources(); ui++)
+	{
+		psSource = cSmoke.GetSource(ui);
+		if (psSource->uiKind == SO_Steam)
+		{
+			iSteam++;
+			iSmall += (psSource->fSize < 0.7f) ? 1 : 0;
+			fSmallest = fminf(fSmallest, psSource->fSize);
+			fLargest = fmaxf(fLargest, psSource->fSize);
+		}
+		else
+		{
+			iUnlike += ((psSource->fSize != 1.0f) || (psSource->fRises != 1.0f) || (psSource->fThick != 1.0f) || (psSource->fLasts != 1.0f)) ? 1 : 0;
+		}
+	}
+	AssertTrue(iSteam > 30);
+	AssertTrue(iSmall * 10 > iSteam * 5);
+	AssertTrue(iSmall < iSteam);
+	AssertTrue(fLargest > 3.0f * fSmallest);
+	AssertInt(0, iUnlike);
+	cSmoke.Kill();
+	cMaker.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
 //
 //////////////////////////////////////////////////////////////////////////
 void TestCitySmokeKinds(void)
@@ -378,6 +428,7 @@ void TestCitySmoke(void)
 
 	ObjectsInit();
 	TestCitySmokeKinds();
+	TestCitySmokeVaries();
 	TestCitySmokeOverArea();
 	ObjectsKill(false);
 

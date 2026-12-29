@@ -46,6 +46,9 @@ struct SSmokeKind
 	float32		fRises;		//Metres a second as it leaves,
 	float32		fDrifts;	//and in the end.
 	float32		fThick;
+	float32		fSmallest;	//Of all that, how large the smallest source's is,
+	float32		fLargest;	//and the largest's.  Most are nearer the smallest.
+	float32		fUneven;	//How much each comes and goes, and its puffs differ: 0 is hardly.
 	int32		iTone;		//Of SMOKE_TONES: 0 is black, SMOKE_STEAM_TONE is steam's and the last is white.
 };
 
@@ -60,6 +63,10 @@ struct SSmokeSource
 	uint8			uiKind;		//ESmokeKind.
 	uint16			uiPad;
 	uint32			uiOwn;		//A number of its own, so that no two go together.
+	float32			fSize;		//Of its kind's: how wide its puffs are,
+	float32			fRises;		//how fast they rise,
+	float32			fThick;		//how thick they are,
+	float32			fLasts;		//and how much of their life they're seen for.
 };
 
 
@@ -69,6 +76,8 @@ struct SSmokePuff
 	SFloat32Vec3	sSpeed;		//Metres a second, from when it last asked the air.
 	int32			iAge;		//Milliseconds.
 	int32			iAsks;		//At what age it asks again.
+	float32			fSize;		//Of its source's, and
+	float32			fThick;		//the same.
 	uint32			uiOwn;
 };
 
@@ -133,14 +142,16 @@ public:
 
 protected:
 	void			FindSources(int32 x, int32 y);
+	void			SetSourceApart(SSmokeSource* psSource);
 	bool			IsShown(CCityArea* pcArea, SSmokeSource* psSource, int32 iReach);
 	SSmokePlume*	WantPlume(size uiSource);
 	void			MovePlume(SSmokePlume* psPlume, CCityAir* pcAir, int64 iMilliseconds);
-	void			MovePuff(SSmokePuff* psPuff, const SSmokeKind* psKind, CCityAir* pcAir, int64 iBorn, int32 iAge, int64 iNow);
-	void			AskAir(SSmokePuff* psPuff, const SSmokeKind* psKind, CCityAir* pcAir, int64 iAt, int64 iNow);
+	void			BeginPuff(SSmokePuff* psPuff, SSmokeSource* psSource, int64 iNumber, int64 iBorn);
+	void			MovePuff(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iBorn, int32 iAge, int64 iNow);
+	void			AskAir(SSmokePuff* psPuff, SSmokeSource* psSource, CCityAir* pcAir, int64 iAt, int64 iNow);
 	bool			IsInBuilding(CCityAir* pcAir, SFloat32Vec3 sPlace);
 	void			AddDiscs(SSmokePlume* psPlume, SInt32Vec2 sNorth);
-	void			AddDisc(const SSmokeKind* psKind, SFloat32Vec3 sPlace, float32 fAge, float32 fPart, uint32 uiOwn, SInt32Vec2 sNorth);
+	void			AddDisc(SSmokeSource* psSource, SFloat32Vec3 sPlace, float32 fAge, float32 fSize, float32 fThick, SInt32Vec2 sNorth);
 	void			MakeColours(bool bBlueFirst);
 	void			AddUp(const SAreaRows* psRows, SSmokeDisc* psDisc, int32 iTop, int32 iEnd);
 	void			MixRow(const SAreaRows* psRows, int32 y);
@@ -148,6 +159,7 @@ protected:
 
 
 const SSmokeKind*	GetSmokeKind(uint8 uiKind);
+float32				GetSmokePart(uint32 uiOwn, uint32 uiWhich);
 
 
 #endif // __CITY_SMOKE_H__
