@@ -1,6 +1,6 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built. Stopped there on your word
-Next: step 6, when you say so. Another session is trying out how trees sway: it would make their
-      layers, and the wind and the drawing would be done here, if you agree to that
+Next: you look at the wind, which step 6 needs and is built. Then the rest of step 6, when you say so. The trees'
+      layers are TreeLayersPlan.txt's, by another session: the wind and the drawing of them moving are done here
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
 ==========================================================================================
@@ -106,30 +106,23 @@ Steps
    a. Light: tubes that buzz and fail, screens that light the room, headlights on the road, reflections that shimmer.
    b. Rain: falling, its rings in puddles, drips from ledges. It comes and goes, and the ground is only wet after it. It
       mustn't fall in rooms that are looked down into, so what's over a place is asked of the grid and kept for each cell.
-   The wind, before c and d. It's a very coarse fluid that blows among the buildings (your decision, 2026-12-29). What's
-   below it is what I propose, from a trial on the real city (~/tmp/wind on the Linux PC: Wind.cpp and grains.png).
-      - A flat sheet seen from above, 144 by 144 for the whole city: a square is 4 game cells, 7 m, a side. A step takes
-        1.2 ms on one thread, and 5 steps a second are enough, so it goes on a thread of its own.
-      - Its wind is 0.98 the same as that of a sheet with a square for each game cell, which takes 33 ms. 10.5 m is 0.95
-        the same and 14 m 0.93, but at 14 m the narrow streets and the lee of buildings blur.
-      - Each side of a square keeps how much of it is open, so that an alley narrower than a square still lets air by.
-      - Air goes under what's open at the street's level, such as the raised railway, and over the roofs: a street has its
-        wind back after about 35 m. Without these two the middle of the city was dead still.
-      - Gusts come in from outside, and the open wind is what blows over the roofs. Rooms have none.
-      - It's asked for a place, a height and a time, and gives a direction and a strength along x and y, as FirePlan.txt
-        needs. The trees' one number is worked out from that. The last 10 seconds are kept, as the trees ask for times
-        that have gone by. It goes by the animation's clock, in steps of a fixed length.
-   The street's air, over the part that's in view (you asked whether it could be finer there, 2026-12-29). What I propose, from ~/tmp/wind's
-   Street.cpp and street.gif.
-      - A second flat sheet, 128 by 128 over 32 by 32 game cells round the view: 0.44 m a square, four to a game cell. It's
-        the lowest few metres. A step takes 0.6 ms, 20 times a second, on the wind's thread.
-      - It takes the city's coarse wind at its edges, and goes back to it in about 3 s. What's higher up, such as the tops of
-        trees and smoke over roofs, asks the coarse one.
-      - Walls and whatever stands in the street are in it, so it curls round corners, kiosks and parked vehicles.
-      - Vehicles draw the air along. At the game's speeds it's 2.1 m/s within 1 m of one that's moving, 1.4 at 1 to 2 m and
-        0.9 at 2 to 4 m, and is still again after about 4 s. People walking are left out.
-      - As the view moves the sheet goes with it by whole squares, and what comes in starts from the coarse wind. Nothing
-        that changes the city may ask it, as it depends on where the user looks.
+   The wind, before c and d. BUILT 2026-12-29, on your word: a coarse fluid that blows among the buildings, and a finer one in
+   the street that's looked at. Nothing uses it yet: "street arrows.gif" and "city arrows.gif" in ~/tmp/wind show it.
+      - CCityWind is a flat sheet seen from above, 144 by 144 for the whole city: a square is 4 game cells, 7 m, a side. A
+        step takes 1.2 ms, 5 times a second. In a trial it was 0.98 the same as a sheet with a square for each game cell.
+      - Each side of a square keeps how much of it is open, so that an alley narrower than a square still lets air by, and
+        slows it.
+      - Air goes under what's raised, between pillars and over the roofs: a street has its wind back after about 35 m.
+      - Gusts roll over the city and come down everywhere. Rooms have none.
+      - CStreetAir is a second sheet, 128 by 128 over 32 by 32 game cells round the view: 0.44 m a square. It's the lowest few
+        metres, 20 times a second. It goes round corners, kiosks and vehicles, and vehicles draw it along. It goes back to
+        the city's wind in about 3 s.
+      - CCityAir has both, and a thread that works the next step out while this one's shown: a frame waits 0.02 ms. GetWind
+        is the city's, at up to 10 seconds ago, for trees and what's high up. GetAir has the street's in it. Both are given a
+        place with a height and the animation's clock, and give metres a second along x and y.
+      - Nothing that changes the city may ask GetAir, as the street's air depends on where the user looks.
+      - Whoever uses it first puts a CCityAir in CCityWindow and calls MoveTo before the area's drawn. The trees' one number
+        is worked out from GetWind then.
    c. Smoke that drifts with that wind, partly see-through. Steam is in FirePlan.txt too (its step 3), and is built once.
    d. Trees, washing, awnings and hanging signs that move in that wind. The trees are PixelLab's paintings, so they're bent
       by script, and one is tried first: bent pixels may look torn.

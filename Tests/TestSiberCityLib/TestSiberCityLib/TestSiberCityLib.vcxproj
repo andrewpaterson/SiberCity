@@ -155,6 +155,8 @@
     <ClCompile Include="TestViewFit.cpp" />
     <ClCompile Include="TestAirSheet.cpp" />
     <ClCompile Include="TestCityWind.cpp" />
+    <ClCompile Include="TestStreetAir.cpp" />
+    <ClCompile Include="TestCityAir.cpp" />
     <ClCompile Include="TestTreeSprings.cpp" />
     <ClCompile Include="TestFinePattern.cpp" />
     <ClCompile Include="TestGroundMaker.cpp" />

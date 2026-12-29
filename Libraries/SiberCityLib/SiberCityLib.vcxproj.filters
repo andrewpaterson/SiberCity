@@ -486,6 +486,12 @@
     <ClCompile Include="TreeLayerViews.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
+    <ClCompile Include="CityAir.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="StreetAir.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
     <ClCompile Include="CityWind.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
@@ -1005,6 +1011,12 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="TreeLayerViews.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="CityAir.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="StreetAir.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="CityWind.h">
