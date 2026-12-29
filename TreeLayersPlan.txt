@@ -24,10 +24,10 @@ Steps
    - At rest the layers are the trees in Pictures/Props to the pixel, except for some dark edge under low branches: 1 to 12% of a tree's pixels.
      PaintCity takes it from under the roots, and the game's edges have it again. It'd only be seen by changing from one to the other.
 7. The springs, in SiberCityLib with tests: only for trees on the screen. One that comes into view is already moving. BUILT 2026-12-29.
-   - TreeSprings.h moves a tree's layers in steps of 16 ms of the animation's clock, so what it does doesn't go by how often it's drawn.
-   - TreeLayerViews.h reads the layers and cuts them out of their sheets.
-   - CTreeWind is the wind, for step 8 to fill in: its strength at a place and a time.
-8. The wind and the drawing are AnimationPlan.txt's step 6. Then a full screen of trees is measured, before and after.
+   - SwaySprings.h (TreeSprings.h until 2026-12-30) moves a tree's layers in steps of 16 ms of the animation's clock, so what it does doesn't go by how often it's drawn.
+   - SwayLayers.h reads the layers and cuts them out of their sheets.
+   - CSwayWind is the wind: how it blows at a place and a time.
+8. The wind and the drawing. BUILT 2026-12-30 as AnimationPlan.txt's d1 to d4, which say how and what it takes.
 9. Ready for PixelLab: a view's layers on one sheet of at most 256 by 256, and a script that cuts them apart again. One birch view is tried first.
    BUILT 2026-12-29: treesheets.py takes a view out and puts it back painted, with only its colours changed.
 10. The trial: the lush birch's first turn, painted by PixelLab's "edit". DONE 2026-12-29, in 8 generations, and none of it is in the game yet.
@@ -58,8 +58,7 @@ Decided
 - Leaves are near their real length. The viburnum's were 69 cm long (the user saw it), as ProceduralLib's bushes have few joints for their height.
 - The new trees go into the game in step 6 and stand still until step 8.
 - On a dead tree only the branches move, about half as far as a leafy one's. Its trunk stands still.
-- The drawing takes each layer's picture, its dark edge's picture, one depth number, and for each frame a shift for each row and one up or down.
-  All the edges are drawn first and then all the layers, from the back to the front, in the order of their depths.
+- The layers are drawn from the back to the front, in the order of their depths, each bent as its spring has it.
 
 - A program repaints the trees, on TreeBuilder's shapes, and PixelLab doesn't (decided 2026-12-29).
 - They have a few broad tones with small leaf marks, lit tops and dark undersides (decided 2026-12-29).

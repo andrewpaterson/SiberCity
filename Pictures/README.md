@@ -12,7 +12,7 @@ it. The guides have them, so most of the city is painted by these few.
 part of a pattern's picture: it's drawn over the level it stands on.
 
 `Layers` holds the trees again, each cut into its trunk and groups of its branches, for the wind to move. `<tree>.txt` says where each goes and how near
-it is (`TreeLayerViews.h`). `PaintCity props finish` writes both with the tree's sheet in `Props`.
+it is (`SwayLayers.h`). `PaintCity props finish` writes both with the tree's sheet in `Props`.
 
 `People` holds the parts people are put together from, 48 pixels high in all: `Legs` (below the knees), `Middle`, `Top`
 (with the arms), `Pack` and `Head`, a sheet for each style. `PaintCity people finish` makes them, with `PeopleTables.h`, which

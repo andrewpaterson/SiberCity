@@ -43,7 +43,10 @@ struct SAreaItem
 struct SAreaLook
 {
 	size			uiLook;		//Of its picture's.
-	CRunPicture*	pcInstead;	//What's drawn in place of its picture, or NULL.
+	CRunPicture*	pcInstead;	//What's drawn in place of its picture, or NULL,
+	SInt32Vec2		sInstead;	//where that is from its picture's place,
+	int32			iInstead;	//and how much nearer the corner of its depths is.
+	bool			bNearer;	//It's only drawn where it isn't behind what's there, as it's more than one game cell's.
 };
 
 

@@ -31,6 +31,7 @@ along with Codaphela MakeCity.  If not, see <http://www.gnu.org/licenses/>.
 #include "BaseLib/TypeNames.h"
 #include "SiberCityLib/AreaChanges.h"
 #include "SiberCityLib/AreaDoors.h"
+#include "SiberCityLib/AreaSways.h"
 #include "SiberCityLib/AreaMovers.h"
 #include "SiberCityLib/CityFileWriter.h"
 #include "SiberCityLib/CityMaker.h"
@@ -381,6 +382,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	CAreaMovers				cMovers;
 	CAreaChanges			cChanges;
 	CAreaDoors				cDoors;
+	CAreaSways				cSways;
 	CCityAir				cAir;
 	CCitySmoke				cSmoke;
 	Ptr<CCityArea>			pArea;
@@ -394,6 +396,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	cMovers.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
 	cChanges.Init(&pcMaker->mcGrid, pcStore, &pcMaker->mcRooms);
 	cDoors.Init(pcStore);
+	cSways.Init(&pcMaker->mcGrid, pcStore, psOptions->szPictures);
 	cAir.Init(&pcMaker->mcGrid, false);
 	cSmoke.Init(&pcMaker->mcGrid);
 	pArea = OTMalloc<CCityArea>(&pcMaker->mcGrid, pcStore, psOptions->sViewSize.x, psOptions->sViewSize.y);
@@ -401,6 +404,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	pArea->Choose(psOptions->sView, psOptions->iLevels, SInt32Vec2(0, 0), CITY_AREA_OWN_GROUND);
 	cChanges.Find(pArea);
 	cDoors.Find(pArea);
+	cSways.Find(pArea, NULL);
 	iFrame = 0;
 	iMilliseconds = 0;
 	do
@@ -408,6 +412,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 		cChanges.Choose(pArea, &pSimulation, pSimulation->GetTicks());
 		cDoors.Choose(pArea, &pSimulation, pSimulation->GetTicks());
 		cAir.MoveTo(iMilliseconds, pArea->GetMiddle(), pSimulation->GetTraffic());
+		cSways.Choose(pArea, &cAir, iMilliseconds, NULL);
 		cMovers.Find(pArea, &pSimulation, pSimulation->GetTicks(), &cAir, iMilliseconds);
 		cSmoke.Find(&pArea, &cAir, iMilliseconds, &cMovers, cMovers.GetFlames());
 		pArea->Draw(&cSmoke);
@@ -425,6 +430,7 @@ static bool SaveView(CCityMaker* pcMaker, CPictureStore* pcStore, SMakeCityOptio
 	pArea = NULL;
 	cSmoke.Kill();
 	cAir.Kill();
+	cSways.Kill();
 	cDoors.Kill();
 	cChanges.Kill();
 	cMovers.Kill();

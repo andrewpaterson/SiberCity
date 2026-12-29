@@ -23,6 +23,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "RunPicture.h"
 
 
+#define DEPTH_BEHIND	(DEPTH_UNITS * 3 / 2)	//What something stands on and leans against is as near as it is, or a little nearer.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // How near what moves is becomes its pixels' depths, once all that moves is drawn.  What was there is kept in its place: 0 where there was
@@ -110,6 +113,64 @@ void CRunPicture::Kill(void)
 	mauiColours.Kill();
 	mauiRows.Kill();
 	masRuns.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// In place of what it had: all of a picture that's as big as that and has depths, as another is made in every frame.  Whatever its colours have where
+// they're opaque is made so.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRunPicture::Remake(const ARGB32* psColours, const uint16* puiDepths, int32 iWidth, int32 iHeight, bool bBlueFirst)
+{
+	SPixelRun*	psRun;
+	uint32*		puiTo;
+	uint16*		puiDepthsTo;
+	uint32		uiRuns;
+	uint32		uiPixels;
+	int32		x;
+	int32		y;
+
+	masRuns.ReInit();
+	mauiRows.ReInit();
+	mauiColours.Resize((size)iWidth * iHeight);
+	mauiDepths.Resize((size)iWidth * iHeight);
+	puiTo = mauiColours.GetData();
+	puiDepthsTo = mauiDepths.GetData();
+	uiPixels = 0;
+	for (y = 0; y < iHeight; y++)
+	{
+		uiRuns = (uint32)masRuns.NumElements();
+		mauiRows.Add(&uiRuns);
+		x = 0;
+		while (x < iWidth)
+		{
+			if (psColours[x] == COLOUR_CLEAR)
+			{
+				x++;
+				continue;
+			}
+			psRun = masRuns.Add();
+			psRun->iX = (int16)x;
+			psRun->iY = (int16)y;
+			psRun->bDepths = true;
+			psRun->uiFirst = uiPixels;
+			for (; (x < iWidth) && (psColours[x] != COLOUR_CLEAR); x++)
+			{
+				puiTo[uiPixels] = GetOrderedColour(psColours[x], bBlueFirst) | COLOUR_OPAQUE;
+				puiDepthsTo[uiPixels] = (uint16)(puiDepths[x] - 1);
+				uiPixels++;
+			}
+			psRun->uiPixels = (uint16)(uiPixels - psRun->uiFirst);
+		}
+		psColours += iWidth;
+		puiDepths += iWidth;
+	}
+	uiRuns = (uint32)masRuns.NumElements();
+	mauiRows.Add(&uiRuns);
+	mauiColours.Resize(uiPixels);
+	mauiDepths.Resize(uiPixels);
 }
 
 
@@ -287,3 +348,47 @@ void CRunPicture::DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDe
 		}
 	}
 }
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The same, but only where it isn't behind what's there already by more than DEPTH_BEHIND.
+//
+//////////////////////////////////////////////////////////////////////////
+void CRunPicture::DrawNearer(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDepth)
+{
+	const SPixelRun*	psRun;
+	const SPixelRun*	psEnd;
+	size				uiAt;
+	size				uiFirst;
+	int32				iFrom;
+	int32				iTo;
+	int32				iLeft;
+	int32				iNear;
+	int32				i;
+
+	iFrom = Greater(0, psRows->iTop - sPlace.y);
+	iTo = Lesser(GetHeight(), psRows->iEnd - sPlace.y);
+	if (iFrom >= iTo)
+	{
+		return;
+	}
+	psEnd = masRuns.GetData() + *mauiRows.Get((size)iTo);
+	for (psRun = masRuns.GetData() + *mauiRows.Get((size)iFrom); psRun < psEnd; psRun++)
+	{
+		iLeft = Greater(0, sPlace.x + psRun->iX);
+		i = Lesser(psRows->iWidth, sPlace.x + psRun->iX + psRun->uiPixels) - iLeft;
+		uiAt = (size)(sPlace.y + psRun->iY) * psRows->iWidth + iLeft;
+		uiFirst = (size)psRun->uiFirst + (iLeft - sPlace.x - psRun->iX);
+		for (; i > 0; i--, uiAt++, uiFirst++)
+		{
+			iNear = iDepth + mauiDepths.GetData()[uiFirst];
+			if (iNear + DEPTH_BEHIND >= psRows->piDepths[uiAt])
+			{
+				psRows->puiColours[uiAt] = mauiColours.GetData()[uiFirst];
+				psRows->piDepths[uiAt] = iNear;
+			}
+		}
+	}
+}
+

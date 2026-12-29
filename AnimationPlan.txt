@@ -1,5 +1,5 @@
 Status: in progress 2026-12-29 - being built on your word that day; steps 1 to 5 are built, and some of 6
-Next: d1 to d4, the trees in 3D. The rest is being built on your word (2026-12-29), without stopping between the parts
+Next: d5, washing. The rest is being built on your word (2026-12-29), without stopping between the parts
 Waiting on you: the questions at the end, and a look at what's in ~/tmp/sibercity-animation
 
 SiberCity Animation Plan: everything drawn again in every frame, and a lot more that moves
@@ -171,36 +171,28 @@ Steps
         all the rest and hardly showed. It may come back as fog or smog, much thicker.
       - The city's air is in CCityWindow for everything now, and W's arrows use it.
    d. Trees, washing, awnings and hanging signs that move in that wind. The trees come first. They're TreeBuilder's, in a
-      trunk and up to 12 groups of branches (TreeLayersPlan.txt), and stand still until this.
-      Their springs move in 3D and they're drawn as cards, on your word (2026-12-29): a tree is never a 3D object. NOT BUILT.
-      - Now the springs are flat (CTreeSprings). Each group goes left or right on the screen with a little up and down, and
-        CTreeWind gives one number, left or right. Wind towards you or away hardly moves a tree, and its groups never pass
-        in front of each other.
-      - The wind blows any way along the ground, x and y in metres a second (CCityAir's GetWind). It has no up or down of its
-        own. Branches go up and down as they swing round their joints.
-      d1. TreeBuilder exports in 3D: for each group its joint, its middle and how far it reaches, as x, y and z from the
-          trunk's foot in the game's fine cells. It has the first two in 3D already (STreeLayer), and flattens them as it
-          writes them. Only the layers' text changes, for all 24 trees, through trees.py and PaintCity. No picture does.
-      d2. The springs in 3D. The trunk leans, and each group swings round its joint, any way. A gust reaches what's upwind
-          first. With the wind across the screen a tree moves as the birch in the trial did, which you said is fine.
-      d3. The drawing. Each group's picture is on a card that faces the camera, cut into a few quads each way. A quad's
-          corner has a place in 3D. The spring moves it, more the further it is from the joint, and it goes on the screen as
-          anything in the city does. The picture is drawn on the bent quads.
-          - The libraries have nothing that draws a picture on a bent quad, so it's written. For each pixel on the screen it
-            finds which of the picture's goes there, so no holes open, and quads that meet share their edge.
-          - It takes the nearest pixel and never blends two, so that it's still pixel art. At rest that's the picture itself.
-          - Depth goes from corner to corner, so groups pass in front of and behind each other. They write it (6g), so smoke,
-            people and vehicles go between the right branches.
-          - The dark edge is drawn on the same card, as now.
-      d4. The wind: CCityAir in place of the one number, at each tree's place and height.
-      What may go wrong: pixels may crawl or look jagged as a card turns. Then corners move by whole pixels, or a card only
-      slides and shears, as rows do now. It's seen on the first birch, before the rest.
-      Checks: with no wind each tree is as it stands now, to the pixel. Wind the four ways moves it four ways. No holes open
-      in a group as it moves. A full screen of trees is timed, before and after.
-      STOP here: you look at a birch in wind from four sides, and then at a street of trees in a gust.
+      trunk and up to 12 groups of branches (TreeLayersPlan.txt).
+      Their springs move in 3D and they're drawn as cards, on your word (2026-12-29): a tree is never a 3D object.
+      The trees are BUILT 2026-12-30, d1 to d4. The films are 11 to 14 in ~/tmp/sibercity-animation.
+      d1. The layers' text has two more columns, joint-near and middle-near: how much nearer than the trunk's foot each is,
+          in fine cells. With its place on the screen, that's its place in 3D. No picture changed.
+      d2. CSwaySprings. The trunk leans, and each group swings round its joint, any way. A branch can't stretch, so wind
+          across it moves it more than wind along it. A gust reaches what's upwind first.
+      d3. CSwayPicture. Each group's picture is on a card that faces the camera, in quads of 8 pixels, and is drawn on the
+          bent quads. For each pixel on the screen it finds which of the picture's goes there, so no holes open.
+          - It takes the nearest pixel and never blends two. At rest that's the picture itself.
+          - Groups are drawn in their own order, and not by depth, or leaves of two that are as near would be mixed.
+          - Each pixel has its depth, so smoke, people and vehicles go between the right branches.
+          - A pixel of dark edge with leaves on all four sides gets their colour, or it flickers where two groups part.
+      d4. CAreaSways has the area's trees and asks CCityAir for the wind at each. A large tree is four props, a quarter
+          each: the whole tree is drawn in place of the nearest one, and the others aren't.
+          - The city's air is too coarse for the eddies that move a tree about, so the springs add their own to it.
+          - What goes by is felt from beside the tree, as the street's air is still in the cell where the tree stands.
+          - Tall trees in a yard hardly move, as the walls keep the wind out.
+      What it takes: 0.7 ms of a frame for the 15 trees on the leafiest screen, and 1.1 ms for 21 on 1272 by 952. The first
+      time a kind is seen its files are read, which takes 3 to 6 ms a kind, once.
       Washing, awnings and hanging signs are on 3D springs too, on your word (2026-12-29), and are drawn as cards like the
-      trees. They're after them. NOT BUILT. d2's spring and d3's card are written for all of these from the start: a
-      spring has what it hangs from, which ways it can go, how heavy it is and how much wind it catches.
+      trees. NOT BUILT.
       Each is one still picture now, and becomes two: what's held fast, and what moves, with a card for each part. What's
       behind a moving part is painted too, or a hole would show. Where each part hangs from is written with it, in 3D.
       PaintCity has models of the washing line, the one across, the slum balcony's, the pawn sign and the round, rag and
@@ -324,7 +316,7 @@ f9. Embers and rings. BUILT.
       slowly duller and redder, and brighter again, in five seconds or so, each in its own time.
     - It's eight frames of a changing picture (PC_Ember), so it costs next to nothing.
 f10. Welding. BUILT.
-    - A bench's arc welds for three to five seconds out of seven or so. It flickers while it does, and throws sparks that
+    - A bench's arc welds for 2.5 to 5.5 seconds out of 7.5. It flickers while it does, and throws sparks that
       fall to the floor, cool and lie there for a moment. What's seen of an arc through a welding screen flickers too.
     - Where a spark is goes only by when it was thrown, so nothing's kept of them.
 All the fires together take 0.6 to 0.8 ms of a frame in the two busiest kitchens of city 1, and less anywhere else.

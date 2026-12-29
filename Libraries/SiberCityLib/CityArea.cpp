@@ -25,6 +25,9 @@ along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
 #include "LiveFlames.h"
 
 
+#define AREA_SWAY	16		//How far from the image something may be that leans onto it, in pixels.
+
+
 //////////////////////////////////////////////////////////////////////////
 //
 // Nothing is drawn until an area is shown.  Its image has its colours in
@@ -253,6 +256,20 @@ bool CCityArea::IsOnImage(size uiPicture, SInt32Vec2 sPlace)
 
 	sSize = mpcStore->GetSize(uiPicture);
 	return (sPlace.y < GetHeight()) && (sPlace.y + sSize.y > 0) && (sPlace.x < GetWidth()) && (sPlace.x + sSize.x > 0);
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Whether it is, or could lean onto it in the wind.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CCityArea::IsNearImage(size uiPicture, SInt32Vec2 sPlace)
+{
+	SInt32Vec2	sSize;
+
+	sSize = mpcStore->GetSize(uiPicture);
+	return (sPlace.y < GetHeight() + AREA_SWAY) && (sPlace.y + sSize.y > -AREA_SWAY) && (sPlace.x < GetWidth() + AREA_SWAY) && (sPlace.x + sSize.x > -AREA_SWAY);
 }
 
 
@@ -683,11 +700,16 @@ bool CCityArea::AddProp(int32 x, int32 y, const SCityProp* psProp, int32 iLevel,
 			AddShown(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
 		}
 	}
+	else if (!IsNearImage(uiPicture, sPlace))
+	{
+		return true;
+	}
 	else if (!bSplit)
 	{
-		AddPicture(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
+		mcDrawer.Add(uiPicture, uiPicture, sPlace, iDepth, masShown.NumElements());
+		AddShown(uiPicture, uiPicture, sPlace, iDepth, SInt32Vec3(x, y, iLevel));
 	}
-	else if (IsOnImage(uiPicture, sPlace))
+	else
 	{
 		uiSplit = mpcStore->GetPropPictures()->FindSplit(uiPicture - mpcStore->NumPatternPictures(), (uint8)(psProp->uiHeight & PROP_HEIGHT_MASK));
 		iPiece = iLevel - psProp->uiLevel;

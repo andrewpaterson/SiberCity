@@ -126,7 +126,8 @@ Colours are changed without that.
 | `turn`, `layer` | which turn, 1 to 4, and which layer. 0 is the trunk |
 | `depth` | how much nearer than the trunk it is, along x + y, in the game's `DEPTH_UNITS` |
 | `joint-x`, `joint-y` | where it leaves the trunk, in pixels of the turn |
-| `middle-x`, `middle-y` | the middle of its leaves |
+| `joint-near` | how much nearer than the trunk's foot that is, along x + y, in fine cells |
+| `middle-x`, `middle-y`, `middle-near` | the middle of its leaves, the same way |
 | `weight` | its share of the tree's leaves, in thousandths |
 | `sheet-x`, `sheet-y`, `wide`, `high` | its box in the turn's square |
 | `left`, `top` | where that box goes in the turn |

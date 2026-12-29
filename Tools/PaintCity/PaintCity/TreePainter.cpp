@@ -224,7 +224,7 @@ static int32 FindMost(const int32* aiNums, bool bLighter)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CTreePainter::Paint(CSheet* pcSheet, CSheet* pcDead, CTreeLayerPlaces* pcPlaces, const STreePaint* psPaint, int32 iHealth)
+void CTreePainter::Paint(CSheet* pcSheet, CSheet* pcDead, CSwayPlaces* pcPlaces, const STreePaint* psPaint, int32 iHealth)
 {
 	int32	iTurn;
 	int32	i;
@@ -235,7 +235,7 @@ void CTreePainter::Paint(CSheet* pcSheet, CSheet* pcDead, CTreeLayerPlaces* pcPl
 	mpsPaint = psPaint;
 	miHealth = iHealth;
 	FindSize();
-	for (iTurn = 0; iTurn < TREE_LAYER_TURNS; iTurn++)
+	for (iTurn = 0; iTurn < SWAY_TURNS; iTurn++)
 	{
 		for (i = 0; (i < FILL_TIMES) && FillHoles(iTurn); i++)
 		{
@@ -243,7 +243,7 @@ void CTreePainter::Paint(CSheet* pcSheet, CSheet* pcDead, CTreeLayerPlaces* pcPl
 	}
 	FindLight(false);
 	FindLight(true);
-	for (iTurn = 0; iTurn < TREE_LAYER_TURNS; iTurn++)
+	for (iTurn = 0; iTurn < SWAY_TURNS; iTurn++)
 	{
 		for (i = 0; i < mpcPlaces->NumLayers(iTurn); i++)
 		{
@@ -265,12 +265,12 @@ void CTreePainter::Paint(CSheet* pcSheet, CSheet* pcDead, CTreeLayerPlaces* pcPl
 //////////////////////////////////////////////////////////////////////////
 void CTreePainter::FindSize(void)
 {
-	STreeLayerPlace*	psPlace;
+	SSwayPlace*	psPlace;
 	int32				iTurn;
 	int32				i;
 
 	msSize.Init(0, 0);
-	for (iTurn = 0; iTurn < TREE_LAYER_TURNS; iTurn++)
+	for (iTurn = 0; iTurn < SWAY_TURNS; iTurn++)
 	{
 		for (i = 0; i < mpcPlaces->NumLayers(iTurn); i++)
 		{
@@ -382,7 +382,7 @@ SPaint CTreePainter::GetTone(bool bFlower, int32 iTone)
 //////////////////////////////////////////////////////////////////////////
 void CTreePainter::Look(CTreeSeen* pcDest, int32 iTurn)
 {
-	STreeLayerPlace*	psPlace;
+	SSwayPlace*	psPlace;
 	STreeSeen			sSeen;
 	SPaint				sPaint;
 	int32				iLayer;
@@ -401,7 +401,7 @@ void CTreePainter::Look(CTreeSeen* pcDest, int32 iTurn)
 		{
 			for (x = 0; x < psPlace->sSize.x; x++)
 			{
-				sSeen.sSheet.Init(iTurn * TREE_LAYER_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y);
+				sSeen.sSheet.Init(iTurn * SWAY_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y);
 				if (mpcSheet->IsClear(sSeen.sSheet.x, sSeen.sSheet.y))
 				{
 					continue;
@@ -520,18 +520,18 @@ bool CTreePainter::FillHole(int32 iTurn, int32 x, int32 y)
 //////////////////////////////////////////////////////////////////////////
 bool CTreePainter::FillFrom(int32 iTurn, int32 iLayer, int32 x, int32 y, const SPoint& sFrom)
 {
-	STreeLayerPlace*	psPlace;
+	SSwayPlace*	psPlace;
 	int32				iLeft;
 
 	psPlace = mpcPlaces->Get(iTurn, iLayer);
 	x -= psPlace->sPlace.x;
 	y -= psPlace->sPlace.y;
-	if ((psPlace->iLayer == TREE_LAYER_TRUNK) || (x < 0) || (y < 0) || (x >= psPlace->sSize.x) || (y >= psPlace->sSize.y) ||
+	if ((psPlace->iLayer == SWAY_TRUNK) || (x < 0) || (y < 0) || (x >= psPlace->sSize.x) || (y >= psPlace->sSize.y) ||
 		(x + sFrom.x < 0) || (y + sFrom.y < 0) || (x + sFrom.x >= psPlace->sSize.x) || (y + sFrom.y >= psPlace->sSize.y))
 	{
 		return false;
 	}
-	iLeft = iTurn * TREE_LAYER_SHEET + psPlace->sSheet.x;
+	iLeft = iTurn * SWAY_SHEET + psPlace->sSheet.x;
 	y += psPlace->sSheet.y;
 	if (mpcSheet->IsClear(iLeft + x + sFrom.x, y + sFrom.y) || IsDrawnWood(iLeft + x + sFrom.x, y + sFrom.y))
 	{
@@ -549,7 +549,7 @@ bool CTreePainter::FillFrom(int32 iTurn, int32 iLayer, int32 x, int32 y, const S
 void CTreePainter::PaintLayer(int32 iTurn, int32 iLayer)
 {
 	STreeLayerPaint		sLayer;
-	STreeLayerPlace*	psPlace;
+	SSwayPlace*	psPlace;
 	int32				i;
 
 	psPlace = mpcPlaces->Get(iTurn, iLayer);
@@ -590,7 +590,7 @@ void CTreePainter::PaintLayer(int32 iTurn, int32 iLayer)
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CTreePainter::ReadLayer(STreeLayerPaint* psLayer, int32 iTurn, STreeLayerPlace* psPlace)
+void CTreePainter::ReadLayer(STreeLayerPaint* psLayer, int32 iTurn, SSwayPlace* psPlace)
 {
 	int32	iAcross;
 	int32	iDown;
@@ -598,8 +598,8 @@ void CTreePainter::ReadLayer(STreeLayerPaint* psLayer, int32 iTurn, STreeLayerPl
 	int32	y;
 	bool	bWood;
 
-	psLayer->sSheet.Init(iTurn * TREE_LAYER_SHEET + psPlace->sSheet.x, psPlace->sSheet.y);
-	psLayer->bTrunk = psPlace->iLayer == TREE_LAYER_TRUNK;
+	psLayer->sSheet.Init(iTurn * SWAY_SHEET + psPlace->sSheet.x, psPlace->sSheet.y);
+	psLayer->bTrunk = psPlace->iLayer == SWAY_TRUNK;
 	psLayer->cLeaf.Init(psPlace->sSize.x, psPlace->sSize.y, false, false);
 	psLayer->cFlower = psLayer->cLeaf;
 	psLayer->cWood = psLayer->cLeaf;

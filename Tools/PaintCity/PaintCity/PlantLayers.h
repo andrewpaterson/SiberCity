@@ -20,7 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __PLANT_LAYERS_H__
 #define __PLANT_LAYERS_H__
-#include "SiberCityLib/TreeLayerViews.h"
+#include "SiberCityLib/SwayLayers.h"
 #include "DrawnModels.h"
 #include "Sheet.h"
 
@@ -34,8 +34,8 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 class CPlantLayers
 {
 protected:
-	CTreeLayerPlaces	mcPainted;
-	CTreeLayerPlaces	mcPlaces;
+	CSwayPlaces	mcPainted;
+	CSwayPlaces	mcPlaces;
 	CSheet				mcSheet;
 	bool				mbAll;		//Whether there's been room for all of it.
 	bool				mbRepainted;	//Whether it's in other colours than TreeBuilder's, which the whole tree in its file still has.
@@ -51,10 +51,10 @@ public:
 
 protected:
 	bool	Repaint(const char* szName, const char* szTree);
-	void	PutEdge(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlace);
-	void	PutLayer(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlace);
+	void	PutEdge(CSheet* pcWhole, int32 iTurn, SSwayPlace* psPlace);
+	void	PutLayer(CSheet* pcWhole, int32 iTurn, SSwayPlace* psPlace);
 	void	LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround);
-	bool	HasRoom(STreeLayerPlace* psPlace);
+	bool	HasRoom(SSwayPlace* psPlace);
 };
 
 

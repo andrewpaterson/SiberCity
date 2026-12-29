@@ -1,0 +1,103 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Codaphela SiberCityLib
+
+Codaphela SiberCityLib is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Codaphela SiberCityLib is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Codaphela SiberCityLib.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __SWAY_SPRINGS_H__
+#define __SWAY_SPRINGS_H__
+#include "BaseLib/Int32Vec3.h"
+#include "SwayLayers.h"
+
+
+#define SWAY_STEP	16		//In milliseconds.  Steps begin at whole numbers of it, so a tree's the same however often it's drawn.
+#define SWAY_BEFORE	6000	//How long a tree that comes into view has been in the wind.
+#define SWAY_KEPT	64		//Steps of the wind that it keeps, for a gust to get from one side of it to the other in.
+
+
+//The wind, wherever and whenever it's asked for: the same place and time always have the same.
+class CSwayWind
+{
+public:
+	virtual SFloat32Vec2	GetWind(SInt32Vec3 sPlace, int64 iMilliseconds) = 0;	//Along x and y in metres a second, at a place in the city's fine cells.
+};
+
+
+//One layer as a weight on a spring from the trunk, that can go any way in 3D.  The trunk and what's still weigh nothing here.
+struct SSwaySpring
+{
+	float32			fMass;
+	float32			fSpring;		//What pulls it back, and
+	float32			fDamping;		//what slows it.
+	float32			fRiseSpring;
+	float32			fRiseDamping;
+	float32			fPush;			//How much of the wind it catches.
+	float32			fHeight;		//Of its joint, as how much of the trunk's lean is there.
+	float32			fTurn;			//Where it is in its own small movements, so that no two are together.
+	float32			fRiseTurn;		//How fast it bounces, in radians a second.
+	SFloat32Vec3	sAlong;			//One long, from its joint to its middle: the way that it's stiff.
+
+	SFloat32Vec3	sMoved;			//How far its middle is from where it is with no wind, in fine cells,
+	SFloat32Vec3	sSpeed;			//and how fast it's going, in fine cells a second.
+	float32			fRise;
+	float32			fRiseSpeed;
+	SFloat32Vec3	sFlutter;		//What the leaves' own shaking comes to at the most, now.
+};
+
+
+//A tree that the wind moves: its trunk is a spring from the ground, and each group of its branches is one from the trunk.
+//
+//A group swings round its joint and stays as long as it is, and the farther out along it something is the farther it goes.
+class CSwaySprings
+{
+protected:
+	CSwayView*					mpcView;		//Not held.
+	SInt32Vec3					msPlace;		//Where it feels the wind, in the city's fine cells.
+	CArrayTemplate<SSwaySpring>	masSprings;		//The view's layers', and nothing in the trunk's.
+	bool						mbBare;			//Dead: only its branches move, half as far as if they had leaves.
+	bool						mbMoved;		//Whether miTime is when it is.
+	int64						miTime;
+	float32						mfScale;		//Beside the tree that the springs were made for.
+	float32						mfMass;
+	float32						mfSpring;
+	float32						mfDamping;
+	float32						mfWide;			//How far from the trunk the farthest group's middle is, in fine cells.
+	SFloat32Vec3				msLean;			//How far the top of the trunk is to the side.
+	SFloat32Vec3				msLeanSpeed;
+	SFloat32Vec2				masWinds[SWAY_KEPT];	//Of the last steps, by their number.  0.75 is light, and 1.1 strong.
+
+public:
+	void			Init(CSwayView* pcView, SInt32Vec3 sPlace, bool bBare);
+	void			Kill(void);
+
+	void			MoveTo(CSwayWind* pcWind, int64 iMilliseconds, SFloat32Vec2 sStir = SFloat32Vec2(0.0f, 0.0f));		//To the last step that has begun by then.  sStir is
+																												//what else blows there until then, in metres a second.
+	SFloat32Vec3	GetMoved(int32 iLayer, SSwayCorner* psCorner);	//How far a corner of a layer's card is from where it is with no wind, in fine cells.
+	SInt32Vec3		GetPlace(void) const;
+
+protected:
+	void			MakeSpring(SSwaySpring* psSpring, SSwayLayer* psLayer, int32 iMiddle);
+	void			Begin(CSwayWind* pcWind);
+	void			Step(void);
+	void			KeepWind(CSwayWind* pcWind, SFloat32Vec2 sStir);
+	SFloat32Vec3	GetWind(SSwayLayer* psLayer);
+	SFloat32Vec3	GetPush(SSwaySpring* psSpring, SFloat32Vec3 sWind);
+};
+
+
+#endif // __SWAY_SPRINGS_H__
+

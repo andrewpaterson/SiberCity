@@ -375,8 +375,8 @@ static void FindOrder(CTreeTracer* pcTracer, CTreeLayers* pcLayers, int32 iTurn,
 
 //////////////////////////////////////////////////////////////////////////
 //
-// A line for each layer of a turn, from the back to the front: the turn, the layer, how near it is, where its joint and its middle are in the game's pixels
-// from the turn's left and top, and its share of the leaves.
+// A line for each layer of a turn, from the back to the front: the turn, the layer, how near it is, where its joint and its middle are, and its share of
+// the leaves.  A place is in the game's pixels from the turn's left and top, and then how much nearer than the trunk it is, in the game's fine cells.
 //
 //////////////////////////////////////////////////////////////////////////
 static void AppendLayers(CLargeChars* pszDest, CTreeTracer* pcTracer, CTreeLayers* pcLayers, int32 iTurn)
@@ -394,7 +394,7 @@ static void AppendLayers(CLargeChars* pszDest, CTreeTracer* pcTracer, CTreeLayer
 		psLayer = pcLayers->GetLayer(asPlaces[i].iLayer);
 		pcTracer->GetSeen(&sJoint, &psLayer->sJoint, iTurn);
 		pcTracer->GetSeen(&sMiddle, &psLayer->sMiddle, iTurn);
-		snprintf(szLine, TREE_BUILDER_LINE, "%d %d %d %.1f %.1f %.1f %.1f %d\n", iTurn + 1, asPlaces[i].iLayer, asPlaces[i].iDepth, sJoint.fX, sJoint.fY, sMiddle.fX, sMiddle.fY,
+		snprintf(szLine, TREE_BUILDER_LINE, "%d %d %d %.1f %.1f %.1f %.1f %.1f %.1f %d\n", iTurn + 1, asPlaces[i].iLayer, asPlaces[i].iDepth, sJoint.fX, sJoint.fY, sJoint.fNear, sMiddle.fX, sMiddle.fY, sMiddle.fNear,
 			(int32)((int64)psLayer->iWeight * TREE_BUILDER_WEIGHT / Greater(pcLayers->GetWeight(), 1)));
 		pszDest->Append(szLine);
 	}
@@ -412,7 +412,7 @@ static bool BuildLayersFile(CTreeTracer* pcTracer, CTreeLayers* pcLayers, int32 
 	int32		i;
 
 	cFile.Init();
-	cFile.mcText.Append("turn layer depth joint-x joint-y middle-x middle-y weight\n");
+	cFile.mcText.Append("turn layer depth joint-x joint-y joint-near middle-x middle-y middle-near weight\n");
 	for (i = 0; i < TREE_TURNS; i++)
 	{
 		if ((iTurn == TREE_ALL_TURNS) || (iTurn == i))

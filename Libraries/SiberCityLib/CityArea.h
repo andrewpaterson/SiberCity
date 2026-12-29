@@ -123,6 +123,7 @@ protected:
 	void			AddLight(int32 x, int32 y, const SCityProp* psProp, SInt32Vec2 sCity);
 	int32			GetSplitLevel(int32 x, int32 y, const SCityProp* psProp);
 	bool			IsOnImage(size uiPicture, SInt32Vec2 sPlace);
+	bool			IsNearImage(size uiPicture, SInt32Vec2 sPlace);
 	bool			IsFlameOnly(const SCityProp* psProp, size uiPicture, SInt32Vec2 sPlace);
 	size			FindShown(size uiPicture, SInt32Vec2 sPlace);
 	void			AddShown(size uiPicture, size uiWhole, SInt32Vec2 sPlace, int32 iDepth, SInt32Vec3 sCell);

@@ -65,6 +65,7 @@ public:
 	void	Init(void);
 	void	Init(CColourPicture* pcColours, CDepthPicture* pcDepths, CDepthPicture* pcPieces, int32 iPiece, bool bBlueFirst);
 	void	Kill(void);
+	void	Remake(const ARGB32* psColours, const uint16* puiDepths, int32 iWidth, int32 iHeight, bool bBlueFirst);
 
 	int32	GetHeight(void) const;
 	bool	IsEmpty(void) const;
@@ -72,6 +73,7 @@ public:
 	void	AddFrames(SChangingPicture* psChanging, bool bBlueFirst);
 	void	GetColours(CColourPicture* pcDest, size uiLook, bool bBlueFirst);
 	void	DrawRows(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDepth, size uiLook = 0);
+	void	DrawNearer(const SAreaRows* psRows, SInt32Vec2 sPlace, int32 iDepth);
 
 protected:
 	size	FindPixel(int32 x, int32 y);

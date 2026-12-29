@@ -522,7 +522,7 @@
     <ClCompile Include="ViewFit.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
-    <ClCompile Include="TreeLayerViews.cpp">
+    <ClCompile Include="SwayLayers.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="CityAir.cpp">
@@ -543,7 +543,7 @@
     <ClCompile Include="CityWind.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
-    <ClCompile Include="TreeSprings.cpp">
+    <ClCompile Include="SwaySprings.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="LineBuilder.cpp">
@@ -607,6 +607,12 @@
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="LiveFlames.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="AreaSways.cpp">
+      <Filter>Source\Area</Filter>
+    </ClCompile>
+    <ClCompile Include="SwayPicture.cpp">
       <Filter>Source\Area</Filter>
     </ClCompile>
     <ClCompile Include="WeldSparks.cpp">
@@ -1076,7 +1082,7 @@
     <ClInclude Include="ViewFit.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
-    <ClInclude Include="TreeLayerViews.h">
+    <ClInclude Include="SwayLayers.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="CityAir.h">
@@ -1097,7 +1103,7 @@
     <ClInclude Include="CityWind.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
-    <ClInclude Include="TreeSprings.h">
+    <ClInclude Include="SwaySprings.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="LineBuilder.h">
@@ -1164,6 +1170,12 @@
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="LiveFlames.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="AreaSways.h">
+      <Filter>Source\Area</Filter>
+    </ClInclude>
+    <ClInclude Include="SwayPicture.h">
       <Filter>Source\Area</Filter>
     </ClInclude>
     <ClInclude Include="WeldSparks.h">

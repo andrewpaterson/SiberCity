@@ -48,7 +48,7 @@ bool CPlantLayers::Load(const char* szName)
 		return false;
 	}
 
-	GetTreeLayersName(&szTree, szName);
+	GetSwayName(&szTree, szName);
 	szFile.Init(PLANT_LAYERS_FOLDER);
 	szFile.Append(&szTree)->Append(".txt");
 	mcPainted.Init();
@@ -139,7 +139,7 @@ void CPlantLayers::PutTogether(CSheet* pcWhole)
 		return;
 	}
 	pcWhole->Fill(COLOUR_CLEAR);
-	for (iTurn = 0; iTurn < TREE_LAYER_TURNS; iTurn++)
+	for (iTurn = 0; iTurn < SWAY_TURNS; iTurn++)
 	{
 		for (i = 0; i < mcPainted.NumLayers(iTurn); i++)
 		{
@@ -158,7 +158,7 @@ void CPlantLayers::PutTogether(CSheet* pcWhole)
 // The trunk has none under it, as it isn't lifted off the ground.
 //
 //////////////////////////////////////////////////////////////////////////
-void CPlantLayers::PutEdge(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlace)
+void CPlantLayers::PutEdge(CSheet* pcWhole, int32 iTurn, SSwayPlace* psPlace)
 {
 	int32	iWide;
 	int32	xTo;
@@ -167,12 +167,12 @@ void CPlantLayers::PutEdge(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlac
 	int32	y;
 	int32	i;
 
-	iWide = pcWhole->GetWidth() / TREE_LAYER_TURNS;
+	iWide = pcWhole->GetWidth() / SWAY_TURNS;
 	for (y = 0; y < psPlace->sSize.y; y++)
 	{
 		for (x = 0; x < psPlace->sSize.x; x++)
 		{
-			if (mcSheet.IsClear(iTurn * TREE_LAYER_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y))
+			if (mcSheet.IsClear(iTurn * SWAY_SHEET + psPlace->sSheet.x + x, psPlace->sSheet.y + y))
 			{
 				continue;
 			}
@@ -180,9 +180,9 @@ void CPlantLayers::PutEdge(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlac
 			{
 				xTo = psPlace->sPlace.x + x + gasLeftFirst[i].x;
 				yTo = psPlace->sPlace.y + y + gasLeftFirst[i].y;
-				if ((xTo >= 0) && (yTo >= 0) && (xTo < iWide) && (yTo < pcWhole->GetHeight()) && !((psPlace->iLayer == TREE_LAYER_TRUNK) && (gasLeftFirst[i].y > 0)))
+				if ((xTo >= 0) && (yTo >= 0) && (xTo < iWide) && (yTo < pcWhole->GetHeight()) && !((psPlace->iLayer == SWAY_TRUNK) && (gasLeftFirst[i].y > 0)))
 				{
-					pcWhole->Set(iTurn * iWide + xTo, yTo, TREE_LAYER_EDGE);
+					pcWhole->Set(iTurn * iWide + xTo, yTo, SWAY_EDGE);
 				}
 			}
 		}
@@ -194,15 +194,15 @@ void CPlantLayers::PutEdge(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlac
 //
 //
 //////////////////////////////////////////////////////////////////////////
-void CPlantLayers::PutLayer(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPlace)
+void CPlantLayers::PutLayer(CSheet* pcWhole, int32 iTurn, SSwayPlace* psPlace)
 {
 	int32	iTo;
 	int32	iFrom;
 	int32	x;
 	int32	y;
 
-	iTo = iTurn * (pcWhole->GetWidth() / TREE_LAYER_TURNS) + psPlace->sPlace.x;
-	iFrom = iTurn * TREE_LAYER_SHEET + psPlace->sSheet.x;
+	iTo = iTurn * (pcWhole->GetWidth() / SWAY_TURNS) + psPlace->sPlace.x;
+	iFrom = iTurn * SWAY_SHEET + psPlace->sSheet.x;
 	for (y = 0; y < psPlace->sSize.y; y++)
 	{
 		for (x = 0; x < psPlace->sSize.x; x++)
@@ -223,7 +223,7 @@ void CPlantLayers::PutLayer(CSheet* pcWhole, int32 iTurn, STreeLayerPlace* psPla
 //////////////////////////////////////////////////////////////////////////
 void CPlantLayers::LayTurn(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround, CSheet* pcWhole, int32 iFrom)
 {
-	STreeLayerPlace	sPlace;
+	SSwayPlace	sPlace;
 	int32			iLeft;
 	int32			i;
 	int32			x;
@@ -235,7 +235,7 @@ void CPlantLayers::LayTurn(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround
 		sPlace = *mcPainted.Get(iTurn, i);
 		sPlace.sCorner = sCorner;
 		mcPlaces.Add(&sPlace);
-		iLeft = iTurn * TREE_LAYER_SHEET + sPlace.sSheet.x;
+		iLeft = iTurn * SWAY_SHEET + sPlace.sSheet.x;
 		for (y = sPlace.sSheet.y; y < sPlace.sSheet.y + sPlace.sSize.y; y++)
 		{
 			for (x = iLeft; x < iLeft + sPlace.sSize.x; x++)
@@ -261,7 +261,7 @@ void CPlantLayers::LayTurn(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround
 //////////////////////////////////////////////////////////////////////////
 void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGround)
 {
-	STreeLayerPlace	sPlace;
+	SSwayPlace	sPlace;
 	int32			iLeft;
 	int32			iTop;
 	int32			iRight;
@@ -274,19 +274,21 @@ void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGrou
 		return;
 	}
 	sPlace.iTurn = iTurn;
-	sPlace.iLayer = TREE_LAYER_GROUND;
+	sPlace.iLayer = SWAY_STILL;
 	sPlace.iDepth = mcPainted.Get(iTurn, 0)->iDepth;
 	sPlace.sJoint.Init(0.0f, 0.0f);
+	sPlace.fJointNear = 0.0f;
 	sPlace.sMiddle.Init(0.0f, 0.0f);
+	sPlace.fMiddleNear = 0.0f;
 	sPlace.iWeight = 0;
 	sPlace.sSize.Init(iRight - iLeft, iBottom - iTop);
-	sPlace.sSheet.Init(0, TREE_LAYER_SHEET - sPlace.sSize.y);
+	sPlace.sSheet.Init(0, SWAY_SHEET - sPlace.sSize.y);
 	sPlace.sPlace.Init(iLeft - sCorner.x, iTop - sCorner.y);
 	sPlace.sCorner = sCorner;
 	while (!HasRoom(&sPlace) && (sPlace.sSheet.y > 0))
 	{
 		sPlace.sSheet.x++;
-		if (sPlace.sSheet.x + sPlace.sSize.x > TREE_LAYER_SHEET)
+		if (sPlace.sSheet.x + sPlace.sSize.x > SWAY_SHEET)
 		{
 			sPlace.sSheet.x = 0;
 			sPlace.sSheet.y--;
@@ -300,7 +302,7 @@ void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGrou
 		{
 			if (pcGround->IsSeen(x, y))
 			{
-				mcSheet.SetPaint(iTurn * TREE_LAYER_SHEET + sPlace.sSheet.x + x - iLeft, sPlace.sSheet.y + y - iTop, pcGround->Get(x, y)->sColour);
+				mcSheet.SetPaint(iTurn * SWAY_SHEET + sPlace.sSheet.x + x - iLeft, sPlace.sSheet.y + y - iTop, pcGround->Get(x, y)->sColour);
 			}
 		}
 	}
@@ -312,9 +314,9 @@ void CPlantLayers::LayGround(int32 iTurn, SInt32Vec2 sCorner, CModelView* pcGrou
 // Whether none of the turn's layers is on the sheet where another is to go.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CPlantLayers::HasRoom(STreeLayerPlace* psPlace)
+bool CPlantLayers::HasRoom(SSwayPlace* psPlace)
 {
-	STreeLayerPlace*	psOther;
+	SSwayPlace*	psOther;
 	int32				i;
 
 	for (i = 0; i < mcPainted.NumLayers(psPlace->iTurn); i++)

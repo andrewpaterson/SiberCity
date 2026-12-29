@@ -69,7 +69,8 @@ each layer in each turn, in the order they're drawn in, the farthest first:
 | `layer` | its number |
 | `depth` | how much nearer than the trunk it is, along x + y, in the game's `DEPTH_UNITS` |
 | `joint-x`, `joint-y` | where it leaves the trunk, in the game's pixels from the turn's left and top |
-| `middle-x`, `middle-y` | the middle of its leaves, the same way |
+| `joint-near` | how much nearer than the trunk's foot that is, along x + y, in fine cells |
+| `middle-x`, `middle-y`, `middle-near` | the middle of its leaves, the same way |
 | `weight` | its share of the tree's leaves, in thousandths |
 
 They're the grown tree's, so they're the same for a dead one.

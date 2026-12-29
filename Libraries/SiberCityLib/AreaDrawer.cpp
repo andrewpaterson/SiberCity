@@ -322,6 +322,9 @@ void CAreaDrawer::AddItem(CRunPicture* pcPicture, SInt32Vec2 sPlace, int32 iDept
 
 	sLook.uiLook = 0;
 	sLook.pcInstead = NULL;
+	sLook.sInstead.Init(0, 0);
+	sLook.iInstead = 0;
+	sLook.bNearer = false;
 	while (masLooks.NumElements() <= uiShown)
 	{
 		masLooks.Add(&sLook);
@@ -438,6 +441,7 @@ void CAreaDrawer::DrawBand(int32 iBand)
 	SAreaRows	sRows;
 	SAreaItem*	psItem;
 	SAreaLook*	psLook;
+	SInt32Vec2	sPlace;
 	size		ui;
 
 	sRows.puiColours = mpuiColours;
@@ -458,7 +462,15 @@ void CAreaDrawer::DrawBand(int32 iBand)
 		psLook = masLooks.Get(psItem->uiShown);
 		if (psLook->pcInstead != NULL)
 		{
-			psLook->pcInstead->DrawRows(&sRows, psItem->sPlace, psItem->iDepth);
+			sPlace.Init(psItem->sPlace.x + psLook->sInstead.x, psItem->sPlace.y + psLook->sInstead.y);
+			if (psLook->bNearer)
+			{
+				psLook->pcInstead->DrawNearer(&sRows, sPlace, psItem->iDepth + psLook->iInstead);
+			}
+			else
+			{
+				psLook->pcInstead->DrawRows(&sRows, sPlace, psItem->iDepth + psLook->iInstead);
+			}
 		}
 		else
 		{

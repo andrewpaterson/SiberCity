@@ -412,7 +412,7 @@ def write(work, name, factor, up, stages):
         for turn in range(4):
             match(layers[turn], orders[turn][0], drawn[turn])
     sheets = [Image.new("RGBA", (SHEET * 4, SHEET)) for _ in STAGES]
-    lines = ["turn layer depth joint-x joint-y middle-x middle-y weight sheet-x sheet-y wide high left top corner-x corner-y"]
+    lines = ["turn layer depth joint-x joint-y joint-near middle-x middle-y middle-near weight sheet-x sheet-y wide high left top corner-x corner-y"]
     for turn in range(4):
         boxes = {}
         for layer in said[turn]:
@@ -427,7 +427,7 @@ def write(work, name, factor, up, stages):
         for layer in (layer for layer in order if layer in boxes):
             left, top, right, bottom = boxes[layer]
             _, *places, weight = said[turn][layer]
-            places = [(value - FOOT[i % 2]) * factor + (wide // 2, foot - up)[i % 2] for i, value in enumerate(places)]
+            places = [(value - (*FOOT, 0)[i % 3]) * factor + (wide // 2, foot - up, 0)[i % 3] for i, value in enumerate(places)]
             lines.append(" ".join(map(str, (turn + 1, layer, depths[layer], *(f"{value:.1f}" for value in places), round(weight), *packed[layer],
                                             right - left, bottom - top, left, top, 0, 0))))
             for sheet, (layers, _) in zip(sheets, stages):

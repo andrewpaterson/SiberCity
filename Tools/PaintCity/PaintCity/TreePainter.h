@@ -20,7 +20,7 @@ along with Codaphela PaintCity.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifndef __TREE_PAINTER_H__
 #define __TREE_PAINTER_H__
-#include "SiberCityLib/TreeLayerViews.h"
+#include "SiberCityLib/SwayLayers.h"
 #include "GridOf.h"
 #include "PixelWork.h"
 #include "PythonMath.h"
@@ -72,7 +72,7 @@ class CTreePainter
 protected:
 	CSheet*				mpcSheet;
 	CSheet*				mpcDead;
-	CTreeLayerPlaces*	mpcPlaces;
+	CSwayPlaces*	mpcPlaces;
 	const STreePaint*	mpsPaint;
 	int32				miHealth;
 	CPythonRandom		mcRandom;
@@ -81,7 +81,7 @@ protected:
 	float64				mafLight[2];
 
 public:
-	void	Paint(CSheet* pcSheet, CSheet* pcDead, CTreeLayerPlaces* pcPlaces, const STreePaint* psPaint, int32 iHealth);	//A dead one has nothing to paint.
+	void	Paint(CSheet* pcSheet, CSheet* pcDead, CSwayPlaces* pcPlaces, const STreePaint* psPaint, int32 iHealth);	//A dead one has nothing to paint.
 
 protected:
 	void	FindSize(void);
@@ -99,7 +99,7 @@ protected:
 	bool	FillFrom(int32 iTurn, int32 iLayer, int32 x, int32 y, const SPoint& sFrom);
 
 	void	PaintLayer(int32 iTurn, int32 iLayer);
-	void	ReadLayer(STreeLayerPaint* psLayer, int32 iTurn, STreeLayerPlace* psPlace);
+	void	ReadLayer(STreeLayerPaint* psLayer, int32 iTurn, SSwayPlace* psPlace);
 	bool	DropSpecks(STreeLayerPaint* psLayer);
 	void	GatherFlowers(STreeLayerPaint* psLayer);
 	void	LightLeaves(STreeLayerPaint* psLayer);
